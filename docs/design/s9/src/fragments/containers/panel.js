@@ -1,0 +1,2 @@
+/* S9 CONSOLE · containers/panel.js · F.panel · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.panel = (title, meta, body, opt = {}) => `<div class="s9-panel${opt.inset ? ' s9-panel--inset' : ''}${opt.hasPop ? ' s9-has-pop' : ''}"${opt.attrs ? ` ${opt.attrs}` : ''}>${F.panelHead(title, meta)}<div class="s9-panel-body${opt.stack === false ? '' : ' s9-stack'}"${opt.bodyAttrs ? ` ${opt.bodyAttrs}` : ''}>${body}</div></div>`;

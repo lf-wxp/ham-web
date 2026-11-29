@@ -35,6 +35,8 @@ struct Spot {
   dx: String,
   country: String,
   comment: String,
+  #[serde(default)]
+  rst: Option<String>,
   time: String,
 }
 
@@ -502,6 +504,7 @@ pub fn DxSpotsPage() -> impl IntoView {
                       });
                       let comment = s.comment.clone();
                       let comment_mode = comment.clone();
+                      let rst = s.rst.clone();
                       let time = s.time.clone();
                       let spotter = s.spotter.clone();
                       let dx_btn = dx.clone();
@@ -544,6 +547,9 @@ pub fn DxSpotsPage() -> impl IntoView {
                             <span class="shrink-0 border px-1.5 py-0.5 text-xs text-muted-foreground">
                               {move || t(mode_of(&comment_mode))}
                             </span>
+                            {rst.map(|rst| view! {
+                              <span class="shrink-0 border px-1.5 py-0.5 text-xs tabular-nums" title=move || t("radio.rst")>{rst}</span>
+                            })}
                             {badge.map(|(text, class)| view! {
                               <span class=format!("shrink-0 border px-1.5 py-0.5 text-xs {class}")>{text}</span>
                             })}

@@ -176,3 +176,48 @@ test("全局搜索：结果行的焦点环不被滚动容器裁掉", async ({ pa
   expect(rowRing.ring).toBeGreaterThan(0);
   expect(rowRing.slack).toBeGreaterThanOrEqual(1);
 });
+
+// 回归：弹层水平居中若用 `left-1/2 -translate-x-1/2`，奇数宽度的面板（375px 视口 → 343px）
+// 平移量是 -171.5px，落在半个 CSS 像素上；iOS Safari 对这种合成层会漏画输入框焦点虚线环的
+// 整条左边（iPhone 12 mini / iOS 18 实测，去掉水平 `translate` 即恢复）。桌面浏览器画得出来，
+// 所以不能靠截图判，只能守住三件事：面板不带水平平移、左沿是整数像素、且确实居中。
+// 两套皮肤共用 `ui::Dialog`，同一份定位类名，必须一起守住。
+test("全局搜索：弹层不靠水平平移居中（避免半像素合成层）", async ({ page }) => {
+  for (const style of ["pixel", "modern"]) {
+    // 同一页面重复注册时按注册顺序执行，后注册的皮肤覆盖先注册的。
+    await page.addInitScript((s) => localStorage.setItem("ui:uiStyle", s), style);
+    for (const width of [375, 393]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto("/");
+      if (style === "modern") {
+        // 先证明皮肤真的切过来了，否则这条循环会静默地测两遍像素风。
+        await expect(page.locator("html")).toHaveAttribute("data-ui-style", "modern");
+        await page.locator(".md-search-trigger").click();
+      } else {
+        await expect(page.locator("html")).toHaveAttribute("data-ui-style", "pixel");
+        await expect(page.getByRole("button", { name: "搜索" })).toBeVisible();
+        await page.keyboard.press("/");
+      }
+      await expect(page.locator(`input[placeholder="${SEARCH}"]`)).toBeVisible();
+      const panel = page.locator('[data-slot="dialog-content"]');
+      // 等入场动画播完：动画中的 `transform` 位移不属于这里要查的 `translate`，但左沿要取落位后的。
+      await expect(panel).toHaveCSS("opacity", "1");
+      const geo = await panel.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const t = getComputedStyle(el).translate;
+        return { left: r.left, width: r.width, translate: t };
+      });
+      const tag = `${style} / ${width}px`;
+      // `translate` 为 `none` 或水平分量为 0。
+      const tx = geo.translate === "none" ? "0px" : geo.translate.split(" ")[0];
+      expect(parseFloat(tx), `${tag}：面板不应带水平平移（${geo.translate}）`).toBe(0);
+      expect(Number.isInteger(geo.left), `${tag}：面板左沿应是整数像素（${geo.left}）`).toBe(true);
+      // 只守住「整数」不够：贴左（left: 0）同样是整数。这里直接对居中结果下断言。
+      expect(
+        Math.abs(geo.left - (width - geo.width) / 2),
+        `${tag}：面板应水平居中（left ${geo.left} / width ${geo.width}）`,
+      ).toBeLessThanOrEqual(0.5);
+      await page.keyboard.press("Escape");
+    }
+  }
+});

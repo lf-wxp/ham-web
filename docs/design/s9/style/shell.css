@@ -1,0 +1,177 @@
+/* ---------- 设计控制台外壳 ---------- */
+.s9-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+  min-width: 0;
+  height: 100vh;
+}
+.s9-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.s9-brand { display: flex; align-items: center; gap: 10px; }
+.s9-brand-mark { width: 28px; height: 28px; flex: none; }
+.s9-brand-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.s9-brand-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+.s9-bar-div { width: 1px; height: 28px; background: var(--line); flex: none; }
+.s9-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.s9-status-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  flex: none;
+}
+.s9-status[data-state='idle'] .s9-status-lamp { background: var(--blue); box-shadow: 0 0 4px var(--blue); }
+.s9-status[data-state='scanning'] .s9-status-lamp { background: var(--accent); box-shadow: var(--glow); animation: s9-blink var(--dur-blink) steps(2, end) infinite; }
+.s9-status[data-state='locked'] .s9-status-lamp { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.s9-status[data-state='no-signal'] .s9-status-lamp { background: transparent; }
+.s9-status-word { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--fg); }
+.s9-status-freq { font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.s9-bar-spacer { flex: 1; }
+.s9-bar-tools { display: flex; align-items: center; gap: 8px; }
+.s9-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .08em;
+  color: var(--muted);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.s9-tool:hover { border-color: var(--line-strong); color: var(--fg); }
+.s9-tool[data-on='1'] { color: var(--accent-ink); border-color: var(--accent); }
+
+.s9-rail {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  overflow: auto;
+  padding: 16px 10px 28px;
+}
+.s9-group { margin-bottom: 18px; }
+.s9-group-title {
+  padding: 0 8px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.s9-nav-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--r1) var(--r1) 0;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.s9-nav-item:hover { background: var(--blue-wash); color: var(--fg); }
+.s9-nav-item[data-on='1'] {
+  background: var(--blue-wash);
+  color: var(--fg);
+  border-left-color: var(--accent);
+}
+.s9-nav-num { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.s9-nav-item[data-on='1'] .s9-nav-num { color: var(--accent-ink); }
+.s9-rail-foot { padding: 12px 8px; border-top: 1px solid var(--line); }
+
+.s9-main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.s9-canvas {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0),
+    linear-gradient(var(--bg), var(--bg));
+  background-size: 24px 24px, 100% 100%;
+}
+.s9-board {
+  position: relative;
+  /* 内容区恒等于 --page-max（左右各 20px 内边距）：板头、模拟顶栏、正文同一版心 */
+  max-width: calc(var(--page-max) + 40px);
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--bg);
+  box-shadow: inset 0 1px 0 var(--inset-hi);
+  overflow: hidden;
+}
+html[data-grid='1'] .s9-board:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-grid);
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--blue-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blue-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.s9-board-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.s9-board-no { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent-ink); letter-spacing: .12em; }
+.s9-board-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 22px; letter-spacing: -.02em; }
+.s9-board-note { font-size: 12px; color: var(--muted); }
+.s9-board-meta { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.s9-board-body { padding: 22px 20px 28px; position: relative; z-index: var(--z-board); }
+/* 入场只在「切进这张板」时播：同板内的状态刷新不该整块重新浮起。 */
+#board[data-enter='1'] .s9-board-body > * {
+  animation: s9-rise var(--dur-slow) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--dur-stagger-1));
+}
+.s9-foot {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  height: 34px;
+  padding: 0 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.s9-foot span:last-child { margin-left: auto; }
+.s9-annotation { display: none; }
+html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); }

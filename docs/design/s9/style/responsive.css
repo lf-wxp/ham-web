@@ -1,0 +1,213 @@
+/* ---------- 视口断点：480 / 640 / 720 / 900 / 1024 + 外壳 768 / 360 ----------
+   窄屏上界统一写范围语法，互斥档边界只属于一边（modern.md §3）。
+   900 以下外壳改单列，顶栏三段都可收缩、工具区横向滚动，不再把整页撑到 919px。 */
+@media (width < 1024px) {
+  .s9-bar { gap: 10px; padding: 0 14px; }
+  .s9-canvas { padding: 18px; }
+}
+@media (width < 900px) {
+  .s9-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px auto minmax(0, 1fr); }
+  .s9-brand { flex: none; }
+  .s9-bar-spacer { display: none; }
+  .s9-status { flex: none; min-width: 0; }
+  .s9-status-freq { display: none; }
+  .s9-bar-tools { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-end; scrollbar-width: none; }
+  .s9-bar-tools::-webkit-scrollbar { display: none; }
+  .s9-rail { border-right: 0; border-bottom: 1px solid var(--line); display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; }
+  .s9-group { display: flex; gap: 6px; margin: 0; flex: none; }
+  .s9-group-title, .s9-rail-foot, .s9-nav-num { display: none; }
+  .s9-nav-item { width: auto; white-space: nowrap; grid-template-columns: 1fr; padding: 6px 10px; border-left: 0; border-radius: var(--r2); }
+  .s9-cards-mobile { grid-template-columns: 1fr; }
+  .s9-cols { grid-template-columns: 1fr; }
+  .s9-hero { grid-template-columns: 1fr; }
+  .s9-spec-grid, .s9-matrix, .s9-story, .s9-flow { grid-template-columns: repeat(2, 1fr); }
+}
+/* 外壳档 768：dock / 页内菜单按钮的窄屏口径；板内重排仍交给 data-view='mobile' */
+@media (width < 768px) {
+  .s9-bar { gap: var(--sp-2); padding: 0 var(--sp-3); }
+  .s9-tool { height: var(--ctl-h-sm); }
+}
+@media (width < 720px) {
+  .s9-status-word { display: none; }
+}
+@media (width < 640px) {
+  .s9-brand-sub { display: none; }
+  .s9-tool { flex: none; white-space: nowrap; padding: 0 var(--sp-2); }
+  .s9-canvas { padding: var(--sp-3); }
+  .s9-board-body { padding: var(--sp-3) var(--sp-3) 28px; }
+  .s9-foot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (width < 480px) {
+  .s9-bar-div, .s9-status { display: none; }
+  .s9-board-head { padding: 10px var(--sp-3) 12px; }
+}
+/* 外壳档 360：顶栏品牌文字折叠，只留标记与工具区 */
+@media (width < 360px) {
+  .s9-brand-name { display: none; }
+}
+
+/* ---------- 任意板切移动端视图 ----------
+   现有 @media (max-width:900px) 认的是浏览器视口，把板限宽到 390px 时视口没变，
+   那条断点根本不会触发；这里用 #board[data-view='mobile'] 按容器宽度真实重排。
+   内联 style="--cols: …" 只设变量、不设 grid-template-columns 属性本身，
+   所以下面直接写属性即可覆盖，不需要 !important。 */
+.s9-mobile-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.s9-mobile-bar > .s9-label { margin-right: auto; }
+.s9-mobile-shell {
+  position: relative;
+  width: var(--mw, 390px);
+  margin: 20px auto 26px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 26px;
+  background: var(--device-frame);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.s9-mobile-notch { display: flex; justify-content: center; height: 16px; }
+.s9-mobile-notch:before { content: ''; width: 64px; height: 6px; border-radius: 3px; background: var(--line-strong); }
+.s9-mobile-screen {
+  height: 720px;
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.s9-mobile-dock {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: calc(11px + var(--safe-bottom));
+  z-index: var(--z-local-dock);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 6px 6px 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 14px 14px;
+  background: var(--surface);
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, .35);
+  color: var(--muted);
+}
+.s9-mobile-dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--r2);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: var(--tr-base);
+}
+.s9-mobile-dock-item svg { width: var(--ico); height: var(--ico); flex: none; }
+.s9-mobile-dock-item[data-on='1'] { color: var(--accent-ink); background: var(--wash); }
+
+#board[data-view='mobile'] .s9-board-head { padding: 12px; }
+/* 板说明在移动端预览保留：换板后用户仍需知道当前页讲的是什么 */
+#board[data-view='mobile'] .s9-board-head .s9-board-note { display: block; width: 100%; font-size: 11px; }
+#board[data-view='mobile'] .s9-board-meta .s9-tag { display: none; }
+#board[data-view='mobile'] .s9-board-title { font-size: 17px; }
+#board[data-view='mobile'] .s9-board-body { padding: 12px 12px 76px; }
+#board[data-view='mobile'] .s9-page { padding: 12px 0 8px; gap: 12px; }
+#board[data-view='mobile'] .s9-frame + .s9-page { padding: 14px 12px 20px; }
+#board[data-view='mobile'] .s9-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#board[data-view='mobile'] .s9-hero { grid-template-columns: 1fr; min-height: 0; gap: 8px; }
+#board[data-view='mobile'] .s9-hero-title { font-size: 28px; }
+#board[data-view='mobile'] .s9-tower { height: 130px; }
+#board[data-view='mobile'] .s9-spec-grid,
+#board[data-view='mobile'] .s9-matrix,
+#board[data-view='mobile'] .s9-story,
+#board[data-view='mobile'] .s9-flow,
+#board[data-view='mobile'] .s9-dir-states { grid-template-columns: repeat(2, 1fr); }
+#board[data-view='mobile'] .s9-flow-step:not(:last-child):after { display: none; }
+#board[data-view='mobile'] .s9-bento { grid-template-columns: repeat(2, 1fr); }
+#board[data-view='mobile'] .s9-bento-cell:nth-child(2) { grid-column: span 1; }
+#board[data-view='mobile'] .s9-answer-grid { grid-template-columns: repeat(5, 1fr); }
+#board[data-view='mobile'] .s9-tr { grid-template-columns: 1fr auto; }
+#board[data-view='mobile'] .s9-phone-row { gap: 12px; }
+#board[data-view='mobile'] .s9-phone { width: 100%; max-width: 300px; }
+#board[data-view='mobile'] .s9-frame {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-local-dock);
+  height: 46px;
+  padding: 0 12px;
+  gap: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+}
+/* <768 顶栏只留品牌 + 全站搜索 icon + 设置 icon：六个一级入口交给 dock，
+   顶栏不再摆「更多」，全站 186 条路由目录只由 dock 最下面那一个「更多」打开。 */
+#board[data-view='mobile'] .s9-frame-nav { display: none; }
+#board[data-view='mobile'] .s9-frame-tools { display: flex; margin-left: auto; }
+#board[data-view='mobile'] .s9-frame-search { display: grid; }
+
+/* 手机屏内的「更多」：面板不挂 body，而是 absolute 铺满手机屏，
+   头尾固定 / 中间单列滚动，盖过 dock。列数必须按容器（手机壳）而不是浏览器窗口算，
+   否则 390px 的屏里仍会套用宽窗口的四列。 */
+#board[data-view='mobile'] .s9-mobile-shell > .s9-pk-panel.s9-frame-more-panel {
+  position: absolute;
+  inset: 26px 10px 10px;
+  z-index: var(--z-demo-dialog);
+  width: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 14px;
+  transform-origin: center bottom;
+}
+#board[data-view='mobile'] .s9-mobile-shell > .s9-pk-panel[data-state='closed'] {
+  transform: translateY(16px);
+}
+#board[data-view='mobile'] .s9-frame-more-grid { columns: 1; }
+#board[data-view='mobile'] .s9-frame-more-head { gap: 6px 8px; padding: 10px; }
+#board[data-view='mobile'] .s9-frame-more-meta { display: none; }
+#board[data-view='mobile'] .s9-frame-more-title,
+#board[data-view='mobile'] .s9-frame-more-head .s9-key,
+#board[data-view='mobile'] .s9-frame-more-close { order: 1; }
+#board[data-view='mobile'] .s9-frame-more-close { display: grid; }
+#board[data-view='mobile'] .s9-frame-more-search { order: 2; flex: 1 1 100%; }
+#board[data-view='mobile'] .s9-frame-more-foot { flex-wrap: wrap; padding: 8px 10px; }
+#board[data-view='mobile'] .s9-frame-more-foot .s9-note { flex: 1 1 100%; }
+/* 手机上没有 ⌘K 键帽，页脚只留说明，避免再叠开第二个浮层 */
+#board[data-view='mobile'] .s9-frame-more-foot .s9-btn { display: none; }
+#board[data-view='mobile'] .s9-frame-tools .s9-key,
+#board[data-view='mobile'] .s9-key { display: none; }
+#board[data-view='mobile'] .s9-panel-body { padding: 10px; overflow-x: auto; }
+#board[data-view='mobile'] .s9-card { padding: 10px; }
+#board[data-view='mobile'] .s9-spread { flex-wrap: wrap; }
+#board[data-view='mobile'] .s9-h { font-size: 20px; }
+#board[data-view='mobile'] .s9-question { font-size: 15px; }
+#board[data-view='mobile'] .s9-seven-value { font-size: 18px; }
+#board[data-view='mobile'] .s9-tbl { font-size: var(--text-xs); }
+#board[data-view='mobile'] .s9-tbl th,
+#board[data-view='mobile'] .s9-tbl td { padding: 6px 5px; }
+#board[data-view='mobile'] .s9-sf-icons { grid-template-columns: repeat(4, 1fr); }
+#board[data-view='mobile'] .s9-wb { grid-template-columns: 1fr; }
+#board[data-view='mobile'] .s9-panel.s9-has-pop .s9-panel-body { overflow: visible; }
+#board[data-view='mobile'] .s9-pk-cell { height: 30px; }
+#board[data-view='mobile'] .s9-led-row { font-size: var(--text-xs); }
+/* 搜索结果摘要改两行折行，避免 390px 档下被裁掉 40 余像素 */
+#board[data-view='mobile'] .s9-dlg-row-snip { white-space: normal; overflow-wrap: anywhere; }
+#board[data-view='mobile'] .s9-file-name { overflow-wrap: anywhere; }
+/* 手机框内装饰层不参与滚动宽度；屏高随视口收缩，底部 dock 始终可见 */
+#board[data-view='mobile'] .s9-phone--fab { overflow: hidden; }
+.s9-mobile-screen { height: min(720px, calc(100vh - 300px)); min-height: 420px; }

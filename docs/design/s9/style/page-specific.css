@@ -1,0 +1,77 @@
+/* ---------- 页面专属 ---------- */
+.s9-hero { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: center; min-height: 210px; }
+.s9-hero-title { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.18; margin: 0 0 14px; }
+.s9-hero-title em { font-style: normal; color: var(--accent); }
+.s9-hero-copy { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.s9-tower { position: relative; height: 200px; display: grid; place-items: center; }
+.s9-tower svg { width: 100%; height: 100%; }
+/* 首页发射塔主视觉：整套复刻 modern UI 的首屏（kit_modern/home/hero.rs 的 SVG +
+   style/modern/kit/{01-base,03-atmosphere,05-menu}.css 的动效），md-* 全部映射到 s9-* token。 */
+.s9-tower--hero { height: 320px; }
+.s9-aurora {
+  position: absolute;
+  /* 完全落在主视觉容器内：负 inset 会让色光越过上方板头，也与 SVG 几何脱节 */
+  inset: 0;
+  pointer-events: none;
+  filter: blur(52px);
+  opacity: .62;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%) 12% 18% / 52% 62% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--blue) 14%, transparent), transparent 70%) 82% 8% / 48% 58% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--violet) 14%, transparent), transparent 70%) 58% 92% / 56% 60% no-repeat;
+}
+/* 与 modern UI .md-tower-glow 同口径：塔身一层柔和电光辉光，静态、不随时间闪动 */
+.s9-tower-glow { filter: drop-shadow(0 0 14px var(--tower-glow)); }
+.s9-hero-line { height: 1px; background: var(--accent); box-shadow: var(--glow); }
+.s9-task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.s9-task-row:last-child { border-bottom: 0; }
+.s9-task-row .s9-note { margin-left: auto; }
+.s9-task-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ico);
+  height: var(--ico);
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+}
+/* 字符型图标与 SVG 图标共用同一尺寸盒，避免视觉上忽大忽小 */
+.s9-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ico);
+  height: var(--ico);
+  flex: none;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  transition: var(--tr-ico);
+}
+.s9-bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.s9-bento-cell {
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  padding: 14px;
+  background: var(--surface);
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s9-bento-cell[data-accent='1'] { border-color: var(--accent); }
+.s9-bento-cell:nth-child(2) { grid-column: span 2; }
+
+/* 族级参考矩阵：维度列固定，内容列自适应，长差异清单不挤压其它列 */
+.s9-family-matrix .s9-tbl { table-layout: fixed; }
+.s9-family-matrix .s9-tbl th:first-child,
+.s9-family-matrix .s9-tbl td:first-child { width: 120px; }
+.s9-family-matrix .s9-tbl td { overflow-wrap: anywhere; }

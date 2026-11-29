@@ -1,0 +1,56 @@
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html[data-theme='dark'],
+  html[data-theme='light'] {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #f2f2f0;
+    --surface-3: #e8e8e4;
+    --fg: #111;
+    --muted: #555;
+    --line: #c8c8c8;
+    --line-strong: #999;
+    --rule: rgba(0, 0, 0, .2);
+    --grid: rgba(0, 0, 0, .06);
+    --accent: #c8370f;
+    --accent-ink: #a32b08;
+    --blue: #2540ff;
+    --violet: #5b2bff;
+    --green: #00734f;
+    --red: #b00;
+    --gold: #8a6d00;
+    --wash: transparent;
+    --blue-wash: transparent;
+    --glow: 0 0 0 rgba(0, 0, 0, 0);
+    --glow-blue: 0 0 0 rgba(0, 0, 0, 0);
+    --fab-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    --scan-opacity: .04;
+  }
+  body { background: var(--bg); color: var(--fg); }
+  .s9-shell,
+  .s9-overlay,
+  .s9-palette,
+  .s9-drawer,
+  .s9-modal,
+  .s9-toast,
+  .s9-pk-layer { display: none; }
+  .s9-print-stack { display: block; }
+  .s9-print-page { break-after: page; border: 1px solid var(--line-strong); margin-bottom: 8mm; }
+  .s9-print-head { padding: 4mm 6mm; font-family: var(--font-mono); font-size: 9pt; border-bottom: 1px solid var(--line-strong); }
+  #board[data-enter='1'] .s9-board-body > *,
+  .s9-print-page .s9-board-body > * { animation: none; opacity: 1; transform: none; }
+  .s9-print-page [data-act='mobile-view'],
+  .s9-mobile-bar,
+  .s9-mobile-shell { display: none; }
+  .s9-seven,
+  .s9-scope { background: var(--surface-2); }
+  .s9-scope-no-signal { background: var(--surface); }
+  .s9-print-page .s9-scope:before { background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); }
+  .s9-scanline { display: none; }
+  /* 箭头靠 background + mask 绘制，打印时须保留底色否则不显形 */
+  .s9-btn:after,
+  .s9-pk-opt[data-checked='1']:after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

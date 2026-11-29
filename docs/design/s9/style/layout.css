@@ -1,0 +1,372 @@
+/* ---------- 板内的站点页面框架 ---------- */
+.s9-frame {
+  width: min(100%, var(--page-max));
+  margin: 0 auto;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r3) var(--r3) 0 0;
+  background: var(--surface);
+}
+.s9-frame-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--tr-base);
+}
+.s9-frame-brand:hover { color: var(--accent-ink); }
+.s9-frame-nav { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+.s9-frame-nav button {
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: var(--tr-base);
+}
+.s9-frame-nav button:hover { color: var(--fg); }
+.s9-frame-nav [data-on='1'] { color: var(--fg); border-bottom-color: var(--accent); }
+.s9-frame-brand:focus-visible,
+.s9-frame-nav button:focus-visible,
+.s9-frame-gear:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-frame-gear {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: var(--tr-ico);
+}
+.s9-frame-gear:hover { color: var(--accent-ink); transform: rotate(45deg); }
+.s9-key[data-act] { cursor: pointer; transition: var(--tr-base); }
+.s9-key[data-act]:hover { border-color: var(--accent); color: var(--accent-ink); }
+.s9-frame-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* 顶栏搜索 icon = 全局静态搜索（/ 键），桌面与移动端都可见；
+   ⌘K 键帽是另一件事：只做路由跳转，不搜静态内容。两者不合并。 */
+.s9-frame-search {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r2);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: var(--tr-ico);
+}
+.s9-frame-search:hover {
+  background: var(--blue-wash);
+  color: var(--accent-ink);
+}
+.s9-frame-search .s9-ico {
+  width: 18px;
+  height: 18px;
+}
+.s9-frame-search:focus-visible {
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---------- 桌面顶栏「更多」= 全站路由目录 ----------
+   桌面面板是 Picker 的宽版变体：挂 body 的 .s9-pk-layer，几何由 S9.pkPlace 按整条顶栏 rect 算；
+   移动端顶栏不留这个入口，目录改由 dock「更多」以屏内 Sheet 打开（见下方窄屏分支）。
+   186 条路由全部在册，按功能分组排成多列目录；不把同类路径折成 +N 藏起来。 */
+.s9-frame-more.s9-pk-pop {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.s9-frame-more .s9-pk-trigger {
+  width: auto;
+  height: auto;
+  gap: 4px;
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.s9-frame-more .s9-pk-trigger:hover {
+  background: transparent;
+  color: var(--fg);
+}
+/* 当前板不在六个一级入口里时，触发器沿用主导航的当前项下划线；权重高于上面的透明下边框 */
+.s9-frame-nav .s9-frame-more-trigger[data-on='1'] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+.s9-frame-more.s9-pk-pop[data-open='1'] .s9-pk-trigger {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+/* 全局 .s9-ico--chevron 默认转 -90° 做目录折叠符；顶栏这里要朝下，展开时再翻 180° */
+.s9-frame-more .s9-ico--chevron {
+  width: 12px;
+  height: 12px;
+  transform: rotate(0deg);
+  transition: transform var(--dur-expand) var(--ease);
+}
+.s9-frame-more.s9-pk-pop[data-open='1'] .s9-ico--chevron {
+  color: var(--accent-ink);
+  transform: rotate(180deg);
+}
+.s9-frame-more .s9-pk-trigger:focus-visible,
+.s9-frame-more-route:focus-visible,
+.s9-frame-more-search:focus-visible {
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+}
+/* 头尾固定、只有中间目录滚：panel 自己是 flex 列且不再整体滚动，
+   滚动交给 .s9-frame-more-body。这样筛选框与说明按钮始终留在原位。 */
+.s9-pk-panel.s9-frame-more-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-pop-md);
+  transform-origin: top center;
+}
+.s9-frame-more-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+/* 中间层单独滚；包住 multicol 而不是给它限高，否则分栏会横向溢出长出新列 */
+.s9-frame-more-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.s9-frame-more-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.s9-frame-more-meta {
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* 关闭键只在手机屏内的全屏 Sheet 里出现：桌面上点面板外 / Esc 就能收起 */
+.s9-frame-more-close {
+  display: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: transparent;
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.s9-frame-more-close:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.s9-frame-more-search {
+  flex: 1;
+  min-width: 120px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+}
+.s9-frame-more-search::placeholder { color: var(--muted); }
+.s9-frame-more-grid {
+  columns: 4;
+  column-gap: 0;
+  padding: 4px 0;
+}
+.s9-frame-more-group {
+  break-inside: avoid;
+  padding: 8px 12px 12px;
+  border-left: 1px solid var(--line);
+}
+.s9-frame-more-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.s9-frame-more-group-count { color: var(--accent-ink); }
+.s9-frame-more-route {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--r2);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.s9-frame-more-route:hover { background: var(--blue-wash); }
+.s9-frame-more-route[data-active='1'] {
+  outline: 1px solid var(--blue);
+  outline-offset: -1px;
+}
+.s9-frame-more-route[data-on='1'] {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.s9-frame-more-path {
+  flex: 0 1 auto;
+  max-width: 56%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s9-frame-more-name {
+  flex: 1;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s9-frame-more-route:hover .s9-frame-more-name,
+.s9-frame-more-route[data-on='1'] .s9-frame-more-name { color: var(--fg); }
+/* 当前项不能只靠颜色：文字标签与 aria-current 一起给足三通道 */
+.s9-frame-more-flag {
+  flex: none;
+  font-size: 10px;
+  color: var(--accent-ink);
+}
+.s9-frame-more-empty {
+  padding: 18px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+/* 作者样式里的 display 会盖掉 UA 的 [hidden]，筛选隐藏必须显式声明 */
+.s9-frame-more-route[hidden],
+.s9-frame-more-group[hidden],
+.s9-frame-more-empty[hidden] { display: none; }
+.s9-frame-more-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.s9-frame-more-foot .s9-note { flex: 1; }
+/* 没有站点顶栏的规格 / 组件板：屏内路由面板先寄存在这里，展开时才挂到手机壳 */
+.s9-more-portal { display: none; }
+@media (width < 900px) {
+  .s9-frame-more-grid { columns: 2; }
+}
+@media (width < 480px) {
+  .s9-frame-more-grid { columns: 1; }
+  .s9-frame-more-meta { display: none; }
+  /* 真实窄屏（非手机预览）六个一级入口放不下，只留「更多」作为全站目录入口 */
+  .s9-frame-nav { gap: 0; }
+  .s9-frame-nav > button { display: none; }
+}
+.s9-page {
+  width: min(100%, var(--page-max));
+  margin: 0 auto;
+  padding: 22px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.s9-page--tight { gap: 12px; }
+.s9-frame + .s9-page { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r3) var(--r3); padding: 22px 24px 26px; }
+.s9-section { display: flex; flex-direction: column; gap: 10px; }
+.s9-section-head { display: flex; align-items: baseline; gap: 10px; }
+.s9-section-head .s9-h { font-size: 17px; }
+.s9-section-head .s9-note { margin-left: auto; }
+.s9-cols { display: grid; gap: 14px; grid-template-columns: var(--cols, 1fr 1fr); }
+.s9-stack { display: flex; flex-direction: column; gap: 10px; }
+.s9-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.s9-spread { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.s9-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--surface);
+  overflow: hidden;
+}
+.s9-panel:before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px auto;
+  height: 1px;
+  background: var(--inset-hi);
+}
+/* 浅底上这条白色高光会正好压在顶边框内侧，多出一条白线 */
+html[data-theme='light'] .s9-panel:before { display: none; }
+/* 内凹面板只靠底色区分，border 由 .s9-panel 一层承担，不再叠第二条线 */
+.s9-panel--inset { background: var(--surface-2); }
+html[data-theme='light'] .s9-seven-value { text-shadow: none; }
+.s9-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.s9-panel-title { font-size: 13px; font-weight: 600; }
+.s9-panel-meta { margin-left: auto; }
+.s9-panel-body { padding: 14px; }
+.s9-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--surface);
+  padding: 14px;
+}
+.s9-card--accent { border-color: var(--accent); }

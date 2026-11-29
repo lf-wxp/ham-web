@@ -1,6 +1,7 @@
 //! PSK Reporter：查询「谁收到了我发的信号」（数字模式实时接收报告）。
 
 mod coverage_map;
+mod sector_summary;
 
 use coverage_map::CoverageMap;
 use ham_web_core::grid::lat_lon_from_grid;
@@ -8,6 +9,7 @@ use ham_web_core::logbook::StationInfo;
 use ham_web_core::spot_coverage::Spot;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use sector_summary::SectorSummary;
 use serde::Deserialize;
 use wasm_bindgen::JsValue;
 
@@ -188,6 +190,7 @@ pub fn PskReporterPage() -> impl IntoView {
             .into_any();
           }
           view! {
+            <SectorSummary home=home_grid spots=spot_list />
             <SpotCoverage home=home_grid spots=spot_list />
             <CoverageMap points=map_points />
             <section class=crate::kit::card_class()>

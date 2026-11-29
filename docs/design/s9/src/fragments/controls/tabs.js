@@ -1,0 +1,2 @@
+/* S9 CONSOLE · controls/tabs.js · F.tabs · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.tabs = (items, opt = {}) => `<div class="s9-tabs" role="tablist" aria-label="${opt.ariaLabel || '组件分组'}">${items.map((x, i) => F.chip(x, { act: opt.act || 'kit-tab', data: { k: x }, on: i === (opt.active ?? 0), extra: `role="tab" aria-selected="${i === (opt.active ?? 0) ? 'true' : 'false'}"` })).join('')}</div>`;

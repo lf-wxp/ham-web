@@ -13,7 +13,7 @@ pub fn badge_sprite(id: &str) -> &'static str {
     "cover-50" | "cover-100" => "badge_book",
     "challenge-10" | "challenge-30" => "badge_trophy",
     "correct-100" | "correct-500" | "correct-2000" => "badge_star",
-    "log-1" | "log-100" | "log-500" | "contest-10" => "badge_log",
+    "log-1" | "log-100" | "log-500" | "contest-10" | "cw-copy" => "badge_log",
     "dxcc-1" | "dxcc-50" | "dxcc-100" | "grid-50" => "badge_globe",
     "bookmark-10" | "bookmark-50" => "badge_antenna",
     _ => "badge_star",

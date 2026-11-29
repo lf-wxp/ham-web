@@ -48,7 +48,7 @@ pub fn AnswerCardCell(
     LedTone::Rx
   };
   // 无障碍名：题号 + 状态。可见文本仍是纯题号（label-in-name 成立）；规则与现代版共用。
-  let label = cell_label(number.to_string(), flagged, verdict);
+  let label = cell_label(number.to_string(), answered, flagged, verdict);
   view! {
     <Button
       variant=Variant::Outline

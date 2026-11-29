@@ -1,0 +1,31 @@
+/* S9 CONSOLE · pickers/selectPop.js · F.selectPop · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.selectPop = (opt = {}) => {
+  const target = opt.target || `${opt.id || 'select'}-panel`;
+  const items = (opt.options || []).map(o => (typeof o === 'string' ? { text: o } : o));
+  const picked = items.find(o => o.selected);
+  const value = opt.value || (picked ? picked.text : items[0] && items[0].text) || '请选择';
+  const triggerAttrs = [
+    opt.id ? `id="${opt.id}"` : '',
+    'role="combobox"',
+    'aria-haspopup="listbox"',
+    'aria-expanded="false"',
+    `aria-controls="${target}"`,
+    opt.invalid ? 'aria-invalid="true"' : '',
+    opt.disabled ? 'aria-disabled="true"' : '',
+    opt.extra || '',
+  ].filter(Boolean).join(' ');
+  const content = opt.groups
+    ? opt.groups.map(g => F.pkOpts(g.label, g.items, { listbox: true })).join('')
+    : items.map(o => F.pkOpt(o.text, {
+      act: 'pk-opt',
+      v: o.text,
+      checked: !!o.selected,
+      active: !!o.selected,
+      disabled: !!o.disabled,
+      extra: `role="option" aria-selected="${o.selected ? 'true' : 'false'}"`,
+    })).join('');
+  return `<div class="s9-pk-pop s9-pk-pop--select" data-select="1"${opt.invalid ? ' aria-invalid="true"' : ''}>
+    ${F.pkTrigger(value, { target, attrs: triggerAttrs })}
+    ${F.pkPanel(target, content, { attrs: `role="listbox" aria-label="${opt.label || '选项'}"` })}
+  </div>`;
+};

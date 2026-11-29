@@ -27,7 +27,7 @@ test("小工具：计算器分批挂载，挂载途中点目录先挂全再跳�
     for (let i = 0; i < 120 && !document.querySelector("#freq-wavelength input"); i++) await frame();
     const atFirstFrame = countBusy();
     const btn = [...document.querySelectorAll<HTMLButtonElement>("aside nav button")].find(
-      (b) => b.textContent?.trim() === "数字模式编码",
+      (b) => b.textContent?.trim().startsWith("数字模式编码"),
     );
     if (!btn) return { atFirstFrame, afterJump: -1 };
     btn.click();
@@ -1424,4 +1424,19 @@ test("小工具：外部噪声按业余波段列出大气 / 人为 / 银河与�
   await expect(section.getByText(/^输入无效：月份为 1–12 的整数/)).toBeVisible();
   await section.getByLabel("月份（1–12）").fill("1");
   await expect(table).toHaveCount(1);
+});
+
+test("工具目录按 A/B/C1 分档并显示档位徽标", async ({ page }) => {
+  await page.goto("/tools");
+  const nav = page.getByRole("navigation", { name: "工具目录" }).first();
+  await expect(nav.getByText("A · 单值 / 双值")).toBeVisible();
+  await expect(nav.getByText("B · 多参数 / 多结果")).toBeVisible();
+  await expect(nav.getByText("C1 · 图联动")).toBeVisible();
+  await expect(nav.getByText("C2 · 工作台")).toBeVisible();
+  await expect(nav.getByRole("link", { name: "天线矩量法求解" })).toBeVisible();
+
+  const freq = nav.getByRole("button", { name: /频率 ↔ 波长/ });
+  await expect(freq).toContainText("A");
+  const profile = nav.getByRole("button", { name: /路径剖面/ });
+  await expect(profile).toContainText("C1");
 });

@@ -2,7 +2,9 @@
 
 mod alert_card;
 mod dashboard_page;
+mod flux_trend_card;
 mod iss_card;
+mod psk_card;
 mod solar_card;
 mod spots_card;
 mod wanted_card;

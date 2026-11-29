@@ -62,7 +62,6 @@ Code-adjacent documentation: [`crates/app/src/ui/README.md`](../crates/app/src/u
 | [`engineering/tasks.md`](engineering/tasks.md) | Complete `cargo make` task list | Finding a task |
 | [`engineering/deployment.md`](engineering/deployment.md) | Local development, production builds, Docker, environment variables, Web Push | Building and deploying |
 | [`engineering/code-quality.md`](engineering/code-quality.md) | Code quality: layer boundaries, single source of truth, gate overview, issue severity, evidence rules, scoped checklists | Before commits or during review |
-| [`engineering/review-2026-11-27-modern-ui-spec.md`](engineering/review-2026-11-27-modern-ui-spec.md) | One-off review record: the 15 issues found in the Modern UI spec page and home bank picker, how they were fixed, and the regression log | Tracing why this round was fixed this way |
 | [`engineering/performance.md`](engineering/performance.md) | Performance: measurement method, thresholds, baselines, guarded rules, evaluated-and-rejected options, caches, bundle budget | Investigating slow pages or caching |
 | [`engineering/licensing.md`](engineering/licensing.md) | Licenses, third-party notices, GPL exceptions, distributor obligations | Adding dependencies, fonts, or distributing builds |
 
@@ -103,7 +102,10 @@ These boards are independent of product code. They constrain the boards themselv
 | Document | Contents | When to read it |
 | --- | --- | --- |
 | [`design/s9-console-design-spec.md`](design/s9-console-design-spec.md) | S9 CONSOLE design specification: scope, conflict resolution, style conventions, component factories, naming, accessibility, acceptance checklist, self-check script | Changing the board or translating it into UI code |
-| [`design/s9-console-design.html`](design/s9-console-design.html) | The runnable design board and the source of truth for the specification above | Viewing the result or comparing values |
+| [`design/s9-console-design-structure.md`](design/s9-console-design-structure.md) | Component modules and refactoring structure: 15 modules with purpose, appearance, states, interactions and dependencies, plus the design system and landing boundaries | Modularizing the board / looking up which module owns a component |
+| [`design/s9-console-kit-mapping.md`](design/s9-console-kit-mapping.md) | Board-to-product Kit mapping: landing points for factories and 198 boards, state/ARIA alignment, token replacement, non-goals and the landed-but-undesigned list | Translating the design into `crates/app/` UI code |
+| [`design/s9-console-page-coverage.md`](design/s9-console-page-coverage.md) | Page coverage matrix / data contract: 41 page-level boards + 145 route-skeleton boards, mapped one by one with exact board resolution, data sources and empty-state contracts (group / route / title / board ID / signature / board file / data contract / availability), parameter states and a `S9.routeDataContract` summary | Checking page coverage / looking up board IDs, signatures and data sources |
+| [`design/s9-console-design.html`](design/s9-console-design.html) | The runnable assembly entry (198 boards: 41 page-level + 145 route-skeleton + 12 spec/component boards); each board shows a "Data contract / DATA CONTRACT" panel resolved by the data contract; styles and logic live in `docs/design/s9/` (16 CSS + 325 JS, 341 physical files, one file per component for 119 factories) | Viewing the result or comparing values / checking data sources and empty states |
 | [`design/s9-console-ui-prompts.md`](design/s9-console-ui-prompts.md) | Image-generation prompts expressing visual intent only; values come from the board | Generating concept art |
 
 Also see [`ROADMAP.md`](../ROADMAP.md) (planned work, deliberate non-goals, and gates for new content) and [`images/`](images/) (README screenshots).

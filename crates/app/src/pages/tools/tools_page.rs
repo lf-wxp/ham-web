@@ -149,6 +149,126 @@ const TOOL_NAV: &[(&str, &str)] = &[
   ("mode-encoder", "tools.digital-mode-encoding"),
 ];
 
+/// 工具复杂度分档：只定版式契约，不排功能高低。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ToolTier {
+  /// 单值 / 双值：1 个结果，≤4 个输入，无表、无图、无选择器。
+  A,
+  /// 多参数 / 多结果：结果 ≥2、结果表、≥5 个输入，或带选择器 / 多行文本。
+  B,
+  /// 图联动：输入驱动图表 / 示意图。
+  C1,
+  /// 独立工作台：多面板 / 画布编辑 / 指针拖拽；只用于独立路由。
+  C2,
+}
+
+impl ToolTier {
+  /// 索引里按这三档分组；C2 不在 `/tools` 内嵌，另见 [`TOOL_WORKBENCHES`]。
+  const GROUPS: [Self; 3] = [Self::A, Self::B, Self::C1];
+
+  const fn code(self) -> &'static str {
+    match self {
+      Self::A => "A",
+      Self::B => "B",
+      Self::C1 => "C1",
+      Self::C2 => "C2",
+    }
+  }
+
+  const fn label_key(self) -> &'static str {
+    match self {
+      Self::A => "tools.tier-a",
+      Self::B => "tools.tier-b",
+      Self::C1 => "tools.tier-c1",
+      Self::C2 => "tools.tier-c2",
+    }
+  }
+}
+
+/// 66 个 `/tools` 小节的档位；与 [`TOOL_NAV`] 逐 id 对应，单测保证不重不漏。
+///
+/// 判定顺序 C2 → C1 → B → A，见 `docs/design/s9-console-data-todo.md` L6。
+/// `/tools` 里没有 C2；C2 只列独立工作台路由。
+const TOOL_TIERS: &[(&str, ToolTier)] = &[
+  ("freq-wavelength", ToolTier::A),
+  ("dbm-power", ToolTier::B),
+  ("decibel-gain", ToolTier::B),
+  ("dbc", ToolTier::A),
+  ("ohms-law", ToolTier::A),
+  ("cw-bandwidth", ToolTier::A),
+  ("lc-resonance", ToolTier::A),
+  ("reactance", ToolTier::A),
+  ("antenna-length", ToolTier::A),
+  ("antenna-matcher", ToolTier::A),
+  ("smith", ToolTier::C1),
+  ("swr", ToolTier::A),
+  ("cascade-gain", ToolTier::A),
+  ("resistor", ToolTier::A),
+  ("freq-units", ToolTier::A),
+  ("battery", ToolTier::A),
+  ("off-grid", ToolTier::B),
+  ("dbm-dbuv", ToolTier::A),
+  ("feedline-loss", ToolTier::B),
+  ("filter-design", ToolTier::B),
+  ("callsign-lookup", ToolTier::A),
+  ("distance-bearing", ToolTier::A),
+  ("propagation-muf", ToolTier::A),
+  ("doppler", ToolTier::A),
+  ("fspl", ToolTier::A),
+  ("fresnel-zone", ToolTier::B),
+  ("path-profile", ToolTier::C1),
+  ("intermod", ToolTier::B),
+  ("parabolic-dish", ToolTier::B),
+  ("waveguide", ToolTier::B),
+  ("rain-fade", ToolTier::A),
+  ("duty-power", ToolTier::B),
+  ("ip3-cascade", ToolTier::B),
+  ("eirp", ToolTier::A),
+  ("link-budget", ToolTier::B),
+  ("station-link", ToolTier::B),
+  ("external-noise", ToolTier::B),
+  ("ground-wave", ToolTier::B),
+  ("lora", ToolTier::B),
+  ("radiogram", ToolTier::B),
+  ("receiver-sensitivity", ToolTier::A),
+  ("noise-cascade", ToolTier::B),
+  ("gain-conversion", ToolTier::A),
+  ("resistor-code", ToolTier::A),
+  ("smd-resistor", ToolTier::A),
+  ("capacitor-code", ToolTier::A),
+  ("contest-scorer", ToolTier::A),
+  ("coil-yagi", ToolTier::A),
+  ("attenuator", ToolTier::A),
+  ("transformer", ToolTier::A),
+  ("utc-clock", ToolTier::B),
+  ("tx-line", ToolTier::B),
+  ("stub-match", ToolTier::B),
+  ("atu-synth", ToolTier::B),
+  ("toroid-winding", ToolTier::B),
+  ("common-mode-choke", ToolTier::B),
+  ("magnetic-loop", ToolTier::B),
+  ("loading-coil", ToolTier::A),
+  ("trap", ToolTier::B),
+  ("wire-gauge", ToolTier::B),
+  ("oscillator", ToolTier::B),
+  ("rf-exposure", ToolTier::A),
+  ("tone-squelch", ToolTier::A),
+  ("aprs-codec", ToolTier::A),
+  ("soft-tnc", ToolTier::B),
+  ("mode-encoder", ToolTier::B),
+];
+
+/// 独立工作台（C2）：多面板 / 画布编辑 / 指针拖拽，不做成 `/tools` 内嵌小节。
+/// 只列已确认的路由；新工作台先在这里登记，再由索引链接过去。
+const TOOL_WORKBENCHES: &[&str] = &["/nec", "/smith", "/waveform-lab", "/sdr-waterfall"];
+
+fn tier_of(id: &str) -> Option<ToolTier> {
+  TOOL_TIERS
+    .iter()
+    .find(|(key, _)| *key == id)
+    .map(|(_, tier)| *tier)
+}
+
 /// 滚动到指定工具（让出吸顶页头，见 `util::scroll_to_element`）。
 fn scroll_to(id: &str) {
   if let Some(el) = document().get_element_by_id(id) {
@@ -212,25 +332,71 @@ pub fn ToolsPage() -> impl IntoView {
   });
   // 工具导航列表（桌面侧栏与移动端抽屉共用）。
   let tool_nav_items = move || {
-    TOOL_NAV
-      .iter()
-      .map(|&(id, key)| {
+    let tier_groups = ToolTier::GROUPS
+      .into_iter()
+      .map(|tier| {
+        let items = TOOL_NAV
+          .iter()
+          .filter(|(id, _)| tier_of(id) == Some(tier))
+          .map(|&(id, key)| {
+            view! {
+              <li>
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  on:click=move |_| {
+                    jump_to(mount, id);
+                    nav_open.set(false);
+                  }
+                >
+                  <span class="min-w-0 truncate">{move || crate::data::core_text_tracked(key)}</span>
+                  <span class="ml-auto shrink-0 border px-1 text-xs tabular-nums">{tier.code()}</span>
+                </button>
+              </li>
+            }
+          })
+          .collect_view();
         view! {
           <li>
-            <button
-              type="button"
-              class="w-full px-2.5 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              on:click=move |_| {
-                jump_to(mount, id);
-                nav_open.set(false);
-              }
-            >
-              {move || crate::data::core_text_tracked(key)}
-            </button>
+            // 分组标题是 12px 小字：`foreground/60` 在浅色主题下只有 4.4:1，够不到 AA（axe 会红）。
+            <div class="px-2.5 pt-2 pb-1 text-xs text-foreground/70">{move || t(tier.label_key())}</div>
+            <ul>{items}</ul>
           </li>
         }
       })
-      .collect_view()
+      .collect_view();
+    // 链接文案用注册表里的页面标题（走词典拉取），不直接显示原始路径：
+    // `/nec`、`/waveform-lab` 这类路径读屏念出来不是名字，en/es 也翻不了。
+    let workbenches = TOOL_WORKBENCHES
+      .iter()
+      .filter_map(|path| {
+        ham_web_core::registry::MODULES
+          .iter()
+          .find(|m| m.path == *path)
+          .map(|m| (*path, m.title))
+      })
+      .map(|(path, title)| {
+        view! {
+          <li>
+            <a
+              href=path
+              class="block px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              {move || crate::data::core_text_tracked(title)}
+            </a>
+          </li>
+        }
+      })
+      .collect_view();
+    view! {
+      {tier_groups}
+      <li>
+        <div class="px-2.5 pt-2 pb-1 text-xs text-foreground/70">
+          {move || t(ToolTier::C2.label_key())}
+        </div>
+        <ul>{workbenches}</ul>
+      </li>
+    }
   };
   // 计算器块：外壳与内容不变，只把外层容器抽出来，供两套视图共用。
   let sections = move || {
@@ -513,4 +679,44 @@ pub fn ToolsPage() -> impl IntoView {
     </div>
   }
   .into_any()
+}
+
+#[cfg(test)]
+mod tests {
+  use std::collections::HashSet;
+
+  use super::{TOOL_NAV, TOOL_TIERS, TOOL_WORKBENCHES, ToolTier, tier_of};
+
+  #[test]
+  fn every_tool_has_exactly_one_tier() {
+    let ids: HashSet<&str> = TOOL_NAV.iter().map(|(id, _)| *id).collect();
+    assert_eq!(ids.len(), TOOL_NAV.len(), "TOOL_NAV 有重复 id");
+    let mut tiered = HashSet::new();
+    for (id, tier) in TOOL_TIERS {
+      assert!(ids.contains(id), "档位表里有未知工具：{id}");
+      assert!(tiered.insert(*id), "工具 {id} 被分了多档");
+      assert_ne!(*tier, ToolTier::C2, "/tools 小节不可能是 C2：{id}");
+    }
+    assert_eq!(tiered.len(), ids.len(), "有工具没有分档");
+    for (id, _) in TOOL_NAV {
+      assert!(tier_of(id).is_some(), "tier_of 漏了 {id}");
+    }
+    let count = |t: ToolTier| TOOL_TIERS.iter().filter(|(_, x)| *x == t).count();
+    assert_eq!(
+      (count(ToolTier::A), count(ToolTier::B), count(ToolTier::C1)),
+      (34, 30, 2)
+    );
+  }
+
+  #[test]
+  fn workbench_paths_are_registered_routes() {
+    for path in TOOL_WORKBENCHES {
+      assert!(
+        ham_web_core::registry::MODULES
+          .iter()
+          .any(|m| m.path == *path),
+        "C2 工作台路径未在注册表登记：{path}"
+      );
+    }
+  }
 }

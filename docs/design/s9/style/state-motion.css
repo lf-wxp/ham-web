@@ -1,0 +1,226 @@
+/* ---------- 状态过渡层 / STATE MOTION ----------
+   一张表管住全部基础组件：press 120 / state 180 / expand 320，统一 --ease。
+   图标与控件本体同规；展开块用 allow-discrete 让 display 也参与过渡，JS 不必改。 */
+:root {
+  --tr-base:
+    background-color var(--dur-state) var(--ease),
+    border-color var(--dur-state) var(--ease),
+    color var(--dur-state) var(--ease),
+    box-shadow var(--dur-state) var(--ease),
+    transform var(--dur-press) var(--ease),
+    opacity var(--dur-state) var(--ease),
+    filter var(--dur-state) var(--ease);
+  --tr-ico:
+    transform var(--dur-state) var(--ease),
+    opacity var(--dur-state) var(--ease),
+    background-color var(--dur-state) var(--ease),
+    border-color var(--dur-state) var(--ease),
+    color var(--dur-state) var(--ease),
+    fill var(--dur-state) var(--ease),
+    stroke var(--dur-state) var(--ease),
+    box-shadow var(--dur-state) var(--ease);
+}
+
+/* 1) 控件本体：换态一律 180ms，位移按压 120ms */
+.s9-btn,
+.s9-chip,
+.s9-choice,
+.s9-switch,
+.s9-input,
+.s9-textarea,
+.s9-option,
+.s9-bento-cell,
+.s9-pk-opt,
+.s9-pk-cell,
+.s9-pk-clock-item,
+.s9-pk-trigger,
+.s9-pager-btn,
+.s9-dir-item,
+.s9-dir-sub-item,
+.s9-fab-row,
+.s9-fab-sub-item,
+.s9-fab-close,
+.s9-ds-qrow,
+.s9-ds-tile,
+.s9-sf-icon,
+.s9-chip-x,
+.s9-tbl tbody tr[data-row] { transition: var(--tr-base); }
+
+/* 2) 图标 / 指示器：跟着当前状态变形，不靠替换字符 */
+.s9-btn:after,
+.s9-tx-lamp,
+.s9-choice-box,
+.s9-switch-thumb,
+.s9-led,
+.s9-chip-dot,
+.s9-chip-count,
+.s9-chip-x,
+.s9-dir-caret,
+.s9-task-arrow,
+.s9-sf-icon svg,
+.s9-fab-icon path,
+.s9-fab-close svg,
+.s9-mini-fab,
+.s9-ico { transition: var(--tr-ico); }
+
+/* 统一图标：14px 单线、1.8 描边，状态只改 transform / 颜色 / 透明度 */
+.s9-ico {
+  display: inline-block;
+  width: var(--ico);
+  height: var(--ico);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.s9-ico--chevron { transform: rotate(-90deg); }
+/* 内联功能图标：随按钮 / Chip 的 currentColor，14px 光学尺寸 */
+.s9-ico-inline {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.s9-sf-emblem > .s9-ico-inline { width: 24px; height: 24px; }
+[data-expanded='true'] > .s9-ico--chevron,
+[data-open='1'] > .s9-ico--chevron,
+.s9-pk-pop[data-open='1'] .s9-ico--chevron,
+[aria-expanded='true'] .s9-ico--chevron { transform: rotate(0deg); }
+button:hover > .s9-ico--arrow,
+.s9-bento-cell:hover .s9-task-arrow { transform: translateX(3px); }
+[data-on='1'] > .s9-ico { color: var(--accent-ink); }
+[disabled] > .s9-ico,
+[data-disabled='1'] > .s9-ico { opacity: .4; }
+.s9-fab-close:hover svg { transform: rotate(90deg); }
+.s9-chip-x:hover { transform: rotate(90deg); }
+.s9-sf-icon:hover svg { transform: scale(1.15); color: var(--accent-ink); }
+.s9-led[data-state='off'] { opacity: .22; }
+.s9-led[data-state='on'] { opacity: 1; }
+
+/* 3) 勾 / 圆点 / 半选横杠：同一枚标记在状态间缩放变形 */
+.s9-choice-box:after {
+  transform: rotate(-45deg) translateY(-1px) scale(.35);
+  opacity: 0;
+  transition:
+    transform var(--dur-state) var(--ease-pop),
+    opacity var(--dur-state) var(--ease),
+    width var(--dur-state) var(--ease),
+    height var(--dur-state) var(--ease),
+    border-color var(--dur-state) var(--ease);
+}
+.s9-choice[data-state='on'] .s9-choice-box:after,
+.s9-tbl tbody tr[data-selected='1'] td:first-child .s9-choice-box:after {
+  transform: rotate(-45deg) translateY(-1px) scale(1);
+  opacity: 1;
+}
+.s9-choice[data-state='mixed'] .s9-choice-box:after {
+  transform: none scaleX(1);
+  opacity: 1;
+}
+.s9-choice[data-kind='radio'] .s9-choice-box:after { transform: scale(.3); opacity: 0; }
+.s9-choice[data-kind='radio'][data-state='on'] .s9-choice-box:after { transform: scale(1); opacity: 1; }
+
+/* 4) FAB 菜单图标：收起三横线，展开旋转成 × */
+.s9-fab-icon path { transform-origin: 12px 12px; }
+.s9-phone--fab[data-open='1'] .s9-fab-icon path[data-line='top'] { transform: translateY(5px) rotate(45deg); }
+.s9-phone--fab[data-open='1'] .s9-fab-icon path[data-line='mid'] { opacity: 0; transform: scaleX(.2); }
+.s9-phone--fab[data-open='1'] .s9-fab-icon path[data-line='bot'] { transform: translateY(-5px) rotate(-45deg); }
+
+/* 5) 展开 / 收起块：display 也参与过渡，进入淡入下滑、退出反向后卸载。
+   Picker 面板已改走 .s9-pk-layer 的 data-state 动画，不在此组。 */
+.s9-dir-sub,
+.s9-fab-sub,
+.s9-ds-qrow-block,
+.s9-sf-tip,
+.s9-sf-bubble {
+  transition:
+    opacity var(--dur-expand) var(--ease),
+    transform var(--dur-expand) var(--ease),
+    display var(--dur-expand) allow-discrete;
+}
+.s9-dir-sub[hidden],
+.s9-fab-sub[hidden],
+.s9-ds-qrow-block[hidden],
+.s9-sf-tip[hidden],
+.s9-sf-bubble[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@starting-style {
+  .s9-dir-sub:not([hidden]),
+  .s9-fab-sub:not([hidden]),
+  .s9-ds-qrow-block:not([hidden]),
+  .s9-sf-tip:not([hidden]),
+  .s9-sf-bubble:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* 6) 降级：时长归 1ms 之外，还要显式停掉无限循环，避免 1ms 疯狂闪 */
+html[data-reduce='1'] .s9-ds-skel:after,
+html[data-reduce='1'] .s9-btn--loading:after,
+html[data-reduce='1'] .s9-led[data-state='blink'],
+html[data-reduce='1'] .s9-scanline,
+html[data-reduce='1'] .s9-status[data-state='scanning'] .s9-status-lamp,
+html[data-reduce='1'] .s9-chart-bar,
+html[data-reduce='1'] .s9-home-ring,
+html[data-reduce='1'] .s9-sat,
+html[data-reduce='1'] .s9-eme,
+html[data-reduce='1'] .s9-moon-disc,
+html[data-reduce='1'] .s9-aurora,
+html[data-anim='off'] .s9-ds-skel:after,
+html[data-anim='off'] .s9-btn--loading:after,
+html[data-anim='off'] .s9-led[data-state='blink'],
+html[data-anim='off'] .s9-scanline,
+html[data-anim='off'] .s9-status[data-state='scanning'] .s9-status-lamp,
+html[data-anim='off'] .s9-chart-bar,
+html[data-anim='off'] .s9-home-ring,
+html[data-anim='off'] .s9-sat,
+html[data-anim='off'] .s9-eme,
+html[data-anim='off'] .s9-moon-disc,
+html[data-anim='off'] .s9-aurora { animation: none; }
+
+/* 7) 具体状态语义：悬停 / 激活 / 禁用 / 选中 / 展开，各走同一套时长 */
+.s9-btn:hover:not(:disabled):not(.s9-btn--loading):after,
+.s9-btn[data-demo='hover']:not(.s9-btn--loading):after { translate: 2px 0; opacity: 1; }
+.s9-btn:active:not(:disabled):not(.s9-btn--loading):after { translate: 0 0; opacity: .5; }
+.s9-btn:disabled:after,
+.s9-btn[data-demo='disabled']:after { opacity: .25; }
+.s9-btn--accent:hover .s9-tx-lamp { transform: scale(1.35); box-shadow: 0 0 10px var(--accent); }
+.s9-option-key { transition: var(--tr-ico); }
+.s9-option[data-state='on'] .s9-option-key,
+.s9-option[data-state='right'] .s9-option-key { color: var(--accent-ink); transform: scale(1.1); }
+.s9-option[data-state='wrong'] .s9-option-key { color: var(--red); }
+.s9-chip[data-on='1'] .s9-chip-dot { transform: scale(1.2); }
+.s9-chip[disabled] .s9-chip-dot,
+.s9-chip[disabled] .s9-chip-count { opacity: .4; }
+.s9-pk-opt[data-checked='1'] .s9-ico,
+.s9-fab-row[data-on='1'] .s9-ico { color: var(--accent-ink); }
+.s9-dir-item[data-expanded='true'] .s9-dir-caret { color: var(--accent-ink); }
+.s9-sf-dialog[data-tone='danger'] .s9-sf-dialog-head { border-bottom-color: var(--red); }
+.s9-sf-dialog-head { transition: border-color var(--dur-state) var(--ease); }
+.s9-file-row[data-state='done'] .s9-file-state { color: var(--green); }
+.s9-file-state { transition: color var(--dur-state) var(--ease); }
+.s9-flash-target[data-flash='1'] { animation: s9-flash var(--dur-expand) var(--ease) 1; }
+
+/* 8) 状态序列演示器：同一枚控件走完 7 态，全部走上面的统一时长 */
+[data-mt-demo] { transition: var(--tr-base); }
+[data-mt-demo][data-state='hover'] { transform: translateY(-2px); border-color: var(--accent); color: var(--fg); }
+[data-mt-demo][data-state='active'] { transform: translateY(2px) scale(.98); }
+[data-mt-demo][data-state='focus'] { outline: 2px dashed var(--blue); outline-offset: 2px; }
+[data-mt-demo][data-state='selected'] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+[data-mt-demo][data-state='selected'] .s9-ico { color: var(--on-blue); }
+[data-mt-demo][data-state='disabled'] { opacity: .4; filter: saturate(.4); }
+[data-mt-demo][data-state='expanded'] { background: var(--wash); color: var(--accent-ink); border-color: var(--accent); }
+[data-mt-demo][data-state='expanded'] .s9-ico--chevron { transform: rotate(0deg); }

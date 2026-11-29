@@ -1,0 +1,139 @@
+/* ---------- 常用反馈组件（覆盖度审核 C2 补齐） ----------
+   六个缺失的通用控件：Tooltip / Wizard / Alert / Copy / Breadcrumb / ContextMenu。
+   颜色、间距、时长、圆角一律取 token；状态只走 data-*，不新增类名工厂。 */
+.s9-tip { position: relative; display: inline-flex; }
+.s9-tip-trigger {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: help;
+}
+.s9-tip-trigger:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-tip-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  z-index: var(--z-popover);
+  min-width: 140px;
+  max-width: 240px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.s9-tip:hover .s9-tip-bubble,
+.s9-tip-trigger:focus-visible + .s9-tip-bubble,
+.s9-tip[data-demo='hover'] .s9-tip-bubble,
+.s9-tip[data-demo='focus'] .s9-tip-bubble { opacity: 1; transform: translate(-50%, 0); }
+
+.s9-wizard { border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); padding: 10px 12px; }
+.s9-wizard-steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.s9-wizard-step { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--muted); }
+.s9-wizard-index { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--font-mono); }
+.s9-wizard-step[data-state='done'] { color: var(--fg); }
+.s9-wizard-step[data-state='done'] .s9-wizard-index { border-color: var(--green); color: var(--green); }
+.s9-wizard-step[data-state='now'] { color: var(--accent-ink); }
+.s9-wizard-step[data-state='now'] .s9-wizard-index { border-color: var(--accent); color: var(--accent-ink); }
+.s9-wizard-foot { margin-top: 8px; }
+
+.s9-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--text-xs);
+}
+.s9-alert[data-tone='success'] { border-left-color: var(--green); }
+.s9-alert[data-tone='warn'] { border-left-color: var(--gold); }
+.s9-alert[data-tone='error'] { border-left-color: var(--red); }
+.s9-alert-text { flex: 1; }
+.s9-alert-close { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.s9-alert-close:hover { color: var(--fg); }
+
+.s9-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.s9-copy:hover:not(:disabled) { border-color: var(--accent); }
+.s9-copy:active:not(:disabled) { transform: translateY(2px); }
+.s9-copy:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-copy:disabled { opacity: .45; cursor: not-allowed; }
+.s9-copy[data-state='done'] { color: var(--green); border-color: var(--green); }
+.s9-copy[data-demo='loading'] { opacity: .6; }
+
+.s9-crumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.s9-crumb-item { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
+.s9-crumb-item button { min-height: 24px; padding: 0; border: 0; background: transparent; color: var(--accent-ink); font: inherit; cursor: pointer; }
+.s9-crumb-item button:hover { text-decoration: underline; }
+.s9-crumb-item button:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-crumb-item[data-state='current'] { color: var(--fg); }
+.s9-crumb-sep { color: var(--muted); }
+
+.s9-ctx {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-pop-sm);
+}
+.s9-ctx[data-state='closed'] { opacity: 0; pointer-events: none; }
+.s9-ctx-item { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: var(--r2); background: transparent; color: var(--fg); font-size: var(--text-xs); text-align: left; cursor: pointer; }
+.s9-ctx-item:hover:not(:disabled) { background: var(--blue-wash); color: var(--accent-ink); }
+.s9-ctx-item:focus-visible { outline: 2px dashed var(--blue); outline-offset: -2px; }
+.s9-ctx-item:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 8 态矩阵展示：hover / active / focus / selected / disabled / loading / error / success */
+.s9-tip[data-demo='active'] .s9-tip-trigger,
+.s9-copy[data-demo='active'] { transform: translateY(2px); }
+.s9-tip[data-demo='focus'] .s9-tip-trigger,
+.s9-copy[data-demo='focus'],
+.s9-alert[data-demo='focus'] { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-tip[data-demo='selected'] .s9-tip-trigger,
+.s9-copy[data-demo='selected'] { border-color: var(--accent); color: var(--accent-ink); }
+.s9-tip[data-demo='disabled'] .s9-tip-trigger,
+.s9-alert[data-demo='disabled'],
+.s9-copy[data-demo='disabled'] { opacity: .45; }
+.s9-alert[data-demo='error'] { border-left-color: var(--red); }
+.s9-alert[data-demo='success'] { border-left-color: var(--green); }
+.s9-alert[data-demo='loading'] { opacity: .6; }
+
+#board[data-view='mobile'] .s9-tip-trigger,
+#board[data-view='mobile'] .s9-copy,
+#board[data-view='mobile'] .s9-ctx-item,
+#board[data-view='mobile'] .s9-alert-close,
+#board[data-view='mobile'] .s9-crumb-item button { min-width: 44px; min-height: 44px; }
+
+@media print {
+  .s9-tip-bubble,
+  .s9-ctx { display: none; }
+}

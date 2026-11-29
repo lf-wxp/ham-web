@@ -82,9 +82,10 @@ pub fn ModernAnswerCard(
             type="button"
             class=class
             aria-current=if cell.current { "true" } else { "false" }
-            // 名字里带上标记 / 对错：对错在格子上只有颜色，读屏全靠这个名字（与像素版同一个函数）。
+            // 名字里带上已答 / 标记 / 对错：对错在格子上只有颜色，读屏全靠这个名字（与像素版同一个函数）。
             aria-label=cell_label(
               tf("exam.question-number", &[&cell.number().to_string()]),
+              cell.answered,
               cell.flagged,
               cell.verdict,
             )

@@ -1,0 +1,307 @@
+/* ---------- 控件 ---------- */
+.s9-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.s9-btn:before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  background: var(--line-strong);
+  border-radius: 1px;
+}
+.s9-btn:after {
+  content: '';
+  --btn-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+  width: var(--ico);
+  height: var(--ico);
+  flex: none;
+  border: 0;
+  background: currentColor;
+  opacity: .7;
+  -webkit-mask: var(--btn-arrow) center / 14px 14px no-repeat;
+  mask: var(--btn-arrow) center / 14px 14px no-repeat;
+  transition: var(--tr-ico), translate var(--dur-press) var(--ease);
+}
+.s9-btn--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  box-shadow: var(--glow);
+}
+.s9-btn--accent:before { background: var(--on-accent); opacity: .38; }
+.s9-btn--outline { background: var(--surface); border-color: var(--accent); color: var(--accent-ink); }
+.s9-btn--ghost { background: transparent; border-color: transparent; }
+.s9-btn--ghost:before { background: transparent; }
+.s9-btn--danger { border-color: var(--red); color: var(--red); }
+.s9-btn--sm { height: 30px; padding: 0 10px 0 12px; font-size: 12px; }
+.s9-btn--sm:before { top: 7px; bottom: 7px; }
+.s9-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--glow); }
+.s9-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.s9-btn:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-btn:disabled { opacity: .45; filter: saturate(.4); cursor: not-allowed; }
+.s9-btn[data-demo='hover'] { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--glow); }
+.s9-btn[data-demo='active'] { transform: translateY(2px); }
+.s9-btn[data-demo='focus'] { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-btn[data-demo='disabled'] { opacity: .45; filter: saturate(.4); }
+.s9-btn[data-demo='success'] { border-color: var(--green); box-shadow: var(--glow-blue); }
+.s9-btn[data-demo='error'] { background: var(--surface-2); border-color: var(--red); color: var(--red); }
+.s9-btn[data-demo='error']:before {
+  top: 5px;
+  width: 8px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--red);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.s9-btn--loading:after {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  -webkit-mask: none;
+  mask: none;
+  transform: none;
+  translate: 0 0;
+  animation: s9-spin var(--dur-scan) linear infinite;
+}
+.s9-tx-lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: currentColor;
+  opacity: .9;
+  flex: none;
+}
+
+.s9-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .06em;
+  position: relative;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.s9-chip:hover:not(:disabled) { border-color: var(--line-strong); color: var(--fg); }
+.s9-chip[data-on='1'] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+
+.s9-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r1);
+  background: var(--surface-2);
+  flex: none;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+/* 拨片刻度改成 3 条等分线：space-evenly 把剩余空间均分成 4 份，四格严格等宽；
+   不再用从 0 起画、5px 周期除不尽 18px 的 repeating-gradient */
+.s9-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface-2);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.s9-switch-thumb > i {
+  width: 1px;
+  background: var(--line-strong);
+  transition: background-color var(--dur) var(--ease);
+}
+/* ON 态不再只有外框变色：轨道洗底 + 拨片实心行动色 + 反白刻度，色值全部随主题 token 换肤 */
+.s9-switch[data-on='1'] { border-color: var(--accent); background: var(--wash); }
+.s9-switch[data-on='1'] .s9-switch-thumb {
+  transform: translateX(22px);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.s9-switch[data-on='1'] .s9-switch-thumb > i { background: var(--on-accent); }
+.s9-switch:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-switch-line {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0;
+}
+.s9-switch[data-on='1'] .s9-switch-line { animation: s9-switch-sweep var(--dur-fast) var(--ease) 1; }
+
+.s9-led-row { display: flex; align-items: center; gap: 7px; }
+.s9-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  flex: none;
+  background: transparent;
+}
+.s9-led[data-kind='rx'] { background: var(--blue); box-shadow: 0 0 4px var(--blue); }
+.s9-led[data-kind='tx'] { background: var(--accent); box-shadow: 0 0 4px var(--accent); }
+.s9-led[data-kind='warn'] { background: var(--red); box-shadow: 0 0 4px var(--red); animation: s9-blink var(--dur-blink) steps(2, end) 2; }
+.s9-led[data-kind='info'] { background: var(--violet); box-shadow: 0 0 4px var(--violet); }
+.s9-led[data-kind='off'] { opacity: .12; }
+.s9-led-label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .08em; color: var(--muted); }
+
+.s9-knob {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background:
+    repeating-conic-gradient(from 0deg, var(--inset-hi) 0deg 2deg, transparent 2deg 5deg),
+    radial-gradient(circle at 42% 34%, var(--surface-3), var(--surface-2) 68%, var(--bg));
+  box-shadow: inset 0 1px 2px var(--inset-hi), 0 2px 6px rgba(0, 0, 0, .35);
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+  padding: 0;
+}
+.s9-knob:active { cursor: grabbing; }
+.s9-knob:focus-visible { outline: 2px dashed var(--blue); outline-offset: 4px; }
+.s9-knob-ticks { position: absolute; inset: 0; }
+.s9-knob-ticks i {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 1px;
+  height: 6px;
+  background: var(--line-strong);
+  transform-origin: 50% 41px;
+}
+.s9-knob-ticks i:nth-child(5n+1) { height: 9px; background: var(--muted); }
+.s9-knob-ticks i[data-on='1'] { background: var(--accent); box-shadow: 0 0 4px var(--accent); }
+.s9-knob-pointer {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--dur) var(--ease);
+}
+.s9-knob-pointer:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 2px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+.s9-knob-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.s9-knob-core span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--blue); }
+
+.s9-slider { position: relative; height: 42px; width: 100%; min-width: 180px; flex: none; touch-action: none; cursor: ew-resize; }
+.s9-slider-rail { position: absolute; left: 0; right: 0; top: 24px; height: 1px; background: var(--line-strong); }
+.s9-slider-fill { position: absolute; left: 0; top: 23px; height: 2px; background: var(--accent); }
+.s9-slider-ticks {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.s9-slider-ticks span { position: relative; padding-top: 12px; }
+.s9-slider-ticks span:before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 1px;
+  height: 5px;
+  background: var(--line-strong);
+}
+.s9-slider-thumb {
+  position: absolute;
+  top: 17px;
+  width: 14px;
+  height: 15px;
+  transform: translateX(-7px);
+  background: var(--surface-3);
+  border: 1px solid var(--accent);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.s9-slider[data-locked='1'] .s9-slider-thumb { box-shadow: var(--glow); }
+.s9-slider-bubble {
+  position: absolute;
+  top: -6px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r1);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.s9-field { display: flex; flex-direction: column; gap: 6px; }
+.s9-field-head { display: flex; align-items: baseline; justify-content: space-between; }
+.s9-field-value { font-family: var(--font-mono); font-size: 15px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.s9-input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  outline: 0;
+  font-size: 14px;
+}
+.s9-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-ring); }
+.s9-input::placeholder { color: var(--muted); }

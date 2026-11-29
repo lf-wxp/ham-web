@@ -78,6 +78,7 @@ pub fn AchievementsPage() -> impl IntoView {
     let challenge_days =
       storage::get_json::<ham_web_core::daily_challenge::DailyResults>("daily-challenge")
         .map_or(0, |r| r.days.len());
+    let koch_mastered = crate::achievements::koch_mastered();
     let s = AchStats {
       total_correct: study_stats.with_value(|s| s.total.correct),
       coverages: &covs,
@@ -90,8 +91,23 @@ pub fn AchievementsPage() -> impl IntoView {
       grid_count,
       contest_count,
       bookmarks,
+      koch_mastered,
     };
     unlocked(&s)
+  });
+
+  // 解锁日期只读 `achievements-unlocked`；升级前已解锁的成就没有记录，显示 `—`。
+  let unlock_times = Memo::new(move |_| {
+    let _ = unlocked_ids.get();
+    crate::achievements::unlock_times()
+  });
+  let unlocked_on = StoredValue::new(move |id: &'static str| {
+    unlock_times.with(|m| m.get(id).copied()).map(|ms| {
+      tf(
+        "learning.unlocked-on",
+        &[&crate::util::local_day(ms as f64)],
+      )
+    })
   });
 
   let total = ACHIEVEMENTS.len();
@@ -151,6 +167,12 @@ pub fn AchievementsPage() -> impl IntoView {
                     <span class="md-ach-state">
                       {move || if unlocked() { t("learning.unlocked") } else { t("learning.locked") }}
                     </span>
+                    {move || {
+                      unlocked()
+                        .then(|| unlocked_on.with_value(|f| f(a.id)))
+                        .flatten()
+                        .map(|d| view! { <span class="md-muted md-sm">{d}</span> })
+                    }}
                   </article>
                 }
               })
@@ -227,6 +249,12 @@ pub fn AchievementsPage() -> impl IntoView {
                       view! { <span>{t("learning.locked")}</span> }.into_any()
                     }}
                   </div>
+                  {move || {
+                    is_unlocked()
+                      .then(|| unlocked_on.with_value(|f| f(a.id)))
+                      .flatten()
+                      .map(|d| view! { <div class="mt-1 text-xs text-muted-foreground">{d}</div> })
+                  }}
                 </div>
               }
             })

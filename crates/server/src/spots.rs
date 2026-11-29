@@ -28,6 +28,8 @@ struct Spot {
   dx: String,
   country: String,
   comment: String,
+  /// 从备注里解析出的 RST / RS；解析不出时为 `None`。
+  rst: Option<String>,
   time: String,
   age: u32,
 }
@@ -108,6 +110,53 @@ fn unescape_html(s: &str) -> String {
   out
 }
 
+/// 从备注里解析 RST / RS。
+///
+/// 备注是自由文本（`599 TU`、`RST 579`、`59+20`、`Sent: -20`）。只认独立的报告 token：
+/// `[1-5][1-9][1-9]`（RST）、`[1-5][1-9]`（RS）、`[1-5][1-9]+[0-9]{1,2}`（S9+20）、
+/// `[1-5][1-9][1-9]+[0-9]{1,2}`（599+20）。
+/// 不做模糊匹配：`14074`、`-20`、年份这类数字不能被当成信号报告。
+fn parse_rst(comment: &str) -> Option<String> {
+  comment
+    .split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '/' | '|' | '(' | ')'))
+    .filter_map(|raw| {
+      let token = raw.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '+');
+      is_rst(token).then(|| token.to_ascii_uppercase())
+    })
+    .next()
+}
+
+fn is_rst(token: &str) -> bool {
+  let b = token.as_bytes();
+  let digit = |c: u8| c.is_ascii_digit();
+  if b.len() < 2 {
+    return false;
+  }
+  // RS 头两位：可报告的信号报告 R=1..5、S=1..9。
+  let rs = (b'1'..=b'5').contains(&b[0]) && (b'1'..=b'9').contains(&b[1]);
+  match b.len() {
+    2 => rs,
+    3 => rs && (b'1'..=b'9').contains(&b[2]),
+    // 带加值：`59+20`（`+` 在第 2 位）或 `599+20`（`+` 在第 3 位），后面 1–2 位数字。
+    4..=6 => {
+      let plus = if b[2] == b'+' {
+        2
+      } else if b[3] == b'+' {
+        3
+      } else {
+        return false;
+      };
+      let tail = &b[plus + 1..];
+      !tail.is_empty()
+        && tail.len() <= 2
+        && tail.iter().all(|c| digit(*c))
+        && rs
+        && (plus == 2 || (b'1'..=b'9').contains(&b[2]))
+    }
+    _ => false,
+  }
+}
+
 /// 从 `ci` 缓存对象读取呼号对应的国家/地区名。
 fn country_of(ci: Option<&serde_json::Map<String, serde_json::Value>>, call: &str) -> String {
   ci.and_then(|c| c.get(call))
@@ -146,13 +195,15 @@ fn fetch_and_parse() -> anyhow::Result<Vec<Spot>> {
       if dx.is_empty() {
         return None;
       }
+      let comment = unescape_html(arr[3].as_str().unwrap_or(""));
       Some(Spot {
         spotter: unescape_html(arr[0].as_str().unwrap_or("")),
         freq_khz: freq_khz_of(&arr[1]),
         // `ci` 的键是上游原文：用解码前的呼号查，解码只作用于展示字段。
         country: country_of(ci, arr[2].as_str().unwrap_or("")),
         dx,
-        comment: unescape_html(arr[3].as_str().unwrap_or("")),
+        rst: parse_rst(&comment),
+        comment,
         time: arr[4].as_str().unwrap_or("").to_owned(),
         age: arr[5].as_u64().unwrap_or(0) as u32,
       })
@@ -175,7 +226,7 @@ pub async fn handler(cache: Arc<Cache>) -> Response {
 
 #[cfg(test)]
 mod tests {
-  use super::{freq_khz_of, unescape_html};
+  use super::{freq_khz_of, parse_rst, unescape_html};
   use serde_json::json;
 
   #[test]
@@ -203,6 +254,22 @@ mod tests {
     ] {
       assert_eq!(freq_khz_of(&bad), 0, "{bad}");
     }
+  }
+
+  #[test]
+  fn rst_is_taken_only_from_standalone_reports() {
+    assert_eq!(parse_rst("599 TU").as_deref(), Some("599"));
+    assert_eq!(parse_rst("RST 579 up").as_deref(), Some("579"));
+    assert_eq!(parse_rst("59+20").as_deref(), Some("59+20"));
+    assert_eq!(parse_rst("599+20").as_deref(), Some("599+20"));
+    assert_eq!(parse_rst("599+2").as_deref(), Some("599+2"));
+    assert_eq!(parse_rst("RST 599+10 dB").as_deref(), Some("599+10"));
+    assert_eq!(parse_rst("599/579").as_deref(), Some("599"));
+    assert_eq!(parse_rst("Sent: -20"), None);
+    assert_eq!(parse_rst("14074 FT8"), None);
+    assert_eq!(parse_rst("2026-11-27"), None);
+    assert_eq!(parse_rst("599+999"), None);
+    assert_eq!(parse_rst(""), None);
   }
 
   #[test]

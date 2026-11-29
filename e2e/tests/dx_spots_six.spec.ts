@@ -9,7 +9,7 @@ import { expect, stubApi, test, type Page } from "./fixtures";
  */
 
 const SPOTS = [
-  { spotter: "DL1AA", freq_khz: 50313, dx: "G4ABC", country: "England", comment: "IO91 FT8 -10", time: "1230Z" },
+  { spotter: "DL1AA", freq_khz: 50313, dx: "G4ABC", country: "England", comment: "IO91 FT8 -10", rst: "599", time: "1230Z" },
   { spotter: "DL1AA", freq_khz: 50313, dx: "JA1ABC", country: "Japan", comment: "PM95 CQ", time: "1231Z" },
   { spotter: "DL1AA", freq_khz: 50125, dx: "VK2XX", country: "Australia", comment: "QF22", time: "1232Z" },
   { spotter: "DL1AA", freq_khz: 50125, dx: "W3XX", country: "United States", comment: "FM18", time: "1233Z" },
@@ -178,3 +178,9 @@ for (const lang of ["zh", "en", "es"]) {
     });
   }
 }
+
+test("RST：服务端解析出的 rst 在行内显示", async ({ page }) => {
+  await open(page, "FN31");
+  await expect(rowOf(page, "G4ABC")).toContainText("599");
+  await expect(rowOf(page, "JA1ABC")).not.toContainText("599");
+});

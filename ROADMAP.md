@@ -66,6 +66,7 @@
 
 | 条目 | 可行性 | 阻塞点 / 下一步 |
 | --- | --- | --- |
+| **S9 设计数据可落地性收尾** | 高 | P0（设计修正）、P1（14 个目标页提升为页面级）与 P2 的 L1–L5、L7（成就时间戳 / CW 成就 / 卡片 S 级 / 练习计时与正确率 / DXCC 详情）已完成；P3 的 B1（30 天通量历史）、B2（spot RST）与 B4（PSKR 扇区覆盖）已上线，B5 已接太阳通量与 PSKR 覆盖卡。B3（24h 计数）决定不做（缺持久历史）。L6 已完成（A/B/C1 分档 + C2 工作台），L8 默认不做。下一步按 [`docs/design/s9-console-data-todo.md`](docs/design/s9-console-data-todo.md) 收尾 P3/P4。完成后按本文约定移入「已完成」 |
 | **D7 FT8 远征 / 竞赛报文解析** | 中 | CRC 已通过的 DXpedition（Fox / Hound）、EU VHF、Field Day、RTTY Roundup、WWROF 在 `crates/ft8` 里只计数、不拆字段（`recording.rs` 的 `unsupported`）。标准呼号、自由文本、遥测已能解析。**位表禁止对着 WSJT-X 源码抄**（GPL，解码器是从 MIT 的 ft8_lib 转写的，ft8_lib 没有这些类型）。找不到可引用的非 GPL 位表就保持只计数。通话练习不依赖这条，见 K2 |
 | **V1 跨内核冒烟：只剩 Firefox** | 中 | 用例与 project 已写好：`e2e/tests/cross_browser.spec.ts`，`E2E_CROSS=1` 才启用。**WebKit（webkit-2370）2 个用例全过**（核心页面能开、无未捕获异常、三维图落到 SVG 或 WebGL2 渲染器）；原先写的「缓存版本不匹配、需要 install」已不成立 —— 缓存里的 firefox-1555 / webkit-2370 正是当前 Playwright 要的。**Firefox 起不来**：连 Playwright 之外直接 `firefox --headless -profile <目录>` 都报 `Could not find profile folder`，是这台机器的环境问题，换终端 / 换机器再跑；跑过之前 Firefox **仍是零验证**（Web Serial 在 Firefox 上本就不存在，页面应降级而不是报错） |
 | **S5 噪声本底的绝对口径** | 中 | 相对比较已上线（见「已完成」）：10% 分位本底 + 占用率 + 同标签前后差。仍未做的是把相对值标成绝对噪声温度。**阻塞点与 P.372 无关**：P.372 的 `Fa` 是「天线端子处相对 kT0b 的 dB」，而这里量的是声卡 / 麦克风输入的 dBFS —— 声卡增益与校准未知，中间差着一个没法测的常数，换算出来的 dBm 是假的（页面因此不给 dBm）。要做就得让用户先用已知信号源标定一次，那是另一个功能。P.372 的中位数现在已内置（台站链路预算里），可以拿来**对照**这里量到的相对值，但不能据此换算 |
@@ -77,7 +78,7 @@
 | 卫星联动：双 VFO 卫星模式 / 跟随旋钮 / 真机验证 | 中 | 上行写入、线性转发器、自定义通带与旋转器自动跟踪已完成（见「已完成」）。**仍未做**：① **卫星模式**（IC-9700 / IC-705 / FT-991A 的主 / 副 VFO 各管一个波段）——各机型 CAT 语义不同（Hamlib 里 IC-7600/7610/7800/785x 的 `25` 命令是 Main/Sub 而非选中 / 未选中，FT-991A 的 `FR`/`FT` 也不是 Kenwood 含义），没有真机逐款验证就上线等于没测；② **线性转发器跟随电台旋钮**——现在是页面持有调谐点、转旋钮会触发「手动改频即停」，要反过来得把回读频率同时当输入和输出，而回读最多有 3 次轮询的延迟，发射会滞后于旋钮；③ **真机验证**——上行写入（FB / `25 01` 在各机型的实际行为、分频设置、电台忙时的回应）与旋转器（GS-232 在各控制器上的应答格式、速度、限位、过顶走哪条路）**一次都没实测过**，只有假串口。逐项验收步骤与记录项见 [`docs/domain/hardware-verification.md`](docs/domain/hardware-verification.md) A1–A6 / B1–B4 |
 | NanoVNA 串口实机验证 | 中 | 协议解析有单测、`.s1p` 入口有 e2e；串口收发需要真实仪器（与 KISS TNC 同一边界）。验收步骤与记录项见 [`docs/domain/hardware-verification.md`](docs/domain/hardware-verification.md) C1 / C2 |
 | 按路由拆分 wasm | 低 | **2026-11-08 已做完三步测量并裁定不立项**：crate 级归因显示非本仓库的框架地板 4,733,302 B 占带符号构建的浅层字节 **56%**，与路由无关；删减实验里摘掉 179 条路由只留外壳，br 2,126,177 → 819,239（**−61.5%**，这只是收益上限），平均每页 7.3 KB br、最贵的 `/nec` 只有 3.8%。A 方案（多 wasm 模块）拿不到上限 —— Leptos CSR 模块间不能共享运行时，每拆一页都要连框架副本一起打。真要拆还要换掉 Trunk 的 rust 流水线（拆分插在 cargo 与 `wasm-bindgen` 之间）、补 chunk 内容哈希、`perf-budget.json` 增加 chunk 与总量项。**重开条件**：主包涨到 2.6 MB 以上且首屏 LCP 被带宽卡住，那时先做 SSR / 岛屿。数字与命令见 [`docs/engineering/performance.md`](docs/engineering/performance.md) §5.4 |
-| MSK144 / FSK441 解码 | 中 | 流星散射专用，联动 `/meteor-scatter`；自实现避开 WSJT GPL |
+| MSK144 / FSK441 解码 | 低 | 2026-11-28 核实后从「中」降级：两者都缺**非 GPL 的验证依据**，按建设原则 6「能验证才上」与 D7 的判例（「找不到可引用的非 GPL 位表就保持只计数」）保持不收录，不对着 WSJT-X 源码转写。**MSK144**：现版是 WSJT-X 2.0 起的 77-bit 协议，与 QEX 2017 论文描述的 72-bit 旧格式不向后兼容（照论文实现解不了今天的信号）；LDPC(128,90) 生成矩阵、CRC-13 多项式、两个 8-bit 同步字位模式只在 GPLv3 源码里，QEX 原文自己把矩阵定义指向 "open source code"；FT4 / FT8 有 QEX 2020 第 9 节的公有领域协议资源包，MSK144 没有对应奉献；找到的 msk144rs / mfsk-core / MSHV / msk144decoder 全是 GPL-3.0，非 GPL 实现与对拍向量为零。**重开条件**：作者把 MSK144 协议资源像 FT4 / FT8 那样置入公有领域，或项目批准「GPL-3.0-only crate + 独立 worker + 许可边界门禁」的既有隔离方案（后者与本条「自实现避开 WSJT GPL」的前提冲突，只作备选）。**FSK441**：字符→音调完整表在 K1JT 2001 规范、WSJT6 用户指南附录 A、ARRL Handbook 表 16.7 三个来源公开，是唯一能 clean-room 写出来的部分；但协议无 FEC / CRC，没有客观正确性判据，必须靠外部 oracle；WSJT-X 2.7 的模式清单已无 FSK441，现役 oracle 只剩 GPL 的 WSJT classic / MSHV 与闭源 MSRX；SigidWiki 的 Burst / TX 两个样本许可未确认、未入库，也没找到许可明确的 FSK441 数据集（Zenodo 的 CC BY 4.0 流星散射集只有 MSK144 / FT8）。**下一步**：先取得一份「许可明确 + 带标准答案」的真实录音（自录，或向上传者确认授权），用外部黑盒 oracle 建立 golden decode；在此之前最多做「只检测不解调」——2000 baud、1000 / 2000 Hz、72 ms 帧，以及 882 / 1323 / 1764 / 2205 Hz、441 Bd 这些数值都公开，合成信号即可验证，不碰任何 GPL 常数。 |
 | 天线补充专题的剩余项 | 中 | 页面已上线（见「已完成」）。**还没做的**：①（LPDA 的 NEC 模型已做，见「已完成」的「NEC 传输线：交叉线 / 同段并联」）；②垂直天线的**数值**专题（地网根数 × 土壤电导率 → 效率）：需要 Sommerfeld 地面或实测数据才有可信数字，现在只给了自由空间 / 理想地 / 反射系数近似下核对过的几个点，其余写成定性；③LPDA 增益与 σ、τ 的关系（Carrel 的曲线图没有可程序化引用的数据，没抄）；④ARRL Antenna Book 本身没能取到（原条目写的来源），页面改用 Carrel 1961、47 CFR §73.189、IEEE Std 145、ARRL《QST》1996 年 11 月 Lab Notes 与 necpp 自核 |
 | RTL-SDR（WebUSB）实时接收 | 低 | 仅 Chromium 且依赖硬件，自动化只能覆盖协议层；能力与 `/sdr-waterfall`（麦克风 / WAV）重叠，净收益低 |
 | 自建社区 | 低 | `/community` 目前只做外链聚合；自建需要账号与内容审核体系，与「隐私优先」「零后端运维」冲突，需先想清楚形态 |
@@ -117,6 +118,12 @@
 | 蓝牙 CAT（Web Bluetooth） | 仅 Chromium；电台少有原生 BLE CAT，各家 BLE 串口模块服务 UUID 不统一，也无法自动化测试。需要无线时用 BLE 串口桥接到 Web Serial |
 | 地磁扰动对 foF2 的定量折减 | IRI 的 STORM 模型有出处，但要 ap 指数的时间序列，HamQSL 的数据不够；维持「K ≥ 4 时提示」 |
 | NEC 真实地面（Sommerfeld） | 工作量大且没有参考解，与反射系数近似的差别只有几个百分点 |
+| 波段 S 表 / 逐波段更新时间 | `/api/solar` 的 `BandCondition` 只有条件等级（Good / Fair / Poor）与时段，没有 S 表，也没有逐波段时间戳。设计不画；只画条件等级与全局更新时间 |
+| DX spot 24 小时计数 | `/api/spots` 只有当前最多 50 条，没有跨请求历史。要做 24h 计数需要服务端持久历史；内存 ring 在重启后归零，会给出误导性的「24h」读数。设计不展示该读数，只展示当前 spot 列表 |
+| DX spot 地理点位 | `/api/spots` 没有坐标字段；上游也不提供 spot 的网格。地图按国家 / DXCC 聚合，不猜位置 |
+| 考试进行中的分类正确率 / 薄弱项 | 产品规则是交卷前不显示对错；分类结果只在交卷后由 `weak_exam::compare` 生成。设计已移到结果态 |
+| SDR 瀑布绝对 dBm | 声卡增益未校准，量到的是 dBFS；换算成 dBm 是假的。产品只做相对底噪比较（见「未完成」S5） |
+| SDR 瀑布页的 FT8 解码日志 | 该页只做麦克风 / WAV 的频谱与瀑布，不解码 FT8；解码器在 `/ft8-decode` |
 | SNR 预测 / 真实 VOACAP 内核 | 大型 Fortran 代码库，移植与验证成本远超收益 |
 | 服务端 `/api/v1/antenna/solve` | 200 段前端求解只要几十到几百毫秒；只有把分段上限提到上千段时才需要 |
 | QSL 列表缩略图 | 50 行 × 异步读 + dataURL 常驻内存，开销不值 |
@@ -129,7 +136,7 @@
 | Es（突发 E 层）季节预测 / 长期传播气候 | 没有可验证的物理模型，历史统计也没有干净数据源；维持 `/special-prop` 的现象说明 |
 | 界面性能微调：`spotlight` 合帧、`spectrum_paint` 按颜色分组 `fillStyle`、`.md-aurora` 去掉 `blur`、`will-change` 常驻 | 2026-11 审查时**没有量到任何卡顿**；这几项都是「可能更快」而非「已知慢」。没有浏览器里的前后对比就不改（盲改动效 / 绘制的风险大于收益）。出现具体的掉帧报告再带着 profile 回来 |
 | 合并 `.md-panel table:not(.md-table)` 的两份规则 | 看着像重复，其实不是：一份在 `@layer components` 里服务知识页的**裸表格**（`TableSection`），一份在层外服务计算器里的像素 `Table`（工具类底色压不过层内规则，只能写在层外）。合并会改变层叠结果，收益只是少几十行 CSS |
-| 现代风的无障碍小项：进度条 `role`、`exam_clock` 的可访问名与 live region、`skeleton` 的 `role=status`、答题格「已答」状态 | 逐项核对后**不是缺口**：进度条旁边紧挨着文字进度（`第 N / 总数 题`），进度条本身是装饰；倒计时有意不加 `aria-live`（每秒播报会淹没读屏，像素版同一口径，见 `exam_clock.rs` 文件头）；`skeleton` 是 `aria-hidden`，加载态由页面级的 `Loading` 负责播报；答题格的 `aria-label` 已含「标记 / 对 / 错」。真有缺口的是「答题格没有『已答』状态」，影响面小，等有用户反馈再做 |
+| 现代风的无障碍小项：进度条 `role`、`exam_clock` 的可访问名与 live region、`skeleton` 的 `role=status`、答题格「已答」状态 | 逐项核对后**不是缺口**：进度条旁边紧挨着文字进度（`第 N / 总数 题`），进度条本身是装饰；倒计时有意不加 `aria-live`（每秒播报会淹没读屏，像素版同一口径，见 `exam_clock.rs` 文件头）；`skeleton` 是 `aria-hidden`，加载态由页面级的 `Loading` 负责播报；答题格的 `aria-label` 已含「标记 / 对 / 错」。真有缺口的是「答题格没有『已答』状态」；2026-11-28 覆盖度审核后已补：`cell_label` 增 `answered` 参数并把 `t("exam.answered")` 写进像素版与 `kit_modern` 两处 `aria-label`，设计板 `F.answerGrid` 同步补 `aria-label="第 N 题 · 已答/当前题/未答"`，视觉通道保持不变 |
 | 英文 / 西语文案的标点 / 大小写统一、`rpg.you` 与 quest / stage / mission 术语统一 | 没有用户可见的错误，是风格偏好；三语词条由 `i18n-check` 守着齐全与占位符，不守措辞 |
 | 与现有工具重复的孤立计算器 | 52 个已过边际收益；新计算器要么能串进「链路预算向导」这类工作流，要么替掉旧的，否则不加 |
 | 弹层遮罩（`SimpleSelect` / `DatePicker` / `TimePicker` 的 `popover::overlay_class()`）改 `Portal` | **实测不需要**：担心的是现代风 `.md-page` 的 `container-type` 会让 `fixed` 后代的包含块变成页面容器。用 `/tools#mode-encoder` 在现代风下滚过 28 000 px 后打开 WSPR 功率下拉，遮罩确实在 `.md-page` 内，但 `getBoundingClientRect` 恰为 `0, 0, 1280, 800`（Chromium 与 WebKit 各测一次，像素风同值）；`/countdown` 的日期 / 时间选择器遮罩在现代风下根本不在 `.md-page` 里。原因是 `container-type` 的 layout containment 已从规范里去掉。**Firefox 未验证**（本机起不来），出现 Firefox 上遮罩只盖住页面容器的报告再改。`fixed` 弹层 / 底栏走 `Portal` 的规则不变，只是不把这三处追溯为缺陷；`docs/ui/modern.md` §3 与 `04-overlay.css` 的旧说法已更正 |

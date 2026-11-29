@@ -1,0 +1,117 @@
+/* ---------- 统一焦点环 / 读屏专用节点 ---------- */
+.s9-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* 品牌规范是 2px 断开虚线焦点环。:where 保持低特异性，专用规则仍可覆盖；
+   未自定义过的控件不再退回浏览器默认的 1px auto 环。 */
+:where(button, [role='button'], input, select, textarea, a[href], [tabindex]):focus-visible {
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+}
+/* 勾选框把环画在 .s9-choice-box 上，控件本体不重复描边 */
+.s9-choice:focus-visible { outline: 0; }
+
+/* ---------- 控件边界与字号阶梯：承载面只取 token ---------- */
+/* 控件边界 --line-control 对 --surface ≥3:1；装饰线仍用 --line-strong，避免整板变噪 */
+.s9-btn,
+.s9-chip,
+.s9-input,
+.s9-textarea,
+.s9-choice-box,
+.s9-switch,
+.s9-switch-thumb,
+.s9-pk-pop,
+.s9-input-addon,
+.s9-pk-step,
+.s9-pk-nav,
+.s9-dir-search,
+.s9-ds-badge,
+.s9-sf-tip { border-color: var(--line-control); }
+/* 表单输入 ≥16px：iOS 聚焦不再自动缩放；中文标签与提示 ≥12px */
+.s9-input,
+.s9-textarea,
+.s9-dir-search,
+.s9-pk-step input,
+.s9-dlg-search input,
+.s9-palette-input input { font-size: var(--text-base); }
+.s9-label,
+.s9-field-label,
+.s9-field-help,
+.s9-field-err,
+.s9-tbl th { font-size: var(--text-xs); }
+.s9-sf-emblem { color: var(--gold-ink); }
+
+/* ---------- 触摸目标下限 ---------- */
+/* WCAG 2.5.8 要求命中区 ≥24px；视觉尺寸不变，只补最小盒 */
+.s9-choice { min-height: 24px; }
+.s9-chip-x,
+.s9-dlg-close,
+.s9-key { min-width: 24px; min-height: 24px; }
+.s9-pk-nav,
+.s9-pager-btn { min-width: 30px; min-height: 30px; }
+.s9-pk-cell { min-height: 30px; }
+#board[data-view='mobile'] .s9-pk-cell { height: 30px; }
+/* 审核修复：按钮 / Chip / 导航项统一补最小盒；44pt 只作用于移动预览的主要操作控件，
+   密集数据格（日历、色板、分页）仍按上表的 30px 口径，避免把表格撑散。 */
+.s9-frame-brand,
+.s9-frame-nav button,
+.s9-frame-more-trigger,
+.s9-chip-x,
+.s9-dlg-close,
+.s9-pk-trigger,
+.s9-tool,
+.s9-chip,
+.s9-btn { min-height: 32px; }
+.s9-answer-cell { min-height: 28px; }
+#board[data-view='mobile'] .s9-btn,
+#board[data-view='mobile'] .s9-chip,
+#board[data-view='mobile'] .s9-tool,
+#board[data-view='mobile'] .s9-input,
+#board[data-view='mobile'] .s9-frame-brand,
+#board[data-view='mobile'] .s9-frame-nav button,
+#board[data-view='mobile'] .s9-frame-more-trigger,
+#board[data-view='mobile'] .s9-pk-trigger,
+#board[data-view='mobile'] .s9-chip-x,
+#board[data-view='mobile'] .s9-dlg-close,
+#board[data-view='mobile'] .s9-answer-cell { min-height: 44px; }
+#board[data-view='mobile'] .s9-frame-gear,
+#board[data-view='mobile'] .s9-dlg-close { min-width: 44px; min-height: 44px; }
+/* 密集数据视图例外：热力格 / 日历格 / 色板这类格子按 ≥30px 口径，不套 44pt 操作控件下限 */
+#board[data-view='mobile'] .s9-heat-cell { min-height: 30px; }
+/* 主要操作控件（Chip / 选项 / 开关 / 列表行 / 输入框 / 搜索键 / dock）补到 44×44pt */
+#board[data-view='mobile'] .s9-chip,
+#board[data-view='mobile'] .s9-choice,
+#board[data-view='mobile'] .s9-switch,
+#board[data-view='mobile'] .s9-frame-search,
+#board[data-view='mobile'] .s9-phone-dock-item,
+#board[data-view='mobile'] .s9-cat-row,
+#board[data-view='mobile'] .s9-dir-item,
+#board[data-view='mobile'] .s9-dir-sub-item,
+#board[data-view='mobile'] .s9-fab-row,
+#board[data-view='mobile'] .s9-fab-sub-item,
+#board[data-view='mobile'] .s9-wb-anchor,
+#board[data-view='mobile'] .s9-slider,
+#board[data-view='mobile'] .s9-frame-more-close,
+#board[data-view='mobile'] .s9-key,
+#board[data-view='mobile'] .s9-pk-step button,
+#board[data-view='mobile'] .s9-btn--icon,
+#board[data-view='mobile'] .s9-chip-x,
+#board[data-view='mobile'] .s9-fab,
+#board[data-view='mobile'] .s9-fab-close { min-width: 44px; min-height: 44px; }
+/* 弹层有 scale(.985) 入场，输入框与关闭键多留 2px，缩放后仍 ≥44 */
+#board[data-view='mobile'] input { min-height: 46px; }
+#board[data-view='mobile'] .s9-dlg-close { width: 46px; height: 46px; }
+#board[data-view='mobile'] .s9-fab,
+#board[data-view='mobile'] .s9-fab-close { min-width: 46px; min-height: 46px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; --dur-scan: 1ms; }
+}

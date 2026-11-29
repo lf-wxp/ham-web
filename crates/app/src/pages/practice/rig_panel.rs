@@ -19,6 +19,10 @@ pub(super) fn PracticeRig(
   verdict: Signal<Option<bool>>,
   #[prop(into)] streak: Signal<u32>,
   #[prop(into)] best: Signal<u32>,
+  /// 当前会话已计入统计的作答数与答对数。
+  #[prop(into)]
+  session_answered: Signal<u32>,
+  #[prop(into)] session_correct: Signal<u32>,
 ) -> impl IntoView {
   // 连对 N 题 = S 表亮 N 格（满 13 格封顶）；峰值保持是本次练习到过的最高连对。
   let units = move || {
@@ -27,6 +31,10 @@ pub(super) fn PracticeRig(
       .min(S_SEGMENTS)
   };
   let peak = move || u8::try_from(best.get()).unwrap_or(u8::MAX).min(S_SEGMENTS);
+  let accuracy = move || {
+    let n = session_answered.get();
+    (n > 0).then(|| session_correct.get() * 100 / n)
+  };
   let locked = move || verdict.get() == Some(true);
   let jammed = move || verdict.get() == Some(false);
   view! {
@@ -54,6 +62,15 @@ pub(super) fn PracticeRig(
           label=Signal::derive(move || s_reading(units()))
           // 连对 0 是「还没开始」，不是弱信号：按没数据给灰，开场不亮琥珀告警。
           tone=Signal::derive(move || ReadoutTone::for_s_units(Some(units()).filter(|&u| u > 0)))
+        />
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="pxl-label pxl-d-dim text-xs">{move || t("learning.session-accuracy-label")}</span>
+        <Readout
+          text=Signal::derive(move || {
+            accuracy().map_or_else(|| "—".to_owned(), |pct| format!("{pct}%"))
+          })
+          label=Signal::derive(move || t("learning.session-accuracy-label"))
         />
       </div>
       <SignalMeter

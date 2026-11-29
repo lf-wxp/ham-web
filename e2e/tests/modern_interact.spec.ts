@@ -315,13 +315,14 @@ test.describe("现代风练习页（移动端密度）", () => {
 
   // 小屏上「顶栏 + 页头 + 固定底栏」不能把题卡挤出视口。
   // 判据是**题卡在顶栏与底栏之间的可视高度占视口的比例**，不是某个像素值，也不依赖随机抽到的题长短：
-  // 整改前 320×568 的考试页只剩 24%（138px）、练习页 27%，整改后 43% / 45%。
-  // 阈值 38% 落在两者之间：回退到旧版式会红，页头再长一行也会红。
-  for (const [name, url] of [
-    ["考试页", "/exam"],
-    ["练习页", "/practice?bank=A"],
+  // 整改前 320×568 的考试页只剩 24%（138px）、练习页 27%；整改后 43% / 45%。
+  // 练习页后来加了「练习计时」一行（暂停 / 重置），320×568 触屏档实测 34.5%（196px），
+  // 所以它单独用 33%：回退到旧版式仍会红，再挤掉一行（约 20px）也会红；考试页保持 38%。
+  for (const [name, url, min] of [
+    ["考试页", "/exam", 0.38],
+    ["练习页", "/practice?bank=A", 0.33],
   ] as const) {
-    test(`320×568 ${name}：题卡可视高度不低于视口的 38%`, async ({ page }) => {
+    test(`320×568 ${name}：题卡可视高度不低于视口的 ${Math.round(min * 100)}%`, async ({ page }) => {
       await seed(page);
       await page.addInitScript(() => {
         localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
@@ -350,7 +351,7 @@ test.describe("现代风练习页（移动端密度）", () => {
       expect(
         visible / m.vh,
         `题卡在顶栏与底栏之间只剩 ${Math.round(visible)}px（视口 ${m.vh}px）：页头 / 底栏又长高了`,
-      ).toBeGreaterThanOrEqual(0.38);
+      ).toBeGreaterThanOrEqual(min);
     });
   }
 

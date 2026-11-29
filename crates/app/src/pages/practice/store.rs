@@ -34,6 +34,10 @@ pub(super) struct PracticeStore {
   pub(super) streak: RwSignal<u32>,
   /// 当前会话最长连续答对题数。
   pub(super) best_streak: RwSignal<u32>,
+  /// 当前会话已计入统计的作答数（与题卡上的「已答」不同：看过答案的答对不计）。
+  pub(super) session_answered: RwSignal<u32>,
+  /// 当前会话答对数。
+  pub(super) session_correct: RwSignal<u32>,
 }
 
 impl PracticeStore {
@@ -51,6 +55,8 @@ impl PracticeStore {
       peeked: StoredValue::new(HashSet::new()),
       streak: RwSignal::new(0),
       best_streak: RwSignal::new(0),
+      session_answered: RwSignal::new(0),
+      session_correct: RwSignal::new(0),
     }
   }
 
@@ -86,16 +92,21 @@ impl PracticeStore {
     {
       return;
     }
-    if self.recorded.try_update_value(|r| r.insert(key)) == Some(true)
-      && let Some(outcome) = crate::study::record_answer(&q, &ans)
-    {
-      match outcome {
-        RecordOutcome::Wrong => self.streak.set(0),
-        _ => {
-          self.streak.update(|s| *s += 1);
-          self
-            .best_streak
-            .update(|b| *b = (*b).max(self.streak.get_untracked()));
+    if self.recorded.try_update_value(|r| r.insert(key)) == Some(true) {
+      let correct = q.is_answer_correct(&ans);
+      self.session_answered.update(|n| *n += 1);
+      if correct {
+        self.session_correct.update(|n| *n += 1);
+      }
+      if let Some(outcome) = crate::study::record_answer(&q, &ans) {
+        match outcome {
+          RecordOutcome::Wrong => self.streak.set(0),
+          _ => {
+            self.streak.update(|s| *s += 1);
+            self
+              .best_streak
+              .update(|b| *b = (*b).max(self.streak.get_untracked()));
+          }
         }
       }
     }
@@ -113,6 +124,8 @@ impl PracticeStore {
     self.show_answer.set(true);
     self.show_explanation.set(true);
     self.loading.set(true);
+    self.session_answered.set(0);
+    self.session_correct.set(0);
   }
 
   pub(super) fn load(self, qs: Questions) {
@@ -136,6 +149,8 @@ impl PracticeStore {
     self.order_idx.set(idx);
     self.index.set(0);
     self.answers.set(HashMap::new());
+    self.session_answered.set(0);
+    self.session_correct.set(0);
     crate::study::note_question_start();
   }
 

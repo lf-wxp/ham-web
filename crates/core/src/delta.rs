@@ -246,6 +246,7 @@ pub fn classify(key: &str) -> Option<Resolution> {
     | "countdowns"
     | "daily-checkin"
     | "achievements-seen"
+    | "achievements-unlocked"
     | "morse-stats"
     | "morse-koch"
     | "morse-runner"

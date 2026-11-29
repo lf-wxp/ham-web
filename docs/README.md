@@ -63,7 +63,6 @@
 | [`engineering/tasks.md`](engineering/tasks.md) | `cargo make` 任务全集 | 找某个任务 |
 | [`engineering/deployment.md`](engineering/deployment.md) | 本地开发细节、生产构建、Docker、环境变量、Web Push | 构建与部署 |
 | [`engineering/code-quality.md`](engineering/code-quality.md) | **代码质量规范**：分层边界、单一来源、**门禁一览（§2）**、问题分级与证据口径、分范围检查清单 | 提交前 / 做审查 |
-| [`engineering/review-2026-11-27-modern-ui-spec.md`](engineering/review-2026-11-27-modern-ui-spec.md) | **一次性审核记录**：现代风规范页与首页题库入口这一轮的 15 项问题、修复方式与回归记录 | 想追溯这轮改动为什么这么修 |
 | [`engineering/performance.md`](engineering/performance.md) | **性能**：测量口径（构建 / 降速 / 真 GPU / 数据量）与阈值、基线水位、规则与守卫它们的用例对照、已评估后决定不做的项、常驻缓存清单、主包体积预算与分包裁定 | 页面卡顿 / 要不要优化某处 / 加缓存 / 想拆包 |
 | [`engineering/licensing.md`](engineering/licensing.md) | 许可、第三方声明、GPL 例外与部署方义务 | 引入依赖 / 字体 / 分发 |
 
@@ -104,7 +103,12 @@
 | 文档 | 内容 | 何时看 |
 | --- | --- | --- |
 | [`design/s9-console-design-spec.md`](design/s9-console-design-spec.md) | **S9 CONSOLE 设计规范**：适用范围与冲突裁决、样式约定、组件工厂、命名、可访问性、验收清单与自检脚本 | 改设计板 / 把设计板落成界面代码 |
-| [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的设计板（30 张），也是上面规范的事实源 | 看效果 / 对照取值 |
+| [`design/s9-console-design-structure.md`](design/s9-console-design-structure.md) | **组件模块与重构结构说明**：15 个模块的用途 / 外观 / 状态 / 交互 / 依赖、整体设计规范与落地边界 | 按设计板做模块化重构 / 查某个组件归谁 |
+| [`design/s9-console-kit-mapping.md`](design/s9-console-kit-mapping.md) | **设计板 → 产品 Kit 映射**：`F.*` 与 198 张板的落点、状态 / ARIA 对齐、取值替换、不落地判定、已落地待补设计清单 | 把设计落成 `crates/app/` 界面代码 |
+| [`design/s9-console-page-coverage.md`](design/s9-console-page-coverage.md) | **页面覆盖矩阵 / 数据支持契约**：41 张页面级板 + 145 张路由骨架板逐项对照、精确落板、数据来源与空态契约（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）、参数态与 `S9.routeDataContract` 摘要 | 核对页面覆盖 / 查板 ID 与签名 / 查数据来源 |
+| [`design/s9-console-data-readiness.md`](design/s9-console-data-readiness.md) | **数据可落地性核对**：28 张主路径板逐页的模块 / 读数 / 交互与工程页面对照（一一对应 / 部分对应 / 内容错位），158 个 pg_* 文件（145 张模板 + 13 张已提升）的族级契约误差，以及「已有 / 需新增 / 暂无法支持」三类清单与要补的数据、接口 | 判断某个设计模块能不能落地 / 排数据与接口需求 |
+| [`design/s9-console-data-todo.md`](design/s9-console-data-todo.md) | **数据收尾执行清单**：把核对结论拆成 P0 设计修正、P1 页面级设计补齐、P2 本地数据、P3 后端接口、P4 不做清单，逐项带 ID、落点、依赖与完成定义 | 跟这一轮的进度 / 开工前认领任务 |
+| [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的装配入口（198 张板：41 页面级 + 145 路由骨架 + 12 规格 / 组件板），每板按数据支持契约展示「数据契约 / DATA CONTRACT」面板；样式与逻辑已拆到 `docs/design/s9/`（16 CSS + 325 JS，341 个物理文件，119 个组件一文件一件） | 看效果 / 对照取值 / 核对数据来源与空态 |
 | [`design/s9-console-ui-prompts.md`](design/s9-console-ui-prompts.md) | 生图提示词交付稿：只表达视觉意图，取值以设计板为准 | 用图像模型出稿 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。

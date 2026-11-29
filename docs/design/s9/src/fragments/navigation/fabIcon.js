@@ -1,0 +1,2 @@
+/* S9 CONSOLE · navigation/fabIcon.js · F.fabIcon · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.fabIcon = () => '<svg class="s9-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path data-line="top" d="M4 7h16"></path><path data-line="mid" d="M4 12h16"></path><path data-line="bot" d="M4 17h16"></path></svg>';

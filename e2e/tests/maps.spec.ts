@@ -226,7 +226,10 @@ test("DXCC 世界地图：点实体跳到日志并按实体名过滤", async ({ 
   await page.goto("/dxcc-map");
   const china = page.locator('#route-content svg[role="img"] polygon[data-key="318"]').first();
   await expect(china).toBeAttached({ timeout: 15_000 });
+  // 点实体只展开下方详情，跳日志是详情里的显式按钮（见 `pages/dxcc_map.rs`）。
   await china.dispatchEvent("click");
+  await expect(page.getByRole("heading", { name: "实体详情" })).toBeVisible();
+  await page.getByRole("button", { name: "在日志中查看" }).click();
   await expect(page).toHaveURL(/\/log\?q=%E4%B8%AD%E5%9B%BD$/);
 });
 

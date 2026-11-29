@@ -248,7 +248,9 @@ test("PSK Reporter：没有本台网格时不硬算方位", async ({ page }) => 
   await page.getByRole("textbox", { name: "呼号" }).fill("BG4XXX");
   await page.getByRole("button", { name: "查询" }).click();
 
-  await expect(page.getByText(/还没有本台网格/)).toBeVisible();
+  // 提示同时出现在「方位覆盖率」摘要与「接收方向分布」两块，按区块取才不会撞到 strict mode。
+  const summary = page.locator("section", { hasText: "方位覆盖率" });
+  await expect(summary.getByText(/还没有本台网格/)).toBeVisible();
 });
 
 test("RBN：信标报告带 SNR 与速率，空结果给出说明", async ({ page }) => {

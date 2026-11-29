@@ -5,6 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
 const external = process.env.E2E_BASE_URL;
 const port = Number(process.env.E2E_PORT ?? 4173);
 const baseURL = external ?? `http://127.0.0.1:${port}`;
+// 设计板静态服务（托管仓库根）：E2E_BASE_URL 未设置时由本文件启动，
+// 端口与 `design_board_a11y.spec.ts` 的默认值保持一致。
+const designPort = Number(process.env.E2E_DESIGN_PORT ?? 4174);
 
 export default defineConfig({
   testDir: "./tests",
@@ -49,14 +52,27 @@ export default defineConfig({
         ]
       : []),
   ],
+  // 两个服务：产品 release 服务器（dist/）只托管站点；设计板（docs/design/）不在 dist 里，
+  // 由静态服务器按仓库根托管（`design_board_a11y.spec.ts` 经 `E2E_DESIGN_URL` 访问）。
+  // E2E_BASE_URL 指到外部站点时两个服务都不起，设计板地址由调用方用 E2E_DESIGN_URL 给出。
   webServer: external
     ? undefined
-    : {
-        command: "cargo run -q -p ham-web-server --release",
-        cwd: "..",
-        url: `${baseURL}/healthz`,
-        reuseExistingServer: !process.env.CI,
-        timeout: 600_000,
-        env: { DIST_DIR: "dist", HOST: "127.0.0.1", PORT: String(port) },
-      },
+    : [
+        {
+          command: "cargo run -q -p ham-web-server --release",
+          cwd: "..",
+          url: `${baseURL}/healthz`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 600_000,
+          env: { DIST_DIR: "dist", HOST: "127.0.0.1", PORT: String(port) },
+        },
+        {
+          // cwd 已指向仓库根：`--directory .` 直接托管仓库根，设计板在 /docs/design/ 下。
+          command: `python3 -m http.server ${designPort} --directory .`,
+          cwd: "..",
+          url: `http://127.0.0.1:${designPort}/docs/design/s9-console-design.html`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30_000,
+        },
+      ],
 });

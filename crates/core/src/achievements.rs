@@ -137,6 +137,12 @@ pub const ACHIEVEMENTS: &[Achievement] = &[
     desc: "竞赛录入 10 条通联",
     icon: "🏆",
   },
+  Achievement {
+    id: "cw-copy",
+    name: "CW 抄收",
+    desc: "Koch 全字符抄收达标",
+    icon: "📻",
+  },
 ];
 
 /// 成就判定所需的输入摘要（由前端从本地数据构造）。
@@ -164,6 +170,8 @@ pub struct AchStats<'a> {
   pub contest_count: usize,
   /// 收藏题目数。
   pub bookmarks: usize,
+  /// Koch 抄收是否已学完全部字符（`morse-koch` 的级别到顶）。
+  pub koch_mastered: bool,
 }
 
 /// 判定已解锁的成就 id（按 [`ACHIEVEMENTS`] 顺序）。
@@ -233,6 +241,9 @@ pub fn unlocked(s: &AchStats) -> Vec<&'static str> {
   if s.bookmarks >= 50 {
     out.push("bookmark-50");
   }
+  if s.koch_mastered {
+    out.push("cw-copy");
+  }
   out
 }
 
@@ -283,6 +294,16 @@ mod tests {
     assert!(ids.contains(&"bookmark-10"));
     assert!(ids.contains(&"challenge-30"));
     assert!(ids.contains(&"correct-2000"));
+  }
+
+  #[test]
+  fn unlocks_cw_copy_only_when_koch_mastered() {
+    assert!(!unlocked(&AchStats::default()).contains(&"cw-copy"));
+    let s = AchStats {
+      koch_mastered: true,
+      ..AchStats::default()
+    };
+    assert!(unlocked(&s).contains(&"cw-copy"));
   }
 
   #[test]

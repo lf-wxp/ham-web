@@ -1,0 +1,11 @@
+/* S9 CONSOLE · navigation/dirSubItem.js · F.dirSubItem · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.dirSubItem = (text, opt = {}) => {
+  const tag = opt.tag || 'button';
+  const attrs = [
+    opt.act ? `data-act="${opt.act}"` : '',
+    dataAttrs(opt.data),
+    opt.on !== undefined ? `data-on="${opt.on ? 1 : 0}"` : '',
+    opt.extra || '',
+  ].filter(Boolean).join(' ');
+  return `<${tag} class="s9-dir-sub-item" ${attrs}>${text}${opt.count !== undefined ? `<span class="s9-dir-count">${opt.count}</span>` : ''}</${tag}>`;
+};

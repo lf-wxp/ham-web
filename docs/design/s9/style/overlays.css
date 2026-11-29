@@ -1,0 +1,266 @@
+/* ---------- 浮层 ---------- */
+.s9-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--scrim);
+  background-image: linear-gradient(to right, var(--blue-grid-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blue-grid-soft) 1px, transparent 1px);
+  background-size: 24px 24px;
+  animation: s9-fade var(--dur) var(--ease) both;
+}
+.s9-overlay[hidden], .s9-palette[hidden], .s9-drawer[hidden], .s9-modal[hidden] { display: none; }
+.s9-overlay[data-state='closed'] {
+  pointer-events: none;
+  animation: s9-fade-out var(--dur-fast) var(--ease) both;
+}
+.s9-palette[data-state='closed'] {
+  pointer-events: none;
+  animation: s9-pop-out var(--dur-fast) var(--ease) both;
+}
+/* Drawer / Modal 也进同一套关闭态：抽屉向右滑出、模态与调谐台同款淡出 */
+.s9-drawer[data-state='closed'] {
+  pointer-events: none;
+  animation: s9-drawer-out var(--dur-fast) var(--ease) both;
+}
+.s9-modal[data-state='closed'] {
+  pointer-events: none;
+  animation: s9-pop-out var(--dur-fast) var(--ease) both;
+}
+@keyframes s9-fade-out { to { opacity: 0; } }
+@keyframes s9-drawer-out { to { opacity: 0; transform: translateX(32px); } }
+@keyframes s9-pop-out { to { opacity: 0; scale: .985; translate: 0 8px; } }
+.s9-palette {
+  position: fixed;
+  z-index: var(--z-panel);
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100vw - 40px));
+  height: fit-content;
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r5);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: s9-pop var(--dur) var(--ease) both;
+}
+.s9-palette-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  position: relative;
+}
+.s9-palette-input input { flex: 1; border: 0; background: transparent; outline: 0; font-size: 16px; }
+.s9-palette-input:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--accent);
+  opacity: .3;
+}
+.s9-palette[data-state='scanning'] .s9-palette-input:after { opacity: 1; animation: s9-line-sweep var(--dur-scan) linear infinite; }
+.s9-palette-results { flex: 1; min-height: 0; overflow: auto; }
+.s9-result {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  cursor: pointer;
+}
+.s9-result[data-on='1'] { background: var(--blue-wash); box-shadow: inset 3px 0 0 var(--accent); }
+.s9-result-bars { display: flex; gap: 2px; }
+.s9-result-bars i { width: 5px; height: 9px; background: var(--line-strong); }
+.s9-result-bars i[data-on='1'] { background: var(--green); }
+.s9-result-route { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.s9-palette-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.s9-palette-empty { padding: 34px 16px; text-align: center; font-family: var(--font-mono); letter-spacing: .16em; color: var(--muted); }
+.s9-drawer {
+  position: fixed;
+  z-index: var(--z-panel);
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 20px;
+  overflow: auto;
+  animation: s9-slide var(--dur) var(--ease) both;
+}
+.s9-drawer-group { margin-bottom: 22px; }
+.s9-drawer-group > .s9-label { display: block; margin-bottom: 10px; }
+.s9-drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.s9-modal {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100vw - 40px));
+  height: fit-content;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r5);
+  background: var(--surface);
+  padding: 22px;
+  box-shadow: var(--shadow-pop);
+  animation: s9-pop var(--dur) var(--ease) both;
+}
+.s9-toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: 18px;
+  bottom: 18px;
+  max-width: min(320px, calc(100vw - 36px));
+  padding: 9px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r2);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  box-shadow: var(--glow);
+  animation: s9-toast-in var(--dur) var(--ease) both;
+}
+/* 进/退场都用独立的 translate、scale 属性，不覆盖水平居中的 transform */
+@keyframes s9-toast-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes s9-toast-out { to { opacity: 0; translate: 0 8px; scale: .98; } }
+/* 关闭态先播 120ms 淡出下滑，播完再卸载；期间不拦截点击 */
+.s9-toast[data-state='closed'] {
+  animation: s9-toast-out var(--dur-fast) var(--ease) both;
+  pointer-events: none;
+}
+.s9-ripple {
+  position: fixed;
+  z-index: var(--z-toast);
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: s9-ripple var(--dur-scan) var(--ease) both;
+}
+
+.s9-print-stack { display: none; }
+
+@keyframes s9-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes s9-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s9-pop { from { opacity: 0; scale: .985; translate: 0 -8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes s9-slide { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes s9-sweep { from { left: 0; } to { left: 100%; } }
+/* 主视觉循环层，与 md-sat-float / md-eme-travel / md-moon-pulse / md-aurora-drift 同形 */
+@keyframes s9-sat-float { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes s9-eme-travel { to { stroke-dashoffset: -140; } }
+@keyframes s9-moon-pulse { from { opacity: .75; } to { opacity: 1; } }
+@keyframes s9-aurora-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); opacity: .85; }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08); opacity: 1; }
+}
+@keyframes s9-line-sweep { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+@keyframes s9-switch-sweep { from { left: 0; opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes s9-spin { to { transform: rotate(360deg); } }
+@keyframes s9-blink { 50% { opacity: .25; } }
+@keyframes s9-ripple { from { width: 12px; height: 12px; opacity: .9; } to { width: 120px; height: 120px; opacity: 0; } }
+
+@keyframes s9-home-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes s9-home-row { from { opacity: 0; translate: 0 10px; } }
+@keyframes s9-home-disc { from { opacity: 0; scale: .55; } }
+@keyframes s9-home-needle { from { transform: rotate(-76deg); } }
+@keyframes s9-home-grow { from { transform: scaleY(0); } }
+@keyframes s9-home-lit { from { opacity: 0; clip-path: polygon(15% 0, 15% 0, 0 100%, 0 100%); } }
+/* 与 md-ring-out 同形：45% 起扩散到 135%，70% 淡尽；不是原地呼吸 */
+@keyframes s9-ring-out {
+  0% { transform: scale(.45); opacity: .5; }
+  70% { opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes s9-live-wave {
+  0%, 100% { transform: scaleY(.92); }
+  25% { transform: scaleY(1.03); }
+  50% { transform: scaleY(.96); }
+  75% { transform: scaleY(1.06); }
+}
+
+/* ---------- 命令面板：一个壳 + 两种数据源（覆盖度审核后统一） ----------
+   F.commandDialog 生成 .s9-cmd；routes / content 共用容器、结果行、空态、组头与详情。
+   差异只由 data-source 与可选的信号格表达，不再各写一份 innerHTML 与一套结果行 CSS。 */
+.s9-cmd { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.s9-cmd-glyph { color: var(--accent); font-family: var(--font-mono); }
+.s9-palette-results--cmd { padding: 0; }
+.s9-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.s9-cmd-row:hover,
+.s9-cmd-row[data-on='1'] { background: var(--blue-wash); }
+.s9-cmd-row:focus-visible { outline: 2px dashed var(--blue); outline-offset: -2px; }
+.s9-cmd-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.s9-cmd-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s9-cmd-sub {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s9-cmd-title mark,
+.s9-cmd-sub mark { padding: 0 1px; border-radius: 1px; background: var(--blue-mark); color: var(--fg); }
+.s9-cmd-bars { display: flex; gap: 2px; width: 54px; flex: none; }
+.s9-cmd-bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--line-strong); }
+.s9-cmd-bars i[data-on='1'] { background: var(--accent); }
+.s9-cmd-group {
+  padding: 10px 16px 4px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .12em;
+  color: var(--accent-ink);
+}
+.s9-cmd-empty { padding: 24px 16px; color: var(--muted); font-family: var(--font-mono); font-size: var(--text-xs); text-align: center; }
+.s9-cmd-detail {
+  margin: 8px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--blue);
+  border-radius: var(--r2);
+  background: var(--blue-wash);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.s9-cmd-detail[hidden] { display: none; }
+.s9-cmd-detail b { color: var(--fg); }
+.s9-dlg-results .s9-cmd-row { padding: 7px 12px; }
+.s9-dlg-stage > .s9-cmd { height: 100%; }
+#board[data-view='mobile'] .s9-cmd-row { min-height: 44px; }

@@ -66,8 +66,12 @@ impl AnswerCardModel {
 ///
 /// 状态只靠颜色或角标表达的话读屏听不到，所以两套皮肤都要把它写进名字里。
 /// 可见文本仍然只是题号，`base` 必须包含它（label-in-name）。
-pub fn cell_label(base: String, flagged: bool, verdict: Option<bool>) -> String {
+pub fn cell_label(base: String, answered: bool, flagged: bool, verdict: Option<bool>) -> String {
   let mut parts = vec![base];
+  // 已答状态此前只有凹槽底与绿灯两个视觉通道，读屏拿不到；补进可访问名，三语走 t()。
+  if answered {
+    parts.push(t("exam.answered"));
+  }
   if flagged {
     parts.push(t("exam.flagged"));
   }

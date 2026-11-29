@@ -11,10 +11,11 @@
 | --- | --- | --- | --- | --- |
 | GET | `/healthz` | 健康检查（Docker HEALTHCHECK 使用） | — | — |
 | GET | `/api/solar` | 太阳通量、A/K 指数、黑子数、各波段传播条件 | HamQSL | 300s |
+| GET | `/api/solar/history` | 太阳通量日粒度历史（NOAA F10.7，每天一个点，按日期升序，约 40 天） | NOAA SWPC | 3600s |
 | GET | `/api/alerts` | NOAA 空间天气警报（含 G/S/R 级别） | NOAA SWPC | 300s |
 | GET | `/api/kp-forecast` | Kp 三日预报（约十天、每 3 小时一条，标明实测 / 估计 / 预报；服务端校验，G 级由前端按 NOAA 标度算） | NOAA SWPC | 600s |
 | GET | `/api/xray` | GOES X 射线通量（6 小时时序、最新通量与耀斑级别 A/B/C/M/X） | NOAA SWPC | 300s |
-| GET | `/api/spots` | DX Cluster 实时热点（最多 50 条） | DXWatch | 60s |
+| GET | `/api/spots` | DX Cluster 实时热点（最多 50 条，含从备注解析出的 `rst`） | DXWatch | 60s |
 | GET | `/api/most-wanted` | DXCC 最稀有实体榜（前 30） | Club Log | 6h |
 | GET | `/api/passes?lat=&lon=&min_elev=` | 卫星过境预报（TLE + SGP4，未来 24 小时） | Celestrak | TLE 缓存 6h |
 | GET | `/api/sat-track?norad=&lat=&lon=&start=&secs=&step=` | 一颗业余卫星在一段时间内的方位 / 仰角 / 距离 / 径向速度（固定步长，供前端逐秒插值多普勒；`secs` ≤ 1800、`step` ≤ 30、`start` 在现在前 1 h 到后 2 d 内） | Celestrak | 复用 TLE 缓存 6h |

@@ -1,0 +1,396 @@
+
+/* ============================================================
+   S9 CONSOLE · 可交互设计板
+   本文件是独立原型：类名一律 s9-*，不进产品代码，不触碰 md-* / pxl-*。
+   取值来自同目录的 s9-console-ui-prompts.md 与 docs/ui/modern.md。
+   ============================================================ */
+@font-face {
+  font-family: 'S9 Display';
+  src: url('../../../../public/fonts/bricolage-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'S9 CJK';
+  src: url('../../../../public/fonts/noto-sans-sc-display-0.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'S9 Sans';
+  src: url('../../../../public/fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'S9 Mono';
+  src: url('../../../../public/fonts/plex-mono-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'S9 Mono';
+  src: url('../../../../public/fonts/plex-mono-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --bg: #04050a;
+  --surface: #0b0d13;
+  --surface-2: #12151e;
+  --surface-3: #1a1f2b;
+  --fg: #f2f4fa;
+  --muted: #8a92a6;
+  --line: #222839;
+  --line-strong: #3a4460;
+  --rule: rgba(138, 146, 166, .18);
+  --grid: rgba(138, 146, 166, .04);
+  --accent: #ff6a3d;
+  --accent-ink: #ff8a63;
+  --on-accent: #100604;
+  --screen-bg: #020306;
+  --screen-grid: rgba(111, 140, 255, .08);
+  --screen-veil: rgba(2, 3, 6, .82);
+  --screen-shadow: inset 0 0 14px rgba(111, 140, 255, .08);
+  --blue: #6f8cff;
+  --violet: #a97bff;
+  --green: #35e39f;
+  --red: #ff5d5d;
+  --gold: #ffcf6b;
+  --wash: rgba(255, 106, 61, .08);
+  --blue-wash: rgba(111, 140, 255, .08);
+  /* 承载面 token：控件描边、蓝底前景、金字与设备外框，按主题换值，组件不写字面色值。
+     --line-control 对 --surface 达 3:1，--on-blue 让暗色亮蓝底上的文字达 6:1。 */
+  --line-control: #5b6680;
+  --on-blue: #0b0d13;
+  --gold-ink: #ffcf6b;
+  /* 语义色的字面色值统一收进 token：暗色亮蓝/亮绿/亮金，亮色由主题块覆盖为降饱和档 */
+  --blue-grid: rgba(111, 140, 255, .12);
+  --blue-grid-soft: rgba(111, 140, 255, .08);
+  --blue-ring: rgba(111, 140, 255, .16);
+  --blue-flash: rgba(111, 140, 255, .35);
+  --blue-mark: rgba(111, 140, 255, .3);
+  --blue-lv1: rgba(111, 140, 255, .25);
+  --green-glow: rgba(53, 227, 159, .35);
+  --green-lv2: rgba(53, 227, 159, .55);
+  --green-glow-soft: rgba(53, 227, 159, .28);
+  --gold-lv3: rgba(255, 207, 107, .75);
+  --red-fill: rgba(255, 93, 93, .07);
+  --inset-hi: rgba(255, 255, 255, .04);
+  --skel-sheen: rgba(255, 255, 255, .12);
+  --device-frame: #05060a;
+  /* 11 档数据色阶也进 token：色板、抽屉与图表共用，切换主题不重建 DOM */
+  --scale-0: #0b0d13;
+  --scale-1: #1a1f2b;
+  --scale-2: #2540ff;
+  --scale-3: #6f8cff;
+  --scale-4: #8fb4ff;
+  --scale-5: #35e39f;
+  --scale-6: #ffcf6b;
+  --scale-7: #ff6a3d;
+  --scale-8: #ff4d1f;
+  --scale-9: #d62f2f;
+  --scale-10: #f2f4fa;
+  /* 字号 / 间距 / 控件高的单一来源：标签与正文取阶梯，控件高度不再散落字面量 */
+  --text-2xs: 10px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --ctl-h: 40px;
+  --ctl-h-sm: 30px;
+  /* 数据柱配色收进 token：暗色保持亮蓝渐层，亮色由主题块覆盖为降饱和蓝灰 */
+  --bar-top: var(--blue);
+  --bar-bottom: rgba(111, 140, 255, .12);
+  --bar-edge: var(--blue);
+  --bar-hit-glow: rgba(53, 227, 159, .3);
+  --glow: 0 0 8px rgba(255, 106, 61, .32);
+  --glow-blue: 0 0 8px rgba(111, 140, 255, .28);
+  /* FAB 浮起阴影单独成 token：亮色不沿用暗色的橙色光晕 */
+  --fab-shadow: 0 6px 18px rgba(255, 106, 61, .32);
+  --scan-opacity: .14;
+  --grid-opacity: .04;
+  --r1: 4px;
+  --r2: 6px;
+  --r3: 8px;
+  --r4: 10px;
+  --r5: 14px;
+  /* 层级只有一个来源：版式内的局部层与全局浮层分开命名，避免跨 stacking context 误比大小。
+     新增浮层先在这里取号，不在组件里写裸数字。 */
+  --z-flow-caption: 2;
+  --z-grid: 3;
+  --z-board: 4;
+  --z-fab: 6;
+  --z-fab-mask: 8;
+  --z-fab-sheet: 9;
+  --z-local-dock: 20;
+  --z-overlay: 20;
+  --z-panel: 21;
+  --z-modal: 22;
+  --z-demo-dialog: 40;
+  --z-popover: 90;
+  --z-toast: 100;
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 320ms;
+  --dur-scan: 560ms;
+  --dur-live: 2400ms;
+  /* 首页塔台电波对齐 modern UI 的 .md-ring-wave / md-ring-out（4.2s、1/3 错峰、ease-out 扩散），
+     三个专用 token 只服务这一处复用，不在组件里另写一套扩散动画。 */
+  --dur-ring: 4200ms;
+  /* 首页主视觉其余循环层同样登记在唯一来源：卫星漂浮 7s / EME 去程 5s、回程 7s /
+     月盘呼吸 9s / 极光漂移 18s，对齐 style/modern/kit/05-menu.css 与 03-atmosphere.css。 */
+  --dur-sat: 7000ms;
+  --dur-eme: 5000ms;
+  --dur-eme-back: 7000ms;
+  --dur-moon: 9000ms;
+  --dur-aurora: 18000ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --tower-glow: rgba(111, 140, 255, .14);
+  /* 统一动画标准：所有时长只在这里写一次，组件与页面一律取 token，不写裸毫秒。
+     交互三档 --dur-fast / --dur / --dur-slow 管按压与换态；循环、首帧编排、闪烁各有专属档。 */
+  --dur-blink: 900ms;
+  --dur-skel: 1600ms;
+  --dur-enter-1: 420ms;
+  --dur-enter-2: 520ms;
+  --dur-enter-3: 560ms;
+  --dur-enter-4: 640ms;
+  --dur-enter-5: 720ms;
+  --dur-stagger-1: 26ms;
+  --dur-stagger-2: 40ms;
+  --dur-stagger-3: 70ms;
+  --dur-stagger-4: 110ms;
+  --dur-stagger-5: 140ms;
+  --dur-stagger-6: 180ms;
+  --dur-stagger-7: 250ms;
+  /* 同类遮罩与浮层阴影只有一个来源；亮色块覆盖为柔和冷灰 */
+  --scrim: rgba(2, 3, 6, .72);
+  --scrim-soft: rgba(2, 3, 6, .62);
+  --scrim-mini: rgba(2, 3, 6, .55);
+  --shadow-pop-sm: 0 14px 32px rgba(0, 0, 0, .45);
+  --shadow-pop-md: 0 18px 48px rgba(0, 0, 0, .45);
+  --shadow-pop: 0 24px 80px rgba(0, 0, 0, .55);
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  /* 语义图标唯一尺寸：与 kit_modern::MIcon 的 20px 光学尺寸同源 */
+  --ico: 20px;
+  /* 状态过渡的统一口径：按压/图标微动 120、控件换态 180、弹层与展开 320。
+     所有组件只取这三档 + 同一条缓动，不各自写数值。 */
+  --dur-press: var(--dur-fast);
+  --dur-state: var(--dur);
+  --dur-expand: var(--dur-slow);
+  /* 主题切换只换颜色类属性，不碰 transform / opacity，避免盖掉组件自身的位移动画 */
+  --tr-theme:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    fill var(--dur) var(--ease),
+    stroke var(--dur) var(--ease);
+  /* 勾选标记的缩放用同族微弹，其余一律 --ease */
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --font-display: 'S9 Display', 'S9 CJK', 'PingFangSC-Semibold', sans-serif;
+  --font: 'S9 Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'S9 Mono', 'SFMono-Regular', monospace;
+  /* a11y: #f2f4fa on #0b0d13 → 17.66:1 ✅ 正文 / 卡面 */
+  /* a11y: #f2f4fa on #04050a → 18.52:1 ✅ 正文 / 页面底 */
+  /* a11y: #8a92a6 on #04050a → 6.54:1 ✅ 次要文字 / 页面底 */
+  /* a11y: #ff6a3d on #0b0d13 → 6.83:1 ✅ 行动色文字 / 卡面 */
+  /* a11y: #100604 on #ff6a3d → 7.03:1 ✅ 按钮文字 / 行动色底 */
+  /* a11y: #6f8cff on #0b0d13 → 6.36:1 ✅ 焦点环 / 卡面 */
+  /* a11y: #0b0d13 on #6f8cff → 6.36:1 ✅ 蓝底前景 / 选中态 */
+  /* a11y: #ffcf6b on #0b0d13 → 13.31:1 ✅ 成就文字 / 卡面 */
+  /* a11y: #5b6680 on #0b0d13 → 3.38:1 ✅ 控件描边（图形 ≥3:1） */
+  --page-max: 1200px;
+  /* 移动端安全区四方向：产品落地时由 env() 提供；桌面预览 inset 为 0，不改变几何 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html[data-theme='light'] {
+  /* 双主题配色策略：暗色「近黑底 + 亮字 + 亮橙行动色」，亮色「柔和浅冷灰底 + 深墨字 + 降饱和深朱红」。
+     亮色不用纯白：页面底 → 卡面 → 内凹层 → 仪器屏按明度递进，统一带极淡蓝彩，避免暖白面配冷灰线。
+     正文 ≥ 14.8:1、次要文字 ≥ 4.9:1、行动色文字与按钮 ≥ 4.9:1、焦点环 ≥ 5.5:1，均过 WCAG AA。
+     切换只改 CSS 变量不重建 DOM，颜色统一走 --tr-theme 的 180ms 过渡，降级时归 1ms。 */
+  --bg: #e8ecf3;
+  --surface: #f7f9fc;
+  --surface-2: #edf1f7;
+  --surface-3: #dfe6f0;
+  --fg: #141922;
+  --muted: #5b6573;
+  --line: #d5dce7;
+  --line-strong: #bcc7d6;
+  --rule: rgba(20, 25, 34, .14);
+  --grid: rgba(20, 25, 34, .035);
+  /* 浅底上降饱和、压明度：深朱红配白字，对比 ≥ 4.5:1 */
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --on-accent: #fff;
+  /* 浅底上仪器屏不再是一块黑洞：略深于卡面的冷灰屏，网格与波形用深状态色 */
+  --screen-bg: #e7edf7;
+  --screen-grid: rgba(20, 25, 34, .07);
+  --screen-veil: rgba(231, 237, 247, .9);
+  --screen-shadow: inset 0 1px 4px rgba(20, 25, 34, .07);
+  --blue: #2f5bd8;
+  --violet: #6d43d6;
+  --green: #0f7a5a;
+  --red: #c0362c;
+  --gold: #a8760a;
+  --wash: rgba(194, 65, 12, .06);
+  --blue-wash: rgba(47, 91, 216, .07);
+  /* 浅底上数据柱不用高饱和蓝，改降饱和蓝灰，避免整块色抢过卡面 */
+  --bar-top: #93a9d0;
+  --bar-bottom: rgba(147, 169, 208, .16);
+  --bar-edge: #7d97c4;
+  --bar-hit-glow: rgba(15, 122, 90, .18);
+  --glow: 0 0 0 rgba(0, 0, 0, 0);
+  --glow-blue: 0 0 0 rgba(0, 0, 0, 0);
+  --tower-glow: rgba(47, 91, 216, .12);
+  /* 浅底上 FAB 只留柔和中性投影，不再发一圈亮橙光 */
+  --fab-shadow: 0 4px 12px rgba(20, 25, 34, .12);
+  /* 亮色遮罩与浮层阴影同族换肤，不沿用暗色的近黑值 */
+  --scrim: rgba(20, 25, 34, .48);
+  --scrim-soft: rgba(20, 25, 34, .42);
+  --scrim-mini: rgba(20, 25, 34, .36);
+  --shadow-pop-sm: 0 10px 24px rgba(20, 25, 34, .14);
+  --shadow-pop-md: 0 12px 32px rgba(20, 25, 34, .15);
+  --shadow-pop: 0 18px 48px rgba(20, 25, 34, .16);
+  --scan-opacity: .04;
+  /* 浅底上承载面与数据色阶同族换肤：不再沿用暗色的亮蓝 / 亮绿 / 亮金 */
+  --line-control: #7a86a8;
+  --on-blue: #fff;
+  --gold-ink: #7a5300;
+  --blue-grid: rgba(47, 91, 216, .1);
+  --blue-grid-soft: rgba(47, 91, 216, .06);
+  --blue-ring: rgba(47, 91, 216, .14);
+  --blue-flash: rgba(47, 91, 216, .22);
+  --blue-mark: rgba(47, 91, 216, .18);
+  --blue-lv1: rgba(47, 91, 216, .16);
+  --green-glow: rgba(15, 122, 90, .18);
+  --green-lv2: rgba(15, 122, 90, .38);
+  --green-glow-soft: rgba(15, 122, 90, .16);
+  --gold-lv3: rgba(168, 118, 10, .55);
+  --red-fill: rgba(192, 54, 44, .07);
+  --inset-hi: transparent;
+  --skel-sheen: rgba(20, 25, 34, .06);
+  --device-frame: #c9d2e0;
+  /* 浅色档色阶：低档位改浅冷灰，高档位沿用降饱和状态色，避免整块暗色跳出来 */
+  --scale-0: #e8ecf3;
+  --scale-1: #dfe6f0;
+  --scale-2: #7d97c4;
+  --scale-3: #2f5bd8;
+  --scale-4: #8fa8e6;
+  --scale-5: #0f7a5a;
+  --scale-6: #a8760a;
+  --scale-7: #c2410c;
+  --scale-8: #9a3412;
+  --scale-9: #c0362c;
+  --scale-10: #141922;
+  /* a11y: #141922 on #f7f9fc → 16.71:1 ✅ 正文 / 卡面 */
+  /* a11y: #141922 on #e8ecf3 → 14.87:1 ✅ 正文 / 页面底 */
+  /* a11y: #5b6573 on #e8ecf3 → 4.99:1 ✅ 次要文字 / 页面底 */
+  /* a11y: #c2410c on #f7f9fc → 4.91:1 ✅ 行动色文字 / 卡面 */
+  /* a11y: #fff on #c2410c → 5.18:1 ✅ 按钮文字 / 行动色底 */
+  /* a11y: #2f5bd8 on #f7f9fc → 5.52:1 ✅ 焦点环 / 卡面 */
+  /* a11y: #fff on #2f5bd8 → 5.82:1 ✅ 蓝底前景 / 选中态 */
+  /* a11y: #7a5300 on #f7f9fc → 6.50:1 ✅ 成就文字 / 卡面 */
+  /* a11y: #7a86a8 on #f7f9fc → 3.43:1 ✅ 控件描边（图形 ≥3:1） */
+}
+/* 浅色纸面上主视觉按 modern UI 的同档规则降辉光、提线稿对比 */
+html[data-theme='light'] .s9-aurora { opacity: .18; }
+html[data-theme='light'] .s9-hero-moon { opacity: .3; }
+html[data-theme='light'] .s9-tower--hero svg { filter: contrast(1.06) saturate(1.1); }
+html[data-theme='light'] .s9-tower--hero svg path,
+html[data-theme='light'] .s9-tower--hero svg circle,
+html[data-theme='light'] .s9-tower--hero svg rect { stroke-width: 1.6; }
+
+html[data-reduce='1'] {
+  --dur-fast: 1ms;
+  --dur: 1ms;
+  --dur-slow: 1ms;
+  --dur-scan: 1ms;
+}
+
+:root { color-scheme: dark; }
+html[data-theme='light'] { color-scheme: light; }
+.s9-rail,
+.s9-canvas,
+.s9-palette-results { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: var(--tr-theme);
+}
+/* 主题切换只换颜色：这些大色块与 body 同节奏过渡，其余控件沿用 --tr-base */
+.s9-bar,
+.s9-rail,
+.s9-panel,
+.s9-panel--inset,
+.s9-card,
+.s9-scope,
+.s9-seven { transition: var(--tr-theme); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none; }
+
+.s9-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.s9-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.s9-display { font-family: var(--font-display); font-weight: 900; letter-spacing: -.02em; }
+.s9-muted { color: var(--muted); }
+.s9-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.s9-rule { height: 1px; background: var(--rule); border: 0; }
+.s9-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: .08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.s9-tag--accent { color: var(--accent-ink); border-color: var(--accent); }
+.s9-tag--blue { color: var(--blue); border-color: var(--blue); }
+.s9-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--r1);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.s9-h { margin: 0; font-family: var(--font-display); font-weight: 900; letter-spacing: -.02em; }
+.s9-p { margin: 0; color: var(--muted); }
+.s9-note { font-size: 12px; color: var(--muted); }

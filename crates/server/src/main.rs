@@ -46,6 +46,7 @@ mod rbn;
 mod repeaters;
 mod sat_track;
 mod solar;
+mod solar_history;
 mod spots;
 mod util;
 mod voacap;
@@ -246,6 +247,12 @@ fn app(cfg: &Config, push_service: push::PushService) -> Router {
     move || solar::handler(cache.clone())
   };
 
+  let solar_history_cache = Arc::new(solar_history::Cache::default());
+  let solar_history_route = {
+    let cache = solar_history_cache.clone();
+    move || solar_history::handler(cache.clone())
+  };
+
   let kp_cache = Arc::new(kp_forecast::Cache::default());
   let kp_route = {
     let cache = kp_cache.clone();
@@ -379,6 +386,7 @@ fn app(cfg: &Config, push_service: push::PushService) -> Router {
   Router::new()
     .route("/healthz", get(|| async { "ok" }))
     .route("/api/solar", get(solar_route))
+    .route("/api/solar/history", get(solar_history_route))
     .route("/api/kp-forecast", get(kp_route))
     .route("/api/passes", get(passes_route))
     .route("/api/sat-track", get(track_route))

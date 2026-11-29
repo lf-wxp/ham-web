@@ -1,0 +1,257 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { AXE_DISABLED_RULES, expect, settleFrames, test } from "./fixtures";
+
+// S9 设计板独立预览的 axe 抽样：覆盖手绘路由板、pg_* 生成板、亮 / 暗主题与三档移动预览。
+// 设计板不在产品 dist 里（release 服务器只托管站点），默认 e2e / CI 由 playwright.config.ts
+// 起第二个静态服务按仓库根托管它；E2E_BASE_URL 指到外部站点时该服务不起，改由
+// E2E_DESIGN_URL 给出设计板服务的地址（例如 `E2E_DESIGN_URL=http://127.0.0.1:8000`，
+// 服务用 `python3 -m http.server 8000` 在仓库根起）。
+// 325 个模块脚本只加载一次，后续板切换走 S9.setBoard，避免并发下把静态服务压成排队。
+
+// 每张板的首载要并发拉 341 个静态文件；多 worker 同时首载会让本地静态服务重置连接
+// （net::ERR_CONNECTION_RESET，板内容挂不齐 → waitForFunction 超时）。这份 spec 串行跑，
+// 一次只加载一张板，整份约 24s，换来稳定。
+test.describe.configure({ mode: "serial" });
+
+const DESIGN_ORIGIN =
+  process.env.E2E_DESIGN_URL ?? `http://127.0.0.1:${process.env.E2E_DESIGN_PORT ?? "4174"}`;
+const DESIGN_BOARD = `${DESIGN_ORIGIN}/docs/design/s9-console-design.html`;
+const THEMES = ["dark", "light"] as const;
+const MOBILE_WIDTHS = [360, 390, 480] as const;
+const BOARD_IDS = [
+  "home",
+  "practice",
+  "dashboard",
+  "license",
+  "pg_solar",
+  "pg_cheat_sheet",
+] as const;
+
+type Theme = (typeof THEMES)[number];
+
+type DesignRuntime = {
+  pages: unknown[];
+  /// 板 id → 渲染函数；某支页面脚本没加载完时会缺键，`render` 只画「待补设计板」。
+  B?: Record<string, unknown>;
+  state: {
+    theme: Theme;
+    mobile: 0 | 1;
+    mobileWidth: number;
+  };
+  setBoard: (id: string) => void;
+  routeDataContract: (path: string, key: string) => unknown;
+};
+
+function collectProblems(page: Page) {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(`console: ${message.text()}`);
+  });
+  return problems;
+}
+
+async function prepareBoard(page: Page, theme: Theme, mobileWidth?: number) {
+  await page.setViewportSize({
+    width: mobileWidth ?? 1280,
+    height: mobileWidth ? 844 : 900,
+  });
+  await page.emulateMedia({ colorScheme: theme });
+  await page.goto(DESIGN_BOARD);
+  // 首载同样可能撞上 reset：整页再拉一次，仍失败才算真问题。
+  await waitForBoardRuntime(page).catch(async () => {
+    await page.reload();
+    await waitForBoardRuntime(page);
+  });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
+async function waitForBoardRuntime(page: Page) {
+  await page.waitForFunction(() => {
+    const runtime = (
+      window as unknown as {
+        S9?: {
+          pages?: unknown[];
+          setBoard?: unknown;
+          routeDataContract?: unknown;
+        };
+      }
+    ).S9;
+    return (
+      Array.isArray(runtime?.pages)
+      && runtime.pages.length >= 186
+      && typeof runtime.setBoard === "function"
+      && typeof runtime.routeDataContract === "function"
+      && !!document.querySelector("#board .s9-page")
+    );
+  });
+}
+
+/**
+ * 341 支脚本并发首载，本地静态服务偶尔会 reset 其中一支（`net::ERR_CONNECTION_RESET`，
+ * 见文件头注释）。被 reset 的恰好是某张板的页面脚本时，`S9.B` 里就缺这个键，
+ * `render` 只画一行「待补设计板」，`.s9-page` 永远等不到。单支脚本按需重拉即可，
+ * 比整页重载（再拉 341 个文件）便宜，也不会动到其它已加载的板。
+ */
+async function ensureBoardScript(page: Page, board: string) {
+  const loaded = await page.evaluate(async (id) => {
+    const runtime = (window as unknown as { S9: DesignRuntime }).S9;
+    if (typeof runtime.B?.[id] === "function") return true;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const ok = await new Promise<boolean>((resolve) => {
+        const script = document.createElement("script");
+        script.src = `s9/src/pages/${id}.js?retry=${attempt}`;
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+      if (ok && typeof runtime.B?.[id] === "function") return true;
+    }
+    return false;
+  }, board);
+  if (!loaded) {
+    throw new Error(`设计板脚本 ${board}.js 连续重试后仍未加载（静态服务连接被重置）`);
+  }
+}
+
+async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?: number) {
+  await page.emulateMedia({ colorScheme: theme });
+  await ensureBoardScript(page, board);
+  await page.evaluate(
+    ({ board, theme, mobileWidth }) => {
+      const runtime = (window as unknown as { S9: DesignRuntime }).S9;
+      runtime.state.mobile = mobileWidth ? 1 : 0;
+      runtime.state.mobileWidth = mobileWidth ?? 390;
+      runtime.state.theme = theme;
+      runtime.setBoard(board);
+    },
+    { board, theme, mobileWidth },
+  );
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await expect(page.locator("#board .s9-page")).toBeVisible();
+  await settleFrames(page);
+
+  if (board.startsWith("pg_")) {
+    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-route-board", board);
+    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-data-source", /.+/);
+    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-availability", /.+/);
+    await expect(page.getByText("数据契约 / DATA CONTRACT").first()).toBeVisible();
+  } else {
+    await expect(
+      page.getByText("示意样本 · 非业务读数", { exact: false }).first(),
+    ).toBeVisible();
+  }
+}
+
+function detectOverflow() {
+  const root = document.documentElement;
+  const screen = document.querySelector("#board .s9-mobile-screen") as HTMLElement | null;
+  return {
+    // innerWidth 含滚动条；clientWidth 不含，拿它比较会把竖向滚动条误判成横向溢出。
+    doc: root.scrollWidth > window.innerWidth + 1,
+    // offsetWidth 含边框与滚动条，scrollWidth 超过它才是真的横向溢出。
+    screen: screen ? screen.scrollWidth > screen.offsetWidth + 1 : false,
+  };
+}
+
+async function expectNoOverflow(page: Page) {
+  const overflow = await page.evaluate(detectOverflow);
+  expect(overflow).toEqual({ doc: false, screen: false });
+}
+
+async function expectClean(page: Page) {
+  const board = await page.evaluate(
+    () => (window as unknown as { S9: { state: { board: string } } }).S9.state.board,
+  );
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .disableRules(AXE_DISABLED_RULES)
+    .analyze();
+  const summary = results.violations
+    .map((violation) => {
+      const targets = violation.nodes
+        .slice(0, 3)
+        .map((node) => node.target.join(" "))
+        .join(" | ");
+      return `${violation.id}(${violation.nodes.length}): ${violation.help} [${targets}]`;
+    })
+    .join(" | ");
+  expect(summary, `板 ${board}`).toBe("");
+}
+
+test("S9 设计板 axe 抽样 · 宽度判据自测与变异验证", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 844 });
+  await page.setContent(`
+    <style>
+      html, body { margin: 0; }
+      #board { width: 320px; }
+      .s9-mobile-screen { width: 300px; height: 120px; overflow: auto; }
+      .baseline { width: 280px; height: 20px; }
+    </style>
+    <div id="board"><div class="s9-mobile-screen"><div class="baseline"></div></div></div>
+  `);
+  await expect(page.locator("#board .s9-mobile-screen")).toHaveCount(1);
+  const clean = await page.evaluate(detectOverflow);
+  expect(clean).toEqual({ doc: false, screen: false });
+
+  await page.evaluate(() => {
+    const screen = document.querySelector("#board .s9-mobile-screen");
+    const wide = document.createElement("div");
+    wide.id = "screen-probe";
+    wide.style.width = "600px";
+    wide.style.height = "20px";
+    screen?.appendChild(wide);
+  });
+  await expect(page.locator("#screen-probe")).toHaveCount(1);
+  const screenDirty = await page.evaluate(detectOverflow);
+  expect(screenDirty.screen).toBe(true);
+
+  await page.evaluate(() => {
+    document.getElementById("screen-probe")?.remove();
+    const docProbe = document.createElement("div");
+    docProbe.id = "doc-probe";
+    docProbe.style.width = "1000px";
+    docProbe.style.height = "1px";
+    document.body.appendChild(docProbe);
+  });
+  await expect(page.locator("#doc-probe")).toHaveCount(1);
+  const docDirty = await page.evaluate(detectOverflow);
+  expect(docDirty.doc).toBe(true);
+
+  await page.evaluate(() => document.getElementById("doc-probe")?.remove());
+  const restored = await page.evaluate(detectOverflow);
+  expect(restored).toEqual({ doc: false, screen: false });
+});
+
+for (const theme of THEMES) {
+  test(`S9 设计板 axe 抽样 · ${theme} 主题：六个代表板零违规`, async ({ page }) => {
+    const problems = collectProblems(page);
+    await prepareBoard(page, theme);
+    for (const board of BOARD_IDS) {
+      await switchBoard(page, board, theme);
+      await expectNoOverflow(page);
+      await expectClean(page);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const width of MOBILE_WIDTHS) {
+  test(`S9 设计板 axe 抽样 · ${width}px 移动预览零违规`, async ({ page }) => {
+    const problems = collectProblems(page);
+    await prepareBoard(page, "dark", width);
+    for (const [board, theme] of [
+      ["pg_solar", "dark"],
+      ["home", "light"],
+    ] as const) {
+      await switchBoard(page, board, theme, width);
+      await expectNoOverflow(page);
+      await expectClean(page);
+    }
+    expect(problems).toEqual([]);
+  });
+}

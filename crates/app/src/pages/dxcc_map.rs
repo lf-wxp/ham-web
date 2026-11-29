@@ -10,10 +10,10 @@ use leptos_router::hooks::use_navigate;
 
 use crate::components::common::{Legend, PageContainer, PageHeader};
 use crate::data::{self, LoadState};
-use crate::i18n::{t, tp};
+use crate::i18n::{localized_name, t, tp};
 use crate::pages::log::{StatsScopeSelect, scoped_log_entries, use_log_store, use_stats_scope};
 use crate::pages::map::{DxccOverlay, MapView};
-use crate::ui::{Chip, ChipGroup};
+use crate::ui::{Button, Chip, ChipGroup, Size, Variant};
 use crate::util::set_title;
 
 #[component]
@@ -67,15 +67,17 @@ pub fn DxccMapPage() -> impl IntoView {
   });
   let total_entities = ham_web_core::dxcc::entities().len();
 
-  // 点击实体 → 跳转日志页并按实体名过滤。
+  // 点击实体 → 在地图下方展开详情；详情里的按钮再跳日志页按实体名过滤。
+  let selected = RwSignal::new(None::<u16>);
   let navigate = use_navigate();
-  let on_entity_click = Callback::new(move |dxcc: u16| {
+  let open_log = Callback::new(move |dxcc: u16| {
     if let Some(name) = ham_web_core::dxcc::entity_by_dxcc(dxcc).map(|e| e.name) {
       // 实体名含空格与 `&`（如 "St. Pierre & Miquelon"）：不编码会把查询串截成两个参数。
       let q = crate::util::encode_uri_component(name);
       navigate(&format!("/log?q={q}"), NavigateOptions::default());
     }
   });
+  let on_entity_click = Callback::new(move |dxcc: u16| selected.set(Some(dxcc)));
 
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
@@ -188,6 +190,81 @@ pub fn DxccMapPage() -> impl IntoView {
             {move || t("radio.coloring-is-computed-from")}
           </p>
         </section>
+
+        {move || {
+          selected
+            .get()
+            .and_then(|dxcc| {
+              let entity = ham_web_core::dxcc::entity_by_dxcc(dxcc)?;
+              // 主名按界面语言取（中文界面中文名，en/es 界面英文名，与日志页 `localized_name`
+              // 同一口径）；对侧拼写只在不同时作为次要名并排展示。
+              let primary = localized_name(entity.name, entity.name_en);
+              let secondary = (primary != entity.name_en).then_some(entity.name_en);
+              let (worked, confirmed) = progress.with(|p| {
+                (
+                  p.dxcc.worked.contains(&dxcc),
+                  p.dxcc.confirmed.contains(&dxcc),
+                )
+              });
+              let bands: Vec<(String, bool)> = progress.with(|p| {
+                BAND_ORDER
+                  .iter()
+                  .filter_map(|b| {
+                    p.dxcc_by_band.get(*b).and_then(|x| {
+                      x.worked
+                        .contains(&dxcc)
+                        .then(|| ((*b).to_owned(), x.confirmed.contains(&dxcc)))
+                    })
+                  })
+                  .collect()
+              });
+              Some(view! {
+                <section class=crate::kit::card_pad_class()>
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h2 class=crate::kit::card_title_class()>{move || t("radio.entity-detail")}</h2>
+                      <p class="mt-1 text-sm">
+                        {primary}
+                        {secondary.map(|s| view! {
+                          <span class="ml-2 text-xs text-muted-foreground">{s}</span>
+                        })}
+                      </p>
+                    </div>
+                    <div class="flex gap-2">
+                      <Button
+                        variant=Variant::Outline
+                        size=Size::Sm
+                        on_click=Callback::new(move |_| open_log.run(dxcc))
+                      >
+                        {move || t("radio.open-in-log")}
+                      </Button>
+                      <Button
+                        variant=Variant::Ghost
+                        size=Size::Sm
+                        on_click=Callback::new(move |_| selected.set(None))
+                      >
+                        {move || t("log.close")}
+                      </Button>
+                    </div>
+                  </div>
+                  <dl class="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
+                    <div><dt class="text-xs text-muted-foreground">{move || t("radio.dxcc-id")}</dt><dd class="tabular-nums">{dxcc}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">{move || t("radio.prefix")}</dt><dd>{entity.prefix}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">{move || t("radio.continent")}</dt><dd>{entity.continent}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">{move || t("radio.bands-worked")}</dt><dd class="tabular-nums">{bands.len()}</dd></div>
+                    <div><dt class="text-xs text-muted-foreground">{move || t("log.confirmed")}</dt><dd>{if confirmed { "✓" } else { "—" }}</dd></div>
+                  </dl>
+                  <div class="mt-2 flex flex-wrap gap-1.5">
+                    {bands.into_iter().map(|(band, ok)| {
+                      let label = if ok { format!("{band} · {}", t("log.confirmed")) } else { band };
+                      view! { <span class="border px-2 py-0.5 text-xs">{label}</span> }
+                    }).collect_view()}
+                    {(!worked).then(|| view! { <span class="text-xs text-muted-foreground">{move || t("radio.not-worked-label")}</span> })}
+                  </div>
+                </section>
+              })
+            })
+        }}
       </PageContainer>
     </div>
   }

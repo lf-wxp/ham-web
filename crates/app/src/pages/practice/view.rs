@@ -24,6 +24,7 @@ use crate::data::{self, Questions};
 use crate::pages::{DEFAULT_TITLE, bank_href, use_bank_query, use_no_site_footer};
 use crate::shortcuts::{DigitDetail, Shortcuts, digit_answer, use_question_shortcuts};
 use crate::store;
+use crate::ui::{Button, Size, Variant};
 use crate::util::now_ms;
 use crate::util::set_title;
 
@@ -54,6 +55,28 @@ pub fn PracticePage() -> impl IntoView {
   let navigate = use_navigate();
   let store = PracticeStore::new();
   on_cleanup(move || store.commit_current());
+
+  // 练习计时：只在本页存活期间累计，不落盘；暂停 / 重置只影响本页。
+  let elapsed_secs = RwSignal::new(0u64);
+  let timer_running = RwSignal::new(true);
+  if let Ok(handle) = set_interval_with_handle(
+    move || {
+      if timer_running.get_untracked() {
+        elapsed_secs.update(|s| *s += 1);
+      }
+    },
+    Duration::from_secs(1),
+  ) {
+    on_cleanup(move || handle.clear());
+  }
+  let timer_text = Signal::derive(move || {
+    let s = elapsed_secs.get();
+    format!("{:02}:{:02}", s / 60, s % 60)
+  });
+  let session_accuracy = Signal::derive(move || {
+    let n = store.session_answered.get();
+    (n > 0).then(|| store.session_correct.get() * 100 / n)
+  });
 
   // 收藏状态（跟随当前题）
   let bookmarked = RwSignal::new(false);
@@ -573,7 +596,10 @@ pub fn PracticePage() -> impl IntoView {
         <PracticeHeaderBar
           percent=percent
           progress_label=Signal::derive(move || {
-            format!("{} {} / {}", t("exam.answered"), answered.get(), store.len())
+            let base = format!("{} {} / {}", t("exam.answered"), answered.get(), store.len());
+            session_accuracy.get().map_or(base.clone(), |pct| {
+              format!("{base} · {}", tf("learning.session-accuracy", &[&pct.to_string()]))
+            })
           })
           bank=bank
           on_switch_bank=switch_bank
@@ -587,6 +613,30 @@ pub fn PracticePage() -> impl IntoView {
           on_open_search=on_open_search
           on_open_settings=on_open_settings
         />
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{move || t("learning.practice-timer")}</span>
+          <span class="tabular-nums text-foreground" data-testid="practice-timer">{move || timer_text.get()}</span>
+          <Button
+            variant=Variant::Ghost
+            size=Size::Sm
+            on_click=Callback::new(move |_| timer_running.update(|r| *r = !*r))
+          >
+            {move || {
+              if timer_running.get() { t("exam.pause") } else { t("rpg.continue") }
+            }}
+          </Button>
+          <Button
+            variant=Variant::Ghost
+            size=Size::Sm
+            on_click=Callback::new(move |_| {
+              elapsed_secs.set(0);
+              timer_running.set(true);
+            })
+          >
+            {move || t("morse.reset")}
+          </Button>
+        </div>
 
         {move || {
           store
@@ -603,6 +653,8 @@ pub fn PracticePage() -> impl IntoView {
                       verdict=verdict
                       streak=store.streak
                       best=store.best_streak
+                      session_answered=store.session_answered
+                      session_correct=store.session_correct
                     />
                   }
                 })}

@@ -1,11 +1,12 @@
 //! 成就解锁检测与全局提示：在作答 / 交卷等动作后检测新解锁的成就并弹出提示。
 
 use std::cell::Cell;
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::time::Duration;
 
 use ham_web_core::achievements::{ACHIEVEMENTS, AchStats, Achievement, unlocked};
 use ham_web_core::daily_challenge::DailyResults;
+use ham_web_core::koch::{self, KochProgress};
 use ham_web_core::logbook::Logbook;
 use ham_web_core::most_wanted::{WANTED_ENTITIES, wanted_prefix};
 use ham_web_core::{Bank, ExamRule};
@@ -18,6 +19,41 @@ use crate::util::storage;
 
 /// 已展示过的成就 id（避免每次刷新都重复提示）。
 const SEEN_KEY: &str = "achievements-seen";
+/// 成就解锁时间（id → 毫秒时间戳）；升级前已解锁的成就没有这一项，页面显示 `—`。
+const UNLOCKED_KEY: &str = "achievements-unlocked";
+
+/// 读取成就解锁时间；没有记录时返回空表（不拿当前时间伪造）。
+#[must_use]
+pub fn unlock_times() -> BTreeMap<String, i64> {
+  storage::get_json(UNLOCKED_KEY).unwrap_or_default()
+}
+
+/// Koch 抄收是否已学完全部字符（`morse-koch` 的级别到顶）。
+///
+/// 成就墙 / 学习报告 / 全局成就检测都靠它判定 `cw-copy`，集中在这一处读存储。
+#[must_use]
+pub fn koch_mastered() -> bool {
+  storage::get_json::<KochProgress>("morse-koch").is_some_and(|p| p.level >= koch::max_level())
+}
+
+/// 为刚解锁的成就补时间戳；已有记录不覆盖。
+fn record_unlocks(ids: &[&str]) {
+  if ids.is_empty() {
+    return;
+  }
+  let mut times = unlock_times();
+  let now = crate::util::now_ms();
+  let mut changed = false;
+  for id in ids {
+    if !times.contains_key(*id) {
+      times.insert((*id).to_owned(), now);
+      changed = true;
+    }
+  }
+  if changed {
+    storage::set_json(UNLOCKED_KEY, &times);
+  }
+}
 
 thread_local! {
   /// 本次会话新解锁、待展示的成就队列。
@@ -120,6 +156,7 @@ fn build_stats() -> AchStats<'static> {
   let exam_perfect = history
     .iter()
     .any(|r| !r.weak && r.total > 0 && r.correct == r.total);
+  let koch_mastered = koch_mastered();
 
   AchStats {
     total_correct,
@@ -133,6 +170,7 @@ fn build_stats() -> AchStats<'static> {
     grid_count: log.grid_count,
     contest_count: log.contest_count,
     bookmarks: crate::store::bookmark_count(),
+    koch_mastered,
   }
 }
 
@@ -160,6 +198,8 @@ pub fn detect_new() {
   if newly.is_empty() {
     return;
   }
+  let ids: Vec<&str> = newly.iter().map(|a| a.id).collect();
+  record_unlocks(&ids);
   storage::set_json(SEEN_KEY, &seen.into_iter().collect::<Vec<_>>());
   NEW.with(|sig| sig.update(|v| v.extend(newly)));
 }

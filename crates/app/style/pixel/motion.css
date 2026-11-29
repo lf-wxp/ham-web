@@ -608,8 +608,9 @@
    弹层 / 对话框 / 遮罩共用：`open` 时播入场，`closed` 时（退场期间，组件延迟卸载）反向淡出。
    为什么不用 `data-[state=open]:motion-pop` 这类工具类变体：`motion-pop` 是层外普通类，
    Tailwind 不会为它生成变体；写成属性选择器更直白，也能和 `prefers-reduced-motion` 降级统一。
-   `pxl-enter` 的位移用独立的 `translate` 属性：居中用的 `-translate-x-1/2`（也是 `translate`）会被
-   覆盖，所以入场改走 `transform`，两者互不冲突。 */
+   `pxl-enter` 的位移用独立的 `translate` 属性：水平居中已改为 `inset-x-0 mx-auto`（不占
+   `translate` 的水平分量），只剩 `sm:-translate-y-1/2` 的垂直分量，与入场改走的 `transform`
+   互不冲突。 */
 .pxl-enter[data-state="open"] {
   animation: pop-in var(--motion-normal) steps(3, end) both;
 }

@@ -4,7 +4,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::util::set_title;
 
 use super::alert_card::AlertCard;
+use super::flux_trend_card::FluxTrendCard;
 use super::iss_card::IssCard;
+use super::psk_card::PskrCard;
 use super::solar_card::SolarCard;
 use super::spots_card::SpotsCard;
 use super::wanted_card::WantedCard;
@@ -22,6 +24,7 @@ pub fn DashboardPage() -> impl IntoView {
       />
 
       <PageContainer class="space-y-4">
+        <FluxTrendCard />
         <div class="grid gap-4 sm:grid-cols-2">
           <SolarCard />
           <AlertCard />
@@ -32,6 +35,7 @@ pub fn DashboardPage() -> impl IntoView {
         </div>
         <WatchCard />
         <div class="grid gap-4 sm:grid-cols-2">
+          <PskrCard />
           <WantedCard />
         </div>
         <p class="text-xs text-muted-foreground">

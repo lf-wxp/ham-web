@@ -19,7 +19,7 @@ use crate::morse_audio::play_morse;
 use crate::pages::SLANG_CATEGORY;
 use crate::speech::speak_en;
 use crate::ui::Tooltip;
-use crate::ui::{Button, Chip, ChipGroup, Size, Variant};
+use crate::ui::{Button, Chip, ChipGroup, ChipToggle, Size, Variant};
 use crate::util::{local_today, now_ms, set_title, storage};
 
 const KEY: &str = "card-review";
@@ -161,6 +161,7 @@ pub fn CardsPage() -> impl IntoView {
     })
     .unwrap_or(Deck::QCode);
   let deck = RwSignal::new(initial);
+  let weak_only = RwSignal::new(false);
   let cards = RwSignal::new(None::<Vec<Card>>);
   let queue = RwSignal::new(Vec::<String>::new());
   let pos = RwSignal::new(0usize);
@@ -170,6 +171,7 @@ pub fn CardsPage() -> impl IntoView {
 
   Effect::new(move |_| {
     let d = deck.get();
+    let weak = weak_only.get();
     cards.set(None);
     feedback.set(None);
     spawn_local(async move {
@@ -177,7 +179,12 @@ pub fn CardsPage() -> impl IntoView {
       if deck.get_untracked() != d {
         return;
       }
-      let ids: Vec<String> = list.iter().map(|c| c.id.clone()).collect();
+      let mut ids: Vec<String> = list.iter().map(|c| c.id.clone()).collect();
+      if weak {
+        ids.retain(|id| {
+          schedule.with_untracked(|s| s.cards.get(id).is_none_or(|c| c.s_level() < 5))
+        });
+      }
       queue.set(schedule.with_untracked(|s| s.queue(d, &ids, now_ms(), &local_today())));
       pos.set(0);
       revealed.set(false);
@@ -346,10 +353,18 @@ pub fn CardsPage() -> impl IntoView {
       });
       return view! {
         <div class="space-y-3 py-10 text-center">
-          <p class="text-base">{tf("common.today-s-cards-are", &[(deck.get_untracked().label())])}</p>
-          <p class="text-sm text-muted-foreground">
-            {move || if reviewed.get() > 0 { tp("common.reviewed-cards-this-round", reviewed.get(), &[&(reviewed.get()).to_string()]) } else { t("exam.due-cards-and-new") }}
+          <p class="text-base">
+            {move || if weak_only.get() {
+              t("learning.no-weak-cards")
+            } else {
+              tf("common.today-s-cards-are", &[(deck.get_untracked().label())])
+            }}
           </p>
+          {move || (!weak_only.get()).then(|| view! {
+            <p class="text-sm text-muted-foreground">
+              {move || if reviewed.get() > 0 { tp("common.reviewed-cards-this-round", reviewed.get(), &[&(reviewed.get()).to_string()]) } else { t("exam.due-cards-and-new") }}
+            </p>
+          })}
           <div class="flex flex-wrap justify-center gap-2">
             {other.into_iter().map(|(d, n)| view! {
               <Button
@@ -465,7 +480,15 @@ pub fn CardsPage() -> impl IntoView {
       >
         {Deck::ALL.into_iter().map(chip).collect_view()}
       </ChipGroup>
-        <p class="text-xs text-muted-foreground tabular-nums">{progress}</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <ChipToggle
+            active=weak_only
+            on_change=Callback::new(move |v: bool| weak_only.set(v))
+          >
+            {view! { {move || t("learning.only-weak-cards")} }.into_any()}
+          </ChipToggle>
+          <p class="text-xs text-muted-foreground tabular-nums">{progress}</p>
+        </div>
         {mastery_bar}
         {card_view}
       </PageContainer>

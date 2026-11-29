@@ -26,8 +26,10 @@ function failApi(page: Page) {
 /**
  * 站内导航（不刷新页面）：触发路由器自己的点击委托，与用户点链接走同一条路径。
  * 用 `page.goto` 会整页重载，把「状态要随路由清空」这类要点直接洗掉，断言就空了。
+ * `goto` 只等 load，WASM 应用可能还没挂载出导航链接，先等链接进 DOM 再点。
  */
 async function spaNavigate(page: Page, href: string) {
+  await page.locator(`a[href="${href}"]`).first().waitFor({ state: "attached" });
   await page.evaluate((target) => {
     const a = document.querySelector<HTMLAnchorElement>(`a[href="${target}"]`);
     if (!a) throw new Error(`页面里没有指向 ${target} 的链接`);
@@ -41,7 +43,8 @@ async function spaNavigate(page: Page, href: string) {
  * 用 MutationObserver 而不是「睡一会儿再查一次」：缺陷写入落在固定等待之后时，睡后查会漏掉；
  * 探针只要挂得够早，晚落地也一样被记下（约定见 `docs/engineering/testing.md`）。
  * 只在当前 document 有效：不要跨整页跳转使用（新 document 会带走旧探针）。
- * 注意：只对**当前页面**有效，换页前老页上合法出现的提示也会被记下——要盯新页就换页后再挂。
+ * 初始检查会把**此刻 DOM 里已有的**提示算进去：站内换页时 URL 变化早于旧页 DOM 卸载，
+ * 要盯新页就得先等旧页提示清空、新页页头挂好，再挂探针，光「换页后再挂」还不够。
  */
 function watchForNotice(page: Page, windowMs: number) {
   return page.evaluate(
@@ -113,16 +116,41 @@ test("没有快照时才说整页实时数据不可用，静态资料仍在", as
 
 test("在途请求晚于换页失败时，不记到新页头上", async ({ page }) => {
   await blockNoaa(page);
+  // 固定 1.5 秒的慢响应赌不过 `goto`：页面挂载要 3 秒以上，切页时请求早就回来了。
+  // 用门闩把 `/api/alerts` 挂在空中，换页完成后再放行，「在途」才是确定的事实；
+  // 其余接口立刻失败，旧页的提示合法出现，但换页时必须随旧页一起清掉。
+  let releaseInFlight: () => void = () => {};
+  const held = new Promise<void>((resolve) => {
+    releaseInFlight = resolve;
+  });
   await page.route("**/api/**", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    if (new URL(route.request().url()).pathname === "/api/alerts") {
+      await held;
+    }
     await route.fulfill({ status: 503, contentType: "text/plain", body: "slow offline" });
   });
+  // 请求在 `goto` 期间就发出，等待器要先挂好。
+  const inFlight = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/alerts");
   await page.goto("/solar");
-  // 请求还在路上就切走。
+  await inFlight;
+
   await spaNavigate(page, "/tools");
-  // 探针只盯新页：换页前老页上合法出现的提示（请求在切走前就失败）不算数。
+  // URL 变了不等于换完页：旧页提示此刻可能还在 DOM 里，探针的初始检查会把它当成新页的。
+  await expect(page.getByRole("heading", { level: 1, name: "小工具" })).toBeVisible();
+  await expect(page.locator("[data-data-status]")).toHaveCount(0);
+
   const sawNotice = watchForNotice(page, 3000);
-  await page.waitForResponse((r) => new URL(r.url()).pathname.startsWith("/api/"));
+  // `/api/alerts` 的前端超时是 5s（`crates/app/src/data.rs::FETCH_TIMEOUT_MS`）：必须在它中止
+  // 请求之前放行，否则响应永远不会到。这里用有界等待把这种情况判成一条明确的失败，而不是
+  // 一直挂到 60s 的全局超时。
+  const response = page
+    .waitForResponse((r) => new URL(r.url()).pathname === "/api/alerts", { timeout: 10_000 })
+    .catch(() => null);
+  releaseInFlight();
+  expect(
+    await response,
+    "门闩放行后没有等到 /api/alerts 的响应：请求可能在放行前已被 5s 客户端超时中止",
+  ).not.toBeNull();
   expect(await sawNotice).toBe(false);
 });
 

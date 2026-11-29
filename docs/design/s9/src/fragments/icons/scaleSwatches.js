@@ -1,0 +1,2 @@
+/* S9 CONSOLE · icons/scaleSwatches.js · F.scaleSwatches · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
+F.scaleSwatches = (opt = {}) => `<div class="s9-swatch-row"${opt.style ? ` style="${opt.style}"` : ''}>${S9.SCALE.map((c, i) => `<button type="button" class="s9-swatch" style="background:var(--scale-${i})" data-scale="${i}" data-act="palette-color" data-palette="${['default', 'mono', 'warm'][i % 3]}" data-on="${i === 7 ? 1 : 0}" aria-label="数据色阶 ${i + 1} / ${S9.SCALE.length}，切换配色" title="${c}"></button>`).join('')}</div>`;

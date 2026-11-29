@@ -567,6 +567,7 @@ pub(crate) const DOCUMENTED_SYNCED_KEYS: &[&str] = &[
   "bookmark-groups",
   "question-stats",
   "achievements-seen",
+  "achievements-unlocked",
   "morse-trainer",
   "morse-send",
   "exam:last-review",

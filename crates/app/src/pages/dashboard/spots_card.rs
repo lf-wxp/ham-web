@@ -11,6 +11,8 @@ use crate::i18n::t;
 struct Spot {
   dx: String,
   freq_khz: u32,
+  #[serde(default)]
+  rst: Option<String>,
   time: String,
 }
 
@@ -59,6 +61,9 @@ pub(super) fn SpotsCard() -> impl IntoView {
                   <div class="flex items-center gap-2 text-sm">
                     <span class="font-mono text-primary">{s.dx.clone()}</span>
                     <span class="font-mono text-xs tabular-nums text-muted-foreground">{freq_label(s.freq_khz)}</span>
+                    {s.rst.clone().map(|rst| view! {
+                      <span class="font-mono text-xs tabular-nums text-muted-foreground">{rst}</span>
+                    })}
                     <span class="ml-auto text-xs text-muted-foreground">{s.time.clone()}</span>
                   </div>
                 }

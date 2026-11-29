@@ -33,3 +33,21 @@ test("知识卡片：翻面、自评、忘了的卡本轮再出现，首页显�
   await expect(page.getByText("已学 2 张")).toBeVisible();
   await expect(page.getByRole("link", { name: "学新卡" })).toBeVisible();
 });
+
+test("知识卡片：只保留 S5 以下筛选可切换且不影响掌握度条", async ({ page }) => {
+  await page.goto("/cards?deck=phonetic");
+  await expect(page.getByText("第 1 / 10 张")).toBeVisible();
+
+  const filter = page.getByRole("button", { name: "只保留 S5 以下" });
+  await expect(filter).toBeVisible();
+  expect(await filter.getAttribute("aria-pressed")).toBe("false");
+
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  // 新卡是 S0，不会被筛掉；掌握度条仍按整组展示
+  await expect(page.getByTestId("card-mastery-bar")).toBeVisible();
+  await expect(page.getByRole("button", { name: "翻面查看答案" })).toBeVisible();
+
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "false");
+});

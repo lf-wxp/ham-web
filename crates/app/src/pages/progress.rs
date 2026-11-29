@@ -173,6 +173,7 @@ pub fn ProgressPage() -> impl IntoView {
       storage::get_json::<ham_web_core::daily_challenge::DailyResults>("daily-challenge")
         .map_or(0, |r| r.days.len());
     let contest_count = log.contest_count;
+    let koch_mastered = crate::achievements::koch_mastered();
     let s = AchStats {
       total_correct: study_stats.with_value(|s| s.total.correct),
       coverages: &covs,
@@ -185,6 +186,7 @@ pub fn ProgressPage() -> impl IntoView {
       grid_count,
       contest_count,
       bookmarks,
+      koch_mastered,
     };
     unlocked(&s)
   });

@@ -61,6 +61,7 @@
 | `bookmark-groups` | 收藏分组 |
 | `question-stats` | 题目级作答统计 |
 | `achievements-seen` | 已提示过的成就解锁 id |
+| `achievements-unlocked` | 成就解锁时间（id → 毫秒时间戳）；升级前已解锁的没有记录，页面显示空态 |
 | `push-subscription` | Web Push 订阅的本地快照 |
 | `morse-trainer` / `morse-send` | Koch 抄收与按键发报训练设置 |
 | `sat-apt-notified` | 已提醒过的 APT 录制机会 |

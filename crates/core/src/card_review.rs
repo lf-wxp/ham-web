@@ -128,11 +128,26 @@ pub struct CardState {
   pub lapses: u32,
 }
 
+/// 间隔达到 21 天视为已熟记，也是 S 表 S9 的刻度。
+pub const S_MATURE_DAYS: f64 = 21.0;
+
 impl CardState {
   /// 间隔达到 21 天视为已熟记。
   #[must_use]
   pub fn mature(&self) -> bool {
-    self.interval_days >= 21.0
+    self.interval_days >= S_MATURE_DAYS
+  }
+
+  /// 掌握度折成 S0–S9：0 天 = S0，21 天及以上 = S9。
+  ///
+  /// 只为「只看薄弱卡」提供一个稳定的分档口径，不参与调度；新卡（间隔 0）是 S0，
+  /// 会被保留在薄弱筛选里。
+  #[must_use]
+  pub fn s_level(&self) -> u8 {
+    if !self.interval_days.is_finite() || self.interval_days <= 0.0 {
+      return 0;
+    }
+    ((self.interval_days / S_MATURE_DAYS * 9.0).round() as u8).min(9)
   }
 }
 
@@ -292,6 +307,29 @@ mod tests {
   use super::*;
 
   const DAY: &str = "2026-10-01";
+
+  #[test]
+  fn s_level_maps_interval_to_nine_units() {
+    let mut c = CardState {
+      ease: 2.5,
+      interval_days: 0.0,
+      due_ms: 0,
+      last_ms: 0,
+      reps: 0,
+      lapses: 0,
+    };
+    assert_eq!(c.s_level(), 0);
+    c.interval_days = 21.0 / 9.0 * 2.0;
+    assert_eq!(c.s_level(), 2);
+    c.interval_days = 21.0 / 9.0 * 5.0;
+    assert_eq!(c.s_level(), 5);
+    c.interval_days = S_MATURE_DAYS;
+    assert_eq!(c.s_level(), 9);
+    c.interval_days = 90.0;
+    assert_eq!(c.s_level(), 9);
+    c.interval_days = f64::NAN;
+    assert_eq!(c.s_level(), 0);
+  }
 
   fn ids(deck: Deck, n: usize) -> Vec<String> {
     (0..n).map(|i| deck.card_id(&i.to_string())).collect()
