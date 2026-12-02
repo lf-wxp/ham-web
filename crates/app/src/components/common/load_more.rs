@@ -15,8 +15,7 @@ use crate::ui::{Button, Variant};
 ///
 /// `class` 是按钮自己的间距 / 宽度类，默认 `mt-4 w-full`（列表与按钮之间留 1rem）；
 /// 列表容器本身已经带间距的页面（收藏页、错题本的像素风）传 `w-full`。
-/// 像素风走 `ui::Button`；现代风用 `md-btn-outline`（带 surface 底，和列表里的卡片同一层），
-/// 不是 `ui::Button` 在现代风下给的 `md-btn-line`（透明底）。
+/// 两套皮肤都走 `ui::Button`（`Variant::Outline`）。
 #[component]
 pub fn LoadMore(
   visible: RwSignal<usize>,
@@ -24,7 +23,6 @@ pub fn LoadMore(
   step: usize,
   #[prop(optional, into)] class: Option<String>,
 ) -> impl IntoView {
-  let modern = crate::kit::is_modern_at_mount();
   let class = class.unwrap_or_else(|| "mt-4 w-full".to_owned());
   move || {
     let total = total.get();
@@ -37,28 +35,14 @@ pub fn LoadMore(
         )
       };
       let more = move || visible.update(|v| *v += step);
-      if modern {
-        view! {
-          <button
-            type="button"
-            class=format!("md-btn md-btn-outline {class}")
-            on:click=move |_| more()
-          >
-            {label}
-          </button>
-        }
-        .into_any()
-      } else {
-        view! {
-          <Button
-            variant=Variant::Outline
-            class=class.clone()
-            on_click=Callback::new(move |_| more())
-          >
-            {label}
-          </Button>
-        }
-        .into_any()
+      view! {
+        <Button
+          variant=Variant::Outline
+          class=class.clone()
+          on_click=Callback::new(move |_| more())
+        >
+          {label}
+        </Button>
       }
     })
   }

@@ -135,7 +135,9 @@
 .md-spectrum {
   margin-block: 10px 4px;
 }
-/* 5) 卡片层级：焦点卡更亮、次级卡去掉阴影只留描边 */
+/* 5) 卡片层级：焦点卡更亮、次级卡去掉阴影只留描边。
+   设计板的面板是「仪器分区」：1px 描边 + 10px 圆角 + 无投影，
+   层次由表面明度与描边承担，不靠浮起的阴影。 */
 .md-feature-accent {
   box-shadow: 0 20px 48px -20px color-mix(in srgb, var(--md-orange) 70%, transparent);
 }
@@ -145,7 +147,7 @@
 }
 
 .md-panel {
-  box-shadow: var(--md-shadow-1);
+  box-shadow: none;
 }
 
 /* 6) 浅色模式的描边值在 `tokens.css` 的浅色块里（组件层不覆盖 token）。 */
@@ -247,28 +249,6 @@ body[data-page-mode="exam"] .md-exam {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .md-delta-bar {
-    height: 6px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface-3);
-    overflow: hidden;
-  }
-
-  .md-delta-fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
-    animation: md-bar-grow 620ms var(--md-ease-out) both;
-  }
-
-  /* 不带 `!important`：关键帧内的 `!important` 按规范会被忽略，留着只会误导下一个改它的人。 */
-  @keyframes md-bar-grow {
-    from {
-      width: 0;
-    }
   }
 }
 
@@ -917,38 +897,40 @@ body[data-page-mode="exam"] .md-exam {
     padding: 40px 20px;
   }
 
-  /* 现代下拉 */
+  /* 原生下拉（`.md-select`）：与 `.md-input` 同高同圆角同描边，箭头用两条斜线拼。
+     悬停 / 聚焦 / 禁用 / 错误态与输入框共用同一组选择器（见 `02-question.css` 的输入类控件状态、
+     `10-narrow.css` 的表单错误态），这里只留外观。选项面板仍由 `ui::Select` / `SimpleSelect`
+     的弹层引擎负责。 */
   .md-select {
-    height: 34px;
-    padding-inline: 10px 26px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
+    height: var(--md-control-h);
+    padding-inline: var(--md-space-3) 30px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-control-r);
     background-color: var(--md-surface-2);
     color: var(--md-fg);
     font-family: inherit;
-    font-size: var(--md-text-sm);
+    font-size: var(--md-text-control);
     appearance: none;
     background-image: linear-gradient(45deg, transparent 50%, var(--md-fg-muted) 50%),
       linear-gradient(135deg, var(--md-fg-muted) 50%, transparent 50%);
     background-position:
-      calc(100% - 14px) 14px,
-      calc(100% - 9px) 14px;
+      calc(100% - 15px) 18px,
+      calc(100% - 10px) 18px;
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
     cursor: pointer;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease);
   }
 
   .md-select-sm {
-    height: 26px;
+    height: var(--md-control-h-sm);
+    padding-inline: var(--md-space-2-5) 24px;
     font-size: var(--md-text-xs);
     background-position:
-      calc(100% - 12px) 12px,
-      calc(100% - 7px) 12px;
-  }
-
-  .md-select:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 1px;
+      calc(100% - 12px) 13px,
+      calc(100% - 7px) 13px;
   }
 }
 
@@ -962,10 +944,29 @@ body[data-page-mode="exam"] .md-exam {
     gap: 6px;
   }
 
-  .md-field-label {
+  .md-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-field-extra {
+    font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
-    font-weight: 560;
-    letter-spacing: 0.01em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+
+  .md-field-label {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--md-fg-muted);
   }
 
@@ -1016,23 +1017,95 @@ body[data-page-mode="exam"] .md-exam {
     padding-inline-end: var(--md-space-8);
   }
 
-  .md-step-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    /* 26：步进按钮在手机上点得准的最小档（WCAG 2.5.8 要求 ≥24×24）。 */
-    width: 26px;
-    height: 26px;
+  /* 数字步进组（设计板 `s9-pk-step`）：输入框 + 右端两条 24px 步进条共用一层描边。
+     输入框自己不再画边框 / 圆角 / 焦点环；悬停 / 焦点 / 错误 / 禁用与 `Input` 的
+     `md-input-group` 同一套规则，焦点 = 蓝描边 + 2px 蓝环 + 整组外的断开虚线。 */
+  .md-step-group {
+    display: flex;
+    align-items: stretch;
+    height: var(--md-control-h);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-control-r);
+    background-color: var(--md-surface-2);
+    overflow: hidden;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease);
+  }
+
+  .md-step-group:hover:not(:focus-within):not([data-invalid="true"], [data-disabled="true"]) {
+    border-color: var(--md-fg-muted);
+  }
+
+  .md-step-group:focus-within {
+    border-color: var(--md-blue);
+    box-shadow: 0 0 0 2px var(--md-blue-ring);
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-step-group[data-invalid="true"] {
+    border-color: var(--md-danger);
+  }
+
+  .md-step-group[data-invalid="true"]:focus-within {
+    outline-color: var(--md-danger);
+  }
+
+  .md-step-group[data-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* 组内控件不再各自变淡：整组只吃一层 0.45，避免叠成 0.2。 */
+  .md-step-group[data-disabled="true"] .md-step-group-input,
+  .md-step-group[data-disabled="true"] .md-step-btn {
+    opacity: 1;
+  }
+
+  .md-step-group .md-step-group-input {
+    height: 100%;
     border: 0;
-    border-radius: var(--md-r-xs);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    /* 设计板 `s9-pk-step input`：等宽、16px（a11y 层把输入字号统一抬到 16），
+       内距 10 —— 比普通输入窄 2px，给右侧步进条留位置。 */
+    padding-inline: 10px;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-control);
+  }
+
+  .md-step-group .md-step-group-input:focus-visible {
+    outline: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .md-step-btn {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    flex: none;
+    border: 0;
+    border-inline-start: 1px solid var(--md-border);
+    border-radius: 0;
     background: transparent;
     color: var(--md-fg-muted);
     cursor: pointer;
+    transition:
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
   }
 
   .md-step-btn:hover:not(:disabled) {
-    background-color: var(--md-surface-3);
-    color: var(--md-fg);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  .md-step-btn:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
   }
 
   .md-step-btn:disabled {
@@ -1040,7 +1113,8 @@ body[data-page-mode="exam"] .md-exam {
     cursor: not-allowed;
   }
 
-  .md-step-btn svg {
+  .md-step-btn svg,
+  .md-step-icon {
     width: 14px;
     height: 14px;
   }
@@ -1090,31 +1164,6 @@ body[data-page-mode="exam"] .md-exam {
      内容卡用角标**，两者不叠加（同 `docs/ui/modern.md` §4.3）。 */
   .md-tools-index::before {
     content: none;
-  }
-
-  .md-tool-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .md-tool-link {
-    display: block;
-    width: 100%;
-    padding: var(--md-space-2) var(--md-space-2-5);
-    border: 0;
-    border-radius: var(--md-r-xs);
-    background: transparent;
-    color: var(--md-fg-muted);
-    font-family: inherit;
-    font-size: var(--md-text-sm);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .md-tool-link:hover {
-    background-color: var(--md-surface-2);
-    color: var(--md-fg);
   }
 
 }

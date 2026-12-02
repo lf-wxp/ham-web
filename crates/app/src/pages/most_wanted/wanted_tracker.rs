@@ -3,10 +3,11 @@ use std::collections::HashSet;
 use ham_web_core::most_wanted::{WANTED_ENTITIES, wanted_prefix};
 use leptos::prelude::*;
 
+use crate::components::common::ProgressRow;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
 use crate::pages::log::use_log_store;
-use crate::ui::{Checkbox, Input};
+use crate::ui::{Checkbox, Input, ProgressTone};
 use crate::util::storage;
 
 const STORAGE_KEY: &str = "dxcc_wanted_done";
@@ -53,34 +54,19 @@ pub(super) fn WantedTracker() -> impl IntoView {
           placeholder=Signal::derive(move || t("log.search-prefix-or-entity"))
           clearable=true
         />
-        <div>
-          <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-            <span>{move || t("log.worked")}</span>
-            <span class="tabular-nums">
-              {move || {
-                let d = done.get();
-                let n = WANTED_ENTITIES
-                  .iter()
-                  .filter(|(p, _, _)| d.iter().any(|x| x == p) || logged.get().contains(*p))
-                  .count();
-                format!("{n} / {total}")
-              }}
-            </span>
-          </div>
-          <div class="h-2 w-full overflow-hidden bg-muted">
-            <div
-              class="h-full bg-primary transition"
-              style=move || {
-                let d = done.get();
-                let n = WANTED_ENTITIES
-                  .iter()
-                  .filter(|(p, _, _)| d.iter().any(|x| x == p) || logged.get().contains(*p))
-                  .count();
-                format!("width: {:.1}%", n as f64 / total as f64 * 100.0)
-              }
-            ></div>
-          </div>
-        </div>
+        <ProgressRow
+          label=Signal::derive(move || t("log.worked"))
+          done=Signal::derive(move || {
+            let d = done.get();
+            WANTED_ENTITIES
+              .iter()
+              .filter(|(p, _, _)| d.iter().any(|x| x == p) || logged.get().contains(*p))
+              .count()
+          })
+          target=total
+          // 固定主色：这里是「猎取进度」不是「达成奖项」，不随达标转绿。
+          tone=ProgressTone::Accent
+        />
         <div class="divide-y">
           {move || {
             let q = query.get().trim().to_lowercase();

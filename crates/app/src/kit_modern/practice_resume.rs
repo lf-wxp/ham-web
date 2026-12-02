@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use crate::i18n::t;
 
 use super::dialog::ModernDialog;
-use crate::ui::Switch;
+use crate::ui::{Button, DialogFooter, Switch, Variant};
 
 #[component]
 pub fn ModernPracticeResume(
@@ -27,14 +27,20 @@ pub fn ModernPracticeResume(
         />
       </div>
 
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-quiet" on:click=move |_| on_restart.run(())>
+      <DialogFooter>
+        <Button
+          variant=Variant::Secondary
+          on_click=Callback::new(move |_| on_restart.run(()))
+        >
           {move || t("exam.restart")}
-        </button>
-        <button type="button" class="md-btn md-btn-accent" on:click=move |_| on_resume.run(())>
+        </Button>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| on_resume.run(()))
+        >
           {move || t("exam.resume")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

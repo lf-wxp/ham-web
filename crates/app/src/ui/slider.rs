@@ -28,9 +28,16 @@ pub fn Slider(
   /// 无可见标签时的无障碍名称。
   #[prop(optional, into)]
   aria_label: Option<TextValue>,
-  /// 读屏播报的当前值文案（如 `700 Hz`）。
+  /// 读屏播报的当前值文案（如 `700 Hz`）；也用作现代风数值气泡的文本。
   #[prop(optional, into)]
   aria_valuetext: Option<Signal<String>>,
+  /// 现代风的刻度标签：`(取值, 文案)`，按取值映射到轨道位置。
+  /// 不传则不画刻度（通用滑杆默认无刻度）。
+  #[prop(optional)]
+  marks: Vec<(f64, String)>,
+  /// 现代风在推子上方显示当前值气泡（设计板的频率滑杆开着）。
+  #[prop(optional)]
+  bubble: bool,
   #[prop(optional, into)] id: Option<String>,
   #[prop(optional, into)] class: String,
 ) -> impl IntoView {
@@ -58,7 +65,7 @@ pub fn Slider(
       type="range"
       data-slot="slider"
       id=id
-      class=if modern { cn(&["ui-slider", &class]) } else { "ui-slider".to_owned() }
+      class="ui-slider"
       style=move || format!("--slider-fill: {:.2}%", fill())
       min=min
       max=max
@@ -78,7 +85,59 @@ pub fn Slider(
     />
   };
   if modern {
-    return input.into_any();
+    let span = if max > min { max - min } else { 0.0 };
+    let mark_count = marks.len();
+    let mark_view = (!marks.is_empty()).then(|| {
+      let spans = marks
+        .iter()
+        .enumerate()
+        .map(|(i, (at, label))| {
+          let left = if span <= 0.0 {
+            0.0
+          } else {
+            ((at - min) / span * 100.0).clamp(0.0, 100.0)
+          };
+          let edge = if i == 0 {
+            "start"
+          } else if i == mark_count - 1 {
+            "end"
+          } else {
+            "mid"
+          };
+          view! {
+            <span data-edge=edge style=format!("left:{left:.2}%")>
+              {label.clone()}
+            </span>
+          }
+        })
+        .collect_view();
+      view! { <span class="md-slider-ticks" aria-hidden="true">{spans}</span> }
+    });
+    let bubble_text = move || {
+      if let Some(v) = valuetext {
+        v.get()
+      } else if step.fract() == 0.0 {
+        format!("{:.0}", value.get())
+      } else {
+        format!("{:.2}", value.get())
+      }
+    };
+    return view! {
+      <span
+        class=cn(&["md-slider", &class])
+        style=move || format!("--slider-fill: {:.2}%", fill())
+      >
+        {mark_view}
+        <span class="md-slider-rail" aria-hidden="true"></span>
+        <span class="md-slider-fill" aria-hidden="true"></span>
+        {bubble
+          .then(|| {
+            view! { <span class="md-slider-bubble" aria-hidden="true">{bubble_text}</span> }
+          })}
+        {input}
+      </span>
+    }
+    .into_any();
   }
   // 推子上方的刻度尺：21 道，每 5 道一根长的。纯装饰，宽度类给外层（调用方传的 `w-32` 这类）。
   view! {

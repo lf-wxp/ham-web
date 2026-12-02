@@ -3,6 +3,7 @@
 //! 与像素版 `pages/practice/bottom_bar.rs` 同一份入参；像素版是实体「机身」条 + 硬投影，
 //! 这里是半透明玻璃条，滚动时内容从下面透过去。
 
+use crate::ui::{Button, Variant};
 use ham_web_core::Bank;
 use ham_web_core::practice::PracticeOrder;
 use leptos::portal::Portal;
@@ -61,15 +62,14 @@ pub fn ModernPracticeBar(
 
     // 答完题的出口：悬浮的「下一题」。桌面/窄屏都出现，位置避开底部操作条与 dock。
     <div class="md-next-float" data-visible=move || current_answered.get().to_string()>
-      <button
-        type="button"
-        class="md-btn md-btn-accent"
-        disabled=move || at_end.get()
-        on:click=move |_| on_next.run(())
+      <Button
+        variant=Variant::Default
+        disabled=Signal::derive(move || at_end.get())
+        on_click=Callback::new(move |_| on_next.run(()))
       >
         {move || t("exam.next")}
         <ModernIcon kind=MIcon::ArrowRight />
-      </button>
+      </Button>
     </div>
 
     // `data-fixed-bottom`：自绘窗口滚动条据此让位（`ui/scrollbar.rs`）。
@@ -90,23 +90,21 @@ pub fn ModernPracticeBar(
           </span>
         </div>
         <div class="md-bar-actions">
-          <button
-            type="button"
-            class="md-btn md-btn-quiet"
-            disabled=move || at_start.get()
-            on:click=move |_| on_prev.run(())
+          <Button
+            variant=Variant::Secondary
+            disabled=Signal::derive(move || at_start.get())
+            on_click=Callback::new(move |_| on_prev.run(()))
           >
             {move || t("exam.previous")}
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-accent"
-            disabled=move || at_end.get()
-            on:click=move |_| on_next.run(())
+          </Button>
+          <Button
+            variant=Variant::Default
+            disabled=Signal::derive(move || at_end.get())
+            on_click=Callback::new(move |_| on_next.run(()))
           >
             {move || t("exam.next")}
             <ModernIcon kind=MIcon::ArrowRight />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

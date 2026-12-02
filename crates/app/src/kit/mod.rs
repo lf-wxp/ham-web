@@ -98,16 +98,6 @@ pub fn stat_class() -> &'static str {
   }
 }
 
-/// 表格行内的小进度条：现代风是圆角渐变，像素风是方块主色。
-#[must_use]
-pub fn mini_bar_class() -> &'static str {
-  if is_modern_at_mount() {
-    "md-mini-bar"
-  } else {
-    "h-2 bg-primary/70"
-  }
-}
-
 /// 战斗 / 判分反馈条：现代风是安静的内嵌块，像素风是弹窗。
 #[must_use]
 pub fn feedback_class() -> &'static str {
@@ -178,15 +168,14 @@ pub fn stat_text_class(extra: &str) -> String {
   }
 }
 
-/// 小标签（波段 / 分组徽记）：现代风 `md-badge`（1px 描边胶囊），像素风凹陷小块。
-///
-/// 不走 `ui::badge_class`：那是 `ui::Badge` 的皮肤，像素侧是 `pxl-badge`（墨框 + 硬投影）；
-/// 这里要的是「安静的信息标签」，一屏几十个都长角会把版式读成表格。
+/// 小标签类名。现代风与 [`crate::ui::Badge`] 同一套皮肤（`md-badge`），留给还得写在
+/// `class=` 上的 `<code>`；像素风走安静的凹陷小块，**不走** `pxl-badge` —— 那是
+/// `ui::Badge` 的墨框 + 硬投影皮肤，密集标签（一屏几十个）都长角会把版式读成表格。
 #[must_use]
 pub fn tag_class(extra: &str) -> String {
   let extra = extra.trim();
   if is_modern_at_mount() {
-    crate::cn::cn(&["md-badge", extra])
+    crate::ui::badge_classes(crate::ui::BadgeTone::Neutral, extra)
   } else {
     crate::cn::cn(&["border bg-inset px-2.5 py-0.5 text-xs", extra])
   }

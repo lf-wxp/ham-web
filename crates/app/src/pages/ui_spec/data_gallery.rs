@@ -1,12 +1,12 @@
-//! 数据与导航组件：表格全族、排序 / 密度、空表、分页、结果计数与分批加载。
+//! 表格与数据：表格全族、排序 / 密度、空表、分页、结果计数与分批加载。
 
 use leptos::prelude::*;
 
 use crate::components::common::{LoadMore, ResultCount, SectionCard};
 use crate::i18n::t;
 use crate::ui::{
-  Pagination, Separator, SortOrder, Table, TableBody, TableCell, TableDensity, TableEmpty,
-  TableHead, TableHeader, TableRow,
+  Chip, ChipGroup, Pagination, Separator, SortOrder, Table, TableBody, TableCell, TableDensity,
+  TableEmpty, TableHead, TableHeader, TableRow,
 };
 
 const ROWS: &[(&str, &str, &str)] = &[
@@ -21,6 +21,22 @@ const TOTAL: usize = 24;
 pub fn DataGallery() -> impl IntoView {
   let page = RwSignal::new(1_u32);
   let visible = RwSignal::new(6_usize);
+  let density = RwSignal::new(String::from("standard"));
+  let selected = RwSignal::new(0_usize);
+  let sort_col = RwSignal::new(0_usize);
+  let sort_desc = RwSignal::new(false);
+  let sorted_rows = move || {
+    let mut rows: Vec<(&str, &str, &str)> = ROWS.to_vec();
+    match sort_col.get() {
+      1 => rows.sort_by(|a, b| a.1.cmp(b.1)),
+      2 => rows.sort_by(|a, b| a.2.cmp(b.2)),
+      _ => rows.sort_by(|a, b| a.0.cmp(b.0)),
+    }
+    if sort_desc.get() {
+      rows.reverse();
+    }
+    rows
+  };
   let count = Signal::derive(move || visible.get().min(TOTAL));
   let shown = Memo::new(move |_| (0..visible.get().min(TOTAL)).collect::<Vec<usize>>());
 
@@ -31,37 +47,117 @@ pub fn DataGallery() -> impl IntoView {
           {move || t("design.comp-data-hint")}
         </p>
 
+        <div class="flex flex-wrap items-center gap-2">
+          <code class="text-xs text-muted-foreground">{move || t("log.density")}</code>
+          <ChipGroup
+            value=density
+            on_change=Callback::new(move |v: String| density.set(v))
+            aria_label=Signal::derive(move || t("log.density"))
+          >
+            <Chip value="compact">{move || t("design.comp-density-compact")}</Chip>
+            <Chip value="standard">{move || t("design.comp-density-standard")}</Chip>
+            <Chip value="loose">{move || t("design.comp-density-loose")}</Chip>
+          </ChipGroup>
+        </div>
+
         <div class="grid gap-3 lg:grid-cols-2">
           <div class="space-y-2 min-w-0">
-            <code class="block text-xs text-muted-foreground">"TableDensity::Standard"</code>
-            <Table
-              aria_label=Signal::derive(move || t("design.comp-table-title"))
-              class="min-w-[640px]"
-            >
-              <TableHead>
-                <TableRow>
-                  <TableHeader sort=SortOrder::Ascending>
-                    {move || t("design.comp-table-band")}
-                  </TableHeader>
-                  <TableHeader>{move || t("design.comp-table-freq")}</TableHeader>
-                  <TableHeader>{move || t("design.comp-table-mode")}</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {ROWS
-                  .iter()
-                  .map(|(band, freq, mode)| {
-                    view! {
-                      <TableRow>
-                        <TableHeader scope="row">{*band}</TableHeader>
-                        <TableCell numeric=true>{*freq}</TableCell>
-                        <TableCell>{*mode}</TableCell>
-                      </TableRow>
-                    }
-                  })
-                  .collect_view()}
-              </TableBody>
-            </Table>
+            <code class="block text-xs text-muted-foreground">"TableDensity / SortOrder / selected"</code>
+            {move || {
+              let cls = if crate::kit::is_modern_at_mount() {
+                match density.get().as_str() {
+                  "compact" => "min-w-[640px] md-table-compact",
+                  "loose" => "min-w-[640px] md-table-loose",
+                  _ => "min-w-[640px]",
+                }
+              } else {
+                "min-w-[640px]"
+              };
+              // 排序状态是纯值 prop，必须在闭包体里先读成局部变量：
+              // 直接写在 `sort=` 表达式里的 `.get()` 会被一次性求值（组件属性
+              // 不在追踪上下文里），点击表头后 aria-sort 与行序都不会更新。
+              let sort = move |col: usize| {
+                if sort_col.get() == col {
+                  if sort_desc.get() { SortOrder::Descending } else { SortOrder::Ascending }
+                } else {
+                  SortOrder::None
+                }
+              };
+              let band_sort = sort(0);
+              let freq_sort = sort(1);
+              let mode_sort = sort(2);
+              view! {
+              <Table
+                aria_label=Signal::derive(move || t("design.comp-table-title"))
+                class=cls
+              >
+                <TableHead>
+                  <TableRow>
+                    <TableHeader
+                      sort=band_sort
+                      on_click=Callback::new(move |_| {
+                        if sort_col.get_untracked() == 0 {
+                          sort_desc.update(|v| *v = !*v);
+                        } else {
+                          sort_col.set(0);
+                          sort_desc.set(false);
+                        }
+                      })
+                    >
+                      {move || t("design.comp-table-band")}
+                    </TableHeader>
+                    <TableHeader
+                      sort=freq_sort
+                      on_click=Callback::new(move |_| {
+                        if sort_col.get_untracked() == 1 {
+                          sort_desc.update(|v| *v = !*v);
+                        } else {
+                          sort_col.set(1);
+                          sort_desc.set(false);
+                        }
+                      })
+                    >
+                      {move || t("design.comp-table-freq")}
+                    </TableHeader>
+                    <TableHeader
+                      sort=mode_sort
+                      on_click=Callback::new(move |_| {
+                        if sort_col.get_untracked() == 2 {
+                          sort_desc.update(|v| *v = !*v);
+                        } else {
+                          sort_col.set(2);
+                          sort_desc.set(false);
+                        }
+                      })
+                    >
+                      {move || t("design.comp-table-mode")}
+                    </TableHeader>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {move || {
+                    sorted_rows()
+                      .into_iter()
+                      .enumerate()
+                      .map(|(i, (band, freq, mode))| {
+                        view! {
+                          <TableRow
+                            selected=selected.get() == i
+                            on_click=Callback::new(move |_| selected.set(i))
+                          >
+                            <TableHeader scope="row">{band}</TableHeader>
+                            <TableCell numeric=true>{freq}</TableCell>
+                            <TableCell>{mode}</TableCell>
+                          </TableRow>
+                        }
+                      })
+                      .collect_view()
+                  }}
+                </TableBody>
+              </Table>
+              }
+                .into_any()
+            }}
           </div>
           <div class="space-y-2 min-w-0">
             <code class="block text-xs text-muted-foreground">"TableDensity::Compact"</code>

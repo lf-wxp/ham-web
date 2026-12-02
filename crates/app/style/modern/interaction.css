@@ -10,6 +10,9 @@
    所有规则都以 `#route-content[data-sig=…]` 或 `html[data-ui-style="modern"]` 开头，
    像素风一个字节都不受影响。`#route-content` 是 `kit_modern/interaction.rs`
    在路由变化时写属性的节点，桥接页与迁移页共用。
+   例外只有两个裸类名：`.md-ping`（节点只由 `kit_modern/interaction.rs` 在按压时
+   注入 body）与 `.md-track`（只挂在现代风的拖拽轨道上）—— 它们的「只属于现代风」
+   由注入方保证，不靠选择器前缀。
 
    曲线与时长只用 token（`--md-ease*` / `--md-dur*`）：全站一套手感，
    「每页不一样」靠动作不同，而不是各页自己发明缓动。
@@ -61,55 +64,36 @@ html[data-ui-style="modern"].js-motion
 }
 
 @layer components {
-  /* ---------- 2) 按压反馈：声呐点 / 声呐环 ----------
-     点状涟漪给「形状规整的控件」（按钮、胶囊、导航链接），
-     边缘声呐环给「整块表面」（选项行、题行、卡片）—— 后者内部常有绝对定位
-     的装饰，注入子节点会把布局挤歪。
-     宿主元素由 `interaction.rs` 临时加 `md-pressing`：建立定位上下文并裁掉溢出，
-     松手后类名自动摘掉，不改变常态下的 overflow。 */
-  .md-pressing {
-    position: relative;
-    overflow: hidden;
-  }
-
+  /* ---------- 2) 按压反馈：蓝色扩散环 ----------
+     设计板 `state-motion` 的点击特效：落点处一圈 1px 蓝环，从 12px 扩到 120px、
+     560ms 内淡尽。节点挂在 `<body>` 上、`position: fixed` 用视口坐标 ——
+     不塞进宿主内部，所以不会被按钮 / 卡片的 `overflow` 裁掉，也不需要在按压期间
+     给宿主加「相对定位 + 裁切」的临时类（那会改变布局）。
+     控件与整块可点表面（选项行、题行、卡片）用**同一个环**（`kit_modern/interaction.rs`
+     只注这一种节点）。 */
   .md-ping {
-    position: absolute;
-    inset-block-start: var(--md-press-y);
-    inset-inline-start: var(--md-press-x);
-    width: 14px;
-    height: 14px;
-    margin: -7px 0 0 -7px;
+    position: fixed;
+    z-index: var(--md-z-top);
+    width: 120px;
+    height: 120px;
+    /* 终态直径 120px，用 `scale` 从 12px（0.1）放大：只动合成层属性，不触发布局。
+       落点居中靠负外边距，不占用 `transform`。 */
+    margin: -60px 0 0 -60px;
+    border: 1px solid var(--md-blue);
     border-radius: var(--md-r-pill);
-    background-color: currentColor;
-    opacity: 0.22;
     pointer-events: none;
-    animation: md-ping 560ms var(--md-ease-out) forwards;
+    animation: md-ping var(--md-dur-scan) var(--md-ease) both;
   }
 
   @keyframes md-ping {
     from {
-      scale: 0.4;
-      opacity: 0.26;
+      scale: 0.1;
+      opacity: 0.9;
     }
 
     to {
-      scale: 14;
+      scale: 1;
       opacity: 0;
-    }
-  }
-
-  /* 声呐环用 `box-shadow` 而不是 `outline`：后者会盖住焦点环，键盘用户看不出自己在哪。 */
-  .md-sonar {
-    animation: md-sonar 560ms var(--md-ease-out);
-  }
-
-  @keyframes md-sonar {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-blue) 42%, transparent);
-    }
-
-    100% {
-      box-shadow: 0 0 0 12px transparent;
     }
   }
 
@@ -340,13 +324,8 @@ html[data-ui-style="modern"].js-motion
      `/grid-map` 下拉框的箭头、`/map` 的关卡精灵图，以及 `/satellites`（页内根本没有地图）
      的 4 个箭头，鼠标移上去都变成抓手。 */
 
-  /* 4.7 工具型：目录项与面板已有的落点高亮之外，补一条「跳过去之后目标面板亮一下」
-     的静态描边（`data-flash` 的动画在 kit.css 里，这里只处理悬停）。 */
-  @media (hover: hover) {
-    #route-content[data-sig="tools"] .md-tool-link:hover {
-      translate: 2px 0;
-    }
-  }
+  /* 4.7 工具型：目录行的悬停位移已经在 `.md-dir-sub-item:hover`。
+     这里只留「跳过去之后目标面板亮一下」（`data-flash` 的动画在 kit.css 里）。 */
 
   /* 4.8 首页（landing）：清单逐行入位、瀑布逐格点亮、模块入口右移。
      计划里的「视差首屏 / 横向轨道 / 数字起跳」在组件里，这里补的是首屏之下
@@ -475,7 +454,6 @@ html[data-ui-style="modern"].js-motion
      但内容与层级一个都不少。 */
   @media (prefers-reduced-motion: reduce) {
     .md-ping,
-    .md-sonar,
     html[data-ui-style="modern"] #route-content[data-sig="lab"] :is(.md-panel, section.bg-card):hover {
       animation: none;
     }

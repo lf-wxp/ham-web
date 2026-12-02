@@ -3,29 +3,19 @@
 //! 之前的面板只有 9 个手写入口，170+ 页面根本摸不到；现在直接渲染 registry：
 //! 新增页面只要登记进 registry，就自动出现在这里（和调谐台同一份数据源）。
 
+use crate::components::common::EmptyState;
+use crate::ui::{Button, CloseButton, Sheet, Size, Variant};
 use ham_web_core::registry::{self, EXAM_GROUPS, KNOWLEDGE_GROUPS, Module, TOOL_GROUPS};
-use leptos::portal::Portal;
 use leptos::prelude::*;
 use leptos_router::NavigateOptions;
-use leptos_router::hooks::use_navigate;
+use leptos_router::hooks::{use_location, use_navigate};
 
 use crate::after_paint::{after_next_paint, is_plain_click};
-use crate::components::search_dialog::SearchOpen;
 use crate::data::core_text_tracked;
-use crate::i18n::{self, Locale, t};
+use crate::i18n::{t, tf};
 
-use super::backdrop::Backdrop;
 use super::menu_item::menu_item;
-use super::{MIcon, ModernIcon};
-use crate::focus::use_escape_close;
 use crate::presence::use_presence;
-
-/// 三大板块：考试中心 / 知识库 / 工具。
-const SECTIONS: &[(&str, &[&str])] = &[
-  ("shell.exam-center", EXAM_GROUPS),
-  ("shell.knowledge", KNOWLEDGE_GROUPS),
-  ("shell.tools", TOOL_GROUPS),
-];
 
 /// 入口按块挂载，每块的个数：手机上面板首屏大约放得下这么多。
 ///
@@ -40,16 +30,12 @@ const CHUNK: usize = 24;
 /// **不再兼职「跳转页面」**：面板自带的搜索框已经按页名 / 路由 / 译文过滤整份目录
 /// （`sections` 那个 Memo），触屏用户要「找某页」直接在这里输入 —— 再放一颗跳调谐台的
 /// chip 是把同一件事做两遍，还多一层弹层切换（加过一版又撤掉，见 `docs/ui/modern.md` §4.4）。
-/// 调谐台（⌘K）仍留给键盘用户：不用开面板、↑↓ 选、覆盖全部 181 条路由。
+/// 调谐台（⌘K）仍留给键盘用户：不用开面板、↑↓ 选、键入标题 / 路由命中的前 8 条。
 #[component]
-pub fn ModernMenu(open: RwSignal<bool>, settings_open: RwSignal<bool>) -> impl IntoView {
+pub fn ModernMenu(open: RwSignal<bool>, palette_open: RwSignal<bool>) -> impl IntoView {
   let presence = use_presence(open);
-  let backdrop = Backdrop::new(open);
-  use_escape_close(open);
-  crate::overlay::use_scroll_lock(open);
-  crate::focus::use_modal_focus(open);
-  let SearchOpen(search_open) = expect_context::<SearchOpen>();
   let query = RwSignal::new(String::new());
+  let route_location = use_location();
   // 点目录里的链接：先收起面板，等这一帧画出来再导航（见 `after_paint`）。
   //
   // 不这样做的话，新页面同步渲染的那几百毫秒里面板一动不动，看起来像「点了没反应」。
@@ -71,21 +57,32 @@ pub fn ModernMenu(open: RwSignal<bool>, settings_open: RwSignal<bool>) -> impl I
   let sections = Memo::new(move |_| {
     let q = query.get().trim().to_lowercase();
     let mut out: Vec<(&'static str, Vec<&'static Module>)> = Vec::new();
-    for (label, groups) in SECTIONS {
-      let items: Vec<&'static Module> = groups
-        .iter()
-        .flat_map(|g| registry::in_group(g))
-        // 译文与原文都匹配：非中文界面里用户输入的是看得见的译文（同调谐台）。
-        .filter(|m| {
-          q.is_empty()
-            || m.nav_href().contains(&q)
-            || m.title.to_lowercase().contains(&q)
-            || core_text_tracked(m.title).to_lowercase().contains(&q)
-        })
-        .collect();
-      if !items.is_empty() {
-        out.push((label, items));
+    // 路径 / 中文标题 / 当前语言译文任一命中（判断只在 core 写一次，调谐台共用）。
+    let matches = |m: &&'static Module| {
+      registry::route_matches(&q, m.nav_href(), m.title, &core_text_tracked(m.title))
+    };
+    for groups in [EXAM_GROUPS, KNOWLEDGE_GROUPS, TOOL_GROUPS] {
+      for group in groups {
+        let items: Vec<&'static Module> = registry::in_group(group)
+          .into_iter()
+          .filter(matches)
+          .collect();
+        if !items.is_empty() {
+          out.push((group, items));
+        }
       }
+    }
+    // 站点直链是显式白名单，不扫 `group.is_none()`：那里面还躺着 `/battle`，
+    // 而抗干扰只能带 `?stage=` / `?mode=revenge` 进入（见 registry 里的注释），
+    // 无参数点进去只会落在空状态。
+    const DIRECT_LINKS: [&str; 4] = ["/", "/license.html", "/achievements", "/backup"];
+    let direct: Vec<&'static Module> = registry::MODULES
+      .iter()
+      .filter(|m| DIRECT_LINKS.contains(&m.path))
+      .filter(matches)
+      .collect();
+    if !direct.is_empty() {
+      out.push(("shell.direct-links", direct));
     }
     out
   });
@@ -136,177 +133,125 @@ pub fn ModernMenu(open: RwSignal<bool>, settings_open: RwSignal<bool>) -> impl I
   });
 
   view! {
-    {move || {
-      presence.visible.get().then(|| {
-        view! {
-          <Portal>
-            <div
-              class="md-sheet"
-              data-anchored="true"
-              data-state=presence.state()
-              inert=presence.inert()
-              aria-hidden=presence.aria_hidden()
-              // 只在「点遮罩」时关闭，不在面板上 `stop_propagation`：后者会把路由的全局
-              // click 拦截一起挡掉，面板里的链接就退化成整页跳转（见 `backdrop.rs`）。
-              on:pointerdown=backdrop.on_pointerdown()
-              on:click=backdrop.on_click()
-            >
-              <div
-                class="md-sheet-panel md-menu-panel"
-                data-modal-root=""
-                tabindex="-1"
-                role="dialog"
-                aria-modal="true"
-                aria-label=move || t("shell.main-navigation")
-              >
-                <div class="md-sheet-head">
-                  <span class="md-h2">{move || t("shell.main-navigation")}</span>
-                  <button
-                    type="button"
-                    class="md-icon-btn"
-                    aria-label=move || t("shell.close-menu")
-                    on:click=move |_| open.set(false)
-                  >
-                    <ModernIcon kind=MIcon::Close />
-                  </button>
-                </div>
+    <Sheet
+      open=open
+      anchored=true
+      aria_label=Signal::derive(move || t("shell.main-navigation"))
+      panel_class="md-menu-panel"
+      show_close=false
+    >
+      <div class="md-menu-head">
+        <span class="md-menu-title">{move || t("shell.all-routes-title")}</span>
+        <span class="md-menu-meta">
+          {move || {
+            let total = registry::MODULES.len();
+            let groups = EXAM_GROUPS.len() + KNOWLEDGE_GROUPS.len() + TOOL_GROUPS.len();
+            let direct = registry::MODULES.iter().filter(|m| m.group.is_none()).count();
+            tf(
+              "shell.routes-meta",
+              &[&total.to_string(), &groups.to_string(), &direct.to_string()],
+            )
+          }}
+        </span>
+        <div class="md-menu-search">
+          // 刻意的例外：目录的筛选框是「命令面板同款」的裸输入 ——
+          // 外面这层 `.md-menu-search` 就是字段本身（描边 / 内距 / 焦点环），
+          // 再包 `md-input-wrap` 会多一层盒模型（登记在 `docs/ui/pixel.md` §10）。
+          <input
+            class="md-menu-input"
+            type="search"
+            placeholder=move || t("shell.filter-routes")
+            aria-label=move || t("shell.filter-routes")
+            prop:value=move || query.get()
+            on:input=move |e| query.set(event_target_value(&e))
+          />
+        </div>
+        <button
+          type="button"
+          class="md-key md-menu-key"
+          aria-label=move || format!("{} ⌘K", t("shell.open-palette"))
+          on:click=move |_| {
+            open.set(false);
+            palette_open.set(true);
+          }
+        >
+          "⌘K"
+        </button>
+        <CloseButton
+          class="md-menu-close"
+          label=Signal::derive(move || t("shell.close-routes"))
+          on_click=Callback::new(move |()| open.set(false))
+        />
+      </div>
 
-                <div class="md-menu-search">
-                  <ModernIcon kind=MIcon::Search />
-                  // 刻意的例外：`.md-menu-search` 是「图标 + 输入 + 站内搜索按钮」一行，
-                  // 包 `md-input-wrap` 会多一层盒模型（登记在 `docs/ui/pixel.md` §10）。
-                  <input
-                    class="md-menu-input"
-                    type="search"
-                    placeholder=move || t("shell.search")
-                    aria-label=move || t("shell.search")
-                    prop:value=move || query.get()
-                    on:input=move |e| query.set(event_target_value(&e))
-                  />
-                  // 目录里的搜索框只过滤这份目录（三大板块），「全站搜索」另开弹层：
-                  // 触屏没有 ⌘K，这一颗就是手机上真正的入口。
-                  <button
-                    type="button"
-                    class="md-chip"
-                    title=move || t("shell.site-search")
-                    on:click=move |_| {
-                      open.set(false);
-                      search_open.set(true);
-                    }
-                  >
-                    {move || t("shell.site-search")}
-                  </button>
-                </div>
+      <div class="md-sheet-body md-menu-body">
+        {move || {
+          let list = sections.get();
+          if list.is_empty() {
+            chunk_total.set_value(0);
+            return view! {
+              <EmptyState title=Signal::derive(move || t("exam.no-matches")) plain=true />
+            }
+              .into_any();
+          }
+          // 全局块序号：跨板块连续编号，第 k 块在 `chunk_limit > k` 时才建。
+          let mut next_chunk = 0usize;
+          let view = list
+            .into_iter()
+            .map(|(label, items)| {
+              let count = items.len();
+              let chunks = items
+                .chunks(CHUNK)
+                .map(|chunk| {
+                  let k = next_chunk;
+                  next_chunk += 1;
+                  // `Memo`：每放行一块，只有刚跨过门槛的那一块会重建，已建好的不动。
+                  let ready = Memo::new(move |_| chunk_limit.get() > k);
+                  let chunk = chunk.to_vec();
+                  move || {
+                    ready.get().then(|| {
+                      chunk.iter().map(|&m| menu_item(m, follow, route_location.pathname.get() == m.nav_href())).collect_view()
+                    })
+                  }
+                })
+                .collect_view();
+              view! {
+                <section class="md-menu-section">
+                  <p class="md-group-title">
+                    {move || t(label)}
+                    <span class="md-menu-count">{format!("{count:02}")}</span>
+                  </p>
+                  <div class="md-menu-grid">{chunks}</div>
+                </section>
+              }
+            })
+            .collect_view()
+            .into_any();
+          chunk_total.set_value(next_chunk);
+          // 目录变长（过滤框清空）而已放行的块数不够时，之前的补齐循环早就结束了，要再起一个；
+          // 否则清空过滤框之后只剩前几块，要关了重开才补全。
+          if chunk_limit.get_untracked() < next_chunk && open.get_untracked() {
+            start_fill();
+          }
+          // 分栏容器必须是 `.md-menu-body` 里的一层**不被限高**的包装：
+          // 把 `columns` 直接写在滚动容器上，内容一超高就会横向长出新列（设计板 §4.7）。
+          view! { <div class="md-menu-cols">{view}</div> }.into_any()
+        }}
+      </div>
 
-                <div class="md-sheet-body md-menu-body">
-                  {move || {
-                    let list = sections.get();
-                    if list.is_empty() {
-                      chunk_total.set_value(0);
-                      return view! {
-                        <p class="md-palette-empty">{move || t("exam.no-matches")}</p>
-                      }
-                        .into_any();
-                    }
-                    // 全局块序号：跨板块连续编号，第 k 块在 `chunk_limit > k` 时才建。
-                    let mut next_chunk = 0usize;
-                    let view = list
-                      .into_iter()
-                      .map(|(label, items)| {
-                        let count = items.len();
-                        let chunks = items
-                          .chunks(CHUNK)
-                          .map(|chunk| {
-                            let k = next_chunk;
-                            next_chunk += 1;
-                            // `Memo`：每放行一块，只有刚跨过门槛的那一块会重建，已建好的不动。
-                            let ready = Memo::new(move |_| chunk_limit.get() > k);
-                            let chunk = chunk.to_vec();
-                            move || {
-                              ready.get().then(|| {
-                                chunk.iter().map(|&m| menu_item(m, follow)).collect_view()
-                              })
-                            }
-                          })
-                          .collect_view();
-                        view! {
-                          <section class="md-menu-section">
-                            <p class="md-group-title">
-                              {move || t(label)}
-                              <span class="md-menu-count">{count}</span>
-                            </p>
-                            <div class="md-menu-grid">{chunks}</div>
-                          </section>
-                        }
-                      })
-                      .collect_view()
-                      .into_any();
-                    chunk_total.set_value(next_chunk);
-                    // 目录变长（过滤框清空）而已放行的块数不够时，之前的补齐循环早就结束了，要再起一个；
-                    // 否则清空过滤框之后只剩前几块，要关了重开才补全。
-                    if chunk_limit.get_untracked() < next_chunk && open.get_untracked() {
-                      start_fill();
-                    }
-                    view
-                  }}
-                </div>
-
-                <div class="md-sheet-foot">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="md-stat-label">{move || t("shell.language")}</span>
-                    {Locale::ALL
-                      .iter()
-                      .map(|&l| {
-                        view! {
-                          <button
-                            type="button"
-                            class="md-chip"
-                            aria-pressed=move || (i18n::locale().get() == l).to_string()
-                            on:click=move |_| i18n::set_locale(l)
-                          >
-                            {l.label()}
-                          </button>
-                        }
-                      })
-                      .collect_view()}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      class="md-btn md-btn-quiet"
-                      on:click=move |_| {
-                        open.set(false);
-                        settings_open.set(true);
-                      }
-                    >
-                      <ModernIcon kind=MIcon::Settings />
-                      {move || t("shell.settings")}
-                    </button>
-                    <a
-                      class="md-btn md-btn-ghost"
-                      href="/backup"
-                      on:click=move |ev| follow.run((ev, "/backup"))
-                    >
-                      {move || t("tools.data-backup")}
-                    </a>
-                    // 成就页在 registry 里是 `group: None`（不进任何分组），现代风外壳原本没有直达入口
-                    // （像素风有 HUD 徽章）—— 这里补的就是那个入口。放在底部而不是塞进「考试中心」段：
-                    // 它不属任何分组，塞进去会让「段 = registry 分组」这条对应关系失真
-                    // （规则见 `docs/ui/modern.md` §4.4）。
-                    <a
-                      class="md-btn md-btn-ghost"
-                      href="/achievements"
-                      on:click=move |ev| follow.run((ev, "/achievements"))
-                    >
-                      {move || t("learning.achievements")}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Portal>
-        }
-      })
-    }}
+      <div class="md-menu-foot">
+        <span class="md-menu-note">{move || t("shell.more-foot-note")}</span>
+        <Button
+          variant=Variant::Outline
+          size=Size::Sm
+          on_click=Callback::new(move |_| {
+            open.set(false);
+            palette_open.set(true);
+          })
+        >
+          {move || t("shell.open-palette")}
+        </Button>
+      </div>
+    </Sheet>
   }
 }

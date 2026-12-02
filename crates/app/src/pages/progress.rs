@@ -17,7 +17,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::components::study_plan_card::StudyPlanCard;
 use crate::exam_history::ExamTrend;
 use crate::i18n::{t, tf};
-use crate::ui::{Chip, ChipGroup, Stat, Tooltip, card_title_class};
+use crate::ui::{
+  BarMeter, BarSize, Chip, ChipGroup, Progress, ProgressTone, Stat, Tooltip, card_title_class,
+};
 use crate::util::{local_today, now_ms, set_title, storage};
 use crate::{data, store, study};
 
@@ -45,6 +47,17 @@ struct CategoryStat {
   correct: usize,
   total: usize,
   subs: Vec<SubStat>,
+}
+
+/// 正确率的语气：低于 50% 危险、低于 80% 金色、其余绿色。
+fn rate_tone(percent: f64) -> ProgressTone {
+  if percent < 50.0 {
+    ProgressTone::Danger
+  } else if percent < 80.0 {
+    ProgressTone::Gold
+  } else {
+    ProgressTone::Green
+  }
 }
 
 #[component]
@@ -222,12 +235,10 @@ pub fn ProgressPage() -> impl IntoView {
             <span>{move || t("learning.worked-incl-auto-detected")}</span>
             <span class="tabular-nums">{format!("{dxcc_done} / {dxcc_total}")}</span>
           </div>
-          <div class="h-2 w-full overflow-hidden bg-muted">
-            <div
-              class="h-full bg-primary transition"
-              style=format!("width: {:.1}%", dxcc_done as f64 / dxcc_total as f64 * 100.0)
-            ></div>
-          </div>
+          <Progress
+            value=(dxcc_done as f64 / dxcc_total as f64 * 100.0).round() as i64
+            label=Signal::derive(move || t("learning.dxcc-rarity-progress"))
+          />
           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
             <a href="/most-wanted" class=format!("{} {}", crate::kit::link_class(), "text-xs")>
               {move || t("learning.go-to-dxcc-rarity")}
@@ -305,9 +316,7 @@ pub fn ProgressPage() -> impl IntoView {
                           {format!("{covered} / {total} · {pct:.0}%")}
                         </span>
                       </div>
-                      <div class="h-2 w-full overflow-hidden bg-muted">
-                        <div class="h-full bg-primary transition" style=format!("width: {pct:.1}%")></div>
-                      </div>
+                      <BarMeter value=pct />
                     </div>
                   }
                 })
@@ -378,13 +387,7 @@ pub fn ProgressPage() -> impl IntoView {
                     .iter()
                     .map(|s| {
                       let rate = s.correct as f64 / s.total.max(1) as f64 * 100.0;
-                      let bar = if rate < 50.0 {
-                        "bg-destructive/70"
-                      } else if rate < 80.0 {
-                        "bg-gold/70"
-                      } else {
-                        "bg-win/70"
-                      };
+                      let bar = rate_tone(rate);
                       let bank = bank_tab.get_untracked().or(main_bank).unwrap_or_default();
                       let name = s.name.clone();
                       let href = format!(
@@ -422,12 +425,7 @@ pub fn ProgressPage() -> impl IntoView {
                               {format!("{} / {} · {:.0}%", s.correct, s.total, rate)}
                             </span>
                           </div>
-                          <div class="h-2 w-full overflow-hidden bg-muted">
-                            <div
-                              class=format!("h-full {bar}")
-                              style=format!("width: {rate:.1}%")
-                            ></div>
-                          </div>
+                          <BarMeter value=rate tone=bar />
                           {(!subs.is_empty()).then(|| {
                             // Tooltip children 需要 `'static`：本闭包内克隆一份 owned。
                             let subs = subs.clone();
@@ -440,13 +438,7 @@ pub fn ProgressPage() -> impl IntoView {
                                     let code = sub.code.clone();
                                     let name = sub.name.clone();
                                     let sub_rate = sub.correct as f64 / sub.total.max(1) as f64 * 100.0;
-                                    let sub_bar = if sub_rate < 50.0 {
-                                      "bg-destructive/50"
-                                    } else if sub_rate < 80.0 {
-                                      "bg-gold/50"
-                                    } else {
-                                      "bg-win/50"
-                                    };
+                                    let sub_bar = rate_tone(sub_rate);
                                     let sub_href = format!(
                                       "/practice?bank={bank}&sub={}",
                                       js_sys::encode_uri_component(&code)
@@ -472,12 +464,12 @@ pub fn ProgressPage() -> impl IntoView {
                                             {format!("{}/{} · {:.0}%", sub.correct, sub.total, sub_rate)}
                                           </span>
                                         </div>
-                                        <div class="ml-4 mt-0.5 h-1 w-[calc(100%-1rem)] overflow-hidden bg-muted">
-                                          <div
-                                            class=format!("h-full {sub_bar}")
-                                            style=format!("width: {sub_rate:.1}%")
-                                          ></div>
-                                        </div>
+                                        <BarMeter
+                                          value=sub_rate
+                                          tone=sub_bar
+                                          size=BarSize::Sm
+                                          class="ml-4 mt-0.5 w-[calc(100%-1rem)]"
+                                        />
                                       </div>
                                     }
                                   })

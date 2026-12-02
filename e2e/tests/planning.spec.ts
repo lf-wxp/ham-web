@@ -32,6 +32,9 @@ test("日期选择器：今天是 31 日时翻到 30 天的月份，标题与单
   await expect(title).toHaveText("2026年11月");
   await expect(panel.getByRole("button", { name: "2026年11月30日" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "2026年11月1日" })).toBeVisible();
+  // 邻月的日子也要画出来（淡出可点），42 格排满而不是留空。
+  await expect(panel.getByRole("button", { name: "2026年10月31日" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "2026年12月1日" })).toBeVisible();
 });
 
 test("倒计时：标题为空时静默失败，不产生条目", async ({ page }) => {

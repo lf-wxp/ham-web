@@ -3,6 +3,7 @@
 //! 标题是小号灰色标签（`md-x-title`）；保存按钮用线框而不是实心 ——
 //! 实心主按钮一屏只给一个，练习页底栏的「下一题」已经是它。
 
+use crate::ui::{Button, Size, Variant};
 use leptos::prelude::*;
 
 use crate::i18n::t;
@@ -54,12 +55,20 @@ pub fn ModernNote(#[prop(into)] question_id: Signal<String>) -> impl IntoView {
           placeholder=Signal::derive(move || t("exam.note-your-understanding-common"))
         />
         <div class="mt-3 flex items-center gap-2">
-          <button type="button" class="md-btn md-btn-sm md-btn-line" on:click=move |_| save()>
+          <Button
+            variant=Variant::Outline
+            size=Size::Sm
+            on_click=Callback::new(move |_| save())
+          >
             {move || t("exam.save-note")}
-          </button>
-          <button type="button" class="md-btn md-btn-sm md-btn-ghost" on:click=move |_| clear()>
+          </Button>
+          <Button
+            variant=Variant::Ghost
+            size=Size::Sm
+            on_click=Callback::new(move |_| clear())
+          >
             {move || t("exam.clear")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

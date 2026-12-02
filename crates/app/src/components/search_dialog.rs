@@ -1,7 +1,7 @@
 //! 全局搜索命令面板：`/` 快捷键或导航栏搜索按钮唤起，居中弹出、不打断当前流程。
 //!
-//! 两套皮肤共用这一个弹层（外观由 `ui::Dialog` / `ui::Input` 按皮肤分派）；
-//! 现代风的顶栏搜索按钮与 `/` 也指向它 —— 现代风没有「另一套搜索」。
+//! 两套皮肤共用这一个弹层：现代风与 ⌘K 调谐台共用一个命令面板壳（`ModernCommand`），
+//! 像素风走 `ui::Dialog` / `ui::Input` —— 现代风没有「另一套搜索」。
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -18,6 +18,7 @@ use crate::data;
 use crate::data::core_text_tracked;
 use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
+use crate::kit_modern::ModernCommand;
 use crate::pages::SLANG_CATEGORY;
 use crate::ui::{
   ControlSize, Dialog, Input, InputType, Led, LedState, LedTone, Readout, ReadoutTone,
@@ -73,7 +74,7 @@ fn search_pages(q: &str) -> Vec<(String, String, String, String)> {
   if needle.is_empty() {
     return Vec::new();
   }
-  let group = t("shell.search-pages");
+  let group = t("shell.search-pages-group");
   let mut hits: Vec<(usize, usize, &registry::Module)> = registry::MODULES
     .iter()
     .enumerate()
@@ -142,6 +143,18 @@ fn search_qsos(
 /// 同一个「题库」分组里会有多个不同链接；若把 `href` 挂在分组上，组内所有条目都会
 /// 跳向第一条命中的链接。
 type SearchGroup = (String, Vec<(String, String, String)>);
+
+/// 把命中按来源分组（保持首次出现的顺序），至多 `MAX_RESULTS` 条。两套皮肤共用，分组规则只写一次。
+fn group_results(raw: Vec<(String, String, String, String)>) -> Vec<SearchGroup> {
+  let mut groups: Vec<SearchGroup> = Vec::new();
+  for (page, href, title, text) in raw.into_iter().take(MAX_RESULTS) {
+    match groups.iter_mut().find(|(p, _)| p == &page) {
+      Some((_, items)) => items.push((title, href, text)),
+      None => groups.push((page, vec![(title, href, text)])),
+    }
+  }
+  groups
+}
 
 /// 像素风扫描面板的状态：待命 → 扫描中（输入还在防抖期）→ 锁定 N 条 / 无信号。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -245,6 +258,14 @@ fn match_ranges(text: &str, term: &str) -> Vec<(usize, usize)> {
 /// 在原始文本上定位关键词、再对非匹配片段做转义，避免关键词命中 `&amp;` 等
 /// HTML 实体内部而破坏标记。多个词的命中区间先合并再输出，避免嵌套 `<mark>`。
 fn highlight(text: &str, query: &str) -> String {
+  highlight_with(text, query, " bg-primary/20 px-0.5 text-primary")
+}
+
+/// 同 [`highlight`]，但由调用方决定 `<mark>` 的类名。
+///
+/// 现代风命令面板的命中底色由 `.md-palette-*` 自己定义（蓝底），不能带像素风的
+/// `bg-primary/20 text-primary` —— 那两个工具类不带 layer，会盖掉面板里的蓝底。
+fn highlight_with(text: &str, query: &str, class: &str) -> String {
   let terms = tokenize(query);
   if terms.is_empty() {
     return escape_html(text);
@@ -265,6 +286,11 @@ fn highlight(text: &str, query: &str) -> String {
     }
   }
 
+  let open = if class.is_empty() {
+    "<mark>".to_owned()
+  } else {
+    format!("<mark class=\"{class}\">")
+  };
   let mut result = String::new();
   let mut last = 0;
   for (s, e) in merged {
@@ -272,7 +298,7 @@ fn highlight(text: &str, query: &str) -> String {
       continue;
     }
     result.push_str(&escape_html(&text[last..s]));
-    result.push_str("<mark class=\" bg-primary/20 px-0.5 text-primary\">");
+    result.push_str(&open);
     result.push_str(&escape_html(&text[s..e]));
     result.push_str("</mark>");
     last = e;
@@ -495,12 +521,13 @@ pub fn SearchDialog() -> impl IntoView {
   // 索引真正换新（修订号变化）后加一：题库数据更新会换出新索引，用它驱动结果重算。
   let index_epoch = RwSignal::new(0u32);
 
-  // 分组标题：像素风是点阵小标签，现代风用面板里的小节标题档（12px / 600 / 字距）。
-  let group_label = if crate::kit::is_modern_at_mount() {
-    "md-group-title mb-1 flex items-center gap-2"
-  } else {
-    "pxl-label mb-1 flex items-center gap-2 px-2 text-xs text-muted-foreground"
-  };
+  // 现代风与 ⌘K 调谐台共用同一个命令面板壳（设计板 `F.commandDialog` 的两种数据源），
+  // 像素风仍是原来的扫描面板 Dialog。
+  let modern = crate::kit::is_modern_at_mount();
+  let pixel = !modern;
+
+  // 分组标题只有像素分支用（点阵小标签）；现代风的组标题在命令面板壳里用 `md-palette-group`。
+  let group_label = "pxl-label mb-1 flex items-center gap-2 px-2 text-xs text-muted-foreground";
 
   // 结果只算一遍：列表与像素风的扫描状态条（要知道条数）共用。
   let results = Memo::new(move |_| {
@@ -520,7 +547,6 @@ pub fn SearchDialog() -> impl IntoView {
   // 都读同一个状态 —— 待命 → 扫描中（防抖期内）→ 锁定 N 条 / 无信号。全是装饰（`aria-hidden`）：
   // 结果本身与「没有结果」的提示在下面的列表里，两套皮肤的无障碍语义一致。
   // 弹层的 children 会被多次构建（`Fn`），所以下面都是闭包而不是建好的视图。
-  let pixel = !crate::kit::is_modern_at_mount();
   let state = move || {
     let typed = query.with(|q| q.trim().to_owned());
     let settled = query_settled.with(|q| q.trim().to_owned());
@@ -639,7 +665,116 @@ pub fn SearchDialog() -> impl IntoView {
     }
   });
 
+  // 现代风：与 ⌘K 调谐台同一个命令面板壳（720px、字形 + 输入 + 键帽、结果行 + 页脚），
+  // 只是把数据源换成全站内容。像素风继续走下面的扫描面板。
+  if modern {
+    return view! {
+      <ModernCommand
+        open=open
+        source="content"
+        label=Signal::derive(move || t("shell.site-search"))
+        glyph="⌕"
+        placeholder=Signal::derive(move || t("shell.search-placeholder"))
+        input_aria=Signal::derive(move || t("shell.search-keywords"))
+        keycap="/"
+        input_type="search"
+        value=query
+        on_input=Callback::new(move |v: String| query.set(v))
+        scanning=Signal::derive(move || !query.with(|q| q.trim().is_empty()))
+        footer_note=Signal::derive(move || t("shell.search-scope"))
+        state_label=Signal::derive(move || {
+          if query.with(|q| q.trim().is_empty()) { "STATIC" } else { "SCANNING" }
+        })
+      >
+
+          <div class="md-palette-list" id="md-search-results">
+            {move || {
+              let q = query_settled.get();
+              let trimmed = q.trim();
+              if trimmed.is_empty() {
+                return view! {
+                  <p class="md-palette-empty">
+                    {move || t("shell.type-keywords-to-search")}
+                  </p>
+                }
+                  .into_any();
+              }
+              // `results` 在 `collect_results` 里已封顶，这里最多克隆 `MAX_RESULTS` 条。
+              let raw = results.with(Clone::clone);
+              if raw.is_empty() {
+                return view! {
+                  <p class="md-palette-empty" role="status">
+                    {move || t("shell.search-empty")}
+                  </p>
+                }
+                  .into_any();
+              }
+
+              let groups = group_results(raw);
+              let keyword = trimmed.to_owned();
+
+              view! {
+                {groups
+                  .into_iter()
+                  .map(|(page, items)| {
+                    let tag = page.clone();
+                    view! {
+                      <div class="md-palette-sec" role="group" aria-label=page.clone()>
+                        <p class="md-palette-group">{page.clone()}</p>
+                        {items
+                          .into_iter()
+                          .map(|(title, href, text)| {
+                            let kw = keyword.clone();
+                            let link = href.clone();
+                            let tag = tag.clone();
+                            // 页面命中时 `text` 就是路由本身（见 `search_pages`）：
+                            // 再拼一次会得到「/antennas · /antennas」。
+                            let same = text == href;
+                            view! {
+                              <a
+                                class="md-palette-item"
+                                href=href
+                                on:click=move |_| open.set(false)
+                              >
+                                <span class="md-palette-main">
+                                  <span
+                                    class="md-palette-title"
+                                    inner_html=highlight_with(&title, &kw, "")
+                                  ></span>
+                                  <span class="md-palette-sub">
+                                    {(!same)
+                                      .then(|| {
+                                        let snippet = highlight_with(&text, &kw, "");
+                                        view! {
+                                          <span inner_html=snippet></span>
+                                          <span>" · "</span>
+                                        }
+                                      })}
+                                    <span>{link}</span>
+                                  </span>
+                                </span>
+                                <span class="md-palette-tag">{tag}</span>
+                              </a>
+                            }
+                          })
+                          .collect_view()}
+                      </div>
+                    }
+                  })
+                  .collect_view()}
+              }
+                .into_any()
+            }}
+          </div>
+      </ModernCommand>
+    }
+    .into_any();
+  }
+
   view! {
+    // 像素风：面板结构不变（搜索框 + 扫描带 + 结果 + 页脚提示）。命令面板的「字形 +
+    // 输入 + 键帽」行是现代风壳（`ModernCommand`）里的东西，它的类名（`md-palette-*` /
+    // `md-key`）不带像素风 token，挂到这里会漏样式（见 `dual_isolation.spec.ts` 的皮肤隔离）。
     <Dialog open=open class="sm:max-w-2xl" show_close=false label="shell.site-search">
       <div class="flex flex-col gap-3">
         {title_bar}
@@ -656,19 +791,14 @@ pub fn SearchDialog() -> impl IntoView {
         />
         {scan}
 
-        // 结果列表。`md-search-text` 给现代风的命中高亮（`mark` 底色），像素风不能挂 ——
-        // 样式表不分层，像素风里挂上会命中现代的 `mark` 配色。
+        // 结果列表。
         //
         // `-m-1.5 p-1.5`：`overflow-y-auto` 两个方向都裁剪，结果行（整宽链接）的焦点环
         // （2px 虚线 + 2px 偏移）会被切掉左右外沿 —— 与 `ui::DialogBody` 同一个坑、同一种
         // 让法：裁剪边界往外让 6px（落在弹层自身的内边距里），内容位置不变。
         <div
           data-slot="search-results"
-          class=if crate::kit::is_modern_at_mount() {
-            "md-search-text -m-1.5 max-h-[60svh] overflow-y-auto overscroll-contain p-1.5"
-          } else {
-            "-m-1.5 max-h-[60svh] overflow-y-auto overscroll-contain p-1.5"
-          }
+          class="-m-1.5 max-h-[60svh] overflow-y-auto overscroll-contain p-1.5"
         >
           {move || {
             let q = query_settled.get();
@@ -693,13 +823,7 @@ pub fn SearchDialog() -> impl IntoView {
               .into_any();
             }
 
-            let mut groups: Vec<SearchGroup> = Vec::new();
-            for (page, href, title, text) in raw.into_iter().take(MAX_RESULTS) {
-              match groups.iter_mut().find(|(p, _)| p == &page) {
-                Some((_, items)) => items.push((title, href, text)),
-                None => groups.push((page, vec![(title, href, text)])),
-              }
-            }
+            let groups = group_results(raw);
             let keyword = trimmed.to_owned();
 
             view! {
@@ -765,4 +889,5 @@ pub fn SearchDialog() -> impl IntoView {
       </div>
     </Dialog>
   }
+    .into_any()
 }

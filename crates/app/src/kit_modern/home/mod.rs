@@ -11,7 +11,7 @@ use leptos::task::spawn_local;
 
 use crate::i18n::{t, tf};
 use crate::pages::DEFAULT_TITLE;
-use crate::ui::push_info;
+use crate::ui::{ButtonLink, Variant, push_info};
 use crate::util::set_title;
 
 mod bank_picker;
@@ -104,10 +104,13 @@ pub fn ModernHome() -> impl IntoView {
             <h2 class="md-closing-title">{move || t("home.closing-title")}</h2>
             <p class="md-sm opacity-80">{move || t("home.a-daily-timed-10")}</p>
           </div>
-          <a class="md-btn md-btn-accent" href="/daily-challenge">
+          <ButtonLink
+            variant=Variant::Default
+            href="/daily-challenge"
+          >
             <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Flame />
             {move || t("learning.daily-challenge")}
-          </a>
+          </ButtonLink>
         </section>
       </div>
     </div>

@@ -8,7 +8,8 @@ use crate::components::common::EmptyState;
 use crate::i18n::{localized_name, t, tf, tp};
 use crate::pages::log::LogEntry;
 use crate::ui::{
-  Field, SelectOption, SimpleSelect, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  BarMeter, BarSize, Field, SelectOption, SimpleSelect, Table, TableBody, TableCell, TableHead,
+  TableHeader, TableRow,
 };
 use crate::util::unique_id;
 
@@ -118,7 +119,7 @@ pub(super) fn ContestAnalysis(
                           <TableCell numeric=true class="px-2 py-1.5">{points}</TableCell>
                           <TableCell numeric=true class="px-2 py-1.5">{new_mults}</TableCell>
                           <TableCell class="hidden px-3 py-1.5 sm:table-cell" aria_hidden=true>
-                            <div class=crate::kit::mini_bar_class() style=format!("width:{pct}%")></div>
+                            <BarMeter value=pct as f64 size=BarSize::Sm />
                           </TableCell>
                         </TableRow>
                       }

@@ -3,7 +3,7 @@ use leptos_router::NavigateOptions;
 
 use crate::components::common::{PageContainer, PageHeader, StickyPanel};
 use crate::icons::IconKind;
-use crate::ui::MobileNavDrawer;
+use crate::ui::{Directory, DirectoryGroup, DirectorySubItem, MobileNavDrawer};
 use crate::util::{document, scroll_to_element, set_title};
 
 use super::antenna_length::AntennaLength;
@@ -330,7 +330,7 @@ pub fn ToolsPage() -> impl IntoView {
       request_animation_frame(move || scroll_to(&id));
     }
   });
-  // 工具导航列表（桌面侧栏与移动端抽屉共用）。
+  // 工具导航列表（桌面侧栏与移动端抽屉共用）：按档位分组的目录行，外面套 `Directory`。
   let tool_nav_items = move || {
     let tier_groups = ToolTier::GROUPS
       .into_iter()
@@ -340,33 +340,25 @@ pub fn ToolsPage() -> impl IntoView {
           .filter(|(id, _)| tier_of(id) == Some(tier))
           .map(|&(id, key)| {
             view! {
-              <li>
-                <button
-                  type="button"
-                  class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                  on:click=move |_| {
-                    jump_to(mount, id);
-                    nav_open.set(false);
-                  }
-                >
-                  <span class="min-w-0 truncate">{move || crate::data::core_text_tracked(key)}</span>
-                  <span class="ml-auto shrink-0 border px-1 text-xs tabular-nums">{tier.code()}</span>
-                </button>
-              </li>
+              <DirectorySubItem
+                label=Signal::derive(move || crate::data::core_text_tracked(key))
+                meta=tier.code()
+                on_click=Callback::new(move |_| {
+                  jump_to(mount, id);
+                  nav_open.set(false);
+                })
+              />
             }
           })
           .collect_view();
         view! {
-          <li>
-            // 分组标题是 12px 小字：`foreground/60` 在浅色主题下只有 4.4:1，够不到 AA（axe 会红）。
-            <div class="px-2.5 pt-2 pb-1 text-xs text-foreground/70">{move || t(tier.label_key())}</div>
-            <ul>{items}</ul>
-          </li>
+          <DirectoryGroup label=Signal::derive(move || t(tier.label_key()))>{items}</DirectoryGroup>
         }
       })
       .collect_view();
     // 链接文案用注册表里的页面标题（走词典拉取），不直接显示原始路径：
     // `/nec`、`/waveform-lab` 这类路径读屏念出来不是名字，en/es 也翻不了。
+    // 工作台是跨页跳转，保留 `<a href>`（中键新开 / 右键复制地址），不塞进按钮式的 `DirectorySubItem`。
     let workbenches = TOOL_WORKBENCHES
       .iter()
       .filter_map(|path| {
@@ -377,25 +369,20 @@ pub fn ToolsPage() -> impl IntoView {
       })
       .map(|(path, title)| {
         view! {
-          <li>
-            <a
-              href=path
-              class="block px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              {move || crate::data::core_text_tracked(title)}
-            </a>
-          </li>
+          <a
+            href=path
+            class="block px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            {move || crate::data::core_text_tracked(title)}
+          </a>
         }
       })
       .collect_view();
     view! {
       {tier_groups}
-      <li>
-        <div class="px-2.5 pt-2 pb-1 text-xs text-foreground/70">
-          {move || t(ToolTier::C2.label_key())}
-        </div>
-        <ul>{workbenches}</ul>
-      </li>
+      <DirectoryGroup label=Signal::derive(move || t(ToolTier::C2.label_key()))>
+        {workbenches}
+      </DirectoryGroup>
     }
   };
   // 计算器块：外壳与内容不变，只把外层容器抽出来，供两套视图共用。
@@ -559,53 +546,30 @@ pub fn ToolsPage() -> impl IntoView {
     let spy =
       crate::kit_modern::motion::use_scroll_spy(TOOL_NAV.iter().map(|&(id, _)| id).collect());
     // 索引卡自己是滚动容器（60 条比一屏高）：高亮换到屏外那一条时，卡片要跟着滚过去。
-    let index_ref = NodeRef::<leptos::html::Nav>::new();
+    let index_ref = NodeRef::<leptos::html::Div>::new();
     Effect::new(move |_| {
       let _ = spy.get();
       let Some(nav) = index_ref.get() else { return };
       // 等本轮 `data-spy` 属性写完再量位置。
       request_animation_frame(move || crate::kit_modern::motion::reveal_spy_in(&nav));
     });
-    let modern_nav = move || {
+    // 桌面索引卡与窄屏抽屉是同一份目录：`close_on_pick` 只决定点完后要不要收起抽屉。
+    // 当前项跟着滚动高亮走（`aria-current`）—— 46 个块滚到第 30 个时，抽屉打开就该看见第 30 条。
+    let modern_nav = move |close_on_pick: bool| {
       TOOL_NAV
         .iter()
         .map(|&(id, key)| {
           view! {
-            <li>
-              <button
-                type="button"
-                class="md-tool-link"
-                data-spy=move || (spy.get() == Some(id)).to_string()
-                on:click=move |_| jump_to(mount, id)
-              >
-                {move || crate::data::core_text_tracked(key)}
-              </button>
-            </li>
-          }
-        })
-        .collect_view()
-    };
-
-    // 窄屏的同一份目录：抽屉里的行式列表（与题库分类、术语分类同一个抽屉）。
-    // 选中项跟着滚动高亮走 —— 46 个块滚到第 30 个时，抽屉打开就该看见第 30 条。
-    let modern_drawer_nav = move || {
-      TOOL_NAV
-        .iter()
-        .map(|&(id, key)| {
-          view! {
-            <li>
-              <button
-                type="button"
-                class="md-drawer-item"
-                aria-pressed=move || (spy.get() == Some(id)).to_string()
-                on:click=move |_| {
-                  jump_to(mount, id);
+            <DirectorySubItem
+              label=Signal::derive(move || crate::data::core_text_tracked(key))
+              active=Signal::derive(move || spy.get() == Some(id))
+              on_click=Callback::new(move |_| {
+                jump_to(mount, id);
+                if close_on_pick {
                   nav_open.set(false);
                 }
-              >
-                {move || crate::data::core_text_tracked(key)}
-              </button>
-            </li>
+              })
+            />
           }
         })
         .collect_view()
@@ -625,15 +589,19 @@ pub fn ToolsPage() -> impl IntoView {
             title=Signal::derive(move || t("tools.tool-catalogue"))
             button_label=Signal::derive(move || t("tools.tool-catalogue"))
           >
-            <ul class="md-drawer-list">{modern_drawer_nav()}</ul>
+            <Directory bare=true aria_label=Signal::derive(move || t("tools.tool-catalogue"))>
+              {modern_nav(true)}
+            </Directory>
           </crate::kit_modern::ModernMenuDrawer>
 
           <div class="md-tools-grid">
             <aside class="md-tools-aside">
-              <nav node_ref=index_ref class="md-panel md-tools-index" aria-label=move || t("tools.tool-catalogue")>
+              <div node_ref=index_ref class="md-panel md-tools-index">
                 <p class="md-group-title">{move || t("tools.tool-navigation")}</p>
-                <ul class="md-tool-list">{modern_nav()}</ul>
-              </nav>
+                <Directory bare=true aria_label=Signal::derive(move || t("tools.tool-catalogue"))>
+                  {modern_nav(false)}
+                </Directory>
+              </div>
             </aside>
             <div class="min-w-0">{sections()}</div>
           </div>
@@ -658,18 +626,22 @@ pub fn ToolsPage() -> impl IntoView {
           icon=IconKind::SlidersHorizontal
           class="lg:hidden"
         >
-          <ul class="space-y-0.5">{tool_nav_items()}</ul>
+          <Directory bare=true aria_label=Signal::derive(move || t("tools.tool-catalogue"))>
+            {tool_nav_items()}
+          </Directory>
         </MobileNavDrawer>
 
         <div class="grid gap-6 lg:grid-cols-[14rem_1fr]">
           <aside class="hidden lg:block">
             <StickyPanel class=crate::kit::card_class_with("p-3")>
-              <nav aria-label=move || t("tools.tool-catalogue")>
-                <div class="mb-2 px-2 text-xs text-muted-foreground">{move || t("tools.tool-navigation")}</div>
-                <ul class="max-h-[calc(100svh-var(--sticky-top)-70px)] space-y-0.5 overflow-y-auto overscroll-contain pr-1">
-                  {tool_nav_items()}
-                </ul>
-              </nav>
+              <div class="mb-2 px-2 text-xs text-muted-foreground">{move || t("tools.tool-navigation")}</div>
+              <Directory
+                bare=true
+                aria_label=Signal::derive(move || t("tools.tool-catalogue"))
+                class="max-h-[calc(100svh-var(--sticky-top)-70px)] overflow-y-auto overscroll-contain pr-1"
+              >
+                {tool_nav_items()}
+              </Directory>
             </StickyPanel>
           </aside>
 

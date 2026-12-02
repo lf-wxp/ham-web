@@ -15,8 +15,8 @@ pub fn Textarea(
   value: Signal<String>,
   /// 每次输入后的新值。
   on_change: Callback<String>,
-  /// 初始可见行数（同时作为最小高度）。
-  #[prop(optional, default = 3)]
+  /// 初始可见行数（同时作为最小高度）。默认 2 行 = 设计板 `s9-textarea` 的 72px 下限。
+  #[prop(optional, default = 2)]
   rows: u32,
   /// 随内容自动增高（去掉内部滚动条，用于笔记一类不定长输入）。
   #[prop(optional)]

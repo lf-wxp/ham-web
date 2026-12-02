@@ -4,8 +4,6 @@ use leptos::html;
 use leptos::prelude::*;
 use web_sys::File;
 
-use crate::i18n::t;
-
 use super::control::TextValue;
 use super::{Size, Variant, button_class};
 
@@ -29,7 +27,7 @@ pub fn FileInput(
 ) -> impl IntoView {
   let picked = RwSignal::new(String::new());
   let label = if label.is_empty() {
-    TextValue::from(t("common.choose-a-file"))
+    TextValue::i18n("common.choose-a-file")
   } else {
     label
   };

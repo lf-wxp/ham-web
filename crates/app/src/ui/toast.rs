@@ -245,13 +245,8 @@ pub fn ToastRoot() -> impl IntoView {
     let dismiss = dismiss.clone();
     let resume = resume.clone();
     front.get().map(|m| {
-      let icon = match m.kind {
-        ToastKind::Success => IconKind::CheckCircle,
-        ToastKind::Error => IconKind::XCircle,
-        ToastKind::Info => IconKind::AlertCircle,
-      };
       let (lamp, band, glyph) = kind_accent(m.kind);
-      // 现代风：胶囊式浮层（左侧不画 4px 色条，改用图标着色 + 细描边）。
+      // 现代风：三态卡片（类别色左轨 + 圆环图标 + 停留时长），与设计板 `s9-sf-toast` 一致。
       let modern = crate::kit::is_modern_at_mount();
       let kind_key = match m.kind {
         ToastKind::Success => "success",
@@ -282,9 +277,9 @@ pub fn ToastRoot() -> impl IntoView {
           }
           data-kind=kind_key
           class=if modern {
-            // `z-[80]`（= `--md-z-top`）：要盖过 `.md-modal`（70）与 `ui::Dialog` 现代分支（70），否则在弹层里
+            // `z-[80]`（= `--md-z-top`）：要盖过 `ui::Dialog` / `.md-palette-backdrop`（70），否则在弹层里
             // 触发的提示会被弹层压在下面。
-            "md-toast fixed bottom-20 right-4 z-[80] flex w-80 items-start gap-3 xl:bottom-4".to_owned()
+            "md-toast fixed bottom-20 right-[18px] z-[80] flex w-auto max-w-[320px] items-center lg:bottom-[18px]".to_owned()
           } else {
             format!(
               "motion-toast pxl-popover fixed bottom-20 right-4 z-[var(--z-top)] flex w-72 items-center gap-3 border-l-4 p-3 xl:bottom-4 {band}"
@@ -293,7 +288,18 @@ pub fn ToastRoot() -> impl IntoView {
         >
           // 像素风是「电报条」：类型由同色指示灯 + 形状字符表达（成功绿 ✓、出错红 ✗、提示蓝 i），不画图标。
           {if modern {
-            view! { <Icon kind=icon class="md-toast-icon" /> }.into_any()
+            let mark = match m.kind {
+              ToastKind::Success => {
+                view! { <Icon kind=IconKind::Check class="md-toast-icon" /> }.into_any()
+              }
+              ToastKind::Error => {
+                view! { <Icon kind=IconKind::X class="md-toast-icon" /> }.into_any()
+              }
+              ToastKind::Info => {
+                view! { <span class="md-toast-mark-glyph">"i"</span> }.into_any()
+              }
+            };
+            view! { <span class="md-toast-mark" aria-hidden="true">{mark}</span> }.into_any()
           } else {
             view! {
               <span class="flex shrink-0 items-center gap-1.5">
@@ -305,14 +311,41 @@ pub fn ToastRoot() -> impl IntoView {
           }}
           // 正文单独挂 `data-slot`：像素风在它前面还有一枚装饰字符（`aria-hidden`），
           // 断言文案的一方要取正文节点，别把装饰算进 textContent。
-          <div class="min-w-0 flex-1 text-sm" data-slot="toast-text">
+          <div
+            class=if modern {
+              "md-toast-text min-w-0 flex-1"
+            } else {
+              "min-w-0 flex-1 text-sm"
+            }
+            data-slot="toast-text"
+          >
             {m.text.clone()}
+            // 合并次数两套皮肤都跟在正文后面、常显：现代风右侧的停留时长在悬停 / 触屏上会让位给
+            // 关闭键（`opacity: 0`），把 `×N` 塞进去的话触屏上永远看不到合并了几条。
             {(m.count > 1)
-              .then(|| view! { <span class="ml-1 tabular-nums text-muted-foreground">{format!("×{}", m.count)}</span> })}
+              .then(|| {
+                view! {
+                  <span class=if modern {
+                    "md-toast-count"
+                  } else {
+                    "ml-1 tabular-nums text-muted-foreground"
+                  }>{format!("×{}", m.count)}</span>
+                }
+              })}
           </div>
+          {modern
+            .then(|| {
+              let ms = m.kind.display_ms();
+              let dwell = format!("{:.1}s", ms as f64 / 1000.0);
+              view! { <span class="md-toast-dwell">{dwell}</span> }
+            })}
           <button
             type="button"
-            class="opacity-60 transition-opacity hover:opacity-100"
+            class=if modern {
+              "md-toast-close"
+            } else {
+              "opacity-60 transition-opacity hover:opacity-100"
+            }
             aria-label=t("learning.dismiss")
             on:click={let dismiss = dismiss.clone(); move |_| dismiss()}
           >

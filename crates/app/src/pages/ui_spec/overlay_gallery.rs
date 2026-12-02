@@ -2,17 +2,22 @@
 
 use leptos::prelude::*;
 
+use crate::components::bubble::Bubble;
 use crate::components::common::SectionCard;
+use crate::components::search_dialog::{SearchDialog, SearchOpen};
 use crate::i18n::t;
 use crate::ui::{
-  Button, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Sheet, Tooltip,
-  Variant, push_error, push_info, push_success,
+  Button, Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Popover, Sheet,
+  TextValue, Tooltip, Variant, push_error, push_info, push_success,
 };
 
 #[component]
 pub fn OverlayGallery() -> impl IntoView {
   let dialog = RwSignal::new(false);
   let sheet = RwSignal::new(false);
+  let bubble = RwSignal::new(false);
+  let search_open = RwSignal::new(false);
+  provide_context(SearchOpen(search_open));
 
   view! {
     <SectionCard title=Signal::derive(move || t("design.comp-overlays"))>
@@ -48,6 +53,27 @@ pub fn OverlayGallery() -> impl IntoView {
           <Tooltip label=Signal::derive(move || t("design.comp-tooltip-text"))>
             <Button variant=Variant::Text>{move || t("design.comp-tooltip")}</Button>
           </Tooltip>
+          <div class="relative inline-block">
+            <Button
+              variant=Variant::Outline
+              on_click=Callback::new(move |_| bubble.set(true))
+            >
+              "Bubble"
+            </Button>
+            <Bubble open=bubble text=Signal::derive(move || t("design.comp-tooltip-text")) />
+          </div>
+          <Popover
+            label=TextValue::from(t("design.comp-popover"))
+            aria_label=Signal::derive(move || t("design.comp-popover"))
+          >
+            <p class="text-sm leading-relaxed text-foreground">{move || t("design.comp-popover-text")}</p>
+          </Popover>
+          <Button
+            variant=Variant::Secondary
+            on_click=Callback::new(move |_| search_open.set(true))
+          >
+            {move || t("shell.site-search")}
+          </Button>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div class=crate::kit::card_class_with("space-y-2 p-4")>
@@ -80,7 +106,7 @@ pub fn OverlayGallery() -> impl IntoView {
       </DialogFooter>
     </Dialog>
 
-    <Sheet open=sheet>
+    <Sheet open=sheet aria_label=Signal::derive(move || t("design.comp-sheet-title"))>
       <div class="space-y-3 p-4">
         <DialogTitle>{move || t("design.comp-sheet-title")}</DialogTitle>
         <DialogDescription>{move || t("design.comp-sheet-desc")}</DialogDescription>
@@ -92,5 +118,7 @@ pub fn OverlayGallery() -> impl IntoView {
         </Button>
       </div>
     </Sheet>
+
+    <SearchDialog />
   }
 }

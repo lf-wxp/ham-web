@@ -96,13 +96,17 @@ for (const style of STYLES) {
     // 现代风的 `ui::Dialog` 则根本没有 `[data-state="closed"]` 规则。
     const CASES = [
       {
-        name: "ui::Dialog（全站搜索）",
+        name: "全站搜索（像素风 ui::Dialog / 现代风命令面板壳）",
         url: "/",
         ready: "main",
         open: (p: Page) => p.keyboard.press("/"),
         close: (p: Page) => p.keyboard.press("Escape"),
-        panel: '[data-slot="dialog-content"]',
-        overlay: '[data-slot="dialog-overlay"]',
+        // 现代风的全站搜索与 ⌘K 调谐台共壳（`.md-palette`）：`data-state` 与退场动画
+        // （`md-fade-out`）在遮罩 `.md-palette-backdrop` 上，面板本身另播 `--md-dur`
+        // （180ms）的 `md-dialog-out`。关闭期间的点击放行由 `presence` 的 `inert` 保证，
+        // 不写 `pointer-events: none`，所以现代风不采样遮罩的 pointer-events。
+        panel: style === "modern" ? ".md-palette-backdrop" : '[data-slot="dialog-content"]',
+        overlay: style === "modern" ? null : '[data-slot="dialog-overlay"]',
       },
       {
         name: "下拉面板（SimpleSelect）",
@@ -494,9 +498,10 @@ for (const style of STYLES) {
       const eb = (await enabled.boundingBox())!;
       await page.mouse.move(eb.x + eb.width / 2, eb.y + eb.height / 2);
       await page.mouse.down();
-      const hasPing = await enabled.evaluate((el) => !!el.querySelector(".md-ping") || el.classList.contains("md-pressing"));
+      // 扩散环挂在 `<body>` 上，不在按钮内部（设计板 `s9-ripple`）。
+      const hasPing = await page.evaluate(() => document.querySelectorAll(".md-ping").length > 0);
       await page.mouse.up();
-      expect(hasPing, "可用的分页按钮按下应有涟漪").toBe(true);
+      expect(hasPing, "可用的分页按钮按下应有扩散环").toBe(true);
     });
   });
 }

@@ -1,4 +1,5 @@
-//! 与 fldigi 上游代码逐位对拍（需要 `FLDIGI_SRC`，见 `support/upstream.rs`；用例标了 `#[ignore]`，不设环境变量时在默认测试里显示为 ignored）。
+//! 与 fldigi 上游代码逐位对拍（需要 `FLDIGI_SRC`，见 `support/upstream.rs`）。
+//! 默认用 `.cargo/config.toml` 指向的 `tmp/fldigi-src`；源码没准备好时打印原因后跳过。
 
 #[path = "support/upstream.rs"]
 mod upstream;
@@ -14,8 +15,10 @@ const TEXTS: &[&str] = &[
 ];
 
 #[test]
-#[ignore = "需要 FLDIGI_SRC：用 cargo make mfsk-xcheck 运行（见 crates/mfsk/reference/README.md）"]
 fn tone_sequences_match_upstream_for_every_mode() {
+  if upstream::skip() {
+    return;
+  }
   let reference = upstream::reference();
   for mode in MODES {
     for text in TEXTS {
@@ -34,8 +37,10 @@ fn tone_sequences_match_upstream_for_every_mode() {
 }
 
 #[test]
-#[ignore = "需要 FLDIGI_SRC：用 cargo make mfsk-xcheck 运行（见 crates/mfsk/reference/README.md）"]
 fn viterbi_matches_upstream_bit_for_bit() {
+  if upstream::skip() {
+    return;
+  }
   let reference = upstream::reference();
   for (code, traceback) in [(Code::NASA_K7, 45usize), (Code::IEEE_K15, 180)] {
     for seed in [1u32, 42, 0xDEAD_BEEF] {

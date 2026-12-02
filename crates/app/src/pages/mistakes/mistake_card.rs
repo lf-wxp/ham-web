@@ -9,7 +9,7 @@ use leptos::prelude::*;
 
 use crate::data;
 use crate::pages::browse::QuestionRow;
-use crate::ui::ChipToggle;
+use crate::ui::{Button, ChipToggle, Size, Variant};
 
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
@@ -169,14 +169,15 @@ pub(super) fn MistakeCard(
         <div class="md-mistake-row md-mistake-cause">
           <span class="md-stat-label">{move || t("exam.why-wrong")}</span>
           {cause_chips}
-          <button
-            type="button"
-            class="md-btn md-btn-ghost md-btn-sm md-mistake-remove"
-            aria-label=remove_label
-            on:click=move |_| on_remove.run(key.clone())
+          <Button
+            variant=Variant::Ghost
+            size=Size::Sm
+            class="md-mistake-remove"
+            aria_label=remove_label
+            on_click=Callback::new(move |_| on_remove.run(key.clone()))
           >
             {move || t("learning.remove")}
-          </button>
+          </Button>
         </div>
       </div>
     }

@@ -199,6 +199,11 @@ pub fn Input(
   /// 右侧插槽（图标、单位、附加按钮等）。
   #[prop(optional, into)]
   suffix: Option<ViewFn>,
+  /// 右侧只读单位块（如 `MHz`）：与输入框共用一层描边，现代风是 `.md-input-addon`。
+  /// 悬停 / 焦点 / 错误态作用在整组上（焦点环包住单位块）。
+  /// 与 `prefix` / `suffix` / `clearable` 互斥（有那些插槽时忽略本参数）。
+  #[prop(optional, into)]
+  unit: Option<TextValue>,
   #[prop(optional, into)] class: String,
   /// 外层定位容器的类名。
   ///
@@ -340,6 +345,32 @@ pub fn Input(
     />
   }
   .into_any();
+
+  // 单位块与输入框是一个整体：描边、悬停、焦点环、错误态都作用在整组上。
+  // 焦点环只在输入段上画会漏掉右侧单位块（「MHz」落在环外），所以状态镜像到组上，
+  // 由两套皮肤的 `*-field-group` / `md-input-group` 统一处理。
+  if let Some(unit) = unit
+    && prefix.is_none()
+    && suffix.is_none()
+    && !clearable
+  {
+    let (group, addon) = if modern {
+      ("md-input-group", "md-input-addon")
+    } else {
+      ("pxl-field-group", "pxl-field-addon")
+    };
+    return view! {
+      <div
+        class=group
+        data-invalid=move || invalid.get().then_some("true")
+        data-disabled=move || disabled.get().then_some("true")
+      >
+        {field}
+        <span class=addon>{move || unit.get()}</span>
+      </div>
+    }
+    .into_any();
+  }
 
   if prefix.is_none() && suffix.is_none() && !clearable {
     return field;

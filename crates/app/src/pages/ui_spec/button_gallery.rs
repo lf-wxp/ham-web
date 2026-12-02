@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use crate::components::common::SectionCard;
 use crate::i18n::t;
 use crate::icons::{Icon, IconKind};
-use crate::ui::{Button, LedTone, Size, Switch, Variant};
+use crate::ui::{Button, Chip, ChipGroup, ChipTag, ChipToggle, LedTone, Size, Switch, Variant};
 
 const VARIANTS: &[(Variant, &str)] = &[
   (Variant::Default, "Default"),
@@ -27,6 +27,9 @@ const SIZES: &[(Size, &str)] = &[
 pub fn ButtonGallery() -> impl IntoView {
   let last = RwSignal::new(String::new());
   let busy = RwSignal::new(false);
+  let chip_group = RwSignal::new(String::from("all"));
+  let chip_toggle = RwSignal::new(true);
+  let action_group = RwSignal::new(String::from("seq"));
   let readout = move || {
     let text = last.get();
     if text.is_empty() {
@@ -59,6 +62,7 @@ pub fn ButtonGallery() -> impl IntoView {
                           <Button
                             variant=*variant
                             size=*size
+                            arrow=true
                             on_click=Callback::new(move |_| {
                               last.set(format!("{name} · {size_name}"));
                             })
@@ -88,6 +92,13 @@ pub fn ButtonGallery() -> impl IntoView {
             {move || t("design.comp-with-led")}
           </Button>
           <Button
+            variant=Variant::Default
+            tx=true
+            on_click=Callback::new(move |_| last.set(String::from("tx")))
+          >
+            {move || t("design.comp-with-tx")}
+          </Button>
+          <Button
             variant=Variant::Outline
             loading=busy
             on_click=Callback::new(move |_| last.set(String::from("loading")))
@@ -112,6 +123,84 @@ pub fn ButtonGallery() -> impl IntoView {
           >
             <Icon kind=IconKind::Settings />
           </Button>
+        </div>
+
+        <div class=crate::kit::tile_class("flex flex-wrap items-center gap-3 p-3")>
+          <code class="text-xs text-muted-foreground">{move || t("design.comp-button-group")}</code>
+          <div class=if crate::kit::is_modern_at_mount() { "md-btn-group" } else { "flex" }>
+            <Button
+              variant=Variant::Outline
+              size=Size::Sm
+              aria_current=Signal::derive(move || action_group.get() == "seq")
+              on_click=Callback::new(move |_| {
+                action_group.set(String::from("seq"));
+                last.set(String::from("ButtonGroup · seq"));
+              })
+            >
+              {move || t("exam.sequential")}
+            </Button>
+            <Button
+              variant=Variant::Outline
+              size=Size::Sm
+              aria_current=Signal::derive(move || action_group.get() == "rand")
+              on_click=Callback::new(move |_| {
+                action_group.set(String::from("rand"));
+                last.set(String::from("ButtonGroup · random"));
+              })
+            >
+              {move || t("exam.random")}
+            </Button>
+            <Button
+              variant=Variant::Outline
+              size=Size::Sm
+              aria_current=Signal::derive(move || action_group.get() == "wrong")
+              on_click=Callback::new(move |_| {
+                action_group.set(String::from("wrong"));
+                last.set(String::from("ButtonGroup · wrong"));
+              })
+            >
+              {move || t("shell.tab-mistakes")}
+            </Button>
+          </div>
+          <Button variant=Variant::Default tx=true class="w-full justify-center">
+            {move || t("design.comp-block")}
+          </Button>
+        </div>
+
+        <div class=crate::kit::tile_class("space-y-3 p-3")>
+          <code class="text-xs text-muted-foreground">{move || t("design.comp-chip-label")}</code>
+          <div class="flex flex-wrap items-center gap-2">
+            <ChipGroup
+              value=chip_group
+              on_change=Callback::new(move |v: String| chip_group.set(v))
+              aria_label=Signal::derive(move || t("design.comp-chip-label"))
+            >
+              <Chip value="all">{move || t("design.comp-chip-default")}</Chip>
+              <Chip value="on">{move || t("design.comp-chip-on")}</Chip>
+              <Chip value="dot" dot=Signal::derive(|| true)>{move || t("design.comp-chip-dot")}</Chip>
+              <Chip value="count" count=Signal::derive(|| 12usize)>{move || t("design.comp-chip-count")}</Chip>
+              <Chip value="sm" sm=true>"SMALL"</Chip>
+            </ChipGroup>
+            <ChipToggle
+              active=chip_toggle
+              on_change=Callback::new(move |v: bool| chip_toggle.set(v))
+            >
+              {move || t("design.comp-toggle")}
+            </ChipToggle>
+            <ChipTag on_remove=Callback::new(move |_| chip_toggle.set(false))>"JA1YUD"</ChipTag>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <code class="text-xs text-muted-foreground">{move || t("design.states-disabled")}</code>
+            <ChipGroup
+              value=Signal::derive(String::new)
+              on_change=Callback::new(|_| {})
+              disabled=Signal::derive(|| true)
+              aria_label=Signal::derive(move || t("design.states-disabled"))
+            >
+              <Chip value="x">"DISABLED"</Chip>
+              <Chip value="y">"DISABLED"</Chip>
+            </ChipGroup>
+          </div>
         </div>
       </div>
     </SectionCard>

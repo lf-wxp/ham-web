@@ -34,9 +34,11 @@ pub(super) fn BestiarySummary(alive: usize, defeated: usize, due: usize) -> impl
               {move || tf("rpg.dex-percent", &[&percent.to_string()])}
             </span>
           </div>
-          <div class="md-bar-track">
-            <span class="md-bar-fill md-bar-fill-done" style=format!("width: {percent}%")></span>
-          </div>
+          <Progress
+            value=Signal::stored(i64::from(percent))
+            tone=crate::ui::ProgressTone::Gold
+            label=Signal::derive(move || t("rpg.dex-progress"))
+          />
         </div>
       </section>
     }
@@ -56,8 +58,8 @@ pub(super) fn BestiarySummary(alive: usize, defeated: usize, due: usize) -> impl
         </div>
         <Progress
           value=i64::from(percent)
+          tone=crate::ui::ProgressTone::Gold
           label=Signal::derive(move || t("rpg.dex-progress"))
-          class="pxl-bar-gold"
         />
       </div>
     </section>

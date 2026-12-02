@@ -70,7 +70,7 @@
   }
 
   .md-opt:has(:focus-visible) { /* has-ok: 焦点环，回退见下方 @supports */
-    outline: 2px solid var(--md-ring);
+    outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
   }
 
@@ -79,7 +79,7 @@
      鼠标点选项文字时也会出环，比完全没有强，且只发生在老浏览器上。 */
   @supports not selector(:has(*)) {
     .md-opt:focus-within {
-      outline: 2px solid var(--md-ring);
+      outline: 2px dashed var(--md-blue);
       outline-offset: 2px;
     }
   }
@@ -127,20 +127,6 @@
     padding: 20px 0 16px;
   }
 
-  .md-progress {
-    height: 8px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface-2);
-    overflow: hidden;
-  }
-
-  .md-progress-fill {
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
-    transition: width var(--md-dur-slow) var(--md-ease-out);
-  }
-
   .md-chip-row {
     display: flex;
     flex-wrap: wrap;
@@ -157,12 +143,15 @@
     white-space: nowrap;
   }
 
+  /* Chip = 工具条上的等宽小标签（设计板 `kitbase`）：30 高、4px 圆角、1px 描边、
+     等宽 12px 大写字距；选中态**实心蓝**（蓝 = 选中，橙 = 行动）。
+     高度是下限而不是定值：长标签（西语的滤波器名这类）在 320px 下会折行，
+     定高会让文字溢出胶囊；短标签仍是 30。 */
   .md-chip {
     display: inline-flex;
     align-items: center;
-    /* 高度是下限而不是定值：长标签（西语的滤波器名这类）在 320px 下会折行，
-       定高会让文字溢出胶囊；短标签仍是 32。 */
-    min-height: 32px;
+    gap: var(--md-space-1-5);
+    min-height: 30px;
     /* 不被 flex 压缩：闪卡分类条曾把「Q 简语」挤成上下两行。
        不写全局 `white-space: nowrap` —— 那会让长标签把胶囊撑出容器（西语 320px 溢出 3px）；
        横滚容器里的胶囊在下面单独 nowrap。 */
@@ -170,38 +159,103 @@
     max-width: 100%;
     padding: var(--md-space-1) var(--md-space-3);
     line-height: 1.35;
-    border-radius: var(--md-r-pill);
+    border-radius: var(--md-r-xs);
     border: 1px solid var(--md-border);
-    background-color: var(--md-surface);
+    background-color: transparent;
     color: var(--md-fg-muted);
-    font-family: inherit;
-    font-size: var(--md-text-sm);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
     cursor: pointer;
     transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease),
-      color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
   }
 
-  .md-chip:hover {
+  .md-chip:hover:not(:disabled) {
     border-color: var(--md-border-strong);
     color: var(--md-fg);
   }
 
-  /* 选中态一律蓝（`--md-blue` = 选中，橙 = 行动，见 `docs/ui/decisions.md` §11.1）。
-     用橙标选中会让一屏出现多个「主行动」候选，主 CTA 也就不再是唯一焦点。 */
-  /* 选中态三通道：描边加粗到 2px、底色 12% 蓝、字重 600。
-     内边距同步减 1px，切换时宽度不变（否则一排 chip 会在点选瞬间互相推挤）。
-     不用实心蓝填充：筛选区一屏能有 6–10 个 chip，全填实心会变成一排色块，
-     与「一个焦点」冲突。 */
+  .md-chip:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 选中态：实心蓝 + 反白字，与复选框、下拉选中项同一语义。
+     不再用「2px 描边 + 浅蓝底」：一排筛选胶囊里，实心块才是仪器面板上的「锁定」。 */
   .md-chip[aria-pressed="true"],
   .md-chip[aria-checked="true"] {
     border-color: var(--md-blue);
-    border-width: 2px;
-    padding-inline: 11px;
-    background-color: color-mix(in srgb, var(--md-blue) 12%, var(--md-surface));
-    color: var(--md-fg);
+    background-color: var(--md-blue);
+    color: var(--md-blue-fg);
     font-weight: 600;
+  }
+
+  /* 状态点 / 计数 / 可关闭：设计板 `F.chip` 的三种变体。 */
+  .md-chip-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-chip[aria-checked="true"] .md-chip-dot,
+  .md-chip[aria-pressed="true"] .md-chip-dot {
+    background-color: var(--md-blue-fg);
+  }
+
+  .md-chip-count {
+    padding: 0 5px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-chip[aria-checked="true"] .md-chip-count,
+  .md-chip[aria-pressed="true"] .md-chip-count {
+    background-color: color-mix(in srgb, var(--md-blue-fg) 20%, transparent);
+    color: var(--md-blue-fg);
+  }
+
+  .md-chip-tag {
+    cursor: default;
+    padding-inline-end: var(--md-space-2);
+  }
+
+  .md-chip-x {
+    display: grid;
+    place-items: center;
+    /* 24×24 是 WCAG 2.5.8 的下限；粗指针 + 窄屏下随胶囊抬到 32（见 `10-narrow.css`）。 */
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-r-xs);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-chip-x:hover {
+    background-color: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .md-chip-x-icon {
+    width: 12px;
+    height: 12px;
   }
 
   .md-icon-btn {
@@ -490,68 +544,6 @@
      这里原来还有一份 16px / 14px 内距的旧版，被后者整块覆盖 —— 保留两份的代价是
      「改了字号却不生效」，所以只留后段那一份。 */
 
-  /* ---------- 弹层 ---------- */
-  .md-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    display: grid;
-    place-items: center;
-    padding: var(--md-space-5);
-    background-color: rgb(4 6 10 / 0.62);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-
-  .md-modal-panel {
-    /* 弹层经 Portal 挂在 body 上，不在 `.md-root` 里 —— 字体必须在这里声明一次，
-       否则整个弹层会回落到 body 的像素字体（颜色对了、字还是点阵的）。 */
-    font-family: var(--md-font);
-    font-size: var(--md-text-base);
-    line-height: 1.6;
-    color: var(--md-fg);
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 520px;
-    max-height: calc(100svh - 40px);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-xl);
-    background-color: var(--md-surface);
-    box-shadow: var(--md-shadow-3);
-    overflow: hidden;
-    animation: md-modal-in var(--md-dur) var(--md-ease-out);
-  }
-
-  @keyframes md-modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .md-modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--md-space-3);
-    padding: var(--md-space-4) var(--md-space-5);
-    border-bottom: 1px solid var(--md-border);
-  }
-
-  .md-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-3-5);
-    padding: 18px 20px 22px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
   /* ---------- 设置行 / 拨杆 / 键帽 ---------- */
   .md-setting-row {
     display: flex;
@@ -627,20 +619,24 @@
     font-size: var(--md-text-xs);
   }
 
+  /* 危险动作：红描边 + 红字，不铺实心红（一屏只有一个实心块，留给主行动）。 */
   .md-btn-danger {
-    background-color: var(--md-danger-fill);
-    color: var(--md-danger-fill-fg);
+    background-color: var(--md-surface);
+    border-color: var(--md-danger);
+    color: var(--md-danger-ink);
+  }
+
+  .md-btn-danger::before {
+    background-color: var(--md-danger);
   }
 
   .md-btn-danger:hover:not(:disabled) {
-    background-color: var(--md-danger-fill-hover);
-    transform: translateY(-1px);
+    background-color: color-mix(in srgb, var(--md-danger) 8%, var(--md-surface));
+    border-color: var(--md-danger);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-danger) 28%, transparent);
+    transform: translateY(-2px);
   }
 
-  .md-btn-icon-only {
-    width: 44px;
-    padding-inline: 0;
-  }
 
   .md-flip {
     rotate: 90deg;
@@ -814,14 +810,6 @@
 
 @layer components {
   /* ---------- 弹层内的通用块 ---------- */
-  .md-dialog-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--md-space-2);
-    margin-top: var(--md-space-1);
-  }
-
   .md-stat-list {
     display: flex;
     flex-direction: column;
@@ -886,45 +874,152 @@
   }
 
   /* 输入框：高度 / 圆角 / 描边 / 字号全部取控件 token —— 与下拉、按钮同高同款。
+     描边走 `--md-border-strong`：设计板的输入框是「仪器面板上的凹槽」，
+     1px 的主描边比卡片描边实一档，聚焦时换成蓝描边 + 2px 蓝环。
      字族用等宽 + tabular-nums：现代风里绝大多数输入是频率、阻抗、数字这类读数，
-     等宽能让「改了最后一位」不牵动整行；搜索框也接受这一点（与旁边的读数同一支字）。
-     这里是 `.md-input` 的**唯一**来源 —— 曾经在后面（原「表单」区块）还有一条只改
-     `font-family` 的重复定义，两处并存时改上面一处不生效，排查成本很高。 */
+     等宽能让「改了最后一位」不牵动整行；搜索框也接受这一点（与旁边的读数同一支字）。 */
   .md-input {
     width: 100%;
     height: var(--md-control-h);
     padding-inline: var(--md-control-pad);
-    border: 1px solid var(--md-border);
+    border: 1px solid var(--md-border-strong);
     border-radius: var(--md-control-r);
     background-color: var(--md-surface-2);
     color: var(--md-fg);
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-sm);
+    font-family: var(--md-font);
+    font-size: var(--md-text-control);
     font-variant-numeric: tabular-nums;
-    /* 与 Checkbox / 分页 / Tab 同一档（`--md-dur-fast`）：以前输入框的描边是瞬变，其余控件都是 120ms 过渡。 */
     transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease);
   }
 
   .md-input::placeholder {
     color: var(--md-fg-muted);
   }
 
-  .md-input:hover:not(:disabled) {
-    border-color: var(--md-border-strong);
+  /* 输入类控件（单行 / 多行 / 原生下拉）的悬停 / 聚焦 / 禁用只在这里写一次。
+     新增输入类控件必须加进这组选择器，别在各自文件里再抄一份 —— 状态各写一处迟早走样。
+     焦点 = 蓝描边 + 2px 蓝环 + 元素外 2px 的断开虚线（与设计板 `.s9-input` / §6.3 同口径）。
+     错误态由 `10-narrow.css` 的「表单错误态」统一处理（唯一事实来源是 `aria-invalid`）。 */
+  :is(.md-input, .md-textarea, .md-select):hover:not(:disabled, :focus-visible) {
+    border-color: var(--md-fg-muted);
   }
 
-  /* 禁用：与 Checkbox / Switch 同一个 0.5。下拉触发器也是 `.md-input`，一并覆盖。 */
-  .md-input:disabled {
-    opacity: 0.5;
+  :is(.md-input, .md-textarea, .md-select):focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+    border-color: var(--md-blue);
+    box-shadow: 0 0 0 2px var(--md-blue-ring);
+  }
+
+  :is(.md-input, .md-textarea, .md-select):disabled {
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
-  .md-input:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 1px;
-    border-color: transparent;
+  /* 下拉 / 日期 / 时间的触发器：设计板 `.s9-pk-pop` 是「40px 外框 + 38px 内 trigger」，
+     外框底色是 surface（不是输入框的 surface-2），文字 13px；整行悬停浅蓝洗底。 */
+  .md-input[aria-haspopup] {
+    padding-inline: 12px;
+    background-color: var(--md-surface);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-input[aria-haspopup]:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--md-blue) 8%, var(--md-surface));
+  }
+
+  /* 下拉 / 日期触发器的错误态与设计板一致：描边和内部文字一起转红。 */
+  .md-input[aria-haspopup][aria-invalid="true"] {
+    color: var(--md-danger-ink);
+  }
+
+  /* 右侧只读单位块（如 `MHz`）：与输入框共用一层描边，右侧圆角各收一半。
+     整组是一个控件 —— 悬停 / 焦点环 / 错误 / 禁用都作用在组上，环包住单位块。 */
+  .md-input-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--md-control-r);
+  }
+
+  .md-input-group > .md-input {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-inline-end: 0;
+  }
+
+  .md-input-addon {
+    display: inline-flex;
+    align-items: center;
+    height: var(--md-control-h);
+    padding-inline: 10px;
+    border: 1px solid var(--md-border-strong);
+    border-inline-start: 0;
+    border-radius: 0 var(--md-control-r) var(--md-control-r) 0;
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    /* 单位是拉丁字母（MHz / dBm），按设计板的 11px 走；中文最小 12 不适用这里。 */
+    font-size: var(--md-text-2xs);
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+    /* 与输入段同一节奏换描边：聚焦 / 错误时整组是一起亮的。 */
+    transition: border-color var(--md-dur) var(--md-ease);
+  }
+
+  /* 组内的输入段不再画第二道环，环与虚线都由整组统一画（包住单位块）。 */
+  .md-input-group > .md-input:focus-visible {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  /* 悬停整组：鼠标停在单位块上时输入段的描边也要同亮。 */
+  .md-input-group:not(:focus-within):hover:not([data-invalid="true"], [data-disabled="true"])
+    > .md-input:not(:disabled),
+  .md-input-group:not(:focus-within):hover:not([data-invalid="true"], [data-disabled="true"])
+    > .md-input-addon {
+    border-color: var(--md-fg-muted);
+  }
+
+  /* 输入段 + 单位块是一个整体：焦点环包住整组，而不是只画在左侧输入段上
+     （否则「MHz」会落在环外）。 */
+  .md-input-group:focus-within {
+    border-radius: var(--md-control-r);
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--md-blue-ring);
+  }
+
+  .md-input-group:focus-within > .md-input {
+    outline: 0;
+    border-color: var(--md-blue);
+    box-shadow: none;
+  }
+
+  .md-input-group:focus-within > .md-input-addon {
+    border-color: var(--md-blue);
+  }
+
+  /* 错误与焦点是两个通道：红描边 + 蓝环；虚线随描边转红。状态由 `Input` 镜像到组上。 */
+  .md-input-group[data-invalid="true"] > .md-input-addon,
+  .md-input-group[data-invalid="true"]:focus-within > .md-input,
+  .md-input-group[data-invalid="true"]:focus-within > .md-input-addon {
+    border-color: var(--md-danger);
+  }
+
+  .md-input-group[data-invalid="true"]:focus-within {
+    outline-color: var(--md-danger);
+  }
+
+  .md-input-group[data-disabled="true"] > .md-input-addon {
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 
   /* 只读读数条：工具页算出来的那一行。
@@ -1104,14 +1199,14 @@
     gap: 22px;
   }
 
-  /* 文章内的内容块：一张安静的卡，标题在正文流里而不是色带标题栏。 */
+  /* 文章内的内容块：一张安静的卡，标题在正文流里而不是色带标题栏。
+     设计板的面板不再浮起：描边 + 10px 圆角就够，投影留给弹层。 */
   .md-panel {
     position: relative;
     padding: var(--md-space-6);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
-    box-shadow: var(--md-shadow-1);
   }
 
   /* 由 `kit::card_class()` 换装的旧页面：卡片本身**不带内距**（与像素 `pxl-card`
@@ -1121,33 +1216,37 @@
     padding: 0;
   }
 
-  .md-panel-flush > .md-panel-title:first-child,
-  .md-panel-flush > .md-section-title:first-child {
+  .md-panel-flush > .md-panel-title:first-child {
     padding: var(--md-space-4) var(--md-space-6) 0;
   }
 
-  /* 内容块角标：左上角 18px 直角三角形，默认用行动色；
-     卡片自带 `--tone` 时跟随模块色（工具面板、带主题的面板各自定义）。
-     角标不参与布局、不承载信息，删掉不影响任何内容与操作 ——
-     正因为它是纯装饰，才适合承接「每一块内容都带品牌记号」这件事。 */
-  .md-panel::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    width: 18px;
-    height: 18px;
-    /* 角标是直角矩形，会盖住卡片左上角并把圆角涂平：跟着宿主取同一个圆角，
-       三角才落在圆角内侧。`inherit` 而不是写死 token —— 面板圆角被类覆盖时也跟得上。 */
-    border-start-start-radius: inherit;
-    background-image: linear-gradient(
-      to bottom right,
-      color-mix(in srgb, var(--tone, var(--md-accent)) 62%, transparent) 50%,
-      transparent 50%
-    );
-    opacity: 0.9;
-    pointer-events: none;
+  /* 内容卡片的标题栏（设计板 `s9-panel-head`）：10/14 内距、13px 600 的标题、
+     下沿一条普通描边；右侧 meta 是等宽小字。标题与正文不再共用一张大标题 —
+     「仪器分区」的层级由这条栏和留白承担。 */
+  .md-panel-flush > .md-section-title:first-child {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    margin: 0;
+    padding: 10px var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+    font-family: var(--md-font);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
   }
+
+  .md-card-meta {
+    margin-left: auto;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
+  }
+
+  /* 内容块不再画左上角三角：设计板的面板是「仪器分区」，层次由 1px 描边与
+     表面明度承担；三角角标会盖住 10px 圆角，属于上一版的装饰语言。 */
 
   .md-panel-title {
     margin: 0 0 16px;
@@ -1387,18 +1486,8 @@
     box-shadow: var(--md-shadow-2);
     font-size: var(--md-text-sm);
     color: var(--md-fg);
-    animation: md-bubble-in var(--md-dur) var(--md-ease-out);
-  }
-
-  @keyframes md-bubble-in {
-    from {
-      opacity: 0;
-      translate: 0 6px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
+    --md-float-offset: 6px;
+    animation: md-float-in var(--md-dur) var(--md-ease-out);
   }
 
   .md-bubble-text {
@@ -1425,7 +1514,7 @@
     color: var(--md-fg);
   }
 
-  /* ---------- 跳题搜索 ---------- */
+  /* ---------- 跳题搜索（练习页 `ModernPracticeSearch`） ---------- */
   .md-search-list {
     display: flex;
     flex-direction: column;
@@ -1601,12 +1690,14 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     }
   }
 
-  /* 顶栏里的「更多」是按钮，要和链接长得一样。 */
+  /* 顶栏里的「更多」是按钮，要和链接长得一样。
+     字号不能写 `inherit`：它会把 `.md-nav-link` 的 12px 覆盖成 `.md-nav-inner` 的 16px，
+     「更多」比旁边五项大一圈（按钮的 UA 字号不会自己继承导航字号）。 */
   button.md-nav-link {
     background: transparent;
     border: 0;
     font-family: inherit;
-    font-size: inherit;
+    font-size: var(--md-text-xs);
     cursor: pointer;
   }
 
@@ -1675,13 +1766,6 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
 
   .md-flip-right {
     rotate: -90deg;
-  }
-
-  /* 按下反馈：整个现代风统一用 0.98 缩放，比像素风的 2px 位移更轻。 */
-  .md-btn:active:not(:disabled),
-  .md-rail-btn:active:not(:disabled),
-  .md-dock-item:active {
-    transform: scale(0.97);
   }
 }
 

@@ -1,7 +1,7 @@
-//! 动效一览：4 个时长 token、6 个可重播演示、减少动态效果开关。
+//! 动效一览：4 个时长 token、5 个可重播演示、减少动态效果开关。
 //!
 //! 每个演示引用现代风 CSS 里真实存在的 keyframes，效果与名称一一对应：
-//! 扩散脉冲 / 声呐波纹 / 波形流动 / 同心电波 / 指针高光 / 骨架扫光。
+//! 按压扩散环 / 波形流动 / 同心电波 / 指针高光 / 骨架扫光。
 //! 时长与缓动走 `--md-dur*` / `--md-ease`，不写死毫秒，也不新增 `md-*` 类名。
 
 use leptos::prelude::*;
@@ -122,7 +122,8 @@ pub fn ModernMotion() -> impl IntoView {
                       {move || {
                         let a = anim(reduced.get(), demo.animation);
                         match demo.slug {
-                          // 扩散脉冲：常驻圆点 + 一圈向外扩散并淡出的信号环。
+                          // 按压扩散环：常驻圆点 + 一圈 12→120px（`scale` 0.1→1）扩散并淡出的蓝环，
+                          // 与真实按压反馈（`kit_modern/interaction.rs` 的 `md-ping`）同一套 keyframes。
                           "ping" => view! {
                             <>
                               <span
@@ -132,19 +133,9 @@ pub fn ModernMotion() -> impl IntoView {
                               <span
                                 data-animate
                                 data-animation=demo.animation
-                                style=format!("{a}position:absolute;width:40px;height:40px;border-radius:var(--md-r-pill);border:2px solid var(--md-accent)")
+                                style=format!("{a}position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:var(--md-r-pill);border:1px solid var(--md-blue)")
                               ></span>
                             </>
-                          }
-                            .into_any(),
-                          // 声呐波纹：圆点向外发出一圈 box-shadow 波纹。
-                          "sonar" => view! {
-                            <span
-                              data-motion-box
-                              data-animate
-                              data-animation=demo.animation
-                              style=format!("{a}width:40px;height:40px;border-radius:var(--md-r-pill);background:var(--md-blue)")
-                            ></span>
                           }
                             .into_any(),
                           // 波形流动：虚线沿正弦路径流动。

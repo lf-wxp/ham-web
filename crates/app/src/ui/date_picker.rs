@@ -74,6 +74,11 @@ fn shift_month((y, m): (i32, u32), delta: i64) -> (i32, u32) {
 
 /// 单元格类名。
 fn day_class(selected: bool, is_today: bool) -> String {
+  // 现代风：几何与三种状态（今天 / 选中 / 普通）全交给 `.md-day`，
+  // 状态只认 `aria-current="date"` 与 `aria-pressed`，不在 Rust 里拼颜色类。
+  if crate::kit::is_modern_at_mount() {
+    return cn(&["md-day"]);
+  }
   cn(&[
     "flex size-8 items-center justify-center border-2 text-xs tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-ring",
     if selected {
@@ -111,6 +116,8 @@ pub fn DatePicker(
 ) -> impl IntoView {
   let open = RwSignal::new(false);
   let mounted = crate::presence::use_presence(open).visible;
+  let modern = crate::kit::is_modern_at_mount();
+  let nav_class = if modern { "md-cal-nav" } else { NAV_BTN };
   crate::focus::use_escape_close(open);
   // 面板引用：既作 `node_ref`，也给「焦点移出容器就关闭」的判定用
   // （见 `popover::close_on_focus_out`）。
@@ -139,28 +146,38 @@ pub fn DatePicker(
       let lead = leading_blanks(y, m);
       let dim = days_in_month(y, m);
 
+      // 42 格按「上月末 + 当月 + 下月初」排满：设计板的日历会把邻月的日子画成
+      // 淡出格（可点，点了直接选那天），而不是留空。`data-out` 只用于视觉降级。
       let cells = (0..CALENDAR_CELLS)
         .map(|i| {
-          if i < lead || i >= lead + dim {
-            return view! { <div></div> }.into_any();
-          }
-          let d = i - lead + 1;
-          let is_sel = sel == Some((y, m, d));
-          let is_today = today_ymd == (y, m, d);
-          let label = intl::day_label(y, m, d);
+          let (cy, cm, cd, out) = if i < lead {
+            let (py, pm) = shift_month((y, m), -1);
+            (py, pm, days_in_month(py, pm) - (lead - 1 - i), true)
+          } else if i >= lead + dim {
+            let (ny, nm) = shift_month((y, m), 1);
+            (ny, nm, i - lead - dim + 1, true)
+          } else {
+            (y, m, i - lead + 1, false)
+          };
+          let is_sel = sel == Some((cy, cm, cd));
+          let is_today = today_ymd == (cy, cm, cd);
+          let label = intl::day_label(cy, cm, cd);
+          let base = day_class(is_sel, is_today);
+          let faded = if out && !modern { "opacity-40" } else { "" };
           view! {
             <button
               type="button"
               aria-label=label
               aria-pressed=is_sel.to_string()
               aria-current=is_today.then_some("date")
-              class=day_class(is_sel, is_today)
+              data-out=(out && modern).then_some("true")
+              class=cn(&[&base, faded])
               on:click=move |_| {
-                on_change.run(format!("{y:04}-{m:02}-{d:02}"));
+                on_change.run(format!("{cy:04}-{cm:02}-{cd:02}"));
                 open.set(false);
               }
             >
-              {d}
+              {cd}
             </button>
           }
           .into_any()
@@ -178,7 +195,7 @@ pub fn DatePicker(
           inert=inert
           aria-hidden=hidden
           data-slot="date-picker"
-          class=popover::panel_class("w-[18.5rem] p-2")
+          class=popover::panel_class("w-[18.5rem] p-1.5")
           style=move || panel_style.get()
           node_ref=panel_ref
           on:focusout=popover::close_on_focus_out(open, panel_ref)
@@ -187,19 +204,25 @@ pub fn DatePicker(
             <button
               type="button"
               aria-label=move || t("common.previous-month")
-              class=NAV_BTN
+              class=nav_class
               on:click=move |_| view_ym.update(|ym| *ym = shift_month(*ym, -1))
             >
-              <Icon kind=IconKind::ChevronLeft class="size-6" />
+              <Icon
+                kind=IconKind::ChevronLeft
+                class=if modern { "md-cal-nav-icon" } else { "size-6" }
+              />
             </button>
             <div class=if crate::kit::is_modern_at_mount() { "md-picker-title" } else { "pxl-title text-xs" } data-slot="date-picker-title">{title}</div>
             <button
               type="button"
               aria-label=move || t("common.next-month")
-              class=NAV_BTN
+              class=nav_class
               on:click=move |_| view_ym.update(|ym| *ym = shift_month(*ym, 1))
             >
-              <Icon kind=IconKind::ChevronRight class="size-6" />
+              <Icon
+                kind=IconKind::ChevronRight
+                class=if modern { "md-cal-nav-icon" } else { "size-6" }
+              />
             </button>
           </div>
           <div class="mt-1 grid grid-cols-7 gap-0.5">
@@ -207,9 +230,11 @@ pub fn DatePicker(
               .into_iter()
               .map(|w| {
                 view! {
-                  <div class="flex h-6 items-center justify-center text-xs text-muted-foreground">
-                    {w}
-                  </div>
+                  <div class=if modern {
+                    "md-cal-week"
+                  } else {
+                    "flex h-6 items-center justify-center text-xs text-muted-foreground"
+                  }>{w}</div>
                 }
               })
               .collect_view()}

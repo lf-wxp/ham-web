@@ -178,6 +178,7 @@
   "learning.contest-rookie": "Contest Rookie",
   "learning.logged-10-contest-qsos": "Logged 10 contest QSOs",
   "learning.first-contact": "First Contact",
+  "learning.filter-groups": "Filter by group",
   "learning.passed-your-first-mock": "Passed your first mock exam",
   "learning.correct-with-percent": {
     "one": "{} / {} correct ({}%)",

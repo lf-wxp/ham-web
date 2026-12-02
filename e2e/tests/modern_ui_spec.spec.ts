@@ -48,13 +48,13 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   );
   expect(highlighted).toBe(1);
 
-  // 通用组件：组件索引 6 族 + 6 个子标签；两个像素风专属子标签用现代等价物对齐。
+  // 通用组件：组件索引 6 族 + 10 个子标签；两个像素风专属子标签用现代等价物对齐。
   await topTab(page, "通用组件").click();
   const components = page.locator('[data-spec-panel="components"]');
-  await expect(components.getByRole("tab")).toHaveCount(6);
+  await expect(components.getByRole("tab")).toHaveCount(10);
   await expect(items(page, "components", "component-families")).toHaveCount(6);
   // 清除按钮 hover 不该出现任何背景块（输入框可能被自动填充染成浅黄）。
-  await components.getByRole("tab", { name: "基础控件" }).click();
+  await components.getByRole("tab", { name: "基础组件·表单输入" }).click();
   await page.locator("#design-search").fill("franciscowu");
   const clear = page.locator('[class*="md-input-clear"]').first();
   await expect(clear).toBeVisible();
@@ -71,6 +71,60 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   const clearHover = await readClear();
   expect(clearHover.bg, "清除按钮 hover 时不应出现背景块").toBe("rgba(0, 0, 0, 0)");
   expect(clearHover.color, "hover 仍应有图标颜色反馈").not.toBe(clearNormal.color);
+
+  // 新设计有、旧实现没有的组件：Chip 的点 / 计数 / 可关闭标签、半选、单位附加、文件行。
+  await expect(page.locator(".md-chip-count").first()).toBeVisible();
+  await expect(page.locator(".md-chip-tag .md-chip-x").first()).toBeVisible();
+  await expect(page.locator('.md-check[aria-checked="mixed"]').first()).toBeVisible();
+  await expect(page.locator(".md-input-addon").first()).toBeVisible();
+  // 单位块与输入框是一个整体：焦点环 / 断开虚线都画在整组上（包住单位块），输入段不再画第二道。
+  const unitGroup = page.locator(".md-input-group");
+  const addon = page.locator(".md-input-addon");
+  const addonBorderBefore = await addon.evaluate((el) => getComputedStyle(el).borderTopColor);
+  await page.locator("#design-freq").focus();
+  const unitFocus = await unitGroup.evaluate((el) => {
+    const input = el.querySelector("#design-freq") as HTMLElement;
+    return {
+      groupRing: getComputedStyle(el).boxShadow,
+      groupOutline: getComputedStyle(el).outlineStyle,
+      inputRing: getComputedStyle(input).boxShadow,
+      inputOutline: getComputedStyle(input).outlineStyle,
+    };
+  });
+  expect(unitFocus.groupRing, "聚焦环应画在整组上").not.toBe("none");
+  expect(unitFocus.groupOutline, "虚线焦点环应画在整组上").toBe("dashed");
+  expect(unitFocus.inputRing, "组内的输入段不应再画第二道环").toBe("none");
+  expect(unitFocus.inputOutline, "组内的输入段不应再画焦点线").toBe("none");
+  // 描边有 180ms 过渡，轮询等它落定：输入段与单位块同色，且已不是聚焦前的颜色。
+  await expect
+    .poll(async () => {
+      const [inputColor, addonColor] = await unitGroup.evaluate((el) => {
+        const input = el.querySelector("#design-freq") as HTMLElement;
+        const addon = el.querySelector(".md-input-addon") as HTMLElement;
+        return [getComputedStyle(input).borderTopColor, getComputedStyle(addon).borderTopColor];
+      });
+      return addonColor === inputColor && addonColor !== addonBorderBefore;
+    }, { message: "单位块描边应随整组一起转蓝" })
+    .toBe(true);
+  await components.getByRole("tab", { name: "输入补全·选择器" }).click();
+  // 数字步进组与输入框同一套焦点：整组有 2px 蓝环与断开虚线，内层输入不再画第二道。
+  const stepGroup = page.locator(".md-step-group").first();
+  await page.locator("#design-number").focus();
+  const stepFocus = await stepGroup.evaluate((el) => {
+    const input = el.querySelector("#design-number") as HTMLElement;
+    return {
+      groupRing: getComputedStyle(el).boxShadow,
+      groupOutline: getComputedStyle(el).outlineStyle,
+      inputRing: getComputedStyle(input).boxShadow,
+      inputOutline: getComputedStyle(input).outlineStyle,
+    };
+  });
+  expect(stepFocus.groupRing, "步进组聚焦时应有 2px 蓝环").not.toBe("none");
+  expect(stepFocus.groupOutline, "步进组的虚线焦点环应画在整组上").toBe("dashed");
+  expect(stepFocus.inputRing, "组内输入段不应再画环").toBe("none");
+  expect(stepFocus.inputOutline, "组内输入段不应再画焦点线").toBe("none");
+  await expect(page.locator(".md-file-row")).toHaveCount(3);
+  await expect(page.locator('.md-file-row[data-state="error"] button')).toHaveCount(1);
 
   await components.getByRole("tab", { name: "电台面板" }).click();
   await expect(items(page, "components", "radio-items")).toHaveCount(16);
@@ -91,7 +145,7 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   });
   expect(fill.bar, "进度条不应超出轨道").toBeLessThanOrEqual(fill.track + 1);
 
-  await components.getByRole("tab", { name: "弹层与读数" }).click();
+  await components.getByRole("tab", { name: "弹层·反馈·图标" }).click();
   await expect(items(page, "components", "leds")).toHaveCount(4);
 
   // 四档灯要真的分色，ON/OFF 要真的换态：只有 4 个灰点等于这条交互没实现。
@@ -148,12 +202,12 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   ).toBeVisible();
   await expect(page.getByText("display", { exact: true })).toBeVisible();
 
-  // 动效：4 个时长 token + 6 个可重播演示。
+  // 动效：4 个时长 token + 5 个可重播演示。
   await topTab(page, "动效一览").click();
   await expect(items(page, "motion", "motion-tokens")).toHaveCount(4);
-  await expect(items(page, "motion", "motion-demos")).toHaveCount(6);
+  await expect(items(page, "motion", "motion-demos")).toHaveCount(5);
   await expect(page.getByRole("button", { name: "重播此演示" }).first()).toBeVisible();
-  // 6 个演示都要有可见方块，且不能溢出卡片（装饰类的伪元素曾把方块顶出卡片）。
+  // 5 个演示都要有可见方块，且不能溢出卡片（装饰类的伪元素曾把方块顶出卡片）。
   const demoBoxes = await page.locator('[data-spec-list="motion-demos"] > *').evaluateAll((cards) =>
     cards.map((card) => {
       const box = card.querySelector('[data-motion-box]');
@@ -177,7 +231,7 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
       };
     }),
   );
-  expect(demoBoxes).toHaveLength(6);
+  expect(demoBoxes).toHaveLength(5);
   expect(
     demoBoxes.every((d) => d.visible && d.notClipped && d.insideStage && d.insideCard),
     "动效演示方块应完整可见、既不被裁剪也不溢出卡片",
@@ -192,8 +246,7 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
       }),
   );
   expect(animationNames).toEqual([
-    "md-signal-ring",
-    "md-sonar",
+    "md-ping",
     "md-current",
     "md-ring-out",
     "md-fade-in",
@@ -203,7 +256,7 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   // 指针高光要真的跟随指针：移动鼠标后舞台应写入 --mx。
   const spotlightStage = page
     .locator('[data-spec-list="motion-demos"] > *')
-    .nth(4)
+    .nth(3)
     .locator('[data-motion-stage]');
   await spotlightStage.scrollIntoViewIfNeeded();
   const stageBox = await spotlightStage.boundingBox();
@@ -214,7 +267,7 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   expect(mx, "指针高光应跟随指针位置").not.toBe("");
 
   // 重播必须重启真实动画：取一直循环的波形演示，点击后时间轴应回到起点。
-  const waveCard = page.locator('[data-spec-list="motion-demos"] > *').nth(2);
+  const waveCard = page.locator('[data-spec-list="motion-demos"] > *').nth(1);
   const wavePath = waveCard.locator('[data-animate]').first();
   await expect
     .poll(() => wavePath.evaluate((el) => el.getAnimations()[0]?.currentTime ?? 0))

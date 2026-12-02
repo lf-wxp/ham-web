@@ -43,6 +43,7 @@ pub fn FileDropZone(
   let id = id.unwrap_or_else(|| unique_id("file-drop"));
   let aria_label = title.clone();
   let drag_over = RwSignal::new(false);
+  let modern = crate::kit::is_modern_at_mount();
 
   let submit = move |file: File| {
     if disabled.get_untracked() {
@@ -52,6 +53,16 @@ pub fn FileDropZone(
   };
 
   let zone_class = move || {
+    if modern {
+      // 现代风：几何与状态全在 `.md-drop`（1px 虚线 + 10px 圆角 + 表面 2 档灰），
+      // 拖入态由 `data-drag-over` 驱动，不再拼像素风的描边工具类。
+      return if disabled.get() {
+        "md-drop cursor-not-allowed opacity-50"
+      } else {
+        "md-drop cursor-pointer"
+      }
+      .to_owned();
+    }
     let state = if disabled.get() {
       "opacity-50 cursor-not-allowed"
     } else {
@@ -72,6 +83,7 @@ pub fn FileDropZone(
       <label
         for=id.clone()
         class=zone_class
+        data-drag-over=move || drag_over.get().then_some("")
         on:dragover=move |e: DragEvent| e.prevent_default()
         on:dragenter=move |e: DragEvent| {
           e.prevent_default();

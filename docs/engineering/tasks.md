@@ -53,10 +53,13 @@
 | `cargo make rtty-sample` / `rtty-decode` / `rtty-test` | 同上，RTTY |
 | `cargo make olivia-sample` / `olivia-decode` / `olivia-test` / `olivia-xcheck` | 同上，Olivia（`xcheck` 与独立参考实现双向对拍） |
 | `cargo make dominoex-sample` / `dominoex-decode` / `dominoex-test` / `dominoex-xcheck` | 同上，DominoEX |
-| `cargo make mfsk-sample` / `mfsk-decode` / `mfsk-test` / `mfsk-xcheck` | 同上，MFSK（`CENTER` 指定中心频率，缺省自动检测；`mfsk-xcheck` 与 fldigi 上游代码逐位对拍，需 `FLDIGI_SRC` 与 C++ 编译器） |
+| `cargo make mfsk-sample` / `mfsk-decode` / `mfsk-test` / `mfsk-xcheck` | 同上，MFSK（`CENTER` 指定中心频率，缺省自动检测；`mfsk-xcheck` 与 fldigi 上游代码逐位对拍，需 C++ 编译器） |
 | `cargo make mfsk-picture-sample` / `mfsk-picture-decode` / `mfsk-picture-test` | 同上，MFSK **图片模式**：`W` / `H` / `KIND`（`color` / `gray`）/ `PATTERN`（`bands` / `ramp`）/ `SPP` 可选；样本旁边写同名 `.rgb` 原图，解码时自动比对并报平均 / 最大误差 |
 | `cargo make thor-sample` / `thor-decode` / `thor-test` / `thor-xcheck` | 同上，THOR（含二次信道 ID 信标；`thor-xcheck` 同 `mfsk-xcheck`） |
 | `cargo make thor-picture-sample` / `thor-picture-decode` / `thor-picture-test` | 同上，THOR **图片模式**（尺寸只能取 fldigi 的六档：59×74 / 120×150 / 240×300 / 160×120 / 320×240 / 640×480） |
+| `cargo make fldigi-src` | 按 `FLDIGI_REV` 固定的提交拉取 w1hkj/fldigi 到 `FLDIGI_SRC`（默认 `tmp/fldigi-src`），供 `mfsk-xcheck` / `thor-xcheck` 编译上游代码；已是该版本则跳过，版本不符报错（`FLDIGI_ALLOW_ANY_REV=1` 放行自带源码）；两个 xcheck 任务带 `REQUIRE_REAL_INPUTS=1`，缺源码即失败 |
+| `cargo make fldigi-recordings` / `thor-real-test` | 生成 MFSK / THOR 真实录音用例所需的 fldigi 录音：按 `FLDIGI_WEB_REV` 固定的提交拉取 fldigi-web（`FLDIGI_WEB`，默认 `tmp/fldigi-web`）并用它的原版发端生成到 `REAL_RECORDINGS_DIR`（默认 `tmp/real-recordings`；已有产物跳过，`FORCE=1` 重生成，需 node 与网络）；`thor-real-test` 备好录音后跑 `real_recordings`（带 `REQUIRE_REAL_INPUTS=1`，缺录音即失败） |
+| `cargo make mfsk-real-recordings` / `mfsk-real-test` | 下载并转换 G4WNC 的 3 个 MFSK 样本到 `REAL_RECORDINGS_DIR`（MP3 转 8 kHz WAV，需要 ffmpeg）；`mfsk-real-test` 先备好 fldigi 与 G4WNC 两批录音再跑 `real_recordings`（带 `REQUIRE_REAL_INPUTS=1`），缺 gMFSK 官方样本（该站点已取不到）时跳过 gmfsk 两条 |
 | `cargo make navtex-sample` / `navtex-decode` / `navtex-test` | 同上，NAVTEX |
 | `cargo make lrpt-sample` / `lrpt-decode` / `lrpt-test` | 同上，LRPT |
 | `cargo make psk31-sample` | 生成 PSK31 测试样本 WAV（供手动测试 `/psk-decode`） |

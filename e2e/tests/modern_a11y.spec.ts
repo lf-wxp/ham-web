@@ -95,7 +95,7 @@ test("打开态表面：调谐台 / 确认弹层 / 移动端菜单零违规", as
   await page.getByRole("textbox").first().fill("临时组");
   await page.getByRole("button", { name: "新建分组" }).first().click();
   await page.getByRole("button", { name: "删除该分组" }).first().click();
-  await expect(page.locator(".md-modal-panel")).toBeVisible();
+  await expect(page.locator(".md-dialog-panel")).toBeVisible();
   await settle(page);
   await expectClean(page);
   await page.keyboard.press("Escape");
@@ -132,14 +132,14 @@ test("打开态表面：设置 / 搜索 / 快捷键帮助 / 练习设置 / 答�
   // 这一次按键直接落空，后面的断言只能等超时。设置按钮就在同一个页面上，等它即等挂载。
   await expect(page.locator('button[aria-label="设置"]').first()).toBeVisible();
   await page.keyboard.press("?");
-  await expect(page.locator(".md-modal-panel")).toHaveCount(1);
+  await expect(page.locator(".md-dialog-panel")).toHaveCount(1);
   await settle(page);
   await expectClean(page);
   await page.keyboard.press("Escape");
 
   // 练习设置
   await page.locator('button[aria-label="设置"]').first().click();
-  await expect(page.locator(".md-modal-panel")).toHaveCount(1);
+  await expect(page.locator(".md-dialog-panel")).toHaveCount(1);
   await settle(page);
   await expectClean(page);
   await page.keyboard.press("Escape");
@@ -431,7 +431,7 @@ test("现代风 · 设计规范页：七个标签零 a11y 违规", async ({ page
 
     // 通用组件下面还有五个子标签，同样是切到才挂载。
     if (name === "通用组件") {
-      for (const sub of ["进阶表单", "数据与导航", "弹层与读数", "占位与状态"]) {
+      for (const sub of ["输入补全·选择器", "表格·布局·容器", "侧边导航·悬浮入口", "只读展示·数据形态", "弹层·反馈·图标", "组件与状态矩阵", "外壳与命令面板", "占位与状态"]) {
         await page.getByRole("tab", { name: sub, exact: true }).click();
         await settle(page);
         await expectClean(page);

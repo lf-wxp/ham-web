@@ -57,7 +57,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   inset-inline-end: 0;
   inset-block-start: 0;
   inset-block-end: 0;
-  width: 10px;
+  width: 6px;
   z-index: var(--md-z-bar);
   pointer-events: none;
   display: none;
@@ -66,7 +66,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 .md-scrollbar-thumb {
   position: absolute;
   inset-inline-end: 0;
-  width: 10px;
+  width: 6px;
   height: 48px;
   border-radius: var(--md-r-pill);
   background-color: var(--md-border-strong);
@@ -121,15 +121,16 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     font-family: var(--md-font);
     font-size: var(--md-text-base);
     /* 实心 + 墨线：海报式版面靠明确的边界分栏，不靠半透明磨砂。
-       滚动时文字从实心底上滑过，读数与标题不会与背后的内容叠在一起。 */
-    border-bottom: 1px solid var(--md-rule);
-    background-color: var(--md-bg);
+       底色取 `--md-surface`（设计板 `.s9-frame` 的 `--surface`），比页底的 `--md-bg` 亮一档：
+       顶栏是一条常驻工具带，不是页面正文的一部分，滚动时文字从实心底上滑过。 */
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface);
   }
 
   .md-nav-inner {
     display: flex;
     align-items: center;
-    gap: var(--md-space-6);
+    gap: 18px;
     max-width: var(--md-page-max);
     margin-inline: auto;
     padding-inline: var(--md-page-pad);
@@ -140,35 +141,23 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--md-space-2-5);
+    /* 设计板 `s9-frame`：品牌 14/900，与导航同一条基线。 */
+    gap: 8px;
     font-family: var(--md-font-display);
-    font-size: var(--md-text-lede);
-    font-weight: 760;
+    font-size: 14px;
+    font-weight: 900;
     letter-spacing: 0;
     color: var(--md-fg);
     white-space: nowrap;
   }
 
-  /* 站标：与像素风 `.brand-mark` 同一个用意（文字左边一枚可识别的记号），形态走现代风：
-     圆角方块 + 线性卫星图标，不搬像素风的墨框与硬投影。
-     底色用「前景实心 + 底色反白」（与 `.md-page-btn[data-current]` 同一套取值），明暗两套
-     自动换向；**不占品牌橙** —— 那一档实心色只留给全页唯一的主行动（`docs/ui/decisions.md` §5）。
-     尺寸 26px 是窄屏（320px + 英语品牌字）量出来的上限：再大就会顶掉顶栏右侧的内距。 */
+  /* 站标：设计板 `F.brand` 的同心环 + 双侧弧线（信号辐射）。透明底、纯线条，
+     22px 下仍能看出「接收中的电台」；**不占品牌橙实心块** —— 那一档只留给全页唯一的主行动。 */
   .md-brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-fg);
-    color: var(--md-bg);
-  }
-
-  .md-brand-mark-icon {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
   }
 
   /* 320–359 的窄屏：品牌文字收掉，只留站标。
@@ -188,7 +177,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-nav-list {
     display: none;
     align-items: center;
-    gap: var(--md-space-0-5);
+    /* 设计板 `s9-frame`：16px 间距的下划线导航。 */
+    gap: 16px;
   }
 
   /* 导航从 768 起回到顶栏：平板竖屏（768×1024）用底部 dock 是「把手机界面放大」，
@@ -209,93 +199,168 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
   }
 
+  /* 设计板 `s9-frame`：12px 下划线导航。当前页转正文色 + 底部 2px 品牌色短线。 */
   .md-nav-link {
-    position: relative;
     display: inline-flex;
     align-items: center;
-    /* 不在 34px 的固定高度里放可能折行的文字：一旦折行会被裁掉半行。 */
+    /* 不在固定高度里放可能折行的文字：一旦折行会被裁掉半行。 */
     white-space: nowrap;
-    height: 34px;
-    padding-inline: var(--md-space-3);
-    border-radius: var(--md-r-sm);
-    font-size: 14px;
-    letter-spacing: 0.01em;
+    padding: 0 0 3px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font-size: var(--md-text-xs);
+    letter-spacing: 0;
     color: var(--md-fg-muted);
     transition:
       background-color var(--md-dur-fast) var(--md-ease),
+      border-bottom-color var(--md-dur-fast) var(--md-ease),
       color var(--md-dur-fast) var(--md-ease);
   }
 
   .md-nav-link:hover {
-    background-color: var(--md-surface-2);
-    color: var(--md-accent-ink);
+    color: var(--md-fg);
   }
 
-  /* 当前页：底部一根 2px 的品牌色短线，比整块底色更「编辑排版」。
-     文字也用行动色（`--md-accent-ink`，AA 达标），顶栏是三处常驻导航之一，
-     只靠一根细线标位置太弱；图标 / 下划线 / 文字同色，一眼可辨「我在哪」。 */
-  .md-nav-link[aria-current="page"] {
-    color: var(--md-accent-ink);
-    font-weight: 600;
-  }
-
-  .md-nav-link[aria-current="page"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: 12px;
-    inset-block-end: 0;
-    height: 2px;
-    background: var(--md-accent);
-  }
-
-  /* 「更多」是开关不是链接：面板开着时触发器必须自己说明这件事。
-     原来只有 `anchor-name`（定位用），面板一开，触发器与「首页 / 练习」长得完全一样；
-     dock 里的同款入口早就有这套记号（见 `.md-dock-item[aria-expanded="true"]`），
-     这里对齐它：浅橙底 + 行动色文字，不加下划线（下划线是「当前页」的记号，别混）。 */
-  .md-nav-link.md-menu-anchor[aria-expanded="true"] {
-    background-color: var(--md-accent-wash);
-    color: var(--md-accent-ink);
+  .md-nav-link[aria-current="page"],
+  .md-nav-link[data-current="true"] {
+    color: var(--md-fg);
+    font-weight: 500;
+    border-bottom-color: var(--md-accent);
   }
 
   .md-nav-actions {
     display: flex;
     align-items: center;
-    gap: var(--md-space-1-5);
+    /* 设计板 `s9-frame`：右端操作区 ⌘K / 搜索 / 设置，8px 间距。 */
+    gap: 8px;
     margin-inline-start: auto;
   }
 
-  .md-text-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 34px;
-    padding-inline: var(--md-space-3);
-    border-radius: var(--md-r-pill);
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--md-fg-muted);
-    font-family: inherit;
-    font-size: var(--md-text-sm);
-    cursor: pointer;
-    transition:
-      background-color var(--md-dur-fast) var(--md-ease),
-      color var(--md-dur-fast) var(--md-ease),
-      border-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-text-btn:hover {
-    background-color: var(--md-accent-wash);
-    color: var(--md-accent-ink);
-  }
-
-  /* ---------- 按钮 ---------- */
-  .md-btn {
+  /* 键帽（⌘K）：等宽小字的按键提示，点击打开调谐台。 */
+  .md-key {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--md-space-2);
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--md-r-xs);
+    background: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-key:hover {
+    border-color: var(--md-accent);
+    color: var(--md-accent-ink);
+  }
+
+  /* 搜索：28px 图标按钮，只留图形，文字标签交给 `aria-label`。 */
+  .md-frame-search {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-r-sm);
+    background: transparent;
+    color: var(--md-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-frame-search:hover {
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+    color: var(--md-accent-ink);
+  }
+
+  .md-frame-search svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* 设置：32px 图标按钮。悬停转行动色并转 45°（齿轮语义，见 `docs/ui/modern.md` §4.5）。 */
+  .md-frame-gear {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--md-fg-muted);
+    cursor: pointer;
+    transition:
+      color var(--md-dur-fast) var(--md-ease),
+      transform var(--md-dur) var(--md-ease);
+  }
+
+  .md-frame-gear:hover {
+    color: var(--md-accent-ink);
+    transform: rotate(45deg);
+  }
+
+  .md-frame-gear svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* 「更多」是开关不是链接：面板开着时触发器必须自己说明这件事（面板定位见 `05-menu.css`）。 */
+  .md-frame-more-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .md-frame-more-chevron {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-frame-more-trigger[aria-expanded="true"] {
+    color: var(--md-fg);
+    border-bottom-color: var(--md-accent);
+  }
+
+  .md-frame-more-trigger[aria-expanded="true"] .md-frame-more-chevron {
+    transform: rotate(180deg);
+    color: var(--md-accent-ink);
+  }
+
+  /* 手机宽度：整条导航退场，顶栏只留品牌 + 搜索 + 设置（设计板 §4.7 的移动端分工）。
+     全站目录只由底部 dock 最右那枚「更多」打开 —— 两个入口各管一件事，不在窄屏叠两份「更多」。 */
+  @media (width < 640px) {
+    .md-key {
+      display: none;
+    }
+  }
+
+  /* ---------- 按钮 ---------- */
+  /* 设计板 `kitbase` 的按钮语言：40 高、8px 圆角、左端 3px 发射刻度条、
+     右端单线箭头（`data-arrow` 打开）；悬停上抬 2px + 橙描边辉光，按下回压 2px。
+     变体的差别由**填充**表达：实心橙只给唯一的主动作，其余是描边 / 幽灵。 */
+  .md-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-2-5);
     height: var(--md-control-h);
-    padding-inline: var(--md-space-4);
-    border-radius: var(--md-r-pill);
+    padding-inline: var(--md-space-4) var(--md-space-3-5);
+    border-radius: var(--md-r-ctl);
     border: 1px solid transparent;
     font-family: inherit;
     font-size: var(--md-text-sm);
@@ -305,79 +370,168 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     cursor: pointer;
     transition:
       background-color var(--md-dur) var(--md-ease),
+      border-color var(--md-dur) var(--md-ease),
       box-shadow var(--md-dur) var(--md-ease),
-      transform var(--md-dur) var(--md-ease),
-      border-color var(--md-dur) var(--md-ease);
+      transform var(--md-dur-fast) var(--md-ease);
   }
 
-  /* 禁用：半透明 + 禁止光标 + 去掉投影。
+  /* 刻度条：纯装饰，不参与布局；禁用 / 幽灵 / 纯文字按钮上隐藏（见下）。 */
+  .md-btn::before {
+    content: "";
+    position: absolute;
+    inset-block: 10px;
+    inset-inline-start: 5px;
+    width: 3px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-border-strong);
+    transition:
+      background-color var(--md-dur) var(--md-ease),
+      opacity var(--md-dur) var(--md-ease);
+    pointer-events: none;
+  }
+
+  /* 单线箭头：只有显式 `data-arrow` 的按钮才有（457 个调用点里长标签很多，
+     默认加箭头会把窄屏的按钮撑宽）。掩码画在当前色上，随变体自动换色。 */
+  .md-btn[data-arrow]::after {
+    content: "";
+    width: 20px;
+    height: 20px;
+    flex: none;
+    background-color: currentColor;
+    opacity: 0.7;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+    transition:
+      transform var(--md-dur) var(--md-ease),
+      opacity var(--md-dur) var(--md-ease);
+  }
+
+  .md-btn[data-arrow]:hover:not(:disabled)::after {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+
+  /* 箭头只在显式 `data-arrow` 的按钮上画（Rust 侧 `arrow=true` 才输出该属性）。
+     带图标的按钮不要同时开 `arrow`：图标 + 箭头会重。这里不写 `:has()` 自动隐藏 ——
+     `:has()` 不能决定版式，而且不支持它的浏览器（Firefox < 121）会画出箭头把按钮撑宽。 */
+  /* 主按钮左侧的 7px TX 指示灯（设计板 `tx:1`）：实心小圆点，悬停放大并点辉光。 */
+  .md-tx-lamp {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: var(--md-r-pill);
+    background-color: currentColor;
+    opacity: 0.9;
+    transition:
+      transform var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease);
+  }
+
+  .md-btn-accent:hover:not(:disabled) .md-tx-lamp {
+    transform: scale(1.35);
+    box-shadow: var(--md-shadow-accent);
+  }
+
+  /* 加载中：右侧箭头让位给已有的转圈（`Button` 在正文里渲染 spinner），
+     避免「一个按钮两个等待符号」。 */
+  .md-btn[aria-busy="true"]::after {
+    display: none;
+  }
+
+  /* 禁用：半透明 + 去饱和 + 禁止光标 + 去掉投影。
      以前 `.md-btn` 完全没有禁用态：备份页里不可用的「写入远端」与旁边可用的「导出备份」截图逐字节相同，
      主按钮还会在悬停时扫光、上抬、投影加深 —— 看起来可点、点了没反应。
      悬停 / 按下的变化已用 `:not(:disabled)` 排除；这里的 `box-shadow: none` 压过 accent 的橙色投影
      （`:disabled` 的特异性高于单个类）。 */
   .md-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
+    filter: saturate(0.4);
     cursor: not-allowed;
     box-shadow: none;
+    transform: none;
   }
 
-  /* 主行动：品牌橙 + 同色投影，是一屏里唯一的高饱和实心块（阶梯第 1 级）。 */
+  /* 焦点：2px 断开虚线蓝环，是设计板里全部控件的统一焦点语言。 */
+  .md-btn:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* 主行动：品牌橙实心 + 8px 辉光，是一屏里唯一的高饱和实心块（阶梯第 1 级）。 */
   .md-btn-accent {
     background-color: var(--md-accent);
+    border-color: var(--md-accent);
     color: var(--md-accent-fg);
+    font-weight: 700;
     box-shadow: var(--md-shadow-accent);
+  }
+
+  .md-btn-accent::before {
+    background-color: var(--md-accent-fg);
+    opacity: 0.38;
   }
 
   .md-btn-accent:hover:not(:disabled) {
     transform: translateY(-2px);
-    background-color: color-mix(in srgb, var(--md-accent) 88%, #000);
-    box-shadow: 0 16px 38px -14px color-mix(in srgb, var(--md-accent) 70%, transparent);
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
   }
 
+  /* 按压缩放全站统一在 `08-motion.css`；这里只补「按下去收掉辉光」。 */
   .md-btn-accent:active:not(:disabled) {
-    transform: translateY(0);
+    box-shadow: none;
   }
 
-  /* 次行动：描边胶囊。悬停向主色靠一档（橙线 + 橙字 + 极浅橙底）但不做实心，
-     —— 「主 / 次」的差别由**填充**表达，不靠灰度。 */
+  /* 次行动（安静面）：表面 2 档灰 + 强描边。悬停抬起并转橙描边，但不做实心 ——
+     「主 / 次」的差别由**填充**表达，不靠灰度。 */
   .md-btn-quiet {
-    background-color: transparent;
+    background-color: var(--md-surface-2);
     border-color: var(--md-border-strong);
     color: var(--md-fg);
   }
 
   .md-btn-quiet:hover:not(:disabled) {
-    background-color: var(--md-accent-wash);
-    border-color: var(--md-accent-line);
+    background-color: var(--md-surface-2);
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+    transform: translateY(-2px);
+  }
+
+  /* 线框（Outline，`md-btn-line`）：橙描边 + 橙字，浅底。 */
+  .md-btn-line {
+    background-color: var(--md-surface);
+    border-color: var(--md-accent);
+    color: var(--md-accent-ink);
+  }
+
+  .md-btn-line:hover:not(:disabled) {
+    background-color: var(--md-surface);
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+    transform: translateY(-2px);
+  }
+
+  /* 幽灵：无底无框，只剩文字与刻度条；悬停才出现橙描边。 */
+  .md-btn-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--md-fg);
+  }
+
+  .md-btn-ghost::before {
+    background-color: transparent;
+  }
+
+  .md-btn-ghost:hover:not(:disabled) {
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
     color: var(--md-accent-ink);
     transform: translateY(-2px);
   }
 
-  .md-btn-outline {
-    background-color: var(--md-surface);
-    border-color: var(--md-border-strong);
-    color: var(--md-fg);
-  }
-
-  .md-btn-outline:hover:not(:disabled) {
-    background-color: var(--md-accent-wash);
-    border-color: var(--md-accent-line);
-    color: var(--md-accent-ink);
-  }
-
-  .md-btn-ghost {
-    background-color: transparent;
-    color: var(--md-fg-muted);
-  }
-
-  .md-btn-ghost:hover:not(:disabled) {
-    background-color: var(--md-accent-wash);
-    color: var(--md-accent-ink);
-  }
-
   .md-btn-lg {
-    height: 52px;
-    padding-inline: 26px;
+    height: 48px;
+    padding-inline: 22px;
     font-size: var(--md-text-md);
   }
 
@@ -606,7 +760,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   [data-offscreen] .md-sat,
   [data-offscreen] .md-eme,
   [data-offscreen] .md-moon-disc,
-  [data-offscreen] .md-feature-accent {
+  [data-offscreen] .md-feature-accent,
+  [data-offscreen] .md-bar-cell {
     animation-play-state: paused;
   }
 
@@ -1503,7 +1658,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   .md-link-row:focus-visible {
-    outline: 2px solid var(--md-ring);
+    outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
   }
 
@@ -1678,40 +1833,41 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* ---------- 入口面板 ---------- */
+  /* 抽屉：设计板 `.s9-drawer` —— 右侧 420px 平直面板（无圆角）、左侧一条强描边；
+     遮罩是 scrim + 24px 蓝色网格，不用毛玻璃。 */
   .md-sheet {
     position: fixed;
     inset: 0;
     z-index: 60;
     display: flex;
     justify-content: flex-end;
-    background-color: rgb(12 14 18 / 0.42);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+    background-color: var(--md-scrim);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--md-blue) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--md-blue) 8%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    /* 遮罩与面板一起入场：只让 panel 位移、遮罩直接出现时，打开的第一帧像「闪了一下黑」。 */
+    animation: md-fade-in var(--md-dur) var(--md-ease-out);
   }
 
   .md-sheet-panel {
     font-family: var(--md-font);
     font-size: var(--md-text-base);
+    /* 关闭键是 `absolute top-3 right-3`：定位上下文必须落在面板上，
+       而不是外层铺满视口的 `.md-sheet`，否则面板形态一变关闭键就会跑到视口角上。 */
+    position: relative;
     display: flex;
     flex-direction: column;
     width: min(420px, 100%);
+    height: 100%;
     max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-inline-start: 1px solid var(--md-border-strong);
     background-color: var(--md-surface);
-    border-start-start-radius: var(--md-r-xl);
-    border-end-start-radius: var(--md-r-xl);
     box-shadow: var(--md-shadow-3);
+    --md-sheet-enter: 32px;
     animation: md-sheet-in var(--md-dur) var(--md-ease-out);
-  }
-
-  @keyframes md-sheet-in {
-    from {
-      transform: translateX(28px);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
   }
 
   .md-sheet-head {
@@ -1719,14 +1875,14 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     align-items: center;
     justify-content: space-between;
     gap: var(--md-space-3);
-    padding: var(--md-space-4) var(--md-space-5);
+    padding: 20px 20px 12px;
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-sheet-body {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 8px 12px 24px;
+    padding: 4px 20px 20px;
   }
 
   /* 面板 / 抽屉里的分组小标题：等宽大写已经是「标签」的语气，再用行动色当分隔层
@@ -1737,37 +1893,133 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--md-accent-ink);
+    /* 设计板抽屉的分组标题是「刻度标签」：等宽大写 + 次要文字色，不抢行动橙。 */
+    color: var(--md-fg-muted);
   }
 
-  /* 焦点：实线环 + 2px offset（像素风是 2px 虚线，两种语言各自成立）。
+  /* 焦点：2px 断开虚线蓝环 + 2px offset，与设计板 `a11y-and-targets.css` 的
+     全局 `:focus-visible` 同一条规则。输入类控件额外叠蓝描边 + 2px 半透明蓝环
+     （见 `.md-input` / `.md-textarea` / `.md-step-group`）。
      Portal 出来的表面（弹层 / 调谐台 / 抽屉 / dock / 气泡 / 固定条）不在 `.md-root`
-     子树里，必须逐个列出 —— 漏一个，键盘用户在那个表面里看到的就还是像素虚线环。 */
+     子树里，必须逐个列出。 */
   .md-root :focus-visible,
   .md-sheet :focus-visible,
   .md-nav :focus-visible,
   .md-drawer-fab:focus-visible,
-  .md-modal-panel :focus-visible,
   .md-sheet-panel :focus-visible,
+  .md-dialog-panel :focus-visible,
   .md-palette :focus-visible,
   .md-dock :focus-visible,
   .md-bubble :focus-visible,
   .md-toast :focus-visible,
   .md-bar :focus-visible {
-    outline: 2px solid var(--md-ring);
+    outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
     /* 不写 border-radius：`.md-icon-btn` 是 10px，写死 4px 会让按钮一聚焦就「变方」。
        现代浏览器的 outline 本来就跟随元素自身的圆角。 */
   }
 }
 
-/* 图标按钮：现代风里导航右侧只留图标，文字标签交给 `aria-label`。
-   放在 components 层之外会盖住 `.md-text-btn` 的悬停态，所以补在这里。 */
+/* 拖放上传区（`ui::FileDropZone`）：设计板 `s9-drop` —— 1px 虚线强描边、
+   10px 圆角、表面 2 档灰；悬停转蓝描边，拖入态转橙描边 + 8% 橙底。
+   像素风仍用 `border-2 border-dashed` 工具类，不经过这里。 */
 @layer components {
-  .md-text-btn-icon {
-    width: 36px;
-    padding-inline: 0;
+  .md-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-5);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+    text-align: center;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-drop:hover {
+    border-color: var(--md-blue);
+  }
+
+  .md-drop[data-drag-over] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  /* 隐藏的 file input 用 `sr-only` 留在 Tab 序里：焦点环画在整块区域上（`:focus-within`，
+     不用 `:has`，也就没有缺失时的降级分支）。 */
+  .md-drop:focus-within {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
   }
 }
 
+@layer components {
+  /* 设置抽屉：设计板 `.s9-drawer` 的分组 + 行式布局。 */
+  .md-settings-body {
+    padding: 20px;
+  }
+
+  .md-settings-group {
+    margin-bottom: 22px;
+  }
+
+  .md-settings-group .md-group-title {
+    padding: 0 0 10px;
+  }
+
+  /* 分段 Chip 直接挂在分组标签下方（设计板 `.s9-drawer-group > .s9-row`）：
+     不再套一行「标签 + 控件」，否则同一句话会在抽屉里出现两遍。 */
+  .md-settings-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 2px 4px;
+  }
+
+  .md-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--md-border);
+    font-size: var(--md-text-sm);
+  }
+
+  /* 右下悬浮入口（设计板 `.s9-fab`）：40px 圆形行动色按钮；按钮基类的刻度条 / 箭头
+     在圆形里不成立，这里一起关掉。按压反馈走 `08-motion.css` 的统一缩放。 */
+  .md-fab {
+    width: 40px;
+    height: 40px;
+    /* 40×40 固定圆：父级是 flex 时既不被拉伸也不被压缩，避免变成竖椭圆。 */
+    flex: none;
+    aspect-ratio: 1;
+    max-block-size: 40px;
+    padding: 0;
+    gap: 0;
+    border: 1px solid var(--md-accent);
+    border-radius: 50%;
+    background-color: var(--md-accent);
+    color: var(--md-accent-fg);
+    box-shadow: var(--md-shadow-accent);
+  }
+
+  .md-fab::before,
+  .md-fab::after {
+    display: none;
+  }
+
+  .md-fab:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .md-fab svg {
+    width: 20px;
+    height: 20px;
+  }
+}

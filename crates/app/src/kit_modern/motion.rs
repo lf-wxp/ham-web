@@ -133,13 +133,13 @@ pub fn use_scroll_spy(ids: Vec<&'static str>) -> Signal<Option<&'static str>> {
   active.into()
 }
 
-/// 让 `container` 里带 `data-spy="true"` 的那一项留在可视区内（只滚容器自己，不动窗口）。
+/// 让 `container` 里带 `aria-current="true"` 的那一项（滚动高亮的当前目录项）留在可视区内（只滚容器自己，不动窗口）。
 ///
 /// 不用 `scroll_into_view`：它会连带滚动窗口，读者正在读的正文会被拽走。
 /// 已经完整可见时不动，避免高亮每换一节目录就抖一下。
 pub fn reveal_spy_in(container: &web_sys::HtmlElement) {
   let Some(item) = container
-    .query_selector("[data-spy=\"true\"]")
+    .query_selector("[aria-current=\"true\"]")
     .ok()
     .flatten()
   else {

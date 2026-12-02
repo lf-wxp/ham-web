@@ -368,5 +368,9 @@
   "common.check-this-field": "请检查该输入（格式或范围不对）",
   "common.no-signal": "无读数",
   "common.switch-on": "ON",
-  "common.switch-off": "OFF"
+  "common.switch-off": "OFF",
+  "common.retry": "再试一次",
+  "common.remove": "移除",
+  "common.done-short": "完成",
+  "common.failed-short": "已失败"
 }

@@ -89,10 +89,18 @@
       min-height: 44px;
     }
 
-    .md-text-btn,
-    .md-icon-btn {
+    .md-icon-btn,
+    .md-dialog-close {
       min-width: 44px;
       min-height: 44px;
+    }
+
+    /* 顶栏搜索 / 设置是 28 / 32 的图标按钮：粗指针下直接放大到 44（图标仍居中），
+       不能用伪元素 —— 触控目标判定量的是按钮自身的 rect。 */
+    .md-frame-search,
+    .md-frame-gear {
+      width: 44px;
+      height: 44px;
     }
 
     /* 清除按钮贴着输入框右缘：只放大到 32，再大就把字段的右侧内距吃掉了。 */
@@ -105,6 +113,24 @@
     .md-icon-btn-xs {
       min-width: 32px;
       min-height: 32px;
+    }
+
+    /* 可关闭标签（ChipTag）的关闭键：粗指针下抬到 28（胶囊本体 30 高，再大就顶出边框）。
+       窄屏粗指针下胶囊整颗抬到 44，关闭键同步到 32（见下方 `(width < 900px)` 块）。 */
+    .md-chip-x {
+      width: 28px;
+      height: 28px;
+    }
+
+    .md-toast-close {
+      width: 32px;
+      height: 32px;
+    }
+
+    /* 顶栏 ⌘K 键帽（`md-key`）：20 高的键帽做不了触控目标，粗指针下放大到 44。 */
+    button.md-key {
+      width: 44px;
+      height: 44px;
     }
 
     .md-select-sm {
@@ -238,6 +264,12 @@
       min-height: 44px;
     }
 
+    /* 胶囊抬到 44 后，可关闭标签的关闭键同步放大到 32。 */
+    .md-chip-tag .md-chip-x {
+      width: 32px;
+      height: 32px;
+    }
+
     /* 但**嵌在字段里**的胶囊不抬：目录搜索框 `.md-menu-search` 是 40px 高的字段，
        44 的胶囊会从上下边框各顶出 2px（手机上的「全站搜索」就是这个症状）。
        与字段内的清除按钮、`.md-select-sm` 同一条规矩 —— 贴着字段边缘的控件按字段高度收，
@@ -320,10 +352,11 @@ html[data-ui-style="modern"] .animate-spin {
      ============================================================ */
   .md-input[aria-invalid="true"],
   .md-textarea[aria-invalid="true"],
+  .md-select[aria-invalid="true"],
   .md-root [role="combobox"][aria-invalid="true"],
   .md-root .md-input-sm[aria-invalid="true"] {
+    /* 设计板的错误态只有红描边；底色不再掺红，避免整块输入被染成一格警示色。 */
     border-color: var(--md-danger);
-    background-color: color-mix(in srgb, var(--md-danger) 7%, var(--md-surface-2));
   }
 
   /* 复选框 / 开关 / 单选组：`aria-invalid` 同样是唯一事实来源。单选的属性挂在 `radiogroup` 上
@@ -336,12 +369,14 @@ html[data-ui-style="modern"] .animate-spin {
 
   .md-input[aria-invalid="true"]:hover,
   .md-textarea[aria-invalid="true"]:hover,
+  .md-select[aria-invalid="true"]:hover,
   .md-root [role="combobox"][aria-invalid="true"]:hover {
     border-color: color-mix(in srgb, var(--md-danger) 82%, var(--md-fg));
   }
 
   .md-input[aria-invalid="true"]:focus-visible,
   .md-textarea[aria-invalid="true"]:focus-visible,
+  .md-select[aria-invalid="true"]:focus-visible,
   .md-root [role="combobox"][aria-invalid="true"]:focus-visible {
     outline-color: var(--md-danger);
     border-color: var(--md-danger);
@@ -349,10 +384,6 @@ html[data-ui-style="modern"] .animate-spin {
 
   /* 出错时标签一起转红：只看边框的话，长表单里很难一眼定位是哪一行 */
   /* 纯装饰：没有 `:has()` 时标签保持原色 —— 控件描边与错误行（`.md-field-error`）仍是红的。 */
-  .md-field:has([aria-invalid="true"]) .md-field-label { /* has-ok: 装饰，缺失时标签不转红 */
-    color: var(--md-danger-ink);
-  }
-
   /* 错误行前面加一个 12px 圆形感叹号，颜色与描边同源 */
   .md-field-error {
     display: flex;
@@ -392,4 +423,3 @@ html[data-ui-style="modern"] .animate-spin {
     -moz-appearance: textfield;
   }
 }
-

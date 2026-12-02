@@ -4,6 +4,7 @@
 //! 统计行直接藏掉（窄屏塞不下且信息重复）。
 //! 倒计时在底栏固定放一份：长题 / 看图滚动后，页头（`ModernExamHead`）那份早已滚出视口。
 
+use crate::ui::{Button, Size, Variant};
 use ham_web_core::ExamRule;
 use leptos::portal::Portal;
 use leptos::prelude::*;
@@ -57,47 +58,43 @@ pub fn ModernExamBar(
           }}
         </div>
         <div class="md-bar-actions">
-          <button
-            type="button"
-            class="md-btn md-btn-quiet md-btn-icon-only"
-            disabled=move || prev_disabled.get()
-            aria-label=move || t("exam.previous")
-            on:click=move |_| on_prev.run(())
+          <Button
+            variant=Variant::Secondary
+            size=Size::Icon
+            disabled=Signal::derive(move || prev_disabled.get())
+            aria_label=Signal::derive(move || t("exam.previous"))
+            on_click=Callback::new(move |_| on_prev.run(()))
           >
             <ModernIcon kind=MIcon::ChevronDown class="md-flip" />
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-quiet"
-            aria-pressed=move || is_flagged.get().to_string()
-            on:click=move |_| on_toggle_flag.run(())
+          </Button>
+          <Button
+            variant=Variant::Secondary
+            aria_pressed=Signal::derive(move || is_flagged.get())
+            on_click=Callback::new(move |_| on_toggle_flag.run(()))
           >
             {move || if is_flagged.get() { t("exam.unflag") } else { t("exam.flag") }}
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-outline"
-            on:click=move |_| on_open_card.run(())
+          </Button>
+          <Button
+            variant=Variant::Outline
+            on_click=Callback::new(move |_| on_open_card.run(()))
           >
             {move || t("exam.answer-card")}
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-accent"
-            disabled=move || at_end.get()
-            on:click=move |_| on_next.run(())
+          </Button>
+          <Button
+            variant=Variant::Default
+            disabled=Signal::derive(move || at_end.get())
+            on_click=Callback::new(move |_| on_next.run(()))
           >
             {move || t("exam.next")}
             <ModernIcon kind=MIcon::ArrowRight />
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-danger"
-            disabled=move || finished.get()
-            on:click=move |_| on_submit.run(())
+          </Button>
+          <Button
+            variant=Variant::Destructive
+            disabled=Signal::derive(move || finished.get())
+            on_click=Callback::new(move |_| on_submit.run(()))
           >
             {move || if finished.get() { t("exam.submitted") } else { t("exam.submit") }}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

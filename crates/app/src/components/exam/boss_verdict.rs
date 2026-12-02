@@ -158,7 +158,7 @@ pub fn BossVerdict(
         <Progress
           value=Signal::derive(move || i64::from(result.get().boss_left_percent))
           label=Signal::derive(move || t("rpg.boss-hp"))
-          class="pxl-bar-hp"
+          tone=crate::ui::ProgressTone::Danger
         />
         <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted-foreground">
           <span>{move || tf("rpg.boss-hp-left", &[&result.get().boss_left_percent.to_string()])}</span>

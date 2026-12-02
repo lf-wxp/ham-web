@@ -13,75 +13,85 @@
    调谐台（⌘K Command Palette）
    ============================================================ */
 @layer components {
-  .md-search-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--md-space-2);
-    height: 34px;
-    padding-inline: 10px 8px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-pill);
-    color: var(--md-fg-muted);
-  }
-
-  .md-search-trigger:hover {
-    border-color: var(--md-border-strong);
-    background-color: var(--md-surface-2);
-    color: var(--md-fg);
-  }
-
-  .md-search-trigger-hint {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-3xs);
-    padding: 1px 5px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
-    color: var(--md-fg-muted);
-  }
-
-  @media (width < 900px) {
-    /* 提示键隐掉之后按钮里只剩一个图标，原来为非对称内容留的左右内距（10 / 8）
-       就变成了「图标没落在圆心」：粗指针档把 `.md-text-btn` 撑到 44×44
-       （见文末 `pointer: coarse`），圆形的对称性会把这点偏差放大成看得见的偏左。
-       这里改成与 `.md-text-btn-icon` 同一种方形命中区，让图标落在圆心；
-       宽度取与高度相同的 34，细指针档下也是个正圆。 */
-    .md-search-trigger {
-      width: 34px;
-      padding-inline: 0;
-      justify-content: center;
-    }
-
-    .md-search-trigger-hint {
-      display: none;
-    }
-  }
-
+  /* 命令面板的遮罩：全屏磨砂层 + 居中。z-index 与 `.md-dialog-veil` 同为 70（`--md-z-modal`）。 */
   .md-palette-backdrop {
-    place-items: start center;
-    padding-top: 12vh;
+    position: fixed;
+    inset: 0;
+    z-index: var(--md-z-modal);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background-color: var(--md-scrim);
   }
 
   .md-palette {
-    width: min(720px, 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(720px, calc(100vw - 40px));
+    max-height: calc(100vh - 80px);
     overflow: hidden;
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xl);
-    background-color: color-mix(in srgb, var(--md-surface) 92%, transparent);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-    backdrop-filter: blur(26px) saturate(160%);
-    box-shadow:
-      var(--md-shadow-3),
-      0 0 120px -40px var(--md-glow-1);
-    animation: md-modal-in var(--md-dur) var(--md-ease-out);
+    background-color: var(--md-surface);
+    box-shadow: var(--md-shadow-2);
+    animation: md-dialog-in var(--md-dur) var(--md-ease-out);
+  }
+
+  /* 退场：面板与遮罩一起收回（设计板 `s9-pop-out`）。只让遮罩淡出时，
+     白色面板会停在原地直到 presence 卸载，看起来就是「关掉时闪一下」。
+     关闭态在**根遮罩**上，`.md-palette` 自己的 `data-state` 是扫描态。
+     时长与遮罩的 `md-fade-out` 同档（`--md-dur`）：面板与遮罩同一拍收完，不会
+     一先一后（命令面板是模态档表面，见 `docs/ui/motion.md` 的退场两档表）。 */
+  .md-palette-backdrop[data-state="closed"] .md-palette {
+    animation: md-dialog-out var(--md-dur) var(--md-ease) forwards;
   }
 
   .md-palette-input-row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--md-space-3);
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--md-border);
+    gap: 10px;
+    padding: 14px 16px;
     color: var(--md-fg-muted);
+  }
+
+  /* 命令面板的字形（设计板 `⌖` = 路由调谐台、`⌕` = 全站搜索）：等宽、行动色，
+     比放一枚通用放大镜更能说明「这是哪一种搜索」。 */
+  .md-palette-glyph {
+    flex: none;
+    color: var(--md-accent);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-base);
+    line-height: 1;
+  }
+
+  .md-palette-input-row::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 1px;
+    background-color: var(--md-accent);
+    opacity: 0.3;
+  }
+
+  /* 输入中：底边扫过一条行动色（设计板 `s9-line-sweep`）。空查询保持 30% 的静态细线，
+     不闪 —— 面板刚打开时没有「正在搜索」这回事。 */
+  .md-palette[data-state="scanning"] .md-palette-input-row::after {
+    opacity: 1;
+    animation: md-line-sweep var(--md-dur-scan) linear infinite;
+  }
+
+  @keyframes md-line-sweep {
+    from {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    to {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
   }
 
   .md-palette-input {
@@ -92,7 +102,7 @@
     background: transparent;
     color: var(--md-fg);
     font-family: inherit;
-    font-size: var(--md-text-md);
+    font-size: var(--md-text-base);
     outline: none;
   }
 
@@ -100,32 +110,75 @@
     color: var(--md-fg-muted);
   }
 
+  /* 命令面板的输入框不画焦点环（设计板如此）：整条输入行就是焦点上下文，
+     焦点信息由行底的行动色线、光标和扫描状态表达；键盘焦点环只给结果行。
+     `:focus-within` 把底边行动线顶到实色，键盘用户聚焦时仍有可见指示。 */
+  .md-palette-input:focus,
+  .md-palette-input:focus-visible {
+    outline: none;
+  }
+
+  .md-palette-input-row:focus-within::after {
+    opacity: 1;
+  }
+
+  /* 结果行的焦点环画在行内（offset -2），与设计板 `.s9-cmd-row` 一致：
+     外扩会把行与行之间的 1px 分隔线盖住。 */
+  .md-palette-item:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  /* 输入行与页脚之间的结果区：结果列表自己 flex:1 滚，空态与列表共用这一列。 */
+  .md-palette-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* 全站搜索的 `type="search"` 会带一个原生清除叉：命令面板的输入行没有它的位置
+     （设计板只有字形 / 输入 / 键帽三件），统一交给 Esc 与选中新词清空。 */
+  .md-palette-input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  /* 列表自己滚：面板是 flex 列，输入行与页脚固定，中间 `flex: 1` 吃掉剩余高度。
+     之前列表按 `100vh - 160px` 固定限高，页脚会被面板的 `max-height` 裁掉半行。 */
   .md-palette-list {
-    max-height: 46svh;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--md-space-2);
+    padding: 0;
   }
 
   .md-palette-item {
     display: flex;
     align-items: center;
-    gap: var(--md-space-2-5);
+    gap: 12px;
     width: 100%;
-    padding: var(--md-space-2-5) var(--md-space-3);
+    padding: 9px 16px;
     border: 0;
-    border-radius: var(--md-r-sm);
+    border-bottom: 1px solid var(--md-border);
+    border-radius: 0;
     background: transparent;
     color: var(--md-fg);
     font-family: inherit;
-    font-size: var(--md-text-base);
+    font-size: var(--md-text-sm);
     text-align: start;
     cursor: pointer;
   }
 
+  .md-palette-item:hover {
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+  }
+
+  /* 选中 / 键盘游标只有一层浅蓝洗底（设计板 `.s9-cmd-row[data-on]`）：
+     左侧那条 3px 行动色竖线是旧版 `.s9-result` 的记号，命令面板没有它。 */
   .md-palette-item[data-active="true"] {
-    background-color: var(--md-surface-2);
-    box-shadow: inset 2px 0 0 var(--md-orange);
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+    color: var(--md-fg);
   }
 
   .md-palette-title {
@@ -155,16 +208,17 @@
     margin-top: var(--md-space-1);
   }
 
-  /* 分组标题：181 条路由平铺时用户只能靠滚（见 `docs/ui/modern.md` §4.4）。标题沿用目录面板那一族的语气
-     （等宽大写 + 小一号），段与段之间只用留白分隔 —— 调谐台本身已经很密，再加横线会碎。 */
+  /* 分组标题：全站搜索按来源分段时的段头（设计板 `.s9-cmd-group`）——
+     等宽小字、行动色、下沿一条细线；调谐台不分组，不会出现。 */
   .md-palette-group {
-    padding: 12px var(--md-space-3) 4px;
+    padding: 10px 16px 4px;
+    border-bottom: 1px solid var(--md-rule);
     font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
+    font-size: var(--md-text-xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--md-fg-muted);
+    color: var(--md-accent-ink);
   }
 
   .md-palette-go {
@@ -177,19 +231,12 @@
     opacity: 1;
   }
 
-  .md-palette-foot {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--md-space-3);
-    padding: 10px 18px;
-    border-top: 1px solid var(--md-border);
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
   .md-palette-empty {
-    padding: 28px;
+    padding: 24px 16px;
     text-align: center;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.16em;
     color: var(--md-fg-muted);
   }
 }
@@ -235,7 +282,6 @@
    ============================================================ */
 .md-palette,
 .md-dock,
-.md-modal-panel,
 .md-sheet-panel,
 .md-bubble {
   font-family: var(--md-font);
@@ -321,30 +367,9 @@
   /* 读数条改成实心面 + 一条墨线：旋转的锥形描边属于「光效」，
      与「几何化构图」相抵，而且动画每秒 12s 循环会一直抢首屏的注意力。 */
 
-  /* 2) 主按钮的扫光：hover 时一道高光掠过（纯合成层，不触发布局）。 */
-  .md-btn-accent {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .md-btn-accent::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 32%,
-      rgb(255 255 255 / 0.38) 46%,
-      transparent 60%
-    );
-    translate: -130% 0;
-    transition: translate 620ms var(--md-ease);
-  }
-
-  .md-btn-accent:hover:not(:disabled)::after {
-    translate: 130% 0;
-  }
+  /* 2) 主按钮的焦点由「实心橙 + 8px 辉光 + 悬停上抬」承担（见 `01-base.css` 的 `.md-btn`）。
+     原先那条 hover 扫光是悬浮玻璃质感的残留，与设计板的仪器面板语言相抵，已删除 ——
+     `::after` 现在只服务 `data-arrow` 的单线箭头。 */
 
   /* 3) 滚动进度条：scroll-driven animation，纯 CSS，无 JS。 */
   .md-scroll-progress {
@@ -399,10 +424,6 @@
   .md-scroll-progress {
     animation: none;
   }
-
-  .md-btn-accent::after {
-    display: none;
-  }
 }
 
 /* ============================================================
@@ -432,51 +453,103 @@
 }
 
 /* ============================================================
-   Anchor Positioning：桌面端「更多」菜单锚在按钮下方
-   ------------------------------------------------------------
-   窄屏仍走右侧抽屉；桌面端不再整屏遮罩，而是贴着「更多」弹出的面板。
-   不支持 anchor 的浏览器自动落回抽屉（`md-sheet` 的默认样式）。
+   桌面端「更多」面板的定位在 `05-menu.css`（`.md-menu-panel`，用固定 insets
+   挂在顶栏下方，不再用 Anchor Positioning —— `md-menu-anchor` 随顶栏改版删除）。
+   窄屏仍走右侧抽屉。
    ============================================================ */
-.md-menu-anchor {
-  anchor-name: --md-more;
-}
 
-@supports (position-anchor: --md-more) {
-  @media (min-width: 900px) {
-    .md-sheet[data-anchored="true"] {
-      background: transparent;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      align-items: flex-start;
-      justify-content: flex-end;
-    }
 
-    .md-sheet[data-anchored="true"] .md-sheet-panel {
-      /* 必须是 fixed：absolute 时锚定解析失败（会退化成相对遮罩定位）。 */
-      position: fixed;
-      inset: auto;
-      position-anchor: --md-more;
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
-      width: 380px;
-      max-height: 72svh;
-      margin-block-start: 10px;
-      border-radius: var(--md-r-xl);
-      border: 1px solid var(--md-border);
-      box-shadow: var(--md-shadow-3);
-      animation: md-menu-pop var(--md-dur) var(--md-ease-out);
-    }
+@layer components {
+  .md-palette-bars {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    width: 54px;
+    align-items: center;
+  }
+
+  .md-palette-bars i {
+    width: 6px;
+    height: 12px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-palette-bars i[data-on="true"] {
+    background-color: var(--md-accent);
+  }
+
+  .md-palette-main {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .md-palette-main .md-palette-title {
+    overflow: hidden;
+    font-size: var(--md-text-sm);
+    color: var(--md-fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-palette-main .md-palette-href {
+    overflow: hidden;
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 全站搜索的副行：命中摘要 · 路由。摘要里可能带 `<mark>`，整行单行省略。 */
+  .md-palette-sub {
+    overflow: hidden;
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-palette-sub mark,
+  .md-palette-title mark {
+    padding: 0 1px;
+    border-radius: var(--md-r-xs);
+    background-color: color-mix(in srgb, var(--md-blue) 26%, transparent);
+    color: var(--md-fg);
+  }
+
+  .md-palette-tag {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.08em;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+
+  /* 页脚：说明左、状态词右；`display/justify/gap` 与背景、等宽小字是同一份
+     （曾与旧列表段的 `.md-palette-foot` 拆成两份，属性和并后只剩这里）。 */
+  .md-palette-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+    padding: 10px 16px;
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-palette-state {
+    color: var(--md-accent-ink);
+    letter-spacing: 0.08em;
   }
 }
-
-@keyframes md-menu-pop {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-

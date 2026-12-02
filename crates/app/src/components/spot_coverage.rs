@@ -3,6 +3,7 @@
 //! 只做**本台视角**的统计（接收台相对本台的方位），不画世界地图：地图回答
 //! 「他们在哪」，扇区回答「我的天线往哪个方向打得出去」，后者才是调天线时要看的。
 
+use crate::ui::{BarMeter, ProgressTone};
 use ham_web_core::bands::band_rank;
 use ham_web_core::spot_coverage::{self, SECTORS, Spot};
 use leptos::prelude::*;
@@ -160,9 +161,7 @@ pub fn SpotCoverage(
                         {snr}
                       </TableCell>
                       <TableCell class=crate::kit::table_cell_class("")>
-                        <div class="h-2 w-full bg-muted" role="presentation">
-                          <div class="h-2 bg-win/70" style=format!("width: {pct:.0}%")></div>
-                        </div>
+                        <BarMeter value=pct tone=ProgressTone::Green />
                       </TableCell>
                     </TableRow>
                   }

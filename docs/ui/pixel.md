@@ -55,7 +55,7 @@
 | `palette.css` | Tailwind 默认色阶（`green-600` 等）整体换成像素调色板；由固定规则生成，**不要手调单个色值** |
 | `fonts.css` / `fonts-pixel.css` | 字体声明；后者由 `cargo make fonts-pixel`（`crates/tools/src/pixel/fonts.rs`）生成，**勿手改** |
 | `surfaces.css` | 全局基线、背景底纹、存量卡片兜底、滚动条、图标 / 精灵尺寸。背景是**纯 CSS**：亮色是带细抖动点阵的纸张，暗色是深蓝夜空 + 稀疏星点（`steps()` 慢闪）；没有 WebGL、没有渐变 / 模糊，打印时不渲染 |
-| `controls.css` | `pxl-btn` / `pxl-field` / `pxl-window` / `pxl-popover` / `pxl-overlay` / `pxl-check` / `pxl-radio` / `pxl-switch` / `pxl-chip` / `pxl-badge` / `pxl-item` / `pxl-bar` 等控件原语 |
+| `controls.css` | `pxl-btn` / `pxl-field` / `pxl-field-group` / `pxl-field-addon` / `pxl-window` / `pxl-popover` / `pxl-overlay` / `pxl-check` / `pxl-radio` / `pxl-switch` / `pxl-chip` / `pxl-badge` / `pxl-item` / `pxl-bar` 等控件原语 |
 | `radio.css` | 电台组件的外观：屏幕 `pxl-display`、七段 `pxl-readout`、指示灯 `pxl-led`、S 表 `pxl-meter-*`、知识频谱 `pxl-spectrum*`、值机记录 `pxl-logstrip`、旋钮 `pxl-knob`、干扰频谱 `pxl-qrm`、信号格 `pxl-sigbars`、电量格 `pxl-battery`、无信号 `pxl-testcard` / `pxl-flatline`、页头铭牌 `pxl-band-tag` 与刻度 `pxl-tick-edge` |
 | `motion.css` | 全部逐帧动画与「静态降级」 |
 
@@ -238,8 +238,8 @@
   `:is(.rounded-xl, …)` 当钩子）。手写卡片写成 `pxl-card border bg-card`；新写卡片优先用
   `SectionCard` / `card_class()`（= `pxl-window`，自带描边与投影，但那组表格规则只认
   `pxl-card`）。
-- 进度条：`Progress` + `class="pxl-bar-hp"`（血条，低于 25% 自动闪烁）/ `pxl-bar-xp`（经验）/
-  `pxl-bar-win` / `pxl-bar-gold`。
+- 进度条：完成度用 `Progress`，颜色只传 `tone`（`ProgressTone::Danger` 血条，低于 25% 自动闪烁 / `Green` 通关绿 /
+  `Gold` 金币），不再写 `class="pxl-bar-*"`；占比 / 热度这类**度量**细条用 `BarMeter`。
 - 精灵：`PixelSprite name="hero" scale=4`（`scale` 是**每格的屏幕像素数**，从接口上杜绝非整数倍）；
   成就徽章用 `badge_sprite(id)` 取精灵名。
 - 动效类：`pxl-shake`（受击）、`pxl-flash`（闪白）、`pxl-bob`（待机）、`pxl-blink`、`pxl-float-up`（飘字）；
@@ -282,7 +282,7 @@
 | 面板上的调谐量（音调 / 音量 / 增益，范围小、常凭手感调） | `Knob`（自带标签与读数；像素风是旋钮 + 读数屏，现代风是「标签 + `Slider` + 数值」） | `<input type="range">` / 手写 `role="slider"` |
 | 互斥选择（表单里、选项带文字、和标签配套） | `RadioGroup` + `RadioGroupItem` | 手写 chip |
 | 互斥选择（工具条上、选项很短、横排一行） | `ChipGroup` + `Chip` | 手写 chip |
-| 互斥选择（**整行宽度的列表**：侧栏、图表配套） | `SidebarItem` | 手写列表项 |
+| 互斥选择（**整行宽度的列表**：侧栏、抽屉、工具目录） | `Directory` + `DirectoryItem` / `DirectorySubItem` | 手写列表项 |
 | 筛选开关（可以一个都不选） | `ChipToggle` | — |
 | **视图切换**（选中项决定下面显示哪一块面板） | `Tabs` + `TabsList` / `TabsTrigger` / `TabsPanel` | 用 `ChipGroup` 冒充（语义是 radio，读屏不会按 tabpanel 播报）/ 手写 `role="tablist"` |
 | 答题选项（点击即判分） | `QuizOption` | 手写 `<button class="…">` |
@@ -310,7 +310,7 @@
 
 - `RadioGroup` 与 `ChipGroup` —— **密度不是语义**（都输出 `role="radiogroup"` / `role="radio"` +
   `aria-checked`）：选项带文字、和 `Field` 标签配套用前者；选项本身很短（`20m`、`三单元八木`）、
-  横排一行用后者。侧栏那种「整行宽 + 左色点 + 右计数」的列表用 `SidebarItem`。
+  横排一行用后者。侧栏那种「整行宽 + 左色点 + 右计数」的列表用 `Directory`。
 - `Button` 与 `ButtonLink` —— **元素语义**：动作与跳转不要混用（理由见 ui/README.md）。
 - `Button` 与 `Chip` —— 单选语义是 `chip`（`aria-checked`）、独立开关是 `ChipToggle`
   （`aria-pressed`）；纯动作才是 `Button`。
@@ -489,10 +489,14 @@ let cat_open = RwSignal::new(false);
 // 分类列表：桌面侧栏与移动端抽屉共用同一份
 let category_tree = move || {
   view! {
-    <SidebarItem active=… on_click=Callback::new(move |_| {
-      select(ALL);
-      cat_open.set(false);   // 选中后收起抽屉（桌面端点这一下无副作用）
-    })>…</SidebarItem>
+    <DirectorySubItem
+      label=…
+      active=…
+      on_click=Callback::new(move |_| {
+        select(ALL);
+        cat_open.set(false);   // 选中后收起抽屉（桌面端点这一下无副作用）
+      })
+    />
     {…其余列表项，点击回调同样带 `cat_open.set(false)`…}
   }
 };
@@ -1070,10 +1074,10 @@ label 的 `has-[:focus-visible]:ring-2` 显示。**页面里不要再手写拖�
 
 | 位置 | 处数 | 为什么保留原生 `<input>` |
 | --- | --- | --- |
-| `kit_modern/palette.rs` | 1 | 命令面板的输入框嵌在 `.md-palette-input-row`（图标 + 输入 + `kbd`）的 flex 行里，`ModernInput` 的 `md-input-wrap` 与清除按钮会改掉这一行的布局 |
-| `kit_modern/menu.rs` | 1 | 目录抽屉的 `.md-menu-search` 行同理：图标 + 输入 + 「站内搜索」按钮在同一行 |
+| `kit_modern/command.rs` | 1 | 命令面板（⌘K 调谐台 / 全站搜索）的输入框嵌在「字形 + 输入 + `kbd`」的 flex 行里，`ModernInput` 的 `md-input-wrap` 与清除按钮会改掉这一行的布局 |
+| `kit_modern/menu.rs` | 1 | 目录面板的筛选框是头行里的裸输入，字段描边 / 内距 / 焦点环由外层 `.md-menu-search` 提供 |
 
-这两个例外**不是**「还没迁」：两个文件里都只有 `<input>` 这一个小节，其余控件（按钮、
+这两个例外**不是**「还没迁」：文件里都只有 `<input>` 这一个小节，其余控件（按钮、
 列表项）都走 `md-*` 类名或组件。要收紧到零，先给 `ModernInput` 加一个「无包装 / 无清除按钮」
 的形态，再回来删表。
 

@@ -36,6 +36,30 @@ test("调谐台：⌘K 打开 → 搜索 → ↑↓ 选择 → Enter 跳转 → 
   await expect(page.locator(".md-palette")).toHaveCount(0);
 });
 
+// 练习页「跳题搜索」的样式来自 `02-question.css` 的 `.md-search-*`：这组规则曾被整段删掉
+// 而组件还在用（`check-structure` 只校验 CSS↔文档，不查 Rust 侧类名），弹层一度裸奔成
+// 浏览器默认 `<ul>` 圆点。这里断言样式真的落上，而不是只有节点存在。
+test("跳题搜索：命中列表带现代风样式（不是浏览器默认 ul）", async ({ page }) => {
+  await seed(page);
+  await page.goto("/practice");
+  await page.locator(".md-practice-head button[aria-label='搜索']").click();
+  // 列表只在有命中时渲染（空输入是「输入以搜索」提示），先输入一个几乎必然命中的字。
+  await page.getByRole("searchbox", { name: "搜索题目" }).fill("的");
+  await expect(page.locator(".md-search-list")).toBeVisible();
+  const style = await page.locator(".md-search-list").evaluate((el) => {
+    const ul = getComputedStyle(el);
+    const row = el.querySelector(".md-search-row");
+    return {
+      listStyle: ul.listStyleType,
+      maxHeight: ul.maxHeight,
+      rowPadding: row ? getComputedStyle(row).padding : "0px",
+    };
+  });
+  expect(style.listStyle, "命中列表不该有浏览器默认圆点").toBe("none");
+  expect(style.maxHeight, "列表高度应收进 42svh").not.toBe("none");
+  expect(style.rowPadding, "命中行应有内距").not.toBe("0px");
+});
+
 test("下拉：可展开、↑↓ 可移动、Enter 选中并收起", async ({ page }) => {
   await seed(page);
   await page.goto("/log");
@@ -61,7 +85,7 @@ test("确认弹层：打开后 Esc 关闭，DOM 移除", async ({ page }) => {
   await page.getByRole("button", { name: "新建分组" }).first().click();
   await page.getByRole("button", { name: "删除该分组" }).first().click();
 
-  const panel = page.locator(".md-modal-panel");
+  const panel = page.locator(".md-dialog-panel");
   await expect(panel).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
@@ -77,6 +101,49 @@ test("移动端菜单：dock 打开 → 点条目跳转 → 面板自动收起",
   await page.locator('.md-menu-panel a[href="/browse"]').first().click();
   await expect(page).toHaveURL(/\/browse$/);
   await expect(page.locator(".md-menu-panel")).toHaveCount(0);
+});
+
+// 目录面板的横向排版是 multicol：分栏必须写在**不被限高**的 `.md-menu-cols` 上，
+// 滚动交给外层 `.md-menu-body`。曾经把 `columns` 直接写在滚动容器上，内容一超高就横向长出新列，
+// 滚动条变成横向的、头尾也跟着滚走（设计板 §4.7 明确警告过）。
+test("目录面板：桌面四列只做纵向滚动，头尾固定", async ({ page }) => {
+  await seed(page, "modern");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.locator('button.md-nav-link:has-text("更多")').click();
+  await expect(page.locator(".md-menu-panel")).toBeVisible();
+  // 入口按帧补齐；等到 185 条全在，才量得到真正的内容高度。
+  // 直链是显式白名单（不含只能带 `?stage=` 进入的 `/battle`），比全量分组少 1 条。
+  await expect.poll(() => page.locator(".md-menu-panel .md-menu-item").count(), { timeout: 20_000 }).toBe(185);
+
+  const metrics = await page.evaluate(() => {
+    const body = document.querySelector(".md-menu-body") as HTMLElement;
+    const cols = document.querySelector(".md-menu-cols") as HTMLElement;
+    const head = document.querySelector(".md-menu-head") as HTMLElement;
+    const before = head.getBoundingClientRect().top;
+    body.scrollTop = body.scrollHeight;
+    return {
+      scrollHeight: body.scrollHeight,
+      clientHeight: body.clientHeight,
+      scrollWidth: body.scrollWidth,
+      clientWidth: body.clientWidth,
+      columns: getComputedStyle(cols).columnCount,
+      headTopMoved: Math.abs(head.getBoundingClientRect().top - before),
+    };
+  });
+
+  expect(metrics.scrollHeight, "目录内容应高于可视区，需要纵向滚动").toBeGreaterThan(metrics.clientHeight);
+  expect(metrics.scrollWidth, "只应有纵向滚动，不应横向长出新列").toBeLessThanOrEqual(metrics.clientWidth + 1);
+  expect(metrics.columns, "1440px 下应为四列").toBe("4");
+  expect(metrics.headTopMoved, "滚动目录体时头行不该跟着走").toBe(0);
+
+  // 关闭是动画而不是瞬间消失（设计板 `s9-pop-out` / `md-menu-out`）。
+  await page.keyboard.press("Escape");
+  const closing = await page.evaluate(() => {
+    const panel = document.querySelector(".md-menu-panel");
+    return panel ? getComputedStyle(panel).animationName : "gone";
+  });
+  expect(closing, "关闭时应播 md-float-out").toBe("md-float-out");
 });
 
 // 目录面板的入口是分块挂载的（打开后每画完一帧补一块）。补齐途中把过滤收窄、再清空，目录必须补回全部入口。
@@ -125,42 +192,41 @@ test("移动端菜单：补齐途中收窄过滤再清空，目录补回全部�
   await expect(items).toHaveCount(full);
 });
 
-// 目录搜索框里的「全站搜索」胶囊必须收在 40px 字段的边框之内。
-//
-// 回归：`pointer: coarse` 把 `.md-chip` 抬到 44（触控命中区），但没排除**嵌在字段里**的那颗，
-// 于是它从字段上下各顶出 2px。上面那条移动端用例量不出来 —— `setViewportSize` 只改宽度，
-// 不给粗指针，`(pointer: coarse)` 不成立，胶囊仍是 32px。这里必须 `hasTouch` 才能走到那条规则。
+// 目录搜索框是头行里的一个字段：触屏下会换成独占一行，必须完整落在面板头行的内沿之内。
+// 回归：`pointer: coarse` 把控件抬到 44 后，头行的上下内距没跟着让，字段会顶出边框。
 test.describe("触屏（粗指针）", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("目录搜索框：全站搜索胶囊不越过字段边框", async ({ page }) => {
+  test("目录搜索框：筛选字段收在面板头行内", async ({ page }) => {
     await seed(page);
     await page.goto("/");
     await page.locator('.md-dock button:has-text("更多")').click();
     await expect(page.locator(".md-menu-panel")).toBeVisible();
 
     const r = await page.locator(".md-menu-search").evaluate((field) => {
-      const btn = field.querySelector(".md-chip");
-      if (!btn) throw new Error("目录搜索框里没有胶囊");
+      const head = field.closest(".md-menu-head");
+      if (!head) throw new Error("目录搜索框不在头行里");
       const fs = getComputedStyle(field);
+      const hs = getComputedStyle(head);
       const fr = field.getBoundingClientRect();
-      const br = btn.getBoundingClientRect();
-      // 量的是**边框内沿**：胶囊压住 1px 描边也算越界。
+      const hr = head.getBoundingClientRect();
       return {
         coarse: matchMedia("(pointer: coarse)").matches,
         fieldH: fr.height,
-        gapTop: br.top - (fr.top + parseFloat(fs.borderTopWidth)),
-        gapBottom: fr.bottom - parseFloat(fs.borderBottomWidth) - br.bottom,
-        gapRight: fr.right - parseFloat(fs.borderRightWidth) - br.right,
+        gapTop: fr.top - (hr.top + parseFloat(hs.borderTopWidth)),
+        gapBottom: hr.bottom - parseFloat(hs.borderBottomWidth) - fr.bottom,
+        insideLeft: fr.left >= hr.left + parseFloat(hs.borderLeftWidth),
+        insideRight: fr.right <= hr.right - parseFloat(hs.borderRightWidth),
       };
     });
 
     // 先证明跑在粗指针下：否则测的是没被抬高的桌面版式，用例恒真、等于没测。
     expect(r.coarse, "用例没在粗指针环境里跑，测不到抬档规则").toBe(true);
-    expect(r.fieldH, "字段没量到高度").toBeGreaterThan(0);
-    expect(r.gapTop, "胶囊越过了字段上边框").toBeGreaterThanOrEqual(0);
-    expect(r.gapBottom, "胶囊越过了字段下边框").toBeGreaterThanOrEqual(0);
-    expect(r.gapRight, "胶囊越过了字段右边框").toBeGreaterThanOrEqual(0);
+    expect(r.fieldH, "字段没量到高度").toBeGreaterThanOrEqual(36);
+    expect(r.gapTop, "字段越过了头行上边框").toBeGreaterThanOrEqual(0);
+    expect(r.gapBottom, "字段越过了头行下边框").toBeGreaterThanOrEqual(0);
+    expect(r.insideLeft, "字段越过了头行左边框").toBe(true);
+    expect(r.insideRight, "字段越过了头行右边框").toBe(true);
   });
 });
 
@@ -478,7 +544,7 @@ test.describe("触屏触控目标", () => {
         // 抽屉是「下一个任务」才挂上的（推迟开是为了躲开 pointerup 之后那个 click），
         // 所以这里必须等面板出现再数按钮。
         await expect(page.locator(".md-sheet-panel")).toBeVisible();
-        const type = page.locator(".md-sheet .md-drawer-list").first().locator("button").nth(1);
+        const type = page.locator(".md-sheet .md-dir-item").first();
         if ((await type.count()) > 0) {
           await type.click();
           await settleFrames(page);
@@ -744,12 +810,12 @@ test.describe("抽屉里展开子类", () => {
     // 点击与采样放进同一次求值：跨一次 `await` 就错过 180ms 的动画了。
     const sampled = await page.evaluate(async () => {
       const rows = document.querySelectorAll<HTMLElement>(
-        ".md-sheet .md-drawer-list > li > .md-drawer-item",
+        ".md-sheet .md-dir-item",
       );
-      rows[1]!.click();
+      rows[0]!.click();
       // 等 Leptos 把子类节点挂上（下一帧）。
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      const sub = document.querySelector<HTMLElement>(".md-drawer-sublist");
+      const sub = document.querySelector<HTMLElement>(".md-dir-sub");
       if (!sub) return null;
       const style = getComputedStyle(sub);
       const opacities: number[] = [];
@@ -766,7 +832,7 @@ test.describe("抽屉里展开子类", () => {
     });
 
     expect(sampled, "选了题型后没有渲染子类").not.toBeNull();
-    expect(sampled!.name, "子类入场不是动画").toBe("md-drawer-sub-in");
+    expect(sampled!.name, "子类入场不是动画").toBe("md-float-in");
     // 时长走 token（`--md-dur` = 180ms），不是手写魔法值。
     expect(sampled!.duration, "入场时长没走 `--md-dur`").toBe("0.18s");
     // 逐帧采样：起始帧是半透明的，末帧（180ms 后）完全不透明。
@@ -783,11 +849,11 @@ test.describe("抽屉里展开子类", () => {
 
     const duration = await page.evaluate(async () => {
       const rows = document.querySelectorAll<HTMLElement>(
-        ".md-sheet .md-drawer-list > li > .md-drawer-item",
+        ".md-sheet .md-dir-item",
       );
-      rows[1]!.click();
+      rows[0]!.click();
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      const sub = document.querySelector<HTMLElement>(".md-drawer-sublist");
+      const sub = document.querySelector<HTMLElement>(".md-dir-sub");
       return sub ? getComputedStyle(sub).animationDuration : null;
     });
     // `.md-sheet *` 在 tokens.css 的 reduce 名单里（像素风 motion.css 的全局兜底会把它

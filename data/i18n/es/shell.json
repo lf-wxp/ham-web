@@ -44,7 +44,6 @@
   "shell.callsign-prefixes": "Prefijos de indicativo",
   "shell.click-a-result-to": "Haz clic en un resultado",
   "shell.close-menu": "Cerrar menú",
-  "shell.close-settings": "Cerrar ajustes",
   "shell.common-frequencies": "Frecuencias comunes",
   "shell.contest-calendar": "Calendario de concursos",
   "shell.contest-log": "Registro de concurso",
@@ -190,9 +189,11 @@
   "shell.search": "Buscar",
   "shell.search-keywords": "Palabras clave",
   "shell.search-pages": "Páginas",
+  "shell.search-pages-group": "Páginas y normas",
   "shell.search-terms-frequencies-callsigns": "Busca términos, frecuencias, indicativos, antenas, componentes…",
   "shell.search-with-shortcut": "Buscar (/)",
   "shell.settings": "Ajustes",
+  "shell.settings-display-prefs": "PREF. DE PANTALLA",
   "shell.settings-pixel-motion": "Animaciones de píxeles",
   "shell.settings-pixel-motion-hint": "Desactívalo para que todas las animaciones sean estáticas. Siempre estático si tu sistema pide reducir el movimiento.",
   "shell.settings-readable-font": "Fuente legible",
@@ -267,5 +268,22 @@
   "shell.group-item-count": {
     "one": "{} elemento",
     "other": "{} elementos"
-  }
+  },
+  "shell.more-foot-note": "Todas las rutas, agrupadas por función; filtra o abre la paleta para buscar.",
+  "shell.open-palette": "Abrir paleta",
+  "shell.current": "Actual",
+  "shell.direct-links": "Enlaces directos",
+  "shell.palette-title": "⌘K Paleta · Ir a una ruta",
+  "shell.palette-placeholder": "Escribe un título o ruta y pulsa Intro…",
+  "shell.palette-foot": "{} rutas · ↑↓ elegir · ↵ ir · Esc cerrar",
+  "shell.search-placeholder": "Busca términos / preguntas / normas / bandas…",
+  "shell.search-scope": "Búsqueda global · términos y abreviaturas / códigos / fórmulas y bandas / banco de preguntas / páginas y normas",
+  "shell.search-empty": "SIN SEÑAL · Prueba otra palabra clave",
+  "shell.all-routes-title": "Todas las rutas / ALL ROUTES",
+  "shell.routes-meta": "{} rutas · {} grupos + {} enlaces directos",
+  "shell.filter-routes": "Filtrar por nombre o ruta…",
+  "shell.close-routes": "Cerrar todas las rutas",
+  "shell.settings-appearance": "Tema / Movimiento",
+  "shell.settings-motion": "Reducir movimiento",
+  "shell.settings-motion-hint": "Desactiva transiciones y animaciones en bucle; la preferencia del sistema siempre manda."
 }

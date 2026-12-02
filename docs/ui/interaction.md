@@ -23,7 +23,7 @@
 | # | 动作 | 触发 | 表现 | 时长 | 落点 | 降级 |
 |---|---|---|---|---|---|---|
 | 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 卡片上抬 ≤3px、描边加深、聚光跟手（`--mx/--my`）、列表行长出左侧标尺、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
-| 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件：从落点扩散的**声呐涟漪**；整块表面：边缘**声呐环** | 560ms | `kit_modern/interaction.rs` + `.md-ping` / `.md-sonar`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
+| 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
 | 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、工具页目标面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
 | 4 | **拖拽**（drag） | 窄屏横向轨道上按住鼠标拖动 | 1:1 跟手、松手吸附到最近一张；拖完吞掉那次 click；键盘 ←/→/Home/End 等效 | 实时 | `kit_modern/rail.rs` + `.md-track` | 触屏交还原生滚动（已有跟手与惯性）；无指针事件时退回滚动条 |
 | 5 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
@@ -142,7 +142,7 @@
 | `crates/app/src/kit_modern/interaction.rs` | 把签名与方向写到 `#route-content`；全局按压反馈（事件委托，一个监听覆盖全站控件） |
 | `crates/app/src/kit_modern/rail.rs` | `ModernRail`：可拖拽 / 可吸附 / 可键盘的横向轨道 |
 | `crates/app/src/motion.rs` | `RouteTransition` 在换页时落位签名与方向，并重启换页动画 |
-| `crates/app/style/modern/interaction.css` | 换页方向三条 keyframes、声呐点/环、轨道、逐页签名、降级 |
+| `crates/app/style/modern/interaction.css` | 换页方向三条 keyframes、按压扩散环（`md-ping`）、轨道、逐页签名、降级 |
 
 数据流只有一条：
 
@@ -176,7 +176,7 @@ location.pathname
 |---|---|
 | 每条路由都落位一个交互签名 | 10 条代表路由的 `#route-content[data-sig]` 等于预期 |
 | 首屏 initial / 站内 forward / 后退 back | 调谐台站内跳转与 `goBack()` 下的 `data-nav-dir` |
-| 按压有涟漪且自清理 | `pointerdown` 后出现 `.md-ping`，600ms 内消失 |
+| 按压有扩散环且自清理 | `pointerdown` 后 `<body>` 出现 `.md-ping`（`position: fixed`、1px 蓝描边），600ms 内消失 |
 | 窄屏模块卡可拖拽 | 拖动后 `scrollLeft > 0`、拖完不跳转、`Home`/`→` 可滚 |
 | 窄屏无整页横滚 | 320 / 390px `body.scrollWidth - innerWidth ≤ 0` |
 | 减少动态效果 | 不注入涟漪，且没有元素停在 `opacity: 0` |

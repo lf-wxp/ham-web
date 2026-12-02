@@ -7,6 +7,7 @@
 //! 时间取自浏览器（本机系统时钟），不知道它准不准；这些模式都要求时钟误差在 1 秒左右以内，
 //! 所以组件里写明让用户先对时。
 
+use crate::ui::BarMeter;
 use std::time::Duration;
 
 use ham_web_core::slot_clock::{self, SlotSpec};
@@ -100,14 +101,9 @@ pub fn SlotClock(specs: Vec<SlotSpec>) -> impl IntoView {
                 }
               })}
           </div>
-          <div class="h-2 w-full overflow-hidden bg-muted">
-            <div
-              class="h-full bg-primary"
-              style=move || {
-                format!("width: {:.1}%", position().map_or(0.0, |p| p.progress() * 100.0))
-              }
-            ></div>
-          </div>
+          <BarMeter
+            value=Signal::derive(move || position().map_or(0.0, |p| p.progress() * 100.0))
+          />
           {(spec.tx_offset_ms > 0)
             .then(|| {
               view! {

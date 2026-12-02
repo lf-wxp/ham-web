@@ -75,14 +75,14 @@ test("全局搜索：切换界面风格后顶栏入口仍可用", async ({ page 
   await page.getByRole("button", { name: "通用设置" }).first().click();
   await page.getByRole("radio", { name: "现代风" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-ui-style", "modern");
-  await page.locator(".md-search-trigger").click();
+  await page.locator(".md-frame-search").click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
   // 现代 → 像素：这一步是原来的失败点
-  await page.locator(".md-nav-actions .md-text-btn-icon").click();
-  await page.getByRole("button", { name: "像素风" }).click();
+  await page.locator(".md-frame-gear").click();
+  await page.getByRole("radio", { name: "像素风" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-ui-style", "pixel");
   await page.getByRole("button", { name: "搜索" }).click();
   await expect(dialog).toBeVisible();
@@ -192,14 +192,18 @@ test("全局搜索：弹层不靠水平平移居中（避免半像素合成层�
       if (style === "modern") {
         // 先证明皮肤真的切过来了，否则这条循环会静默地测两遍像素风。
         await expect(page.locator("html")).toHaveAttribute("data-ui-style", "modern");
-        await page.locator(".md-search-trigger").click();
+        await page.locator(".md-frame-search").click();
       } else {
         await expect(page.locator("html")).toHaveAttribute("data-ui-style", "pixel");
         await expect(page.getByRole("button", { name: "搜索" })).toBeVisible();
         await page.keyboard.press("/");
       }
-      await expect(page.locator(`input[placeholder="${SEARCH}"]`)).toBeVisible();
-      const panel = page.locator('[data-slot="dialog-content"]');
+      // 两套皮肤的输入框共用同一个可访问名；现代风与调谐台共壳后占位文字不同，
+      // 不能再按 placeholder 找（像素风是「搜索术语、频率…」，现代风是「搜术语 / 题号…」）。
+      await expect(page.getByRole("searchbox", { name: "搜索关键词" })).toBeVisible();
+      // 现代风与调谐台共用一个 `.md-palette` 壳（不再走通用 Dialog）；像素风仍是 Dialog。
+      const panel =
+        style === "modern" ? page.locator(".md-palette") : page.locator('[data-slot="dialog-content"]');
       // 等入场动画播完：动画中的 `transform` 位移不属于这里要查的 `translate`，但左沿要取落位后的。
       await expect(panel).toHaveCSS("opacity", "1");
       const geo = await panel.evaluate((el) => {

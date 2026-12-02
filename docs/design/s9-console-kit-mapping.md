@@ -127,7 +127,7 @@
 | `S9.presence.close()`（120ms 退场、降级归 0、关闭态不拦截点击） | `crate::presence::use_presence` / `exit_ms` / `state_attr` / `inert_attr`；弹层退场是动画，时长读 token |
 | `S9.trackPortal` / `restorePortalFocus`（焦点移入、Tab 循环、关闭归还） | `crate::focus::use_modal_focus` + `use_escape_close` + `focus::restore` |
 | 全局滚动锁 | `crate::overlay::use_scroll_lock`；不自己写 `body.style.overflow` |
-| 两个搜索入口：`/`/顶栏搜索按钮 → `S9.globalSearchHtml()`（`S9.searchRows()` 静态内容）；`⌘K`/键帽 → `S9.paletteHtml()`（`S9.filtered()` 只按页面跳转） | `/` 与顶栏搜索按钮 → `components/search_dialog.rs`（术语 / 题库 / 日志 / 法规 / 页面，命中高亮、按页面分组、`dxcc:` 等前缀）；`⌘K`/Ctrl+K → `kit_modern/palette.rs`（只按页面标题跳转，覆盖 181 条路由）。两者互不抢键、互不复用数据源 |
+| 两个搜索入口：`/`/顶栏搜索按钮 → `S9.globalSearchHtml()`（`S9.searchRows()` 静态内容）；`⌘K`/键帽 → `S9.paletteHtml()`（`S9.filtered()` 只按页面跳转） | `/` 与顶栏搜索按钮 → `components/search_dialog.rs`（术语 / 题库 / 日志 / 法规 / 页面，命中高亮、按页面分组、`dxcc:` 等前缀）；`⌘K`/Ctrl+K → `kit_modern/palette.rs`（只按页面标题跳转）。两者共用 `kit_modern::command::ModernCommand` 壳，互不抢键、互不复用数据源 |
 | `S9.onAction` 单一 `data-act` 分发 | 产品页面各自事件处理；**不引入第二个全局分发器** |
 | `html[data-theme]` 双主题 | 产品风格开关是 `data-ui-style`，组件体用 `kit::is_modern_at_mount()`；`kit::is_modern()` 只留在 `view!` 属性闭包 / `move ||`，且闭包交给 `view!` 渲染（写 `{f}` 不写 `{f()}`） |
 | `S9.t(key)` / `S9.dict`（zh / en / es） | `t("域.词条")`，字面量写在调用点，三语齐全后 `cargo make i18n-pack` |
@@ -180,7 +180,7 @@
 | M03 页面骨架与版心 | `F.panelHead` | `components/common::SectionCard` / `kit::section_head_class()` | ◐ | 面板 / 区块标题行走语义槽 |
 | M03 页面骨架与版心 | `F.phoneDock` | — | ✕ | 板头 / 静态手机框，产品无对应部件 |
 | M03 页面骨架与版心 | `F.sectionHead` | `components/common::SectionCard` / `kit::section_head_class()` | ◐ | 面板 / 区块标题行走语义槽 |
-| M04 版式容器与排版标签 | `F.badge` | `kit::tag_class()` / `ui::badge_class()` | ◐ | 按承载面取语义色 |
+| M04 版式容器与排版标签 | `F.badge` | `ui::Badge` | ✅ | 语气只在 `badge_classes` |
 | M04 版式容器与排版标签 | `F.card` | `kit::card_class()` / `flat_card_class()` / `components/common::SectionCard` | ◐ | 容器只换类名，不搬 `s9-panel` |
 | M04 版式容器与排版标签 | `F.cols` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
 | M04 版式容器与排版标签 | `F.label` | `ui::Label` | ✅ | 标签语义 |
@@ -192,7 +192,7 @@
 | M04 版式容器与排版标签 | `F.section` | `kit::card_class()` / `flat_card_class()` / `components/common::SectionCard` | ◐ | 容器只换类名，不搬 `s9-panel` |
 | M04 版式容器与排版标签 | `F.spread` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
 | M04 版式容器与排版标签 | `F.stack` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
-| M04 版式容器与排版标签 | `F.tag` | `kit::tag_class()` / `ui::badge_class()` | ◐ | 按承载面取语义色 |
+| M04 版式容器与排版标签 | `F.tag` | `ui::Badge`（`tag_class` 只转调同一套类名） | ✅ | 与徽标同一皮肤 |
 | M05 基础控件 | `F.bandChips` | `components/navigation/group_menu.rs`（`pxl-band-key`，刻意的例外） | ◐ | 业务波段键，非通用控件 |
 | M05 基础控件 | `F.btn` | `ui::Button` / `ButtonKind`（现代 `.md-btn` / 像素 `.pxl-btn`） | ✅ | 变体、禁用、loading 由组件承担 |
 | M05 基础控件 | `F.chip` | `ui::Chip` / `ChipGroup` / `ChipToggle` | ✅ | 关闭键是 Chip 的附属按钮 |
@@ -208,7 +208,7 @@
 | M06 表单 | `F.errorState` | `ui::Field` 错误态 / `ui::TableEmpty` | ✅ | 错误文案与空态 |
 | M06 表单 | `F.field` | `ui::Field` / `ValidateOn` | ✅ | 标签、提示、错误与 `aria-invalid` 唯一来源 |
 | M06 表单 | `F.input` | `ui::Input` / `kit_modern::ModernInput` | ✅ | 前缀 / 后缀 / 清除 / 回车已实现 |
-| M06 表单 | `F.inputAddon` | `ui::Input` 的 prefix / suffix | ✅ | 输入装饰 |
+| M06 表单 | `F.inputAddon` | `ui::Input` 的 `unit`（右侧只读单位块）/ prefix / suffix | ✅ | 输入装饰；单位块与输入框共用描边与焦点环 |
 | M06 表单 | `F.select` | `ui::Select` / `kit_modern::ModernSelect` | ✅ | 全站唯一下拉引擎 |
 | M06 表单 | `F.tableEmpty` | `ui::Field` 错误态 / `ui::TableEmpty` | ✅ | 错误文案与空态 |
 | M06 表单 | `F.textarea` | `ui::Textarea` / `kit_modern::ModernTextarea` | ✅ | 自动增高 |
@@ -219,7 +219,7 @@
 | M07 图标与语义指示 | `F.led` | `ui::Led` / `LedState` / `LedTone` | ✅ | 灯旁必有文字 |
 | M07 图标与语义指示 | `F.ledRow` | `ui::Led` / `LedState` / `LedTone` | ✅ | 灯旁必有文字 |
 | M07 图标与语义指示 | `F.scaleSwatches` | — | ✕ | 11 档色阶是规格展示，产品用语义色 |
-| M08 浮层与反馈 | `F.commandDialog` | `components/search_dialog.rs`（`source=content`）/ `kit_modern/palette.rs`（`source=routes`）共用一个壳 | ◐ | 产品仍是两个独立组件，落地时只统一壳与结果行，不合并数据源 |
+| M08 浮层与反馈 | `F.commandDialog` | `kit_modern::command::ModernCommand`（共用壳）+ `components/search_dialog.rs`（`source=content`）/ `kit_modern/palette.rs`（`source=routes`） | ✅ | 同一壳、两套数据源；结果行与状态词共用，不合并数据源 |
 | M08 浮层与反馈 | `F.dialog` | `ui::Dialog*` / `Sheet`；现代 `kit_modern::ModernDialog` / `ModernConfirm` / `ModernMessage` | ✅ | 四形态 / 语气已实现 |
 | M08 浮层与反馈 | `F.dialogLayer` | `crate::overlay::use_scroll_lock` + `focus::use_modal_focus` + `crate::presence` | ◐ | 宿主与生命周期由运行时三件套承担 |
 | M08 浮层与反馈 | `F.dialogSurface` | — | ✕ | 设计板内 Dialog 演示层 |
@@ -249,7 +249,7 @@
 | M09 选择器族 | `F.pkYearCell` | `ui::DatePicker` | ✅ | 42 格日历 / 年份视图 |
 | M09 选择器族 | `F.pkYearGrid` | `ui::DatePicker` | ✅ | 42 格日历 / 年份视图 |
 | M09 选择器族 | `F.selectPop` | `ui::Select`（全站唯一下拉引擎）+ `ui::popover` | ✅ | 触发器 `role=combobox`、面板 `role=listbox` |
-| M10 导航 / 目录 / FAB | `F.dirItem` | `kit_modern::ModernMenu` / `ModernMenuDrawer` 的目录项 | ◐ | 侧栏目录与分组折叠，产品由菜单组件承担 |
+| M10 导航 / 目录 / FAB | `F.dirItem` | `ui::Directory` / `DirectoryItem` / `DirectorySubItem` | ✅ | 侧栏、抽屉、工具目录同一行 |
 | M10 导航 / 目录 / FAB | `F.dirSearch` | `kit_modern::ModernMenu` / `ModernMenuDrawer` 的目录项 | ◐ | 侧栏目录与分组折叠，产品由菜单组件承担 |
 | M10 导航 / 目录 / FAB | `F.dirSub` | `kit_modern::ModernMenu` / `ModernMenuDrawer` 的目录项 | ◐ | 侧栏目录与分组折叠，产品由菜单组件承担 |
 | M10 导航 / 目录 / FAB | `F.dirSubItem` | `kit_modern::ModernMenu` / `ModernMenuDrawer` 的目录项 | ◐ | 侧栏目录与分组折叠，产品由菜单组件承担 |
@@ -261,7 +261,7 @@
 | M10 导航 / 目录 / FAB | `F.fabSubItem` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M10 导航 / 目录 / FAB | `F.fabToggle` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M11 数据显示与仪器 | `F.answerGrid` | `kit_modern::ModernAnswerCard` / `components/exam/answer_card_sheet.rs` | ◐ | 答题卡 |
-| M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `kit::mini_bar_class()` | ◐ | 图表柱 |
+| M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` | ◐ | 图表柱 |
 | M11 数据显示与仪器 | `F.formula` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.knob` | `ui::Knob`（现代风渲染同参数 `ui::Slider`） | ✅ | 调谐旋钮 |
 | M11 数据显示与仪器 | `F.meter` | `ui::Readout` / 像素 `pxl-meter-*` | ◐ | S 表读数 |

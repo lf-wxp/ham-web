@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
 use crate::kit_modern::ModernIcon;
-use crate::ui::Slider;
+use crate::ui::{BarMeter, Slider};
 
 use super::data::MD_RADIO_ITEMS;
 
@@ -49,9 +49,7 @@ pub fn ModernRadio() -> impl IntoView {
                 })
                 aria_valuetext=Signal::derive(move || format!("{:.0}%", levels.with(|v| v[i])))
               />
-              <div class="md-bar-track">
-                <div class="md-bar-fill" style=move || format!("width:{:.0}%", levels.with(|v| v[i]))></div>
-              </div>
+              <BarMeter value=Signal::derive(move || levels.with(|v| v[i])) />
             </div>
           </For>
         </div>

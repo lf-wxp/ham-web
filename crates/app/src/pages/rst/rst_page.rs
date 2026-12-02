@@ -1,3 +1,4 @@
+use crate::ui::BarMeter;
 use ham_web_core::rst::{READABILITY, RST_EXAMPLES, SIGNAL_STRENGTH, TONE};
 use leptos::prelude::*;
 
@@ -73,12 +74,7 @@ pub fn RstPage() -> impl IntoView {
                       <Icon kind=IconKind::Play class="size-6 w-3.5" />
                     </Button>
                     <span class="w-10 shrink-0 font-mono text-sm">{move || kt_tracked(k)}</span>
-                    <div class="h-2 flex-1 overflow-hidden bg-muted">
-                      <div
-                        class="h-full bg-primary transition"
-                        style=format!("width: {pct}%")
-                      ></div>
-                    </div>
+                    <BarMeter value=pct as f64 class="flex-1" />
                     <span class="w-24 shrink-0 text-sm text-muted-foreground">{move || kt_tracked(v)}</span>
                   </div>
                 }

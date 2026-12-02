@@ -30,10 +30,18 @@ pub(super) fn GridStatsBar(state: GridMapState) -> impl IntoView {
         </span>
       </span>
       <div class="ml-auto flex items-center gap-1">
-        <Button variant=Variant::Outline size=Size::Sm on_click=Callback::new(move |_| state.export_svg())>
+        <Button
+          variant=Variant::Outline
+          size=Size::Sm
+          on_click=Callback::new(move |_| state.export_svg())
+        >
           {move || t("log.export-svg")}
         </Button>
-        <Button variant=Variant::Outline size=Size::Sm on_click=Callback::new(move |_| state.copy_summary())>
+        <Button
+          variant=Variant::Outline
+          size=Size::Sm
+          on_click=Callback::new(move |_| state.copy_summary())
+        >
           {move || t("log.copy-summary")}
         </Button>
       </div>

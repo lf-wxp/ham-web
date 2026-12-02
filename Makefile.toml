@@ -16,6 +16,19 @@ SITE_URL = { value = "https://ham.onlyxp.me", condition = { env_not_set = ["SITE
 # 像素字体子集化的原始 TTF 目录。放 tmp/ 下：不入库，随 `cargo make clean` 一起清掉；
 # 有默认值才不会让未设置时把字面量 `${FONT_SRC}` 当路径传下去（报错会指向一个不存在的目录）。
 FONT_SRC = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/tmp/fonts", condition = { env_not_set = ["FONT_SRC"] } }
+# 真实录音用例的外部输入：fldigi-web 的克隆目录与录音落点（MFSK / THOR 共用）。
+# 同样放 tmp/：不入库，`cargo make clean` 会清掉，下次跑对应任务重新克隆 / 生成 / 下载。
+# 脚本本身不设默认值（不接受「默认加载谁都可写的目录里的代码」），由这里显式传下去。
+FLDIGI_WEB = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/tmp/fldigi-web", condition = { env_not_set = ["FLDIGI_WEB"] } }
+# 任务跑测试时把它导出成 MFSK_REAL_DIR / THOR_REAL_DIR（两个测试 crate 读的环境变量）。
+REAL_RECORDINGS_DIR = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/tmp/real-recordings", condition = { env_not_set = ["REAL_RECORDINGS_DIR"] } }
+# 上游代码对拍（`mfsk-xcheck` / `thor-xcheck`）的 fldigi 源码根目录，同样由 `fldigi-src` 任务准备好。
+FLDIGI_SRC = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/tmp/fldigi-src", condition = { env_not_set = ["FLDIGI_SRC"] } }
+# 外部输入固定到具体提交：不跟随上游默认分支。对拍阈值、录音内容都是按这两个版本量出来的，
+# 上游一变结果就漂；录音生成脚本（node）与上游 C++ 源码（本机编译后执行）也不该信任「今天的 HEAD」。
+# 升级时改这里的 SHA，同一次提交里重跑 `cargo make mfsk-real-test thor-real-test mfsk-xcheck thor-xcheck`。
+FLDIGI_REV = { value = "61b97f4133c488063f3de1795c894d22d5032e8a", condition = { env_not_set = ["FLDIGI_REV"] } }
+FLDIGI_WEB_REV = { value = "739174ecb182874ba595bafcd7ed5e8b4842a39e", condition = { env_not_set = ["FLDIGI_WEB_REV"] } }
 
 # ───────────────────────────── 环境准备 ─────────────────────────────
 
@@ -392,13 +405,39 @@ dependencies = ["mfsk-sample", "mfsk-decode"]
 description = "生成并解码合成 MFSK 图片样本，端到端自检（依赖 mfsk-picture-sample → mfsk-picture-decode）"
 dependencies = ["mfsk-picture-sample", "mfsk-picture-decode"]
 
-[tasks.mfsk-xcheck]
-description = "与 fldigi 上游代码逐位对拍：FLDIGI_SRC=/path/to/fldigi cargo make mfsk-xcheck（编译上游的 viterbi / interleave / varicode，需要 C++ 编译器）"
+[tasks.fldigi-src]
+description = "准备上游代码对拍用的 fldigi 源码：按 FLDIGI_REV 固定的提交拉取 w1hkj/fldigi 到 FLDIGI_SRC（默认 tmp/fldigi-src；已是该版本则跳过；需网络）"
 script_runner = "@shell"
 script = '''
-: "${FLDIGI_SRC:?请设置 FLDIGI_SRC 指向 fldigi 源码根目录（git clone --depth 1 https://github.com/w1hkj/fldigi）}"
-cargo test -p ham-web-mfsk --release --test upstream_xcheck -- --include-ignored
+set -eu
+: "${FLDIGI_SRC:?无法确定 fldigi 源码目录}"
+: "${FLDIGI_REV:?无法确定要固定的 fldigi 提交}"
+if [ -f "$FLDIGI_SRC/src/filters/viterbi.cxx" ]; then
+  have=$(git -C "$FLDIGI_SRC" rev-parse HEAD 2>/dev/null || echo "?")
+  if [ "$have" = "$FLDIGI_REV" ] || [ "${FLDIGI_ALLOW_ANY_REV:-0}" = 1 ]; then
+    exit 0
+  fi
+  echo "FLDIGI_SRC=${FLDIGI_SRC} 的版本是 ${have}，与固定版本 ${FLDIGI_REV} 不一致：删掉该目录重来，或用自己的源码时设 FLDIGI_ALLOW_ANY_REV=1" >&2
+  exit 1
+fi
+if [ -e "$FLDIGI_SRC" ] && [ -n "$(ls -A "$FLDIGI_SRC" 2>/dev/null)" ]; then
+  echo "FLDIGI_SRC=${FLDIGI_SRC} 已存在但不是 fldigi 源码根目录（缺 src/filters/viterbi.cxx）" >&2
+  exit 1
+fi
+mkdir -p "$FLDIGI_SRC"
+git -C "$FLDIGI_SRC" init -q
+git -C "$FLDIGI_SRC" fetch -q --depth 1 https://github.com/w1hkj/fldigi "$FLDIGI_REV"
+git -C "$FLDIGI_SRC" checkout -q FETCH_HEAD
+got=$(git -C "$FLDIGI_SRC" rev-parse HEAD)
+[ "$got" = "$FLDIGI_REV" ] || { echo "拉到的提交 ${got} 与固定版本 ${FLDIGI_REV} 不一致" >&2; exit 1; }
 '''
+
+[tasks.mfsk-xcheck]
+description = "与 fldigi 上游代码逐位对拍：先准备源码（fldigi-src），再编译上游的 viterbi / interleave / varicode（需要 C++ 编译器）"
+dependencies = ["fldigi-src"]
+env = { REQUIRE_REAL_INPUTS = "1" }
+command = "cargo"
+args = ["test", "-p", "ham-web-mfsk", "--release", "--test", "upstream_xcheck"]
 
 [tasks.thor-sample]
 description = "生成合成 THOR 样本（发端音调序列与 fldigi 上游逐位对拍过，音频被 fldigi 自己的接收机解出过）：MODE='16' TEXT='CQ CQ DE BG1AAA 599' CENTER=1500 cargo make thor-sample"
@@ -440,11 +479,110 @@ description = "生成并解码合成 THOR 图片样本，端到端自检（依�
 dependencies = ["thor-picture-sample", "thor-picture-decode"]
 
 [tasks.thor-xcheck]
-description = "与 fldigi 上游代码逐位对拍：FLDIGI_SRC=/path/to/fldigi cargo make thor-xcheck（编译上游的 viterbi / interleave / varicode，需要 C++ 编译器）"
+description = "与 fldigi 上游代码逐位对拍：先准备源码（fldigi-src），再编译上游的 viterbi / interleave / varicode（需要 C++ 编译器）"
+dependencies = ["fldigi-src"]
+env = { REQUIRE_REAL_INPUTS = "1" }
+command = "cargo"
+args = ["test", "-p", "ham-web-thor", "--release", "--test", "upstream_xcheck"]
+
+[tasks.fldigi-recordings]
+description = "准备 MFSK / THOR 真实录音用例所需的 fldigi 录音：克隆 fldigi-web 并用它的原版发端生成到 REAL_RECORDINGS_DIR（默认 tmp/real-recordings；已有产物跳过，FORCE=1 重生成；需 node 与网络）"
 script_runner = "@shell"
 script = '''
-: "${FLDIGI_SRC:?请设置 FLDIGI_SRC 指向 fldigi 源码根目录（git clone --depth 1 https://github.com/w1hkj/fldigi）}"
-cargo test -p ham-web-thor --release --test upstream_xcheck -- --include-ignored
+set -eu
+: "${FLDIGI_WEB:?无法确定 fldigi-web 的克隆目录}"
+: "${REAL_RECORDINGS_DIR:?无法确定录音目录}"
+# 每个族抽一个文件作判据：THOR 子模式、长录音、图片（含 .rgb 原图）、两族的桌面版真实录音。
+if [ "${FORCE:-0}" != 1 ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fw_THOR16.wav" ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fwlong_THOR16.wav" ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fwpic_t16_big_ramp.wav.rgb" ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fldigi-picture-thor16.wav" ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fldigi-picture-thor25.wav" ] \
+  && [ -f "$REAL_RECORDINGS_DIR/fldigi-picture-mfsk16.wav" ]; then
+  echo "录音已在 ${REAL_RECORDINGS_DIR}（重生成：FORCE=1 cargo make fldigi-recordings）"
+  exit 0
+fi
+command -v node >/dev/null 2>&1 || { echo "生成录音需要 node（gen.mjs 直接调用 fldigi 的 wasm）" >&2; exit 1; }
+: "${FLDIGI_WEB_REV:?无法确定要固定的 fldigi-web 提交}"
+if [ ! -f "$FLDIGI_WEB/web/fldigi-core.js" ]; then
+  if [ -e "$FLDIGI_WEB" ] && [ -n "$(ls -A "$FLDIGI_WEB" 2>/dev/null)" ]; then
+    echo "FLDIGI_WEB=${FLDIGI_WEB} 已存在但不是 fldigi-web 根目录（缺 web/fldigi-core.js）" >&2
+    exit 1
+  fi
+  mkdir -p "$FLDIGI_WEB"
+  git -C "$FLDIGI_WEB" init -q
+  git -C "$FLDIGI_WEB" fetch -q --depth 1 https://github.com/crashdemons-external/fldigi-web "$FLDIGI_WEB_REV"
+  git -C "$FLDIGI_WEB" checkout -q FETCH_HEAD
+fi
+# 下面要用 node 执行这份代码：版本必须是固定的那一个（自带副本要用时设 FLDIGI_ALLOW_ANY_REV=1）。
+have=$(git -C "$FLDIGI_WEB" rev-parse HEAD 2>/dev/null || echo "?")
+if [ "$have" != "$FLDIGI_WEB_REV" ] && [ "${FLDIGI_ALLOW_ANY_REV:-0}" != 1 ]; then
+  echo "FLDIGI_WEB=${FLDIGI_WEB} 的版本是 ${have}，与固定版本 ${FLDIGI_WEB_REV} 不一致：删掉该目录重来，或设 FLDIGI_ALLOW_ANY_REV=1" >&2
+  exit 1
+fi
+mkdir -p "$REAL_RECORDINGS_DIR"
+# 生成清单只写在 gen_all.sh 里，这里不重复；MFSK 与 THOR 两族一次生成
+FLDIGI_WEB="$FLDIGI_WEB" sh crates/mfsk/reference/fldigi_web/gen_all.sh "$REAL_RECORDINGS_DIR"
+# 桌面版的真实图片发射（fldigi-web 自己的测试 fixture），两族的图片用例直接读它们
+for f in fldigi-picture-thor16.wav fldigi-picture-thor25.wav fldigi-picture-mfsk16.wav; do
+  cp "$FLDIGI_WEB/tests/fixtures/$f" "$REAL_RECORDINGS_DIR/$f"
+done
+echo "录音已生成到 $REAL_RECORDINGS_DIR"
+'''
+
+[tasks.thor-real-test]
+description = "THOR 真实录音验证：先准备录音（fldigi-recordings），再跑 real_recordings 的全部用例（缺录音直接失败，不跳过）"
+dependencies = ["fldigi-recordings"]
+env = { REQUIRE_REAL_INPUTS = "1" }
+script_runner = "@shell"
+script = '''
+set -eu
+THOR_REAL_DIR="$REAL_RECORDINGS_DIR" cargo test -p ham-web-thor --release --test real_recordings
+'''
+
+[tasks.mfsk-real-recordings]
+description = "下载 MFSK 真实录音用例的社区样本到 REAL_RECORDINGS_DIR：G4WNC 的 MFSK16 / 32 / 64（photobyte.org 的 MP3 转 8 kHz 单声道 WAV，需要 ffmpeg）；gMFSK 官方样本站点已取不到，需手工放入"
+script_runner = "@shell"
+script = '''
+set -eu
+: "${REAL_RECORDINGS_DIR:?无法确定录音目录}"
+mkdir -p "$REAL_RECORDINGS_DIR"
+need=0
+for f in g4wnc_MFSK16-test-message.wav g4wnc_MFSK-32-test-message.wav g4wnc_MFSK-64-test-message.wav; do
+  if [ ! -f "$REAL_RECORDINGS_DIR/$f" ]; then need=1; fi
+done
+if [ "$need" = 1 ]; then
+  command -v ffmpeg >/dev/null 2>&1 || { echo "转换 G4WNC 的 MP3 需要 ffmpeg" >&2; exit 1; }
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  for spec in "MFSK16-test-message.mp3 g4wnc_MFSK16-test-message.wav" "MFSK-32-test-message.mp3 g4wnc_MFSK-32-test-message.wav" "MFSK-64-test-message.mp3 g4wnc_MFSK-64-test-message.wav"; do
+    set -- $spec
+    if [ -f "$REAL_RECORDINGS_DIR/$2" ]; then continue; fi
+    # 与 crates/mfsk/tests/real_recordings.rs 头注释同一口径：单声道、8 kHz、16 位 PCM
+    curl -fsSL --max-time 120 -o "$tmp/$1" "https://photobyte.org/wp-content/uploads/$1"
+    ffmpeg -y -loglevel error -i "$tmp/$1" -ac 1 -ar 8000 -c:a pcm_s16le "$REAL_RECORDINGS_DIR/$2"
+  done
+fi
+for f in gm_mfsk16.wav gm_mfsk8.wav; do
+  if [ ! -f "$REAL_RECORDINGS_DIR/$f" ]; then
+    echo "缺 ${f}：gMFSK 官方站点（http://gmfsk.connect.fi/sounds.html）已取不到，需手工放进 ${REAL_RECORDINGS_DIR}（否则两条 gmfsk 用例会被跳过）" >&2
+  fi
+done
+'''
+
+[tasks.mfsk-real-test]
+description = "MFSK 真实录音验证：准备 fldigi 录音（fldigi-recordings）与社区样本（mfsk-real-recordings），再跑 real_recordings；缺 gMFSK 官方样本时跳过那两条并说明"
+dependencies = ["fldigi-recordings", "mfsk-real-recordings"]
+env = { REQUIRE_REAL_INPUTS = "1" }
+script_runner = "@shell"
+script = '''
+set -eu
+args=""
+if [ ! -f "$REAL_RECORDINGS_DIR/gm_mfsk16.wav" ] || [ ! -f "$REAL_RECORDINGS_DIR/gm_mfsk8.wav" ]; then
+  args="--skip gmfsk"
+fi
+MFSK_REAL_DIR="$REAL_RECORDINGS_DIR" cargo test -p ham-web-mfsk --release --test real_recordings -- $args
 '''
 
 [tasks.olivia-sample]

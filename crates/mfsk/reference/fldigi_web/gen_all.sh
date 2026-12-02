@@ -1,7 +1,8 @@
 #!/bin/sh
 # 用 fldigi 4.2.13 的原版发端生成全部 MFSK / THOR 子模式的测试录音（中心 1500 Hz）到指定目录。
 #
-#   git clone --depth 1 https://github.com/crashdemons-external/fldigi-web /tmp/fldigi-web
+#   git clone https://github.com/crashdemons-external/fldigi-web /tmp/fldigi-web
+#   git -C /tmp/fldigi-web checkout <Makefile.toml 里 FLDIGI_WEB_REV 的提交>
 #   FLDIGI_WEB=/tmp/fldigi-web sh gen_all.sh /tmp/fw
 #
 # 产出 `fw_<fldigi 模式名>.wav`，供 `ham-web-mfsk` / `ham-web-thor` 的 `real_recordings` 测试

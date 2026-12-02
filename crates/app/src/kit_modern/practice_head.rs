@@ -8,6 +8,7 @@ use ham_web_core::Bank;
 use leptos::prelude::*;
 
 use crate::i18n::{bank_class, t};
+use crate::ui::{Chip, ChipGroup, ChipToggle, Progress};
 
 use super::{MIcon, ModernIcon};
 
@@ -71,57 +72,54 @@ pub fn ModernPracticeHeader(
         </div>
       </div>
 
-      <div class="md-progress" role="presentation">
-        <div
-          class="md-progress-fill"
-          style=move || format!("width: {}%", percent.get().clamp(0, 100))
-        ></div>
-      </div>
+      <Progress
+        value=percent
+        label=Signal::derive(move || t("common.answering-progress"))
+      />
 
       <div class="md-chip-row">
         <span class="md-sm md-muted">{move || t("exam.bank-class")}</span>
-        {Bank::ALL
-          .into_iter()
-          .map(|b| {
-            view! {
-              <button
-                type="button"
-                class="md-chip"
-                aria-pressed=move || (bank.get() == b).to_string()
-                on:click=move |_| on_switch_bank.run(b)
-              >
-                {move || bank_class(b.as_str())}
-              </button>
+        <ChipGroup
+          value=Signal::derive(move || bank.get().as_str().to_owned())
+          on_change=Callback::new(move |v: String| {
+            if let Ok(b) = v.parse::<Bank>() {
+              on_switch_bank.run(b);
             }
           })
-          .collect_view()}
+          aria_label=Signal::derive(move || t("exam.bank-class"))
+        >
+          {Bank::ALL
+            .into_iter()
+            .map(|b| {
+              view! {
+                <Chip value=b.as_str()>
+                  {move || bank_class(b.as_str())}
+                </Chip>
+              }
+            })
+            .collect_view()}
+        </ChipGroup>
 
         <span class="md-chip-row-divider" aria-hidden="true"></span>
 
-        <button
-          type="button"
-          class="md-chip"
-          aria-pressed=move || unique_only.get().to_string()
-          on:click=move |_| unique_only.update(|v| *v = !*v)
+        <ChipToggle
+          active=Signal::derive(move || unique_only.get())
+          on_change=Callback::new(move |v: bool| unique_only.set(v))
         >
           {move || t("exam.new-in-this-class")}
-        </button>
-        <button
-          type="button"
-          class="md-chip"
-          aria-pressed=move || unseen_only.get().to_string()
-          on:click=move |_| unseen_only.update(|v| *v = !*v)
+        </ChipToggle>
+        <ChipToggle
+          active=Signal::derive(move || unseen_only.get())
+          on_change=Callback::new(move |v: bool| unseen_only.set(v))
         >
           {move || t("exam.unseen-only")}
-        </button>
-        <button
-          type="button"
-          class="md-chip"
-          aria-pressed=move || multi_only.get().to_string()
-          on:click=move |_| multi_only.update(|v| *v = !*v)
+        </ChipToggle>
+        <ChipToggle
+          active=Signal::derive(move || multi_only.get())
+          on_change=Callback::new(move |v: bool| multi_only.set(v))
         >
           {move || t("exam.multi-answer-only")}
-        </button>
+        </ChipToggle>
       </div>
 
       // 键位提示：快捷键以前只写在文档里，界面上看不到。

@@ -8,7 +8,7 @@ use crate::components::common::{EmptyState, LoadMore, PageContainer, PageHeader,
 use crate::data;
 use crate::pages::browse::PAGE;
 use crate::store;
-use crate::ui::{Button, ButtonLink, Input, Size, Variant};
+use crate::ui::{Button, ButtonLink, Chip, ChipGroup, Input, Size, Variant};
 use crate::util::set_title;
 
 use super::bookmark_card::BookmarkCard;
@@ -188,67 +188,67 @@ pub fn BookmarksPage() -> impl IntoView {
               placeholder=Signal::derive(move || t("exam.new-group-name"))
               class="md-glossary-search"
             />
-            <button type="button" class="md-btn md-btn-quiet" on:click=move |_| create_group()>
+            <Button variant=Variant::Secondary on_click=Callback::new(move |_| create_group())>
               {move || t("exam.new-group")}
-            </button>
-            <a class="md-btn md-btn-ghost" href="/print?src=bookmarks">
+            </Button>
+            <ButtonLink variant=Variant::Ghost href="/print?src=bookmarks">
               {move || t("learning.print")}
-            </a>
+            </ButtonLink>
           </div>
 
           <div class="md-chip-row mb-4">
-            <button
-              type="button"
-              class="md-chip"
-              aria-pressed=move || (group_filter.get() == Filter::All).to_string()
-              on:click=move |_| group_filter.set(Filter::All)
-            >
-              {move || t("exam.all")}
-            </button>
-            <button
-              type="button"
-              class="md-chip"
-              aria-pressed=move || (group_filter.get() == Filter::Ungrouped).to_string()
-              on:click=move |_| group_filter.set(Filter::Ungrouped)
-            >
-              {move || t("exam.ungrouped")}
-            </button>
-            {move || {
-              groups
-                .get()
-                .groups
-                .clone()
-                .into_iter()
-                .map(|g| {
-                  let label = g.name.clone();
-                  let click = g.name.clone();
-                  let click_aria = g.name.clone();
-                  let del = g.name.clone();
-                  let count = g.ids.len();
-                  view! {
-                    <span class="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        class="md-chip"
-                        aria-pressed=move || (group_filter.get() == Filter::Group(click_aria.clone())).to_string()
-                        on:click=move |_| group_filter.set(Filter::Group(click.clone()))
-                      >
-                        {label}
-                        <span class="md-menu-count">{count}</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="md-icon-btn md-icon-btn-xs"
-                        aria-label=move || t("exam.delete-this-group")
-                        on:click=move |_| delete_group(del.clone())
-                      >
-                        <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Close />
-                      </button>
-                    </span>
-                  }
+            <ChipGroup
+              value=Signal::derive(move || match group_filter.get() {
+                Filter::All => String::new(),
+                Filter::Ungrouped => "ungrouped".to_owned(),
+                // 分组名编码加 `g:` 前缀，与「未分组」哨兵值错开（分组名不能为空，
+                // 但可以被起成任何其它字符串）。
+                Filter::Group(n) => format!("g:{n}"),
+              })
+              on_change=Callback::new(move |v: String| {
+                group_filter.set(match v.as_str() {
+                  "" => Filter::All,
+                  "ungrouped" => Filter::Ungrouped,
+                  n => Filter::Group(n.strip_prefix("g:").unwrap_or(n).to_owned()),
                 })
-                .collect_view()
-            }}
+              })
+              aria_label=Signal::derive(move || t("learning.filter-groups"))
+            >
+              <Chip value="">{move || t("exam.all")}</Chip>
+              <Chip value="ungrouped">{move || t("exam.ungrouped")}</Chip>
+              {move || {
+                groups
+                  .get()
+                  .groups
+                  .clone()
+                  .into_iter()
+                  .map(|g| {
+                    let label = g.name.clone();
+                    let click_aria = g.name.clone();
+                    let del = g.name.clone();
+                    let count = g.ids.len();
+                    view! {
+                      <span class="inline-flex items-center gap-1">
+                        <Chip
+                          value=format!("g:{click_aria}")
+                          count=Signal::stored(count)
+                        >
+                          {label}
+                        </Chip>
+                        <Button
+                          variant=Variant::Ghost
+                          size=Size::IconSm
+                          aria_label=Signal::derive(move || t("exam.delete-this-group"))
+                          on_click=Callback::new(move |_| delete_group(del.clone()))
+                        >
+                          <crate::icons::Icon kind=crate::icons::IconKind::X />
+                        </Button>
+                      </span>
+                    }
+                  })
+                  .collect_view()
+              }}
+            </ChipGroup>
             <span class="md-muted md-sm ml-auto">
               {move || tp("common.questions-total", questions.get().len(), &[&(questions.get().len()).to_string()])}
             </span>

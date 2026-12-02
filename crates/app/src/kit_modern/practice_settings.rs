@@ -10,7 +10,7 @@ use crate::i18n::t;
 use crate::shortcuts::SHORTCUT_HELP;
 
 use super::dialog::ModernDialog;
-use crate::ui::Switch;
+use crate::ui::{Chip, ChipGroup, Switch};
 
 #[component]
 pub fn ModernPracticeSettings(
@@ -31,22 +31,19 @@ pub fn ModernPracticeSettings(
       <div class="md-setting-row">
         <span class="md-setting-title">{move || t("exam.order-random")}</span>
         <div class="md-chip-row">
-          <button
-            type="button"
-            class="md-chip"
-            aria-pressed=move || (order.get() == PracticeOrder::Sequential).to_string()
-            on:click=move |_| on_change_order.run(PracticeOrder::Sequential)
+          <ChipGroup
+            value=Signal::derive(move || order.get().as_str().to_owned())
+            on_change=Callback::new(move |v: String| {
+              if let Some(o) = PracticeOrder::parse(&v) {
+                on_change_order.run(o);
+              }
+            })
+            // radiogroup 需要可访问名称：旁边的标题是独立元素，不自动关联。
+            aria_label=Signal::derive(move || t("exam.order-random"))
           >
-            {move || t("exam.sequential")}
-          </button>
-          <button
-            type="button"
-            class="md-chip"
-            aria-pressed=move || (order.get() == PracticeOrder::Random).to_string()
-            on:click=move |_| on_change_order.run(PracticeOrder::Random)
-          >
-            {move || t("exam.random")}
-          </button>
+            <Chip value="sequential">{move || t("exam.sequential")}</Chip>
+            <Chip value="random">{move || t("exam.random")}</Chip>
+          </ChipGroup>
         </div>
       </div>
 

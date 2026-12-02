@@ -9,8 +9,9 @@ use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
 
+use super::button_decor::{arrow_attr, pixel_lamp, tx_lamp};
 use super::control::TextValue;
-use super::led::{Led, LedState, LedTone};
+use super::led::LedTone;
 use super::{Size, Variant, button_class};
 
 /// `<button type>`。
@@ -59,6 +60,9 @@ pub fn Button(
   /// `aria-expanded`：折叠 / 下拉开关的展开状态（传了才输出该属性）。
   #[prop(optional)]
   aria_expanded: Option<Signal<bool>>,
+  /// `aria-pressed`：开关式按钮（标记 / 取消标记）的按下状态（传了才输出该属性）。
+  #[prop(optional)]
+  aria_pressed: Option<Signal<bool>>,
   /// `aria-controls`：展开面板的 DOM id（与 `aria_expanded` 配套）。
   #[prop(optional, into)]
   aria_controls: Option<TextValue>,
@@ -71,38 +75,41 @@ pub fn Button(
   #[prop(optional)]
   led: Option<LedTone>,
   #[prop(optional, into)] led_on: Signal<bool>,
+  /// 现代风的右端单线箭头（设计板 `kitbase` 的「主操作 ›」）。
+  ///
+  /// 默认**关闭**：全站 400 多个调用点里长标签很多，默认加箭头会把窄屏的按钮撑宽。
+  /// 只给设计板里要箭头的主操作传 `arrow=true`；带图标的按钮不要开（图标 + 箭头会重，
+  /// CSS 不再用 `:has()` 自动隐藏 —— `:has()` 不能决定版式，见 `01-base.css` 的箭头注释）。
+  /// 像素风不读这个参数。
+  #[prop(optional)]
+  arrow: bool,
+  /// 现代风主按钮左侧的 7px TX 指示灯（设计板 `tx:1`）。像素风走 `led`。
+  #[prop(optional)]
+  tx: bool,
+  /// 规范页的冻结态样张（`hover` / `focus` / `active`）：只输出 `data-demo`，
+  /// 由现代风 CSS 复刻对应视觉；运行时控件不传。
+  #[prop(optional)]
+  demo: Option<&'static str>,
   #[prop(optional, into)] on_click: Option<Callback<()>>,
   #[prop(optional)] node_ref: NodeRef<html::Button>,
   children: Children,
 ) -> impl IntoView {
   // 像素风的「忙」是琥珀灯闪，不是转圈（电台面板上没有转圈的东西）；现代风照旧转圈。
   let pixel = !crate::kit::is_modern_at_mount();
-  let lamp = move || {
-    (pixel && (led.is_some() || loading.get())).then(|| {
-      let busy = loading.get();
-      let tone = if busy {
-        LedTone::Warn
-      } else {
-        led.unwrap_or(LedTone::Rx)
-      };
-      let state = if busy {
-        LedState::Blink
-      } else {
-        LedState::lit(led_on.get())
-      };
-      view! { <Led tone=tone state=state small=true /> }
-    })
-  };
+  let lamp = move || pixel_lamp(led, led_on, loading.get());
   view! {
     <button
       node_ref=node_ref
       type=kind.as_str()
       data-slot="button"
+      data-arrow=arrow_attr(arrow)
+      data-demo=demo
       class=button_class(variant, size, &class)
       aria-label=move || aria_label.as_ref().map(TextValue::get)
       title=move || title.as_ref().map(TextValue::get)
       aria-describedby=aria_describedby
       aria-expanded=move || aria_expanded.as_ref().map(|s| s.get().to_string())
+      aria-pressed=move || aria_pressed.as_ref().map(|s| s.get().to_string())
       aria-controls=move || aria_controls.as_ref().map(TextValue::get)
       aria-current=move || aria_current.get().then_some("true")
       aria-busy=move || loading.get().then_some("true")
@@ -126,6 +133,7 @@ pub fn Button(
             }
           })
       }}
+      {tx_lamp(tx)}
       {children()}
     </button>
   }

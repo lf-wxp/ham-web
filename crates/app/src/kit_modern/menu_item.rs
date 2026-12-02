@@ -5,21 +5,23 @@ use leptos::prelude::*;
 
 use crate::data::core_text_tracked;
 
-use super::ModernIcon;
-use super::module_icon::module_icon;
-
 /// 一个目录入口：图标 + 页面名，点击交给 `follow`（先收起面板、画完这一帧再导航）。
 pub(super) fn menu_item(
   m: &'static Module,
   follow: Callback<(web_sys::MouseEvent, &'static str)>,
+  current: bool,
 ) -> impl IntoView {
   let href = m.nav_href();
   view! {
-    <a class="md-menu-item" href=href on:click=move |ev| follow.run((ev, href))>
-      <ModernIcon kind=module_icon(m) class="md-menu-icon-sm" />
-      // `move ||`：译文自己订阅语言。直接写 `{core_text_tracked(..)}` 会在构造时求值，
-      // 订阅落到外层的分块闭包上，切语言就把整块入口（含 SVG、悬停与焦点）重建一遍。
-      {move || core_text_tracked(m.title)}
+    <a
+      class="md-menu-item"
+      href=href
+      aria-current=current.then_some("page")
+      on:click=move |ev| follow.run((ev, href))
+    >
+      <span class="md-menu-path">{href}</span>
+      <span class="md-menu-name">{move || core_text_tracked(m.title)}</span>
+      {current.then(|| view! { <span class="md-menu-flag">{move || crate::i18n::t("shell.current")}</span> })}
     </a>
   }
 }

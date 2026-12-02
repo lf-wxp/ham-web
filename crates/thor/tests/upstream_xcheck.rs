@@ -1,5 +1,5 @@
-//! 与 fldigi 上游代码逐位对拍（需要 `FLDIGI_SRC`，见 `ham-web-mfsk` 的 `tests/support/upstream.rs`；
-//! 用例标了 `#[ignore]`，不设环境变量时在默认测试里显示为 ignored）。
+//! 与 fldigi 上游代码逐位对拍（需要 `FLDIGI_SRC`，见 `ham-web-mfsk` 的 `tests/support/upstream.rs`）。
+//! 默认用 `.cargo/config.toml` 指向的 `tmp/fldigi-src`；源码没准备好时打印原因后跳过。
 
 #[path = "../../mfsk/tests/support/upstream.rs"]
 mod upstream;
@@ -16,8 +16,10 @@ const TEXTS: &[&str] = &[
 ];
 
 #[test]
-#[ignore = "需要 FLDIGI_SRC：用 cargo make thor-xcheck 运行（见 crates/mfsk/reference/README.md）"]
 fn tone_sequences_match_upstream_for_every_mode() {
+  if upstream::skip() {
+    return;
+  }
   let reference = upstream::reference();
   for mode in MODES {
     for text in TEXTS {

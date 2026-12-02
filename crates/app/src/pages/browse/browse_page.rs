@@ -7,16 +7,17 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
 
-use crate::cn::cn;
 use crate::components::common::{
   EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, Skeleton, StickyPanel,
 };
-use crate::components::sidebar_item::SidebarItem;
 use crate::data::{self, Questions};
 use crate::icons::{Icon, IconKind};
 use crate::store;
 use crate::tone;
-use crate::ui::{Chip, ChipGroup, ChipToggle, Input, InputType, MobileNavDrawer, Tooltip};
+use crate::ui::{
+  Button, Chip, ChipGroup, ChipToggle, Directory, DirectoryItem, DirectorySubItem, Input,
+  InputType, MobileNavDrawer, Variant,
+};
 use crate::util::set_title;
 
 use super::question_row::QuestionRow;
@@ -71,6 +72,10 @@ pub fn BrowsePage() -> impl IntoView {
     {
       top.set(sc.top.to_owned());
       sub.set(Some(sc.name));
+      // 抽屉里展开对应大类：不写 `open_top` 的话，深链选中的子类要手动点开大类才看得见。
+      open_top.update(|set| {
+        set.insert(sc.top);
+      });
     }
     crate::debounced::set_if_changed(visible, PAGE);
   });
@@ -209,90 +214,68 @@ pub fn BrowsePage() -> impl IntoView {
   // 移动端分类抽屉的开关：选中分类后要主动收起。
   let cat_open = RwSignal::new(false);
 
-  let sidebar = move || {
-    TOP_CATEGORIES
-      .iter()
-      .map(|c| {
-        let expanded = move || open_top.with(|s| s.contains(c.key));
-        let subs = move || {
-          categories::sub_names_of(c.key)
-            .into_iter()
-            .filter(|name| sub_count.with(|m| m.get(name).copied().unwrap_or(0)) > 0)
-            .map(|name| {
-              view! {
-                <button
-                  type="button"
-                  on:click=move |_| {
-                    top.set(c.key.to_owned());
-                    sub.set(Some(name));
-                    cat_open.set(false);
-                  }
-                  class=move || {
-                    cn(&[
-                      "block w-full truncate px-2 py-1 text-left text-xs transition-colors",
-                      if sub.get() == Some(name) {
-                        "bg-accent text-foreground"
-                      } else {
-                        "text-muted-foreground hover:bg-accent/60"
-                      },
-                    ])
-                  }
-                >
-                  <Tooltip class="min-w-0 flex-1" label=Signal::derive(move || crate::data::kt_tracked(name))>
-                    <span class="w-full truncate">{move || crate::data::kt_tracked(name)}</span>
-                  </Tooltip>
-                  <span class="ml-1 opacity-60">{move || sub_count.with(|m| m.get(name).copied().unwrap_or(0))}</span>
-                </button>
-              }
-            })
-            .collect_view()
-        };
-        view! {
-          <div>
-            <SidebarItem
-              active=Signal::derive(move || top.with(|t| t == c.key))
-              on_click=Callback::new(move |_| {
-                select_top(c.key);
-                toggle_top(c.key);
-                cat_open.set(false);
-              })
-            >
-              <span class=format!("size-2 shrink-0 {}", tone::dot(c.tone))></span>
-              // 分类名来自 `crates/core` 的中文常量，必须走 `t` 反查（中文原文 → 词条）；
-              // 直接渲染 `c.name` 会让英文 / 西文界面的侧栏永远停在中文。
-              <Tooltip class="min-w-0 flex-1" label=Signal::derive(move || crate::data::core_text_tracked(c.name))>
-                <span class="w-full leading-snug">{move || crate::data::core_text_tracked(c.name)}</span>
-              </Tooltip>
-              <span class="ml-auto text-xs tabular-nums">{move || cat_count.with(|m| m.get(c.key).copied().unwrap_or(0))}</span>
-              <Icon
-                kind=IconKind::ChevronDown
-                class=Signal::derive(move || {
-                  cn(&["h-3.5 w-3.5 shrink-0 transition-transform", if expanded() { "rotate-180" } else { "" }])
-                })
-              />
-            </SidebarItem>
-            {move || expanded().then(|| view! { <div class="mb-1 ml-4 border-l pl-2">{subs}</div> })}
-          </div>
-        }
-      })
-      .collect_view()
-  };
-
-  // 分类列表（桌面侧栏与移动端抽屉共用）：全部 + 各大类（含可展开的子类）。
+  // 分类树只有一份：像素风侧栏 / 像素风抽屉 / 现代风抽屉都渲染它。
+  // 点大类只展开，不关抽屉（子类挂在它下面）；点「全部」或某个子类才收起。
   let category_tree = move || {
     view! {
-      <SidebarItem
-        active=Signal::derive(move || top.with(|t| t == ALL))
-        on_click=Callback::new(move |_| {
-          select_top(ALL);
-          cat_open.set(false);
-        })
-      >
-        <span class="h-2 w-2 bg-foreground/60"></span>
-        {move || t("exam.all-questions")}
-        <span class="ml-auto text-xs tabular-nums">{move || bank_questions.with(Vec::len)}</span>
-      </SidebarItem>
-      {sidebar}
+      <Directory bare=true aria_label=Signal::derive(move || t("exam.category"))>
+        <DirectorySubItem
+          label=Signal::derive(move || t("exam.all-questions"))
+          leading_class="bg-foreground/60"
+          count=Signal::derive(move || bank_questions.with(Vec::len))
+          active=Signal::derive(move || top.with(|value| value == ALL))
+          on_click=Callback::new(move |_| {
+            select_top(ALL);
+            cat_open.set(false);
+          })
+        />
+        {TOP_CATEGORIES
+          .iter()
+          .map(|c| {
+            let key = c.key;
+            let name = c.name;
+            let dot = tone::dot(c.tone);
+            view! {
+              <DirectoryItem
+                label=Signal::derive(move || crate::data::core_text_tracked(name))
+                tip=Signal::derive(move || crate::data::core_text_tracked(name))
+                leading_class=dot
+                count=Signal::derive(move || {
+                  cat_count.with(|m| m.get(key).copied().unwrap_or(0))
+                })
+                expanded=Signal::derive(move || open_top.with(|s| s.contains(key)))
+                active=Signal::derive(move || top.with(|value| value == key))
+                on_toggle=Callback::new(move |_| {
+                  select_top(key);
+                  toggle_top(key);
+                })
+              >
+                {categories::sub_names_of(key)
+                  .into_iter()
+                  .filter(|sub_name| sub_count.with(|m| m.get(sub_name).copied().unwrap_or(0)) > 0)
+                  .map(|sub_name| {
+                    view! {
+                      <DirectorySubItem
+                        label=Signal::derive(move || crate::data::kt_tracked(sub_name))
+                        tip=Signal::derive(move || crate::data::kt_tracked(sub_name))
+                        count=Signal::derive(move || {
+                          sub_count.with(|m| m.get(sub_name).copied().unwrap_or(0))
+                        })
+                        active=Signal::derive(move || sub.get() == Some(sub_name))
+                        on_click=Callback::new(move |_| {
+                          top.set(key.to_owned());
+                          sub.set(Some(sub_name));
+                          cat_open.set(false);
+                        })
+                      />
+                    }
+                  })
+                  .collect_view()}
+              </DirectoryItem>
+            }
+          })
+          .collect_view()}
+      </Directory>
     }
   };
 
@@ -389,13 +372,13 @@ pub fn BrowsePage() -> impl IntoView {
           title=Signal::derive(move || t("exam.no-matching-questions"))
           actions=ViewFn::from(move || {
             view! {
-              <button
-                type="button"
-                class="md-btn md-btn-outline mt-1"
-                on:click=move |_| reset.run(())
+              <Button
+                variant=Variant::Outline
+                class="mt-1"
+                on_click=Callback::new(move |_| reset.run(()))
               >
                 {move || t("exam.all-questions")}
-              </button>
+              </Button>
             }
           })
         />
@@ -416,151 +399,75 @@ pub fn BrowsePage() -> impl IntoView {
     // 窄屏不能留胶囊行：三行胶囊换行时 9 个分类铺成 5 行，首屏就只剩筛选器。
     let type_chips = move || {
       view! {
-        <button
-          type="button"
-          class="md-chip"
-          aria-pressed=move || top.with(|t| t == ALL).to_string()
-          on:click=move |_| select_top(ALL)
+        <ChipGroup
+          value=Signal::derive(move || top.get())
+          on_change=Callback::new(move |v: String| select_top(v.as_str()))
+          aria_label=Signal::derive(move || t("exam.category"))
         >
-          {move || t("exam.all-questions")}
-          <span class="md-menu-count">{move || bank_questions.with(Vec::len)}</span>
-        </button>
-        {TOP_CATEGORIES
-          .iter()
-          .map(|c| {
-            let key = c.key;
-            view! {
-              <button
-                type="button"
-                class="md-chip"
-                aria-pressed=move || top.with(|t| t == key).to_string()
-                on:click=move |_| select_top(key)
-              >
-                {move || crate::data::core_text_tracked(c.name)}
-                <span class="md-menu-count">
-                  {move || cat_count.with(|m| m.get(key).copied().unwrap_or(0))}
-                </span>
-              </button>
-            }
-          })
-          .collect_view()}
+          <Chip
+            value=ALL
+            count=Signal::derive(move || bank_questions.with(Vec::len))
+          >
+            {move || t("exam.all-questions")}
+          </Chip>
+          {TOP_CATEGORIES
+            .iter()
+            .map(|c| {
+              let key = c.key;
+              let name = c.name;
+              view! {
+                <Chip
+                  value=key
+                  count=Signal::derive(move || {
+                    cat_count.with(|m| m.get(key).copied().unwrap_or(0))
+                  })
+                >
+                  {move || crate::data::core_text_tracked(name)}
+                </Chip>
+              }
+            })
+            .collect_view()}
+        </ChipGroup>
       }
     };
     let sub_chips = move || {
       let current = top.get();
       view! {
-        <button
-          type="button"
-          class="md-chip"
-          aria-pressed=move || sub.with(Option::is_none).to_string()
-          on:click=move |_| sub.set(None)
-        >
-          {move || t("exam.all-questions")}
-        </button>
-        {categories::sub_names_of(&current)
-          .into_iter()
-          .filter(|name| sub_count.with(|m| m.get(name).copied().unwrap_or(0)) > 0)
-          .map(|name| {
-            view! {
-              <button
-                type="button"
-                class="md-chip md-chip-sm"
-                aria-pressed=move || (sub.get() == Some(name)).to_string()
-                on:click=move |_| {
-                  sub.set(Some(name));
-                  crate::debounced::set_if_changed(visible, PAGE);
-                }
-              >
-                {move || crate::data::core_text_tracked(name)}
-              </button>
+        <ChipGroup
+          value=Signal::derive(move || sub.get().map(str::to_owned).unwrap_or_default())
+          on_change=Callback::new(move |v: String| {
+            if v.is_empty() {
+              sub.set(None);
+              return;
+            }
+            // `sub` 存的是 `&'static str`（核心注册表的分类名）：按值找回静态引用，
+            // 不把 `String` 泄漏进长期状态。
+            let name = categories::sub_names_of(&top.get_untracked())
+              .into_iter()
+              .find(|n| *n == v);
+            if let Some(name) = name {
+              sub.set(Some(name));
+              crate::debounced::set_if_changed(visible, PAGE);
             }
           })
-          .collect_view()}
-      }
-    };
-    // 抽屉内容：题型一层，子类**缩进挂在被选中那一类的下面**（不是另起一段）。
-    // 选题型不关抽屉 —— 子类就在它下面；选「全部题目」或某个子类才收起。
-    let drawer_tree = move || {
-      view! {
-        <ul class="md-drawer-list">
-          <li>
-            <button
-              type="button"
-              class="md-drawer-item"
-              aria-pressed=move || top.with(|t| t == ALL).to_string()
-              on:click=move |_| {
-                select_top(ALL);
-                cat_open.set(false);
-              }
-            >
-              {move || t("exam.all-questions")}
-              <span class="md-menu-count">{move || bank_questions.with(Vec::len)}</span>
-            </button>
-          </li>
-          {TOP_CATEGORIES
-            .iter()
-            .map(|c| {
-              let key = c.key;
+        >
+          <Chip value="">
+            {move || t("exam.all-questions")}
+          </Chip>
+          {categories::sub_names_of(&current)
+            .into_iter()
+            .filter(|name| sub_count.with(|m| m.get(name).copied().unwrap_or(0)) > 0)
+            .map(|name| {
               view! {
-                <li>
-                  <button
-                    type="button"
-                    class="md-drawer-item"
-                    aria-pressed=move || top.with(|t| t == key).to_string()
-                    // 已经有子类展开时再点一次：不会收起（那一类仍是当前分类），
-                    // 只把子类选择清掉 —— 「本类全部」就是这个状态。
-                    on:click=move |_| select_top(key)
-                  >
-                    {move || crate::data::core_text_tracked(c.name)}
-                    <span class="md-menu-count">
-                      {move || cat_count.with(|m| m.get(key).copied().unwrap_or(0))}
-                    </span>
-                  </button>
-                  {move || {
-                    (top.with(|t| t == key))
-                      .then(|| {
-                        view! {
-                          <ul class="md-drawer-sublist">
-                            {categories::sub_names_of(key)
-                              .into_iter()
-                              .filter(|name| {
-                                sub_count.with(|m| m.get(name).copied().unwrap_or(0)) > 0
-                              })
-                              .map(|name| {
-                                view! {
-                                  <li>
-                                    <button
-                                      type="button"
-                                      class="md-drawer-item"
-                                      aria-pressed=move || (sub.get() == Some(name)).to_string()
-                                      on:click=move |_| {
-                                        sub.set(Some(name));
-                                        crate::debounced::set_if_changed(visible, PAGE);
-                                        cat_open.set(false);
-                                      }
-                                    >
-                                      {move || crate::data::core_text_tracked(name)}
-                                      <span class="md-menu-count">
-                                        {move || sub_count
-                                          .with(|m| m.get(name).copied().unwrap_or(0))}
-                                      </span>
-                                    </button>
-                                  </li>
-                                }
-                              })
-                              .collect_view()}
-                          </ul>
-                        }
-                      })
-                  }}
-                </li>
+                <Chip value=name sm=true>
+                  {move || crate::data::core_text_tracked(name)}
+                </Chip>
               }
             })
             .collect_view()}
-        </ul>
+        </ChipGroup>
       }
     };
-
     return view! {
       <div class="md-root">
         <div class="md-page">
@@ -586,41 +493,40 @@ pub fn BrowsePage() -> impl IntoView {
             // `md-chip-bar`：≥641 是 `display: contents`（胶囊仍与搜索框同处一条 flex-wrap 行，版式与以前一致）；
             // ≤640 变成独占一行的横滚条 —— 5 颗胶囊以前折成两行 98px，把首张题卡推到视口 60% 以下。
             <div class="md-chip-bar">
-              {Bank::ALL
-                .into_iter()
-                .map(|b| {
-                  view! {
-                    <button
-                      type="button"
-                      class="md-chip"
-                      aria-pressed=move || (bank.get() == b).to_string()
-                      on:click=move |_| {
-                        bank.set(b);
-                        crate::debounced::set_if_changed(visible, PAGE);
-                        select_top(ALL);
-                      }
-                    >
-                      {move || bank_class(b.as_str())}
-                    </button>
+              <ChipGroup
+                value=Signal::derive(move || bank.get().as_str().to_owned())
+                on_change=Callback::new(move |v: String| {
+                  if let Ok(b) = v.parse::<Bank>() {
+                    bank.set(b);
+                    crate::debounced::set_if_changed(visible, PAGE);
+                    select_top(ALL);
                   }
                 })
-                .collect_view()}
-              <button
-                type="button"
-                class="md-chip"
-                aria-pressed=move || multi_only.get().to_string()
-                on:click=move |_| multi_only.update(|v| *v = !*v)
+                aria_label=Signal::derive(move || t("exam.bank-class"))
+              >
+                {Bank::ALL
+                  .into_iter()
+                  .map(|b| {
+                    view! {
+                      <Chip value=b.as_str()>
+                        {move || bank_class(b.as_str())}
+                      </Chip>
+                    }
+                  })
+                  .collect_view()}
+              </ChipGroup>
+              <ChipToggle
+                active=Signal::derive(move || multi_only.get())
+                on_change=Callback::new(move |v: bool| multi_only.set(v))
               >
                 {move || t("exam.multiple-only")}
-              </button>
-              <button
-                type="button"
-                class="md-chip"
-                aria-pressed=move || unique_only.get().to_string()
-                on:click=move |_| unique_only.update(|v| *v = !*v)
+              </ChipToggle>
+              <ChipToggle
+                active=Signal::derive(move || unique_only.get())
+                on_change=Callback::new(move |v: bool| unique_only.set(v))
               >
                 {move || t("exam.new-in-this-class")}
-              </button>
+              </ChipToggle>
             </div>
           </div>
 
@@ -639,7 +545,7 @@ pub fn BrowsePage() -> impl IntoView {
             title=Signal::derive(move || t("exam.question-types"))
             button_label=Signal::derive(move || t("exam.category"))
           >
-            {drawer_tree()}
+            {category_tree()}
           </crate::kit_modern::ModernMenuDrawer>
 
           <div class="md-strip mb-5">

@@ -114,9 +114,12 @@
     color: var(--md-fg-muted);
   }
 
+  /* 度量条的连续轨道（`ui::BarMeter`）。完成度不要用它，走 `ui::Progress` 的 40 格。 */
   .md-bar-track {
-    height: 8px;
-    border-radius: var(--md-r-pill);
+    position: relative;
+    height: 10px;
+    border: 1px solid var(--md-border);
+    border-radius: 0;
     background-color: var(--md-surface-2);
     overflow: hidden;
   }
@@ -125,7 +128,86 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
+    background: var(--md-accent);
+    /* 实时读数的条（信号格、覆盖扇区）宽度连续变化，走 `--md-dur-fast` 平滑而不是跳变。 */
+    transition: width var(--md-dur-fast) var(--md-ease-out);
+  }
+
+  /* `ui::BarMeter` 的细档与语气：行内小条（表格行、一行文字旁）用 6px；
+     粗档给需要 12px 的调用点（`BarSize::Lg`），默认档是 10px 的轨道。 */
+  .md-bar-track[data-size="sm"] {
+    height: 6px;
+  }
+
+  .md-bar-track[data-size="lg"] {
+    height: 12px;
+  }
+
+  .md-bar-track[data-tone="green"] .md-bar-fill {
+    background: var(--md-green);
+  }
+
+  .md-bar-track[data-tone="danger"] .md-bar-fill {
+    background: var(--md-danger);
+  }
+
+  .md-bar-track[data-tone="gold"] .md-bar-fill {
+    background: var(--md-gold);
+  }
+
+  /* 40 格仪表条（`ui::Progress` 的现代实现）：每格 1px 圆角、2px 间隙。 */
+  .md-bar-cells {
+    display: grid;
+    grid-template-columns: repeat(40, 1fr);
+    gap: 2px;
+    height: 10px;
+  }
+
+  .md-bar-cell {
+    /* 高度跟容器走（容器默认 10px，调用方可以传 `h-2` 这类高度类做细条）：
+       写死 10px 会在窄容器里垂直溢出。 */
+    height: 100%;
+    border: 1px solid var(--md-border);
+    /* 设计板 1px 圆角；圆角阶梯最小 4px，这里用 calc 收窄，仍从 token 派生。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-bar-cell[data-state="done"] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent);
+  }
+
+  .md-bar-cell[data-state="now"] {
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+    /* 现代风不用 `steps()`（见 `docs/ui/motion.md`）：呼吸用平滑曲线。
+       时长是循环呼吸，不是进出场，所以不占 `--md-dur*`。滚出视口由 `data-pause-offscreen` 暂停。 */
+    animation: md-bar-blink var(--md-dur-pulse) var(--md-ease) infinite;
+  }
+
+  .md-bar-cells[data-tone="green"] .md-bar-cell[data-state="done"],
+  .md-bar-cells[data-tone="green"] .md-bar-cell[data-state="now"] {
+    border-color: var(--md-green);
+    background-color: var(--md-green);
+  }
+
+  .md-bar-cells[data-tone="danger"] .md-bar-cell[data-state="done"],
+  .md-bar-cells[data-tone="danger"] .md-bar-cell[data-state="now"] {
+    border-color: var(--md-danger);
+    background-color: var(--md-danger);
+  }
+
+  .md-bar-cells[data-tone="gold"] .md-bar-cell[data-state="done"],
+  .md-bar-cells[data-tone="gold"] .md-bar-cell[data-state="now"] {
+    border-color: var(--md-gold);
+    background-color: var(--md-gold);
+  }
+
+  @keyframes md-bar-blink {
+    50% {
+      opacity: 0.55;
+    }
   }
 
   .md-bar-count {
@@ -245,50 +327,148 @@
 }
 
 @layer components {
-  /* Toast：Portal 挂在 body 上，字体必须自带（`--md-font`）。 */
+  /* Toast：对齐设计板 `s9-sf-toast` 的三态卡片 —— 左边 3px 类别色轨、
+     20px 圆环图标、等宽 12 正文、右侧停留时长 / ×N。Portal 挂在 body 上，
+     字体必须自带。 */
   .md-toast {
-    font-family: var(--md-font);
-    font-size: var(--md-text-sm);
-    color: var(--md-fg);
-    padding: var(--md-space-3) var(--md-space-3-5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
+    border-inline-start: 3px solid var(--md-blue);
+    border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
-    box-shadow: var(--md-shadow-3);
-    animation: md-toast-in var(--md-dur) var(--md-ease-out);
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
+    --md-float-offset: 8px;
+    animation: md-float-in var(--md-dur) var(--md-ease-out);
   }
 
-  .md-toast[data-leaving="true"] {
-    animation: md-toast-out var(--md-dur) var(--md-ease) forwards;
+  .md-toast-text {
+    min-width: 0;
+    flex: 1 1 auto;
+    line-height: 1.6;
+  }
+
+  .md-toast-mark {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: var(--md-r-pill);
+    color: var(--md-blue);
   }
 
   .md-toast-icon {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
+    width: 12px;
+    height: 12px;
+    flex: none;
   }
 
-  .md-toast[data-kind="success"] .md-toast-icon { color: var(--md-green); }
-  .md-toast[data-kind="error"] .md-toast-icon { color: var(--md-danger-ink); }
-  .md-toast[data-kind="info"] .md-toast-icon { color: var(--md-blue); }
+  .md-toast-mark-glyph {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-style: normal;
+    line-height: 1;
+  }
 
-  @keyframes md-toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-    }
-    to {
+  /* 合并次数：跟在正文后，常显（停留时长在悬停 / 触屏上会让位给关闭键，不能带着它一起隐藏）。 */
+  .md-toast-count {
+    margin-inline-start: 6px;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+
+  /* 右侧停留时长：等宽 10、次要色、靠右。 */
+  .md-toast-dwell {
+    margin-inline-start: auto;
+    flex: none;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+    transition: opacity var(--md-dur) var(--md-ease);
+  }
+
+  /* 类别色：左侧轨、圆环与图标同色（成功绿 / 提示蓝 / 失败红）。 */
+  .md-toast[data-kind="success"] {
+    border-inline-start-color: var(--md-green);
+  }
+
+  .md-toast[data-kind="success"] .md-toast-mark {
+    color: var(--md-green);
+  }
+
+  .md-toast[data-kind="error"] {
+    border-inline-start-color: var(--md-danger);
+  }
+
+  .md-toast[data-kind="error"] .md-toast-mark {
+    color: var(--md-danger);
+  }
+
+  .md-toast[data-kind="info"] {
+    border-inline-start-color: var(--md-blue);
+  }
+
+  .md-toast[data-kind="info"] .md-toast-mark {
+    color: var(--md-blue);
+  }
+
+  /* 设计卡片没有关闭键：静止态只显示时长；悬停 / 聚焦时把时长让位给关闭键。
+     触屏上没有 hover、toast 也不可聚焦，关闭键必须常显，否则只能等自动消失。
+     24×24 是 WCAG 2.5.8 的下限，粗指针下再抬到 32（见 `10-narrow.css`）。 */
+  .md-toast-close {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 8px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    opacity: 0;
+    color: var(--md-fg-muted);
+    cursor: pointer;
+    translate: 0 -50%;
+    transition: opacity var(--md-dur) var(--md-ease);
+  }
+
+  .md-toast:hover .md-toast-close,
+  .md-toast:focus-within .md-toast-close {
+    opacity: 1;
+  }
+
+  .md-toast:hover .md-toast-dwell,
+  .md-toast:focus-within .md-toast-dwell {
+    opacity: 0;
+  }
+
+  @media (hover: none) {
+    .md-toast-close {
       opacity: 1;
-      transform: none;
+    }
+
+    .md-toast-dwell {
+      opacity: 0;
     }
   }
 
-  @keyframes md-toast-out {
-    to {
-      opacity: 0;
-      transform: translateY(6px);
-    }
+  .md-toast[data-leaving="true"] {
+    animation: md-float-out var(--md-dur) var(--md-ease) forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -319,20 +499,6 @@
     margin-inline-start: 8px;
     color: var(--md-green);
     font-weight: 560;
-  }
-
-  .md-bar-fill-done {
-    background: linear-gradient(90deg, var(--md-green), color-mix(in srgb, var(--md-green) 60%, var(--md-blue)));
-  }
-}
-
-@layer components {
-  /* 表格行内的迷你条形（竞赛分析：每小时 QSO 量） */
-  .md-mini-bar {
-    height: 6px;
-    min-width: 2px;
-    border-radius: var(--md-r-pill);
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
   }
 }
 
@@ -718,80 +884,6 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     }
   }
 
-  .md-drawer-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .md-drawer-item {
-    display: flex;
-    align-items: center;
-    gap: var(--md-space-2);
-    width: 100%;
-    /* 44px：触屏可点目标的下限 */
-    min-height: 44px;
-    padding: var(--md-space-2) var(--md-space-3);
-    border: 0;
-    border-radius: var(--md-r-sm);
-    background: transparent;
-    color: var(--md-fg);
-    font-family: inherit;
-    /* `compact`（窄屏 15px）而不是 13px：抽屉是手机上唯一的分类入口，
-       这一档本来就是「手机上要一屏扫完的清单」（见 tokens 的字号阶梯说明）。 */
-    font-size: var(--md-text-compact);
-    text-align: start;
-    cursor: pointer;
-    transition: background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  @media (hover: hover) {
-    .md-drawer-item:hover {
-      background-color: var(--md-surface-2);
-    }
-  }
-
-  /* 「当前」的记号与顶栏 / dock 同一个（行动色浅底 + 行动色文字），不新造一种选中态。 */
-  .md-drawer-item[aria-pressed="true"] {
-    background-color: var(--md-accent-wash);
-    color: var(--md-accent-ink);
-  }
-
-  /* 计数贴到行尾（`.md-menu-count` 自带 8px 左外边距，这里改成自动推开）。 */
-  .md-drawer-item > .md-menu-count {
-    margin-inline-start: auto;
-  }
-
-  /* 子类：缩进挂在被选中的主类下面，一条细引线表示归属。
-     行高仍守 44px（触屏下限），只把字号降一档 —— 小一号但照样好点。 */
-  .md-drawer-sublist {
-    margin: 2px 0 var(--md-space-2) var(--md-space-3);
-    padding-inline-start: var(--md-space-2);
-    border-inline-start: 1px solid var(--md-border);
-    list-style: none;
-    /* 展开子类：挂载即播的一次性入场（淡入 + 6px 下滑，只动合成器属性）。
-       收起不播退场 —— 子类是卸载，下面的行必须立刻让出空间；给它播退场会让整列
-       先抖两下再归位。减少动态效果由 `tokens.css` 的 `.md-sheet *` 统一压到 1ms。 */
-    animation: md-drawer-sub-in var(--md-dur) var(--md-ease-out);
-  }
-
-  @keyframes md-drawer-sub-in {
-    from {
-      opacity: 0;
-      translate: 0 -6px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-
-  .md-drawer-sublist .md-drawer-item {
-    font-size: var(--md-text-sm);
-  }
 }
 
 @layer components {
@@ -1228,30 +1320,6 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     color: var(--md-gold-ink);
   }
 
-  .md-hp-track {
-    width: 100%;
-    height: 8px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface-3);
-    overflow: hidden;
-  }
-
-  .md-hp-fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--md-green), color-mix(in srgb, var(--md-green) 65%, var(--md-blue)));
-    transition: width 260ms var(--md-ease-out);
-  }
-
-  .md-hp-track[data-low="true"] .md-hp-fill {
-    background: linear-gradient(90deg, var(--md-danger), var(--md-orange));
-  }
-
-  .md-hp-enemy .md-hp-fill {
-    background: linear-gradient(90deg, var(--md-danger), var(--md-orange));
-  }
-
   /* 图鉴列表与统计 */
   .md-monster-list {
     display: grid;
@@ -1587,14 +1655,21 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
 }
 
 @layer components {
-  /* 按钮尺寸档（`button_class` 的现代分支）：默认 40，小号 32，紧凑 26，大号 48 */
+  /* 按钮尺寸档（`button_class` 的现代分支）：默认 40，小号 30，紧凑 32（触屏下限），大号 48。
+     刻度条跟着高度收：小号 7px、紧凑 5px、图标按钮整条隐藏。 */
   .md-btn-sm {
     height: var(--md-control-h-sm);
-    padding-inline: var(--md-space-3);
+    border-radius: var(--md-r-sm);
+    padding-inline: var(--md-space-3) var(--md-space-2-5);
+    gap: var(--md-space-2);
     font-size: var(--md-text-xs);
   }
 
-  /* 允许标签换行的按钮（`kit::btn_wrap_class()`）。`.md-btn` 是固定高度、强制单行的药丸，
+  .md-btn-sm::before {
+    inset-block: 7px;
+  }
+
+  /* 允许标签换行的按钮（`kit::btn_wrap_class()`）。`.md-btn` 是固定高度、强制单行，
      西语等长标签在 320px 下会比所在行还宽。这里把「固定高度」改成「最小高度」并允许换行：
      标签放得下时外观不变（单行仍居中，高度仍是控件高），放不下才折成两行。
      用复合选择器（0,2,0）盖过各尺寸变体的 `height`，不依赖源码顺序。 */
@@ -1614,9 +1689,15 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
   }
 
   .md-btn-xs {
-    height: 26px;
-    padding-inline: 9px;
+    height: 32px;
+    border-radius: var(--md-r-xs);
+    padding-inline: var(--md-space-2-5) var(--md-space-2);
+    gap: var(--md-space-2);
     font-size: var(--md-text-xs);
+  }
+
+  .md-btn-xs::before {
+    inset-block: 5px;
   }
 
   .md-btn-lg {
@@ -1631,29 +1712,26 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
   }
 
   .md-btn-icon.md-btn-xs {
-    width: 26px;
+    width: 32px;
   }
 
-  /* 线框按钮（Outline）与安静按钮（Secondary） */
-  .md-btn-line {
-    border-color: var(--md-border-strong);
-    background-color: transparent;
-    color: var(--md-fg);
+  /* 图标 / 纯文字按钮没有刻度条与箭头：它们是工具，不是「发射」动作。 */
+  .md-btn-icon::before,
+  .md-btn-icon::after,
+  .md-btn-text::before,
+  .md-btn-text::after {
+    display: none;
   }
 
-  .md-btn-line:hover:not(:disabled) {
-    border-color: var(--md-accent-line);
-    background-color: var(--md-accent-wash);
-    color: var(--md-accent-ink);
+  /* 用按钮包出来的卡片（`md-tile`，如规范页的原则卡）：回到中性瓦片 ——
+     不显示刻度条，描边与底色取瓦片档，别把整张卡读成「主操作」。 */
+  .md-btn.md-tile::before {
+    display: none;
   }
 
-  .md-btn-quiet {
+  .md-btn.md-tile {
+    border-color: var(--md-border);
     background-color: var(--md-surface-2);
-    color: var(--md-fg);
-  }
-
-  .md-btn-quiet:hover:not(:disabled) {
-    background-color: var(--md-surface-3);
   }
 
   .md-btn-text {
@@ -1667,10 +1745,7 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     color: var(--md-accent-ink);
   }
 
-  /* 进度条落到现有轨道样式上：`md-bar-track` 已定义，这里补高度档 */
-  .md-bar-track[role="progressbar"] {
-    height: 8px;
-  }
+  /* 完成度的高度在 `.md-bar-cells`（10px）。对比柱图的轨道是 `.md-bar-track`。 */
 }
 
 @layer components {
@@ -1737,41 +1812,21 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
 
   /* 统计卡：数字是主角，标签退到下一层 */
   .md-stat {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--md-space-0-5);
-    padding: var(--md-space-3-5) var(--md-space-4);
+    gap: var(--md-space-1);
+    padding: var(--md-space-3) var(--md-space-3-5);
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
+    border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
   }
 
-  /* 统计卡角标小一号（14px）：数字是这里的主体，角标只做「同一套几何」的记号。
-     桥接页的 `ui::Stat` 在现代风下也走这个类，所以它一次覆盖全站统计卡。 */
-  .md-stat::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    width: 14px;
-    height: 14px;
-    /* 同 `.md-panel::before`：14px 的三角同样是直角块，会盖住统计卡的左上圆角。 */
-    border-start-start-radius: inherit;
-    background-image: linear-gradient(
-      to bottom right,
-      var(--tone, var(--md-fg-muted)) 50%,
-      transparent 50%
-    );
-    opacity: 0.6;
-    pointer-events: none;
-  }
-
   .md-stat-value {
-    font-size: var(--md-text-xl);
-    font-weight: 680;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-stat);
+    font-weight: 600;
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     color: var(--md-fg);
   }
@@ -1789,48 +1844,49 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     gap: var(--md-space-1);
   }
 
+  /* 分页：设计板的 pager —— 26 高、4px 圆角、等宽小字；当前页不铺实心，
+     用橙描边 + 8% 橙底标「位置」。 */
   .md-page-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 32px;
-    padding-inline: var(--md-space-2);
+    min-width: 26px;
+    height: 26px;
+    padding-inline: var(--md-space-1-5);
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
+    border-radius: var(--md-r-xs);
     background-color: transparent;
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
-    font-size: var(--md-text-sm);
+    font-size: var(--md-text-xs);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease),
-      color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
   }
 
   .md-page-btn:hover:not(:disabled):not([data-current="true"]) {
     border-color: var(--md-border-strong);
-    background-color: var(--md-surface-2);
     color: var(--md-fg);
   }
 
   .md-page-btn[data-current="true"] {
-    border-color: transparent;
-    background-color: var(--md-fg);
-    color: var(--md-bg);
-    font-weight: 620;
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+    font-weight: 600;
   }
 
   .md-page-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
   .md-page-btn svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
 
   .md-page-gap {
@@ -1840,51 +1896,51 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     color: var(--md-fg-muted);
   }
 
-  /* 页签：底边一条线，激活项用「下划线 + 更实的文字」 */
+  /* 页签：设计板里是「一排 Chip」而不是下划线页签 —— 30 高、4px 圆角、
+     等宽 12px；当前项实心蓝（选中 = 蓝），其余透明 + 1px 描边。 */
   .md-tablist {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--md-space-1);
+    gap: var(--md-space-1-5);
     padding-bottom: 0;
-    border-bottom: 1px solid var(--md-border);
+    border-bottom: 0;
   }
 
   .md-tab {
-    position: relative;
-    height: 36px;
-    padding-inline: var(--md-space-3-5);
-    border: 0;
-    border-radius: var(--md-r-sm) var(--md-r-sm) 0 0;
+    height: 30px;
+    padding-inline: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
     background: transparent;
     color: var(--md-fg-muted);
-    font-family: inherit;
-    font-size: var(--md-text-sm);
-    font-weight: 540;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
     cursor: pointer;
     transition:
-      color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
   }
 
   .md-tab:hover:not(:disabled) {
-    background-color: var(--md-surface-2);
+    border-color: var(--md-border-strong);
+    background-color: transparent;
     color: var(--md-fg);
   }
 
   .md-tab[data-state="active"] {
-    color: var(--md-fg);
-    font-weight: 620;
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    color: var(--md-blue-fg);
+    font-weight: 600;
   }
 
-  .md-tab[data-state="active"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: 10px;
-    inset-block-end: -1px;
-    height: 2px;
-    border-radius: var(--md-r-pill);
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
+  .md-tab:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
   }
 
   .md-tab:disabled {
@@ -1960,41 +2016,33 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
 }
 
 @layer components {
-  /* 多行输入：与 `.md-input` 同一套描边 / 圆角 / 字号（高度由 rows 决定） */
+  /* 多行输入：与 `.md-input` 同一套描边 / 圆角 / 字族 / 聚焦环（高度由 rows 决定） */
   .md-textarea {
     width: 100%;
     padding: 10px var(--md-control-pad);
-    border: 1px solid var(--md-border);
+    border: 1px solid var(--md-border-strong);
     border-radius: var(--md-control-r);
     background-color: var(--md-surface-2);
     color: var(--md-fg);
     font-family: var(--md-font);
-    font-size: var(--md-text-sm);
-    line-height: 1.65;
+    font-size: var(--md-text-control);
+    line-height: 1.6;
+    min-height: 72px;
     resize: vertical;
     transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease);
   }
 
+  /* 悬停 / 聚焦 / 禁用与单行输入共用同一组选择器（见 `02-question.css`）；
+     这里只留多行输入独有的外观与 `resize` 行为。 */
   .md-textarea:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
     resize: none;
   }
 
   .md-textarea::placeholder {
     color: var(--md-fg-muted);
-  }
-
-  .md-textarea:hover:not(:disabled) {
-    border-color: var(--md-border-strong);
-  }
-
-  .md-textarea:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 1px;
-    border-color: transparent;
   }
 }
 
@@ -2052,34 +2100,53 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     height: 16px;
     padding: 0;
     border: 1px solid var(--md-border-strong);
-    border-radius: var(--md-r-sm);
+    border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     color: transparent;
     cursor: pointer;
     transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease),
-      color var(--md-dur-fast) var(--md-ease);
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
   }
 
-  .md-check:hover:not(:disabled) {
+  .md-check:hover:not(:disabled):not(:focus-visible):not([aria-checked="true"]):not([aria-checked="mixed"]):not([aria-invalid="true"]) {
     border-color: var(--md-fg-muted);
   }
 
   /* 蓝 = 选中（与胶囊、导航一致）；橙只留给主行动。 */
   .md-check[aria-checked="true"] {
-    border-color: transparent;
+    border-color: var(--md-blue);
     background-color: var(--md-blue);
-    color: #fff;
+    color: var(--md-blue-fg);
+  }
+
+  .md-check[aria-invalid="true"] {
+    border-color: var(--md-danger);
+  }
+
+  /* 半选：蓝底 + 一道横杠，读屏由 `aria-checked="mixed"` 承担。 */
+  .md-check[aria-checked="mixed"] {
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    color: var(--md-blue-fg);
+  }
+
+  .md-check[aria-checked="mixed"] .md-check-mark::after {
+    width: 8px;
+    height: 0;
+    border: 0;
+    border-top: 1px solid currentColor;
+    transform: none;
   }
 
   .md-check:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
   .md-check:focus-visible {
-    outline: 2px solid var(--md-ring);
+    outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
   }
 
@@ -2092,6 +2159,21 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     place-items: center;
     width: 100%;
     height: 100%;
+  }
+
+  /* 对勾改成设计板那枚 7×4、1px 描边的 CSS 勾：`Icon` 的 11px、1.8 描边在 16px 方框里
+     偏粗。图标仍留在 DOM 里（无障碍不需要它），视觉由伪元素承担。 */
+  .md-check-mark-icon {
+    display: none;
+  }
+
+  .md-check-mark::after {
+    content: "";
+    width: 7px;
+    height: 4px;
+    border-inline-start: 1px solid currentColor;
+    border-block-end: 1px solid currentColor;
+    transform: rotate(-45deg) translateY(-1px);
   }
 
   /* 勾选 / 选中时的「啪」一下：复选框的对勾（`.md-check-mark`）与单选框的圆点包装（`.md-check-pop`）
@@ -2121,27 +2203,49 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
   }
 
   .md-radio-dot {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: var(--md-r-pill);
     background-color: currentColor;
   }
 }
 
 @layer components {
-  /* 徽标（`ui::badge_skin`）：1px 描边胶囊，不再有墨框与硬投影 */
+  /* 徽标（`ui::badge_skin`）：设计板的 `tag` —— 24 高、4px 圆角、等宽大写小字。
+     不铺底色：标签是「读数旁的注记」，铺实心会和 chip / 按钮抢层次。 */
   .md-badge {
     display: inline-flex;
     align-items: center;
-    gap: var(--md-space-1);
-    padding: 2px 9px;
+    gap: var(--md-space-1-5);
+    height: 24px;
+    padding: 0 var(--md-space-2);
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-pill);
-    font-family: var(--md-font);
+    border-radius: var(--md-r-xs);
+    background-color: transparent;
+    font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
-    line-height: 1.5;
-    letter-spacing: 0;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
     white-space: nowrap;
+  }
+
+  /* Tag 的两种语义描边：行动橙 / 选中蓝（设计板 `s9-tag--accent` / `--blue`）。 */
+  .md-badge-accent {
+    border-color: var(--md-accent);
+    color: var(--md-accent-ink);
+  }
+
+  .md-badge-blue {
+    border-color: var(--md-blue);
+    color: var(--md-blue-ink);
+  }
+
+  .md-badge-green {
+    border-color: var(--md-green);
+    color: var(--md-green-ink);
   }
 
   /* 大号读数（时间 / 指标卡编号）：等宽数字，但字距不死板 */
@@ -2155,9 +2259,10 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
   .md-dialog-title {
     margin: 0;
     font-family: var(--md-font-display);
-    font-size: var(--md-text-md);
-    font-weight: 660;
+    font-size: var(--md-text-base);
+    font-weight: 900;
     line-height: 1.35;
+    letter-spacing: 0;
     padding-inline-end: 40px;
   }
 
@@ -2165,6 +2270,102 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     font-family: var(--md-font-display);
     font-size: var(--md-text-sm);
     font-weight: 620;
+  }
+
+  /* 日历格（设计板 `s9-pk-cell`）：26 高、4px 圆角、等宽小字；
+     今天用橙描边，选中用橙描边 + 浅橙底 + 橙字。状态只认 aria 属性。 */
+  .md-day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 26px;
+    border: 1px solid transparent;
+    border-radius: var(--md-r-xs);
+    background: transparent;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  .md-day:hover:not(:disabled) {
+    border-color: var(--md-border-strong);
+    color: var(--md-fg);
+  }
+
+  .md-day[aria-current="date"] {
+    border-color: var(--md-accent-line);
+    color: var(--md-accent-ink);
+  }
+
+  /* 邻月的日子：淡出但仍可点（设计板 `data-out=1`）。 */
+  .md-day[data-out="true"] {
+    opacity: 0.35;
+  }
+
+  .md-day[aria-pressed="true"] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+    font-weight: 600;
+  }
+
+  .md-day:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -1px;
+  }
+
+  .md-day:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* 月份翻页：26px 的安静方块，悬停才出描边。 */
+  .md-cal-nav {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid transparent;
+    border-radius: var(--md-r-xs);
+    background: transparent;
+    color: var(--md-fg-muted);
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  .md-cal-nav:hover:not(:disabled) {
+    border-color: var(--md-border-strong);
+    color: var(--md-fg);
+  }
+
+  .md-cal-nav:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -1px;
+  }
+
+  .md-cal-nav-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 星期行：等宽大写小字（中文回落到系统黑体，但字号与色阶一致）。 */
+  .md-cal-week {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
   }
 }
 
@@ -2215,3 +2416,189 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
   }
 }
 
+
+@layer components {
+
+  /* 设计板的按钮组：相邻按钮共享一条描边，只保留首尾圆角；悬停不抬升。 */
+  .md-btn-group {
+    display: inline-flex;
+  }
+
+  /* 组内所有按钮先收成直角，再由首 / 尾恢复外侧圆角。
+     只写 `+ .md-btn` 会让第一个按钮的右角保留基类的 8px，和中间的直角对不上。 */
+  .md-btn-group .md-btn {
+    border-radius: 0;
+  }
+
+  .md-btn-group .md-btn + .md-btn {
+    margin-inline-start: -1px;
+  }
+
+  .md-btn-group .md-btn:not(:last-child)::after {
+    display: none;
+  }
+
+  .md-btn-group .md-btn:first-child {
+    border-start-start-radius: var(--md-control-r);
+    border-end-start-radius: var(--md-control-r);
+  }
+
+  .md-btn-group .md-btn:last-child {
+    border-start-end-radius: var(--md-control-r);
+    border-end-end-radius: var(--md-control-r);
+  }
+
+  .md-btn-group .md-btn:hover:not(:disabled) {
+    transform: none;
+  }
+
+  /* 组内当前动作：浅橙洗底 + 行动色文字；按钮仍可继续点，切换只换高亮。 */
+  .md-btn-group .md-btn[aria-current="true"] {
+    background-color: var(--md-accent-wash);
+    border-color: var(--md-accent-line);
+    color: var(--md-accent-ink);
+  }
+}
+
+@layer components {
+  /* 目录树（设计板 `.s9-dir`）：分组标题等宽大写，行悬停右移 2px 并铺浅蓝洗底，
+     当前项用行动色文字 + 3px 内嵌左轨；子项缩进挂在细竖线上。 */
+  .md-dir {
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-md);
+    background-color: var(--md-surface);
+    overflow: hidden;
+  }
+
+  .md-dir-body {
+    padding: 6px;
+    max-height: 296px;
+    overflow: auto;
+  }
+
+  .md-dir-group-label {
+    margin-top: 6px;
+    padding: 8px 10px 4px;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+  }
+
+  .md-dir-bare {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .md-dir-bare .md-dir-body {
+    max-height: none;
+    padding: 0;
+  }
+
+  .md-dir-item,
+  .md-dir-sub-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--md-r-sm);
+    background: transparent;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      translate var(--md-dur-fast) var(--md-ease),
+      background-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  /* 窄屏抽屉是这些行的触屏形态：44px 下限。桌面侧栏保持设计板的紧凑行高。 */
+  @media (width < 768px) {
+    .md-dir-item,
+    .md-dir-sub-item {
+      min-height: 44px;
+    }
+  }
+
+  /* 目录类行的悬停 / 当前态只写这一处：`.md-menu-item`（「更多」面板里的路由行）也是同一类
+     「点了去某处」的行，所以并入同一组；当前项的 `aria-current` 取值按语义分：路由行是 `page`，
+     页内筛选 / 滚动高亮的目录行是 `true`。 */
+  .md-dir-item:hover:not(:disabled),
+  .md-dir-sub-item:hover:not(:disabled),
+  .md-menu-item:hover {
+    translate: 2px 0;
+    color: var(--md-fg);
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+  }
+
+  .md-dir-item[aria-current="true"],
+  .md-dir-sub-item[aria-current="true"],
+  .md-menu-item[aria-current="page"] {
+    color: var(--md-accent-ink);
+    /* 设计板当前目录项的底色是 8% 行动橙；`--md-accent-wash` 在深色档是 12%，
+       整行会发红，这里按设计板的值单独铺一层。 */
+    background-color: color-mix(in srgb, var(--md-accent) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--md-accent);
+  }
+
+  .md-dir-count,
+  .md-dir-caret {
+    flex: none;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-dir-count {
+    margin-inline-start: auto;
+  }
+
+  .md-dir-sub {
+    margin: 2px 0 6px 16px;
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--md-border);
+    /* 展开才挂载，所以入场只播一次。收起是卸载，不播退场，否则下面的行要先抖再归位。 */
+    animation: md-float-in var(--md-dur) var(--md-ease-out);
+  }
+
+}
+
+@layer components {
+  /* 公式块：等宽墨色，不抢行动色。 */
+  .md-formula-block {
+    padding: 10px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+    color: var(--md-fg);
+    letter-spacing: 0.02em;
+    overflow-x: auto;
+  }
+
+  /* 窗口滚动条预览：真实滚动条在页面右缘，这里只画 6px 轨道 + 一段 thumb。 */
+  .md-scroll-preview {
+    position: relative;
+    width: 6px;
+    height: 120px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-scroll-thumb {
+    position: absolute;
+    inset-inline: 0;
+    top: 8px;
+    height: 40px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-border-strong);
+  }
+}

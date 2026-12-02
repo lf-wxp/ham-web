@@ -1,5 +1,7 @@
 use leptos::prelude::*;
 
+use crate::ui::BarMeter;
+
 /// 统计条形图（名称 → 次数，按最大值比例绘制）。
 #[component]
 pub(super) fn BarList(items: Vec<(String, usize)>) -> impl IntoView {
@@ -19,9 +21,7 @@ pub(super) fn BarList(items: Vec<(String, usize)>) -> impl IntoView {
             view! {
               <div class="md-bar-row">
                 <span class="md-bar-label md-mono">{k}</span>
-                <span class="md-bar-track">
-                  <span class="md-bar-fill" style=format!("width: {pct:.1}%")></span>
-                </span>
+                <BarMeter value=pct />
                 <span class="md-bar-count">{n}</span>
               </div>
             }
@@ -36,15 +36,13 @@ pub(super) fn BarList(items: Vec<(String, usize)>) -> impl IntoView {
       {items
         .iter()
         .map(|(k, n)| {
-          let pct = (*n as f64 / max as f64 * 100.0).round() as i32;
+          let pct = *n as f64 / max as f64 * 100.0;
           let k = k.clone();
           let n = *n;
           view! {
             <div class="flex items-center gap-2 text-xs">
               <span class="w-12 shrink-0 font-mono text-muted-foreground">{k}</span>
-              <div class="h-2 flex-1 overflow-hidden bg-muted">
-                <div class="h-2 bg-primary" style=format!("width: {pct}%")></div>
-              </div>
+              <BarMeter value=pct class="flex-1" />
               <span class="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{n}</span>
             </div>
           }

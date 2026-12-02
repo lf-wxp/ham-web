@@ -1,13 +1,15 @@
 //! 动作类组件：链接按钮、文件选择 / 拖放、全局确认框、Toast 与消息弹层。
 
+use std::time::Duration;
+
 use leptos::prelude::*;
 
 use crate::components::common::{MessageDialog, SectionCard};
 use crate::i18n::t;
 use crate::icons::IconKind;
 use crate::ui::{
-  Button, ButtonLink, ConfirmTone, FileDropZone, FileInput, Separator, ToastKind, Variant, confirm,
-  push, push_success,
+  Button, ButtonLink, ConfirmTone, FileDropZone, FileInput, FileRow, FileRowState, Separator,
+  ToastKind, Variant, confirm, push, push_success,
 };
 
 #[component]
@@ -16,6 +18,7 @@ pub fn ActionGallery() -> impl IntoView {
   let dropped = RwSignal::new(String::new());
   let message = RwSignal::new(false);
   let last = RwSignal::new(String::new());
+  let sim = RwSignal::new(FileRowState::Uploading(45));
   let picked_text = move || {
     let name = picked.get();
     if name.is_empty() {
@@ -125,6 +128,41 @@ pub fn ActionGallery() -> impl IntoView {
                 if name.is_empty() { t("design.comp-file-none") } else { name }
               }}
             </code>
+          </div>
+        </div>
+
+        <div class=crate::kit::tile_class("space-y-2 p-3")>
+          <code class="block text-xs text-muted-foreground">
+            {move || t("design.comp-file-list")}
+          </code>
+          <p class="text-xs leading-relaxed text-muted-foreground">
+            {move || t("design.comp-file-hint")}
+          </p>
+          <Button
+            variant=Variant::Outline
+            size=crate::ui::Size::Sm
+            on_click=Callback::new(move |_| {
+              sim.set(FileRowState::Uploading(0));
+              set_timeout(move || sim.set(FileRowState::Uploading(45)), Duration::from_millis(180));
+              set_timeout(move || sim.set(FileRowState::Uploading(100)), Duration::from_millis(420));
+              set_timeout(move || sim.set(FileRowState::Done), Duration::from_millis(700));
+            })
+          >
+            {move || t("design.comp-simulate-upload")}
+          </Button>
+          <div class="space-y-2">
+            <FileRow
+              name="questions-A.json"
+              size="1.8 MB"
+              state=FileRowState::Done
+            />
+            <FileRow name="questions-B.csv" size="842 KB" state=sim />
+            <FileRow
+              name="log-2026.adif"
+              size="3.1 MB"
+              state=FileRowState::Error
+              on_retry=Callback::new(move |_| last.set(String::from("FileRow::retry")))
+            />
           </div>
         </div>
 

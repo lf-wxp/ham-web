@@ -1,3 +1,4 @@
+use crate::ui::{BarMeter, ProgressTone};
 use ham_web_core::text::format_units;
 use ham_web_core::usage::sum_by_group;
 use leptos::prelude::*;
@@ -225,11 +226,11 @@ pub(super) fn BackupTool() -> impl IntoView {
         let total: usize = list.iter().map(|(_, n)| n).sum();
         let pct = total as f64 / storage::QUOTA_UNITS as f64 * 100.0;
         let bar = if pct >= 80.0 {
-          "bg-destructive/70"
+          ProgressTone::Danger
         } else if pct >= 50.0 {
-          "bg-gold/70"
+          ProgressTone::Gold
         } else {
-          "bg-primary"
+          ProgressTone::Accent
         };
         // 归并与排序在 core（`usage::sum_by_group`）：这里只把分组标签翻成文案。
         let groups = sum_by_group(list.iter().map(|(k, n)| (k.as_str(), *n)), key_label);
@@ -248,9 +249,7 @@ pub(super) fn BackupTool() -> impl IntoView {
                 )}
               </span>
             </div>
-            <div class="h-2 w-full overflow-hidden bg-muted">
-              <div class=format!("h-full {bar}") style=format!("width: {:.1}%", pct.min(100.0))></div>
-            </div>
+            <BarMeter value=pct tone=bar />
             <ul class="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
               {groups
                 .into_iter()

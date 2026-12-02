@@ -68,15 +68,16 @@ test("字号与卡片层次落在收敛后的尺度内", async ({ page }) => {
   size = await page.locator("h1").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(size, "页标题上限 52px").toBeLessThanOrEqual(52);
 
-  // 卡片必须有一层投影：完全平面时浅色下只剩 1px 描边，认不出「一张卡」。
-  // `/log` 已迁到现代组件（卡片是 `.md-panel`），判据不变，选择器按皮肤各认一个。
+  // 卡片的层次由「1px 描边 + 表面明度」承担：设计板的面板刻意**无投影**（见
+  // `06-polish.css` 的 `.md-panel`）。`/log` 已迁到现代组件（卡片是 `.md-panel`），
+  // 判据是那张卡的描边，而不是旧设计的阴影。
   await page.goto("/log");
   await page.waitForTimeout(600);
-  const shadow = await page
-    .locator(".pxl-card, .md-panel")
+  const border = await page
+    .locator(".md-panel")
     .first()
-    .evaluate((el) => getComputedStyle(el).boxShadow);
-  expect(shadow).not.toBe("none");
+    .evaluate((el) => getComputedStyle(el).borderTopWidth);
+  expect(border, "面板靠 1px 描边区分层次").toBe("1px");
 
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/");
@@ -163,7 +164,7 @@ test("页内菜单在三页是同一种交互：<768 悬浮按钮 + 抽屉，>=7
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  // <768：三页都有同一颗悬浮按钮，点开是同一个抽屉（`.md-sheet` + `.md-drawer-item` 行）。
+  // <768：三页都有同一颗悬浮按钮，点开是同一个抽屉（`.md-sheet` + `.md-dir` 行）。
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ["/browse", "/glossary", "/tools"]) {
     await page.goto(route);
@@ -178,28 +179,28 @@ test("页内菜单在三页是同一种交互：<768 悬浮按钮 + 抽屉，>=7
     await fab.click();
     const panel = page.locator(".md-sheet-panel");
     await expect(panel, `${route} 点按钮没有打开抽屉`).toBeVisible();
-    await expect(panel.locator(".md-drawer-item").first(), `${route} 抽屉里没有菜单行`).toBeVisible();
+    await expect(panel.locator(".md-dir button").first(), `${route} 抽屉里没有菜单行`).toBeVisible();
     // 行高 ≥44（触屏下限）。
-    const row = (await panel.locator(".md-drawer-item").first().boundingBox())!;
+    const row = (await panel.locator(".md-dir button").first().boundingBox())!;
     expect(row.height, `${route} 的菜单行低于 44`).toBeGreaterThanOrEqual(44);
 
     if (route === "/browse") {
       // 子类必须缩进挂在**被选中那一类**下面，而不是另起一段（那是「和主类脱节」的旧样子）。
-      const types = panel.locator(".md-drawer-list > li > .md-drawer-item");
-      await types.nth(1).click();
-      const sub = panel.locator(".md-drawer-list > li").nth(1).locator(".md-drawer-sublist");
+      const types = panel.locator(".md-dir-item");
+      await types.first().click();
+      const sub = panel.locator(".md-dir-sub").first();
       await expect(sub, "选题型后子类没有挂在它下面").toBeVisible();
-      const subBox = (await sub.locator(".md-drawer-item").first().boundingBox())!;
-      const typeBox = (await types.nth(1).boundingBox())!;
+      const subBox = (await sub.locator(".md-dir-sub-item").first().boundingBox())!;
+      const typeBox = (await types.first().boundingBox())!;
       expect(subBox.y, "子类应在主类下方").toBeGreaterThan(typeBox.y + typeBox.height - 2);
       // 子类行也要能选中并收起抽屉。
-      await sub.locator(".md-drawer-item").first().click();
+      await sub.locator(".md-dir-sub-item").first().click();
       await expect(panel, `${route} 选中子类后抽屉没有收起`).toBeHidden();
       continue;
     }
 
     // 点一行要能关掉抽屉（否则页面停在遮罩下面）。
-    await panel.locator(".md-drawer-item").first().click();
+    await panel.locator(".md-dir button").first().click();
     await expect(panel, `${route} 选中后抽屉没有收起`).toBeHidden();
   }
 

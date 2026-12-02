@@ -113,6 +113,7 @@ pub fn NumberField(
     _ => on_change.run(raw),
   });
 
+  let modern = crate::kit::is_modern_at_mount();
   let stepper = move |icon: IconKind, delta: f64, label: Signal<String>| -> ViewFn {
     let bump = bump;
     let disabled = disabled;
@@ -123,14 +124,14 @@ pub fn NumberField(
           tabindex="-1"
           aria-label=move || label.get()
           disabled=move || disabled.get()
-          class=if crate::kit::is_modern_at_mount() {
+          class=if modern {
             "md-step-btn"
           } else {
             "flex size-6 items-center justify-center border-2 border-transparent text-muted-foreground outline-none hover:border-ink hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
           }
           on:click=move |_| bump.run(delta)
         >
-          <Icon kind=icon class="size-6" />
+          <Icon kind=icon class=if modern { "md-step-icon" } else { "size-6" } />
         </button>
       }
       .into_any()
@@ -169,7 +170,51 @@ pub fn NumberField(
   let aria_label = aria_label.unwrap_or_default();
   let id = id.unwrap_or_default();
 
-  // 步进按钮是可选的：`Input` 的前缀 / 后缀插槽只在传入时预留内边距，
+  // 现代风：设计板 `s9-pk-step` 的分组 —— 输入框 + 右端两条 24px 步进条共用一层
+  // 描边（不是左右各一枚浮在输入框里的圆按钮）。输入框自己的描边在 `.md-step-group` 里被抹掉；
+  // 状态与 `Input` 的 `unit` 组一致：悬停 / 焦点 / 错误 / 禁用都作用在整组上。
+  if controls && modern {
+    let minus = stepper(
+      IconKind::Minus,
+      -step_size,
+      Signal::derive(move || t("common.decrease")),
+    );
+    let plus = stepper(
+      IconKind::Plus,
+      step_size,
+      Signal::derive(move || t("common.increase")),
+    );
+    return view! {
+      <div
+        class="md-step-group"
+        data-invalid=move || invalid.get().then_some("true")
+        data-disabled=move || disabled.get().then_some("true")
+      >
+        <Input
+          value=value
+          on_change=typed
+          kind=input_kind
+          inputmode=inputmode
+          size=size
+          placeholder=placeholder
+          aria_label=aria_label
+          id=id
+          disabled=disabled
+          invalid=invalid
+          node_ref=node_ref
+          min=min
+          max=max
+          step=step_attr
+          class=cn(&["md-step-group-input", &class])
+        />
+        {minus.run()}
+        {plus.run()}
+      </div>
+    }
+    .into_any();
+  }
+
+  // 像素风（以及无步进按钮的任何尺寸）：`Input` 的前缀 / 后缀插槽只在传入时预留内边距，
   // 因此两组属性分开渲染，而不是传一个「空插槽」把内边距白白占掉。
   if controls {
     view! {

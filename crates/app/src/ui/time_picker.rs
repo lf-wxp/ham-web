@@ -25,6 +25,14 @@ fn parse_time(s: &str) -> Option<(u32, u32)> {
 
 /// 单个可选项类名。
 fn opt_class(selected: bool) -> String {
+  // 现代风：24px 的紧凑时钟格，选中态由 `.md-time-opt[aria-selected="true"]` 负责
+  // （橙字 + 浅橙底），不再拼 `bg-primary` 这类像素风的填充类。
+  if crate::kit::is_modern_at_mount() {
+    return cn(&[
+      popover::item_base(),
+      "md-time-opt cursor-pointer justify-center tabular-nums",
+    ]);
+  }
   cn(&[
     popover::item_base(),
     "cursor-pointer justify-center pl-2 font-mono tabular-nums",
@@ -151,7 +159,7 @@ pub fn TimePicker(
           inert=inert
           aria-hidden=hidden
           data-slot="time-picker"
-          class=popover::panel_class("w-40 p-1")
+          class=popover::panel_class("w-40 p-1.5")
           style=move || panel_style.get()
           node_ref=panel_ref
           on:focusout=popover::close_on_focus_out(open, panel_ref)

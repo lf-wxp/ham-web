@@ -151,6 +151,7 @@
   "learning.contest-rookie": "竞赛初体验",
   "learning.logged-10-contest-qsos": "竞赛录入 10 条通联",
   "learning.first-contact": "第一条通联",
+  "learning.filter-groups": "按分组筛选",
   "learning.passed-your-first-mock": "第一次模拟考试合格",
   "learning.correct-with-percent": "答对 {} / {}（{}%）",
   "learning.correct-answers-stretch-the": "答对间隔逐次拉长，答错回到当天",

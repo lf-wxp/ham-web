@@ -1,5 +1,6 @@
 //! 麦克风 CW 解码：带通滤波 + 包络检测得到按键时序，交给核心解码器还原文字。
 
+use crate::ui::{BarMeter, BarSize, ProgressTone};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -285,12 +286,15 @@ pub fn CwDecoder() -> impl IntoView {
             ></span>
             {move || t("morse.key")}
           </span>
-          <span class="inline-flex items-center gap-1.5">
+          // `div` 而不是 `span`：`BarMeter` 渲染 `<div>`，span 包 div 是非法嵌套。
+          <div class="inline-flex items-center gap-1.5">
             {move || t("morse.level")}
-            <span class="h-1.5 w-24 overflow-hidden bg-muted" aria-hidden="true">
-              <span class="block h-full bg-primary transition-[width] duration-(--motion-fast)" style:width=move || format!("{:.0}%", level.get() * 100.0)></span>
-            </span>
-          </span>
+            <BarMeter
+              value=Signal::derive(move || f64::from(level.get()) * 100.0)
+              size=BarSize::Sm
+              class="w-24"
+            />
+          </div>
           <span class="tabular-nums" data-testid="cw-wpm">
             {move || if text.with(String::is_empty) { t("morse.speed") } else { tf("common.speed-wpm-approx", &[&format!("{:.0}", wpm.get())]) }}
           </span>
@@ -338,9 +342,12 @@ pub fn CwDecoder() -> impl IntoView {
             view! {
               <div class="flex items-center gap-2 text-xs text-muted-foreground">
                 <span class="tabular-nums">{tf("common.matched", &[&(matched).to_string(), &(total).to_string()])}</span>
-                <div class="h-1.5 flex-1 overflow-hidden bg-muted">
-                  <div class="h-full bg-win/70" style=format!("width: {pct:.0}%")></div>
-                </div>
+                <BarMeter
+                  value=pct
+                  tone=ProgressTone::Green
+                  size=BarSize::Sm
+                  class="flex-1"
+                />
               </div>
             }.into_any()
           }}

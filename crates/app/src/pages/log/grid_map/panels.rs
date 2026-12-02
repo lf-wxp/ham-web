@@ -1,5 +1,6 @@
 //! 网格地图侧栏面板：猎取进度、通联最多 square、邻近未通联推荐、点击反查。
 
+use crate::ui::{BarMeter, BarSize};
 use ham_web_core::grid::{distance_bearing, field_index};
 use leptos::prelude::*;
 
@@ -25,12 +26,7 @@ pub(super) fn GridPanels(state: GridMapState) -> impl IntoView {
             <span>{tf("log.grid-hunt-field", &[&f_lon.to_string(), &f_lat.to_string()])}</span>
             <span class="tabular-nums text-muted-foreground">{done} " / 100"</span>
           </div>
-          <div class="mt-1.5 h-1.5 w-full overflow-hidden bg-muted">
-            <div
-              class="h-full bg-primary transition"
-              style=format!("width: {}%", done)
-            ></div>
-          </div>
+          <BarMeter value=done as f64 size=BarSize::Sm class="mt-1.5" />
         </div>
       }
     })}
@@ -41,12 +37,7 @@ pub(super) fn GridPanels(state: GridMapState) -> impl IntoView {
         <span>{move || t("log.global-square-hunt")}</span>
         <span class="tabular-nums text-muted-foreground">{data.world_done} " / " {WORLD_SQUARES}</span>
       </div>
-      <div class="mt-1.5 h-1.5 w-full overflow-hidden bg-muted">
-        <div
-          class="h-full bg-primary transition"
-          style=format!("width: {:.3}%", world_pct)
-        ></div>
-      </div>
+      <BarMeter value=world_pct size=BarSize::Sm class="mt-1.5" />
     </div>
 
     // 通联最多 square（Top 榜，全量）

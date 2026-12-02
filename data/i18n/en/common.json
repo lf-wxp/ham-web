@@ -491,5 +491,9 @@
   "common.check-this-field": "Check this field (format or range)",
   "common.no-signal": "No reading",
   "common.switch-on": "ON",
-  "common.switch-off": "OFF"
+  "common.switch-off": "OFF",
+  "common.retry": "Retry",
+  "common.remove": "Remove",
+  "common.done-short": "DONE",
+  "common.failed-short": "FAILED"
 }

@@ -1,6 +1,7 @@
 //! 现代风交卷确认：三项统计 + 取消 / 交卷。
 //! 与像素版 `components/exam/exam_submit_confirm_dialog.rs` 同一份入参。
 
+use crate::ui::{Button, DialogFooter, Variant};
 use leptos::prelude::*;
 
 use crate::i18n::t;
@@ -38,14 +39,20 @@ pub fn ModernExamSubmit(
         </div>
       </div>
 
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-quiet" on:click=move |_| open.set(false)>
+      <DialogFooter>
+        <Button
+          variant=Variant::Secondary
+          on_click=Callback::new(move |_| open.set(false))
+        >
           {move || t("exam.cancel")}
-        </button>
-        <button type="button" class="md-btn md-btn-danger" on:click=move |_| on_confirm.run(())>
+        </Button>
+        <Button
+          variant=Variant::Destructive
+          on_click=Callback::new(move |_| on_confirm.run(()))
+        >
           {move || t("exam.submit-confirm")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

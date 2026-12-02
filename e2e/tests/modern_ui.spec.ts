@@ -102,11 +102,15 @@ test("顶栏搜索与 `/` 打开站内搜索（内容 + 页面），不是调谐
   const dialog = page.locator('[role="dialog"]').first();
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("aria-label", "全站搜索");
+  // 与 ⌘K 共用同一个命令面板壳（设计板 `F.commandDialog` 的 content 数据源）。
+  const shell = page.locator('.md-palette[data-source="content"]');
+  await expect(shell).toBeVisible();
+  await expect(shell.locator(".md-palette-glyph")).toHaveText("⌕");
   // 调谐台（路由跳转）不该被顺带打开：两者是不同入口。
-  await expect(page.locator(".md-palette")).toHaveCount(0);
+  await expect(page.locator('.md-palette[data-source="routes"]')).toHaveCount(0);
 
   await dialog.locator("input").first().fill("术语");
-  await expect(dialog.locator(".md-group-title").first()).toBeVisible();
+  await expect(dialog.locator(".md-palette-group").first()).toBeVisible();
   await expect(dialog.getByText("术语表", { exact: true }).first()).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -126,6 +130,8 @@ test("⌘K 打开调谐台，输入后能跳到目标页", async ({ page }) => {
   await page.keyboard.press("Control+k");
   const input = page.locator(".md-palette-input");
   await expect(input).toBeVisible();
+  // 设计板命令面板的路线结果上限是 8 条：调谐台是「键入几个字直接调台」，不是可滚动的全站目录。
+  await expect(page.locator(".md-palette-item")).toHaveCount(8);
   await input.fill("术语");
   await page.waitForTimeout(300);
   await expect(page.locator(".md-palette-item").first()).toBeVisible();
@@ -206,7 +212,26 @@ test("现代风抽屉可按 Esc 关闭（设置 / 目录面板）", async ({ pag
   await page.goto("/");
   await page.getByRole("button", { name: "通用设置" }).first().click();
   await expect(page.locator(".md-sheet")).toHaveCount(1);
+  // 打开是 180ms 的右移淡入，关闭是 120ms 的右移淡出：不能一按 Esc 就从 DOM 消失。
+  // 设置抽屉的入场用设计板 `s9-slide` 的 16px 起手。
+  await expect(page.locator(".md-sheet-panel")).toHaveCSS("animation-name", "md-sheet-in");
   await page.keyboard.press("Escape");
+  const closing = await page.evaluate(() => {
+    const panel = document.querySelector(".md-sheet-panel");
+    const sheet = document.querySelector(".md-sheet");
+    if (!panel) return null;
+    const cs = getComputedStyle(panel);
+    return {
+      anim: cs.animationName,
+      timing: cs.animationTimingFunction,
+      state: sheet?.getAttribute("data-state"),
+    };
+  });
+  expect(closing, "关闭后应先留在 DOM 里播退场").not.toBeNull();
+  expect(closing?.state).toBe("closed");
+  expect(closing?.anim).toBe("md-sheet-out");
+  // 设置抽屉跟设计板 `s9-drawer` 同一条缓动；Expo-out 会让 120ms 的退场看起来像闪一下。
+  expect(closing?.timing).toBe("cubic-bezier(0.2, 0.7, 0.3, 1)");
   await expect(page.locator(".md-sheet")).toHaveCount(0);
 
   await page.getByRole("button", { name: "更多" }).first().click();
@@ -215,24 +240,18 @@ test("现代风抽屉可按 Esc 关闭（设置 / 目录面板）", async ({ pag
   await expect(page.locator(".md-sheet")).toHaveCount(0);
 });
 
-// 目录面板里的「全站搜索」与设置入口是两个不同的信号。它们曾经都经
-// `expect_context::<RwSignal<bool>>()` 取（同类型 → 拿到同一个），于是点「全站搜索」
-// 打开的是设置面板。现在设置开关改成 `ModernMenu` 的 prop，这里守住两条入口的区别。
-test("现代风目录面板：全站搜索开搜索弹层、设置开抽屉", async ({ page }) => {
+// 目录面板里的 ⌘K 是路由跳转，不是全站搜索 —— 两者是不同信号、不同数据源。
+// 曾经它们都经 `expect_context::<RwSignal<bool>>()` 取（同类型 → 拿到同一个），
+// 于是点其中一个打开的是另一个。现在设置开关改成 `ModernMenu` 的 prop，这里守住入口的区别。
+test("现代风目录面板：⌘K 只开调谐台，不打开全站搜索", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/");
   await page.getByRole("button", { name: "更多" }).first().click();
 
-  await page.getByRole("button", { name: "全站搜索" }).click();
-  await expect(page.getByRole("dialog", { name: "全站搜索" })).toBeVisible();
-  await expect(page.locator(".md-sheet")).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await page.locator(".md-menu-panel .md-key").click();
+  await expect(page.locator(".md-palette")).toBeVisible();
   await expect(page.getByRole("dialog", { name: "全站搜索" })).toHaveCount(0);
-
-  // 目录面板底部的设置入口：中文界面下它的可见文字与顶栏齿轮按钮同为「通用设置」。
-  await page.getByRole("button", { name: "更多" }).first().click();
-  await page.locator(".md-sheet").getByRole("button", { name: "通用设置" }).click();
-  await expect(page.locator(".md-sheet").getByRole("dialog", { name: "通用设置" })).toBeVisible();
+  await expect(page.locator(".md-sheet")).toHaveCount(0);
 });
 
 test("切换风格不刷新即生效（像素风 → 出现像素卡，页面未重载）", async ({ page }) => {
@@ -246,7 +265,7 @@ test("切换风格不刷新即生效（像素风 → 出现像素卡，页面未
   });
 
   await page.getByRole("button", { name: "通用设置" }).first().click();
-  await page.getByRole("button", { name: "像素风" }).click();
+  await page.getByRole("radio", { name: "像素风" }).click();
 
   await expect
     .poll(() => page.evaluate(() => document.documentElement.dataset.uiStyle))
@@ -415,14 +434,14 @@ test("下拉选项：选中项没有像素对勾（选中态只靠蓝底 + 加�
   await expect(option.locator("> *")).toHaveCount(1);
 });
 
-test("确认框：现代风是 md-modal-panel，Esc 可关闭", async ({ page }) => {
+test("确认框：现代风是 md-dialog-panel，Esc 可关闭", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/bookmarks");
   await page.getByRole("textbox").first().fill("临时组");
   await page.getByRole("button", { name: "新建分组" }).first().click();
   await page.getByRole("button", { name: "删除该分组" }).first().click();
 
-  const panel = page.locator(".md-modal-panel");
+  const panel = page.locator(".md-dialog-panel");
   await expect(panel).toBeVisible();
   await expect(panel.locator(".md-btn-danger")).toHaveCount(1);
   await page.keyboard.press("Escape");
@@ -595,21 +614,22 @@ test("现代风答题卡：筛选、跳转与格子的无障碍名", async ({ pa
   await expect(cells.first().locator(".md-cell-flag")).toHaveAttribute("aria-hidden", "true");
 
   // 筛选：未答 39 题；标记 1 题；而且筛选不改格子对应的题号。
-  await card.getByRole("button", { name: "未答", exact: true }).click();
+  // 筛选胶囊是 `ChipGroup` 单选（`role=radio`）；跳转胶囊仍是动作按钮。
+  await card.getByRole("radio", { name: "未答", exact: true }).click();
   await expect(cells).toHaveCount(39);
-  await card.getByRole("button", { name: "标记", exact: true }).click();
+  await card.getByRole("radio", { name: "标记", exact: true }).click();
   await expect(cells).toHaveCount(1);
   await expect(cells.first().locator(".md-cell-no")).toHaveText("1");
 
   // 「下一个未答」从当前题往后找，落在第 2 题。
-  await card.getByRole("button", { name: "全部" }).click();
+  await card.getByRole("radio", { name: "全部" }).click();
   await card.getByRole("button", { name: "下一个未答" }).click();
   await expect(card).toBeHidden();
   await expect(page.getByText(/第 2 \/ 40 题/).first()).toBeVisible();
 
   // 点第 10 格直接跳到第 10 题。
   await page.getByRole("button", { name: "答题卡" }).first().click();
-  await card.getByRole("button", { name: "全部" }).click();
+  await card.getByRole("radio", { name: "全部" }).click();
   await cells.nth(9).click();
   await expect(card).toBeHidden();
   await expect(page.getByText(/第 10 \/ 40 题/).first()).toBeVisible();
@@ -646,13 +666,20 @@ test("页面形态标记：进入、切换、离开都对（body[data-page-mode]
 });
 
 // 输入框的图标内边距以前靠 `.md-input-wrap:has(.md-adorn-left)`；老浏览器没有它，图标就压在文字上。
+// 现代风的搜索框现在都走命令面板 / `ModernInput`，页面里已没有现成的带前缀 `ui::Input` 用例；
+// 这里注入一份与 `ui::Input` 相同的标记，守住共享控件那条 CSS 契约。
 test("带前缀图标的输入框让出左内边距（属性选择器，不依赖 :has）", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/");
-  // 站内搜索弹层里的输入框用了 `ui::Input` 的前缀槽（页面里的搜索框在现代风下是 `ModernInput`，没有图标槽）。
-  await page.locator("nav[data-nav]").waitFor();
-  await page.keyboard.press("/");
-  const wrap = page.locator(".md-input-wrap[data-adorn-left]").first();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="adorn-fixture" class="md-input-wrap" data-adorn-left>' +
+        '<span class="md-adorn md-adorn-left"><svg></svg></span>' +
+        '<input class="md-input" /></div>',
+    );
+  });
+  const wrap = page.locator("#adorn-fixture");
   await expect(wrap).toBeVisible();
   await expect(wrap.locator(".md-adorn-left")).toBeVisible();
   await expect(wrap).not.toHaveAttribute("data-adorn-right", /.*/);
@@ -674,7 +701,9 @@ test("现代风选项行：单选题整行可点，交卷后的只读态不可�
   // 练习页：翻到一道单选题（题型是随机的，翻到才有得测，翻不到就红，不悄悄跳过）。
   await page.goto("/practice");
   await expect(page.locator("main .md-opt").first()).toBeVisible();
-  const radios = page.locator('main [role="radio"]');
+  // 只数**选项行内**的单选：页头题库胶囊（ChipGroup）也是 `role=radio`，
+  // 宽选择器会把它们算进来、让「还没翻到单选题」的判断失真。
+  const radios = page.locator('main .md-opt [role="radio"]');
   for (let i = 0; i < 60 && (await radios.count()) === 0; i++) {
     await page.getByRole("button", { name: /下一题/ }).first().click();
     await settleFrames(page);
@@ -730,7 +759,7 @@ test("现代风选项行：单选题整行可点，交卷后的只读态不可�
   if (readonlyInfo.cursor !== null) {
     expect(readonlyInfo.cursor, "只读态的整行覆盖层不应显示手型").toBe("default");
   }
-  const marks = page.locator('main [role="radio"], main [role="checkbox"]');
+  const marks = page.locator('main .md-opt [role="radio"], main .md-opt [role="checkbox"]');
   const before = await marks.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")));
   const box = await first.boundingBox();
   if (!box) throw new Error("选项行不可见");

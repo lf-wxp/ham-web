@@ -1728,6 +1728,18 @@ pub fn in_group(group: &str) -> Vec<&'static Module> {
   MODULES.iter().filter(|m| m.group == Some(group)).collect()
 }
 
+/// 目录与调谐台共用的路由过滤：空查询全放行；路径、中文标题、当前界面语言的译文任一包含即命中。
+///
+/// `query_lower` 须已小写化。译文由调用方（app）给出 —— core 不碰 i18n；英文 / 西语界面里
+/// 用户输入的是看得见的译文，只匹配中文原文会让「Glossary」什么都搜不到。
+#[must_use]
+pub fn route_matches(query_lower: &str, href: &str, title: &str, localized_title: &str) -> bool {
+  query_lower.is_empty()
+    || href.contains(query_lower)
+    || title.to_lowercase().contains(query_lower)
+    || localized_title.to_lowercase().contains(query_lower)
+}
+
 /// 考试中心菜单项（按子分组顺序平铺）。
 #[must_use]
 pub fn exam_items() -> Vec<&'static Module> {
@@ -1784,6 +1796,18 @@ pub fn sitemap_entries() -> Vec<(&'static str, &'static str, &'static str)> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn route_matches_covers_path_title_and_translation() {
+    // 空查询：全放行。
+    assert!(route_matches("", "/glossary", "术语表", "Glossary"));
+    // 路径、中文标题、译文各自命中。
+    assert!(route_matches("gloss", "/glossary", "术语表", "x"));
+    assert!(route_matches("术语", "/g", "术语表", "x"));
+    assert!(route_matches("glossary", "/g", "术语表", "Glossary"));
+    // 译文按小写比对；都不含则不命中。
+    assert!(!route_matches("zzz", "/glossary", "术语表", "Glossary"));
+  }
 
   #[test]
   fn former_titles_point_at_live_pages_and_differ_from_the_current_title() {

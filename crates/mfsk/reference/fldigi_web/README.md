@@ -11,11 +11,24 @@
 | `gen_all.sh <目录>` | 一次生成全部 MFSK / THOR 子模式的 `fw_<模式>.wav`、四条长录音 `fwlong_*`（同一报文重复 8 遍，45–175 秒）与图片录音 `fwpic_*`（`.rgb` 是原图） |
 
 ```text
-git clone --depth 1 https://github.com/crashdemons-external/fldigi-web /tmp/fldigi-web
-FLDIGI_WEB=/tmp/fldigi-web sh gen_all.sh /tmp/fw
-MFSK_REAL_DIR=/tmp/fw cargo test -p ham-web-mfsk --release --test real_recordings -- --include-ignored
-THOR_REAL_DIR=/tmp/fw cargo test -p ham-web-thor --release --test real_recordings -- --include-ignored
+# 一条命令：克隆 fldigi-web 到 tmp/fldigi-web、生成全部录音到 tmp/real-recordings，再跑对应用例
+cargo make thor-real-test   # THOR 那组
+cargo make mfsk-real-test   # MFSK 那组（另加 G4WNC 样本的下载与转换，见 crates/mfsk/tests/real_recordings.rs）
 ```
+
+手动路线（两个 crate 的用例都要自己挑着跑时）：
+
+```text
+git clone https://github.com/crashdemons-external/fldigi-web /tmp/fldigi-web
+git -C /tmp/fldigi-web checkout <Makefile.toml 里 FLDIGI_WEB_REV 的提交>   # 别跟随 HEAD：脚本会被 node 直接执行
+FLDIGI_WEB=/tmp/fldigi-web sh gen_all.sh /tmp/fw
+MFSK_REAL_DIR=/tmp/fw cargo test -p ham-web-mfsk --release --test real_recordings
+THOR_REAL_DIR=/tmp/fw cargo test -p ham-web-thor --release --test real_recordings
+```
+
+`cargo make fldigi-recordings` 只做前半段（克隆 + 生成）；`thor-real-test` / `mfsk-real-test` 在执行它之后跑用例。
+`FLDIGI_WEB` / `REAL_RECORDINGS_DIR` 可覆盖克隆目录与录音落点（任务跑测试时会导出成 `MFSK_REAL_DIR` / `THOR_REAL_DIR`），
+已有产物时跳过生成，`FORCE=1` 强制重生成。
 
 `FLDIGI_WEB` 必须显式设置：所有 `.mjs` 脚本与 `noise_sweep` 都不再有默认目录（默认放在 `/tmp` 等于加载并执行任何人都能写的目录里的代码）。
 
@@ -143,7 +156,7 @@ MFSK 的发射总是以最低音调（符号 0）的恒定前导开头、以冲�
 - 没有锚（录音从发射中途开始又没有冲刷）时沿用评分核对，与此前行为相同。
 
 深度择优：两个深度的平均路径度量相差 8% 以上就以度量定胜负（干净信号正确深度 160–180、选错的 120–137，噪声幅度 3 下仍分得开），否则看可读性。
-**真实的 gMFSK depth-10 录音这台机器上取不到**（用例 `#[ignore]`），只有合成的 `mfsk8_decodes_both_the_fldigi_and_the_gmfsk_interleaver_depth` 覆盖。
+**真实的 gMFSK depth-10 录音这台机器上取不到**（缺 `gm_mfsk8.wav` 时该用例自动跳过），只有合成的 `mfsk8_decodes_both_the_fldigi_and_the_gmfsk_interleaver_depth` 覆盖。
 
 ## 没覆盖什么
 

@@ -90,12 +90,13 @@ for (const style of ["pixel", "modern"] as const) {
     await page.getByPlaceholder(SEARCH).fill("");
     await expect.poll(count).toBe(total);
 
-    // 切分类也算筛选：像素风在左侧栏，现代风在胶囊行（>=768 才显示，默认视口够宽）。
+    // 切分类也算筛选：像素风在左侧栏（`Directory` 行），现代风在胶囊行（`ChipGroup` 单选）。
     const catBar = style === "modern" ? page.locator(".md-menu-chips") : page.locator("aside");
-    await catBar.getByRole("button", { name: /天线与馈线/ }).click();
+    const catRole = style === "modern" ? "radio" : "button";
+    await catBar.getByRole(catRole, { name: /天线与馈线/ }).click();
     await expect.poll(count).toBeLessThan(total);
     expect(await count()).toBeGreaterThan(0);
-    await catBar.getByRole("button", { name: /全部术语/ }).click();
+    await catBar.getByRole(catRole, { name: /全部术语/ }).click();
     await expect.poll(count).toBe(total);
 
     // 「只看英文缩写」也算筛选。

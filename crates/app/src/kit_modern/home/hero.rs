@@ -17,6 +17,7 @@ use wasm_bindgen::closure::Closure;
 use crate::i18n::{t, tf};
 use crate::pages::bank_href;
 use crate::rpg::{load_profile, rank_label};
+use crate::ui::{Badge, ButtonLink, Size, Variant};
 
 #[component]
 pub fn ModernHero(
@@ -135,10 +136,10 @@ pub fn ModernHero(
       <div class="md-aurora" aria-hidden="true"></div>
       <div class="md-shell md-hero-grid">
         <div class="md-hero-copy" node_ref=copy_ref>
-          <span class="md-badge">
+          <Badge>
             <span class="md-badge-dot" aria-hidden="true"></span>
             {move || t("home.hero-badge")}
-          </span>
+          </Badge>
 
           // 标题拆成两段只为让后半句上品牌色：中文断行在逗号处，英文/西语按语序各自成立。
           <h1 class="md-display">
@@ -149,22 +150,25 @@ pub fn ModernHero(
           <p class="md-lede">{move || t("home.one-platform-for-exam")}</p>
 
           <div class="md-cta-row flex flex-wrap items-center gap-3">
-            <a
-              class="md-btn md-btn-accent md-btn-lg"
+            <ButtonLink
+              variant=Variant::Default
+              size=Size::Lg
+              tx=true
               href=Signal::derive(move || bank_href("/practice", version.get().as_deref(), bank.get()))
-              on:click=move |e| on_navigate.run(e)
+              on_click=on_navigate
             >
               {move || t("home.start-practice")}
               <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::ArrowRight />
-            </a>
-            <a
-              class="md-btn md-btn-quiet md-btn-lg"
+            </ButtonLink>
+            <ButtonLink
+              variant=Variant::Secondary
+              size=Size::Lg
               href=Signal::derive(move || bank_href("/exam", version.get().as_deref(), bank.get()))
-              on:click=move |e| on_navigate.run(e)
+              on_click=on_navigate
             >
               <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Play />
               {move || t("shell.mock-exam")}
-            </a>
+            </ButtonLink>
           </div>
 
           <p class="md-trust">{move || t("home.hero-trust")}</p>

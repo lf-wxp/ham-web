@@ -3,7 +3,7 @@
 use leptos::prelude::*;
 
 use crate::i18n::{t, tp};
-use crate::ui::Progress;
+use crate::ui::{BarMeter, Progress};
 
 /// `(专题名, 在世怪物数)`，已按数量从多到少排好。
 #[component]
@@ -24,9 +24,7 @@ pub(super) fn TopicBars(rows: Vec<(&'static str, usize)>) -> impl IntoView {
               view! {
                 <div class="md-bar-row">
                   <span class="md-bar-label">{move || t(name)}</span>
-                  <span class="md-bar-track">
-                    <span class="md-bar-fill" style=format!("width: {pct:.1}%")></span>
-                  </span>
+                  <BarMeter value=pct />
                   <span class="md-bar-count">
                     {move || tp("rpg.monsters-count", count, &[&count.to_string()])}
                   </span>
@@ -50,7 +48,12 @@ pub(super) fn TopicBars(rows: Vec<(&'static str, usize)>) -> impl IntoView {
             view! {
               <li class="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm">
                 <span class="truncate">{move || t(name)}</span>
-                <Progress value=value label=Signal::derive(move || t(name)) class="pxl-bar-hp h-3" />
+                <Progress
+                  value=value
+                  tone=crate::ui::ProgressTone::Danger
+                  label=Signal::derive(move || t(name))
+                  class="h-3"
+                />
                 <span class="tabular-nums text-xs text-muted-foreground">
                   {move || tp("rpg.monsters-count", count, &[&count.to_string()])}
                 </span>

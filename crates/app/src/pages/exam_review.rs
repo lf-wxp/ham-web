@@ -2,6 +2,7 @@
 //!
 //! 交卷弹窗关掉后，原本无法再回看「哪道题错了、正确答案是什么」，这里补上。
 
+use crate::ui::{BarMeter, BarSize, ProgressTone};
 use ham_web_core::explanation_index::{ExplanationIndex, banks_for};
 use leptos::prelude::*;
 
@@ -86,9 +87,12 @@ pub fn ExamReviewPage() -> impl IntoView {
                   view! {
                     <li class="flex items-center gap-2 text-sm">
                       <span class="w-20 shrink-0 font-mono text-xs text-muted-foreground">{c.code.clone()}</span>
-                      <div class="h-3 flex-1 overflow-hidden bg-muted">
-                        <div class="h-full bg-win/70" style=format!("width: {pct}%")></div>
-                      </div>
+                      <BarMeter
+                        value=pct as f64
+                        tone=ProgressTone::Green
+                        size=BarSize::Lg
+                        class="flex-1"
+                      />
                       <span class="w-28 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                         {tp(
                           "common.wrong",

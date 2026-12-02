@@ -2,6 +2,8 @@
 
 use leptos::prelude::*;
 
+use crate::cn::cn;
+
 /// 这一列的排序状态（对应 `aria-sort`）。
 ///
 /// 只表达语义，不负责排序本身：点表头要做什么由调用方决定，组件只保证
@@ -35,18 +37,45 @@ pub fn TableHeader(
   /// 排序状态（见 [`SortOrder`]）。只输出 `aria-sort`，排序逻辑与箭头图标由调用方给。
   #[prop(optional)]
   sort: Option<SortOrder>,
+  /// 点表头 / 键盘回车时的排序动作；传了才可聚焦并可点。
+  #[prop(optional, into)]
+  on_click: Option<Callback<()>>,
   #[prop(optional, into)] class: String,
   children: Children,
 ) -> impl IntoView {
+  let modern = crate::kit::is_modern_at_mount();
   view! {
     <th
       data-slot="table-header"
       scope=scope
       colspan=colspan
       aria-sort=sort.map(SortOrder::as_str)
-      class=class
+      tabindex=on_click.is_some().then_some("0")
+      class=cn(&[&class, if on_click.is_some() { "cursor-pointer" } else { "" }])
+      on:click=move |_| {
+        if let Some(cb) = on_click {
+          cb.run(());
+        }
+      }
+      on:keydown=move |ev: web_sys::KeyboardEvent| {
+        if let Some(cb) = on_click
+          && (ev.key() == "Enter" || ev.key() == " ")
+        {
+          ev.prevent_default();
+          cb.run(());
+        }
+      }
     >
       {children()}
+      {modern
+        .then(|| {
+          sort.map(|s| {
+            view! {
+              <span class="md-table-sort" data-order=s.as_str() aria-hidden="true"></span>
+            }
+          })
+        })
+        .flatten()}
     </th>
   }
 }

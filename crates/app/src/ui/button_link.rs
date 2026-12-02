@@ -9,8 +9,9 @@
 
 use leptos::prelude::*;
 
+use super::button_decor::{arrow_attr, pixel_lamp, tx_lamp};
 use super::control::TextValue;
-use super::led::{Led, LedState, LedTone};
+use super::led::LedTone;
 use super::{Size, Variant, button_class};
 
 /// 链接版按钮（导航 / 跳转用）。
@@ -45,16 +46,20 @@ pub fn ButtonLink(
   #[prop(optional)]
   led: Option<LedTone>,
   #[prop(optional, into)] led_on: Signal<bool>,
+  /// 现代风右端单线箭头，含义同 [`Button`](super::Button) 的 `arrow`（默认关闭）。
+  #[prop(optional)]
+  arrow: bool,
+  /// 现代风左侧的 7px TX 指示灯，含义同 [`Button`](super::Button) 的 `tx`。
+  #[prop(optional)]
+  tx: bool,
   children: Children,
 ) -> impl IntoView {
-  let lamp = (!crate::kit::is_modern_at_mount())
-    .then_some(led)
-    .flatten()
-    .map(|tone| view! { <Led tone=tone state=Signal::derive(move || LedState::lit(led_on.get())) small=true /> });
+  let lamp = move || pixel_lamp(led, led_on, false);
   view! {
     <a
       href=move || href.get()
       data-slot="button"
+      data-arrow=arrow_attr(arrow)
       class=button_class(variant, size, &class)
       target=target
       rel=rel
@@ -68,6 +73,7 @@ pub fn ButtonLink(
       }
     >
       {lamp}
+      {tx_lamp(tx)}
       {children()}
     </a>
   }

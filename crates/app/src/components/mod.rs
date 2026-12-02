@@ -20,7 +20,6 @@ pub mod rig_guard;
 pub mod rotor_control;
 pub mod search_dialog;
 pub mod shortcut_help;
-pub mod sidebar_item;
 pub mod six_meter_summary;
 pub mod slot_clock;
 pub mod spot_coverage;

@@ -32,7 +32,8 @@ pub fn Switch(
 ) -> impl IntoView {
   // 像素风是「拨杆 + 旁边的绿灯 + ON / OFF 丝印」（`docs/ui/pixel.md` §3.4）：开 / 关由拨杆位置与
   // `aria-checked` 承担，灯和丝印字是另外两个读法；两者都 `aria-hidden`，读屏只听 `role="switch"`。
-  // 现代风换成 `.md-switch`（36×20 药丸、关 = 表面 3 档灰、开 = 品牌蓝、滑块平滑滑动）。
+  // 现代风换成 `.md-switch`（48×26 方轨、关 = 表面 3 档灰、开 = 行动橙 + 拨片内 3 条刻度，
+  // 拨片 2px 位移平滑滑动）。
   let modern = crate::kit::is_modern_at_mount();
   let state = move || {
     if checked.get() {
@@ -64,7 +65,18 @@ pub fn Switch(
         data-slot="switch-thumb"
         class=if modern { "md-switch-thumb" } else { "pxl-switch-thumb" }
         data-state=state
-      ></span>
+      >
+        // 现代风的拨片上有 3 条刻度，把行程分成 4 等格（设计板 `kitbase` 的 SWITCH）。
+        // 像素风的拨片是实心滑块，不加刻度。
+        {modern
+          .then(|| {
+            view! {
+              <i></i>
+              <i></i>
+              <i></i>
+            }
+          })}
+      </span>
     </button>
   };
   if modern {

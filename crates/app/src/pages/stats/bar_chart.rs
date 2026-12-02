@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::ui::Tooltip;
+use crate::ui::{BarMeter, BarSize, Tooltip};
 
 /// 水平条形图。
 #[component]
@@ -24,9 +24,7 @@ pub(super) fn BarChart(items: Vec<(String, usize)>, max: usize) -> impl IntoView
             view! {
               <div class="md-bar-row">
                 <span class="md-bar-label" title=title>{label}</span>
-                <span class="md-bar-track">
-                  <span class="md-bar-fill" style=format!("width: {w:.1}%")></span>
-                </span>
+                <BarMeter value=w />
                 <span class="md-bar-count">{count}</span>
               </div>
             }
@@ -51,9 +49,7 @@ pub(super) fn BarChart(items: Vec<(String, usize)>, max: usize) -> impl IntoView
                   {move || label.clone()}
                 </span>
               </Tooltip>
-              <div class="h-4 flex-1 overflow-hidden bg-muted">
-                <div class="h-full bg-primary/70" style=format!("width: {w:.1}%")></div>
-              </div>
+              <BarMeter value=w size=BarSize::Lg class="flex-1" />
               <span class="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {count}
               </span>

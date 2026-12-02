@@ -144,7 +144,7 @@ pub fn Select(
       active.set(Some(selected.id()));
     }
   });
-  // 高亮行必须跟着键盘一起滚进可视区：面板 `max-h-96`、面板内又有一层 `overflow-y-auto`，
+  // 高亮行必须跟着键盘一起滚进可视区：面板有最大高（像素风 `max-h-96`、现代风 264px）、面板内又有一层 `overflow-y-auto`，
   // 选项多（DXCC / 年份…）时方向键移到了看不见的行上，用户看到的就是「按了没反应」。
   // 按 id 取元素，不依赖 `data-active` 此刻是否已经写到 DOM 上；
   // 只滚列表容器自身，别用 `scroll_into_view`（会把页面一起滚到顶部）。
@@ -354,7 +354,7 @@ pub fn Select(
                   aria-labelledby=list_labelled_by.then(|| base_id.get_value())
                   node_ref=list_ref
                   tabindex="-1"
-                  class="p-1 max-h-96 w-full overflow-y-auto"
+                  class="p-1.5 max-h-[264px] w-full overflow-y-auto"
                 >
                   <Provider value=ctx>{children()}</Provider>
                 </div>

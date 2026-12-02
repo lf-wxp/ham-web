@@ -1,14 +1,19 @@
-//! fldigi 自己的发端生成的 THOR 录音上的解码验证。录音不进仓库，用 `THOR_REAL_DIR` 指向存放目录。
-//! 用例标了 `#[ignore]`（默认 `cargo test` 里显示为 ignored，而不是悄悄「通过」）；
-//! 显式运行时没设目录或缺文件就 panic，不会空转。
+//! fldigi 自己的发端生成的 THOR 录音上的解码验证。录音不进仓库，默认从 `THOR_REAL_DIR` 读
+//! （`.cargo/config.toml` 指向 `tmp/real-recordings`，即 `cargo make thor-real-test` 的产物）。
+//! 输入没准备好时用例打印原因后跳过（`cargo test` 里不再显示 `ignored`），所以普通 `cargo test`
+//! 通过**不代表**真实录音跑过；要强制，设 `REQUIRE_REAL_INPUTS=1`（缺输入就 panic，
+//! `cargo make thor-real-test` 已设）。
 //!
 //! 录音来自 **fldigi 4.2.13 的原版发端**（编译成 WebAssembly，见
 //! <https://github.com/crashdemons-external/fldigi-web>），生成方法见 `../mfsk/reference/fldigi_web/README.md`：
 //! 中心 1500 Hz，报文 `the quick brown fox jumps over the lazy dog 1234567890`，文件名 `fw_THOR<模式>.wav`
 //! （THOR micro 是 `fw_THORM.wav`）。
 //!
+//! `cargo make thor-real-test` 会自动克隆 fldigi-web、把录音生成到 `tmp/real-recordings` 再跑本文件；
+//! 也可以自己准备目录：
+//!
 //! ```text
-//! THOR_REAL_DIR=/tmp/fw cargo test -p ham-web-thor --release --test real_recordings -- --include-ignored
+//! THOR_REAL_DIR=/tmp/fw cargo test -p ham-web-thor --release --test real_recordings
 //! ```
 
 use std::path::PathBuf;
@@ -18,7 +23,7 @@ use ham_web_thor::{MODES, decode_audio, parse_mode};
 
 const TEXT: &str = "the quick brown fox jumps over the lazy dog 1234567890";
 
-/// 读样本；没设目录或没这个文件就 panic（用例是 `#[ignore]` 的，显式运行就该有录音）。
+/// 读样本；没设目录或没这个文件就 panic（调用方已用 [`skip`] 检查过输入就绪）。
 fn load(name: &str) -> (Vec<f32>, u32) {
   let dir = PathBuf::from(
     std::env::var_os("THOR_REAL_DIR").expect("请设置 THOR_REAL_DIR 指向存放录音的目录"),
@@ -28,9 +33,45 @@ fn load(name: &str) -> (Vec<f32>, u32) {
   ham_web_wav::parse(&bytes).expect("WAV 解析")
 }
 
+/// 录音没就绪时打印原因并返回 true，调用方据此跳过。`cargo test` 会吞掉通过用例的输出，
+/// 想看原因加 `-- --nocapture`；准备录音用 `cargo make thor-real-test`。
+///
+/// 设了 `REQUIRE_REAL_INPUTS=1` 时（`cargo make thor-real-test` 会设）输入缺失直接 panic：
+/// 显式要求跑真实录音的场合不允许「跳过也算通过」。
+fn skip(files: &[&str]) -> bool {
+  let required = std::env::var_os("REQUIRE_REAL_INPUTS").is_some_and(|v| v == "1");
+  let reason = match std::env::var_os("THOR_REAL_DIR") {
+    None => Some("未设置 THOR_REAL_DIR".to_owned()),
+    Some(dir) => {
+      let dir = PathBuf::from(dir);
+      let missing: Vec<&str> = files
+        .iter()
+        .copied()
+        .filter(|name| !dir.join(name).is_file())
+        .collect();
+      (!missing.is_empty()).then(|| format!("{} 下没有 {}", dir.display(), missing.join("、")))
+    }
+  };
+  let Some(reason) = reason else {
+    return false;
+  };
+  assert!(!required, "REQUIRE_REAL_INPUTS=1，但录音没准备好：{reason}");
+  eprintln!("跳过：{reason}（cargo make thor-real-test 会准备）");
+  true
+}
+
 #[test]
-#[ignore = "需要 THOR_REAL_DIR 指向 fldigi 生成的录音目录（见本文件头注释）"]
 fn fldigi_encoder_output_for_every_mode() {
+  let files: Vec<String> = MODES
+    .iter()
+    .map(|mode| {
+      let tag = if mode.name == "micro" { "M" } else { mode.name };
+      format!("fw_THOR{tag}.wav")
+    })
+    .collect();
+  if skip(&files.iter().map(String::as_str).collect::<Vec<_>>()) {
+    return;
+  }
   for mode in MODES {
     let tag = if mode.name == "micro" { "M" } else { mode.name };
     let file = format!("fw_THOR{tag}.wav");
@@ -57,10 +98,12 @@ const WARPS: &[(f64, f64)] = &[
 ];
 
 #[test]
-#[ignore = "需要 THOR_REAL_DIR 指向 fldigi 生成的录音目录（见本文件头注释）"]
 fn fldigi_encoder_output_survives_clock_and_frequency_drift() {
   // `fwlong_THOR*.wav`：fldigi 的原版发端、报文重复 8 遍（`gen_all.sh` 生成）。漂移由重采样加上去，
   // 不跟踪时这些都会丢掉 1–4 遍报文。
+  if skip(&["fwlong_THOR16.wav", "fwlong_THOR8.wav"]) {
+    return;
+  }
   for (file, name) in [("fwlong_THOR16.wav", "16"), ("fwlong_THOR8.wav", "8")] {
     let (samples, rate) = load(file);
     let mode = parse_mode(name).unwrap();
@@ -91,24 +134,18 @@ fn fldigi_encoder_output_survives_clock_and_frequency_drift() {
 /// —— fldigi 实时接收的像素相位对不准，本仓整段录音里找同步音、边界对得准，误差小得多。
 /// 不给中心频率：同时验证由同步音推出中心频率。
 #[test]
-#[ignore = "需要 THOR_REAL_DIR 指向 fldigi 生成的录音目录（见本文件头注释）"]
 fn fldigi_encoder_pictures() {
-  for (file, mode, color, limit) in [
-    ("fwpic_t16_color_bands", "16", true, 4.0),
-    ("fwpic_t16_color_ramp", "16", true, 11.0),
-    ("fwpic_t16_gray_ramp", "16", false, 5.0),
-    ("fwpic_t25_ramp", "25", true, 8.0),
-    ("fwpic_t32_ramp", "32", true, 7.0),
-    ("fwpic_t11_ramp", "11", true, 18.0),
-    ("fwpic_t22_ramp", "22", true, 11.0),
-    ("fwpic_t44_ramp", "44", true, 7.0),
-    ("fwpic_t56_ramp", "56", true, 8.0),
-    ("fwpic_t16_big_ramp", "16", true, 11.0),
-  ] {
+  let files: Vec<String> = PICTURES
+    .iter()
+    .map(|(file, ..)| format!("{file}.wav"))
+    .collect();
+  if skip(&files.iter().map(String::as_str).collect::<Vec<_>>()) {
+    return;
+  }
+  for &(file, mode, color, limit) in PICTURES {
     let (samples, rate) = load(&format!("{file}.wav"));
     let want = std::fs::read(
-      std::path::PathBuf::from(std::env::var_os("THOR_REAL_DIR").unwrap())
-        .join(format!("{file}.wav.rgb")),
+      PathBuf::from(std::env::var_os("THOR_REAL_DIR").unwrap()).join(format!("{file}.wav.rgb")),
     )
     .unwrap_or_else(|e| panic!("读不到 {file}.wav.rgb：{e}"));
     let mode = parse_mode(mode).unwrap();
@@ -129,12 +166,28 @@ fn fldigi_encoder_pictures() {
   }
 }
 
+/// `(录音名, 模式, 彩色, 平均误差门限)`。
+const PICTURES: &[(&str, &str, bool, f64)] = &[
+  ("fwpic_t16_color_bands", "16", true, 4.0),
+  ("fwpic_t16_color_ramp", "16", true, 11.0),
+  ("fwpic_t16_gray_ramp", "16", false, 5.0),
+  ("fwpic_t25_ramp", "25", true, 8.0),
+  ("fwpic_t32_ramp", "32", true, 7.0),
+  ("fwpic_t11_ramp", "11", true, 18.0),
+  ("fwpic_t22_ramp", "22", true, 11.0),
+  ("fwpic_t44_ramp", "44", true, 7.0),
+  ("fwpic_t56_ramp", "56", true, 8.0),
+  ("fwpic_t16_big_ramp", "16", true, 11.0),
+];
+
 /// fldigi 4.2.13 **桌面版**的两次真实图片发射（THOR16 与 THOR25，59 × 74 彩色，四块纯色），录音取自
 /// `crashdemons-external/fldigi-web` 的 `tests/fixtures/fldigi-picture-thor16.wav` / `-thor25.wav`（拷到 `THOR_REAL_DIR`）。
 /// 与它自己的测试同一口径：四个象限中心的颜色与预期相差不超过 2，整幅图与预期图的平均误差小于 3。
 #[test]
-#[ignore = "需要 THOR_REAL_DIR 指向 fldigi 生成的录音目录（见本文件头注释）"]
 fn fldigi_desktop_picture_recordings() {
+  if skip(&["fldigi-picture-thor16.wav", "fldigi-picture-thor25.wav"]) {
+    return;
+  }
   for (file, mode) in [
     ("fldigi-picture-thor16.wav", "16"),
     ("fldigi-picture-thor25.wav", "25"),

@@ -1,5 +1,6 @@
 //! 点对点传播预测卡片：输入收发网格 / 月份 / 太阳黑子数，调用 `/api/voacap` 估算各波段可用性。
 
+use crate::ui::{BarMeter, BarSize, ProgressTone};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Deserialize;
@@ -220,12 +221,17 @@ pub(super) fn VoacapCard() -> impl IntoView {
                         view! {
                           <div class="flex items-center gap-2 text-sm">
                             <span class="w-12 shrink-0">{b.band.clone()}</span>
-                            <div class="h-3 flex-1 overflow-hidden bg-muted">
-                              <div
-                                class=format!("h-full {}", if b.usable { "bg-win/70" } else { "bg-muted-foreground/30" })
-                                style=format!("width: {pct:.0}%")
-                              ></div>
-                            </div>
+                            <BarMeter
+                              value=pct
+                              tone=ProgressTone::Green
+                              color=if b.usable {
+                                String::new()
+                              } else {
+                                "color-mix(in srgb, var(--muted-foreground) 30%, transparent)".to_owned()
+                              }
+                              size=BarSize::Lg
+                              class="flex-1"
+                            />
                             <span class="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                               {if b.usable { tf("radio.usable", &[&(format!("{pct:.0}")).to_string()]) } else { t("radio.unusable") }}
                             </span>

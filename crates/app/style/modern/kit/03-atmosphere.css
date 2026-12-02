@@ -279,8 +279,9 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
 /* ============================================================
    弹层退场：与 `presence.rs` 配套
    ------------------------------------------------------------
-   关闭时组件不会立刻卸载，而是先挂 `data-state="closed"` 播完 180ms 的退场动画。
-   时长必须与 `presence::EXIT_MS` 一致，否则会出现「动画没播完就被摘掉」或「播完了还留在屏幕上」。
+   关闭时组件不会立刻卸载，而是先挂 `data-state="closed"` 播完退场动画。
+   时长走 token（`--md-dur` / `--md-dur-fast`），与 `presence::ExitSpeed` 两档对应，
+   卸载延迟只由 `presence` 按同一 token 决定，否则会出现「动画没播完就被摘掉」或「播完了还留在屏幕上」。
    ============================================================ */
 @layer components {
   @keyframes md-fade-out {
@@ -289,37 +290,76 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
     }
   }
 
-  @keyframes md-modal-out {
-    to {
+  /* 浮出类表面（目录面板 / 下拉 / 气泡 / 目录子树）共用的进出场：淡入 + 沿 `translate` 位移。
+     位移量只读 `--md-float-offset`（默认 -6px，向下浮出）；各表面按几何覆盖
+     （下拉 -4px、气泡 +2px、手机上的屏内 Sheet +16px），不再各写一对关键帧。
+     用 `translate` 属性而不是 `transform`：不会冲掉元素自己的定位 / 缩放。 */
+  @keyframes md-float-in {
+    from {
       opacity: 0;
-      transform: translateY(10px) scale(0.985);
+      translate: 0 var(--md-float-offset, -6px);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
     }
   }
 
+  @keyframes md-float-out {
+    from {
+      opacity: 1;
+      translate: 0 0;
+    }
+    to {
+      opacity: 0;
+      translate: 0 var(--md-float-offset, -6px);
+    }
+  }
+
+  @keyframes md-sheet-in {
+    from {
+      transform: translateX(var(--md-sheet-enter, 32px));
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  /* 退场位移与入场同源：设置抽屉把 `--md-sheet-enter` 改成 16px 时，进出场都走 16px。 */
   @keyframes md-sheet-out {
     to {
       opacity: 0;
-      transform: translateX(28px);
+      transform: translateX(var(--md-sheet-enter, 32px));
     }
   }
 
-  @keyframes md-bubble-out {
+  /* 对话框与命令面板的面板入场 / 退场：只动 `scale`（独立属性，不冲掉 Tailwind 的 `-translate-y-1/2`）。 */
+  @keyframes md-dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.985;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes md-dialog-out {
     to {
       opacity: 0;
-      translate: 0 6px;
+      scale: 0.985;
     }
   }
 
-  .md-modal {
+  .md-palette-backdrop {
     animation: md-fade-in var(--md-dur) var(--md-ease) both;
   }
 
-  .md-modal[data-state="closed"] {
+  .md-palette-backdrop[data-state="closed"] {
     animation: md-fade-out var(--md-dur) var(--md-ease) forwards;
-  }
-
-  .md-modal[data-state="closed"] .md-modal-panel {
-    animation: md-modal-out var(--md-dur) var(--md-ease) forwards;
   }
 
   /* 抽屉的遮罩是透明底（靠 panel 位移），退场时两者一起走。
@@ -328,20 +368,33 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
      缓入曲线那时还剩约 60%，于是新旧两张页面半透明地叠在一起（实测截图）；缓出曲线第一帧就降到
      三成以下，被冻住的也只是一层很淡的残影。卸载时机仍由 `presence` 按 `--md-dur` 决定，不受影响。 */
   .md-sheet[data-state="closed"] {
-    animation: md-fade-out var(--md-dur) var(--md-ease-out) forwards;
+    animation: md-fade-out var(--md-dur-fast) var(--md-ease-out) forwards;
   }
 
   .md-sheet[data-state="closed"] .md-sheet-panel {
-    animation: md-sheet-out var(--md-dur) var(--md-ease-out) forwards;
+    animation: md-sheet-out var(--md-dur-fast) var(--md-ease-out) forwards;
+  }
+
+  /* 设置抽屉与通用抽屉同一对关键帧。Expo-out 在 120ms 里前 40ms 就走完约 90%，
+     设置抽屉会像闪一下，所以只把缓动换成 `--md-ease`，入场距离改成 16px。 */
+  .md-sheet.md-settings-sheet,
+  .md-sheet.md-settings-sheet .md-sheet-panel,
+  .md-sheet.md-settings-sheet[data-state="closed"],
+  .md-sheet.md-settings-sheet[data-state="closed"] .md-sheet-panel {
+    animation-timing-function: var(--md-ease);
+  }
+
+  .md-sheet.md-settings-sheet .md-sheet-panel {
+    --md-sheet-enter: 16px;
   }
 
   .md-bubble[data-state="closed"] {
-    animation: md-bubble-out var(--md-dur) var(--md-ease) forwards;
+    animation: md-float-out var(--md-dur) var(--md-ease) forwards;
   }
 
   /* 退场期间元素还在 DOM 里：不能再吞点击（用户松手后紧接着点别处，那一下曾被全屏遮罩白白吃掉约 180ms）。
-     所有 `kit_modern` 表面的根节点都是这三个类之一。 */
-  .md-modal[data-state="closed"],
+     所有 `kit_modern` 表面的根节点都是这三个类之一（对话框的遮罩 / 面板在 `11-tables.css` 的 `.md-dialog-*`）。 */
+  .md-palette-backdrop[data-state="closed"],
   .md-sheet[data-state="closed"],
   .md-bubble[data-state="closed"] {
     pointer-events: none;
@@ -358,8 +411,7 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .md-modal,
-  .md-modal-panel,
+  .md-palette-backdrop,
   .md-sheet,
   .md-sheet-panel,
   .md-bubble {

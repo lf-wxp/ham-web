@@ -52,13 +52,21 @@ pub fn ModernNav() -> impl IntoView {
     }
   });
 
-  // Esc 关闭菜单由 `ModernMenu` 自己的 `use_escape_close` 负责（同一个 `menu_open`），这里不重复挂。
+  // Esc 关闭菜单由菜单壳（`Sheet`）的 `use_escape_close` 负责（同一个 `menu_open`），这里不重复挂。
   let current = move |href: &'static str| {
     if location.pathname.get() == href {
       "page"
     } else {
       "false"
     }
+  };
+  // 当前页不在六个一级入口里时，「更多」沿用导航的当前项下划线。
+  let here = move || {
+    let path = location.pathname.get();
+    !matches!(
+      path.as_str(),
+      "/" | "/practice" | "/reference" | "/tools" | "/log"
+    )
   };
 
   view! {
@@ -70,10 +78,18 @@ pub fn ModernNav() -> impl IntoView {
         // `aria-label`：窄屏（<360）会把品牌**文字**收掉、只留站标，而站标本身是 `aria-hidden` 的
         // 装饰图标 —— 没有这一条，链接就成了无名链接。标签与文字同源，切语言跟着变。
         <a class="md-brand" href="/" aria-label=move || t("shell.amateur-radio")>
-          // 站标：与像素风 `nav_bar.rs` 的 `brand-mark` 同一个用意（文字左边一枚可识别的记号），
-          // 形态换成现代风的圆角方块 + 线性卫星图标 —— 不搬像素风的墨框与硬投影。
+          // 站标：设计板 `F.brand` 的同心环 + 双侧弧线（信号辐射），不套实心方块 ——
+          // 22px 尺寸下只有线条能在暗底上保持轮廓，实心底会让整枚标记变成一团白点。
           <span class="md-brand-mark" aria-hidden="true">
-            <ModernIcon kind=MIcon::Satellite class="md-brand-mark-icon" />
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="2.4" fill="var(--md-accent)" />
+              <circle cx="14" cy="14" r="6" stroke="var(--md-blue)" stroke-width="1" />
+              <path
+                d="M6.5 6.5a10.6 10.6 0 0 0 0 15M21.5 6.5a10.6 10.6 0 0 1 0 15"
+                stroke="var(--md-accent)"
+                stroke-width="1"
+              />
+            </svg>
           </span>
           <span class="md-brand-text">{move || t("shell.amateur-radio")}</span>
         </a>
@@ -104,48 +120,57 @@ pub fn ModernNav() -> impl IntoView {
           // 不再单独占右上角一个图标按钮（那样与链接行重复）。
           <button
             type="button"
-            class="md-nav-link md-menu-anchor"
+            class="md-nav-link md-frame-more-trigger"
+            aria-haspopup="true"
             aria-expanded=move || menu_open.get().to_string()
+            data-current=move || here().then_some("true")
             on:click=move |_| menu_open.update(|v| *v = !*v)
           >
-            {move || t("shell.tab-more")}
+            <span>{move || t("shell.tab-more")}</span>
+            <ModernIcon kind=MIcon::ChevronDown class="md-frame-more-chevron" />
           </button>
         </div>
 
         <div class="md-nav-actions">
           <button
             type="button"
-            class="md-text-btn md-search-trigger"
-            // 可访问名必须含可见文字（WCAG 2.5.3）：按钮里只印着「/」，
-            // 只报「搜索」会让语音控制用户念不出屏上的字。
-            // 用空格而不是全角括号：axe 的 label-content-name-mismatch 在
-            // 「搜索（/）」上仍判不匹配（括号内的符号没有按子串命中）。
-            aria-label=move || format!("{} /", t("shell.search"))
+            class="md-key"
+            aria-label=move || format!("{} ⌘K", t("shell.open-palette"))
+            aria-keyshortcuts="Meta+K Control+K"
+            title=move || t("shell.open-palette")
+            on:click=move |_| palette_open.set(true)
+          >
+            "⌘K"
+          </button>
+          <button
+            type="button"
+            class="md-frame-search"
+            aria-label=move || t("shell.search")
+            aria-keyshortcuts="/"
             title=move || t("shell.search-with-shortcut")
             on:click=move |_| search_open.set(true)
           >
             <ModernIcon kind=MIcon::Search />
-            <span class="md-search-trigger-hint">"/"</span>
           </button>
           <button
             type="button"
-            class="md-text-btn md-text-btn-icon"
+            class="md-frame-gear"
             aria-label=move || t("shell.settings")
             on:click=move |_| settings_open.set(true)
           >
-            <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Settings />
+            <ModernIcon kind=MIcon::Settings />
           </button>
-
         </div>
       </div>
     </nav>
 
     <crate::kit_modern::ModernDock menu_open=menu_open />
 
-    // 目录面板里也要能打开设置：显式传 prop，不再走 `provide_context` ——
+    // 目录面板里也要能打开调谐台：显式传 prop，不再走 `provide_context` ——
     // 它当初 provide 的是裸 `RwSignal<bool>`，与站内搜索的状态同类型，
     // `expect_context` 会把两者混成一个（切风格后顶栏搜索失效，见 `SearchOpen` 的注释）。
-    <crate::kit_modern::ModernMenu open=menu_open settings_open=settings_open />
+    // 设置只在顶栏齿轮打开，目录面板不传。
+    <crate::kit_modern::ModernMenu open=menu_open palette_open=palette_open />
 
     <crate::kit_modern::ModernPalette open=palette_open />
     <ModernSettings open=settings_open />

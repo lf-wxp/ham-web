@@ -24,7 +24,7 @@ F.selectPop = (opt = {}) => {
       disabled: !!o.disabled,
       extra: `role="option" aria-selected="${o.selected ? 'true' : 'false'}"`,
     })).join('');
-  return `<div class="s9-pk-pop s9-pk-pop--select" data-select="1"${opt.invalid ? ' aria-invalid="true"' : ''}>
+  return `<div class="s9-pk-pop s9-pk-pop--select" data-select="1"${opt.invalid ? ' aria-invalid="true"' : ''}${opt.disabled ? ' data-disabled="1"' : ''}>
     ${F.pkTrigger(value, { target, attrs: triggerAttrs })}
     ${F.pkPanel(target, content, { attrs: `role="listbox" aria-label="${opt.label || '选项'}"` })}
   </div>`;

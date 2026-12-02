@@ -1,4 +1,4 @@
-//! 现代风的交互编排：路由签名落位 + 按压「声呐点」。
+//! 现代风的交互编排：路由签名落位 + 按压扩散环。
 //!
 //! 两件事都不该由页面各自实现：
 //!
@@ -19,41 +19,28 @@ use wasm_bindgen::closure::Closure;
 
 use crate::motion::ROUTE_CONTENT_ID;
 
-/// 涟漪节点类名（注入后 560ms 自删）。
+/// 涟漪节点类名（挂在 `<body>` 上，播完自删）。
 const PING_CLASS: &str = "md-ping";
-/// 按压期间挂在宿主元素上的类名：建立定位上下文并裁掉溢出的涟漪。
-const PRESS_CLASS: &str = "md-pressing";
-/// 整块卡片用的是「边缘声呐环」而不是点状涟漪 —— 卡片内部常有绝对定位的装饰，
-/// 注入子节点容易把它们挤掉。
-///
-/// 类名**不能**叫 `md-ring`：`kit.css` 里曾有一条同名的首页「等级环」规则（132×132 的橙色圆环），
-/// 按压时临时挂上这个类，选项行 / 题行 / 答题卡格子就会在 560ms 内缩成一个 132px 的圆，
-/// `mouseup` 落到别处，`click` 被丢掉 —— 表现为「点选项偶尔没反应」。
-/// 按压反馈的类名必须全局唯一，别和任何组件类共名。
-const RING_CLASS: &str = "md-sonar";
-/// 与 `interaction.css` 里的动画时长保持一致；改一处要同时改另一处。
-const PING_MS: u32 = 560;
 
-/// 走「点状涟漪」的控件：形状规整、内部没有装饰层。
+/// 走「扩散环」的可点控件。
 ///
 /// 按钮类带 `:not(:disabled)`：禁用的控件按下去不该有任何反馈（它不会响应，涟漪等于骗人去点）。
-/// 分页按钮与图标按钮同属「小而规整的按钮」，原先漏在列表外，是点了没有反馈的唯一一类。
+/// 勾选 / 开关 / 页签 / 下拉触发器也是设计板里的 `data-act` 控件，同一个环 ——
+/// 尺寸小不影响识别，环从落点扩出去反而比「只在本体里闪一下」更清楚。
 const RIPPLE_TARGETS: &str = ".md-btn:not(:disabled), .md-chip:not(:disabled), \
                               .md-icon-btn:not(:disabled), .md-page-btn:not(:disabled), \
+                              .md-check:not(:disabled), .md-switch:not(:disabled), \
+                              .md-tab:not(:disabled), [role=\"combobox\"]:not(:disabled), \
                               .md-dock-item, .md-nav-link, .md-link, .md-link-row";
 
-/// 走「边缘声呐环」的整块表面：**只有真的可点**的才给反馈。
+/// 整块可点表面（选项行、题行、卡片）：与控件用**同一个**扩散环。
 ///
 /// 术语卡与内容面板刻意不在列：它们不可点击，闪一圈环等于骗人去点
 /// （同一条理由见 `kit.css` 里「术语卡悬停不上抬」的注释）。
-const RING_TARGETS: &str = ".md-opt, .md-q-row, .md-tool-link, .md-feature, .md-mod, .md-cell";
-
-/// 宿主上记「最新一次按压序号」的属性：连点时让旧定时器认出自己已经过期。
-const PRESS_SEQ_ATTR: &str = "data-press-seq";
+const SURFACE_TARGETS: &str =
+  ".md-opt, .md-q-row, .md-dir-item, .md-dir-sub-item, .md-feature, .md-mod, .md-cell";
 
 thread_local! {
-  /// 按压序号（全局递增即可，只用来比较「是不是最新一次」）。
-  static PRESS_SEQ: Cell<u32> = const { Cell::new(0) };
   /// 全局按压监听只装一次：根组件重挂（热更新 / 测试里反复挂载）不能叠出多份监听。
   static PRESS_INSTALLED: Cell<bool> = const { Cell::new(false) };
   /// 上一次 `popstate` 的时间戳。外壳与路由过渡都要读它，所以不设「谁消费谁清空」——
@@ -128,10 +115,10 @@ pub fn install_press_feedback() {
     else {
       return;
     };
-    if first_match(&target, RIPPLE_TARGETS).is_some() {
-      spawn_ping(&target, &ev);
-    } else if let Some(surface) = first_match(&target, RING_TARGETS) {
-      spawn_ring(&surface);
+    if first_match(&target, RIPPLE_TARGETS).is_some()
+      || first_match(&target, SURFACE_TARGETS).is_some()
+    {
+      spawn_ping(&ev);
     }
   });
   let _ = doc.add_event_listener_with_callback("pointerdown", on_press.as_ref().unchecked_ref());
@@ -145,16 +132,15 @@ fn first_match(target: &web_sys::Element, selector: &str) -> Option<web_sys::Ele
   target.closest(selector).ok().flatten()
 }
 
-/// 点状涟漪：坐标写进 `--md-press-x/y`，节点由 CSS 动画播完自然消失。
-fn spawn_ping(target: &web_sys::Element, ev: &web_sys::PointerEvent) {
-  let Some(host) = first_match(target, RIPPLE_TARGETS) else {
+/// 扩散环：按视口坐标挂在 `<body>` 上，一圈 1px 蓝环从 12px 扩到 120px 后自删。
+///
+/// 不注入宿主内部：宿主可能是带 `overflow: hidden` 的按钮 / 芯片，环会被裁在小方块里，
+/// 那正是设计板里没有的「点状涟漪」。`position: fixed` 也不受页面滚动与裁剪影响。
+fn spawn_ping(ev: &web_sys::PointerEvent) {
+  let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
     return;
   };
-  let rect = host.get_bounding_client_rect();
-  if rect.width() <= 0.0 || rect.height() <= 0.0 {
-    return;
-  }
-  let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
+  let Some(body) = doc.body() else {
     return;
   };
   let Ok(span) = doc.create_element("span") else {
@@ -162,65 +148,18 @@ fn spawn_ping(target: &web_sys::Element, ev: &web_sys::PointerEvent) {
   };
   let _ = span.set_attribute("aria-hidden", "true");
   span.set_class_name(PING_CLASS);
-  // 上一次的涟漪还没消失就再点：先清掉，避免叠成一团。
-  // 选择器要带 `.`：`PING_CLASS` 是类名，不带的话查的是 `<md-ping>` 标签，永远查不到。
-  if let Ok(Some(previous)) = host.query_selector(&format!(".{PING_CLASS}")) {
-    previous.remove();
-  }
-  let x = f64::from(ev.client_x()) - rect.left();
-  let y = f64::from(ev.client_y()) - rect.top();
   let _ = span.set_attribute(
     "style",
-    &format!("--md-press-x:{x:.0}px;--md-press-y:{y:.0}px"),
+    &format!("left:{}px;top:{}px", ev.client_x(), ev.client_y()),
   );
-  let _ = host.class_list().add_1(PRESS_CLASS);
-  if host.append_child(&span).is_err() {
-    let _ = host.class_list().remove_1(PRESS_CLASS);
+  if body.append_child(&span).is_err() {
     return;
   }
-  let seq = stamp(&host);
   set_timeout(
     move || {
       span.remove();
-      // 连点时第一次留下的定时器不能摘掉第二次还在播放的按压态：只认最新一次。
-      if is_latest(&host, seq) {
-        let _ = host.class_list().remove_1(PRESS_CLASS);
-      }
     },
-    std::time::Duration::from_millis(u64::from(PING_MS)),
+    // 时长读 `--md-dur-scan`（`presence::scan_ms`），与 CSS 动画同源。
+    std::time::Duration::from_millis(crate::presence::scan_ms()),
   );
-}
-
-/// 边缘声呐环：整块卡片不适合插子节点，改成描边外扩一次。
-fn spawn_ring(host: &web_sys::Element) {
-  let list = host.class_list();
-  let _ = list.remove_1(RING_CLASS);
-  // 摘掉再加一次：不重启动画的话，连点时第二下不会有反应。
-  let _ = host.get_bounding_client_rect();
-  let _ = list.add_1(RING_CLASS);
-  let seq = stamp(host);
-  let host = host.clone();
-  set_timeout(
-    move || {
-      if is_latest(&host, seq) {
-        let _ = host.class_list().remove_1(RING_CLASS);
-      }
-    },
-    std::time::Duration::from_millis(u64::from(PING_MS)),
-  );
-}
-
-/// 给宿主打上本次按压的序号并返回它：定时器回来时用 [`is_latest`] 判断自己是不是最新一次。
-fn stamp(host: &web_sys::Element) -> u32 {
-  let seq = PRESS_SEQ.with(|cell| {
-    let next = cell.get().wrapping_add(1);
-    cell.set(next);
-    next
-  });
-  let _ = host.set_attribute(PRESS_SEQ_ATTR, &seq.to_string());
-  seq
-}
-
-fn is_latest(host: &web_sys::Element, seq: u32) -> bool {
-  host.get_attribute(PRESS_SEQ_ATTR).as_deref() == Some(seq.to_string().as_str())
 }

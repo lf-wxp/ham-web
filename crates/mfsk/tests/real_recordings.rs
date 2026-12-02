@@ -1,6 +1,8 @@
-//! 真实录音上的解码验证。录音不进仓库（版权不明），用 `MFSK_REAL_DIR` 指向存放它们的目录。
-//! 用例都标了 `#[ignore]`（默认 `cargo test` 里显示为 ignored，而不是悄悄「通过」）；
-//! 显式运行时没设目录或缺文件就 panic，不会空转。
+//! 真实录音上的解码验证。录音不进仓库（版权不明），默认从 `MFSK_REAL_DIR` 读
+//! （`.cargo/config.toml` 指向 `tmp/real-recordings`，即 `cargo make mfsk-real-test` 的产物）。
+//! 输入没准备好时用例打印原因后跳过（`cargo test` 里不再显示 `ignored`），所以普通 `cargo test`
+//! 通过**不代表**真实录音跑过；要强制，设 `REQUIRE_REAL_INPUTS=1`（缺输入就 panic，
+//! `cargo make mfsk-real-test` 已设）。
 //!
 //! 样本来源（都是业余无线电社区公开提供的「标准测试报文」录音）：
 //! - `gm_mfsk16.wav` / `gm_mfsk8.wav`：gMFSK 官方站点 <http://gmfsk.connect.fi/sounds.html>
@@ -16,8 +18,11 @@
 //! `reference/fldigi_web/README.md`。这是「别人家的发端 → 本 crate 的收端」的验证；反方向
 //! （本 crate 的发端 → fldigi 自己的接收机）由同一个目录里的脚本验证。
 //!
+//! `cargo make mfsk-real-test` 会自动生成 fldigi 那一批、下载并转换 G4WNC 的样本；gMFSK 官方样本
+//! 站点已取不到，缺那两个文件时对应两条用例跳过（手工放进目录后自然开始跑）。也可以自己准备目录：
+//!
 //! ```text
-//! MFSK_REAL_DIR=/tmp/real cargo test -p ham-web-mfsk --release --test real_recordings -- --include-ignored
+//! MFSK_REAL_DIR=/tmp/real cargo test -p ham-web-mfsk --release --test real_recordings
 //! ```
 
 use std::path::PathBuf;
@@ -27,7 +32,7 @@ use ham_web_mfsk::{decode_audio, parse_mode};
 
 const TEXT: &str = "the quick brown fox jumps over the lazy dog 1234567890";
 
-/// 读样本；没设目录或没这个文件就 panic（这些用例是 `#[ignore]` 的，显式运行就该有录音）。
+/// 读样本；没设目录或没这个文件就 panic（调用方已用 [`skip`] 检查过输入就绪）。
 fn load(name: &str) -> (Vec<f32>, u32) {
   let dir = PathBuf::from(
     std::env::var_os("MFSK_REAL_DIR").expect("请设置 MFSK_REAL_DIR 指向存放录音的目录"),
@@ -35,6 +40,33 @@ fn load(name: &str) -> (Vec<f32>, u32) {
   let path = dir.join(name);
   let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("读不到 {}：{e}", path.display()));
   ham_web_wav::parse(&bytes).expect("WAV 解析")
+}
+
+/// 录音没就绪时打印原因并返回 true，调用方据此跳过。`cargo test` 会吞掉通过用例的输出，
+/// 想看原因加 `-- --nocapture`；准备录音用 `cargo make mfsk-real-test`。
+///
+/// 设了 `REQUIRE_REAL_INPUTS=1` 时（`cargo make mfsk-real-test` 会设）输入缺失直接 panic：
+/// 显式要求跑真实录音的场合不允许「跳过也算通过」。
+fn skip(files: &[&str]) -> bool {
+  let required = std::env::var_os("REQUIRE_REAL_INPUTS").is_some_and(|v| v == "1");
+  let reason = match std::env::var_os("MFSK_REAL_DIR") {
+    None => Some("未设置 MFSK_REAL_DIR".to_owned()),
+    Some(dir) => {
+      let dir = PathBuf::from(dir);
+      let missing: Vec<&str> = files
+        .iter()
+        .copied()
+        .filter(|name| !dir.join(name).is_file())
+        .collect();
+      (!missing.is_empty()).then(|| format!("{} 下没有 {}", dir.display(), missing.join("、")))
+    }
+  };
+  let Some(reason) = reason else {
+    return false;
+  };
+  assert!(!required, "REQUIRE_REAL_INPUTS=1，但录音没准备好：{reason}");
+  eprintln!("跳过：{reason}（cargo make mfsk-real-test 会准备）");
+  true
 }
 
 fn check(file: &str, mode: &str, repeats: usize, expect_center: f64) {
@@ -57,14 +89,18 @@ fn check(file: &str, mode: &str, repeats: usize, expect_center: f64) {
 }
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn gmfsk_mfsk16_sample() {
+  if skip(&["gm_mfsk16.wav"]) {
+    return;
+  }
   check("gm_mfsk16.wav", "16", 1, 1000.0);
 }
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn gmfsk_mfsk8_sample_uses_interleaver_depth_10() {
+  if skip(&["gm_mfsk8.wav"]) {
+    return;
+  }
   check("gm_mfsk8.wav", "8", 1, 1000.0);
   let (samples, rate) = load("gm_mfsk8.wav");
   let d = decode_audio(&samples, rate, parse_mode("8").unwrap(), None, false).unwrap();
@@ -72,27 +108,39 @@ fn gmfsk_mfsk8_sample_uses_interleaver_depth_10() {
 }
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn g4wnc_mfsk16_sample() {
+  if skip(&["g4wnc_MFSK16-test-message.wav"]) {
+    return;
+  }
   check("g4wnc_MFSK16-test-message.wav", "16", 3, 734.375);
 }
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn g4wnc_mfsk32_sample() {
+  if skip(&["g4wnc_MFSK-32-test-message.wav"]) {
+    return;
+  }
   check("g4wnc_MFSK-32-test-message.wav", "32", 3, 734.375);
 }
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn g4wnc_mfsk64_sample() {
+  if skip(&["g4wnc_MFSK-64-test-message.wav"]) {
+    return;
+  }
   check("g4wnc_MFSK-64-test-message.wav", "64", 3, 734.375);
 }
 
 /// fldigi 自己的发端生成的各子模式录音（中心 1500 Hz）：每个子模式都要逐字解出报文。
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn fldigi_encoder_output_for_every_mode() {
+  let files: Vec<String> = ham_web_mfsk::MODES
+    .iter()
+    .map(|mode| format!("fw_MFSK{}.wav", mode.name))
+    .collect();
+  if skip(&files.iter().map(String::as_str).collect::<Vec<_>>()) {
+    return;
+  }
   for mode in ham_web_mfsk::MODES {
     let file = format!("fw_MFSK{}.wav", mode.name);
     let (samples, rate) = load(&file);
@@ -125,11 +173,13 @@ const WARPS: &[(f64, f64)] = &[
 ];
 
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn fldigi_encoder_output_survives_clock_and_frequency_drift() {
   // `fwlong_*.wav`：fldigi 的原版发端、报文重复 8 遍（`gen_all.sh` 生成）。
   // 漂移由上面的重采样加上去：1000 / −1500 ppm 的时钟误差，以及 80–90 秒里偏出约一个符号的时变转速
   // （同时带出约 ±0.03–0.05 Hz/s 的频漂）。不跟踪时这些都会丢掉 1–4 遍报文。
+  if skip(&["fwlong_MFSK16.wav", "fwlong_MFSK32.wav"]) {
+    return;
+  }
   for (file, name) in [("fwlong_MFSK16.wav", "16"), ("fwlong_MFSK32.wav", "32")] {
     let (samples, rate) = load(file);
     let mode = parse_mode(name).unwrap();
@@ -155,20 +205,29 @@ fn fldigi_encoder_output_survives_clock_and_frequency_drift() {
   }
 }
 
+/// `(录音名, 模式, 彩色, 平均误差门限)`。
+const PICTURES: &[(&str, &str, bool, f64)] = &[
+  ("fwpic_m16_bands", "16", true, 9.0),
+  ("fwpic_m16_ramp", "16", true, 22.0),
+  ("fwpic_m32_ramp", "32", true, 16.0),
+  ("fwpic_m64_ramp", "64", true, 9.0),
+  ("fwpic_m128_ramp", "128", true, 6.0),
+  ("fwpic_m16_gray", "16", false, 9.0),
+];
+
 /// fldigi 4.2.13 自己的发端发的图片（`gen_all.sh` 生成 `fwpic_*.wav`，旁边的 `.rgb` 是原图）。
 /// 门限是量过 fldigi 自己的接收机之后定的：同一段音频 fldigi 的平均误差是 7.1 / 20.9 / 11.3 / 4.6 / 15.7 / 6.6，
 /// 本仓是 6.6 / 18.3 / 12.5 / 5.9 / 2.7 / 5.7（FM 带宽有限，像素之间的跳变被抹圆，`ramp` 图案的棋盘格最吃亏）。
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn fldigi_encoder_pictures() {
-  for (file, mode, color, limit) in [
-    ("fwpic_m16_bands", "16", true, 9.0),
-    ("fwpic_m16_ramp", "16", true, 22.0),
-    ("fwpic_m32_ramp", "32", true, 16.0),
-    ("fwpic_m64_ramp", "64", true, 9.0),
-    ("fwpic_m128_ramp", "128", true, 6.0),
-    ("fwpic_m16_gray", "16", false, 9.0),
-  ] {
+  let files: Vec<String> = PICTURES
+    .iter()
+    .map(|(file, ..)| format!("{file}.wav"))
+    .collect();
+  if skip(&files.iter().map(String::as_str).collect::<Vec<_>>()) {
+    return;
+  }
+  for &(file, mode, color, limit) in PICTURES {
     let (samples, rate) = load(&format!("{file}.wav"));
     let want = std::fs::read(
       PathBuf::from(std::env::var_os("MFSK_REAL_DIR").unwrap()).join(format!("{file}.wav.rgb")),
@@ -200,8 +259,10 @@ fn fldigi_encoder_pictures() {
 /// 这段录音的图像前后是**两段对齐不同的 MFSK**（图像之后还有很长一段文本）：整段录音全局对齐出来的偏移
 /// 与图像之前那一小段差了 144 个样本，所以图像起点要用图像之前那一小段重新对齐出来的符号窗口来推。
 #[test]
-#[ignore = "需要 MFSK_REAL_DIR 指向真实录音目录（见本文件头注释）"]
 fn fldigi_desktop_picture_recording() {
+  if skip(&["fldigi-picture-mfsk16.wav"]) {
+    return;
+  }
   let (samples, rate) = load("fldigi-picture-mfsk16.wav");
   let mode = parse_mode("16").unwrap();
   // fldigi 自己的测试把接收频率调到 1500 Hz；不给中心频率时由自动检测来找。

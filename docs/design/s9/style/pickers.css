@@ -17,6 +17,18 @@
   cursor: pointer;
 }
 .s9-pk-trigger:hover { background: var(--blue-wash); }
+/* 选择器 / 日期时间触发器与 Input / Textarea 同一套状态：悬停提亮外框描边，
+   焦点环画在外框上（包住整个控件），触发按钮自身不再重复描边。
+   `frameMore` 是顶栏的整块目录面板（同样带 `.s9-pk-trigger`），不按表单控件处理。 */
+.s9-pk-pop:not(.s9-frame-more):hover:not([aria-invalid='true'], [data-disabled='1']) { border-color: var(--muted); }
+.s9-pk-pop:not(.s9-frame-more):focus-within {
+  border-color: var(--blue);
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--blue-ring);
+}
+.s9-pk-pop:not(.s9-frame-more)[aria-invalid='true']:focus-within { border-color: var(--red); }
+.s9-pk-pop:not(.s9-frame-more):focus-within > .s9-pk-trigger { outline: 0; }
 /* 触发器里语义图标与文字同组，右侧 chevron 只表示展开状态 */
 .s9-pk-trigger-main { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .s9-pk-trigger-icon { display: inline-flex; flex: none; color: var(--muted); }
@@ -167,6 +179,20 @@
 .s9-pk-step input { flex: 1; min-width: 0; padding: 0 10px; border: 0; background: transparent; color: var(--fg); font-family: var(--font-mono); font-size: 13px; outline: 0; }
 .s9-pk-step button { width: 24px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }
 .s9-pk-step button:hover:not(:disabled) { color: var(--accent-ink); background: var(--wash); }
+/* 数字步进组与 Input / Select 同一套状态：悬停提亮外框，焦点环画在整组上
+   （内层输入 `outline: 0`，不画第二道），错误 / 禁用整组联动。 */
+.s9-pk-step:not(:focus-within):hover:not([data-invalid='true'], [data-disabled='true']) { border-color: var(--muted); }
+.s9-pk-step:focus-within {
+  border-color: var(--blue);
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--blue-ring);
+}
+.s9-pk-step[data-invalid='true'],
+.s9-pk-step[data-invalid='true']:focus-within { border-color: var(--red); }
+.s9-pk-step[data-disabled='true'] { cursor: not-allowed; opacity: .45; }
+.s9-pk-step[data-disabled='true'] input,
+.s9-pk-step[data-disabled='true'] button { cursor: not-allowed; }
 .s9-pk-sizes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .s9-pk-size-label { min-width: 104px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
 .s9-led[data-state='off'] { opacity: .22; }

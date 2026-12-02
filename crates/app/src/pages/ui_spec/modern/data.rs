@@ -295,12 +295,7 @@ pub const MD_MOTION_DEMOS: &[MdMotionDemo] = &[
   MdMotionDemo {
     slug: "ping",
     label: "design.md-demo-ping",
-    animation: "md-signal-ring var(--md-dur-slow) var(--md-ease) both",
-  },
-  MdMotionDemo {
-    slug: "sonar",
-    label: "design.md-demo-sonar",
-    animation: "md-sonar var(--md-dur-slow) var(--md-ease) both",
+    animation: "md-ping var(--md-dur-scan) var(--md-ease) both",
   },
   MdMotionDemo {
     slug: "wave",

@@ -68,7 +68,7 @@ pub fn overlay_class() -> &'static str {
 #[must_use]
 pub fn panel_base() -> &'static str {
   if crate::kit::is_modern_at_mount() {
-    "md-popover absolute left-0 top-full mt-2 z-50 max-h-96 min-w-[8rem] w-full overflow-hidden data-[state=closed]:pointer-events-none"
+    "md-popover absolute left-0 top-full mt-2 z-50 max-h-[264px] min-w-[8rem] w-full overflow-hidden data-[state=closed]:pointer-events-none"
   } else {
     // `fixed` 而不是 `absolute`：`absolute` 会被祖先的 `overflow` 裁掉
     //（`Dialog` 面板就是 `overflow-hidden`，在它里面打开下拉会少半截），

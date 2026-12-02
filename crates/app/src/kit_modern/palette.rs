@@ -10,19 +10,14 @@
 
 use ham_web_core::registry;
 use leptos::ev;
-use leptos::portal::Portal;
 use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
 use send_wrapper::SendWrapper;
 
 use crate::data::core_text_tracked;
-use crate::i18n::t;
+use crate::i18n::{t, tf};
 
-use super::backdrop::Backdrop;
-use super::module_icon::module_icon;
-use super::{MIcon, ModernIcon};
-use crate::focus::use_escape_close;
-use crate::presence::use_presence;
+use super::ModernCommand;
 
 /// 调谐台里的一条「频道」。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -108,63 +103,9 @@ fn match_rank(ch: &Channel, q: &str) -> usize {
   }
 }
 
-/// 一段结果：组名 + `(全局序号, 频道)`。
-type Run = (Option<&'static str>, Vec<(usize, Channel)>);
-
-/// 把结果切成「相邻同组」的段：181 条平铺时用户只能靠滚碰运气（见 `docs/ui/modern.md` §4.4）。
-///
-/// 只切段、不重排 —— 视觉顺序与 `results` 顺序必须一致，否则 `↑↓` 的游标编号
-/// 会和 `aria-activedescendant` 指到的元素对不上。
-/// 段标题直接用 registry 的分组名当 i18n key（与目录面板同一套词条），不新增文案。
-fn group_runs(items: &[Channel]) -> Vec<Run> {
-  let mut runs: Vec<Run> = Vec::new();
-  for (index, ch) in items.iter().enumerate() {
-    let group = ch.module.group;
-    match runs.last_mut() {
-      Some((g, rows)) if *g == group => rows.push((index, *ch)),
-      _ => runs.push((group, vec![(index, *ch)])),
-    }
-  }
-  runs
-}
-
-/// 关键词查询的结果：不分组，整体作为一段（无组名）。
-fn flat_run(items: &[Channel]) -> Vec<Run> {
-  if items.is_empty() {
-    return Vec::new();
-  }
-  vec![(None, items.iter().copied().enumerate().collect())]
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;
-
-  fn chans() -> Vec<Channel> {
-    channels().into_iter().take(6).collect()
-  }
-
-  #[test]
-  fn flat_run_keeps_global_index_and_has_no_group() {
-    let items = chans();
-    let runs = flat_run(&items);
-    assert_eq!(runs.len(), 1);
-    assert!(runs[0].0.is_none());
-    let idx: Vec<usize> = runs[0].1.iter().map(|(i, _)| *i).collect();
-    assert_eq!(idx, (0..items.len()).collect::<Vec<_>>());
-    assert!(flat_run(&[]).is_empty());
-  }
-
-  #[test]
-  fn group_runs_indices_are_global_and_contiguous() {
-    let items = chans();
-    let runs = group_runs(&items);
-    let idx: Vec<usize> = runs
-      .iter()
-      .flat_map(|(_, r)| r.iter().map(|(i, _)| *i))
-      .collect();
-    assert_eq!(idx, (0..items.len()).collect::<Vec<_>>());
-  }
 
   #[test]
   fn group_rank_puts_ungrouped_last() {
@@ -175,45 +116,32 @@ mod tests {
 }
 
 #[component]
-pub fn ModernPalette(open: RwSignal<bool>) -> impl IntoView {
+pub fn ModernPalette(
+  open: RwSignal<bool>,
+  /// 是否注册全局 ⌘K / Ctrl+K。规范页内的样张关掉，避免和外壳的调谐台抢同一个键。
+  #[prop(default = true)]
+  hotkey: bool,
+) -> impl IntoView {
   let query = RwSignal::new(String::new());
   let cursor = RwSignal::new(0usize);
   let navigate = use_navigate();
-  let presence = use_presence(open);
-  let backdrop = Backdrop::new(open);
-  crate::overlay::use_scroll_lock(open);
-  crate::focus::use_modal_focus(open);
-  // Esc 走全局监听而不是输入框的 `on:keydown`：Tab 到列表项之后焦点就不在输入框上了，
-  // 挂在那里的 Esc 会失效（同 Kit 其它四个弹层都用这一份）。
-  use_escape_close(open);
-  let input_ref = NodeRef::<leptos::html::Input>::new();
-
-  // 打开时把焦点交给输入框（`autofocus` 在 Portal 里不生效）。
-  // rAF 回调已经脱离响应式上下文，读 ref 必须走 untracked，否则会刷「outside a tracking context」。
-  Effect::new(move |_| {
-    if open.get() {
-      request_animation_frame(move || {
-        if let Some(el) = input_ref.get_untracked() {
-          let _ = el.focus();
-        }
-      });
-    }
-  });
   let all = StoredValue::new(channels());
 
   // 全局快捷键：⌘K / Ctrl+K 开合。`/` 留给站内搜索（见模块注释），这里不再抢。
-  let handle = window_event_listener(ev::keydown, move |e| {
-    let meta = e.meta_key() || e.ctrl_key();
-    // 认物理键位 `KeyK`：非拉丁键盘布局（俄语、希腊语……）下 `key` 不是 "k"。
-    // 按住不放会连发 keydown，不处理 `repeat`，否则调谐台会一开一合地闪。
-    if meta && !e.repeat() && (e.code() == "KeyK" || e.key().eq_ignore_ascii_case("k")) {
-      e.prevent_default();
-      open.update(|v| *v = !*v);
-      query.set(String::new());
-      cursor.set(0);
-    }
+  let handle = hotkey.then(|| {
+    window_event_listener(ev::keydown, move |e| {
+      let meta = e.meta_key() || e.ctrl_key();
+      // 认物理键位 `KeyK`：非拉丁键盘布局（俄语、希腊语……）下 `key` 不是 "k"。
+      // 按住不放会连发 keydown，不处理 `repeat`，否则调谐台会一开一合地闪。
+      if meta && !e.repeat() && (e.code() == "KeyK" || e.key().eq_ignore_ascii_case("k")) {
+        e.prevent_default();
+        open.update(|v| *v = !*v);
+        query.set(String::new());
+        cursor.set(0);
+      }
+    })
   });
-  let handle = SendWrapper::new(Some(handle));
+  let handle = SendWrapper::new(handle);
   on_cleanup(move || {
     if let Some(h) = handle.take() {
       h.remove();
@@ -228,10 +156,7 @@ pub fn ModernPalette(open: RwSignal<bool>) -> impl IntoView {
         // 同时匹配中文原文与当前界面语言的译文：英文 / 西语界面里用户看到的是译文，
         // 只匹配原文的话输入 "Glossary" 什么都搜不到。译文在 Memo 内取，切语言会重算。
         .filter(|c| {
-          q.is_empty()
-            || c.href.contains(&q)
-            || c.title.to_lowercase().contains(&q)
-            || core_text_tracked(c.title).to_lowercase().contains(&q)
+          registry::route_matches(&q, c.href, c.title, &core_text_tracked(c.title))
             // 别名也要能搜到：用户想找「错题复习」，不会知道那页叫「干扰图鉴」。
             || page_alias(c.href).is_some_and(|k| t(k).to_lowercase().contains(&q))
             || former_matches(c.href, &q)
@@ -249,7 +174,9 @@ pub fn ModernPalette(open: RwSignal<bool>) -> impl IntoView {
         // `match_rank` 要做小写化与译文查表，用缓存键让每条只算一次，而不是每次比较都算。
         hits.sort_by_cached_key(|c| (match_rank(c, &q), group_rank(c.module.group)));
       }
-      hits.truncate(40);
+      // 设计板命令面板的路线结果上限是 8 条（`S9.commandQuery` 的 `limit`）：
+      // 调谐台是「键入几个字直接调台」，不是可滚动的全站目录。全站目录在「更多」面板里。
+      hits.truncate(8);
       hits
     })
   });
@@ -287,169 +214,129 @@ pub fn ModernPalette(open: RwSignal<bool>) -> impl IntoView {
   });
 
   view! {
-    {move || {
-      presence.visible.get().then(|| {
-        view! {
-          <Portal>
-            <div
-              class="md-modal md-palette-backdrop"
-              data-state=presence.state()
-              inert=presence.inert()
-              aria-hidden=presence.aria_hidden()
-              on:pointerdown=backdrop.on_pointerdown()
-              on:click=backdrop.on_click()
-            >
-              <div
-                class="md-palette"
-                data-modal-root=""
-                tabindex="-1"
-                role="dialog"
-                aria-modal="true"
-                aria-label=move || t("shell.search")
-              >
-                <div class="md-palette-input-row">
-                  <ModernIcon kind=MIcon::Search />
-                  // 刻意的例外：这一行是「图标 + 输入 + kbd」的 flex 行，
-                  // `ModernInput` 的 `md-input-wrap` 与清除按钮会改掉它的布局
-                  // （登记在 `docs/ui/pixel.md` §10 与 `check-ui` 的封闭清单里）。
-                  <input
-                    node_ref=input_ref
-                    class="md-palette-input"
-                    type="text"
-                    role="combobox"
-                    aria-expanded="true"
-                    aria-controls="md-palette-list"
-                    aria-autocomplete="list"
-                    // 读屏只能通过 `aria-activedescendant` 知道「↑↓ 现在停在哪一条」；
-                    // 列表为空时指向不存在的 id，所以那时返回 `None`（属性被移除）。
-                    aria-activedescendant=move || {
-                      let len = results.with(Vec::len);
-                      (len > 0)
-                        .then(|| format!("md-palette-item-{}", cursor.get().min(len - 1)))
-                    }
-                    placeholder=move || t("shell.search")
-                    aria-label=move || t("shell.search")
-                    prop:value=move || query.get()
-                    on:input=move |e| {
-                      query.set(event_target_value(&e));
-                      cursor.set(0);
-                    }
-                    on:keydown=move |e| {
-                      let len = results.with(Vec::len);
-                      match e.key().as_str() {
-                        "ArrowDown" => {
-                          e.prevent_default();
-                          cursor.update(|c| *c = if len == 0 { 0 } else { (*c + 1) % len });
-                        }
-                        "ArrowUp" => {
-                          e.prevent_default();
-                          cursor
-                            .update(|c| {
-                              *c = if len == 0 { 0 } else { (*c + len - 1) % len };
-                            });
-                        }
-                        // 输入法组词中的 Enter 是「上屏」，不是「跳转」（keyCode 229 是
-                        // 部分浏览器在组词结束那一下的兜底标记）。
-                        "Enter" if !e.is_composing() && e.key_code() != 229 => {
-                          if let Some(ch) = results.with(|r| r.get(cursor.get()).copied()) {
-                            go.run(ch.href.to_owned());
-                          }
-                        }
-                        _ => {}
-                      }
-                    }
-                  />
-                  <kbd class="md-kbd">"esc"</kbd>
-                </div>
-
-                // 空结果提示放在 listbox 外面：listbox 只允许包含 option。
-                {move || {
-                  results
-                    .with(Vec::is_empty)
-                    .then(|| {
-                      view! {
-                        <p class="md-palette-empty" role="status">
-                          {move || t("exam.no-matches")}
-                        </p>
-                      }
-                    })
-                }}
-                <div
-                  class="md-palette-list"
-                  id="md-palette-list"
-                  role="listbox"
-                  aria-label=move || t("shell.search")
-                  hidden=move || results.with(Vec::is_empty)
-                >
-                  {move || {
-                    let items = results.get();
-                    // 按 registry 的子分组切段（`group_runs`）：段标题沿用目录面板的词条，
-                    // 只在「换组」处出现一次，不重复贴在每一行上。
-                    //
-                    // 有关键词时按「匹配质量」排序，同一组会被拆散；此时分组标题只会重复出现，
-                    // 所以合成一段、不画标题（序号仍是全局序号，游标与 `aria-activedescendant` 一致）。
-                    let runs = if query.with(|q| q.trim().is_empty()) {
-                      group_runs(&items)
-                    } else {
-                      flat_run(&items)
-                    };
-                    runs
-                      .into_iter()
-                      .map(|(group, rows)| {
-                        let body = rows
-                          .into_iter()
-                          .map(|(i, ch)| {
-                            let active = move || cursor.get() == i;
-                            view! {
-                              <button
-                                type="button"
-                                class="md-palette-item"
-                                id=format!("md-palette-item-{i}")
-                                role="option"
-                                aria-selected=move || active().to_string()
-                                data-active=move || active().to_string()
-                                on:click=move |_| go.run(ch.href.to_owned())
-                              >
-                                <ModernIcon kind=module_icon(ch.module) class="md-menu-icon-sm" />
-                                <span class="md-palette-title">{core_text_tracked(ch.title)}</span>
-                                {page_alias(ch.href)
-                                  .map(|k| view! { <span class="md-palette-alias">{move || t(k)}</span> })}
-                                <span class="md-palette-href">{ch.href}</span>
-                                <ModernIcon kind=MIcon::ArrowRight class="md-palette-go" />
-                              </button>
-                            }
-                          })
-                          .collect_view();
-                        view! {
-                          <div
-                            class="md-palette-sec"
-                            role="group"
-                            aria-label=move || group.map(t)
-                          >
-                            {group
-                              .map(|g| view! { <p class="md-palette-group">{move || t(g)}</p> })}
-                            {body}
-                          </div>
-                        }
-                      })
-                      .collect_view()
-                  }}
-                </div>
-
-                <div class="md-palette-foot">
-                  <span>
-                    <kbd class="md-kbd">"↑"</kbd> <kbd class="md-kbd">"↓"</kbd> " "
-                    {move || t("shell.search")}
-                  </span>
-                  <span>
-                    <kbd class="md-kbd">"enter"</kbd> " " {move || t("exam.go")}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Portal>
+    // 与全站搜索共用同一个命令面板壳（设计板 `F.commandDialog`）。
+    <ModernCommand
+      open=open
+      source="routes"
+      label=Signal::derive(move || t("shell.palette-title"))
+      glyph="⌖"
+      placeholder=Signal::derive(move || t("shell.palette-placeholder"))
+      input_aria=Signal::derive(move || t("shell.palette-title"))
+      keycap="⌘K"
+      controls="md-palette-list"
+      combobox=true
+      expanded=Signal::derive(move || results.with(|r| !r.is_empty()))
+      value=query
+      on_input=Callback::new(move |v: String| {
+        query.set(v);
+        cursor.set(0);
+      })
+      active_descendant=Signal::derive(move || {
+        let len = results.with(Vec::len);
+        (len > 0).then(|| format!("md-palette-item-{}", cursor.get().min(len - 1)))
+      })
+      on_keydown=Callback::new(move |e: web_sys::KeyboardEvent| {
+        let len = results.with(Vec::len);
+        match e.key().as_str() {
+          "ArrowDown" => {
+            e.prevent_default();
+            cursor.update(|c| *c = if len == 0 { 0 } else { (*c + 1) % len });
+          }
+          "ArrowUp" => {
+            e.prevent_default();
+            cursor.update(|c| *c = if len == 0 { 0 } else { (*c + len - 1) % len });
+          }
+          // 输入法组词中的 Enter 是「上屏」，不是「跳转」。
+          "Enter" if !e.is_composing() && e.key_code() != 229 => {
+            if let Some(ch) = results.with(|r| r.get(cursor.get()).copied()) {
+              go.run(ch.href.to_owned());
+            }
+          }
+          _ => {}
         }
       })
-    }}
+      scanning=Signal::derive(move || !query.with(|q| q.trim().is_empty()))
+      footer_note=Signal::derive(move || {
+        // 始终报全站路由总数：结果列表已 `truncate(8)`，报它的条数会把「8 条」当成全站大小。
+        tf("shell.palette-foot", &[&registry::MODULES.len().to_string()])
+      })
+      state_label=Signal::derive(move || {
+        if query.with(|q| q.trim().is_empty()) { "IDLE" } else { "SCANNING" }
+      })
+    >
+      // 空结果提示放在 listbox 外面：listbox 只允许包含 option。
+      {move || {
+        results
+          .with(Vec::is_empty)
+          .then(|| {
+            view! {
+              <p class="md-palette-empty" role="status">
+                {move || t("exam.no-matches")}
+              </p>
+            }
+          })
+      }}
+      <div
+        class="md-palette-list"
+        id="md-palette-list"
+        role="listbox"
+        aria-label=move || t("shell.palette-title")
+        hidden=move || results.with(Vec::is_empty)
+      >
+        {move || {
+          // 调谐台只做「路由跳转」：一条结果一行，分组只作为右侧标签出现。
+          results
+            .get()
+            .into_iter()
+            .enumerate()
+            .map(|(i, ch)| {
+              let active = move || cursor.get() == i;
+              let lit = {
+                // 用 `get()` 而不是 `get_untracked()`：查询变化但结果集不变时
+                // （如「abc」→「abd」都无命中），信号格强度也要跟着重算。
+                let q = query.get().trim().to_lowercase();
+                if q.is_empty() {
+                  // 空查询时信号格是装饰：设计板按 searchIndex 的强度做 5/4/3 的错落。
+                  5 - (i % 3)
+                } else if ch.title.to_lowercase().contains(&q)
+                  || core_text_tracked(ch.title).to_lowercase().contains(&q)
+                {
+                  5
+                } else if ch.href.contains(&q) {
+                  4
+                } else {
+                  2
+                }
+              };
+              view! {
+                <button
+                  type="button"
+                  class="md-palette-item"
+                  id=format!("md-palette-item-{i}")
+                  role="option"
+                  aria-selected=move || active().to_string()
+                  data-active=move || active().to_string()
+                  on:click=move |_| go.run(ch.href.to_owned())
+                >
+                  <span class="md-palette-bars" aria-hidden="true">
+                    {(0..5).map(|j| view! { <i data-on=(j < lit).to_string()></i> }).collect_view()}
+                  </span>
+                  <span class="md-palette-main">
+                    <span class="md-palette-title">{core_text_tracked(ch.title)}</span>
+                    <span class="md-palette-href">{ch.href}</span>
+                  </span>
+                  {page_alias(ch.href)
+                    .map(|k| view! { <span class="md-palette-alias">{move || t(k)}</span> })}
+                  {ch
+                    .module
+                    .group
+                    .map(|g| view! { <span class="md-palette-tag">{move || t(g)}</span> })}
+                </button>
+              }
+            })
+            .collect_view()
+        }}
+      </div>
+    </ModernCommand>
   }
 }

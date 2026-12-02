@@ -45,12 +45,12 @@ pub(super) fn NextQuest(
               </p>
             </div>
             <div class="md-next-quest-actions">
-              <a class="md-btn md-btn-accent" href=battle.clone()>
+              <ButtonLink variant=Variant::Default href=battle.clone()>
                 {move || t("rpg.start-battle")}
-              </a>
-              <a class="md-btn md-btn-ghost" href=practice.clone()>
+              </ButtonLink>
+              <ButtonLink variant=Variant::Ghost href=practice.clone()>
                 {move || t("rpg.practice-stage")}
-              </a>
+              </ButtonLink>
             </div>
           </section>
         }
@@ -105,9 +105,9 @@ pub(super) fn NextQuest(
               <p class="md-next-quest-desc">{move || t("rpg.all-cleared-hint")}</p>
             </div>
             <div class="md-next-quest-actions">
-              <a class="md-btn md-btn-accent" href=exam.clone()>
+              <ButtonLink variant=Variant::Default href=exam.clone()>
                 {move || t("rpg.to-boss")}
-              </a>
+              </ButtonLink>
             </div>
           </section>
         }

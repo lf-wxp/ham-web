@@ -57,13 +57,13 @@
 
 | 角色 | 变量 | 浅色 | 深色 | 用法 |
 |---|---|---|---|---|
-| 页面底 | `--md-bg` | `#f4f3ee` | `#04050a` | 整页背景 |
-| 表面 | `--md-surface` / `-2` / `-3` | `#fffefb` / `#ecebe4` / `#e0dfd6` | `#0b0d13` / `#12151f` / `#1b2030` | 卡片 / 输入 / 凹陷 |
-| 文字 | `--md-fg` / `--md-fg-muted` | `#0a0b0d` / `#565b66` | `#f2f4fa` / `#8a92a6` | 正文 / 次要 |
-| 线 | `--md-border` / `--md-border-strong` / `--md-rule` | `#e2e0d7` / `#c3c1b6` / 18% 前景 | `#222839` / `#3a4460` | 描边 / 悬停描边 / 分隔线 |
-| 行动 | `--md-accent`（`= --md-orange` `#ff4d1f`）/ `--md-accent-ink` / `--md-accent-line` | — | `--md-accent-ink` `#ff8a63` | **实心只给全页唯一的主行动**；文字（`-ink`）、描边 / 骨架（`-line`）、浅底（`-wash`）各一档，品牌橙本身在浅色底上做文字对比度不够，文字一律走 `-ink` |
+| 页面底 | `--md-bg` | `#e8ecf3` | `#04050a` | 整页背景 |
+| 表面 | `--md-surface` / `-2` / `-3` | `#f7f9fc` / `#edf1f7` / `#dfe6f0` | `#0b0d13` / `#12151f` / `#1a1f2b` | 卡片 / 输入 / 凹陷 |
+| 文字 | `--md-fg` / `--md-fg-muted` | `#141922` / `#5b6573` | `#f2f4fa` / `#8a92a6` | 正文 / 次要 |
+| 线 | `--md-border` / `--md-border-strong` / `--md-rule` | `#d5dce7` / `#bcc7d6` / 14% 前景 | `#222839` / `#3a4460` / 18% 前景 | 描边 / 悬停描边 / 分隔线 |
+| 行动 | `--md-accent`（`= --md-orange`，浅 `#c2410c` / 深 `#ff6a3d`）/ `--md-accent-ink` / `--md-accent-line` | `--md-accent-ink` `#9a3412`、橙底白字 | `--md-accent-ink` `#ff8a63`、橙底暖墨字 | **实心只给全页唯一的主行动**；文字（`-ink`）、描边 / 骨架（`-line`）、浅底（`-wash`）各一档，品牌橙本身在浅色底上做文字对比度不够，文字一律走 `-ink` |
 
-语义色：`--md-blue`（**选中**）、`--md-green`（成功）、`--md-violet`（点缀）、`--md-ring`（焦点环）。
+语义色：`--md-blue`（**选中 / 2px 虚线焦点环**）、`--md-green`（成功）、`--md-violet`（点缀）、`--md-blue-ring`（输入类聚焦的 2px 半透明蓝环）。
 
 > 规矩：**蓝 = 选中，橙 = 行动**。任何「当前项 / 已勾选 / 已订阅」都用蓝，
 > 任何「去做什么」的按钮用橙。这条在复选框、胶囊、导航、页签、下拉选中项上一致。
@@ -76,13 +76,13 @@
 
 | 承载面 | token | 浅色 | 深色 | 最低对比度 |
 |---|---|---|---|---|
-| 图形：描边、`color-mix` 浅底、渐变端点 | `--md-danger` | `#d62f2f` | `#ff5d5d` | 3:1（非文本） |
+| 图形：描边、`color-mix` 浅底、渐变端点 | `--md-danger` | `#c0362c` | `#ff5d5d` | 3:1（非文本） |
 | 文字：错误提示、判错标记、告急倒计时 | `--md-danger-ink` | `#9b1c14` | `#ff7a7a` | 4.5:1，**含压在 22% 红底上的最差情形** |
-| 实心按钮 | `--md-danger-fill` / `-hover` / `-fill-fg` | `#d93b3b` / `#bf2f2f` / 白 | 同左 | 4.5:1 |
+| 实心按钮 | `--md-danger-fill` / `-hover` / `-fill-fg` | `#c0362c` / `#a32c23` / 白 | 同左 | 4.5:1 |
 | 小块实心标记（题号块、错误角标） | `--md-danger-face` / `-face-fg` | = `fill` / 白 | `#ff5d5d` / `#1a0808` | 4.5:1 |
 | 琥珀：文字 / 实心旗标 | `--md-warn-ink` / `--md-warn-fill` + `-fill-fg` | `#8a5200` / `#ffb02e` + `#241a00` | `#ffb02e` / 同左 | 4.5:1 |
-| 金：图形（辉光、星标填充）/ 文字（星标描线、连击） | `--md-gold` / `--md-gold-ink` | `#c98a00` / `#7f5400` | 均 `#ffcf6b` | 图形 3:1 / 文字 4.5:1 |
-| 纹章（emblem）图标前景 | `--md-blue-ink` / `-violet-ink` / `-green-ink` | 各自的深色（= 对应主色） | `#8fb4ff` / `#b79dff` / `#7fe3a8` | 3:1（图形） |
+| 金：图形（辉光、星标填充）/ 文字（星标描线、连击） | `--md-gold` / `--md-gold-ink` | `#a8760a` / `#7a5300` | 均 `#ffcf6b` | 图形 3:1 / 文字 4.5:1 |
+| 纹章（emblem）图标前景 | `--md-blue-ink` / `-violet-ink` / `-green-ink` | `#2f5bd8` / `#6d43d6` / `#0a6a4e`（green 再压一档，作成功文字 ≥ 4.5:1） | `#8fb4ff` / `#b79dff` / `#7fe3a8` | 3:1（图形） |
 | 绿色实心面上的字 | `--md-green-fg` | 白 | `#08130c` | 4.5:1 |
 
 - 深色那一列就是改造前写死在组件里的数值，**深色外观基本不变**，只是收回到 token
@@ -198,9 +198,10 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 这些是 `kit.css` 文件末尾的「窄屏 / 触屏追加约束」，桌面版式不受影响：
 
-- **≤640px 时 `.md-input` / `.md-select` / `.md-textarea` 的字号提到 16px**（`--md-text-base`）：iOS Safari 在字号小于 16px 的表单控件
-  获得焦点时会把整页放大一次，用户得手动缩回去。桌面的 13px 不变。
-- **`pointer: coarse` 下命中区抬档**：`.md-input` / `.md-btn` / `.md-icon-btn` / `.md-text-btn` 最小 44px；贴着输入框右缘的清除按钮、
+- **输入类字号统一 16px**（`.md-input` / `.md-select` / `.md-textarea` 全档用 `--md-text-control`）：iOS Safari 在字号小于 16px 的表单控件
+  获得焦点时会把整页放大一次，用户得手动缩回去。窄屏的抬档规则因此只是冗余兜底，桌面不再用 13px。
+- **`pointer: coarse` 下命中区抬档**：`.md-input` / `.md-btn` / `.md-icon-btn` / `.md-dialog-close` 最小 44px；顶栏的搜索 / 设置图标按钮
+  （`.md-frame-search` / `.md-frame-gear`）直接放大到 44；贴着输入框右缘的清除按钮、
   步进按钮、`.md-icon-btn-xs` 与 `.md-select-sm` 抬到 32px（再大会吃掉字段右侧内距）；≤900px 的筛选胶囊 `.md-chip` 抬到 44px。
   **嵌在字段里的胶囊不跟着抬**（`.md-menu-search .md-chip` 收到 32）：目录搜索框是 40px 的字段，44 的胶囊会从上下边框各顶出 2px。
   WCAG 2.5.8 的下限是 24×24，20×20 明确不达标。
@@ -233,18 +234,18 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 - 断点：见下面「断点与固定层」。
 - 滚动：整页一条滚动条（**自绘**，见下）；页内第二根吸顶栏用 `common::StickyPanel`，**页面里不要手写 `sticky top-[…]`**。
 - **窗口滚动条不走系统那条**：系统滚动条属于视口，会一头扎进吸顶导航、另一头扎进贴底固定层。
-  `ui::ScrollBar` 自绘一条 `.md-scrollbar`（10px 细圆头），`top` 按 `[data-nav]`、
+  `ui::ScrollBar` 自绘一条 `.md-scrollbar`（6px 细圆头），`top` 按 `[data-nav]`、
   `bottom` 按 `[data-fixed-bottom]` 实测 —— **新增贴底固定层（fixed + 贴底）时必须加
   `data-fixed-bottom`**，否则滚动条会切进那条底栏。原生根滚动条在 `kit.css` 里藏掉，
   嵌套滚动区仍是原生细圆头。
 - **页内菜单（侧栏 / 分类行 / 目录）窄屏只有一种交互**：`kit_modern::ModernMenuDrawer` —— `<768` 右下角悬浮按钮
-  （`.md-drawer-fab`）→ 右侧抽屉（`.md-sheet` + `.md-drawer-list`）。动作与像素风 `MobileNavDrawer` 同一套，
+  （`.md-drawer-fab`）→ 右侧抽屉（`.md-sheet`）。动作与像素风 `MobileNavDrawer` 同一套，
   形状按现代风的语言（圆形行动色按钮、行式列表、选中态用行动色）。`≥768` 按钮由 CSS 整颗隐藏，桌面侧栏 / 胶囊行接管。
   按钮可以按住拖动改位置（轻点才是打开抽屉）：位移阈值与收拢在 `ham_web_core::fab`，位置存在 `fab-position`，
   与像素风共用同一个 key —— 换皮肤不会让按钮跳回原处；没拖过时位置交给 CSS（右下角 + `safe-area-inset`）。
-  页面只提供抽屉里的行式列表，不自己写 `position: fixed`、断点或抽屉三件套；题库分类、术语分类、工具目录三处必须长得一样。
-  多级分类不另起一段：子类缩进挂在**被选中那一类**下面（`.md-drawer-sublist`），展开时淡入 + 下滑 6px
-  （`md-drawer-sub-in`，时长走 `--md-dur`；收起是卸载，不播退场，否则整列要抖两下），主类与子类不能脱节，
+  页面只提供 `ui::Directory` 的行，不自己写 `position: fixed`、断点或抽屉三件套；题库分类、术语分类、工具目录三处必须长得一样。
+  多级分类不另起一段：子类缩进挂在**被选中那一类**下面（`.md-dir-sub`），展开时淡入 + 下滑 6px
+  （`md-float-in` 从 `translate: 0 -6px` 落到 0，时长走 `--md-dur`；收起是卸载，不播退场，否则整列要抖两下），主类与子类不能脱节，
   也不要叠第二个菜单。
 - 吸顶 / 固定元素要避开顶栏时用 `var(--md-nav-h)`（= `--md-nav-inner-h` 60px + 1px 底边），不要写 `60px`：少算那 1px 边框，
   页头第一行会往上钻进顶栏、被裁掉一条。
@@ -304,7 +305,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-dock` | 55（`--md-z-dock`） | `<768`，且**不在练习 / 考试页** | `.md-root` 底部留白；带 `data-fixed-bottom` 让出窗口滚动条 |
 | `.md-drawer-fab` | 56（dock + 1） | `<768`，带分类 / 目录的页面 | 抬到 dock 之上 16px；开抽屉时被 `.md-sheet` 遮罩盖住 |
 | 抽屉 `.md-sheet` | 60（`--md-z-sheet`） | 打开时 | — |
-| 模态 `.md-modal` / `ui::Dialog` 现代分支 | 70（`--md-z-modal`） | 打开时 | — |
+| 模态 `.md-dialog-veil` / `.md-palette-backdrop` | 70（`--md-z-modal`） | 打开时 | — |
 | 气泡 `.md-tip-popup` / toast | 80（`--md-z-top`） | 悬停 / 反馈时 | 必须盖过模态 |
 
 规则：
@@ -326,8 +327,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 | 类 | 用途 |
 |---|---|
-| `.md-btn` + `.md-btn-accent / -line / -quiet / -ghost / -text / -danger` | 六种变体；实心（accent）**一屏只给一个主行动** |
-| `.md-btn-sm`（30）/ `.md-btn-xs`（26）/ `.md-btn-lg`（48）/ `.md-btn-icon`（40 正方） | 尺寸档 |
+| `.md-btn` + `.md-btn-accent / -line / -quiet / -ghost / -text / -danger` | 六种变体；实心（accent）**一屏只给一个主行动**；动作按钮默认**不带**右箭头（窄屏会撑宽；设计板要箭头的主操作传 `arrow=true`，自带图标的自动隐藏），主按钮可加 7px `md-tx-lamp` TX 灯（`tx`） |
+| `.md-btn-sm`（30）/ `.md-btn-xs`（32）/ `.md-btn-lg`（48）/ `.md-btn-icon`（40 正方） | 尺寸档 |
 | `.md-link` | 正文行内链接（行动色 + 悬停加深，**不下划线**；全站 `a` 免下划线，见 `style/input.css`），由 `kit::link_class()` 换装 |
 | `.md-link-row` | 首页入口列表（`.md-link-list`）里的一行：`flex` + 36px 高 + `margin-inline: -8px` 的悬停「出血」。**与 `.md-link` 无关**，不要混用 |
 
@@ -339,12 +340,17 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 | 类 | 用途 |
 |---|---|
-| `.md-input` / `.md-input-sm` / `.md-textarea` | 文本、数字、多行；40 / 32 / 自适应高度 |
+| 表单控件统一状态 | 静止描边 `--md-border-strong`；悬停提亮到 `--md-fg-muted`（排除聚焦 / 错误 / 已选中）；聚焦统一 2px 虚线 `--md-blue` 环；输入 / 多行 / 步进组 / 下拉触发器再加蓝描边 + 2px `--md-blue-ring`；复选 / 单选 / 开关只加虚线环，选中态描边不被悬停盖掉 |
+| `.md-input` / `.md-input-sm` / `.md-textarea` | 文本、数字、多行；40 / 32 / 2 行起（min 72）；正文 16px 无衬线 + `tabular-nums`（设计板 a11y 层把输入抬到 16，避免 iOS 聚焦缩放），强描边、聚焦蓝描边 + 2px 蓝环（`--md-blue-ring` 14% / 16%）+ 2px 断开虚线（`outline-offset: 2px`）；悬停 / 聚焦 / 禁用由 `:is(.md-input, .md-textarea, .md-select)` 在 `02-question.css` 统一写一份；`.md-input-group` + `.md-input-addon` 是右侧只读单位块（`Input` 的 `unit`），焦点环与虚线画在整组上（包住单位块）；Chrome 自动填充的底色用 inset 阴影抹平（浅色浅黄 / 深色橄榄） |
 | `.md-field` + `.md-field-label` / `-hint` / `-error` / `-required` | 表单行：标签 12px、间距 6px、错误行带圆形感叹号 |
-| `.md-input[aria-invalid="true"]` | 错误态：红描边 + 底色掺 7% 红 + 标签同步转红（`:has` 联动） |
-| `.md-check` / `.md-check.md-radio` / `.md-radio-dot` / `.md-check-mark-icon` | 自绘复选 / 单选（16px，选中蓝底白勾） |
+| `.md-step-group` / `.md-step-group-input` / `.md-step-btn` | 数字步进组：输入框 + 右端两条 24px 步进条共用一层 40px 描边，焦点环画在整组上；悬停 / 焦点 / 错误 / 禁用与 `.md-input-group` 同一套（`data-invalid` / `data-disabled` 由 `NumberField` 镜像） |
+| `.md-day` / `.md-cal-nav` / `.md-cal-week` | 日期选择器：26px 日格（今天橙描边、选中橙底橙字，状态只认 `aria-current` / `aria-pressed`）、26px 翻月键、等宽星期行 |
+| `.md-input[aria-invalid="true"]` | 错误态：红描边（与设计板一致，不掺底色、标签保持次要色） |
+| `.md-check` / `.md-check.md-radio` / `.md-radio-dot` / `.md-check-mark-icon` | 自绘复选 / 单选（16px，选中蓝底白勾）；`aria-checked="mixed"` 是半选（蓝底 + 横杠） |
+| `.md-slider` / `.md-slider-rail` / `.md-slider-fill` / `.md-slider-ticks` / `.md-slider-bubble` | 滑杆：1px 导轨 + 2px 橙填充、14×15 六边形滑块；`marks` 画刻度标签、`bubble` 悬停/拖动时显示数值气泡 |
 | `.md-check-row` | 「控件 + 文字」的一行（8px 间距，`kit::check_row_class()`） |
-| `.md-switch` / `.md-switch-thumb` | 开关 36×20（`role="switch"` + `aria-checked`） |
+| `.md-drop` | 拖放上传区：1px 虚线 + 10px 圆角 + 表面 2 档灰；悬停蓝描边、拖入橙描边 + 8% 橙底 |
+| `.md-switch` / `.md-switch-thumb` | 开关 48×26（4px 方轨；拨片 20px / 2px 圆角、内 3 条刻度、位移 22px；开态橙描边 + 浅底 + 单次 120ms 扫描线；`role="switch"` + `aria-checked`） |
 
 > **错误态的唯一事实来源是 `aria-invalid`**：常态绝不能写 `aria-invalid="false"`。
 > 有具体文案传 `Field(error=…)`；只判断「能否解析」时传 `Field(invalid=…)`，
@@ -354,61 +360,75 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 | 类 | 用途 |
 |---|---|
-| `.md-table` + `.md-table-compact` | 标准 8/12 内距；**行数 ≥ 15 用紧凑档**（5/8）。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论 |
-| `.md-panel` / `.md-panel-flush` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`） |
-| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（1px 描边胶囊）/ 可点胶囊（32 / 28） |
-| `.md-stat` / `.md-stat-value` / `.md-stat-label` / `.md-stat-text` | 统计卡与大号读数（等宽 + tabular-nums） |
-| `.md-tablist` / `.md-tab` | 页签（底边一条线，激活项渐变下划线） |
-| `.md-pagination` / `.md-page-btn` | 分页（32px 方块，`data-current="true"` 实心） |
+| `.md-table` + `.md-table-compact` / `-loose` | 字号 12；表头等宽大写 + 表面 2 档灰底，`sort` 自动画排序三角；`TableRow selected` 画浅蓝底 + 首列 3px 蓝轨；标准 8/12、紧凑 4/10、宽松 13/14 三档内距；**行数 ≥ 15 用紧凑档**。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论 |
+| `.md-panel` / `.md-panel-flush` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`）；SectionCard 的标题是 10/14 内距 + 13px 600 的紧凑头栏，meta 走 `.md-card-meta` 等宽小字 |
+| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；Default 橙描边 / Secondary 蓝描边 / Outline 中性，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`） |
+| `.md-stat` / `.md-stat-value` / `.md-stat-label` / `.md-stat-text` | 统计卡与大号读数（8px 圆角、无角标；数值等宽 26px / 600 / `-0.04em`） |
+| `.md-tablist` / `.md-tab` | 页签：一排 30 高 / 4px 圆角的等宽小 Chip，当前项实心蓝（与设计板 `F.chips` 同一形态） |
+| `.md-pagination` / `.md-page-btn` | 分页（26px 方块、4px 圆角；`data-current="true"` 橙描边 + 浅橙底） |
 | `.md-mon`（+ `md-mon-svg` / `md-mon-idle` / `md-mon-hit`） | 怪物插画（`kit_modern::ModernMonster`）：圆角外框 + 同色辉光 + 矢量角色，形态按像素精灵名（`mon_*` / `boss` / `hero`）选定，配色由 `data-tone` 给出；`md-mon-idle` / `md-mon-hit` 是战斗里的待机 / 受击动效（减弱动态偏好下静止）。图鉴、战斗舞台、地图下一关共用 |
+| `.md-file-row` / `.md-file-name` / `.md-file-size` / `.md-file-state` | 上传文件行（`ui::FileRow`）：文件名 + 大小 + `ui::Progress` + 状态文字；完成绿、失败红并可重试，状态文字始终可见 |
 | `.md-tile` | 内嵌小块：一组等价的读数（点划符号卡、时值格、公式卡）。`--md-surface-2` 底 + 1px 描边 + `--md-r-md`；可点的 `<button>` / `<a>` 自带悬停（描边转 `--md-accent-line`）。**不要**用它替代 `.md-panel` —— 它是「面板里的一堆小块」，不是容器 |
 | `.md-formula` | 公式读数：等宽 + 墨色。**不用行动色**（一页几十条公式，全染橙会废掉「一屏一个焦点」）；与正文的区分靠字体不靠颜色 |
+| `.md-bar-cells` / `.md-bar-cell` | 完成度（`ui::Progress`）：40 个格子（10px、2px 间隙）；`data-tone` 换绿 / 红 / 金。`.md-bar-track` / `.md-bar-fill` 只给对比柱图，不再叠分格缝 |
 | `.md-readout` / `.md-readout-inline` | **只读结果条**：左 2px 行动色规则线 + 等宽数字 + 正文色。不要用 `.md-input` 画只读值 —— 同底、同圆角、同字号，用户分不清哪个能改（工具页 37 处结果条曾与输入框同形）。按皮肤派发走 `pages/tools/mod.rs` 的 `result_class()` / `result_inline_class()` |
 | `.md-skel` / `.md-live-metric-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |
 | `.md-q-row*` | 分类浏览、收藏集与错题集共用的题目卡片（`.md-q-row-head` 装标签行、`.md-q-row-text` 是题干、`.md-q-row-tag` 是分类胶囊；收藏集在卡片末尾追加 `.md-bookmark-foot` 分组 / 笔记操作区，错题集追加 `.md-mistake-foot`（三行：我的答案 / 考点 / 同类题再练，复习进度，错因自评 + 移出；各行自己 `flex-wrap`，320px 下三语都不撑出卡片），都不另画题目版式；错题集还通过 `chosen` 把用户当时选的项标上 `.md-q-row-chosen`「我的选择」，选错的另加红色左线）。**知识点与参考依据默认收起**：两者是解题的补充资料，由 `QuestionFacts` 收进一枚 `.md-q-row-block` 里的折叠头（复用 `.md-x-toggle` / `.md-chev` / `.md-x-panel`），展开后仍是原来的标签行 + 正文，收起时正文不构建。**标签行与题干必须是两个块级行**：标签与题干同处一个 flex 行时，题干首行被胶囊推到右边、换行后回到卡片内沿，左边缘就成了锯齿。判据见 `modern_ui.spec.ts` 的「题目行」 |
 
-> **卡片只有一枚「这里是一块」的记号**：内容卡用 `.md-panel::before` 的左上角标（默认行动色，
-> 带 `--tone` 时跟随模块色）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边，
-> 并把角标关掉（`content: none`）。两者叠在同一张卡上会互相削弱 —— 曾经工具页的索引卡同时有顶边与角标。
+> **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
+> （设计板的面板没有角标，左上三角已删除）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边。
+> 两者不要叠在同一张卡上 —— 曾经工具页的索引卡同时有顶边与角标。
 
 ### 4.4 弹层与导航
 
 | 类 | 用途 |
 |---|---|
-| `.md-modal` / `.md-modal-panel` / `-head` / `-body` | 模态框（`kit_modern::ModernDialog`） |
-| `.md-dialog-veil` / `.md-dialog-panel` | 共用弹层 `ui::Dialog` 的现代皮肤（全站搜索等） |
-| `.md-sheet` / `.md-sheet-panel` | 抽屉（移动端菜单、答题卡） |
-| `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层与选项（`ui::popover`） |
+| `.md-dialog-veil` / `.md-dialog-panel` | **现代风模态框只有这一套**（`ui::Dialog`；`kit_modern::ModernDialog` 是它的薄封装）：480px 宽上限、10px 圆角、16px 内距；`.md-dialog-head` 带下沿描边、`.md-dialog-foot` 带上沿描边；关闭键是 `ui::CloseButton`（`.md-dialog-close`，32px，悬停只换色、不旋转） |
+| `.md-palette-backdrop` | 命令面板的全屏遮罩（`kit_modern::ModernCommand`）：`--md-scrim`，不加毛玻璃；面板的进出场与对话框同一对 `md-dialog-in` / `md-dialog-out` |
+| `.md-sheet` / `.md-sheet-panel` | 右侧抽屉（移动端菜单、答题卡、设置、分类）**只有 `ui::Sheet` 一份壳**（标题栏 + `CloseButton` + 进出场 + 模态三件套），各抽屉只给 `title` / `panel_class` / 内容：420px、无圆角、左侧 1px 强描边；遮罩是 `--md-scrim` + 24px 蓝网格，不用毛玻璃；`.md-sheet-head` 20/20/12、`-body` 0/20/20 |
+| `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层（8px 圆角 / 表面 2 档灰 / 6px 内距 / 最大高 264px）与选项（36 高；选中橙字 + 右端 ✓，`ui::popover`）；`.md-time-opt` 是时间列 24px 紧凑档 |
+| `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
-| `.md-nav` / `.md-nav-link` / `.md-menu*` / `.md-dock` / `.md-palette` | 顶栏、主导航面板、底部 dock、调谐台 |
-| `.md-drawer-fab` / `.md-drawer-list` / `.md-drawer-item` / `.md-drawer-sublist` | 窄屏页内菜单（`kit_modern::ModernMenuDrawer`）：可拖动的悬浮按钮 + 抽屉里的行式列表（子类缩进挂在主类下），见 §3 |
+| `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置 |
+| `.md-menu*` | 桌面「更多」：锚在顶栏下、与 `--md-page-max` 同宽的路由目录，≥900 四列（768–899 两列），高度上限 620px，头尾固定、目录体纵向滚动；`<768` 由 dock「更多」打开屏内 Sheet（上沿 safe-area + 8px、其余三边 10px） |
+| `.md-settings-body` / `.md-settings-group` / `.md-settings-row` | 设置抽屉：20px 内距、22px 组距；分段 Chip 直接挂在组标签下，开关行 9px 内距 + 下沿描边；进 / 退场用 `--md-ease`（同 `s9-drawer`），位移同源 `--md-sheet-enter`（本抽屉收成 16px），时长走 token（入场 `--md-dur`） |
+| `.md-dock` / `.md-palette` | 底部 dock、⌘K 调谐台与全站搜索共用 720px 命令面板（居中、无毛玻璃、字形 + 输入 + 键帽、最多 8 条路由结果） |
+| `.md-dir` / `.md-dir-body` / `.md-dir-group-label` / `.md-dir-item` / `.md-dir-sub-item` | 目录树（`ui::Directory` 一族）：分组标题等宽大写；行悬停右移 2px + 浅蓝洗底；当前项行动色 + 3px 内嵌左轨；子项缩进挂细竖线 |
+| `.md-fab` | 右下 40px 圆形悬浮入口（`ui::Button` + `class="md-fab"`）：行动色实心、20px 图标、悬停上浮 2px |
+| `.md-drawer-fab` | 窄屏页内菜单按钮（`kit_modern::ModernMenuDrawer`）。抽屉里的行是 `ui::Directory`（`.md-dir-item` / `.md-dir-sub`），见 §3 |
 | `.md-menu-chips` | 桌面版分类胶囊行的容器：`<768` 整块隐藏（那份分类在抽屉里），避免同一屏两份菜单 |
 | `.md-scrollbar` / `.md-scrollbar-thumb` | 自绘窗口滚动条（`ui::ScrollBar`）：只画在吸顶导航下沿与贴底固定层上沿之间，见 §3 |
 
-> **展开态要看得出来**：「更多」的触发器在面板打开时与普通导航项一模一样，而 dock 里的同款有洗底。
-> 面板开着就写 `.md-nav-link.md-menu-anchor[aria-expanded="true"]`（浅橙底 + 行动色文字）；
-> **不加下划线** —— 下划线是「当前页」的记号，两个语义不能共用同一种画法。
+> **展开态要看得出来**：「更多」的触发器在面板打开时沿用导航当前项下划线，chevron 翻 180°。
+> 面板开着写 `.md-frame-more-trigger[aria-expanded="true"]`；
+> 展开态下划线用的是**行动橙**而不是当前项的普通描边色 —— 两种「我在这 / 我在展开」的语义靠颜色区分，
+> 不要给「更多」用与当前项一模一样的画法。
 
 **调谐台与目录面板**（两个「按概念找页面」的入口，规则一并写在这里）：
 
 - **触屏路径只有一条**：目录面板自带按页名 / 路由 / 译文过滤整份目录的搜索框，触屏用户走它；⌘K / Ctrl K
-  只服务键盘用户（不开面板、↑↓ 选、覆盖全部路由）。**不要**再给调谐台加「跳转页面」入口 —— 同一件事做两遍，
-  还多一层弹层切换（复盘见 §8 的 37）。
-- **结果先按 registry 的段排序、再切段**：按匹配顺序直接切段会让同组碎成多段、段标题重复。渲染顺序、
-  `↑↓` 游标与 `aria-activedescendant` 必须同源（都来自同一份排好序的列表）。
+  只服务键盘用户（不开面板、↑↓ 选、按标题 / 路由命中的前 8 条）。**不要**再给调谐台加「跳转页面」入口 ——
+  同一件事做两遍，还多一层弹层切换（复盘见 §8 的 37）。
+- **目录面板头尾固定、只有中间纵向滚动**：`.md-menu-body` 是滚动容器，`columns` 只能写在它里面的
+  `.md-menu-cols`（写在滚动容器上会因限高而横向长出新列）；移动端换成屏内 Sheet（上沿 safe-area + 8px、其余三边 10px），
+  头行两排（标题 / 关闭，筛选框独占一行），页脚只留说明。
+- **调谐台不分组**：命令面板一行一条路由（信号格 + 标题 / 路由 + 分组标签），上限 8 条；
+  需要逐条浏览全站目录时用「更多」面板。命令面板的 `.md-palette-sec` / `.md-palette-group`
+  只给全站搜索的「按来源分段」用。
+- **全站搜索与调谐台共用一个壳**（`kit_modern::command::ModernCommand`，设计板 `F.commandDialog` 的两种数据源）：
+  720px、字形 + 输入 + 键帽、页脚状态；搜索按来源分段（页面 / 术语 / 题库 / 法规…），调谐台只按页面跳转。两者不互相抢键。
 - **站内搜索的「页面」上限 8 条，且要分档排序**：同名 → 标题前缀 → 标题包含 → 仅路由包含。
   只放宽上限不够 —— 旧实现按注册表顺序截断，前缀命中的长尾页会被「正文提到」的条目挤掉。
-- **`group: None` 的页面不进任何段**：面板按 registry 分组切段（`kit_modern/menu.rs` 的 `SECTIONS`），所以这类页面
-  只有 ⌘K / 直接 URL 到得了。要给它直达入口就**在面板底部补一枚**，别塞进别人的段 ——「段 = registry 分组」
-  这条对应关系不能因为「入口好找」而失真（`/achievements` 是现行落点；`/license.html` 不用补：两套皮肤的页脚都有它的链接，`navigation.spec.ts` 覆盖了点击）。
+- **`group: None` 的页面归入「站点直链」段**：目录面板按 registry 分组铺开，这类页面（`/achievements`、
+  `/backup` 等）放在最后一段，不塞进别人的分组 ——「段 = registry 分组」这条对应关系不能因为「入口好找」而失真。
 - **语气分层**：游戏化页面（`/map`、`/bestiary`、战斗界面）保留世界观语言；调谐台是工具，
   给这类路由补**白话别名**（「按专题刷题」「错题复习」），别名同时参与输入过滤。
 
 ### 4.5 图标（`kit_modern::MIcon`）
 
 - 默认光学尺寸 20px，几何简化到「一眼读得出它是什么」。判据是**细节在 20px 下要连成一体**：
-  设置图标原先是「圆 + 四根短线」，放大才看得出是准星 —— 现在改成齿轮（内圈 + 齿根圈 + 八齿），齿与圈连成一体。
+  设置图标取设计板 `ICON_PATHS.gear` 的「中心圆环 + 八向辐条」；齿根圈那类细节在 20px 下会糊成一团。
 - 图标按钮必填 `aria-label`（见 §6）；纯装饰图标 `aria-hidden="true"`，且不能是链接的唯一内容 ——
   `<360` 收掉品牌文字时，站标靠 `aria-label` 保住可访问名。
 - 界面图标集中在 `kit_modern/icons.rs`，页面里不各自内联 `<svg>`；图表 / 示意图这类画布除外。
@@ -468,8 +488,7 @@ kit::table_cell_class("align-top") // 现代：只有 extra / 像素：border px
 - **axe 的「零违规」不覆盖渐变底、背景图与伪元素上的文字**：这类节点只进 `incomplete`（需人工复核），不算 violation，
   迁移时曾有 1272 处。`.md-quiz-score .md-mono` 就是人工按「向上找第一个实色祖先、再做 alpha 合成」估算后才发现只有 3.29:1
   （`.md-mod-index`、`.md-menu-count` 是同类）。仓库里没有留存这个自检脚本，改这类文字的颜色时要自己算一遍。
-- 焦点环：`--md-ring` 在浅色档是 **70% 透明度**的蓝（合成后实测 3.45:1，深色档 3.69:1）。
-  50% 时只有 2.33:1，达不到 WCAG 对非文本的 3:1 —— 调这个 token 要重新量，别凭肉眼说「看得见」。
+- 焦点环：全站统一 **2px 虚线 `--md-blue` + 2px offset**（设计板 `a11y-and-targets.css` 的全局规则）；输入类控件另叠 `--md-blue-ring`（浅 14% / 深 16%）的 2px 半透明蓝环，并在聚焦时把描边转蓝。
 - **空态不是告警**：题库不可用、已全部做完这类状态用 `EmptyState`，**不要 `role="alert"`** ——
   那会把「题库不可用」当作紧急告警念给读屏用户，而这些只是「这里暂时没有内容」。
 - 弹层：`role="dialog"` + `aria-modal` + `data-modal-root`，焦点用 `focus::use_modal_focus` 锁在面板内。

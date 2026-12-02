@@ -1,5 +1,6 @@
 //! 现代风单按钮提示窗（`MessageDialog` 的第二套实现）。
 
+use crate::ui::{Button, DialogFooter, Variant};
 use leptos::prelude::*;
 
 use crate::i18n::t;
@@ -23,11 +24,14 @@ pub fn ModernMessage(
           view! { <p class="md-muted md-sm whitespace-pre-line">{d}</p> }.into_any()
         }
       }}
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-accent" on:click=move |_| open.set(false)>
+      <DialogFooter>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| open.set(false))
+        >
           {move || confirm_text.get()}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

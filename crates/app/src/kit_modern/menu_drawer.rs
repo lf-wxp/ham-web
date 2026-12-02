@@ -21,11 +21,8 @@ use leptos::prelude::*;
 use send_wrapper::SendWrapper;
 use wasm_bindgen::JsCast;
 
-use super::backdrop::Backdrop;
 use super::{MIcon, ModernIcon};
-use crate::focus::use_escape_close;
-use crate::i18n::t;
-use crate::presence::use_presence;
+use crate::ui::Sheet;
 
 /// 按钮边长（与 `.md-drawer-fab` 的 56px 一致）。
 const FAB_SIZE: f64 = 56.0;
@@ -45,12 +42,6 @@ pub fn ModernMenuDrawer(
   #[prop(into)] button_label: Signal<String>,
   children: ChildrenFn,
 ) -> impl IntoView {
-  let presence = use_presence(open);
-  let backdrop = Backdrop::new(open);
-  use_escape_close(open);
-  crate::overlay::use_scroll_lock(open);
-  crate::focus::use_modal_focus(open);
-
   // `None` = 还没拖过：位置交给 CSS（右下角、含 `safe-area-inset`）。
   let pos = RwSignal::new(crate::fab::load_pos(FAB_SIZE));
   // 进行中的手势（None = 没有按下）。
@@ -175,49 +166,9 @@ pub fn ModernMenuDrawer(
         </button>
       </Portal>
 
-      {move || {
-        // `children` 是 `Arc<dyn Fn>`（非 Copy）：每次求值都克隆一份交给下面那个
-        // `FnOnce`（`then` 的入参），外层闭包才能保持可重复调用。
-        let children = children.clone();
-        presence.visible.get().then(move || {
-          view! {
-            <Portal>
-              <div
-                class="md-sheet"
-                data-state=presence.state()
-                inert=presence.inert()
-                aria-hidden=presence.aria_hidden()
-                // 只在「点遮罩」时关闭，不在面板上 `stop_propagation`：后者会把路由的全局
-                // click 拦截一起挡掉，面板里的链接就退化成整页跳转（见 `backdrop.rs`）。
-                on:pointerdown=backdrop.on_pointerdown()
-                on:click=backdrop.on_click()
-              >
-                <div
-                  class="md-sheet-panel"
-                  data-modal-root=""
-                  tabindex="-1"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label=move || title.get()
-                >
-                  <div class="md-sheet-head">
-                    <h2 class="md-h2">{move || title.get()}</h2>
-                    <button
-                      type="button"
-                      class="md-icon-btn"
-                      aria-label=move || t("shell.close-menu")
-                      on:click=move |_| open.set(false)
-                    >
-                      <ModernIcon kind=MIcon::Close />
-                    </button>
-                  </div>
-                  <div class="md-sheet-body">{children()}</div>
-                </div>
-              </div>
-            </Portal>
-          }
-        })
-      }}
+      <Sheet open=open title=title aria_label=title>
+        <div class="md-sheet-body">{children()}</div>
+      </Sheet>
     }
   }
 }

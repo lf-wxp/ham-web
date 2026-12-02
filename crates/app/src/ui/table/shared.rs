@@ -25,6 +25,7 @@ pub enum TableDensity {
   #[default]
   Standard,
   Compact,
+  Loose,
 }
 
 impl TableDensity {
@@ -37,6 +38,13 @@ impl TableDensity {
       TableDensity::Compact => {
         if crate::kit::is_modern_at_mount() {
           "md-table-compact"
+        } else {
+          ""
+        }
+      }
+      TableDensity::Loose => {
+        if crate::kit::is_modern_at_mount() {
+          "md-table-loose"
         } else {
           ""
         }

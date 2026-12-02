@@ -189,13 +189,23 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
 | `--md-dur-fast` | `120ms` | 控件的悬停 / 状态过渡（描边、底色、勾选）、悬停气泡、下拉面板 |
 | `--md-dur` | `180ms` | 对话框 / 抽屉 / Toast / 菜单的进出场、按钮的悬停 |
 | `--md-dur-slow` | `320ms` | 较大的位移 / 版式变化 |
+| `--md-dur-scan` | `560ms` | 一次性长动作：按压扩散环（播完自删） |
 | `--md-ease` / `--md-ease-out` | `cubic-bezier(…)` | 过渡 / 入场用 ease-out，退场用 ease（**例外**：抽屉的退场用 `--md-ease-out`，见下一条） |
 
 - **抽屉退场用先快后慢的 `--md-ease-out`。** 在目录里点链接时，退场与新页面挂载同时进行，主线程会被新页面占住一两百毫秒，
   抽屉的不透明度只能停在某一帧上：缓入曲线那时还剩约 60%，新旧两张页面半透明地叠在一起；缓出曲线第一帧就降到三成以下，
   被冻住的也只是一层很淡的残影。卸载时机仍由 `presence` 按 `--md-dur` 决定，不受曲线影响（实现见 `kit.css` 的 `.md-sheet[data-state="closed"]`）。
+  抽屉进出场只有 `md-sheet-in` / `md-sheet-out`：默认位移取 `--md-sheet-enter`（32px），**进场与退场读同一个变量**。设置抽屉把它改成 16px，不再另写关键帧。
+  **浮出类表面**（目录面板、下拉、悬停气泡、轻提示气泡、toast、目录子树）只有一对 `md-float-in` / `md-float-out`，位移只读 `--md-float-offset`（默认 -6px 向下浮出；下拉 -4px、气泡 +2px / +6px、toast +8px、手机上的屏内 Sheet +16px），用 `translate` 属性而不是 `transform`。新增浮出类表面只改这个变量，不写新的关键帧。关键帧都集中在 `kit/03-atmosphere.css`。
 
-- **进出场的时长一律走 token**，不写 `180ms` 这样的字面量。装饰性的长动画（氛围循环、一次性演出、涟漪）可以写字面量。
+- **退场只有两档，按表面大小选**（与 `presence::ExitSpeed` 的 `Normal` / `Fast` 一一对应）：
+  | 档 | 时长 / 缓动 | 表面 |
+  |---|---|---|
+  | 模态档 | `--md-dur` + `--md-ease` | 对话框（`md-dialog-out`，含 `ModernDialog`）、命令面板（同一对 `md-dialog-in` / `md-dialog-out`，面板与遮罩同拍） |
+  | 快档 | `--md-dur-fast` + `--md-ease-out` | 抽屉退场（`md-sheet-out`）、菜单与下拉弹层 / 悬停气泡的进出场（`md-float-in` / `md-float-out`） |
+  命令面板的遮罩与面板必须同档：面板收完而遮罩还在淡，或反过来，都会在关闭瞬间闪一帧。
+
+- **进出场的时长一律走 token**，不写 `180ms` 这样的字面量。氛围循环这类常驻动画可以写字面量；一次性长动作（按压扩散环）取 `--md-dur-scan`，Rust 侧的清理定时器直接读它（`presence::scan_ms`）。
 - 现代风**不用 `steps()`**，像素风**不用平滑缓动**；两套皮肤的动画不要互相借用（现代风的单选框曾借用像素风的
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
 - 减少动态效果：`tokens.css` 的 `@media (prefers-reduced-motion: reduce)` 把 `.md-root` 与各个 Portal 出来的表面
@@ -221,7 +231,7 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
    退场动画的时长只能是这两档的 token（`check-structure` 的「退场时长走 token」守着，写死 `180ms` 会红）。
    **不要**在 Rust 里再写 `EXIT_MS` 常量（「延迟卸载只有一份」守着）。
 3. **退场期间不拦截点击。** `data-state="closed"` 的遮罩与面板都是 `pointer-events: none`
-   （下拉遮罩与面板类里的 `data-[state=closed]:pointer-events-none`、`.md-modal` / `.md-sheet` / `.md-bubble` 的关闭态规则）。
+   （下拉遮罩与面板类里的 `data-[state=closed]:pointer-events-none`、`.md-palette-backdrop` / `.md-sheet` / `.md-bubble` 的关闭态规则）。
    否则用户松手后紧接着点别处，那一下会被一层看不见的全屏遮罩吞掉约 200ms。
 4. **代际号，不是只看 `open`。** 计时器到点时 `open` 恰好又是 `false`（关 → 开 → 关）会把第二次退场截断在半路；
    打开与关闭都要让代际号自增，计时器只在代际号没变时才卸载。
@@ -239,8 +249,8 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
 
 | 状态 | 像素风 | 现代风 |
 |---|---|---|
-| 悬停 | 80ms `steps(2)`：描边 / 底色 / 位移 | `--md-dur-fast` 平滑：描边 / 底色（输入框、下拉触发器、勾选、分页、页签、胶囊）；按钮 `--md-dur`（含主按钮的扫光，有意的设计） |
-| 按压 | 2px 下沉（按钮 / 分页） | 涟漪 `md-ping`（按钮 / 胶囊 / 图标按钮 / 分页，**禁用的不播**）；整块表面是声呐环 |
+| 悬停 | 80ms `steps(2)`：描边 / 底色 / 位移 | `--md-dur-fast` 平滑：描边 / 底色（输入框、下拉触发器、勾选、分页、页签、胶囊）；按钮 `--md-dur`（上抬 2px + 橙描边辉光） |
+| 按压 | 2px 下沉（按钮 / 分页） | `md-ping`：落点处 1px 蓝环 12 → 120px、560ms 淡尽（挂在 `<body>`、固定定位，不被控件裁切）；按钮 / 胶囊 / 勾选 / 开关 / 页签 / 分页 / 下拉触发器 / 选项行与卡片，**禁用的不播**；整块可点表面与控件用同一个环 |
 | 键盘聚焦 | 2px 虚线环 | 2px 实线环 |
 | 禁用 | 按钮：网点遮罩 + 降饱和；输入 0.7；勾选 / 开关 / 滑块 0.5 | 一律 `opacity: 0.5` + `not-allowed`，主按钮去掉橙色投影；**悬停 / 按下 / 涟漪全部排除** |
 | 错误 | `aria-invalid` → `--destructive` 描边（输入 / 下拉 / 勾选 / 开关 / 单选组） | 同，`--md-danger` |
@@ -250,5 +260,4 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   `radiogroup` 上、样式往下传），CSS 只认属性。**`Slider` 没有 `invalid`**：连续量没有「校验未通过」这个状态，不是遗漏。
 - 每个变体的悬停规则各写各的，**新增按钮变体时悬停 / 按下规则必须带 `:not(:disabled)`**（`.md-btn-accent` 曾漏掉，
   于是禁用的主按钮悬停时仍会扫光、上抬）。
-- 现代风的 Tab / 复选框 / 开关 / 滑块**没有**涟漪，这是有意的：它们是「状态切换」而不是「去做某事」，
-  涟漪会让一排切换控件显得吵。
+- 现代风的 Tab / 复选框 / 开关也播扩散环（设计板里它们是同一批 `data-act` 控件）；**滑块不播**：原生 range 的落点与可拖拽行程不一致，环会误导。

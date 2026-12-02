@@ -15,6 +15,8 @@
 //! |---|---|---|
 //! | [`Button`] | `<button class=button_class(…)>` | [`button_class`] 的组件化封装 |
 //! | [`ButtonLink`] | `<a href class=button_class(…)>`（跳转用） | 元素仍是链接（中键新开 / 右键复制地址），外观同 [`Button`] |
+//! | [`BarMeter`] | 手写的 `md-bar-track` + `md-bar-fill` / `h-2 bg-muted` + `style=width` | 横向**度量**细条（占比、热度、通过率）；完成度用 [`Progress`] |
+//! | [`Badge`] | `<span>` 小号状态标签 | 只读徽标（`REG` / `S9 PASS` 这类），不参与筛选 |
 //! | [`Input`] | `<input>`（text / search / password / email / tel / url；日期与时间见下两行） | 支持前缀、后缀、一键清除、回车回调 |
 //! | [`NumberField`] | `<input type="number">` | 数值录入 + 可选加减步进；负数 / 要保留半截输入时用 `kind=NumberKind::Decimal` |
 //! | [`Textarea`] | `<textarea>` | 支持随内容自动增高 |
@@ -29,12 +31,16 @@
 //! | [`Knob`] | `<input type="range">`（面板上的调谐量：音调 / 音量 / 增益） | 像素风是旋钮（`role="slider"`），现代风渲染同参数的 [`Slider`] |
 //! | [`ChipGroup`] + [`Chip`] | 手写的分段选择胶囊 | 互斥选择，比 [`RadioGroup`] 紧凑，适合工具条 |
 //! | [`ChipToggle`] | 手写的筛选 chip 开关 | `aria-pressed` 语义，允许一个都不选 |
+//! | [`ChipTag`] | 手写的可关闭标签 | 已选中的筛选项 / 关键词，右侧带删除键（根元素是 `<span>`，按钮不能套按钮） |
+//! | [`Directory`] + [`DirectoryGroup`] / [`DirectoryItem`] / [`DirectorySubItem`] | 手写的侧栏 / 抽屉目录行 | 可展开分组 + 色点 + 计数 + 当前项。侧栏、窄屏抽屉、工具目录都用这一族，不再另写列表按钮 |
 //! | [`Tabs`] + [`TabsList`] / [`TabsTrigger`] / [`TabsPanel`] | 手写 `role="tablist"` + `if` 藏显面板 | **视图切换**（下面换一块）；筛选用 [`ChipGroup`] |
 //! | [`FileInput`] | 隐藏 `<input type="file">` + 触发按钮 | 按钮外观走 [`button_class`] |
 //! | [`FileDropZone`] | 手写的 `<label for>` + 隐藏 input 拖放区 | 整块可点击、可拖放（上传解码类页面用） |
+//! | [`FileRow`] | 手写的上传文件行 | 文件名 / 大小 / 进度 / 状态（上传中、完成、失败可重试），进度与状态由调用方给出 |
 //! | [`Field`] | 手写的 `label + 控件 + 提示` 排版 | 标签 / 说明 / 错误文案统一 |
 //! | [`Label`] | `<label>` | 单独使用时（如 Checkbox 旁） |
 //! | [`Dialog`] / [`Sheet`] 及配套 | — | 模态与抽屉 |
+//! | [`Popover`] | 手写的触发器 + 浮层 | 轻量浮层（说明 / 快捷操作），不依赖 [`Select`] 的选项引擎；开合与外观复用 [`popover`] 基座 |
 //! | [`Progress`] | — | 进度条 |
 //! | [`Separator`] | `<hr>` | 分割线 |
 //! | [`Stat`] | — | 统计卡片 |
@@ -95,17 +101,23 @@
 //!
 //! 更完整的对照表与迁移步骤见 `src/ui/README.md`。
 
+mod badge;
+mod bar_meter;
 mod button;
+mod button_decor;
 mod button_link;
 mod checkbox;
 mod chip;
+mod close_button;
 mod confirm;
 mod control;
 mod date_picker;
 mod dialog;
+mod directory;
 mod field;
 mod file_drop_zone;
 mod file_input;
+mod file_row;
 mod input;
 pub(crate) mod intl;
 mod knob;
@@ -115,6 +127,7 @@ mod mobile_nav_drawer;
 mod number_field;
 mod pagination;
 pub(crate) mod popover;
+mod popover_component;
 mod progress;
 mod radio;
 mod readout;
@@ -132,19 +145,24 @@ mod time_picker;
 mod toast;
 mod tooltip;
 
+pub use badge::{Badge, BadgeTone};
+pub use bar_meter::{BarMeter, BarSize};
 pub use button::{Button, ButtonKind};
 pub use button_link::ButtonLink;
 pub use checkbox::Checkbox;
-pub use chip::{Chip, ChipGroup, ChipToggle};
+pub use chip::{Chip, ChipGroup, ChipTag, ChipToggle};
+pub use close_button::CloseButton;
 pub use confirm::{ConfirmRoot, ConfirmTone, confirm};
 pub use control::{ControlSize, TextValue, control_class};
 pub use date_picker::DatePicker;
 pub use dialog::{
   Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Sheet,
 };
+pub use directory::{Directory, DirectoryGroup, DirectoryItem, DirectorySubItem};
 pub use field::{Field, ValidateOn};
 pub use file_drop_zone::FileDropZone;
 pub use file_input::FileInput;
+pub use file_row::{FileRow, FileRowState};
 pub use input::{Input, InputType};
 pub use knob::Knob;
 pub use label::Label;
@@ -152,7 +170,8 @@ pub use led::{Led, LedState, LedTone};
 pub use mobile_nav_drawer::MobileNavDrawer;
 pub use number_field::{NumberField, NumberKind};
 pub use pagination::Pagination;
-pub use progress::Progress;
+pub use popover_component::Popover;
+pub use progress::{Progress, ProgressTone};
 pub use radio::{RadioGroup, RadioGroupItem};
 pub use readout::{Readout, ReadoutTone};
 pub use scrollbar::ScrollBar;
@@ -282,17 +301,38 @@ pub fn badge_skin() -> &'static str {
 
 /// 生成徽标类名。
 pub fn badge_class(variant: BadgeVariant, extra: &str) -> String {
-  let v = match variant {
-    BadgeVariant::Default => "bg-primary text-primary-foreground",
-    BadgeVariant::Secondary => "bg-secondary text-secondary-foreground",
-    BadgeVariant::Outline => {
-      "bg-card text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"
+  // 旧三档名字只做转发：颜色只在 `badge_classes` 里写一次。
+  let tone = match variant {
+    BadgeVariant::Default => badge::BadgeTone::Accent,
+    BadgeVariant::Secondary => badge::BadgeTone::Blue,
+    BadgeVariant::Outline => badge::BadgeTone::Neutral,
+  };
+  badge_classes(tone, extra)
+}
+
+/// 徽标类名的唯一映射。组件 [`Badge`] 与 `badge_class` / `kit::tag_class` 都走这里。
+pub fn badge_classes(tone: badge::BadgeTone, extra: &str) -> String {
+  let tone_class = if crate::kit::is_modern_at_mount() {
+    match tone {
+      badge::BadgeTone::Neutral => "",
+      badge::BadgeTone::Accent => "md-badge-accent",
+      badge::BadgeTone::Blue => "md-badge-blue",
+      badge::BadgeTone::Green => "md-badge-green",
+    }
+  } else {
+    match tone {
+      badge::BadgeTone::Neutral => {
+        "bg-card text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"
+      }
+      badge::BadgeTone::Accent => "bg-primary text-primary-foreground",
+      badge::BadgeTone::Blue => "bg-secondary text-secondary-foreground",
+      badge::BadgeTone::Green => "border-win-text text-win-text",
     }
   };
   cn(&[
     badge_skin(),
     "[&>svg]:size-4 [&>svg]:pointer-events-none",
-    v,
+    tone_class,
     extra,
   ])
 }

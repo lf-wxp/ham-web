@@ -2,7 +2,7 @@ use leptos::portal::Portal;
 use leptos::prelude::*;
 
 use crate::cn::cn;
-use crate::icons::{Icon, IconKind};
+use crate::ui::{CloseButton, TextValue};
 
 use crate::focus::{use_escape_close, use_modal_focus};
 use crate::i18n::t;
@@ -22,6 +22,9 @@ pub fn Dialog(
   /// 后者只求值一次，切语言后无障碍名会停在旧语言。
   #[prop(optional, into)]
   label: Option<String>,
+  /// 已翻译、可随语言变化的无障碍名称（`Signal<String>`）。给了它就不再读 `label`。
+  #[prop(optional, into)]
+  aria_label: Option<TextValue>,
   children: ChildrenFn,
 ) -> impl IntoView {
   let mounted = crate::presence::use_presence(open).visible;
@@ -30,6 +33,7 @@ pub fn Dialog(
   crate::overlay::use_scroll_lock(open);
   use_escape_close(open);
   let modern = crate::kit::is_modern_at_mount();
+  let aria_label = StoredValue::new(aria_label);
   let class = cn(&[
     // 对话框是整页唯一的「主角」：`.pxl-popover` 窗口（实心底 + 粗描边 + 硬偏移投影）。
     // 入场是 `pop-in`（向上跳 8px、3 帧），不做缩放 —— 缩放会让点阵文字在中间帧变糊。
@@ -42,9 +46,9 @@ pub fn Dialog(
     // 垂直居中仍用 `-translate-y-1/2`（独立的 `translate` 属性，与动画的 `transform` 互不覆盖）。
     if modern {
       // 现代风：`.md-dialog-panel` 自带圆角、浮层阴影与只做不透明度的入场动画；这里只补
-      // 宽度上限、内距与定位。层级用 `z-[70]`（= `.md-modal`）：`z-50` 会被移动端 dock（55）
+      // 宽度上限、内距与定位。层级用 `z-[70]`（与命令面板遮罩同层）：`z-50` 会被移动端 dock（55）
       // 盖在遮罩上，还能点穿去导航。
-      "md-dialog-panel data-[state=closed]:pointer-events-none fixed inset-x-0 mx-auto top-1/2 z-[70] flex flex-col w-full max-w-[calc(100%-2rem)] -translate-y-1/2 gap-4 p-4 sm:max-w-lg sm:p-6 max-h-[calc(100svh-2rem)] overflow-hidden min-h-0"
+      "md-dialog-panel data-[state=closed]:pointer-events-none fixed inset-x-0 mx-auto top-1/2 z-[70] flex flex-col w-full -translate-y-1/2 max-h-[calc(100svh-2rem)] overflow-hidden min-h-0"
     } else {
       // 内边距 `p-4 sm:p-6` 被 `search_dialog.rs` 的像素风标题栏用负外边距抵消：改这里要同步改那边。
       // 手机档顶端留 1rem；`sm:` 起改为垂直居中。
@@ -82,6 +86,9 @@ pub fn Dialog(
             role="dialog"
             aria-modal="true"
             aria-label=move || {
+              if let Some(a) = aria_label.with_value(|a| a.as_ref().map(TextValue::get)) {
+                return Some(a);
+              }
               let l = label.get_value();
               (!l.is_empty()).then(|| t(&l))
             }
@@ -97,20 +104,11 @@ pub fn Dialog(
             {show_close
               .then(|| {
                 view! {
-                  <button
-                    type="button"
-                    data-slot="dialog-close"
-                    data-state=state
-                    class=if modern {
-                      "md-icon-btn absolute top-3 right-3"
-                    } else {
-                      "pxl-btn pxl-btn-destructive absolute top-2 right-2 size-8 px-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
-                    }
-                    on:click=move |_| open.set(false)
-                  >
-                    <Icon kind=IconKind::X />
-                    <span class="sr-only">{move || t("log.close")}</span>
-                  </button>
+                  <CloseButton
+                    on_click=Callback::new(move |()| open.set(false))
+                    class=if modern { "absolute top-3 right-3" } else { "absolute top-2 right-2" }
+                    state=Signal::derive(state)
+                  />
                 }
               })}
           </div>

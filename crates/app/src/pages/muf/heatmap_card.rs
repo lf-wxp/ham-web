@@ -3,6 +3,7 @@
 //! 矩阵本身不依赖网络；实时太阳活动（`/api/solar`，HamQSL）只是把太阳通量换算成
 //! 太阳黑子数后**填入**输入框，取不到时按手动值计算，离线用法不受影响。
 
+use crate::ui::{BarMeter, BarSize, ProgressTone};
 use ham_web_core::muf::ssn_from_sfi;
 use ham_web_core::voacap::{Heatmap, heatmap, hop_geometry};
 use leptos::prelude::*;
@@ -565,9 +566,12 @@ pub(super) fn HeatmapCard() -> impl IntoView {
                       view! {
                         <div class="flex items-center gap-2 text-sm">
                           <span class="w-12 shrink-0">{move || kt_tracked(band)}</span>
-                          <div class="h-3 flex-1 overflow-hidden bg-muted">
-                            <div class="h-full bg-win/70" style=format!("width: {pct:.0}%")></div>
-                          </div>
+                          <BarMeter
+                            value=pct
+                            tone=ProgressTone::Green
+                            size=BarSize::Lg
+                            class="flex-1"
+                          />
                           <span class="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                             {format!("{pct:.0}%")}
                           </span>

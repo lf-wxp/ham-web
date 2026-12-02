@@ -7,6 +7,7 @@
 //! 时段（白天 / 夜间）按本地小时判断：HamQSL 给的是 day / night 两份条件表，
 //! 首页只显示当前那份，另一份留在 `/solar`。
 
+use crate::ui::{Button, ButtonLink, Size, Variant};
 use ham_web_core::solar::{
   BandCondition, PropagationLevel, condition_label_key, condition_tone, live_level, select_bands,
 };
@@ -138,12 +139,20 @@ pub(super) fn Live() -> impl IntoView {
               <div class="md-live-failed">
                 <span>{move || t("home.live-unavailable")}</span>
                 <div class="md-live-failed-actions">
-                  <button class="md-btn md-btn-quiet md-btn-sm" on:click=move |_| load()>
+                  <Button
+                    variant=Variant::Secondary
+                    size=Size::Sm
+                    on_click=Callback::new(move |_| load())
+                  >
                     {move || t("exam.retry")}
-                  </button>
-                  <a class="md-btn md-btn-quiet md-btn-sm" href="/solar">
+                  </Button>
+                  <ButtonLink
+                    variant=Variant::Secondary
+                    size=Size::Sm
+                    href="/solar"
+                  >
                     {move || t("home.details")}
-                  </a>
+                  </ButtonLink>
                 </div>
               </div>
             }

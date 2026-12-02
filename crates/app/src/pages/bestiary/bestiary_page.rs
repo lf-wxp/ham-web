@@ -98,32 +98,26 @@ pub fn BestiaryPage() -> impl IntoView {
     move || {
       if crate::kit::is_modern_at_mount() {
         return view! {
-          <div class="md-chip-row md-filter-chips" role="group" aria-label=move || t("rpg.filter-topic")>
-            <button
-              type="button"
-              class="md-chip"
-              aria-pressed=move || filter.with(String::is_empty).to_string()
-              on:click=move |_| filter.set(String::new())
+          <div class="md-chip-row md-filter-chips">
+            <ChipGroup
+              value=Signal::derive(move || filter.get())
+              on_change=Callback::new(move |v: String| filter.set(v))
+              aria_label=Signal::derive(move || t("rpg.filter-topic"))
             >
-              {move || t("rpg.topic-all")}
-            </button>
-            {rows
-              .iter()
-              .map(|&(key, name, n)| {
-                let set_key = key.to_owned();
-                view! {
-                  <button
-                    type="button"
-                    class="md-chip"
-                    aria-pressed=move || (filter.get() == key).to_string()
-                    on:click=move |_| filter.set(set_key.clone())
-                  >
-                    {move || t(name)}
-                    <span class="md-menu-count">{n}</span>
-                  </button>
-                }
-              })
-              .collect_view()}
+              <Chip value="">
+                {move || t("rpg.topic-all")}
+              </Chip>
+              {rows
+                .iter()
+                .map(|&(key, name, n)| {
+                  view! {
+                    <Chip value=key count=Signal::stored(n)>
+                      {move || t(name)}
+                    </Chip>
+                  }
+                })
+                .collect_view()}
+            </ChipGroup>
           </div>
         }
         .into_any();
@@ -177,9 +171,8 @@ pub fn BestiaryPage() -> impl IntoView {
           view! {
             <div class="flex justify-center">
               <Button
-                variant=Variant::Outline
+                variant=if crate::kit::is_modern_at_mount() { Variant::Ghost } else { Variant::Outline }
                 size=Size::Default
-                class=if crate::kit::is_modern() { "md-btn md-btn-ghost" } else { "" }
                 on_click=Callback::new(move |()| shown.update(|n| *n += PAGE))
               >
                 {move || tf("rpg.show-more", &[&(total - limit).to_string()])}

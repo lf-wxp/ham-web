@@ -11,6 +11,7 @@
 mod answer_card;
 mod backdrop;
 mod bubble;
+mod command;
 mod confirm;
 mod custom_paper;
 mod dialog;
@@ -34,7 +35,6 @@ mod menu;
 mod menu_drawer;
 mod menu_item;
 mod message;
-mod module_icon;
 mod monster_art;
 pub mod motion;
 mod nav;
@@ -57,7 +57,9 @@ mod spectrum_paint;
 mod textarea;
 
 pub use answer_card::ModernAnswerCard;
+pub use backdrop::Backdrop;
 pub use bubble::ModernBubble;
+pub use command::ModernCommand;
 pub use confirm::ModernConfirm;
 pub use custom_paper::ModernCustomPaper;
 pub use dock::ModernDock;

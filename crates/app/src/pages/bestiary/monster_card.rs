@@ -59,16 +59,18 @@ pub(super) fn MonsterCard(
               }}
             </span>
           </div>
-          <div class="md-bar-track">
-            <span class="md-bar-fill" style=format!("width: {hp}%")></span>
-          </div>
+          <Progress
+            value=Signal::stored(hp)
+            tone=crate::ui::ProgressTone::Danger
+            label=Signal::derive(move || t("rpg.enemy-hp-label"))
+          />
           <div class="md-monster-foot">
             <span class="md-mono md-muted md-sm">
               {move || tp("rpg.monster-hits-left", u32::from(left), &[&left.to_string()])}
             </span>
-            <a class="md-btn md-btn-ghost md-btn-sm" href=href.clone()>
+            <ButtonLink variant=Variant::Ghost size=Size::Sm href=href.clone()>
               {move || t("rpg.monster-challenge")}
-            </a>
+            </ButtonLink>
           </div>
         </div>
       </li>
@@ -99,7 +101,12 @@ pub(super) fn MonsterCard(
             }}
           </span>
         </div>
-        <Progress value=hp label=Signal::derive(move || t("rpg.enemy-hp-label")) class="pxl-bar-hp h-3" />
+        <Progress
+          value=hp
+          tone=crate::ui::ProgressTone::Danger
+          label=Signal::derive(move || t("rpg.enemy-hp-label"))
+          class="h-3"
+        />
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs tabular-nums text-muted-foreground">
             {move || tp("rpg.monster-hits-left", u32::from(left), &[&left.to_string()])}

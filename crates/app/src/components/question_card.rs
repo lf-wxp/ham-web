@@ -9,9 +9,8 @@ use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
 use crate::speech;
 use crate::ui::{
-  BadgeVariant, Button, CARD_HEADER, Checkbox, Label, Led, LedState, LedTone, RadioGroup,
-  RadioGroupItem, Size, Tooltip, Variant, badge_class, card_class, card_content_class,
-  card_title_class,
+  Badge, BadgeTone, Button, CARD_HEADER, Checkbox, Label, Led, LedState, LedTone, RadioGroup,
+  RadioGroupItem, Size, Tooltip, Variant, card_class, card_content_class, card_title_class,
 };
 use crate::util::unique_id;
 
@@ -348,14 +347,14 @@ pub fn QuestionCard(
       view! {
         {if modern {
           view! {
-            <button
-              type="button"
-              class="md-btn md-btn-accent md-btn-sm"
-              on:click=move |_| checked.set(true)
+            <Button
+              variant=Variant::Default
+              size=Size::Sm
+              on_click=Callback::new(move |_| checked.set(true))
             >
               <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Check />
               {move || t("exam.check-answer")}
-            </button>
+            </Button>
           }
             .into_any()
         } else {
@@ -382,18 +381,18 @@ pub fn QuestionCard(
         view! {
           {if modern {
             view! {
-              <button
-                type="button"
-                class="md-btn md-btn-ghost md-btn-sm"
-                on:click=move |_| {
+              <Button
+                variant=Variant::Ghost
+                size=Size::Sm
+                on_click=Callback::new(move |_| {
                   revealed.set(true);
                   if let Some(cb) = on_reveal {
                     cb.run(());
                   }
-                }
+                })
               >
                 {move || t("exam.show-correct-answer")}
-              </button>
+              </Button>
             }
               .into_any()
           } else {
@@ -448,22 +447,20 @@ pub fn QuestionCard(
         // 320px 下（英文 / 西语最明显）会把标题行撑出视口，整页横向滚动。
         <div data-slot="card-title" class=card_title_class("flex flex-wrap items-center gap-2")>
           <span>{move || tf("exam.question", &[&(index + 1).to_string(), &total.to_string()])}</span>
-          <span data-slot="badge" class=badge_class(BadgeVariant::Secondary, "")>
+          <Badge tone=BadgeTone::Blue>
             {move || t(kind_label)}
-          </span>
+          </Badge>
           {(!modern)
             .then_some(top_key)
             .flatten()
             .map(|k| view! { <span class="text-xs text-muted-foreground">{move || crate::data::core_text_tracked(k)}</span> })}
-          {pages.map(|p| view! { <span data-slot="badge" class=badge_class(BadgeVariant::Outline, "")>{p}</span> })}
+          {pages.map(|p| view! { <Badge>{p}</Badge> })}
           {j_code
             .clone()
             .map(|j| {
               view! {
                 <Tooltip label=Signal::derive(move || t("exam.question-number-label"))>
-                  <span data-slot="badge" class=badge_class(BadgeVariant::Outline, "")>
-                    {j}
-                  </span>
+                  <Badge>{j}</Badge>
                 </Tooltip>
               }
             })}

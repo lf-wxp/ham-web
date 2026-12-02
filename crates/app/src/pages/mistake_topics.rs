@@ -3,6 +3,7 @@
 //! 域来自 `categories::TOP_CATEGORIES`（与浏览页同一棵分类树），颜色越深错得越多；
 //! 点知识点格子直达该知识点的专项练习（`/practice?sub=`），点域名练整个域（`/practice?topic=`）。
 
+use crate::ui::{BarMeter, BarSize};
 use ham_web_core::categories::top_category;
 use ham_web_core::mistake_book::{heat_level, mistake_domains};
 use leptos::prelude::*;
@@ -92,12 +93,12 @@ pub fn MistakeTopicsPage() -> impl IntoView {
                         )}
                       </div>
                       // 域行热力条：本域错题数与最热域的比。
-                      <div class="mt-1 h-1.5 w-full max-w-56 overflow-hidden bg-muted">
-                        <div
-                          class="h-full"
-                          style=format!("width:{bar_pct}%;background-color:color-mix(in srgb, {cat_var} 85%, var(--card))")
-                        ></div>
-                      </div>
+                      <BarMeter
+                        value=f64::from(bar_pct)
+                        color=format!("color-mix(in srgb, {cat_var} 85%, var(--card))")
+                        size=BarSize::Sm
+                        class="mt-1 max-w-56"
+                      />
                     </div>
                     <span class="shrink-0 text-xs text-primary">{move || t("exam.train-this-domain")}</span>
                   </a>

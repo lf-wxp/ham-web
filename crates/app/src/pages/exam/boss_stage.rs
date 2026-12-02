@@ -103,7 +103,12 @@ pub(super) fn BossStage(
             <span class="pxl-label text-xs">{move || t("rpg.boss-name")}</span>
             <span class="text-xs text-muted-foreground">{sealed_hint}</span>
           </div>
-          <Progress value=boss_hp label=Signal::derive(move || t("rpg.boss-hp")) class="pxl-bar-hp h-2" />
+          <Progress
+            value=boss_hp
+            tone=crate::ui::ProgressTone::Danger
+            label=Signal::derive(move || t("rpg.boss-hp"))
+            class="h-2"
+          />
           <span class="block text-xs tabular-nums text-muted-foreground">
             {move || tf("rpg.boss-answered", &[&answered.get().to_string(), &total.get().to_string()])}
           </span>

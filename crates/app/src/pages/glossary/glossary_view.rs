@@ -9,10 +9,11 @@ use leptos_router::hooks::use_query_map;
 use crate::components::common::{
   EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, StickyPanel,
 };
-use crate::components::sidebar_item::SidebarItem;
 use crate::icons::{Icon, IconKind};
 use crate::pages::SLANG_CATEGORY;
-use crate::ui::{ChipToggle, Input, InputType, MobileNavDrawer, Tooltip};
+use crate::ui::{
+  Chip, ChipGroup, ChipToggle, Directory, DirectorySubItem, Input, InputType, MobileNavDrawer,
+};
 use crate::util::window;
 
 use super::hits::{self, HitMap};
@@ -168,47 +169,43 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
     keys
   };
 
-  let sidebar = move || {
-    categories()
-      .into_iter()
-      .map(|key| {
-        let (name, cat_tone) = category_meta(key);
-        view! {
-          <SidebarItem
-            active=Signal::derive(move || cat.with(|c| c == key))
-            on_click=Callback::new(move |_| {
-              select_cat(key);
-              cat_open.set(false);
-            })
-          >
-            <span class=format!("size-2 shrink-0 {}", cat_tone.map_or("bg-muted", crate::tone::dot))></span>
-            // 分类名来自 `crates/core` 的中文常量，必须走 `t` 反查（中文原文 → 词条）；
-            // 直接渲染 `name` 会让英文 / 西文界面的侧栏永远停在中文。
-            <Tooltip class="min-w-0 flex-1" label=Signal::derive(move || crate::data::core_text_tracked(name))>
-              <span class="w-full leading-snug">{move || crate::data::core_text_tracked(name)}</span>
-            </Tooltip>
-            <span class="ml-auto text-xs tabular-nums">{move || cat_count.with(|m| m.get(key).copied().unwrap_or(0))}</span>
-          </SidebarItem>
-        }
-      })
-      .collect_view()
-  };
-
-  // 分类列表（桌面侧栏与移动端抽屉共用）：全部 + 各分类。
+  // 分类列表（像素风侧栏、像素风抽屉、现代风抽屉共用）。
   let category_tree = move || {
     view! {
-      <SidebarItem
-        active=Signal::derive(move || cat.with(|c| c == ALL))
-        on_click=Callback::new(move |_| {
-          select_cat(ALL);
-          cat_open.set(false);
-        })
-      >
-        <span class="h-2 w-2 bg-foreground/60"></span>
-        {move || t("knowledge.all-terms")}
-        <span class="ml-auto text-xs tabular-nums">{move || base.with(Vec::len)}</span>
-      </SidebarItem>
-      {sidebar}
+      <Directory bare=true aria_label=Signal::derive(move || t("knowledge.term-categories"))>
+        <DirectorySubItem
+          label=Signal::derive(move || t("knowledge.all-terms"))
+          leading_class="bg-foreground/60"
+          count=Signal::derive(move || base.with(Vec::len))
+          active=Signal::derive(move || cat.with(|c| c == ALL))
+          on_click=Callback::new(move |_| {
+            select_cat(ALL);
+            cat_open.set(false);
+          })
+        />
+        {categories()
+          .into_iter()
+          .map(|key| {
+            let (name, cat_tone) = category_meta(key);
+            let dot = cat_tone.map_or("bg-muted", crate::tone::dot);
+            view! {
+              <DirectorySubItem
+                label=Signal::derive(move || crate::data::core_text_tracked(name))
+                tip=Signal::derive(move || crate::data::core_text_tracked(name))
+                leading_class=dot
+                count=Signal::derive(move || {
+                  cat_count.with(|m| m.get(key).copied().unwrap_or(0))
+                })
+                active=Signal::derive(move || cat.with(|c| c == key))
+                on_click=Callback::new(move |_| {
+                  select_cat(key);
+                  cat_open.set(false);
+                })
+              />
+            }
+          })
+          .collect_view()}
+      </Directory>
     }
   };
 
@@ -258,7 +255,7 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
     let total = filtered.with(Vec::len);
     if total == 0 {
       return view! {
-        <p class="md-palette-empty">{move || t("knowledge.no-matching-terms")}</p>
+        <EmptyState title=Signal::derive(move || t("knowledge.no-matching-terms")) plain=true />
       }
       .into_any();
     }
@@ -296,52 +293,50 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
               aria_label=Signal::derive(move || t("knowledge.search-terms-abbreviations-explanations"))
               class="md-glossary-search"
             />
-            <button
-              type="button"
-              class="md-chip"
-              aria-pressed=move || abbr_only.get().to_string()
-              on:click=move |_| {
-                abbr_only.update(|v| *v = !*v);
+            <ChipToggle
+              active=Signal::derive(move || abbr_only.get())
+              on_change=Callback::new(move |v: bool| {
+                abbr_only.set(v);
                 crate::debounced::set_if_changed(visible, PAGE);
-              }
+              })
             >
               {move || t("knowledge.english-abbreviations-only")}
-            </button>
+            </ChipToggle>
           </div>
 
           // `>=768`：分类胶囊行（桌面一屏铺得下）。
           <div class="md-menu-chips">
             <div class="md-chip-row mb-4">
-              <button
-                type="button"
-                class="md-chip"
-                aria-pressed=move || (cat.with(|c| c == ALL)).to_string()
-                on:click=move |_| select_cat(ALL)
+              <ChipGroup
+                value=Signal::derive(move || cat.get())
+                on_change=Callback::new(move |v: String| select_cat(v.as_str()))
+                aria_label=Signal::derive(move || t("knowledge.term-categories"))
               >
-                {move || t("knowledge.all-terms")}
-                <span class="md-menu-count">{move || base.with(Vec::len)}</span>
-              </button>
-              {move || {
-                categories()
-                  .into_iter()
-                  .map(|key| {
-                    let (name, _) = category_meta(key);
-                    view! {
-                      <button
-                        type="button"
-                        class="md-chip"
-                        aria-pressed=move || cat.with(|c| c == key).to_string()
-                        on:click=move |_| select_cat(key)
-                      >
-                        {move || crate::data::core_text_tracked(name)}
-                        <span class="md-menu-count">
-                          {move || cat_count.with(|m| m.get(key).copied().unwrap_or(0))}
-                        </span>
-                      </button>
-                    }
-                  })
-                  .collect_view()
-              }}
+                <Chip
+                  value=ALL
+                  count=Signal::derive(move || base.with(Vec::len))
+                >
+                  {move || t("knowledge.all-terms")}
+                </Chip>
+                {move || {
+                  categories()
+                    .into_iter()
+                    .map(|key| {
+                      let (name, _) = category_meta(key);
+                      view! {
+                        <Chip
+                          value=key
+                          count=Signal::derive(move || {
+                            cat_count.with(|m| m.get(key).copied().unwrap_or(0))
+                          })
+                        >
+                          {move || crate::data::core_text_tracked(name)}
+                        </Chip>
+                      }
+                    })
+                    .collect_view()
+                }}
+              </ChipGroup>
             </div>
           </div>
 
@@ -351,48 +346,7 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
             title=Signal::derive(move || t("knowledge.term-categories"))
             button_label=Signal::derive(move || t("knowledge.term-categories"))
           >
-            <ul class="md-drawer-list">
-              <li>
-                <button
-                  type="button"
-                  class="md-drawer-item"
-                  aria-pressed=move || (cat.with(|c| c == ALL)).to_string()
-                  on:click=move |_| {
-                    select_cat(ALL);
-                    cat_open.set(false);
-                  }
-                >
-                  {move || t("knowledge.all-terms")}
-                  <span class="md-menu-count">{move || base.with(Vec::len)}</span>
-                </button>
-              </li>
-              {move || {
-                categories()
-                  .into_iter()
-                  .map(|key| {
-                    let (name, _) = category_meta(key);
-                    view! {
-                      <li>
-                        <button
-                          type="button"
-                          class="md-drawer-item"
-                          aria-pressed=move || cat.with(|c| c == key).to_string()
-                          on:click=move |_| {
-                            select_cat(key);
-                            cat_open.set(false);
-                          }
-                        >
-                          {move || crate::data::core_text_tracked(name)}
-                          <span class="md-menu-count">
-                            {move || cat_count.with(|m| m.get(key).copied().unwrap_or(0))}
-                          </span>
-                        </button>
-                      </li>
-                    }
-                  })
-                  .collect_view()
-              }}
-            </ul>
+            {category_tree()}
           </crate::kit_modern::ModernMenuDrawer>
 
           <div class="md-strip mb-6">

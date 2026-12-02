@@ -4,6 +4,7 @@ use ham_web_core::{Bank, ExamRule};
 use leptos::prelude::*;
 
 use crate::i18n::{bank_class, t, tf};
+use crate::ui::Progress;
 
 use super::exam_clock::ModernExamClock;
 use super::{MIcon, ModernIcon};
@@ -53,12 +54,10 @@ pub fn ModernExamHead(
         </div>
       </div>
 
-      <div class="md-progress" role="presentation">
-        <div
-          class="md-progress-fill"
-          style=move || format!("width: {}%", percent.get().clamp(0, 100))
-        ></div>
-      </div>
+      <Progress
+        value=percent
+        label=Signal::derive(move || t("common.answering-progress"))
+      />
 
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 md-sm md-muted">
         <span>{move || t("exam.class-prefix")} {move || bank_class(bank.get().as_str())}</span>

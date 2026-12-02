@@ -105,6 +105,18 @@ pub fn exit_ms(speed: ExitSpeed) -> u64 {
     + FRAME_MS
 }
 
+/// 按压扩散环（`--md-dur-scan`）的时长，毫秒：一次性动作的自删定时器用它。
+///
+/// 时长只在 `tokens.css` 写一份（CSS 动画与这里的清理定时器同源）；兜底值与 token
+/// 当前值一致，只在样式表还没加载时才会用到。这类动作只发生在现代风，像素风读不到
+/// token 也只会落到兜底值。
+#[must_use]
+pub(crate) fn scan_ms() -> u64 {
+  root_var("--md-dur-scan")
+    .and_then(|v| ham_web_core::css_time::parse_ms(&v))
+    .unwrap_or(560)
+}
+
 /// 在场状态：`visible` 决定是否渲染，`closing` 表示正处于退场动画中。
 #[derive(Clone, Copy)]
 pub struct Presence {

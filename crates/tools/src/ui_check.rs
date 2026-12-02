@@ -37,6 +37,11 @@
 //! - ㉔ 像素风里写死的浮层层级（`z-50` / `z-[70]` 等 ≥ 40 的数值）：层级一律取 `--z-*` 档位，
 //!   否则「谁盖谁」会退回 DOM 顺序碰运气（档位见 `style/pixel/tokens.css` 的 `--z-*`）。
 //!
+//! 另有跨文件的反向索引（不走逐行 Rule）：Rust 里写出的 `md-*` 字面类必须在
+//! `style/modern` 的 CSS 或 `docs/ui/modern-classes.md` 里登记。`check-structure` 只校验
+//! CSS↔文档双向一致，挡不住「组件还在用、样式与登记一起删掉」的回归（练习页跳题搜索的
+//! `md-search-*` 就是这么裸奔的）；语义锚点列在 [`ANCHOR_CLASSES`]。
+//!
 //! 判不了、仍留给人工的：`mm` 尺寸的打印页（⑧ 的例外）、内联 `style` 里的阴影、
 //! ⑨ 的例外注释计数。
 //!
@@ -96,6 +101,15 @@ const RULES: &[Rule] = &[
     skip: &["/ui/"],
     hits: |line| line.contains("CHIP_ON"),
     advice: "用 ui/ 的 ChipGroup / Chip / ChipToggle",
+  },
+  Rule {
+    name: "手写选择 chip（`class=\"md-chip\"` + `aria-pressed`）",
+    roots: &["crates/app/src"],
+    skip: &["/ui/"],
+    // 只认「选择语义」的手写 chip（带 `aria-pressed` 是手写选择 chip 的固定写法）：
+    // 动作 chip（答题卡跳转）与链接 chip（`<a class="md-chip">`）不带 `aria-pressed`，不在拦截范围。
+    hits: |line| line.contains("\"md-chip\"") && line.contains("aria-pressed"),
+    advice: "互斥选择用 ChipGroup + Chip，独立开关用 ChipToggle；手写 md-chip 会漏掉组语义（role=radio / radiogroup）与两套皮肤的分派",
   },
   Rule {
     name: "把填充色 token 当文字色（`text-gold` / `text-[color:var(--pxl-gold)]` / SVG 文字的 `fill-gold` 等，对比度不够）",
@@ -998,6 +1012,188 @@ fn check_modern_radius_tokens(root: &Path) -> bool {
   false
 }
 
+/// 现代风类名反向索引的语义锚点：类写在 DOM 上做结构 / 分组钩子，样式全由子元素或
+/// 并列类承担，本来就不该有 CSS。增删都要写清理由 —— 别把「样式被删了没发现」的类塞进来。
+const ANCHOR_CLASSES: &[&str] = &[
+  // 成就页顶部的进度容器：视觉由内层 `md-ach-progress-head` 承担。
+  "md-ach-progress",
+  // 首页矢量插画（hero / 转盘）的 SVG 分组钩子：造型全在 SVG 属性与内联样式里。
+  "md-art-horizon",
+  "md-art-mast",
+  "md-art-ring",
+  "md-cta-row",
+  "md-dial-g",
+  "md-wave-grad",
+  "md-ticker",
+  // 答题卡格子的编号：继承 `.md-cell` 的字号与颜色。
+  "md-cell-no",
+  // 确认弹层的描述段：样式来自并列的 `md-muted md-sm`。
+  "md-confirm-desc",
+];
+
+/// 任意文本里的完整 `md-*` token：`md-` 开头、前一个字符不是字母 / 数字 / 连字符
+/// （排除 `--md-x` 变量与 `smd-…` 这类误命中），向后吃到非 [a-z0-9-] 为止，尾部连字符剥掉。
+fn md_tokens_in(text: &str) -> Vec<String> {
+  let mut out = Vec::new();
+  let lb = text.as_bytes();
+  let mut k = 0;
+  while k + 3 <= lb.len() {
+    if &lb[k..k + 3] == b"md-" {
+      let prev = if k > 0 { lb[k - 1] } else { b' ' };
+      if prev.is_ascii_alphanumeric() || prev == b'-' {
+        k += 3;
+        continue;
+      }
+      let mut e = k + 3;
+      while e < lb.len() && (lb[e].is_ascii_lowercase() || lb[e].is_ascii_digit() || lb[e] == b'-')
+      {
+        e += 1;
+      }
+      let tok = text[k..e].trim_end_matches('-');
+      if tok.len() > 3 {
+        out.push(tok.to_owned());
+      }
+      k = e;
+      continue;
+    }
+    k += 1;
+  }
+  out
+}
+
+/// 一行代码里、出现在「类名上下文」的 `md-*` 字面量（返回 token，可能重复）。
+///
+/// 只认字符串字面量里的完整 token（动态拼接如 `format!("md-{}", t)` 拼不出完整 token，
+/// 天然漏不进来）；`id="…"` 不算类名；`:not(:disabled)` 这类伪类跟在 token 后面，不影响命中。
+/// 上下文判定刻意收窄：`class="…"` 属性、`cn(&[…)` 参数、`add_1` / `set_class_name` /
+/// `closest` / `query_selector*` / `first_match` 调用，以及自带 `.md-` 前缀的选择器字面量。
+fn md_class_tokens(line: &str) -> Vec<String> {
+  let mut out = Vec::new();
+  let bytes = line.as_bytes();
+  let mut i = 0;
+  while i < bytes.len() {
+    if bytes[i] != b'"' {
+      i += 1;
+      continue;
+    }
+    let start = i;
+    i += 1;
+    let mut end = None;
+    while i < bytes.len() {
+      if bytes[i] == b'\\' {
+        i += 2;
+        continue;
+      }
+      if bytes[i] == b'"' {
+        end = Some(i);
+        break;
+      }
+      i += 1;
+    }
+    let Some(end) = end else { break };
+    let lit = &line[start + 1..end];
+    let before = line[..start].trim_end();
+    let attr_ctx = before.ends_with("class=") || before.ends_with("class =");
+    let id_ctx = before.ends_with("id=") || before.ends_with("id =");
+    let call_ctx = [
+      "add_1(",
+      "set_class_name(",
+      "closest(",
+      "query_selector(",
+      "query_selector_all(",
+      "first_match(",
+    ]
+    .iter()
+    .any(|c| before.ends_with(c));
+    let in_cn = before.contains("cn(&[");
+    // 选择器字面量只认「以 `.md-` 开头」的（浮现清单 / 按压目标这类常量）：
+    // `t("shell.md-…")` 这种恰好含 `.md-` 的普通字符串不算类名上下文。
+    let selector_ctx = lit.trim_start().starts_with(".md-");
+    if (id_ctx && !attr_ctx) || !(attr_ctx || call_ctx || in_cn || selector_ctx) {
+      i = end + 1;
+      continue;
+    }
+    out.extend(md_tokens_in(lit));
+    i = end + 1;
+  }
+  out
+}
+
+/// 反向索引：Rust 源码里的 `md-*` 字面类必须在 `style/modern` 或 `docs/ui/modern-classes.md`
+/// 里登记（语义锚点见 [`ANCHOR_CLASSES`]）。规范页（`ui_spec`）是设计板样张，样张锚点不拦。
+fn check_modern_class_usage(root: &Path) -> bool {
+  let mut known: BTreeSet<String> = BTreeSet::new();
+  if let Ok(text) = std::fs::read_to_string(root.join("docs/ui/modern-classes.md")) {
+    known.extend(md_tokens_in(&text));
+  }
+  for entry in WalkDir::new(root.join("crates/app/style/modern"))
+    .into_iter()
+    .filter_map(Result::ok)
+  {
+    if !entry.file_type().is_file() || entry.path().extension().is_none_or(|e| e != "css") {
+      continue;
+    }
+    let Ok(text) = std::fs::read_to_string(entry.path()) else {
+      continue;
+    };
+    known.extend(md_tokens_in(&text));
+  }
+  let mut found = 0usize;
+  let mut report: Vec<String> = Vec::new();
+  for entry in WalkDir::new(root.join("crates/app/src"))
+    .sort_by_file_name()
+    .into_iter()
+    .filter_map(Result::ok)
+  {
+    let path = entry.path();
+    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
+      continue;
+    }
+    let rel = path
+      .strip_prefix(root)
+      .unwrap_or(path)
+      .to_string_lossy()
+      .replace('\\', "/");
+    // 规范页是设计板样张；`cn.rs` 是类名合并器。
+    if rel.contains("ui_spec") || rel.ends_with("cn.rs") {
+      continue;
+    }
+    let Ok(text) = std::fs::read_to_string(path) else {
+      continue;
+    };
+    for (i, line) in text.lines().enumerate() {
+      let code = code_part(line);
+      if code.is_empty() {
+        continue;
+      }
+      for tok in md_class_tokens(code) {
+        if known.contains(&tok) || ANCHOR_CLASSES.contains(&tok.as_str()) {
+          continue;
+        }
+        found += 1;
+        if report.len() < MAX_REPORT {
+          report.push(format!("    {rel}:{}  {tok}  {}", i + 1, code.trim()));
+        }
+      }
+    }
+  }
+  if found == 0 {
+    println!("✓ 现代风类名反向索引：Rust 里的 `md-*` 类都在 CSS / 类名索引里登记");
+  } else {
+    println!("✗ 现代风类名反向索引：{found} 处未登记");
+    for line in &report {
+      println!("{line}");
+    }
+    if found > report.len() {
+      println!("    …（另有 {} 处）", found - report.len());
+    }
+    println!(
+      "    → 类名在 `docs/ui/modern-classes.md` 与 `style/modern` 里都没有定义：补样式 + 登记，或删掉；确属无样式的语义锚点就加进 `ui_check.rs` 的 `ANCHOR_CLASSES`"
+    );
+  }
+  found == 0
+}
+
 /// 现代风自己的控件封装：原生控件写在它们里面是本职。
 const MODERN_CONTROL_WRAPPERS: &[&str] = &[
   "crates/app/src/kit_modern/input.rs",
@@ -1013,14 +1209,14 @@ const MODERN_CONTROL_WRAPPERS: &[&str] = &[
 /// 同时改这里与 `docs/ui/pixel.md` §10.2b 的表。理由必须一并写清。
 const NATIVE_CONTROL_ALLOWED: &[(&str, usize, &str)] = &[
   (
-    "crates/app/src/kit_modern/palette.rs",
+    "crates/app/src/kit_modern/command.rs",
     1,
-    "刻意的例外：命令面板输入框嵌在「图标 + 输入 + kbd」的 flex 行里，包 `md-input-wrap` 会改这一行布局",
+    "刻意的例外：命令面板（调谐台 / 全站搜索）输入框嵌在「字形 + 输入 + kbd」的 flex 行里，包 `md-input-wrap` 会改这一行布局",
   ),
   (
     "crates/app/src/kit_modern/menu.rs",
     1,
-    "刻意的例外：目录抽屉的搜索行同理（图标 + 输入 + 站内搜索按钮同一行）",
+    "刻意的例外：目录面板的筛选框是头行里的裸输入（字段样式在外层 `.md-menu-search`）",
   ),
 ];
 
@@ -1222,6 +1418,10 @@ pub fn check(root: &Path) -> Result<()> {
     failed.push("现代风圆角阶梯（docs/ui/decisions.md §11.4）".to_owned());
   }
 
+  if !check_modern_class_usage(root) {
+    failed.push("现代风类名反向索引".to_owned());
+  }
+
   if !failed.is_empty() {
     bail!("界面规范守卫未通过：{}", failed.join("、"));
   }
@@ -1335,6 +1535,39 @@ mod tests {
     );
     // 清单外的文件不归这个函数管（那是 `violations`）。
     assert!(native_control_drift(allowed, &[("a.rs", 1), ("b.rs", 2), ("c.rs", 9)]).is_empty());
+  }
+
+  #[test]
+  fn md_token_scan_keeps_boundaries_and_skips_variables() {
+    // 完整 token；伪类与选择器尾巴不裹进来。
+    assert_eq!(
+      md_tokens_in("md-btn:not(:disabled) .md-chip"),
+      ["md-btn", "md-chip"]
+    );
+    // CSS 变量（--md-*）与「smd-…」这类前缀误命中不算。
+    assert!(md_tokens_in("var(--md-dur) smd-resistor-code").is_empty());
+    // 尾部连字符剥掉（`md-chip-` 是排版残留）。
+    assert_eq!(md_tokens_in("md-chip-"), ["md-chip"]);
+  }
+
+  #[test]
+  fn md_class_tokens_require_class_context() {
+    // class 属性与 cn 参数都算。
+    assert_eq!(
+      md_class_tokens(r#"class="md-btn md-chip-sm""#),
+      ["md-btn", "md-chip-sm"]
+    );
+    assert_eq!(
+      md_class_tokens(r#"cn(&["md-a", "md-b"])"#),
+      ["md-a", "md-b"]
+    );
+    // 选择器字面量（motion.rs 的浮现清单）。
+    assert_eq!(md_class_tokens(r#"".md-q-row", // 题行"#), ["md-q-row"]);
+    // id 不是类名；普通字符串（i18n 键）不是类名上下文。
+    assert!(md_class_tokens(r#"id="md-search-results""#).is_empty());
+    assert!(md_class_tokens(r#""shell.md-something""#).is_empty());
+    // 动态拼接拼不出完整 token，不会误报。
+    assert!(md_class_tokens(r#"format!("md-{}", tone)"#).is_empty());
   }
 
   #[test]

@@ -1,6 +1,7 @@
 //! 现代风考场规则演练：两列对照表（真实考场 / 本站仿真）+ 考前准备链接。
 //! 表格语义保留（`<table>`），外观换成现代描边与行分隔。
 
+use crate::ui::{Button, ButtonLink, DialogFooter, Variant};
 use leptos::prelude::*;
 
 use crate::i18n::t;
@@ -42,19 +43,21 @@ pub fn ModernExamRules(open: RwSignal<bool>, on_confirm: Callback<()>) -> impl I
         <a class="md-link-inline" href="/practice">{move || t("exam.rules-prep-practice")}</a>
       </div>
 
-      <div class="md-dialog-actions">
-        <a class="md-btn md-btn-quiet" href="/practice">{move || t("exam.rules-cancel")}</a>
-        <button
-          type="button"
-          class="md-btn md-btn-accent"
-          on:click=move |_| {
+      <DialogFooter>
+        <ButtonLink
+          variant=Variant::Secondary
+          href="/practice"
+        >{move || t("exam.rules-cancel")}</ButtonLink>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| {
             on_confirm.run(());
             open.set(false);
-          }
+          })
         >
           {move || t("exam.rules-start")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

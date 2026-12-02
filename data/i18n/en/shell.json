@@ -44,7 +44,6 @@
   "shell.callsign-prefixes": "Callsign Prefixes",
   "shell.click-a-result-to": "Click a result to open",
   "shell.close-menu": "Close menu",
-  "shell.close-settings": "Close settings",
   "shell.common-frequencies": "Common Frequencies",
   "shell.contest-calendar": "Contest Calendar",
   "shell.contest-log": "Contest Log",
@@ -190,9 +189,11 @@
   "shell.search": "Search",
   "shell.search-keywords": "Search keywords",
   "shell.search-pages": "Pages",
+  "shell.search-pages-group": "Pages & rules",
   "shell.search-terms-frequencies-callsigns": "Search terms, frequencies, callsigns, antennas, components…",
   "shell.search-with-shortcut": "Search (/)",
   "shell.settings": "Settings",
+  "shell.settings-display-prefs": "DISPLAY PREFS",
   "shell.settings-pixel-motion": "Pixel animations",
   "shell.settings-pixel-motion-hint": "Turn off to make every animation a still frame. Always still when your system asks for reduced motion.",
   "shell.settings-readable-font": "Readable font",
@@ -267,5 +268,22 @@
   "shell.group-item-count": {
     "one": "{} item",
     "other": "{} items"
-  }
+  },
+  "shell.more-foot-note": "Every route, grouped by function; filter or open the palette to search across groups.",
+  "shell.open-palette": "Open palette",
+  "shell.current": "Current",
+  "shell.direct-links": "Direct links",
+  "shell.palette-title": "⌘K Palette · Jump to a route",
+  "shell.palette-placeholder": "Type a page title or route, press Enter to jump…",
+  "shell.palette-foot": "{} routes · ↑↓ select · ↵ jump · Esc close",
+  "shell.search-placeholder": "Search terms / questions / rules / bands…",
+  "shell.search-scope": "Global static search · terms & abbreviations / codes / formulas & bands / question bank / pages & rules",
+  "shell.search-empty": "NO SIGNAL · Try another keyword",
+  "shell.all-routes-title": "All capabilities / ALL ROUTES",
+  "shell.routes-meta": "{} routes · {} groups + {} direct links",
+  "shell.filter-routes": "Filter by name or route…",
+  "shell.close-routes": "Close all routes",
+  "shell.settings-appearance": "Theme / Motion",
+  "shell.settings-motion": "Reduce motion",
+  "shell.settings-motion-hint": "Turns off transitions and looping animations; the system reduce-motion setting always wins."
 }

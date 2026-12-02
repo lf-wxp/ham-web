@@ -13,7 +13,7 @@ use crate::data::{self, VersionStatus};
 use crate::i18n::{bank_class, t, tf};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{
-  BadgeVariant, Button, Chip, ChipGroup, Select, SelectItem, Size, Tooltip, Variant, badge_class,
+  Badge, BadgeTone, Button, Chip, ChipGroup, Select, SelectItem, Size, Tooltip, Variant,
   push_success,
 };
 
@@ -269,7 +269,7 @@ pub fn QuestionBankSelector(
         <div class="flex items-center gap-2">
           {status_icon(&v)}
           <span>{v.version.name.clone()}</span>
-          {v.version.is_latest.then(|| view! { <span class=badge_class(BadgeVariant::Secondary, "text-xs")>{move || t("exam.latest")}</span> })}
+          {v.version.is_latest.then(|| view! { <Badge tone=BadgeTone::Blue class="text-xs">{move || t("exam.latest")}</Badge> })}
         </div>
       }
     })
@@ -291,7 +291,7 @@ pub fn QuestionBankSelector(
                     {v
                       .version
                       .is_latest
-                      .then(|| view! { <span class=badge_class(BadgeVariant::Secondary, "text-xs")>{move || t("exam.latest")}</span> })}
+                      .then(|| view! { <Badge tone=BadgeTone::Blue class="text-xs">{move || t("exam.latest")}</Badge> })}
                   </div>
                   <div class="text-xs text-muted-foreground">{status_text(&v)}</div>
                 </div>

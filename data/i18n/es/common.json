@@ -491,5 +491,9 @@
   "common.check-this-field": "Revisa este campo (formato o rango)",
   "common.no-signal": "Sin lectura",
   "common.switch-on": "ON",
-  "common.switch-off": "OFF"
+  "common.switch-off": "OFF",
+  "common.retry": "Reintentar",
+  "common.remove": "Quitar",
+  "common.done-short": "HECHO",
+  "common.failed-short": "FALLÓ"
 }

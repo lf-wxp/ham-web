@@ -5,17 +5,12 @@
 //! 无障碍名都不在这里写第二遍。这里只把「方格 + 描边」换成圆角磁贴与色点。
 
 use ham_web_core::answer_card::{AnswerCardFilter, Answers, Flags, Jump};
-use leptos::portal::Portal;
 use leptos::prelude::*;
 
 use crate::components::exam::{AnswerCardModel, cell_label};
 use crate::data::Questions;
-use crate::focus::use_escape_close;
 use crate::i18n::{t, tf};
-
-use super::backdrop::Backdrop;
-use super::{MIcon, ModernIcon};
-use crate::presence::use_presence;
+use crate::ui::{Chip, ChipGroup, CloseButton, Sheet};
 
 #[component]
 pub fn ModernAnswerCard(
@@ -38,12 +33,6 @@ pub fn ModernAnswerCard(
     filter,
     current_index,
   };
-  let presence = use_presence(open);
-  let backdrop = Backdrop::new(open);
-  // 抽屉也是模态：焦点、滚动锁、Esc 三件套一个都不能少（`check-structure` 的 C7.8 守着）。
-  crate::focus::use_modal_focus(open);
-  crate::overlay::use_scroll_lock(open);
-  use_escape_close(open);
 
   let jump = move |kind: Jump| {
     if let Some(i) = model.jump_target(kind) {
@@ -105,130 +94,95 @@ pub fn ModernAnswerCard(
   };
 
   view! {
-    {move || {
-      presence.visible.get().then(|| {
-        view! {
-          <Portal>
-            <div
-              class="md-sheet"
-              data-state=presence.state()
-              inert=presence.inert()
-              aria-hidden=presence.aria_hidden()
-              on:pointerdown=backdrop.on_pointerdown()
-              on:click=backdrop.on_click()
-            >
-              <div
-                class="md-sheet-panel md-sheet-wide"
-                data-modal-root=""
-                tabindex="-1"
-                role="dialog"
-                aria-modal="true"
-                aria-label=move || t("exam.answer-card")
-              >
-                <div class="md-sheet-head">
-                  <div class="flex flex-col gap-0.5">
-                    <span class="md-h2">{move || t("exam.answer-card")}</span>
-                    <span class="md-muted md-sm">
-                      {move || t("exam.answered-summary")} " " {move || model.answered_count()} " / "
-                      {move || model.total()} " · " {move || t("exam.flag")} " "
-                      {move || model.flagged_count()}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    class="md-icon-btn"
-                    aria-label=move || t("shell.close-menu")
-                    on:click=move |_| open.set(false)
-                  >
-                    <ModernIcon kind=MIcon::Close />
-                  </button>
-                </div>
+    <Sheet
+      open=open
+      aria_label=Signal::derive(move || t("exam.answer-card"))
+      panel_class="md-sheet-wide"
+      show_close=false
+    >
+      <div class="md-sheet-head">
+        <div class="flex flex-col gap-0.5">
+          <span class="md-h2">{move || t("exam.answer-card")}</span>
+          <span class="md-muted md-sm">
+            {move || t("exam.answered-summary")} " " {move || model.answered_count()} " / "
+            {move || model.total()} " · " {move || t("exam.flag")} " "
+            {move || model.flagged_count()}
+          </span>
+        </div>
+        <CloseButton on_click=Callback::new(move |()| open.set(false)) />
+      </div>
 
-                <div class="md-sheet-body">
-                  <div class="md-chip-row">
-                    <button
-                      type="button"
-                      class="md-chip"
-                      aria-pressed=move || (filter.get() == AnswerCardFilter::All).to_string()
-                      on:click=move |_| on_change_filter.run(AnswerCardFilter::All)
-                    >
-                      {move || t("exam.all")}
-                    </button>
-                    <button
-                      type="button"
-                      class="md-chip"
-                      aria-pressed=move || (filter.get() == AnswerCardFilter::Unanswered).to_string()
-                      on:click=move |_| on_change_filter.run(AnswerCardFilter::Unanswered)
-                    >
-                      {move || t("exam.unanswered-filter")}
-                    </button>
-                    <button
-                      type="button"
-                      class="md-chip"
-                      aria-pressed=move || (filter.get() == AnswerCardFilter::Flagged).to_string()
-                      on:click=move |_| on_change_filter.run(AnswerCardFilter::Flagged)
-                    >
-                      {move || t("exam.flag")}
-                    </button>
-                  </div>
+      <div class="md-sheet-body">
+        <div class="md-chip-row">
+          <ChipGroup
+            value=Signal::derive(move || filter.get().as_str().to_owned())
+            on_change=Callback::new(move |v: String| {
+              if let Some(f) = AnswerCardFilter::parse(&v) {
+                on_change_filter.run(f);
+              }
+            })
+            aria_label=Signal::derive(move || t("exam.current-filter"))
+          >
+            <Chip value="all">{move || t("exam.all")}</Chip>
+            <Chip value="unanswered">{move || t("exam.unanswered-filter")}</Chip>
+            <Chip value="flagged">{move || t("exam.flag")}</Chip>
+          </ChipGroup>
+        </div>
 
-                  {move || {
-                    jump_locked
-                      .get()
-                      .then(|| view! { <p class="md-warn" role="note">{move || t("exam.answer-card-locked")}</p> })
-                  }}
+        {move || {
+          jump_locked
+            .get()
+            .then(|| view! { <p class="md-warn" role="note">{move || t("exam.answer-card-locked")}</p> })
+        }}
 
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      class="md-chip"
-                      disabled=move || jump_locked.get()
-                      on:click=move |_| jump(Jump::FirstUnanswered)
-                    >
-                      {move || t("exam.first-unanswered")}
-                    </button>
-                    <button
-                      type="button"
-                      class="md-chip"
-                      disabled=move || jump_locked.get()
-                      on:click=move |_| jump(Jump::NextUnanswered)
-                    >
-                      {move || t("exam.next-unanswered")}
-                    </button>
-                    <button
-                      type="button"
-                      class="md-chip"
-                      disabled=move || jump_locked.get()
-                      on:click=move |_| jump(Jump::NextFlagged)
-                    >
-                      {move || t("exam.next-flagged")}
-                    </button>
-                  </div>
+        // 跳转是**动作**不是筛选：chip 外形但无 `aria-pressed`，是刻意的例外
+        // （`Chip` / `ChipToggle` 都是选择语义，动作 chip 保持裸按钮）。
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="md-chip"
+            disabled=move || jump_locked.get()
+            on:click=move |_| jump(Jump::FirstUnanswered)
+          >
+            {move || t("exam.first-unanswered")}
+          </button>
+          <button
+            type="button"
+            class="md-chip"
+            disabled=move || jump_locked.get()
+            on:click=move |_| jump(Jump::NextUnanswered)
+          >
+            {move || t("exam.next-unanswered")}
+          </button>
+          <button
+            type="button"
+            class="md-chip"
+            disabled=move || jump_locked.get()
+            on:click=move |_| jump(Jump::NextFlagged)
+          >
+            {move || t("exam.next-flagged")}
+          </button>
+        </div>
 
-                  <div class="md-cell-grid">{grid}</div>
+        <div class="md-cell-grid">{grid}</div>
 
-                  <ul class="md-legend">
-                    <li><span class="md-dot md-dot-answered"></span>{move || t("exam.answered")}</li>
-                    <li><span class="md-dot"></span>{move || t("exam.unanswered")}</li>
-                    <li><span class="md-dot md-dot-current"></span>{move || t("exam.current-question")}</li>
-                    <li><span class="md-dot md-dot-flag">"!"</span>{move || t("exam.flagged")}</li>
-                    {move || {
-                      finished
-                        .get()
-                        .then(|| {
-                          view! {
-                            <li><span class="md-dot md-dot-right">"✓"</span>{move || t("exam.correct-label")}</li>
-                            <li><span class="md-dot md-dot-wrong">"✗"</span>{move || t("exam.wrong-label")}</li>
-                          }
-                        })
-                    }}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </Portal>
-        }
-      })
-    }}
+        <ul class="md-legend">
+          <li><span class="md-dot md-dot-answered"></span>{move || t("exam.answered")}</li>
+          <li><span class="md-dot"></span>{move || t("exam.unanswered")}</li>
+          <li><span class="md-dot md-dot-current"></span>{move || t("exam.current-question")}</li>
+          <li><span class="md-dot md-dot-flag">"!"</span>{move || t("exam.flagged")}</li>
+          {move || {
+            finished
+              .get()
+              .then(|| {
+                view! {
+                  <li><span class="md-dot md-dot-right">"✓"</span>{move || t("exam.correct-label")}</li>
+                  <li><span class="md-dot md-dot-wrong">"✗"</span>{move || t("exam.wrong-label")}</li>
+                }
+              })
+          }}
+        </ul>
+      </div>
+    </Sheet>
   }
 }

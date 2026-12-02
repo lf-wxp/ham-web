@@ -6,10 +6,10 @@ use ham_web_core::award_progress::{
 use ham_web_core::log_stats::{daily_qso_counts, hour_band_heatmap};
 use leptos::prelude::*;
 
-use crate::components::common::{Deferred, EmptyState, PageContainer, PageHeader};
+use crate::components::common::{Deferred, EmptyState, PageContainer, PageHeader, ProgressRow};
 use crate::icons::IconKind;
 use crate::pages::log::{StatsScopeSelect, scoped_log_entries, use_log_store, use_stats_scope};
-use crate::ui::Tooltip;
+use crate::ui::{Badge, ProgressTone, Tooltip};
 use crate::util::set_title;
 
 use super::bar_chart::BarChart;
@@ -147,10 +147,10 @@ pub fn StatsPage() -> impl IntoView {
                             .into_iter()
                             .map(|e| {
                               view! {
-                                <span class=if crate::kit::is_modern_at_mount() { "md-badge gap-1" } else { "inline-flex items-center gap-1 border bg-inset px-2 py-0.5 text-xs" }>
+                                <Badge class="gap-1">
                                   <span class="font-mono text-muted-foreground">{e.prefix}</span>
                                   <span>{e.name}</span>
-                                </span>
+                                </Badge>
                               }
                             })
                             .collect_view()}
@@ -167,30 +167,8 @@ pub fn StatsPage() -> impl IntoView {
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("log.more-award-progress")}</h2>
           <div class="space-y-3 p-4">
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("learning.waz-cq-zones")}</span>
-                <span class="tabular-nums">{awards.waz.worked.len()} " / " {WAZ_TARGET}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-primary transition"
-                  style=format!("width: {:.1}%", awards.waz.worked.len() as f64 / WAZ_TARGET as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("learning.wac-continents")}</span>
-                <span class="tabular-nums">{awards.wac.worked.len()} " / " {CONTINENTS.len()}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-primary transition"
-                  style=format!("width: {:.1}%", awards.wac.worked.len() as f64 / CONTINENTS.len() as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
+            <ProgressRow label=Signal::derive(move || t("learning.waz-cq-zones")) done=awards.waz.worked.len() target=WAZ_TARGET tone=ProgressTone::Accent />
+            <ProgressRow label=Signal::derive(move || t("learning.wac-continents")) done=awards.wac.worked.len() target=CONTINENTS.len() tone=ProgressTone::Accent />
             {(!awards.vucc.is_empty()).then(|| view! {
               <div>
                 <div class="mb-1.5 text-xs text-muted-foreground">{move || t("learning.vucc-grids-vhf-uhf")}</div>
@@ -210,72 +188,17 @@ pub fn StatsPage() -> impl IntoView {
               <span>{move || t("log.dxcc-challenge-band-points")}</span>
               <span class="tabular-nums">{awards.dxcc_challenge}</span>
             </div>
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("log.wpx-prefix-award")}</span>
-                <span class="tabular-nums">{awards.wpx.worked.len()} " / " {WPX_TARGET}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-primary transition"
-                  style=format!("width: {:.1}%", awards.wpx.worked.len() as f64 / WPX_TARGET as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("log.was-us-states")}</span>
-                <span class="tabular-nums">{awards.was.worked.len()} " / " {WAS_TARGET}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-primary transition"
-                  style=format!("width: {:.1}%", awards.was.worked.len() as f64 / WAS_TARGET as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("log.iota-island-groups")}</span>
-                <span class="tabular-nums">{awards.iota.worked.len()} " / " {IOTA_TARGET}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-primary transition"
-                  style=format!("width: {:.1}%", awards.iota.worked.len() as f64 / IOTA_TARGET as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
+            <ProgressRow label=Signal::derive(move || t("log.wpx-prefix-award")) done=awards.wpx.worked.len() target=WPX_TARGET tone=ProgressTone::Accent />
+            <ProgressRow label=Signal::derive(move || t("log.was-us-states")) done=awards.was.worked.len() target=WAS_TARGET tone=ProgressTone::Accent />
+            <ProgressRow label=Signal::derive(move || t("log.iota-island-groups")) done=awards.iota.worked.len() target=IOTA_TARGET tone=ProgressTone::Accent />
           </div>
         </section>
 
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("radio.qsl-confirmation-status")}</h2>
           <div class="space-y-3 p-4">
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("radio.qsl-received")}</span>
-                <span class="tabular-nums">{qsl_rcvd_count} " / " {total}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-win/70"
-                  style=format!("width: {:.1}%", qsl_rcvd_count as f64 / total.max(1) as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>{move || t("radio.sent-awaiting-confirmation")}</span>
-                <span class="tabular-nums">{qsl_sent_count} " / " {total}</span>
-              </div>
-              <div class="h-2 w-full overflow-hidden bg-muted">
-                <div
-                  class="h-full bg-gold/70"
-                  style=format!("width: {:.1}%", qsl_sent_count as f64 / total.max(1) as f64 * 100.0)
-                ></div>
-              </div>
-            </div>
+            <ProgressRow label=Signal::derive(move || t("radio.qsl-received")) done=qsl_rcvd_count target=total tone=ProgressTone::Green />
+            <ProgressRow label=Signal::derive(move || t("radio.sent-awaiting-confirmation")) done=qsl_sent_count target=total tone=ProgressTone::Gold />
           </div>
         </section>
 
@@ -409,18 +332,7 @@ pub fn StatsPage() -> impl IntoView {
               <section class=crate::kit::window_class()>
                 <h2 class=crate::kit::card_title_class()>{move || t("radio.dxcc-award-progress")}</h2>
                 <div class="space-y-3 p-4">
-                  <div>
-                    <div class="mb-1 flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{move || t("radio.dxcc-entities-target-100")}</span>
-                      <span class="tabular-nums">{dxcc_total} " / 100"</span>
-                    </div>
-                    <div class="h-2 w-full overflow-hidden bg-muted">
-                      <div
-                        class="h-full bg-primary transition"
-                        style=format!("width: {:.1}%", dxcc_total.min(100) as f64)
-                      ></div>
-                    </div>
-                  </div>
+                  <ProgressRow label=Signal::derive(move || t("radio.dxcc-entities-target-100")) done=dxcc_total target=100_usize tone=ProgressTone::Accent />
                   <div>
                     <div class="mb-1.5 text-xs text-muted-foreground">{move || t("radio.dxcc-entities-by-band")}</div>
                     <div class="flex flex-wrap gap-1.5">

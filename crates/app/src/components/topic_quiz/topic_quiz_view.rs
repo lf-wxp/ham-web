@@ -1,5 +1,6 @@
 //! 专题自测主组件：按当前路由抽取 3 道相关题目并渲染。
 
+use crate::ui::{Button, Variant};
 use ham_web_core::categories::sub_codes_of;
 use ham_web_core::exam::shuffle_in_place;
 use ham_web_core::topic_quiz::page_top;
@@ -130,9 +131,12 @@ pub fn TopicQuiz() -> impl IntoView {
                       }
                     })
                 }}
-                <button type="button" class="md-btn md-btn-quiet" on:click=move |_| reshuffle.run(())>
+                <Button
+                  variant=Variant::Secondary
+                  on_click=Callback::new(move |_| reshuffle.run(()))
+                >
                   {move || t("common.quiz-retry")}
-                </button>
+                </Button>
               </footer>
             </section>
           </div>

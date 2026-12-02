@@ -1,3 +1,4 @@
+use crate::ui::{BarMeter, ProgressTone};
 use std::time::Duration;
 
 use ham_web_core::koch::{GroupResult, KochProgress, MIN_CHARS, PASS_RATE, farnsworth, max_level};
@@ -285,18 +286,21 @@ pub(super) fn KochTrainer() -> impl IntoView {
               let t = p.level_tally;
               let rate = p.level_rate().unwrap_or(0.0) * 100.0;
               let pct = (f64::from(t.sent) / f64::from(MIN_CHARS) * 100.0).min(100.0);
+              let pass_tone = if rate >= PASS_RATE * 100.0 {
+                ProgressTone::Green
+              } else {
+                ProgressTone::Accent
+              };
               view! {
                 <div class="flex items-center justify-between text-xs text-muted-foreground">
                   <span>
                     {tp("common.this-level-characters-accuracy", MIN_CHARS, &[&(t.sent).to_string(), &(MIN_CHARS).to_string(), &format!("{rate:.0}"), &format!("{:.0}", PASS_RATE * 100.0)])}
                   </span>
                 </div>
-                <div class="h-2 w-full overflow-hidden bg-muted">
-                  <div
-                    class={if rate >= PASS_RATE * 100.0 { "h-full bg-win/70" } else { "h-full bg-primary" }}
-                    style=format!("width: {pct:.1}%")
-                  ></div>
-                </div>
+                <BarMeter
+                  value=pct
+                  tone=pass_tone
+                />
               }
             })
           }}

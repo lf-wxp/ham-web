@@ -20,13 +20,13 @@
 1. **与上游代码逐位对拍**（`tests/upstream_xcheck.rs` + `reference/fldigi_ref.cpp`）：把 fldigi 的 `viterbi.cxx` / `interleave.cxx` / `mfskvaricode.cxx` / `thorvaricode.cxx` **原样编译**，驱动它们生成音调序列，Rust 版必须逐个音调相同（11 个子模式 × 4 段文本，含 64L / 128L 与它们「没有前导零位」的帧结构）；Viterbi 对随机软值逐步比较输出位与路径度量（K = 7 与 K = 15）。
 
    ```text
-   git clone --depth 1 https://github.com/w1hkj/fldigi /tmp/fldigi
-   FLDIGI_SRC=/tmp/fldigi cargo make mfsk-xcheck
+   cargo make mfsk-xcheck   # 首次自动浅克隆 w1hkj/fldigi 到 tmp/fldigi-src（已有源码跳过，FLDIGI_SRC 可覆盖）
    ```
 
-   这组用例标了 `#[ignore]`：默认 `cargo test` 里显示为 ignored（不会悄悄「通过」），显式运行（上面的任务已带 `--include-ignored`）时没设 `FLDIGI_SRC` 会直接失败。
+   `ham-web-thor` 的同一组对拍用 `cargo make thor-xcheck`，共用这个源码目录。默认 `cargo test` 会读
+   `.cargo/config.toml` 指向的 `tmp/fldigi-src`；源码没准备好时用例打印原因后跳过，准备好就是真跑；`cargo make *-xcheck` 带 `REQUIRE_REAL_INPUTS=1`，缺源码直接失败。源码固定在 `Makefile.toml` 的 `FLDIGI_REV`。
 
-2. **真实录音**（`tests/real_recordings.rs`）：gMFSK 官方站点的 MFSK16 / MFSK8 样本与 G4WNC 的 MFSK16 / 32 / 64 样本，逐字解出标准测试报文（`the quick brown fox jumps over the lazy dog 1234567890`）。录音不进仓库，用 `MFSK_REAL_DIR` 指向存放目录；同样是 `#[ignore]` 用例，运行时加 `-- --include-ignored`，目录或文件缺失会失败而不是跳过（只想跑其中一部分就用用例名过滤，如 `-- --include-ignored g4wnc_mfsk16_sample`）。
+2. **真实录音**（`tests/real_recordings.rs`）：gMFSK 官方站点的 MFSK16 / MFSK8 样本与 G4WNC 的 MFSK16 / 32 / 64 样本，逐字解出标准测试报文（`the quick brown fox jumps over the lazy dog 1234567890`）。录音不进仓库，默认由 `.cargo/config.toml` 把 `MFSK_REAL_DIR` 指向 `tmp/real-recordings`；目录或单个文件缺失时对应用例打印原因后跳过，准备好就真跑（只想跑其中一部分用用例名过滤，如 `g4wnc_mfsk16_sample`）。`cargo make mfsk-real-test` 会自动准备 fldigi 与 G4WNC 两批；gMFSK 官方站点已取不到，缺那两个文件时它跳过 gmfsk 两条并提示手工放入。
 
 3. **fldigi 自己的收发端**（`reference/fldigi_web/`）：fldigi 4.2.13 的原版调制解调器（WebAssembly 版）生成的 11 个 MFSK 子模式录音被本 crate 逐字解出，本 crate 生成的音频被 fldigi 的接收机还原 —— 双向都验过，细节与边界见 `fldigi_web/README.md`。
 

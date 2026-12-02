@@ -33,10 +33,17 @@ pub fn SectionCard(
 ) -> impl IntoView {
   // 整卡可点时仍要「悬浮层 + 焦点环」：像素风走 `pxl-card-link`，现代风走自己的 `md-card-link`
   // （现代风下不能出现 `pxl-*`，隔离门禁会拦；两套焦点规则各自只认自己的标题类）。
-  let link = match (href.is_some(), crate::kit::is_modern_at_mount()) {
+  let modern = crate::kit::is_modern_at_mount();
+  let link = match (href.is_some(), modern) {
     (false, _) => "",
     (true, true) => "md-card-link group relative",
     (true, false) => "pxl-card-link group relative motion-lift hover:bg-accent/40",
+  };
+  // 标题栏右侧的 meta：现代风是等宽小字（设计板 `s9-panel-meta`），像素风沿用原来的说明字。
+  let meta_class = if modern {
+    "md-card-meta"
+  } else {
+    "ml-auto font-sans text-xs normal-case text-muted-foreground"
   };
   let root = crate::kit::card_class_with(&cn(&[link, class.as_str()]));
   let heading = match href {
@@ -61,7 +68,7 @@ pub fn SectionCard(
             view! {
               // `move ||` 不能省：`m.run()` 里读的信号（异步到的传播数据、语言）只有在响应式闭包里
               // 才会被追踪；直接写 `{m.run()}` 只执行一次，数据晚到 / 切语言后元信息就停在旧值。
-              <span class="ml-auto font-sans text-xs normal-case text-muted-foreground">{move || m.run()}</span>
+              <span class=meta_class>{move || m.run()}</span>
             }
           })}
       </div>

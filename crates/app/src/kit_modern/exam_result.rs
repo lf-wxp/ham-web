@@ -10,6 +10,7 @@ use leptos::prelude::*;
 use crate::components::exam::ShareCallToggle;
 use crate::i18n::{t, tf, tp};
 use crate::share_score;
+use crate::ui::{BarMeter, BarSize, Button, ButtonLink, DialogFooter, Variant};
 
 use super::dialog::ModernDialog;
 
@@ -117,9 +118,7 @@ pub fn ModernExamResult(
                       <span class="md-delta-name">
                         {move || crate::data::core_text_tracked(item.name)}
                       </span>
-                      <span class="md-delta-bar">
-                        <span class="md-delta-fill" style=format!("width: {width:.0}%")></span>
-                      </span>
+                      <BarMeter value=width size=BarSize::Sm />
                       <span class=format!("md-mono {tone}")>{label}</span>
                     </li>
                   }
@@ -133,30 +132,45 @@ pub fn ModernExamResult(
       <p class="md-muted md-sm">{move || t("exam.after-submitting-you-can")}</p>
       <ShareCallToggle show=show_call />
 
-      <div class="md-dialog-actions">
+      <DialogFooter>
         {move || {
           (wrong_count.get() > 0)
             .then(|| {
               view! {
-                <a class="md-btn md-btn-outline" href=move || wrong_href.get()>
+                <ButtonLink
+                  variant=Variant::Outline
+                  href=Signal::derive(move || wrong_href.get())
+                >
                   {tp("exam.retry-mistakes", wrong_count.get(), &[&wrong_count.get().to_string()])}
-                </a>
+                </ButtonLink>
               }
             })
         }}
-        <a class="md-btn md-btn-outline" href="/exam-review">
+        <ButtonLink
+          variant=Variant::Outline
+          href="/exam-review"
+        >
           {move || t("exam.review-question-by-question")}
-        </a>
-        <button type="button" class="md-btn md-btn-ghost" on:click=move |_| download(())>
+        </ButtonLink>
+        <Button
+          variant=Variant::Ghost
+          on_click=Callback::new(move |_| download(()))
+        >
           {move || t("learning.download-card")}
-        </button>
-        <button type="button" class="md-btn md-btn-ghost" on:click=move |_| copy(())>
+        </Button>
+        <Button
+          variant=Variant::Ghost
+          on_click=Callback::new(move |_| copy(()))
+        >
           {move || t("learning.copy-image")}
-        </button>
-        <button type="button" class="md-btn md-btn-accent" on:click=move |_| open.set(false)>
+        </Button>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| open.set(false))
+        >
           {move || t("exam.keep-browsing")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

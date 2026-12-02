@@ -7,6 +7,7 @@
 use leptos::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{Button, DialogFooter, Variant};
 
 use super::dialog::ModernDialog;
 
@@ -30,18 +31,19 @@ pub fn ModernConfirm(
             view! { <p class="md-muted md-sm md-confirm-desc">{move || description.get()}</p> }
           })
       }}
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-quiet" on:click=move |_| on_cancel.run(())>
+      <DialogFooter>
+        <Button variant=Variant::Secondary on_click=Callback::new(move |_| on_cancel.run(()))>
           {move || t("exam.cancel")}
-        </button>
-        <button
-          type="button"
-          class=move || if danger.get() { "md-btn md-btn-danger" } else { "md-btn md-btn-accent" }
-          on:click=move |_| on_confirm.run(())
-        >
-          {move || confirm_text.get()}
-        </button>
-      </div>
+        </Button>
+        {move || {
+          let variant = if danger.get() { Variant::Destructive } else { Variant::Default };
+          view! {
+            <Button variant=variant on_click=Callback::new(move |_| on_confirm.run(()))>
+              {move || confirm_text.get()}
+            </Button>
+          }
+        }}
+      </DialogFooter>
     </ModernDialog>
   }
 }

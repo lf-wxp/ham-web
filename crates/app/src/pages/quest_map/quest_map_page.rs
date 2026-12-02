@@ -78,24 +78,23 @@ pub fn QuestMapPage() -> impl IntoView {
   let bank_chips = move || {
     if crate::kit::is_modern_at_mount() {
       return view! {
-        <div class="md-chip-row" role="group" aria-label=move || t("exam.bank-class")>
-          {Bank::ALL
-            .into_iter()
-            .map(|b| {
-              let value = b.as_str().to_owned();
-              let set_value = value.clone();
-              view! {
-                <button
-                  type="button"
-                  class="md-chip"
-                  aria-pressed=move || (bank.get().as_str() == value).to_string()
-                  on:click=move |_| switch_bank.run(set_value.clone())
-                >
-                  {move || bank_class(b.as_str())}
-                </button>
-              }
-            })
-            .collect_view()}
+        <div class="md-chip-row">
+          <ChipGroup
+            value=Signal::derive(move || bank.get().as_str().to_owned())
+            on_change=Callback::new(move |v: String| switch_bank.run(v))
+            aria_label=Signal::derive(move || t("exam.bank-class"))
+          >
+            {Bank::ALL
+              .into_iter()
+              .map(|b| {
+                view! {
+                  <Chip value=b.as_str()>
+                    {move || bank_class(b.as_str())}
+                  </Chip>
+                }
+              })
+              .collect_view()}
+          </ChipGroup>
         </div>
       }
       .into_any();

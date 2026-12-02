@@ -1,5 +1,6 @@
 //! 「现在守哪一段」里的一行窗口：波段、功率上限、模式分段、需协调标记与（有预测时的）可靠度条。
 
+use crate::ui::{BarMeter, BarSize};
 use ham_web_core::watch_windows::Window;
 use leptos::prelude::*;
 
@@ -32,12 +33,11 @@ pub(super) fn WatchWindowRow(w: Window) -> impl IntoView {
       </span>
       {percent.map(|p| {
         view! {
-          <span class="ml-auto flex items-center gap-2" data-usable=usable.to_string()>
-            <span class="h-1.5 w-20 bg-muted" aria-hidden="true">
-              <span class="block h-full bg-primary" style=format!("width: {p}%")></span>
-            </span>
+          // `div` 而不是 `span`：`BarMeter` 渲染 `<div>`，span 包 div 是非法嵌套。
+          <div class="ml-auto flex items-center gap-2" data-usable=usable.to_string()>
+            <BarMeter value=f64::from(p) size=BarSize::Sm class="w-20" />
             <span class="w-9 text-right font-mono tabular-nums">{format!("{p}%")}</span>
-          </span>
+          </div>
         }
       })}
     </li>

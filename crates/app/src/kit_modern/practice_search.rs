@@ -1,6 +1,7 @@
 //! 现代风跳题搜索：输入框 + 命中列表 + 「跳转」。
 //! 命中摘要复用 `practice_search_dialog` 的 `match_snippet`（同一套高亮口径）。
 
+use crate::ui::{Button, DialogFooter, Variant};
 use ham_web_core::practice::SearchMatch;
 use leptos::prelude::*;
 
@@ -91,11 +92,14 @@ pub fn ModernPracticeSearch(
           .into_any()
       }}
 
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-accent" on:click=move |_| jump()>
+      <DialogFooter>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| jump())
+        >
           {move || t("exam.go")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

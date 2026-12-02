@@ -249,15 +249,15 @@ pub fn LogPage() -> impl IntoView {
         />
 
         <div class="md-glossary-bar">
-          <button type="button" class="md-btn md-btn-ghost" on:click=move |_| export()>
+          <Button variant=Variant::Ghost on_click=Callback::new(move |_| export())>
             {move || t("log.export-adif")}
-          </button>
-          <button type="button" class="md-btn md-btn-ghost" on:click=move |_| export_csv_btn()>
+          </Button>
+          <Button variant=Variant::Ghost on_click=Callback::new(move |_| export_csv_btn())>
             {move || t("log.export-csv")}
-          </button>
-          <a class="md-btn md-btn-ghost" href="/qsl-labels">
+          </Button>
+          <ButtonLink variant=Variant::Ghost href="/qsl-labels">
             {move || t("log.print-qsl-labels")}
-          </a>
+          </ButtonLink>
           // 与同排的 ghost 按钮同权重、同高度：`FileInput` 默认会带 `Outline`（像素风那边
           // 整排都是描边按钮，样式一致），搬到现代风就成了整排唯一的药丸（见 `docs/ui/modern.md` §4.1）。
           <FileInput
@@ -266,17 +266,16 @@ pub fn LogPage() -> impl IntoView {
             variant=Variant::Ghost
             on_files=import_adif
           />
-          <button type="button" class="md-btn md-btn-ghost" on:click=move |_| qsl_open.set(true)>
+          <Button variant=Variant::Ghost on_click=Callback::new(move |_| qsl_open.set(true))>
             {move || t("log.sync-qsl")}
-          </button>
-          <button
-            type="button"
-            class="md-btn md-btn-quiet"
-            disabled=move || pending_lotw.get() == 0
-            on:click=move |_| mark_lotw.run(())
+          </Button>
+          <Button
+            variant=Variant::Secondary
+            disabled=Signal::derive(move || pending_lotw.get() == 0)
+            on_click=Callback::new(move |_| mark_lotw.run(()))
           >
             {move || tf("log.mark-lotw-uploaded", &[&pending_lotw.get().to_string()])}
-          </button>
+          </Button>
         </div>
 
         <div class="flex flex-col gap-5">

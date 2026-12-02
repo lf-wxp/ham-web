@@ -8,7 +8,7 @@ use crate::components::common::NoteEditor;
 use crate::i18n::t;
 use crate::pages::browse::QuestionRow;
 use crate::store;
-use crate::ui::{Button, ControlSize, SelectOption, SimpleSelect, Size, Tooltip, Variant};
+use crate::ui::{Button, ChipTag, ControlSize, SelectOption, SimpleSelect, Size, Tooltip, Variant};
 
 /// 一道收藏题卡片：题目展示直接用分类浏览的 `QuestionRow`（两处同一张卡），
 /// 本组件只在卡片末尾追加收藏集独有的分组与笔记操作区。
@@ -75,13 +75,10 @@ pub(super) fn BookmarkCard(
               let n = name.clone();
               let qr = q_remove.clone();
               view! {
-                <button
-                  type="button"
-                  class="md-chip md-chip-sm"
-                  on:click=move |_| on_remove_from_group.run((qr.clone(), n.clone()))
-                >
-                  {name} " ×"
-                </button>
+                // 可关闭标签：整个标签不可点，删除只认右侧的 × 键（按钮不能套按钮）。
+                <ChipTag on_remove=Callback::new(move |_| on_remove_from_group.run((qr.clone(), n.clone())))>
+                  {name}
+                </ChipTag>
               }
             })
             .collect_view()
@@ -104,15 +101,16 @@ pub(super) fn BookmarkCard(
               }
             })
         }}
-        <button
-          type="button"
-          class="md-btn md-btn-ghost md-btn-sm ml-auto"
-          aria-expanded=move || note_open.get().to_string()
-          on:click=move |_| note_open.update(|v| *v = !*v)
+        <Button
+          variant=Variant::Ghost
+          size=Size::Sm
+          class="ml-auto"
+          aria_expanded=Signal::derive(move || note_open.get())
+          on_click=Callback::new(move |_| note_open.update(|v| *v = !*v))
         >
           {move || t("exam.notes")}
           {has_note.then(|| view! { <span class="md-dot-badge" aria-hidden="true"></span> })}
-        </button>
+        </Button>
       </div>
 
       {move || {

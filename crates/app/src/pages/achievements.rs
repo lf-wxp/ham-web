@@ -135,15 +135,13 @@ pub fn AchievementsPage() -> impl IntoView {
                 }}
               </span>
             </div>
-            <div class="md-bar-track">
-              <span
-                class="md-bar-fill"
-                style=move || {
-                  let pct = unlocked_ids.with(Vec::len) * 100 / total.max(1);
-                  format!("width: {pct}%")
-                }
-              ></span>
-            </div>
+            <Progress
+              value=Signal::derive(move || {
+                i64::try_from(unlocked_ids.with(Vec::len) * 100 / total.max(1)).unwrap_or(0)
+              })
+              tone=crate::ui::ProgressTone::Gold
+              label=Signal::derive(move || t("learning.achievements-unlocked"))
+            />
           </div>
 
           <div class="md-ach-grid">
@@ -212,8 +210,8 @@ pub fn AchievementsPage() -> impl IntoView {
             value=Signal::derive(move || {
               i64::try_from(unlocked_ids.with(Vec::len) * 100 / total.max(1)).unwrap_or(100)
             })
+            tone=crate::ui::ProgressTone::Gold
             label=Signal::derive(move || t("learning.achievements-unlocked"))
-            class="pxl-bar-gold"
           />
         </section>
 

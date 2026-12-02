@@ -86,31 +86,26 @@ pub fn ReferencePage() -> impl IntoView {
                 <CallAreaMap selected=selected on_select=toggle_area />
               </div>
               <div class="md-chip-row mt-3">
-                {CALL_AREAS
-                  .iter()
-                  .map(|a| {
-                    let digit = a.digit.to_string();
-                    view! {
-                      <button
-                        type="button"
-                        class="md-chip"
-                        aria-pressed=move || (selected.get().as_deref() == Some(a.digit)).to_string()
-                        on:click=move |_| toggle_area.run(digit.clone())
-                      >
-                        <span class="md-area-dot" style=format!("background: {}", call_area_color(a.digit))></span>
-                        <span class="md-mono">{a.digit}</span>
-                      </button>
-                    }
-                  })
-                  .collect_view()}
-                <button
-                  type="button"
-                  class="md-chip"
-                  aria-pressed=move || selected.get().is_none().to_string()
-                  on:click=move |_| toggle_area.run(String::new())
+                <ChipGroup
+                  value=Signal::derive(move || selected.get().clone().unwrap_or_default())
+                  on_change=Callback::new(move |v: String| toggle_area.run(v))
+                  aria_label=Signal::derive(move || t("exam.call-area-map"))
                 >
-                  {move || t("exam.all")}
-                </button>
+                  {CALL_AREAS
+                    .iter()
+                    .map(|a| {
+                      view! {
+                        <Chip value=a.digit allow_deselect=true>
+                          <span class="md-area-dot" style=format!("background: {}", call_area_color(a.digit))></span>
+                          <span class="md-mono">{a.digit}</span>
+                        </Chip>
+                      }
+                    })
+                    .collect_view()}
+                  <Chip value="" allow_deselect=true>
+                    {move || t("exam.all")}
+                  </Chip>
+                </ChipGroup>
               </div>
               <div class="md-area-grid">
                 {move || {

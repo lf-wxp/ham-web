@@ -70,10 +70,18 @@ test("按压有涟漪（控件）且 600ms 后自清理", async ({ page }) => {
   // 落点交给 `hover()`：它会等元素稳定、滚动到可点位置，并校验这一点真的命中它。
   await chip.hover();
   await page.mouse.down();
-  await expect(chip.locator(".md-ping")).toHaveCount(1);
+  // 扩散环挂在 `<body>` 上（设计板 `s9-ripple`）：固定定位、1px 蓝描边、从落点扩出去。
+  const ping = page.locator(".md-ping");
+  await expect(ping).toHaveCount(1);
+  const ring = await ping.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { position: cs.position, border: cs.borderTopWidth, color: cs.borderTopColor };
+  });
+  expect(ring.position, "扩散环应按视口定位，不被控件的 overflow 裁切").toBe("fixed");
+  expect(ring.border, "扩散环是 1px 描边而不是实心点").toBe("1px");
   await page.mouse.up();
   // 涟漪节点必须自删：留着会随点击次数累积。
-  await expect(chip.locator(".md-ping")).toHaveCount(0, { timeout: 2_000 });
+  await expect(ping).toHaveCount(0, { timeout: 2_000 });
 });
 
 test("平板宽度下模块卡是可拖拽轨道：拖动与方向键都能滚动", async ({ page }) => {

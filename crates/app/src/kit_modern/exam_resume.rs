@@ -1,5 +1,6 @@
 //! 现代风续考提示：一段说明 + 重新开始 / 继续。
 
+use crate::ui::{Button, DialogFooter, Variant};
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf};
@@ -28,14 +29,20 @@ pub fn ModernExamResume(
           )
         }}
       </p>
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-quiet" on:click=move |_| on_restart.run(())>
+      <DialogFooter>
+        <Button
+          variant=Variant::Secondary
+          on_click=Callback::new(move |_| on_restart.run(()))
+        >
           {move || t("exam.restart")}
-        </button>
-        <button type="button" class="md-btn md-btn-accent" on:click=move |_| on_resume.run(())>
+        </Button>
+        <Button
+          variant=Variant::Default
+          on_click=Callback::new(move |_| on_resume.run(()))
+        >
           {move || t("exam.resume-continue")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

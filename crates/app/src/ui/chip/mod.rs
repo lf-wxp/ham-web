@@ -20,9 +20,11 @@
 mod chip_group;
 mod chip_item;
 mod chip_lamp;
+mod chip_tag;
 mod chip_toggle;
 mod shared;
 
 pub use chip_group::ChipGroup;
 pub use chip_item::Chip;
+pub use chip_tag::ChipTag;
 pub use chip_toggle::ChipToggle;

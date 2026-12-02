@@ -126,6 +126,26 @@
   color: var(--muted);
 }
 .s9-textarea { height: auto; min-height: 72px; padding: 10px 12px; line-height: 1.6; resize: vertical; }
+/* 输入类控件（Input / Textarea）的悬停与焦点只有这一处：Textarea 复用 `.s9-input`。
+   悬停只提亮描边；焦点 = 蓝描边 + 2px 蓝环 + 元素外 2px 的断开虚线环（规范 §6.3）。 */
+.s9-input:hover:not(:disabled, :focus),
+.s9-textarea:hover:not(:disabled, :focus) { border-color: var(--muted); }
+/* 单位块与输入段是一个整体：悬停 / 焦点环 / 错误 / 禁用都作用在组上。
+   焦点环必须包住右侧单位块 —— 只画在输入段上时，「MHz」会落在环外。 */
+.s9-input-group { display: flex; flex-wrap: nowrap; gap: 0; }
+.s9-input-group > .s9-input { flex: 1 1 auto; min-width: 0; outline: 0; box-shadow: none; }
+.s9-input-group:not(:focus-within):hover:not([data-invalid='true'], [data-disabled='true']) > .s9-input:not(:disabled),
+.s9-input-group:not(:focus-within):hover:not([data-invalid='true'], [data-disabled='true']) > .s9-input-addon { border-color: var(--muted); }
+.s9-input-group:focus-within {
+  border-radius: var(--r3);
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--blue-ring);
+}
+.s9-input-group:focus-within > .s9-input-addon { border-color: var(--blue); }
+.s9-input-group[data-invalid='true'] > .s9-input-addon { border-color: var(--red); }
+.s9-input-group[data-invalid='true']:focus-within { outline-color: var(--red); }
+.s9-input-group[data-disabled='true'] > .s9-input-addon { cursor: not-allowed; opacity: .45; }
 /* Select 的错误态只认 aria-invalid；容器镜像同一属性，红描边不用另造状态词 */
 .s9-pk-pop--select { height: 40px; }
 .s9-pk-pop--select .s9-pk-trigger { height: 38px; }

@@ -1,5 +1,6 @@
 //! 国际信标网络（NCDXF/IARU）速查：18 台信标、5 波段轮询与当前时隙高亮。
 
+use crate::ui::BarMeter;
 use std::time::Duration;
 
 use ham_web_core::beacons::{BEACON_BANDS, BEACONS, DASH_POWERS, SLOT_SECS, beacon_slot};
@@ -66,12 +67,7 @@ pub fn BeaconsPage() -> impl IntoView {
                       {move || tf("knowledge.about-s-left-for", &[&remaining.to_string()])}
                     </div>
                   </div>
-                  <div class="h-2 w-24 overflow-hidden bg-muted">
-                    <div
-                      class="h-full bg-primary transition"
-                      style=format!("width: {pct}%")
-                    ></div>
-                  </div>
+                  <BarMeter value=pct class="w-24" />
                 </div>
               }
             }}

@@ -88,6 +88,29 @@
     outline-offset: 3px;
   }
 
+  /* 规范页冻结的交互态：与真实悬停 / 按下 / 焦点同源，触屏上也成立。 */
+  .pxl-btn[data-demo="hover"]:not(:disabled) {
+    translate: 0 -2px;
+    box-shadow:
+      inset 2px 2px 0 0 var(--pxl-hi),
+      inset -2px -2px 0 0 var(--btn-lo),
+      2px 4px 0 0 var(--pxl-shadow);
+  }
+
+  .pxl-btn[data-demo="active"]:not(:disabled) {
+    translate: 2px 2px;
+    filter: none;
+    box-shadow:
+      inset 2px 2px 0 0 var(--btn-lo),
+      inset -2px -2px 0 0 var(--pxl-hi),
+      0 0 0 0 var(--pxl-shadow);
+  }
+
+  .pxl-btn[data-demo="focus"]:not(:disabled) {
+    outline: 2px dashed var(--ring);
+    outline-offset: 3px;
+  }
+
   /* 粗指针（触屏 / 平板）：紧凑按钮抬到 32px。
      24px 是 WCAG 2.5.8 的下限、不是舒适区；`Size::Xs` / `IconSm` 在表格行、
      工具条里用得多，手机上 24px 很容易点到隔壁。只抬带 `pxl-btn-tight` 的两档，
@@ -304,6 +327,78 @@
   .pxl-field[aria-invalid="true"] {
     border-color: var(--destructive);
     outline-color: var(--destructive);
+  }
+
+  /* ---------- 输入框组：输入 + 只读单位块 ---------- */
+  /* 整组是一个控件：悬停 / 焦点 / 错误 / 禁用都作用在组上。
+     焦点环必须包住单位块 —— 只画在输入段上时，右侧的「MHz」会落在环外。 */
+  .pxl-field-group {
+    display: flex;
+    min-width: 0;
+  }
+
+  /* 输入段保留右描边，作为与单位块之间的分隔线；单位块只画另外三边。 */
+  .pxl-field-group > .pxl-field {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .pxl-field-addon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: 0.5rem;
+    /* 与输入段同一条描边颜色：整组是一个控件，不是「输入框 + 另一块装饰」。 */
+    border: 2px solid var(--input);
+    border-inline-start: 0;
+    background-color: var(--inset);
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    /* 与输入段同节奏换描边：悬停 / 聚焦 / 错误时整组一起变。 */
+    transition-property: border-color, background-color;
+    transition-duration: var(--motion-instant);
+    transition-timing-function: steps(2, end);
+  }
+
+  @media (hover: hover) {
+    .pxl-field-group:not(:focus-within):hover:not([data-invalid="true"], [data-disabled="true"])
+      > .pxl-field:not(:disabled),
+    .pxl-field-group:not(:focus-within):hover:not([data-invalid="true"], [data-disabled="true"])
+      > .pxl-field-addon {
+      border-color: var(--ring);
+    }
+  }
+
+  /* 组内的输入段不再画第二道环，环由整组统一画（画在描边外侧，已离环 2px）。 */
+  .pxl-field-group > .pxl-field:focus,
+  .pxl-field-group > .pxl-field:focus-visible {
+    outline: none;
+  }
+
+  .pxl-field-group:focus-within {
+    outline: 2px dashed var(--ring);
+    outline-offset: 2px;
+  }
+
+  .pxl-field-group:focus-within > .pxl-field,
+  .pxl-field-group:focus-within > .pxl-field-addon {
+    border-color: var(--ring);
+  }
+
+  .pxl-field-group[data-invalid="true"]:focus-within {
+    outline-color: var(--destructive);
+  }
+
+  .pxl-field-group[data-invalid="true"] > .pxl-field,
+  .pxl-field-group[data-invalid="true"] > .pxl-field-addon {
+    border-color: var(--destructive);
+  }
+
+  .pxl-field-group[data-disabled="true"] > .pxl-field-addon {
+    cursor: not-allowed;
+    opacity: 0.7;
   }
 
   /* ---------- 窗口面板（卡片 / 弹层 / 抽屉共用） ---------- */
@@ -674,6 +769,56 @@
   .pxl-chip:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  /* ---------- 可关闭标签（`ui::ChipTag`） ----------
+     复用 `.pxl-chip` 的外壳（描边 / 底色 / 字号），但它是静态展示：不参与选中、
+     悬停不变色、触屏不抬命中区。写在 `.pxl-chip` 与触屏块**之后**，靠源顺序压过它们。 */
+  .pxl-chip-tag {
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .pxl-chip-tag:hover {
+      color: var(--muted-foreground);
+      background-color: var(--card);
+      border-color: var(--pxl-ink);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .pxl-chip-tag {
+      min-height: 0;
+    }
+  }
+
+  /* 标签右侧的删除键：裸图标钮，不套按钮外壳。
+     视觉 16px，命中区用负外边距扩到 24×24（WCAG 2.5.8 下限，不撑高标签本体）。
+     焦点环与 `.pxl-chip` 同款：关掉默认 outline 后必须自己补回来，否则键盘聚焦完全看不见。 */
+  .pxl-chip-x {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-block: -4px;
+    margin-inline-start: 0;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    outline: none;
+  }
+
+  .pxl-chip-x:focus-visible {
+    outline: 2px dashed var(--ring);
+    outline-offset: 2px;
+  }
+
+  .pxl-chip-x:hover:not(:disabled) {
+    color: var(--accent-foreground);
+    background-color: var(--accent);
   }
 
   /* ---------- 页内视图切换（Tabs） ----------
@@ -1062,6 +1207,7 @@
   /* 焦点环统一成系统高亮色（原来的虚线环颜色会被强制，形状还在，这里只保证对比）。 */
   .pxl-btn:focus-visible,
   .pxl-field:focus-visible,
+  .pxl-field-group:focus-within,
   .pxl-chip:focus-visible,
   .pxl-tab:focus-visible {
     outline: 2px solid Highlight;

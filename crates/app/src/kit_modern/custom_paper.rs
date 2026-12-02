@@ -1,7 +1,7 @@
 //! 现代风自定义组卷：三个数字输入 + 分类胶囊多选 + 取消 / 开始。
 //! 组卷参数结构与校验与像素版一致（`ham_web_core::exam::CustomPaper`）。
 
-use crate::ui::Field;
+use crate::ui::{Button, ChipToggle, DialogFooter, Field, Variant};
 use ham_web_core::categories::TOP_CATEGORIES;
 use ham_web_core::exam::{self, CustomPaper};
 use leptos::prelude::*;
@@ -83,41 +83,43 @@ pub fn ModernCustomPaper(open: RwSignal<bool>, on_confirm: Callback<CustomPaper>
               let key = c.key;
               let name = c.name;
               view! {
-                <button
-                  type="button"
-                  class="md-chip"
-                  aria-pressed=move || cats.get().contains(&key).to_string()
-                  on:click=move |_| {
+                <ChipToggle
+                  active=Signal::derive(move || cats.get().contains(&key))
+                  on_change=Callback::new(move |on: bool| {
                     cats.update(|list| {
-                      if let Some(pos) = list.iter().position(|&k| k == key) {
-                        list.remove(pos);
+                      if on {
+                        if !list.contains(&key) {
+                          list.push(key);
+                        }
                       } else {
-                        list.push(key);
+                        list.retain(|&k| k != key);
                       }
                     })
-                  }
+                  })
                 >
                   {move || t(name)}
-                </button>
+                </ChipToggle>
               }
             })
             .collect_view()}
         </div>
       </div>
 
-      <div class="md-dialog-actions">
-        <button type="button" class="md-btn md-btn-ghost" on:click=move |_| open.set(false)>
+      <DialogFooter>
+        <Button
+          variant=Variant::Ghost
+          on_click=Callback::new(move |_| open.set(false))
+        >
           {move || t("exam.cancel")}
-        </button>
-        <button
-          type="button"
-          class="md-btn md-btn-accent"
-          disabled=move || singles.get() + multiples.get() == 0
-          on:click=move |_| confirm()
+        </Button>
+        <Button
+          variant=Variant::Default
+          disabled=Signal::derive(move || singles.get() + multiples.get() == 0)
+          on_click=Callback::new(move |_| confirm())
         >
           {move || t("exam.start-exam")}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </ModernDialog>
   }
 }

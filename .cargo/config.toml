@@ -16,3 +16,14 @@
 [target.wasm32-unknown-unknown]
 # Leptos 自带类型擦除降低 view! 闭包单态化体积；dev 与 release 同口径验收。
 rustflags = ["-C", "debuginfo=1", "--cfg", "erase_components"]
+
+# ───────────────────────────── 真实录音 / 上游源码 ─────────────────────────────
+#
+# 解码器测试要读的外部输入：fldigi 生成的真实录音与 fldigi 上游源码。默认指向 `cargo make` 任务的
+# 产物目录（`tmp/` 不入库，`cargo make clean` 会清掉），这样直接 `cargo test` 就用准备好的输入真跑，
+# 不再显示 `ignored, 需要 ...`。输入还没准备时用例打印原因后跳过，不会阻断普通测试。
+# 环境里已有的同名变量优先（`force` 默认 false）。
+[env]
+MFSK_REAL_DIR = { value = "tmp/real-recordings", relative = true }
+THOR_REAL_DIR = { value = "tmp/real-recordings", relative = true }
+FLDIGI_SRC = { value = "tmp/fldigi-src", relative = true }

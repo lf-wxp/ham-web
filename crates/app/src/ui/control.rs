@@ -78,6 +78,15 @@ enum TextInner {
 }
 
 impl TextValue {
+  /// 随语言切换的词条：控件自带的默认名（「关闭」「移除」「重试」）用它，别写
+  /// `TextValue::from(t(..))` —— 那是挂载时求值一次的静态串，切语言后停在旧语言。
+  #[must_use]
+  pub fn i18n(key: &'static str) -> Self {
+    Self(TextInner::Dynamic(Signal::derive(move || {
+      crate::i18n::t(key)
+    })))
+  }
+
   /// 取当前文案。
   #[must_use]
   pub fn get(&self) -> String {

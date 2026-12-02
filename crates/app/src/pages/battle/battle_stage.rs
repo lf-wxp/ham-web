@@ -8,6 +8,7 @@ use ham_web_core::rpg::{Battle, CRIT_COMBO, PLAYER_MAX_HP};
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf};
+use crate::ui::{BarMeter, ProgressTone};
 
 use super::pixel_battle_stage::PixelBattleStage;
 use super::run::{HitFx, HitKind};
@@ -105,11 +106,20 @@ pub(super) fn BattleStage(
           <div class="pxl-label text-xs">{move || t("rpg.you")}</div>
           {player}
           {move || {
-            let pct = player_hp.get().clamp(0, 100);
+            // 血条是连续轨道（`BarMeter`）而不是 40 格仪表条：舞台两翼在手机上只有百来像素宽，
+            // 40 个定宽格子会糊成一团。>30% 是绿色（自己人的血），低血才转危险红。
             view! {
-              <div class="md-hp-track" data-low=(pct <= 30).to_string()>
-                <span class="md-hp-fill" style=format!("width: {pct}%")></span>
-              </div>
+              <BarMeter
+                value=Signal::derive(move || player_hp.get().clamp(0, 100) as f64)
+                tone=Signal::derive(move || {
+                  if player_hp.get() <= 30 {
+                    ProgressTone::Danger
+                  } else {
+                    ProgressTone::Green
+                  }
+                })
+                label=Signal::derive(move || t("rpg.you"))
+              />
             }
           }}
           <div class="text-xs tabular-nums text-muted-foreground">
@@ -126,11 +136,13 @@ pub(super) fn BattleStage(
           <div class="pxl-label max-w-full truncate text-xs">{move || enemy_name.get()}</div>
           {enemy}
           {move || {
-            let pct = enemy_hp.get().clamp(0, 100);
+            // 敌人血条同理走连续轨道；敌人永远是危险红。
             view! {
-              <div class="md-hp-track md-hp-enemy">
-                <span class="md-hp-fill" style=format!("width: {pct}%")></span>
-              </div>
+              <BarMeter
+                value=Signal::derive(move || enemy_hp.get().clamp(0, 100) as f64)
+                tone=Signal::stored(ProgressTone::Danger)
+                label=Signal::derive(move || t("rpg.enemy-hp"))
+              />
             }
           }}
           <div class="text-xs tabular-nums text-muted-foreground">

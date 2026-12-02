@@ -1,7 +1,5 @@
 mod apply_sheet;
-mod bar_row;
 use apply_sheet::DxccApplySheet;
-use bar_row::bar_row;
 
 use crate::i18n::{t, tf};
 use ham_web_core::award_apply::ApplyRow;
@@ -11,6 +9,7 @@ use ham_web_core::award_progress::{
 };
 use leptos::prelude::*;
 
+use crate::components::common::ProgressRow;
 use crate::ui::{RadioGroup, RadioGroupItem, Tooltip};
 
 fn count<T: Ord>(p: &Progress<T>, confirmed: bool) -> usize {
@@ -103,7 +102,7 @@ pub(super) fn AwardsPanel(
                 </div>
               })}
               <div class="space-y-3">
-                {bar_row("DXCC".to_owned(), count(&p.dxcc, c), DXCC_TARGET)}
+                <ProgressRow label="DXCC" done=count(&p.dxcc, c) target=DXCC_TARGET mark_done=true />
                 <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   {modes
                     .into_iter()
@@ -127,7 +126,7 @@ pub(super) fn AwardsPanel(
               </div>
 
               <div class="space-y-2">
-                {bar_row(t("log.waz-cq-zones"), zones.len(), WAZ_TARGET)}
+                <ProgressRow label=t("log.waz-cq-zones") done=zones.len() target=WAZ_TARGET mark_done=true />
                 <div class="grid grid-cols-10 gap-1">
                   {(1..=40u8)
                     .map(|z| {
@@ -152,7 +151,7 @@ pub(super) fn AwardsPanel(
               </div>
 
               <div class="space-y-2">
-                {bar_row(t("log.wac-six-continents"), conts.len(), CONTINENTS.len())}
+                <ProgressRow label=t("log.wac-six-continents") done=conts.len() target=CONTINENTS.len() mark_done=true />
                 <div class="flex flex-wrap gap-1.5">
                   {CONTINENTS
                     .iter()
@@ -178,7 +177,7 @@ pub(super) fn AwardsPanel(
                     .into_iter()
                     .map(|(b, n, target)| {
                       let label = if b == "SAT" { t("log.vucc-satellite") } else { format!("VUCC {b}") };
-                      bar_row(label, n, target)
+                      view! { <ProgressRow label=label done=n target=target mark_done=true /> }
                     })
                     .collect_view()}
                 </div>
@@ -189,9 +188,9 @@ pub(super) fn AwardsPanel(
                   <span>{"DXCC Challenge"}</span>
                   <span class="tabular-nums text-muted-foreground">{p.dxcc_challenge}</span>
                 </div>
-                {bar_row("WPX".to_owned(), count(&p.wpx, c), WPX_TARGET)}
-                {bar_row(t("log.was-award-label"), count(&p.was, c), WAS_TARGET)}
-                {bar_row(t("log.iota-award-label"), count(&p.iota, c), IOTA_TARGET)}
+                <ProgressRow label="WPX" done=count(&p.wpx, c) target=WPX_TARGET mark_done=true />
+                <ProgressRow label=t("log.was-award-label") done=count(&p.was, c) target=WAS_TARGET mark_done=true />
+                <ProgressRow label=t("log.iota-award-label") done=count(&p.iota, c) target=IOTA_TARGET mark_done=true />
               </div>
 
               <p class="text-xs text-muted-foreground">

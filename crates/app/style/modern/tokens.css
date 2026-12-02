@@ -5,7 +5,7 @@
 
    设计方向：**深色电波（Dark Electric）** ——
    近黑的夜航底色、电光蓝紫的辉光、信号橙作为唯一行动色，配发射塔与同心电波的主视觉。
-   浅色是同一套语言的「白天模式」：冷白纸面 + 同一批色的低饱和版本，不是另一套设计。
+   浅色是同一套语言的「白天模式」：冷灰仪器面 + 同一批色的低饱和版本，不是另一套设计。
 
    隔离约定（改动前先读这一节）：
    - 变量一律 `--md-*` 前缀，不覆盖 `--primary` / `--card` 这类像素风在用的语义名 ——
@@ -14,42 +14,50 @@
    - 类名一律 `md-*`，与 `pxl-*` 没有交集，`ui_check` 会按目录与前缀双向拦截。
    ============================================================ */
 
-/* 白天模式（浅色）：冷白纸面，同一批色相的低饱和版本。 */
+/* 白天模式（浅色）：冷灰仪器面，同一批色相的低饱和版本。
+   取值与 `docs/design/s9/style/tokens.css` 的 `html[data-theme='light']` 同源：
+   页面底 → 卡面 → 内凹层按明度递进，统一带极淡蓝彩，不用暖白，也不铺纯白。 */
 html[data-ui-style="modern"] {
-  --md-bg: #f4f3ee;
-  --md-fg: #0a0b0d;
-  --md-fg-muted: #565b66;
-  --md-surface: #fffefb;
-  --md-surface-2: #ecebe4;
-  --md-surface-3: #e0dfd6;
-  /* 浅色模式的描边比色板上的纸色再冷、再实一点：浅底上 1px 的浅灰等于没有。
+  --md-bg: #e8ecf3;
+  --md-fg: #141922;
+  --md-fg-muted: #5b6573;
+  --md-surface: #f7f9fc;
+  --md-surface-2: #edf1f7;
+  --md-surface-3: #dfe6f0;
+  /* 浮层遮罩：与设计板同源（浅色 48% / 深色 72% 的近黑），
+     只压暗背景，不加毛玻璃 —— 毛玻璃会把背后的读数糊成一片。 */
+  --md-scrim: rgb(20 25 34 / 0.48);
+  /* 浅色模式的描边比卡面再冷、再实一点：浅底上 1px 的浅灰等于没有。
      这两个值原先写在 `kit.css` 的组件层里（只在「改 token 不生效」这一点上错了），
      现在归位到这里；`.dark` 在下面覆盖。 */
-  --md-border: #d8dee9;
-  --md-border-strong: #b7c1d3;
+  --md-border: #d5dce7;
+  --md-border-strong: #bcc7d6;
   /* 分隔线：比 border 更「墨」，用来画版面骨架（章节尺、数据条、栅栏），
      与「卡片描边」拉开一档 —— 两者混用会让整页看起来像表格。 */
-  --md-rule: color-mix(in srgb, var(--md-fg) 18%, transparent);
-  --md-ink: #0a0b0d;
+  --md-rule: color-mix(in srgb, var(--md-fg) 14%, transparent);
+  --md-ink: #141922;
   /* 工程网格：首页内容区铺一层 24px 正交细线，给版面「图纸」的秩序感。
      比 `--md-rule` 淡一个数量级 —— 它是底纹，不是分隔线。 */
-  --md-grid: color-mix(in srgb, var(--md-fg) 4%, transparent);
+  --md-grid: color-mix(in srgb, var(--md-fg) 3.5%, transparent);
   /* 几何面：实心几何块（三角角标、圆盘）用的同色相双档渐变。
      只允许在这类「不承载文字的纯色面」上出现，不用于标题文字与柔光。 */
   --md-face-a: color-mix(in srgb, var(--md-fg) 7%, var(--md-surface));
   --md-face-b: color-mix(in srgb, var(--md-fg) 2%, var(--md-surface));
 
-  --md-orange: #ff4d1f;
-  --md-orange-soft: #ffe4da;
-  --md-blue: #2540ff;
-  --md-blue-soft: #e3e7ff;
+  /* 浅底上行动色降饱和、压明度：深朱红配白字，对比 ≥ 4.5:1（S9 kitbase「唯一实心橙」）。 */
+  --md-orange: #c2410c;
+  --md-orange-soft: #f6e2d7;
+  --md-blue: #2f5bd8;
+  /* 输入框聚焦的 2px 外环：与设计板 --blue-ring 同透明度（浅 14% / 深 16%）。 */
+  --md-blue-ring: rgb(47 91 216 / 0.14);
+  --md-blue-soft: #e3e8f7;
   /* 蓝色实心面上的文字色：浅色主题的蓝很深，用白字；深色主题的蓝很亮，用墨字。 */
   --md-blue-fg: #ffffff;
-  /* 浅色下的绿用于「正确 / 达成」的文字：原来的 #00875a 在暖纸底上只有 3.8:1，
-     压暗到 #00734f 后 4.9:1（AA 4.5）。深色下仍是高亮绿。 */
-  --md-green: #00734f;
-  --md-green-soft: #d9f2e8;
-  --md-violet: #5b2bff;
+  /* 浅色下的绿用于「正确 / 达成」的文字：压到 #0f7a5a 后在冷灰底上 4.6:1（AA 4.5）。
+     深色下仍是高亮绿。 */
+  --md-green: #0f7a5a;
+  --md-green-soft: #dcefe7;
+  --md-violet: #6d43d6;
 
   /* ---- 状态色：危险 / 警示 / 金，每个角色按**承载面**拆开 ----
      写死 `#ff7a7a` 这类「按深色底调的浅粉红」会让浅色下的红字只有 2.1:1（AA 要 4.5），
@@ -61,30 +69,30 @@ html[data-ui-style="modern"] {
        danger-face     小块实心标记（题号块、错误角标），配 `danger-face-fg`
        warn-ink        琥珀文字（倒计时将尽）；warn-fill 是实心旗标底，配 `warn-fill-fg`
        gold / gold-ink 金：图形面（辉光、描边、星标填充）/ 文字面（星标描线、连击）
-       blue-ink 等     纹章（emblem）图标的前景：浅色下取各自的深色，深色下取浅粉彩
+       blue-ink 等     纹章（emblem）图标 / 成功文字的前景：浅色下取深一档（green-ink 再压暗以获得 4.5:1），深色下取浅粉彩
        green-fg        绿色实心面上的字（浅色是深绿底→白字，深色是亮绿底→墨字）
 
      `check-structure` 的「状态色字面值」守着：红 / 琥珀色相的十六进制只能写在本文件。 */
-  --md-danger: #d62f2f;
+  --md-danger: #c0362c;
   --md-danger-ink: #9b1c14;
-  --md-danger-fill: #d93b3b;
-  --md-danger-fill-hover: #bf2f2f;
+  --md-danger-fill: #c0362c;
+  --md-danger-fill-hover: #a32c23;
   --md-danger-fill-fg: #ffffff;
   --md-danger-face: var(--md-danger-fill);
   --md-danger-face-fg: #ffffff;
   --md-warn-ink: #8a5200;
   --md-warn-fill: #ffb02e;
   --md-warn-fill-fg: #241a00;
-  --md-gold: #c98a00;
-  --md-gold-ink: #7f5400;
-  --md-blue-ink: #2540ff;
-  --md-violet-ink: #5b2bff;
-  --md-green-ink: #00734f;
+  --md-gold: #a8760a;
+  --md-gold-ink: #7a5300;
+  --md-blue-ink: #2f5bd8;
+  --md-violet-ink: #6d43d6;
+  --md-green-ink: #0a6a4e;
   --md-green-fg: #ffffff;
 
   /* 「反差面」：两套明暗都保持与页面底色相反的对比。 */
-  --md-contrast-bg: #0b0d12;
-  --md-contrast-fg: #f4f6fb;
+  --md-contrast-bg: #141922;
+  --md-contrast-fg: #f7f9fc;
 
   /* ---- 行动色阶梯（主题色唯一的出口，四级） ----
      品牌橙不是「一处装饰」，而是全站的识别色；但它不能只有一档 ——
@@ -107,12 +115,12 @@ html[data-ui-style="modern"] {
      - **选中（Selection，多选项的勾选态）**：一律用蓝，不用橙。
      顶栏 / dock 的「当前页」属于**位置**而不是选中，所以它们用橙是正确的。 */
   --md-accent: var(--md-orange);
-  /* 橙底上的文字：白字在这两档橙上都只有 3.3 / 2.8（AA 要 4.5），
-     暖墨字则到 5.8 / 6.7 —— 顺带与「暖纸 + 深墨」的语言一致。 */
-  --md-accent-fg: #1a0c05;
+  /* 橙底上的文字：浅色的深朱红配白字 5.1:1，深色的亮橙配暖墨字 7.1:1。
+     两档都取设计板 `--on-accent`，不再按主题各写一个「差不多」的暗色。 */
+  --md-accent-fg: #ffffff;
   /* 橙当**文字**用时压暗一档：色相不动，只是「墨化」。
-     #ff4d1f 在暖纸底上 2.96:1；压到 #b8340d 后 5.4:1（bg）/ 6.0:1（surface）/ 5.0:1（surface-2）。 */
-  --md-accent-ink: #b8340d;
+     #c2410c 在冷灰底上 5.4:1；再压到 #9a3412 后 6.5:1，长段落里的行动色链接也够读。 */
+  --md-accent-ink: #9a3412;
   --md-accent-soft: var(--md-orange-soft);
   /* 34% 是「看得见是一条橙线、又不抢文字」的那一档；再淡就与 `--md-rule` 分不出。 */
   --md-accent-line: color-mix(in srgb, var(--md-accent) 34%, transparent);
@@ -242,21 +250,28 @@ html[data-ui-style="modern"] {
   --md-tint-soft: 14%;
   --md-tint-strong: 22%;
 
-  --md-shadow-1: 0 1px 2px rgb(11 13 18 / 0.06), 0 2px 8px rgb(11 13 18 / 0.05);
-  --md-shadow-2: 0 2px 8px -2px rgb(11 13 18 / 0.1), 0 16px 36px -18px rgb(11 13 18 / 0.25);
-  --md-shadow-3: 0 12px 30px -12px rgb(11 13 18 / 0.18), 0 36px 72px -36px rgb(11 13 18 / 0.35);
-  --md-shadow-accent: 0 12px 32px -12px color-mix(in srgb, var(--md-orange) 55%, transparent);
+  --md-shadow-1: 0 1px 2px rgb(20 25 34 / 0.06), 0 2px 8px rgb(20 25 34 / 0.05);
+  --md-shadow-2: 0 2px 8px -2px rgb(20 25 34 / 0.1), 0 16px 36px -18px rgb(20 25 34 / 0.22);
+  --md-shadow-3: 0 12px 30px -12px rgb(20 25 34 / 0.16), 0 36px 72px -36px rgb(20 25 34 / 0.32);
+  /* 主按钮的辉光：设计板的浅色档不发亮橙光（`--glow: 0 0 0 transparent`），
+     只保留悬停上抬与描边 —— 冷灰底上再叠一层橙雾会脏。 */
+  --md-shadow-accent: 0 0 0 transparent;
   --md-shadow-glow: 0 0 0 1px color-mix(in srgb, var(--md-blue) 22%, transparent);
 
-  /* 焦点环：50% 的蓝压在浅色底上合成后只有 2.33:1（WCAG 2.2 的非文本对比要 3:1），
-     70% 合成后 3.45:1。深色档本来就是 70%（3.69:1），两档同值更好记。 */
-  --md-ring: color-mix(in srgb, var(--md-blue) 70%, transparent);
+  /* 焦点环：新配色把浅色底抬到了 #e8ecf3 / #dfe6f0，70% 的蓝压上去只剩 2.81–2.99:1
+     （WCAG 2.2 的非文本对比要 3:1）；80% 合成后最低 3.33:1。深色档仍是 70%（3.69:1）。 */
+  --md-ring: color-mix(in srgb, var(--md-blue) 80%, transparent);
 
   --md-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --md-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --md-dur-fast: 120ms;
   --md-dur: 180ms;
   --md-dur-slow: 320ms;
+  /* 一次性长动作（按压扩散环、扫描）单独一档：560ms 与设计板 `--dur-scan` 同值，
+     Rust 侧的清理定时器直接读它（`presence::scan_ms`，`.md-ping` 播完自删）。 */
+  --md-dur-scan: 560ms;
+  /* 循环呼吸（当前格闪烁）的周期：不是进出场，不占 `--md-dur*` 档位。 */
+  --md-dur-pulse: 1000ms;
 
   /* 字号阶梯：3xs / 2xs 只给等宽小字（日期、来源、kicker），正文最小到 sm（13）。
      `lede` 是页头副标题与首屏引文的专用档（19），介于 base 与 lg 之间。
@@ -266,6 +281,10 @@ html[data-ui-style="modern"] {
   --md-text-2xs: 11px;
   --md-text-xs: 12px;
   --md-text-sm: 13px;
+  /* 输入类控件与统计读数单独两档（设计板 `s9-input` 在 a11y 层抬到 16 / `s9-stat-value` 26）：
+     输入与正文同档，但独立成 token 以便页面不再各写 px；统计数值卡在 xl(28) 与 md(17) 之间。 */
+  --md-text-control: 16px;
+  --md-text-stat: 26px;
   --md-text-compact: 16px;
   --md-text-base: 16px;
   --md-text-md: 17px;
@@ -339,19 +358,21 @@ html[data-ui-style="modern"].dark {
   --md-fg: #f2f4fa;
   --md-fg-muted: #8a92a6;
   --md-surface: #0b0d13;
+  --md-scrim: rgb(2 3 6 / 0.72);
   --md-surface-2: #12151f;
-  --md-surface-3: #1b2030;
+  --md-surface-3: #1a1f2b;
   --md-border: #222839;
   --md-border-strong: #3a4460;
-  --md-rule: color-mix(in srgb, var(--md-fg) 16%, transparent);
+  --md-rule: color-mix(in srgb, var(--md-fg) 18%, transparent);
   --md-ink: #f2f4fa;
-  --md-grid: color-mix(in srgb, var(--md-fg) 5%, transparent);
+  --md-grid: color-mix(in srgb, var(--md-fg) 4%, transparent);
   --md-face-a: color-mix(in srgb, var(--md-fg) 9%, var(--md-surface));
   --md-face-b: color-mix(in srgb, var(--md-fg) 3%, var(--md-surface));
 
   --md-orange: #ff6a3d;
   --md-orange-soft: #2a1610;
   --md-blue: #6f8cff;
+  --md-blue-ring: rgb(111 140 255 / 0.16);
   --md-blue-soft: #141c33;
   --md-blue-fg: #05060a;
   --md-green: #35e39f;
@@ -378,6 +399,7 @@ html[data-ui-style="modern"].dark {
   /* 夜航底的行动色阶梯：高饱和橙在近黑底上本来就够亮（#ff6a3d 对 #04050a 是 7.4:1），
      文字面只需要再亮半档，别用一个暗掉的砖红去压暗色主题。
      骨架面抬到 46%：深色下 34% 的橙线几乎看不见。 */
+  --md-accent-fg: #100604;
   --md-accent-ink: #ff8a63;
   --md-accent-line: color-mix(in srgb, var(--md-accent) 46%, transparent);
   --md-accent-wash: color-mix(in srgb, var(--md-accent) 12%, transparent);
@@ -389,7 +411,9 @@ html[data-ui-style="modern"].dark {
   --md-shadow-1: 0 1px 2px rgb(0 0 0 / 0.6);
   --md-shadow-2: 0 2px 10px -2px rgb(0 0 0 / 0.55), 0 18px 40px -20px rgb(0 0 0 / 0.85);
   --md-shadow-3: 0 14px 34px -14px rgb(0 0 0 / 0.7), 0 40px 80px -40px rgb(0 0 0 / 0.9);
-  --md-shadow-accent: 0 12px 38px -10px color-mix(in srgb, var(--md-orange) 45%, transparent);
+  /* 设计板的主按钮辉光是一条 8px 的橙光，不是大块投影：近黑底上投影看不出来，
+     亮橙描边才让「唯一实心块」在密集面板里跳出来。 */
+  --md-shadow-accent: 0 0 8px color-mix(in srgb, var(--md-orange) 32%, transparent);
   --md-shadow-glow: 0 0 0 1px color-mix(in srgb, var(--md-blue) 35%, transparent);
 
   --md-ring: color-mix(in srgb, var(--md-blue) 70%, transparent);
@@ -413,27 +437,41 @@ html[data-ui-style="modern"] body {
 
 @media (prefers-reduced-motion: reduce) {
   /* Portal 出来的表面（对话框 / 抽屉 / 调谐台 / 气泡 / toast）挂在 body 上，不在 `.md-root` 子树里，
-     必须逐个列出，否则「减少动态效果」对它们不生效（`ui::Dialog` 的 `md-dialog-*` 也是 Portal）。 */
+     必须逐个列出，否则「减少动态效果」对它们不生效（`ui::Dialog` 的 `md-dialog-*` 也是 Portal）。
+     `*::before / *::after` 也要列：扫描线（`md-line-sweep`）、开关拨片的扫光这些循环动画挂在伪元素上，
+     只压 `*` 压不到它们。 */
   .md-root *,
   .md-root *::before,
   .md-root *::after,
-  .md-modal,
-  .md-modal *,
   .md-sheet,
   .md-sheet *,
+  .md-sheet *::before,
+  .md-sheet *::after,
   /* 页内菜单的悬浮按钮也是 Portal 出来的（`ModernMenuDrawer`）：按下缩放要一起降级。 */
   .md-drawer-fab,
   .md-drawer-fab *,
+  .md-drawer-fab *::before,
+  .md-drawer-fab *::after,
   .md-palette,
   .md-palette *,
+  .md-palette *::before,
+  .md-palette *::after,
   .md-dialog-veil,
   .md-dialog-panel,
   .md-dialog-panel *,
+  .md-dialog-panel *::before,
+  .md-dialog-panel *::after,
   .md-tip-popup,
+  .md-tip-popup *::before,
+  .md-tip-popup *::after,
   .md-toast,
   .md-toast *,
+  .md-toast *::before,
+  .md-toast *::after,
   .md-bubble,
-  .md-bubble * {
+  .md-bubble *,
+  .md-bubble *::before,
+  .md-bubble *::after {
     transition-duration: 1ms !important; /* important-ok: 降级动画 */
     animation-duration: 1ms !important; /* important-ok: 降级动画 */
     /* 把「无限循环」也压成一次：只压时长不压次数，`animation: … infinite` 会变成每毫秒一圈的闪烁。 */
@@ -444,4 +482,24 @@ html[data-ui-style="modern"] body {
   .md-root .animate-spin {
     animation: none !important; /* important-ok: 降级动画 */
   }
+}
+
+/* 「动效降级」开关（`prefs.pixel_motion` → `html[data-pixel-motion="off"]`）的现代风半边：
+   Rust 侧 `motion_allowed()` 已停掉数字滚动 / 逐块浮现 / 按压扩散环，这里把 CSS 的过渡与
+   循环动画一并停掉，兑现设置抽屉里「关闭所有过渡与循环动画」的承诺。
+   像素风的半边在 `style/pixel/motion.css`（同一属性名，两套皮肤各自实现）。
+   选择器盖住整个 `<html>` 子树：Portal 出来的弹层也在 `body` 下，一并覆盖。 */
+html[data-ui-style="modern"][data-pixel-motion="off"] *,
+html[data-ui-style="modern"][data-pixel-motion="off"] *::before,
+html[data-ui-style="modern"][data-pixel-motion="off"] *::after {
+  animation-duration: 0.01ms !important; /* important-ok: 降级动画 */
+  animation-iteration-count: 1 !important; /* important-ok: 降级动画 */
+  animation-delay: 0s !important; /* important-ok: 降级动画 */
+  transition-duration: 0.01ms !important; /* important-ok: 降级动画 */
+  transition-delay: 0s !important; /* important-ok: 降级动画 */
+}
+
+/* 加载指示保留与「减少动态效果」一致的表现：不转 + 静止半圈。 */
+html[data-ui-style="modern"][data-pixel-motion="off"] .md-root .animate-spin {
+  animation: none !important; /* important-ok: 降级动画 */
 }

@@ -57,7 +57,26 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
   /* ---------- 2) 按压 ----------
      现代风的按钮反馈是「按下去一点点」，不是像素版的「沉 4px + 硬阴影」。
      只动 `scale`：`.md-btn` 的 `transform` 已经给悬停上抬用了。 */
+  /* 规范页冻结的交互态：只给展示样张，运行时控件没有 data-demo。
+     数值与下方真实的 `:active` 规则同源 —— 样张展示的就是线上点下去的那一下。 */
+  .md-btn[data-demo="hover"]:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+  }
+
+  .md-btn[data-demo="active"]:not(:disabled) {
+    transform: scale(0.97);
+    box-shadow: none;
+  }
+
+  .md-btn[data-demo="focus"]:not(:disabled) {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
   .md-btn:active:not(:disabled),
+  .md-rail-btn:active:not(:disabled),
   .md-chip:active:not(:disabled),
   .md-icon-btn:active:not(:disabled),
   .md-dock-item:active {
@@ -184,39 +203,7 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     }
   }
 
-  /* 工具页：目录的落点高亮。`data-spy` 由 `use_scroll_spy` 写，不是 aria —— 
-     它是「读到这里」的提示，不是当前页，别让它冒充导航选中态。 */
-  .md-tool-link {
-    position: relative;
-    transition:
-      color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-tool-link::before {
-    content: "";
-    position: absolute;
-    inset-block: 6px;
-    inset-inline-start: 0;
-    width: 2px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-blue);
-    opacity: 0;
-    transform: scaleY(0.4);
-    transition:
-      opacity var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur) var(--md-ease-out);
-  }
-
-  .md-tool-link[data-spy="true"] {
-    color: var(--md-fg);
-    background-color: color-mix(in srgb, var(--md-blue) 10%, transparent);
-  }
-
-  .md-tool-link[data-spy="true"]::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
+  /* 工具目录的当前项走 `.md-dir-sub-item[aria-current]`，不再另画一条标尺。 */
 
   /* 文章页头那条 64px 的主色短线：从左侧「画」出来。
      它是所有内容页（题库 / 术语 / 工具 / 参考 / 日志 / 收藏）共同的签名，

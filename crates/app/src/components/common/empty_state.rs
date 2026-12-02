@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
-use crate::ui::TextValue;
+use crate::ui::{ButtonLink, TextValue};
 
 /// 空状态：居中提示，可附带说明与操作按钮（`actions`）。
 ///
@@ -28,12 +28,7 @@ pub fn EmptyState(
   let modern = crate::kit::is_modern_at_mount();
   let action = match (action_href, action_text) {
     (Some(href), Some(text)) => {
-      let class = if modern {
-        "md-btn md-btn-accent mt-1"
-      } else {
-        "pxl-btn pxl-btn-primary mt-1"
-      };
-      Some(view! { <a href=href class=class>{move || text.get()}</a> })
+      Some(view! { <ButtonLink href=href class="mt-1">{move || text.get()}</ButtonLink> })
     }
     _ => None,
   };

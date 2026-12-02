@@ -18,6 +18,12 @@
    - 新增规则前先确认：这个类名**真的还在页面里用**（`rg` 源码里的字面量；`e2e/audit/` 里没有统计
      工具类命中数的脚本 —— 以前的 `bridge_rules.mjs` 随 `bridge.css` 一起删了，`dual_sweep.mjs`
      只按 `pxl-*` / `md-*` 计数）。
+   - **显式例外：`.md-slider*` 一族（组件级样式，含交互态与状态色）留在这里**。原因与层级有关：
+     `.ui-slider` / `input[type=range]` 的元素兜底必须未分层（像素风 `surfaces.css` 的 `.ui-slider`
+     也未分层且不限定皮肤，现代风要压过它只能靠「同未分层 + 后写 + 更高的特异性」），
+     而 `.md-slider .ui-slider` 把输入自带轨道改透明的覆盖规则必须压过这两条 —— 放进
+     `@layer components` 会被未分层规则反超，滑轨会画出两套。等像素风的 `.ui-slider` 收进层之后，
+     这族可以整体搬去 `kit/`。
    ============================================================ */
 
 /* 字体兜底：像素风把点阵字体挂在 `<html>` 上，现代风只在 `.md-root` 里覆盖，
@@ -155,16 +161,16 @@ html[data-ui-style="modern"] samp {
   font-family: var(--md-font-mono);
 }
 
-/* 滑杆：交给浏览器的 accent-color，轨道与滑块都跟着品牌色 */
+/* 滑杆：设计板 `s9-slider` 的仪器滑轨 —— 2px 橙填充 + 1px 强描边轨道，
+   滑块是一枚 14×15 的六边形（clip-path），不再是白色圆点。 */
 html[data-ui-style="modern"] .ui-slider,
 html[data-ui-style="modern"] input[type="range"] {
-  accent-color: var(--md-blue);
-  height: 24px;
+  accent-color: var(--md-accent);
+  height: 28px;
 }
 
-/* 触屏上的滑杆：轨道 24px 高、滑块 16px，拇指几乎抓不住。只撑命中区（高度），不动轨道视觉。
-   必须写在上一条**之后**：两条同权重、都未分层，后写者胜 —— 写进 `kit.css` 的 `@layer components`
-   或放在它前面都会被 24px 盖掉（实测 `/morse` 的滑杆因此停在 24）。 */
+/* 触屏上的滑杆：轨道 28px、滑块 14px，拇指几乎抓不住。只撑命中区（高度），不动轨道视觉。
+   必须写在上一条**之后**：两条同权重、都未分层，后写者胜。 */
 @media (pointer: coarse) {
   html[data-ui-style="modern"] .ui-slider,
   html[data-ui-style="modern"] input[type="range"] {
@@ -172,68 +178,177 @@ html[data-ui-style="modern"] input[type="range"] {
   }
 }
 
-/* `ui::Slider` 的轨道 / 滑块是像素自绘（2px 墨框 + 方块滑块 + 内阴影），
-   `accent-color` 对它无效 —— 要逐条改伪元素。读数类控件用「细轨道 + 圆滑块」，
-   填色走蓝（当前值），橙留给页面唯一的主行动。 */
+html[data-ui-style="modern"] .ui-slider:focus-visible {
+  outline: 2px dashed var(--md-blue);
+  outline-offset: 2px;
+}
+
 html[data-ui-style="modern"] .ui-slider::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 2px;
   border: 0;
   border-radius: var(--md-r-pill);
   background: linear-gradient(
     to right,
-    var(--md-blue) var(--slider-fill, 0%),
-    var(--md-surface-3) var(--slider-fill, 0%)
+    var(--md-accent) var(--slider-fill, 0%),
+    var(--md-border-strong) var(--slider-fill, 0%)
   );
   box-shadow: none;
 }
 
 html[data-ui-style="modern"] .ui-slider::-webkit-slider-thumb {
-  width: 16px;
-  height: 16px;
-  margin-top: -6px;
-  border: 0;
-  border-radius: var(--md-r-pill);
-  background: var(--md-surface);
-  box-shadow:
-    0 0 0 1px var(--md-border-strong),
-    var(--md-shadow-1);
+  width: 14px;
+  height: 15px;
+  margin-top: -6.5px;
+  border: 1px solid var(--md-accent);
+  border-radius: 0;
+  background: var(--md-surface-3);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  box-shadow: none;
 }
 
 html[data-ui-style="modern"] .ui-slider::-moz-range-track {
-  height: 4px;
+  height: 2px;
   border: 0;
   border-radius: var(--md-r-pill);
   background: linear-gradient(
     to right,
-    var(--md-blue) var(--slider-fill, 0%),
-    var(--md-surface-3) var(--slider-fill, 0%)
+    var(--md-accent) var(--slider-fill, 0%),
+    var(--md-border-strong) var(--slider-fill, 0%)
   );
   box-shadow: none;
 }
 
 html[data-ui-style="modern"] .ui-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  border-radius: var(--md-r-pill);
-  background: var(--md-surface);
-  box-shadow:
-    0 0 0 1px var(--md-border-strong),
-    var(--md-shadow-1);
+  width: 14px;
+  height: 15px;
+  border: 1px solid var(--md-accent);
+  border-radius: 0;
+  background: var(--md-surface-3);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  box-shadow: none;
 }
 
 html[data-ui-style="modern"] .ui-slider:active::-webkit-slider-thumb,
 html[data-ui-style="modern"] .ui-slider:active::-moz-range-thumb {
-  background: var(--md-surface);
-  box-shadow:
-    0 0 0 2px var(--md-blue),
-    var(--md-shadow-1);
+  background: var(--md-surface-3);
+  box-shadow: var(--md-shadow-accent);
 }
 
-@keyframes md-bar-pulse {
-  50% {
-    opacity: 0.55;
-  }
+/* 设计板 `s9-slider`：1px 导轨 + 2px 橙填充 + 刻度标签 + 数值气泡。
+   原生 input 只留六边形滑块，自带轨道在这里变透明 —— 导轨与填充由下面两层画。 */
+html[data-ui-style="modern"] .md-slider {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 42px;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-rail {
+  position: absolute;
+  inset-inline: 0;
+  top: 24px;
+  height: 1px;
+  background-color: var(--md-border-strong);
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-fill {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 23px;
+  width: var(--slider-fill, 0%);
+  height: 2px;
+  background-color: var(--md-accent);
+  transition: width var(--md-dur-fast) linear;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22px;
+  font-family: var(--md-font-mono);
+  font-size: var(--md-text-3xs);
+  color: var(--md-fg-muted);
+  pointer-events: none;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span {
+  position: absolute;
+  top: 0;
+  padding-top: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span[data-edge="start"] {
+  transform: none;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 1px;
+  height: 5px;
+  background-color: var(--md-border-strong);
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span[data-edge="start"]::before {
+  left: 0;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-ticks span[data-edge="end"]::before {
+  left: 100%;
+}
+
+html[data-ui-style="modern"] .md-slider .md-slider-bubble {
+  position: absolute;
+  top: -6px;
+  left: clamp(14px, var(--slider-fill, 0%), calc(100% - 14px));
+  padding: 1px 6px;
+  border: 1px solid var(--md-accent);
+  border-radius: var(--md-r-xs);
+  background-color: var(--md-surface-2);
+  color: var(--md-accent-ink);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-text-3xs);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--md-dur) var(--md-ease);
+}
+
+html[data-ui-style="modern"] .md-slider:hover .md-slider-bubble,
+html[data-ui-style="modern"] .md-slider:focus-within .md-slider-bubble,
+html[data-ui-style="modern"] .md-slider:active .md-slider-bubble {
+  opacity: 1;
+}
+
+html[data-ui-style="modern"] .md-slider .ui-slider {
+  position: absolute;
+  inset-inline: 0;
+  top: 3px;
+  width: 100%;
+  height: 42px;
+  background: transparent;
+}
+
+html[data-ui-style="modern"] .md-slider .ui-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-ui-style="modern"] .md-slider .ui-slider::-moz-range-track {
+  height: 2px;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* 逐帧动效 → 平滑曲线。只改时序函数，关键帧与时长各自保留。
@@ -302,4 +417,47 @@ html[data-ui-style="modern"] .font-mono {
 html[data-ui-style="modern"] .border-dashed,
 html[data-ui-style="modern"] [class*="border-dashed"] {
   border-color: var(--md-border);
+}
+
+/* Chrome 的自动填充（保存的账号 / 密码）会在输入框内部盖一层浅黄（浅色）
+   或橄榄色（深色）背景，`background-color` 盖不掉它 —— 只能在内部铺一张
+   1000px 的 inset 阴影，并把文字 / 光标颜色拉回 token。焦点态要把 2px 蓝环
+   一起写回来，否则这条阴影会把焦点环顶掉。 */
+html[data-ui-style="modern"] .md-input:-webkit-autofill,
+html[data-ui-style="modern"] .md-textarea:-webkit-autofill,
+html[data-ui-style="modern"] .md-step-group-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--md-surface-2) inset;
+  -webkit-text-fill-color: var(--md-fg);
+  caret-color: var(--md-fg);
+}
+
+html[data-ui-style="modern"] .md-input:-webkit-autofill:focus-visible,
+html[data-ui-style="modern"] .md-textarea:-webkit-autofill:focus-visible,
+html[data-ui-style="modern"] .md-step-group-input:-webkit-autofill:focus-visible {
+  -webkit-box-shadow:
+    0 0 0 1000px var(--md-surface-2) inset,
+    0 0 0 2px var(--md-blue-ring);
+}
+
+html[data-ui-style="modern"] .md-input:-webkit-autofill:hover:not(:focus-visible),
+html[data-ui-style="modern"] .md-textarea:-webkit-autofill:hover:not(:focus-visible),
+html[data-ui-style="modern"] .md-step-group-input:-webkit-autofill:hover:not(:focus-visible) {
+  -webkit-box-shadow: 0 0 0 1000px var(--md-surface-2) inset;
+}
+
+/* Toast 的关闭键是 20px 小圆钮：图标组件默认 `size-6`（24px 像素网格），
+   在现代风里收到 14px；工具类在 utilities 层，只能在层外覆盖。 */
+html[data-ui-style="modern"] .md-toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 触屏上的滑杆：原生 range 是实际可点区域，42 → 44（与其它控件同一档）。
+   `.md-slider .ui-slider` 要单独写：基础规则里的 `height: 42px`（0,2,0）比元素兜底的
+   44px（0,1,1）特异性更高，不补这一条的话触屏上输入仍是 42。 */
+@media (pointer: coarse) {
+  html[data-ui-style="modern"] .md-slider,
+  html[data-ui-style="modern"] .md-slider .ui-slider {
+    height: 44px;
+  }
 }

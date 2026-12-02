@@ -91,6 +91,9 @@ pub fn Field(
   /// 关联控件的 `id`（点击标签即可聚焦）。
   #[prop(optional, into)]
   r#for: Option<String>,
+  /// 标签右侧的辅助标记（`必填` / `MHz` / `SELECT` 这类设计板 headExtra）。
+  #[prop(optional, into)]
+  head_extra: Option<TextValue>,
   /// 标签下方的补充说明。
   #[prop(optional, into)]
   hint: Option<TextValue>,
@@ -161,13 +164,23 @@ pub fn Field(
 
   view! {
     <div class=if modern { cn(&["md-field", &class]) } else { cn(&["space-y-1.5", &class]) }>
-      <label for=r#for class=if modern { "md-field-label".to_owned() } else { label_class("") }>
-        {move || label.get()}
-        {required
-          .then(|| {
-            view! { <span class=if modern { "md-field-required" } else { "text-hp-text" } aria-hidden="true">"*"</span> }
+      <div class=if modern { "md-field-head" } else { "flex items-center justify-between gap-2" }>
+        <label for=r#for class=if modern { "md-field-label".to_owned() } else { label_class("") }>
+          {move || label.get()}
+          {required
+            .then(|| {
+              view! { <span class=if modern { "md-field-required" } else { "text-hp-text" } aria-hidden="true">"*"</span> }
+            })}
+        </label>
+        {head_extra
+          .map(|e| {
+            view! {
+              <span class=if modern { "md-field-extra" } else { "pxl-label text-xs text-muted-foreground" }>
+                {move || e.get()}
+              </span>
+            }
           })}
-      </label>
+      </div>
       <Provider value=ctx>{children()}</Provider>
       {hint
         .map(|h| {
