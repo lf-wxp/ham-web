@@ -282,7 +282,9 @@
   "shell.routes-meta": "{} routes · {} groups + {} direct links",
   "shell.filter-routes": "Filter by name or route…",
   "shell.close-routes": "Close all routes",
-  "shell.settings-appearance": "Theme / Motion",
+  "shell.settings-appearance": "Theme / Motion / Background",
   "shell.settings-motion": "Reduce motion",
-  "shell.settings-motion-hint": "Turns off transitions and looping animations; the system reduce-motion setting always wins."
+  "shell.settings-motion-hint": "Turns off transitions and looping animations; the system reduce-motion setting always wins.",
+  "shell.settings-bg-grid": "Background grid",
+  "shell.settings-bg-grid-hint": "Lays the design board's 24px dot grid and orthogonal guide lines under the page; modern style only."
 }

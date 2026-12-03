@@ -39,6 +39,9 @@ html[data-ui-style="modern"] {
   /* 工程网格：首页内容区铺一层 24px 正交细线，给版面「图纸」的秩序感。
      比 `--md-rule` 淡一个数量级 —— 它是底纹，不是分隔线。 */
   --md-grid: color-mix(in srgb, var(--md-fg) 3.5%, transparent);
+  /* 工程网格参考线（「背景网格」偏好）：与设计板 `--blue-grid` 同源，蓝色比点阵实一档，
+     24px 正交线叠在点阵之上（`html[data-ui-style="modern"][data-bg-grid="on"] body`）。 */
+  --md-grid-line: color-mix(in srgb, var(--md-blue) 10%, transparent);
   /* 几何面：实心几何块（三角角标、圆盘）用的同色相双档渐变。
      只允许在这类「不承载文字的纯色面」上出现，不用于标题文字与柔光。 */
   --md-face-a: color-mix(in srgb, var(--md-fg) 7%, var(--md-surface));
@@ -378,6 +381,7 @@ html[data-ui-style="modern"].dark {
   --md-rule: color-mix(in srgb, var(--md-fg) 18%, transparent);
   --md-ink: #f2f4fa;
   --md-grid: color-mix(in srgb, var(--md-fg) 4%, transparent);
+  --md-grid-line: color-mix(in srgb, var(--md-blue) 12%, transparent);
   --md-face-a: color-mix(in srgb, var(--md-fg) 9%, var(--md-surface));
   --md-face-b: color-mix(in srgb, var(--md-fg) 3%, var(--md-surface));
 
@@ -444,6 +448,19 @@ html[data-ui-style="modern"].dark {
 html[data-ui-style="modern"] body {
   background-color: var(--md-bg);
   color: var(--md-fg);
+}
+
+/* 「背景网格」偏好：把设计板的画布背景整套搬过来 —— 24px 点阵打底（`--md-grid`），
+   上面再叠 24px 正交参考线（`--md-grid-line`，对应设计板 `html[data-grid='1']` 的
+   `--blue-grid` 线层）。两层都从左上角对齐；页内各卡片用自己的 `--md-surface` 底色
+   盖住网格，只有页面留白处透出来，与设计板「板卡盖在网格上」一致。 */
+html[data-ui-style="modern"][data-bg-grid="on"] body {
+  background-image:
+    linear-gradient(to right, var(--md-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--md-grid-line) 1px, transparent 1px),
+    radial-gradient(circle at 1px 1px, var(--md-grid) 1px, transparent 0);
+  background-position: -1px -1px, -1px -1px, 0 0;
+  background-size: 24px 24px;
 }
 
 /* 现代页面根节点：字体、字号、行高都在这里落，作用范围仅限它自己的子树。 */

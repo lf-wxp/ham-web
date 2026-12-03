@@ -282,7 +282,9 @@
   "shell.routes-meta": "{} rutas · {} grupos + {} enlaces directos",
   "shell.filter-routes": "Filtrar por nombre o ruta…",
   "shell.close-routes": "Cerrar todas las rutas",
-  "shell.settings-appearance": "Tema / Movimiento",
+  "shell.settings-appearance": "Tema / Movimiento / Fondo",
   "shell.settings-motion": "Reducir movimiento",
-  "shell.settings-motion-hint": "Desactiva transiciones y animaciones en bucle; la preferencia del sistema siempre manda."
+  "shell.settings-motion-hint": "Desactiva transiciones y animaciones en bucle; la preferencia del sistema siempre manda.",
+  "shell.settings-bg-grid": "Cuadrícula de fondo",
+  "shell.settings-bg-grid-hint": "Coloca la retícula de puntos de 24px y las líneas de guía del tablero de diseño bajo la página; solo en el estilo moderno."
 }

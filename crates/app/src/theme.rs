@@ -1,7 +1,8 @@
 //! 明暗主题：`light` / `dark` / `system`，持久化到 `localStorage["theme"]`；
-//! 以及四个显示偏好：「界面风格」（像素 / 现代）、「配色方案」「像素动效」与「易读字体」。
+//! 以及五个显示偏好：「界面风格」（像素 / 现代）、「配色方案」「像素动效」「易读字体」
+//! 与「背景网格」。
 //!
-//! 三个偏好都以 `<html>` 上的 `data-*` 属性落地（见 `style/pixel/`），CSS 一处响应，
+//! 这些偏好都以 `<html>` 上的 `data-*` 属性落地（见 `style/pixel/`），CSS 一处响应，
 //! 不需要组件各自订阅信号。首屏前由 `index.html` 的内联脚本先写一遍，避免闪烁。
 //!
 //! 配色方案与明暗是**正交**的两个选择：方案决定色相（经典 / 森林 / 海洋……），
@@ -152,6 +153,13 @@ fn apply_readable_font(on: bool) {
   }
 }
 
+/// 把「背景网格」偏好写到 `<html data-bg-grid>`：`on` 时页面底色铺点阵与 24px 正交网格。
+fn apply_bg_grid(on: bool) {
+  if let Some(root) = document().document_element() {
+    let _ = root.set_attribute("data-bg-grid", if on { "on" } else { "off" });
+  }
+}
+
 /// 把界面风格写到 `<html data-ui-style>`：两套设计系统的开关（见 `docs/ui/decisions.md`）。
 fn apply_ui_style(style: UiStyle) {
   if let Some(root) = document().document_element() {
@@ -174,11 +182,12 @@ pub(crate) fn pixel_motion_enabled() -> bool {
   storage::get(keys::PIXEL_MOTION).as_deref() != Some("off")
 }
 
-/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体。
+/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格。
 #[derive(Clone, Copy)]
 pub struct DisplayPrefs {
   pixel_motion: RwSignal<bool>,
   readable_font: RwSignal<bool>,
+  bg_grid: RwSignal<bool>,
   scheme: RwSignal<&'static str>,
   ui_style: RwSignal<UiStyle>,
 }
@@ -286,6 +295,18 @@ impl DisplayPrefs {
     apply_readable_font(on);
     self.readable_font.set(on);
   }
+
+  /// 背景网格是否开启。
+  pub fn bg_grid(self) -> bool {
+    self.bg_grid.get()
+  }
+
+  /// 设置并持久化「背景网格」。
+  pub fn set_bg_grid(self, on: bool) {
+    storage::set(keys::BG_GRID, if on { "on" } else { "off" });
+    apply_bg_grid(on);
+    self.bg_grid.set(on);
+  }
 }
 
 /// 切到现代风时应当顺带采用的明暗；没有默认建议时返回 `None`。
@@ -309,15 +330,18 @@ pub fn use_display_prefs() -> DisplayPrefs {
 pub fn provide_theme() {
   let pixel_motion = pixel_motion_enabled();
   let readable_font = storage::get(keys::READABLE_FONT).as_deref() == Some("on");
+  let bg_grid = storage::get(keys::BG_GRID).as_deref() == Some("on");
   let scheme = color_scheme::resolve(&storage::get(keys::COLOR_SCHEME).unwrap_or_default()).id;
   let ui_style = UiStyle::parse(&storage::get(keys::UI_STYLE).unwrap_or_default());
   apply_pixel_motion(pixel_motion);
   apply_readable_font(readable_font);
+  apply_bg_grid(bg_grid);
   apply_scheme(scheme);
   apply_ui_style(ui_style);
   provide_context(DisplayPrefs {
     pixel_motion: RwSignal::new(pixel_motion),
     readable_font: RwSignal::new(readable_font),
+    bg_grid: RwSignal::new(bg_grid),
     scheme: RwSignal::new(scheme),
     ui_style: RwSignal::new(ui_style),
   });

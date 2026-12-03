@@ -56,11 +56,12 @@
         const resolved = stored === "dark" || stored === "light" ? stored : (prefersDark ? "dark" : "light");
         root.classList.toggle("dark", resolved === "dark");
         root.style.colorScheme = resolved;
-        // 像素动效 / 易读字体：与 theme.rs 同一套存储键，首屏前先落到 <html>，避免字体与动画闪一下
-        let motion = "on", readable = "off", scheme = "classic", uiStyle = "pixel";
+        // 像素动效 / 易读字体 / 背景网格：与 theme.rs 同一套存储键，首屏前先落到 <html>，避免字体与动画闪一下
+        let motion = "on", readable = "off", bgGrid = "off", scheme = "classic", uiStyle = "pixel";
         try {
           motion = localStorage.getItem("ui:pixelMotion") === "off" ? "off" : "on";
           readable = localStorage.getItem("ui:readableFont") === "on" ? "on" : "off";
+          bgGrid = localStorage.getItem("ui:bgGrid") === "on" ? "on" : "off";
           // 不认识的 id 在样式里没有对应的块，等价于经典方案；应用挂载后 theme.rs 会再规范化。
           const savedScheme = localStorage.getItem("ui:colorScheme");
           if (savedScheme && /^[a-z-]{1,24}$/.test(savedScheme)) scheme = savedScheme;
@@ -71,6 +72,7 @@
         } catch {}
         root.setAttribute("data-pixel-motion", motion);
         root.setAttribute("data-readable-font", readable);
+        root.setAttribute("data-bg-grid", bgGrid);
         root.setAttribute("data-scheme", scheme);
         root.setAttribute("data-ui-style", uiStyle);
         // 浏览器状态栏 / 工具栏的颜色：样式表还没加载、读不到 CSS 变量，所以按风格写死首屏值

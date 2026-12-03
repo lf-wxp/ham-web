@@ -99,6 +99,15 @@ pub fn ModernSettings(open: RwSignal<bool>) -> impl IntoView {
           />
         </div>
         <p class="md-muted md-sm mt-2">{move || t("shell.settings-motion-hint")}</p>
+        <div class="md-settings-row">
+          <span>{move || t("shell.settings-bg-grid")}</span>
+          <Switch
+            checked=Signal::derive(move || prefs.bg_grid())
+            on_change=Callback::new(move |on: bool| prefs.set_bg_grid(on))
+            aria_label=Signal::derive(move || t("shell.settings-bg-grid"))
+          />
+        </div>
+        <p class="md-muted md-sm mt-2">{move || t("shell.settings-bg-grid-hint")}</p>
       </div>
 
       <div class="md-settings-group">

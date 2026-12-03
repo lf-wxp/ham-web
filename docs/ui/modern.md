@@ -401,7 +401,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 |---|---|
 | `.md-dialog-veil` / `.md-dialog-panel` | **现代风模态框只有这一套**（`ui::Dialog`；`kit_modern::ModernDialog` 是它的薄封装）：480px 宽上限、10px 圆角、16px 内距；`.md-dialog-head` 带下沿描边、`.md-dialog-foot` 带上沿描边；关闭键是 `ui::CloseButton`（`.md-dialog-close`，32px，悬停只换色、不旋转） |
 | `.md-palette-backdrop` | 命令面板的全屏遮罩（`kit_modern::ModernCommand`）：`--md-scrim`，不加毛玻璃；面板的进出场与对话框同一对 `md-dialog-in` / `md-dialog-out` |
-| `.md-sheet` / `.md-sheet-panel` | 右侧抽屉（移动端菜单、答题卡、设置、分类）**只有 `ui::Sheet` 一份壳**（标题栏 + `CloseButton` + 进出场 + 模态三件套），各抽屉只给 `title` / `panel_class` / 内容：420px、无圆角、左侧 1px 强描边；遮罩是 `--md-scrim` + 24px 蓝网格，不用毛玻璃；`.md-sheet-head` 20/20/12、`-body` 0/20/20 |
+| `.md-sheet` / `.md-sheet-panel` | 右侧抽屉（移动端菜单、答题卡、设置、分类）**只有 `ui::Sheet` 一份壳**（标题栏 + `CloseButton` + 进出场 + 模态三件套），各抽屉只给 `title` / `panel_class` / 内容：420px、无圆角、左侧 1px 强描边；遮罩只压暗（`--md-scrim`），不铺网格 —— 工程网格只属于站点背景（「背景网格」偏好）；`.md-sheet-head` 20/20/12、`-body` 0/20/20 |
 | `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层（8px 圆角 / 表面 2 档灰 / 6px 内距 / 最大高 264px）与选项（单行 36 高；富文本选项——徽章 / 两行文字——按内容增高，定高会裁掉第二行；选中橙字 + 右端 ✓，`ui::popover`）；`.md-time-opt` 是时间列 24px 紧凑档 |
 | `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
