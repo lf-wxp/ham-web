@@ -242,8 +242,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 22px;
-    height: 20px;
+    min-width: 24px;
+    height: 24px;
     padding: 0 5px;
     border: 1px solid var(--md-border-strong);
     border-bottom-width: 2px;
@@ -551,66 +551,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
      扫描线让首屏显「复古屏幕」，三层不同色相的光斑互相冲淡，版面反而发灰。
      现在只剩两层同方向的强光 + 一条墨线收边，对比与层次交给字号本身。 */
 
-  .md-hero-grid {
-    position: relative;
-    display: grid;
-    gap: 44px;
-    padding-top: var(--md-space-16);
-    padding-bottom: 80px;
-  }
-
-  @media (min-width: 900px) {
-    .md-hero-grid {
-      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-      align-items: center;
-      gap: 72px;
-      padding-top: 104px;
-      padding-bottom: 120px;
-    }
-  }
-
-  .md-hero-copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-
-  /* 首页 hero 上那枚 kicker（`A/B/C 题库 · 2025 版`）：等宽大写字距。
-     **必须限定在 `.md-hero-copy` 里** —— 这条曾是无作用域的 `.md-badge`，把
-     `text-transform: uppercase` 与 0.16em 字距漏给了全站徽标（统计页的「20m」被渲染成
-     「20M」、`ui::Badge` 的每个标签都跟着变大写）。通用徽标样式在 `09-page-head.css` 的 `.md-badge`。 */
-  .md-hero-copy .md-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--md-space-2);
-    padding: 7px 12px;
-    border-radius: var(--md-r-xs);
-    border: 1px solid var(--md-border-strong);
-    background-color: transparent;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--md-fg-muted);
-  }
-
   .md-badge-dot {
     width: 7px;
     height: 7px;
     border-radius: var(--md-r-pill);
     background: var(--md-green);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-green) 20%, transparent);
-  }
-
-  /* 首屏的版本徽标是首屏的「第一行字」，让它带行动色；
-     这里必须按 `.md-hero-copy` 子元素限死 —— `.md-badge` 同时被 `ui::badge_skin`
-     复用（题目标签、分类徽记），那些是中性信息，不能跟着变橙。 */
-  .md-hero-copy > .md-badge {
-    border-color: var(--md-accent-line);
-    color: var(--md-accent-ink);
   }
 
   /* 大标题：负字距 + 1.02 行高，第二行用品牌橙；中文在两行之间要留一点呼吸。 */
@@ -638,21 +584,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     font-size: var(--md-text-lede);
     line-height: 1.55;
     color: color-mix(in srgb, var(--md-fg) 74%, transparent);
-  }
-
-  /* 首屏最下面那行小字：等宽、大写字距、上方一条墨线 —— 版面上的「脚注」。 */
-  .md-trust {
-    width: fit-content;
-    padding-block-start: var(--md-space-3-5);
-    border-top: 1px solid var(--md-rule);
-    font-family: var(--md-font-mono);
-    /* 这行在中文界面里是「无需注册 · 进度只存在本机」：11px + 0.14em 的字距在中文上是
-       「又小又散」，读不动。中文用 12px、字距收到 0.08em；大写转换对汉字无影响，
-       所以西文仍是标签体，只有中文变清楚。 */
-    font-size: var(--md-text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--md-fg-muted);
   }
 
   /* 首屏底部的电波曲线：渐变描边、两端淡出，缓慢横向漂移。 */
@@ -695,43 +626,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     overflow: visible;
   }
 
-  /* 几何底盘：实线外圆 + 虚线内圆 + 竖直轴线。
-     全部是 1px 线条，不填充 —— 首屏唯一的「面」还是那块读数条。 */
-  .md-hero-disc {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    width: min(88%, 400px);
-    aspect-ratio: 1;
-    translate: -50% -52%;
-    border: 1px solid color-mix(in srgb, var(--md-blue) 26%, transparent);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
-  .md-hero-disc::before {
-    content: "";
-    position: absolute;
-    inset-block: -1px;
-    inset-inline-start: 50%;
-    width: 1px;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in srgb, var(--md-blue) 18%, transparent) 22%,
-      color-mix(in srgb, var(--md-blue) 18%, transparent) 78%,
-      transparent
-    );
-  }
-
-  .md-hero-disc::after {
-    content: "";
-    position: absolute;
-    inset: 17%;
-    border: 1px dashed color-mix(in srgb, var(--md-blue) 22%, transparent);
-    border-radius: 50%;
-  }
-
   /* 同心电波：三圈错峰扩散，纯装饰。 */
   .md-ring-wave {
     transform-box: fill-box;
@@ -760,7 +654,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   [data-offscreen] .md-sat,
   [data-offscreen] .md-eme,
   [data-offscreen] .md-moon-disc,
-  [data-offscreen] .md-feature-accent,
+  [data-offscreen] .md-metric-card,
+  [data-offscreen] .md-metric-card-bars i,
   [data-offscreen] .md-bar-cell {
     animation-play-state: paused;
   }
@@ -781,28 +676,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-tower-glow {
     filter: drop-shadow(0 0 14px var(--md-glow-2));
-  }
-
-  /* 主视觉左下角的玻璃信息条：等级 / 经验 / 连续天数，压在插画上而不是再开一张卡。 */
-  .md-hero-stat {
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-end: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--md-space-3-5);
-    padding: var(--md-space-3) var(--md-space-4);
-    border-radius: var(--md-r-lg);
-    border: 1px solid var(--md-rule);
-    /* 实心卡片：首屏主视觉上不允许再叠一层毛玻璃 —— 半透明玻璃条会把塔身的
-       线条搅成一片糊，读数也失去对比。 */
-    background-color: var(--md-surface);
-  }
-
-  .md-hero-stat-divider {
-    width: 1px;
-    height: 28px;
-    background-color: var(--md-border);
   }
 
   /* 入场只留一处：路由容器 `#route-content`（`.motion-page`，见本文件末尾「动效层」）。
@@ -867,175 +740,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     color: var(--md-accent-ink);
   }
 
-  /* 数据条右下角的「学习进度」入口：数据条只报数，入口要单独给一个。
-     靠右对齐 —— 它跟在最后一格（经验）后面，左对齐会被当成第五个指标。 */
-  .md-strip-link {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: var(--md-space-1-5);
-    margin-block-start: 10px;
-    margin-inline-start: auto;
-    color: var(--md-accent-ink);
-    font-size: var(--md-text-sm);
-    transition: color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-strip-link:hover {
-    color: var(--md-accent);
-  }
-
-  /* 数据条沉到「学习记录」章节之后，章节顶部已经有一条墨线：
-     这一份去掉自己的上边线，避免两条线在 24px 内叠成双横线。 */
-  .md-strip-flat {
-    border-top: none;
-    padding-block-start: var(--md-space-2);
-  }
-
-  /* ---------- 章节小标题行（标题 + 右侧读数） ---------- */
-  .md-sect-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 16px;
-    margin-block-end: 12px;
-  }
-
-  .md-sect-note {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    letter-spacing: 0.06em;
-    color: var(--md-fg-muted);
-  }
-
-  /* ---------- 今日开台清单 ----------
-     三行清单而不是三张卡：卡片会与下方的「快捷入口」撞成同一层级，
-     而这一块要读成「一份今天要做完的清单」。 */
-  .md-onair {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* 三行之间的竖向链路 + 每行一个空心圆节点：清单读成「信号经过三级」的流程图，
-     而不是三行互不相干的文字。线只画在行与行之间，不穿过节点本身。 */
-  .md-onair > li {
-    position: relative;
-  }
-
-  .md-onair > li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-block-end: -50%;
-    inset-inline-start: -10.5px;
-    width: 1px;
-    background-color: var(--md-border-strong);
-    pointer-events: none;
-  }
-
-  .md-onair-row {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto auto auto;
-    align-items: center;
-    gap: 18px;
-    min-height: 64px;
-    padding: 12px 4px 12px 0;
-    border-top: 1px solid var(--md-rule);
-    color: var(--md-fg);
-    transition:
-      background-color var(--md-dur-fast) var(--md-ease),
-      box-shadow var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-onair > li:last-child .md-onair-row {
-    border-bottom: 1px solid var(--md-rule);
-  }
-
-  @media (hover: hover) {
-    .md-onair-row:hover {
-      background-color: color-mix(in srgb, var(--md-fg) 3%, transparent);
-    }
-
-    .md-onair-row:hover .md-onair-go {
-      translate: 3px 0;
-    }
-  }
-
-  /* 键盘用户看不到 hover：焦点落在整行时给同一份底色与箭头位移。 */
-  .md-onair-row:focus-visible {
-    background-color: color-mix(in srgb, var(--md-fg) 4%, transparent);
-    outline: 2px solid var(--md-ring);
-    outline-offset: -2px;
-  }
-
-  /* 节点圆点在编号左侧、用负外边距把它挪出版心边距：
-     这样「01」仍然与章节标题左对齐，圆点落在版心的 padding 里（24/20px 够放）。
-     不用绝对定位是因为行高在手机上会变（说明折行），绝对定位会与行中心错位。 */
-  .md-onair-ch {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-inline-start: -14px;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
-    letter-spacing: 0.12em;
-    color: var(--md-fg-muted);
-  }
-
-  .md-onair-ch::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    flex-shrink: 0;
-    border: 1px solid var(--md-fg-muted);
-    border-radius: 50%;
-  }
-
-  .md-onair-main {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .md-onair-title {
-    font-size: var(--md-text-md);
-    font-weight: 640;
-    line-height: 1.25;
-  }
-
-  /* 说明最多两行：三行以上会把清单拉成「段落」，
-     而它在这里的作用是「补充一句」，不是正文。 */
-  .md-onair-hint {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    font-size: var(--md-text-sm);
-    line-height: 1.45;
-    color: var(--md-fg-muted);
-  }
-
-  .md-onair-meta {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    white-space: nowrap;
-    color: var(--md-fg-muted);
-  }
-
-  .md-onair-state {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: var(--md-text-xs);
-    white-space: nowrap;
-    color: var(--md-fg-muted);
-  }
-
-  /* 状态灯：绿=已完成、橙=待发、灰=无限制。三色语义与全站一致，不新增色相。 */
+  /* 状态点：规范页与守卫行用的 7px 小圆点，色相由 `data-tone` / 父级定。
+     首页首屏与「今日开台」的指示灯是另一个组件（`.md-led-row`，设计板 `.s9-led`）。 */
   .md-led {
     width: 7px;
     height: 7px;
@@ -1046,8 +752,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   /* 规范页展示用的四档灯：色相与像素风 `LedTone` 一一对应（绿 / 红 / 琥珀 / 蓝）。
      `data-lit="off"` 回到基础灰 —— 灭灯不保留色相，只留「有位、没亮」这一层信息。
-     属性写在灯本体上（`pages/ui_spec/modern/feedback.rs`），因此不影响 `.md-onair-row`
-     与 `.md-live-level` 那两处「按父级 state / tone 着色」的既有用法。 */
+     属性写在灯本体上（`pages/ui_spec/modern/feedback.rs`），因此不影响 `.md-live-level`
+     那类「按父级 tone 着色」的既有用法。 */
   .md-led[data-tone="rx"] {
     background-color: var(--md-green);
   }
@@ -1068,52 +774,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     background-color: var(--md-border-strong);
   }
 
-  .md-onair-row[data-state="todo"] .md-led {
-    background-color: var(--md-orange);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-orange) 18%, transparent);
-  }
-
-  .md-onair-row[data-state="done"] .md-led {
-    background-color: var(--md-green);
-  }
-
-  .md-onair-go {
-    color: var(--md-fg-muted);
-    transition: translate var(--md-dur-fast) var(--md-ease);
-  }
-
   /* ---------- 学习记录：最近 7 天信号瀑布 ---------- */
   .md-wf-wrap {
     margin-block-start: 28px;
-  }
-
-  .md-wf-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 12px;
-    margin-block-end: 10px;
-  }
-
-  .md-wf-title {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--md-fg-muted);
-  }
-
-  /* 「最近 7 天」这类中文小标题：0.16em（西文 kicker 的字距）落到汉字上会散成
-     「最 近 7 天」，与旁边的读数对不上。中文收到 0.06em，仍保留小字标签的距离感。 */
-  html[data-ui-style="modern"][lang^="zh"] .md-wf-title {
-    letter-spacing: 0.06em;
-  }
-
-  .md-wf-total {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    color: var(--md-fg-muted);
   }
 
   .md-wf-empty {
@@ -1124,221 +787,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   /* 瀑布只有色块与日期：色块不写字（深档橙底上放数字会掉到 4.5:1 以下），
      明细走 `title`，整图有 `role="img"` 的汇总名称。 */
-  .md-wf {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--md-space-1-5);
-  }
-
-  .md-wf-col {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--md-space-1-5);
-  }
-
-  /* 45° 斜切：七格连成一条「向下淌」的瀑布带，斜向与「时间向右、强度向下」
-     的读法一致。斜切在格子内部，不裁文字（格子本来就没有文字）。 */
-  .md-wf-cell {
-    display: block;
-    height: 52px;
-    border: 1px solid var(--md-border);
-    background-color: var(--md-surface-2);
-    clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%);
-  }
-
-  /* 深色主题的底色很暗，最低档要抬高一点混合比例，否则「做了一道」与「没做」
-     在瀑布上分不出来（16% 橙混夜航底几乎回到背景色）。 */
-  .md-wf-cell[data-level="1"] {
-    border-color: color-mix(in srgb, var(--md-orange) 30%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 24%, var(--md-surface));
-  }
-
-  .md-wf-cell[data-level="2"] {
-    border-color: color-mix(in srgb, var(--md-orange) 44%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 44%, var(--md-surface));
-  }
-
-  .md-wf-cell[data-level="3"] {
-    border-color: color-mix(in srgb, var(--md-orange) 58%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 60%, var(--md-surface));
-  }
-
-  .md-wf-cell[data-level="4"] {
-    border-color: color-mix(in srgb, var(--md-orange) 78%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 80%, var(--md-surface));
-  }
-
-  .md-wf-cell[data-level="5"] {
-    border-color: var(--md-orange);
-    background-color: var(--md-orange);
-  }
-
-  .md-wf-day {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-3xs);
-    letter-spacing: 0.04em;
-    text-align: center;
-    color: var(--md-fg-muted);
-  }
-
-  .md-wf-col[data-today="true"] .md-wf-day {
-    font-weight: 600;
-    color: var(--md-fg);
-  }
-
-  .md-wf-col[data-today="true"] .md-wf-cell {
-    border-color: var(--md-fg);
-  }
-
   /* ---------- 实时传播（`/api/solar`） ----------
      读数与波段条件同属「此刻的外部世界」，所以合成一块：三个指数 + 一个综合等级，
      下面一条波段带。色条只用三色语义（绿=好、橙=一般、灰=弱），不新增色相。 */
-  .md-live {
-    display: grid;
-    gap: var(--md-space-4);
-    padding-block-start: var(--md-space-1);
-  }
-
-  .md-live-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-    align-items: end;
-    gap: 14px 24px;
-  }
-
-  .md-live-metric {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--md-space-0-5);
-  }
-
-  .md-live-metric-value {
-    font-family: var(--md-font);
-    font-size: clamp(26px, 2.6vw, 34px);
-    font-weight: 560;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .md-live-metric-label {
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  /* 读数占位：宽度按三位数字预留（读数最大 3 位），高度贴着 26–34px 的读数行 ——
-     真值到位时这一格不换宽，右侧三格不会跟着挪。 */
-  .md-live-metric-skel {
-    display: block;
-    width: 3ch;
-    height: clamp(26px, 2.6vw, 34px);
-  }
-
-  .md-live-level {
-    display: inline-flex;
-    align-items: center;
-    justify-self: end;
-    gap: var(--md-space-2);
-    padding: var(--md-space-1-5) var(--md-space-3);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-xs);
-  }
-
-  .md-live-level-text {
-    font-size: var(--md-text-sm);
-    font-weight: 600;
-  }
-
-  .md-live-level[data-tone="good"] .md-led {
-    background-color: var(--md-green);
-  }
-
-  .md-live-level[data-tone="warn"] .md-led {
-    background-color: var(--md-orange);
-  }
-
-  /* 波段不是四张「卡片」，是一排电平柱：
-     柱高 = 条件档位（Good 满格 / Fair 六成 / Poor 三成），柱底一条边界就是「0 电平」轴。
-     高度与颜色双编码 —— 只靠色相的话，色觉障碍用户读不出强弱；只靠高度的话，
-     一眼看不出「好还是差」，两者叠在一起才成立。 */
-  .md-live-belt {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--md-space-2-5);
-    padding-block-start: var(--md-space-1);
-  }
-
-  .md-live-band {
-    --tone-color: var(--md-border-strong);
-    --fill: 14%;
-    position: relative;
-    display: flex;
-    min-width: 0;
-    height: 88px;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--md-space-2-5);
-    overflow: hidden;
-    padding: var(--md-space-2-5) var(--md-space-3);
-    border: 1px solid var(--md-border);
-    background-color: var(--md-surface);
-  }
-
-  .md-live-band[data-tone="good"] {
-    --tone-color: var(--md-green);
-    --fill: 100%;
-  }
-
-  .md-live-band[data-tone="warn"] {
-    --tone-color: var(--md-orange);
-    --fill: 62%;
-  }
-
-  .md-live-band[data-tone="muted"] {
-    --tone-color: var(--md-border-strong);
-    --fill: 34%;
-  }
-
-  /* 填充层压在文字下面（`position: absolute` + 文字各自 `position: relative`），
-     顶边那道 1px 实色线就是「当前电平」，比纯色块更容易比较高低。 */
-  .md-live-band-bar {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    height: var(--fill);
-    background-color: color-mix(in srgb, var(--tone-color) 20%, transparent);
-    border-block-start: 1px solid var(--tone-color);
-    pointer-events: none;
-  }
-
-  .md-live-band-name {
-    position: relative;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    letter-spacing: 0.04em;
-    color: var(--md-fg);
-  }
-
-  /* 状态字压在填充条上（条是绝对定位的兄弟节点，axe 量不到它）：
-     深色主题里「良好」那格是 20% 绿底，`--md-fg-muted` 上去只有 4.1:1，
-     12px 小字读不清。这一处用 `--md-fg`，条本身的强弱仍由高度 + 色相编码。 */
-  .md-live-band-state {
-    position: relative;
-    font-size: var(--md-text-xs);
-    color: var(--md-fg);
-  }
-
-  /* 来源与更新时间：等宽小字，靠右 —— 它是这一块的「脚注」，不该抢读数。 */
-  .md-live-source {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-3xs);
-    letter-spacing: 0.04em;
-    text-align: end;
-    color: var(--md-fg-muted);
-  }
-
   .md-live-failed {
     display: flex;
     flex-wrap: wrap;
@@ -1357,345 +808,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     gap: var(--md-space-2);
-  }
-
-  @media (width < 640px) {
-    /* 手机上三格读数仍并排（都是两三位数），等级掉到下一行靠左；
-       波段带两列两行，比四列各 80px 更易读。 */
-    .md-live-metrics {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .md-live-level {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
-
-    .md-live-belt {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-live-source {
-      text-align: start;
-    }
-  }
-
-  @media (width < 640px) {
-    /* 手机上一行要塞下编号 + 标题 + 状态：收益（XP）让位，箭头保留方向感。 */
-    .md-onair-row {
-      grid-template-columns: 2rem minmax(0, 1fr) auto auto;
-      gap: var(--md-space-2-5);
-      min-height: 56px;
-    }
-
-    .md-onair-meta {
-      display: none;
-    }
-
-    /* 手机上说明只留一行：两行会把三条清单从「一屏读完」推成「一屏读两条」。 */
-    .md-onair-hint {
-      -webkit-line-clamp: 1;
-    }
-
-    .md-wf-cell {
-      height: 40px;
-      /* 小格上斜切会切掉近三成面积，退回直角（日期与格子的对应关系也更直白）。 */
-      clip-path: none;
-    }
-  }
-
-  /* ---------- 三个大小不一的行动卡 ---------- */
-  .md-bento {
-    display: grid;
-    gap: var(--md-space-5);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 900px) {
-    .md-bento {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
-    }
-  }
-
-  .md-feature {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--md-space-8);
-    padding: var(--md-space-8);
-    border-radius: var(--md-r-lg);
-    border: 1px solid transparent;
-    box-shadow: var(--md-shadow-1);
-    transition:
-      translate var(--md-dur) var(--md-ease),
-      box-shadow var(--md-dur) var(--md-ease);
-  }
-
-  /* 悬停上抬统一由后面的 `@media (hover: hover)` 分支用 `translate` 完成。
-     在这里再写 `transform: translateY(-3px)` 会与它叠成 -6px，而且 `transform`
-     不在通用 transition 列表里 —— 指针进出时卡片会一顿一顿地跳。 */
-
-  /* 焦点块：唯一使用橙色的实心面。
-     平涂而不是渐变 —— 渐变会把「一块颜色」变成「一团光」，海报要的是前者。
-
-     面色的三个色标抽成变量：真正的渐变画在「炫技层」那条 `.md-feature-accent`
-     里，hover 只换变量值。若照旧用 `background` 简写改色，会把渐变与锥形描边
-     一起重置成 `none`，指针移入的瞬间整块跳成纯色 —— 也就是「颜色闪一下」。 */
-  .md-feature-accent {
-    --md-accent-face-a: #ff6a35; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-    --md-accent-face-b: #ff4d2e; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-    --md-accent-face-c: #f2452b; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-    position: relative;
-    overflow: hidden;
-    background: var(--md-orange);
-    color: var(--md-primary-fg);
-  }
-
-  /* 右下角两个同心圆（实线 + 环带）：几何层次只压在卡角，不穿过任何文字。
-     用白色半透明而不是黑色：橙底上黑环会显脏。 */
-  .md-feature-accent::after {
-    content: "";
-    position: absolute;
-    inset-inline-end: -46px;
-    inset-block-end: -46px;
-    width: 190px;
-    height: 190px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: 50%;
-    box-shadow: 0 0 0 26px rgb(255 255 255 / 0.07);
-    pointer-events: none;
-  }
-
-  .md-feature-accent:hover {
-    --md-accent-face-a: #ee5a26; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-    --md-accent-face-b: #e0431f; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-    --md-accent-face-c: #d23a1b; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-  }
-
-  /* 深色卡：实心墨面 + 顶部 3px 蓝线。旋转描边属于「光效」，与几何化版面冲突，
-     换成一条不动的粗边 —— 边界清楚，才撑得住旁边的橙色实心块。 */
-  .md-feature-ink {
-    border: 1px solid var(--md-border-strong);
-    border-top: 3px solid var(--md-blue);
-    background: var(--md-contrast-bg);
-    color: var(--md-contrast-fg);
-  }
-
-  .md-feature-quiet {
-    background-color: var(--md-surface);
-    border-color: var(--md-border);
-    color: var(--md-fg);
-  }
-
-  .md-feature-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--md-space-2);
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-2xs);
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    /* 0.72 是「贴着橙底算出来的极限」：深墨字在品牌橙上，叠到 0.72 只剩约 3.3:1，
-       低于 12px 小字的 4.5。0.86 约 4.6:1，视觉上仍是「比标题淡一档」的元信息。 */
-    opacity: 0.86;
-  }
-
-  .md-feature-title {
-    font-family: var(--md-font-display);
-    font-size: clamp(26px, 3vw, 38px);
-    font-weight: 740;
-    letter-spacing: 0;
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-
-  .md-feature-value {
-    font-family: var(--md-font-mono);
-    font-size: clamp(52px, 6vw, 76px);
-    font-weight: 560;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .md-feature-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--md-space-3);
-    font-size: var(--md-text-sm);
-    opacity: 0.86;
-  }
-
-  /* ---------- 模块卡片：三色，但只做浅底 + 描边，不铺满 ---------- */
-  .md-modules {
-    display: grid;
-    gap: var(--md-space-5);
-    /* 单列是显式的：不写时靠「只有一个隐式列」也能得到同样结果，
-       但 `.md-bento` 是显式单列，两块放在一起看会像是漏了一条规则。 */
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 900px) {
-    .md-modules {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .md-mod {
-    --tone: var(--md-orange);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-4);
-    /* 这里曾经有 `overflow: hidden`：卡片内部没有任何需要裁切的内容
-       （负外边距的 `.md-link-row` 只吃到 padding 里，角标在 9px 内），
-       它唯一的实际效果是 hover 上浮时把卡片底部那一圈圆角与边框裁掉。
-       需要裁到圆角的是角标本身，交给 `::before` 的 `border-start-start-radius`。 */
-    padding: var(--md-space-6);
-    border-radius: var(--md-r-lg);
-    border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--md-border));
-    background: color-mix(in srgb, var(--tone) 5%, var(--md-surface));
-    box-shadow: var(--md-shadow-1);
-    transition:
-      translate var(--md-dur) var(--md-ease),
-      border-color var(--md-dur) var(--md-ease);
-  }
-
-  /* 左上角的实心直角三角（`linear-gradient` 切出的半方块）：替换原来的 3px 顶边色条。
-     同一块颜色，从「一条线」变成「一个角」—— 与章节头的三角、瀑布的斜切同一族几何记号；
-     hover 时放大而不是位移，避免与整卡上抬的 `translate` 抢同一属性。 */
-  .md-mod::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    width: 28px;
-    height: 28px;
-    background-image: linear-gradient(to bottom right, var(--tone) 50%, transparent 50%);
-    /* 左上角跟着卡片的圆角走：没有 `overflow: hidden` 之后，
-       靠这一行让三角的直角边不与圆角弧打架。 */
-    border-start-start-radius: var(--md-r-lg);
-    opacity: 0.85;
-    transform-origin: top left;
-    transition: scale var(--md-dur) var(--md-ease);
-    pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    .md-mod:hover::before {
-      scale: 1.18;
-    }
-  }
-
-  .md-mod:hover {
-    translate: 0 -3px;
-    border-color: color-mix(in srgb, var(--tone) 45%, var(--md-border));
-  }
-
-  .md-mod-blue {
-    --tone: var(--md-blue);
-  }
-
-  .md-mod-green {
-    --tone: var(--md-green);
-  }
-
-  .md-mod-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--md-space-3);
-  }
-
-  .md-mod-index {
-    font-family: var(--md-font-mono);
-    font-size: clamp(52px, 5vw, 68px);
-    font-weight: 500;
-    line-height: 0.8;
-    letter-spacing: -0.06em;
-    /* 装饰性序号也要过对比度（52px 大字需 ≥3:1）：42% 透明合成只有 2.09 */
-    color: color-mix(in srgb, var(--tone) 52%, var(--md-fg));
-  }
-
-  .md-mod-title {
-    font-family: var(--md-font-display);
-    font-size: 24px;
-    font-weight: 740;
-    letter-spacing: 0;
-    color: var(--md-fg);
-  }
-
-  .md-link-list {
-    display: grid;
-    gap: 1px;
-  }
-
-  /* 目录列表里的一行（`.md-link-list` 的直接子项）。
-     **不要叫 `.md-link`**：那是 `kit::link_class()` 的行内文字链接（见文件末尾）。
-     两个组件曾共用这一个类名，于是全站 36 个行内链接被一并撑成了 `flex` + 36px 高 + 负外边距的「列表行」
-     （`/radio-law` 一页 22 个、`/developers` 的段内链接盒子比整段还宽 16px）。
-     `margin-inline: -8px` 配 `padding-inline: 8px` 是有意的「出血」：悬停底色比文字宽一圈，文字仍与卡片内容对齐。 */
-  .md-link-row {
-    display: flex;
-    align-items: center;
-    gap: var(--md-space-2);
-    min-height: 36px;
-    padding-inline: var(--md-space-2);
-    margin-inline: -8px;
-    border-radius: var(--md-r-xs);
-    font-size: var(--md-text-sm);
-    color: var(--md-accent-ink);
-    transition:
-      background-color var(--md-dur-fast) var(--md-ease),
-      color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-link-row:hover {
-    background-color: color-mix(in srgb, var(--tone, var(--md-orange)) 12%, transparent);
-    color: var(--md-fg);
-  }
-
-  .md-link-row:focus-visible {
-    outline: 2px dashed var(--md-blue);
-    outline-offset: 2px;
-  }
-
-  /* 目录条目的前导记号：从圆点改成实心三角 —— 与章节标头、卡片角标同一族。
-     三角指向右（条目方向），也给「这是一条入口」一个方向感。 */
-  .md-link-dot {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-    background-color: color-mix(in srgb, var(--tone, var(--md-orange)) 65%, transparent);
-  }
-
-  /* 「查看全部」用模块色 + 箭头，和上面一排入口区分开，否则读起来像第 5 个条目。 */
-  .md-link-more {
-    margin-top: var(--md-space-1-5);
-    padding-top: var(--md-space-2-5);
-    padding-inline: 0;
-    margin-inline: 0;
-    border-top: 1px solid color-mix(in srgb, var(--tone, var(--md-orange)) 22%, var(--md-border));
-    font-weight: 600;
-    /* 颜色（行动色 / 悬停前景色）与圆角（`--md-r-xs`）沿用 `.md-link-row`。
-       这里原先还声明过「模块色」的静止 / 悬停色和 `border-radius: 0`，但都被同名的 `.md-link` 覆盖，
-       从来没有渲染出来 —— 删掉这些死声明，而不是让改名把它们意外激活（那会悄悄改变「查看全部」的外观）。
-       若要它用模块色 / 直角，那是一次设计决定，另做。 */
-  }
-
-  .md-link-more:hover {
-    background-color: transparent;
-  }
-
-  .md-link-more svg {
-    transition: transform var(--md-dur) var(--md-ease);
-  }
-
-  .md-link-more:hover svg {
-    transform: translateX(3px);
   }
 
   /* ---------- 收尾 CTA ---------- */
@@ -1833,8 +945,10 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* ---------- 入口面板 ---------- */
-  /* 抽屉：设计板 `.s9-drawer` —— 右侧 420px 平直面板（无圆角）、左侧一条强描边；
-     遮罩是 scrim + 24px 蓝色网格，不用毛玻璃。 */
+  /* 抽屉：设计板 `.s9-drawer` —— 右侧 420px 平直面板（无圆角）、左侧一条强描边。
+     遮罩只压暗背景（`--md-scrim`），不再铺 24px 网格：工程网格只属于站点背景
+     （「背景网格」偏好，`html[data-bg-grid="on"] body`），遮罩叠在它上面时再铺一层
+     会变成双层错位网格。 */
   .md-sheet {
     position: fixed;
     inset: 0;
@@ -1842,10 +956,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     justify-content: flex-end;
     background-color: var(--md-scrim);
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--md-blue) 8%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--md-blue) 8%, transparent) 1px, transparent 1px);
-    background-size: 24px 24px;
     /* 遮罩与面板一起入场：只让 panel 位移、遮罩直接出现时，打开的第一帧像「闪了一下黑」。 */
     animation: md-fade-in var(--md-dur) var(--md-ease-out);
   }
@@ -2022,4 +1132,1081 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     width: 20px;
     height: 20px;
   }
+}
+
+/* ============================================================
+   首页（Modern · S9 landing）
+   ------------------------------------------------------------
+   版式对齐 `docs/design/s9/src/pages/home.js`：首屏主张 → 备考信号 / 知识频谱 →
+   今日开台 / 学习记录 → 实时传播 → 快速入口 → 收尾。设计稿的取值（46px 标题、
+   14px 面板内距、10px bento 间距、28 列瀑布）在这里换算成 `--md-*` token。
+   页面骨架不写章节编号：首页的块是「仪器面板」，不是编号章节。
+   ============================================================ */
+@layer components {
+  /* 设计板的行高是 1.55（`body`），产品的页面基线是 1.6。首页的行盒高度直接决定
+     面板头、清单行、读数卡的高度，所以首页自己收回到 1.55；下面凡是设计板「继承」行高的文字都不再写 line-height。 */
+  .md-home-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-block: 18px 40px;
+    line-height: 1.55;
+  }
+
+  /* 小标签（设计板 `.s9-label`）：等宽 12px / 0.12em / 大写 / 次要色。
+     面板 meta、读数卡标签、清单的分组码、图例文字、S 表的合格线说明共用这一份，
+     不再各写一套近似值（曾有 0.04 / 0.06 / 0.08 三种字距并存）。 */
+  .md-label {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 首屏 ---------- */
+  /* 设计稿的首屏不是一整块「海报带」，而是页面顶部一组两栏 + 一条橙线。
+     去掉旧版首屏的渐变底与底边线，只留主视觉自己的极光。 */
+  .md-hero-band.md-home-hero {
+    border-bottom: 0;
+    background: var(--md-bg);
+    line-height: 1.55;
+  }
+
+  .md-home-hero .md-shell {
+    padding-block-start: 22px;
+  }
+
+  .md-home-hero-grid {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 20px;
+    align-items: center;
+    min-height: 210px;
+  }
+
+  .md-home-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  /* 首屏首行：这一行里的版本下拉要盖住下面的说明文字与标题。视差给 `.md-home-copy`
+     加了 transform（层叠上下文），这一行没有自己的层时，面板的 z-index 会被困在
+     文案层之下 —— 打开下拉时页面文字会透到面板上面。 */
+  .md-home-kicker {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  /* BAND 选择器：完整控件在 `components/bank_selector`，这里只收成一行。 */
+  .md-home-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 四个控件永远同排：窄屏优先压缩版本下拉（触发器文字按 `line-clamp-1` 省略），
+     刷新键不再单独折到下一行白占一整行高度。只有版本下拉这一项允许收缩，
+     标签 / 类别键 / 刷新键都保持自身宽度。 */
+  .md-home-picker-controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .md-home-picker-controls > * {
+    flex-shrink: 0;
+  }
+
+  .md-home-picker-version {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .md-home-picker-select {
+    max-width: 180px;
+  }
+
+  /* 首屏首行的版本下拉与刷新键：和旁边的类别键同一档（30 高 / 4px 圆角 / 等宽 12px），
+     读成「BAND A B C · 2025年10月版本 ▾ ⟳」一整行小控件，而不是一排 40px 的表单。
+     只作用在首屏首行（`.md-home-picker`），共享的 `Select` / `Button` 其它用法不受影响。 */
+  .md-home-picker button[role="combobox"] {
+    height: 30px;
+    min-height: 30px;
+    gap: 6px;
+    padding: 0 8px 0 10px;
+    border-color: var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: transparent;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-home-picker button[role="combobox"]:hover:not(:disabled) {
+    border-color: var(--md-border-strong);
+    color: var(--md-fg);
+  }
+
+  .md-home-picker button[role="combobox"] svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-home-picker-refresh {
+    width: 30px;
+    height: 30px;
+    color: var(--md-fg-muted);
+  }
+
+  /* 窄屏：控件间距收一档，让「类别键 + 版本 + 刷新」在 390 宽下还能挤进一行。 */
+  @media (width < 640px) {
+    .md-home-picker-controls {
+      gap: 6px;
+    }
+  }
+
+  /* 极窄屏：隐藏纯装饰的 BAND 字样（类别键与下拉都有自己的无障碍名），
+     把省下来的宽度给版本下拉并留一个 96px 下限，免得名字只剩两三个字。 */
+  @media (width < 360px) {
+    .md-home-picker-controls > .md-label {
+      display: none;
+    }
+
+    .md-home-picker-version {
+      min-width: 96px;
+    }
+  }
+
+  /* 版本列表还在路上：紧凑版只占一行文字，不把标题推下去。 */
+  .md-home-picker-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--md-text-sm);
+    color: var(--md-fg-muted);
+  }
+
+  /* 刷新失败时的错误块要独占一行，不要挤在类别键与下拉之间。 */
+  .md-home-picker > [role="alert"] {
+    flex-basis: 100%;
+  }
+
+  /* 设计板 `.s9-note`：12px 无衬线次要色。首屏说明与收尾副标共用。 */
+  .md-home-note {
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-home-title {
+    margin: 0 0 14px;
+    font-family: var(--md-font-display);
+    font-size: clamp(28px, 3.6vw, 46px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
+  .md-home-title > span {
+    display: block;
+  }
+
+  .md-home-title em {
+    font-style: normal;
+    color: var(--md-orange);
+  }
+
+  .md-home-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .md-home-trust {
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  /* 回车键帽：与设计板 `.s9-key` 同一形态（20px 高、1px 描边 + 2px 底边）。 */
+  .md-home-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    /* 键帽里只有一个符号，不走中文最小字号档（`--md-text-3xs` 在中文下抬到 12）。 */
+    font-size: 10px;
+    color: var(--md-fg-muted);
+  }
+
+  .md-home-leds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* 指示灯（设计板 `.s9-led-row` + `.s9-led`，`kit_modern::ModernLed`）：8px 灯珠带 1px 强描边、
+     同色 4px 辉光，右侧等宽 12px 标签。RX 蓝 / TX 橙 / INFO 紫。
+     与 `.md-led`（规范页的 7px 四档灯）不是一回事：那个是状态点，这个是「面板上的一盏灯」。 */
+  .md-led-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .md-led-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border: 1px solid var(--md-border-strong);
+    border-radius: 50%;
+    background-color: transparent;
+  }
+
+  .md-led-row[data-kind="rx"] .md-led-dot {
+    background-color: var(--md-blue);
+    box-shadow: 0 0 4px var(--md-blue);
+  }
+
+  .md-led-row[data-kind="tx"] .md-led-dot {
+    background-color: var(--md-orange);
+    box-shadow: 0 0 4px var(--md-orange);
+  }
+
+  .md-led-row[data-kind="info"] .md-led-dot {
+    background-color: var(--md-violet);
+    box-shadow: 0 0 4px var(--md-violet);
+  }
+
+  .md-led-label {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.08em;
+    color: var(--md-fg-muted);
+  }
+
+  /* 主视觉容器：网格轨道必须写死成 `minmax(0, 1fr)`。`height: 100%` 的 SVG 放在
+     `auto` 轨道里会退化成内容高度（`viewBox` 420×360 在 465 宽下是 399 高），
+     比 320 的容器高出 79px、溢出到橙线下面，塔也比设计稿大了 25%。 */
+  .md-home-art {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    height: 320px;
+    min-height: 320px;
+  }
+
+  /* 旧版窄屏把主视觉整块藏掉（`08-motion.css`）。设计稿在手机上保留 130px 的塔，
+     这里用双类名提权，压住那条 `display: none`。 */
+  .md-hero-art.md-home-art {
+    display: grid;
+  }
+
+  /* 极光只落在主视觉容器内（设计稿 `.s9-aurora` 的 inset:0），不越过首屏。 */
+  .md-home-art .md-aurora {
+    inset: 0;
+  }
+
+  .md-home-art svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* 电波错峰用**负**相位（设计板同口径）：首帧就是三圈铺开的完整扩散，
+     而不是第二、三圈各自等 1.4s / 2.8s 才启动。共用的 `.md-ring-wave` 保持原来的正延迟。 */
+  .md-home-art .md-ring-wave:nth-of-type(2) {
+    animation-delay: -1.4s;
+  }
+
+  .md-home-art .md-ring-wave:nth-of-type(3) {
+    animation-delay: -2.8s;
+  }
+
+  /* 首屏底部那条橙线：1px + 一点辉光，是首屏与正文之间唯一的分隔。 */
+  .md-home-rule {
+    height: 1px;
+    margin-block-start: 18px;
+    background-color: var(--md-orange);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-orange) 32%, transparent);
+  }
+
+  /* ---------- 面板栅格 ---------- */
+  .md-home-panels {
+    display: grid;
+    gap: 14px;
+  }
+
+  .md-home-panels-top {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .md-home-panels-half {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .md-home-panel-body {
+    padding: 14px;
+  }
+
+  /* 面板顶沿的 1px 内高光（设计板 `.s9-panel::before`）：贴在描边内侧，不占高度。
+     只加在首页的面板上：`.md-panel-flush` 全站共用，给它们统一加定位上下文要先逐页确认。 */
+  .md-home-page .md-panel-flush {
+    position: relative;
+  }
+
+  .md-home-page .md-panel-flush::before {
+    content: "";
+    position: absolute;
+    inset: 1px 1px auto;
+    height: 1px;
+    background: var(--md-inset-hi);
+    pointer-events: none;
+  }
+
+  /* ---------- 备考信号（S 表） ---------- */
+  .md-smeter-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .md-smeter {
+    position: relative;
+    width: 100%;
+    max-width: 230px;
+  }
+
+  .md-smeter svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .md-smeter-arc {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-smeter-pass {
+    fill: none;
+    stroke: var(--md-orange);
+    stroke-width: 2;
+  }
+
+  .md-smeter-tick {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1;
+  }
+
+  .md-smeter-label {
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    fill: var(--md-fg-muted);
+  }
+
+  .md-smeter-label-pass {
+    fill: var(--md-orange);
+  }
+
+  .md-smeter-needle {
+    transform-box: view-box;
+    transform-origin: 100px 96px;
+    transform: rotate(var(--smeter-deg, -90deg));
+    transition: transform var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-smeter-needle line {
+    stroke: var(--md-fg);
+  }
+
+  .md-smeter-needle circle {
+    fill: var(--md-fg);
+  }
+
+  .md-smeter-readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-block-start: -4px;
+  }
+
+  .md-smeter-value {
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-smeter-note {
+    font-size: var(--md-text-xs);
+    text-align: center;
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 知识频谱 ---------- */
+  .md-ks-chart {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-ks {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 108px;
+    margin: 0;
+    padding: 8px 0 0;
+    list-style: none;
+  }
+
+  .md-ks > li {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .md-ks-bar-wrap {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .md-ks-bar {
+    width: 100%;
+    max-width: 34px;
+    min-height: 6px;
+    border-top: 1px solid var(--md-bar-edge);
+    background: linear-gradient(to top, var(--md-bar-bottom), var(--md-bar-top));
+    transition: height var(--md-dur) var(--md-ease);
+  }
+
+  .md-ks-bar-wrap[data-focus="1"] .md-ks-bar {
+    outline: 1px solid var(--md-orange);
+    outline-offset: 3px;
+    border-top-color: var(--md-orange);
+  }
+
+  .md-ks-bar-wrap[data-empty="1"] .md-ks-bar {
+    opacity: 0.35;
+  }
+
+  .md-ks-bar-wrap:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* 三字母代码（拉丁）：按设计稿 10px；完整中文名在 sr-only 里。 */
+  .md-ks-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--md-fg-muted);
+  }
+
+  /* 基线与读数行（设计板 `.s9-base-line` + 一行 `.s9-label`）：基线距柱底 4px、
+     读数行距基线 6px。两端是频段范围，中间是图例（行动色文字档）。 */
+  .md-ks-axis {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-start: 4px;
+    padding-block-start: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--md-orange) 35%, transparent);
+  }
+
+  .md-ks-legend {
+    text-align: center;
+    color: var(--md-accent-ink);
+  }
+
+  .md-ks-actions {
+    display: flex;
+    margin-block-start: 10px;
+  }
+
+  /* ---------- 今日开台 ---------- */
+  /* 复用 `.md-onair` 的类名（e2e 与 landing 动画都认它），行内是设计板 `.s9-task-row`：
+     指示灯 + 任务 → 右对齐的短注 → 20px 方盒里的 14px 箭头。短注靠 `margin-left: auto` 推到右边，
+     不用网格列：状态灯标签的宽度随文案变（待发射 / 已完成 / 随时可做），列宽不该跟着跳。 */
+  .md-onair {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-onair > li::after {
+    content: none;
+  }
+
+  .md-onair-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 0;
+    padding: 9px 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--md-border);
+    font-size: var(--md-text-sm);
+    color: var(--md-fg);
+    transition: transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-onair > li:last-child .md-onair-row {
+    border-bottom: 0;
+  }
+
+  /* 悬停只右移 3px（设计板 `.s9-home .s9-task-row:hover`），不加底色、箭头也不单独位移。 */
+  @media (hover: hover) {
+    .md-onair-row:hover {
+      transform: translateX(3px);
+    }
+  }
+
+  .md-onair-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-onair-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-onair-meta {
+    margin-left: auto;
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+    color: var(--md-fg-muted);
+  }
+
+  .md-onair-go {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    color: var(--md-fg-muted);
+  }
+
+  .md-onair-go svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ---------- 学习记录 ---------- */
+  .md-home-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-block-end: 10px;
+  }
+
+  .md-home-count-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 设计板里标签是行内 `span`、坐在 15px 行高的行盒里，所以标签行实占 23.25px，
+     数字再另起一行。这里把这一行的高度写死成同一个数，间距才对得上。 */
+  .md-home-count-item > .md-label {
+    line-height: 23.25px;
+  }
+
+  .md-home-count {
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-wf-wrap {
+    margin-block-start: 0;
+  }
+
+  .md-wf-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-block-start: 6px;
+  }
+
+  .md-wf-legend i {
+    display: inline-block;
+    width: 12px;
+    height: 8px;
+  }
+
+  /* 图例六格：空 → 蓝 → 绿 → 金 → 橙 → 红，与热力格 `data-level="0".."5"` 一一对应
+     （`waterfall.rs` 按 core 的 `INTENSITY_MAX` 生成六格；第五档红 = 「当天做得特别多」）。 */
+  .md-wf-legend i[data-level="0"] {
+    background-color: var(--md-surface-2);
+  }
+
+  .md-wf-legend i[data-level="1"] {
+    background-color: var(--md-lit-1);
+  }
+
+  .md-wf-legend i[data-level="2"] {
+    background-color: var(--md-lit-2);
+  }
+
+  .md-wf-legend i[data-level="3"] {
+    background-color: var(--md-gold);
+  }
+
+  .md-wf-legend i[data-level="4"] {
+    background-color: var(--md-orange);
+  }
+
+  .md-wf-legend i[data-level="5"] {
+    background-color: var(--md-danger);
+  }
+
+  /* ---------- 活动热力图（`ModernHeatStrip`，首页瀑布） ---------- */
+  .md-heat-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .md-heat-strip-row {
+    display: flex;
+    gap: 2px;
+  }
+
+  .md-heat-strip-cell {
+    flex: 1;
+    min-width: 0;
+    height: 9px;
+    /* 设计板的格子只有 1px 圆角（9px 高的小格，4px 会把它削成药丸）；阶梯里没有这一档，
+       用 `xs` 的四分之一表达，随阶梯一起缩放。 */
+    border-radius: calc(var(--md-r-xs) / 4);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-heat-strip-cell[data-level="1"] {
+    background-color: var(--md-lit-1);
+  }
+
+  .md-heat-strip-cell[data-level="2"] {
+    background-color: var(--md-lit-2);
+  }
+
+  .md-heat-strip-cell[data-level="3"] {
+    background-color: var(--md-lit-3);
+  }
+
+  .md-heat-strip-cell[data-level="4"] {
+    background-color: var(--md-orange);
+  }
+
+  .md-heat-strip-cell[data-level="5"] {
+    background-color: var(--md-danger);
+  }
+
+  /* ---------- 实时传播 ---------- */
+  .md-home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .md-home-sect-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+
+  /* 设计板 `.s9-section-head .s9-h`：展示字 17px / 900 / -0.02em。 */
+  .md-home-sect-title {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  /* 右侧注记是无衬线 12px（`.s9-note`），不是等宽小字。 */
+  .md-home-sect-note {
+    margin-inline-start: auto;
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* 读数卡：整卡是链接，悬停只提亮描边（设计板的读数卡不可点，没有位移）。
+     描边每 3 秒轮到下一张变橙（设计板 `data-live-on`），纯 CSS 的负相位循环，
+     悬停 / 键盘聚焦时让位给蓝描边。 */
+  .md-metric-card {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    animation: md-live-peak 9s linear infinite;
+    transition: border-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-metric-card:nth-child(2) {
+    --live-phase: -267ms;
+    animation-delay: 3s;
+  }
+
+  .md-metric-card:nth-child(3) {
+    --live-phase: -533ms;
+    animation-delay: 6s;
+  }
+
+  .md-metric-card:hover,
+  .md-metric-card:focus-visible {
+    animation: none;
+    border-color: var(--md-blue);
+  }
+
+  @keyframes md-live-peak {
+    0%,
+    33.3% {
+      border-color: var(--md-orange);
+    }
+    36%,
+    100% {
+      border-color: var(--md-border);
+    }
+  }
+
+  .md-metric-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* 数值与上下各隔 6px（`.s9-num` 的 `margin: 6px 0`），行高沿用首页的 1.55。 */
+  .md-metric-card-value {
+    margin-block: 6px;
+    font-family: var(--md-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-metric-card-skel {
+    display: block;
+    width: 3ch;
+    height: 20px;
+  }
+
+  .md-metric-card-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 96px;
+  }
+
+  /* 波形：纯合成层的 `scaleY` 行波（不写 height），每根的相位由内联 `--i` 与卡片序号错开，
+     动画一开始就是一整条流动的波形。滚出视口由 `data-pause-offscreen` 暂停。 */
+  .md-metric-card-bars i {
+    flex: 1;
+    min-width: 0;
+    border-top: 1px solid var(--md-green);
+    background: linear-gradient(to top, var(--md-bar-bottom), var(--md-bar-top));
+    transform-origin: bottom;
+    animation: md-live-wave 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--live-phase, 0ms) - var(--i, 0) * 2400ms / 7);
+  }
+
+  @keyframes md-live-wave {
+    0%,
+    100% {
+      transform: scaleY(0.92);
+    }
+    25% {
+      transform: scaleY(1.03);
+    }
+    50% {
+      transform: scaleY(0.96);
+    }
+    75% {
+      transform: scaleY(1.06);
+    }
+  }
+
+  /* ---------- 快速入口 ---------- */
+  .md-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 900px) {
+    .md-bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* 设计板的磁贴是 `<button>`：浏览器默认 `text-align: center`，所以编号 / 标题 / 说明
+     三行是居中的，只有右下的图标贴左。这里照样居中（`<a>` 不带这条默认，要显式写）。 */
+  .md-quick-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 92px;
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    text-align: center;
+    transition:
+      transform var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  /* 悬停一律转蓝描边，含带橙描边的那一块（设计板 `.s9-home .s9-bento-cell:hover` 的优先级更高）。 */
+  @media (hover: hover) {
+    .md-quick-cell:hover {
+      transform: translateX(3px);
+      border-color: var(--md-blue);
+    }
+  }
+
+  .md-quick-cell:focus-visible {
+    border-color: var(--md-blue);
+  }
+
+  .md-quick-accent {
+    border-color: var(--md-orange);
+  }
+
+  @media (min-width: 900px) {
+    .md-quick-wide {
+      grid-column: span 2;
+    }
+  }
+
+  .md-quick-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-quick-note {
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  /* 右下的 20px 方盒图标（设计板 `.s9-glyph`）：行动色，贴左，被 `margin-top: auto` 推到卡底。 */
+  .md-quick-go {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    align-self: flex-start;
+    width: 20px;
+    height: 20px;
+    margin-block-start: auto;
+    color: var(--md-orange);
+  }
+
+  .md-quick-go svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ---------- 收尾 ---------- */
+  .md-home-closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-start: 0;
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 1px solid var(--md-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--md-fg);
+    overflow: visible;
+  }
+
+  /* `08-motion.css` 给所有直接子级的 `.md-closing` 专门加了 64px 章节距；
+     首页的收尾是「一条分隔线」，只取页面 18px 的块距。 */
+  #route-content .md-page > .md-closing.md-home-closing {
+    margin-block-start: 0;
+  }
+
+  .md-home-closing .md-closing-copy {
+    gap: 0;
+  }
+
+  .md-home-closing .md-closing-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.55;
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 900px) {
+    .md-home-hero .md-shell {
+      padding-block-start: 14px;
+    }
+
+    .md-home-hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .md-home-title {
+      font-size: 28px;
+    }
+
+    .md-home-rule {
+      margin-block-start: 10px;
+    }
+
+    .md-home-page {
+      gap: 12px;
+      padding-block-start: 12px;
+    }
+
+    .md-home-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    /* 设计板 `.s9-cols` 在 900 以下整体收成单列（读数卡也是），列距同面板栅格。 */
+    .md-metric-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+  }
+
+  @media (width < 640px) {
+    /* 设计板移动档：面板与读数卡的内距 14 → 10。 */
+    .md-home-panel-body,
+    .md-metric-card {
+      padding: 10px;
+    }
+
+    /* 页尾与页脚分隔线之间的留白：桌面 40 + 64 两层叠起来还合适，
+       手机上会空出近 100px。页面这一层收 40 → 24，页脚的外边距在组件里收档。 */
+    .md-home-page {
+      padding-block-end: 24px;
+    }
+
+    .md-home-sect-note {
+      margin-inline-start: 0;
+      width: 100%;
+    }
+
+    .md-home-art {
+      height: 130px;
+      min-height: 130px;
+    }
+
+    .md-home-art svg {
+      width: 100%;
+      height: 100%;
+      max-width: 420px;
+    }
+
+    .md-home-cta {
+      gap: 10px;
+    }
+
+    .md-home-key {
+      display: none;
+    }
+  }
+}
+
+/* 设计稿在手机上保留 130px 的主视觉（`docs/design/s9` 的窄屏板）。
+   `08-motion.css` 的「窄屏隐藏插画」写在层外，层内规则压不住，这里同样写在层外，
+   靠双类名提权，只影响首页这一块。 */
+@media (width < 640px) {
+  .md-hero-art.md-home-art {
+    display: grid;
+  }
+}
+
+/* 首页的位移与指针阻尼在「减少动态效果」下直接落位。 */
+@media (prefers-reduced-motion: reduce) {
+  .md-smeter-needle,
+  .md-quick-cell,
+  .md-metric-card,
+  .md-onair-row,
+  .md-ks-bar {
+    transition: none;
+  }
+
+  /* 读数卡的描边轮播与波形是无限循环，减少动态下直接静止。 */
+  .md-metric-card,
+  .md-metric-card-bars i {
+    animation: none;
+  }
+}
+
+/* `08-motion.css` 给 `.md-page > .md-closing` 的 64px 章节距写在层外；
+   首页收尾只取页面 18px 的块距，这条同样必须在层外、用更长的选择器压住。 */
+#route-content .md-page > .md-closing.md-home-closing {
+  margin-block-start: 0;
+}
+
+/* 首屏首行刷新键的图标尺寸：源码按规范写 24 网格（`size-6`，`check-ui` 守着），
+   30px 紧凑档里要收到 16px。必须写在层外 —— `.size-6` 住在 `@layer utilities`，
+   components 层的同权重声明压不过它（同 `10-narrow.css` 的 `animate-spin`）。
+   加载中的 spinner 也走这条：切态时图标不跳尺寸。 */
+html[data-ui-style="modern"] .md-home-picker-refresh svg {
+  width: 16px;
+  height: 16px;
 }

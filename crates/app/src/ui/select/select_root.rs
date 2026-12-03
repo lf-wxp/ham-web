@@ -66,6 +66,11 @@ pub fn Select(
   title: Option<TextValue>,
   #[prop(optional, into)] id: Option<String>,
   #[prop(optional, into)] class: String,
+  /// 弹层面板的额外类名（改宽度 / 内边距等，与 [`super::super::popover::panel_class`] 合并）。
+  /// 触发器宽度 = 面板默认宽度，富文本选项（徽章 / 两行文字）在窄触发器的下拉里
+  /// 需要比触发器更宽的面板，由调用方按场景传，不改共享默认值。
+  #[prop(optional, into)]
+  panel_class: String,
   children: ChildrenFn,
 ) -> impl IntoView {
   // 空串一律当作「未设置」：`aria-label=""` 会被读屏当成空名称，`id=""` 也是无效值 ——
@@ -127,22 +132,51 @@ pub fn Select(
     }
   });
   // 面板挂上之后选项才进 DOM：此时把高亮放到当前选中项（没有选中项就不高亮，第一次 `↓` 落到第一行）。
+  // 面板与选项都由 `presence` 延后挂载，Effect 跑到这一拍 DOM 未必齐：以前先无条件
+  // 把 `primed` 标成「已定位」，查询失败后这次打开就再也不补 —— 表现为「第一次打开
+  // 没有键盘高亮，后面打开才有」。现在延后一帧查，且只有列表里真的有选项（DOM 已齐）
+  // 才标记：没有选中项是正常情形（不高亮），选项还没进 DOM 才是「还没到时候」。
   Effect::new(move |_| {
     if !open.get() || !mounted.get() {
       return;
     }
     let epoch = ctx.reprime.get();
     // 订阅 `list_ref`：节点挂上时重跑一次，而不是在它还是 `None` 的那一拍就放弃。
-    let Some(list) = list_ref.get() else {
+    let Some(_list) = list_ref.get() else {
       return;
     };
     if primed.get_value() == Some(epoch) {
       return;
     }
-    primed.set_value(Some(epoch));
-    if let Ok(Some(selected)) = list.query_selector(r#"[role="option"][aria-selected="true"]"#) {
-      active.set(Some(selected.id()));
-    }
+    set_timeout(
+      move || {
+        // 回调可能排在面板卸载之后，或用户快速关开：不复活旧高亮。
+        if open.try_get_untracked() != Some(true) {
+          return;
+        }
+        let Some(list) = list_ref.try_get_untracked().flatten() else {
+          return;
+        };
+        if !matches!(list.query_selector(r#"[role="option"]"#), Ok(Some(_))) {
+          return;
+        }
+        primed.set_value(Some(epoch));
+        let Ok(Some(selected)) = list.query_selector(r#"[role="option"][aria-selected="true"]"#)
+        else {
+          return;
+        };
+        // 0ms 的空档里用户可能已经按过方向键：当前高亮还指着一行真实存在的选项时不覆盖，
+        // 只有没高亮、或高亮行已被重建掉（`reprime` 的场景）才落到选中项上。
+        let stale = active.with_untracked(|a| {
+          a.as_ref()
+            .is_none_or(|id| crate::util::document().get_element_by_id(id).is_none())
+        });
+        if stale {
+          active.try_set(Some(selected.id()));
+        }
+      },
+      std::time::Duration::from_millis(0),
+    );
   });
   // 高亮行必须跟着键盘一起滚进可视区：面板有最大高（像素风 `max-h-96`、现代风 264px）、面板内又有一层 `overflow-y-auto`，
   // 选项多（DXCC / 年份…）时方向键移到了看不见的行上，用户看到的就是「按了没反应」。
@@ -345,7 +379,7 @@ pub fn Select(
                 inert=inert
                 aria-hidden=hidden
                 style=move || panel_style.get()
-                class=popover::panel_base()
+                class=popover::panel_class(&panel_class)
               >
                 <div
                   role="listbox"

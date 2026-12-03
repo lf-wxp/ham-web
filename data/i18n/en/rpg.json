@@ -95,7 +95,6 @@
     "one": "{} quest left",
     "other": "{} quests left"
   },
-  "rpg.quest-review-done": "No QRM due",
   "rpg.quest-stage": "Move along the route",
   "rpg.reward-xp": "+{} XP",
   "rpg.done-tag": "Done",

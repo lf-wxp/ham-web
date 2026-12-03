@@ -60,19 +60,10 @@ test.describe("现代风断点", () => {
     // 808 属于「平板紧凑档」：导航已经回顶栏（768 起），但完整 6 项要 900 才放得下。
     expect(await navListVisible(page), "808px 应有顶栏导航").toBe(true);
 
-    // 关键回归：`.md-bento` / `.md-modules` 曾同时有「视口 900」与「容器 760」两套阈值，
+    // 关键回归：`.md-bento` 曾同时有「视口 900」与「容器 760」两套阈值，
     // 容器宽 = 视口 − 2×24，于是 808px 就变成三列（卡片内容宽只剩 129px），
     // 而导航这一刻还是手机态的 dock —— 一屏里两套布局语言。
-    expect(await gridColumns(page, ".md-bento"), "808px 的行动卡必须与导航态同步为单列").toBe(1);
-
-    // 模块区在 640–899 是**有意的横向滑动轨道**（`interaction.css` 的
-    // `.md-modules.md-track`：display flex + 每张 78% 宽），不是三列网格。
-    // 这里断言的正是「它没有退回网格」——两者混用会出现「能滑又能排两行」的怪状态。
-    const modulesDisplay = await page.evaluate(() => {
-      const el = document.querySelector(".md-modules");
-      return el ? getComputedStyle(el).display : null;
-    });
-    expect(modulesDisplay, "640–899 的模块区应为可横滑轨道").toBe("flex");
+    expect(await gridColumns(page, ".md-bento"), "808px 的快速入口应是两列").toBe(2);
 
     // 紧凑档的前提是「顶栏放得下」，否则隐藏一项换来的只是溢出。
     const navOverflow = await page.evaluate(() => {
@@ -99,7 +90,11 @@ test.describe("现代风断点", () => {
     await open(page, "/");
 
     await expect(page.locator('.md-nav-list a[href="/log"]')).toBeVisible();
-    expect(await gridColumns(page, ".md-bento")).toBe(3);
+    // 第二块跨两列，按「首行有几个孩子」会数成 2；这里直接数网格轨道。
+    const cols = await page
+      .locator(".md-bento")
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    expect(cols, "900px 的快速入口应是三列").toBe(3);
   });
 
   test("390px 考试页：底栏按钮不被 dock 覆盖", async ({ page }) => {

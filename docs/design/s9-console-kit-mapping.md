@@ -103,7 +103,7 @@
 
 ### 5.3 安全区与热区
 
-设计板 `--safe-*` 四方向 `env(safe-area-inset-*)` 是**示范容器写法**；产品落地按 `docs/ui/pixel.md §4` 的 `PageHeader` / `StickyPanel` 口径，不硬编码状态栏高度。热区口径（桌面 ≥24px、移动主要操作控件 ≥44px、密集数据格登记例外）是设计板的验收约束，产品以 `docs/engineering/testing.md` 的 e2e 断言为准。
+设计板 `--safe-*` 四方向 `env(safe-area-inset-*)` 是**示范容器写法**；产品落地按 `docs/ui/pixel.md §4` 的 `PageHeader` / `StickyPanel` 口径，不硬编码状态栏高度。热区口径（主要控件 ≥24px、控件高度全局统一不增高、密集数据格登记例外）是设计板的验收约束，产品以 `docs/engineering/testing.md` 的 e2e 断言为准。
 
 ### 5.4 页面签名
 
@@ -264,20 +264,20 @@
 | M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` | ◐ | 图表柱 |
 | M11 数据显示与仪器 | `F.formula` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.knob` | `ui::Knob`（现代风渲染同参数 `ui::Slider`） | ✅ | 调谐旋钮 |
-| M11 数据显示与仪器 | `F.meter` | `ui::Readout` / 像素 `pxl-meter-*` | ◐ | S 表读数 |
+| M11 数据显示与仪器 | `F.meter` | `kit_modern::SMeter` / `ui::Readout` | ◐ | 现代风模拟表盘 / 像素七段读数 |
 | M11 数据显示与仪器 | `F.progress` | `ui::Progress` | ✅ | 分格进度 |
 | M11 数据显示与仪器 | `F.qsl` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.readout` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
-| M11 数据显示与仪器 | `F.scope` | `kit_modern::ModernSpectrum` / `kit_modern::home::waterfall` | ◐ | 频谱与瀑布，产品有同语义部件，不搬 SVG |
+| M11 数据显示与仪器 | `F.scope` | — | ✕ | 设计板演示频谱画布，产品不搬 |
 | M11 数据显示与仪器 | `F.seven` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块 |
-| M11 数据显示与仪器 | `F.spectrum` | `kit_modern::ModernSpectrum` / `kit_modern::home::waterfall` | ◐ | 频谱与瀑布，产品有同语义部件，不搬 SVG |
+| M11 数据显示与仪器 | `F.spectrum` | `kit_modern::home::knowledge_spectrum` | ◐ | 10 分类柱；产品版带真实 S 值与专项练习链接 |
 | M11 数据显示与仪器 | `F.stat` | `ui::Stat` / `kit::stat_class()` | ✅ | 统计卡 |
 | M11 数据显示与仪器 | `F.table` | `ui::Table*` / `TableDensity` / `SortOrder` | ✅ | 两档密度、三态排序、空态 |
 | M11 数据显示与仪器 | `F.tile` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |
 | M11 数据显示与仪器 | `F.tileButton` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |
 | M11 数据显示与仪器 | `F.toolChart` | — | ✕ | 设计板演示图表，产品对应工具页图表但不复制实现 |
-| M11 数据显示与仪器 | `F.waterfall` | `kit_modern::ModernSpectrum` / `kit_modern::home::waterfall` | ◐ | 频谱与瀑布，产品有同语义部件，不搬 SVG |
+| M11 数据显示与仪器 | `F.waterfall` | `kit_modern::ModernHeatStrip` | ✅ | 列 = 时间、行 = 强度档的矩阵 |
 | M11 数据显示与仪器 | `F.wave` | — | ✕ | 设计板演示波形 |
 | M11 数据显示与仪器 | `F.workbenchChart` | — | ✕ | 设计板演示图表，产品对应工具页图表但不复制实现 |
 | M12 上传与文件 | `F.dropZone` | `ui::FileDropZone` | ✅ | 拖入区（`<label for>` + `sr-only` input） |

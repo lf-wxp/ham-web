@@ -245,38 +245,46 @@ test("站点页脚的底部让位按皮肤各算各的：像素风 4rem，现代
   expect((await readPadding()).pad, "现代风页脚要给底部 dock 让出 84px").toBeCloseTo(84, 1);
 });
 
-test("390 首页：插画退场，首屏能看到主行动与第一个内容入口", async ({ page }) => {
+test("390 首页：保留 130px 主视觉，且主行动与第一个内容入口都在首屏", async ({ page }) => {
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.locator(".md-hero-art")).toBeHidden();
+  // 设计稿在手机上保留一座小塔：不是整块退场，但也不能再占掉一整屏。
+  const art = page.locator(".md-hero-art.md-home-art");
+  await expect(art).toBeVisible();
+  const artHeight = await art.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(artHeight, "手机上的主视觉高度应压到 130px").toBeLessThanOrEqual(150);
+
   await expect(page.getByRole("link", { name: /开始练习/ }).first()).toBeVisible();
 
-  // 看的是**标题**的位置而不是 section 的盒子顶边：section 的上沿被章节线占着，
-  // 真正能被认出的入口是标题。780 = 844 视口减去底部 dock（约 64px）。
+  // 看的是**标题**的位置而不是 section 的盒子顶边：780 = 844 视口减去底部 dock（约 64px）。
   const top = await page
-    .locator("#main-content .md-page > section")
+    .locator("#main-content .md-home-panels-top section")
     .first()
     .locator("h2")
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   expect(top, "第一个内容入口的标题应露在 dock 之上").toBeLessThanOrEqual(780);
 });
 
-test("390 首页的模块入口是纵向列表（不再横向藏起 2/3）", async ({ page }) => {
+test("390 首页的快速入口是两列网格（不横向溢出）", async ({ page }) => {
   await seed(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const rail = page.locator(".md-modules");
-  await rail.scrollIntoViewIfNeeded();
-  const overflow = await rail.evaluate((el) => el.scrollWidth - el.clientWidth);
+  const grid = page.locator(".md-bento");
+  await grid.scrollIntoViewIfNeeded();
+  const overflow = await grid.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  // 标题写的是「纵向列表」：不只是不溢出，还要真的是竖着排（各模块卡的 top 依次递增）。
-  const tops = await rail.locator(".md-mod").evaluateAll((els) =>
+  const columns = await grid.evaluate(
+    (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+  );
+  expect(columns, "手机上应是两列").toBe(2);
+  // 两列：前两块同一行，第三块换行。
+  const tops = await grid.locator(".md-quick-cell").evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().top)),
   );
-  expect(tops.length, "应有至少两张模块卡").toBeGreaterThan(1);
-  expect(tops, "模块卡应纵向依次排开").toEqual([...tops].sort((a, b) => a - b));
-  expect(new Set(tops).size, "纵向列表里不应有两张卡在同一行").toBe(tops.length);
+  expect(tops.length).toBe(5);
+  expect(tops[0]).toBe(tops[1]);
+  expect(tops[2]).toBeGreaterThan(tops[0]);
 });

@@ -141,14 +141,15 @@
     animation: md-float-out var(--md-dur-fast) var(--md-ease-out) both;
   }
 
-  /* 选项行：36 高、悬停浅底、键盘高亮用 `data-active`、选中用 `data-state=checked` 左侧蓝轨 */
+  /* 选项行：单行 36 高、悬停浅底、键盘高亮用 `data-active`、选中用 `data-state=checked` 左侧蓝轨。
+     高度是下限不是定值：`ui::Select` 的选项允许富文本（徽章 / 两行文字，
+     题库版本选择器就是这么用的），定高会把第二行裁掉；单行选项靠 `min-height` 仍是 36。 */
   .md-option {
     position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding: 0 10px;
+    padding: 4px 10px;
     border: 0;
     border-radius: var(--md-r-sm);
     background: transparent;
@@ -413,7 +414,6 @@
   .md-switch[aria-checked="true"] .md-switch-thumb > i {
     background-color: var(--md-accent-fg);
   }
-
 }
 
 @layer components {
@@ -499,7 +499,6 @@
   .md-dialog-panel[data-state="closed"] {
     animation: md-dialog-out var(--md-dur) var(--md-ease) forwards;
   }
-
 }
 
 /* 下拉触发器里的箭头：`.md-input` 也用在触发器上，而图标组件带 `size-6`（24px）。
@@ -512,7 +511,7 @@
 
 @layer components {
   /* 正文里的行内链接（`kit::link_class()`）：行动色，悬停加深。
-     只管颜色 / 悬停 / 焦点环，**不碰盒模型** —— 列表里的一行是 `.md-link-row`。
+     只管颜色 / 悬停 / 焦点环，**不碰盒模型**。
      像素风的 `.pxl-link` 没有任何 CSS（链接样式来自全局 `a`）；现代风没有全局 `a` 规则，
      所以这些链接此前与正文完全一样 —— 看着根本不像能点。
      全站链接免下划线，可点性靠「行动色 + 悬停换色」表达。 */
@@ -531,7 +530,6 @@
     outline-offset: 2px;
   }
 }
-
 
 /* ============================================================
    窄屏练习 / 考试：题卡竖向密度

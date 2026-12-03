@@ -95,7 +95,6 @@
     "one": "Queda {} misión",
     "other": "Quedan {} misiones"
   },
-  "rpg.quest-review-done": "Ningún QRM pendiente",
   "rpg.quest-stage": "Avanza en la ruta",
   "rpg.reward-xp": "+{} XP",
   "rpg.done-tag": "Hecho",

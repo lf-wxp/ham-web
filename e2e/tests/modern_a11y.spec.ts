@@ -161,7 +161,7 @@ test.describe("橙色文字的对比度（浅色）", () => {
     // [路由, 选择器, 说明, 阈值]
     ["/reference", ".md-area-digit", "分区数字（17px 粗体）", 4.5],
     ["/reference", ".md-rst-key", "RST 的 R / S / T", 4.5],
-    ["/", ".md-display-gradient", "hero 第二行（36px+ 大字）", 3],
+    ["/", ".md-home-title em", "hero 强调词「操作证」（36px+ 大字）", 3],
   ] as const;
 
   for (const [route, selector, label, need] of cases) {

@@ -50,7 +50,9 @@
 .s9-sf-emblem { color: var(--gold-ink); }
 
 /* ---------- 触摸目标下限 ---------- */
-/* WCAG 2.5.8 要求命中区 ≥24px；视觉尺寸不变，只补最小盒 */
+/* WCAG 2.5.8 要求命中区 ≥24px；视觉尺寸不变，只补最小盒。
+   控件高度全局统一（spec.md §3.2）：移动端不把按钮 / 输入等控件增高，桌面与移动端同高，
+   触控目标由控件自身尺寸满足 ≥24px 下限即可，不追求 44pt。 */
 .s9-choice { min-height: 24px; }
 .s9-chip-x,
 .s9-dlg-close,
@@ -59,8 +61,7 @@
 .s9-pager-btn { min-width: 30px; min-height: 30px; }
 .s9-pk-cell { min-height: 30px; }
 #board[data-view='mobile'] .s9-pk-cell { height: 30px; }
-/* 审核修复：按钮 / Chip / 导航项统一补最小盒；44pt 只作用于移动预览的主要操作控件，
-   密集数据格（日历、色板、分页）仍按上表的 30px 口径，避免把表格撑散。 */
+/* 按钮 / Chip / 导航项统一补最小盒（桌面与移动端一致） */
 .s9-frame-brand,
 .s9-frame-nav button,
 .s9-frame-more-trigger,
@@ -71,46 +72,8 @@
 .s9-chip,
 .s9-btn { min-height: 32px; }
 .s9-answer-cell { min-height: 28px; }
-#board[data-view='mobile'] .s9-btn,
-#board[data-view='mobile'] .s9-chip,
-#board[data-view='mobile'] .s9-tool,
-#board[data-view='mobile'] .s9-input,
-#board[data-view='mobile'] .s9-frame-brand,
-#board[data-view='mobile'] .s9-frame-nav button,
-#board[data-view='mobile'] .s9-frame-more-trigger,
-#board[data-view='mobile'] .s9-pk-trigger,
-#board[data-view='mobile'] .s9-chip-x,
-#board[data-view='mobile'] .s9-dlg-close,
-#board[data-view='mobile'] .s9-answer-cell { min-height: 44px; }
-#board[data-view='mobile'] .s9-frame-gear,
-#board[data-view='mobile'] .s9-dlg-close { min-width: 44px; min-height: 44px; }
-/* 密集数据视图例外：热力格 / 日历格 / 色板这类格子按 ≥30px 口径，不套 44pt 操作控件下限 */
+/* 密集数据格（热力格 / 日历格 / 色板）按 ≥30px 口径，桌面与移动端一致 */
 #board[data-view='mobile'] .s9-heat-cell { min-height: 30px; }
-/* 主要操作控件（Chip / 选项 / 开关 / 列表行 / 输入框 / 搜索键 / dock）补到 44×44pt */
-#board[data-view='mobile'] .s9-chip,
-#board[data-view='mobile'] .s9-choice,
-#board[data-view='mobile'] .s9-switch,
-#board[data-view='mobile'] .s9-frame-search,
-#board[data-view='mobile'] .s9-phone-dock-item,
-#board[data-view='mobile'] .s9-cat-row,
-#board[data-view='mobile'] .s9-dir-item,
-#board[data-view='mobile'] .s9-dir-sub-item,
-#board[data-view='mobile'] .s9-fab-row,
-#board[data-view='mobile'] .s9-fab-sub-item,
-#board[data-view='mobile'] .s9-wb-anchor,
-#board[data-view='mobile'] .s9-slider,
-#board[data-view='mobile'] .s9-frame-more-close,
-#board[data-view='mobile'] .s9-key,
-#board[data-view='mobile'] .s9-pk-step button,
-#board[data-view='mobile'] .s9-btn--icon,
-#board[data-view='mobile'] .s9-chip-x,
-#board[data-view='mobile'] .s9-fab,
-#board[data-view='mobile'] .s9-fab-close { min-width: 44px; min-height: 44px; }
-/* 弹层有 scale(.985) 入场，输入框与关闭键多留 2px，缩放后仍 ≥44 */
-#board[data-view='mobile'] input { min-height: 46px; }
-#board[data-view='mobile'] .s9-dlg-close { width: 46px; height: 46px; }
-#board[data-view='mobile'] .s9-fab,
-#board[data-view='mobile'] .s9-fab-close { min-width: 46px; min-height: 46px; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; --dur-scan: 1ms; }

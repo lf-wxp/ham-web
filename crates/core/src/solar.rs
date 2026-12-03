@@ -138,6 +138,20 @@ pub fn condition_tone(condition: &str) -> &'static str {
   }
 }
 
+/// 一组波段条件里「当前最好的一条」：Good > Fair > 其余；同档取**靠前**的（低频更稳）。
+///
+/// 不能直接 `max_by_key`：并列时它返回**最后**一个元素，会让同档的高频波段顶掉低频。
+/// 这里反向遍历再取最大，并列时落到原顺序里最靠前的那条。
+#[must_use]
+pub fn best_band(bands: &[BandCondition]) -> Option<&BandCondition> {
+  let rank = |condition: &str| match condition_tone(condition) {
+    "good" => 2,
+    "warn" => 1,
+    _ => 0,
+  };
+  bands.iter().rev().max_by_key(|b| rank(&b.condition))
+}
+
 /// 根据 Kp 指数、太阳黑子数与太阳通量判断传播条件。
 ///
 /// 规则：Kp≥5 视为磁暴（差）；Kp≥4 视为地磁活跃（一般）；
@@ -211,6 +225,33 @@ mod tests {
     assert_eq!(condition_tone(""), "unknown");
     // 大小写敏感：HamQSL 的取值固定，宁可显示破折号也不猜。
     assert_eq!(condition_label_key("good"), None);
+  }
+
+  #[test]
+  fn best_band_prefers_the_better_tier_and_the_earlier_row_on_ties() {
+    let c = |band: &str, condition: &str| BandCondition {
+      band: band.into(),
+      time: "day".into(),
+      condition: condition.into(),
+    };
+    // 同为 Good：取靠前的 80m-40m，而不是 `max_by_key` 默认的最后一个。
+    let tie = [
+      c("80m-40m", "Good"),
+      c("30m-20m", "Good"),
+      c("17m-15m", "Fair"),
+    ];
+    assert_eq!(best_band(&tie).map(|b| b.band.as_str()), Some("80m-40m"));
+    // 档位更高的优先，哪怕排在后面。
+    let later = [
+      c("80m-40m", "Poor"),
+      c("30m-20m", "Fair"),
+      c("17m-15m", "Good"),
+    ];
+    assert_eq!(best_band(&later).map(|b| b.band.as_str()), Some("17m-15m"));
+    // 全是未知 / 差：仍取第一条，而不是空。
+    let none = [c("80m-40m", "Poor"), c("30m-20m", "Band Closed")];
+    assert_eq!(best_band(&none).map(|b| b.band.as_str()), Some("80m-40m"));
+    assert_eq!(best_band(&[]), None);
   }
 
   #[test]

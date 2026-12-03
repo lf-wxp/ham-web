@@ -59,6 +59,12 @@ pub fn PixelHomePage() -> impl IntoView {
   });
 
   let guard = move |e: web_sys::MouseEvent| {
+    if checking.get_untracked() {
+      // 可用性还在查：只拦下跳转，不弹「不可用」—— 结果随即就到，
+      // 这个空档里弹提示反而是错误结论（与现代首页 `kit_modern/home/mod.rs` 同一套）。
+      e.prevent_default();
+      return;
+    }
     if !available.get_untracked() || version.with_untracked(Option::is_none) {
       e.prevent_default();
       warn_text.set(tf(

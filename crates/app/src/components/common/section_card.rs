@@ -41,7 +41,7 @@ pub fn SectionCard(
   };
   // 标题栏右侧的 meta：现代风是等宽小字（设计板 `s9-panel-meta`），像素风沿用原来的说明字。
   let meta_class = if modern {
-    "md-card-meta"
+    "md-card-meta md-label"
   } else {
     "ml-auto font-sans text-xs normal-case text-muted-foreground"
   };

@@ -1,135 +1,71 @@
-//! 今日开台清单：每日挑战 / 错题复习 / 推进关卡，三条「频道」。
+//! 今日开台：每日挑战 / 错题复习 / 推进关卡三条「频道」。
 //!
-//! 替换原来的滚动专题带（`md-ticker`）：那条带子是纯装饰、不可点、对读屏隐藏，
-//! 占的却是一屏里最贵的位置。首页要回答的第一件事是「现在做什么」，
-//! 这里改成三行可点清单，数据与像素版 `quest_board` 同源（本地存档，进入页面读一次）。
+//! 设计稿把这一块画成一张带标题栏的面板（`今日开台 / 三件事`），三行是面板里的
+//! 紧凑清单：状态灯 + 任务 + 右侧短注 + 箭头（行本身见 [`OnAirRow`]）。
+//! 数据与像素首页 `quest_board` 同源（本地存档，进页面读一次）。
 
-use ham_web_core::daily_challenge::{DailyResults, current_streak, longest_streak};
-use ham_web_core::rpg::{XP_PER_CHALLENGE, XP_PER_CORRECT};
+use ham_web_core::daily_challenge::{CHALLENGE_COUNT, DailyResults};
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::rpg::load_stars;
+use crate::kit_modern::LedKind;
 use crate::study;
 use crate::util::{local_today, now_ms, storage};
 
-use super::onair_row::{OnAirRow, OnAirState};
+use super::onair_row::OnAirRow;
 
 #[component]
 pub(super) fn OnAir() -> impl IntoView {
   let today = local_today();
   let results = storage::get_json::<DailyResults>("daily-challenge").unwrap_or_default();
-  let daily = results.days.get(&today).copied();
-  let streak = current_streak(&results.days, &today);
-  let best = longest_streak(&results.days);
+  let daily_done = results.days.contains_key(&today);
   let due = study::load_book().due_count(now_ms());
-  let stars = load_stars().total();
+  let review_done = due == 0;
 
-  // 没完成的任务数：每日挑战没做、有到期错题各算一项；「推进关卡」永远可做，不计入。
-  let left = usize::from(daily.is_none()) + usize::from(due > 0);
-  // 状态先落到变量：`view!` 的属性位置不接 `if … {}` 表达式（宏会在花括号处断句）。
-  let daily_state = if daily.is_some() {
-    OnAirState::Done
-  } else {
-    OnAirState::Todo
-  };
-  let review_state = if due > 0 {
-    OnAirState::Todo
-  } else {
-    OnAirState::Done
-  };
+  let stars = crate::rpg::load_stars().total();
 
-  let daily_hint = Signal::derive(move || {
-    let base = match daily {
-      Some(r) => tf(
-        "home.completed-today",
-        &[&r.correct.to_string(), &r.total.to_string()],
-      ),
-      None => t("home.a-daily-timed-10"),
-    };
-    if streak > 0 {
-      format!(
-        "{base} · {}",
-        tp(
-          "home.days-in-a-row",
-          streak,
-          &[&streak.to_string(), &best.to_string()]
-        )
-      )
+  // 灯色就是状态：已完成 = 蓝（RX），待办 = 橙（TX），随时可做 = 紫（INFO）。
+  // 文案一律在 `move ||` 里现算：切语言时这几行要跟着变。
+  let state_of = move |done: bool| {
+    if done {
+      t("rpg.done-tag")
     } else {
-      base
+      t("home.onair-state-todo")
     }
-  });
+  };
+  let kind_of = |done: bool| if done { LedKind::Rx } else { LedKind::Tx };
 
   view! {
-    <section aria-labelledby="home-onair-title">
-      <div class="md-sect-head">
-        <h2 id="home-onair-title" class="md-h2">
-          {move || t("home.onair-title")}
-        </h2>
-        <span class="md-sect-note">
-          {move || {
-            if left == 0 {
-              t("home.onair-all-done")
-            } else {
-              tp("home.onair-left", left, &[&left.to_string()])
-            }
-          }}
-        </span>
-      </div>
-
-      // 用 `<ol>` 而不是 `<ul>`：这里三条是「今天按顺序做完」的清单，编号有意义。
+    <SectionCard
+      title=Signal::derive(move || t("home.onair-panel"))
+      meta=ViewFn::from(move || t("home.onair-checklist"))
+    >
       <ol class="md-onair">
         <OnAirRow
-          channel="01"
           href="/daily-challenge"
+          kind=kind_of(daily_done)
+          state=Signal::derive(move || state_of(daily_done))
           title=Signal::derive(move || t("learning.daily-challenge"))
-          hint=daily_hint
-          meta=Signal::derive(move || tf("rpg.reward-xp", &[&XP_PER_CHALLENGE.to_string()]))
-          state_label=Signal::derive(move || {
-            if daily.is_some() {
-              t("home.onair-state-done")
-            } else {
-              t("home.onair-state-todo")
-            }
+          meta=Signal::derive(move || {
+            tp("common.questions", CHALLENGE_COUNT, &[&CHALLENGE_COUNT.to_string()])
           })
-          state=daily_state
         />
         <OnAirRow
-          channel="02"
           href="/battle?mode=revenge"
+          kind=kind_of(review_done)
+          state=Signal::derive(move || state_of(review_done))
           title=Signal::derive(move || t("rpg.revenge-all"))
-          hint=Signal::derive(move || {
-            if due > 0 {
-              tp("rpg.quest-review-count", due, &[&due.to_string()])
-            } else {
-              t("rpg.quest-review-done")
-            }
-          })
-          meta=Signal::derive(move || {
-            tf("rpg.reward-per-answer", &[&XP_PER_CORRECT.to_string()])
-          })
-          state_label=Signal::derive(move || {
-            if due > 0 {
-              t("home.onair-state-todo")
-            } else {
-              t("home.onair-state-done")
-            }
-          })
-          state=review_state
+          meta=Signal::derive(move || tf("radio.entry-count", &[&due.to_string()]))
         />
         <OnAirRow
-          channel="03"
           href="/map"
+          kind=LedKind::Info
+          state=Signal::derive(move || t("home.onair-state-open"))
           title=Signal::derive(move || t("rpg.quest-stage"))
-          hint=Signal::derive(move || tp("rpg.quest-stage-hint", stars, &[&stars.to_string()]))
-          meta=Signal::derive(move || {
-            tf("rpg.reward-per-answer", &[&XP_PER_CORRECT.to_string()])
-          })
-          state_label=Signal::derive(move || t("home.onair-state-open"))
-          state=OnAirState::Open
+          meta=Signal::derive(move || tf("home.stars-count", &[&stars.to_string()]))
         />
       </ol>
-    </section>
+    </SectionCard>
   }
 }

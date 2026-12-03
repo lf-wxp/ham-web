@@ -20,7 +20,7 @@
 //! | [`Input`] | `<input>`（text / search / password / email / tel / url；日期与时间见下两行） | 支持前缀、后缀、一键清除、回车回调 |
 //! | [`NumberField`] | `<input type="number">` | 数值录入 + 可选加减步进；负数 / 要保留半截输入时用 `kind=NumberKind::Decimal` |
 //! | [`Textarea`] | `<textarea>` | 支持随内容自动增高 |
-//! | [`Select`] + [`SelectItem`] / [`SelectGroup`] | `<select>`（选项需富文本展示时） | 弹层式单选，对应 Radix Select（选项带图标 / 徽章时用，目前只有题库版本选择器）。**全站唯一的下拉引擎**（键盘 / 焦点 / ARIA / 箭头动画都在这里） |
+//! | [`Select`] + [`SelectItem`] / [`SelectGroup`] | `<select>`（选项需富文本展示时） | 弹层式单选，对应 Radix Select（选项带徽章 / 两行文字时用，目前只有题库版本选择器）。**全站唯一的下拉引擎**（键盘 / 焦点 / ARIA / 箭头动画都在这里） |
 //! | [`SimpleSelect`] | `<select>`（选项固定的筛选器） | `Select` 的数据式封装（传 `Vec` 或 `Signal<Vec<SelectOption>>`），自己没有交互逻辑；选项只是文字时用它（语言切换也是） |
 //! | [`DatePicker`] | `<input type="date">` | 弹层日历，样式同 [`Select`] |
 //! | [`TimePicker`] | `<input type="time">` | 弹层双列（时 / 分），样式同 [`Select`] |

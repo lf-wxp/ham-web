@@ -84,60 +84,6 @@ test("按压有涟漪（控件）且 600ms 后自清理", async ({ page }) => {
   await expect(ping).toHaveCount(0, { timeout: 2_000 });
 });
 
-test("平板宽度下模块卡是可拖拽轨道：拖动与方向键都能滚动", async ({ page }) => {
-  await seed(page, "modern");
-  // 640–899 才是甲板；<640 回退纵向列表（发现性优先：横向滑动会把 2/3 的入口藏在屏幕外），
-  // 那条由 `layout_consistency.spec.ts` 守着。
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/");
-
-  // 首页的模块甲板同样可能在入场浮现里（下移再上浮），没落位时量的坐标按下去已经偏了。
-  await settleReveal(page);
-  const rail = page.locator(".md-modules.md-track");
-  await expect(rail).toBeVisible();
-  const overflow = await rail.evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(overflow, "轨道在窄屏应该溢出，否则拖动没有意义").toBeGreaterThan(0);
-
-  // 落点交给 `hover()`：自己算坐标时，慢机上页面还在长高（实时传播面板从骨架变成读数），
-  // 按下会落到轨道外面，整个拖动静默失效。
-  const size = await rail.evaluate((el) => ({ w: el.clientWidth, h: el.clientHeight }));
-  await rail.hover({ position: { x: size.w - 24, y: size.h / 2 } });
-  const box = await rail.boundingBox();
-  if (!box) throw new Error("轨道不可见");
-  const y = box.y + box.height / 2;
-  await page.mouse.down();
-  await page.mouse.move(box.x + 24, y, { steps: 12 });
-  await page.mouse.up();
-
-  const afterDrag = await rail.evaluate((el) => el.scrollLeft);
-  expect(afterDrag, "拖动后应向右滚动").toBeGreaterThan(0);
-  // 拖拽结束时的那次 click 必须被吞掉，否则「想看第二张」会变成「点进第一张」。
-  expect(new URL(page.url()).pathname).toBe("/");
-
-  await rail.focus();
-  await page.keyboard.press("Home");
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(0);
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-});
-
-// 回归：`pointerdown` 就捕获指针会把 click 目标改写成轨道本身，轨道里的链接点不开。
-test("平板宽度下鼠标单击轨道内的模块链接能正常跳转", async ({ page }) => {
-  await seed(page, "modern");
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/");
-  const rail = page.locator(".md-modules.md-track");
-  await rail.scrollIntoViewIfNeeded();
-  await expect(rail).toBeVisible();
-  expect(await rail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
-
-  const link = rail.locator("a.md-mod-title").first();
-  const href = await link.getAttribute("href");
-  expect(href).toBeTruthy();
-  await link.click();
-  await expect.poll(() => new URL(page.url()).pathname).toBe(href);
-});
-
 test("窄屏首页不产生整页横滚（轨道是滚动容器，不算溢出）", async ({ page }) => {
   await seed(page, "modern");
   for (const width of [320, 390]) {

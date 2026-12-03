@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **555** 个类，分 157 组。
+共 **657** 个类，分 168 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -21,7 +21,6 @@
 | `md-battle` | `md-battle-stage`(1) |
 | `md-bento` | `md-bento`(6) |
 | `md-bookmark` | `md-bookmark-foot`(1) · `md-bookmark-list`(1) |
-| `md-bracket` | `md-bracket`(4) |
 | `md-brand` | `md-brand`(2) · `md-brand-mark`(1) · `md-brand-text`(1) |
 | `md-btn` | `md-btn`(10) · `md-btn-accent`(7) · `md-btn-danger`(2) · `md-btn-ghost`(2) · `md-btn-group`(6) · `md-fab`(7) · `md-btn-icon`(2) · `md-btn-lg`(2) · `md-btn-line`(2) · `md-btn-quiet`(4) · `md-btn-sm`(3) · `md-btn-text`(2) · `md-btn-wrap`(2) · `md-btn-xs`(2) |
 | `md-tx-lamp` | `md-tx-lamp`(3) |
@@ -46,9 +45,9 @@
 | `md-danger` | `md-danger-text`(1) |
 | `md-delta` | `md-delta-down`(1) · `md-delta-flat`(1) · `md-delta-list`(1) · `md-delta-name`(1) · `md-delta-row`(4) · `md-delta-up`(1) |
 | `md-dex` | `md-dex-due`(1) · `md-dex-label`(1) · `md-dex-progress`(1) · `md-dex-progress-head`(1) · `md-dex-stat`(1) · `md-dex-stats`(1) · `md-dex-value`(1) |
-| `md-dial` | `md-dial`(2) · `md-dial-arc`(2) · `md-dial-center`(1) · `md-dial-needle`(3) · `md-dial-sm`(4) · `md-dial-tick`(4) · `md-dial-value`(3) |
+| `md-dial` | `md-dial`(2) · `md-dial-arc`(2) · `md-dial-needle`(3) · `md-dial-tick`(4) |
 | `md-dialog` | `md-dialog-close`(3) · `md-dialog-desc`(1) · `md-dialog-foot`(2) · `md-dialog-head`(2) · `md-dialog-panel`(1) · `md-dialog-title`(1) · `md-dialog-veil`(1) |
-| `md-display` | `md-display`(3) · `md-display-gradient`(3) |
+| `md-display` | `md-display`(3) |
 | `md-dock` | `md-dock`(7) · `md-dock-item`(5) |
 | `md-dot` | `md-dot`(1) · `md-dot-answered`(1) · `md-dot-badge`(1) · `md-dot-current`(1) · `md-dot-flag`(1) · `md-dot-right`(1) · `md-dot-wrong`(1) |
 | `md-drawer` | `md-drawer-fab`(5) |
@@ -58,7 +57,6 @@
 | `md-err` | `md-error`(1) · `md-error-body`(1) · `md-error-detail`(1) · `md-error-icon`(1) · `md-error-title`(1) |
 | `md-empty` | `md-empty`(1) · `md-empty-card`(1) · `md-empty-mark`(1) · `md-empty-note`(1) · `md-empty-plain`(1) · `md-empty-title`(1) |
 | `md-exam` | `md-exam`(12) |
-| `md-feature` | `md-feature`(6) · `md-feature-accent`(8) · `md-feature-foot`(1) · `md-feature-ink`(1) · `md-feature-kicker`(1) · `md-feature-quiet`(2) · `md-feature-title`(1) · `md-feature-value`(1) |
 | `md-feedback` | `md-feedback`(1) |
 | `md-field` | `md-field`(3) · `md-field-error`(3) · `md-field-extra`(1) · `md-field-hint`(1) · `md-field-head`(1) · `md-field-label`(2) · `md-field-required`(1) |
 | `md-formula` | `md-formula`(1) |
@@ -72,23 +70,26 @@
 | `md-h2` | `md-h2`(5) |
 | `md-hairline` | `md-hairline`(1) |
 | `md-heat` | `md-heat`(2) · `md-heat-cell`(7) · `md-heat-cells`(1) · `md-heat-head`(2) · `md-heat-row`(2) · `md-heat-rowlabel`(1) · `md-heat-tick`(1) · `md-heat-total`(1) |
-| `md-hero` | `md-hero-art`(11) · `md-hero-band`(3) · `md-hero-copy`(5) · `md-hero-disc`(3) · `md-hero-grid`(4) · `md-hero-stat`(5) · `md-hero-stat-divider`(2) |
+| `md-heat-strip` | `md-heat-strip`(1) · `md-heat-strip-cell`(11) · `md-heat-strip-row`(4) |
+| `md-hero` | `md-hero-art`(11) · `md-hero-band`(3) |
+| `md-home` | `md-home-art`(7) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-leds`(1) · `md-home-note`(1) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-trust`(1) |
 | `md-icon` | `md-icon-btn`(7) · `md-icon-btn-xs`(4) |
 | `md-input` | `md-input`(21) · `md-input-addon`(2) · `md-input-clear`(6) · `md-input-grid`(2) · `md-input-group`(5) · `md-input-sm`(2) · `md-input-wrap`(4) |
 | `md-slider` | `md-slider`(2) · `md-slider-rail`(2) · `md-slider-fill`(2) · `md-slider-ticks`(3) · `md-slider-bubble`(2) |
 | `md-kbd` | `md-kbd`(1) · `md-kbd-list`(1) · `md-kbd-row`(1) |
 | `md-keys` | `md-keys`(2) |
-| `md-led` | `md-led`(5) |
+| `md-ks` | `md-ks`(2) · `md-ks-actions`(1) · `md-ks-axis`(1) · `md-ks-bar`(5) · `md-ks-bar-wrap`(4) · `md-ks-chart`(1) · `md-ks-label`(1) · `md-ks-legend`(1) |
+| `md-label` | `md-label`(1) |
+| `md-led` | `md-led`(5) · `md-led-dot`(4) · `md-led-label`(1) · `md-led-row`(1) |
 | `md-lede` | `md-lede`(2) |
 | `md-legend` | `md-legend`(2) |
-| `md-link` | `md-link`(7) · `md-link-dot`(1) · `md-link-inline`(2) · `md-link-list`(1) · `md-link-more`(4) · `md-link-row`(5) |
-| `md-live` | `md-live`(1) · `md-live-band`(4) · `md-live-band-bar`(1) · `md-live-band-name`(1) · `md-live-band-state`(1) · `md-live-belt`(2) · `md-live-failed`(1) · `md-live-failed-actions`(1) · `md-live-level`(4) · `md-live-level-text`(1) · `md-live-metric`(1) · `md-live-metric-label`(1) · `md-live-metric-skel`(1) · `md-live-metric-value`(1) · `md-live-metrics`(2) · `md-live-source`(2) |
+| `md-link` | `md-link`(7) · `md-link-inline`(2) |
+| `md-live` | `md-live-failed`(1) · `md-live-failed-actions`(1) |
 | `md-map` | `md-map-summary`(1) |
 | `md-mark` | `md-mark`(1) · `md-mark-right`(1) · `md-mark-wrong`(1) |
 | `md-menu` | `md-menu-body`(1) · `md-menu-chips`(1) · `md-menu-count`(1) · `md-menu-cols`(1) · `md-menu-grid`(3) · `md-menu-input`(7) · `md-menu-item`(7) · `md-menu-panel`(1) · `md-menu-search`(8) · `md-menu-section`(2) · `md-menu-head`(1) · `md-menu-title`(1) · `md-menu-meta`(1) · `md-menu-key`(2) · `md-menu-close`(3) · `md-menu-foot`(2) · `md-menu-note`(1) · `md-menu-path`(1) · `md-menu-name`(2) · `md-menu-flag`(1) |
+| `md-metric` | `md-metric-card`(4) · `md-metric-card-bars`(2) · `md-metric-card-head`(1) · `md-metric-card-skel`(1) · `md-metric-card-value`(1) · `md-metric-grid`(2) |
 | `md-mistake` | `md-mistake-cause`(1) · `md-mistake-foot`(1) · `md-mistake-level`(3) · `md-mistake-mine`(2) · `md-mistake-remove`(2) · `md-mistake-row`(1) · `md-mistake-stats`(6) · `md-mistake-topic`(1) |
-| `md-mod` | `md-mod`(7) · `md-mod-blue`(1) · `md-mod-green`(1) · `md-mod-head`(1) · `md-mod-index`(1) · `md-mod-title`(1) |
-| `md-modules` | `md-modules`(5) |
 | `md-mon` | `md-mon`(7) · `md-mon-hit`(2) · `md-mon-idle`(2) · `md-mon-svg`(1) |
 | `md-mono` | `md-mono`(4) |
 | `md-monster` | `md-monster`(1) · `md-monster-body`(1) · `md-monster-foot`(1) · `md-monster-list`(2) · `md-monster-meta`(1) · `md-monster-q`(1) · `md-monster-top`(1) |
@@ -101,7 +102,7 @@
 | `md-frame-more-trigger` | `md-frame-more-trigger`(4) · `md-frame-more-chevron`(2) |
 | `md-nav` | `md-nav`(2) · `md-nav-actions`(1) · `md-nav-compact-hide`(1) · `md-nav-inner`(1) · `md-nav-link`(3) · `md-nav-list`(2) |
 | `md-next` | `md-next-float`(3) · `md-next-quest`(2) · `md-next-quest-actions`(1) · `md-next-quest-body`(1) · `md-next-quest-desc`(1) · `md-next-quest-label`(1) · `md-next-quest-meta`(1) · `md-next-quest-title`(1) |
-| `md-onair` | `md-onair`(4) · `md-onair-ch`(2) · `md-onair-go`(2) · `md-onair-hint`(2) · `md-onair-main`(1) · `md-onair-meta`(2) · `md-onair-row`(8) · `md-onair-state`(1) · `md-onair-title`(1) |
+| `md-onair` | `md-onair`(4) · `md-onair-go`(2) · `md-onair-meta`(2) · `md-onair-row`(8) · `md-onair-title`(1) |
 | `md-opt` | `md-opt`(8) · `md-opt-input`(1) · `md-opt-right`(3) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
 | `md-option` | `md-option`(11) · `md-option-group`(1) · `md-time-opt`(6) |
 | `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-copy`(1) · `md-page-head-row`(2) |
@@ -115,6 +116,7 @@
 | `md-popover` | `md-popover`(2) |
 | `md-practice` | `md-practice`(9) · `md-practice-head`(1) |
 | `md-q` | `md-q`(14) · `md-q-row`(4) · `md-q-row-answer`(1) · `md-q-row-block`(1) · `md-q-row-chosen`(2) · `md-q-row-code`(1) · `md-q-row-dot`(1) · `md-q-row-head`(1) · `md-q-row-id`(1) · `md-q-row-img`(1) · `md-q-row-meta`(1) · `md-q-row-opts`(3) · `md-q-row-refs`(4) · `md-q-row-tag`(1) · `md-q-row-tag-multi`(1) · `md-q-row-tags`(1) · `md-q-row-text`(1) |
+| `md-quick` | `md-quick-accent`(2) · `md-quick-cell`(3) · `md-quick-go`(2) · `md-quick-note`(1) · `md-quick-title`(1) · `md-quick-wide`(1) |
 | `md-quiz` | `md-quiz`(4) · `md-quiz-bar`(1) · `md-quiz-bar-main`(1) · `md-quiz-foot`(2) · `md-quiz-head`(1) · `md-quiz-key`(4) · `md-quiz-list`(1) · `md-quiz-mark`(3) · `md-quiz-num`(2) · `md-quiz-opt`(10) · `md-quiz-options`(3) · `md-quiz-panel`(3) · `md-quiz-q`(2) · `md-quiz-score`(2) · `md-quiz-score-label`(1) · `md-quiz-sub`(1) · `md-quiz-summary`(2) · `md-quiz-tag`(1) · `md-quiz-text`(1) · `md-quiz-title`(1) · `md-quiz-verdict`(4) |
 | `md-radio` | `md-radio`(1) · `md-radio-dot`(1) |
 | `md-rail` | `md-rail`(2) · `md-rail-btn`(6) · `md-rail-left`(1) · `md-rail-right`(1) |
@@ -127,7 +129,6 @@
 | `md-score` | `md-score`(1) · `md-score-fail`(1) · `md-score-pass`(1) · `md-score-value`(1) |
 | `md-scroll` | `md-scroll-progress`(3) · `md-scrollbar`(2) · `md-scrollbar-thumb`(3) |
 | `md-search` | `md-search-key`(1) · `md-search-list`(1) · `md-search-row`(2) · `md-search-text`(3) |
-| `md-sect` | `md-sect-head`(1) · `md-sect-note`(1) |
 | `md-section` | `md-section-title`(2) |
 | `md-select` | `md-select`(3) · `md-select-sm`(2) |
 | `md-setting` | `md-settings-body`(1) · `md-settings-group`(1) · `md-settings-row`(1) · `md-settings-chips`(1) · `md-settings-sheet`(4) · `md-setting-row`(1) · `md-setting-row-stack`(1) · `md-setting-title`(1) |
@@ -139,13 +140,14 @@
 | `md-skel` | `md-skel`(2) · `md-skel-block`(1) · `md-skel-fill`(1) · `md-skel-card`(1) · `md-skel-line`(1) · `md-skel-option`(1) · `md-skel-page`(1) · `md-skel-rows`(1) |
 | `md-sm` | `md-sm`(1) |
 | `md-spectrum` | `md-spectrum`(3) |
+| `md-smeter` | `md-smeter`(2) · `md-smeter-arc`(1) · `md-smeter-label`(1) · `md-smeter-label-pass`(1) · `md-smeter-needle`(5) · `md-smeter-note`(1) · `md-smeter-panel`(1) · `md-smeter-pass`(1) · `md-smeter-readout`(1) · `md-smeter-tick`(1) · `md-smeter-value`(1) |
 | `md-spotlight` | `md-spotlight`(3) |
 | `md-stage` | `md-stage`(5) · `md-stage-body`(1) · `md-stage-item`(1) · `md-stage-list`(2) · `md-stage-lock`(1) · `md-stage-mark`(5) · `md-stage-meta`(1) · `md-stage-name`(1) · `md-stage-num`(1) · `md-stage-stars`(1) |
 | `md-star` | `md-star-off`(2) · `md-star-on`(2) |
 | `md-stat` | `md-stat`(2) · `md-stat-label`(3) · `md-stat-list`(1) · `md-stat-row`(3) · `md-stat-text`(1) · `md-stat-value`(2) |
 | `md-step` | `md-step`(2) · `md-step-btn`(10) · `md-step-name`(1) · `md-step-no`(1) · `md-step-group`(4) · `md-step-group-input`(2) · `md-step-icon`(2) |
 | `md-steps` | `md-steps`(1) |
-| `md-strip` | `md-strip`(3) · `md-strip-flat`(1) · `md-strip-item`(3) · `md-strip-label`(1) · `md-strip-link`(2) · `md-strip-value`(1) |
+| `md-strip` | `md-strip`(3) · `md-strip-item`(3) · `md-strip-label`(1) · `md-strip-value`(1) |
 | `md-switch` | `md-switch`(6) · `md-switch-thumb`(2) |
 | `md-tab` | `md-tab`(5) |
 | `md-table` | `md-table`(26) · `md-table-compact`(3) · `md-table-loose`(3) · `md-table-scroll`(2) · `md-table-sort`(4) |
@@ -162,14 +164,12 @@
 | `md-toast` | `md-toast`(11) · `md-toast-close`(3) · `md-toast-count`(1) · `md-toast-dwell`(3) · `md-toast-icon`(3) · `md-toast-mark`(4) · `md-toast-mark-glyph`(1) · `md-toast-text`(1) |
 | `md-tools` | `md-tools-aside`(2) · `md-tools-grid`(2) · `md-tools-index`(1) |
 | `md-tower` | `md-tower-glow`(1) |
-| `md-track` | `md-track`(12) · `md-tracking`(2) |
-| `md-trust` | `md-trust`(1) |
 | `md-verdict` | `md-verdict`(3) · `md-verdict-right`(1) · `md-verdict-wrong`(1) |
 | `md-vs` | `md-vs`(1) |
 | `md-warn` | `md-warn`(1) |
 | `md-wave` | `md-wave`(5) |
 | `md-weak` | `md-weak-tag`(1) |
-| `md-wf` | `md-wf`(1) · `md-wf-cell`(8) · `md-wf-col`(3) · `md-wf-day`(2) · `md-wf-empty`(1) · `md-wf-head`(1) · `md-wf-title`(2) · `md-wf-total`(1) · `md-wf-wrap`(1) |
+| `md-wf` | `md-wf-empty`(1) · `md-wf-legend`(7) · `md-wf-wrap`(1) |
 | `md-x` | `md-x`(1) · `md-x-body`(2) · `md-x-body-plain`(1) · `md-x-head`(1) · `md-x-inner`(2) · `md-x-panel`(4) · `md-x-title`(3) · `md-x-toggle`(3) |
 
 ## 约定
@@ -178,5 +178,5 @@
 - 标 ⚠️ 的类只出现在 CSS 里、源码没引用：清理时优先看这一类。
 - 组件归属：`md-btn*`→`ui::button`；`md-field*`→`ui::Field`；`md-check*`→`ui::Checkbox`/`ui::RadioGroupItem`；
   `md-switch*`→`ui::Switch`；`md-popover`/`md-option*`→`ui::popover`；`md-dialog-*`→`ui::Dialog`（`kit_modern::ModernDialog` 是它的薄封装）；`md-sheet*`→`ui::Sheet`；
-  `md-palette-backdrop`→`kit_modern::ModernCommand`；`md-table*`→`ui::Table`；`md-link`→`kit::link_class()`（行内文字链接）；`md-link-row`→首页入口列表的一行（`kit_modern::home::module_grid`），两者**不是同一个组件**；
+  `md-palette-backdrop`→`kit_modern::ModernCommand`；`md-table*`→`ui::Table`；`md-link`→`kit::link_class()`（行内文字链接）；
   `md-check-row`→`kit::check_row_class()`。

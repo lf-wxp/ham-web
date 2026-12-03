@@ -90,6 +90,18 @@ html[data-ui-style="modern"] {
   --md-green-ink: #0a6a4e;
   --md-green-fg: #ffffff;
 
+  /* 数据图形的取色（设计板 `--bar-*` / `--blue-flash` / `--green-lv2` / `--gold-lv3`）：
+     首页的知识频谱柱、实时波形柱、学习瀑布共用。浅色底上柱子用去饱和的灰蓝，
+     不直接取 `--md-blue`（整排实心蓝会盖过页面唯一的行动色）。 */
+  --md-bar-top: #93a9d0;
+  --md-bar-bottom: rgba(147, 169, 208, 0.16);
+  --md-bar-edge: #7d97c4;
+  --md-lit-1: rgba(47, 91, 216, 0.22);
+  --md-lit-2: rgba(15, 122, 90, 0.38);
+  --md-lit-3: rgba(168, 118, 10, 0.55);
+  /* 面板顶沿的 1px 内高光（设计板 `--inset-hi`）：只在深色底上有，浅色底上会压成一条白线。 */
+  --md-inset-hi: transparent;
+
   /* 「反差面」：两套明暗都保持与页面底色相反的对比。 */
   --md-contrast-bg: #141922;
   --md-contrast-fg: #f7f9fc;
@@ -392,6 +404,14 @@ html[data-ui-style="modern"].dark {
   --md-violet-ink: #b79dff;
   --md-green-ink: #7fe3a8;
   --md-green-fg: #08130c;
+
+  --md-bar-top: var(--md-blue);
+  --md-bar-bottom: rgba(111, 140, 255, 0.12);
+  --md-bar-edge: var(--md-blue);
+  --md-lit-1: rgba(111, 140, 255, 0.35);
+  --md-lit-2: rgba(53, 227, 159, 0.55);
+  --md-lit-3: rgba(255, 207, 107, 0.75);
+  --md-inset-hi: rgba(255, 255, 255, 0.04);
 
   --md-contrast-bg: #121724;
   --md-contrast-fg: #eef1f8;

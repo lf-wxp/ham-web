@@ -90,7 +90,7 @@ pub fn panel_base() -> &'static str {
 /// 下一帧量到真实高度再落位 —— 否则会先闪一下「贴左上的大面板」，
 /// 日历 / 时间面板再次打开时也会先闪一下上次的位置。
 ///
-/// 现代风返回 `None`：面板仍是 `absolute` + CSS 定位，不写 `style` 属性（连空属性也不留）。
+/// 现代风返回水平夹取后的 `left`（见 [`use_modern_horizontal_clamp`]），不写 `top`。
 pub fn use_anchored_panel(
   open: RwSignal<bool>,
   trigger: NodeRef<html::Button>,
@@ -98,9 +98,10 @@ pub fn use_anchored_panel(
   // 面板宽度是否跟触发器一致（下拉 `true`；日历 / 时间面板自带固定宽度用 `false`）。
   match_trigger_width: bool,
 ) -> Signal<Option<String>> {
-  // 现代风的下拉仍是 `absolute` + CSS 定位，写内联 `left/top` 会把版式弄乱。
+  // 现代风的面板是 `absolute`（相对触发器外层），垂直方向交给 CSS；只有比触发器宽、
+  // 贴着右边缘会伸出视口的面板才需要夹一下水平位置。
   if crate::kit::is_modern_at_mount() {
-    return Signal::derive(|| None);
+    return use_modern_horizontal_clamp(open, trigger, panel);
   }
   let style = RwSignal::new(String::from("left:-9999px;top:0"));
   let measure = move || {
@@ -176,6 +177,95 @@ pub fn use_anchored_panel(
   });
 
   Signal::derive(move || Some(style.get()))
+}
+
+/// 现代风面板的水平夹取。
+///
+/// 面板是 `absolute`（相对触发器的 `div.relative` 外层），垂直方向仍交给 CSS
+/// （`top-full mt-2`），这里只解决「比触发器宽的面板贴着右边缘时被视口裁掉」：
+/// 题库版本选择器的展开面板固定 `15rem`，手机上触发器可能已经贴近右侧。
+/// 复用 [`ham_web_core::panel_place`] 的「右侧不够向左收」规则（与像素风同一份算术，
+/// 带单测）；不越界时不写任何内联样式（连空属性也不留）。
+fn use_modern_horizontal_clamp(
+  open: RwSignal<bool>,
+  trigger: NodeRef<html::Button>,
+  panel: NodeRef<html::Div>,
+) -> Signal<Option<String>> {
+  let style = RwSignal::new(None::<String>);
+  let measure = move || {
+    let (Some(t), Some(p)) = (trigger.get_untracked(), panel.get_untracked()) else {
+      return;
+    };
+    // `left` 是相对**定位祖先**写的：面板是 `absolute`，参照物是 `offsetParent`，
+    // 不一定是 DOM 父节点（中间隔着 `presence` 的包装层时两者就差一层）。
+    // 取不到（`position: fixed` / 元素不可见）时退回 DOM 父节点。
+    let Some(parent) = p.offset_parent().or_else(|| p.parent_element()) else {
+      return;
+    };
+    let a = t.get_bounding_client_rect();
+    let r = p.get_bounding_client_rect();
+    let vw = crate::util::document()
+      .document_element()
+      .map_or(0.0, |el| f64::from(el.client_width()));
+    let vh = crate::util::window()
+      .inner_height()
+      .ok()
+      .and_then(|v| v.as_f64())
+      .unwrap_or(0.0);
+    // 只取 `place` 的水平结果；垂直位置仍由 CSS 决定。
+    let placed = ham_web_core::panel_place::place(
+      ham_web_core::panel_place::Rect {
+        left: a.left(),
+        top: a.top(),
+        width: a.width(),
+        height: a.height(),
+      },
+      r.width(),
+      r.height(),
+      vw,
+      vh,
+    );
+    let parent_left = parent.get_bounding_client_rect().left();
+    // 面板默认与触发器左缘对齐（`left: 0` 落在定位祖先里的位置就是触发器的左缘），
+    // 与这个自然位置相差不到半像素就不写内联样式。
+    let natural = a.left() - parent_left;
+    let offset = placed.left - parent_left;
+    style.set(((offset - natural).abs() >= 0.5).then(|| format!("left:{offset:.0}px")));
+  };
+
+  // 视口宽度变化会改变可容纳的空间（位置相对触发器，页面滚动不用重算）。
+  // 只在面板打开期间监听：页面里每个 `Select` 都会走到这里，没打开过的不该白挂一个全局监听。
+  let resize = StoredValue::new(None::<WindowListenerHandle>);
+  let detach = move || {
+    if let Some(handle) = resize.try_update_value(Option::take).flatten() {
+      handle.remove();
+    }
+  };
+
+  Effect::new(move |_| {
+    if !open.get() {
+      style.set(None);
+      detach();
+      return;
+    }
+    if resize.with_value(Option::is_none) {
+      resize.set_value(Some(window_event_listener(leptos::ev::resize, move |_| {
+        measure()
+      })));
+    }
+    // 面板由 `presence` 延后挂载。订阅 NodeRef，挂载那一拍立刻量一次：
+    // 只靠 `setTimeout(0)` 猜时机会抢跑（面板还没进 DOM，measure 直接 return），
+    // 结果「第一次打开没有夹取、后面打开才夹取」。入场动画首帧尺寸未必稳定，
+    // 下一拍再量一次兜底，两次写的是同一个值，不会有可见跳动。
+    if panel.get().is_none() {
+      return;
+    }
+    measure();
+    set_timeout(measure, std::time::Duration::from_millis(0));
+  });
+  on_cleanup(detach);
+
+  Signal::derive(move || style.get())
 }
 
 /// 弹层内单个可选项的类名（与 [`crate::ui::SelectItem`] 逐字一致）：`.pxl-item`，

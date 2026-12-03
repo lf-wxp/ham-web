@@ -1,56 +1,42 @@
-//! 学习记录：四个读数 + 最近 7 天的信号瀑布，合成一个章节。
+//! 学习记录：两个关键读数 + 最近 28 天的信号瀑布，合成一张面板。
 //!
-//! 读数条原来紧跟首屏，进首页第一眼是「报表」；现在它退到行动清单之后，
-//! 与自己的可视化（瀑布）放在同一章里 —— 「我今天做了什么」比「我累计多少」更该先看到。
+//! 设计稿把「已答题数 / 连续天数」放在面板左上，下面是瀑布。只留两个读数是有意的：
+//! 这一块回答「我积累了多少、有没有坚持」，正确率和经验已经在别处出现；
+//! 四个数字并排会把它变回报表。
 
 use leptos::prelude::*;
 
-use crate::i18n::t;
+use crate::components::common::SectionCard;
+use crate::i18n::{t, tf};
 
-use super::stat::ModernStatValue;
 use super::waterfall::Waterfall;
 
 #[component]
 pub(super) fn Record() -> impl IntoView {
   let stats = crate::study::load_stats();
   let answered = stats.total.answered;
-  let accuracy = (answered > 0).then(|| stats.total.correct * 100 / answered);
-  let profile = crate::rpg::load_profile();
-  let streak = profile.streak as usize;
-  let xp = profile.xp as usize;
+  let streak = crate::rpg::load_profile().streak;
 
   view! {
-    <section aria-labelledby="home-record-title">
-      <h2 id="home-record-title" class="md-h2">
-        {move || t("home.record-title")}
-      </h2>
-
-      // 这一条横线是本节的内部刻度（章节顶部已经有一条墨线），所以去掉自己的上边线。
-      <div class="md-strip md-strip-flat">
-        <div class="md-strip-item">
-          <ModernStatValue value=Signal::stored(Some(answered as usize)) />
-          <span class="md-strip-label">{move || t("home.answered")}</span>
+    <SectionCard
+      title=Signal::derive(move || t("home.record-panel"))
+      meta=ViewFn::from(move || t("home.record-kicker"))
+    >
+      <div class="md-home-panel-body">
+        <div class="md-home-counts">
+          <div class="md-home-count-item">
+            <span class="md-label">{move || t("home.answered")}</span>
+            <span class="md-home-count">{answered.to_string()}</span>
+          </div>
+          <div class="md-home-count-item">
+            <span class="md-label">{move || t("home.streak-days-label")}</span>
+            <span class="md-home-count">
+              {move || tf("home.streak-value", &[&streak.to_string()])}
+            </span>
+          </div>
         </div>
-        <div class="md-strip-item">
-          <ModernStatValue value=Signal::stored(accuracy.map(|p| p as usize)) suffix="%" />
-          <span class="md-strip-label">{move || t("learning.accuracy")}</span>
-        </div>
-        <div class="md-strip-item">
-          <ModernStatValue value=Signal::stored(Some(streak)) />
-          <span class="md-strip-label">{move || t("home.streak-days-label")}</span>
-        </div>
-        <div class="md-strip-item">
-          <ModernStatValue value=Signal::stored(Some(xp)) />
-          <span class="md-strip-label">{move || t("rpg.exp-label")}</span>
-        </div>
+        <Waterfall />
       </div>
-
-      <a class="md-strip-link" href="/progress">
-        {move || t("shell.progress")}
-        <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::ArrowRight class="size-4" />
-      </a>
-
-      <Waterfall />
-    </section>
+    </SectionCard>
   }
 }

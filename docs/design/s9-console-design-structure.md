@@ -253,7 +253,7 @@ docs/design/
 | `F.pkPop` / `F.selectPop` | Select / Popover 组装 | 40px 触发器 + 6px 间隙面板 | `data-open`；`aria-expanded` | `pk-toggle` `pk-opt` | M05, M06, M07 |
 | `F.pkTrigger` / `F.pkPanel` / `F.pkGroup` / `F.pkOpt` / `F.pkOpts` | 触发器、面板、分组与选项 | 面板 `min-width:200px` / `max-height:264px` / `--r3` / `--surface-2` / `--shadow-pop-sm`；选项 36px | `data-checked='1'` 行动色文字 + SVG-mask 勾；`data-active='1'` 键盘游标蓝描边；`disabled` | ↑↓ / Home / End / Enter / Esc / Tab | M07, M15 |
 | `F.pkCalendar` / `F.pkCalBar` / `F.pkCalGrid` / `F.pkCell` / `F.pkYearGrid` / `F.pkYearCell` | 42 格日历与年份视图 | 26px 格 `--r1`；`data-view` 切日期 / 年份 | `aria-pressed` + 完整日期 `aria-label`；`data-on` 选中 | `pk-day` `pk-year-pick` `pk-year-view` `pk-month` `pk-decade` | M07 |
-| `F.pkClock` / `F.pkClockItem` / `F.pkNavBtn` / `F.pkStep` / `F.pkStepBtn` | 时间双列、步进输入 | 双列滚动；步进 24px 起、移动 44px | `data-on`；`aria-label` 减少 / 增加 | `pk-time` `pk-step` | M06, M07 |
+| `F.pkClock` / `F.pkClockItem` / `F.pkNavBtn` / `F.pkStep` / `F.pkStepBtn` | 时间双列、步进输入 | 双列滚动；步进 24px 起（移动端不增高） | `data-on`；`aria-label` 减少 / 增加 | `pk-time` `pk-step` | M06, M07 |
 | `S9.pkMount` / `S9.pkPlace` / `S9.pkLayerSweep` | 挂 `body`、按 rect 定位、清孤儿 | `position:fixed`、`--z-popover:90`、四角 `--r3`、上翻并 clamp 到视口 | 滚动 / resize 重定位；切板与打印前清栈 | 由 `pk-toggle` 触发 | M15 |
 
 ### 3.10 M10 导航 / 目录 / FAB
@@ -270,7 +270,7 @@ docs/design/
 | `F.table` | 表格 | 12px / 无竖线；两档密度 `data-density` = standard(8/12) / compact(5/8) | 排序 `data-sort` 三态 + `aria-sort`；`data-selected='1'` 蓝左条；hover 行高亮 | `kit-sort` `kit-density` `kit-row` | M04, M05 |
 | `F.readout` / `F.tile` / `F.tileButton` / `F.stat` / `F.formula` | 只读读数、Stat 卡、公式 | `--r3` 卡 / `--surface-2` 底 / 等宽墨色（不染行动色） | 只读态不进焦点链 | 部分 `tileButton` 可点朗读 | M04 |
 | `F.progress` / `F.bars` / `F.waterfall` / `F.spectrum` / `F.scope` / `F.wave` / `F.meter` | 进度、频谱、瀑布、示波、S 表 | 频谱柱 `--bar-top/bottom/edge`；示波屏 `--screen-bg` + `--screen-grid`；热力 11 档 `--scale-*` | `data-state='now'` 闪烁；`data-pick='1'` 橙描边；`data-lv` 色阶；离屏暂停 | `due-pick` `heat-pick` `row-pick` `tool-chart` | M01, M04 |
-| `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；答题卡 8 列 / 28px（移动 5 列 / 44px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` | `tune` `exam-cell` `q-book` | M04, M07 |
+| `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；答题卡 8 列 / 28px（移动 5 列 / 28px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` | `tune` `exam-cell` `q-book` | M04, M07 |
 | `F.toolChart` / `F.workbenchChart` | 工具页专属图表 | SVG 320×160，参数与主图联动 | `data-chart` 换型（Smith / 方向图 / 瀑布） | `tool-param` `wb-param` `wb-chart` | M01, M04 |
 
 ### 3.12 M12 上传与文件
@@ -336,7 +336,7 @@ docs/design/
 - 间距阶梯：`--sp-1..6` = **4 / 8 / 12 / 16 / 20 / 24px**，所有间距取 4px 倍数；卡片内边距 14px、画布 24px、区块 `gap:18px`。
 - 圆角阶梯：`--r1..5` = **4 / 6 / 8 / 10 / 14px**；弹层四角 `--r3`、卡片 `--r4`、手机壳 26px、七段屏 `--r2`。
 - 控件高：`--ctl-h:40px`（输入 / 按钮 / 触发器）、`--ctl-h-sm:30px`（Chip / 工具钮 / 分页）；`.s9-btn--xs` 32px。
-- 命中区：桌面主要控件 ≥32px（下限 24px）；移动预览主要操作控件 ≥44px（弹层缩放多留 2px）；密集数据格按规范 `docs/design/s9-console-design-spec.md §6.7` 登记例外 ≥30px。
+- 命中区：主要控件 ≥32px（下限 24px），桌面与移动端一致（控件高度全局统一、移动端不增高，见 `docs/design/s9-console-design-spec.md §3.2`）；密集数据格按规范 `docs/design/s9-console-design-spec.md §6.7` 登记例外 ≥30px。
 - 图标：`--ico:20px`、1.8px 描边 / 24 网格；按钮内联图标 `.s9-ico-inline` 14px；指示灯 8px 属另一类。
 
 ### 4.3 配色
@@ -459,7 +459,7 @@ docs/design/
 - **状态完整**：每个可交互组件至少覆盖 hover / active / focus-visible / disabled / selected（或 on）/ loading（若适用）/ error（若适用）。
 - **交互单一入口**：组件只声明 `data-act`，不内联 `onclick`、不直接改 `S9.state`。
 - **无障碍**：`aria-*` 齐全，图标按钮有 `aria-label`，表单 `for`/`id` 配对，静置态 axe（WCAG 2.1 AA）`violations = 0`。
-- **响应式**：360 / 390 / 480 三档 × 198 板零横向溢出；主要操作控件 ≥44px；中文文本无 <12px。
+- **响应式**：360 / 390 / 480 三档 × 198 板零横向溢出；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；中文文本无 <12px。
 - **降级**：离屏循环动画 `paused`，`data-reduce` / `data-anim='off'` / `@media print` 生效。
 - **回归命令**：`find docs/design/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check`；规范 `docs/design/s9-console-design-spec.md §9` 一键自检（已改为按装配顺序聚合 341 个物理文件：16 CSS + 325 JS）；`cargo make readme-check`、`cargo make check-structure`（完整门禁 `cargo make check`）。
 

@@ -91,7 +91,17 @@
   不要拿 `-ink` 当描边、也不要拿基色当文字 —— 两者在浅色下差着一档对比度。
 - 新增一个状态色时，在 `tokens.css` 的浅 / 深两个块里同时声明，并把它加进
   `e2e/tests/modern_a11y.spec.ts` 的「状态色 token 的对比度」（它直接量 token 对页面四个真实底面的对比度，浅深各一遍）。
-- 品牌橙的实心面（焦点卡的 `--md-accent-face-*`）是明暗共用的有意字面值，在行尾写 `/* color-ok: 理由 */`。
+- 必须是明暗共用的有意字面值（如品牌橙的实心面）时，在行尾写 `/* color-ok: 理由 */`。
+
+#### 数据图形的取色（柱 / 瀑布格 / 面板高光）
+
+首页的知识频谱柱、实时波形柱、学习瀑布共用三组 token（取自设计板的 `--bar-*` / `--*-lv*` / `--inset-hi`），不要在组件里再写一遍渐变：
+
+| token | 用法 | 浅色 | 深色 |
+|---|---|---|---|
+| `--md-bar-top` / `-bottom` / `-edge` | 柱体渐变（自下而上 `bottom → top`）与顶沿 1px | 去饱和灰蓝 `#93a9d0` 系 | `--md-blue` / 蓝 12% / `--md-blue` |
+| `--md-lit-1` / `-2` / `-3` | 瀑布格的蓝 / 绿 / 金三档半透明（4、5 档直接用 `--md-orange` / `--md-danger`） | 22% / 38% / 55% | 35% / 55% / 75% |
+| `--md-inset-hi` | 面板顶沿的 1px 内高光 | 透明（浅底上会压成白线） | 白 4% |
 
 #### 跨皮肤工具类的三档映射（`@theme inline` 的三种修法）
 
@@ -120,7 +130,7 @@
 | `--md-font-mono` | IBM Plex Mono | 频率、呼号、坐标、代码 |
 
 正文**不压负字距**（中文会糊）。展示层的字距按类写在各规则里，不是一个统一区间：页头标题 `.md-article-title` 为 0，
-`.md-display` 为 `-0.01em`，大号读数与序号收得更紧（`.md-strip-value` `-0.045em`、`.md-mod-index` `-0.06em`）。
+`.md-display` 为 `-0.01em`，大号读数收得更紧（`.md-strip-value` `-0.045em`）。
 新增展示类先对照同类现有规则取值，别凭印象。
 
 **中文展示字是分片的**：`Noto Sans SC Display`（900）按 `unicode-range` 切成 `fonts-cjk.css` 里的若干片，第 0 片只含展示层实际用到的汉字
@@ -330,7 +340,6 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-btn` + `.md-btn-accent / -line / -quiet / -ghost / -text / -danger` | 六种变体；实心（accent）**一屏只给一个主行动**；动作按钮默认**不带**右箭头（窄屏会撑宽；设计板要箭头的主操作传 `arrow=true`，自带图标的自动隐藏），主按钮可加 7px `md-tx-lamp` TX 灯（`tx`） |
 | `.md-btn-sm`（30）/ `.md-btn-xs`（32）/ `.md-btn-lg`（48）/ `.md-btn-icon`（40 正方） | 尺寸档 |
 | `.md-link` | 正文行内链接（行动色 + 悬停加深，**不下划线**；全站 `a` 免下划线，见 `style/input.css`），由 `kit::link_class()` 换装 |
-| `.md-link-row` | 首页入口列表（`.md-link-list`）里的一行：`flex` + 36px 高 + `margin-inline: -8px` 的悬停「出血」。**与 `.md-link` 无关**，不要混用 |
 
 > **一排平级动作必须同一形态、同一高度**：`/log` 的工具条曾有 4 个 `md-btn-ghost` + 1 个 `FileInput(Outline)` 药丸 + 1 个 `md-btn-quiet`，
 > 六个动作同样重要，看起来却是三档轻重。现代分支里 `FileInput` 一律 `Variant::Ghost` 且不降尺寸；
@@ -369,10 +378,16 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-mon`（+ `md-mon-svg` / `md-mon-idle` / `md-mon-hit`） | 怪物插画（`kit_modern::ModernMonster`）：圆角外框 + 同色辉光 + 矢量角色，形态按像素精灵名（`mon_*` / `boss` / `hero`）选定，配色由 `data-tone` 给出；`md-mon-idle` / `md-mon-hit` 是战斗里的待机 / 受击动效（减弱动态偏好下静止）。图鉴、战斗舞台、地图下一关共用 |
 | `.md-file-row` / `.md-file-name` / `.md-file-size` / `.md-file-state` | 上传文件行（`ui::FileRow`）：文件名 + 大小 + `ui::Progress` + 状态文字；完成绿、失败红并可重试，状态文字始终可见 |
 | `.md-tile` | 内嵌小块：一组等价的读数（点划符号卡、时值格、公式卡）。`--md-surface-2` 底 + 1px 描边 + `--md-r-md`；可点的 `<button>` / `<a>` 自带悬停（描边转 `--md-accent-line`）。**不要**用它替代 `.md-panel` —— 它是「面板里的一堆小块」，不是容器 |
+| `.md-smeter`（+ `md-smeter-arc` / `-needle` / `-readout` …） | S 表读数（`kit_modern::SMeter`）：半圆刻度 + 指针 + 可选合格线说明；首页「备考信号」与 `/solar` 这类需要信号强度的面板 |
+| `.md-metric-card`（+ `md-metric-card-head` / `-value` / `-bars`，容器 `md-metric-grid`） | 读数卡（`kit_modern::ModernMetricCard`）：`.md-label` 标签 + 状态标签（就是 `ui::Badge`：good 绿 / warn 橙 / muted 中性）+ 当前值 + 一条细波形（`scaleY` 行波，相位由内联 `--i` 与卡片序号错开），整卡可点；描边每 3 秒轮到下一张变橙（纯 CSS 负相位），悬停 / 聚焦让位给蓝描边；首页「实时传播」三张卡，容器带 `data-pause-offscreen` |
+| `.md-heat-strip`（+ `md-heat-strip-row` / `md-heat-strip-cell`） | 活动矩阵（`kit_modern::ModernHeatStrip`）：列 = 一个时间单位，行 = 强度档，列高与颜色同时表达强弱；首页「学习记录」的 28 天瀑布。与 `/stats` 的 `md-heat`（UTC × 波段，带行标签）不是同一个组件 |
+| `.md-quick-cell`（+ `md-quick-title` / `-note` / `-go` / `-accent` / `-wide`） | 行动磁贴（`kit_modern::ModernActionTile`）：`.md-label` 编号 + 标题 + 一行说明 + 右下 20px 方盒的外链图标，整块是链接；文字**居中**（设计板的磁贴是 `<button>`，浏览器默认居中，`<a>` 要显式写）；悬停右移 3px 并转蓝描边（含橙描边那块）；首页「快速入口」的五格 bento（`md-bento` 三列，第二格 `-wide` 占两列） |
+| `.md-label` | **小标签**（设计板 `.s9-label`）：等宽 12px / 0.12em / 大写 / 次要色。面板 meta（`md-card-meta` 同挂）、读数卡标签、磁贴编号、图例文字、S 表合格线说明、频谱两端的频段范围共用这一份；不要再为「一行等宽小字」另起类名 |
+| `.md-led-row`（+ `md-led-dot` / `md-led-label`） | 面板指示灯（`kit_modern::ModernLed`，设计板 `F.led`）：8px 灯珠带 1px 强描边与同色 4px 辉光 + 等宽 12px 标签；`LedKind::Rx` 蓝 / `Tx` 橙 / `Info` 紫。首页首屏的三盏灯与「今日开台」每一行的状态都是它。与规范页的 `.md-led`（7px 状态点）不是一回事 |
 | `.md-formula` | 公式读数：等宽 + 墨色。**不用行动色**（一页几十条公式，全染橙会废掉「一屏一个焦点」）；与正文的区分靠字体不靠颜色 |
 | `.md-bar-cells` / `.md-bar-cell` | 完成度（`ui::Progress`）：40 个格子（10px、2px 间隙）；`data-tone` 换绿 / 红 / 金。`.md-bar-track` / `.md-bar-fill` 只给对比柱图，不再叠分格缝 |
 | `.md-readout` / `.md-readout-inline` | **只读结果条**：左 2px 行动色规则线 + 等宽数字 + 正文色。不要用 `.md-input` 画只读值 —— 同底、同圆角、同字号，用户分不清哪个能改（工具页 37 处结果条曾与输入框同形）。按皮肤派发走 `pages/tools/mod.rs` 的 `result_class()` / `result_inline_class()` |
-| `.md-skel` / `.md-live-metric-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
+| `.md-skel` / `.md-metric-card-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |
 | `.md-q-row*` | 分类浏览、收藏集与错题集共用的题目卡片（`.md-q-row-head` 装标签行、`.md-q-row-text` 是题干、`.md-q-row-tag` 是分类胶囊；收藏集在卡片末尾追加 `.md-bookmark-foot` 分组 / 笔记操作区，错题集追加 `.md-mistake-foot`（三行：我的答案 / 考点 / 同类题再练，复习进度，错因自评 + 移出；各行自己 `flex-wrap`，320px 下三语都不撑出卡片），都不另画题目版式；错题集还通过 `chosen` 把用户当时选的项标上 `.md-q-row-chosen`「我的选择」，选错的另加红色左线）。**知识点与参考依据默认收起**：两者是解题的补充资料，由 `QuestionFacts` 收进一枚 `.md-q-row-block` 里的折叠头（复用 `.md-x-toggle` / `.md-chev` / `.md-x-panel`），展开后仍是原来的标签行 + 正文，收起时正文不构建。**标签行与题干必须是两个块级行**：标签与题干同处一个 flex 行时，题干首行被胶囊推到右边、换行后回到卡片内沿，左边缘就成了锯齿。判据见 `modern_ui.spec.ts` 的「题目行」 |
 
@@ -387,7 +402,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-dialog-veil` / `.md-dialog-panel` | **现代风模态框只有这一套**（`ui::Dialog`；`kit_modern::ModernDialog` 是它的薄封装）：480px 宽上限、10px 圆角、16px 内距；`.md-dialog-head` 带下沿描边、`.md-dialog-foot` 带上沿描边；关闭键是 `ui::CloseButton`（`.md-dialog-close`，32px，悬停只换色、不旋转） |
 | `.md-palette-backdrop` | 命令面板的全屏遮罩（`kit_modern::ModernCommand`）：`--md-scrim`，不加毛玻璃；面板的进出场与对话框同一对 `md-dialog-in` / `md-dialog-out` |
 | `.md-sheet` / `.md-sheet-panel` | 右侧抽屉（移动端菜单、答题卡、设置、分类）**只有 `ui::Sheet` 一份壳**（标题栏 + `CloseButton` + 进出场 + 模态三件套），各抽屉只给 `title` / `panel_class` / 内容：420px、无圆角、左侧 1px 强描边；遮罩是 `--md-scrim` + 24px 蓝网格，不用毛玻璃；`.md-sheet-head` 20/20/12、`-body` 0/20/20 |
-| `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层（8px 圆角 / 表面 2 档灰 / 6px 内距 / 最大高 264px）与选项（36 高；选中橙字 + 右端 ✓，`ui::popover`）；`.md-time-opt` 是时间列 24px 紧凑档 |
+| `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层（8px 圆角 / 表面 2 档灰 / 6px 内距 / 最大高 264px）与选项（单行 36 高；富文本选项——徽章 / 两行文字——按内容增高，定高会裁掉第二行；选中橙字 + 右端 ✓，`ui::popover`）；`.md-time-opt` 是时间列 24px 紧凑档 |
 | `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
 | `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置 |
@@ -487,7 +502,7 @@ kit::table_cell_class("align-top") // 现代：只有 extra / 像素：border px
 - `<main>` 之外的固定条（考试 / 练习底栏、`BottomBar`）要写 `role="region"` 与名称（axe 的 `region` 规则：页面内容都应在地标内）。
 - **axe 的「零违规」不覆盖渐变底、背景图与伪元素上的文字**：这类节点只进 `incomplete`（需人工复核），不算 violation，
   迁移时曾有 1272 处。`.md-quiz-score .md-mono` 就是人工按「向上找第一个实色祖先、再做 alpha 合成」估算后才发现只有 3.29:1
-  （`.md-mod-index`、`.md-menu-count` 是同类）。仓库里没有留存这个自检脚本，改这类文字的颜色时要自己算一遍。
+  （`.md-menu-count` 是同类）。仓库里没有留存这个自检脚本，改这类文字的颜色时要自己算一遍。
 - 焦点环：全站统一 **2px 虚线 `--md-blue` + 2px offset**（设计板 `a11y-and-targets.css` 的全局规则）；输入类控件另叠 `--md-blue-ring`（浅 14% / 深 16%）的 2px 半透明蓝环，并在聚焦时把描边转蓝。
 - **空态不是告警**：题库不可用、已全部做完这类状态用 `EmptyState`，**不要 `role="alert"`** ——
   那会把「题库不可用」当作紧急告警念给读屏用户，而这些只是「这里暂时没有内容」。
@@ -606,7 +621,7 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
 17. **两个不同的组件共用一个类名**：首页入口列表的一行与 `kit::link_class()` 的行内文字链接曾都叫 `.md-link`，
    于是全站 36 个行内链接被一并撑成 `flex` + 36px 高 + `margin-inline: -8px` 的「列表行」（`/radio-law` 一页 22 个）。
    症状不在出问题的组件上，而在**别人**身上：`i18n_layout` 的现代风档把它报成「文本裁剪」才发现。
-   列表行现在叫 `.md-link-row`；行内链接的 `.md-link` 只管颜色 / 悬停 / 焦点环，**不碰盒模型**。
+   当时把列表行改名为 `.md-link-row`（首页改版后该组件已删除）；行内链接的 `.md-link` 只管颜色 / 悬停 / 焦点环，**不碰盒模型**。
    新增类名前先 `grep` 一遍，改名后用 `docs/ui/modern-classes.md` 对账。
 18. **覆盖规则要对着原规则的完整选择器算优先级**：原规则是 `html[data-ui-style="modern"] .motion-page`（0,2,1），
    只写 `.motion-page:has(…)`（0,2,0）压不住它，动画照旧生效。凡是「关掉某个动画 / 位移」的覆盖，改完要**量**：
@@ -624,7 +639,7 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
 21. **弹层面板上无条件 `stop_propagation` 会让面板里的链接整页刷新**：路由的全局 click 拦截挂在 `window` 的冒泡阶段，
    面板为了「点面板内不关闭」把冒泡截断，里面的 `<a href>` 就到不了拦截层，浏览器走默认导航（用户会看到一次启动遮罩）。
    「点外面关闭」一律走 `kit_modern::backdrop::Backdrop`（只认按下与抬起都落在遮罩本身的点击），不在面板上拦冒泡。
-   有条件的拦截不在此列：`ModernRail` 只在拖动结束后吞一次 click（防止拖完误点链接），`popover::swallow` 用于弹层里没有链接的选项行与遮罩（防止 `<label>` 把点击转发回触发器）。
+   有条件的拦截不在此列：`popover::swallow` 用于弹层里没有链接的选项行与遮罩（防止 `<label>` 把点击转发回触发器）。
    判据（`modern_ui.spec.ts`）：跳转前在 `window` 上写标记，跳转后标记仍在、面板已移除、URL 已变，三者同时成立才算 SPA 导航。
 22. **整块比视口还高的容器不要登记进入场观察器**：`reveal_modern_page`（`motion.rs`）的阈值是「自身 8% 可见」，
    一个 20000px 高的 `.md-tools-grid` 永远达不到 —— 登记了就等于把它永久藏起来（工具页曾整页空白）。现在按 `高度 ≤ 视口 × 0.92` 过滤，

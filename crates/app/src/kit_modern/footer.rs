@@ -7,10 +7,11 @@ use crate::i18n::t;
 #[component]
 pub fn ModernFooter() -> impl IntoView {
   view! {
-    <footer class="md-hairline mt-16">
+    <footer class="md-hairline mt-8 sm:mt-16">
       // 宽度与内边距取 `.md-shell`（= `--md-page-max` / `--md-page-pad`）：
       // 页脚自己写一个 1200 + px-5 的话，左右边缘会比正文各缩 12px。
-      <div class="md-shell flex flex-col items-center justify-between gap-3 py-6 sm:flex-row">
+      // 手机上页面底部内距与 `mt-16` 叠起来有 ~92px 空白，间隔收到 `mt-8` / `py-4`。
+      <div class="md-shell flex flex-col items-center justify-between gap-3 py-4 sm:flex-row sm:py-6">
         <div class="md-root md-muted md-sm">
           {move || t("shell.amateur-radio-exams-knowledge")}
         </div>

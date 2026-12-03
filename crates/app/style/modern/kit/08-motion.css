@@ -84,11 +84,9 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
   }
 
   /* ---------- 3) 可点卡片的「呼吸」 ----------
-     只给整块可点的卡片：选项行、题卡、模块卡。
+     只给整块可点的卡片：选项行、题卡。
      纯内容面板（`.md-panel`）不加 —— 悬停时正文跟着位移会干扰阅读。 */
-  .md-opt,
-  .md-feature,
-  .md-mod {
+  .md-opt {
     transition:
       translate var(--md-dur-fast) var(--md-ease),
       border-color var(--md-dur-fast) var(--md-ease),
@@ -97,12 +95,6 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
   }
 
   @media (hover: hover) {
-    .md-feature:hover,
-    .md-mod:hover {
-      translate: 0 -3px;
-      box-shadow: 0 18px 36px -22px rgb(11 13 18 / 0.45);
-    }
-
     .md-opt:hover {
       translate: 0 -1px;
     }
@@ -270,8 +262,6 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
       animation: none;
     }
 
-    .md-feature:hover,
-    .md-mod:hover,
     .md-opt:hover {
       translate: none;
     }
@@ -528,21 +518,12 @@ html[data-ui-style="modern"] .max-w-5xl {
    桌面（≥900px）保持完整主视觉，占位与构图不变。
    ============================================================ */
 @media (width < 640px) {
-  .md-hero-grid {
-    gap: var(--md-space-5);
-    padding-block: 24px 32px;
-  }
-
   .md-hero-art {
     display: none;
   }
 
   .md-hero-band .md-spectrum {
     height: 40px;
-  }
-
-  .md-hero-copy {
-    gap: var(--md-space-3);
   }
 
   /* 数据条在手机上压紧两行：它是「读数」，不需要桌面那份行距。 */

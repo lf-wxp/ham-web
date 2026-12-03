@@ -10,7 +10,7 @@ import { expect, settleFrames, test } from "./fixtures";
 //
 // 两种用法（站内**真实存在**的，不是为测试造的）：
 //   - 数据式·筛选器：日志页的「CAT 协议」（2 项）与「模式」（18 项，会滚动，且选项随值变化）；
-//   - 组合式：首页的题库版本选择器（选项带图标 / 徽章 / 两行文字）。**目前站内唯一的组合式用法**，
+//   - 组合式：首页的题库版本选择器（选项带徽章 / 两行文字）。**目前站内唯一的组合式用法**，
 //     两套皮肤的首页都有这个入口，但它不在日志页上 —— 所以它的场景自带页面限制。
 // 以前还有第三种「数据式·无可见标签」（像素风顶栏的语言切换）。语言收进设置对话框后，
 // 那里改成了三行单选（可见标签 + `role=radio`），站内就没有无可见标签的 `SimpleSelect` 了。
@@ -589,5 +589,45 @@ for (const style of ["pixel", "modern"] as const) {
     await open(page, style, LOG);
     const simple = await compare(LOG);
     expect(simple, "组合式与数据式的下拉外观 / 动效 / 结构应完全一致").toEqual(combined);
+  });
+}
+
+// 现代风首页的版本下拉住在首屏首行：`.md-hero-band` 是 `overflow: hidden`（裁极光与视差），
+// 面板比触发器宽（`15rem`），又从首行往下展开 —— 任何一边出界都会被裁掉，表现为「选项被切一半」。
+// 桌面看下边界，手机（触发器贴近右缘）看右边界，两处都不许出界。
+for (const width of [1280, 390]) {
+  test(`现代风首页：版本下拉的面板完整落在首屏容器与视口内（${width}px）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "modern", HOME_COMBINED);
+    const trigger = HOME_COMBINED.pick(page);
+    await trigger.click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await settleFrames(page);
+
+    const m = await page.evaluate(() => {
+      const list = document.querySelector('[role="listbox"]')!;
+      // 面板 = 列表框往上到带 `md-popover` 的那一层（类名随实现可能换，取最近的绝对定位祖先兜底）。
+      const panel =
+        list.closest<HTMLElement>(".md-popover") ??
+        (() => {
+          let el: HTMLElement | null = list.parentElement;
+          while (el && getComputedStyle(el).position !== "absolute") el = el.parentElement;
+          return el ?? (list.parentElement as HTMLElement);
+        })();
+      const p = panel.getBoundingClientRect();
+      const hero = document.querySelector(".md-hero-band")!.getBoundingClientRect();
+      return {
+        left: p.left,
+        right: p.right,
+        bottom: p.bottom,
+        heroBottom: hero.bottom,
+        viewport: document.documentElement.clientWidth,
+      };
+    });
+    expect(m.left, "面板左缘不能出视口").toBeGreaterThanOrEqual(-0.5);
+    expect(m.right, "面板右缘不能出视口").toBeLessThanOrEqual(m.viewport + 0.5);
+    expect(m.bottom, "面板底边不能被首屏容器的 overflow:hidden 裁掉").toBeLessThanOrEqual(
+      m.heroBottom + 0.5,
+    );
   });
 }

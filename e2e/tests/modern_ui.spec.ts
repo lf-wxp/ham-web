@@ -483,7 +483,7 @@ test("共享组件：统计卡与页签在现代风下是专属实现（不是�
   await expect(page.locator('.md-tab[data-state="active"]').first()).toBeVisible();
 });
 
-test("现代风首页：今日开台清单三行 + 7 日瀑布七格", async ({ page }) => {
+test("现代风首页：今日开台清单三行 + 28 日瀑布矩阵", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/");
 
@@ -496,9 +496,14 @@ test("现代风首页：今日开台清单三行 + 7 日瀑布七格", async ({ 
     expect(await row.getAttribute("href")).toMatch(/^\//);
   }
 
-  // 瀑布 7 格，整图有可访问名（读屏不依赖逐格 `title`）。
-  await expect(page.locator(".md-wf-cell")).toHaveCount(7);
-  await expect(page.locator('.md-wf[role="img"]')).toHaveAttribute("aria-label", /.+/);
+  // 瀑布是 28 列 × 5 档的矩阵（设计稿 `F.waterfall(5, 28)`），整图有可访问名。
+  await expect(page.locator(".md-heat-strip-cell")).toHaveCount(28 * 5);
+  await expect(page.locator(".md-heat-strip-row")).toHaveCount(5);
+  await expect(page.locator('.md-heat-strip[role="img"]')).toHaveAttribute("aria-label", /.+/);
+
+  // 备考信号与知识频谱也落在首屏之后的两张面板里。
+  await expect(page.locator(".md-smeter")).toBeVisible();
+  await expect(page.locator(".md-ks-bar-wrap")).toHaveCount(10);
 });
 
 test("现代风首页：实时传播用假接口渲染读数与波段条件", async ({ page }) => {
@@ -527,17 +532,29 @@ test("现代风首页：实时传播用假接口渲染读数与波段条件", as
   );
   await page.goto("/");
 
-  const live = page.locator(".md-live");
-  await expect(live).toBeVisible();
-  // 三个读数按 SFI / A / K 排列。
-  await expect(live.locator(".md-live-metric-value").nth(0)).toHaveText("118");
-  await expect(live.locator(".md-live-metric-value").nth(1)).toHaveText("7");
-  await expect(live.locator(".md-live-metric-value").nth(2)).toHaveText("2");
-  // K=2 / SFI=118 按 core 的规则是「良好」。
-  await expect(live.locator(".md-live-level-text")).toHaveText("良好");
-  // 只显示当前时段那一组（2 条），不是把 4 条全铺出来。
-  await expect(live.locator(".md-live-band")).toHaveCount(2);
-  await expect(live.locator(".md-live-source")).toContainText("HamQSL");
+  const cards = page.locator(".md-metric-card");
+  await expect(cards).toHaveCount(3);
+  // 三张卡按 太阳通量 / 地磁 / 最佳波段 排列。
+  await expect(cards.nth(0).locator(".md-metric-card-value")).toHaveText("118");
+  await expect(cards.nth(1).locator(".md-metric-card-value")).toHaveText("2");
+  // 时段与页面同口径（本地 6:00–18:00 算白天）：白天最好的是 80m-40m（Good），夜间是 30m-20m（Good）。
+  // 不再接受「两个都行」—— 那样选错了也过得去。同档并列取靠前的规则由 core 的 `best_band` 单测守着。
+  const isDay = await page.evaluate(() => {
+    const h = new Date().getHours();
+    return h >= 6 && h < 18;
+  });
+  await expect(cards.nth(2).locator(".md-metric-card-value")).toHaveText(
+    isDay ? "80m-40m" : "30m-20m",
+  );
+  // K=2 / SFI=118 按 core 的规则是「良好」；K=2 的地磁标签是「安静」。
+  await expect(cards.nth(0).locator("[data-slot=badge]")).toHaveText("良好");
+  await expect(cards.nth(1).locator("[data-slot=badge]")).toHaveText("安静");
+  await expect(cards.nth(2).locator("[data-slot=badge]")).toHaveText("良好");
+  // 整卡可点进详情页。
+  await expect(cards.first()).toHaveAttribute("href", "/solar");
+  await expect(
+    page.locator('.md-home-section[aria-labelledby="home-live-title"] .md-home-sect-note'),
+  ).toContainText("更新于");
 });
 
 test("现代风首页：/api/solar 失败时降级为可重试提示", async ({ page }) => {
@@ -550,10 +567,10 @@ test("现代风首页：/api/solar 失败时降级为可重试提示", async ({ 
   await expect(failed.getByRole("button", { name: "重试" })).toBeVisible();
   await expect(failed.getByRole("link", { name: /查看详情/ })).toBeVisible();
   // 失败时不再渲染半截读数面板，避免「0 / 0 / 0」被当成真实读数。
-  await expect(page.locator(".md-live")).toHaveCount(0);
+  await expect(page.locator(".md-metric-grid")).toHaveCount(0);
 });
 
-test("现代风首页：瀑布按最近 7 日作答量分档上色", async ({ page }) => {
+test("现代风首页：瀑布按最近 28 日作答量分档上色", async ({ page }) => {
   await seed(page, "modern");
   await page.addInitScript(() => {
     if (window !== window.top) return;
@@ -571,14 +588,58 @@ test("现代风首页：瀑布按最近 7 日作答量分档上色", async ({ pa
   });
   await page.goto("/");
 
-  const cells = page.locator(".md-wf-cell");
-  await expect(cells).toHaveCount(7);
-  // 最大值那天是 5 档（满档），至少还有一档更浅的中间色。
-  await expect(page.locator('.md-wf-cell[data-level="5"]')).toHaveCount(1);
+  const cells = page.locator(".md-heat-strip-cell");
+  await expect(cells).toHaveCount(28 * 5);
+  // 最大值那天是 5 档：它的整列 5 格都亮，其余有作答的日子只亮更少的格。
+  await expect(page.locator('.md-heat-strip-cell[data-level="5"]')).toHaveCount(5);
   const levels = await cells.evaluateAll((els) =>
     els.map((el) => Number(el.getAttribute("data-level"))),
   );
   expect(levels.filter((lv) => lv > 0 && lv < 5).length).toBeGreaterThanOrEqual(2);
+});
+
+// 回归：清理旧瀑布样式时把 `@keyframes md-landing-lit` 一并删了，而新的热力格仍在引用它。
+// `animation-name` 指向不存在的关键帧时浏览器静默忽略，视觉上只是「动画没了」，没有任何报错，
+// 所以逐条核对样式表：凡是被 `animation` / `animation-name` 引用的名字，都得有对应的 `@keyframes`。
+test("现代风：样式表里引用的每个动画名都有对应的 @keyframes", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/");
+  await expect(page.locator(".md-root").first()).toBeVisible();
+
+  const report = await page.evaluate(() => {
+    const defined = new Set<string>();
+    const used = new Map<string, string>();
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        if (rule instanceof CSSKeyframesRule) {
+          defined.add(rule.name);
+        } else if (rule instanceof CSSStyleRule) {
+          for (const name of rule.style.animationName.split(",")) {
+            const n = name.trim();
+            if (n && n !== "none" && !n.startsWith("var(")) used.set(n, rule.selectorText);
+          }
+          // 嵌套规则（CSS nesting）也是 CSSStyleRule 的子规则。
+          if (rule.cssRules?.length) walk(rule.cssRules);
+        } else if ("cssRules" in rule) {
+          walk((rule as CSSGroupingRule).cssRules);
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        walk(sheet.cssRules);
+      } catch {
+        // 跨域样式表读不了，也不是我们的样式。
+      }
+    }
+    return { definedCount: defined.size, missing: [...used].filter(([n]) => !defined.has(n)) };
+  });
+
+  expect(report.definedCount, "没读到任何 @keyframes，检测本身失效").toBeGreaterThan(10);
+  expect(
+    report.missing.map(([name, selector]) => `${name}（${selector}）`),
+    "有动画名没有对应的 @keyframes",
+  ).toEqual([]);
 });
 
 // 现代版答题卡与像素版共用取数（core 的 `answer_card`）。像素版的 e2e 靠 `div.grid button`，
@@ -812,29 +873,27 @@ for (const route of ["/developers", "/mistake-topics", "/radio-law"]) {
   });
 }
 
-test("现代风首页：入口列表的一行是 md-link-row，出血与悬停反馈都还在", async ({ page }) => {
+test("现代风首页：快速入口是五块不等大磁贴（第二块占两列）", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/");
-  const rows = page.locator(".md-link-list > a");
-  await expect(rows.first()).toBeVisible();
-  // 列表里不再有行内链接的类名（两个组件不共用类名）。
-  await expect(page.locator(".md-link-list a.md-link")).toHaveCount(0);
-  expect(await rows.count()).toBeGreaterThanOrEqual(3);
-  const first = rows.first();
-  const css = () =>
-    first.evaluate((el) => {
-      const c = getComputedStyle(el);
-      return { cls: el.className, minH: c.minHeight, marginL: c.marginLeft, padL: c.paddingLeft, color: c.color, bg: c.backgroundColor };
-    });
-  const rest = await css();
-  expect(rest.cls).toContain("md-link-row");
-  // 有意的出血：`padding-inline: 8px` + `margin-inline: -8px`，悬停底色比文字宽一圈，文字仍与卡片内容对齐。
-  expect(rest).toMatchObject({ minH: "36px", marginL: "-8px", padL: "8px" });
-  await first.hover();
-  // 底色与文字色是同一时刻起步的 120ms 过渡，但各自的第一帧不同步：两个都要轮询，
-  // 不能等其中一个变了就立刻去读另一个（那样会偶发读到过渡起点的旧值）。
-  await expect.poll(async () => (await css()).bg, { message: "悬停应出现底色" }).not.toBe(rest.bg);
-  await expect.poll(async () => (await css()).color, { message: "悬停应换成前景色" }).not.toBe(rest.color);
+
+  const tiles = page.locator(".md-quick-cell");
+  await expect(tiles).toHaveCount(5);
+  // 五块都是真链接。
+  for (const tile of await tiles.all()) {
+    expect(await tile.getAttribute("href")).toMatch(/^\//);
+  }
+
+  // 只有第一块带橙描边；第二块在桌面占两列。
+  await expect(tiles.nth(0)).toHaveClass(/md-quick-accent/);
+  await expect(tiles.nth(1)).toHaveClass(/md-quick-wide/);
+  await expect(page.locator(".md-quick-accent")).toHaveCount(1);
+  const columns = await page
+    .locator(".md-bento")
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns, "桌面应是三列").toBe(3);
+  const wide = await tiles.nth(1).evaluate((el) => getComputedStyle(el).gridColumnStart);
+  expect(wide, "第二块应跨两列").toBe("span 2");
 });
 
 // 西语长标签 + 320px：`.md-btn` 是固定高度、强制单行的药丸，标签一长就比所在行还宽，把整页撑出横向滚动。

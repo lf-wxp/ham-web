@@ -127,12 +127,6 @@
 .s9-alert[data-demo='success'] { border-left-color: var(--green); }
 .s9-alert[data-demo='loading'] { opacity: .6; }
 
-#board[data-view='mobile'] .s9-tip-trigger,
-#board[data-view='mobile'] .s9-copy,
-#board[data-view='mobile'] .s9-ctx-item,
-#board[data-view='mobile'] .s9-alert-close,
-#board[data-view='mobile'] .s9-crumb-item button { min-width: 44px; min-height: 44px; }
-
 @media print {
   .s9-tip-bubble,
   .s9-ctx { display: none; }

@@ -12,12 +12,12 @@
 升级不是「换一套颜色」，而是把全站 181 条路由收进**一套动作语法**（7 类动作 + 12 个页面签名），
 让每条路由既能被认出「这是哪一类页面」，又共享同一套曲线、时长与降级口径。
 落点是三层：**路由层**（`#route-content` 上的 `data-sig` / `data-nav-dir`）、
-**原语层**（`kit_modern/interaction.rs` 的按压反馈与 `kit_modern/rail.rs` 的拖拽轨道）、
+**原语层**（`kit_modern/interaction.rs` 的按压反馈）、
 **样式层**（`style/modern/interaction.css` 只按属性分支）。
 
 ## 1. 交互类型与触发场景
 
-七类动作，全部只用 `--md-ease*` / `--md-dur*` 这一套曲线与时长；
+六类动作，全部只用 `--md-ease*` / `--md-dur*` 这一套曲线与时长；
 「每页不一样」靠**动作不同**，不靠各页自创缓动。
 
 | # | 动作 | 触发 | 表现 | 时长 | 落点 | 降级 |
@@ -25,10 +25,9 @@
 | 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 卡片上抬 ≤3px、描边加深、聚光跟手（`--mx/--my`）、列表行长出左侧标尺、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
 | 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
 | 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、工具页目标面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
-| 4 | **拖拽**（drag） | 窄屏横向轨道上按住鼠标拖动 | 1:1 跟手、松手吸附到最近一张；拖完吞掉那次 click；键盘 ←/→/Home/End 等效 | 实时 | `kit_modern/rail.rs` + `.md-track` | 触屏交还原生滚动（已有跟手与惯性）；无指针事件时退回滚动条 |
-| 5 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
-| 6 | **键盘**（keyboard） | Tab / `⌘K` / `←` `→` / `Esc` / `Home` `End` | 焦点环（`focus-visible`）、调谐台、侧边翻题、轨道滚动、弹层关闭 | — | `shortcuts.rs`、`palette.rs`、`presence.rs`、`rail.rs` | 无 JS 时仍是普通链接与表单 |
-| 7 | **换页**（route） | 路径变化 | 见 §2 | `--md-dur` / `--md-dur-fast`（整页淡入） | `motion::RouteTransition` | 首屏与同页筛选不播 |
+| 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
+| 5 | **键盘**（keyboard） | Tab / `⌘K` / `←` `→` / `Esc` / `Home` `End` | 焦点环（`focus-visible`）、调谐台、侧边翻题、弹层关闭 | — | `shortcuts.rs`、`palette.rs`、`presence.rs` | 无 JS 时仍是普通链接与表单 |
+| 6 | **换页**（route） | 路径变化 | 见 §2 | `--md-dur` / `--md-dur-fast`（整页淡入） | `motion::RouteTransition` | 首屏与同页筛选不播 |
 
 **为什么按压要区分「涟漪」与「边缘环」**：形状规整的控件（按钮、胶囊、导航链接）可以在内部
 插一个节点；整块卡片内部常有绝对定位的装饰，插节点会把布局挤歪，所以改成描边外扩。
@@ -140,9 +139,8 @@
 |---|---|
 | `crates/core/src/interaction.rs` | 路由 → 签名、路由 → 层级 → 换页方向；10 条单测（覆盖率/唯一性/无死条目/方向/归一化） |
 | `crates/app/src/kit_modern/interaction.rs` | 把签名与方向写到 `#route-content`；全局按压反馈（事件委托，一个监听覆盖全站控件） |
-| `crates/app/src/kit_modern/rail.rs` | `ModernRail`：可拖拽 / 可吸附 / 可键盘的横向轨道 |
 | `crates/app/src/motion.rs` | `RouteTransition` 在换页时落位签名与方向，并重启换页动画 |
-| `crates/app/style/modern/interaction.css` | 换页方向三条 keyframes、按压扩散环（`md-ping`）、轨道、逐页签名、降级 |
+| `crates/app/style/modern/interaction.css` | 换页方向三条 keyframes、按压扩散环（`md-ping`）、逐页签名、降级 |
 
 数据流只有一条：
 
@@ -158,7 +156,6 @@ location.pathname
 1. 在 `PageSignature::paths` 里把新路由登记到**一个**签名下（漏登记 `cargo test` 会红并列出路径）；
 2. 页面若需要自己的主动作，只在 `interaction.css` 里加一条 `[data-sig=…]` 规则，不要写进
    `kit.css`，更不要写进 `.rs`；
-3. 需要横向列表就包一层 `ModernRail`（`class` 传业务类名），不要自己写拖拽。
 
 ### 6.2 门禁
 

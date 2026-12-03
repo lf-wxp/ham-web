@@ -13,8 +13,8 @@ use crate::data::{self, VersionStatus};
 use crate::i18n::{bank_class, t, tf};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{
-  Badge, BadgeTone, Button, Chip, ChipGroup, Select, SelectItem, Size, Tooltip, Variant,
-  push_success,
+  Badge, BadgeTone, Button, Chip, ChipGroup, ControlSize, Select, SelectItem, Size, Tooltip,
+  Variant, push_success,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -103,6 +103,10 @@ pub fn QuestionBankSelector(
   selected_version: RwSignal<Option<String>>,
   selected_bank: RwSignal<Bank>,
   #[prop(into)] disabled: Signal<bool>,
+  /// 紧凑模式：摆在首页首行的 BAND 位置，版本下拉 + 类别键 + 刷新挤在一行。
+  /// 像素首页保持完整版（大标题、更新时间、类别说明都不省）。
+  #[prop(optional)]
+  compact: bool,
 ) -> impl IntoView {
   // 类别标签原先写死 `pxl-label`：这个组件只在像素首页用过，串风格没暴露。现代风首页
   // 复用后必须按皮肤分叉；现代侧交给共享语义工具类，由变量层映射到现代 token。
@@ -262,6 +266,9 @@ pub fn QuestionBankSelector(
     }
     RefreshState::Idle => t("exam.refresh"),
   };
+  // 刷新进行中：按钮自己的 `loading` 已经会转圈，调用点不再另加图标/文案，
+  // 免得出现「第二个 icon」或和自带 spinner 叠在一起。
+  let refreshing = Signal::derive(move || refresh_state.get() == RefreshState::Loading);
 
   let trigger = move || {
     selected_data.get().map(|v| {
@@ -275,6 +282,24 @@ pub fn QuestionBankSelector(
     })
   };
 
+  // 紧凑版的触发器只留版本名：状态灯与「最新」徽标是完整版（像素首页）的信息密度，
+  // 放进首屏首行会把一行小标签变成一排控件。不可用的版本仍要看得出来，所以只在**异常**时带状态图标；
+  // 「最新」与每个版本的可用状态都在展开的列表里。
+  // 首行会被窄屏压到 70px：名字必须自己 `truncate`，靠 `Select` 触发器那层
+  // `[&>span]:line-clamp-1` 只夹得住直接子元素，夹不住这里嵌套的 flex，
+  // 少了这一步「2025年10月版本」会折成三行并溢出 30px 高的按钮。
+  let trigger_compact = move || {
+    selected_data.get().map(|v| {
+      let ok = v.status.as_ref().is_some_and(|s| s.is_available);
+      view! {
+        <span class="flex min-w-0 items-center gap-2 overflow-hidden">
+          {(!ok).then(|| view! { <span class="shrink-0">{status_icon(&v)}</span> })}
+          <span class="min-w-0 truncate">{v.version.name.clone()}</span>
+        </span>
+      }
+    })
+  };
+
   let items = move || {
     versions
       .get()
@@ -282,20 +307,21 @@ pub fn QuestionBankSelector(
       .map(|v| {
         view! {
           <SelectItem value=v.version.id.clone()>
-            <div class="flex items-center justify-between w-full">
-              <div class="flex items-center gap-2">
-                {status_icon(&v)}
-                <div class="flex flex-col">
-                  <div class="flex items-center gap-2">
-                    <span>{v.version.name.clone()}</span>
-                    {v
-                      .version
-                      .is_latest
-                      .then(|| view! { <Badge tone=BadgeTone::Blue class="text-xs">{move || t("exam.latest")}</Badge> })}
-                  </div>
-                  <div class="text-xs text-muted-foreground">{status_text(&v)}</div>
-                </div>
+            // 不再画版本状态图标：选中项右端已有全站统一的 ✓，再放一枚绿色可用勾
+            // 会变成两个 check。状态由第二行文字说清（含哪些题库 / 错误文案 / 状态未知），
+            // 异常版本被选中后触发器上仍会保留警示图标。
+            // 面板比触发器宽一档（`panel_class`），但仍是窄浮层：每层 flex 都要 `min-w-0`
+            // 才允许收缩，名称与「最新」徽标用 `flex-wrap` 兜底折行 —— 否则长版本名 +
+            // 徽标的 min-content 会把行撑宽，触发面板的横向滚动条。
+            <div class="flex min-w-0 flex-col">
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="min-w-0">{v.version.name.clone()}</span>
+                {v
+                  .version
+                  .is_latest
+                  .then(|| view! { <Badge tone=BadgeTone::Blue class="shrink-0 text-xs">{move || t("exam.latest")}</Badge> })}
               </div>
+              <div class="text-xs text-muted-foreground">{status_text(&v)}</div>
             </div>
           </SelectItem>
         }
@@ -343,12 +369,96 @@ pub fn QuestionBankSelector(
   view! {
     {move || {
       if loading.get() && versions.with(Vec::is_empty) {
+        // 紧凑版在首屏首行：只占一行文字，避免加载态把标题推下去。
+        if compact {
+          return view! {
+            <span class="md-home-picker-loading">
+              <Icon kind=IconKind::Loader2 class="size-6 animate-spin" />
+              {move || t("exam.loading-bank-versions-u")}
+            </span>
+          }
+          .into_any();
+        }
         return view! {
           <div class="space-y-4">
             <div class="flex items-center gap-2 text-sm text-muted-foreground">
               <Icon kind=IconKind::Loader2 class="size-6 animate-spin" />
               {move || t("exam.loading-bank-versions-u")}
             </div>
+          </div>
+        }
+        .into_any();
+      }
+      // 紧凑版：首屏首行的 BAND 位置。视觉上只是一枚标签 + 三个类别键 + 版本下拉，
+      // 但控件、键盘契约与无障碍名仍与完整版共用同一个 `Select` / `ChipGroup`。
+      if compact {
+        return view! {
+          <div class="md-home-picker">
+            // 四个控件同排（`.md-home-picker-controls`）：窄屏只压缩版本下拉，
+            // 刷新键不另起一行。错误块仍留在外层，独占一行。
+            <div class="md-home-picker-controls">
+              <span class="md-label">{move || t("home.band")}</span>
+              <ChipGroup
+                value=bank_value
+                on_change=on_bank
+                aria_label=Signal::derive(move || t("exam.select-a-bank"))
+                disabled=Signal::derive(move || disabled.get() || available_banks.with(Vec::is_empty))
+              >
+                {move || {
+                  available_banks
+                    .get()
+                    .into_iter()
+                    .map(|bank| view! { <Chip value=bank.as_str()>{bank.as_str().to_owned()}</Chip> })
+                    .collect_view()
+                }}
+              </ChipGroup>
+              <div class="md-home-picker-version">
+                <Select
+                  size=ControlSize::Sm
+                  value=selected_version
+                  on_change=Callback::new(move |v| selected_version.set(Some(v)))
+                  disabled=Signal::derive(move || disabled.get() || versions.with(Vec::is_empty))
+                  placeholder=Signal::derive(move || t("exam.select-a-bank-version"))
+                  aria_label=Signal::derive(move || t("exam.select-a-bank-version"))
+                  trigger=trigger_compact
+                  class="md-home-picker-select"
+                  // 触发器只有版本名那么宽，展开的面板要容纳「状态图标 + 名称 + 最新徽标 + 状态说明」。
+                  panel_class="w-[15rem]"
+                >
+                  {items}
+                </Select>
+              </div>
+              <Tooltip label=Signal::derive(move || {
+                let m = error_message.get();
+                if m.is_empty() { t("exam.refresh-bank-config") } else { m }
+              })>
+                <Button
+                  variant=Variant::Ghost
+                  size=Size::IconSm
+                  class="md-home-picker-refresh"
+                  loading=refreshing
+                  disabled=disabled
+                  aria_label=Signal::derive(refresh_label)
+                  on_click=Callback::new(move |_| refresh.run(false))
+                >
+                  {move || {
+                    (!refreshing.get())
+                      .then(|| view! { <Icon kind=IconKind::RefreshCw class="size-6" /> })
+                  }}
+                </Button>
+              </Tooltip>
+            </div>
+            {move || {
+              (available_banks.with(Vec::is_empty) && selected_version.with(Option::is_some))
+                .then(|| {
+                  view! {
+                    <span class="basis-full text-xs text-muted-foreground">
+                      {move || t("exam.no-banks-available-for")}
+                    </span>
+                  }
+                })
+            }}
+            {error_block}
           </div>
         }
         .into_any();
@@ -378,12 +488,12 @@ pub fn QuestionBankSelector(
                   <Button
                     variant=Variant::Outline
                     size=Size::Xs
-                    loading=Signal::derive(move || refresh_state.get() == RefreshState::Loading)
+                    loading=refreshing
                     disabled=disabled
                     on_click=Callback::new(move |_| refresh.run(false))
                   >
                     {move || {
-                      (refresh_state.get() != RefreshState::Loading)
+                      (!refreshing.get())
                         .then(|| view! { <Icon kind=IconKind::RefreshCw class="size-6" /> })
                     }}
                     {refresh_label}

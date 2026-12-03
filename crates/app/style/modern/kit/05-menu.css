@@ -215,38 +215,6 @@
    评审修正：移动端信息条、浅色对比、翻页箭头、判分反馈
    ============================================================ */
 
-/* 1) 手机首屏玻璃条：之前 390px 下「0 / 80」「连续 0 天」被挤成两行。
-      收窄刻度盘、隐藏标签只留数值、禁止换行。 */
-@media (width < 640px) {
-  .md-hero-stat {
-    gap: var(--md-space-2-5);
-    padding: var(--md-space-2-5) var(--md-space-3);
-    max-width: calc(100% - 4px);
-  }
-
-  .md-hero-stat .md-stat-label {
-    display: none;
-  }
-
-  .md-hero-stat .md-mono {
-    white-space: nowrap;
-    font-size: var(--md-text-sm);
-  }
-
-  .md-hero-stat-divider {
-    height: 20px;
-  }
-
-  .md-dial-sm {
-    width: 68px;
-    height: 68px;
-  }
-
-  .md-dial-sm .md-dial-value {
-    font-size: 14px;
-  }
-}
-
 /* 2) 浅色模式下主视觉偏淡：塔与月亮的线在米白底上对比不足。 */
 html[data-ui-style="modern"]:not(.dark) .md-hero-art svg {
   filter: saturate(1.15) contrast(1.08);
@@ -305,7 +273,6 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle,
 html[data-ui-style="modern"]:not(.dark) .md-hero-art svg rect {
   stroke-width: 1.6;
 }
-
 
 @layer components {
   /* 桌面「更多」：锚在顶栏下方的宽目录面板（设计板 `.s9-frame-more-panel`）。 */

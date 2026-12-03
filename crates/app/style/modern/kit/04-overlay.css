@@ -268,7 +268,7 @@
 
   /* 首屏视差由 `ModernHero` 里的滚动监听直接写 transform（见 hero.rs），
      不再用 `animation-timeline`：那样在部分浏览器无效，且被 `overflow:hidden` 裁掉后几乎看不到。 */
-  .md-hero-copy,
+
   .md-hero-art {
     will-change: transform, opacity;
   }
@@ -297,76 +297,7 @@
    不会破坏布局。
    ============================================================ */
 
-/* 可动画的自定义属性：`--md-angle` 只有注册成 <angle> 才能被 keyframes 插值。 */
-@property --md-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-/* 焦点卡的面色也走变量。注册成 <color> 才能让 hover 的加深真正过渡，
-   否则换值只是把颜色「切」一下，画面上依旧是一次闪。 */
-@property --md-accent-face-a {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #ff6a35; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-}
-
-@property --md-accent-face-b {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #ff4d2e; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-}
-
-@property --md-accent-face-c {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #f2452b; /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-}
-
-@keyframes md-angle-spin {
-  to {
-    --md-angle: 360deg;
-  }
-}
-
 @layer components {
-  /* 1) 旋转的圆锥渐变描边：焦点卡与首屏玻璃条共用。 */
-  .md-feature-accent {
-    border: 1px solid transparent;
-    background:
-      linear-gradient(
-          135deg,
-          var(--md-accent-face-a) 0%,
-          var(--md-accent-face-b) 55%,
-          var(--md-accent-face-c) 100%
-        )
-        padding-box,
-      conic-gradient(
-          from var(--md-angle),
-          #ff6a35, /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-          #a97bff,
-          #6b8bff,
-          #ff6a35 /* color-ok: 品牌橙实心面（焦点卡），明暗共用 */
-        )
-        border-box;
-    animation: md-angle-spin 8s linear infinite;
-  }
-
-  /* 通用 `.md-feature` 的 transition 列表是给所有卡片用的，塞不进这三个变量；
-     这里特异性抬一格单独补上，让 hover 的加深随渐变一起过渡。 */
-  .md-feature.md-feature-accent {
-    transition:
-      translate var(--md-dur-fast) var(--md-ease),
-      box-shadow var(--md-dur-fast) var(--md-ease),
-      --md-accent-face-a var(--md-dur) var(--md-ease),
-      --md-accent-face-b var(--md-dur) var(--md-ease),
-      --md-accent-face-c var(--md-dur) var(--md-ease);
-  }
-
-  /* 读数条改成实心面 + 一条墨线：旋转的锥形描边属于「光效」，
-     与「几何化构图」相抵，而且动画每秒 12s 循环会一直抢首屏的注意力。 */
-
   /* 2) 主按钮的焦点由「实心橙 + 8px 辉光 + 悬停上抬」承担（见 `01-base.css` 的 `.md-btn`）。
      原先那条 hover 扫光是悬浮玻璃质感的残留，与设计板的仪器面板语言相抵，已删除 ——
      `::after` 现在只服务 `data-arrow` 的单线箭头。 */
@@ -419,8 +350,6 @@
    浅色下「掺深色」的补丁从未生效，hero 大字停在 2.98:1。）*/
 
 @media (prefers-reduced-motion: reduce) {
-  .md-feature-accent,
-  .md-hero-stat,
   .md-scroll-progress {
     animation: none;
   }
@@ -429,12 +358,12 @@
 /* ============================================================
    Container Queries：让 `.md-page` 成为查询容器
    ------------------------------------------------------------
-   这里**只**声明容器本身，不再用容器查询给 `.md-bento` / `.md-modules` 分列。
+   这里**只**声明容器本身，不再用容器查询给 `.md-bento` 分列。
    原因是一次真实的半桌面态：容器宽 = 视口 − 2×版心内边距，760 的容器阈值
    在视口 808px 就成立，而这两块的视口规则要 900px、顶栏导航的切换也在 900px ——
    结果是 808–899px 之间「卡片已经三列、导航还是手机 dock」，卡片内容宽只剩 129px。
 
-   分列只认视口断点（见 `.md-bento` / `.md-modules` 的 `min-width: 900px`），
+   分列只认视口断点（见 `.md-bento` 的 `min-width: 900px`），
    同一组件不设两套阈值。目前**没有**任何规则用 `@container`：
    曾经的 `.md-menu-grid` 在 Portal 里没有容器祖先，永远不命中，已改用视口断点。新增容器查询前
    先确认目标元素真的在某个 `container-type` 容器内。
@@ -457,7 +386,6 @@
    挂在顶栏下方，不再用 Anchor Positioning —— `md-menu-anchor` 随顶栏改版删除）。
    窄屏仍走右侧抽屉。
    ============================================================ */
-
 
 @layer components {
   .md-palette-bars {

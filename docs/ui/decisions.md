@@ -393,7 +393,7 @@ node e2e/audit/surface_sweep.mjs modern && node e2e/audit/surface_sweep.mjs pixe
 #### 音域的护栏
 
 - 展示字族**只在 ≥26px 出现**：它在 13px 控件标签里比 Geist 更「有主张」，会抢层级
-  （实现上 `.md-mod-title` / `.md-panel-title` 是 24px 也用展示字族，是对这条的小幅放宽）；
+  （实现上 `.md-panel-title` 是 24px 也用展示字族，是对这条的小幅放宽）；
 - 等宽最小 10px，**只做标签不做段落**。
 
 #### 平台差异：只剩正文汉字

@@ -1233,16 +1233,14 @@
     font-family: var(--md-font);
     font-size: var(--md-text-sm);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.55;
     letter-spacing: 0;
   }
 
+  /* meta 的字形只有一份：`md-label`（`01-base.css`），`SectionCard` 两个类一起挂。
+     这里只管它在标题栏里靠右。 */
   .md-card-meta {
     margin-left: auto;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
-    letter-spacing: 0.06em;
-    color: var(--md-fg-muted);
   }
 
   /* 内容块不再画左上角三角：设计板的面板是「仪器分区」，层次由 1px 描边与

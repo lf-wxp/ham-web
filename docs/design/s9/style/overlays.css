@@ -1,12 +1,11 @@
 /* ---------- 浮层 ---------- */
+/* 遮罩只压暗（`--scrim`），不铺网格：24px 工程网格只属于站点背景 / 画布
+   （画布点阵 + `data-grid='1'` 的板面网格），遮罩叠在上面再铺一层会变成双层错位网格。 */
 .s9-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
   background: var(--scrim);
-  background-image: linear-gradient(to right, var(--blue-grid-soft) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--blue-grid-soft) 1px, transparent 1px);
-  background-size: 24px 24px;
   animation: s9-fade var(--dur) var(--ease) both;
 }
 .s9-overlay[hidden], .s9-palette[hidden], .s9-drawer[hidden], .s9-modal[hidden] { display: none; }
@@ -263,4 +262,3 @@
 .s9-cmd-detail b { color: var(--fg); }
 .s9-dlg-results .s9-cmd-row { padding: 7px 12px; }
 .s9-dlg-stage > .s9-cmd { height: 100%; }
-#board[data-view='mobile'] .s9-cmd-row { min-height: 44px; }

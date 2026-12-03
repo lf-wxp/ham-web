@@ -122,11 +122,6 @@
 
 /* 4) 首屏节奏：压低高度、放大主视觉、光谱与扫描带之间留出分隔 */
 @media (min-width: 900px) {
-  .md-hero-grid {
-    padding-top: 60px;
-    padding-bottom: var(--md-space-16);
-  }
-
   .md-hero-art svg {
     max-width: 520px;
   }
@@ -134,16 +129,6 @@
 
 .md-spectrum {
   margin-block: 10px 4px;
-}
-/* 5) 卡片层级：焦点卡更亮、次级卡去掉阴影只留描边。
-   设计板的面板是「仪器分区」：1px 描边 + 10px 圆角 + 无投影，
-   层次由表面明度与描边承担，不靠浮起的阴影。 */
-.md-feature-accent {
-  box-shadow: 0 20px 48px -20px color-mix(in srgb, var(--md-orange) 70%, transparent);
-}
-
-.md-feature-quiet {
-  box-shadow: none;
 }
 
 .md-panel {
@@ -528,7 +513,6 @@ body[data-page-mode="exam"] .md-exam {
       grid-template-columns: 8.5rem 1fr;
     }
   }
-
 }
 
 @layer components {
@@ -559,7 +543,6 @@ body[data-page-mode="exam"] .md-exam {
     gap: var(--md-space-1-5);
     margin-top: var(--md-space-2-5);
   }
-
 }
 
 @layer components {
@@ -730,8 +713,8 @@ body[data-page-mode="exam"] .md-exam {
     inset-inline-end: 8px;
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border: 0;
     border-radius: var(--md-r-pill);
     background: transparent;
@@ -1165,6 +1148,5 @@ body[data-page-mode="exam"] .md-exam {
   .md-tools-index::before {
     content: none;
   }
-
 }
 

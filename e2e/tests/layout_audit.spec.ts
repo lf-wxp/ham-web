@@ -32,7 +32,7 @@ test.describe("布局审计：文本裁剪", () => {
   });
 
   test("负外边距出血（悬停底色比文字宽一圈）—— 放过", async ({ page }) => {
-    // 与首页 `.md-link-row` 同构：`padding-inline: 8px` + `margin-inline: -8px`，盒子比宿主宽 16px。
+    // 与「负外边距出血的列表行」同构：`padding-inline: 8px` + `margin-inline: -8px`，盒子比宿主宽 16px。
     const r = await audit(
       page,
       `<div style="width:200px;display:grid"><a style="display:flex;padding-inline:8px;margin-inline:-8px">入口</a></div>`,

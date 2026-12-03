@@ -10,9 +10,8 @@
    所有规则都以 `#route-content[data-sig=…]` 或 `html[data-ui-style="modern"]` 开头，
    像素风一个字节都不受影响。`#route-content` 是 `kit_modern/interaction.rs`
    在路由变化时写属性的节点，桥接页与迁移页共用。
-   例外只有两个裸类名：`.md-ping`（节点只由 `kit_modern/interaction.rs` 在按压时
-   注入 body）与 `.md-track`（只挂在现代风的拖拽轨道上）—— 它们的「只属于现代风」
-   由注入方保证，不靠选择器前缀。
+   例外只有一个裸类名：`.md-ping`（节点只由 `kit_modern/interaction.rs` 在按压时
+   注入 body）—— 它的「只属于现代风」由注入方保证，不靠选择器前缀。
 
    曲线与时长只用 token（`--md-ease*` / `--md-dur*`）：全站一套手感，
    「每页不一样」靠动作不同，而不是各页自己发明缓动。
@@ -94,82 +93,6 @@ html[data-ui-style="modern"].js-motion
     to {
       scale: 1;
       opacity: 0;
-    }
-  }
-
-  /* ---------- 3) 横向轨道（拖拽） ----------
-     `ModernRail` 同时挂 `md-track` 与业务类名。轨道自身是滚动容器，
-     所以窄屏不会被 `mobile_overflow` 判成整页横滚。
-     拖拽中（`md-tracking`）临时关掉 scroll-snap：吸附会跟手打架，
-     松手恢复吸附时浏览器自己把卡片对回中线。 */
-  .md-track {
-    display: flex;
-    gap: var(--md-space-4);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    scroll-behavior: smooth;
-  }
-
-  .md-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .md-track:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 4px;
-  }
-
-  .md-track > * {
-    scroll-snap-align: start;
-  }
-
-  .md-track.md-tracking {
-    scroll-snap-type: none;
-    scroll-behavior: auto;
-    cursor: grabbing;
-    user-select: none;
-  }
-
-  .md-track.md-tracking :is(a, button) {
-    cursor: grabbing;
-  }
-
-  /* 首页的模块卡：桌面是三列网格，窄屏是「可拖拽的卡片甲板」。
-     `md-modules` 原本写死 `display: grid`，这里用双类名把两条断点各自说清楚。 */
-  .md-modules.md-track {
-    display: grid;
-  }
-
-  /* 桌面根本不需要横向轨道，但 `.md-track` 的 `overflow-x: auto` 会一直生效 ——
-     而按 CSS 规范，一个方向不是 `visible` 时，另一个方向的 `visible` 会被算成 `auto`。
-     结果就是：卡片 hover 上浮 3px 的顶部与它的投影都被这个滚动容器裁掉。
-     桌面上直接关掉裁剪；平板仍需要横向滚动，用 `padding` 留出上浮空间（见下一条）。 */
-  @media (min-width: 900px) {
-    .md-modules.md-track {
-      overflow: visible;
-      scroll-snap-type: none;
-    }
-  }
-
-  /* 甲板只在 [640, 900) 出现：手机（<640）上横向轨道会把 2/3 的入口藏起来，
-     首页的职责是「尽快找到入口」，那里必须回退成纵向列表。
-     上界用范围语法 `width < 900px`：上面「≥900 是桌面」那一档已经含了 900 本身，
-     写成 `max-width: 900px` 会让恰好 900px 同时命中两档（甲板的 flex 叠上桌面的 `overflow: visible`）。 */
-  @media (min-width: 640px) and (width < 900px) {
-    .md-modules.md-track {
-      display: flex;
-      gap: var(--md-space-3);
-      /* 甲板必须保留横向滚动，纵向就一定会裁：上下各留 8px 给 hover 上浮与投影，
-         再用负外边距把视觉位置抵消回来（章节间距不变）。 */
-      padding-block: var(--md-space-2);
-      margin-block: calc(var(--md-space-2) * -1);
-      scroll-padding-inline: var(--md-page-pad);
-    }
-
-    .md-modules.md-track > .md-mod {
-      flex: 0 0 78%;
     }
   }
 
@@ -375,37 +298,83 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
-  /* 瀑布：从最后一格往前逐格亮起，读起来像信号在扫过这七天。 */
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-cell {
-    animation: md-landing-lit 420ms var(--md-ease-out) both;
+  /* 4.8.1 首页首帧编排（S9 设计稿）：文案逐块入位、橙线画出、表针校准、
+     频谱柱长起、瀑布格点亮。时长只用 token，减少动态时整段关掉。 */
+  @keyframes md-landing-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
   }
 
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(1) .md-wf-cell {
-    animation-delay: 240ms;
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-copy > * {
+    animation: md-landing-in 560ms var(--md-ease-out) both;
   }
 
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(2) .md-wf-cell {
-    animation-delay: 200ms;
-  }
-
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(3) .md-wf-cell {
-    animation-delay: 160ms;
-  }
-
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(4) .md-wf-cell {
-    animation-delay: 120ms;
-  }
-
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(5) .md-wf-cell {
-    animation-delay: 80ms;
-  }
-
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-wf-col:nth-child(6) .md-wf-cell {
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-home-copy
+    > :nth-child(2) {
     animation-delay: 40ms;
   }
 
-  /* 瀑布格用斜切展开（而不是缩放）：形状本身就是这条瀑布的语言，
-     让「斜」先出现、再落成色块，比整格放大更像信号扫过。 */
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-home-copy
+    > :nth-child(3) {
+    animation-delay: 110ms;
+  }
+
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-home-copy
+    > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-home-copy
+    > :nth-child(5) {
+    animation-delay: 250ms;
+  }
+
+  @keyframes md-landing-rule {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-rule {
+    transform-origin: left center;
+    animation: md-landing-rule 720ms var(--md-ease-out) both;
+  }
+
+  @keyframes md-landing-needle {
+    from {
+      transform: rotate(-90deg);
+    }
+  }
+
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-smeter-needle {
+    animation: md-landing-needle 720ms var(--md-ease-out) both;
+  }
+
+  @keyframes md-landing-bar {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-ks-bar {
+    transform-origin: bottom center;
+    animation: md-landing-bar 520ms var(--md-ease-out) both;
+  }
+
+  /* 热力格用斜切展开（而不是缩放）：形状本身就是这张瀑布的语言，
+     让「斜」先出现、再落成色块，比整格放大更像信号扫过。
+     关键帧必须与引用它的规则放在一起：曾因清理旧瀑布样式把它一并删掉，
+     `animation-name` 指向不存在的关键帧时浏览器静默忽略，没有任何报错。 */
   @keyframes md-landing-lit {
     from {
       opacity: 0;
@@ -413,36 +382,42 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
-  /* 首屏主卡右下角的同心圆：从卡角放大出来，与「波前扩散」的方向一致。 */
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-feature-accent::after {
-    animation: md-disc-in 640ms var(--md-ease-out) both;
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-heat-strip-cell {
+    animation: md-landing-lit 420ms var(--md-ease-out) both;
   }
 
-  @keyframes md-disc-in {
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-heat-strip-row:nth-child(2)
+    .md-heat-strip-cell {
+    animation-delay: 40ms;
+  }
+
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-heat-strip-row:nth-child(3)
+    .md-heat-strip-cell {
+    animation-delay: 80ms;
+  }
+
+  html[data-ui-style="modern"]
+    #route-content[data-sig="landing"]
+    .md-heat-strip-row:nth-child(4)
+    .md-heat-strip-cell {
+    animation-delay: 120ms;
+  }
+
+  /* 主视觉整盘从 0.55 倍放大淡入（设计板 `s9-home-disc`）。用独立的 `scale` 属性，
+     不占 `transform`：视差由 JS 写在 `transform` 上，两者各管各的。 */
+  @keyframes md-landing-disc {
     from {
       opacity: 0;
       scale: 0.55;
     }
   }
 
-  /* 模块入口：指针/焦点所在的卡片把条目右推 3px（与 index 签名同一套位移语言）。
-     颜色仍由 kit.css 的 `.md-link-row:hover` 负责，这里只加位置。 */
-  @media (hover: hover) {
-    html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-mod .md-link-row {
-      transition:
-        translate var(--md-dur-fast) var(--md-ease),
-        background-color var(--md-dur-fast) var(--md-ease),
-        color var(--md-dur-fast) var(--md-ease);
-    }
-
-    html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-mod .md-link-row:hover {
-      translate: 3px 0;
-    }
-  }
-
-  /* 键盘用户看不到 hover：焦点在卡内任一链接时，卡片边框也提亮一次。 */
-  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-mod:focus-within {
-    border-color: color-mix(in srgb, var(--tone) 45%, var(--md-border));
+  html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-art {
+    animation: md-landing-disc 640ms var(--md-ease-out) both;
   }
 
   /* 4.9 页头「一把尺」的入场沿用 `md-rule-in`（见 kit.css 动效层）：
@@ -464,19 +439,17 @@ html[data-ui-style="modern"].js-motion
     /* 伪元素不能放进 `:is()`（那会让整条规则失效），单列一行。 */
     html[data-ui-style="modern"]
       #route-content[data-sig="landing"]
-      :is(.md-onair-row, .md-wf-cell),
+      :is(.md-onair-row, .md-heat-strip-cell, .md-ks-bar, .md-smeter-needle),
     html[data-ui-style="modern"]
       #route-content[data-sig="landing"]
-      .md-feature-accent::after,
+      .md-home-copy > *,
+    html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-art,
+    html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-rule,
     html[data-ui-style="modern"]
       #route-content[data-sig="landing"]
       .md-page
       > section:not(.md-closing) {
       animation: none;
-    }
-
-    .md-track {
-      scroll-behavior: auto;
     }
   }
 }

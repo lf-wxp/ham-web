@@ -1,9 +1,9 @@
-//! 现代风首页：电波带 → 今日开台清单 → 学习记录 → 实时传播 → 题库版本 → 快速入口 → 模块目录 → 收尾 CTA。
+//! 现代风首页：首屏主张 → 备考信号 + 知识频谱 → 今日开台 + 学习记录 → 实时传播 → 快速入口 → 收尾 CTA。
 //!
-//! 与像素版首页是**两份独立的页面实现**，共用同一份数据源（`rpg::load_profile`、
-//! `study::load_stats`、`ham_web_core::registry`、i18n 词条）。像素版是「基地 + 任务板 +
-//! 频谱装饰」，这里是面向个人的操作台：先给主张，再给今天要做的三件事，
-//! 然后才是累计读数与目录 —— 首页的职责是「让人立刻开始」，不是「汇报总量」。
+//! 版式对齐设计板（`docs/design/s9/src/pages/home.js`），数据换成产品里的真实来源：
+//! `rpg::load_profile`、`study::load_stats`、`exam_history`、`/api/solar` 与路由注册表。
+//! 与像素版首页是**两份独立的页面实现**：那边是「基地 + 任务板 + 频谱装饰」，
+//! 这里是面向个人的操作台 —— 先给主张，再给「差多少 / 练什么」，然后才是读数与入口。
 
 use ham_web_core::Bank;
 use leptos::prelude::*;
@@ -14,41 +14,35 @@ use crate::pages::DEFAULT_TITLE;
 use crate::ui::{ButtonLink, Variant, push_info};
 use crate::util::set_title;
 
-mod bank_picker;
-mod bento;
 mod hero;
+mod knowledge_spectrum;
 mod live;
-mod live_band;
-mod live_metric;
-mod module_grid;
 mod onair;
 mod onair_row;
+mod quick_actions;
+mod readiness;
 mod record;
+mod spectrum_bar;
 mod stat;
 mod waterfall;
 
 pub use stat::ModernStatValue;
 
-use bank_picker::ModernBankPicker;
-use bento::Bento;
 use hero::ModernHero;
+use knowledge_spectrum::KnowledgeSpectrum;
 use live::Live;
-use module_grid::ModuleGrid;
 use onair::OnAir;
+use quick_actions::QuickActions;
+use readiness::Readiness;
 use record::Record;
 
 #[component]
 pub fn ModernHome() -> impl IntoView {
   set_title(DEFAULT_TITLE);
-  // 模块分组渲染 `crates/core` 的中文原文（`core_text_tracked`），译文词典要自己拉一次。
+  // 快速入口的标题来自注册表中文原文（`core_text_tracked`），译文词典要自己拉一次。
   crate::data::use_knowledge_i18n();
 
-  // 滚动浮现：复用像素风那套 IntersectionObserver（`motion::reveal_children` 只打 `data-reveal`），
-  // 节奏由 `style/modern/kit.css` 覆盖成平滑曲线。
-  let page = NodeRef::<leptos::html::Div>::new();
-  page.on_load(|el| crate::motion::reveal_children(&el));
-
-  // 题库版本与类别提升到首页：选择器、首屏 CTA、快速入口三处共用同一份选择。
+  // 题库版本与类别提升到首页：首屏选择器、CTA、快速入口三处共用同一份选择。
   let version = RwSignal::new(None::<String>);
   let bank = RwSignal::new(Bank::A);
 
@@ -76,6 +70,12 @@ pub fn ModernHome() -> impl IntoView {
   });
 
   let guard = Callback::new(move |e: web_sys::MouseEvent| {
+    if checking.get_untracked() {
+      // 可用性还在查：只拦下跳转，不弹「不可用」—— 结果随即就到，
+      // 这个空档里弹提示反而是错误结论。
+      e.prevent_default();
+      return;
+    }
     if !available.get_untracked() || version.with_untracked(Option::is_none) {
       e.prevent_default();
       push_info(tf(
@@ -87,31 +87,36 @@ pub fn ModernHome() -> impl IntoView {
 
   view! {
     <div class="md-root">
-      <ModernHero version=version bank=bank on_navigate=guard />
+      <ModernHero
+        version=version
+        bank=bank
+        disabled=Signal::derive(move || checking.get())
+        on_navigate=guard
+      />
 
-      <div class="md-page" node_ref=page>
-        <OnAir />
-        <Record />
-        // 实时读数紧跟学习记录：两块都是「读数」，放在一起才读得成「我的 → 此刻的」；
-        // 再往下才是动作（快速入口）与目录。
+      <div class="md-page md-home-page">
+        <div class="md-home-panels md-home-panels-top">
+          <Readiness bank=bank />
+          <KnowledgeSpectrum bank=bank version=version on_navigate=guard />
+        </div>
+
+        <div class="md-home-panels md-home-panels-half">
+          <OnAir />
+          <Record />
+        </div>
+
         <Live />
-        <ModernBankPicker version=version bank=bank disabled=Signal::derive(move || checking.get()) />
-        <Bento version=version bank=bank on_navigate=guard />
-        <ModuleGrid />
+        <QuickActions version=version bank=bank on_navigate=guard />
 
-        <section class="md-closing">
+        <div class="md-closing md-home-closing">
           <div class="md-closing-copy">
             <h2 class="md-closing-title">{move || t("home.closing-title")}</h2>
-            <p class="md-sm opacity-80">{move || t("home.a-daily-timed-10")}</p>
+            <p class="md-home-note">{move || t("home.closing-note")}</p>
           </div>
-          <ButtonLink
-            variant=Variant::Default
-            href="/daily-challenge"
-          >
-            <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Flame />
+          <ButtonLink variant=Variant::Outline arrow=true href="/daily-challenge">
             {move || t("learning.daily-challenge")}
           </ButtonLink>
-        </section>
+        </div>
       </div>
     </div>
   }
