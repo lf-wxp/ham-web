@@ -18,9 +18,10 @@
       整页放大一次，用户得再手动缩回去。这里把输入 / 下拉 / 文本域统一提到 16px ——
       视觉上只差 3px，换掉的是「每次点输入框整页跳一下」。
       `.md-palette-input`（17px）与 `.md-menu-input`（16px）本来就在阈值之上，不列。
-   2. **触控命中区**：WCAG 2.5.8 的下限是 24×24，Apple HIG 建议 44。原值里
-      `.md-input-clear` 只有 20、步进与 `.md-icon-btn-xs` 只有 26，属于「看得见、
-      点不准」。`pointer: coarse` 下统一抬一档；鼠标环境不受影响，桌面版式不变。
+   2. **触控命中区**：WCAG 2.5.8 的下限是 24×24，Apple HIG 建议 44。按钮
+      （`Button` / `ButtonLink` / 图标按钮 / 字段清除 / 标签删除）保持设计高度
+      （`docs/ui/decisions.md` D5），基础尺寸已经 ≥24；粗指针只抬输入框、胶囊、页签、
+      整行选项这些非按钮目标。
 
    为什么放在文件末尾：这些都是「窄屏 / 触屏的追加约束」，必须压过后面对应组件的
    基础尺寸；同层后写者胜，且仍在 `@layer components` 内，页面工具类照常能覆盖。
@@ -84,64 +85,21 @@
   }
 
   @media (pointer: coarse) {
-    .md-input,
-    .md-btn {
+    /* 标准按钮（`.md-btn`、图标按钮、关闭键）不抬高度：按钮在手机上与桌面同高，
+       移动端只保证 24×24 的 WCAG 下限。抬高度的是输入框与下面这些「非按钮」目标。 */
+    .md-input {
       min-height: 44px;
-    }
-
-    .md-icon-btn,
-    .md-dialog-close {
-      min-width: 44px;
-      min-height: 44px;
-    }
-
-    /* 顶栏搜索 / 设置是 28 / 32 的图标按钮：粗指针下直接放大到 44（图标仍居中），
-       不能用伪元素 —— 触控目标判定量的是按钮自身的 rect。 */
-    .md-frame-search,
-    .md-frame-gear {
-      width: 44px;
-      height: 44px;
-    }
-
-    /* 清除按钮贴着输入框右缘：只放大到 32，再大就把字段的右侧内距吃掉了。 */
-    .md-input-clear {
-      width: 32px;
-      height: 32px;
-    }
-
-    .md-step-btn,
-    .md-icon-btn-xs {
-      min-width: 32px;
-      min-height: 32px;
-    }
-
-    /* 可关闭标签（ChipTag）的关闭键：粗指针下抬到 28（胶囊本体 30 高，再大就顶出边框）。
-       窄屏粗指针下胶囊整颗抬到 44，关闭键同步到 32（见下方 `(width < 900px)` 块）。 */
-    .md-chip-x {
-      width: 28px;
-      height: 28px;
-    }
-
-    .md-toast-close {
-      width: 32px;
-      height: 32px;
-    }
-
-    /* 顶栏 ⌘K 键帽（`md-key`）：20 高的键帽做不了触控目标，粗指针下放大到 44。 */
-    button.md-key {
-      width: 44px;
-      height: 44px;
     }
 
     .md-select-sm {
       min-height: 32px;
     }
 
-    /* 以下四族补的是「按类逐个列举」抬档时漏掉的：
-       它们都不是新控件 —— 28px 的筛选胶囊、
-       38px 的自测选项、36px 的模块入口行在拇指下只能靠猜。 */
+    /* 以下三类补的是「按类逐个列举」抬档时漏掉的：
+       它们都不是新控件 —— 38px 的自测选项、36px 的模块入口行在拇指下只能靠猜。 */
 
-    /* 密集筛选胶囊（分类条）28px 高。只抬 `<button>`：卡片里当分类标签用的
+    /* 胶囊是「非按钮」目标（`docs/ui/decisions.md` D5：胶囊 / 页签 / 整行仍按触屏密度处理），
+       密集筛选胶囊（分类条）28px 高。只抬 `<button>`：卡片里当分类标签用的
        `<a class="md-chip-sm">` 是「这条术语出现在哪几类题库」，信息密度优先，抬到 32 即可。 */
     button.md-chip-sm {
       min-height: 44px;
@@ -152,7 +110,6 @@
     }
 
     .md-quiz-opt,
-    .md-link-row,
     .md-x-toggle {
       min-height: 44px;
     }
@@ -171,19 +128,6 @@
 
     /* 顶栏品牌链接：高度由行高决定（29），补纵向内距到 44，文字基线不变。 */
     .md-brand {
-      min-height: 44px;
-    }
-
-    /* 首页模块卡的标题链接（`md-mod-title`，38）与数据条的「学习进度」入口（21）：
-       都是整卡/整条里的主链接，不是装饰。`md-mod-title` 原本是 inline，
-       `min-height` 对 inline 无效，得先变成 flex。 */
-    .md-mod-title {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
-
-    .md-strip-link {
       min-height: 44px;
     }
 
@@ -224,14 +168,8 @@
       inset: -14px;
     }
 
-    /* 页签 36 → 44；换行按钮（`.md-btn-wrap` 把 `height` 换成了 `min-height: 40`，
-       复合选择器（0,2,0）压过上面的 `.md-btn`（0,1,0），所以要单独写）。 */
+    /* 页签 36 → 44（页签不是按钮；按钮保持设计高度）。 */
     .md-tab {
-      min-height: 44px;
-    }
-
-    .md-btn.md-btn-wrap,
-    .md-btn.md-btn-wrap.md-btn-sm {
       min-height: 44px;
     }
 
@@ -264,18 +202,41 @@
       min-height: 44px;
     }
 
-    /* 胶囊抬到 44 后，可关闭标签的关闭键同步放大到 32。 */
-    .md-chip-tag .md-chip-x {
-      width: 32px;
-      height: 32px;
-    }
-
     /* 但**嵌在字段里**的胶囊不抬：目录搜索框 `.md-menu-search` 是 40px 高的字段，
-       44 的胶囊会从上下边框各顶出 2px（手机上的「全站搜索」就是这个症状）。
-       与字段内的清除按钮、`.md-select-sm` 同一条规矩 —— 贴着字段边缘的控件按字段高度收，
-       不跟着外面的触控目标涨。32 仍高于 WCAG 2.5.8 的 24，宽度方向本来就是整颗胶囊。 */
+       44 的胶囊会从上下边框各顶出 2px。贴着字段边缘的控件按字段高度收，不跟着外面涨；
+       32 仍高于 WCAG 2.5.8 的 24，宽度方向本来就是整颗胶囊。 */
     .md-menu-search .md-chip {
       min-height: 32px;
+    }
+
+    /* 首页首行的 BAND 类别键同样不抬（原因与命中区补法见下一段）。 */
+    .md-home-picker .md-chip:not(.md-chip-sm) {
+      min-height: 30px;
+    }
+  }
+
+  /* 首页首行的 BAND 控件（类别键 / 版本下拉 / 刷新）刻意保持 30px：它们与「BAND」标签同排，
+     抬到 44 会把一行小标签撑成一排表单。可见尺寸不变，命中区用伪元素在边框外上下各补 7px 撑到 44
+     （只补纵向：横向相邻控件之间只有 6–8px 间距，补了会互相抢点击）。
+     `getBoundingClientRect` 量不到伪元素，所以 e2e 对这一行用 `elementFromPoint` 验命中区
+     （`modern_interact.spec.ts`「首页 BAND 行的命中区」）。 */
+  @media (pointer: coarse) {
+    .md-home-picker .md-chip,
+    .md-home-picker button[role="combobox"],
+    .md-home-picker-refresh {
+      position: relative;
+    }
+
+    .md-home-picker .md-chip::after,
+    .md-home-picker button[role="combobox"]::after,
+    .md-home-picker-refresh::after {
+      content: "";
+      /* 按钮的 `::after` 默认 `display: none`（只服务 `data-arrow` 箭头），要显式打开。 */
+      display: block;
+      position: absolute;
+      /* 定位参照是 padding 盒（里面还有 1px 描边），所以写 -8 才是边框外 7px。 */
+      inset-block: -8px;
+      inset-inline: 0;
     }
   }
 }
@@ -298,14 +259,6 @@ html[data-ui-style="modern"] .animate-spin {
 @keyframes md-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@layer components {
-  /* 亮色主题下的展示渐变：纯橙在近白底上只有 2.98:1（71px 大字需 3:1），
-     掺 12% 深色把它压到 3.2 左右；深色主题不受影响。 */
-  html[data-ui-style="modern"]:not(.dark) .md-display-gradient {
-    color: color-mix(in srgb, var(--md-orange) 84%, #2a1206);
   }
 }
 

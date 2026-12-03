@@ -305,7 +305,7 @@ test.describe("现代风练习页（移动端密度）", () => {
       `标题行的 3 件内容必须在同一行（实际顶边极差 ${m.topSpread}px，换行说明被挤到了第二行）`,
     ).toBeLessThan(12);
 
-    // 朗读按钮是唯一会因 `pointer: coarse` 抬到 44 的项：它必须在，且不小于 WCAG 2.5.8 的 24。
+    // 朗读按钮是图标按钮（`.md-icon-btn`，38×38）：必须在，且不小于 WCAG 2.5.8 的 24。
     expect(m.speakerBox, "题卡卡头里应有朗读按钮").not.toBeNull();
     expect(m.speakerBox!.h).toBeGreaterThanOrEqual(24);
     expect(m.speakerBox!.w).toBeGreaterThanOrEqual(24);
@@ -518,11 +518,13 @@ test.describe("现代风阅读页（流体正文）", () => {
 // ---------------------------------------------------------------------------------------------
 // 触屏触控目标。
 //
-// 回归对象：`kit.css` 的 `@media (pointer: coarse)` 段。它按「族」抬到 44，
+// 回归对象：`kit.css` 的 `@media (pointer: coarse)` 段。非按钮目标按「族」抬到 44，
 // 而历史上是逐个类列举 —— 新增控件（chip-sm / quiz-opt / link-row / switch / x-toggle）
-// 不会自动被覆盖，28~38px 的目标在拇指下只能靠猜。
+// 不会自动被覆盖，28~38px 的目标在拇指下只能靠猜。**按钮例外**：Button 保持设计高度，
+// 只要求 24×24（`docs/ui/decisions.md` D5）。
 //
 // 白名单（都不该按 44 要求）：
+//   · `.md-btn` / `.md-icon-btn` / 关闭键 / 顶栏图标按钮：按钮保持设计高度，≥24 即可；
 //   · `.md-chip-sm` 且是 `<a>`：卡片里的分类标签，信息价值优先，32 仍高于 WCAG 2.5.8 的 24；
 //   · `.md-footnote`：视觉是行内小字，命中区由 `::after` 撑到 44，`getBoundingClientRect` 量不到；
 //   · 段落 / 列表里的行内链接：WCAG 2.5.8 的行内例外。
@@ -530,7 +532,7 @@ test.describe("现代风阅读页（流体正文）", () => {
 test.describe("触屏触控目标", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("代表页面的可点元素最小边不小于 44", async ({ page }) => {
+  test("代表页面的非按钮可点元素最小边不小于 44", async ({ page }) => {
     await seed(page);
     const routes = ["/", "/browse", "/glossary", "/practice", "/exam", "/cards"];
     const offenders: string[] = [];
@@ -559,7 +561,19 @@ test.describe("触屏触控目标", () => {
           const r = el.getBoundingClientRect();
           if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.1) continue;
           if (r.width <= 2 || r.height <= 2) continue;
+          // 按钮保持设计高度（`docs/ui/decisions.md` D5）：只要求 WCAG 2.5.8 的 24×24，
+          // 不再按 44 检查。非按钮目标（行 / 胶囊 / 页签）仍是 44。
+          if (
+            el.matches(
+              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip-x, .md-step-btn, .md-toast-close",
+            )
+          ) {
+            if (r.width >= 24 && r.height >= 24) continue;
+          }
           if (r.width >= 44 && r.height >= 44) continue;
+          // 首页首行的 BAND 控件刻意保持 30px，命中区由伪元素补到 44：
+          // 专门的用例「首页 BAND 行的命中区」用 `elementFromPoint` 验。
+          if (el.closest(".md-home-picker")) continue;
           const cls = (el.className || "").toString();
           if (cls.includes("md-footnote")) continue;
           if (cls.includes("md-chip-sm") && el.tagName === "A") continue;
@@ -574,7 +588,81 @@ test.describe("触屏触控目标", () => {
       });
       offenders.push(...bad.map((b) => `${route} ${b}`));
     }
-    expect(offenders, "触屏上有小于 44×44 的可点元素").toEqual([]);
+    expect(offenders, "触屏上有小于 44×44 的非按钮可点元素").toEqual([]);
+  });
+
+  // 规范：按钮高度只由 `Size` 档决定，不随移动端 / 粗指针抬高（`docs/ui/decisions.md` D5）。
+  // 两套皮肤各跑一遍：现代 `.md-btn` 30/32/40/48，像素 `.pxl-btn` 24/32/40/48。
+  for (const style of ["modern", "pixel"] as const) {
+    test(`按钮不随触屏抬高（${style === "modern" ? "现代风" : "像素风"}）`, async ({ page }) => {
+      await page.addInitScript((s) => {
+        if (window !== window.top) return;
+        localStorage.setItem("ui:uiStyle", s);
+        localStorage.setItem("theme", "dark");
+      }, style);
+      await page.goto("/");
+      await expect(page.locator("main")).toBeVisible();
+      await settleFrames(page);
+
+      const buttons = await page.evaluate((s) => {
+        const selector = s === "modern" ? ".md-btn:not(.md-btn-wrap)" : ".pxl-btn";
+        return Array.from(document.querySelectorAll<HTMLElement>(selector))
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 2 && r.height > 2;
+          })
+          .map((el) => ({
+            height: Math.round(el.getBoundingClientRect().height),
+            minHeight: getComputedStyle(el).minHeight,
+            cls: el.className,
+          }));
+      }, style);
+
+      expect(buttons.length, "首页没有可测的按钮").toBeGreaterThan(0);
+      const allowed = style === "modern" ? [30, 32, 40, 48] : [24, 32, 40, 48];
+      for (const b of buttons) {
+        expect(b.minHeight, `「${b.cls}」的 min-height 被粗指针抬高了`).not.toBe("44px");
+        expect(allowed, `「${b.cls}」高 ${b.height}px，不是设计档位`).toContain(b.height);
+      }
+    });
+  }
+
+  // 首页首行的 BAND 控件（类别键 / 版本下拉 / 刷新）与「BAND」标签同排，可见高度刻意是 30：
+  // 抬到 44 会把一行小标签撑成一排表单。命中区靠 `::after` 上下各补 7px 撑到 44，
+  // 伪元素量不到 rect，所以用 `elementFromPoint` 在控件上 / 下沿外 6px 取点，命中的必须是控件自己。
+  test("首页 BAND 行的命中区：可见高度保持紧凑，上下沿外 6px 仍点得到它", async ({ page }) => {
+    await seed(page);
+    await page.goto("/");
+    const controls = page.locator(
+      '.md-home-picker .md-chip, .md-home-picker button[role="combobox"], .md-home-picker-refresh',
+    );
+    await expect(controls.first()).toBeVisible({ timeout: 30_000 });
+    await settleFrames(page);
+
+    const rows = await controls.evaluateAll((els) =>
+      els.map((el) => {
+        el.scrollIntoView({ block: "center" });
+        const b = el.getBoundingClientRect();
+        const cx = b.left + b.width / 2;
+        const hit = (y: number) => {
+          const top = document.elementFromPoint(cx, y);
+          return !!top && (el === top || el.contains(top));
+        };
+        return {
+          name: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 16),
+          height: Math.round(b.height),
+          above: hit(b.top - 6),
+          below: hit(b.bottom + 6),
+        };
+      }),
+    );
+    expect(rows.length, "BAND 行没找到控件").toBeGreaterThanOrEqual(3);
+    for (const r of rows) {
+      expect(r.height, `「${r.name}」可见高度应保持紧凑（30）`).toBeLessThanOrEqual(34);
+      expect(r.above, `「${r.name}」上沿外 6px 点不到它：命中区没撑到 44`).toBe(true);
+      expect(r.below, `「${r.name}」下沿外 6px 点不到它：命中区没撑到 44`).toBe(true);
+    }
   });
 
   // 第二轮补的几族。上面那条用 `getBoundingClientRect` 量元素本身，

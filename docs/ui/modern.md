@@ -210,11 +210,12 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 - **输入类字号统一 16px**（`.md-input` / `.md-select` / `.md-textarea` 全档用 `--md-text-control`）：iOS Safari 在字号小于 16px 的表单控件
   获得焦点时会把整页放大一次，用户得手动缩回去。窄屏的抬档规则因此只是冗余兜底，桌面不再用 13px。
-- **`pointer: coarse` 下命中区抬档**：`.md-input` / `.md-btn` / `.md-icon-btn` / `.md-dialog-close` 最小 44px；顶栏的搜索 / 设置图标按钮
-  （`.md-frame-search` / `.md-frame-gear`）直接放大到 44；贴着输入框右缘的清除按钮、
-  步进按钮、`.md-icon-btn-xs` 与 `.md-select-sm` 抬到 32px（再大会吃掉字段右侧内距）；≤900px 的筛选胶囊 `.md-chip` 抬到 44px。
+- **`pointer: coarse` 只抬非按钮目标**：按钮（`.md-btn` / `.md-icon-btn` / `.md-dialog-close` / 顶栏搜索与设置 /
+  字段清除 `.md-input-clear` / 标签删除 `.md-chip-x` / Toast 关闭 `.md-toast-close`）保持设计高度，
+  基础尺寸已统一到 ≥24，不再统一抬到 44（`decisions.md` D5）。
+  输入框 `.md-input` 抬到 44；`.md-select-sm` 抬到 32px；≤900px 的筛选胶囊 `.md-chip` 抬到 44px。
   **嵌在字段里的胶囊不跟着抬**（`.md-menu-search .md-chip` 收到 32）：目录搜索框是 40px 的字段，44 的胶囊会从上下边框各顶出 2px。
-  WCAG 2.5.8 的下限是 24×24，20×20 明确不达标。
+  WCAG 2.5.8 的下限是 24×24，所有按钮的可点区都不低于它。
 - **中文界面的最小两档字号整体抬一档**：`--md-text-3xs` 10→**12**、`--md-text-2xs` 11→**13**
   （`tokens.css` 的 `[lang^="zh"]` 分支）。`--md-text-2xs` 与 `sm` 同值是有意的：中文只需要一个「最小正文级」。
   这两档是按西文 kicker 定的，汉字方块在 10 / 11px 会糊。
@@ -222,11 +223,11 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 - **≤640px 的练习 / 考试题卡按手机密度排**：卡内距 24→14、卡头 14/18→6/14、卡内容 18→8/12、选项行 10→8、
   选项间距 6→4，题干与选项统一到 `--md-text-compact`（窄屏 15）与 1.45 / 1.4 行高，
   题号 17→13、卡头徽标收到 `--md-text-2xs`。
-  朗读按钮走 `data-slot="card-action"`，在卡头里**绝对定位**到右上：盒子仍是 44×44（`pointer: coarse` 的无障碍硬线），
-  但视觉缩到 18px 的裸图标（透明底、透明描边），与 13px 的题号同一量级；卡头高度因此由标题行决定（约 37px），
+  朗读按钮走 `data-slot="card-action"`，在卡头里**绝对定位**到右上：盒子保持图标按钮的 38×38
+  （不再因 `pointer: coarse` 抬到 44），但视觉缩到 18px 的裸图标（透明底、透明描边），与 13px 的题号同一量级；卡头高度因此由标题行决定（约 37px），
   不再被按钮撑成 56px。它也不再挤在标题行里 —— 挤在里面时 320px 下放不下就整行换行。
   判据是「一屏能扫完全部选项」，回归用例见 `modern_interact.spec.ts` 的「现代风练习页（移动端密度）」。
-  触控目标（`.md-icon-btn` 44 / 选项整行 ≥ 44）与焦点环不受影响。
+  触控目标（图标按钮 ≥24 / 选项整行 ≥44）与焦点环不受影响。
 - **≤640px 的阅读页（`.md-article-page`）内距收一档**：卡片内距 24→16、块间距 22→16、
   章节标题 `.md-panel-title` 24→22（`--md-text-lg`）。24 的页面内距 + 24 的卡片内距在 390px 上吃掉 96px，
   正文只剩 294px 宽 —— 相当于每行少两个字。正文档位本身不额外改：它已经是 `--md-text-prose` 的 15px 下限。

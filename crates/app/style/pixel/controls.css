@@ -111,31 +111,14 @@
     outline-offset: 3px;
   }
 
-  /* 粗指针（触屏 / 平板）：紧凑按钮抬到 32px。
-     24px 是 WCAG 2.5.8 的下限、不是舒适区；`Size::Xs` / `IconSm` 在表格行、
-     工具条里用得多，手机上 24px 很容易点到隔壁。只抬带 `pxl-btn-tight` 的两档，
-     不动其它档位 —— 否则桌面工具栏的密度也会跟着变。 */
+  /* 粗指针（触屏 / 平板）：**按钮不抬高度** —— `Button` 的 24 / 32 / 40 / 48
+     四档在桌面与手机一致（`docs/ui/decisions.md` D5）；命中区仍有 24×24 的 WCAG 下限。
+     抬高度的只有输入框、胶囊、页签这些「非按钮」目标。 */
   @media (pointer: coarse) {
-    .pxl-btn-tight {
-      min-height: 2rem;
-      min-width: 2rem;
-    }
-
-    /* 其余按钮 / 输入框 / 胶囊 / 页签：触屏上抬到 44px（Apple HIG；WCAG 2.5.8 的 24 只是下限）。
-       实测像素风 390px 下 `.pxl-chip` 36、输入框 40、`Size::Sm` 按钮 32 —— 与现代风
-       （`style/modern/kit.css` 的 coarse 块）同一条线。`.pxl-btn-tight` 保持 32：它们是表格行 /
-       工具条里的紧凑档，与现代风 `.md-icon-btn-xs` 同口径；桌面（鼠标）版式不动。
-       写在 `.pxl-btn-tight` 之后且用 `:not()` 排除它，不依赖源码顺序。 */
-    .pxl-btn:not(.pxl-btn-tight),
     .pxl-field,
     .pxl-chip,
     .pxl-tab {
       min-height: 2.75rem;
-    }
-
-    /* 方形图标按钮（`Size::Icon` 是 40×40）：高度抬了，宽度也要跟，否则成了 40×44 的瘦长块。 */
-    .pxl-btn:not(.pxl-btn-tight) {
-      min-width: 2.75rem;
     }
 
     /* 勾选 / 单选框是 20×20：用伪元素把命中区就地撑到 44×44，视觉与行距都不变
