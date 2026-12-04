@@ -1,113 +1,69 @@
-//! 练习页底部操作栏（现代风）：毛玻璃细条 + 主次两个胶囊按钮。
+//! 练习页底部操作条（现代风）：设计板 `s9/src/pages/practice.js` 的内凹面板落地。
 //!
-//! 与像素版 `pages/practice/bottom_bar.rs` 同一份入参；像素版是实体「机身」条 + 硬投影，
-//! 这里是半透明玻璃条，滚动时内容从下面透过去。
+//! 设计板的底栏是题卡下方的页内面板：上一题 / 下一题 ghost + `1 2 3 4` 数字键提示 +
+//! 主色「提交答案」（带 TX 灯）。选择不算作答 —— 点主色按钮才判分（选项行尾亮
+//! LOCK / QRM 标记、解析卡升起），换题或改选都回到未提交。
+//! 不再有固定玻璃条、桌面两侧翻页圆钮与浮动「下一题」——它们属于旧版式。
 
-use crate::ui::{Button, Variant};
-use ham_web_core::Bank;
-use ham_web_core::practice::PracticeOrder;
-use leptos::portal::Portal;
 use leptos::prelude::*;
 
-use crate::data::kt_tracked;
-use crate::i18n::{bank_class, t};
+use crate::i18n::t;
+use crate::ui::{Button, Size, Variant};
 
 use super::{MIcon, ModernIcon};
 
 #[component]
 pub fn ModernPracticeBar(
-  #[prop(into)] bank: Signal<Bank>,
-  #[prop(into)] order: Signal<PracticeOrder>,
-  #[prop(into)] answered: Signal<usize>,
-  #[prop(into)] len: Signal<usize>,
   #[prop(into)] at_start: Signal<bool>,
   #[prop(into)] at_end: Signal<bool>,
-  /// 当前题是否已作答：答完就在右下角浮出「下一题」，不用再去找侧边箭头。
+  /// 已选好答案、还没提交：主色「提交答案」可点。
   #[prop(into)]
-  current_answered: Signal<bool>,
+  can_submit: Signal<bool>,
   on_prev: Callback<()>,
   on_next: Callback<()>,
+  on_submit: Callback<()>,
 ) -> impl IntoView {
   view! {
-    // 挂在 body 上：`.md-root` 的入场动画带 transform，祖先有 transform 时 fixed 会退化成
-    // absolute（表现为「底栏被推到了页面最底部」）。像素版 BottomBar 用 Portal 解决的是同一个问题。
-    <Portal>
-    // 翻页**不套 View Transition**：题目切换是高频操作，VT 会先冻结一帧拍快照，
-    // 实测第二次起会卡到几百毫秒（且连续快速点击会互相打断）。高频交互优先手感。
-    //
-    // 桌面：卡片两侧的圆形翻页箭头（打破「底部一条固定操作栏」的老交互）；
-    // 窄屏：回到底部操作条（这里由 CSS 二选一，逻辑与回调完全共用）。
-    <div class="md-rail md-rail-left">
-      <button
-        type="button"
-        class="md-rail-btn"
-        aria-label=move || t("exam.previous")
-        disabled=move || at_start.get()
-        on:click=move |_| on_prev.run(())
-      >
-        <ModernIcon kind=MIcon::ChevronDown class="md-flip-left" />
-      </button>
-    </div>
-    <div class="md-rail md-rail-right">
-      <button
-        type="button"
-        class="md-rail-btn"
-        aria-label=move || t("exam.next")
-        disabled=move || at_end.get()
-        on:click=move |_| on_next.run(())
-      >
-        <ModernIcon kind=MIcon::ChevronDown class="md-flip-right" />
-      </button>
-    </div>
-
-    // 答完题的出口：悬浮的「下一题」。桌面/窄屏都出现，位置避开底部操作条与 dock。
-    <div class="md-next-float" data-visible=move || current_answered.get().to_string()>
-      <Button
-        variant=Variant::Default
-        disabled=Signal::derive(move || at_end.get())
-        on_click=Callback::new(move |_| on_next.run(()))
-      >
-        {move || t("exam.next")}
-        <ModernIcon kind=MIcon::ArrowRight />
-      </Button>
-    </div>
-
-    // `data-fixed-bottom`：自绘窗口滚动条据此让位（`ui/scrollbar.rs`）。
-    <div
-      class="md-bar md-bar-practice"
-      data-fixed-bottom
-      role="region"
-      aria-label=move || t("exam.bar-label")
-    >
-      <div class="md-bar-inner">
-        <div class="md-bar-stats">
-          <span>
-            {move || t("exam.bank")} " " {move || bank_class(bank.get().as_str())} " · "
-            {move || kt_tracked(order.get().label())}
-          </span>
-          <span>
-            {move || t("exam.answered")} " " {move || answered.get()} " / " {move || len.get()}
-          </span>
-        </div>
-        <div class="md-bar-actions">
+    <div class="md-practice-foot" role="region" aria-label=move || t("exam.bar-label")>
+      <div class="md-practice-foot-row">
+        <div class="md-practice-foot-nav">
+          // 设计板：`.s9-btn--sm`（30px）ghost；上一题带 14px 左箭头且不带尾部箭头，
+          // 下一题用设计板按钮默认的尾部 › 箭头。
           <Button
-            variant=Variant::Secondary
+            variant=Variant::Ghost
+            size=Size::Compact
             disabled=Signal::derive(move || at_start.get())
             on_click=Callback::new(move |_| on_prev.run(()))
           >
+            <ModernIcon kind=MIcon::ArrowLeft class="size-3.5" />
             {move || t("exam.previous")}
           </Button>
           <Button
-            variant=Variant::Default
+            variant=Variant::Ghost
+            size=Size::Compact
+            arrow=true
             disabled=Signal::derive(move || at_end.get())
             on_click=Callback::new(move |_| on_next.run(()))
           >
             {move || t("exam.next")}
-            <ModernIcon kind=MIcon::ArrowRight />
           </Button>
         </div>
+        <div class="md-practice-foot-keys" aria-hidden="true">
+          <span class="md-kbd">"1"</span>
+          <span class="md-kbd">"2"</span>
+          <span class="md-kbd">"3"</span>
+          <span class="md-kbd">"4"</span>
+          <span class="md-practice-foot-note">{move || t("exam.keys-pick")}</span>
+        </div>
+        <Button
+          variant=Variant::Default
+          tx=true
+          disabled=Signal::derive(move || !can_submit.get())
+          on_click=Callback::new(move |_| on_submit.run(()))
+        >
+          {move || t("exam.submit-answer")}
+        </Button>
       </div>
     </div>
-    </Portal>
   }
 }

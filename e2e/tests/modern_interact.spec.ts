@@ -42,7 +42,8 @@ test("调谐台：⌘K 打开 → 搜索 → ↑↓ 选择 → Enter 跳转 → 
 test("跳题搜索：命中列表带现代风样式（不是浏览器默认 ul）", async ({ page }) => {
   await seed(page);
   await page.goto("/practice");
-  await page.locator(".md-practice-head button[aria-label='搜索']").click();
+  // 跳题搜索的入口在右栏仪器面板的 SCAN（设计板把 SCAN 放在仪器面板里）。
+  await page.getByRole("button", { name: "SCAN · 重新搜索" }).click();
   // 列表只在有命中时渲染（空输入是「输入以搜索」提示），先输入一个几乎必然命中的字。
   await page.getByRole("searchbox", { name: "搜索题目" }).fill("的");
   await expect(page.locator(".md-search-list")).toBeVisible();
@@ -248,7 +249,7 @@ test.describe("触屏（粗指针）", () => {
 test.describe("现代风练习页（移动端密度）", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("题卡标题行：题号 / 徽标 / 朗读按钮同行，选项字不大于题干", async ({ page }) => {
+  test("题卡头部：两件标签同行，无朗读按钮与「显示正确答案」，选项字不大于题干", async ({ page }) => {
     await seed(page);
     await page.addInitScript(() => {
       localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
@@ -260,7 +261,8 @@ test.describe("现代风练习页（移动端密度）", () => {
     const m = await page.evaluate(() => {
       const title = document.querySelector('[data-slot="card-title"]') as HTMLElement;
       if (!title) throw new Error("题卡标题行不存在");
-      // 标题行的直接子项是「第 N / M 题」、题型徽标、题号徽标这三件；朗读按钮是卡头的另一列。
+      // 设计板式样头部只有两件：左「1.1.1 分类名 / Q 01」、右「A 类 · 单选」；
+      // 朗读按钮是卡头的另一列（`data-slot="card-action"`）。
       const kids = Array.from(title.children) as HTMLElement[];
       const tops = kids.map((k) => Math.round(k.getBoundingClientRect().top));
       const speaker = document.querySelector('[data-slot="card-action"]') as HTMLElement | null;
@@ -299,25 +301,18 @@ test.describe("现代风练习页（移动端密度）", () => {
       };
     });
 
-    expect(m.kidCount, "标题行应有 3 件内容（题号 + 两个徽标）").toBe(3);
+    expect(m.kidCount, "标题行应有 2 件内容（分类 / Q 标签 + 题库类别 · 题型）").toBe(2);
     expect(
       m.topSpread,
-      `标题行的 3 件内容必须在同一行（实际顶边极差 ${m.topSpread}px，换行说明被挤到了第二行）`,
+      `标题行的 2 件内容必须在同一行（实际顶边极差 ${m.topSpread}px，换行说明被挤到了第二行）`,
     ).toBeLessThan(12);
 
-    // 朗读按钮是图标按钮（`.md-icon-btn`，38×38）：必须在，且不小于 WCAG 2.5.8 的 24。
-    expect(m.speakerBox, "题卡卡头里应有朗读按钮").not.toBeNull();
-    expect(m.speakerBox!.h).toBeGreaterThanOrEqual(24);
-    expect(m.speakerBox!.w).toBeGreaterThanOrEqual(24);
-    // 视觉只有图标那么大：命中区是 44，图标不能跟着放大到与题号不成比例。
-    expect(m.speakerIcon, "朗读按钮里应有图标").not.toBeNull();
-    expect(m.speakerIcon!.h, "朗读图标不该与题号不成比例").toBeLessThanOrEqual(20);
-    expect(m.speakerIcon!.w, "朗读图标不该与题号不成比例").toBeLessThanOrEqual(20);
-    // 它在卡头里垂直居中：与标题行同一行，不能掉到下面自成一行。
+    // 设计板式样卡头没有朗读按钮，也没有「显示正确答案」入口（练习只有「提交答案」）。
+    expect(m.speakerBox, "设计板式样卡头不应出现朗读按钮").toBeNull();
     expect(
-      m.speakerTopDelta,
-      `朗读按钮应与标题行同一行（实际顶边差 ${m.speakerTopDelta}px）`,
-    ).toBeLessThan(16);
+      await page.getByRole("button", { name: "显示正确答案" }).count(),
+      "设计板式样题卡不应出现「显示正确答案」",
+    ).toBe(0);
 
     // 选项字不能比题干大：`text-base` 在像素阶梯里是 18，曾让选项比 17 的题干还醒目。
     expect(m.stemFont, "没量到题干字号").toBeGreaterThan(0);
@@ -331,9 +326,10 @@ test.describe("现代风练习页（移动端密度）", () => {
     expect(m.optRowHeight, "选项行高度低于触控目标").toBeGreaterThanOrEqual(44);
   });
 
-  // 答完题后窄屏同屏出现两个橙色「下一题」（底栏一个、浮钮一个），浮钮还盖住「朗读解析」。
-  // 判据按「用户看得见、点得到的」数：隐藏态（`display:none` / `visibility:hidden`）不算。
-  test("答完题后可见的「下一题」只有一个，且没有东西盖住朗读解析", async ({ page }) => {
+  // 底栏只有一个主行动：主色「提交答案」（点击后判分）。ghost「下一题」是次要出口，
+  // 判分后的解析卡不能被任何浮层盖住。判据按「用户看得见、点得到的」数：
+  // 隐藏态（`display:none` / `visibility:hidden`）不算。
+  test("判分前只有一个主色「提交答案」，提交后解析卡不被遮挡", async ({ page }) => {
     await seed(page);
     await page.addInitScript(() => {
       localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
@@ -342,15 +338,14 @@ test.describe("现代风练习页（移动端密度）", () => {
     await expect(page.locator("main .md-opt").first()).toBeVisible();
     await settleFrames(page);
 
-    // 第一题是多选：勾两个再「检查答案」才算作答；单选题点一下就算。两种都兼容。
-    const checkBtn = page.getByRole("button", { name: "检查答案" });
+    // 现代风：选择不算作答，先确认主色「提交答案」可点，再提交。
+    const submit = page.getByRole("button", { name: "提交答案" });
+    await expect(submit).toBeDisabled();
     const opts = page.locator("main .md-opt");
     await opts.first().click();
-    if (await checkBtn.count()) {
-      await opts.nth(2).click();
-      await checkBtn.first().click();
-    }
-    await expect(page.locator(".md-verdict, .md-opt-right, .md-opt-wrong").first()).toBeVisible();
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.locator(".md-opt-right, .md-opt-wrong").first()).toBeVisible();
     await settleFrames(page);
 
     const r = await page.evaluate(() => {
@@ -359,11 +354,11 @@ test.describe("现代风练习页（移动端密度）", () => {
         const b = el.getBoundingClientRect();
         return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0 && b.width > 0;
       };
-      const nexts = Array.from(document.querySelectorAll("button")).filter(
-        (b) => /^下一题/.test(b.textContent?.trim() ?? "") && visible(b),
+      const submits = Array.from(document.querySelectorAll("button.md-btn-accent")).filter(
+        (b) => /^提交答案/.test(b.textContent?.trim() ?? "") && visible(b),
       );
-      // 朗读解析按钮：中心点命中的必须是它自己（没被浮层盖住）。
-      const explain = document.querySelector('button[aria-label="朗读解析"]') as HTMLElement | null;
+      // 判分后的解析卡（设计板 `.s9-explain`）：中心点命中的必须是它自己（没被浮层盖住）。
+      const explain = document.querySelector(".md-expl") as HTMLElement | null;
       let covered: string | null = null;
       if (explain) {
         explain.scrollIntoView({ block: "center" });
@@ -371,81 +366,101 @@ test.describe("现代风练习页（移动端密度）", () => {
         const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
         covered = top && !explain.contains(top) ? (top.closest("[class]")?.className ?? "?").toString() : null;
       }
-      return { nextCount: nexts.length, covered, hasExplain: !!explain };
+      return { submitCount: submits.length, covered, hasExplain: !!explain };
     });
 
-    expect(r.nextCount, "窄屏答完题后同屏只能有一个可见的「下一题」").toBe(1);
-    expect(r.hasExplain, "没找到朗读解析按钮，用例失去意义").toBe(true);
-    expect(r.covered, `朗读解析被 ${r.covered} 盖住`).toBeNull();
+    expect(r.submitCount, "同屏只能有一个主色「提交答案」").toBe(1);
+    expect(r.hasExplain, "没找到判分后的解析卡，用例失去意义").toBe(true);
+    expect(r.covered, `解析卡被 ${r.covered} 盖住`).toBeNull();
   });
 
-  // 小屏上「顶栏 + 页头 + 固定底栏」不能把题卡挤出视口。
+  // 考试页：小屏上「顶栏 + 页头 + 固定底栏」不能把题卡挤出视口。
   // 判据是**题卡在顶栏与底栏之间的可视高度占视口的比例**，不是某个像素值，也不依赖随机抽到的题长短：
-  // 整改前 320×568 的考试页只剩 24%（138px）、练习页 27%；整改后 43% / 45%。
-  // 练习页后来加了「练习计时」一行（暂停 / 重置），320×568 触屏档实测 34.5%（196px），
-  // 所以它单独用 33%：回退到旧版式仍会红，再挤掉一行（约 20px）也会红；考试页保持 38%。
-  for (const [name, url, min] of [
-    ["考试页", "/exam", 0.38],
-    ["练习页", "/practice?bank=A", 0.33],
-  ] as const) {
-    test(`320×568 ${name}：题卡可视高度不低于视口的 ${Math.round(min * 100)}%`, async ({ page }) => {
-      await seed(page);
-      await page.addInitScript(() => {
-        localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
-      });
-      await page.setViewportSize({ width: 320, height: 568 });
-      await page.goto(url);
-      await expect(page.locator("main .md-opt").first()).toBeVisible();
-      await settleFrames(page);
-
-      const m = await page.evaluate(() => {
-        const q = document.querySelector(".md-q") as HTMLElement | null;
-        const bars = Array.from(document.querySelectorAll(".md-bar, .md-bar-practice")).filter(
-          (b) => getComputedStyle(b).display !== "none" && getComputedStyle(b).position === "fixed",
-        );
-        const barTop = bars.length ? Math.min(...bars.map((b) => b.getBoundingClientRect().top)) : innerHeight;
-        return {
-          vh: innerHeight,
-          qTop: q ? q.getBoundingClientRect().top : -1,
-          barTop,
-          bars: bars.length,
-        };
-      });
-      expect(m.bars, "没找到固定底栏，用例失去意义").toBeGreaterThan(0);
-      expect(m.qTop, "没找到题卡").toBeGreaterThan(0);
-      const visible = m.barTop - m.qTop;
-      expect(
-        visible / m.vh,
-        `题卡在顶栏与底栏之间只剩 ${Math.round(visible)}px（视口 ${m.vh}px）：页头 / 底栏又长高了`,
-      ).toBeGreaterThanOrEqual(min);
+  // 整改前 320×568 的考试页只剩 24%（138px）；整改后 43%。
+  test("320×568 考试页：题卡可视高度不低于视口的 38%", async ({ page }) => {
+    await seed(page);
+    await page.addInitScript(() => {
+      localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
     });
-  }
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/exam");
+    await expect(page.locator("main .md-opt").first()).toBeVisible();
+    await settleFrames(page);
 
-  /** 在练习页答完当前题（多选题要先勾第二项再点「检查答案」），让「下一题」出口露出来。 */
+    const m = await page.evaluate(() => {
+      const q = document.querySelector(".md-q") as HTMLElement | null;
+      const bars = Array.from(document.querySelectorAll(".md-bar")).filter(
+        (b) => getComputedStyle(b).display !== "none" && getComputedStyle(b).position === "fixed",
+      );
+      const barTop = bars.length ? Math.min(...bars.map((b) => b.getBoundingClientRect().top)) : innerHeight;
+      return {
+        vh: innerHeight,
+        qTop: q ? q.getBoundingClientRect().top : -1,
+        barTop,
+        bars: bars.length,
+      };
+    });
+    expect(m.bars, "没找到固定底栏，用例失去意义").toBeGreaterThan(0);
+    expect(m.qTop, "没找到题卡").toBeGreaterThan(0);
+    const visible = m.barTop - m.qTop;
+    expect(
+      visible / m.vh,
+      `题卡在顶栏与底栏之间只剩 ${Math.round(visible)}px（视口 ${m.vh}px）：页头 / 底栏又长高了`,
+    ).toBeGreaterThanOrEqual(0.38);
+  });
+
+  // 练习页：底栏已改为页内面板（不再 fixed 压住题卡），契约换成「页头不能把题卡挤出首屏」：
+  // 题卡顶边落在视口 60% 以内，第一屏至少要能看到题干与首个选项。
+  test("320×568 练习页：题卡顶边不晚于视口的 60%", async ({ page }) => {
+    await seed(page);
+    await page.addInitScript(() => {
+      localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
+    });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/practice?bank=A");
+    await expect(page.locator("main .md-opt").first()).toBeVisible();
+    await settleFrames(page);
+
+    const m = await page.evaluate(() => {
+      const q = document.querySelector(".md-q") as HTMLElement | null;
+      return {
+        vh: innerHeight,
+        qTop: q ? q.getBoundingClientRect().top : -1,
+      };
+    });
+    expect(m.qTop, "没找到题卡").toBeGreaterThan(0);
+    expect(
+      m.qTop / m.vh,
+      `题卡顶边落在视口 ${Math.round((m.qTop / m.vh) * 100)}% 处（视口 ${m.vh}px）：页头又长高了`,
+    ).toBeLessThanOrEqual(0.6);
+  });
+
+  /** 在练习页作答当前题：选一个选项 + 点底栏主色「提交答案」。 */
   async function answerCurrentQuestion(page: Page) {
     await expect(page.locator("main .md-opt").first()).toBeVisible();
     await page.locator("main .md-opt").first().click();
-    const checkBtn = page.getByRole("button", { name: "检查答案" });
-    if (await checkBtn.count()) {
-      await page.locator("main .md-opt").nth(2).click();
-      await checkBtn.first().click();
-    }
+    const submit = page.getByRole("button", { name: "提交答案" });
+    await expect(submit).toBeEnabled();
+    await submit.click();
   }
 
-  // 1024 与恰好 900 各一条：`≥900` 是「底栏隐藏、浮钮保留」那一档，边界只属于这一边。
-  // `.md-next-float` 的窄屏档若写成 `max-width: 900px`，900 会被两边同时算上，
-  // 练习页就既没有底栏也没有浮钮 —— 答完题后没有任何「下一题」出口。
+  // 底栏是页内面板（所有宽度都在题卡下方）：桌面档确认它可见、且答完题后主色「下一题」可用。
+  // （旧版 ≥900 是「底栏隐藏 + 两侧圆钮 + 浮钮」，随 1:1 还原一并移除。）
   for (const width of [1024, 900]) {
-    test(`≥900（${width}px）：底栏不显示，浮动「下一题」仍是答完题后的出口`, async ({ page }) => {
+    test(`≥900（${width}px）：页内底栏的「下一题」是答完题后的出口`, async ({ page }) => {
       await seed(page);
       await page.setViewportSize({ width, height: 800 });
       await page.addInitScript(() => {
         localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
       });
       await page.goto("/practice?bank=A");
+      const foot = page.locator(".md-practice-foot");
+      await expect(foot).toBeVisible();
       await answerCurrentQuestion(page);
-      await expect(page.locator(".md-next-float[data-visible='true']")).toBeVisible();
-      await expect(page.locator(".md-bar-practice")).toBeHidden();
+      const next = foot.getByRole("button", { name: "下一题" });
+      await next.click();
+      // 设计板式样题卡头部：左「分类 / Q 02」。
+      await expect(page.getByText(/\/ Q 02$/)).toBeVisible();
     });
   }
 });
@@ -948,5 +963,103 @@ test.describe("抽屉里展开子类", () => {
     // 再压到 0.01ms）；漏登记时这里会是 0.18s。
     const ms = Number((duration ?? "").replace("s", "")) * 1000;
     expect(ms, `减少动态效果没有压掉子类入场（${duration}）`).toBeLessThanOrEqual(1);
+  });
+});
+
+// 现代风练习页的「显式提交」语义：选择不算作答，只有点过「提交答案」的题才判分、才计入统计。
+// 第一题是多选（A、C 正确，带解析正文），本组用例都落在它身上。
+test.describe("现代风练习页：显式提交", () => {
+  async function openPractice(page: Page) {
+    await seed(page);
+    await page.addInitScript(() => {
+      localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
+    });
+    await page.goto("/practice?bank=A");
+    await expect(page.locator("main .md-opt").first()).toBeVisible();
+    await settleFrames(page);
+  }
+
+  test("选了不提交就切题：不计入本场统计；提交后才计入", async ({ page }) => {
+    await openPractice(page);
+    // S 表下面的「距 S9 还差…」说明只在本场有统计时出现。
+    const gap = page.locator(".md-rig-meter .md-practice-rig-note");
+    await expect(gap).toHaveCount(0);
+
+    await page.locator("main .md-opt").first().click();
+    const foot = page.locator(".md-practice-foot");
+    await foot.getByRole("button", { name: "下一题" }).click();
+    await expect(page.getByText(/\/ Q 02$/)).toBeVisible();
+    await expect(gap, "没提交就离开的题不该计入统计").toHaveCount(0);
+
+    // 回到第一题：选择还在，但仍是未提交；提交后离开才计入。
+    await foot.getByRole("button", { name: "上一题" }).click();
+    await expect(page.getByText(/\/ Q 01$/)).toBeVisible();
+    await expect(page.locator("main .md-opt-sel").first()).toBeVisible();
+    await page.getByRole("button", { name: "提交答案" }).click();
+    await foot.getByRole("button", { name: "下一题" }).click();
+    await expect(page.getByText(/\/ Q 02$/)).toBeVisible();
+    await expect(gap, "提交过的题离开后应计入统计").toHaveCount(1);
+  });
+
+  test("提交后焦点交给解析卡；改选回到未提交；翻回已提交的题仍是判分态", async ({ page }) => {
+    await openPractice(page);
+    const opts = page.locator("main .md-opt");
+    const submit = page.getByRole("button", { name: "提交答案" });
+    const foot = page.locator(".md-practice-foot");
+
+    await opts.first().click();
+    await submit.click();
+    await expect(page.locator(".md-expl")).toBeVisible();
+    // 提交按钮此时已置灰：焦点不能掉到 body，读屏要顺势读到判分结论。
+    await expect(page.locator(".md-expl")).toBeFocused();
+
+    // 改选 → 回到未提交：解析卡消失、提交键重新可点。
+    await opts.nth(1).click();
+    await expect(page.locator(".md-expl")).toHaveCount(0);
+    await expect(submit).toBeEnabled();
+
+    // 重新提交 → 切走再翻回来，仍是判分态（按题绑定，不靠切题时清标志）。
+    await submit.click();
+    await expect(page.locator(".md-expl")).toBeVisible();
+    await foot.getByRole("button", { name: "下一题" }).click();
+    await expect(page.locator(".md-expl")).toHaveCount(0);
+    await foot.getByRole("button", { name: "上一题" }).click();
+    await expect(page.locator(".md-expl")).toBeVisible();
+  });
+
+  test("关掉「显示答案解析」后仍有判分标题行，只收起解析正文", async ({ page }) => {
+    await openPractice(page);
+    await page.locator("main .md-opt").first().click();
+    await page.getByRole("button", { name: "提交答案" }).click();
+    await expect(page.locator(".md-expl .md-label")).toBeVisible();
+    await expect(page.locator(".md-expl-note"), "首题带解析正文，用例才有意义").toBeVisible();
+
+    await page.locator(".md-rig-actions .md-icon-btn").click();
+    await page.getByRole("switch", { name: "显示答案解析" }).click();
+    await page.keyboard.press("Escape");
+
+    await expect(page.locator(".md-expl .md-label"), "判分标题行是唯一的文字版结论").toBeVisible();
+    await expect(page.locator(".md-expl-note")).toHaveCount(0);
+  });
+
+  test("旋钮：Home / End / PageDown 跳题，滚轮只在旋钮拿着焦点时接管", async ({ page }) => {
+    await openPractice(page);
+    const knob = page.locator(".md-knob");
+    const now = async () => Number(await knob.getAttribute("aria-valuenow"));
+    const total = Number(await knob.getAttribute("aria-valuemax"));
+
+    // 没聚焦时滚轮不接管：指针路过旋钮，页面照常滚动，题序不变。
+    await knob.hover();
+    await page.mouse.wheel(0, 120);
+    await expect.poll(now).toBe(1);
+
+    await knob.focus();
+    await page.keyboard.press("End");
+    await expect.poll(now).toBe(total);
+    await page.keyboard.press("PageDown");
+    await expect.poll(now).toBe(total - 10);
+    await page.keyboard.press("Home");
+    await expect.poll(now).toBe(1);
+    await expect(knob).toHaveAttribute("aria-valuetext", /^Q 01\/\d{3}$/);
   });
 });

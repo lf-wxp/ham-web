@@ -1144,16 +1144,22 @@ test.describe("手机宽度版式回归", () => {
     for (const s of sizes) expect(s, `dock 标签 ${s}px 过小`).toBeGreaterThanOrEqual(12);
   });
 
-  // F5-7：窄屏筛选行里的分组竖线换行后会变成孤立的竖线，窄屏直接不显示。
-  test("练习页：窄屏没有孤立的分组竖线", async ({ page }) => {
+  // F5-7（原「分组竖线」用例）：题库胶囊搬进顶部仪器条后，竖线类已删除，那条用例成了空洞断言。
+  // 换成这次改版真正需要守的版式契约：题库胶囊在顶部仪器条里，筛选胶囊只在设置弹窗里。
+  test("练习页：题库胶囊在顶部仪器条，筛选胶囊收进设置弹窗", async ({ page }) => {
     await seed(page, "modern");
+    await page.addInitScript(() => {
+      localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
+    });
     await page.goto("/practice?bank=A");
+    const bar = page.locator(".md-practice-bar");
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('[data-slot="chip-group"]')).toBeVisible();
+    // 页面上没有筛选胶囊（旧版头里那一行已删）；它们在设置弹窗里。
+    await expect(page.getByRole("button", { name: "只练多选" })).toHaveCount(0);
+    await page.locator(".md-rig-actions .md-icon-btn").click();
     await expect(page.locator(".md-chip-row").first()).toBeVisible();
-    const display = await page
-      .locator(".md-chip-row-divider")
-      .first()
-      .evaluate((e) => getComputedStyle(e).display);
-    expect(display).toBe("none");
+    await expect(page.getByRole("button", { name: "只练多选" })).toBeVisible();
   });
 });
 

@@ -144,27 +144,17 @@ test("练习：专项链接（?topic=）按分类过滤并强制随机序", asyn
   await expect(bar(page)).toContainText("随机练习");
 });
 
-test("练习：计时可暂停/继续，作答后显示本次正确率", async ({ page }) => {
+test("练习：不显示计时，作答后显示本次正确率", async ({ page }) => {
   await page.goto("/practice");
   await expect(page.getByText(/第 1 \/ \d+ 题/).first()).toBeVisible();
 
-  const bar = page.getByText("练习计时").locator("..");
-  const timer = page.getByTestId("practice-timer");
-  await expect(timer).toHaveText(/^\d{2}:\d{2}$/);
-  const before = await timer.innerText();
-  await page.waitForTimeout(1200);
-  await expect(timer).not.toHaveText(before);
-
-  await bar.getByRole("button", { name: "暂停" }).click();
-  const paused = await timer.innerText();
-  await page.waitForTimeout(1200);
-  await expect(timer).toHaveText(paused);
-  await bar.getByRole("button", { name: "继续" }).click();
-  await page.waitForTimeout(1200);
-  await expect(timer).not.toHaveText(paused);
+  // 练习不计时（计时只属于考试）：页面上不应出现计时读数或暂停 / 继续 / 重置。
+  await expect(page.getByTestId("practice-timer")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "暂停" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "继续" })).toHaveCount(0);
 
   // 选一个选项再切题，commit 后页头应出现本次正确率
   await option(page, "A").click();
-  await page.getByRole("button", { name: "下一题" }).click();
+  await page.getByRole("button", { name: "下一题" }).first().click();
   await expect(page.getByText(/本次正确率 \d+%/)).toBeVisible();
 });

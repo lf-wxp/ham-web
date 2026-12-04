@@ -570,14 +570,6 @@
     padding: 14px 0 12px;
   }
 
-  /* 键位提示（`1–4` / `Enter` / `← →`）在触屏上没有对应的输入方式，窄屏又是最贵的一行。
-     只对「窄屏 + 粗指针」隐藏：640px 以下的桌面窄窗口仍能按键，提示留着。 */
-  @media (pointer: coarse) {
-    .md-practice-head .md-keys {
-      display: none;
-    }
-  }
-
   /* ---------- 题卡外壳：三层内距各收一档，清掉卡头与卡内容之间的 24px ---------- */
   .md-practice .md-q,
   .md-exam .md-q {
@@ -687,7 +679,7 @@
   }
 
   /* 选项文字：`text-base`（像素阶梯 18px）与 `leading-6`（24px 行高）都是工具类，
-     必须层外覆盖。判分圆点 `.md-mark` 不动（自带 22px 尺寸）。
+     必须层外覆盖。
      用 `--md-text-compact`（窄屏 15）：16px 下「《中华人民共和国无线电管理条例》」
      这类 16 字选项一定折行，15px 配上收窄的左右内距就能一行放下。 */
   .md-practice .md-q .md-opt [data-slot="option-text"],
@@ -740,42 +732,37 @@
     white-space: nowrap;
   }
 
-  /* 练习页：题库 / 筛选胶囊一条横滚行。分组竖线在一条线上没有意义，一并隐藏（F5-7）。 */
-  .md-practice .md-practice-head .md-chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    /* 让最后一颗胶囊滚出右缘时也有呼吸，不被页边裁成半颗。 */
-    padding-inline-end: var(--md-space-4);
-    margin-inline-end: calc(-1 * var(--md-page-pad));
+  /* 顶部仪器条（`md-practice-bar`）：窄屏收成两行 —— 上「题库胶囊 + 收藏」、
+     下分格进度（练习不计时，顶栏没有计时读数）。Q 读数在窄屏与题卡标题的
+     「分类 / Q N」重复，先让位；
+     进度条允许压缩（40 格在窄行里缩成密条，`overflow: hidden` 裁掉格子的溢出描边）。
+     用 flex + order 而不是两列网格：网格的列宽跨行共享，收藏组（窄条）会把第一行的
+     胶囊组压到 127px，三枚「A 类」胶囊被迫逐枚竖排。 */
+  .md-practice-bar {
+    gap: var(--md-space-2);
+    padding: 8px 12px;
   }
 
-  .md-practice .md-practice-head .md-chip-row::-webkit-scrollbar {
+  .md-practice-bar [data-slot="chip-group"] {
+    flex-shrink: 0;
+    flex: 1 1 auto;
+  }
+
+  .md-practice-bar > .md-btn {
+    order: 2;
+  }
+
+  .md-practice-bar .md-readout-chip {
     display: none;
   }
 
-  .md-practice .md-practice-head .md-chip-row .md-chip {
-    white-space: nowrap;
+  .md-practice-bar .md-practice-progress {
+    order: 3;
+    flex: 1 1 100px;
+    min-width: 0;
+    overflow: hidden;
   }
 
-  /* 行首的「题库类别」标签：横滚行里它是 flex 子项，不写 `flex-shrink: 0` 会被压到 13px 宽、
-     逐字竖排成 83px 高（实测），把一行重新撑成三行。 */
-  .md-practice .md-practice-head .md-chip-row > .md-muted {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
-  /* 题库分组（ChipGroup）同理：它是横滚行里唯一可收缩的子项（胶囊与开关都是 shrink-0），
-     不写 `flex-shrink: 0` 会被压到 55px 宽、组内三枚胶囊逐枚竖排成 148px 高 —— 320px 下
-     题卡可视高度只剩 16% 视口（`modern_interact.spec.ts` 的「题卡 ≥ 33%」用例守这条）。 */
-  .md-practice .md-practice-head .md-chip-row [data-slot="chip-group"] {
-    flex-shrink: 0;
-  }
-
-  .md-chip-row-divider {
-    display: none;
-  }
 
   /* 考试底栏：内距 12→8，两排之间 8→6。按钮高度仍是 44。 */
   .md-bar-exam {
@@ -832,5 +819,12 @@
 @media (width < 640px) and (max-height: 700px) {
   .md-exam .md-practice-head > .md-muted {
     display: none;
+  }
+}
+
+/* 练习页双栏：<720 单列（设计板 `.s9-cols` 同档），仪器面板落到题卡下方。 */
+@media (width < 720px) {
+  .md-practice-cols {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

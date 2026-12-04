@@ -75,3 +75,108 @@
 .s9-family-matrix .s9-tbl th:first-child,
 .s9-family-matrix .s9-tbl td:first-child { width: 120px; }
 .s9-family-matrix .s9-tbl td { overflow-wrap: anywhere; }
+
+/* 题目卡通用形态（/bookmarks 与 /browse 共用）：题干 → 选项 → 解析 → 折叠考点 → footer。
+   两页不共享皮肤类名，题目卡只在这里定义一次。 */
+.s9-qcard-q { font-size: 15px; line-height: 1.55; }
+.s9-qcard-note { border-top: 1px dashed var(--line); padding-top: 8px; }
+/* 选项列表：正确项 data-right 标出，绿色只做图形锚点，文字标记（✓）才是判定通道 */
+.s9-qcard-opts { display: flex; flex-direction: column; gap: 4px; }
+.s9-qcard-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.s9-qcard-opt[data-right='1'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.s9-qcard-opt[data-right='1'] .s9-mono { color: var(--green); }
+.s9-qcard-opt .s9-mono { flex: none; }
+/* 解析默认展开（产品 QuestionRow 同款节奏），考点与笔记才默认收起 */
+.s9-qcard-explain {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.s9-qcard-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+/* display:flex 会压过 UA 的 [hidden]{display:none}，折叠态要显式收回，否则 hidden 切换无效果 */
+.s9-qcard-facts[hidden] { display: none; }
+/* 卡片 footer（操作按钮 + 展示信息）：与解析内容区用一条分隔线划开，展示信息靠右 */
+.s9-qcard-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+/* 分组 / 示意样本只是展示信息，合并成右侧一行小字，不占独立控件位 */
+.s9-qcard-foot-meta { margin-left: auto; }
+
+/* 错题卡（/mistakes）：题目卡与收藏 / 浏览同形态，选项多一条「我的选择」通道 ——
+   选错项红描边（视觉）+ 「我的选择」文字（读屏 / 灰度打印），与正确项绿标可叠加 */
+.s9-qcard-opt[data-chosen='1'] {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+}
+.s9-qcard-opt[data-chosen='1'][data-right='1'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.s9-qcard-chosen { margin-left: auto; font-size: 11px; color: var(--red); flex: none; }
+.s9-qcard-opt[data-right='1'] .s9-qcard-chosen { color: var(--green); }
+/* 错题 footer：三行 —— 复盘（我的答案 / 考点 / 同类题再练）、进度读数、错因自评 + 移出 */
+.s9-mistake-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.s9-mistake-row { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-width: 0; }
+.s9-mistake-mine { color: var(--red); }
+.s9-mistake-mine .s9-mono { font-weight: 600; }
+.s9-mistake-topic { color: var(--muted); }
+.s9-mistake-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.s9-mistake-level[data-level='hard'] { color: var(--red); }
+.s9-mistake-level[data-level='medium'] { color: var(--gold); }
+.s9-mistake-level[data-level='easy'] { color: var(--green); }
+.s9-mistake-stats [data-due='true'] { color: var(--accent-ink); font-weight: 600; }
+.s9-mistake-cause { gap: 6px; }
+.s9-mistake-remove { margin-left: auto; }
+
+/* 收藏集（/bookmarks）页面专属：分组管理工具栏与行级退场 */
+/* 分组管理工具栏：新建组占满左侧（input 伸展），打印靠右；窄屏折行后仍各占一行。
+   左组默认 stretch 会把固定高度的按钮吸到容器顶部，与垂直居中的打印按钮错开一条水平线，
+   因此左组显式 align-items: center，让 input / 新建按钮 / 打印按钮共享同一条水平中心。 */
+.s9-bm-toolbar { justify-content: space-between; }
+.s9-bm-new { display: flex; gap: 6px; flex: 1 1 240px; min-width: 240px; align-items: center; }
+.s9-bm-new .s9-input { flex: 1; min-width: 0; }
+/* 移出收藏的退场由 S9.presence 卸载：关闭态淡出取 --dur-fast，关闭态不拦截点击 */
+[data-bm-row][data-state='closed'] { opacity: 0; transition: opacity var(--dur-fast) var(--ease); }

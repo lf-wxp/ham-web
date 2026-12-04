@@ -1,4 +1,17 @@
 /* S9 CONSOLE · s9/src/runtime/actions.js · 逻辑模块见 docs/design/s9-console-design-structure.md */
+/* 收藏集列表的唯一渲染口径：「加载更多」只放开 extra 行，分组筛选只管分组，两者叠加；
+   计数永远是「当前可见 / 现存总数」，筛选、加载、移出都走这一处，不各算各的。 */
+const bmRender = () => {
+  const on = $('#board [data-act="bm-filter"][data-on="1"]');
+  const k = on ? on.dataset.g : 'all';
+  const rows = $$('#board [data-bm-row]');
+  rows.forEach(row => {
+    const pending = row.dataset.extra === '1' && row.dataset.loaded !== '1';
+    row.hidden = pending || (k !== 'all' && row.dataset.g !== k);
+  });
+  const count = $('#board #bm-count');
+  if (count) count.textContent = `${rows.filter(r => !r.hidden).length} / ${rows.length} 条示例`;
+};
 S9.onAction = (act, el, ev) => {
   const s = S9.state;
   switch (act) {
@@ -656,6 +669,59 @@ S9.onAction = (act, el, ev) => {
     case 'row-pick': {
       $$('#board tr[data-mistake-row]').forEach(x => { x.dataset.pick = x === el ? '1' : '0'; });
       S9.toast(`LOCK · ${el.dataset.pcode}`);
+      break;
+    }
+    // 收藏集：分组筛选 / 分组删除 / 笔记展开 / 取消收藏都只改就地状态，不重挂载整板。
+    case 'bm-filter': {
+      $$('[data-act="bm-filter"]').forEach(x => { x.dataset.on = x === el ? '1' : '0'; });
+      bmRender();
+      break;
+    }
+    case 'bm-del-group': {
+      // 删除键是 chip 的内嵌 ×：通用带 close 的 chip（tag=div，避免按钮套按钮），
+      // 组名从 chip 自己的 data-g 读，删除即整枚 chip 消失。
+      const chip = el.closest('.s9-chip');
+      const g = chip ? chip.dataset.g : el.dataset.g;
+      if (chip && chip.dataset.on === '1') {
+        const all = $('#board [data-act="bm-filter"][data-g="all"]');
+        if (all) all.click();
+      }
+      if (chip) chip.remove();
+      S9.toast(`分组「${g}」已删除 · 成员回到未分组（演示）`);
+      break;
+    }
+    // 题目卡折叠块（知识考点 / 笔记）：收藏集与题库浏览共用，就地切换不重挂整板。
+    case 'fold-toggle': {
+      const block = $(`#${el.dataset.target}`);
+      if (block) {
+        block.hidden = !block.hidden;
+        el.dataset.expanded = String(!block.hidden);
+        el.setAttribute('aria-expanded', String(!block.hidden));
+      }
+      break;
+    }
+    case 'bm-unbook': {
+      // 时长只取 token：退场用 --dur，卸载延迟由 S9.presence 承担。
+      const card = el.closest('[data-bm-row]');
+      if (card) {
+        S9.presence.close(card, () => { card.remove(); bmRender(); });
+        S9.toast('已移出收藏 · 列表就地更新（演示）');
+      }
+      break;
+    }
+    case 'mst-remove': {
+      // 错题本移出：与收藏集同一套退场口径，连对达标 / 手动移出都走这里。
+      const card = el.closest('[data-mst-row]');
+      if (card) {
+        S9.presence.close(card, () => card.remove());
+        S9.toast('已移出错题本 · 连对达标或手动移出（演示）');
+      }
+      break;
+    }
+    case 'bm-load': {
+      $$('#board [data-bm-row][data-extra="1"]').forEach(x => { x.dataset.loaded = '1'; });
+      el.hidden = true;
+      bmRender();
       break;
     }
     default: break;

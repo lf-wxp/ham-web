@@ -1,5 +1,75 @@
 /* S9 CONSOLE · s9/src/pages/browse.js · 逻辑模块见 docs/design/s9-console-design-structure.md */
-S9.B.browse = () => `
+S9.B.browse = () => {
+  // 题目卡与收藏集同一形态（题干 → 选项 → 解析 → 折叠考点 → footer），共用 .s9-qcard-* 类。
+  // 题库浏览没有分组 / 笔记 / 移出收藏，footer 只有收藏开关与示意标注。
+  const rows = [
+    {
+      id: 'A-5', cat: '法规与执照', multi: false,
+      q: '业余业务频段内，谁可以变更电台的发射频率？',
+      opts: [['A', '任何持照操作员'], ['B', '电台执照持有人'], ['C', '旁观人员'], ['D', '设备销售商']],
+      ans: 'B',
+      note: '发射频率的设定与变更由电台执照持有人负责，操作员按授权操作。',
+      facts: ['知识点：频率使用责任归属。', '参考依据：《业余无线电台管理办法》。'],
+    },
+    {
+      id: 'B-2', cat: '模式与调制', multi: false,
+      q: 'SSB 信号相比 AM 信号占用的带宽大约是多少？',
+      opts: [['A', '相同'], ['B', '约一半'], ['C', '两倍'], ['D', '四倍']],
+      ans: 'B',
+      note: 'SSB 只发射一个边带，带宽约为 AM 的一半。',
+      facts: ['知识点：边带与带宽的关系。', '参考依据：调制理论 · 单边带。'],
+    },
+    {
+      id: 'C-9', cat: '设备与测量', multi: false,
+      q: '同轴电缆的损耗随频率如何变化？',
+      opts: [['A', '不变'], ['B', '频率越高损耗越大'], ['C', '频率越高损耗越小'], ['D', '只与长度有关']],
+      ans: 'B',
+      note: '趋肤效应与介质损耗都随频率升高而增大。',
+      facts: ['知识点：传输线损耗的频率特性。', '参考依据：设备与测量 · 传输线。'],
+    },
+    {
+      id: 'A-8', cat: '法规与执照', multi: true,
+      q: '下列哪些属于业余电台执照持有人的义务？',
+      opts: [['A', '保证发射符合规定'], ['B', '妥善保管电台执照'], ['C', '随时借给他人使用'], ['D', '按规定接受检查']],
+      ans: 'ABD',
+      note: '执照持有人须保证发射合规、保管执照并配合检查；执照不得转借。',
+      facts: ['知识点：执照持有人的义务清单。', '参考依据：《业余无线电台管理办法》。'],
+    },
+    {
+      id: 'B-11', cat: '设备与测量', multi: false,
+      q: '驻波比表接在发射机与天线之间，测的是哪一段的匹配情况？',
+      opts: [['A', '馈线末端'], ['B', '馈线整段'], ['C', '发射机内部'], ['D', '天线塔身']],
+      ans: 'B',
+      note: '驻波比表反映馈线整段的匹配状态，不区分故障点位置。',
+      facts: ['知识点：驻波比测量的安装位置。', '参考依据：设备与测量 · 传输线。'],
+    },
+  ];
+  // 统计读数从示例条目派生（真实页面由题库集合长度与分类表派生），图表与列表共用一份数据。
+  const cats = ['法规与执照', '模式与调制', '设备与测量'];
+  const catCount = (c) => rows.filter(r => r.cat === c).length;
+  const multiCount = () => rows.filter(r => r.multi).length;
+  const singleCount = () => rows.length - multiCount();
+  const maxCat = Math.max(...cats.map(catCount), 1);
+  const maxType = Math.max(singleCount(), multiCount(), 1);
+  const card = (r) => F.panel(`${r.id} · ${r.cat}`, r.multi ? '多选' : '单选', `
+    <div class="s9-qcard-q">${r.q}</div>
+    <div class="s9-qcard-opts">
+      ${r.opts.map(([k, t]) => `<div class="s9-qcard-opt" data-right="${r.ans.includes(k) ? 1 : 0}"><span class="s9-mono">${r.ans.includes(k) ? '✓ ' : ''}${k}</span><span>${t}</span></div>`).join('')}
+    </div>
+    <div class="s9-qcard-explain">
+      ${F.label('解析')}
+      <div>${r.note}</div>
+    </div>
+    <div class="s9-qcard-facts" id="browse-facts-${r.id}" hidden>
+      ${r.facts.map(f => F.note(f)).join('')}
+    </div>
+    <div class="s9-qcard-foot">
+      ${F.btn('知识考点', { act: 'fold-toggle', data: { target: `browse-facts-${r.id}` }, small: true, extra: 'aria-expanded="false"' })}
+      ${F.btn('收藏', { act: 'q-book', small: true, extra: 'data-on="1" aria-pressed="true"' })}
+      <span class="s9-qcard-foot-meta">${F.note('示意样本 · 非业务读数')}</span>
+    </div>
+  `, { attrs: `data-browse-row="1" data-bank="${r.id[0]}"` });
+  return `
   ${F.frame('练题')}
   <div class="s9-page">
     <div class="s9-panel" ${S9.attrI(1)}>
@@ -10,35 +80,47 @@ S9.B.browse = () => `
         ${F.note('题库条数按当前题库集合长度 · 支持题号 / 关键词 / 分类')}
       </div>
     </div>
-    <div class="s9-cols" style="--cols: 8fr 4fr" ${S9.attrI(2)}>
-      <div class="s9-panel">${F.panelHead('题库索引', 'SORT · 题号 ↑ · 示意样本')}
-        <div class="s9-panel-body" style="padding: 0">
-          ${Array.from({ length: 7 }, (_, i) => `<div class="s9-list-row" data-row="1">
-            <span class="s9-mono" style="color: var(--accent-ink); width: 54px">${pad(120 + i * 4)}</span>
-            <span style="flex: 1">${['业余业务频段内的发射权限', 'SSB 信号占用带宽', '同轴电缆损耗与频率关系', '天线增益的 dBi / dBd 换算', '电离层 MUF 与跳距', 'RST 报告中 T 的含义', '驻波比与反射功率'][i]}</span>
-            <span class="s9-tag">${['REG', 'FRQ', 'EQP', 'ANT', 'PRP', 'OPS', 'TRM'][i]}</span>
-            ${F.led(i === 3 ? 'warn' : 'rx', i === 3 ? '待排查' : '已收录')}
-            <span class="s9-task-arrow">${F.iconSvg('chevronRight', { className: 's9-ico-inline' })}</span>
-          </div>`).join('')}
+
+    <div class="s9-panel" ${S9.attrI(2)}>
+      ${F.panelHead('题库概览 / OVERVIEW', '由题库集合、分类与题型派生 · 示意样本 · 非业务读数')}
+      <div class="s9-panel-body s9-stack">
+        <div class="s9-cols" style="--cols: repeat(4, 1fr)">
+          ${F.stat(String(rows.length), '总题数 / 题', 'QUESTIONS')}
+          ${F.stat('3', '覆盖题库 / 库', 'A·B·C')}
+          ${F.stat(String(multiCount()), '多选 / 题', 'MULTI')}
+          ${F.stat(String(cats.length), '分类 / 类', 'CATEGORY')}
+        </div>
+        <div class="s9-cols" style="--cols: 1fr 1fr">
+          <div class="s9-panel">
+            ${F.panelHead('分类分布', '每类题数 · 单位：题')}
+            <div class="s9-panel-body s9-stack">
+              ${cats.map((c) => `<div class="s9-row" style="flex-wrap: nowrap; gap: 8px"><span class="s9-label" style="width: 72px; flex: none">${c}</span><div style="flex: 1; height: 8px; border: 1px solid var(--line); background: var(--surface-2)"><div style="height: 100%; width: ${Math.round(catCount(c) / maxCat * 100)}%; background: var(--accent)"></div></div><span class="s9-mono" style="font-size: 11px">${catCount(c)}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="s9-panel">
+            ${F.panelHead('题型分布', '单选 / 多选 · 单位：题')}
+            <div class="s9-panel-body s9-stack">
+              ${F.bars([singleCount(), multiCount()].map(n => Math.round(n / maxType * 100)))}
+              <div class="s9-row" style="justify-content: space-between">${F.label(`单选 · ${singleCount()}`)}${F.label(`多选 · ${multiCount()}`)}</div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="s9-stack">
-        <div class="s9-panel s9-panel--inset">${F.panelHead('检索结果', '0 条')}<div class="s9-panel-body s9-stack">
-          ${F.tableEmpty('NO RESULT · 换一个关键词，或清除筛选条件')}
-          ${F.btn('清除筛选', { act: 'chip', variant: 'outline', small: true })}
-        </div></div>
-        <div class="s9-panel">${F.panelHead('加载更多 / LOAD MORE', '已显示 — / 共 —')}<div class="s9-panel-body s9-stack">
-          ${F.note('每批 40 条；滚动到底或点按钮继续，不显示页码。')}
-          ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}
-          <div class="s9-row" style="justify-content: space-between">${F.label('已显示 —')}${F.label('共 —')}</div>
-        </div></div>
+    </div>
+
+    <div class="s9-panel" ${S9.attrI(3)}>
+      ${F.panelHead('题库浏览 / LIST', 'SORT · 题号 ↑ · 5 条示例 · 示意样本 · 非业务读数')}
+      <div class="s9-panel-body s9-stack" style="gap: 10px">
+        ${rows.map(card).join('')}
+        ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}
+        <div class="s9-row" style="justify-content: space-between">${F.label('已显示 5')}${F.label('共 — · 每批 40 条，不显示页码')}</div>
       </div>
     </div>
 
     <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
       ${F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', '速查索引族 · 速查/题库浏览')}
       <div class="s9-panel-body s9-stack">
-        ${F.table(['维度', '内容'], [['共享骨架', '筛选条吸附 → 左侧标尺 → 行长入位 → 空态'], ['组件规范', 'F.table · F.chip · F.tableEmpty'], ['差异清单', '分类 / 题号 / 收藏筛选参数态。'], ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
+        ${F.table(['维度', '内容'], [['共享骨架', '筛选条 → 概览图表 → 题目卡列表 → 空态'], ['组件规范', 'F.stat · F.bars · F.chip · F.btn · F.input'], ['差异清单', '题目卡与 `/bookmarks` 同形态；本页无分组 / 笔记。'], ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
         ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；28 张页面级 + 158 张路由骨架，见 s9-console-page-coverage.md §6。')}
       </div>
     </div>
@@ -50,3 +132,4 @@ S9.B.browse = () => `
       </div>
     </div>
   </div>`;
+};

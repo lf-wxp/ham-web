@@ -10,6 +10,7 @@ use leptos::prelude::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MIcon {
   Antenna,
+  ArrowLeft,
   ArrowRight,
   Chart,
   Clock,
@@ -74,6 +75,7 @@ impl MIcon {
   const fn body(self) -> &'static [&'static str] {
     match self {
       Self::Antenna => &["M12 20V9", "M8 3l4 6 4-6", "M6 20h12", "M9 13h6"],
+      Self::ArrowLeft => &["M20 12H5", "M11 6l-6 6 6 6"],
       Self::Calendar => &["M4 6h16v14H4z", "M8 3v4", "M16 3v4", "M4 10h16"],
       Self::Download => &["M12 4v10", "M8 11l4 4 4-4", "M5 19h14"],
       Self::ExternalLink => &["M14 4h6v6", "M20 4l-8 8", "M19 14v5H5V5h5"],

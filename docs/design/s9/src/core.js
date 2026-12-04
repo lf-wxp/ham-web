@@ -65,6 +65,7 @@ S9.state = {
   dueDay: -1,
   mistakeCat: '全部',
   dueOnly: false,
+  bmFilter: 'all',
   searchSrc: '全部',
   band: 'A',
   freq: 14.2,

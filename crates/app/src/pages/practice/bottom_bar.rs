@@ -13,30 +13,31 @@ use crate::ui::{Button, Size, Variant};
 pub(super) fn PracticeBottomBar(
   #[prop(into)] bank: Signal<Bank>,
   #[prop(into)] order: Signal<PracticeOrder>,
-  /// 已作答题数（进度口径以它为准，与顶部进度条一致）。
+  /// 已作答题数（进度口径以它为准，与顶部进度条一致；像素风底栏统计行用）。
   #[prop(into)]
   answered: Signal<usize>,
   #[prop(into)] len: Signal<usize>,
   #[prop(into)] at_start: Signal<bool>,
   #[prop(into)] at_end: Signal<bool>,
-  /// 当前题已作答：现代风据此浮出「下一题」。
+  /// 现代风底栏「提交答案」是否可点（已选好、尚未提交）。
+  /// 像素分支不读这两个提交入参：像素风没有提交语义（单选选完即判、多选点卡内检查），
+  /// 传进来只为两套皮肤共用同一份调用点。
   #[prop(into)]
-  current_answered: Signal<bool>,
+  can_submit: Signal<bool>,
   on_prev: Callback<()>,
   on_next: Callback<()>,
+  /// 现代风底栏「提交答案」的回调；像素分支不使用。
+  on_submit: Callback<()>,
 ) -> impl IntoView {
   if crate::kit::is_modern_at_mount() {
     return view! {
       <crate::kit_modern::ModernPracticeBar
-        bank=bank
-        order=order
-        answered=answered
-        len=len
         at_start=at_start
         at_end=at_end
+        can_submit=can_submit
         on_prev=on_prev
         on_next=on_next
-        current_answered=current_answered
+        on_submit=on_submit
       />
     }
     .into_any();

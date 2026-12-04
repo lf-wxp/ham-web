@@ -186,7 +186,7 @@ test.describe("现代风断点", () => {
           { sum: 0, max: 0 },
         );
         // 固定层（dock / 底栏）的顶边与「最后一个有内容的叶子」的底边。
-        const covers = Array.from(document.querySelectorAll(".md-dock, .md-bar, .md-bar-practice")).filter(
+        const covers = Array.from(document.querySelectorAll(".md-dock, .md-bar")).filter(
           (b) => getComputedStyle(b).display !== "none" && getComputedStyle(b).position === "fixed",
         );
         const coverTop = covers.length

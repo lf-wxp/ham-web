@@ -76,7 +76,6 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
   }
 
   .md-btn:active:not(:disabled),
-  .md-rail-btn:active:not(:disabled),
   .md-chip:active:not(:disabled),
   .md-icon-btn:active:not(:disabled),
   .md-dock-item:active {

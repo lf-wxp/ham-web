@@ -45,8 +45,8 @@ const EPS: f64 = 1.0;
 /// 自然落选。底边只允许一层（见 `docs/ui/modern.md` §3），取最大而不是求和，避免哪天两条
 /// 同时可见时把滚动条压到屏幕中间去。
 ///
-/// 用 `rect.top` 而不是 `offsetHeight`：现代风的练习底栏在窄屏上被抬到 dock 之上
-/// （`inset-block-end: calc(66px + …)`），只量高度会让滚动条伸进它与屏幕底边之间的空档。
+/// 用 `rect.top` 而不是 `offsetHeight`：固定层可能被抬离屏幕底边（例如叠在 dock 之上），
+/// 只量高度会让滚动条伸进它与屏幕底边之间的空档。
 fn bottom_inset() -> f64 {
   let viewport = window().inner_height().ok().and_then(|h| h.as_f64());
   let Some(viewport) = viewport else {

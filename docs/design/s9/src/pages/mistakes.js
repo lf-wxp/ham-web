@@ -12,16 +12,73 @@ S9.B.mistakes = () => {
     [1, 4, 2, 3, 1, 0],
     [0, 1, 3, 2, 4, 1],
   ];
+  const causes = ['知识点没记住', '审题看错', '被干扰项迷惑', '记混了概念'];
+  // 错题卡与收藏 / 浏览共用 .s9-qcard-* 题目卡，只多「我的选择」标注与错题 footer。
   const records = [
-    ['P01', '天线增益与方向图的关系…', '天线与传播', '3 次', '11-14', '薄弱', 0, '1'],
-    ['P02', '电离层 MUF 与最高可用频率…', '传播与电离层', '2 次', '11-15', '巩固中', 1, '1'],
-    ['P03', '同轴电缆在 430 MHz 的损耗…', '设备与测量', '2 次', '11-16', '巩固中', 2, '0'],
-    ['P04', '业余业务频段内的发射权限…', '法规与执照', '4 次', '11-11', '薄弱', 3, '1'],
-    ['P05', 'SSB 信号占用带宽…', '频率划分', '1 次', '11-13', '已掌握', 4, '0'],
-    ['P06', 'RST 报告中 T 的含义…', '操作规范', '2 次', '11-12', '巩固中', 5, '1'],
-    ['P07', '驻波比与反射功率…', '设备与测量', '3 次', '11-10', '薄弱', 6, '1'],
-    ['P08', '半波振子单臂长度…', '天线与传播', '1 次', '11-09', '已掌握', 3, '0'],
+    {
+      id: 'A-3', cat: '法规与执照', chosen: ['C'], ans: 'B',
+      q: '业余无线电台的发射功率由哪份文件规定？',
+      opts: [['A', '宪法'], ['B', '《业余无线电台管理办法》'], ['C', '电台内部操作规程'], ['D', '台长指示']],
+      note: '发射功率上限由《业余无线电台管理办法》按操作类别规定，A / B / C 类各档上限不同。',
+      facts: ['知识点：发射功率按操作类别分档，A 类上限最高。', '参考依据：《业余无线电台管理办法》第三章。'],
+      wrong: 3, streak: '1/3', level: 'hard', interval: '5 天', due: '待复习', cause: 0, topic: '法规与执照', rate: '62%',
+    },
+    {
+      id: 'B-7', cat: '天线与传播', chosen: ['A'], ans: 'B',
+      q: '半波振子的单臂长度约为工作波长的多少？',
+      opts: [['A', '1/2'], ['B', '1/4'], ['C', '1/8'], ['D', '3/4']],
+      note: '半波振子全长 λ/2，两臂对称各占一半，单臂即 λ/4。',
+      facts: ['知识点：半波振子总长与波长的关系。', '参考依据：天线与传播专题 · 振子天线。'],
+      wrong: 2, streak: '2/3', level: 'medium', interval: '3 天', due: '2 天后复习', cause: 3, topic: '天线与传播', rate: '58%',
+    },
+    {
+      id: 'C-5', cat: '设备与测量', chosen: ['D'], ans: 'A',
+      q: '驻波比（SWR）为 1 表示什么？',
+      opts: [['A', '完全匹配，无反射功率'], ['B', '天线开路'], ['C', '馈线短路'], ['D', '损耗最大']],
+      note: 'SWR 1:1 表示馈线与天线完全匹配，没有反射功率，全部功率馈入天线。',
+      facts: ['知识点：驻波比与反射功率的关系。', '参考依据：设备与测量 · 传输线。'],
+      wrong: 1, streak: '0/3', level: 'easy', interval: '1 天', due: '明天复习', cause: 1, topic: '设备与测量', rate: '71%',
+    },
   ];
+  const card = (r) => F.panel(`${r.id} · ${r.cat}`, '单选', `
+    <div class="s9-qcard-q">${r.q}</div>
+    <div class="s9-qcard-opts">
+      ${r.opts.map(([k, t]) => {
+        const right = r.ans.includes(k);
+        const chosen = r.chosen.includes(k);
+        return `<div class="s9-qcard-opt" data-right="${right ? 1 : 0}" data-chosen="${chosen ? 1 : 0}"><span class="s9-mono">${right ? '✓ ' : ''}${k}</span><span>${t}</span>${chosen ? '<span class="s9-qcard-chosen">我的选择</span>' : ''}</div>`;
+      }).join('')}
+    </div>
+    <div class="s9-qcard-explain">
+      ${F.label('解析')}
+      <div>${r.note}</div>
+    </div>
+    <div class="s9-qcard-facts" id="mst-facts-${r.id}" hidden>
+      ${r.facts.map(f => F.note(f)).join('')}
+    </div>
+    <div class="s9-qcard-foot">
+      ${F.btn('知识考点', { act: 'fold-toggle', data: { target: `mst-facts-${r.id}` }, small: true, extra: 'aria-expanded="false"' })}
+    </div>
+    <div class="s9-mistake-foot">
+      <div class="s9-mistake-row">
+        <span class="s9-mistake-mine">${F.label('我的答案')} <span class="s9-mono">${r.chosen.join('、')}</span></span>
+        <span class="s9-mistake-topic">${F.label('考点')} <span class="s9-mono" style="color: var(--blue)">${r.topic} (${r.rate})</span></span>
+        ${F.btn('同类题再练', { act: 'go', board: 'browse', small: true, noArrow: true })}
+      </div>
+      <ul class="s9-mistake-stats">
+        <li>答错 <b>${r.wrong}</b> 次</li>
+        <li>连对 ${r.streak}</li>
+        <li>难度 <b class="s9-mistake-level" data-level="${r.level}">${r.level === 'hard' ? '难' : r.level === 'medium' ? '中' : '易'}</b></li>
+        <li>间隔 ${r.interval}</li>
+        <li data-due="${r.due === '待复习' ? 'true' : 'false'}">${r.due}</li>
+      </ul>
+      <div class="s9-mistake-row s9-mistake-cause">
+        ${F.label('为什么错')}
+        ${F.chips(causes.map((c, i) => ({ text: c, on: i === r.cause })), { act: 'kit-chip', sm: true })}
+        <span class="s9-mistake-remove">${F.btn('移出', { act: 'mst-remove', small: true, extra: `aria-label="移出错题本 ${r.id}"`, variant: 'outline' })}</span>
+      </div>
+    </div>
+  `, { attrs: 'data-mst-row="1"' });
   return `
   ${F.frame('复习')}
   <div class="s9-page">
@@ -34,7 +91,7 @@ S9.B.mistakes = () => {
       ${F.panelHead('筛选 / 分类 · 题库 · 待复习', '对应 category_counts / bank / due_ms')}
       <div class="s9-panel-body s9-stack">
         <div class="s9-row" style="gap: 6px; flex-wrap: wrap">${F.chips(['全部', ...cats.map(c => c[0].slice(0, 2))].map((x, i) => ({ text: x, data: { cat: i === 0 ? '全部' : cats[i - 1][0] } })), { act: 'cat-pick', sm: true, active: S9.state.mistakeCat === '全部' ? 0 : cats.findIndex(c => c[0] === S9.state.mistakeCat) + 1 })}${F.chips(['A', 'B', 'C'].map(b => ({ text: `BANK ${b}`, data: { bank: b } })), { act: 'chip', sm: true, active: -1 })}${F.switch('due-only', S9.state.dueOnly, '全部记录', '只看待复习')}</div>
-        <div class="s9-row" style="justify-content: space-between"><span class="s9-mono" id="mistake-count">8 条示例 / 共 32 条 · 按最近答错排序</span><span class="s9-note" id="mistake-hint">点日期柱 / 分类条筛列表；点热格看知识点明细</span></div>
+        <div class="s9-row" style="justify-content: space-between"><span class="s9-mono" id="mistake-count">3 条示例 / 共 32 条 · 按最近答错排序</span><span class="s9-note" id="mistake-hint">点日期柱 / 分类条筛列表；点热格看知识点明细</span></div>
       </div>
     </div>
 
@@ -65,20 +122,19 @@ S9.B.mistakes = () => {
       </div></div>
     </div>
 
-    <div class="s9-panel" ${S9.attrI(5)}>${F.panelHead('待排查记录 / MistakeRecord', '首屏 8 条示例 · 真实每页 40 条 LoadMore · 点行选中')}
-      <div class="s9-panel-body" style="padding: 0">
-        ${F.table(['P 码', '题干', '分类', '错次', '上次作答', '掌握度'], records.map(r => r.slice(0, 6)), {
-          density: 'compact',
-          rowData: records.map(r => ({ 'mistake-row': '1', act: 'row-pick', day: r[6], cat: r[2], due: r[7], pcode: r[0] })),
-        })}
+    <div class="s9-panel" ${S9.attrI(5)}>
+      ${F.panelHead('待排查题目卡 / MistakeRecord', '3 条示例 · 与收藏 / 浏览同题目卡，追加我的选择与复习进度 · 示意样本')}
+      <div class="s9-panel-body s9-stack" style="gap: 10px">
+        ${records.map(card).join('')}
+        ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}
       </div>
     </div>
-    <div class="s9-note" ${S9.attrI(6)}>字段口径：P 码 = question.codes.p、错次 = wrong_count、上次作答 = last_wrong_ms、掌握度由 ease + interval_days + streak 派生、待复习日来自 due_ms、分类来自 category_counts。真实站点错题本无波形/噪尖（波形属 lab 签名），也没有「按题号分布」与「按周热力」；原示波屏的横轴是像素 x、纵轴是像素 y，已移除。</div>
+    <div class="s9-note" ${S9.attrI(6)}>字段口径：我的答案 = record.my_answer、错次 = wrong_count、连对 = streak / target_streak、难度由 ease 分档、间隔 = interval_days、到期日来自 due_ms、考点正确率由 study-stats 派生、错因自评 = cause（WRONG_CAUSES 四选一）。真实站点错题本无波形/噪尖（波形属 lab 签名），也没有「按题号分布」与「按周热力」；原示波屏的横轴是像素 x、纵轴是像素 y，已移除。</div>
 
     <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
       ${F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '备考流程族 · 4 条')}
       <div class="s9-panel-body s9-stack">
-        ${F.table(['维度', '内容'], [['共享骨架', '筛选条 → 列表 → 热力图'], ['组件规范', 'F.table · F.chip · F.errorState'], ['差异清单', '`/mistake-topics` 两级热力。'], ['覆盖路由', '4 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
+        ${F.table(['维度', '内容'], [['共享骨架', '筛选条 → 图表 → 题目卡列表 → 热力图'], ['组件规范', 'F.chip · F.btn · F.table · F.switch'], ['差异清单', '题目卡与 `/bookmarks` 同形态，追加我的选择 / 进度 / 错因自评。'], ['覆盖路由', '4 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
         ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；28 张页面级 + 158 张路由骨架，见 s9-console-page-coverage.md §6。')}
       </div>
     </div>

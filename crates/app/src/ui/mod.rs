@@ -224,6 +224,13 @@ pub enum Size {
   Icon,
   /// 小图标按钮 `size-6`（24px）：像素图标是 24px 网格，1:1 正好撑满。
   IconSm,
+  /// 更小的图标按钮（现代风 24×24）：仪表条这类紧凑位置的图标键（如练习顶栏的收藏）。
+  /// 24 是 WCAG 2.5.8 的触控下限，不要再往下收。像素风的图标是 24px 网格，
+  /// 与 `IconSm` 同档（再小会裁掉点阵边缘）。
+  IconXs,
+  /// 设计板的小按钮档（30px / 12px 字）：练习底栏的 ghost 翻页、SCAN 这类紧凑操作。
+  /// 像素风的按钮网格是 4px 的倍数，30 不在网格上 —— 走 32px 的 `h-8` 档。
+  Compact,
 }
 
 // 外观全部在 `style/pixel/controls.css` 的 `.pxl-btn*`：凸起 → 悬停上浮 2px → 按下沉 2px。
@@ -255,6 +262,8 @@ pub fn button_class(variant: Variant, size: Size, extra: &str) -> String {
       Size::Lg => "md-btn-lg",
       Size::Icon => "md-btn-icon",
       Size::IconSm => "md-btn-icon md-btn-xs",
+      Size::IconXs => "md-btn-icon md-btn-2xs",
+      Size::Compact => "md-btn-compact",
     };
     return cn(&["md-btn", v, s, extra]);
   }
@@ -276,6 +285,10 @@ pub fn button_class(variant: Variant, size: Size, extra: &str) -> String {
     Size::Lg => "h-12 px-6 text-base has-[>svg]:px-4",
     Size::Icon => "size-10 px-0",
     Size::IconSm => "pxl-btn-tight size-6 px-0",
+    // 像素图标是 24px 网格，没有比 `IconSm` 更小的一档：与它同尺寸。
+    Size::IconXs => "pxl-btn-tight size-6 px-0",
+    // 像素按钮在 4px 网格上，30 不在网格里：与 `Sm` 同为 32px。
+    Size::Compact => "h-8 gap-1.5 px-3",
   };
   cn(&[BUTTON_BASE, v, s, extra])
 }

@@ -1,7 +1,7 @@
-# S9 CONSOLE 页面覆盖矩阵（41 张页面级板 + 145 张路由骨架板 · 数据支持契约）
+# S9 CONSOLE 页面覆盖矩阵（42 张页面级板 + 144 张路由骨架板 · 数据支持契约）
 
-> 口径：**`S9.ROUTES` 里的 186 条注册表路由，每条都要有一个板文件**；其中 28 条主路径是**页面级板**（逐页功能与版式），
-> 其余 145 条是**路由骨架板**（只表达路径归属、族级版式与数据契约，不表达页面专属功能）。
+> 口径：**`S9.ROUTES` 里的 186 条注册表路由，每条都要有一个板文件**；其中 42 条是**页面级板**（28 条主路径 + 14 条提升的 `pg_*`，逐页功能与版式），
+> 其余 144 条是**路由骨架板**（只表达路径归属、族级版式与数据契约，不表达页面专属功能）。
 > 族级矩阵只能作为组件契约参考，**不能作为覆盖依据**，不参与覆盖判定。
 > **路径一一对应不等于数据一一对应**：每个板必须由 `S9.routeDataContract(path, key)` 给出数据来源、可得状态、空态策略，
 > 只展示契约登记的数据；无来源读数一律空态 `—` / `待补数据` / `待录入` 或带可见「示意样本 · 非业务读数」标注，
@@ -19,9 +19,9 @@
 | --- | --- |
 | 注册表对账 | `S9.ROUTES` 186/186 与 `crates/core/src/registry.rs` 逐条一致，顺序与路径集合相同 |
 | 精确落板 | 186/186 精确落板：`routeBoard()` 只认精确路径，漏板立即抛错，不按功能分组回退 |
-| `S9.pages` 总数 | 共 198 张 = 41 张页面级板 + 145 张路由骨架板 + 12 张规格 / 组件板 |
-| 页面级设计 | 41 张：28 张主路径板 + 13 张由 `pg_*` 提升的页面级板（§6「页面级板」行） |
-| 路由骨架 | 145 张 `pg_*` 板：只表达路径归属、族级版式与数据契约，不表达页面专属功能（§6「骨架板」行） |
+| `S9.pages` 总数 | 共 198 张 = 42 张页面级板 + 144 张路由骨架板 + 12 张规格 / 组件板 |
+| 页面级设计 | 42 张：28 张主路径板 + 14 张由 `pg_*` 提升的页面级板（§6「页面级板」行） |
+| 路由骨架 | 144 张 `pg_*` 板：只表达路径归属、族级版式与数据契约，不表达页面专属功能（§6「骨架板」行） |
 | 落板口径 | `MORE_GROUPS` 第 4 列（历史代表板）只用于目录展示的兼容读取，**不再参与落板** |
 | 物理结构 | 16 个 CSS + 325 个 JS + 341 个物理文件（以最终结构为准） |
 | 数据支持 | 186/186 由运行时契约 `S9.routeDataContract(path, key)` 解析数据来源、可得状态与空态策略；无来源读数一律空态或明确「示意样本 · 非业务读数」，不得用路径哈希 / 默认值补数 |
@@ -29,9 +29,9 @@
 ## 2. 判定规则（可复核）
 
 1. **一页一路一文件一 `S9.B.<id>`**：每条注册表路由对应一个板文件、一个板 ID、一个 `pages/<id>.js`；
-   41 条是页面级板（28 条主路径 + 13 条提升的 `pg_*`），145 条是路由骨架板。板 ID 唯一、路径唯一、文件唯一，不允许用共享代表板或按分组回退充当覆盖。
-2. **41 张页面级板 + 145 张 `pg_*` 骨架板**：28 条主路径沿用 `ROUTE_BOARD_OVERRIDES` 的既有 ID 与
-   `core.js` 里 `S9.pages` 的 `sig`；13 条由 `PROMOTED_PAGE_BOARDS` 提升为页面级；其余 145 条由
+   42 条是页面级板（28 条主路径 + 14 条提升的 `pg_*`），144 条是路由骨架板。板 ID 唯一、路径唯一、文件唯一，不允许用共享代表板或按分组回退充当覆盖。
+2. **42 张页面级板 + 144 张 `pg_*` 骨架板**：28 条主路径沿用 `ROUTE_BOARD_OVERRIDES` 的既有 ID 与
+   `core.js` 里 `S9.pages` 的 `sig`；14 条由 `PROMOTED_PAGE_BOARDS` 提升为页面级；其余 144 条由
    `routePageSlug(path)` 生成 `pg_*` ID，签名取 `S9.ROUTE_ARCHETYPES[key].sig`。
 3. **12 张规格 / 组件板不算路由覆盖**：`spec` `command` `mobile` `kitall` `kitbase` `kitlayout` `navmenu`
    `kitpick` `kitdisplay` `kitsurface` `components` `motion` 是设计板专用（无真实路径），只作规格 / 组件契约，不进 §6 矩阵。
@@ -50,12 +50,12 @@
 
 | 类别 | 张数 | 来源 |
 | --- | --- | --- |
-| 页面级板 | 41 | 28 条主路径（`ROUTE_BOARD_OVERRIDES`）+ 13 条提升的 `pg_*`（`PROMOTED_PAGE_BOARDS`） |
-| `pg_*` 路由骨架板 | 145 | `S9.ROUTES` 去掉 41 条页面级后，由 `routePageSlug(path)` 生成 ID |
+| 页面级板 | 42 | 28 条主路径（`ROUTE_BOARD_OVERRIDES`）+ 14 条提升的 `pg_*`（`PROMOTED_PAGE_BOARDS`） |
+| `pg_*` 路由骨架板 | 144 | `S9.ROUTES` 去掉 42 条页面级后，由 `routePageSlug(path)` 生成 ID |
 | 规格 / 组件板 | 12 | 无真实路径的既有板（`MASTER / SPEC`、`KIT / …`、`MOTION / …` 等） |
 | 合计 | 198 | `S9.pages.length` |
 
-198 张里 186 张承接注册表路由（41 张页面级 + 145 张骨架），12 张规格 / 组件板不算路由覆盖。
+198 张里 186 张承接注册表路由（42 张页面级 + 144 张骨架），12 张规格 / 组件板不算路由覆盖。
 
 ## 4. 功能族 → 版式 / 签名
 
@@ -223,8 +223,8 @@
 
 > 顺序与 `S9.ROUTES` 完全一致，路径去重 186 条。分组取 `MORE_GROUP_MAP[key].label`；
 > 28 条主路径用 `ROUTE_BOARD_OVERRIDES` 的既有 ID 与 `core.js` 的 `S9.pages` 既有 `sig`；
-> 13 条由 `PROMOTED_PAGE_BOARDS` 把 `pg_*` 提升为页面级；其余 145 条用 `routePageSlug(path)` 生成 `pg_*` ID、用 `S9.ROUTE_ARCHETYPES[key].sig` 取签名。
-> 板文件名 = `<id>.js`，落在 `docs/design/s9/src/pages/`。每一行都是一个板文件：41 条是页面级板，145 条是路由骨架板；都不靠族级矩阵或分组回退得出结论。
+> 14 条由 `PROMOTED_PAGE_BOARDS` 把 `pg_*` 提升为页面级；其余 144 条用 `routePageSlug(path)` 生成 `pg_*` ID、用 `S9.ROUTE_ARCHETYPES[key].sig` 取签名。
+> 板文件名 = `<id>.js`，落在 `docs/design/s9/src/pages/`。每一行都是一个板文件：42 条是页面级板，144 条是路由骨架板；都不靠族级矩阵或分组回退得出结论。
 > 末两列 `数据契约` / `可得状态` 是 §4.1 / §5.1 摘要表的短 ID 与短状态；完整来源、空态策略以
 > `core.js` 的 `S9.routeDataContract` 为准，任一行都不得用路径哈希 / 默认值补出业务读数。
 
@@ -242,7 +242,7 @@
 | 复习 | `/cards` | 知识卡片 | `review` | `practice` | `review.js` | 页面级板 | `DC-examReview` | 本地数据 |
 | 复习 | `/mistakes` | 错题集 | `mistakes` | `browse` | `mistakes.js` | 页面级板 | `DC-examReview` | 本地数据 |
 | 复习 | `/mistake-topics` | 易错知识点 | `pg_mistake_topics` | `practice` | `pg_mistake_topics.js` | 骨架板 | `DC-examReview` | 本地数据 |
-| 复习 | `/bookmarks` | 收藏集 | `pg_bookmarks` | `practice` | `pg_bookmarks.js` | 骨架板 | `DC-examReview` | 本地数据 |
+| 复习 | `/bookmarks` | 收藏集 | `pg_bookmarks` | `practice` | `pg_bookmarks.js` | 页面级板 | `DC-examReview` | 本地数据 |
 | 学习数据 | `/weekly` | 学习周报 | `pg_weekly` | `board` | `pg_weekly.js` | 骨架板 | `DC-examData` | 本地或需后端 |
 | 学习数据 | `/progress` | 学习进度 | `progress` | `board` | `progress.js` | 页面级板 | `DC-examData` | 本地或需后端 |
 | 学习数据 | `/study-calendar` | 备考日历 | `pg_study_calendar` | `board` | `pg_study_calendar.js` | 骨架板 | `DC-examData` | 本地或需后端 |
@@ -425,7 +425,7 @@
 | --- | --- |
 | `node --check` | `s9/src/` 下每个 JS 文件（含 158 个 `pg_*.js`）逐个语法通过 |
 | §9 一键自检 | 16 个 `<link>` / 325 个 `<script src>` 都存在、`pg_*.js` 恰好 158 个、`S9.ROUTES` 与 `registry.rs` 逐条一致 |
-| 浏览器全板渲染 | 198 张板（41 页面级 + 145 路由骨架 + 12 规格 / 组件板）都渲染出非空 `.s9-page`，控制台 `0 errors` / `0 pageerror`，打印页数等于板数 |
+| 浏览器全板渲染 | 198 张板（42 页面级 + 144 路由骨架 + 12 规格 / 组件板）都渲染出非空 `.s9-page`，控制台 `0 errors` / `0 pageerror`，打印页数等于板数 |
 | 三档移动零溢出 | 360 / 390 / 480px 三档 × 198 张板无横向溢出；顶栏「更多」在每板恰好一份 |
 | 数据契约覆盖 | `S9.routeDataContract(path, key)` 对 `S9.ROUTES` 的 186 条逐条返回非空来源 / 可得状态 / 空态策略，每板渲染「数据契约 / DATA CONTRACT」面板；§6 每行都有非空 `数据契约` ID 与 `可得状态` |
 | 数据契约对账 | `S9.ROUTE_API_SOURCES` 的 15 条 API 路径均在 `S9.ROUTES` 中；`S9.ROUTE_DATA_OVERRIDES`、`S9.KEY_DATA_SOURCES` 的路径 / key 与 §4.1 摘要表逐条一致 |

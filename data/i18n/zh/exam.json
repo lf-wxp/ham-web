@@ -389,7 +389,6 @@
   "exam.delete-group-hint": "分组里的书签不会被删除，仍保留在收藏里。",
   "exam.group-deleted": "已删除分组",
   "exam.keys-pick": "选选项",
-  "exam.keys-turn": "翻题",
   "exam.signal-report": "信号报告",
   "exam.unknown-error-detail": "未知错误：{}",
   "exam.qsl-no-call": "未设置呼号",
@@ -415,5 +414,7 @@
   "exam.qsl-reading-at": "合格线 {} / {} = S9；本次正好在合格线上，读作 {}。",
   "exam.qsl-reading-above": "合格线 {} / {} = S9；本次高出 {} 题，读作 {}。",
   "exam.qsl-reading-below": "合格线 {} / {} = S9；本次差 {} 题，读作 {}。",
-  "exam.qsl-signoff": "TNX QSO · 73"
+  "exam.qsl-signoff": "TNX QSO · 73",
+  "exam.q-counter": "Q {}/{}",
+  "exam.submit-answer": "提交答案"
 }

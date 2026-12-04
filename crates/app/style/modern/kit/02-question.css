@@ -349,16 +349,6 @@
 }
 
 @layer components {
-  /* 题库胶囊与筛选胶囊之间的分组竖线。 */
-  .md-chip-row-divider {
-    width: 1px;
-    height: 20px;
-    margin-inline: var(--md-space-1);
-    background-color: var(--md-border);
-  }
-}
-
-@layer components {
   /* 题卡标题行：像素版用点阵标题体，这里换回现代字重与字号（否则一行 12px 点阵字
      会把整张现代卡片拉回上一套 UI）。 */
   .md-q [data-slot="card-title"] {
@@ -1403,29 +1393,6 @@
     font-size: var(--md-text-sm);
   }
 
-  /* 选项行尾的判分徽记：圆点 + 字形，不依赖颜色单独成立。 */
-  .md-mark {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    margin-inline-start: auto;
-    border-radius: var(--md-r-pill);
-    font-size: var(--md-text-sm);
-    font-weight: 700;
-  }
-
-  .md-mark-right {
-    background-color: color-mix(in srgb, var(--md-green) 22%, transparent);
-    color: var(--md-green);
-  }
-
-  .md-mark-wrong {
-    background-color: color-mix(in srgb, var(--md-danger) 22%, transparent);
-    color: var(--md-danger-ink);
-  }
-
   /* 判分结论文字 */
   .md-verdict {
     display: inline-flex;
@@ -1698,93 +1665,6 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     font-size: var(--md-text-xs);
     cursor: pointer;
   }
-
-  /* ---------- 练习页：桌面侧边翻页 ---------- */
-  .md-rail {
-    display: none;
-  }
-
-  @media (min-width: 900px) {
-    .md-rail {
-      position: fixed;
-      inset-block-start: 50%;
-      z-index: 45;
-      display: flex;
-      transform: translateY(-50%);
-    }
-
-    .md-rail-left {
-      inset-inline-start: 20px;
-    }
-
-    .md-rail-right {
-      inset-inline-end: 20px;
-    }
-
-    /* 桌面用两侧箭头翻页，底部操作条只在窄屏出现。 */
-    .md-bar-practice {
-      display: none;
-    }
-  }
-
-  .md-rail-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface);
-    color: var(--md-fg-muted);
-    box-shadow: var(--md-shadow-1);
-    cursor: pointer;
-    transition:
-      color var(--md-dur) var(--md-ease),
-      background-color var(--md-dur) var(--md-ease),
-      transform var(--md-dur) var(--md-ease),
-      box-shadow var(--md-dur) var(--md-ease);
-  }
-
-  .md-rail-btn:hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.03);
-    color: var(--md-fg);
-    background-color: var(--md-surface-2);
-    box-shadow: var(--md-shadow-2);
-  }
-
-  .md-rail-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-
-  .md-flip-left {
-    rotate: 90deg;
-  }
-
-  .md-flip-right {
-    rotate: -90deg;
-  }
-}
-
-@layer components {
-  /* 窄屏练习页：底部操作条要压在移动 dock 之上，两者不能互相遮挡。
-     上界用范围语法：旁边「≥900 是桌面」那一档已经含了 900，写 `max-width: 900px` 会让恰好 900px 同时命中。 */
-  @media (width < 900px) {
-    .md-bar-practice {
-      inset-block-end: calc(66px + env(safe-area-inset-bottom));
-      padding-bottom: 0;
-      border-start-start-radius: var(--md-r-lg);
-      border-start-end-radius: var(--md-r-lg);
-    }
-
-    /* 操作条 + dock 两层，底部留白要一起让出来。两层高度都由实测得来：
-       操作条是 `[data-fixed-bottom]`（`--fixed-bottom-h` 已含它的顶边到屏幕底），
-       这里只补操作条上方的一行余量。写死 168px 时文案折行就会不够。 */
-    .md-practice {
-      padding-bottom: calc(var(--fixed-bottom-h, 168px) + var(--md-space-2));
-    }
-  }
 }
 
 @layer components {
@@ -1805,3 +1685,568 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
   }
 }
 
+
+/* ============================================================
+   练习页顶部仪器条（设计板 `s9/src/pages/practice.js` 顶栏落地）
+   ------------------------------------------------------------
+   设计板顶栏是一条圆角面板：波段键 → Q 读数 → 分格进度 → 计时 → 收藏。
+   产品版对应四件：题库胶囊（波段键）→ Q 读数 → 分格进度 → 收藏 —— 练习不计时
+   （计时只属于考试，见 `kit_modern/practice_head.rs`）。筛选胶囊、跳题搜索与练习
+   设置不进顶栏：它们收进练习设置弹窗与右栏仪器面板（SCAN / 设置键）。
+   窄屏按 `flex-wrap` 折行：进度条 `flex: 1 1 180px` 独占一行（设计板同款
+   `flex: 1; min-width: 180px`）。
+   ============================================================ */
+@layer components {
+  .md-practice-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-3-5);
+    padding: 10px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-practice-progress {
+    flex: 1 1 180px;
+  }
+
+}
+
+@layer components {
+  /* ---------- 选项键（设计板 `.s9-option-key`） ---------- */
+  /* 键字母与选项正文拉开字型层级：等宽小号灰字，与正文首行光学对齐。
+     状态色（选中 / 判对 / 判错）统一在下方「选项键与行尾标记」一节定义，
+     这里只留基础态，避免同一选择器两处取值互相打架。 */
+  .md-opt-key {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 400;
+    color: var(--md-fg-muted);
+    padding-top: 2px;
+    flex: none;
+  }
+}
+
+/* ============================================================
+   练习页双栏 + PRACTICE RIG 仪器面板 + 内凹底栏
+   ------------------------------------------------------------
+   设计板 `s9/src/pages/practice.js` 的 8fr/4fr 双栏与两块面板落地：
+   左栏题卡 + 底栏，右栏「PRACTICE RIG」仪器面板（真实会话读数）。
+   底栏是页内内凹面板（上一题 ghost + 数字键提示 + 主色「提交答案」），
+   不再是固定玻璃条（旧 `.md-bar-practice` / 侧轨 / 浮钮已随还原移除）。
+   ============================================================ */
+@layer components {
+  /* 双栏：左 8fr、右 4fr；<720 单列（设计板 `responsive.css` 同档）。 */
+  .md-practice-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+  }
+
+  .md-practice-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+}
+
+@layer components {
+  /* 仪器面板：设计板 `.s9-panel--inset`（描边 + 内凹底）。 */
+  .md-practice-rig {
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+    overflow: hidden;
+  }
+
+  .md-practice-rig-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 标题与 meta 各自不折字：右栏窄（4fr）时整条让位到第二行，不在词中间断开。 */
+  .md-practice-rig-head .md-label {
+    white-space: nowrap;
+  }
+
+  .md-practice-rig-head .md-label:last-child {
+    margin-inline-start: auto;
+  }
+
+  .md-practice-rig-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+    padding: 14px;
+  }
+
+  .md-practice-rig-spread {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  /* 旋钮与滑块（设计板 `.s9-knob` / `.s9-slider`）：两级竖排，间距 14。 */
+  .md-rig-tuner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-rig-tuner-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-rig-tuner-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  /* 旋钮：88px 圆盘 + 24 根刻度 + 指针 + RX 芯（取值与设计板 `controls.css` 一致）。 */
+  .md-knob {
+    position: relative;
+    flex: none;
+    width: 88px;
+    height: 88px;
+    padding: 0;
+    border: 1px solid var(--md-border-strong);
+    border-radius: 50%;
+    background:
+      repeating-conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--md-fg) 4%, transparent) 0deg 2deg,
+        transparent 2deg 5deg
+      ),
+      radial-gradient(circle at 42% 34%, var(--md-surface-3), var(--md-surface-2) 68%, var(--md-bg));
+    box-shadow:
+      inset 0 1px 2px color-mix(in srgb, var(--md-fg) 4%, transparent),
+      var(--md-shadow-1);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .md-knob:active {
+    cursor: grabbing;
+  }
+
+  .md-knob-ticks {
+    position: absolute;
+    inset: 0;
+  }
+
+  .md-knob-ticks i {
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 1px;
+    height: 6px;
+    background-color: var(--md-border-strong);
+    transform-origin: 50% 41px;
+  }
+
+  .md-knob-ticks i:nth-child(5n + 1) {
+    height: 9px;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-knob-ticks i[data-on="1"] {
+    background-color: var(--md-accent);
+    box-shadow: 0 0 4px var(--md-accent);
+  }
+
+  .md-knob-pointer {
+    position: absolute;
+    inset: 0;
+    transition: transform var(--md-dur) var(--md-ease);
+  }
+
+  .md-knob-pointer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    width: 2px;
+    height: 18px;
+    transform: translateX(-50%);
+    background-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+  }
+
+  .md-knob-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--md-border);
+    border-radius: 50%;
+    background-color: var(--md-bg);
+  }
+
+  .md-knob-core span {
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--md-blue);
+  }
+
+  /* 滑块（共享 `ui::Slider` 的现代外观 + 设计板 `s9-slider` 的气泡常显）。 */
+  .md-rig-tuner .md-rig-slider {
+    width: 100%;
+  }
+
+
+  /* 设计板 `.s9-rule`：1px 分隔线。 */
+  .md-rule {
+    height: 1px;
+    background-color: var(--md-border);
+  }
+
+  .md-rig-leds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--md-space-2) var(--md-space-3);
+  }
+
+  /* 仪表块：设计板 `.s9-stack`（`align-items: center`）—— 标签、表盘、读数、差值说明居中。 */
+  .md-rig-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-2);
+    text-align: center;
+  }
+
+  .md-practice-rig-note {
+    margin: 0;
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    color: var(--md-fg-muted);
+  }
+
+  .md-rig-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+}
+
+@layer components {
+  /* 底栏：设计板内凹面板（`.s9-panel--inset`，padding 12px 14px）。 */
+  .md-practice-foot {
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-practice-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2) var(--md-space-3);
+  }
+
+  .md-practice-foot-keys {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-practice-foot-note {
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+}
+
+@layer components {
+  /* ---------- 选项交互态（1:1 取设计板 `.s9-option` 的取值） ---------- */
+  /* 悬停：蓝描边 + 浅蓝底（`--blue-wash` 8%）。 */
+  .md-opt:hover {
+    border-color: var(--md-blue);
+    background-color: color-mix(in srgb, var(--md-blue) 8%, var(--md-surface-2));
+  }
+
+  /* 选中（on）：蓝描边 + 浅蓝底 + 顶边 2px 行动色线；内距 12→11 与设计板一致。 */
+  .md-opt-sel {
+    border-color: var(--md-blue);
+    background-color: color-mix(in srgb, var(--md-blue) 8%, var(--md-surface-2));
+    border-top: 2px solid var(--md-accent);
+    padding-top: 11px;
+  }
+
+  /* 判对：只换绿描边 + 柔和绿光晕（设计板不改底色）。 */
+  .md-opt-right {
+    border-color: var(--md-green);
+    background-color: var(--md-surface-2);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-green) 28%, transparent);
+  }
+
+  /* 判错：只换红描边（设计板不改底色）。 */
+  .md-opt-wrong {
+    border-color: var(--md-danger);
+    background-color: var(--md-surface-2);
+  }
+}
+
+@layer components {
+  /* ---------- 选项键与行尾标记（设计板 `.s9-option-key` / `.s9-label`） ---------- */
+  .md-opt-key {
+    transition:
+      color var(--md-dur-fast) var(--md-ease),
+      transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  /* 设计板：选中与判对都是行动色（accent-ink）+ 放大 1.1；判错红。 */
+  .md-opt-sel .md-opt-key,
+  .md-opt-right .md-opt-key {
+    color: var(--md-accent-ink);
+    transform: scale(1.1);
+  }
+
+  .md-opt-wrong .md-opt-key {
+    color: var(--md-danger);
+  }
+
+  /* 行尾文字标记：「LOCK · 正确」/「QRM · 待排查」（10px 等宽标签，靠右）。 */
+  .md-opt-flag {
+    flex: none;
+    margin-inline-start: auto;
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .md-opt-flag-right {
+    color: var(--md-green);
+  }
+
+  .md-opt-flag-wrong {
+    color: var(--md-danger);
+  }
+}
+
+/* ============================================================
+   解析卡（设计板 `s9-explain` / `.s9-card` 落地）
+   ------------------------------------------------------------
+   判分后从题卡下方升起：描边取判分色、头部一行判分结论（10px 标签）、
+   下面是解析正文。入场用设计板 `s9-rise`（8px 上移 + 淡入）。
+   ============================================================ */
+@layer components {
+  .md-expl {
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface);
+    animation: md-expl-rise var(--md-dur-slow) var(--md-ease) both;
+  }
+
+  .md-expl-right {
+    border-color: var(--md-green);
+  }
+
+  .md-expl-wrong {
+    border-color: var(--md-danger);
+  }
+
+  .md-expl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-expl-note {
+    margin: var(--md-space-2) 0 0;
+    font-size: var(--md-text-xs);
+    line-height: 1.7;
+    color: var(--md-fg-muted);
+  }
+}
+
+@keyframes md-expl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   题卡头部（设计板 `s9-spread` 落地）
+   ------------------------------------------------------------
+   练习页题卡头部只有两件：左「1.1.1 分类名 / Q 01」、右「A 类 · 单选」，
+   与设计板 `CH.03 频率划分 / Q 24` + `A 类 · 单选` 同构；分隔线由卡头自带的下边线承担。
+   旧版式的「第 N / M 题 + 徽标」保留给考试页（`head_lead` 不传时）。
+   ============================================================ */
+@layer components {
+  .md-q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2) var(--md-space-2-5);
+    min-width: 0;
+  }
+
+  /* 左标签：设计板 `.s9-label` 口径（等宽 10px / 0.12em / 大写 / 次要色）。
+     设计板 `.s9-spread` 不折行 —— 两件永远同一行，窄屏让左标签的文字自己换行。 */
+  .md-q-lead {
+    min-width: 0;
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* 右标签：题库类别 + 题型（设计板 `.s9-label` 的 meta 件，同 10px）。 */
+  .md-q-meta {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+}
+
+@layer components {
+  /* 底栏左组：上一题 / 下一题两枚 ghost。 */
+  .md-practice-foot-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+}
+
+/* ============================================================
+   练习页：设计板取值 1:1（覆写工具类与近似 token）
+   ------------------------------------------------------------
+   以下取值逐项来自设计板源码（`s9-qa`）：
+   - 题卡内距 = 设计板 `.s9-panel-body` 的 14px（`px-6` / `px-4` 工具类在
+     `@layer utilities`，components 层压不过，所以这组规则写在层外）；
+   - 题干 = `.s9-question` 的 17px / 1.7 / 500；
+   - 选项 = `.s9-option` 的 14px / 圆角 8px（`--r3`）。
+   ============================================================ */
+html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"] {
+  padding: 14px 14px 10px;
+}
+
+html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-content"] {
+  padding: 14px;
+}
+
+html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-content"] > div:first-child {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+html[data-ui-style="modern"] .md-practice .md-q .md-opt [data-slot="option-text"],
+html[data-ui-style="modern"] .md-practice .md-q .md-opt > label {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+html[data-ui-style="modern"] .md-practice .md-opt {
+  border-radius: var(--md-r-ctl);
+}
+
+/* ---------- 仪器面板：标题与标签取设计板 `.s9-panel-title` / `.s9-label` ---------- */
+@layer components {
+  .md-rig-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--md-fg);
+  }
+
+  /* 面板内的标签（当前分类读数 / 连对 / 滤波器 …）按设计板 `.s9-label` 收小到 10px。 */
+  .md-practice-rig .md-label {
+    font-size: 10px;
+  }
+
+}
+
+@layer components {
+  /* 底栏数字键：设计板 `.s9-key` 键帽口径（等宽 10px、底边 2px）。 */
+  .md-practice-foot .md-kbd {
+    min-width: 22px;
+    font-size: 10px;
+    border-bottom-width: 2px;
+  }
+}
+
+/* 读数屏的绿色辉光只属于暗色主题（设计板 `--green-glow` 的 `text-shadow`；
+   亮色主题里设计板显式关掉它 —— `html[data-theme='light'] .s9-seven-value`）。 */
+html[data-ui-style="modern"].dark .md-readout-chip-value {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--md-green) 35%, transparent);
+}
+
+/* ============================================================
+   练习页题卡：设计板 `s9-panel` + `s9-panel-body` 的间距口径
+   ------------------------------------------------------------
+   设计板题卡是「一张 14px 内距的面板」：卡根不叠内距，卡头 / 内文各自 14px；
+   卡片之间靠外层 `s9-stack` 的 12px 块距。产品 Card 组件自带 24px 卡内距、
+   24px 子块距与 24px 外边距，这里在层外整体归零，避免「24 + 14」叠成 38px。
+   分隔线按 `.s9-rule`：收在 14px 内距之内，不顶到卡片两边。
+   ============================================================ */
+html[data-ui-style="modern"] .md-practice .md-q {
+  padding: 0;
+  gap: 0;
+  margin-block-end: 0;
+}
+
+html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"] {
+  position: relative;
+  border-bottom: 0;
+  /* CARD_HEADER 是「标题 + 动作」两行网格（`grid-rows-[auto_auto]` + gap）；设计板卡头
+     只有一行，动作列（朗读）在练习页不渲染 —— 收成一行的同时去掉行距。 */
+  grid-template-rows: auto;
+  row-gap: 0;
+}
+
+html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: 0;
+  height: 1px;
+  background-color: var(--md-border);
+}
+
+/* 调谐台滑块的数值气泡：比通用滑块的值宽（「Q 683/683」约 60px），两端各让 36px，
+   贴边时不越出面板被裁。共享的 `.md-slider .md-slider-bubble` 在 `legacy-utilities.css`
+   里是**层外**规则 —— 这条也必须写在层外才压得过它（只加类名没用）。 */
+html[data-ui-style="modern"] .md-rig-tuner .md-rig-slider .md-slider-bubble {
+  opacity: 1;
+  left: clamp(36px, var(--slider-fill, 0%), calc(100% - 36px));
+}

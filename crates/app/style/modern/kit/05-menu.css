@@ -229,18 +229,6 @@ html[data-ui-style="modern"]:not(.dark) .md-dial-tick[data-major="true"] {
   opacity: 0.75;
 }
 
-/* 3) 翻页箭头：在深色底上几乎看不见，补一层可读的"实体"感。 */
-.md-rail-btn {
-  background-color: color-mix(in srgb, var(--md-surface) 88%, transparent);
-  border-color: var(--md-border-strong);
-  color: var(--md-fg-muted);
-}
-
-.md-rail-btn:hover:not(:disabled) {
-  color: var(--md-fg);
-  border-color: var(--md-fg-muted);
-}
-
 /* 4) 判分结论出现时给一次「落定」的动效：位移 + 描边闪烁，眼睛才被拉过去。 */
 @keyframes md-verdict-in {
   from {

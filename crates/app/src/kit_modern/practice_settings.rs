@@ -10,7 +10,7 @@ use crate::i18n::t;
 use crate::shortcuts::SHORTCUT_HELP;
 
 use super::dialog::ModernDialog;
-use crate::ui::{Chip, ChipGroup, Switch};
+use crate::ui::{Chip, ChipGroup, ChipToggle, Switch};
 
 #[component]
 pub fn ModernPracticeSettings(
@@ -23,6 +23,10 @@ pub fn ModernPracticeSettings(
   on_toggle_show_explanation: Callback<bool>,
   #[prop(into)] variants: Signal<bool>,
   on_toggle_variants: Callback<bool>,
+  /// 筛选过滤器（只看本类新增 / 只练没做过 / 只练多选）。
+  unique_only: RwSignal<bool>,
+  unseen_only: RwSignal<bool>,
+  multi_only: RwSignal<bool>,
 ) -> impl IntoView {
   view! {
     <ModernDialog open=open title=Signal::derive(move || t("exam.settings"))>
@@ -75,6 +79,30 @@ pub fn ModernPracticeSettings(
           on_change=on_toggle_variants
           aria_label=Signal::derive(move || t("exam.calc-variants"))
         />
+      </div>
+
+      <div class="md-setting-row md-setting-row-stack">
+        <span class="md-setting-title">{move || t("learning.rig-filter")}</span>
+        <div class="md-chip-row">
+          <ChipToggle
+            active=Signal::derive(move || unique_only.get())
+            on_change=Callback::new(move |v: bool| unique_only.set(v))
+          >
+            {move || t("exam.new-in-this-class")}
+          </ChipToggle>
+          <ChipToggle
+            active=Signal::derive(move || unseen_only.get())
+            on_change=Callback::new(move |v: bool| unseen_only.set(v))
+          >
+            {move || t("exam.unseen-only")}
+          </ChipToggle>
+          <ChipToggle
+            active=Signal::derive(move || multi_only.get())
+            on_change=Callback::new(move |v: bool| multi_only.set(v))
+          >
+            {move || t("exam.multi-answer-only")}
+          </ChipToggle>
+        </div>
       </div>
 
       <div class="md-kbd-list">

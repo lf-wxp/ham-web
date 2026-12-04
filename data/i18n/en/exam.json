@@ -419,7 +419,6 @@
   "exam.delete-group-hint": "Bookmarks in the group are kept; only the group goes away.",
   "exam.group-deleted": "Group deleted",
   "exam.keys-pick": "to pick",
-  "exam.keys-turn": "to turn",
   "exam.signal-report": "Signal report",
   "exam.unknown-error-detail": "Unknown error: {}",
   "exam.qsl-no-call": "Callsign not set",
@@ -451,5 +450,7 @@
     "one": "Pass line {}/{} = S9; {} question short — reads {}.",
     "other": "Pass line {}/{} = S9; {} questions short — reads {}."
   },
-  "exam.qsl-signoff": "TNX QSO · 73"
+  "exam.qsl-signoff": "TNX QSO · 73",
+  "exam.q-counter": "Q {}/{}",
+  "exam.submit-answer": "SUBMIT ANSWER"
 }

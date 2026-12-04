@@ -22,15 +22,21 @@ pub enum OptionVerdict {
 #[component]
 pub fn OptionMark(#[prop(into)] verdict: Signal<OptionVerdict>) -> impl IntoView {
   if crate::kit::is_modern_at_mount() {
-    // 现代风：行尾一个小圆点徽记（✓ / ✗），不再用像素图标。
+    // 现代风：设计板 `.s9-option` 行尾的等宽文字标记（LOCK · 正确 / QRM · 待排查）。
     return (move || match verdict.get() {
       OptionVerdict::None => ().into_any(),
-      OptionVerdict::Right => {
-        view! { <span class="md-mark md-mark-right" aria-hidden="true">"✓"</span> }.into_any()
+      OptionVerdict::Right => view! {
+        <span class="md-opt-flag md-opt-flag-right" aria-hidden="true">
+          {crate::i18n::t("learning.opt-flag-lock")}
+        </span>
       }
-      OptionVerdict::Wrong => {
-        view! { <span class="md-mark md-mark-wrong" aria-hidden="true">"✗"</span> }.into_any()
+      .into_any(),
+      OptionVerdict::Wrong => view! {
+        <span class="md-opt-flag md-opt-flag-wrong" aria-hidden="true">
+          {crate::i18n::t("learning.opt-flag-qrm")}
+        </span>
       }
+      .into_any(),
     })
     .into_any();
   }

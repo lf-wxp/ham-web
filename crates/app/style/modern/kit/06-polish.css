@@ -13,62 +13,6 @@
    评审批量落地（P0 / 记忆点① / 首屏节奏 / 卡片层级）
    ============================================================ */
 
-/* 1) 答完题的出口：右下角浮出的「下一题」 */
-@layer components {
-  .md-next-float {
-    position: fixed;
-    inset-inline-end: 24px;
-    inset-block-end: 24px;
-    z-index: 41;
-    opacity: 0;
-    transform: translateY(10px);
-    pointer-events: none;
-    /* 隐藏态必须从无障碍树与 Tab 序里拿掉：只有 `opacity: 0` 的话，看不见的「下一题」仍能被 Tab 聚焦、
-       被读屏读到。`visibility` 延迟到淡出结束再切，退场动画不被截断。 */
-    visibility: hidden;
-    transition:
-      opacity var(--md-dur) var(--md-ease),
-      transform var(--md-dur) var(--md-ease),
-      visibility 0s linear var(--md-dur);
-  }
-
-  .md-next-float[data-visible="true"] {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  /* `<900` 底部操作条（`.md-bar-practice`）本身就有「下一题」：浮钮再出一个，同屏两个橙色主行动
-     （违反「一屏只给一个主行动」），而且它浮在 y≈704，正好盖住 44×44 的「朗读解析」、
-     下滚后压在「保存笔记」上。所以窄屏直接不要它；`display: none` 同时把它移出 Tab 序与无障碍树。
-     `≥900` 底栏不显示（两侧箭头翻页），浮钮仍是答完题后的出口，保留。
-     两档互斥，边界只属于一边：用范围语法 `width < 900px`，恰好 900 属于「底栏隐藏、浮钮保留」那一档，
-     写成 `max-width: 900px` 会让 900px 的练习页既没有底栏、也没有浮钮（见 `modern.md` §3）。 */
-  @media (width < 900px) {
-    .md-next-float {
-      display: none;
-    }
-  }
-
-  /* 2) 键位提示条 */
-  .md-keys {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 16px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-  }
-
-  .md-keys span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--md-space-1-5);
-  }
-}
-
 /* 3) 记忆点①：答对 = 同心电波扩散；答错 = 干扰线扫过 */
 .md-opt {
   overflow: hidden;
@@ -147,27 +91,15 @@ body[data-page-mode="exam"] .md-exam {
   padding-bottom: calc(var(--fixed-bottom-h, 96px) + env(safe-area-inset-bottom));
 }
 
-/* 7) 移动端练习 / 考试页：专注模式 —— 收起 dock，只留一条底部操作条。
+/* 7) 移动端练习 / 考试页：专注模式 —— 收起 dock。
    考试页同样要收：它的底栏是 `.md-bar`（`inset-block-end: 0; z-index: 40`），
    dock 在同一个底边、`z-index: 55` —— 不收的话 dock 会整条压在考试底栏上，
    390×844 上「交卷」按钮正落在 dock 的第一格，点下去跳到导航页。
-   两条留白都叠 `env(safe-area-inset-bottom)`：底栏 / 操作条自己含这一项。 */
+   考试底栏的留白叠 `env(safe-area-inset-bottom)`：底栏自己含这一项。 */
 @media (width < 900px) {
   body[data-page-mode="practice"] .md-dock,
   body[data-page-mode="exam"] .md-dock {
     display: none;
-  }
-
-  body[data-page-mode="practice"] .md-bar-practice {
-    inset-block-end: 0;
-    /* 窄屏规则（上面 `<=900` 那条）为了「叠在 dock 之上」把 padding-bottom 清成了 0；
-       专注模式下 dock 已收起，操作条直接贴着屏幕底边，安全区要还回来，
-       否则按钮会压在 iPhone 的 home indicator 上。 */
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  body[data-page-mode="practice"] .md-practice {
-    padding-bottom: calc(132px + env(safe-area-inset-bottom));
   }
 
   /* 考试底栏在窄屏会换成两行（按钮 `flex: 1 1 auto` + `flex-wrap`），

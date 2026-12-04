@@ -22,6 +22,11 @@ pub fn PracticeSettingsDialog(
   #[prop(into)]
   variants: Signal<bool>,
   on_toggle_variants: Callback<bool>,
+  /// 筛选过滤器（只看本类新增 / 只练没做过 / 只练多选）：只有现代风设置弹窗用 ——
+  /// 像素风的页头自带这三枚胶囊，弹窗里不再放第二份。
+  unique_only: RwSignal<bool>,
+  unseen_only: RwSignal<bool>,
+  multi_only: RwSignal<bool>,
 ) -> impl IntoView {
   let order_value = Signal::derive(move || order.get().as_str().to_owned());
   let on_order = Callback::new(move |v: String| {
@@ -41,6 +46,9 @@ pub fn PracticeSettingsDialog(
         on_toggle_show_explanation=on_toggle_show_explanation
         variants=variants
         on_toggle_variants=on_toggle_variants
+        unique_only=unique_only
+        unseen_only=unseen_only
+        multi_only=multi_only
       />
     }
     .into_any();

@@ -477,6 +477,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     box-shadow: var(--md-shadow-accent);
   }
 
+  /* 开关式按钮的按下态（`aria-pressed`）：选中 / 已收藏用全站「选中」的蓝档
+     （与胶囊、选项的选中语言同一条），禁用时不出现。 */
+  .md-btn[aria-pressed="true"]:not(:disabled) {
+    border-color: color-mix(in srgb, var(--md-blue) 55%, var(--md-border));
+    background-color: color-mix(in srgb, var(--md-blue) 9%, var(--md-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-blue) 45%, transparent);
+    color: var(--md-blue);
+  }
+
   /* 按压缩放全站统一在 `08-motion.css`；这里只补「按下去收掉辉光」。 */
   .md-btn-accent:active:not(:disabled) {
     box-shadow: none;
@@ -1398,6 +1407,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     box-shadow: 0 0 4px var(--md-violet);
   }
 
+  /* 灭灯（设计板 `.s9-led[data-kind='off']` 的暗灯）：透明灯珠只留描边。 */
+  .md-led-row[data-off="1"] .md-led-dot {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
   .md-led-label {
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
@@ -2209,4 +2224,37 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 html[data-ui-style="modern"] .md-home-picker-refresh svg {
   width: 16px;
   height: 16px;
+}
+
+/* ============================================================
+   仪器读数芯片（设计板 `.s9-seven` 落地）
+   ------------------------------------------------------------
+   「内凹屏 + 绿色等宽读数」的最小单元：练习 / 考试题号、频率读数、
+   仪器面板的 FRQ 值共用。层次只靠 `--md-surface-2` 的明度差（内凹层），
+   不再叠描边与阴影 —— 设计板 P5：视觉层级只留一层线，屏幕靠底色与柔和内凹表达。
+   ============================================================ */
+@layer components {
+  .md-readout-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: var(--md-r-sm);
+    /* 读数屏取设计板 `--screen-bg`（比内凹层再深一档）+ 柔和内凹：
+       叠在仪器面板（surface-2）上时，屏面与面板不会糊成一片。 */
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+    overflow: hidden;
+    /* 读数是「Q 24/040」这类不可折行的串，窄屏下整枚芯片让位，不从中断开。 */
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .md-readout-chip-value {
+    color: var(--md-green);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-md);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
 }

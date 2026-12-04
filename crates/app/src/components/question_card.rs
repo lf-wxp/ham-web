@@ -89,6 +89,22 @@ pub fn QuestionCard(
   /// 练习页上方的读数屏（LOCK / QRM 两颗灯）读它；结论本身仍在卡片里的答案行（live region）。
   #[prop(optional)]
   verdict_out: Option<WriteSignal<Option<bool>>>,
+  /// 现代风题卡头部的左标签（设计板 `s9-spread` 左件）：练习页传「1.1.1 分类名 / Q 01」，
+  /// 头部随之切到设计板式样 —— 左标签 + 右 meta + 分隔线（卡头自带的下边线）。
+  /// 不传则沿用「第 N / M 题 + 徽标」的旧版式（考试页）。
+  #[prop(optional_no_strip)]
+  head_lead: Option<Signal<String>>,
+  /// 设计板式样头部的右标签（「A 类 · 单选」）：题库类别由调用方（练习页）拼好。
+  #[prop(optional_no_strip)]
+  head_meta: Option<Signal<String>>,
+  /// 隐藏选项下方的判分结论行（现代风练习页用设计板的解析卡承担结论，卡里不再重复一行）。
+  #[prop(optional)]
+  hide_verdict: bool,
+  /// 显式提交模式：判分只在外部把 `submitted` 置为 `true` 后进行（练习页底栏的「提交答案」），
+  /// 单选不会「点了选项就判分」；卡片自带的「检查答案」按钮随之隐藏。
+  /// 不传则沿用原语义（单选选完即判、多选点检查答案）。
+  #[prop(optional_no_strip)]
+  require_submit: Option<Signal<bool>>,
 ) -> impl IntoView {
   let base_id = unique_id("q");
   // 风格在组件挂载时定一次即可：练习页没有切风格的入口，切风格要走导航（页面会重建）。
@@ -109,7 +125,10 @@ pub fn QuestionCard(
     .as_deref()
     .and_then(ham_web_core::categories::top_of)
     .map(|c| c.key);
-  if !modern && top_key.is_some() {
+  // 知识库词典：像素风卡头直接渲染分类名；现代风设计板式样（练习页）的分类名由调用方
+  // 拼进 `head_lead` 后同样走 `core_text_tracked`。不区分皮肤、只要有分类码就挂一次 ——
+  // 调用方忘挂时卡内兜底，词典是共享资源，重复挂不会重复拉取。
+  if top_key.is_some() {
     crate::data::use_knowledge_i18n();
   }
   let kind_label = question.kind.label();
@@ -145,8 +164,16 @@ pub fn QuestionCard(
   // 已知取舍：此时答案保持可见，改选项时答案会跟着变，等价于对这道题「开卷」。它与
   // 「先选 → 看到答案行 → 改成正确项」是同一件事，属于统计语义（`docs/ui/pixel.md` §2 规则 11 的
   // B1 / H15 待决），要改就同时改这里与 `study.spec.ts` 的契约，别在界面层单独动。
-  let needs_check = confirm_multiple && is_multiple;
-  let checked = RwSignal::new(needs_check && !selected.with_untracked(Vec::is_empty));
+  // 设计板式样头部（练习页传了 `head_lead`）：卡头只有左右两件标签，
+  // 没有朗读按钮，也没有「显示正确答案」入口 —— 练习只有「提交答案」一条判分路径。
+  let design_head = head_lead.is_some();
+  let needs_check = require_submit.is_some() || (confirm_multiple && is_multiple);
+  // 卡片自己的「检查答案」状态：显式提交模式下由外部 `submitted` 取代，不再使用。
+  let checked = RwSignal::new(
+    require_submit.is_none() && needs_check && !selected.with_untracked(Vec::is_empty),
+  );
+  let checked_now =
+    move || require_submit.map_or_else(|| checked.get(), |submitted| submitted.get());
 
   // `show_answer` 是「允许显示答案」，不是「提前给答案」：没作答（也没主动展开）就不画
   // 这一行，否则练习页从第 1 题起就是开卷（错题本记下的也是「照着答案答」的行为）。
@@ -157,7 +184,7 @@ pub fn QuestionCard(
     revealed: revealed.get(),
     answered: selected.with(|s| !s.is_empty()),
     needs_check,
-    checked: checked.get(),
+    checked: checked_now(),
   };
   // 某个选项行在判分后的结论：正确项 / 用户选错的 / 无关。
   let verdict_of = move |key: &str, picked: bool| {
@@ -197,10 +224,25 @@ pub fn QuestionCard(
         view! {
           <label class=move || option_row_class(checked_sel.get(), verdict.get(), modern)>
             <Checkbox class=input_class checked=checked_sel on_change=toggle disabled=read_only />
-            <span data-slot="option-text" class="whitespace-pre-line leading-6 text-base">
-              <strong class="mr-2">{opt.key} "."</strong>
-              {opt.text}
-            </span>
+            // 现代风：选项键是独立的 flex 列（设计板 `.s9-option` 的 `[key][text]` 两件，
+            // 长选项折行时文字与键首行对齐）；像素风沿用行内加粗键 + 右边距。
+            {if modern {
+              view! {
+                <span class="md-opt-key">{opt.key} " "</span>
+                <span data-slot="option-text" class="min-w-0 flex-auto whitespace-pre-line">
+                  {opt.text}
+                </span>
+              }
+                .into_any()
+            } else {
+              view! {
+                <span data-slot="option-text" class="whitespace-pre-line leading-6 text-base">
+                  <strong class="mr-2">{opt.key} "."</strong>
+                  {opt.text}
+                </span>
+              }
+                .into_any()
+            }}
             <OptionMark verdict=verdict />
           </label>
         }
@@ -219,17 +261,21 @@ pub fn QuestionCard(
         .into_iter()
         .map(|opt| {
           let id = format!("{base_id}-{index}-{}", opt.key);
-          // block 覆盖 Label 默认的 flex（cn 的 display 冲突组），
-          // 使 "A." 与文本内联排布，长文本换行时始终对齐第一行。
-          // `text-base` 覆盖 `Label` 默认的 `text-sm`：多选分支的文字是裸 `<span>`、继承选项行字号，
-          // 不显式对齐会让两种题型的选项字号差 4~6px（像素风 12px vs 18px）。
+          // 单选：整行是 `<Label>`（`for` 指向 Radio 控件），现代风里让 Label 自己当
+          // 两列 flex（键列 + 文本列），与多选分支同一版式。
           let label_class = Signal::derive(move || {
-            if read_only.get() {
+            let base = if modern {
+              if read_only.get() {
+                "flex gap-3 whitespace-pre-line cursor-default"
+              } else {
+                "flex gap-3 whitespace-pre-line cursor-pointer"
+              }
+            } else if read_only.get() {
               "block whitespace-pre-line leading-6 text-base cursor-default"
             } else {
               "block whitespace-pre-line leading-6 text-base cursor-pointer"
-            }
-            .to_owned()
+            };
+            base.to_owned()
           });
           let key = opt.key.clone();
           let verdict = {
@@ -244,8 +290,19 @@ pub fn QuestionCard(
             <div class=row_class>
               <RadioGroupItem class=input_class value=opt.key.clone() id=id.clone() disabled=read_only />
               <Label r#for=id class=label_class>
-                <strong class="mr-2">{opt.key} "."</strong>
-                {opt.text}
+                {if modern {
+                  view! {
+                    <span class="md-opt-key">{opt.key} " "</span>
+                    <span class="min-w-0 flex-auto">{opt.text}</span>
+                  }
+                    .into_any()
+                } else {
+                  view! {
+                    <strong class="mr-2">{opt.key} "."</strong>
+                    {opt.text}
+                  }
+                    .into_any()
+                }}
               </Label>
               <OptionMark verdict=verdict />
             </div>
@@ -337,8 +394,10 @@ pub fn QuestionCard(
   };
 
   // 多选题「检查答案」：选好之后再点，才判分。没选任何项时不出现（没东西可检查）。
+  // 显式提交模式（练习页）下由底栏的「提交答案」承担，卡内不再出现该按钮。
   let check_button = move || {
-    (needs_check
+    (require_submit.is_none()
+      && needs_check
       && show_answer.get()
       && !read_only.get()
       && !checked.get()
@@ -375,45 +434,50 @@ pub fn QuestionCard(
   };
 
   // 未作答时给一个「显示正确答案」入口（作答后答案自动出现，按钮随之隐藏）。
+  // 设计板式样的题卡（练习页）没有这个入口：练习只有「提交答案」一条判分路径。
   let reveal_button = move || {
-    (show_answer.get() && !reveal_unanswered && selected.with(Vec::is_empty) && !revealed.get())
-      .then(|| {
-        view! {
-          {if modern {
-            view! {
-              <Button
-                variant=Variant::Ghost
-                size=Size::Sm
-                on_click=Callback::new(move |_| {
-                  revealed.set(true);
-                  if let Some(cb) = on_reveal {
-                    cb.run(());
-                  }
-                })
-              >
-                {move || t("exam.show-correct-answer")}
-              </Button>
-            }
-              .into_any()
-          } else {
-            view! {
-              <Button
-                variant=Variant::Text
-                size=Size::Xs
-                on_click=Callback::new(move |_| {
-                  revealed.set(true);
-                  if let Some(cb) = on_reveal {
-                    cb.run(());
-                  }
-                })
-              >
-                {move || t("exam.show-correct-answer")}
-              </Button>
-            }
-              .into_any()
-          }}
-        }
-      })
+    (!design_head
+      && show_answer.get()
+      && !reveal_unanswered
+      && selected.with(Vec::is_empty)
+      && !revealed.get())
+    .then(|| {
+      view! {
+        {if modern {
+          view! {
+            <Button
+              variant=Variant::Ghost
+              size=Size::Sm
+              on_click=Callback::new(move |_| {
+                revealed.set(true);
+                if let Some(cb) = on_reveal {
+                  cb.run(());
+                }
+              })
+            >
+              {move || t("exam.show-correct-answer")}
+            </Button>
+          }
+            .into_any()
+        } else {
+          view! {
+            <Button
+              variant=Variant::Text
+              size=Size::Xs
+              on_click=Callback::new(move |_| {
+                revealed.set(true);
+                if let Some(cb) = on_reveal {
+                  cb.run(());
+                }
+              })
+            >
+              {move || t("exam.show-correct-answer")}
+            </Button>
+          }
+            .into_any()
+        }}
+      }
+    })
   };
 
   // 判分结论落到卡片根上（中性属性，与皮肤无关）：像素风据此播「锁定」闪框 / 「干扰」噪点
@@ -445,30 +509,52 @@ pub fn QuestionCard(
       <div data-slot="card-header" class=CARD_HEADER>
         // `flex-wrap`：「第 N / M 题」+ 题型 + 题号三个徽标都是不换行的定宽内容，
         // 320px 下（英文 / 西语最明显）会把标题行撑出视口，整页横向滚动。
-        <div data-slot="card-title" class=card_title_class("flex flex-wrap items-center gap-2")>
-          <span>{move || tf("exam.question", &[&(index + 1).to_string(), &total.to_string()])}</span>
-          <Badge tone=BadgeTone::Blue>
-            {move || t(kind_label)}
-          </Badge>
-          {(!modern)
-            .then_some(top_key)
-            .flatten()
-            .map(|k| view! { <span class="text-xs text-muted-foreground">{move || crate::data::core_text_tracked(k)}</span> })}
-          {pages.map(|p| view! { <Badge>{p}</Badge> })}
-          {j_code
-            .clone()
-            .map(|j| {
-              view! {
-                <Tooltip label=Signal::derive(move || t("exam.question-number-label"))>
-                  <Badge>{j}</Badge>
-                </Tooltip>
-              }
-            })}
+        <div
+          data-slot="card-title"
+          class=card_title_class(if design_head { "md-q-head" } else { "flex flex-wrap items-center gap-2" })
+        >
+          {if let Some(lead) = head_lead {
+            // 设计板 `s9-spread` 头部：左「分类 / Q N」、右「A 类 · 单选」，仅此两件。
+            view! {
+              <span class="md-q-lead">{move || lead.get()}</span>
+              {head_meta
+                .map(|meta| {
+                  view! { <span class="md-q-meta">{move || meta.get()}</span> }
+                })}
+            }
+              .into_any()
+          } else {
+            // 旧版式（考试页等）：「第 N / M 题」+ 题型 / 页码 / 题号徽标；分类名只有像素风显示
+            // （现代风的分类信息在练习页走 `head_lead`，其余页面不展示）。
+            view! {
+              <span>{move || tf("exam.question", &[&(index + 1).to_string(), &total.to_string()])}</span>
+              <Badge tone=BadgeTone::Blue>
+                {move || t(kind_label)}
+              </Badge>
+              {(!modern)
+                .then_some(top_key)
+                .flatten()
+                .map(|k| view! { <span class="text-xs text-muted-foreground">{move || crate::data::core_text_tracked(k)}</span> })}
+              {pages.map(|p| view! { <Badge>{p}</Badge> })}
+              {j_code
+                .clone()
+                .map(|j| {
+                  view! {
+                    <Tooltip label=Signal::derive(move || t("exam.question-number-label"))>
+                      <Badge>{j}</Badge>
+                    </Tooltip>
+                  }
+                })}
+            }
+              .into_any()
+          }}
         </div>
         // 朗读按钮是 `card-header` 的直接子元素（`data-slot="card-action"`），不挤在标题行里：
         // `CARD_HEADER` 见到 action 就切成 `1fr auto` 两列，标题无论怎么折行，按钮都钉在右上。
         // 挤在标题行里时，320px 下一行放不下它就整行换行 —— 一个 44px 的图标白占一整行高度。
         // 包一层 `<div>` 而不是给按钮本身加属性：像素风的 `ui::Button` 不透传任意属性。
+        // 设计板式样头部（`head_lead` 传了）没有朗读按钮：卡头只有左右两件标签。
+        {(!design_head).then(|| view! {
         <div data-slot="card-action" class="ml-auto shrink-0 self-start">
           {if modern {
             // 刻意的例外：现代风的图标按钮不是 `ui::Button`（那套只产出像素类名），
@@ -500,6 +586,7 @@ pub fn QuestionCard(
               .into_any()
           }}
         </div>
+        })}
       </div>
       <div data-slot="card-content" class=card_content_class("space-y-3")>
         <div class="whitespace-pre-line">{question.question.clone()}</div>
@@ -507,9 +594,13 @@ pub fn QuestionCard(
         <div class="space-y-2">{options}</div>
         {check_button}
         {reveal_button}
-        <div role="status" aria-live="polite" class="text-sm text-muted-foreground empty:hidden">
-          {answer_line}
-        </div>
+        {(!hide_verdict).then(|| {
+          view! {
+            <div role="status" aria-live="polite" class="text-sm text-muted-foreground empty:hidden">
+              {answer_line}
+            </div>
+          }
+        })}
       </div>
     </div>
   }

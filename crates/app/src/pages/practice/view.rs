@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::NavigateOptions;
 use leptos_router::hooks::{use_navigate, use_query_map};
+use wasm_bindgen::JsCast;
 
 use crate::components::common::{
   ExplanationCard, MessageDialog, NoteEditor, PageContainer, PageLoading,
@@ -24,7 +25,6 @@ use crate::data::{self, Questions};
 use crate::pages::{DEFAULT_TITLE, bank_href, use_bank_query, use_no_site_footer};
 use crate::shortcuts::{DigitDetail, Shortcuts, digit_answer, use_question_shortcuts};
 use crate::store;
-use crate::ui::{Button, Size, Variant};
 use crate::util::now_ms;
 use crate::util::set_title;
 
@@ -53,25 +53,20 @@ pub fn PracticePage() -> impl IntoView {
       .is_some_and(|v| v == "1"),
   );
   let navigate = use_navigate();
-  let store = PracticeStore::new();
+  // 风格在挂载时定一次：练习页没有切风格的入口，切风格要走导航（页面会重建）。
+  let modern = crate::kit::is_modern_at_mount();
+  // 现代风是显式提交（选择不算作答），像素风沿用「选完即判 / 点卡内检查」。
+  let store = PracticeStore::new(modern);
   on_cleanup(move || store.commit_current());
 
-  // 练习计时：只在本页存活期间累计，不落盘；暂停 / 重置只影响本页。
-  let elapsed_secs = RwSignal::new(0u64);
-  let timer_running = RwSignal::new(true);
-  if let Ok(handle) = set_interval_with_handle(
-    move || {
-      if timer_running.get_untracked() {
-        elapsed_secs.update(|s| *s += 1);
-      }
-    },
-    Duration::from_secs(1),
-  ) {
-    on_cleanup(move || handle.clear());
-  }
-  let timer_text = Signal::derive(move || {
-    let s = elapsed_secs.get();
-    format!("{:02}:{:02}", s / 60, s % 60)
+  // 题号读数（现代风顶栏的「Q 24/040」）：题号补到 2 位、总数 3 位，与等宽屏对齐。
+  let q_label = Signal::derive(move || {
+    let idx = store.index.get() + 1;
+    let total = store.len();
+    tf(
+      "exam.q-counter",
+      &[&format!("{idx:02}"), &format!("{total:03}")],
+    )
   });
   let session_accuracy = Signal::derive(move || {
     let n = store.session_answered.get();
@@ -138,7 +133,6 @@ pub fn PracticePage() -> impl IntoView {
   });
   let generation = StoredValue::new(0u32);
   let help_shown = StoredValue::new(false);
-
   Effect::new(move |_| {
     no_prompt.set(store::load_no_resume(bank.get(), version.get().as_deref()));
   });
@@ -267,6 +261,8 @@ pub fn PracticePage() -> impl IntoView {
     let (loading, order) = (store.loading.get(), store.order.get());
     let order_idx = store.order_idx.get();
     let answers = store.answers.get();
+    // 显式提交模式：只存已提交的作答，没提交的选择不进断点（恢复后它们会被当成已作答）。
+    let submitted = store.submitted.get();
     let index = store.index.get();
     let (show_answer, show_explanation) = (store.show_answer.get(), store.show_explanation.get());
     if loading || order != PracticeOrder::Sequential || subset.get() {
@@ -277,9 +273,10 @@ pub fn PracticePage() -> impl IntoView {
       .iter()
       .enumerate()
       .map(|(pos, &i)| {
+        let key = all[i].answer_key(pos);
         answers
-          .get(&all[i].answer_key(pos))
-          .filter(|a| !a.is_empty())
+          .get(&key)
+          .filter(|a| !a.is_empty() && (!store.require_submit || submitted.contains(&key)))
           .cloned()
       })
       .collect();
@@ -375,12 +372,25 @@ pub fn PracticePage() -> impl IntoView {
       .and_then(|k| store.answers.with(|a| a.get(&k).cloned()))
       .unwrap_or_default()
   });
-  let set_answer = Callback::new(move |ans: Vec<String>| {
-    if let Some(k) = store.current_key() {
-      store.answers.update(|a| {
-        a.insert(k, ans);
-      });
-    }
+  // 改选（点击 / 数字键同一条路径）：显式提交模式下会把这道题移出「已提交」，
+  // 与设计板「改选项即清掉判分」一致。
+  let set_answer = Callback::new(move |ans: Vec<String>| store.set_answer(ans));
+  // 显式提交（设计板底栏的「提交答案」）：选择不算作答 —— 提交后才判分
+  // （选项行尾亮 LOCK / QRM、解析卡升起、仪器面板的灯与 S 表跟着动），也只有提交过的题才计入统计。
+  let submitted = Signal::derive(move || store.current_submitted());
+  let on_submit = Callback::new(move |()| {
+    store.submit_current();
+    // 提交按钮随即变灰、键盘焦点会掉到 body：渲染完把焦点交给解析卡（读屏顺势读判分结论）。
+    request_animation_frame(|| {
+      if let Some(el) = document()
+        .query_selector(".md-expl")
+        .ok()
+        .flatten()
+        .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+      {
+        let _ = el.focus();
+      }
+    });
   });
 
   // `Memo` 而不是 `Signal::derive`：跳题弹窗里读它两次（列表 + 计数），derive 每读一次就把整库
@@ -434,6 +444,8 @@ pub fn PracticePage() -> impl IntoView {
       .collect();
     let len = idx.len();
     store.recorded.set_value(answers.keys().cloned().collect());
+    // 断点里存的都是已提交的作答：恢复后仍是判分态，与 `recorded` 同一口径。
+    store.submitted.set(answers.keys().cloned().collect());
     store.order.set(PracticeOrder::Sequential);
     store.order_idx.set(idx);
     store.answers.set(answers);
@@ -494,11 +506,7 @@ pub fn PracticePage() -> impl IntoView {
 
   // 进度按「已作答 / 总数」算，与底栏统计行同一口径。按「翻到第几题」算的话，
   // 683 题的题库在第 1 题显示的是 0%（0.15% 四舍五入），整场都看不出进度条在动。
-  let answered = Signal::derive(move || {
-    store
-      .answers
-      .with(|a| a.values().filter(|v| !v.is_empty()).count())
-  });
+  let answered = Signal::derive(move || store.answered_count());
   let percent = Signal::derive(move || {
     let n = store.len();
     if n == 0 {
@@ -572,6 +580,112 @@ pub fn PracticePage() -> impl IntoView {
     });
     // 现代风下收起底部 dock、换底部留白：版式依赖它，所以用属性而不是 `:has()`（见 `page_mode.rs`）。
     crate::kit_modern::use_page_mode("practice");
+    // 现代风题卡头部（设计板 `s9-spread`）：左「分类码 分类名 / Q 题号」、
+    // 右「A 类 · 单选」。
+    let head_lead = Signal::derive(move || {
+      store
+        .current()
+        .map(|(i, q)| {
+          let code = q.p_code().unwrap_or("—");
+          let name = q
+            .p_code()
+            .and_then(ham_web_core::categories::sub_category)
+            .map_or_else(|| code.to_owned(), |c| c.name.to_owned());
+          format!(
+            "{} {} / {} {:02}",
+            code,
+            crate::data::core_text_tracked(&name),
+            t("learning.rig-q"),
+            i + 1
+          )
+        })
+        .unwrap_or_default()
+    });
+    let head_meta = Signal::derive(move || {
+      let kind = store
+        .current()
+        .map(|(_, q)| t(q.kind.label()))
+        .unwrap_or_default();
+      format!("{} · {kind}", crate::i18n::bank_class(bank.get().as_str()))
+    });
+    // 题卡区（两套皮肤共用；像素风题卡上方还有两块读数屏）。
+    let question_area = move || {
+      store.current().map(|(i, q)| {
+        let expl = q.clone();
+        view! {
+          // 像素风：题卡上方是两块读数屏（题号 + LOCK / QRM、连对信号）。
+          {(!modern).then(|| {
+            view! {
+              <PracticeRig
+                index=i
+                total=Signal::derive(move || store.len())
+                verdict=verdict
+                streak=store.streak
+                best=store.best_streak
+                session_answered=store.session_answered
+                session_correct=store.session_correct
+              />
+            }
+          })}
+          <QuestionCard
+            index=i
+            total=store.len()
+            question=q
+            selected=selected
+            on_change=set_answer
+            show_answer=store.show_answer
+            confirm_multiple=true
+            peeked=store.current_peeked()
+            on_reveal=Callback::new(move |()| store.mark_peeked())
+            verdict_out=verdict.write_only()
+            hide_verdict=modern
+            head_lead=modern.then_some(head_lead)
+            head_meta=modern.then_some(head_meta)
+            require_submit=modern.then_some(submitted)
+          />
+          {move || {
+            if modern {
+              // 现代风：设计板的判分后解析卡（绿 / 红描边 + 判分结论，`s9-explain`）。
+              // 判分标题行始终出现：「显示解析」只管正文，否则关掉解析就没有任何判分文字了。
+              view! {
+                <crate::kit_modern::ModernPracticeExplain
+                  verdict=verdict
+                  explanation=Signal::stored(expl.explanation.clone())
+                  show_body=store.show_explanation
+                />
+              }
+                .into_any()
+            } else {
+              store
+                .show_explanation
+                .get()
+                .then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })
+                .into_any()
+            }
+          }}
+          <NoteEditor question_id=current_id />
+        }
+      })
+    };
+    // 底栏（两套皮肤共用同一份调用点；`can_submit` / `on_submit` 只有现代风用）。
+    let bottom_bar = move || {
+      view! {
+        <PracticeBottomBar
+          bank=bank
+          order=store.order
+          answered=answered
+          len=Signal::derive(move || store.len())
+          at_start=at_start
+          at_end=at_end
+          can_submit=Signal::derive(move || {
+            !selected.get().is_empty() && !submitted.get()
+          })
+          on_prev=Callback::new(move |()| store.prev())
+          on_next=Callback::new(move |()| store.next())
+          on_submit=on_submit
+        />
+      }
+    };
     view! {
       // 现代风：整页套 `md-root`，字体/字号/行高才会切成现代那一套；
       // 不套的话，题卡之外的文字（胶囊、元信息）会回落到 body 的点阵字体。
@@ -589,7 +703,8 @@ pub fn PracticePage() -> impl IntoView {
         // 底部留白 = 底栏实测高度 + 一行余量（口径同考试页，见 `pages/exam/view.rs`）。
         // 现代风的 `.md-practice` 自己已按同一个变量留过，这里只给像素风，避免叠成两倍。
         <PageContainer class=if crate::kit::is_modern() {
-          "py-6 space-y-4"
+          // 设计板 `.s9-page--tight` 的块距是 12px（顶栏 → 双栏 → …）。
+          "py-6 space-y-3"
         } else {
           "py-6 space-y-4 pb-[calc(var(--fixed-bottom-h,7rem)+1rem)] animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal)"
         }>
@@ -601,6 +716,7 @@ pub fn PracticePage() -> impl IntoView {
               format!("{base} · {}", tf("learning.session-accuracy", &[&pct.to_string()]))
             })
           })
+          q_label=q_label
           bank=bank
           on_switch_bank=switch_bank
           unique_only=unique_only
@@ -614,90 +730,48 @@ pub fn PracticePage() -> impl IntoView {
           on_open_settings=on_open_settings
         />
 
-        <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span>{move || t("learning.practice-timer")}</span>
-          <span class="tabular-nums text-foreground" data-testid="practice-timer">{move || timer_text.get()}</span>
-          <Button
-            variant=Variant::Ghost
-            size=Size::Sm
-            on_click=Callback::new(move |_| timer_running.update(|r| *r = !*r))
-          >
-            {move || {
-              if timer_running.get() { t("exam.pause") } else { t("rpg.continue") }
-            }}
-          </Button>
-          <Button
-            variant=Variant::Ghost
-            size=Size::Sm
-            on_click=Callback::new(move |_| {
-              elapsed_secs.set(0);
-              timer_running.set(true);
-            })
-          >
-            {move || t("morse.reset")}
-          </Button>
-        </div>
-
-        {move || {
-          store
-            .current()
-            .map(|(i, q)| {
-              let expl = q.clone();
-              view! {
-                // 像素风：题卡上方是两块读数屏（题号 + LOCK / QRM、连对信号），取代下面那行连对文字。
-                {(!crate::kit::is_modern_at_mount()).then(|| {
-                  view! {
-                    <PracticeRig
-                      index=i
-                      total=Signal::derive(move || store.len())
-                      verdict=verdict
-                      streak=store.streak
-                      best=store.best_streak
-                      session_answered=store.session_answered
-                      session_correct=store.session_correct
-                    />
-                  }
-                })}
-                {move || {
-                  (crate::kit::is_modern_at_mount() && store.streak.get() >= 2).then(|| {
-                    view! {
-                      <div class="flex items-center gap-1 text-xs text-win-text">
-                        <span>{tf("radio.correct-in-a-row", &[&store.streak.get().to_string()])}</span>
-                        <span class="text-muted-foreground">{" · "}</span>
-                        <span>{tf("radio.longest-streak", &[&store.best_streak.get().to_string()])}</span>
-                      </div>
-                    }
-                  })
-                }}
-                <QuestionCard
-                  index=i
-                  total=store.len()
-                  question=q
-                  selected=selected
-                  on_change=set_answer
-                  show_answer=store.show_answer
-                  confirm_multiple=true
-                  peeked=store.current_peeked()
-                  on_reveal=Callback::new(move |()| store.mark_peeked())
-                  verdict_out=verdict.write_only()
-                />
-                {move || store.show_explanation.get().then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })}
-                <NoteEditor question_id=current_id />
-              }
-            })
+        // 现代风：设计板 8fr / 4fr 双栏 —— 左题卡 + 底栏，右「PRACTICE RIG」仪器面板。
+        // 像素风：单栏，题卡 + 底栏。
+        {if modern {
+          view! {
+            <div class="md-practice-cols">
+              <div class="md-practice-main">{question_area} {bottom_bar}</div>
+              <crate::kit_modern::ModernPracticeRig
+                category_code=Signal::derive(move || {
+                  store.current().and_then(|(_, q)| q.p_code().map(str::to_owned))
+                })
+                category_top=Signal::derive(move || {
+                  store
+                    .current()
+                    .and_then(|(_, q)| {
+                      q.codes
+                        .p
+                        .as_deref()
+                        .and_then(ham_web_core::categories::top_of)
+                        .map(|c| c.key.to_owned())
+                    })
+                })
+                verdict=verdict
+                index=store.index
+                total=Signal::derive(move || store.len())
+                on_jump=Callback::new(move |pos| store.jump(pos))
+                session_answered=store.session_answered
+                session_correct=store.session_correct
+                session_cat=store.session_cat
+                bank=bank
+                on_scan=Callback::new(move |()| search_open.set(true))
+                on_open_settings=on_open_settings
+              />
+            </div>
+          }
+          .into_any()
+        } else {
+          view! {
+            {question_area}
+            {bottom_bar}
+          }
+          .into_any()
         }}
-
-        <PracticeBottomBar
-          bank=bank
-          order=store.order
-          answered=answered
-          current_answered=Signal::derive(move || !selected.get().is_empty())
-          len=Signal::derive(move || store.len())
-          at_start=at_start
-          at_end=at_end
-          on_prev=Callback::new(move |()| store.prev())
-          on_next=Callback::new(move |()| store.next())
-        />
         </PageContainer>
       </div>
     }
@@ -718,6 +792,9 @@ pub fn PracticePage() -> impl IntoView {
       on_toggle_show_explanation=Callback::new(move |_| store.show_explanation.update(|v| *v = !*v))
       variants=variants_on
       on_toggle_variants=Callback::new(move |_| variants_on.update(|v| *v = !*v))
+      unique_only=unique_only
+      unseen_only=unseen_only
+      multi_only=multi_only
     />
     <PracticeSearchDialog
       open=search_open

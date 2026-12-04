@@ -32,10 +32,22 @@ impl LedKind {
 }
 
 /// 灯珠 + 标签。灯珠是纯装饰（`aria-hidden`），含义由标签文字承担。
+///
+/// `on` 是点亮状态（默认常亮）：不传时行为与以前完全一致；传了之后 `false` 表现为
+/// 灭灯（透明灯珠只留描边，对应设计板 `.s9-led[data-kind='off']` 的暗灯）。
 #[component]
-pub fn ModernLed(kind: LedKind, children: Children) -> impl IntoView {
+pub fn ModernLed(
+  kind: LedKind,
+  #[prop(optional, into)] on: Option<Signal<bool>>,
+  children: Children,
+) -> impl IntoView {
+  let on = on.unwrap_or_else(|| Signal::stored(true));
   view! {
-    <span class="md-led-row" data-kind=kind.as_str()>
+    <span
+      class="md-led-row"
+      data-kind=kind.as_str()
+      data-off=move || (!on.get()).then_some("1")
+    >
       <i class="md-led-dot" aria-hidden="true"></i>
       <span class="md-led-label">{children()}</span>
     </span>

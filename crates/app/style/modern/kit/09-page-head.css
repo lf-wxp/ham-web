@@ -1700,6 +1700,18 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     inset-block: 5px;
   }
 
+  /* 设计板 `.s9-btn--sm` 的 30px 档（`Size::Compact`）：底栏 ghost 翻页与 SCAN 用。 */
+  .md-btn-compact {
+    height: 30px;
+    padding-inline: var(--md-space-3) var(--md-space-2-5);
+    gap: var(--md-space-2-5);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-btn-compact::before {
+    inset-block: 7px;
+  }
+
   .md-btn-lg {
     height: 48px;
     padding-inline: 22px;
@@ -1713,6 +1725,20 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
 
   .md-btn-icon.md-btn-xs {
     width: 32px;
+  }
+
+  /* 再小一档的图标键（`Size::IconXs`，24×24）：仪表条这类紧凑位置用。
+     24 是 WCAG 2.5.8 的触控下限，不要再往下收。 */
+  .md-btn-2xs {
+    height: 24px;
+    padding-inline: var(--md-space-2) var(--md-space-1-5);
+    gap: var(--md-space-1);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-btn-icon.md-btn-2xs {
+    width: 24px;
+    padding-inline: 0;
   }
 
   /* 图标 / 纯文字按钮没有刻度条与箭头：它们是工具，不是「发射」动作。 */

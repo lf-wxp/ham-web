@@ -38,10 +38,18 @@ pub(super) struct PracticeStore {
   pub(super) session_answered: RwSignal<u32>,
   /// 当前会话答对数。
   pub(super) session_correct: RwSignal<u32>,
+  /// 当前会话按一级分类的作答统计（`key → (作答数, 答对数)`，仪器面板频谱用）。
+  pub(super) session_cat: RwSignal<HashMap<String, (u32, u32)>>,
+  /// 显式提交模式（现代风）：选择不算作答，只有点过「提交答案」的题才计入错题本 / 统计 / 进度。
+  /// 像素风为 `false`：单选选完即判、多选点卡内「检查答案」，沿用「离开时计入」的老语义。
+  pub(super) require_submit: bool,
+  /// 已提交的题 key（仅 `require_submit` 时有意义）。判分态按题绑定：翻回已提交的题仍是判分态，
+  /// 改选即移出（回到未提交）—— 不靠 Effect 清标志，切题时不会闪一帧上一题的判分态。
+  pub(super) submitted: RwSignal<HashSet<String>>,
 }
 
 impl PracticeStore {
-  pub(super) fn new() -> Self {
+  pub(super) fn new(require_submit: bool) -> Self {
     Self {
       all: RwSignal::new(Arc::new(Vec::new())),
       order_idx: RwSignal::new(Vec::new()),
@@ -57,7 +65,58 @@ impl PracticeStore {
       best_streak: RwSignal::new(0),
       session_answered: RwSignal::new(0),
       session_correct: RwSignal::new(0),
+      session_cat: RwSignal::new(HashMap::new()),
+      require_submit,
+      submitted: RwSignal::new(HashSet::new()),
     }
+  }
+
+  /// 写入当前题的作答。显式提交模式下，改选（含键盘数字键）会把这道题移出「已提交」。
+  pub(super) fn set_answer(self, ans: Vec<String>) {
+    let Some(key) = self.current_key() else {
+      return;
+    };
+    if self.require_submit {
+      self.submitted.update(|s| {
+        s.remove(&key);
+      });
+    }
+    self.answers.update(|a| {
+      a.insert(key, ans);
+    });
+  }
+
+  /// 提交当前题（没选任何项时不动）。
+  pub(super) fn submit_current(self) {
+    let Some(key) = self.current_key() else {
+      return;
+    };
+    if self
+      .answers
+      .with_untracked(|a| a.get(&key).is_some_and(|v| !v.is_empty()))
+    {
+      self.submitted.update(|s| {
+        s.insert(key);
+      });
+    }
+  }
+
+  /// 当前题是否处于「已提交」判分态。
+  pub(super) fn current_submitted(self) -> bool {
+    self
+      .current_key()
+      .is_some_and(|k| self.submitted.with(|s| s.contains(&k)))
+  }
+
+  /// 「已作答」题数：显式提交模式只数已提交的，否则数所有非空作答。进度条与底栏统计共用这一口径。
+  pub(super) fn answered_count(self) -> usize {
+    self.answers.with(|a| {
+      self.submitted.with(|sub| {
+        a.iter()
+          .filter(|(k, v)| !v.is_empty() && (!self.require_submit || sub.contains(*k)))
+          .count()
+      })
+    })
   }
 
   /// 把当前题的作答计入错题本与统计；多选题可能反复修改，所以在离开题目时才计入，每题每轮只计一次。
@@ -74,6 +133,15 @@ impl PracticeStore {
       return;
     };
     let key = q.answer_key(pos);
+    // 显式提交模式：没点「提交答案」就离开的题不算作答（不进错题本 / 统计 / 连对）。
+    if self.require_submit
+      && !self
+        .submitted
+        .try_with_untracked(|s| s.contains(&key))
+        .unwrap_or(false)
+    {
+      return;
+    }
     let Some(ans) = self
       .answers
       .try_with_untracked(|a| a.get(&key).cloned())
@@ -97,6 +165,21 @@ impl PracticeStore {
       self.session_answered.update(|n| *n += 1);
       if correct {
         self.session_correct.update(|n| *n += 1);
+      }
+      // 按一级分类累计会话统计：频谱柱要回答「这一场哪类答得怎么样」。
+      if let Some(top) = q
+        .codes
+        .p
+        .as_deref()
+        .and_then(ham_web_core::categories::top_of)
+      {
+        self.session_cat.update(|m| {
+          let e = m.entry(top.key.to_owned()).or_insert((0, 0));
+          e.0 += 1;
+          if correct {
+            e.1 += 1;
+          }
+        });
       }
       if let Some(outcome) = crate::study::record_answer(&q, &ans) {
         match outcome {
@@ -126,6 +209,8 @@ impl PracticeStore {
     self.loading.set(true);
     self.session_answered.set(0);
     self.session_correct.set(0);
+    self.session_cat.set(HashMap::new());
+    self.submitted.set(HashSet::new());
   }
 
   pub(super) fn load(self, qs: Questions) {
@@ -151,6 +236,8 @@ impl PracticeStore {
     self.answers.set(HashMap::new());
     self.session_answered.set(0);
     self.session_correct.set(0);
+    self.session_cat.set(HashMap::new());
+    self.submitted.set(HashSet::new());
     crate::study::note_question_start();
   }
 
@@ -172,8 +259,14 @@ impl PracticeStore {
   }
 
   pub(super) fn jump(self, i: usize) {
+    let target = i.min(self.len().saturating_sub(1));
+    // 跳到当前题等于没动：旋钮 / 滚轮在首尾题、拖拽中会反复给出同一个目标，
+    // 不拦的话每次都会重置本题计时，答题耗时统计偏小。
+    if target == self.index.get_untracked() {
+      return;
+    }
     self.commit_current();
-    self.index.set(i.min(self.len().saturating_sub(1)));
+    self.index.set(target);
     crate::study::note_question_start();
   }
 

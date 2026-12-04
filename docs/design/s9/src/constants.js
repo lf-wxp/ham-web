@@ -235,10 +235,11 @@ const ROUTE_BOARD_OVERRIDES = new Map([
   ['/satellites', 'satpass'], ['/dxcc-map', 'choro'], ['/eme', 'eme'],
   ['/achievements', 'achievements'], ['/license.html', 'license'], ['/ui-spec', 'uispec'],
 ]);
-/* P1 提升的 13 张页面级板：保留 pg_* ID 与文件，但不再按骨架模板渲染。 */
+/* P1 提升的 14 张页面级板：保留 pg_* ID 与文件，但不再按骨架模板渲染。 */
 const PROMOTED_PAGE_BOARDS = new Set([
   'pg_battle', 'pg_bestiary', 'pg_radio_law', 'pg_q_code', 'pg_rst', 'pg_phonetic',
   'pg_bandplan', 'pg_gear', 'pg_antennas', 'pg_qsl_designer', 'pg_countdown', 'pg_backup', 'pg_license',
+  'pg_bookmarks',
 ]);
 /* 路径到文件名的唯一转换：一页一文件，新路由无需手改注册表。 */
 const routePageSlug = (path) => {

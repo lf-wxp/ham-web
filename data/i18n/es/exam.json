@@ -419,7 +419,6 @@
   "exam.delete-group-hint": "Los marcadores del grupo se conservan; solo se elimina el grupo.",
   "exam.group-deleted": "Grupo eliminado",
   "exam.keys-pick": "para elegir",
-  "exam.keys-turn": "para pasar",
   "exam.signal-report": "Informe de señal",
   "exam.unknown-error-detail": "Error desconocido: {}",
   "exam.qsl-no-call": "Indicativo sin configurar",
@@ -451,5 +450,7 @@
     "one": "Aprobado {}/{} = S9; falta {} pregunta — se lee {}.",
     "other": "Aprobado {}/{} = S9; faltan {} preguntas — se lee {}."
   },
-  "exam.qsl-signoff": "TNX QSO · 73"
+  "exam.qsl-signoff": "TNX QSO · 73",
+  "exam.q-counter": "Q {}/{}",
+  "exam.submit-answer": "ENVIAR RESPUESTA"
 }
