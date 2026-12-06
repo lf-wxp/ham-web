@@ -2273,6 +2273,26 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
   }
+
+  /* 七段倒计时档（设计板 `.s9-seven` 的 24px 读数）：考试页 `TX WINDOW` 细条用。
+     与通用档同一块屏面，只抬字号 —— 不再复制一份内凹屏。 */
+  .md-readout-chip-lg {
+    padding: 8px 12px;
+  }
+
+  .md-readout-chip-lg .md-readout-chip-value {
+    font-size: 24px;
+  }
+
+  /* 倒计时的两档告急（口径同 `.md-clock-warn` / `.md-clock-danger`）：
+     提醒区转琥珀，冲刺区转告警红（设计板 `--red`）。 */
+  .md-readout-chip-warn .md-readout-chip-value {
+    color: var(--md-warn-ink);
+  }
+
+  .md-readout-chip-danger .md-readout-chip-value {
+    color: var(--md-danger-ink);
+  }
 }
 
 /* ============================================================

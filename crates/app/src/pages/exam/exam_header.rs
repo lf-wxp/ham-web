@@ -2,6 +2,8 @@
 //!
 //! 页头元信息不放剩余时间：像素风它是 Boss 舞台大读数屏的主体（`docs/ui/pixel.md` §3.4），
 //! 另在底栏固定放一份朴素文字（滚动后仍可见，见 `exam_bottom_bar.rs`）。
+//! 现代风的页头是设计板 `TX WINDOW` 细条（`kit_modern::ModernExamHead`），倒计时、交卷与
+//! 组卷切换都在那一条里。
 
 use ham_web_core::{Bank, ExamRule};
 use leptos::prelude::*;
@@ -19,18 +21,23 @@ pub(super) fn ExamHeader(
   #[prop(into)] bank: Signal<Bank>,
   #[prop(into)] rule: Signal<ExamRule>,
   remaining: RwSignal<i64>,
+  #[prop(into)] finished: Signal<bool>,
   on_open_settings: Callback<()>,
+  on_submit: Callback<()>,
+  on_open_report: Callback<()>,
 ) -> impl IntoView {
   if crate::kit::is_modern_at_mount() {
     return view! {
       <crate::kit_modern::ModernExamHead
-        percent=percent
         weak=weak
         version=version
         bank=bank
         rule=rule
         remaining=remaining
+        finished=finished
         on_open_settings=on_open_settings
+        on_submit=on_submit
+        on_open_report=on_open_report
       />
     }
     .into_any();

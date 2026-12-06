@@ -711,7 +711,8 @@
   .md-cell-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--md-space-2);
+    /* 设计板 `F.answerGrid` 的格距是 4px（不是面板间 8px 的块距）。 */
+    gap: var(--md-space-1);
     margin-block: 6px 2px;
   }
 
@@ -728,7 +729,8 @@
     justify-content: center;
     aspect-ratio: 1;
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
+    /* 设计板格子是 2px 直角；现代风的圆角阶梯最低 4px，取 xs。 */
+    border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
@@ -745,16 +747,24 @@
     color: var(--md-fg);
   }
 
+  /* 已答 = 实心蓝（设计板 `s9-answer-cell[data-state='done']`）；当前 = 橙细框 + 辉光。
+     蓝 = 选中 / 已完成，橙 = 行动 —— 与全站的语义分工一致。 */
   .md-cell-answered {
-    border-color: color-mix(in srgb, var(--md-orange) 65%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 16%, var(--md-surface));
-    color: var(--md-fg);
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    color: var(--md-blue-fg);
   }
 
   .md-cell-current {
-    box-shadow: inset 0 0 0 2px var(--md-blue);
-    border-color: transparent;
-    color: var(--md-fg);
+    border-color: var(--md-accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-accent) 35%, transparent);
+    color: var(--md-accent-ink);
+  }
+
+  /* 当前题已经答过：蓝底保留（已答），文字必须回到蓝底的前景色；
+     橙字压在蓝底上只有 1.5:1，读不出来。橙只留在描边与辉光上。 */
+  .md-cell-answered.md-cell-current {
+    color: var(--md-blue-fg);
   }
 
   .md-cell-right {
@@ -772,19 +782,27 @@
     cursor: not-allowed;
   }
 
+  /* 标记 = 右上角一枚小折角（设计板「标记=右上角小三角」）。
+     不再用圆形惊叹号徽标：那是通知的语汇，压在格子上会盖住题号、也跳出仪器的直线语言。
+     折角取 8px、内缩 2px，落在格子的圆角之内；颜色随格子状态换前景，保证在蓝底已答格上仍看得见。 */
   .md-cell-flag {
     position: absolute;
-    inset-block-start: -4px;
-    inset-inline-end: -4px;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-warn-fill);
-    color: var(--md-warn-fill-fg);
-    font-size: var(--md-text-3xs);
-    font-weight: 700;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    width: 8px;
+    height: 8px;
+    background-color: var(--md-warn-ink);
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+    pointer-events: none;
+  }
+
+  .md-cell-current .md-cell-flag {
+    background-color: var(--md-accent-ink);
+  }
+
+  /* 已答格是实心蓝，折角必须回到蓝底前景，否则琥珀在蓝上只有 1.3:1。 */
+  .md-cell-answered .md-cell-flag {
+    background-color: var(--md-blue-fg);
   }
 
   .md-legend {
@@ -814,22 +832,32 @@
     font-size: 9px;
   }
 
+  /* 图例与格子同一套语义：已答实心蓝、当前橙框。 */
   .md-dot-answered {
-    border-color: var(--md-orange);
-    background-color: color-mix(in srgb, var(--md-orange) 30%, var(--md-surface));
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
   }
 
   .md-dot-current {
-    border-color: transparent;
-    box-shadow: inset 0 0 0 2px var(--md-blue);
+    border-color: var(--md-accent);
   }
 
+  /* 图例里的标记与格子同一枚折角：14px 方格里右上角一小块，不再画圆形感叹号。 */
   .md-dot-flag {
-    border-radius: var(--md-r-pill);
-    border-color: transparent;
-    background-color: var(--md-warn-fill);
-    color: var(--md-warn-fill-fg);
-    font-weight: 700;
+    position: relative;
+    border-color: var(--md-border-strong);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dot-flag::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    width: 6px;
+    height: 6px;
+    background-color: var(--md-warn-ink);
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
   }
 
   .md-dot-right {
@@ -2284,4 +2312,303 @@ html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"]::after
 html[data-ui-style="modern"] .md-rig-tuner .md-rig-slider .md-slider-bubble {
   opacity: 1;
   left: clamp(36px, var(--slider-fill, 0%), calc(100% - 36px));
+}
+
+/* ============================================================
+   考试页：设计板「TX WINDOW / 通联窗口」1:1 落地
+   ------------------------------------------------------------
+   - TX 细条：10 / 14 内距、6px 圆角，件序「标签 · 七段倒计时 · 状态读数 · 动作」；
+   - 主区 9fr / 3fr：左题卡 + 键位行，右常驻答题卡；结算态换 5fr / 7fr；
+   - 题卡沿用练习页的 14px 内距与 17px 题干（设计板 `.s9-option` / `.s9-question` 同源）。
+   ============================================================ */
+@layer components {
+  .md-exam-head {
+    border-radius: var(--md-r-sm);
+  }
+
+  .md-exam-head-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-4);
+    padding: 10px var(--md-space-3-5);
+  }
+
+  .md-exam-head-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-exam-head-clock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    margin-inline-start: auto;
+  }
+
+  .md-exam-head-note {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 文字读数的语气与旁边的读数屏、底栏时钟同一口径：琥珀 = 提醒区，红 = 冲刺区。 */
+  .md-exam-head-note[data-tone="warn"] {
+    color: var(--md-warn-ink);
+  }
+
+  .md-exam-head-note[data-tone="danger"] {
+    color: var(--md-danger-ink);
+  }
+
+  .md-exam-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-exam-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+  }
+
+  .md-exam-cols-report {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .md-exam-main,
+  .md-exam-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+
+  /* 右栏的图例三件均分（设计板 `.s9-row` 的 space-between）。 */
+  .md-exam-side .md-legend {
+    justify-content: space-between;
+  }
+
+  /* 题卡下方的键位行（设计板 `.s9-row` + `.s9-key`）：不属于题卡，落在卡与底栏之间。 */
+  .md-exam-keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-exam-report-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+  }
+
+  .md-exam-report-total {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-exam-report-total .md-mono {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-lg);
+  }
+
+  .md-exam-report-note {
+    margin: 0;
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    color: var(--md-fg-muted);
+  }
+
+  .md-exam-report-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-2);
+  }
+
+  /* 设计板 `F.meter` 的块内是居中排的（标签 → 表盘 → 说明），面板本身左对齐。 */
+  .md-exam-report-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--md-space-2);
+    padding-block: var(--md-space-1);
+    text-align: center;
+  }
+
+  .md-exam-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-2);
+  }
+
+  .md-exam-weak-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    padding-block: 10px;
+    border-bottom: 1px solid var(--md-border);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-exam-weak-row:last-child {
+    border-bottom: 0;
+  }
+
+  .md-exam-weak-code {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-exam-weak-name {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .md-exam-weak-count {
+    margin-inline-start: auto;
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+}
+
+/* 题卡密度：与练习页同一组取值（设计板 `.s9-panel-body` 14px、`.s9-question` 17px、
+   `.s9-option` 14px）。写在层外是为了压过工具类的卡内距。 */
+html[data-ui-style="modern"] .md-exam .md-q {
+  padding: 0;
+  gap: 0;
+  margin-block-end: 0;
+}
+
+html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-header"] {
+  position: relative;
+  border-bottom: 0;
+  grid-template-rows: auto;
+  row-gap: 0;
+  padding: 14px 14px 10px;
+}
+
+html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-header"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: 0;
+  height: 1px;
+  background-color: var(--md-border);
+}
+
+html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-content"] {
+  padding: 14px;
+}
+
+html[data-ui-style="modern"] .md-exam .md-q [data-slot="question-stem"] {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+html[data-ui-style="modern"] .md-exam .md-q .md-opt [data-slot="option-text"],
+html[data-ui-style="modern"] .md-exam .md-q .md-opt > label {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+html[data-ui-style="modern"] .md-exam .md-opt {
+  border-radius: var(--md-r-ctl);
+}
+
+/* 选中后行尾的锁定提示：占据剩余宽度，键与文本的宽度不被它挤动。 */
+.md-opt-lock {
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+@media (width < 480px) {
+  .md-opt-lock {
+    display: none;
+  }
+
+  /* 320 下「Q 01 / 040 · 交卷前不显示对错」本身就要折行，右侧再挂一枚「A 类 · 多选」
+     会与折下来的第二行挤在同一横排。题型看选项的控件形态就能分辨，窄屏只留左标签。 */
+  .md-exam .md-q-meta {
+    display: none;
+  }
+}
+
+/* 9 / 3 双栏在 1024 以下折成单列：右栏 8 列格子再窄就点不准（WCAG 2.5.8 的 24px）。
+   答题页的右栏（常驻答题卡）整列收起 —— 窄屏由底栏「答题卡」打开抽屉，同一组格子不在页面上画两遍
+   （抽屉打开时两处同名按钮会让读屏与定位都重复）；结算页的右栏是分类读数，照常折到下面。 */
+@media (width < 1024px) {
+  .md-exam-cols,
+  .md-exam-cols-report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-exam-cols:not(.md-exam-cols-report) > .md-exam-side {
+    display: none;
+  }
+}
+
+@media (width < 640px) {
+  .md-exam-head-body {
+    gap: var(--md-space-2-5);
+  }
+
+  /* 窄屏把倒计时换到第二行：标签独占一行，读数与动作各占一行，避免三者互相挤。 */
+  .md-exam-head-clock {
+    margin-inline-start: 0;
+  }
+
+  .md-exam-head-actions {
+    margin-inline-start: auto;
+  }
+}
+
+/* ============================================================
+   百分比量条行（考试结算的「分类正确率」；`kit_modern::ModernMeterRows`）
+   ------------------------------------------------------------
+   与 `.md-dist-row` 的差别：条宽就是百分比，右侧直接写 `NN%`，不按组内最大值归一。
+   三列固定（名称 96–140px / 条 / 读数 40px）：名称列随容器在 96–140px 之间伸缩，
+   放得下「法规」「传播」这类分类名，更长的名字折行 —— 条与读数列宽不变。条形复用 `.md-bar-track`。
+   ============================================================ */
+@layer components {
+  .md-meter-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-meter-row {
+    display: grid;
+    grid-template-columns: minmax(96px, 140px) minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-meter-name {
+    line-height: 1.4;
+  }
+
+  /* 设计板分类正确率的条高是 8px（`height: 8px`）：比通用 10px 轨道再薄一档，
+     不新增 `BarSize` 档位，只在这一处量条行里覆盖。 */
+  .md-meter-row .md-bar-track {
+    height: 8px;
+  }
+
+  .md-meter-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--md-fg-muted);
+  }
 }

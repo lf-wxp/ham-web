@@ -105,6 +105,18 @@ pub fn QuestionCard(
   /// 不传则沿用原语义（单选选完即判、多选点检查答案）。
   #[prop(optional_no_strip)]
   require_submit: Option<Signal<bool>>,
+  /// 选中后行尾的小标签（设计板考试页的「已锁定，可改」）。
+  ///
+  /// 只给「选中不等于判分」的场景：考试答题时选项立刻锁定但可以改，练习页有 LOCK / QRM 角标
+  /// 与解析卡，不需要这条文字。像素风不渲染（它用选项行左端的色条表达选中）。
+  #[prop(optional_no_strip)]
+  selected_hint: Option<Signal<String>>,
+  /// 题卡正文末尾的附加内容（设计板考试页的键位行）。
+  ///
+  /// 用 `ViewFn` 而不是 `Children`：调用点要在每次重建时按「是否已交卷」决定渲不渲染，
+  /// 传一个闭包进来即可，不必把整段键位行搬到题卡外面。
+  #[prop(optional_no_strip)]
+  foot: Option<ViewFn>,
 ) -> impl IntoView {
   let base_id = unique_id("q");
   // 风格在组件挂载时定一次即可：练习页没有切风格的入口，切风格要走导航（页面会重建）。
@@ -244,6 +256,18 @@ pub fn QuestionCard(
                 .into_any()
             }}
             <OptionMark verdict=verdict />
+            {modern
+              .then(|| {
+                selected_hint
+                  .map(|hint| {
+                    view! {
+                      {move || {
+                        (checked_sel.get() && !read_only.get())
+                          .then(|| view! { <span class="md-opt-lock md-label">{move || hint.get()}</span> })
+                      }}
+                    }
+                  })
+              })}
           </label>
         }
       })
@@ -286,6 +310,8 @@ pub fn QuestionCard(
             let key = key.clone();
             move || option_row_class(value.get() == key, verdict.get(), modern)
           };
+          // 选中提示在事件闭包里比较题号：单独持有一份，避免与 `row_class` 争同一个 `key`。
+          let hint_key = key.clone();
           view! {
             <div class=row_class>
               <RadioGroupItem class=input_class value=opt.key.clone() id=id.clone() disabled=read_only />
@@ -305,6 +331,18 @@ pub fn QuestionCard(
                 }}
               </Label>
               <OptionMark verdict=verdict />
+              {modern
+                .then(|| {
+                  selected_hint
+                    .map(|hint| {
+                      view! {
+                        {move || {
+                          ((value.get() == hint_key) && !read_only.get())
+                            .then(|| view! { <span class="md-opt-lock md-label">{move || hint.get()}</span> })
+                        }}
+                      }
+                    })
+                })}
             </div>
           }
         })
@@ -589,7 +627,7 @@ pub fn QuestionCard(
         })}
       </div>
       <div data-slot="card-content" class=card_content_class("space-y-3")>
-        <div class="whitespace-pre-line">{question.question.clone()}</div>
+        <div data-slot="question-stem" class="whitespace-pre-line">{question.question.clone()}</div>
         {image}
         <div class="space-y-2">{options}</div>
         {check_button}
@@ -601,6 +639,7 @@ pub fn QuestionCard(
             </div>
           }
         })}
+        {foot.map(|f| f.run())}
       </div>
     </div>
   }

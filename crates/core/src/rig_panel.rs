@@ -64,6 +64,29 @@ pub fn exam_s_units(correct: usize, total: usize, pass_line: usize) -> Option<u8
   })
 }
 
+/// 成绩相对合格线的位置：结算文案按它选「正好 / 高出 / 差」三种说法。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PassMargin {
+  /// 正好在合格线上。
+  At,
+  /// 高出合格线 n 题。
+  Above(usize),
+  /// 差 n 题到合格线。
+  Below(usize),
+}
+
+/// 答对题数相对合格线（题数）的位置。
+#[must_use]
+pub const fn pass_margin(correct: usize, pass_line: usize) -> PassMargin {
+  if correct == pass_line {
+    PassMargin::At
+  } else if correct > pass_line {
+    PassMargin::Above(correct - pass_line)
+  } else {
+    PassMargin::Below(pass_line - correct)
+  }
+}
+
 /// S 表读数的文字：`S0`…`S9`，S9 以上写成 `S9+10`…`S9+40`（业余无线电的通行写法，不翻译）。
 #[must_use]
 pub fn s_reading(units: u8) -> String {
@@ -484,6 +507,14 @@ mod tests {
     assert_eq!(exam_s_units(0, 40, 30), Some(0));
     assert_eq!(exam_s_units(0, 0, 30), None);
     assert_eq!(s_reading(exam_s_units(35, 40, 30).unwrap()), "S9+20");
+  }
+
+  #[test]
+  fn pass_margin_splits_at_above_and_below() {
+    assert_eq!(pass_margin(30, 30), PassMargin::At);
+    assert_eq!(pass_margin(33, 30), PassMargin::Above(3));
+    assert_eq!(pass_margin(27, 30), PassMargin::Below(3));
+    assert_eq!(pass_margin(0, 0), PassMargin::At);
   }
 
   #[test]

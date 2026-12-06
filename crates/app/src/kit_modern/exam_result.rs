@@ -131,6 +131,23 @@ pub fn ModernExamResult(
 
       <p class="md-muted md-sm">{move || t("exam.after-submitting-you-can")}</p>
       <ShareCallToggle show=show_call />
+      // 下载 / 复制是分享卡的动作，放在正文里；页脚只留「重练 / 复盘 / 关闭」三条导航动作。
+      // 五个按钮挤在 480px 的弹层页脚里会横向溢出，最左边那条被裁成「东 37 道错题」。
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="md-label">{move || t("exam.share-score")}</span>
+        <Button
+          variant=Variant::Ghost
+          on_click=Callback::new(move |_| download(()))
+        >
+          {move || t("learning.download-card")}
+        </Button>
+        <Button
+          variant=Variant::Ghost
+          on_click=Callback::new(move |_| copy(()))
+        >
+          {move || t("learning.copy-image")}
+        </Button>
+      </div>
 
       <DialogFooter>
         {move || {
@@ -153,22 +170,10 @@ pub fn ModernExamResult(
           {move || t("exam.review-question-by-question")}
         </ButtonLink>
         <Button
-          variant=Variant::Ghost
-          on_click=Callback::new(move |_| download(()))
-        >
-          {move || t("learning.download-card")}
-        </Button>
-        <Button
-          variant=Variant::Ghost
-          on_click=Callback::new(move |_| copy(()))
-        >
-          {move || t("learning.copy-image")}
-        </Button>
-        <Button
           variant=Variant::Default
           on_click=Callback::new(move |_| open.set(false))
         >
-          {move || t("exam.keep-browsing")}
+          {move || t("exam.close-score")}
         </Button>
       </DialogFooter>
     </ModernDialog>

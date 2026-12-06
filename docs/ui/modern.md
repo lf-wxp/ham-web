@@ -388,6 +388,9 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-led-row`（+ `md-led-dot` / `md-led-label`） | 面板指示灯（`kit_modern::ModernLed`，设计板 `F.led`）：8px 灯珠带 1px 强描边与同色 4px 辉光 + 等宽 12px 标签；`LedKind::Rx` 蓝 / `Tx` 橙 / `Info` 紫。首页首屏的三盏灯与「今日开台」每一行的状态都是它。与规范页的 `.md-led`（7px 状态点）不是一回事 |
 | `.md-formula` | 公式读数：等宽 + 墨色。**不用行动色**（一页几十条公式，全染橙会废掉「一屏一个焦点」）；与正文的区分靠字体不靠颜色 |
 | `.md-bar-cells` / `.md-bar-cell` | 完成度（`ui::Progress`）：40 个格子（10px、2px 间隙）；`data-tone` 换绿 / 红 / 金。`.md-bar-track` / `.md-bar-fill` 只给对比柱图，不再叠分格缝 |
+| `.md-readout-chip` / `-value` / `-lg` / `-warn` / `-danger` | 仪器读数屏（`kit_modern::ModernReadout`，设计板 `F.seven` 的文字版）：内凹屏底 + 绿色等宽读数；默认 16px，`ReadoutSize::Lg`（24px）给考试倒计时，`ReadoutTone`（`signal` 入参，跨档只换类名）`Warn` 转琥珀、`Danger` 转告警红，口径同底栏 `.md-clock-warn` / `.md-clock-danger`。练习 / 考试题号、工具频率读数共用 |
+| `.md-cell-grid` / `.md-cell`（+ `-no` / `-answered` / `-current` / `-flagged` / `-flag` / `-right` / `-wrong` / `-locked`） | 答题卡方格（`kit_modern::ModernAnswerCells`，设计板 `F.answerGrid`）：8 列（<480 六列），已答实心蓝、当前橙框 + 辉光、对错绿 / 红描边、机考仿真整格禁用；答题卡抽屉与考试页右栏共用同一份取数与无障碍名 |
+| `.md-meter-rows`（+ `-row` / `-name` / `-value`） | 百分比量条行（`kit_modern::ModernMeterRows`）：名称 + `ui::BarMeter`（条宽即数值）+ `NN%`；低于调用方给的阈值走行动橙、其余选中蓝。考试结算的「分类正确率」用它，任何「按百分比列读数」的表格可直接复用 |
 | `.md-readout` / `.md-readout-inline` | **只读结果条**：左 2px 行动色规则线 + 等宽数字 + 正文色。不要用 `.md-input` 画只读值 —— 同底、同圆角、同字号，用户分不清哪个能改（工具页 37 处结果条曾与输入框同形）。按皮肤派发走 `pages/tools/mod.rs` 的 `result_class()` / `result_inline_class()` |
 | `.md-skel` / `.md-metric-card-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |

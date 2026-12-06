@@ -12,6 +12,7 @@ mod exam_result_dialog;
 mod exam_resume_dialog;
 mod exam_settings_dialog;
 mod exam_submit_confirm_dialog;
+mod qsl_reading;
 mod rules_walkthrough_dialog;
 mod share_call_toggle;
 mod shortcut_row;
@@ -19,6 +20,7 @@ mod shortcut_row;
 pub use answer_card_model::{AnswerCardModel, cell_label};
 pub use answer_card_panel::AnswerCardPanel;
 pub use answer_card_sheet::AnswerCardSheet;
+pub use qsl_reading::qsl_reading_line;
 pub use share_call_toggle::ShareCallToggle;
 // 筛选枚举在 core（有单测）；这里再导出一次，页面与现代版仍从 `components::exam` 取。
 pub use custom_paper_dialog::CustomPaperDialog;

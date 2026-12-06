@@ -10,7 +10,7 @@ use ham_web_core::{Bank, ExamScore};
 use leptos::prelude::*;
 
 use crate::components::radio::SignalMeter;
-use crate::i18n::{bank_class, t, tf, tp};
+use crate::i18n::{bank_class, t, tf};
 use crate::ui::{Progress, Readout, ReadoutTone};
 
 /// 评级字母的颜色：S 金、A 绿、B 蓝、C 红。
@@ -50,31 +50,10 @@ pub fn BossVerdict(
   let today = crate::util::local_today();
   let now = js_sys::Date::new_0();
   let utc = format!("{:02}:{:02}", now.get_utc_hours(), now.get_utc_minutes());
-  // 信号报告的读法：合格线是 S9，高出 / 差几题读作多少。
-  let reading_line = move || {
-    let (s, pl) = (score.get(), pass_line.get());
-    let reading = units.get().map_or_else(|| t("common.no-signal"), s_reading);
-    let base = [pl.to_string(), s.total.to_string()];
-    if s.correct >= pl {
-      let n = s.correct - pl;
-      if n == 0 {
-        tf("exam.qsl-reading-at", &[&base[0], &base[1], &reading])
-      } else {
-        tp(
-          "exam.qsl-reading-above",
-          n,
-          &[&base[0], &base[1], &n.to_string(), &reading],
-        )
-      }
-    } else {
-      let n = pl - s.correct;
-      tp(
-        "exam.qsl-reading-below",
-        n,
-        &[&base[0], &base[1], &n.to_string(), &reading],
-      )
-    }
-  };
+  // 信号报告的读法：合格线是 S9，高出 / 差几题读作多少（与现代风结算页共用一句）。
+  // `units` 上面已经算好（信号表与读数共用），直接传进去，不在渲染时再算一遍。
+  let reading_line =
+    move || super::qsl_reading::qsl_reading_line(score.get(), pass_line.get(), units.get());
   let fields = move || {
     [
       (t("exam.qsl-to"), t("exam.qsl-to-value"), false),

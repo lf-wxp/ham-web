@@ -173,6 +173,81 @@ pub fn compare(
   out
 }
 
+/// 分类正确率低于这条线（百分比）算薄弱：结算页的量条换行动色。
+pub const WEAK_BELOW_PERCENT: f64 = 70.0;
+
+/// 结算页「分类正确率」的一行。
+#[derive(Debug, Clone, PartialEq)]
+pub struct CategoryRate {
+  pub key: &'static str,
+  pub name: &'static str,
+  /// 本次考试该分类的正确率（0–100）。
+  pub percent: f64,
+  /// 低于 [`WEAK_BELOW_PERCENT`]。
+  pub low: bool,
+}
+
+/// 本次考试各一级分类的正确率行，顺序沿用 [`compare`] 的结果（题数从多到少）。
+///
+/// [`compare`] 把每道题都计入 `answered`（没作答也算答错），所以分类里没有「未作答」这一档，
+/// 题数为 0 的分类压根不会出现在 `deltas` 里；这里跳过 `rate()` 为 `None` 的行只是防御。
+#[must_use]
+pub fn category_rates(deltas: &[CategoryDelta]) -> Vec<CategoryRate> {
+  deltas
+    .iter()
+    .filter_map(|d| {
+      let percent = d.exam.rate()? * 100.0;
+      Some(CategoryRate {
+        key: d.key,
+        name: d.name,
+        percent,
+        low: percent < WEAK_BELOW_PERCENT,
+      })
+    })
+    .collect()
+}
+
+/// 结算页「薄弱项」的一行。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WeakItem {
+  pub key: &'static str,
+  pub name: &'static str,
+  /// 本次在该分类里答错（含未作答）的题数。
+  pub wrong: u32,
+}
+
+/// 本次有错的分类里正确率最低的 `limit` 类。
+///
+/// 同正确率时错得多的在前，再同则答得多（更有代表性）的在前，最后按分类 key 定序 ——
+/// 同一份成绩每次渲染顺序必须一致。
+#[must_use]
+pub fn weakest(deltas: &[CategoryDelta], limit: usize) -> Vec<WeakItem> {
+  let mut rows: Vec<(f64, u32, &CategoryDelta)> = deltas
+    .iter()
+    .filter_map(|d| {
+      let wrong = d.exam.answered.saturating_sub(d.exam.correct);
+      let rate = d.exam.rate()?;
+      (wrong > 0).then_some((rate, wrong, d))
+    })
+    .collect();
+  rows.sort_by(|a, b| {
+    a.0
+      .total_cmp(&b.0)
+      .then(b.1.cmp(&a.1))
+      .then(b.2.exam.answered.cmp(&a.2.exam.answered))
+      .then(a.2.key.cmp(b.2.key))
+  });
+  rows
+    .into_iter()
+    .take(limit)
+    .map(|(_, wrong, d)| WeakItem {
+      key: d.key,
+      name: d.name,
+      wrong,
+    })
+    .collect()
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -346,5 +421,53 @@ mod tests {
     assert_eq!(rows[0].before, Some(0.5));
     assert_eq!(rows[0].change(), Some(0.0));
     assert_eq!(rows[1].before, None);
+  }
+
+  fn delta(key: &'static str, answered: u32, correct: u32) -> CategoryDelta {
+    CategoryDelta {
+      key,
+      name: key,
+      exam: Tally { answered, correct },
+      before: None,
+    }
+  }
+
+  #[test]
+  fn category_rates_flag_only_categories_below_the_weak_line() {
+    let rows = category_rates(&[delta("a", 10, 7), delta("b", 10, 6), delta("c", 0, 0)]);
+    // 恰好 70% 不算薄弱；题数为 0 的分类没有正确率，整行跳过。
+    assert_eq!(rows.len(), 2);
+    assert!((rows[0].percent - 70.0).abs() < 1e-9);
+    assert!(!rows[0].low);
+    assert!(rows[1].low);
+    assert!(category_rates(&[]).is_empty());
+  }
+
+  #[test]
+  fn weakest_orders_by_rate_then_wrong_then_volume_and_skips_perfect() {
+    let deltas = [
+      delta("all-right", 8, 8),
+      delta("mid", 10, 7),
+      delta("worst", 4, 1),
+      // 与 `tie-big` 同为 50%：错得多的在前。
+      delta("tie-small", 2, 1),
+      delta("tie-big", 6, 3),
+    ];
+    let names: Vec<&str> = weakest(&deltas, 10).iter().map(|w| w.name).collect();
+    assert_eq!(names, ["worst", "tie-big", "tie-small", "mid"]);
+    let top2 = weakest(&deltas, 2);
+    assert_eq!(top2.len(), 2);
+    assert_eq!(top2[0].wrong, 3);
+    assert!(weakest(&[delta("x", 3, 3)], 3).is_empty());
+    assert!(weakest(&deltas, 0).is_empty());
+  }
+
+  #[test]
+  fn weakest_is_deterministic_on_full_ties() {
+    // 正确率、错题数、题数都相同：按 key 定序，与输入顺序无关。
+    let forward = weakest(&[delta("a", 4, 2), delta("b", 4, 2)], 2);
+    let backward = weakest(&[delta("b", 4, 2), delta("a", 4, 2)], 2);
+    assert_eq!(forward, backward);
+    assert_eq!(forward[0].key, "a");
   }
 }

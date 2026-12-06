@@ -141,11 +141,17 @@ test("模拟考试：中途刷新可恢复，也可重新开始", async ({ page 
 test("模拟考试：顶部可在常规模考与薄弱项组卷之间切换", async ({ page }) => {
   await page.goto("/exam");
   await expect(page.getByRole("heading", { level: 1, name: "模拟考试" })).toBeAttached();
+  // 考试进行中切组卷模式 = 离开当前考试：与站标一样先过「离开考试？」确认框（站内导航统一契约）。
   await page.getByRole("link", { name: "薄弱项组卷" }).first().click();
+  const leave = page.getByRole("dialog", { name: "离开考试？" });
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "确认离开" }).click();
   await expect(page).toHaveURL(/mode=weak/);
   await expect(page.getByRole("heading", { level: 1, name: "薄弱项组卷" })).toBeAttached();
 
   await page.getByRole("link", { name: "常规模考" }).first().click();
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "确认离开" }).click();
   await expect(page).not.toHaveURL(/mode=weak/);
 });
 
@@ -188,4 +194,24 @@ test("自定义组卷：多选题可逐项勾选与取消", async ({ page }) => 
   await expect(a).toHaveAttribute("aria-checked", "false");
   await expect(b).toHaveAttribute("aria-checked", "true");
   await expect(stats(page)).toContainText("1 / 2");
+});
+
+// 考试进行中的站内跳转（现代风用例在 modern_ui.spec.ts）：beforeunload 只覆盖刷新 / 关标签页，
+// 顶栏站标（首页链接）改走自定义确认框，取消留在考试、确认才离开。
+test("模拟考试：考试进行中点首页走自定义退出确认", async ({ page }) => {
+  await page.goto("/exam");
+  await expect(page.getByText(/第 1 \/ 40 题/).first()).toBeVisible();
+
+  const home = page.getByRole("link", { name: "业余无线电" });
+  await home.click();
+  const leave = page.getByRole("dialog", { name: "离开考试？" });
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "取消" }).click();
+  await expect(leave).toBeHidden();
+  expect(new URL(page.url()).pathname, "取消后应仍留在考试页").toBe("/exam");
+
+  await home.click();
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "确认离开" }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 });

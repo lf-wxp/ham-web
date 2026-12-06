@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **685** 个类，分 165 组。
+共 **715** 个类，分 166 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -57,7 +57,7 @@
 | `md-eme` | `md-eme`(2) · `md-eme-back`(1) |
 | `md-err` | `md-error`(1) · `md-error-body`(1) · `md-error-detail`(1) · `md-error-icon`(1) · `md-error-title`(1) |
 | `md-empty` | `md-empty`(1) · `md-empty-card`(1) · `md-empty-mark`(1) · `md-empty-note`(1) · `md-empty-plain`(1) · `md-empty-title`(1) |
-| `md-exam` | `md-exam`(12) |
+| `md-exam` | `md-exam`(12) · `md-exam-cols`(2) · `md-exam-cols-report`(2) · `md-exam-head`(1) · `md-exam-head-actions`(2) · `md-exam-head-body`(2) · `md-exam-head-clock`(2) · `md-exam-head-label`(1) · `md-exam-head-note`(2) · `md-exam-keys`(1) · `md-exam-main`(1) · `md-exam-report`(1) · `md-exam-report-actions`(1) · `md-exam-report-meter`(1) · `md-exam-report-note`(1) · `md-exam-report-score`(1) · `md-exam-report-tags`(1) · `md-exam-report-total`(1) · `md-exam-side`(1) · `md-exam-weak-code`(1) · `md-exam-weak-count`(1) · `md-exam-weak-name`(1) · `md-exam-weak-row`(2) |
 | `md-feedback` | `md-feedback`(1) |
 | `md-field` | `md-field`(3) · `md-field-error`(3) · `md-field-extra`(1) · `md-field-hint`(1) · `md-field-head`(1) · `md-field-label`(2) · `md-field-required`(1) |
 | `md-formula` | `md-formula`(1) |
@@ -88,6 +88,7 @@
 | `md-live` | `md-live-failed`(1) · `md-live-failed-actions`(1) |
 | `md-map` | `md-map-summary`(1) |
 | `md-menu` | `md-menu-body`(1) · `md-menu-chips`(1) · `md-menu-count`(1) · `md-menu-cols`(1) · `md-menu-grid`(3) · `md-menu-input`(7) · `md-menu-item`(7) · `md-menu-panel`(1) · `md-menu-search`(8) · `md-menu-section`(2) · `md-menu-head`(1) · `md-menu-title`(1) · `md-menu-meta`(1) · `md-menu-key`(2) · `md-menu-close`(3) · `md-menu-foot`(2) · `md-menu-note`(1) · `md-menu-path`(1) · `md-menu-name`(2) · `md-menu-flag`(1) |
+| `md-meter` | `md-meter-name`(1) · `md-meter-row`(1) · `md-meter-rows`(1) · `md-meter-value`(1) |
 | `md-metric` | `md-metric-card`(4) · `md-metric-card-bars`(2) · `md-metric-card-head`(1) · `md-metric-card-skel`(1) · `md-metric-card-value`(1) · `md-metric-grid`(2) |
 | `md-mistake` | `md-mistake-cause`(1) · `md-mistake-foot`(1) · `md-mistake-level`(3) · `md-mistake-mine`(2) · `md-mistake-remove`(2) · `md-mistake-row`(1) · `md-mistake-stats`(6) · `md-mistake-topic`(1) |
 | `md-mon` | `md-mon`(7) · `md-mon-hit`(2) · `md-mon-idle`(2) · `md-mon-svg`(1) |
@@ -103,7 +104,7 @@
 | `md-nav` | `md-nav`(2) · `md-nav-actions`(1) · `md-nav-compact-hide`(1) · `md-nav-inner`(1) · `md-nav-link`(3) · `md-nav-list`(2) |
 | `md-next` | `md-next-quest`(2) · `md-next-quest-actions`(1) · `md-next-quest-body`(1) · `md-next-quest-desc`(1) · `md-next-quest-label`(1) · `md-next-quest-meta`(1) · `md-next-quest-title`(1) |
 | `md-onair` | `md-onair`(4) · `md-onair-go`(2) · `md-onair-meta`(2) · `md-onair-row`(8) · `md-onair-title`(1) |
-| `md-opt` | `md-opt`(8) · `md-opt-flag`(1) · `md-opt-flag-right`(1) · `md-opt-flag-wrong`(1) · `md-opt-input`(1) · `md-opt-key`(4) · `md-opt-right`(3) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
+| `md-opt` | `md-opt`(8) · `md-opt-flag`(1) · `md-opt-flag-right`(1) · `md-opt-flag-wrong`(1) · `md-opt-input`(1) · `md-opt-key`(4) · `md-opt-right`(3) · `md-opt-lock`(2) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
 | `md-expl` | `md-expl`(1) · `md-expl-head`(1) · `md-expl-note`(1) · `md-expl-right`(1) · `md-expl-wrong`(1) |
 | `md-option` | `md-option`(11) · `md-option-group`(1) · `md-time-opt`(6) |
 | `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
@@ -137,7 +138,7 @@
 | `md-shortcut` | `md-shortcut-list`(1) |
 | `md-sheet` | `md-sheet`(11) · `md-sheet-body`(2) · `md-sheet-foot`(1) · `md-sheet-head`(1) · `md-sheet-panel`(6) · `md-sheet-wide`(1) |
 | `md-shell` | `md-shell`(1) |
-| `md-readout` | `md-readout`(1) · `md-readout-chip`(2) · `md-readout-chip-value`(1) · `md-readout-inline`(1) |
+| `md-readout` | `md-readout`(1) · `md-readout-chip`(2) · `md-readout-chip-danger`(1) · `md-readout-chip-lg`(2) · `md-readout-chip-value`(1) · `md-readout-chip-warn`(1) · `md-readout-inline`(1) |
 | `md-rig` | `md-knob`(1) · `md-knob-core`(1) · `md-knob-pointer`(1) · `md-knob-ticks`(2) · `md-rig-actions`(1) · `md-rig-leds`(1) · `md-rig-meter`(1) · `md-rig-slider`(1) · `md-rig-title`(1) · `md-rig-tuner`(1) · `md-rig-tuner-meta`(1) · `md-rig-tuner-row`(1) |
 | `md-rule` | `md-rule`(1) |
 | `md-skel` | `md-skel`(2) · `md-skel-block`(1) · `md-skel-fill`(1) · `md-skel-card`(1) · `md-skel-line`(1) · `md-skel-option`(1) · `md-skel-page`(1) · `md-skel-rows`(1) |

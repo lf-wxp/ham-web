@@ -91,6 +91,12 @@ body[data-page-mode="exam"] .md-exam {
   padding-bottom: calc(var(--fixed-bottom-h, 96px) + env(safe-area-inset-bottom));
 }
 
+/* 结算页不渲染考试底栏（`pages/exam/view.rs` 的 `reporting` 分支）：把按底栏实测高度
+   预留的底部留白归零，否则读数后面会多出一整条空白。 */
+body[data-page-mode="exam"] .md-exam.md-exam-report {
+  padding-bottom: 0;
+}
+
 /* 7) 移动端练习 / 考试页：专注模式 —— 收起 dock。
    考试页同样要收：它的底栏是 `.md-bar`（`inset-block-end: 0; z-index: 40`），
    dock 在同一个底边、`z-index: 55` —— 不收的话 dock 会整条压在考试底栏上，

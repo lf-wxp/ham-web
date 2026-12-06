@@ -722,14 +722,15 @@ test("现代风答题卡：筛选、跳转与格子的无障碍名", async ({ pa
   await card.getByRole("radio", { name: "全部" }).click();
   await card.getByRole("button", { name: "下一个未答" }).click();
   await expect(card).toBeHidden();
-  await expect(page.getByText(/第 2 \/ 40 题/).first()).toBeVisible();
+  // 现代风题卡头部按设计板用等宽 `Q 02 / 040` 读数，不再显示「第 2 / 40 题」。
+  await expect(page.getByText(/Q 02 \/ 040/).first()).toBeVisible();
 
   // 点第 10 格直接跳到第 10 题。
   await page.getByRole("button", { name: "答题卡" }).first().click();
   await card.getByRole("radio", { name: "全部" }).click();
   await cells.nth(9).click();
   await expect(card).toBeHidden();
-  await expect(page.getByText(/第 10 \/ 40 题/).first()).toBeVisible();
+  await expect(page.getByText(/Q 10 \/ 040/).first()).toBeVisible();
 });
 
 // 版式不能依赖 `:has()`（Firefox 120 及以下不支持）：练习 / 考试页的形态由 Rust 写在 <body> 上。
@@ -756,8 +757,12 @@ test("页面形态标记：进入、切换、离开都对（body[data-page-mode]
   await expect(page.locator(".md-exam")).toBeVisible();
   await expect.poll(mode).toBe("exam");
 
-  // 回首页：两种形态的标记都应已清掉。
+  // 回首页：考试仍在进行，站标先过「离开考试？」确认框（站内导航统一契约），
+  // 确认离开后两种形态的标记都应已清掉。
   await page.locator('a[href="/"]').first().click();
+  const leave = page.getByRole("dialog", { name: "离开考试？" });
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "确认离开" }).click();
   await expect(page.locator(".md-practice, .md-exam")).toHaveCount(0);
   await expect.poll(mode).toBeNull();
 });
@@ -842,6 +847,8 @@ test("现代风选项行：单选题整行可点，交卷后的只读态不可�
     .getByRole("button", { name: "确认交卷" })
     .click();
   await page.keyboard.press("Escape");
+  // 交卷后先落在整页结算（设计板 `结算 / QSO REPORT`），「返回窗口」才回到逐题回顾。
+  await page.getByRole("button", { name: "返回窗口" }).click();
   const first = page.locator("main .md-opt").first();
   await expect(first).toBeVisible();
   const readonlyInfo = await first.evaluate((row) => {
@@ -1181,6 +1188,88 @@ test.describe("手机宽度版式回归", () => {
     await expect(page.locator(".md-chip-row").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "只练多选" })).toBeVisible();
   });
+});
+
+// 现代风考试页：设计板的「TX WINDOW / 通联窗口」——细条 + 9/3 双栏 + 右栏常驻答题卡；
+// 交卷后换成整页结算（分类正确率 + 薄弱项），「返回窗口」回到逐题回顾。
+test("现代风考试页：TX WINDOW 细条、右栏答题卡与整页结算", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:shortcutsHelpSeen:exam", "1");
+  });
+  await page.goto("/exam");
+  await expect(page.locator(".md-exam-head")).toBeVisible();
+  await expect(page.locator(".md-exam-head-label")).toContainText("TX WINDOW");
+
+  // 右栏是常驻格子（不打开抽屉）：40 格 + 分格进度条；题卡头部按设计板用等宽 Q 读数。
+  await expect(page.locator(".md-exam-side .md-cell")).toHaveCount(40);
+  await expect(page.locator(".md-exam-side [role='progressbar']")).toBeVisible();
+  await expect(page.locator(".md-q-lead")).toHaveText(/Q 01 \/ 040/);
+
+  await page.getByRole("button", { name: "交卷", exact: true }).first().click();
+  await page
+    .getByRole("dialog", { name: "确认交卷？" })
+    .getByRole("button", { name: "确认交卷" })
+    .click();
+  const result = page.getByRole("dialog", { name: "成绩" });
+  await expect(result).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(result).toBeHidden();
+
+  // 整页结算：左得分 / S 表，右分类正确率与薄弱项；底栏与题卡都不再渲染。
+  await expect(page.locator(".md-exam-report")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "分类正确率" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "薄弱项 / 需排查" })).toBeVisible();
+  await expect(page.locator(".md-exam-side .md-cell")).toHaveCount(0);
+  // 表盘与结论句同一口径（合格线 = S9）：一题没答是 0 / 40，差 30 题，读作 S0。
+  await expect(page.locator(".md-exam-report-note", { hasText: "合格线 30 / 40 = S9" })).toContainText("读作 S0");
+
+  await page.getByRole("button", { name: "返回窗口" }).click();
+  await expect(page.locator(".md-exam-report")).toHaveCount(0);
+  await expect(page.locator("main .md-opt").first()).toBeVisible();
+});
+
+// 窄屏（<1024）：右栏的常驻答题卡整列收起，同一组格子不在页面上画两遍；答题卡走底栏的抽屉。
+test("现代风考试页：窄屏收起右栏答题卡，抽屉里仍有全部格子", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await seed(page, "modern");
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:shortcutsHelpSeen:exam", "1");
+  });
+  await page.goto("/exam");
+  await expect(page.locator(".md-exam-head")).toBeVisible();
+  await expect(page.locator(".md-exam-side")).toBeHidden();
+
+  await page.getByRole("button", { name: "答题卡" }).first().click();
+  const card = page.getByRole("dialog", { name: "答题卡" });
+  await expect(card).toBeVisible();
+  await expect(card.locator(".md-cell")).toHaveCount(40);
+});
+
+// 考试进行中的站内跳转：原生 beforeunload 只覆盖刷新 / 关标签页，且浏览器不允许自定义文案；
+// 顶栏 / 菜单 / 页脚里的站内链接改走自定义确认框，取消留在考试、确认才离开。
+test("现代风考试进行中：站内导航走自定义退出确认", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:shortcutsHelpSeen:exam", "1");
+  });
+  await page.goto("/exam");
+  await expect(page.locator("main .md-opt").first()).toBeVisible();
+
+  await page.getByRole("link", { name: "首页", exact: true }).first().click();
+  const leave = page.getByRole("dialog", { name: "离开考试？" });
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "取消" }).click();
+  await expect(leave).toBeHidden();
+  expect(new URL(page.url()).pathname, "取消后应仍留在考试页").toBe("/exam");
+
+  await page.getByRole("link", { name: "首页", exact: true }).first().click();
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "确认离开" }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 });
 
 // ---------------------------------------------------------------------------------------------

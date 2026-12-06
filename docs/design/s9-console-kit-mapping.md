@@ -260,7 +260,7 @@
 | M10 导航 / 目录 / FAB | `F.fabSub` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M10 导航 / 目录 / FAB | `F.fabSubItem` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M10 导航 / 目录 / FAB | `F.fabToggle` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
-| M11 数据显示与仪器 | `F.answerGrid` | `kit_modern::ModernAnswerCard` / `components/exam/answer_card_sheet.rs` | ◐ | 答题卡 |
+| M11 数据显示与仪器 | `F.answerGrid` | `kit_modern::ModernAnswerCells`（抽屉 `ModernAnswerCard` 与考试右栏 `ModernExamInspector` 共用）/ `components/exam/answer_card_sheet.rs` | ◐ | 答题卡 |
 | M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` / `kit_modern::ModernDistBars` | ◐ | 图表柱 |
 | M11 数据显示与仪器 | `F.formula` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.knob` | `ui::Knob`（现代风渲染同参数 `ui::Slider`） | ✅ | 调谐旋钮 |
@@ -269,7 +269,7 @@
 | M11 数据显示与仪器 | `F.qsl` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.readout` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.scope` | — | ✕ | 设计板演示频谱画布，产品不搬 |
-| M11 数据显示与仪器 | `F.seven` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
+| M11 数据显示与仪器 | `F.seven` | `ui::Readout`（像素）/ `kit_modern::ModernReadout`（尺寸 / 语气档） | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块 |
 | M11 数据显示与仪器 | `F.spectrum` | `kit_modern::home::knowledge_spectrum` | ◐ | 10 分类柱；产品版带真实 S 值与专项练习链接 |
 | M11 数据显示与仪器 | `F.stat` | `ui::Stat` / `kit::stat_class()` / `kit_modern::ModernStatCard` | ✅ | 统计卡（设计板读数卡带 kicker 与装饰折线，见 `docs/ui/modern.md` §4） |
