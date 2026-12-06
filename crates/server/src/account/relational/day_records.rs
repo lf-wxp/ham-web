@@ -10,7 +10,7 @@ use rusqlite::{Connection, Transaction, params};
 
 use super::{Key, Table, db_usize, rust_usize};
 
-/// `study-daily`：每天的作答量（保留 60 天）。
+/// `study-daily`：每天的作答量（保留天数见 `ham_web_core::study_plan::KEEP_DAYS`）。
 pub(super) struct StudyDaily(DailyLog);
 
 impl Table for StudyDaily {

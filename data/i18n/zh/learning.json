@@ -158,7 +158,7 @@
   "learning.wrong-times": "答错 {} 次",
   "learning.system-share": "系统分享",
   "learning.answered-total": "累计作答",
-  "learning.total-study-min": "累计学习（分钟）",
+  "learning.total-study-min": "近 {} 天学习（分钟）",
   "learning.answered-100-questions-correctly": "累计答对 100 题",
   "learning.answered-2000-questions-correctly": "累计答对 2000 题",
   "learning.answered-500-questions-correctly": "累计答对 500 题",

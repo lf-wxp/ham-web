@@ -5,9 +5,18 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::bank::Bank;
+use crate::mistake_book::StudyStats;
 
 /// 每日记录最多保留的天数。
-pub const KEEP_DAYS: usize = 60;
+///
+/// 不能小于日历热力图的跨度（[`HEATMAP_WEEKS`] 周对齐到周日，最长 `7 × 周数 + 6` 天）：
+/// 保留期短于热力图时，图的最早一段永远是空的，读数也被悄悄截短（编译期断言守着这条）。
+pub const KEEP_DAYS: usize = 98;
+/// 学习统计日历热力图的周数。
+pub const HEATMAP_WEEKS: usize = 13;
+const _: () = assert!(HEATMAP_WEEKS * 7 + 6 <= KEEP_DAYS);
+/// 备考计划卡里「最近作答」柱图的天数（首页 / 学习统计两处共用）。
+pub const PLAN_RECENT_DAYS: usize = 14;
 /// 距考试不超过这么多天时，每天建议做一套模拟考试。
 pub const MOCK_EXAM_DAYS: i64 = 7;
 
@@ -58,6 +67,47 @@ impl DailyLog {
   #[must_use]
   pub fn on(&self, day: &str) -> DayTally {
     self.days.get(day).copied().unwrap_or_default()
+  }
+
+  /// 最长连续作答天数：`answered > 0` 的最长连续日期段。
+  ///
+  /// 与 `daily-checkin` 的 `streak` 分工：那个是「打卡」当前连击，这里是从每日作答记录
+  /// 派生的历史最长值，用来给学习统计的「BEST」读数，不写入任何存储。
+  /// 口径受保留期限制：最多只能数到 [`KEEP_DAYS`] 天内的连续段。
+  #[must_use]
+  pub fn longest_streak(&self) -> usize {
+    let mut best = 0;
+    let mut run = 0;
+    let mut prev: Option<i64> = None;
+    for (day, tally) in &self.days {
+      // 存了 0 题的一天（历史迁移可能留下空记录）同样会中断连续段。
+      let n = (tally.answered > 0).then(|| day_number(day)).flatten();
+      run = match (n, prev) {
+        (Some(n), Some(p)) if n == p + 1 => run + 1,
+        (Some(_), _) => 1,
+        (None, _) => 0,
+      };
+      best = best.max(run);
+      prev = n;
+    }
+    best
+  }
+
+  /// 日历热力图的格子：从 `weeks - 1` 周前的周日到本周六，共 `7 × weeks` 天（含没有作答
+  /// 与尚未到来的日子），按日期升序，第一项一定是周日。`today` 不合法时返回空。
+  #[must_use]
+  pub fn calendar_days(&self, today: &str, weeks: usize) -> Vec<(String, u32)> {
+    let Some(today_n) = day_number(today) else {
+      return Vec::new();
+    };
+    let first = today_n - weekday_index(today_n) as i64 - (weeks.saturating_sub(1) * 7) as i64;
+    (0..(weeks * 7) as i64)
+      .map(|i| {
+        let day = format_day(first + i);
+        let answered = self.on(&day).answered;
+        (day, answered)
+      })
+      .collect()
   }
 
   /// 截至 `today` 的最近 `n` 天（含没有作答的日子），按日期升序。
@@ -128,6 +178,14 @@ impl StudyPlan {
   #[must_use]
   pub fn days_left(&self, today: &str) -> Option<i64> {
     Some(day_number(&self.target_date)? - day_number(today)?)
+  }
+
+  /// 备考类别：计划里选了就用计划的，否则取作答最多的题库，都没有则用默认题库。
+  ///
+  /// 首页 / 学习统计两处的计划卡共用，避免各写一份「兜底到哪个题库」。
+  #[must_use]
+  pub fn effective_bank(&self, stats: &StudyStats) -> Bank {
+    self.bank.or_else(|| stats.main_bank()).unwrap_or_default()
   }
 }
 
@@ -243,6 +301,14 @@ pub fn day_number(s: &str) -> Option<i64> {
   let doy = (153 * mp + 2) / 5 + d - 1;
   let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
   Some(era * 146_097 + doe - 719_468)
+}
+
+/// 星期几（0 = 周日 … 6 = 周六），入参是 [`day_number`] 的结果。
+///
+/// 1970-01-01 是周四，所以周日的 `day_number ≡ -4 (mod 7)`。
+#[must_use]
+pub const fn weekday_index(day_number: i64) -> usize {
+  (day_number + 4).rem_euclid(7) as usize
 }
 
 /// 公历某年某月的天数（`m` 为 1–12）。
@@ -373,6 +439,81 @@ mod tests {
     assert_eq!(log.days.keys().next(), Some(&format_day(oldest_kept)));
     assert_eq!(log.days.keys().next_back(), Some(&format_day(newest)));
     assert!(!log.days.contains_key(&format_day(oldest_kept - 1)));
+  }
+
+  #[test]
+  fn longest_streak_counts_consecutive_answered_days() {
+    let mut log = DailyLog::default();
+    assert_eq!(log.longest_streak(), 0);
+    // 两段：3 天与 5 天，取最长；中间的空档与「存了 0 题」都算中断。
+    for d in 0..3 {
+      log.add(&format_day(d), false, 0);
+    }
+    for d in 10..15 {
+      log.add(&format_day(d), false, 0);
+    }
+    assert_eq!(log.longest_streak(), 5);
+    log.days.entry(format_day(15)).or_default();
+    assert_eq!(log.longest_streak(), 5, "0 题的一天不延长连续段");
+    log.add(&format_day(16), false, 0);
+    assert_eq!(log.longest_streak(), 5, "间隔了一天，重新起算");
+  }
+
+  #[test]
+  fn effective_bank_prefers_plan_then_most_practised() {
+    let mut stats = StudyStats::default();
+    let plan = StudyPlan::default();
+    assert_eq!(plan.effective_bank(&stats), Bank::default());
+    stats.banks.entry(Bank::C).or_default().stats.answered = 5;
+    assert_eq!(plan.effective_bank(&stats), Bank::C);
+    let chosen = StudyPlan {
+      bank: Some(Bank::A),
+      ..StudyPlan::default()
+    };
+    assert_eq!(chosen.effective_bank(&stats), Bank::A);
+  }
+
+  #[test]
+  fn weekday_index_matches_known_dates() {
+    // 2026-12-06 是周日，2026-12-12 是周六，1970-01-01 是周四。
+    let n = |s: &str| day_number(s).unwrap();
+    assert_eq!(weekday_index(n("1970-01-01")), 4);
+    assert_eq!(weekday_index(n("2026-12-06")), 0);
+    assert_eq!(weekday_index(n("2026-12-12")), 6);
+    assert_eq!(weekday_index(n("1969-12-28")), 0, "纪元前也要落在 0..7");
+  }
+
+  #[test]
+  fn calendar_spans_whole_weeks_ending_this_saturday() {
+    let mut log = DailyLog::default();
+    log.add("2026-12-09", false, 0);
+    // 2026-12-09 是周三：本周六 12-12，12 周前的周日是 2026-09-13，共 13 周。
+    let cal = log.calendar_days("2026-12-09", HEATMAP_WEEKS);
+    assert_eq!(cal.len(), HEATMAP_WEEKS * 7);
+    assert_eq!(cal[0].0, "2026-09-13");
+    assert_eq!(
+      weekday_index(day_number(&cal[0].0).unwrap()),
+      0,
+      "首格是周日"
+    );
+    assert_eq!(cal.last().unwrap().0, "2026-12-12");
+    assert_eq!(cal.iter().find(|(d, _)| d == "2026-12-09").unwrap().1, 1);
+    assert!(log.calendar_days("not-a-date", HEATMAP_WEEKS).is_empty());
+  }
+
+  #[test]
+  fn calendar_start_is_never_older_than_retention() {
+    // 任意星期当天，日历最早一天都必须仍在保留期内，否则图上会有永远为空的一段。
+    let today = day_number("2026-12-06").unwrap();
+    for offset in 0..7 {
+      let day = format_day(today + offset);
+      let cal = DailyLog::default().calendar_days(&day, HEATMAP_WEEKS);
+      let span = day_number(&day).unwrap() - day_number(&cal[0].0).unwrap() + 1;
+      assert!(
+        span as usize <= KEEP_DAYS,
+        "{day}: 跨度 {span} 天超过保留期"
+      );
+    }
   }
 
   #[test]

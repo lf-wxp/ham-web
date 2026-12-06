@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use ham_web_core::study_plan::{MOCK_EXAM_DAYS, day_number, format_day};
+use ham_web_core::study_plan::{MOCK_EXAM_DAYS, day_number, format_day, weekday_index};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
@@ -14,11 +14,6 @@ use crate::util::{local_today, now_ms, set_title};
 
 const WEEKDAYS: [&str; 7] = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const DAYS: usize = 14;
-
-/// 星期几（0 = 周日）。1970-01-01 是周四，故 `day_number ≡ -4 (mod 7)` 对应周日。
-fn weekday(n: i64) -> usize {
-  ((n + 4) % 7 + 7) as usize % 7
-}
 
 #[component]
 pub fn StudyCalendarPage() -> impl IntoView {
@@ -68,7 +63,7 @@ pub fn StudyCalendarPage() -> impl IntoView {
                 .map(|i| {
                   let day_n = today_n + i as i64;
                   let day = format_day(day_n);
-                  let wd = WEEKDAYS[weekday(day_n)];
+                  let wd = WEEKDAYS[weekday_index(day_n)];
                   let due = timeline.get(i).copied().unwrap_or(0);
                   let days_left = target_n.map(|t| t - day_n);
                   let is_exam = days_left == Some(0);

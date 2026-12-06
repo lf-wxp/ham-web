@@ -363,6 +363,21 @@ pub fn bank_class(bank: &str) -> String {
   }
 }
 
+/// 星期的单字 / 短标签（0 = 周日 … 6 = 周六，与 `study_plan::weekday_index` 同序）。
+///
+/// 热力图的行标签与 7 日柱的列标签共用，查询在调用方的响应式闭包里做。
+pub fn weekday_short(index: usize) -> String {
+  match index {
+    0 => t("learning.sun-short"),
+    1 => t("learning.mon"),
+    2 => t("learning.tue"),
+    3 => t("learning.wed"),
+    4 => t("learning.thu-short"),
+    5 => t("learning.fri"),
+    _ => t("learning.sat"),
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use crate::i18n::{catalog, pack, tp_in};

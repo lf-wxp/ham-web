@@ -1,6 +1,3 @@
-use std::collections::HashMap;
-
-use ham_web_core::study_plan::{day_number, format_day};
 use leptos::prelude::*;
 
 use crate::i18n::{t, tp};
@@ -23,28 +20,12 @@ fn level(count: u32) -> &'static str {
 
 const WEEKDAYS: [&str; 7] = ["日", "一", "二", "三", "四", "五", "六"];
 
-/// GitHub 风格的每日学习打卡热力图：最近 13 周，按周 × 7 天排列。
-/// `days` 为「日期 → 作答量」，`today` 为今天（`YYYY-MM-DD`）。
+/// GitHub 风格的每日学习打卡热力图：近 [`HEATMAP_WEEKS`](ham_web_core::study_plan::HEATMAP_WEEKS)
+/// 周，按周 × 7 天排列。`days` 来自 `DailyLog::calendar_days`：连续的日期与作答量，
+/// 长度是 7 的倍数、第一项是周日（日历范围只在 core 里算一次）。
 #[component]
-pub fn StudyHeatmap(days: HashMap<String, u32>, today: String) -> impl IntoView {
-  const WEEKS: usize = 13;
-  let today_n = day_number(&today).unwrap_or(0);
-  // 1970-01-01 是周四，因此周日 weekday=0 时 day_number ≡ -4 (mod 7)。
-  let weekday = ((today_n + 4) % 7 + 7) % 7;
-  let sunday = today_n - weekday;
-  let first = sunday - (WEEKS as i64 - 1) * 7;
-
-  let mut grid: Vec<Vec<(String, u32)>> = Vec::with_capacity(WEEKS);
-  for w in 0..WEEKS {
-    let mut row = Vec::with_capacity(7);
-    for d in 0..7i64 {
-      let n = first + w as i64 * 7 + d;
-      let day = format_day(n);
-      let c = days.get(&day).copied().unwrap_or(0);
-      row.push((day, c));
-    }
-    grid.push(row);
-  }
+pub fn StudyHeatmap(days: Vec<(String, u32)>) -> impl IntoView {
+  let grid: Vec<Vec<(String, u32)>> = days.chunks(7).map(<[_]>::to_vec).collect();
 
   view! {
     <div class="space-y-1.5">

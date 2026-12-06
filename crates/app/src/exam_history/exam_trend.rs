@@ -1,5 +1,7 @@
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf, tp};
+use std::sync::Arc;
+
 use ham_web_core::exam_history::{ExamRecord, Readiness, Verdict, assess, of_bank};
 use ham_web_core::{Bank, ExamRule};
 use leptos::prelude::*;
@@ -13,7 +15,7 @@ fn verdict_class(v: Verdict) -> &'static str {
   }
 }
 
-fn verdict_hint(r: &Readiness, pass: usize, total: usize) -> String {
+pub(crate) fn verdict_hint(r: &Readiness, pass: usize, total: usize) -> String {
   match r.verdict {
     Verdict::NeedMore => tp("common.taken-times-a-few", r.count, &[&r.count.to_string()]),
     Verdict::Ready => tp(
@@ -36,7 +38,7 @@ fn verdict_hint(r: &Readiness, pass: usize, total: usize) -> String {
 
 /// 学习进度页：某题库的成绩折线与「可以去考了」判断。
 #[component]
-pub fn ExamTrend(history: Vec<ExamRecord>, bank: Bank) -> impl IntoView {
+pub fn ExamTrend(history: Arc<Vec<ExamRecord>>, bank: Bank) -> impl IntoView {
   let Some(readiness) = assess(&history, bank) else {
     return view! {
       <p class="text-sm text-muted-foreground">

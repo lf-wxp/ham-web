@@ -191,7 +191,7 @@
   },
   "learning.system-share": "Compartir del sistema",
   "learning.answered-total": "Respondidas",
-  "learning.total-study-min": "Estudio total (min)",
+  "learning.total-study-min": "Estudio, últimos {} días (min)",
   "learning.answered-100-questions-correctly": "Acertaste 100 preguntas",
   "learning.answered-2000-questions-correctly": "Acertaste 2000 preguntas",
   "learning.answered-500-questions-correctly": "Acertaste 500 preguntas",

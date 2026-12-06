@@ -16,7 +16,7 @@ use crate::ui::{
   CARD_HEADER, Chip, ChipGroup, DatePicker, Field, TimePicker, card_class, card_content_class,
   card_title_class,
 };
-use crate::util::{local_day, local_today, now_ms};
+use crate::util::{local_today, now_ms};
 use crate::{data, exam_history, study};
 
 #[component]
@@ -28,12 +28,7 @@ pub fn StudyPlanCard(
   let stats = StoredValue::new(study::load_stats());
   let plan = RwSignal::new(study::load_plan());
   let today = local_today();
-  let bank = Memo::new(move |_| {
-    plan
-      .with(|p| p.bank)
-      .or_else(|| stats.with_value(|s| s.main_bank()))
-      .unwrap_or_default()
-  });
+  let bank = Memo::new(move |_| plan.with(|p| stats.with_value(|s| p.effective_bank(s))));
   let unseen = RwSignal::new(None::<usize>);
   Effect::new(move |_| {
     let b = bank.get();
@@ -59,11 +54,7 @@ pub fn StudyPlanCard(
     let days = plan.with(|p| p.days_left(&today_for_goal))?;
     let b = bank.get();
     let now = now_ms();
-    let due = study::load_book()
-      .records
-      .iter()
-      .filter(|r| r.is_due(now) && r.in_bank(b))
-      .count();
+    let due = study::load_book().due_in_bank(b, now);
     let new_today = study::load_daily().on(&today_for_goal).new as usize;
     Some(daily_goal(days, unseen.get()?, new_today, due))
   });
@@ -88,9 +79,7 @@ pub fn StudyPlanCard(
         &[&b.to_string(), &g.days_left.to_string()],
       ),
     };
-    let exam_today = exam_history::load()
-      .iter()
-      .any(|r| r.bank() == Some(b) && local_day(r.timestamp as f64) == *today);
+    let exam_today = exam_history::taken_on(&exam_history::load(), b, today);
     let rows = view! {
       <ul class="divide-y">
         {(g.new_target > 0).then(|| {

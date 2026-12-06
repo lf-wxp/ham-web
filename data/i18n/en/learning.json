@@ -191,7 +191,7 @@
   },
   "learning.system-share": "System share",
   "learning.answered-total": "Answered total",
-  "learning.total-study-min": "Total study (min)",
+  "learning.total-study-min": "Study, last {} days (min)",
   "learning.answered-100-questions-correctly": "Answered 100 questions correctly",
   "learning.answered-2000-questions-correctly": "Answered 2000 questions correctly",
   "learning.answered-500-questions-correctly": "Answered 500 questions correctly",

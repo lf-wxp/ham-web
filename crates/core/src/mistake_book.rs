@@ -338,6 +338,16 @@ impl MistakeBook {
     self.records.iter().filter(|r| r.is_due(now_ms)).count()
   }
 
+  /// 属于某题库、且到期待复习的条数（备考计划按所选类别统计今日复习量）。
+  #[must_use]
+  pub fn due_in_bank(&self, bank: Bank, now_ms: i64) -> usize {
+    self
+      .records
+      .iter()
+      .filter(|r| r.is_due(now_ms) && r.in_bank(bank))
+      .count()
+  }
+
   /// 按最近答错时间倒序排列的全部错题。
   #[must_use]
   pub fn sorted(&self) -> Vec<MistakeRecord> {
@@ -913,6 +923,17 @@ mod tests {
       [10, 11, 12]
     );
     assert_eq!(book.rekey(), 0);
+  }
+
+  #[test]
+  fn due_in_bank_only_counts_the_chosen_bank() {
+    let mut book = MistakeBook::default();
+    // `q` 的题号是 `A-1`：只有 A 类有到期错题。
+    book.record(&q("题目", "A"), &ans("B"), 0);
+    assert_eq!(book.due_in_bank(Bank::A, 0), 1);
+    assert_eq!(book.due_in_bank(Bank::B, 0), 0);
+    assert_eq!(book.due_count(0), 1, "全库口径仍是总数");
+    assert_eq!(book.due_in_bank(Bank::A, -1), 0, "还没到期不算");
   }
 
   #[test]

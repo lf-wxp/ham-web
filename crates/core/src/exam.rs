@@ -50,6 +50,12 @@ impl ExamRule {
     }
   }
 
+  /// 合格线占总题数的百分比（0–100）。各题库不同：A / B 为 75%，C 约 77.8%。
+  #[must_use]
+  pub fn pass_percent(&self) -> f64 {
+    self.pass as f64 / self.total.max(1) as f64 * 100.0
+  }
+
   /// 限时（毫秒）。
   #[must_use]
   pub const fn duration_ms(self) -> i64 {
@@ -316,6 +322,13 @@ pub fn clamp_count(raw: &str, max: u32) -> u32 {
 mod tests {
   use super::*;
   use crate::question::{Codes, QuestionType};
+
+  #[test]
+  fn pass_percent_differs_by_bank() {
+    assert_eq!(ExamRule::of(Bank::A).pass_percent(), 75.0);
+    assert_eq!(ExamRule::of(Bank::B).pass_percent(), 75.0);
+    assert!((ExamRule::of(Bank::C).pass_percent() - 77.78).abs() < 0.01);
+  }
 
   #[test]
   fn signal_report_maps_percent_to_rs() {

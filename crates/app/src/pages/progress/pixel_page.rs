@@ -1,208 +1,56 @@
-//! 学习进度仪表盘：练习 / 考试 / 错题 / 收藏 / 日志 / 打卡 / DXCC 的统计总览。
+//! 学习统计（像素风）：练习 / 考试 / 错题 / 收藏 / 日志 / 打卡 / DXCC 的统计总览。
+//!
+//! 现代风分支在 `modern_page.rs`；两套 DOM 各自实现，页面入口只做派发。
 
-use std::collections::HashMap;
+use std::sync::Arc;
 
 use ham_web_core::Bank;
-use ham_web_core::ExamRule;
-use ham_web_core::achievements::{ACHIEVEMENTS, AchStats, unlocked};
-use ham_web_core::categories::{sub_category, top_category, top_pages};
-use ham_web_core::mistake_book::StudyStats;
-use ham_web_core::most_wanted::WANTED_ENTITIES;
+use ham_web_core::achievements::ACHIEVEMENTS;
+use ham_web_core::categories::top_pages;
+use ham_web_core::category_stats::category_stats;
+use ham_web_core::study_plan::HEATMAP_WEEKS;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
-use serde::Deserialize;
 
+use super::model::{self, Coverage};
+use super::rate_tone;
 use crate::components::common::StudyHeatmap;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::components::study_plan_card::StudyPlanCard;
 use crate::exam_history::ExamTrend;
 use crate::i18n::{t, tf};
-use crate::ui::{
-  BarMeter, BarSize, Chip, ChipGroup, Progress, ProgressTone, Stat, Tooltip, card_title_class,
-};
-use crate::util::{local_today, now_ms, set_title, storage};
-use crate::{data, store, study};
-
-/// 打卡状态（精简）。
-#[derive(Deserialize, Clone, Default)]
-struct CheckinLite {
-  #[serde(default)]
-  streak: usize,
-}
-
-/// 分类码（P 码）正确率，用于下钻。
-#[derive(Clone, PartialEq)]
-struct SubStat {
-  code: String,
-  name: String,
-  correct: usize,
-  total: usize,
-}
-
-/// 分类正确率统计。
-#[derive(Clone, PartialEq)]
-struct CategoryStat {
-  key: &'static str,
-  name: String,
-  correct: usize,
-  total: usize,
-  subs: Vec<SubStat>,
-}
-
-/// 正确率的语气：低于 50% 危险、低于 80% 金色、其余绿色。
-fn rate_tone(percent: f64) -> ProgressTone {
-  if percent < 50.0 {
-    ProgressTone::Danger
-  } else if percent < 80.0 {
-    ProgressTone::Gold
-  } else {
-    ProgressTone::Green
-  }
-}
+use crate::ui::{BarMeter, BarSize, Chip, ChipGroup, Progress, Stat, Tooltip, card_title_class};
+use crate::util::local_today;
 
 #[component]
-pub fn ProgressPage() -> impl IntoView {
-  set_title("shell.progress");
-  // 本页渲染 `crates/core` 的中文原文（`kt_tracked`），译文词典要自己挂一次拉取，
-  // 否则以英文 / 西语直接打开本页时词典永远不来、这些文案停在中文。
-  data::use_knowledge_i18n();
-
-  // 同步统计。
-  let checkin: CheckinLite = storage::get_json("daily-checkin").unwrap_or_default();
-  let bookmarks = store::load_bookmarks().len();
-  // 日志相关的几项来自日志 store 上的摘要 Memo（`achievements::log_summary`），不再克隆整本日志。
-  let log = crate::achievements::log_summary();
-  let log_count = log.log_count;
-  let done: Vec<String> = storage::get_json("dxcc_wanted_done").unwrap_or_default();
-  let dxcc_done = WANTED_ENTITIES
-    .iter()
-    .filter(|(p, _, _)| done.iter().any(|x| x.as_str() == *p) || log.logged.contains(*p))
-    .count();
-  let dxcc_total = WANTED_ENTITIES.len();
-  let grid_count = log.grid_count;
-
-  // 错题与累计答题统计。
-  let book = study::load_book();
-  let mistakes = book.records.len();
-  let due = book.due_count(now_ms());
-  let study_stats = StoredValue::new(study::load_stats());
-  // 累计学习时长（分钟，取整展示）与每日作答热力图数据。
-  let daily = study::load_daily();
-  let total_minutes = (daily.days.values().map(|t| t.duration_ms).sum::<u64>() / 60_000) as usize;
-  let heatmap_days: HashMap<String, u32> = daily
-    .days
-    .iter()
-    .map(|(k, t)| (k.clone(), t.answered))
-    .collect();
-  let answered_total = RwSignal::new(study_stats.with_value(|s| s.total.answered) as usize);
+pub(super) fn PixelProgressPage() -> impl IntoView {
+  // 读数、统计、考试历史、成就输入与现代风同一份装载（`model.rs`），两套皮肤口径不会分叉。
+  let loaded = model::load();
+  let summary = loaded.summary;
+  let (checkin_streak, mistakes, due, bookmarks) = (
+    summary.streak,
+    summary.mistakes,
+    summary.due,
+    summary.bookmarks,
+  );
+  let (log_count, grid_count) = (summary.log_count, summary.grid_count);
+  let (dxcc_done, dxcc_total) = (summary.dxcc_done, summary.dxcc_total);
+  let total_minutes = summary.total_minutes;
+  let answered_total = summary.answered;
+  // 近 `HEATMAP_WEEKS` 周的日历格：范围由 core 的 `calendar_days` 给出，与现代风同一份。
+  let heatmap_days = loaded.daily.calendar_days(&local_today(), HEATMAP_WEEKS);
   // 当前查看的题库（`None` 为全部），默认作答最多的题库。
-  let main_bank = study_stats.with_value(StudyStats::main_bank);
+  let main_bank = loaded.main_bank;
   let bank_tab = RwSignal::new(main_bank);
   let exam_bank = RwSignal::new(main_bank.unwrap_or_default());
-  let exam_records = StoredValue::new(crate::exam_history::load());
+  let exam_records = loaded.exam_records.clone();
 
-  // 分类正确率：按正确率升序（薄弱在前），含二级分类（P 码）下钻。
-  let category_stats = Memo::new(move |_| {
-    let bank = bank_tab.get();
-    let mut stats: Vec<CategoryStat> = study_stats.with_value(|s| {
-      s.categories_of(bank)
-        .map(|c| {
-          c.categories
-            .iter()
-            .filter_map(|(key, t)| {
-              let top = top_category(key)?;
-              let mut subs: Vec<SubStat> = c
-                .subs_of(top.key)
-                .into_iter()
-                .filter(|(_, t)| t.answered > 0)
-                .map(|(code, t)| SubStat {
-                  code: code.to_owned(),
-                  name: sub_category(code).map_or_else(|| code.to_owned(), |s| s.name.to_owned()),
-                  correct: t.correct as usize,
-                  total: t.answered as usize,
-                })
-                .collect();
-              subs.sort_by(|a, b| {
-                let ra = a.correct as f64 / a.total.max(1) as f64;
-                let rb = b.correct as f64 / b.total.max(1) as f64;
-                ra.total_cmp(&rb)
-              });
-              Some(CategoryStat {
-                key: top.key,
-                name: top.name.to_owned(),
-                correct: t.correct as usize,
-                total: t.answered as usize,
-                subs,
-              })
-            })
-            .filter(|s| s.total > 0)
-            .collect()
-        })
-        .unwrap_or_default()
-    });
-    stats.sort_by(|a, b| {
-      let ra = a.correct as f64 / a.total as f64;
-      let rb = b.correct as f64 / b.total as f64;
-      ra.total_cmp(&rb)
-    });
-    stats
-  });
+  // 分类正确率：按正确率升序（薄弱在前），含二级分类（P 码）下钻；口径在 core。
+  let stats_for_weak = loaded.stats.clone();
+  let category_rows = Memo::new(move |_| category_stats(&stats_for_weak, bank_tab.get()));
 
-  // 题库覆盖率：最新版题库中做过的题数 / 总题数。
-  let coverage = RwSignal::new(Vec::<(Bank, usize, usize)>::new());
-  spawn_local(async move {
-    let mut out = Vec::new();
-    for b in Bank::ALL {
-      if let Ok(qs) = data::load_bank(None, b, false).await {
-        let covered = study_stats
-          .try_with_value(|s| {
-            s.bank(b).map_or(0, |bs| {
-              bs.covered_keys(&crate::data::bank_question_keys(&qs))
-            })
-          })
-          .unwrap_or(0);
-        out.push((b, covered, qs.len()));
-      }
-    }
-    coverage.try_set(out);
-  });
-
-  // 成就判定。
-  let unlocked_ids = Memo::new(move |_| {
-    let cov = coverage.get();
-    let covs: Vec<f64> = cov
-      .iter()
-      .map(|(_, c, t)| *c as f64 / (*t).max(1) as f64)
-      .collect();
-    let passed = exam_records.with_value(|h| {
-      h.iter()
-        .any(|r| !r.weak && r.correct >= ExamRule::of(Bank::from_param(Some(&r.bank))).pass)
-    });
-    let perfect = exam_records.with_value(|h| {
-      h.iter()
-        .any(|r| !r.weak && r.total > 0 && r.correct == r.total)
-    });
-    let challenge_days =
-      storage::get_json::<ham_web_core::daily_challenge::DailyResults>("daily-challenge")
-        .map_or(0, |r| r.days.len());
-    let contest_count = log.contest_count;
-    let koch_mastered = crate::achievements::koch_mastered();
-    let s = AchStats {
-      total_correct: study_stats.with_value(|s| s.total.correct),
-      coverages: &covs,
-      streak: checkin.streak,
-      exam_passed: passed,
-      exam_perfect: perfect,
-      challenge_count: challenge_days,
-      dxcc_count: dxcc_done,
-      log_count,
-      grid_count,
-      contest_count,
-      bookmarks,
-      koch_mastered,
-    };
-    unlocked(&s)
-  });
+  // 题库覆盖率与成就判定：与现代风共用。
+  let coverage = Coverage::new(loaded.stats.clone());
+  let unlocked_ids = model::unlocked_signal(&loaded, coverage);
 
   view! {
     <div class="min-h-svh animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
@@ -213,20 +61,20 @@ pub fn ProgressPage() -> impl IntoView {
 
       <PageContainer>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label=Signal::derive(move || t("learning.day-streak")) value=move || checkin.streak />
+          <Stat label=Signal::derive(move || t("learning.day-streak")) value=move || checkin_streak />
           <Stat label=Signal::derive(move || t("learning.mistakes")) value=move || mistakes />
           <Stat label=Signal::derive(move || t("home.due-for-review")) value=move || due />
-          <Stat label=Signal::derive(move || t("learning.answered-total")) value=move || answered_total.get() />
+          <Stat label=Signal::derive(move || t("learning.answered-total")) value=move || answered_total />
           <Stat label=Signal::derive(move || t("learning.bookmarks")) value=move || bookmarks />
           <Stat label=Signal::derive(move || t("shell.logbook")) value=move || log_count />
           <Stat label=Signal::derive(move || t("learning.grids-worked")) value=move || grid_count />
           <Stat label=Signal::derive(move || t("learning.dxcc-rarity")) value=move || dxcc_done />
-          <Stat label=Signal::derive(move || t("learning.total-study-min")) value=move || total_minutes />
+          <Stat label=Signal::derive(move || tf("learning.total-study-min", &[&ham_web_core::study_plan::KEEP_DAYS.to_string()])) value=move || total_minutes />
         </div>
 
         <section class=crate::kit::card_pad_class()>
           <h2 class=card_title_class("mb-3")>{move || t("learning.daily-study-check-in")}</h2>
-          <StudyHeatmap days=heatmap_days today=local_today() />
+          <StudyHeatmap days=heatmap_days />
         </section>
 
         <section class=crate::kit::card_pad_class()>
@@ -275,7 +123,7 @@ pub fn ProgressPage() -> impl IntoView {
           <div class="p-4">
             {move || {
               let bank = exam_bank.get();
-              view! { <ExamTrend history=exam_records.get_value() bank=bank /> }
+              view! { <ExamTrend history=Arc::clone(&exam_records) bank=bank /> }
             }}
           </div>
         </section>
@@ -284,8 +132,7 @@ pub fn ProgressPage() -> impl IntoView {
           <h2 class=crate::kit::card_title_class()>{move || t("learning.bank-coverage")}</h2>
           <div class="space-y-3 p-4">
             {move || {
-              let list = coverage.get();
-              if list.is_empty() {
+              if coverage.with(|c| c.is_loading()) {
                 return view! {
                   <crate::components::common::LoadingBlock
                     label=Signal::derive(move || t("exam.loading-questions-u-2026"))
@@ -293,6 +140,7 @@ pub fn ProgressPage() -> impl IntoView {
                 }
                 .into_any();
               }
+              let list = coverage.with(|c| c.rows.clone());
               list
                 .into_iter()
                 .map(|(b, covered, total)| {
@@ -322,6 +170,18 @@ pub fn ProgressPage() -> impl IntoView {
                 })
                 .collect_view()
                 .into_any()
+            }}
+            {move || {
+              coverage
+                .with(|c| c.has_failed())
+                .then(|| {
+                  view! {
+                    <crate::components::common::ErrorState
+                      title=Signal::derive(move || t("progress.coverage-failed"))
+                      on_retry=Callback::new(move |()| coverage.reload())
+                    />
+                  }
+                })
             }}
             <p class="text-xs text-muted-foreground">{move || t("learning.counts-questions-done-in")}</p>
           </div>
@@ -372,7 +232,7 @@ pub fn ProgressPage() -> impl IntoView {
           </div>
           <div class="space-y-3 p-4">
             {move || {
-              let stats = category_stats.get();
+              let stats = category_rows.get();
               if stats.is_empty() {
                 return view! {
                   <p class="text-sm text-muted-foreground">
@@ -386,7 +246,7 @@ pub fn ProgressPage() -> impl IntoView {
                   {stats
                     .iter()
                     .map(|s| {
-                      let rate = s.correct as f64 / s.total.max(1) as f64 * 100.0;
+                      let rate = s.rate();
                       let bar = rate_tone(rate);
                       let bank = bank_tab.get_untracked().or(main_bank).unwrap_or_default();
                       let name = s.name.clone();
@@ -437,7 +297,7 @@ pub fn ProgressPage() -> impl IntoView {
                                     // Tooltip children 需要 `'static`：字段先拷成 owned。
                                     let code = sub.code.clone();
                                     let name = sub.name.clone();
-                                    let sub_rate = sub.correct as f64 / sub.total.max(1) as f64 * 100.0;
+                                    let sub_rate = sub.rate();
                                     let sub_bar = rate_tone(sub_rate);
                                     let sub_href = format!(
                                       "/practice?bank={bank}&sub={}",

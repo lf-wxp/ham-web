@@ -24,6 +24,10 @@ pub fn ModernDistBars(
   /// 柱集合；柱序即左右顺序。
   #[prop(into)]
   bars: Signal<Vec<DistBar>>,
+  /// 可选的均值线（0–100，与柱同一条百分比轴）：设计板「最近 7 天」那条虚线。
+  /// 只画一条 1px 虚线，不参与布局，也不影响柱宽的归一。
+  #[prop(optional, into)]
+  mean: Option<Signal<f64>>,
 ) -> impl IntoView {
   let has_labels = Memo::new(move |_| bars.with(|bs| bs.iter().any(|b| b.label.is_some())));
   let has_values = Memo::new(move |_| bars.with(|bs| bs.iter().any(|b| b.value_text.is_some())));
@@ -67,6 +71,17 @@ pub fn ModernDistBars(
             view! { <i style=move || format!("height: {:.1}%", clamp(bar.value.get()))></i> }
           })
           .collect_view()
+      }}
+      {move || {
+        mean
+          .map(|mean| {
+            view! {
+              <span
+                class="md-dist-mean"
+                style=move || format!("bottom: {:.1}%", clamp(mean.get()))
+              ></span>
+            }
+          })
       }}
     </div>
     {move || {

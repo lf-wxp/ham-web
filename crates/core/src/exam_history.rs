@@ -42,6 +42,52 @@ impl ExamRecord {
   pub fn bank(&self) -> Option<Bank> {
     self.bank.parse().ok()
   }
+
+  /// 是否达到所属题库的合格线；题库无法解析的旧记录不算通过。
+  ///
+  /// 所有「通过」判定（读数、成就、备考计划）都走这里，避免未知题库在各处被兜底成不同的默认题库。
+  #[must_use]
+  pub fn is_pass(&self) -> bool {
+    self
+      .bank()
+      .is_some_and(|b| self.correct >= ExamRule::of(b).pass)
+  }
+
+  /// 是否满分（题库可解析、题数大于 0、全部答对）。
+  #[must_use]
+  pub fn is_perfect(&self) -> bool {
+    self.bank().is_some() && self.total > 0 && self.correct == self.total
+  }
+}
+
+/// 全部常规模拟考的计数与及格数（学习统计的「模拟考 / PASS」读数）。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ExamSummary {
+  /// 常规（非薄弱组卷）考试次数。
+  pub count: usize,
+  /// 其中达到合格线的次数。
+  pub passed: usize,
+  /// 是否有过满分的常规考试。
+  pub perfect: bool,
+}
+
+/// 参与「读数 / 通过率 / 列表」的常规模拟考：薄弱组卷不计入，题库无法解析的旧记录跳过。
+///
+/// 汇总与明细列表都从这里取，避免列表里出现一行汇总数不到的记录。
+pub fn regular(history: &[ExamRecord]) -> impl Iterator<Item = &ExamRecord> {
+  history.iter().filter(|r| !r.weak && r.bank().is_some())
+}
+
+/// 统计全部常规模拟考（口径见 [`regular`]）。
+#[must_use]
+pub fn summarize(history: &[ExamRecord]) -> ExamSummary {
+  let mut out = ExamSummary::default();
+  for r in regular(history) {
+    out.count += 1;
+    out.passed += usize::from(r.is_pass());
+    out.perfect |= r.is_perfect();
+  }
+  out
 }
 
 /// 备考状态。
@@ -162,6 +208,48 @@ mod tests {
     let back: ExamRecord =
       serde_json::from_str(&serde_json::to_string(&weak).expect("serialize")).expect("parse");
     assert!(back.weak);
+  }
+
+  #[test]
+  fn summarize_counts_only_regular_exams_that_pass() {
+    let pass = ExamRule::of(Bank::A).pass;
+    let mut weak = rec("A", pass + 5, 4);
+    weak.weak = true;
+    let history = vec![
+      rec("A", pass - 1, 1),
+      rec("A", pass, 2),
+      weak,
+      ExamRecord {
+        bank: "Z".into(),
+        correct: 40,
+        total: 40,
+        timestamp: 3,
+        weak: false,
+      },
+    ];
+    let s = summarize(&history);
+    assert_eq!((s.count, s.passed), (2, 1), "薄弱组卷与未知题库都不计入");
+    assert!(!s.perfect, "满分的薄弱组卷与未知题库不算满分");
+    let mut full = history;
+    full.push(rec("B", ExamRule::of(Bank::B).total, 5));
+    assert!(summarize(&full).perfect);
+  }
+
+  #[test]
+  fn regular_skips_weak_and_unknown_bank() {
+    let mut weak = rec("A", 30, 2);
+    weak.weak = true;
+    let unknown = ExamRecord {
+      bank: "Z".into(),
+      correct: 1,
+      total: 2,
+      timestamp: 3,
+      weak: false,
+    };
+    let history = vec![rec("B", 30, 1), weak, unknown];
+    let got: Vec<i64> = regular(&history).map(|r| r.timestamp).collect();
+    assert_eq!(got, [1]);
+    assert_eq!(regular(&history).count(), summarize(&history).count);
   }
 
   #[test]

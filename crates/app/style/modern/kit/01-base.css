@@ -2372,6 +2372,8 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   }
 
   .md-dist-bars {
+    /* 均值线要落在柱体区域上，绝对定位以这一块为包含块。 */
+    position: relative;
     display: flex;
     align-items: flex-end;
     gap: var(--md-dist-gap);
@@ -2384,6 +2386,14 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     min-width: 0;
     border-top: 1px solid var(--md-green);
     background: linear-gradient(to top, var(--md-bar-bottom), var(--md-bar-top));
+  }
+
+  /* 均值线（`ModernDistBars` 的 `mean`）：横跨柱体区域，压在柱上但不吃指针事件。 */
+  .md-dist-mean {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px dashed var(--md-border-strong);
+    pointer-events: none;
   }
 
   .md-dist-labels {
@@ -2743,5 +2753,243 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
     color: var(--md-fg-muted);
+  }
+}
+
+/* ============================================================
+   每日活动热力图（`ModernDayHeatmap`，学习统计近 13 周）
+   ------------------------------------------------------------
+   与 `.md-heat-strip` 的分工：那个是「列 = 一天、列高 = 强度」的瀑布；
+   这里是 GitHub 式日历（行 = 星期、列 = 周），用来承载「现有页面的 13 周范围」。
+   五档颜色沿用瀑布的 `--md-lit-*` 与橙 / 红，图例直接复用 `.md-wf-legend`。
+   ============================================================ */
+@layer components {
+  .md-dayheat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-dayheat-row {
+    display: grid;
+    grid-template-columns: var(--md-space-6) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-dayheat-wd {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    text-align: end;
+    color: var(--md-fg-muted);
+  }
+
+  /* 列数由组件以内联 `--md-dayheat-weeks` 给出：13 周固定，但组件本身不写死周数。 */
+  .md-dayheat-cells {
+    display: grid;
+    grid-template-columns: repeat(var(--md-dayheat-weeks, 13), minmax(0, 1fr));
+    gap: var(--md-space-0-5);
+  }
+
+  .md-dayheat-cell {
+    height: var(--md-space-4);
+    min-width: 0;
+    /* 格高 16px，阶梯里的 `xs`（4px）刚好；不要套用瀑布那个 9px 小格的 1px 例外。 */
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dayheat-cell[data-level="1"] {
+    background-color: var(--md-lit-1);
+  }
+
+  .md-dayheat-cell[data-level="2"] {
+    background-color: var(--md-lit-2);
+  }
+
+  .md-dayheat-cell[data-level="3"] {
+    background-color: var(--md-lit-3);
+  }
+
+  .md-dayheat-cell[data-level="4"] {
+    background-color: var(--md-orange);
+  }
+
+  .md-dayheat-cell[data-level="5"] {
+    background-color: var(--md-danger);
+  }
+
+  /* 未来的日子：留白（融入面板底）+ 虚线描边。面板底与 0 题格的 `surface-2` 在暗色下只差
+     一档亮度，单靠留白区分不出「还没到」和「到了但 0 题」，虚线把语义补上。 */
+  .md-dayheat-cell[data-empty="true"] {
+    background-color: transparent;
+    border: 1px dashed var(--md-border);
+  }
+
+  .md-dayheat-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-inline-start: calc(var(--md-space-6) + var(--md-space-2));
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-fg-muted);
+  }
+}
+
+/* ============================================================
+   QSL 读数卡（`ModernQslCard`，设计板 `F.qsl`）
+   ------------------------------------------------------------
+   三行小卡：拱形标记 + 呼号 / 成就代号 + 日期 · 说明。学习统计的成就墙与
+   通联日志的奖状墙共用；已达成只换金色描边，不铺底色、不加角标。
+   ============================================================ */
+@layer components {
+  .md-qsl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2-5);
+  }
+
+  @media (min-width: 640px) {
+    .md-qsl-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .md-qsl-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-2-5) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-qsl-card[data-earned="true"] {
+    border-color: var(--md-gold);
+  }
+
+  .md-qsl-mark {
+    position: relative;
+    height: var(--md-space-6);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 拱形只做一枚「这是 QSL 卡」的记号：与设计板 `.s9-qsl-mark:before` 同形。 */
+  .md-qsl-mark::before {
+    content: '';
+    position: absolute;
+    inset-inline: 10%;
+    top: var(--md-space-1-5);
+    height: var(--md-space-3);
+    border: 1px solid var(--md-border-strong);
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0;
+  }
+
+  /* 成就代号取自成就 id（如 `STREAK-30`），窄列放不下时省略，不撑破三列栅格。 */
+  .md-qsl-call {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+    letter-spacing: 0.06em;
+    color: var(--md-fg);
+  }
+
+  .md-qsl-meta {
+    line-height: 1.4;
+  }
+}
+
+/* ============================================================
+   带动作的百分比量条行（学习统计的薄弱知识点）
+   ------------------------------------------------------------
+   与 `.md-meter-row` 的区别：右侧多一枚「练」链接。窄屏放不下
+   「名称 96–140 / 条 / 读数 / 动作」四列，所以窄屏排成三行
+   （名称 + 读数 / 条 / 动作），≥640 恢复一行四列。
+   ============================================================ */
+@layer components {
+  /* 名称列宽只在这里定一次：行内的网格与下面的细分考点缩进共用它。 */
+  .md-meter-action-group {
+    --md-meter-action-name: 8rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-meter-action {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-meter-action-name {
+    grid-column: 1;
+    grid-row: 1;
+    line-height: 1.4;
+  }
+
+  .md-meter-action-rate {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--md-fg-muted);
+  }
+
+  .md-meter-action-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .md-meter-action-go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* 细分考点：窄屏顶格换行，≥640 缩进到量条那一列起点（名称列 + 列间距）。 */
+  .md-meter-action-subs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-3);
+  }
+
+  @media (min-width: 640px) {
+    .md-meter-action {
+      grid-template-columns: var(--md-meter-action-name) minmax(0, 1fr) 3rem auto;
+    }
+
+    .md-meter-action-subs {
+      padding-inline-start: calc(var(--md-meter-action-name) + var(--md-space-2));
+    }
+
+    .md-meter-action-name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-meter-action-bar {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .md-meter-action-rate {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .md-meter-action-go {
+      grid-column: 4;
+      grid-row: 1;
+    }
   }
 }

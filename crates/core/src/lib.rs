@@ -56,6 +56,7 @@ pub mod callsign_insight;
 pub mod card_review;
 pub mod cat;
 pub mod categories;
+pub mod category_stats;
 pub mod changelog;
 pub mod cheat_sheet;
 pub mod checkin;
