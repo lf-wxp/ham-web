@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **715** 个类，分 166 组。
+共 **718** 个类，分 167 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -27,6 +27,7 @@
 | `md-bullet` | `md-bullet-dot`(1) |
 | `md-bullets` | `md-bullets`(2) |
 | `md-chart` | `md-chart-pair`(2) |
+| `md-cols` | `md-cols-7-5`(2) |
 | `md-cal` | `md-cal`(1) · `md-cal-cell`(8) · `md-cal-grid`(1) · `md-cal-legend`(1) · `md-cal-scroll`(2) · `md-cal-week`(1) |
 | `md-card` | `md-card-link`(4) · `md-card-title`(1) · `md-card-meta`(2) |
 | `md-cell` | `md-cell`(2) · `md-cell-answered`(3) · `md-cell-current`(1) · `md-cell-flag`(1) · `md-cell-flagged`(2) · `md-cell-grid`(3) · `md-cell-locked`(1) · `md-cell-right`(1) · `md-cell-wrong`(1) |
@@ -48,7 +49,7 @@
 | `md-dial` | `md-dial`(2) · `md-dial-arc`(2) · `md-dial-needle`(3) · `md-dial-tick`(4) |
 | `md-dialog` | `md-dialog-close`(3) · `md-dialog-desc`(1) · `md-dialog-foot`(2) · `md-dialog-head`(2) · `md-dialog-panel`(1) · `md-dialog-title`(1) · `md-dialog-veil`(1) |
 | `md-display` | `md-display`(3) |
-| `md-dist` | `md-dist-bars`(2) · `md-dist-count`(1) · `md-dist-labels`(1) · `md-dist-name`(1) · `md-dist-row`(3) · `md-dist-rows`(1) |
+| `md-dist` | `md-dist-bars`(2) · `md-dist-count`(1) · `md-dist-labels`(1) · `md-dist-name`(1) · `md-dist-row`(3) · `md-dist-rows`(1) · `md-dist-value`(1) · `md-dist-values`(1) |
 | `md-dock` | `md-dock`(7) · `md-dock-item`(5) |
 | `md-dot` | `md-dot`(1) · `md-dot-answered`(1) · `md-dot-badge`(1) · `md-dot-current`(1) · `md-dot-flag`(1) · `md-dot-right`(1) · `md-dot-wrong`(1) |
 | `md-drawer` | `md-drawer-fab`(5) |

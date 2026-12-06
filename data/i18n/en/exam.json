@@ -537,5 +537,25 @@
   "exam.leave-exam-title": "Leave the exam?",
   "exam.leave-exam-confirm": "Confirm leave",
   "exam.leave-exam-desc": "The exam is still running; the timer keeps going. Your answers are saved, so you can resume where you left off.",
-  "exam.leave-exam-desc-unsaved": "This custom paper is not saved; leaving means starting a new one. The timer keeps going."
+  "exam.leave-exam-desc-unsaved": "This custom paper is not saved; leaving means starting a new one. The timer keeps going.",
+  "exam.card-panel": "Flash card / FLIP",
+  "exam.card-front-label": "Front / Prompt",
+  "exam.card-back-label": "Back / Meaning",
+  "exam.flip-for-definition": "Flip to see the meaning",
+  "exam.hide-definition": "Hide the meaning",
+  "exam.mastery-panel": "Mastery / S-METER",
+  "exam.current-deck": "Current deck",
+  "exam.mastery-note": "The reading is the average S level across every card in this deck (unseen count as S0); S9 means all cards are mature (interval ≥ 21 days).",
+  "exam.queue-panel": "Filter & queue distribution",
+  "exam.queue-panel-kicker": "ADAPTIVE",
+  "exam.weak-filter-note": "When on, only cards below S5 stay in the round; new cards start at S0 and are never filtered out.",
+  "exam.deck-badge": "DECK · {}",
+  "exam.queue-count": "{} in queue",
+  "exam.queue-remaining": "{} left this round",
+  "exam.new-cards-left": "{} new left today",
+  "exam.mastery-kicker": "PASS S9",
+  "exam.queue-levels": {
+    "one": "Queue S levels · {} card",
+    "other": "Queue S levels · {} cards"
+  }
 }

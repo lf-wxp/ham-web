@@ -300,4 +300,19 @@ test.describe("现代风断点", () => {
     });
     expect(shown, "390 是主流手机宽度，品牌名不该消失").toBe(true);
   });
+
+  // 知识卡片的 7fr / 5fr 双栏（`.md-cols-7-5`）：900 起并排，899 回到单列。
+  test("900 / 899px：知识卡片主辅双栏的分界", async ({ page }) => {
+    await seed(page);
+    await open(page, "/cards?deck=phonetic");
+    await page.setViewportSize({ width: 900, height: 900 });
+    await waitSettled(page);
+    expect(await gridColumns(page, ".md-cols-7-5"), "900 应是两栏").toBe(2);
+    await page.setViewportSize({ width: 899, height: 900 });
+    await waitSettled(page);
+    expect(await gridColumns(page, ".md-cols-7-5"), "899 应回到单列").toBe(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(1);
+  });
 });

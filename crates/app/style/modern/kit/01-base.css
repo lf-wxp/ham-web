@@ -2364,10 +2364,17 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     color: var(--md-fg-muted);
   }
 
+  /* 柱 / 柱顶读数 / 对齐模式的标签三行共用同一个列间隙，改一处三行一起动。 */
+  .md-dist-bars,
+  .md-dist-values,
+  .md-dist-labels {
+    --md-dist-gap: 5px;
+  }
+
   .md-dist-bars {
     display: flex;
     align-items: flex-end;
-    gap: 5px;
+    gap: var(--md-dist-gap);
     /* 设计板 `.s9-bars` 的柱高：96px。柱高表达占比，不随卡片高度伸缩。 */
     height: 96px;
   }
@@ -2384,6 +2391,19 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     justify-content: space-between;
     gap: var(--md-space-2);
     margin-top: var(--md-space-2);
+  }
+
+  /* 直方图模式（有柱顶读数，如队列 S 级分布）：标签与柱同列宽、同间隙、居中，
+     与柱顶读数、柱体三行上下对齐；不再用两端对齐，否则 10 根柱在两端会错位几个像素。 */
+  .md-dist-labels[data-aligned] {
+    justify-content: normal;
+    gap: var(--md-dist-gap);
+  }
+
+  .md-dist-labels[data-aligned] > * {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
   }
 }
 
@@ -2669,5 +2689,59 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-page-head-badge {
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* ============================================================
+   主辅双栏（设计板 `s9-cols` 的 7fr / 5fr）
+   ------------------------------------------------------------
+   知识卡片的「翻卡 + 评级」在左、「掌握度 + 滤波队列」在右：
+   左栏要放下 42px 的卡面，右栏只是补充读数，所以不是等分。
+   ≥900（平板与桌面的分界）并排，窄屏按阅读顺序单列。
+   ============================================================ */
+@layer components {
+  .md-cols-7-5 {
+    display: grid;
+    /* `minmax(0, …)`：卡面 `break-words` 的长术语不许把轨道撑破。 */
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+  }
+
+  .md-cols-7-5 > * {
+    min-width: 0;
+  }
+
+  @media (width < 900px) {
+    .md-cols-7-5 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* ============================================================
+   分布柱图的柱顶读数（`.md-dist-values` / `.md-dist-value`）
+   ------------------------------------------------------------
+   只给「一根柱一个计数」的直方图用（知识卡片的队列 S 级分布）：
+   柱高表达相对多少，柱顶的等宽数字给出绝对量。与柱同列宽、同间隙，
+   空柱也占位，读数与柱一一对齐。
+   ============================================================ */
+@layer components {
+  .md-dist-values {
+    display: flex;
+    gap: var(--md-dist-gap);
+    margin-bottom: var(--md-space-1);
+  }
+
+  .md-dist-value {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--md-font-mono);
+    /* 最小的一档（英文 10px、中文随 `[lang^="zh"]` 抬到 12px），不写死像素。 */
+    font-size: var(--md-text-3xs);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-fg-muted);
   }
 }

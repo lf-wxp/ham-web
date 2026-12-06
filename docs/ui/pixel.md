@@ -1089,7 +1089,7 @@ label 的 `has-[:focus-visible]:ring-2` 显示。**页面里不要再手写拖�
 | 类别 | 例子 | 为什么不迁 |
 |---|---|---|
 | 多选 / 带对错态的答题选项 | `mistakes/*` 的选项、`components/topic_quiz/quiz_question.rs` | 多选 + 判分后的对错配色，单选款的 `QuizOption` 表达不了 |
-| 卡片点击区、热图格、地图区域 | `pages/cards.rs` 卡片、`morse_card` / `phonetic_card`、`muf` 热图格、`zone_map` 地图 | 点的是「内容」不是按钮，`Button` 的尺寸与视觉都表达不了 |
+| 卡片点击区、热图格、地图区域 | `pages/cards/` 卡片、`morse_card` / `phonetic_card`、`muf` 热图格、`zone_map` 地图 | 点的是「内容」不是按钮，`Button` 的尺寸与视觉都表达不了 |
 | morse 大圆键 | `pages/morse/morse_key.rs` 的 `MorseKey`（`koch_trainer` / `morse_trainer` 的试听键、`send_trainer` 的长按发报键共用） | 要 `pointerdown` / `pointerup` / `pointerleave` 一组事件，`Button` 没有这条通道。外观是 `pxl-btn pxl-btn-primary`，「播放中 / 按住中」由 `data-state="active"` 驱动按下态，不做缩放（原先的 `animate-ping` 扩散圈也是缩放，已换成内框逐帧闪烁） |
 | 二级子分类项 | `pages/browse/browse_page.rs` 的 `ml-4` 缩进项 | 刻意更轻的选中态（`bg-accent`，不是主色填充），与一级项的重量分级 |
 | 导航胶囊 / 快捷入口 | `pages/tools/tools_page.rs` 的工具条、`mistakes` 的薄弱分类 | 是「跳到某处」，没有选中态 |

@@ -29,7 +29,8 @@ pub fn SMeter(
   pass_label: Signal<String>,
 ) -> impl IntoView {
   // 与刻度同一步长：S1 在 -90°（左水平），每格 18°，S9 = +54°，S11 = +90°。
-  // 没有读数时停在 S1 并显示破折号。
+  // 没有读数时停在 S1 并显示破折号；真实读数 S0（知识卡片的整组平均）在表盘上没有落针位，
+  // 指针同样停在 S1（最低刻度），读数文字仍是 S0 —— 只有 S0 这一档文字与指针错开一档。
   let angle = move || {
     let v = units.get().map_or(1, |u| u.clamp(1, TICKS));
     -90.0 + f64::from(v - 1) * TICK_STEP

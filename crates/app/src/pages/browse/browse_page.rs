@@ -450,12 +450,14 @@ pub fn BrowsePage() -> impl IntoView {
         label: Some(
           Signal::derive(move || format!("{} · {}", t("exam.single"), single_total.get())).into(),
         ),
+        value_text: None,
       },
       crate::kit_modern::DistBar {
         value: Signal::derive(move || multi_count.get() as f64 / type_max.get() as f64 * 100.0),
         label: Some(
           Signal::derive(move || format!("{} · {}", t("exam.multiple"), multi_count.get())).into(),
         ),
+        value_text: None,
       },
     ]);
 

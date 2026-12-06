@@ -586,6 +586,13 @@ test.describe("触屏触控目标", () => {
           ) {
             if (r.width >= 24 && r.height >= 24) continue;
           }
+          // `.md-switch` 是 48×26 的 `<button role="switch">`：命中区由 `.md-switch::after`
+          // 在边框外补到 44（`10-narrow.css`），所以量伪元素而不是放宽按钮档 ——
+          // 伪元素没了或缩水，这里仍会红。
+          if (el.matches(".md-switch")) {
+            const after = getComputedStyle(el, "::after");
+            if (parseFloat(after.width) >= 44 && parseFloat(after.height) >= 44) continue;
+          }
           if (r.width >= 44 && r.height >= 44) continue;
           // 首页首行的 BAND 控件刻意保持 30px，命中区由伪元素补到 44：
           // 专门的用例「首页 BAND 行的命中区」用 `elementFromPoint` 验。

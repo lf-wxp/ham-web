@@ -1,137 +1,27 @@
-//! 知识卡片：Q 简语、通联缩语、字母解释法、莫尔斯电码与术语的间隔复习。
+//! 知识卡片页：页头 + 卡组胶囊 + 翻卡 / 评级 / 掌握度 / 队列。
+//!
+//! 现代风按设计板 `docs/design/s9/src/pages/review.js` 的两栏布局落地；
+//! 像素风保留旧版单列布局。
 
-use ham_web_core::card_review::{Deck, Grade, Schedule};
-use ham_web_core::glossary::GlossaryEntry;
-use ham_web_core::morse::{DIGITS, LETTERS};
-use ham_web_core::phonetic::PHONETIC;
+use ham_web_core::card_review::{Deck, DeckReading, Grade};
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
 use wasm_bindgen::JsCast;
 
-use crate::components::common::Skeleton;
-use crate::components::common::{PageContainer, PageHeader};
-use crate::data;
+use crate::components::common::{EmptyState, PageContainer, PageHeader, Skeleton};
 use crate::gesture::{Swipe, swipe_handlers};
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::ModernPageHead;
 use crate::morse_audio::play_morse;
-use crate::pages::SLANG_CATEGORY;
-use crate::speech::speak_en;
-use crate::ui::Tooltip;
-use crate::ui::{Button, Chip, ChipGroup, ChipToggle, Size, Variant};
-use crate::util::{local_today, now_ms, set_title, storage};
+use crate::ui::{Badge, BadgeTone, Button, Chip, ChipGroup, ChipToggle, Size, Tooltip, Variant};
+use crate::util::{local_today, now_ms, set_title};
 
-const KEY: &str = "card-review";
-/// 莫尔斯卡片试听速度。
-const MORSE_WPM: f64 = 18.0;
-
-pub fn load_schedule() -> Schedule {
-  storage::get_json(KEY).unwrap_or_default()
-}
-
-fn save_schedule(s: &Schedule) {
-  storage::set_json(KEY, s);
-}
-
-/// 一张卡片的正反面。
-#[derive(Clone, PartialEq)]
-struct Card {
-  id: String,
-  front: String,
-  /// 正面的提示（如英文全称）。
-  hint: Option<String>,
-  back: String,
-  detail: Option<String>,
-  morse: Option<&'static str>,
-  speak: Option<String>,
-}
-
-fn is_qcode(e: &GlossaryEntry) -> bool {
-  let t = e.term.as_str();
-  t.len() == 3 && t.starts_with('Q') && t.is_ascii()
-}
-
-fn glossary_card(deck: Deck, e: &GlossaryEntry) -> Card {
-  let front = match e.abbr.as_deref() {
-    Some(a) if a != e.term => format!("{}（{a}）", e.term),
-    _ => e.term.clone(),
-  };
-  Card {
-    id: deck.card_id(&e.term),
-    front,
-    hint: None,
-    back: e.desc.clone(),
-    detail: e.en.clone(),
-    morse: None,
-    speak: None,
-  }
-}
-
-async fn load_cards(deck: Deck) -> Vec<Card> {
-  match deck {
-    Deck::Phonetic => PHONETIC
-      .iter()
-      .map(|p| Card {
-        id: deck.card_id(p.letter),
-        front: p.letter.to_owned(),
-        hint: None,
-        back: p.word.to_owned(),
-        detail: Some(p.pronunciation.to_owned()),
-        morse: None,
-        speak: Some(p.word.to_owned()),
-      })
-      .collect(),
-    Deck::Morse => LETTERS
-      .iter()
-      .chain(DIGITS)
-      .map(|m| Card {
-        id: deck.card_id(m.ch),
-        front: m.ch.to_owned(),
-        hint: Some(t("exam.think-about-its-dots")),
-        back: m
-          .code
-          .chars()
-          .map(|c| if c == '.' { "•" } else { "—" })
-          .collect::<Vec<_>>()
-          .join(" "),
-        detail: None,
-        morse: Some(m.code),
-        speak: None,
-      })
-      .collect(),
-    Deck::QCode | Deck::Abbrev | Deck::Glossary => {
-      let g = data::load_glossary().await;
-      g.entries()
-        .iter()
-        .filter(|e| e.common)
-        .filter(|e| {
-          let slang = e.category_key() == SLANG_CATEGORY;
-          match deck {
-            Deck::QCode => slang && is_qcode(e),
-            Deck::Abbrev => slang && e.term.is_ascii() && !is_qcode(e),
-            _ => !slang,
-          }
-        })
-        .map(|e| glossary_card(deck, e))
-        .collect()
-    }
-  }
-}
-
-fn days_label(days: f64) -> String {
-  if days <= 0.0 {
-    t("exam.come-back-in-10")
-  } else if days < 1.5 {
-    t("exam.review-tomorrow")
-  } else {
-    tp(
-      "common.review-again-in-days",
-      days,
-      &[&format!("{days:.0}")],
-    )
-  }
-}
+use super::flip_card::FlipCard;
+use super::mastery_panel::MasteryPanel;
+use super::queue_panel::QueuePanel;
+use super::{Card, DeckStats, MORSE_WPM, load_cards, load_schedule, save_schedule};
 
 fn typing_in_field(e: &web_sys::KeyboardEvent) -> bool {
   e.target()
@@ -147,6 +37,7 @@ pub fn CardsPage() -> impl IntoView {
   set_title("shell.study-cards");
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();
+  let modern = crate::kit::is_modern_at_mount();
   let query = use_query_map();
   let schedule = RwSignal::new(load_schedule());
   let initial = query
@@ -168,12 +59,17 @@ pub fn CardsPage() -> impl IntoView {
   let revealed = RwSignal::new(false);
   let feedback = RwSignal::new(None::<String>);
   let reviewed = RwSignal::new(0usize);
+  // 评级后下一张卡面接过焦点（评级按钮随 `revealed=false` 变禁用，焦点会掉回 `body`）。
+  let refocus = RwSignal::new(false);
 
   Effect::new(move |_| {
     let d = deck.get();
     let weak = weak_only.get();
+    // 队列与卡片一起清空：加载期间读数面板看到的是「空」，不是上一个卡组的残影。
     cards.set(None);
+    queue.set(Vec::new());
     feedback.set(None);
+    refocus.set(false);
     spawn_local(async move {
       let list = load_cards(d).await;
       if deck.get_untracked() != d {
@@ -198,6 +94,7 @@ pub fn CardsPage() -> impl IntoView {
     cards.with(|c| c.as_ref()?.iter().find(|c| c.id == id).cloned())
   });
 
+  // 只翻开、不收回：键盘 / 滑动 / 像素风卡面都走它（原先就是幂等的）。
   let reveal = move || {
     if current.get_untracked().is_none() || revealed.get_untracked() {
       return;
@@ -205,6 +102,14 @@ pub fn CardsPage() -> impl IntoView {
     revealed.set(true);
     if let Some(code) = current.get_untracked().and_then(|c| c.morse) {
       play_morse(code, MORSE_WPM);
+    }
+  };
+  // 开关：只有现代风的卡面按钮与「翻卡 / 收起释义」按钮用，已翻开时再点一次收回去。
+  let flip = move || {
+    if revealed.get_untracked() {
+      revealed.set(false);
+    } else {
+      reveal();
     }
   };
 
@@ -224,8 +129,9 @@ pub fn CardsPage() -> impl IntoView {
     if g == Grade::Again {
       queue.update(|q| q.push(card.id.clone()));
     }
-    feedback.set(Some(days_label(days)));
+    feedback.set(Some(super::days_label(days)));
     reviewed.update(|n| *n += 1);
+    refocus.set(modern);
     revealed.set(false);
     pos.update(|p| *p += 1);
   };
@@ -265,12 +171,19 @@ pub fn CardsPage() -> impl IntoView {
     let due = move || schedule.with(|s| s.due_by_deck(now_ms()).get(&d).copied().unwrap_or(0));
     let label = view! {
       {move || crate::data::core_text_tracked(d.label())}
-      {move || (due() > 0).then(|| view! {
-        <span class="bg-gold/20 px-1.5 tabular-nums text-gold-text">{due()}</span>
+      {move || (due() > 0).then(|| {
+        if modern {
+          view! { <span class="md-chip-count">{due()}</span> }.into_any()
+        } else {
+          view! {
+            <span class="bg-gold/20 px-1.5 tabular-nums text-gold-text">{due()}</span>
+          }
+            .into_any()
+        }
       })}
     }
     .into_any();
-    view! { <Chip value=d.label().to_owned()>{label}</Chip> }
+    view! { <Chip value=d.label().to_owned()>{label}</Chip> }.into_any()
   };
 
   let progress = move || {
@@ -329,6 +242,227 @@ pub fn CardsPage() -> impl IntoView {
     })
   };
 
+  // ---------- 现代风：设计板 review 板 ----------
+  if modern {
+    // 卡组读数：统计口径在 `ham_web_core::card_review::Schedule::deck_reading`（带单测），
+    // 这里只订阅。拆成两层：评级只改 `pos` 时，遍历整个卡组的那一层不重算。
+    let reading = Memo::new(move |_| {
+      schedule.with(|s| {
+        cards.with(|list| {
+          queue.with(|q| match list {
+            Some(list) => s.deck_reading(list.iter().map(|c| c.id.as_str()), q),
+            None => DeckReading::default(),
+          })
+        })
+      })
+    });
+    let stats = Memo::new(move |_| {
+      let r = reading.get();
+      DeckStats {
+        learned: r.learned,
+        mature: r.mature,
+        total: r.total,
+        queue: queue.with(Vec::len),
+        remaining: queue.with(|q| q.len().saturating_sub(pos.get())),
+        new_left: schedule.with(|s| s.new_left(deck.get(), &local_today())),
+        avg_units: r.avg_units,
+        queue_levels: r.queue_levels,
+      }
+    });
+
+    let position = move || {
+      if current.with(Option::is_some) {
+        tf(
+          "common.card",
+          &[
+            &(pos.get() + 1).to_string(),
+            &queue.with(Vec::len).to_string(),
+          ],
+        )
+      } else {
+        String::new()
+      }
+    };
+
+    let card_body = move || {
+      if cards.with(Option::is_none) {
+        return view! {
+          <div class="flex min-h-[180px] flex-col items-center justify-center gap-4 p-3.5">
+            <span class="sr-only" role="status">{move || t("exam.loading-cards")}</span>
+            <Skeleton class="h-3 w-20" />
+            <Skeleton class="h-8 w-2/3" />
+            <Skeleton class="h-3 w-1/3" />
+          </div>
+        }
+        .into_any();
+      }
+      let Some(card) = current.get() else {
+        let other: Vec<(Deck, usize)> = schedule.with(|s| {
+          s.due_by_deck(now_ms())
+            .into_iter()
+            .filter(|&(d, n)| d != deck.get_untracked() && n > 0)
+            .collect()
+        });
+        let title = Signal::derive(move || {
+          if weak_only.get() {
+            t("learning.no-weak-cards")
+          } else {
+            tf("common.today-s-cards-are", &[deck.get().label()])
+          }
+        });
+        let weak = weak_only.get();
+        let description = Signal::derive(move || {
+          if reviewed.get() > 0 {
+            tp(
+              "common.reviewed-cards-this-round",
+              reviewed.get(),
+              &[&reviewed.get().to_string()],
+            )
+          } else {
+            t("exam.due-cards-and-new")
+          }
+        });
+        let actions = other
+          .into_iter()
+          .map(|(d, n)| {
+            view! {
+              <Button
+                variant=Variant::Outline
+                size=Size::Sm
+                on_click=Callback::new(move |_| deck.set(d))
+              >
+                {tf("common.review-with-count", &[d.label(), &n.to_string()])}
+              </Button>
+            }
+          })
+          .collect_view();
+        // 与像素风一致：「只看薄弱卡」打开时没有「到期的卡片和新卡…」这句解释（它在说另一件事）。
+        let empty = if weak {
+          view! { <EmptyState plain=true title=title /> }.into_any()
+        } else {
+          view! { <EmptyState plain=true title=title description=description /> }.into_any()
+        };
+        return view! {
+          <div class="flex min-h-[180px] flex-col justify-center gap-3 p-3.5">
+            {empty}
+            <div class="flex flex-wrap justify-center gap-2">{actions}</div>
+          </div>
+        }
+        .into_any();
+      };
+      // FlipCard 在动态闭包里渲染：换卡时整个视图重建、组件重新挂载。卡面内容的克隆
+      // （front/back）与 `refocus` 焦点接力都依赖这条不变量；不要把它提到静态位置
+      // 或加 `key` 持久化，否则两处都会静默失效。
+      view! {
+        <FlipCard
+          card=card
+          revealed=revealed
+          on_flip=Callback::new(move |_| flip())
+          refocus=refocus
+        />
+      }
+      .into_any()
+    };
+
+    let status = move || {
+      feedback
+        .get()
+        .unwrap_or_else(|| t("exam.after-flipping-swipe-right"))
+    };
+    let grade_disabled = Signal::derive(move || !revealed.get());
+
+    let deck_badge = ViewFn::from(move || {
+      view! {
+        <Badge tone=BadgeTone::Blue>
+          {move || tf("exam.deck-badge", &[&deck.get().param().to_uppercase()])}
+        </Badge>
+      }
+    });
+
+    return view! {
+      <div class="md-root">
+        <div class="md-page">
+          <ModernPageHead
+            title=Signal::derive(move || t("shell.study-cards"))
+            subtitle=Signal::derive(move || t("exam.reviews-follow-a-forgetting"))
+            badge=deck_badge
+          />
+          <div class="flex flex-col gap-4">
+            <ChipGroup
+              value=Signal::derive(move || deck.get().label().to_owned())
+              on_change=Callback::new(move |v: String| {
+                if let Some(d) = Deck::ALL.into_iter().find(|d| d.label() == v) {
+                  deck.set(d);
+                }
+              })
+              aria_label=Signal::derive(move || t("exam.deck"))
+              class="gap-1.5"
+            >
+              {Deck::ALL.into_iter().map(chip).collect_view()}
+            </ChipGroup>
+            <div class="md-cols-7-5">
+              // 触屏滑动（翻面后右滑「记得」、左滑「忘了」）绑在整根左栏上：与状态行的提示一致。
+              <div
+                class="flex min-w-0 flex-col gap-2.5"
+                on:touchstart=swipe_start
+                on:touchend=swipe_end
+              >
+                <div class="md-panel md-panel-flush md-panel-inset min-h-[250px]">
+                  <div class="md-section-title">
+                    <h2 class="min-w-0">{move || t("exam.card-panel")}</h2>
+                    <span class="md-card-meta md-label">{position}</span>
+                  </div>
+                  {card_body}
+                </div>
+                <div class="md-panel md-panel-flush">
+                  <div class="flex flex-col gap-2 p-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <Button
+                        variant=Variant::Outline
+                        size=Size::Sm
+                        disabled=grade_disabled
+                        on_click=Callback::new(move |_| grade(Grade::Again))
+                      >
+                        {move || t("exam.forgot")}
+                        <kbd class="ml-1 hidden text-xs opacity-60 sm:inline">"1"</kbd>
+                      </Button>
+                      <Button
+                        variant=Variant::Outline
+                        size=Size::Sm
+                        disabled=grade_disabled
+                        on_click=Callback::new(move |_| grade(Grade::Hard))
+                      >
+                        {move || t("exam.unsure")}
+                        <kbd class="ml-1 hidden text-xs opacity-60 sm:inline">"2"</kbd>
+                      </Button>
+                      <Button
+                        variant=Variant::Default
+                        size=Size::Sm
+                        disabled=grade_disabled
+                        tx=true
+                        on_click=Callback::new(move |_| grade(Grade::Good))
+                      >
+                        {move || t("exam.remember-button")}
+                        <kbd class="ml-1 hidden text-xs opacity-70 sm:inline">"3"</kbd>
+                      </Button>
+                    </div>
+                    <p class="md-muted text-xs" role="status">{status}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex min-w-0 flex-col gap-2.5">
+                <MasteryPanel stats=stats />
+                <QueuePanel weak_only=weak_only stats=stats />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+    .into_any();
+  }
+
+  // ---------- 像素风：沿用旧版单列 ----------
   let card_view = move || {
     if cards.with(Option::is_none) {
       // 首屏数据未到时铺骨架卡（轮廓占位，避免 spinner 消失瞬间的高度跳变）。
@@ -415,7 +549,7 @@ pub fn CardsPage() -> impl IntoView {
             <Button
               variant=Variant::Ghost
               size=Size::Sm
-              on_click=Callback::new(move |_| speak_en(&w))
+              on_click=Callback::new(move |_| crate::speech::speak_en(&w))
             >{move || t("exam.read-aloud")}</Button>
           })}
           {morse.map(|code| view! {
@@ -476,11 +610,7 @@ pub fn CardsPage() -> impl IntoView {
           }
         })
         aria_label=Signal::derive(move || t("exam.deck"))
-        class=if crate::kit::is_modern_at_mount() {
-          "md-chip-scroll flex-nowrap overflow-x-auto pb-1"
-        } else {
-          "flex-nowrap overflow-x-auto pb-1"
-        }
+        class="flex-nowrap overflow-x-auto pb-1"
       >
         {Deck::ALL.into_iter().map(chip).collect_view()}
       </ChipGroup>
@@ -498,4 +628,5 @@ pub fn CardsPage() -> impl IntoView {
       </PageContainer>
     </div>
   }
+  .into_any()
 }

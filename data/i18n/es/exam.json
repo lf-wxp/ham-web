@@ -537,5 +537,25 @@
   "exam.leave-exam-title": "¿Salir del examen?",
   "exam.leave-exam-confirm": "Confirmar salida",
   "exam.leave-exam-desc": "El examen sigue en curso y el temporizador no se detiene. Tus respuestas están guardadas y puedes continuar donde lo dejaste.",
-  "exam.leave-exam-desc-unsaved": "Este examen personalizado no se guarda; al salir tendrás que crear otro. El temporizador no se detiene."
+  "exam.leave-exam-desc-unsaved": "Este examen personalizado no se guarda; al salir tendrás que crear otro. El temporizador no se detiene.",
+  "exam.card-panel": "Tarjeta / FLIP",
+  "exam.card-front-label": "Anverso / Enunciado",
+  "exam.card-back-label": "Reverso / Significado",
+  "exam.flip-for-definition": "Voltear para ver el significado",
+  "exam.hide-definition": "Ocultar el significado",
+  "exam.mastery-panel": "Dominio / S-METER",
+  "exam.current-deck": "Mazo actual",
+  "exam.mastery-note": "La lectura es el nivel S medio de todas las tarjetas del mazo (las no vistas cuentan como S0); S9 significa que todas están maduras (intervalo ≥ 21 días).",
+  "exam.queue-panel": "Filtro y distribución de la cola",
+  "exam.queue-panel-kicker": "ADAPTIVE",
+  "exam.weak-filter-note": "Si se activa, solo quedan las tarjetas por debajo de S5; las nuevas empiezan en S0 y nunca se filtran.",
+  "exam.deck-badge": "MAZO · {}",
+  "exam.queue-count": "{} en cola",
+  "exam.queue-remaining": "{} restantes en la ronda",
+  "exam.new-cards-left": "{} nuevas hoy",
+  "exam.mastery-kicker": "PASS S9",
+  "exam.queue-levels": {
+    "one": "Niveles S en cola · {} tarjeta",
+    "other": "Niveles S en cola · {} tarjetas"
+  }
 }

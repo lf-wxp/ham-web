@@ -13,6 +13,9 @@ use crate::ui::TextValue;
 pub struct DistBar {
   pub value: Signal<f64>,
   pub label: Option<TextValue>,
+  /// 柱顶的读数（计数 / 百分比这类绝对量）。`None` 时不画读数行；
+  /// 只要有一根柱给了读数，整行按相同的列宽对齐，空着的位置留空。
+  pub value_text: Option<TextValue>,
 }
 
 /// 纵向迷你柱图。标签行只在有柱声明了 `label` 时渲染。
@@ -23,6 +26,7 @@ pub fn ModernDistBars(
   bars: Signal<Vec<DistBar>>,
 ) -> impl IntoView {
   let has_labels = Memo::new(move |_| bars.with(|bs| bs.iter().any(|b| b.label.is_some())));
+  let has_values = Memo::new(move |_| bars.with(|bs| bs.iter().any(|b| b.value_text.is_some())));
   let clamp = move |v: f64| {
     if v.is_finite() {
       v.clamp(0.0, 100.0)
@@ -31,6 +35,28 @@ pub fn ModernDistBars(
     }
   };
   view! {
+    {move || {
+      has_values
+        .get()
+        .then(|| {
+          view! {
+            <div class="md-dist-values" aria-hidden="true">
+              {bars
+                .get()
+                .iter()
+                .map(|bar| {
+                  let bar = bar.clone();
+                  view! {
+                    <span class="md-dist-value">
+                      {move || bar.value_text.as_ref().map(TextValue::get)}
+                    </span>
+                  }
+                })
+                .collect_view()}
+            </div>
+          }
+        })
+    }}
     <div class="md-dist-bars" aria-hidden="true">
       {move || {
         bars
@@ -48,7 +74,8 @@ pub fn ModernDistBars(
         .get()
         .then(|| {
           view! {
-            <div class="md-dist-labels">
+            // 有柱顶读数时标签按列宽居中对齐（直方图），否则两端对齐（两三根大柱）。
+            <div class="md-dist-labels" data-aligned=move || has_values.get().then_some("")>
               {bars
                 .get()
                 .iter()

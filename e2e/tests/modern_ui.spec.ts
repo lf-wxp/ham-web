@@ -1053,6 +1053,107 @@ for (const width of [390, 1280] as const) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// 知识卡片：设计板 review 板的三块面板（翻卡 / 掌握度 / 滤波与队列）与 7/5 双栏。
+// ---------------------------------------------------------------------------------------------
+test("现代风知识卡片：翻卡面板、S 表、分格进度与滤波开关", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/cards?deck=phonetic");
+  await expect(page.getByRole("heading", { name: "闪卡 / FLIP" })).toBeVisible();
+
+  // 7/5 双栏在桌面并排（窄屏单列另有用例）。
+  const cols = page.locator(".md-cols-7-5");
+  await expect(cols).toBeVisible();
+  expect(
+    await cols.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length),
+  ).toBe(2);
+
+  // 三块面板共用 `md-section-title` 头栏。
+  await expect(page.getByRole("heading", { name: "掌握度 / S-METER" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "滤波与队列分布", exact: true })).toBeVisible();
+
+  // 掌握度是半圆表盘 + 40 格进度，不是像素风的两段色条。
+  await expect(page.getByRole("img", { name: /当前卡组/ })).toBeVisible();
+  const bar = page.getByTestId("card-mastery-bar");
+  await expect(bar).toBeVisible();
+  await expect(bar.locator(".md-bar-cells")).toBeVisible();
+  await expect(bar.locator(".md-bar-cell")).toHaveCount(40);
+
+  // 滤波与队列：画的是本轮队列的真实 S 级分布（10 根柱，柱顶是张数）。
+  // 新卡组本轮 10 张新卡全部记 S0，所以第一根柱的读数是 10、其余为 0
+  // （10 = `core::card_review::NEW_PER_DAY`，改了那个常量这里要跟着改）。
+  const queueChart = page.getByRole("img", { name: /队列 S 级分布/ });
+  await expect(queueChart).toBeVisible();
+  await expect(queueChart.locator(".md-dist-bars i")).toHaveCount(10);
+  await expect(queueChart.locator(".md-dist-value")).toHaveCount(10);
+  await expect(queueChart.locator(".md-dist-value").first()).toHaveText("10");
+  await expect(queueChart.locator(".md-dist-value").nth(1)).toHaveText("0");
+  // 柱体与读数对读屏隐藏，分布要写进图的名字里（只列非空的几档）。
+  await expect(queueChart).toHaveAttribute("aria-label", /S0 10$/);
+  // 直方图的标签与柱顶读数、柱体三行同列宽（对齐模式）：标签行与读数行的列中心逐根对齐。
+  const centers = await page.evaluate(() => {
+    const mid = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    const vals = [...document.querySelectorAll(".md-dist-values .md-dist-value")].map(mid);
+    const labels = [...document.querySelectorAll(".md-dist-labels[data-aligned] > *")].map(mid);
+    return { vals, labels };
+  });
+  expect(centers.labels.length).toBe(10);
+  centers.vals.forEach((v, i) => expect(Math.abs(v - centers.labels[i])).toBeLessThan(1));
+
+  // 滤波是开关（`aria-checked`），不再是像素风的 ChipToggle（`aria-pressed`）。
+  const filter = page.getByRole("switch", { name: "只保留 S5 以下" });
+  await expect(filter).toBeVisible();
+  await expect(filter).toHaveAttribute("aria-checked", "false");
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("button", { name: "翻面查看答案" })).toBeVisible();
+
+  // 翻面：卡面本身是按钮，翻开后出现 22px 的释义与「收起释义」。
+  await page.getByRole("button", { name: "翻面查看答案" }).click();
+  await expect(page.getByTestId("card-back")).toHaveText("Alfa");
+  await expect(page.getByRole("button", { name: "收起释义" })).toBeVisible();
+
+  // 现代风里没有像素卡外壳。
+  await expect(page.locator("main .pxl-card")).toHaveCount(0);
+});
+
+test("现代风知识卡片：评级后分布移动、焦点回到卡面、可收起释义、新卡组切换不留残影", async ({
+  page,
+}) => {
+  await seed(page, "modern");
+  await page.goto("/cards?deck=phonetic");
+  const queueChart = page.getByRole("img", { name: /队列 S 级分布/ });
+  await expect(queueChart.locator(".md-dist-value").first()).toHaveText("10");
+
+  // 翻开 → 收起释义（现代风的卡面是开关，不是只翻开）→ 再翻开。
+  const face = page.getByRole("button", { name: "翻面查看答案" });
+  await face.click();
+  await expect(page.getByTestId("card-back")).toHaveText("Alfa");
+  await page.getByRole("button", { name: "收起释义" }).click();
+  await expect(page.getByTestId("card-back")).toBeHidden();
+  await face.click();
+  await expect(page.getByTestId("card-back")).toHaveText("Alfa");
+
+  // 评级「记得」：间隔 2 天 → S1，所以队列分布变成 S0=9、S1=1，总数仍是 10。
+  await page.getByRole("button", { name: /^记得/ }).click();
+  await expect(queueChart.locator(".md-dist-value").nth(0)).toHaveText("9");
+  await expect(queueChart.locator(".md-dist-value").nth(1)).toHaveText("1");
+  await expect(page.getByText("本轮剩余 9 张")).toBeVisible();
+  // 评级按钮随翻面态变禁用，焦点要由下一张卡面接过，不能掉回 body。
+  await expect(page.getByRole("button", { name: "翻面查看答案" })).toBeFocused();
+
+  // 切卡组：加载期间读数面板不显示上一个卡组的队列。
+  await page.getByRole("radio", { name: "Q 简语" }).click();
+  await expect(page.getByRole("button", { name: "翻面查看答案" })).toBeVisible();
+  const sum = await queueChart
+    .locator(".md-dist-value")
+    .evaluateAll((els) => els.reduce((n, el) => n + Number(el.textContent), 0));
+  expect(sum, "新卡组的队列只有它自己的新卡（≤ 每日新卡额度）").toBeLessThanOrEqual(10);
+});
+
+// ---------------------------------------------------------------------------------------------
 // 手机宽度下的版式与可读性回归。
 // 都在 390px、粗指针下量**渲染结果**：类名换了但版式没坏时不该红，版式坏了类名还在时必须红。
 // ---------------------------------------------------------------------------------------------

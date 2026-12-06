@@ -89,7 +89,7 @@ P0 与 P1 可以同一个 PR，也可以拆两个；P2 / P3 各自独立 PR。**
 | --- | --- | --- | --- | --- | --- |
 | [x] | L1 | 成就解锁时间戳 | `crates/app/src/achievements.rs`；新 key `achievements-unlocked`；`docs/reference/storage.md`；`core/remote_sync.rs` 归类测试 | 新 key 进备份；旧数据无时间戳显示 `—`；`every_documented_key_is_classified` 通过 | N6 |
 | [x] | L2 | 「CW 抄收 / Koch 全字符」成就 | `crates/core/src/achievements.rs`（新增成就 + `AchStats` 字段）；`pages/achievements.rs`；三语文案 | 单测覆盖解锁边界；e2e 解锁提示 | N7 |
-| [x] | L3 | 卡片 S 级派生与「只保留 S5 以下」筛选 | `crates/core/src/card_review.rs`（纯函数）；`pages/cards.rs`；三语文案 | 单测覆盖 S 级边界；e2e 筛选前后数量 | N8 |
+| [x] | L3 | 卡片 S 级派生与「只保留 S5 以下」筛选 | `crates/core/src/card_review.rs`（纯函数）；`pages/cards/`；三语文案 | 单测覆盖 S 级边界；e2e 筛选前后数量 | N8 |
 | [x] | L4 | 练习页计时 | `pages/practice/store.rs` / `view.rs` | 暂停 / 恢复 / 重置可用；离开页面再回来行为明确；e2e | N9 |
 | [x] | L5 | 练习本次正确率 | `pages/practice/store.rs` 暴露本次已答 / 答对；`rig_panel.rs` 或现代风对应模块 | 单测 + e2e；无作答显示 `—` | N10 |
 | [x] | L6 | 工具四档复杂度元数据（C2 → C1 → B → A；A 34 / B 30 / C1 2；C2 四个独立工作台） | `crates/core/src/registry.rs`；`pages/tools/tools_page.rs` 的 `TOOL_NAV` | 每个工具恰好一档；`registry_check` 通过；页面按档分组 | N11 |

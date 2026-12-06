@@ -501,5 +501,22 @@
   "exam.leave-exam-title": "离开考试？",
   "exam.leave-exam-confirm": "确认离开",
   "exam.leave-exam-desc": "考试仍在进行，计时不会暂停；作答进度已保存，回来可从断点继续。",
-  "exam.leave-exam-desc-unsaved": "本次组卷不保存进度，离开后需重新组卷；计时不会暂停。"
+  "exam.leave-exam-desc-unsaved": "本次组卷不保存进度，离开后需重新组卷；计时不会暂停。",
+  "exam.card-panel": "闪卡 / FLIP",
+  "exam.card-front-label": "正面 / 题面",
+  "exam.card-back-label": "背面 / 释义",
+  "exam.flip-for-definition": "翻卡查看释义",
+  "exam.hide-definition": "收起释义",
+  "exam.mastery-panel": "掌握度 / S-METER",
+  "exam.current-deck": "当前卡组",
+  "exam.mastery-note": "读数取本卡组所有卡片的平均 S 格（未学按 S0 计）；S9 = 全部熟记（间隔 ≥ 21 天）。",
+  "exam.queue-panel": "滤波与队列分布",
+  "exam.queue-panel-kicker": "ADAPTIVE",
+  "exam.weak-filter-note": "打开后只保留 S5 以下的卡；新卡是 S0，不会被滤掉。",
+  "exam.deck-badge": "DECK · {}",
+  "exam.queue-count": "队列 {} 张",
+  "exam.queue-remaining": "本轮剩余 {} 张",
+  "exam.new-cards-left": "今日新卡剩 {}",
+  "exam.mastery-kicker": "PASS S9",
+  "exam.queue-levels": "队列 S 级分布 · {} 张"
 }

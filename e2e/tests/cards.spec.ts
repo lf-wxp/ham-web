@@ -9,6 +9,9 @@ test("知识卡片：翻面、自评、忘了的卡本轮再出现，首页显�
 
   await page.getByRole("button", { name: "翻面查看答案" }).click();
   await expect(page.getByTestId("card-back")).toHaveText("Alfa");
+  // 像素风卡面只翻开、不收回：翻开后再点一次卡面，答案还在。
+  await page.getByTestId("card-back").click();
+  await expect(page.getByTestId("card-back")).toHaveText("Alfa");
   await page.getByRole("button", { name: /^记得/ }).click();
   await expect(page.getByText("第 2 / 10 张")).toBeVisible();
   await expect(page.getByText("2 天后再复习")).toBeVisible();

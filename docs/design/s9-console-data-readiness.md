@@ -60,8 +60,8 @@
 | 2 | `/practice`（`practice`） | 波段键、题号 / 进度、收藏、题卡与判分、解析、上下题、只练多选、题内搜索、右侧仪器面板（计时 / 分类读数 / S 表正确率） | `pages/practice/`：`header_bar` / `view` / `bottom_bar` / `rig_panel`（仅像素风） | 部分对应 | A1；N9 N10；现代风无仪器面板实现（数据 A8 可派生） |
 | 3 | `/exam`（`exam`） | 倒计时、答题卡、题卡、交卷、中断恢复、分类正确率、薄弱项、A/B/C 配额 | `pages/exam/`：`view` / `paper` / `answer_card`；`kit_modern/exam_result` | 部分对应 | A2；U3；C3 |
 | 4 | `/mistakes`（`mistakes`） | 分类 / 题库 / 待复习筛选、7 天复习前瞻、薄弱分类、域 × 知识点热力、记录表、分页加载 | `pages/mistakes/`：`mistakes_page` / `mistake_card` / `mistake_diagnosis`；`mistake_topics.rs` | 一一对应 | A3 |
-| 5 | `/cards`（`review`） | 5 个卡组、翻卡自评三态、掌握度、今日新卡 / 进度、滤波与队列 | `pages/cards.rs`；`core/card_review.rs` | 部分对应 | A4；N8 |
-| 6 | `/progress`（`progress`） | 已答 / 正确率 / 连续天数 / 模拟考统计、值机热力图、7 日作答、备考信号、薄弱分类、模拟考记录 | `pages/progress.rs`；`components/common/study_heatmap.rs` | 部分对应 | A5 A8；周环比 / BEST 由已有数据派生 |
+| 5 | `/cards`（`review`） | 5 个卡组、翻卡自评三态、掌握度、今日新卡 / 进度、滤波与队列 | `pages/cards/`；`core/card_review.rs` | 部分对应 | A4；N8 |
+| 6 | `/progress`（`progress`） | 9 项学习读数、近 28 天值机记录（13 周范围）、7 日作答、学习计划、备考信号、备考状态 / 模拟考趋势、题库覆盖率、薄弱分类 / 知识点下钻、成就墙、DXCC 稀有度 | `pages/progress.rs`；`components/common/study_heatmap.rs`；`components/study_plan_card`；`exam_history`；`achievements` | 部分对应 | A5 A8；周环比 / BEST 由已有数据派生；成就墙采样 6 枚，完整 22 项走 `/achievements` |
 | 7 | `/map`（`quest`） | 关卡路径、战斗舞台、干扰图鉴、成就墙、本关结算 | `pages/quest_map/`：`quest_map_page` / `stage_node` / `next_quest` | 内容错位 | 板内容是 `/map` + `/battle` + `/bestiary` + `/achievements` 的拼合；C11 |
 | 8 | `/reference`（`reference`） | 法规章节、本章条款、相关条款、依据与核对 | `pages/reference.rs`：操作证权限 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语 | 内容错位 | 板内容属于 `/radio-law`；C5 |
 | 9 | `/browse`（`browse`） | 题库索引、检索结果、分类筛选、分页（第 6 / 共 12 页） | `pages/browse/`：筛选 + 列表 + `LoadMore`；`practice_search` | 部分对应 | A1；N12；C2 |
@@ -94,7 +94,7 @@
 | A1 | 题卡、选项、判分、解析、题目笔记、收藏 | `public/questions/{A,B,C}.json`；`question-notes` / `bookmarks` / `bookmark-groups` | `data::load_bank`；`store::load_bookmarks` |
 | A2 | 模拟考计时、答题卡、交卷、断点恢复、薄弱组卷、分类结果 | `exam:savedState:*`、`exam:last-review`、`exam-history`；`core::exam` / `weak_exam` | `pages/exam/*`；`kit_modern/exam_result` |
 | A3 | 错题记录、错误次数、复习间隔 / 下次复习、分类计数、域 × 知识点热力、7 天前瞻 | `mistake-book`；`MistakeBook::due_timeline` / `mistake_domains` / `heat_level` / `category_counts` | `pages/mistakes/*`；`pages/mistake_topics.rs` |
-| A4 | 5 个卡组、三态自评、掌握度、今日新卡、待复习数 | `card-review`；`CardState` / `Schedule` / `Grade` | `pages/cards.rs` |
+| A4 | 5 个卡组、三态自评、掌握度、今日新卡、待复习数 | `card-review`；`CardState` / `Schedule` / `Grade` | `pages/cards/` |
 | A5 | 已答题数、正确率、分类正确率、连续打卡、13 周热力图、7 日作答、模拟考记录 | `study-stats`、`study-daily`、`daily-checkin`、`exam-history` | `pages/progress.rs`；`study_heatmap` |
 | A6 | 21 项成就与解锁判定、已解锁数量 | `core::achievements::ACHIEVEMENTS` / `AchStats` / `unlocked` | `pages/achievements.rs` |
 | A7 | 今日开台三件事、近 7 天学习瀑布、题库选择、实时传播摘要 | `daily-challenge`、`mistake-book` 到期数、`rpg-stars`、`study-daily`、`/api/solar` | `kit_modern/home/onair` / `waterfall` / `live` |
@@ -222,7 +222,8 @@ S9.B.pg_antenna_analyzer = () => S9.routePage({
 | `/satellites` | ISS 跟踪、多普勒、线性转发器调谐、旋转器控制 |
 | `/gear` | 六轴雷达图、按用途加权得分、用户实测值录入 |
 | `/psk-reporter` / `/rbn` | 扇区覆盖表、接收台地图、SNR |
-| `/progress` | 学习计划、考试趋势、DXCC / 日志摘要 |
+
+`/progress` 的学习计划、备考状态趋势、DXCC / 日志摘要已在 2026-12-06 的 `progress` 页面板补齐，不再属于本表缺口。
 
 ## 6. 怎么复核
 

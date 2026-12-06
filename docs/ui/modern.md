@@ -399,7 +399,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-due`（+ `md-due-col` / `-bar` / `-label`） | 复习前瞻的「未来 7 天到期柱」（设计板 `.s9-due`）：7 列等分、柱底对齐、今天橙描边、选中的日子实心橙（`aria-pressed`）；柱是按钮，点一下按该日筛列表。错题集用它 |
 | `.md-topic-heat-rows`（+ `md-topic-heat-row` / `-domain` / `-cells` / `-cell` / `-head` / `-head-row` / `-legend` / `-swatch`） | 归因热力的**二维矩阵**（设计板「域 × 知识点」）：列 = 错题最多的前 6 个知识点（表头一行），行 = 域，格 = 该域下该知识点的错题数并按 0–4 档上色（表面灰 → 蓝 → 绿 → 金 → 行动色）；属于本域的点是按钮，点一下按该知识点筛列表（`aria-pressed` 描橙框），不相关的交叉格留空底；下方图例「少 → 多」 |
 | `.md-stat-card`（+ `md-stat-card-head` / `-kicker` / `-value` / `-spark`，容器 `md-stat-grid`） | 读数卡（`kit_modern::ModernStatCard`，设计板 `F.stat` / `.s9-stat`）：主标签 + 右上 kicker + 26px 等宽读数 + 一条装饰折线（固定纹理，不表示历史数据，`aria-hidden`）。读数可以是数字（滚动起跳）或复合文本（`value_text`，如题库分布的 `5·3·1`，不滚动）。与 `ui::Stat` 的 `.md-stat`（最小「大数字 + 标签」统计格）分工不同；题库浏览与收藏集的「概览」用它 |
-| `.md-dist-bars`（+ `md-dist-labels`） | 分布柱图（`kit_modern::ModernDistBars`）：纵向迷你柱（高度百分比、`--md-bar-*` 渐变 + 绿顶沿，与首页 `.md-metric-card-bars` 同源但静态读数）+ 柱下 `.md-label` 标签行；题库浏览「题型分布」用；两图的外层容器 `.md-chart-pair` 是 ≥720 并排、窄屏单列的双栏栅格 |
+| `.md-dist-bars`（+ `md-dist-labels` / `md-dist-values` / `md-dist-value`） | 分布柱图（`kit_modern::ModernDistBars`）：纵向迷你柱（高度百分比、`--md-bar-*` 渐变 + 绿顶沿，与首页 `.md-metric-card-bars` 同源但静态读数）+ 柱下 `.md-label` 标签行；`DistBar.value_text` 可选柱顶读数行（等宽数字，与柱同列宽；有读数时标签行带 `data-aligned`，按列宽居中、与读数 / 柱体三行同列同间隙 `--md-dist-gap`，否则两端对齐），知识卡片的「队列 S 级分布」用它；题库浏览「题型分布」用；两图的外层容器 `.md-chart-pair` 是 ≥720 并排、窄屏单列的双栏栅格 |
+| `.md-cols-7-5` | 主辅双栏（设计板 `.s9-cols` 的 `7fr / 5fr`）：左栏放主操作面，右栏是补充读数；≥900 并排、窄屏按阅读顺序单列。知识卡片的「翻卡 + 评级 / 掌握度 + 滤波队列」用它 |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
 > （设计板的面板没有角标，左上三角已删除）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边。

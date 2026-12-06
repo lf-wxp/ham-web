@@ -151,6 +151,24 @@ impl CardState {
   }
 }
 
+/// S 级的档数（S0–S9），与 [`CardState::s_level`] 的取值域一致。
+pub const S_LEVELS: usize = 10;
+
+/// 某个卡组的读数：掌握度表盘、分格进度与队列分布共用的一份派生结果。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DeckReading {
+  /// 已学（有过一次复习记录）。
+  pub learned: usize,
+  /// 熟记（间隔 ≥ [`S_MATURE_DAYS`]）。
+  pub mature: usize,
+  /// 卡组总张数。
+  pub total: usize,
+  /// **整个卡组**的平均 S 格（0–9，四舍五入）：未学的卡按 S0 计入分母。
+  pub avg_units: u8,
+  /// 本轮队列按 S 级的分布：索引即 S 格，值是张数；新卡（没有复习记录）记 S0。
+  pub queue_levels: [usize; S_LEVELS],
+}
+
 /// 全部卡片的复习进度（持久化到本地）。
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Schedule {
@@ -300,6 +318,40 @@ impl Schedule {
     let learned: Vec<&CardState> = ids.iter().filter_map(|id| self.cards.get(id)).collect();
     (learned.len(), learned.iter().filter(|c| c.mature()).count())
   }
+
+  /// 某卡组的读数：`ids` 是整个卡组的卡片 id，`queue` 是本轮队列（可含重复：忘了的卡会排回队尾）。
+  ///
+  /// 平均 S 格取整个卡组而不是只取已学的卡 —— 新卡组没学过就是 S0，
+  /// 学完一半、都熟记也只有 S4–S5，表盘才不会因为「只学了一张」就冲到 S9。
+  #[must_use]
+  pub fn deck_reading<'a>(
+    &self,
+    ids: impl IntoIterator<Item = &'a str>,
+    queue: &[String],
+  ) -> DeckReading {
+    let mut out = DeckReading::default();
+    let mut sum = 0usize;
+    for id in ids {
+      out.total += 1;
+      if let Some(c) = self.cards.get(id) {
+        out.learned += 1;
+        out.mature += usize::from(c.mature());
+        sum += usize::from(c.s_level());
+      }
+    }
+    if out.total > 0 {
+      // 整数四舍五入（半数进位），避免浮点。每张卡的 S 格 ≤ 9，四舍五入后 avg ≤ 9，
+      // `min` 之后 `as u8` 恒不截断，不需要 `try_from` 的失败分支。
+      let avg = (2 * sum + out.total) / (2 * out.total);
+      out.avg_units = avg.min(S_LEVELS - 1) as u8;
+    }
+    for id in queue {
+      // `s_level` 已承诺 0–9，这里再截一道：防它未来放宽取值域时越界写。
+      let level = self.cards.get(id).map_or(0, |c| usize::from(c.s_level()));
+      out.queue_levels[level.min(S_LEVELS - 1)] += 1;
+    }
+    out
+  }
 }
 
 #[cfg(test)]
@@ -377,6 +429,82 @@ mod tests {
     // 第二天新卡额度重置
     assert_eq!(s.new_left(Deck::Morse, "2026-10-02"), NEW_PER_DAY);
     assert_eq!(s.progress(&all), (3, 0));
+  }
+
+  fn state_with(interval_days: f64) -> CardState {
+    CardState {
+      ease: 2.5,
+      interval_days,
+      due_ms: 0,
+      last_ms: 0,
+      reps: 1,
+      lapses: 0,
+    }
+  }
+
+  fn refs(v: &[String]) -> impl Iterator<Item = &str> {
+    v.iter().map(String::as_str)
+  }
+
+  #[test]
+  fn reading_of_empty_and_untouched_deck_is_zero() {
+    let s = Schedule::default();
+    assert_eq!(
+      s.deck_reading(std::iter::empty(), &[]),
+      DeckReading::default()
+    );
+    let all = ids(Deck::Phonetic, 4);
+    // 新卡全进 S0 桶；没学过的卡组平均是 S0 而不是「无读数」。
+    let r = s.deck_reading(refs(&all), &all);
+    assert_eq!((r.learned, r.mature, r.total, r.avg_units), (0, 0, 4, 0));
+    assert_eq!(r.queue_levels, [4, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  }
+
+  #[test]
+  fn reading_counts_unlearned_cards_as_s0_in_the_average() {
+    let mut s = Schedule::default();
+    let all = ids(Deck::Morse, 4);
+    // 一张熟记（S9）+ 三张没学：(9 + 0×3) / 4 = 2.25 → S2，不会因为只学了一张就冲高。
+    s.cards.insert(all[0].clone(), state_with(S_MATURE_DAYS));
+    let r = s.deck_reading(refs(&all), &[]);
+    assert_eq!((r.learned, r.mature, r.total), (1, 1, 4));
+    assert_eq!(r.avg_units, 2);
+    assert_eq!(r.queue_levels, [0; S_LEVELS]);
+  }
+
+  #[test]
+  fn reading_average_rounds_half_up_and_caps_at_s9() {
+    let mut s = Schedule::default();
+    let all = ids(Deck::QCode, 2);
+    // (9 + 0) / 2 = 4.5 → 半数进位到 S5。
+    s.cards.insert(all[0].clone(), state_with(S_MATURE_DAYS));
+    assert_eq!(s.deck_reading(refs(&all), &[]).avg_units, 5);
+    // 全部熟记（含远超 21 天）= S9，不越界。
+    s.cards.insert(all[0].clone(), state_with(180.0));
+    s.cards.insert(all[1].clone(), state_with(S_MATURE_DAYS));
+    let r = s.deck_reading(refs(&all), &[]);
+    assert_eq!((r.mature, r.avg_units), (2, 9));
+  }
+
+  #[test]
+  fn reading_bins_queue_by_s_level_with_duplicates() {
+    let mut s = Schedule::default();
+    let all = ids(Deck::Abbrev, 3);
+    s.cards.insert(all[0].clone(), state_with(S_MATURE_DAYS)); // S9
+    s.cards.insert(all[1].clone(), state_with(21.0 / 9.0 * 5.0)); // S5
+    // all[2] 是新卡 → S0；all[1] 在队尾重复出现（忘了排回队尾）→ 计两次。
+    let queue = vec![
+      all[0].clone(),
+      all[1].clone(),
+      all[2].clone(),
+      all[1].clone(),
+    ];
+    let r = s.deck_reading(refs(&all), &queue);
+    assert_eq!(r.queue_levels, [1, 0, 0, 0, 0, 2, 0, 0, 0, 1]);
+    assert_eq!(r.queue_levels.iter().sum::<usize>(), queue.len());
+    // 队列里有卡组外的 id（不该发生）也只当 S0，不 panic。
+    let r = s.deck_reading(refs(&all), &["x:?".to_owned()]);
+    assert_eq!(r.queue_levels[0], 1);
   }
 
   #[test]

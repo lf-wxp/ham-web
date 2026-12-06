@@ -258,6 +258,7 @@ pub fn BookmarksPage() -> impl IntoView {
             })
             .into(),
           ),
+          value_text: None,
         })
         .collect::<Vec<_>>(),
     );

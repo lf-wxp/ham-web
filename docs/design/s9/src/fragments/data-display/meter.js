@@ -1,6 +1,6 @@
 /* S9 CONSOLE · data-display/meter.js · F.meter · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
-F.meter = (label = '备考信号 / S-METER') => {
-  const v = clamp(S9.state.sValue, 1, 11);
+F.meter = (label = '备考信号 / S-METER', value = S9.state.sValue) => {
+  const v = clamp(value, 1, 11);
   const deg = -76 + (v - 1) * 9.6;
   const ticks = Array.from({ length: 11 }, (_, i) => {
     const a = (-180 + i * 18) * Math.PI / 180;
