@@ -228,7 +228,10 @@ fn create_observer() -> Option<web_sys::IntersectionObserver> {
   let init = web_sys::IntersectionObserverInit::new();
   // 底部留 5%：元素刚露头就开始入场，滚到底时最后一行不会「等一下才出现」。
   init.set_root_margin("0px 0px -5% 0px");
-  init.set_threshold(&wasm_bindgen::JsValue::from_f64(0.08));
+  // 阈值必须是 0：元素在登记之后还会长高（题库列表先铺骨架、数据到了才长成两万像素的
+  // 面板），按「自身 8% 可见」算，长高后的比值 844/21760 永远不过线，整块就再也不会
+  // 浮现 —— 滚动到列表只剩一片空白。触发时机仍由上面的 rootMargin 决定（露出 5% 才播）。
+  init.set_threshold(&wasm_bindgen::JsValue::from_f64(0.0));
   let observer =
     web_sys::IntersectionObserver::new_with_options(cb.as_ref().unchecked_ref(), &init).ok()?;
   CALLBACK.with(|c| *c.borrow_mut() = Some(SendWrapper::new(cb)));
@@ -368,7 +371,7 @@ pub fn reveal_modern_page() {
 /// （见 [`watch_late_content`]）—— 一处清单，两条路径，新增目标只改这里。
 const MODERN_TARGETS: [&str; 5] = [
   ".md-page > *",
-  ".md-q-row",
+  ".md-qcard",
   ".md-term",
   ".md-dir-sub-item",
   ".md-panel",
@@ -532,7 +535,7 @@ pub fn RouteTransition() -> impl IntoView {
     // 这里同步查 `.md-page` 只会拿到上一页的节点。
     //
     // 三趟而不是一趟：题库浏览 / 术语表的列表要等本地 JSON 取回才渲染，
-    // 只扫首帧的话整批 `.md-q-row` 会漏掉（于是它们干脆不做入场，看起来像「有的页有动效、
+    // 只扫首帧的话整批 `.md-qcard` 会漏掉（于是它们干脆不做入场，看起来像「有的页有动效、
     // 有的页没有」）。后两趟成本很低：`reveal_modern_page` 对已登记的元素直接跳过。
     {
       let cb = Closure::once_into_js(move || {

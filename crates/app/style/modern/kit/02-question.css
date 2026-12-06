@@ -232,6 +232,51 @@
     padding-inline-end: var(--md-space-2);
   }
 
+  /* 可选中的可关闭标签（收藏集的分组过滤）：整枚胶囊是 `.md-chip-tag`，选中态走根节点的
+     `data-on`（边框与底色属于整枚胶囊）；可点区域只是文字那一段（`.md-chip-select`）。 */
+  .md-chip-tag[data-on="true"] {
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    color: var(--md-blue-fg);
+    font-weight: 600;
+  }
+
+  /* 选中态的悬停保持反白：`.md-chip:hover` 会把文字换成 `--md-fg`，压在实心蓝上读不出来。 */
+  .md-chip-tag[data-on="true"]:hover:not(:disabled) {
+    border-color: var(--md-blue);
+    color: var(--md-blue-fg);
+  }
+
+  .md-chip-tag[data-on="true"] .md-chip-count {
+    background-color: color-mix(in srgb, var(--md-blue-fg) 20%, transparent);
+    color: var(--md-blue-fg);
+  }
+
+  .md-chip-tag[data-on="true"] .md-chip-dot {
+    background-color: var(--md-blue-fg);
+  }
+
+  /* 文字区的选择按钮：透明、继承胶囊的字体与颜色，不另占一层视觉。 */
+  .md-chip-select {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-chip-select:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
   .md-chip-x {
     display: grid;
     place-items: center;
@@ -1147,40 +1192,24 @@
     }
   }
 
+  /* 页头按设计板 `s9-spread` 的页头行：标题与说明都收一档，没有大页头的方块 / 尺 / 墨线。
+     间距交给 `.md-page-head` 的内距，这里只保留「标题行 → 多行区」的列间距。 */
   .md-article-head {
     display: flex;
     flex-direction: column;
-    gap: var(--md-space-3-5);
-    padding-bottom: var(--md-space-6);
-    margin-bottom: var(--md-space-6);
-    border-bottom: 1px solid var(--md-rule);
+    gap: var(--md-space-3);
   }
 
   .md-article-title {
     font-family: var(--md-font-display);
     margin: 0;
-    /* 页标题不等于首屏主张：44px 上限，和桥接页的 `PageHeader` 同一档，
-       换页时标题不会一会儿 52 一会儿 34。 */
-    font-size: clamp(26px, 3.2vw, 40px);
-    font-weight: 750;
-    /* 中文标题不要负字距（会挤字），行高也要给足：1.05 是西文的安全值，
-       中文标题框会贴顶/贴底。 */
-    letter-spacing: 0;
-    line-height: 1.25;
+    /* 页标题用展示层的第 4 档（22–26px）：它比区块标题高一档就够，
+       40px 会把「这一页是什么」读成首屏主张。 */
+    font-size: var(--md-display-4);
+    font-weight: 740;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
     text-wrap: balance;
-  }
-
-  /* 页标题上方的实心方块：全站每个现代页头都有，是「这一页属于本站」的最短记号。
-     只挂在 `.md-article-title`（页头专用）上 —— `.md-h2` 同时用于弹层与面板小标题，
-     在那里加方块会把「答案解析」「我的设置」这类小标题全顶上一个巨块。
-     12px 而不是 10px：10px 是顶栏品牌方块的尺寸，页头这块要压得住 40px 的标题。 */
-  .md-article-title::before {
-    content: "";
-    display: block;
-    width: 12px;
-    height: 12px;
-    margin-block-end: var(--md-space-3);
-    background-color: var(--md-accent);
   }
 
   .md-article {
@@ -1197,6 +1226,12 @@
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
+  }
+
+  /* 内凹面板（设计板 `s9-panel--inset`）：只靠底色比页面低一档区分，不再叠第二条描边；
+     收藏集的「收藏列表」用它，让卡列表与上面的概览 / 分组面板分开。 */
+  .md-panel-inset {
+    background-color: var(--md-surface-2);
   }
 
   /* 由 `kit::card_class()` 换装的旧页面：卡片本身**不带内距**（与像素 `pxl-card`

@@ -4,6 +4,11 @@
 //! 这枚是「已经选中的筛选项 / 关键词」，右侧带一个删除按钮，语义上是独立的开关。
 //! 删除按钮不能嵌在 Chip 的 `<button>` 里（HTML 不允许按钮套按钮），所以单独成组件，
 //! 根元素是 `<span>`。
+//!
+//! 传了 `on_select` 时它还是**筛选胶囊**（设计板 `F.chip` 的 `close` 变体，收藏集的分组过滤）：
+//! 文字区变成一枚 `aria-pressed` 按钮、右侧仍是独立的删除按钮；选中态写在根节点上
+//! （边框与底色属于整枚胶囊，而可点区域只有文字那一段）。像素风的收藏集筛选走页面自己的
+//! 按钮，这三个参数只影响现代风。
 
 use leptos::prelude::*;
 
@@ -17,6 +22,15 @@ pub fn ChipTag(
   /// 标签前的状态点（装饰，颜色随选中态）。
   #[prop(optional, into)]
   dot: Signal<bool>,
+  /// 选中态：配合 `on_select` 使用（设计板 `.s9-chip[data-on]`）。
+  #[prop(optional, into)]
+  selected: Signal<bool>,
+  /// 选择回调；传了文字区才是可点的筛选按钮。
+  #[prop(optional)]
+  on_select: Option<Callback<()>>,
+  /// 右侧的计数徽章（如分组里的收藏题数）。
+  #[prop(optional)]
+  count: Option<Signal<usize>>,
   /// 关闭回调；不传则不渲染关闭按钮。
   #[prop(optional, into)]
   on_remove: Option<Callback<()>>,
@@ -27,13 +41,33 @@ pub fn ChipTag(
 ) -> impl IntoView {
   let modern = crate::kit::is_modern_at_mount();
   let remove_label = remove_label.unwrap_or_else(|| TextValue::i18n("common.remove"));
+  let count = count.map(|count| view! { <span class="md-chip-count">{move || count.get()}</span> });
+  // 文字区：可选时是按钮（`aria-pressed`），否则是普通子节点。
+  let body = match on_select {
+    Some(cb) => view! {
+      <button
+        type="button"
+        class="md-chip-select"
+        aria-pressed=move || selected.get().to_string()
+        on:click=move |_| cb.run(())
+      >
+        {children()}
+        {count}
+      </button>
+    }
+    .into_any(),
+    None => view! { {children()} {count} }.into_any(),
+  };
   view! {
-    <span class=if modern { "md-chip md-chip-tag" } else { "pxl-chip pxl-chip-tag" }>
+    <span
+      class=if modern { "md-chip md-chip-tag" } else { "pxl-chip pxl-chip-tag" }
+      data-on=move || (modern && selected.get()).then_some("true")
+    >
       {move || {
         (modern && dot.get())
           .then(|| view! { <span class="md-chip-dot" aria-hidden="true"></span> })
       }}
-      {children()}
+      {body}
       {on_remove
         .map(|cb| {
           let label = remove_label.clone();

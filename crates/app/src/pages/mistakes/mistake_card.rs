@@ -4,14 +4,12 @@ use crate::i18n::{t, tf, tp};
 use ham_web_core::Bank;
 use ham_web_core::categories::{sub_category, top_pages};
 use ham_web_core::explanation_index::ExplanationIndex;
-use ham_web_core::mistake_book::{MistakeRecord, WRONG_CAUSES};
+use ham_web_core::mistake_book::{DAY_MS, MistakeRecord, WRONG_CAUSES};
 use leptos::prelude::*;
 
+use crate::components::question_row::QuestionRow;
 use crate::data;
-use crate::pages::browse::QuestionRow;
 use crate::ui::{Button, ChipToggle, Size, Variant};
-
-const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
 /// 一道错题视图。
 ///
@@ -90,7 +88,7 @@ pub(super) fn MistakeCard(
     }
   };
   // 错因胶囊两套皮肤共用一份；现代风取密集档：横向内边距与字号收一档，四枚胶囊在 390px
-  // 下才排得紧凑。高度不在这里省 —— `.md-chip` 的 `min-height: 32px` 仍然生效（触屏抬到 44）。
+  // 下才排得紧凑。触屏下胶囊也不抬档（全站 28 / 30，见 `docs/ui/modern.md` 的触屏约束）。
   let modern = crate::kit::is_modern_at_mount();
   let chip_class = if modern { "md-chip-sm" } else { "" };
   let cause_chips = WRONG_CAUSES

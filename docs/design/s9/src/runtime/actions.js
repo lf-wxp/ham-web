@@ -718,6 +718,12 @@ S9.onAction = (act, el, ev) => {
       }
       break;
     }
+    // 题库浏览分类筛选一层：全部 + 各分类带题数，点分类就地过滤题目卡。
+    case 'browse-cat': {
+      $$('[data-act="browse-cat"]').forEach(x => { x.dataset.on = x === el ? '1' : '0'; });
+      S9.applyBrowseFilter();
+      break;
+    }
     case 'bm-load': {
       $$('#board [data-bm-row][data-extra="1"]').forEach(x => { x.dataset.loaded = '1'; });
       el.hidden = true;

@@ -22,7 +22,7 @@
 
 | # | 动作 | 触发 | 表现 | 时长 | 落点 | 降级 |
 |---|---|---|---|---|---|---|
-| 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 卡片上抬 ≤3px、描边加深、聚光跟手（`--mx/--my`）、列表行长出左侧标尺、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
+| 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 卡片上抬 ≤3px、描边加深、聚光跟手（`--mx/--my`）、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
 | 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
 | 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、工具页目标面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
 | 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
@@ -89,7 +89,7 @@
 | `landing` | `/` | 首屏视差三层、数字起跳、模块卡甲板；开台清单逐行入位、7 日瀑布反向点亮（`interaction.css` 4.8） | 唯一有「编排式首屏 + 清单入位」的页面 |
 | `practice` | `/practice` `/flashcards` `/listen` `/cards` `/daily-challenge` `/battle` `/morse` | 题卡**竖向**浮入、选项掐一下、左右滑切题 | 与 `exam` 同一动作、相反方向 |
 | `exam` | `/exam` `/exam-review` `/exam-comparison` | 题卡**横向**推入、答题卡格子弹跳、倒计时危险呼吸 | 时间压力是这个族的特征 |
-| `browse` | `/browse` `/mistakes` `/mistake-topics` `/bookmarks` `/most-wanted` | 行长出左侧标尺、筛选条吸附 | 面向「扫一屏再挑一条」 |
+| `browse` | `/browse` `/mistakes` `/mistake-topics` `/bookmarks` `/most-wanted` | 无专属页级动作（题库浏览的版式由三面板与题卡承担，悬停反馈只在按钮上） | 面向「扫一屏再挑一条」 |
 | `index` | `/glossary` `/q-code` `/prefixes` `/bands` `/cheat-sheet`… | 条目悬停右移 3px、筛选条吸附 | 面向「按字母/序号找」 |
 | `tools` | `/tools` `/vna` `/nec` `/qsl-designer`… | 目录落点蓝环、目录项右移、结果数字滚动 | 面向「算一个值」 |
 | `lab` | `*-decode` `/waveform-lab` `/signal-id` `/sdr-waterfall` | 面板扫描带（命中迁移页的 `.md-panel` 与桥接页的 `section.bg-card`） | 面向「看波形」 |
@@ -110,7 +110,7 @@
 | # | 页面 | 改动 | 为什么是结构改动 | 退化路径 |
 |---|---|---|---|---|
 | L1 | 首页 | 三张模块卡在 **640–899px** 从纵向堆叠变成**可拖拽的卡片甲板**（横向吸附、键盘可走；`<640` 回退纵向列表，保证入口可发现） | 窄屏不再是「一条长列表」，一屏能看到 1.3 张卡，暗示还有内容 | 无指针事件 → 常规横向滚动；桌面仍是三列网格 |
-| L2 | 检索页（`browse` / `index`） | 搜索 + 筛选条**吸附**在顶栏下沿，结果列表从它下面穿过 | 长列表里改条件不必先滚回顶部 | 不支持 `backdrop-filter` 时退回实心底色 |
+| L2 | 检索页（`index`） | 搜索 + 筛选条**吸附**在顶栏下沿，结果列表从它下面穿过 | 长列表里改条件不必先滚回顶部 | 不支持 `backdrop-filter` 时退回实心底色 |
 | L3 | 长文页（`read`） | 章节标题前出现**悬挂式两位编号**（`01` `02`…，`≥1024px`） | 用 CSS counter 在正文之外长出一层「手册目录」，不改任何正文与翻译 | 窄屏不显示；`h2` 结构不变 |
 
 这三条共同点：**零新增文案、零新增数据、零新增依赖**，全部由既有 DOM + 属性驱动，
@@ -119,7 +119,7 @@
 ## 5. 统一与个性的平衡原则
 
 1. **曲线与时长只有一套**：`--md-ease` / `--md-ease-out` / `--md-dur(-fast/-slow)`。
-   个性体现在「动作」（竖翻 / 横推 / 标尺 / 编号），不体现在缓动。
+   个性体现在「动作」（竖翻 / 横推 / 编号），不体现在缓动。
 2. **一页只有一个主动作**：练习是竖翻，就不再叠横向推入；阅读页有编号，就不再给卡片加入场位移。
    同时播两个主动作，页面会显得「到处在动」，反而认不出签名。
 3. **幅度有上限**：位移 ≤14px（换页）/ ≤12px（浮现）/ ≤3px（悬停），缩放 ≥0.97。

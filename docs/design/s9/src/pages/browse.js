@@ -44,6 +44,7 @@ S9.B.browse = () => {
       facts: ['知识点：驻波比测量的安装位置。', '参考依据：设备与测量 · 传输线。'],
     },
   ];
+  // 分类筛选一层：全部 + 各分类带题数平铺，点分类就地过滤题目卡。
   // 统计读数从示例条目派生（真实页面由题库集合长度与分类表派生），图表与列表共用一份数据。
   const cats = ['法规与执照', '模式与调制', '设备与测量'];
   const catCount = (c) => rows.filter(r => r.cat === c).length;
@@ -68,16 +69,25 @@ S9.B.browse = () => {
       ${F.btn('收藏', { act: 'q-book', small: true, extra: 'data-on="1" aria-pressed="true"' })}
       <span class="s9-qcard-foot-meta">${F.note('示意样本 · 非业务读数')}</span>
     </div>
-  `, { attrs: `data-browse-row="1" data-bank="${r.id[0]}"` });
+  `, { attrs: `data-browse-row="1" data-bank="${r.id[0]}" data-cat="${r.cat}"` });
   return `
   ${F.frame('练题')}
   <div class="s9-page">
     <div class="s9-panel" ${S9.attrI(1)}>
-      <div class="s9-panel-body s9-row" style="flex-wrap: wrap">
-        ${F.input({ placeholder: '按题号 / 关键词 / 分类搜索…', ariaLabel: '题库搜索', extra: 'style="flex: 1; min-width: 220px"' })}
-        ${F.chips(['A', 'B', 'C'].map(b => ({ text: `BANK ${b}`, data: { band: b }, on: S9.state.band === b })), { act: 'band' })}
-        ${F.btn('SCAN 搜索', { act: 'scan', variant: 'accent', small: true, tx: 1 })}
-        ${F.note('题库条数按当前题库集合长度 · 支持题号 / 关键词 / 分类')}
+      ${F.panelHead('筛选 / FILTER', '搜索 + 题库 + 分类 · 分类带题数平铺')}
+      <div class="s9-panel-body s9-stack">
+        <div class="s9-row" style="flex-wrap: wrap">
+          ${F.input({ placeholder: '按题号 / 关键词 / 分类搜索…', ariaLabel: '题库搜索', extra: 'style="flex: 1; min-width: 220px"' })}
+          ${F.chips(['A', 'B', 'C'].map(b => ({ text: `BANK ${b}`, data: { band: b }, on: S9.state.band === b })), { act: 'band' })}
+          ${F.btn('SCAN 搜索', { act: 'scan', variant: 'accent', small: true, tx: 1 })}
+        </div>
+        <div class="s9-row" style="gap: 6px">
+          ${F.chips([
+            { text: '全部', data: { cat: 'all' }, on: true, count: rows.length },
+            ...cats.map(c => ({ text: c, data: { cat: c }, on: false, count: catCount(c) })),
+          ], { act: 'browse-cat', sm: true })}
+        </div>
+        ${F.note('题库条数按当前题库集合长度 · 支持题号 / 关键词 / 分类筛选')}
       </div>
     </div>
 
@@ -109,7 +119,7 @@ S9.B.browse = () => {
     </div>
 
     <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('题库浏览 / LIST', 'SORT · 题号 ↑ · 5 条示例 · 示意样本 · 非业务读数')}
+      ${F.panelHead('题库浏览 / LIST', `SORT · 题号 ↑ · <span id="browse-count">${rows.length} / ${rows.length}</span> 条示例 · 示意样本 · 非业务读数`)}
       <div class="s9-panel-body s9-stack" style="gap: 10px">
         ${rows.map(card).join('')}
         ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}

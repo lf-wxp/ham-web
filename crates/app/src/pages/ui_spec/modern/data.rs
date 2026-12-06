@@ -245,11 +245,6 @@ pub const MD_TYPE_STEPS: &[MdTypeStep] = &[
     line: "1.2",
   },
   MdTypeStep {
-    name: "text-lede",
-    var: "--md-text-lede",
-    line: "1.5",
-  },
-  MdTypeStep {
     name: "text-prose",
     var: "--md-text-prose",
     line: "1.65",

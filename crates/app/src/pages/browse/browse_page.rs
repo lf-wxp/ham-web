@@ -10,20 +10,20 @@ use leptos_router::hooks::use_query_map;
 use crate::components::common::{
   EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, Skeleton, StickyPanel,
 };
+use crate::components::question_row::QuestionRow;
 use crate::data::{self, Questions};
 use crate::icons::{Icon, IconKind};
 use crate::store;
 use crate::tone;
 use crate::ui::{
   Button, Chip, ChipGroup, ChipToggle, Directory, DirectoryItem, DirectorySubItem, Input,
-  InputType, MobileNavDrawer, Variant,
+  InputType, MobileNavDrawer, Size, Variant,
 };
 use crate::util::set_title;
 
-use super::question_row::QuestionRow;
 use super::stat::Stat;
 use super::{ALL, FIRST_ROWS, OTHER, PAGE, ROW_STEP, sub_name_of, top_of};
-use crate::i18n::{bank_class, t};
+use crate::i18n::{bank_class, t, tf};
 
 #[component]
 pub fn BrowsePage() -> impl IntoView {
@@ -345,15 +345,29 @@ pub fn BrowsePage() -> impl IntoView {
   // 窄屏不再需要抽屉；筛选与搜索同一条工具行。
   let modern_list = move || {
     if loading.get() {
+      // 骨架按题目卡的轮廓铺（头栏 + 题干行）：列表一次铺 40 张卡，
+      // spinner 换成真实卡片会有一次明显的高度跳变。
       return view! {
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2.5">
           <span class="sr-only" role="status">{move || t("exam.loading-the-question-bank")}</span>
-          {(0..5)
-            .map(|_| view! { <div class="md-skel" style="height: 108px; border-radius: var(--md-r-lg)"></div> })
+          {(0..4)
+            .map(|_| {
+              view! {
+                // 骨架外壳不用 `.md-qcard`：类是「真实题卡」的定位契约，
+                // 骨架若挂同一个类，首帧统计 / 记号会落在马上被替换掉的占位块上。
+                <div class="md-panel md-panel-flush">
+                  <div class="flex flex-col gap-2.5 p-3.5">
+                    <span class="md-skel" style="height: 12px; width: 140px"></span>
+                    <span class="md-skel" style="height: 16px; width: 78%"></span>
+                    <span class="md-skel" style="height: 16px; width: 46%"></span>
+                  </div>
+                </div>
+              }
+            })
             .collect_view()}
         </div>
       }
-        .into_any();
+      .into_any();
     }
     let total = filtered.with(Vec::len);
     if total == 0 {
@@ -386,7 +400,7 @@ pub fn BrowsePage() -> impl IntoView {
       .into_any();
     }
     view! {
-      <div class="flex flex-col gap-3">{question_rows()}</div>
+      <div class="flex flex-col gap-2.5">{question_rows()}</div>
       <LoadMore visible=visible total=total step=PAGE />
     }
     .into_any()
@@ -397,6 +411,54 @@ pub fn BrowsePage() -> impl IntoView {
     //   · `>=768`：胶囊行（桌面一屏铺得下，点一下换一层）；
     //   · `<768`：右下角悬浮按钮 + 抽屉（`ModernMenuDrawer`），与工具目录、术语分类同一种交互。
     // 窄屏不能留胶囊行：三行胶囊换行时 9 个分类铺成 5 行，首屏就只剩筛选器。
+
+    // 题库概览（设计板 OVERVIEW）：数据条第四格「覆盖题库」= 合集里实际出现的题库类数
+    // （数据没到时为 0，读数随列表一起落位）；两张分布图与列表共用同一份分类 / 题型计数。
+    let covered_banks = Memo::new(move |_| {
+      all.with(|qs| {
+        qs.iter()
+          .map(|q| Bank::of_id(q.id_str()))
+          .collect::<HashSet<_>>()
+          .len()
+      })
+    });
+    // 分类分布行：条形填行动色（设计板同一取值），行序与分类注册表一致。
+    let cat_rows = Memo::new(move |_| {
+      cat_count.with(|m| {
+        TOP_CATEGORIES
+          .iter()
+          .map(|c| crate::kit_modern::DistRow {
+            key: c.key.to_owned(),
+            name: crate::data::core_text_tracked(c.name),
+            count: m.get(c.key).copied().unwrap_or(0),
+            color: None,
+            active: false,
+          })
+          .collect::<Vec<_>>()
+      })
+    });
+    // 题型分布只有两根柱（单选 / 多选），高度按两者中较大的一根归一。
+    let single_total = Signal::derive(move || {
+      bank_questions
+        .with(Vec::len)
+        .saturating_sub(multi_count.get())
+    });
+    let type_max = Signal::derive(move || single_total.get().max(multi_count.get()).max(1));
+    let type_bars = Signal::stored(vec![
+      crate::kit_modern::DistBar {
+        value: Signal::derive(move || single_total.get() as f64 / type_max.get() as f64 * 100.0),
+        label: Some(
+          Signal::derive(move || format!("{} · {}", t("exam.single"), single_total.get())).into(),
+        ),
+      },
+      crate::kit_modern::DistBar {
+        value: Signal::derive(move || multi_count.get() as f64 / type_max.get() as f64 * 100.0),
+        label: Some(
+          Signal::derive(move || format!("{} · {}", t("exam.multiple"), multi_count.get())).into(),
+        ),
+      },
+    ]);
+
     let type_chips = move || {
       view! {
         <ChipGroup
@@ -468,117 +530,196 @@ pub fn BrowsePage() -> impl IntoView {
         </ChipGroup>
       }
     };
+    // 筛选行里的搜索按钮：立即应用当前关键词（绕过输入防抖），与输入框的实时筛选同一个目的地。
+    let search_now = Callback::new(move |_| {
+      kw_settled.set(kw.get());
+      crate::debounced::set_if_changed(visible, PAGE);
+    });
+    // LIST 面板 footer 的两个计数：已显示（受分页上限约束）/ 共。
+    let shown_count = Signal::derive(move || visible.get().min(filtered.with(Vec::len)));
+
     return view! {
       <div class="md-root">
         <div class="md-page">
+          // 页头是全站通用的紧凑页头（与收藏集、术语表同一种）：标题 + 一行说明。
           <crate::kit_modern::ModernPageHead
             title=Signal::derive(move || t("shell.browse-questions"))
             subtitle=Signal::derive(move || t("exam.grouped-by-question-type"))
           />
+          <div class="flex flex-col gap-4">
+            // ---------- 筛选 / FILTER ----------
+            <section class="md-panel md-panel-flush">
+              <div class="md-section-title">
+                <h2 class="min-w-0">{move || t("exam.browse-filter-panel")}</h2>
+                <span class="md-card-meta md-label">{move || t("exam.browse-filter-kicker")}</span>
+              </div>
+              <div class="flex flex-col gap-2.5 p-3.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <crate::kit_modern::ModernInput
+                    value=kw
+                    on_input=Callback::new(move |v: String| {
+                      kw.set(v);
+                      crate::debounced::set_if_changed(visible, PAGE);
+                    })
+                    kind="search"
+                    placeholder=Signal::derive(move || {
+                        t("exam.search-question-answer-explanation")
+                    })
+                    aria_label=Signal::derive(move || {
+                        t("exam.search-question-answer-explanation")
+                    })
+                    class="min-w-56 flex-1"
+                  />
+                  // 题库选择是「这份列表的数据范围」，与搜索 / 多选 / 新增同一层：
+                  // 它是数据源、不是分类导航。
+                  <ChipGroup
+                    value=Signal::derive(move || bank.get().as_str().to_owned())
+                    on_change=Callback::new(move |v: String| {
+                      if let Ok(b) = v.parse::<Bank>() {
+                        bank.set(b);
+                        crate::debounced::set_if_changed(visible, PAGE);
+                        select_top(ALL);
+                      }
+                    })
+                    aria_label=Signal::derive(move || t("exam.bank-class"))
+                  >
+                    {Bank::ALL
+                      .into_iter()
+                      .map(|b| {
+                        view! {
+                          <Chip value=b.as_str()>
+                            {move || bank_class(b.as_str())}
+                          </Chip>
+                        }
+                      })
+                      .collect_view()}
+                  </ChipGroup>
+                  <ChipToggle
+                    active=Signal::derive(move || multi_only.get())
+                    on_change=Callback::new(move |v: bool| multi_only.set(v))
+                  >
+                    {move || t("exam.multiple-only")}
+                  </ChipToggle>
+                  <ChipToggle
+                    active=Signal::derive(move || unique_only.get())
+                    on_change=Callback::new(move |v: bool| unique_only.set(v))
+                  >
+                    {move || t("exam.new-in-this-class")}
+                  </ChipToggle>
+                  <Button
+                    variant=Variant::Default
+                    size=Size::Sm
+                    tx=true
+                    arrow=true
+                    on_click=search_now
+                  >
+                    {move || t("shell.search")}
+                  </Button>
+                </div>
+                // 分类胶囊（桌面）：全部 + 各分类带题数；选中一类后再挂一行子类。
+                // 窄屏整块隐藏，同一个分类树收进右下角悬浮按钮的抽屉（`ModernMenuDrawer`）。
+                <div class="md-menu-chips">
+                  <div class="md-chip-row">{type_chips()}</div>
+                  {move || {
+                    (top.with(|t| t != ALL))
+                      .then(|| view! { <div class="md-chip-row mt-1.5">{sub_chips()}</div> })
+                  }}
+                </div>
+                <p class="md-muted md-sm">{move || t("exam.browse-filter-hint")}</p>
+              </div>
+            </section>
 
-          <div class="md-glossary-bar">
-            <crate::kit_modern::ModernInput
-              value=kw
-              on_input=Callback::new(move |v: String| {
-                kw.set(v);
-                crate::debounced::set_if_changed(visible, PAGE);
-              })
-              kind="search"
-              placeholder=Signal::derive(move || t("exam.search-question-answer-explanation"))
-              aria_label=Signal::derive(move || t("exam.search-question-answer-explanation"))
-              class="md-glossary-search"
-            />
-            // 题库选择是「这份列表的数据范围」，与搜索 / 多选 / 新增同一层：
-            // 它是数据源、不是分类导航，所以不进下面的菜单条（像素风也放在页头）。
-            // `md-chip-bar`：≥641 是 `display: contents`（胶囊仍与搜索框同处一条 flex-wrap 行，版式与以前一致）；
-            // ≤640 变成独占一行的横滚条 —— 5 颗胶囊以前折成两行 98px，把首张题卡推到视口 60% 以下。
-            <div class="md-chip-bar">
-              <ChipGroup
-                value=Signal::derive(move || bank.get().as_str().to_owned())
-                on_change=Callback::new(move |v: String| {
-                  if let Ok(b) = v.parse::<Bank>() {
-                    bank.set(b);
-                    crate::debounced::set_if_changed(visible, PAGE);
-                    select_top(ALL);
-                  }
-                })
-                aria_label=Signal::derive(move || t("exam.bank-class"))
-              >
-                {Bank::ALL
-                  .into_iter()
-                  .map(|b| {
-                    view! {
-                      <Chip value=b.as_str()>
-                        {move || bank_class(b.as_str())}
-                      </Chip>
-                    }
-                  })
-                  .collect_view()}
-              </ChipGroup>
-              <ChipToggle
-                active=Signal::derive(move || multi_only.get())
-                on_change=Callback::new(move |v: bool| multi_only.set(v))
-              >
-                {move || t("exam.multiple-only")}
-              </ChipToggle>
-              <ChipToggle
-                active=Signal::derive(move || unique_only.get())
-                on_change=Callback::new(move |v: bool| unique_only.set(v))
-              >
-                {move || t("exam.new-in-this-class")}
-              </ChipToggle>
-            </div>
+            // ---------- 题库概览 / OVERVIEW ----------
+            <section class="md-panel md-panel-flush">
+              <div class="md-section-title">
+                <h2 class="min-w-0">{move || t("exam.browse-overview-panel")}</h2>
+                <span class="md-card-meta md-label">{move || t("exam.browse-overview-kicker")}</span>
+              </div>
+              <div class="flex flex-col gap-2.5 p-3.5">
+                <div class="md-stat-grid">
+                  <crate::kit_modern::ModernStatCard
+                    value=Signal::derive(move || Some(bank_questions.with(Vec::len)))
+                    label=Signal::derive(move || t("exam.total-questions"))
+                    kicker=Signal::derive(move || t("exam.browse-stat-kicker-questions"))
+                  />
+                  <crate::kit_modern::ModernStatCard
+                    value=Signal::derive(move || Some(covered_banks.get()))
+                    label=Signal::derive(move || t("exam.covered-banks"))
+                    kicker=Signal::derive(move || t("exam.browse-stat-kicker-banks"))
+                  />
+                  <crate::kit_modern::ModernStatCard
+                    value=Signal::derive(move || Some(multi_count.get()))
+                    label=Signal::derive(move || t("exam.multiple"))
+                    kicker=Signal::derive(move || t("exam.browse-stat-kicker-multi"))
+                  />
+                  <crate::kit_modern::ModernStatCard
+                    value=Signal::stored(Some(TOP_CATEGORIES.len()))
+                    label=Signal::derive(move || t("exam.category"))
+                    kicker=Signal::derive(move || t("exam.browse-stat-kicker-category"))
+                  />
+                </div>
+                <div class="md-chart-pair">
+                  <div class="md-panel md-panel-flush">
+                    <div class="md-section-title">
+                      <h3 class="min-w-0">{move || t("exam.category-distribution")}</h3>
+                      <span class="md-card-meta md-label">
+                        {move || t("exam.category-dist-kicker")}
+                      </span>
+                    </div>
+                    <div class="p-3.5">
+                      <crate::kit_modern::ModernDistRows rows=cat_rows />
+                    </div>
+                  </div>
+                  <div class="md-panel md-panel-flush">
+                    <div class="md-section-title">
+                      <h3 class="min-w-0">{move || t("exam.type-distribution")}</h3>
+                      <span class="md-card-meta md-label">{move || t("exam.type-dist-kicker")}</span>
+                    </div>
+                    <div class="p-3.5">
+                      <crate::kit_modern::ModernDistBars bars=type_bars />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            // ---------- 题库浏览 / LIST ----------
+            <section class="md-panel md-panel-flush">
+              <div class="md-section-title">
+                <h2 class="min-w-0">{move || t("exam.browse-list-panel")}</h2>
+                // 结果数是列表上方的唯一「现在有几条」，同时是读屏播报的 `role="status"`。
+                <ResultCount
+                  count=Signal::derive(move || filtered.with(Vec::len))
+                  pending=loading
+                  class="md-card-meta md-label"
+                />
+              </div>
+              <div class="flex flex-col gap-2.5 p-3.5">
+                {modern_list}
+                // 分页读数与设计板一致：显示了几条、共几条、每批多少（没有页码）。
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="md-label">{move || {
+                      tf("exam.browse-showing", &[&shown_count.get().to_string()])
+                  }}</span>
+                  <span class="md-label">{move || {
+                      tf(
+                        "exam.browse-list-foot",
+                        &[&filtered.with(Vec::len).to_string(), &PAGE.to_string()],
+                      )
+                  }}</span>
+                </div>
+              </div>
+            </section>
+
+            // `<768`：同一个分类树收进抽屉，按钮在右下角。
+            <crate::kit_modern::ModernMenuDrawer
+              open=cat_open
+              title=Signal::derive(move || t("exam.question-types"))
+              button_label=Signal::derive(move || t("exam.category"))
+            >
+              {category_tree()}
+            </crate::kit_modern::ModernMenuDrawer>
           </div>
-
-          // `>=768`：分类胶囊行（题型一层 + 选了题型后的子类一层）。
-          <div class="md-menu-chips">
-            <div class="md-chip-row mb-2">{type_chips()}</div>
-            {move || {
-              (top.with(|t| t != ALL))
-                .then(|| view! { <div class="md-chip-row mb-4">{sub_chips()}</div> })
-            }}
-          </div>
-
-          // `<768`：同一个分类树收进抽屉，按钮在右下角。
-          <crate::kit_modern::ModernMenuDrawer
-            open=cat_open
-            title=Signal::derive(move || t("exam.question-types"))
-            button_label=Signal::derive(move || t("exam.category"))
-          >
-            {category_tree()}
-          </crate::kit_modern::ModernMenuDrawer>
-
-          <div class="md-strip mb-5">
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::derive(move || {
-                  Some(bank_questions.with(Vec::len))
-              }) />
-              <span class="md-strip-label">{move || t("exam.total-questions")}</span>
-            </div>
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::derive(move || {
-                  Some(multi_count.get())
-              }) />
-              <span class="md-strip-label">{move || t("exam.multiple-answer")}</span>
-            </div>
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::stored(Some(TOP_CATEGORIES.len())) />
-              <span class="md-strip-label">{move || t("exam.question-types")}</span>
-            </div>
-            // 第四格「当前筛选」删掉了：默认筛选下它恒等于「总题数」，
-            // 两个一样的数字并排只是占位。
-          </div>
-
-          // 筛选结果数改成列表正上方的一行小字（同时是读屏播报的 `role="status"`）：
-          // 搜索 / 题型 / 子类 / 只看多选 / 本类新增任何一项改变，这里都会跟着变，
-          // 不再要求用户自己数卡片或翻到底看「加载更多」。
-          <ResultCount
-            count=Signal::derive(move || filtered.with(Vec::len))
-            pending=loading
-            class="md-muted md-sm mb-3"
-          />
-
-          {modern_list}
         </div>
       </div>
     }

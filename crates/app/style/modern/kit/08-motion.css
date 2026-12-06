@@ -137,7 +137,7 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
 
   /* ---------- 5) 逐页签名 ----------
      同一套曲线，各页换一个「动作」：练习是竖向翻题，考试是横向推题，
-     浏览页是目录行的左侧标尺，工具页是目录的落点高亮。 */
+     工具页是目录的落点高亮。 */
 
   /* 练习：**换题时**题卡从下方浮上来（首屏不播 —— 挂载即播会让内容像「自己跳了一下」）。
      `md-settled` 在第一次换题后才由页面加上。 */
@@ -164,52 +164,7 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     }
   }
 
-  /* 浏览页：悬停时左侧长出一道标尺，读长题目时知道自己在哪一行。 */
-  .md-q-row {
-    position: relative;
-    transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-q-row::before {
-    content: "";
-    position: absolute;
-    inset-block: 18px;
-    inset-inline-start: -1px;
-    width: 2px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-fg);
-    opacity: 0;
-    transform: scaleY(0.3);
-    transition:
-      opacity var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur) var(--md-ease-out);
-  }
-
-  @media (hover: hover) {
-    .md-q-row:hover::before {
-      opacity: 0.35;
-      transform: scaleY(1);
-    }
-  }
-
-  /* 工具目录的当前项走 `.md-dir-sub-item[aria-current]`，不再另画一条标尺。 */
-
-  /* 文章页头那条 64px 的主色短线：从左侧「画」出来。
-     它是所有内容页（题库 / 术语 / 工具 / 参考 / 日志 / 收藏）共同的签名，
-     比让整块标题淡入更容易被看见，又不抢正文。 */
-  html[data-ui-style="modern"] .md-article-head::after {
-    transform-origin: left center;
-    animation: md-rule-in 720ms var(--md-ease-out) both;
-  }
-
-  @keyframes md-rule-in {
-    from {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-  }
+  /* 题目卡不给悬停装饰：设计板的 qcard 是静态读数卡，悬停反馈只属于按钮与目录行。 */
 
   /* 考试倒计时进入危险档：缓慢呼吸。只改透明度，不改字号与位置 ——
      数字在跳动时整体缩放会读不清。 */
@@ -256,8 +211,7 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     .md-cell-answered,
     .md-cell-flagged,
     .md-clock-danger,
-    html[data-ui-style="modern"] .motion-page,
-    html[data-ui-style="modern"] .md-article-head::after {
+    html[data-ui-style="modern"] .motion-page {
       animation: none;
     }
 

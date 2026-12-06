@@ -23,7 +23,7 @@
     width: 100%;
     max-width: var(--md-page-max);
     margin-inline: auto;
-    padding: 24px var(--md-page-pad);
+    padding: var(--md-space-5) var(--md-page-pad) var(--md-space-4);
   }
 
   .md-page > .md-page-head {
@@ -37,12 +37,6 @@
   .md-page-head > *,
   .md-article-head > * {
     min-width: 0;
-  }
-
-  @media (min-width: 1024px) {
-    .md-page-head {
-      padding-block-start: var(--md-space-8);
-    }
   }
 
   /* 允许换行：操作区按钮多时（错题集一排 6 个按钮 + 计数，约 785px），若与标题列硬挤在一行，
@@ -63,7 +57,15 @@
     min-width: 0;
     flex: 1 1 24rem;
     flex-direction: column;
-    gap: var(--md-space-3);
+    gap: var(--md-space-1);
+  }
+
+  /* 标题与徽标同一行（设计板 `s9-spread` 的 h2 + tag）；窄屏徽标跟着折到下一行。 */
+  .md-page-head-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
   }
 
   @media (width < 640px) {
@@ -77,16 +79,9 @@
       flex: none;
     }
 
-    /* 页头是每页最先吃掉首屏的东西：桌面那份 24px 上下内距 + 19px 副标题，
-       在 390px 上常常折成 2~3 行，加起来 250px。
-       收一档内距、副标题降到正文档 —— 它的职责是「这一页干什么」，一句话说完。 */
+    /* 页头是每页最先吃掉首屏的东西：窄屏把上下内距再收一档。 */
     .md-page-head {
       padding-block: var(--md-space-4) var(--md-space-3);
-    }
-
-    .md-page-head .md-lede {
-      font-size: var(--md-text-base);
-      line-height: 1.45;
     }
   }
 }

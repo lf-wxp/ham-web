@@ -540,7 +540,8 @@ test.describe("现代风阅读页（流体正文）", () => {
 //
 // 白名单（都不该按 44 要求）：
 //   · `.md-btn` / `.md-icon-btn` / 关闭键 / 顶栏图标按钮：按钮保持设计高度，≥24 即可；
-//   · `.md-chip-sm` 且是 `<a>`：卡片里的分类标签，信息价值优先，32 仍高于 WCAG 2.5.8 的 24；
+//   · `.md-chip` / `.md-chip-sm`：胶囊也**不随触屏抬档**（30 / 密集 28，都 ≥24）——一屏 6–10 颗时
+//     抬到 44 会整条筛选行翻倍，挤掉下面的列表（2026-12 全站统一，见 `docs/ui/modern.md`）；
 //   · `.md-footnote`：视觉是行内小字，命中区由 `::after` 撑到 44，`getBoundingClientRect` 量不到；
 //   · 段落 / 列表里的行内链接：WCAG 2.5.8 的行内例外。
 // ---------------------------------------------------------------------------------------------
@@ -576,11 +577,11 @@ test.describe("触屏触控目标", () => {
           const r = el.getBoundingClientRect();
           if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.1) continue;
           if (r.width <= 2 || r.height <= 2) continue;
-          // 按钮保持设计高度（`docs/ui/decisions.md` D5）：只要求 WCAG 2.5.8 的 24×24，
-          // 不再按 44 检查。非按钮目标（行 / 胶囊 / 页签）仍是 44。
+          // 按钮与胶囊的可见高度只由设计档决定（`docs/ui/decisions.md` D5）：只要求
+          // WCAG 2.5.8 的 24×24，不按 44 检查。其余非按钮目标（行 / 页签）仍是 44。
           if (
             el.matches(
-              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip-x, .md-step-btn, .md-toast-close",
+              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip, .md-chip-x, .md-step-btn, .md-toast-close",
             )
           ) {
             if (r.width >= 24 && r.height >= 24) continue;
@@ -591,7 +592,6 @@ test.describe("触屏触控目标", () => {
           if (el.closest(".md-home-picker")) continue;
           const cls = (el.className || "").toString();
           if (cls.includes("md-footnote")) continue;
-          if (cls.includes("md-chip-sm") && el.tagName === "A") continue;
           if (el.tagName === "A" && el.closest("p, li, dd, .md-x-body, .md-article, .md-bullets")) continue;
           const name = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 20);
           out.push(
@@ -692,8 +692,8 @@ test.describe("触屏触控目标", () => {
         localStorage.setItem("theme", "light");
       }, style);
       const sel = style === "modern"
-        ? { check: "button.md-check", row: ".md-check-row", tab: ".md-tab", chip: ".md-chip:not(.md-chip-sm)" }
-        : { check: "button.pxl-check", row: "label.cursor-pointer", tab: ".pxl-tab", chip: ".pxl-chip" };
+        ? { check: "button.md-check", row: ".md-check-row", tab: ".md-tab" }
+        : { check: "button.pxl-check", row: "label.cursor-pointer", tab: ".pxl-tab" };
       const bad: string[] = [];
 
       const measure = async (route: string, what: Record<string, string>) => {
@@ -719,7 +719,6 @@ test.describe("触屏触控目标", () => {
 
       await measure("/log", { 勾选行: sel.row });
       await measure("/morse", { 页签: sel.tab, 滑杆: "input[type=range]" });
-      await measure("/practice", { 筛选胶囊: sel.chip });
 
       // 勾选框命中区
       await page.goto("/log");
@@ -747,6 +746,24 @@ test.describe("触屏触控目标", () => {
       expect(hit.ok, "勾选框周围 10px 的点没有落在它（或它的 label）里：命中区不到 44×44").toBe(true);
 
       if (style === "modern") {
+        // 胶囊不随触屏抬档：默认 30、密集 28，都 ≥ WCAG 2.5.8 的 24。
+        await page.goto("/practice");
+        await expect(page.locator("main")).toBeVisible();
+        await settleFrames(page);
+        const chips = await page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLElement>(".md-chip")).map((el) => ({
+            h: Math.round(el.getBoundingClientRect().height),
+            sm: el.classList.contains("md-chip-sm"),
+          })),
+        );
+        expect(chips.length, "练习页没有可测的胶囊").toBeGreaterThan(0);
+        for (const c of chips) {
+          expect(c.h, `胶囊被触屏抬高了（${c.sm ? "密集档" : "默认档"} ${c.h}px）`).toBeLessThanOrEqual(
+            c.sm ? 28 : 30,
+          );
+          expect(c.h, `胶囊低于 WCAG 2.5.8 的 24（${c.h}px）`).toBeGreaterThanOrEqual(24);
+        }
+
         await page.goto("/stats");
         await expect(page.locator("footer .md-nav-link").first()).toBeVisible();
         const links = await page.evaluate(() =>

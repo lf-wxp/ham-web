@@ -30,7 +30,8 @@ const EASE_PENALTY: f64 = 0.2;
 const MAX_INTERVAL_DAYS: f64 = 60.0;
 /// 错题本最多保留的条数（超出时丢弃最久未答错的）。
 pub const MAX_RECORDS: usize = 1000;
-const DAY_MS: i64 = 24 * 60 * 60 * 1000;
+/// 一天的毫秒数（页面按天分档 / 算日期时共用，不各自再写一份）。
+pub const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
 const fn default_ease() -> f64 {
   DEFAULT_EASE
@@ -361,19 +362,7 @@ impl MistakeBook {
   /// 未来 `days` 天（含今天已到期的）每天待复习的错题数，按天返回（索引 0 = 今天已到期）。
   #[must_use]
   pub fn due_timeline(&self, now_ms: i64, days: usize) -> Vec<usize> {
-    let mut out = vec![0usize; days];
-    for r in &self.records {
-      let delta = r.due_ms - now_ms;
-      let idx = if delta <= 0 {
-        0
-      } else {
-        ((delta + DAY_MS - 1) / DAY_MS) as usize
-      };
-      if idx < days {
-        out[idx] += 1;
-      }
-    }
-    out
+    due_timeline_of(&self.records, now_ms, days)
   }
 
   fn trim(&mut self) {
@@ -383,6 +372,33 @@ impl MistakeBook {
         .sort_by_key(|r| std::cmp::Reverse(r.last_wrong_ms));
       self.records.truncate(MAX_RECORDS);
     }
+  }
+}
+
+/// 同 [`MistakeBook::due_timeline`]，但按**一组记录**统计：页面的「复习前瞻」柱与它同源。
+#[must_use]
+pub fn due_timeline_of(records: &[MistakeRecord], now_ms: i64, days: usize) -> Vec<usize> {
+  let mut out = vec![0usize; days];
+  for r in records {
+    let idx = due_index(r.due_ms, now_ms);
+    if idx < days {
+      out[idx] += 1;
+    }
+  }
+  out
+}
+
+/// 复习到期所在的天档：`0` = 今天及已逾期，`n` = 未来第 n 天。
+///
+/// 与 [`MistakeBook::due_timeline`] 同一口径（向上取整），「复习前瞻」的柱与「按该日筛选」
+/// 共用它，图与列表不会各算各的。
+#[must_use]
+pub fn due_index(due_ms: i64, now_ms: i64) -> usize {
+  let delta = due_ms - now_ms;
+  if delta <= 0 {
+    0
+  } else {
+    ((delta + DAY_MS - 1) / DAY_MS) as usize
   }
 }
 
@@ -406,8 +422,14 @@ pub struct TopicAgg {
 /// 按知识点聚合错题（无分类码的忽略），按错题数降序。
 #[must_use]
 pub fn mistake_topics(book: &MistakeBook) -> Vec<TopicAgg> {
+  topics_of(&book.records)
+}
+
+/// 按知识点聚合**一组记录**（页面持有的是当前快照，移出 / 清空后要立刻重算）。
+#[must_use]
+pub fn topics_of(records: &[MistakeRecord]) -> Vec<TopicAgg> {
   let mut map: BTreeMap<&'static str, (usize, u32)> = BTreeMap::new();
-  for r in &book.records {
+  for r in records {
     let Some(sub) = r
       .question
       .p_code()
@@ -463,8 +485,14 @@ impl IntervalBuckets {
 /// 答对会让间隔逐次增长（1 → 3 → 7 → … 天），答错则归零重新开始。
 #[must_use]
 pub fn interval_buckets(book: &MistakeBook) -> IntervalBuckets {
+  interval_buckets_of(&book.records)
+}
+
+/// 同 [`interval_buckets`]，但按**一组记录**统计（页面持有的是当前快照，移出 / 重练后要立刻重算）。
+#[must_use]
+pub fn interval_buckets_of(records: &[MistakeRecord]) -> IntervalBuckets {
   let mut b = IntervalBuckets::default();
-  for r in &book.records {
+  for r in records {
     let d = r.interval_days;
     if d <= 0.0 {
       b.learning += 1;
@@ -482,11 +510,16 @@ pub fn interval_buckets(book: &MistakeBook) -> IntervalBuckets {
 /// 按错因聚合错题数（仅统计已标注的），按 [`WRONG_CAUSES`] 顺序返回 `(key, 名称, 数量)`。
 #[must_use]
 pub fn cause_stats(book: &MistakeBook) -> Vec<(&'static str, &'static str, usize)> {
+  cause_stats_of(&book.records)
+}
+
+/// 同 [`cause_stats`]，但按**一组记录**统计（见 [`interval_buckets_of`]）。
+#[must_use]
+pub fn cause_stats_of(records: &[MistakeRecord]) -> Vec<(&'static str, &'static str, usize)> {
   WRONG_CAUSES
     .iter()
     .map(|&(key, name)| {
-      let n = book
-        .records
+      let n = records
         .iter()
         .filter(|r| r.cause.as_deref() == Some(key))
         .count();
@@ -691,7 +724,13 @@ pub struct DomainAgg {
 /// 域本身复用车库的 `TOP_CATEGORIES`（与浏览页同一棵分类树），不另造一套「五域」映射。
 #[must_use]
 pub fn mistake_domains(book: &MistakeBook) -> Vec<DomainAgg> {
-  let topics = mistake_topics(book);
+  domains_of(&book.records)
+}
+
+/// 按一级分类（域）聚合**一组记录**（见 [`topics_of`]）。
+#[must_use]
+pub fn domains_of(records: &[MistakeRecord]) -> Vec<DomainAgg> {
+  let topics = topics_of(records);
   let mut map: BTreeMap<&'static str, DomainAgg> = BTreeMap::new();
   for t in topics {
     let e = map.entry(t.top).or_insert_with(|| DomainAgg {
@@ -1078,6 +1117,53 @@ mod tests {
     assert_eq!(domains[0].topics.len(), 2);
     assert_eq!(domains[1].top, "频率");
     assert_eq!(domains[1].topics.len(), 1);
+  }
+
+  #[test]
+  fn due_index_buckets_by_day() {
+    let now = 1_000_000_i64;
+    assert_eq!(due_index(now - 5, now), 0, "已逾期归到今天");
+    assert_eq!(due_index(now, now), 0, "今天到期归到今天");
+    assert_eq!(due_index(now + 1, now), 1, "一秒后仍是第 1 天（向上取整）");
+    assert_eq!(due_index(now + DAY_MS, now), 1);
+    assert_eq!(due_index(now + DAY_MS + 1, now), 2);
+  }
+
+  #[test]
+  fn record_based_stats_match_the_book_versions() {
+    let mut book = MistakeBook::default();
+    let a = q("题目一", "A");
+    let mut b = a.clone();
+    b.question = "题目二".into();
+    book.record(&a, &ans("B"), 0);
+    book.record(&b, &ans("B"), 1);
+    assert_eq!(interval_buckets_of(&book.records), interval_buckets(&book));
+    assert_eq!(cause_stats_of(&book.records), cause_stats(&book));
+    assert_eq!(
+      due_timeline_of(&book.records, 1_000, 7),
+      book.due_timeline(1_000, 7)
+    );
+    // 移出一条后，按记录统计立刻少一条（页面靠它刷新）。
+    book.records.pop();
+    assert_eq!(interval_buckets_of(&book.records).total(), 1);
+  }
+
+  #[test]
+  fn domains_of_aggregates_records_by_top_category() {
+    let mut book = MistakeBook::default();
+    let a = q("题目一", "A");
+    let mut b = a.clone();
+    b.question = "题目二".into();
+    book.record(&a, &ans("B"), 0);
+    book.record(&b, &ans("B"), 1);
+    let domains = domains_of(&book.records);
+    assert_eq!(domains.len(), 1, "同一个 P 码只落一个域");
+    assert_eq!(domains[0].mistakes, 2);
+    assert_eq!(domains[0].topics.len(), 1);
+    assert_eq!(domains[0].topics[0].mistakes, 2);
+    // 与 `MistakeBook` 版本同源。
+    assert_eq!(domains, mistake_domains(&book));
+    assert_eq!(topics_of(&book.records), mistake_topics(&book));
   }
 
   #[test]

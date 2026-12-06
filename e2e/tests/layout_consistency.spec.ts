@@ -14,7 +14,9 @@ async function seed(page: Page) {
 
 test("迁移页都有结构页头（标题 + 副标题 + data-page-head）", async ({ page }) => {
   await seed(page);
-  for (const url of ["/browse", "/glossary", "/log", "/tools", "/reference", "/bookmarks"]) {
+  // 全站同一种页头（`ModernPageHead` 的紧凑版式）：迁移页与桥接页都走它，
+  // 标题 / 说明 / 操作区的结构契约一致。
+  for (const url of ["/glossary", "/log", "/tools", "/reference", "/bookmarks", "/browse"]) {
     await page.goto(url);
     const head = page.locator("header[data-page-head]").first();
     await expect(head, `${url} 缺少结构页头`).toBeVisible();
@@ -47,10 +49,12 @@ test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ 
       return first ? Math.round(first.getBoundingClientRect().top + window.scrollY) : -1;
     });
   };
-  const migrated = await top("/browse");
+  // 题库浏览页头还在，只是版式更紧凑（首块是「页头 + 筛选面板」的组合，起点口径与其它页不可比）；
+  // 用术语表作为「迁移页」的代表。
+  const migrated = await top("/glossary");
   const bridged = await top("/radio-law");
   // 取不到首块时两页都返回 -1，差值为 0 会「通过」：先证明两页都真的量到了。
-  expect(migrated, "/browse 没找到首块内容").toBeGreaterThan(0);
+  expect(migrated, "/glossary 没找到首块内容").toBeGreaterThan(0);
   expect(bridged, "/radio-law 没找到首块内容").toBeGreaterThan(0);
   expect(Math.abs(migrated - bridged), `${migrated} vs ${bridged}`).toBeLessThanOrEqual(8);
 });
@@ -97,59 +101,57 @@ test("吸顶条与页面同色，且不比下面的卡片宽", async ({ page }) 
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  // 量一根吸顶条：位置、底色与页面底色的对比、左右边界与卡片是否对齐。
-  const read = (barSel: string, cardSel: string) =>
-    page.evaluate(
-      ([sel, card]) => {
-        const bar = document.querySelector(sel) as HTMLElement | null;
-        if (!bar) return null;
-        const card0 = document.querySelector(card) as HTMLElement | null;
-        const cs = getComputedStyle(bar);
-        const rect = bar.getBoundingClientRect();
-        const r = card0?.getBoundingClientRect();
-        return {
-          position: cs.position,
-          top: Math.round(rect.top),
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-          cardLeft: r ? Math.round(r.left) : -1,
-          cardRight: r ? Math.round(r.right) : -1,
-          background: cs.backgroundColor,
-          page: getComputedStyle(document.body).backgroundColor,
-        };
-      },
-      [barSel, cardSel],
-    );
+  // 量一根吸顶条：位置、底色与页面底色的对比、左右边界是否与版心对齐。
+  const read = (barSel: string) =>
+    page.evaluate((sel) => {
+      const bar = document.querySelector(sel) as HTMLElement | null;
+      if (!bar) return null;
+      const cs = getComputedStyle(bar);
+      const rect = bar.getBoundingClientRect();
+      const page_ = bar.parentElement as HTMLElement;
+      const pcs = getComputedStyle(page_);
+      const pr = page_.getBoundingClientRect();
+      return {
+        position: cs.position,
+        top: Math.round(rect.top),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        pageLeft: Math.round(pr.left + parseFloat(pcs.paddingLeft)),
+        pageRight: Math.round(pr.right - parseFloat(pcs.paddingRight)),
+        background: cs.backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
+      };
+    }, barSel);
 
-  const check = async (barSel: string, cardSel: string, label: string) => {
-    const bar = await read(barSel, cardSel);
+  const check = async (barSel: string, label: string) => {
+    const bar = await read(barSel);
     expect(bar, `${label}没有渲染`).not.toBeNull();
     expect(bar!.position, `${label}应吸顶`).toBe("sticky");
     // 吸在顶栏下方而不是随页面滚走，才说明量到的是吸顶态。
     expect(bar!.top, `${label}没有吸在顶栏下方`).toBeLessThanOrEqual(80);
-    // 半透明 + 模糊会让底下的卡片透上来，整条比页面亮一档：底色必须与页面完全一致。
+    // 半透明 + 模糊会让底下的内容透上来，整条比页面亮一档：底色必须与页面完全一致。
     expect(bar!.background, `${label}底色应与页面同色`).toBe(bar!.page);
-    // 左右边界不能探出下面的卡片：铺到版心边缘会让下边框比卡片宽出一截。
-    expect(bar!.cardLeft, `${label}下面没有可比的卡片`).toBeGreaterThan(0);
-    expect(Math.abs(bar!.left - bar!.cardLeft), `${label}左边比卡片宽`).toBeLessThanOrEqual(1);
-    expect(Math.abs(bar!.right - bar!.cardRight), `${label}右边比卡片宽`).toBeLessThanOrEqual(1);
+    // 左右边界与版心对齐：铺到版心之外会让下边框比下面的内容宽出一截。
+    expect(Math.abs(bar!.left - bar!.pageLeft), `${label}左边超出版心`).toBeLessThanOrEqual(1);
+    expect(Math.abs(bar!.right - bar!.pageRight), `${label}右边超出版心`).toBeLessThanOrEqual(1);
   };
 
-  // 桌面：题库浏览的搜索条吸顶（`interaction.css` 的 `data-sig="browse"` 分支）。
+  // 桌面：术语表（`index` 签名）的搜索条吸顶（`interaction.css` 的 `data-sig="index"` 分支）。
+  // 题库浏览改成设计板的三面板结构后筛选在面板里，不再有吸顶条。
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/browse");
-  // 列表渲染出来页面才够高：滚得动，才量得到「吸住」之后的位置。
-  await expect(page.locator(".md-q-row").first()).toBeVisible();
+  await page.goto("/glossary");
+  // 词条渲染出来页面才够高：滚得动，才量得到「吸住」之后的位置。
+  await expect(page.locator(".md-term").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 900));
   await page.waitForFunction(() => window.scrollY >= 800);
   await settleFrames(page);
-  await check(".md-glossary-bar", ".md-q-row", "题库浏览的搜索条");
+  await check(".md-glossary-bar", "术语表的搜索条");
 
   // 窄屏没有页内吸顶条：分类 / 目录收进抽屉（见下一条用例），搜索条随页面滚走。
   await page.setViewportSize({ width: 640, height: 900 });
   await page.goto("/glossary");
   // 词条数据是页面挂载后才取的（未到之前只有六块骨架，页面滚不动，`scrollTo` 会静默变成 0，
-  // 之后再也不会有人滚 —— 等词条卡真的渲染出来，与上面等 `.md-q-row` 同理）。
+  // 之后再也不会有人滚 —— 等词条卡真的渲染出来，与上面等 `.md-qcard` 同理）。
   await expect(page.locator(".md-term").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 900));
   await page.waitForFunction(() => window.scrollY >= 800);

@@ -63,7 +63,6 @@
 | [`engineering/tasks.md`](engineering/tasks.md) | `cargo make` 任务全集 | 找某个任务 |
 | [`engineering/deployment.md`](engineering/deployment.md) | 本地开发细节、生产构建、Docker、环境变量、Web Push | 构建与部署 |
 | [`engineering/code-quality.md`](engineering/code-quality.md) | **代码质量规范**：分层边界、单一来源、**门禁一览（§2）**、问题分级与证据口径、分范围检查清单 | 提交前 / 做审查 |
-| [`engineering/code-review-s9-practice-2026-12-04.md`](engineering/code-review-s9-practice-2026-12-04.md) | 现代风练习页 s9 还原（feat/s9）的审查结论、问题清单与修复追踪 | 跟这一轮审查的修复进度 |
 | [`engineering/performance.md`](engineering/performance.md) | **性能**：测量口径（构建 / 降速 / 真 GPU / 数据量）与阈值、基线水位、规则与守卫它们的用例对照、已评估后决定不做的项、常驻缓存清单、主包体积预算与分包裁定 | 页面卡顿 / 要不要优化某处 / 加缓存 / 想拆包 |
 | [`engineering/licensing.md`](engineering/licensing.md) | 许可、第三方声明、GPL 例外与部署方义务 | 引入依赖 / 字体 / 分发 |
 

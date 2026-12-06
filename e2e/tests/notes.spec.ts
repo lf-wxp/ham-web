@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { correctLetters, expect, option, test, wrongLetter } from "./fixtures";
+import { correctLetters, expect, option, settleFrames, test, wrongLetter } from "./fixtures";
 
 test("错题重练：答后可记笔记，重新进入仍在", async ({ page }) => {
   // 先在练习里答错一题，让错题本有数据
@@ -85,6 +85,49 @@ test("收藏集：题目展示与分类浏览是同一张卡，取消收藏后�
   await expect(bookmark).toBeVisible();
   await bookmark.click();
   await expect(page.getByText("暂无收藏")).toBeVisible();
+});
+
+// 回归：题卡曾带 `overflow: hidden`（为圆角裁切），而现代风的下拉面板是**绝对定位在触发器外层**的，
+// 卡片 footer 里的「分组」下拉正好贴底，面板被整块裁在卡片底边（只剩触发器下面一条）。
+// 判据用命中测试：面板越出卡片的那几行若被裁切就不可点，`elementFromPoint` 会落到别的元素上。
+test("收藏集（modern）：题卡里的分组下拉不被卡片裁切", async ({ page }) => {
+  await openBookmarks(page, "modern", 2, [
+    { name: "必考", ids: ["A-1"] },
+    { name: "天线", ids: [] },
+  ]);
+  const card = page.locator("main article").first();
+  await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  // 等滚动落位与入场动画收尾，再量面板的命中区（不用固定睡眠）。
+  await settleFrames(page);
+  await card.getByRole("combobox").click();
+  await expect(page.locator('[role="listbox"]')).toBeVisible();
+
+  const hit = await page.evaluate(() => {
+    const opts = [...document.querySelectorAll('[role="option"]')];
+    const last = opts.at(-1);
+    if (!last) return { ok: false, why: "没有选项" };
+    const r = last.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    if (y > window.innerHeight - 1) return { ok: false, why: "最后一行在视口之外" };
+    const el = document.elementFromPoint(x, y);
+    return { ok: !!el && (el === last || last.contains(el)), why: el?.className?.toString() ?? "null" };
+  });
+  expect(hit.ok, `分组下拉的最后一行点不到（被裁切或被遮挡）：${hit.why}`).toBe(true);
+});
+
+// 旧数据里一题可能同在多个分组：读取时收敛为第一个分组，胶囊计数与点进去的列表才是同一个数。
+test("收藏集（modern）：旧数据一题多组时按第一个分组归属，计数与列表一致", async ({ page }) => {
+  await openBookmarks(page, "modern", 3, [
+    { name: "组甲", ids: ["A-1", "A-2"] },
+    { name: "组乙", ids: ["A-2", "A-3"] },
+  ]);
+  // A-2 同在两组：只算在组甲；组乙只剩 A-3。
+  await expect(page.getByRole("button", { name: /^组甲\s*2$/ })).toBeVisible();
+  const yi = page.getByRole("button", { name: /^组乙\s*1$/ });
+  await expect(yi).toBeVisible();
+  await yi.click();
+  await expect(page.locator("main article")).toHaveCount(1);
 });
 
 // 收藏集的列表行为在两套皮肤下各跑一遍：题目卡、分组区、笔记区是两套不同的 DOM。

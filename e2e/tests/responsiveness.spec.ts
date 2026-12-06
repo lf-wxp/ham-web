@@ -184,7 +184,7 @@ test.describe("响应：重活不挡首帧", () => {
     await seedModern(page);
     // 先进题库浏览：三个题库都进了内存。没有这一步，首帧「统计中」只说明题库还在路上，证明不了统计被推迟了。
     await page.goto("/browse");
-    await expect(page.locator(".md-q-row").first()).toBeVisible();
+    await expect(page.locator(".md-qcard").first()).toBeVisible();
     const pendingAtFirstCards = await page.evaluate(async () => {
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
       const a = document.createElement("a");
@@ -519,13 +519,13 @@ test.describe("响应：首帧只建一部分，其余分批补齐", () => {
     }, JSON.stringify({ records }));
     await page.goto("/countdown");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const atFirst = await firstFrame(page, "/mistakes", ".md-q-row");
+    const atFirst = await firstFrame(page, "/mistakes", ".md-qcard");
     expect(atFirst, "进页面后一直没有出现错题卡").toBeGreaterThan(0);
     expect(atFirst, "首帧不该一次把一页 40 张卡都建出来").toBeLessThan(12);
     // 补齐之后正好一页，不多不少；「加载更多」仍可用。
-    await expect(page.locator("#route-content .md-q-row")).toHaveCount(40);
+    await expect(page.locator("#route-content .md-qcard")).toHaveCount(40);
     await page.getByRole("button", { name: /加载更多/ }).click();
-    await expect(page.locator("#route-content .md-q-row")).toHaveCount(60);
+    await expect(page.locator("#route-content .md-qcard")).toHaveCount(60);
   });
 
   test("术语表：首帧只建前几张卡，之后分批补到一页（60 张）", async ({ page }) => {
@@ -549,17 +549,17 @@ test.describe("响应：首帧只建一部分，其余分批补齐", () => {
     await page.goto("/countdown");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // 站内跳进来（题库已在内存里）；题库还在路上的整页打开见下一条。同时在第一行上做记号。
-    const atFirst = await firstFrame(page, "/browse?bank=A", ".md-q-row", { mark: true });
+    const atFirst = await firstFrame(page, "/browse?bank=A", ".md-qcard", { mark: true });
     expect(atFirst, "进页面后一直没有出现题目行").toBeGreaterThan(0);
     expect(atFirst, "第一批不该一次把一页 40 道题都建出来").toBeLessThan(40);
-    const rows = page.locator("#route-content .md-q-row");
+    const rows = page.locator("#route-content .md-qcard");
     await expect(rows).toHaveCount(40);
     // 补齐只追加：已建好的第一行还是原来那个节点。
-    await expect(page.locator('#route-content .md-q-row[data-mark="1"]')).toHaveCount(1);
+    await expect(page.locator('#route-content .md-qcard[data-mark="1"]')).toHaveCount(1);
     const firstText = await rows.first().innerText();
     await page.getByRole("button", { name: /加载更多/ }).click();
     await expect(rows).toHaveCount(80);
-    await expect(page.locator('#route-content .md-q-row[data-mark="1"]')).toHaveCount(1);
+    await expect(page.locator('#route-content .md-qcard[data-mark="1"]')).toHaveCount(1);
     // 换关键词：第一行要换成新的题（只断言内容：节点是原地改还是换新的，是实现细节）。
     await page.locator('main input[type="search"]').first().fill("天线");
     await expect
@@ -619,8 +619,8 @@ test.describe("响应：补齐循环必须能结束", () => {
     });
     await page.goto("/browse?bank=A");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("#route-content .md-q-row").first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("#route-content .md-q-row")).toHaveCount(40);
+    await expect(page.locator("#route-content .md-qcard").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#route-content .md-qcard")).toHaveCount(40);
     expect(errors, "补齐循环不该把栈撑爆").toEqual([]);
   });
 
@@ -649,7 +649,7 @@ test.describe("响应：补齐循环必须能结束", () => {
       // 整页打开时 `#route-content` 要等 wasm 起来才有：观察整个文档，每次变动再去找它。
       document.addEventListener("DOMContentLoaded", () => {
         const obs = new MutationObserver(() => {
-          const n = document.querySelectorAll("#route-content .md-q-row").length;
+          const n = document.querySelectorAll("#route-content .md-qcard").length;
           if (n > 0) {
             (window as unknown as { __firstRows: number }).__firstRows = n;
             obs.disconnect();
@@ -659,7 +659,7 @@ test.describe("响应：补齐循环必须能结束", () => {
       });
     });
     await page.goto("/browse?bank=A");
-    await expect(page.locator("#route-content .md-q-row")).toHaveCount(40, { timeout: 20_000 });
+    await expect(page.locator("#route-content .md-qcard")).toHaveCount(40, { timeout: 20_000 });
     const first = await page.evaluate(() => (window as unknown as { __firstRows: number }).__firstRows);
     expect(first, "进页面后一直没有出现题目行").toBeGreaterThan(0);
     expect(first, "数据到达后的第一批不该一次把一页 40 道题都建出来").toBeLessThan(40);

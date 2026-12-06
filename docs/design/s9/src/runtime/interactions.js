@@ -93,6 +93,20 @@ S9.scan = () => {
 S9.homeFx = { observer: null, onScroll: null, clock: null, raf: 0, ticking: false, scroller: null };
 // 移动端预览里内容在手机屏内滚动，视差 / 浮现 / 循环暂停都要跟着这个容器走。
 S9.homeScroller = () => $('.s9-mobile-screen') || $('.s9-canvas');
+/* 题库浏览分类筛选 → 题目卡：分类读自就地 chips 选中态，只改 hidden 与计数，不调 S9.render() */
+S9.applyBrowseFilter = () => {
+  const catEl = $('#board [data-act="browse-cat"][data-on="1"]');
+  const cat = catEl ? catEl.dataset.cat : 'all';
+  let n = 0;
+  $$('#board [data-browse-row]').forEach(r => {
+    const ok = cat === 'all' || r.dataset.cat === cat;
+    r.hidden = !ok;
+    if (ok) n += 1;
+  });
+  const count = $('#browse-count');
+  if (count) count.textContent = `${n} / ${$$('#board [data-browse-row]').length}`;
+};
+
 /* 错题本图表 → 列表：只改行 hidden 与计数文案，不调 S9.render() */
 S9.applyMistakeFilter = () => {
   const { dueDay, mistakeCat, dueOnly } = S9.state;

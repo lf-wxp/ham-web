@@ -301,8 +301,11 @@ for (const style of STYLES) {
     await expect(cards).toHaveCount(5);
     await expect(page.getByRole("button", { name: /加载更多/ })).toHaveCount(0);
 
-    // 切回全部：不沿用之前展开到的 80，而是从第一页重新数
-    await page.getByRole("radio", { name: "全部" }).click();
+    // 切回全部：不沿用之前展开到的 80，而是从第一页重新数。
+    // 现代风的题库胶囊没有「全部题库」这一枚（设计板同款）：再点一次已选中的那颗取消。
+    await page
+      .getByRole("radio", { name: style === "modern" ? "B 类" : "全部" })
+      .click();
     await expect(cards).toHaveCount(40);
     await expect(page.getByRole("button", { name: /加载更多（已显示 40 \/ 105）/ })).toBeVisible();
   });
@@ -340,6 +343,62 @@ for (const style of STYLES) {
     await expect(page.locator('main article[data-probe="1"]')).toHaveCount(1);
   });
 }
+
+// 回归：同一页并排的两个 `ChipGroup`（分类 / 题库）曾共用一份 context —— 分类胶囊重建后
+// 拿到的是隔壁题库组的回调，点分类实际改的是题库筛选（列表纹丝不动）。判据用「换一颗分类胶囊」：
+// 回调串了的话，上一颗会一直保持选中、列表也不变。
+test("错题集（modern）：分类胶囊切换仍筛分类（不是题库）", async ({ page }) => {
+  // 两道属于不同一级分类的题：分类胶囊才有两颗可点。
+  const seenTop = new Set<string>();
+  const picks: ReturnType<typeof bankQuestion>[] = [];
+  for (const q of bankQuestions("A")) {
+    const top = (q.codes.P ?? "").split(".")[0];
+    if (top && !seenTop.has(top)) {
+      seenTop.add(top);
+      picks.push(q);
+    }
+    if (picks.length >= 2) break;
+  }
+  expect(picks, "题库里找不到两个不同一级分类的题").toHaveLength(2);
+  const records = picks.map((q, i) => ({ ...mistakeRecord(q), key: `cat-${i}` }));
+
+  await openMistakes(page, "modern", records);
+  const chips = page.locator('[role="radiogroup"]').first().getByRole("radio");
+  const cards = page.locator("main article");
+  await expect(chips.first()).toHaveAttribute("aria-checked", "true");
+
+  await chips.nth(1).click();
+  await expect(chips.nth(1)).toHaveAttribute("aria-checked", "true");
+  await expect(cards).toHaveCount(1);
+
+  await chips.nth(2).click();
+  await expect(chips.nth(2)).toHaveAttribute("aria-checked", "true");
+  await expect(chips.nth(1)).toHaveAttribute("aria-checked", "false");
+  await expect(cards).toHaveCount(1);
+
+  await chips.first().click();
+  await expect(cards).toHaveCount(2);
+});
+
+// 有错题、但被筛光了：列表区不能一片空白，要有说明与「清除筛选」出口。
+test("错题集（modern）：筛到 0 条时给空态，清除筛选后列表回来", async ({ page }) => {
+  const records = [bankQuestion(0, "A"), bankQuestion(1, "A")].map((q, i) => ({
+    ...mistakeRecord(q),
+    key: `empty-${i}`,
+  }));
+  await openMistakes(page, "modern", records);
+  const cards = page.locator("main article");
+  await expect(cards).toHaveCount(2);
+
+  // 种子的到期时间是 1（早已逾期，归「今天」）：点第 4 根日期柱（第 3 天）必然筛出 0 条。
+  await page.locator(".md-due-col").nth(3).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText("没有符合当前筛选的错题")).toBeVisible();
+
+  await page.getByRole("button", { name: "清除筛选" }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(page.getByText("没有符合当前筛选的错题")).toHaveCount(0);
+});
 
 // 错题集卡片末尾（现代风专属 `md-mistake-*` 版式）：三行各自折行，三语 × 窄 / 宽屏都不能撑出卡片。
 // 全站版式审计（`mobile_overflow` / `i18n_layout`）只打开空的错题页，卡片页脚不在它们的覆盖里，
@@ -400,18 +459,25 @@ for (const lang of FOOT_LANGS) {
 test.describe("错题集页脚（现代风·触屏）", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  test("「移出」与错因胶囊的命中区不小于 44px", async ({ page }) => {
+  test("「移出」命中区不小于 44px，错因胶囊不低于 24px", async ({ page }) => {
     await openMistakes(page, "modern", [footRecord()]);
     const foot = page.locator("main article").first().locator(".md-mistake-foot");
     await expect(foot).toBeVisible();
-    const targets = [
-      foot.getByRole("button", { name: /^移出错题 / }),
-      ...(await foot.getByRole("button", { pressed: false }).all()),
-    ];
-    expect(targets.length, "页脚里没找到可点目标").toBeGreaterThanOrEqual(2);
-    for (const t of targets) {
-      const b = await t.boundingBox();
-      expect(b?.height ?? 0, `命中区太矮：${await t.innerText()}`).toBeGreaterThanOrEqual(43.5);
+
+    // 「移出」是行尾的次要操作，触屏上单独抬到 44（贴着错因胶囊，30px 时手指容易点进相邻的胶囊）。
+    const remove = foot.getByRole("button", { name: /^移出错题 / });
+    const rb = await remove.boundingBox();
+    expect(rb?.height ?? 0, "「移出」的命中区太矮").toBeGreaterThanOrEqual(43.5);
+
+    // 错因胶囊：与全站胶囊同档（密集档 28），只要求 WCAG 2.5.8 的 24×24（胶囊不随触屏抬档）。
+    const chips = foot.getByRole("button", { pressed: false });
+    const count = await chips.count();
+    expect(count, "页脚里没找到错因胶囊").toBeGreaterThanOrEqual(1);
+    for (let i = 0; i < count; i++) {
+      const b = await chips.nth(i).boundingBox();
+      expect(b?.height ?? 0, `错因胶囊低于 24：${await chips.nth(i).innerText()}`).toBeGreaterThanOrEqual(
+        23.5,
+      );
     }
   });
 });

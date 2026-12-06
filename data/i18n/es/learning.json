@@ -177,7 +177,6 @@
   "learning.contest-rookie": "Novato en concursos",
   "learning.logged-10-contest-qsos": "Registraste 10 QSO de concurso",
   "learning.first-contact": "Primer contacto",
-  "learning.filter-groups": "Filtrar por grupo",
   "learning.passed-your-first-mock": "Aprobaste tu primer examen simulado",
   "learning.correct-with-percent": {
     "one": "{} / {} correcta ({}%)",

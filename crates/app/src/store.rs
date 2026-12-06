@@ -236,7 +236,7 @@ pub fn toggle_bookmark(id: &str) -> bool {
       } = c;
       let set =
         bookmarks.get_or_insert_with(|| storage::get_json(BOOKMARKS_KEY).unwrap_or_default());
-      let g = groups.get_or_insert_with(|| storage::get_json(GROUPS_KEY).unwrap_or_default());
+      let g = groups.get_or_insert_with(read_groups);
       g.prune(set);
     });
     persist_groups();
@@ -244,13 +244,19 @@ pub fn toggle_bookmark(id: &str) -> bool {
   added
 }
 
+/// 从存储读出分组，并把旧数据里「一题多组」收敛成单组（内存里收敛，下一次保存时落盘）。
+///
+/// 分组的计数按 `ids.len()`、列表筛选按 `group_of`（取第一个分组）：不在读取处统一口径，
+/// 一题在两个分组里时，后一个分组的计数会比点进去看到的题数多。
+fn read_groups() -> BookmarkGroups {
+  let mut groups: BookmarkGroups = storage::get_json(GROUPS_KEY).unwrap_or_default();
+  groups.normalize();
+  groups
+}
+
 /// 读取收藏分组。
 pub fn load_groups() -> BookmarkGroups {
-  with_caches(|c| {
-    c.groups
-      .get_or_insert_with(|| storage::get_json(GROUPS_KEY).unwrap_or_default())
-      .clone()
-  })
+  with_caches(|c| c.groups.get_or_insert_with(read_groups).clone())
 }
 
 /// 把缓存中的收藏分组写回 `localStorage`。

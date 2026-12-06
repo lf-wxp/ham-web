@@ -588,11 +588,14 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     line-height: 1.04;
   }
 
+  /* 页头说明（设计板 `.s9-note`）：12px 次要色，一句话说完「这一页干什么」。
+     标题本身已经承担层级，说明不再用 19px 的导语档。 */
   .md-lede {
-    max-width: 34em;
-    font-size: var(--md-text-lede);
+    max-width: 48em;
+    margin: 0;
+    font-size: var(--md-text-xs);
     line-height: 1.55;
-    color: color-mix(in srgb, var(--md-fg) 74%, transparent);
+    color: var(--md-fg-muted);
   }
 
   /* 首屏底部的电波曲线：渐变描边、两端淡出，缓慢横向漂移。 */
@@ -1897,9 +1900,13 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* 读数卡：整卡是链接，悬停只提亮描边（设计板的读数卡不可点，没有位移）。
-     描边每 3 秒轮到下一张变橙（设计板 `data-live-on`），纯 CSS 的负相位循环，
-     悬停 / 键盘聚焦时让位给蓝描边。 */
+     描边每 3 秒轮到下一张变橙（设计板 `data-live-on`），纯 CSS 的循环。
+     悬停 / 键盘聚焦的蓝描边由 `::after` 盖在轮播描边之上画，**不能**写
+     `animation: none` 让位：动画一旦撤掉，指针移开时会从 0 重新计时，
+     三张卡的首尾相接就散了（第二张还要再空等 3 秒、第三张 6 秒）。
+     盖一层则循环照跑，移开时正好接上原来的相位。 */
   .md-metric-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 14px;
@@ -1908,7 +1915,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     background-color: var(--md-surface);
     color: var(--md-fg);
     animation: md-live-peak 9s linear infinite;
-    transition: border-color var(--md-dur) var(--md-ease);
   }
 
   .md-metric-card:nth-child(2) {
@@ -1921,9 +1927,19 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     animation-delay: 6s;
   }
 
-  .md-metric-card:hover,
-  .md-metric-card:focus-visible {
-    animation: none;
+  /* 悬停 / 聚焦环：绝对定位的包含块是内边距盒，`inset: -1px` 恰好压在 1px 描边上。 */
+  .md-metric-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-metric-card:hover::after,
+  .md-metric-card:focus-visible::after {
     border-color: var(--md-blue);
   }
 
@@ -2198,7 +2214,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   .md-smeter-needle,
   .md-quick-cell,
-  .md-metric-card,
+  .md-metric-card::after,
   .md-onair-row,
   .md-ks-bar {
     transition: none;
@@ -2256,5 +2272,382 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
+  }
+}
+
+/* ============================================================
+   分布行与分布柱图（设计板 browse / mistakes 板落地）
+   ------------------------------------------------------------
+   「名称 + 度量条 + 计数」的分布行（题库浏览的分类分布、错题本的薄弱分类）
+   与纵向迷你柱图（题型分布这类「两项对比」）。条形复用 `.md-bar-track`
+   （`ui::BarMeter`），柱形与首页 `.md-metric-card-bars` 同源（`--md-bar-*`），
+   但不带波形动画 —— 这里是静态读数。
+   ============================================================ */
+@layer components {
+  .md-dist-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-dist-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  /* 可点行（错题本「点分类筛列表」）：整行一个按钮，样式清零、宽度铺满。
+     焦点环走全站统一的虚线环，不在这里另画。
+     内距只给按钮行：不可点的行（题库浏览的分类分布）仍与面板内沿平齐。 */
+  button.md-dist-row {
+    width: 100%;
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 0;
+    border-radius: var(--md-r-xs);
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  button.md-dist-row:hover {
+    background-color: var(--md-accent-wash);
+  }
+
+  /* 当前选中的分类：左侧 3px 行动色 + 浅底（与设计板 `.s9-cat-row[data-on]` 同一读法）。 */
+  button.md-dist-row[aria-pressed="true"] {
+    background-color: var(--md-accent-wash);
+    box-shadow: inset 3px 0 0 var(--md-accent);
+  }
+
+  .md-dist-row .md-bar-track {
+    flex: 1;
+  }
+
+  .md-dist-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--md-text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--md-fg);
+  }
+
+  .md-dist-count {
+    flex: none;
+    min-width: 3ch;
+    text-align: right;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-fg-muted);
+  }
+
+  .md-dist-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    /* 设计板 `.s9-bars` 的柱高：96px。柱高表达占比，不随卡片高度伸缩。 */
+    height: 96px;
+  }
+
+  .md-dist-bars i {
+    flex: 1;
+    min-width: 0;
+    border-top: 1px solid var(--md-green);
+    background: linear-gradient(to top, var(--md-bar-bottom), var(--md-bar-top));
+  }
+
+  .md-dist-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+}
+
+/* 题库浏览：概览两张图表（分类分布 / 题型分布）的双栏容器。
+   ≥720 并排（与数据条四格同一档断点），窄屏单列堆叠。两卡各按自身内容高度对齐顶部 ——
+   分类分布按分类数长高时，题型分布不跟着拉成一整块空卡。 */
+@layer components {
+  .md-chart-pair {
+    display: grid;
+    /* `minmax(0, 1fr)`：列宽不许被内容的 min-content 撑破（分类名 nowrap 时
+       单列会变成 430px，把整页撑出横向滚动）。 */
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--md-space-4);
+  }
+
+  /* 栅格子项默认 `min-width: auto`（= min-content），面板会被长分类名撑到 400px 并溢出轨道；
+     `minmax(0, 1fr)` 只解决轨道，子项自己也要放开收缩下限。 */
+  .md-chart-pair > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 720px) {
+    .md-chart-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/* ============================================================
+   统计卡（设计板 `F.stat` / `.s9-stat`）与题库概览栅格
+   ------------------------------------------------------------
+   题库浏览「题库概览」的四格读数：标签 + 右上 kicker + 26px 等宽读数 + 一条装饰折线。
+   与 `ui::Stat`（`.md-stat`：最小「大数字 + 标签」统计格）不是同一个组件 ——
+   这里多一行机器标签与一条折线（固定纹理，不表示历史数据，`aria-hidden`）。
+   ============================================================ */
+@layer components {
+  .md-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-stat-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  /* 机器标签（`BOOKMARKS` / `QUESTIONS`）在窄屏让位：两个词挤在一格里会把主标签
+     （「总收藏」）折成「总收 / 藏」。标签本身已经说明数字是什么，这一行是装饰。 */
+  .md-stat-card-kicker {
+    flex-shrink: 0;
+  }
+
+  @media (width < 640px) {
+    .md-stat-card-kicker {
+      display: none;
+    }
+  }
+
+  .md-stat-card-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-stat);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-stat-card-spark {
+    width: 100%;
+    height: 18px;
+  }
+
+  /* 四格读数：≥720 并排，窄屏 2×2（与数据条四格同一档断点）。 */
+  .md-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3-5);
+  }
+
+  @media (min-width: 720px) {
+    .md-stat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+/* ============================================================
+   错题本：复习前瞻的到期柱、归因热力格与页头徽标
+   ------------------------------------------------------------
+   设计板 `data-display.css` 的 `.s9-due*` / `.s9-heat*` 与 `page-specific.css`
+   的错题脚注；颜色全走 token（蓝 / 绿 / 金 / 行动色按热力档递进）。
+   ============================================================ */
+@layer components {
+  /* 到期柱（`.s9-due`）：7 列等分、柱底对齐、下沿一条描边。 */
+  .md-due {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--md-space-2);
+    height: 170px;
+    padding: var(--md-space-2) var(--md-space-1) 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-due-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--md-space-1-5);
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .md-due-bar {
+    width: 100%;
+    max-width: 46px;
+    /* 高度由页面按题数写入（0 题的日子由页面 `display: none` 整个隐藏）：
+       不能有 `min-height`，否则「没有待复习」的日子也会画出 4px 假柱。 */
+    min-height: 0;
+    border: 1px solid var(--md-border-strong);
+    border-bottom: 0;
+    border-radius: var(--md-r-sm) var(--md-r-sm) 0 0;
+    background-color: var(--md-blue);
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-due-col:hover .md-due-bar {
+    filter: brightness(1.12);
+  }
+
+  /* 今天：橙色描边；选中（按该日筛列表）：实心橙。 */
+  .md-due-col[data-today="true"] .md-due-bar {
+    border-color: var(--md-accent);
+  }
+
+  .md-due-col[aria-pressed="true"] .md-due-bar {
+    background-color: var(--md-accent);
+    border-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+  }
+
+  /* 标签允许折行（"12-05 今天" 在 50px 宽的列里折成两行）：
+     7 列 × nowrap 的日期在 390px 下会把整页撑出 64px 横向滚动。 */
+  .md-due-label {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    line-height: 1.2;
+    color: var(--md-fg-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* 归因热力：每行「域 + 知识点格」。 */
+  .md-topic-heat-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-topic-heat-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  /* 域名列：整行标签不折行（折行后热力格会与第二行文字挤在一起），放不下时省略、
+     完整名字走 `title`。 */
+  .md-topic-heat-domain {
+    flex: none;
+    width: 7rem;
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (width < 640px) {
+    /* 窄屏把域名列收窄，给热力格留出成行的宽度。 */
+    .md-topic-heat-domain {
+      width: 4.5rem;
+    }
+  }
+
+  /* 列宽由页面按列数写死（`grid-template-columns: repeat(N, minmax(0, 1fr))`）：
+     表头与每一行共用同一份列模板，知识点才逐列对齐 —— 这正是「域 × 知识点」的另一维。 */
+  .md-topic-heat-cells {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  /* 表头：知识点名（列名），放不下省略、完整名走 `title`。 */
+  .md-topic-heat-head {
+    overflow: hidden;
+    font-size: var(--md-text-3xs);
+    letter-spacing: 0;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-topic-heat-head-row {
+    line-height: 1.2;
+  }
+
+  /* 格：高 24（设计板 `.s9-heat-cell`），宽度吃满列；命中区由整格承担。 */
+  .md-topic-heat-cell {
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    cursor: pointer;
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (pointer: coarse) {
+    .md-topic-heat-cell {
+      height: 30px;
+    }
+  }
+
+  .md-topic-heat-cell:hover {
+    border-color: var(--md-border-strong);
+  }
+
+  .md-topic-heat-cell[aria-pressed="true"] {
+    outline: 2px solid var(--md-accent);
+    outline-offset: 1px;
+  }
+
+  .md-topic-heat-cell[data-lv="1"],
+  .md-topic-heat-swatch[data-lv="1"] {
+    background-color: color-mix(in srgb, var(--md-blue) 30%, var(--md-surface-2));
+  }
+
+  .md-topic-heat-cell[data-lv="2"],
+  .md-topic-heat-swatch[data-lv="2"] {
+    background-color: color-mix(in srgb, var(--md-green) 45%, var(--md-surface-2));
+  }
+
+  .md-topic-heat-cell[data-lv="3"],
+  .md-topic-heat-swatch[data-lv="3"] {
+    background-color: color-mix(in srgb, var(--md-gold) 55%, var(--md-surface-2));
+  }
+
+  .md-topic-heat-cell[data-lv="4"],
+  .md-topic-heat-swatch[data-lv="4"] {
+    background-color: var(--md-accent);
+    border-color: var(--md-accent);
+  }
+
+  .md-topic-heat-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-topic-heat-swatch {
+    width: 12px;
+    height: 8px;
+    border: 1px solid var(--md-border);
+  }
+
+  /* 页头标题旁的徽标（`ModernPageHead` 的 `badge`）：与标题同一条基线。 */
+  .md-page-head-badge {
+    display: inline-flex;
+    align-items: center;
   }
 }

@@ -5,6 +5,8 @@ F.chips = (items, opt = {}) => items.map((it, i) => {
     ...opt,
     act: o.act || opt.act,
     data: o.data || opt.data,
+    // 数字徽标是 chip 的通用形态：透传 count，别让它被批量工厂吞掉
+    count: o.count !== undefined ? o.count : opt.count,
     on: o.on !== undefined ? o.on : (opt.active !== undefined ? i === opt.active : i === 0),
   });
 }).join('');

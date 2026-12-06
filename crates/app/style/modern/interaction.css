@@ -159,7 +159,9 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
-  /* 4.2.1 检索页的筛选条随滚动常驻：结果列表很长时，改关键词 / 切题库不必先滚回顶部。
+  /* 4.2.1 检索页（`index` 签名，如术语表）的筛选条随滚动常驻：结果列表很长时，
+     改关键词 / 切分类不必先滚回顶部。题库浏览改成设计板的三面板结构后筛选在面板里，
+     不再有吸顶条 —— 这里的吸顶只属于检索页。
      吸附偏移用 `--md-nav-h`（与顶栏同源），不写死像素。 */
   /* 吸附只给桌面：窄屏上搜索条 + 分类条会叠成两层吸顶（约 110px 高），
      内容区被压得只剩半屏。窄屏既没有分类条（分类收进抽屉，见 `kit_modern::ModernMenuDrawer`），
@@ -169,8 +171,7 @@ html[data-ui-style="modern"].js-motion
      横向范围就是内容宽度，不要用负外边距铺到版心边缘：底色既然与页面同色，
      铺出去只会让下边框比下面的卡片宽出一截，多出一条两侧探头的横线。 */
   @media (min-width: 900px) {
-    #route-content[data-sig="index"] .md-glossary-bar,
-    #route-content[data-sig="browse"] .md-glossary-bar {
+    #route-content[data-sig="index"] .md-glossary-bar {
       position: sticky;
       inset-block-start: var(--md-nav-h);
       z-index: 20;
@@ -419,10 +420,6 @@ html[data-ui-style="modern"].js-motion
   html[data-ui-style="modern"] #route-content[data-sig="landing"] .md-home-art {
     animation: md-landing-disc 640ms var(--md-ease-out) both;
   }
-
-  /* 4.9 页头「一把尺」的入场沿用 `md-rule-in`（见 kit.css 动效层）：
-     整条 100% 宽的尺（橙线 + 右端刻度）从左侧 `scaleX` 展开，全站统一。
-     这里不再单独定义动画 —— 两套动画叠在同一条伪元素上会互相覆盖。 */
 
   /* ---------- 5) 降级 ----------
      动效被关时：没有涟漪、没有声呐环、没有扫描带，

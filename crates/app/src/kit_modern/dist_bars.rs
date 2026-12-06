@@ -1,0 +1,67 @@
+//! 分布柱图：一组纵向迷你柱（高度百分比）+ 柱下的标签行。
+//!
+//! 题库浏览的「题型分布」（单选 / 多选）与错题本「复习前瞻」的日期柱共用这一形态。
+//! 柱形与首页 `.md-metric-card-bars` 同源（`--md-bar-*` 渐变 + 绿色顶沿），
+//! 只是静态读数、不带走波形动画。柱体是纯装饰（`aria-hidden`），读数由标签行承担。
+
+use leptos::prelude::*;
+
+use crate::ui::TextValue;
+
+/// 分布柱图的一根柱：高度百分比（0–100，超出会被 CSS 裁剪）与柱下的标签。
+#[derive(Debug, Clone)]
+pub struct DistBar {
+  pub value: Signal<f64>,
+  pub label: Option<TextValue>,
+}
+
+/// 纵向迷你柱图。标签行只在有柱声明了 `label` 时渲染。
+#[component]
+pub fn ModernDistBars(
+  /// 柱集合；柱序即左右顺序。
+  #[prop(into)]
+  bars: Signal<Vec<DistBar>>,
+) -> impl IntoView {
+  let has_labels = Memo::new(move |_| bars.with(|bs| bs.iter().any(|b| b.label.is_some())));
+  let clamp = move |v: f64| {
+    if v.is_finite() {
+      v.clamp(0.0, 100.0)
+    } else {
+      0.0
+    }
+  };
+  view! {
+    <div class="md-dist-bars" aria-hidden="true">
+      {move || {
+        bars
+          .get()
+          .iter()
+          .map(|bar| {
+            let bar = bar.clone();
+            view! { <i style=move || format!("height: {:.1}%", clamp(bar.value.get()))></i> }
+          })
+          .collect_view()
+      }}
+    </div>
+    {move || {
+      has_labels
+        .get()
+        .then(|| {
+          view! {
+            <div class="md-dist-labels">
+              {bars
+                .get()
+                .iter()
+                .map(|bar| {
+                  let bar = bar.clone();
+                  view! {
+                    <span class="md-label">{move || bar.label.as_ref().map(TextValue::get)}</span>
+                  }
+                })
+                .collect_view()}
+            </div>
+          }
+        })
+    }}
+  }
+}

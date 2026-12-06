@@ -154,42 +154,6 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
   opacity: 0.3;
 }
 
-/* 内页标题下的「一把尺」：左端 128px 行动色实线 + 右端 72px 八格刻度。
-   全站所有现代页头（迁移页与桥接页都走 `.md-page-head`）共用这一条，
-   与章节上沿的刻度同一族；不额外加定位上下文，页头仍是 `position: static`
-   （`layout_consistency` 有一条用例守「页头不吸顶」）。
-   入场沿用既有的 `md-rule-in`（`transform: scaleX`），整条尺一起从左侧画出。
-   2026-11 加粗加长（96×3 → 128×4）：它是页头唯一的品牌横线，1px 级细线在 1200 版心
-   上会被两侧的留白彻底吃掉，主题色就只剩标题上方那个小方块。 */
-.md-article-head::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin-top: var(--md-space-2);
-  background-image:
-    linear-gradient(var(--md-accent), var(--md-accent)),
-    repeating-linear-gradient(to right, var(--md-rule) 0 1px, transparent 1px 9px);
-  background-position:
-    left top,
-    right top;
-  background-repeat: no-repeat;
-  background-size:
-    128px 4px,
-    72px 6px;
-}
-
-/* 手机上「一把尺」读不成一把尺：342px 的内容宽里，128 的色条与 72 的刻度中间空出 142px，
-   看起来是两截断线（判据见 `docs/ui/modern.md` §3）。窄屏把色条压到 48、刻度压到 56，两段加起来约三成宽度，
-   中间那段空白短到能被读成「同一条线上的两种记号」。 */
-@media (width < 640px) {
-  .md-article-head::after {
-    background-size:
-      48px 4px,
-      56px 6px;
-  }
-}
-
 /* 多行页头区里仍沿用像素页头「自带版心」的写法（`mx-auto max-w-5xl px-4`）。
    现代页头已经提供版心与内距，这一层是重复的：它会多出 16px 内距，而 `mx-auto`
    的横向外边距会让 flex 子项拒绝拉伸 —— 内容是 max-content 时就顶出版心

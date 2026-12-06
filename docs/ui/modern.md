@@ -149,7 +149,7 @@
 ### 2.3 字号阶梯
 
 ```
-3xs 10 · 2xs 11 · xs 12 · sm 13 · compact 15(≤640) / 16 · base 16 · md 17 · lede 19 · lg 22 · xl 24 · 2xl 28
+3xs 10 · 2xs 11 · xs 12 · sm 13 · compact 15(≤640) / 16 · base 16 · md 17 · lg 22 · xl 24 · 2xl 28
 display-4 clamp(22,2.2vw,26) · -3 clamp(24,3vw,34) · -2 clamp(30,4.2vw,52) · -1 clamp(36,5.6vw,72)
 prose clamp(15,0.36vw+13.4,17.5) · measure 36em（阅读正文，见下）
 ```
@@ -210,12 +210,14 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 - **输入类字号统一 16px**（`.md-input` / `.md-select` / `.md-textarea` 全档用 `--md-text-control`）：iOS Safari 在字号小于 16px 的表单控件
   获得焦点时会把整页放大一次，用户得手动缩回去。窄屏的抬档规则因此只是冗余兜底，桌面不再用 13px。
-- **`pointer: coarse` 只抬非按钮目标**：按钮（`.md-btn` / `.md-icon-btn` / `.md-dialog-close` / 顶栏搜索与设置 /
+- **`pointer: coarse` 只抬非按钮目标，且胶囊不抬**：按钮（`.md-btn` / `.md-icon-btn` / `.md-dialog-close` / 顶栏搜索与设置 /
   字段清除 `.md-input-clear` / 标签删除 `.md-chip-x` / Toast 关闭 `.md-toast-close`）保持设计高度，
   基础尺寸已统一到 ≥24，不再统一抬到 44（`decisions.md` D5）。
-  输入框 `.md-input` 抬到 44；`.md-select-sm` 抬到 32px；≤900px 的筛选胶囊 `.md-chip` 抬到 44px。
-  **嵌在字段里的胶囊不跟着抬**（`.md-menu-search .md-chip` 收到 32）：目录搜索框是 40px 的字段，44 的胶囊会从上下边框各顶出 2px。
-  WCAG 2.5.8 的下限是 24×24，所有按钮的可点区都不低于它。
+  输入框 `.md-input` 抬到 44；`.md-select-sm` 抬到 32px。
+  **胶囊（`.md-chip` 30 / `.md-chip-sm` 28）全档同高、不随触屏抬档**：一屏常有 6–10 颗筛选胶囊，
+  抬到 44 会把整条筛选行撑高一倍、挤掉列表；两者都高于 WCAG 2.5.8 的 24×24。
+  首页 BAND 行的胶囊仍是最小的 30，命中区由 `::after` 在边框外补到 44（`modern_interact.spec.ts` 的命中区用例守着）。
+  WCAG 2.5.8 的下限是 24×24，所有按钮与胶囊的可点区都不低于它。
 - **中文界面的最小两档字号整体抬一档**：`--md-text-3xs` 10→**12**、`--md-text-2xs` 11→**13**
   （`tokens.css` 的 `[lang^="zh"]` 分支）。`--md-text-2xs` 与 `sm` 同值是有意的：中文只需要一个「最小正文级」。
   这两档是按西文 kicker 定的，汉字方块在 10 / 11px 会糊。
@@ -240,8 +242,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   像素风的 `max-w-5xl` 也取它 —— 两套皮肤版心同宽）；`08-motion.css` 把 `.max-w-5xl`
   覆盖成它，页头 / 正文 / 页脚 / 底部工具条一起换。顶栏 `.md-nav-inner` 同样只取这一个值。
 - 页头：`kit_modern::ModernPageHead`（标题 + 副标题 + 右侧操作区 + 下方工具条），**不要页面里手写 `<h1>`**。
-- 页头那把「尺」（`.md-article-head::after`）：≥640 是 128px 色条 + 72px 刻度，**<640 压到 48 + 56**。
-  不压的话两段各自贴边、390px 下中间空出 140px，读成两条断线而不是一条尺（「两段加起来约三成宽」是判据）。
+  全站一种页头（设计板 `s9-spread` 的页头行）：26px 展示体标题（`--md-display-4`）+ 一行 12px 说明 + 右侧操作区；
+  没有 40px 大标题、没有标题上方的方块、没有标题下方的装饰横线（2026-12 起统一）。
 - 断点：见下面「断点与固定层」。
 - 滚动：整页一条滚动条（**自绘**，见下）；页内第二根吸顶栏用 `common::StickyPanel`，**页面里不要手写 `sticky top-[…]`**。
 - **窗口滚动条不走系统那条**：系统滚动条属于视口，会一头扎进吸顶导航、另一头扎进贴底固定层。
@@ -369,8 +371,9 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | 类 | 用途 |
 |---|---|
 | `.md-table` + `.md-table-compact` / `-loose` | 字号 12；表头等宽大写 + 表面 2 档灰底，`sort` 自动画排序三角；`TableRow selected` 画浅蓝底 + 首列 3px 蓝轨；标准 8/12、紧凑 4/10、宽松 13/14 三档内距；**行数 ≥ 15 用紧凑档**。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论 |
-| `.md-panel` / `.md-panel-flush` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`）；SectionCard 的标题是 10/14 内距 + 13px 600 的紧凑头栏，meta 走 `.md-card-meta` 等宽小字 |
-| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；Default 橙描边 / Secondary 蓝描边 / Outline 中性，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`） |
+| `.md-page-head-title-row` / `.md-page-head-badge` | 页头标题与徽标同一行（`ModernPageHead` 的 `badge` 插槽，设计板 h2 + tag）；错题集的「共 N 道错题」用它 |
+| `.md-panel` / `.md-panel-flush` / `.md-panel-inset` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`）；SectionCard 的标题是 10/14 内距 + 13px 600 的紧凑头栏，meta 走 `.md-card-meta` 等宽小字；`.md-panel-inset` 是内凹面板（底色低一档、不叠第二条描边，收藏集的列表用） |
+| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；Default 橙描边 / Secondary 蓝描边 / Outline 中性，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`）；传 `on_select` 时文字区是 `.md-chip-select`（`aria-pressed` 按钮，选中态由根节点 `data-on` 上色）——收藏集的分组过滤胶囊 |
 | `.md-stat` / `.md-stat-value` / `.md-stat-label` / `.md-stat-text` | 统计卡与大号读数（8px 圆角、无角标；数值等宽 26px / 600 / `-0.04em`） |
 | `.md-tablist` / `.md-tab` | 页签：一排 30 高 / 4px 圆角的等宽小 Chip，当前项实心蓝（与设计板 `F.chips` 同一形态） |
 | `.md-pagination` / `.md-page-btn` | 分页（26px 方块、4px 圆角；`data-current="true"` 橙描边 + 浅橙底） |
@@ -388,7 +391,12 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-readout` / `.md-readout-inline` | **只读结果条**：左 2px 行动色规则线 + 等宽数字 + 正文色。不要用 `.md-input` 画只读值 —— 同底、同圆角、同字号，用户分不清哪个能改（工具页 37 处结果条曾与输入框同形）。按皮肤派发走 `pages/tools/mod.rs` 的 `result_class()` / `result_inline_class()` |
 | `.md-skel` / `.md-metric-card-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |
-| `.md-q-row*` | 分类浏览、收藏集与错题集共用的题目卡片（`.md-q-row-head` 装标签行、`.md-q-row-text` 是题干、`.md-q-row-tag` 是分类胶囊；收藏集在卡片末尾追加 `.md-bookmark-foot` 分组 / 笔记操作区，错题集追加 `.md-mistake-foot`（三行：我的答案 / 考点 / 同类题再练，复习进度，错因自评 + 移出；各行自己 `flex-wrap`，320px 下三语都不撑出卡片），都不另画题目版式；错题集还通过 `chosen` 把用户当时选的项标上 `.md-q-row-chosen`「我的选择」，选错的另加红色左线）。**知识点与参考依据默认收起**：两者是解题的补充资料，由 `QuestionFacts` 收进一枚 `.md-q-row-block` 里的折叠头（复用 `.md-x-toggle` / `.md-chev` / `.md-x-panel`），展开后仍是原来的标签行 + 正文，收起时正文不构建。**标签行与题干必须是两个块级行**：标签与题干同处一个 flex 行时，题干首行被胶囊推到右边、换行后回到卡片内沿，左边缘就成了锯齿。判据见 `modern_ui.spec.ts` 的「题目行」 |
+| `.md-qcard*`（+ `md-qcard-head` / `-title` / `-kind` / `-body` / `-q` / `-opts` / `-opt` / `-key` / `-explain` / `-facts` / `-foot` / `-foot-meta`） | **全站题目卡唯一实现**（`components::question_row::QuestionRow`）：分类浏览、收藏集、错题集共用。按设计板 `.s9-qcard-*`：面板头是「题号 · 一级分类」+ 题型标签，题干 → 盒式选项（正确项绿边 + 8% 绿底 + 键上的 ✓，颜色之外有文字通道）→ 解析（虚线 + 「解析」标签）→ 折叠考点 → footer（「知识考点」/「收藏」按钮 + 右侧二级分类与 P 码）。页面用 `footer_actions` 往 footer 里加自己的动作（收藏集的「笔记」，排在收藏按钮之前）、用 `bookmark_text` 改收藏按钮文案（收藏集显示「移出收藏」）、用 `foot_meta` 换掉 footer 右侧的展示信息（收藏集放「分组 [选择]」，`.md-qcard-group`，每题只属于一个分组）；错题集追加 `.md-mistake-foot`（我的选择标在选项行上：选错的项红边 + 8% 红底 + 「我的选择」文字）。**知识点与参考依据默认收起**：由 `QuestionFacts` 收在 `.md-x-panel` 里（虚线在可折叠内容内，收起时整块 0 高、不留悬空线），footer 的「知识考点」按钮用 `aria-expanded` / `aria-controls` 控制，展开过一次后正文才构建。判据见 `modern_ui.spec.ts` 的「题目卡」 |
+| `.md-dist-rows`（+ `md-dist-row` / `md-dist-name` / `md-dist-count`） | 分布行列表（`kit_modern::ModernDistRows`）：一行 = 名称 + `ui::BarMeter` 度量条 + 等宽计数，条宽按组内最大计数归一、默认行动色；题库浏览「分类分布」、收藏集「分组分布」与错题集「薄弱分类」共用。行是纯值（`DistRow { key, name, count, color, active }`，调用方用 `Memo` 派生整组）；传了 `on_select` 整行就是按钮（`aria-pressed` 反映 `active`），点击回传该行 `key` |
+| `.md-due`（+ `md-due-col` / `-bar` / `-label`） | 复习前瞻的「未来 7 天到期柱」（设计板 `.s9-due`）：7 列等分、柱底对齐、今天橙描边、选中的日子实心橙（`aria-pressed`）；柱是按钮，点一下按该日筛列表。错题集用它 |
+| `.md-topic-heat-rows`（+ `md-topic-heat-row` / `-domain` / `-cells` / `-cell` / `-head` / `-head-row` / `-legend` / `-swatch`） | 归因热力的**二维矩阵**（设计板「域 × 知识点」）：列 = 错题最多的前 6 个知识点（表头一行），行 = 域，格 = 该域下该知识点的错题数并按 0–4 档上色（表面灰 → 蓝 → 绿 → 金 → 行动色）；属于本域的点是按钮，点一下按该知识点筛列表（`aria-pressed` 描橙框），不相关的交叉格留空底；下方图例「少 → 多」 |
+| `.md-stat-card`（+ `md-stat-card-head` / `-kicker` / `-value` / `-spark`，容器 `md-stat-grid`） | 读数卡（`kit_modern::ModernStatCard`，设计板 `F.stat` / `.s9-stat`）：主标签 + 右上 kicker + 26px 等宽读数 + 一条装饰折线（固定纹理，不表示历史数据，`aria-hidden`）。读数可以是数字（滚动起跳）或复合文本（`value_text`，如题库分布的 `5·3·1`，不滚动）。与 `ui::Stat` 的 `.md-stat`（最小「大数字 + 标签」统计格）分工不同；题库浏览与收藏集的「概览」用它 |
+| `.md-dist-bars`（+ `md-dist-labels`） | 分布柱图（`kit_modern::ModernDistBars`）：纵向迷你柱（高度百分比、`--md-bar-*` 渐变 + 绿顶沿，与首页 `.md-metric-card-bars` 同源但静态读数）+ 柱下 `.md-label` 标签行；题库浏览「题型分布」用；两图的外层容器 `.md-chart-pair` 是 ≥720 并排、窄屏单列的双栏栅格 |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
 > （设计板的面板没有角标，左上三角已删除）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边。
@@ -644,7 +652,7 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
    一个 20000px 高的 `.md-tools-grid` 永远达不到 —— 登记了就等于把它永久藏起来（工具页曾整页空白）。现在按 `高度 ≤ 视口 × 0.92` 过滤，
    它的子块（`.md-panel`）各自登记。新增入场目标时先想它会不会比一屏还高。
 23. **在共享类上挂装饰**：`.md-h2` 同时用于页面区块标题和弹层 / 面板里的小标题。曾给它加过橙色方块，结果「答案解析」「我的设置」
-   这类小标题全被顶上一个巨块；装饰现在挂在只属于页面的 `.md-article-title::before` 上。同理 `.md-badge` 也被 `ui::badge_skin` 复用，
+   这类小标题全被顶上一个巨块；页头上的方块与「一把尺」也已移除（页头现在是紧凑版式）。同理 `.md-badge` 也被 `ui::badge_skin` 复用，
    橙色只限定在 `.md-hero-copy > .md-badge`，不整体改色。
 24. **像素风的全局默认会渗进现代页面，而 `legacy-utilities.css` 不是过渡桥**：像素风把所有 Tailwind `transition-*` 的默认缓动设成
    `steps(4, end)`（`--default-transition-timing-function`），不改回来，未迁移页里每个 `transition-colors` 都是四帧跳变。

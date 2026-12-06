@@ -147,8 +147,9 @@ test("按压整块表面（选项行）全程不改变它的尺寸，点选项�
   const row = page.locator("main .md-opt").first();
   await expect(row).toBeVisible();
   const before = await row.boundingBox();
-  // 抽到单选还是多选是随机的：点「A.」这段文字，两种题型下都在可点区域内。
-  const target = await row.locator("strong").first().boundingBox();
+  // 抽到单选还是多选是随机的：点选项键「A」这段文字，两种题型下都在可点区域内。
+  // 现代风的键是 `.md-opt-key`（练习页改版后不再是 `<strong>`，两套皮肤各走各的标记）。
+  const target = await row.locator(".md-opt-key").first().boundingBox();
   if (!before || !target) throw new Error("选项行不可见");
 
   // 采样 900ms（> 反馈动画的 560ms），期间鼠标一直按着。

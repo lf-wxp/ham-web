@@ -215,7 +215,6 @@ test("F1 首页下半部分卡片：同一套外壳（2px 墨框、无投影、�
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
-  const boxes: { top: number; bottom: number }[] = [];
   for (const name of HOME_CARDS) {
     const card = homeCard(page, name);
     await card.scrollIntoViewIfNeeded();
@@ -228,11 +227,21 @@ test("F1 首页下半部分卡片：同一套外壳（2px 墨框、无投影、�
     });
     // L1 平卡：只有 2px 墨框，没有硬投影（投影是 L2 窗口的），零圆角。
     expect(style, name).toEqual({ shadow: "none", border: "2px", radius: "0px" });
-    boxes.push(await card.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
-    }));
   }
+  // 四张卡的文档坐标必须**一次**量完：追台建议卡在 `/api/solar` 回来后会长出一行波段提示（+31px），
+  // 逐张量会把「上一张量在数据到达前、下一张量在到达后」算成卡间距变了（曾量出 55px）。
+  const boxes = await page.evaluate((names) => {
+    const cards = Array.from(document.querySelectorAll("main section.pxl-card"));
+    return names.map((name) => {
+      const el = cards.find(
+        (c) => c.querySelector(":scope > .pxl-section-title h2")?.textContent?.trim() === name,
+      );
+      if (!el) throw new Error(`找不到卡片：${name}`);
+      const r = el.getBoundingClientRect();
+      const top = r.top + window.scrollY;
+      return { top, bottom: top + r.height };
+    });
+  }, HOME_CARDS);
   // 相邻卡片的间距恒为 24px（`space-y-6`）。以前卡片自带 `mb-[24px]`、追台卡返回空 `<div>`，
   // 间距时 24 时 48。
   for (let i = 1; i < boxes.length; i++) {

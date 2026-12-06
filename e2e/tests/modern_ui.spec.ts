@@ -66,7 +66,7 @@ test("现代风：入场动画不会把内容永久藏住（工具 / 题库 / �
   // `data-reveal`、内容换上来后 0 个」。
   for (const [url, content] of [
     ["/tools", ".md-panel"],
-    ["/browse", ".md-q-row"],
+    ["/browse", ".md-qcard"],
     ["/glossary", ".md-term"],
   ] as const) {
     await page.goto(url);
@@ -555,6 +555,42 @@ test("现代风首页：实时传播用假接口渲染读数与波段条件", as
   await expect(
     page.locator('.md-home-section[aria-labelledby="home-live-title"] .md-home-sect-note'),
   ).toContainText("更新于");
+
+  // 悬停只盖一层蓝描边，描边轮播不能停：撤掉动画再恢复会从 0 重新计时，
+  // 三张卡就不再首尾相接（第二张空等 3 秒、第三张 6 秒）。
+  const loops = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll(".md-metric-card")).map((el) => {
+        const running = el.getAnimations()[0];
+        return {
+          name: running?.animationName ?? null,
+          time: Number(running?.currentTime ?? 0),
+        };
+      }),
+    );
+  await cards.nth(1).scrollIntoViewIfNeeded();
+  // 滚进视口后 `data-offscreen` 要等观察器回调才摘掉，动画这时还在暂停。
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".md-home-section[data-pause-offscreen]")
+        ?.hasAttribute("data-offscreen"),
+  );
+  const before = await loops();
+  await cards.nth(1).hover();
+  await page.waitForTimeout(300);
+  const hovered = await loops();
+  expect(hovered[1].name).toBe("md-live-peak");
+  expect(hovered[1].time).toBeGreaterThan(before[1].time);
+  // 蓝描边由 `::after` 画，正在轮播的那条描边留在下面。
+  expect(
+    await cards.nth(1).evaluate((el) => getComputedStyle(el, "::after").borderTopColor),
+  ).not.toBe("rgba(0, 0, 0, 0)");
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  const resumed = await loops();
+  expect(resumed[1].name).toBe("md-live-peak");
+  expect(resumed[1].time).toBeGreaterThan(hovered[1].time);
 });
 
 test("现代风首页：/api/solar 失败时降级为可重试提示", async ({ page }) => {
@@ -936,84 +972,75 @@ test("现代风：短标签的按钮加了 md-btn-wrap 也不变（高度仍是�
   ).toBe(true);
 });
 
-// 分类浏览的题目行：标签行与题干分成两个块级行。
+// 分类浏览的题目卡：面板头（题号 · 分类 + 题型）+ 题干 + 盒式选项。
 //
-// 回归：标签与题干曾同处一个 flex 行，题干首行被推到胶囊右侧、换行后回到最左边，
-// 左边缘呈锯齿（首行缩进、其余顶格）。用例量的是**题干每一行文本的左边缘**与标签行起点，
-// 三者必须落在同一条竖线上 —— 只看卡片左内距发现不了，因为卡片与标签一直是齐的。
-//
-// 同时守住「卡片带分类标签」这件事：分类名来自 core 数据（`P` 码 → 二级 / 一级分类），
-// 曾经只有像素风渲染它们，现代风只显示题号。
+// 回归：卡片曾经只有一串胶囊和题干，题干首行被前导胶囊推到右边、换行后回到最左边，
+// 左边缘呈锯齿；正确项也只靠颜色标出。现在按设计板 `.s9-qcard-*`：头栏是一行、
+// 题干与选项从内沿起排（同一条竖线），正确项的键上带 ✓（文字通道，读屏 / 色觉障碍 /
+// 灰度打印都认得出）。
 for (const width of [390, 1280] as const) {
-  test(`现代风题目行：${width}px 下标签独占一行、题干左边缘对齐且带分类标签`, async ({ page }) => {
+  test(`现代风题目卡：${width}px 下头栏带题号与分类、题干左边缘对齐、正确项带 ✓`, async ({ page }) => {
     await seed(page, "modern");
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/browse");
-    const row = page.locator(".md-q-row").first();
-    await expect(row).toBeVisible();
+    const card = page.locator(".md-qcard").first();
+    await expect(card).toBeVisible();
     await settleFrames(page);
 
-    const m = await row.evaluate((el) => {
-      const head = el.querySelector(".md-q-row-head");
-      const tags = el.querySelector(".md-q-row-tags");
-      const text = el.querySelector(".md-q-row-text");
-      if (!head || !tags || !text) return { missing: true };
+    const m = await card.evaluate((el) => {
+      const head = el.querySelector(".md-qcard-head");
+      const title = el.querySelector(".md-qcard-title");
+      const kind = el.querySelector(".md-qcard-kind");
+      const q = el.querySelector(".md-qcard-q");
+      if (!head || !title || !kind || !q) return { missing: true };
       // 逐行量题干：Range 的每一块 client rect 就是一行。
       const range = document.createRange();
-      range.selectNodeContents(text);
+      range.selectNodeContents(q);
       const lines = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+      const opts = [...el.querySelectorAll(".md-qcard-opt")];
+      const keyText = (o: Element) => (o.querySelector(".md-qcard-key")?.textContent ?? "").trim();
+      const cs = getComputedStyle(el);
       return {
         missing: false,
-        tagCount: el.querySelectorAll(".md-q-row-tag").length,
-        // 分类标签的可见文字：一级 + 二级分类名，两枚都要有内容。
-        tagTexts: [...el.querySelectorAll(".md-q-row-tag")].map((t) => (t.textContent ?? "").trim()),
-        // 标签名不许被省略号截断（分类名是「这是什么题」的答案，截了就读不出来）
-        truncatedTags: [...el.querySelectorAll(".md-q-row-tag")].filter(
-          (t) => t.scrollWidth > t.clientWidth + 1,
-        ).length,
-        tagLefts: [...el.querySelectorAll(".md-q-row-tags > *")].map((t) =>
-          Math.round(t.getBoundingClientRect().left),
+        titleText: (title.textContent ?? "").trim(),
+        // 分类名不许被省略号截断（分类名是「这是什么题」的答案，截了就读不出来）
+        titleTruncated: title.scrollWidth > title.clientWidth + 1,
+        kindText: (kind.textContent ?? "").trim(),
+        qLines: lines.map((r) => Math.round(r.left)),
+        qLeft: Math.round(q.getBoundingClientRect().left),
+        titleLeft: Math.round(title.getBoundingClientRect().left),
+        // 卡片内容左沿（border box + 1px 描边）：头栏与正文都必须从内沿之后起排
+        contentLeft: Math.round(
+          el.getBoundingClientRect().left + parseFloat(cs.borderLeftWidth),
         ),
-        headLeft: Math.round(head.getBoundingClientRect().left),
         headBottom: head.getBoundingClientRect().bottom,
-        textTop: text.getBoundingClientRect().top,
-        textLeft: Math.round(text.getBoundingClientRect().left),
-        lineLefts: lines.map((r) => Math.round(r.left)),
-        // 卡片左右内沿（padding box 边界，含 1px 描边）：胶囊不得越过，题干必须从内沿起排
-        innerLeft:
-          el.getBoundingClientRect().left +
-          parseFloat(getComputedStyle(el).borderLeftWidth) +
-          parseFloat(getComputedStyle(el).paddingLeft),
-        innerRight:
-          el.getBoundingClientRect().right -
-          parseFloat(getComputedStyle(el).borderRightWidth) -
-          parseFloat(getComputedStyle(el).paddingRight),
-        tagRights: [...el.querySelectorAll(".md-q-row-tags > *")].map((t) =>
-          t.getBoundingClientRect().right,
-        ),
+        qTop: q.getBoundingClientRect().top,
+        rightKeys: opts.filter((o) => o.getAttribute("data-right") === "true").map(keyText),
+        otherKeys: opts.filter((o) => o.getAttribute("data-right") !== "true").map(keyText),
         docOverflow: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
 
-    expect(m.missing, "题目行里找不到标签行 / 题干").toBe(false);
+    expect(m.missing, "题目卡里找不到头栏 / 题干").toBe(false);
     if (m.missing) return;
-    // 先证明真的渲染出了分类标签：否则下面「左边缘对齐」的断言在标签为 0 时也可通过。
-    expect(m.tagCount, "题目行没有分类标签").toBeGreaterThanOrEqual(2);
-    expect(m.tagTexts.length, "分类标签没有可见文字").toBeGreaterThanOrEqual(2);
-    expect(m.tagTexts.every((t) => t.length > 0), `分类标签文字为空：${JSON.stringify(m.tagTexts)}`).toBe(true);
-    expect(m.truncatedTags, "分类标签被截断了（英文 / 西语长分类名在窄屏放不下时应折行）").toBe(0);
+    // 头栏写出「题号 · 分类」：分类名来自 core 数据（`P` 码 → 一级分类），两套皮肤都要有。
+    expect(m.titleText, "卡片头没有题号与分类").toMatch(/\S+ · \S+/);
+    expect(m.titleTruncated, "头栏分类名被截断了（英文 / 西语长分类名应折行）").toBe(false);
+    expect(["单选", "多选"], "头栏没有题型标签").toContain(m.kindText);
 
-    // 题干每一行的左边缘 == 题干盒子的左边缘 == 卡片内沿 —— 不再有「首行缩进」。
-    expect(new Set(m.lineLefts).size, `题干各行左边缘不一致：${JSON.stringify(m.lineLefts)}`).toBe(1);
-    expect(m.lineLefts[0], "题干没有从卡片内沿起排").toBe(m.textLeft);
-    expect(m.textLeft, "题干没有落在卡片内沿").toBe(m.innerLeft);
-    // 标签行自己也从同一条竖线起排。
-    expect(m.headLeft, "标签行与题干不在同一条左边缘").toBe(m.textLeft);
-    expect(m.tagLefts[0], "第一枚标签与题干不在同一条左边缘").toBe(m.textLeft);
-    // 两个块级行：标签行的底边在题干顶部之上（同行时它们会重叠）。
-    expect(m.headBottom, "题干与标签仍挤在同一行").toBeLessThanOrEqual(m.textTop + 1);
-    // 胶囊收在卡片内：中文 / 长分类名都不许顶出去。
-    expect(Math.max(...m.tagRights), "标签越过了卡片右内沿").toBeLessThanOrEqual(m.innerRight + 1);
+    // 题干每一行的左边缘一致，且与头栏标题同一条竖线、都落在卡片内沿之后。
+    expect(new Set(m.qLines).size, `题干各行左边缘不一致：${JSON.stringify(m.qLines)}`).toBe(1);
+    expect(m.qLines[0], "题干没有从自己的盒子左沿起排").toBe(m.qLeft);
+    expect(m.titleLeft, "头栏标题与题干不在同一条左边缘").toBe(m.qLeft);
+    expect(m.qLeft, "题干压到了卡片描边上").toBeGreaterThan(m.contentLeft);
+
+    // 正确项的键上带 ✓（颜色之外的第二条通道）；干扰项不带。
+    expect(m.rightKeys.length, "题目卡没有标出正确项").toBeGreaterThan(0);
+    expect(m.rightKeys.every((t) => t.startsWith("✓")), `正确项缺少 ✓：${JSON.stringify(m.rightKeys)}`).toBe(true);
+    expect(m.otherKeys.every((t) => !t.startsWith("✓")), `干扰项被标成了正确：${JSON.stringify(m.otherKeys)}`).toBe(true);
+
+    // 头栏与题干是上下两个块：头栏底边在题干顶部之上。
+    expect(m.headBottom, "头栏与题干挤在同一行").toBeLessThanOrEqual(m.qTop + 1);
     expect(m.docOverflow, "文档横向溢出").toBeLessThanOrEqual(0);
   });
 }
@@ -1096,40 +1123,33 @@ test.describe("手机宽度版式回归", () => {
     await expect(btn).toHaveAttribute("aria-expanded", "true");
   });
 
-  // 浏览页的「题库 + 筛选」胶囊在窄屏是一条横滚行；桌面仍与搜索框同处一行（display: contents）。
-  test("题库浏览：窄屏筛选胶囊是一条横滚行，不折成两行；桌面版式不变", async ({ page }) => {
+  // 浏览页的筛选面板（设计板 `筛选 / FILTER`）：窄屏操作行折行但不横向溢出，
+  // 分类胶囊收进右下角抽屉；桌面搜索框与题库胶囊同处一行。
+  test("题库浏览：窄屏筛选行折行不溢出、分类收进抽屉；桌面搜索与题库胶囊同行", async ({ page }) => {
     await seed(page, "modern");
     await page.goto("/browse");
-    const bar = page.locator(".md-chip-bar");
-    await expect(bar).toBeVisible();
-    const phone = await bar.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      const tops = Array.from(el.children).map((c) => Math.round(c.getBoundingClientRect().top));
+    const search = page.getByPlaceholder("搜索题干 / 答案 / 解析…");
+    await expect(search).toBeVisible();
+    const phone = await page.evaluate(() => {
+      const chips = document.querySelector(".md-menu-chips") as HTMLElement | null;
       return {
-        overflowX: cs.overflowX,
-        oneRow: new Set(tops).size === 1,
-        scrolls: el.scrollWidth > el.clientWidth,
         docOverflow: document.documentElement.scrollWidth - innerWidth,
+        chipsDisplay: chips ? getComputedStyle(chips).display : "missing",
       };
     });
-    expect(phone.overflowX).toBe("auto");
-    expect(phone.oneRow, "胶囊折成了多行").toBe(true);
-    expect(phone.scrolls, "胶囊放得下就不必横滚，用例失去意义").toBe(true);
-    expect(phone.docOverflow, "横滚条不能把整页撑出横向滚动").toBeLessThanOrEqual(1);
+    expect(phone.docOverflow, "筛选面板不能把整页撑出横向滚动").toBeLessThanOrEqual(1);
+    expect(phone.chipsDisplay, "窄屏的分类胶囊应收进抽屉").toBe("none");
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await settleFrames(page);
     const desktop = await page.evaluate(() => {
-      const barEl = document.querySelector(".md-chip-bar") as HTMLElement;
-      const search = document.querySelector(".md-glossary-search") as HTMLElement;
-      const chip = barEl.querySelector(".md-chip") as HTMLElement;
+      const input = document.querySelector(".md-panel input[type='search']") as HTMLElement;
+      const chip = document.querySelector(".md-panel .md-chip") as HTMLElement;
       return {
-        display: getComputedStyle(barEl).display,
-        sameRow: Math.abs(search.getBoundingClientRect().top - chip.getBoundingClientRect().top) < 30,
+        sameRow: Math.abs(input.getBoundingClientRect().top - chip.getBoundingClientRect().top) < 30,
       };
     });
-    expect(desktop.display, "桌面应是 display: contents（与没有这层包裹时一致）").toBe("contents");
-    expect(desktop.sameRow, "桌面的胶囊应与搜索框同处一行").toBe(true);
+    expect(desktop.sameRow, "桌面的题库胶囊应与搜索框同处一行").toBe(true);
   });
 
   // dock 是常驻导航，不是脚注。

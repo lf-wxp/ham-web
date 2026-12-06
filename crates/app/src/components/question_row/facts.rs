@@ -4,6 +4,9 @@
 //! 每个考点都带一段说明与几条法条链接的话，卡片会被撑到一屏一张，而多数时候用户只读题干、
 //! 选项与解析。分类浏览 / 错题集 / 收藏集共用 `QuestionRow`，收起状态在三处一致。
 //!
+//! 开关位置随皮肤：现代风按设计板 `s9-qcard-*` 把「知识考点」放进卡片 footer（与收藏、meta 同一行），
+//! 由卡片控制 `open`；像素风仍自带行内开关。两套皮肤共用同一个 `open` 与面板 id。
+//!
 //! 收起时读屏与页面内搜索都不该命中正文：两套皮肤各自沿用「折叠面板」的既有实现
 //! （像素 `.ui-collapse`、现代 `.md-x-panel`），它们都在收起动画结束后把内容设为
 //! `visibility: hidden`（`components/common/explanation_card.rs` 与 `kit_modern/explanation.rs`
@@ -19,6 +22,10 @@ use crate::icons::{Icon, IconKind};
 
 #[component]
 pub(crate) fn QuestionFacts(
+  /// 展开状态：现代风由卡片 footer 的「知识考点」按钮控制，像素风由自带开关控制。
+  open: RwSignal<bool>,
+  /// 折叠面板的 DOM id（`aria-controls` 指向它；一屏几十张卡，id 必须唯一）。
+  panel_id: String,
   /// 知识点所属的二级分类名（`crates/core` 的中文常量），标签行里跟在「知识点 · 」后面。
   sub_name: Option<&'static str>,
   /// 知识点正文；没有就不出这一块。
@@ -31,88 +38,72 @@ pub(crate) fn QuestionFacts(
     return ().into_any();
   }
 
-  let open = RwSignal::new(false);
   // 只增不减：展开过一次后正文留在 DOM 里，收起时的高度过渡才有内容可裹。
   let opened_once = RwSignal::new(false);
-  // 一屏几十张卡：`aria-controls` 要指向各自的面板，id 必须唯一；两套皮肤的按钮与面板
-  // 都要把这个 id 用上（`aria-controls` 指向不存在的 id，axe 会报 `aria-valid-attr-value`）。
-  let panel_id = crate::util::unique_id("q-facts");
+  Effect::new(move |_| {
+    if open.get() {
+      opened_once.set(true);
+    }
+  });
+  let panel_id_pixel = panel_id.clone();
 
   if crate::kit::is_modern_at_mount() {
     return view! {
-      <div class="md-q-row-block">
-        <button
-          type="button"
-          class="md-x-toggle"
-          aria-expanded=move || open.get().to_string()
-          aria-controls=panel_id.clone()
-          on:click=move |_| {
-            open.update(|v| *v = !*v);
-            opened_once.set(true);
-          }
-        >
-          <span class="md-x-title">{move || t("exam.topic-and-references")}</span>
-          <crate::kit_modern::ModernIcon
-            kind=crate::kit_modern::MIcon::ChevronDown
-            class="md-chev"
-          />
-        </button>
-        <div id=panel_id class="md-x-panel" data-open=move || open.get().to_string()>
-          <div class="md-x-inner">
+      <div id=panel_id class="md-x-panel" data-open=move || open.get().to_string()>
+        <div>
+          <div class="md-qcard-facts md-x-inner">
             {move || {
               opened_once
                 .get()
                 .then(|| {
                   view! {
-                    <div class="flex flex-col gap-2.5 pt-2.5">
-                      {note
-                        .map(|n| {
-                          view! {
-                            <div class="flex flex-col gap-1">
-                              <span class="md-stat-label">
-                                {move || t("knowledge.topic")}
-                                {move || sub_name.map(kt_tracked)}
-                              </span>
-                              <p class="md-muted md-sm whitespace-pre-line">{move || kt_tracked(n)}</p>
-                            </div>
-                          }
-                        })}
-                      {(!refs.is_empty())
-                        .then(|| {
-                          view! {
-                            <div class="flex flex-col gap-1">
-                              <span class="md-stat-label">{move || t("exam.references")}</span>
-                              <ul class="md-q-row-refs">
-                                {refs
-                                  .iter()
-                                  .map(|r| {
-                                    view! {
-                                      <li>
-                                        <span class="md-ref-badge">{move || kt_tracked(r.kind.label())}</span>
-                                        {match r.url {
-                                          Some(url) => view! {
-                                            <a
-                                              href=url
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              class="inline-flex items-center pointer-coarse:min-h-11"
-                                            >
-                                              {move || kt_tracked(r.text)}
-                                            </a>
-                                          }
-                                            .into_any(),
-                                          None => view! { <span>{move || kt_tracked(r.text)}</span> }
-                                            .into_any(),
-                                        }}
-                                      </li>
-                                    }
-                                  })
-                                  .collect_view()}
-                              </ul>
-                            </div>
-                          }
-                        })}
-                    </div>
+                    {note
+                      .map(|n| {
+                        view! {
+                          <div class="md-qcard-facts-block">
+                            <span class="md-label">
+                              {move || t("knowledge.topic")}
+                              {move || sub_name.map(kt_tracked)}
+                            </span>
+                            <p class="md-qcard-facts-text">{move || kt_tracked(n)}</p>
+                          </div>
+                        }
+                      })}
+                    {(!refs.is_empty())
+                      .then(|| {
+                        view! {
+                          <div class="md-qcard-facts-block">
+                            <span class="md-label">{move || t("exam.references")}</span>
+                            <ul class="md-qcard-refs">
+                              {refs
+                                .iter()
+                                .map(|r| {
+                                  view! {
+                                    <li>
+                                      <span class="md-ref-badge">{move || kt_tracked(r.kind.label())}</span>
+                                      {match r.url {
+                                        Some(url) => view! {
+                                          <a
+                                            href=url
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center pointer-coarse:min-h-11"
+                                          >
+                                            {move || kt_tracked(r.text)}
+                                          </a>
+                                        }
+                                          .into_any(),
+                                        None => view! { <span>{move || kt_tracked(r.text)}</span> }
+                                          .into_any(),
+                                      }}
+                                    </li>
+                                  }
+                                })
+                                .collect_view()}
+                            </ul>
+                          </div>
+                        }
+                      })}
                   }
                 })
             }}
@@ -148,16 +139,17 @@ pub(crate) fn QuestionFacts(
         type="button"
         class="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11"
         aria-expanded=move || open.get().to_string()
-        aria-controls=panel_id.clone()
-        on:click=move |_| {
-          open.update(|v| *v = !*v);
-          opened_once.set(true);
-        }
+        aria-controls=panel_id_pixel.clone()
+        on:click=move |_| open.update(|v| *v = !*v)
       >
         <span>{move || t("exam.topic-and-references")}</span>
         <Icon kind=IconKind::ChevronDown class=chevron />
       </button>
-      <div id=panel_id class=panel data-open=move || open.get().to_string()>
+      <div
+        id=panel_id_pixel
+        class=panel
+        data-open=move || open.get().to_string()
+      >
         <div>
           <div class="space-y-2 pt-2">
             {move || {

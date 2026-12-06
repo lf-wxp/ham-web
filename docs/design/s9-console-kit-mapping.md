@@ -209,7 +209,7 @@
 | M06 表单 | `F.field` | `ui::Field` / `ValidateOn` | ✅ | 标签、提示、错误与 `aria-invalid` 唯一来源 |
 | M06 表单 | `F.input` | `ui::Input` / `kit_modern::ModernInput` | ✅ | 前缀 / 后缀 / 清除 / 回车已实现 |
 | M06 表单 | `F.inputAddon` | `ui::Input` 的 `unit`（右侧只读单位块）/ prefix / suffix | ✅ | 输入装饰；单位块与输入框共用描边与焦点环 |
-| M06 表单 | `F.select` | `ui::Select` / `kit_modern::ModernSelect` | ✅ | 全站唯一下拉引擎 |
+| M06 表单 | `F.select` | `ui::Select`（现代风与像素风共用，没有 `kit_modern` 专属下拉） | ✅ | 全站唯一下拉引擎 |
 | M06 表单 | `F.tableEmpty` | `ui::Field` 错误态 / `ui::TableEmpty` | ✅ | 错误文案与空态 |
 | M06 表单 | `F.textarea` | `ui::Textarea` / `kit_modern::ModernTextarea` | ✅ | 自动增高 |
 | M06 表单 | `F.valueField` | `ui::Readout` / `ReadoutTone` | ✅ | 只读值不进焦点链 |
@@ -261,7 +261,7 @@
 | M10 导航 / 目录 / FAB | `F.fabSubItem` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M10 导航 / 目录 / FAB | `F.fabToggle` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M11 数据显示与仪器 | `F.answerGrid` | `kit_modern::ModernAnswerCard` / `components/exam/answer_card_sheet.rs` | ◐ | 答题卡 |
-| M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` | ◐ | 图表柱 |
+| M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` / `kit_modern::ModernDistBars` | ◐ | 图表柱 |
 | M11 数据显示与仪器 | `F.formula` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.knob` | `ui::Knob`（现代风渲染同参数 `ui::Slider`） | ✅ | 调谐旋钮 |
 | M11 数据显示与仪器 | `F.meter` | `kit_modern::SMeter` / `ui::Readout` | ◐ | 现代风模拟表盘 / 像素七段读数 |
@@ -272,7 +272,7 @@
 | M11 数据显示与仪器 | `F.seven` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块 |
 | M11 数据显示与仪器 | `F.spectrum` | `kit_modern::home::knowledge_spectrum` | ◐ | 10 分类柱；产品版带真实 S 值与专项练习链接 |
-| M11 数据显示与仪器 | `F.stat` | `ui::Stat` / `kit::stat_class()` | ✅ | 统计卡 |
+| M11 数据显示与仪器 | `F.stat` | `ui::Stat` / `kit::stat_class()` / `kit_modern::ModernStatCard` | ✅ | 统计卡（设计板读数卡带 kicker 与装饰折线，见 `docs/ui/modern.md` §4） |
 | M11 数据显示与仪器 | `F.table` | `ui::Table*` / `TableDensity` / `SortOrder` | ✅ | 两档密度、三态排序、空态 |
 | M11 数据显示与仪器 | `F.tile` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |
 | M11 数据显示与仪器 | `F.tileButton` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |

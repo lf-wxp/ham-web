@@ -33,11 +33,12 @@ const RIPPLE_TARGETS: &str = ".md-btn:not(:disabled), .md-chip:not(:disabled), \
                               .md-tab:not(:disabled), [role=\"combobox\"]:not(:disabled), \
                               .md-dock-item, .md-nav-link, .md-link";
 
-/// 整块可点表面（选项行、题行、卡片）：与控件用**同一个**扩散环。
+/// 整块可点表面（选项行、目录行、格子）：与控件用**同一个**扩散环。
 ///
-/// 术语卡与内容面板刻意不在列：它们不可点击，闪一圈环等于骗人去点
-/// （同一条理由见 `kit.css` 里「术语卡悬停不上抬」的注释）。
-const SURFACE_TARGETS: &str = ".md-opt, .md-q-row, .md-dir-item, .md-dir-sub-item, .md-cell";
+/// 术语卡、题目卡（`.md-qcard`）与内容面板刻意不在列：它们整块不可点击（卡里的按钮自己走
+/// `RIPPLE_TARGETS`），闪一圈环等于骗人去点（同一条理由见 `kit.css` 里「术语卡悬停不上抬」
+/// 与「题目卡不给悬停装饰」的注释）。
+const SURFACE_TARGETS: &str = ".md-opt, .md-dir-item, .md-dir-sub-item, .md-cell";
 
 thread_local! {
   /// 全局按压监听只装一次：根组件重挂（热更新 / 测试里反复挂载）不能叠出多份监听。

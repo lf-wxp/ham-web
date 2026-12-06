@@ -52,21 +52,70 @@ function collectProblems(page: Page) {
   return problems;
 }
 
-async function prepareBoard(page: Page, theme: Theme, mobileWidth?: number) {
-  await page.setViewportSize({
-    width: mobileWidth ?? 1280,
-    height: mobileWidth ? 844 : 900,
-  });
-  await page.emulateMedia({ colorScheme: theme });
-  await page.goto(DESIGN_BOARD);
-  // 首载同样可能撞上 reset：整页再拉一次，仍失败才算真问题。
-  await waitForBoardRuntime(page).catch(async () => {
-    await page.reload();
-    await waitForBoardRuntime(page);
-  });
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
+/** 首载失败最多整页重来几次（每次约 15s 等就绪，比一次赌 60s 稳）。 */
+const PREPARE_ATTEMPTS = 3;
+/**
+ * 等运行时就绪的上限。**必须明显短于用例超时**：不设上限时，一次坏加载会把整个用例的 60s
+ * 吃光，后面的重试永远轮不到（超时后 `page.reload` 只会拿到 browser closed）。
+ */
+const RUNTIME_READY_TIMEOUT = 15_000;
+
+/**
+ * 首载 325 支脚本时，本地静态服务偶尔会 reset 其中一支（`net::ERR_CONNECTION_RESET`，
+ * 见文件头注释）。页面脚本缺了还有 `ensureBoardScript` 兜底；**片段脚本**缺了更隐蔽：
+ * 运行时照样就绪，直到某张板调用 `F.spectrum()` 才炸成 `F.spectrum is not a function`。
+ * 资源错误不冒泡，只能在捕获阶段听到，所以首载前挂监听记下没加载成功的脚本地址。
+ */
+function trackFailedScripts() {
+  const scope = window as unknown as { __failedScripts?: string[] };
+  scope.__failedScripts = [];
+  window.addEventListener(
+    "error",
+    (event) => {
+      const target = event.target as HTMLScriptElement | null;
+      if (target?.tagName === "SCRIPT") scope.__failedScripts?.push(target.src);
+    },
+    true,
+  );
+}
+
+async function prepareBoard(
+  page: Page,
+  theme: Theme,
+  problems: string[],
+  mobileWidth?: number,
+) {
+  await page.addInitScript(trackFailedScripts);
+  let failedScripts: string[] = [];
+  for (let attempt = 1; attempt <= PREPARE_ATTEMPTS; attempt += 1) {
+    // 失败那一轮记下的 console 错误不算数：重试后干净加载才是这块板的样子。
+    // 最后一轮（成功的那一轮）的错误会留着，交互期的异常仍然会被抓到。
+    problems.length = 0;
+    await page.setViewportSize({
+      width: mobileWidth ?? 1280,
+      height: mobileWidth ? 844 : 900,
+    });
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto(DESIGN_BOARD, { timeout: 30_000 });
+    const ready = await waitForBoardRuntime(page)
+      .then(() => true)
+      .catch(() => false);
+    if (!ready) continue;
+    failedScripts = await page.evaluate(
+      () => (window as unknown as { __failedScripts?: string[] }).__failedScripts ?? [],
+    );
+    // 掉了一支片段脚本时运行时仍然「就绪」，但这块板渲染到缺的那支就会抛异常；
+    // 这条 console 错误也会留在 problems 里，所以整页重来，别把半截页面带进断言。
+    if (failedScripts.length > 0) continue;
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    return;
+  }
+  throw new Error(
+    `${PREPARE_ATTEMPTS} 次加载后设计板仍未就绪（首载 325 支脚本，静态服务重置连接见文件头注释）`
+      + (failedScripts.length > 0 ? `；最后一次没加载成功的脚本：${failedScripts.join("、")}` : ""),
+  );
 }
 
 async function waitForBoardRuntime(page: Page) {
@@ -87,7 +136,7 @@ async function waitForBoardRuntime(page: Page) {
       && typeof runtime.routeDataContract === "function"
       && !!document.querySelector("#board .s9-page")
     );
-  });
+  }, undefined, { timeout: RUNTIME_READY_TIMEOUT });
 }
 
 /**
@@ -229,8 +278,10 @@ test("S9 设计板 axe 抽样 · 宽度判据自测与变异验证", async ({ pa
 
 for (const theme of THEMES) {
   test(`S9 设计板 axe 抽样 · ${theme} 主题：六个代表板零违规`, async ({ page }) => {
+    // 超时要容得下 prepareBoard 的整页重试（3 × 15s），否则重试又会变成「一次赌完」。
+    test.setTimeout(180_000);
     const problems = collectProblems(page);
-    await prepareBoard(page, theme);
+    await prepareBoard(page, theme, problems);
     for (const board of BOARD_IDS) {
       await switchBoard(page, board, theme);
       await expectNoOverflow(page);
@@ -242,8 +293,9 @@ for (const theme of THEMES) {
 
 for (const width of MOBILE_WIDTHS) {
   test(`S9 设计板 axe 抽样 · ${width}px 移动预览零违规`, async ({ page }) => {
+    test.setTimeout(180_000);
     const problems = collectProblems(page);
-    await prepareBoard(page, "dark", width);
+    await prepareBoard(page, "dark", problems, width);
     for (const [board, theme] of [
       ["pg_solar", "dark"],
       ["home", "light"],

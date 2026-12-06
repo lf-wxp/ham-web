@@ -189,9 +189,9 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   await expect(page.getByText("屏幕层", { exact: true })).toHaveCount(0);
   await expect(page.getByText("指示灯", { exact: true })).toHaveCount(0);
 
-  // 排版：7 阶字号 + 4 档字族 + 5 个排版类，预览输入联动四处。
+  // 排版：6 阶字号（19px 的 lede 档已并入页头说明，不再是独立一档）+ 4 档字族 + 5 个排版类，预览输入联动四处。
   await topTab(page, "排版规范").click();
-  await expect(items(page, "typography", "type-steps", "div")).toHaveCount(7);
+  await expect(items(page, "typography", "type-steps", "div")).toHaveCount(6);
   await expect(items(page, "typography", "type-families", "div")).toHaveCount(4);
   await expect(items(page, "typography", "type-class-items", "div")).toHaveCount(5);
   await expect(page.getByRole("textbox", { name: "预览文本" })).toBeVisible();

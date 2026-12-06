@@ -95,19 +95,13 @@
       min-height: 32px;
     }
 
+    /* 胶囊（`.md-chip` / `.md-chip-sm`）**不随触屏抬档**：可见高度只由设计档决定（30 / 密集 28），
+       两者都高于 WCAG 2.5.8 的 24；宽度方向本来就是整颗标签，手指落点主要靠横向。
+       2026-12 起全站统一（此前 `button.md-chip-sm` 抬 44、`a.md-chip-sm` 抬 32、窄屏筛选胶囊抬 44：
+       一屏 6–10 个胶囊时整条筛选行被撑高一倍，反而挤掉列表）。 */
+
     /* 以下三类补的是「按类逐个列举」抬档时漏掉的：
        它们都不是新控件 —— 38px 的自测选项、36px 的模块入口行在拇指下只能靠猜。 */
-
-    /* 胶囊是「非按钮」目标（`docs/ui/decisions.md` D5：胶囊 / 页签 / 整行仍按触屏密度处理），
-       密集筛选胶囊（分类条）28px 高。只抬 `<button>`：卡片里当分类标签用的
-       `<a class="md-chip-sm">` 是「这条术语出现在哪几类题库」，信息密度优先，抬到 32 即可。 */
-    button.md-chip-sm {
-      min-height: 44px;
-    }
-
-    a.md-chip-sm {
-      min-height: 32px;
-    }
 
     .md-quiz-opt,
     .md-x-toggle {
@@ -195,28 +189,8 @@
     }
   }
 
-  /* 筛选胶囊是窄屏上最高频的触控目标，但一屏能有 6–10 个：
-     只在「粗指针 + 窄屏」同时成立时才抬到 44，避免把桌面筛选条撑高。 */
-  @media (pointer: coarse) and (width < 900px) {
-    .md-chip:not(.md-chip-sm) {
-      min-height: 44px;
-    }
-
-    /* 但**嵌在字段里**的胶囊不抬：目录搜索框 `.md-menu-search` 是 40px 高的字段，
-       44 的胶囊会从上下边框各顶出 2px。贴着字段边缘的控件按字段高度收，不跟着外面涨；
-       32 仍高于 WCAG 2.5.8 的 24，宽度方向本来就是整颗胶囊。 */
-    .md-menu-search .md-chip {
-      min-height: 32px;
-    }
-
-    /* 首页首行的 BAND 类别键同样不抬（原因与命中区补法见下一段）。 */
-    .md-home-picker .md-chip:not(.md-chip-sm) {
-      min-height: 30px;
-    }
-  }
-
   /* 首页首行的 BAND 控件（类别键 / 版本下拉 / 刷新）刻意保持 30px：它们与「BAND」标签同排，
-     抬到 44 会把一行小标签撑成一排表单。可见尺寸不变，命中区用伪元素在边框外上下各补 7px 撑到 44
+     与全站胶囊同档（胶囊本身不随触屏抬档）。可见尺寸不变，命中区用伪元素在边框外上下各补 7px 撑到 44
      （只补纵向：横向相邻控件之间只有 6–8px 间距，补了会互相抢点击）。
      `getBoundingClientRect` 量不到伪元素，所以 e2e 对这一行用 `elementFromPoint` 验命中区
      （`modern_interact.spec.ts`「首页 BAND 行的命中区」）。 */

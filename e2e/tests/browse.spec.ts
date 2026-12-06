@@ -104,9 +104,7 @@ test("分类浏览：卡片可就地收藏，取消后从收藏集消失", async
 
 // 题目卡（分类浏览与收藏集共用）在两套皮肤下各跑一遍；`E2E_UI_STYLE` 对本文件不生效，必须显式切皮肤。
 for (const style of ["pixel", "modern"] as const) {
-  test(`分类浏览（${style}）：标题里写出正确选项字母，与标出的正确项一一对应`, async ({
-    page,
-  }) => {
+  test(`分类浏览（${style}）：正确项在卡片上有文字标记，与选项状态一一对应`, async ({ page }) => {
     await page.addInitScript((s) => {
       if (window !== window.top) return;
       localStorage.setItem("ui:uiStyle", s);
@@ -115,20 +113,31 @@ for (const style of ["pixel", "modern"] as const) {
     const rows = page.locator("main article");
     await expect(rows.first()).toBeVisible();
 
-    // 颜色之外必须有文字：读屏 / 色觉障碍 / 灰度打印只能靠标题里的字母认出哪几项是对的
+    // 颜色之外必须有文字：读屏 / 色觉障碍 / 灰度打印只能靠标记认出哪几项是对的。
+    // 像素风是「正确答案 A、C」标题行，现代风是把 ✓ 标在选项键上（设计板 qcard）。
     let multi = 0;
     for (let i = 0; i < 8; i++) {
       const card = rows.nth(i);
       const right = card.locator('[data-right="true"]');
       const letters = await right.evaluateAll((els) =>
-        els.map((e) => (e.textContent ?? "").trim().charAt(0)),
+        els.map((e) => (e.querySelector(".md-qcard-key")?.textContent ?? e.textContent ?? "").trim()),
       );
       expect(letters.length, `第 ${i + 1} 张卡没有标出正确项`).toBeGreaterThan(0);
-      if (letters.length > 1) multi += 1;
+      const plain = letters.map((t) => t.replace(/^✓\s*/, "").charAt(0));
+      if (plain.length > 1) multi += 1;
 
-      const head = (await card.getByText(/正确答案/).first().innerText()).replace(/\s+/g, "");
-      expect(head, `第 ${i + 1} 张卡标题里的字母`).toContain(letters.join("、"));
-      expect(head.match(/[A-D]/g)?.length ?? 0).toBe(letters.length);
+      if (style === "modern") {
+        // 正确项的键带 ✓，干扰项的键不带。
+        expect(letters.every((t) => t.startsWith("✓")), `第 ${i + 1} 张卡正确项缺少 ✓：${JSON.stringify(letters)}`).toBe(true);
+        const others = await card
+          .locator('[data-right="false"] .md-qcard-key')
+          .allTextContents();
+        expect(others.every((t) => !t.trim().startsWith("✓")), `第 ${i + 1} 张卡干扰项被标成了正确`).toBe(true);
+      } else {
+        const head = (await card.getByText(/正确答案/).first().innerText()).replace(/\s+/g, "");
+        expect(head, `第 ${i + 1} 张卡标题里的字母`).toContain(plain.join("、"));
+        expect(head.match(/[A-D]/g)?.length ?? 0).toBe(plain.length);
+      }
     }
     expect(multi, "前 8 张里至少有一道多选，才覆盖到「共 N 项」的写法").toBeGreaterThan(0);
   });
@@ -235,7 +244,10 @@ for (const style of ["pixel", "modern"] as const) {
     await page.goto("/browse");
     const card = page.locator("main article").first();
     await expect(card).toBeVisible();
-    const toggle = card.getByRole("button", { name: "知识点与参考依据" });
+    // 开关文案随皮肤：像素风是行内折叠头「知识点与参考依据」，现代风按设计板把「知识考点」放进卡片 footer。
+    const toggle = card.getByRole("button", {
+      name: style === "modern" ? "知识考点" : "知识点与参考依据",
+    });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     // `aria-controls` 必须指向一个真实存在、且全页唯一的面板（像素风曾漏写面板的 id，
     // 悬空引用在收起态下不会被任何别的断言碰到）
@@ -269,4 +281,58 @@ test("分类浏览：加载更多分页", async ({ page }) => {
   const before = await rows.count();
   await more.click();
   await expect.poll(() => rows.count()).toBeGreaterThan(before);
+});
+
+test("分类浏览（modern）：题库概览 —— 四格数据条与两张分布图共用同一份数据", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+  });
+  await page.goto("/browse");
+  await expect(page.locator("main article").first()).toBeVisible();
+
+  // 概览四张读数卡：总题数 / 覆盖题库 / 多选 / 分类，与列表同源。
+  const stats = page.locator(".md-stat-card");
+  await expect(stats).toHaveCount(4);
+  // 读数卡带滚动起跳动画（0 → 目标值），断言前先等它落位。
+  const statValue = async (label: string) =>
+    Number(
+      ((await stats.filter({ hasText: label }).locator(".md-stat-card-value").textContent()) ?? "")
+        .replace(/\D/g, ""),
+    );
+
+  // 分类分布：每个顶级分类一行（名称 + 条 + 计数）；行内计数之和就是「题目总数」。
+  const rows = page.locator(".md-dist-row");
+  await expect(rows.first()).toBeVisible();
+  const rowTotal = async () =>
+    (await rows.locator(".md-dist-count").allTextContents()).reduce(
+      (sum, n) => sum + Number(n),
+      0,
+    );
+  await expect.poll(rowTotal).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await statValue("题目总数")) === (await rowTotal()), {
+      message: "「题目总数」应等于分类分布各行计数之和",
+    })
+    .toBe(true);
+  await expect.poll(async () => await statValue("分类")).toBe(await rows.count());
+
+  // 题型分布：两根柱 + 两个「单选 / 多选」标签，计数之和同样是总题数。
+  await expect(page.locator(".md-dist-bars i")).toHaveCount(2);
+  const typeTotal = (await page.locator(".md-dist-labels .md-label").allTextContents()).reduce(
+    (sum, label) => sum + Number((label.match(/\d+/) ?? ["0"])[0]),
+    0,
+  );
+  expect(typeTotal).toBe(await statValue("题目总数"));
+
+  // 切到 B 类：总题数与分布跟着变（同一份数据）；「覆盖题库」是页级常量（合集覆盖 A/B/C），不受筛选影响。
+  const aTotal = await statValue("题目总数");
+  await page.getByRole("radio", { name: "B 类" }).first().click();
+  await expect.poll(async () => await statValue("题目总数")).not.toBe(aTotal);
+  expect(await statValue("覆盖题库")).toBe(3);
+  await expect
+    .poll(async () => (await statValue("题目总数")) === (await rowTotal()), {
+      message: "切题库后读数卡与分类分布仍应同源",
+    })
+    .toBe(true);
 });

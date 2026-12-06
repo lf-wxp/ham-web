@@ -87,182 +87,194 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody tr:last-child 
 }
 
 @layer components {
-  /* ---------- 题库浏览：题目行 ---------- */
-  .md-q-row {
-    display: flex;
-    flex-direction: column;
-    padding: var(--md-space-4) var(--md-space-5);
+  /* ---------- 题目卡（分类浏览 / 收藏集 / 错题集共用，设计板 `.s9-qcard-*`） ---------- */
+  /* 卡片本身就是一块小面板：头部 10/14 与 `.md-panel-flush > .md-section-title` 同一套几何，
+     题干与选项从卡片内距起排。三处页面只换 footer 以下的附加区，不另画题目版式。 */
+  .md-qcard {
+    position: relative;
+    /* 不能 `overflow: hidden`：现代风的下拉面板是**绝对定位在触发器外层**的（`popover` 模块），
+       卡片里唯一的下拉（收藏集的「分组」）正好落在 footer 贴底的位置，裁切会把面板切在卡片底边。
+       卡片自己没有需要圆角裁切的子元素（头栏只有一条下边框，底色在卡片本体上）。 */
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
   }
 
-  .md-q-row-head {
+  .md-qcard-head {
     display: flex;
-    align-items: flex-start;
-    gap: var(--md-space-2-5);
-  }
-
-  /* 标签行：题号 + 分类 + 题型 + 分类码。不定宽的胶囊挤在同一行，窄屏必须换行；
-     换行后各行仍需与题干同一条左边缘，所以这一行只是标签自己的容器，题干不在这里。 */
-  .md-q-row-tags {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--md-space-1-5);
+    gap: var(--md-space-2-5);
+    padding: 10px var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 标题是「题号 · 一级分类」：分类名来自 core 数据，长名字（英文 / 西语）折行不截断。 */
+  .md-qcard-title {
     min-width: 0;
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
-  .md-q-row-id {
+  /* 题型是唯一「会改变怎么作答」的信息（要选几项）：等宽标签，对齐面板 meta 的位置。 */
+  .md-qcard-kind {
     flex-shrink: 0;
-    padding: 1px 7px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface-2);
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
+    margin-inline-start: auto;
   }
 
-  /* 分类名：与 `.md-q-row-id` 同一枚胶囊，但用正文字族 —— 编号是等宽机器码，名字是自然语言。
-     名字不截断：英文 / 西语最长到 40 多字符（「Modulation modes and digital communication」），
-     320px 下会超过一行，胶囊就在自己的行里折行 —— 分类名是这张卡片的「这是什么题」，
-     省略号一截就答不上来了（像素风同样完整显示）。`max-width` 只防它顶破卡片。 */
-  .md-q-row-tag {
-    max-width: 100%;
-    padding: 1px 7px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-pill);
-    font-size: var(--md-text-xs);
-    line-height: 1.5;
-    color: var(--md-fg-muted);
+  .md-qcard-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3-5);
   }
 
-  /* 圆点是行内元素而不是 flex 子项：折行时它会留在**首行**文字前，
-     而不是被垂直居中到两行之间（flex 的 `align-items` 做不到这一点）。 */
-  .md-q-row-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-inline-end: var(--md-space-1-5);
-    border-radius: var(--md-r-pill);
-    vertical-align: middle;
+  .md-qcard-q {
+    font-size: var(--md-text-compact);
+    line-height: 1.55;
   }
 
-  /* 题型是唯一「会改变怎么作答」的信息（要选几项），给一档强调色，
-     与像素风同一个来源（像素卡片的多选徽标也是金底金字）。金在这里只做文字 + 浅底，
-     对比度 10.6:1（深色）/ 5.9:1（浅色），压在浅底上仍过 AA。 */
-  .md-q-row-tag-multi {
-    border-color: color-mix(in srgb, var(--md-gold) 40%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-gold) 12%, var(--md-surface));
-    color: var(--md-gold-ink);
-  }
-
-  /* 官方分类码：等宽小字，比胶囊更安静 —— 它是「去官方题库对照」时才用的编号，
-     不该和分类名抢同一层的注意力（像素风里它同样是裸等宽文字）。
-     只靠「无胶囊、无底色」降低重量，不再叠 `opacity`：12px 文字压在 `--md-surface` 上
-     本来就只有 5.7–6.8:1，再乘 0.8 掉到 4.15:1，低于正文 4.5 的下限。 */
-  .md-q-row-code {
-    flex-shrink: 0;
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  /* 题干在自己的块里：从卡片内距起排，不再被前导胶囊挤到右边。 */
-  .md-q-row-text {
-    margin-top: var(--md-space-2-5);
-    font-size: var(--md-text-base);
-    line-height: 1.6;
-  }
-
-  /* 题目附图：卡片是纵向 flex，图片默认会被拉满整行；改成自身尺寸、只防顶破卡片。 */
-  .md-q-row-img {
+  .md-qcard-img {
     align-self: flex-start;
     max-width: 100%;
     max-height: 16rem;
-    margin-top: var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     object-fit: contain;
   }
 
-  .md-q-row-opts {
+  /* 选项行：盒式描边（设计板 `.s9-qcard-opt`），正确项绿边 + 8% 绿底 + 键上的 ✓，
+     颜色之外还有文字通道；错题集在命中项上追加「我的选择」。 */
+  .md-qcard-opts {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-1);
-    margin-top: var(--md-space-2-5);
-    font-size: var(--md-text-sm);
-    color: var(--md-fg-muted);
   }
 
-  .md-q-row-opts li {
+  .md-qcard-opt {
     display: flex;
+    align-items: flex-start;
     gap: var(--md-space-2);
-    padding: 2px 0 2px 4px;
-    border-inline-start: 2px solid transparent;
+    padding: var(--md-space-1-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    font-size: var(--md-text-sm);
+    line-height: 1.5;
   }
 
-  .md-q-row-opts li[data-right="true"] {
-    border-inline-start-color: var(--md-green);
-    color: var(--md-fg);
+  .md-qcard-opt[data-right="true"] {
+    border-color: var(--md-green);
+    background-color: color-mix(in srgb, var(--md-green) 8%, transparent);
   }
 
-  /* 错题本里用户当时选的项：选错的另加红色左线（与「正确」的绿线并排对照），
-     右侧的「我的选择」文字标记保证颜色之外也分辨得出。 */
-  .md-q-row-opts li[data-chosen="true"]:not([data-right="true"]) {
-    border-inline-start-color: var(--md-danger);
-    color: var(--md-fg);
+  .md-qcard-key {
+    flex: none;
   }
 
-  .md-q-row-chosen {
-    margin-inline-start: auto;
+  .md-qcard-opt[data-right="true"] .md-qcard-key {
+    color: var(--md-green);
+  }
+
+  .md-qcard-opt-text {
+    min-width: 0;
+  }
+
+  /* 错题集里用户当时选的项：选错的另加红边 + 8% 红底（与正确项并排对照）。 */
+  .md-qcard-opt[data-chosen="true"]:not([data-right="true"]) {
+    border-color: var(--md-danger);
+    background-color: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-qcard-chosen {
     flex-shrink: 0;
+    margin-inline-start: auto;
     font-size: var(--md-text-xs);
     color: var(--md-danger-ink);
   }
 
-  .md-q-row-opts li[data-right="true"] .md-q-row-chosen {
+  .md-qcard-opt[data-right="true"] .md-qcard-chosen {
     color: var(--md-green);
   }
 
-  .md-q-row-answer {
-    margin-top: var(--md-space-2-5);
-    font-size: var(--md-text-sm);
-    font-weight: 560;
-    color: var(--md-green);
-  }
-
-  .md-q-row-meta {
+  /* 解析：虚线与「解析」小标签（设计板 `.s9-qcard-explain`），正文次要色。 */
+  .md-qcard-explain {
     display: flex;
     flex-direction: column;
-    gap: var(--md-space-2-5);
-    margin-top: var(--md-space-3);
-  }
-
-  .md-q-row-block {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding-top: var(--md-space-2-5);
+    gap: var(--md-space-0-5);
+    padding-top: var(--md-space-2);
     border-top: 1px dashed var(--md-border);
   }
 
-  .md-q-row-refs {
+  .md-qcard-explain-text {
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+    color: var(--md-fg-muted);
+    white-space: pre-line;
+  }
+
+  /* 折叠考点（设计板 `.s9-qcard-facts`）：虚线分隔在可折叠内容里，
+     收起时整块被 `.md-x-panel` 压成 0 高，不会留下一条悬空的虚线。 */
+  .md-qcard-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    padding-top: var(--md-space-2);
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-qcard-facts-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-qcard-facts-text {
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+    color: var(--md-fg-muted);
+    white-space: pre-line;
+  }
+
+  .md-qcard-refs {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-1);
     font-size: var(--md-text-sm);
   }
 
-  .md-q-row-refs li {
+  .md-qcard-refs li {
     display: flex;
     align-items: flex-start;
     gap: var(--md-space-2);
     color: var(--md-fg-muted);
   }
 
-  .md-q-row-refs a {
+  .md-qcard-refs a {
     color: var(--md-accent-ink);
+  }
+
+  /* 卡片 footer（设计板 `.s9-qcard-foot`）：操作按钮 + 右侧展示信息，一条实线与正文划开。 */
+  .md-qcard-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-qcard-foot-meta {
+    margin-inline-start: auto;
+  }
+
+  /* footer 右侧的分组选择（收藏集）：`分组` 标签 + 通用下拉，与设计板「分组 必考」同一个位置。
+     改选即移动（每题只属于一个分组）。 */
+  .md-qcard-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    margin-inline-start: auto;
   }
 
   .md-ref-badge {

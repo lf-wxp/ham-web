@@ -43,7 +43,8 @@ pub(super) struct SelectCtx {
 /// `trigger` 为选中项在触发器中的展示内容；`children` 为若干 [`super::SelectItem`]。
 ///
 /// 键盘（焦点始终留在触发器上，用 `aria-activedescendant` 指当前行）：
-/// `↓` / `↑` 打开并移动，`Home` / `End` 跳首尾，`Enter` / `Space` 选中，`Esc` 收起，`Tab` 离开即收起。
+/// `↓` / `↑` 打开并移动（从当前选中项起步；没有选中项才落到首 / 末项），
+/// `Home` / `End` 跳首尾，`Enter` / `Space` 选中，`Esc` 收起，`Tab` 离开即收起。
 #[component]
 pub fn Select(
   #[prop(into)] value: Signal<Option<String>>,
@@ -213,7 +214,16 @@ pub fn Select(
     let rows = rows();
     let current = active
       .get_untracked()
-      .and_then(|id| rows.iter().position(|r| r.id() == id));
+      .and_then(|id| rows.iter().position(|r| r.id() == id))
+      // 高亮还没落到选中项时（面板刚挂上，上面的 `0ms` 定时器还没跑 —— 打开后 ~70ms 内）
+      // 从选中项起步而不是「没有高亮」：否则首个 `↓` 落到第一项、常常就是当前值，
+      // 用户看到的是「按了没反应」。这样导航结果与「打开即高亮选中项」完全一致，
+      // 也不依赖定时器与按键的先后。
+      .or_else(|| {
+        rows
+          .iter()
+          .position(|r| r.get_attribute("aria-selected").as_deref() == Some("true"))
+      });
     active.set(navigate(current, rows.len(), nav).map(|i| rows[i].id()));
   };
   let on_keydown = move |e: web_sys::KeyboardEvent| {

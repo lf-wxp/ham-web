@@ -1313,7 +1313,7 @@ fn check_native_controls(root: &Path) -> bool {
       );
     }
     println!(
-      "    → 像素风用 `ui/` 的 Input / SimpleSelect / Textarea / FileInput / FileDropZone；现代风用 `kit_modern/` 的 ModernInput / ModernSelect / ModernTextarea。都不合用就在本清单里登记理由"
+      "    → 像素风用 `ui/` 的 Input / SimpleSelect / Textarea / FileInput / FileDropZone；现代风用 `kit_modern/` 的 ModernInput / ModernTextarea（下拉与像素风共用 `ui/` 的 SimpleSelect）。都不合用就在本清单里登记理由"
     );
   }
   if !drift.is_empty() {
