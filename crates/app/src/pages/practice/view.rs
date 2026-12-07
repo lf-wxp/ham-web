@@ -580,34 +580,6 @@ pub fn PracticePage() -> impl IntoView {
     });
     // 现代风下收起底部 dock、换底部留白：版式依赖它，所以用属性而不是 `:has()`（见 `page_mode.rs`）。
     crate::kit_modern::use_page_mode("practice");
-    // 现代风题卡头部（设计板 `s9-spread`）：左「分类码 分类名 / Q 题号」、
-    // 右「A 类 · 单选」。
-    let head_lead = Signal::derive(move || {
-      store
-        .current()
-        .map(|(i, q)| {
-          let code = q.p_code().unwrap_or("—");
-          let name = q
-            .p_code()
-            .and_then(ham_web_core::categories::sub_category)
-            .map_or_else(|| code.to_owned(), |c| c.name.to_owned());
-          format!(
-            "{} {} / {} {:02}",
-            code,
-            crate::data::core_text_tracked(&name),
-            t("learning.rig-q"),
-            i + 1
-          )
-        })
-        .unwrap_or_default()
-    });
-    let head_meta = Signal::derive(move || {
-      let kind = store
-        .current()
-        .map(|(_, q)| t(q.kind.label()))
-        .unwrap_or_default();
-      format!("{} · {kind}", crate::i18n::bank_class(bank.get().as_str()))
-    });
     // 题卡区（两套皮肤共用；像素风题卡上方还有两块读数屏）。
     let question_area = move || {
       store.current().map(|(i, q)| {
@@ -639,29 +611,15 @@ pub fn PracticePage() -> impl IntoView {
             on_reveal=Callback::new(move |()| store.mark_peeked())
             verdict_out=verdict.write_only()
             hide_verdict=modern
-            head_lead=modern.then_some(head_lead)
-            head_meta=modern.then_some(head_meta)
+            bank=Some(bank.get_untracked())
+            explanation=Some(Signal::stored(expl.explanation.clone()))
+            show_explanation=Some(store.show_explanation.into())
             require_submit=modern.then_some(submitted)
           />
+          // 现代风的判分结果卡与题卡同属一个组件；像素风沿用可折叠的旧解析卡。
           {move || {
-            if modern {
-              // 现代风：设计板的判分后解析卡（绿 / 红描边 + 判分结论，`s9-explain`）。
-              // 判分标题行始终出现：「显示解析」只管正文，否则关掉解析就没有任何判分文字了。
-              view! {
-                <crate::kit_modern::ModernPracticeExplain
-                  verdict=verdict
-                  explanation=Signal::stored(expl.explanation.clone())
-                  show_body=store.show_explanation
-                />
-              }
-                .into_any()
-            } else {
-              store
-                .show_explanation
-                .get()
-                .then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })
-                .into_any()
-            }
+            (!modern && store.show_explanation.get())
+              .then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })
           }}
           <NoteEditor question_id=current_id />
         }

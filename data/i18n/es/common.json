@@ -287,7 +287,6 @@
     "one": "Estadísticas de QSO\nTotal {} registro · DXCC {} · field {} · square {} · QSL confirmada {}\nBandas: {}\nModos: {}",
     "other": "Estadísticas de QSO\nTotal {} registros · DXCC {} · field {} · square {} · QSL confirmada {}\nBandas: {}\nModos: {}"
   },
-  "common.question": "Pregunta {} / {} · {}",
   "common.provenance-line": "Basado en {}, verificado {}",
   "common.questions": {
     "one": "{} pregunta",

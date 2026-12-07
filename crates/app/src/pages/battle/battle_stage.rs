@@ -47,7 +47,7 @@ pub(super) fn BattleStage(
             view! {
               <span
                 aria-hidden="true"
-                class="pxl-float-up pxl-title pointer-events-none absolute -top-2 right-0 text-sm text-hp-text"
+                class="md-damage-float md-label pointer-events-none absolute -top-2 right-0 text-hp-text"
               >
                 "-1"
               </span>
@@ -73,13 +73,13 @@ pub(super) fn BattleStage(
             view! {
               <span
                 aria-hidden="true"
-                class="pxl-float-up pxl-title pointer-events-none absolute -top-2 left-0 text-sm text-hp-text"
+                class="md-damage-float md-label pointer-events-none absolute -top-2 left-0 text-hp-text"
               >
                 {format!("-{damage}")}
               </span>
               <span
                 aria-hidden="true"
-                class="pxl-float-up pxl-label pointer-events-none absolute -top-8 left-0 text-xs text-gold-text"
+                class="md-damage-float md-label pointer-events-none absolute -top-8 left-0 text-gold-text"
               >
                 {format!("+{xp} XP")}
               </span>
@@ -103,7 +103,7 @@ pub(super) fn BattleStage(
     <section class="md-battle-stage" aria-label=move || t("rpg.battle")>
       <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2 sm:gap-4">
         <div class="flex min-w-0 flex-col items-start gap-2">
-          <div class="pxl-label text-xs">{move || t("rpg.you")}</div>
+          <div class="md-label">{move || t("rpg.you")}</div>
           {player}
           {move || {
             // 血条是连续轨道（`BarMeter`）而不是 40 格仪表条：舞台两翼在手机上只有百来像素宽，
@@ -133,7 +133,7 @@ pub(super) fn BattleStage(
         </div>
 
         <div class="flex min-w-0 flex-col items-end gap-2">
-          <div class="pxl-label max-w-full truncate text-xs">{move || enemy_name.get()}</div>
+          <div class="md-label max-w-full truncate">{move || enemy_name.get()}</div>
           {enemy}
           {move || {
             // 敌人血条同理走连续轨道；敌人永远是危险红。

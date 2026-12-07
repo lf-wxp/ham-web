@@ -290,7 +290,7 @@ S9.motion = {
 
 **【必须】** 页面板内允许保留的原生 `<button>` 仅限下列**页面专属内容**（不是通用控件，不进 `F.*`）：
 
-`s9-option`、`s9-bento-cell`、`s9-due-bar`、`s9-cat-row`、`s9-heat-cell`、`s9-wb-anchor`、`s9-card`（QSL 卡式按钮）。
+`s9-option`、`s9-bento-cell`、`s9-due-bar`、`s9-cat-row`、`s9-heat-cell`、`s9-wb-anchor`、`s9-card`（QSL 卡式按钮）、`s9-flow-step`（关卡带里可点的站，未解锁 `disabled`）。
 
 新增原生按钮前先确认不属于通用控件；每个例外仍须满足 §6 的无障碍要求。工厂实现内部生成的原生标签不算例外（它们就是唯一来源）。
 

@@ -1,7 +1,7 @@
 //! 题目卡片：题干、附图、选项（单选/多选），可选即时显示答案。
 
-use ham_web_core::QuestionItem;
 use ham_web_core::question::AnswerGate;
+use ham_web_core::{Bank, QuestionItem};
 use leptos::prelude::*;
 
 use crate::components::common::{OptionMark, OptionVerdict, PreviewableImage};
@@ -86,17 +86,37 @@ pub fn QuestionCard(
   #[prop(optional, into)]
   on_reveal: Option<Callback<()>>,
   /// 判分结论的出口：判分可见后写 `Some(true)`（锁定）/ `Some(false)`（干扰），没判分时写 `None`。
-  /// 练习页上方的读数屏（LOCK / QRM 两颗灯）读它；结论本身仍在卡片里的答案行（live region）。
+  /// 练习页上方的读数屏（LOCK / QRM 两颗灯）读它；结论本身在结果卡 / 答案行（live region）。
   #[prop(optional)]
   verdict_out: Option<WriteSignal<Option<bool>>>,
-  /// 现代风题卡头部的左标签（设计板 `s9-spread` 左件）：练习页传「1.1.1 分类名 / Q 01」，
-  /// 头部随之切到设计板式样 —— 左标签 + 右 meta + 分隔线（卡头自带的下边线）。
-  /// 不传则沿用「第 N / M 题 + 徽标」的旧版式（考试页）。
+  /// 现代风题卡头部的左标签（设计板 `s9-spread` 左件）。
+  ///
+  /// 默认由题卡自己按「分类码 分类名 / Q 题号」生成；只有考试页这种要在左标签里
+  /// 追加「交卷前不显示对错」的页面才覆盖它。像素风不读这个 prop（沿用「第 N / M 题」）。
   #[prop(optional_no_strip)]
   head_lead: Option<Signal<String>>,
-  /// 设计板式样头部的右标签（「A 类 · 单选」）：题库类别由调用方（练习页）拼好。
+  /// 设计板式样头部的右标签（「A 类 · 单选」）。
+  ///
+  /// 默认由 `bank` + 题型拼成；考试页传自己的版本。像素风不读。
   #[prop(optional_no_strip)]
   head_meta: Option<Signal<String>>,
+  /// 题库类别：现代风卡头右标签「A 类 · 单选」需要它。不传则只显示题型。
+  ///
+  /// 创建题卡时取一次值（不是响应式）：切题库一定会换题、从而重建题卡，所以不需要跟随。
+  #[prop(optional_no_strip)]
+  bank: Option<Bank>,
+  /// 现代风：判分可见后挂在题卡下方的解析卡（判分结论 + 解析正文）。
+  ///
+  /// 全站做题页共用这一张卡；像素风不读它，仍由页面自己挂 `ExplanationCard`
+  /// （各页的出现时机不同：练习看设置、对战只在答错、考试要交卷后，没法收进卡里）。
+  #[prop(optional_no_strip)]
+  explanation: Option<Signal<Option<String>>>,
+  /// 解析正文是否展开（默认展示）；判分标题行不受它影响。
+  #[prop(optional_no_strip)]
+  show_explanation: Option<Signal<bool>>,
+  /// 未判分前不渲染选项（闪卡 / 错题闪卡的「先想答案再揭晓」）；两套皮肤都生效。
+  #[prop(optional)]
+  hide_options: bool,
   /// 隐藏选项下方的判分结论行（现代风练习页用设计板的解析卡承担结论，卡里不再重复一行）。
   #[prop(optional)]
   hide_verdict: bool,
@@ -126,8 +146,6 @@ pub fn QuestionCard(
   let answer_keys = question.answer_keys.clone();
   let answer_keys_sv = StoredValue::new(answer_keys.clone());
   let question_text = question.question.clone();
-  // 两个分支各要一个闭包，克隆一份给现代风的朗读按钮。
-  let question_text_modern = question_text.clone();
   let j_code = question.j_code().map(ToOwned::to_owned);
   // 像素风标题栏上的一级分类（「法规」）：题目带分类码时才有。它是 core 的中文原文，
   // 英 / 西语要靠知识库词典 —— 题卡被很多页面复用，词典拉取挂在这里而不是指望每个页面都挂。
@@ -137,8 +155,8 @@ pub fn QuestionCard(
     .as_deref()
     .and_then(ham_web_core::categories::top_of)
     .map(|c| c.key);
-  // 知识库词典：像素风卡头直接渲染分类名；现代风设计板式样（练习页）的分类名由调用方
-  // 拼进 `head_lead` 后同样走 `core_text_tracked`。不区分皮肤、只要有分类码就挂一次 ——
+  // 知识库词典：像素风卡头直接渲染分类名；现代风设计板式样的分类名由卡内默认
+  // `head_lead` 拼好后同样走 `core_text_tracked`。不区分皮肤、只要有分类码就挂一次 ——
   // 调用方忘挂时卡内兜底，词典是共享资源，重复挂不会重复拉取。
   if top_key.is_some() {
     crate::data::use_knowledge_i18n();
@@ -151,6 +169,32 @@ pub fn QuestionCard(
       _ => format!("P.{start}"),
     })
   });
+
+  // 现代风卡头的默认两件：左「分类码 分类名 / Q 题号」、右「A 类 · 题型」。
+  // 分类名是 `crates/core` 的中文原文，必须走可追踪的翻译查询，词典晚到时这一行才会跟着换。
+  let lead_code = question.p_code().map(ToOwned::to_owned);
+  let lead_name = question
+    .p_code()
+    .and_then(ham_web_core::categories::sub_category)
+    .map(|c| c.name);
+  let default_lead = Signal::derive(move || {
+    let q = format!("{} {:02}", t("learning.rig-q"), index + 1);
+    // 没有分类码的题（自编 / 旧数据）只留题号，不拼「— —」这种占位。
+    let Some(code) = lead_code.as_deref() else {
+      return q;
+    };
+    let name = lead_name.map_or_else(|| code.to_owned(), crate::data::core_text_tracked);
+    format!("{code} {name} / {q}")
+  });
+  let default_meta = Signal::derive(move || {
+    let kind = t(kind_label);
+    bank.map_or_else(
+      || kind.clone(),
+      |b| format!("{} · {kind}", crate::i18n::bank_class(b.as_str())),
+    )
+  });
+  let head_lead = head_lead.unwrap_or(default_lead);
+  let head_meta = head_meta.unwrap_or(default_meta);
 
   let image = question.image().map(|src| {
     let (alt, title) = match &j_code {
@@ -176,9 +220,8 @@ pub fn QuestionCard(
   // 已知取舍：此时答案保持可见，改选项时答案会跟着变，等价于对这道题「开卷」。它与
   // 「先选 → 看到答案行 → 改成正确项」是同一件事，属于统计语义（`docs/ui/pixel.md` §2 规则 11 的
   // B1 / H15 待决），要改就同时改这里与 `study.spec.ts` 的契约，别在界面层单独动。
-  // 设计板式样头部（练习页传了 `head_lead`）：卡头只有左右两件标签，
-  // 没有朗读按钮，也没有「显示正确答案」入口 —— 练习只有「提交答案」一条判分路径。
-  let design_head = head_lead.is_some();
+  // 设计板式样头部在现代风下是**唯一**的卡头（练习、考试、对战、每日挑战、闪卡、听题共用）；
+  // 卡头只有左右两件标签，没有朗读按钮，也没有「显示正确答案」入口。
   let needs_check = require_submit.is_some() || (confirm_multiple && is_multiple);
   // 卡片自己的「检查答案」状态：显式提交模式下由外部 `submitted` 取代，不再使用。
   let checked = RwSignal::new(
@@ -198,6 +241,16 @@ pub fn QuestionCard(
     needs_check,
     checked: checked_now(),
   };
+  // 判分结论（结果卡用）：没作答时是 `None`（回顾 / 闪卡的「看答案」），
+  // 有作答才分对错。选项行的判分标记仍由 `verdict_of` 按同一个 gate 决定。
+  let verdict = Signal::derive(move || {
+    selected.with(|sel| {
+      (!sel.is_empty())
+        .then(|| answer_keys_sv.with_value(|ks| ham_web_core::question::same_set(sel, ks)))
+    })
+  });
+  // 解析正文默认展开；练习页的「显示解析」开关只决定正文，判分标题行始终保留。
+  let show_explanation = show_explanation.unwrap_or_else(|| Signal::stored(true));
   // 某个选项行在判分后的结论：正确项 / 用户选错的 / 无关。
   let verdict_of = move |key: &str, picked: bool| {
     if !gate().visible() {
@@ -474,7 +527,7 @@ pub fn QuestionCard(
   // 未作答时给一个「显示正确答案」入口（作答后答案自动出现，按钮随之隐藏）。
   // 设计板式样的题卡（练习页）没有这个入口：练习只有「提交答案」一条判分路径。
   let reveal_button = move || {
-    (!design_head
+    (!modern
       && show_answer.get()
       && !reveal_unanswered
       && selected.with(Vec::is_empty)
@@ -542,6 +595,7 @@ pub fn QuestionCard(
   }
 
   // 像素风的题卡头部是一条标题栏（`pxl-q-card`，样式在 controls.css）：题号、题型、分类、题号徽标。
+  // 现代风一律是设计板两件式头部（`md-q-head`）；两套皮肤共用同一个 DOM 根，只有外观不同。
   view! {
     <div data-slot="card" data-signal=signal class=card_class(if modern { "md-q" } else { "pxl-q-card" })>
       <div data-slot="card-header" class=CARD_HEADER>
@@ -549,29 +603,26 @@ pub fn QuestionCard(
         // 320px 下（英文 / 西语最明显）会把标题行撑出视口，整页横向滚动。
         <div
           data-slot="card-title"
-          class=card_title_class(if design_head { "md-q-head" } else { "flex flex-wrap items-center gap-2" })
+          class=card_title_class(if modern { "md-q-head" } else { "flex flex-wrap items-center gap-2" })
         >
-          {if let Some(lead) = head_lead {
+          {if modern {
             // 设计板 `s9-spread` 头部：左「分类 / Q N」、右「A 类 · 单选」，仅此两件。
             view! {
-              <span class="md-q-lead">{move || lead.get()}</span>
-              {head_meta
-                .map(|meta| {
-                  view! { <span class="md-q-meta">{move || meta.get()}</span> }
-                })}
+              <span class="md-q-lead">{move || head_lead.get()}</span>
+              {move || {
+                (!head_meta.get().is_empty())
+                  .then(|| view! { <span class="md-q-meta">{move || head_meta.get()}</span> })
+              }}
             }
               .into_any()
           } else {
-            // 旧版式（考试页等）：「第 N / M 题」+ 题型 / 页码 / 题号徽标；分类名只有像素风显示
-            // （现代风的分类信息在练习页走 `head_lead`，其余页面不展示）。
+            // 像素风旧版式：「第 N / M 题」+ 题型 / 页码 / 题号徽标 + 分类名。
             view! {
               <span>{move || tf("exam.question", &[&(index + 1).to_string(), &total.to_string()])}</span>
               <Badge tone=BadgeTone::Blue>
                 {move || t(kind_label)}
               </Badge>
-              {(!modern)
-                .then_some(top_key)
-                .flatten()
+              {top_key
                 .map(|k| view! { <span class="text-xs text-muted-foreground">{move || crate::data::core_text_tracked(k)}</span> })}
               {pages.map(|p| view! { <Badge>{p}</Badge> })}
               {j_code
@@ -587,49 +638,27 @@ pub fn QuestionCard(
               .into_any()
           }}
         </div>
+        // 朗读按钮只属于像素风：设计板式样的现代卡头只有左右两件标签。
         // 朗读按钮是 `card-header` 的直接子元素（`data-slot="card-action"`），不挤在标题行里：
         // `CARD_HEADER` 见到 action 就切成 `1fr auto` 两列，标题无论怎么折行，按钮都钉在右上。
-        // 挤在标题行里时，320px 下一行放不下它就整行换行 —— 一个 44px 的图标白占一整行高度。
-        // 包一层 `<div>` 而不是给按钮本身加属性：像素风的 `ui::Button` 不透传任意属性。
-        // 设计板式样头部（`head_lead` 传了）没有朗读按钮：卡头只有左右两件标签。
-        {(!design_head).then(|| view! {
+        {(!modern).then(|| view! {
         <div data-slot="card-action" class="ml-auto shrink-0 self-start">
-          {if modern {
-            // 刻意的例外：现代风的图标按钮不是 `ui::Button`（那套只产出像素类名），
-            // `kit_modern` 的 `md-icon-btn` 也没有单控件组件 —— 这里手写原生 `<button>`，
-            // 三个要点与 `Button` 对齐：`type="button"`、可见的 `aria-label`、不吞键盘事件。
-            view! {
-              <button
-                type="button"
-                class="md-icon-btn"
-                aria-label=move || t("exam.read-question-aloud")
-                on:click=move |_| speech::speak_zh(&question_text_modern)
-              >
-                <crate::kit_modern::ModernIcon kind=crate::kit_modern::MIcon::Volume />
-              </button>
-            }
-              .into_any()
-          } else {
-            view! {
-              <Button
-                variant=Variant::Ghost
-                size=Size::IconSm
-                title=Signal::derive(move || t("exam.read-question-aloud"))
-                aria_label=Signal::derive(move || t("exam.read-question-aloud"))
-                on_click=Callback::new(move |_| speech::speak_zh(&question_text))
-              >
-                <Icon kind=IconKind::Volume2 class="size-6" />
-              </Button>
-            }
-              .into_any()
-          }}
+          <Button
+            variant=Variant::Ghost
+            size=Size::IconSm
+            title=Signal::derive(move || t("exam.read-question-aloud"))
+            aria_label=Signal::derive(move || t("exam.read-question-aloud"))
+            on_click=Callback::new(move |_| speech::speak_zh(&question_text))
+          >
+            <Icon kind=IconKind::Volume2 class="size-6" />
+          </Button>
         </div>
         })}
       </div>
       <div data-slot="card-content" class=card_content_class("space-y-3")>
         <div data-slot="question-stem" class="whitespace-pre-line">{question.question.clone()}</div>
         {image}
-        <div class="space-y-2">{options}</div>
+        <div class="space-y-2" class:hidden=move || hide_options && !gate().visible()>{options}</div>
         {check_button}
         {reveal_button}
         {(!hide_verdict).then(|| {
@@ -642,5 +671,26 @@ pub fn QuestionCard(
         {foot.map(|f| f.run())}
       </div>
     </div>
+    // 全站统一的判分结果卡：判分可见后挂在题卡下方（父级的块距负责与题卡分开）。
+    // 现代风由设计板的 `s9-explain` 承担；像素风仍由页面自己挂 `ExplanationCard`。
+    {move || {
+      if !modern {
+        return ().into_any();
+      }
+      let Some(explanation) = explanation else {
+        return ().into_any();
+      };
+      if !gate().visible() {
+        return ().into_any();
+      }
+      view! {
+        <crate::kit_modern::ModernQuestionExplain
+          verdict=verdict
+          explanation=explanation
+          show_body=show_explanation
+        />
+      }
+        .into_any()
+    }}
   }
 }

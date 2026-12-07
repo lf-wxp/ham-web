@@ -468,12 +468,6 @@ S9.onAction = (act, el, ev) => {
       break;
     }
     // 新增页面板：同样只改就地状态，不重挂载整板。
-    case 'q-stage': {
-      $$('[data-act="q-stage"]').forEach(x => { x.dataset.on = x === el ? '1' : '0'; });
-      const title = $('.s9-page .s9-h');
-      if (title) title.textContent = `闯关路径 / STAGE ${pad(Number(el.dataset.n) + 1)}`;
-      break;
-    }
     case 'q-answer': {
       $$('[data-act="q-answer"]').forEach(x => {
         x.dataset.state = x === el ? (el.dataset.i === '0' ? 'right' : 'wrong') : '';

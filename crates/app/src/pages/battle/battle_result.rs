@@ -50,6 +50,7 @@ pub(super) fn BattleResult(
   });
   let leveled = s.levels.1 > s.levels.0;
   let stars = s.stars.unwrap_or(0);
+  let modern = crate::kit::is_modern_at_mount();
 
   view! {
     <section
@@ -80,7 +81,7 @@ pub(super) fn BattleResult(
               .into_any()
           }
         }}
-        <h2 id="battle-result-title" class="pxl-title text-base">
+        <h2 id="battle-result-title" class=if modern { "md-h2" } else { "pxl-title text-base" }>
           {move || {
             match (s.victory, s.revenge) {
               (true, true) => t("rpg.revenge-win"),
@@ -121,11 +122,17 @@ pub(super) fn BattleResult(
             }
           })}
         {(s.new_record && s.victory)
-          .then(|| view! { <div class="pxl-label pxl-blink text-xs">{t("rpg.new-record")}</div> })}
+          .then(|| {
+            view! {
+              <div class=if modern { "md-label text-gold-text" } else { "pxl-label pxl-blink text-xs" }>
+                {t("rpg.new-record")}
+              </div>
+            }
+          })}
         {leveled
           .then(|| {
             view! {
-              <div class="pxl-label pxl-blink text-sm text-gold-text">
+              <div class=if modern { "md-mono text-sm text-gold-text" } else { "pxl-label pxl-blink text-sm text-gold-text" }>
                 {tf("rpg.level-up", &[&s.levels.0.to_string(), &s.levels.1.to_string()])}
               </div>
             }

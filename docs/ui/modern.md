@@ -222,14 +222,12 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   （`tokens.css` 的 `[lang^="zh"]` 分支）。`--md-text-2xs` 与 `sm` 同值是有意的：中文只需要一个「最小正文级」。
   这两档是按西文 kicker 定的，汉字方块在 10 / 11px 会糊。
   回归：181 路由 × 三语 × 320 / 390 的溢出审计。
-- **≤640px 的练习 / 考试题卡按手机密度排**：卡内距 24→14、卡头 14/18→6/14、卡内容 18→8/12、选项行 10→8、
-  选项间距 6→4，题干与选项统一到 `--md-text-compact`（窄屏 15）与 1.45 / 1.4 行高，
-  题号 17→13、卡头徽标收到 `--md-text-2xs`。
-  朗读按钮走 `data-slot="card-action"`，在卡头里**绝对定位**到右上：盒子保持图标按钮的 38×38
-  （不再因 `pointer: coarse` 抬到 44），但视觉缩到 18px 的裸图标（透明底、透明描边），与 13px 的题号同一量级；卡头高度因此由标题行决定（约 37px），
-  不再被按钮撑成 56px。它也不再挤在标题行里 —— 挤在里面时 320px 下放不下就整行换行。
-  判据是「一屏能扫完全部选项」，回归用例见 `modern_interact.spec.ts` 的「现代风练习页（移动端密度）」。
-  触控目标（图标按钮 ≥24 / 选项整行 ≥44）与焦点环不受影响。
+- **≤640px 的做题卡按手机密度排**：卡根不叠内距，卡头 6/14、卡内容 8/12、选项行 8、
+  选项间距 4，题干与选项统一到 `--md-text-compact`（窄屏 15）与 1.45 / 1.4 行高，
+  标题 13。现代风卡头只有左右两件标签（分类 / Q 题号 + 题库类别 · 题型），**不渲染朗读按钮**，
+  卡头高度由标题行决定。判据是「一屏能扫完全部选项」，回归用例见
+  `modern_interact.spec.ts` 的「现代风练习页（移动端密度）」。
+  触控目标（选项整行 ≥44）与焦点环不受影响。
 - **≤640px 的阅读页（`.md-article-page`）内距收一档**：卡片内距 24→16、块间距 22→16、
   章节标题 `.md-panel-title` 24→22（`--md-text-lg`）。24 的页面内距 + 24 的卡片内距在 390px 上吃掉 96px，
   正文只剩 294px 宽 —— 相当于每行少两个字。正文档位本身不额外改：它已经是 `--md-text-prose` 的 15px 下限。
@@ -313,7 +311,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | 层 | z-index | 出现条件 | 让位方式 |
 |---|---|---|---|
 | `.md-bar`（考试底栏） | 40（`--md-z-bar`） | 考试：所有宽度 | 页面 `padding-bottom` 叠 `env(safe-area-inset-bottom)`；带 `data-fixed-bottom` 让出窗口滚动条 |
-| `.md-dock` | 55（`--md-z-dock`） | `<768`，且**不在练习 / 考试页** | `.md-root` 底部留白；带 `data-fixed-bottom` 让出窗口滚动条 |
+| `.md-dock` | 55（`--md-z-dock`） | `<768`，且**不在做题页**（练习 / 考试 / 对战 / 每日挑战，`data-page-mode` 为 `practice` / `exam` / `quiz`；闪卡 / 听题没有占住底边的操作条，不声明形态、保留 dock） | `.md-root` 底部留白；带 `data-fixed-bottom` 让出窗口滚动条 |
 | `.md-drawer-fab` | 56（dock + 1） | `<768`，带分类 / 目录的页面 | 抬到 dock 之上 16px；开抽屉时被 `.md-sheet` 遮罩盖住 |
 | 抽屉 `.md-sheet` | 60（`--md-z-sheet`） | 打开时 | — |
 | 模态 `.md-dialog-veil` / `.md-palette-backdrop` | 70（`--md-z-modal`） | 打开时 | — |
@@ -396,7 +394,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-readout` / `.md-readout-inline` | **只读结果条**：左 2px 行动色规则线 + 等宽数字 + 正文色。不要用 `.md-input` 画只读值 —— 同底、同圆角、同字号，用户分不清哪个能改（工具页 37 处结果条曾与输入框同形）。按皮肤派发走 `pages/tools/mod.rs` 的 `result_class()` / `result_inline_class()` |
 | `.md-skel` / `.md-metric-card-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |
-| `.md-qcard*`（+ `md-qcard-head` / `-title` / `-kind` / `-body` / `-q` / `-opts` / `-opt` / `-key` / `-explain` / `-facts` / `-foot` / `-foot-meta`） | **全站题目卡唯一实现**（`components::question_row::QuestionRow`）：分类浏览、收藏集、错题集共用。按设计板 `.s9-qcard-*`：面板头是「题号 · 一级分类」+ 题型标签，题干 → 盒式选项（正确项绿边 + 8% 绿底 + 键上的 ✓，颜色之外有文字通道）→ 解析（虚线 + 「解析」标签）→ 折叠考点 → footer（「知识考点」/「收藏」按钮 + 右侧二级分类与 P 码）。页面用 `footer_actions` 往 footer 里加自己的动作（收藏集的「笔记」，排在收藏按钮之前）、用 `bookmark_text` 改收藏按钮文案（收藏集显示「移出收藏」）、用 `foot_meta` 换掉 footer 右侧的展示信息（收藏集放「分组 [选择]」，`.md-qcard-group`，每题只属于一个分组）；错题集追加 `.md-mistake-foot`（我的选择标在选项行上：选错的项红边 + 8% 红底 + 「我的选择」文字）。**知识点与参考依据默认收起**：由 `QuestionFacts` 收在 `.md-x-panel` 里（虚线在可折叠内容内，收起时整块 0 高、不留悬空线），footer 的「知识考点」按钮用 `aria-expanded` / `aria-controls` 控制，展开过一次后正文才构建。判据见 `modern_ui.spec.ts` 的「题目卡」 |
+| `.md-q` + `.md-opt*` + `.md-expl*` | **全站做题卡唯一实现**（`components::question_card::QuestionCard`）：练习、考试、对战、每日挑战、闪卡、听题、错题重练共用同一张交互题卡。现代风卡头固定为设计板两件（左「分类码 分类名 / Q NN」、右「A 类 · 题型」），卡根不叠内距、卡头 14/14/10、卡内容 14、题干 17/500/1.7、选项 14/1.55；判分可见后由卡片自己挂统一结果卡（`kit_modern::ModernQuestionExplain`：判对 / 判错 / 中性解析，描边取判分色），页面不再各自挂解析卡。练习 / 对战把卡内判分行收进结果卡；考试 / 每日挑战的回顾保留答案行（它是正确答案的文字通道），结果卡只补判分标题与解析；听题只在「解析」阶段展开正文，「答案」阶段只显示选项判分。像素风听题页面不画解析（由朗读念出）。像素风仍是「第 N / M 题 + 徽标」卡头与卡外 `ExplanationCard`。同一道题在任意路由的卡头两件、内距、字号必须一致（§2 的窄屏密度也作用于它） |
+| `.md-qcard*`（+ `md-qcard-head` / `-title` / `-kind` / `-body` / `-q` / `-opts` / `-opt` / `-key` / `-explain` / `-facts` / `-foot` / `-foot-meta`） | **全站题目展示卡唯一实现**（`components::question_row::QuestionRow`）：分类浏览、收藏集、错题集共用。按设计板 `.s9-qcard-*`：面板头是「题号 · 一级分类」+ 题型标签，题干 → 盒式选项（正确项绿边 + 8% 绿底 + 键上的 ✓，颜色之外有文字通道）→ 解析（虚线 + 「解析」标签）→ 折叠考点 → footer（「知识考点」/「收藏」按钮 + 右侧二级分类与 P 码）。页面用 `footer_actions` 往 footer 里加自己的动作（收藏集的「笔记」，排在收藏按钮之前）、用 `bookmark_text` 改收藏按钮文案（收藏集显示「移出收藏」）、用 `foot_meta` 换掉 footer 右侧的展示信息（收藏集放「分组 [选择]」，`.md-qcard-group`，每题只属于一个分组）；错题集追加 `.md-mistake-foot`（我的选择标在选项行上：选错的项红边 + 8% 红底 + 「我的选择」文字）。**知识点与参考依据默认收起**：由 `QuestionFacts` 收在 `.md-x-panel` 里（虚线在可折叠内容内，收起时整块 0 高、不留悬空线），footer 的「知识考点」按钮用 `aria-expanded` / `aria-controls` 控制，展开过一次后正文才构建。判据见 `modern_ui.spec.ts` 的「题目卡」 |
 | `.md-dist-rows`（+ `md-dist-row` / `md-dist-name` / `md-dist-count`） | 分布行列表（`kit_modern::ModernDistRows`）：一行 = 名称 + `ui::BarMeter` 度量条 + 等宽计数，条宽按组内最大计数归一、默认行动色；题库浏览「分类分布」、收藏集「分组分布」与错题集「薄弱分类」共用。行是纯值（`DistRow { key, name, count, color, active }`，调用方用 `Memo` 派生整组）；传了 `on_select` 整行就是按钮（`aria-pressed` 反映 `active`），点击回传该行 `key` |
 | `.md-due`（+ `md-due-col` / `-bar` / `-label`） | 复习前瞻的「未来 7 天到期柱」（设计板 `.s9-due`）：7 列等分、柱底对齐、今天橙描边、选中的日子实心橙（`aria-pressed`）；柱是按钮，点一下按该日筛列表。错题集用它 |
 | `.md-topic-heat-rows`（+ `md-topic-heat-row` / `-domain` / `-cells` / `-cell` / `-head` / `-head-row` / `-legend` / `-swatch`） | 归因热力的**二维矩阵**（设计板「域 × 知识点」）：列 = 错题最多的前 6 个知识点（表头一行），行 = 域，格 = 该域下该知识点的错题数并按 0–4 档上色（表面灰 → 蓝 → 绿 → 金 → 行动色）；属于本域的点是按钮，点一下按该知识点筛列表（`aria-pressed` 描橙框），不相关的交叉格留空底；下方图例「少 → 多」 |
@@ -544,8 +543,8 @@ kit::table_cell_class("align-top") // 现代：只有 extra / 像素：border px
 
 **`:has()` 的三种合法用法**（`check-structure` 的「`:has()` 降级声明」要求每一行都写 `/* has-ok: 理由 */`）：
 
-1. **版式 / 状态判定一律不用**。练习 / 考试页收起 dock、换底部留白这类「丢了就坏」的，由 Rust 在 `<body>` 上写
-   `data-page-mode`（`kit_modern/page_mode.rs`），CSS 用普通属性选择器；输入框的图标内边距同理（`data-adorn-left/right`）。
+1. **版式 / 状态判定一律不用**。做题页（练习 / 考试 / 对战 / 每日挑战）收起 dock、换底部留白这类「丢了就坏」的，由 Rust 在 `<body>` 上写
+   `data-page-mode`（`kit_modern/page_mode.rs`，取值 `practice` / `exam` / `quiz`），CSS 用普通属性选择器；输入框的图标内边距同理（`data-adorn-left/right`）。
    页面自己知道自己的形态，没必要让浏览器去反查子树 —— 这也省掉 `body:has()` 在每次 DOM 变化时的样式失效开销。
 2. **焦点环**：必须加 `@supports not selector(:has(*))` 回退到 `:focus-within`，否则键盘用户在老浏览器上看不到焦点
    （`.md-opt`、`.md-card-link` 是范例）。

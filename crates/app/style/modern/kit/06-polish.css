@@ -97,14 +97,15 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   padding-bottom: 0;
 }
 
-/* 7) 移动端练习 / 考试页：专注模式 —— 收起 dock。
-   考试页同样要收：它的底栏是 `.md-bar`（`inset-block-end: 0; z-index: 40`），
-   dock 在同一个底边、`z-index: 55` —— 不收的话 dock 会整条压在考试底栏上，
-   390×844 上「交卷」按钮正落在 dock 的第一格，点下去跳到导航页。
+/* 7) 移动端做题页：专注模式 —— 收起 dock。
+   练习 / 考试 / 对战 / 每日挑战都声明了 `data-page-mode`：题卡与操作条占住底边，
+   （闪卡、听题没有占住底边的操作条，不声明，保留 dock 作为导航入口）
+   常驻导航会压在它们上面（考试底栏的「交卷」曾正好落在 dock 的格子上）。
    考试底栏的留白叠 `env(safe-area-inset-bottom)`：底栏自己含这一项。 */
 @media (width < 900px) {
   body[data-page-mode="practice"] .md-dock,
-  body[data-page-mode="exam"] .md-dock {
+  body[data-page-mode="exam"] .md-dock,
+  body[data-page-mode="quiz"] .md-dock {
     display: none;
   }
 

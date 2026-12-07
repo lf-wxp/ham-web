@@ -723,6 +723,8 @@ pub fn ExamPage() -> impl IntoView {
               head_lead=modern.then_some(head_lead)
               head_meta=modern.then_some(head_meta)
               selected_hint=modern.then_some(selected_hint)
+              explanation=Some(Signal::stored(expl.explanation.clone()))
+              show_explanation=Some(show_explanation.into())
               // 设计板题卡内的键位行：交卷前不判分，切题只有键盘。
               foot=modern
                 .then(|| {
@@ -746,8 +748,10 @@ pub fn ExamPage() -> impl IntoView {
                   })
                 })
             />
+            // 现代风的判分结果卡与题卡同属一个组件；像素风沿用可折叠的旧解析卡。
             {move || {
-              (finished.get() && show_explanation.get()).then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })
+              (!modern && finished.get() && show_explanation.get())
+                .then(|| view! { <ExplanationCard explanation=expl.explanation.clone() /> })
             }}
             {move || {
               if !finished.get() {

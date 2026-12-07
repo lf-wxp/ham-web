@@ -572,78 +572,47 @@
   }
 
   /* ---------- 题卡外壳：三层内距各收一档，清掉卡头与卡内容之间的 24px ---------- */
-  .md-practice .md-q,
-  .md-exam .md-q {
+  html[data-ui-style="modern"] .md-q {
     gap: 0;
-    padding: var(--md-space-4);
   }
 
-  .md-practice .md-q [data-slot="card-header"],
-  .md-exam .md-q [data-slot="card-header"] {
-    /* 朗读按钮绝对定位在右上（见下一条），所以卡头的高度由标题行决定，
-       不再被它的 44px 命中区撑成 56。右侧让出 48px（44 命中区 + 4 内距）给它落位，
-       标题折行时每一行都自动避开它。 */
+  html[data-ui-style="modern"] .md-q [data-slot="card-header"] {
     position: relative;
     padding: var(--md-space-1-5) var(--md-space-3-5);
-    padding-inline-end: var(--md-space-12);
     /* `CARD_HEADER` 是 `grid-rows-[auto_auto]` + `gap-1.5`：标题只有一项，
        第二行是空的，但那 6px 行距照样占位。窄屏这一行尤其贵。 */
     row-gap: 0;
   }
 
-  /* 朗读按钮：视觉缩到与 13px 题号同一量级，命中区仍是 44×44。
-     做法是「透明盒子 + 18px 图标」而不是改盒子尺寸 —— `pointer: coarse` 的
-     44px 下限是无障碍硬线，不能为了好看缩到 30。垂直居中于 37px 高的卡头，
-     上下各溢出约 4px，落在卡头上边与分隔线上，那里没有可点控件。 */
-  .md-practice .md-q [data-slot="card-action"],
-  .md-exam .md-q [data-slot="card-action"] {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-end: var(--md-space-1);
-    transform: translateY(-50%);
-  }
-
-  .md-practice .md-q [data-slot="card-action"] .md-icon-btn,
-  .md-exam .md-q [data-slot="card-action"] .md-icon-btn {
-    border-color: transparent;
-    background-color: transparent;
-    color: var(--md-fg-muted);
-  }
-
-  .md-practice .md-q [data-slot="card-action"] .md-icon-btn svg,
-  .md-exam .md-q [data-slot="card-action"] .md-icon-btn svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .md-practice .md-q [data-slot="card-content"],
-  .md-exam .md-q [data-slot="card-content"] {
+  html[data-ui-style="modern"] .md-q [data-slot="card-content"] {
     padding: var(--md-space-2) var(--md-space-3);
     font-size: var(--md-text-compact);
     line-height: 1.45;
   }
 
-  /* 题号 / 徽标在同一行：标题行 `gap-2`（8px）在 320px 下是决定「换不换行」的
-     那几像素，收到 6；徽标的横内距也跟着收。390px 下这一行本来就宽松，收这 2px 不影响观感。 */
-  .md-practice .md-q [data-slot="card-title"],
-  .md-exam .md-q [data-slot="card-title"] {
+  html[data-ui-style="modern"] .md-q [data-slot="question-stem"] {
+    font-size: var(--md-text-compact);
+    line-height: 1.45;
+  }
+
+  /* 题号 / 徽标在同一行：标题行 `gap-2`（8px）在 320px 下是决定「换不换行」
+     的那几像素，收到 6；徽标的横内距也跟着收。390px 下这一行本来就宽松，收这 2px 不影响观感。 */
+  html[data-ui-style="modern"] .md-q [data-slot="card-title"] {
     gap: var(--md-space-1-5);
-    /* 题号是元信息（第几题），不该比选项正文更抢眼。17px → 13px 与徽标同档，
-       顺便让这一行在 320px 下压到 222px（可用 240px），朗读按钮不再被挤到第二行。
+    /* 题号是元信息（第几题），不该比选项正文更抢眼。17px → 13px 与徽标同档。
        必须在层外：`md-card-title` 的字号写在 components 层，与这里同权时后者才生效。 */
     font-size: var(--md-text-sm);
     font-weight: 620;
   }
 
   /* 徽标：12px 字 + 10px 横内距 + 1.6 行高 ≈ 27px，比同行的 17px 题号还高，
-     把标题行顶成 44。收到 11px / 6px / 1.5 后与题号同高，四件内容在 390px 下一行放得下
-     （三位数的「第 683 / 683 题」也放得下）。`--md-text-2xs` 在中文界面被
-     `[lang^="zh"]` 抬到 12 —— 这里要的是「比题号小一档」的关系，不是某个像素值。
+     把标题行顶成 44。收到 11px / 6px / 1.5 后与题号同高。
+     `--md-text-2xs` 在中文界面被 `[lang^="zh"]` 抬到 12 —— 这里要的是
+     「比题号小一档」的关系，不是某个像素值。
      必须带 `html[data-ui-style="modern"]`：`kit.css` 里已有一条同为层外的
      `html[data-ui-style="modern"] .md-q [data-slot="badge"]`（0,3,1），
      选择器权重不够就静默失效。 */
-  html[data-ui-style="modern"] .md-practice .md-q [data-slot="badge"],
-  html[data-ui-style="modern"] .md-exam .md-q [data-slot="badge"] {
+  html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     padding: var(--md-space-0-5) var(--md-space-1-5);
     font-size: var(--md-text-2xs);
     line-height: 1.5;
@@ -652,26 +621,21 @@
   /* ---------- 题干 / 选项之间的三段间距 ---------- */
   /* `space-y-3` 用的是「除最后一个之外都加下外边距」，只盖 `margin-block-start`
      会把两段间距叠成 12 + 10。先把工具类的两条外边距清零，再只给后续兄弟加上间距。 */
-  .md-practice .md-q [data-slot="card-content"] > *,
-  .md-exam .md-q [data-slot="card-content"] > * {
+  html[data-ui-style="modern"] .md-q [data-slot="card-content"] > * {
     margin-block: 0;
   }
 
-  .md-practice .md-q [data-slot="card-content"] > * + *,
-  .md-exam .md-q [data-slot="card-content"] > * + * {
+  html[data-ui-style="modern"] .md-q [data-slot="card-content"] > * + * {
     margin-block-start: var(--md-space-1-5);
   }
 
-  .md-practice .md-q [data-slot="option-group"],
-  .md-practice .md-q [data-slot="radio-group"],
-  .md-exam .md-q [data-slot="option-group"],
-  .md-exam .md-q [data-slot="radio-group"] {
+  html[data-ui-style="modern"] .md-q [data-slot="option-group"],
+  html[data-ui-style="modern"] .md-q [data-slot="radio-group"] {
     row-gap: var(--md-space-1);
   }
 
   /* ---------- 选项行 ---------- */
-  .md-practice .md-q .md-opt,
-  .md-exam .md-q .md-opt {
+  html[data-ui-style="modern"] .md-q .md-opt {
     padding: var(--md-space-2) var(--md-space-2);
     column-gap: var(--md-space-1-5);
     /* 内距收到 8 后单行选项只剩 39px，低于 44 的触控目标（整行就是可点区域）。
@@ -683,10 +647,8 @@
      必须层外覆盖。
      用 `--md-text-compact`（窄屏 15）：16px 下「《中华人民共和国无线电管理条例》」
      这类 16 字选项一定折行，15px 配上收窄的左右内距就能一行放下。 */
-  .md-practice .md-q .md-opt [data-slot="option-text"],
-  .md-practice .md-q .md-opt > label,
-  .md-exam .md-q .md-opt [data-slot="option-text"],
-  .md-exam .md-q .md-opt > label {
+  html[data-ui-style="modern"] .md-q .md-opt [data-slot="option-text"],
+  html[data-ui-style="modern"] .md-q .md-opt > label {
     font-size: var(--md-text-compact);
     line-height: 1.4;
   }

@@ -1087,3 +1087,207 @@ test.describe("现代风练习页：显式提交", () => {
     await expect(knob).toHaveAttribute("aria-valuetext", /^Q 01\/\d{3}$/);
   });
 });
+
+// 全站题卡只有一个来源：练习 / 对战 / 每日挑战 / 闪卡 / 听题必须量到同一组几何。
+// 曾经 `.md-practice .md-q` / `.md-exam .md-q` 各写一份，对战与每日挑战落在旧卡
+// （24px 内距、18px 选项、旧卡头 + 朗读按钮），同一道题在不同路由上长得不一样。
+test("现代风：所有做题页共用同一张题卡（卡头、内距、字号一致）", async ({ page }) => {
+  await seed(page);
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
+  });
+
+  const metrics = () =>
+    page.evaluate(() => {
+      const card = document.querySelector("main .md-q") as HTMLElement | null;
+      if (!card) throw new Error("没有题卡");
+      const header = card.querySelector('[data-slot="card-header"]') as HTMLElement;
+      const content = card.querySelector('[data-slot="card-content"]') as HTMLElement;
+      const stem = card.querySelector('[data-slot="question-stem"]') as HTMLElement;
+      const opt = card.querySelector(".md-opt") as HTMLElement;
+      const optText = card.querySelector(
+        '[data-slot="option-text"], .md-opt > label',
+      ) as HTMLElement;
+      const title = card.querySelector('[data-slot="card-title"]') as HTMLElement;
+      const kids = Array.from(title.children) as HTMLElement[];
+      const cs = (el: HTMLElement) => getComputedStyle(el);
+      const tops = kids.map((k) => Math.round(k.getBoundingClientRect().top));
+      return {
+        cardPad: cs(card).padding,
+        cardGap: cs(card).gap,
+        headerPad: cs(header).padding,
+        contentPad: cs(content).padding,
+        stemFont: cs(stem).fontSize,
+        stemWeight: cs(stem).fontWeight,
+        optFont: cs(optText).fontSize,
+        optRadius: cs(opt).borderRadius,
+        headKids: kids.length,
+        headInline: tops.length > 0 ? Math.max(...tops) - Math.min(...tops) < 12 : false,
+        speaker: !!card.querySelector('[data-slot="card-action"]'),
+        headText: kids.map((k) => (k.textContent ?? "").trim()),
+      };
+    });
+
+  const open = async (url: string, start?: () => Promise<void>) => {
+    await page.goto(url);
+    if (start) await start();
+    await expect(page.locator("main .md-q").first()).toBeVisible();
+    await settleFrames(page);
+    return metrics();
+  };
+
+  const practice = await open("/practice?bank=A");
+  const battle = await open("/battle?bank=A&stage=%E6%B3%95%E8%A7%84");
+  const daily = await open("/daily-challenge", async () => {
+    await page.getByRole("button", { name: "开始挑战" }).click();
+  });
+  const flashcards = await open("/flashcards");
+  const listen = await open("/listen");
+
+  const geometry = (m: Awaited<ReturnType<typeof metrics>>) => ({
+    cardPad: m.cardPad,
+    cardGap: m.cardGap,
+    headerPad: m.headerPad,
+    contentPad: m.contentPad,
+    stemFont: m.stemFont,
+    stemWeight: m.stemWeight,
+    optFont: m.optFont,
+    optRadius: m.optRadius,
+    headKids: m.headKids,
+    headInline: m.headInline,
+    speaker: m.speaker,
+  });
+  for (const [name, m] of Object.entries({ battle, daily, flashcards, listen })) {
+    expect(geometry(m), `${name} 的题卡几何与练习页不一致`).toEqual(geometry(practice));
+  }
+  expect(practice.headKids, "卡头应恰好两件：分类 / Q 题号 + 题库类别 · 题型").toBe(2);
+  expect(practice.speaker, "现代风卡头不渲染朗读按钮").toBe(false);
+  expect(practice.headInline, "卡头两件必须在同一行").toBe(true);
+  expect(practice.headText.every((t) => t.length > 0), "卡头两件都不能是空标签").toBe(true);
+
+  // 对战判分后挂的是同一张结果卡（不是旧的折叠解析卡）。
+  await open("/battle?bank=A&stage=%E6%B3%95%E8%A7%84");
+  await page.locator("main .md-opt").first().click();
+  await page.getByRole("button", { name: "发射" }).click();
+  await expect(page.locator("main .md-expl")).toBeVisible();
+  await expect(page.locator("main .md-expl .md-label")).toHaveText(/判对|判错/);
+
+  // 三个回归点：原生控件必须整颗藏掉、结果卡与题卡之间要有块距、对战页不能再残留 pxl-*（像素字体）。
+  const after = await page.evaluate(() => {
+    const card = document.querySelector("main .md-q") as HTMLElement;
+    const result = document.querySelector("main .md-expl") as HTMLElement;
+    const input = document.querySelector("main .md-opt .md-opt-input") as HTMLElement;
+    const feedback = document.querySelector("main .md-feedback span") as HTMLElement;
+    const cs = (el: Element) => getComputedStyle(el);
+    const box = input.getBoundingClientRect();
+    return {
+      inputOpacity: cs(input).opacity,
+      inputSize: Math.max(box.width, box.height),
+      resultGap: Math.round(result.getBoundingClientRect().top - card.getBoundingClientRect().bottom),
+      pixelNodes: document.querySelectorAll('main [class*="pxl-"]').length,
+      feedbackFont: cs(feedback).fontFamily,
+    };
+  });
+  expect(after.inputOpacity, "选项行里隐藏的原生控件不应再画出来").toBe("0");
+  expect(after.inputSize, "隐藏控件的盒尺寸应收到 1px 级").toBeLessThanOrEqual(4);
+  expect(after.resultGap, "结果卡与题卡之间没有块距").toBeGreaterThanOrEqual(8);
+  expect(after.pixelNodes, "现代风对战不应残留 pxl-* 类").toBe(0);
+  expect(after.feedbackFont, "对战斗反馈不该用像素字体").not.toMatch(/Press Start|Silkscreen/i);
+});
+
+// 专题自测是另一张紧凑题卡（`.md-quiz`），同一类「判分文字贴住选项」的问题也要守住。
+test("现代风专题自测：判分文字与选项之间有块距，且不混入像素字体", async ({ page }) => {
+  await seed(page);
+  await page.goto("/regulations");
+  const quiz = page.locator("section", {
+    has: page.getByRole("heading", { name: /自测 3 题/ }),
+  });
+  await expect(quiz).toBeVisible();
+  await quiz.getByRole("button").first().click();
+
+  const m = await quiz.evaluate((el) => {
+    const first = el.querySelector(".md-quiz");
+    const opts = first?.querySelectorAll(".md-quiz-opt") ?? [];
+    const verdict = first?.querySelector(".md-quiz-verdict");
+    return {
+      gap:
+        verdict && opts.length > 0
+          ? Math.round(
+              verdict.getBoundingClientRect().top -
+                opts[opts.length - 1].getBoundingClientRect().bottom,
+            )
+          : null,
+      pixelNodes: el.querySelectorAll('[class*="pxl-"]').length,
+    };
+  });
+  expect(m.gap, "没量到判分文字").not.toBeNull();
+  expect(m.gap!, "判分文字贴住了最后一个选项").toBeGreaterThanOrEqual(6);
+  expect(m.pixelNodes, "现代风专题自测不应混入 pxl-* 类").toBe(0);
+});
+
+// 揭晓不能重建题卡：条件若直接读信号写在外层视图闭包里，闪卡点「显示答案」时整张卡连同
+// 动画一起重来（键盘焦点也跟着丢）。给题卡节点打个标记，揭晓后标记还在才算没重建。
+// 同时量一下结果卡与题卡的块距：父容器 `space-y-3` 与 `.md-q` 自带下边距不能叠成两倍。
+test("现代风闪卡：揭晓不重建题卡，结果卡与题卡块距不叠加", async ({ page }) => {
+  await seed(page);
+  await page.goto("/flashcards");
+  const card = page.locator("main .md-q").first();
+  await expect(card).toBeVisible();
+  await card.evaluate((el) => {
+    (el as HTMLElement & { __mark?: number }).__mark = 1;
+  });
+
+  await page.getByRole("button", { name: "显示答案" }).click();
+  await expect(page.locator("main .md-expl")).toBeVisible();
+  // 等入场动画（md-expl-rise 8px 上移）走完再量间距：动画中量 `getBoundingClientRect`
+  // 会带着位移，把 12px 的真实块距量成 20px。
+  await page.locator("main .md-expl").evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+
+  const after = await page.evaluate(() => {
+    const q = document.querySelector("main .md-q") as (HTMLElement & { __mark?: number }) | null;
+    const result = document.querySelector("main .md-expl") as HTMLElement;
+    return {
+      kept: q?.__mark === 1,
+      gap: Math.round(result.getBoundingClientRect().top - q!.getBoundingClientRect().bottom),
+    };
+  });
+  expect(after.kept, "揭晓后题卡被销毁重建了").toBe(true);
+  expect(after.gap, "结果卡与题卡块距不对（应为 12px，叠加会到 24px）").toBeGreaterThanOrEqual(8);
+  expect(after.gap, "结果卡与题卡块距叠加了").toBeLessThanOrEqual(16);
+});
+
+// 减弱动效下飘字不能停在可见态：它靠动画终态的 `opacity: 0` 收场，
+// 若降级成 `animation: none` 就会一直挂到下一次命中。
+test.describe("现代风对战：减弱动效", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("伤害飘字用原地淡出收场，不残留", async ({ page }) => {
+    await seed(page);
+    await page.goto("/battle?bank=A&stage=%E6%B3%95%E8%A7%84");
+    await page.locator("main .md-opt").first().click();
+    await page.getByRole("button", { name: "发射" }).click();
+
+    const float = page.locator("main .md-damage-float").first();
+    await expect(float).toBeAttached();
+    await expect
+      .poll(() => float.evaluate((el) => getComputedStyle(el).animationName))
+      .toBe("md-damage-fade");
+    await expect
+      .poll(() => float.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 })
+      .toBe("0");
+  });
+});
+
+// 闪卡与听题没有占住底边的操作条，不进 `quiz` 形态：窄屏要保留底部 dock 才有导航入口。
+test("现代风闪卡 / 听题：不收起底部 dock（不是 quiz 形态）", async ({ page }) => {
+  await seed(page);
+  for (const path of ["/flashcards", "/listen"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toBeVisible();
+    const mode = await page.evaluate(() => document.body.getAttribute("data-page-mode"));
+    expect(mode, `${path} 不该声明 data-page-mode`).toBeNull();
+  }
+});

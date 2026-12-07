@@ -188,6 +188,11 @@
   z-index: var(--z-flow-caption);
 }
 .s9-flow-step[data-on='1'] { border-color: var(--accent); }
+/* 关卡带里可点的站是原生 button：继承版式字体与左对齐，否则站点名会居中、走系统字体；
+   未解锁的站带 disabled，光标回落默认。 */
+button.s9-flow-step { font: inherit; color: inherit; text-align: start; cursor: pointer; }
+/* 未解锁：虚线描边 + 次要色（对应产品里置灰的站牌），不靠颜色单独表意 —— 文案仍是「未解锁」。 */
+button.s9-flow-step:disabled { color: var(--muted); border-style: dashed; cursor: default; }
 
 .s9-phone-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
 .s9-phone {

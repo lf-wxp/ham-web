@@ -14,6 +14,7 @@ pub(super) fn BattleFeedback(
   /// 复仇模式才讲「怪物还剩几击」：闯关里错题本的进度对玩家是噪音。
   revenge: bool,
 ) -> impl IntoView {
+  let modern = crate::kit::is_modern_at_mount();
   view! {
     <div role="status" aria-live="polite">
       {move || {
@@ -23,12 +24,22 @@ pub(super) fn BattleFeedback(
             if fb.correct {
               view! {
                 <div class=crate::kit::feedback_class()>
-                  <span class="pxl-title text-win-text">{t("rpg.hit-correct")}</span>
-                  {(fb.turn.damage > 1)
-                    .then(|| view! { <span class="pxl-label text-xs">{t("rpg.crit")}</span> })}
-                  <span class="pxl-label text-xs text-gold-text">
-                    {format!("+{} XP", fb.turn.xp)}
+                  <span class=if modern { "md-label text-win-text" } else { "pxl-title text-win-text" }>
+                    {t("rpg.hit-correct")}
                   </span>
+                  {(fb.turn.damage > 1)
+                    .then(|| {
+                      view! {
+                        <span class=if modern { "md-label" } else { "pxl-label text-xs" }>
+                          {t("rpg.crit")}
+                        </span>
+                      }
+                    })}
+                  <span class=if modern {
+                    "md-mono text-xs text-gold-text"
+                  } else {
+                    "pxl-label text-xs text-gold-text"
+                  }>{format!("+{} XP", fb.turn.xp)}</span>
                   {revenge
                     .then(|| match fb.outcome {
                       Some(RecordOutcome::Mastered) => {
@@ -54,7 +65,9 @@ pub(super) fn BattleFeedback(
             } else {
               view! {
                 <div class=crate::kit::feedback_class()>
-                  <span class="pxl-title text-hp-text">{t("rpg.hit-wrong")}</span>
+                  <span class=if modern { "md-label text-hp-text" } else { "pxl-title text-hp-text" }>
+                    {t("rpg.hit-wrong")}
+                  </span>
                   <span>{t("rpg.in-bestiary")}</span>
                   {(!fb.finished)
                     .then(|| view! { <span class="text-muted-foreground">{t("rpg.requeued")}</span> })}

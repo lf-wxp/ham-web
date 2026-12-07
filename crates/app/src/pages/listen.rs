@@ -14,6 +14,7 @@ use web_sys::SpeechSynthesisUtterance;
 
 use super::print_sheet::{Source as Collection, load_items};
 use crate::components::common::{EmptyState, PageContainer, PageHeader};
+use crate::components::question_card::QuestionCard;
 use crate::data;
 use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
@@ -260,13 +261,19 @@ pub fn ListenPage() -> impl IntoView {
       .into_any();
     };
     let total = questions.with(|qs| qs.len());
-    let revealed = move || matches!(phase.get(), Some(Phase::Answer | Phase::Explain));
-    let answer = q.answer_keys.join("、");
-    let answer_keys = q.answer_keys.clone();
+    let revealed =
+      Signal::derive(move || matches!(phase.get(), Some(Phase::Answer | Phase::Explain)));
+    // 解析正文随朗读节奏：「答案」阶段只给判分标题，进入「解析」阶段才展开正文。
+    let show_body = Signal::derive(move || matches!(phase.get(), Some(Phase::Explain)));
+    let source_bank = match settings.with_untracked(|s| s.source) {
+      Source::A => Some(Bank::A),
+      Source::B => Some(Bank::B),
+      Source::C => Some(Bank::C),
+      Source::Mistakes | Source::Bookmarks => None,
+    };
     view! {
-      <div class="p-4">
-        <div class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span class="tabular-nums">{tf("common.question", &[&(i + 1).to_string(), &total.to_string(), &(t(q.kind.label())).to_string()])}</span>
+      <div class="space-y-3">
+        <div class="flex items-center justify-end text-xs text-muted-foreground">
           <span
             class=move || if phase.get().is_some() { "bg-primary/10 px-2 py-0.5 text-foreground" } else { "px-2 py-0.5" }
             aria-live="polite"
@@ -274,21 +281,21 @@ pub fn ListenPage() -> impl IntoView {
             {move || t(phase_label(phase.get()))}
           </span>
         </div>
-        <p class="whitespace-pre-line text-base leading-relaxed">{q.question.clone()}</p>
-        <ul class="mt-3 space-y-1.5 text-sm">
-          {q.options.iter().map(|o| {
-            let correct = answer_keys.contains(&o.key);
-            let key = o.key.clone();
-            view! {
-              <li class=move || if revealed() && correct { "bg-win/10 px-2 py-1 text-win-text" } else { "px-2 py-1" }>
-                <span class="font-mono">{key.clone()}</span> "　" {o.text.clone()}
-              </li>
-            }
-          }).collect_view()}
-        </ul>
-        <div class="mt-3 min-h-5 text-sm">
-          {move || revealed().then(|| view! { <span>{move || t("exam.correct-answer-prefix")} <span class="font-mono">{answer.clone()}</span></span> })}
-        </div>
+        <QuestionCard
+          index=i
+          total=total
+          question=q.clone()
+          selected=Signal::stored(Vec::<String>::new())
+          on_change=Callback::new(|_: Vec<String>| {})
+          show_answer=revealed
+          read_only=Signal::stored(true)
+          reveal_unanswered=true
+          bank=source_bank
+          explanation=Some(Signal::stored(q.explanation.clone()))
+          show_explanation=Some(show_body)
+        />
+        // 现代风的结果卡由题卡统一渲染。像素风听题从来不在页面上画解析（解析由朗读念出），
+        // 保持原样；条件也不能直接读 `phase`，否则外层闭包订阅它，每个阶段都会重建题卡。
       </div>
     }
     .into_any()

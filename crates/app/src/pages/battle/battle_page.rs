@@ -47,6 +47,8 @@ fn parse_mode(q: &ParamsMap) -> Option<Mode> {
 pub fn BattlePage() -> impl IntoView {
   set_title("rpg.battle");
   use_no_site_footer();
+  crate::kit_modern::use_page_mode("quiz");
+  let modern = crate::kit::is_modern_at_mount();
   let (version, bank) = use_bank_query();
   let query = use_query_map();
   let mode = Memo::new(move |_| query.with(parse_mode));
@@ -219,12 +221,19 @@ pub fn BattlePage() -> impl IntoView {
                 })
                 show_answer=revealed
                 read_only=revealed
+                hide_verdict=modern
+                bank=Some(bank.get_untracked())
+                explanation=Some(data::snapshot_explanation(fresh.read_only(), expl.clone()))
               />
+              // 现代风的结果卡由题卡统一渲染；像素风仍是「答错才挂旧解析卡」。
               {move || {
-                run.feedback
-                  .get()
-                  .filter(|fb| !fb.correct)
-                  .map(|_| view! { <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), expl.clone()) /> })
+                (!modern
+                  && run.feedback
+                    .get()
+                    .is_some_and(|fb| !fb.correct))
+                  .then(|| {
+                    view! { <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), expl.clone()) /> }
+                  })
               }}
             }
           })
@@ -285,7 +294,7 @@ pub fn BattlePage() -> impl IntoView {
 
   view! {
     <h1 class="sr-only">{move || t("rpg.battle")}</h1>
-    <PageContainer class="space-y-4 py-4 pb-24">
+    <PageContainer class=if modern { "space-y-3 py-6" } else { "space-y-4 py-4 pb-24" }>
       {move || match phase.get() {
         Phase::Loading => {
           // 骨架也按皮肤分叉：`md-skel` 是现代风的占位条，像素风用 `bg-inset` 硬块。

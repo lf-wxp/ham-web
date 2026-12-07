@@ -6,6 +6,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::components::common::{ExplanationCard, PageContainer, PageHeader};
+use crate::components::question_card::QuestionCard;
 use crate::data;
 use crate::i18n::{bank_class, t};
 use crate::ui::{Button, Chip, ChipGroup, Size, Variant};
@@ -15,6 +16,7 @@ use crate::util::set_title;
 #[component]
 pub fn FlashcardsPage() -> impl IntoView {
   set_title("shell.flashcards");
+  let modern = crate::kit::is_modern_at_mount();
 
   let bank = RwSignal::new(Bank::A);
   let questions = RwSignal::new(Vec::<QuestionItem>::new());
@@ -167,42 +169,52 @@ pub fn FlashcardsPage() -> impl IntoView {
             };
             let total = questions.get_untracked().len();
             view! {
-              <div on:touchstart=swipe_start on:touchend=swipe_end class=crate::kit::card_pad_class()>
-                <div class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{move || t("exam.no")} <span class="text-foreground">{current.get() + 1}</span> {" / "} {total} {move || t("exam.questions")}</span>
-                  <span>{move || t("exam.know")} <span class="text-win-text">{known.get()}</span> {move || t("exam.don-t-know")} <span class="text-hp-text">{unknown.get()}</span></span>
+              <div on:touchstart=swipe_start on:touchend=swipe_end class="space-y-3">
+                <div class="flex items-center justify-between text-xs text-muted-foreground">
+                  // 像素风卡头已经写着「第 N / M 题」；现代风卡头是 Q 读数，这里补上会话进度。
+                  {modern
+                    .then(|| {
+                      view! {
+                        <span>{move || t("exam.no")} <span class="text-foreground">{current.get() + 1}</span> {" / "} {total} {move || t("exam.questions")}</span>
+                      }
+                    })}
+                  <span class="ml-auto">{move || t("exam.know")} <span class="text-win-text">{known.get()}</span> {move || t("exam.don-t-know")} <span class="text-hp-text">{unknown.get()}</span></span>
                 </div>
-                <p class="whitespace-pre-line text-base leading-relaxed">{q.question.clone()}</p>
-
+                <QuestionCard
+                  index=current.get()
+                  total=total
+                  question=q.clone()
+                  selected=Signal::stored(Vec::<String>::new())
+                  on_change=Callback::new(|_: Vec<String>| {})
+                  show_answer=revealed
+                  read_only=Signal::stored(true)
+                  reveal_unanswered=true
+                  hide_options=true
+                  bank=Some(bank.get_untracked())
+                  explanation=Some(Signal::stored(q.explanation.clone()))
+                />
+                // 条件必须各包一层闭包：直接写 `revealed.get()` 会让外层视图闭包订阅它，
+                // 揭晓时整张题卡连同按钮一起重建（动画重放、键盘焦点丢失）。
                 {move || {
-                  if revealed.get() {
-                    view! {
-                      <div class="mt-4 space-y-1 border-t pt-3">
-                        {q.options.iter().map(|o| {
-                          let correct = q.answer_keys.contains(&o.key);
-                          view! {
-                            <div class=format!(
-                              "text-sm {}",
-                              if correct { "text-win-text" } else { "text-muted-foreground" },
-                            )>
-                              <span class="font-mono">{o.key.clone()}</span> "　" {o.text.clone()}
-                            </div>
-                          }
-                        }).collect_view()}
-                      </div>
-                      // 揭晓答案后才出现，避免提前泄题；切到下一题时整块重建，自动恢复折叠。
-                      <div class="mt-3">
-                        <ExplanationCard explanation=q.explanation.clone() />
-                      </div>
-                    }
-                    .into_any()
-                  } else {
-                    view! { <div class="mt-4 text-xs text-muted-foreground">{move || t("exam.think-of-the-answer")}</div> }
-                      .into_any()
-                  }
+                  (!revealed.get())
+                    .then(|| {
+                      view! {
+                        <p class="text-xs text-muted-foreground">{move || t("exam.think-of-the-answer")}</p>
+                      }
+                    })
                 }}
+                // 现代风的结果卡由题卡统一渲染；像素风沿用可折叠的旧解析卡。
+                {(!modern)
+                  .then(|| {
+                    let expl = q.explanation.clone();
+                    view! {
+                      {move || {
+                        revealed.get().then(|| view! { <ExplanationCard explanation=expl.clone() /> })
+                      }}
+                    }
+                  })}
 
-                <div class="mt-5 flex items-center gap-2">
+                <div class="flex items-center gap-2">
                   {move || {
                     if revealed.get() {
                       view! {

@@ -35,6 +35,8 @@ fn save_results(r: &DailyResults) {
 pub fn DailyChallengePage() -> impl IntoView {
   set_title("learning.daily-challenge");
   use_no_site_footer();
+  crate::kit_modern::use_page_mode("quiz");
+  let modern = crate::kit::is_modern_at_mount();
   let (version, bank) = use_bank_query();
   let navigate = use_navigate();
 
@@ -234,8 +236,13 @@ pub fn DailyChallengePage() -> impl IntoView {
                         show_answer=Signal::derive(|| true)
                         read_only=Signal::derive(|| true)
                         reveal_unanswered=true
+                        bank=Some(bank.get_untracked())
+                        explanation=Some(Signal::stored(q.explanation.clone()))
                       />
-                      <ExplanationCard explanation=q.explanation.clone() />
+                      {(!modern)
+                        .then(|| {
+                          view! { <ExplanationCard explanation=q.explanation.clone() /> }
+                        })}
                     </div>
                   }
                 })
@@ -330,6 +337,8 @@ pub fn DailyChallengePage() -> impl IntoView {
                   selected=selected
                   on_change=on_change
                   show_answer=Signal::derive(|| false)
+                  bank=Some(bank.get_untracked())
+                  explanation=Some(Signal::stored(q.explanation.clone()))
                 />
               }
             })

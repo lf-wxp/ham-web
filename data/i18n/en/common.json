@@ -287,7 +287,6 @@
     "one": "QSO statistics\nTotal {} record · DXCC {} · field {} · square {} · QSL confirmed {}\nBands: {}\nModes: {}",
     "other": "QSO statistics\nTotal {} records · DXCC {} · field {} · square {} · QSL confirmed {}\nBands: {}\nModes: {}"
   },
-  "common.question": "Question {} / {} · {}",
   "common.provenance-line": "Based on {}, checked {}",
   "common.questions": {
     "one": "{} question",

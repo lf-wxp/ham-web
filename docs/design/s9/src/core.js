@@ -18,7 +18,7 @@ S9.pages = [
   { id: 'mistakes', group: '学习闭环', title: '错题本 · 待排查', route: '/mistakes', sig: 'browse', note: '未来 7 天待复习柱 / 薄弱分类筛选 / 域×知识点热力 / 点图表就地筛列表' },
   { id: 'review', group: '学习闭环', title: '复习 · 闪卡与自适应', route: '/cards', sig: 'practice', note: '降噪复习 / 卡组波段键 / 翻卡 / 掌握度读数' },
   { id: 'progress', group: '学习闭环', title: '学习统计 · 值机日志', route: '/progress', sig: 'board', note: '学习读数 / 28 天瀑布 / 学习计划 / 备考信号 / 备考状态 / 覆盖率 / 薄弱项 / 成就 / DXCC' },
-  { id: 'quest', group: '学习闭环', title: '闯关 · 战斗 · 图鉴', route: '/map', sig: 'practice', note: '关卡节点图 / 干扰怪物与信号格 / 回合答题 / 干扰图鉴 / 成就墙' },
+  { id: 'quest', group: '学习闭环', title: '通联路线 · 关卡带', route: '/map', sig: 'practice', note: '关卡带 / 下一站组卷 / 信号格规则 / 关卡状态 / 路线提示 / 加载与失败态' },
   { id: 'reference', group: '内容与工具', title: '知识长文 · 法规阅读', route: '/reference', sig: 'read', note: '章节目录 / 36em 阅读版心 / 条文锚点 / 相关条款 / 依据与核对' },
   { id: 'browse', group: '内容与工具', title: '题库浏览 · 索引页', route: '/browse', sig: 'index', note: '筛选条吸附 / 左侧标尺 / 行长入位 / 空态 NO SIGNAL' },
   { id: 'tools', group: '内容与工具', title: '工具 · 计算页', route: '/tools', sig: 'tools', note: '66 项计算器四档分型 / 分组索引 / 参数列与只读结果条 / 图与参数联动 / 工作台入口' },

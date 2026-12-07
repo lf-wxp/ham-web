@@ -509,7 +509,8 @@ html[data-ui-style="modern"] .md-root [class*="bg-gold"] {
    这两页内容常在首帧后立即重建（题库加载、进度恢复），6px 的位移叠在题卡上
    就是「题目区域向上跳一下」。它们的过渡交给题卡自己的换题动画。 */
 html[data-ui-style="modern"] body[data-page-mode="practice"] .motion-page,
-html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
+html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page,
+html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   animation: none;
 }
 
@@ -763,6 +764,8 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
 
   .md-quiz-verdict {
     margin: 0;
+    /* 与上方选项行留出块距：判分文字直接贴住最后一个选项时，看起来像选项的一部分。 */
+    margin-block-start: var(--md-space-2-5);
     padding-inline-start: var(--md-space-8);
     font-size: var(--md-text-sm);
     font-weight: 540;
@@ -1313,6 +1316,45 @@ html[data-ui-style="modern"] body[data-page-mode="exam"] .motion-page {
     font-size: var(--md-text-xs);
     font-weight: 640;
     color: var(--md-gold-ink);
+  }
+
+  /* 战斗飘字（伤害 / XP）：向上 18px 后淡出。像素版的 `pxl-float-up` 不能用在现代风里
+     （字体与步进动画都属于像素语言），这里给一条同一语义的现代曲线。 */
+  .md-damage-float {
+    animation: md-damage-rise 900ms var(--md-ease-out) forwards;
+  }
+
+  @keyframes md-damage-rise {
+    0% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -18px;
+    }
+  }
+
+  /* 减弱动效：不能像别的入场动画那样 `animation: none` —— 飘字靠动画终态的 `opacity: 0` 收场，
+     取消动画它就停在可见态，一直挂到下一次命中。这里去掉位移，只留一次原地淡出。
+     规则必须写在基础规则之后（本文件晚于 08-motion.css，写在那边会被同权的基础规则盖掉）。 */
+  @media (prefers-reduced-motion: reduce) {
+    .md-damage-float {
+      animation: md-damage-fade 600ms linear forwards;
+    }
+  }
+
+  @keyframes md-damage-fade {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 
   /* 图鉴列表与统计 */

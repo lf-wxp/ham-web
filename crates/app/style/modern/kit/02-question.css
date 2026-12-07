@@ -119,6 +119,18 @@
     pointer-events: none;
   }
 
+  /* `Checkbox` / `RadioGroupItem` 自带 `.md-check` 的 16px 盒子，`:disabled` 时还会给 0.45
+     的透明度（规则在 09-page-head.css，比上面这条晚且更具体）—— 选中 / 判分后原生控件会
+     重新画成一个蓝色小方块。这里用更高优先级把整颗控件藏掉，视觉只留给 `.md-opt-key`
+     与行尾标记。 */
+  html[data-ui-style="modern"] .md-q .md-opt-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   /* ---------- 练习页头部 ---------- */
   .md-practice-head {
     display: flex;
@@ -1709,9 +1721,8 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
        现在：站点页脚（`body > footer`，在页面最底）承担让位；页脚选择器必须带
        `html[data-ui-style="modern"]`：本文件两套皮肤都会加载，像素风在 `pixel/surfaces.css`
        对同一个 `body > footer` 另有 4rem 的让位，不带门禁时这里（层序更靠后）会把它盖成 84px；
-       页脚被隐藏的答题页由下面的
-       `.md-practice` / `.md-exam` 各自承担；页脚被隐藏、dock 仍在的页面（`/daily-challenge`、`/battle`，
-       没有 `data-page-mode`）只让外壳 `[data-style-root]` 承担这一份。 */
+       页脚被隐藏的答题页（练习 / 考试 / 对战 / 每日挑战）都声明了 `data-page-mode`，
+       由页面自己承担底边留白；仍没有页面形态的隐藏页脚页面只让外壳 `[data-style-root]` 兜底。 */
     html[data-ui-style="modern"] body > footer,
     body.no-site-footer:not([data-page-mode]) [data-style-root="modern"] {
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
@@ -2212,35 +2223,64 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
 }
 
 /* ============================================================
-   练习页：设计板取值 1:1（覆写工具类与近似 token）
+   题卡：全站现代风共用一套设计板取值
    ------------------------------------------------------------
-   以下取值逐项来自设计板源码（`s9-qa`）：
-   - 题卡内距 = 设计板 `.s9-panel-body` 的 14px（`px-6` / `px-4` 工具类在
-     `@layer utilities`，components 层压不过，所以这组规则写在层外）；
+   练习、考试、对战、每日挑战、闪卡、听题、错题重练都走同一个
+   `components::question_card::QuestionCard`，因此题卡几何只在这里写一次：
+   - 卡根不叠内距；卡头 / 内文各自 14px（设计板 `.s9-panel-body`）；
    - 题干 = `.s9-question` 的 17px / 1.7 / 500；
    - 选项 = `.s9-option` 的 14px / 圆角 8px（`--r3`）。
+   `px-6` / `py-6` / `mb-[24px]` 都是工具类（utilities 层），必须写在层外才压得过。
    ============================================================ */
-html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"] {
-  padding: 14px 14px 10px;
+html[data-ui-style="modern"] .md-q {
+  padding: 0;
+  gap: 0;
+  /* 题卡与下一块（结果卡 / 反馈 / 按钮）之间的固定块距：与练习页双栏的 12px 对齐。
+     练习 / 考试在 flex / grid 里用父级 gap，卡本身归零（见下一条）。 */
+  margin-block-end: var(--md-space-3);
 }
 
-html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-content"] {
+html[data-ui-style="modern"] .md-practice .md-q,
+html[data-ui-style="modern"] .md-exam .md-q {
+  margin-block-end: 0;
+}
+
+html[data-ui-style="modern"] .md-q [data-slot="card-header"] {
+  position: relative;
+  padding: 14px 14px 10px;
+  border-bottom: 0;
+  /* CARD_HEADER 是「标题 + 动作」两行网格（`grid-rows-[auto_auto]` + gap）；设计板卡头
+     只有一行，现代风也不渲染朗读动作 —— 收成一行的同时去掉行距。 */
+  grid-template-rows: auto;
+  row-gap: 0;
+}
+
+html[data-ui-style="modern"] .md-q [data-slot="card-header"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: 0;
+  height: 1px;
+  background-color: var(--md-border);
+}
+
+html[data-ui-style="modern"] .md-q [data-slot="card-content"] {
   padding: 14px;
 }
 
-html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-content"] > div:first-child {
+html[data-ui-style="modern"] .md-q [data-slot="question-stem"] {
   font-size: 17px;
   font-weight: 500;
   line-height: 1.7;
 }
 
-html[data-ui-style="modern"] .md-practice .md-q .md-opt [data-slot="option-text"],
-html[data-ui-style="modern"] .md-practice .md-q .md-opt > label {
+html[data-ui-style="modern"] .md-q .md-opt [data-slot="option-text"],
+html[data-ui-style="modern"] .md-q .md-opt > label {
   font-size: 14px;
   line-height: 1.55;
 }
 
-html[data-ui-style="modern"] .md-practice .md-opt {
+html[data-ui-style="modern"] .md-q .md-opt {
   border-radius: var(--md-r-ctl);
 }
 
@@ -2275,36 +2315,11 @@ html[data-ui-style="modern"].dark .md-readout-chip-value {
 }
 
 /* ============================================================
-   练习页题卡：设计板 `s9-panel` + `s9-panel-body` 的间距口径
+   练习页：设计板的双栏、仪器面板与解析卡
    ------------------------------------------------------------
-   设计板题卡是「一张 14px 内距的面板」：卡根不叠内距，卡头 / 内文各自 14px；
-   卡片之间靠外层 `s9-stack` 的 12px 块距。产品 Card 组件自带 24px 卡内距、
-   24px 子块距与 24px 外边距，这里在层外整体归零，避免「24 + 14」叠成 38px。
-   分隔线按 `.s9-rule`：收在 14px 内距之内，不顶到卡片两边。
+   题卡本身的几何统一在「题卡：全站现代风共用一套设计板取值」一节，
+   这里只保留练习页自己的版式与附属面板。
    ============================================================ */
-html[data-ui-style="modern"] .md-practice .md-q {
-  padding: 0;
-  gap: 0;
-  margin-block-end: 0;
-}
-
-html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"] {
-  position: relative;
-  border-bottom: 0;
-  /* CARD_HEADER 是「标题 + 动作」两行网格（`grid-rows-[auto_auto]` + gap）；设计板卡头
-     只有一行，动作列（朗读）在练习页不渲染 —— 收成一行的同时去掉行距。 */
-  grid-template-rows: auto;
-  row-gap: 0;
-}
-
-html[data-ui-style="modern"] .md-practice .md-q [data-slot="card-header"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 14px;
-  inset-block-end: 0;
-  height: 1px;
-  background-color: var(--md-border);
-}
 
 /* 调谐台滑块的数值气泡：比通用滑块的值宽（「Q 683/683」约 60px），两端各让 36px，
    贴边时不越出面板被裁。共享的 `.md-slider .md-slider-bubble` 在 `legacy-utilities.css`
@@ -2479,51 +2494,8 @@ html[data-ui-style="modern"] .md-rig-tuner .md-rig-slider .md-slider-bubble {
   }
 }
 
-/* 题卡密度：与练习页同一组取值（设计板 `.s9-panel-body` 14px、`.s9-question` 17px、
-   `.s9-option` 14px）。写在层外是为了压过工具类的卡内距。 */
-html[data-ui-style="modern"] .md-exam .md-q {
-  padding: 0;
-  gap: 0;
-  margin-block-end: 0;
-}
-
-html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-header"] {
-  position: relative;
-  border-bottom: 0;
-  grid-template-rows: auto;
-  row-gap: 0;
-  padding: 14px 14px 10px;
-}
-
-html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-header"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 14px;
-  inset-block-end: 0;
-  height: 1px;
-  background-color: var(--md-border);
-}
-
-html[data-ui-style="modern"] .md-exam .md-q [data-slot="card-content"] {
-  padding: 14px;
-}
-
-html[data-ui-style="modern"] .md-exam .md-q [data-slot="question-stem"] {
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.7;
-}
-
-html[data-ui-style="modern"] .md-exam .md-q .md-opt [data-slot="option-text"],
-html[data-ui-style="modern"] .md-exam .md-q .md-opt > label {
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-html[data-ui-style="modern"] .md-exam .md-opt {
-  border-radius: var(--md-r-ctl);
-}
-
+/* 题卡密度统一在「题卡：全站现代风共用一套设计板取值」一节；考试页只保留自己的
+   9fr / 3fr 双栏与右侧答题卡。 */
 /* 选中后行尾的锁定提示：占据剩余宽度，键与文本的宽度不被它挤动。 */
 .md-opt-lock {
   flex: none;

@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **737** 个类，分 169 组。
+共 **738** 个类，分 169 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -18,7 +18,7 @@
 | `md-badge` | `md-badge`(4) · `md-badge-dot`(1) · `md-badge-accent`(1) · `md-badge-blue`(1) · `md-badge-green`(1) |
 | `md-bar` | `md-bar`(3) · `md-bar-actions`(5) · `md-bar-cells`(1) · `md-bar-cell`(4) · `md-bar-count`(1) · `md-bar-exam`(3) · `md-bar-fill`(1) · `md-bar-inner`(1) · `md-bar-label`(1) · `md-bar-row`(1) · `md-bar-stats`(3) · `md-bar-track`(2) |
 | `md-bars` | `md-bars`(1) |
-| `md-battle` | `md-battle-stage`(1) |
+| `md-battle` | `md-battle-stage`(1) · `md-damage-float`(1) |
 | `md-bento` | `md-bento`(6) |
 | `md-brand` | `md-brand`(2) · `md-brand-mark`(1) · `md-brand-text`(1) |
 | `md-btn` | `md-btn`(10) · `md-btn-2xs`(2) · `md-btn-accent`(7) · `md-btn-compact`(2) · `md-btn-danger`(2) · `md-btn-ghost`(2) · `md-btn-group`(6) · `md-fab`(7) · `md-btn-icon`(2) · `md-btn-lg`(2) · `md-btn-line`(2) · `md-btn-quiet`(4) · `md-btn-sm`(3) · `md-btn-text`(2) · `md-btn-wrap`(2) · `md-btn-xs`(2) |

@@ -9,10 +9,10 @@ use leptos::leptos_dom::helpers::set_interval_with_handle;
 use leptos::prelude::*;
 use leptos_router::hooks::use_query_map;
 
-use crate::cn::cn;
 use crate::components::common::{
   EmptyState, ExplanationCard, LoadMore, NoteEditor, PageContainer, PageHeader,
 };
+use crate::components::question_card::QuestionCard;
 use crate::data;
 use crate::pages::browse::PAGE;
 use crate::store;
@@ -88,21 +88,10 @@ fn mem_width(n: usize, total: usize) -> String {
   }
 }
 
-/// 选项选择态按钮。
-fn option_class(selected: bool) -> String {
-  cn(&[
-    "w-full border px-3 py-2 text-left text-sm transition-colors",
-    if selected {
-      "border-primary bg-primary/10 text-foreground"
-    } else {
-      "hover:bg-accent"
-    },
-  ])
-}
-
 #[component]
 pub fn MistakesPage() -> impl IntoView {
   set_title("shell.mistakes");
+  let modern = crate::kit::is_modern_at_mount();
   // 题目卡与分类浏览、收藏集共用 `QuestionRow`，它渲染 `crates/core` 的中文原文（`kt_tracked`），
   // 译文词典要自己挂一次拉取，否则以英文 / 西语直接打开本页时标签停在中文。
   data::use_knowledge_i18n();
@@ -358,23 +347,6 @@ pub fn MistakesPage() -> impl IntoView {
     start_due();
   }
 
-  let toggle = move |key: String| {
-    let Some(m) = session.with_untracked(|s| s.get(current.get_untracked()).cloned()) else {
-      return;
-    };
-    if m.question.is_multiple() {
-      selected.update(|s| {
-        if let Some(pos) = s.iter().position(|k| *k == key) {
-          s.remove(pos);
-        } else {
-          s.push(key);
-        }
-      });
-    } else {
-      selected.set(vec![key]);
-    }
-  };
-
   let submit = move || {
     let Some(m) = session.with_untracked(|s| s.get(current.get_untracked()).cloned()) else {
       return;
@@ -462,45 +434,60 @@ pub fn MistakesPage() -> impl IntoView {
       };
       let total = session.with_untracked(Vec::len);
       let q = m.question.clone();
+      let expl = data::snapshot_explanation(fresh.read_only(), q.clone());
+      // 错题记录记着它是在哪些题库里答错的；筛某个题库时以筛选为准，
+      // 否则取记录里的第一个，让卡头与练习 / 对战一样带「A 类 · 题型」。
+      let card_bank = bank
+        .get_untracked()
+        .or_else(|| m.banks.iter().next().copied());
       view! {
-              <div class=crate::kit::card_pad_class()>
-                <div class="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{move || tf("exam.question", &[&(current.get() + 1).to_string(), &total.to_string()])}</span>
-                  <span>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs text-muted-foreground">
+                  // 像素风卡头已经写着「第 N / M 题」；现代风卡头是 Q 读数，这里补上会话进度。
+                  {modern
+                    .then(|| {
+                      view! {
+                        <span>{move || tf("exam.question", &[&(current.get() + 1).to_string(), &total.to_string()])}</span>
+                      }
+                    })}
+                  <span class="ml-auto">
                     {move || t("learning.know")} <span class="text-win-text">{card_known.get()}</span>
                     " · " {move || t("learning.don-t-know")} <span class="text-hp-text">{card_unknown.get()}</span>
                   </span>
                 </div>
-                <p class="whitespace-pre-line text-base leading-relaxed">{q.question.clone()}</p>
-                {q.image().map(|src| view! { <img src=src.to_owned() alt=move || t("exam.question-image") class="max-h-64 border" /> })}
+                <QuestionCard
+                  index=current.get()
+                  total=total
+                  question=q.clone()
+                  selected=Signal::stored(Vec::<String>::new())
+                  on_change=Callback::new(|_: Vec<String>| {})
+                  show_answer=card_revealed
+                  read_only=Signal::stored(true)
+                  reveal_unanswered=true
+                  hide_options=true
+                  bank=card_bank
+                  explanation=Some(expl)
+                />
+                // 条件各包一层闭包：直接读 `card_revealed.get()` 会让会话视图闭包订阅它，
+                // 揭晓时整张题卡连同按钮一起重建（动画重放、键盘焦点丢失）。
                 {move || {
-                  if card_revealed.get() {
-                    view! {
-                      <div class="mt-4 space-y-1 border-t pt-3">
-                        {q.options.iter().map(|o| {
-                          let correct = q.answer_keys.contains(&o.key);
-                          view! {
-                            <div class=format!(
-                              "text-sm {}",
-                              if correct { "text-win-text" } else { "text-muted-foreground" },
-                            )>
-                              <span class="font-mono">{o.key.clone()}</span> "　" {o.text.clone()}
-                            </div>
-                          }
-                        }).collect_view()}
-                      </div>
-                      // 揭晓答案后才出现，避免提前泄题；切到下一张卡时整块重建，自动恢复折叠。
-                      <div class="mt-3">
-                        <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), q.clone()) />
-                      </div>
-                    }
-                    .into_any()
-                  } else {
-                    view! { <div class="mt-4 text-xs text-muted-foreground">{move || t("learning.think-of-the-answer")}</div> }
-                      .into_any()
-                  }
+                  (!card_revealed.get())
+                    .then(|| {
+                      view! {
+                        <p class="text-xs text-muted-foreground">{move || t("learning.think-of-the-answer")}</p>
+                      }
+                    })
                 }}
-                <div class="mt-5 flex items-center gap-2">
+                // 现代风的结果卡由题卡统一渲染；像素风沿用可折叠的旧解析卡。
+                {(!modern)
+                  .then(|| {
+                    view! {
+                      {move || {
+                        card_revealed.get().then(|| view! { <ExplanationCard explanation=expl /> })
+                      }}
+                    }
+                  })}
+                <div class="flex items-center gap-2">
                   {move || {
                     if card_revealed.get() {
                       view! {
@@ -561,36 +548,36 @@ pub fn MistakesPage() -> impl IntoView {
       // 笔记以 stable_id 为键，与练习 / 收藏页共用同一份数据。
       let m_note = m.question.clone();
       let note_id = Signal::derive(move || m_note.stable_id().unwrap_or_default());
+      let shown = Signal::derive(move || feedback.get().is_some());
+      let card_bank = bank
+        .get_untracked()
+        .or_else(|| m.banks.iter().next().copied());
       view! {
-              <div class=crate::kit::card_class_with("space-y-4 p-4")>
+              <div class="space-y-3">
                 <div class="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{move || tf("exam.question", &[&(current.get() + 1).to_string(), &total.to_string()])}</span>
-                  <span>
+                  // 像素风卡头已经写着「第 N / M 题」；现代风卡头是 Q 读数，这里补上会话进度。
+                  {modern
+                    .then(|| {
+                      view! {
+                        <span>{move || tf("exam.question", &[&(current.get() + 1).to_string(), &total.to_string()])}</span>
+                      }
+                    })}
+                  <span class="ml-auto">
                     {move || t("exam.correct-label")} <span class="text-win-text">{correct.get()}</span>
                     "　" {move || t("exam.wrong-label")} <span class="text-hp-text">{wrong.get()}</span>
                   </span>
                 </div>
-                <p class="whitespace-pre-line text-sm leading-snug">{m.question.question.clone()}</p>
-                {m.question.image().map(|src| view! { <img src=src.to_owned() alt=move || t("exam.question-image") class="max-h-64 border" /> })}
-                <div class="space-y-2">
-                  {m.question.options.iter().map(|o| {
-                    let key = o.key.clone();
-                    let class_key = key.clone();
-                    let pressed_key = key.clone();
-                    let text = o.text.clone();
-                    view! {
-                      <button
-                        type="button"
-                        aria-pressed=move || selected.get().contains(&pressed_key).to_string()
-                        disabled=move || feedback.get().is_some()
-                        on:click=move |_| toggle(key.clone())
-                        class=move || option_class(selected.get().contains(&class_key))
-                      >
-                        <span class="font-mono">{o.key.clone()}</span> "　" {text}
-                      </button>
-                    }
-                  }).collect_view()}
-                </div>
+                <QuestionCard
+                  index=current.get()
+                  total=total
+                  question=m.question.clone()
+                  selected=selected
+                  on_change=Callback::new(move |a: Vec<String>| selected.set(a))
+                  show_answer=shown
+                  read_only=shown
+                  bank=card_bank
+                  explanation=Some(data::snapshot_explanation(fresh.read_only(), m.question.clone()))
+                />
                 <div class="flex items-center gap-2">
                   <Button
                     variant=Variant::Default
@@ -665,7 +652,17 @@ pub fn MistakesPage() -> impl IntoView {
                     })
                   }}
                 </div>
-                {move || feedback.get().is_some().then(|| view! { <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), expl.clone()) /> })}
+                // 现代风的结果卡由题卡统一渲染；像素风沿用可折叠的旧解析卡。
+                // 条件包一层闭包，理由同上：别让会话视图闭包订阅 `feedback`。
+                {(!modern)
+                  .then(|| {
+                    let explanation = data::snapshot_explanation(fresh.read_only(), expl.clone());
+                    view! {
+                      {move || {
+                        shown.get().then(|| view! { <ExplanationCard explanation=explanation /> })
+                      }}
+                    }
+                  })}
                 // 答完看到解析后正好是记笔记的时机：把易错点写下来，下次复习时一起出现。
                 {move || {
                   feedback.get().is_some().then(|| {
