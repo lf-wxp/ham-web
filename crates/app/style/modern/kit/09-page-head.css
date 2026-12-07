@@ -1447,247 +1447,185 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
 @layer components {
   /* ============================================================
-     闯关地图：一条竖向「航线」+ 关卡节点
+     通联路线：关卡带 + 下一站 / 读数面板
      ------------------------------------------------------------
-     原来是一串像素牌子（旗帜 / 金币 / 锁 + 点阵星星）。现代风改成：
-       · 每个节点一枚圆形记号（未解锁=盾、可挑战=播放、已通关=勾）；
-       · 左侧竖线把节点串成一条路线，视线自然往下走；
-       · 星级用金色线性星，不再贴图。
+     关卡带是一横行「按顺序解锁」的站牌（设计板 `.s9-flow`）：
+       · 五列；<900 两列；箭头画在列间距里，行尾不画；
+       · 当前站行动色描边，未解锁站虚线置灰（原生 disabled）；
+       · 站牌第三行是「题量 · 信号格」，信号格由 `.md-sigbars` 画。
+     右栏的关卡状态 / 路线提示是纯读数面板，复用 `SectionCard` 的卡头。
      ============================================================ */
-  .md-map-summary {
-    margin: 0 0 14px;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-sm);
-    color: var(--md-fg-muted);
-  }
-
-  .md-stage-list {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-2-5);
+  .md-stage-flow {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--md-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* 路线：从第一个节点圆心连到最后一个 */
-  .md-stage-list::before {
-    content: "";
-    position: absolute;
-    inset-block: 26px;
-    inset-inline-start: 16px;
-    width: 1px;
-    background: linear-gradient(
-      180deg,
-      var(--md-border),
-      var(--md-border) 60%,
-      transparent
-    );
-  }
-
-  .md-stage-item {
-    position: relative;
-    padding-inline-start: 50px;
-    list-style: none;
-  }
-
-  .md-stage-mark {
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 50%;
-    display: grid;
-    place-items: center;
-    width: 33px;
-    height: 33px;
-    margin-block-start: -16.5px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface);
-    color: var(--md-fg-muted);
-  }
-
-  .md-stage-mark svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .md-stage-mark[data-state="open"] {
-    border-color: var(--md-orange);
-    background-color: color-mix(in srgb, var(--md-orange) 16%, var(--md-surface));
-    color: var(--md-orange);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-orange) 10%, transparent);
-  }
-
-  .md-stage-mark[data-state="cleared"] {
-    border-color: color-mix(in srgb, var(--md-green) 55%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-green) 14%, var(--md-surface));
-    color: var(--md-green);
-  }
-
-  .md-stage-mark[data-state="locked"] {
-    border-style: dashed;
-    background-color: transparent;
-  }
-
-  .md-stage {
+  .md-stage-flow > li {
     display: flex;
-    align-items: center;
-    gap: var(--md-space-3-5);
-    padding: var(--md-space-3-5) var(--md-space-4);
+    min-width: 0;
+  }
+
+  .md-stage-flow-step {
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-3);
+    /* 右缘多留一条给箭头：箭头占右侧约 4–14px，12px 的内距会让西语的长状态文案压到它。 */
+    padding-inline-end: var(--md-space-5);
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
+    border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
     color: var(--md-fg);
+    font: inherit;
+    text-align: start;
     text-decoration: none;
     transition:
       border-color var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur-fast) var(--md-ease),
       background-color var(--md-dur-fast) var(--md-ease);
   }
 
-  /* hover 只换描边与底色，**不做位移**：卡片一移动，路线上的圆形记号就与它脱开，
-     看起来像「图标自己在跑」。 */
-  a.md-stage:hover {
+  /* 指向下一站的箭头画在站牌的右侧内距里（不画出卡片边界）：
+     画到列间距里的写法会让每张卡片的 `scrollWidth` 比 `clientWidth` 多 12px，
+     被布局审计判成「文本裁剪」。行尾不画（每行第 5 个，以及整组最后一个）。 */
+  .md-stage-flow-step::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--md-space-1);
+    inset-block-start: 50%;
+    width: 7px;
+    height: 7px;
+    border-block-start: 1.5px solid var(--md-accent);
+    border-inline-end: 1.5px solid var(--md-accent);
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .md-stage-flow > li:last-child .md-stage-flow-step::after {
+    content: none;
+  }
+
+  @media (width >= 900px) {
+    .md-stage-flow > li:nth-child(5n) .md-stage-flow-step::after {
+      content: none;
+    }
+  }
+
+  @media (width < 900px) {
+    .md-stage-flow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-stage-flow > li:nth-child(2n) .md-stage-flow-step::after {
+      content: none;
+    }
+  }
+
+  .md-stage-flow-step[data-state="open"] {
+    border-color: var(--md-accent);
+    background-color: color-mix(in srgb, var(--md-accent) 6%, var(--md-surface));
+  }
+
+  a.md-stage-flow-step:hover {
     border-color: var(--md-border-strong);
     background-color: color-mix(in srgb, var(--md-surface-2) 70%, var(--md-surface));
-    box-shadow: var(--md-shadow-1);
   }
 
-  a.md-stage[data-state="open"]:hover {
-    border-color: var(--md-orange);
-    background-color: color-mix(in srgb, var(--md-orange) 10%, var(--md-surface));
+  a.md-stage-flow-step[data-state="open"]:hover {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
   }
 
-  .md-stage[data-state="open"] {
-    border-color: color-mix(in srgb, var(--md-orange) 42%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-orange) 6%, var(--md-surface));
-  }
-
-  .md-stage[data-state="locked"] {
+  button.md-stage-flow-step:disabled {
     border-style: dashed;
-    background-color: transparent;
+    color: var(--md-fg-muted);
+    cursor: default;
     opacity: 0.72;
   }
 
-  .md-stage-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-0-5);
-    min-width: 0;
-    flex: 1;
-  }
-
-  .md-stage-num {
+  .md-stage-flow-label {
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--md-fg-muted);
-  }
-
-  /* 关卡名是这页的主标识：右侧让位给星星 / 锁之后只剩 116–186px，单行 ellipsis 会把
-     「无线电法规与…」「Radio regulations and …」截掉（英文 390 宽 8 处、西语 9 处）。
-     允许折到三行（西语最长的「Fundamentos de electrónica y electricidad」在 390 下要 3 行），
-     仍有上限：再长才用省略号。 */
-  .md-stage-name {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    font-size: var(--md-text-base);
-    font-weight: 560;
-    line-height: 1.3;
     overflow-wrap: anywhere;
   }
 
-  .md-stage-meta {
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
+  .md-stage-flow-state {
+    font-size: var(--md-text-sm);
+    line-height: 1.3;
   }
 
-  .md-stage-lock {
-    flex-shrink: 0;
-    padding: var(--md-space-0-5) var(--md-space-2-5);
-    border: 1px dashed var(--md-border-strong);
-    border-radius: var(--md-r-pill);
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-stage-stars {
-    display: flex;
-    align-items: center;
-    gap: var(--md-space-0-5);
-    flex-shrink: 0;
-  }
-
-  /* 「下一个任务」：整张地图唯一的高亮块 */
-  .md-next-quest {
-    position: relative;
+  .md-stage-flow-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 18px;
-    padding: 20px 22px;
-    margin-block-end: 18px;
-    border: 1px solid color-mix(in srgb, var(--md-orange) 32%, var(--md-border));
-    border-radius: var(--md-r-lg);
-    background:
-      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--md-orange) 14%, transparent), transparent 58%),
-      var(--md-surface);
-    overflow: hidden;
+    gap: var(--md-space-1);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
   }
 
-  .md-next-quest::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 2px;
-    background: linear-gradient(180deg, var(--md-orange), var(--md-violet));
-  }
-
-  .md-next-quest-body {
+  /* 「下一站」面板：怪物插画 + 站名 / 标签 / 描述 + 规则线 + 动作。 */
+  .md-next-panel {
     display: flex;
     flex-direction: column;
-    gap: var(--md-space-1);
+    gap: var(--md-space-2-5);
+  }
+
+  .md-next-panel-main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-next-panel-body {
+    display: flex;
     min-width: 0;
-    flex: 1 1 260px;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
   }
 
-  .md-next-quest-label {
-    margin: 0;
-    font-size: var(--md-text-xs);
-    letter-spacing: 0.04em;
-    color: var(--md-fg-muted);
+  .md-next-panel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
   }
 
-  .md-next-quest-title {
+  .md-next-panel-title {
     margin: 0;
     font-family: var(--md-font-display);
-    font-size: var(--md-text-lg);
+    font-size: var(--md-text-md);
     font-weight: 680;
-    letter-spacing: 0;
+    line-height: 1.3;
   }
 
-  .md-next-quest-desc {
-    margin: 0;
-    font-size: var(--md-text-sm);
-    line-height: 1.6;
-    color: var(--md-fg-muted);
-  }
-
-  .md-next-quest-meta {
-    margin: 0;
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-next-quest-actions {
+  .md-next-panel-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--md-space-2-5);
-    flex-shrink: 0;
+  }
+
+  .md-next-cleared {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-3-5);
+  }
+
+  /* 路线提示的判定文案：同一个 `md-label` 字形，但允许换行、靠右收口。 */
+  .md-route-verdict {
+    max-inline-size: 62%;
+    text-align: end;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
   }
 }
 

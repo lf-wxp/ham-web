@@ -1,4 +1,7 @@
-//! 通联路线顶部的「下一站」：推荐接下来该通联哪一站（像素风画成那一站的干扰频谱）。
+//! 通联路线顶部的「下一站」（像素风）：推荐接下来该通联哪一站。
+//!
+//! 现代风把这个块收进左栏的 `md-next-panel`（见 `next_panel.rs`），并改用矢量怪物插画；
+//! 这里保留像素风的干扰频谱与精灵。
 
 use ham_web_core::Bank;
 use ham_web_core::rig_panel::qrm_kind;
@@ -9,7 +12,6 @@ use crate::components::radio::{QrmSignature, qrm_name};
 use crate::i18n::{t, tp};
 use crate::icons::PixelSprite;
 use crate::pages::bank_href;
-use crate::rpg::monster_sprite;
 use crate::ui::{ButtonLink, Size, Variant};
 use crate::util::encode_uri_component;
 
@@ -32,30 +34,6 @@ pub(super) fn NextQuest(
         bank_href("/practice", version.as_deref(), bank),
         encode_uri_component(stage.key)
       );
-      if crate::kit::is_modern_at_mount() {
-        return view! {
-          <section class="md-next-quest" aria-labelledby="next-quest-title">
-            <crate::kit_modern::ModernMonster sprite=monster_sprite(stage.key) size=72 />
-            <div class="md-next-quest-body">
-              <p class="md-next-quest-label">{move || t("rpg.next-quest")}</p>
-              <h2 id="next-quest-title" class="md-next-quest-title">{move || t(stage.name)}</h2>
-              <p class="md-next-quest-desc">{move || t(stage.desc)}</p>
-              <p class="md-next-quest-meta">
-                {move || tp("rpg.stage-questions", stage.count, &[&stage.count.to_string()])}
-              </p>
-            </div>
-            <div class="md-next-quest-actions">
-              <ButtonLink variant=Variant::Default href=battle.clone()>
-                {move || t("rpg.start-battle")}
-              </ButtonLink>
-              <ButtonLink variant=Variant::Ghost href=practice.clone()>
-                {move || t("rpg.practice-stage")}
-              </ButtonLink>
-            </div>
-          </section>
-        }
-        .into_any();
-      }
       view! {
         <section class="pxl-window flex flex-wrap items-center gap-4 p-4" aria-labelledby="next-quest-title">
           // 这一站的干扰信号（每个分类一种真实干扰现象）；名字写在屏幕下沿，颜色不是唯一通道。
@@ -89,30 +67,6 @@ pub(super) fn NextQuest(
     }
     None => {
       let exam = bank_href("/exam", version.as_deref(), bank);
-      if crate::kit::is_modern_at_mount() {
-        return view! {
-          <section class="md-next-quest" aria-labelledby="next-quest-title">
-            <crate::kit_modern::ModernEmblem
-              icon=crate::kit_modern::MIcon::Trophy
-              tone=crate::kit_modern::EmblemTone::Gold
-              size=72
-              locked=Signal::derive(|| false)
-            />
-            <div class="md-next-quest-body">
-              <h2 id="next-quest-title" class="md-next-quest-title">
-                {move || t("rpg.all-cleared")}
-              </h2>
-              <p class="md-next-quest-desc">{move || t("rpg.all-cleared-hint")}</p>
-            </div>
-            <div class="md-next-quest-actions">
-              <ButtonLink variant=Variant::Default href=exam.clone()>
-                {move || t("rpg.to-boss")}
-              </ButtonLink>
-            </div>
-          </section>
-        }
-        .into_any();
-      }
       view! {
         <section class="pxl-window flex flex-wrap items-center gap-4 p-4" aria-labelledby="next-quest-title">
           <PixelSprite name="boss" scale=6 class="pxl-bob" />

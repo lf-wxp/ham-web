@@ -1160,20 +1160,21 @@ test("现代风知识卡片：评级后分布移动、焦点回到卡面、可�
 test.describe("手机宽度版式回归", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  // 关卡名是 `/map` 的主标识，单行 ellipsis 把「Radio regulations and …」截掉。
+  // 关卡带上的站名是 `/map` 的主标识，窄屏下不能被截成「Radio regulations and …」。
   for (const [locale, label] of [["en", "英文"], ["es", "西语"]] as const) {
     test(`通联路线：${label}关卡名不被截断`, async ({ page }) => {
       await seed(page, "modern");
       await page.addInitScript((l) => localStorage.setItem("locale", l), locale);
       await page.goto("/map");
-      await expect(page.locator(".md-stage-name").first()).toBeVisible();
+      await expect(page.locator(".md-stage-flow-label").first()).toBeVisible();
       await settleFrames(page);
       const r = await page.evaluate(() => {
-        const names = Array.from(document.querySelectorAll<HTMLElement>(".md-stage-name"));
+        const names = Array.from(document.querySelectorAll<HTMLElement>(".md-stage-flow-label"));
         return {
           total: names.length,
-          // 两个方向都要量：旧版式是单行 `text-overflow: ellipsis`（水平溢出，`scrollHeight` 不变），
-          // 新版式是多行 `line-clamp`（垂直溢出）。只量一个方向，退回另一种写法时用例照样绿。
+          // 两个方向都要量：站名既可能被单行 `text-overflow: ellipsis` 截掉（水平溢出，
+          // `scrollHeight` 不变），也可能被 `line-clamp` 截掉（垂直溢出）。
+          // 只量一个方向，换成另一种写法时用例照样绿。
           cut: names
             .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
             .map((e) => e.textContent),
@@ -1528,7 +1529,7 @@ test.describe("现代风：自绘窗口滚动条", () => {
 test("现代风：地图的下一关与战斗舞台都画矢量怪物（不是纹章、不是点阵）", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/map");
-  const next = page.locator(".md-next-quest .md-mon");
+  const next = page.locator(".md-next-panel .md-mon");
   await expect(next).toHaveCount(1);
   await expect(next).toHaveAttribute("data-kind", /^(static|swr|noise|spur|fade)$/);
   await expect(next.locator("svg.md-mon-svg")).toHaveCount(1);

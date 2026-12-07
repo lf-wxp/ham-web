@@ -2296,6 +2296,82 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
 }
 
 /* ============================================================
+   三格信号条（设计板关卡带里的 `▮▮▯`）
+   ------------------------------------------------------------
+   三根递增的圆角竖条：点亮格取成功绿，未点亮取强描边灰。
+   条本身是装饰（`aria-hidden`），格数由组件旁边的读屏文本承担 ——
+   与像素风 `components::radio::SignalBars` 是两套 DOM。
+   ============================================================ */
+@layer components {
+  .md-sigbars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+
+  /* 空槽用 1px 内描边（对应设计板的 `▯`），点亮格才是实心绿：
+     只有「形状 + 颜色」两重通道时，1 格与 3 格的差别在 12px 行里也读得出来。 */
+  .md-sigbar {
+    width: 4px;
+    border-radius: var(--md-r-xs);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--md-border-strong);
+  }
+
+  .md-sigbar:nth-child(1) {
+    height: 6px;
+  }
+
+  .md-sigbar:nth-child(2) {
+    height: 10px;
+  }
+
+  .md-sigbar:nth-child(3) {
+    height: 14px;
+  }
+
+  .md-sigbar[data-lit] {
+    background-color: var(--md-green);
+    box-shadow: none;
+  }
+}
+
+/* ============================================================
+   紧凑数据读数（设计板 `.s9-ds-readout`）
+   ------------------------------------------------------------
+   面板里并排的一组「名称 + 等宽数值 + 单位」：左侧 2px 行动色规则线
+   是「这是读数、不是可编辑控件」的记号。与 `.md-readout`（单行结果条）
+   同一套语言，但多了名称与单位两段，供三五个计数成排摆放。
+   ============================================================ */
+@layer components {
+  .md-data-readout {
+    display: flex;
+    flex: 1 1 5.5rem;
+    /* 允许在「名称 / 数值 / 单位」之间换行：西语的「Barras」+「/ 30」在 320px 的
+       三列读数里放不进一行，`nowrap` 会把整段顶出卡片。 */
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-2-5);
+    border-inline-start: 2px solid var(--md-accent-line);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-data-readout-value {
+    font-size: var(--md-text-md);
+    line-height: 1.2;
+    color: var(--md-fg);
+  }
+}
+
+/* ============================================================
    分布行与分布柱图（设计板 browse / mistakes 板落地）
    ------------------------------------------------------------
    「名称 + 度量条 + 计数」的分布行（题库浏览的分类分布、错题本的薄弱分类）

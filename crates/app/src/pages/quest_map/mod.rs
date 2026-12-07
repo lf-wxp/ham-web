@@ -5,8 +5,15 @@
 //!
 //! 目录名不叫 `map`：`pages/map/` 已经是世界地图（灰线 / DXCC）共用的绘制模块。
 
+mod model;
+mod modern_page;
+mod next_panel;
 mod next_quest;
+mod pixel_page;
 mod quest_map_page;
+mod route_panel;
+mod save_panel;
 mod stage_node;
+mod stars_panel;
 
 pub use quest_map_page::QuestMapPage;

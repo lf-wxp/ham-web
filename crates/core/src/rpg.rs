@@ -325,10 +325,13 @@ pub struct StageStars {
   pub best: BTreeMap<String, u8>,
 }
 
+/// 每一关最多几格信号（满电通关）。
+pub const MAX_STARS_PER_STAGE: u8 = 3;
+
 impl StageStars {
   /// 记录一次通关；只保留历史最佳，返回是否刷新了纪录（含首次通关）。
   pub fn record(&mut self, stage: &str, stars: u8) -> bool {
-    let stars = stars.min(3);
+    let stars = stars.min(MAX_STARS_PER_STAGE);
     if stars == 0 {
       return false;
     }
@@ -341,16 +344,26 @@ impl StageStars {
     }
   }
 
-  /// 关卡星级（0 = 未通关）。
+  /// 关卡星级（0 = 未通关）。读出时封顶：`record` 写入时就会封顶，
+  /// 但备份导入 / 手改存档可能带进 > 3 的值，不能让页面画出「9 / 3 格信号」。
   #[must_use]
   pub fn stars(&self, stage: &str) -> u8 {
-    self.best.get(stage).copied().unwrap_or(0)
+    self
+      .best
+      .get(stage)
+      .copied()
+      .unwrap_or(0)
+      .min(MAX_STARS_PER_STAGE)
   }
 
-  /// 总星数。
+  /// 总星数（每关同样封顶）。
   #[must_use]
   pub fn total(&self) -> u32 {
-    self.best.values().map(|s| u32::from(*s)).sum()
+    self
+      .best
+      .values()
+      .map(|s| u32::from((*s).min(MAX_STARS_PER_STAGE)))
+      .sum()
   }
 }
 
@@ -393,6 +406,68 @@ pub fn stage_states(order: &[String], stars: &StageStars) -> Vec<StageState> {
       state
     })
     .collect()
+}
+
+/// 整条路线的进度读数：地图页头标签、关卡状态面板和进度条共用这一份口径，
+/// 页面只渲染，不在视图里各自再算一遍（三处各写 `total * 3` 时改一处漏两处）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RouteSummary {
+  /// 站点总数。
+  pub total: usize,
+  /// 已通关站数。
+  pub cleared: usize,
+  /// 已拿到的信号格总数。
+  pub stars: u32,
+  /// 当前可挑战的站（第一个 [`StageState::Open`]）的下标；全部通关或没有站时为 `None`。
+  pub next: Option<usize>,
+}
+
+impl RouteSummary {
+  /// 由 [`stage_states`] 的结果汇总。
+  #[must_use]
+  pub fn of(states: &[StageState]) -> Self {
+    let mut summary = Self {
+      total: states.len(),
+      cleared: 0,
+      stars: 0,
+      next: None,
+    };
+    for (i, state) in states.iter().enumerate() {
+      match state {
+        StageState::Cleared(n) => {
+          summary.cleared += 1;
+          // 与 `StageStars::record` 同一个上限：备份导入的脏数据（星数 > 3）不能把总数撑出满分。
+          summary.stars += u32::from((*n).min(MAX_STARS_PER_STAGE));
+        }
+        StageState::Open if summary.next.is_none() => summary.next = Some(i),
+        _ => {}
+      }
+    }
+    summary
+  }
+
+  /// 信号格满分（每站 [`MAX_STARS_PER_STAGE`] 格）。
+  #[must_use]
+  pub fn star_total(&self) -> u32 {
+    let total = u32::try_from(self.total).unwrap_or(u32::MAX);
+    total.saturating_mul(u32::from(MAX_STARS_PER_STAGE))
+  }
+
+  /// 路线完成度（0–100，向下取整）；没有站时为 0，不做除零。
+  #[must_use]
+  pub fn percent(&self) -> u8 {
+    if self.total == 0 {
+      return 0;
+    }
+    // `cleared <= total` 时商 ≤ 100；脏数据超出时按 100 封顶，进度条不会画出头。
+    u8::try_from(self.cleared.saturating_mul(100) / self.total).map_or(100, |p| p.min(100))
+  }
+
+  /// 是否整条路线都通关了（至少有一站才算）。
+  #[must_use]
+  pub fn all_cleared(&self) -> bool {
+    self.total > 0 && self.cleared == self.total
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -940,6 +1015,81 @@ mod tests {
       vec![Cleared(1), Open, Cleared(3), Open]
     );
     let _ = Locked;
+  }
+
+  #[test]
+  fn route_summary_of_no_stages_is_all_zero_and_never_divides_by_zero() {
+    let s = RouteSummary::of(&[]);
+    assert_eq!((s.total, s.cleared, s.stars, s.next), (0, 0, 0, None));
+    assert_eq!((s.star_total(), s.percent()), (0, 0));
+    assert!(!s.all_cleared(), "空路线不算「全部通关」");
+  }
+
+  #[test]
+  fn route_summary_counts_cleared_stars_and_points_at_the_first_open_stage() {
+    use StageState::{Cleared, Locked, Open};
+    let s = RouteSummary::of(&[Cleared(3), Cleared(1), Open, Locked]);
+    assert_eq!((s.total, s.cleared, s.stars), (4, 2, 4));
+    assert_eq!(s.next, Some(2));
+    assert_eq!(s.star_total(), 12);
+    assert_eq!(s.percent(), 50);
+    assert!(!s.all_cleared());
+  }
+
+  #[test]
+  fn route_summary_next_is_the_first_open_even_when_data_skips_ahead() {
+    // 备份导入的异常数据：C 有星但 B 没有（见 `skipping_ahead_does_not_unlock_the_gap`），
+    // 推荐的下一站仍是第一个可挑战的 B，而不是后面那个 Open 的 D。
+    use StageState::{Cleared, Open};
+    let s = RouteSummary::of(&[Cleared(1), Open, Cleared(3), Open]);
+    assert_eq!(s.next, Some(1));
+  }
+
+  #[test]
+  fn route_summary_when_everything_is_cleared_has_no_next_and_full_progress() {
+    use StageState::Cleared;
+    let s = RouteSummary::of(&[Cleared(3), Cleared(2), Cleared(1)]);
+    assert_eq!(s.next, None);
+    assert_eq!((s.percent(), s.stars, s.star_total()), (100, 6, 9));
+    assert!(s.all_cleared());
+  }
+
+  #[test]
+  fn route_summary_percent_rounds_down_and_all_locked_is_zero() {
+    use StageState::{Cleared, Locked, Open};
+    // 1 / 3 = 33.3…：向下取整，进度条不会提前画满。
+    assert_eq!(RouteSummary::of(&[Cleared(1), Open, Locked]).percent(), 33);
+    // 正常数据里不会出现，但整组都锁时也不该出下一站或进度。
+    let s = RouteSummary::of(&[Locked, Locked]);
+    assert_eq!((s.cleared, s.stars, s.next, s.percent()), (0, 0, None, 0));
+  }
+
+  #[test]
+  fn stage_stars_read_back_capped_when_the_save_holds_a_dirty_value() {
+    // 手改 / 导入的存档里星数可以是任意 u8；读出与求和都要封顶。
+    let mut s = StageStars::default();
+    s.best.insert("A:a".into(), 9);
+    s.best.insert("A:b".into(), 2);
+    assert_eq!(s.stars("A:a"), MAX_STARS_PER_STAGE);
+    assert_eq!(s.total(), u32::from(MAX_STARS_PER_STAGE) + 2);
+    let order = ["A:a".to_string(), "A:b".to_string()];
+    assert_eq!(
+      stage_states(&order, &s),
+      vec![
+        StageState::Cleared(MAX_STARS_PER_STAGE),
+        StageState::Cleared(2)
+      ],
+      "地图上的格数也是封顶后的"
+    );
+  }
+
+  #[test]
+  fn route_summary_caps_dirty_star_counts_like_record_does() {
+    use StageState::Cleared;
+    // 星数 > 3 只可能来自手改的备份；总数不能超过 `star_total`。
+    let s = RouteSummary::of(&[Cleared(9), Cleared(3)]);
+    assert_eq!(s.stars, 2 * u32::from(MAX_STARS_PER_STAGE));
+    assert!(s.stars <= s.star_total());
   }
 
   #[test]
