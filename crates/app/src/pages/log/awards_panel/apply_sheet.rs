@@ -1,43 +1,25 @@
 //! DXCC 申请记录表：每个实体一条代表通联，可导出 CSV 作核对清单。
+//!
+//! 这是**像素风**的折叠外壳：标题行是整宽的纯文本按钮。表格正文见
+//! [`super::apply_body::DxccApplyBody`]，现代风的奖状面板直接在脚注行里画触发器。
 
-use ham_web_core::award_apply::{ApplyRow, ApplyVia, to_csv};
+use ham_web_core::award_apply::ApplyRow;
 use leptos::prelude::*;
 
-use crate::components::common::EmptyState;
-use crate::i18n::{localized_name, t, tp};
-use crate::ui::{
-  Button, Size, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Variant,
-};
-use crate::util::download_text;
+use crate::i18n::tp;
+use crate::ui::{Button, Size, Variant};
 
-fn via_key(via: ApplyVia) -> &'static str {
-  match via {
-    ApplyVia::None => "log.via-none",
-    ApplyVia::Card => "log.via-card",
-    ApplyVia::Lotw => "log.via-lotw",
-    ApplyVia::Eqsl => "log.via-eqsl",
-    ApplyVia::Qrz => "log.via-qrz",
-  }
-}
+use super::apply_body::DxccApplyBody;
 
 #[component]
-pub(super) fn DxccApplySheet(
+pub(crate) fn DxccApplySheet(
   /// 申请表的行（`LogStore::derived` 上的会话级缓存）。
   sheet: Memo<Vec<ApplyRow>>,
   /// 展开态由上层持有：这个组件挂在日志页的响应式闭包里，日志一变就会整体重建，
   /// 展开态若放在组件内部，用户每记一条通联都会被收起。
   open: RwSignal<bool>,
 ) -> impl IntoView {
-  // 借用缓存里的那一份，不克隆；不订阅 `sheet`：日志一变，上层会把本组件整体重建。
-  let export = Callback::new(move |_| {
-    sheet.with_untracked(|rows| {
-      download_text("dxcc-apply.csv", &to_csv(rows), "text/csv;charset=utf-8");
-    });
-  });
-
   view! {
-    // 收起时**不渲染**整张表：一百多行的表格一直挂在 DOM 里既拖慢页面，
-    // 也会让按文本定位的用例撞上隐藏的同名单元格。
     <div class="border-t" data-slot="dxcc-apply">
       <Button
         variant=Variant::Text
@@ -49,80 +31,7 @@ pub(super) fn DxccApplySheet(
       >
         {move || sheet.with_untracked(|rows| tp("log.apply-sheet", rows.len(), &[&rows.len().to_string()]))}
       </Button>
-      <Show when=move || open.get()>
-        <div id="dxcc-apply-body" class="space-y-3 px-4 pb-4">
-        <p class="text-xs text-muted-foreground">{move || t("log.apply-sheet-desc")}</p>
-
-        {move || {
-          sheet.with_untracked(|rows| {
-            if rows.is_empty() {
-              return view! {
-                <EmptyState plain=true title=Signal::derive(move || t("log.apply-sheet-empty")) />
-              }
-                .into_any();
-            }
-            let body = rows
-              .iter()
-              .map(|row| {
-                let entity = localized_name(row.entity, row.entity_en);
-                let callsign = row.callsign.clone();
-                let date = row.date.clone();
-                let band = row.band.clone();
-                let mode = row.mode.clone();
-                let via = t(via_key(row.via));
-                view! {
-                  <TableRow>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap")>
-                      {entity}
-                    </TableCell>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap font-mono")>
-                      {callsign}
-                    </TableCell>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap tabular-nums")>
-                      {date}
-                    </TableCell>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap")>{band}</TableCell>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap")>{mode}</TableCell>
-                    <TableCell class=crate::kit::table_cell_class("whitespace-nowrap text-muted-foreground")>
-                      {via}
-                    </TableCell>
-                  </TableRow>
-                }
-              })
-              .collect_view();
-            view! {
-              <div class="space-y-2">
-                <div class="flex justify-end">
-                  <Button variant=Variant::Outline size=Size::Sm on_click=export>
-                    {move || t("log.export-csv")}
-                  </Button>
-                </div>
-                <Table
-                  class="min-w-[640px]"
-                  density=crate::ui::TableDensity::Compact
-                  aria_label=Signal::derive(|| t("log.apply-sheet-table"))
-                  tabindex="0"
-                  role="region"
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("contest.entity")}</TableHeader>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.callsign")}</TableHeader>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.date")}</TableHeader>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.band")}</TableHeader>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.mode")}</TableHeader>
-                      <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.qsl-via")}</TableHeader>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>{body}</TableBody>
-                </Table>
-              </div>
-            }
-              .into_any()
-          })
-        }}
-        </div>
-      </Show>
+      <DxccApplyBody sheet=sheet open=open class="space-y-3 px-4 pb-4" />
     </div>
   }
 }

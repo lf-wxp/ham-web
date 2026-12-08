@@ -30,7 +30,9 @@ pub(super) fn PendingQslList(
   move || {
     let all_shown = show_all.get();
     let (rows, total) = scoped.with(|entries| {
-      let all = pending_qsl(entries);
+      let mut all = pending_qsl(entries);
+      // 与设计板一致：最近的在前。`pending_qsl` 本身按日志插入顺序返回。
+      all.sort_by(|a, b| (&b.date, &b.time, b.id).cmp(&(&a.date, &a.time, a.id)));
       let total = all.len();
       let rows: Vec<Row> = all
         .into_iter()

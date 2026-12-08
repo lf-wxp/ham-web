@@ -4,6 +4,9 @@
 //! - 像素风：64px HUD 横栏、硬投影、三段「分组侧栏 + 条目区」下拉、右侧 HUD 徽章；
 //! - 现代风：无投影、无 HUD，导航是一项一条文字链接，其余的塞进右侧抽屉；图标只用
 //!   `kit_modern::icons` 的线性图标集（不碰 `icons/pixel` 的 24px 点阵图）。
+//!
+//! 链接行里**没有「首页」**：左侧站标就是首页入口（与像素风顶栏同一口径），再列一次只会
+//! 把其余入口往右挤。窄屏的底部 dock 仍保留「首页」—— 那一档站标旁边没有导航。
 
 use leptos::ev;
 use leptos::prelude::*;
@@ -60,7 +63,8 @@ pub fn ModernNav() -> impl IntoView {
       "false"
     }
   };
-  // 当前页不在六个一级入口里时，「更多」沿用导航的当前项下划线。
+  // 当前页不在链接行覆盖的入口里时，「更多」沿用导航的当前项下划线。
+  // `/` 也算在内：首页由站标承担，链接行里没有「首页」，不该把「更多」点亮。
   let here = move || {
     let path = location.pathname.get();
     !matches!(
@@ -95,9 +99,6 @@ pub fn ModernNav() -> impl IntoView {
         </a>
 
         <div class="md-nav-list">
-          <a class="md-nav-link" href="/" aria-current=move || current("/")>
-            {move || t("shell.home")}
-          </a>
           <a class="md-nav-link" href="/practice" aria-current=move || current("/practice")>
             {move || t("shell.practice")}
           </a>

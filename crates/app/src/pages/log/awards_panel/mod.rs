@@ -1,5 +1,7 @@
+mod apply_body;
 mod apply_sheet;
-use apply_sheet::DxccApplySheet;
+pub(super) use apply_body::DxccApplyBody;
+pub(super) use apply_sheet::DxccApplySheet;
 
 use crate::i18n::{t, tf};
 use ham_web_core::award_apply::ApplyRow;

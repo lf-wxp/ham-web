@@ -379,7 +379,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-file-row` / `.md-file-name` / `.md-file-size` / `.md-file-state` | 上传文件行（`ui::FileRow`）：文件名 + 大小 + `ui::Progress` + 状态文字；完成绿、失败红并可重试，状态文字始终可见 |
 | `.md-tile` | 内嵌小块：一组等价的读数（点划符号卡、时值格、公式卡）。`--md-surface-2` 底 + 1px 描边 + `--md-r-md`；可点的 `<button>` / `<a>` 自带悬停（描边转 `--md-accent-line`）。**不要**用它替代 `.md-panel` —— 它是「面板里的一堆小块」，不是容器 |
 | `.md-tile-readout`（+ `md-tile-value` / `md-tile-note`） | 三段读数小块（`kit_modern::ModernTile`，设计板 `F.tile` / `.s9-ds-tile`）：`md-label` 小标签 + 16px 等宽读数 + 12px 释义，外框沿用 `.md-tile`，这里只补 4px 纵向节奏。速查页 RST 的 R / S / T 三块用它 |
-| `.md-table-block`（+ `md-table-block-head`） | 面板内的表格块（`kit_modern::ModernTableBlock`，设计板 `tableBlock()`）：`.md-label` 小标题 + 右侧 meta + 紧凑 `ui::Table`（滚动容器带 `.md-table-fit`，表格贴合面板、不出横向滚动条）。同一张面板里的第二张表（换算 / 功率 / 标识构成）用它；相邻两块之间自动一条分隔线 |
+| `.md-table-block`（+ `md-table-block-head`） | 面板内的表格块（`kit_modern::ModernTableBlock`，设计板 `tableBlock()`）：`.md-label` 小标题 + 右侧 meta + 紧凑 `ui::Table`（滚动容器带 `.md-table-fit`，表格贴合面板、不出横向滚动条）。同一张面板里的第二张表（换算 / 功率 / 标识构成）用它；相邻两块之间自动一条分隔线；读数 / 进度类的单行表传 `middle=true`，挂 `.md-table-middle`（单元格垂直居中，通联日志的通联表 / 奖状表 / 分布表用它），带长备注会换行的表保持默认顶对齐 |
 | `.md-note-row`（+ `md-note-row-aside`） | 面板脚注行（`kit_modern::ModernNoteRow`，设计板 `.s9-row` 的 note 行）：左侧说明吃剩余宽度、右侧徽标靠右（`aside` 插槽），`bordered` 时与上方表格之间画分隔线。速查页每张面板底部的「数据来自哪个常量」都用它 |
 | `.md-area-grid` / `md-area-cell`（+ `md-area-digit` / `md-area-name` / `md-area-dot`） | 分区矩阵（速查页 `pages/reference/area_cells.rs`）：一块 = 地图上的一个分区，底色与描边取该区色相（内联 `--area-color`，与 `CallAreaMap` 同源），`aria-pressed` 标选中；五列（<720 三列、<480 两列）。`md-area-dot` 是分区胶囊里 8px 的色点 |
 | `.md-quiz-*` | 专题自测（`components::topic_quiz`，全站八十多条知识页的页脚块）：外壳是标准 flush 面板 + `md-section-title` + `md-note-row`；每题 `md-quiz-item`（细线分隔）、题号 `md-quiz-num`（4px 方块，答过转行动色）、选项 `md-quiz-opt`（8px 描边，`data-state` 走 sel / right / wrong 三态）、判分 `md-quiz-verdict`。它不给自己单开强调条或大一号标题 —— 与所挂页面上的其他面板同头同脚。**像素风共用同一份「已答 / 答对」计数行与「换一组」**（`exam.answered-summary` / `correct-summary` + `Size::Sm` 的 Outline 按钮），版式不套 `md-*`，走 `card_class()` + 工具类：两套皮肤只共享计数逻辑，DOM 各自一份 |
@@ -412,7 +412,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-stage-flow`（+ `-step` / `-label` / `-state` / `-meta`） | 关卡带（`kit_modern::ModernStageFlow`，设计板 `F.flow` / `.s9-flow`）：五列网格、`<900` 两列；站牌是 `<a>`（可挑战 / 已通关）或原生 disabled `<button>`（未解锁），当前站 `data-state="open"` 行动色描边，站牌右缘画指向下一站的小箭头、行尾不画；第三行的信号格用 `md-sigbars`。通联路线用它取代旧的竖向 `.md-stage-*` 列表 |
 | `.md-next-panel`（+ `-main` / `-body` / `-tags` / `-title` / `-actions`，全部通关态 `md-next-cleared`） | 「下一站」面板内容（通联路线 `pages/quest_map/next_panel.rs`，放在 `SectionCard` 里）：矢量怪物插画 + 站名 / 状态标签 / 描述 + `md-rule` + 动作行；全部通关时换成奖杯 + 「呼叫稀有台」入口。`h2#next-quest-title` 是 e2e 的定位契约，不是 `aria-labelledby` 的目标。站名走 `station_name`，与关卡带同一个短名 |
 | `.md-route-verdict` | 路线提示面板里「通关判定」一行的文案（`md-label` 字形，但允许换行、靠右收口，最宽 62%）。仅通联路线用 |
-| `.md-cols-7-5` | 主辅双栏（设计板 `.s9-cols` 的 `7fr / 5fr`）：左栏放主操作面，右栏是补充读数；≥900 并排、窄屏按阅读顺序单列。知识卡片的「翻卡 + 评级 / 掌握度 + 滤波队列」用它 |
+| `.md-cols-7-5` / `.md-cols-2` / `.md-cols-3` | 分栏（设计板 `.s9-cols`）：`7-5` 是主辅双栏（左栏主操作面、右栏补充读数），`2` / `3` 是同权重的补充面板（通联日志的本台 / QSL / 体检三栏与实体 / 待回卡两栏）；都是 ≥900 并排、窄屏按阅读顺序单列。知识卡片的「翻卡 + 评级 / 掌握度 + 滤波队列」用 `7-5` |
 | `.md-masonry` | 面板瀑布流（速查页）：`columns: 2` + `column-gap`，每块 `break-inside: avoid`；`<900` 与筛选到单一主题（`data-single="true"`）时一列。七块面板按列高流动，两列底部差 < 80px（900px 与 1200px 实测）；「依据与核对」放在容器外做页面底部的通栏，不再占一列 —— 三组 7fr/5fr 双栏里短的那一栏底部会空出 200–400px |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
@@ -429,7 +429,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-popover` / `.md-option` / `.md-option-group` | 下拉弹层（8px 圆角 / 表面 2 档灰 / 6px 内距 / 最大高 264px）与选项（单行 36 高；富文本选项——徽章 / 两行文字——按内容增高，定高会裁掉第二行；选中橙字 + 右端 ✓，`ui::popover`）；`.md-time-opt` 是时间列 24px 紧凑档 |
 | `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
-| `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置 |
+| `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置。链接行**不列「首页」**：站标就是首页入口（与像素风顶栏同一口径），窄屏的 dock 才保留「首页」 —— 那一档站标旁边没有导航 |
 | `.md-menu*` | 桌面「更多」：锚在顶栏下、与 `--md-page-max` 同宽的路由目录，≥900 四列（768–899 两列），高度上限 620px，头尾固定、目录体纵向滚动；`<768` 由 dock「更多」打开屏内 Sheet（上沿 safe-area + 8px、其余三边 10px） |
 | `.md-settings-body` / `.md-settings-group` / `.md-settings-row` | 设置抽屉：20px 内距、22px 组距；分段 Chip 直接挂在组标签下，开关行 9px 内距 + 下沿描边；进 / 退场用 `--md-ease`（同 `s9-drawer`），位移同源 `--md-sheet-enter`（本抽屉收成 16px），时长走 token（入场 `--md-dur`） |
 | `.md-dock` / `.md-palette` | 底部 dock、⌘K 调谐台与全站搜索共用 720px 命令面板（居中、无毛玻璃、字形 + 输入 + 键帽、最多 8 条路由结果） |

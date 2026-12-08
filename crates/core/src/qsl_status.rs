@@ -234,6 +234,61 @@ impl QslStatus {
   }
 }
 
+/// 四色档位的条数统计（QSL 面板的三行读数）。
+///
+/// 每个条目只落进一档（[`QslStatus::of`] 是单一状态机），所以 `not_sent` / `sent` /
+/// `electronic` / `paper` 四个数字相加恒等于条目数。「已确认」是电子确认与纸质确认之和。
+///
+/// `card_sent` **不在**这个划分里：它数的是「寄出过纸卡」的条目（`qsl_sent` 为真，
+/// 不管后来有没有确认），与面板上「已寄出 · 卡片局 / 直寄」那一行同口径。
+/// 不能用「待确认 + 已确认」去凑 —— 已确认里有「对方先寄卡过来、我没寄过」和只走电子渠道的条目，
+/// 会把纸卡寄出数抬高。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct QslTally {
+  /// 未寄出（灰）。
+  pub not_sent: usize,
+  /// 已寄出待确认（琥珀）。
+  pub sent: usize,
+  /// 电子已确认（蓝：LoTW / eQSL / QRZ）。
+  pub electronic: usize,
+  /// 纸质已收（绿）。
+  pub paper: usize,
+  /// 寄出过纸卡的条数（含之后已确认的；不属于四档划分）。
+  pub card_sent: usize,
+}
+
+impl QslTally {
+  /// 任一途径确认的条数。
+  #[must_use]
+  pub const fn confirmed(&self) -> usize {
+    self.electronic + self.paper
+  }
+
+  /// 四档相加的总条数。
+  #[must_use]
+  pub const fn total(&self) -> usize {
+    self.not_sent + self.sent + self.confirmed()
+  }
+}
+
+/// 按四色档位统计一批通联。
+#[must_use]
+pub fn tally(entries: &[LogEntry]) -> QslTally {
+  let mut out = QslTally::default();
+  for e in entries {
+    if e.qsl_sent {
+      out.card_sent += 1;
+    }
+    match QslStatus::of(e).tone() {
+      QslTone::Muted => out.not_sent += 1,
+      QslTone::Amber => out.sent += 1,
+      QslTone::Sky => out.electronic += 1,
+      QslTone::Emerald => out.paper += 1,
+    }
+  }
+  out
+}
+
 /// 标记为已寄出（记录寄出方式）。
 ///
 /// **不碰确认标志**：对方可能先寄卡过来，确认与本地寄出是两件独立的事；把已确认的记录
@@ -421,6 +476,67 @@ mod tests {
         "组合 {flags}"
       );
     }
+  }
+
+  #[test]
+  fn tally_partitions_every_entry_into_one_tone() {
+    // 四档各一条，再加一条同时带电子确认与纸质确认的（只算纸质一档）。
+    let mut muted = entry();
+    muted.callsign = "A1".into();
+    let mut sent = entry();
+    sent.callsign = "A2".into();
+    sent.lotw_sent = true;
+    let mut electronic = entry();
+    electronic.callsign = "A3".into();
+    electronic.eqsl_rcvd = true;
+    let mut paper = entry();
+    paper.callsign = "A4".into();
+    paper.qsl_rcvd = true;
+    paper.lotw_rcvd = true;
+    let entries = vec![muted, sent, electronic, paper];
+    let t = tally(&entries);
+    assert_eq!(
+      t,
+      QslTally {
+        not_sent: 1,
+        sent: 1,
+        electronic: 1,
+        paper: 1,
+        card_sent: 0,
+      }
+    );
+    assert_eq!(t.total(), entries.len(), "四档相加必须等于条目数");
+    assert_eq!(t.confirmed(), 2);
+    assert_eq!(
+      t.confirmed(),
+      entries.iter().filter(|e| e.confirmed()).count(),
+      "确认口径与 `LogEntry::confirmed` 一致"
+    );
+    assert_eq!(tally(&[]), QslTally::default());
+  }
+
+  #[test]
+  fn card_sent_counts_paper_cards_only_and_survives_confirmation() {
+    // 寄出待确认、寄出后又被确认、只走电子渠道确认（没寄过纸卡）、对方先寄来（没寄过）。
+    let mut pending = entry();
+    pending.qsl_sent = true;
+    let mut sent_then_confirmed = entry();
+    sent_then_confirmed.qsl_sent = true;
+    sent_then_confirmed.qsl_rcvd = true;
+    let mut electronic_only = entry();
+    electronic_only.lotw_sent = true;
+    electronic_only.lotw_rcvd = true;
+    let mut received_first = entry();
+    received_first.qsl_rcvd = true;
+    let t = tally(&[
+      pending,
+      sent_then_confirmed,
+      electronic_only,
+      received_first,
+    ]);
+    assert_eq!(t.card_sent, 2, "只数寄出过纸卡的两条");
+    assert_eq!(t.confirmed(), 3, "确认数与寄出数是两件事");
+    assert_eq!(t.sent, 1);
   }
 
   #[test]

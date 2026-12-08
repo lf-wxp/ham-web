@@ -182,8 +182,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* 导航从 768 起回到顶栏：平板竖屏（768×1024）用底部 dock 是「把手机界面放大」，
-     而这里放 5 项导航是够的（中文约 264px、西语约 419px，加上品牌与右侧操作 ≈ 738px）。
-     完整 6 项仍然只给 ≥900 —— 再往下塞「日志」会把西语挤到折行。 */
+     而这里放 4 项导航（练习 / 题库 / 工具 / 更多）是够的。完整的 5 项仍然只给 ≥900 ——
+     再往下塞「日志」会把西语挤到折行。「首页」不占链接行：左侧站标就是首页入口。 */
   @media (min-width: 768px) {
     .md-nav-list {
       display: flex;
@@ -3066,6 +3066,38 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     .md-meter-action-go {
       grid-column: 4;
       grid-row: 1;
+    }
+  }
+}
+
+/* ============================================================
+   等宽分栏（设计板 `.s9-cols` 的二 / 三列形态）
+   ------------------------------------------------------------
+   与 `.md-cols-7-5`（主辅双栏）同一档断点：≥900 并排，窄屏按阅读
+   顺序单列。三列只在「同权重的补充面板」上用（本台 / QSL / 体检），
+   主次关系明确时仍走 `.md-cols-7-5`。
+   ============================================================ */
+@layer components {
+  .md-cols-2,
+  .md-cols-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+  }
+
+  /* 与 `.md-cols-7-5 > *` 同一个理由：卡面里超长、不可断的内容不许把轨道撑破。 */
+  .md-cols-2 > *,
+  .md-cols-3 > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 900px) {
+    .md-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 }

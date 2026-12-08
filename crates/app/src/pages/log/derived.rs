@@ -8,6 +8,8 @@
 //! 订阅着 `logbook`，日志一变只是标脏，下一次有人读时才重算；而 store 在应用根上创建，
 //! 离开页面不会释放。所以第一次进页面照常算，之后再进就是直接取值。
 
+use std::sync::Arc;
+
 use ham_web_core::award_apply::{ApplyRow, dxcc_record_sheet};
 use ham_web_core::award_progress::AwardProgress;
 use ham_web_core::log_health::{HealthContext, HealthReport, IssueKind, check};
@@ -64,6 +66,11 @@ pub struct LogDerived {
   pub scope: RwSignal<String>,
   /// 按口径过滤后的通联。
   pub scoped: Memo<Vec<LogEntry>>,
+  /// 整本日志的展示次序（日期、时间、编号倒序），只存下标。
+  ///
+  /// 日志页的列表和现代风的通联表都要这个次序；此前两套皮肤各自 `sort_by` 一遍，
+  /// 每进一次页面就重排整本日志。挂在 store 上之后，日志不变就只算一次。
+  pub order: Memo<Arc<Vec<usize>>>,
   /// 日志页顶部的概览数字与分布。
   pub overview: Memo<LogOverview>,
   /// DXCC / WAZ / WAC / VUCC 等奖状进度。
@@ -98,6 +105,18 @@ impl LogDerived {
     Self {
       scope,
       scoped,
+      // 展示次序只取决于日志内容：日期、时间、编号倒序。两套皮肤的列表共用。
+      order: Memo::new(move |_| {
+        logbook.with(|lb| {
+          let es = &lb.entries;
+          let mut idx: Vec<usize> = (0..es.len()).collect();
+          idx.sort_by(|&a, &b| {
+            let (a, b) = (&es[a], &es[b]);
+            (&b.date, &b.time, b.id).cmp(&(&a.date, &a.time, a.id))
+          });
+          Arc::new(idx)
+        })
+      }),
       overview: Memo::new(move |_| scoped.with(|e| overview(e))),
       awards: Memo::new(move |_| scoped.with(|e| AwardProgress::from_entries(e))),
       dxcc_sheet: Memo::new(move |_| scoped.with(|e| dxcc_record_sheet(e))),

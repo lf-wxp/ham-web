@@ -1361,14 +1361,15 @@ test("现代风考试进行中：站内导航走自定义退出确认", async ({
   await page.goto("/exam");
   await expect(page.locator("main .md-opt").first()).toBeVisible();
 
-  await page.getByRole("link", { name: "首页", exact: true }).first().click();
+  // 顶栏链接行没有「首页」，回首页走左侧站标（与像素风同一口径）。
+  await page.locator(".md-brand").click();
   const leave = page.getByRole("dialog", { name: "离开考试？" });
   await expect(leave).toBeVisible();
   await leave.getByRole("button", { name: "取消" }).click();
   await expect(leave).toBeHidden();
   expect(new URL(page.url()).pathname, "取消后应仍留在考试页").toBe("/exam");
 
-  await page.getByRole("link", { name: "首页", exact: true }).first().click();
+  await page.locator(".md-brand").click();
   await expect(leave).toBeVisible();
   await leave.getByRole("button", { name: "确认离开" }).click();
   await expect.poll(() => new URL(page.url()).pathname).toBe("/");
@@ -1545,4 +1546,46 @@ test("现代风：地图的下一关与战斗舞台都画矢量怪物（不是�
   await expect(enemies).toHaveAttribute("data-kind", kind ?? "");
   // 现代风不该混进像素精灵。
   await expect(stage.locator(".pxl-bob, .pxl-shake, .pxl-flash")).toHaveCount(0);
+});
+
+// 现代风通联日志（`pages/log/modern`）。录入面板的呼号框叫「对方呼号」（本台面板里还有一个
+// placeholder 同为 BG4XXX 的呼号框，不能按 placeholder 定位）。
+async function addQso(page: Page, call: string) {
+  await page.getByRole("textbox", { name: "对方呼号" }).fill(call);
+  await page.getByRole("button", { name: "添加记录" }).click();
+}
+
+test("现代风通联日志：展开的 DXCC 申请表随新增通联刷新", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/log");
+  await expect(page.getByRole("heading", { level: 1, name: "通联日志" })).toBeVisible();
+  await addQso(page, "JA1AA");
+
+  const awards = page.locator("#awards");
+  await awards.getByRole("button", { name: /DXCC 申请记录表/ }).click();
+  const table = awards.getByRole("table", { name: "DXCC 申请记录表" });
+  await expect(table.locator("tbody tr")).toHaveCount(1);
+
+  // 表格展开着再记一条新实体：表格要自己多一行（以前只有按钮上的条数会变）。
+  await addQso(page, "W1AW");
+  await expect(table.locator("tbody tr")).toHaveCount(2);
+});
+
+test("现代风通联日志：「清空」在标题栏、不夹在筛选控件里，且仍要二次确认", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/log");
+  await expect(page.getByRole("heading", { level: 1, name: "通联日志" })).toBeVisible();
+  const panel = page.locator("section", { has: page.getByRole("heading", { name: /QSO LOG/ }) });
+  // 没有记录时不画清空按钮。
+  await expect(panel.getByRole("button", { name: "清空", exact: true })).toHaveCount(0);
+
+  await addQso(page, "JA1AA");
+  const clear = panel.getByRole("button", { name: "清空", exact: true });
+  await expect(clear).toBeVisible();
+  // 它在标题栏（`.md-section-title`）里，而不是筛选栏里。
+  await expect(panel.locator(".md-section-title").getByRole("button", { name: "清空", exact: true })).toHaveCount(1);
+
+  await clear.click();
+  await page.getByRole("dialog").getByRole("button", { name: "取消" }).click();
+  await expect(panel.getByRole("row", { name: /JA1AA/ })).toHaveCount(1);
 });

@@ -8,22 +8,13 @@
 
 use leptos::prelude::*;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{t, tp};
 use crate::ui::{Button, Chip, ChipGroup, Field, Input, Size, Variant};
 
 use super::log_helpers::station_title;
-use super::{Logbook, Removal, StationBook, StationProfile, use_log_store};
+use super::station_shared::{station_field_editor, use_station_actions};
+use super::{StationBook, use_log_store};
 use crate::util::unique_id;
-
-/// 当前台站名下有多少条通联（面板上显示，也是删除前的提示）。
-fn entry_count(book: &StationBook, logbook: &Logbook) -> usize {
-  let active = book.active().id;
-  logbook
-    .entries
-    .iter()
-    .filter(|e| book.of_entry(e).id == active)
-    .count()
-}
 
 #[component]
 pub(super) fn StationPanel(book: RwSignal<StationBook>, on_save: Callback<()>) -> impl IntoView {
@@ -43,51 +34,9 @@ pub(super) fn StationPanel(book: RwSignal<StationBook>, on_save: Callback<()>) -
       .map(|p| (p.id, station_title(p)))
       .collect::<Vec<_>>()
   });
-  let count = Memo::new(move |_| book.with(|b| logbook.with(|lb| entry_count(b, lb))));
-
-  let add = Callback::new(move |()| {
-    book.update(|b| {
-      let id = b.add("");
-      b.set_active(id);
-    });
-  });
-
-  let remove = Callback::new(move |()| {
-    let (id, title) = {
-      let b = book.get_untracked();
-      (b.active().id, station_title(b.active()))
-    };
-    let msg = tf(
-      "log.station-remove-confirm",
-      &[&title, &count.get_untracked().to_string()],
-    );
-    crate::ui::confirm(
-      msg,
-      "",
-      t("log.station-remove"),
-      crate::ui::ConfirmTone::Danger,
-      Callback::new(move |_| {
-        let mut outcome = Removal::Removed;
-        book.update(|b| outcome = b.remove(id));
-        if outcome == Removal::LastStation {
-          crate::ui::push_error(t("log.station-keep-at-least-one"));
-        }
-      }),
-    );
-  });
-
-  // 每个字段一个入口：改的是当前档案的同名字段（大小写规整由各字段自己的闭包负责，
-  // 呼号与网格转大写、其余原样）。
-  let edit = move |set: fn(&mut StationProfile, String)| {
-    Callback::new(move |v: String| {
-      book.update(|b| {
-        let id = b.active_id;
-        if let Some(p) = b.profiles.iter_mut().find(|p| p.id == id) {
-          set(p, v);
-        }
-      });
-    })
-  };
+  // 计数与增删、字段写入与像素风共用（见 `station_shared`）。
+  let (count, add, remove) = use_station_actions(book, logbook);
+  let edit = station_field_editor(book);
 
   view! {
     <section class=crate::kit::card_class()>

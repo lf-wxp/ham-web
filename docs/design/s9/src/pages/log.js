@@ -21,8 +21,12 @@ S9.B.log = () => {
     ['12-04 13:20', 'PY2ZZ<span class="s9-note s9-mono"> GG66</span>', '28.500<span class="s9-note"> 10m</span>', 'SSB', '59/57', 'SPORADIC E', qslOf('paper'), rowAct],
   ];
   // 分布 / 奖状共用「轨道 + 读数」几何；放进 F.table 的单元格，静态读数不假装可点。
-  const bar = (n, max) => `<span class="s9-cat-track" style="display: block; min-width: 120px"><i class="s9-cat-fill" style="width: ${Math.round(Number(n) / max * 100)}%"></i></span>`;
-  const awardBar = (n, target) => `<span class="s9-cat-track" style="display: block; min-width: 220px"><i class="s9-cat-fill" style="width: ${Math.round(n / target * 100)}%"></i></span>`;
+  // 分布条的宽度是「占本表合计」（不是组内最大值），右侧给百分数；与产品实现同口径。
+  const bar = (n, total) => {
+    const pct = total ? Math.round(Number(n) / total * 100) : 0;
+    return `<span style="display:flex;align-items:center;gap:8px"><span class="s9-cat-track" style="display:block;flex:1;min-width:120px"><i class="s9-cat-fill" style="width:${pct}%"></i></span><span class="s9-mono s9-note" style="min-width:32px;text-align:right">${pct}%</span></span>`;
+  };
+  const awardBar = (n, target) => `<span class="s9-cat-track" style="display: block; min-width: 120px"><i class="s9-cat-fill" style="width: ${Math.round(n / target * 100)}%"></i></span>`;
   const pendingRow = (call, detail, channel) => `<li style="display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line)">
     <span class="s9-mono">${call}</span>
     <span class="s9-note">${detail}</span>
@@ -68,9 +72,9 @@ S9.B.log = () => {
           </div>
           ${F.note('口径与 /stats · /dxcc-map · /report 共享；换台站只影响之后的统计与新通联。')}
         </div>
-        <div class="s9-cols" style="--cols: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div class="s9-log-stats">
           ${F.stat(128, '通联总数', 'QSO')}
-          ${F.stat(96, '不同呼号', 'CALLS')}
+          ${F.stat(96, '不同呼号', 'CALL')}
           ${F.stat(42, 'DXCC 实体', 'DXCC')}
           ${F.stat(54, 'QSL 已确认', 'QSL')}
         </div>
@@ -78,14 +82,19 @@ S9.B.log = () => {
     </div>
 
     <div class="s9-panel" ${S9.attrI(4)}>
-      ${F.panelHead('QSO LOG / 通联记录', 'logbook · 按 UTC 倒序 · 第 1 / 3 页')}
+      <div class="s9-panel-head">
+        <span class="s9-panel-title">QSO LOG / 通联记录</span>
+        <span class="s9-panel-meta s9-label" style="display: flex; align-items: center; gap: 8px">
+          按 UTC 倒序 · 第 1 / 3 页
+          ${F.btn('清空', { xs: true, variant: 'ghost', noArrow: true })}
+        </span>
+      </div>
       <div class="s9-panel-body s9-stack">
         <div class="s9-row" style="gap: 6px; flex-wrap: wrap">
           <div style="flex: 1 1 260px; min-width: 220px">${F.input({ id: 'log-q', placeholder: '搜索呼号 / 姓名 / QTH / 网格 / 备注', ariaLabel: '搜索通联' })}</div>
           ${F.select({ id: 'log-band-f', label: '波段筛选', value: '全部波段', options: ['全部波段', '20m', '40m', '15m', '10m', '80m'] })}
           ${F.select({ id: 'log-mode-f', label: '模式筛选', value: '全部模式', options: ['全部模式', 'SSB', 'CW', 'FT8', 'FM'] })}
           ${F.select({ id: 'log-qsl-f', label: 'QSL 筛选', value: '全部 QSL', options: ['全部 QSL', '未寄出', '已寄出', '电子已确认', 'QSL 已收到'] })}
-          ${F.btn('清空', { xs: true, variant: 'ghost', noArrow: true })}
         </div>
         ${F.table([
           { text: 'UTC', attrs: 'style="width: 92px; white-space: nowrap"' },
@@ -101,7 +110,7 @@ S9.B.log = () => {
           <span class="s9-mono s9-note">共 128 条 · 第 1 / 3 页 · 每页 50 行</span>
           ${F.pager(1, 3)}
         </div>
-        ${F.note('示意样本 · 非业务读数；QSL 四色 = 未寄出 / 已寄出 / 电子确认 / 纸质已收，点徽章列可筛。')}
+        ${F.note('示意样本 · 非业务读数；QSL 四色 = 未寄出 / 已寄出 / 电子确认 / 纸质已收；窄屏表格可左右滑动。')}
       </div>
     </div>
 
@@ -135,7 +144,7 @@ S9.B.log = () => {
         <div class="s9-panel-body s9-stack">
           ${qslRow('待回卡', '12', '已寄未确认')}
           ${qslRow('已寄出', '31', '卡片局 / 直寄')}
-          ${qslRow('已确认', '54', '纸卡 / LoTW / eQSL')}
+          ${qslRow('已确认', '54', '纸卡 / LoTW / eQSL / QRZ')}
           <div class="s9-qsl" data-earned="1" style="padding: 12px">
             <div class="s9-spread"><span class="s9-qsl-call" style="font-size: 17px">TO JA1ABC</span>${F.label('2026-11-02')}</div>
             <div class="s9-qsl-mark" style="height: 28px"></div>
@@ -165,10 +174,10 @@ S9.B.log = () => {
     <div class="s9-panel" ${S9.attrI(6)}>
       ${F.panelHead('QSO ENTRY / 添加通联记录', 'UTC · ADIF 字段 · 保存后挂影像 / 录音')}
       <div class="s9-panel-body s9-stack">
-        <div class="s9-ds-tile" style="grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px">
+        <div class="s9-ds-tile" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
           ${F.label('电台 CAT')}
-          ${F.select({ id: 'log-cat', label: '电台型号', value: 'Kenwood / Elecraft / 新款 Yaesu', options: ['Kenwood / Elecraft / 新款 Yaesu', 'Yaesu 旧款', 'Icom CI-V', '不限 / 手动输入'] })}
-          ${F.select({ id: 'log-baud', label: '波特率', value: '9600 bps', options: ['4800 bps', '9600 bps', '19200 bps', '38400 bps'] })}
+          <div style="flex: 1 1 200px; min-width: 0">${F.select({ id: 'log-cat', label: '电台型号', value: 'Kenwood / Elecraft / 新款 Yaesu', options: ['Kenwood / Elecraft / 新款 Yaesu', 'Yaesu 旧款', 'Icom CI-V', '不限 / 手动输入'] })}</div>
+          <div style="flex: 0 0 auto">${F.select({ id: 'log-baud', label: '波特率', value: '9600 bps', options: ['4800 bps', '9600 bps', '19200 bps', '38400 bps'] })}</div>
           ${F.btn('连接电台', { variant: 'outline', small: true })}
         </div>
         ${F.note('连接后自动回填频率与模式（Web Serial）；不支持的浏览器隐藏这一行，手动填写不受影响。')}
@@ -178,7 +187,7 @@ S9.B.log = () => {
           ${F.field({ id: 'log-time', label: '时间（UTC）', value: '08:42' })}
           ${F.field({ id: 'log-freq', label: '频率（MHz）', value: '14.200' })}
           ${F.field({ id: 'log-mode', label: '模式', control: F.select({ id: 'log-mode', label: '模式', value: 'SSB', options: ['SSB', 'CW', 'FT8', 'FT4', 'FM', 'RTTY', 'PSK31', 'DMR', '其他'] }) })}
-          ${F.field({ id: 'log-call-in', label: '对方呼号 *', headExtra: '必填', control: `<div class="s9-row" style="gap: 6px; flex-wrap: nowrap">${F.input({ id: 'log-call-in', value: 'JA1ABC', ariaLabel: '对方呼号' })}${F.btn('查询', { variant: 'outline', small: true, noArrow: true })}</div>` })}
+          ${F.field({ id: 'log-call-in', label: '对方呼号 *', headExtra: '必填', control: `<div class="s9-row" style="gap: 6px; flex-wrap: nowrap">${F.input({ id: 'log-call-in', value: 'JA1ABC', ariaLabel: '对方呼号', extra: 'style="flex: 1 1 auto; min-width: 0"' })}${F.btn('查询', { variant: 'outline', small: true, noArrow: true })}</div>` })}
           ${F.field({ id: 'log-rst-s', label: '信号报告（发 RST_SENT）', value: '59' })}
           ${F.field({ id: 'log-rst-r', label: '信号报告（收 RST_RCVD）', value: '59' })}
           ${F.field({ id: 'log-grid', label: '对方网格', value: 'PM95' })}
@@ -188,10 +197,10 @@ S9.B.log = () => {
           ${F.field({ id: 'log-via', label: 'QSL 寄出方式', control: F.select({ id: 'log-via', label: 'QSL 寄出方式', value: '直寄', options: ['未寄出', '卡片局', '直寄'] }) })}
         </div>
 
-        <div class="s9-ds-tile" style="grid-template-columns: auto 1fr auto; align-items: center; gap: 10px">
+        <div class="s9-ds-tile" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
           ${F.label('呼号提示')}
-          <span class="s9-mono">日本（AS · CQ 25 · ITU 45）· 约 1,850 km · 方位 96°（东）</span>
-          <span class="s9-row" style="gap: 6px">${F.badge('新 DXCC', 'accent')}${F.badge('该实体新波段', 'green')}</span>
+          <span class="s9-mono" style="flex: 1 1 160px; min-width: 0">日本（AS · CQ 25 · ITU 45）· 约 1,850 km · 方位 96°（东）</span>
+          <span class="s9-row" style="gap: 6px; flex: 0 0 auto">${F.badge('新 DXCC', 'accent')}${F.badge('该实体新波段', 'green')}</span>
         </div>
         ${F.note('已通联 3 次，最近 2026-11-28；重复 = 同波段同模式已联过。')}
 
@@ -209,7 +218,7 @@ S9.B.log = () => {
           ${F.tile('通联录音', '—', '保存后挂录音 · 站内录音或选文件 · 不上传不同步')}
         </div>
 
-        ${F.btn('更多字段：功率、结束时间、卫星 / 传播方式、SOTA / POTA、CQ / ITU 分区', { act: 'fold-toggle', data: { target: 'log-more' }, small: true, extra: 'aria-expanded="false" style="width: 100%; justify-content: space-between"' })}
+        ${F.btn('更多字段：功率、结束时间、卫星 / 传播方式、SOTA / POTA、CQ / ITU 分区', { act: 'fold-toggle', data: { target: 'log-more' }, small: true, extra: 'aria-expanded="false" style="width: 100%; height: auto; min-height: 30px; padding-block: 6px; justify-content: space-between; text-align: left; white-space: normal"' })}
         <div id="log-more" hidden>
         <div class="s9-cols" style="--cols: repeat(4, minmax(0, 1fr)); gap: 10px">
           ${F.field({ id: 'log-pwr', label: '功率（W，TX_PWR）', value: '100' })}
@@ -241,11 +250,11 @@ S9.B.log = () => {
           <div class="s9-cols" style="--cols: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
             <div class="s9-stack" style="gap: 6px">
               ${F.label('按模式 / MODE')}
-              ${F.table(['模式', '条数', '占比'], [['SSB', '42', bar('42', 42)], ['FT8', '31', bar('31', 42)], ['CW', '28', bar('28', 42)], ['FM', '15', bar('15', 42)], ['RTTY', '8', bar('8', 42)]], { density: 'compact', numCols: [1] })}
+              ${F.table(['模式', '条数', '占比'], [['SSB', '42', bar('42', 124)], ['FT8', '31', bar('31', 124)], ['CW', '28', bar('28', 124)], ['FM', '15', bar('15', 124)], ['RTTY', '8', bar('8', 124)]], { density: 'compact', numCols: [1] })}
             </div>
             <div class="s9-stack" style="gap: 6px">
               ${F.label('按波段 / BAND')}
-              ${F.table(['波段', '条数', '占比'], [['20m', '38', bar('38', 38)], ['40m', '30', bar('30', 38)], ['15m', '22', bar('22', 38)], ['10m', '18', bar('18', 38)], ['80m', '12', bar('12', 38)]], { density: 'compact', numCols: [1] })}
+              ${F.table(['波段', '条数', '占比'], [['20m', '38', bar('38', 120)], ['40m', '30', bar('30', 120)], ['15m', '22', bar('22', 120)], ['10m', '18', bar('18', 120)], ['80m', '12', bar('12', 120)]], { density: 'compact', numCols: [1] })}
             </div>
           </div>
         </div>
@@ -272,7 +281,7 @@ S9.B.log = () => {
           </div>
           ${F.label('口径跟随统计范围')}
         </div>
-        ${F.table(['奖状', '进度', '已通联 / 目标'], [['DXCC', awardBar(42, 100), '42 / 100'], ['WAZ', awardBar(26, 40), '26 / 40'], ['WAC', awardBar(5, 6), '5 / 6'], ['VUCC 6m', awardBar(64, 100), '64 / 100'], ['WPX', awardBar(158, 400), '158 / 400'], ['WAS', awardBar(31, 50), '31 / 50'], ['IOTA', awardBar(12, 100), '12 / 100']], { density: 'compact', numCols: [2] })}
+        ${F.table(['奖状', '进度', '通联 / 目标'], [['DXCC', awardBar(42, 100), '42 / 100'], ['WAZ', awardBar(26, 40), '26 / 40'], ['WAC', awardBar(5, 6), '5 / 6'], ['VUCC 6m', awardBar(64, 100), '64 / 100'], ['WPX', awardBar(158, 400), '158 / 400'], ['WAS', awardBar(31, 50), '31 / 50'], ['IOTA', awardBar(12, 100), '12 / 100']], { density: 'compact', numCols: [2] })}
         <div class="s9-ds-tile">
           ${F.label('冲刺建议')}
           <div>距 DXCC 还差 <b class="s9-mono">58</b> 个实体 · 20m 上还有 31 个未通联 · WAZ 还差 14 区；越靠前越接近达标，优先冲刺。</div>

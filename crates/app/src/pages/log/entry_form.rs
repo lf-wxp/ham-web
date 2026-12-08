@@ -1,19 +1,18 @@
 //! 通联记录表单：新增 / 编辑共用，含 CAT 读取、呼号提示与更多字段折叠。
 
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use ham_web_core::dxcc::lookup;
 use ham_web_core::logbook::{MODES, call_hint, path_to};
 use ham_web_core::qsl_status::QslVia;
 
 use crate::components::cat_control::{CatControl, CatReading};
-use crate::data;
 use crate::ui::{
   Button, Checkbox, DatePicker, Field, Input, NumberField, SelectOption, SimpleSelect, Size,
   TimePicker, Tooltip, Variant,
 };
 
+use super::callsign_lookup::use_callsign_lookup;
 use super::form_state::LogFormState;
 use super::log_helpers::{PROP_MODES, compass, station_title};
 use super::qsl_image::QslImage;
@@ -21,14 +20,6 @@ use super::qso_audio::QsoAudio;
 use super::{LogEntry, Logbook, StationBook};
 use crate::i18n::{localized_name, t, tf, tp};
 use crate::util::unique_id;
-
-/// `/api/callsign` 返回的呼号资料（仅取需要字段）。
-#[derive(serde::Deserialize, Clone)]
-struct CallsignInfo {
-  name: String,
-  grid: String,
-  qth: String,
-}
 
 #[component]
 pub(super) fn EntryForm(
@@ -61,44 +52,8 @@ pub(super) fn EntryForm(
   // 自动推断的分区，作为输入框占位提示。
   let auto_zones = Memo::new(move |_| lookup(form.callsign.get().trim()).map(|e| (e.cq, e.itu)));
 
-  // 在线呼号查询：自动补全姓名 / 网格 / QTH。
-  let lookup_loading = RwSignal::new(false);
-  let lookup_msg = RwSignal::new(None::<String>);
-  let lookup_call = move || {
-    let call = form.callsign.get().trim().to_uppercase();
-    if call.len() < 3 {
-      crate::ui::push_error(t("log.enter-a-full-callsign"));
-      return;
-    }
-    lookup_loading.set(true);
-    lookup_msg.set(None);
-    // 呼号是用户输入，必须编码后再拼进查询串：含 `&` / `#` / `?` / 空格时会截断 URL
-    // 或凭空多出查询参数（`encode_uri_component` 与 JS 的 `encodeURIComponent` 等价）。
-    let url = format!(
-      "/api/callsign?callsign={}",
-      crate::util::encode_uri_component(&call)
-    );
-    spawn_local(async move {
-      match data::fetch_external_json::<CallsignInfo>(&url).await {
-        Ok(info) => {
-          // 异步续体不在响应式上下文里（await 之后读信号只会刷警告，且订阅没有意义），
-          // 只判断「用户还没自己填」所以走 untracked。
-          if form.name.get_untracked().trim().is_empty() {
-            form.name.set(info.name);
-          }
-          if form.gridsquare.get_untracked().trim().is_empty() {
-            form.gridsquare.set(info.grid);
-          }
-          if form.qth.get_untracked().trim().is_empty() {
-            form.qth.set(info.qth);
-          }
-          lookup_msg.set(Some(t("log.name-grid-qth-filled")));
-        }
-        Err(_) => lookup_msg.set(Some(t("log.lookup-failed-or-no"))),
-      }
-      lookup_loading.set(false);
-    });
-  };
+  // 在线呼号查询：自动补全姓名 / 网格 / QTH（与现代风共用，含过期响应丢弃）。
+  let lookup_ = use_callsign_lookup(form);
 
   // 标签取 `Signal<String>` 而不是现成的 `String`：静态串在切语言后不会更新，
   // 调用点统一写成 `Signal::derive(move || t("…"))`（见 `ui/control.rs` 的 `TextValue`）。
@@ -201,12 +156,14 @@ pub(super) fn EntryForm(
             <Button
               variant=Variant::Outline
               class="shrink-0"
-              on_click=Callback::new(move |_| lookup_call())
+              // 请求在途时禁用：双击会连发两次查询，后到的结果还会盖掉先到的提示。
+              disabled=Signal::derive(move || lookup_.loading.get())
+              on_click=lookup_.run
             >
-              {move || if lookup_loading.get() { t("log.looking-up") } else { t("log.look-up") }}
+              {move || if lookup_.loading.get() { t("log.looking-up") } else { t("log.look-up") }}
             </Button>
           </div>
-          {move || lookup_msg.get().map(|m| view! {
+          {move || lookup_.message.get().map(|m| view! {
             <span class="text-xs text-muted-foreground">{m}</span>
           })}
         </Field>

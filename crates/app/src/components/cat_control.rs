@@ -125,7 +125,13 @@ async fn close(conn: Conn) {
 
 /// 电台 CAT 连接条。
 #[component]
-pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoView {
+pub fn CatControl(
+  #[prop(into)] on_reading: Callback<CatReading>,
+  /// 现代风：控件用默认高度、外壳不留虚线（调用方把它放进一块 `.md-tile`，与设计板的
+  /// CAT 行一致）。像素风的工具条密度更紧，保持 32px 与虚线框。
+  #[prop(optional)]
+  roomy: bool,
+) -> impl IntoView {
   let supported = serial().is_some();
   let settings = RwSignal::new(storage::get_json::<Settings>(KEY).unwrap_or_default());
   let status = RwSignal::new(Status::Idle);
@@ -250,9 +256,20 @@ pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoVi
     .map(|b| SelectOption::new(b.to_string(), format!("{b} bps")))
     .collect();
 
+  let ctl = if roomy {
+    ControlSize::Default
+  } else {
+    ControlSize::Sm
+  };
+  let btn = if roomy { Size::Default } else { Size::Sm };
+  let row_class = if roomy {
+    "flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+  } else {
+    "flex flex-wrap items-center gap-2 border border-dashed px-3 py-2 text-xs text-muted-foreground"
+  };
   view! {
     <div class="space-y-2">
-    <div class="flex flex-wrap items-center gap-2 border border-dashed px-3 py-2 text-xs text-muted-foreground">
+    <div class=row_class>
       <span class="text-foreground">{move || t("common.rig-cat")}</span>
       {if supported {
         view! {
@@ -270,9 +287,9 @@ pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoVi
             })
             options=protocol_options
             disabled=Signal::derive(busy)
-            size=ControlSize::Sm
+            size=ctl
             aria_label=Signal::derive(move || t("common.cat-protocol"))
-            class="w-auto"
+            class=if roomy { "min-w-0 flex-1" } else { "w-auto" }
           />
           <SimpleSelect
             value=Signal::derive(move || settings.with(|s| s.baud).to_string())
@@ -282,7 +299,7 @@ pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoVi
             })
             options=baud_options
             disabled=Signal::derive(busy)
-            size=ControlSize::Sm
+            size=ctl
             aria_label=Signal::derive(move || t("common.baud-rate"))
             class="w-auto"
           />
@@ -290,8 +307,8 @@ pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoVi
             <Input
               aria_label=Signal::derive(move || t("common.ci-v-address-hex"))
               title=Signal::derive(move || t("common.ci-v-address-hex-examples"))
-              class="md-input-sm w-14 font-mono uppercase"
-              size=ControlSize::Sm
+              class=if roomy { "w-14 font-mono uppercase" } else { "md-input-sm w-14 font-mono uppercase" }
+              size=ctl
               maxlength=Signal::derive(|| "2".to_owned())
               disabled=Signal::derive(busy)
               value=Signal::derive(move || format!("{:02X}", settings.with(|s| s.civ_addr)))
@@ -305,7 +322,7 @@ pub fn CatControl(#[prop(into)] on_reading: Callback<CatReading>) -> impl IntoVi
           </Show>
           <Button
             variant=Variant::Outline
-            size=Size::Sm
+            size=btn
             disabled=Signal::derive(move || matches!(status.get(), Status::Connecting))
             on_click=Callback::new(move |_| if busy() { disconnect(); status.set(Status::Idle); } else { connect(); })
           >

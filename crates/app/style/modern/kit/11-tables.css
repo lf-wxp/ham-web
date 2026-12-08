@@ -59,6 +59,15 @@
   white-space: nowrap;
 }
 
+/* 行内垂直居中（设计板的通联表 / 奖状表 / 分布表）：默认 `vertical-align: top`
+   是为了长备注换行时不把整行撑高；读数类表格的每一格都是单行，顶对齐会让
+   数值浮在行首。这条规则与上面的默认值同层（不进 `@layer`），靠源顺序覆盖。 */
+.md-table.md-table-middle tbody td,
+.md-table.md-table-middle tbody th,
+.md-table.md-table-middle thead th {
+  vertical-align: middle;
+}
+
 .md-table tbody tr:last-child td,
 .md-table tbody tr:last-child th {
   border-bottom-width: 0;

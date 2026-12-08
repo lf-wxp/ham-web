@@ -1,7 +1,5 @@
 //! 通联记录列表：关键字 / 波段 / 模式 / QSL 筛选，分页表格与编辑 / 删除 / 清空操作。
 
-use std::sync::Arc;
-
 use ham_web_core::qsl_status::{QslStatus, QslTone};
 use leptos::prelude::*;
 
@@ -16,6 +14,7 @@ use super::card_image_mark::CardImageMark;
 use super::grid_cell::GridCell;
 use super::log_helpers::{PAGE_SIZE, station_title};
 use super::qsl_badge::{QslBadge, tone_label};
+use super::qso_filter::use_qso_filter;
 use super::{LogEntry, Logbook, use_log_store};
 use crate::i18n::{t, tf, tp};
 
@@ -31,69 +30,8 @@ pub(super) fn EntryList(
 ) -> impl IntoView {
   // 台站档案册（多台站时每行标出归属）。
   let store = use_log_store();
-  // 列表筛选与分页
-  let query = RwSignal::new(initial_query);
-  let band_filter = RwSignal::new(String::new());
-  let mode_filter = RwSignal::new(String::new());
-  let qsl_filter = RwSignal::new(String::new());
-  let page = RwSignal::new(0usize);
-  // 搜索框绑 `query`（字立刻上屏），筛选按防抖后的副本算：连续输入只重算一次表格。
-  let query_settled = crate::debounced::use_debounced(query, crate::debounced::SEARCH_DEBOUNCE);
-  // 筛选条件变了回到第一页。跟的是**防抖后**的关键词，而且已经在第一页就不写：`RwSignal::set`
-  // 不比较新旧值、照样通知，此前每敲一个字都会让当前这一页的 50 行整体重建一遍（筛选结果还没变）。
-  Effect::new(move |_| {
-    query_settled.track();
-    band_filter.track();
-    mode_filter.track();
-    qsl_filter.track();
-    crate::debounced::set_if_changed(page, 0);
-  });
-
-  // 筛选 + 排序只产出**下标**（指向 `logbook.entries`），不克隆记录：此前每输入一个字都要把全部命中的
-  // 记录克隆一遍再排序，5000 条日志时每键一百多毫秒。渲染时只取当前这一页的 `PAGE_SIZE` 条。
-  // `Arc` 包一层：翻页、改主题这类重渲拿整份下标只是加一次引用计数。
-  //
-  // 排序与关键词无关：按「日期、时间、编号」倒序的整表次序单独挂一个 Memo，日志变了才重排；
-  // 筛选只是按这个次序挑出命中的，不再每换一次关键词就把几千条重排一遍。
-  let order = Memo::new(move |_| {
-    logbook.with(|lb| {
-      let es = &lb.entries;
-      let mut idx: Vec<usize> = (0..es.len()).collect();
-      idx.sort_by(|&a, &b| {
-        let (a, b) = (&es[a], &es[b]);
-        (&b.date, &b.time, b.id).cmp(&(&a.date, &a.time, a.id))
-      });
-      Arc::new(idx)
-    })
-  });
-  let filtered = Memo::new(move |_| {
-    let q = query_settled.with(|q| q.trim().to_uppercase());
-    let (bf, mf, qf) = (band_filter.get(), mode_filter.get(), qsl_filter.get());
-    // QSL 筛选按**四色档位**（走到哪一步）而不是单个标志位：走 LoTW / eQSL
-    // 确认的通联以前会被 `qsl_rcvd` 判成「未确认」，看着像没寄过卡。
-    let tone = QslTone::from_key(&qf);
-    let all = order.get();
-    if q.is_empty() && bf.is_empty() && mf.is_empty() && tone.is_none() {
-      return all;
-    }
-    logbook.with(|lb| {
-      let es = &lb.entries;
-      Arc::new(
-        all
-          .iter()
-          .copied()
-          .filter(|&i| {
-            let e = &es[i];
-            (bf.is_empty() || e.band_label() == bf)
-              && (mf.is_empty() || e.mode == mf)
-              && tone.is_none_or(|tone| QslStatus::of(e).tone() == tone)
-              && e.matches_query(&q)
-          })
-          .collect::<Vec<usize>>(),
-      )
-    })
-  });
-  let page_count = Memo::new(move |_| filtered.with(|v| v.len()).div_ceil(PAGE_SIZE).max(1));
+  // 筛选 / 排序 / 分页状态与两套皮肤共用（见 `super::qso_filter`）。
+  let f = use_qso_filter(store, initial_query);
 
   view! {
     // 日志列表
@@ -103,7 +41,7 @@ pub(super) fn EntryList(
           {move || t("log.records-heading")}
           <span class="ml-2 text-xs font-normal text-muted-foreground">
             {move || {
-              let (n, total) = (filtered.with(|v| v.len()), logbook.with(|l| l.entries.len()));
+              let (n, total) = (f.filtered.with(|v| v.len()), logbook.with(|l| l.entries.len()));
               if n == total {
                 tp("log.records", total, &[&total.to_string()])
               } else {
@@ -153,8 +91,8 @@ pub(super) fn EntryList(
         view! {
           <div class="flex flex-wrap gap-2 border-b px-4 py-3">
             <Input
-              value=query
-              on_change=Callback::new(move |v: String| query.set(v))
+              value=f.query
+              on_change=Callback::new(move |v: String| f.query.set(v))
               kind=InputType::Search
               placeholder=Signal::derive(move || t("log.search-callsign-name-qth"))
               // 工具栏上的筛选器都没有可见标签：无障碍名是读屏与 e2e 的定位契约。
@@ -164,24 +102,24 @@ pub(super) fn EntryList(
               wrapper_class="min-w-48 flex-1"
             />
             <SimpleSelect
-              value=band_filter
-              on_change=Callback::new(move |v: String| band_filter.set(v))
+              value=f.band
+              on_change=Callback::new(move |v: String| f.band.set(v))
               options=band_options
               placeholder=Signal::derive(move || t("log.all-bands"))
               aria_label=Signal::derive(move || t("log.band-filter"))
               class="w-28"
             />
             <SimpleSelect
-              value=mode_filter
-              on_change=Callback::new(move |v: String| mode_filter.set(v))
+              value=f.mode
+              on_change=Callback::new(move |v: String| f.mode.set(v))
               options=mode_options
               placeholder=Signal::derive(move || t("log.all-modes"))
               aria_label=Signal::derive(move || t("log.mode-filter"))
               class="w-28"
             />
             <SimpleSelect
-              value=qsl_filter
-              on_change=Callback::new(move |v: String| qsl_filter.set(v))
+              value=f.qsl
+              on_change=Callback::new(move |v: String| f.qsl.set(v))
               options=tone_options
               placeholder=Signal::derive(move || t("log.all-qsl"))
               aria_label=Signal::derive(move || t("log.qsl-filter"))
@@ -205,8 +143,8 @@ pub(super) fn EntryList(
             </TableHead>
             <TableBody>
               {move || {
-                let start = page.get().min(page_count.get() - 1) * PAGE_SIZE;
-                let rows: Vec<LogEntry> = filtered.with(|idx| {
+                let start = f.page_now.get() * PAGE_SIZE;
+                let rows: Vec<LogEntry> = f.filtered.with(|idx| {
                   logbook.with(|lb| {
                     idx
                       .iter()
@@ -332,12 +270,12 @@ pub(super) fn EntryList(
             view! {
               <div class="flex flex-wrap items-center justify-end gap-2 px-4 py-3">
                 <span class="text-xs tabular-nums text-muted-foreground">
-                  {move || tf("log.page", &[&(page.get() + 1).to_string(), &page_count.get().to_string()])}
+                  {move || tf("log.page", &[&(f.page_now.get() + 1).to_string(), &f.page_count.get().to_string()])}
                 </span>
                 <Pagination
-                  page=Signal::derive(move || page.get() as u32 + 1)
-                  total_pages=Signal::derive(move || page_count.get() as u32)
-                  on_change=Callback::new(move |p| page.set((p - 1) as usize))
+                  page=Signal::derive(move || f.page_now.get() as u32 + 1)
+                  total_pages=Signal::derive(move || f.page_count.get() as u32)
+                  on_change=Callback::new(move |p| f.page.set((p - 1) as usize))
                 />
               </div>
             }

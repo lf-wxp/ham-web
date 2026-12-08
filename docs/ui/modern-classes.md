@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **735** 个类，分 171 组。
+共 **738** 个类，分 171 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -27,7 +27,7 @@
 | `md-bullet` | `md-bullet-dot`(1) |
 | `md-bullets` | `md-bullets`(2) |
 | `md-chart` | `md-chart-pair`(2) |
-| `md-cols` | `md-cols-7-5`(2) |
+| `md-cols` | `md-cols-2`(2) · `md-cols-3`(2) · `md-cols-7-5`(2) |
 | `md-cal` | `md-cal`(1) · `md-cal-cell`(8) · `md-cal-grid`(1) · `md-cal-legend`(1) · `md-cal-scroll`(2) · `md-cal-week`(1) |
 | `md-card` | `md-card-link`(4) · `md-card-title`(1) · `md-card-meta`(2) |
 | `md-cell` | `md-cell`(2) · `md-cell-answered`(3) · `md-cell-current`(1) · `md-cell-flag`(1) · `md-cell-flagged`(2) · `md-cell-grid`(3) · `md-cell-locked`(1) · `md-cell-right`(1) · `md-cell-wrong`(1) |
@@ -160,7 +160,7 @@
 | `md-strip` | `md-strip`(3) · `md-strip-item`(3) · `md-strip-label`(1) · `md-strip-value`(1) |
 | `md-switch` | `md-switch`(6) · `md-switch-thumb`(2) |
 | `md-tab` | `md-tab`(5) |
-| `md-table` | `md-table`(26) · `md-table-block`(2) · `md-table-block-head`(1) · `md-table-compact`(3) · `md-table-fit`(2) · `md-table-loose`(3) · `md-table-scroll`(2) · `md-table-sort`(4) |
+| `md-table` | `md-table`(26) · `md-table-middle`(1) · `md-table-block`(2) · `md-table-block-head`(1) · `md-table-compact`(3) · `md-table-fit`(2) · `md-table-loose`(3) · `md-table-scroll`(2) · `md-table-sort`(4) |
 | `md-tablist` | `md-tablist`(1) |
 | `md-term` | `md-term`(6) · `md-term-abbr`(1) · `md-term-cat`(1) · `md-term-desc`(1) · `md-term-en`(1) · `md-term-foot`(2) · `md-term-foot-count`(1) · `md-term-foot-label`(1) · `md-term-grid`(2) · `md-term-head`(1) · `md-term-meta`(1) · `md-term-title`(1) |
 | `md-tile` | `md-tile`(4) · `md-tile-note`(1) · `md-tile-readout`(1) · `md-tile-value`(1) |

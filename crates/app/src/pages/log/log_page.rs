@@ -15,6 +15,7 @@ use super::entry_list::EntryList;
 use super::form_state::LogFormState;
 use super::log_health_panel::LogHealthPanel;
 use super::log_stats_panel::LogStatsPanel;
+use super::modern::ModernLogPage;
 use super::qsl_image;
 use super::qsl_sync_dialog::QslSyncDialog;
 use super::qso_audio;
@@ -69,10 +70,13 @@ pub fn LogPage() -> impl IntoView {
   };
 
   let edit = move |e: LogEntry| {
+    let call = e.callsign.clone();
     if form.load(&e) {
       form.show_more.set(true);
     }
     editing.set(Some(e.id));
+    // 表单在列表下面：先告诉用户「已载入哪一条」，再滚过去（现代风的录入面板还会闪一下）。
+    crate::ui::push_info(tf("log.edit-loaded", &[&call]));
   };
 
   // 单条删除也问一句：误点一次就永久丢一条通联（含它的 QSL 影像），没有第二次机会。
@@ -239,70 +243,26 @@ pub fn LogPage() -> impl IntoView {
   let on_remove = Callback::new(remove);
   let on_clear = Callback::new(move |()| clear());
 
-  // 现代风：文章页头 + 胶囊工具条；六个面板仍由各自组件渲染（容器语义由共享工具类的现代取值映射）。
+  // 现代风：整页按设计板重排（页头 + 工具条 → 概览 → QSO 记录 → 三栏 → 表单 → 派生统计）。
   if crate::kit::is_modern_at_mount() {
     return view! {
-      <div class="md-page">
-        <crate::kit_modern::ModernPageHead
-          title=Signal::derive(move || t("shell.logbook"))
-          subtitle=Signal::derive(move || t("log.log-online-saved-locally"))
-        />
-
-        <div class="md-glossary-bar">
-          <Button variant=Variant::Ghost on_click=Callback::new(move |_| export())>
-            {move || t("log.export-adif")}
-          </Button>
-          <Button variant=Variant::Ghost on_click=Callback::new(move |_| export_csv_btn())>
-            {move || t("log.export-csv")}
-          </Button>
-          <ButtonLink variant=Variant::Ghost href="/qsl-labels">
-            {move || t("log.print-qsl-labels")}
-          </ButtonLink>
-          // 与同排的 ghost 按钮同权重、同高度：`FileInput` 默认会带 `Outline`（像素风那边
-          // 整排都是描边按钮，样式一致），搬到现代风就成了整排唯一的药丸（见 `docs/ui/modern.md` §4.1）。
-          <FileInput
-            accept=".adi,.adif,.txt"
-            label=Signal::derive(move || t("log.import-adif"))
-            variant=Variant::Ghost
-            on_files=import_adif
-          />
-          <Button variant=Variant::Ghost on_click=Callback::new(move |_| qsl_open.set(true))>
-            {move || t("log.sync-qsl")}
-          </Button>
-          <Button
-            variant=Variant::Secondary
-            disabled=Signal::derive(move || pending_lotw.get() == 0)
-            on_click=Callback::new(move |_| mark_lotw.run(()))
-          >
-            {move || tf("log.mark-lotw-uploaded", &[&pending_lotw.get().to_string()])}
-          </Button>
-        </div>
-
-        <div class="flex flex-col gap-5">
-          <StationPanel book=book on_save=save_station_btn />
-          <LogStatsPanel logbook=logbook book=book />
-          // 体检要把整本日志逐条查一遍（重复、时间、子段……），面板在首屏以下：首帧之后再挂。
-          // 占位 6rem：面板最矮时（空日志 / 几十条）实测 6.1rem，条数多了只会更高。
-          <Deferred min_height="6rem">
-            <LogHealthPanel />
-          </Deferred>
-          <ActivationExportPanel />
-          <EntryForm form=form logbook=logbook book=book editing=editing on_save=on_save />
-          // 记录列表一页 50 行、每行十几个组件：是本页首帧里最重的一块，又在表单之下。
-          // 首帧之后再挂；占位取表格最矮时的实测下限（空日志时列表是个空态，不占位）。
-          <Deferred min_height=list_placeholder>
-            <EntryList
-              logbook=logbook
-              on_edit=on_edit
-              on_remove=on_remove
-              on_clear=on_clear
-              initial_query=initial_query.clone().unwrap_or_default()
-            />
-          </Deferred>
-        </div>
-
-        <QslSyncDialog open=qsl_open />
-      </div>
+      <ModernLogPage
+        logbook=logbook
+        book=book
+        form=form
+        editing=editing
+        qsl_open=qsl_open
+        on_save=on_save
+        on_edit=on_edit
+        on_remove=on_remove
+        on_clear=on_clear
+        on_export_adif=Callback::new(move |_| export())
+        on_export_csv=Callback::new(move |_| export_csv_btn())
+        on_import=import_adif
+        on_mark_lotw=Callback::new(move |_| mark_lotw.run(()))
+        on_save_station=save_station_btn
+        initial_query=initial_query.clone().unwrap_or_default()
+      />
     }
     .into_any();
   }

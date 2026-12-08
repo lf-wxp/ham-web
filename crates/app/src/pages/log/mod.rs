@@ -4,6 +4,7 @@
 mod activation_export_panel;
 mod awards_panel;
 mod bar_list;
+mod callsign_lookup;
 mod card_image_mark;
 mod contest_log;
 mod derived;
@@ -15,16 +16,20 @@ mod grid_fill;
 mod grid_geo;
 mod grid_map;
 mod log_health_panel;
+mod log_health_shared;
 mod log_helpers;
 mod log_page;
 mod log_stats_detail;
 mod log_stats_panel;
+mod modern;
 mod pending_qsl_list;
 mod qsl_badge;
 mod qsl_image;
 mod qsl_sync_dialog;
 mod qso_audio;
+mod qso_filter;
 mod station_panel;
+mod station_shared;
 mod stats_scope_select;
 
 pub use contest_log::ContestLogPage;

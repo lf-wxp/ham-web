@@ -24,6 +24,9 @@ pub fn ModernTableBlock(
   /// 表头的词条 key（调用方给 `"exam.…"` 这类键）。
   #[prop(into)]
   headers: Vec<&'static str>,
+  /// 单元格垂直居中：读数 / 进度类表格（每一格都是单行）传 `true`；带长备注的表格保持默认顶对齐。
+  #[prop(optional)]
+  middle: bool,
   /// `<tbody>` 里的行。
   children: Children,
 ) -> impl IntoView {
@@ -38,6 +41,7 @@ pub fn ModernTableBlock(
       <Table
         density=TableDensity::Compact
         wrapper_class="md-table-fit"
+        class=if middle { "md-table-middle" } else { "" }
         aria_label=Signal::derive(move || table_name.get())
       >
         <TableHead>

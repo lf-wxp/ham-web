@@ -60,7 +60,7 @@ test.describe("现代风断点", () => {
     await page.setViewportSize({ width: 808, height: 900 });
     await open(page, "/");
 
-    // 808 属于「平板紧凑档」：导航已经回顶栏（768 起），但完整 6 项要 900 才放得下。
+    // 808 属于「平板紧凑档」：导航已经回顶栏（768 起），但完整 5 项要 900 才放得下。
     expect(await navListVisible(page), "808px 应有顶栏导航").toBe(true);
 
     // 关键回归：`.md-bento` 曾同时有「视口 900」与「容器 760」两套阈值，
@@ -83,7 +83,12 @@ test.describe("现代风断点", () => {
 
     await expect(page.locator(".md-nav-list")).toBeVisible();
     await expect(page.locator(".md-dock")).toBeHidden();
-    // 紧凑档：完整的 6 项放不下西语，所以「日志」在这一档收进「更多」面板。
+    // 链接行里没有「首页」：首页由站标承担（`docs/ui/modern.md` §4.4）。
+    await expect(page.locator('.md-nav-list a[href="/"]')).toHaveCount(0);
+    await expect(page.locator(".md-brand")).toHaveAttribute("href", "/");
+    // 链接行不再有「首页」，站标成了唯一的首页入口：它必须有可读的无障碍名。
+    await expect(page.locator(".md-brand")).toHaveAccessibleName(/\S/);
+    // 紧凑档：完整的 5 项放不下西语，所以「日志」在这一档收进「更多」面板。
     await expect(page.locator('.md-nav-list a[href="/log"]')).toBeHidden();
   });
 

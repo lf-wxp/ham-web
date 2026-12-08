@@ -225,3 +225,15 @@
   background: hsl(var(--area-h) 62% 52%);
   flex: none;
 }
+
+/* ---------- 通联日志 /log ---------- */
+/* 四张读数卡：桌面四列，手机档两列 —— 通用 .s9-cols 在手机档强制单列，
+   四张卡会拉成一长条，把通联表推到两屏以外。 */
+.s9-log-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#board[data-view='mobile'] .s9-log-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

@@ -317,7 +317,7 @@ test.describe("响应：用得越久越慢的那一类", () => {
     expect(counts.getLog, "作答时又从存储里读了整本日志").toBe(0);
   });
 
-  test("日志页：首屏以下的统计明细在首帧之后挂载，待回卡先列 20 条", async ({ page }) => {
+  test("日志页：首屏以下的统计明细在首帧之后挂载，待回卡先列 4 条", async ({ page }) => {
     await seedModern(page);
     await page.addInitScript((log) => {
       if (window !== window.top) return;
@@ -350,8 +350,9 @@ test.describe("响应：用得越久越慢的那一类", () => {
       .locator("section", { has: page.getByRole("heading", { name: /待确认 QSL/ }) })
       .last();
     await expect(pending).toBeVisible();
-    const rows = pending.locator(".divide-y > div");
-    await expect(rows).toHaveCount(20);
+    // 现代风的待回卡是 <ul><li>，先列 4 条（设计板 `log.js`）；像素风仍是 20 条。
+    const rows = pending.locator("ul > li");
+    await expect(rows).toHaveCount(4);
     await pending.getByRole("button", { name: "显示全部 60 条" }).click();
     await expect(rows).toHaveCount(60);
   });
@@ -567,7 +568,7 @@ test.describe("响应：首帧只建一部分，其余分批补齐", () => {
       .toBe(true);
   });
 
-  test("日志页：记录列表在首帧之后才挂，挂上后是一页 50 行", async ({ page }) => {
+  test("日志页：通联表首帧就有第一页 50 行，奖状区在首帧之后挂载", async ({ page }) => {
     await seedModern(page);
     await page.addInitScript((log) => {
       if (window !== window.top) return;
@@ -575,11 +576,33 @@ test.describe("响应：首帧只建一部分，其余分批补齐", () => {
     }, pendingLog(80));
     await page.goto("/countdown");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // 页头出现的那一刻数一数记录行：-1 = 页头一直没出现。
-    const rowsAtHeader = await firstFrame(page, "/log", "tbody tr", { readyText: "通联日志" });
-    expect(rowsAtHeader, "日志页的首帧应已有页头").not.toBe(-1);
-    expect(rowsAtHeader, "记录列表在表单之下，首帧不该同步建好").toBe(0);
-    await expect(page.locator("#route-content tbody tr")).toHaveCount(50);
+    // 「站内跳进来 → 第一帧看两块在不在」放在同一次 evaluate 里：跨一次 Playwright 往返就看不到首帧了。
+    const atFirstFrame = await page.evaluate(async () => {
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+      const a = document.createElement("a");
+      a.href = "/log";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      for (let i = 0; i < 120; i++) {
+        await frame();
+        const text = document.getElementById("route-content")?.textContent ?? "";
+        if (text.includes("通联日志")) {
+          return {
+            header: true,
+            rows: document.querySelectorAll(
+              '#route-content table[aria-label="QSO LOG / 通联记录"] tbody tr',
+            ).length,
+            awards: document.querySelectorAll("#route-content #awards").length,
+          };
+        }
+      }
+      return { header: false, rows: 0, awards: 0 };
+    });
+    expect(atFirstFrame.header, "日志页的首帧应已有页头").toBe(true);
+    expect(atFirstFrame.rows, "通联表在首屏，首帧就该有第一页 50 行").toBe(50);
+    expect(atFirstFrame.awards, "奖状区在首屏以下，首帧不该同步建好").toBe(0);
+    await expect(page.locator("#route-content #awards")).toBeVisible();
   });
 });
 
