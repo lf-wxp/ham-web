@@ -368,7 +368,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 
 | 类 | 用途 |
 |---|---|
-| `.md-table` + `.md-table-compact` / `-loose` | 字号 12；表头等宽大写 + 表面 2 档灰底，`sort` 自动画排序三角；`TableRow selected` 画浅蓝底 + 首列 3px 蓝轨；标准 8/12、紧凑 4/10、宽松 13/14 三档内距；**行数 ≥ 15 用紧凑档**。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论 |
+| `.md-table` + `.md-table-compact` / `-loose` / `-fit` | 字号 12；表头等宽大写 + 表面 2 档灰底，`sort` 自动画排序三角；`TableRow selected` 画浅蓝底 + 首列 3px 蓝轨；标准 8/12、紧凑 4/10、宽松 13/14 三档内距；**行数 ≥ 15 用紧凑档**。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论，**例外**：速查页（`/reference`）九张表一律紧凑档 —— 设计板 `docs/design/s9/src/pages/reference.js` 全页 `density: 'compact'`，对照表的行本来就只有 3–11 行、且同页并排，混档会让表头字形不一致。`.md-table-fit` 是速查页的贴合档：不挂 `.md-table-scroll` 的 520px 列宽下限，长词在单元格内断开，宽屏双栏的右栏（466px）与手机都不出横向滚动条；其余表格仍用 `.md-table-scroll` 保住列宽 |
 | `.md-page-head-title-row` / `.md-page-head-badge` | 页头标题与徽标同一行（`ModernPageHead` 的 `badge` 插槽，设计板 h2 + tag）；错题集的「共 N 道错题」用它 |
 | `.md-panel` / `.md-panel-flush` / `.md-panel-inset` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`）；SectionCard 的标题是 10/14 内距 + 13px 600 的紧凑头栏，meta 走 `.md-card-meta` 等宽小字；`.md-panel-inset` 是内凹面板（底色低一档、不叠第二条描边，收藏集的列表用） |
 | `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；Default 橙描边 / Secondary 蓝描边 / Outline 中性，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`）；传 `on_select` 时文字区是 `.md-chip-select`（`aria-pressed` 按钮，选中态由根节点 `data-on` 上色）——收藏集的分组过滤胶囊 |
@@ -378,6 +378,11 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-mon`（+ `md-mon-svg` / `md-mon-idle` / `md-mon-hit`） | 怪物插画（`kit_modern::ModernMonster`）：圆角外框 + 同色辉光 + 矢量角色，形态按像素精灵名（`mon_*` / `boss` / `hero`）选定，配色由 `data-tone` 给出；`md-mon-idle` / `md-mon-hit` 是战斗里的待机 / 受击动效（减弱动态偏好下静止）。图鉴、战斗舞台、地图下一关共用 |
 | `.md-file-row` / `.md-file-name` / `.md-file-size` / `.md-file-state` | 上传文件行（`ui::FileRow`）：文件名 + 大小 + `ui::Progress` + 状态文字；完成绿、失败红并可重试，状态文字始终可见 |
 | `.md-tile` | 内嵌小块：一组等价的读数（点划符号卡、时值格、公式卡）。`--md-surface-2` 底 + 1px 描边 + `--md-r-md`；可点的 `<button>` / `<a>` 自带悬停（描边转 `--md-accent-line`）。**不要**用它替代 `.md-panel` —— 它是「面板里的一堆小块」，不是容器 |
+| `.md-tile-readout`（+ `md-tile-value` / `md-tile-note`） | 三段读数小块（`kit_modern::ModernTile`，设计板 `F.tile` / `.s9-ds-tile`）：`md-label` 小标签 + 16px 等宽读数 + 12px 释义，外框沿用 `.md-tile`，这里只补 4px 纵向节奏。速查页 RST 的 R / S / T 三块用它 |
+| `.md-table-block`（+ `md-table-block-head`） | 面板内的表格块（`kit_modern::ModernTableBlock`，设计板 `tableBlock()`）：`.md-label` 小标题 + 右侧 meta + 紧凑 `ui::Table`（滚动容器带 `.md-table-fit`，表格贴合面板、不出横向滚动条）。同一张面板里的第二张表（换算 / 功率 / 标识构成）用它；相邻两块之间自动一条分隔线 |
+| `.md-note-row`（+ `md-note-row-aside`） | 面板脚注行（`kit_modern::ModernNoteRow`，设计板 `.s9-row` 的 note 行）：左侧说明吃剩余宽度、右侧徽标靠右（`aside` 插槽），`bordered` 时与上方表格之间画分隔线。速查页每张面板底部的「数据来自哪个常量」都用它 |
+| `.md-area-grid` / `md-area-cell`（+ `md-area-digit` / `md-area-name` / `md-area-dot`） | 分区矩阵（速查页 `pages/reference/area_cells.rs`）：一块 = 地图上的一个分区，底色与描边取该区色相（内联 `--area-color`，与 `CallAreaMap` 同源），`aria-pressed` 标选中；五列（<720 三列、<480 两列）。`md-area-dot` 是分区胶囊里 8px 的色点 |
+| `.md-quiz-*` | 专题自测（`components::topic_quiz`，全站八十多条知识页的页脚块）：外壳是标准 flush 面板 + `md-section-title` + `md-note-row`；每题 `md-quiz-item`（细线分隔）、题号 `md-quiz-num`（4px 方块，答过转行动色）、选项 `md-quiz-opt`（8px 描边，`data-state` 走 sel / right / wrong 三态）、判分 `md-quiz-verdict`。它不给自己单开强调条或大一号标题 —— 与所挂页面上的其他面板同头同脚。**像素风共用同一份「已答 / 答对」计数行与「换一组」**（`exam.answered-summary` / `correct-summary` + `Size::Sm` 的 Outline 按钮），版式不套 `md-*`，走 `card_class()` + 工具类：两套皮肤只共享计数逻辑，DOM 各自一份 |
 | `.md-smeter`（+ `md-smeter-arc` / `-needle` / `-readout` …） | S 表读数（`kit_modern::SMeter`）：半圆刻度 + 指针 + 可选合格线说明；首页「备考信号」与 `/solar` 这类需要信号强度的面板 |
 | `.md-metric-card`（+ `md-metric-card-head` / `-value` / `-bars`，容器 `md-metric-grid`） | 读数卡（`kit_modern::ModernMetricCard`）：`.md-label` 标签 + 状态标签（就是 `ui::Badge`：good 绿 / warn 橙 / muted 中性）+ 当前值 + 一条细波形（`scaleY` 行波，相位由内联 `--i` 与卡片序号错开），整卡可点；描边每 3 秒轮到下一张变橙（纯 CSS 负相位），悬停 / 聚焦让位给蓝描边；首页「实时传播」三张卡，容器带 `data-pause-offscreen` |
 | `.md-heat-strip`（+ `md-heat-strip-row` / `md-heat-strip-cell`） | 活动矩阵（`kit_modern::ModernHeatStrip`）：列 = 一个时间单位，行 = 强度档，列高与颜色同时表达强弱；首页「学习记录」的 28 天瀑布。与 `/stats` 的 `md-heat`（UTC × 波段，带行标签）不是同一个组件 |
@@ -408,6 +413,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-next-panel`（+ `-main` / `-body` / `-tags` / `-title` / `-actions`，全部通关态 `md-next-cleared`） | 「下一站」面板内容（通联路线 `pages/quest_map/next_panel.rs`，放在 `SectionCard` 里）：矢量怪物插画 + 站名 / 状态标签 / 描述 + `md-rule` + 动作行；全部通关时换成奖杯 + 「呼叫稀有台」入口。`h2#next-quest-title` 是 e2e 的定位契约，不是 `aria-labelledby` 的目标。站名走 `station_name`，与关卡带同一个短名 |
 | `.md-route-verdict` | 路线提示面板里「通关判定」一行的文案（`md-label` 字形，但允许换行、靠右收口，最宽 62%）。仅通联路线用 |
 | `.md-cols-7-5` | 主辅双栏（设计板 `.s9-cols` 的 `7fr / 5fr`）：左栏放主操作面，右栏是补充读数；≥900 并排、窄屏按阅读顺序单列。知识卡片的「翻卡 + 评级 / 掌握度 + 滤波队列」用它 |
+| `.md-masonry` | 面板瀑布流（速查页）：`columns: 2` + `column-gap`，每块 `break-inside: avoid`；`<900` 与筛选到单一主题（`data-single="true"`）时一列。七块面板按列高流动，两列底部差 < 80px（900px 与 1200px 实测）；「依据与核对」放在容器外做页面底部的通栏，不再占一列 —— 三组 7fr/5fr 双栏里短的那一栏底部会空出 200–400px |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
 > （设计板的面板没有角标，左上三角已删除）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边。

@@ -373,9 +373,12 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: .08em;
   color: var(--muted);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .s9-tag--accent { color: var(--accent-ink); border-color: var(--accent); }
 .s9-tag--blue { color: var(--blue); border-color: var(--blue); }
+/* 四色 QSL 档位的「纸质已收」：与蓝（电子确认）、行动色（已寄出）并列的第三档状态色。 */
+.s9-tag--green { color: var(--green); border-color: var(--green); }
 .s9-key {
   display: inline-flex;
   align-items: center;

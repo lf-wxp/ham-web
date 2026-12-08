@@ -180,3 +180,48 @@
 .s9-bm-new .s9-input { flex: 1; min-width: 0; }
 /* 移出收藏的退场由 S9.presence 卸载：关闭态淡出取 --dur-fast，关闭态不拦截点击 */
 [data-bm-row][data-state='closed'] { opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+
+/* 考试速查（/reference）：分区矩阵。
+   产品页画的是按省着色的中国地图（几何来自 cn-provinces.bin，板上不复制），这里用
+   10 个分区块代替地图形状：`--area-h` 就是 core::reference::call_area_color 的十档色相，
+   点一块 = 在地图上点中该省的任一省份，选中态由 ref-area 动作写到 data-pick。 */
+.s9-ref-areas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.s9-ref-area {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, hsl(var(--area-h) 62% 52%) 45%, var(--line));
+  border-radius: var(--r3);
+  background: color-mix(in srgb, hsl(var(--area-h) 62% 52%) 12%, var(--surface-2));
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--tr-base);
+}
+.s9-ref-area:hover { color: var(--fg); border-color: hsl(var(--area-h) 62% 52%); }
+.s9-ref-area[data-pick='1'] {
+  color: var(--fg);
+  border-color: hsl(var(--area-h) 62% 52%);
+  box-shadow: inset 0 0 0 1px hsl(var(--area-h) 62% 52%), var(--glow);
+}
+.s9-ref-area-digit {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: hsl(var(--area-h) 68% 60%);
+}
+.s9-ref-area-name { font-size: 11px; line-height: 1.45; word-break: keep-all; }
+/* 胶囊里的分区色点：与矩阵、地图同一档色相 */
+.s9-ref-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: hsl(var(--area-h) 62% 52%);
+  flex: none;
+}

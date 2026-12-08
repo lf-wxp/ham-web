@@ -660,6 +660,12 @@ S9.onAction = (act, el, ev) => {
       S9.toast(`${el.dataset.domain} / ${el.dataset.topic} · ${el.dataset.n} 题`);
       break;
     }
+    // 考试速查：分区矩阵一格 = 地图上的一个分区（产品页按省着色，点省即选中该区）。
+    case 'ref-area': {
+      $$('[data-act="ref-area"]').forEach(x => { x.dataset.pick = x === el ? '1' : '0'; });
+      S9.toast(`分区 ${el.dataset.area} 区 · ${el.dataset.regions}`);
+      break;
+    }
     case 'row-pick': {
       $$('#board tr[data-mistake-row]').forEach(x => { x.dataset.pick = x === el ? '1' : '0'; });
       S9.toast(`LOCK · ${el.dataset.pcode}`);

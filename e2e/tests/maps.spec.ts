@@ -1,4 +1,12 @@
+import type { Page } from "@playwright/test";
+
 import { expect, seedLog, stubApi, test } from "./fixtures";
+
+/**
+ * `/reference` 的分区选择组。现代风页面上还有一组「速查分组」胶囊，同样带「全部」，
+ * 所以按组名限定，别在整页上按 radio 名取（严格模式下会命中两个）。
+ */
+const areaGroup = (page: Page) => page.getByRole("radiogroup", { name: "分区号地图", exact: true });
 
 /** 地图类页面。地图本体是 `<svg role="img">`，世界内容横向平铺三份，标记计数要按「至少」断言。 */
 
@@ -63,8 +71,8 @@ test("分区号地图：按分区号着色，选一个分区只留下它", async
   await page.goto("/reference");
   const map = page.getByRole("img", { name: /^中国业余电台分区号地图/ });
   await expect(map).toBeVisible();
-  const all = page.getByRole("radio", { name: "全部" });
-  const zone3 = page.getByRole("radio", { name: "3", exact: true });
+  const all = areaGroup(page).getByRole("radio", { name: "全部" });
+  const zone3 = areaGroup(page).getByRole("radio", { name: "3", exact: true });
 
   // 31 个省级行政区各有一块（多环的省份会画成多个 polygon，所以按「至少」断言）；
   // 每个省两个文本：省名 + 分区号。
@@ -97,8 +105,8 @@ test("分区号地图：点省份选中它所属的分区，再点取消", async
   await page.goto("/reference");
   const map = page.getByRole("img", { name: /^中国业余电台分区号地图/ });
   await expect(map).toBeVisible();
-  const all = page.getByRole("radio", { name: "全部" });
-  const zone3 = page.getByRole("radio", { name: "3", exact: true });
+  const all = areaGroup(page).getByRole("radio", { name: "全部" });
+  const zone3 = areaGroup(page).getByRole("radio", { name: "3", exact: true });
   await expect(all).toHaveAttribute("aria-checked", "true");
 
   // 多边形互相相邻，真实鼠标点会落到最上层的邻省上：直接对目标元素派发 click。
@@ -122,7 +130,7 @@ test("分区号地图：选中的省画在淡出省的标签之上", async ({ pa
 
   // 北京（1 区）的标注点落在河北（3 区）上：选 3 区后，淡出的「北京」标签必须在文档里排在
   // 所有选中多边形之前（SVG 后画的盖住先画的），否则它会浮在被点亮的河北之上、读起来像河北的字。
-  await page.getByRole("radio", { name: "3", exact: true }).click();
+  await areaGroup(page).getByRole("radio", { name: "3", exact: true }).click();
   const order = await map.evaluate((svg) => {
     const nodes = [...svg.querySelectorAll("polygon, text[data-label]")];
     const firstSelected = nodes.findIndex(

@@ -160,6 +160,9 @@ test.describe("橙色文字的对比度（浅色）", () => {
   const cases = [
     // [路由, 选择器, 说明, 阈值]
     ["/reference", ".md-area-digit", "分区数字（17px 粗体）", 4.5],
+    // 省名压在分区底色上（每块一档色相），是最容易漏的一类：数字走的 `--md-accent-ink` 很深，
+    // 省名继承的是 muted，只量数字会把这个坑放过去。
+    ["/reference", ".md-area-name", "分区矩阵的省名（11px）", 4.5],
     ["/reference", ".md-rst-key", "RST 的 R / S / T", 4.5],
     ["/", ".md-home-title em", "hero 强调词「操作证」（36px+ 大字）", 3],
   ] as const;
@@ -199,22 +202,27 @@ test.describe("橙色文字的对比度（浅色）", () => {
           g: t.g * t.a + b.g * (1 - t.a),
           b: t.b * t.a + b.b * (1 - t.a),
         });
-        const el = document.querySelector(sel) as HTMLElement;
-        const layers: { r: number; g: number; b: number; a: number }[] = [];
-        for (let p: HTMLElement | null = el; p; p = p.parentElement) {
-          const c = parse(getComputedStyle(p).backgroundColor);
-          if (c && c.a > 0) {
-            layers.push(c);
-            if (c.a >= 1) break;
+        // 同一选择器命中多个元素时逐个量、取最差的一个：分区矩阵十块的底色各取一档色相
+        // （`--area-color` 掺 12%），只量第一块会漏掉最深 / 最浅的几档。
+        const measure = (el: HTMLElement) => {
+          const layers: { r: number; g: number; b: number; a: number }[] = [];
+          for (let p: HTMLElement | null = el; p; p = p.parentElement) {
+            const c = parse(getComputedStyle(p).backgroundColor);
+            if (c && c.a > 0) {
+              layers.push(c);
+              if (c.a >= 1) break;
+            }
           }
-        }
-        let bg = layers.length && layers[layers.length - 1].a >= 1 ? layers.pop()! : { r: 244, g: 243, b: 238, a: 1 };
-        let cur: { r: number; g: number; b: number } = bg;
-        while (layers.length) cur = over(layers.pop()!, cur);
-        const fg = parse(getComputedStyle(el).color)!;
-        const f = over(fg, cur);
-        const [hi, lo] = [lum(f), lum(cur)].sort((x, y) => y - x);
-        return { ratio: (hi + 0.05) / (lo + 0.05), color: getComputedStyle(el).color };
+          const bg = layers.length && layers[layers.length - 1].a >= 1 ? layers.pop()! : { r: 244, g: 243, b: 238, a: 1 };
+          let cur: { r: number; g: number; b: number } = bg;
+          while (layers.length) cur = over(layers.pop()!, cur);
+          const fg = parse(getComputedStyle(el).color)!;
+          const f = over(fg, cur);
+          const [hi, lo] = [lum(f), lum(cur)].sort((x, y) => y - x);
+          return { ratio: (hi + 0.05) / (lo + 0.05), color: getComputedStyle(el).color };
+        };
+        const all = Array.from(document.querySelectorAll<HTMLElement>(sel)).map(measure);
+        return all.reduce((worst, cur) => (cur.ratio < worst.ratio ? cur : worst), all[0]);
       }, selector);
 
       expect(r.ratio, `${label} 的文字色 ${r.color} 对比度只有 ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(need);

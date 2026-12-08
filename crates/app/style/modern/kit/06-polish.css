@@ -355,32 +355,69 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
 }
 
 @layer components {
-  /* 速查页：分区色点、分区网格、RST 三卡、通联短语 */
+  /* 速查页：分区色点、分区矩阵、面板内的表块与脚注行、读数小块。
+     分区矩阵的色相与地图同源（`core::reference::call_area_color` 返回的 `hsl()`），
+     内联的 `--area-color` 只画描边与浅底；数字仍取行动色墨 —— 十档色相里浅的几档
+     在浅色主题上过不了 4.5:1（`modern_a11y.spec.ts` 按 `.md-area-digit` 量过）。 */
   .md-area-dot {
     width: 8px;
     height: 8px;
     border-radius: var(--md-r-pill);
   }
 
+  /* 矩阵与上方地图之间的间距交给父级 `flex flex-col gap-3`：这里再写 `margin-top`
+     会与 gap 叠加成 26px（这张网格现在只被 `AreasPanel` 用，且总在 gap 容器里）。 */
   .md-area-grid {
     display: grid;
     gap: var(--md-space-2);
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    margin-top: var(--md-space-3-5);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  /* 设计板的矩阵窄屏降两档列：<720 三列、<480 两列。 */
+  @media (width < 720px) {
+    .md-area-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 480px) {
+    .md-area-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* 一块 = 地图上的一个分区：点一下选中该区（`aria-pressed`），再点一次由调用方取消。 */
   .md-area-cell {
-    display: flex;
-    gap: var(--md-space-2-5);
-    padding: var(--md-space-2-5) var(--md-space-3);
-    border: 1px solid var(--md-border);
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-2-5);
+    border: 1px solid color-mix(in srgb, var(--area-color, var(--md-border)) 45%, var(--md-border));
     border-radius: var(--md-r-md);
-    background-color: var(--md-surface-2);
+    background-color: color-mix(
+      in srgb,
+      var(--area-color, var(--md-surface-2)) 12%,
+      var(--md-surface-2)
+    );
+    color: var(--md-fg-muted);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease),
+      box-shadow var(--md-dur-fast) var(--md-ease);
   }
 
-  .md-area-cell[data-active="true"] {
-    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
-    background-color: color-mix(in srgb, var(--md-blue) 10%, var(--md-surface));
+  .md-area-cell:hover {
+    color: var(--md-fg);
+    border-color: var(--area-color, var(--md-border-strong));
+  }
+
+  .md-area-cell[aria-pressed="true"] {
+    color: var(--md-fg);
+    border-color: var(--area-color, var(--md-border-strong));
+    box-shadow: inset 0 0 0 1px var(--area-color, var(--md-border-strong));
   }
 
   .md-area-digit {
@@ -390,97 +427,134 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     color: var(--md-accent-ink);
   }
 
-  .md-rst-grid {
-    display: grid;
-    gap: var(--md-space-2-5);
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  /* 省名是 11px（宽屏 13px）正文，都够不上 WCAG 的「大字」：`--md-fg-muted` 直接压在
+     12% 掺色的底上，浅色主题最差只有约 4.2:1（7 区 hue 245 / 0 区 hue 310），过不了 4.5。
+     向 `--md-fg` 掺 20% 后十档色相最差约 5.2:1，深色主题同步变亮（≈5.5:1）。
+     `modern_a11y.spec.ts` 按 `.md-area-name` 取十块里的最差值守着，别改回纯 muted。 */
+  .md-area-name {
+    font-size: var(--md-text-2xs);
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--md-fg-muted) 80%, var(--md-fg));
   }
 
-  .md-rst-card {
-    padding: var(--md-space-3-5);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
-    background-color: var(--md-surface-2);
-  }
-
-  .md-rst-card-head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--md-space-2);
-    margin-bottom: var(--md-space-0-5);
-  }
-
+  /* RST 的键字母：字号跟所在行（读数小块的标签行），只加粗换色。 */
   .md-rst-key {
-    font-size: var(--md-text-md);
+    font-family: var(--md-font-mono);
     font-weight: 700;
     color: var(--md-accent-ink);
   }
 
-  .md-rst-levels {
+  /* 速查页的瀑布流：面板按列高自动流动，列底不留空。
+     三组 7fr/5fr 双栏里短的那一栏（分区 / 电平 / 短句）底部会空出 200–400px ——
+     `align-items: start` 只能保证两块都从顶端开始，管不了结尾。
+     列数只由「有没有筛选」与视口决定：筛到单一主题时必须整行（一列），
+     否则那一个面板只占半个版心。 */
+  .md-masonry {
+    columns: 2;
+    column-gap: var(--md-space-3-5);
+  }
+
+  .md-masonry > * {
+    /* 一块面板不许被拆到两列：拆开后面板头与表格会分家，读起来像两张卡。 */
+    break-inside: avoid;
+    margin-bottom: var(--md-space-3-5);
+  }
+
+  /* 最后一块的下边距交给外层的 `gap`：否则它与下面那块通栏之间会多出一道 14px。 */
+  .md-masonry > *:last-child {
+    margin-bottom: 0;
+  }
+
+  .md-masonry[data-single="true"] {
+    columns: 1;
+  }
+
+  @media (width < 900px) {
+    .md-masonry {
+      columns: 1;
+    }
+  }
+
+  /* 面板内的表格块（`kit_modern::ModernTableBlock`）：小标题行 10/12/6，表格自己贴边。 */
+  .md-table-block-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-1-5);
+  }
+
+  /* 同一张面板里的第二张表：与上一块之间一条分隔线（设计板 `border-top: 1px`）。
+     两个选择器都要：两块都是 `ModernTableBlock` 时命中前一个（电平面板的换算 / 功率），
+     而发射类别面板的前一块是裸 `ui::Table`（渲染成 `.md-table-fit` 的滚动容器），
+     只写 `.md-table-block + .md-table-block` 会让那两张表之间没有线。 */
+  .md-table-block + .md-table-block,
+  .md-table-fit + .md-table-block {
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 速查页的贴合表格：宽度跟着面板走，长词在单元格内断开。
+     不挂 `.md-table-scroll` —— 那条规则给表格一个 520px 的列宽下限（日志、竞赛记录这类
+     列宽固定的表需要它），速查表在手机上宁可折行也不要横向滚动条；面板里还有三列的长文本，
+     320px 下容不下 520px。`ui::Table` 的 `overflow-x: auto` 保留，只给极长的公式串兜底。 */
+  .md-table-fit .md-table :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+
+  /* 窄屏再收一档单元格内距：4/10 在 270px 宽的面板里，四条竖内距要吃掉 80px。 */
+  @media (width < 640px) {
+    .md-table-fit .md-table :is(th, td) {
+      padding-inline: var(--md-space-2);
+    }
+  }
+
+  /* 面板脚注行（`kit_modern::ModernNoteRow`）：说明吃剩余宽度，徽标靠右。 */
+  .md-note-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-3);
+  }
+
+  .md-note-row[data-bordered="true"] {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-note-row-aside {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    margin-left: auto;
+  }
+
+  /* 读数小块（`kit_modern::ModernTile`）：标签 / 读数 / 释义三段 4px 节奏。 */
+  .md-tile-readout {
     display: grid;
     gap: var(--md-space-1);
-    margin-top: var(--md-space-2);
-    padding-top: var(--md-space-2);
-    border-top: 1px solid var(--md-border);
-    font-size: var(--md-text-sm);
   }
 
-  .md-rst-levels > div {
-    display: grid;
-    grid-template-columns: 20px 1fr;
-    gap: var(--md-space-1-5);
+  .md-tile-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-base);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--md-fg);
+    font-variant-numeric: tabular-nums;
   }
 
-  .md-phrases {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .md-phrase {
-    display: grid;
-    gap: 4px 16px;
-    padding: 10px 0;
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-phrase:first-child {
-    border-top: 0;
-  }
-
-  @media (min-width: 640px) {
-    .md-phrase {
-      grid-template-columns: 8.5rem 1fr;
-    }
+  .md-tile-note {
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+    color: var(--md-fg-muted);
   }
 }
 
 @layer components {
-  /* 专题自测：页面底部的附加区块 */
+  /* 页面底部附加区块（专题自测 / 相关主题）的容器：与页面同版心，底部留白。 */
   .md-related {
     max-width: var(--md-page-max);
     padding-top: 0;
     padding-bottom: var(--md-space-12);
-  }
-
-  .md-quiz {
-    padding: 14px 0;
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-quiz:first-of-type {
-    border-top: 0;
-  }
-
-  .md-quiz-q {
-    font-size: var(--md-text-base);
-    line-height: 1.6;
-  }
-
-  .md-quiz-options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-1-5);
-    margin-top: var(--md-space-2-5);
   }
 }
 

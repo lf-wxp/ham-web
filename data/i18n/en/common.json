@@ -171,7 +171,6 @@
   "common.field-has-wrong-type": "Field {} has the wrong type",
   "common.field-is-not-rgba": "Field {} is not RGBA bytes of that size",
   "common.frequency-and-mode-fill": "Frequency and mode fill in automatically once connected",
-  "common.from-related-topics-in": "From related topics in this bank, scored instantly",
   "common.full-name": "Full name",
   "common.geomagnetically-active-k-high": "Geomagnetically active (K = {}): high-latitude and auroral paths may degrade noticeably. This simplified model does not include geomagnetic disturbance, so treat the result with caution.",
   "common.go": "Go",
@@ -481,6 +480,10 @@
   "common.cat-protocol-kenwood": "Kenwood / Elecraft / newer Yaesu",
   "common.quiz-summary": "All three done — carry on reading",
   "common.quiz-retry": "Shuffle again",
+  "common.quiz-meta": {
+    "one": "{} question · instant scoring",
+    "other": "{} questions · instant scoring"
+  },
   "common.error-invalid-json": "Invalid JSON: {}",
   "common.error-http-status": "HTTP error: {}",
   "common.error-load-bank-config": "Failed to load question bank config: {}",

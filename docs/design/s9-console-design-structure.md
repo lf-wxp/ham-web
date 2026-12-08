@@ -201,7 +201,7 @@ docs/design/
 | --- | --- | --- | --- | --- | --- |
 | `F.panel` / `F.card` / `F.section` | 卡片 / 面板 / 区块 | 1px `--line` 描边、`--r4` 圆角、`--surface` 底、14px 内边距；`s9-panel--inset` 内凹变体 | `s9-has-pop` 时 body `overflow:visible` | 由内容决定 | M01 |
 | `F.row` / `F.stack` / `F.cols` / `F.spread` / `F.rule` | 栅格与分隔 | flex/grid；`.s9-cols` 由 `--cols` 变量决定列；`--sp-*` 间距；1px `--rule` 线 | 窄屏 `minmax(0, 1fr)` 单列 | 无 | M01 |
-| `F.label` / `F.note` / `F.mono` / `F.tag` / `F.badge` | 排版标签 | `--text-xs` 12px 大写等宽标签 / 12px 说明 / `tabular-nums` 等宽值 / 24px 高 `--r1` 标签 | `s9-tag--accent` / `s9-tag--blue` 换语义色 | 无 | M01 |
+| `F.label` / `F.note` / `F.mono` / `F.tag` / `F.badge` | 排版标签 | `--text-xs` 12px 大写等宽标签 / 12px 说明 / `tabular-nums` 等宽值 / 24px 高 `--r1` 标签 | `s9-tag--accent` / `s9-tag--blue` / `s9-tag--green` 换语义色 | 无 | M01 |
 
 ### 3.5 M05 基础控件
 

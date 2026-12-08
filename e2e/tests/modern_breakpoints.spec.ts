@@ -51,6 +51,9 @@ async function navListVisible(page: Page) {
   });
 }
 
+/** 速查页的贴合表格数：操作证 / 发射类别 / 标识构成 / 换算 / 功率 / RST / 短句 / 前缀 / 依据。 */
+const EXPECTED_REFERENCE_TABLES = 9;
+
 test.describe("现代风断点", () => {
   test("808px：平板紧凑档——导航已回顶栏，栅格仍是单列", async ({ page }) => {
     await seed(page);
@@ -215,48 +218,66 @@ test.describe("现代风断点", () => {
     });
   }
 
-  test("320px：窄屏表格在自己的容器里滚，不撑破页面", async ({ page }) => {
+  test("320px：速查表格在容器内折行，不出现横向滚动条", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 320, height: 720 });
     await open(page, "/reference");
+    // 速查页不用 `Deferred`（瀑布流列高由整组面板决定，见 `modern_page.rs`），表格随页面同步挂载；
+    // 这里仍用 poll 只是等 `open()` 之后的首轮布局，数量必须正好是九张：丢一张表不能悄悄通过。
+    await expect
+      .poll(() => page.locator(".md-table-fit .md-table").count(), { timeout: 5_000 })
+      .toBe(EXPECTED_REFERENCE_TABLES);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow, "整页不得横向滚动").toBeLessThanOrEqual(1);
 
-    // 有滚动容器的表格必须有列宽下限，否则会先被挤扁再滚。
-    const table = await page.evaluate(() => {
-      const wrap = document.querySelector(".md-table-scroll");
-      const el = wrap?.querySelector(".md-table");
-      if (!el) return null;
-      return {
-        min: parseFloat(getComputedStyle(el).minWidth || "0"),
-        scrollable: wrap ? getComputedStyle(wrap).overflowX : null,
-      };
-    });
-    // 不用 `if (table)` 跳过：页面上没有滚动容器里的表格，这条用例就什么也没测，应当红。
-    expect(table, "/reference 应有 .md-table-scroll 里的表格").not.toBeNull();
-    expect(table!.scrollable).toBe("auto");
-    // 520 = 最宽的列组在 320 视口下的可读下限（见 `kit.css` 的 `.md-table` 最小宽度）。
-    expect(table!.min).toBeGreaterThanOrEqual(520);
+    // 逐张量，不抽样 —— 四列（操作证）、三列长文本（RST / 发射类别 / 短句）与两列
+    // （标识构成）在 320px 下都可能被不可断的长词撑开，漏一类就是回归。
+    const tables = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>(".md-table-fit")).map((wrap) => {
+        const el = wrap.querySelector<HTMLElement>(".md-table");
+        return {
+          label: el?.getAttribute("aria-label") ?? "(无表名)",
+          wrap: wrap.clientWidth,
+          content: wrap.scrollWidth,
+          table: el ? Math.round(el.getBoundingClientRect().width) : 0,
+          rows: el?.querySelectorAll("tbody tr").length ?? 0,
+          overflowX: getComputedStyle(wrap).overflowX,
+        };
+      }),
+    );
+    expect(tables.length, `速查页应有 ${EXPECTED_REFERENCE_TABLES} 张贴合表格`).toBe(EXPECTED_REFERENCE_TABLES);
+    for (const t of tables) {
+      expect(t.rows, `${t.label} 没渲染出行`).toBeGreaterThan(0);
+      // 横向滚动只作兜底（极长的公式串）；320px 下的正常路径是折行，不是横滚。
+      expect(t.overflowX, `${t.label} 的容器要保留兜底横滚`).toBe("auto");
+      expect(
+        t.content - t.wrap,
+        `${t.label} 在 320px 下出现横向滚动（内容 ${t.content} > 容器 ${t.wrap}）`,
+      ).toBeLessThanOrEqual(1);
+      expect(t.table, `${t.label} 比容器还宽`).toBeLessThanOrEqual(t.wrap + 1);
+    }
 
-    // 溢出的滚动容器必须键盘可达（axe: scrollable-region-focusable，WCAG 2.1.1）：
-    // 逐个量，不抽样 —— `/reference` 上有手写表与 `TableSection` 两类来源，漏一类就是回归。
+    // 兜底：真被极长的公式串撑开时，那个容器必须能用键盘滚（axe: scrollable-region-focusable）。
+    // 不筛 overflow 再循环 —— 九张表都不溢出时那会是一条空断言。这里对每张表断言
+    // 「溢出 ⇔ 进 Tab 序 + 有区域语义」，两个方向都成立：不溢出时不进 Tab 序（`ui::Table`
+    // 只在溢出时才加 `tabindex` / `role`），一旦溢出就必须能键盘滚且区域有名字。
     const regions = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>(".md-table-scroll")).map((el) => ({
+      Array.from(document.querySelectorAll<HTMLElement>(".md-table-fit")).map((el) => ({
         overflow: el.scrollWidth > el.clientWidth,
         tabindex: el.getAttribute("tabindex"),
         role: el.getAttribute("role"),
         label: el.getAttribute("aria-label"),
       })),
     );
-    const overflowing = regions.filter((r) => r.overflow);
-    expect(overflowing.length, "320px 下至少应有一张表溢出，否则这条断言什么也没测").toBeGreaterThan(0);
-    for (const r of overflowing) {
-      expect(r.tabindex).toBe("0");
-      expect(r.role).toBe("region");
-      expect(r.label, "region 必须有可访问名").toBeTruthy();
+    expect(regions.length).toBe(EXPECTED_REFERENCE_TABLES);
+    for (const r of regions) {
+      const name = r.label ?? "(无表名)";
+      expect(r.tabindex === "0", `${name} 的 tabindex 与是否溢出不一致`).toBe(r.overflow);
+      expect(r.role === "region", `${name} 的 role 与是否溢出不一致`).toBe(r.overflow);
+      if (r.overflow) expect(r.label, `${name} 溢出但没有可访问名`).toBeTruthy();
     }
   });
 

@@ -524,92 +524,28 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
 @layer components {
   /* ============================================================
-     页面底部「自测」检查点
+     页面底部「自测」检查点（`components::topic_quiz::TopicQuiz`）
      ------------------------------------------------------------
-     以前它是「面板 + 三题直排」：没有题号、选项像输入框、题与题之间只有一条细线，
-     读起来像正文里突然插了一串表单。现在：
-       · 独立卡片 + 顶部强调条，明确「这是一次检查」；
-       · 每题带圆形题号，题与题之间留白而不是贴线；
-       · 选项行式（字母徽标 + 文本 + 行尾判定），选中/正确/错误三态走 data-state；
-       · 顶部实时进度、底部「换一组」与完成总结。
+     外壳与页面上任何一块面板相同：`md-panel md-panel-flush` +
+     `md-section-title`（标题 + 右侧 meta）+ `md-note-row`（计数 + 动作）。
+     它挂在八十多条知识页的底部，形态必须与那些页面的面板一致 —— 旧版的渐变强调条、
+     17px 标题与圆形题号是另一套语言。
+     题目之间用细线分隔（与速查页的表格行同一节奏）；选项、字母块与「多选」标签
+     一律取 8px / 4px 圆角（圆角只留给状态点）。
      ============================================================ */
-  .md-quiz-panel {
-    position: relative;
-    padding: 22px 24px 18px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-lg);
-    background-color: var(--md-surface);
-    overflow: hidden;
-  }
-
-  /* 顶部强调条：一眼区分「互动区」与正文区块 */
-  .md-quiz-panel::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--md-orange), var(--md-violet));
-  }
-
-  .md-quiz-bar {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--md-space-4);
-    padding-bottom: var(--md-space-3-5);
-    border-bottom: 1px solid var(--md-border);
-  }
-
-  .md-quiz-bar-main {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
-
-  .md-quiz-title {
-    margin: 0;
-    font-family: var(--md-font-display);
-    font-size: var(--md-text-md);
-    font-weight: 660;
-    letter-spacing: 0;
-  }
-
-  .md-quiz-sub {
-    margin: 0;
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-quiz-score {
-    display: flex;
-    align-items: baseline;
-    gap: var(--md-space-2);
-    flex-shrink: 0;
-    font-size: var(--md-text-sm);
-  }
-
-  .md-quiz-score .md-mono {
-    font-size: var(--md-text-md);
-    font-weight: 640;
-    /* 纯橙在亮色底上只有 3.29:1（17px 正文需 4.5）；掺一点前景色压暗，
-       深色主题下几乎无变化。 */
-    color: color-mix(in srgb, var(--md-orange) 74%, var(--md-fg));
-  }
-
-  .md-quiz-score-label {
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
   .md-quiz-list {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    margin: 18px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .md-quiz-item {
+    padding: var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-quiz-item:first-child {
+    border-top: 0;
   }
 
   .md-quiz {
@@ -624,14 +560,15 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     gap: var(--md-space-2-5);
   }
 
+  /* 题号：等宽小方块（与 chip / 表头的 4px 圆角同一族），答过之后转行动色。 */
   .md-quiz-num {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 22px;
+    min-width: 24px;
     height: 22px;
-    margin-top: 1px;
-    border-radius: var(--md-r-pill);
+    padding-inline: 5px;
+    border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
@@ -650,13 +587,16 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.65;
   }
 
+  /* 「多选」：描边小标签（`md-label` 字形），不是实心药丸。 */
   .md-quiz-tag {
     flex-shrink: 0;
-    margin-top: var(--md-space-0-5);
-    padding: 1px 7px;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-surface-2);
-    font-size: var(--md-text-xs);
+    margin-top: 2px;
+    padding: 1px 6px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    letter-spacing: 0.04em;
     color: var(--md-fg-muted);
   }
 
@@ -664,7 +604,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-1-5);
-    padding-inline-start: var(--md-space-8);
   }
 
   .md-quiz-opt {
@@ -674,7 +613,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     width: 100%;
     padding: var(--md-space-2) var(--md-space-3);
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
+    border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
     font: inherit;
@@ -699,7 +638,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    border-radius: var(--md-r-pill);
+    border-radius: var(--md-r-xs);
     background-color: var(--md-surface-3);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
@@ -711,7 +650,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     min-width: 0;
   }
 
-  /* 行尾判定标记：状态由 data-state 决定，避免用 ✗/✓ 字符挤在文本里 */
+  /* 行尾判定标记：状态由 data-state 决定，避免用 ✗/✓ 字符挤在文本里。 */
   .md-quiz-mark {
     flex-shrink: 0;
     width: 14px;
@@ -764,9 +703,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
   .md-quiz-verdict {
     margin: 0;
-    /* 与上方选项行留出块距：判分文字直接贴住最后一个选项时，看起来像选项的一部分。 */
     margin-block-start: var(--md-space-2-5);
-    padding-inline-start: var(--md-space-8);
     font-size: var(--md-text-sm);
     font-weight: 540;
   }
@@ -779,18 +716,23 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     color: var(--md-danger-ink);
   }
 
-  .md-quiz-foot {
+  /* 脚部计数：`md-note-row` 里的一段读数（标签 + 等宽数字，再一组标签 + 数字）。 */
+  .md-quiz-score {
     display: flex;
-    align-items: center;
-    gap: var(--md-space-3);
-    margin-top: 20px;
-    padding-top: var(--md-space-3-5);
-    border-top: 1px solid var(--md-border);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1-5) var(--md-space-2);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-quiz-score .md-mono {
+    font-size: var(--md-text-md);
+    font-weight: 640;
+    /* 纯橙在亮色底上只有 3.29:1（17px 正文需 4.5）；掺一点前景色压暗，深色下几乎无变化。 */
+    color: color-mix(in srgb, var(--md-orange) 74%, var(--md-fg));
   }
 
   .md-quiz-summary {
-    margin: 0;
-    flex: 1;
     font-size: var(--md-text-sm);
     color: var(--md-fg-muted);
   }
@@ -800,20 +742,15 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     font-weight: 540;
   }
 
-  .md-quiz-foot .md-btn {
-    margin-inline-start: auto;
-  }
-
   @media (width < 640px) {
-    .md-quiz-options,
-    .md-quiz-verdict {
-      padding-inline-start: 0;
+    .md-quiz-item {
+      padding: var(--md-space-3);
     }
   }
 }
 
-/* 自测卡：滚动定位时避开吸顶导航 */
-.md-quiz-panel {
+/* 自测与相关主题：滚动定位时避开吸顶导航。 */
+.md-related {
   scroll-margin-top: calc(var(--md-nav-h) + 20px);
 }
 

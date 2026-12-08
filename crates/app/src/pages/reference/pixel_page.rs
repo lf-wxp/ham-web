@@ -1,5 +1,6 @@
-//! 考试速查页：操作证权限、分区号、RST 信号报告、发射类别标识、
-//! 50Ω 电平换算、功率与 dBm 对照、单位前缀、通联英语短句。
+//! 考试速查（像素风）：单列卡片堆叠的旧版布局。
+//!
+//! 现代风有独立实现（`modern_page.rs`），两边只共享 `crates/core` 的数据表。
 
 use ham_web_core::reference::{
   CALL_AREAS, EMISSION_DESIGNATION, EMISSION_TYPES, KNOWLEDGE_SOURCES, LEVEL_CONVERSIONS,
@@ -9,20 +10,12 @@ use leptos::prelude::*;
 
 use crate::components::call_area_map::CallAreaMap;
 use crate::components::common::{PageContainer, PageHeader, TableSection};
-use crate::data;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
-use crate::ui::{
-  Chip, ChipGroup, ScrollRegion, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-};
-use crate::util::set_title;
+use crate::ui::{Chip, ChipGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
 
 #[component]
-pub fn ReferencePage() -> impl IntoView {
-  set_title("shell.exam-reference-title");
-  // 分区号与省名是知识库正文（`crates/core` 的数据表），译文按模块维护；本页不是
-  // `KnowledgePage`，译文要自己挂一次，否则英文 / 西语界面里这一节仍是中文。
-  data::use_knowledge_i18n();
+pub(super) fn PixelReferencePage() -> impl IntoView {
   // 地图与色块共用同一个选区：`None` 表示「不分分区，全部同色」。
   let selected = RwSignal::new(None::<String>);
   // 点已选中的分区（或「全部」传空串）→ 取消选择。
@@ -35,223 +28,6 @@ pub fn ReferencePage() -> impl IntoView {
       };
     });
   });
-  if crate::kit::is_modern_at_mount() {
-    return view! {
-      <div class="md-root">
-        <div class="md-page md-article-page">
-          <crate::kit_modern::ModernPageHead
-            title=Signal::derive(move || t("shell.exam-reference-title"))
-            subtitle=Signal::derive(move || t("exam.licence-privileges-zones-rst"))
-          />
-
-          <div class="md-article">
-            <section class="md-panel">
-              <h2 class="md-panel-title">{move || t("exam.operator-licence-classes-and")}</h2>
-              <ScrollRegion
-                class="md-table-scroll"
-                aria_label=Signal::derive(move || t("exam.operator-licence-classes-and"))
-              >
-                <table class="md-table">
-                  <thead>
-                    <tr>
-                      <th>{move || t("exam.class-column")}</th>
-                      <th>{move || t("exam.frequency-range")}</th>
-                      <th>{move || t("exam.power-limit")}</th>
-                      <th>{move || t("radio.notes")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {LICENSE_CLASSES
-                      .iter()
-                      .map(|c| {
-                        view! {
-                          <tr>
-                            <th scope="row" class="md-mono">{move || tf("learning.class", &[c.class])}</th>
-                            <td>{move || kt_tracked(c.freq)}</td>
-                            <td>{move || kt_tracked(c.power)}</td>
-                            <td class="md-muted">{move || kt_tracked(c.note)}</td>
-                          </tr>
-                        }
-                      })
-                      .collect_view()}
-                  </tbody>
-                </table>
-              </ScrollRegion>
-            </section>
-
-            <section class="md-panel">
-              <h2 class="md-panel-title">{move || t("exam.amateur-radio-zone-numbers")}</h2>
-              <p class="md-muted md-sm">{move || t("exam.call-area-map-hint")}</p>
-              <div class="mt-3">
-                <CallAreaMap selected=selected on_select=toggle_area />
-              </div>
-              <div class="md-chip-row mt-3">
-                <ChipGroup
-                  value=Signal::derive(move || selected.get().clone().unwrap_or_default())
-                  on_change=Callback::new(move |v: String| toggle_area.run(v))
-                  aria_label=Signal::derive(move || t("exam.call-area-map"))
-                >
-                  {CALL_AREAS
-                    .iter()
-                    .map(|a| {
-                      view! {
-                        <Chip value=a.digit allow_deselect=true>
-                          <span class="md-area-dot" style=format!("background: {}", call_area_color(a.digit))></span>
-                          <span class="md-mono">{a.digit}</span>
-                        </Chip>
-                      }
-                    })
-                    .collect_view()}
-                  <Chip value="" allow_deselect=true>
-                    {move || t("exam.all")}
-                  </Chip>
-                </ChipGroup>
-              </div>
-              <div class="md-area-grid">
-                {move || {
-                  let sel = selected.get();
-                  CALL_AREAS
-                    .iter()
-                    .map(|a| {
-                      let active = sel.as_deref() == Some(a.digit);
-                      view! {
-                        <div class="md-area-cell" data-active=active.to_string()>
-                          <span class="md-area-digit">{a.digit}</span>
-                          <span class="md-muted md-sm">{move || data::kt_tracked(a.regions)}</span>
-                        </div>
-                      }
-                    })
-                    .collect_view()
-                }}
-              </div>
-            </section>
-
-            <section class="md-panel">
-              <h2 class="md-panel-title">{move || t("shell.rst-report")}</h2>
-              <div class="md-rst-grid">
-                {RST_SCALES
-                  .iter()
-                  .map(|s| {
-                    view! {
-                      <div class="md-rst-card">
-                        <div class="md-rst-card-head">
-                          <span class="md-mono md-rst-key">{s.key}</span>
-                          <span>{move || kt_tracked(s.name)}</span>
-                        </div>
-                        <p class="md-muted md-sm">{move || kt_tracked(s.note)}</p>
-                        <dl class="md-rst-levels">
-                          {s
-                            .levels
-                            .iter()
-                            .map(|&(num, desc)| {
-                              view! {
-                                <div>
-                                  <dt class="md-mono">{num}</dt>
-                                  <dd class="md-muted">{move || kt_tracked(desc)}</dd>
-                                </div>
-                              }
-                            })
-                            .collect_view()}
-                        </dl>
-                      </div>
-                    }
-                  })
-                  .collect_view()}
-              </div>
-            </section>
-
-            <section class="md-panel">
-              <h2 class="md-panel-title">{move || t("exam.emission-designators")}</h2>
-              <ScrollRegion
-                class="md-table-scroll"
-                aria_label=Signal::derive(move || t("exam.emission-designators"))
-              >
-                <table class="md-table">
-                  <thead>
-                    <tr>
-                      <th>{move || t("exam.designator")}</th>
-                      <th>{move || t("exam.name")}</th>
-                      <th>{move || t("radio.notes")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {EMISSION_TYPES
-                      .iter()
-                      .map(|e| {
-                        view! {
-                          <tr>
-                            <th scope="row" class="md-mono">{e.code}</th>
-                            <td>{move || kt_tracked(e.name)}</td>
-                            <td class="md-muted">{move || kt_tracked(e.desc)}</td>
-                          </tr>
-                        }
-                      })
-                      .collect_view()}
-                  </tbody>
-                </table>
-              </ScrollRegion>
-            </section>
-
-            <TableSection
-              title="发射类别标识的构成"
-              headers=&["组成", "含义", "示例"]
-              rows=EMISSION_DESIGNATION
-              class="min-w-[720px]"
-            />
-
-            <TableSection
-              title="50Ω 电平换算（dBm · dBμV · 电动势）"
-              headers=&["换算", "公式", "说明"]
-              rows=LEVEL_CONVERSIONS
-              class="min-w-[720px]"
-            />
-
-            <TableSection
-              title="功率与 dBm 对照（含操作证功率上限）"
-              headers=&["功率", "dBm", "说明"]
-              rows=POWER_DBM_TABLE
-              class="min-w-[720px]"
-            />
-
-            <TableSection
-              title="单位前缀与量级"
-              headers=&["前缀", "倍数", "示例"]
-              rows=UNIT_PREFIXES
-              class="min-w-[720px]"
-            />
-
-            <section class="md-panel">
-              <h2 class="md-panel-title">{move || t("exam.contact-english-phrases")}</h2>
-              <dl class="md-phrases">
-                {PHRASES
-                  .iter()
-                  .map(|p| {
-                    view! {
-                      <div class="md-phrase">
-                        <dt class="md-muted md-sm">{move || kt_tracked(p.usage)}</dt>
-                        <dd>
-                          <div class="md-mono">{p.en}</div>
-                          <div class="md-muted md-sm">{move || kt_tracked(p.zh)}</div>
-                        </dd>
-                      </div>
-                    }
-                  })
-                  .collect_view()}
-              </dl>
-            </section>
-
-            <TableSection
-              title="知识来源与时效"
-              headers=&["领域", "来源", "说明"]
-              rows=KNOWLEDGE_SOURCES
-              class="min-w-[720px]"
-            />
-          </div>
-        </div>
-      </div>
-    }
-    .into_any();
-  }
 
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
@@ -346,7 +122,7 @@ pub fn ReferencePage() -> impl IntoView {
                     <div class=cell>
                       <span class=digit_class>{a.digit}</span>
                       <span class="text-xs leading-5 text-muted-foreground">
-                        {move || data::kt_tracked(a.regions)}
+                        {move || kt_tracked(a.regions)}
                       </span>
                     </div>
                   }
@@ -480,5 +256,4 @@ pub fn ReferencePage() -> impl IntoView {
       </PageContainer>
     </div>
   }
-  .into_any()
 }

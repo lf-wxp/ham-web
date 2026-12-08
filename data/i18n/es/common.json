@@ -171,7 +171,6 @@
   "common.field-has-wrong-type": "El campo {} tiene un tipo incorrecto",
   "common.field-is-not-rgba": "El campo {} no son bytes RGBA de ese tamaño",
   "common.frequency-and-mode-fill": "La frecuencia y el modo se rellenan al conectar",
-  "common.from-related-topics-in": "De temas relacionados de este banco, con corrección inmediata",
   "common.full-name": "Nombre completo",
   "common.geomagnetically-active-k-high": "Actividad geomagnética (K = {}): los trayectos de latitud alta y aurorales pueden degradarse notablemente. Este modelo simplificado no incluye la perturbación geomagnética, así que interpreta el resultado con cautela.",
   "common.go": "Ir",
@@ -481,6 +480,10 @@
   "common.cat-protocol-kenwood": "Kenwood / Elecraft / Yaesu recientes",
   "common.quiz-summary": "Las tres hechas: sigue leyendo",
   "common.quiz-retry": "Otra tanda",
+  "common.quiz-meta": {
+    "one": "{} pregunta · corrección inmediata",
+    "other": "{} preguntas · corrección inmediata"
+  },
   "common.error-invalid-json": "JSON no válido: {}",
   "common.error-http-status": "Error HTTP: {}",
   "common.error-load-bank-config": "No se pudo cargar la configuración del banco de preguntas: {}",

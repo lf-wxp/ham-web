@@ -19,11 +19,15 @@ pub fn RelatedTopics() -> impl IntoView {
           // 标签走知识库词典：本组件挂在路由外壳里，页面自己不一定拉了词典。
           data::use_knowledge_i18n();
           if crate::kit::is_modern() {
+            // 与「自测 3 题」同一种面板：flush 外壳 + 13px 面板头，两块在同一条页面底部
+            // 不会一大一小（旧版这里用 24px 的 `md-panel-title`，比上面那块大一号）。
             return view! {
               <div class="md-page md-related">
-                <section class="md-panel">
-                  <h2 class="md-panel-title">{move || t("common.related-topics")}</h2>
-                  <div class="md-chip-row">
+                <section class="md-panel md-panel-flush">
+                  <div class="md-section-title">
+                    <h2 class="min-w-0">{move || t("common.related-topics")}</h2>
+                  </div>
+                  <div class="md-chip-row p-3.5">
                     {items
                       .iter()
                       .map(|&(href, label)| {

@@ -36,10 +36,12 @@
   .s9-canvas { padding: var(--sp-3); }
   .s9-board-body { padding: var(--sp-3) var(--sp-3) 28px; }
   .s9-foot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s9-ref-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (width < 480px) {
   .s9-bar-div, .s9-status { display: none; }
   .s9-board-head { padding: 10px var(--sp-3) 12px; }
+  .s9-ref-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 外壳档 360：顶栏品牌文字折叠，只留标记与工具区 */
 @media (width < 360px) {
@@ -208,6 +210,8 @@
 /* 搜索结果摘要改两行折行，避免 390px 档下被裁掉 40 余像素 */
 #board[data-view='mobile'] .s9-dlg-row-snip { white-space: normal; overflow-wrap: anywhere; }
 #board[data-view='mobile'] .s9-file-name { overflow-wrap: anywhere; }
+/* 分区矩阵：5 列放不下时收成 2 列（手机预览与 <720 的真实窄屏同一口径） */
+#board[data-view='mobile'] .s9-ref-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* 手机框内装饰层不参与滚动宽度；屏高随视口收缩，底部 dock 始终可见 */
 #board[data-view='mobile'] .s9-phone--fab { overflow: hidden; }
 .s9-mobile-screen { height: min(720px, calc(100vh - 300px)); min-height: 420px; }
