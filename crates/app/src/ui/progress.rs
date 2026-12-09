@@ -29,6 +29,10 @@ pub fn Progress(
   #[prop(optional, into)] label: Option<TextValue>,
   #[prop(optional, into)] tone: Signal<ProgressTone>,
   #[prop(optional, into)] class: String,
+  /// 静帧：不画「进行中」那一格的呼吸灯。读数面板里的进度（图鉴的排查进度）用它 ——
+  /// 它只是把比例画出来，不是「正在答题」。
+  #[prop(optional)]
+  quiet: bool,
 ) -> impl IntoView {
   // 现代风：设计板的 40 格仪表条（每格 1px 圆角、2px 间隙），
   // 像素风仍是按格推进的 `pxl-bar`。
@@ -76,7 +80,7 @@ pub fn Progress(
               let filled = (v * 40 + 50) / 100;
               if i < filled {
                 "done"
-              } else if i == filled && v < 100 {
+              } else if i == filled && v < 100 && !quiet {
                 "now"
               } else {
                 "empty"

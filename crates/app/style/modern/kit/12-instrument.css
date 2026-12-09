@@ -224,6 +224,20 @@
     font-size: var(--md-text-compact);
   }
 
+  /* 大号档：图鉴读数这类「一眼看清规模」的三格仪表，数值 26px 等宽（设计板 `F.readout`）。
+     标签与单位仍是 12px；大号档把单位收到数值下方（设计板的读数格是「标签 / 数值 / 单位」
+     三行），其余档位保持「数值 + 单位」同一行。 */
+  .md-readout-row[data-large="true"] .md-readout-row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .md-readout-row[data-large="true"] .md-readout-row-value {
+    font-size: var(--md-text-stat);
+    line-height: 1.1;
+  }
+
   /* <480：Z 的「69.3 − j42.4 Ω」在 3 列里放不下（实测 119px > 99px），
      密集档退回 2 列（3 行）；读数一个不少，只是换行多一行。 */
   @media (width < 480px) {
@@ -235,6 +249,16 @@
   /* 峰值所在的格用行动色文字（设计板 `.s9-nec-sample-cell.is-peak`）。 */
   .md-readout-row-cell[data-peak="true"] .md-readout-row-value {
     color: var(--md-accent-ink);
+  }
+
+  /* 读数语气：已消除这类「完成」读数取绿，可排查这类「该去做」的读数取行动色。
+     只换数值颜色，标签与单位保持次要色。 */
+  .md-readout-row-cell[data-tone="accent"] .md-readout-row-value {
+    color: var(--md-accent-ink);
+  }
+
+  .md-readout-row-cell[data-tone="green"] .md-readout-row-value {
+    color: var(--md-green-ink);
   }
 
   /* ---------- 图表舞台 ---------- */

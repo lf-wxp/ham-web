@@ -60,6 +60,12 @@
     gap: var(--md-space-1);
   }
 
+  /* 标题上方的等宽眉标（设计板 `PRACTICE / BESTIARY`）。只有设计稿明确画出眉标的
+     页面才传 `kicker`，其余页头仍是「标题 + 说明」两件，高度不变。 */
+  .md-page-head-kicker {
+    display: block;
+  }
+
   /* 标题与徽标同一行（设计板 `s9-spread` 的 h2 + tag）；窄屏徽标跟着折到下一行。 */
   .md-page-head-title-row {
     display: flex;
@@ -971,57 +977,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     background-color: color-mix(in srgb, var(--md-green) 16%, var(--md-surface));
     color: var(--md-green);
   }
-
-  /* 图鉴条目：纹章 + 信息列 */
-  .md-monster {
-    display: flex;
-    gap: var(--md-space-3-5);
-    padding: var(--md-space-3-5) var(--md-space-4);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-lg);
-    background-color: var(--md-surface);
-  }
-
-  .md-monster-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-1-5);
-    min-width: 0;
-    flex: 1;
-  }
-
-  .md-monster-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 10px;
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-monster-q {
-    font-size: var(--md-text-sm);
-    line-height: 1.55;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .md-monster-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-monster-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--md-space-2-5);
-  }
 }
 
 @layer components {
@@ -1170,10 +1125,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     font-weight: 640;
     color: var(--md-fg);
   }
-
-  .md-due {
-    color: var(--md-danger-ink);
-  }
 }
 
 @layer components {
@@ -1289,71 +1240,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     100% {
       opacity: 0;
     }
-  }
-
-  /* 图鉴列表与统计 */
-  .md-monster-list {
-    display: grid;
-    gap: var(--md-space-3);
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  @media (min-width: 900px) {
-    .md-monster-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .md-dex-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--md-space-3);
-  }
-
-  .md-dex-stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--md-space-0-5);
-    padding: var(--md-space-3) var(--md-space-3-5);
-    border-radius: var(--md-r-md);
-    background-color: var(--md-surface-2);
-  }
-
-  .md-dex-value {
-    font-size: var(--md-text-xl);
-    font-weight: 680;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .md-dex-due {
-    color: var(--md-accent-ink);
-  }
-
-  .md-dex-label {
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
-  }
-
-  .md-dex-progress {
-    margin-top: var(--md-space-4);
-  }
-
-  .md-dex-progress-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--md-space-3);
-    margin-bottom: var(--md-space-2);
-    font-size: var(--md-text-sm);
-    color: var(--md-fg-muted);
-  }
-
-  .md-filter-chips {
-    margin-bottom: var(--md-space-3-5);
   }
 }
 

@@ -28,6 +28,10 @@ pub fn ButtonLink(
   /// 无可见文字时的无障碍名称（图标链接必填）。
   #[prop(optional, into)]
   aria_label: Option<TextValue>,
+  /// 补充说明元素的 id：链接名在一组里重复出现时（如每条错题一个「排查」），
+  /// 用它把「排查哪一条」的上下文读给读屏用户，可见名保持不变。
+  #[prop(optional, into)]
+  aria_describedby: Option<String>,
   /// 原生 `title`（鼠标悬停提示）。
   #[prop(optional, into)]
   title: Option<TextValue>,
@@ -65,6 +69,7 @@ pub fn ButtonLink(
       rel=rel
       download=download
       aria-label=move || aria_label.as_ref().map(TextValue::get)
+      aria-describedby=aria_describedby
       title=move || title.as_ref().map(TextValue::get)
       on:click=move |e| {
         if let Some(cb) = on_click {

@@ -64,6 +64,27 @@
   "rpg.due-label": "Pendientes",
   "rpg.dex-progress": "Progreso del rastreo",
   "rpg.dex-percent": "{}% eliminados",
+  "rpg.dex-kicker": "PRACTICE / BESTIARY",
+  "rpg.dex-due-badge": "{} pendientes",
+  "rpg.dex-readouts": "LECTURAS DEL REGISTRO",
+  "rpg.dex-unit": {
+    "one": "ud",
+    "other": "uds"
+  },
+  "rpg.dex-topics": "TEMAS",
+  "rpg.dex-topics-meta": "Ordenado por cantidad",
+  "rpg.dex-entries": "ENTRADAS",
+  "rpg.dex-entries-meta": "Página {} de {} · {} en total · vencidas primero",
+  "rpg.dex-current-topic": "TEMA ACTUAL",
+  "rpg.dex-due-first": "VENCIDAS PRIMERO",
+  "rpg.dex-note": "Vencidas primero. Progreso = eliminados ÷ (eliminados + activos); los errores nuevos agrandan el denominador. Datos del libro de errores y del conjunto eliminado locales.",
+  "rpg.dex-cleared": "Todas las interferencias eliminadas",
+  "rpg.dex-cleared-hint": "No queda interferencia por revisar. Las entradas dominadas salen del libro de errores; el registro solo conserva su recuento.",
+  "rpg.dex-no-signal": "NO SIGNAL",
+  "rpg.dex-all-clear": "ALL CLEAR",
+  "rpg.dex-no-code": "Sin ID de pregunta",
+  "rpg.dex-strength-label": "Intensidad de interferencia: {} de {} respuestas correctas por acertar",
+  "rpg.dex-revenge-scope": "Rastrear QRM pendiente (ámbito: {})",
   "rpg.revenge-all": "Rastrear QRM pendiente",
   "rpg.classic-list": "Lista clásica de errores",
   "rpg.filter-topic": "Filtrar por tema",
@@ -185,5 +206,9 @@
   "rpg.route-stations": "Estaciones de este banco",
   "rpg.route-verdict": "Regla de superación",
   "rpg.route-verdict-text": "Elimina todo el QRM para superar; sin batería, fallas",
-  "rpg.data-note": "Los datos vienen del guardado local rpg-stars y del banco; no hace falta conexión."
+  "rpg.data-note": "Los datos vienen del guardado local rpg-stars y del banco; no hace falta conexión.",
+  "rpg.dex-page-status": "Página {} de {}, {} en total",
+  "rpg.dex-filter-empty": "Sin interferencias en este tema",
+  "rpg.dex-filter-empty-hint": "Ahora mismo no hay interferencias que revisar en este tema. Vuelve a todos los temas.",
+  "rpg.dex-view-all": "Ver todos los temas"
 }

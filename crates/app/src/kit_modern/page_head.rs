@@ -11,10 +11,16 @@
 
 use leptos::prelude::*;
 
+use crate::ui::TextValue;
+
 #[component]
 pub fn ModernPageHead(
   #[prop(into)] title: Signal<String>,
   #[prop(into)] subtitle: Signal<String>,
+  /// 标题上方的等宽眉标（设计板 `PRACTICE / BESTIARY`）。只有设计稿明确画出眉标的
+  /// 页面才传；不传时页头高度与其它页面完全一致。
+  #[prop(optional, into)]
+  kicker: Option<TextValue>,
   /// 右侧操作区（搜索 / 筛选 / 新建）。与像素 `PageHeader` 的 `actions` 同义。
   #[prop(optional)]
   actions: Option<ViewFn>,
@@ -29,6 +35,8 @@ pub fn ModernPageHead(
     <header data-page-head class="md-article-head md-page-head">
       <div class="md-page-head-row">
         <div class="md-page-head-copy">
+          {kicker
+            .map(|k| view! { <span class="md-label md-page-head-kicker">{move || k.get()}</span> })}
           <div class="md-page-head-title-row">
             <h1 class="md-article-title">{move || title.get()}</h1>
             {badge.map(|badge| view! { <div class="md-page-head-badge">{badge.run()}</div> })}

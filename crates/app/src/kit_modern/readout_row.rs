@@ -14,6 +14,28 @@ use leptos::prelude::*;
 
 use crate::ui::TextValue;
 
+/// 一格读数的语气：读数本身也是状态的一部分（「已消除」绿、「可排查」橙）。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ReadoutCellTone {
+  #[default]
+  Normal,
+  /// 行动 / 需要注意的读数（橙字）。
+  Accent,
+  /// 已完成的读数（绿字）。
+  Green,
+}
+
+impl ReadoutCellTone {
+  /// `data-tone` 的取值；默认档不输出属性（CSS 只认 `accent` / `green`）。
+  const fn attr(self) -> Option<&'static str> {
+    match self {
+      Self::Normal => None,
+      Self::Accent => Some("accent"),
+      Self::Green => Some("green"),
+    }
+  }
+}
+
 /// 一格读数。
 #[derive(Clone)]
 pub struct ReadoutItem {
@@ -22,6 +44,8 @@ pub struct ReadoutItem {
   pub unit: TextValue,
   /// 峰值所在的格：数值转行动色（设计板 `.is-peak`）。
   pub peak: bool,
+  /// 读数语气（默认中性；`peak` 与 `Accent` 同色，二选一即可）。
+  pub tone: ReadoutCellTone,
 }
 
 impl ReadoutItem {
@@ -36,6 +60,7 @@ impl ReadoutItem {
       value: value.into(),
       unit: unit.into(),
       peak: false,
+      tone: ReadoutCellTone::Normal,
     }
   }
 
@@ -43,6 +68,13 @@ impl ReadoutItem {
   #[must_use]
   pub const fn peak_if(mut self, peak: bool) -> Self {
     self.peak = peak;
+    self
+  }
+
+  /// 设置读数语气。
+  #[must_use]
+  pub const fn tone(mut self, tone: ReadoutCellTone) -> Self {
+    self.tone = tone;
     self
   }
 }
@@ -67,6 +99,10 @@ pub fn ModernReadoutRow(
   /// 密集档（求解条）：数值 15–16px，给 3 列窄屏留出余量；面板读数仍用 17px。
   #[prop(optional)]
   dense: bool,
+  /// 大号面板读数（设计板 `F.readout` 的 `size: 26`）：数值 26px 等宽，
+  /// 用于「一眼看清规模」的仪表盘读数（图鉴的活跃 / 已消除 / 可排查）。
+  #[prop(optional)]
+  large: bool,
 ) -> impl IntoView {
   let cols = cols.unwrap_or(2).max(1);
   let narrow = narrow_cols.unwrap_or(cols).max(1);
@@ -75,6 +111,7 @@ pub fn ModernReadoutRow(
       class="md-readout-row"
       data-plain=plain.to_string()
       data-dense=dense.to_string()
+      data-large=large.then_some("true")
       data-cols=cols.to_string()
       data-plate=plate.to_string()
       style=format!("--cols:{cols};--narrow-cols:{narrow}")
@@ -82,9 +119,19 @@ pub fn ModernReadoutRow(
       {items
         .into_iter()
         .map(|item| {
-          let ReadoutItem { label, value, unit, peak } = item;
+          let ReadoutItem {
+            label,
+            value,
+            unit,
+            peak,
+            tone,
+          } = item;
           view! {
-            <div class="md-readout-row-cell" data-peak=peak.then_some("true")>
+            <div
+              class="md-readout-row-cell"
+              data-peak=peak.then_some("true")
+              data-tone=tone.attr()
+            >
               <span class="md-label">{move || label.get()}</span>
               <span class="md-readout-row-main">
                 <span class="md-readout-row-value">{move || value.get()}</span>

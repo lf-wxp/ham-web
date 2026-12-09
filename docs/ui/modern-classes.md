@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **788** 个类，分 180 组。
+共 **813** 个类，分 181 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -50,7 +50,7 @@
 | `md-danger` | `md-danger-text`(1) |
 | `md-dayheat` | `md-dayheat`(1) · `md-dayheat-axis`(1) · `md-dayheat-cell`(7) · `md-dayheat-cells`(1) · `md-dayheat-row`(1) · `md-dayheat-wd`(1) |
 | `md-delta` | `md-delta-down`(1) · `md-delta-flat`(1) · `md-delta-list`(1) · `md-delta-name`(1) · `md-delta-row`(4) · `md-delta-up`(1) |
-| `md-dex` | `md-dex-due`(1) · `md-dex-label`(1) · `md-dex-progress`(1) · `md-dex-progress-head`(1) · `md-dex-stat`(1) · `md-dex-stats`(1) · `md-dex-value`(1) |
+| `md-dex` | `md-dex-archive`(1) · `md-dex-code`(2) · `md-dex-dock`(1) · `md-dex-due-first`(1) · `md-dex-entries`(1) · `md-dex-grid`(2) · `md-dex-left`(1) · `md-dex-list`(1) · `md-dex-meta`(2) · `md-dex-more`(1) · `md-dex-note`(1) · `md-dex-progress`(1) · `md-dex-progress-head`(1) · `md-dex-q`(1) · `md-dex-rail`(1) · `md-dex-row`(4) · `md-dex-row-action`(2) · `md-dex-row-body`(1) · `md-dex-row-head`(2) · `md-dex-row-topic`(1) · `md-dex-state`(2) · `md-dex-state-icon`(1) · `md-dex-state-note`(1) · `md-dex-state-title`(1) · `md-dex-toolbar`(2) · `md-dex-toolbar-count`(1) · `md-dex-toolbar-main`(1) · `md-dex-toolbar-topic`(1) · `md-dex-topic-chips`(2) |
 | `md-dial` | `md-dial`(2) · `md-dial-arc`(2) · `md-dial-needle`(3) · `md-dial-tick`(4) |
 | `md-dialog` | `md-dialog-close`(3) · `md-dialog-desc`(1) · `md-dialog-foot`(2) · `md-dialog-head`(2) · `md-dialog-panel`(1) · `md-dialog-title`(1) · `md-dialog-veil`(1) |
 | `md-display` | `md-display`(3) |
@@ -69,7 +69,7 @@
 | `md-formula` | `md-formula`(1) |
 | `md-formula-block` | `md-formula-block`(1) |
 | `md-footnote` | `md-footnote`(2) |
-| `md-filter` | `md-filter-chips`(1) |
+| `md-filter` | `md-filter-row`(4) · `md-filter-row-count`(1) · `md-filter-row-name`(1) · `md-filter-row-track`(2) · `md-filter-rows`(1) |
 | `md-flip` | `md-flip`(1) |
 | `md-glossary` | `md-glossary-bar`(1) · `md-glossary-search`(2) |
 | `md-group` | `md-group-title`(1) |
@@ -99,7 +99,6 @@
 | `md-mistake` | `md-mistake-cause`(1) · `md-mistake-foot`(1) · `md-mistake-level`(3) · `md-mistake-mine`(2) · `md-mistake-remove`(2) · `md-mistake-row`(1) · `md-mistake-stats`(6) · `md-mistake-topic`(1) |
 | `md-mon` | `md-mon`(7) · `md-mon-hit`(2) · `md-mon-idle`(2) · `md-mon-svg`(1) |
 | `md-mono` | `md-mono`(4) |
-| `md-monster` | `md-monster`(1) · `md-monster-body`(1) · `md-monster-foot`(1) · `md-monster-list`(2) · `md-monster-meta`(1) · `md-monster-q`(1) · `md-monster-top`(1) |
 | `md-moon` | `md-moon-disc`(2) |
 | `md-note` | `md-note-row`(2) · `md-note-row-aside`(1) |
 | `md-morse` | `md-morse-card`(3) · `md-morse-ch`(1) · `md-morse-code`(1) · `md-morse-key`(5) · `md-morse-play`(2) |
@@ -114,12 +113,12 @@
 | `md-opt` | `md-opt`(8) · `md-opt-flag`(1) · `md-opt-flag-right`(1) · `md-opt-flag-wrong`(1) · `md-opt-input`(1) · `md-opt-key`(4) · `md-opt-right`(3) · `md-opt-lock`(2) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
 | `md-expl` | `md-expl`(1) · `md-expl-head`(1) · `md-expl-note`(1) · `md-expl-right`(1) · `md-expl-wrong`(1) |
 | `md-option` | `md-option`(11) · `md-option-group`(1) · `md-time-opt`(6) |
-| `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
+| `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-kicker`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
 | `md-pagination` | `md-pagination`(1) |
 | `md-palette` | `md-palette`(3) · `md-palette-backdrop`(1) · `md-palette-body`(1) · `md-palette-empty`(1) · `md-palette-foot`(1) · `md-palette-alias`(1) · `md-palette-go`(3) · `md-palette-group`(1) · `md-palette-glyph`(1) · `md-palette-href`(1) · `md-palette-input`(3) · `md-palette-input-row`(1) · `md-palette-item`(4) · `md-palette-list`(1) · `md-palette-sec`(1) · `md-palette-sub`(1) · `md-palette-title`(1) · `md-palette-bars`(1) · `md-palette-main`(1) · `md-palette-state`(1) · `md-palette-tag`(1) |
 | `md-panel` | `md-panel`(25) · `md-panel-body`(1) · `md-panel-flush`(3) · `md-panel-head`(1) · `md-panel-head-actions`(1) · `md-panel-head-meta`(2) · `md-panel-head-title`(1) · `md-panel-inset`(1) · `md-panel-title`(2) |
 | `md-nec` | `md-nec-3d-stage`(1) · `md-nec-bench`(2) · `md-nec-canvas-stage`(1) · `md-nec-dock`(1) · `md-nec-left`(2) · `md-nec-legend-feed`(1) · `md-nec-legend-handle`(1) · `md-nec-legend-wire`(1) · `md-nec-right`(2) |
-| `md-picker` | `md-picker-title`(1) · `md-day`(7) · `md-cal-nav`(5) · `md-cal-nav-icon`(2) · `md-cal-week`(1) |
+| `md-picker` | `md-picker-title`(1) · `md-day`(7) · `md-cal-nav`(5) · `md-cal-nav-icon`(2) |
 | `md-ping` | `md-ping`(2) |
 | `md-popover` | `md-popover`(2) |
 | `md-practice` | `md-practice`(9) · `md-practice-bar`(2) · `md-practice-cols`(2) · `md-practice-foot`(1) · `md-practice-foot-keys`(1) · `md-practice-foot-nav`(1) · `md-practice-foot-note`(1) · `md-practice-foot-row`(1) · `md-practice-head`(1) · `md-practice-main`(1) · `md-practice-progress`(1) · `md-practice-rig`(1) · `md-practice-rig-body`(1) · `md-practice-rig-head`(2) · `md-practice-rig-note`(1) · `md-practice-rig-spread`(1) |
@@ -150,6 +149,8 @@
 | `md-rule` | `md-rule`(1) |
 | `md-data-readout` | `md-data-readout`(1) · `md-data-readout-value`(1) |
 | `md-sigbars` | `md-sigbar`(5) · `md-sigbars`(2) |
+| `md-sigil` | `md-sigil`(1) · `md-sigil-cell`(7) · `md-sigil-col`(1) |
+| `md-seg` | `md-seg-cell`(1) · `md-seg-meter`(1) |
 | `md-route` | `md-route-verdict`(1) |
 | `md-skel` | `md-skel`(2) · `md-skel-block`(1) · `md-skel-fill`(1) · `md-skel-card`(1) · `md-skel-line`(1) · `md-skel-option`(1) · `md-skel-page`(1) · `md-skel-rows`(1) |
 | `md-sm` | `md-sm`(1) |

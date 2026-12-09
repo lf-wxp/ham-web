@@ -46,6 +46,7 @@
      kit/10-narrow.css        窄屏收敛与转圈
      kit/11-tables.css        表格与窄屏题卡
      kit/12-instrument.css    仪器工作台（面板 / 读数 / 图表 / 提示 / 状态）
+     kit/13-dex.css           干扰图鉴（频谱纹章 / 分段强度 / 筛选行 / 页面栅格）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -63,3 +64,4 @@
 @import "./kit/10-narrow.css";
 @import "./kit/11-tables.css";
 @import "./kit/12-instrument.css";
+@import "./kit/13-dex.css";

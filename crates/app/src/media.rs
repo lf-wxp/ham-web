@@ -8,6 +8,12 @@ use wasm_bindgen::closure::Closure;
 /// 与 Tailwind `md:` 同一条断点（`48rem`；媒体查询里的 rem 按浏览器初始字号算，与 CSS 一致）。
 pub const MD_UP: &str = "(min-width: 48rem)";
 
+/// 桌面档（`64rem`，与 CSS 的 `1024` 断点同值）：双栏版式只在桌面挂载第二栏。
+///
+/// 这里是 rem、CSS 断点是 px：用户把浏览器默认字号调大后两者会错开（JS 判「窄」而 CSS 仍是双栏）。
+/// 所以只拿它决定「挂哪一种控件形态」，两种形态在任何宽度下都能用，版式本身永远交给 CSS。
+pub const LG_UP: &str = "(min-width: 64rem)";
+
 /// `query` 当前是否命中，并在命中状态变化时更新（窗口缩放、横竖屏切换）。
 ///
 /// 给「桌面一套、手机一套，用 `hidden md:block` / `md:hidden` 二选一显示」的页面用：

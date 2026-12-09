@@ -1,0 +1,491 @@
+/* ============================================================
+   干扰图鉴 /bestiary（现代风）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_bestiary.js` 与
+   `docs/design/s9/style/page-specific.css` 的「干扰图鉴」段。
+
+   这里有两类样式：
+   - **通用组件**：频谱纹章（`kit_modern::ModernSpectrumSigil`）、
+     分段强度条（`kit_modern::ModernSegMeter`）、单选筛选行
+     （`kit_modern::ModernFilterRows`）—— 它们的类随组件走，别的页面可直接复用；
+   - **页面专属**：`md-dex-*` 的 4/8 双栏、档案行与两种零数据状态。
+
+   颜色只走 token：纹章的仪器屏取 `--md-screen-bg`，选中取 `--md-blue`，
+   行动 / 到期取 `--md-accent`，分隔线取 `--md-border`；尺寸是设计板量出的定值
+   （64px 纹章、120px 强度条、72px 占比条列），不另造尺寸 token。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 频谱纹章：10 列 × 6 行的点阵屏 ---------- */
+  /* 一列从底噪往上长（`column-reverse`），强度降低只削高层格，屏顶留黑。
+     尺寸由 `--sig-size` 给：默认 64px，页面按断点覆盖；空态的 96px 从调用点传。 */
+  .md-sigil {
+    --sig-size: 64px;
+    --sig-cell: 4px;
+    --sig-gap: 2px;
+    --sig-pad: 3px;
+
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--sig-gap);
+    width: var(--sig-size);
+    height: var(--sig-size);
+    padding: var(--sig-pad);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-sigil-col {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: var(--sig-gap);
+    min-height: 0;
+  }
+
+  .md-sigil-cell {
+    display: block;
+    width: 100%;
+    height: var(--sig-cell);
+    /* 1px 圆角：与 `.md-bar-cell` 一样从最小档收窄，不写裸 px。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-3);
+  }
+
+  /* 点亮的格子：底噪一行常亮（灰），往上按冷 → 暖取色阶。 */
+  .md-sigil-cell[data-level="1"] {
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-sigil-cell[data-level="2"] {
+    background-color: color-mix(in srgb, var(--md-blue) 55%, var(--md-surface));
+  }
+
+  .md-sigil-cell[data-level="3"] {
+    background-color: var(--md-blue);
+  }
+
+  .md-sigil-cell[data-level="4"] {
+    background-color: var(--md-green);
+  }
+
+  .md-sigil-cell[data-level="5"] {
+    background-color: var(--md-gold);
+  }
+
+  .md-sigil-cell[data-level="6"] {
+    background-color: var(--md-accent);
+  }
+
+  /* ---------- 分段强度条：N 段点亮 M 段 ---------- */
+  .md-seg-meter {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    width: 120px;
+    height: 8px;
+  }
+
+  .md-seg-cell {
+    flex: 1;
+    min-width: 0;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-seg-cell[data-on="true"] {
+    background-color: var(--md-accent);
+  }
+
+  /* ---------- 单选筛选行：名称 + 占比条 + 计数 ---------- */
+  .md-filter-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .md-filter-row {
+    display: grid;
+    /* 计数列 30px 是下限：上千条错题时个位数会变成四位，列要跟着涨，不能压到条上。 */
+    grid-template-columns: minmax(0, 1fr) 72px minmax(30px, auto);
+    align-items: center;
+    gap: var(--md-space-2);
+    width: 100%;
+    min-height: var(--md-control-h-sm);
+    padding: 0 var(--md-space-2);
+    border: 0;
+    border-radius: var(--md-r-sm);
+    background: none;
+    color: var(--md-fg-muted);
+    font: inherit;
+    font-size: var(--md-text-xs);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--md-dur-fast) var(--md-ease),
+      background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-filter-row:hover {
+    color: var(--md-fg);
+    background-color: var(--md-blue-soft);
+  }
+
+  /* 选中不等于行动：蓝 = 当前项（现代风的全局约定），橙留给到期 / 主 CTA。 */
+  .md-filter-row[aria-pressed="true"] {
+    color: var(--md-blue);
+    background-color: var(--md-blue-soft);
+    box-shadow: inset 3px 0 0 var(--md-blue);
+  }
+
+  .md-filter-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-filter-row-track {
+    min-width: 0;
+  }
+
+  .md-filter-row-track .md-bar-track {
+    width: 100%;
+  }
+
+  .md-filter-row-count {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* ---------- 页面栅格：左栏读数 / 专题，右栏工具条 / 档案 ---------- */
+  .md-dex-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3);
+    align-items: start;
+  }
+
+  @media (width >= 1024px) {
+    .md-dex-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--md-space-5);
+    }
+  }
+
+  .md-dex-rail,
+  .md-dex-archive {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-dex-rail {
+    gap: var(--md-space-4);
+  }
+
+  .md-dex-archive {
+    gap: var(--md-space-3);
+  }
+
+  /* ---------- 图鉴读数与进度 ---------- */
+  .md-dex-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-3-5);
+  }
+
+  .md-dex-progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+    font-size: var(--md-text-sm);
+    color: var(--md-fg-muted);
+  }
+
+  .md-dex-note {
+    margin: var(--md-space-3-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* 窄屏的专题筛选：同一份数据换成横滚 Chip 行（桌面行式见 `.md-filter-rows`）。
+     分组容器本身就是滚动容器（`ChipGroup` 的 `class` 直接挂这个类）。 */
+  .md-dex-topic-chips {
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .md-dex-topic-chips .md-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- 工具条：当前筛选 + 主 CTA ---------- */
+  .md-dex-dock {
+    background-color: var(--md-bg);
+  }
+
+  .md-dex-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+    padding: 10px var(--md-space-3-5);
+  }
+
+  .md-dex-toolbar-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-dex-toolbar-topic {
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-dex-toolbar-count,
+  .md-dex-due-first {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 档案面板：行贴住面板内沿，只在行之间画分隔线。 */
+  .md-dex-entries .md-panel-body {
+    padding: 0;
+  }
+
+  .md-dex-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 一行三段：纹章 / 内容 / 操作。到期项左缘一条橙轨，行本身不再描边。 */
+  .md-dex-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: var(--md-space-3);
+    align-items: center;
+    padding: var(--md-space-3-5) var(--md-space-4);
+    border-top: 1px solid var(--md-border);
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-dex-row:first-child {
+    border-top: 0;
+  }
+
+  .md-dex-row[data-due="true"] {
+    box-shadow: inset 3px 0 0 var(--md-accent);
+  }
+
+  .md-dex-row:hover {
+    background-color: var(--md-blue-soft);
+  }
+
+  .md-dex-row-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .md-dex-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-dex-row-head .md-badge {
+    margin-left: auto;
+  }
+
+  .md-dex-code {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-dex-code[data-none="true"] {
+    color: var(--md-fg-muted);
+  }
+
+  .md-dex-row-topic {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-dex-q {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    font-size: var(--md-text-sm);
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .md-dex-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  /* 「还差 N 次」是行动读数：整句取行动色，权重高过「答错 N 次」。 */
+  .md-dex-meta .md-dex-left {
+    color: var(--md-accent-ink);
+    font-weight: 600;
+  }
+
+  .md-dex-row-action {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* 页码分页的脚注：与行分隔线连续，分页条居中（只有一页时整块不渲染）。 */
+  .md-dex-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3-5) var(--md-space-4);
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 零数据状态：空图鉴 / 全部消除 ---------- */
+  .md-dex-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-3);
+    padding: var(--md-space-8) var(--md-space-4);
+    text-align: center;
+  }
+
+  .md-dex-state .md-sigil {
+    /* 空态 / 完成态的大屏只是标识，不抢标题与按钮的注意力；浅色下仍保留屏的边界。 */
+    opacity: 0.8;
+  }
+
+  .md-dex-state-title {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-md);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-dex-state-note {
+    max-width: 44ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-dex-state-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--md-border);
+    border-radius: 50%;
+    background-color: var(--md-surface-2);
+    color: var(--md-green);
+  }
+
+  /* 筛选空态是「没有结果」，不是「已完成」：图标取次要色，不用完成态的绿。 */
+  .md-dex-state-icon[data-tone="muted"] {
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 窄屏 ---------- */
+  /* <900 纹章 56px；<720 操作列移到内容下方（设计板的三段改两段）。上下界都写 `width <`，
+     与下面层外的工具条取消吸顶（<720）同一条边界，正好 720 时两者一致。 */
+  @media (width < 900px) {
+    .md-dex-row .md-sigil {
+      --sig-size: 56px;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-dex-row {
+      grid-template-columns: 56px minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .md-dex-row-action {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-dex-row {
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: var(--md-space-2-5);
+      padding: var(--md-space-3);
+    }
+
+    .md-dex-row .md-sigil {
+      --sig-size: 48px;
+      --sig-cell: 3px;
+      --sig-gap: 1px;
+      --sig-pad: 2px;
+    }
+
+    .md-dex-row-head .md-badge {
+      margin-left: 0;
+    }
+
+    .md-dex-meta .md-seg-meter {
+      width: 100%;
+      max-width: 160px;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-dex-toolbar {
+      align-items: stretch;
+    }
+  }
+}
+
+/* <720 取消工具条吸顶：`position: sticky` 是 `StickyPanel` 的 Tailwind 工具类
+   （utilities 层），层内的同名规则压不过它，所以这一条写在层外并带现代风门禁。 */
+@media (width < 720px) {
+  html[data-ui-style="modern"] .md-dex-dock {
+    position: static;
+  }
+}
+
+/* 窄屏的专题 Chip 行只在自己的容器里横滚，不把整页撑出横向溢出。
+   分组容器的 `flex-wrap` 是工具类（utilities 层），只能在层外覆盖。 */
+@media (width < 1024px) {
+  html[data-ui-style="modern"] .md-dex-topic-chips {
+    flex-wrap: nowrap;
+  }
+}

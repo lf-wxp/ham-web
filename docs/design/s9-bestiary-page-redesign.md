@@ -1,9 +1,9 @@
 # S9 · 干扰图鉴页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/bestiary` 在 S9 CONSOLE 视觉语言下的重新设计，并已落到 `docs/design/s9/src/pages/pg_bestiary.js` 与页面专属样式；**不修改** `crates/app/` 的真正页面。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/bestiary` 在 S9 CONSOLE 视觉语言下的重新设计，已落到 `docs/design/s9/src/pages/pg_bestiary.js` 与页面专属样式；现代风产品页也已按本文实现（落地记录与差异见 §10），像素风保持原两列怪物卡。
 > **功能基线**：`crates/app/src/pages/bestiary/` 的现行全部功能——错题记录、专题筛选、到期优先、分批显示、排查入口、空图鉴与已消除口径；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
-> **设计板位置**：`/bestiary` 对应页面级板 `pg_bestiary`（`docs/design/s9/src/pages/pg_bestiary.js`，签名 `practice`）；本方案已并入该板，产品页面仍是现行实现，见 §9。
+> **设计板位置**：`/bestiary` 对应页面级板 `pg_bestiary`（`docs/design/s9/src/pages/pg_bestiary.js`，签名 `practice`）；本方案已并入该板，产品实现见 §10。
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范。本文的 `s9-*` 类名、`--s9-*` token 与 `S9.*` 运行时**不进入产品代码**（规范 §1.1）。
 
 ---
@@ -658,3 +658,41 @@
 - `docs/README.md`：设计稿索引登记本文。
 - `docs/design/s9-console-data-todo.md`：P1-2 行同步为图鉴读数 / 专题筛选 / 档案行 / 空态 / 完成态，数据源改为 `mistake-book` + `rpg-bestiary`。
 - `crates/app/`：未改；产品页面仍是现行实现。
+
+---
+
+## 10. 产品落地（2026-12，现代风）
+
+`/bestiary` 的现代风已按本文实现；像素风仍是原两列怪物卡。两套皮肤共享
+
+[`BestiaryState`](../../crates/app/src/pages/bestiary/bestiary_state.rs)（错题本 + 已消除集合、
+到期优先排序、每批 24 条、筛选重置），不新增存储 key 与网络请求。
+
+| 设计元素 | 产品落点 |
+| --- | --- |
+| 页头 | `kit_modern::ModernPageHead`：`kicker` 槽位为本页新增；`LOCAL SAVE` / `N 可排查` 走徽标槽位，「经典错题列表」走操作区 |
+| 4 / 8 栅格 | `md-dex-grid` / `md-dex-rail` / `md-dex-archive`（`crates/app/style/modern/kit/13-dex.css`；≥1024 双栏，以下单栏） |
+| 图鉴读数 | `kit_modern::ModernReadoutRow`（`plate` + `large`，三格 26px）+ `ui::Progress`（`quiet`，40 格静帧）+ 口径注 |
+| 专题筛选 | 桌面 `kit_modern::ModernFilterRows`（新增通用组件，选中态蓝）；窄屏 `ui::ChipGroup` 横滚胶囊，只挂一种形态 |
+| 频谱纹章 | `kit_modern::ModernSpectrumSigil`（新增通用组件，数据同 `rig_panel::qrm_levels`；64 / 56 / 48px，空态 96px） |
+| 分段强度 | `kit_modern::ModernSegMeter`（新增通用组件，`role="progressbar"`，`aria-valuenow` = 还差次数） |
+| 工具条 | `StickyPanel` + `.md-dex-toolbar`；<720 由层外规则取消吸顶，CTA 的 `aria-label` 带作用范围 |
+| 档案行 | `md-dex-row`：纹章 + 题号 / 专题 / 状态标签 + 题干 + 答错 / 还差 / 强度 + 「排查」（`aria-describedby` 指向本行题号与专题） |
+| 列表加载 | **页码分页**（与设计板的「显示更多」不同）：每页 24 条 + `ui::Pagination`，切页只换当前页并滚回档案列顶端；面板头给「第 P / T 页 · 共 N 个」，底部独立 `role="status"` 结果行。条目多时页面高度有上限 |
+| 状态矩阵的三格 | `md-dex-state`：空图鉴 `NO SIGNAL`（通栏）；全部消除 `ALL CLEAR` + 计数（保留左栏读数，不画已消除条目）；筛选空态（行内「该专题暂无干扰」+「查看全部专题」，防御性，正常数据下点不到） |
+
+**与设计板的有意差异**：
+
+- 页头沿用全站页头结构：眉标保留，两个仪器标签放在标题旁（设计板把标签叠在按钮上方）；
+  「排查到期干扰」按本文 §4.4 放在工具条，不在页头。
+- 字号取产品阶梯：页面标题 26px（设计板 30）、档案题干 13px（设计板 14）；等宽读数与标签一致。
+- 选中态统一用蓝（现代风「蓝 = 选中」），与本文 §3.1 的专题选中一致；到期仍只用橙。
+- **设计板的「状态矩阵 / STATES」是示意面板，不整体搬进产品页**：它把三种状态并排画给评审看，
+  产品页按 `alive` / `defeated` / `filter` 只进入其中一种。三格都已实现（见上表）。
+- **列表从「显示更多」追加改为页码分页**：设计板 §4.6 的口径是每批 24 条、点一次追加一批。
+  条目多时追加式会把页面越拖越长（几百条错题要连点十几次、也无法跳页），产品改为每页 24 条
+  的页码分页，页面高度恒定；筛选变化回到第 1 页。像素风仍是原来的追加式。
+
+组件与类名的规范说明在 [`docs/ui/modern.md`](../ui/modern.md) §3、§4.3 与
+[`docs/ui/modern-classes.md`](../ui/modern-classes.md)；本轮新增的 e2e 见
+[`e2e/tests/bestiary.spec.ts`](../../e2e/tests/bestiary.spec.ts)。

@@ -40,6 +40,7 @@ const ROUTES = [
   "/print",
   "/mistakes",
   "/mistake-topics",
+  "/bestiary",
   "/bookmarks",
   "/flashcards",
   "/log",

@@ -64,6 +64,27 @@
   "rpg.due-label": "Due",
   "rpg.dex-progress": "Hunt progress",
   "rpg.dex-percent": "{}% cleared",
+  "rpg.dex-kicker": "PRACTICE / BESTIARY",
+  "rpg.dex-due-badge": "{} due",
+  "rpg.dex-readouts": "DEX READOUTS",
+  "rpg.dex-unit": {
+    "one": "item",
+    "other": "items"
+  },
+  "rpg.dex-topics": "TOPICS",
+  "rpg.dex-topics-meta": "Sorted by count",
+  "rpg.dex-entries": "ENTRIES",
+  "rpg.dex-entries-meta": "Page {} of {} · {} total · due first",
+  "rpg.dex-current-topic": "CURRENT TOPIC",
+  "rpg.dex-due-first": "DUE FIRST",
+  "rpg.dex-note": "Due first. Progress = cleared ÷ (cleared + active); new mistakes enlarge the denominator. Data comes from the local mistake book and cleared set.",
+  "rpg.dex-cleared": "All interference cleared",
+  "rpg.dex-cleared-hint": "No interference is left to investigate. Mastered entries leave the mistake book; the dex keeps only their count.",
+  "rpg.dex-no-signal": "NO SIGNAL",
+  "rpg.dex-all-clear": "ALL CLEAR",
+  "rpg.dex-no-code": "No question ID",
+  "rpg.dex-strength-label": "Interference strength: {} of {} correct answers to go",
+  "rpg.dex-revenge-scope": "Hunt due QRM (scope: {})",
   "rpg.revenge-all": "Hunt due QRM",
   "rpg.classic-list": "Classic mistake list",
   "rpg.filter-topic": "Filter by topic",
@@ -185,5 +206,9 @@
   "rpg.route-stations": "Stations in this bank",
   "rpg.route-verdict": "Clear rule",
   "rpg.route-verdict-text": "Clear all QRM to pass; an empty battery fails",
-  "rpg.data-note": "Data comes from the local rpg-stars save and the question bank; no network needed."
+  "rpg.data-note": "Data comes from the local rpg-stars save and the question bank; no network needed.",
+  "rpg.dex-page-status": "Page {} of {}, {} total",
+  "rpg.dex-filter-empty": "No interference in this topic",
+  "rpg.dex-filter-empty-hint": "Nothing to investigate under this topic right now. Go back to all topics.",
+  "rpg.dex-view-all": "View all topics"
 }
