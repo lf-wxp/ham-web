@@ -210,5 +210,24 @@
   "rpg.dex-page-status": "Page {} of {}, {} total",
   "rpg.dex-filter-empty": "No interference in this topic",
   "rpg.dex-filter-empty-hint": "Nothing to investigate under this topic right now. Go back to all topics.",
-  "rpg.dex-view-all": "View all topics"
+  "rpg.dex-view-all": "View all topics",
+  "rpg.battle-subtitle": "Turn-based answers · QRM bestiary · signal scoring; questions come from the current bank version and class.",
+  "rpg.mode-revenge": "Revenge",
+  "rpg.battle-stage": "Battle stage",
+  "rpg.battle-stage-meta": "Round {} / {} · signals {} / {}",
+  "rpg.battle-objective": "Stage objective",
+  "rpg.battle-objective-stage": {
+    "one": "Answer {} question correctly",
+    "other": "Answer {} questions correctly"
+  },
+  "rpg.battle-objective-revenge": {
+    "one": "Clear {} QRM entry",
+    "other": "Clear {} QRM entries"
+  },
+  "rpg.battle-objective-note": "Wrong answers go to the mistake book; correct ones count toward your study stats.",
+  "rpg.battle-result": "Settlement",
+  "rpg.battle-stars-note": "Clearing a stage writes to rpg-stars; ratings never go down.",
+  "rpg.battle-round": "Round",
+  "rpg.battle-signal": "Signals",
+  "rpg.battle-note": "Round, combo and signals are derived live from this run."
 }

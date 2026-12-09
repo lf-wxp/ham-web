@@ -180,5 +180,18 @@
   "rpg.dex-page-status": "第 {} / {} 页，共 {} 个干扰",
   "rpg.dex-filter-empty": "该专题暂无干扰",
   "rpg.dex-filter-empty-hint": "这个专题下暂时没有可排查的干扰，回到全部专题看看。",
-  "rpg.dex-view-all": "查看全部专题"
+  "rpg.dex-view-all": "查看全部专题",
+  "rpg.battle-subtitle": "回合制答题 · 干扰图鉴 · 信号格结算；题目来自当前题库版本与类别。",
+  "rpg.mode-revenge": "复仇",
+  "rpg.battle-stage": "战斗舞台",
+  "rpg.battle-stage-meta": "回合 {} / {} · 信号格 {} / {}",
+  "rpg.battle-objective": "本关目标",
+  "rpg.battle-objective-stage": "答对 {} 题",
+  "rpg.battle-objective-revenge": "排查 {} 个干扰",
+  "rpg.battle-objective-note": "答错的题进入错题本；答对计入学习统计。",
+  "rpg.battle-result": "结算",
+  "rpg.battle-stars-note": "通关写入 rpg-stars；星级只升不降。",
+  "rpg.battle-round": "回合",
+  "rpg.battle-signal": "信号格数",
+  "rpg.battle-note": "回合、连对与信号格都由本局的作答实时派生。"
 }

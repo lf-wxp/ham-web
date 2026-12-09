@@ -1168,14 +1168,39 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   /* ============================================================
      战斗舞台：两军对峙 + 血量条
      ============================================================ */
+  /* 战斗舞台：外面是 `ModernPanel`（标题 / 回合 / 信号格），这里只画舞台本身。
+     不再自带描边与圆角 —— 那是面板的职责；径向光晕留在舞台内，由面板裁掉溢出的部分。 */
+  .md-battle-panel {
+    overflow: hidden;
+  }
+
+  .md-battle-panel .md-panel-body {
+    padding: 0;
+  }
+
   .md-battle-stage {
     padding: var(--md-space-4) var(--md-space-5);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-lg);
     background:
       radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--md-violet) 14%, transparent), transparent 62%),
       var(--md-surface);
-    box-shadow: var(--shadow-md, 0 12px 30px -24px rgb(0 0 0 / 0.8));
+  }
+
+  /* 结算预览的 3 格信号条铺满面板（设计板 `F.progress(0, 0, 3)` 是整行）：
+     120px 是行内强度条的宽度，这里要的是「一整排格子」。 */
+  .md-battle-result-meter .md-seg-meter {
+    width: 100%;
+  }
+
+  /* 本关目标：设计板是「一格一行」——标签在左、读数靠右，每行一条行动色左轨。
+     读数行默认是「标签在上、数值在下」，这里只把战斗页的目标面板改成横排。 */
+  .md-battle-objective .md-readout-row-cell {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-battle-objective .md-readout-row-main {
+    margin-left: auto;
   }
 
   .md-vs {

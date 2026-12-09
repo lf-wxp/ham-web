@@ -1,5 +1,15 @@
+//! 抗干扰：一场战斗 = 一局关卡（`?stage=`）或一队复仇的干扰（`?mode=revenge`）。
+//!
+//! 现代风按设计板 `docs/design/s9/src/pages/pg_battle.js` 排成 7/5 双栏：
+//! 页头（分类 / 题库类别徽标）→ 左栏「战斗舞台」面板 + 题卡 + 反馈 + 操作条，
+//! 右栏「本关目标」（回合 / 连对 / 信号格）+「结算」预览；战斗结束后舞台与结算
+//! 面板上下排开。像素风仍是原来的单列大按钮版式，两套皮肤共用同一份 `Run` 状态。
+//!
+//! 数据全部来自本局作答与本地存档：回合 / 连对由 `Run` 派生，信号格只在分出胜负后
+//! 按 `rpg::stars_of` 计算（未分胜负显示 `—`）。
+
 use ham_web_core::explanation_index::{ExplanationIndex, banks_for};
-use ham_web_core::rpg::{Outcome, stars_of};
+use ham_web_core::rpg::{MAX_STARS_PER_STAGE, Outcome, stars_of};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
@@ -9,10 +19,11 @@ use crate::components::common::ExplanationCard;
 use crate::components::common::PageContainer;
 use crate::components::question_card::QuestionCard;
 use crate::data;
-use crate::i18n::{t, tf};
+use crate::i18n::{t, tf, tp};
+use crate::kit_modern::ModernPageHead;
 use crate::pages::{bank_href, use_bank_query, use_no_site_footer};
 use crate::shortcuts::{DigitDetail, Shortcuts, digit_answer, use_question_shortcuts};
-use crate::ui::{Button, ButtonLink, Size, Variant};
+use crate::ui::{Badge, BadgeTone, Button, ButtonLink, Size, Variant};
 use crate::util::set_title;
 
 use super::battle_actions::BattleActions;
@@ -20,6 +31,7 @@ use super::battle_feedback::BattleFeedback;
 use super::battle_result::{BattleResult, Settlement};
 use super::battle_stage::BattleStage;
 use super::deck::{self, DeckError, Enemy, Meta, Mode};
+use super::modern::{BattleObjectivePanel, BattleResultPanel, BattleStagePanel};
 use super::run::Run;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +58,8 @@ fn parse_mode(q: &ParamsMap) -> Option<Mode> {
 #[component]
 pub fn BattlePage() -> impl IntoView {
   set_title("rpg.battle");
+  // 分类名是 `crates/core` 的中文原文：直接以英文 / 西语打开对战页时，要靠知识库词典翻译。
+  crate::data::use_knowledge_i18n();
   use_no_site_footer();
   crate::kit_modern::use_page_mode("quiz");
   let modern = crate::kit::is_modern_at_mount();
@@ -176,7 +190,7 @@ pub fn BattlePage() -> impl IntoView {
   });
 
   let enemy_name = Signal::derive(move || match meta.with(|m| m.as_ref().map(|m| m.enemy)) {
-    Some(Enemy::Stage(name)) => t(name),
+    Some(Enemy::Stage(name)) => crate::data::core_text_tracked(name),
     Some(Enemy::Pack) => t("rpg.enemy-pack"),
     Some(Enemy::Single) => t("rpg.enemy-single"),
     None => String::new(),
@@ -190,56 +204,142 @@ pub fn BattlePage() -> impl IntoView {
     }
   });
 
-  let stage = move || {
-    let (sprite, qrm) = meta.with(|m| {
+  // ---- 战场读数：回合 / 连对 / 信号格（舞台面板头与右栏「本关目标」共用） ----
+  let round_now = Signal::derive(move || run.index.get() + 1);
+  // 答错会把题放回队尾，所以分母会变：它永远是「这一局要处理的总题数」。
+  let round_total = Signal::derive(move || run.queue.with(Vec::len).max(1));
+  // 星级只有闯关模式、并且分出胜负后才算得出来（复仇不记星级）；
+  // 其余时候显示 `—`，不把「本局满电」误读成三星。
+  let stars = Signal::derive(move || {
+    let b = run.battle.get();
+    (b.outcome() == Outcome::Victory && !revenge.get()).then(|| stars_of(&b))
+  });
+  let stars_text = Signal::derive(move || {
+    stars
+      .get()
+      .map_or_else(|| "—".to_owned(), |n| n.to_string())
+  });
+  let round_text = Signal::derive(move || format!("{} / {}", round_now.get(), round_total.get()));
+  // 上限只取 core 的常量：`stars_of` 的满格数与这里、与 i18n 的占位符必须是同一个值。
+  let signal_text =
+    Signal::derive(move || format!("{} / {}", stars_text.get(), MAX_STARS_PER_STAGE));
+  let stage_meta = Signal::derive(move || {
+    tf(
+      "rpg.battle-stage-meta",
+      &[
+        &round_now.get().to_string(),
+        &round_total.get().to_string(),
+        &stars_text.get(),
+        &MAX_STARS_PER_STAGE.to_string(),
+      ],
+    )
+  });
+  let objective_meta = Signal::derive(move || {
+    let n = run.battle.with(|b| b.enemy_max);
+    if revenge.get() {
+      tp("rpg.battle-objective-revenge", n, &[&n.to_string()])
+    } else {
+      tp("rpg.battle-objective-stage", n, &[&n.to_string()])
+    }
+  });
+  // 页头徽标：闯关用分类名，复仇写「复仇」；数据未到时只留题库类别。
+  let mode_tag = Signal::derive(move || match meta.with(|m| m.as_ref().map(|m| m.enemy)) {
+    Some(Enemy::Stage(name)) => crate::data::core_text_tracked(name),
+    Some(_) => t("rpg.mode-revenge"),
+    None => String::new(),
+  });
+
+  // 舞台外形：闯关按分类取矢量怪物 / 干扰频谱；数据未到时用通用噪声。
+  let sprite_qrm = move || {
+    meta.with(|m| {
       m.as_ref().map_or(
         ("mon_noise", ham_web_core::rig_panel::QrmKind::Garble),
         |m| (m.sprite, m.qrm),
       )
-    });
-    view! { <BattleStage battle=run.battle enemy_name=enemy_name enemy_sprite=sprite qrm=qrm hit=run.hit /> }
+    })
+  };
+
+  // 题卡（两套皮肤共用）：现代风在左栏舞台面板下方，像素风跟在舞台后面。
+  let question_card = move || {
+    let revealed = Signal::derive(move || run.feedback.with(Option::is_some));
+    run.current().map(|(i, q)| {
+      let expl = q.clone();
+      view! {
+        <QuestionCard
+          index=i
+          total=run.queue.with(Vec::len)
+          question=q
+          selected=run.answer
+          on_change=Callback::new(move |a: Vec<String>| {
+            if !revealed.get_untracked() {
+              run.answer.set(a);
+            }
+          })
+          show_answer=revealed
+          read_only=revealed
+          hide_verdict=modern
+          bank=Some(bank.get_untracked())
+          explanation=Some(data::snapshot_explanation(fresh.read_only(), expl.clone()))
+        />
+        // 现代风的结果卡由题卡统一渲染；像素风仍是「答错才挂旧解析卡」。
+        {move || {
+          (!modern
+            && run.feedback
+              .get()
+              .is_some_and(|fb| !fb.correct))
+            .then(|| {
+              view! { <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), expl.clone()) /> }
+            })
+        }}
+      }
+    })
   };
 
   let fighting = move || {
-    let revealed = Signal::derive(move || run.feedback.with(Option::is_some));
-    view! {
-      {stage()}
-      {move || {
-        run.current()
-          .map(|(i, q)| {
-            let expl = q.clone();
-            view! {
-              <QuestionCard
-                index=i
-                total=run.queue.with(Vec::len)
-                question=q
-                selected=run.answer
-                on_change=Callback::new(move |a: Vec<String>| {
-                  if !revealed.get_untracked() {
-                    run.answer.set(a);
-                  }
-                })
-                show_answer=revealed
-                read_only=revealed
-                hide_verdict=modern
-                bank=Some(bank.get_untracked())
-                explanation=Some(data::snapshot_explanation(fresh.read_only(), expl.clone()))
-              />
-              // 现代风的结果卡由题卡统一渲染；像素风仍是「答错才挂旧解析卡」。
-              {move || {
-                (!modern
-                  && run.feedback
-                    .get()
-                    .is_some_and(|fb| !fb.correct))
-                  .then(|| {
-                    view! { <ExplanationCard explanation=data::snapshot_explanation(fresh.read_only(), expl.clone()) /> }
-                  })
-              }}
-            }
-          })
-      }}
-      <BattleFeedback feedback=run.feedback revenge=revenge.get_untracked() />
-      <BattleActions run=run on_attack=on_attack on_continue=on_continue retreat_href=back_href />
+    let (sprite, qrm) = sprite_qrm();
+    if modern {
+      view! {
+        <div class="md-cols-7-5">
+          <div class="flex min-w-0 flex-col gap-3.5">
+            <BattleStagePanel
+              battle=run.battle
+              enemy_name=enemy_name
+              enemy_sprite=sprite
+              qrm=qrm
+              hit=run.hit
+              meta=stage_meta
+            />
+            {question_card()}
+            <BattleFeedback feedback=run.feedback revenge=revenge.get_untracked() />
+            <BattleActions run=run on_attack=on_attack on_continue=on_continue retreat_href=back_href />
+          </div>
+          <aside class="flex min-w-0 flex-col gap-3.5">
+            <BattleObjectivePanel
+              battle=run.battle
+              round=round_text
+              signal=signal_text
+              objective=objective_meta
+            />
+            <BattleResultPanel />
+          </aside>
+        </div>
+        <p class="mt-3.5 text-xs text-muted-foreground">{move || t("rpg.battle-note")}</p>
+      }
+        .into_any()
+    } else {
+      view! {
+        <BattleStage
+          battle=run.battle
+          enemy_name=enemy_name
+          enemy_sprite=sprite
+          qrm=qrm
+          hit=run.hit
+        />
+        {question_card()}
+        <BattleFeedback feedback=run.feedback revenge=revenge.get_untracked() />
+        <BattleActions run=run on_attack=on_attack on_continue=on_continue retreat_href=back_href />
+      }
+      .into_any()
     }
   };
 
@@ -280,50 +380,111 @@ pub fn BattlePage() -> impl IntoView {
 
   let done = move || {
     settlement.get().map(|s| {
-      view! {
-        {stage()}
-        <BattleResult
-          settlement=s
-          bank=bank.get_untracked()
-          version=version.get_untracked()
-          on_retry=on_retry
-        />
+      let (sprite, qrm) = sprite_qrm();
+      if modern {
+        view! {
+          <div class="flex flex-col gap-3.5">
+            <BattleStagePanel
+              battle=run.battle
+              enemy_name=enemy_name
+              enemy_sprite=sprite
+              qrm=qrm
+              hit=run.hit
+              meta=stage_meta
+            />
+            <BattleResult
+              settlement=s
+              bank=bank.get_untracked()
+              version=version.get_untracked()
+              on_retry=on_retry
+            />
+          </div>
+        }
+        .into_any()
+      } else {
+        view! {
+          <BattleStage
+            battle=run.battle
+            enemy_name=enemy_name
+            enemy_sprite=sprite
+            qrm=qrm
+            hit=run.hit
+          />
+          <BattleResult
+            settlement=s
+            bank=bank.get_untracked()
+            version=version.get_untracked()
+            on_retry=on_retry
+          />
+        }
+        .into_any()
       }
     })
   };
 
-  view! {
-    <h1 class="sr-only">{move || t("rpg.battle")}</h1>
-    <PageContainer class=if modern { "space-y-3 py-6" } else { "space-y-4 py-4 pb-24" }>
-      {move || match phase.get() {
-        Phase::Loading => {
-          // 骨架也按皮肤分叉：`md-skel` 是现代风的占位条，像素风用 `bg-inset` 硬块。
-          let modern = crate::kit::is_modern_at_mount();
-          view! {
-            <div
-              class=if modern { "md-panel" } else { "pxl-window space-y-3 p-4" }
-              aria-live="polite"
-            >
-              <div
-                class=if modern { "md-skel md-skel-line" } else { "h-3 bg-inset" }
-                style="width: 40%"
-              ></div>
-              <div
-                class=if modern {
-                  "md-skel md-skel-line mt-3"
-                } else {
-                  "mt-3 h-3 bg-inset"
-                }
-                style="width: 72%"
-              ></div>
-            </div>
-          }
-            .into_any()
-        }
-        Phase::Failed(e) => failed(e).into_any(),
-        Phase::Fighting => fighting().into_any(),
-        Phase::Done => done().into_any(),
-      }}
-    </PageContainer>
+  let content = move || match phase.get() {
+    Phase::Loading => {
+      // 骨架也按皮肤分叉：`md-skel` 是现代风的占位条，像素风用 `bg-inset` 硬块。
+      let modern = crate::kit::is_modern_at_mount();
+      view! {
+        <div
+          class=if modern { "md-panel" } else { "pxl-window space-y-3 p-4" }
+          aria-live="polite"
+        >
+          <div
+            class=if modern { "md-skel md-skel-line" } else { "h-3 bg-inset" }
+            style="width: 40%"
+          ></div>
+          <div
+            class=if modern {
+              "md-skel md-skel-line mt-3"
+            } else {
+              "mt-3 h-3 bg-inset"
+            }
+            style="width: 72%"
+          ></div>
+        </div>
+      }
+      .into_any()
+    }
+    Phase::Failed(e) => failed(e).into_any(),
+    Phase::Fighting => fighting().into_any(),
+    Phase::Done => done().into_any(),
+  };
+
+  if modern {
+    view! {
+      <div class="md-root">
+        <div class="md-page">
+          <ModernPageHead
+            title=Signal::derive(|| t("rpg.battle"))
+            subtitle=Signal::derive(|| t("rpg.battle-subtitle"))
+            badge=ViewFn::from(move || {
+              view! {
+                <span class="flex flex-wrap items-center gap-2">
+                  {move || {
+                    (!mode_tag.get().is_empty())
+                      .then(|| {
+                        view! {
+                          <Badge tone=BadgeTone::Accent>{move || mode_tag.get()}</Badge>
+                        }
+                      })
+                  }}
+                  <Badge>{move || tf("learning.class", &[&bank.get().to_string()])}</Badge>
+                </span>
+              }
+            })
+          />
+          <div class="pt-3.5">{content}</div>
+        </div>
+      </div>
+    }
+    .into_any()
+  } else {
+    view! {
+      <h1 class="sr-only">{move || t("rpg.battle")}</h1>
+      <PageContainer class="space-y-4 py-4 pb-24">{content}</PageContainer>
+    }
+    .into_any()
   }
 }

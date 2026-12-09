@@ -119,6 +119,7 @@ pub(super) fn BattleStage(
                   }
                 })
                 label=Signal::derive(move || t("rpg.you"))
+                class="w-full"
               />
             }
           }}
@@ -142,6 +143,7 @@ pub(super) fn BattleStage(
                 value=Signal::derive(move || enemy_hp.get().clamp(0, 100) as f64)
                 tone=Signal::stored(ProgressTone::Danger)
                 label=Signal::derive(move || t("rpg.enemy-hp"))
+                class="w-full"
               />
             }
           }}

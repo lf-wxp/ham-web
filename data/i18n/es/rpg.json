@@ -210,5 +210,24 @@
   "rpg.dex-page-status": "Página {} de {}, {} en total",
   "rpg.dex-filter-empty": "Sin interferencias en este tema",
   "rpg.dex-filter-empty-hint": "Ahora mismo no hay interferencias que revisar en este tema. Vuelve a todos los temas.",
-  "rpg.dex-view-all": "Ver todos los temas"
+  "rpg.dex-view-all": "Ver todos los temas",
+  "rpg.battle-subtitle": "Respuestas por turnos · registro de QRM · barras de señal; las preguntas vienen de la versión y clase actuales del banco.",
+  "rpg.mode-revenge": "Venganza",
+  "rpg.battle-stage": "Escenario de combate",
+  "rpg.battle-stage-meta": "Ronda {} / {} · señales {} / {}",
+  "rpg.battle-objective": "Objetivo de la etapa",
+  "rpg.battle-objective-stage": {
+    "one": "Acierta {} pregunta",
+    "other": "Acierta {} preguntas"
+  },
+  "rpg.battle-objective-revenge": {
+    "one": "Despeja {} interferencia",
+    "other": "Despeja {} interferencias"
+  },
+  "rpg.battle-objective-note": "Los fallos van al libro de errores; los aciertos cuentan para tus estadísticas.",
+  "rpg.battle-result": "Liquidación",
+  "rpg.battle-stars-note": "Superar la etapa se guarda en rpg-stars; la calificación nunca baja.",
+  "rpg.battle-round": "Ronda",
+  "rpg.battle-signal": "Señales",
+  "rpg.battle-note": "La ronda, la racha y las señales se derivan en vivo de esta partida."
 }
