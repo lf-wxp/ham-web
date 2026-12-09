@@ -379,7 +379,7 @@
 | 进阶 · 关于 | `/diy-projects` | DIY 实战项目 | `pg_diy_projects` | `read` | `pg_diy_projects.js` | 骨架板 | `DC-advanced` | 静态数据 |
 | 进阶 · 关于 | `/developers` | 开放 API | `pg_developers` | `read` | `pg_developers.js` | 骨架板 | `OVR-/developers` | 静态文档 · 无实时状态 |
 | 计算 · 解码 | `/tools` | 小工具 | `tools` | `tools` | `tools.js` | 页面级板 | `DC-toolCalc` | 待录入 |
-| 计算 · 解码 | `/nec` | 天线矩量法求解 | `nec` | `tools` | `nec.js` | 页面级板 | `DC-toolCalc` | 待录入 |
+| 计算 · 解码 | `/nec` | 天线矩量法求解 | `nec` | `tools` | `nec.js` | 页面级板 | `DC-toolCalc` | 本地计算 · 本地存档 |
 | 计算 · 解码 | `/waveform-lab` | 波形实验室 | `toolworkbench` | `tools` | `toolworkbench.js` | 页面级板 | `DC-toolCalc` | 待录入 |
 | 计算 · 解码 | `/smith` | 史密斯圆图与匹配 | `smith` | `tools` | `smith.js` | 页面级板 | `DC-toolCalc` | 待录入 |
 | 计算 · 解码 | `/compliance` | 频率功率合规 | `pg_compliance` | `tools` | `pg_compliance.js` | 骨架板 | `DC-toolCalc` | 待录入 |

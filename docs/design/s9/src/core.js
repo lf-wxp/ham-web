@@ -41,7 +41,7 @@ S9.pages = [
   { id: 'kitsurface', group: '全局与组件', title: '弹层 · 反馈 · 图标', route: 'KIT / OVERLAY', sig: 'kit', note: 'Toast 三态 · Confirm 语气 · Dialog 家族 · Popover · Tooltip · Sheet · MIcon 20px · 外壳组件' },
   { id: 'components', group: '全局与组件', title: '组件与状态矩阵', route: 'KIT / COMPONENTS', sig: 'kit', note: '按钮 8 态 / 旋钮滑块 / 开关波段键 LED / 数据套件' },
   { id: 'motion', group: '全局与组件', title: '交互流程与动效分镜', route: 'MOTION / STORYBOARD', sig: 'motion', note: 'TUNE / SCAN / MODE / 答题反馈四组分镜' },
-  { id: 'nec', group: '内容与工具', title: 'NEC 天线求解 · 3D 方向图', route: '/nec', sig: 'tools', note: '导线拖拽编辑 / WebGL2 三维方向图 / 设计存档并排对比' },
+  { id: 'nec', group: '内容与工具', title: 'NEC 天线求解 · 工作台', route: '/nec', sig: 'tools', note: '吸顶读数 / 7+5 双栏 / WebGL2 三维方向图 / 设计存档并排对比' },
   { id: 'smith', group: '内容与工具', title: 'Smith 圆图 · 阻抗匹配', route: '/smith', sig: 'tools', note: '可拖阻抗点 / L 型网络自动求解 / 参数与主图联动' },
   { id: 'voiceqso', group: '内容与工具', title: '话音通联 · 录音与自评', route: '/voice-qso', sig: 'tools', note: '60 秒倒计时 / 录音回放 / 七项自评 / 权限错误态' },
   { id: 'morse', group: '内容与工具', title: '摩尔斯电键 · Koch 抄收', route: '/morse', sig: 'practice', note: '大圆电键长按发报 / Koch 达标 / 麦克风 CW 解码' },
@@ -384,6 +384,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     empty: '未导出 / 未同步时保持空态',
     items: ['本地 key 清单', '导入导出回执', '同步状态'],
     note: '导出与同步是用户动作产物，不预写字节数或云端状态。',
+  },
+  '/nec': {
+    source: 'ham_web_core::nec / nec_templates / nec_designs · 本机设计存档',
+    availability: '浏览器本地矩量法计算 · 离线可用；存档为空时无对比',
+    empty: '无解时结果区保持空态；存档为空时不展示对比读数',
+    items: ['几何与负载', '求解读数', '方位 / 仰角 / 三维方向图', '扫频与 NVIS', '设计存档'],
+    note: '读数只来自同一次 NecResult；设计板中的数值是示意样本，不预置求解结果。',
   },
 };
 

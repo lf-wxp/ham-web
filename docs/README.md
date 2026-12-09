@@ -110,6 +110,7 @@
 | [`design/s9-console-data-todo.md`](design/s9-console-data-todo.md) | **数据收尾执行清单**：把核对结论拆成 P0 设计修正、P1 页面级设计补齐、P2 本地数据、P3 后端接口、P4 不做清单，逐项带 ID、落点、依赖与完成定义 | 跟这一轮的进度 / 开工前认领任务 |
 | [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的装配入口（198 张板：41 页面级 + 145 路由骨架 + 12 规格 / 组件板），每板按数据支持契约展示「数据契约 / DATA CONTRACT」面板；样式与逻辑已拆到 `docs/design/s9/`（16 CSS + 325 JS，341 个物理文件，119 个组件一文件一件） | 看效果 / 对照取值 / 核对数据来源与空态 |
 | [`design/s9-console-ui-prompts.md`](design/s9-console-ui-prompts.md) | 生图提示词交付稿：只表达视觉意图，取值以设计板为准 | 用图像模型出稿 |
+| [`design/s9-nec-page-redesign.md`](design/s9-nec-page-redesign.md) | **天线矩量法求解页重设计方案**：S9 工作台版式、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异；已并入 `s9-console-design.html#/nec` 页面板 | 评审 `/nec` 重设计 / 按方案落地 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。
 
