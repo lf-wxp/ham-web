@@ -26,6 +26,7 @@ pub fn AdvancedInputGallery() -> impl IntoView {
   let sized = RwSignal::new(String::new());
   let late = RwSignal::new(String::new());
   let late_invalid = Signal::derive(move || late.get().chars().count() < 2);
+  let modern = crate::kit::is_modern_at_mount();
 
   let trigger = move || {
     let text = version
@@ -176,7 +177,16 @@ pub fn AdvancedInputGallery() -> impl IntoView {
           </span>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-3">
+        // 现代风只有两档输入高度：默认 40px 与紧凑 `.md-input-sm`（32px），见
+        // `docs/ui/modern.md` §2.5；像素风才是 h-8 / h-10 / h-12 三档。共用同一个
+        // `ControlSize`，大档在现代风没有对应物 —— 不摆一个同高的样张冒充它。
+        <div
+          class=if modern {
+            "grid gap-3 sm:grid-cols-2"
+          } else {
+            "grid gap-3 sm:grid-cols-3"
+          }
+        >
           <Field
             label=Signal::derive(move || t("design.comp-size-sm"))
             r#for=String::from("design-size-sm")
@@ -186,6 +196,7 @@ pub fn AdvancedInputGallery() -> impl IntoView {
               value=sized
               on_change=Callback::new(move |v: String| sized.set(v))
               size=ControlSize::Sm
+              class=if modern { "md-input-sm" } else { "" }
               aria_label=Signal::derive(move || t("design.comp-size-sm"))
             />
           </Field>
@@ -201,18 +212,23 @@ pub fn AdvancedInputGallery() -> impl IntoView {
               aria_label=Signal::derive(move || t("design.comp-size-default"))
             />
           </Field>
-          <Field
-            label=Signal::derive(move || t("design.comp-size-lg"))
-            r#for=String::from("design-size-lg")
-          >
-            <Input
-              id=String::from("design-size-lg")
-              value=sized
-              on_change=Callback::new(move |v: String| sized.set(v))
-              size=ControlSize::Lg
-              aria_label=Signal::derive(move || t("design.comp-size-lg"))
-            />
-          </Field>
+          {(!modern)
+            .then(|| {
+              view! {
+                <Field
+                  label=Signal::derive(move || t("design.comp-size-lg"))
+                  r#for=String::from("design-size-lg")
+                >
+                  <Input
+                    id=String::from("design-size-lg")
+                    value=sized
+                    on_change=Callback::new(move |v: String| sized.set(v))
+                    size=ControlSize::Lg
+                    aria_label=Signal::derive(move || t("design.comp-size-lg"))
+                  />
+                </Field>
+              }
+            })}
         </div>
 
         <Field

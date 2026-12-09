@@ -71,6 +71,9 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   const clearHover = await readClear();
   expect(clearHover.bg, "清除按钮 hover 时不应出现背景块").toBe("rgba(0, 0, 0, 0)");
   expect(clearHover.color, "hover 仍应有图标颜色反馈").not.toBe(clearNormal.color);
+  // 指示灯样张按皮肤归口：现代风只有 TX 灯，像素风的 LED 样张不在现代风页面冒充「带指示灯」。
+  await expect(components.getByRole("button", { name: "带指示灯" })).toHaveCount(0);
+  await expect(components.getByRole("button", { name: "TX 指示灯" }).locator(".md-tx-lamp")).toBeVisible();
 
   // 新设计有、旧实现没有的组件：Chip 的点 / 计数 / 可关闭标签、半选、单位附加、文件行。
   await expect(page.locator(".md-chip-count").first()).toBeVisible();
@@ -123,8 +126,32 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   expect(stepFocus.groupOutline, "步进组的虚线焦点环应画在整组上").toBe("dashed");
   expect(stepFocus.inputRing, "组内输入段不应再画环").toBe("none");
   expect(stepFocus.inputOutline, "组内输入段不应再画焦点线").toBe("none");
+  // 现代风输入只有两档高度（默认 40 / 紧凑 32）：小尺寸样张必须真的更矮，
+  // 像素风专属的大尺寸档不摆同高的样张充数。
+  const sizeHeights = await page.evaluate(() => {
+    const token = getComputedStyle(document.documentElement)
+      .getPropertyValue("--md-control-h")
+      .trim();
+    const round = (id: string) =>
+      Math.round(document.getElementById(id)!.getBoundingClientRect().height);
+    return { token, sm: round("design-size-sm"), md: round("design-size-default") };
+  });
+  expect(sizeHeights.md, "默认输入应取控件高度 token").toBe(parseFloat(sizeHeights.token));
+  expect(sizeHeights.sm, "小尺寸输入应比默认矮一档").toBe(32);
+  await expect(page.locator("#design-size-lg")).toHaveCount(0);
+  // 链接按钮的灯同理：现代风读 `tx`（TX 灯），像素风的 `led` 不在这里出样张。
+  await expect(
+    components.getByRole("link", { name: "带灯链接按钮" }).locator(".md-tx-lamp"),
+  ).toBeVisible();
   await expect(page.locator(".md-file-row")).toHaveCount(3);
   await expect(page.locator('.md-file-row[data-state="error"] button')).toHaveCount(1);
+
+  // 容器族：Panel / Tile 走真实容器类；现代风没有独立的 Card 档（`md-panel` 一枚重量），
+  // 不再用同一个 `.md-tile` 画三个只差文字的样张。
+  await components.getByRole("tab", { name: "表格·布局·容器" }).click();
+  await expect(components.getByText("Card", { exact: true })).toHaveCount(0);
+  await expect(components.getByText("Panel", { exact: true })).toHaveClass(/md-panel/);
+  await expect(components.getByText("Tile", { exact: true })).toHaveClass(/md-tile/);
 
   await components.getByRole("tab", { name: "电台面板" }).click();
   await expect(items(page, "components", "radio-items")).toHaveCount(16);
@@ -147,6 +174,11 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
 
   await components.getByRole("tab", { name: "弹层·反馈·图标" }).click();
   await expect(items(page, "components", "leds")).toHaveCount(4);
+  // 现代风只有一种卡片重量：卡片样张只剩一张（L1 / L2 两张同款不再分两格）。
+  await expect(
+    components.getByText("card_class_with() / window_class()", { exact: true }),
+  ).toBeVisible();
+  await expect(components.getByText("window_class()", { exact: true })).toHaveCount(0);
 
   // 四档灯要真的分色，ON/OFF 要真的换态：只有 4 个灰点等于这条交互没实现。
   const ledColors = (selector: string) =>

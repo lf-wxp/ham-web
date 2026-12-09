@@ -7,6 +7,9 @@ use ham_web_core::nec::{NecInput, TransmissionLine, sweep_with_lines, swr_bandwi
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf};
+use crate::kit_modern::{
+  CalloutTone, ModernCallout, ModernChartStage, ModernPanel, ModernReadoutRow, ReadoutItem,
+};
 use crate::ui::intl::decimal;
 use crate::ui::{Button, Chip, ChipGroup, Field, NumberField, Size, Variant};
 use crate::util::unique_id;
@@ -64,6 +67,278 @@ pub(super) fn SweepSection(
     let band = swr_bandwidth_with_lines(&model, &lines, SWR_LIMIT, span, n.max(21));
     Some((f0, pts, band))
   });
+
+  if crate::kit::is_modern_at_mount() {
+    return view! {
+      <ModernPanel
+        id="nec-sweep"
+        title=Signal::derive(move || t("tools.nec-sweep-title"))
+        meta=Signal::derive(move || t("tools.nec-sweep-meta"))
+        actions=ViewFn::from(move || {
+          view! {
+            <Button
+              variant=Variant::Ghost
+              size=Size::Sm
+              aria_expanded=Signal::derive(move || open.get())
+              aria_controls="nec-sweep-body"
+              on_click=Callback::new(move |_| open.update(|v| *v = !*v))
+            >
+              {move || {
+                if open.get() {
+                  t("tools.nec-sweep-hide")
+                } else {
+                  t("tools.nec-sweep-show")
+                }
+              }}
+            </Button>
+          }
+        })
+      >
+        <div id="nec-sweep-body" class="flex flex-col gap-2.5">
+          <Show
+            when=move || open.get()
+            fallback=move || {
+              view! { <p class="md-muted text-xs">{move || t("tools.nec-sweep-collapsed")}</p> }
+            }
+          >
+            <div class="flex flex-wrap items-end gap-2">
+              <div class="flex flex-col gap-1">
+                <span class="md-label">{move || t("tools.nec-sweep-span")}</span>
+                <NumberField
+                  value=span_pct
+                  on_change=Callback::new(move |v: String| span_pct.set(v))
+                  step=0.5
+                  min=0.5
+                  max=90.0
+                  aria_label=Signal::derive(move || t("tools.nec-sweep-span"))
+                  class="md-input-sm w-20 text-right"
+                  controls=false
+                />
+              </div>
+              <span class="md-label">{move || t("tools.nec-sweep-points")}</span>
+              <ChipGroup
+                value=Signal::derive(move || points.get().to_string())
+                on_change=Callback::new(move |v: String| {
+                  if let Ok(n) = v.parse::<usize>() {
+                    points.set(n);
+                  }
+                })
+                aria_label=Signal::derive(move || t("tools.nec-sweep-points"))
+              >
+                {POINT_CHOICES
+                  .iter()
+                  .map(|&n| view! { <Chip value=n.to_string()>{n}</Chip> })
+                  .collect_view()}
+              </ChipGroup>
+            </div>
+
+            {move || match data.get() {
+              None => {
+                view! { <p class="md-muted text-xs">{move || t("tools.nec-solving-note")}</p> }
+                  .into_any()
+              }
+              Some((f0, pts, band)) => {
+                let (f_lo, f_hi) = (pts[0].freq_hz, pts[pts.len() - 1].freq_hz);
+                let y_max = pts
+                  .iter()
+                  .map(|p| p.swr_50)
+                  .fold(MIN_Y_MAX, f64::max)
+                  .min(20.0);
+                let w = PLOT_W - 2.0 * PAD;
+                let h = PLOT_H - 2.0 * PAD;
+                let px = move |f: f64| PAD + (f - f_lo) / (f_hi - f_lo).max(1.0) * w;
+                let py = move |s: f64| {
+                  PAD + (y_max - s.clamp(1.0, y_max)) / (y_max - 1.0).max(1e-9) * h
+                };
+                let curve = pts
+                  .iter()
+                  .enumerate()
+                  .map(|(i, p)| {
+                    format!(
+                      "{}{:.1} {:.1}",
+                      if i == 0 { "M" } else { "L" },
+                      px(p.freq_hz),
+                      py(p.swr_50)
+                    )
+                  })
+                  .collect::<Vec<_>>()
+                  .join(" ");
+                let y2 = py(SWR_LIMIT);
+                let x0 = px(f0);
+                let band_rect = band.map(|(lo, hi)| {
+                  let (x1, x2) = (px(lo), px(hi));
+                  (x1.min(x2), (x2 - x1).abs())
+                });
+                let best = pts
+                  .iter()
+                  .copied()
+                  .reduce(|a, b| if b.swr_50 < a.swr_50 { b } else { a })
+                  .unwrap_or(pts[0]);
+                let center_swr = pts
+                  .iter()
+                  .copied()
+                  .min_by(|a, b| {
+                    (a.freq_hz - f0)
+                      .abs()
+                      .total_cmp(&(b.freq_hz - f0).abs())
+                  })
+                  .unwrap_or(pts[0])
+                  .swr_50;
+                let mhz = |f: f64| decimal(f / 1e6, 4);
+                let label = move |f: f64| {
+                  if (f - f0).abs() < 1.0 {
+                    format!("{}*", decimal(f / 1e6, 3))
+                  } else {
+                    decimal(f / 1e6, 3)
+                  }
+                };
+                let (band_text, rel_text) = match band {
+                  Some((lo, hi)) => (
+                    format!("{} – {} MHz", mhz(lo), mhz(hi)),
+                    format!(
+                      "{} kHz · {}%",
+                      decimal((hi - lo) / 1e3, 0),
+                      decimal((hi - lo) / f0 * 100.0, 1)
+                    ),
+                  ),
+                  None => ("—".to_owned(), "—".to_owned()),
+                };
+                let center_s = decimal(center_swr, 2);
+                let best_s = format!("{} @ {} MHz", decimal(best.swr_50, 2), mhz(best.freq_hz));
+                view! {
+                  <div class="flex flex-col gap-2">
+                    <ModernChartStage
+                      scroll=true
+                      aria_label=Signal::derive(move || t("tools.nec-sweep-chart"))
+                    >
+                      <svg
+                        viewBox=format!("0 0 {PLOT_W} {PLOT_H}")
+                        class="min-w-[640px]"
+                        role="img"
+                        aria-label=move || t("tools.nec-sweep-chart")
+                      >
+                        {band_rect
+                          .map(|(x, width)| {
+                            view! {
+                              <rect x=x y=PAD width=width height=h class="md-chart-band" />
+                            }
+                          })}
+                        <line x1=PAD y1=PAD + h x2=PAD + w y2=PAD + h class="md-chart-axis" />
+                        <line x1=PAD y1=PAD x2=PAD y2=PAD + h class="md-chart-axis" />
+                        {(1..=4)
+                          .map(|i| {
+                            let s = 1.0 + (y_max - 1.0) * i as f64 / 4.0;
+                            let yy = py(s);
+                            view! {
+                              <line x1=PAD y1=yy x2=PAD + w y2=yy class="md-chart-grid" />
+                              <text
+                                x=PAD - 6.0
+                                y=yy + 3.0
+                                text-anchor="end"
+                                class="md-chart-tick"
+                              >
+                                {format!("{s:.1}")}
+                              </text>
+                            }
+                          })
+                          .collect_view()}
+                        <line x1=PAD y1=y2 x2=PAD + w y2=y2 class="md-chart-limit" />
+                        <text x=PAD + 4.0 y=y2 - 4.0 class="md-chart-tick">"SWR 2.0"</text>
+                        <line
+                          x1=x0
+                          y1=PAD
+                          x2=x0
+                          y2=PAD + h
+                          class="md-chart-peak-line"
+                        />
+                        <text x=x0 + 5.0 y=PAD + 10.0 class="md-chart-tick-accent">
+                          {label(f0)}
+                        </text>
+                        <path d=curve class="md-chart-curve" />
+                        {[f_lo, f0, f_hi]
+                          .into_iter()
+                          .map(|f| {
+                            view! {
+                              <text
+                                x=px(f)
+                                y=PLOT_H - 16.0
+                                text-anchor="middle"
+                                class="md-chart-tick"
+                              >
+                                {label(f)}
+                              </text>
+                            }
+                          })
+                          .collect_view()}
+                      </svg>
+                    </ModernChartStage>
+                    <ModernReadoutRow
+                      items=vec![
+                        ReadoutItem::new(
+                          Signal::derive(|| t("tools.nec-sweep-center-label")),
+                          center_s,
+                          "",
+                        ),
+                        ReadoutItem::new(
+                          Signal::derive(|| t("tools.nec-sweep-best-label")),
+                          best_s,
+                          "",
+                        ),
+                        ReadoutItem::new(
+                          Signal::derive(|| t("tools.nec-sweep-band-label")),
+                          band_text,
+                          "",
+                        ),
+                        ReadoutItem::new(
+                          Signal::derive(|| t("tools.nec-sweep-rel-label")),
+                          rel_text,
+                          "",
+                        ),
+                      ]
+                      cols=2
+                      narrow_cols=1
+                      plate=true
+                    />
+                    {band
+                      .is_none()
+                      .then(|| {
+                        let centered = center_swr <= SWR_LIMIT;
+                        let span_s = decimal(span_frac() * 100.0, 0);
+                        view! {
+                          <ModernCallout
+                            tone=if centered {
+                              CalloutTone::Warn
+                            } else {
+                              CalloutTone::Danger
+                            }
+                            title=Signal::derive(move || {
+                              if centered {
+                                t("tools.nec-sweep-too-wide-title")
+                              } else {
+                                t("tools.nec-sweep-no-center-title")
+                              }
+                            })
+                          >
+                            {if centered {
+                              tf("tools.nec-sweep-too-wide", &[&span_s])
+                            } else {
+                              t("tools.nec-sweep-no-center")
+                            }}
+                          </ModernCallout>
+                        }
+                      })}
+                    <p class="md-muted text-xs">{move || t("tools.nec-sweep-note")}</p>
+                  </div>
+                }
+                  .into_any()
+              }
+            }}
+          </Show>
+        </div>
+      </ModernPanel>
+    }
+    .into_any();
+  }
 
   view! {
     <div class=crate::kit::card_class_with("space-y-3 p-4")>
@@ -321,5 +596,5 @@ pub(super) fn SweepSection(
         }
       }}
     </div>
-  }
+  }.into_any()
 }

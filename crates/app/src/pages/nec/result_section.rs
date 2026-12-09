@@ -11,6 +11,7 @@ use crate::i18n::{t, tf};
 use crate::ui::intl::decimal;
 
 use super::elevation_grid::elevation_grid;
+use super::nec_page::SolvePhase;
 use super::polar_grid::polar_grid;
 use super::{CART_H, CART_W, NOTE, PLOT, POLAR, RESULT, elevation_path, fmt, fmt_z, polar_path};
 
@@ -21,13 +22,18 @@ pub(super) fn ResultSection(
   freq_hz: Signal<f64>,
   len_m: Signal<f64>,
   ground_kind: RwSignal<usize>,
+  /// 求解状态：`Solving` 且还没有任何结果时显示「求解中」，不能误报「无法求解」。
+  phase: Memo<SolvePhase>,
 ) -> impl IntoView {
   view! {
     {move || match result.get() {
-      None => view! {
-        <p class=NOTE>{move || t("tools.nec-cannot-solve")}</p>
+      None => {
+        if phase.get() == SolvePhase::Solving {
+          view! { <p class=NOTE>{move || t("tools.nec-solving-note")}</p> }.into_any()
+        } else {
+          view! { <p class=NOTE>{move || t("tools.nec-cannot-solve")}</p> }.into_any()
+        }
       }
-      .into_any(),
       Some(r) => {
         let z = fmt_z(r.impedance.0, r.impedance.1);
         let swr = decimal(r.swr_50, 2);

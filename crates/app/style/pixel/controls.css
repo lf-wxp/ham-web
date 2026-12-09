@@ -111,11 +111,10 @@
     outline-offset: 3px;
   }
 
-  /* 粗指针（触屏 / 平板）：**按钮不抬高度** —— `Button` 的 24 / 32 / 40 / 48
-     四档在桌面与手机一致（`docs/ui/decisions.md` D5）；命中区仍有 24×24 的 WCAG 下限。
-     抬高度的只有输入框、胶囊、页签这些「非按钮」目标。 */
+  /* 粗指针（触屏 / 平板）：**按钮与输入框都不抬高度** —— `Button` 的 24 / 32 / 40 / 48
+     四档、输入的 32 / 40 在桌面与手机一致（`docs/ui/decisions.md` D5）；命中区仍有
+     24×24 的 WCAG 下限。抬高度的只有胶囊、页签这些「非按钮、非输入」目标。 */
   @media (pointer: coarse) {
-    .pxl-field,
     .pxl-chip,
     .pxl-tab {
       min-height: 2.75rem;

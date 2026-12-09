@@ -695,3 +695,176 @@ test("天线矩量法求解：方向增益按 DXCC 实体列出，并写明只�
   await page.getByRole("radio", { name: "自由空间" }).click();
   await expect.poll(async () => (await rows.nth(1).innerText()) !== before).toBe(true);
 });
+
+// 现代风：整页按 S9 设计板重排后的工作台契约。
+// 像素风的 19 条用例仍跑默认皮肤；这一条只钉「现代风的页头 / 求解条 / 三栏 / 分析 / 存档」
+// 与真实求解结果的联动，样式细节由 modern_a11y 与 i18n_layout 的全站审计覆盖。
+test("天线矩量法求解（现代风）：求解条、三栏工作台与结果联动", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("locale", "zh");
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/nec");
+
+  const dock = page.locator(".md-nec-dock");
+  await expect(dock.getByText("已求解")).toBeVisible();
+  // 求解条：6 个关键读数（阻抗 / SWR / 增益 / 前后比 / 效率 / 仰角）。
+  await expect(dock.locator(".md-readout-row-cell")).toHaveCount(6);
+  await expect(dock).toContainText("69.3");
+  await expect(dock).toContainText("dBi");
+
+  // 五个分区（建模 / 结果 / 环境 / 分析 / 存档）都在，且桌面是 7fr + 5fr 双栏。
+  for (const name of ["建模 · 几何", "结果 · 观察", "建模 · 环境与工具", "分析", "工具架 · 存档"]) {
+    await expect(page.getByRole("heading", { name, level: 2 }).first()).toBeVisible();
+  }
+  const columns = await page
+    .locator(".md-nec-bench")
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(2);
+
+  // 两张方向图来自本次求解；切预设后导线表与读数同步变化。
+  await expect(page.getByRole("img", { name: "方位面方向图" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "仰角面方向图" })).toBeVisible();
+  // 先切自由空间再做对比（10 m 架高 + 理想地面的增益比八木还高，比不出区别）。
+  await page.getByRole("radio", { name: "自由空间" }).click();
+  await page.getByRole("radio", { name: "三单元八木" }).click();
+  await expect(page.locator('[data-slot="nec-wires"]').getByRole("row")).toHaveCount(5);
+  await expect
+    .poll(async () =>
+      Number(
+        (await dock.locator(".md-readout-row-cell").nth(2).innerText()).match(/([\d.]+)/)?.[1] ??
+          0,
+      ),
+    )
+    .toBeGreaterThan(5);
+
+  // 折叠面板：扫频默认不计算，展开后出曲线；存档保存按钮是本页唯一的实心主操作。
+  await expect(page.getByText(/折叠状态下不做任何计算/)).toBeVisible();
+  await page.getByRole("button", { name: "展开扫频" }).click();
+  await expect(page.getByRole("img", { name: "频带扫描曲线" })).toBeVisible();
+
+  // 390：求解条 2 列（Z 的读数带单位放不进 3 列）、导线表变卡片、整页无横向滚动。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page
+        .locator(".md-readout-row")
+        .first()
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length),
+    )
+    .toBe(2);
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-slot="nec-wires"] table')
+        .evaluate((el) => getComputedStyle(el).display),
+    )
+    .toBe("block");
+  // 卡片表的层叠守卫：`md-table-cards` 必须是层外规则，否则会被 `11-tables.css`
+  // 的单元格描边 / 内距压回「带下划线的表格行」。
+  const cardStyle = await page
+    .locator('[data-slot="nec-wires"] tbody td')
+    .nth(1)
+    .evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { paddingTop: cs.paddingTop, borderBottom: cs.borderBottomWidth };
+    });
+  expect(cardStyle.paddingTop, "卡片格的 2px 内距被表格基础规则覆盖了").toBe("2px");
+  expect(cardStyle.borderBottom, "卡片格不应保留表格行下边框").toBe("0px");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+// 现代风回归：导线表行是键控的（不会重建），行号必须是响应式的 —— 删掉前面的行后，
+// 后面几行的「W{n}」与删除键的无障碍名要跟着往前补位，否则读屏读到的是旧序号。
+// 同时钉比例尺：它画在 SVG 里随图缩放（`data-scale-bar`），不再是写死「2 m」的叠层。
+test("天线矩量法求解（现代风）：删行后序号补位，画布比例尺随图缩放", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("locale", "zh");
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/nec");
+  await expect(page.locator(".md-nec-dock").getByText("已求解")).toBeVisible();
+
+  await page.getByRole("radio", { name: "三单元八木" }).click();
+  const table = page.locator('[data-slot="nec-wires"]');
+  const deletes = table.getByRole("button", { name: /^删除 \d+$/ });
+  const before = await deletes.count();
+  expect(before, "八木至少有三根导线，否则测不到补位").toBeGreaterThanOrEqual(3);
+
+  // 删第一行：剩下的删除键应是「删除 1 … 删除 n-1」，而不是缺了 1 的旧序号。
+  await deletes.first().click();
+  await expect(deletes).toHaveCount(before - 1);
+  const names = await deletes.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  expect(names).toEqual(Array.from({ length: before - 1 }, (_, i) => `删除 ${i + 1}`));
+  await expect(table.getByText(`W${before}`, { exact: true })).toHaveCount(0);
+  await expect(table.getByText("W1", { exact: true })).toBeVisible();
+
+  // 比例尺：SVG 内一条，文字是「数字 + m」，旧的 HTML 叠层不再存在。
+  const bar = page.locator("svg [data-scale-bar]");
+  await expect(bar).toHaveCount(1);
+  await expect(bar).toHaveAttribute("data-scale-bar", /^[\d.]+ m$/);
+  await expect(page.locator(".md-nec-scale")).toHaveCount(0);
+});
+
+// 像素风冷缓存回归：求解在首帧后才开始，结果区不能把「还没算完」误当成
+// 「参数无法求解」。用 MutationObserver 抓整段首帧，不靠轮询碰运气。
+test("天线矩量法求解（像素风）：首次求解前不误报无法求解", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("locale", "zh");
+    const w = window as Window & { __necCannot?: boolean };
+    w.__necCannot = false;
+    const mark = () => {
+      if (document.body?.textContent?.includes("参数无法求解")) {
+        w.__necCannot = true;
+      }
+    };
+    new MutationObserver(mark).observe(document, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  });
+  await page.goto("/nec");
+  await expect(summary(page)).toBeVisible();
+  const sawCannot = await page.evaluate(
+    () => (window as Window & { __necCannot?: boolean }).__necCannot,
+  );
+  expect(sawCannot, "首次求解完成前不应出现「参数无法求解」").toBe(false);
+});
+
+// 无效数值参数：新加的 `ParamField` 范围校验必须真正拦住求解，不能红框旁边
+// 还挂着一个「已求解」和一份按默认值算出来的结果；设计向导也不能偷偷用默认频率。
+test("天线矩量法求解（现代风）：无效频率不冒充已求解", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("locale", "zh");
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/nec");
+
+  const dock = page.locator(".md-nec-dock");
+  await expect(dock.getByText("已求解", { exact: true })).toBeVisible();
+
+  const freq = page.getByLabel("中心频率");
+  await freq.fill("");
+  await expect(freq).toHaveAttribute("aria-invalid", "true");
+  await expect(dock.getByText("无法求解", { exact: true })).toBeVisible();
+  await expect(dock.getByText("已求解", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "开始设计" })).toBeDisabled();
+
+  await freq.fill("14.1");
+  await expect(dock.getByText("已求解", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "开始设计" })).toBeEnabled();
+});

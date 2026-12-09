@@ -47,8 +47,10 @@ pub fn ActionGallery() -> impl IntoView {
           <ButtonLink
             href="/ui-spec"
             variant=Variant::Outline
+            // 两套皮肤各读一个灯：像素风 `led`，现代风 `tx` 的 7px TX 灯。
             led=crate::ui::LedTone::Info
             led_on=Signal::derive(|| true)
+            tx=true
             on_click=Callback::new(move |ev: web_sys::MouseEvent| {
               ev.prevent_default();
               last.set(String::from("ButtonLink + Led"));

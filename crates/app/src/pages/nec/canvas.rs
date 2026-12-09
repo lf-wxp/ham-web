@@ -12,7 +12,10 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
 use crate::i18n::t;
-use crate::ui::{Button, ControlSize, Field, Input, SelectOption, SimpleSelect, Size, Variant};
+use crate::kit_modern::{ModernChartStage, ModernPanel};
+use crate::ui::{
+  Button, Chip, ChipGroup, ControlSize, Field, Input, SelectOption, SimpleSelect, Size, Variant,
+};
 use crate::util::unique_id;
 
 use super::WireRow;
@@ -63,6 +66,26 @@ fn nice_half(extent: f64) -> f64 {
     10.0
   };
   step * p
+}
+
+/// 比例尺的长度（米）：1–2–5 序列里、画出来不超过约 64 个视口单位的最大一档。
+fn nice_scale_len(scale: f64) -> f64 {
+  let target = 64.0 / scale.max(f64::EPSILON);
+  let p = 10f64.powf(target.log10().floor());
+  let m = target / p;
+  let step = if m >= 5.0 {
+    5.0
+  } else if m >= 2.0 {
+    2.0
+  } else {
+    1.0
+  };
+  step * p
+}
+
+/// 比例尺文字：去掉浮点尾巴（`0.2 m`、`10 m`）。
+fn scale_label(len: f64) -> String {
+  format!("{} m", (len * 1e6).round() / 1e6)
 }
 
 impl View {
@@ -297,6 +320,299 @@ pub(super) fn WireCanvas(
     }
   };
 
+  let modern = crate::kit::is_modern_at_mount();
+
+  // 画布 SVG 两套皮肤共用：只换图元类名（像素的工具类 / 现代的 `md-wire-*`），
+  // 拖拽、命中区与「虚线预览」逻辑一份。
+  let canvas_svg = move || {
+    view! {
+      <svg
+        viewBox=format!("0 0 {SIZE} {SIZE}")
+        class=if modern { "w-full" } else { "w-full border bg-inset" }
+        role="img"
+        aria-label=move || t("tools.nec-canvas-alt")
+      >
+        <line
+          x1=SIZE / 2.0
+          y1=PAD / 2.0
+          x2=SIZE / 2.0
+          y2=SIZE - PAD / 2.0
+          class=if modern { "md-chart-axis" } else { "stroke-muted-foreground/20" }
+          stroke-width="1"
+        />
+        <line
+          x1=PAD / 2.0
+          y1=SIZE / 2.0
+          x2=SIZE - PAD / 2.0
+          y2=SIZE / 2.0
+          class=if modern { "md-chart-axis" } else { "stroke-muted-foreground/20" }
+          stroke-width="1"
+        />
+        {move || {
+          let v = view.get();
+          let rows = wires.get();
+          let (fw, fa) = feed.get();
+          let mut out: Vec<AnyView> = Vec::new();
+          for (i, row) in rows.iter().enumerate() {
+            let Some(w) = row.to_wire() else {
+              continue;
+            };
+            // 正在拖动的那一根：图形按预览位移画，虚线表示「还没提交」。
+            let (mut pa, mut pb) = (w.a, w.b);
+            let mut pending = false;
+            if let Some(p) = preview.get()
+              && p.id == row.id
+            {
+              pending = true;
+              let move_by =
+                |q: [f64; 3]| [q[0] + p.shift[0], q[1] + p.shift[1], q[2] + p.shift[2]];
+              match p.target {
+                Drag::End(_, false) => pa = move_by(pa),
+                Drag::End(_, true) => pb = move_by(pb),
+                Drag::Wire(_) => {
+                  pa = move_by(pa);
+                  pb = move_by(pb);
+                }
+              }
+            }
+            let (ax, ay) = v.to_screen(pa);
+            let (bx, by) = v.to_screen(pb);
+            let id = row.id;
+            let stroke = if modern {
+              if pending { "md-wire-line opacity-40" } else { "md-wire-line" }
+            } else if pending {
+              "stroke-primary/50"
+            } else {
+              "stroke-primary"
+            };
+            let handle = if modern { "md-wire-handle" } else { "fill-primary" };
+            let dash = if pending { "4 3" } else { "" };
+            out.push(
+              view! {
+                <line
+                  x1=ax
+                  y1=ay
+                  x2=bx
+                  y2=by
+                  class=stroke
+                  stroke-width="2"
+                  stroke-dasharray=dash
+                  aria-hidden="true"
+                />
+                // 更粗的透明命中区：细线不好抓。
+                <line
+                  x1=ax
+                  y1=ay
+                  x2=bx
+                  y2=by
+                  class="stroke-transparent"
+                  stroke-width="12"
+                  aria-hidden="true"
+                  data-wire=id.to_string()
+                  on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::Wire(id))
+                />
+                <circle
+                  cx=ax
+                  cy=ay
+                  r="5"
+                  class=handle
+                  aria-hidden="true"
+                  data-handle=format!("{i}-a")
+                  on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::End(id, false))
+                />
+                <circle
+                  cx=bx
+                  cy=by
+                  r="5"
+                  class=handle
+                  aria-hidden="true"
+                  data-handle=format!("{i}-b")
+                  on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::End(id, true))
+                />
+              }
+              .into_any(),
+            );
+            if modern {
+              out.push(
+                view! {
+                  <text
+                    x=ax - 6.0
+                    y=ay - 6.0
+                    text-anchor="end"
+                    class="md-chart-tick"
+                    aria-hidden="true"
+                  >
+                    {format!("W{}", i + 1)}
+                  </text>
+                }
+                .into_any(),
+              );
+            }
+            // 馈电点：画一个小方块。
+            if i == fw {
+              let p = [
+                pa[0] + (pb[0] - pa[0]) * fa,
+                pa[1] + (pb[1] - pa[1]) * fa,
+                pa[2] + (pb[2] - pa[2]) * fa,
+              ];
+              let (fx, fy) = v.to_screen(p);
+              out.push(
+                view! {
+                  <rect
+                    x=fx - 4.0
+                    y=fy - 4.0
+                    width="8"
+                    height="8"
+                    class=if modern { "md-wire-feed" } else { "fill-none stroke-primary" }
+                    stroke-width="2"
+                    aria-hidden="true"
+                    data-feed="1"
+                  />
+                }
+                .into_any(),
+              );
+            }
+          }
+          if modern {
+            // 比例尺随视图缩放现算：画布按导线范围自适应，固定长度的条与固定的「2 m」
+            // 对不上实际比例。画进 SVG 里，条长与图同比缩放。
+            let len = nice_scale_len(v.scale);
+            let x1 = SIZE - PAD;
+            let x0 = x1 - len * v.scale;
+            let y = SIZE - 30.0;
+            out.push(
+              view! {
+                <g aria-hidden="true" data-scale-bar=scale_label(len)>
+                  <path
+                    d=format!("M{x0:.1} {:.1} V{y:.1} H{x1:.1} V{:.1}", y - 3.0, y - 3.0)
+                    class="md-chart-axis"
+                  />
+                  <text x=x1 y=y - 6.0 text-anchor="end" class="md-chart-tick">
+                    {scale_label(len)}
+                  </text>
+                </g>
+              }
+              .into_any(),
+            );
+          }
+          out.collect_view()
+        }}
+      </svg>
+    }
+  };
+
+  if modern {
+    return view! {
+      <ModernPanel
+        title=Signal::derive(move || t("tools.nec-canvas"))
+        meta=Signal::derive(move || {
+          let v = view.get();
+          format!(
+            "{} · {} – {}",
+            t("tools.nec-canvas-projection"),
+            axis_label(v.h),
+            axis_label(v.v)
+          )
+        })
+      >
+        <div class="flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-end gap-2">
+            <div class="flex flex-col gap-1">
+              <span class="md-label">{move || t("tools.nec-array-axis")}</span>
+              <ChipGroup
+                value=Signal::derive(move || axis.get().to_string())
+                on_change=Callback::new(move |v: String| {
+                  axis.set(v.parse::<usize>().unwrap_or(0));
+                })
+                aria_label=Signal::derive(move || t("tools.nec-array-axis"))
+              >
+                {(0..3usize)
+                  .map(|k| {
+                    let name = ["X", "Y", "Z"][k];
+                    view! { <Chip value=k.to_string()>{name}</Chip> }
+                  })
+                  .collect_view()}
+              </ChipGroup>
+            </div>
+            <Field label=Signal::derive(move || t("tools.nec-field-spacing")) r#for=spacing_id.clone()>
+              <Input
+                id=spacing_id.clone()
+                value=spacing
+                on_change=Callback::new(move |v: String| spacing.set(v))
+                aria_label=Signal::derive(move || t("tools.nec-field-spacing"))
+                unit=crate::ui::TextValue::from("m")
+                class="md-input-sm w-24 text-right"
+              />
+            </Field>
+            <Field label=Signal::derive(move || t("tools.nec-array-count")) r#for=count_id.clone()>
+              <Input
+                id=count_id.clone()
+                value=count
+                on_change=Callback::new(move |v: String| count.set(v))
+                aria_label=Signal::derive(move || t("tools.nec-array-count"))
+                class="md-input-sm w-16 text-right"
+              />
+            </Field>
+            <Button
+              variant=Variant::Outline
+              size=Size::Sm
+              on_click=Callback::new(move |_| duplicate(()))
+            >
+              {move || t("tools.nec-array-copy")}
+            </Button>
+            {move || {
+              preview
+                .get()
+                .map(|_| {
+                  view! {
+                    <span class="md-label md-accent-label">{move || t("tools.nec-preview")}</span>
+                  }
+                })
+            }}
+          </div>
+
+          <ModernChartStage
+            class="md-nec-canvas-stage"
+            aria_label=Signal::derive(move || t("tools.nec-canvas-alt"))
+          >
+            <div
+              class="touch-none select-none"
+              on:pointermove=move_handler
+              on:pointerup=end
+              on:pointercancel=move |_| {
+                // 取消 = 丢弃这次拖动，不提交。
+                dragging.set(false);
+                target.set_value(None);
+                preview.set(None);
+              }
+            >
+              {canvas_svg()}
+            </div>
+            <div class="pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3 md-label">
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="md-nec-legend-feed"></i>
+                  {move || t("tools.nec-legend-feed")}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="md-nec-legend-wire"></i>
+                  {move || t("tools.nec-legend-wire")}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="md-nec-legend-handle"></i>
+                  {move || t("tools.nec-legend-handle")}
+                </span>
+              </div>
+            </div>
+          </ModernChartStage>
+
+          <p class="md-muted text-xs">{move || t("tools.nec-canvas-note")}</p>
+        </div>
+      </ModernPanel>
+    }
+      .into_any();
+  }
+
   view! {
     <div class=crate::kit::card_class_with("space-y-3 p-4")>
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -362,139 +678,43 @@ pub(super) fn WireCanvas(
           preview.set(None);
         }
       >
-        <svg
-          viewBox=format!("0 0 {SIZE} {SIZE}")
-          class=if crate::kit::is_modern_at_mount() {
-            "w-full md-tile"
-          } else {
-            "w-full border bg-inset"
-          }
-          role="img"
-          aria-label=move || t("tools.nec-canvas-alt")
-        >
-          <line
-            x1=SIZE / 2.0
-            y1=PAD / 2.0
-            x2=SIZE / 2.0
-            y2=SIZE - PAD / 2.0
-            class="stroke-muted-foreground/20"
-            stroke-width="1"
-          />
-          <line
-            x1=PAD / 2.0
-            y1=SIZE / 2.0
-            x2=SIZE - PAD / 2.0
-            y2=SIZE / 2.0
-            class="stroke-muted-foreground/20"
-            stroke-width="1"
-          />
-          {move || {
-            let v = view.get();
-            let rows = wires.get();
-            let (fw, fa) = feed.get();
-            let mut out: Vec<AnyView> = Vec::new();
-            for (i, row) in rows.iter().enumerate() {
-              let Some(w) = row.to_wire() else {
-                continue;
-              };
-              // 正在拖动的那一根：图形按预览位移画，虚线表示「还没提交」。
-              let (mut pa, mut pb) = (w.a, w.b);
-              let mut pending = false;
-              if let Some(p) = preview.get()
-                && p.id == row.id
-              {
-                pending = true;
-                let move_by =
-                  |q: [f64; 3]| [q[0] + p.shift[0], q[1] + p.shift[1], q[2] + p.shift[2]];
-                match p.target {
-                  Drag::End(_, false) => pa = move_by(pa),
-                  Drag::End(_, true) => pb = move_by(pb),
-                  Drag::Wire(_) => {
-                    pa = move_by(pa);
-                    pb = move_by(pb);
-                  }
-                }
-              }
-              let (ax, ay) = v.to_screen(pa);
-              let (bx, by) = v.to_screen(pb);
-              let id = row.id;
-              let stroke = if pending { "stroke-primary/50" } else { "stroke-primary" };
-              let dash = if pending { "4 3" } else { "" };
-              out.push(
-                view! {
-                  <line
-                    x1=ax
-                    y1=ay
-                    x2=bx
-                    y2=by
-                    class=stroke
-                    stroke-width="2"
-                    stroke-dasharray=dash
-                    aria-hidden="true"
-                  />
-                  // 更粗的透明命中区：细线不好抓。
-                  <line
-                    x1=ax
-                    y1=ay
-                    x2=bx
-                    y2=by
-                    class="stroke-transparent"
-                    stroke-width="12"
-                    aria-hidden="true"
-                    data-wire=id.to_string()
-                    on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::Wire(id))
-                  />
-                  <circle
-                    cx=ax
-                    cy=ay
-                    r="5"
-                    class="fill-primary"
-                    aria-hidden="true"
-                    data-handle=format!("{i}-a")
-                    on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::End(id, false))
-                  />
-                  <circle
-                    cx=bx
-                    cy=by
-                    r="5"
-                    class="fill-primary"
-                    aria-hidden="true"
-                    data-handle=format!("{i}-b")
-                    on:pointerdown=move |e: web_sys::PointerEvent| start(&e, Drag::End(id, true))
-                  />
-                }
-                .into_any(),
-              );
-              // 馈电点：画一个小方块。
-              if i == fw {
-                let p = [
-                  pa[0] + (pb[0] - pa[0]) * fa,
-                  pa[1] + (pb[1] - pa[1]) * fa,
-                  pa[2] + (pb[2] - pa[2]) * fa,
-                ];
-                let (fx, fy) = v.to_screen(p);
-                out.push(
-                  view! {
-                    <rect
-                      x=fx - 4.0
-                      y=fy - 4.0
-                      width="8"
-                      height="8"
-                      class="fill-none stroke-primary"
-                      stroke-width="2"
-                      aria-hidden="true"
-                      data-feed="1"
-                    />
-                  }
-                  .into_any(),
-                );
-              }
-            }
-            out.collect_view()
-          }}
-        </svg>
+        {canvas_svg()}
       </div>
       <p class="text-xs text-muted-foreground">{move || t("tools.nec-canvas-note")}</p>
     </div>
+  }.into_any()
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn scale_bar_length_is_a_one_two_five_step_that_fits() {
+    // 默认视图：10 视口单位 / 米 → 64 单位内最大的一档是 5 m。
+    assert!((nice_scale_len(10.0) - 5.0).abs() < 1e-9);
+    // 放大到 26 单位 / 米：2 m 画出来 52 单位，5 m 会超出 64。
+    assert!((nice_scale_len(26.0) - 2.0).abs() < 1e-9);
+    // 很小的结构（厘米级）也要给出小于 1 的档位。
+    let small = nice_scale_len(1300.0);
+    assert!(small < 0.1 && small * 1300.0 <= 64.0 + 1e-9);
+  }
+
+  #[test]
+  fn scale_bar_never_exceeds_its_budget() {
+    for scale in [0.5, 1.0, 3.7, 10.0, 26.0, 65.0, 130.0, 650.0] {
+      let len = nice_scale_len(scale);
+      assert!(
+        len * scale <= 64.0 + 1e-9,
+        "scale {scale} → {len} m 超出预算"
+      );
+    }
+  }
+
+  #[test]
+  fn scale_label_drops_float_noise() {
+    assert_eq!(scale_label(0.2), "0.2 m");
+    assert_eq!(scale_label(10.0), "10 m");
+    assert_eq!(scale_label(0.05), "0.05 m");
   }
 }

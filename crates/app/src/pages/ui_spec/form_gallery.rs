@@ -24,6 +24,7 @@ pub fn FormGallery() -> impl IntoView {
   let removed = RwSignal::new(false);
   let level = RwSignal::new(60.0_f64);
   let chip = RwSignal::new(String::from("all"));
+  let modern = crate::kit::is_modern_at_mount();
   let options = vec![
     SelectOption::new("hf", "HF"),
     SelectOption::new("vhf", "VHF"),
@@ -174,12 +175,17 @@ pub fn FormGallery() -> impl IntoView {
               on_change=Callback::new(move |v: f64| level.set(v))
               aria_label=Signal::derive(move || t("design.comp-slider-label"))
               aria_valuetext=Signal::derive(move || format!("{}%", level.get().round() as i64))
-              marks=vec![
-                (0.0, String::from("0")),
-                (50.0, String::from("50")),
-                (100.0, String::from("100")),
-              ]
-              bubble=true
+              // 刻度与气泡是现代专属（像素滑杆只画电平格），像素风不传空参数。
+              marks=if modern {
+                vec![
+                  (0.0, String::from("0")),
+                  (50.0, String::from("50")),
+                  (100.0, String::from("100")),
+                ]
+              } else {
+                Vec::new()
+              }
+              bubble=modern
             />
           </Field>
         </div>

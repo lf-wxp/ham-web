@@ -29,11 +29,12 @@ impl SortOrder {
 
 /// 表头单元格。首列作为行标题时传 `scope="row"`，列标题是默认（CSS 里
 /// `.pxl-table :is(th, td)` 统一左对齐，列标题要居中另写 `class`）。
-/// 分组标题跨多列时传 `colspan`；这一列可排序时传 `sort`。
+/// 分组标题跨多列时传 `colspan`、跨多行传 `rowspan`；这一列可排序时传 `sort`。
 #[component]
 pub fn TableHeader(
   #[prop(optional)] scope: Option<&'static str>,
   #[prop(optional)] colspan: Option<u32>,
+  #[prop(optional)] rowspan: Option<u32>,
   /// 排序状态（见 [`SortOrder`]）。只输出 `aria-sort`，排序逻辑与箭头图标由调用方给。
   #[prop(optional)]
   sort: Option<SortOrder>,
@@ -49,6 +50,7 @@ pub fn TableHeader(
       data-slot="table-header"
       scope=scope
       colspan=colspan
+      rowspan=rowspan
       aria-sort=sort.map(SortOrder::as_str)
       tabindex=on_click.is_some().then_some("0")
       class=cn(&[&class, if on_click.is_some() { "cursor-pointer" } else { "" }])

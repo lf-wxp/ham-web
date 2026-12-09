@@ -10,7 +10,11 @@ mod field;
 use field::field;
 
 use crate::i18n::{t, tf};
-use crate::ui::{Button, Size, Variant};
+use crate::kit_modern::ModernPanel;
+use crate::ui::{
+  Button, Input, Size, Table, TableBody, TableCell, TableDensity, TableHead, TableHeader, TableRow,
+  Variant,
+};
 
 const NOTE: &str = "text-xs text-muted-foreground";
 
@@ -64,6 +68,29 @@ pub(super) fn parsed(rows: &[LineRow]) -> Vec<TransmissionLine> {
   rows.iter().filter_map(LineRow::to_line).collect()
 }
 
+/// 把一行的字段取成**渲染瞬间的快照**（像素风用：它整表随 `lines` 重建，快照永远是最新的）。
+///
+/// 现代风的行不重建（`<For key=id>`），快照会过期，用 [`line_field`]。
+fn line_value(row: &LineRow, f: fn(&LineRow) -> &String) -> Signal<String> {
+  let r = row.clone();
+  Signal::derive(move || f(&r).clone())
+}
+
+/// 按行 id 实时读一个字段（现代风用：行不随输入重建，所以每次都回到 `lines` 里取最新值）。
+fn line_field(
+  lines: RwSignal<Vec<LineRow>>,
+  id: usize,
+  f: fn(&LineRow) -> &String,
+) -> Signal<String> {
+  Signal::derive(move || {
+    lines.with(|rs| {
+      rs.iter()
+        .find(|r| r.id == id)
+        .map_or_else(String::new, |r| f(r).clone())
+    })
+  })
+}
+
 #[component]
 pub(super) fn LinesSection(
   lines: RwSignal<Vec<LineRow>>,
@@ -74,6 +101,206 @@ pub(super) fn LinesSection(
     let id = new_id.run(());
     lines.update(|v| v.push(LineRow::new(id)));
   };
+
+  if crate::kit::is_modern_at_mount() {
+    // 空态 / 有行只在「0 ↔ 1」时切换，用 `Memo<bool>` 而不是在视图里 `lines.get()`：
+    // 后者每敲一个字符都会重建整张表，正在编辑的输入随之失焦、回调被释放。
+    // 行本身按 id 键控（`<For>`），输入时只改对应信号，不重建行。
+    let empty = Memo::new(move |_| lines.with(Vec::is_empty));
+    // 表格单元：32px 等宽输入 + 无障碍名（与像素页同一套 aria-label）。
+    // `t()` 的字面量写在调用点（`$label`），在 `Signal::derive` 里才求值，切语言跟着变。
+    macro_rules! td_field {
+      ($id:expr, $set:expr, $field:ident, $label:expr, $name:expr, $width:expr) => {{
+        view! {
+          <TableCell>
+            <Input
+              value=line_field(lines, $id, |r| &r.$field)
+              on_change=Callback::new(move |v: String| $set(|r| &mut r.$field, v))
+              aria_label=Signal::derive(move || $label($name))
+              class=concat!("md-input-sm text-right ", $width)
+            />
+          </TableCell>
+        }
+      }};
+    }
+    return view! {
+      <ModernPanel
+        title=Signal::derive(move || t("tools.nec-lines"))
+        meta=Signal::derive(move || {
+          tf(
+            "tools.nec-line-meta",
+            &[&lines.with(Vec::len).to_string()],
+          )
+        })
+        actions=ViewFn::from(move || {
+          view! {
+            <Button
+              variant=Variant::Outline
+              size=Size::Sm
+              on_click=Callback::new(move |_| add(()))
+            >
+              {move || t("tools.nec-add-line")}
+            </Button>
+          }
+        })
+      >
+        <div class="flex flex-col gap-2.5">
+          {move || {
+            if empty.get() {
+              return view! {
+                <div class="md-empty-note flex-col items-start">
+                  <span class="md-label">{move || t("tools.nec-no-feeder")}</span>
+                  <strong class="text-sm">{move || t("tools.nec-no-lines-title")}</strong>
+                  <p class="md-muted text-xs">{move || t("tools.nec-lines-short-note")}</p>
+                  <Button
+                    variant=Variant::Outline
+                    size=Size::Sm
+                    on_click=Callback::new(move |_| add(()))
+                  >
+                    {move || t("tools.nec-add-line")}
+                  </Button>
+                </div>
+              }
+                .into_any();
+            }
+            view! {
+              <div data-slot="nec-lines">
+                <Table
+                  density=TableDensity::Compact
+                  class="min-w-[760px]"
+                  aria_label=Signal::derive(|| t("tools.nec-lines"))
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableHeader scope="col" rowspan=2>"#"</TableHeader>
+                      <TableHeader scope="colgroup" colspan=2>
+                        {move || t("tools.nec-line-port-a")}
+                      </TableHeader>
+                      <TableHeader scope="colgroup" colspan=2>
+                        {move || t("tools.nec-line-port-b")}
+                      </TableHeader>
+                      <TableHeader scope="col" rowspan=2>
+                        {move || t("tools.nec-line-z0")}
+                      </TableHeader>
+                      <TableHeader scope="col" rowspan=2>
+                        {move || t("tools.nec-line-length")}
+                      </TableHeader>
+                      <TableHeader scope="col" rowspan=2>
+                        {move || t("tools.nec-line-vf")}
+                      </TableHeader>
+                      <TableHeader scope="col" rowspan=2>
+                        {move || t("log.actions")}
+                      </TableHeader>
+                    </TableRow>
+                    <TableRow>
+                      <TableHeader scope="col">
+                        {move || t("tools.nec-line-wire-a")}
+                      </TableHeader>
+                      <TableHeader scope="col">
+                        {move || t("tools.nec-line-at-a")}
+                      </TableHeader>
+                      <TableHeader scope="col">
+                        {move || t("tools.nec-line-wire-b")}
+                      </TableHeader>
+                      <TableHeader scope="col">
+                        {move || t("tools.nec-line-at-b")}
+                      </TableHeader>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    <For
+                      each=move || lines.with(|rs| rs.iter().map(|r| r.id).collect::<Vec<_>>())
+                      key=|id| *id
+                      let:id
+                    >
+                      {
+                        // 序号读信号（`For` 不重建已有行，删前面的行后它要跟着变）。
+                        let idx = move || {
+                          lines.with(|rs| rs.iter().position(|r| r.id == id).unwrap_or(0))
+                        };
+                        let label = move |base: String| format!("{base} {}", idx() + 1);
+                        let set = move |f: fn(&mut LineRow) -> &mut String, v: String| {
+                          lines.update(|rows| {
+                            if let Some(r) = rows.iter_mut().find(|r| r.id == id) {
+                              *f(r) = v;
+                            }
+                          });
+                        };
+                        let crossed = move || {
+                          lines.with(|rs| {
+                            rs.iter()
+                              .find(|r| r.id == id)
+                              .is_some_and(|r| r.z0.trim().parse::<f64>().is_ok_and(|z| z < 0.0))
+                          })
+                        };
+                        view! {
+                          <TableRow>
+                            <TableCell>{move || idx() + 1}</TableCell>
+                            {td_field!(id, set, wire_a, label, t("tools.nec-line-wire-a"), "w-14")}
+                            {td_field!(id, set, at_a, label, t("tools.nec-line-at-a"), "w-16")}
+                            {td_field!(id, set, wire_b, label, t("tools.nec-line-wire-b"), "w-14")}
+                            {td_field!(id, set, at_b, label, t("tools.nec-line-at-b"), "w-16")}
+                            <TableCell>
+                              <div class="flex items-center gap-1">
+                                <Input
+                                  value=line_field(lines, id, |r| &r.z0)
+                                  on_change=Callback::new(move |v: String| {
+                                    set(|r| &mut r.z0, v)
+                                  })
+                                  aria_label=Signal::derive(move || {
+                                    label(t("tools.nec-line-z0"))
+                                  })
+                                  class="md-input-sm w-20 text-right"
+                                />
+                                {move || {
+                                  crossed()
+                                    .then(|| {
+                                      view! {
+                                        <span class="md-label md-accent-label whitespace-nowrap">
+                                          {move || t("tools.nec-line-crossed")}
+                                        </span>
+                                      }
+                                    })
+                                }}
+                              </div>
+                            </TableCell>
+                            {td_field!(id, set, length_m, label, t("tools.nec-line-length"), "w-20")}
+                            {td_field!(id, set, vf, label, t("tools.nec-line-vf"), "w-16")}
+                            <TableCell>
+                              <Button
+                                variant=Variant::Ghost
+                                size=Size::Sm
+                                aria_label=Signal::derive(move || {
+                                  format!("{} {}", t("log.delete"), idx() + 1)
+                                })
+                                on_click=Callback::new(move |_| {
+                                  lines.update(|v| v.retain(|r| r.id != id))
+                                })
+                              >
+                                "×"
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        }
+                      }
+                    </For>
+                  </TableBody>
+                </Table>
+              </div>
+            }
+              .into_any()
+          }}
+          <details class="md-muted text-xs">
+            <summary class="cursor-pointer">
+              {move || t("tools.nec-lines-note-summary")}
+            </summary>
+            <p class="mt-1.5 leading-relaxed">{move || t("tools.nec-lines-note")}</p>
+          </details>
+        </div>
+      </ModernPanel>
+    }
+      .into_any();
+  }
 
   view! {
     <div class=crate::kit::card_class_with("space-y-2 p-4")>
@@ -103,10 +330,6 @@ pub(super) fn LinesSection(
                 }
               });
             };
-            let text = |f: fn(&LineRow) -> &String| {
-              let r = row.clone();
-              Signal::derive(move || f(&r).clone())
-            };
             // 注意：`t()` 的字面量必须写在**调用点**，走变量传进去静态扫描认不出来
             // （词条会被判成死条目，CI 直接红）。
             let label = move |base: String, idx: usize| {
@@ -117,43 +340,43 @@ pub(super) fn LinesSection(
                 <td class=crate::kit::table_cell_class("")>{idx + 1}</td>
                 {field(
                   label(t("tools.nec-line-wire-a"), idx),
-                  text(|r| &r.wire_a),
+                  line_value(&row, |r| &r.wire_a),
                   Callback::new(move |v: String| set(|r| &mut r.wire_a, v)),
                   "w-12",
                 )}
                 {field(
                   label(t("tools.nec-line-at-a"), idx),
-                  text(|r| &r.at_a),
+                  line_value(&row, |r| &r.at_a),
                   Callback::new(move |v: String| set(|r| &mut r.at_a, v)),
                   "w-16",
                 )}
                 {field(
                   label(t("tools.nec-line-wire-b"), idx),
-                  text(|r| &r.wire_b),
+                  line_value(&row, |r| &r.wire_b),
                   Callback::new(move |v: String| set(|r| &mut r.wire_b, v)),
                   "w-12",
                 )}
                 {field(
                   label(t("tools.nec-line-at-b"), idx),
-                  text(|r| &r.at_b),
+                  line_value(&row, |r| &r.at_b),
                   Callback::new(move |v: String| set(|r| &mut r.at_b, v)),
                   "w-16",
                 )}
                 {field(
                   label(t("tools.nec-line-z0"), idx),
-                  text(|r| &r.z0),
+                  line_value(&row, |r| &r.z0),
                   Callback::new(move |v: String| set(|r| &mut r.z0, v)),
                   "w-16",
                 )}
                 {field(
                   label(t("tools.nec-line-length"), idx),
-                  text(|r| &r.length_m),
+                  line_value(&row, |r| &r.length_m),
                   Callback::new(move |v: String| set(|r| &mut r.length_m, v)),
                   "w-16",
                 )}
                 {field(
                   label(t("tools.nec-line-vf"), idx),
-                  text(|r| &r.vf),
+                  line_value(&row, |r| &r.vf),
                   Callback::new(move |v: String| set(|r| &mut r.vf, v)),
                   "w-14",
                 )}
@@ -202,5 +425,5 @@ pub(super) fn LinesSection(
         .into_any()
       }}
     </div>
-  }
+  }.into_any()
 }

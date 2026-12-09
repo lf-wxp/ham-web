@@ -11,6 +11,9 @@ use ham_web_core::nec::{NecResult, coverage_peak, one_hop_coverage, one_hop_dist
 use leptos::prelude::*;
 
 use crate::i18n::t;
+use crate::kit_modern::{
+  CalloutTone, ModernCallout, ModernChartStage, ModernPanel, ModernReadoutRow, ReadoutItem,
+};
 use crate::ui::intl::decimal;
 use crate::ui::{ControlSize, Field, Input};
 use crate::util::unique_id;
@@ -61,6 +64,197 @@ pub(super) fn NvisSection(result: Memo<Option<NecResult>>) -> impl IntoView {
   // `Field` 的标签与控件是兄弟节点，`r#for` / `id` 必须配对才能点击标签聚焦输入框。
   let layer_id = unique_id("nec-nvis-layer");
   let max_id = unique_id("nec-nvis-max");
+
+  if crate::kit::is_modern_at_mount() {
+    return view! {
+      <ModernPanel
+        id="nec-nvis"
+        title=Signal::derive(move || t("tools.nec-nvis"))
+        meta=Signal::derive(move || t("tools.nec-nvis-meta"))
+      >
+        <div class="flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-end gap-2">
+            <Field
+              label=Signal::derive(move || t("tools.nec-field-nvis-layer"))
+              r#for=layer_id.clone()
+            >
+              <Input
+                id=layer_id.clone()
+                value=layer_km
+                on_change=Callback::new(move |v: String| layer_km.set(v))
+                aria_label=Signal::derive(move || t("tools.nec-field-nvis-layer"))
+                unit=crate::ui::TextValue::from("km")
+                class="md-input-sm w-28 text-right"
+              />
+            </Field>
+            <Field
+              label=Signal::derive(move || t("tools.nec-field-nvis-max"))
+              r#for=max_id.clone()
+            >
+              <Input
+                id=max_id.clone()
+                value=max_km
+                on_change=Callback::new(move |v: String| max_km.set(v))
+                aria_label=Signal::derive(move || t("tools.nec-field-nvis-max"))
+                unit=crate::ui::TextValue::from("km")
+                class="md-input-sm w-28 text-right"
+              />
+            </Field>
+          </div>
+
+          {move || {
+            let Some((points, peak, _layer, max)) = data.get() else {
+              return view! {
+                <p class="md-muted text-xs">{move || t("tools.nec-nvis-none")}</p>
+              }
+                .into_any();
+            };
+            let lo = peak.gain_dbi - FLOOR_DB;
+            let peak_gain = peak.gain_dbi;
+            let x = move |d: f64| PAD_L + (d / max).clamp(0.0, 1.0) * (W - PAD_L - PAD_R);
+            let y = move |g: f64| {
+              PAD_T + ((peak_gain - g) / FLOOR_DB).clamp(0.0, 1.0) * (H - PAD_T - PAD_B)
+            };
+            let path: String = points
+              .iter()
+              .enumerate()
+              .map(|(i, p)| {
+                format!(
+                  "{}{:.1} {:.1}",
+                  if i == 0 { "M" } else { " L" },
+                  x(p.distance_km),
+                  y(p.gain_dbi)
+                )
+              })
+              .collect();
+            let edge = nvis_edge().min(max);
+            let edge_x = x(edge);
+            let peak_x = x(peak.distance_km);
+            let peak_y = y(peak.gain_dbi);
+            let peak_km = peak.distance_km;
+            let peak_elev = peak.elevation_deg;
+            let low_lobe = peak_elev < 45.0;
+            view! {
+              <ModernChartStage
+                scroll=true
+                aria_label=Signal::derive(move || t("tools.nec-nvis-alt"))
+              >
+                <svg
+                  viewBox=format!("0 0 {W} {H}")
+                  class="min-w-[560px]"
+                  role="img"
+                  aria-label=move || t("tools.nec-nvis-alt")
+                >
+                  <rect
+                    x=PAD_L
+                    y=PAD_T
+                    width=(edge_x - PAD_L).max(0.0)
+                    height=H - PAD_T - PAD_B
+                    class="md-chart-window"
+                  />
+                  <text x=PAD_L + 4.0 y=H - PAD_B - 6.0 class="md-chart-tick">
+                    {move || t("tools.nec-nvis-window")}
+                  </text>
+                  <line
+                    x1=PAD_L
+                    y1=PAD_T
+                    x2=W - PAD_R
+                    y2=PAD_T
+                    class="md-chart-axis"
+                  />
+                  <line
+                    x1=PAD_L
+                    y1=H - PAD_B
+                    x2=W - PAD_R
+                    y2=H - PAD_B
+                    class="md-chart-axis"
+                  />
+                  <text x="2" y=PAD_T + 8.0 class="md-chart-tick">
+                    {format!("{} dBi", decimal(peak.gain_dbi, 1))}
+                  </text>
+                  <text x="2" y=H - PAD_B class="md-chart-tick">
+                    {format!("{} dBi", decimal(lo, 0))}
+                  </text>
+                  <path d=path class="md-chart-curve" />
+                  <circle cx=peak_x cy=peak_y r="3.5" class="md-chart-peak" />
+                  <line
+                    x1=peak_x
+                    y1=peak_y
+                    x2=peak_x
+                    y2=H - PAD_B
+                    class="md-chart-peak-line"
+                  />
+                  <text
+                    x=(peak_x + 4.0).min(W - 90.0)
+                    y=PAD_T + 24.0
+                    class="md-chart-tick-accent"
+                  >
+                    {format!("{peak_km:.0} km / {peak_elev:.0}°")}
+                  </text>
+                  <text x=PAD_L y=H - PAD_B + 14.0 class="md-chart-tick">"0"</text>
+                  <text
+                    x=x(max / 2.0) - 10.0
+                    y=H - PAD_B + 14.0
+                    class="md-chart-tick"
+                  >
+                    {format!("{:.0}", max / 2.0)}
+                  </text>
+                  <text
+                    x=W - PAD_R - 30.0
+                    y=H - PAD_B + 14.0
+                    class="md-chart-tick"
+                  >
+                    {format!("{:.0} km", max)}
+                  </text>
+                </svg>
+              </ModernChartStage>
+              <ModernReadoutRow
+                items=vec![
+                  ReadoutItem::new(
+                    Signal::derive(|| t("tools.nec-nvis-peak-label")),
+                    format!("{peak_km:.0}"),
+                    "km",
+                  ),
+                  ReadoutItem::new(
+                    Signal::derive(|| t("tools.nec-nvis-elev-label")),
+                    format!("{peak_elev:.0}"),
+                    "°",
+                  ),
+                ]
+                cols=2
+                narrow_cols=1
+                plate=true
+              />
+              {if low_lobe {
+                view! {
+                  <ModernCallout
+                    tone=CalloutTone::Warn
+                    title=Signal::derive(|| t("tools.nec-nvis-low-title"))
+                  >
+                    {tf_low(peak_elev)}
+                  </ModernCallout>
+                }
+                  .into_any()
+              } else {
+                view! {
+                  <ModernCallout
+                    tone=CalloutTone::Success
+                    title=Signal::derive(|| t("tools.nec-nvis-good-title"))
+                  >
+                    {move || t("tools.nec-nvis-good")}
+                  </ModernCallout>
+                }
+                  .into_any()
+              }}
+              <p class="md-muted text-xs">{move || t("tools.nec-nvis-note")}</p>
+            }
+              .into_any()
+          }}
+        </div>
+      </ModernPanel>
+    }
+    .into_any();
+  }
 
   view! {
     <div class=crate::kit::card_class_with("space-y-3 p-4")>
@@ -227,6 +421,7 @@ pub(super) fn NvisSection(result: Memo<Option<NecResult>>) -> impl IntoView {
       <p class="text-xs text-muted-foreground">{move || t("tools.nec-nvis-note")}</p>
     </div>
   }
+  .into_any()
 }
 
 fn tf_low(elev: f64) -> String {

@@ -208,7 +208,7 @@ pub fn TimePicker(
         on:click=move |_| open.update(|o| *o = !*o)
         on:blur=move |_| {
           if let Some(a) = field_a11y {
-            a.mark_touched.run(());
+            let _ = a.mark_touched.try_run(());
           }
         }
       >

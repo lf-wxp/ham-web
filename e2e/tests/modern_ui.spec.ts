@@ -315,7 +315,7 @@ test("像素风 → 现代风后滚动页面不报错（自绘滚动条卸载干
 
 // 逐页签名（`data-sig`）在像素风下也会写到 `#route-content`，所以 interaction.css 里
 // 按签名分支的规则必须自带 `html[data-ui-style="modern"]` 门禁。少了门禁像素页会凭空
-// 长出蓝色扫描带与现代蓝描边 —— 这一类「不是类名、而是计算样式」的串味，
+// 长出现代蓝描边与平滑过渡 —— 这一类「不是类名、而是计算样式」的串味，
 // `main` 里查 `md-` 类名是看不见的（C7.7）。
 test("像素风：逐页签名样式不外泄（lab 卡片 / map 标记）", async ({ page }) => {
   await seed(page, "pixel");
@@ -326,7 +326,7 @@ test("像素风：逐页签名样式不外泄（lab 卡片 / map 标记）", asy
     const cs = getComputedStyle(el);
     return { background: cs.backgroundImage, animation: cs.animationName };
   });
-  expect(labLook.background, "像素风卡片不该有现代风的扫描带渐变").not.toContain("linear-gradient");
+  expect(labLook.background, "像素风卡片不该有现代风格渐变").not.toContain("linear-gradient");
 
   // 地图标记用合成节点判：不依赖 DXCC 数据什么时候取回来，只问「这条规则会不会命中像素 DOM」。
   const mapLook = await page.evaluate(() => {

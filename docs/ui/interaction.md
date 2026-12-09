@@ -22,7 +22,7 @@
 
 | # | 动作 | 触发 | 表现 | 时长 | 落点 | 降级 |
 |---|---|---|---|---|---|---|
-| 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 卡片上抬 ≤3px、描边加深、聚光跟手（`--mx/--my`）、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
+| 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 按钮上抬 2px、卡片只加深描边 / 投影（不位移）、聚光跟手（`--mx/--my`）、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
 | 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
 | 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、工具页目标面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
 | 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
@@ -92,11 +92,11 @@
 | `browse` | `/browse` `/mistakes` `/mistake-topics` `/bookmarks` `/most-wanted` | 无专属页级动作（题库浏览的版式由三面板与题卡承担，悬停反馈只在按钮上） | 面向「扫一屏再挑一条」 |
 | `index` | `/glossary` `/q-code` `/prefixes` `/bands` `/cheat-sheet`… | 条目悬停右移 3px、筛选条吸附 | 面向「按字母/序号找」 |
 | `tools` | `/tools` `/vna` `/nec` `/qsl-designer`… | 目录落点蓝环、目录项右移、结果数字滚动 | 面向「算一个值」 |
-| `lab` | `*-decode` `/waveform-lab` `/signal-id` `/sdr-waterfall` | 面板扫描带（命中迁移页的 `.md-panel` 与桥接页的 `section.bg-card`） | 面向「看波形」 |
+| `lab` | `*-decode` `/waveform-lab` `/signal-id` `/sdr-waterfall` | 无专属页级动作（曾有的面板扫描带已移除） | 面向「看波形」 |
 | `map` | `/map` `/grid-map` `/dxcc-map` `/grayline` `/satellites` | 可点标记（带 `<title>` 的多边形 / 圆 / 矩形）悬停描边提亮并变手形；抓手光标只由 `MapView` 内联样式管 | 面向「在空间里定位」 |
 | `log` | `/log` `/contest-log` `/cabrillo` `/awards` `/countdown` | 无专属动作（页级只保留基础手感） | 面向「按时间排」；曾有的版心左侧「时间轴脊柱」已移除 |
 | `read` | `/reference` `/radio-law` `/history` 及全部知识库页 | 章节编号、链接下划线擦出、页头短线 | 面向「读长文」 |
-| `board` | `/stats` `/dashboard` `/progress` `/achievements` | 卡片上抬、进度增长、数字滚动 | 面向「横向比较」 |
+| `board` | `/stats` `/dashboard` `/progress` `/achievements` | 卡片投影加深、进度增长、数字滚动 | 面向「横向比较」 |
 | `quiet` | 兜底（当前无路由命中，单测守着） | 只保留基础手感 | 新增页面忘了选签名时不会崩，但测试会红 |
 
 **桥接页同样有个性**：签名写在 `#route-content` 上，尚未迁移到现代组件的那 160 多个页面
@@ -186,11 +186,11 @@ location.pathname
 
 - **触屏拖拽**沿用浏览器原生横向滚动（已有跟手与惯性），本层只接管鼠标；
 - **地图 / 解码器的页面级专属动作**（定位脉冲、波形同步高亮）要等这两族页面迁到现代组件后
-  才能落在自家 DOM 上；目前 `lab` 只有桥接卡片上的扫描带，`map` 只有可点标记的悬停提亮。
+  才能落在自家 DOM 上；目前 `lab` 没有专属页级动作（扫描带已移除），`map` 只有可点标记的悬停提亮。
   这两族页面没有 `data-running` / `data-busy` 之类的状态属性可挂钩，要做「运行中」动效得先补属性；
 - **签名规则要对着真实 DOM 写**：`.md-panel` 目前只由 `*Section` 系列、`/tools`、浏览 / 收藏 /
   参考页产出；`lab` 与 `map` 族大多仍是 `pxl-card` / `bg-card`。新增规则前先在页面里数一下
-  选择器能命中几个节点（`interaction.spec.ts` 的 lab / map 用例就是这么守的）；
+  选择器能命中几个节点（`interaction.spec.ts` 的 map 用例就是这么守的）；
 - **共享元素过渡**只用于调谐台跳转；列表 → 详情的共享元素要等详情路由出现再做；
 - 像素风**一行未改**：它在 `data-sig` 属性写入后不会有任何视觉变化（样式全部限定了现代风），
   这是设计约束，不是遗漏。

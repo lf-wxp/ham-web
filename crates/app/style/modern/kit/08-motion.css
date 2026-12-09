@@ -82,21 +82,14 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     transform: scale(0.97);
   }
 
-  /* ---------- 3) 可点卡片的「呼吸」 ----------
-     只给整块可点的卡片：选项行、题卡。
-     纯内容面板（`.md-panel`）不加 —— 悬停时正文跟着位移会干扰阅读。 */
+  /* ---------- 3) 可点卡片的悬停反馈 ----------
+     只换描边 / 底色 / 投影，**不做位移**：卡片跟着指针上抬会让正文晃，
+     悬停的层级感由颜色承担。 */
   .md-opt {
     transition:
-      translate var(--md-dur-fast) var(--md-ease),
       border-color var(--md-dur-fast) var(--md-ease),
       box-shadow var(--md-dur-fast) var(--md-ease),
       background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  @media (hover: hover) {
-    .md-opt:hover {
-      translate: 0 -1px;
-    }
   }
 
   /* ---------- 4) 选中 / 判分的瞬时反馈 ----------
@@ -214,10 +207,6 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     .md-clock-danger,
     html[data-ui-style="modern"] .motion-page {
       animation: none;
-    }
-
-    .md-opt:hover {
-      translate: none;
     }
   }
 }

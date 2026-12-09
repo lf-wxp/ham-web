@@ -29,6 +29,8 @@ mod ground_material;
 mod import_export;
 mod lines;
 mod load_table;
+mod modern;
+mod names;
 mod nec_page;
 mod num_field;
 mod nvis;
@@ -75,6 +77,26 @@ const CART_PAD: f64 = 28.0;
 /// 方向图纵轴范围（相对最大增益的 dB 下限）。
 const DB_FLOOR: f64 = -30.0;
 
+/// 受约束参数的合法范围：`ParamField` / `NumField` 的控件范围与求解前校验共用这一份。
+///
+/// 控件范围只负责「红框」，求解前还要用 [`in_range`] 再判一次 —— 否则清空输入后
+/// 页面仍会拿默认值（14.1 MHz / 10.1 m…）算出一份看起来正常的结果。
+pub(super) const FREQ_MHZ_RANGE: (f64, f64) = (0.1, 6_000.0);
+pub(super) const MAIN_SIZE_M_RANGE: (f64, f64) = (0.01, 200.0);
+pub(super) const HEIGHT_M_RANGE: (f64, f64) = (0.0, 100.0);
+pub(super) const SPACING_M_RANGE: (f64, f64) = (0.05, 50.0);
+pub(super) const RADIUS_MM_RANGE: (f64, f64) = (0.05, 20.0);
+pub(super) const EPS_R_RANGE: (f64, f64) = (1.0, 100.0);
+pub(super) const SIGMA_RANGE: (f64, f64) = (0.000_001, 10.0);
+
+/// 文本是不是落在 `[lo, hi]` 内的有限数（空串算无效：参数格不允许留空）。
+pub(super) fn in_range(text: &str, (lo, hi): (f64, f64)) -> bool {
+  text
+    .trim()
+    .parse::<f64>()
+    .is_ok_and(|v| v.is_finite() && v >= lo && v <= hi)
+}
+
 impl Preset {
   /// 稳定的字符串标识：`ChipGroup` 的选项值用它，重排 / 增删预设都不会换掉用户的选择。
   pub(super) const fn key(self) -> &'static str {
@@ -112,8 +134,8 @@ const PRESETS: [Preset; 5] = [
 ];
 
 impl Preset {
-  /// 该预设需要的参数项。
-  fn needs_spacing(self) -> bool {
+  /// 该预设用「单元间距」而不是「架设高度」：现代/像素两套参数面板都读这一处。
+  pub(super) fn needs_spacing(self) -> bool {
     matches!(self, Self::Yagi2 | Self::Yagi3)
   }
 
@@ -341,6 +363,22 @@ fn elevation_path(points: &[(f64, f64)], peak: f64) -> String {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn range_accepts_only_finite_numbers_inside_the_bounds() {
+    let r = FREQ_MHZ_RANGE;
+    assert!(in_range("14.1", r));
+    assert!(in_range(" 0.1 ", r));
+    assert!(in_range("6000", r));
+    assert!(!in_range("0.05", r));
+    assert!(!in_range("6001", r));
+    assert!(!in_range("", r));
+    // 半截输入 `1.` 按 1 算，不在敲的过程中报错。
+    assert!(in_range("1.", (0.5, 3.0)));
+    assert!(!in_range("abc", r));
+    assert!(!in_range("NaN", r));
+    assert!(!in_range("inf", r));
+  }
 
   #[test]
   fn exact_keeps_what_the_user_typed_and_drops_float_noise() {

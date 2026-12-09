@@ -587,9 +587,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
-    transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur-fast) var(--md-ease);
+    transition: border-color var(--md-dur-fast) var(--md-ease);
   }
 
   /* 术语卡角标：与内容块、统计卡同一条规则（左上 16px 三角），
@@ -615,7 +613,6 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
 
   .md-term:hover {
     border-color: var(--md-border-strong);
-    transform: translateY(-2px);
   }
 
   .md-term:hover::before {

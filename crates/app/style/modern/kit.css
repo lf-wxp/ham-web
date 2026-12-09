@@ -45,6 +45,7 @@
      kit/09-page-head.css     现代页头与首屏模块
      kit/10-narrow.css        窄屏收敛与转圈
      kit/11-tables.css        表格与窄屏题卡
+     kit/12-instrument.css    仪器工作台（面板 / 读数 / 图表 / 提示 / 状态）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -61,3 +62,4 @@
 @import "./kit/09-page-head.css";
 @import "./kit/10-narrow.css";
 @import "./kit/11-tables.css";
+@import "./kit/12-instrument.css";

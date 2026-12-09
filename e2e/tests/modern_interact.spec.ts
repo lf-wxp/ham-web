@@ -613,6 +613,41 @@ test.describe("触屏触控目标", () => {
     expect(offenders, "触屏上有小于 44×44 的非按钮可点元素").toEqual([]);
   });
 
+  // 规范：输入框与按钮同理，粗指针下也保持桌面高度（现代 40 / 32，像素 32 / 40），
+  // 不抬到 44（`docs/ui/decisions.md` D5）。工作台一屏十几组参数，抬档会把面板撑长一倍；
+  // 命中区仍满足 WCAG 2.5.8 的 24×24。选 /nec：两套皮肤都有数值输入。
+  for (const style of ["modern", "pixel"] as const) {
+    test(`输入框不随触屏抬高（${style === "modern" ? "现代风" : "像素风"}）`, async ({ page }) => {
+      await page.addInitScript((s) => {
+        if (window !== window.top) return;
+        localStorage.setItem("ui:uiStyle", s);
+        localStorage.setItem("theme", "dark");
+      }, style);
+      await page.goto("/nec");
+      await expect(page.locator("main")).toBeVisible();
+      await settleFrames(page);
+
+      const inputs = await page.evaluate((s) => {
+        // 多行文本框（textarea）本来就高，只量单行输入。
+        const selector = s === "modern" ? "input.md-input" : "input.pxl-field";
+        return Array.from(document.querySelectorAll<HTMLElement>(selector))
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 2 && r.height > 2;
+          })
+          .map((el) => ({
+            height: Math.round(el.getBoundingClientRect().height),
+            minHeight: getComputedStyle(el).minHeight,
+            cls: el.className,
+          }));
+      }, style);
+      expect(inputs.length, "页面上应有可见的输入框，否则用例测不到任何东西").toBeGreaterThan(0);
+      const lifted = inputs.filter((i) => i.height > 40 || i.minHeight === "44px");
+      expect(lifted, "触屏上输入框不应被抬到 44").toEqual([]);
+    });
+  }
+
   // 规范：按钮高度只由 `Size` 档决定，不随移动端 / 粗指针抬高（`docs/ui/decisions.md` D5）。
   // 两套皮肤各跑一遍：现代 `.md-btn` 30/32/40/48，像素 `.pxl-btn` 24/32/40/48。
   for (const style of ["modern", "pixel"] as const) {

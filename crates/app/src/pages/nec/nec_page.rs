@@ -10,10 +10,11 @@ use ham_web_core::nec::{
 };
 use ham_web_core::nec_templates::nec_template;
 use leptos::prelude::*;
+use leptos::task::spawn_local;
 
 use crate::components::common::{Deferred, PageContainer, PageHeader};
 use crate::i18n::{t, tf};
-use crate::util::{cancel_debounce, debounce, set_title, take_nec_template};
+use crate::util::{cancel_debounce, debounce, set_title, sleep, take_nec_template};
 
 use super::canvas::WireCanvas;
 use super::design::DesignSection;
@@ -31,11 +32,75 @@ use super::preset_chip::chip;
 use super::result_section::ResultSection;
 use super::sweep::SweepSection;
 use super::wire_table::WireTable;
-use super::{LoadRow, MATERIALS, NOTE, PRESETS, Preset, WireRow};
+use super::{
+  EPS_R_RANGE, FREQ_MHZ_RANGE, HEIGHT_M_RANGE, LoadRow, MAIN_SIZE_M_RANGE, MATERIALS, NOTE,
+  PRESETS, Preset, RADIUS_MM_RANGE, SIGMA_RANGE, SPACING_M_RANGE, WireRow, in_range,
+};
 use crate::ui::ChipGroup;
 
 /// 最近一次求解：（输入，传输线，结果）。
 type LastSolve = (NecInput, Vec<TransmissionLine>, Option<NecResult>);
+
+/// 求解的机器状态（状态条与结果区的唯一事实来源）。
+///
+/// `Stale` 不单独存储：它由「当前输入 ≠ 已提交输入」在 [`NecWorkbench::phase`] 里现算，
+/// 这样用户改回原值时状态自动回到 `Solved`，不会卡在「待更新」。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SolvePhase {
+  /// 已有解，且输入没有变化。
+  Solved,
+  /// 输入已改，250ms 防抖窗口内还没重算；保留上一份结果。
+  Stale,
+  /// 后台正在求解；保留上一份结果。
+  Solving,
+  /// 当前输入解不出来。
+  Unsolved,
+}
+
+/// 页面状态与预置好的动作，交给现代风工作台（`modern/`）。
+///
+/// 全部是 `Copy` 的句柄（信号 / 记忆值 / 回调），所以现代风的每个面板可以各拿一份，
+/// 不需要 `provide_context`，也不会出现「兄弟组件互相覆盖 context」的坑。
+/// 像素风不走这里：它的视图仍由本文件下方那套组件组成。
+#[derive(Clone, Copy)]
+pub(super) struct NecWorkbench {
+  pub preset: RwSignal<Preset>,
+  pub freq_mhz: RwSignal<String>,
+  pub len_m: RwSignal<String>,
+  pub height_m: RwSignal<String>,
+  pub spacing_m: RwSignal<String>,
+  pub radius_mm: RwSignal<String>,
+  pub wires: RwSignal<Vec<WireRow>>,
+  pub loads: RwSignal<Vec<LoadRow>>,
+  pub lines: RwSignal<Vec<LineRow>>,
+  pub core_lines: Signal<Vec<TransmissionLine>>,
+  pub ground_kind: RwSignal<usize>,
+  pub eps_r: RwSignal<String>,
+  pub sigma_ground: RwSignal<String>,
+  pub material: RwSignal<usize>,
+  pub feed: RwSignal<(usize, f64)>,
+  pub notice: RwSignal<String>,
+  pub nec_text: RwSignal<String>,
+  pub active_input: Memo<Option<NecInput>>,
+  pub settled_input: RwSignal<Option<NecInput>>,
+  /// 防抖后的传输线：扫频必须与求解用同一份，否则改一格馈线就会重扫整段频带。
+  pub settled_lines: RwSignal<Vec<TransmissionLine>>,
+  pub result: Memo<Option<NecResult>>,
+  pub phase: Memo<SolvePhase>,
+  pub freq_hz: Signal<f64>,
+  pub radius_m: Signal<f64>,
+  pub row_factory: Callback<Wire, WireRow>,
+  pub new_id: Callback<(), usize>,
+  pub on_preset: Callback<Preset>,
+  pub on_rebuild: Callback<()>,
+  pub add_wire: Callback<()>,
+  pub remove_wire: Callback<usize>,
+  pub add_load: Callback<()>,
+  pub remove_load: Callback<usize>,
+  pub do_import: Callback<()>,
+  pub do_export: Callback<()>,
+  pub load_design: Callback<(NecInput, Vec<TransmissionLine>, String)>,
+}
 
 thread_local! {
   static LAST_SOLVE: std::cell::RefCell<Option<LastSolve>> = const { std::cell::RefCell::new(None) };
@@ -45,12 +110,16 @@ thread_local! {
 ///
 /// 默认天线（14.1 MHz 偶极子）每次进这一页都一样，此前每进一次都要重跑一遍矩量法
 /// （手机上一两百毫秒）；切走再切回、改了又改回来也一样直接命中。
-fn solve_cached(input: &NecInput, lines: &[TransmissionLine]) -> Option<NecResult> {
-  if let Some(hit) = LAST_SOLVE.with_borrow(|c| {
+fn cached_solve(input: &NecInput, lines: &[TransmissionLine]) -> Option<Option<NecResult>> {
+  LAST_SOLVE.with_borrow(|c| {
     c.as_ref()
       .filter(|(i, l, _)| i == input && l.as_slice() == lines)
       .map(|(_, _, r)| r.clone())
-  }) {
+  })
+}
+
+fn solve_cached(input: &NecInput, lines: &[TransmissionLine]) -> Option<NecResult> {
+  if let Some(hit) = cached_solve(input, lines) {
     return hit;
   }
   let result = solve_with_lines(input, lines);
@@ -173,6 +242,23 @@ pub fn NecPage() -> impl IntoView {
     let wire = wire.min(ws.len().saturating_sub(1));
     let ls: Option<Vec<Load>> = loads.get().iter().map(LoadRow::to_load).collect();
     let ls = ls?;
+    // 数值参数先按「控件范围」校验：非法时宁可不出结果，也不拿默认值冒充用户输入
+    // （频率 14.1 / 主尺寸 10.1 / 半径 2 mm 这些回退值只服务于解析，不服务于求解）。
+    let geometry_valid = if preset.get().needs_spacing() {
+      in_range(&spacing_m.get(), SPACING_M_RANGE)
+    } else {
+      in_range(&height_m.get(), HEIGHT_M_RANGE)
+    };
+    let ground_valid = ground_kind.get() != 2
+      || (in_range(&eps_r.get(), EPS_R_RANGE) && in_range(&sigma_ground.get(), SIGMA_RANGE));
+    let params_valid = in_range(&freq_mhz.get(), FREQ_MHZ_RANGE)
+      && in_range(&len_m.get(), MAIN_SIZE_M_RANGE)
+      && in_range(&radius_mm.get(), RADIUS_MM_RANGE)
+      && geometry_valid
+      && ground_valid;
+    if !params_valid {
+      return None;
+    }
     Some(NecInput {
       wires: ws,
       feeds: vec![Feed {
@@ -186,29 +272,109 @@ pub fn NecPage() -> impl IntoView {
       conductivity: sigma_wire(),
     })
   });
-  // ── 求解（输入防抖） ───────────────────────────────────────────
+  // ── 求解（输入防抖 + 让出一帧） ───────────────────────────────
   // 矩量法求解要重装阻抗矩阵并扫整个方向图，是页面上最贵的一步；几何/频率输入框每敲
   // 一个字符都会让 `active_input` 变化，逐键求解会卡住主线程。这里把输入镜像到
   // `settled_input`，只在停止输入 250 ms 后求解一次。
   //
-  // 起手就填当前值：否则首屏会先空一下再出结果。
+  // 求解放进 `spawn_local`，先在状态条上把「求解中」画出来、让出一帧再算 ——
+  // 这只是让状态先可见，**求解本身仍在主线程同步执行**（没有 Worker），算的那几十毫秒
+  // 页面照样卡住。代数用递增的世代号：慢的那次算完发现已经过期就丢弃，
+  // 不把旧输入的结果写回界面。命中会话缓存（`LAST_SOLVE`）时不走异步，直接同步写入，
+  // 回到本页不会闪一帧空结果。
   let settled_input = RwSignal::new(active_input.get_untracked());
-  Effect::new(move |_| {
-    let input = active_input.get();
-    if input == settled_input.get_untracked() {
+  let settled_lines = RwSignal::new(core_lines.get_untracked());
+  let initial_input = active_input.get_untracked();
+  let initial_lines = core_lines.get_untracked();
+  let initial_cached = initial_input
+    .as_ref()
+    .map_or(Some(None), |i| cached_solve(i, &initial_lines));
+  let solve_phase = RwSignal::new(match &initial_cached {
+    Some(Some(_)) => SolvePhase::Solved,
+    Some(None) => SolvePhase::Unsolved,
+    None => SolvePhase::Solving,
+  });
+  let raw_result = RwSignal::new(initial_cached.clone().flatten());
+  let solve_gen = StoredValue::new(0u64);
+
+  let spawn_solve = move |input: Option<NecInput>, lines: Vec<TransmissionLine>| {
+    // 页面已离开时 `StoredValue` 已释放：整个函数都是「尝试」，不能 panic。
+    let Some(prev) = solve_gen.try_get_value() else {
+      return;
+    };
+    let generation = prev.wrapping_add(1);
+    let _ = solve_gen.try_set_value(generation);
+    let Some(input) = input else {
+      let _ = raw_result.try_set(None);
+      let _ = solve_phase.try_set(SolvePhase::Unsolved);
+      return;
+    };
+    if let Some(hit) = cached_solve(&input, &lines) {
+      let phase = if hit.is_some() {
+        SolvePhase::Solved
+      } else {
+        SolvePhase::Unsolved
+      };
+      let _ = raw_result.try_set(hit);
+      let _ = solve_phase.try_set(phase);
       return;
     }
-    debounce("nec-solve", 250, move || settled_input.set(input));
+    let _ = solve_phase.try_set(SolvePhase::Solving);
+    spawn_local(async move {
+      // 让出一帧：状态条先画出「求解中」再开始占主线程。
+      sleep(0).await;
+      let solved = solve_cached(&input, &lines);
+      // 页面已离开或这次求解已被更新的输入取代：丢弃。
+      if solve_gen.try_get_value() != Some(generation) {
+        return;
+      }
+      let phase = if solved.is_some() {
+        SolvePhase::Solved
+      } else {
+        SolvePhase::Unsolved
+      };
+      // `try_set` 返回 `Some(原值)` 表示信号已释放（页面已离开）；`None` 才是写入成功。
+      if raw_result.try_set(solved).is_some() {
+        return;
+      }
+      let _ = solve_phase.try_set(phase);
+    });
+  };
+  // 首屏没命中缓存：状态先显示「求解中」，第一帧画完之后再真正开始算。
+  if initial_cached.is_none() {
+    crate::after_paint::after_next_paint(move || spawn_solve(initial_input, initial_lines));
+  }
+
+  Effect::new(move |_| {
+    let input = active_input.get();
+    let lines = core_lines.get();
+    if input == settled_input.get_untracked() && lines == settled_lines.get_untracked() {
+      return;
+    }
+    debounce("nec-solve", 250, move || {
+      let input = active_input.get_untracked();
+      let lines = core_lines.get_untracked();
+      let _ = settled_input.try_set(input.clone());
+      let _ = settled_lines.try_set(lines.clone());
+      spawn_solve(input, lines);
+    });
   });
   // 定时器回调会在离开页面后触发，那时信号已释放 —— 必须撤销。
   on_cleanup(|| cancel_debounce("nec-solve"));
 
-  // 求解结果按输入在会话内缓存（`solve_cached`）。`Memo` 是惰性的：读它的结果区都包在
+  // 结果按输入在会话内缓存（`solve_cached`）。`Memo` 是惰性的：读它的结果区都包在
   // `Deferred` 里（见下方视图），所以首次求解发生在新页面第一帧画出来之后，不挡换页。
-  let result = Memo::new(move |_| {
-    settled_input
-      .get()
-      .and_then(|i| solve_cached(&i, &core_lines.get()))
+  let result = Memo::new(move |_| raw_result.get());
+  // 状态条 / 结果区读的「机器状态」：求解中优先；其次输入与已提交值不一致即为待更新。
+  let phase = Memo::new(move |_| {
+    let current = solve_phase.get();
+    if current == SolvePhase::Solving {
+      return SolvePhase::Solving;
+    }
+    if active_input.get() != settled_input.get() || core_lines.get() != settled_lines.get() {
+      return SolvePhase::Stale;
+    }
+    current
   });
 
   // ── 导入 / 导出 ───────────────────────────────────────────────
@@ -388,6 +554,49 @@ pub fn NecPage() -> impl IntoView {
   });
   let remove_load = Callback::new(move |id: usize| loads.update(|l| l.retain(|r| r.id != id)));
 
+  // 现代风：整页按 S9 设计板重排（页头 → 吸顶求解条 → A/B/C 三栏 → 分析 → 存档）。
+  // 状态与回调全部交给 `modern/`，两套皮肤共用同一份求解、存储与导入导出逻辑。
+  let workbench = NecWorkbench {
+    preset,
+    freq_mhz,
+    len_m,
+    height_m,
+    spacing_m,
+    radius_mm,
+    wires,
+    loads,
+    lines,
+    core_lines,
+    ground_kind,
+    eps_r,
+    sigma_ground,
+    material,
+    feed,
+    notice,
+    nec_text,
+    active_input,
+    settled_input,
+    settled_lines,
+    result,
+    phase,
+    freq_hz: Signal::derive(freq_hz),
+    radius_m: Signal::derive(radius),
+    row_factory,
+    new_id: Callback::new(move |()| id_gen()),
+    on_preset: Callback::new(move |p: Preset| apply_preset(p)),
+    on_rebuild: Callback::new(move |()| rebuild()),
+    add_wire,
+    remove_wire,
+    add_load,
+    remove_load,
+    do_import,
+    do_export,
+    load_design,
+  };
+  if crate::kit::is_modern_at_mount() {
+    return view! { <super::modern::ModernNecPage wb=workbench /> }.into_any();
+  }
+
   view! {
     // 页头走 `PageHeader`：标题字体（`pxl-title`）、吸顶、主色左轨只有一份来源；
     // 长说明仍留在正文里（塞进副标题会把吸顶栏撑成三行）。
@@ -414,29 +623,29 @@ pub fn NecPage() -> impl IntoView {
 
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <NumField label=Signal::derive(move || t("log.frequency-mhz"))
-          value=freq_mhz step=0.1 min=0.1 max=6000.0 />
+          value=freq_mhz step=0.1 min=FREQ_MHZ_RANGE.0 max=FREQ_MHZ_RANGE.1 />
         <NumField label=Signal::derive(move || t("tools.nec-main-dimension"))
-          value=len_m step=0.1 min=0.01 max=200.0
+          value=len_m step=0.1 min=MAIN_SIZE_M_RANGE.0 max=MAIN_SIZE_M_RANGE.1
           on_input=Some(Callback::new(move |_: String| rebuild())) />
         {move || {
           if preset.get().needs_spacing() {
             view! {
               <NumField label=Signal::derive(move || t("tools.nec-element-spacing"))
-                value=spacing_m step=0.1 min=0.05 max=50.0
+                value=spacing_m step=0.1 min=SPACING_M_RANGE.0 max=SPACING_M_RANGE.1
           on_input=Some(Callback::new(move |_: String| rebuild())) />
             }
             .into_any()
           } else {
             view! {
               <NumField label=Signal::derive(move || t("tools.nec-height"))
-                value=height_m step=0.5 min=0.0 max=100.0
+                value=height_m step=0.5 min=HEIGHT_M_RANGE.0 max=HEIGHT_M_RANGE.1
           on_input=Some(Callback::new(move |_: String| rebuild())) />
             }
             .into_any()
           }
         }}
         <NumField label=Signal::derive(move || t("tools.nec-wire-radius"))
-          value=radius_mm step=0.1 min=0.05 max=20.0
+          value=radius_mm step=0.1 min=RADIUS_MM_RANGE.0 max=RADIUS_MM_RANGE.1
           on_input=Some(Callback::new(move |_: String| rebuild())) />
       </div>
       <p class=NOTE>{move || t("tools.nec-preset-note")}</p>
@@ -489,6 +698,7 @@ pub fn NecPage() -> impl IntoView {
           freq_hz=Signal::derive(freq_hz)
           len_m=Signal::derive(len)
           ground_kind=ground_kind
+          phase=phase
         />
       </Deferred>
 
@@ -514,5 +724,5 @@ pub fn NecPage() -> impl IntoView {
       </Deferred>
       </PageContainer>
     </div>
-  }
+  }.into_any()
 }

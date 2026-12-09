@@ -9,10 +9,11 @@ use ham_web_core::nec::NecResult;
 use leptos::prelude::*;
 
 use crate::i18n::{localized_name, t};
+use crate::kit_modern::ModernPanel;
 use crate::ui::intl::decimal;
 use crate::ui::{
-  Button, Chip, ChipGroup, Field, Input, Size, Table, TableBody, TableCell, TableHead, TableHeader,
-  TableRow, Variant,
+  Button, Chip, ChipGroup, Field, Input, Size, Table, TableBody, TableCell, TableDensity,
+  TableHead, TableHeader, TableRow, Variant,
 };
 use crate::util::storage;
 
@@ -68,6 +69,157 @@ pub(super) fn DirectionTable(result: Memo<Option<NecResult>>) -> impl IntoView {
   } else {
     format!("w-full justify-start px-4 py-3 text-sm text-left {wrap}")
   };
+
+  if crate::kit::is_modern_at_mount() {
+    return view! {
+      <ModernPanel
+        id="nec-direction"
+        title=Signal::derive(move || t("tools.nec-direction-title"))
+        meta=Signal::derive(move || t("tools.nec-direction-meta"))
+        actions=ViewFn::from(move || {
+          view! {
+            <Button
+              variant=Variant::Ghost
+              size=Size::Sm
+              aria_expanded=Signal::derive(move || open.get())
+              aria_controls="nec-direction-panel"
+              on_click=Callback::new(move |_| open.update(|v| *v = !*v))
+            >
+              {move || {
+                if open.get() {
+                  t("log.show-less")
+                } else {
+                  t("tools.nec-expand")
+                }
+              }}
+            </Button>
+          }
+        })
+      >
+        <div id="nec-direction-panel" class="flex flex-col gap-2.5">
+          <p class="md-muted text-xs">{move || t("tools.nec-direction-hint")}</p>
+          <Show when=move || open.get()>
+            <div class="flex flex-wrap items-end gap-3">
+              <Field
+                label=Signal::derive(|| t("log.station-grid"))
+                r#for="nec-direction-grid"
+              >
+                <Input
+                  id="nec-direction-grid"
+                  value=home
+                  on_change=Callback::new(move |v: String| home.set(v))
+                  aria_label=Signal::derive(|| t("log.station-grid"))
+                />
+              </Field>
+              <Button
+                variant=Variant::Ghost
+                size=Size::Sm
+                on_click=Callback::new(move |_| {
+                  home.set(
+                    storage::get_json::<StationInfo>("station-info")
+                      .map(|s| s.gridsquare)
+                      .unwrap_or_default(),
+                  );
+                })
+              >
+                {move || t("tools.nec-direction-reload")}
+              </Button>
+              <div class="flex flex-col gap-1.5">
+                <span class="md-label">{move || t("tools.nec-direction-mode")}</span>
+                <ChipGroup
+                  value=Signal::derive(move || {
+                    if best_elevation.get() { "best" } else { "horizontal" }.to_owned()
+                  })
+                  on_change=Callback::new(move |v: String| best_elevation.set(v == "best"))
+                  aria_label=Signal::derive(|| t("tools.nec-direction-mode"))
+                >
+                  <Chip value="best">{move || t("tools.nec-direction-mode-best")}</Chip>
+                  <Chip value="horizontal">
+                    {move || t("tools.nec-direction-mode-horizontal")}
+                  </Chip>
+                </ChipGroup>
+              </div>
+            </div>
+
+            {move || match state.get() {
+              State::NoResult => {
+                view! {
+                  <p class="md-muted text-xs">{move || t("tools.nec-direction-no-result")}</p>
+                }
+                  .into_any()
+              }
+              State::NoGrid => {
+                view! {
+                  <p class="md-muted text-xs">{move || t("tools.nec-direction-no-grid")}</p>
+                }
+                  .into_any()
+              }
+              State::BadGrid => {
+                view! {
+                  <p class="md-muted text-xs">{move || t("tools.nec-direction-bad-grid")}</p>
+                }
+                  .into_any()
+              }
+              State::Rows(rows) => {
+                let body = rows
+                  .iter()
+                  .map(|row| {
+                    let name = localized_name(row.name, row.name_en);
+                    let azimuth = format!("{}°", decimal(row.azimuth_deg, 0));
+                    let distance = format!("{} km", decimal(row.distance_km, 0));
+                    let gain = format!("{} dBi", decimal(row.gain_dbi, 1));
+                    let loss = format!("{} dB", decimal(row.loss_db, 1));
+                    view! {
+                      <TableRow>
+                        <TableCell>{name}</TableCell>
+                        <TableCell numeric=true>{azimuth}</TableCell>
+                        <TableCell numeric=true>{distance}</TableCell>
+                        <TableCell numeric=true>{gain}</TableCell>
+                        <TableCell numeric=true class="md-muted">{loss}</TableCell>
+                      </TableRow>
+                    }
+                  })
+                  .collect_view();
+                view! {
+                  <div data-slot="nec-direction">
+                    <Table
+                      density=TableDensity::Compact
+                      wrapper_class="max-h-[28rem]"
+                      class="min-w-[560px]"
+                      aria_label=Signal::derive(|| t("tools.nec-direction-title"))
+                      tabindex="0"
+                      role="region"
+                    >
+                      <TableHead>
+                        <TableRow>
+                          <TableHeader scope="col">{move || t("contest.entity")}</TableHeader>
+                          <TableHeader scope="col">
+                            {move || t("tools.nec-direction-bearing")}
+                          </TableHeader>
+                          <TableHeader scope="col">
+                            {move || t("tools.nec-direction-distance")}
+                          </TableHeader>
+                          <TableHeader scope="col">
+                            {move || t("tools.nec-direction-gain")}
+                          </TableHeader>
+                          <TableHeader scope="col">
+                            {move || t("tools.nec-direction-loss")}
+                          </TableHeader>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>{body}</TableBody>
+                    </Table>
+                  </div>
+                }
+                  .into_any()
+              }
+            }}
+          </Show>
+        </div>
+      </ModernPanel>
+    }
+    .into_any();
+  }
 
   view! {
     // 与同级区块（`nvis.rs` 等）同一套卡片写法：`pxl-card border bg-card`。
@@ -219,5 +371,5 @@ pub(super) fn DirectionTable(result: Memo<Option<NecResult>>) -> impl IntoView {
         </div>
       </Show>
     </div>
-  }
+  }.into_any()
 }

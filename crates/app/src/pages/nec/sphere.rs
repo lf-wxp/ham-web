@@ -122,6 +122,15 @@ impl Palette {
       grid: resolve_theme_color("--muted-foreground").unwrap_or((0.45, 0.47, 0.5)),
     }
   }
+
+  /// 现代风工作台配色：波瓣用行动橙，参考球线框用强描边色（与方向图同一套语义）。
+  #[must_use]
+  fn accent() -> Self {
+    Self {
+      surface: resolve_theme_color("--md-accent").unwrap_or((0.9, 0.35, 0.15)),
+      grid: resolve_theme_color("--md-border-strong").unwrap_or((0.45, 0.47, 0.5)),
+    }
+  }
 }
 
 /// 着色器 uniform 位置缓存：只在初始化时查一次。
@@ -437,12 +446,18 @@ pub struct PatternRenderer {
 impl PatternRenderer {
   /// 在 `host` 内建画布并渲染 `mesh`；浏览器不支持 WebGL2 或着色器失败时返回 `None`。
   #[must_use]
-  pub fn new(host: &Element, mesh: &PatternMesh, yaw_deg: f32, pitch_deg: f32) -> Option<Self> {
+  pub fn new(
+    host: &Element,
+    mesh: &PatternMesh,
+    yaw_deg: f32,
+    pitch_deg: f32,
+    palette: Palette,
+  ) -> Option<Self> {
     let shared = Rc::new(Shared::create(host)?);
     shared.upload_wire();
     shared.set_view(yaw_deg, pitch_deg);
     shared.set_pattern(Some(mesh));
-    shared.set_palette(Palette::detect());
+    shared.set_palette(palette);
     let size_watcher = watch_size(host, &shared);
     // 首帧必须有正确的视口：`ResizeObserver` 的首个回调不保证在首次绘制前到达。
     shared.resize();
@@ -591,6 +606,9 @@ pub fn PatternSphere(
   yaw: RwSignal<f64>,
   /// 俯仰角（度）。
   pitch: RwSignal<f64>,
+  /// 现代风配色（行动橙波瓣 + 强描边线框）；像素风沿用主题的 primary。
+  #[prop(optional)]
+  accent: bool,
 ) -> impl IntoView {
   const SVG_SIZE: f64 = 300.0;
   let host = NodeRef::<html::Div>::new();
@@ -606,6 +624,11 @@ pub fn PatternSphere(
       &mesh,
       yaw.get_untracked() as f32,
       pitch.get_untracked() as f32,
+      if accent {
+        Palette::accent()
+      } else {
+        Palette::detect()
+      },
     ) {
       Some(created) => {
         webgl.set(true);
@@ -636,11 +659,16 @@ pub fn PatternSphere(
   });
 
   // 主题 / 配色方案变化 → 重新解析令牌（`--primary` / `--muted-foreground` 在明暗与方案间都不同）。
+  // 现代风工作台用行动橙波瓣，这里也要跟着选同一套配色；否则主题一刷新就被改回 primary。
   let theme = use_theme();
   let prefs = use_display_prefs();
   Effect::new(move |_| {
     let _ = (theme.is_dark(), prefs.scheme());
-    let palette = Palette::detect();
+    let palette = if accent {
+      Palette::accent()
+    } else {
+      Palette::detect()
+    };
     renderer.update_value(|slot| {
       if let Some(renderer) = slot.as_ref() {
         renderer.set_palette(palette);
@@ -677,12 +705,12 @@ pub fn PatternSphere(
                 cx=150.0
                 cy=150.0
                 r=140.0
-                class="fill-none stroke-muted-foreground/20"
+                class=if accent { "md-chart-grid" } else { "fill-none stroke-muted-foreground/20" }
                 stroke-width="1"
               />
               <path
                 d=fallback
-                class="fill-none stroke-primary/70"
+                class=if accent { "md-chart-curve" } else { "fill-none stroke-primary/70" }
                 stroke-width="0.8"
                 vector-effect="non-scaling-stroke"
               />

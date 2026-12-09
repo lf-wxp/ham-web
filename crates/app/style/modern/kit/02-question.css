@@ -61,8 +61,7 @@
     background-color: var(--md-surface-2);
     transition:
       border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur-fast) var(--md-ease);
+      background-color var(--md-dur-fast) var(--md-ease);
   }
 
   .md-opt:hover {
@@ -1036,7 +1035,8 @@
     height: var(--md-control-h);
     padding-inline: 10px;
     border: 1px solid var(--md-border-strong);
-    border-inline-start: 0;
+    /* 单位和输入之间保留一条分隔线（设计板的单位块是独立一段）。 */
+    border-inline-start: 1px solid var(--md-border-strong);
     border-radius: 0 var(--md-control-r) var(--md-control-r) 0;
     background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);

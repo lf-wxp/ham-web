@@ -30,6 +30,7 @@ pub fn ButtonGallery() -> impl IntoView {
   let chip_group = RwSignal::new(String::from("all"));
   let chip_toggle = RwSignal::new(true);
   let action_group = RwSignal::new(String::from("seq"));
+  let modern = crate::kit::is_modern_at_mount();
   let readout = move || {
     let text = last.get();
     if text.is_empty() {
@@ -83,21 +84,33 @@ pub fn ButtonGallery() -> impl IntoView {
           </div>
         </div>
         <div class=crate::kit::tile_class("flex flex-wrap items-center gap-3 p-3")>
-          <Button
-            variant=Variant::Default
-            led=LedTone::Rx
-            led_on=Signal::derive(|| true)
-            on_click=Callback::new(move |_| last.set(String::from("LedTone::Rx")))
-          >
-            {move || t("design.comp-with-led")}
-          </Button>
-          <Button
-            variant=Variant::Default
-            tx=true
-            on_click=Callback::new(move |_| last.set(String::from("tx")))
-          >
-            {move || t("design.comp-with-tx")}
-          </Button>
+          // 两套皮肤的按键灯各只有一个来源：像素风是 `led`，现代风是 `tx`。
+          // 不支持的皮肤不摆样张 —— 否则「带指示灯」在现代风就是一颗普通按钮。
+          {(!modern)
+            .then(|| {
+              view! {
+                <Button
+                  variant=Variant::Default
+                  led=LedTone::Rx
+                  led_on=Signal::derive(|| true)
+                  on_click=Callback::new(move |_| last.set(String::from("LedTone::Rx")))
+                >
+                  {move || t("design.comp-with-led")}
+                </Button>
+              }
+            })}
+          {modern
+            .then(|| {
+              view! {
+                <Button
+                  variant=Variant::Default
+                  tx=true
+                  on_click=Callback::new(move |_| last.set(String::from("tx")))
+                >
+                  {move || t("design.comp-with-tx")}
+                </Button>
+              }
+            })}
           <Button
             variant=Variant::Outline
             loading=busy
@@ -127,7 +140,7 @@ pub fn ButtonGallery() -> impl IntoView {
 
         <div class=crate::kit::tile_class("flex flex-wrap items-center gap-3 p-3")>
           <code class="text-xs text-muted-foreground">{move || t("design.comp-button-group")}</code>
-          <div class=if crate::kit::is_modern_at_mount() { "md-btn-group" } else { "flex" }>
+          <div class=if modern { "md-btn-group" } else { "flex" }>
             <Button
               variant=Variant::Outline
               size=Size::Sm
@@ -177,9 +190,20 @@ pub fn ButtonGallery() -> impl IntoView {
             >
               <Chip value="all">{move || t("design.comp-chip-default")}</Chip>
               <Chip value="on">{move || t("design.comp-chip-on")}</Chip>
-              <Chip value="dot" dot=Signal::derive(|| true)>{move || t("design.comp-chip-dot")}</Chip>
-              <Chip value="count" count=Signal::derive(|| 12usize)>{move || t("design.comp-chip-count")}</Chip>
-              <Chip value="sm" sm=true>"SMALL"</Chip>
+              // 状态点 / 计数 / 小号档是现代专属（见 `Chip` 的 props）：像素风不摆
+              // 三个只剩文字的样张，否则标签说的东西在页面上一个都看不到。
+              {modern
+                .then(|| {
+                  view! {
+                    <Chip value="dot" dot=Signal::derive(|| true)>
+                      {move || t("design.comp-chip-dot")}
+                    </Chip>
+                    <Chip value="count" count=Signal::derive(|| 12usize)>
+                      {move || t("design.comp-chip-count")}
+                    </Chip>
+                    <Chip value="sm" sm=true>"SMALL"</Chip>
+                  }
+                })}
             </ChipGroup>
             <ChipToggle
               active=chip_toggle

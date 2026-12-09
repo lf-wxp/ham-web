@@ -1,0 +1,714 @@
+/* ============================================================
+   仪器工作台：面板 / 分区头 / 读数行 / 图表舞台 / 提示 / 状态徽标
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/nec.js` 与
+   `docs/design/s9/style/page-specific.css` 的「天线矩量法求解」段。
+   这里只收「可复用的仪器语言」：面板头、读数条、屏幕舞台、分色提示、
+   状态灯与窄屏卡片表。页面专属的三栏网格（`md-nec-bench`）放在文件末尾，
+   它不在通用组件里，是因为「B 栏跨两行」只有 /nec 这一张工作台需要。
+
+   取值只走 token：屏幕底 `--md-screen-bg`、网格 `--md-grid-line`、
+   曲线 `--md-blue`、峰值 `--md-accent`、限制线 `--md-gold`。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 仪器面板：标题行 + 等高正文 ---------- */
+  .md-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
+    padding: 10px var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 标题吃剩余宽度并把 meta / 动作推到右侧；长译文换行而不是把动作顶出面板。 */
+  .md-panel-head-title {
+    min-width: 0;
+    margin: 0;
+    margin-right: auto;
+    font-family: var(--md-font);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-panel-head-meta {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* <480 标题行放不下 meta：视觉上收起，但留给读屏（口径 / 数量是有信息的）。 */
+  @media (width < 480px) {
+    .md-panel-head-meta {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .md-panel-head {
+      position: relative;
+    }
+  }
+
+  .md-panel-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    flex-shrink: 0;
+  }
+
+  .md-panel-body {
+    padding: var(--md-space-3-5);
+  }
+
+  /* ---------- 分区头：A / GEOMETRY 建模 · 几何 ---------- */
+  .md-workbench-sec {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2-5);
+  }
+
+  .md-workbench-title {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-md);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* 设计板的分区眉标用行动色：它是全页仅有的「章节编号」，
+     与正文的 `md-label` 区分开，但不抢实心按钮的焦点。 */
+  .md-accent-label {
+    color: var(--md-accent-ink);
+  }
+
+  /* 成功状态的文字（「已加载到导线表」这类确认）。 */
+  .md-success-text {
+    color: var(--md-green-ink);
+  }
+
+  /* 正常大小写的等宽说明（状态条里的「14.100 MHz · 10.100 m · 理想导体地面 · 铜」）。
+     与 `.md-label` 的区别只在 `text-transform`：单位 MHz / m 不能被转成大写。 */
+  .md-meta {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.02em;
+    /* 求解条会原样显示解析失败的输入：长串不能把吸顶条撑出横向滚动。 */
+    overflow-wrap: anywhere;
+  }
+
+  .md-workbench-sec-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0;
+    text-align: right;
+    text-transform: none;
+  }
+
+  @media (width < 640px) {
+    .md-workbench-sec-note {
+      margin-left: 0;
+      text-align: left;
+    }
+  }
+
+  /* ---------- 读数行：标签 / 数值 / 单位 ---------- */
+  /* 每格是「标签一行、数值 + 单位一行」，数值与单位分开两格才不会在窄屏被拆开。
+     `--cols` / `--narrow-cols` 由组件内联给出（6 → 3、2 → 2、1 → 1），
+     不按档位各写一条类名。 */
+  .md-readout-row {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  @media (width < 720px) {
+    .md-readout-row {
+      grid-template-columns: repeat(var(--narrow-cols, var(--cols, 2)), minmax(0, 1fr));
+    }
+  }
+
+  .md-readout-row-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-inline-start: var(--md-space-2);
+    border-inline-start: 1px solid var(--md-border);
+  }
+
+  .md-readout-row-cell:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  /* 两列读数里奇数量的一行（5 格 / 3 格）：最后一格独占整行，避免右半边空一格。
+     只认 `data-cols="2"`：求解条（6 列）与角度读数条（8 / 6 列）少一格时不能让末格占满一整行。 */
+  .md-readout-row[data-cols="2"] > .md-readout-row-cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .md-readout-row-main {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .md-readout-row-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--md-fg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-readout-row-unit {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-style: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  /* 图表下方的角度读数条：图的一部分，不加底色与竖线，只在上方画一条分隔线。 */
+  .md-readout-row[data-plain="true"] {
+    gap: var(--md-space-1);
+    padding-top: var(--md-space-1-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-readout-row[data-plain="true"] .md-readout-row-cell {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .md-readout-row[data-plain="true"] .md-readout-row-value {
+    font-size: var(--md-text-xs);
+  }
+
+  /* 面板读数（设计板 `.s9-ds-readout`）：每格 2px 行动色左轨 + 内凹底色。
+     与求解条的「细竖线、无底色」区分开；方向图下的角度读数用 `plain`。 */
+  .md-readout-row[data-plate="true"] .md-readout-row-cell {
+    padding: 6px var(--md-space-2);
+    border-inline-start: 2px solid var(--md-accent);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-readout-row[data-plate="true"]
+    > .md-readout-row-cell:last-child:nth-child(odd) {
+    border-inline-start: 2px solid var(--md-accent);
+    padding-inline-start: var(--md-space-2);
+  }
+
+  /* 密集档：求解条的 6 个读数在 390px 上排 3 列，`69.3 − j42.4` 必须连单位一起放进
+     一格；15px 等宽在 102px 的格宽里刚好不挤到邻格。面板读数不跟这一档。 */
+  .md-readout-row[data-dense="true"] .md-readout-row-value {
+    font-size: var(--md-text-compact);
+  }
+
+  /* <480：Z 的「69.3 − j42.4 Ω」在 3 列里放不下（实测 119px > 99px），
+     密集档退回 2 列（3 行）；读数一个不少，只是换行多一行。 */
+  @media (width < 480px) {
+    .md-readout-row[data-dense="true"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* 峰值所在的格用行动色文字（设计板 `.s9-nec-sample-cell.is-peak`）。 */
+  .md-readout-row-cell[data-peak="true"] .md-readout-row-value {
+    color: var(--md-accent-ink);
+  }
+
+  /* ---------- 图表舞台 ---------- */
+  .md-chart-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-screen-bg);
+    background-image: linear-gradient(var(--md-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--md-grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-chart-stage > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 宽图在窄屏保留绘制宽度并横向滚动（不把刻度缩到读不出来）；
+     外层可聚焦，键盘用户也能滚。 */
+  .md-chart-stage[data-scroll="true"] {
+    overflow-x: auto;
+  }
+
+  .md-chart-stage[data-scroll="true"]:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* ---------- 图表图元（SVG） ---------- */
+  .md-chart-grid {
+    fill: none;
+    stroke: var(--md-grid-line);
+    stroke-width: 1;
+  }
+
+  .md-chart-axis {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-chart-curve {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-chart-fill {
+    fill: color-mix(in srgb, var(--md-blue) 14%, transparent);
+    stroke: none;
+  }
+
+  .md-chart-peak {
+    fill: var(--md-accent);
+  }
+
+  .md-chart-peak-line {
+    stroke: var(--md-accent);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .md-chart-limit {
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .md-chart-band {
+    fill: color-mix(in srgb, var(--md-green) 16%, transparent);
+    stroke: none;
+  }
+
+  .md-chart-window {
+    fill: color-mix(in srgb, var(--md-blue) 12%, transparent);
+    stroke: none;
+  }
+
+  .md-chart-tick {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .md-chart-tick-accent {
+    fill: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .md-chart-tick-text {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* 几何画布：导线 / 端点 / 馈电点。颜色语义与方向图一致（蓝 = 模型，橙 = 特征点）。 */
+  .md-wire-line {
+    stroke: var(--md-blue);
+    stroke-width: 2;
+  }
+
+  .md-wire-handle {
+    fill: var(--md-blue);
+  }
+
+  .md-wire-feed {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-width: 2;
+  }
+
+  /* ---------- 分色提示：说明 / 告警 / 错误 ---------- */
+  .md-callout {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--md-space-2) var(--md-space-2-5);
+    border: 1px solid var(--md-border);
+    border-inline-start: 3px solid var(--md-blue);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-callout-title {
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    color: var(--md-blue-ink);
+  }
+
+  .md-callout-body {
+    color: var(--md-fg-muted);
+    line-height: 1.55;
+  }
+
+  .md-callout[data-tone="warn"] {
+    border-inline-start-color: var(--md-gold);
+  }
+
+  .md-callout[data-tone="warn"] .md-callout-title {
+    color: var(--md-gold-ink);
+  }
+
+  .md-callout[data-tone="danger"] {
+    border-inline-start-color: var(--md-danger);
+  }
+
+  .md-callout[data-tone="danger"] .md-callout-title {
+    color: var(--md-danger-ink);
+  }
+
+  .md-callout[data-tone="success"] {
+    border-inline-start-color: var(--md-green);
+  }
+
+  .md-callout[data-tone="success"] .md-callout-title {
+    color: var(--md-green-ink);
+  }
+
+  /* ---------- 状态徽标：灯 + 文字（颜色之外始终有文字通道） ---------- */
+  .md-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
+  }
+
+  .md-state-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: var(--md-r-pill);
+    background-color: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
+  }
+
+  .md-state[data-tone="ok"] {
+    color: var(--md-green-ink);
+  }
+
+  .md-state[data-tone="warn"] {
+    color: var(--md-warn-ink);
+  }
+
+  .md-state[data-tone="info"] {
+    color: var(--md-blue-ink);
+  }
+
+  .md-state[data-tone="danger"] {
+    color: var(--md-danger-ink);
+  }
+
+  /* 求解中：灯珠缓慢脉动，只改透明度，不引起重排。 */
+  .md-state[data-pulse="true"] .md-state-dot {
+    animation: md-state-pulse 1.2s var(--md-ease) infinite;
+  }
+
+  @keyframes md-state-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-state[data-pulse="true"] .md-state-dot {
+      animation: none;
+    }
+  }
+}
+
+/* ============================================================
+   /nec 工作台三栏网格
+   ------------------------------------------------------------
+   DOM 顺序是 建模（A）→ 结果（B）→ 环境（C），窄屏按这个顺序单列堆叠；
+   ≥1024 时 C 回到左栏第二行，B 跨两行。跨行元素的超高部分落在第二行，
+   所以 C 仍然紧接在 A 下面，不会被 B 推走。
+   ============================================================ */
+@layer components {
+  .md-nec-bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+  }
+
+  /* 两列各自是一条独立的栈：建模 + 环境在左、结果在右。左右列高度互不影响，
+     所以左列从「建模」到「环境」的间距与卡片间距完全相同，不会被右列的高度推开。 */
+  .md-nec-left,
+  .md-nec-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .md-nec-bench {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  /* <1024 单列：两个列包装器退成 `display: contents`，三段的 DOM 顺序是
+     建模 → 环境 → 结果，用 `order` 拉回阅读顺序 建模 → 结果 → 环境。 */
+  @media (width < 1024px) {
+    .md-nec-bench {
+      display: flex;
+      flex-direction: column;
+      gap: var(--md-space-3-5);
+    }
+
+    .md-nec-left,
+    .md-nec-right {
+      display: contents;
+    }
+
+    .md-nec-bench [data-nec-col="model"] {
+      order: 1;
+    }
+
+    .md-nec-bench [data-nec-col="read"] {
+      order: 2;
+    }
+
+    .md-nec-bench [data-nec-col="env"] {
+      order: 3;
+    }
+  }
+
+  /* 存档行：一条本机设计。选中对比的行左侧亮一条蓝轨（颜色之外有「对比 1/2」文字）。 */
+  .md-archive-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-2-5);
+    border: 1px solid var(--md-border);
+    border-inline-start: 3px solid transparent;
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-archive-row[data-compared="true"] {
+    border-inline-start-color: var(--md-blue);
+  }
+
+  /* 几何画布：舞台比图表窄（460），两端留白把导线居中；图例绝对定位在左下角，比例尺画在 SVG 里随图缩放。 */
+  .md-nec-canvas-stage {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+
+  .md-nec-legend-feed {
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--md-accent);
+  }
+
+  .md-nec-legend-wire {
+    width: 14px;
+    height: 2px;
+    background-color: var(--md-blue);
+  }
+
+  .md-nec-legend-handle {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-blue);
+  }
+
+  /* 三维方向图舞台：与设计板一样最宽 420，四周留白由宿主自己撑开。 */
+  .md-nec-3d-stage {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+
+  /* 求解条：桌面吸顶；<720 随页滚动（近半屏高，吸顶会挡掉正文）。 */
+  .md-nec-dock {
+    background-color: var(--md-bg);
+  }
+}
+
+/* <720 取消吸顶。`position: sticky` 是 `StickyPanel` 的 Tailwind 工具类（utilities 层），
+   层内的同名规则压不过它，所以这一条写在层外，并带现代风门禁。 */
+@media (width < 720px) {
+  html[data-ui-style="modern"] .md-nec-dock {
+    position: static;
+  }
+}
+
+/* ============================================================
+   层外覆盖
+   ------------------------------------------------------------
+   `11-tables.css` 的表头规则写在层外（层外永远压过分层规则），
+   层内的 `.md-table-plain` 压不过它；这里用同样的层外口径覆盖。
+   ============================================================ */
+
+/* 表头保留原大小写（导线表的「起点（m）」「半径 mm」）：`.md-table` 默认把表头
+   转成大写，单位 m / mm 会被写成 M / MM。只给需要原样显示单位的表加这个类。 */
+.md-table-plain thead th {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* 导线表：9 列的固定布局。默认表格单元的 10px 横内距在 68px 的数字列里
+   会把 32px 输入压到放不下「-5.050」，这里把格内距与输入内距各收一档。
+   选择器带上 `.md-table` 提高权重：`11-tables.css` 的 `.md-table tbody td`
+   是层外规则，且权重高于单个 `.md-table-wires`。 */
+.md-table.md-table-wires :is(th, td) {
+  padding: 4px;
+}
+
+.md-table.md-table-wires .md-input {
+  padding-inline: 6px;
+}
+
+/* 小号输入 + 单位块：输入是 32px 时单位块必须同高，否则整组会高低不齐。 */
+.md-input-group-sm > .md-input-addon {
+  height: 32px;
+  padding-inline: 8px;
+  font-size: var(--md-text-2xs);
+}
+
+.md-input-group-sm > .md-input {
+  height: 32px;
+  padding-inline: 10px;
+  font-size: var(--md-text-xs);
+}
+
+/* 数字列对齐：`TableCell` 的 `numeric` 输出 `text-right`（住在 `@layer utilities`），
+   但 `.md-table tbody td { text-align: start }` 是层外规则 —— 工具类会被它压掉，
+   方向表 / 存档对比表的数字列因此左对齐。这里按同一层外口径把工具类的对齐补回来。 */
+.md-table :is(th, td).text-right {
+  text-align: right;
+}
+
+.md-table :is(th, td).text-center {
+  text-align: center;
+}
+
+.md-table :is(th, td).text-left {
+  text-align: left;
+}
+
+/* 窄屏卡片表（`md-table-cards`）：宽表（导线表）在手机上把每一行拆成
+   「标签 + 控件」的多行卡片，表头隐藏、`data-label` 作为左侧字段名。
+   只作用于视觉，表格语义仍由 <table> 标签提供；精确编辑入口没有变。
+
+   **必须在层外**：`11-tables.css` 的单元格描边 / 内距（层外）会压过层内的同名规则，
+   否则卡片会保留 1px 下边框与 4/10 内距，和设计板的「一行一张卡」不一致。
+   层外规则统一带 `html[data-ui-style="modern"]` 门禁（像素风不加载本文件，但仍按项目
+   规则显式限定，避免将来串味）。 */
+@media (width < 640px) {
+  html[data-ui-style="modern"] .md-table-cards {
+    min-width: 0;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards thead {
+    display: none;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards,
+  html[data-ui-style="modern"] .md-table-cards tbody,
+  html[data-ui-style="modern"] .md-table-cards tr,
+  html[data-ui-style="modern"] .md-table-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards tr {
+    margin-bottom: var(--md-space-2);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  html[data-ui-style="modern"] .md-table-cards tr:last-child {
+    margin-bottom: 0;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards td {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    align-items: center;
+    padding: 2px 0;
+    border: 0;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards td::before {
+    content: attr(data-label);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.06em;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards td:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--md-space-1-5);
+  }
+
+  html[data-ui-style="modern"] .md-table-cards td:first-child::before,
+  html[data-ui-style="modern"] .md-table-cards td:last-child::before {
+    display: none;
+  }
+
+  html[data-ui-style="modern"] .md-table-cards td:last-child {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--md-space-1-5);
+  }
+}

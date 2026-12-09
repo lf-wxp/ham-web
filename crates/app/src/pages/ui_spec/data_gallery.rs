@@ -25,6 +25,7 @@ pub fn DataGallery() -> impl IntoView {
   let selected = RwSignal::new(0_usize);
   let sort_col = RwSignal::new(0_usize);
   let sort_desc = RwSignal::new(false);
+  let modern = crate::kit::is_modern_at_mount();
   let sorted_rows = move || {
     let mut rows: Vec<(&str, &str, &str)> = ROWS.to_vec();
     match sort_col.get() {
@@ -47,24 +48,31 @@ pub fn DataGallery() -> impl IntoView {
           {move || t("design.comp-data-hint")}
         </p>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <code class="text-xs text-muted-foreground">{move || t("log.density")}</code>
-          <ChipGroup
-            value=density
-            on_change=Callback::new(move |v: String| density.set(v))
-            aria_label=Signal::derive(move || t("log.density"))
-          >
-            <Chip value="compact">{move || t("design.comp-density-compact")}</Chip>
-            <Chip value="standard">{move || t("design.comp-density-standard")}</Chip>
-            <Chip value="loose">{move || t("design.comp-density-loose")}</Chip>
-          </ChipGroup>
-        </div>
+        // 密度是现代专属（像素表格的行高固定，`TableDensity` 不产出类名）；
+        // 像素风不摆一排点了没反应的胶囊。
+        {modern
+          .then(|| {
+            view! {
+              <div class="flex flex-wrap items-center gap-2">
+                <code class="text-xs text-muted-foreground">{move || t("log.density")}</code>
+                <ChipGroup
+                  value=density
+                  on_change=Callback::new(move |v: String| density.set(v))
+                  aria_label=Signal::derive(move || t("log.density"))
+                >
+                  <Chip value="compact">{move || t("design.comp-density-compact")}</Chip>
+                  <Chip value="standard">{move || t("design.comp-density-standard")}</Chip>
+                  <Chip value="loose">{move || t("design.comp-density-loose")}</Chip>
+                </ChipGroup>
+              </div>
+            }
+          })}
 
         <div class="grid gap-3 lg:grid-cols-2">
           <div class="space-y-2 min-w-0">
             <code class="block text-xs text-muted-foreground">"TableDensity / SortOrder / selected"</code>
             {move || {
-              let cls = if crate::kit::is_modern_at_mount() {
+              let cls = if modern {
                 match density.get().as_str() {
                   "compact" => "min-w-[640px] md-table-compact",
                   "loose" => "min-w-[640px] md-table-loose",
@@ -160,7 +168,10 @@ pub fn DataGallery() -> impl IntoView {
             }}
           </div>
           <div class="space-y-2 min-w-0">
-            <code class="block text-xs text-muted-foreground">"TableDensity::Compact"</code>
+            // 像素风的密度固定，这张表在像素风只承担「空表」样张。
+            <code class="block text-xs text-muted-foreground">
+              {if modern { "TableDensity::Compact" } else { "TableEmpty" }}
+            </code>
             <Table
               aria_label=Signal::derive(move || t("design.comp-table-compact"))
               density=TableDensity::Compact

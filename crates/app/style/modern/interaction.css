@@ -187,60 +187,29 @@ html[data-ui-style="modern"].js-motion
      但它在版心左侧画出一条 2px 竖线，读起来就是一条贴在左边的蓝色滚动条，
      会跟页面自己的滚动方向抢注意力，已整条移除。 */
 
-  /* 4.4 看板型（进度 / 统计 / 成就）：卡片悬停上抬，读数已经在 `ModernStatValue`
-     里滚过一次；这里补的是「扫一眼就能比较」的层级感。 */
+  /* 4.4 看板型（进度 / 统计 / 成就）：卡片悬停只加深一层投影，**不位移**。
+     读数已经在 `ModernStatValue` 里滚过一次，卡片再跟着指针上抬，整块内容会晃；
+     层级感交给投影。 */
   @media (hover: hover) {
     #route-content[data-sig="board"] .md-panel,
     #route-content[data-sig="board"] .md-root section {
-      transition:
-        translate var(--md-dur) var(--md-ease),
-        box-shadow var(--md-dur) var(--md-ease);
+      transition: box-shadow var(--md-dur) var(--md-ease);
     }
 
     #route-content[data-sig="board"] .md-panel:hover {
-      translate: 0 -2px;
       box-shadow: var(--md-shadow-2);
     }
 
-    /* 桥接页的 section 可能是「整段正文」那么大，上抬会让人以为整块都能点：
-       只提阴影，不位移。 */
+    /* 桥接页的 section 可能是「整段正文」那么大，只提一档更浅的阴影。 */
     #route-content[data-sig="board"] .md-root section:hover {
       box-shadow: var(--md-shadow-1);
     }
   }
 
-  /* 4.5 实验型（解码器 / 波形 / 仪器）：面板顶部一条扫描带在悬停时走一遍。
-     只改 `background-position`，不触发布局；动效被关时停在静止态。
-     命中面有两种：迁移过的 `.md-panel`，以及仍是桥接页的卡片 `section.bg-card`。
-     后者才是解码器 / 波形 / 史密斯图今天真正的 DOM，只写 `.md-panel` 会一个节点都匹配不到
-     （`interaction.spec.ts` 里有一条用例专门守这件事）。
-
-     **必须带 `html[data-ui-style="modern"]`**：`data-sig` 在像素风下也会写到 `#route-content`
-     （`kit_modern::interaction` 统一落位），不加这层门禁，像素风的 lab 页会凭空多出一条
-     蓝色渐变带与平滑扫描动画 —— 那是现代风的动作，像素风只允许逐帧位移。 */
-  html[data-ui-style="modern"] #route-content[data-sig="lab"] :is(.md-panel, section.bg-card) {
-    background-image: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--md-blue) 14%, transparent),
-      transparent
-    );
-    background-repeat: no-repeat;
-    background-size: 220px 100%;
-    background-position: -220px 0;
-  }
-
-  @media (hover: hover) {
-    html[data-ui-style="modern"] #route-content[data-sig="lab"] :is(.md-panel, section.bg-card):hover {
-      animation: md-lab-scan 1100ms var(--md-ease) 1;
-    }
-  }
-
-  @keyframes md-lab-scan {
-    to {
-      background-position: calc(100% + 220px) 0;
-    }
-  }
+  /* 4.5 实验型（解码器 / 波形 / 仪器）：**不给页级动作**。
+     这里曾有一条悬停扫描带（`background-position` 从卡片左侧扫到右侧），
+     在读数型页面上读起来像「背景自己在动」，与波形抢注意力，已整条移除；
+     面板的悬停反馈只保留描边 / 投影。 */
 
   /* 4.6 地图型：标记悬停提亮写在层外（见文件末尾「6) 地图标记悬停」）。
      这里**不再**给 `svg` / `canvas` 统一设 `cursor: grab`：`MapView` 已经用内联样式
@@ -422,11 +391,10 @@ html[data-ui-style="modern"].js-motion
   }
 
   /* ---------- 5) 降级 ----------
-     动效被关时：没有涟漪、没有声呐环、没有扫描带，
+     动效被关时：没有涟漪、没有声呐环，
      但内容与层级一个都不少。 */
   @media (prefers-reduced-motion: reduce) {
-    .md-ping,
-    html[data-ui-style="modern"] #route-content[data-sig="lab"] :is(.md-panel, section.bg-card):hover {
+    .md-ping {
       animation: none;
     }
 

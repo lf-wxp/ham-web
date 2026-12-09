@@ -16,6 +16,7 @@ pub fn LayoutGallery() -> impl IntoView {
   let bp = RwSignal::new(String::from("1024"));
   let side = RwSignal::new(true);
   let tab = RwSignal::new(String::from("all"));
+  let modern = crate::kit::is_modern_at_mount();
   let frame_max = move || match bp.get().as_str() {
     "640" => "640px",
     "900" => "900px",
@@ -165,8 +166,15 @@ pub fn LayoutGallery() -> impl IntoView {
         <div class="grid gap-3 md:grid-cols-3">
           <div class="space-y-2">
             <p class=crate::kit::section_head_class()>{move || t("design.comp-layout-container")}</p>
-            <div class=crate::kit::tile_class("p-3 text-xs")>"Panel"</div>
-            <div class=crate::kit::tile_class("p-3 text-xs")>"Card"</div>
+            // 三件是三种容器本体：像素风是窗口 / 平卡 / 内嵌块三档；
+            // 现代风只有一个卡片重量（`md-panel`），「Card」与「Panel」同物，不再单摆一格。
+            <div class=crate::cn::cn(&[crate::kit::window_class(), "p-3 text-xs"])>"Panel"</div>
+            {(!modern)
+              .then(|| {
+                view! {
+                  <div class=crate::kit::card_class_with("p-3 text-xs")>"Card"</div>
+                }
+              })}
             <div class=crate::kit::tile_class("p-3 text-xs")>"Tile"</div>
           </div>
           <div class="space-y-2">

@@ -204,31 +204,8 @@ test("像素风不装这套交互（无涟漪、无 md 类名）", async ({ page
   expect(md).toEqual([]);
 });
 
-// 签名规则必须命中页面「今天真正的 DOM」：lab 族大多还是桥接页的 `section.bg-card`，
-// 只写 `.md-panel` 的选择器会一个节点都匹配不到，而且不会报任何错。
-test("lab 签名：桥接页的卡片悬停会播扫描带", async ({ page }) => {
-  await seed(page, "modern");
-  await page.goto("/waveform-lab");
-  const card = page.locator("#wave");
-  await card.scrollIntoViewIfNeeded();
-  await expect(card).toBeVisible();
-  await card.hover();
-  await expect
-    .poll(() => card.evaluate((el) => getComputedStyle(el).animationName))
-    .toBe("md-lab-scan");
-});
-
-test("lab 签名：减少动态效果时扫描带不播", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await seed(page, "modern");
-  await page.goto("/waveform-lab");
-  const card = page.locator("#wave");
-  await card.scrollIntoViewIfNeeded();
-  await card.hover();
-  await page.waitForTimeout(200);
-  expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-});
-
+// 签名规则必须命中页面「今天真正的 DOM」：map 族的标记是裸 `svg`，只写 `.md-` 选择器
+// 会一个节点都匹配不到，而且不会报任何错。
 test("map 签名：可点标记悬停提亮，无 <title> 的底图不提亮", async ({ page }) => {
   await seed(page, "modern");
   await page.goto("/dxcc-map");

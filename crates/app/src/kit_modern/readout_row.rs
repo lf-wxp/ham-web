@@ -1,0 +1,99 @@
+//! 读数行（设计板 `.s9-nec-glance` / `.s9-nec-readouts`）：一排「标签 / 数值 / 单位」格。
+//!
+//! 数值与单位分开两格，窄屏只会在格与格之间换行，不会把「43 − j4.2」与「Ω」拆到两行；
+//! 每格左侧一条细竖线把同一把尺子上的刻度分开（第一格没有）。
+//!
+//! 两种形态：
+//! - 默认（面板读数）：格与格之间有竖线，用于「馈电与匹配 / 效率与损耗」这类面板；
+//! - `plain`（图表标注）：去掉竖线与内距、上方一条分隔线，用于方向图下方的角度读数条。
+//!
+//! 列数由 `cols` / `narrow_cols` 决定（内联成 CSS 变量）：求解条的 6 格在 <720 变 3 格，
+//! 面板的 2 格保持 2 格；不按档位各写一条类名。
+
+use leptos::prelude::*;
+
+use crate::ui::TextValue;
+
+/// 一格读数。
+#[derive(Clone)]
+pub struct ReadoutItem {
+  pub label: TextValue,
+  pub value: TextValue,
+  pub unit: TextValue,
+  /// 峰值所在的格：数值转行动色（设计板 `.is-peak`）。
+  pub peak: bool,
+}
+
+impl ReadoutItem {
+  /// 建一格读数（标签 / 数值 / 单位都接受静态串或信号）。
+  pub fn new(
+    label: impl Into<TextValue>,
+    value: impl Into<TextValue>,
+    unit: impl Into<TextValue>,
+  ) -> Self {
+    Self {
+      label: label.into(),
+      value: value.into(),
+      unit: unit.into(),
+      peak: false,
+    }
+  }
+
+  /// 按条件标成峰值格。
+  #[must_use]
+  pub const fn peak_if(mut self, peak: bool) -> Self {
+    self.peak = peak;
+    self
+  }
+}
+
+/// 一排读数格。
+#[component]
+pub fn ModernReadoutRow(
+  items: Vec<ReadoutItem>,
+  /// 宽屏列数（默认 2）。
+  #[prop(optional)]
+  cols: Option<usize>,
+  /// 窄屏（<720）列数；不传沿用 `cols`。
+  #[prop(optional)]
+  narrow_cols: Option<usize>,
+  /// 图表标注形态：无竖线 / 无内距 / 上方一条分隔线。
+  #[prop(optional)]
+  plain: bool,
+  /// 面板读数形态（设计板 `.s9-ds-readout`）：每格 2px 行动色左轨 + 内凹底色。
+  /// 求解条用默认（细竖线、无底色）；方向图下的角度读数用 `plain`。
+  #[prop(optional)]
+  plate: bool,
+  /// 密集档（求解条）：数值 15–16px，给 3 列窄屏留出余量；面板读数仍用 17px。
+  #[prop(optional)]
+  dense: bool,
+) -> impl IntoView {
+  let cols = cols.unwrap_or(2).max(1);
+  let narrow = narrow_cols.unwrap_or(cols).max(1);
+  view! {
+    <div
+      class="md-readout-row"
+      data-plain=plain.to_string()
+      data-dense=dense.to_string()
+      data-cols=cols.to_string()
+      data-plate=plate.to_string()
+      style=format!("--cols:{cols};--narrow-cols:{narrow}")
+    >
+      {items
+        .into_iter()
+        .map(|item| {
+          let ReadoutItem { label, value, unit, peak } = item;
+          view! {
+            <div class="md-readout-row-cell" data-peak=peak.then_some("true")>
+              <span class="md-label">{move || label.get()}</span>
+              <span class="md-readout-row-main">
+                <span class="md-readout-row-value">{move || value.get()}</span>
+                <i class="md-readout-row-unit">{move || unit.get()}</i>
+              </span>
+            </div>
+          }
+        })
+        .collect_view()}
+    </div>
+  }
+}

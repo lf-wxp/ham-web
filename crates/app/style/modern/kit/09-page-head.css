@@ -934,14 +934,11 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
     text-align: center;
-    transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur-fast) var(--md-ease);
+    transition: border-color var(--md-dur-fast) var(--md-ease);
   }
 
   .md-ach:hover {
     border-color: var(--md-border-strong);
-    transform: translateY(-2px);
   }
 
   .md-ach[data-locked="true"] {
@@ -1909,14 +1906,12 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     cursor: pointer;
     transition:
       border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease),
-      transform var(--md-dur-fast) var(--md-ease);
+      background-color var(--md-dur-fast) var(--md-ease);
   }
 
   .md-morse-card:hover {
     border-color: var(--md-border-strong);
     background-color: var(--md-surface-2);
-    transform: translateY(-1px);
   }
 
   .md-morse-card:focus-visible {

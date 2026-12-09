@@ -3,10 +3,13 @@
 use leptos::prelude::*;
 
 use crate::i18n::t;
+use crate::kit_modern::ModernPanel;
 use crate::ui::{Chip, ChipGroup};
 
+use super::modern::ParamField;
+use super::names::ground_label;
 use super::num_field::NumField;
-use super::{MATERIALS, NOTE};
+use super::{EPS_R_RANGE, MATERIALS, NOTE, SIGMA_RANGE};
 
 /// 地面与材质选择。有耗地面会多出 εr / σ 两个输入框（其余模型用不到）。
 #[component]
@@ -16,6 +19,87 @@ pub(super) fn GroundMaterialSection(
   sigma_ground: RwSignal<String>,
   material: RwSignal<usize>,
 ) -> impl IntoView {
+  if crate::kit::is_modern_at_mount() {
+    let eps_id = crate::util::unique_id("nec-eps");
+    let sigma_id = crate::util::unique_id("nec-sigma");
+    return view! {
+      <ModernPanel
+        title=Signal::derive(move || t("tools.nec-ground-material"))
+        meta=Signal::derive(move || t("tools.nec-ground-material-meta"))
+      >
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <span class="md-label">{move || t("tools.nec-ground")}</span>
+            <ChipGroup
+              value=Signal::derive(move || ground_kind.get().to_string())
+              on_change=Callback::new(move |v: String| {
+                if let Ok(n) = v.parse::<usize>() {
+                  ground_kind.set(n);
+                }
+              })
+              aria_label=Signal::derive(move || t("tools.nec-ground"))
+            >
+              {(0..3usize)
+                .map(|k| view! { <Chip value=k.to_string()>{move || ground_label(k)}</Chip> })
+                .collect_view()}
+            </ChipGroup>
+          </div>
+
+          {move || {
+            let eps_id = eps_id.clone();
+            let sigma_id = sigma_id.clone();
+            (ground_kind.get() == 2)
+              .then(|| {
+                view! {
+                  <div class="grid grid-cols-2 gap-3">
+                    <ParamField
+                      label=|| t("tools.nec-field-eps")
+                      id=eps_id
+                      value=eps_r
+                      on_change=Callback::new(move |v: String| eps_r.set(v))
+                      range=EPS_R_RANGE
+                    />
+                    <ParamField
+                      label=|| t("tools.nec-field-sigma")
+                      id=sigma_id
+                      value=sigma_ground
+                      unit="S/m"
+                      on_change=Callback::new(move |v: String| sigma_ground.set(v))
+                      range=SIGMA_RANGE
+                    />
+                  </div>
+                }
+              })
+          }}
+
+          <div class="flex flex-col gap-1.5">
+            <span class="md-label">{move || t("tools.nec-material")}</span>
+            <ChipGroup
+              value=Signal::derive(move || material.get().to_string())
+              on_change=Callback::new(move |v: String| {
+                if let Ok(n) = v.parse::<usize>() {
+                  material.set(n);
+                }
+              })
+              aria_label=Signal::derive(move || t("tools.nec-material"))
+            >
+              {MATERIALS
+                .iter()
+                .enumerate()
+                .map(|(k, (label, _))| {
+                  view! { <Chip value=k.to_string()>{move || label()}</Chip> }
+                })
+                .collect_view()}
+            </ChipGroup>
+          </div>
+
+          <p class="md-muted text-xs">{move || t("tools.nec-loss-note")}</p>
+        </div>
+      </ModernPanel>
+    }
+    .into_any();
+  }
+
   view! {
     <div class=crate::kit::card_class_with("space-y-2 p-4")>
       <div class="flex flex-wrap items-center gap-2">
@@ -30,16 +114,7 @@ pub(super) fn GroundMaterialSection(
           aria_label=Signal::derive(move || t("tools.nec-ground"))
         >
           {(0..3usize)
-            .map(|k| {
-              // 译文取值函数而非中文原文：key 必须是 `t()` 的字面量实参，否则会被
-              // `check-i18n` 判成死条目（见 `pages::waveform_lab::wave_section::kind_text`）。
-              let label: fn() -> String = match k {
-                1 => || t("tools.nec-ground-perfect"),
-                2 => || t("tools.nec-ground-lossy"),
-                _ => || t("tools.nec-ground-free"),
-              };
-              view! { <Chip value=k.to_string()>{move || label()}</Chip> }
-            })
+            .map(|k| view! { <Chip value=k.to_string()>{move || ground_label(k)}</Chip> })
             .collect_view()}
         </ChipGroup>
       </div>
@@ -79,4 +154,5 @@ pub(super) fn GroundMaterialSection(
       <p class=NOTE>{move || t("tools.nec-loss-note")}</p>
     </div>
   }
+  .into_any()
 }

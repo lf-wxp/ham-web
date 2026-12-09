@@ -308,7 +308,7 @@ pub fn Input(
         frozen.set(None);
         // 失焦即「已触碰」：错误提示从这一刻起才出现（见 `Field::validate_on`）。
         if let Some(a) = field_a11y {
-          a.mark_touched.run(());
+          let _ = a.mark_touched.try_run(());
         }
       }
       on:input=move |e| {
@@ -354,8 +354,19 @@ pub fn Input(
     && suffix.is_none()
     && !clearable
   {
+    // 小号输入（`md-input-sm`，32px）的单位块必须同高；否则整组上沿齐、下沿差 8px。
+    // 判据用类名而不是 `size`：现代风的 `size` 一直不改变控件高度，工具栏里的
+    // 32px 字段是通过 `md-input-sm` 表达的。
+    let small = modern && class.split_whitespace().any(|c| c == "md-input-sm");
     let (group, addon) = if modern {
-      ("md-input-group", "md-input-addon")
+      (
+        if small {
+          "md-input-group md-input-group-sm"
+        } else {
+          "md-input-group"
+        },
+        "md-input-addon",
+      )
     } else {
       ("pxl-field-group", "pxl-field-addon")
     };

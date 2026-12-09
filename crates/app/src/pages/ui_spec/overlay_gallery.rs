@@ -18,6 +18,7 @@ pub fn OverlayGallery() -> impl IntoView {
   let bubble = RwSignal::new(false);
   let search_open = RwSignal::new(false);
   provide_context(SearchOpen(search_open));
+  let modern = crate::kit::is_modern_at_mount();
 
   view! {
     <SectionCard title=Signal::derive(move || t("design.comp-overlays"))>
@@ -75,21 +76,40 @@ pub fn OverlayGallery() -> impl IntoView {
             {move || t("shell.site-search")}
           </Button>
         </div>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div class=crate::kit::card_class_with("space-y-2 p-4")>
-            <code class="text-xs text-muted-foreground">"flat_card_class()"</code>
-            <p class="text-xs leading-relaxed text-foreground">
-              {move || t("design.comp-card-l1")}
-            </p>
-          </div>
-          <div class=crate::kit::window_class()>
-            <div class="space-y-2 p-4">
-              <code class="text-xs text-muted-foreground">"card_class()"</code>
-              <p class="text-xs leading-relaxed text-foreground">
-                {move || t("design.comp-card-l2")}
-              </p>
-            </div>
-          </div>
+        // 像素风是「L1 平卡 / L2 窗体」两档；现代风只有 `md-panel` 一枚重量，
+        // 摆两张同款卡片只会让两个标签看起来一样 —— 改为一张样张说清这件事。
+        <div class=if modern { "grid gap-3" } else { "grid gap-3 sm:grid-cols-2" }>
+          {if modern {
+            view! {
+              <div class=crate::kit::card_class_with("space-y-2 p-4")>
+                <code class="text-xs text-muted-foreground">
+                  "card_class_with() / window_class()"
+                </code>
+                <p class="text-xs leading-relaxed text-foreground">
+                  {move || t("design.comp-card-md")}
+                </p>
+              </div>
+            }
+              .into_any()
+          } else {
+            view! {
+              <div class=crate::kit::card_class_with("space-y-2 p-4")>
+                <code class="text-xs text-muted-foreground">"card_class_with()"</code>
+                <p class="text-xs leading-relaxed text-foreground">
+                  {move || t("design.comp-card-l1")}
+                </p>
+              </div>
+              <div class=crate::kit::window_class()>
+                <div class="space-y-2 p-4">
+                  <code class="text-xs text-muted-foreground">"window_class()"</code>
+                  <p class="text-xs leading-relaxed text-foreground">
+                    {move || t("design.comp-card-l2")}
+                  </p>
+                </div>
+              </div>
+            }
+              .into_any()
+          }}
         </div>
       </div>
     </SectionCard>
