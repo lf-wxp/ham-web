@@ -4,6 +4,9 @@
 //! 第一格带橙描边、第二格占两列。颜色与跨度由调用方通过 `accent` / `wide` 决定，
 //! 磁贴本身不判断「第几个」。编号只是版式记号（对读屏隐藏），链接的名字由标题与说明组成；
 //! 箭头是站内跳转，不是外链。
+//!
+//! 工具页的 C2 工作台入口复用同一块磁贴，只把编号换成「C2 / 工作台」这类类别标签
+//! （`kicker`）；默认仍是首页的 `01 / QUICK`。
 
 use leptos::prelude::*;
 
@@ -18,6 +21,9 @@ pub fn ModernActionTile(
   #[prop(into)] title: Signal<String>,
   #[prop(into)] note: Signal<String>,
   #[prop(into)] href: Signal<String>,
+  /// 左上角的类别标签；不传时按首页口径显示 `01 / QUICK`。
+  #[prop(optional, into)]
+  kicker: Option<Signal<String>>,
   #[prop(optional)] accent: bool,
   #[prop(optional)] wide: bool,
   /// 需要拦截跳转时传（首页的题库可用性守卫）。
@@ -41,7 +47,10 @@ pub fn ModernActionTile(
       }
     >
       <span class="md-label" aria-hidden="true">
-        {move || format!("{:02} / {}", index + 1, t("home.quick-code"))}
+        {move || match kicker {
+          Some(kicker) => kicker.get(),
+          None => format!("{:02} / {}", index + 1, t("home.quick-code")),
+        }}
       </span>
       <span class="md-quick-title">{move || title.get()}</span>
       <span class="md-quick-note">{move || note.get()}</span>

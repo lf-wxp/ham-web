@@ -1105,50 +1105,73 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   }
 
   /* ---------- 工具页 ---------- */
-  .md-tools-grid {
-    display: grid;
-    gap: var(--md-space-6);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* 侧栏与「悬浮按钮 + 抽屉」互斥，分界与顶栏同一条（768）：`<768` 侧栏让位给
-     `ModernMenuDrawer`（见文件末尾的「窄屏分类 / 目录菜单」一节），`>=768` 目录回到左侧常驻索引。 */
-  @media (min-width: 768px) {
-    .md-tools-grid {
-      grid-template-columns: 208px minmax(0, 1fr);
-    }
-  }
-
-  .md-tools-aside {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .md-tools-aside {
-      display: block;
-    }
-  }
-
+  /* 通栏工具索引（设计板「工具索引 / TOOL INDEX」）：桌面端没有左侧固定导航，
+     索引就是页头下方的一张通栏面板。3px 行动色顶边是页面级索引的识别记号；
+     内容卡靠描边与表面明度分层，两种记号不叠加（见 `docs/ui/modern.md` §4.3）。 */
   .md-tools-index {
-    position: sticky;
-    inset-block-start: calc(var(--md-nav-h) + 16px);
-    max-height: calc(100svh - var(--md-nav-h) - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 18px;
-    /* 目录是一张「索引卡」：顶边 + 描边 + 平面底，和右侧计算面板同一套几何。
-       顶边用行动色（不是蓝）：蓝只表示「选中」，页内索引的顶边是识别记号。 */
     border: 1px solid var(--md-border);
     border-top: 3px solid var(--md-accent);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
   }
 
-  /* 索引卡已经有 3px 行动色顶边这一枚记号，就不要再叠 `.md-panel::before` 的左上角标 ——
-     同一张卡上两个「这里是一块」的记号会互相削弱（见 `docs/ui/modern.md` §4.3）。约定：**页面级索引卡用顶边，
-     内容卡用角标**，两者不叠加（同 `docs/ui/modern.md` §4.3）。 */
   .md-tools-index::before {
     content: none;
   }
+
+  /* 索引表的分组名是页内跳转：用行内链接的字形，不要原生按钮的边框与底色。 */
+  .md-tools-index button.md-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
 }
 
+/* 返回顶部浮动按钮（`kit_modern::ModernScrollTop`）：滚过阈值才出现。
+   窄屏贴左下、与页内目录按钮（`.md-drawer-fab`，右下、可被用户拖动）分居两侧 ——
+   不靠「抬高一截」躲它：它被拖到哪里都不会和这颗叠在一起；桌面贴右下 24px。
+   竖向让位与 `.md-drawer-fab` 同一口径（dock 84px 含安全区 + 16px）。
+   z-index 取 dock 档，抽屉 / 弹层打开时由更高的层盖住。 */
+@layer components {
+  .md-scroll-top {
+    position: fixed;
+    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px) + 16px);
+    inset-inline-start: 16px;
+    z-index: var(--md-z-dock);
+    display: none;
+  }
+
+  .md-scroll-top[data-visible="true"] {
+    display: block;
+  }
+
+  @media (width >= 768px) {
+    .md-scroll-top {
+      inset-block-end: 24px;
+      inset-inline-start: auto;
+      inset-inline-end: 24px;
+    }
+  }
+
+  .md-scroll-top button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    box-shadow: var(--md-shadow-2);
+    cursor: pointer;
+  }
+
+  .md-scroll-top button:hover:not(:disabled) {
+    border-color: var(--md-blue);
+    color: var(--md-blue);
+  }
+}

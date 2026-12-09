@@ -34,6 +34,7 @@
   "common.awg": "AWG",
   "common.azimuth": "Azimut {}°",
   "common.azimuth-elevation": "Azimut {}° · Elevación {}°",
+  "common.back-to-top": "Volver arriba",
   "common.base-url": "Dirección base",
   "common.baud-rate": "Velocidad en baudios",
   "common.before-holding-an-operating": "Antes de obtener el certificado de operación puedes practicar en persona bajo la supervisión de otro radioaficionado.",

@@ -355,6 +355,7 @@ pub const MD_EMBLEMS: &[(&str, MIcon)] = &[
 pub const MD_ICONS: &[(MIcon, &str)] = &[
   (MIcon::Antenna, "Antenna"),
   (MIcon::ArrowRight, "ArrowRight"),
+  (MIcon::ArrowUp, "ArrowUp"),
   (MIcon::Chart, "Chart"),
   (MIcon::Clock, "Clock"),
   (MIcon::Code, "Code"),

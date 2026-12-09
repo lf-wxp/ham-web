@@ -313,6 +313,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-bar`（考试底栏） | 40（`--md-z-bar`） | 考试：所有宽度 | 页面 `padding-bottom` 叠 `env(safe-area-inset-bottom)`；带 `data-fixed-bottom` 让出窗口滚动条 |
 | `.md-dock` | 55（`--md-z-dock`） | `<768`，且**不在做题页**（练习 / 考试 / 对战 / 每日挑战，`data-page-mode` 为 `practice` / `exam` / `quiz`；闪卡 / 听题没有占住底边的操作条，不声明形态、保留 dock） | `.md-root` 底部留白；带 `data-fixed-bottom` 让出窗口滚动条 |
 | `.md-drawer-fab` | 56（dock + 1） | `<768`，带分类 / 目录的页面 | 抬到 dock 之上 16px；开抽屉时被 `.md-sheet` 遮罩盖住 |
+| `.md-scroll-top` | 55（`--md-z-dock`） | 滚动超过 640px | 无；窄屏贴左下（与右下、可被拖动的 `.md-drawer-fab` 分居两侧，竖向让位同它），桌面贴右下 24px；开抽屉 / 弹层时被更高层盖住（与 dock 同档，窄屏上 dock 之上、抽屉之下） |
 | 抽屉 `.md-sheet` | 60（`--md-z-sheet`） | 打开时 | — |
 | 模态 `.md-dialog-veil` / `.md-palette-backdrop` | 70（`--md-z-modal`） | 打开时 | — |
 | 气泡 `.md-tip-popup` / toast | 80（`--md-z-top`） | 悬停 / 反馈时 | 必须盖过模态 |
@@ -416,7 +417,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-masonry` | 面板瀑布流（速查页）：`columns: 2` + `column-gap`，每块 `break-inside: avoid`；`<900` 与筛选到单一主题（`data-single="true"`）时一列。七块面板按列高流动，两列底部差 < 80px（900px 与 1200px 实测）；「依据与核对」放在容器外做页面底部的通栏，不再占一列 —— 三组 7fr/5fr 双栏里短的那一栏底部会空出 200–400px |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
-> （设计板的面板没有角标，左上三角已删除）；页面级**索引卡**（`.md-tools-index` 这类吸顶目录）用 3px 行动色顶边。
+> （设计板的面板没有角标，左上三角已删除）；页面级**索引面板**（`.md-tools-index`）用 3px 行动色顶边。
 > 两者不要叠在同一张卡上 —— 曾经工具页的索引卡同时有顶边与角标。
 
 ### 4.4 弹层与导航
@@ -436,6 +437,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-dir` / `.md-dir-body` / `.md-dir-group-label` / `.md-dir-item` / `.md-dir-sub-item` | 目录树（`ui::Directory` 一族）：分组标题等宽大写；行悬停右移 2px + 浅蓝洗底；当前项行动色 + 3px 内嵌左轨；子项缩进挂细竖线 |
 | `.md-fab` | 右下 40px 圆形悬浮入口（`ui::Button` + `class="md-fab"`）：行动色实心、20px 图标、悬停上浮 2px |
 | `.md-drawer-fab` | 窄屏页内菜单按钮（`kit_modern::ModernMenuDrawer`）。抽屉里的行是 `ui::Directory`（`.md-dir-item` / `.md-dir-sub`），见 §3 |
+| `.md-scroll-top` | 返回顶部浮动按钮（`kit_modern::ModernScrollTop`）：滚过 640px 才出现，40px 中性圆形按钮；窄屏贴左下（避开右下可拖动的目录按钮）、≥768 贴右下 24px；点击后焦点交给页面主标题；无障碍名走 `common.back-to-top` |
 | `.md-menu-chips` | 桌面版分类胶囊行的容器：`<768` 整块隐藏（那份分类在抽屉里），避免同一屏两份菜单 |
 | `.md-scrollbar` / `.md-scrollbar-thumb` | 自绘窗口滚动条（`ui::ScrollBar`）：只画在吸顶导航下沿与贴底固定层上沿之间，见 §3 |
 
@@ -666,7 +668,7 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
    有条件的拦截不在此列：`popover::swallow` 用于弹层里没有链接的选项行与遮罩（防止 `<label>` 把点击转发回触发器）。
    判据（`modern_ui.spec.ts`）：跳转前在 `window` 上写标记，跳转后标记仍在、面板已移除、URL 已变，三者同时成立才算 SPA 导航。
 22. **整块比视口还高的容器不要登记进入场观察器**：`reveal_modern_page`（`motion.rs`）的阈值是「自身 8% 可见」，
-   一个 20000px 高的 `.md-tools-grid` 永远达不到 —— 登记了就等于把它永久藏起来（工具页曾整页空白）。现在按 `高度 ≤ 视口 × 0.92` 过滤，
+   一个比视口还高的页面容器永远达不到 —— 登记了就等于把它永久藏起来（工具页曾整页空白）。现在按 `高度 ≤ 视口 × 0.92` 过滤，
    它的子块（`.md-panel`）各自登记。新增入场目标时先想它会不会比一屏还高。
 23. **在共享类上挂装饰**：`.md-h2` 同时用于页面区块标题和弹层 / 面板里的小标题。曾给它加过橙色方块，结果「答案解析」「我的设置」
    这类小标题全被顶上一个巨块；页头上的方块与「一把尺」也已移除（页头现在是紧凑版式）。同理 `.md-badge` 也被 `ui::badge_skin` 复用，

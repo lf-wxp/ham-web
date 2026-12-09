@@ -10,8 +10,8 @@
 //! `safe-area-inset`，重复算一遍只会两边对不上。拖动的数学在 `ham_web_core::fab`，
 //! 收拢与持久化在 `crate::fab`。
 //!
-//! 按钮与抽屉都走 `<Portal>`：`.md-page` 的 `container-type` 是 `fixed` 后代的包含块，
-//! 留在页面里会被裁在版心内（见 `docs/ui/modern.md` §3「Portal 出来的表面」）。
+//! 按钮与抽屉都走 `<Portal>`：新增的固定层一律 Portal，不依赖各引擎对 `.md-page` 的
+//! `container-type` 是否让 `fixed` 后代换包含块的实现细节（见 `docs/ui/modern.md` §3）。
 //! 因此它们也不在 `.md-root` 子树里 —— 焦点环与减动效名单都要单独登记。
 
 use ham_web_core::fab::FabDrag;

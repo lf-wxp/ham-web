@@ -166,12 +166,13 @@
 | `md-tile` | `md-tile`(4) · `md-tile-note`(1) · `md-tile-readout`(1) · `md-tile-value`(1) |
 | `md-file` | `md-file-row`(7) · `md-file-name`(1) · `md-file-size`(1) · `md-file-state`(2) |
 | `md-scroll-preview` | `md-scroll-preview`(1) · `md-scroll-thumb`(1) |
+| `md-scroll-top` | `md-scroll-top`(6) |
 | `md-dir` | `md-dir`(1) · `md-dir-bare`(2) · `md-dir-body`(1) · `md-dir-group-label`(1) · `md-dir-item`(2) · `md-dir-sub-item`(2) · `md-dir-count`(1) · `md-dir-caret`(1) · `md-dir-sub`(1) |
 | `md-drop` | `md-drop`(5) |
 | `md-textarea` | `md-textarea`(9) |
 | `md-tip` | `md-tip-popup`(1) |
 | `md-toast` | `md-toast`(11) · `md-toast-close`(3) · `md-toast-count`(1) · `md-toast-dwell`(3) · `md-toast-icon`(3) · `md-toast-mark`(4) · `md-toast-mark-glyph`(1) · `md-toast-text`(1) |
-| `md-tools` | `md-tools-aside`(2) · `md-tools-grid`(2) · `md-tools-index`(1) |
+| `md-tools` | `md-tools-index`(3) |
 | `md-tower` | `md-tower-glow`(1) |
 | `md-verdict` | `md-verdict`(3) · `md-verdict-right`(1) · `md-verdict-wrong`(1) |
 | `md-vs` | `md-vs`(1) |

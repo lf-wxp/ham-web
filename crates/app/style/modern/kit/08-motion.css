@@ -223,10 +223,11 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
 }
 
 /* 工具页目录的落点提示：从目录跳到某个计算器时，目标面板描边闪一圈蓝色。
-   用 `box-shadow` 而不是 `border`：后者会改变盒尺寸，跳转瞬间整页会抖一下。 */
+   用 `box-shadow` 而不是 `border`：后者会改变盒尺寸，跳转瞬间整页会抖一下。
+   时长取设计板的 320ms（`--md-dur-slow`）；属性在跳转后 900ms 清掉，只负责让动画能再次触发。 */
 @layer components {
   html[data-ui-style="modern"] .md-panel[data-flash="true"] {
-    animation: md-flash 900ms var(--md-ease-out);
+    animation: md-flash var(--md-dur-slow) var(--md-ease-out);
   }
 
   @keyframes md-flash {

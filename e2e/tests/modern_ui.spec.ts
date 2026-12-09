@@ -1189,11 +1189,11 @@ test.describe("手机宽度版式回归", () => {
   test("小工具：计算结果字号不小于输入框的 90%（≤640）", async ({ page }) => {
     await seed(page, "modern");
     await page.goto("/tools");
-    await expect(page.locator(".md-tools-grid .bg-inset").first()).toBeVisible();
+    await expect(page.locator("main .bg-inset").first()).toBeVisible();
     await settleFrames(page);
     const r = await page.evaluate(() => {
-      const result = document.querySelector(".md-tools-grid .bg-inset") as HTMLElement;
-      const input = document.querySelector(".md-tools-grid input.md-input, .md-tools-grid input") as HTMLElement;
+      const result = document.querySelector("main .bg-inset") as HTMLElement;
+      const input = document.querySelector("main input.md-input, main input") as HTMLElement;
       return {
         result: parseFloat(getComputedStyle(result).fontSize),
         input: parseFloat(getComputedStyle(input).fontSize),

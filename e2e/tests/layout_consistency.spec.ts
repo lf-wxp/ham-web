@@ -221,7 +221,7 @@ test("页内菜单在三页是同一种交互：<768 悬浮按钮 + 抽屉，>=7
   }
   await page.goto("/tools");
   await expect(page.locator(".md-drawer-fab"), "工具页在 >=768 应隐藏按钮").toBeHidden();
-  await expect(page.locator(".md-tools-aside"), "工具页的桌面索引卡应接管").toBeVisible();
+  await expect(page.locator("[data-tools-index]"), "工具页的桌面通栏索引应接管").toBeVisible();
 });
 
 // `kit.css` 两套皮肤都会加载：现代风给站点页脚（`body > footer`）的 84px 让位若漏了

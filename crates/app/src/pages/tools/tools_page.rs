@@ -6,80 +6,14 @@ use crate::icons::IconKind;
 use crate::ui::{Directory, DirectoryGroup, DirectorySubItem, MobileNavDrawer};
 use crate::util::{document, scroll_to_element, set_title};
 
-use super::antenna_length::AntennaLength;
-use super::antenna_matcher::AntennaMatcher;
-use super::aprs_codec::AprsCodec;
-use super::attenuator_calculator::AttenuatorCalculator;
-use super::atu_synth::AtuSynth;
-use super::battery_runtime::BatteryRuntime;
-use super::callsign_lookup::CallsignLookup;
-use super::capacitor_code::CapacitorCode;
-use super::carrier_dbc::CarrierDbc;
-use super::cascade_gain::CascadeGain;
-use super::coil_yagi_calculator::CoilYagiCalculator;
-use super::common_mode_choke::CommonModeChoke;
-use super::contest_scorer::ContestScorer;
-use super::cw_bandwidth::CwBandwidth;
-use super::dbm_converter::DbmConverter;
-use super::dbm_dbuv::DbmDbuv;
-use super::decibel_gain::DecibelGain;
-use super::distance_bearing::DistanceBearing;
-use super::doppler_calculator::DopplerCalculator;
-use super::duty_power::DutyPower;
-use super::eirp_calculator::EirpCalculator;
-use super::external_noise::ExternalNoise;
-use super::feedline_loss::FeedlineLoss;
-use super::filter_design::FilterDesign;
-use super::freq_wavelength::FreqWavelength;
-use super::frequency_units::FrequencyUnits;
-use super::fresnel_zone::FresnelZone;
-use super::fspl_calculator::FsplCalculator;
-use super::gain_conversion::GainConversion;
-use super::ground_wave::GroundWave;
-use super::intermod_calculator::IntermodCalculator;
-use super::ip3_cascade::Ip3Cascade;
-use super::lc_resonance::LcResonance;
-use super::link_budget_calculator::LinkBudgetCalculator;
-use super::loading_coil::LoadingCoilTool;
-use super::lora_calculator::LoraCalculator;
-use super::magnetic_loop::MagneticLoopTool;
-use super::mode_encoder::ModeEncoder;
-use super::noise_cascade::NoiseCascade;
-use super::off_grid::OffGrid;
-use super::ohms_law::OhmsLaw;
-use super::oscillator::Oscillator;
-use super::parabolic_dish::ParabolicDish;
-use super::path_profile::PathProfile;
-use super::propagation_estimator::PropagationEstimator;
-use super::radiogram_generator::RadiogramGenerator;
-use super::rain_fade::RainFade;
-use super::reactance::Reactance;
-use super::receiver_sensitivity::ReceiverSensitivity;
-use super::resistor_color_code::ResistorColorCode;
-use super::resistor_parallel::ResistorParallel;
-use super::rf_exposure::RfExposure;
-use super::smd_resistor_code::SmdResistorCode;
-use super::smith_chart::SmithChart;
-use super::soft_tnc::SoftTnc;
-use super::station_link::StationLink;
-use super::stub_match::StubMatch;
-use super::swr_converter::SwrConverter;
-use super::tone_squelch::ToneSquelch;
-use super::tool_body::ToolBody;
+use super::modern::ModernToolsPage;
 use super::tool_mount::ToolMount;
-use super::tool_section::ToolSection;
-use super::toroid_winding::ToroidWinding;
-use super::transformer_calculator::TransformerCalculator;
-use super::trap::TrapTool;
-use super::tx_line::TxLine;
-use super::utc_clock::UtcClock;
-use super::waveguide_calculator::WaveguideCalculator;
-use super::wire_gauge::WireGauge;
+use super::tool_switch::ToolSwitch;
 use crate::i18n::t;
 
 /// 工具目录（锚点 id + 目录标题词条）。标题必须走 i18n：这里存的是**词条 key** 而不是文字，
 /// 否则 en / es 界面会露中文（i18n 检查器扫不到 const 数据）。
-const TOOL_NAV: &[(&str, &str)] = &[
+pub(super) const TOOL_NAV: &[(&str, &str)] = &[
   ("freq-wavelength", "tools.frequency-wavelength"),
   ("dbm-power", "tools.dbm-power"),
   ("decibel-gain", "tools.decibel-gain"),
@@ -113,7 +47,7 @@ const TOOL_NAV: &[(&str, &str)] = &[
   ("rain-fade", "tools.rain-fade"),
   ("duty-power", "tools.duty-power"),
   ("ip3-cascade", "tools.ip3-cascade"),
-  // 与正文章节标题同一条词条：目录里显示成完整标题（如「EIRP 有效辐射功率」）。
+  // 与正文小节标题同一条词条：目录里显示成完整标题（如「EIRP 有效辐射功率」）。
   ("eirp", "tools.eirp-effective-radiated-power"),
   ("link-budget", "tools.link-budget"),
   ("station-link", "tools.station-link"),
@@ -151,7 +85,7 @@ const TOOL_NAV: &[(&str, &str)] = &[
 
 /// 工具复杂度分档：只定版式契约，不排功能高低。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum ToolTier {
+pub(super) enum ToolTier {
   /// 单值 / 双值：1 个结果，≤4 个输入，无表、无图、无选择器。
   A,
   /// 多参数 / 多结果：结果 ≥2、结果表、≥5 个输入，或带选择器 / 多行文本。
@@ -164,9 +98,9 @@ enum ToolTier {
 
 impl ToolTier {
   /// 索引里按这三档分组；C2 不在 `/tools` 内嵌，另见 [`TOOL_WORKBENCHES`]。
-  const GROUPS: [Self; 3] = [Self::A, Self::B, Self::C1];
+  pub(super) const GROUPS: [Self; 3] = [Self::A, Self::B, Self::C1];
 
-  const fn code(self) -> &'static str {
+  pub(super) const fn code(self) -> &'static str {
     match self {
       Self::A => "A",
       Self::B => "B",
@@ -175,12 +109,22 @@ impl ToolTier {
     }
   }
 
-  const fn label_key(self) -> &'static str {
+  pub(super) const fn label_key(self) -> &'static str {
     match self {
       Self::A => "tools.tier-a",
       Self::B => "tools.tier-b",
       Self::C1 => "tools.tier-c1",
       Self::C2 => "tools.tier-c2",
+    }
+  }
+
+  /// 面板头右侧的短标签（设计板 `A 单值 / 双值` 的后半段）。
+  pub(super) const fn short_label_key(self) -> &'static str {
+    match self {
+      Self::A => "tools.tier-a-short",
+      Self::B => "tools.tier-b-short",
+      Self::C1 => "tools.tier-c1-short",
+      Self::C2 => "tools.tier-c2-short",
     }
   }
 }
@@ -189,7 +133,7 @@ impl ToolTier {
 ///
 /// 判定顺序 C2 → C1 → B → A，见 `docs/design/s9-console-data-todo.md` L6。
 /// `/tools` 里没有 C2；C2 只列独立工作台路由。
-const TOOL_TIERS: &[(&str, ToolTier)] = &[
+pub(super) const TOOL_TIERS: &[(&str, ToolTier)] = &[
   ("freq-wavelength", ToolTier::A),
   ("dbm-power", ToolTier::B),
   ("decibel-gain", ToolTier::B),
@@ -260,9 +204,9 @@ const TOOL_TIERS: &[(&str, ToolTier)] = &[
 
 /// 独立工作台（C2）：多面板 / 画布编辑 / 指针拖拽，不做成 `/tools` 内嵌小节。
 /// 只列已确认的路由；新工作台先在这里登记，再由索引链接过去。
-const TOOL_WORKBENCHES: &[&str] = &["/nec", "/smith", "/waveform-lab", "/sdr-waterfall"];
+pub(super) const TOOL_WORKBENCHES: &[&str] = &["/nec", "/smith", "/waveform-lab", "/sdr-waterfall"];
 
-fn tier_of(id: &str) -> Option<ToolTier> {
+pub(super) fn tier_of(id: &str) -> Option<ToolTier> {
   TOOL_TIERS
     .iter()
     .find(|(key, _)| *key == id)
@@ -270,10 +214,10 @@ fn tier_of(id: &str) -> Option<ToolTier> {
 }
 
 /// 滚动到指定工具（让出吸顶页头，见 `util::scroll_to_element`）。
-fn scroll_to(id: &str) {
+pub(super) fn scroll_to(id: &str) {
   if let Some(el) = document().get_element_by_id(id) {
     scroll_to_element(&el);
-    // 落点闪一下：46 个计算器长得一模一样，跳过去之后如果没有任何标记，
+    // 落点闪一下：66 个计算器长得一模一样，跳过去之后如果没有任何标记，
     // 用户会怀疑「到底跳到哪了」。属性只写给现代风的 `.md-panel`，像素页没有这条规则。
     let _ = el.set_attribute("data-flash", "true");
     let target = el.clone();
@@ -288,7 +232,7 @@ fn scroll_to(id: &str) {
 
 /// 点目录跳到某个计算器：还有没挂上的就先全部挂上，下一帧按真实高度再滚
 /// （否则落点按占位高度算，挂完之后目标已经被挤到别处）。
-fn jump_to(mount: ToolMount, id: &'static str) {
+pub(super) fn jump_to(mount: ToolMount, id: &'static str) {
   if mount.all_mounted() {
     scroll_to(id);
     return;
@@ -303,7 +247,12 @@ pub fn ToolsPage() -> impl IntoView {
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();
   // 计算器主体分批挂载（见 `tool_mount`）：首屏先出，其余每帧放行一批。
-  let mount = ToolMount::provide(TOOL_NAV);
+  // 现代风按分组铺开，先挂屏幕上先出现的；像素风仍是 `TOOL_NAV` 的平铺顺序。
+  let mount = ToolMount::provide(if crate::kit::is_modern_at_mount() {
+    super::tool_groups::PAGE_ORDER.as_slice()
+  } else {
+    TOOL_NAV
+  });
   mount.start();
   // 移动端工具导航抽屉的开关：选中工具后要主动收起。
   let nav_open = RwSignal::new(false);
@@ -330,7 +279,12 @@ pub fn ToolsPage() -> impl IntoView {
       request_animation_frame(move || scroll_to(&id));
     }
   });
-  // 工具导航列表（桌面侧栏与移动端抽屉共用）：按档位分组的目录行，外面套 `Directory`。
+
+  if crate::kit::is_modern_at_mount() {
+    return view! { <ModernToolsPage mount=mount /> }.into_any();
+  }
+
+  // 工具导航列表（像素风的移动端抽屉）：按档位分组的目录行，外面套 `Directory`。
   let tool_nav_items = move || {
     let tier_groups = ToolTier::GROUPS
       .into_iter()
@@ -385,231 +339,17 @@ pub fn ToolsPage() -> impl IntoView {
       </DirectoryGroup>
     }
   };
-  // 计算器块：外壳与内容不变，只把外层容器抽出来，供两套视图共用。
+  // 像素风：按 `TOOL_NAV` 顺序平铺，每个小节的外壳与主体分两段（见 `ToolSection`）。
   let sections = move || {
-    // Smith 圆图这一节是手写外壳（多一行去 `/smith` 的链接），主体同样分批挂载。
-    let smith_ready = mount.ready("smith");
     view! {
       <div class="space-y-6">
-            <ToolSection id="freq-wavelength" title="tools.frequency-wavelength" description="tools.300-f-mhz-approximate"><FreqWavelength /></ToolSection>
-
-            <ToolSection id="dbm-power" title="tools.dbm-power" description="tools.0-dbm-1-mw"><DbmConverter /></ToolSection>
-
-            <ToolSection id="decibel-gain" title="tools.decibel-gain" description="tools.power-ratio-db-10"><DecibelGain /></ToolSection>
-
-            <ToolSection id="dbc" title="tools.carrier-relative-dbc" description="tools.dbc-description"><CarrierDbc /></ToolSection>
-
-            <ToolSection id="ohms-law" title="tools.ohm-s-law-power" description="tools.u-i-r-p"><OhmsLaw /></ToolSection>
-
-            <ToolSection id="cw-bandwidth" title="tools.cw-required-bandwidth" description="tools.bn-b-k-b"><CwBandwidth /></ToolSection>
-
-            <ToolSection id="lc-resonance" title="tools.lc-resonant-frequency" description="tools.f-1-2-lc"><LcResonance /></ToolSection>
-
-            <ToolSection id="reactance" title="tools.capacitive-inductive-reactance" description="tools.xc-1-2-fc"><Reactance /></ToolSection>
-
-            <ToolSection id="antenna-length" title="tools.antenna-length" description="tools.half-wave-dipole-l"><AntennaLength /></ToolSection>
-
-            <ToolSection id="antenna-matcher" title="tools.antenna-matching-network" description="tools.an-l-network-matches"><AntennaMatcher /></ToolSection>
-
-            <section
-              id="smith"
-              class=crate::kit::card_class_with("scroll-mt-24")
-              aria-busy=move || (!smith_ready.get()).then_some("true")
-            >
-              <h2 class=crate::kit::card_title_class()>{move || t("tools.smith-chart")}</h2>
-              <p class="px-4 pt-3 text-xs text-muted-foreground">{move || t("tools.enter-a-complex-impedance")}</p>
-              <div class="p-4"><ToolBody ready=smith_ready><SmithChart /></ToolBody></div>
-              <p class="px-4 pb-4 text-xs text-muted-foreground">
-                {move || t("tools.for-drag-to-position")}
-                <a href="/smith" class="ml-1 text-primary">
-                  {move || t("tools.smith-chart-and-matching")}
-                </a>
-              </p>
-            </section>
-
-            <ToolSection id="swr" title="tools.swr-reflection-coefficient" description="tools.swr-1-1-return"><SwrConverter /></ToolSection>
-
-            <ToolSection id="cascade-gain" title="tools.cascaded-gain" description="tools.stage-gains-in-db"><CascadeGain /></ToolSection>
-
-            <ToolSection id="resistor" title="tools.resistors-in-series-parallel" description="tools.series-r-r-parallel"><ResistorParallel /></ToolSection>
-
-            <ToolSection id="freq-units" title="tools.frequency-unit-conversion" description="tools.1-mhz-1000-khz"><FrequencyUnits /></ToolSection>
-
-            <ToolSection id="battery" title="tools.battery-runtime-estimate" description="tools.runtime-hours-capacity-mah"><BatteryRuntime /></ToolSection>
-
-            <ToolSection id="off-grid" title="tools.offgrid" description="tools.offgrid-description"><OffGrid /></ToolSection>
-
-            <ToolSection id="dbm-dbuv" title="tools.dbm-db-v" description="tools.at-50-db-v"><DbmDbuv /></ToolSection>
-
-            <ToolSection id="feedline-loss" title="tools.feedline-loss" description="tools.total-loss-loss-per"><FeedlineLoss /></ToolSection>
-
-            <ToolSection id="filter-design" title="tools.filter-design" description="tools.l-c-component-values"><FilterDesign /></ToolSection>
-
-            <ToolSection id="callsign-lookup" title="tools.callsign-lookup" description="tools.identifies-the-dxcc-entity"><CallsignLookup /></ToolSection>
-
-            <ToolSection id="distance-bearing" title="tools.distance-bearing" description="tools.enter-two-maidenhead-grids"><DistanceBearing /></ToolSection>
-
-            <ToolSection id="propagation-muf" title="tools.propagation-muf" description="tools.estimates-fof2-single-hop"><PropagationEstimator /></ToolSection>
-
-            <ToolSection id="doppler" title="tools.satellite-doppler" description="tools.estimates-the-doppler-shift"><DopplerCalculator /></ToolSection>
-
-            <ToolSection id="fspl" title="tools.free-space-path-loss" description="tools.computes-the-free-space"><FsplCalculator /></ToolSection>
-
-            <ToolSection id="fresnel-zone" title="tools.fresnel-zone-and-line-of-sight" description="tools.fresnel-zone-description"><FresnelZone /></ToolSection>
-
-            <ToolSection id="path-profile" title="tools.path-profile" description="tools.path-profile-description"><PathProfile /></ToolSection>
-
-            <ToolSection id="intermod" title="tools.intermod-harmonics-image" description="tools.intermod-description"><IntermodCalculator /></ToolSection>
-
-            <ToolSection id="parabolic-dish" title="tools.parabolic-dish" description="tools.parabolic-dish-description"><ParabolicDish /></ToolSection>
-
-            <ToolSection id="waveguide" title="tools.waveguide" description="tools.waveguide-description"><WaveguideCalculator /></ToolSection>
-
-            <ToolSection id="rain-fade" title="tools.rain-fade" description="tools.rain-fade-description"><RainFade /></ToolSection>
-
-            <ToolSection id="duty-power" title="tools.duty-power" description="tools.duty-power-description"><DutyPower /></ToolSection>
-
-            <ToolSection id="ip3-cascade" title="tools.ip3-cascade" description="tools.ip3-cascade-description"><Ip3Cascade /></ToolSection>
-
-            <ToolSection id="eirp" title="tools.eirp-effective-radiated-power" description="tools.transmit-power-antenna-gain"><EirpCalculator /></ToolSection>
-
-            <ToolSection id="link-budget" title="tools.link-budget" description="tools.eirp-path-loss-receive"><LinkBudgetCalculator /></ToolSection>
-
-            <ToolSection id="station-link" title="tools.station-link" description="tools.station-link-description"><StationLink /></ToolSection>
-
-            <ToolSection id="external-noise" title="tools.external-noise" description="tools.external-noise-description"><ExternalNoise /></ToolSection>
-
-            <ToolSection id="ground-wave" title="tools.ground-wave" description="tools.ground-wave-description"><GroundWave /></ToolSection>
-
-            <ToolSection id="lora" title="tools.lora" description="tools.lora-description"><LoraCalculator /></ToolSection>
-
-            <ToolSection id="radiogram" title="tools.radiogram" description="tools.radiogram-description"><RadiogramGenerator /></ToolSection>
-
-            <ToolSection id="receiver-sensitivity" title="tools.receiver-sensitivity" description="tools.estimates-sensitivity-from-the"><ReceiverSensitivity /></ToolSection>
-
-            <ToolSection id="noise-cascade" title="tools.noise-figure-cascade" description="tools.friis-formula-computes-the"><NoiseCascade /></ToolSection>
-
-            <ToolSection id="gain-conversion" title="tools.antenna-gain-conversion" description="tools.quick-dbi-dbd-conversion"><GainConversion /></ToolSection>
-
-            <ToolSection id="resistor-code" title="tools.resistor-colour-code" description="tools.4-band-resistor-first"><ResistorColorCode /></ToolSection>
-
-            <ToolSection id="smd-resistor" title="tools.smd-resistor-code" description="tools.smd-resistor-code-description"><SmdResistorCode /></ToolSection>
-
-            <ToolSection id="capacitor-code" title="tools.capacitor-code" description="tools.capacitor-code-description"><CapacitorCode /></ToolSection>
-
-            <ToolSection id="contest-scorer" title="tools.contest-scoring" description="tools.quick-score-estimates-for"><ContestScorer /></ToolSection>
-
-            <ToolSection id="coil-yagi" title="tools.coil-yagi-calculator" description="tools.air-core-coil-inductance"><CoilYagiCalculator /></ToolSection>
-
-            <ToolSection id="attenuator" title="tools.attenuator" description="tools.attenuator-description"><AttenuatorCalculator /></ToolSection>
-
-            <ToolSection id="transformer" title="tools.transformer-impedance" description="tools.compute-transformer-turns-ratio"><TransformerCalculator /></ToolSection>
-
-            <ToolSection id="utc-clock" title="tools.utc-time-heading" description="tools.live-utc-zulu-clock"><UtcClock /></ToolSection>
-
-            <ToolSection id="tx-line" title="tools.transmission-line-impedance" description="tools.characteristic-impedance-of-coax"><TxLine /></ToolSection>
-
-            <ToolSection id="stub-match" title="tools.stub-match" description="tools.stub-match-description"><StubMatch /></ToolSection>
-
-            <ToolSection id="atu-synth" title="tools.atu-synth" description="tools.atu-synth-description"><AtuSynth /></ToolSection>
-
-            <ToolSection id="toroid-winding" title="tools.toroid-winding" description="tools.toroid-winding-description"><ToroidWinding /></ToolSection>
-
-            <ToolSection id="common-mode-choke" title="tools.common-mode-choke" description="tools.common-mode-choke-description"><CommonModeChoke /></ToolSection>
-
-            <ToolSection id="magnetic-loop" title="tools.magloop" description="tools.magloop-description"><MagneticLoopTool /></ToolSection>
-
-            <ToolSection id="loading-coil" title="tools.loading-coil" description="tools.loading-coil-description"><LoadingCoilTool /></ToolSection>
-
-            <ToolSection id="trap" title="tools.trap" description="tools.trap-description"><TrapTool /></ToolSection>
-
-            <ToolSection id="wire-gauge" title="tools.wire-gauge-and-voltage" description="tools.estimate-dc-supply-wire"><WireGauge /></ToolSection>
-
-            <ToolSection id="oscillator" title="tools.crystal-oscillator" description="tools.crystal-frequency-pulling-load"><Oscillator /></ToolSection>
-
-            <ToolSection id="rf-exposure" title="tools.rf-exposure-evaluation" description="tools.estimate-power-density-and"><RfExposure /></ToolSection>
-
-            <ToolSection id="tone-squelch" title="tools.tone-squelch-and-repeater" description="tools.repeater-offset-calculation-plus"><ToneSquelch /></ToolSection>
-
-            <ToolSection id="aprs-codec" title="tools.aprs-codec" description="tools.encode-and-decode-uncompressed"><AprsCodec /></ToolSection>
-
-            <ToolSection id="soft-tnc" title="tools.soft-tnc" description="tools.soft-tnc-description"><SoftTnc /></ToolSection>
-
-            <ToolSection id="mode-encoder" title="tools.digital-mode-encoding" description="tools.text-to-morse-cw"><ModeEncoder /></ToolSection>
+        {TOOL_NAV
+          .iter()
+          .map(|&(id, _)| view! { <ToolSwitch id=id /> })
+          .collect_view()}
       </div>
     }
   };
-  // 现代风：文章页头 + 窄屏吸顶目录条 + 桌面固定索引 + 计算器面板。
-  if crate::kit::is_modern_at_mount() {
-    // 目录落点：滚到哪个计算器，目录里就亮哪一条。46 个块全是长面板，
-    // 没有落点提示时用户永远不知道自己读到第几个。
-    let spy =
-      crate::kit_modern::motion::use_scroll_spy(TOOL_NAV.iter().map(|&(id, _)| id).collect());
-    // 索引卡自己是滚动容器（60 条比一屏高）：高亮换到屏外那一条时，卡片要跟着滚过去。
-    let index_ref = NodeRef::<leptos::html::Div>::new();
-    Effect::new(move |_| {
-      let _ = spy.get();
-      let Some(nav) = index_ref.get() else { return };
-      // 等本轮 `data-spy` 属性写完再量位置。
-      request_animation_frame(move || crate::kit_modern::motion::reveal_spy_in(&nav));
-    });
-    // 桌面索引卡与窄屏抽屉是同一份目录：`close_on_pick` 只决定点完后要不要收起抽屉。
-    // 当前项跟着滚动高亮走（`aria-current`）—— 46 个块滚到第 30 个时，抽屉打开就该看见第 30 条。
-    let modern_nav = move |close_on_pick: bool| {
-      TOOL_NAV
-        .iter()
-        .map(|&(id, key)| {
-          view! {
-            <DirectorySubItem
-              label=Signal::derive(move || crate::data::core_text_tracked(key))
-              active=Signal::derive(move || spy.get() == Some(id))
-              on_click=Callback::new(move |_| {
-                jump_to(mount, id);
-                if close_on_pick {
-                  nav_open.set(false);
-                }
-              })
-            />
-          }
-        })
-        .collect_view()
-    };
-
-    return view! {
-      <div class="md-root">
-        <div class="md-page">
-          <crate::kit_modern::ModernPageHead
-            title=Signal::derive(move || t("shell.calculators"))
-            subtitle=Signal::derive(move || t("tools.frequency-wavelength-power-gain"))
-          />
-
-          // 窄屏：目录收进右下角悬浮按钮的抽屉（>=768 按钮隐藏，由左侧索引卡接管）。
-          <crate::kit_modern::ModernMenuDrawer
-            open=nav_open
-            title=Signal::derive(move || t("tools.tool-catalogue"))
-            button_label=Signal::derive(move || t("tools.tool-catalogue"))
-          >
-            <Directory bare=true aria_label=Signal::derive(move || t("tools.tool-catalogue"))>
-              {modern_nav(true)}
-            </Directory>
-          </crate::kit_modern::ModernMenuDrawer>
-
-          <div class="md-tools-grid">
-            <aside class="md-tools-aside">
-              <div node_ref=index_ref class="md-panel md-tools-index">
-                <p class="md-group-title">{move || t("tools.tool-navigation")}</p>
-                <Directory bare=true aria_label=Signal::derive(move || t("tools.tool-catalogue"))>
-                  {modern_nav(false)}
-                </Directory>
-              </div>
-            </aside>
-            <div class="min-w-0">{sections()}</div>
-          </div>
-        </div>
-      </div>
-    }
-    .into_any();
-  }
 
   view! {
     <div class="min-h-svh animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">

@@ -1034,7 +1034,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-dock :focus-visible,
   .md-bubble :focus-visible,
   .md-toast :focus-visible,
-  .md-bar :focus-visible {
+  .md-bar :focus-visible,
+  .md-scroll-top :focus-visible {
     outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
     /* 不写 border-radius：`.md-icon-btn` 是 10px，写死 4px 会让按钮一聚焦就「变方」。

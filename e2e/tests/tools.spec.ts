@@ -1440,3 +1440,167 @@ test("工具目录按 A/B/C1 分档并显示档位徽标", async ({ page }) => {
   const profile = nav.getByRole("button", { name: /路径剖面/ });
   await expect(profile).toContainText("C1");
 });
+
+test("现代风小工具：桌面无左栏，通栏索引表按五组过滤，窄屏回到悬浮目录", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.goto("/tools");
+  const index = page.locator("[data-tools-index]");
+  await expect(index).toBeVisible();
+
+  // 设计板桌面端没有左侧固定导航：索引是页头下方的一张通栏面板，与计算器小节同左同宽。
+  // （不要断言某个已删除的类名数量为 0 —— 那种断言永远为真。）
+  const first = page.locator("[data-tools-page] section.md-panel[id]").first();
+  const indexBox = (await index.boundingBox())!;
+  const firstBox = (await first.boundingBox())!;
+  expect(Math.abs(indexBox.x - firstBox.x), "索引面板与计算器小节左缘应对齐（没有左栏）").toBeLessThan(2);
+  expect(Math.abs(indexBox.width - firstBox.width), "索引面板与计算器小节应同宽").toBeLessThan(2);
+
+  // 页头两个读数：计算器总数从页面里的小节数现算，不在用例里写死；独立工具路由数只验格式。
+  const sections = page.locator("[data-tools-page] section.md-panel[id]");
+  const total = await sections.count();
+  expect(total, "计算器小节应一次性全部在场").toBeGreaterThan(50);
+  await expect(page.locator("[data-page-head]").getByText(`${total} 项计算器`)).toBeVisible();
+  await expect(page.locator("[data-page-head]").getByText(/^\d+ 条独立工具路由$/)).toBeVisible();
+
+  // 五组对照表：每行的组名、代表工具都来自真实清单；各组项数之和 = 计算器总数。
+  const table = index.getByRole("table", { name: "工具索引" });
+  const groups = ["频率 / 波长", "电路 / 测量", "天线 / 馈线", "传播与链路", "参考与表"];
+  await expect(table.getByRole("row")).toHaveCount(groups.length + 1);
+  for (const name of groups) {
+    await expect(table.getByRole("row", { name: new RegExp(name) })).toHaveCount(1);
+  }
+  const counts = (await table.locator("tbody tr td:last-child").allTextContents()).map(Number);
+  expect(counts.reduce((a, b) => a + b, 0), "各组项数之和应等于计算器总数").toBe(total);
+  await expect(table.getByText("频率 ↔ 波长")).toBeVisible();
+
+  // 全部工具默认展开：逐项入口数 = 计算器总数，可收起 / 再展开；收起时 aria-controls 的目标仍在 DOM 里。
+  const all = page.locator("#tools-all-list");
+  await expect(all.locator("button")).toHaveCount(total);
+  const toggle = index.getByRole("button", { name: "收起全部工具" });
+  await expect(toggle).toHaveAttribute("aria-controls", "tools-all-list");
+  await toggle.click();
+  await expect(all).toBeHidden();
+  await expect(all, "收起后目标元素仍应在 DOM 里，aria-controls 才不悬空").toHaveCount(1);
+  await index.getByRole("button", { name: "展开全部工具" }).click();
+  await expect(all).toBeVisible();
+
+  // 从全部工具里直接跳到最后一个工具（数字模式编码）。
+  await all.getByRole("button", { name: /数字模式编码/ }).click();
+  await expect
+    .poll(() =>
+      page.locator("section#mode-encoder").evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(240);
+
+  // 按名称过滤（输入有防抖，断言自带重试）：只剩命中工具所在的组，代表工具一列改成命中项。
+  const search = index.getByRole("searchbox", { name: "过滤工具" });
+  await search.fill("史密斯");
+  await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(table.getByRole("row", { name: /天线 \/ 馈线/ })).toContainText("史密斯圆图");
+  await expect(table.getByRole("row", { name: /频率 \/ 波长/ })).toHaveCount(0);
+  // 全部工具列表同步只剩命中的行。
+  await expect(all.locator("button")).not.toHaveCount(total);
+
+  // 清空后按分组胶囊筛选：只留该组；点组名跳到该组第一个计算器（电路组是 dBm 换算）。
+  await search.fill("");
+  await index.getByRole("radio", { name: /电路 \/ 测量/ }).click();
+  await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(table.getByRole("row", { name: /频率 \/ 波长/ })).toHaveCount(0);
+  await index.getByRole("button", { name: /电路 \/ 测量/ }).click();
+  await expect
+    .poll(() =>
+      page.locator("section#dbm-power").evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(240);
+
+  // 窄屏：通栏索引不挂载，右下角悬浮目录接管；抽屉里仍能逐项选择。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tools");
+  await expect(index).toHaveCount(0);
+  const fab = page.locator(".md-drawer-fab");
+  await expect(fab).toBeVisible();
+  await fab.click();
+  const sheet = page.locator(".md-sheet-panel");
+  await expect(sheet.locator(".md-dir button").first()).toBeVisible();
+  await expect(sheet.getByRole("button", { name: /频率 ↔ 波长/ })).toBeVisible();
+});
+
+test("现代风小工具：点索引表的组名后焦点仍在该按钮上（滚动高亮不重建表格）", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.goto("/tools");
+  const index = page.locator("[data-tools-index]");
+  const table = index.getByRole("table", { name: "工具索引" });
+  await expect(table.getByRole("row")).toHaveCount(6);
+
+  const target = index.getByRole("button", { name: /传播与链路/ });
+  // 在表格行上打个标记：行若被重建，标记会随旧节点一起消失。
+  await target.evaluate((el) => {
+    (el.closest("tr") as HTMLElement).dataset.keep = "yes";
+  });
+  await target.click();
+  await expect
+    .poll(() => page.evaluate(() => Math.round(window.scrollY)), "应当滚到了该组的第一个计算器")
+    .toBeGreaterThan(300);
+  // 滚动高亮落在新的一组之后：同一个按钮仍持有焦点，行还是原来那一行，只是选中态变了。
+  const row = table.locator('tr[data-keep="yes"]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute("data-selected", "true");
+  await expect(target).toBeFocused();
+});
+
+test("现代风小工具：滚过阈值出现返回顶部按钮，点它回到页首、焦点回到标题且不压住目录按钮", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.goto("/tools");
+  const top = page.locator(".md-scroll-top");
+  await expect(top).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await expect(top).toBeVisible();
+
+  // 窄屏：返回顶部按钮在左下、目录按钮在右下，两颗固定按钮不能叠在一起。
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await expect(top).toBeVisible();
+  const st = (await top.boundingBox())!;
+  const fab = (await page.locator(".md-drawer-fab").boundingBox())!;
+  const overlap = st.x < fab.x + fab.width && fab.x < st.x + st.width && st.y < fab.y + fab.height && fab.y < st.y + st.height;
+  expect(overlap, "返回顶部按钮压住了目录按钮").toBe(false);
+
+  await top.getByRole("button", { name: "返回顶部" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+  await expect(top).toBeHidden();
+  // 按钮隐藏后焦点不能掉到 body：交给页面主标题，键盘用户从头开始读。
+  await expect(page.locator("[data-page-head] h1")).toBeFocused();
+});
+
+test("现代风小工具：返回顶部按钮持焦点时被键盘滚掉，焦点同样交给页面标题", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.goto("/tools");
+  const top = page.locator(".md-scroll-top");
+  const button = top.getByRole("button", { name: "返回顶部" });
+
+  // 滚过阈值后把焦点放到按钮上（键盘用户 Tab 到它），再按 Home 滚回页首：
+  // 按钮会随滚动隐藏，焦点不能跟着掉到 body。
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await expect(top).toBeVisible();
+  await button.focus();
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+  await expect(top).toBeHidden();
+  await expect(page.locator("[data-page-head] h1")).toBeFocused();
+});
