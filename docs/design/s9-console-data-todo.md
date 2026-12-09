@@ -71,7 +71,7 @@ P0 与 P1 可以同一个 PR，也可以拆两个；P2 / P3 各自独立 PR。**
 | [x] | P1-1 | `/battle`（`pg_battle`） | 战斗舞台、回合、结算 | 题库、`rpg-stars`、`rpg-bestiary`、`ExplanationIndex` | C11 |
 | [x] | P1-2 | `/bestiary`（`pg_bestiary`） | 图鉴读数、专题筛选、档案行、空态 / 完成态 | `mistake-book` + `rpg-bestiary` | C11 |
 | [x] | P1-3 | `/radio-law`（`pg_radio_law`） | 章节、条款、条款 ↔ 题目、依据与核对 | `core::radio_law` + `provenance` | C5 / A10 |
-| [x] | P1-4 | `/q-code`（`pg_q_code`） | Q 简语对照、字母索引 | `data/glossary`；`core::reference` | C6 / A12 |
+| [x] | P1-4 | `/q-code`（`pg_q_code`） | 查询条、三组词条（Q 简语 / 通联缩语 / 通联用语）、两组测验 | `data/glossary/slang.json`（187 条，常用 59） | C6 / A12 |
 | [x] | P1-5 | `/rst`（`pg_rst`） | R/S/T 三段、试听入口 | `core::rst` | C6 / A9 |
 | [x] | P1-6 | `/phonetic`（`pg_phonetic`） | 字母解释法、朗读 | `core::phonetic` | C6 / A12 |
 | [x] | P1-7 | `/bandplan`（`pg_bandplan`） | 频段划分表 | `core::bandplan` / `bands` | C7 |
@@ -150,3 +150,4 @@ P0 与 P1 可以同一个 PR，也可以拆两个；P2 / P3 各自独立 PR。**
 | 2026-11-28 | L6 | L6 | 工作区 | 66 个工具分档：A 34 / B 30 / C1 2；C2 四个独立工作台；目录按档分组并显示徽标；单测校验不重不漏、C2 路径在注册表；tools e2e 45/45 |
 | 2026-12-04 | P1 | — | 工作区 | `/bookmarks` 由路由骨架提升为页面级板：按产品收藏页补出分组筛选 / 移出收藏 / 笔记 / 加载更多与数据契约面板；覆盖口径改为 42+144（页面级 42 = 28 主路径 + 14 提升）；§9 自检脚本通过 |
 | 2026-12-07 | — | — | 工作区 | `quest`（`/map`）按原页面重写：站点改为 `TOP_CATEGORIES` 的 10 个真实分类，补「下一站组卷 / 信号格规则 / 关卡状态 / 路线提示 / 6 种状态」；读数同屏标「示意样本」，契约仍为题库 + `rpg-stars`；站点改为可聚焦按钮（未解锁 `disabled`）并进 `/battle` 板；360px 预览无横向溢出，`node --check` 全量通过 |
+| 2026-12-09 | P1 | P1-4 | 工作区 | `/q-code` 页面板按真实功能重画：查询条（搜索 / 常用与全部 / 当前匹配 / 组跳转）、三组行式词典、两组练习、数据契约与状态矩阵；删除旧板的 20 条 Q 码表、A–F 字母索引与试听；新增 `/q-code` 数据契约覆盖；360px 预览无横向溢出 |

@@ -350,6 +350,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     items: ['错题条目', '专题计数', '到期状态', '已消除计数'],
     note: '图鉴条目来自错题本；rpg-bestiary 只存已消除 key，不能还原题目快照。',
   },
+  '/q-code': {
+    source: '/data/glossary/*.json（本页只取 slang.json 的「用语」分类）',
+    availability: '静态数据 · 本地可得',
+    empty: '无命中时三组各自保持空态；不预置词条',
+    items: ['187 条词条（常用 59）', '三组计数', '常用 / 全部', '两组随机测验'],
+    note: '词条来自 data/glossary/slang.json；页面不提供朗读、收藏或详情层，训练成绩不落盘。',
+  },
   '/sdr-map': {
     source: 'SDR_SITES · SDR_DIRECTORIES · SDR_MAP_TIPS 静态表',
     availability: '静态数据 · 无在线状态',
