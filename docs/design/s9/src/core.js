@@ -343,6 +343,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     items: ['题卡', '错题 / 收藏', '打印结果'],
     note: '打印内容由题库与本地集合生成，不预写条数。',
   },
+  '/bestiary': {
+    source: 'mistake-book（错题条目）· rpg-bestiary（已消除 key 集合）',
+    availability: '本地数据 · 无需联网',
+    empty: '空图鉴（从未遇到）与全部消除（活跃 0、已消除 > 0）分开呈现',
+    items: ['错题条目', '专题计数', '到期状态', '已消除计数'],
+    note: '图鉴条目来自错题本；rpg-bestiary 只存已消除 key，不能还原题目快照。',
+  },
   '/sdr-map': {
     source: 'SDR_SITES · SDR_DIRECTORIES · SDR_MAP_TIPS 静态表',
     availability: '静态数据 · 无在线状态',

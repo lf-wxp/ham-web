@@ -69,7 +69,7 @@ P0 与 P1 可以同一个 PR，也可以拆两个；P2 / P3 各自独立 PR。**
 | 状态 | ID | 目标页（板） | 要补的模块 | 数据来源 | 依据 |
 | --- | --- | --- | --- | --- | --- |
 | [x] | P1-1 | `/battle`（`pg_battle`） | 战斗舞台、回合、结算 | 题库、`rpg-stars`、`rpg-bestiary`、`ExplanationIndex` | C11 |
-| [x] | P1-2 | `/bestiary`（`pg_bestiary`） | 干扰图鉴网格、已消除 / 未解锁 | `rpg-bestiary` | C11 |
+| [x] | P1-2 | `/bestiary`（`pg_bestiary`） | 图鉴读数、专题筛选、档案行、空态 / 完成态 | `mistake-book` + `rpg-bestiary` | C11 |
 | [x] | P1-3 | `/radio-law`（`pg_radio_law`） | 章节、条款、条款 ↔ 题目、依据与核对 | `core::radio_law` + `provenance` | C5 / A10 |
 | [x] | P1-4 | `/q-code`（`pg_q_code`） | Q 简语对照、字母索引 | `data/glossary`；`core::reference` | C6 / A12 |
 | [x] | P1-5 | `/rst`（`pg_rst`） | R/S/T 三段、试听入口 | `core::rst` | C6 / A9 |

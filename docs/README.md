@@ -111,6 +111,7 @@
 | [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的装配入口（198 张板：41 页面级 + 145 路由骨架 + 12 规格 / 组件板），每板按数据支持契约展示「数据契约 / DATA CONTRACT」面板；样式与逻辑已拆到 `docs/design/s9/`（16 CSS + 325 JS，341 个物理文件，119 个组件一文件一件） | 看效果 / 对照取值 / 核对数据来源与空态 |
 | [`design/s9-console-ui-prompts.md`](design/s9-console-ui-prompts.md) | 生图提示词交付稿：只表达视觉意图，取值以设计板为准 | 用图像模型出稿 |
 | [`design/s9-nec-page-redesign.md`](design/s9-nec-page-redesign.md) | **天线矩量法求解页重设计方案**：S9 工作台版式、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异；已并入 `s9-console-design.html#/nec` 页面板 | 评审 `/nec` 重设计 / 按方案落地 |
+| [`design/s9-bestiary-page-redesign.md`](design/s9-bestiary-page-redesign.md) | **干扰图鉴页重设计方案**：S9 双栏档案台、专题筛选行与档案列表、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异与数据边界；已并入 `s9-console-design.html#/pg_bestiary` 页面板，产品页面仍未改 | 评审 `/bestiary` 重设计 / 按方案落地 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。
 
