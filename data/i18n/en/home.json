@@ -133,5 +133,18 @@
   "home.knowledge-spectrum-panel": "Knowledge spectrum / 10 topics",
   "home.onair-panel": "On air today / three tasks",
   "home.record-panel": "Learning record / last 28 days",
-  "home.a-b-c-question": "A/B/C question banks · practice · mock exams"
+  "home.a-b-c-question": "A/B/C question banks · practice · mock exams",
+  "home.propagation-lab": "Propagation",
+  "home.propagation-period": "Ionosphere",
+  "home.prop-mode-ground": "Ground wave",
+  "home.prop-mode-sky": "Sky wave",
+  "home.prop-mode-space": "Space wave",
+  "home.prop-frequency": "Frequency",
+  "home.prop-power": "Power",
+  "home.prop-height": "Height",
+  "home.prop-coverage": "Indicative coverage",
+  "home.prop-loss": "Path loss at reference",
+  "home.prop-disclaimer": "Illustrative values for comparing the three propagation modes; the loss is free-space loss at the distance shown, not a link budget or a propagation forecast.",
+  "home.prop-quality": "Quality",
+  "home.prop-scene-label": "Radio propagation: {} · {}, indicative coverage {}"
 }

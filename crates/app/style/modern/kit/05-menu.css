@@ -145,62 +145,6 @@
 }
 
 @layer components {
-  /* 卫星：缓慢上下漂浮，像在轨道上飘。 */
-  .md-sat {
-    animation: md-sat-float 7s var(--md-ease) infinite alternate;
-  }
-
-  @keyframes md-sat-float {
-    from {
-      transform: translateY(-3px);
-    }
-    to {
-      transform: translateY(3px);
-    }
-  }
-
-  /* EME 链路：虚线朝月球方向流动，回波更慢、更淡。 */
-  .md-eme {
-    stroke-dasharray: 5 9;
-    animation: md-eme-travel 5s linear infinite;
-  }
-
-  .md-eme-back {
-    animation-duration: 7s;
-    animation-direction: reverse;
-  }
-
-  @keyframes md-eme-travel {
-    to {
-      stroke-dashoffset: -140;
-    }
-  }
-
-  .md-moon-disc {
-    animation: md-moon-pulse 9s var(--md-ease) infinite alternate;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  @keyframes md-moon-pulse {
-    from {
-      opacity: 0.75;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .md-sat,
-    .md-eme,
-    .md-moon-disc {
-      animation: none;
-    }
-  }
-}
-
-@layer components {
   /* 全站目录的一条入口：路由 + 页面名（图标已随本次设计板对齐移除）。 */
 
   /* 触屏：一行只有 32px 上下，点不准。与 `.md-dir-item` 同一个 44px 下限，鼠标环境版式不变。 */
@@ -256,11 +200,6 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
   opacity: 0.3;
 }
 
-html[data-ui-style="modern"]:not(.dark) .md-hero-art svg path,
-html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle,
-html[data-ui-style="modern"]:not(.dark) .md-hero-art svg rect {
-  stroke-width: 1.6;
-}
 
 @layer components {
   /* 桌面「更多」：锚在顶栏下方的宽目录面板（设计板 `.s9-frame-more-panel`）。 */

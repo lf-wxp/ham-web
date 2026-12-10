@@ -150,7 +150,7 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg {
 
 /* 塔顶那团「电离层辉光」是插画里最大的一块柔光。深色下它是夜航光源，
    浅色下只剩一片紫雾 —— 压到三成，塔与电波线成为主体。 */
-html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-moon)"] {
+html[data-ui-style="modern"]:not(.dark) .md-lab-halo {
   opacity: 0.3;
 }
 
@@ -173,7 +173,7 @@ html[data-ui-style="modern"]:not(.dark) .md-hero-art svg circle[fill="url(#md-mo
   .md-spectrum {
     display: block;
     position: relative;
-    /* 抬到装饰性 `.md-wave` 之上：那条虚线穿过柱子会把「读数」和「底纹」搅在一起。
+    /* 抬到页面底纹之上：那条虚线穿过柱子会把「读数」和「底纹」搅在一起。
        画布本身透明，所以只挡住柱子的那几像素，虚线在缝隙里照样看得到。 */
     z-index: 1;
     width: 100%;

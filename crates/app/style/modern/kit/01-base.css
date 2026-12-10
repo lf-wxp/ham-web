@@ -598,29 +598,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     color: var(--md-fg-muted);
   }
 
-  /* 首屏底部的电波曲线：渐变描边、两端淡出，缓慢横向漂移。 */
-  .md-wave {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: -1px;
-    width: 100%;
-    height: 96px;
-    pointer-events: none;
-    opacity: 0.9;
-  }
-
-  .md-wave path {
-    stroke-dasharray: 14 10;
-    animation: md-current 9s linear infinite;
-  }
-
+  /* `md-current` 只留给 `/ui-spec` 的「动效」演示（`MD_MOTION_DEMOS` 按动画名引用它）；
+     首页那条装饰性电波（`.md-wave`）已随主视觉改成传播模拟而移除。 */
   @keyframes md-current {
     to {
       stroke-dashoffset: -240;
     }
   }
 
-  /* ---------- 首屏主视觉：发射塔 + 同心电波 ---------- */
+  /* ---------- 首屏主视觉：传播模拟的底盘 ---------- */
   .md-hero-art {
     position: relative;
     display: grid;
@@ -638,37 +624,23 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     overflow: visible;
   }
 
-  /* 同心电波：三圈错峰扩散，纯装饰。 */
-  .md-ring-wave {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: md-ring-out 4.2s var(--md-ease-out) infinite;
-  }
-
-  .md-ring-wave:nth-of-type(2) {
-    animation-delay: 1.4s;
-  }
-
-  .md-ring-wave:nth-of-type(3) {
-    animation-delay: 2.8s;
-  }
-
   /* 带 `data-pause-offscreen` 的容器滚出视口时（`motion::pause_offscreen_in` 打上 `data-offscreen`）
      暂停里面的循环动画：圆锥描边转的是自定义属性、电波曲线动的是 `stroke-dashoffset`，都不能交给
      合成线程，看不见了还在跑就是每帧白白重算样式、重绘一次。
      **只点名无限循环的那几条**，不写 `[data-offscreen] *`：后者连一次性的入场动画与过渡也一起暂停，
      它们会停在起始帧、`finished` 永远不兑现（e2e 的 `settleFrames` 就等在这上面）。
-     这几条都在 `@layer components` 里，多一级特异性就压得住它们的 `animation` 简写，不用 `!important`。
+     `.md-lab-wave` 的流动动画挂在 `.md-lab-wave-group[data-active="1"]` 下（(0,3,0)）：只写
+     `[data-offscreen] .md-lab-wave` 是 (0,2,0)，`animation` 简写会把 `play-state` 重置回 `running`，
+     暂停形同虚设。流动路径必须把 `data-active` 那段一起写进选择器（(0,4,0)）。
      首屏或功能卡里新加循环动画时，在这里补上它的选择器。 */
   [data-offscreen] .md-aurora,
-  [data-offscreen] .md-ring-wave,
-  [data-offscreen] .md-wave path,
-  [data-offscreen] .md-sat,
-  [data-offscreen] .md-eme,
-  [data-offscreen] .md-moon-disc,
   [data-offscreen] .md-metric-card,
   [data-offscreen] .md-metric-card-bars i,
-  [data-offscreen] .md-bar-cell {
+  [data-offscreen] .md-bar-cell,
+  [data-offscreen] .md-lab-ring,
+  [data-offscreen] .md-lab-wave,
+  [data-offscreen] .md-lab-wave-group[data-active="1"] .md-lab-wave,
+  [data-offscreen] .md-lab-rx-led {
     animation-play-state: paused;
   }
 
@@ -686,17 +658,14 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
   }
 
-  .md-tower-glow {
-    filter: drop-shadow(0 0 14px var(--md-glow-2));
-  }
-
   /* 入场只留一处：路由容器 `#route-content`（`.motion-page`，见本文件末尾「动效层」）。
      这里曾经还有一份 `.md-root { animation: md-page-in }`，与路由层的淡入叠在一起，
      表现为「先淡一次、再淡一次」，桥接页与迁移页的换页手感也对不上。 */
 
   @media (prefers-reduced-motion: reduce) {
-    .md-ring-wave,
-    .md-wave path {
+    .md-lab-ring,
+    .md-lab-wave,
+    .md-lab-rx-led {
       animation: none;
     }
   }
@@ -1207,6 +1176,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     gap: 14px;
   }
 
+  /* 右列多了读数条后比文案高：文案列拉伸到同一行高，顶到读数条、底到插画底，
+     多出来的高度均匀分给标题与 CTA 之间，不再上下各挂一截空白。 */
+  @media (min-width: 900px) {
+    .md-home-copy {
+      align-self: stretch;
+      justify-content: space-between;
+    }
+  }
+
   /* 首屏首行：这一行里的版本下拉要盖住下面的说明文字与标题。视差给 `.md-home-copy`
      加了 transform（层叠上下文），这一行没有自己的层时，面板的 z-index 会被困在
      文案层之下 —— 打开下拉时页面文字会透到面板上面。 */
@@ -1452,16 +1430,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     width: 100%;
     height: 100%;
     overflow: visible;
-  }
-
-  /* 电波错峰用**负**相位（设计板同口径）：首帧就是三圈铺开的完整扩散，
-     而不是第二、三圈各自等 1.4s / 2.8s 才启动。共用的 `.md-ring-wave` 保持原来的正延迟。 */
-  .md-home-art .md-ring-wave:nth-of-type(2) {
-    animation-delay: -1.4s;
-  }
-
-  .md-home-art .md-ring-wave:nth-of-type(3) {
-    animation-delay: -2.8s;
   }
 
   /* 首屏底部那条橙线：1px + 一点辉光，是首屏与正文之间唯一的分隔。 */
@@ -3100,5 +3068,406 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     .md-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+}
+
+/* ============================================================
+   首页交互式传播模拟（首屏主视觉）
+   ------------------------------------------------------------
+   场景沿用首页主视觉自己的几何底盘（外圆 / 虚线内圈 / 轴线 / 月晕 / 地平线网格），
+   叠在页面底色与极光上；路径只用 token 的橙 / 紫 / 蓝，不另造一套色值。
+   白天 / 夜晚切换的是**电离层环境**：夜间亮星 + 紫晕，日间换橙晕并收起点点星光。
+   三种路径共用同一份几何，只靠 `opacity` / `stroke-width` 分清主角。
+   ============================================================ */
+@layer components {
+  .md-home-lab {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .md-lab-scene {
+    /* 白天是橙色的日晕，夜间切到紫蓝色的月晕 —— 只换光，不铺整块天空底。 */
+    --md-lab-halo: var(--md-violet);
+  }
+
+  .md-lab-scene[data-night="0"] {
+    --md-lab-halo: var(--md-orange);
+  }
+
+  .md-lab-chassis {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-opacity: 0.26;
+    stroke-width: 1;
+  }
+
+  .md-lab-chassis-dash {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-opacity: 0.22;
+    stroke-dasharray: 4 6;
+    stroke-width: 1;
+  }
+
+  .md-lab-axis {
+    stroke: url(#md-lab-axis);
+    stroke-width: 1;
+  }
+
+  .md-lab-stars {
+    fill: var(--md-fg);
+    opacity: 0.35;
+    transition: opacity var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-lab-scene[data-night="0"] .md-lab-stars {
+    opacity: 0;
+  }
+
+  .md-lab-iono-line {
+    fill: none;
+    stroke: var(--md-violet);
+    stroke-width: 1;
+  }
+
+  .md-lab-horizon {
+    fill: none;
+    stroke: url(#md-lab-horizon);
+    stroke-width: 1.2;
+  }
+
+  .md-lab-wave-group {
+    transition: opacity var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-lab-wave {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 8 10;
+    transition: stroke-width var(--md-dur-slow) var(--md-ease);
+  }
+
+  /* 只有当前方式的那两条路径在流动：另外四条留在静态虚线，主次一眼可分，
+     也少掉 4 条无限循环。 */
+  .md-lab-wave-group[data-active="1"] .md-lab-wave {
+    animation: md-lab-flow 2.8s linear infinite;
+  }
+
+  .md-lab-wave-echo {
+    stroke-dasharray: 4 10;
+    stroke-width: 1.1;
+    opacity: 0.55;
+  }
+
+  .md-lab-wave-group[data-active="1"] .md-lab-wave-echo {
+    animation-duration: 3.6s;
+  }
+
+  .md-lab-wave-ground {
+    stroke: var(--md-orange);
+  }
+
+  .md-lab-wave-sky {
+    stroke: var(--md-violet);
+  }
+
+  .md-lab-wave-space {
+    stroke: var(--md-blue);
+  }
+
+  /* 当前方式主路径的辉光：一条**静态**的粗线垫在流动的虚线下面。不给会无限流动的
+     虚线挂 `filter: drop-shadow`：`stroke-dashoffset` 每帧都变，滤镜就每帧重栅格化。 */
+  .md-lab-glow {
+    fill: none;
+    stroke-linecap: round;
+    stroke-opacity: 0.18;
+    stroke-width: 7;
+    opacity: 0;
+    transition: opacity var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-lab-wave-group[data-active="1"] .md-lab-glow {
+    opacity: 1;
+  }
+
+  .md-lab-bounce {
+    fill: var(--md-violet);
+    filter: drop-shadow(0 0 4px var(--md-glow-3));
+  }
+
+  .md-lab-tower {
+    fill: none;
+    stroke: url(#md-lab-mast);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 10px var(--md-glow-2));
+  }
+
+  .md-lab-tower-rung {
+    stroke-opacity: 0.45;
+    stroke-width: 1.4;
+  }
+
+  .md-lab-beacon {
+    /* 塔组给整体设了渐变描边：航标灯是实心点，不要继承它。 */
+    stroke: none;
+    fill: var(--md-orange);
+    filter: drop-shadow(0 0 5px var(--md-glow-1));
+  }
+
+  .md-lab-beacon-ring {
+    fill: none;
+    stroke: var(--md-orange);
+    stroke-opacity: 0.35;
+    stroke-width: 1;
+  }
+
+  .md-lab-ring-echo {
+    fill: none;
+    stroke: url(#md-lab-ring);
+    stroke-width: 1;
+  }
+
+  .md-lab-ring {
+    fill: none;
+    stroke: var(--md-orange);
+    stroke-width: 1.2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: md-ring-out 3.8s var(--md-ease-out) infinite;
+  }
+
+  /* 三圈错峰用**负**相位：首帧就是铺开的完整扩散，不用等第二、三圈各自延迟启动。
+     三个圆在自己的 `<g>` 里，`:nth-of-type` 只数它们。 */
+  .md-lab-ring:nth-of-type(2) {
+    animation-delay: -1.2s;
+  }
+
+  .md-lab-ring:nth-of-type(3) {
+    animation-delay: -2.4s;
+  }
+
+  .md-lab-rx {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-opacity: 0.6;
+    stroke-width: 1;
+  }
+
+  .md-lab-rx-led {
+    fill: var(--md-blue);
+    stroke: none;
+    animation: md-lab-blink 1.8s ease-in-out infinite;
+  }
+
+  /* 控制条压在插画底部：透明渐变把控件「融」进背景，不新增版面高度。 */
+  .md-lab-console {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 12px 8px;
+    background: linear-gradient(
+      to top,
+      var(--md-bg) 0%,
+      color-mix(in srgb, var(--md-bg) 78%, transparent) 58%,
+      transparent 100%
+    );
+  }
+
+  /* 读数条在插画上方（同一列），不覆盖动画。 */
+  .md-lab-head {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  /* 允许换行：西语 + 手机宽度下「Propagación ● Onda espacial · 3.16 GHz · 100 kW」
+     一行放不下，写死 `nowrap` 会把整页顶出横向滚动条。 */
+  .md-lab-live {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg);
+  }
+
+  .md-lab-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-blue);
+    box-shadow: 0 0 6px var(--md-blue);
+    transition: background-color var(--md-dur-slow) var(--md-ease), box-shadow var(--md-dur-slow) var(--md-ease);
+  }
+
+  .md-lab-dot[data-mode="ground"] {
+    background-color: var(--md-orange);
+    box-shadow: 0 0 6px var(--md-orange);
+  }
+
+  .md-lab-dot[data-mode="sky"] {
+    background-color: var(--md-violet);
+    box-shadow: 0 0 6px var(--md-violet);
+  }
+
+  .md-lab-dot[data-mode="space"] {
+    background-color: var(--md-blue);
+    box-shadow: 0 0 6px var(--md-blue);
+  }
+
+  .md-lab-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding-inline-start: 2px;
+  }
+
+  /* 「方式」与「昼夜」是两组互斥选择：没有可见分组标题时用一条竖线分开。 */
+  .md-lab-chips > [data-slot="chip-group"] + [data-slot="chip-group"] {
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--md-border);
+  }
+
+  .md-lab-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 12px;
+  }
+
+  .md-lab-control {
+    min-width: 0;
+  }
+
+  /* 标签与数值放不下一行时（900–1199 的西语最明显），数值落到第二行，标签保持整词；
+     空间够宽时仍是一行。 */
+  .md-lab-control-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .md-lab-control-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg);
+    white-space: nowrap;
+  }
+
+  /* 两栏首屏在 900–1023 之间右列只有 300–350px：三列滑杆放不下「西语标签 + 数值」，
+     `Frecuencia` 会被拆成 `FRE- / CUENCIA`。这一段固定成「标签一行、数值一行」，
+     三组高度一致；同时控制条本来就高（chips 折两行 + 两行滑杆 ≈ 172px），压在 320px
+     的插画上会盖住地平线与接收机，所以改成流式排布：插画压到 240px，控制条接在下面。
+     **必须写在本文件 `.md-lab-control-head` 基础规则之后**：同特异性下后写者才赢。 */
+  @media (900px <= width < 1024px) {
+    .md-home-lab .md-home-art {
+      height: auto;
+      grid-template-rows: 240px auto;
+    }
+
+    .md-lab-console {
+      position: static;
+      padding: 8px 0 0;
+      background: none;
+    }
+
+    .md-lab-control-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+  }
+
+  .md-lab-readouts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 1px 8px;
+  }
+
+  .md-lab-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  /* 分隔点放在每一项**末尾**：放在下一项开头时，读数折行后行首会多出一个「·」。 */
+  .md-lab-readout:not(:last-child)::after {
+    content: "·";
+    color: var(--md-fg-muted);
+  }
+
+  /* 读数用最小一档等宽字：作为主视觉上方的旁注，不与标题和控件抢视线。 */
+  .md-lab-readouts .md-label {
+    font-size: var(--md-text-3xs);
+    letter-spacing: 0.04em;
+  }
+
+  .md-lab-readout-value {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    color: var(--md-fg);
+  }
+
+  @media (width < 640px) {
+    /* 130px 高的插画放不下三组滑杆：手机只保留上方的读数与下方的「方式 / 昼夜」。 */
+    .md-lab-controls {
+      display: none;
+    }
+
+    /* 控制条不再压在插画上：窄屏下 chips 会折行，绝对定位的控制条会向上长出插画、
+       盖住读数条。手机改成「插画一格 + 控制条一格」自然流式排布，容器高度跟着内容走。
+       插画压到 100px：中文 chips 单行（整块 132px），英 / 西语的两行 chips 让整块到 164px，
+       但第一个内容入口仍在 780px 之上；插画本身（`.md-lab-scene`）三语都不超过 100px，
+       `layout_consistency.spec.ts` 的「小塔」契约仍在。 */
+    .md-home-lab .md-home-art {
+      height: auto;
+      min-height: 0;
+      grid-template-rows: 100px auto;
+    }
+
+    .md-lab-console {
+      position: static;
+      gap: 0;
+      padding: 2px 0 0;
+      background: none;
+    }
+
+    .md-lab-chips {
+      gap: 2px 6px;
+      padding-inline-start: 0;
+    }
+  }
+}
+
+@keyframes md-lab-flow {
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+
+@keyframes md-lab-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
   }
 }

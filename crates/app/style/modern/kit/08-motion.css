@@ -475,11 +475,5 @@ html[data-ui-style="modern"] .max-w-5xl {
     gap: 12px 24px;
     padding-block-start: var(--md-space-4);
   }
-
-  /* 扫描带与底部电波都是纯装饰（aria-hidden），手机上整条让位给内容入口；
-     实时频谱保留 —— 它是「正在收报」的活信号，不是静态装饰。 */
-  .md-wave {
-    display: none;
-  }
 }
 

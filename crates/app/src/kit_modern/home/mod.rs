@@ -16,9 +16,11 @@ use crate::util::set_title;
 
 mod hero;
 mod knowledge_spectrum;
+mod lab_readout;
 mod live;
 mod onair;
 mod onair_row;
+mod propagation_lab;
 mod quick_actions;
 mod readiness;
 mod record;

@@ -506,6 +506,229 @@ test("现代风首页：今日开台清单三行 + 28 日瀑布矩阵", async ({
   await expect(page.locator(".md-ks-bar-wrap")).toHaveCount(10);
 });
 
+test("现代风首页：主视觉传播模拟可切换方式 / 昼夜 / 频率 / 功率 / 高度", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/");
+
+  const lab = page.locator(".md-home-lab");
+  const status = lab.locator(".md-lab-live");
+  const scene = lab.locator(".md-lab-scene");
+  // 读数条里第一个读数是「示意覆盖」：用它判断各个控件真的改了模拟结果，而不只是改了控件自己的文字。
+  const coverage = async () =>
+    Number((await lab.locator(".md-lab-readout-value").first().innerText()).replace(/\D/g, ""));
+  const radio = (name: string) => lab.getByRole("radio", { name, exact: true });
+  const active = (cls: string) =>
+    lab.locator(`.md-lab-wave-group[data-active="1"] .md-lab-wave.md-lab-wave-${cls}:not(.md-lab-wave-echo)`);
+
+  await expect(lab, "首页主视觉应换成传播模拟").toBeVisible();
+  await expect(status).toHaveText(/天波 · 12 MHz/);
+  await expect(scene).toHaveAttribute("aria-label", /天波/);
+  await expect(scene).toHaveAttribute("data-night", "1");
+  // 默认天波：主路径只有天波那一条发光（地面 / 空间只留轮廓）。
+  await expect(active("sky")).toHaveCount(1);
+  await expect(active("ground")).toHaveCount(0);
+
+  // 三种方式是同一份频率的互斥预设：点「地波」把频率写回 1.20 MHz。
+  await radio("地波").click();
+  await expect(status).toHaveText(/地波 · 1\.20 MHz/);
+  await expect(scene).toHaveAttribute("aria-label", /地波/);
+  await expect(active("ground")).toHaveCount(1);
+  await expect(active("sky")).toHaveCount(0);
+
+  // 地波：功率越大走得越远。
+  const power = lab.getByRole("slider", { name: "发射功率" });
+  await power.fill("1");
+  await expect(power).toHaveAttribute("aria-valuetext", "1 kW");
+  await expect(status).toHaveText(/· 1 kW/);
+  const groundLow = await coverage();
+  await power.fill("100");
+  await expect(power).toHaveAttribute("aria-valuetext", "100 kW");
+  await expect(status).toHaveText(/· 100 kW/);
+  await expect.poll(coverage, "功率拉到最大，地波覆盖应变大").toBeGreaterThan(groundLow);
+
+  await radio("空间波").click();
+  await expect(status).toHaveText(/空间波 · 450 MHz/);
+  await expect(active("space")).toHaveCount(1);
+
+  // 空间波：覆盖由天线高度主导。
+  const height = lab.getByRole("slider", { name: "天线高度" });
+  await height.fill("10");
+  await expect(height).toHaveAttribute("aria-valuetext", "10 m");
+  const spaceLow = await coverage();
+  await height.fill("300");
+  await expect(height).toHaveAttribute("aria-valuetext", "300 m");
+  await expect.poll(coverage, "天线升到最高，视距覆盖应变大").toBeGreaterThan(spaceLow);
+
+  // 昼夜只换电离层环境：空间波覆盖不变，场景的昼夜标记与选中态互换。
+  const spaceKm = await coverage();
+  await radio("白天").click();
+  await expect(radio("白天")).toHaveAttribute("aria-checked", "true");
+  await expect(radio("夜间")).toHaveAttribute("aria-checked", "false");
+  await expect(scene).toHaveAttribute("data-night", "0");
+  expect(await coverage(), "空间波不受昼夜影响").toBe(spaceKm);
+
+  // 回到天波：白天的覆盖比夜间近。
+  await radio("天波").click();
+  await expect(status).toHaveText(/天波 · 12 MHz/);
+  const skyDay = await coverage();
+  await radio("夜间").click();
+  await expect(scene).toHaveAttribute("data-night", "1");
+  await expect.poll(coverage, "夜间天波应比白天走得更远").toBeGreaterThan(skyDay);
+
+  // 频率滑杆是 0–1000 的对数刻度：900 对应 3.16 GHz，仍在空间波，读数要跟着换。
+  const freq = lab.getByRole("slider", { name: "载波频率" });
+  await freq.fill("900");
+  await expect(status).toHaveText(/空间波 · 3\.16 GHz/);
+  await expect(freq).toHaveAttribute("aria-valuetext", "3.16 GHz");
+  await expect(active("space")).toHaveCount(1);
+});
+
+test("现代风首页：传播模拟在手机宽度只留方式 / 昼夜，读数不顶出横向滚动", async ({ page }) => {
+  await seed(page, "modern");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const lab = page.locator(".md-home-lab");
+  await expect(lab).toBeVisible();
+  // 130px 高的插画放不下三组滑杆：窄屏收起它们，方式 / 昼夜两组 chips 仍可用。
+  await expect(lab.locator(".md-lab-controls")).toBeHidden();
+  await lab.getByRole("radio", { name: "地波", exact: true }).click();
+  await expect(lab.locator(".md-lab-live")).toHaveText(/地波 · 1\.20 MHz/);
+  await lab.getByRole("radio", { name: "白天", exact: true }).click();
+  await expect(lab.locator(".md-lab-scene")).toHaveAttribute("data-night", "0");
+});
+
+for (const width of [320, 390]) {
+  test(`现代风首页：传播模拟读数在 ${width} 宽的西语界面不溢出`, async ({ page }) => {
+    await seed(page, "modern");
+    await page.addInitScript(() => localStorage.setItem("locale", "es"));
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.waitForFunction(() => document.documentElement.lang === "es");
+
+    const lab = page.locator(".md-home-lab");
+    await expect(lab.locator(".md-lab-live")).toContainText("Propagación");
+    // 最长的一档：空间波 + GHz + 满功率（西语方式名最长）。
+    await lab.getByRole("radio", { name: "Espacial", exact: true }).click();
+    await expect(lab.locator(".md-lab-live")).toContainText("Espacial");
+
+    const m = await page.evaluate(() => {
+      const head = document.querySelector(".md-home-lab .md-lab-head") as HTMLElement;
+      const art = document.querySelector(".md-home-lab .md-home-art") as HTMLElement;
+      const bar = document.querySelector(".md-home-lab .md-lab-console") as HTMLElement;
+      const doc = document.documentElement;
+      return {
+        headOver: head.scrollWidth - head.clientWidth,
+        pageOver: doc.scrollWidth - window.innerWidth,
+        // 控制条要落在插画容器里、读数条在插画容器之上：chips 折成多行时不许向上盖住读数。
+        barAboveArt: art.getBoundingClientRect().top - bar.getBoundingClientRect().top,
+        barBelowArt: bar.getBoundingClientRect().bottom - art.getBoundingClientRect().bottom,
+        headBelowArt: head.getBoundingClientRect().bottom - bar.getBoundingClientRect().top,
+      };
+    });
+    expect(m.barAboveArt, "控制条不应冒出插画容器上沿").toBeLessThanOrEqual(1);
+    expect(m.barBelowArt, "控制条不应冒出插画容器下沿").toBeLessThanOrEqual(1);
+    expect(m.headBelowArt, "控制条不应盖住读数条").toBeLessThanOrEqual(1);
+    expect(m.headOver, "读数条内容不应超出自己的盒子").toBeLessThanOrEqual(1);
+    expect(m.pageOver, "整页不应出现横向滚动").toBeLessThanOrEqual(1);
+  });
+}
+
+test("现代风首页（西语 390）：插画仍是小塔，第一个内容入口在第一屏", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => localStorage.setItem("locale", "es"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.lang === "es");
+
+  // 西语的 chips 比中文多折一行，整块控制条因此高 32px：这条用例守两件事 ——
+  // 插画本身（`.md-lab-scene`）仍是小塔，以及第一个内容入口仍在 dock 之上
+  // （`layout_consistency.spec.ts` 的中文版盯的是整块 ≤150px，中文 chips 单行）。
+  const scene = page.locator(".md-lab-scene");
+  await expect(scene).toBeVisible();
+  const sceneHeight = await scene.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(sceneHeight, "西语下插画本身也应压在 130px 内").toBeLessThanOrEqual(130);
+
+  const top = await page
+    .locator("#main-content .md-home-panels-top section")
+    .first()
+    .locator("h2")
+    .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  expect(top, "第一个内容入口的标题应露在 dock 之上").toBeLessThanOrEqual(780);
+});
+
+test("现代风首页（西语 900）：滑杆标签不拆词，控制条不盖住地平线", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => localStorage.setItem("locale", "es"));
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.lang === "es");
+
+  const lab = page.locator(".md-home-lab");
+  await expect(lab).toBeVisible();
+  const m = await page.evaluate(() => {
+    const heads = [...document.querySelectorAll(".md-lab-control-head")] as HTMLElement[];
+    const scene = document.querySelector(".md-home-lab .md-lab-scene") as HTMLElement;
+    const bar = document.querySelector(".md-lab-console") as HTMLElement;
+    const sceneBox = scene.getBoundingClientRect();
+    const barBox = bar.getBoundingClientRect();
+    return {
+      labelHeights: heads.map((h) => Math.round(h.firstElementChild!.getBoundingClientRect().height)),
+      headOver: heads.map((h) => h.scrollWidth - h.clientWidth),
+      // 地平线在 viewBox 的 200/360 ≈ 55.5%：控制条上沿必须在它下面。
+      barTopBelowHorizon: barBox.top - sceneBox.top - sceneBox.height * 0.55,
+    };
+  });
+  for (const height of m.labelHeights) {
+    expect(height, "滑杆标签应保持单行（不按词内断行）").toBeLessThanOrEqual(24);
+  }
+  for (const over of m.headOver) {
+    expect(over, "标签 + 数值不应超出所在列").toBeLessThanOrEqual(1);
+  }
+  expect(m.barTopBelowHorizon, "控制条不应盖住插画地平线").toBeGreaterThanOrEqual(-1);
+});
+
+test("现代风首页：传播模拟滚出视口后停掉流动动画", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/");
+
+  const lab = page.locator(".md-home-lab");
+  await expect(lab).toBeVisible();
+  const wave = lab.locator('.md-lab-wave-group[data-active="1"] .md-lab-wave').first();
+  const state = () =>
+    wave.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { name: s.animationName, play: s.animationPlayState };
+    });
+  expect((await state()).name, "前提：当前方式的主路径在流动").toBe("md-lab-flow");
+
+  // 直接打 `motion::pause_offscreen_in` 用的同一个标记，验证的是 CSS 级联：
+  // 暂停规则的特异性必须压过 `[data-active]` 下那条 `animation` 简写。
+  await page.locator("[data-pause-offscreen]").first().evaluate((el) => el.setAttribute("data-offscreen", ""));
+  expect((await state()).play, "滚出视口后流动动画应暂停").toBe("paused");
+});
+
+test("现代风首页（浅色）：传播模拟的粗细对比不被全局规则抹平", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  await page.goto("/");
+
+  const lab = page.locator(".md-home-lab");
+  await expect(lab).toBeVisible();
+  // 当前方式（天波）的主路径比另外两条粗：旧的 `.md-hero-art svg path { stroke-width }`
+  // 层外规则会把它们都压成同一个值。
+  const width = (cls: string) =>
+    lab
+      .locator(`.md-lab-wave.md-lab-wave-${cls}:not(.md-lab-wave-echo)`)
+      .evaluate((el) => parseFloat(getComputedStyle(el).strokeWidth));
+  await expect.poll(() => width("sky")).toBeGreaterThan(await width("ground"));
+  // 月晕在浅色下要被压暗（深色下保持原样）。
+  const halo = await lab
+    .locator(".md-lab-halo")
+    .evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+  expect(halo).toBeLessThan(0.5);
+});
+
 test("现代风首页：实时传播用假接口渲染读数与波段条件", async ({ page }) => {
   await seed(page, "modern");
   await page.route("**/api/solar", (route) =>

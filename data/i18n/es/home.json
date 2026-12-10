@@ -133,5 +133,18 @@
   "home.knowledge-spectrum-panel": "Espectro de conocimiento / 10 temas",
   "home.onair-panel": "En el aire hoy / tres tareas",
   "home.record-panel": "Registro de aprendizaje / últimos 28 días",
-  "home.a-b-c-question": "Bancos A/B/C · práctica · exámenes simulados"
+  "home.a-b-c-question": "Bancos A/B/C · práctica · exámenes simulados",
+  "home.propagation-lab": "Propagación",
+  "home.propagation-period": "Ionosfera",
+  "home.prop-mode-ground": "Superficie",
+  "home.prop-mode-sky": "Celeste",
+  "home.prop-mode-space": "Espacial",
+  "home.prop-frequency": "Frecuencia",
+  "home.prop-power": "Potencia",
+  "home.prop-height": "Altura",
+  "home.prop-coverage": "Cobertura indicativa",
+  "home.prop-loss": "Pérdida en la referencia",
+  "home.prop-disclaimer": "Valores ilustrativos para comparar los tres modos de propagación; la pérdida es la de espacio libre a la distancia indicada, no un balance de enlace ni una predicción.",
+  "home.prop-quality": "Calidad",
+  "home.prop-scene-label": "Propagación de radio: {} · {}, cobertura indicativa {}"
 }

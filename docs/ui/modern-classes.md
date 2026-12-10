@@ -60,7 +60,6 @@
 | `md-drawer` | `md-drawer-fab`(5) |
 | `md-due` | `md-due`(1) · `md-due-bar`(4) · `md-due-col`(4) · `md-due-label`(1) |
 | `md-emblem` | `md-emblem`(10) · `md-emblem-icon`(3) · `md-emblem-lock`(3) |
-| `md-eme` | `md-eme`(2) · `md-eme-back`(1) |
 | `md-err` | `md-error`(1) · `md-error-body`(1) · `md-error-detail`(1) · `md-error-icon`(1) · `md-error-title`(1) |
 | `md-empty` | `md-empty`(1) · `md-empty-card`(1) · `md-empty-mark`(1) · `md-empty-note`(1) · `md-empty-plain`(1) · `md-empty-title`(1) |
 | `md-exam` | `md-exam`(12) · `md-exam-cols`(2) · `md-exam-cols-report`(2) · `md-exam-head`(1) · `md-exam-head-actions`(2) · `md-exam-head-body`(2) · `md-exam-head-clock`(2) · `md-exam-head-label`(1) · `md-exam-head-note`(2) · `md-exam-keys`(1) · `md-exam-main`(1) · `md-exam-report`(1) · `md-exam-report-actions`(1) · `md-exam-report-meter`(1) · `md-exam-report-note`(1) · `md-exam-report-score`(1) · `md-exam-report-tags`(1) · `md-exam-report-total`(1) · `md-exam-side`(1) · `md-exam-weak-code`(1) · `md-exam-weak-count`(1) · `md-exam-weak-name`(1) · `md-exam-weak-row`(2) |
@@ -80,7 +79,8 @@
 | `md-heat-strip` | `md-heat-strip`(1) · `md-heat-strip-cell`(11) · `md-heat-strip-row`(4) |
 | `md-topic-heat` | `md-topic-heat-cells`(1) · `md-topic-heat-cell`(8) · `md-topic-heat-domain`(1) · `md-topic-heat-head`(1) · `md-topic-heat-head-row`(1) · `md-topic-heat-legend`(1) · `md-topic-heat-row`(1) · `md-topic-heat-rows`(1) · `md-topic-heat-swatch`(2) |
 | `md-hero` | `md-hero-art`(11) · `md-hero-band`(3) |
-| `md-home` | `md-home-art`(7) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-leds`(1) · `md-home-note`(1) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-trust`(1) |
+| `md-home` | `md-home-art`(7) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-lab`(1) · `md-home-leds`(1) · `md-home-note`(1) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-trust`(1) |
+| `md-lab` | `md-lab-axis`(1) · `md-lab-beacon`(1) · `md-lab-beacon-ring`(1) · `md-lab-bounce`(1) · `md-lab-chassis`(1) · `md-lab-chassis-dash`(1) · `md-lab-chips`(1) · `md-lab-console`(1) · `md-lab-control`(1) · `md-lab-control-head`(1) · `md-lab-control-value`(1) · `md-lab-controls`(1) · `md-lab-dot`(2) · `md-lab-glow`(3) · `md-lab-halo`(1) · `md-lab-head`(1) · `md-lab-horizon`(1) · `md-lab-iono-line`(1) · `md-lab-live`(1) · `md-lab-readout`(1) · `md-lab-readout-value`(1) · `md-lab-readouts`(1) · `md-lab-ring`(1) · `md-lab-ring-echo`(1) · `md-lab-rx`(1) · `md-lab-rx-led`(1) · `md-lab-scene`(2) · `md-lab-stars`(1) · `md-lab-tower`(1) · `md-lab-tower-rung`(1) · `md-lab-wave`(1) · `md-lab-wave-echo`(1) · `md-lab-wave-ground`(1) · `md-lab-wave-group`(1) · `md-lab-wave-sky`(1) · `md-lab-wave-space`(1) |
 | `md-icon` | `md-icon-btn`(7) · `md-icon-btn-xs`(4) |
 | `md-input` | `md-input`(21) · `md-input-addon`(2) · `md-input-clear`(6) · `md-input-grid`(2) · `md-input-group`(5) · `md-input-group-sm`(2) · `md-input-sm`(2) · `md-input-wrap`(4) |
 | `md-slider` | `md-slider`(2) · `md-slider-rail`(2) · `md-slider-fill`(2) · `md-slider-ticks`(3) · `md-slider-bubble`(2) |
@@ -99,7 +99,6 @@
 | `md-mistake` | `md-mistake-cause`(1) · `md-mistake-foot`(1) · `md-mistake-level`(3) · `md-mistake-mine`(2) · `md-mistake-remove`(2) · `md-mistake-row`(1) · `md-mistake-stats`(6) · `md-mistake-topic`(1) |
 | `md-mon` | `md-mon`(7) · `md-mon-hit`(2) · `md-mon-idle`(2) · `md-mon-svg`(1) |
 | `md-mono` | `md-mono`(4) |
-| `md-moon` | `md-moon-disc`(2) |
 | `md-note` | `md-note-row`(2) · `md-note-row-aside`(1) |
 | `md-morse` | `md-morse-card`(3) · `md-morse-ch`(1) · `md-morse-code`(1) · `md-morse-key`(5) · `md-morse-play`(2) |
 | `md-muted` | `md-muted`(1) |
@@ -130,10 +129,8 @@
 | `md-radio` | `md-radio`(1) · `md-radio-dot`(1) |
 | `md-ref` | `md-ref-badge`(1) |
 | `md-related` | `md-related`(1) |
-| `md-ring` | `md-ring-wave`(4) |
 | `md-root` | `md-root`(50) |
 | `md-rst` | `md-rst`(1) · `md-rst-key`(1) · `md-rst-label`(1) · `md-rst-value`(1) |
-| `md-sat` | `md-sat`(2) |
 | `md-score` | `md-score`(1) · `md-score-fail`(1) · `md-score-pass`(1) · `md-score-value`(1) |
 | `md-scroll` | `md-scroll-progress`(3) · `md-scrollbar`(2) · `md-scrollbar-thumb`(3) |
 | `md-search` | `md-search-key`(1) · `md-search-list`(1) · `md-search-row`(2) · `md-search-text`(3) |
@@ -179,11 +176,9 @@
 | `md-tip` | `md-tip-popup`(1) |
 | `md-toast` | `md-toast`(11) · `md-toast-close`(3) · `md-toast-count`(1) · `md-toast-dwell`(3) · `md-toast-icon`(3) · `md-toast-mark`(4) · `md-toast-mark-glyph`(1) · `md-toast-text`(1) |
 | `md-tools` | `md-tools-index`(3) |
-| `md-tower` | `md-tower-glow`(1) |
 | `md-verdict` | `md-verdict`(3) · `md-verdict-right`(1) · `md-verdict-wrong`(1) |
 | `md-vs` | `md-vs`(1) |
 | `md-warn` | `md-warn`(1) |
-| `md-wave` | `md-wave`(5) |
 | `md-weak` | `md-weak-tag`(1) |
 | `md-wf` | `md-wf-empty`(1) · `md-wf-legend`(7) · `md-wf-wrap`(1) |
 | `md-state` | `md-state`(1) · `md-state-dot`(3) |

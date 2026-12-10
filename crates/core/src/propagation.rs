@@ -77,6 +77,236 @@ pub const LOW_BAND_TIPS: &[&str] = &[
   "使用窄带接收、降低本底噪声，弱信号更容易分辨。",
 ];
 
+/// 传播模拟里的主导传播方式。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mode {
+  /// 地波：沿地表绕射，主要见于 LF / MF。
+  Ground,
+  /// 天波：经电离层折射返回地面，HF 远距离通信的主力。
+  Sky,
+  /// 空间波：视距直传，VHF / UHF 及以上。
+  Space,
+}
+
+impl Mode {
+  /// 三种方式的展示顺序（低频 → 高频）。
+  pub const ALL: [Self; 3] = [Self::Ground, Self::Sky, Self::Space];
+
+  /// 稳定的 ASCII 标识（界面状态、`data-*` 属性用，不随语言变化）。
+  #[must_use]
+  pub const fn key(self) -> &'static str {
+    match self {
+      Self::Ground => "ground",
+      Self::Sky => "sky",
+      Self::Space => "space",
+    }
+  }
+
+  /// 该方式的代表性演示频率（MHz）。
+  ///
+  /// 是「看一眼就知道是哪种波」的取值，不是波段边界：地波取 1.2 MHz（中波，地波
+  /// 主导），天波取 12 MHz（短波），空间波取 450 MHz（UHF，接近 70cm 段）。
+  /// 切换方式时把这个频率写回滑杆。
+  #[must_use]
+  pub const fn preset_mhz(self) -> f64 {
+    match self {
+      Self::Ground => 1.2,
+      Self::Sky => 12.0,
+      Self::Space => 450.0,
+    }
+  }
+}
+
+/// 模拟器频率滑杆的下限（MHz）。
+pub const FREQ_MIN_MHZ: f64 = 0.1;
+/// 模拟器频率滑杆的上限（MHz）。
+pub const FREQ_MAX_MHZ: f64 = 10_000.0;
+/// 频率滑杆的刻度数：对数刻度，0 对应 [`FREQ_MIN_MHZ`]，1000 对应 [`FREQ_MAX_MHZ`]。
+pub const FREQ_INDEX_MAX: f64 = 1_000.0;
+/// 发射功率下限（kW）。
+pub const POWER_MIN_KW: f64 = 1.0;
+/// 发射功率上限（kW）。
+pub const POWER_MAX_KW: f64 = 100.0;
+/// 天线高度下限（m）。
+pub const HEIGHT_MIN_M: f64 = 10.0;
+/// 天线高度上限（m）。
+pub const HEIGHT_MAX_M: f64 = 300.0;
+
+/// 对数频率刻度 → 物理频率（MHz）。
+#[must_use]
+pub fn freq_from_index(index: f64) -> f64 {
+  FREQ_MIN_MHZ
+    * (FREQ_MAX_MHZ / FREQ_MIN_MHZ).powf(index.clamp(0.0, FREQ_INDEX_MAX) / FREQ_INDEX_MAX)
+}
+
+/// 物理频率（MHz）→ 对数频率刻度。
+#[must_use]
+pub fn index_from_freq(freq_mhz: f64) -> f64 {
+  let freq = freq_mhz.clamp(FREQ_MIN_MHZ, FREQ_MAX_MHZ);
+  (freq / FREQ_MIN_MHZ).ln() / (FREQ_MAX_MHZ / FREQ_MIN_MHZ).ln() * FREQ_INDEX_MAX
+}
+
+/// 频率落在哪种主导传播方式：3 MHz 以下地波、30 MHz 以下天波，其余空间波。
+#[must_use]
+pub fn mode_for_freq(freq_mhz: f64) -> Mode {
+  if freq_mhz < 3.0 {
+    Mode::Ground
+  } else if freq_mhz < 30.0 {
+    Mode::Sky
+  } else {
+    Mode::Space
+  }
+}
+
+/// 模拟器的一组输入。滑块给的都是原始读数，[`simulate`] 负责夹到有效范围。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LabParams {
+  /// 频率滑杆刻度（0–1000，对数）。
+  pub freq_index: f64,
+  /// 发射功率（kW）。
+  pub power_kw: f64,
+  /// 天线高度（m）。
+  pub height_m: f64,
+  /// 是否夜间电离层。
+  pub night: bool,
+}
+
+impl Default for LabParams {
+  fn default() -> Self {
+    Self {
+      freq_index: index_from_freq(12.0),
+      power_kw: 30.0,
+      height_m: 80.0,
+      night: true,
+    }
+  }
+}
+
+/// 模拟器的一组输出。距离与损耗都是**教学示意**，不是链路预算结论。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LabReading {
+  /// 主导传播方式。
+  pub mode: Mode,
+  /// 当前频率（MHz）。
+  pub freq_mhz: f64,
+  /// 波长（m）。
+  pub wavelength_m: f64,
+  /// 示意覆盖距离（km）。
+  pub coverage_km: f64,
+  /// 路径损耗估算的参考距离（km）：取覆盖距离的固定比例，读数里与损耗一起显示，
+  /// 否则「覆盖 3088 km、损耗 113 dB」会被读成同一距离上的两个数。
+  pub reference_km: f64,
+  /// 路径损耗估算（dB，自由空间公式在 [`Self::reference_km`] 处的值）。
+  pub loss_db: f64,
+  /// 信号质量（%，教学示意）。
+  pub quality_pct: f64,
+}
+
+/// 跑一次传播模拟。
+///
+/// 公式只表达「频率 / 功率 / 天线高度 / 昼夜各自把结果往哪边推」，没有真实地形、
+/// 电离层临界频率与设备增益 —— 首页用来让读者看懂三种传播方式的差别，不能当预测。
+#[must_use]
+pub fn simulate(params: LabParams) -> LabReading {
+  let freq = freq_from_index(params.freq_index);
+  let power = params.power_kw.clamp(POWER_MIN_KW, POWER_MAX_KW);
+  let height = params.height_m.clamp(HEIGHT_MIN_M, HEIGHT_MAX_M);
+  let mode = mode_for_freq(freq);
+
+  let (coverage, quality) = match mode {
+    // 低频率 / 高功率在地面上跑得更远；频率每高一点就多衰减一些。
+    Mode::Ground => (
+      (72.0 * power.sqrt() / freq.powf(0.22)).clamp(30.0, 1_800.0),
+      (52.0 + power * 0.32 - freq * 3.0).clamp(20.0, 98.0),
+    ),
+    // 夜间的 F 层反射条件明显好于白天（D 层吸收消失）。
+    Mode::Sky => (
+      ((if params.night { 3_100.0 } else { 1_900.0 }) + power * 5.0 - (freq - 3.0) * 18.0)
+        .clamp(500.0, 7_000.0),
+      ((if params.night { 82.0 } else { 58.0 }) + power * 0.14 - (freq - 10.0).abs() * 0.8)
+        .clamp(25.0, 98.0),
+    ),
+    // 视距覆盖由天线高度主导（地球曲率），功率只做轻微修正。
+    Mode::Space => (
+      (4.12 * (height.sqrt() + 20.0_f64.sqrt()) * (1.0 + (power + 1.0).log10() * 0.12) * 1.05)
+        .clamp(10.0, 1_200.0),
+      (66.0 + height * 0.08 + power * 0.12 - freq / 250.0).clamp(25.0, 98.0),
+    ),
+  };
+
+  // 用覆盖距离的 28% 当参考距离：覆盖越远，路径损耗越高，读数才不会自相矛盾。
+  let reference_km = (coverage * 0.28).max(1.0);
+  let loss = 32.44 + 20.0 * freq.log10() + 20.0 * reference_km.log10();
+
+  LabReading {
+    mode,
+    freq_mhz: freq,
+    wavelength_m: 300.0 / freq,
+    coverage_km: coverage,
+    reference_km,
+    loss_db: loss,
+    quality_pct: quality,
+  }
+}
+
+/// 频率的可读文本（`450 kHz` / `1.20 MHz` / `3.20 GHz`）。
+///
+/// 先按显示精度舍入、再决定单位：否则 `0.9996 MHz` 会显示成 `1000 kHz`、
+/// `999.6 MHz` 会显示成 `1000 MHz`，而不是进位到下一档单位。
+#[must_use]
+pub fn format_frequency(freq_mhz: f64) -> String {
+  let mut f = freq_mhz;
+  if f < 1.0 {
+    let khz = (f * 1_000.0).round();
+    if khz < 1_000.0 {
+      return format!("{khz:.0} kHz");
+    }
+    f = 1.0;
+  }
+  if f < 10.0 {
+    let mhz = (f * 100.0).round() / 100.0;
+    if mhz < 10.0 {
+      return format!("{mhz:.2} MHz");
+    }
+    f = 10.0;
+  }
+  if f < 1_000.0 {
+    let mhz = f.round();
+    if mhz < 1_000.0 {
+      return format!("{mhz:.0} MHz");
+    }
+    f = 1_000.0;
+  }
+  format!("{:.2} GHz", f / 1_000.0)
+}
+
+/// 距离的可读文本（整数 km）。
+#[must_use]
+pub fn format_distance(km: f64) -> String {
+  format!("{km:.0} km")
+}
+
+/// 波长的可读文本（`2.50 m` / `25.0 m` / `3.0 km`）。与 [`format_frequency`] 同理先舍入再选单位。
+#[must_use]
+pub fn format_wavelength(meters: f64) -> String {
+  let mut m = meters;
+  if m < 10.0 {
+    let r = (m * 100.0).round() / 100.0;
+    if r < 10.0 {
+      return format!("{r:.2} m");
+    }
+    m = 10.0;
+  }
+  if m < 1_000.0 {
+    let r = (m * 10.0).round() / 10.0;
+    if r < 1_000.0 {
+      return format!("{r:.1} m");
+    }
+    m = 1_000.0;
+  }
+  format!("{:.1} km", m / 1_000.0)
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -90,5 +320,206 @@ mod tests {
     for &(n, r, d) in LAYERS {
       assert!(!n.is_empty() && !r.is_empty() && !d.is_empty());
     }
+  }
+
+  #[test]
+  fn frequency_index_roundtrip() {
+    for freq in [
+      FREQ_MIN_MHZ,
+      0.45,
+      1.2,
+      3.0,
+      12.0,
+      30.0,
+      450.0,
+      3_200.0,
+      FREQ_MAX_MHZ,
+    ] {
+      let index = index_from_freq(freq);
+      assert!(
+        (0.0..=FREQ_INDEX_MAX).contains(&index),
+        "{freq} MHz -> {index}"
+      );
+      let back = freq_from_index(index);
+      assert!(
+        (back - freq).abs() < freq * 1e-9,
+        "{freq} MHz -> {back} MHz"
+      );
+    }
+  }
+
+  #[test]
+  fn mode_switches_at_band_edges() {
+    assert_eq!(mode_for_freq(2.999), Mode::Ground);
+    assert_eq!(mode_for_freq(3.0), Mode::Sky);
+    assert_eq!(mode_for_freq(29.999), Mode::Sky);
+    assert_eq!(mode_for_freq(30.0), Mode::Space);
+    for mode in Mode::ALL {
+      assert_eq!(mode_for_freq(mode.preset_mhz()), mode);
+    }
+  }
+
+  #[test]
+  fn ground_wave_reaches_farther_with_power() {
+    let low = simulate(LabParams {
+      freq_index: index_from_freq(1.2),
+      power_kw: 10.0,
+      ..LabParams::default()
+    });
+    let high = simulate(LabParams {
+      freq_index: index_from_freq(1.2),
+      power_kw: 90.0,
+      ..LabParams::default()
+    });
+    assert_eq!(low.mode, Mode::Ground);
+    assert!(high.coverage_km > low.coverage_km);
+    assert!(high.quality_pct > low.quality_pct);
+  }
+
+  #[test]
+  fn sky_wave_is_better_at_night() {
+    let day = simulate(LabParams {
+      freq_index: index_from_freq(12.0),
+      night: false,
+      ..LabParams::default()
+    });
+    let night = simulate(LabParams {
+      freq_index: index_from_freq(12.0),
+      night: true,
+      ..LabParams::default()
+    });
+    assert_eq!(day.mode, Mode::Sky);
+    assert!(night.coverage_km > day.coverage_km);
+    assert!(night.quality_pct > day.quality_pct);
+  }
+
+  #[test]
+  fn space_wave_needs_antenna_height() {
+    let low = simulate(LabParams {
+      freq_index: index_from_freq(450.0),
+      height_m: HEIGHT_MIN_M,
+      ..LabParams::default()
+    });
+    let high = simulate(LabParams {
+      freq_index: index_from_freq(450.0),
+      height_m: HEIGHT_MAX_M,
+      ..LabParams::default()
+    });
+    assert_eq!(low.mode, Mode::Space);
+    assert!(high.coverage_km > low.coverage_km);
+  }
+
+  #[test]
+  fn readings_stay_inside_their_ranges() {
+    for freq_index in [0.0, 250.0, 500.0, 750.0, FREQ_INDEX_MAX] {
+      for power_kw in [POWER_MIN_KW, POWER_MAX_KW] {
+        for height_m in [HEIGHT_MIN_M, HEIGHT_MAX_M] {
+          for night in [false, true] {
+            let r = simulate(LabParams {
+              freq_index,
+              power_kw,
+              height_m,
+              night,
+            });
+            assert!(r.freq_mhz > 0.0 && r.freq_mhz.is_finite());
+            assert!(r.wavelength_m > 0.0 && r.wavelength_m.is_finite());
+            assert!((30.0..=7_000.0).contains(&r.coverage_km));
+            assert!(
+              r.reference_km >= 1.0 && r.reference_km <= r.coverage_km,
+              "{:?}",
+              r
+            );
+            assert!(r.loss_db.is_finite() && r.loss_db > 0.0);
+            assert!((20.0..=98.0).contains(&r.quality_pct));
+          }
+        }
+      }
+    }
+  }
+
+  #[test]
+  fn loss_is_free_space_at_the_reference_distance() {
+    // 读数把参考距离与损耗一起显示（`113 dB @ 865 km`）：两者必须对得上，
+    // 否则界面上的「@ 865 km」只是个装饰数字。
+    let r = simulate(LabParams::default());
+    let expected = 32.44 + 20.0 * r.freq_mhz.log10() + 20.0 * r.reference_km.log10();
+    assert!((r.loss_db - expected).abs() < 1e-9, "{r:?}");
+  }
+
+  #[test]
+  fn formatting_matches_units() {
+    assert_eq!(format_frequency(0.45), "450 kHz");
+    assert_eq!(format_frequency(1.2), "1.20 MHz");
+    assert_eq!(format_frequency(12.0), "12 MHz");
+    assert_eq!(format_frequency(450.0), "450 MHz");
+    assert_eq!(format_frequency(3_200.0), "3.20 GHz");
+    assert_eq!(format_distance(3_090.0), "3090 km");
+    assert_eq!(format_wavelength(25.0), "25.0 m");
+    assert_eq!(format_wavelength(2.5), "2.50 m");
+    assert_eq!(format_wavelength(2_500.0), "2.5 km");
+  }
+
+  #[test]
+  fn formatting_rounds_up_into_the_next_unit() {
+    // 舍入后正好到下一档：必须进位，不能出现 `1000 kHz` / `10.00 MHz` / `1000 MHz`。
+    assert_eq!(format_frequency(0.999_6), "1.00 MHz");
+    assert_eq!(format_frequency(9.996), "10 MHz");
+    assert_eq!(format_frequency(999.6), "1.00 GHz");
+    assert_eq!(format_frequency(0.1), "100 kHz");
+    assert_eq!(format_wavelength(9.996), "10.0 m");
+    assert_eq!(format_wavelength(999.96), "1.0 km");
+    assert_eq!(format_wavelength(3_000.0), "3.0 km");
+  }
+
+  #[test]
+  fn formatting_never_shows_a_unit_overflow() {
+    // 扫整条滑杆：任何刻度都不许出现 4 位整数 + 非 GHz / km 单位。
+    for index in 0..=1_000 {
+      let freq = freq_from_index(f64::from(index));
+      let text = format_frequency(freq);
+      assert!(
+        !text.starts_with("1000 "),
+        "index {index}: {freq} MHz -> {text}"
+      );
+      let wave = format_wavelength(300.0 / freq);
+      assert!(!wave.starts_with("1000"), "index {index}: {wave}");
+      assert!(!wave.starts_with("10.00"), "index {index}: {wave}");
+    }
+  }
+
+  #[test]
+  fn night_does_not_change_ground_or_space_waves() {
+    for mode in [Mode::Ground, Mode::Space] {
+      let base = LabParams {
+        freq_index: index_from_freq(mode.preset_mhz()),
+        ..LabParams::default()
+      };
+      let day = simulate(LabParams {
+        night: false,
+        ..base
+      });
+      let night = simulate(LabParams {
+        night: true,
+        ..base
+      });
+      assert_eq!(day, night, "{mode:?}");
+    }
+  }
+
+  #[test]
+  fn loss_grows_with_coverage() {
+    // 损耗读数用「覆盖距离的一个比例」当参考距离：同一频率下覆盖越远损耗越高。
+    let near = simulate(LabParams {
+      freq_index: index_from_freq(450.0),
+      height_m: HEIGHT_MIN_M,
+      ..LabParams::default()
+    });
+    let far = simulate(LabParams {
+      freq_index: index_from_freq(450.0),
+      height_m: HEIGHT_MAX_M,
+      ..LabParams::default()
+    });
+    assert!(far.coverage_km > near.coverage_km);
+    assert!(far.loss_db > near.loss_db);
   }
 }

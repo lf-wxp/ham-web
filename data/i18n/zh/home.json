@@ -115,5 +115,18 @@
   "home.knowledge-spectrum-panel": "知识频谱 / 10 分类",
   "home.onair-panel": "今日开台 / 三件事",
   "home.record-panel": "学习记录 / 近 28 天",
-  "home.a-b-c-question": "A/B/C 类题库 · 练习 · 模拟考试"
+  "home.a-b-c-question": "A/B/C 类题库 · 练习 · 模拟考试",
+  "home.propagation-lab": "传播模拟",
+  "home.propagation-period": "电离层环境",
+  "home.prop-mode-ground": "地波",
+  "home.prop-mode-sky": "天波",
+  "home.prop-mode-space": "空间波",
+  "home.prop-frequency": "载波频率",
+  "home.prop-power": "发射功率",
+  "home.prop-height": "天线高度",
+  "home.prop-coverage": "示意覆盖",
+  "home.prop-loss": "路径损耗（参考点）",
+  "home.prop-disclaimer": "教学示意值：覆盖与损耗用于对比三种传播方式；损耗是标注参考距离处的自由空间损耗，不是链路预算或传播预测。",
+  "home.prop-quality": "质量",
+  "home.prop-scene-label": "无线电传播示意：{} · {}，示意覆盖 {}"
 }
