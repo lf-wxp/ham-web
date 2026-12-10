@@ -380,7 +380,8 @@ pub use wspr_decoder::WsprDecoderPage;
 pub use zone_map::ZoneMapPage;
 
 /// 属于「简语」的一级分类 key：术语表与简语速查页据此拆分展示。
-pub const SLANG_CATEGORY: &str = "用语";
+/// 取值与分组规则同源在 [`ham_web_core::qcode`]。
+pub const SLANG_CATEGORY: &str = ham_web_core::qcode::SLANG_CATEGORY;
 
 use ham_web_core::Bank;
 use leptos::prelude::*;

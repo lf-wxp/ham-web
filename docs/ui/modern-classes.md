@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **816** 个类，分 181 组。
+共 **888** 个类，分 178 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -58,6 +58,7 @@
 | `md-dock` | `md-dock`(7) · `md-dock-item`(5) |
 | `md-dot` | `md-dot`(1) · `md-dot-answered`(1) · `md-dot-badge`(1) · `md-dot-current`(1) · `md-dot-flag`(1) · `md-dot-right`(1) · `md-dot-wrong`(1) |
 | `md-drawer` | `md-drawer-fab`(5) |
+| `md-drill` | `md-drill`(1) · `md-drill-body`(1) · `md-drill-feedback`(4) · `md-drill-foot`(1) · `md-drill-head`(1) · `md-drill-option`(1) · `md-drill-option-center`(3) · `md-drill-options`(1) · `md-drill-options-grid`(1) · `md-drill-prompt`(2) · `md-drill-prompt-code`(1) · `md-drill-prompt-text`(1) · `md-drill-score`(1) · `md-drill-verdict`(3) |
 | `md-due` | `md-due`(1) · `md-due-bar`(4) · `md-due-col`(4) · `md-due-label`(1) |
 | `md-emblem` | `md-emblem`(10) · `md-emblem-icon`(3) · `md-emblem-lock`(3) |
 | `md-err` | `md-error`(1) · `md-error-body`(1) · `md-error-detail`(1) · `md-error-icon`(1) · `md-error-title`(1) |
@@ -123,6 +124,7 @@
 | `md-practice` | `md-practice`(9) · `md-practice-bar`(2) · `md-practice-cols`(2) · `md-practice-foot`(1) · `md-practice-foot-keys`(1) · `md-practice-foot-nav`(1) · `md-practice-foot-note`(1) · `md-practice-foot-row`(1) · `md-practice-head`(1) · `md-practice-main`(1) · `md-practice-progress`(1) · `md-practice-rig`(1) · `md-practice-rig-body`(1) · `md-practice-rig-head`(2) · `md-practice-rig-note`(1) · `md-practice-rig-spread`(1) |
 | `md-q` | `md-q-head`(1) · `md-q-lead`(1) · `md-q-meta`(1) · `md-q`(14) |
 | `md-qcard` | `md-qcard`(1) · `md-qcard-body`(1) · `md-qcard-chosen`(2) · `md-qcard-explain`(1) · `md-qcard-explain-text`(1) · `md-qcard-facts`(2) · `md-qcard-facts-block`(1) · `md-qcard-facts-text`(1) · `md-qcard-foot`(1) · `md-qcard-foot-meta`(1) · `md-qcard-group`(1) · `md-qcard-head`(1) · `md-qcard-img`(1) · `md-qcard-key`(2) · `md-qcard-kind`(1) · `md-qcard-opt`(5) · `md-qcard-opt-text`(1) · `md-qcard-opts`(1) · `md-qcard-q`(1) · `md-qcard-refs`(3) · `md-qcard-title`(1) |
+| `md-qcode` | `md-qcode`(1) · `md-qcode-alias`(1) · `md-qcode-body`(2) · `md-qcode-common`(2) · `md-qcode-dict`(1) · `md-qcode-dock`(1) · `md-qcode-dot`(1) · `md-qcode-grid`(2) · `md-qcode-group`(1) · `md-qcode-group-count`(2) · `md-qcode-group-head`(1) · `md-qcode-group-index`(1) · `md-qcode-group-panel`(1) · `md-qcode-group-title`(3) · `md-qcode-hit`(2) · `md-qcode-hit-den`(1) · `md-qcode-hit-value`(1) · `md-qcode-list`(4) · `md-qcode-note`(2) · `md-qcode-query`(1) · `md-qcode-query-bottom`(4) · `md-qcode-query-top`(2) · `md-qcode-rail`(3) · `md-qcode-row`(6) · `md-qcode-scope`(1) · `md-qcode-search`(5) · `md-qcode-term`(4) · `md-qcode-term-head`(1) |
 | `md-qsl` | `md-qsl-call`(1) · `md-qsl-card`(2) · `md-qsl-grid`(1) · `md-qsl-mark`(1) · `md-qsl-meta`(1) |
 | `md-quick` | `md-quick-accent`(2) · `md-quick-cell`(3) · `md-quick-go`(2) · `md-quick-note`(1) · `md-quick-title`(1) · `md-quick-wide`(1) |
 | `md-quiz` | `md-quiz`(2) · `md-quiz-head`(1) · `md-quiz-item`(3) · `md-quiz-key`(4) · `md-quiz-list`(1) · `md-quiz-mark`(3) · `md-quiz-num`(2) · `md-quiz-opt`(11) · `md-quiz-options`(1) · `md-quiz-q`(1) · `md-quiz-score`(2) · `md-quiz-summary`(2) · `md-quiz-tag`(1) · `md-quiz-text`(1) · `md-quiz-verdict`(3) |

@@ -319,7 +319,7 @@ S9.motion = {
 | 位置 | `F.frameMore()` 挂在 `.s9-frame-nav` 末尾，**只在桌面出现**；`#board[data-view='mobile']` 整条 `.s9-frame-nav` 退场（六个一级入口与「更多」一起隐藏），移动端顶栏只剩品牌 + 搜索 icon + 设置 icon。dock「更多」是移动端唯一的目录入口。桌面顶栏是品牌 + 六入口 + 更多 + ⌘K 键帽（路由跳转）+ 搜索 icon（静态搜索）+ 设置 |
 | 移动端分工 | **【必须】** `.s9-frame-search`（`data-act="global-search"` + `aria-label="打开全站搜索：术语 / 题库 / 法规 / 页面"` + `aria-keyshortcuts="/"` + `F.icon('search')`）**桌面与移动端都可见**：桌面点击走 `S9.openGlobalSearch()` 打开 `#palette[data-mode="content"]`（静态内容）；移动预览走同一函数的屏内分支打开 `#mobile-search`（术语 / 简语 / 电码 / 公式 / 题库 / 页面法规五组静态内容 + 页面）。dock「更多」打开 186 条路由目录 Sheet。顶栏搜索 icon 与 dock「更多」不共用触发者、不共用弹层 |
 | 数据 | `S9.ROUTES` 是 `crates/core/src/registry.rs::MODULES` 的只读快照（`[path, title, groupKey]`），当前 186 条 / 17 个功能分组 + 5 条直链；分组名与顺序写在 `MORE_GROUPS`，其第 4 列（历史代表板）只作目录展示兼容读取，不参与落板。改注册表必须重生成快照，§9 一键脚本逐条比对路径集合 |
-| 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有板（42 张页面级 + 144 张 `pg_*` 骨架板），每条都能点，且 `data-board` 必须是已注册板 id |
+| 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有板（43 张页面级 + 143 张 `pg_*` 骨架板），每条都能点，且 `data-board` 必须是已注册板 id |
 | 面板（桌面） | `F.frameMorePanel()` 走 `F.pkPanel()`，是 Picker 的宽版变体：挂 `.s9-pk-layer`、`--r3`、`--z-popover`、`S9.presence` 卸载；`S9.pkPlace()` 的 `data-pk-kind="nav"` 分支取**整条顶栏**的 rect —— 左沿与顶栏版心对齐、宽度随顶栏、6px 间隙从顶栏下沿算，高度上限 `min(620px, 视口−顶栏下沿−16px)` |
 | 面板（移动端） | **【必须】** `#board[data-view='mobile']` 下 `S9.pkMount()` 把同一个面板挂到 `.s9-mobile-shell`（不是 body 层），`S9.pkPlace()` 的 `nav` 分支清空内联几何、由 CSS 用 `position: absolute; inset: 26px 10px 10px` 铺满手机屏，`z-index: var(--z-demo-dialog)` 盖过 dock，`transform-origin: center bottom`、退场 `translateY(16px)`。没有 `F.frame` 的 12 张规格 / 组件板由 `S9.render()` 在手机壳里补一份 `.s9-more-portal` 面板；`S9.moreToggle()` 直接以 dock 按钮为触发者（顶栏已无触发器），归位容器取 `.s9-frame-more` 或 `.s9-more-portal`，保证 198 张板行为一致 |
 | 分区滚动 | **【必须】** 面板是 `display: flex; flex-direction: column; overflow: hidden`：`.s9-frame-more-head`（标题 / 计数 / 筛选框 / ⌘K）与 `.s9-frame-more-foot`（说明 / 按钮）`flex: none` 常驻不滚；只有 `.s9-frame-more-body`（`flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain`）滚动。滚动容器必须**包住** `columns: 4` 的 grid，而不是给 grid 自身限高 —— 分栏一旦被约束高度就会横向长出新列 |
@@ -333,15 +333,15 @@ S9.motion = {
 
 ---
 
-### 4.8 页面覆盖口径：42 张页面级板 + 144 张路由骨架板
+### 4.8 页面覆盖口径：43 张页面级板 + 143 张路由骨架板
 
 **【必须】** `S9.ROUTES`（`crates/core/src/registry.rs::MODULES` 的只读快照）里的**每条注册表路由都要有一个板文件**：
-42 条是页面级板（28 条主路径 + 14 条提升的 `pg_*`），其余 144 条是路由骨架板，一页一文件。**路径一一对应不等于数据一一对应**：每个板还必须由运行时契约给出数据来源、可得状态、空态策略，
+43 条是页面级板（28 条主路径 + 15 条提升的 `pg_*`），其余 143 条是路由骨架板，一页一文件。**路径一一对应不等于数据一一对应**：每个板还必须由运行时契约给出数据来源、可得状态、空态策略，
 族级仅组件参考、数据由契约解析，不按分组回退补数。逐项对照（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）登记在
 [`s9-console-page-coverage.md §6`](s9-console-page-coverage.md)，本文只写口径，不重复清单。
 
 - **【必须】一条路由一个板文件、一页一文件**：每条路由对应一个 `S9.B.<id>` 与一个 `pages/<id>.js`，
-  `S9.pages` 共 198 张 = 42 张页面级板 + 144 张 `routePageSlug(path)` 生成的路由骨架板 + 12 张规格 / 组件板。
+  `S9.pages` 共 198 张 = 43 张页面级板 + 143 张 `routePageSlug(path)` 生成的路由骨架板 + 12 张规格 / 组件板。
   同一条路由只认它的板，不允许用族级代表板或按分组回退充当覆盖。
 - **【必须】`routeBoard()` 精确命中**：只认精确路径，在 `S9.pages[].route` 里找板，漏板立即抛错；
   `MORE_GROUPS` 第 4 列（历史代表板）只用于目录展示的兼容读取，不参与落板。
@@ -724,10 +724,10 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 - [ ] `【必须】` 源码扫描零裸值：无 `z-index: <数字>`、无 CSS 裸毫秒、无 `[data-state='<大写>']`、无硬编码 `--scrim` / `--shadow-pop` 值、无 `!important` 声明、无原生 `<select>` 标签、无 `repeating-linear-gradient` 刻度（一键脚本见下）。
 
 - [ ] `【必须】` 单一来源：11 档色阶数组只有 `S9.SCALE` 一份；时长只在 `:root` / `S9.motion`；`CLOSED` 不出现在 DOM 状态赋值里。
-- [ ] `【必须】` 数据支持契约：144 条骨架板逐条经 `S9.routeDataContract` 解析，每板展示「数据契约 / DATA CONTRACT」面板；
+- [ ] `【必须】` 数据支持契约：143 条骨架板逐条经 `S9.routeDataContract` 解析，每板展示「数据契约 / DATA CONTRACT」面板；
   生成板不得出现路径哈希造数（`seed` / `pct` / `focus` 等业务读数）；读数必须有来源、可得状态与空态策略，
   无来源时是空态 `—` / `待补数据` / `待录入` 或带可见「示意样本 · 非业务读数」标注（逐项矩阵见 `s9-console-page-coverage.md §6`）。
-- [ ] `【必须】` 主板读数必须有来源：42 张页面级板里的 `F.stat` / `F.readout` / `F.meter` 必须带 `data-source` / `data-contract`，或同屏可见「示意样本 · 非业务读数」；144 张骨架板禁止业务读数。检查：先按 `S9.PAGE_LEVEL_BOARD_IDS` 排除 42 张页面级板，剩下的 `pg_*` 骨架板里 `grep -n "F\.stat\|F\.readout\|F\.meter"` 应为空；再逐板核对同屏是否有契约面板或示意标注。
+- [ ] `【必须】` 主板读数必须有来源：43 张页面级板里的 `F.stat` / `F.readout` / `F.meter` 必须带 `data-source` / `data-contract`，或同屏可见「示意样本 · 非业务读数」；143 张骨架板禁止业务读数。检查：先按 `S9.PAGE_LEVEL_BOARD_IDS` 排除 43 张页面级板，剩下的 `pg_*` 骨架板里 `grep -n "F\.stat\|F\.readout\|F\.meter"` 应为空；再逐板核对同屏是否有契约面板或示意标注。
 - [ ] `【必须】` 每个读数必须回答「来自哪张表 / 哪个接口 / 哪个本地 key」；答不出来就改成空态或删掉，不接受「默认值补数」。
 - [ ] `【必须】` 全部页面板（`S9.pages.length`，当前 198）都渲染出非空 `.s9-page`，控制台 `0 errors` / `0 pageerror`。
 - [ ] `【必须】` 全 `data-act` 逐一点一遍，0 报错；移动端 360px × 全部板无横向溢出；打印页数等于板数。
@@ -758,10 +758,10 @@ assert len(links) == 16 and len(scripts) == 325, (len(links), len(scripts))
 for rel in links + scripts:
     assert (base / rel).is_file(), '缺模块文件: ' + rel
 
-# 186 条路由各有板：42 张页面级板 + 144 张 pg_* 路由骨架板（另 14 张 pg_* 已提升）
+# 186 条路由各有板：43 张页面级板 + 143 张 pg_* 路由骨架板（另 15 张 pg_* 已提升）
 assert len(list(Path('docs/design/s9/src/pages').glob('pg_*.js'))) == 158, '缺路由骨架板'
 
-# 144 张骨架板禁止业务读数；14 张已提升的 pg_* 页面级板按主板规则放行。
+# 143 张骨架板禁止业务读数；15 张已提升的 pg_* 页面级板按主板规则放行。
 constants_src = Path('docs/design/s9/src/constants.js').read_text(encoding='utf-8')
 start = constants_src.index('const PROMOTED_PAGE_BOARDS')
 promoted_pg = set(re.findall(r"'(pg_[^']+)'", constants_src[start:constants_src.index(']);', start)]))

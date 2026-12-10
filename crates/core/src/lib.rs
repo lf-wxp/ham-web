@@ -210,6 +210,7 @@ pub mod propagation;
 pub mod provenance;
 pub mod province_map;
 pub mod psk31;
+pub mod qcode;
 pub mod qrp;
 pub mod qsl_card;
 pub mod qsl_image;

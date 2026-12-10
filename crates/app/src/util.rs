@@ -209,8 +209,17 @@ fn sticky_inset() -> f64 {
 /// 这里按吸顶层的**实际下沿**算偏移（口径见 [`sticky_inset`]），
 /// 目标顶部落在它下方 12px 处。
 pub fn scroll_to_element(el: &web_sys::Element) {
+  scroll_to_element_below(el, 0.0);
+}
+
+/// 同 [`scroll_to_element`]，再额外让出 `extra` 像素。
+///
+/// 页面上有**第二根吸顶栏**（`StickyPanel` 里的查询条 / 工具条）时，目标顶部只让到
+/// 导航下沿仍会被那根栏盖住；调用方量出栏的实际高度传进来即可，不写死偏移。
+pub fn scroll_to_element_below(el: &web_sys::Element, extra: f64) {
   let y = el.get_bounding_client_rect().top() + window().scroll_y().unwrap_or(0.0)
     - sticky_inset()
+    - extra
     - 12.0;
   window().scroll_to_with_x_and_y(0.0, y.max(0.0));
 }

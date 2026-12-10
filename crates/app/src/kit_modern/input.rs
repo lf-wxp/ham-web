@@ -40,6 +40,10 @@ pub fn ModernInput(
   #[prop(optional, into)]
   min: Signal<String>,
   #[prop(optional, into)] max: Signal<String>,
+  /// 左侧装饰（搜索框的放大镜）：绝对定位在输入框左端，不参与布局，也不进入无障碍树。
+  /// 需要它同时给输入框让出内边距（`data-adorn-left`），否则图标会压住文字。
+  #[prop(optional)]
+  prefix: Option<ViewFn>,
   /// 回车提交（搜索框「按回车跳转」一类场景）。不传就只做普通输入。
   #[prop(optional, into)]
   on_enter: Option<Callback<()>>,
@@ -53,10 +57,15 @@ pub fn ModernInput(
   // 其余类型逐字回传。事件里读的是当时的 `kind`，所以只在事件处理时判断，不订阅。
   let compose = crate::composition::Composition::new();
   let is_search = move || kind.with_untracked(|k| k == "search");
+  let has_prefix = prefix.is_some();
+  // 清除后把焦点还给输入框：设计契约是「清空关键词，焦点留在输入框」，
+  // 否则用户要继续改关键词还得再点一次输入框。
+  let input = NodeRef::<leptos::html::Input>::new();
 
   view! {
-    <div class=format!("md-input-wrap {class}")>
+    <div class=format!("md-input-wrap {class}") data-adorn-left=has_prefix.then_some("")>
       <input
+        node_ref=input
         class="md-input"
         id=move || non_empty(id.get())
         type=move || kind.get()
@@ -99,6 +108,14 @@ pub fn ModernInput(
           submit.run(());
         }
       />
+      {prefix
+        .map(|p| {
+          view! {
+            <span class="md-adorn md-adorn-left" aria-hidden="true">
+              {p.run()}
+            </span>
+          }
+        })}
       {move || {
         (!value.get().is_empty())
           .then(|| {
@@ -107,7 +124,12 @@ pub fn ModernInput(
                 type="button"
                 class="md-input-clear"
                 aria-label=move || t("exam.clear")
-                on:click=move |_| on_input.run(String::new())
+                on:click=move |_| {
+                  on_input.run(String::new());
+                  if let Some(el) = input.get() {
+                    let _ = el.focus();
+                  }
+                }
               >
                 <ModernIcon kind=MIcon::Close />
               </button>

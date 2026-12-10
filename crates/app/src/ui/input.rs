@@ -410,6 +410,8 @@ pub fn Input(
 
   // 有图标时输入框要让出内边距。以前靠 `.md-input-wrap:has(.md-adorn-left)`，Firefox 120 及以下
   // 不认 `:has()`，图标就压在输入文字上；现在由这里写属性，CSS 用普通属性选择器。
+  // 这两个插槽可能装可交互的步进按钮（`NumberField`）或单位文本，所以整块**不能**像
+  // `kit_modern::ModernInput` 的 `prefix` 那样 `aria-hidden`：那边的契约是纯装饰。
   let adorn_left = (modern && prefix.is_some()).then_some("");
   let adorn_right = (modern && suffix.is_some()).then_some("");
 

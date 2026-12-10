@@ -1,0 +1,535 @@
+/* ============================================================
+   简语速查 /q-code（现代风）与紧凑练习面板
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_q_code.js` 与
+   `docs/design/s9/style/page-specific.css` 的「简语速查」段。
+
+   两类样式：
+   - **通用组件**：紧凑练习面板（`kit_modern::ModernDrillPanel`）、题面屏
+     （`ModernDrillPrompt`）、判分选项（`ModernDrillOption`）—— `md-drill-*`，
+     别的页面可以直接复用；
+   - **页面专属**：`md-qcode-*` 的吸顶查询条、8/4 双栏、组面板与行式词条。
+
+   颜色只走 token：选中 / 行悬停取蓝，行动与「常用」点取橙，判分绿 / 红取语义色，
+   分隔线取 `--md-border`；尺寸是设计板量出的定值（132px 术语列、18px 术语）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 通用：紧凑练习面板 ---------- */
+  .md-drill {
+    overflow: hidden;
+  }
+
+  .md-drill-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-3-5);
+  }
+
+  .md-drill-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-drill-score {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 题面屏：内凹底 + 极淡蓝内辉光，与设计板 `--screen-bg` / `--screen-shadow` 同源。 */
+  .md-drill-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-3);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+    text-align: center;
+  }
+
+  .md-drill-prompt[data-layout="start"] {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .md-drill-prompt-code {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xl);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .md-drill-prompt-text {
+    margin: var(--md-space-0-5) 0 0;
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-drill-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-drill-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 在 `.md-quiz-opt` 的判分三态上收一档密度：右栏只有 4 栏宽，选项按 12px 排。 */
+  .md-drill-option {
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-drill-option-center {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-drill-option-center .md-quiz-text {
+    flex: none;
+  }
+
+  .md-drill-verdict {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-inline-start: auto;
+    color: var(--md-green);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-drill-verdict svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .md-drill-option-center .md-drill-verdict {
+    margin-inline-start: 0;
+  }
+
+  /* 反馈行：颜色之外永远有文字（正确 / 正确答案：…）。 */
+  .md-drill-feedback {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    min-height: 20px;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-drill-feedback[data-state="right"] {
+    color: var(--md-green);
+  }
+
+  .md-drill-feedback[data-state="wrong"] {
+    color: var(--md-danger-ink);
+  }
+
+  .md-drill-feedback svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-drill-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+}
+
+@layer components {
+  /* ---------- 页面：查询条 + 双栏 ---------- */
+  .md-qcode {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+  }
+
+  .md-qcode-query {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface);
+  }
+
+  .md-qcode-query-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  /* 搜索框：设计板是 40px、左侧放大镜、等宽输入。 */
+  .md-qcode-search {
+    flex: 1 1 320px;
+    min-width: 220px;
+  }
+
+  .md-qcode-search .md-input {
+    padding-inline-start: 36px;
+    font-family: var(--md-font-mono);
+  }
+
+  .md-qcode-search .md-adorn-left {
+    inset-inline-start: 11px;
+  }
+
+  .md-qcode-search .md-adorn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .md-qcode-scope {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-qcode-hit {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1-5);
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  .md-qcode-hit-value {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .md-qcode-hit-den {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-qcode-query-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-qcode-query-bottom > .md-label {
+    flex: none;
+    margin-inline-end: 2px;
+    white-space: nowrap;
+  }
+
+  .md-qcode-note {
+    margin-inline-start: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    white-space: nowrap;
+  }
+
+  .md-qcode-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3);
+    align-items: start;
+  }
+
+  .md-qcode-dict {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+    min-width: 0;
+  }
+
+  .md-qcode-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+    min-width: 0;
+  }
+
+  /* ---------- 组面板与行式词条 ---------- */
+  .md-qcode-group {
+    min-width: 0;
+  }
+
+  .md-qcode-group-panel {
+    overflow: hidden;
+  }
+
+  .md-qcode-group-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-qcode-group-index {
+    padding-top: 3px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    letter-spacing: 0.08em;
+  }
+
+  .md-qcode-group-title {
+    min-width: 0;
+  }
+
+  .md-qcode-group-title h2 {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-md);
+    line-height: 1.25;
+  }
+
+  .md-qcode-group-title p {
+    margin: 3px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-qcode-group-count {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin-inline-start: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-qcode-group-count b {
+    color: var(--md-fg);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .md-qcode-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+
+  .md-qcode-row {
+    display: grid;
+    grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+    gap: var(--md-space-3);
+    align-items: start;
+    padding: var(--md-space-2-5) var(--md-space-4);
+    border-top: 1px solid var(--md-border);
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  /* 双栏时前两行是两列的首行，不画上沿分隔线。 */
+  .md-qcode-row:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .md-qcode-row:hover {
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+  }
+
+  .md-qcode-term {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .md-qcode-term-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    min-width: 0;
+  }
+
+  .md-qcode-term b {
+    font-family: var(--md-font-mono);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+  }
+
+  /* 中文术语不套等宽：16px 展示体，避免汉字被等宽字拉宽。 */
+  .md-qcode-term[data-cjk="true"] b {
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-base);
+    letter-spacing: 0;
+  }
+
+  .md-qcode-term em {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+    font-style: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* 常用橙点：只在「全部」视图显示；「常用」视图里所有词条都常用，整列点只是噪声。 */
+  .md-qcode-list[data-all="false"] .md-qcode-common {
+    display: none;
+  }
+
+  /* 点槽位固定 6px：非常用项也占位，避免「全部」视图里术语列逐行错位。 */
+  .md-qcode-common {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    width: 6px;
+  }
+
+  .md-qcode-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-accent);
+  }
+
+  .md-qcode-body {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .md-qcode-body p {
+    margin: 0;
+    font-size: var(--md-text-sm);
+    line-height: 1.55;
+  }
+
+  .md-qcode-alias {
+    display: block;
+    margin-top: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+}
+
+@layer components {
+  /* ≥1024：8 / 4 双栏；词典双栏行式。 */
+  @media (width >= 1024px) {
+    .md-qcode-grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--md-space-5);
+    }
+  }
+
+  /* 900–1023：单列，练习两张并排（数据契约在设计板里，产品页没有）。 */
+  @media (width < 1024px) {
+    .md-qcode-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  /* <900：词条改单栏，恢复逐行分隔线；查询条第二行的说明收起 ——
+     英 / 西语的组名更长，折到第三行只会把查询条撑高一倍（中文同样适用）。 */
+  @media (width < 900px) {
+    .md-qcode-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-qcode-row:nth-child(-n + 2) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-qcode-list .md-qcode-row:first-child {
+      border-top: 0;
+    }
+
+    .md-qcode-note {
+      display: none;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-qcode-rail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 640px) {
+    .md-qcode-query-top {
+      align-items: stretch;
+    }
+
+    .md-qcode-search {
+      flex-basis: 100%;
+    }
+
+    /* 视觉收起，读屏仍能听到计数变化（`role="status"` 不能配 `display:none`）。 */
+    .md-qcode-hit {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .md-qcode-query-bottom {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .md-qcode-query-bottom .md-chip {
+      flex: 0 0 auto;
+    }
+
+    .md-qcode-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-1);
+      padding: var(--md-space-2-5) var(--md-space-3-5);
+    }
+  }
+}
+
+/* <720 取消查询条吸顶：`position: sticky` 是 `StickyPanel` 的 Tailwind 工具类
+   （utilities 层），层内的同名规则压不过它，所以这一条写在层外并带现代风门禁。 */
+@media (width < 720px) {
+  html[data-ui-style="modern"] .md-qcode-dock {
+    position: static;
+  }
+}

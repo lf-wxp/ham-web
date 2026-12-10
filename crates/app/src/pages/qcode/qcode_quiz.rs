@@ -1,37 +1,12 @@
-use ham_web_core::exam::shuffle_in_place;
 use ham_web_core::glossary::GlossaryEntry;
+use ham_web_core::qcode::{common_qcode_pool, qcode_question};
 use leptos::prelude::*;
 
 use crate::components::quiz_option::QuizOption;
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::pages::SLANG_CATEGORY;
 use crate::ui::Button;
 use crate::util::random;
-
-/// 出题：随机选一个 Q 简语，返回 (简语, 4 个含义选项, 正确含义)。
-fn make_qcode_question(pool: &[&GlossaryEntry]) -> Option<(String, Vec<String>, String)> {
-  if pool.len() < 4 {
-    return None;
-  }
-  let ans_idx = (random() * pool.len() as f64) as usize;
-  let ans = pool[ans_idx];
-  let mut distractors: Vec<String> = Vec::new();
-  let mut guard = 0;
-  while distractors.len() < 3 && guard < 200 {
-    guard += 1;
-    let di = (random() * pool.len() as f64) as usize;
-    let d = pool[di];
-    if di != ans_idx && d.desc != ans.desc && !distractors.contains(&d.desc) {
-      distractors.push(d.desc.clone());
-    }
-  }
-  let mut opts = vec![ans.desc.clone()];
-  opts.extend(distractors);
-  let mut rng = random;
-  shuffle_in_place(&mut opts, &mut rng);
-  Some((ans.term.clone(), opts, ans.desc.clone()))
-}
 
 /// Q 简语测验：给简语选含义。
 #[component]
@@ -44,20 +19,12 @@ pub(super) fn QCodeQuiz(entries: &'static [GlossaryEntry]) -> impl IntoView {
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    let pool: Vec<&'static GlossaryEntry> = entries
-      .iter()
-      .filter(|e| {
-        e.category_key() == SLANG_CATEGORY
-          && e.term.len() == 3
-          && e.term.starts_with('Q')
-          && e.term.is_ascii()
-          && e.common
-      })
-      .collect();
-    if let Some((t, opts, a)) = make_qcode_question(&pool) {
-      question.set(t);
-      options.set(opts);
-      answer.set_value(a);
+    let pool = common_qcode_pool(entries);
+    let mut rng = random;
+    if let Some(next) = qcode_question(&pool, &mut rng) {
+      question.set(next.prompt);
+      options.set(next.options);
+      answer.set_value(next.answer);
     }
     feedback.set(None);
   };

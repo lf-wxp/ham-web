@@ -1,27 +1,12 @@
-use ham_web_core::exam::shuffle_in_place;
 use ham_web_core::glossary::GlossaryEntry;
+use ham_web_core::qcode::{common_qcode_pool, qcode_reverse_question};
 use leptos::prelude::*;
 
 use crate::components::quiz_option::QuizOption;
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::pages::SLANG_CATEGORY;
 use crate::ui::{Button, Variant};
 use crate::util::random;
-
-/// 常用 Q 简语词条（三字母、以 Q 开头、ASCII、常用）。
-fn qcode_pool(entries: &[GlossaryEntry]) -> Vec<&GlossaryEntry> {
-  entries
-    .iter()
-    .filter(|e| {
-      e.category_key() == SLANG_CATEGORY
-        && e.term.len() == 3
-        && e.term.starts_with('Q')
-        && e.term.is_ascii()
-        && e.common
-    })
-    .collect()
-}
 
 /// Q 简语反向测验：给出含义，从四个简语中选出正确项。
 #[component]
@@ -34,29 +19,13 @@ pub(super) fn QCodeReverseQuiz(entries: &'static [GlossaryEntry]) -> impl IntoVi
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    let pool = qcode_pool(entries);
-    if pool.len() < 4 {
-      return;
-    }
-    let ans_idx = (random() * pool.len() as f64) as usize;
-    let ans = pool[ans_idx];
-    answer.set_value(ans.term.clone());
-    question.set(ans.desc.clone());
-    let mut distractors: Vec<String> = Vec::new();
-    let mut guard = 0;
-    while distractors.len() < 3 && guard < 200 {
-      guard += 1;
-      let di = (random() * pool.len() as f64) as usize;
-      let d = pool[di];
-      if di != ans_idx && !distractors.contains(&d.term) {
-        distractors.push(d.term.clone());
-      }
-    }
-    let mut opts = vec![ans.term.clone()];
-    opts.extend(distractors);
+    let pool = common_qcode_pool(entries);
     let mut rng = random;
-    shuffle_in_place(&mut opts, &mut rng);
-    options.set(opts);
+    if let Some(next) = qcode_reverse_question(&pool, &mut rng) {
+      answer.set_value(next.answer);
+      question.set(next.prompt);
+      options.set(next.options);
+    }
     feedback.set(None);
   };
   load_next();

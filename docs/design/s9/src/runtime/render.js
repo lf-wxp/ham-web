@@ -160,6 +160,7 @@ S9.render = () => {
 
 S9.setBoard = (id) => {
   if (!S9.pages.some(p => p.id === id)) return;
+  if (id !== 'pg_daily_challenge') S9.stopDailyTimer();
   S9.state.board = id;
   S9.render();
   // 键盘换板不走 click 委托，屏内 Dialog 的 inert / aria-hidden 在这里同步

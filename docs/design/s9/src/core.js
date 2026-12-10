@@ -85,6 +85,11 @@ S9.state = {
   examSeconds: 28 * 60 + 36,
   examRunning: false,
   examAnswers: 24,
+  dailyPhase: 'idle',
+  dailyBank: 'A',
+  dailySeconds: 10 * 60,
+  dailyAnswers: {},
+  dailyOpenExplain: {},
   paletteQuery: '',
   globalQuery: '',
   searchMode: 'route',
@@ -153,7 +158,7 @@ const dataAttrs = (data) => data
 
 S9.B = {};
 
-/* 186 条路由各有一个板文件：41 条页面级板，145 条是按功能族渲染的路由骨架；页面路径 / 标题 /
+/* 186 条路由各有一个板文件：43 条页面级板，143 条是按功能族渲染的路由骨架；页面路径 / 标题 /
    分组 / 签名由各板自己传入。这里只放渲染契约，不替代「一页一文件」的板注册。 */
 S9.ROUTE_ARCHETYPES = {
   examPractice: { name: '备考流程', layout: 'exam', sig: 'practice' },
@@ -177,7 +182,7 @@ S9.ROUTE_ARCHETYPES = {
 };
 
 /* 设计板只展示有工程事实源的数据契约：缺数据保持空态，不用路径哈希或默认值补数。
-   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 145 张骨架板各写一份假数据。 */
+   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 143 张骨架板各写一份假数据。 */
 S9.LAYOUT_DATA_CONTRACTS = {
   exam: {
     source: 'public/questions/*.json · 本地练习 / 考试存档',
@@ -342,6 +347,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     empty: '无错题 / 收藏时不预置打印条目',
     items: ['题卡', '错题 / 收藏', '打印结果'],
     note: '打印内容由题库与本地集合生成，不预写条数。',
+  },
+  '/daily-challenge': {
+    source: 'public/questions/*.json · data::load_bank · localStorage daily-challenge',
+    availability: '本地题库 · 本机成绩',
+    empty: '今日尚未挑战 / 无成绩时保持 —',
+    items: ['今日 10 题', '答题进度', '今日成绩', '连续与最长挑战'],
+    note: '成绩保留 90 天，但页面只展示今日与连击；不把历史列表画进本页。',
   },
   '/bestiary': {
     source: 'mistake-book（错题条目）· rpg-bestiary（已消除 key 集合）',

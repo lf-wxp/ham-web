@@ -633,9 +633,14 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
       color var(--md-dur-fast) var(--md-ease);
   }
 
-  .md-quiz-opt:hover {
+  /* 判分后选项整体禁用：悬停不再换描边 / 文字色，光标也不该是手型。 */
+  .md-quiz-opt:hover:not(:disabled) {
     border-color: var(--md-border-strong);
     color: var(--md-fg);
+  }
+
+  .md-quiz-opt:disabled {
+    cursor: default;
   }
 
   .md-quiz-key {

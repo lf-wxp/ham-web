@@ -268,6 +268,37 @@ S9.toggleExamTimer = () => {
   S9.toast(s.examRunning ? 'TX WINDOW · 计时开始' : '倒计时已暂停');
 };
 
+/* 每日挑战的板内计时：只在 daily-start / 答题中预览时启动，交卷 / 切状态 / 离开板即停。
+   倒计时只改文本与一个 data-danger，不重建整板；到 0 自动进结算。 */
+S9.startDailyTimer = () => {
+  const s = S9.state;
+  if (dailyTick) { clearInterval(dailyTick); dailyTick = null; }
+  dailyTick = setInterval(() => {
+    s.dailySeconds = Math.max(0, s.dailySeconds - 1);
+    const time = `${pad(Math.floor(s.dailySeconds / 60))}:${pad(s.dailySeconds % 60)}`;
+    const danger = s.dailySeconds <= 60;
+    $$('[data-daily-timer]').forEach(el => { el.textContent = time; });
+    $$('[data-daily-danger]').forEach(el => { el.dataset.danger = danger ? '1' : '0'; });
+    $$('[data-daily-warning]').forEach(el => {
+      el.hidden = !danger;
+      el.textContent = danger ? `只剩 ${time}，到点将自动交卷` : '';
+    });
+    if (s.dailySeconds === 0) {
+      clearInterval(dailyTick);
+      dailyTick = null;
+      s.dailyPhase = 'finished';
+      S9.render();
+      const scroller = $('#board .s9-mobile-screen') || $('.s9-canvas');
+      if (scroller) scroller.scrollTop = 0;
+      S9.toast('时间到 · 自动交卷 · 板内示例');
+    }
+  }, S9.motion.tick);
+};
+
+S9.stopDailyTimer = () => {
+  if (dailyTick) { clearInterval(dailyTick); dailyTick = null; }
+};
+
 /* dock 的「更多」是移动端唯一的路由目录入口：顶栏不再有「更多」触发器，
    所以触发者就是 dock 按钮本身（收起时焦点也还给它）；面板归位容器仍是原来的
    .s9-frame-more / .s9-more-portal —— 后者给 12 张没有 F.frame 的规格 / 组件板用。 */

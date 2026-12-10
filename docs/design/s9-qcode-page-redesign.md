@@ -1,6 +1,6 @@
 # S9 · 简语速查页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。只描述 `/q-code` 在 S9 CONSOLE 视觉语言下的重新设计；设计板 `pg_q_code` 已按本文重画，**不修改** `crates/app/src/pages/qcode/` 的真实页面，也不改变词表数据、分组规则、搜索口径或测验判分。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。只描述 `/q-code` 在 S9 CONSOLE 视觉语言下的重新设计；设计板 `pg_q_code` 已按本文重画，现代风产品页已按本文实现（`crates/app/src/pages/qcode/modern/`），像素风保留原布局（`qcode_view.rs`）；不改变词表数据、分组规则、搜索口径或测验判分。
 > **功能基线**：`crates/app/src/pages/qcode/` 的现行全部功能——187 条「用语」词条、Q 简语 / 通联缩语 / 通联用语三组、「常用 / 全部」、搜索、`?q=`、两组随机测验、四张计数卡、分组空态与加载骨架；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
 > **设计板位置**：`/q-code` 对应页面级板 `pg_q_code`（`docs/design/s9/src/pages/pg_q_code.js`，签名 `index`）；本方案已并入该板，见 §9。
@@ -152,7 +152,7 @@ DOM 顺序为 **HEAD → QUERY → 词典 A/B/C → 练习 D1/D2 → 数据契�
 | 900–1023 | 单列：词典 → 练习 | 两行，吸顶 | 双栏行式 | 练习 1 / 练习 2 两列并排，数据契约通栏 |
 | 720–899 | 单列 | 两行，吸顶 | **单栏行式** | 练习 1 / 练习 2 两列并排 |
 | 640–719 | 单列 | 查询条改为静态；搜索独占一行，范围与命中第二行 | 单栏 | 练习单列 |
-| <640 | 单列 | 搜索独占一行；范围一行；**隐藏「当前匹配」**；组跳转横向滚动 | 单栏，术语与释义上下堆叠（<480） | 练习单列；下一题按钮通栏 |
+| <640 | 单列 | 搜索独占一行；范围一行；**隐藏「当前匹配」**；组跳转横向滚动 | 单栏，术语与释义上下堆叠（<640） | 练习单列；下一题按钮通栏 |
 | 390（手机预览） | 同 <640 | 静态，高约 165px | 单栏 | 单列，D2 选项仍 2×2 |
 
 - 窄屏顺序是「查询 → 词条 → 练习」，不是把练习塞回词条之前；要练习时点查询条的「练习」Chip 直达。
@@ -574,7 +574,8 @@ DOM 顺序为 **HEAD → QUERY → 词典 A/B/C → 练习 D1/D2 → 数据契�
 - **路由**：`/q-code`，注册表标题「简语」（`crates/core/src/registry.rs`）。
 - **设计板**：页面级板 `pg_q_code`，文件 `docs/design/s9/src/pages/pg_q_code.js`；签名 `index`，分组「备考速查」，数据契约 `DC-reference`。
 - **当前板内容**：已按本方案重画——页头 + 查询条 + 8/4 双栏（三组词典 / 练习台 / 数据契约）+ 状态矩阵；旧 20 条 Q 码表、A–F 字母索引、试听按钮已删除。
-- **本轮改动**：`docs/design/s9/src/pages/pg_q_code.js`、`docs/design/s9/style/page-specific.css`、`docs/design/s9/src/core.js` 的 `/q-code` 数据契约覆盖；**未改** `crates/app/src/pages/qcode/`，产品页面仍是现行实现。
+- **产品落地（2026-12）**：现代风已按本方案实现——`crates/app/src/pages/qcode/modern/`（页头 + 吸顶查询条 + 8/4 双栏 + 两组练习）、`crates/app/style/modern/kit/14-qcode.css`；分组、筛选与出题口径抽到 `crates/core/src/qcode.rs`（带单测）。像素风保留原布局（`qcode_view.rs`）。设计板上的「数据契约」「状态矩阵」仍只是板面说明，未进产品页（与图鉴页同一口径）。
+- **设计板改动**：`docs/design/s9/src/pages/pg_q_code.js`、`docs/design/s9/style/page-specific.css`、`docs/design/s9/src/core.js` 的 `/q-code` 数据契约覆盖。
 
 ### 9.2 本轮设计板改动
 
@@ -611,4 +612,77 @@ DOM 顺序为 **HEAD → QUERY → 词典 A/B/C → 练习 D1/D2 → 数据契�
 - `docs/design/s9/src/core.js`：新增 `/q-code` 的 `S9.ROUTE_DATA_OVERRIDES`，把来源收窄到 `/data/glossary/*.json` 的 `slang.json`。
 - `docs/README.md`：设计稿索引登记本文。
 - `docs/design/s9-console-data-todo.md`：P1-4 行同步为查询条 / 三组词条 / 两组测验，数据源改为 `data/glossary/slang.json`。
-- `crates/app/`：未改；产品页面仍是现行实现。
+- `crates/app/`：设计板这一轮未改；现代风产品页的落地与审核修复见 §9.1 与 §10。
+
+---
+
+## 10. 现代风落地审核与修复追踪
+
+> 对象：2026-12-10 的未提交变更（`crates/core/src/qcode.rs`、`pages/qcode/modern/`、`kit_modern/` 的 `ModernChipLink` / `ModernDrill*`、`ModernInput` 的 `prefix`）。
+> 审核时 `fmt` / `clippy` / `check-i18n` / `check-ui` / `check-structure` / core 单测全部通过，下表是静态门禁看不到的问题。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| M1 | 中 | `modern/query_bar.rs` `jump` | 对所有点击 `prevent_default()`：Ctrl / Cmd / Shift / 中键点击被吞，与 `ModernChipLink`「可中键新开」的承诺矛盾 | 修饰键或非左键点击直接放行，保留浏览器默认行为 | 已修 |
+| M2 | 中 | `kit_modern/input.rs` 清除按钮 | 清除后回焦是全站 `ModernInput` 的行为变更，需确认其它页面无回归 | 保留（清除按钮卸载后焦点否则落回 `body`，回焦是正确的无障碍行为）；核对各调用点与 e2e，写进 `docs/ui/modern.md` | 已修 |
+| M3 | 中 | `e2e/tests/` | 现代风简语页的交互没有 e2e：筛选计数、跳转、`?q=`、清除回焦、练习判分 | 新增 `qcode.spec.ts`，现代风与像素风各验各的 | 已修 |
+| L1 | 低 | `modern/dict_panel.rs` | 「全部」视图约 187 行一次挂完，未用 `grow_cap` | 默认「常用」首帧约 59 行；「全部」是用户切换触发而非首帧。登记 `docs/engineering/performance.md` §3（无实测数字，条件写明） | 已登记 |
+| L2 | 低 | `modern/drill_q.rs` / `drill_reverse.rs`（合并前的两份实现，最终只有 `drill.rs`） | 两个约 150 行的练习组件几乎逐行重复 | 抽出 `drill.rs`，两题型只传出题函数与排法 | 已修 |
+| L3 | 低 | `drill_option.rs` / 练习反馈 | 答后全部选项 `disabled`，焦点落回 `body`；反馈节点随内容创建，读屏可能不播报 | 判分后焦点移到「下一题」；反馈容器常驻，只换内容 | 已修 |
+| L4 | 低 | `drill_panel.rs` + 练习底栏 | 分数在面板头与底栏各显示一次，读屏重复 | 底栏那份 `aria-hidden`（视觉保留，设计板如此） | 已修 |
+| L5 | 低 | `modern/entry_row.rs` | 「又称」文案在非响应式位置调用 `t()`，切换语言不更新；分隔符写死「、」 | `t()` 放进 `move ||`；分隔符改走词条 | 已修 |
+| L6 | 低 | `crates/core/src/qcode.rs` 单测 | 缺 `of_term` 边界与「凑不齐 4 个选项返回 `None`」用例 | 补测试 | 已修 |
+| L7 | 低 | `query_bar.rs` / `skeleton.rs` / `qcode_page.rs` | 作用域选择器借用 `morse.scope` 词条；骨架与页头 `kicker` 写法不一；加载分支 `return` 与 `match` 混用 | 新增专属词条；统一写法 | 已修 |
+
+### 10.1 验证口径与结果（2026-12-10）
+
+口径：`cargo fmt --check` · `cargo clippy -p ham-web-core --all-targets` · `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` ·
+`cargo test -p ham-web-core qcode` · `check-i18n` / `check-ui` / `check-structure` / `check-readme` · `cargo make i18n-pack` 后跑 `qcode.spec.ts`、`new_features.spec.ts`、
+`mobile_overflow.spec.ts`、`i18n_layout.spec.ts`（`MOBILE_ONLY=/q-code I18N_ONLY=/q-code`，像素风与 `E2E_UI_STYLE=modern` 各一档）。
+
+| 项 | 结果 |
+| --- | --- |
+| fmt / clippy（core、wasm app）/ 四个 check / core 单测 | 全绿（`qcode` 单测 5 → 9 条） |
+| `qcode.spec.ts`（9 条：现代风 8 + 像素风 1） | 全绿；`--repeat-each=3 --workers=2` 27/27 |
+| `new_features.spec.ts` | 7/7 |
+| `mobile_overflow` / `i18n_layout`（`/q-code`，像素风） | 6/6 |
+| `mobile_overflow` / `i18n_layout`（`/q-code`，现代风） | `--workers=1` 连跑 3 次全绿；`--workers=3` 偶发「main 未挂载 / 页面渲染超时」（4 次里 2 次，语言不固定） |
+| 负向验证（M1） | 模拟旧缺陷（对所有点击 `preventDefault`）后，「修饰键点击新开标签页」的判据确实变红 |
+
+- **并发下的「main 未挂载」不是回归**：本次用静态服务器托管 151 MB 的未 `wasm-opt` dev 产物，3 个 worker 同时冷启动 wasm 会超时，
+  与 `docs/engineering/testing.md` 记的 dev 构建口径一致；单 worker 稳定通过。release 口径（`cargo make e2e`）仍应在提交前复核一次。
+- **与本次改动无关的既有失败**：`modern_ui_spec.spec.ts`「现代风 /ui-spec：七个板块…」断言图标 58 个、页面实际 59 个。
+  本次改动没有碰图标枚举与 `/ui-spec`，不在本节处理范围。
+
+---
+
+## 11. 第二轮审核与修复追踪（2026-12-10）
+
+> 对象：同一批未提交变更（现代风 `/q-code` 落地、`core::qcode`、`kit_modern` 新组件、设计板 `pg_daily_challenge` 与相关文档）。
+> 口径：先逐文件读全量 diff，再跑 `cargo make check`；下表只记静态门禁看不到、需要人工判断的问题。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。本节只作落地记录，结论已回写各处正文。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 中 | 本文开头「性质」行 | 仍写「不修改 `crates/app/src/pages/qcode/`」，与 §9.1 / §10 的落地记录矛盾 | 改为「设计板 + 现代风产品落地，像素风保留原布局」 | 已修 |
+| R2 | 中 | `docs/README.md` 索引行 | 仍写「产品页面仍未改」 | 改为「现代风产品页已落地（像素风保留原布局）」 | 已修 |
+| R3 | 中 | `docs/design/s9/src/constants.js:227` / `:238`、`core.js:161`、`pages/reference.js:229` | 板数仍写 41/145/13、14、144；本轮已统一为 43/143/15 | 四处注释 / 板面说明同步 | 已修 |
+| R4 | 低 | 本文 §2.5 表 | 「术语与释义上下堆叠（<480）」与设计板、产品 CSS（<640）不一致 | 改为 <640 | 已修 |
+| R5 | 中 | `modern/drill.rs` `load_next` | 出题返回 `None` 时静默保留旧题 / 首帧空面板，没有空态 | 题面改 `Option<ChoiceQuestion>`：空态文案 + 「下一题」置灰；新增词条 `knowledge.qcode-drill-unavailable`（zh / en / es） | 已修 |
+| R6 | 中 | `modern/drill.rs` `judge` | 选项的 `disabled` 下一帧才生效，快速连点可重复计分 | 入口加 `feedback.is_some()` 守卫，先取答案再判分 | 已修 |
+| R7 | 中 | `style/modern/kit/09-page-head.css` `.md-quiz-opt:hover` | 判分后选项已禁用，悬停仍换描边、仍显示手型 | `:hover:not(:disabled)` + `:disabled { cursor: default }`（同时修好既有测验页） | 已修 |
+| R8 | 中 | `modern/query_bar.rs` `jump`、`modern/dict_panel.rs`、`modern/page.rs` | 拦下默认锚点后只滚动：焦点与「顺序焦点起点」留在查询条，读屏 / 键盘用户不知道已跳到哪一组 | 三组 `<section>` 与练习 `<aside>` 加 `tabindex="-1"`；先聚焦目标，再按吸顶下沿滚动纠正位置 | 已修 |
+| R9 | 低 | `e2e/tests/qcode.spec.ts` 修饰键用例 | 拿到新标签页后立刻读 `url()`，可能还是 `about:blank` | 改用 `expect(opened).toHaveURL(/#qcode-group-abbr/)` | 已修 |
+| R10 | 低 | `modern/entry_row.rs` + `14-qcode.css` | 只有常用项渲染 6px 点，「全部」视图的术语列逐行错位 | 点槽位常驻 6px，非常用项留空；「常用」视图仍整列收起 | 已修 |
+| R11 | 低 | `modern/query_bar.rs` 命中计数 | `role="status"` 每次按键都播报命中数 | 与全站 `ResultCount` 同一口径（`aria-live="polite"` 由读屏合并），**不新增防抖**，避免与其它页面不一致 | 已登记 |
+| R12 | 低 | `kit_modern/input.rs` 的 `prefix` 与 `ui/input.rs` 的 `prefix` / `suffix` | 两处各写一份 `.md-adorn`，`aria-hidden` 行为不同 | 两者用途不同：`ModernInput::prefix` 是纯装饰（`aria-hidden`），`ui::Input` 的插槽可装步进按钮 / 单位文本（不能整体 `aria-hidden`）；在两处注释与 `docs/ui/modern.md` 写明分工，实现不合并 | 已登记 |
+| R13 | 低 | `style/modern/kit/14-qcode.css` | 两个相邻的 `@media (width < 900px)` 块 | 合并为一个块 | 已修 |
+| R14 | 低 | 本文 §10 L2 行 | 位置引用合并前的 `drill_q.rs` / `drill_reverse.rs`，最终只有 `drill.rs` | 行内注明「合并前」 | 已修 |
+| R15 | 低 | `docs/design/s9-console-data-readiness.md` 历史行 | 仍写「覆盖口径为 41 + 145」 | 注明「当时…现为 43 + 143」 | 已修 |
+
+### 11.1 复核（2026-12-10）
+
+- `cargo make check`：全绿（fmt / clippy `-D warnings`（core + wasm app）/ 全部单元测试 / i18n-pack 与三语 key 集一致 / check-ui / check-structure / check-readme / pixel-check / data-sync / staleness）。
+- `node --check`：本轮改动的设计板 JS（`constants.js` / `core.js` / `pages/reference.js`）通过；只改字符串与注释，未动运行时逻辑。
+- Playwright 未在本轮执行：R8 的焦点行为已补进 `qcode.spec.ts`（跳转后 `document.activeElement` 必须是目标组），R9 只改断言写法；两者随 release 口径的 `cargo make e2e` / `qcode.spec.ts` 复核。

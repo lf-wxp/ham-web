@@ -12,6 +12,11 @@ const bmRender = () => {
   const count = $('#board #bm-count');
   if (count) count.textContent = `${rows.filter(r => !r.hidden).length} / ${rows.length} 条示例`;
 };
+/* 每日挑战：状态切换后回到板首，避免在底部状态矩阵点完仍停在底部。 */
+const dailyToTop = () => {
+  const c = $('#board .s9-mobile-screen') || $('.s9-canvas');
+  if (c) c.scrollTop = 0;
+};
 S9.onAction = (act, el, ev) => {
   const s = S9.state;
   switch (act) {
@@ -97,6 +102,96 @@ S9.onAction = (act, el, ev) => {
     case 'confirm-exam': s.examPhase = 'result'; S9.closeAll(); S9.render(); S9.toast('交卷完成 · 88 / 100 · PASS'); break;
     case 'exam-back': s.examPhase = 'window'; S9.render(); break;
     case 'exam-timer': S9.toggleExamTimer(); break;
+    case 'daily-bank': {
+      s.dailyBank = el.dataset.b;
+      s.dailyPhase = 'idle';
+      s.dailyAnswers = {};
+      s.dailyOpenExplain = {};
+      s.dailySeconds = 10 * 60;
+      S9.stopDailyTimer();
+      S9.render();
+      dailyToTop();
+      S9.toast(`题库 ${s.dailyBank} 类 · 本板重置 · 真实页面会重新抽题`);
+      break;
+    }
+    case 'daily-start':
+    case 'daily-retry': {
+      s.dailyPhase = 'running';
+      s.dailyAnswers = {};
+      s.dailyOpenExplain = {};
+      s.dailySeconds = 10 * 60;
+      S9.render();
+      dailyToTop();
+      S9.startDailyTimer();
+      S9.toast('开始挑战 · 10 题 / 10 分钟 · 板内示例');
+      break;
+    }
+    case 'daily-choice': {
+      const n = Number(el.dataset.q);
+      const k = el.dataset.k;
+      const cur = s.dailyAnswers[n] || [];
+      if (el.dataset.multi === '1') {
+        const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k].sort();
+        if (next.length) s.dailyAnswers[n] = next;
+        else delete s.dailyAnswers[n];
+      } else {
+        s.dailyAnswers[n] = [k];
+      }
+      S9.render();
+      break;
+    }
+    case 'daily-submit': {
+      S9.stopDailyTimer();
+      s.dailyPhase = 'finished';
+      S9.render();
+      dailyToTop();
+      S9.toast('交卷完成 · 板内示例计分 · 不计入本地存档');
+      break;
+    }
+    case 'daily-view': {
+      S9.stopDailyTimer();
+      s.dailyPhase = 'reviewing';
+      S9.render();
+      dailyToTop();
+      break;
+    }
+    case 'daily-explain': {
+      const n = Number(el.dataset.q);
+      s.dailyOpenExplain[n] = !s.dailyOpenExplain[n];
+      S9.render();
+      break;
+    }
+    case 'daily-cell': {
+      const n = Number(el.dataset.n);
+      const target = document.getElementById(`daily-q-${n}`);
+      if (target) target.scrollIntoView({ behavior: S9.isReduced() ? 'auto' : 'smooth', block: 'start' });
+      break;
+    }
+    case 'daily-phase': {
+      const phase = el.dataset.phase;
+      S9.stopDailyTimer();
+      s.dailyPhase = phase;
+      s.dailyOpenExplain = {};
+      if (phase === 'running') {
+        s.dailyAnswers = { ...S9.DAILY_RUNNING_ANSWERS };
+        s.dailySeconds = 9 * 60 + 54;
+        S9.render();
+        dailyToTop();
+        S9.startDailyTimer();
+      } else if (phase === 'finished' || phase === 'reviewing') {
+        s.dailyAnswers = { ...S9.DAILY_SAMPLE_ANSWERS };
+        s.dailySeconds = 9 * 60 + 54;
+        S9.render();
+        dailyToTop();
+      } else {
+        s.dailyAnswers = {};
+        s.dailySeconds = 10 * 60;
+        S9.render();
+        dailyToTop();
+      }
+      S9.toast(`板内预览 · ${phase === 'idle' ? '今日简报' : phase === 'running' ? '答题中' : phase === 'finished' ? '结算' : '复盘'}`);
+      break;
+    }
     case 'filter': s.filter = !s.filter; S9.render(); S9.toast(s.filter ? 'FILTER ON · 噪尖压低、队列重排' : 'FILTER OFF · 原始噪声'); break;
     case 'no-signal': s.noSignal = !s.noSignal; S9.render(); break;
     case 'run': s.run = !s.run; S9.render(); S9.toast(s.run ? 'RUN · 扫描线 560ms · TX 灯亮' : 'STOP · 读数冻结 · 灯转蓝'); break;
