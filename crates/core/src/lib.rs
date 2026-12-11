@@ -298,6 +298,7 @@ pub mod waveform_lab;
 pub mod waveguide;
 pub mod weak_exam;
 pub mod weather_sat;
+pub mod weekly_report;
 pub mod winlink;
 pub mod wire_gauge;
 pub mod wspr;

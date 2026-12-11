@@ -329,6 +329,15 @@ pub fn tf_around(key: &str) -> (String, String) {
   split_placeholder(&t(key))
 }
 
+/// 带多个 `{}` 的词条按占位符切成若干段（`n` 个占位符 → `n + 1` 段）。
+///
+/// 用于一句话里有多个数字、每个数字都要单独用等宽 / 加粗排版的读数句
+/// （周报导语「近 7 天答了 42 题，其中 18 道新题；连续打卡 6 天」）：
+/// 复用同一条译文，不把整句拆成几段中文再拼起来 —— 语序由译文自己决定。
+pub fn tf_parts(key: &str) -> Vec<String> {
+  t(key).split("{}").map(str::to_owned).collect()
+}
+
 /// 在第一个 `{}` 处一分为二；没有占位符时整句放前段、后段为空。
 fn split_placeholder(text: &str) -> (String, String) {
   match text.split_once("{}") {
@@ -584,6 +593,19 @@ mod tests {
         tp_around("common.wrong-answers-in-total", 1u32),
         ("累计答错 ".to_owned(), " 次".to_owned())
       );
+    });
+  }
+
+  /// 多占位符词条按每个 `{}` 切段：三个数字得到四段，语序由译文自己决定。
+  #[test]
+  fn parts_splits_every_placeholder() {
+    use super::tf_parts;
+    with_locale(Locale::Zh, || {
+      let parts = tf_parts("learning.weekly-lead");
+      assert_eq!(parts.len(), 4, "周报导语有三个数字占位符：{parts:?}");
+    });
+    with_locale(Locale::En, || {
+      assert_eq!(tf_parts("common.accuracy").len(), 2);
     });
   }
 

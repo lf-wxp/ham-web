@@ -12,6 +12,8 @@ use crate::util::{document, js_error_message};
 
 const W: f64 = 600.0;
 const H: f64 = 400.0;
+/// 周报卡四列统计标签的最大宽度：列距 `W / 4`，两侧各留 5px 呼吸。
+const STAT_LABEL_MAX_W: f64 = W / 4.0 - 10.0;
 
 /// QSL 成绩卡的固定配色（Sweetie-16）：导出图两套皮肤共用一张，也不跟界面的配色方案走 ——
 /// 它是要发出去的「卡片」，不是界面的一部分。
@@ -307,8 +309,8 @@ pub fn render_weekly_card(
 
   // 四个统计数字。
   let stats: [(String, String); 4] = [
-    (t("exam.answered-this-week"), answered.to_string()),
-    (t("exam.new-questions-this-week"), new.to_string()),
+    (t("exam.answered-last-7-days"), answered.to_string()),
+    (t("exam.new-questions-last-7-days"), new.to_string()),
     (
       t("learning.day-streak"),
       tp("common.days", streak, &[&streak.to_string()]),
@@ -322,17 +324,20 @@ pub fn render_weekly_card(
     fill(&ctx, value, xs[i], 172.0)?;
     ctx.set_fill_style_str("#71717a");
     ctx.set_font("14px sans-serif");
-    fill(&ctx, label, xs[i], 206.0)?;
+    // 四列中心相距 `W / 4`；西语标签（「Respondidas (últimos 7 días)」）比列宽长，
+    // 不限宽会和相邻列的标签叠在一起。
+    fill_max(&ctx, label, xs[i], 206.0, STAT_LABEL_MAX_W)?;
   }
 
   // 最薄弱分类（可选）。
   if let Some(w) = weakest {
     ctx.set_fill_style_str("#71717a");
     ctx.set_font("16px sans-serif");
-    fill(&ctx, &t("exam.weakest-category-this-week"), W / 2.0, 262.0)?;
+    fill(&ctx, &t("exam.weakest-category"), W / 2.0, 262.0)?;
     ctx.set_fill_style_str("#18181b");
     ctx.set_font("bold 22px sans-serif");
-    fill(&ctx, w, W / 2.0, 294.0)?;
+    // 分类名 + 正确率 + 作答数连成一行，西语 / 长分类名会超出卡片，同样压缩而不是溢出。
+    fill_max(&ctx, w, W / 2.0, 294.0, W - 80.0)?;
   }
 
   // 底部水印。

@@ -67,8 +67,8 @@ test("练习：看过答案再答对不计入作答统计，自己答对的才�
   await expect(page.getByText(/第 3 \/ \d+ 题/)).toBeVisible();
 
   await page.goto("/weekly");
-  const card = page.getByText("本周作答", { exact: true }).locator("xpath=..");
-  await expect(card).toHaveText(/^1\s*本周作答$/);
+  // 读数格带稳定钩子（`data-kpi`），不再依赖「值 + 标签」的父节点文本拼法。
+  await expect(page.locator('[data-kpi="answered"] [data-readout-value]')).toHaveText("1");
 });
 
 test("练习：刷新后可恢复进度", async ({ page }) => {

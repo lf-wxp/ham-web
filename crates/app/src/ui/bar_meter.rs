@@ -70,6 +70,10 @@ pub fn BarMeter(
   /// 读屏名称。不传则整条 `aria-hidden`（旁边已有文字写着数值时）。
   #[prop(optional, into)]
   label: Option<TextValue>,
+  /// 用 `role="meter"`（比率读数，如正确率）而不是 `progressbar`（任务完成度）。
+  /// 只在传了 `label` 时生效；两者都要求 0–100 的 `aria-valuenow`。
+  #[prop(optional)]
+  meter: bool,
   #[prop(optional, into)] class: String,
 ) -> impl IntoView {
   let modern = crate::kit::is_modern_at_mount();
@@ -122,7 +126,7 @@ pub fn BarMeter(
       data-slot="bar-meter"
       data-size=size_attr
       data-tone=move || modern.then(|| tone_name(tone.get()))
-      role=has_label.then_some("progressbar")
+      role=has_label.then_some(if meter { "meter" } else { "progressbar" })
       aria-valuemin=has_label.then_some("0")
       aria-valuemax=has_label.then_some("100")
       aria-valuenow=move || has_label.then(|| format!("{:.0}", clamp()))

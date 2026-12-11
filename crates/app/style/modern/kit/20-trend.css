@@ -1,0 +1,296 @@
+/* ============================================================
+   按天双段趋势柱（`kit_modern::ModernTrendBars` / `ModernTrendLegend`）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_weekly.js` 的 `.s9-weekly-chart`
+   与 `docs/design/s9/style/page-specific.css` 的「学习周报」段。
+
+   一天一根柱：下半复习、上半新题；最后 N 列铺窗口底色，一条日均虚线。
+   柱宽与列数由内联 `--n` 给出（本组件不写死 14 列），空柱只留 2px 基线刻度。
+   整图只有一个 Tab 停靠，方向键移动游标；柱子本身 `aria-hidden`，播报走
+   `aria-live` 区域（见 `trend/bars.rs`）。颜色只取 token：新题 `--md-blue`、
+   复习 `--md-fg-muted`、窗口 `--md-surface-2`、网格 `--md-border`。
+   ============================================================ */
+
+@layer components {
+  .md-trend {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--md-space-2);
+  }
+
+  .md-trend-axis {
+    display: flex;
+    height: 200px;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    text-align: right;
+  }
+
+  .md-trend-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+  }
+
+  /* 绘图区：14 根柱等分，柱底对齐基线；50% 与顶部各一条 1px 网格线。 */
+  .md-trend-plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 14), minmax(0, 1fr));
+    align-items: end;
+    gap: var(--md-space-1);
+    height: 200px;
+    border-bottom: 1px solid var(--md-border-strong);
+  }
+
+  .md-trend-plot:before,
+  .md-trend-plot:after {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--md-border);
+    content: '';
+    pointer-events: none;
+  }
+
+  .md-trend-plot:before {
+    bottom: 50%;
+  }
+
+  .md-trend-plot:after {
+    top: 0;
+  }
+
+  /* 最近 7 天的窗口底色：解释「读数是 7 天、图是 14 天」，不是筛选器。 */
+  .md-trend-band {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trend-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--md-border-strong);
+    pointer-events: none;
+  }
+
+  /* 每列必须 `position: relative`：否则绝对定位的窗口底色会盖在柱子上
+     （定位元素默认画在普通流元素之上）。 */
+  .md-trend-col {
+    position: relative;
+    display: flex;
+    height: 100%;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+
+  .md-trend-bar {
+    display: flex;
+    width: 100%;
+    min-height: 3px;
+    flex-direction: column;
+    border-top: 1px solid var(--md-border);
+    transform-origin: bottom;
+    animation: md-trend-grow var(--md-dur-slow) var(--md-ease-out) both;
+  }
+
+  .md-trend-seg {
+    display: block;
+    width: 100%;
+  }
+
+  /* 新题在上、复习在下：两段之间用表面色压一条 1px 分隔。 */
+  .md-trend-seg-new {
+    border-bottom: 1px solid var(--md-surface);
+    background-color: var(--md-blue);
+  }
+
+  .md-trend-seg-review {
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-trend-zero {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--md-border-strong);
+    opacity: 0.55;
+  }
+
+  .md-trend-mean {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px dashed var(--md-border-strong);
+    pointer-events: none;
+  }
+
+  .md-trend-col[data-cursor='true'] .md-trend-bar {
+    border-top-color: var(--md-blue);
+    box-shadow: inset 0 1px 0 var(--md-blue);
+  }
+
+  .md-trend-labels {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 14), minmax(0, 1fr));
+    gap: var(--md-space-1);
+  }
+
+  .md-trend-label {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .md-trend-windows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-trend-windows span:last-child {
+    text-align: right;
+  }
+
+  /* 游标气泡：锚在当天柱子的上方，左右两端的柱子由 `clamp` 收进绘图区。 */
+  .md-trend-tip {
+    position: absolute;
+    top: var(--md-space-1);
+    left: clamp(5.5rem, calc((var(--i, 0) + 0.5) / var(--n, 14) * 100%), calc(100% - 5.5rem));
+    /* 局部层叠：只压住同一绘图区里的柱与窗口底色，不参与外壳的固定层阶梯。 */
+    z-index: 1;
+    max-width: min(18rem, 90%);
+    padding: 4px var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: var(--md-shadow-1);
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .md-trend-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 空态在 200px 绘图区里要紧凑：去掉 `md-empty-plain` 的大内距。 */
+  .md-trend-empty .md-empty-plain {
+    gap: var(--md-space-1);
+    padding: 0 var(--md-space-3);
+  }
+
+  .md-trend-empty .md-empty-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0;
+  }
+
+  .md-trend-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-trend-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-trend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+  }
+
+  .md-trend-swatch[data-kind='new'] {
+    background-color: var(--md-blue);
+  }
+
+  .md-trend-swatch[data-kind='review'] {
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-trend-swatch[data-kind='mean'] {
+    height: 0;
+    border-top: 1px dashed var(--md-border-strong);
+  }
+
+  @keyframes md-trend-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @media (width < 720px) {
+    .md-trend-axis,
+    .md-trend-plot {
+      height: 180px;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-trend-axis,
+    .md-trend-plot {
+      height: 160px;
+    }
+
+    /* 日期隔一显示：14 个两位数字在 390px 上会挤成一条灰带。
+       用 `nth-last-child` 从最右（今天）往回数，不写死列数：列数变化时今天仍然有标签。 */
+    .md-trend-label:nth-last-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-trend-axis,
+    .md-trend-plot {
+      height: 150px;
+    }
+
+    .md-trend-label {
+      visibility: hidden;
+    }
+
+    /* 每 3 列标一个，同样以今天为锚（从末尾数第 1 / 4 / 7 … 列），不写死 14 列。 */
+    .md-trend-label:nth-last-child(3n + 1) {
+      visibility: visible;
+    }
+
+    .md-trend-tip {
+      max-width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-trend-bar {
+      animation: none;
+    }
+  }
+}

@@ -224,7 +224,7 @@ const MORE_GROUPS = [
 ];
 const MORE_GROUP_MAP = Object.fromEntries(MORE_GROUPS.map(([key, label, section, board]) => [key, { label, section, board }]));
 const PRIMARY_BOARDS = new Set(NAV_ITEMS.map(([, board]) => board));
-/* 28 张主路径板 + 18 张由 pg_* 提升的页面级板 = 46 张页面级；其余 140 条由路由骨架板承接。 */
+/* 28 张主路径板 + 19 张由 pg_* 提升的页面级板 = 47 张页面级；其余 139 条由路由骨架板承接。 */
 const ROUTE_BOARD_OVERRIDES = new Map([
   ['/', 'home'], ['/practice', 'practice'], ['/exam', 'exam'], ['/mistakes', 'mistakes'],
   ['/cards', 'review'], ['/progress', 'progress'], ['/map', 'quest'], ['/reference', 'reference'],
@@ -239,7 +239,7 @@ const ROUTE_BOARD_OVERRIDES = new Map([
 const PROMOTED_PAGE_BOARDS = new Set([
   'pg_battle', 'pg_bestiary', 'pg_radio_law', 'pg_q_code', 'pg_rst', 'pg_phonetic',
   'pg_bandplan', 'pg_gear', 'pg_antennas', 'pg_qsl_designer', 'pg_countdown', 'pg_backup', 'pg_license',
-  'pg_bookmarks', 'pg_daily_challenge', 'pg_exam_review', 'pg_mistake_topics', 'pg_weekly',
+  'pg_bookmarks', 'pg_daily_challenge', 'pg_exam_review', 'pg_mistake_topics', 'pg_weekly', 'pg_report',
 ]);
 /* 路径到文件名的唯一转换：一页一文件，新路由无需手改注册表。 */
 const routePageSlug = (path) => {
@@ -252,7 +252,7 @@ const routePageSlug = (path) => {
   return `pg_${base || 'root'}`;
 };
 const routeBoardId = (path) => ROUTE_BOARD_OVERRIDES.get(path) || routePageSlug(path);
-/* 注册表快照补齐 158 个 pg_* 文件；S9.pages = 46 张页面级 + 140 张骨架 + 12 张规格/组件板。 */
+/* 注册表快照补齐 158 个 pg_* 文件；S9.pages = 47 张页面级 + 139 张骨架 + 12 张规格/组件板。 */
 S9.pages.push(...S9.ROUTES
   .filter(([path]) => !ROUTE_BOARD_OVERRIDES.has(path))
   .map(([path, title, key]) => {

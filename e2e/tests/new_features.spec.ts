@@ -47,9 +47,22 @@ test("错题集：闪卡复习显示答案后自评", async ({ page }) => {
 test("学习周报：空数据下正常渲染关键卡片", async ({ page }) => {
   await page.goto("/weekly");
   await expect(page.getByRole("heading", { level: 1, name: "学习周报" })).toBeVisible();
-  await expect(page.getByText("本周作答")).toBeVisible();
-  await expect(page.getByText("连续打卡（天）")).toBeVisible();
+  // 两套皮肤都带 `data-kpi` 钩子与同样的标签，断言不依赖卡片结构。
+  await expect(page.locator('[data-kpi="answered"]')).toBeVisible();
+  await expect(page.getByText("连续打卡", { exact: true })).toBeVisible();
   await expect(page.getByText("近 14 天作答趋势")).toBeVisible();
+});
+
+test("学习周报（现代风）：零数据下薄弱 / 模拟考 / 分享面板仍常驻", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ui:uiStyle", "modern"));
+  await page.goto("/weekly");
+  await expect(page.getByRole("heading", { level: 1, name: "学习周报" })).toBeVisible();
+  // 条件渲染改成常驻面板：数据不足 / 没考过时给空态，不整块消失。
+  await expect(page.getByRole("heading", { level: 3, name: "最薄弱分类" })).toBeVisible();
+  await expect(page.getByText("暂无足够作答")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "最近模拟考" })).toBeVisible();
+  await expect(page.getByText("还没有常规模拟考记录")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "分享周报" })).toBeVisible();
 });
 
 test("错题集：考点为可点击链接并显示正确率", async ({ page }) => {

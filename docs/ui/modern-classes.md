@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **1028** 个类，分 185 组。
+共 **1075** 个类，分 187 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -192,6 +192,8 @@
 | `md-workbench` | `md-workbench-sec`(1) · `md-workbench-sec-note`(2) · `md-workbench-title`(1) |
 | `md-x` | `md-x`(1) · `md-x-body`(2) · `md-x-body-plain`(1) · `md-x-head`(1) · `md-x-inner`(2) · `md-x-panel`(4) · `md-x-title`(3) · `md-x-toggle`(3) · `md-x-inline`(1) · `md-x-inline-panel`(1) |
 | `md-review` | `md-review`(1) · `md-review-ans-bad`(1) · `md-review-ans-blank`(1) · `md-review-ans-label`(1) · `md-review-ans-ok`(1) · `md-review-cat`(1) · `md-review-cat-chip`(1) · `md-review-cat-code`(1) · `md-review-cat-text`(1) · `md-review-cats`(1) · `md-review-cats-note`(1) · `md-review-deck`(1) · `md-review-dot`(1) · `md-review-legend`(1) · `md-review-list`(1) · `md-review-list-foot`(1) · `md-review-listbar`(1) · `md-review-main`(1) · `md-review-meta`(1) · `md-review-note`(1) · `md-review-opt`(1) · `md-review-opt-inline`(1) · `md-review-opt-key`(1) · `md-review-opt-mark`(1) · `md-review-opt-pick`(1) · `md-review-opt-sep`(1) · `md-review-opt-text`(1) · `md-review-options`(1) · `md-review-opts-inline`(1) · `md-review-q`(1) · `md-review-q-answer`(1) · `md-review-q-code`(1) · `md-review-q-head`(1) · `md-review-q-index`(1) · `md-review-q-sep`(1) · `md-review-q-stem`(1) · `md-review-rail`(1) · `md-review-range`(1) · `md-review-readouts`(1) · `md-review-score`(1) · `md-review-score-cats`(1) · `md-review-score-chips`(1) · `md-review-score-main`(1) · `md-review-score-side`(1) · `md-review-score-sub`(1) · `md-review-score-value`(1) · `md-review-tags`(1) · `md-review-tape-wrap`(1) |
+| `md-trend` | `md-trend`(1) · `md-trend-axis`(2) · `md-trend-band`(1) · `md-trend-bar`(2) · `md-trend-col`(2) · `md-trend-divider`(1) · `md-trend-empty`(2) · `md-trend-label`(3) · `md-trend-labels`(1) · `md-trend-legend`(1) · `md-trend-legend-item`(1) · `md-trend-main`(1) · `md-trend-mean`(1) · `md-trend-plot`(3) · `md-trend-seg`(1) · `md-trend-seg-new`(1) · `md-trend-seg-review`(1) · `md-trend-swatch`(3) · `md-trend-tip`(2) · `md-trend-windows`(2) · `md-trend-zero`(1) |
+| `md-weekly` | `md-weekly`(1) · `md-weekly-col`(1) · `md-weekly-cols`(2) · `md-weekly-cta`(1) · `md-weekly-exam`(2) · `md-weekly-exam-bank`(2) · `md-weekly-exam-date`(2) · `md-weekly-exam-rate`(2) · `md-weekly-exam-score`(2) · `md-weekly-exams`(1) · `md-weekly-foot`(1) · `md-weekly-kpi-note`(1) · `md-weekly-lead`(2) · `md-weekly-meter-row`(1) · `md-weekly-panel-note`(1) · `md-weekly-rate`(1) · `md-weekly-share`(1) · `md-weekly-share-actions`(2) · `md-weekly-share-note`(2) · `md-weekly-summary`(2) · `md-weekly-trend`(1) · `md-weekly-weak`(1) · `md-weekly-weak-head`(1) · `md-weekly-weak-meta`(1) · `md-weekly-weak-name`(1) · `md-weekly-weak-note`(1) |
 | `md-split` | `md-split`(2) · `md-split-part`(4) |
 | `md-tape` | `md-tape`(3) · `md-tape-cell`(4) |
 

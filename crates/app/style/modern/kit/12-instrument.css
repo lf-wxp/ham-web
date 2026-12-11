@@ -771,3 +771,72 @@
     background-color: var(--md-danger);
   }
 }
+
+/* ============================================================
+   等权读数带（`ModernReadoutRow` 的 `band`，设计板 `.s9-weekly-kpi`）
+   ------------------------------------------------------------
+   一排等权读数共用一张面板：格与格之间只留 1px 竖线，整条带上下各一条
+   分隔线，不再给每格套一张卡。窄屏按 `narrow_cols` 折行（5 格 = 2 + 2 + 1），
+   `span_last` 让最后一格跨满整行。数值走 `--md-text-2xl`（窄屏 `--md-text-xl`），
+   与设计板 30–34px 的读数档一致。
+   ============================================================ */
+@layer components {
+  .md-readout-row[data-band="true"] {
+    gap: 0;
+    border-block: 1px solid var(--md-border);
+  }
+
+  .md-readout-row[data-band="true"] > .md-readout-row-cell {
+    gap: var(--md-space-1);
+    padding: 10px var(--md-space-3-5);
+    border-inline-start: 1px solid var(--md-border);
+  }
+
+  .md-readout-row[data-band="true"] > .md-readout-row-cell:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .md-readout-row[data-band="true"] > .md-readout-row-cell:last-child {
+    padding-inline-end: 0;
+  }
+
+  .md-readout-row[data-band="true"] .md-readout-row-value {
+    font-size: var(--md-text-2xl);
+    line-height: 1.1;
+  }
+
+  /* 窄屏：竖线 / 横线只画「格与格之间」，不按奇偶硬编码 —— 靠 `data-narrow-cols`
+     （组件按 `narrow_cols` 输出）区分折成几列；带状读数只支持 1 列和 2 列折行。
+     每列的首格贴边（内边距 0）、末格另一侧贴边，各行的数值才在同一条竖线上对齐。 */
+  @media (width < 720px) {
+    .md-readout-row[data-band="true"] > .md-readout-row-cell {
+      padding-inline: 0;
+      border-inline-start: 0;
+    }
+
+    .md-readout-row[data-band="true"][data-narrow-cols="1"] > .md-readout-row-cell:not(:first-child),
+    .md-readout-row[data-band="true"][data-narrow-cols="2"] > .md-readout-row-cell:nth-child(n + 3) {
+      border-block-start: 1px solid var(--md-border);
+    }
+
+    .md-readout-row[data-band="true"][data-narrow-cols="2"] > .md-readout-row-cell:nth-child(even) {
+      padding-inline-start: var(--md-space-3-5);
+      border-inline-start: 1px solid var(--md-border);
+    }
+
+    .md-readout-row[data-band="true"][data-narrow-cols="2"] > .md-readout-row-cell:nth-child(odd) {
+      padding-inline-end: var(--md-space-3-5);
+    }
+
+    .md-readout-row[data-span-last="true"] > .md-readout-row-cell:last-child {
+      grid-column: 1 / -1;
+      padding-inline: 0;
+      border-inline-start: 0;
+    }
+
+    .md-readout-row[data-band="true"] .md-readout-row-value {
+      font-size: var(--md-text-xl);
+    }
+  }
+}

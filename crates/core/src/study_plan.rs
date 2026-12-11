@@ -93,6 +93,26 @@ impl DailyLog {
     best
   }
 
+  /// 当前连续作答天数：从 `today` 往回数，连续 `answered > 0` 的最长前缀。
+  ///
+  /// 与 [`longest_streak`](Self::longest_streak) 的分工：那个是历史最长值，这个是
+  /// 「今天还在连吗」。回扫上限等于保留期 [`KEEP_DAYS`] —— 旧周报只扫 14 天，
+  /// 连续 30 天的用户会被截断成 14；保留期内全量回溯后读数与标签一致。
+  #[must_use]
+  pub fn current_streak(&self, today: &str) -> usize {
+    let Some(end) = day_number(today) else {
+      return 0;
+    };
+    let mut streak = 0;
+    for back in 0..KEEP_DAYS as i64 {
+      if self.on(&format_day(end - back)).answered == 0 {
+        break;
+      }
+      streak += 1;
+    }
+    streak
+  }
+
   /// 日历热力图的格子：从 `weeks - 1` 周前的周日到本周六，共 `7 × weeks` 天（含没有作答
   /// 与尚未到来的日子），按日期升序，第一项一定是周日。`today` 不合法时返回空。
   #[must_use]

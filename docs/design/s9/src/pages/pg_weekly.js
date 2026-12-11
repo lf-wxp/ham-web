@@ -78,7 +78,7 @@ S9.B.pg_weekly = () => {
       <span class="s9-weekly-range s9-mono">02-25 → 03-10 · 滚动 14 天 · 含今天</span>
     </div>
 
-    ${F.panel('近 7 天读数 / WEEK IN NUMBERS', '02-25 → 03-10 · 滚动 7 天 · 含今天', `
+    ${F.panel('近 7 天读数 / WEEK IN NUMBERS', '03-04 → 03-10 · 滚动 7 天 · 含今天', `
       <div class="s9-weekly-lead">近 7 天答了 <b class="s9-mono">${weekAnswered}</b> 题，其中 <b class="s9-mono">${weekNewTotal}</b> 道新题；连续打卡 <b class="s9-mono">6</b> 天。</div>
       <div class="s9-weekly-kpi">
         ${kpi('作答', weekAnswered, '题', 'study-daily', 'DayTally.answered')}

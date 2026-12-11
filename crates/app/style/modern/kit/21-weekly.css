@@ -1,0 +1,294 @@
+/* ============================================================
+   学习周报 /weekly（现代风 · WEEKLY DEBRIEF）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_weekly.js` 与
+   `docs/design/s9/style/page-specific.css` 的「学习周报」段。
+
+   版式：页头 → 近 7 天读数带 → 8/4 双栏（趋势 / 薄弱）→ 8/4 双栏
+   （模拟考 / 分享）→ 本地数据注脚。左栏是主图与列表，右栏两张卡拉伸同高，
+   CTA 与分享按钮沉到底部。
+   颜色只取 token：数据蓝 / 灰，整页唯一实心橙是「专项练习」；
+   量条按 RateLevel 取红 / 金 / 绿，百分比与档位文字保持正文色。
+   ============================================================ */
+
+@layer components {
+  .md-weekly {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+    margin-top: var(--md-space-1);
+  }
+
+  /* 8fr / 4fr 主辅双栏：≥900 并排，窄屏按阅读顺序单列。 */
+  .md-weekly-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--md-space-3-5);
+    align-items: stretch;
+  }
+
+  .md-weekly-col {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  /* 右栏两张卡与左栏同高：面板本体与正文一起拉伸，CTA / 按钮沉底。 */
+  .md-weekly-col > .md-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-weekly-col > .md-panel > .md-panel-body {
+    flex: 1;
+  }
+
+  /* 模拟考面板正文贴边（`flush`）：正文改列向 flex，列表吃满剩余高度、脚注才能真正沉底；
+     块级容器里 `.md-weekly-exams` 的 `flex: 1` 不会生效。 */
+  .md-weekly-col > .md-panel > .md-panel-body[data-flush="true"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 4fr 栏里的面板头只放得下一行短 meta：西语的「Acumulado · menor precisión primero」
+     比整栏还宽，不让它收缩 / 换行会在 900px 两栏时把整页顶出横向滚动条。 */
+  .md-weekly-col > .md-panel > .md-panel-head .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 读数带 ---------- */
+  .md-weekly-lead {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+  }
+
+  .md-weekly-lead b {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-weekly-lead + .md-readout-row {
+    margin-top: var(--md-space-3);
+  }
+
+  .md-weekly-kpi-note {
+    margin-top: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 趋势面板 ---------- */
+  .md-weekly-trend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-weekly-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px var(--md-space-4);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-weekly-summary b {
+    color: var(--md-fg);
+    font-weight: 600;
+  }
+
+  /* ---------- 最薄弱分类 ---------- */
+  .md-weekly-weak {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-weekly-weak-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-weekly-weak-name {
+    min-width: 0;
+    font-size: var(--md-text-lg);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .md-weekly-meter-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-weekly-rate {
+    min-width: 38px;
+    text-align: right;
+    font-size: var(--md-text-base);
+    font-weight: 600;
+  }
+
+  .md-weekly-weak-meta {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-weekly-weak-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-weekly-cta {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  /* ---------- 最近模拟考 ---------- */
+  .md-weekly-exams {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-weekly-exam {
+    display: grid;
+    grid-template-columns: 32px 56px minmax(0, 1fr) 52px 64px;
+    gap: var(--md-space-2-5);
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-weekly-exam:first-child {
+    border-top: 0;
+  }
+
+  .md-weekly-exam-bank {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-weekly-exam-date {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-weekly-exam-score {
+    white-space: nowrap;
+  }
+
+  .md-weekly-exam-rate {
+    text-align: right;
+    font-size: var(--md-text-xs);
+  }
+
+  .md-weekly-exam .md-badge {
+    justify-self: end;
+  }
+
+  .md-weekly-panel-note {
+    /* 列表比面板矮时（例如只有 1 条模拟考）把脚注压到面板底部。 */
+    margin-top: auto;
+    padding: 10px var(--md-space-3-5) 12px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 分享周报 ---------- */
+  .md-weekly-share {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-weekly-share-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-weekly-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-2);
+    margin-top: auto;
+  }
+
+  .md-weekly-share-actions .md-btn {
+    flex: 1 1 auto;
+  }
+
+  .md-weekly-foot {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  @media (width < 900px) {
+    .md-weekly-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 640px) {
+    /* 模拟考行折成两行：第一行题库 / 日期 / 判定，第二行得分 / 正确率。 */
+    .md-weekly-exam {
+      grid-template-areas:
+        'bank date tag'
+        'score score rate';
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      padding: 8px var(--md-space-3-5);
+      row-gap: 2px;
+    }
+
+    .md-weekly-exam-bank {
+      grid-area: bank;
+    }
+
+    .md-weekly-exam-date {
+      grid-area: date;
+    }
+
+    .md-weekly-exam-score {
+      grid-area: score;
+    }
+
+    .md-weekly-exam-rate {
+      grid-area: rate;
+    }
+
+    .md-weekly-exam .md-badge {
+      grid-area: tag;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-weekly-share-actions .md-btn {
+      flex: 1 1 calc(50% - var(--md-space-1));
+    }
+
+    /* 极窄屏先让按钮占满一行：卡片内容说明是「分享前读一次」的，
+       用户已经滚到这里时再看一遍会挤掉按钮。 */
+    .md-weekly-share-note:first-child {
+      display: none;
+    }
+  }
+}

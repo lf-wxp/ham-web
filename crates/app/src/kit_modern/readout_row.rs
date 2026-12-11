@@ -46,6 +46,8 @@ pub struct ReadoutItem {
   pub peak: bool,
   /// 读数语气（默认中性；`peak` 与 `Accent` 同色，二选一即可）。
   pub tone: ReadoutCellTone,
+  /// 稳定钩子（`data-kpi`）：e2e 按读数定位，不依赖标签文案或父节点文本。
+  pub kpi: Option<String>,
 }
 
 impl ReadoutItem {
@@ -61,7 +63,15 @@ impl ReadoutItem {
       unit: unit.into(),
       peak: false,
       tone: ReadoutCellTone::Normal,
+      kpi: None,
     }
+  }
+
+  /// 给这一格挂稳定钩子（`data-kpi="answered"`）。
+  #[must_use]
+  pub fn kpi(mut self, key: &str) -> Self {
+    self.kpi = Some(key.to_owned());
+    self
   }
 
   /// 按条件标成峰值格。
@@ -103,6 +113,13 @@ pub fn ModernReadoutRow(
   /// 用于「一眼看清规模」的仪表盘读数（图鉴的活跃 / 已消除 / 可排查）。
   #[prop(optional)]
   large: bool,
+  /// 等权读数带（设计板 `.s9-weekly-kpi`）：格间不留空隙，只靠 1px 竖线分格，
+  /// 整条读数带上下各一条分隔线。与 `large` 一起用时数值取 34px（窄屏 28px）。
+  #[prop(optional)]
+  band: bool,
+  /// 窄屏时最后一格跨满整行：`narrow_cols = 2` 的 5 格读数带排成 2 + 2 + 1。
+  #[prop(optional)]
+  span_last: bool,
 ) -> impl IntoView {
   let cols = cols.unwrap_or(2).max(1);
   let narrow = narrow_cols.unwrap_or(cols).max(1);
@@ -112,7 +129,10 @@ pub fn ModernReadoutRow(
       data-plain=plain.to_string()
       data-dense=dense.to_string()
       data-large=large.then_some("true")
+      data-band=band.then_some("true")
+      data-span-last=span_last.then_some("true")
       data-cols=cols.to_string()
+      data-narrow-cols=narrow.to_string()
       data-plate=plate.to_string()
       style=format!("--cols:{cols};--narrow-cols:{narrow}")
     >
@@ -125,16 +145,20 @@ pub fn ModernReadoutRow(
             unit,
             peak,
             tone,
+            kpi,
           } = item;
           view! {
             <div
               class="md-readout-row-cell"
               data-peak=peak.then_some("true")
               data-tone=tone.attr()
+              data-kpi=kpi
             >
               <span class="md-label">{move || label.get()}</span>
               <span class="md-readout-row-main">
-                <span class="md-readout-row-value">{move || value.get()}</span>
+                <span class="md-readout-row-value" data-readout-value>
+                  {move || value.get()}
+                </span>
                 <i class="md-readout-row-unit">{move || unit.get()}</i>
               </span>
             </div>

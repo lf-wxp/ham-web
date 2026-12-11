@@ -94,6 +94,7 @@ mod state_badge;
 mod table_block;
 mod textarea;
 mod tile;
+mod trend;
 mod verdict_strip;
 
 pub use action_tile::ModernActionTile;
@@ -176,4 +177,5 @@ pub use state_badge::{ModernStateBadge, StateTone};
 pub use table_block::ModernTableBlock;
 pub use textarea::ModernTextarea;
 pub use tile::ModernTile;
+pub use trend::{ModernTrendBars, ModernTrendLegend, TrendBar, TrendLegendItem, TrendLegendKind};
 pub use verdict_strip::{ModernVerdictStrip, Verdict};

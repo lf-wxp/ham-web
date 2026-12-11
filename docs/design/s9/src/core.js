@@ -158,7 +158,7 @@ const dataAttrs = (data) => data
 
 S9.B = {};
 
-/* 186 条路由各有一个板文件：46 条页面级板，140 条是按功能族渲染的路由骨架；页面路径 / 标题 /
+/* 186 条路由各有一个板文件：47 条页面级板，139 条是按功能族渲染的路由骨架；页面路径 / 标题 /
    分组 / 签名由各板自己传入。这里只放渲染契约，不替代「一页一文件」的板注册。 */
 S9.ROUTE_ARCHETYPES = {
   examPractice: { name: '备考流程', layout: 'exam', sig: 'practice' },
@@ -182,7 +182,7 @@ S9.ROUTE_ARCHETYPES = {
 };
 
 /* 设计板只展示有工程事实源的数据契约：缺数据保持空态，不用路径哈希或默认值补数。
-   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 140 张骨架板各写一份假数据。 */
+   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 139 张骨架板各写一份假数据。 */
 S9.LAYOUT_DATA_CONTRACTS = {
   exam: {
     source: 'public/questions/*.json · 本地练习 / 考试存档',
@@ -298,6 +298,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     empty: '近 14 天还没有作答记录；薄弱不足 5 题；模拟考无常规卷',
     items: ['近 7 天读数', '近 14 天趋势', '最薄弱分类', '最近 5 次模拟考'],
     note: '学习周报只读本地四个 key；分享卡片由本地 canvas 生成，不请求后端。',
+  },
+  '/report': {
+    source: 'study-stats · daily-checkin · mistake-book · bookmarks · achievements-unlocked · logbook',
+    availability: '本地存档 · 无需联网',
+    empty: '无作答时正确率 —；无通联时 QSO / DXCC 为 0；空报告仍可导出',
+    items: ['六项学习读数', '统计口径', 'QSO / DXCC', '导出 PNG'],
+    note: '学习报告只读本地存档；导出卡片由本地 canvas 生成，不上传数据。',
   },
   '/developers': {
     source: 'ham_web_core::api_v1 接口清单 · /api/v1/openapi.json 链接',

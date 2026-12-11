@@ -1,6 +1,6 @@
 # S9 · 学习周报页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/weekly` 在 S9 CONSOLE 视觉语言下的重新设计；**已按 §7.1 落入设计板**（`docs/design/s9/src/pages/pg_weekly.js` 页面级板 + `s9-weekly-*` 页面专属样式 + `/weekly` 数据契约覆盖）。**产品页 `crates/app/src/pages/weekly.rs` 未改**，仍保持旧版。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/weekly` 在 S9 CONSOLE 视觉语言下的重新设计；**已按 §7.1 落入设计板**（`docs/design/s9/src/pages/pg_weekly.js` 页面级板 + `s9-weekly-*` 页面专属样式 + `/weekly` 数据契约覆盖）。**现代风产品页已按 §7.2 落地**（`crates/app/src/pages/weekly/modern/`，复用 `kit_modern::ModernTrendBars` 等通用件），像素风保留旧版式。
 > **功能基线**：`crates/app/src/pages/weekly.rs` 的现行全部功能——近 7 天五项读数（作答 / 新题 / 连续打卡 / 当前错题 / 学习时长）、近 14 天作答趋势、新题 / 复习 / 新题占比、最薄弱分类与专项练习、最近 5 次常规模拟考、下载 / 复制 / 系统分享卡片、学习进度入口、本地数据说明；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
 > **数据基线**：本地 `study-daily` / `study-stats` / `mistake-book` / `exam-history`；不新增存储 key、后端接口或写操作。
@@ -238,7 +238,7 @@ B   03-02   32 / 40   80%   合格
 | 720–900 | 范围单独一行 | 5 列 | 单列，B → C | 单列，D → E | 绘图区 180px |
 | 640–720 | 同上 | 2 + 2 + 1（时长跨 2） | 单列 | 单列 | 绘图区 170px |
 | <640 | 标签与进度链接同一行 | 2 + 2 + 1 | 单列 | 单列；E 的「卡片包含…」隐藏 | 绘图区 160px；日期隔一显示 |
-| <480 | 同上；副标题可两行 | 2 列，时长跨 2 | 单列 | 模拟考行两行；分享按钮换行 | 绘图区 150px；每 3 根标一个日期（第 1 / 4 / 7 / 10 / 14 列） |
+| <480 | 同上；副标题可两行 | 2 列，时长跨 2 | 单列 | 模拟考行两行；分享按钮换行 | 绘图区 150px；每 3 根标一个日期（第 2 / 5 / 8 / 11 / 14 列，以今天为锚、间距一致） |
 
 - 只用 S9 登记的 480 / 640 / 720 / 900 / 1024 五档，不写 639px 这类相邻值。
 - 单列时 B → C → D → E 的 DOM 顺序与视觉顺序一致；不做「左图右卡」的跨行错位。
@@ -342,7 +342,7 @@ B   03-02   32 / 40   80%   合格
 - **7 天窗口**：最后 7 列背后铺 `--surface-2` 底色（`--r1`，`aria-hidden`），第 7 / 8 列之间 1px 虚线 `--line-strong`；底部标签「前 7 天」/「近 7 天」用 12px 中文。它解释「读数带为什么是 7 天、图为什么是 14 天」，不是筛选器。
 - **日均线**：14 天总量 ÷ 14，1px 虚线 `--line-strong`；图上不写字，汇总行写「日均 4.2 题」，避免标签压柱。
 - **峰值**：不加额外颜色；汇总行写「峰值 03-04（12 题）」。柱高本身已经能看出峰值。
-- **日期**：柱下 `DD` 两位数字（10px mono），范围在面板 meta；`<640` 隔一显示，`<480` 每 3 根标一个日期（第 1 / 4 / 7 / 10 / 14 列）。最后一天用窗口底色与「近 7 天」标签表示，不额外塞「今天」两个字。
+- **日期**：柱下 `DD` 两位数字（10px mono），范围在面板 meta；`<640` 隔一显示（留偶数列，今天那一列永远有标签），`<480` 每 3 根标一个日期（第 2 / 5 / 8 / 11 / 14 列，以今天为锚、间距一致）。最后一天用窗口底色与「近 7 天」标签表示，不额外塞「今天」两个字。
 - **悬停 / 聚焦**：柱子是一个整体游标（见 §6.2），tooltip 显示「03-04 · 共 12 题（新题 4 / 复习 8）」；不点击、不跳转、不展开第二层。
 - **空态**：14 天合计为 0 时，保留坐标轴与 7 天窗口，绘图区居中显示 `NO SIGNAL` + 「近 14 天还没有作答记录」+ 一行说明；不画 14 根零柱，不显示「0%」这种无意义占比。
 
@@ -412,7 +412,7 @@ B   03-02   32 / 40   80%   合格
 
 ### 4.2 读数带（A，近 7 天）
 
-- **呈现**：一块面板，面板头「近 7 天读数 / WEEK IN NUMBERS」+ meta「02-25 → 03-10 · 滚动 7 天 · 含今天」。
+- **呈现**：一块面板，面板头「近 7 天读数 / WEEK IN NUMBERS」+ meta「03-04 → 03-10 · 滚动 7 天 · 含今天」（起始日取第 8 天，不能复用 14 天窗口的起始日）。
   - 导语（`week_answered > 0` 时）：`近 7 天答了 42 题，其中 18 道新题；连续打卡 6 天。` 数字用 mono，句式为整句；`week_answered = 0` 时改为「近 7 天还没有作答；趋势仍显示近 14 天记录。」
   - 五格读数：`作答 42 题`、`新题 18 题`、`连续打卡 6 天`、`当前错题 12 题`、`学习时长 3.5 小时`；7 天范围由面板 meta 与导语承担。格间 1px `--line` 竖线；五格等宽；窄屏 2 + 2 + 1，最后时长跨 2 列。
   - 脚注一行：「近 7 天为滚动窗口（含今天）；当前错题为累计；时长按已记录的单题耗时累计。」12px `--muted`。
@@ -545,7 +545,7 @@ B   03-02   32 / 40   80%   合格
 | `week_answered` / `week_new` | `week` 的 `answered` / `new` 求和 | 作答含重复；新题按首次作答判定 |
 | `week_review` | `week_answered.saturating_sub(week_new)` | 复习 = 总作答 − 新题 |
 | `week_duration_ms` | `week` 的 `duration_ms` 求和 | 单题耗时累计；没记录耗时的作答计 0 |
-| `streak` | 从 `recent14` 末尾回溯 `answered > 0` | 最多 14 天；建议改为 `daily.days` 全量回溯 |
+| `streak` | `DailyLog::current_streak(today)`：从今天往回数连续 `answered > 0` | 在保留期 `KEEP_DAYS` 内全量回溯，不再被 14 天窗口截断；**今天还没作答时为 0**（见下方「连续打卡口径」） |
 | `trend` | `recent14` 的 `(date, answered, new)` | 同一份 14 天序列 |
 | `max_day` | `trend.max(answered).max(1)` | 只用于柱高归一化 |
 | `mean` | `Σanswered / 14` | 14 天日均；含 0 的日期 |
@@ -566,6 +566,14 @@ B   03-02   32 / 40   80%   合格
 | 分享卡片薄弱行 | `tf("common.correct-answered", &[name, rate, answered])` | 现有文案；名称经 `t()` |
 | 设计板样例 | `docs/design/s9/src/pages/` 的示意数据 | 必须标「示意样本 · 非业务读数」 |
 
+- **连续打卡口径（决定：保持「今天未答 = 0」，不改行为）**：周报的「连续打卡」是**按作答记录算的**（`study-daily`，
+  `DailyLog::current_streak`），今天还没作答就返回 0，不把昨天算成「今天还在连」，与旧页面一致。
+  两个容易混淆的同名读数，口径各不相同：
+  - 学习进度页的「连续打卡」读的是 `daily-checkin`（首页「每日打卡」按钮的连续天数），与是否作答无关；
+  - 每日挑战的连续天数（`daily_challenge::current_streak`）今天未完成时从昨天起算。
+
+  所以同一个用户可能在周报看到 0、在进度页看到 5。这是既有的口径差异，本次重做不合并（合并要同时动进度页、
+  分享卡片与成就，属于单独需求）；读数带脚注（`learning.weekly-window-note`）写明「连续打卡按作答记录计，今天还没作答则为 0」。
 - 没有一项读数需要网络、后端接口或新的本地存储 key；没有写操作。
 - 派生读数（新题占比、活跃天数、峰值、日均、模拟考日期 / 百分比）全部由现有字段算出；不是新数据源。
 
@@ -614,14 +622,13 @@ B   03-02   32 / 40   80%   合格
 
 | 用例 | 依赖 | 设计侧约束 / 落地动作 |
 | --- | --- | --- |
-| `e2e/tests/study.spec.ts:69` | `getByText("本周作答", { exact: true }).locator("xpath=..")` 的文本为 `1 本周作答` | 文案改为「作答」后此断言必改；建议给读数格加稳定钩子 `data-weekly-kpi="answered"`，断言该格的值，不再依赖父节点文本 |
-| `e2e/tests/new_features.spec.ts:47-53` | 文本「本周作答」「连续打卡（天）」「近 14 天作答趋势」 | 「本周作答」改「作答」，并在面板 meta 写「近 7 天」；后两个保留。若暂不改文案，必须在读数旁保留同样的可见范围说明，并在同一提交里评估断言 |
-| 现有用例 | 没有断言薄弱分类、模拟考、分享按钮的 DOM | 新增的 `role="meter"` / 图表游标 / 分享面板不破坏现有定位；新增用例建议覆盖空态与门槛 |
-| 横向排版 | `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` | 落地时像素风与现代风各跑一档；本设计是 S9 / 现代风，像素风保留旧版式 |
+| `e2e/tests/study.spec.ts:69` | 原断言是 `本周作答` 卡片的父节点文本 | **已落地**：读数格统一带 `data-kpi="answered"` 与 `data-readout-value`，断言值文本 `1`；两套皮肤同一钩子 |
+| `e2e/tests/new_features.spec.ts:47-53` | 文本「连续打卡」「近 14 天作答趋势」 | **已落地**：「本周作答」改「作答」；「连续打卡（天）」改「连续打卡」；新增现代风零数据用例断言薄弱 / 模拟考 / 分享面板常驻 |
+| 现有用例 | 没有断言薄弱分类、模拟考、分享按钮的 DOM | `role="meter"` / 图表游标 / 分享面板不破坏现有定位；现代风空态用例已补 |
+| 横向排版 | `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` | 像素风与现代风各一档已跑（`/weekly` 单路由审计） |
 
-- 读数格新增了单位（题 / 天 / 小时）与面板脚注；即使保留「本周作答」旧文案，`study.spec.ts` 的 `xpath=..` 文本断言也不再成立。落地时统一改用 `data-weekly-kpi` 钩子，不依赖父节点文本。
-- 若评审决定**保留**「本周作答」旧文案，则 D14 的文案修正只做「本周最薄弱分类 → 最薄弱分类」，并在读数带脚注写「近 7 天为滚动窗口」；e2e 仍需按上一条改定位。
-- 若评审决定**改名**，`study.spec.ts` / `new_features.spec.ts` 必须在同一提交更新；不要靠 `getByText` 模糊匹配蒙混。
+- 读数格新增了单位（题 / 天 / 小时）与面板脚注，`study.spec.ts` 已改用 `data-kpi` 钩子，不再依赖父节点文本。
+- `data-kpi` 由 `ReadoutItem::kpi` 输出；像素风读数卡也带同名钩子与 `data-readout-value`，同一句断言两套皮肤通用。
 
 ---
 
@@ -692,7 +699,7 @@ B   03-02   32 / 40   80%   合格
 
 ## 7. 落地映射（设计板已落板 / 产品未执行）
 
-> **本轮已改**：设计板 `pg_weekly.js`、`page-specific.css`、`constants.js`、`core.js` 已落板；**产品页 `crates/app/src/pages/weekly.rs` 未改**。§7.2 的产品侧仍描述「若落地」。
+> **本轮已改**：设计板 `pg_weekly.js`、`page-specific.css`、`constants.js`、`core.js` 已落板；**现代风产品页已按 §7.2 落地**（`pages/weekly/modern/`），像素风保留旧版式（`pages/weekly/pixel.rs`）。
 
 ### 7.1 S9 侧（设计板）
 
@@ -741,46 +748,31 @@ B   03-02   32 / 40   80%   合格
 
 ### 7.3 新增 / 调整词条
 
-**调整现有词条的值**（key 不变，避免破坏引用；分享卡片会同步变化）：
+**调整现有词条并改 key**（原 key 含 `this-week`，与新口径不符，已随审核改名；分享卡片同步变化；分享卡统计标签按 `W / 4 - 10` 限宽压缩，见 `share_score.rs`）：
 
-| key | zh | en | es |
-| --- | --- | --- | --- |
-| `exam.answered-this-week` | 近 7 天作答 | Answered (last 7 days) | Respondidas (últimos 7 días) |
-| `exam.new-questions-this-week` | 近 7 天新题 | New questions (last 7 days) | Preguntas nuevas (últimos 7 días) |
-| `learning.study-time-this-week` | 近 7 天学习时长 | Study time (last 7 days) | Tiempo de estudio (últimos 7 días) |
-| `exam.weakest-category-this-week` | 最薄弱分类 | Weakest category | Categoría más débil |
+| 原 key | 新 key | zh |
+| --- | --- | --- |
+| `exam.answered-this-week` | `exam.answered-last-7-days` | 近 7 天作答 |
+| `exam.new-questions-this-week` | `exam.new-questions-last-7-days` | 近 7 天新题 |
+| `learning.study-time-this-week` | `learning.study-time` | 学习时长 |
+| `exam.weakest-category-this-week` | `exam.weakest-category` | 最薄弱分类 |
 
-**新增词条**（建议值；最终以语言包为准）：
+**新增键**（44 条：`learning.weekly-*` 43 条 + `learning.study-time-last-7-days`；取值与复数变体以
+`data/i18n/{zh,en,es}/learning.json` 为准，下表 key 省略 `learning.` 前缀，只列分组，不抄全文）：
 
-| key | zh | en | es |
-| --- | --- | --- | --- |
-| `learning.weekly-kpi-title` | 近 7 天读数 | Last 7 days | Últimos 7 días |
-| `learning.weekly-kpi-answered` | 作答 | Answered | Respondidas |
-| `learning.weekly-kpi-new` | 新题 | New | Nuevas |
-| `learning.weekly-kpi-streak` | 连续打卡 | Check-in streak | Racha de registro |
-| `learning.weekly-kpi-duration` | 学习时长 | Study time | Tiempo de estudio |
-| `learning.weekly-lead` | 近 7 天答了 {} 题，其中 {} 道新题；连续打卡 {} 天。 | You answered {} questions in the last 7 days, {} of them new; {} consecutive check-in days. | Respondiste {} preguntas en los últimos 7 días, {} nuevas; {} días consecutivos de registro. |
-| `learning.weekly-window-note` | 近 7 天为滚动窗口（含今天）；趋势为近 14 天。 | The 7-day figures are a rolling window including today; the trend covers 14 days. | Las cifras de 7 días son una ventana móvil que incluye hoy; la tendencia cubre 14 días. |
-| `learning.weekly-no-answers` | 近 7 天还没有作答；趋势仍显示近 14 天记录。 | No answers in the last 7 days; the trend still shows the last 14 days. | Sin respuestas en los últimos 7 días; la tendencia sigue mostrando los últimos 14 días. |
-| `learning.weekly-cumulative` | 累计 | Lifetime | Acumulado |
-| `learning.weekly-current-mistakes-note` | 当前累计，不是近 7 天新增。 | Current total, not new in the last 7 days. | Total actual, no nuevo en los últimos 7 días. |
-| `learning.weekly-duration-note` | 按已记录的单题作答耗时累计。 | Sum of recorded per-question time. | Suma del tiempo registrado por pregunta. |
-| `learning.weekly-weak-note` | 按累计正确率排序；作答 5 题以上的分类才进入判定。相对最弱，不代表不达标。 | Ranked by lifetime accuracy; categories need at least 5 answers. Weakest is relative, not necessarily failing. | Ordenado por precisión acumulada; se requieren al menos 5 respuestas. El más débil es relativo, no implica suspender. |
-| `learning.weekly-weak-empty` | 暂无足够作答 | Not enough answers yet | Aún no hay respuestas suficientes |
-| `learning.weekly-rate-low` | 危险 | At risk | En riesgo |
-| `learning.weekly-rate-mid` | 还要练 | Needs practice | Necesita práctica |
-| `learning.weekly-rate-high` | 掌握良好 | Well mastered | Bien dominado |
-| `learning.weekly-exams-empty` | 还没有常规模拟考记录 | No regular mock exams yet | Aún no hay exámenes de prueba regulares |
-| `learning.weekly-exams-note` | 薄弱项组卷不计入。 | Weak-topic exams are excluded. | Los exámenes de temas débiles no se incluyen. |
-| `learning.weekly-active-days` | 活跃 {} 天 | {} active days | {} días activos |
-| `learning.weekly-peak` | 峰值 {}（{} 题） | Peak {} ({} questions) | Pico {} ({} preguntas) |
-| `learning.weekly-mean` | 14 天日均 {} 题 | 14-day average: {} questions | Promedio de 14 días: {} preguntas |
-| `learning.weekly-card-contents` | 卡片包含 4 项读数与最薄弱分类（若有），不含趋势图。 | The card includes 4 readings and the weakest category (if any); no trend chart. | La tarjeta incluye 4 lecturas y la categoría más débil (si existe); sin gráfico de tendencia. |
-| `learning.weekly-share-note` | 本地生成 PNG，不上传数据。 | Generated locally as PNG; no data is uploaded. | Se genera localmente como PNG; no se suben datos. |
-| `learning.weekly-chart-aria` | {}：共 {} 题，新题 {}，复习 {} | {}: {} questions, {} new, {} review | {}: {} preguntas, {} nuevas, {} repasos |
-| `learning.weekly-empty-chart` | 近 14 天还没有作答记录 | No answers in the last 14 days | Sin respuestas en los últimos 14 días |
+| 用途 | key |
+| --- | --- |
+| 页头 / 读数带 | `weekly-kicker` · `weekly-kpi-title` · `weekly-kpi-answered` · `weekly-kpi-new` · `weekly-lead` · `weekly-lead-answered` · `weekly-lead-new` · `weekly-lead-streak` · `weekly-no-answers` · `weekly-window-note` · `weekly-rolling-days` · `weekly-answered-total` · `weekly-cumulative` |
+| 趋势图 | `weekly-chart-meta` · `weekly-chart-aria` · `weekly-chart-empty` · `weekly-chart-empty-note` · `weekly-day-new` · `weekly-day-review` · `weekly-legend-mean` · `weekly-window-prev` · `weekly-window-7` · `weekly-window-14` · `weekly-active` · `weekly-peak` · `weekly-mean` |
+| 最薄弱分类 | `weekly-weak-meta` · `weekly-weak-note` · `weekly-weak-empty` · `weekly-weak-empty-note` · `weekly-rate-low` · `weekly-rate-mid` · `weekly-rate-high` |
+| 模拟考 | `weekly-exams-meta` · `weekly-exams-note` · `weekly-exams-empty` · `weekly-exams-empty-note` |
+| 分享 | `weekly-share-title` · `weekly-share-meta` · `weekly-card-contents` · `weekly-share-note` |
+| 空态眉标 | `weekly-empty-weak` · `weekly-empty-exams` |
+| 像素风窗口标签 | `study-time-last-7-days` |
 
-- 复用现有词条：`shell.weekly-report`、`learning.two-week-answering-trend`、`learning.answering-trend-over-the`、`learning.check-in-streak-days`、`learning.accuracy`、`learning.new`、`learning.reviews`、`learning.share-of-new-questions`、`exam.passed`、`learning.not-passed`、`learning.focused-practice`、`learning.download-card`、`learning.copy-image`、`learning.system-share`、`learning.progress`、`learning.data-comes-from-local`、`learning.copied-to-clipboard`、`exam.current-mistakes`、`learning.copy-failed`、`learning.share-failed`、`common.questions-answered-accuracy`、`common.correct-answered`。
+- `learning.weekly-day-review` / `learning.weekly-mean` 在 en / es 是复数词条（`one` / `other`），调用点用 `tp()`；
+  其余新增键是普通字符串。
+- 复用现有词条（未新增 / 未改名）：`shell.weekly-report`、`learning.two-week-answering-trend`、`learning.answering-trend-over-the`、`learning.accuracy`、`learning.new`、`learning.reviews`、`learning.share-of-new-questions`、`learning.day-streak`、`exam.passed`、`exam.not-passed`、`exam.current-mistakes`、`learning.focused-practice`、`learning.download-card`、`learning.copy-image`、`learning.system-share`、`learning.progress`、`learning.data-comes-from-local`、`learning.copied-to-clipboard`、`learning.copy-failed`、`learning.share-failed`、`common.questions-answered-accuracy`、`common.correct-answered`。
 - 数字与单位分开时优先用现有 `tp()`；不要为「题 / 天 / 次」新增重复词条。
 - 落地后跑 `cargo make i18n-pack`；漏跑 en / es 会回退中文。
 
@@ -853,10 +845,10 @@ B   03-02   32 / 40   80%   合格
 
 ### 9.1 现状
 
-- **产品页**：`http://127.0.0.1:3000/weekly`（3000 端口 trunk 热更新）。本次**未改** `crates/app/src/pages/weekly.rs`，页面仍是旧版式。
+- **产品页**：`http://127.0.0.1:3000/weekly`（3000 端口 trunk 热更新）。现代风已按 §7.2 落地（`pages/weekly/modern/`），像素风保留旧版式（`pages/weekly/pixel.rs`）。
 - **设计板**：`docs/design/s9/src/pages/pg_weekly.js` 已替换为页面级板；`s9-weekly-*` 已加入 `docs/design/s9/style/page-specific.css`；`pg_weekly` 已加入 `PROMOTED_PAGE_BOARDS`；`/weekly` 已加入 `S9.ROUTE_DATA_OVERRIDES`。
-- **交付物**：本文档、`pg_weekly.js`、`page-specific.css`、`constants.js`、`core.js`、覆盖矩阵计数与 `docs/README.md` 索引；产品页未改。
-- **自检**：`node --check` 通过；S9 规范 §9 模块自检通过（16 CSS / 325 JS / 186 路由；`S9.pages` 198 = 46 页面级 + 140 骨架 + 12 规格）；1024 桌面与 360 / 390 / 480 移动预览无横向溢出；控制台 0 error。
+- **交付物**：本文档、`pg_weekly.js`、`page-specific.css`、`constants.js`、`core.js`、覆盖矩阵计数与 `docs/README.md` 索引；现代风产品页（`pages/weekly/modern/`）、通用趋势柱（`kit_modern/trend/`）与页面样式（`kit/20-trend.css`、`kit/21-weekly.css`）。
+- **自检**：`node --check` 通过；S9 规范 §9 模块自检通过（16 CSS / 325 JS / 186 路由；`S9.pages` 198 = 46 页面级 + 140 骨架 + 12 规格，当时的板数；报告板落板后为 47 + 139）；1024 桌面与 360 / 390 / 480 移动预览无横向溢出；控制台 0 error。
 
 ### 9.2 查看方式
 
