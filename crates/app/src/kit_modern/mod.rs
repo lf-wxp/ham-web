@@ -10,6 +10,7 @@
 
 mod action_tile;
 mod answer_card;
+mod answer_cell;
 mod answer_cells;
 mod backdrop;
 mod bubble;
@@ -90,9 +91,11 @@ mod state_badge;
 mod table_block;
 mod textarea;
 mod tile;
+mod verdict_strip;
 
 pub use action_tile::ModernActionTile;
 pub use answer_card::ModernAnswerCard;
+pub use answer_cell::ModernAnswerCell;
 pub use answer_cells::ModernAnswerCells;
 pub use backdrop::Backdrop;
 pub use bubble::ModernBubble;
@@ -167,3 +170,4 @@ pub use state_badge::{ModernStateBadge, StateTone};
 pub use table_block::ModernTableBlock;
 pub use textarea::ModernTextarea;
 pub use tile::ModernTile;
+pub use verdict_strip::{ModernVerdictStrip, Verdict};

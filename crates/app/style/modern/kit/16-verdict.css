@@ -1,0 +1,77 @@
+/* ============================================================
+   逐题结果条 `md-verdict-strip` / `md-verdict-cell`（现代风）
+   ------------------------------------------------------------
+   通用组件 `kit_modern::ModernVerdictStrip`：一排小方格画「结论」（✓ / ✗ / —），
+   结算（只读 `role="img"`）与复盘索引（可点按钮）共用；别的页面要
+   「一排看完全部题的对错」时直接用。判分三通道：颜色 + 符号 + `aria-label`。
+
+   格子是 26px，窄屏 24px 为下限 —— 复盘态它们是可点按钮，WCAG 2.5.8 要求目标至少 24px。
+   ============================================================ */
+
+@layer components {
+  /* 列表语义：复盘索引是一组有顺序的格子（设计 §6.2 的 `<ol>`），
+     去掉浏览器默认的缩进与项目符号，由格子自己排版。 */
+  .md-verdict-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-verdict-strip > li {
+    display: flex;
+    margin: 0;
+    padding: 0;
+  }
+
+  .md-verdict-cell {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  button.md-verdict-cell {
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      background-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  button.md-verdict-cell:hover:not(:disabled) {
+    border-color: var(--md-border-strong);
+    color: var(--md-fg);
+  }
+
+  /* 判分三通道：颜色 + 符号 + `aria-label`。文字走 `-ink` 档，压在浅底上仍有 4.5:1。 */
+  .md-verdict-cell[data-state="right"] {
+    border-color: var(--md-green);
+    background-color: color-mix(in srgb, var(--md-green) 16%, var(--md-surface));
+    color: var(--md-green-ink);
+  }
+
+  .md-verdict-cell[data-state="wrong"] {
+    border-color: var(--md-danger);
+    background-color: color-mix(in srgb, var(--md-danger) 16%, var(--md-surface));
+    color: var(--md-danger-ink);
+  }
+}
+
+@media (width < 1024px) {
+  .md-verdict-cell {
+    width: 24px;
+    height: 24px;
+  }
+}

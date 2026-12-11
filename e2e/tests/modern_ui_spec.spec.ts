@@ -190,16 +190,16 @@ test("现代风 /ui-spec：七个板块的展示项目与像素风逐项对齐",
   expect(ledsOff, "关灯后色相应改变").not.toEqual(ledsOn);
   expect(new Set(ledsOff).size, "关灯后应回到同一种熄灭色").toBe(1);
 
-  // 图标：58 个形状 + 10 个徽记 + 3 档倍率 + 搜索框；搜索再清空后必须回到全量。
+  // 图标：59 个形状 + 10 个徽记 + 3 档倍率 + 搜索框；搜索再清空后必须回到全量。
   await topTab(page, "图标一览").click();
   await expect(items(page, "icons", "emblems")).toHaveCount(10);
-  await expect(items(page, "icons", "icons")).toHaveCount(58);
+  await expect(items(page, "icons", "icons")).toHaveCount(59);
   await expect(page.getByPlaceholder("搜索图标名称")).toBeVisible();
   const iconSearch = page.getByPlaceholder("搜索图标名称");
   await iconSearch.fill("ar");
-  await expect.poll(() => items(page, "icons", "icons").count()).toBeLessThan(58);
+  await expect.poll(() => items(page, "icons", "icons").count()).toBeLessThan(59);
   await iconSearch.fill("");
-  await expect(items(page, "icons", "icons")).toHaveCount(58);
+  await expect(items(page, "icons", "icons")).toHaveCount(59);
 
   // 色板：6 组 / 45 个 token，明暗切换与点击复制都在。
   await topTab(page, "色彩体系").click();

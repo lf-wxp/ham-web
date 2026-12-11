@@ -100,6 +100,13 @@ pub fn QuestionCard(
   /// 默认由 `bank` + 题型拼成；考试页传自己的版本。像素风不读。
   #[prop(optional_no_strip)]
   head_meta: Option<Signal<String>>,
+  /// 现代风卡头右端的第三件：状态标签（每日挑战的「已答 / 未答 / 答对 / 答错」）。
+  ///
+  /// 与 `head_meta` 同排、跟在题型标签后面（西语 320px 实测不溢出：左标签会让位，`daily_challenge.spec.ts` 守着），
+  /// 色调由调用方包在题卡外层的 `data-state` 决定（`.md-q-state` 默认次要色，
+  /// 页面样式按「已答 / 答对 / 答错」上色，每日挑战的外层是 `.md-daily-q`）。像素风不读。
+  #[prop(optional_no_strip)]
+  head_state: Option<Signal<String>>,
   /// 题库类别：现代风卡头右标签「A 类 · 单选」需要它。不传则只显示题型。
   ///
   /// 创建题卡时取一次值（不是响应式）：切题库一定会换题、从而重建题卡，所以不需要跟随。
@@ -610,8 +617,18 @@ pub fn QuestionCard(
             view! {
               <span class="md-q-lead">{move || head_lead.get()}</span>
               {move || {
-                (!head_meta.get().is_empty())
-                  .then(|| view! { <span class="md-q-meta">{move || head_meta.get()}</span> })
+                (head_state.is_some() || !head_meta.with(String::is_empty))
+                  .then(|| {
+                    view! {
+                      <span class="md-q-meta">
+                        {move || head_meta.get()}
+                        {head_state
+                          .map(|state| {
+                            view! { <span class="md-q-state">{move || state.get()}</span> }
+                          })}
+                      </span>
+                    }
+                  })
               }}
             }
               .into_any()

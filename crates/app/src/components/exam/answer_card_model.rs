@@ -66,18 +66,35 @@ impl AnswerCardModel {
 ///
 /// 状态只靠颜色或角标表达的话读屏听不到，所以两套皮肤都要把它写进名字里。
 /// 可见文本仍然只是题号，`base` 必须包含它（label-in-name）。
-pub fn cell_label(base: String, answered: bool, flagged: bool, verdict: Option<bool>) -> String {
+///
+/// `short_state` 只影响已答 / 未答两个词：每日挑战的答题卡按设计 §6.2 用「已答 / 未答」，
+/// 考试答题卡与图例（`AnswerCardLegend`）统一用「已作答 / 未作答」。
+/// 对错词两边都用设计板的「答对 / 答错」（结算 / 复盘的结果条也用它）。
+pub fn cell_label(
+  base: String,
+  answered: bool,
+  flagged: bool,
+  verdict: Option<bool>,
+  short_state: bool,
+) -> String {
+  let (answered_key, unanswered_key) = if short_state {
+    ("exam.answered-summary", "exam.unanswered-filter")
+  } else {
+    ("exam.answered", "exam.unanswered")
+  };
   let mut parts = vec![base];
-  // 已答状态此前只有凹槽底与绿灯两个视觉通道，读屏拿不到；补进可访问名，三语走 t()。
-  if answered {
-    parts.push(t("exam.answered"));
-  }
+  // 已答 / 未答都是状态：此前未答不写，读屏只能靠「没有『已作答』」反推。
+  parts.push(t(if answered {
+    answered_key
+  } else {
+    unanswered_key
+  }));
   if flagged {
     parts.push(t("exam.flagged"));
   }
   match verdict {
-    Some(true) => parts.push(t("exam.correct-label")),
-    Some(false) => parts.push(t("exam.wrong-label")),
+    Some(true) => parts.push(t("exam.correct-summary")),
+    Some(false) => parts.push(t("learning.wrong")),
     None => {}
   }
   parts.join(" · ")

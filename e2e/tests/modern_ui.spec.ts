@@ -1164,6 +1164,8 @@ test("现代风首页：快速入口是五块不等大磁贴（第二块占两�
 
 // 西语长标签 + 320px：`.md-btn` 是固定高度、强制单行的药丸，标签一长就比所在行还宽，把整页撑出横向滚动。
 // `mobile_overflow` 的现代风档（`E2E_UI_STYLE=modern`）才扫得到，而那一档此前没人跑过。
+// `/nec` 改版后那行长标签（「方向增益」标题）是面板标题而不是按钮，页面上已没有 `md-btn-wrap`；
+// 「必须存在可换行按钮」只对 `/backup` 成立，两页都仍要守文档不横向溢出。
 for (const route of ["/backup", "/nec"]) {
   test(`现代风 西语 320px：${route} 的长标签按钮不把页面撑出横向滚动`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
@@ -1174,8 +1176,10 @@ for (const route of ["/backup", "/nec"]) {
       localStorage.setItem("theme", "dark");
     });
     await page.goto(route);
-    const wrapped = page.locator("main button.md-btn-wrap").first();
-    await expect(wrapped, "长标签按钮应带 md-btn-wrap（kit::btn_wrap_class）").toBeVisible();
+    if (route === "/backup") {
+      const wrapped = page.locator("main button.md-btn-wrap").first();
+      await expect(wrapped, "长标签按钮应带 md-btn-wrap（kit::btn_wrap_class）").toBeVisible();
+    }
     await settleFrames(page);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, "文档横向溢出").toBeLessThanOrEqual(0);

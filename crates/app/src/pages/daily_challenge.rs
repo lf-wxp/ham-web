@@ -1,4 +1,10 @@
 //! 每日挑战：每天一组 10 题限时闯关，同一天抽到同一组题，交卷计分并计入打卡。
+//!
+//! 两套皮肤各一份视图：现代风走 [`modern::ModernDailyChallenge`]（今日简报 →
+//! 答题控制台 → 结算 → 复盘四个节拍），像素风保留本文件里的旧版式。抽题、计时、
+//! 判分、成绩落盘只有一处（[`DailyState`]），两种界面读同一份状态。
+
+mod modern;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -17,9 +23,10 @@ use crate::components::common::{ExplanationCard, PageContainer, PageHeader};
 use crate::components::question_card::QuestionCard;
 use crate::data;
 use crate::i18n::{bank_class, t, tf, tp};
-use crate::pages::{use_bank_query, use_no_site_footer};
+use crate::pages::{bank_href, use_bank_query, use_no_site_footer};
 use crate::ui::{Button, Chip, ChipGroup, Size, Variant};
 use crate::util::{local_today, now_ms, set_title, storage};
+use modern::ModernDailyChallenge;
 
 const KEY: &str = "daily-challenge";
 
@@ -29,6 +36,32 @@ fn load_results() -> DailyResults {
 
 fn save_results(r: &DailyResults) {
   storage::set_json(KEY, r);
+}
+
+/// 每日挑战的页面状态：现代风面板与像素风视图共用一份。
+///
+/// 全部字段都是 arena 分配的句柄（`RwSignal` / `Memo` / `StoredValue` / `Callback`），
+/// 可以按值传给子组件，切题库 / 交卷 / 开始都只改这一处。
+#[derive(Clone, Copy)]
+pub(crate) struct DailyState {
+  pub(crate) questions: RwSignal<Arc<Vec<QuestionItem>>>,
+  pub(crate) answers: RwSignal<HashMap<String, Vec<String>>>,
+  pub(crate) loading: RwSignal<bool>,
+  pub(crate) started: RwSignal<bool>,
+  pub(crate) finished: RwSignal<bool>,
+  pub(crate) reviewing: RwSignal<bool>,
+  pub(crate) remaining: RwSignal<i64>,
+  pub(crate) results: RwSignal<DailyResults>,
+  pub(crate) bank: Memo<Bank>,
+  pub(crate) today: StoredValue<String>,
+  /// 开始 / 再挑战一次：清空作答、重置倒计时。
+  pub(crate) start: Callback<()>,
+  /// 交卷：判分、写打卡与练习统计。
+  pub(crate) submit: Callback<()>,
+  /// 交卷后的「查看题目」：进入逐题复盘。
+  pub(crate) show_review: Callback<()>,
+  /// 切题库：导航到 `/daily-challenge?bank=…`（会重新抽题、清空本轮）。
+  pub(crate) navigate_bank: Callback<String>,
 }
 
 #[component]
@@ -131,14 +164,14 @@ pub fn DailyChallengePage() -> impl IntoView {
   });
 
   // 开始 / 重新挑战：清掉上一轮作答与回顾态，重置倒计时。
-  let start = move || {
+  let start = Callback::new(move |()| {
     answers.set(HashMap::new());
     finished.set(false);
     reviewing.set(false);
     started.set(true);
     deadline.set(now_ms() + i64::from(CHALLENGE_MINUTES) * 60_000);
     remaining.set(i64::from(CHALLENGE_MINUTES) * 60);
-  };
+  });
 
   let today_result = move || results.with(|r| r.days.get(&today_sv.get_value()).copied());
   let cur_streak = move || results.with(|r| current_streak(&r.days, &today_sv.get_value()));
@@ -148,6 +181,42 @@ pub fn DailyChallengePage() -> impl IntoView {
     format!("{:02}:{:02}", s / 60, s % 60)
   };
 
+  let state = DailyState {
+    questions,
+    answers,
+    loading,
+    started,
+    finished,
+    reviewing,
+    remaining,
+    results,
+    bank,
+    today: today_sv,
+    start,
+    submit,
+    show_review: Callback::new(move |()| {
+      finished.set(false);
+      reviewing.set(true);
+    }),
+    navigate_bank: {
+      let nav = navigate.clone();
+      Callback::new(move |bank: String| {
+        // 题库切换也必须带 `version`：从 `?version=` 进来的人不该因为点一下题库
+        // 就静默回落到默认版本（`bank_href` 是全站唯一构造入口）。
+        let href = bank_href(
+          "/daily-challenge",
+          version.get_untracked().as_deref(),
+          Bank::from_param(Some(&bank)),
+        );
+        nav(&href, leptos_router::NavigateOptions::default());
+      })
+    },
+  };
+
+  if modern {
+    return view! { <ModernDailyChallenge state=state /> }.into_any();
+  }
+
   view! {
     <div class="min-h-svh animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
@@ -156,13 +225,10 @@ pub fn DailyChallengePage() -> impl IntoView {
         // 第二行是倒计时 + 交卷：窄屏也不折（答题时随时要能看到还剩多少时间）。
         keep_rows=true
         actions=ViewFn::from(move || {
-          let nav = navigate.clone();
           view! {
             <ChipGroup
               value=Signal::derive(move || bank.get().as_str().to_string())
-              on_change=Callback::new(move |v: String| {
-                nav(&format!("/daily-challenge?bank={v}"), leptos_router::NavigateOptions::default());
-              })
+              on_change=state.navigate_bank
               aria_label=Signal::derive(move || t("exam.bank-class"))
             >
               {Bank::ALL
@@ -237,12 +303,10 @@ pub fn DailyChallengePage() -> impl IntoView {
                         read_only=Signal::derive(|| true)
                         reveal_unanswered=true
                         bank=Some(bank.get_untracked())
-                        explanation=Some(Signal::stored(q.explanation.clone()))
                       />
-                      {(!modern)
-                        .then(|| {
-                          view! { <ExplanationCard explanation=q.explanation.clone() /> }
-                        })}
+                      // 走到这里一定是像素风（现代风在上面提前 return）：解析卡挂在题卡外，
+                      // 不传 `explanation`（那个 prop 只服务现代风的卡内结果卡）。
+                      <ExplanationCard explanation=q.explanation.clone() />
                     </div>
                   }
                 })
@@ -273,7 +337,7 @@ pub fn DailyChallengePage() -> impl IntoView {
                   variant=Variant::Default
                   size=Size::Default
                   class="mt-5"
-                  on_click=Callback::new(move |_| start())
+                  on_click=start
                 >
                   {if done.is_some() { t("learning.try-again") } else { t("learning.start-challenge") }}
                 </Button>
@@ -350,4 +414,5 @@ pub fn DailyChallengePage() -> impl IntoView {
       </PageContainer>
     </div>
   }
+  .into_any()
 }

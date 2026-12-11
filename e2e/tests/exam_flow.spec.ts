@@ -111,9 +111,9 @@ test("模拟考试：交卷后答题卡标注对错，底部栏锁定为已交�
   await page.getByRole("button", { name: "答题卡" }).first().click();
   const card = page.getByRole("dialog", { name: "答题卡" });
   await expect(card).toBeVisible();
-  // 交卷后出现对错图例
-  await expect(card.getByText("正确")).toBeVisible();
-  await expect(card.getByText("错误")).toBeVisible();
+  // 交卷后出现对错图例（与格子无障碍名、每日挑战结果条同一套词）
+  await expect(card.getByText("答对")).toBeVisible();
+  await expect(card.getByText("答错")).toBeVisible();
   // 每题都有 ✓ / ✗ 角标
   await expect(card.locator('[data-slot="badge"]')).toHaveCount(40);
 });

@@ -1,0 +1,476 @@
+/* ============================================================
+   每日挑战 /daily-challenge（现代风）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_daily_challenge.js` 与
+   `docs/design/s9/style/page-specific.css` 的「每日挑战」段。
+
+   只放页面专属样式：`md-daily-*` 的 8/4 双栏、今日简报的两个大数字、
+   战绩读数行、吸顶会话条与 10 格进度、答题卡方格、结算分数、复盘头条，
+   以及题卡头第三件 `md-q-state`（每日挑战是它唯一的使用方）。
+   逐题结果条 `md-verdict-*` 是跨页面的通用组件，在 `16-verdict.css`。
+
+   颜色只走 token：选中 / 已答取蓝，行动与主操作取橙，判对绿 / 判错红，
+   分隔线取 `--md-border`。取值是设计板量出的定值（44px 简报数字、56px 结算分数、
+   36/32/28px 答题卡格）。视口断点取 640 / 720 / 1024 三档；答题卡从 10×1 回到
+   5×2 是面板内部重排，按容器宽度（<300px）切换，不新增视口档（`docs/ui/modern.md` §2.1）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架 ---------- */
+  .md-daily {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-daily-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--md-space-5);
+    align-items: start;
+  }
+
+  .md-daily-main,
+  .md-daily-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+
+  .md-daily-stream,
+  .md-daily-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+
+  .md-daily-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  /* 说明 / 注：12px 次要色，行高 1.55。 */
+  .md-daily-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-daily-warning {
+    margin: 0;
+    color: var(--md-danger-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 页头题库范围行 ---------- */
+  .md-daily-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    margin-block-start: var(--md-space-3);
+  }
+
+  .md-daily-scope-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 今日简报 ---------- */
+  .md-daily-brief {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-daily-brief-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-daily-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px var(--md-space-5);
+    padding-block: 2px;
+  }
+
+  /* 数值与单位分离：数字 44px 等宽，单位回到 `.md-label` 的小字。 */
+  .md-daily-metric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-daily-metric b {
+    font-family: var(--md-font-mono);
+    font-size: 44px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .md-daily-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  /* ---------- 战绩 / 打卡读数行 ---------- */
+  .md-daily-record-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-daily-record {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-daily-record-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2-5);
+    padding-block: 7px;
+    border-bottom: 1px dashed var(--md-border);
+  }
+
+  .md-daily-record-row:last-child {
+    border-bottom: 0;
+  }
+
+  .md-daily-record-row b {
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-daily-checkin-line {
+    margin: 0;
+    font-size: var(--md-text-sm);
+  }
+
+  /* ---------- 本轮规则 ---------- */
+  .md-daily-rules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-daily-rule {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-daily-rule svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 吸顶会话条 ---------- */
+  .md-daily-session {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5) var(--md-space-3-5);
+    padding: 10px var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-md);
+    /* 吸顶条底色必须不透明：内容从下面滚过，半透明会让题卡透上来。 */
+    background-color: var(--md-surface);
+  }
+
+  .md-daily-session-clock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-daily-session-progress {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .md-daily-count {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 10 格进度只画状态，不拦截点击（`aria-hidden`）。列数跟题目数走：题库不足
+     10 题时后几列不再空着（`grid-auto-flow: column` 按子项生成等宽列）。 */
+  .md-daily-meter {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .md-daily-meter i {
+    height: 6px;
+    border: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-daily-meter i[data-on="true"] {
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+  }
+
+  .md-daily-session > .md-btn {
+    margin-inline-start: auto;
+  }
+
+  /* ---------- 答题卡（5×2） ---------- */
+  /* 容器查询的参照：10 格一行放不下时由本容器宽度决定回到 5×2（文件末尾），
+     与视口断点解耦 —— 同一面板在桌面右栏 / 窄屏单列下都能按自己的宽度重排。 */
+  .md-daily-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2-5);
+    container-type: inline-size;
+  }
+
+  /* 格宽用 `minmax(0, N)`：窄屏放不下时整体等比收窄，不会把整页撑出横向滚动条。 */
+  .md-daily-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 36px));
+    gap: var(--md-space-1);
+    justify-content: start;
+  }
+
+  .md-daily-sheet-grid .md-cell {
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 题卡状态轨与卡头状态 ---------- */
+  .md-daily-q {
+    position: relative;
+  }
+
+  /* 左缘 3px 状态轨：盖在题卡自身的 1px 描边上（圆角取同一档，不另加一层描边）。 */
+  .md-daily-q::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    border-start-start-radius: var(--md-r-lg);
+    border-end-start-radius: var(--md-r-lg);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-daily-q[data-state="done"]::before {
+    background-color: var(--md-blue);
+  }
+
+  .md-daily-q[data-state="right"]::before {
+    background-color: var(--md-green);
+  }
+
+  .md-daily-q[data-state="wrong"]::before {
+    background-color: var(--md-danger);
+  }
+
+  /* 卡头第三件：状态词跟在「A 类 · 单选」后面，色调由题卡外层 `data-state` 决定。 */
+  .md-q-state {
+    margin-inline-start: var(--md-space-2);
+    color: var(--md-fg-muted);
+  }
+
+  .md-daily-q[data-state="done"] .md-q-state {
+    color: var(--md-blue-ink);
+  }
+
+  .md-daily-q[data-state="right"] .md-q-state {
+    color: var(--md-green-ink);
+  }
+
+  .md-daily-q[data-state="wrong"] .md-q-state {
+    color: var(--md-danger-ink);
+  }
+
+  /* ---------- 结算 ---------- */
+  .md-daily-report {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-space-3);
+  }
+
+  .md-daily-score {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .md-daily-score b {
+    font-size: 56px;
+    font-weight: 600;
+  }
+
+  .md-daily-score small {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-md);
+    letter-spacing: 0;
+  }
+
+  .md-daily-score em {
+    margin-inline-start: var(--md-space-3);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-lg);
+    font-style: normal;
+    letter-spacing: 0;
+  }
+
+  .md-daily-breakdown {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-daily-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-2);
+  }
+
+  /* ---------- 复盘头条 ---------- */
+  .md-daily-review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  .md-daily-review-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-daily-review-score {
+    font-size: var(--md-text-sm);
+  }
+
+  /* 索引靠右：摘要 → 索引 → 再挑战，说明折到下一行。 */
+  .md-daily-review-head .md-verdict-strip {
+    margin-inline-start: auto;
+  }
+
+  .md-daily-review-note {
+    flex-basis: 100%;
+    order: 4;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+}
+
+/* 窄屏：8/4 折成单列，答题卡排到题目流之前（设计板 §2.5）；
+   5×2 的答题卡在单列下改成一行 10 格。 */
+@media (width < 1024px) {
+  .md-daily-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3);
+  }
+
+  .md-daily-grid--running .md-daily-rail {
+    order: -1;
+  }
+
+  .md-daily-sheet-grid {
+    grid-template-columns: repeat(10, minmax(0, 32px));
+  }
+
+  .md-daily-review-head .md-verdict-strip {
+    width: 100%;
+    order: 3;
+    margin-inline-start: 0;
+  }
+}
+
+/* 会话条折两行：时间 + 题库 + 交卷一行，进度独占一行。 */
+@media (width < 720px) {
+  .md-daily-session-progress {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .md-daily-warning {
+    order: 4;
+  }
+}
+
+/* 手机档：量体数字降一档、按钮通栏；答题卡一行 10 格再收一档。 */
+@media (width < 640px) {
+  .md-daily-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .md-daily-metric b {
+    font-size: 36px;
+  }
+
+  .md-daily-actions .md-btn,
+  .md-daily-cta .md-btn {
+    width: 100%;
+  }
+
+  .md-daily-sheet-grid {
+    grid-template-columns: repeat(10, minmax(0, 28px));
+  }
+
+  .md-daily-review-head .md-btn {
+    margin-inline-start: auto;
+  }
+}
+
+/* 极窄屏：10 格一行放不下时回到 5×2，格宽回到 36px（保持可点）。
+   按容器宽度判断而不是视口：360 只留给外壳顶栏（`docs/ui/modern.md` §2.1），
+   答题卡是面板内部重排（§2.1「容器查询只用于面板内部重排」）。
+   10 × 28px + 9 × 4px 间距需要 316px；390 视口下容器约 312px，仍保留 10 格
+   （实测 27.6px，≥ WCAG 2.5.8 的 24px），再窄就换行。 */
+@container (width < 300px) {
+  .md-daily-sheet-grid {
+    grid-template-columns: repeat(5, minmax(0, 36px));
+  }
+}
+
+/* 题卡之间的块距由 `.md-daily-stream` 的 gap 负责：题卡自带的 12px 下边距会叠成 24px。
+   这条必须写在层外 —— `html[data-ui-style="modern"] .md-q` 是层外规则。 */
+html[data-ui-style="modern"] .md-daily .md-q {
+  margin-block-end: 0;
+}

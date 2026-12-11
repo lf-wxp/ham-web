@@ -113,7 +113,7 @@
 | [`design/s9-nec-page-redesign.md`](design/s9-nec-page-redesign.md) | **天线矩量法求解页重设计方案**：S9 工作台版式、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异；已并入 `s9-console-design.html#/nec` 页面板 | 评审 `/nec` 重设计 / 按方案落地 |
 | [`design/s9-bestiary-page-redesign.md`](design/s9-bestiary-page-redesign.md) | **干扰图鉴页重设计方案**：S9 双栏档案台、专题筛选行与档案列表、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异与数据边界；已并入 `s9-console-design.html#/pg_bestiary` 页面板，产品页面仍未改 | 评审 `/bestiary` 重设计 / 按方案落地 |
 | [`design/s9-qcode-page-redesign.md`](design/s9-qcode-page-redesign.md) | **简语速查页重设计方案**：S9 查询条 + 双栏词典 + 练习台、三组词条 / 常用与全部 / 搜索 / 两组测验的呈现与状态、视觉取值、与旧页面差异及数据边界；已并入 `s9-console-design.html#/pg_q_code` 页面板，现代风产品页已落地（像素风保留原布局） | 评审 `/q-code` 重设计 / 按方案落地 |
-| [`design/s9-daily-challenge-page-redesign.md`](design/s9-daily-challenge-page-redesign.md) | **每日挑战页重设计方案**：S9 四拍控制台（今日简报 / 答题控制台 / 结算 / 复盘）、题库筛选与 10 题列表、会话条与答题卡、全部功能模块的呈现 / 状态 / 数据边界、与旧页面差异；已并入 `s9-console-design.html#/pg_daily_challenge` 页面板，产品页面仍未改 | 评审 `/daily-challenge` 重设计 / 按方案落地 |
+| [`design/s9-daily-challenge-page-redesign.md`](design/s9-daily-challenge-page-redesign.md) | **每日挑战页重设计方案**：S9 四拍控制台（今日简报 / 答题控制台 / 结算 / 复盘）、题库筛选与 10 题列表、会话条与答题卡、全部功能模块的呈现 / 状态 / 数据边界、与旧页面差异；已并入 `s9-console-design.html#/pg_daily_challenge` 页面板；现代风产品页已按方案落地（`pages/daily_challenge/modern/`） | 查每日挑战的四拍版式 / 改现代风每日挑战 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。
 

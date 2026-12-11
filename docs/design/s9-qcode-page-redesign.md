@@ -653,7 +653,7 @@ DOM 顺序为 **HEAD → QUERY → 词典 A/B/C → 练习 D1/D2 → 数据契�
 - **并发下的「main 未挂载」不是回归**：本次用静态服务器托管 151 MB 的未 `wasm-opt` dev 产物，3 个 worker 同时冷启动 wasm 会超时，
   与 `docs/engineering/testing.md` 记的 dev 构建口径一致；单 worker 稳定通过。release 口径（`cargo make e2e`）仍应在提交前复核一次。
 - **与本次改动无关的既有失败**：`modern_ui_spec.spec.ts`「现代风 /ui-spec：七个板块…」断言图标 58 个、页面实际 59 个。
-  本次改动没有碰图标枚举与 `/ui-spec`，不在本节处理范围。
+  本次改动没有碰图标枚举与 `/ui-spec`，不在本节处理范围（后续已把断言与 `icons.rs` 注释改为 59）。
 
 ---
 

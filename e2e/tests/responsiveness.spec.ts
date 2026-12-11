@@ -765,7 +765,9 @@ test.describe("响应：重块各排各的任务", () => {
     const firstSeen = await page.evaluate(async () => {
       const root = document.getElementById("route-content") as HTMLElement;
       const markers: Record<string, () => boolean> = {
-        结果区: () => (root.textContent ?? "").includes("馈电点阻抗"),
+        // 结果面板（`ModernResultPanels`）在下拉读数条 `.md-readout-row`；用结构定位而不是旧文案，
+        // 「馈电点阻抗」那行已在现代风改版中拆成了面板读数格。
+        结果区: () => !!root.querySelector("#nec-readout .md-readout-row"),
         三维方向图: () => !!root.querySelector('[role="img"][data-renderer]'),
         扫频: () => (root.textContent ?? "").includes("频带扫描（SWR 曲线）"),
         传输线: () => (root.textContent ?? "").includes("传输线（TL）"),

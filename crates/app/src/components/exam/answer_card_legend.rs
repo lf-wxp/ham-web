@@ -33,11 +33,11 @@ pub(super) fn AnswerCardLegend(#[prop(into)] finished: Signal<bool>) -> impl Int
             view! {
               <li class="inline-flex items-center gap-1">
                 <span class="inline-flex size-4 items-center justify-center border-2 border-win bg-card text-xs text-win-text">"✓"</span>
-                {move || t("exam.correct-label")}
+                {move || t("exam.correct-summary")}
               </li>
               <li class="inline-flex items-center gap-1">
                 <span class="inline-flex size-4 items-center justify-center border-2 border-destructive bg-card text-xs text-hp-text">"✗"</span>
-                {move || t("exam.wrong-label")}
+                {move || t("learning.wrong")}
               </li>
             }
           })

@@ -1,6 +1,6 @@
 # S9 · 每日挑战页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/daily-challenge` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入设计板 `pg_daily_challenge`（`docs/design/s9/src/pages/pg_daily_challenge.js`），**不修改** `crates/app/src/pages/daily_challenge.rs`，产品页仍用现行实现。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/daily-challenge` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入设计板 `pg_daily_challenge`（`docs/design/s9/src/pages/pg_daily_challenge.js`），现代风产品页已按本文实现（`crates/app/src/pages/daily_challenge/modern/`），像素风保留原布局（`crates/app/src/pages/daily_challenge.rs`）。
 > **功能基线**：`crates/app/src/pages/daily_challenge.rs` 与 `crates/core/src/daily_challenge.rs` 的现行全部功能——题库 A/B/C 切换、每天 10 题限时 10 分钟、同一天同一组题、倒计时与到点自动交卷、作答与交卷、今日成绩、连续 / 最长挑战、查看题目（逐题回顾 + 正确答案 + 解析）、再挑战一次、加载态；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
 > **设计板位置**：`/daily-challenge` 对应 `pg_daily_challenge`（`docs/design/s9/src/pages/pg_daily_challenge.js`，`key: 'examPractice'`，签名 `practice`）。本方案已并入该板，四态可切换；见 §9。
@@ -213,7 +213,7 @@
 - 窄屏不做两栏：会话条之后的顺序是「答题卡 → 题目流」；答题卡不是筛选器，不占固定层。
 - 题库筛选在窄屏不折进「更多选项」：A/B/C 是一行等宽分段控件，始终可见；这是本页唯一的范围筛选。
 - 会话条在窄屏可以分两行（第一行时间 + 交卷，第二行进度 + 已答），但仍是唯一的吸顶元素。
-- ≤360 时答题卡改成 5×2 两行，避免 10 格一行把 320px 视口撑破；≥360 保持一行 10 格。
+- 答题卡容器宽度 <300px 时改成 5×2 两行，避免 10 格一行把 320px 视口挤到不可点（格宽 <24px）；更宽时保持一行 10 格。这是面板内部重排，用容器查询而不是新增视口断点（`docs/ui/modern.md` §2.1）。
 
 ### 2.6 滚动与吸顶
 
@@ -288,7 +288,7 @@
 | 圆角 | `--r3` 8 / `--r4` 10 | 面板、题卡 `--r4`；选项、答题卡格 `--r2`–`--r3` |
 | 间距 | `--sp-1..6` = 4/8/12/16/20/24 | 卡内 14–16px；卡片间 12–16px；页面区块 18–20px |
 | 控件高 | `--ctl-h` 40 / `--ctl-h-sm` 30 | 开始 / 交卷 / 再挑战 40px；题库 Chip 30px |
-| 答题卡格 | 36px（桌面）/ 32px（≤900）/ 30px（≤640） | 5×2（桌面）/ 10×1（≤900）/ 5×2（<360）；最小 28px |
+| 答题卡格 | 36px（桌面）/ 32px（<1024）/ 28px（<640） | 5×2（桌面）/ 10×1（<1024）/ 5×2（答题卡容器 <300px，容器查询）；最小 24px |
 | 状态轨 | 3px | 题卡左缘；未答 `--line`，已答 `--blue`，复盘答对绿 / 答错红 |
 | 图标 | `--ico` 20px / 1.8px 描边 | 计时、对 / 错、跳题、日期；按钮内联 14px |
 | 层级 | `--z-local-dock` | 只有 SESSION 条使用；不新增层级 |
@@ -576,7 +576,7 @@
 | D8 | 题库筛选 | 页头 actions，窄屏折进「更多选项」 | 页头下的范围行，窄屏整行常显 | 唯一筛选始终可见 |
 | D9 | 状态读数 | 今日/连续/最长三行小字 | RECORD / CHECK-IN 一等读数 + 本机保存 | 状态与落盘有回声 |
 | D10 | 视觉 | 浅色现代卡、大圆角、居中空卡 | S9 近黑底 + 1px 线面板 + 等宽仪器字 + 橙只给主操作 | 与 S9 同一语言 |
-| D11 | 响应式 | 题卡单列、页头操作折叠 | 1024 8/4；900 单列；≤640 题库整行、答题卡横排；<360 5×2 | 窄屏不被筛选项和答题卡挤破 |
+| D11 | 响应式 | 题卡单列、页头操作折叠 | 1024 8/4；900 单列；≤640 题库整行、答题卡横排；容器 <300px 时 5×2 | 窄屏不被筛选项和答题卡挤破 |
 | D12 | 无障碍 | 原生选项、计时纯文本、无进度播报 | radiogroup、role=timer、已答 live region、答题卡 aria-label、判分三通道 | 颜色之外仍可读 |
 | D13 | 动效 | 首帧淡入 | 120 / 180 / 320ms 三档；无循环；降级 | 有反馈不打扰 |
 | D14 | 数据边界 | 今日 + 连击；复盘仅在内存 | 同左；逐题条也只是派生；无历史 / 无排行榜 / 无暂停 | 不加功能 |
@@ -602,14 +602,14 @@
 | --- | --- | --- | --- | --- |
 | ≥1024 | 8/4 双栏（简报、答题、结算） | 单行，吸顶 | 5×2，36px 格 | 8 栏，卡头两件式 |
 | 900–1023 | 单列 | 单行，吸顶 | 10×1，32px 格 | 全宽 |
-| 720–899 | 单列 | 单行，吸顶 | 10×1，30px 格 | 全宽 |
-| 640–719 | 单列 | 两行（时间+交卷 / 进度+已答） | 10×1，30px 格 | 全宽；卡头可折行 |
-| <640 | 单列；题库通栏 | 两行，吸顶 | 10×1；<360 5×2 | 全宽；内边距 12px |
+| 720–899 | 单列 | 单行，吸顶 | 10×1，32px 格 | 全宽 |
+| 640–719 | 单列 | 两行（时间+交卷 / 进度+已答） | 10×1，32px 格 | 全宽；卡头可折行 |
+| <640 | 单列；题库通栏 | 两行，吸顶 | 10×1，28px 格；容器 <300px 时 5×2 | 全宽；内边距 12px |
 | <480 | 单列 | 两行 | 10×1，28px 格 | 大数字堆叠；按钮通栏 |
 
-- 断点只取 S9 登记的 480 / 640 / 720 / 900 / 1024；外壳的 768 / 360 不在本页新增。
+- 视口断点只取 S9 登记的 480 / 640 / 720 / 900 / 1024；外壳的 768 / 360 不在本页新增。答题卡的 5×2 是面板内部重排，按容器宽度（<300px）切，不是第八个视口档。
 - 页面只有 SESSION 一层固定层；页头、答题卡、复盘摘要都不吸顶。
-- 窄屏题库行与答题卡都不制造第二层横向滚动；需要横向时只让 10 格行自身横滚（<360 直接 5×2，避免横滚）。
+- 窄屏题库行与答题卡都不制造第二层横向滚动；10 格行放不下时由容器查询直接回到 5×2，不靠自身横滚。
 - `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 落地时跑两套皮肤各一档；本方案只描述 S9 板，不改产品。
 
 ### 6.2 键盘与 ARIA
@@ -642,9 +642,9 @@
 
 ---
 
-## 7. 落地映射（若后续实现）
+## 7. 落地映射（已实现）
 
-> 本节只给映射方向，不是实现。`s9-*` 不进入产品代码（规范 §1.1）。
+> 本节是设计元素 → 产品组件的对应关系；现代风已按此落地（`crates/app/src/pages/daily_challenge/modern/`）。`s9-*` 不进入产品代码（规范 §1.1）。
 
 ### 7.1 S9 侧组件与类
 
@@ -671,9 +671,9 @@
 | 简报 / 战绩 | `Stat` / 共享只读格 / 现有布局类 | 不新增读数组件；不用 `F.stat` 的 sparkline |
 | 会话条 | `StickyPanel` + `Button` | 仓库唯一吸顶来源；页面不手写 `sticky top-[…]`；同一底边只一层 |
 | 计时 | 现有等宽数字 + `role="timer"`；七段是 S9 板专属 | 产品可保留纯文本计时，不加七段 CSS 依赖 |
-| 题卡 | 现有 `QuestionCard` | running：`show_answer=false`；review：`read_only=true`、`reveal_unanswered=true`、`explanation`；不复制题卡 |
+| 题卡 | 现有 `QuestionCard` | running：`show_answer=false`；review：`read_only=true`、`reveal_unanswered=true`，解析卡挂在题卡下方（`ExplanationCard`）；不复制题卡 |
 | 选项 | `QuestionCard` 内部原生 radio / checkbox | 不新增原生 `<input>`；不在页面写 `INPUT` 常量 |
-| 答题卡 | 现有 `Button` + 网格布局 | 不新增原生按钮；格 `aria-label` 走 `t()` 组合 |
+| 答题卡 | `kit_modern::ModernAnswerCell`（共享单格）+ 网格 | 考试抽屉 / 考试右栏 / 每日挑战共用同一格，不新增第二套格子渲染；`aria-label` 走 `components::exam::cell_label`（每日挑战 `short_state=true` 用「已答 / 未答」） |
 | 交卷 / 再挑战 | 现有 `Button` / `ButtonLink` | 不新增第二套按钮；变体用现有 `Variant` |
 | 空态 / 加载 | `EmptyState` / `Skeleton` / `LoadingBlock` | 保留 `role="status"`；不新增错误页 |
 | 解析 | `QuestionCard` 的 explanation / `ExplanationCard` | 统一为可展开；不新增解析数据源 |
@@ -682,13 +682,16 @@
 - 若落地现代风，新增 `md-*` 类名必须同步 `docs/ui/modern-classes.md`；若落在像素风，遵守 `docs/ui/pixel.md` 的页头、版心、控件规则。
 - 文案一律 `t()` / `tf()` / `tp()`；新增词条 zh / en / es 三份齐全，再 `cargo make i18n-pack`。页面渲染的 `crates/core` 中文原文（如分类名）继续挂词典拉取。
 
-### 7.3 新增词条（落地时补 zh / en / es）
+### 7.3 新增词条（设计阶段确定；最终以语言包为准）
+
+> 落地时实际新增的 `learning.daily-*` 词条比下表多（kicker / report / review / rules / checkin / metric / 切换题库确认等），
+> 以 `data/i18n/{zh,en,es}/learning.json` 为准 —— 本表只保留设计阶段定下的条目，避免同一批取值在两处漂移。
 
 | key | zh | en | es |
 | --- | --- | --- | --- |
 | `learning.daily-record` | 今日战绩 | TODAY'S RECORD | REGISTRO DE HOY |
 | `learning.daily-current-streak` | 连续挑战 | CURRENT STREAK | RACHA ACTUAL |
-| `learning.daily-best-streak` | 最长连击 | BEST STREAK | MEJOR RACHA |
+| `learning.daily-best-streak` | 最长 | BEST | MEJOR |
 | `learning.daily-not-started` | 今日未挑战 | NOT ATTEMPTED TODAY | AÚN NO INTENTADO |
 | `learning.daily-unanswered-counted-wrong` | 未答按答错计入 | Unanswered counts as wrong | Las sin responder cuentan como incorrectas |
 | `learning.daily-switching-bank-resets` | 切换题库会重新抽题，本轮作答不保留 | Switching banks draws a new set and discards this round | Cambiar de banco genera un set nuevo y descarta esta ronda |
@@ -773,7 +776,7 @@
 
 - **路由**：`/daily-challenge`，注册表标题「每日挑战」（`crates/core/src/registry.rs`），族「练题」，签名 `practice`（`crates/core/src/interaction.rs` 的 `PageSignature::Practice`）。
 - **设计板**：页面级板 ID `pg_daily_challenge`，文件 `docs/design/s9/src/pages/pg_daily_challenge.js`；已按本方案重画为四态页面板（idle / running / finished / reviewing），含板内状态切换与数据契约面板。
-- **产品页**：`crates/app/src/pages/daily_challenge.rs` 的现行实现；本轮**未改**。
+- **产品页**：现代风已按本文实现，落在 `crates/app/src/pages/daily_challenge/modern/`（页头 + 题库范围行 + 四个节拍）与 `crates/app/style/modern/kit/15-daily.css`（逐题结果条是通用组件，样式在 `16-verdict.css`）；像素风保留 `crates/app/src/pages/daily_challenge.rs` 的旧版式。抽题、计时、判分与成绩落盘只有一份（`DailyState`）。
 - **覆盖文档**：`docs/design/s9-console-page-coverage.md` 已把本页登记为「页面级板」。
 
 ### 9.2 本轮改动
@@ -782,7 +785,7 @@
 - `docs/README.md` 的「design / 设计稿」表新增一行链接。
 - 重画 `docs/design/s9/src/pages/pg_daily_challenge.js`：今日简报 / 答题控制台 / 结算 / 复盘四态，题面取 A 类题库节选，板内计时、作答、状态切换与数据契约。
 - 新增 `docs/design/s9/style/page-specific.css` 的 `.s9-daily-*` 页面专属样式；`core.js` 增加 `dailyPhase` / `dailyBank` / `dailySeconds` / `dailyAnswers` / `dailyOpenExplain` 状态与 `/daily-challenge` 数据契约覆盖；`actions.js` 增加 `daily-*` 动作；`interactions.js` 增加每日挑战计时；`render.js` 换板时停表；`constants.js` 把 `pg_daily_challenge` 提升为页面级板。
-- **未改** `crates/app/` 的产品页、抽题 / 判分 / 存储口径与现有 e2e 契约。
+- **产品落地（2026-12）**：现代风按本方案实现——`crates/app/src/pages/daily_challenge/modern/`（今日简报 / 答题控制台 / 结算 / 复盘）、`crates/app/style/modern/kit/15-daily.css`、`kit_modern::ModernVerdictStrip` 与 `QuestionCard` 的 `head_state` 插槽；抽题、判分、成绩存储与连击口径不变，像素风页面不动。设计与实现差异见 §9.4。
 
 ### 9.3 查看方式
 
@@ -800,6 +803,6 @@
 
 ### 9.4 与现有规范的关系
 
-- 本文的 `s9-*` 类名与取值只服务 S9 设计板与「若落地」的映射，不进入 `crates/app/` 的现代风 / 像素风（规范 §1.1、§6.3）。
-- 若落地到产品页面：宽度来源、`StickyPanel`、`PageHeader`、`PageContainer`、弹层焦点 / 滚动锁、文案 `t()`、三语词条、e2e 规则仍按 `AGENTS.md` 与 `docs/ui/*.md`；不要把 S9 的 `--z-local-dock`、`--r4` 直接搬进产品 CSS。
-- 本文描述的设计已落到设计板；产品页面仍未改，抽题、判分、成绩存储、连击口径、路由与现有 e2e 契约均不变。
+- 本文的 `s9-*` 类名与取值只服务 S9 设计板；产品侧换成 `md-*` 与 `--md-*`（`docs/ui/modern.md`），两套不共享类名与 token（规范 §1.1、§6.3）。
+- 落地时按产品规则换装：宽度取版心、吸顶条走 `StickyPanel`、页头走 `ModernPageHead`、题卡复用 `QuestionCard`、解析复用 `ExplanationCard`、文案走 `t()` 且 zh / en / es 三份齐全；S9 的 `--z-local-dock`、`--r4` 没有搬进产品 CSS。
+- 与设计板的已知差异（都是产品既有口径，不另造第二套）：页头标题 26px（全站统一，设计板 30px）；计时读数是 `ModernReadout` 文字芯片（设计板为七段图形）；解析卡在题卡下方（`ExplanationCard`，全站做题页统一），不在题卡内部；题卡头右件是「A 类 · 题型 + 状态词」一行（`head_state`），卡头仍只有左右两件容器。答题中切换题库会丢掉本轮作答，产品页先走全站确认框（`ui::confirm`），设计板直接切；到点提示的读数每秒变化，所以视觉行 `aria-hidden`、另放一个只念一次「倒计时到点自动交卷」的 live region。抽题、判分、成绩存储、连击口径、路由与像素风 e2e 契约均不变。

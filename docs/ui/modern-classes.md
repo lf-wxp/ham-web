@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **888** 个类，分 178 组。
+共 **930** 个类，分 179 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -48,6 +48,7 @@
 | `md-concept` | `md-concept`(4) |
 | `md-concepts` | `md-concepts`(2) |
 | `md-danger` | `md-danger-text`(1) |
+| `md-daily` | `md-daily`(1) · `md-daily-actions`(2) · `md-daily-breakdown`(1) · `md-daily-brief`(1) · `md-daily-brief-top`(1) · `md-daily-checkin-line`(1) · `md-daily-count`(1) · `md-daily-cta`(1) · `md-daily-grid`(2) · `md-daily-grid--running`(2) · `md-daily-item`(1) · `md-daily-main`(1) · `md-daily-meter`(3) · `md-daily-metric`(2) · `md-daily-metrics`(2) · `md-daily-note`(1) · `md-daily-q`(7) · `md-daily-rail`(3) · `md-daily-record`(1) · `md-daily-record-row`(3) · `md-daily-record-wrap`(1) · `md-daily-report`(1) · `md-daily-review-head`(4) · `md-daily-review-list`(1) · `md-daily-review-note`(1) · `md-daily-review-score`(1) · `md-daily-review-title`(1) · `md-daily-rule`(2) · `md-daily-rules`(1) · `md-daily-score`(3) · `md-daily-scope`(1) · `md-daily-scope-note`(2) · `md-daily-session`(3) · `md-daily-session-clock`(1) · `md-daily-session-progress`(2) · `md-daily-sheet`(1) · `md-daily-sheet-grid`(4) · `md-daily-stream`(1) · `md-daily-warning`(2) |
 | `md-dayheat` | `md-dayheat`(1) · `md-dayheat-axis`(1) · `md-dayheat-cell`(7) · `md-dayheat-cells`(1) · `md-dayheat-row`(1) · `md-dayheat-wd`(1) |
 | `md-delta` | `md-delta-down`(1) · `md-delta-flat`(1) · `md-delta-list`(1) · `md-delta-name`(1) · `md-delta-row`(4) · `md-delta-up`(1) |
 | `md-dex` | `md-dex-archive`(1) · `md-dex-code`(2) · `md-dex-dock`(1) · `md-dex-due-first`(1) · `md-dex-entries`(1) · `md-dex-grid`(2) · `md-dex-left`(1) · `md-dex-list`(1) · `md-dex-meta`(2) · `md-dex-more`(1) · `md-dex-note`(1) · `md-dex-progress`(1) · `md-dex-progress-head`(1) · `md-dex-q`(1) · `md-dex-rail`(1) · `md-dex-row`(4) · `md-dex-row-action`(2) · `md-dex-row-body`(1) · `md-dex-row-head`(2) · `md-dex-row-topic`(1) · `md-dex-state`(2) · `md-dex-state-icon`(1) · `md-dex-state-note`(1) · `md-dex-state-title`(1) · `md-dex-toolbar`(2) · `md-dex-toolbar-count`(1) · `md-dex-toolbar-main`(1) · `md-dex-toolbar-topic`(1) · `md-dex-topic-chips`(2) |
@@ -122,7 +123,7 @@
 | `md-ping` | `md-ping`(2) |
 | `md-popover` | `md-popover`(2) |
 | `md-practice` | `md-practice`(9) · `md-practice-bar`(2) · `md-practice-cols`(2) · `md-practice-foot`(1) · `md-practice-foot-keys`(1) · `md-practice-foot-nav`(1) · `md-practice-foot-note`(1) · `md-practice-foot-row`(1) · `md-practice-head`(1) · `md-practice-main`(1) · `md-practice-progress`(1) · `md-practice-rig`(1) · `md-practice-rig-body`(1) · `md-practice-rig-head`(2) · `md-practice-rig-note`(1) · `md-practice-rig-spread`(1) |
-| `md-q` | `md-q-head`(1) · `md-q-lead`(1) · `md-q-meta`(1) · `md-q`(14) |
+| `md-q` | `md-q-head`(1) · `md-q-lead`(1) · `md-q-meta`(1) · `md-q-state`(3) · `md-q`(14) |
 | `md-qcard` | `md-qcard`(1) · `md-qcard-body`(1) · `md-qcard-chosen`(2) · `md-qcard-explain`(1) · `md-qcard-explain-text`(1) · `md-qcard-facts`(2) · `md-qcard-facts-block`(1) · `md-qcard-facts-text`(1) · `md-qcard-foot`(1) · `md-qcard-foot-meta`(1) · `md-qcard-group`(1) · `md-qcard-head`(1) · `md-qcard-img`(1) · `md-qcard-key`(2) · `md-qcard-kind`(1) · `md-qcard-opt`(5) · `md-qcard-opt-text`(1) · `md-qcard-opts`(1) · `md-qcard-q`(1) · `md-qcard-refs`(3) · `md-qcard-title`(1) |
 | `md-qcode` | `md-qcode`(1) · `md-qcode-alias`(1) · `md-qcode-body`(2) · `md-qcode-common`(2) · `md-qcode-dict`(1) · `md-qcode-dock`(1) · `md-qcode-dot`(1) · `md-qcode-grid`(2) · `md-qcode-group`(1) · `md-qcode-group-count`(2) · `md-qcode-group-head`(1) · `md-qcode-group-index`(1) · `md-qcode-group-panel`(1) · `md-qcode-group-title`(3) · `md-qcode-hit`(2) · `md-qcode-hit-den`(1) · `md-qcode-hit-value`(1) · `md-qcode-list`(4) · `md-qcode-note`(2) · `md-qcode-query`(1) · `md-qcode-query-bottom`(4) · `md-qcode-query-top`(2) · `md-qcode-rail`(3) · `md-qcode-row`(6) · `md-qcode-scope`(1) · `md-qcode-search`(5) · `md-qcode-term`(4) · `md-qcode-term-head`(1) |
 | `md-qsl` | `md-qsl-call`(1) · `md-qsl-card`(2) · `md-qsl-grid`(1) · `md-qsl-mark`(1) · `md-qsl-meta`(1) |
@@ -178,7 +179,7 @@
 | `md-tip` | `md-tip-popup`(1) |
 | `md-toast` | `md-toast`(11) · `md-toast-close`(3) · `md-toast-count`(1) · `md-toast-dwell`(3) · `md-toast-icon`(3) · `md-toast-mark`(4) · `md-toast-mark-glyph`(1) · `md-toast-text`(1) |
 | `md-tools` | `md-tools-index`(3) |
-| `md-verdict` | `md-verdict`(3) · `md-verdict-right`(1) · `md-verdict-wrong`(1) |
+| `md-verdict` | `md-verdict`(3) · `md-verdict-cell`(4) · `md-verdict-right`(1) · `md-verdict-strip`(2) · `md-verdict-wrong`(1) |
 | `md-vs` | `md-vs`(1) |
 | `md-warn` | `md-warn`(1) |
 | `md-weak` | `md-weak-tag`(1) |
