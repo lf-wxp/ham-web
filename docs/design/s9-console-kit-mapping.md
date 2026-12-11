@@ -290,7 +290,7 @@
 > 板 → 分组 / 主要依赖模块见 [`s9-console-design-structure.md`](s9-console-design-structure.md) 附录 B；
 > 本附录只写落地判定，不重复逐板清单。
 
-- **186 条路由的板覆盖**：45 张页面级板 + 141 张路由骨架板；每条注册表路由的板 ID / 签名 / 文件逐项见
+- **186 条路由的板覆盖**：46 张页面级板 + 140 张路由骨架板；每条注册表路由的板 ID / 签名 / 文件逐项见
   [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6；落地判定统一为
   「◐ 产品已有同类路由，按签名对齐」，不再逐板重列。
 - **12 张规格 / 组件板**：`spec` `command` `mobile` `kitall` `kitbase` `kitlayout` `navmenu`

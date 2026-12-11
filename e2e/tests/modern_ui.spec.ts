@@ -1123,7 +1123,9 @@ function inlineLinkGeometry(page: Page) {
   );
 }
 
-for (const route of ["/developers", "/mistake-topics", "/radio-law"]) {
+// `/mistake-topics` 不在名单里：改版后页头出口是描边按钮（`md-btn-line`），页面上不再有
+// 行内链接；该页的出口与热力格由 `mistake_topics_modern.spec.ts` 覆盖。
+for (const route of ["/developers", "/radio-law"]) {
   test(`现代风：${route} 的行内链接是文字，不是 36px 的列表行`, async ({ page }) => {
     await seed(page, "modern");
     await page.goto(route);

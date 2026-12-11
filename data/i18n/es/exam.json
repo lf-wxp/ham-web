@@ -214,6 +214,35 @@
   "exam.mistake-heatmap-subtitle": "Errores agrupados en un mapa de calor por dominio y tema",
   "exam.mistake-heatmap-hint": "Cuanto más oscuro, más errores: pulsa un tema para practicarlo, o un dominio para entrenar todo el área.",
   "exam.train-this-domain": "Practicar este dominio",
+  "exam.atlas-kicker": "EXAMEN / ATLAS",
+  "exam.atlas-panel": "Dominio × tema / ERROR ATLAS",
+  "exam.atlas-order": "Ordenado por más errores",
+  "exam.atlas-total": "Errores clasificados",
+  "exam.atlas-total-note": "Solo se clasifican las preguntas con código de categoría.",
+  "exam.atlas-domain-count": {
+    "one": "{} dominio",
+    "other": "{} dominios"
+  },
+  "exam.atlas-topic-count": {
+    "one": "{} tema",
+    "other": "{} temas"
+  },
+  "exam.atlas-wrong-note": "Incluye fallos repetidos de la misma pregunta.",
+  "exam.atlas-hottest": "Tema más fallado",
+  "exam.atlas-heat": "Intensidad",
+  "exam.atlas-heat-rule": "Tono = errores del tema ÷ tema más fallado ({}).",
+  "exam.atlas-interaction-note": "Tema → práctica específica · fila de dominio → todo el dominio; la precisión es acumulada.",
+  "exam.atlas-share": "{}% del total",
+  "exam.atlas-no-accuracy": "Precisión —",
+  "exam.atlas-empty-tag": "SIN ERRORES",
+  "exam.atlas-empty-note": "Solo los errores con código de categoría se clasifican; el resto está en Todos los errores.",
+  "exam.atlas-cell-sr": "Intensidad {}/4; práctica específica",
+  "exam.atlas-topic-prefix": "Tema:",
+  "exam.atlas-mistake-count": {
+    "one": "{} error",
+    "other": "{} errores"
+  },
+  "exam.atlas-domain-index": "Dominio {}",
   "exam.resume-where-you-left": "¿Continuar donde lo dejaste o empezar de nuevo?",
   "exam.show-correct-answer": "Mostrar respuesta correcta",
   "exam.show-explanation": "Mostrar explicación",

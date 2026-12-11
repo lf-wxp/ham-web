@@ -214,6 +214,35 @@
   "exam.mistake-heatmap-subtitle": "Mistakes grouped into a domain-topic heatmap",
   "exam.mistake-heatmap-hint": "The darker the cell, the more mistakes; click a topic for targeted practice, or a domain to practise the whole area.",
   "exam.train-this-domain": "Practise this domain",
+  "exam.atlas-kicker": "EXAM / ATLAS",
+  "exam.atlas-panel": "Domain × topic / ERROR ATLAS",
+  "exam.atlas-order": "Sorted by most mistakes",
+  "exam.atlas-total": "Attributed mistakes",
+  "exam.atlas-total-note": "Only questions with a category code are attributed.",
+  "exam.atlas-domain-count": {
+    "one": "{} domain",
+    "other": "{} domains"
+  },
+  "exam.atlas-topic-count": {
+    "one": "{} topic",
+    "other": "{} topics"
+  },
+  "exam.atlas-wrong-note": "Repeated misses of the same question are included.",
+  "exam.atlas-hottest": "Hottest topic",
+  "exam.atlas-heat": "Heat",
+  "exam.atlas-heat-rule": "Cell shade = topic mistakes ÷ hottest topic ({}).",
+  "exam.atlas-interaction-note": "Topic → focused practice · domain row → whole domain; accuracy is lifetime practice accuracy.",
+  "exam.atlas-share": "{}% of all",
+  "exam.atlas-no-accuracy": "Accuracy —",
+  "exam.atlas-empty-tag": "NO MISTAKES",
+  "exam.atlas-empty-note": "Only mistakes with a category code are attributed; see All mistakes for the rest.",
+  "exam.atlas-cell-sr": "Heat {}/4; focused practice",
+  "exam.atlas-topic-prefix": "Topic:",
+  "exam.atlas-mistake-count": {
+    "one": "{} mistake",
+    "other": "{} mistakes"
+  },
+  "exam.atlas-domain-index": "Domain {}",
   "exam.resume-where-you-left": "Resume where you left off, or start over?",
   "exam.show-correct-answer": "Show correct answer",
   "exam.show-explanation": "Show explanation",

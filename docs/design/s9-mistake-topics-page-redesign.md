@@ -1,6 +1,6 @@
 # S9 · 易错知识点页面重设计方案
 
-> **性质**：**设计提案 + S9 设计板已落地**。描述 `/mistake-topics` 在 S9 CONSOLE 视觉语言下的重新设计；**未修改** `crates/app/src/pages/mistake_topics.rs` 的真实页面，方案已落成页面级板 `pg_mistake_topics`（`docs/design/s9/src/pages/pg_mistake_topics.js` + `style/page-specific.css`），不改路由、存储、统计或判分口径。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/mistake-topics` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板 `pg_mistake_topics`（`docs/design/s9/src/pages/pg_mistake_topics.js` + `style/page-specific.css`），现代风产品页已按本文实现（`crates/app/src/pages/mistake_topics/modern/`，落地记录见 §10），像素风保留原版式（`crates/app/src/pages/mistake_topics/pixel.rs`）；不改路由、存储、统计或判分口径。
 > **功能基线**：`crates/app/src/pages/mistake_topics.rs` 的现行全部功能——页头标题 / 副标题 / 「全部错题」入口、热力图提示、按域分组的错题聚合、域链接（练整个域）、知识点热力格（名称 / 错题数 / 正确率 / Tooltip / 专项练习链接）、无错题空态；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。本文的 `s9-*` 类名与 `--s9-*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/mistake-topics` 已提升为**页面级板** `pg_mistake_topics`（设计板族级签名 `practice`，分组 `examReview`；产品侧签名是 `Browse`）；落板按 §7.1 执行，查看方式见 §9。
@@ -43,7 +43,7 @@
 
 相关落点：
 
-- 页面：`crates/app/src/pages/mistake_topics.rs:21`（读错题本）、`:22`（域聚合）、`:23`（统计）、`:40`（页头入口）、`:48`（提示）、`:52`（空态）、`:64`（域行）、`:107`（知识点格）。
+- 页面：`crates/app/src/pages/mistake_topics.rs`（读错题本 + 一次派生）、`mistake_topics/pixel.rs`（像素风）、`mistake_topics/modern/`（现代风，见 §10）。
 - 数据：`crates/core/src/mistake_book.rs:415`（`TopicAgg`）、`:736`（`mistake_domains`）、`:761`（`heat_level`）、`:781`（`heat_percent`）。
 - 词条：`data/i18n/zh/exam.json:201`（本页四条）、`data/i18n/zh/common.json:10`（正确率）、`:228`（题量）、`:332`（累计答错）、`data/i18n/zh/learning.json:76` / `:144`（空态）。
 - e2e：`e2e/tests/mistake_topics.spec.ts`（空态与热力图两条用例）。
@@ -96,7 +96,7 @@
 - **不把 `/mistakes` 的筛选矩阵搬过来**：本页是目录，不是筛选器。
 - **不新增分类色**：S9 没有 `--cat-*` token；域身份由序号 + 名称承担，颜色只表达热度。
 - **不把 S9 类名 / token 搬进 `crates/app/`**：若落地按 §7.2 映射到产品组件（规范 §1.1）。
-- **本轮不改产品代码**：产品页、词条、e2e 都不在当前提交里改动；设计板按 §7.1 落地。
+- **设计板阶段不改产品代码**：产品页、词条、e2e 在设计板提交里没有改动；现代风产品落地是后续提交（§10），像素风仍保留旧版式。
 
 ---
 
@@ -558,7 +558,7 @@
 - 正确率的来源与算法：`StudyStats.total.subs[code].rate()`；不改成「错题率」或「掌握度」。
 - 不新增筛选、搜索、分页、详情页、重练、清空、导出、分享、Toast。
 - `/mistakes` 的热力筛选面板不变；本页不复制它。
-- 页面标题 `set_title("易错知识点")` 与可见 `h1` 不变（若落地顺手把文档标题改成 `t("exam.error-prone-topics")`，不与本方案绑定）。
+- 页面标题：产品落地已把 `set_title` 改成 `t("exam.error-prone-topics")`；可见 `h1` 文案不变。
 
 ### 5.2 与现有 e2e 的契约
 
@@ -643,7 +643,7 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 
 ## 7. 落地映射
 
-> 设计板已按 §7.1 落成；产品页仍未改。不要把本文的 `s9-*` 取值直接搬进 `crates/app/`。
+> 设计板已按 §7.1 落成；产品侧的落地结果与差异见 §10。不要把本文的 `s9-*` 取值直接搬进 `crates/app/`。
 
 ### 7.1 S9 侧（设计板）
 
@@ -666,47 +666,40 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 4. 已加 `S9.ROUTE_DATA_OVERRIDES['/mistake-topics']`；不再用 `examReview` 的宽来源。
 5. 已跑规范 §9 的自检：`node --check`、16 CSS / 325 JS 文件数、无裸 `z-index` / 裸毫秒、无 `!important`、骨架板无 `F.stat` / `F.readout` / `F.meter`、360px 无横向溢出、axe 0 violations。
 
-### 7.2 产品侧（若落地）
+### 7.2 产品侧（已落地，见 §10）
 
 | 设计元素 | 产品侧对应 | 约束 |
 | --- | --- | --- |
-| 页头 | `PageHeader` / `PageContainer` | 宽度只由版心决定；页面不写 `max-w-*` |
-| 总览读数 | `ui::Stat` / `kit_modern::ModernReadoutRow` | 不新增第二套读数组件；求和 / 最大值在页面派生一次 |
+| 页头 | `kit_modern::ModernPageHead` | 宽度只由 `.md-page` 决定；页面不写 `max-w-*` |
+| 总览读数 | 核心 `ham_web_core::mistake_atlas::MistakeAtlas` + 页面专属 `md-atlas-summary` | 求和 / 最大值 / 并列最热 / 份额取整在核心派生一次，视图只读结果；不新增第二套读数组件 |
 | 域份额条 | 现有 `ui::BarMeter` | 单色、单段；分母是全部已归因错题；不新增第二种条 |
-| 知识点格 | 页面专属 `<a>` + `data-lv`（沿用现有 `heat_fill` 的位置） | 不新增本地类名工厂；热力色走 `style` / CSS 变量，与现有 `heat_fill` 同一做法；若要复用再加 `ui::` 受控组件 |
-| 空态 | `EmptyState`（已支持 `kicker` / `modern_icon`） | 标题 / 说明 / 无 CTA 不变；像素风不渲染 kicker |
-| 文案 | `t()` / `tf()` / `tp()` | 新增词条 zh / en / es 三份齐全，再 `cargo make i18n-pack` |
+| 知识点格 | `kit_modern::ModernHeatCell`（`md-heat-tile`）+ `data-lv` | 热力色走 `--heat` / `--rail` 两个变量，取值来自核心 `heat_percent`；像素风仍用 `heat_fill` |
+| 首帧 | 第一个域（错题最多）同步渲染，其余域块包一层 `Deferred` | 不传 `min_height`：域块是面板里最后一块，空占位会多一道间距 |
+| 空态 | `EmptyState`（`kicker` / `modern_icon`） | 标题 / 说明 / 无 CTA 不变；像素风不渲染 kicker |
+| 文案 | `t()` / `tf()` / `tp()` / `tp_around` / `tf_around` | 新增词条 zh / en / es 三份齐全，再 `cargo make i18n-pack` |
 | 页面签名 | `PageSignature::Browse` | 不新增签名；`Browse` 无专属页级动作，沿用站点基础进场 |
-| 列表 | 一次读取 + 一次聚合；若数据反应式则 `<For key=domain.top / topic.code>` | 不整体 `collect_view`；不逐格挂信号 |
-| 性能 | 无 `Deferred`、无分页、无网络、无写存储 | 聚合结果通常 < 40 条；首帧只有文本与 CSS 格 |
+| 列表 | 一次读取 + 一次聚合，条目有界（通常 < 40 条） | 数据非响应式，整体 `collect_view()`；知识点名 / 正确率 / 读数读法按格派生信号（见 §7.5） |
 
-- 产品落地只改现代风时，像素风保留旧版式；是否同步由产品决策，不默认改。
-- 知识点名来自 `crates/core` 中文常量，落地时按 `kt_tracked` / `t()` 挂知识词典；现状页对知识点名未走词典，这是 i18n 修正，不改变数据或功能。
-- 若落地，现有 `Tooltip` / `BarMeter` / 分类圆点在页面里的调用被移除；确认没有别处依赖这些实例。
+- 像素风保留旧版式，但与现代风共用同一次 `MistakeAtlas` 派生：`pixel.rs` 不再自算 `heat_level` / `rate()` / 两个分母。
+- 知识点名两套皮肤都走 `kt_tracked`，并各自调用 `use_knowledge_i18n()`。
+- 像素风保留 `Tooltip` / `BarMeter` / 分类圆点；现代风移除它们（差异见 §5 D8 / D19）。
 - 横向排版（格网、域头两行）要跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，像素风与现代风（`E2E_UI_STYLE=modern`）各一档。
 
-### 7.3 新增词条（落地时补 zh / en / es）
+### 7.3 新增词条（已落地）
 
-| key | zh | en | es |
-| --- | --- | --- | --- |
-| `exam.atlas-total` | 已归因错题 | Attributed mistakes | Errores clasificados |
-| `exam.atlas-total-note` | 只统计带分类码的错题。 | Only questions with a category code are attributed. | Solo se clasifican las preguntas con código de categoría. |
-| `exam.atlas-domain-count` | {} 个域 | {} domains | {} dominios |
-| `exam.atlas-topic-count` | {} 个知识点 | {} topics | {} temas |
-| `exam.atlas-hottest` | 最热知识点 | Hottest topic | Tema más fallado |
-| `exam.atlas-heat` | 热度 | Heat | Intensidad |
-| `exam.atlas-heat-note` | 格色 = 知识点错题数 ÷ 最热知识点（{} 题）。 | Cell shade = topic mistakes ÷ hottest topic ({}). | Tono = errores del tema ÷ tema más fallado ({}). |
-| `exam.atlas-share` | 占 {}% | {}% of all | {}% del total |
-| `exam.atlas-order` | 按错题数从多到少 | Sorted by most mistakes | Ordenado por más errores |
-| `exam.atlas-no-accuracy` | 正确率 — | Accuracy — | Precisión — |
-| `exam.atlas-accuracy-note` | 正确率为累计作答口径。 | Accuracy is lifetime practice accuracy. | La precisión es acumulada. |
-| `exam.atlas-empty-note` | 只有带分类码的错题会参与归因；其余错题见「全部错题」。 | Only mistakes with a category code are attributed; see All mistakes for the rest. | Solo los errores con código de categoría se clasifican; el resto está en Todos los errores. |
-| `exam.atlas-heat-aria` | 热度 {}/4 | Heat {}/4 | Intensidad {}/4 |
-| `exam.atlas-domain-index` | 第 {} 个域 | Domain {} | Dominio {} |
+词条正文以 `data/i18n/{zh,en,es}/exam.json` 的 `exam.atlas-*` 为准（三份齐全，占位符与死条目由
+`cargo make i18n-check` 守着）；本节只登记分组与用途，避免在文档里复制译文再漂移。
 
-- 复用现有词条：`exam.error-prone-topics`、`exam.mistake-heatmap-subtitle`、`exam.mistake-heatmap-hint`、`exam.all-mistakes`、`exam.train-this-domain`、`learning.no-mistakes-yet`、`learning.after-answering-in-practice`、`learning.focused-practice`、`common.questions`、`common.wrong-answers-in-total`、`common.accuracy`。
-- 数字与单位分开时优先用现有 `tp()`；不要为「题」「次」新增重复中文词条，避免反向索引冲突。
-- `exam.atlas-domain-count` / `exam.atlas-topic-count` 各用 `tp` 处理单复数，渲染时用「 · 」拼起来；`exam.atlas-heat-note` 只含一个数量，也用 `tp`。设计板文案可直接用中文，设计板是另一套范围。
+| key 组 | 用途 |
+| --- | --- |
+| `exam.atlas-kicker` / `-panel` / `-order` | 页头眉标、面板标题、排序说明 |
+| `exam.atlas-total` / `-total-note` / `-domain-count` / `-topic-count` / `-wrong-note` | 总览三段读数 |
+| `exam.atlas-hottest` / `-heat` / `-heat-rule` / `-interaction-note` / `-share` / `-no-accuracy` | 最热格、图例与正确率口径 |
+| `exam.atlas-empty-tag` / `-empty-note` | 空态眉标与口径注 |
+| `exam.atlas-cell-sr` / `-topic-prefix` / `-mistake-count` / `-domain-index` | 读屏读法（知识点格与域块） |
+
+- 复用现有词条：`exam.error-prone-topics`、`exam.mistake-heatmap-subtitle`、`exam.mistake-heatmap-hint`、`exam.all-mistakes`、`exam.train-this-domain`、`learning.no-mistakes-yet`、`learning.after-answering-in-practice`、`learning.less`、`learning.more`、`common.questions`、`common.wrong-answers-in-total`、`common.accuracy`。
+- 数字与单位分开时用 `tp_around` / `tf_around`：先按数量选词形，再在唯一的 `{}` 处拆成前后两段，数字单独等宽加重；不要为「题」「次」新增重复中文词条，避免反向索引冲突。
 - 落地时跑 `cargo make i18n-pack`，漏跑 en / es 会回退中文。
 
 ### 7.4 落地顺序
@@ -721,9 +714,9 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 ### 7.5 性能与数据边界
 
 - 数据量：错题本上限 1000 条，但聚合后域与知识点是少量条目；不渲染记录明细。
-- 一次读取 `load_book()` / `load_stats()`；一次聚合 `mistake_domains`；总览只做一次求和 / 最大值扫描。
-- 不包 `Deferred`：页面首帧就是这几块同步内容，没有需要延后的重块。
-- 不挂逐格信号 / 动画；格子是静态 `<a>`，CSS 负责热度与悬停。
+- 一次读取 `load_book()` / `load_stats()`；一次聚合 `mistake_domains`；`MistakeAtlas::build` 一次扫描出总览 / 份额 / 热度 / 正确率，两套皮肤都读这一份。
+- 首帧只同步渲染第一个域（错题最多）；其余域块包 `Deferred`，它位于面板最后一块，不传 `min_height`。
+- 知识点格不挂动画；名称 / 正确率 / 读数读法各挂一条派生信号（4 条 / 格）—— 知识词典异步到达、语言随时可切，挂载时算好的字符串会冻结。条目有界（通常 < 40 条），信号总量可控。
 - 不新增存储 key、不新增网络请求、不改变 `heat_level` / `heat_percent` / `rate()` 口径。
 - 页面打开后数据变化不假装实时；重新进入页面刷新（现有行为）。
 
@@ -782,7 +775,7 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 
 - **路由**：`/mistake-topics`，注册表标题「易错知识点」；产品签名 `Practice`。
 - **设计板**：已是**页面级板** `pg_mistake_topics`（`docs/design/s9/src/pages/pg_mistake_topics.js`，签名 `practice`）。页面覆盖矩阵登记为「页面级板」，数据契约 `OVR-/mistake-topics`。
-- **落地范围**：只改设计板与设计文档；**未改产品页、未改词条、未改 e2e**。产品页仍是旧版式。
+- **落地范围**：设计板与设计文档之外，**现代风产品页已按本文实现**（§10）；像素风保留旧版式，两套皮肤共享同一次数据读取与聚合。新增词条、样式分片、类名索引与 e2e 已在同一提交更新。
 - **数据契约**：已按 §7.1 收窄为 `mistake-book · study-stats（累计正确率）· crates/core 分类树`；不读 `card-review` / `bookmarks`。
 
 ### 9.2 查看方式
@@ -801,8 +794,42 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 
 ### 9.3 与现有规范的关系
 
-- 本文的 `s9-*` 类名与取值只服务 S9 设计板与「若落地」的映射，不进入 `crates/app/` 的现代风 / 像素风（规范 §1.1）。
-- 若落地到产品页面：宽度来源、`PageHeader` / `PageContainer`、文案 `t()`、三语词条、e2e 规则仍按 `AGENTS.md` 与 `docs/ui/*.md`；不要把 S9 的 `--z-*`、`--r4` 直接搬进产品 CSS。
+- 本文的 `s9-*` 类名与取值只服务 S9 设计板与产品映射，不进入 `crates/app/` 的现代风 / 像素风（规范 §1.1）：产品侧的对应类名是 `md-atlas-*` 与通用热力件 `md-heat-tile-*` / `md-heat-scale-*`。
+- 产品落地的宽度来源、页头、文案 `t()`、三语词条、e2e 规则按 `AGENTS.md` 与 `docs/ui/*.md`；S9 的 `--z-*`、`--r4` 没有搬进产品 CSS。
 - 本页没有弹层、没有吸顶、没有写操作，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
 - `/mistakes` 的「归因热力」筛选面板是另一页的能力，本文不改它，也不把它复制到本页。
 - 本文只描述设计，不改变 `mistake_domains` / `heat_level` / `heat_percent` / `rate()` 的口径；错题本仍按内容指纹去重、按 SM-2 复习。
+
+---
+
+## 10. 产品落地（2026-12，现代风）
+
+`/mistake-topics` 的现代风已按本文实现；像素风仍是原来的「按域堆起来的错题卡片」
+（`crates/app/src/pages/mistake_topics/pixel.rs`），但读数改读同一份核心模型。两套皮肤共用
+`pages/mistake_topics.rs` 里的一次 `load_book()` → `mistake_domains` → `load_stats()` →
+`MistakeAtlas::build()`，不新增存储 key、网络请求或统计口径。
+
+| 设计元素 | 产品落点 |
+| --- | --- |
+| 页头 | `kit_modern::ModernPageHead`：`kicker` = `EXAM / ATLAS`；操作区里 `LOCAL SAVE` 徽标与「全部错题」描边链接**竖排**（标签对齐眉标行、链接对齐标题行） |
+| 总览读数 | `md-atlas-summary` / `md-atlas-stat`（页面专属）：求和、最大值、并列最热、份额取整在核心 `ham_web_core::mistake_atlas`（带单测）里一次派生，视图只读结果；大读数 44px 等宽 |
+| 热度图例 | `kit_modern::ModernHeatLegend`（**新增通用组件**）：四格 swatch + 少 / 多 + 分母说明 |
+| 知识点格 | `kit_modern::ModernHeatCell`（**新增通用组件**）：整格链接、左轨 3px、`--heat` / `--rail` 由 `heat_percent` 与 `level × 25%` 内联 |
+| 域份额条 | 现有 `ui::BarMeter`（`Sm` 档、颜色 `--md-danger`）：页面只把轨道收成 4px 单色条；分母是全部已归因错题 |
+| 首帧 | 第一个域（错题最多）同步渲染，其余域块包一层 `Deferred`（不传 `min_height`：域块是面板里最后一块） |
+| 空态 | `components::common::EmptyState` + `kicker` / `modern_icon`；口径注走 `actions` 插槽（没有 CTA） |
+| 文案 | `t` / `tf` / `tp` / `tp_around` / `tf_around`；新增 20 条 `exam.atlas-*` 词条（zh / en / es），「少 / 多」复用 `learning.less` / `learning.more`；读数的数字用 `tp_around` / `tf_around` 拆出后加等宽加重 |
+| 像素风 | 版式不变，读数改读同一份 `MistakeAtlas`：域行量条读 `domain_max`、格色读 `level`、正确率读 `accuracy`；知识点名同样走 `kt_tracked` |
+| 页面签名 | `PageSignature::Browse` 不变；无弹层 / 吸顶 / 写操作 |
+| 样式 | `style/modern/kit/18-heat.css`（通用热力件）与 `19-atlas.css`（页面版式） |
+| e2e | `e2e/tests/mistake_topics_modern.spec.ts`（总览 / 图例 / 域块 / 页头出口是描边按钮 / 点击 / 空态 / 320 与 390 折行 / 英文单数读法）；像素风仍由 `mistake_topics.spec.ts` 覆盖。页头出口从 `md-link` 改成 `md-btn-line` 后，`modern_ui.spec.ts` 的行内链接扫描不再包含本页 |
+
+**与设计板的有意差异**：
+
+- 页头标题 26px（设计板 30px）沿用全站统一页头；两个右对齐项改为操作区里的一列，窄屏折成一行。
+- 面板标题保留设计板的 `域 × 知识点 / ERROR ATLAS`，meta 仍是「按错题数从多到少」。
+- <640 的域头改成可换行的 flex（名称列有 8rem 底线）：西语 `Practicar este dominio` 在 320px 上会占掉 110px，
+  放不进第一行时「练本域」自己折到下一行。**不另开视口断点**：360 档只留给外壳（`docs/ui/modern.md` §3）。
+- 知识点名走 `kt_tracked`（知识词典）；dev 未生成词典时回退中文原文，release 生效 —— 与其它知识页同一口径。
+- 格内 P 码固定 11px（纯 ASCII），正确率 12px；中文档的 `--md-text-2xs` 抬到 13px，不用于 P 码。
+- 格子没有 Tooltip、没有逐格 `BarMeter` 实例：`data-lv`、左轨长度、数字与 `sr-only` 陈述足够，节点数与本文 §5 D19 一致。

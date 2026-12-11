@@ -1,0 +1,339 @@
+/* ============================================================
+   易错知识点 /mistake-topics（现代风 · 归因图谱）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_mistake_topics.js` 与
+   `docs/design/s9/style/page-specific.css` 的「易错知识点」段。
+
+   版式：页头 → 一块图谱面板（总览读数 → 热度图例 → 域块）。
+   域块之间只用 1px 分隔线；知识点格是通用件 `md-heat-tile`（见 `18-heat.css`）。
+   两个刻度各有分母：域条 = 本域 ÷ 全部已归因错题（占 X%），
+   格色 = 知识点 ÷ 最热知识点（图例写明）。**红只表示错题量**，行动文字用
+   `--md-accent-ink`，全页零实心橙。
+
+   断点：900 总览 3→2 列，720 大读数降一档、图例说明换行，640 总览单列、
+   域头改成可换行的 flex、格网单列。「练本域」在极窄机型 / 长译文下自己折到下一行
+   靠 flex 换行完成，不另开视口断点（页面级不使用外壳专用的 360 档）。
+   ============================================================ */
+
+@layer components {
+  .md-atlas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    /* 页头下缘（16px）到面板 20px。 */
+    margin-top: var(--md-space-1);
+  }
+
+  /* 页头右侧：标签对齐眉标行、按钮对齐标题行（设计板 HEAD 的两行）。
+     窄屏由页头折列，两项并成一行。 */
+  .md-atlas-head-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  /* ---------- 总览读数带 ---------- */
+  .md-atlas-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
+  }
+
+  .md-atlas-stat {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px 18px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-atlas-stat:first-child {
+    border-left: 0;
+  }
+
+  .md-atlas-total {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .md-atlas-stat-line {
+    font-size: var(--md-text-sm);
+  }
+
+  /* 域数 / 知识点数单独等宽加重（设计板 `<b class="s9-mono">`），与 `.md-atlas-wrong b` 同一做法。 */
+  .md-atlas-stat-line b {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-atlas-stat-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* 「累计答错 N 次」：整句沿用现有词条，只有数字单独等宽加重。 */
+  .md-atlas-wrong {
+    margin-top: 2px;
+    font-size: var(--md-text-base);
+    line-height: 1.4;
+  }
+
+  .md-atlas-wrong b {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-atlas-hottest {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-atlas-hottest-meta {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 域块 ---------- */
+  .md-atlas-domains {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-atlas-domain {
+    padding: 14px 18px 18px;
+  }
+
+  .md-atlas-domain + .md-atlas-domain {
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 整行是链接：序号 / 名称 + 计数 / 份额 / 练本域，两个行区共用右侧两列。 */
+  .md-atlas-domain-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "idx name share action"
+      "idx meta share action";
+    align-items: center;
+    column-gap: var(--md-space-3);
+    row-gap: 2px;
+    min-height: 52px;
+    margin: -6px -8px;
+    padding: 6px 8px;
+    border-radius: var(--md-r-sm);
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  /* 悬停只换洗底，不移位、不缩放：整行是数据行，不是卡片。 */
+  .md-atlas-domain-link:hover {
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+  }
+
+  .md-atlas-domain-idx {
+    grid-area: idx;
+    align-self: start;
+    padding-top: 3px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-atlas-domain-name {
+    grid-area: name;
+    margin: 0;
+    font-family: var(--md-font);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-atlas-domain-meta {
+    grid-area: meta;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-atlas-share {
+    grid-area: share;
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-atlas-share-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-atlas-share-label b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 份额条复用 `ui::BarMeter`，这里只把它收成设计板的 4px 单色条：
+     轨道用内凹一档，去掉表格量条的描边，两端按 pill 收圆。
+     选择器多带一层 `.md-atlas-share`：`BarMeter` 的 `.md-bar-track[data-size="sm"]`
+     同为 (0,2,0)，只靠分片顺序取胜的话，调整 `kit.css` 的 import 顺序就会静默变回 6px。 */
+  .md-atlas-share .md-atlas-share-track.md-bar-track {
+    width: 72px;
+    height: 4px;
+    border: 0;
+    /* 4px 高的条取 pill：两端就是设计板的 2px 圆头。 */
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-atlas-share .md-atlas-share-track .md-bar-fill {
+    min-width: 3px;
+    border-radius: var(--md-r-pill);
+  }
+
+  .md-atlas-domain-action {
+    grid-area: action;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-atlas-arrow {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-atlas-domain-link:hover .md-atlas-arrow {
+    transform: translateX(2px);
+  }
+
+  /* 格网：1 个知识点拉满整行、2 个各半、3+ 按 220px 换行；不补空格子。 */
+  .md-atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  /* 空态的口径注：空态本身不可点，这里只是说明「为什么暂无」。 */
+  .md-atlas-empty-note {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* ---------- 断点 ---------- */
+  @media (width < 900px) {
+    .md-atlas-summary {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* 最热跨两列：三格塞两列会让名称与 P 码挤成两行。 */
+    .md-atlas-stat:nth-child(3) {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-atlas-total {
+      font-size: 40px;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-atlas-summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-atlas-stat {
+      padding: 12px 16px;
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+
+    .md-atlas-stat:first-child {
+      border-top: 0;
+    }
+
+    .md-atlas-stat:nth-child(3) {
+      grid-column: auto;
+    }
+
+    .md-atlas-domain {
+      padding: 14px 16px 16px;
+    }
+
+    /* 域头改成可换行的 flex：第一行序号 + 名称 + 练本域，第二行计数，第三行份额条整行。
+       名称列有 8rem 的底线，「练本域」在极窄屏 / 西语长译文下放不进第一行时
+       自己折到下一行，不需要再开一档视口断点。 */
+    .md-atlas-domain-link {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: 6px;
+    }
+
+    .md-atlas-domain-name {
+      flex: 1 1 8rem;
+      min-width: 0;
+      order: 2;
+    }
+
+    .md-atlas-domain-idx {
+      order: 1;
+    }
+
+    .md-atlas-domain-action {
+      margin-left: auto;
+      order: 3;
+    }
+
+    .md-atlas-domain-meta {
+      flex-basis: 100%;
+      order: 4;
+    }
+
+    .md-atlas-share {
+      flex-basis: 100%;
+      order: 5;
+    }
+
+    .md-atlas-share .md-atlas-share-track.md-bar-track {
+      flex: 1;
+      width: auto;
+    }
+
+    .md-atlas-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 页头折列后标签与动作并成一行（设计板 <640 的排法）。 */
+    .md-atlas-head-side {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+}

@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **992** 个类，分 182 组。
+共 **1028** 个类，分 185 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -19,6 +19,7 @@
 | `md-article` | `md-article`(1) · `md-article-head`(5) · `md-article-page`(1) · `md-article-title`(4) |
 | `md-aurora` | `md-aurora`(4) |
 | `md-award` | `md-award`(1) · `md-award-done`(1) · `md-award-head`(1) |
+| `md-atlas` | `md-atlas`(1) · `md-atlas-arrow`(1) · `md-atlas-domain`(2) · `md-atlas-domain-action`(1) · `md-atlas-domain-idx`(1) · `md-atlas-domain-link`(2) · `md-atlas-domain-meta`(1) · `md-atlas-domain-name`(1) · `md-atlas-domains`(1) · `md-atlas-empty-note`(1) · `md-atlas-grid`(2) · `md-atlas-head-side`(2) · `md-atlas-hottest`(1) · `md-atlas-hottest-meta`(1) · `md-atlas-share`(2) · `md-atlas-share-label`(1) · `md-atlas-share-track`(2) · `md-atlas-stat`(2) · `md-atlas-stat-line`(1) · `md-atlas-stat-note`(1) · `md-atlas-summary`(2) · `md-atlas-total`(2) · `md-atlas-wrong`(1) |
 | `md-badge` | `md-badge`(4) · `md-badge-dot`(1) · `md-badge-accent`(1) · `md-badge-blue`(1) · `md-badge-green`(1) · `md-badge-danger`(1) · `md-badge-warn`(1) |
 | `md-bar` | `md-bar`(3) · `md-bar-actions`(5) · `md-bar-cells`(1) · `md-bar-cell`(4) · `md-bar-count`(1) · `md-bar-exam`(3) · `md-bar-fill`(1) · `md-bar-inner`(1) · `md-bar-label`(1) · `md-bar-row`(1) · `md-bar-stats`(3) · `md-bar-track`(2) |
 | `md-bars` | `md-bars`(1) |
@@ -79,6 +80,8 @@
 | `md-hairline` | `md-hairline`(1) |
 | `md-heat` | `md-heat`(2) · `md-heat-cell`(7) · `md-heat-cells`(1) · `md-heat-head`(2) · `md-heat-row`(2) · `md-heat-rowlabel`(1) · `md-heat-tick`(1) · `md-heat-total`(1) |
 | `md-heat-strip` | `md-heat-strip`(1) · `md-heat-strip-cell`(11) · `md-heat-strip-row`(4) |
+| `md-heat-scale` | `md-heat-scale`(1) · `md-heat-scale-row`(1) · `md-heat-scale-rule`(2) · `md-heat-scale-swatch`(1) |
+| `md-heat-tile` | `md-heat-tile`(1) · `md-heat-tile-code`(1) · `md-heat-tile-count`(1) · `md-heat-tile-head`(1) · `md-heat-tile-main`(1) · `md-heat-tile-meta`(1) · `md-heat-tile-name`(2) · `md-heat-tile-rail`(1) · `md-heat-tile-rate`(1) |
 | `md-topic-heat` | `md-topic-heat-cells`(1) · `md-topic-heat-cell`(8) · `md-topic-heat-domain`(1) · `md-topic-heat-head`(1) · `md-topic-heat-head-row`(1) · `md-topic-heat-legend`(1) · `md-topic-heat-row`(1) · `md-topic-heat-rows`(1) · `md-topic-heat-swatch`(2) |
 | `md-hero` | `md-hero-art`(11) · `md-hero-band`(3) |
 | `md-home` | `md-home-art`(7) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-lab`(1) · `md-home-leds`(1) · `md-home-note`(1) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-trust`(1) |
@@ -199,4 +202,5 @@
 - 组件归属：`md-btn*`→`ui::button`；`md-field*`→`ui::Field`；`md-check*`→`ui::Checkbox`/`ui::RadioGroupItem`；
   `md-switch*`→`ui::Switch`；`md-popover`/`md-option*`→`ui::popover`；`md-dialog-*`→`ui::Dialog`（`kit_modern::ModernDialog` 是它的薄封装）；`md-sheet*`→`ui::Sheet`；
   `md-palette-backdrop`→`kit_modern::ModernCommand`；`md-table*`→`ui::Table`；`md-link`→`kit::link_class()`（行内文字链接）；
-  `md-check-row`→`kit::check_row_class()`。
+  `md-check-row`→`kit::check_row_class()`；`md-heat-tile*` / `md-heat-scale*`→`kit_modern::ModernHeatCell` / `ModernHeatLegend`
+  （通用热力格与图例，见 `kit/18-heat.css`）；`md-atlas*`→`pages/mistake_topics/modern`（页面专属，见 `kit/19-atlas.css`）。

@@ -1,0 +1,209 @@
+/* ============================================================
+   热力格与热度图例（`ModernHeatCell` / `ModernHeatLegend`）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/style/page-specific.css` 的 `s9-atlas-*`
+   「知识点格 + 热度图例」段（`s9-atlas-cell` / `s9-atlas-rail` / `s9-atlas-swatch`）。
+
+   这一层是**通用件**：底色浓度 `--heat` 与左轨高度 `--rail` 由组件按核心的
+   `heat_percent(level)` 与 `level × 25%` 内联，CSS 只消费两个变量，因此全站
+   同一把热力刻度只有一个来源。颜色只走 `--md-danger`（错题量），格内文字一律
+   `--md-fg` 且禁用 `--md-fg-muted`（最高档底色上的对比度不达标）。
+   档位靠「底色 + 左轨长度 + 数字」三条通道，颜色不单独承载语义。
+
+   与 `/stats` 的二维矩阵热力（`.md-heat-cell`，见 `01-base.css`）不是同一个组件，
+   类名用 `md-heat-tile-*` / `md-heat-scale-*` 与它区分。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 格子：左轨 + 名称/读数 + 编码/正确率 ---------- */
+  .md-heat-tile {
+    display: grid;
+    grid-template-columns: 3px minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--md-space-2-5);
+    /* 设计板 64px：触控目标与「一屏能扫几格」都由这个高度决定。 */
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: color-mix(in srgb, var(--md-danger) var(--heat, 10%), var(--md-surface-2));
+    color: var(--md-fg);
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-heat-tile:hover {
+    border-color: var(--md-border-strong);
+  }
+
+  .md-heat-tile:active {
+    transform: translateY(1px);
+  }
+
+  /* 左轨是热度的非颜色通道：轨道在深浅两种格底上都看得见，填充高度 = 档位 × 25%。 */
+  .md-heat-tile-rail {
+    position: relative;
+    display: block;
+    width: 3px;
+    /* 3px 宽只有圆角阶梯的最小档：取 `xs`，视觉上就是设计板的 2px 圆头。 */
+    border-radius: var(--md-r-xs);
+    background: color-mix(in srgb, var(--md-fg) 20%, transparent);
+    overflow: hidden;
+  }
+
+  .md-heat-tile-rail > i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(var(--rail, 0.25) * 100%);
+    background: var(--md-danger);
+  }
+
+  .md-heat-tile-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .md-heat-tile-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-2-5);
+    min-width: 0;
+  }
+
+  .md-heat-tile-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 数量是格子的第一读数：20–22px 等宽；名称是索引，层级靠字号与字重，不靠降透明度。 */
+  .md-heat-tile-count {
+    flex: none;
+    font-family: var(--md-font-mono);
+    font-size: 21px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .md-heat-tile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  /* P 码是纯 ASCII：按设计板 11px；中文档的 `--md-text-2xs` 会抬到 13px，不用它。 */
+  .md-heat-tile-code {
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-heat-tile-rate {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 图例：少 ▫▫▫▫ 多 + 刻度说明 ---------- */
+  .md-heat-scale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+    padding: 10px 18px 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-heat-scale-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-heat-scale-rule {
+    margin-left: auto;
+  }
+
+  /* 分母数字单独等宽加重（设计板 `.s9-atlas-legend-rule b` 的 `s9-mono`）。 */
+  .md-heat-scale-rule b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* swatch 与格子同一套 `--heat` / `--rail`：底色 + 左轨填充，20×24。 */
+  .md-heat-scale-swatch {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 24px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: color-mix(in srgb, var(--md-danger) var(--heat, 10%), var(--md-surface-2));
+    overflow: hidden;
+  }
+
+  .md-heat-scale-swatch::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    border-radius: var(--md-r-xs);
+    background: color-mix(in srgb, var(--md-fg) 20%, transparent);
+  }
+
+  .md-heat-scale-swatch::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    bottom: 4px;
+    width: 3px;
+    height: calc(16px * var(--rail, 0.25));
+    border-radius: var(--md-r-xs);
+    background: var(--md-danger);
+  }
+
+  @media (width < 720px) {
+    /* 刻度说明太长时整行落到下一行，不把「少 / 多」挤散。 */
+    .md-heat-scale-rule {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-heat-scale {
+      padding: 10px 16px 12px;
+    }
+
+    /* 窄屏名称最多两行：一行截断会把「无线电管理法规体系」这类长名读成半个词。 */
+    .md-heat-tile-name {
+      display: -webkit-box;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+}

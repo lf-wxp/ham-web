@@ -51,6 +51,8 @@
      kit/15-daily.css         每日挑战（简报 / 会话条 / 答题卡 / 结算 / 复盘 / 卡头状态词）
      kit/16-verdict.css       逐题结果条与全卷判读带（通用）
      kit/17-review.css        考后复盘（成绩判读 / 分类诊断 / 逐题判读 / 行内解析）
+     kit/18-heat.css          热力格与热度图例（通用）
+     kit/19-atlas.css         易错知识点（总览读数 / 域块 / 热力格网）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -73,3 +75,5 @@
 @import "./kit/15-daily.css";
 @import "./kit/16-verdict.css";
 @import "./kit/17-review.css";
+@import "./kit/18-heat.css";
+@import "./kit/19-atlas.css";

@@ -167,6 +167,7 @@ pub mod meteor_scatter;
 pub mod meteor_showers;
 pub mod meters;
 pub mod microwave;
+pub mod mistake_atlas;
 pub mod mistake_book;
 pub mod mistakes;
 pub mod mobile;

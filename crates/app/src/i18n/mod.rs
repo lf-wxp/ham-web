@@ -315,6 +315,28 @@ fn tp_in(
   substitute(text, args)
 }
 
+/// 带数量的词条在**唯一的** `{}` 处拆成「数字前 / 数字后」两段。
+///
+/// 读数里的数字要单独用等宽 + 加重，又不能为此再新增一条重复的中文词条（反向索引会冲突），
+/// 所以复用现有词条、在调用点拆一次占位符；复数词形仍由 `count` 选，
+/// 不能退回 [`t`]（它永远取 `other`，英 / 西语单数会读成「1 wrong answers」）。
+pub fn tp_around(key: &str, count: impl Into<plural::Count>) -> (String, String) {
+  split_placeholder(&tp(key, count, &["{}"]))
+}
+
+/// 不带数量的词条在 `{}` 处拆成「数字前 / 数字后」两段（见 [`tp_around`]）。
+pub fn tf_around(key: &str) -> (String, String) {
+  split_placeholder(&t(key))
+}
+
+/// 在第一个 `{}` 处一分为二；没有占位符时整句放前段、后段为空。
+fn split_placeholder(text: &str) -> (String, String) {
+  match text.split_once("{}") {
+    Some((before, after)) => (before.to_owned(), after.to_owned()),
+    None => (text.to_owned(), String::new()),
+  }
+}
+
 /// 把词条中的 `{}` 按顺序替换为 `args`（数量不足时保留剩余占位符）。
 ///
 /// 每轮从**上次替换结束的位置**往后找：某段实参文本自身带 `{}` 时（呼号、备注、
@@ -529,6 +551,40 @@ mod tests {
     assert_eq!(substitute("a {} b {}".into(), &["1"]), "a 1 b {}");
     // 实参自带 `{}`：不能当作下一个占位符（否则参数整体错位）。
     assert_eq!(substitute("{}“{}”".into(), &["x{}y", "z"]), "x{}y“z”");
+  }
+
+  /// 拆占位符：复数词形按数量选，没有占位符时整句留在前段。
+  #[test]
+  fn around_splits_at_the_placeholder_with_the_right_plural_form() {
+    use super::{split_placeholder, tf_around, tp_around};
+    assert_eq!(
+      split_placeholder("累计答错 {} 次"),
+      ("累计答错 ".to_owned(), " 次".to_owned())
+    );
+    assert_eq!(
+      split_placeholder("无占位"),
+      ("无占位".to_owned(), String::new())
+    );
+    with_locale(Locale::En, || {
+      assert_eq!(
+        tp_around("common.wrong-answers-in-total", 1u32),
+        (String::new(), " wrong answer in total".to_owned())
+      );
+      assert_eq!(
+        tp_around("common.wrong-answers-in-total", 2u32),
+        (String::new(), " wrong answers in total".to_owned())
+      );
+      assert_eq!(
+        tf_around("common.accuracy"),
+        ("Accuracy ".to_owned(), "%".to_owned())
+      );
+    });
+    with_locale(Locale::Zh, || {
+      assert_eq!(
+        tp_around("common.wrong-answers-in-total", 1u32),
+        ("累计答错 ".to_owned(), " 次".to_owned())
+      );
+    });
   }
 
   /// 复数词条被老调用点 `t(key)` 查到时返回 `other` 变体，不会漏出中文。
