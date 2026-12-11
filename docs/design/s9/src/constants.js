@@ -224,7 +224,7 @@ const MORE_GROUPS = [
 ];
 const MORE_GROUP_MAP = Object.fromEntries(MORE_GROUPS.map(([key, label, section, board]) => [key, { label, section, board }]));
 const PRIMARY_BOARDS = new Set(NAV_ITEMS.map(([, board]) => board));
-/* 28 张主路径板 + 15 张由 pg_* 提升的页面级板 = 43 张页面级；其余 143 条由路由骨架板承接。 */
+/* 28 张主路径板 + 17 张由 pg_* 提升的页面级板 = 45 张页面级；其余 141 条由路由骨架板承接。 */
 const ROUTE_BOARD_OVERRIDES = new Map([
   ['/', 'home'], ['/practice', 'practice'], ['/exam', 'exam'], ['/mistakes', 'mistakes'],
   ['/cards', 'review'], ['/progress', 'progress'], ['/map', 'quest'], ['/reference', 'reference'],
@@ -235,11 +235,11 @@ const ROUTE_BOARD_OVERRIDES = new Map([
   ['/satellites', 'satpass'], ['/dxcc-map', 'choro'], ['/eme', 'eme'],
   ['/achievements', 'achievements'], ['/license.html', 'license'], ['/ui-spec', 'uispec'],
 ]);
-/* P1 提升的 15 张页面级板：保留 pg_* ID 与文件，但不再按骨架模板渲染。 */
+/* 已提升的页面级板：保留 pg_* ID 与文件，但不再按骨架模板渲染。 */
 const PROMOTED_PAGE_BOARDS = new Set([
   'pg_battle', 'pg_bestiary', 'pg_radio_law', 'pg_q_code', 'pg_rst', 'pg_phonetic',
   'pg_bandplan', 'pg_gear', 'pg_antennas', 'pg_qsl_designer', 'pg_countdown', 'pg_backup', 'pg_license',
-  'pg_bookmarks', 'pg_daily_challenge',
+  'pg_bookmarks', 'pg_daily_challenge', 'pg_exam_review', 'pg_mistake_topics',
 ]);
 /* 路径到文件名的唯一转换：一页一文件，新路由无需手改注册表。 */
 const routePageSlug = (path) => {
@@ -252,7 +252,7 @@ const routePageSlug = (path) => {
   return `pg_${base || 'root'}`;
 };
 const routeBoardId = (path) => ROUTE_BOARD_OVERRIDES.get(path) || routePageSlug(path);
-/* 注册表快照补齐 158 个 pg_* 文件；S9.pages = 43 张页面级 + 143 张骨架 + 12 张规格/组件板。 */
+/* 注册表快照补齐 158 个 pg_* 文件；S9.pages = 45 张页面级 + 141 张骨架 + 12 张规格/组件板。 */
 S9.pages.push(...S9.ROUTES
   .filter(([path]) => !ROUTE_BOARD_OVERRIDES.has(path))
   .map(([path, title, key]) => {
@@ -260,15 +260,15 @@ S9.pages.push(...S9.ROUTES
     const archetype = S9.ROUTE_ARCHETYPES[key];
     const id = routeBoardId(path);
     const promoted = PROMOTED_PAGE_BOARDS.has(id);
+    // 分组名与族名相同时（如模拟考 / 模拟考）只写一次，板头不出现重复词。
+    const kind = meta.label === archetype.name ? meta.label : `${meta.label} / ${archetype.name}`;
     return {
       id,
       group: meta.section,
       title: promoted ? title : `${title} · 骨架`,
       route: path,
       sig: archetype.sig,
-      note: promoted
-        ? `${meta.label} / ${archetype.name} / 页面级 · ${path}`
-        : `${meta.label} / ${archetype.name} / 路由骨架 · ${path}`,
+      note: promoted ? `${kind} / 页面级 · ${path}` : `${kind} / 路由骨架 · ${path}`,
       level: promoted ? 'page' : 'skeleton',
       key,
     };
@@ -324,6 +324,9 @@ const ICON_PATHS = {
   star: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z',
   check: 'M4 12l5 5L20 6',
   book: 'M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z M4 17h14',
+  bookmark: 'M6 3h12v18l-6-4-6 4z',
+  clipboard: 'M9 4h6v3H9z M7 7h10v14H7z M9 12h6 M9 16h6',
+  volume: 'M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12',
   alert: 'M12 3l9 17H3z M12 9v5 M12 17v1',
   calendar: 'M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3v3H8z M13 13h3v3h-3z',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',

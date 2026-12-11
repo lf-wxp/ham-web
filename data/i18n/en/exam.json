@@ -599,5 +599,31 @@
   "exam.reference-prefixes-foot": "The examples pick the conversions that are easiest to get wrong (mW / MW, kHz / MHz).",
   "exam.reference-sources-panel": "Sources & checks / SOURCE",
   "exam.reference-sources-meta": "Static constants · no backend",
-  "exam.reference-sources-foot": "The data on this page ships with the site and needs no network; rules follow the regulator's latest notices."
+  "exam.reference-sources-foot": "The data on this page ships with the site and needs no network; rules follow the regulator's latest notices.",
+  "exam.review-kicker": "EXAM / DEBRIEF",
+  "exam.review-scorecard": "Scorecard",
+  "exam.review-unscored": "Not scored",
+  "exam.review-unscored-note": "Not scored includes unanswered questions; blanks count as not scored.",
+  "exam.review-tape-aria": "Answer tape: {} questions, {} correct, {} wrong, {} unanswered, in exam order.",
+  "exam.review-categories": "By category",
+  "exam.review-category-count": "Categories: {}",
+  "exam.review-category-note": "Sorted by most missed; \"wrong\" includes unanswered. Categories are read-only, not filters.",
+  "exam.review-questions": "Questions",
+  "exam.review-questions-meta": "{} questions · {} per page",
+  "exam.review-latest-only": "Only the latest exam is kept; a new submission overwrites this snapshot.",
+  "exam.review-no-session": "NO SESSION",
+  "exam.review-empty-tag": "EMPTY SNAPSHOT",
+  "exam.review-empty-corrupt": "This review snapshot has no questions.",
+  "exam.review-explanation-for": "Explanation for question {}",
+  "exam.review-wrong-count": {
+    "one": "{} wrong",
+    "other": "{} wrong"
+  },
+  "exam.review-bookmark-for": "Bookmark question {}",
+  "exam.review-bookmarked-for": "Bookmarked question {}",
+  "exam.review-your-choice": "Your choice",
+  "exam.review-no-category": "No category code",
+  "exam.review-page-range": "Questions {}–{} of {}",
+  "exam.review-pager-top": "Question pagination (top)",
+  "exam.review-pager-bottom": "Question pagination (bottom)"
 }

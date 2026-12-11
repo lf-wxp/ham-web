@@ -66,6 +66,15 @@
     display: block;
   }
 
+  /* 副标题下的一行范围 / 口径注（设计板 HEAD 的「只保留最近一次」）。 */
+  .md-page-head-note {
+    margin: 0;
+    margin-block-start: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
   /* 标题与徽标同一行（设计板 `s9-spread` 的 h2 + tag）；窄屏徽标跟着折到下一行。 */
   .md-page-head-title-row {
     display: flex;
@@ -2449,5 +2458,46 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     height: 40px;
     border-radius: var(--md-r-pill);
     background-color: var(--md-border-strong);
+  }
+}
+
+/* 徽标的两种状态语气：判错 / 未作答。与 accent / blue / green 同一份描边语言。 */
+@layer components {
+  .md-badge-danger {
+    border-color: var(--md-danger);
+    color: var(--md-danger-ink);
+  }
+
+  .md-badge-warn {
+    border-color: var(--md-gold);
+    color: var(--md-gold-ink);
+  }
+
+  /* 紧凑分页（`ui::Pagination` 的 `compact_label`）：窄屏把数字页码收成一枚读数，
+     只留上一页 / 第 X / Y 页 / 下一页。宽屏保持完整页码。 */
+  .md-pagination-now {
+    display: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 隐藏的是夹在「上一页 / 下一页」之间的全部数字页码（首尾两枚按钮永远留着）。
+     不用 `[data-current]` 判断：数字页码都带这个属性，但那是「当前页」语义，
+     拿它当「是数字按钮」的记号，改了属性写法就会悄悄失效。 */
+  @media (width < 640px) {
+    .md-pagination-compact .md-page-btn:not(:first-child, :last-child) {
+      display: none;
+    }
+
+    .md-pagination-compact .md-page-gap {
+      display: none;
+    }
+
+    .md-pagination-compact .md-pagination-now {
+      display: inline;
+      padding-inline: var(--md-space-1);
+    }
   }
 }

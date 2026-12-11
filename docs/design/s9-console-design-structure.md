@@ -18,7 +18,7 @@
 | 项 | 数量 | 唯一来源 |
 | --- | --- | --- |
 | 组件工厂 `F.*` | 119 | `S9.frag`，清单见附录 A；规范 `docs/design/s9-console-design-spec.md §4.1` |
-| 页面板 | 198 | `S9.pages` + `S9.B.<id>` = 43 张页面级板 + 143 张路由骨架板 + 12 张规格 / 组件板；16 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
+| 页面板 | 198 | `S9.pages` + `S9.B.<id>` = 45 张页面级板 + 141 张路由骨架板 + 12 张规格 / 组件板；16 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
 | 全站路由快照 | 186 | `S9.ROUTES`，与 `crates/core/src/registry.rs` 对账 |
 | 顶栏路由分组 | 18 | `MORE_GROUPS`（17 功能分组 + 1 直链） |
 | CSS 变量 | 139 | `:root` + `html[data-theme='light']` + `@media print` |
@@ -73,7 +73,7 @@ docs/design/
         icons/  containers/  shell/  layout/  controls/  form/
         overlays/  pickers/  navigation/  data-display/  upload/  home-visual/  feedback/
         <族>/<工厂名>.js            # 例：controls/btn.js、pickers/pkCalendar.js
-      pages/                      # 198 个板文件（43 张页面级板 + 143 张路由骨架板 + 12 张规格 / 组件板），文件名 = 板 id
+      pages/                      # 198 个板文件（45 张页面级板 + 141 张路由骨架板 + 12 张规格 / 组件板），文件名 = 板 id
       runtime/                    # search.js  presence.js  render.js  interactions.js  actions.js
       main.js                     # 事件绑定 + 初始化 + S9.render()
 ```
@@ -111,7 +111,7 @@ docs/design/
 | M11 数据显示与仪器 | 表格、读数、统计、图表、频谱、七段屏、旋钮滑块 | 20 | M01, M04, M07 |
 | M12 上传与文件 | 拖入区、文件行、进度与结果 | 3 | M01, M05, M07 |
 | M13 首页主视觉 | 发射塔场景、氛围层、扫描线、首帧编排、联动动画 | 1 | M01, M11, M14, M15 |
-| M14 页面板与注册表 | 198 张板（43 张页面级 + 143 张路由骨架 + 12 张规格 / 组件板）、路由快照、分组、搜索索引、打印栈 | 0（页面函数） | M02–M13, M15 |
+| M14 页面板与注册表 | 198 张板（45 张页面级 + 141 张路由骨架 + 12 张规格 / 组件板）、路由快照、分组、搜索索引、打印栈 | 0（页面函数） | M02–M13, M15 |
 | M15 运行时与主题 | 状态、渲染、动作分发、焦点、presence、主题 / 断点 / 降级 | 0（运行时） | M01, M14 |
 
 ### 2.2 分层依赖图
@@ -290,13 +290,13 @@ docs/design/
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `S9.pages`（198 张） | 板注册表 `{ id, group, title, route, sig, note }` | 43 张页面级板（28 张既有路由板 + 15 张提升的 `pg_*`）+ 143 张 `pg_*` 路由骨架板（`group` 取 `MORE_GROUPS.section`）+ 12 张规格 / 组件板 | 16 个页面签名：`system` `landing` `practice` `exam` `browse` `board` `read` `index` `tools` `lab` `map` `log` `portal` `responsive` `kit` `motion` | 侧栏 / 顶栏 / ⌘K / dock 均可落板 | M02–M13, M15 |
+| `S9.pages`（198 张） | 板注册表 `{ id, group, title, route, sig, note }` | 45 张页面级板（28 张既有路由板 + 17 张提升的 `pg_*`）+ 141 张 `pg_*` 路由骨架板（`group` 取 `MORE_GROUPS.section`）+ 12 张规格 / 组件板 | 16 个页面签名：`system` `landing` `practice` `exam` `browse` `board` `read` `index` `tools` `lab` `map` `log` `portal` `responsive` `kit` `motion` | 侧栏 / 顶栏 / ⌘K / dock 均可落板 | M02–M13, M15 |
 | `S9.B.<id>` | 一板一函数，返回 frame + page | `--page-max` 版心、18px 区块间距 | `S9.attrI(n)` 生成首帧错峰序号 | 板内 `data-act` | M02–M13 |
 | `S9.ROUTES` / `MORE_GROUPS` / `NAV_ITEMS` | 全站路由快照与分组 | 186 条 / 18 组 / 6 个一级入口；「更多」逐条列出，不折 `+N` | 筛选 / 清空 / 无命中三态 | `palette-pick` `go` `site-search` | M15 |
 | `S9.staticData` / `S9.searchRows` / `S9.filtered` | 全站静态搜索 | 同名 → 前缀 → 包含 → 仅正文四档排序 | `SCANNING` / `LOCKED` / `NO SIGNAL` | `search-src` `palette-pick` | M15 |
 | `S9.buildPrint` / 打印栈 | 198 页 A4 横向输出（打印页数等于板数） | 9pt 页头；浮层 / Toast / Picker 隐藏；动画全关 | `@media print` 换一组 token | `print` / `beforeprint` | M15 |
 
-`core.js` 还持有按 layout / key / path 解析的 `S9.routeDataContract`，143 张 `pg_*` 骨架板共用它取得每页的数据来源、可得状态与空态策略；族级矩阵只作组件参考，数据一律由契约解析，不用路径哈希补数（逐项矩阵见 `s9-console-page-coverage.md §4.1 / §6`）。
+`core.js` 还持有按 layout / key / path 解析的 `S9.routeDataContract`，141 张 `pg_*` 骨架板共用它取得每页的数据来源、可得状态与空态策略；族级矩阵只作组件参考，数据一律由契约解析，不用路径哈希补数（逐项矩阵见 `s9-console-page-coverage.md §4.1 / §6`）。
 
 ### 3.15 M15 运行时与主题
 
@@ -442,7 +442,7 @@ docs/design/
 4. **M09 + M08** → `pickers/` / `overlays/`，接入 `runtime/presence.js`。
 5. **M02 + M03 + M10** → `shell/` / `layout/` / `navigation/`。
 6. **M13** → `home-visual/`（离屏暂停逻辑在 `runtime/interactions.js`）。
-7. **M14** → `pages/<id>.js` 共 198 个文件（43 张页面级板 + 143 张路由骨架板 + 12 张规格 / 组件板）。
+7. **M14** → `pages/<id>.js` 共 198 个文件（45 张页面级板 + 141 张路由骨架板 + 12 张规格 / 组件板）。
 8. **M15** → `runtime/*.js` + `main.js`；`S9.onAction` 仍保留单一分发入口 `runtime/actions.js`。
 
 **第二轮细分**：12 个族级文件按 `^F.<name> =` 边界再拆为 112 个组件文件，一族一文件夹；
@@ -525,4 +525,4 @@ docs/design/
 | 实时与空间 | `dashboard(board)` `map(map)` `log(log)` `aux(log)` | M04 M11 M12 |
 | 全局与组件 | `command(portal)` `mobile(responsive)` `kitall(kit)` `kitbase(kit)` `kitlayout(kit)` `navmenu(index)` `kitpick(kit)` `kitdisplay(kit)` `kitsurface(kit)` `components(kit)` `motion(motion)` | M02–M12 全量（组件展示板） |
 
-43 张页面级板 + 143 张路由骨架板 + 12 张规格 / 组件板，共 198 张；逐项见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6。
+45 张页面级板 + 141 张路由骨架板 + 12 张规格 / 组件板，共 198 张；逐项见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6。

@@ -158,7 +158,7 @@ const dataAttrs = (data) => data
 
 S9.B = {};
 
-/* 186 条路由各有一个板文件：43 条页面级板，143 条是按功能族渲染的路由骨架；页面路径 / 标题 /
+/* 186 条路由各有一个板文件：45 条页面级板，141 条是按功能族渲染的路由骨架；页面路径 / 标题 /
    分组 / 签名由各板自己传入。这里只放渲染契约，不替代「一页一文件」的板注册。 */
 S9.ROUTE_ARCHETYPES = {
   examPractice: { name: '备考流程', layout: 'exam', sig: 'practice' },
@@ -182,7 +182,7 @@ S9.ROUTE_ARCHETYPES = {
 };
 
 /* 设计板只展示有工程事实源的数据契约：缺数据保持空态，不用路径哈希或默认值补数。
-   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 143 张骨架板各写一份假数据。 */
+   契约按 layout 归并，再由 key / path 上的窄表覆盖，避免 141 张骨架板各写一份假数据。 */
 S9.LAYOUT_DATA_CONTRACTS = {
   exam: {
     source: 'public/questions/*.json · 本地练习 / 考试存档',
@@ -417,6 +417,20 @@ S9.ROUTE_DATA_OVERRIDES = {
     empty: '无解时结果区保持空态；存档为空时不展示对比读数',
     items: ['几何与负载', '求解读数', '方位 / 仰角 / 三维方向图', '扫频与 NVIS', '设计存档'],
     note: '读数只来自同一次 NecResult；设计板中的数值是示意样本，不预置求解结果。',
+  },
+  '/exam-review': {
+    source: 'exam:last-review（最近一次复盘快照）· public/questions/*.json（解析索引）· bookmarks',
+    availability: '本地数据 · 只保留最近一次 · 首次访问可为空',
+    empty: '无快照 → 「还没有可复盘的考试记录。」；快照无题 → 防御态',
+    items: ['题库 / 交卷时间', '答对 / 已答 / 未得分 / 未作答', '分类聚合', '逐题题干 / 选项 / 答案 / 解析', '收藏'],
+    note: '不读 exam-history；快照只保留最近一次。解析优先读题库现版，认不出或答案不一致时沿用快照。',
+  },
+  '/mistake-topics': {
+    source: 'mistake-book · study-stats（累计正确率）· crates/core 分类树（名称）',
+    availability: '本地数据 · 无网络请求',
+    empty: '暂无归因错题',
+    items: ['域 / 知识点聚合', '知识点累计正确率', '热度档位'],
+    note: '只读本地错题本与学习统计；不读 card-review / bookmarks，不写存储。',
   },
 };
 

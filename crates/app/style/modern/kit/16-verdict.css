@@ -75,3 +75,74 @@
     height: 24px;
   }
 }
+
+/* ============================================================
+   全卷判读带 `md-tape`（现代风）
+   ------------------------------------------------------------
+   通用组件 `kit_modern::ModernAnswerTape`：按题序铺一块只读状态矩阵。
+   与 `md-verdict-strip`（带 ✓ / ✗ / — 的结论条）分工不同：这里格子更小、
+   不带符号，颜色 + 整块 `aria-label` 才是通道；格子不进 Tab 链。
+
+   列数由容器宽度决定（`auto-fill` 16px 起），窄屏多几行、不横向滚动；
+   格间距 2px、圆角 4px，底是仪器屏 `--md-screen-bg`。
+   ============================================================ */
+@layer components {
+  .md-tape {
+    display: grid;
+    grid-template-columns: repeat(var(--tape-cols-lg, 12), minmax(0, 1fr));
+    width: 100%;
+    /* 每格最多 26px（设计板取值）：题少时不把方块拉成大格子；
+     容器是 border-box，内距要计入，否则格子会被内距挤小。 */
+    max-width: calc(var(--tape-cols-lg, 12) * 28px - 2px + 2 * var(--md-space-2-5));
+    gap: 2px;
+    padding: var(--md-space-2-5);
+    border-radius: var(--md-r-md);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  /* 列数上限按断点取 45 / 30 / 18（设计板 §2.4）。 */
+  @media (width < 1024px) {
+    .md-tape {
+      grid-template-columns: repeat(var(--tape-cols-md, 12), minmax(0, 1fr));
+      max-width: calc(var(--tape-cols-md, 12) * 28px - 2px + 2 * var(--md-space-2-5));
+    }
+  }
+
+  @media (width < 720px) {
+    .md-tape {
+      grid-template-columns: repeat(var(--tape-cols-sm, 12), minmax(0, 1fr));
+      max-width: calc(var(--tape-cols-sm, 12) * 28px - 2px + 2 * var(--md-space-2-5));
+    }
+  }
+
+  .md-tape-cell {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  /* 三态除了颜色还有形状，色觉障碍也能分辨：
+     答对 = 实心绿；答错 = 实心红 + 中心镂空点；未作答 = 金色空心框。 */
+  .md-tape-cell[data-state="right"] {
+    background-color: var(--md-green);
+  }
+
+  .md-tape-cell[data-state="wrong"] {
+    background-color: var(--md-danger);
+  }
+
+  .md-tape-cell[data-state="wrong"]::after {
+    content: "";
+    position: absolute;
+    inset: 33%;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-screen-bg);
+  }
+
+  .md-tape-cell[data-state="blank"] {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--md-gold);
+  }
+}

@@ -226,7 +226,7 @@ S9.B.reference = () => {
       ${F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', '速查索引族 · 14 条')}
       <div class="s9-panel-body s9-stack">
         ${F.table(['维度', '内容'], [['共享骨架', '分组胶囊 → 紧凑对照表 → 依据与核对'], ['组件规范', 'F.table · F.chip · F.tile · F.badge'], ['差异清单', '操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语 / 来源八块；分区与地图交互只在本页。'], ['覆盖路由', '14 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact', monoFirstCol: false })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；143 张骨架板只作路由骨架，见 s9-console-page-coverage.md §6。')}
+        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；141 张骨架板只作路由骨架，见 s9-console-page-coverage.md §6。')}
       </div>
     </div>
   </div>`;

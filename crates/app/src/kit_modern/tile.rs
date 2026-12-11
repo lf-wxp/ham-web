@@ -17,9 +17,12 @@ pub fn ModernTile(
   /// 读数下方的释义（可选）。
   #[prop(optional, into)]
   note: Option<Signal<String>>,
+  /// 大号读数（22px）：给「一眼看清」的仪表读数用（复盘的成绩判读三格）。
+  #[prop(optional)]
+  large: bool,
 ) -> impl IntoView {
   view! {
-    <div class="md-tile md-tile-readout">
+    <div class="md-tile md-tile-readout" data-large=large.then_some("true")>
       <span class="md-label">{move || label.get()}</span>
       <span class="md-tile-value">{move || value.get()}</span>
       {note.map(|n| view! { <span class="md-tile-note">{move || n.get()}</span> })}

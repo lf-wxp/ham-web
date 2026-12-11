@@ -105,15 +105,16 @@
 | [`design/s9-console-design-spec.md`](design/s9-console-design-spec.md) | **S9 CONSOLE 设计规范**：适用范围与冲突裁决、样式约定、组件工厂、命名、可访问性、验收清单与自检脚本 | 改设计板 / 把设计板落成界面代码 |
 | [`design/s9-console-design-structure.md`](design/s9-console-design-structure.md) | **组件模块与重构结构说明**：15 个模块的用途 / 外观 / 状态 / 交互 / 依赖、整体设计规范与落地边界 | 按设计板做模块化重构 / 查某个组件归谁 |
 | [`design/s9-console-kit-mapping.md`](design/s9-console-kit-mapping.md) | **设计板 → 产品 Kit 映射**：`F.*` 与 198 张板的落点、状态 / ARIA 对齐、取值替换、不落地判定、已落地待补设计清单 | 把设计落成 `crates/app/` 界面代码 |
-| [`design/s9-console-page-coverage.md`](design/s9-console-page-coverage.md) | **页面覆盖矩阵 / 数据支持契约**：43 张页面级板 + 143 张路由骨架板逐项对照、精确落板、数据来源与空态契约（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）、参数态与 `S9.routeDataContract` 摘要 | 核对页面覆盖 / 查板 ID 与签名 / 查数据来源 |
-| [`design/s9-console-data-readiness.md`](design/s9-console-data-readiness.md) | **数据可落地性核对**：28 张主路径板逐页的模块 / 读数 / 交互与工程页面对照（一一对应 / 部分对应 / 内容错位），158 个 pg_* 文件（143 张模板 + 15 张已提升）的族级契约误差，以及「已有 / 需新增 / 暂无法支持」三类清单与要补的数据、接口 | 判断某个设计模块能不能落地 / 排数据与接口需求 |
+| [`design/s9-console-page-coverage.md`](design/s9-console-page-coverage.md) | **页面覆盖矩阵 / 数据支持契约**：45 张页面级板 + 141 张路由骨架板逐项对照、精确落板、数据来源与空态契约（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）、参数态与 `S9.routeDataContract` 摘要 | 核对页面覆盖 / 查板 ID 与签名 / 查数据来源 |
+| [`design/s9-console-data-readiness.md`](design/s9-console-data-readiness.md) | **数据可落地性核对**：28 张主路径板逐页的模块 / 读数 / 交互与工程页面对照（一一对应 / 部分对应 / 内容错位），158 个 pg_* 文件（141 张模板 + 17 张已提升）的族级契约误差，以及「已有 / 需新增 / 暂无法支持」三类清单与要补的数据、接口 | 判断某个设计模块能不能落地 / 排数据与接口需求 |
 | [`design/s9-console-data-todo.md`](design/s9-console-data-todo.md) | **数据收尾执行清单**：把核对结论拆成 P0 设计修正、P1 页面级设计补齐、P2 本地数据、P3 后端接口、P4 不做清单，逐项带 ID、落点、依赖与完成定义 | 跟这一轮的进度 / 开工前认领任务 |
-| [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的装配入口（198 张板：43 页面级 + 143 路由骨架 + 12 规格 / 组件板），每板按数据支持契约展示「数据契约 / DATA CONTRACT」面板；样式与逻辑已拆到 `docs/design/s9/`（16 CSS + 325 JS，341 个物理文件，119 个组件一文件一件） | 看效果 / 对照取值 / 核对数据来源与空态 |
+| [`design/s9-console-design.html`](design/s9-console-design.html) | 可运行的装配入口（198 张板：45 页面级 + 141 路由骨架 + 12 规格 / 组件板），每板按数据支持契约展示「数据契约 / DATA CONTRACT」面板；样式与逻辑已拆到 `docs/design/s9/`（16 CSS + 325 JS，341 个物理文件，119 个组件一文件一件） | 看效果 / 对照取值 / 核对数据来源与空态 |
 | [`design/s9-console-ui-prompts.md`](design/s9-console-ui-prompts.md) | 生图提示词交付稿：只表达视觉意图，取值以设计板为准 | 用图像模型出稿 |
 | [`design/s9-nec-page-redesign.md`](design/s9-nec-page-redesign.md) | **天线矩量法求解页重设计方案**：S9 工作台版式、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异；已并入 `s9-console-design.html#/nec` 页面板 | 评审 `/nec` 重设计 / 按方案落地 |
 | [`design/s9-bestiary-page-redesign.md`](design/s9-bestiary-page-redesign.md) | **干扰图鉴页重设计方案**：S9 双栏档案台、专题筛选行与档案列表、全部功能模块的呈现 / 操作 / 状态、视觉取值、与旧页面差异与数据边界；已并入 `s9-console-design.html#/pg_bestiary` 页面板，产品页面仍未改 | 评审 `/bestiary` 重设计 / 按方案落地 |
 | [`design/s9-qcode-page-redesign.md`](design/s9-qcode-page-redesign.md) | **简语速查页重设计方案**：S9 查询条 + 双栏词典 + 练习台、三组词条 / 常用与全部 / 搜索 / 两组测验的呈现与状态、视觉取值、与旧页面差异及数据边界；已并入 `s9-console-design.html#/pg_q_code` 页面板，现代风产品页已落地（像素风保留原布局） | 评审 `/q-code` 重设计 / 按方案落地 |
 | [`design/s9-daily-challenge-page-redesign.md`](design/s9-daily-challenge-page-redesign.md) | **每日挑战页重设计方案**：S9 四拍控制台（今日简报 / 答题控制台 / 结算 / 复盘）、题库筛选与 10 题列表、会话条与答题卡、全部功能模块的呈现 / 状态 / 数据边界、与旧页面差异；已并入 `s9-console-design.html#/pg_daily_challenge` 页面板；现代风产品页已按方案落地（`pages/daily_challenge/modern/`） | 查每日挑战的四拍版式 / 改现代风每日挑战 |
+| [`design/s9-mistake-topics-page-redesign.md`](design/s9-mistake-topics-page-redesign.md) | **易错知识点页重设计方案**：S9 归因图谱台（总览 / 域图谱 / 知识点热度格）、热力三层编码与双刻度说明、全部现有功能的呈现 / 状态 / 数据边界、与旧页面差异；已落成 S9 页面板 `pg_mistake_topics`，未改产品页 | 评审 `/mistake-topics` 重设计 / 按方案落地 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。
 

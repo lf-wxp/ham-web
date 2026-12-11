@@ -230,6 +230,62 @@ S9.onAction = (act, el, ev) => {
       S9.toast(`LOCKED · ${el.dataset.title} · ${el.dataset.href}`);
       break;
     }
+    // 考后复盘：收藏是页内独立开关（不进 kit-chip 的单选组），解析是行内折叠。
+    case 'review-bookmark': {
+      const on = el.dataset.on === '1' ? '0' : '1';
+      el.dataset.on = on;
+      el.setAttribute('aria-pressed', String(on === '1'));
+      // 可见文字在「收藏 / 已收藏」间切换，无障碍名必须跟着走（WCAG 2.5.3）。
+      const n = el.dataset.n;
+      if (n) el.setAttribute('aria-label', on === '1' ? `已收藏第 ${n} 题` : `收藏第 ${n} 题`);
+      break;
+    }
+    case 'review-expand': {
+      const open = el.getAttribute('aria-expanded') !== 'true';
+      el.setAttribute('aria-expanded', String(open));
+      const panel = document.getElementById(el.getAttribute('aria-controls') || '');
+      if (panel) panel.dataset.open = open ? '1' : '0';
+      break;
+    }
+    case 'review-speak': {
+      S9.toast('朗读解析 · 本机语音合成，不上传');
+      break;
+    }
+    case 'review-page': {
+      const list = $('.s9-review-list');
+      if (!list) break;
+      const pages = Number(list.dataset.pages || 1);
+      const size = Number(list.dataset.size || 10);
+      const total = Number(list.dataset.total || 0);
+      const cur = Number(list.dataset.page || 1);
+      const dir = el.dataset.dir;
+      const target = dir === 'prev' ? cur - 1 : dir === 'next' ? cur + 1 : Number(el.dataset.page || cur);
+      const page = Math.min(pages, Math.max(1, target));
+      list.dataset.page = String(page);
+      $$('.s9-review-q', list).forEach((q) => {
+        q.hidden = Number(q.dataset.page) !== page;
+      });
+      $$('.s9-review-pager [data-act="review-page"]').forEach((b) => {
+        if (b.dataset.dir) {
+          b.disabled = b.dataset.dir === 'prev' ? page === 1 : page === pages;
+        } else if (b.dataset.page) {
+          const on = Number(b.dataset.page) === page;
+          b.dataset.on = on ? '1' : '0';
+          if (on) b.setAttribute('aria-current', 'page');
+          else b.removeAttribute('aria-current');
+        }
+      });
+      $$('.s9-review-page-now b').forEach((b) => { b.textContent = String(page); });
+      const range = $('.s9-review-range');
+      if (range) {
+        const start = total === 0 ? 0 : (page - 1) * size + 1;
+        const end = Math.min(page * size, total);
+        range.textContent = `第 ${start}–${end} / 共 ${total} 题`;
+      }
+      const box = $('.s9-review-questions');
+      if (box) box.scrollIntoView({ block: 'start' });
+      break;
+    }
     // 基础组件板的交互全部就地改 DOM，不走 S9.render()：演示「状态切换不重挂载」。
     case 'kit-chip': {
       $$('[data-act="kit-chip"]').forEach(x => { x.dataset.on = x === el ? '1' : '0'; });

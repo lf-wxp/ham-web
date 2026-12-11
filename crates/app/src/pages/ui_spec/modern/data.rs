@@ -412,4 +412,5 @@ pub const MD_ICONS: &[(MIcon, &str)] = &[
   (MIcon::Network, "Network"),
   (MIcon::Anchor, "Anchor"),
   (MIcon::List, "List"),
+  (MIcon::Clipboard, "Clipboard"),
 ];

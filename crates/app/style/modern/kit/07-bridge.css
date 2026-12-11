@@ -388,3 +388,28 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody tr:last-child 
   .md-guard-tone[data-tone="out"] { color: var(--md-fg-muted); }
 }
 
+
+/* 带眉标 / 线性图标的空态（`EmptyState` 的 `kicker` / `modern_icon`）：
+   设计板 `NO SESSION` 这类仪器空态。默认空态仍是虚线圆记号。 */
+@layer components {
+  .md-empty-kicker {
+    display: block;
+  }
+
+  .md-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--md-space-1);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-pill);
+    color: var(--md-fg-muted);
+  }
+
+  .md-empty-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+}

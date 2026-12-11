@@ -1172,3 +1172,13 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     color: var(--md-blue);
   }
 }
+
+/* 大号读数块（`ModernTile` 的 `large`）：22px 等宽数值，给「一眼看清」的仪表读数。
+   默认档是 16px；标签与释义不变。 */
+@layer components {
+  .md-tile-readout[data-large="true"] .md-tile-value {
+    font-size: var(--md-text-lg);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+}

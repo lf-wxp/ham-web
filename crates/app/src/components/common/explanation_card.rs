@@ -5,7 +5,7 @@ use crate::cn::cn;
 use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
 use crate::speech;
-use crate::ui::{Button, Size, Tooltip, Variant};
+use crate::ui::{Button, Size, TextValue, Tooltip, Variant};
 
 /// 解析正文切出的一段：普通文字，或带法规链接（`(href, 悬停文案)`）的引用。
 pub(crate) struct Segment {
@@ -61,10 +61,22 @@ pub(crate) fn segments(text: &str) -> Vec<Segment> {
 /// **正文首次展开前不构建**：错题列表最多 1000 条、复盘页一次铺开几十题，每张卡都先
 /// 切法规引用、挂 `Tooltip` 的话，折叠着也要为用户不一定会看的文字付出渲染成本。
 #[component]
-pub fn ExplanationCard(#[prop(into)] explanation: Signal<Option<String>>) -> impl IntoView {
+pub fn ExplanationCard(
+  #[prop(into)] explanation: Signal<Option<String>>,
+  /// 行内紧凑档（仅现代风）：切换键是一枚 30px 幽灵按钮、展开区是内凹块，
+  /// 用于复盘这类一行一题的列表；像素风仍渲染原来的解析屏。
+  #[prop(optional)]
+  inline: bool,
+  /// 切换键的无障碍名（可选，仅现代风生效）。一页多张卡时补题号，区分同名按钮；
+  /// 空串（不传）时沿用可见文字。
+  #[prop(optional, into)]
+  aria_label: TextValue,
+) -> impl IntoView {
   let open = RwSignal::new(false);
   // 只增不减：展开过一次后正文留着，收起时高度过渡才有内容可裹。
   let opened_once = RwSignal::new(false);
+  // `StoredValue`（Copy）：下面的视图闭包会随皮肤信号重跑，直接 move 会让它退化成 `FnOnce`。
+  let aria_label = StoredValue::new(aria_label);
   let text = Memo::new(move |_| {
     explanation
       .get()
@@ -100,7 +112,11 @@ pub fn ExplanationCard(#[prop(into)] explanation: Signal<Option<String>>) -> imp
   move || {
     if crate::kit::is_modern() {
       return view! {
-        <crate::kit_modern::ModernExplanation explanation=explanation />
+        <crate::kit_modern::ModernExplanation
+          explanation=explanation
+          inline=inline
+          aria_label=aria_label.with_value(|v| v.clone())
+        />
       }
       .into_any();
     }

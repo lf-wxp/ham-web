@@ -599,5 +599,31 @@
   "exam.reference-prefixes-foot": "Los ejemplos eligen las conversiones más fáciles de errar (mW / MW, kHz / MHz).",
   "exam.reference-sources-panel": "Fuentes y control / SOURCE",
   "exam.reference-sources-meta": "Constantes estáticas · sin backend",
-  "exam.reference-sources-foot": "Los datos de esta página se empaquetan con el sitio y no necesitan red; la normativa sigue los últimos avisos del regulador."
+  "exam.reference-sources-foot": "Los datos de esta página se empaquetan con el sitio y no necesitan red; la normativa sigue los últimos avisos del regulador.",
+  "exam.review-kicker": "EXAMEN / ANÁLISIS",
+  "exam.review-scorecard": "Panel de puntuación",
+  "exam.review-unscored": "Sin puntaje",
+  "exam.review-unscored-note": "Sin puntaje incluye las no respondidas; las en blanco cuentan como no puntuadas.",
+  "exam.review-tape-aria": "Cinta de respuestas: {} preguntas, {} correctas, {} incorrectas, {} sin responder, en orden de examen.",
+  "exam.review-categories": "Por categoría",
+  "exam.review-category-count": "Categorías: {}",
+  "exam.review-category-note": "Ordenado por más fallos; «fallos» incluye sin responder. Las categorías son solo lectura, no filtros.",
+  "exam.review-questions": "Preguntas",
+  "exam.review-questions-meta": "{} preguntas · {} por página",
+  "exam.review-latest-only": "Solo se conserva el último examen; un nuevo envío sobrescribe esta instantánea.",
+  "exam.review-no-session": "SIN SESIÓN",
+  "exam.review-empty-tag": "INSTANTÁNEA VACÍA",
+  "exam.review-empty-corrupt": "Esta instantánea de revisión no tiene preguntas.",
+  "exam.review-explanation-for": "Explicación de la pregunta {}",
+  "exam.review-wrong-count": {
+    "one": "{} fallo",
+    "other": "{} fallos"
+  },
+  "exam.review-bookmark-for": "Marcar la pregunta {}",
+  "exam.review-bookmarked-for": "Pregunta {} marcada",
+  "exam.review-your-choice": "Tu elección",
+  "exam.review-no-category": "Sin código de categoría",
+  "exam.review-page-range": "Preguntas {}–{} de {}",
+  "exam.review-pager-top": "Paginación de preguntas (superior)",
+  "exam.review-pager-bottom": "Paginación de preguntas (inferior)"
 }

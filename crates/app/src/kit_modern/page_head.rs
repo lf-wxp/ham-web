@@ -1,4 +1,4 @@
-//! 现代风的页面头部：标题 + 副标题 + 可选操作区 + 可选多行区。
+//! 现代风的页面头部：标题 + 副标题 + 可选范围注 + 可选操作区 + 可选多行区。
 //!
 //! 与像素 `PageHeader` **结构同构**（现行规则见 `docs/ui/modern.md` 的「页头」一条）：
 //! 三件套（标题 / 副标题 / 操作区）一个不少，另加一个多行子区（筛选条、工具条）。
@@ -30,6 +30,11 @@ pub fn ModernPageHead(
   /// 标题旁的徽标（设计板页头行的 `F.badge`，如错题集的「共 N 道错题」）。
   #[prop(optional, into)]
   badge: Option<ViewFn>,
+  /// 副标题下的一行范围 / 口径注（设计板 HEAD 的「只保留最近一次」这类）。
+  /// 与 `children` 的区别：它属于标题列，跟着副标题走，不与操作区抢占同一行。
+  /// 空串不渲染（与其它文案属性同一约定），调用方可以无条件传入。
+  #[prop(optional)]
+  note: Option<TextValue>,
 ) -> impl IntoView {
   view! {
     <header data-page-head class="md-article-head md-page-head">
@@ -42,6 +47,11 @@ pub fn ModernPageHead(
             {badge.map(|badge| view! { <div class="md-page-head-badge">{badge.run()}</div> })}
           </div>
           <p class="md-lede">{move || subtitle.get()}</p>
+          {note
+            .filter(|n| !n.is_empty())
+            .map(|n| {
+              view! { <p class="md-page-head-note">{move || n.get()}</p> }
+            })}
         </div>
         {actions
           .map(|actions| view! { <div class="md-page-head-actions">{actions.run()}</div> })}

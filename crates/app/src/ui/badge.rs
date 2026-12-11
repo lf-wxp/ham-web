@@ -7,7 +7,7 @@ use leptos::prelude::*;
 
 use super::badge_classes;
 
-/// 徽标语气。`Neutral` 是默认的中性描边；其余三档只换描边与文字色。
+/// 徽标语气。`Neutral` 是默认的中性描边；其余只换描边与文字色。
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum BadgeTone {
   #[default]
@@ -15,6 +15,10 @@ pub enum BadgeTone {
   Accent,
   Blue,
   Green,
+  /// 判错 / 失败这类否定结论。
+  Danger,
+  /// 未作答 / 待定这类「还没给结论」的状态。
+  Warn,
 }
 
 /// 徽标。

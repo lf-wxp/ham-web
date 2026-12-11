@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **930** 个类，分 179 组。
+共 **992** 个类，分 182 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -19,7 +19,7 @@
 | `md-article` | `md-article`(1) · `md-article-head`(5) · `md-article-page`(1) · `md-article-title`(4) |
 | `md-aurora` | `md-aurora`(4) |
 | `md-award` | `md-award`(1) · `md-award-done`(1) · `md-award-head`(1) |
-| `md-badge` | `md-badge`(4) · `md-badge-dot`(1) · `md-badge-accent`(1) · `md-badge-blue`(1) · `md-badge-green`(1) |
+| `md-badge` | `md-badge`(4) · `md-badge-dot`(1) · `md-badge-accent`(1) · `md-badge-blue`(1) · `md-badge-green`(1) · `md-badge-danger`(1) · `md-badge-warn`(1) |
 | `md-bar` | `md-bar`(3) · `md-bar-actions`(5) · `md-bar-cells`(1) · `md-bar-cell`(4) · `md-bar-count`(1) · `md-bar-exam`(3) · `md-bar-fill`(1) · `md-bar-inner`(1) · `md-bar-label`(1) · `md-bar-row`(1) · `md-bar-stats`(3) · `md-bar-track`(2) |
 | `md-bars` | `md-bars`(1) |
 | `md-battle` | `md-battle-objective`(2) · `md-battle-panel`(2) · `md-battle-result-meter`(1) · `md-battle-stage`(1) · `md-damage-float`(1) |
@@ -63,7 +63,7 @@
 | `md-due` | `md-due`(1) · `md-due-bar`(4) · `md-due-col`(4) · `md-due-label`(1) |
 | `md-emblem` | `md-emblem`(10) · `md-emblem-icon`(3) · `md-emblem-lock`(3) |
 | `md-err` | `md-error`(1) · `md-error-body`(1) · `md-error-detail`(1) · `md-error-icon`(1) · `md-error-title`(1) |
-| `md-empty` | `md-empty`(1) · `md-empty-card`(1) · `md-empty-mark`(1) · `md-empty-note`(1) · `md-empty-plain`(1) · `md-empty-title`(1) |
+| `md-empty` | `md-empty`(1) · `md-empty-card`(1) · `md-empty-mark`(1) · `md-empty-note`(1) · `md-empty-plain`(1) · `md-empty-title`(1) · `md-empty-icon`(1) · `md-empty-kicker`(1) · `md-empty-note-inline`(1) |
 | `md-exam` | `md-exam`(12) · `md-exam-cols`(2) · `md-exam-cols-report`(2) · `md-exam-head`(1) · `md-exam-head-actions`(2) · `md-exam-head-body`(2) · `md-exam-head-clock`(2) · `md-exam-head-label`(1) · `md-exam-head-note`(2) · `md-exam-keys`(1) · `md-exam-main`(1) · `md-exam-report`(1) · `md-exam-report-actions`(1) · `md-exam-report-meter`(1) · `md-exam-report-note`(1) · `md-exam-report-score`(1) · `md-exam-report-tags`(1) · `md-exam-report-total`(1) · `md-exam-side`(1) · `md-exam-weak-code`(1) · `md-exam-weak-count`(1) · `md-exam-weak-name`(1) · `md-exam-weak-row`(2) |
 | `md-feedback` | `md-feedback`(1) |
 | `md-field` | `md-field`(3) · `md-field-error`(3) · `md-field-extra`(1) · `md-field-hint`(1) · `md-field-head`(1) · `md-field-label`(2) · `md-field-required`(1) |
@@ -114,8 +114,8 @@
 | `md-opt` | `md-opt`(8) · `md-opt-flag`(1) · `md-opt-flag-right`(1) · `md-opt-flag-wrong`(1) · `md-opt-input`(1) · `md-opt-key`(4) · `md-opt-right`(3) · `md-opt-lock`(2) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
 | `md-expl` | `md-expl`(1) · `md-expl-head`(1) · `md-expl-note`(1) · `md-expl-right`(1) · `md-expl-wrong`(1) |
 | `md-option` | `md-option`(11) · `md-option-group`(1) · `md-time-opt`(6) |
-| `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-kicker`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
-| `md-pagination` | `md-pagination`(1) |
+| `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-kicker`(1) · `md-page-head-note`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
+| `md-pagination` | `md-pagination`(1) · `md-pagination-compact`(1) · `md-pagination-now`(1) |
 | `md-palette` | `md-palette`(3) · `md-palette-backdrop`(1) · `md-palette-body`(1) · `md-palette-empty`(1) · `md-palette-foot`(1) · `md-palette-alias`(1) · `md-palette-go`(3) · `md-palette-group`(1) · `md-palette-glyph`(1) · `md-palette-href`(1) · `md-palette-input`(3) · `md-palette-input-row`(1) · `md-palette-item`(4) · `md-palette-list`(1) · `md-palette-sec`(1) · `md-palette-sub`(1) · `md-palette-title`(1) · `md-palette-bars`(1) · `md-palette-main`(1) · `md-palette-state`(1) · `md-palette-tag`(1) |
 | `md-panel` | `md-panel`(25) · `md-panel-body`(1) · `md-panel-flush`(3) · `md-panel-head`(1) · `md-panel-head-actions`(1) · `md-panel-head-meta`(2) · `md-panel-head-title`(1) · `md-panel-inset`(1) · `md-panel-title`(2) |
 | `md-nec` | `md-nec-3d-stage`(1) · `md-nec-bench`(2) · `md-nec-canvas-stage`(1) · `md-nec-dock`(1) · `md-nec-left`(2) · `md-nec-legend-feed`(1) · `md-nec-legend-handle`(1) · `md-nec-legend-wire`(1) · `md-nec-right`(2) |
@@ -187,7 +187,10 @@
 | `md-state` | `md-state`(1) · `md-state-dot`(3) |
 | `md-wire` | `md-wire-feed`(1) · `md-wire-handle`(1) · `md-wire-line`(2) |
 | `md-workbench` | `md-workbench-sec`(1) · `md-workbench-sec-note`(2) · `md-workbench-title`(1) |
-| `md-x` | `md-x`(1) · `md-x-body`(2) · `md-x-body-plain`(1) · `md-x-head`(1) · `md-x-inner`(2) · `md-x-panel`(4) · `md-x-title`(3) · `md-x-toggle`(3) |
+| `md-x` | `md-x`(1) · `md-x-body`(2) · `md-x-body-plain`(1) · `md-x-head`(1) · `md-x-inner`(2) · `md-x-panel`(4) · `md-x-title`(3) · `md-x-toggle`(3) · `md-x-inline`(1) · `md-x-inline-panel`(1) |
+| `md-review` | `md-review`(1) · `md-review-ans-bad`(1) · `md-review-ans-blank`(1) · `md-review-ans-label`(1) · `md-review-ans-ok`(1) · `md-review-cat`(1) · `md-review-cat-chip`(1) · `md-review-cat-code`(1) · `md-review-cat-text`(1) · `md-review-cats`(1) · `md-review-cats-note`(1) · `md-review-deck`(1) · `md-review-dot`(1) · `md-review-legend`(1) · `md-review-list`(1) · `md-review-list-foot`(1) · `md-review-listbar`(1) · `md-review-main`(1) · `md-review-meta`(1) · `md-review-note`(1) · `md-review-opt`(1) · `md-review-opt-inline`(1) · `md-review-opt-key`(1) · `md-review-opt-mark`(1) · `md-review-opt-pick`(1) · `md-review-opt-sep`(1) · `md-review-opt-text`(1) · `md-review-options`(1) · `md-review-opts-inline`(1) · `md-review-q`(1) · `md-review-q-answer`(1) · `md-review-q-code`(1) · `md-review-q-head`(1) · `md-review-q-index`(1) · `md-review-q-sep`(1) · `md-review-q-stem`(1) · `md-review-rail`(1) · `md-review-range`(1) · `md-review-readouts`(1) · `md-review-score`(1) · `md-review-score-cats`(1) · `md-review-score-chips`(1) · `md-review-score-main`(1) · `md-review-score-side`(1) · `md-review-score-sub`(1) · `md-review-score-value`(1) · `md-review-tags`(1) · `md-review-tape-wrap`(1) |
+| `md-split` | `md-split`(2) · `md-split-part`(4) |
+| `md-tape` | `md-tape`(3) · `md-tape-cell`(4) |
 
 ## 约定
 

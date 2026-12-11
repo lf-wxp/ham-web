@@ -1,0 +1,687 @@
+/* ============================================================
+   考后复盘 /exam-review（现代风）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_exam_review.js` 与
+   `docs/design/s9/style/page-specific.css` 的「考后复盘」段。
+   版式：页头 → 成绩判读（正确率 + 三格读数 + 全卷判读带）→
+   分类诊断（桌面左 4 栏；<1024 收进成绩面板的 Chip 行）/ 逐题判读（右 8 栏）。
+   逐题是一个面板 + 行分隔线：答对行内联选项、答错 / 未答选项两列对照；
+   10 题 / 页，分页条在列表顶与列表底。
+
+   通用件不在这里重画：判读带（`md-tape`，16-verdict）、构成条（`md-split`，
+   12-instrument）、读数块（`md-tile`）、面板（`md-panel`）与分页（`md-pagination`）。
+   本文件只放 `md-review-*` 版式与解析的行内紧凑档（`md-x-inline`）。
+   颜色只走 token：正确绿、错误红、未作答金、收藏 / 选中蓝；有数据时没有实心橙。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架 ---------- */
+  .md-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-review-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-review-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--md-space-3);
+    align-items: start;
+  }
+
+  /* 桌面档的纵向节奏按设计板 20px：成绩判读到双栏、双栏之间都是 20。 */
+  @media (min-width: 1024px) {
+    .md-review {
+      gap: var(--md-space-5);
+    }
+
+    .md-review-deck {
+      gap: var(--md-space-5);
+    }
+  }
+
+  .md-review-rail,
+  .md-review-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  /* 说明 / 口径注：12px 次要色，行高 1.6。 */
+  .md-review-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* ---------- 成绩判读 ---------- */
+  .md-review-score {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--md-space-5);
+    align-items: end;
+  }
+
+  .md-review-score-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* 数值与百分号分开：窄屏只会在两者之间换行，不会把「73」与「/ 90」拆开。 */
+  .md-review-score-value {
+    font-family: var(--md-font-mono);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-fg);
+  }
+
+  .md-review-score-value span {
+    margin-inline-start: 2px;
+    font-size: var(--md-text-lg);
+    color: var(--md-fg-muted);
+  }
+
+  .md-review-score-sub {
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-review-score-sub b {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-base);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-fg);
+  }
+
+  .md-review-score-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-review-readouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  /* 成绩读数格：标签 / 22px 数值 / 单位。外框沿用 `.md-tile`（内嵌小块）。 */
+  .md-review-readouts .md-tile {
+    padding: var(--md-space-2) var(--md-space-2-5);
+  }
+
+  .md-review-meta {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-tape-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    margin-block-start: var(--md-space-1);
+  }
+
+  .md-review-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px var(--md-space-4);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-review-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 图例点与判读带同一套形状语言：实心 = 答对、中心镂空点 = 答错、空心环 = 未作答。 */
+  .md-review-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-review-dot[data-state="right"] {
+    background-color: var(--md-green);
+  }
+
+  .md-review-dot[data-state="wrong"] {
+    background-color: var(--md-danger);
+  }
+
+  .md-review-dot[data-state="wrong"]::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+  }
+
+  .md-review-dot[data-state="blank"] {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--md-gold);
+  }
+
+  /* 窄屏的分类读数（桌面在左栏）：横向可滚的 Chip 行，只在自己的容器里滚动。 */
+  .md-review-score-cats {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-block-start: var(--md-space-2);
+  }
+
+  .md-review-score-chips {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+  }
+
+  .md-review-cat-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding-inline: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-review-cat-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-green);
+  }
+
+  .md-review-cat-chip[data-tone="wrong"]::before {
+    background-color: var(--md-danger);
+  }
+
+  /* ---------- 分类诊断（桌面左栏） ---------- */
+  .md-review-cats {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-review-cat {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: var(--md-space-2-5);
+    align-items: center;
+    padding-block: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-review-cat:first-child {
+    border-top: 0;
+  }
+
+  .md-review-cat-code {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-cat-text {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-review-cat .md-split {
+    min-width: 0;
+  }
+
+  .md-review-cats-note {
+    margin-block-start: var(--md-space-2);
+  }
+
+  /* ---------- 逐题判读 ---------- */
+  .md-review-listbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px var(--md-space-2-5);
+    padding: 10px var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-review-range {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-review-q {
+    position: relative;
+    padding: var(--md-space-3-5) var(--md-space-4);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-review-q:first-child {
+    border-top: 0;
+  }
+
+  /* 左轨只标记「需要回看」的行（错误 / 未作答）；答对行不加轨。 */
+  .md-review-q[data-state="wrong"] {
+    box-shadow: inset 3px 0 0 var(--md-danger);
+  }
+
+  .md-review-q[data-state="blank"] {
+    box-shadow: inset 3px 0 0 var(--md-gold);
+  }
+
+  .md-review-q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px var(--md-space-2);
+  }
+
+  .md-review-q-index {
+    width: 28px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-q-code {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-q-sep {
+    color: var(--md-border-strong);
+  }
+
+  .md-review-q-head .md-chip {
+    margin-inline-start: auto;
+  }
+
+  .md-review-q-head .md-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-review-q-stem {
+    margin: var(--md-space-2) 0 var(--md-space-2-5);
+    color: var(--md-fg);
+    font-size: var(--md-text-base);
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* 答对行：选项压成一行内联文本，正确项带绿色 ✓。 */
+  .md-review-opts-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+  }
+
+  .md-review-opt-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-review-opt-inline b {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+  }
+
+  .md-review-opt-inline[data-state="right"] {
+    color: var(--md-green-ink);
+  }
+
+  .md-review-opt-inline svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+
+  .md-review-opt-sep {
+    color: var(--md-border-strong);
+  }
+
+  /* 答错 / 未答行：选项 2×2 对照块（<640 一列）；底色内凹、左侧 2px 状态条。 */
+  .md-review-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-review-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: 7px 9px;
+    border-inline-start: 2px solid transparent;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.5;
+  }
+
+  .md-review-opt[data-state="right"] {
+    border-inline-start-color: var(--md-green);
+    color: var(--md-fg);
+  }
+
+  .md-review-opt[data-state="wrong"] {
+    border-inline-start-color: var(--md-danger);
+    color: var(--md-fg);
+  }
+
+  .md-review-opt-key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-review-opt[data-state="right"] .md-review-opt-key {
+    border-color: var(--md-green);
+    color: var(--md-green-ink);
+  }
+
+  .md-review-opt[data-state="wrong"] .md-review-opt-key {
+    border-color: var(--md-danger);
+    color: var(--md-danger-ink);
+  }
+
+  .md-review-opt-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-review-opt-pick {
+    flex: none;
+    color: var(--md-blue-ink);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-review-opt-mark {
+    display: inline-flex;
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  .md-review-opt-mark svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-review-opt[data-state="right"] .md-review-opt-mark {
+    color: var(--md-green-ink);
+  }
+
+  .md-review-opt[data-state="wrong"] .md-review-opt-mark {
+    color: var(--md-danger-ink);
+  }
+
+  .md-review-q-answer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--md-space-3);
+    margin-block-start: var(--md-space-2-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-review-ans-label {
+    color: var(--md-fg-muted);
+  }
+
+  .md-review-ans-ok,
+  .md-review-ans-bad,
+  .md-review-ans-blank {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-review-ans-ok {
+    color: var(--md-green-ink);
+  }
+
+  .md-review-ans-bad {
+    color: var(--md-danger-ink);
+  }
+
+  .md-review-ans-blank {
+    color: var(--md-gold-ink);
+  }
+
+  .md-review-list-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--md-space-2);
+    padding: 10px var(--md-space-4) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 解析的行内紧凑档（`ModernExplanation` 的 inline） ---------- */
+  /* 根节点 `display: contents`：切换键与展开区直接成为答案行的两个 flex 子项 ——
+     按钮落在答案行末尾、展开区占满下一行（设计板 `.s9-review-q-actions` / `.s9-review-exp`）。 */
+  .md-x-inline {
+    display: contents;
+  }
+
+  .md-x-inline > .md-x-head {
+    flex: none;
+    min-height: 0;
+    margin-inline-start: auto;
+    padding: 0;
+    gap: var(--md-space-1);
+  }
+
+  .md-x-inline .md-x-toggle {
+    flex: none;
+    height: var(--md-control-h-sm);
+    padding-inline: var(--md-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--md-r-sm);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-x-inline .md-x-toggle:hover {
+    border-color: var(--md-border-strong);
+    color: var(--md-fg);
+  }
+
+  .md-x-inline .md-x-toggle:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-x-inline .md-x-title {
+    gap: var(--md-space-1);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .md-x-inline .md-x-title svg,
+  .md-x-inline .md-chev {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-x-inline .md-x-head .md-icon-btn {
+    width: var(--md-control-h-sm);
+    height: var(--md-control-h-sm);
+  }
+
+  .md-x-inline .md-x-head .md-icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 展开区占满答案行的下一行；正文改成内凹块（设计板 `.s9-review-exp-body`）。 */
+  .md-x-inline .md-x-inline-panel {
+    flex-basis: 100%;
+  }
+
+  .md-x-inline .md-x-body {
+    margin-block-start: var(--md-space-2-5);
+    padding: var(--md-space-3);
+    border-top: 0;
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+  }
+
+  /* 无解析提示不能带 `.md-x-inline` 祖先限定：无解析时 `ModernExplanation` 直接返回
+     `.md-empty-note`，根本不会渲染 `.md-x` 根，限定后规则永远不命中，退化成基础卡的大
+     虚线框。它只会在 `inline` 档出现，直接按类名命中即可。 */
+  .md-empty-note-inline {
+    margin-inline-start: auto;
+    gap: 6px;
+    padding: 6px var(--md-space-2-5);
+    border: 0;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-empty-note-inline svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (width < 1024px) {
+  .md-review-deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-review-rail {
+    display: none;
+  }
+
+  .md-review-score {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+  }
+
+  .md-review-score-cats {
+    display: flex;
+  }
+}
+
+@media (width < 720px) {
+  .md-review-score-value {
+    font-size: 44px;
+  }
+
+  /* 三格读数排 2 列（设计板「读数 2 + 2」）：360px 下三列会把「/ 90」挤成两行。 */
+  .md-review-readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-1);
+  }
+
+  .md-review-readouts .md-tile {
+    padding: 6px var(--md-space-2);
+  }
+
+  .md-review-q {
+    padding: var(--md-space-3) var(--md-space-3-5);
+  }
+
+  /* 窄屏答案行会折行：解析切换不再用 `auto` 外距推到行尾，跟在答案后面自然换行
+     （收藏键仍在题头行的右端）。 */
+  .md-review-q-answer .md-x-inline > .md-x-head,
+  .md-review-q-answer .md-empty-note-inline {
+    margin-inline-start: 0;
+  }
+}
+
+@media (width < 640px) {
+  .md-review-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-review-q-head {
+    gap: 6px;
+  }
+
+  .md-review-listbar {
+    padding-inline: var(--md-space-2-5);
+  }
+}

@@ -31,7 +31,30 @@ pub struct ReviewItem {
   pub category: String,
 }
 
+/// 单题的三态结论：复盘页的判读带、逐题行、徽标都读这一份，不各自再判一遍。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReviewOutcome {
+  /// 作答与标准答案集合一致。
+  Correct,
+  /// 作答了但不一致。
+  Wrong,
+  /// 未作答（空答不算答错，单独成态）。
+  Blank,
+}
+
 impl ReviewItem {
+  /// 三态结论：先看有没有作答，再比对答案。
+  #[must_use]
+  pub fn outcome(&self) -> ReviewOutcome {
+    if self.is_blank() {
+      ReviewOutcome::Blank
+    } else if self.is_correct() {
+      ReviewOutcome::Correct
+    } else {
+      ReviewOutcome::Wrong
+    }
+  }
+
   /// 是否作答正确：与标准答案**集合一致**（顺序无关，与 [`crate::question::same_set`]
   /// 的计分口径一致 —— 多选题以任意顺序选全所有正确选项都算对）。
   #[must_use]
@@ -43,6 +66,29 @@ impl ReviewItem {
   #[must_use]
   pub fn is_blank(&self) -> bool {
     self.given.is_empty()
+  }
+}
+
+/// 把快照里的选项拆成「字母 + 正文」：`A. 甲` / `A．甲` 都认。
+///
+/// 拆不出字母时返回 `(None, 原文)`，原样展示整条 —— 复盘页不改写、不猜题目内容。
+#[must_use]
+pub fn split_option(raw: &str) -> (Option<&str>, &str) {
+  let trimmed = raw.trim();
+  let Some(first) = trimmed.chars().next() else {
+    return (None, trimmed);
+  };
+  if !first.is_ascii_uppercase() {
+    return (None, trimmed);
+  }
+  let rest = &trimmed[first.len_utf8()..];
+  let rest = rest
+    .strip_prefix('.')
+    .or_else(|| rest.strip_prefix('．'))
+    .map(str::trim_start);
+  match rest {
+    Some(text) if !text.is_empty() => (Some(&trimmed[..first.len_utf8()]), text),
+    _ => (None, trimmed),
   }
 }
 
@@ -87,7 +133,39 @@ impl ExamReview {
     self.items.len()
   }
 
-  /// 答错的题（含未答），按题序。
+  /// 未作答题数。
+  #[must_use]
+  pub fn blank_count(&self) -> usize {
+    self.items.iter().filter(|i| i.is_blank()).count()
+  }
+
+  /// 作答了但答错的题数（不含未作答）。要含未作答的题目列表用 [`Self::wrong_items`]。
+  #[must_use]
+  pub fn wrong_count(&self) -> usize {
+    self
+      .items
+      .iter()
+      .filter(|i| i.outcome() == ReviewOutcome::Wrong)
+      .count()
+  }
+
+  /// 正确率：答对 / 总题数，四舍五入到整数百分比（半数向上）；没有题目时为 0。
+  ///
+  /// 分母是**总题数**而不是已答题数：空答按未得分计，与交卷成绩口径一致。
+  #[must_use]
+  pub fn accuracy_percent(&self) -> usize {
+    let total = self.total();
+    if total == 0 {
+      return 0;
+    }
+    // 整数四舍五入：`(200c + t) / 2t` 等价于 `100c / t` 加 0.5 再取整，不经浮点。
+    (self.correct_count() * 200 + total) / (total * 2)
+  }
+
+  /// 答错的题（**含未答**），按题序。
+  ///
+  /// 与 [`Self::wrong_count`] 口径不同：这里把未作答也算进来，用于「哪些题需要回看」；
+  /// 页面上的「答错 / 未作答」两格计数读 `wrong_count` 与 `blank_count`，三者不重叠。
   #[must_use]
   pub fn wrong_items(&self) -> Vec<&ReviewItem> {
     self.items.iter().filter(|i| !i.is_correct()).collect()
@@ -178,6 +256,84 @@ mod tests {
     assert_eq!(review.answered(), 2);
     assert_eq!(review.correct_count(), 1);
     assert_eq!(review.wrong_items().len(), 2);
+  }
+
+  #[test]
+  fn outcome_separates_blank_from_wrong() {
+    assert_eq!(
+      item("1.1.1", &["A"], &["A"]).outcome(),
+      ReviewOutcome::Correct
+    );
+    assert_eq!(
+      item("1.1.1", &["A"], &["B"]).outcome(),
+      ReviewOutcome::Wrong
+    );
+    // 多选只选了一部分：作答了，但不一致 → 答错而不是未答。
+    assert_eq!(
+      item("1.1.1", &["A", "C"], &["A"]).outcome(),
+      ReviewOutcome::Wrong
+    );
+    assert_eq!(item("1.1.1", &["A"], &[]).outcome(), ReviewOutcome::Blank);
+  }
+
+  fn review_of(outcomes: &[ReviewOutcome]) -> ExamReview {
+    ExamReview {
+      bank: "A".to_owned(),
+      finished_at_ms: 0,
+      items: outcomes
+        .iter()
+        .map(|o| match o {
+          ReviewOutcome::Correct => item("1.1.1", &["A"], &["A"]),
+          ReviewOutcome::Wrong => item("1.1.1", &["A"], &["B"]),
+          ReviewOutcome::Blank => item("1.1.1", &["A"], &[]),
+        })
+        .collect(),
+    }
+  }
+
+  #[test]
+  fn wrong_and_blank_counts_partition_the_rest() {
+    use ReviewOutcome::{Blank, Correct, Wrong};
+    let review = review_of(&[Correct, Wrong, Wrong, Blank, Blank, Blank]);
+    assert_eq!(review.correct_count(), 1);
+    assert_eq!(review.wrong_count(), 2);
+    assert_eq!(review.blank_count(), 3);
+    // 三态互斥且覆盖全部题目：页面上「答对 + 答错 + 未答 = 总题数」恒成立。
+    assert_eq!(
+      review.correct_count() + review.wrong_count() + review.blank_count(),
+      review.total()
+    );
+    assert_eq!(review.answered(), 3);
+  }
+
+  #[test]
+  fn accuracy_rounds_half_up_on_total() {
+    use ReviewOutcome::{Blank, Correct, Wrong};
+    // 没有题目：0，不除零。
+    assert_eq!(review_of(&[]).accuracy_percent(), 0);
+    // 1/3 = 33.3 → 33；2/3 = 66.7 → 67。
+    assert_eq!(review_of(&[Correct, Wrong, Blank]).accuracy_percent(), 33);
+    assert_eq!(review_of(&[Correct, Correct, Wrong]).accuracy_percent(), 67);
+    // 恰好半数（1/8 = 12.5）向上取整到 13；分母是总题数，空答也算在内。
+    let mut eight = vec![Blank; 7];
+    eight.push(Correct);
+    assert_eq!(review_of(&eight).accuracy_percent(), 13);
+    // 全对 / 全错 / 全空。
+    assert_eq!(review_of(&[Correct; 5]).accuracy_percent(), 100);
+    assert_eq!(review_of(&[Wrong; 5]).accuracy_percent(), 0);
+    assert_eq!(review_of(&[Blank; 5]).accuracy_percent(), 0);
+  }
+
+  #[test]
+  fn option_letters_are_split_without_guessing() {
+    assert_eq!(split_option("A. 甲"), (Some("A"), "甲"));
+    assert_eq!(split_option("B．乙"), (Some("B"), "乙"));
+    assert_eq!(split_option("  C. 丙  "), (Some("C"), "丙"));
+    // 拆不出「单个大写字母 + 点号」时原样返回，不猜字母。
+    assert_eq!(split_option("甲"), (None, "甲"));
+    assert_eq!(split_option("AB. 甲"), (None, "AB. 甲"));
+    assert_eq!(split_option("A."), (None, "A."));
+    assert_eq!(split_option(""), (None, ""));
   }
 
   #[test]

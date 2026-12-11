@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
+use crate::kit_modern::{MIcon, ModernIcon};
 use crate::ui::{ButtonLink, TextValue};
 
 /// 空状态：居中提示，可附带说明与操作按钮（`actions`）。
@@ -21,6 +22,13 @@ pub fn EmptyState(
   action_text: Option<TextValue>,
   #[prop(optional, into)] action_href: Option<String>,
   #[prop(optional)] plain: bool,
+  /// 现代风标题上方的仪器眉标（设计板 `NO SESSION` 这类）；像素风不渲染。
+  #[prop(optional, into)]
+  kicker: Option<TextValue>,
+  /// 现代风的线性图标（设计板空态的大图标）；不传时仍是虚线圆记号。
+  /// 像素风继续用 `icon`（点阵字形），两者按皮肤各取一个。
+  #[prop(optional)]
+  modern_icon: Option<MIcon>,
 ) -> impl IntoView {
   // `motion-pop`：空态是「结果出来了，只是没有内容」，用回弹出场强调这是一次响应，
   // 而不是页面本身没加载完。卡片内的 `plain` 不播入场：它跟着父卡片一起出现，
@@ -32,11 +40,23 @@ pub fn EmptyState(
     }
     _ => None,
   };
-  // 现代风：不画像素图标（那是一套 16×16 点阵字形），改用一圈虚线 + 淡色副标题。
+  // 现代风：不画像素图标（那是一套 16×16 点阵字形），默认用一圈虚线做记号；
+  // 传了 `modern_icon` 时换成对应的大号线性图标。
   if modern {
     return view! {
       <div class=if plain { "md-empty-plain" } else { "md-empty-card" }>
-        <span class="md-empty-mark" aria-hidden="true"></span>
+        {kicker
+          .map(|k| view! { <span class="md-label md-empty-kicker">{move || k.get()}</span> })}
+        {modern_icon
+          .map(|kind| {
+            view! {
+              <span class="md-empty-icon" aria-hidden="true">
+                <ModernIcon kind=kind />
+              </span>
+            }
+              .into_any()
+          })
+          .unwrap_or_else(|| view! { <span class="md-empty-mark" aria-hidden="true"></span> }.into_any())}
         <div class="md-empty-title">{move || title.get()}</div>
         {description
           .map(|d| view! { <div class="md-muted md-sm">{move || d.get()}</div> })}

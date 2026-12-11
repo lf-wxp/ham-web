@@ -29,10 +29,16 @@ pub fn Pagination(
   /// 无障碍名（读屏与 e2e 定位用）；缺省是词条 `common.pagination`。
   #[prop(optional, into)]
   aria_label: Option<TextValue>,
+  /// 窄屏（<640）把页码收成一行的「第 X / Y 页」文案：传了才启用紧凑档，
+  /// 号码按钮在窄屏隐藏、只留上一页 / 这段文案 / 下一页（现代风）。
+  #[prop(optional, into)]
+  compact_label: Option<TextValue>,
 ) -> impl IntoView {
   // `StoredValue`（Copy）：内层属性闭包要求 `'static`，直接 move `Option<TextValue>`
   // 会让外层重渲染块退化成 `FnOnce`（见 docs/ui/pixel.md §8 坑 1）。
   let aria_label = StoredValue::new(aria_label.filter(|v| !v.is_empty()));
+  let compact_label = StoredValue::new(compact_label);
+  let compact = compact_label.with_value(Option::is_some);
   // 现代风：页码按钮换 `md-page-btn`（当前页由 `data-current` 驱动高亮）。
   // 底色/描边与 `.md-btn` 同源，但去掉胶囊感 —— 分页条是「一排等宽方块」，不是按钮组。
   let modern = crate::kit::is_modern_at_mount();
@@ -62,7 +68,13 @@ pub fn Pagination(
           data-slot="pagination"
           aria-label=move || aria_label.with_value(|v| v.as_ref().map(TextValue::get).unwrap_or_else(|| t("common.pagination")))
         >
-          <div class=if modern { "md-pagination" } else { "flex flex-wrap items-center gap-1" }>
+          <div class=if modern && compact {
+            "md-pagination md-pagination-compact"
+          } else if modern {
+            "md-pagination"
+          } else {
+            "flex flex-wrap items-center gap-1"
+          }>
             <button
               type="button"
               class=btn.clone()
@@ -106,6 +118,17 @@ pub fn Pagination(
                 }
               })
               .collect_view()}
+            {compact
+              .then(|| {
+                view! {
+                  <span class="md-pagination-now">
+                    {move || {
+                      compact_label
+                        .with_value(|v| v.as_ref().map(TextValue::get).unwrap_or_default())
+                    }}
+                  </span>
+                }
+              })}
             <button
               type="button"
               class=btn.clone()

@@ -239,7 +239,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 - 页宽：`--md-page-max` = `var(--page-max)` = **1200px**（`--page-max` 定义在 `style/input.css`，
   像素风的 `max-w-5xl` 也取它 —— 两套皮肤版心同宽）；`08-motion.css` 把 `.max-w-5xl`
   覆盖成它，页头 / 正文 / 页脚 / 底部工具条一起换。顶栏 `.md-nav-inner` 同样只取这一个值。
-- 页头：`kit_modern::ModernPageHead`（可选眉标 + 标题 + 副标题 + 右侧操作区 + 下方工具条），**不要页面里手写 `<h1>`**。
+- 页头：`kit_modern::ModernPageHead`（可选眉标 + 标题 + 副标题 + 可选范围注 + 右侧操作区 + 下方工具条），**不要页面里手写 `<h1>`**。范围注（`note`）属于标题列、跟着副标题走，用于「只保留最近一次」这类口径；工具条 / 筛选行仍走 `children`。
   全站一种页头（设计板 `s9-spread` 的页头行）：26px 展示体标题（`--md-display-4`）+ 一行 12px 说明 + 右侧操作区；
   设计稿明确画出眉标（`.s9-label`，如「PRACTICE / BESTIARY」）的页面才传 `kicker`，不传时页头高度与其它页面一致；
   没有 40px 大标题、没有标题上方的方块、没有标题下方的装饰横线（2026-12 起统一）。
@@ -372,16 +372,19 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | 类 | 用途 |
 |---|---|
 | `.md-table` + `.md-table-compact` / `-loose` / `-fit` | 字号 12；表头等宽大写 + 表面 2 档灰底，`sort` 自动画排序三角；`TableRow selected` 画浅蓝底 + 首列 3px 蓝轨；标准 8/12、紧凑 4/10、宽松 13/14 三档内距；**行数 ≥ 15 用紧凑档**。量过 46 张表后的现状：知识页规格表（3–8 行）用标准档；`/tools` 下的参考表（3–15 行）历史上就是紧凑档，保持不动；`/modes`（19 行）是唯一因这条判据改过的。判据不再逐张讨论，**例外**：速查页（`/reference`）九张表一律紧凑档 —— 设计板 `docs/design/s9/src/pages/reference.js` 全页 `density: 'compact'`，对照表的行本来就只有 3–11 行、且同页并排，混档会让表头字形不一致。`.md-table-fit` 是速查页的贴合档：不挂 `.md-table-scroll` 的 520px 列宽下限，长词在单元格内断开，宽屏双栏的右栏（466px）与手机都不出横向滚动条；其余表格仍用 `.md-table-scroll` 保住列宽 |
-| `.md-page-head-title-row` / `.md-page-head-badge` | 页头标题与徽标同一行（`ModernPageHead` 的 `badge` 插槽，设计板 h2 + tag）；错题集的「共 N 道错题」用它 |
+| `.md-page-head-title-row` / `.md-page-head-badge` / `.md-page-head-note` | 页头标题与徽标同一行（`ModernPageHead` 的 `badge` 插槽，设计板 h2 + tag）；错题集的「共 N 道错题」用它。`note` 是副标题下的一行 12px 范围 / 口径注（复盘的「只保留最近一次」） |
 | `.md-panel` / `.md-panel-flush` / `.md-panel-inset` / `.md-panel-title` / `.md-section-title` | 卡片与区块标题（`kit::card_class*()` / `card_title_class()`）；SectionCard 的标题是 10/14 内距 + 13px 600 的紧凑头栏，meta 走 `.md-card-meta` 等宽小字；`.md-panel-inset` 是内凹面板（底色低一档、不叠第二条描边，收藏集的列表用） |
-| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；Default 橙描边 / Secondary 蓝描边 / Outline 中性，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`）；传 `on_select` 时文字区是 `.md-chip-select`（`aria-pressed` 按钮，选中态由根节点 `data-on` 上色）——收藏集的分组过滤胶囊 |
+| `.md-badge` / `.md-chip` / `.md-chip-sm` | 徽标（24 高、4px 圆角、等宽大写 tag；`BadgeTone` 的中性 / 橙 / 蓝 / 绿 / 红 / 金六档只换描边与文字色，不铺实心）/ 可点 chip（30 高、4px 圆角、等宽 12px；选中实心蓝；`md-chip-dot` / `md-chip-count` 是状态点与计数）；`.md-chip-tag` + `.md-chip-x` 是可关闭标签（`ui::ChipTag`）；传 `on_select` 时文字区是 `.md-chip-select`（`aria-pressed` 按钮，选中态由根节点 `data-on` 上色）——收藏集的分组过滤胶囊 |
 | `.md-stat` / `.md-stat-value` / `.md-stat-label` / `.md-stat-text` | 统计卡与大号读数（8px 圆角、无角标；数值等宽 26px / 600 / `-0.04em`） |
 | `.md-tablist` / `.md-tab` | 页签：一排 30 高 / 4px 圆角的等宽小 Chip，当前项实心蓝（与设计板 `F.chips` 同一形态） |
-| `.md-pagination` / `.md-page-btn` | 分页（26px 方块、4px 圆角；`data-current="true"` 橙描边 + 浅橙底） |
+| `.md-pagination` / `.md-page-btn` | 分页（26px 方块、4px 圆角；`data-current="true"` 橙描边 + 浅橙底）；传 `compact_label` 时窄屏把数字页码收成「第 X / Y 页」（`.md-pagination-compact` / `.md-pagination-now`） |
 | `.md-mon`（+ `md-mon-svg` / `md-mon-idle` / `md-mon-hit`） | 怪物插画（`kit_modern::ModernMonster`）：圆角外框 + 同色辉光 + 矢量角色，形态按像素精灵名（`mon_*` / `boss` / `hero`）选定，配色由 `data-tone` 给出；`md-mon-idle` / `md-mon-hit` 是战斗里的待机 / 受击动效（减弱动态偏好下静止）。图鉴、战斗舞台、地图下一关共用 |
 | `.md-file-row` / `.md-file-name` / `.md-file-size` / `.md-file-state` | 上传文件行（`ui::FileRow`）：文件名 + 大小 + `ui::Progress` + 状态文字；完成绿、失败红并可重试，状态文字始终可见 |
 | `.md-tile` | 内嵌小块：一组等价的读数（点划符号卡、时值格、公式卡）。`--md-surface-2` 底 + 1px 描边 + `--md-r-md`；可点的 `<button>` / `<a>` 自带悬停（描边转 `--md-accent-line`）。**不要**用它替代 `.md-panel` —— 它是「面板里的一堆小块」，不是容器 |
-| `.md-tile-readout`（+ `md-tile-value` / `md-tile-note`） | 三段读数小块（`kit_modern::ModernTile`，设计板 `F.tile` / `.s9-ds-tile`）：`md-label` 小标签 + 16px 等宽读数 + 12px 释义，外框沿用 `.md-tile`，这里只补 4px 纵向节奏。速查页 RST 的 R / S / T 三块用它 |
+| `.md-tile-readout`（+ `md-tile-value` / `md-tile-note`） | 三段读数小块（`kit_modern::ModernTile`，设计板 `F.tile` / `.s9-ds-tile`）：`md-label` 小标签 + 16px 等宽读数（`large` 档 22px）+ 12px 释义，外框沿用 `.md-tile`，这里只补 4px 纵向节奏。速查页 RST 的 R / S / T 三块与复盘的成绩读数用它 |
+| `.md-split` / `md-split-part` | **构成条**（`kit_modern::ModernSplitBar`，设计板 `.s9-review-cat-track`）：一条 6px 轨道按 `SplitPart` 的比例分段上色（绿 / 红），用于「对 / 未得分」这类构成读数；条本身 `aria-hidden`，数值由旁边的文字承担 |
+| `.md-tape` / `md-tape-cell` | **全卷判读带**（`kit_modern::ModernAnswerTape`，设计板 `.s9-review-tape`）：按题序铺开的只读状态矩阵，三态不只靠颜色：答对实心绿、答错实心红 + 中心镂空点、未作答金色空心框（图例点同一套），整块 `role="img"` + 一句汇总 `aria-label`；列数上限按断点 45 / 30 / 18、每格最多 26px。与 `.md-verdict-strip`（带 ✓ / ✗ / — 的结论条）分工不同 |
+| `.md-empty-icon` / `md-empty-kicker` | 空态的仪器眉标与大号线性图标（`EmptyState` 的 `kicker` / `modern_icon`）：`NO SESSION` 这类空态用它；不传时仍是虚线圆记号 |
 | `.md-table-block`（+ `md-table-block-head`） | 面板内的表格块（`kit_modern::ModernTableBlock`，设计板 `tableBlock()`）：`.md-label` 小标题 + 右侧 meta + 紧凑 `ui::Table`（滚动容器带 `.md-table-fit`，表格贴合面板、不出横向滚动条）。同一张面板里的第二张表（换算 / 功率 / 标识构成）用它；相邻两块之间自动一条分隔线；读数 / 进度类的单行表传 `middle=true`，挂 `.md-table-middle`（单元格垂直居中，通联日志的通联表 / 奖状表 / 分布表用它），带长备注会换行的表保持默认顶对齐 |
 | `.md-panel-head` / `-title` / `-meta` / `-actions` + `md-panel-body` | **仪器面板**（`kit_modern::ModernPanel`，设计板 `F.panel`）：13px 标题 + 右侧 meta（数量 / 口径）+ 可选动作 + 14px 正文。标题吃剩余宽度、动作不换行；标题太长时整行换行（西语长标题）；`<480` meta 视觉收起但读屏仍可读（不用 `display:none`）。`/nec` 的预设、画布、导线、读数、图表、分析、存档面板全走这一份，不再各写「标题 + 说明 + 按钮」 |
 | `.md-workbench-sec` / `-title` / `-note` + `.md-accent-label` | **工作台分区头**（`kit_modern::ModernSectionHead`，设计板 `.s9-nec-sec`）：`A / GEOMETRY` 行动色眉标 + 17px 标题 + 右侧口径；窄屏口径折到第二行 |
@@ -410,6 +413,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-skel` / `.md-metric-card-skel` | 骨架屏：平滑扫光，`prefers-reduced-motion` 下降级。共享 `Skeleton` 组件在现代风也走它 —— `.skeleton` 只有像素版（`--pxl-dither` + `steps(1)`），直接沿用会渲染成硬切灰块。首页 live 读数按**三位数字**预留宽度，否则读数从占位跳到真值时整块抖一下 |
 | `.md-error` | 错误块：`--md-danger` 掺 7%（与表单错误态同一档），由 `ErrorState` 统一渲染。桥接页曾手写 `bg-destructive/5`，与 `.md-input[aria-invalid]` 的 7% 并成两档红底 |
 | `.md-q` + `.md-opt*` + `.md-expl*` | **全站做题卡唯一实现**（`components::question_card::QuestionCard`）：练习、考试、对战、每日挑战、闪卡、听题、错题重练共用同一张交互题卡。现代风卡头固定为设计板两件（左「分类码 分类名 / Q NN」、右「A 类 · 题型」，每日挑战可在其后追加 `head_state` 状态词，见 `.md-q-state`），卡根不叠内距、卡头 14/14/10、卡内容 14、题干 17/500/1.7、选项 14/1.55；判分可见后由卡片自己挂统一结果卡（`kit_modern::ModernQuestionExplain`：判对 / 判错 / 中性解析，描边取判分色）；每日挑战复盘是例外，解析卡挂在题卡下方（`ExplanationCard`），其余页面不再各自挂解析卡。练习 / 对战把卡内判分行收进结果卡；考试 / 每日挑战的回顾保留答案行（它是正确答案的文字通道），结果卡只补判分标题与解析；听题只在「解析」阶段展开正文，「答案」阶段只显示选项判分。像素风听题页面不画解析（由朗读念出）。像素风仍是「第 N / M 题 + 徽标」卡头与卡外 `ExplanationCard`。同一道题在任意路由的卡头两件、内距、字号必须一致（§2 的窄屏密度也作用于它） |
+| `.md-x` / `.md-x-inline` | **解析卡**（`ExplanationCard` 的现代风分支，`kit_modern::ModernExplanation`）：默认是带描边的折叠卡；`inline` 档（复盘逐题行）不带卡片外壳，切换键是 30px 幽灵按钮、展开区是内凹块，根节点 `display: contents` 让按钮与展开区直接成为答案行的子项（按钮靠右、展开区占满下一行）。两档都保留「首次展开才构建正文」；一页多张卡时可传可选 `aria_label`（复盘传「第 N 题答案解析」），空串不渲染 |
 | `.md-q-state` | 现代风卡头的第三件：**按题状态**（每日挑战的「已答 / 未答 / 答对 / 答错」），由 `QuestionCard` 的 `head_state` 传入，排在「A 类 · 题型」后面（同一行，窄屏由左标签让位，西语 320px 实测不溢出）；色调由题卡外层 `data-state` 决定（蓝 = 已答 / 绿 = 答对 / 红 = 答错，见 `.md-daily-q`）。其它页面不传时不渲染，卡头仍是两件 |
 | `.md-verdict-strip` / `.md-verdict-cell` | **逐题结果条**（`kit_modern::ModernVerdictStrip`，设计板 `.s9-daily-verdict-strip`）：外层 `<ol>` + 每格 `<li>`，一排 26px 方格，`✓` 绿 / `✗` 红 / `—` 中性，格子的 `aria-label` 是「第 N 题 · 答对 / 答错 / 未作答」。传 `on_jump` 时格子是按钮（复盘索引，点击只跳题、不改判分），不传时是只读 `role="img"`（结算）。与 `.md-cell`（带题号的答题卡）分工不同：它画的是结论，适合结果面板与复盘头条；窄屏（<1024）收到 24px，这是可点格子的下限（WCAG 2.5.8），样式在 `kit/16-verdict.css` |
 | `.md-daily-*` | **每日挑战**（`pages/daily_challenge/modern`，设计板 `pg_daily_challenge`）：页头题库范围行（`md-daily-scope`）、今日简报的两个大数字（`md-daily-metrics` / `md-daily-metric`，44px 等宽）、战绩读数行（`md-daily-record-row`）、吸顶会话条与 10 格进度（`md-daily-session` / `md-daily-meter`）、5×2 答题卡（`md-daily-sheet-grid` 复用 `.md-cell`）、题卡状态轨（`md-daily-q` 左缘 3px）、结算分数（`md-daily-score` 56px）与复盘头条。8/4 双栏在 <1024 折单列、答题卡排到题目流之前；<640 简报数字降一档、答题卡一行 10 格；10 格放不下时（答题卡容器 <300px）按**容器查询**回到 5×2，不新增视口档。页面专属类，别的页面不借用 |

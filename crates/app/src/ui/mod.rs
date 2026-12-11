@@ -331,6 +331,8 @@ pub fn badge_classes(tone: badge::BadgeTone, extra: &str) -> String {
       badge::BadgeTone::Accent => "md-badge-accent",
       badge::BadgeTone::Blue => "md-badge-blue",
       badge::BadgeTone::Green => "md-badge-green",
+      badge::BadgeTone::Danger => "md-badge-danger",
+      badge::BadgeTone::Warn => "md-badge-warn",
     }
   } else {
     match tone {
@@ -340,6 +342,8 @@ pub fn badge_classes(tone: badge::BadgeTone, extra: &str) -> String {
       badge::BadgeTone::Accent => "bg-primary text-primary-foreground",
       badge::BadgeTone::Blue => "bg-secondary text-secondary-foreground",
       badge::BadgeTone::Green => "border-win-text text-win-text",
+      badge::BadgeTone::Danger => "border-hp-text text-hp-text",
+      badge::BadgeTone::Warn => "border-gold-text text-gold-text",
     }
   };
   cn(&[

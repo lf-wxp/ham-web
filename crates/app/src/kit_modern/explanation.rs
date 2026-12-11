@@ -8,17 +8,32 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use leptos::prelude::*;
 
+use crate::cn::cn;
 use crate::components::common::explanation_card::segments;
 use crate::i18n::t;
 use crate::speech;
+use crate::ui::TextValue;
 
 use super::{MIcon, ModernIcon};
 
 #[component]
-pub fn ModernExplanation(#[prop(into)] explanation: Signal<Option<String>>) -> impl IntoView {
+pub fn ModernExplanation(
+  #[prop(into)] explanation: Signal<Option<String>>,
+  /// 行内紧凑档：不带卡片外壳，切换键是一枚 30px 幽灵按钮，展开区是内凹块。
+  /// 复盘这类「一行一题」的列表用它；默认档仍是带描边的解析卡。
+  #[prop(optional)]
+  inline: bool,
+  /// 切换键的无障碍名（可选）。一页多张卡时补题号，避免十几个同名「答案解析」；
+  /// 空串（不传）时沿用可见文字。
+  #[prop(optional, into)]
+  aria_label: TextValue,
+) -> impl IntoView {
   let open = RwSignal::new(false);
   // 只增不减：展开过一次后正文留着，收起时高度过渡才有内容可裹（与像素版同一策略）。
   let opened_once = RwSignal::new(false);
+  // `StoredValue`（Copy）：外层视图闭包会随解析文本更新重跑，直接 move `TextValue`
+  // 会让闭包退化成 `FnOnce`。
+  let aria_label = StoredValue::new(aria_label);
   let text = Memo::new(move |_| {
     explanation
       .get()
@@ -30,7 +45,7 @@ pub fn ModernExplanation(#[prop(into)] explanation: Signal<Option<String>>) -> i
     {move || {
       let Some(body) = text.get() else {
         return view! {
-          <div class="md-empty-note">
+          <div class=cn(&["md-empty-note", if inline { "md-empty-note-inline" } else { "" }])>
             <ModernIcon kind=MIcon::Book />
             <span>{move || t("knowledge.no-explanation-yet-for")}</span>
             <a
@@ -52,11 +67,15 @@ pub fn ModernExplanation(#[prop(into)] explanation: Signal<Option<String>>) -> i
       let controls = panel_id.clone();
 
       view! {
-        <div class="md-x">
+        <div class=cn(&["md-x", if inline { "md-x-inline" } else { "" }])>
           <div class="md-x-head">
             <button
               type="button"
               class="md-x-toggle"
+              aria-label=move || {
+                let label = aria_label.with_value(|v| v.get());
+                (!label.is_empty()).then_some(label)
+              }
               aria-expanded=move || open.get().to_string()
               aria-controls=controls
               on:click=move |_| {
@@ -80,7 +99,11 @@ pub fn ModernExplanation(#[prop(into)] explanation: Signal<Option<String>>) -> i
             </button>
           </div>
 
-          <div id=panel_id class="md-x-panel" data-open=move || open.get().to_string()>
+          <div
+            id=panel_id
+            class=cn(&["md-x-panel", if inline { "md-x-inline-panel" } else { "" }])
+            data-open=move || open.get().to_string()
+          >
             <div class="md-x-inner">
               {move || {
                 opened_once.get().then(|| {

@@ -30,7 +30,7 @@ impl Verdict {
     }
   }
 
-  const fn slug(self) -> &'static str {
+  pub(crate) const fn slug(self) -> &'static str {
     match self {
       Self::Right => "right",
       Self::Wrong => "wrong",

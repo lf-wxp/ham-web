@@ -69,6 +69,7 @@ pub enum MIcon {
   Network,
   Anchor,
   List,
+  Clipboard,
 }
 
 impl MIcon {
@@ -237,6 +238,7 @@ impl MIcon {
         "M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
       ],
       Self::List => &["M5 7h14", "M5 12h14", "M5 17h10"],
+      Self::Clipboard => &["M9 4h6v3H9z", "M7 5H5v16h14V5h-2", "M9 11h6", "M9 15h5"],
     }
   }
 }

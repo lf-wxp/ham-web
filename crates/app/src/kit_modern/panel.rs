@@ -28,6 +28,9 @@ pub fn ModernPanel(
   /// 页内锚点（求解条的跳转 Chip 用它定位）。
   #[prop(optional, into)]
   id: Option<String>,
+  /// 正文贴边（列表 / 表格自己带内距）：只去掉 `.md-panel-body` 的 14px 内距。
+  #[prop(optional)]
+  flush: bool,
   #[prop(optional, into)] class: String,
   children: Children,
 ) -> impl IntoView {
@@ -44,7 +47,7 @@ pub fn ModernPanel(
             view! { <div class="md-panel-head-actions">{a.run()}</div> }
           })}
       </div>
-      <div class="md-panel-body">{children()}</div>
+      <div class="md-panel-body" data-flush=flush.then_some("true")>{children()}</div>
     </section>
   }
 }
