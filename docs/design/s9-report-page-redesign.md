@@ -1,6 +1,6 @@
 # S9 · 学习报告页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/report` 在 S9 CONSOLE 视觉语言下的重新设计；**已按 §7.1 落入设计板**（`docs/design/s9/src/pages/pg_report.js` 页面级板 + `s9-report-*` 页面专属样式 + `/report` 数据契约覆盖）。**产品页 `crates/app/src/pages/report.rs` 未改**，仍保持旧版。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/report` 在 S9 CONSOLE 视觉语言下的重新设计；**已按 §7.1 落入设计板**（`docs/design/s9/src/pages/pg_report.js` 页面级板 + `s9-report-*` 页面专属样式 + `/report` 数据契约覆盖）。**现代风产品页已按 §7.2 落地**（`crates/app/src/pages/report/`，复用 `kit_modern::ModernReadoutRow` / `ModernScaleMeter` 等通用件），像素风保留旧版式。
 > **功能基线**：`crates/app/src/pages/report.rs` 的现行全部功能——页头、6 项学习读数、通联统计口径下拉、2 项通联读数、导出 PNG、本地数据说明；逐项对照见 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
 > **数据基线**：本地 `study-stats` / `daily-checkin` / `mistake-book` / 收藏（`bookmarks`）/ 成就（`achievements-unlocked`）/ 通联日志；不新增存储 key、后端接口或写操作。
@@ -618,9 +618,9 @@ study-report.png          ← 12px mono，文件名
 
 ---
 
-## 7. 落地映射（设计板已落板 / 产品未执行）
+## 7. 落地映射（设计板与产品页均已落地）
 
-> **设计板已落板**：`pg_report.js` 已从 7 行路由骨架替换为页面级板；`s9-report-*` 已加入 `page-specific.css`；`pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；`/report` 已加入 `S9.ROUTE_DATA_OVERRIDES`；覆盖矩阵已同步。**产品页 `crates/app/src/pages/report.rs` 未改**。
+> **设计板已落板**：`pg_report.js` 已从 7 行路由骨架替换为页面级板；`s9-report-*` 已加入 `page-specific.css`；`pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；`/report` 已加入 `S9.ROUTE_DATA_OVERRIDES`；覆盖矩阵已同步。**产品侧按 §7.2 落地（现代风）**，像素风保留旧版式（`pages/report/pixel.rs`）。
 
 ### 7.1 S9 侧（已落板）
 
@@ -644,27 +644,30 @@ study-report.png          ← 12px mono，文件名
 4. 已加 `S9.ROUTE_DATA_OVERRIDES['/report']`；已更新 `s9-console-page-coverage.md` 的 `/report` 行、计数与对照表。
 5. 已跑：`node --check`（`pg_report.js` / `constants.js` / `core.js` / `reference.js`）、S9 计数检查、桌面与 360 / 390 / 480 移动预览检查、控制台 0 error；未跑全 198 板打印回归。
 
-### 7.2 产品侧（若后续落地，现代风）
+### 7.2 产品侧（现代风 · 已落地）
 
 | 设计元素 | 产品侧对应 | 约束 |
 | --- | --- | --- |
-| 页头 | `PageHeader` / `PageContainer` | 宽度只由版心决定；页面不写 `max-w-*`；不新增 actions |
-| 封面导语 | `P` 文本 + mono 数字 | 不新增页头插槽；`累计至今` / `LOCAL DATA` 是 S9 板标签，产品不新增 |
-| 01 读数 | `kit_modern::ModernReadoutRow`（`band` / `large`；`cols=3`；`narrow_cols=1`） | `ReadoutItem` 的 label / value / unit 分开；给每格挂 `kpi("answered")` 等稳定钩子 |
-| 正确率量条 | `ui::BarMeter`（`BarSize::Sm`，`color = "var(--md-blue)"`，`label` = 正确率） | 无作答时不用量条，只给 `—` + 说明；不新增第二种量条 |
-| 02 口径 | 现有 `StatsScopeSelect` / `ui::SimpleSelect` | 不复制控件；不新增口径选项 |
-| 02 读数 | `ModernReadoutRow`（`cols=2`，`narrow_cols=2`） | 窄屏 <480 可改 1 列；不新增读数组件 |
-| 03 签发 | `kit::card_class()` 或 `SectionCard` + 三行 `dl` + `ui::Button` | 按钮是 `Button`（accent / 40px）；导出回调原样搬入 |
-| 03 说明 | `P` / `dl` + 现有 `t("learning.the-report-is-generated")` | 不新增卡片预览 / 弹层 |
+| 页头 | `kit_modern::ModernPageHead`（眉标 `learning.report-kicker`） | 宽度只由 `.md-page` / `--md-page-max` 决定；不新增 actions；`累计至今` / `LOCAL DATA` 是 S9 板标签，产品不新增 |
+| 封面导语 | `md-report-lead` 段落 + 等宽 `<b>` 数字 | 父句用 `tf_parts` 切开，五段子句各带一个数量词条；不新增页头插槽 |
+| 01 读数 | `kit_modern::ModernReadoutRow`（`band`；`cols=3`；`narrow_cols=3`；`ReadoutEmphasis::Primary` / `Secondary`） | 两排读数带：主 40px / 次 24px；`ReadoutItem` 的 label / value / unit 分开；每格挂 `kpi("answered")` 等稳定钩子 |
+| 正确率量条 | `kit_modern::ModernScaleMeter`（内部复用 `ui::BarMeter`：6px、蓝填充；整条 `aria-hidden`） | 数值与名称由读数格的文字承担，量条只是图形通道（不挂同名 `role="meter"`，免得读屏念两遍）；无作答时空轨道 + `—` + 说明；挂在读数格的 `extra` 插槽 |
+| 02 口径 | 现有 `StatsScopeSelect` / `ui::SimpleSelect` + `has_scope_choices()` / `stats_scope_active_name()` | 不复制控件；单台站 / 单操作员时显示只读当前范围（台站名是自由文本，长名字要换行，不能撑破面板头） |
+| 02 读数 | `ModernReadoutRow`（`cols=2`，`narrow_cols=2`） | `<640` 收一列；两行的内距与首行一致；不新增读数组件 |
+| 03 签发 | `kit_modern::ModernPanel` + 三行 `dl` + `ui::Button` | 按钮是 `Button`（accent / 40px）；导出回调原样搬入 |
+| 03 说明 | `P` / `dl` + 现有 `t("learning.the-report-is-generated")` | 不新增卡片预览 / 弹层；空态只在导语与 02 脚注各写一次，这里不重复 |
 | 页面签名 | `PageSignature::Board` | 不新增签名 / 不新增 `interaction.css` 分支 |
-| 数据读取 | `study::stats_shared()`（只读 `.total`）/ `load_book()` / `store::bookmark_count()` / `achievements::unlocked_count()` / `scoped_log_entries()` | 一次读取；`load_book` 只读 `.len()`；不包 `Deferred`（本页没有重块） |
-| 文案 | `t()` / `tf()` / `tp()` | 新增词条 zh / en / es 三份；落地后 `cargo make i18n-pack` |
-| 测试 | 新增 `report.spec.ts` + `navigation.spec.ts` / 横向排版 | 按 §5.2 用 `data-report-kpi` 定位；现代风与像素风各一档 |
+| 数据读取 | `study::stats_shared()`（只读 `.total`）/ `daily-checkin` / `load_book()` / `load_bookmarks()` / `achievements::unlocked_count()` / `scoped_log_entries()` | 一次读取，八项读数与导出卡片共用同一个 `ReportData`；不包 `Deferred`（本页没有重块） |
+| 导出卡片 | `share_score::render_report_card(&data, scope)` | 通联两项按范围统计，卡片的时间范围后用 `common.pair` 并上范围名（`累计至今 · POTA`），范围名走 `fill_max` 不溢出卡片 |
+| 文案 | `t()` / `tf()` / `tp_around()` / `tf_parts()` | 新增词条 zh / en / es 三份；`cargo make i18n-pack` |
+| 测试 | `report.spec.ts` / `log_scope.spec.ts` / `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` | 读数用 `data-kpi` 定位；现代风与像素风各一档；长台站名与窄屏对齐各有回归用例 |
 
-- 产品落地只改现代风；像素风保留现有卡片版式，是否同步由产品决策，不默认改。
-- 产品侧 `ModernReadoutRow` 目前不是 `<dl>` 结构；若评审要求定义列表语义，需要在组件内部补语义或页面自建 `<dl>`，会影响其它使用方，另开一项。至少要保证每格有可见标签、数值与单位不拆行。
-- 若需要 `md-report-*` 类名，必须同步 `docs/ui/modern-classes.md`；能复用 `ModernReadoutRow` / `BarMeter` / 现有布局工具类就不要新增。
-- 本页没有弹层、没有第二根吸顶栏、没有写操作，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
+- 产品落地只改现代风；像素风保留现有卡片版式（`pages/report/pixel.rs`）。
+- 导语没有写成一整句五占位词条（`check-i18n` 的「一句话多个可数名词」会红），而是拆成
+  `learning.report-lead`（`{}，{}，{}；{}，{}。`）+ 五段子句；打卡段复用 `learning.weekly-lead-streak`。
+- 03 的 meta 复用 `learning.weekly-share-meta`（`PNG · 本地生成`）；`范围` 行用 `learning.report-range-label`（`时间范围`，避免与 `morse.scope` 的中文释义重复）。
+- `ModernReadoutRow` 目前不是 `<dl>` 结构；每格都有可见标签、数值与单位不拆行，定义列表语义另开一项。
+- 新增 `md-report-*` / `md-scale-meter*` 类名已同步 `docs/ui/modern-classes.md`；读数带的轻重档与 `extra` 插槽是 `ModernReadoutRow` 的通用扩展，周报 / 统计页也能复用。
 
 ### 7.3 新增 / 调整词条
 
@@ -685,9 +688,10 @@ study-report.png          ← 12px mono，文件名
 | `learning.report-card-contents` | 6 项学习读数 + 2 项通联读数 | 6 study readings + 2 log readings | 6 lecturas de estudio + 2 del registro |
 | `learning.report-file` | 文件 | File | Archivo |
 | `learning.report-scope-current` | 通联两项按当前口径（{}）导出。 | Both log readings are exported with the current scope ({}). | Ambas lecturas del registro se exportan con el alcance actual ({}). |
-| `learning.report-zero-export` | 空报告也可以导出，数值会显示为 0。 | An empty report can still be exported; values will show as 0. | Un informe vacío también se puede exportar; los valores aparecerán como 0. |
 
-- 复用现有词条：`learning.study-report`、`learning.local-data-summary-export`、`learning.all-time`、`learning.answered-total`、`learning.accuracy`、`learning.day-streak`、`exam.current-mistakes`、`learning.bookmarks`、`exam.achievement-unlocked`、`learning.qsos`、`log.dxcc-entities`、`learning.export-report-png`、`learning.the-report-is-generated`、`log.stats-scope`、`exam.all`、`log.stats-scope-count`、`log.rendering-failed-please-retry`、`common.questions`、`common.days`。
+- 复用现有词条：`learning.study-report`、`learning.local-data-summary-export`、`learning.all-time`、`learning.answered-total`、`learning.accuracy`、`learning.day-streak`、`exam.current-mistakes`、`learning.bookmarks`、`exam.achievement-unlocked`、`learning.qsos`、`log.dxcc-entities`、`learning.export-report-png`、`learning.the-report-is-generated`、`log.stats-scope`、`exam.all`、`log.stats-scope-count`、`log.rendering-failed-please-retry`、`common.questions`、`common.days`、`common.pair`（导出卡片的时间范围 + 统计范围）。
+
+> **落地实况**：上表是设计建议值；实际词条以 `data/i18n/{zh,en,es}/learning.json` 为准 —— 三章标题带章节号与英文 meta（如 `01 / 学习读数 / STUDY READINGS`），导语拆成 `learning.report-lead` + 五个子句（打卡复用 `learning.weekly-lead-streak`），签发 meta 复用 `learning.weekly-share-meta`，范围行用 `learning.report-range-label`（`时间范围`）。空报告可导出这一句**不进页面**：空态已由导语与 02 脚注各说一次，第三次重复已删掉。
 - 数字与单位分开时优先用现有 `tp()`；不要为「题 / 天」新增重复词条。
 - 落地后跑 `cargo make i18n-pack`；漏跑 en / es 会回退中文。
 
@@ -770,11 +774,11 @@ study-report.png          ← 12px mono，文件名
 
 ### 9.1 现状
 
-- **产品页**：`http://127.0.0.1:3000/report`（3000 端口 trunk 热更新）。本次**未改** `crates/app/src/pages/report.rs`，页面仍是旧版式。
+- **产品页（现代风）**：`http://127.0.0.1:3000/report`（3000 端口 trunk 热更新）。已按 §7.2 落地：`crates/app/src/pages/report.rs`（数据 + 皮肤派发）+ `report/modern/`（封面导语 / 01 / 02 / 03），像素风在 `report/pixel.rs` 保持旧版。
 - **设计板**：`docs/design/s9/src/pages/pg_report.js` 已替换为页面级板；`s9-report-*` 已加入 `docs/design/s9/style/page-specific.css`；`pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；`/report` 已加入 `S9.ROUTE_DATA_OVERRIDES`。
-- **交付物**：本文档、`pg_report.js`、`page-specific.css`、`core.js`、`constants.js`、`reference.js`、覆盖矩阵与 `docs/README.md` 索引；产品页、i18n 词条与产品测试未改。
+- **交付物**：本文档、`pg_report.js`、`page-specific.css`、`core.js`、`constants.js`、`reference.js`、覆盖矩阵与 `docs/README.md` 索引；产品侧新增 `pages/report/`、`kit_modern::ModernScaleMeter`、`ModernReadoutRow` 的 `emphasis` / `extra` 扩展、`22-report.css` 与三语词条；`LogDerived` 补 `live` / `operators` 两份 store 级派生（统计范围名与下拉选项共用）。
 - **自检**：`node --check` 通过；S9 计数为 47 页面级 + 139 骨架 + 12 规格 = 198；桌面与 360 / 390 / 480 移动预览无页面横向溢出（数据契约表在面板内横向滚动）；控制台 0 error。
-- **实测**：1440×900 下六张学习卡 371×83、两张通联卡 562×83、导出卡 120 高；390×844 下六张卡 165×83、整页 929 高。以上只用于诊断，不是新页面的验收值。
+- **实测**：现代风 1440×900 下 01 面板约 281 高、02/03 约 268 高；390×844 下 01 是六行账本、02 两项收两行。`cargo make check-structure` / `check-ui` / `i18n-check`、`e2e/tests/report.spec.ts`（9 条，两套皮肤 + 长台站名 + 窄屏对齐）与 `mobile_overflow` / `i18n_layout`（`/report`，两套皮肤 × 三语）均通过。
 
 ### 9.2 查看方式
 

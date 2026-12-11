@@ -13,7 +13,7 @@ use std::sync::Arc;
 use ham_web_core::award_apply::{ApplyRow, dxcc_record_sheet};
 use ham_web_core::award_progress::AwardProgress;
 use ham_web_core::log_health::{HealthContext, HealthReport, IssueKind, check};
-use ham_web_core::log_stats::{LogOverview, StatsScope, overview, scoped_entries};
+use ham_web_core::log_stats::{LogOverview, StatsScope, operators, overview, scoped_entries};
 use leptos::prelude::*;
 
 use super::{LogEntry, Logbook, StationBook};
@@ -36,20 +36,32 @@ pub(super) fn now_utc_minutes() -> i64 {
 /// 按统计口径过滤后的通联（跟随日志、台站档案与口径变化）。
 ///
 /// 上层统计都吃 `&[LogEntry]`，这里克隆一份子集交给它们，见 [`scoped_entries`]。
+/// 页面要显示这些结果时必须传共享口径（[`scoped_log_entries`](super::scoped_log_entries)
+/// 认得它，直接给 store 上缓存的那一份）；其余口径走这里现算。
 pub(super) fn build_scoped(
   logbook: RwSignal<Logbook>,
   station: RwSignal<StationBook>,
   scope: RwSignal<String>,
 ) -> Memo<Vec<LogEntry>> {
+  let live = build_live(logbook, station, scope);
+  Memo::new(move |_| {
+    let resolved = live.get();
+    logbook.with(|lb| station.with(|b| scoped_entries(&lb.entries, b, &resolved)))
+  })
+}
+
+/// 由口径短串还原并剔除失效片段（台站被删 / 操作员不存在时按「全都看」）。
+///
+/// 共享口径那一份挂在 [`LogDerived::live`] 上，[`build_scoped`] 给「自定义口径」现算一份；
+/// 页面要显示「当前范围」名时直接读共享的那份，不必再扫一遍 `operators()`。
+pub(super) fn build_live(
+  logbook: RwSignal<Logbook>,
+  station: RwSignal<StationBook>,
+  scope: RwSignal<String>,
+) -> Memo<StatsScope> {
   Memo::new(move |_| {
     let raw = StatsScope::from_key(&scope.get());
-    logbook.with(|lb| {
-      station.with(|b| {
-        // 持久化的口径可能指向已删的台站 / 已不存在的操作员，先剔掉失效片段（见 `live`）。
-        let parsed = raw.live(&lb.entries, b);
-        scoped_entries(&lb.entries, b, &parsed)
-      })
-    })
+    logbook.with(|lb| station.with(|b| raw.live(&lb.entries, b)))
   })
 }
 
@@ -64,6 +76,13 @@ pub struct LogDerived {
   /// 统计口径（短串，见 `StatsScope::key`）：全站统计页共用这一个信号，
   /// 在一处选了台站 / 操作员，别处照样按它算。
   pub scope: RwSignal<String>,
+  /// 剔除失效片段后的口径（台站被删 / 操作员不存在时按「全都看」）。
+  ///
+  /// [`Self::scoped`] 与页面的「当前范围」名都从这一份来：`operators()` 全表扫描
+  /// 只在这里做一次，不再让每个调用点各算一遍。
+  pub live: Memo<StatsScope>,
+  /// 日志里出现过的操作员（统计范围下拉的选项与「有没有得选」的判据）。
+  pub operators: Memo<Arc<Vec<String>>>,
   /// 按口径过滤后的通联。
   pub scoped: Memo<Vec<LogEntry>>,
   /// 整本日志的展示次序（日期、时间、编号倒序），只存下标。
@@ -88,7 +107,15 @@ pub struct LogDerived {
 impl LogDerived {
   pub(super) fn new(logbook: RwSignal<Logbook>, station: RwSignal<StationBook>) -> Self {
     let scope = RwSignal::new(crate::util::storage::get(SCOPE_KEY).unwrap_or_default());
-    let scoped = build_scoped(logbook, station, scope);
+    // 口径解析只做一次：`live()` 内部要扫整本日志取操作员集合，之前 `scoped` 与页面的
+    // 「当前范围」名各扫一遍（报告页一次切范围 4 遍），现在都读这一份。
+    let live = build_live(logbook, station, scope);
+    let scoped = Memo::new(move |_| {
+      let resolved = live.get();
+      logbook.with(|lb| station.with(|b| scoped_entries(&lb.entries, b, &resolved)))
+    });
+    let operators =
+      Memo::new(move |_| Arc::new(logbook.with(|lb| station.with(|b| operators(&lb.entries, b)))));
     let health_epoch = RwSignal::new(0u32);
     let health = Memo::new(move |_| {
       health_epoch.track();
@@ -104,6 +131,8 @@ impl LogDerived {
     });
     Self {
       scope,
+      live,
+      operators,
       scoped,
       // 展示次序只取决于日志内容：日期、时间、编号倒序。两套皮肤的列表共用。
       order: Memo::new(move |_| {

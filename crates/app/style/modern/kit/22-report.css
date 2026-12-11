@@ -1,0 +1,302 @@
+/* ============================================================
+   学习报告 /report（现代风 · LEARNING DOSSIER）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/s9/src/pages/pg_report.js` 与
+   `docs/design/s9/style/page-specific.css` 的「学习报告」段。
+
+   版式：页头 → 封面导语 → 01 学习读数（3 主 + 3 次）→ 7/5 双栏
+   （02 通联统计 / 03 签发）。01 内部只用 1px 分隔线，不再给每格描边；
+   02 / 03 右栏拉伸同高，导出按钮沉底。
+   颜色只取 token：数据蓝 / 灰，整页唯一实心橙是导出按钮。
+   ============================================================ */
+
+@layer components {
+  .md-report {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+  }
+
+  /* ---------- 封面导语 ---------- */
+
+  .md-report-masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* 设计板的导语是 14px（比界面正文小一档、比 12px 注大两档），数字单走等宽加粗。 */
+  .md-report-lead {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .md-report-lead b {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-report-lead-empty,
+  .md-report-lead-scope {
+    margin: 6px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 学习读数 ---------- */
+
+  /* 面板正文贴边（`flush`）：读数格自己带 14px 内距，分隔线才能从面板一条拉到另一条。 */
+  .md-report-study-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 读数带默认上下各一条线：章头已经有一条，第一条带不要再叠一层；两条带之间只留一条。 */
+  .md-report-study .md-readout-row[data-band="true"] {
+    border-block: 0;
+  }
+
+  .md-report-study .md-readout-row[data-band="true"] + .md-readout-row[data-band="true"] {
+    border-block-start: 1px solid var(--md-border);
+  }
+
+  .md-report-study-note {
+    margin: 0;
+    padding: 10px 14px 12px;
+    border-block-start: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-report-meter-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  /* <720：读数带在 `narrow_cols` 列下保留竖线（通用带只在 <720 抹掉内距与竖线，
+     报告的三格在 640–720 仍是三列，不能变成一摞没有分隔的读数）。 */
+  @media (width < 720px) {
+    .md-report-study
+      .md-readout-row[data-band="true"]
+      > .md-readout-row-cell
+      + .md-readout-row-cell {
+      border-inline-start: 1px solid var(--md-border);
+    }
+  }
+
+  /* <640：三格收成六行账本（标签左、数值右；正确率整格纵向排，量条独占一行）。 */
+  @media (width < 640px) {
+    .md-report-study .md-readout-row[data-band="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-report-study .md-readout-row[data-band="true"] > .md-readout-row-cell {
+      flex-flow: row wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+
+    .md-report-study
+      .md-readout-row[data-band="true"]
+      > .md-readout-row-cell
+      + .md-readout-row-cell {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--md-border);
+    }
+
+    .md-report-study
+      .md-readout-row[data-band="true"]
+      > .md-readout-row-cell[data-kpi="accuracy"] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .md-report-study [data-kpi="accuracy"] .md-scale-meter {
+      margin-top: 8px;
+    }
+  }
+
+  /* ---------- 02 / 03 双栏 ---------- */
+
+  /* 7fr / 5fr 主辅双栏：≥900 并排，窄屏按阅读顺序 02 → 03 单列。 */
+  .md-report-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--md-space-3-5);
+    align-items: stretch;
+  }
+
+  .md-report-col {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  /* 两栏同高：面板本体与正文一起拉伸，导出按钮靠 `margin-top: auto` 沉底。 */
+  .md-report-col > .md-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-report-col > .md-panel > .md-panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /* 只有一只台站 / 一个操作员时的只读范围：与下拉同一行高，不造禁用控件。
+     范围名是台站档案里的自由文本（可能很长）：标签与值允许换行、值可在任意位置断行，
+     否则会把 `.md-panel-head-actions`（`flex-shrink: 0`）撑出面板，整页横向滚动。 */
+  .md-report-log .md-panel-head-actions {
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .md-report-scope-readonly {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-report-scope-value {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .md-report-log-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-report-log .md-readout-row[data-band="true"] {
+    border-block: 0;
+  }
+
+  .md-report-note {
+    /* 读数比面板矮时（例如两项读数只有一行）把脚注压到面板底部。 */
+    margin-top: auto;
+    padding: 10px 14px 12px;
+    border-block-start: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-report-note p {
+    margin: 0;
+  }
+
+  .md-report-note .md-report-note-extra {
+    margin-top: 4px;
+  }
+
+  /* `narrow_cols=2` 的读数带在 <640 收成一列（设计板：<640 两项收两行）。 */
+  @media (width < 640px) {
+    .md-report-log .md-readout-row[data-band="true"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 1 列时偶数格不再是「右列」，而是第二行：内距要与首行一致（首行的 14px 来自
+       `emphasis` 的 `padding`），只去掉竖线与右内距之外的差别，否则第二行会左移 14px。 */
+    .md-report-log
+      .md-readout-row[data-band="true"]
+      > .md-readout-row-cell:nth-child(even) {
+      padding-inline-start: var(--md-space-3-5);
+      border-inline-start: 0;
+    }
+
+    .md-report-log
+      .md-readout-row[data-band="true"]
+      > .md-readout-row-cell
+      + .md-readout-row-cell {
+      border-block-start: 1px solid var(--md-border);
+    }
+  }
+
+  /* ---------- 03 签发 ---------- */
+
+  .md-report-issue-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-report-spec {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .md-report-spec > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+    padding: 8px 0;
+    border-block-end: 1px solid var(--md-border);
+  }
+
+  .md-report-spec dt {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-report-spec dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .md-report-spec .md-report-file {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+  }
+
+  .md-report-issue-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    margin-top: auto;
+  }
+
+  .md-report-export {
+    width: 100%;
+  }
+
+  .md-report-issue-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  @media (width < 900px) {
+    .md-report-lower {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

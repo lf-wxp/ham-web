@@ -116,7 +116,7 @@
 | [`design/s9-daily-challenge-page-redesign.md`](design/s9-daily-challenge-page-redesign.md) | **每日挑战页重设计方案**：S9 四拍控制台（今日简报 / 答题控制台 / 结算 / 复盘）、题库筛选与 10 题列表、会话条与答题卡、全部功能模块的呈现 / 状态 / 数据边界、与旧页面差异；已并入 `s9-console-design.html#/pg_daily_challenge` 页面板；现代风产品页已按方案落地（`pages/daily_challenge/modern/`） | 查每日挑战的四拍版式 / 改现代风每日挑战 |
 | [`design/s9-mistake-topics-page-redesign.md`](design/s9-mistake-topics-page-redesign.md) | **易错知识点页重设计方案**：S9 归因图谱台（总览 / 域图谱 / 知识点热度格）、热力三层编码与双刻度说明、全部现有功能的呈现 / 状态 / 数据边界、与旧页面差异；已落成 S9 页面板 `pg_mistake_topics`，现代风产品页已落地（像素风保留原布局，见 §10） | 评审 `/mistake-topics` 重设计 / 按方案落地 |
 | [`design/s9-weekly-page-redesign.md`](design/s9-weekly-page-redesign.md) | **学习周报页重设计方案**：S9 周报值机台（7 天读数带 / 14 天双段趋势 / 累计薄弱分类 / 模拟考复盘 / 分享面板）、六种口径的呈现与状态、视觉取值、数据契约、与旧页面差异及 e2e 影响；**已落成 S9 页面板 `pg_weekly`，现代风产品页已落地，像素风保留旧版式** | 评审 `/weekly` 重设计 / 按方案落地 |
-| [`design/s9-report-page-redesign.md`](design/s9-report-page-redesign.md) | **学习报告页重设计方案**：S9 学习总账（封面 / 01 学习读数 / 02 通联统计 / 03 签发）、统计口径与零值状态、视觉取值、数据契约、与旧页面差异；**已落成 S9 页面板 `pg_report`，产品页未改** | 评审 `/report` 重设计 / 按方案落地 |
+| [`design/s9-report-page-redesign.md`](design/s9-report-page-redesign.md) | **学习报告页重设计方案**：S9 学习总账（封面 / 01 学习读数 / 02 通联统计 / 03 签发）、统计口径与零值状态、视觉取值、数据契约、与旧页面差异；**已落成 S9 页面板 `pg_report`，现代风产品页已落地，像素风保留旧版式** | 评审 `/report` 重设计 / 按方案落地 |
 
 另有：[`ROADMAP.md`](../ROADMAP.md)（还没做的、刻意不做的、新增内容必须过的门禁）、[`images/`](images/)（README 截图）。
 

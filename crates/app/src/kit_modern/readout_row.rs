@@ -9,6 +9,9 @@
 //!
 //! 列数由 `cols` / `narrow_cols` 决定（内联成 CSS 变量）：求解条的 6 格在 <720 变 3 格，
 //! 面板的 2 格保持 2 格；不按档位各写一条类名。
+//!
+//! 读数带（`band`）另有轻重档 `emphasis`（主 40px / 次 24px）与每格的 `extra` 插槽
+//! （正确率量条、空态说明）—— 报告页的「3 主 + 3 次」就是两排带 + 两种档位。
 
 use leptos::prelude::*;
 
@@ -36,6 +39,29 @@ impl ReadoutCellTone {
   }
 }
 
+/// 读数带里一格的轻重档：报告 / 看板的主读数 40px，主读数之后的存量读数 24px；
+/// 不传时沿用读数行的默认字号。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ReadoutEmphasis {
+  #[default]
+  Default,
+  /// 主读数：报告 / 看板第一眼里要读到的三个数（40px 等宽）。
+  Primary,
+  /// 次读数：主读数之后的存量读数（24px 等宽）。
+  Secondary,
+}
+
+impl ReadoutEmphasis {
+  /// `data-emphasis` 的取值；默认档不输出属性（CSS 只认 `primary` / `secondary`）。
+  const fn attr(self) -> Option<&'static str> {
+    match self {
+      Self::Default => None,
+      Self::Primary => Some("primary"),
+      Self::Secondary => Some("secondary"),
+    }
+  }
+}
+
 /// 一格读数。
 #[derive(Clone)]
 pub struct ReadoutItem {
@@ -48,6 +74,10 @@ pub struct ReadoutItem {
   pub tone: ReadoutCellTone,
   /// 稳定钩子（`data-kpi`）：e2e 按读数定位，不依赖标签文案或父节点文本。
   pub kpi: Option<String>,
+  /// 数值下方的附加内容（量条 / 刻度 / 一句空态说明）：正确率这类
+  /// 「文字是主通道、图形是辅助」的读数把图形放这里，与数值同格。
+  /// `ViewFn` 每次渲染执行一次，不是缓存：要跟随数据变化的内容在里面自己读信号。
+  pub extra: Option<ViewFn>,
 }
 
 impl ReadoutItem {
@@ -64,6 +94,7 @@ impl ReadoutItem {
       peak: false,
       tone: ReadoutCellTone::Normal,
       kpi: None,
+      extra: None,
     }
   }
 
@@ -71,6 +102,13 @@ impl ReadoutItem {
   #[must_use]
   pub fn kpi(mut self, key: &str) -> Self {
     self.kpi = Some(key.to_owned());
+    self
+  }
+
+  /// 数值下方补一段附加内容（量条 / 刻度 / 空态说明）。
+  #[must_use]
+  pub fn extra(mut self, extra: ViewFn) -> Self {
+    self.extra = Some(extra);
     self
   }
 
@@ -120,6 +158,10 @@ pub fn ModernReadoutRow(
   /// 窄屏时最后一格跨满整行：`narrow_cols = 2` 的 5 格读数带排成 2 + 2 + 1。
   #[prop(optional)]
   span_last: bool,
+  /// 读数带的轻重档：`Primary` 40px（报告主读数）、`Secondary` 24px（存量读数）。
+  /// 只在 `band` 下生效；其它形态保持各自既有字号。
+  #[prop(optional)]
+  emphasis: ReadoutEmphasis,
 ) -> impl IntoView {
   let cols = cols.unwrap_or(2).max(1);
   let narrow = narrow_cols.unwrap_or(cols).max(1);
@@ -130,6 +172,7 @@ pub fn ModernReadoutRow(
       data-dense=dense.to_string()
       data-large=large.then_some("true")
       data-band=band.then_some("true")
+      data-emphasis=emphasis.attr()
       data-span-last=span_last.then_some("true")
       data-cols=cols.to_string()
       data-narrow-cols=narrow.to_string()
@@ -146,6 +189,7 @@ pub fn ModernReadoutRow(
             peak,
             tone,
             kpi,
+            extra,
           } = item;
           view! {
             <div
@@ -161,6 +205,7 @@ pub fn ModernReadoutRow(
                 </span>
                 <i class="md-readout-row-unit">{move || unit.get()}</i>
               </span>
+              {extra.map(|extra| view! { <div class="md-readout-row-extra">{extra.run()}</div> })}
             </div>
           }
         })

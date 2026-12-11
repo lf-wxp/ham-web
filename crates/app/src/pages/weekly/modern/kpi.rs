@@ -10,15 +10,7 @@ use leptos::prelude::*;
 use crate::i18n::{t, tf_around, tf_parts, tp_around};
 use crate::kit_modern::{ModernPanel, ModernReadoutRow, ReadoutItem};
 use crate::ui::TextValue;
-use crate::ui::intl::decimal;
-
-/// 从「{} 题 / {} 天」这类词条的复数变体里取出单位（去掉前导空格）。
-fn counted_unit(key: &'static str, count: u32) -> TextValue {
-  TextValue::from(Signal::derive(move || {
-    let (_, after) = tp_around(key, count);
-    after.trim().to_owned()
-  }))
-}
+use crate::ui::intl::{counted_unit, decimal};
 
 /// 近 7 天读数带。
 #[component]

@@ -36,7 +36,9 @@ pub use contest_log::ContestLogPage;
 pub use derived::LogDerived;
 pub use grid_map::GridMap;
 pub use log_page::LogPage;
-pub use stats_scope_select::{StatsScopeSelect, scoped_log_entries, use_stats_scope};
+pub use stats_scope_select::{
+  StatsScopeSelect, has_scope_choices, scoped_log_entries, stats_scope_active_name, use_stats_scope,
+};
 
 use ham_web_core::adif::AdifRecord;
 pub use ham_web_core::logbook::{LogEntry, Logbook, StationInfo};

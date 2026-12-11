@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **1075** 个类，分 187 组。
+共 **1101** 个类，分 189 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -147,7 +147,9 @@
 | `md-shortcut` | `md-shortcut-list`(1) |
 | `md-sheet` | `md-sheet`(11) · `md-sheet-body`(2) · `md-sheet-foot`(1) · `md-sheet-head`(1) · `md-sheet-panel`(6) · `md-sheet-wide`(1) |
 | `md-shell` | `md-shell`(1) |
-| `md-readout` | `md-readout`(1) · `md-readout-chip`(2) · `md-readout-chip-danger`(1) · `md-readout-chip-lg`(2) · `md-readout-chip-value`(1) · `md-readout-chip-warn`(1) · `md-readout-inline`(1) · `md-readout-row`(3) · `md-readout-row-cell`(3) · `md-readout-row-main`(1) · `md-readout-row-unit`(1) · `md-readout-row-value`(2) |
+| `md-readout` | `md-readout`(1) · `md-readout-chip`(2) · `md-readout-chip-danger`(1) · `md-readout-chip-lg`(2) · `md-readout-chip-value`(1) · `md-readout-chip-warn`(1) · `md-readout-inline`(1) · `md-readout-row`(3) · `md-readout-row-cell`(3) · `md-readout-row-extra`(1) · `md-readout-row-main`(1) · `md-readout-row-unit`(1) · `md-readout-row-value`(2) |
+| `md-report` | `md-report`(1) · `md-report-col`(2) · `md-report-export`(1) · `md-report-file`(1) · `md-report-issue-actions`(1) · `md-report-issue-body`(1) · `md-report-issue-note`(1) · `md-report-lead`(2) · `md-report-lead-empty`(1) · `md-report-lead-scope`(1) · `md-report-log`(3) · `md-report-log-body`(1) · `md-report-lower`(2) · `md-report-masthead`(1) · `md-report-meter-hint`(1) · `md-report-note`(2) · `md-report-note-extra`(1) · `md-report-scope-readonly`(1) · `md-report-scope-value`(1) · `md-report-spec`(2) · `md-report-study`(5) · `md-report-study-body`(1) · `md-report-study-note`(1) |
+| `md-scale` | `md-scale-meter`(2) · `md-scale-meter-scale`(1) |
 | `md-rig` | `md-knob`(1) · `md-knob-core`(1) · `md-knob-pointer`(1) · `md-knob-ticks`(2) · `md-rig-actions`(1) · `md-rig-leds`(1) · `md-rig-meter`(1) · `md-rig-slider`(1) · `md-rig-title`(1) · `md-rig-tuner`(1) · `md-rig-tuner-meta`(1) · `md-rig-tuner-row`(1) |
 | `md-rule` | `md-rule`(1) |
 | `md-data-readout` | `md-data-readout`(1) · `md-data-readout-value`(1) |

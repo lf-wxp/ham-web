@@ -840,3 +840,94 @@
     }
   }
 }
+
+/* ============================================================
+   带刻度的 0–100 量条（`ModernScaleMeter`）与读数带的轻重档
+   ------------------------------------------------------------
+   正确率这类比率读数：轨道与填充复用 `ui::BarMeter`（6px、蓝），
+   下面补一条 0 / 50% / 100% 刻度；刻度是图形辅助，读屏的读数由百分比文字承担。
+   读数带的 `emphasis` 是报告页「3 主 + 3 次」的两档字号（40 / 24），
+   只作用于 `band`；取值来自设计板 `pg_report` 的读数尺。
+   40 / 36 / 34 / 30（主）与 24 / 22 / 20（次）是读数尺的专用字号，`--md-text-*` 阶梯里没有
+   对应档，所以写字面值；它们只在 `data-emphasis` 下出现，不要拿去当通用字号。
+   刻度那行写 10px 而不取 `--md-text-3xs` 是刻意的：`3xs` 在中文界面会抬到 12px，
+   而这里只有 `0 / 50% / 100%` 三个数字，跟着设计板的 10px 走、不随语言跳字号。
+   ============================================================ */
+@layer components {
+  .md-scale-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  /* 设计板的轨道是 1px 圆角；现代风的圆角阶梯没有 1px 档，取最小档（4px）。 */
+  .md-scale-meter .md-bar-track {
+    border-radius: var(--md-r-xs);
+  }
+
+  .md-scale-meter-scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .md-readout-row-extra {
+    min-width: 0;
+  }
+
+  .md-readout-row[data-band="true"][data-emphasis="primary"] > .md-readout-row-cell {
+    padding: 16px 14px 14px;
+  }
+
+  .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
+    font-size: 40px;
+    letter-spacing: -0.04em;
+  }
+
+  .md-readout-row[data-band="true"][data-emphasis="secondary"] > .md-readout-row-cell {
+    padding: 14px;
+  }
+
+  .md-readout-row[data-band="true"][data-emphasis="secondary"] .md-readout-row-value {
+    font-size: 24px;
+  }
+
+  @media (width < 1024px) {
+    .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
+      font-size: 36px;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-readout-row[data-band="true"][data-emphasis="primary"] > .md-readout-row-cell {
+      padding: 12px 14px;
+    }
+
+    .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
+      font-size: 34px;
+    }
+
+    .md-readout-row[data-band="true"][data-emphasis="secondary"] > .md-readout-row-cell {
+      padding: 10px 14px;
+    }
+
+    .md-readout-row[data-band="true"][data-emphasis="secondary"] .md-readout-row-value {
+      font-size: 22px;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
+      font-size: 30px;
+    }
+
+    .md-readout-row[data-band="true"][data-emphasis="secondary"] .md-readout-row-value {
+      font-size: 20px;
+    }
+  }
+}

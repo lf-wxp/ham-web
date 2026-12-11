@@ -586,7 +586,8 @@ pub fn collect_plural_call_sites(root: &Path) -> Result<HashSet<String>> {
   for entry in walk(&root.join("crates/app/src"))? {
     let src = read_source(&entry)?;
     for (_, kind, key) in scan_calls(&src) {
-      if kind == "tp" {
+      // `tp_around` 同样按数量取词形（只是把数字夹在前后缀之间排版），也是「要换词形」的证据。
+      if matches!(kind, "tp" | "tp_around") {
         out.insert(zh.resolve(&key));
       }
     }
@@ -902,6 +903,12 @@ fn scan_calls(src: &str) -> Vec<(usize, &'static str, String)> {
       Some("set_title_with_args")
     } else if bytes[i..].starts_with(b"set_title(") {
       Some("set_title")
+    } else if bytes[i..].starts_with(b"tp_around(") {
+      // `tp_around` / `tf_around` 把一条词条按 `{}` 切成前后缀，数字由页面自己排版
+      //（等宽加粗等）；key 仍是首个字面量实参，必须认，否则词条会被判成没人用的复数变体。
+      Some("tp_around")
+    } else if bytes[i..].starts_with(b"tf_around(") {
+      Some("tf_around")
     } else if bytes[i..].starts_with(b"tf(") {
       Some("tf")
     } else if bytes[i..].starts_with(b"tp(") {
@@ -2318,6 +2325,20 @@ mod tests {
     let mut kinds: Vec<&str> = scan_calls(src).into_iter().map(|(_, k, _)| k).collect();
     kinds.sort();
     assert_eq!(kinds, vec!["set_title", "tf", "tp"]);
+  }
+
+  /// `tp_around` / `tf_around` 的 key 也要认：它们是页面自己排版数字的复数 / 前后缀词条。
+  #[test]
+  fn scan_calls_recognizes_tp_around_and_tf_around() {
+    let src = r#"let (a, b) = tp_around("x.one", n); let (c, d) = tf_around("x.two"); tp("x.three", n, &[]);"#;
+    let calls = scan_calls(src);
+    let mut kinds: Vec<&str> = calls.iter().map(|(_, k, _)| *k).collect();
+    kinds.sort();
+    assert_eq!(kinds, vec!["tf_around", "tp", "tp_around"]);
+    // 偏移 + 名字长度正好落在 `(` 上：`cjk_args` 靠它切实参区间。
+    for (offset, kind, _) in &calls {
+      assert_eq!(src.as_bytes()[offset + kind.len()], b'(');
+    }
   }
 
   /// `set_title_with_args("radio.print", &[…])` 同样存语义 key，也必须认；

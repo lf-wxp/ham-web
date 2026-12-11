@@ -55,6 +55,7 @@
      kit/19-atlas.css         易错知识点（总览读数 / 域块 / 热力格网）
      kit/20-trend.css         按天双段趋势柱与图例（通用）
      kit/21-weekly.css        学习周报（读数带 / 8-4 双栏 / 模拟考 / 分享）
+     kit/22-report.css        学习报告（封面导语 / 六格读数 / 7-5 双栏 / 签发）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -81,3 +82,4 @@
 @import "./kit/19-atlas.css";
 @import "./kit/20-trend.css";
 @import "./kit/21-weekly.css";
+@import "./kit/22-report.css";

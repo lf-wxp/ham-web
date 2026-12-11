@@ -454,6 +454,13 @@ pub async fn share_image(data_url: &str, filename: &str, title: &str) -> Result<
   Ok(())
 }
 
+/// 报告卡片上的学习读数个数（作答 / 正确率 / 打卡 / 错题 / 收藏 / 成就）。
+///
+/// 卡片的数组类型与页面「卡片内容」一行的数字都取这一个常量，增减读数时编译器会逼着两边一起改。
+pub const STUDY_READING_COUNT: usize = 6;
+/// 报告卡片上的通联读数个数（通联条数 / DXCC 实体）。
+pub const LOG_READING_COUNT: usize = 2;
+
 /// 学习报告数据（用于生成年度 / 阶段报告卡片）。
 #[derive(Clone, Copy, PartialEq)]
 pub struct ReportData {
@@ -469,8 +476,35 @@ pub struct ReportData {
   pub range: &'static str,
 }
 
+impl ReportData {
+  /// 八项读数全是 0（新用户 / 清空数据后）：页面据此补「还没有记录」的说明。
+  pub const fn is_empty(&self) -> bool {
+    self.answered == 0
+      && self.streak == 0
+      && self.mistakes == 0
+      && self.bookmarks == 0
+      && self.achievements == 0
+      && self.log_count == 0
+      && self.dxcc_count == 0
+  }
+}
+
+/// 卡片上的时间范围行：范围不是「全部」时把范围名并进去（`累计至今 · POTA`）。
+///
+/// 通联两项按范围统计，卡片就要写明范围 —— 否则范围 ≠ 全部的卡片会被读成「全部」。
+/// 拼接符走 `common.pair`，语序与间隔号由译文决定。
+fn range_line(d: &ReportData, scope: Option<&str>) -> String {
+  match scope {
+    Some(name) => tf("common.pair", &[&t(d.range), name]),
+    None => t(d.range),
+  }
+}
+
 /// 生成学习报告卡片，返回 PNG data URL。
-pub fn render_report_card(d: &ReportData) -> Result<String, String> {
+///
+/// `scope` 是当前统计范围的展示名（「全部」时不传）：通联两项按它统计，卡片上就要写明。
+/// 范围名是自由文本（台站档案名），走 [`fill_max`] 横向压缩而不是溢出卡片。
+pub fn render_report_card(d: &ReportData, scope: Option<&str>) -> Result<String, String> {
   let canvas: HtmlCanvasElement = document()
     .create_element("canvas")
     .map_err(|e| js_error_message(&e))?
@@ -491,16 +525,17 @@ pub fn render_report_card(d: &ReportData) -> Result<String, String> {
 
   ctx.set_text_align("center");
 
-  // 标题与时间范围。
+  // 标题与时间范围（有统计范围时并在同一行：`累计至今 · POTA`）。
   ctx.set_fill_style_str("#18181b");
   ctx.set_font("bold 36px sans-serif");
   fill(&ctx, &t("learning.study-report"), 300.0, 76.0)?;
+  let range = range_line(d, scope);
   ctx.set_fill_style_str("#a1a1aa");
   ctx.set_font("16px sans-serif");
-  fill(&ctx, &t(d.range), 300.0, 112.0)?;
+  fill_max(&ctx, &range, 300.0, 112.0, 480.0)?;
 
   // 学习统计（2 列 × 3 行）。
-  let stats: [(String, String); 6] = [
+  let stats: [(String, String); STUDY_READING_COUNT] = [
     (t("learning.answered-total"), d.answered.to_string()),
     (
       t("learning.accuracy"),
@@ -539,7 +574,7 @@ pub fn render_report_card(d: &ReportData) -> Result<String, String> {
   ctx.set_fill_style_str("#18181b");
   ctx.set_font("bold 22px sans-serif");
   fill(&ctx, &t("shell.logbook"), 300.0, 540.0)?;
-  let log_stats: [(String, String); 2] = [
+  let log_stats: [(String, String); LOG_READING_COUNT] = [
     (t("learning.qsos"), d.log_count.to_string()),
     (t("log.dxcc-entities"), d.dxcc_count.to_string()),
   ];
@@ -559,4 +594,34 @@ pub fn render_report_card(d: &ReportData) -> Result<String, String> {
   fill(&ctx, "ham.onlyxp.me", 300.0, 764.0)?;
 
   canvas.to_data_url().map_err(|e| js_error_message(&e))
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  /// 卡片的时间范围行：范围不是「全部」时保留时间范围并并上范围名，否则原样。
+  ///
+  /// 渲染本身要 canvas，只能进浏览器验；这一行是纯字符串，单测守住「范围不许被吞掉」。
+  #[test]
+  fn range_line_follows_scope() {
+    let d = ReportData {
+      answered: 0,
+      correct_rate: 0,
+      streak: 0,
+      mistakes: 0,
+      bookmarks: 0,
+      achievements: 0,
+      log_count: 0,
+      dxcc_count: 0,
+      range: "learning.all-time",
+    };
+    let all_time = t("learning.all-time");
+    assert_eq!(range_line(&d, None), all_time);
+
+    let scoped = range_line(&d, Some("POTA"));
+    assert!(scoped.starts_with(&all_time), "{scoped}");
+    assert!(scoped.contains("POTA"), "{scoped}");
+    assert_ne!(scoped, all_time);
+  }
 }

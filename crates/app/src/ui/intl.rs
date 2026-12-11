@@ -177,3 +177,13 @@ pub(super) fn weekday_labels() -> [String; 7] {
   // 2024-01-01 是星期一：借它取「周一…周日」的本地化短名称。
   std::array::from_fn(|i| fmt(2024, 1, i as u32 + 1, &[("weekday", "short")]))
 }
+
+/// 从「{} 题 / {} 天」这类复数词条里取出单位（去掉前导空格）。
+///
+/// 读数格把数值与单位分开排版时用它：单位跟着数量的词形走（英文 1 question / 2 questions），
+/// 页面不自己拼「题 / 天」。词条缺失时返回空串，读数照常显示数字。
+pub(crate) fn counted_unit(key: &'static str, count: u32) -> super::control::TextValue {
+  super::control::TextValue::from(leptos::prelude::Signal::derive(move || {
+    crate::i18n::tp_around(key, count).1.trim().to_owned()
+  }))
+}
