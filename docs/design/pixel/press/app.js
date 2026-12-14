@@ -22,20 +22,74 @@
   const settingsLayer = document.getElementById('settings');
   const paletteQ = document.getElementById('palette-q');
   const paletteResults = document.getElementById('palette-results');
+  const schemeSelect = document.getElementById('scheme');
+  const setScheme = document.getElementById('set-scheme');
   const setGrid = document.getElementById('set-grid');
   const setReduce = document.getElementById('set-reduce');
   const setTheme = document.getElementById('set-theme');
   const setView = document.getElementById('set-view');
+  const pageCssLink = document.getElementById('s9-page-css');
 
   const qp = new URLSearchParams(location.search);
   const embed = qp.get('embed') === '1';
   if (embed) document.body.dataset.embed = '1';
 
+  const SCHEME_LIST = window.HAM_DESIGN_SCHEMES && window.HAM_DESIGN_SCHEMES.length
+    ? window.HAM_DESIGN_SCHEMES
+    : (console.warn('color-schemes.js 未加载或为空：配色方案只剩 classic'), [['classic', '经典像素']]);
+  const SCHEMES = SCHEME_LIST.map(([id, label]) => ({ id, label }));
+  const SCHEME_IDS = SCHEMES.map((item) => item.id);
+  const fillSchemeOptions = (select) => {
+    if (!select) return;
+    select.textContent = '';
+    SCHEMES.forEach(({ id, label }) => {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+  };
+  fillSchemeOptions(schemeSelect);
+  fillSchemeOptions(setScheme);
+
   const state = {
     view: qp.get('view') === 'mobile' ? 'mobile' : 'desktop',
     s9Board: qp.get('board') || '',
+    scheme: SCHEME_IDS.includes(qp.get('scheme')) ? qp.get('scheme') : 'classic',
     grid: true,
     reduce: false,
+  };
+  const isMobilePreview = () => state.view === 'mobile' && !embed;
+  let pixelArtFrame = 0;
+  const schedulePixelArt = () => {
+    if (!P.pixelArt || !board) return;
+    if (pixelArtFrame) return;
+    pixelArtFrame = requestAnimationFrame(() => {
+      pixelArtFrame = 0;
+      // 移动预览态下 #board 被隐藏，尺寸为 0 无法过滤 SVG；等切回桌面时重新调度。
+      if (isMobilePreview()) return;
+      P.pixelArt.apply(board);
+    });
+  };
+  // 画布按「当时」的宽度取样；视口宽度变了（含侧栏开合）要重算，否则只是被 CSS 拉伸、颗粒大小不对。
+  let lastBoardWidth = 0;
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const width = board ? Math.round(board.getBoundingClientRect().width) : 0;
+      if (!width || width === lastBoardWidth) return;
+      lastBoardWidth = width;
+      schedulePixelArt();
+    }, 200);
+  });
+  const applyScheme = (id, options = {}) => {
+    state.scheme = SCHEME_IDS.includes(id) ? id : 'classic';
+    root.dataset.scheme = state.scheme;
+    if (schemeSelect) schemeSelect.value = state.scheme;
+    if (setScheme) setScheme.value = state.scheme;
+    schedulePixelArt();
+    if (options.refreshView !== false && isMobilePreview()) applyView(canonicalPath());
   };
 
   const qTheme = qp.get('theme');
@@ -94,6 +148,20 @@
   const links = [...nav.querySelectorAll('.pr-link')];
   const details = [...nav.querySelectorAll('.pr-group')];
 
+  // 左侧目录跨版位置：编码 / 定位 / 放弃恢复的规则在共享的 docs/design/rail-sync.js（契约见 board-shell.md §4）。
+  const RAIL = window.HAM_DESIGN_RAIL;
+  const railCtx = () => ({
+    container: nav,
+    items: () => links,
+    titleOf: (el) => (el.querySelector('.pr-link-title') || el).textContent,
+  });
+  const railState = () => (RAIL ? RAIL.capture(railCtx()) : '');
+  // 目标条目所在分组被用户折叠时先展开，否则量不到位置。
+  const restoreRail = (value) => {
+    if (RAIL) RAIL.restore({ ...railCtx(), value, reveal: (el) => { const g = el.closest('details'); if (g) g.open = true; } });
+  };
+  const pendingRail = qp.get('rail') || '';
+
   const currentPath = () => {
     // 手敲或外链带来的 hash 可能是非法的百分号序列：decodeURIComponent 会抛 URIError，
     // 启动期抛出就是整块设计板白屏，所以解码失败按「没有 hash」回到首页。
@@ -131,8 +199,73 @@
     document.head.appendChild(script);
   });
 
+  // 逐页嵌入样式：185 个 S9 嵌入页分别加载自己的 page-specific 规则，不再全量加载 4MB S9 CSS。
+  const loadPageCss = (page) => new Promise((resolve) => {
+    if (!pageCssLink) {
+      resolve();
+      return;
+    }
+    const href = page.file && page.file !== 'home' && page.file !== 'spec'
+      ? 'press/s9-pages/' + page.file + '.css'
+      : '';
+    if (!href) {
+      pageCssLink.disabled = true;
+      pageCssLink.removeAttribute('href');
+      pageCssLink.dataset.href = '';
+      resolve();
+      return;
+    }
+    if (pageCssLink.dataset.href === href) {
+      pageCssLink.disabled = false;
+      resolve();
+      return;
+    }
+    const seq = (loadPageCss.seq = (loadPageCss.seq || 0) + 1);
+    const finish = () => {
+      if (seq !== loadPageCss.seq) return;
+      pageCssLink.dataset.href = href;
+      pageCssLink.disabled = false;
+      resolve();
+    };
+    pageCssLink.disabled = false;
+    pageCssLink.onload = finish;
+    pageCssLink.onerror = () => {
+      if (seq !== loadPageCss.seq) return;
+      console.warn('无法加载页面样式：' + href);
+      pageCssLink.dataset.href = '';
+      pageCssLink.removeAttribute('href');
+      resolve();
+    };
+    pageCssLink.href = href;
+  });
+
+  // 嵌入的 S9 页面只做静态视觉展示：阻止链接 / 表单控件响应，并保留可读文本（不使用 inert 以免读屏丢内容）。
+  // 只冻结「会响应操作的东西」；带 tabindex 的可滚动区域不动，否则键盘用户滚不了那块内容。
+  const EMBED_CONTROLS = 'a[href], button, input, select, textarea, [data-act], [contenteditable="true"],'
+    + ' [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"]';
+  const freezeEmbed = (container) => {
+    container.querySelectorAll('.pp-s9-embed').forEach((embedRoot) => {
+      embedRoot.querySelectorAll(EMBED_CONTROLS).forEach((el) => {
+        el.setAttribute('tabindex', '-1');
+        if (el.matches('a[href], button, input, select, textarea')) el.setAttribute('aria-disabled', 'true');
+        if (el.matches('input:not([type="checkbox"]):not([type="radio"]), textarea')) el.readOnly = true;
+      });
+    });
+  };
+  if (!window.__ppEmbedStaticBound) {
+    window.__ppEmbedStaticBound = true;
+    const embedControls = EMBED_CONTROLS.split(',').map((part) => `.pp-s9-embed ${part.trim()}`).join(', ');
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && target.closest(embedControls)) event.preventDefault();
+    });
+  }
+
   const applyChrome = () => {
     const night = root.dataset.theme === 'night';
+    root.dataset.scheme = state.scheme;
+    if (schemeSelect) schemeSelect.value = state.scheme;
+    if (setScheme) setScheme.value = state.scheme;
     root.dataset.grid = state.grid ? '1' : '0';
     root.dataset.reduce = state.reduce ? '1' : '0';
     if (gridBtn) gridBtn.dataset.on = state.grid ? '1' : '0';
@@ -159,13 +292,15 @@
   const toggleTheme = () => {
     root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night';
     applyChrome();
-    if (state.view === 'mobile' && !embed) applyView(canonicalPath());
+    schedulePixelArt();
+    if (isMobilePreview()) applyView(canonicalPath());
   };
 
   const toggleView = () => {
     state.view = state.view === 'mobile' ? 'desktop' : 'mobile';
     applyView(canonicalPath());
     applyChrome();
+    if (state.view === 'desktop') schedulePixelArt();
   };
 
   const closeOverlays = () => {
@@ -225,7 +360,7 @@
     phone.className = 'pr-phone';
     const frame = document.createElement('iframe');
     frame.title = '移动端预览 · ' + path;
-    frame.src = 'pixel-press.html?embed=1&theme=' + theme + '#' + encodeURI(path);
+    frame.src = 'pixel-press.html?embed=1&theme=' + theme + '&scheme=' + encodeURIComponent(state.scheme) + '#' + encodeURI(path);
     phone.appendChild(frame);
     const note = document.createElement('p');
     note.className = 'pr-phone-note';
@@ -234,7 +369,9 @@
     board.appendChild(stage);
   };
 
+  let renderSeq = 0;
   const render = async (path) => {
+    const seq = ++renderSeq;
     if (P.lab && P.lab.destroy) P.lab.destroy();
     const page = findPage(path);
     markActive(page.path);
@@ -247,12 +384,16 @@
     else if (path !== '/') state.s9Board = '';
     board.innerHTML = '<p class="pp-loading">正在装载 ' + page.title + '…</p>';
     try {
-      // 只有手写板（首页 / 设计总版 / K01–K10）带 render；其余结构页由 P.layouts 现场拼装，
-      // 不再为它们各发一个「只注册元数据、从不渲染」的脚本请求。
+      // 清单条目统一 custom: true 并按需装载页面脚本；P.layouts 仅保留给未来新增的 custom:false 路由。
+      const cssReady = loadPageCss(page);
       const source = page.custom ? await loadPage(page) : null;
+      await cssReady;
+      if (seq !== renderSeq) return;
       const html = source && source.render ? source.render() : P.layouts[page.layout](page);
       board.innerHTML = `${P.pageHead(page)}${html}${P.pageFoot()}`;
+      freezeEmbed(board);
       if (source && source.mount) source.mount();
+      schedulePixelArt();
       applyView(page.path);
       if (page.anchor) {
         requestAnimationFrame(() => {
@@ -260,9 +401,11 @@
         });
       }
     } catch (error) {
+      if (seq !== renderSeq) return;
       board.innerHTML = '<div class="pp-panel pp-panel--inner"><div class="pp-inner"><h2 class="pp-title">装载失败</h2><p class="pp-note"></p></div></div>';
       board.querySelector('.pp-note').textContent = error.message;
     }
+    if (seq !== renderSeq) return;
     const main = document.querySelector('.pr-main');
     if (main) main.scrollTop = 0;
     document.body.dataset.rail = 'closed';
@@ -289,6 +432,8 @@
   }
 
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+  if (schemeSelect) schemeSelect.addEventListener('change', () => applyScheme(schemeSelect.value));
+  if (setScheme) setScheme.addEventListener('change', () => applyScheme(setScheme.value));
   if (viewBtn) viewBtn.addEventListener('click', toggleView);
   if (gridBtn) gridBtn.addEventListener('click', () => { state.grid = !state.grid; applyChrome(); });
   if (reduceBtn) reduceBtn.addEventListener('click', () => { state.reduce = !state.reduce; applyChrome(); });
@@ -341,8 +486,11 @@
       const params = new URLSearchParams({
         route: canonicalPath(),
         theme,
+        scheme: state.scheme,
         view: state.view,
       });
+      const rail = railState();
+      if (rail) params.set('rail', rail);
       const current = findPage(currentPath());
       if (state.s9Board && (current.path === '/' || current.master)) params.set('board', state.s9Board);
       location.href = '../modern/s9-console-design.html?' + params.toString();
@@ -363,6 +511,8 @@
   const closeBtn = document.getElementById('close');
   if (closeBtn) closeBtn.addEventListener('click', () => { document.body.dataset.rail = 'closed'; });
 
+  applyScheme(state.scheme, { refreshView: false });
   applyChrome();
   render(currentPath());
+  if (pendingRail && RAIL) RAIL.restoreWhenSettled(nav, () => restoreRail(pendingRail));
 })();

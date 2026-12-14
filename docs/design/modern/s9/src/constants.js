@@ -394,3 +394,9 @@ const dismissToast = (el) => {
 const PK_MOUNTED = '.s9-pk-layer .s9-pk-panel, .s9-mobile-shell > .s9-pk-panel';
 let examTick = null;
 let dailyTick = null;
+
+/* 配色方案：与产品 crates/core/src/color_scheme.rs 同一组 id / 标签；
+   清单唯一来源为 docs/design/color-schemes.js，S9 与 PIXEL PRESS 共用。 */
+S9.SCHEMES = window.HAM_DESIGN_SCHEMES && window.HAM_DESIGN_SCHEMES.length
+  ? window.HAM_DESIGN_SCHEMES
+  : (console.warn('color-schemes.js 未加载或为空：配色方案只剩 classic'), [['classic', '经典像素']]);

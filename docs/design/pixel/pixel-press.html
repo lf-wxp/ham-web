@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIXEL PRESS · 设计版</title>
 <link rel="stylesheet" href="press/press.css">
+<link rel="stylesheet" href="press/s9-embed-base.css">
+<link id="s9-page-css" rel="stylesheet">
+<link rel="stylesheet" href="press/s9-embed-tail.css">
+<link rel="stylesheet" href="press/s9-embed.css">
+<link rel="stylesheet" href="press/schemes.css">
 </head>
 <body data-rail="closed" data-view="desktop">
 <div class="pr-shell">
@@ -24,6 +29,7 @@
       </div>
       <div class="pr-top-end">
         <div class="pr-extras">
+          <select id="scheme" class="pr-select" aria-label="配色方案" title="配色方案"></select>
           <button id="grid" class="pr-tool" type="button" data-on="1" title="显示 / 隐藏 8px 网格纸">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
             GRID
@@ -89,14 +95,18 @@
     </div>
     <div class="pr-drawer-row"><span>8px 网格纸</span><button id="set-grid" class="pr-tool" type="button" aria-pressed="true">ON</button></div>
     <div class="pr-drawer-row"><span>逐帧动效</span><button id="set-reduce" class="pr-tool" type="button" aria-pressed="false">ON</button></div>
+    <div class="pr-drawer-row"><span>配色方案</span><select id="set-scheme" class="pr-select" aria-label="配色方案"></select></div>
     <div class="pr-drawer-row"><span>主题</span><button id="set-theme" class="pr-tool" type="button">DARK</button></div>
     <div class="pr-drawer-row"><span>移动视口</span><button id="set-view" class="pr-tool" type="button" aria-pressed="false">DESKTOP</button></div>
   </div>
 </div>
 
+<script src="../color-schemes.js"></script>
+<script src="../rail-sync.js"></script>
 <script src="press/manifest.js"></script>
 <script src="press/shell.js"></script>
 <script src="press/lab.js"></script>
+<script src="press/pixel-art.js"></script>
 <script src="press/app.js"></script>
 </body>
 </html>

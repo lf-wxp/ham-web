@@ -16,6 +16,8 @@ S9.renderRail = () => {
     if (p.route.startsWith('/')) return pad(products.indexOf(p) + 1);
     return 'K' + pad(kits.indexOf(p) + 1);
   };
+  const railScroll = $('.s9-rail');
+  const keepScroll = railScroll ? railScroll.scrollTop : 0;
   $('#rail-nav').innerHTML = groups.map(g => `
     <div class="s9-group">
       <div class="s9-group-title">${g.name}</div>
@@ -26,6 +28,18 @@ S9.renderRail = () => {
   const directCount = S9.ROUTES.filter(r => r[2] === 'direct').length;
   $('.s9-rail-foot .s9-note').textContent = `${S9.pages.length} 张设计板 · ${signatureCount} 个页面签名 · ${MORE_GROUPS.length - 1} 个功能分组 + ${directCount} 直链 · ${routeBoardCount} 条路由各有页面级板与数据契约`;
   if (S9.applyRailFilter) S9.applyRailFilter();
+  if (railScroll) railScroll.scrollTop = keepScroll;
+};
+
+/* 左侧目录跨版位置：编码 / 定位 / 放弃恢复的规则在共享的 docs/design/rail-sync.js（契约见 board-shell.md §4）。 */
+const railCtx = () => ({
+  container: $('.s9-rail'),
+  items: () => $$('#rail-nav .s9-nav-item'),
+  titleOf: (el) => (el.querySelector('.s9-nav-title') || el).textContent,
+});
+S9.railState = () => (window.HAM_DESIGN_RAIL ? window.HAM_DESIGN_RAIL.capture(railCtx()) : '');
+S9.restoreRail = (value) => {
+  if (window.HAM_DESIGN_RAIL) window.HAM_DESIGN_RAIL.restore({ ...railCtx(), value });
 };
 
 S9.railQuery = '';
@@ -46,9 +60,16 @@ S9.statusText = () => {
   $('#status-freq').textContent = `${s.freq.toFixed(3)} MHz · S${Math.min(s.sValue, 9)}${s.sValue > 9 ? '+20' : ''} · BAND ${s.band}`;
 };
 
+S9.setScheme = (id) => {
+  S9.state.scheme = S9.SCHEMES.some(([sid]) => sid === id) ? id : 'classic';
+  S9.syncChrome();
+};
+
 S9.syncChrome = () => {
   const s = S9.state;
   document.documentElement.dataset.theme = s.theme;
+  document.documentElement.dataset.scheme = s.scheme || 'classic';
+  $$('.s9-scheme-select').forEach(el => { el.value = s.scheme || 'classic'; });
   document.documentElement.dataset.grid = String(s.grid);
   document.documentElement.dataset.reduce = String(s.reduce);
   document.documentElement.dataset.palette = s.palette;

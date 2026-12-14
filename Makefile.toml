@@ -241,6 +241,23 @@ description = "校验像素风生成物：调色板文字色阶与每个配色�
 command = "cargo"
 args = ["run", "-q", "-p", "ham-web-tools", "--", "pixel-check"]
 
+[tasks.press-check]
+description = "校验设计板 PIXEL PRESS 生成物：逐页样式与 S9 源一致、清单 / 页面文件 / 逐页文档 / 配色清单互相对得上（只读；需要 node，不需要构建）"
+# 生成物不同步时在这里红；修法是 `cargo make press-build`（等同 node …/press.mjs build）。
+command = "node"
+args = ["docs/design/pixel/press/tools/press.mjs", "check"]
+
+[tasks.press-parity]
+description = "设计板 PIXEL PRESS 逐页样式回归：同一页面在「整份 S9 样式」与「base → 逐页 → tail 拆分」下逐元素比较计算样式（需要 e2e 的 playwright；默认 185 页 × 夜间 / 经典；参数见 press/tools/parity.mjs 文件头）"
+# 不并入 check：要起浏览器、跑完约 1 分钟。改了 modern/s9/style/ 或 press.mjs 的拆分逻辑后手动跑。
+command = "node"
+args = ["docs/design/pixel/press/tools/parity.mjs"]
+
+[tasks.press-build]
+description = "重新生成设计板 PIXEL PRESS 的逐页样式（s9-embed-base / tail / s9-pages/*.css）：改了 docs/design/modern/s9/style/ 后跑一次"
+command = "node"
+args = ["docs/design/pixel/press/tools/press.mjs", "build"]
+
 # ───────────────────────────── APT 解码器（测试数据） ─────────────────────────────
 
 [tasks.apt-sample]
@@ -1015,7 +1032,7 @@ done
 '''
 
 [tasks.check]
-description = "代码检查：格式检查 + clippy + 单元测试 + 界面文案/知识库译文词典校验 + 解析表校验 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 数据来源戳 / 时效性核对日期（不构建前端）"
+description = "代码检查：格式检查 + clippy + 单元测试 + 界面文案/知识库译文词典校验 + 解析表校验 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 设计板生成物校验 + 数据来源戳 / 时效性核对日期（不构建前端）"
 dependencies = [
   "fmt-check",
   "clippy",
@@ -1031,6 +1048,7 @@ dependencies = [
   # 改了 Worker / 路由 / 任务名却没改 README 时在这里红，别等读者发现
   "readme-check",
   "pixel-check",
+  "press-check",
   # 离线：产物有没有来源戳、依赖摘要是否与现状一致（不联网，可放心进 CI）
   "data-sync-check",
   # 离线：人工转录的外部事实多久没复核了（到期只告警；日期本身坏了才失败）
@@ -1056,7 +1074,7 @@ command = "node"
 args = ["scripts/coverage.mjs"]
 
 [tasks.ci]
-description = "CI：格式检查 + clippy + 测试 + 界面文案/知识库译文校验 + 解析表校验 + e2e 清单对账 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 数据来源戳校验 + 前端构建"
+description = "CI：格式检查 + clippy + 测试 + 界面文案/知识库译文校验 + 解析表校验 + e2e 清单对账 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 设计板生成物校验 + 数据来源戳校验 + 前端构建"
 # 与 `check` 保持同一套校验：漏掉 knowledge-i18n-check 时，知识库译文 key 漂移
 # 会让页面上静默回退中文，而 CI 不会红；漏掉 e2e-check 时，e2e 清单与用例标题对不上
 # 也要等到 CI 的覆盖率步骤才红；漏掉 data-sync-check 时，「提交前跑 ci」的本地流程
@@ -1076,6 +1094,7 @@ dependencies = [
   "check-structure",
   "readme-check",
   "pixel-check",
+  "press-check",
   "data-sync-check",
   "data-staleness",
   "build-web",

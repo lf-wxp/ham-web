@@ -96,6 +96,7 @@ AX.25 的 FCS 这类协议级缺陷，逐行读码（E2）没看出来，只有�
 | 知识库译文 | 中文原文作 key 的漂移检测 | `cargo make knowledge-i18n-check` | 译文静默失效 |
 | 解析表 | 答案一致性、重复注入、同题多版本分叉 | `cargo make explanations-check` | 解析与题库不一致 |
 | 像素风 | 调色板对比度、`schemes.css` 与方案表一致、易错知识点热力格子（各方案 × 明暗 × 分类色 × 4 档）的文字对比度与相邻档可分辨度（仅像素风的 `--card` / `--foreground`）、指示灯灭灯对亮灯（绿 / 金两档，暗色另查信号格的 `--primary`）>= 3:1 | `cargo make pixel-check` | 对比度或生成物漂移 |
+| 设计板 | PIXEL PRESS 的逐页样式与 S9 源一致（生成物不手改）、清单 / 页面文件 / 逐页文档 / 配色清单对得上；需要 node | `cargo make press-check` | 设计板生成物漂移（修法 `cargo make press-build`） |
 | e2e 对账 | `e2e/coverage-targets.json` 里每条 journey 的 grep 必须在 spec 里唯一命中 | `cargo make e2e-check` | 关键旅程失去用例 / grep 歧义 |
 | 注册表一致性 | 注册表 ↔ 导航 ↔ 路由 ↔ sitemap | `cargo test -p ham-web-app registry_check` | 新增页面漏注册 |
 | 体积预算 | `perf-budget.json`（主包 wasm br 上限 1 950 000 B 等 7 项） | `cargo make size-check`（需先 `build-web`） | 产物超预算 |
@@ -592,7 +593,7 @@ AX.25 的 FCS 这类协议级缺陷，逐行读码（E2）没看出来，只有�
 
 ```bash
 # 门禁
-cargo make check                 # fmt + clippy + test + i18n + knowledge-i18n + explanations + e2e-check + check-ui + check-structure + pixel-check + data-sync-check + data-staleness
+cargo make check                 # fmt + clippy + test + i18n + knowledge-i18n + explanations + e2e-check + check-ui + check-structure + pixel-check + press-check + data-sync-check + data-staleness
 cargo make ci                    # 上面 + release 前端构建 + size-check
 cargo make check-structure       # 结构/架构守卫（一文件一组件、吸顶偏移、组件体里订阅风格信号、alert、core 碰浏览器 API、反向依赖、panic 宏、知识库译文词典挂载）
 cargo make e2e                   # release 产物 + Playwright 全量

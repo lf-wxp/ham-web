@@ -2446,7 +2446,7 @@ html[data-reduce='1'] .pr-tool {
   transition: none;
 }
 
-@media (max-width: 1350px) {
+@media (max-width: 1349px) {
   .pr-extras {
     display: none;
   }
@@ -3076,4 +3076,103 @@ body[data-view='mobile'] #board > .pp-site-foot {
   .pp-master-display {
     font-size: 24px;
   }
+}
+
+/* 逐页 / 首页共用的标签与 chip 样式（原 PP-PG 块中仍被使用的通用类） */
+.pp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pp-tag[data-tone='info'] {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+.pp-tag[data-tone='warn'] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.pp-tag[data-tone='bad'] {
+  border-color: var(--verm);
+  color: var(--verm);
+}
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ============================================================
+   像素艺术渲染约束：整数硬边、无抗锯齿、像素放大
+   ============================================================ */
+#board img,
+#board canvas,
+#board video {
+  image-rendering: pixelated;
+}
+
+/* 只管设计板正文（#board）里的图形；顶栏 / 抽屉 / 目录的图标自己写了 shape-rendering。 */
+#board svg {
+  shape-rendering: crispEdges;
+}
+
+::selection {
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+}
+
+/* ---------- 配色方案下拉（顶栏 + 设置抽屉） ---------- */
+.pr-select {
+  min-height: 30px;
+  max-width: 170px;
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--panel);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pr-select:hover {
+  border-color: var(--cobalt);
+}
+
+.pr-select:focus-visible {
+  outline: 2px dashed var(--cobalt);
+  outline-offset: 3px;
+}
+
+.pr-drawer-row .pr-select {
+  max-width: 60%;
+}
+
+/* ---------- 嵌入页静态展示：图形与文字可读，控件不响应操作 ---------- */
+.pp-s9-embed button,
+.pp-s9-embed a[href],
+.pp-s9-embed input,
+.pp-s9-embed select,
+.pp-s9-embed textarea,
+.pp-s9-embed [data-act],
+.pp-s9-embed [role='button'],
+.pp-s9-embed [role='tab'],
+.pp-s9-embed [role='switch'],
+.pp-s9-embed [role='checkbox'],
+.pp-s9-embed [role='radio'],
+.pp-s9-embed [role='menuitem'],
+.pp-s9-embed [role='option'] {
+  pointer-events: none;
+  cursor: default;
+}
+
+.pp-s9-embed input,
+.pp-s9-embed textarea {
+  caret-color: transparent;
 }

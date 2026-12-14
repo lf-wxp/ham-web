@@ -68,6 +68,9 @@
 | `cargo make pixel-check` | 只读校验：调色板文字色阶与每个配色方案的对比度达标，易错知识点热力格子的文字对比度与档位区分度达标，指示灯灭灯（`--led-off`）对亮灯的对比度 >= 3:1，`schemes.css` 与方案表一致；已并入 `check` / `ci` |
 | `cargo make pixel-palette` | 校正 Tailwind 色阶里的文字档，使其在所有表面（含每个配色方案的亮 / 暗表面）上满足 WCAG AA |
 | `cargo make pixel-schemes` | 由方案表（`crates/core/src/color_scheme.rs`）生成 `style/pixel/schemes.css` |
+| `cargo make press-check` | 只读校验设计板 PIXEL PRESS：`press/s9-embed-base.css` / `s9-embed-tail.css` / `s9-pages/*.css` 与 `docs/design/modern/s9/style/` 一致，清单 / 页面文件 / 逐页文档 / 配色清单互相对得上；需要 node；已并入 `check` / `ci` |
+| `cargo make press-parity` | 设计板逐页样式回归：同一页面在整份 S9 样式与拆分样式下逐元素比较计算样式（需要 `e2e` 的 playwright，约 1 分钟）；不并入 `check`，改了 `modern/s9/style/` 或 `press.mjs` 的拆分逻辑后手动跑 |
+| `cargo make press-build` | 重新生成上述逐页样式；改了 `docs/design/modern/s9/style/` 或页面文件后跑一次 |
 | `cargo make pixel-sprites` | 由字符画（`crates/tools/src/pixel/sprite_art.rs`）生成像素精灵的数据文件；设了 `PIXELARTICONS_DIR` 时连图标一起生成 |
 | `cargo make fonts-fetch` | 下载像素字体子集化所需的 5 个原始 TTF 到 `FONT_SRC`（默认 `tmp/fonts`，版本已钉住） |
 | `cargo make fonts-pixel` | 按仓库语料重新子集化像素字体（原始 TTF 取 `FONT_SRC`，缺文件会提示先跑 `fonts-fetch`；纯 Rust，不需要 Python） |

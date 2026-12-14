@@ -1,0 +1,343 @@
+/* PIXEL PRESS 设计板配色方案（由 crates/app/style/pixel/schemes.css 的 11 套产品方案派生）
+   只覆盖 Pixel Press 的纸 / 面板 / 墨 / 主色 / 屏幕 / 边线 / 网格 / 投影变量；
+   状态色（朱红 / 薄荷 / 琥珀）与字体、圆角、硬边、动效不随方案变。
+   classic 方案即 press.css 的基准，不在此文件里。 */
+
+/* forest · 森林 */
+html[data-theme="day"][data-scheme="forest"] {
+  --paper: #e3eed5;
+  --panel: #f9fbf6;
+  --ink: #14281c;
+  --ink-2: #4e6051;
+  --cobalt: #1f6f48;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #dbe9cf;
+  --display-fg: #14281c;
+  --screen-rule: #6e7f6d;
+  --rule: rgb(20 40 28 / 0.22);
+  --grid: rgb(20 40 28 / 0.055);
+  --shadow: rgb(20 40 28 / 0.2);
+  --wash: color-mix(in srgb, #1f6f48 12%, transparent);
+}
+html[data-theme="night"][data-scheme="forest"] {
+  --paper: #101c16;
+  --panel: #182e23;
+  --ink: #e8f2e6;
+  --ink-2: #9ca79d;
+  --cobalt: #5fd49a;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #112018;
+  --display-fg: #7fddae;
+  --screen-rule: #636e66;
+  --rule: rgb(167 178 168 / 0.26);
+  --grid: color-mix(in srgb, #e8f2e6 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #5fd49a 16%, transparent);
+}
+
+/* ocean · 海洋 */
+html[data-theme="day"][data-scheme="ocean"] {
+  --paper: #dcecf2;
+  --panel: #f7fbfc;
+  --ink: #0f2233;
+  --ink-2: #4a5c6a;
+  --cobalt: #1a6a9a;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #d6e8ef;
+  --display-fg: #0f2233;
+  --screen-rule: #697b88;
+  --rule: rgb(15 34 51 / 0.22);
+  --grid: rgb(15 34 51 / 0.055);
+  --shadow: rgb(15 34 51 / 0.2);
+  --wash: color-mix(in srgb, #1a6a9a 12%, transparent);
+}
+html[data-theme="night"][data-scheme="ocean"] {
+  --paper: #0c1a2a;
+  --panel: #142b3e;
+  --ink: #e6f1f7;
+  --ink-2: #9ba7b0;
+  --cobalt: #5cc8f0;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #0e1e2b;
+  --display-fg: #7dd3f3;
+  --screen-rule: #606d79;
+  --rule: rgb(165 176 185 / 0.26);
+  --grid: color-mix(in srgb, #e6f1f7 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #5cc8f0 16%, transparent);
+}
+
+/* sunset · 晚霞 */
+html[data-theme="day"][data-scheme="sunset"] {
+  --paper: #f6e1d6;
+  --panel: #fdf8f6;
+  --ink: #2b1722;
+  --ink-2: #665256;
+  --cobalt: #7a3b8c;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #f5dfd5;
+  --display-fg: #2b1722;
+  --screen-rule: #867173;
+  --rule: rgb(43 23 34 / 0.22);
+  --grid: rgb(43 23 34 / 0.055);
+  --shadow: rgb(43 23 34 / 0.2);
+  --wash: color-mix(in srgb, #7a3b8c 12%, transparent);
+}
+html[data-theme="night"][data-scheme="sunset"] {
+  --paper: #1f1626;
+  --panel: #352234;
+  --ink: #f6e8ee;
+  --ink-2: #ada0aa;
+  --cobalt: #ff8fb0;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #251824;
+  --display-fg: #ffa5c0;
+  --screen-rule: #726773;
+  --rule: rgb(182 169 178 / 0.26);
+  --grid: color-mix(in srgb, #f6e8ee 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #ff8fb0 16%, transparent);
+}
+
+/* graphite · 石墨 */
+html[data-theme="day"][data-scheme="graphite"] {
+  --paper: #e9e9e5;
+  --panel: #fafaf9;
+  --ink: #151515;
+  --ink-2: #575756;
+  --cobalt: #3a4256;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #e4e4e1;
+  --display-fg: #151515;
+  --screen-rule: #727271;
+  --rule: rgb(21 21 21 / 0.22);
+  --grid: rgb(21 21 21 / 0.055);
+  --shadow: rgb(21 21 21 / 0.2);
+  --wash: color-mix(in srgb, #3a4256 12%, transparent);
+}
+html[data-theme="night"][data-scheme="graphite"] {
+  --paper: #121212;
+  --panel: #252526;
+  --ink: #ececec;
+  --ink-2: #a0a0a0;
+  --cobalt: #cfd4dc;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #1a1a1b;
+  --display-fg: #d9dde3;
+  --screen-rule: #666666;
+  --rule: rgb(171 171 171 / 0.26);
+  --grid: color-mix(in srgb, #ececec 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #cfd4dc 16%, transparent);
+}
+
+/* pico · PICO-8 */
+html[data-theme="day"][data-scheme="pico"] {
+  --paper: #fff1e8;
+  --panel: #fffcfa;
+  --ink: #1d2b53;
+  --ink-2: #5d637d;
+  --cobalt: #7e2553;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #f5e3de;
+  --display-fg: #1d2b53;
+  --screen-rule: #7e7e92;
+  --rule: rgb(29 43 83 / 0.22);
+  --grid: rgb(29 43 83 / 0.055);
+  --shadow: rgb(29 43 83 / 0.2);
+  --wash: color-mix(in srgb, #7e2553 12%, transparent);
+}
+html[data-theme="night"][data-scheme="pico"] {
+  --paper: #131c38;
+  --panel: #152a4c;
+  --ink: #fff1e8;
+  --ink-2: #aca6aa;
+  --cobalt: #29adff;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #0f1d35;
+  --display-fg: #54bdff;
+  --screen-rule: #6e6e7c;
+  --rule: rgb(184 177 179 / 0.26);
+  --grid: color-mix(in srgb, #fff1e8 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #29adff 16%, transparent);
+}
+
+/* gameboy · Game Boy */
+html[data-theme="day"][data-scheme="gameboy"] {
+  --paper: #e8f8d0;
+  --panel: #fafdf5;
+  --ink: #0f2a12;
+  --ink-2: #4a6145;
+  --cobalt: #2f6b2f;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #daecc3;
+  --display-fg: #0f2a12;
+  --screen-rule: #6a8162;
+  --rule: rgb(15 42 18 / 0.22);
+  --grid: rgb(15 42 18 / 0.055);
+  --shadow: rgb(15 42 18 / 0.2);
+  --wash: color-mix(in srgb, #2f6b2f 12%, transparent);
+}
+html[data-theme="night"][data-scheme="gameboy"] {
+  --paper: #071409;
+  --panel: #16250a;
+  --ink: #e8f2e6;
+  --ink-2: #99a499;
+  --cobalt: #9bbc0f;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #0f1907;
+  --display-fg: #afc93f;
+  --screen-rule: #5d695e;
+  --rule: rgb(164 175 164 / 0.26);
+  --grid: color-mix(in srgb, #e8f2e6 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #9bbc0f 16%, transparent);
+}
+
+/* nes · 红白机 */
+html[data-theme="day"][data-scheme="nes"] {
+  --paper: #fcf8f0;
+  --panel: #fefdfc;
+  --ink: #000000;
+  --ink-2: #565552;
+  --cobalt: #d82800;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #ede6dd;
+  --display-fg: #000000;
+  --screen-rule: #6b6763;
+  --rule: rgb(0 0 0 / 0.22);
+  --grid: rgb(0 0 0 / 0.055);
+  --shadow: rgb(0 0 0 / 0.2);
+  --wash: color-mix(in srgb, #d82800 12%, transparent);
+}
+html[data-theme="night"][data-scheme="nes"] {
+  --paper: #101018;
+  --panel: #14212f;
+  --ink: #f4f4f4;
+  --ink-2: #a4a4a7;
+  --cobalt: #3cbcfc;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #0d151e;
+  --display-fg: #63c9fd;
+  --screen-rule: #68686d;
+  --rule: rgb(176 176 178 / 0.26);
+  --grid: color-mix(in srgb, #f4f4f4 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #3cbcfc 16%, transparent);
+}
+
+/* commodore · C64 */
+html[data-theme="day"][data-scheme="commodore"] {
+  --paper: #eae8e0;
+  --panel: #fafaf8;
+  --ink: #14142b;
+  --ink-2: #52515f;
+  --cobalt: #2e2c9b;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #e6e4df;
+  --display-fg: #14142b;
+  --screen-rule: #72727c;
+  --rule: rgb(20 20 43 / 0.22);
+  --grid: rgb(20 20 43 / 0.055);
+  --shadow: rgb(20 20 43 / 0.2);
+  --wash: color-mix(in srgb, #2e2c9b 12%, transparent);
+}
+html[data-theme="night"][data-scheme="commodore"] {
+  --paper: #14142b;
+  --panel: #242640;
+  --ink: #ece9ff;
+  --ink-2: #a19fb6;
+  --cobalt: #b8c4ff;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #191b2d;
+  --display-fg: #c6d0ff;
+  --screen-rule: #67667c;
+  --rule: rgb(171 169 191 / 0.26);
+  --grid: color-mix(in srgb, #ece9ff 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #b8c4ff 16%, transparent);
+}
+
+/* cga · CGA */
+html[data-theme="day"][data-scheme="cga"] {
+  --paper: #eefaf8;
+  --panel: #fbfefd;
+  --ink: #101010;
+  --ink-2: #5e6261;
+  --cobalt: #c02060;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #e5e8e9;
+  --display-fg: #101010;
+  --screen-rule: #707172;
+  --rule: rgb(16 16 16 / 0.22);
+  --grid: rgb(16 16 16 / 0.055);
+  --shadow: rgb(16 16 16 / 0.2);
+  --wash: color-mix(in srgb, #c02060 12%, transparent);
+}
+html[data-theme="night"][data-scheme="cga"] {
+  --paper: #0a0a14;
+  --panel: #12222c;
+  --ink: #f4f4f4;
+  --ink-2: #a2a2a6;
+  --cobalt: #55ffff;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #0c161d;
+  --display-fg: #77ffff;
+  --screen-rule: #64646a;
+  --rule: rgb(174 174 177 / 0.26);
+  --grid: color-mix(in srgb, #f4f4f4 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #55ffff 16%, transparent);
+}
+
+/* spectrum · ZX Spectrum */
+html[data-theme="day"][data-scheme="spectrum"] {
+  --paper: #f2f2ea;
+  --panel: #fcfcfa;
+  --ink: #0a0a12;
+  --ink-2: #5b5b5e;
+  --cobalt: #0000d8;
+  --on-cobalt: #f4f4f4;
+  --display-bg: #e6e6e9;
+  --display-fg: #0a0a12;
+  --screen-rule: #6d6d73;
+  --rule: rgb(10 10 18 / 0.22);
+  --grid: rgb(10 10 18 / 0.055);
+  --shadow: rgb(10 10 18 / 0.2);
+  --wash: color-mix(in srgb, #0000d8 12%, transparent);
+}
+html[data-theme="night"][data-scheme="spectrum"] {
+  --paper: #0b0b16;
+  --panel: #23211b;
+  --ink: #f4f4f4;
+  --ink-2: #a2a2a6;
+  --cobalt: #ffe94a;
+  --on-cobalt: #1a1c2c;
+  --display-bg: #181612;
+  --display-fg: #ffed6e;
+  --screen-rule: #65656b;
+  --rule: rgb(174 174 177 / 0.26);
+  --grid: color-mix(in srgb, #f4f4f4 6%, transparent);
+  --shadow: rgb(0 0 0 / 0.55);
+  --wash: color-mix(in srgb, #ffe94a 16%, transparent);
+}
+
+/* 顶栏 / 设置抽屉的配色选择器（与 pr-tool 同高、同墨框） */
+.pr-select {
+  height: 30px;
+  max-width: 136px;
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+.pr-select:hover { border-color: var(--cobalt); }
+.pr-drawer-row .pr-select { min-width: 132px; }
+@media (max-width: 1349px) {
+  .pr-extras .pr-select { display: none; }
+}

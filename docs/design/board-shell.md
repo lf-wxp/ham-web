@@ -77,6 +77,12 @@
 | `DARK / LIGHT` | 切换深 / 浅主题；按钮文字显示**当前主题**，浅色时 `data-on=1`。 |
 | `S9 / PIXEL` | 跨设计版切换；当前版本填充高亮，另一版本可点。 |
 
+辅助工具区还包含 **配色方案** 选择器（顶栏下拉，≥1350px 可见；设置抽屉内也有同一份下拉）：
+- 方案与产品 `crates/core/src/color_scheme.rs` 同源，共 11 套：`classic` 经典像素、`forest` 森林、`ocean` 海洋、`sunset` 晚霞、`graphite` 石墨、`pico` PICO-8、`gameboy` Game Boy、`nes` 红白机、`commodore` C64、`cga` CGA、`spectrum` ZX Spectrum。
+- 两套设计板各自派生自己的 CSS：S9 写 `modern/s9/style/schemes.css`，Pixel 写 `pixel/press/schemes.css`；只换对应皮肤的 token，状态色与字体 / 圆角 / 动效不随方案变。
+- 与明暗主题正交：每套方案都有日间 / 夜间两套取值；选择落在 `<html data-scheme="…">`，切换后立即生效，无需重载页面。
+- 跨版切换时 `scheme` 写入查询串；未知 id 回退 `classic`。
+
 核心切换区左侧是辅助工具区，两侧同序：
 
 - **Pixel**：`GRID`（网格纸开 / 关）、`REDUCE`（停止逐帧动画）、`⌘K`（页面调谐台）、`设置`（显示抽屉：网格 / 动效 / 主题 / 视口）、`PRINT`（打印当前页）。
@@ -93,16 +99,18 @@
 | `route` | `/practice` 等 | 当前产品路由；没有对应板时回首页 |
 | `board` | `spec` `practice` … | S9 板 id；用于回到 S9 专有板（规格 / 组件） |
 | `theme` | `light` / `dark` | 主题；Pixel 内部映射为 `day` / `night` |
+| `scheme` | `classic` `forest` … | 配色方案 id；两套设计板共用同一组 id，缺省 / 未知回退 `classic` |
+| `rail` | `标题\|偏移[\|序号]`（如 `WSPR 弱信号传播\|3`） | 左侧目录当前顶部首条目的标题与相对偏移；同名条目再带「第几个」（0 起，缺省 0）；两板按标题对齐，保留切换前的菜单滚动位置。编码与恢复只在共享的 `docs/design/rail-sync.js` 里实现 |
 | `view` | `desktop` / `mobile` | 当前视口 |
 
 示例：
 
 ```text
 S9 → Pixel:
-pixel-press.html?route=/practice&board=practice&theme=light&view=mobile#/practice
+pixel-press.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile#/practice
 
 Pixel → S9:
-s9-console-design.html?route=/practice&board=practice&theme=light&view=mobile
+s9-console-design.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile
 ```
 
 规则：
@@ -111,8 +119,9 @@ s9-console-design.html?route=/practice&board=practice&theme=light&view=mobile
 2. **同一主题**：跨版只传 `light` / `dark`，一一对应。Pixel 自己的移动预览 iframe 用 `day` / `night`
    （同一份主题的内部写法），所以 Pixel 两种写法都认；任何其它取值两边都忽略、沿用默认。
 3. **同一视口**：`desktop` / `mobile`；切换后仍停在手机壳 / 手机 iframe。
-4. **页面内状态不跨文档**：表单草稿、滚动位置属于各自文档；切回原板时由原板自己的状态恢复，
-   不通过 URL 传递。跨版只保证「页 / 主题 / 视口」一致。
+4. **页面内状态不跨文档**：表单草稿、正文滚动位置属于各自文档；切回原板时由原板自己的状态恢复，
+   不通过 URL 传递。跨版保证「页 / 主题 / 配色 / 视口 / 左侧目录位置」一致：左侧目录位置通过 `rail`
+   传「当前顶部首条目标题 + 相对偏移」，两板按标题定位（条目顺序与高度略有差异也不会漂移）。
 5. 参数只放查询串；页面路由放 hash（Pixel）或板 id（S9），两者不混用。
 
 ## 5. 移动端
@@ -130,6 +139,8 @@ s9-console-design.html?route=/practice&board=practice&theme=light&view=mobile
 | 侧栏 / 顶栏样式 | `modern/s9/style/shell.css` | `pixel/press/press.css` |
 | 导航 / 渲染 | `modern/s9/src/runtime/render.js` | `pixel/press/app.js` |
 | 切换 / 状态 | `modern/s9/src/runtime/actions.js`、`modern/s9/src/main.js` | `pixel/press/app.js` |
+| 配色方案 | `modern/s9/style/schemes.css`（`html[data-scheme]`） | `pixel/press/schemes.css`（`html[data-scheme]`） |
+| 目录位置同步 | 共享 `docs/design/rail-sync.js`（`window.HAM_DESIGN_RAIL`）；取条目 / 标题的适配在 `modern/s9/src/runtime/render.js` | 同左；适配在 `pixel/press/app.js` |
 | 移动预览 | 板内 `.s9-mobile-shell` | `?embed=1` iframe |
 
 修改任一外壳时同步本文件与两边入口；新增页面分区时先改 §2 的顺序表，再改两侧导航排序。

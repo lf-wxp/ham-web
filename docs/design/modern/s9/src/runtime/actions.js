@@ -325,8 +325,11 @@ S9.onAction = (act, el, ev) => {
         route,
         board: p.id,
         theme: s.theme === 'light' ? 'light' : 'dark',
+        scheme: s.scheme || 'classic',
         view: s.mobile ? 'mobile' : 'desktop',
       });
+      const rail = S9.railState ? S9.railState() : '';
+      if (rail) params.set('rail', rail);
       location.href = `../pixel/pixel-press.html?${params.toString()}#${route}`;
       break;
     }

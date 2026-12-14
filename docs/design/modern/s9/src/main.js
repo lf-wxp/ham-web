@@ -1,4 +1,9 @@
 /* S9 CONSOLE · s9/src/main.js · 逻辑模块见 docs/design/modern/s9-console-design-structure.md */
+document.addEventListener('change', (ev) => {
+  const target = ev.target instanceof Element ? ev.target : null;
+  if (target && target.matches('.s9-scheme-select')) S9.setScheme(target.value);
+});
+
 document.addEventListener('click', (ev) => {
   const target = ev.target instanceof Element ? ev.target : null;
   // 点浮层外任意处收起 Picker；手机屏内的路由 Sheet 不算「外部」，否则点条目会先被收起
@@ -581,6 +586,8 @@ window.addEventListener('afterprint', () => {
 const qp = new URLSearchParams(location.search);
 const qTheme = qp.get('theme');
 if (qTheme === 'light' || qTheme === 'dark') S9.state.theme = qTheme;
+const qScheme = qp.get('scheme');
+if (qScheme && S9.SCHEMES.some(([id]) => id === qScheme)) S9.state.scheme = qScheme;
 if (qp.get('view') === 'mobile') S9.state.mobile = 1;
 const qRoute = qp.get('route');
 if (qRoute) {
@@ -594,6 +601,10 @@ if (S9.pages.some(p => p.id === initial)) S9.state.board = initial;
 // 顶栏控件与其他界面控件同源：静态 HTML 只留容器，控件由 F.barTools() 渲染
 $('.s9-bar-tools').innerHTML = F.barTools();
 S9.render();
+const qRail = qp.get('rail');
+if (qRail && window.HAM_DESIGN_RAIL) {
+  window.HAM_DESIGN_RAIL.restoreWhenSettled($('.s9-rail'), () => S9.restoreRail(qRail));
+}
 const railQ = $('#rail-q');
 if (railQ) {
   railQ.value = S9.railQuery || '';

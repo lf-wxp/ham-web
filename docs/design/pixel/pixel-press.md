@@ -1,6 +1,6 @@
 # PIXEL PRESS 设计版（全量页面 · S9 分区 + 全新像素语言）
 
-> **性质**：**PIXEL PRESS 设计版**：一个入口设计板，清单驱动 186 条结构页，手写页单独成文件。
+> **性质**：**PIXEL PRESS 设计版**：一个入口设计板，186 个产品页各有页面文件（首页手写 + 185 页逐页设计），设计总版与组件入口按需装载。
 > 共 **186 个产品页 + 1 张设计总版 + 10 个组件 / 规范入口**，左侧与 S9 同为 197 条、7 个分组。
 > 沿用 S9 的页面分区、栅格与模块排布，**替换整套视觉取值**（配色 / 字体 / 图标 / 间距 / 材质）。
 > 产品代码未改。
@@ -43,11 +43,13 @@
 | 外壳规范 | [`board-shell.md`](../board-shell.md) | 两台设计板共用的导航、切换区与跨版 URL 契约 |
 | 视觉 | `press/press.css` | 日 / 夜 token、页面组件、六种原型样式、站点 header/footer |
 | 页面 chrome | `press/shell.js` | 站点 header（吸顶）/ footer（三列）；每页一份 |
-| 原型 | `press/shell.js` | `board / session / index / lab / record / map` 六种结构页 |
-| 页面 | `press/pages/` | 2 个手写页：`home.js`（首页）与 `spec.js`（设计总版 + K01–K10）；其余 185 条结构页由上面六种原型现场装配，没有各自的文件 |
+| 嵌入布局（生成物） | `press/s9-embed-base.css`、`press/s9-embed-tail.css`、`press/s9-pages/<file>.css` | `@scope (.pp-s9-embed)` 作用域化 S9 基础 / 通用 / 逐页 CSS；由 `press/tools/press.mjs` 从 `docs/design/modern/s9/style/` 生成，每页只按需加载自己的页面样式（`base → 逐页 → tail → 皮肤覆盖` 保持与 S9 源相同层叠顺序） |
+| 皮肤覆盖 | `press/s9-embed.css` | Pixel Press 手写覆盖：把 S9 token 映射为纸墨 / 字体 / 零圆角 / 硬投影与像素艺术约束（含 `@scope` 隔离） |
+| 原型 | `press/shell.js` | `board / session / index / lab / record / map` 六种原型（保留给新增 / 尚未细化的路由） |
+| 页面 | `press/pages/` | 2 个手写页：`home.js`（首页）与 `spec.js`（设计总版 + K01–K10）；其余 185 页各有一份 `<file>.js`，内嵌对等 S9 页面板 DOM（静态视觉展示，控件不响应点击 / 输入），布局经 `s9-embed-base.css` + `s9-pages/<file>.css` + `s9-embed-tail.css` 的 `@scope (.pp-s9-embed)` 隔离，皮肤覆盖见 `s9-embed.css`；逐页文档在 `docs/design/pixel/pixel-<file>-page-redesign.md` |
 | 设计总版 | `/_spec` | 色彩 / 字体 / 几何 / 组件 / 版式 / 状态 / 动效 / 外壳 / 覆盖 / 验收 14 节 |
 
-清单是 `crates/core/src/registry.rs` 路由的快照（2026-12-14，186 条）；路由变更时重生成清单与页面文件。
+清单是 `crates/core/src/registry.rs` 路由的快照（2026-12-14，186 条）；路由变更时同步更新清单、页面文件与逐页文档，并运行生成工具重建逐页样式、运行校验工具确认清单 / 页面 / 文档 / 配色一致。全部 197 条均为 `custom: true`；配色清单唯一来源为 `docs/design/color-schemes.js`（与产品 `color_scheme.rs` 同源）。
 侧栏 ≥1200 常驻、<1200 收起为抽屉（顶栏「页面」打开，「关闭」或遮罩关闭）。
 
 **全量页面与原型**
@@ -64,9 +66,9 @@
 
 另加 **设计总版 1 条（M）** 与 **组件 / 规范入口 10 条（K01–K10）**；左侧共 197 条，详见 [`board-shell.md`](../board-shell.md) §2。
 
-首页是完整设计；其余页是**结构页**：按原型排布、区块与读数占位，页头带 `STRUCTURE` 标记。
-186 页都在板上可导航、可对照；逐页细化时把该条目标为 `custom: true`、新建 `press/pages/<file>.js`
-并导出 `render`，外壳与清单的其余部分不动。
+首页是完整设计；其余 185 页已按现代风对等页面板逐页细化：以现代风页面板的信息层级、区块与数据契约为参考，内嵌对等 S9 页面板的 DOM 与图表结构，再由 `press/s9-embed.css` 覆盖为 PIXEL PRESS 的纸墨、字体、零圆角与硬投影；不再带 `STRUCTURE` 占位标记。嵌入页为静态视觉展示：页面内按钮 / 输入 / 链接不响应操作，交互规范见各逐页文档 §4（供产品实现参考）。
+每页对应一份 `press/pages/<file>.js`、一份生成的 `press/s9-pages/<file>.css` 与一份 `docs/design/pixel/pixel-<file>-page-redesign.md`（记录页面身份、数据契约、区块结构、与 S9 参考页的关系、状态交互、响应式与验收）。
+新增 / 细化一页时在 `press/pages/<file>.js` 注册并导出 `render`，外壳与清单其余部分不动；`shell.js` 的六种原型保留给尚未细化的新增路由。
 
 ---
 
@@ -147,6 +149,8 @@ S9 的分区顺序、5fr/7fr 与 1fr/1fr 的对照、三卡与 Bento 的排列**
 | 墨线 | 2px 实线；虚线只用于任务行分隔（2px dashed） | 分栏、收尾、卡片底 |
 
 **禁令**：圆角、模糊、平滑渐变、柔影、玻璃、发光。网格与半调是**硬停图案**，不是渐变阴影。
+
+**像素艺术渲染约束**：整个设计板与嵌入页统一按像素绘画渲染——文字关闭抗锯齿（`-webkit-font-smoothing: none`、`text-rendering: optimizeSpeed`），所有 SVG 使用 `shape-rendering: crispEdges`，位图 / canvas 使用 `image-rendering: pixelated`；嵌入的 S9 页面底色透明，让 8px 网格纸透出；嵌入页的大 SVG 图形（折线 / 地图 / 雷达 / 方向图 / 波形等）由 `press/pixel-art.js` 按当前配色内联后降采样为低分辨率位图，再量化到有限色板并以 `pixelated` 硬边放大，原 SVG 只保留文字标签层，小图标不处理；需要强辨识的分析型图表（眼图 / 星座点云 / 波形 / 频谱 / 滤波响应 / 史密斯圆图 / VNA 与天线方向图 / 扫频与传播曲线 / 仪表盘等，按图形类名与 `aria-label` 语义匹配，或路径密度 > 24 的曲线图）不做低分辨率量化，保留矢量轨迹并把描边规整为整数像素硬边（`crispEdges` + butt/miter + 1px 起）；地图、插画与解码帧图仍做降采样像素块栅格化；CSS 图表（柱图 / 热力格 / 进度格 / 矩阵）统一加 2px 墨框与硬边方块；过渡计时统一为 `steps(2, end)`，`REDUCE` / `prefers-reduced-motion` 下动画与过渡压成单帧。
 
 ### 2.5 间距：8px 基
 
@@ -308,13 +312,22 @@ docs/design/pixel/
 ├─ pixel-press.html          入口：目录 + 顶栏 + #board
 └─ press/
    ├─ manifest.js            197 条页面清单（186 条产品路由取自 registry.rs 的路由快照 + 总版 + 10 个组件入口）
-   ├─ app.js                 路由 / 按需装载 / 搜索 / 主题 / 抽屉
-   ├─ shell.js               六种结构页原型
+   ├─ app.js                 路由 / 按需装载（脚本 + 逐页样式）/ 静态嵌入冻结 / 搜索 / 主题 / 抽屉
+   ├─ s9-embed-base.css      生成的 S9 前置基础与跨页共享样式（@scope (.pp-s9-embed)）
+   ├─ s9-embed-tail.css      生成的 S9 通用 / 响应式样式（逐页规则之后加载）
+   ├─ s9-embed.css           手写 Pixel Press 皮肤覆盖与像素艺术约束
+   ├─ s9-pages/<file>.css    生成的 185 份逐页 S9 规则（按页动态加载）
+   ├─ schemes.css            11 套配色方案（与产品 color_scheme 同源；日 / 夜各一套）
+   ├─ shell.js               六种结构页原型（未来 custom:false 路由兜底）
    ├─ lab.js                 传播模拟（首页右栏）
    ├─ press.css              日 / 夜 token、页面组件、原型样式
+   ├─ pixel-art.js           嵌入页大 SVG 的像素化 / 密集图表矢量增强
+   ├─ tools/press.mjs        生成 S9 作用域样式与一致性校验（build / check / reference）
+   ├─ tools/parity.mjs       拆分前后计算样式回归（浏览器，手动跑）
    └─ pages/
       ├─ home.js             完整首页
-      └─ spec.js             设计总版 + K01–K10 锚点
+      ├─ spec.js             设计总版 + K01–K10 锚点
+      └─ <file>.js           185 个逐页嵌入（静态展示）
 ```
 
 新增 / 细化一页：在 `manifest.js` 加一条（或在已有条目上改 `custom: true`），
@@ -393,6 +406,21 @@ pxl-screen-dots    4px 半调点阵
 
 
 ---
+
+### 4.8 逐页文档约定与通用验收
+
+185 份 `pixel-<file>-page-redesign.md` 只记**本页特有**的内容（身份与数据契约、区块结构、与 S9 参考页的对应、本页独有的状态）；下面这些对所有页面都成立，**只在这里写一遍**。
+
+- **实现口径**：`press/pages/<file>.js` 内嵌 S9 对等页面板的结构与图表 DOM；`s9-embed-base.css` + `s9-pages/<file>.css` + `s9-embed-tail.css` 提供 `@scope (.pp-s9-embed)` 作用域化布局，`s9-embed.css` 把现代风 token（颜色 / 字体 / 圆角 / 投影 / 玻璃）覆盖为 Pixel Press token。设计板内是**静态视觉展示**：按钮 / 输入 / 链接不响应操作，文档里写的交互是产品行为规范。
+- **与 S9 参考页的取舍**：保留信息层级、数据口径、功能区块与入口去向；替换纸张 / 面板 / 正墨 / 次墨 / 钴蓝 / 朱红 / 薄荷 / 琥珀八组 token、Silkscreen 标题 + Fusion Pixel 正文 + Fusion Pixel Mono 数字、2px 套印 / 双层框 / 半调屏 / 硬投影；不搬 S9 的深色玻璃、圆角、渐变、橙色行动色、细描边与柔光，也不搬设计板专用的状态矩阵 / 版式状态 / 数据契约 / 族级参考 / 改版对照面板。
+- **页头与间距**：页头按「标签 → 主张 → 导语 → 标签 / 操作」排；区块间距 32px（手机 24px）；面板是 2px 外框 + 4px 内缩 1px 内框的 L1 卡。
+- **交互与状态**：面板不位移；按钮 3px 硬投影，悬停上移 2px、按下下沉；焦点统一 2px 虚线钴蓝环、偏移 3px；范围 / 筛选 chip 点击切换 `aria-pressed`，选项组内单选（选中态为钴蓝内轨 + 浅底，答案标记保留薄荷色）；读数用等宽像素数字，屏幕块为半调点阵底，只放数字与短状态。降级：`prefers-reduced-motion` 与 `REDUCE` 下动画与过渡压成单帧。
+- **响应式与无障碍**：六档断点 360 / 400 / 640 / 768 / 1024 / 1280；正文窄屏 18px、标签 12px、h1 桌面 36 / 平板 30 / 手机 24px；双栏面板 ≤900px 收单列，读数卡 `auto-fit / minmax(150px, 1fr)`，卡片 `auto-fit / minmax(220px, 1fr)`，表格包在可键盘聚焦的横向滚动区（`role="region"` + `tabindex="0"`）；390 / 320 宽度不出现页面级横向滚动；整页只有一个 `h1`；嵌入页控件保留原 S9 语义（`data-state` / `aria-*`），设计板内不参与 Tab 顺序。
+- **通用验收**（每页都要过；逐页文档的验收清单只列页面特有项）：
+  - [ ] 页面不含 `STRUCTURE` 占位标记，渲染后带 `data-pixel-page` 标识与唯一 `h1`。
+  - [ ] 区块按本文视觉规范呈现（内嵌 `s9-*` DOM 经 `s9-embed.css` 覆盖为像素纸墨、双层框、读数卡与硬边表格）。
+  - [ ] 1440 / 1024 / 768 / 390 / 320 五档零页面横向滚动，亮 / 暗主题对比度满足 AA。
+  - [ ] 文案与数据口径来自现代风参考页；不新增产品或后端功能。
 
 ## 5. 响应式
 
@@ -478,7 +506,7 @@ pxl-screen-dots    4px 半调点阵
 - [ ] 设计总版 14 节齐全，K01–K10 在 Pixel 滚动到对应锚点、在 S9 打开组件板。
 - [ ] 侧栏 260 / 顶栏 60；`GRID / REDUCE / ⌘K / 设置 / PRINT` 与 S9 同序；`MOBILE`、主题、`S9|PIXEL` 在最右且顺序固定。
 - [ ] 切到 S9 再切回，页面、主题、视口一致；Pixel 手机预览的 iframe 内没有侧栏 / 顶栏。
-- [ ] 结构页明确标注 `STRUCTURE`，不冒充完整设计。
+- [ ] 逐页文件不带 `STRUCTURE` 占位标记；每页有对应的 `docs/design/pixel/pixel-<file>-page-redesign.md`。
 
 ---
 
@@ -502,7 +530,12 @@ pxl-screen-dots    4px 半调点阵
 
 - 设计板：[`pixel-press.html`](pixel-press.html)。直接打开即可（经典脚本 + 按需装载，无需构建）；
   字体用仓库 `public/fonts/` 的像素字体，中文缺字回退系统字体，产品实现走完整 Fusion Pixel CJK 分片。
-- 页面：`press/pages/` 共 2 个文件；`home.js` 完整设计，`spec.js` 是设计总版，其余 185 条按 `signature` 选六种原型。
+- 页面：`press/pages/` 共 187 个文件；`home.js` 完整设计，`spec.js` 是设计总版，其余 185 个页面文件内嵌 S9 对等页面板 DOM（静态展示），逐页样式按需加载 `press/s9-pages/<file>.css`。
+- 生成 / 校验（命令与门禁归属见 [`../../engineering/tasks.md`](../../engineering/tasks.md)）：
+  - `cargo make press-build`（= `node …/press.mjs build`）生成 S9 作用域样式；`cargo make press-check` 校验生成物、清单 / 页面文件 / 逐页文档 / 配色清单一致，**已并入 `check` / `ci`**，生成物不同步会红。
+  - `cargo make press-parity`（= `node …/parity.mjs`）用浏览器逐元素比较「整份 S9 样式」与「base → 逐页 → tail 拆分」的计算样式；拆分器会丢弃没有页面用到的规则、拆开逗号选择器，只能靠它兜底，改了 `modern/s9/style/` 或 `press.mjs` 的拆分逻辑后手动跑。
+- **浏览器要求**：设计板依赖 CSS `@scope`（Chrome / Edge 118+、Safari 17.4+、Firefox 146+）；更旧的浏览器会丢掉全部嵌入页布局，只剩外壳与首页。设计板是内部评审工具，不为旧浏览器写回退。
+- **不手改生成物**：`s9-embed-base.css`、`s9-embed-tail.css`、`s9-pages/*.css` 文件头都写着「由 press.mjs 生成」；要改取值就改 `docs/design/modern/s9/style/` 或手写的 `press/s9-embed.css`，再 `press-build`。
 - 主题：右上角「夜间 / 日间」切换 `data-theme`；目录搜索按标题、路由、分组过滤。
 - 实测（完整页面）：320 4,411 / 390 4,296 / 768 3,718 / 900 3,737 / 901 2,251 /
   1024 2,200 / 1200 2,265 / 1440 2,200；各档 `docW == 视口宽`。

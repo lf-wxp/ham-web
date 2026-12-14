@@ -1,0 +1,231 @@
+/* 由 docs/design/pixel/press/tools/press.mjs 生成，请勿手改。
+   来源：docs/design/modern/s9/style/page-specific.css（页面 exam-comparison 专属规则）。 */
+@scope (.pp-s9-embed) {
+.s9-ec-page { gap: 14px; }
+
+.s9-ec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+
+.s9-ec-head-main { flex: 1 1 auto; min-width: 0; }
+
+.s9-ec-kicker { color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; }
+
+.s9-ec-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 4px 0 6px; }
+
+.s9-ec-title { margin: 0; font-size: 30px; line-height: 1.15; }
+
+.s9-ec-title-mod { color: var(--accent-ink); font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; }
+
+.s9-ec-count { flex-basis: 100%; color: var(--muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+.s9-ec-sub { max-width: 68ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+.s9-ec-scope { max-width: 82ch; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.s9-ec-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+.s9-ec-ribbon { display: inline-flex; align-items: flex-end; gap: 5px; height: 22px; padding-bottom: 3px; border-bottom: 1px solid var(--line); }
+
+.s9-ec-ribbon i { display: block; width: 26px; height: 12px; border-radius: 1px; background: var(--line-strong); }
+
+.s9-ec-ribbon i[data-code='CN'] { height: 18px; background: var(--accent-ink); }
+
+.s9-ec-ribbon i[data-code='US'] { height: 14px; background: var(--blue); }
+
+.s9-ec-ribbon i[data-code='UK'] { height: 16px; }
+
+.s9-ec-matrix-note { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+.s9-ec-matrix-note b { color: var(--fg); font-weight: 600; }
+
+.s9-ec-matrix-note-tag { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+
+.s9-ec-matrix-scroll { overflow-x: auto; }
+
+.s9-ec-grid { min-width: 720px; }
+
+.s9-ec-grid-head { display: grid; grid-template-columns: 132px repeat(3, minmax(0, 1fr)); }
+
+.s9-ec-grid-row { display: grid; grid-template-columns: 132px repeat(3, minmax(0, 1fr)); }
+
+.s9-ec-grid-head { background: var(--surface-2); }
+
+.s9-ec-grid-head > * { min-width: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+
+.s9-ec-tier-head { display: flex; align-items: center; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+
+.s9-ec-sys-head { display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--line); }
+
+.s9-ec-sys-code { color: var(--accent-ink); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+
+.s9-ec-sys-country { color: var(--fg); font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1.2; }
+
+.s9-ec-sys-title { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+.s9-ec-grid-row { border-bottom: 1px solid var(--line); }
+
+.s9-ec-grid-row:last-child { border-bottom: 0; }
+
+.s9-ec-grid-row > * { min-width: 0; }
+
+.s9-ec-tier { display: flex; flex-direction: column; gap: 3px; padding: 14px; box-shadow: inset 2px 0 0 var(--line-strong); }
+
+.s9-ec-tier-no { color: var(--accent-ink); font-size: 22px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.s9-ec-tier-label { color: var(--fg); font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.3; }
+
+.s9-ec-tier-hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+.s9-ec-grid-row > [role='cell'] { border-left: 1px solid var(--line); }
+
+.s9-ec-cell { padding: 13px 14px; transition: background-color var(--dur-fast) var(--ease); }
+
+.s9-ec-cell:hover { background: var(--wash); }
+
+.s9-ec-cell-name { color: var(--fg); font-size: 18px; font-weight: 600; line-height: 1.25; }
+
+.s9-ec-cell-priv { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+.s9-ec-cell-exam { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+
+.s9-ec-cell::before { content: ''; display: none; }
+
+.s9-ec-matrix-foot { padding: 10px 14px; border-top: 1px solid var(--line); }
+
+.s9-ec-dossier-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px; }
+
+.s9-ec-dossier { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); box-shadow: inset 3px 0 0 var(--line-strong); }
+
+.s9-ec-dossier[data-state='home'] { box-shadow: inset 3px 0 0 var(--accent); }
+
+.s9-ec-dossier-head { display: flex; align-items: flex-start; gap: 10px; }
+
+.s9-ec-dossier-code { flex: none; color: var(--accent-ink); font-size: 13px; font-weight: 600; letter-spacing: .06em; }
+
+.s9-ec-dossier-head > div { flex: 1 1 auto; min-width: 0; }
+
+.s9-ec-dossier-head h3 { margin: 0; color: var(--fg); font-family: var(--font-display); font-size: 14px; line-height: 1.35; }
+
+.s9-ec-authority { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+
+.s9-ec-dossier-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.s9-ec-link { color: var(--accent-ink); font-size: 12px; text-decoration: none; }
+
+.s9-ec-link:hover { text-decoration: underline; }
+
+.s9-ec-link:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+
+.s9-ec-coverage { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+
+.s9-ec-discipline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 14px 6px; }
+
+.s9-ec-rule { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); }
+
+.s9-ec-rule-code { display: inline-block; color: var(--accent-ink); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+
+.s9-ec-rule p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.s9-ec-rule b { color: var(--fg); font-weight: 600; }
+
+.s9-ec-provenance { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; padding: 2px 4px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+@media (max-width: 1023px) {
+.s9-ec-grid-head { grid-template-columns: 104px repeat(3, minmax(0, 1fr)); }
+
+.s9-ec-grid-row { grid-template-columns: 104px repeat(3, minmax(0, 1fr)); }
+
+.s9-ec-grid { min-width: 660px; }
+
+.s9-ec-dossier-list { grid-template-columns: minmax(0, 1fr); }
+
+.s9-ec-discipline-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+.s9-ec-head { flex-direction: column; align-items: stretch; gap: 8px; }
+
+.s9-ec-head-side { flex-direction: row; align-items: center; justify-content: space-between; }
+
+.s9-ec-ribbon { display: none; }
+
+.s9-ec-title { font-size: 26px; }
+
+.s9-ec-count { font-size: 11px; }
+
+.s9-ec-matrix-note { align-items: flex-start; }
+
+.s9-ec-matrix-note-tag { display: none; }
+
+.s9-ec-grid { min-width: 0; }
+
+.s9-ec-grid-head { display: none; }
+
+.s9-ec-grid-row { grid-template-columns: minmax(0, 1fr); }
+
+.s9-ec-tier { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 11px 14px; }
+
+.s9-ec-tier-no { font-size: 18px; }
+
+.s9-ec-tier-hint { flex-basis: 100%; }
+
+.s9-ec-grid-row > [role='cell'] { border-left: 0; border-top: 1px solid var(--line); }
+
+.s9-ec-cell { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; padding: 11px 14px; }
+
+.s9-ec-cell::before { content: attr(data-code); display: block; grid-row: 1 / 4; color: var(--accent-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+
+.s9-ec-cell-name { font-size: 16px; }
+
+.s9-ec-cell-priv { grid-column: 2; }
+
+.s9-ec-cell-exam { grid-column: 2; }
+
+.s9-ec-matrix-foot { padding: 10px 12px; }
+
+.s9-ec-dossier-list { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+
+.s9-ec-discipline-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}
+
+#board[data-view='mobile'] .s9-ec-head { flex-direction: column; align-items: stretch; gap: 8px; }
+
+#board[data-view='mobile'] .s9-ec-head-side { flex-direction: row; align-items: center; justify-content: space-between; }
+
+#board[data-view='mobile'] .s9-ec-ribbon { display: none; }
+
+#board[data-view='mobile'] .s9-ec-title { font-size: 24px; }
+
+#board[data-view='mobile'] .s9-ec-count { font-size: 11px; }
+
+#board[data-view='mobile'] .s9-ec-matrix-note { align-items: flex-start; }
+
+#board[data-view='mobile'] .s9-ec-matrix-note-tag { display: none; }
+
+#board[data-view='mobile'] .s9-ec-grid { min-width: 0; }
+
+#board[data-view='mobile'] .s9-ec-grid-head { display: none; }
+
+#board[data-view='mobile'] .s9-ec-grid-row { grid-template-columns: minmax(0, 1fr); }
+
+#board[data-view='mobile'] .s9-ec-tier { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 11px 14px; }
+
+#board[data-view='mobile'] .s9-ec-tier-no { font-size: 18px; }
+
+#board[data-view='mobile'] .s9-ec-tier-hint { flex-basis: 100%; }
+
+#board[data-view='mobile'] .s9-ec-grid-row > [role='cell'] { border-left: 0; border-top: 1px solid var(--line); }
+
+#board[data-view='mobile'] .s9-ec-cell { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; padding: 11px 14px; }
+
+#board[data-view='mobile'] .s9-ec-cell::before { content: attr(data-code); display: block; grid-row: 1 / 4; color: var(--accent-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+
+#board[data-view='mobile'] .s9-ec-cell-name { font-size: 16px; }
+
+#board[data-view='mobile'] .s9-ec-cell-priv { grid-column: 2; }
+
+#board[data-view='mobile'] .s9-ec-cell-exam { grid-column: 2; }
+
+#board[data-view='mobile'] .s9-ec-dossier-list { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+
+#board[data-view='mobile'] .s9-ec-discipline-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}

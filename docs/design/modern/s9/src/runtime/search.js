@@ -147,6 +147,13 @@ S9.drawerHtml = () => `
     <div class="s9-row" style="margin-top: 8px">${F.chips(['zh', 'en', 'es'].map(l => ({ text: l.toUpperCase(), data: { lang: l }, on: S9.state.lang === l })), { act: 'lang' })}</div>
   </div>
   <div class="s9-drawer-group">
+    ${F.label('配色方案 / COLOR SCHEME')}
+    <div class="s9-row" style="margin-top: 8px">
+      <select class="s9-scheme-select" aria-label="配色方案" title="配色方案">${S9.SCHEMES.map(([id, label]) => `<option value="${id}"${id === S9.state.scheme ? ' selected' : ''}>${label}</option>`).join('')}</select>
+    </div>
+    <div class="s9-note" style="margin-top: 6px">11 套配色与产品同一来源；每套都有深 / 浅两套，与下方明暗主题可任意搭配。</div>
+  </div>
+  <div class="s9-drawer-group">
     ${F.label('明暗 / 动效')}
     <div class="s9-drawer-row"><span>深色 RX / 浅色 TX</span>${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
     <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>

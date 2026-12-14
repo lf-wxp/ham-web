@@ -193,7 +193,7 @@ PRESS.register({
       <div class="pp-master-head"><h2 class="pp-title">13 / 页面覆盖</h2><span class="pp-meta">186 ROUTES</span></div>
       <div class="pp-master-card">
         <div class="pp-spec-table pp-spec-table--coverage"><span>备考闭环</span><span>19</span><span>知识与速查</span><span>50</span><span>传播与设备</span><span>67</span><span>工具与实时</span><span>46</span><span>站点直链</span><span>4</span><span>规格与思路 / 全局与组件</span><span>1 + 10</span></div>
-        <p>186 个产品路由各有一个页面文件；K01–K10 在 Pixel 打开本总版的对应章节，在 S9 打开对应组件板。</p>
+        <p>186 个产品路由各有一个页面文件（首页手写 + 185 页 1:1 嵌入 S9 布局与图表，静态展示；经 <code>press/s9-embed.css</code> 与生成的 <code>press/s9-embed-base.css</code> / 逐页 <code>press/s9-pages/&lt;file&gt;.css</code> 覆盖为 Pixel Press 皮肤）；K01–K10 在 Pixel 打开本总版的对应章节，在 S9 打开对应组件板。</p>
       </div>
     </section>
 

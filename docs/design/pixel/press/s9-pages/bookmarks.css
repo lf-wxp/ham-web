@@ -1,0 +1,9 @@
+/* 由 docs/design/pixel/press/tools/press.mjs 生成，请勿手改。
+   来源：docs/design/modern/s9/style/page-specific.css（页面 bookmarks 专属规则）。 */
+@scope (.pp-s9-embed) {
+.s9-qcard-note { border-top: 1px dashed var(--line); padding-top: 8px; }
+
+.s9-bm-toolbar { justify-content: space-between; }
+
+.s9-bm-new { display: flex; gap: 6px; flex: 1 1 240px; min-width: 240px; align-items: center; }
+}

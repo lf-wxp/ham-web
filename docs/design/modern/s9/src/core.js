@@ -55,6 +55,7 @@ S9.pages = [
 S9.state = {
   board: 'spec',
   theme: 'dark',
+  scheme: 'classic',
   grid: 0,
   reduce: 0,
   mobile: 0,

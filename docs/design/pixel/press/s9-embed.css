@@ -1,0 +1,547 @@
+/* 由 PIXEL PRESS 维护的手写皮肤覆盖：把嵌入的 S9 布局样式限定在 .pp-s9-embed 内，
+   并把 S9 token 映射为 Pixel Press 纸墨 / 字体 / 零圆角 / 硬投影。
+   嵌入的 S9 基础布局来自 s9-embed-base.css，逐页规则来自 s9-pages/<file>.css。
+   本文件中的 !important 用于压过作用域内特异度更高的 S9 源规则；移除前需确认计算样式等价。 */
+@scope (.pp-s9-embed) {
+/* ============================================================
+   PIXEL PRESS · S9 布局 1:1 嵌入皮肤覆盖
+   @scope 把 S9 的布局 / 栅格 / 图表样式限定在 :scope 内；
+   以下覆盖把颜色、字体、圆角、投影、材质换成 Pixel Press token。
+   ============================================================ */
+:scope {
+  --bg: var(--paper);
+  --surface: var(--panel);
+  --surface-2: color-mix(in srgb, var(--panel) 78%, var(--paper));
+  --surface-3: var(--paper);
+  --fg: var(--ink);
+  --muted: var(--ink-2);
+  --line: var(--rule);
+  --line-strong: var(--ink);
+  --line-control: var(--ink-2);
+  --accent: var(--cobalt);
+  --accent-ink: var(--cobalt);
+  --on-accent: var(--on-cobalt);
+  --blue: var(--cobalt);
+  --violet: var(--verm);
+  --green: var(--mint);
+  --red: var(--verm);
+  --gold: var(--amber);
+  --gold-ink: var(--amber);
+  --on-blue: var(--on-cobalt);
+  --wash: color-mix(in srgb, var(--cobalt) 12%, transparent);
+  --blue-wash: color-mix(in srgb, var(--cobalt) 10%, transparent);
+  --blue-grid: color-mix(in srgb, var(--cobalt) 24%, transparent);
+  --blue-grid-soft: color-mix(in srgb, var(--cobalt) 16%, transparent);
+  --blue-ring: color-mix(in srgb, var(--cobalt) 18%, transparent);
+  --blue-flash: color-mix(in srgb, var(--cobalt) 32%, transparent);
+  --blue-mark: color-mix(in srgb, var(--cobalt) 28%, transparent);
+  --blue-lv1: color-mix(in srgb, var(--cobalt) 26%, var(--panel));
+  --green-glow: transparent;
+  --green-lv2: color-mix(in srgb, var(--mint) 62%, var(--panel));
+  --green-glow-soft: transparent;
+  --gold-lv3: color-mix(in srgb, var(--amber) 70%, var(--panel));
+  --red-fill: color-mix(in srgb, var(--verm) 12%, transparent);
+  --inset-hi: transparent;
+  --skel-sheen: transparent;
+  --screen-bg: var(--display-bg);
+  --screen-grid: color-mix(in srgb, var(--ink) 12%, transparent);
+  --screen-veil: color-mix(in srgb, var(--panel) 86%, transparent);
+  --screen-shadow: none;
+  --device-frame: var(--ink);
+  --bar-top: var(--cobalt);
+  --bar-bottom: var(--cobalt);
+  --bar-edge: var(--ink);
+  --bar-hit-glow: transparent;
+  --glow: none;
+  --glow-blue: none;
+  --fab-shadow: 3px 3px 0 var(--shadow);
+  --shadow-pop-sm: 2px 2px 0 var(--shadow);
+  --shadow-pop-md: 3px 3px 0 var(--shadow);
+  --shadow-pop: 4px 4px 0 var(--shadow);
+  --r1: 0px;
+  --r2: 0px;
+  --r3: 0px;
+  --r4: 0px;
+  --r5: 0px;
+  --font-display: 'Silkscreen', 'Fusion Pixel', 'PingFang SC', sans-serif;
+  --font: 'Fusion Pixel', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-mono: 'Fusion Pixel Mono', 'Fusion Pixel', monospace;
+  --tr-base: 120ms steps(2, end);
+  --tr-ico: 120ms steps(2, end);
+  --dur-slow: 240ms;
+  --scale-0: var(--paper);
+  --scale-1: color-mix(in srgb, var(--cobalt) 18%, var(--panel));
+  --scale-2: color-mix(in srgb, var(--cobalt) 34%, var(--panel));
+  --scale-3: color-mix(in srgb, var(--cobalt) 54%, var(--panel));
+  --scale-4: color-mix(in srgb, var(--cobalt) 72%, var(--panel));
+  --scale-5: var(--mint);
+  --scale-6: var(--amber);
+  --scale-7: var(--verm);
+  --scale-8: var(--verm);
+  --scale-9: var(--verm);
+  --scale-10: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: none;
+}
+
+:scope *,
+:scope *::before,
+:scope *::after {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none;
+  font-weight: 400 !important;
+}
+
+/* 像素风材质：面板双层框 / 硬投影；读数屏保留半调点阵 */
+:scope .s9-panel {
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  box-shadow: 2px 2px 0 var(--shadow);
+  overflow: hidden;
+}
+:scope .s9-panel:before {
+  display: none;
+}
+:scope .s9-panel--inset {
+  background: color-mix(in srgb, var(--panel) 82%, var(--paper));
+}
+:scope .s9-panel-head {
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+}
+:scope .s9-panel-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+:scope .s9-panel-title:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  background: var(--cobalt);
+  box-shadow: 2px 2px 0 var(--verm);
+  vertical-align: 1px;
+}
+:scope .s9-card,
+:scope .s9-stat,
+:scope .s9-kpi {
+  border-color: var(--rule);
+  background: var(--panel);
+}
+:scope .s9-btn {
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  box-shadow: 3px 3px 0 var(--shadow);
+  color: var(--ink);
+}
+:scope .s9-btn:hover {
+  translate: 0 -2px;
+  box-shadow: 3px 5px 0 var(--shadow);
+}
+:scope .s9-btn:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+:scope .s9-btn--primary,
+:scope .s9-btn--default {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+}
+:scope .s9-chip {
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+}
+:scope .s9-chip[data-on='1'],
+:scope .s9-chip[aria-checked='true'],
+:scope .s9-chip[aria-pressed='true'] {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+}
+:scope .s9-tag {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+:scope .s9-tag--accent { border-color: var(--verm); color: var(--verm); }
+:scope .s9-tag--blue { border-color: var(--cobalt); color: var(--cobalt); }
+:scope .s9-tag--green { border-color: var(--mint); color: var(--mint); }
+:scope .s9-tag--red { border-color: var(--verm); color: var(--verm); }
+:scope .s9-tag--gold { border-color: var(--amber); color: var(--amber); }
+:scope .s9-tbl th {
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-display);
+}
+:scope .s9-tbl td {
+  border-bottom: 1px solid var(--rule);
+}
+:scope .s9-tbl tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--paper) 42%, transparent);
+}
+:scope .s9-screen,
+:scope .s9-display-panel,
+:scope .s9-seven,
+:scope .s9-heat,
+:scope .s9-atlas-body {
+  background-color: var(--display-bg);
+  background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+:scope .s9-heat-cell {
+  border: 1px solid var(--ink);
+}
+:scope .s9-weekly-plot,
+:scope .s9-bars,
+:scope .s9-progress {
+  background-color: var(--display-bg);
+  background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+:scope .s9-weekly-bar,
+:scope .s9-chart-bar {
+  background: var(--cobalt);
+  border: 2px solid var(--ink);
+}
+:scope .s9-weekly-seg-new {
+  background: var(--cobalt);
+}
+:scope .s9-weekly-seg-review {
+  background: var(--ink-2);
+}
+:scope .s9-weekly-mean {
+  border-color: var(--verm);
+}
+:scope .s9-meter-arc {
+  stroke: var(--ink);
+}
+:scope .s9-meter-pass {
+  stroke: var(--verm);
+}
+:scope .s9-meter-tick {
+  stroke: var(--ink);
+}
+:scope .s9-answer-cell {
+  border: 2px solid var(--rule);
+  background: var(--panel);
+}
+:scope .s9-answer-cell[data-state='done'] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--cobalt) 16%, var(--panel));
+}
+:scope .s9-answer-cell[data-state='current'] {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+}
+:scope .s9-page {
+  background: transparent;
+}
+:scope .s9-page-shell {
+  max-width: none;
+}
+:scope a[href],
+:scope button {
+  cursor: default;
+}
+
+/* 320px 兜底：嵌入页面保持 S9 布局，只允许按钮与弹性行在窄屏收窄，不产生页面级横拖 */
+:scope .s9-page,
+:scope .s9-page-shell,
+:scope .s9-board-body {
+  max-width: 100%;
+  min-width: 0;
+}
+
+:scope .s9-btn,
+:scope .s9-chip {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+:scope .s9-row,
+:scope .s9-spread {
+  min-width: 0;
+}
+
+:scope .s9-tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:scope .s9-spread {
+  flex-wrap: wrap;
+}
+
+/* 窄屏兜底：长标签 / 说明换行，数据表自身成为横向滚动区，避免页面级横拖 */
+:scope .s9-note,
+:scope .s9-label,
+:scope .s9-tag {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+:scope .s9-cols,
+:scope .s9-cols > *,
+:scope .s9-stack,
+:scope .s9-stack > * {
+  min-width: 0;
+}
+
+:scope .s9-tbl {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 639px) {
+  :scope .s9-due-grid {
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  }
+
+  :scope .s9-due-col {
+    min-width: 0;
+  }
+}
+
+:scope .s9-ds-readout {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:scope .s9-ds-readout .s9-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:scope .s9-nec-toolbar {
+  flex-wrap: wrap;
+}
+
+:scope .s9-nec-toolbar > *,
+:scope .s9-nec-toolbar .s9-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:scope .s9-rbn-after,
+:scope .s9-rbn-after > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:scope .s9-rbn-after p,
+:scope .s9-rbn-after b {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  :scope .s9-copy-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  :scope .s9-copy-side {
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+}
+
+.pp-pg.pp-s9-page {
+  gap: 0;
+}
+
+@scope (.pp-s9-embed) {
+  .s9-bd-usage {
+    background: var(--panel);
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+}
+
+@scope (.pp-s9-embed) {
+  .s9-page .s9-bd-usage[data-usage][data-sat] {
+    background: var(--panel) !important;
+    border-color: var(--mint) !important;
+    color: var(--mint) !important;
+  }
+}
+
+/* 像素艺术渲染约束：嵌入的 S9 布局保持 1:1，但渲染按像素绘画处理 */
+@scope (.pp-s9-embed) {
+  :scope {
+    background: transparent;
+    -webkit-font-smoothing: none;
+    text-rendering: optimizeSpeed;
+  }
+
+  :scope *,
+  :scope *::before,
+  :scope *::after {
+    -webkit-font-smoothing: none;
+    text-rendering: optimizeSpeed;
+  }
+
+  :scope svg,
+  :scope svg * {
+    shape-rendering: crispEdges !important;
+  }
+
+  :scope img,
+  :scope canvas,
+  :scope video {
+    image-rendering: pixelated;
+  }
+
+  :scope .s9-page,
+  :scope .s9-page-shell,
+  :scope .s9-board-body {
+    background: transparent;
+  }
+
+  :scope * {
+    transition-timing-function: steps(2, end) !important;
+  }
+
+  :scope .s9-page ::selection {
+    background: var(--cobalt);
+    color: var(--on-cobalt);
+  }
+}
+
+html[data-reduce='1'] .pp-s9-embed *,
+html[data-reduce='1'] .pp-s9-embed *::before,
+html[data-reduce='1'] .pp-s9-embed *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-s9-embed *,
+  .pp-pg *,
+  .pp-master * {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* 像素化图表的贴图与 CSS 图表像素块 */
+.pp-pixel-fo {
+  pointer-events: none;
+}
+
+.pp-pixel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+@scope (.pp-s9-embed) {
+  .s9-weekly-bar,
+  .s9-chart-bar,
+  .s9-progress-cell,
+  .s9-heat-cell,
+  .s9-answer-cell,
+  .s9-drag-handle {
+    border: 2px solid var(--ink) !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .s9-weekly-plot,
+  .s9-bars,
+  .s9-progress {
+    border: 2px solid var(--ink);
+    background-color: var(--display-bg) !important;
+    background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px) !important;
+    background-size: 4px 4px !important;
+    box-shadow: none !important;
+  }
+
+  .s9-progress {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background-image: none !important;
+  }
+
+  .s9-progress-cell {
+    flex: 1;
+    margin: 0 !important;
+  }
+
+  .s9-progress-cell[data-state='done'] {
+    background: var(--cobalt) !important;
+  }
+
+  .s9-weekly-seg-new {
+    border: 1px solid var(--ink);
+  }
+
+  .s9-weekly-seg-review {
+    border: 1px solid var(--ink);
+  }
+
+  .s9-weekly-meter,
+  .s9-weekly-meter i,
+  [class*='-chart'] i,
+  [class*='-plot'] i,
+  [class*='-bar'] i {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background-image: none !important;
+  }
+
+  .s9-heat-cell {
+    border-color: var(--ink) !important;
+  }
+
+  .s9-page .s9-panel .s9-panel-body .s9-tbl {
+    border: 2px solid var(--rule);
+  }
+}
+
+@scope (.pp-s9-embed) {
+  .s9-muf-hcells,
+  .s9-sl-trend-bars,
+  .s9-sl-kp-grid,
+  .s9-sl-idx-grid {
+    gap: 2px !important;
+    padding: 3px;
+    border: 2px solid var(--ink);
+    background-color: var(--display-bg) !important;
+    background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px) !important;
+    background-size: 4px 4px !important;
+    box-shadow: none !important;
+  }
+
+  .s9-muf-cell,
+  .s9-sl-bar,
+  .s9-sl-trend-bars i,
+  .s9-sl-kp-grid i,
+  .s9-sl-idx-grid i {
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
