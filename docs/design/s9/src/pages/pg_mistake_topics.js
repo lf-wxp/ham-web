@@ -154,23 +154,21 @@ S9.B.pg_mistake_topics = () => {
       </div>
       <div class="s9-atlas-head-row">
         <h2 class="s9-h s9-atlas-title">易错知识点</h2>
-        <a class="s9-btn s9-btn--sm s9-btn--outline s9-btn--no-arrow" href="#/mistakes">全部错题 →</a>
+        ${F.btn(`全部错题 →`, { variant: 'outline', small: true, noArrow: true, href: `#/mistakes` })}
       </div>
       <span class="s9-note s9-atlas-sub">错题按域与知识点聚合成热力图</span>
     </div>
 
-    <div class="s9-panel s9-atlas-panel" ${S9.attrI(2)}>
-      ${F.panelHead('域 × 知识点 / ERROR ATLAS', '按错题数从多到少')}
+    ${F.panel('', '', `
       <div class="s9-atlas-body">
         ${summary}
         ${legend}
         <div class="s9-atlas-domains">${domains.map(domainBlock).join('')}</div>
         <div class="s9-atlas-sample">示意样本 · 非业务读数；热度按 heat_level / heat_percent 口径展示，正确率取 study-stats 累计值。</div>
       </div>
-    </div>
+    `, { className: 's9-atlas-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('域 × 知识点 / ERROR ATLAS', '按错题数从多到少') })}
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('空态 / EMPTY STATE', '无归因错题时')}
+    ${F.panel('', '', `
       <div class="s9-atlas-empty-body">
         <span class="s9-atlas-kicker">NO MISTAKES</span>
         <span class="s9-atlas-empty-icon">${F.iconSvg('bookmark')}</span>
@@ -178,11 +176,9 @@ S9.B.pg_mistake_topics = () => {
         <span class="s9-note">去「练习」「模拟考试」或「闪卡」作答后，答错的题目会自动收进这里。</span>
         <span class="s9-note">只有带分类码的错题会参与归因；其余错题见「全部错题」。</span>
       </div>
-    </div>
+    `, { attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('空态 / EMPTY STATE', '无归因错题时') })}
 
-    <div class="s9-panel" ${S9.attrI(4)}>
-      ${F.panelHead('数据契约 / DATA CONTRACT', contract.availability)}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-atlas-contract-table" tabindex="0" role="region" aria-label="数据契约表">
           ${F.table(['契约项', '内容', '来源 / 判定', '状态'], contract.rows.map((r) => [
             F.mono(r[0]),
@@ -193,7 +189,6 @@ S9.B.pg_mistake_topics = () => {
         </div>
         ${F.note(contract.note)}
         ${F.note('示意样本 · 非业务读数；板内链接落到 practice / mistakes 板，产品 href 记录在 data-route。')}
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(4)}`, bodyClassName: 's9-stack', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}
   </div>`;
 };

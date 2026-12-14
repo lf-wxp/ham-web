@@ -1,3 +1,20 @@
+/* ---------- 可点控件的光标 ---------- */
+/* `<button>` 的 UA 光标是 default：页面专属按钮（.s9-pskr-chip / .s9-gear-model / .s9-muf-cell …）
+   只写了 `border: 0` / 背景，鼠标移上去仍是箭头，看起来不可点。
+   `:where()` 保持 0 特异性，`.s9-knob` 的 grab、滑杆的 ew-resize 等专用光标照旧覆盖。 */
+:where(
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='radio'],
+  [role='option'],
+  [role='switch']:not([aria-disabled='true']),
+  [role='checkbox']:not([aria-disabled='true'])
+) { cursor: pointer; }
+
+/* 文本控件统一 I 形光标（此前是箭头，和「不可编辑」混淆） */
+:where(input:not([type='button']):not([type='submit']):not([type='checkbox']):not([type='radio']), textarea) { cursor: text; }
+
 /* ---------- 统一焦点环 / 读屏专用节点 ---------- */
 .s9-sr-only {
   position: absolute;

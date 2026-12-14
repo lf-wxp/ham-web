@@ -1,5 +1,12 @@
 /* S9 CONSOLE · data-display/table.js · F.table · 模块归属见 docs/design/s9-console-design-structure.md 附录 A */
-F.table = (heads, rows, opt = {}) => `<table class="s9-tbl"${opt.density ? ` data-density="${opt.density}"` : ''}${opt.id ? ` id="${opt.id}"` : ''}>
+F.table = (heads, rows, opt = {}) => {
+  const cls = ['s9-tbl', opt.className || ''].filter(Boolean).join(' ');
+  const tableAttrs = [
+    opt.density ? `data-density="${opt.density}"` : '',
+    opt.id ? `id="${opt.id}"` : '',
+    opt.attrs || '',
+  ].filter(Boolean).join(' ');
+  return `<table class="${cls}"${tableAttrs ? ` ${tableAttrs}` : ''}>
   <thead><tr>${heads.map((h, i) => {
     const o = typeof h === 'string' ? { text: h } : h;
     const attrs = [
@@ -25,5 +32,6 @@ F.table = (heads, rows, opt = {}) => `<table class="s9-tbl"${opt.density ? ` dat
     }).join('')}</tr>`;
   }).join('')}</tbody>
 </table>`;
+};
 /* 工具图表：参数变化驱动动点/曲线，不引第三方图表库 */
 /* 工作台主图：方向图 / 频谱 / Smith 轨迹 / 瀑布，均由参数信号驱动 */

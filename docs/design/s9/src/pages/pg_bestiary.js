@@ -172,7 +172,7 @@ S9.B.pg_bestiary = () => {
       </div>
 
       <div class="s9-bestiary-archive">
-        <div class="s9-panel s9-bestiary-toolbar" ${S9.attrI(5)}>
+        ${F.panel('', '', `
           <div class="s9-panel-body s9-bestiary-toolbar-body">
             <div class="s9-bestiary-toolbar-main">
               ${F.label('当前专题')}
@@ -182,7 +182,7 @@ S9.B.pg_bestiary = () => {
             </div>
             ${F.btn('排查到期干扰', { act: 'go', board: 'pg_battle', variant: 'accent' })}
           </div>
-        </div>
+        `, { className: 's9-bestiary-toolbar', rawBody: true, attrs: `${S9.attrI(5)}` })}
         <div class="s9-bestiary-archive-panel" ${S9.attrI(6)}>
           ${F.panel('干扰档案 / ENTRIES', `${total} / ${total} 个 · 到期优先`, `
             <ul class="s9-bestiary-list">${records.map(recordRow).join('')}</ul>
@@ -242,9 +242,7 @@ S9.B.pg_bestiary = () => {
       `)}
     </div>
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [
           ['共享骨架', '读数 + 专题筛选 → 档案行 → 排查'],
           ['组件规范', 'F.readout · F.progress · F.tag · F.btn'],
@@ -252,7 +250,6 @@ S9.B.pg_bestiary = () => {
           ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6'],
         ], { density: 'compact' })}
         ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-      </div>
-    </div>
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条') })}
   </div>`;
 };

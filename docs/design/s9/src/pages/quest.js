@@ -128,20 +128,14 @@ S9.B.quest = () => {
       ${F.note('未解锁的站是禁用按钮（disabled），对应产品里的置灰牌子；六种状态之外不补假读数。')}
     `, { attrs: S9.attrI(5) })}
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(6)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '关卡带 → 下一站组卷 → 作答 → 信号格结算'], ['组件规范', 'F.progress · F.readout · F.table · F.btn'], ['差异清单', '战斗与图鉴在 /battle /bestiary，不在本板；本板只到「开始通联」为止。'], ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；158 张模板板只作路由骨架，见 s9-console-page-coverage.md §6。')}
-      </div>
-    </div>
-    <div class="s9-panel" ${S9.attrI(7)}>
-      ${F.panelHead('参数态 / PARAMETER STATES', '状态矩阵 · 输入输出同一视图')}
-      <div class="s9-panel-body s9-stack">
+        ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(6)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条') })}
+    ${F.panel('', '', `
         ${F.table(['参数', '控件 / 入口', '联动状态'], [['version', '题库版本', '每站题量重算，信号格不动'], ['bank', 'A/B/C 芯片', '站点顺序不变，题量与信号格按题库分别记录'], ['?stage=', '站点参数（来自 /battle 返回）', '本关组卷；未解锁时提示先通关前一站']], { density: 'compact' })}
         ${F.note('参数态写在所属板的状态矩阵中；不影响每条路由有板文件')}
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(7)}`, bodyClassName: 's9-stack', head: F.panelHead('参数态 / PARAMETER STATES', '状态矩阵 · 输入输出同一视图') })}
 
     ${F.note('数据来自本地存档（rpg-stars）与题库，无需联网。')}
   </div>`;

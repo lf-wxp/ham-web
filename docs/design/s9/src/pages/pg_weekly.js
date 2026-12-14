@@ -71,7 +71,7 @@ S9.B.pg_weekly = () => {
         <span class="s9-weekly-kicker">LEARNING / WEEKLY DEBRIEF</span>
         ${F.tag('LOCAL DATA')}
         ${F.tag('示意样本')}
-        <a class="s9-btn s9-btn--sm s9-btn--ghost s9-btn--no-arrow s9-weekly-progress" href="#/progress" data-route="/progress">学习进度 →</a>
+        ${F.btn(`学习进度 →`, { variant: 'ghost', small: true, noArrow: true, className: 's9-weekly-progress', href: `#/progress`, data: { route: '/progress' } })}
       </div>
       <h2 class="s9-h s9-weekly-title">学习周报</h2>
       <span class="s9-note">近两周作答趋势与本周回顾</span>
@@ -136,7 +136,7 @@ S9.B.pg_weekly = () => {
             </div>
             <div class="s9-weekly-weak-meta"><span class="s9-mono">作答 12 题</span> · <span class="s9-weekly-weak-level">危险</span></div>
             ${F.note('按累计正确率排序；作答 5 题以上的分类才进入判定。相对最弱，不代表不达标。')}
-            <a class="s9-btn s9-btn--accent s9-weekly-cta" href="#/practice" data-route="/practice?bank=A&topic=propagation">专项练习 →</a>
+            ${F.btn(`专项练习 →`, { variant: 'accent', className: 's9-weekly-cta', href: `#/practice`, data: { route: '/practice?bank=A&topic=propagation' } })}
           </div>
         `)}
       </div>
@@ -144,11 +144,10 @@ S9.B.pg_weekly = () => {
 
     <div class="s9-cols s9-weekly-main" style="--cols: minmax(0, 8fr) minmax(0, 4fr)">
       <div class="s9-weekly-panel-col" ${S9.attrI(5)}>
-        <div class="s9-panel s9-weekly-exams-panel">
-          ${F.panelHead('最近模拟考 / MOCK EXAMS', '常规卷 · 最近 5 次 · 不含薄弱组卷')}
+        ${F.panel('', '', `
           <div class="s9-weekly-exams">${exams.map(examRow).join('')}</div>
           <div class="s9-weekly-panel-note">判定按各题库合格线；薄弱项组卷不计入。</div>
-        </div>
+        `, { className: 's9-weekly-exams-panel', rawBody: true, head: F.panelHead('最近模拟考 / MOCK EXAMS', '常规卷 · 最近 5 次 · 不含薄弱组卷') })}
       </div>
 
       <div class="s9-weekly-panel-col" ${S9.attrI(6)}>
@@ -195,9 +194,7 @@ S9.B.pg_weekly = () => {
       ${F.tag('示意样本 · 非业务读数')}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(8)}>
-      ${F.panelHead('数据契约 / DATA CONTRACT', contract.availability)}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-weekly-contract" tabindex="0" role="region" aria-label="数据契约表">
           ${F.table(['模块', '读数 / 能力', '工程来源'], [
             [F.mono('读数带'), '作答 / 新题 / 连续 / 错题 / 时长', 'study-daily · daily-checkin · mistake-book'],
@@ -209,7 +206,6 @@ S9.B.pg_weekly = () => {
         </div>
         ${F.note(contract.note)}
         ${F.note('示意样本 · 非业务读数；板内读数只用于版式评审，真实值来自上述本地存档。')}
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(8)}`, bodyClassName: 's9-stack', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}
   </div>`;
 };

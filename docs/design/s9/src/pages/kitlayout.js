@@ -15,9 +15,7 @@ S9.B.kitlayout = () => {
       <span class="s9-tag s9-tag--blue">--PAGE-MAX</span>
     </div>
 
-    <div class="s9-panel" ${S9.attrI(2)}>
-      ${F.panelHead('数据表格 / Table', 'Table / TableHeader / TableRow · 排序 · 行选中 · 密度 · 空态 · 分页')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-row">
           <span class="s9-label" style="min-width: 60px">密度</span>
           ${F.chip('紧凑', { act: 'kit-density', data: { density: 'compact' } })}
@@ -25,7 +23,7 @@ S9.B.kitlayout = () => {
           ${F.chip('宽松', { act: 'kit-density', data: { density: 'loose' } })}
           ${F.note('点表头切升降序 · 点行切选中 · 数值列右对齐等宽')}
         </div>
-        ${F.table([{ text: '', attrs: 'style="width: 26px"' }, '呼号 / CALL', '波段 / BAND', 'S 表', '时间 / UTC'],
+        ${F.table([{ text: '', attrs: `style="width: 26px"` }, '呼号 / CALL', '波段 / BAND', 'S 表', '时间 / UTC'],
           rows.map(r => r.slice(0, 4)), {
             density: 'default',
             tbodyId: 'kit-tbody',
@@ -45,12 +43,9 @@ S9.B.kitlayout = () => {
           ${F.pager(1, 3, 'kit-page', { prevDisabled: true })}
         </div>
         <div class="s9-card" style="padding: 0; overflow: hidden">${F.tableEmpty('NO SIGNAL · 没有匹配的记录 · 调整筛选后重试')}</div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(2)}`, bodyClassName: 's9-stack', head: F.panelHead('数据表格 / Table', 'Table / TableHeader / TableRow · 排序 · 行选中 · 密度 · 空态 · 分页') })}
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('页面骨架 / PageHeader · PageContainer · Panel', '版心只有一个来源：max-w-5xl = var(--page-max) = var(--md-page-max)')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-layout-box s9-stack">
           <div class="s9-layout-bar" data-kind="accent">TOP BAR · 顶栏与版心同宽 · 品牌文字在 360px 折叠</div>
           <div class="s9-layout-viewport s9-stack" data-bp="1024">
@@ -70,12 +65,9 @@ S9.B.kitlayout = () => {
           ${F.chip('1024', { act: 'kit-bp', data: { bp: 1024 }, on: true })}
           ${F.note('断点只有五档 480 / 640 / 720 / 900 / 1024，外加外壳两档 768 / 360；窄屏档写 640 不写 639')}
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(3)}`, bodyClassName: 's9-stack', head: F.panelHead('页面骨架 / PageHeader · PageContainer · Panel', '版心只有一个来源：max-w-5xl = var(--page-max) = var(--md-page-max)') })}
 
-    <div class="s9-panel" ${S9.attrI(4)}>
-      ${F.panelHead('栅格与容器族 / Grid · Stack · Divider · SectionHead', '12 列 · 4px 间隙 · 圆角 4 / 6 / 8 / 10 / 14px')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-layout-grid">${Array.from({ length: 12 }, (_, i) => `<i data-fill="${i < 8 ? 1 : 0}"></i>`).join('')}</div>
         <div class="s9-ruler"><span>480</span><span>640</span><span>720</span><span>900</span><span>1024</span></div>
         <div class="s9-cols" style="--cols: repeat(3, 1fr)">
@@ -83,12 +75,9 @@ S9.B.kitlayout = () => {
           <div class="s9-stack">${F.label('排列原语')}<div class="s9-note">${F.mono('s9-cols')} 网格（--cols 变量）/ ${F.mono('s9-stack')} 纵向 / ${F.mono('s9-row')} 横向 / ${F.mono('s9-spread')} 两端对齐；间距统一 8px 基准。</div></div>
           <div class="s9-stack">${F.label('反馈与导航件')}<div class="s9-note">Tabs / Pagination / Progress / Separator / Tooltip / Toast / Dialog · Sheet；焦点环统一 2px 断开虚线，弹层焦点与滚动锁各只有一份实现。</div></div>
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(4)}`, bodyClassName: 's9-stack', head: F.panelHead('栅格与容器族 / Grid · Stack · Divider · SectionHead', '12 列 · 4px 间隙 · 圆角 4 / 6 / 8 / 10 / 14px') })}
 
-    <div class="s9-panel" ${S9.attrI(5)}>
-      ${F.panelHead('其他基础件', 'Tabs · Pagination · Progress · Tooltip · Toast · Separator')}
-      <div class="s9-panel-body"><div class="s9-cols" style="--cols: repeat(3, 1fr)">
+    ${F.panel('', '', `<div class="s9-cols" style="--cols: repeat(3, 1fr)">
         <div class="s9-stack">
           ${F.label('TABS / 点击切换')}
           <div class="s9-row" style="gap: 6px">
@@ -111,8 +100,7 @@ S9.B.kitlayout = () => {
           ${F.rule()}
           ${F.note('Separator · 1px 冷描边 · 只作分隔，不承担层级')}
         </div>
-      </div></div>
-    </div>
+      </div>`, { attrs: `${S9.attrI(5)}`, bodyClassName: '', head: F.panelHead('其他基础件', 'Tabs · Pagination · Progress · Tooltip · Toast · Separator') })}
 
     <div class="s9-note" ${S9.attrI(6)}>落地映射：${F.mono('Table* / Pagination / Tabs / Progress / Separator / Tooltip / Toast / Dialog / Sheet')} 取 ${F.mono('crates/app/src/ui/')}；${F.mono('PageHeader / PageContainer / StickyPanel')} 取 ${F.mono('kit_modern/')}。页面级动效仍只有 ${F.mono('interaction.css')} 的 ${F.mono('#route-content[data-sig=…]')} 一条来源；像素风零影响。</div>
     <div class="s9-row" ${S9.attrI(7)}>${F.btn('只读展示 · 数据形态', { act: 'go', board: 'kitdisplay', variant: 'outline', small: true })}${F.btn('弹层 · 反馈 · 图标', { act: 'go', board: 'kitsurface', variant: 'outline', small: true })}${F.note('补齐 Readout / Badge / Tile / QRow / TableDensity / SortOrder 与 Toast / Dialog / MIcon')}</div>

@@ -13,7 +13,7 @@ S9.B.spec = () => {
   ];
   return `
   <div class="s9-page s9-cards-mobile" ${S9.attrI(1)}>
-    <div class="s9-panel" style="padding: 18px">
+    ${F.panel('', '', `
       <div class="s9-cols" style="--cols: 7fr 5fr">
         <div class="s9-stack">
           ${F.label('CONCEPT / 设计思路')}
@@ -26,7 +26,7 @@ S9.B.spec = () => {
             ${F.tag('单一顶部柔光')}
           </div>
         </div>
-        <div class="s9-panel s9-panel--inset" style="padding: 14px">
+        ${F.panel('', '', `
           ${F.label('三层信息密度 / 文字永远在最上层')}
           <div class="s9-stack" style="margin-top: 10px; gap: 6px">
             <div class="s9-list-row">${F.mono('01')}<span>底噪层</span><span class="s9-note" style="margin-left: auto">网格 / 扫描线，只在仪器区</span></div>
@@ -39,14 +39,12 @@ S9.B.spec = () => {
             <li><b>单一组件语法</b>：控件 40 / 30px，圆角 4/6/8/10/14px，120/180/320ms，2px 断开虚线焦点环</li>
             <li><b>直观性</b>：旋钮旁必有读数与单位，灯旁必有文字；颜色永不单独承载状态</li>
           </ul>
-        </div>
+        `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', rawBody: true })}
       </div>
-    </div>
+    `, { rawBody: true, attrs: 'style="padding: 18px"' })}
 
     <div class="s9-cols" style="--cols: 1fr 1fr 1fr" ${S9.attrI(2)}>
-      <div class="s9-panel">
-        ${F.panelHead('配色方案 / 角色', 'DARK / LIGHT 双档')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-swatch-row">${colors.map(([v, c, name]) => `<span class="s9-swatch" style="background:${c}" title="DARK ${v} ${c} · ${name}"></span>`).join('')}</div>
           <div class="s9-note">深色 ${F.mono('#04050a / #0b0d13 / #12151e')}；浅色 ${F.mono('#e8ecf3 / #f7f9fc / #edf1f7')} 同为冷灰梯度（不用纯白），语义色降饱和压明度；去辉光、扫描线降至 4%。辉光只出现在描边 / 指针 / 峰值 / 指示灯，半径 &lt;8px；紫不作大面积背景。</div>
           <ul class="s9-spec-list">
@@ -54,40 +52,29 @@ S9.B.spec = () => {
             <li><b>蓝 深 #6f8cff / 浅 #2f5bd8</b>：选中与当前位置；<b>绿 深 #35e39f / 浅 #0f7a5a</b>：判对与主波形</li>
             <li><b>状态色按承载面取 token</b>，字面色值只在 :root 与主题块出现</li>
           </ul>
-        </div>
-      </div>
-      <div class="s9-panel">
-        ${F.panelHead('字体体系 / 三个声部', 'TABULAR-NUMS')}
-        <div class="s9-panel-body s9-stack">
+        `, { bodyClassName: 's9-stack', head: F.panelHead('配色方案 / 角色', 'DARK / LIGHT 双档') })}
+      ${F.panel('', '', `
           <div class="s9-type-row">${F.label('DISPLAY ≥26px')}<span class="s9-display" style="font-size: 22px">备考信号 S9</span></div>
           <div class="s9-type-row">${F.label('BODY 15–17.5px')}<span style="font-size: 15px">从第一道题，到你的操作证</span></div>
           <div class="s9-type-row">${F.label('MONO / 仪器')}<span class="s9-mono" style="font-size: 15px">14.200 MHz · Q 024/040</span></div>
           <div class="s9-type-row">${F.label('MICRO LABEL')}${F.label('RX / TX · 10px · .12em')}</div>
           <div class="s9-note">Bricolage Grotesque + Noto Sans SC Display 900（标题）／ Geist + 中文系统黑体（正文）／ IBM Plex Mono（全部数字、频率、题号、倒计时、呼号）。禁止 Inter / Roboto / Arial 与假字乱码。</div>
-        </div>
-      </div>
-      <div class="s9-panel">
-        ${F.panelHead('几何 / 动效 / 状态', '120 · 180 · 320MS')}
-        <div class="s9-panel-body s9-stack">
+        `, { bodyClassName: 's9-stack', head: F.panelHead('字体体系 / 三个声部', 'TABULAR-NUMS') })}
+      ${F.panel('', '', `
           <div class="s9-table" style="--cols: 1fr auto">
             <div class="s9-tr" data-head="1"><span>动作</span><span>时长 / 取值</span></div>
             ${[['按压快反馈', '120ms'], ['状态 / 波段切换', '180ms'], ['锁定 / 弹层进场', '320ms / 180ms'], ['扫描线 / 声呐环', '560ms'], ['数字滚动', '760ms / 16 步'], ['首页首帧编排', '560 / 520 / 420ms · 70ms 错峰'], ['滚动浮现 / 三层视差', '520ms · .18 / .30 / .15'], ['循环电波 / 实时波形', '3.2s / 2.4s · 离屏暂停'], ['换页补登记', '220ms / 640ms'], ['缓动', 'cubic-bezier(.2,.7,.3,1)'], ['降级', '1ms · 内容始终可见']].map(([a, b]) => `<div class="s9-tr"><span>${a}</span><span class="s9-mono">${b}</span></div>`).join('')}
           </div>
           <div class="s9-note">按钮 8 态：default / hover / active / focus / loading / disabled / success / error；错误态只认 ${F.mono('aria-invalid')}，反馈走视觉 + 文字 + ARIA 三通道。各组件状态类型、时长与缓动的完整口径见「组件与状态矩阵」板的「交互状态 × 过渡口径」。</div>
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('几何 / 动效 / 状态', '120 · 180 · 320MS') })}
     </div>
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(3)}>
-      <div class="s9-panel">
-        ${F.panelHead('功能 → 电台语义', 'METAPHOR')}
-        <div class="s9-panel-body"><div class="s9-table" style="--cols: 1fr 1fr">
+      ${F.panel('', '', `<div class="s9-table" style="--cols: 1fr 1fr">
           <div class="s9-tr" data-head="1"><span>站点功能</span><span>视觉语义</span></div>
           ${mapping.map(([a, b]) => `<div class="s9-tr"><span>${a}</span><span class="s9-mono" style="font-size: 11px">${b}</span></div>`).join('')}
-        </div></div>
-      </div>
-      <div class="s9-panel">
-        ${F.panelHead('关键组件形态', 'COMPONENT KIT')}
+        </div>`, { bodyClassName: '', head: F.panelHead('功能 → 电台语义', 'METAPHOR') })}
+      ${F.panel('', '', `
         <ul class="s9-panel-body s9-spec-list">
           <li><b>按钮</b>：40/30px · 8px 圆角 · 左端 3px 发射刻度条 · 右端单线箭头 · 主 CTA 带 TX 灯</li>
           <li><b>旋钮</b>：88px 拉丝铝盘 · 24 格刻度 · 橙指针 · 中心 RX 蓝灯 · 拖动阻尼 / 松手 180ms 回弹</li>
@@ -99,12 +86,10 @@ S9.B.spec = () => {
           <li><b>导航与目录</b>：桌面吸顶侧栏 / 分类树 / 目录项 8 态 / 落点蓝环 · 窄屏可拖动 40px 悬浮 FAB 与右侧 Sheet · 768 互斥档与 z 55/56/60/70/80</li>
           <li><b>真实库存对账</b>：按 ${F.mono('crates/app/src/ui/')} 的 40+ 导出与 ${F.mono('docs/ui/modern.md')} §4 逐类补齐 —— 选择器 / 只读展示 / 弹层反馈 / 图标外壳，各板首屏附「真实取值 → S9 形态」对照表</li>
         </ul>
-      </div>
+      `, { rawBody: true, head: F.panelHead('关键组件形态', 'COMPONENT KIT') })}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(4)}>
-      ${F.panelHead('主要交互流程 / 学习闭环', 'FLOW')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-flow">
           ${[['01 值机', '首页 / 选波段'], ['02 调谐', 'TUNE · SCAN'], ['03 通联', '练习 · 模拟考'], ['04 排查', '错题 · 滤波复习'], ['05 归档', '统计 · QSL']].map(([a, b], i) => `<div class="s9-flow-step" data-on="${i === 1 ? '1' : '0'}"><span class="s9-label">${a}</span><span style="font-size: 13px">${b}</span><span class="s9-note">${['IDLE', 'SCANNING → LOCKED', 'RX / TX', 'QRM → FILTER ON', 'LOG / PASS'][i]}</span></div>`).join('')}
         </div>
@@ -120,20 +105,19 @@ S9.B.spec = () => {
             ['只读展示', { act: 'go', board: 'kitdisplay', small: true }],
             ['弹层与图标', { act: 'go', board: 'kitsurface', small: true }],
             ['闯关战斗', { act: 'go', board: 'quest', small: true }],
-            ['速查索引', { act: 'go', board: 'indexref', small: true }],
+            ['公式速查', { act: 'go', board: 'indexref', small: true }],
             ['知识库', { act: 'go', board: 'knowledge', small: true }],
-            ['日志与辅助', { act: 'go', board: 'aux', small: true }],
-            ['复杂工具工作台', { act: 'go', board: 'toolworkbench', small: true }],
+            ['竞赛录入 · 操作台', { act: 'go', board: 'aux', small: true }],
+            ['波形实验室 · 信号台', { act: 'go', board: 'toolworkbench', small: true }],
             ['打开 ⌘K 调谐台', { act: 'palette', small: true }],
           ].map(([label, o]) => F.btn(label, o)).join('')}
           ${F.note('⌘K 在任意页全局搜索并锁定跳转；TUNE / SCAN / MODE 三套动作在总状态条实时联动。')}
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(4)}`, bodyClassName: 's9-stack', head: F.panelHead('主要交互流程 / 学习闭环', 'FLOW') })}
 
     <div class="s9-cols" style="--cols: 1fr 1fr 1fr" ${S9.attrI(5)}>
       <div class="s9-card">${F.label('无线电元素 / 结构性使用')}<p class="s9-note" style="margin-top: 8px">同心电波弧 · 频率刻度尺 · 频谱柱与瀑布图 · S 表与 S9 合格线 · 示波波形与噪声底 · 1px 扫描线 · 滚花旋钮 · RX/TX/WARN/INFO 灯 · 七段屏 · 发射塔细线 · QSL 勋章。</p></div>
       <div class="s9-card">${F.label('页面密度三档')}<p class="s9-note" style="margin-top: 8px">Landing 沉浸 / Practice · Lab 仪器 / Read 长文 · Index 速查 · Board 看板。留白自上而下递减，禁止满屏同重量卡片；所有数据带单位、坐标刻度与图例。</p></div>
-      <div class="s9-card">${F.label('覆盖口径与落地映射')}<p class="s9-note" style="margin-top: 8px">28 张页面级 + 158 张路由骨架，族级矩阵只作组件契约参考、不参与覆盖判定；逐项映射见 s9-console-page-coverage.md §6。落地走 ${F.mono('style/modern/')} 与 ${F.mono('kit_modern/')}，控件仍取 ${F.mono('crates/app/src/ui/')}；像素风零影响。</p></div>
+      <div class="s9-card">${F.label('覆盖口径与落地映射')}<p class="s9-note" style="margin-top: 8px">${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，族级矩阵只作组件契约参考、不参与覆盖判定；逐项映射见 s9-console-page-coverage.md §6。落地走 ${F.mono('style/modern/')} 与 ${F.mono('kit_modern/')}，控件仍取 ${F.mono('crates/app/src/ui/')}；像素风零影响。</p></div>
     </div>`;
 };

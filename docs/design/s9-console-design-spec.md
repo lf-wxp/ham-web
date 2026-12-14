@@ -1,7 +1,7 @@
 # S9 CONSOLE 设计规范
 
 > **性质**：`s9-console-design.html`（198 张设计板 + 外壳）的**现行开发规范**，供改板、扩展、落地实现与评审时直接对照。
-> **事实源**：`docs/design/s9/` 下运行中的模块源码（16 个 CSS + 325 个 JS），由 `s9-console-design.html` 按序装配。
+> **事实源**：`docs/design/s9/` 下运行中的模块源码（17 个 CSS + 330 个 JS），由 `s9-console-design.html` 按序装配。
 > 本文档是规则的可读表述，不替代源码；冲突时以源码为准并立即回写（§1.3）。模块划分见 `s9-console-design-structure.md`。
 > **读者**：改设计板的开发人员、把设计板落成界面代码的开发人员、评审者。
 > **初始版本**：2026-11-17。修订方式见 §10.4。
@@ -67,7 +67,7 @@
 
 | 文件 | 职责 | 关系 |
 | --- | --- | --- |
-| `s9-console-design.html` + `s9/` | 可运行的装配入口 + 16 个 CSS / 325 个 JS 模块（事实源） | 本规范描述它 |
+| `s9-console-design.html` + `s9/` | 可运行的装配入口 + 17 个 CSS / 330 个 JS 模块（事实源） | 本规范描述它 |
 | `s9-console-design-spec.md` | 现行开发规范（本文件） | 唯一完整规则表述 |
 | `s9-console-ui-prompts.md` | 生图提示词交付稿 | 只表达视觉意图；取值已过期，见 §1.3 |
 | `docs/README.md` + `docs/ui/*.md` | 产品代码现行规范 | 另一适用范围，见 §1.1 |
@@ -141,6 +141,7 @@
 | 分组 | token | 值 | 成员 |
 | --- | --- | --- | --- |
 | 版式内局部层 | `--z-flow-caption` / `--z-grid` / `--z-board` | 2 / 3 / 4 | 流程标签、网格叠层、板内容 |
+| 页面内局部层 | `--z-local-under` / `--z-local-base` / `--z-local-mark` / `--z-local-hud` / `--z-local-tip` | 0 / 1 / 2 / 3 / 6 | 装饰底 < 内容 < 标记 < HUD / 吸顶 < 提示（同一 stacking context 内） |
 | 手机预览内 | `--z-fab` / `--z-fab-mask` / `--z-fab-sheet` | 6 / 8 / 9 | FAB、遮罩、抽屉 |
 | 局部吸顶 | `--z-local-dock` | 20 | 手机 dock、吸顶 frame（局部 stacking context，不与全局浮层比大小） |
 | 全局浮层 | `--z-overlay` / `--z-panel` / `--z-modal` | 20 / 21 / 22 | 遮罩、调谐台 / 抽屉、模态 |
@@ -159,10 +160,11 @@
 | 扫描 / 涟漪 | `--dur-scan` | 560ms |
 | 实时波形循环 | `--dur-live` | 2400ms |
 | 塔台电波（复用 modern UI） | `--dur-ring` | 4200ms，对齐 `md-ring-out` |
-| 卫星漂浮 / EME 去程 / 回程 | `--dur-sat` / `--dur-eme` / `--dur-eme-back` | 7000 / 5000 / 7000ms |
-| 月盘呼吸 / 极光漂移 | `--dur-moon` / `--dur-aurora` | 9000 / 18000ms |
+| 传播模拟：路径 / 回波 / 环波 / 接收 LED（复用 modern UI） | `--dur-lab-flow` / `--dur-lab-echo` / `--dur-lab-ring` / `--dur-lab-blink` | 2800 / 3600 / 3800 / 1800ms，对齐 `md-lab-flow` / `md-ring-out` / `md-lab-blink` |
+| 极光漂移 | `--dur-aurora` | 18000ms，对齐 `md-aurora-drift` |
 | 闪烁 | `--dur-blink` | 900ms |
 | 骨架扫光 | `--dur-skel` | 1600ms |
+| 页面循环：旋转 / 脉冲 / 呼吸 / 扫光 / 漂移 / 演示 | `--dur-spin` / `--dur-pulse-fast` / `--dur-pulse` / `--dur-ping` / `--dur-breathe` / `--dur-pulse-slow` / `--dur-sweep` / `--dur-glide` / `--dur-sheen` | 900 / 1200 / 1400 / 1600 / 1800 / 2200 / 2400 / 2800 / 1250ms |
 | 首帧阶梯 | `--dur-enter-1..5` | 420 / 520 / 560 / 640 / 720ms |
 | 首帧错峰 | `--dur-stagger-1..7` | 26 / 40 / 70 / 110 / 140 / 180 / 250ms |
 | 缓动 | `--ease` | `cubic-bezier(.2,.7,.3,1)` |
@@ -170,7 +172,7 @@
 | 塔台扩散（唯一例外） | `--ease-out` | `cubic-bezier(.16,1,.3,1)`，对齐 `--md-ease-out`，仅用于环波 |
 | 主题切换 | `--tr-theme` | 只含 `background-color / border-color / color / box-shadow / fill / stroke`，各 180ms；**不含** `transform / opacity` |
 
-派生关系用 `calc`，不复制数值：塔台电波相位 `calc(var(--dur-ring) / -3)`、`calc(var(--dur-ring) * -2 / 3)`（等效 modern UI 的 1.4s / 2.8s 错峰，负相位让首帧铺满）。
+派生关系用 `calc`，不复制数值：塔台电波相位 `calc(var(--dur-ring) / -3)`、`calc(var(--dur-ring) * -2 / 3)`（等效 modern UI 的 1.4s / 2.8s 错峰，负相位让首帧铺满）；传播模拟的塔顶环波同样用 `calc(var(--dur-lab-ring) / -3)`、`calc(var(--dur-lab-ring) * -2 / 3)`。
 
 **`S9.motion`（JS 计时唯一来源）**：
 
@@ -226,28 +228,30 @@ S9.motion = {
 
 ### 4.1 唯一来源
 
-**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 119 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
+**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 123 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
 
 - 完整清单以运行时 `Object.keys(S9.frag)` 为准；设计板 `kitall`「08 页面 → 全局组件接入」表由源码实时扫描 `F.*` 调用生成，改任何板会跟着变。
 - **【推荐】** 新增控件先查 §4.2 是否已有同形态工厂；确需新增时加在工厂区，不要落在页面板里。
+- **【必须】** 面板壳统一走 `F.panel`：页面不写 `<div class="s9-panel …">` + `${F.panelHead(…)}` 两份；页面专属外观用 `className` / `bodyClassName` / `attrs` 传入，打印等特殊场景用 `rawBody` / `tag`。数据契约、状态与空态、版式面板同一套壳。
+- **【必须】** 语义块也走工厂：结果态会话条用 `F.sessionBar`、错误回执行用 `F.receiptRow`、页头读数卡用 `F.readoutCard`；页面只传 `prefix` 与数据，不复制结构与转义。三者的类名仍落在 `s9-<prefix>-*` 上，页面专属布局与响应式规则不用改。
 
 ### 4.2 组件分类索引
 
 | 类别 | 代表工厂 | 什么时候用 |
 | --- | --- | --- |
-| 外壳 / 版式 | `F.frame` `F.frameMore` `F.frameMoreTrigger` `F.frameMorePanel` `F.frameMoreGroup` `F.frameMoreItem` `F.head` `F.panelHead` `F.panel` `F.card` `F.section` `F.sectionHead` `F.row` `F.stack` `F.cols` `F.spread` `F.mobileDock` `F.phoneDock` `F.barTools` `F.navItem` | 页面骨架、栅格、顶栏与顶栏二级菜单、导航 |
+| 外壳 / 版式 | `F.frame` `F.frameMore` `F.frameMoreTrigger` `F.frameMorePanel` `F.frameMoreGroup` `F.frameMoreItem` `F.head` `F.panelHead` `F.panel` `F.sessionBar` `F.card` `F.section` `F.sectionHead` `F.row` `F.stack` `F.cols` `F.spread` `F.mobileDock` `F.phoneDock` `F.barTools` `F.navItem` | 页面骨架、栅格、顶栏与顶栏二级菜单、导航 |
 | 排版标签 | `F.label` `F.note` `F.mono` `F.tag` `F.badge` `F.rule` `F.formula` | 标签、说明、等宽值、标记、分隔 |
 | 基础控件 | `F.chip` `F.chips` `F.chipClose` `F.choice` `F.choiceBox` `F.btn` `F.toolButton` `F.switch` `F.switchButton` `F.tabs` `F.pager` `F.pagerBtn` | 按钮、Chip、复选 / 单选、开关、页签、分页 |
 | 表单 | `F.input` `F.select` `F.textarea` `F.inputAddon` `F.field` `F.valueField` | 所有输入，含错误态 / 提示 / addon |
 | 选择器 / 日历 / 时钟 | `F.pkPop` `F.pkTrigger` `F.pkPanel` `F.pkGroup` `F.pkOpt` `F.pkOpts` `F.selectPop` `F.pkCalendar` `F.pkCalBar` `F.pkCalGrid` `F.pkYearGrid` `F.pkCell` `F.pkClock` `F.pkClockItem` `F.pkStep` | 弹层式下拉、DatePicker、TimePicker、步进输入 |
 | 导航 / 目录 | `F.dirSearch` `F.dirItem` `F.dirSubItem` `F.dirSub` | 侧栏目录、分组折叠 |
 | FAB / 抽屉 | `F.fabIcon` `F.fabToggle` `F.fabClose` `F.fabRow` `F.fabSubItem` `F.fabMask` `F.fabSub` | 窄屏悬浮入口 |
-| 弹层 / 反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.errorState` `F.tableEmpty` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.breadcrumb` `F.contextMenu` | 模态、Toast、空态、错误块、骨架，以及 Tooltip / 向导 / 提示条 / 复制 / 面包屑 / 右键菜单 |
+| 弹层 / 反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.errorState` `F.tableEmpty` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.breadcrumb` `F.contextMenu` | 模态、Toast、空态、错误块、骨架，以及 Tooltip / 向导 / 提示条 / 复制 / 面包屑 / 右键菜单 |
 | 上传 | `F.dropZone` `F.fileRow` `F.fileList` | 拖入区与文件进度 |
-| 表格 / 数据 | `F.table` `F.readout` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` | 表格、读数、统计、图表容器 |
+| 表格 / 数据 | `F.table` `F.readout` `F.readoutCard` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` | 表格、读数、统计、图表容器 |
 | 仪器 | `F.knob` `F.slider` `F.meter` `F.wave` `F.scope` `F.spectrum` `F.seven` `F.led` `F.ledRow` `F.bandChips` | 频谱实验室 / 仪表盘专属读数 |
 | 图标 | `F.iconSvg` `F.icon` `F.iconCell` | 语义图标统一出口 |
-| 页面专属 | `F.qsl` `F.answerGrid` `F.tower`（默认 modern UI 首屏主视觉，`{ simple: true }` 简笔塔）`F.workbenchChart` `F.toolChart` | 单页内容，不属通用控件 |
+| 页面专属 | `F.qsl` `F.answerGrid` `F.propLab`（modern UI 首屏传播模拟：读数条 + 三档路径 + 控制条）`F.tower`（窄屏预览简笔塔）`F.workbenchChart` `F.toolChart` | 单页内容，不属通用控件 |
 
 ### 4.3 控件契约
 
@@ -319,7 +323,7 @@ S9.motion = {
 | 位置 | `F.frameMore()` 挂在 `.s9-frame-nav` 末尾，**只在桌面出现**；`#board[data-view='mobile']` 整条 `.s9-frame-nav` 退场（六个一级入口与「更多」一起隐藏），移动端顶栏只剩品牌 + 搜索 icon + 设置 icon。dock「更多」是移动端唯一的目录入口。桌面顶栏是品牌 + 六入口 + 更多 + ⌘K 键帽（路由跳转）+ 搜索 icon（静态搜索）+ 设置 |
 | 移动端分工 | **【必须】** `.s9-frame-search`（`data-act="global-search"` + `aria-label="打开全站搜索：术语 / 题库 / 法规 / 页面"` + `aria-keyshortcuts="/"` + `F.icon('search')`）**桌面与移动端都可见**：桌面点击走 `S9.openGlobalSearch()` 打开 `#palette[data-mode="content"]`（静态内容）；移动预览走同一函数的屏内分支打开 `#mobile-search`（术语 / 简语 / 电码 / 公式 / 题库 / 页面法规五组静态内容 + 页面）。dock「更多」打开 186 条路由目录 Sheet。顶栏搜索 icon 与 dock「更多」不共用触发者、不共用弹层 |
 | 数据 | `S9.ROUTES` 是 `crates/core/src/registry.rs::MODULES` 的只读快照（`[path, title, groupKey]`），当前 186 条 / 17 个功能分组 + 5 条直链；分组名与顺序写在 `MORE_GROUPS`，其第 4 列（历史代表板）只作目录展示兼容读取，不参与落板。改注册表必须重生成快照，§9 一键脚本逐条比对路径集合 |
-| 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有板（47 张页面级 + 139 张 `pg_*` 骨架板），每条都能点，且 `data-board` 必须是已注册板 id |
+| 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有页面级板（28 张主路径 + 158 张 `pg_*`），每条都能点，且 `data-board` 必须是已注册板 id |
 | 面板（桌面） | `F.frameMorePanel()` 走 `F.pkPanel()`，是 Picker 的宽版变体：挂 `.s9-pk-layer`、`--r3`、`--z-popover`、`S9.presence` 卸载；`S9.pkPlace()` 的 `data-pk-kind="nav"` 分支取**整条顶栏**的 rect —— 左沿与顶栏版心对齐、宽度随顶栏、6px 间隙从顶栏下沿算，高度上限 `min(620px, 视口−顶栏下沿−16px)` |
 | 面板（移动端） | **【必须】** `#board[data-view='mobile']` 下 `S9.pkMount()` 把同一个面板挂到 `.s9-mobile-shell`（不是 body 层），`S9.pkPlace()` 的 `nav` 分支清空内联几何、由 CSS 用 `position: absolute; inset: 26px 10px 10px` 铺满手机屏，`z-index: var(--z-demo-dialog)` 盖过 dock，`transform-origin: center bottom`、退场 `translateY(16px)`。没有 `F.frame` 的 12 张规格 / 组件板由 `S9.render()` 在手机壳里补一份 `.s9-more-portal` 面板；`S9.moreToggle()` 直接以 dock 按钮为触发者（顶栏已无触发器），归位容器取 `.s9-frame-more` 或 `.s9-more-portal`，保证 198 张板行为一致 |
 | 分区滚动 | **【必须】** 面板是 `display: flex; flex-direction: column; overflow: hidden`：`.s9-frame-more-head`（标题 / 计数 / 筛选框 / ⌘K）与 `.s9-frame-more-foot`（说明 / 按钮）`flex: none` 常驻不滚；只有 `.s9-frame-more-body`（`flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain`）滚动。滚动容器必须**包住** `columns: 4` 的 grid，而不是给 grid 自身限高 —— 分栏一旦被约束高度就会横向长出新列 |
@@ -333,15 +337,15 @@ S9.motion = {
 
 ---
 
-### 4.8 页面覆盖口径：47 张页面级板 + 139 张路由骨架板
+### 4.8 页面覆盖口径：186 张页面级板
 
 **【必须】** `S9.ROUTES`（`crates/core/src/registry.rs::MODULES` 的只读快照）里的**每条注册表路由都要有一个板文件**：
-47 条是页面级板（28 条主路径 + 19 条提升的 `pg_*`），其余 139 条是路由骨架板，一页一文件。**路径一一对应不等于数据一一对应**：每个板还必须由运行时契约给出数据来源、可得状态、空态策略，
+186 条全部是页面级板（28 条主路径 + 158 条提升的 `pg_*`），没有只表达路径归属的骨架板，一页一文件。**路径一一对应不等于数据一一对应**：每个板还必须由运行时契约给出数据来源、可得状态、空态策略，
 族级仅组件参考、数据由契约解析，不按分组回退补数。逐项对照（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）登记在
 [`s9-console-page-coverage.md §6`](s9-console-page-coverage.md)，本文只写口径，不重复清单。
 
 - **【必须】一条路由一个板文件、一页一文件**：每条路由对应一个 `S9.B.<id>` 与一个 `pages/<id>.js`，
-  `S9.pages` 共 198 张 = 47 张页面级板 + 139 张 `routePageSlug(path)` 生成的路由骨架板 + 12 张规格 / 组件板。
+  `S9.pages` 共 198 张 = 186 张页面级板 + 12 张规格 / 组件板。
   同一条路由只认它的板，不允许用族级代表板或按分组回退充当覆盖。
 - **【必须】`routeBoard()` 精确命中**：只认精确路径，在 `S9.pages[].route` 里找板，漏板立即抛错；
   `MORE_GROUPS` 第 4 列（历史代表板）只用于目录展示的兼容读取，不参与落板。
@@ -356,8 +360,8 @@ S9.motion = {
   后端降级按 `DataStatusNotice` 四档文案与来源 / 时间戳呈现，不替换页内内容，也不把整页画成不可用。
 - **【必须】12 张规格 / 组件板不参与路由覆盖**：`spec` `command` `mobile` `kitall` `kitbase` `kitlayout` `navmenu`
   `kitpick` `kitdisplay` `kitsurface` `components` `motion` 是设计板专用（无真实路径），不计入路由板覆盖。
-- **【必须】新增路由必须补三处**：`S9.ROUTES`（与注册表同步重生成）、`routePageSlug(path)` 对应的 `pg_*` 骨架板文件、
-  `s9-console-design.html` 的 `<script src>` 脚本装配；§9 一键脚本静态断言 `pg_*.js` 恰好 158 个、逐条比对路径集合。
+- **【必须】新增路由必须补三处**：`S9.ROUTES`（与注册表同步重生成）、`routePageSlug(path)` 对应的 `pg_*` 页面级板文件、
+  `s9-console-design.html` 的 `<script src>` 脚本装配；§9 一键脚本静态断言 `pg_*.js` 恰好 159 个、逐条比对路径集合。
 - **【必须】`sig` 只取 `S9.ROUTE_ARCHETYPES` 已有签名**：18 个功能族的 `sig` 是生成板的唯一签名来源，不新增产品 `PageSignature`；
   28 张既有主路径板沿用 `core.js` 里 `S9.pages` 的既有 `sig`。
 - **【必须】参数态**（`version` / `bank` / `multi=1` / `mode=weak` 等）写在所属板的状态矩阵里，不另开板，
@@ -427,10 +431,16 @@ S9.motion = {
 | ENTER / EXIT 弹层 | 面板 / 遮罩 / Toast / 气泡 / Sheet / Drawer / Modal | **180ms 进 · 120ms 出** | `--ease` | `data-state="closed"` 驱动，`presence` 卸载，关闭态不拦截点击 |
 | PICKER 浮层 | Select / DatePicker / TimePicker / Popover | 180ms 进 · 120ms 出 | `--ease` | 挂 `body` 避裁切 |
 | LIVE 波形 | 实时传播数据柱 | 2400ms 循环 | `ease-in-out` | 负相位行波，只跑 `transform`，滚出视口暂停 |
-| TOWER 主视觉 | 首页发射塔场景（电波 / 卫星 / EME / 月盘 / 极光 / 山峦 / 网格） | 4200 / 5000 / 7000 / 9000 / 18000ms 循环 | `--ease` / `--ease-out` | 整套复刻 modern UI 首屏 · 环波负相位扩散 · 各循环层滚出视口暂停、REDUCE 静止 |
+| LAB 传播模拟 | 首页三档传播路径 + 塔顶环波 + 接收 LED（modern UI 首屏） | 路径 2800ms（回波 3600ms）· 环波 3800ms · LED 1800ms 循环 | `linear` / `--ease-out` | 对齐 `md-lab-flow` / `md-ring-out` / `md-lab-blink`；只流当前方式 · 环波负相位错峰 · 滚出视口暂停、REDUCE 静止 |
+| TOWER 简笔塔 | 窄屏预览板的简笔发射塔 | 4200ms 环波循环 | `--ease-out` | 只用于移动端预览板；首帧与降级口径同 LAB |
+| PRESS 兜底 | 所有无业务动作的可点控件（`button` / `[role]`） | 涟漪 `--dur-scan` · 选中态 180ms | `--ease` | 指针涟漪 + `:active` 下沉 2px；有选中态的在组内切换，纯动作按钮给一条 Toast「已触发 · 名称」 |
 | ICON | 全部语义图标 | `--ico 20px` | 1.8px 描边 / 24 网格 | 指示灯、分镜微缩不在此列 |
 
 **【必须】** 循环动画滚出视口要停（`data-offscreen` / `data-live-off` → `animation-play-state: paused`），打印时 `animation: none`。
+
+**【必须】每个可点控件都要有鼠标反馈。** 设计板里大量控件只演示外观（`F.btn` / `F.chip` 未传 `act`），它们仍必须响应：指针按下有涟漪与 `:active` 下沉，点击后要么切换选中态（`data-on` / `aria-pressed` / `aria-checked` / `aria-selected` / `aria-current` / `role=radio|tab|option|switch`，同组单选），要么给一条 Toast；不许出现「看起来能点、点了没反应」。兜底在 `S9.inertPress`（`runtime/interactions.js`），页面已写的 `data-act` 优先，不被兜底覆盖。
+
+**【必须】底图类交互不许只在 aria 与提示里声明。** 地图的拖拽 / 滚轮 / 双击 / 缩放按钮 / 时间滑杆，写了 `aria-label` 或操作提示就必须有对应监听；灰线台（`/grayline`）的 `gl-*` 动作与 `[data-gl-svg]` / `[data-gl-scrub]` 监听是参考实现。
 
 ### 6.2 弹层进出场标准流程
 
@@ -604,12 +614,11 @@ ${F.field({
 ❌ 桌面浮层 `data-state="CLOSED"` 与 Toast / Picker 的 `closed` 两套写法；`z-index: 21`；`animation: … 900ms`；11 档色阶数组复制两份。
 ✅ DOM 状态统一小写 slug（显示文案经 `S9.stateToken` 转大写）；层级取 `--z-*`；时长取 `--dur-*` / `S9.motion`；色阶值只由 `--scale-*` 定义，JS 侧只有 `S9.SCALE` 一份快照。
 
-### 场景 13 · 首页发射塔主视觉（跨体系复用）
+### 场景 13 · 首页传播模拟（跨体系复用）
 
-❌ 设计板自造一套简笔塔：三角塔 + 两条橙色弧 + 频率刻度，与 modern UI 的完整场景（大圆底盘 / 电离层辉光 / 星点 / 卫星与下行波束 / EME 月面反射 / 月盘 / 远山 / 透视网格）完全不是一回事；**只把环波时长抄过来不算复用**。
-✅ 整套复刻 `crates/app/src/kit_modern/home/hero.rs` 的 `viewBox="0 0 420 360"` SVG 与 `style/modern/kit/{01-base,03-atmosphere,05-menu}.css` 的动效：`md-*` 变量映射到 `s9-*` token，渐变 id 带序号避免打印栈副本重复；`F.tower()` 默认返回完整场景，`{ simple: true }` 保留简笔塔给窄屏预览板。**最外圈 / 虚线内圈 / 竖轴也画进同一张 SVG**，以场景中心 `(210,170)` 为同心点、`r=150` 完整落在画布内 —— 不用 CSS div 另画一圈（那样会与 SVG 缩放脱节、圆心错位 67px 并上下溢出到 header）。`s9-aurora` 完全落在主视觉容器内，不越界。
-
-> 循环层：环波 4.2s 扩散（`--ease-out`、负相位错峰）、卫星 7s 漂浮、EME 5s / 7s 虚线流动、月盘 9s 呼吸、极光 18s 漂移；统一滚出视口暂停、REDUCE 静止、打印栈不参与。浅色按 modern UI 同档规则降辉光 / 提线稿对比。改 modern UI 主视觉时，本设计的 SVG、token、状态矩阵与 §3.4 / §6.1 要一起跟。
+❌ 设计板自造一套简笔塔或只把旧发射塔场景留在首屏：三角塔 + 两条橙色弧 + 频率刻度，与 modern UI 现在的传播模拟（读数条 / 三档路径 / 可调控制条）完全不是一回事；**只把环波时长抄过来不算复用**。
+✅ 整套复刻 `crates/app/src/kit_modern/home/propagation_lab.rs` 与 `lab_readout.rs` 的 `viewBox="0 0 420 360"` 场景：读数条在主视觉上方（方式 · 频率 · 功率 + 覆盖 / 参考点损耗 / 波长 / 质量），控制条（三档方式、昼夜、频率 / 功率 / 高度滑杆）压在插画底部、用背景渐变融合；几何仍是首屏自己的大圆底盘 / 竖轴 / 虚线内圈 / 月晕 / 电离层 / 远山 / 地平线 / 发射塔 / 双接收机，三条路径只用 `opacity` 与 `stroke-width` 分清主角。`F.propLab()` 出标记，数值由 `pages/home.js` 的 `S9.lab*` 按 `ham_web_core::propagation` 同一套公式现算；渐变 id 带序号避免打印栈副本重复；`F.tower()` 只留给窄屏预览板。
+> 循环层：当前方式的路径流动 2.8s（回波虚线 3.6s）、塔顶环波 3.8s（`--ease-out`、负相位错峰）、接收 LED 1.8s 呼吸。滑杆输入只改文本与几何属性，不重建整板；统一滚出视口暂停、REDUCE / `data-anim='off'` 静止、打印栈不参与。浅色按 modern UI 同档规则降辉光 / 提线稿对比。改 modern UI 首屏时，本设计的 SVG、`S9.lab*`、token、状态矩阵与 §3.4 / §4.2 / §6.1 要一起跟。
 
 ---
 
@@ -715,22 +724,25 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 
 **提交前逐项打勾：**
 
-- [ ] `【必须】` 语法：`s9/src/` 下每个 JS 文件 `node --check` 通过；装配入口引用的 16 个 CSS / 325 个 JS 文件都存在。
+- [ ] `【必须】` 语法：`s9/src/` 下每个 JS 文件 `node --check` 通过；装配入口引用的 17 个 CSS / 330 个 JS 文件都存在。
 
   ```bash
   find docs/design/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check
   ```
 
-- [ ] `【必须】` 源码扫描零裸值：无 `z-index: <数字>`、无 CSS 裸毫秒、无 `[data-state='<大写>']`、无硬编码 `--scrim` / `--shadow-pop` 值、无 `!important` 声明、无原生 `<select>` 标签、无 `repeating-linear-gradient` 刻度（一键脚本见下）。
+- [ ] `【必须】` 源码扫描零裸值：无 `z-index: <数字>`、无 CSS 裸毫秒、无 `[data-state='<大写>']`、无硬编码 `--scrim` / `--shadow-pop` 值、无 `!important` 声明、无原生 `<select>` 标签、不用 `repeating-linear-gradient` 画控件刻度（开关刻度用 3 条 `<i>` + `space-evenly`；装饰虚线 / 斜纹允许，见 §7 场景 10）。
 
 - [ ] `【必须】` 单一来源：11 档色阶数组只有 `S9.SCALE` 一份；时长只在 `:root` / `S9.motion`；`CLOSED` 不出现在 DOM 状态赋值里。
-- [ ] `【必须】` 数据支持契约：139 条骨架板逐条经 `S9.routeDataContract` 解析，每板展示「数据契约 / DATA CONTRACT」面板；
-  生成板不得出现路径哈希造数（`seed` / `pct` / `focus` 等业务读数）；读数必须有来源、可得状态与空态策略，
+- [ ] `【必须】` 数据支持契约：186 张页面级板逐条经 `S9.routeDataContract` 解析，每板展示「数据契约 / DATA CONTRACT」面板；
+  板内不得出现路径哈希造数（`seed` / `pct` / `focus` 等业务读数）；读数必须有来源、可得状态与空态策略，
   无来源时是空态 `—` / `待补数据` / `待录入` 或带可见「示意样本 · 非业务读数」标注（逐项矩阵见 `s9-console-page-coverage.md §6`）。
-- [ ] `【必须】` 主板读数必须有来源：47 张页面级板里的 `F.stat` / `F.readout` / `F.meter` 必须带 `data-source` / `data-contract`，或同屏可见「示意样本 · 非业务读数」；139 张骨架板禁止业务读数。检查：先按 `S9.PAGE_LEVEL_BOARD_IDS` 排除 47 张页面级板，剩下的 `pg_*` 骨架板里 `grep -n "F\.stat\|F\.readout\|F\.meter"` 应为空；再逐板核对同屏是否有契约面板或示意标注。
+- [ ] `【必须】` 主板读数必须有来源：186 张页面级板里的 `F.stat` / `F.readout` / `F.meter` 必须带 `data-source` / `data-contract`，或同屏可见「示意样本 · 非业务读数」；逐板核对同屏是否有契约面板或示意标注。新增路由若暂时只有骨架兜底，该板禁止业务读数（`S9.PAGE_LEVEL_BOARD_IDS` 之外的 `pg_*` 板里 `grep -n "F\.stat\|F\.readout\|F\.meter"` 应为空）。
 - [ ] `【必须】` 每个读数必须回答「来自哪张表 / 哪个接口 / 哪个本地 key」；答不出来就改成空态或删掉，不接受「默认值补数」。
 - [ ] `【必须】` 全部页面板（`S9.pages.length`，当前 198）都渲染出非空 `.s9-page`，控制台 `0 errors` / `0 pageerror`。
 - [ ] `【必须】` 全 `data-act` 逐一点一遍，0 报错；移动端 360px × 全部板无横向溢出；打印页数等于板数。
+- [ ] `【必须】` 鼠标反馈：每张板逐板 hover / 按下 / 点击可点控件，hover 必须有可见变化、按下必须下沉 2px、
+  点击后必须出现选中态或 Toast（无 `data-act` 的控件由 `S9.inertPress` 兜底，不许「看起来能点、点了没反应」）；
+  地图的拖拽 / 滚轮 / 双击 / 缩放三键、时间滑杆必须与 `aria-label` 和操作提示一致（参考 `/grayline` 的 `gl-*` 与 `pg_muf` 的 `muf-*`）。
 - [ ] `【必须】` 浮层：Picker 四角 `--r3`、与触发器 6px 间隙、不重叠、10 层祖先 `overflow:hidden` 仍可命中；四个桌面浮层关闭都播 120ms 退场且 `pointer-events:none`；REDUCE 立即卸载。
 - [ ] `【必须】` 顶栏「更多」（§4.7）：`S9.ROUTES` 与注册表路径集合逐条一致、每条都能落板、筛选 / 清空 / 无命中三态、**滚动时头尾 rect 不动且只有 `.s9-frame-more-body` 的 `scrollTop` 变化、无横向溢出**、焦点在筛选框时方向键不被抢、↑↓ / Enter / Esc / 点面板外。
 - [ ] `【必须】` 移动端「更多」（§4.7）：360 / 390 / 480px 三档下**顶栏没有「更多」**、只有 dock 最右那一个能打开**同一份 186 行**目录；面板挂 `.s9-mobile-shell` 且不进 body 层、单列、头尾固定在滚动时不动、无横向溢出、× / Esc 可收起且焦点归还 dock 按钮；198 张板（含 12 张无 `F.frame` 的规格板）逐一打开无报错、`#frame-more-panel` 在每板恰好一份。
@@ -754,20 +766,20 @@ base = Path('docs/design')
 entry = (base / 's9-console-design.html').read_text(encoding='utf-8')
 links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', entry)
 scripts = re.findall(r'<script src="([^"]+)"></script>', entry)
-assert len(links) == 16 and len(scripts) == 325, (len(links), len(scripts))
+assert len(links) == 17 and len(scripts) == 330, (len(links), len(scripts))
 for rel in links + scripts:
     assert (base / rel).is_file(), '缺模块文件: ' + rel
 
-# 186 条路由各有板：47 张页面级板 + 139 张 pg_* 路由骨架板（另 19 张 pg_* 已提升）
-assert len(list(Path('docs/design/s9/src/pages').glob('pg_*.js'))) == 158, '缺路由骨架板'
+# 186 条路由各有页面级板：28 张主路径板（含沿用 pg_ 命名的 pg_license_html）+ 158 张由 routePageSlug(path) 生成
+assert len(list(Path('docs/design/s9/src/pages').glob('pg_*.js'))) == 159, '缺路由板文件'
 
-# 139 张骨架板禁止业务读数；19 张已提升的 pg_* 页面级板按主板规则放行。
+# 未提升的 pg_* 板（新增路由先留骨架时才会出现）禁止业务读数；已提升的页面级板按主板规则放行。
 constants_src = Path('docs/design/s9/src/constants.js').read_text(encoding='utf-8')
 start = constants_src.index('const PROMOTED_PAGE_BOARDS')
 promoted_pg = set(re.findall(r"'(pg_[^']+)'", constants_src[start:constants_src.index(']);', start)]))
 for file in Path('docs/design/s9/src/pages').glob('pg_*.js'):
     if file.stem not in promoted_pg:
-        assert not re.search(r'F\.(stat|readout|meter)\(', file.read_text(encoding='utf-8')), f'骨架板禁止业务读数：{file.name}' 
+        assert not re.search(r'F\.(stat|readout|meter)\(', file.read_text(encoding='utf-8')), f'骨架板禁止业务读数：{file.name}'
 
 # 按装配顺序聚合，等价于拆前的单个 <style> / <script>
 css = re.sub(r'/\*.*?\*/', '', '\n'.join((base / r).read_text(encoding='utf-8') for r in links), flags=re.S)
@@ -776,7 +788,18 @@ assert not re.search(r'z-index:\s*\d', css), '裸 z-index'
 assert not re.search(r'(animation|transition)[^;]*\b\d+(\.\d+)?m?s\b', css), '裸毫秒'
 assert not re.search(r"\[data-state='[A-Z]", css + js), '大写 DOM 状态'
 assert '!important' not in css and '<select ' not in js
-assert 'repeating-linear-gradient' not in css
+# 页面板不得绕过控件 / 面板 / 语义块工厂：按钮、Chip、输入、面板壳、读数卡都只从 F.* 出来
+page_src = '\n'.join(p.read_text(encoding='utf-8') for p in Path('docs/design/s9/src/pages').glob('*.js'))
+assert not re.search(r'<button[^>]*class="s9-(?:btn|chip)', page_src), '页面手写按钮 / Chip'
+assert not re.search(r'<input\b', page_src), '页面手写 input'
+assert not re.search(r'class="s9-panel[" ]', page_src), '页面手写面板壳'
+assert not re.search(r'S9\.\w+Readout = \(value, unit, label, sub, tone\)', page_src), '页面复制读数构造器'
+assert 'navigator.clipboard' not in page_src, '页面直调剪贴板'
+assert 'navigator.clipboard' not in Path('docs/design/s9/src/runtime/actions.js').read_text(encoding='utf-8'), '动作分支直调剪贴板'
+assert not re.search(r'<svg\b(?![^>]*aria-hidden)(?![^>]*role="img")[^>]*>', page_src, re.S), '内联 SVG 缺无障碍属性'
+# 控件刻度不用 repeating-linear-gradient 画（§7 场景 10）；装饰虚线 / 斜纹允许
+tick_gradient = re.findall(r'([^{}]*)\{[^{}]*repeating-linear-gradient[^{}]*\}', css)
+assert not [sel for sel in tick_gradient if re.search(r'(switch|toggle|tick)', sel, re.I)], '控件刻度使用了 repeating-linear-gradient'
 
 # 逐页板只按数据契约取数，不残留路径哈希造数
 core_src = Path('docs/design/s9/src/core.js').read_text(encoding='utf-8')
@@ -831,7 +854,7 @@ PY
 | 新增页面板 | `S9.pages`、`S9.B.<id>`、页面签名、打印栈（自动）、本文档 §4.6 若规则变化 |
 | 改顶栏「更多」路由目录 | `crates/core/src/registry.rs::MODULES` → `S9.ROUTES` 快照、`MORE_GROUPS`、`F.frameMore*`、`.s9-frame-more*` / `.s9-frame-search` 样式、`S9.pkPlace()` / `S9.pkMount()` / `S9.pkMounted()` 的 `nav` 分支、`S9.moreToggle()`、`.s9-more-portal`、§9 路径集合比对、本文档 §4.7 |
 | 改主题 / 视觉语言 | `:root` + 亮色块、本文档 §3.1、`s9-console-ui-prompts.md` 的**意图描述**（不要求同步取值，见 §1.3） |
-| 改 modern UI 首屏主视觉 | `F.tower()` 的 SVG、`--dur-ring` / `--dur-sat` / `--dur-eme` / `--dur-moon` / `--dur-aurora`、五条循环关键帧、`s9-hero-outer` / `s9-aurora` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |
+| 改 modern UI 首屏传播模拟 | `F.propLab()` 的 SVG 与读数 / 控制标记、`S9.lab*` 公式与预设、`--dur-lab-*`、`s9-lab-flow` / `s9-lab-blink` 关键帧、`.s9-lab-*` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |
 
 ### 10.3 新增流程
 
@@ -872,6 +895,6 @@ PY
 | 动作分发 | `S9.onAction = `、`case 'pk-toggle'` |
 | 浮层 | `S9.closeAll = (`、`S9.hidePortals = (`、`S9.pkLayer = `、`S9.pkMount = ` |
 | 动效表 / 契约表 | `09 统一化契约`、`交互状态 × 过渡口径` |
-| 塔台主视觉（对齐 modern UI） | `F.tower`、`s9-hero-outer` / `s9-aurora` / `s9-ring-out` / `s9-sat` / `s9-eme` / `s9-moon-disc`、`--dur-*`；来源 `kit_modern/home/hero.rs` 与 `style/modern/kit/{01-base,03-atmosphere,05-menu}.css` |
+| 传播模拟（对齐 modern UI） | `F.propLab` / `S9.labState` / `S9.labReading` / `S9.labPaint`、`s9-lab-*`、`--dur-lab-flow` / `--dur-lab-echo` / `--dur-lab-ring` / `--dur-lab-blink`、`s9-lab-flow` / `s9-lab-blink`；来源 `kit_modern/home/{propagation_lab,lab_readout}.rs`、`ham_web_core::propagation` 与 `style/modern/kit/01-base.css` |
 | 无障碍 | `aria-invalid`、`focus-visible`、`setAttribute('tabindex'` |
 | 降级 / 打印 | `html[data-reduce='1']`、`data-anim='off'`、`@media print` |

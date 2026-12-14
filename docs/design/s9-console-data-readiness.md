@@ -9,7 +9,9 @@
 > 里各页实际实现。
 > 一句话结论：**路径一一对应（186/186），页面功能与数据不是一一对应。**
 > 后续执行（分批、依赖、验收与跟踪）见 [`s9-console-data-todo.md`](s9-console-data-todo.md)。
-> 2026-11-28：P0/P1 已执行（8 张错位板已重写、事实错误已修、44 条静态契约已收窄、13 张目标页已提升为页面级；当时的覆盖口径为 41 + 145，此后为 43 + 143，本轮起 45 + 141；2026-12 周报板落板后 46 + 140，报告板落板后 47 + 139）；P2 的 L1–L5、L7 已完成；P3 的 B1/B2/B4 已实现、B5 已接太阳通量与 PSKR 覆盖；B3（24h 计数）决定不做（缺持久历史，已移入 ROADMAP 刻意不做）。L6 已完成（A/B/C1 分档 + C2 工作台）、L8 默认不做；状态见该清单 §3–§5。
+> 2026-11-28：P0/P1 已执行（8 张错位板已重写、事实错误已修、44 条静态契约已收窄、13 张目标页已提升为页面级；当时的覆盖口径为 41 + 145，此后为 43 + 143，本轮起 45 + 141；2026-12 周报板落板后 46 + 140，报告板落板后 47 + 139，备考日历板落板后 48 + 138，考试日程板落板后 49 + 137，听题板落板后 50 + 136，闪卡板落板后 51 + 135，考点速查手册板落板后 52 + 134，易混淆辨析板落板后 53 + 133，呼号前缀板落板后 54 + 132，术语表板落板后 55 + 131，CW 操作板落板后 56 + 130，多国题库对照板落板后 57 + 129，操作证权限板落板后 58 + 128，模拟模式板落板后 59 + 127，现代数字模式板落板后 60 + 126，业余电视板落板后 61 + 125，调制理论板落板后 62 + 124，数字通信原理板落板后 63 + 123，LoRa 页面板落板后 65 + 121，数字语音组网板落板后 66 + 120，RTTY / PSK31 页面板落板后 67 + 119，FT8 / FT4 页面板落板后 69 + 117，GNU Radio 页面板落板后 70 + 116，APRS 页面板落板后 71 + 115，SSTV 页面板落板后 72 + 114，气象卫星页面板落板后 73 + 113，Packet 页面板落板后 74 + 112，常用频率页面板落板后 75 + 111，频率协调页面板落板后 76 + 110，分区地图页面板落板后 77 + 109，传播与电离层页面板落板后 78 + 108，信标网络页面板落板后 79 + 107，特殊传播方式页面板落板后 80 + 106，流星散射页面板落板后 81 + 105，极光通信页面板落板后 82 + 104，传播预测页面板落板后 83 + 103，WSPR 页面板落板后 84 + 102，波段表页面板落板后 85 + 101，天线阵列页面板落板后 86 + 100，极化页面板落板后 87 + 99，馈线页面板落板后 88 + 98，随后 /balun、/antenna-diy、/practical-antennas、/antenna-topics 四页提升后 92 + 94，天线架设板落板后 93 + 93，天线农场板落板后 94 + 92，连接器板落板后 99 + 87，天线分析仪板落板后 100 + 86，VNA 板落板后 101 + 85，滤波器与双工器板落板后 102 + 84，电子电路基础板落板后 103 + 83）；P2 的 L1–L5、L7 已完成；P3 的 B1/B2/B4 已实现、B5 已接太阳通量与 PSKR 覆盖；B3（24h 计数）决定不做（缺持久历史，已移入 ROADMAP 刻意不做）。L6 已完成（A/B/C1 分档 + C2 工作台）、L8 默认不做；状态见该清单 §3–§5。
+>
+> 注：正文 §5 的「57 / 101」是本次审计时的口径；当前覆盖为 **186 / 0**，见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md)。
 
 ## 1. 结论
 
@@ -17,12 +19,12 @@
 | --- | --- |
 | 路径对应 | `S9.ROUTES` 186/186 与 `crates/core/src/registry.rs` 逐条一致；每条路由都有独立板文件 |
 | 28 张主路径板 | 6 张与所挂页面一一对应；14 张为页面专属但存在模块缺口；8 张的板内容实际属于别的页面（§3） |
-| 158 个 `pg_*` 文件 | 19 张已提升为页面级板，139 张仍是 7 行骨架（调用 `S9.routePage`，按 8 种 layout 渲染族级模板）；提升前 0 张有页面专属功能模块（§5） |
-| 数据支撑 | 19 组读数已有真实数据源（§4.1）；15 项需新增数据 / 接口（§4.2）；5 项暂无法支持（§4.3）；13 项是设计稿的事实错误或页面错位，不需要补数据（§4.4） |
-| 最大风险 | 139 张骨架板在覆盖文档里算「已覆盖」，但没有页面级设计输入；若直接按模板开工，等于用族级骨架代替逐页功能设计 |
+| 158 个 `pg_*` 文件（审计时） | 60 张已提升为页面级板、98 张仍是 7 行骨架；**收尾后 159 张全部为页面级板（186 / 0）**，提升前 0 张有页面专属功能模块（§5） |
+| 数据支撑 | 19 组读数已有真实数据源（§4.1）；15 项需新增数据 / 接口（§4.2）；5 项暂无法支持（§4.3）；13 项是设计稿的事实错误或页面错位，不需要补数据（§4.4；其中 `/formulas` C6 已于 2026-12-12 重画修正） |
+| 最大风险（审计时） | 当时 98 张骨架板在覆盖文档里算「已覆盖」，但没有页面级设计输入；**该风险已在 2026-12 收尾消除（全部提升为页面级板）** |
 
 **「一一对应」的准确表述**：路由与板 ID 一一对应；28 张主板中只有 6 张在“模块 → 页面功能 → 数据源”三层都对得上，
-其余 22 张要么缺模块 / 多模块，要么板的内容属于另一条路由。139 条骨架路由只有路径对应，没有功能对应；19 条已提升为页面级。
+其余 22 张要么缺模块 / 多模块，要么板的内容属于另一条路由。审计时有 101 条骨架路由只有路径对应、没有功能对应，其中 57 条已提升；**收尾后 0 骨架 / 186 页面级**。
 
 ## 2. 判定口径
 
@@ -47,7 +49,7 @@
 
 28 张主路径板在核对时普遍带硬编码示例读数（如 `142` SFI、`1 284` 条、`08:42 UTC`、具体呼号与 RST）；P0 后已删除或加「示意样本」标注。
 本文按**模块**核对数据来源，示例数值本身不证明有数据；示例与代码事实冲突的，列入 §4.4 而不是当成缺口补数据。
-139 张骨架板反过来：只画空态与契约，不写业务读数。
+审计时的 98 张骨架板反过来：只画空态与契约，不写业务读数。
 
 ## 3. 28 张主路径板逐页对照
 
@@ -66,23 +68,23 @@
 | 8 | `/reference`（`reference`） | 法规章节、本章条款、相关条款、依据与核对 | `pages/reference.rs`：操作证权限 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语 | 内容错位 | 板内容属于 `/radio-law`；C5 |
 | 9 | `/browse`（`browse`） | 题库索引、检索结果、分类筛选、分页（第 6 / 共 12 页） | `pages/browse/`：筛选 + 列表 + `LoadMore`；`practice_search` | 部分对应 | A1；N12；C2 |
 | 10 | `/tools`（`tools`） | 工具索引、四档复杂度、参数 / 结果读数 | `pages/tools/`：`TOOL_NAV` 分组 + 各计算器 | 部分对应 | A13；N11 |
-| 11 | `/waveform-lab`（`toolworkbench`） | 通用工作台（参数 · 主图 · 数据表）、天线增益 / 谐振读数、22 条复杂工具 | `pages/waveform_lab/`：波形 / 星座眼图 / 滤波器 / 香农容量 | 内容错位 | 板内容不是波形实验室；C12 |
-| 12 | `/sdr-waterfall`（`lab`） | 控制台、16:9 示波屏、瀑布图、解码日志、PEAK dBm | `pages/sdr_waterfall/`：麦克风 / WAV、频谱、瀑布、相对噪声底 | 部分对应 | A19；U4 U5 |
-| 13 | `/formulas`（`indexref`） | Q 简语、公式表、RST、字母解释法、KOCH 抄收 | `pages/formulas.rs`：公式分组 + 单位换算 | 内容错位 | 其余四块分属 `/q-code` `/rst` `/phonetic` `/morse`；C6 |
+| 11 | `/waveform-lab`（`toolworkbench`） | 四站机架、01 波形台（时域 + 频谱 + 功率）、02 符号台（星座 + 眼图）、03 滤波台（幅频 + 相频 + 群延迟）、04 容量台（SE–SNR + 极限尺） | `pages/waveform_lab/`：波形 / 星座眼图 / 滤波器 / 香农容量 | 一一对应（2026-12-13 重画） | C12 已修；四座台位与页面模块逐项对应 |
+| 12 | `/sdr-waterfall`（`lab`） | 页头信号链、观测台（频谱 / 瀑布 / 增益 / 录音）、噪声本底、WAV 离线分析、6 态矩阵 | `pages/sdr_waterfall/`：麦克风 / WAV、频谱、瀑布、底噪、录音 | 一一对应（2026-12-13 重画） | A19；U4 U5 已修（相对读数 · 无解码日志） |
+| 13 | `/formulas`（`indexref`） | 公式分组 + 单位换算：6 组 35 条、4 组 14 项、43 个计算入口 | `pages/formulas.rs`：公式分组 + 单位换算 | 对应（2026-12-12 重画） | 29 条可代入 / 6 条仅展示；C6 已修 |
 | 14 | `/modes`（`knowledge`） | 模式对比、频段划分、设备参数对照、天线示意、相关专题 | `pages/modes.rs`：数字模式 19 行 + 用法 | 内容错位 | 其余分属 `/bandplan` `/gear` `/antennas`；C7 |
 | 15 | `/dashboard`（`dashboard`） | SFI / Kp、DX spots 计数、PSKR 覆盖率、30 天通量趋势、波段状态、DX 点位、信号强度分布 | `pages/dashboard/`：`solar_card` / `spots_card` / `alert_card` / `iss_card` / `wanted_card` / `watch_card` | 部分对应 | A17；N1 N2 N3 N4 N5；U1 U2；C13 |
 | 16 | `/grayline`（`map`） | 灰线、卫星过境 AOS–LOS、网格读数 | `pages/grayline.rs` + `pages/map/` | 内容错位 | 卫星过境属于 `/satellites`；C8 |
 | 17 | `/log`（`log`） | 最近通联、QSO 字段、QSL 卡片设计 | `pages/log/`：`entry_form` / `entry_list` / `log_stats_panel` / `qsl_status` | 部分对应 | A14；QSL 设计器在 `/qsl-designer`（入口缺口，非数据缺口） |
-| 18 | `/contest-log`（`aux`） | ADIF 录入、竞赛快速录入、QSL 设计器、倒计时、备份、404 | `pages/log/contest_log/`：会话 / 交换 / 配速 / SCP / Cabrillo | 内容错位 | 板是多页拼合；C9 |
+| 18 | `/contest-log`（`aux`） | 场次、快速录入、实时查重、SCP 候选、本场记录、导入回执、配速、赛后分析 | `pages/log/contest_log/`：会话 / 交换 / 配速 / SCP / Cabrillo / 分析 | 一一对应（2026-12-14 原位重画） | A14；C9 已修；产品页未改 |
 | 19 | `/nec`（`nec`） | 导线编辑、参数列、三维方向图、增益表 | `pages/nec/`：几何 / 负载 / 地面 / 方向图 / 导入导出 | 一一对应 | A13 |
 | 20 | `/smith`（`smith`） | 可拖阻抗、SWR 读数、L 型网络求解 | `pages/smith/` + `core/smith.rs` | 一一对应 | A13 |
 | 21 | `/voice-qso`（`voiceqso`） | 60 秒倒计时、录音、七项自评、权限错误态 | `pages/voice_qso/` + `core/voice_qso.rs` | 一一对应 | A16 |
-| 22 | `/morse`（`morse`） | Koch 字符错误率、电键 / 七段读数 | `pages/morse/`：`koch_trainer` / `morse_key` / `send_trainer` / `stats_panel` | 部分对应 | A16；板是页面的子集 |
-| 23 | `/satellites`（`satpass`） | 过境列表、转发器、旋转器 | `pages/satellites/`：`pass_predictor` / `doppler_tracker` / `doppler_rig` / `iss_tracker`；`sat_transponder` | 部分对应 | A15；板是页面的子集 |
+| 22 | `/morse`（`morse`） | 四路训练（Koch / 呼号 / 解码 / 发报）、54 字符 + 6 专用符号 + 5 条时值码表、缩语 / 单词 / 麦克风三项听抄、统计导出 | `pages/morse/`：`koch_trainer` / `callsign_runner` / `morse_trainer` / `send_trainer` / `morse_body` / `cw_decoder` | 一一对应（2026-12-12 原位重画） | A16；板已覆盖页面全部功能，局部示意读数有标注 |
+| 23 | `/satellites`（`satpass`） | 站址与过境提醒、收藏 / 下一次过境、多普勒固定与线性、CAT 电台、GS-232 旋转器、ISS 实时、9 颗卫星频率架、要点 / 软件 / 溯源 | `pages/satellites/`：`pass_predictor` / `doppler_tracker` / `doppler_rig` / `linear_tuner` / `iss_tracker`；`components/rotor_control.rs`；`sat_transponder` | 一一对应（2026-12-14 原位重画） | A15；样本读数有标注；产品页未改 |
 | 24 | `/dxcc-map`（`choro`） | 实体着色、波段切换、实体详情 | `pages/dxcc_map.rs`：choropleth + 波段过滤 + 点击名称 | 部分对应 | A15；详情只有名称，N13 |
-| 25 | `/eme`（`eme`） | 月相 / 月距、窗口列表、状态矩阵 | `pages/eme/`：`eme_planner` / `window_list`；`core/moon` / `eme_plan` | 一一对应 | A15 |
+| 25 | `/eme`（`eme`） | 地月地链路、参数与此刻读数、24 小时表、本台 / 共同窗口、5 概念 + 3 项要求 + 3 条要点 | `pages/eme/`：`eme_planner` / `window_list`；`core/moon` / `eme_plan` | 一一对应（2026-12-13 原位重建） | A15 |
 | 26 | `/achievements`（`achievements`） | 3 × 2 徽章、总进度 3 / 21、解锁日期、解锁条件 | `pages/achievements.rs`；`core/achievements.rs` | 部分对应 | A6；N6 N7 N15 |
-| 27 | `/license.html`（`license`） | 6 组 23 项设台清单、许可与源码对照 | `pages/license_notice.rs`（许可文本）；`components/license_checklist.rs`（属 `/license`） | 内容错位 | 清单属 `/license`；C10 |
+| 27 | `/license.html`（`pg_license_html`） | 许可与源码对照：2 许可段落 + 6 声明链接 + 2 源码说明 + 7 条来源 + 首页 | `pages/license_notice.rs`；`data/i18n/zh/shell.json`（24 词条） | 一一对应（2026-12-14 原位重画） | C10 已纠正；清单属 `/license` |
 | 28 | `/ui-spec`（`uispec`） | 七板块、色板、组件与状态对照 | `pages/ui_spec/`：七板块 + 两套皮肤 | 一一对应 | A18 |
 
 ## 4. 逐项数据清单
@@ -154,20 +156,20 @@
 | C3 | 覆盖文档 §5.2 的「A/B/C 配额 40/60/90 题 40/60/90 分」（exam 板写“题量与及格线切换”） | 题量 40/60/90；及格线 30/45/70（75%） | `core::exam::ExamRule`；`s9-console-page-coverage.md` §5.2 |
 | C4 | 法规「核对日期 2026-11-17」 | `radio_law::checked_on()` 返回 2026-10-09 | `core::radio_law` |
 | C5 | `/reference` 板画法规章节 | `/reference` 是操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语速查；法规在 `/radio-law` | `pages/reference.rs` / `pages/radio_law.rs` |
-| C6 | `/formulas` 板画 Q 简语 / RST / 字母解释法 / KOCH | `/formulas` 只有公式分组与单位换算；其余各是独立路由 | `pages/formulas.rs` |
+| C6 | `/formulas` 板曾画 Q 简语 / RST / 字母解释法 / KOCH | `/formulas` 只有公式分组与单位换算；其余各是独立路由 | `pages/formulas.rs`；2026-12-12 `indexref` 已重画为公式台 |
 | C7 | `/modes` 板画频段划分 / 设备对照 / 天线示意 | `/modes` 只有数字模式 19 行 + 用法；其余分属 `/bandplan` `/gear` `/antennas` | `pages/modes.rs` |
 | C8 | `/grayline` 板画卫星过境 AOS–LOS | `/grayline` 只有晨昏圈 + 时间偏移；过境在 `/satellites` | `pages/grayline.rs` |
-| C9 | `/contest-log` 板画 ADIF 录入 / QSL 设计器 / 倒计时 / 备份 / 404 | 这些分别是 `/log` `/qsl-designer` `/countdown` `/backup` 与未匹配路由 | `pages/log/contest_log/*` |
-| C10 | `/license.html` 板画 6 组 23 项设台清单 | `/license.html` 是许可文本与源码对照；设台清单在 `/license` | `pages/license_notice.rs`；`license_checklist` |
+| C9 | `/contest-log` 板画 ADIF 录入 / QSL 设计器 / 倒计时 / 备份 / 404 | 这些分别是 `/log` `/qsl-designer` `/countdown` `/backup` 与未匹配路由 | `pages/log/contest_log/*`；2026-12-14 `aux` 已原位重画为竞赛录入操作台，跨页模块已删 |
+| C10 | `/license.html` 板曾画 6 组 23 项设台清单 | `/license.html` 是许可文本与源码对照；设台清单在 `/license` | `pages/license_notice.rs`；`license_checklist`；2026-12-14 `pg_license_html` 已原位重画为许可卷宗板 |
 | C11 | `/map` 板画战斗舞台 / 干扰图鉴 / 成就墙 | `/map` 是关卡地图与星级；战斗 / 图鉴 / 成就是三条独立路由 | `pages/quest_map/*` |
-| C12 | `/waveform-lab` 板画天线工作台（增益 / 谐振 / 22 条工具） | `/waveform-lab` 是波形 / 星座眼图 / 滤波器 / 香农容量四块 | `pages/waveform_lab/*` |
+| C12 | `/waveform-lab` 板画天线工作台（增益 / 谐振 / 22 条工具） | `/waveform-lab` 是波形 / 星座眼图 / 滤波器 / 香农容量四块 | `pages/waveform_lab/*`；2026-12-13 `toolworkbench` 已重画为四站信号台 |
 | C13 | `/dashboard` 板只有通量与 spots | 现页还有告警、ISS、最想要、过境 / watch 窗口；设计把这些模块丢了（反向缺口） | `pages/dashboard/*` |
 
-## 5. 158 个 `pg_*` 文件（139 张模板 + 19 张已提升）
+## 5. 审计时的 158 个 `pg_*` 文件（98 张模板 + 60 张已提升；收尾后 159 个全部为页面级）
 
 ### 5.1 它们到底是什么
 
-139 个文件仍是 7 行左右；19 个已改为页面级板（见 `PROMOTED_PAGE_BOARDS`）：
+101 个文件仍是 7 行左右；57 个已改为页面级板（见 `PROMOTED_PAGE_BOARDS`）：
 
 ```js
 S9.B.pg_antenna_analyzer = () => S9.routePage({
@@ -178,9 +180,9 @@ S9.B.pg_antenna_analyzer = () => S9.routePage({
 
 `S9.routePage` 按 `layout` 渲染 8 种族级模板（`exam` / `read` / `index` / `tools` / `board` / `map` / `log` / `landing`），
 内容只有：路由元数据、族级数据契约表、通用空态、状态矩阵。**没有该页的字段、列表、图表或交互。**
-因此对 139 条骨架路由，设计稿与工程页面之间不存在模块级对应 —— 只能判定「路径已登记、数据契约给了族级来源」。
+因此对审计时的 101 条骨架路由，设计稿与工程页面之间不存在模块级对应 —— 只能判定「路径已登记、数据契约给了族级来源」。
 逐路由的板 ID、板文件与数据契约短 ID 见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6，本文不再抄一遍；
-139 条骨架的核对结论按族收敛：15 个族的契约与页面形态一致，3 个族需要收窄（§5.3，共 53 条路由，其中 44 条静态页被标错）。
+审计时的 101 条骨架的核对结论按族收敛：15 个族的契约与页面形态一致，3 个族需要收窄（§5.3，共 53 条路由，其中 43 条静态页被标错；`/frequencies` 已由 `OVR-/frequencies` 收窄，`/beacons` 已由 `OVR-/beacons` 收窄；`/wspr` 已由 `OVR-/wspr` 收窄）。
 
 ### 5.2 契约来源核对：文件 / 接口都在
 
@@ -205,7 +207,7 @@ S9.B.pg_antenna_analyzer = () => S9.routePage({
 | --- | --- | --- | --- | --- |
 | `operating` | 24 | `本地存档 · 默认可为空`（`layout: log`） | 20 条是静态速查 / 常驻说明（`/dx` `/qrp` `/eqsl` `/awards` `/iota` `/dxpedition` `/contest` `/cabrillo` `/winlink` `/emcomm` `/ardf` `/qsl-card` `/operating` `/sat-operation` `/china-ham` `/events` `/grid` `/repeater-build` `/logging-software` `/radiogram`；其中 `/events` `/contest` 另可挂本地倒计时）；4 条需后端（`/most-wanted` `/portable` `/callsign` `/repeater`） | 20 条静态页被标成“本地存档”，会让人以为必须有用户录入 |
 | `equipment` | 16 | `待录入 · 结果随输入可得`（`layout: tools`） | 13 条以静态速查 / 测评为主（`/gear` `/rig-reviews` `/receiver` `/transceiver` `/amplifier` `/microwave` `/mobile` `/power-supply` `/connectors` `/electronics` `/filters` `/meters` `/power`；`/gear` 另有可选的本机实测值录入）；3 条是工具（`/antenna-analyzer` `/vna` `/measurement-lab`） | 13 条静态页被标成“待录入” |
-| `propagation` | 13 | `按路由判定 · 本地或需后端`（`layout: board`） | 11 条静态 / 计算（`/frequencies` `/coordination` `/zone-map` `/propagation` `/beacons` `/special-prop` `/meteor-scatter` `/aurora` `/wspr` `/bands` `/bandplan`）、`/eme` 纯计算、`/muf` 需后端 | 口径过宽；11 条无需后端的页被笼统标成“本地或需后端” |
+| `propagation` | 13 | `按路由判定 · 本地或需后端`（`layout: board`） | 7 条静态 / 计算（`/coordination` `/zone-map` `/special-prop` `/aurora` `/wspr` `/bands` `/bandplan`；`/wspr` 已由 `OVR-/wspr` 收窄）、`/frequencies` 已由 `OVR-/frequencies` 收窄、`/propagation` 已由 `OVR-/propagation` 收窄、`/beacons` 已由 `OVR-/beacons` 收窄、`/meteor-scatter` 已由 `OVR-/meteor-scatter` 收窄、`/eme` 纯计算、`/muf` 已由 `OVR-/muf` 收窄（本地逐时 + 可选 `/api/solar` + 按需 `/api/voacap`） | 口径过宽；7 条无需后端的页仍被笼统标成“本地或需后端” |
 
 其余 15 个族的契约与页面形态基本一致（`exam*` 本地、`reference` / `modes` / `advanced` / `antennas` 静态、
 `toolCalc` 待录入、`toolLog` 本地、`toolLive` 后端、`toolMap` 本地 + 几何、`toolTrain` 本地交互、`direct` 本地）。
@@ -213,24 +215,23 @@ S9.B.pg_antenna_analyzer = () => S9.routePage({
 
 ### 5.4 反向缺口（工程有、设计没有）
 
-139 张骨架板只表达“这一页归哪族”，不表达页面已有功能。典型被丢掉的模块：
+审计时的 98 张骨架板只表达“这一页归哪族”，不表达页面已有功能。典型被丢掉的模块：
 
 | 路由 | 工程已有但设计模板没有 |
 | --- | --- |
 | `/log` | QSL 状态、ADIF 导入、日志健康检查、网格地图、奖状进度、激活导出 |
 | `/solar` | 告警、Kp 预报、X 射线曲线、12 个月通量趋势 |
-| `/satellites` | ISS 跟踪、多普勒、线性转发器调谐、旋转器控制 |
-| `/gear` | 六轴雷达图、按用途加权得分、用户实测值录入 |
 | `/psk-reporter` / `/rbn` | 扇区覆盖表、接收台地图、SNR |
 
 `/progress` 的学习计划、备考状态趋势、DXCC / 日志摘要已在 2026-12-06 的 `progress` 页面板补齐，不再属于本表缺口。
+`/gear` 的六轴雷达、按用途加权得分与用户实测录入已在 `pg_gear` 页面级板补齐（见 [`s9-gear-page-redesign.md`](s9-gear-page-redesign.md)），不再属于本表缺口。
 
 ## 6. 怎么复核
 
 本文的每条结论都能用源码对账，不依赖人工记忆：
 
 ```bash
-# 47 张页面级 / 139 张骨架板
+# 103 张页面级 / 83 张骨架板
 grep -l "S9.routePage({" docs/design/s9/src/pages/pg_*.js | wc -l
 grep -n "ROUTE_BOARD_OVERRIDES" -A 8 docs/design/s9/src/constants.js
 

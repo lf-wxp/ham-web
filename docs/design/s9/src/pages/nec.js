@@ -103,14 +103,14 @@ S9.B.nec = () => {
   });
   const actionBtn = (text, opt = {}) => F.btn(text, { xs: true, noArrow: true, ...opt });
   const panelAction = (title, meta, action, body, attrs = '') => `
-    <div class="s9-panel"${attrs ? ` ${attrs}` : ''}>
+    ${F.panel('', '', `
       <div class="s9-panel-head">
         <span class="s9-panel-title">${title}</span>
         <span class="s9-panel-meta s9-label">${meta}</span>
         ${action}
       </div>
       <div class="s9-panel-body s9-stack">${body}</div>
-    </div>`;
+    `, { rawBody: true, attrs: `${attrs ? ` ${attrs}` : ''}` })}`;
   const sampleTag = '<span class="s9-nec-sample">示意样本 · 非业务读数</span>';
   const glance = (label, value, unit) => `
     <div class="s9-nec-glance-cell">

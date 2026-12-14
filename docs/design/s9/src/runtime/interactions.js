@@ -15,6 +15,51 @@ S9.toast = (msg) => {
   el.__dwellTimer = setTimeout(() => dismissToast(el), S9.motion.toastDwell);
 };
 
+/* 复制唯一入口：成功 / 失败 / 不支持三态与文案只在这里定义。
+   页面与动作分支只调用 S9.copy()，不再各自写 navigator.clipboard。 */
+S9.copy = (text, opt = {}) => {
+  const value = String(text || '').trim();
+  if (!value) {
+    S9.toast(opt.empty || '没有可复制的内容');
+    return Promise.resolve(false);
+  }
+  const preview = opt.preview || 24;
+  const okMsg = opt.ok || `已复制 · ${value.length > preview ? `${value.slice(0, preview)}…` : value}`;
+  const fail = () => {
+    S9.toast(opt.fail || '复制失败，请手动选择文本');
+    return false;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(value)
+      .then(() => {
+        S9.toast(okMsg);
+        return true;
+      })
+      .catch(fail);
+  }
+  // 非安全上下文没有 Clipboard API：用临时 textarea + execCommand 兜底，仍失败才提示手动选择。
+  const area = document.createElement('textarea');
+  area.value = value;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (e) {
+    copied = false;
+  }
+  area.remove();
+  if (copied) {
+    S9.toast(okMsg);
+    return Promise.resolve(true);
+  }
+  S9.toast(opt.unsupported || '当前环境不支持自动复制，请手动选择文本');
+  return Promise.resolve(false);
+};
+
 S9.ripple = (x, y) => {
   const el = document.createElement('span');
   el.className = 's9-ripple';
@@ -22,6 +67,96 @@ S9.ripple = (x, y) => {
   el.style.top = `${y}px`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), S9.motion.ripple);
+};
+
+/* ---------- 无业务动作控件的统一反馈层 ----------
+   设计板里绝大多数控件只演示外观：`F.btn` / `F.chip` 没传 `act` 时输出的是裸 `<button>`，
+   以前点击既没有涟漪、也没有 Toast，声明了 `data-on` / `aria-pressed` 的选中态也永远不变 ——
+   看起来能点、点了没反应。这里统一兜底，把「可点」与「有响应」对齐：
+
+   1) 声明了选中态的控件（`data-on` / `aria-pressed` / `aria-checked` / `aria-current` /
+      `role=radio|tab|option|switch` / chip / pager / MUF 格子）在自己所在组内切换选中态；
+   2) 纯动作按钮给一条板内 Toast（`已触发 · <名称>`），说明点击已被接收。
+
+   已有 `data-act` 的控件不经过这里，页面的业务动作优先。 */
+S9.PRESSABLE = 'button, [role="button"], [role="tab"], [role="radio"], [role="option"], [role="switch"], [role="checkbox"]';
+
+S9.pressableOf = (node) => (node instanceof Element ? node.closest(S9.PRESSABLE) : null);
+
+/* 组：先取语义容器，再退回父节点；MUF 矩阵的格子跨多行，归整张矩阵。 */
+S9.groupOf = (el) => {
+  if (el.classList.contains('s9-muf-cell')) return el.closest('.s9-muf-matrix') || el.parentElement;
+  return el.closest('[role="radiogroup"], [role="tablist"], [role="group"], .s9-chips, .s9-tabs, .s9-pager, .s9-gl-presets')
+    || el.parentElement;
+};
+
+/* 同组同类：标签 + 首个 `s9-*` 类名相同才算一组，避免把动作按钮混进选择组。 */
+S9.controlKey = (el) => {
+  const cls = typeof el.className === 'string'
+    ? el.className.split(/\s+/).find(c => c.startsWith('s9-')) || ''
+    : '';
+  return `${el.tagName}.${cls}`;
+};
+
+S9.groupMembers = (el) => {
+  const group = S9.groupOf(el);
+  if (!group) return [el];
+  const key = S9.controlKey(el);
+  return [...group.querySelectorAll(S9.PRESSABLE)]
+    .filter(n => n === el || S9.controlKey(n) === key);
+};
+
+S9.stateMode = (el) => {
+  if (el.matches('[role="radio"], [role="tab"], [role="option"]')) return 'role';
+  if (el.hasAttribute('aria-pressed')) return 'pressed';
+  if (el.hasAttribute('aria-checked')) return 'checked';
+  if (el.hasAttribute('aria-current')) return 'current';
+  if (el.hasAttribute('data-on')) return 'on';
+  if (el.matches('.s9-chip, .s9-pager-btn, .s9-muf-cell, .s9-apt-mode, .s9-pskr-chip, .s9-gear-model, .s9-choice, .s9-switch')) return 'on';
+  return null;
+};
+
+S9.isOn = (el, mode) => {
+  switch (mode) {
+    case 'pressed': return el.getAttribute('aria-pressed') === 'true';
+    case 'checked': return el.getAttribute('aria-checked') === 'true';
+    case 'current': return el.getAttribute('aria-current') !== 'false';
+    case 'role': {
+      if (el.getAttribute('role') === 'tab') return el.getAttribute('aria-selected') === 'true' || el.dataset.on === '1';
+      return el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-selected') === 'true' || el.dataset.on === '1';
+    }
+    default: return el.dataset.on === '1' || el.dataset.state === 'on';
+  }
+};
+
+S9.setOn = (el, on, mode) => {
+  const flag = on ? '1' : '0';
+  el.dataset.on = flag;
+  if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', String(on));
+  if (el.hasAttribute('aria-checked') || el.getAttribute('role') === 'radio' || el.getAttribute('role') === 'switch') {
+    el.setAttribute('aria-checked', String(on));
+  }
+  if (el.getAttribute('role') === 'tab' || el.getAttribute('role') === 'option') el.setAttribute('aria-selected', String(on));
+  if (el.hasAttribute('aria-current')) {
+    const cur = el.getAttribute('aria-current');
+    el.setAttribute('aria-current', on ? (cur && cur !== 'false' ? cur : 'true') : 'false');
+  }
+  if (el.classList.contains('s9-choice')) el.dataset.state = on ? 'on' : 'off';
+};
+
+/* 无 `data-act` 的控件：有选中态就切换，没有就提示一次「已触发」。 */
+S9.inertPress = (el) => {
+  const mode = S9.stateMode(el);
+  if (mode) {
+    const members = S9.groupMembers(el);
+    const on = members.length > 1 ? true : !S9.isOn(el, mode);
+    members.forEach((m) => S9.setOn(m, m === el ? on : false, mode));
+    return 'state';
+  }
+  if (el.dataset.inertToast === 'off') return 'none';
+  const label = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+  S9.toast(label ? `已触发 · ${label}` : '已触发 · 板内示意');
+  return 'toast';
 };
 
 S9.updateTuneDom = () => {
@@ -126,6 +261,71 @@ S9.applyMistakeFilter = () => {
   if (hint) hint.textContent = n === 0 ? 'NO RESULT · 清除筛选条件' : `已筛出 ${n} 条，按最近答错排序`;
 };
 
+/* DIY 工单：筛选四轴 AND 叠加；只改当前板 DOM，不调 S9.render()。
+   计数、空态与结果条都由真实卡片集合派生，不补示例项目。 */
+S9.applyDiyFilter = () => {
+  if (!S9.diyState) return;
+  const f = S9.diyState.filters;
+  const cards = $$('#board [data-diy-card]');
+  let n = 0;
+  cards.forEach((card) => {
+    const instruments = (card.dataset.instruments || '').split(' ').filter(Boolean);
+    const ok = (f.difficulty === 'all' || card.dataset.difficulty === f.difficulty)
+      && (f.cost === 'all' || card.dataset.cost === f.cost)
+      && (f.band === 'all' || card.dataset.band === f.band)
+      && (f.instrument === 'all' || instruments.includes(f.instrument));
+    card.hidden = !ok;
+    if (ok) n += 1;
+  });
+  const total = cards.length;
+  const count = $('#diy-count');
+  if (count) count.textContent = `${pad(n)} / ${pad(total)}`;
+  const panelCount = $('#diy-panel-count');
+  if (panelCount) panelCount.textContent = `${pad(n)} / ${pad(total)}`;
+  const active = $('#diy-active');
+  if (active) active.textContent = S9.diyActiveLabel();
+  const empty = $('#diy-empty');
+  if (empty) empty.hidden = n !== 0;
+  const list = $('#diy-orders');
+  if (list) list.hidden = n === 0;
+};
+
+/* 单张工单：BOM 计数、进度格与 COMPLETE 旗都从勾选状态现算。 */
+S9.diyPaintCard = (card) => {
+  if (!card || !S9.diyState) return;
+  const checks = $$('[data-diy-check="bought"]', card);
+  const bought = checks.filter((el) => el.dataset.state === 'on').length;
+  const total = checks.length;
+  const count = $('[data-diy-bom-count]', card);
+  if (count) count.textContent = String(bought);
+  const foot = $('[data-diy-foot-count]', card);
+  if (foot) foot.textContent = `${bought} / ${total}`;
+  const rail = $('[data-diy-rail]', card);
+  if (rail) {
+    rail.setAttribute('aria-valuenow', String(bought));
+    $$('.s9-progress-cell', rail).forEach((cell, i) => {
+      cell.dataset.state = i < bought ? 'done' : '';
+    });
+  }
+  const done = S9.diyState.done.has(card.dataset.project);
+  card.dataset.done = done ? '1' : '0';
+  const state = $('[data-diy-state-text]', card);
+  if (state) state.textContent = done ? 'DONE' : 'OPEN';
+};
+
+/* 工位目录的总进度：完成数 / 采购数都来自本机状态集合。 */
+S9.diyPaintTotals = () => {
+  if (!S9.diyState) return;
+  const cards = $$('#board [data-diy-card]');
+  const done = cards.filter((card) => card.dataset.done === '1').length;
+  const doneCount = $('#diy-done-count');
+  if (doneCount) doneCount.textContent = String(done);
+  const boughtCount = $('#diy-bought-count');
+  if (boughtCount) boughtCount.textContent = String(S9.diyState.bought.size);
+  const bar = $('#diy-done-bar');
+  if (bar) bar.style.width = `${Math.round(done / Math.max(1, cards.length) * 100)}%`;
+};
+
 S9.stopHome = () => {
   const fx = S9.homeFx;
   if (fx.observer) { fx.observer.disconnect(); fx.observer = null; }
@@ -205,9 +405,9 @@ S9.playHome = (enter) => {
     reveals.forEach(el => { el.dataset.reveal = 'in'; });
   }
 
-  // 三层视差：rAF 合帧，只写 transform / opacity 两个属性，不整体替换内联样式。
+  // 两层视差：rAF 合帧，只写 transform / opacity 两个属性，不整体替换内联样式。
+  // 主视觉不跟着视差位移：它上面多了读数条，整块下移会与读数条脱开。
   const copy = $('.s9-home-copy', root);
-  const art = $('.s9-home-art', root);
   const eq = $('.s9-home-eq', root);
   const fx = S9.homeFx;
   const apply = () => {
@@ -217,9 +417,6 @@ S9.playHome = (enter) => {
     if (copy) {
       copy.style.transform = `translateY(${(-y * .18).toFixed(1)}px)`;
       copy.style.opacity = Math.max(.45, 1 - y / 1100).toFixed(2);
-    }
-    if (art) {
-      art.style.transform = `translateY(${(y * .30).toFixed(1)}px) scale(${(1 + y * .0004).toFixed(3)})`;
     }
     if (eq) {
       eq.style.transform = `translateY(${(y * .15).toFixed(1)}px)`;

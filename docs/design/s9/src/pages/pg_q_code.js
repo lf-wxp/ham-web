@@ -51,7 +51,7 @@ S9.B.pg_q_code = () => {
   </div>`;
 
   const group = (id, index, title, hint, total, entries, i) => `<section class="s9-qcode-group" id="${id}" ${S9.attrI(i)}>
-    <div class="s9-panel">
+    ${F.panel('', '', `
       <div class="s9-qcode-group-head">
         <span class="s9-qcode-group-index">${index}</span>
         <div class="s9-qcode-group-title">
@@ -62,10 +62,10 @@ S9.B.pg_q_code = () => {
       </div>
       <dl class="s9-qcode-list">${entries.map(entryRow).join('')}</dl>
       <div class="s9-qcode-more">板内节选 ${entries.length} / ${total} · 真实页面展示全部 ${total} 条</div>
-    </div>
+    `, { rawBody: true })}
   </section>`;
 
-  const drill = (label, meta, body) => `<div class="s9-panel s9-qcode-drill">
+  const drill = (label, meta, body) => `${F.panel('', '', `
     <div class="s9-panel-body s9-stack">
       <div class="s9-qcode-drill-head">
         <span class="s9-label">${label}</span>
@@ -73,7 +73,7 @@ S9.B.pg_q_code = () => {
       </div>
       ${body}
     </div>
-  </div>`;
+  `, { className: 's9-qcode-drill', rawBody: true })}`;
 
   const option = (key, text, state = '') => `<button type="button" class="s9-option" data-state="${state}" aria-pressed="${state === 'right'}">
     <span class="s9-option-key">${key}</span><span>${text}</span>
@@ -174,13 +174,10 @@ S9.B.pg_q_code = () => {
           </div>
         `)}
 
-        <div class="s9-panel s9-qcode-contract">
-          ${F.panelHead('数据契约 / DATA CONTRACT', 'STATIC JSON')}
-          <div class="s9-panel-body">
+        ${F.panel('', '', `
             ${contractRows.map(([k, v]) => `<div class="s9-qcode-contract-row"><b>${k}</b><span>${v}</span></div>`).join('')}
             ${F.note('本页无朗读、收藏或详情层；训练成绩只保留在本次页面。')}
-          </div>
-        </div>
+          `, { className: 's9-qcode-contract', bodyClassName: '', head: F.panelHead('数据契约 / DATA CONTRACT', 'STATIC JSON') })}
       </aside>
     </div>
 

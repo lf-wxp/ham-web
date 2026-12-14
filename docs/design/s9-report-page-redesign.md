@@ -640,7 +640,7 @@ study-report.png          ← 12px mono，文件名
 
 1. `pg_report.js` 已从 `S9.routePage` 骨架替换为页面级板；同文件替换，未新增 JS 文件。
 2. `docs/design/s9/style/page-specific.css` 末尾已加 `s9-report-*` 页面专属组；未改通用组件区。
-3. `pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；页面级 46 → 47、骨架 140 → 139，总板数 198 不变。
+3. `pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；页面级 +1、骨架 −1（收尾后 186 / 0），总板数 198 不变。
 4. 已加 `S9.ROUTE_DATA_OVERRIDES['/report']`；已更新 `s9-console-page-coverage.md` 的 `/report` 行、计数与对照表。
 5. 已跑：`node --check`（`pg_report.js` / `constants.js` / `core.js` / `reference.js`）、S9 计数检查、桌面与 360 / 390 / 480 移动预览检查、控制台 0 error；未跑全 198 板打印回归。
 
@@ -761,7 +761,7 @@ study-report.png          ← 12px mono，文件名
 
 ### 8.5 设计板
 
-- [ ] `pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；计数为 47 页面级 + 139 骨架 + 12 规格 = 198。
+- [ ] `pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；计数为 186 页面级 + 0 骨架 + 12 规格 = 198。
 - [ ] `pg_report.js` 通过 `node --check`；`constants.js` / `core.js` / `reference.js` 同样通过。
 - [ ] `S9.ROUTE_DATA_OVERRIDES['/report']` 已登记来源、可得状态与空态；板内 DATA CONTRACT 显示「本地存档 · 无需联网」。
 - [ ] 板内每项读数带 `data-source` / `data-contract`，页头与契约面板都有「示意样本 · 非业务读数」。
@@ -777,7 +777,7 @@ study-report.png          ← 12px mono，文件名
 - **产品页（现代风）**：`http://127.0.0.1:3000/report`（3000 端口 trunk 热更新）。已按 §7.2 落地：`crates/app/src/pages/report.rs`（数据 + 皮肤派发）+ `report/modern/`（封面导语 / 01 / 02 / 03），像素风在 `report/pixel.rs` 保持旧版。
 - **设计板**：`docs/design/s9/src/pages/pg_report.js` 已替换为页面级板；`s9-report-*` 已加入 `docs/design/s9/style/page-specific.css`；`pg_report` 已加入 `PROMOTED_PAGE_BOARDS`；`/report` 已加入 `S9.ROUTE_DATA_OVERRIDES`。
 - **交付物**：本文档、`pg_report.js`、`page-specific.css`、`core.js`、`constants.js`、`reference.js`、覆盖矩阵与 `docs/README.md` 索引；产品侧新增 `pages/report/`、`kit_modern::ModernScaleMeter`、`ModernReadoutRow` 的 `emphasis` / `extra` 扩展、`22-report.css` 与三语词条；`LogDerived` 补 `live` / `operators` 两份 store 级派生（统计范围名与下拉选项共用）。
-- **自检**：`node --check` 通过；S9 计数为 47 页面级 + 139 骨架 + 12 规格 = 198；桌面与 360 / 390 / 480 移动预览无页面横向溢出（数据契约表在面板内横向滚动）；控制台 0 error。
+- **自检**：`node --check` 通过；S9 计数为 186 页面级 + 0 骨架 + 12 规格 = 198；桌面与 360 / 390 / 480 移动预览无页面横向溢出（数据契约表在面板内横向滚动）；控制台 0 error。
 - **实测**：现代风 1440×900 下 01 面板约 281 高、02/03 约 268 高；390×844 下 01 是六行账本、02 两项收两行。`cargo make check-structure` / `check-ui` / `i18n-check`、`e2e/tests/report.spec.ts`（9 条，两套皮肤 + 长台站名 + 窄屏对齐）与 `mobile_overflow` / `i18n_layout`（`/report`，两套皮肤 × 三语）均通过。
 
 ### 9.2 查看方式

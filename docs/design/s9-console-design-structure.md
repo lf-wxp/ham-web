@@ -17,17 +17,17 @@
 
 | 项 | 数量 | 唯一来源 |
 | --- | --- | --- |
-| 组件工厂 `F.*` | 119 | `S9.frag`，清单见附录 A；规范 `docs/design/s9-console-design-spec.md §4.1` |
-| 页面板 | 198 | `S9.pages` + `S9.B.<id>` = 47 张页面级板 + 139 张路由骨架板 + 12 张规格 / 组件板；16 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
+| 组件工厂 `F.*` | 120 | `S9.frag`，清单见附录 A；规范 `docs/design/s9-console-design-spec.md §4.1` |
+| 页面板 | 198 | `S9.pages` + `S9.B.<id>` = 186 张页面级板 + 12 张规格 / 组件板；16 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
 | 全站路由快照 | 186 | `S9.ROUTES`，与 `crates/core/src/registry.rs` 对账 |
 | 顶栏路由分组 | 18 | `MORE_GROUPS`（17 功能分组 + 1 直链） |
-| CSS 变量 | 139 | `:root` + `html[data-theme='light']` + `@media print` |
+| CSS 变量 | 138 | `:root` + `html[data-theme='light']` + `@media print` |
 | 语义图标路径 | 25 | `ICON_PATHS` |
 | 字体文件 | 5 | `@font-face`（4 个字族，Mono 分 400 / 600 两个字重） |
-| 交互动作 `data-act` | 90 | HTML / 工厂模板声明；`S9.onAction` 99 个 `case` 分支覆盖全部 90 个 |
-| 动作分支 `case` | 99 | `S9.onAction` 单一分发 |
+| 交互动作 `data-act` | 92 | HTML / 工厂模板声明；`S9.onAction` 101 个 `case` 分支覆盖全部 92 个 |
+| 动作分支 `case` | 101 | `S9.onAction` 单一分发 |
 | 响应式规则 | 视口 7 档 + `#board[data-view='mobile']` 99 条 | `responsive.css`（61 条）+ `a11y-and-targets.css`（38 条） |
-| 物理模块文件 | 341 | `docs/design/s9/` 下 16 个 CSS + 325 个 JS（其中 119 个组件文件、198 个板文件），装配入口只保留 DOM 骨架与按序 link/script |
+| 物理模块文件 | 347 | `docs/design/s9/` 下 17 个 CSS + 330 个 JS（其中 123 个组件文件、198 个板文件、9 个注册表 / 运行时 / 数据文件），装配入口只保留 DOM 骨架与按序 link/script |
 | 静态全局宿主 | 9 | `#status` `#bar-tools` `#board` `#overlay` `#palette` `#drawer` `#modal` `#print-stack` `#s9-live`；`.s9-pk-layer` 与 Toast 由运行时挂到 `body` |
 
 ### 1.2 拆分原则
@@ -40,7 +40,7 @@
 
 ### 1.3 已落地结构（2026-11-28 完成拆分）
 
-`docs/design/s9-console-design.html` 保留为**唯一运行入口**：只保留 DOM 骨架与按序 link/script（16 个 CSS `<link>` + 325 个 JS `<script src>`），
+`docs/design/s9-console-design.html` 保留为**唯一运行入口**：只保留 DOM 骨架与按序 link/script（17 个 CSS `<link>` + 330 个 JS `<script src>`），
 样式与逻辑全部搬到 `docs/design/s9/`。CSS 按原层叠顺序**连续区块**切分（切分本身不重排、不改规则），
 JS 按顶层声明**语义分组**（classic script 共享全局词法环境，顶层 `const` 可跨文件引用）。
 同一批次按规范 §6.7 修正了中文 12px 下限、触摸目标与字符图标（改动清单见 `s9-console-design-spec.md` §6.7）。
@@ -49,7 +49,7 @@ JS 按顶层声明**语义分组**（classic script 共享全局词法环境，�
 docs/design/
   s9-console-design.html          # 装配入口：只保留 DOM 骨架与按序 link/script
   s9/
-    style/                        # 16 个 CSS；<link> 顺序 = 拆前 CSS 顺序
+    style/                        # 17 个 CSS；<link> 顺序 = 拆前 CSS 顺序
       tokens.css                  # @font-face / :root / 亮色 / 色阶 / 层级 / 动效 / 安全区 / a11y 注释 / reset
       shell.css                   # 控制台外壳
       layout.css                  # 站点页面框架 + 顶栏「更多」
@@ -69,17 +69,17 @@ docs/design/
     src/
       core.js                     # S9 / F / helpers / S9.pages / S9.state / motion / SCALE / refreshScale / S9.B
       constants.js                # ROUTES / MORE_GROUPS / NAV_ITEMS / ICON_PATHS / DOCK_ITEMS / 搜索数据 / 顶层常量
-      fragments/                  # 一族一文件夹、一文件一组件（119 个 F.* 各占一个文件）
+      fragments/                  # 一族一文件夹、一文件一组件（123 个 F.* 各占一个文件）
         icons/  containers/  shell/  layout/  controls/  form/
         overlays/  pickers/  navigation/  data-display/  upload/  home-visual/  feedback/
         <族>/<工厂名>.js            # 例：controls/btn.js、pickers/pkCalendar.js
-      pages/                      # 198 个板文件（47 张页面级板 + 139 张路由骨架板 + 12 张规格 / 组件板），文件名 = 板 id
+      pages/                      # 199 个文件：198 个板文件（186 张页面级板 + 12 张规格 / 组件板）+ tools_data.js 数据模块，文件名 = 板 id
       runtime/                    # search.js  presence.js  render.js  interactions.js  actions.js
       main.js                     # 事件绑定 + 初始化 + S9.render()
 ```
 
 **加载顺序**（`s9-console-design.html` 末尾，即依赖顺序）：
-`core.js` → `constants.js` → 119 个 `fragments/<族>/<工厂名>.js`（族顺序 + 族内原顺序）→ 198 个 `pages/*` → 5 个 `runtime/*` → `main.js`。
+`core.js` → `constants.js` → 123 个 `fragments/<族>/<工厂名>.js`（族顺序 + 族内原顺序）→ 198 个 `pages/*` → 5 个 `runtime/*` → `main.js`。
 常量先于工厂、工厂先于页面板、页面板先于运行时、初始化最后，保证 `MORE_GROUP_MAP` 这类顶层立即求值的表达式拿到已定义的值。
 
 **字体路径**：旧 `@font-face` 写的是 `public/fonts/...`，从 `docs/design/` 解析到不存在的目录
@@ -88,7 +88,7 @@ docs/design/
 （仍 `http://127.0.0.1:8765/docs/design/s9-console-design.html`）。
 
 **粒度说明**：已按「一文件一组件、一族一文件夹」落地（见 [`engineering/code-quality.md`](../engineering/code-quality.md) 的 C3 规则）：
-119 个 `F.*` 工厂各占一个文件，同族放一个文件夹（13 个族）；`S9.B.<id>` 198 张板一板一文件。
+123 个 `F.*` 工厂各占一个文件，同族放一个文件夹（13 个族）；`S9.B.<id>` 198 张板一板一文件。
 `core.js` / `constants.js` / `runtime/*.js` / `main.js` 是运行时契约与数据，不是视图组件，按职责分文件。
 组件文件只声明一个 `F.*`，不内联事件、不直接改 `S9.state`；不要直接把 `s9-*` 类名搬进 `crates/app/`。
 
@@ -110,8 +110,8 @@ docs/design/
 | M10 导航 / 目录 / FAB | 侧栏目录、分组折叠、窄屏悬浮入口与 Sheet | 11 | M01, M04, M05, M06, M07, M15 |
 | M11 数据显示与仪器 | 表格、读数、统计、图表、频谱、七段屏、旋钮滑块 | 20 | M01, M04, M07 |
 | M12 上传与文件 | 拖入区、文件行、进度与结果 | 3 | M01, M05, M07 |
-| M13 首页主视觉 | 发射塔场景、氛围层、扫描线、首帧编排、联动动画 | 1 | M01, M11, M14, M15 |
-| M14 页面板与注册表 | 198 张板（47 张页面级 + 139 张路由骨架 + 12 张规格 / 组件板）、路由快照、分组、搜索索引、打印栈 | 0（页面函数） | M02–M13, M15 |
+| M13 首页主视觉 | 传播模拟场景、读数条、三档路径与控制条、首帧编排、联动动画 | 2 | M01, M11, M14, M15 |
+| M14 页面板与注册表 | 198 张板（186 张页面级板 + 12 张规格 / 组件板）、路由快照、分组、搜索索引、打印栈 | 0（页面函数） | M02–M13, M15 |
 | M15 运行时与主题 | 状态、渲染、动作分发、焦点、presence、主题 / 断点 / 降级 | 0（运行时） | M01, M14 |
 
 ### 2.2 分层依赖图
@@ -159,7 +159,7 @@ docs/design/
 
 > 表中「外观」只写几何与颜色角色；完整色值见规范 `docs/design/s9-console-design-spec.md §3.1`，
 > 完整状态矩阵见 §6.1。「交互」列写 `data-act` 或触发的运行时行为；「依赖」列写模块编号。
-> 同族工厂合并成一行时，行内列出全部成员工厂；附录 A 给出 119 个工厂的逐项归属。
+> 同族工厂合并成一行时，行内列出全部成员工厂；附录 A 给出 123 个工厂的逐项归属。
 
 ### 3.1 M01 设计令牌与设计元素
 
@@ -169,7 +169,7 @@ docs/design/
 | 几何 / 字号 token | 间距、圆角、控件高、字阶 | `--sp-1..6` = 4/8/12/16/20/24px；`--r1..5` = 4/6/8/10/14px；`--ctl-h` 40 / `--ctl-h-sm` 30；`--text-2xs` 10 / `--text-xs` 12 / `--text-sm` 13 / `--text-base` 16；`--page-max` 1200px；`--ico` 20px | 无 | 组件只引用，不覆盖 | 无 |
 | 11 档数据色阶 | 色板 / 热力 / 图表共用 | `--scale-0..10`；浅色第 2 档降饱和为 `#7d97c4` | `S9.refreshScale()` 换肤时从 CSS 变量重读并刷新色板 `title` | `palette-color` 切配色 | M15 |
 | 层级 token | 浮层取号 | `--z-* ` 13 档：局部 2/3/4、FAB 6/8/9、局部 dock 20、全局 20/21/22、演示 40、Popover 90、Toast 100 | 无 | 无 | 无 |
-| 动效 token | 交互与循环时长 | `--dur-fast` 120 / `--dur` 180 / `--dur-slow` 320ms；`--ease` `cubic-bezier(.2,.7,.3,1)`；循环 2400 / 4200 / 5000 / 7000 / 9000 / 18000ms | `data-reduce='1'` 与系统 `prefers-reduced-motion` 把 `--dur*` 归 1ms；`data-anim='off'` 停循环 | `reduce` 动作 | M15 |
+| 动效 token | 交互与循环时长 | `--dur-fast` 120 / `--dur` 180 / `--dur-slow` 320ms；`--ease` `cubic-bezier(.2,.7,.3,1)`；循环 1800 / 2400 / 2800 / 3600 / 3800 / 4200 / 18000ms | `data-reduce='1'` 与系统 `prefers-reduced-motion` 把 `--dur*` 归 1ms；`data-anim='off'` 停循环 | `reduce` 动作 | M15 |
 | 字体 | 三个声部 | Bricolage Grotesque（Display 400–900）、Noto Sans SC Display 900（CJK）、Geist（正文 100–900）、IBM Plex Mono（400/600）；`--font-display` / `--font` / `--font-mono` | 无 | 无 | 无 |
 | 图标路径 | 语义图标唯一来源 | 25 条 `ICON_PATHS`，20px 光学尺寸 / 1.8px 描边 / 24 网格 | 无 | 无 | 无 |
 | 安全区 token | 移动端四方向 | `--safe-top/right/bottom/left` = `env(safe-area-inset-*, 0px)` | 真机 inset 生效，桌面为 0 | 无 | 无 |
@@ -199,7 +199,7 @@ docs/design/
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `F.panel` / `F.card` / `F.section` | 卡片 / 面板 / 区块 | 1px `--line` 描边、`--r4` 圆角、`--surface` 底、14px 内边距；`s9-panel--inset` 内凹变体 | `s9-has-pop` 时 body `overflow:visible` | 由内容决定 | M01 |
+| `F.panel` / `F.card` / `F.section` | 卡片 / 面板 / 区块 | 1px `--line` 描边、`--r4` 圆角、`--surface` 底、14px 内边距；`s9-panel--inset` 内凹变体。手写面板用了 `.s9-panel-head` 却漏掉 `.s9-panel-body` 时，`.s9-panel` 自带同一 14px 版心（`layout.css` 兜底，面板头用负外边距抵回），文字不会贴边 | `s9-has-pop` 时 body `overflow:visible` | 由内容决定 | M01 |
 | `F.row` / `F.stack` / `F.cols` / `F.spread` / `F.rule` | 栅格与分隔 | flex/grid；`.s9-cols` 由 `--cols` 变量决定列；`--sp-*` 间距；1px `--rule` 线 | 窄屏 `minmax(0, 1fr)` 单列 | 无 | M01 |
 | `F.label` / `F.note` / `F.mono` / `F.tag` / `F.badge` | 排版标签 | `--text-xs` 12px 大写等宽标签 / 12px 说明 / `tabular-nums` 等宽值 / 24px 高 `--r1` 标签 | `s9-tag--accent` / `s9-tag--blue` / `s9-tag--green` 换语义色 | 无 | M01 |
 
@@ -283,20 +283,20 @@ docs/design/
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `F.tower` + 氛围层 | 发射塔场景（电波 / 卫星 / EME / 月盘 / 极光 / 山峦 / 网格） | SVG 320px 高；柔光 `blur(52px)`，紫 `--violet` 仅作氛围 <5% | 环波 4200ms、卫星 7000ms、EME 5s/7s、月盘 9000ms、极光 18000ms；`data-offscreen='1'` 时全部 `paused`；`data-anim='off'` / `data-reduce='1'` 静止 | 首帧 `S9.attrI(n)` 错峰；滚动 `IntersectionObserver` 打 `data-reveal='in'` | M01, M11, M15 |
-| 扫描线 / 联动 | SCAN / TUNE 分镜 | 1px 橙色扫描线，透明度 `--scan-opacity` | `data-on='1'` 560ms 扫过；`IDLE → SCANNING → LOCKED` | `scan` `tune` `meter` `filter` | M15 |
+| `F.propLab` + 氛围层 | 首页传播模拟（读数条 / 三档路径 / 塔台 / 双接收机 / 控制条） | 读数条在主视觉上方；SVG `viewBox="0 0 420 360"`、场景 320px 高，柔光 `blur(52px)`；路径取 `--accent` / `--violet` / `--blue`，白天 / 夜间只换晕色与星点 | `data-active` 只让当前方式流动（2.8s，回波 3.6s）、环波 3.8s 负相位、LED 1.8s；滑杆输入只改文本与几何属性；`data-offscreen='1'` 时暂停；`data-anim='off'` / `data-reduce='1'` 静止 | `lab-mode` / `lab-period` + 三个 `data-lab-range`；首帧 `S9.attrI(n)` 错峰；滚动 `IntersectionObserver` 打 `data-reveal='in'` | M01, M11, M15 |
+| `F.tower` | 窄屏预览板的简笔塔 | SVG 200px 高（预览里 110px） | 环波 4200ms 负相位；降级口径同 `F.propLab` | 静态装饰 | M01, M15 |
 
 ### 3.14 M14 页面板与注册表
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `S9.pages`（198 张） | 板注册表 `{ id, group, title, route, sig, note }` | 47 张页面级板（28 张既有路由板 + 19 张提升的 `pg_*`）+ 139 张 `pg_*` 路由骨架板（`group` 取 `MORE_GROUPS.section`）+ 12 张规格 / 组件板 | 16 个页面签名：`system` `landing` `practice` `exam` `browse` `board` `read` `index` `tools` `lab` `map` `log` `portal` `responsive` `kit` `motion` | 侧栏 / 顶栏 / ⌘K / dock 均可落板 | M02–M13, M15 |
+| `S9.pages`（198 张） | 板注册表 `{ id, group, title, route, sig, note }` | 186 张页面级板（28 张既有路由板 + 158 张提升的 `pg_*`，`group` 取 `MORE_GROUPS.section`）+ 12 张规格 / 组件板 | 16 个页面签名：`system` `landing` `practice` `exam` `browse` `board` `read` `index` `tools` `lab` `map` `log` `portal` `responsive` `kit` `motion` | 侧栏 / 顶栏 / ⌘K / dock 均可落板 | M02–M13, M15 |
 | `S9.B.<id>` | 一板一函数，返回 frame + page | `--page-max` 版心、18px 区块间距 | `S9.attrI(n)` 生成首帧错峰序号 | 板内 `data-act` | M02–M13 |
 | `S9.ROUTES` / `MORE_GROUPS` / `NAV_ITEMS` | 全站路由快照与分组 | 186 条 / 18 组 / 6 个一级入口；「更多」逐条列出，不折 `+N` | 筛选 / 清空 / 无命中三态 | `palette-pick` `go` `site-search` | M15 |
 | `S9.staticData` / `S9.searchRows` / `S9.filtered` | 全站静态搜索 | 同名 → 前缀 → 包含 → 仅正文四档排序 | `SCANNING` / `LOCKED` / `NO SIGNAL` | `search-src` `palette-pick` | M15 |
 | `S9.buildPrint` / 打印栈 | 198 页 A4 横向输出（打印页数等于板数） | 9pt 页头；浮层 / Toast / Picker 隐藏；动画全关 | `@media print` 换一组 token | `print` / `beforeprint` | M15 |
 
-`core.js` 还持有按 layout / key / path 解析的 `S9.routeDataContract`，139 张 `pg_*` 骨架板共用它取得每页的数据来源、可得状态与空态策略；族级矩阵只作组件参考，数据一律由契约解析，不用路径哈希补数（逐项矩阵见 `s9-console-page-coverage.md §4.1 / §6`）。
+`core.js` 还持有按 layout / key / path 解析的 `S9.routeDataContract`，186 张页面级板共用它取得每页的数据来源、可得状态与空态策略；族级矩阵只作组件参考，数据一律由契约解析，不用路径哈希补数（逐项矩阵见 `s9-console-page-coverage.md §4.1 / §6`）。
 
 ### 3.15 M15 运行时与主题
 
@@ -304,7 +304,7 @@ docs/design/
 | --- | --- | --- | --- | --- | --- |
 | `S9.state` | 全局状态（42 个字段） | 无 | 主题 / 网格 / 降级 / 移动预览 / 频点 / 计时 / 面板开合等 | 由 `S9.onAction` 写 | 无 |
 | `S9.render` / `S9.setBoard` | 装配板头 + 板体 + 手机壳 | `#board` 全量替换；切板 / 换视图才回顶部 | `data-enter` `data-view` `data-mw`；按 `data-*` 身份找回焦点 | `go` `mobile-view` `mobile-width` | M14 |
-| `S9.onAction` | 唯一动作分发（99 个 case） | 无 | 改状态 → `S9.render()` / `S9.syncChrome()` / Toast | 所有 `data-act` | M14, M02–M13 |
+| `S9.onAction` | 唯一动作分发（101 个 case） | 无 | 改状态 → `S9.render()` / `S9.syncChrome()` / Toast | 所有 `data-act` | M14, M02–M13 |
 | `S9.presence` / `S9.closeAll` / `S9.pkCloseAll` | 退场与互斥 | 120ms 出（REDUCE 归 0）；关闭态 `pointer-events:none` | `data-state='closed'` | Esc / 点遮罩 / `close` / 切板 | M08, M09 |
 | `S9.syncChrome` / `S9.refreshScale` / `S9.statusText` | 主题、工具区、色板 tooltip、状态灯同步 | `--tr-theme` 180ms 只换颜色不重建 DOM | `data-theme` / `data-grid` / `data-reduce` / `data-anim` | `theme` `grid` `reduce` | M01, M02, M07 |
 | `S9.enforceMinFont` | 中文文本 ≥12px 守卫 | 每次 render 后按叶子节点兜底，修正数写 `#board[data-small-cjk]` | 无 | 自动 | M14 |
@@ -383,7 +383,7 @@ docs/design/
 ### 4.6 动效与状态
 
 - 三档交互时长：`--dur-fast` 120ms（按压 / 图标微动）、`--dur` 180ms（换态）、`--dur-slow` 320ms（展开 / 弹层）；统一 `--ease`，勾选用 `--ease-pop`。
-- 循环动画只服务品牌主视觉与实时数据：2400 / 4200 / 5000 / 7000 / 9000 / 18000ms；**滚出视口必须 `paused`**（`data-offscreen`）。
+- 循环动画只服务品牌主视觉与实时数据：1800 / 2400 / 2800 / 3600 / 3800 / 4200 / 18000ms；**滚出视口必须 `paused`**（`data-offscreen`）。
 - 弹层：180ms 进 / 120ms 出，`data-state='closed'` + `pointer-events:none`，卸载延迟只用 `S9.presence`（规范 `docs/design/s9-console-design-spec.md §4.4`）。
 - 降级：`data-reduce='1'` / 系统 `prefers-reduced-motion` → `--dur*` 归 1ms、`exitMs()=0`；`data-anim='off'` → 首帧与循环为静态终态；打印 `animation:none`。
 - 状态矩阵 8 态（HOVER / ACTIVE / FOCUS / SELECTED / EXPANDED / DISABLED / ENTER-EXIT / ICON）见规范 `docs/design/s9-console-design-spec.md §6.1`。
@@ -404,7 +404,7 @@ docs/design/
 
 ## 5. 组件状态与交互总表
 
-### 5.1 动作分组（52 个 `data-act` / 99 个 `case`）
+### 5.1 动作分组（54 个 `data-act` / 101 个 `case`）
 
 | 组 | 代表动作 | 行为 |
 | --- | --- | --- |
@@ -442,7 +442,7 @@ docs/design/
 4. **M09 + M08** → `pickers/` / `overlays/`，接入 `runtime/presence.js`。
 5. **M02 + M03 + M10** → `shell/` / `layout/` / `navigation/`。
 6. **M13** → `home-visual/`（离屏暂停逻辑在 `runtime/interactions.js`）。
-7. **M14** → `pages/<id>.js` 共 198 个文件（47 张页面级板 + 139 张路由骨架板 + 12 张规格 / 组件板）。
+7. **M14** → `pages/<id>.js` 共 198 个文件（186 张页面级板 + 12 张规格 / 组件板）。
 8. **M15** → `runtime/*.js` + `main.js`；`S9.onAction` 仍保留单一分发入口 `runtime/actions.js`。
 
 **第二轮细分**：12 个族级文件按 `^F.<name> =` 边界再拆为 112 个组件文件，一族一文件夹；
@@ -450,8 +450,8 @@ docs/design/
 族首的区块注释归到该族第一个组件文件，切分前后非空行多重集一致（924 行）。
 
 **等价性验证**：CSS 按连续区块切分，拼接可逐行还原原文；JS 两轮切分后非空行多重集与原文一致；
-325 个 JS 文件逐个 `node --check` 通过、119 个组件文件各含恰好一个 `F.*` 定义；浏览器实测 16 CSS / 5 字体全部加载、
-`Object.keys(S9.frag) = 119`、198 板渲染、双主题 axe 零违规、360/390/480 三档零溢出、离屏暂停与打印均等价。
+330 个 JS 文件逐个 `node --check` 通过、123 个组件文件各含恰好一个 `F.*` 定义；浏览器实测 17 CSS / 5 字体全部加载、
+`Object.keys(S9.frag) = 120`、198 板渲染、双主题 axe 零违规、360/390/480 三档零溢出、离屏暂停与打印均等价。
 
 ### 6.2 每个模块的验收口径
 
@@ -461,7 +461,7 @@ docs/design/
 - **无障碍**：`aria-*` 齐全，图标按钮有 `aria-label`，表单 `for`/`id` 配对，静置态 axe（WCAG 2.1 AA）`violations = 0`。
 - **响应式**：360 / 390 / 480 三档 × 198 板零横向溢出；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；中文文本无 <12px。
 - **降级**：离屏循环动画 `paused`，`data-reduce` / `data-anim='off'` / `@media print` 生效。
-- **回归命令**：`find docs/design/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check`；规范 `docs/design/s9-console-design-spec.md §9` 一键自检（已改为按装配顺序聚合 341 个物理文件：16 CSS + 325 JS）；`cargo make readme-check`、`cargo make check-structure`（完整门禁 `cargo make check`）。
+- **回归命令**：`find docs/design/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check`；规范 `docs/design/s9-console-design-spec.md §9` 一键自检（已改为按装配顺序聚合 347 个物理文件：17 CSS + 330 JS）；`cargo make readme-check`、`cargo make check-structure`（完整门禁 `cargo make check`）。
 
 ### 6.3 落地到产品代码的边界（**硬规则**）
 
@@ -472,7 +472,7 @@ docs/design/
 - 页面宽度只有 `PageHeader` / `PageContainer` 的 `max-w-5xl`，页面级动效只有 `interaction.css` 的 `#route-content[data-sig="…"]` 分支，新增路由必须在 `PageSignature::paths` 挑签名。
 - 模态焦点与滚动锁走 `crate::focus::use_modal_focus` / `crate::overlay::use_scroll_lock`，弹层退场走 `crate::presence`；不要照搬原型的 `innerHTML` 全量替换。
 - 不依赖浏览器的逻辑放 `ham-web-core` 并带单元测试；文案走 `t("域.词条")` 三语齐全。
-- 本文的模块划分用于**语义对齐**；**119 个 `F.*` 与 198 张板的逐项落点、状态 / ARIA 对齐、取值替换与不落地判定见
+- 本文的模块划分用于**语义对齐**；**123 个 `F.*` 与 198 张板的逐项落点、状态 / ARIA 对齐、取值替换与不落地判定见
   [`s9-console-kit-mapping.md`](s9-console-kit-mapping.md)**，取值以 `docs/ui/modern.md §2` 为准。
 
 ### 6.4 已有守卫
@@ -495,7 +495,7 @@ docs/design/
 | 198 张板的 `sig` 签名 | 保留 | 页面级动作按签名分支，新增路由必须挑一个；`pg_*` 板只取 `S9.ROUTE_ARCHETYPES` 已有签名 |
 | 受控例外（氛围装饰、密集数据格、1.8px 图标、`--z-*` 13 档） | 保留并登记 | 见规范 `docs/design/s9-console-design-spec.md §6.7`，改动前先读该节 |
 
-## 附录 A · 工厂 → 模块索引（119 个，全量）
+## 附录 A · 工厂 → 模块索引（123 个，全量）
 
 | 模块 | 工厂 |
 | --- | --- |
@@ -510,7 +510,7 @@ docs/design/
 | M10 导航 / 目录 / FAB | `F.dirSearch` `F.dirItem` `F.dirSubItem` `F.dirSub` `F.fabIcon` `F.fabToggle` `F.fabClose` `F.fabRow` `F.fabSubItem` `F.fabMask` `F.fabSub` |
 | M11 数据显示与仪器 | `F.table` `F.readout` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` `F.wave` `F.meter` `F.seven` `F.knob` `F.slider` `F.qsl` `F.formula` `F.answerGrid` `F.toolChart` `F.workbenchChart` |
 | M12 上传与文件 | `F.dropZone` `F.fileRow` `F.fileList` |
-| M13 首页主视觉 | `F.tower` |
+| M13 首页主视觉 | `F.propLab` `F.tower` |
 
 > 校验方式：`Object.keys(S9.frag)` 的数量与「规范 `docs/design/s9-console-design-spec.md §4.1`」一致；
 > 本表由源码扫描 `^F\.\w+ =` 生成，新增工厂必须先归入某个模块再改本表。
@@ -525,4 +525,4 @@ docs/design/
 | 实时与空间 | `dashboard(board)` `map(map)` `log(log)` `aux(log)` | M04 M11 M12 |
 | 全局与组件 | `command(portal)` `mobile(responsive)` `kitall(kit)` `kitbase(kit)` `kitlayout(kit)` `navmenu(index)` `kitpick(kit)` `kitdisplay(kit)` `kitsurface(kit)` `components(kit)` `motion(motion)` | M02–M12 全量（组件展示板） |
 
-47 张页面级板 + 139 张路由骨架板 + 12 张规格 / 组件板，共 198 张；逐项见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6。
+186 张页面级板 + 12 张规格 / 组件板，共 198 张；逐项见 [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6。

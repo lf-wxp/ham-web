@@ -32,32 +32,25 @@ S9.B.knowledge = () => {
     <div class="s9-row" ${S9.attrI(2)}>${F.chips(['全部', '数字语音', '数据', '图像', '邮件 / ARQ'], { act: 'kn-tab', sm: true, active: 0 })}</div>
 
     <div class="s9-cols" style="--cols: 8fr 4fr" ${S9.attrI(3)}>
-      <div class="s9-panel">${F.panelHead('模式对比 / MODE TABLE', '19 行 · 带宽单位见列头')}
+      ${F.panel('', '', `
         <div class="s9-panel-body" style="padding: 0">${F.table(['模式', '标识', '类型', '占用带宽'], modes, { density: 'compact' })}</div>
-      </div>
+      `, { rawBody: true, head: F.panelHead('模式对比 / MODE TABLE', '19 行 · 带宽单位见列头') })}
       <div class="s9-stack">
-        <div class="s9-panel">${F.panelHead('怎么选 / CHOOSE', '先看带宽与信噪比')}
-          <div class="s9-panel-body s9-stack">
+        ${F.panel('', '', `
             ${F.note('话音优先看兼容性：D-STAR / DMR / YSF 需要中继或热点，FreeDV / M17 可本地直通。')}
             ${F.note('弱信号数据优先看带宽：FT8 / FT4 / WSPR 占用几十 Hz，适合低信噪比；RTTY / PSK31 适合键盘通联。')}
             ${F.note('邮件与文件走 ARQ：PACTOR / ARDOP / VARA，需要对应的 modem 或声卡软件。')}
-          </div>
-        </div>
-        <div class="s9-panel">${F.panelHead('数据来源', 'STATIC')}
-          <div class="s9-panel-body s9-stack">
+          `, { bodyClassName: 's9-stack', head: F.panelHead('怎么选 / CHOOSE', '先看带宽与信噪比') })}
+        ${F.panel('', '', `
             ${F.note('条目来自 core::modes::DIGITAL_MODES；用途分组来自 DIGITAL_USAGE。')}
             <div class="s9-row">${F.badge('静态数据', 'info')}${F.badge('离线可用', 'green')}</div>
-          </div>
-        </div>
+          `, { bodyClassName: 's9-stack', head: F.panelHead('数据来源', 'STATIC') })}
       </div>
     </div>
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-KNOW', '知识长文族 · 17 条模式')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '分组 chips → 模式表 → 选型说明'], ['组件规范', 'F.table · F.chip · F.note'], ['差异清单', '频段划分、设备对照、天线示意各有独立路由，不在本板。'], ['覆盖路由', '17 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；158 张模板板只作路由骨架，见 s9-console-page-coverage.md §6。')}
-      </div>
-    </div>
+        ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-KNOW', '知识长文族 · 17 条模式') })}
   </div>`;
 };

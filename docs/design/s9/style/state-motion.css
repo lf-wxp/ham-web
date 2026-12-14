@@ -177,9 +177,8 @@ html[data-reduce='1'] .s9-scanline,
 html[data-reduce='1'] .s9-status[data-state='scanning'] .s9-status-lamp,
 html[data-reduce='1'] .s9-chart-bar,
 html[data-reduce='1'] .s9-home-ring,
-html[data-reduce='1'] .s9-sat,
-html[data-reduce='1'] .s9-eme,
-html[data-reduce='1'] .s9-moon-disc,
+html[data-reduce='1'] .s9-lab-ring,
+html[data-reduce='1'] .s9-lab-rx-led,
 html[data-reduce='1'] .s9-aurora,
 html[data-anim='off'] .s9-ds-skel:after,
 html[data-anim='off'] .s9-btn--loading:after,
@@ -188,9 +187,8 @@ html[data-anim='off'] .s9-scanline,
 html[data-anim='off'] .s9-status[data-state='scanning'] .s9-status-lamp,
 html[data-anim='off'] .s9-chart-bar,
 html[data-anim='off'] .s9-home-ring,
-html[data-anim='off'] .s9-sat,
-html[data-anim='off'] .s9-eme,
-html[data-anim='off'] .s9-moon-disc,
+html[data-anim='off'] .s9-lab-ring,
+html[data-anim='off'] .s9-lab-rx-led,
 html[data-anim='off'] .s9-aurora { animation: none; }
 
 /* 7) 具体状态语义：悬停 / 激活 / 禁用 / 选中 / 展开，各走同一套时长 */
@@ -226,3 +224,55 @@ html[data-anim='off'] .s9-aurora { animation: none; }
 [data-mt-demo][data-state='disabled'] { opacity: .4; filter: saturate(.4); }
 [data-mt-demo][data-state='expanded'] { background: var(--wash); color: var(--accent-ink); border-color: var(--accent); }
 [data-mt-demo][data-state='expanded'] .s9-ico--chevron { transform: rotate(0deg); }
+
+/* 9) 按下 / 悬停补全：§6.1 的 ACTIVE 与 HOVER 覆盖到全部可交互控件。
+   `.s9-btn` 自带 2px 下沉；其余控件此前**没有任何** `:active` —— 鼠标按下时画面一动不动，
+   与「点击态」的规范口径不符。这里统一补规范要求的 2px 下沉。 */
+.s9-chip:not(:disabled):active,
+.s9-choice:not([data-disabled='1']):active,
+.s9-switch:not([data-disabled='1']):active,
+.s9-pager-btn:not(:disabled):active,
+.s9-option:not([data-disabled='1']):active,
+.s9-muf-cell:active,
+.s9-apt-mode:not(:disabled):active,
+.s9-pskr-chip:not(:disabled):active,
+.s9-flow-step:not(:disabled):active,
+.s9-dir-item:active,
+.s9-pk-opt:active,
+.s9-us-token:active {
+  transform: translateY(2px);
+  filter: brightness(.96);
+}
+
+/* 悬停补全：勾选框 / 开关 / 分页 / 两个页面专属 chip 族此前没有 hover 规则 */
+.s9-choice:not([data-disabled='1']):hover .s9-choice-box {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+
+.s9-switch:not([data-disabled='1']):not([data-on='1']):hover { border-color: var(--line-strong); }
+.s9-switch:not([data-disabled='1']):hover .s9-switch-thumb { border-color: var(--accent); }
+
+.s9-pager-btn:not(:disabled):not([data-on='1']):hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.s9-apt-mode:not(:disabled):hover,
+.s9-pskr-chip:not(:disabled):hover {
+  border-color: var(--line-strong);
+  color: var(--fg);
+}
+
+/* 页面专属的可点卡片 / 分类按钮：此前只有基础描边，鼠标移上去没有任何变化 */
+.s9-gear-cat:not(:disabled):hover,
+button.s9-flow-step:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+
+/* 输入框：默认箭头指针让人以为不可编辑；文本控件统一 I 形光标 */
+.s9-input,
+.s9-textarea,
+.s9-input-addon input { cursor: text; }

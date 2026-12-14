@@ -1,6 +1,6 @@
 # S9 CONSOLE 设计板 → 产品 Kit 落地映射
 
-> **本文回答什么**：设计板里 119 个 `F.*` 组件、15 个模块与 198 张板，落地到 `crates/app/` 时分别对应哪个 Kit 部件、
+> **本文回答什么**：设计板里 123 个 `F.*` 组件、15 个模块与 198 张板，落地到 `crates/app/` 时分别对应哪个 Kit 部件、
 > 状态与 ARIA 怎么对齐、取值怎么换、哪些**不落地**。
 >
 > **性质**：**语义对齐契约**，不是改动清单。本轮未修改任何产品代码；设计板的 `s9-*` 类名、`--s9-*` token、
@@ -157,7 +157,7 @@
 **优先补契约的 5 项**（高频 / 影响面大）：数字模式时隙钟、CAT 频率护栏、设台申请核对清单、
 「现在守哪一段」卡片、话音通联脚本。其余 13 项随页面重构时补齐即可。
 
-## 附录 A · 119 个 `F.*` 全量映射
+## 附录 A · 123 个 `F.*` 全量映射
 
 > 「产品落点」列：`ui::*` = 共享基础控件（内部按皮肤派发）；`kit_modern::*` = 现代风独立实现；
 > `kit::*_class()` = 只换类名的语义槽；`components/common::*` = 页面骨架；`md-*` / `pxl-*` = 样式类。
@@ -187,6 +187,7 @@
 | M04 版式容器与排版标签 | `F.mono` | `kit::footnote_class()` / `md-mono` / `pxl-display` | ◐ | 说明与等宽值是排版类，不是组件 |
 | M04 版式容器与排版标签 | `F.note` | `kit::footnote_class()` / `md-mono` / `pxl-display` | ◐ | 说明与等宽值是排版类，不是组件 |
 | M04 版式容器与排版标签 | `F.panel` | `kit::card_class()` / `flat_card_class()` / `components/common::SectionCard` | ◐ | 容器只换类名，不搬 `s9-panel` |
+| M04 版式容器与排版标签 | `F.sessionBar` | `components::SectionCard` + `ui::Readout` / `ui::Tag` | ◐ | 会话条是页面级组合：外壳换类名，读数与状态走共享控件 |
 | M04 版式容器与排版标签 | `F.row` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
 | M04 版式容器与排版标签 | `F.rule` | `ui::Separator` | ✅ | 1px 分隔线 |
 | M04 版式容器与排版标签 | `F.section` | `kit::card_class()` / `flat_card_class()` / `components/common::SectionCard` | ◐ | 容器只换类名，不搬 `s9-panel` |
@@ -228,6 +229,7 @@
 | M08 浮层与反馈 | `F.wizard` | `ui::Progress` + `kit::section_head_class()` 组合 | ◐ | 多步向导，产品无通用件；`<ol>` + `aria-current="step"` |
 | M08 浮层与反馈 | `F.alert` | `ui::ToastRoot` 持久变体 / 页面级 notice | ◐ | 四语气 info / success / warn / error，错误态 `role=alert` |
 | M08 浮层与反馈 | `F.copyButton` | `ui::Button` + `push_success` | ◐ | 复制成功 ≤50ms 切勾 + 变绿，不新造类名工厂 |
+| M08 浮层与反馈 | `F.receiptRow` | `ui::Alert` / `ui::TableEmpty` + `role=alert` | ◐ | 错误回执行统一标题 / 触发 / 正文 / 来源；产品用 Alert 与 Field 错误态 |
 | M08 浮层与反馈 | `F.breadcrumb` | `ui::ButtonLink` + `ui::Separator` 组合 | ◐ | `<nav aria-label>` + `aria-current="page"` |
 | M08 浮层与反馈 | `F.contextMenu` | `ui::popover` + `ui::Select` 菜单变体 | ◐ | `role=menu` / `menuitem`，关闭态 `pointer-events:none` |
 | M08 浮层与反馈 | `F.toast` | `ui::ToastRoot` + `push_success` / `push_error` / `push_info` | ✅ | 轻反馈 |
@@ -268,6 +270,7 @@
 | M11 数据显示与仪器 | `F.progress` | `ui::Progress` | ✅ | 分格进度 |
 | M11 数据显示与仪器 | `F.qsl` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.readout` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
+| M11 数据显示与仪器 | `F.readoutCard` | `ui::Stat` + `ui::Readout` / `kit::stat_class()` | ◐ | 页头 4 字段读数卡：值 / 单位 / 标签 / 副说明；产品用 Stat 与文本组合 |
 | M11 数据显示与仪器 | `F.scope` | — | ✕ | 设计板演示频谱画布，产品不搬 |
 | M11 数据显示与仪器 | `F.seven` | `ui::Readout`（像素）/ `kit_modern::ModernReadout`（尺寸 / 语气档） | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块 |
@@ -283,20 +286,20 @@
 | M12 上传与文件 | `F.dropZone` | `ui::FileDropZone` | ✅ | 拖入区（`<label for>` + `sr-only` input） |
 | M12 上传与文件 | `F.fileList` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
 | M12 上传与文件 | `F.fileRow` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
-| M13 首页主视觉 | `F.tower` | `kit_modern::home::hero`（同语义，不复制 SVG 几何） | ✕ | 发射塔场景是品牌视觉 |
+| M13 首页主视觉 | `F.propLab` | `kit_modern::home::{propagation_lab, lab_readout}`（同语义，不复制 SVG 几何） | ✕ | 传播模拟是品牌视觉与教学示意 |
 
 ## 附录 B · 198 张板 → 产品路由 / 页面签名
 
 > 板 → 分组 / 主要依赖模块见 [`s9-console-design-structure.md`](s9-console-design-structure.md) 附录 B；
 > 本附录只写落地判定，不重复逐板清单。
 
-- **186 条路由的板覆盖**：47 张页面级板 + 139 张路由骨架板；每条注册表路由的板 ID / 签名 / 文件逐项见
+- **186 条路由的板覆盖**：186 张页面级板 + 0 张路由骨架板；每条注册表路由的板 ID / 签名 / 文件逐项见
   [`s9-console-page-coverage.md`](s9-console-page-coverage.md) §6；落地判定统一为
   「◐ 产品已有同类路由，按签名对齐」，不再逐板重列。
 - **12 张规格 / 组件板**：`spec` `command` `mobile` `kitall` `kitbase` `kitlayout` `navmenu`
   `kitpick` `kitdisplay` `kitsurface` `components` `motion` 仍沿用原「✕ 设计板专用板，产品无路由」判定，
   不参与 186 条路由覆盖。
-- **签名唯一来源**：`S9.ROUTE_ARCHETYPES`（`s9/src/core.js`）的 18 个功能族是生成板 `sig` 的唯一来源；
+- **签名来源**：默认取 `S9.ROUTE_ARCHETYPES`（`s9/src/core.js`）的 18 个功能族；`PG_SIG_OVERRIDES` 对与族默认值不同、需要按产品签名显示的页面做显式覆盖（如 `/print` → `read`、`/callsign-copy` → `index`）；
   28 张既有主路径板沿用 `core.js` 里 `S9.pages` 的既有 `sig`。设计板 16 个 `sig` → 产品 12 个 `PageSignature`
   的对应表见 §5.4，新增产品路由仍须在 `PageSignature::paths` 挑签名。
 
@@ -323,5 +326,6 @@
 | S2 方向增益 / S7 设计存档对比 | `pages/nec/{direction_table,design_archive}.rs` | 并排对比表 `aria-sort`；存档选中 `aria-current` | `ui::Table*` + `kit::tile_class()` | ◐ |
 | S3 信号听辨向导 | `pages/signal_id/` | 分步 `aria-current="step"`，答案对错给文字反馈 | `F.wizard` 契约（本轮新增）+ `ui::Field` | ◐ |
 | S4 测向交汇定位 | `pages/ardf/{df_panel,df_row}.rs` | 方位列表与地图联动，选中行 `aria-selected` | `ui::Table*` + 地图骨架 | ◐ |
-| EME 计划器 | `pages/eme/{eme_planner,window_list}.rs` | 共同窗口列表；无结果给空态文案与入口 | `ui::TableEmpty` + `ui::DatePicker` | ◐ |
+| EME 计划器 | `pages/eme/{eme_planner,window_list}.rs` | 参数与此刻读数分离；24 小时表窄屏变 2×3 读数卡；本台 / 共同窗口与四条边界文案 | `ui::Field` + `ui::Input` + `ui::NumberField` + `ui::Button` + `ui::Table*`（无日期控件） | ◐ |
+| 传播预测矩阵 | `pages/muf/` | 10 波段 × 24 时刻矩阵 + 路径 / 选中格 / 推荐侧栏；点对点结果与失败态分块；窄屏矩阵横滑但每格保持 24×24 | `ui::Field` + `ui::Input` + `ui::NumberField` + `ui::SimpleSelect` + `ui::Button` + `ui::Slider` + `ui::BarMeter` | ◐ |
 | 16 位电台前面板 | `components/radio/* + ui/{led,readout,knob}.rs` | S 表 / 七段 / LED / 波段键 / 旋钮都有文字读数，灯不单独承载状态 | `ui::Led/Readout/Knob/Stat` + `pxl-*` 只读组合件；纯计算在 `core/rig_panel.rs` | ◐ |

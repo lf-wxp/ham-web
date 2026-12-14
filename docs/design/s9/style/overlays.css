@@ -169,10 +169,7 @@
 @keyframes s9-pop { from { opacity: 0; scale: .985; translate: 0 -8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
 @keyframes s9-slide { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes s9-sweep { from { left: 0; } to { left: 100%; } }
-/* 主视觉循环层，与 md-sat-float / md-eme-travel / md-moon-pulse / md-aurora-drift 同形 */
-@keyframes s9-sat-float { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-@keyframes s9-eme-travel { to { stroke-dashoffset: -140; } }
-@keyframes s9-moon-pulse { from { opacity: .75; } to { opacity: 1; } }
+/* 主视觉氛围层，与 md-aurora-drift 同形 */
 @keyframes s9-aurora-drift {
   from { transform: translate3d(-2%, -1%, 0) scale(1); opacity: .85; }
   to { transform: translate3d(3%, 2%, 0) scale(1.08); opacity: 1; }
@@ -194,6 +191,12 @@
   0% { transform: scale(.45); opacity: .5; }
   70% { opacity: 0; }
   100% { transform: scale(1.35); opacity: 0; }
+}
+/* 首页传播模拟：主路径虚线沿路径流动、接收 LED 呼吸；时长在 tokens.css 登记。 */
+@keyframes s9-lab-flow { to { stroke-dashoffset: -72; } }
+@keyframes s9-lab-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
 }
 @keyframes s9-live-wave {
   0%, 100% { transform: scaleY(.92); }

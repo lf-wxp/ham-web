@@ -62,9 +62,7 @@ S9.B.log = () => {
       ${F.note('导入会按呼号 + 日期 + 时间 + 波段 + 模式去重；LoTW 确认由「同步 QSL」回写。')}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('概览 / OVERVIEW', '统计范围 · 全部台站 · 128 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-spread" style="flex-wrap: wrap">
           <div class="s9-row" style="gap: 8px">
             ${F.label('统计范围')}
@@ -78,10 +76,9 @@ S9.B.log = () => {
           ${F.stat(42, 'DXCC 实体', 'DXCC')}
           ${F.stat(54, 'QSL 已确认', 'QSL')}
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(3)}`, bodyClassName: 's9-stack', head: F.panelHead('概览 / OVERVIEW', '统计范围 · 全部台站 · 128 条') })}
 
-    <div class="s9-panel" ${S9.attrI(4)}>
+    ${F.panel('', '', `
       <div class="s9-panel-head">
         <span class="s9-panel-title">QSO LOG / 通联记录</span>
         <span class="s9-panel-meta s9-label" style="display: flex; align-items: center; gap: 8px">
@@ -97,14 +94,14 @@ S9.B.log = () => {
           ${F.select({ id: 'log-qsl-f', label: 'QSL 筛选', value: '全部 QSL', options: ['全部 QSL', '未寄出', '已寄出', '电子已确认', 'QSL 已收到'] })}
         </div>
         ${F.table([
-          { text: 'UTC', attrs: 'style="width: 92px; white-space: nowrap"' },
-          { text: '呼号', attrs: 'style="width: 120px; white-space: nowrap"' },
-          { text: '频率', attrs: 'style="width: 96px; white-space: nowrap"' },
-          { text: '模式', attrs: 'style="width: 60px; white-space: nowrap"' },
-          { text: 'RST', attrs: 'style="width: 76px; white-space: nowrap"' },
-          { text: '备注', attrs: 'style="white-space: nowrap"' },
-          { text: 'QSL', attrs: 'style="width: 124px; white-space: nowrap"' },
-          { text: '操作', attrs: 'style="width: 112px; white-space: nowrap"' },
+          { text: 'UTC', attrs: `style="width: 92px; white-space: nowrap"` },
+          { text: '呼号', attrs: `style="width: 120px; white-space: nowrap"` },
+          { text: '频率', attrs: `style="width: 96px; white-space: nowrap"` },
+          { text: '模式', attrs: `style="width: 60px; white-space: nowrap"` },
+          { text: 'RST', attrs: `style="width: 76px; white-space: nowrap"` },
+          { text: '备注', attrs: `style="white-space: nowrap"` },
+          { text: 'QSL', attrs: `style="width: 124px; white-space: nowrap"` },
+          { text: '操作', attrs: `style="width: 112px; white-space: nowrap"` },
         ], rows, { density: 'compact', monoCols: [2, 4] })}
         <div class="s9-spread">
           <span class="s9-mono s9-note">共 128 条 · 第 1 / 3 页 · 每页 50 行</span>
@@ -112,11 +109,10 @@ S9.B.log = () => {
         </div>
         ${F.note('示意样本 · 非业务读数；QSL 四色 = 未寄出 / 已寄出 / 电子确认 / 纸质已收；窄屏表格可左右滑动。')}
       </div>
-    </div>
+    `, { rawBody: true, attrs: `${S9.attrI(4)}` })}
 
     <div class="s9-cols" style="--cols: repeat(3, 1fr)" ${S9.attrI(5)}>
-      <div class="s9-panel">${F.panelHead('本台信息 / STATION', '多台站 · ADIF MY_*')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-row" style="gap: 6px">
             ${F.tabs(['固定台', '车载', 'POTA'], { act: 'kit-tab', active: 0, ariaLabel: '当前台站' })}
             <span class="s9-row" style="gap: 6px; margin-left: auto">
@@ -137,11 +133,9 @@ S9.B.log = () => {
             ${F.btn('保存台站档案', { variant: 'accent', small: true })}
           </div>
           ${F.note('按每条记录自己的台站写入 STATION_CALLSIGN / OPERATOR / MY_GRIDSQUARE；切换台站不影响历史记录。')}
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('本台信息 / STATION', '多台站 · ADIF MY_*') })}
 
-      <div class="s9-panel">${F.panelHead('QSL 状态 / QSL', '待回卡 · 同步 · 标签')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           ${qslRow('待回卡', '12', '已寄未确认')}
           ${qslRow('已寄出', '31', '卡片局 / 直寄')}
           ${qslRow('已确认', '54', '纸卡 / LoTW / eQSL / QRZ')}
@@ -155,8 +149,7 @@ S9.B.log = () => {
             ${F.btn('打印 QSL 标签', { act: 'go', board: 'pg_qsl_labels', small: true, noArrow: true })}
           </div>
           ${F.note('报告来源：LoTW / eQSL / Club Log / QRZ / 手抄清单；只采纳所选渠道的确认字段，不点「应用确认」不改日志。')}
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('QSL 状态 / QSL', '待回卡 · 同步 · 标签') })}
 
       ${F.panel('日志体检 / HEALTH', '2 处问题 · 可修 1', `
         <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px">
@@ -171,9 +164,7 @@ S9.B.log = () => {
       `)}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(6)}>
-      ${F.panelHead('QSO ENTRY / 添加通联记录', 'UTC · ADIF 字段 · 保存后挂影像 / 录音')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-ds-tile" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
           ${F.label('电台 CAT')}
           <div style="flex: 1 1 200px; min-width: 0">${F.select({ id: 'log-cat', label: '电台型号', value: 'Kenwood / Elecraft / 新款 Yaesu', options: ['Kenwood / Elecraft / 新款 Yaesu', 'Yaesu 旧款', 'Icom CI-V', '不限 / 手动输入'] })}</div>
@@ -241,12 +232,10 @@ S9.B.log = () => {
           ${F.btn('取消', { variant: 'ghost', small: true })}
           ${F.note('编辑时按钮变为「保存修改」；影像与录音按记录 id 关联，新记录保存后才可上传。')}
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(6)}`, bodyClassName: 's9-stack', head: F.panelHead('QSO ENTRY / 添加通联记录', 'UTC · ADIF 字段 · 保存后挂影像 / 录音') })}
 
     <div class="s9-cols" style="--cols: 7fr 5fr" ${S9.attrI(7)}>
-      <div class="s9-panel">${F.panelHead('分布 / DISTRIBUTION', '按模式 · 按波段 · 与概览同口径')}
-        <div class="s9-panel-body">
+      ${F.panel('', '', `
           <div class="s9-cols" style="--cols: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
             <div class="s9-stack" style="gap: 6px">
               ${F.label('按模式 / MODE')}
@@ -257,8 +246,7 @@ S9.B.log = () => {
               ${F.table(['波段', '条数', '占比'], [['20m', '38', bar('38', 120)], ['40m', '30', bar('30', 120)], ['15m', '22', bar('22', 120)], ['10m', '18', bar('18', 120)], ['80m', '12', bar('12', 120)]], { density: 'compact', numCols: [1] })}
             </div>
           </div>
-        </div>
-      </div>
+        `, { bodyClassName: '', head: F.panelHead('分布 / DISTRIBUTION', '按模式 · 按波段 · 与概览同口径') })}
 
       ${F.panel('野外激活导出 / SOTA · POTA', '按 UTC 日各一个文件', `
         <div class="s9-row">${F.chips(['POTA', 'SOTA'], { act: 'kit-chip', sm: true, active: 0 })}</div>
@@ -271,9 +259,7 @@ S9.B.log = () => {
       `)}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(8)}>
-      ${F.panelHead('奖状进度 / AWARDS', 'DXCC / WAZ / WAC / VUCC / WPX / WAS / IOTA')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-spread" style="flex-wrap: wrap">
           <div class="s9-row" role="radiogroup" aria-label="奖状统计口径" style="gap: 14px">
             ${F.choice('已通联', { kind: 'radio', state: 'on' })}
@@ -296,8 +282,7 @@ S9.B.log = () => {
             ${F.note('每个实体取一条代表通联（已确认优先）；ARRL 在线申请没有公开的上传格式，本站不编造。')}
           </div>
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(8)}`, bodyClassName: 's9-stack', head: F.panelHead('奖状进度 / AWARDS', 'DXCC / WAZ / WAC / VUCC / WPX / WAS / IOTA') })}
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(9)}>
       ${F.panel('DXCC 实体 / ENTITIES', '已通联 42 个', `
@@ -317,9 +302,7 @@ S9.B.log = () => {
       `)}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(10)}>
-      ${F.panelHead('网格地图 / GRID MAP', 'MAIDENHEAD · 已通联 18 个网格 · 28 条未绘制')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-row" style="gap: 6px; flex-wrap: wrap">
           ${F.select({ id: 'log-map-band', label: '地图波段', value: '全部波段', options: ['全部波段', '20m', '40m', '15m', '10m'] })}
           ${F.select({ id: 'log-map-mode', label: '地图模式', value: '全部模式', options: ['全部模式', 'SSB', 'CW', 'FT8'] })}
@@ -347,17 +330,13 @@ S9.B.log = () => {
           ${F.label('通联最多 square：PM95（12 条）')}
           ${F.label('点击 field / square 展开明细 · 滚轮缩放 · 拖拽平移')}
         </div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(10)}`, bodyClassName: 's9-stack', head: F.panelHead('网格地图 / GRID MAP', 'MAIDENHEAD · 已通联 18 个网格 · 28 条未绘制') })}
 
     <div class="s9-note" ${S9.attrI(11)}>字段口径：QSO = logbook（ADIF 字段）；本台信息 = 台站档案，每条通联按自己的台站写入 STATION_CALLSIGN / OPERATOR / MY_GRIDSQUARE；概览 / 分布 / 奖状由日志现算；网格读 GRIDSQUARE；野外激活导出为本地生成文件；QSL 同步只采纳所选渠道的确认字段，不点「应用确认」不改日志。本板为示意样本，不预置业务读数。</div>
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(12)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', '通联记录族 · 30 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '读数概览 → 通联表 → 身份 / QSL / 体检三件套 → 录入表单 → 派生统计'], ['组件规范', 'F.stat · F.table · F.field · F.tile · F.tag · F.pager · F.choice'], ['差异清单', 'QSL 四色状态、ADIF 字段集、奖状申请；`/log` 覆盖通联记录的代表页。'], ['覆盖路由', '30 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；28 张页面级 + 158 张路由骨架，见 s9-console-page-coverage.md §6。')}
-      </div>
-    </div>
+        ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(12)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', '通联记录族 · 30 条') })}
   </div>`;
 };

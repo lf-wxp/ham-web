@@ -89,7 +89,7 @@ S9.B.pg_bookmarks = () => {
       ${F.badge('本地数据 · bookmark-groups', 'info')}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(2)}>
+    ${F.panel('', '', `
       ${F.panelHead('收藏概览 / OVERVIEW', '由 bookmarks / bookmark-groups 派生 · 示意样本 · 非业务读数')}
       <div class="s9-panel-body s9-stack">
         <div class="s9-cols" style="--cols: repeat(4, 1fr)">
@@ -99,25 +99,25 @@ S9.B.pg_bookmarks = () => {
           ${F.stat(`${bankCount('A')}·${bankCount('B')}·${bankCount('C')}`, '题库分布 / A·B·C', 'BANK')}
         </div>
         <div class="s9-cols" style="--cols: 1fr 1fr">
-          <div class="s9-panel">
+          ${F.panel('', '', `
             ${F.panelHead('分组分布', '每组收藏题数 · 单位：题')}
             <div class="s9-panel-body s9-stack">
               ${groups.map((g) => `<div class="s9-row" style="flex-wrap: nowrap; gap: 8px"><span class="s9-label" style="width: 44px; flex: none">${g}</span><div style="flex: 1; height: 8px; border: 1px solid var(--line); background: var(--surface-2)"><div style="height: 100%; width: ${Math.round(groupCount(g) / maxGroup * 100)}%; background: var(--accent)"></div></div><span class="s9-mono" style="font-size: 11px">${groupCount(g)}</span></div>`).join('')}
               ${F.note(`未分组 ${looseCount()} 题 · 不挂任何分组`) }
             </div>
-          </div>
-          <div class="s9-panel">
+          `, { rawBody: true })}
+          ${F.panel('', '', `
             ${F.panelHead('题库分布', '按题号前缀 A / B / C · 单位：题')}
             <div class="s9-panel-body s9-stack">
               ${F.bars([bankCount('A'), bankCount('B'), bankCount('C')].map(n => Math.round(n / maxBank * 100)))}
               <div class="s9-row" style="justify-content: space-between">${F.label(`A · ${bankCount('A')}`)}${F.label(`B · ${bankCount('B')}`)}${F.label(`C · ${bankCount('C')}`)}</div>
             </div>
-          </div>
-        </div>
+          `, { rawBody: true })}
+      `, { rawBody: true, attrs: `${S9.attrI(2)}` })}
       </div>
     </div>
 
-    <div class="s9-panel" ${S9.attrI(3)}>
+    ${F.panel('', '', `
       ${F.panelHead('分组管理 / GROUPS', 'bookmark-groups · 本地存储')}
       <div class="s9-panel-body s9-stack">
         <div class="s9-row s9-bm-toolbar">
@@ -144,17 +144,16 @@ S9.B.pg_bookmarks = () => {
           })).join('')}
         </div>
       </div>
-    </div>
+    `, { rawBody: true, attrs: `${S9.attrI(3)}` })}
 
-    <div class="s9-panel s9-panel--inset" ${S9.attrI(4)}>
-      ${F.panelHead('收藏列表 / LIST', `本地数据 · <span id="bm-count">${rows.filter(r => !r.extra).length} / ${rows.length} 条示例</span>`)}
+    ${F.panel('', '', `
       <div class="s9-panel-body s9-stack" style="gap: 10px">
         ${rows.map(card).join('')}
         ${F.btn('加载更多（演示）', { act: 'bm-load', small: true })}
       </div>
-    </div>
+    `, { inset: true, attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('收藏列表 / LIST', `本地数据 · <span id="bm-count">${rows.filter(r => !r.extra).length} / ${rows.length} 条示例</span>`) })}
 
-    <div class="s9-panel" ${S9.attrI(5)}>
+    ${F.panel('', '', `
       ${F.panelHead('数据契约 / DATA CONTRACT', '/bookmarks · DC-examReview')}
       <div class="s9-panel-body s9-stack">
         ${F.table(['契约项', '内容', '来源 / 判定', '状态'], [
@@ -165,19 +164,16 @@ S9.B.pg_bookmarks = () => {
         ], { density: 'compact' })}
         ${F.note('条目标注「示意样本 · 非业务读数」；具体取值只来自上表登记的数据源。')}
       </div>
-    </div>
+    `, { rawBody: true, attrs: `${S9.attrI(5)}` })}
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '备考流程族 · 4 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [
           ['共享骨架', '概览图表 → 筛选条 → 卡片列表 → 就地移出'],
           ['组件规范', 'F.stat · F.bars · F.chip · F.btn · F.field · F.table'],
           ['差异清单', '`/cards` 闪卡自评；`/bookmarks` 分组筛选与笔记。'],
           ['覆盖路由', '4 条 · 逐项见 s9-console-page-coverage.md §6'],
         ], { density: 'compact' })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；28 张页面级 + 158 张路由骨架，见 s9-console-page-coverage.md §6。')}
-      </div>
-    </div>
+        ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '备考流程族 · 4 条') })}
   </div>`;
 };

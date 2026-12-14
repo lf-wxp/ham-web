@@ -167,22 +167,17 @@ S9.B.pg_daily_challenge = () => {
     </div>`;
 
   const rules = `
-    <div class="s9-panel">
-      ${F.panelHead('本轮规则 / RULES', '现有口径')}
-      <div class="s9-panel-body s9-daily-rules">
+    ${F.panel('', '', `
         <div class="s9-daily-rule">${F.iconSvg('info', { className: 's9-ico-inline' })}<span>未答按答错计入</span></div>
         <div class="s9-daily-rule">${F.iconSvg('clock', { className: 's9-ico-inline' })}<span>交卷前不显示对错</span></div>
         <div class="s9-daily-rule">${F.iconSvg('arrow', { className: 's9-ico-inline' })}<span>到点自动交卷</span></div>
         <div class="s9-daily-rule">${F.iconSvg('check', { className: 's9-ico-inline' })}<span>成绩保存在本机</span></div>
         ${F.note('不新增历史 / 排行榜 / 暂停续答')}
-      </div>
-    </div>`;
+      `, { bodyClassName: 's9-daily-rules', head: F.panelHead('本轮规则 / RULES', '现有口径') })}`;
 
   const brief = `
     <section class="s9-daily-brief" ${S9.attrI(2)}>
-      <div class="s9-panel">
-        ${F.panelHead('今日挑战 / TODAY\'S SET', `${bank} 类 · 10 题`)}
-        <div class="s9-panel-body s9-daily-brief-body">
+      ${F.panel('', '', `
           <div class="s9-daily-brief-top">
             <span class="s9-label">12.10 · ${bank} 类</span>
             ${F.tag('今日未挑战')}
@@ -196,21 +191,17 @@ S9.B.pg_daily_challenge = () => {
             ${F.btn('开始挑战', { act: 'daily-start', variant: 'accent' })}
             ${F.note('示意样本 · 题目来自 A 类题库节选')}
           </div>
-        </div>
-      </div>
+        `, { bodyClassName: 's9-daily-brief-body', head: F.panelHead('今日挑战 / TODAY\'S SET', `${bank} 类 · 10 题`) })}
     </section>`;
 
   const record = `
     <aside class="s9-daily-rail">
-      <div class="s9-panel">
-        ${F.panelHead('今日战绩 / RECORD', 'LOCAL')}
-        <div class="s9-panel-body s9-daily-record">
+      ${F.panel('', '', `
           <div class="s9-daily-record-row"><span class="s9-label">今日</span><b>—</b></div>
           <div class="s9-daily-record-row"><span class="s9-label">连续挑战</span><b>3 天</b></div>
           <div class="s9-daily-record-row"><span class="s9-label">最长</span><b>7 天</b></div>
           ${F.note('成绩保存在本机 · 连击为板内示意样本')}
-        </div>
-      </div>
+        `, { bodyClassName: 's9-daily-record', head: F.panelHead('今日战绩 / RECORD', 'LOCAL') })}
       ${rules}
     </aside>`;
 
@@ -261,7 +252,7 @@ S9.B.pg_daily_challenge = () => {
         ${box}<span class="s9-option-key">${k}</span><span>${text}</span>${mark}
       </button>`;
     }).join('');
-    return `<article class="s9-panel s9-daily-q" id="daily-q-${n}" data-answered="${sel.length ? 1 : 0}" data-verdict="${review ? v : ''}" ${S9.attrI(3 + i)}>
+    return `${F.panel('', '', `
       <div class="s9-daily-q-head">
         <div class="s9-daily-q-lead">
           <span class="s9-mono">Q ${pad(n)} / ${pad(total)}</span>
@@ -282,13 +273,11 @@ S9.B.pg_daily_challenge = () => {
           <div class="s9-daily-explain-body" id="daily-explain-${n}" ${s.dailyOpenExplain[n] ? '' : 'hidden'}>${q.e}</div>
         </div>` : ''}
       </div>
-    </article>`;
+    `, { className: 's9-daily-q', rawBody: true, attrs: `id="daily-q-${n}" data-answered="${sel.length ? 1 : 0}" data-verdict="${review ? v : ''}" ${S9.attrI(3 + i)}`, tag: 'article' })}`;
   };
 
   const sheet = `
-    <div class="s9-panel s9-daily-sheet" ${S9.attrI(4)}>
-      ${F.panelHead('答题卡 / SHEET', `${total} 题`)}
-      <div class="s9-panel-body s9-daily-sheet-body">
+    ${F.panel('', '', `
         <div class="s9-daily-sheet-grid" role="group" aria-label="答题卡">
           ${qs.map((q, i) => {
             const n = i + 1;
@@ -301,11 +290,10 @@ S9.B.pg_daily_challenge = () => {
           <span><i></i> 未答</span>
         </div>
         <div class="s9-note">点题号跳到该题 · 未答按答错计入</div>
-      </div>
-    </div>`;
+      `, { className: 's9-daily-sheet', attrs: `${S9.attrI(4)}`, bodyClassName: 's9-daily-sheet-body', head: F.panelHead('答题卡 / SHEET', `${total} 题`) })}`;
 
   const session = `
-    <div class="s9-panel s9-daily-session" data-daily-danger="${s.dailySeconds <= 60 ? 1 : 0}" ${S9.attrI(2)}>
+    ${F.panel('', '', `
       <div class="s9-daily-session-main">
         <span class="s9-label">剩余时间</span>
         ${F.seven(mmss, { valueAttrs: 'data-daily-timer' })}
@@ -318,7 +306,7 @@ S9.B.pg_daily_challenge = () => {
       ${F.tag(`${bank} 类`)}
       ${F.btn('交卷', { act: 'daily-submit', variant: 'accent' })}
       <span class="s9-daily-warning" data-daily-warning ${s.dailySeconds <= 60 ? '' : 'hidden'}>${s.dailySeconds <= 60 ? `只剩 ${mmss}，到点将自动交卷` : ''}</span>
-    </div>`;
+    `, { className: 's9-daily-session', rawBody: true, attrs: `data-daily-danger="${s.dailySeconds <= 60 ? 1 : 0}" ${S9.attrI(2)}` })}`;
 
   const running = `
     ${session}
@@ -330,21 +318,16 @@ S9.B.pg_daily_challenge = () => {
     </div>`;
 
   const checkin = `
-    <div class="s9-panel">
-      ${F.panelHead('今日打卡 / CHECK-IN', 'LOCAL')}
-      <div class="s9-panel-body s9-daily-checkin">
+    ${F.panel('', '', `
         <div class="s9-daily-checkin-line">今日已完成：答对 <b>${score.right}</b> / ${total}（<b>${percent}%</b>）</div>
         <div class="s9-daily-checkin-row"><span class="s9-label">连续挑战</span><b>3 天</b></div>
         <div class="s9-daily-checkin-row"><span class="s9-label">最长</span><b>7 天</b></div>
         ${F.note('成绩保存在本机 · 连击为板内示意样本')}
-      </div>
-    </div>`;
+      `, { bodyClassName: 's9-daily-checkin', head: F.panelHead('今日打卡 / CHECK-IN', 'LOCAL') })}`;
 
   const report = `
     <div class="s9-daily-report" ${S9.attrI(2)}>
-      <section class="s9-panel">
-        ${F.panelHead('结算 / REPORT', `${bank} 类 · 12.10`)}
-        <div class="s9-panel-body s9-daily-report-body">
+      ${F.panel('', '', `
           <div class="s9-label">CHALLENGE COMPLETE</div>
           <div class="s9-daily-score">${score.right} <small>/ ${total}</small><em>${percent}%</em></div>
           <div class="s9-daily-breakdown">
@@ -358,15 +341,14 @@ S9.B.pg_daily_challenge = () => {
             ${F.btn('再挑战一次', { act: 'daily-retry', variant: 'outline', noArrow: true })}
           </div>
           ${F.note('示意样本 · 逐题对错由作答与正确答案派生；真实页面只在本次会话可见。')}
-        </div>
-      </section>
+        `, { bodyClassName: 's9-daily-report-body', tag: 'section', head: F.panelHead('结算 / REPORT', `${bank} 类 · 12.10`) })}
       <aside class="s9-daily-rail">
         ${checkin}
       </aside>
     </div>`;
 
   const review = `
-    <div class="s9-panel s9-daily-review-head" ${S9.attrI(2)}>
+    ${F.panel('', '', `
       <div class="s9-daily-review-title">
         <div class="s9-label">REVIEW / 复盘</div>
         <div class="s9-daily-review-score">今日已完成：答对 ${score.right} / ${total}（${percent}%）</div>
@@ -374,34 +356,28 @@ S9.B.pg_daily_challenge = () => {
       ${verdictStrip(true)}
       ${F.btn('再挑战一次', { act: 'daily-retry', variant: 'accent' })}
       <div class="s9-daily-review-note">逐题回顾 · 正确答案与解析 · 只读</div>
-    </div>
+    `, { className: 's9-daily-review-head', rawBody: true, attrs: `${S9.attrI(2)}` })}
     <div class="s9-daily-review-list">${qs.map(card).join('')}</div>
     ${F.note('示意样本 · 解析来自题目节选，已截断；真实页面展示完整解析。')}`;
 
   const states = `
-    <div class="s9-panel s9-daily-states" ${S9.attrI(10)}>
-      ${F.panelHead('板内预览 / PREVIEW', 'idle · running · finished · reviewing')}
-      <div class="s9-panel-body s9-daily-state-body">
+    ${F.panel('', '', `
         <div class="s9-daily-state-row">
           ${Object.entries(phaseLabel).map(([id, label]) => F.chip(label, {
             sm: true, act: 'daily-phase', data: { phase: id }, on: phase === id,
           })).join('')}
         </div>
         ${F.note('切换只改设计板预览；真实页面按会话进度进入对应状态。答题中预览带 3 / 10 示例作答，结算与复盘带 7 / 10 示例。')}
-      </div>
-    </div>`;
+      `, { className: 's9-daily-states', attrs: `${S9.attrI(10)}`, bodyClassName: 's9-daily-state-body', head: F.panelHead('板内预览 / PREVIEW', 'idle · running · finished · reviewing') })}`;
 
   const contractPanel = `
-    <div class="s9-panel s9-daily-contract" ${S9.attrI(11)}>
-      ${F.panelHead('数据契约 / DATA CONTRACT', contract.availability)}
-      <div class="s9-panel-body s9-daily-contract-body">
+    ${F.panel('', '', `
         ${F.table(['契约项', '内容', '来源 / 判定', '状态'], contract.rows.map((r) => [
           F.mono(r[0]), r[1], r[2], F.badge(r[3], r[3] === '已登记' ? 'accent' : ''),
         ]), { density: 'compact' })}
         ${F.note(contract.note)}
         ${F.note('示意样本 · 非业务读数；题面来自 A 类题库节选，成绩 / 连击 / 作答为板内示例。')}
-      </div>
-    </div>`;
+      `, { className: 's9-daily-contract', attrs: `${S9.attrI(11)}`, bodyClassName: 's9-daily-contract-body', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   let body = '';
   if (phase === 'idle') {

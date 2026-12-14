@@ -127,8 +127,7 @@ S9.B.reference = () => {
       ${F.note('产品页选一个主题就只留对应面板，不选＝全部；板上只演示选中态', { style: 'margin-left: auto' })}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('操作证权限 / LICENSE CLASSES', 'A / B / C · 3 条')}
+    ${F.panel('', '', `
       <div class="s9-panel-body" style="padding: 0; overflow-x: auto">
         <div style="min-width: 480px">
           ${F.table(['类别', '可用频段', '功率上限', '说明'], licence, { density: 'compact' })}
@@ -138,35 +137,31 @@ S9.B.reference = () => {
           </div>
         </div>
       </div>
-    </div>
+    `, { attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('操作证权限 / LICENSE CLASSES', 'A / B / C · 3 条') })}
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(4)}>
-      <div class="s9-panel">${F.panelHead('呼叫分区 / CALL AREAS', '呼号第三位数字 · 10 区')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-row" style="gap: 6px">
             ${F.chip('全部', { sm: true, on: false })}
             ${areas.map(areaChip).join('')}
           </div>
           <div class="s9-ref-areas">${areas.map(areaCell).join('')}</div>
           ${F.note('产品页在这里画中国地图（cn-provinces.bin 的省界 + 按分区着色），点省份即选中该区；板上用 10 个分区块代替几何，色相与地图一致。再点一次已选中的分区＝取消，回到「全部同色」。')}
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('呼叫分区 / CALL AREAS', '呼号第三位数字 · 10 区') })}
 
-      <div class="s9-panel">${F.panelHead('RST 信号报告 / RST', 'R 1–5 · S 1–9 · T 1–9')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-row" style="gap: 6px">
-            ${F.tile('R · 可懂度', '1–5', 'Readability', { attrs: 'style="flex: 1 1 0"' })}
-            ${F.tile('S · 强度', '1–9', 'Strength', { attrs: 'style="flex: 1 1 0"' })}
-            ${F.tile('T · 音调', '1–9', 'Tone', { attrs: 'style="flex: 1 1 0"' })}
+            ${F.tile('R · 可懂度', '1–5', 'Readability', { attrs: `style="flex: 1 1 0"` })}
+            ${F.tile('S · 强度', '1–9', 'Strength', { attrs: `style="flex: 1 1 0"` })}
+            ${F.tile('T · 音调', '1–9', 'Tone', { attrs: `style="flex: 1 1 0"` })}
           </div>
           <div class="s9-panel-body" style="padding: 0">${F.table(['段', '级', '含义'], rst, { density: 'compact' })}</div>
           ${F.note('话音常用 RS；CW 用 RST。分级来自 core::reference::RST_SCALES（R 5 级 / S 9 级 / T 9 级，页面逐级全列）。')}
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('RST 信号报告 / RST', 'R 1–5 · S 1–9 · T 1–9') })}
     </div>
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(5)}>
-      <div class="s9-panel">${F.panelHead('电平 / LEVELS', '50 Ω · dBm / dBμV / 电动势')}
+      ${F.panel('', '', `
         <div class="s9-panel-body" style="padding: 0">
           ${tableBlock('换算 / CONVERSION', '8 条 · 全表', ['换算', '公式', '说明'], levels, { monoFirstCol: false, monoCols: [1] })}
         </div>
@@ -176,9 +171,9 @@ S9.B.reference = () => {
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('换算表是全表（8 条）；功率表完整 11 行见 core::reference::POWER_DBM_TABLE。107 与 113 是 50Ω 下的取整偏移。')}
         </div>
-      </div>
+      `, { rawBody: true, head: F.panelHead('电平 / LEVELS', '50 Ω · dBm / dBμV / 电动势') })}
 
-      <div class="s9-panel">${F.panelHead('发射类别 / EMISSION', 'ITU 标识 · 18 项')}
+      ${F.panel('', '', `
         <div class="s9-panel-body" style="padding: 0">
           ${F.table(['标识', '名称', '说明'], emission, { density: 'compact' })}
         </div>
@@ -188,31 +183,30 @@ S9.B.reference = () => {
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('表中 6 项是常见类别，完整 18 项见 core::reference::EMISSION_TYPES；构成取自 EMISSION_DESIGNATION。')}
         </div>
-      </div>
+      `, { rawBody: true, head: F.panelHead('发射类别 / EMISSION', 'ITU 标识 · 18 项') })}
     </div>
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(6)}>
-      <div class="s9-panel">${F.panelHead('通联英语短句 / PHRASES', '场景 / 短句 / 中文 · 7 条')}
+      ${F.panel('', '', `
         <div class="s9-panel-body" style="padding: 0">
           ${F.table(['场景', '短句', '中文'], phrases, { density: 'compact', monoFirstCol: false, monoCols: [1] })}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('来自 core::reference::PHRASES；短句保留英文原文，中文只作释义，不替换朗读文本。')}
         </div>
-      </div>
+      `, { rawBody: true, head: F.panelHead('通联英语短句 / PHRASES', '场景 / 短句 / 中文 · 7 条') })}
 
-      <div class="s9-panel">${F.panelHead('单位前缀 / PREFIXES', 'SI · 10⁻¹² – 10⁹')}
+      ${F.panel('', '', `
         <div class="s9-panel-body" style="padding: 0">
           ${F.table(['前缀', '倍数', '示例'], prefixes, { density: 'compact' })}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('来自 core::reference::UNIT_PREFIXES；示例专挑容易算错的换算（mW / MW、kHz / MHz）。')}
         </div>
-      </div>
+      `, { rawBody: true, head: F.panelHead('单位前缀 / PREFIXES', 'SI · 10⁻¹² – 10⁹') })}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(7)}>
-      ${F.panelHead('依据与核对 / SOURCE', '静态常量 · 无需后端')}
+    ${F.panel('', '', `
       <div class="s9-panel-body" style="padding: 0">
         ${F.table(['领域', '来源', '说明'], sources, { density: 'compact', monoFirstCol: false })}
         <div class="s9-row" style="padding: 8px 12px; border-top: 1px solid var(--line)">
@@ -220,14 +214,11 @@ S9.B.reference = () => {
           <span class="s9-row" style="margin-left: auto; gap: 6px">${F.badge('静态数据', 'info')}${F.badge('无需后端', 'green')}</span>
         </div>
       </div>
-    </div>
+    `, { attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('依据与核对 / SOURCE', '静态常量 · 无需后端') })}
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', '速查索引族 · 14 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '分组胶囊 → 紧凑对照表 → 依据与核对'], ['组件规范', 'F.table · F.chip · F.tile · F.badge'], ['差异清单', '操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语 / 来源八块；分区与地图交互只在本页。'], ['覆盖路由', '14 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact', monoFirstCol: false })}
-        ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；139 张骨架板只作路由骨架，见 s9-console-page-coverage.md §6。')}
-      </div>
-    </div>
+        ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', '速查索引族 · 14 条') })}
   </div>`;
 };

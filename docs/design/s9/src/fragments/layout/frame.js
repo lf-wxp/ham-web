@@ -4,7 +4,7 @@ F.frame = (active = '首页') => `
     <button class="s9-frame-brand" data-act="go" data-board="home" aria-label="RX·9 / HAM 返回首页">${F.brand()}<span>RX·9 / HAM</span></button>
     <div class="s9-frame-nav" role="navigation" aria-label="站点主导航">
       ${NAV_ITEMS.map(([x, board]) => `<button data-act="go" data-board="${board}" data-on="${x === active ? '1' : '0'}"${x === active ? ' aria-current="page"' : ''}>${x}</button>`).join('')}
-      ${F.frameMore()}
+      ${S9.printMode ? '' : F.frameMore()}
     </div>
     <div class="s9-frame-tools">
       <button class="s9-key" data-act="palette" aria-label="打开 ⌘K 调谐台，跳转任意路由" aria-keyshortcuts="Meta+K Control+K">⌘K</button>

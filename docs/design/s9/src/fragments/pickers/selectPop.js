@@ -12,6 +12,8 @@ F.selectPop = (opt = {}) => {
     `aria-controls="${target}"`,
     opt.invalid ? 'aria-invalid="true"' : '',
     opt.disabled ? 'aria-disabled="true"' : '',
+    // combobox 的可访问名不能只靠按钮内容，显式用 label 提供名称。
+    `aria-label="${escText(opt.label || '选项')}"`,
     opt.extra || '',
   ].filter(Boolean).join(' ');
   const content = opt.groups

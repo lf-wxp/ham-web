@@ -363,6 +363,12 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 .s9-panel-title { font-size: 13px; font-weight: 600; }
 .s9-panel-meta { margin-left: auto; }
 .s9-panel-body { padding: 14px; }
+/* 手写面板的兜底版心：用了 `.s9-panel-head` 却把内容直接塞进 `.s9-panel` 的板，
+   文字会贴到边框上（`/dx-spots` 曾整页如此）。这里由面板自身补内距，面板头用负外边距抵回，
+   与 `.s9-panel-body` 同一条 14px 版心；已经用 body 的面板不受影响，
+   自带头部与自管内距的老板（如 `dashboard` / `morse`）也不会被二次加宽。 */
+.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) { padding-inline: 14px; }
+.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) > .s9-panel-head { margin-inline: -14px; }
 .s9-card {
   border: 1px solid var(--line);
   border-radius: var(--r4);

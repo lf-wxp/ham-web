@@ -41,24 +41,24 @@
   }
   html[data-anim='on'] #board .s9-home .s9-home-ring--2 { animation-delay: calc(var(--dur-ring) / -3); }
   html[data-anim='on'] #board .s9-home .s9-home-ring--3 { animation-delay: calc(var(--dur-ring) * -2 / 3); }
-  /* 与 modern UI 05-menu / 03-atmosphere 同口径：卫星上下漂浮、EME 虚线流动、
-     月盘呼吸、极光漂移。都只跑 #board 内的首页，打印栈副本不参与。 */
-  html[data-anim='on'] #board .s9-home .s9-sat {
-    animation: s9-sat-float var(--dur-sat) var(--ease) infinite alternate;
+  /* 首页传播模拟（对齐 modern UI 的 .md-lab-flow / .md-lab-blink / md-ring-out）：
+     只让当前方式的路径流动（2.8s，回波 3.6s），塔顶三圈环波 3.8s 负相位错峰，
+     接收 LED 1.8s 呼吸。都只跑 #board 内的首页，打印栈副本不参与。 */
+  html[data-anim='on'] #board .s9-home .s9-lab-wave-group[data-active='1'] .s9-lab-wave {
+    animation: s9-lab-flow var(--dur-lab-flow) linear infinite;
   }
-  html[data-anim='on'] #board .s9-home .s9-eme {
-    stroke-dasharray: 5 9;
-    animation: s9-eme-travel var(--dur-eme) linear infinite;
+  html[data-anim='on'] #board .s9-home .s9-lab-wave-group[data-active='1'] .s9-lab-wave-echo {
+    animation-duration: var(--dur-lab-echo);
   }
-  html[data-anim='on'] #board .s9-home .s9-eme-back {
-    animation-duration: var(--dur-eme-back);
-    animation-direction: reverse;
+  html[data-anim='on'] #board .s9-home .s9-lab-ring {
+    animation: s9-ring-out var(--dur-lab-ring) var(--ease-out) infinite;
   }
-  html[data-anim='on'] #board .s9-home .s9-moon-disc {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: s9-moon-pulse var(--dur-moon) var(--ease) infinite alternate;
+  html[data-anim='on'] #board .s9-home .s9-lab-ring:nth-of-type(2) { animation-delay: calc(var(--dur-lab-ring) / -3); }
+  html[data-anim='on'] #board .s9-home .s9-lab-ring:nth-of-type(3) { animation-delay: calc(var(--dur-lab-ring) * -2 / 3); }
+  html[data-anim='on'] #board .s9-home .s9-lab-rx-led {
+    animation: s9-lab-blink var(--dur-lab-blink) ease-in-out infinite;
   }
+  /* 极光漂移与 modern UI 03-atmosphere 同口径；只跑 #board 内的首页，打印栈副本不参与。 */
   html[data-anim='on'] #board .s9-home .s9-aurora {
     animation: s9-aurora-drift var(--dur-aurora) var(--ease) infinite alternate;
   }
@@ -72,9 +72,9 @@
   html[data-anim='on'] #board .s9-home-live-card[data-live-on='1'] { border-color: var(--accent); }
   /* 循环动画只在当前设计板里跑：打印栈的 30 页副本不带动画，滚出视口全部暂停 */
   html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-home-ring,
-  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-sat,
-  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-eme,
-  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-moon-disc,
+  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-lab-ring,
+  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-lab-wave-group[data-active='1'] .s9-lab-wave,
+  html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-lab-rx-led,
   html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-aurora,
   html[data-anim='on'] #board .s9-home[data-offscreen='1'] .s9-chart-bar,
   html[data-anim='on'] #board .s9-home [data-live-off='1'] .s9-chart-bar {

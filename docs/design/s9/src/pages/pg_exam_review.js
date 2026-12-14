@@ -354,9 +354,7 @@ S9.B.pg_exam_review = () => {
       ${F.note('示意样本 · 非业务读数；真实读数由 exam:last-review 派生，不读 exam-history。')}
     `, { attrs: S9.attrI(7) })}
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(8)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-EX', '模拟考族 · 2 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [
           ['共享骨架', '题卡 / 交卷 / 结算 → 复盘判读；两页都以题库与本地快照为数据源。'],
           ['组件规范', 'F.readout · F.tag · F.panel · F.table · F.btn · ExplanationCard。'],
@@ -364,7 +362,6 @@ S9.B.pg_exam_review = () => {
           ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6'],
         ], { density: 'compact' })}
         ${F.note('说明：本矩阵只是组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-      </div>
-    </div>
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(8)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-EX', '模拟考族 · 2 条') })}
   </div>`;
 };

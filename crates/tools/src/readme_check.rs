@@ -4,17 +4,19 @@
 //! `build-*-worker` 清单漏掉 `afsk1200`、`cargo make check` 的构成少了五项。这类「改了代码没改
 //! README」在 PR 里靠眼睛看不出，只能机械对账；和 `structure_check` / `ui_check` 是同一个思路。
 //!
-//! 覆盖八条（任一不符就失败）：
+//! 覆盖九条（任一不符就失败）：
 //! - README 里每处「N 个 Worker」都等于 `crates/*-worker` 的目录数；
 //! - `Makefile.toml` 里每个 `build*-worker` 任务都在 README 出现过（任务清单不漏项）；
 //! - README 里「共 N 个路径」等于 `crates/core/src/registry.rs` 的注册路径数；
 //! - README 里「N 项计算器」等于 `tools_page.rs` 里 `TOOL_NAV` 的条目数；
+//! - 设计板快照 `docs/design/s9/src/pages/tools_data.js` 的工位 id 与 `TOOL_NAV` 逐个对上；
 //! - `docs/**/*.md`（递归）每个文件都在 `docs/README.md` 里有一行链接（文档不孤儿；`docs/README.md`
 //!   是**唯一索引**，README 与 `AGENTS.md` 只指向它，不各自再维护一份）；
 //! - README 与 `AGENTS.md` 都链接了 `docs/README.md`（入口不断）；
 //! - `docs/**/*.md`、`ROADMAP.md` 与 `Makefile.toml` 里写的 `README「章节名」` 在 README 仍找得到；
 //! - README 里引用的 `docs/images/*` 截图真实存在（重命名/删图后不会留破图）。
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -52,6 +54,14 @@ static TOOL_COUNT_RE: LazyLock<Regex> =
 static TOOL_NAV_ENTRY_RE: LazyLock<Regex> =
   LazyLock::new(|| Regex::new(r#"(?m)^\s*\(""#).expect("工具清单条目正则应能编译"));
 
+/// `TOOL_NAV` 条目里的工位 id（`("id", "key")` 的第一项）。
+static TOOL_NAV_ID_RE: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r#"(?m)^\s*\("([a-z0-9-]+)""#).expect("工位 id 正则应能编译"));
+
+/// `S9.TOOL_DECK = { "id": {` 的顶层键（快照由 JSON 序列化而来，顶层键恰好缩进一格）。
+static TOOL_DECK_KEY_RE: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r#"(?m)^ "([a-z0-9-]+)": \{"#).expect("快照工位键正则应能编译"));
+
 /// README 里的图片引用（HTML `<img src>` 与 markdown `![]()` 都算）。
 static README_IMAGE_RE: LazyLock<Regex> = LazyLock::new(|| {
   Regex::new(r"docs/images/[A-Za-z0-9._-]+\.(?:webp|png|jpe?g|gif|svg)")
@@ -73,6 +83,7 @@ pub fn check(root: &Path) -> Result<()> {
   check_worker_tasks(&readme, &makefile, &mut failures);
   check_route_count(&readme, root, &mut failures)?;
   check_tool_count(&readme, root, &mut failures)?;
+  check_tools_snapshot(root, &mut failures)?;
   check_docs_linked(&docs, &mut failures);
   check_entry_links(&readme, &agents, &mut failures);
   check_section_refs(&docs, &readme, &makefile, &roadmap, &infra, &mut failures);
@@ -80,7 +91,7 @@ pub fn check(root: &Path) -> Result<()> {
 
   if failures.is_empty() {
     println!(
-      "✓ README 与代码对账通过（Worker 数量 / 任务清单 / 路由数 / 计算器数量 / 文档索引 / 章节引用 / 截图）"
+      "✓ README 与代码对账通过（Worker 数量 / 任务清单 / 路由数 / 计算器数量 / 设计板工位快照 / 文档索引 / 章节引用 / 截图）"
     );
     return Ok(());
   }
@@ -216,6 +227,54 @@ fn check_tool_count(readme: &str, root: &Path, failures: &mut Vec<String>) -> Re
     }
   }
   Ok(())
+}
+
+/// 设计板 `tools_data.js` 是 `/tools` 现值的只读快照，工位 id 必须与 `TOOL_NAV` 逐个对上。
+///
+/// 为什么对账 id 而不是整份内容：快照里的标题 / 默认读数要靠人重抓，机器能稳妥拦住的只有
+/// 「加了 / 删了 / 改名了工位却没重抓」这一类；id 对不上就说明快照已经过期。
+fn check_tools_snapshot(root: &Path, failures: &mut Vec<String>) -> Result<()> {
+  let page = std::fs::read_to_string(root.join("crates/app/src/pages/tools/tools_page.rs"))
+    .context("failed to read tools_page.rs")?;
+  let snapshot_path = root.join("docs/design/s9/src/pages/tools_data.js");
+  let Ok(snapshot) = std::fs::read_to_string(&snapshot_path) else {
+    failures.push("找不到 docs/design/s9/src/pages/tools_data.js，工位快照无从对账".into());
+    return Ok(());
+  };
+  let Some(start) = page.find("const TOOL_NAV") else {
+    return Ok(()); // 找不到 TOOL_NAV 已由 check_tool_count 报过
+  };
+  let nav = page[start..].split("];").next().unwrap_or_default();
+  failures.extend(tool_snapshot_drift(nav, &snapshot));
+  Ok(())
+}
+
+/// `TOOL_NAV` 与 `S9.TOOL_DECK` 两边的工位 id 差集（纯函数，便于单测）。
+fn tool_snapshot_drift(nav_block: &str, snapshot: &str) -> Vec<String> {
+  let nav: BTreeSet<&str> = TOOL_NAV_ID_RE
+    .captures_iter(nav_block)
+    .filter_map(|c| c.get(1).map(|m| m.as_str()))
+    .collect();
+  let deck_block = snapshot
+    .split_once("S9.TOOL_DECK")
+    .map(|(_, rest)| rest.split("S9.TOOL_WORKBENCHES").next().unwrap_or(rest))
+    .unwrap_or_default();
+  let deck: BTreeSet<&str> = TOOL_DECK_KEY_RE
+    .captures_iter(deck_block)
+    .filter_map(|c| c.get(1).map(|m| m.as_str()))
+    .collect();
+  let mut out = Vec::new();
+  for id in nav.difference(&deck) {
+    out.push(format!(
+      "tools_data.js 的 S9.TOOL_DECK 缺工位「{id}」：TOOL_NAV 有它，设计板快照要重抓（s9-tools-page-redesign.md §7）"
+    ));
+  }
+  for id in deck.difference(&nav) {
+    out.push(format!(
+      "tools_data.js 的 S9.TOOL_DECK 多出工位「{id}」：TOOL_NAV 里已没有它，设计板快照要重抓"
+    ));
+  }
+  out
 }
 
 /// `docs/` 下每份文档（`docs/README.md` 自己除外）都必须在 `docs/README.md` 里有一行链接。
@@ -392,6 +451,24 @@ mod tests {
 
   fn index_doc(text: &str) -> (String, String) {
     (INDEX.to_owned(), text.to_owned())
+  }
+
+  #[test]
+  fn tools_snapshot_drift_reports_both_directions() {
+    let nav = "(\"a\", \"tools.a\"),\n  (\"b\", \"tools.b\"),";
+    let snapshot = "S9.TOOL_DECK = {\n \"a\": {\n  \"id\": \"a\",\n },\n \"c\": {\n },\n};\nS9.TOOL_WORKBENCHES = [];";
+    let drift = tool_snapshot_drift(nav, snapshot);
+    assert_eq!(drift.len(), 2, "{drift:?}");
+    assert!(drift.iter().any(|m| m.contains("缺工位「b」")));
+    assert!(drift.iter().any(|m| m.contains("多出工位「c」")));
+  }
+
+  #[test]
+  fn tools_snapshot_drift_ignores_nested_keys_and_later_tables() {
+    let nav = "(\"a\", \"tools.a\"),";
+    // 嵌套对象（缩进更深）与 TOOL_WORKBENCHES 之后的内容都不算工位键
+    let snapshot = "S9.TOOL_DECK = {\n \"a\": {\n  \"extra\": {\n  },\n },\n};\nS9.TOOL_WORKBENCHES = [\n \"zzz\": {\n];";
+    assert!(tool_snapshot_drift(nav, snapshot).is_empty());
   }
 
   #[test]

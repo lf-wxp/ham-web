@@ -7,9 +7,7 @@ S9.B.kitdisplay = () => `
       <span class="s9-tag s9-tag--blue">KIT / DISPLAY</span>
     </div>
 
-    <div class="s9-panel" ${S9.attrI(2)}>
-      ${F.panelHead('真实库存 → 本板落点', '§4.3 数据展示 + table/shared.rs 枚举')}
-      <div class="s9-panel-body">${F.table(['类 / 组件', '真实判据', '本板形态'], [
+    ${F.panel('', '', `${F.table(['类 / 组件', '真实判据', '本板形态'], [
         ['.md-readout vs .md-input', '左 2px 行动色规则线；工具页 37 处结果条曾与输入框同形', '只读结果条对照'],
         ['.md-badge vs .md-chip', 'badge 静态标记（1px 描边胶囊）；chip 可点 32 / 28', '静态 vs 可点并排'],
         ['.md-tile / .md-formula', 'tile 是面板里的小块，不能替代 panel；formula 不用行动色', '小块与公式读数'],
@@ -18,12 +16,9 @@ S9.B.kitdisplay = () => `
         ['.md-stat* / Skeleton', 'value 是 usize + tabular-nums；骨架按三位数字预留宽度', '统计卡 + 扫光骨架'],
         ['TableDensity / SortOrder', 'Standard 8/12 · Compact 5/8（行数 ≥ 15）；asc/desc/none → aria-sort', '两档密度 + 三态排序'],
         ['Separator / ScrollBar / Progress', '1px 线；10px 细圆头、MIN_THUMB 24；data-low <25', '分隔 / 自绘滚动条 / 进度'],
-      ], { density: 'compact', monoFirstCol: false })}</div>
-    </div>
+      ], { density: 'compact', monoFirstCol: false })}`, { attrs: `${S9.attrI(2)}`, bodyClassName: '', head: F.panelHead('真实库存 → 本板落点', '§4.3 数据展示 + table/shared.rs 枚举') })}
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('只读 ≠ 可编辑 / Readout · Badge', '一屏一个焦点，公式与只读值都不染行动色')}
-      <div class="s9-panel-body"><div class="s9-cols" style="--cols: 1fr 1fr">
+    ${F.panel('', '', `<div class="s9-cols" style="--cols: 1fr 1fr">
         <div class="s9-stack">
           ${F.label('READOUT / 只读结果条')}
           ${F.readout('半波振子单臂', '10.03', 'm', { size: 18 })}
@@ -39,18 +34,17 @@ S9.B.kitdisplay = () => `
           ${F.rule()}
           ${F.errorState('ERROR / 题库加载失败 · 与表单错误态同一档红（危险色掺 7%）')}
         </div>
-      </div></div>
-    </div>
+      </div>`, { attrs: `${S9.attrI(3)}`, bodyClassName: '', head: F.panelHead('只读 ≠ 可编辑 / Readout · Badge', '一屏一个焦点，公式与只读值都不染行动色') })}
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(4)}>
-      <div class="s9-panel">${F.panelHead('Tile · Formula · Stat', '面板里的一堆小块，不是容器')}<div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
         <div class="s9-cols" style="--cols: repeat(3, 1fr)">
           ${[['λ', '21.13 m'], ['L', '10.03 m'], ['总长', '20.06 m']].map(([a, b]) => F.tile(a, b)).join('')}
         </div>
         <div class="s9-card">${F.label('FORMULA / 等宽墨色，不用行动色')}${F.formula('L = (300 / f) × k / 2 &nbsp;·&nbsp; SWR = (1+|Γ|)/(1−|Γ|)', { style: 'margin-top: 8px' })}</div>
         <div class="s9-card">${F.label('STAT / value 是 usize + count-up')}<div class="s9-num" style="font-size: 26px" data-count="1 284">1 284</div>${F.note('等宽 tabular-nums · 七段只认 segment_mask')}</div>
-      </div></div>
-      <div class="s9-panel">${F.panelHead('QRow / 题目卡族', '分类浏览 · 收藏集 · 错题集共用，不另画版式')}<div class="s9-panel-body s9-stack">
+      `, { bodyClassName: 's9-stack', head: F.panelHead('Tile · Formula · Stat', '面板里的一堆小块，不是容器') })}
+      ${F.panel('', '', `
         <div class="s9-ds-qrow" data-chosen="1">
           <div class="s9-ds-qrow-head">${F.badge('Q 024')}${F.badge('REG', 'accent')}${F.badge('已收录', 'green')}</div>
           <p class="s9-ds-qrow-text">关于在 14.200 MHz 附近进行业余无线电通信，下列说法正确的是？</p>
@@ -59,12 +53,10 @@ S9.B.kitdisplay = () => `
           <div class="s9-ds-qrow-foot"><span>我的答案 B</span><span>考点 频率划分</span><span>同类题再练</span><span>错因自评</span></div>
         </div>
         <div class="s9-note">${F.mono('-head / -text / -tag / -chosen（红左线）/ -block / -bookmark-foot / -mistake-foot')}。标签行与题干必须是两个块级行，否则题干左边缘成锯齿；320px 下三语不撑出卡片。</div>
-      </div></div>
+      `, { bodyClassName: 's9-stack', head: F.panelHead('QRow / 题目卡族', '分类浏览 · 收藏集 · 错题集共用，不另画版式') })}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(5)}>
-      ${F.panelHead('Table 两档密度 · SortOrder 三态 · 空态', 'TableDensity Standard/Compact · SortOrder → aria-sort')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-row">${F.label('密度')}
           ${F.chip('COMPACT 5/8', { sm: true, act: 'kit-density', data: { density: 'compact' } })}
           ${F.chip('STANDARD 8/12', { sm: true, act: 'kit-density', data: { density: 'default' }, on: true })}
@@ -84,18 +76,14 @@ S9.B.kitdisplay = () => `
         })}
         <div class="s9-row">${F.label('排序态循环')}<span class="s9-note">none → ascending → descending → none，点表头切换并同步 ${F.mono('aria-sort')}（读屏能念出当前顺序）</span></div>
         <div class="s9-card" style="padding: 0; overflow: hidden">${F.tableEmpty('TABLE EMPTY · 没有匹配的记录')}</div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(5)}`, bodyClassName: 's9-stack', head: F.panelHead('Table 两档密度 · SortOrder 三态 · 空态', 'TableDensity Standard/Compact · SortOrder → aria-sort') })}
 
-    <div class="s9-panel" ${S9.attrI(6)}>
-      ${F.panelHead('Separator · ScrollBar · Progress · Skeleton', '自绘滚动条只画在两条固定层之间')}
-      <div class="s9-panel-body"><div class="s9-cols" style="--cols: repeat(4, 1fr)">
+    ${F.panel('', '', `<div class="s9-cols" style="--cols: repeat(4, 1fr)">
         <div class="s9-stack">${F.label('SEPARATOR')}${F.rule()}${F.note('1px 冷描边 · role=none · data-orientation')}</div>
         <div class="s9-stack">${F.label('SCROLLBAR 10px')}<div class="s9-row" style="gap: 8px"><div class="s9-ds-scroll"><i style="top: 12px; height: 44px"></i></div>${F.note('细圆头 · MIN_THUMB 24 · 内容不够长不显示 · 触屏隐藏')}</div></div>
         <div class="s9-stack">${F.label('PROGRESS / data-low')}<div class="s9-ds-skel" style="height: 8px"><i style="display: block; width: 18%; height: 100%; background: var(--red)"></i></div>${F.note('role=progressbar · aria-valuenow · data-low &lt;25 时告警')}</div>
         <div class="s9-stack">${F.label('SKELETON / 平滑扫光')}${F.skeleton('100%')}${F.skeleton('72%')}${F.skeleton('88%')}${F.note('标题 + 题干两行 + 4 个选项；按三位数字预留宽度；降级静止')}</div>
-      </div></div>
-    </div>
+      </div>`, { attrs: `${S9.attrI(6)}`, bodyClassName: '', head: F.panelHead('Separator · ScrollBar · Progress · Skeleton', '自绘滚动条只画在两条固定层之间') })}
 
     <div class="s9-note" ${S9.attrI(7)}>落地映射：${F.mono('.md-readout / .md-badge / .md-tile / .md-formula / .md-error / .md-q-row* / .md-stat* / .md-skel / .md-table-compact / .md-scrollbar')} 见 ${F.mono('docs/ui/modern.md')} §4.3–4.4；枚举见 ${F.mono('ui/table/shared.rs')} 与 ${F.mono('ui/table/table_header.rs')}。像素风零影响。</div>
   </div>`;

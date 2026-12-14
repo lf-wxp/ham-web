@@ -30,9 +30,7 @@ S9.B.motion = () => {
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)}><div><h2 class="s9-h" style="font-size: 26px">交互流程与动效分镜</h2><div class="s9-note">四组动作分镜：TUNE / SCAN / MODE / 答题反馈 · 每组帧上标注状态词与时长</div></div><div class="s9-row">${F.btn('真实触发 SCAN', { act: 'scan', variant: 'accent', small: true, tx: 1 })}${F.btn('切换明暗', { act: 'theme', small: true })}${F.btn('动效降级', { act: 'reduce', small: true })}</div></div>
     ${groups.map((g, gi) => `
-    <div class="s9-panel" ${S9.attrI(gi + 2)}>
-      ${F.panelHead(g.title, g.sig)}
-      <div class="s9-panel-body"><div class="s9-story">
+    ${F.panel('', '', `<div class="s9-story">
         ${g.frames.map(([a, b, c], i) => `<div class="s9-story-frame">
           <div class="s9-story-art">
             <div class="s9-row" style="justify-content: center; gap: 4px; position: relative">
@@ -44,8 +42,7 @@ S9.B.motion = () => {
           <span class="s9-note">${b}</span>
           <span class="s9-label" style="margin-top: auto">${c} · ${['IDLE', 'SCANNING', 'LOCKED', 'DONE'][i]}</span>
         </div>`).join('')}
-      </div></div>
-    </div>`).join('')}
+      </div>`, { attrs: `${S9.attrI(gi + 2)}`, bodyClassName: '', head: F.panelHead(g.title, g.sig) })}`).join('')}
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(6)}>
       <div class="s9-card">${F.label('页面级动效只有一条来源')}<p class="s9-note" style="margin-top: 8px">逐页动作写在 ${F.mono('interaction.css')} 的 ${F.mono('#route-content[data-sig="…"]')} 分支；12 个页面签名各有一个主动作，禁止同时播两个主动作。</p></div>
       <div class="s9-card">${F.label('换页 / 弹层 / 降级')}<p class="s9-note" style="margin-top: 8px">换页 220ms 淡入 + translate（按导航深度前推 / 后退 / 横移），内容区不缩放；弹层进场 180ms、退场 120ms 播完再卸载；${F.mono('prefers-reduced-motion')} 压到 1ms。</p></div>

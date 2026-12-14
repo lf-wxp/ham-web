@@ -9,8 +9,7 @@ S9.B.pg_battle = () => `
     </div>
 
     <div class="s9-cols" style="--cols: 7fr 5fr" ${S9.attrI(2)}>
-      <div class="s9-panel s9-panel--inset">${F.panelHead('战斗舞台 / QRM-042', '回合 3 / 5 · 信号格 3 / 5')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-spread">${F.label('干扰怪物 · 人为干扰')}<span class="s9-tag s9-tag--accent">HP —</span></div>
           ${F.progress(3, 3, 5)}
           ${F.rule()}
@@ -19,32 +18,24 @@ S9.B.pg_battle = () => `
             ${['先确认自身频率与带宽，再调整或避让', '立即提高功率压过对方', '在同一频点长时间呼叫', '直接关闭设备停止值机'].map((x, i) => `<button class="s9-option" data-act="q-answer" data-i="${i}" data-state=""><span class="s9-option-key">${['A', 'B', 'C', 'D'][i]}</span><span>${x}</span></button>`).join('')}
           </div>
           <div class="s9-row">${F.label('连对 2 次 · 加成 +20%')}<span class="s9-label" style="margin-left: auto">回合内可改选</span></div>
-        </div>
-      </div>
+        `, { inset: true, bodyClassName: 's9-stack', head: F.panelHead('战斗舞台 / QRM-042', '回合 3 / 5 · 信号格 3 / 5') })}
       <div class="s9-stack">
-        <div class="s9-panel">${F.panelHead('本关目标 / OBJECTIVE', '答对 3 题')}
-          <div class="s9-panel-body s9-stack">
+        ${F.panel('', '', `
             ${F.readout('回合', '3', '/ 5')}
             ${F.readout('连对', '2', '次')}
             ${F.readout('信号格', '—', '/ 5')}
             ${F.note('答错的题进入错题本；答对计入学习统计。')}
-          </div>
-        </div>
-        <div class="s9-panel">${F.panelHead('结算 / RESULT', '1–3 格')}
-          <div class="s9-panel-body s9-stack">
+          `, { bodyClassName: 's9-stack', head: F.panelHead('本关目标 / OBJECTIVE', '答对 3 题') })}
+        ${F.panel('', '', `
             ${F.progress(0, 0, 3)}
             ${F.note('通关写入 rpg-stars；星级只升不降。')}
             ${F.btn('查看图鉴', { act: 'go', board: 'pg_bestiary', variant: 'outline', small: true })}
-          </div>
-        </div>
+          `, { bodyClassName: 's9-stack', head: F.panelHead('结算 / RESULT', '1–3 格') })}
       </div>
     </div>
     ${F.note('示意样本 · 非业务读数；回合、连对与星级由题库作答与本地存档派生。')}
 
-    <div class="s9-panel s9-family-matrix" ${S9.attrI(9)}>
-      ${F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '题卡 → 回合 → 结算 → 图鉴'], ['组件规范', 'F.progress · F.rule · F.btn'], ['差异清单', '关卡地图与星级在 /map；本板只做单场战斗。'], ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
-      </div>
-    </div>
+      `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BE', '闯关族 · 2 条') })}
   </div>`;

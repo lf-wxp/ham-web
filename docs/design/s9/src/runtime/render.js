@@ -14,7 +14,7 @@ S9.renderRail = () => {
   const routeBoardCount = S9.pages.filter(p => p.route.startsWith('/')).length;
   const signatureCount = new Set(S9.pages.map(p => p.sig)).size;
   const directCount = S9.ROUTES.filter(r => r[2] === 'direct').length;
-  $('.s9-rail-foot .s9-note').textContent = `${S9.pages.length} 张设计板 · ${signatureCount} 个页面签名 · ${MORE_GROUPS.length - 1} 个功能分组 + ${directCount} 直链 · ${routeBoardCount} 条路由各有板与数据契约（${S9.PAGE_LEVEL_COUNT} 页面级 + ${S9.SKELETON_COUNT} 骨架）`;
+  $('.s9-rail-foot .s9-note').textContent = `${S9.pages.length} 张设计板 · ${signatureCount} 个页面签名 · ${MORE_GROUPS.length - 1} 个功能分组 + ${directCount} 直链 · ${routeBoardCount} 条路由各有页面级板与数据契约`;
 };
 
 S9.statusText = () => {
@@ -119,6 +119,8 @@ S9.render = () => {
     </div>` : `<div class="s9-board-body">${body}</div>`;
   board.innerHTML = `${F.head(p)}${content}`;
   S9.enforceMinFont(board);
+  // 计算台的目录筛选是 DOM 状态，重渲染（换工位 / 切主题 / 手机预览）后要按同一份查询恢复。
+  if (S9.state.board === 'tools' && S9.tbApplyFilter) S9.tbApplyFilter();
   $$('#board button[tx="1"]').forEach((b) => {
     if (!b.querySelector('.s9-tx-lamp')) {
       b.insertAdjacentHTML('afterbegin', '<i class="s9-tx-lamp"></i>');
@@ -154,6 +156,15 @@ S9.render = () => {
   S9.renderedView = viewKey;
   S9.fitScopes(board);
   if (p.id === 'mistakes') S9.applyMistakeFilter();
+  if (p.id === 'pg_diy_projects') S9.applyDiyFilter();
+  // 史密斯板的圆图与读数由状态现算：首帧、主题切换与手机预览重渲染后都补画一次。
+  if (p.id === 'smith') S9.smPaint();
+  // 灰线台的缩放 / 平移写在板内状态里，重渲染后把同一 viewBox 再贴回地图。
+  if (p.id === 'map') S9.glMount();
+  // 网格地图的派生读数（地图 / 读数栏 / 猎取条）在 DOM 落地后才能算，首帧与手机预览各补一次。
+  if (p.id === 'pg_grid_map') S9.gmMount();
+  // 话音通联的常驻条在放开溢出的板上补一个 stuck 标记（仅设计板需要）。
+  if (p.id === 'voiceqso') S9.vqMount();
   // 数字起跳是首帧动效，不该在每次状态刷新时从 0 重新滚一遍。
   if (enter) S9.animateCounts(board);
 };
@@ -174,6 +185,24 @@ S9.printAll = () => {
       <div class="s9-print-head">S9 CONSOLE · ${pad(i + 1)} / ${pad(S9.pages.length)} · ${p.title} · ${p.route} · SIG ${p.sig} · ${p.note}</div>
       ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
     </section>`).join('');
+  // 网格地图的读数由脚本派生；打印栈里的副本也要补画一次，否则打印稿是空图。
+  const gm = stack.querySelector('[data-gm-root]');
+  if (gm) S9.gmMount(gm);
+  window.print();
+};
+
+// 单板打印：只把当前板放进打印栈，供有打印语义的页面（如 /cheat-sheet）使用；
+// 全板打印仍走 `printAll`，不改变打印页数 = 板数的自检口径。
+S9.printBoard = () => {
+  const p = S9.pages.find(x => x.id === S9.state.board) || S9.pages[0];
+  const stack = $('#print-stack');
+  stack.innerHTML = `
+    <section class="s9-print-page s9-print-cheat">
+      <div class="s9-print-head">S9 CONSOLE · ${p.title} · ${p.route} · SIG ${p.sig}</div>
+      ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
+    </section>`;
+  const gm = stack.querySelector('[data-gm-root]');
+  if (gm) S9.gmMount(gm);
   window.print();
 };
 
@@ -231,11 +260,17 @@ S9.animateCounts = (root = document) => {
 
 S9.buildPrint = () => {
   S9.pkLayerSweep();
-  $('#print-stack').innerHTML = S9.pages.map((p, i) => `
-    <section class="s9-print-page">
-      <div class="s9-print-head">S9 CONSOLE · ${pad(i + 1)} / ${pad(S9.pages.length)} · ${p.title} · ${p.route} · SIG ${p.sig} · ${p.note}</div>
-      ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
-    </section>`).join('');
+  // 打印栈一次装 198 张板；全局「更多」面板每板一份，关掉它避免整页出现重复 id。
+  S9.printMode = true;
+  try {
+    $('#print-stack').innerHTML = S9.pages.map((p, i) => `
+      <section class="s9-print-page">
+        <div class="s9-print-head">S9 CONSOLE · ${pad(i + 1)} / ${pad(S9.pages.length)} · ${p.title} · ${p.route} · SIG ${p.sig} · ${p.note}</div>
+        ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
+      </section>`).join('');
+  } finally {
+    S9.printMode = false;
+  }
 };
 
 S9.printAll = () => {

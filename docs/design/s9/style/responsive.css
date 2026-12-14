@@ -136,6 +136,11 @@
 #board[data-view='mobile'] .s9-hero { grid-template-columns: 1fr; min-height: 0; gap: 8px; }
 #board[data-view='mobile'] .s9-hero-title { font-size: 28px; }
 #board[data-view='mobile'] .s9-tower { height: 130px; }
+/* 首页传播模拟与产品同档：插画 100px + 控制条接在下面，滑杆收起。 */
+#board[data-view='mobile'] .s9-lab-art { height: auto; min-height: 0; grid-template-rows: 100px auto; }
+#board[data-view='mobile'] .s9-lab-console { position: static; gap: 0; padding: 2px 0 0; background: none; }
+#board[data-view='mobile'] .s9-lab-chips { gap: 2px 6px; padding-inline-start: 0; }
+#board[data-view='mobile'] .s9-lab-controls { display: none; }
 #board[data-view='mobile'] .s9-spec-grid,
 #board[data-view='mobile'] .s9-matrix,
 #board[data-view='mobile'] .s9-story,

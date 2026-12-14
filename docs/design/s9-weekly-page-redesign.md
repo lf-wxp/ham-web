@@ -721,9 +721,9 @@ B   03-02   32 / 40   80%   合格
 
 1. `pg_weekly.js` 已从 `S9.routePage` 骨架替换为页面级板；同文件替换，未新增 JS 文件。
 2. 已在 `docs/design/s9/style/page-specific.css` 末尾加 `s9-weekly-*` 页面专属组；未改通用组件区。
-3. `PROMOTED_PAGE_BOARDS` 已加入 `pg_weekly`；页面级 45 → 46、骨架 141 → 140，总板数 198 不变。
+3. `PROMOTED_PAGE_BOARDS` 已加入 `pg_weekly`；页面级 +1、骨架 −1（收尾后 186 / 0），总板数 198 不变。
 4. 已加 `S9.ROUTE_DATA_OVERRIDES['/weekly']`；已更新 `s9-console-page-coverage.md` 的 `/weekly` 行与 §6 对照。
-5. 已跑规范 §9 自检：`node --check`、16 CSS / 325 JS 文件数、无裸 `z-index` / 裸毫秒、无 `!important`、骨架板无 `F.stat` / `F.readout` / `F.meter`（提升后按页面级板规则放行）；360px 与移动预览无横向溢出，见 §9.1。
+5. 已跑规范 §9 自检：`node --check`、17 CSS / 327 JS 文件数、无裸 `z-index` / 裸毫秒、无 `!important`、骨架板无 `F.stat` / `F.readout` / `F.meter`（提升后按页面级板规则放行）；360px 与移动预览无横向溢出，见 §9.1。
 
 ### 7.2 产品侧（若落地，现代风）
 
@@ -848,7 +848,7 @@ B   03-02   32 / 40   80%   合格
 - **产品页**：`http://127.0.0.1:3000/weekly`（3000 端口 trunk 热更新）。现代风已按 §7.2 落地（`pages/weekly/modern/`），像素风保留旧版式（`pages/weekly/pixel.rs`）。
 - **设计板**：`docs/design/s9/src/pages/pg_weekly.js` 已替换为页面级板；`s9-weekly-*` 已加入 `docs/design/s9/style/page-specific.css`；`pg_weekly` 已加入 `PROMOTED_PAGE_BOARDS`；`/weekly` 已加入 `S9.ROUTE_DATA_OVERRIDES`。
 - **交付物**：本文档、`pg_weekly.js`、`page-specific.css`、`constants.js`、`core.js`、覆盖矩阵计数与 `docs/README.md` 索引；现代风产品页（`pages/weekly/modern/`）、通用趋势柱（`kit_modern/trend/`）与页面样式（`kit/20-trend.css`、`kit/21-weekly.css`）。
-- **自检**：`node --check` 通过；S9 规范 §9 模块自检通过（16 CSS / 325 JS / 186 路由；`S9.pages` 198 = 46 页面级 + 140 骨架 + 12 规格，当时的板数；报告板落板后为 47 + 139）；1024 桌面与 360 / 390 / 480 移动预览无横向溢出；控制台 0 error。
+- **自检**：`node --check` 通过；S9 规范 §9 模块自检通过（17 CSS / 327 JS / 186 路由；`S9.pages` 198 = 186 页面级 + 0 骨架 + 12 规格，当时的板数；报告板落板后为 47 + 139）；1024 桌面与 360 / 390 / 480 移动预览无横向溢出；控制台 0 error。
 
 ### 9.2 查看方式
 

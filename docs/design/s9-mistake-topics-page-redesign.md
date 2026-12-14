@@ -662,9 +662,9 @@ S9 实测组合（规范 §6.5）之外，本页新增的热力组合按 token �
 
 1. `docs/design/s9/src/pages/pg_mistake_topics.js` 已从 7 行 `S9.routePage` 骨架替换为页面级板；同文件替换，未新增 CSS / JS 文件。
 2. `docs/design/s9/style/page-specific.css` 末尾已加 `s9-atlas-*` 页面专属组；未改动通用组件区。
-3. `pg_mistake_topics` 已加入 `PROMOTED_PAGE_BOARDS`；`S9.pages` 与 `s9-console-page-coverage.md` 已同步：页面级 44 → 45，骨架 142 → 141，总板数 198 不变。
+3. `pg_mistake_topics` 已加入 `PROMOTED_PAGE_BOARDS`；`S9.pages` 与 `s9-console-page-coverage.md` 已同步：页面级 +1、骨架 −1（收尾后 186 / 0），总板数 198 不变。
 4. 已加 `S9.ROUTE_DATA_OVERRIDES['/mistake-topics']`；不再用 `examReview` 的宽来源。
-5. 已跑规范 §9 的自检：`node --check`、16 CSS / 325 JS 文件数、无裸 `z-index` / 裸毫秒、无 `!important`、骨架板无 `F.stat` / `F.readout` / `F.meter`、360px 无横向溢出、axe 0 violations。
+5. 已跑规范 §9 的自检：`node --check`、17 CSS / 327 JS 文件数、无裸 `z-index` / 裸毫秒、无 `!important`、骨架板无 `F.stat` / `F.readout` / `F.meter`、360px 无横向溢出、axe 0 violations。
 
 ### 7.2 产品侧（已落地，见 §10）
 

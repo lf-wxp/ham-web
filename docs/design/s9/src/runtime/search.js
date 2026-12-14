@@ -19,7 +19,7 @@ S9.staticData = [
   ['公式与频段', '20 m · 14.000–14.350 MHz', 'BANDS · 14 档', '业余业务 20 米波段，含专用与共用子段', '/bands', 'indexref', '频段', 'knowledge'],
   ['公式与频段', '40 m · 7.000–7.200 MHz', 'BANDS · 14 档', '业余业务 40 米波段', '/bandplan', 'indexref', '频段', 'knowledge'],
   ['公式与频段', '1 W = 30 dBm', '单位换算 · 14 条', '瓦特与 dBm 的对数换算', '/formulas', 'tools', '换算', 'tools'],
-  ['公式与频段', '菲涅尔区半径', '公式 · 35 条', '路径剖面净空判定用的第一菲涅尔区半径', '/tools', 'toolworkbench', '公式', 'toolworkbench'],
+  ['公式与频段', '菲涅尔区半径', '公式 · 35 条', '路径剖面净空判定用的第一菲涅尔区半径', '/tools', 'tools', '公式', 'tools'],
   ['题库与解析', '业余业务频段内的发射权限', '题目 · 3108 条', 'A 类操作证书可用频率范围与最大发射功率', '/browse?bank=A&q=发射权限', 'browse', '题目', 'browse'],
   ['题库与解析', 'SSB 信号占用带宽', '题目 · 3108 条', '单边带信号通常约 2.4 kHz', '/browse?bank=A&q=SSB', 'browse', '题目', 'browse'],
   ['题库与解析', '电离层 MUF 与跳距', '解析 · 1369 条', '最高可用频率决定短波通信的最远跳距', '/browse?bank=B&q=MUF', 'browse', '解析', 'browse'],

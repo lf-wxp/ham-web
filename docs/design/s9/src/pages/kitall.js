@@ -25,15 +25,12 @@ S9.B.kitall = () => {
     </div>
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(2)}>
-      <div class="s9-panel">${F.panelHead('01 按钮与 Chip', 'Button · Chip · ChipGroup')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-row">${F.btn('主操作', { variant: 'accent', tx: 1 })}${F.btn('次操作', { variant: 'outline' })}${F.btn('幽灵', { variant: 'ghost' })}${F.btn('危险', { variant: 'danger' })}${F.btn('禁用', { disabled: true })}</div>
           <div class="s9-row">${F.chip('默认')}${F.chip('选中', { act: 'kit-chip', on: 1 })}${F.chip('BAND B', { act: 'kit-chip', dot: true })}${F.chip('计数', { on: 1, count: 12 })}${F.chip('禁用', { disabled: true })}</div>
           <div class="s9-row" style="justify-content: space-between">${F.label('40 / 30 / 24px · 8 态 · 120/180ms')}${more('kitbase')}</div>
-        </div>
-      </div>
-      <div class="s9-panel">${F.panelHead('02 选择控件', 'Checkbox · Radio · Switch')}
-        <div class="s9-panel-body s9-stack">
+        `, { bodyClassName: 's9-stack', head: F.panelHead('01 按钮与 Chip', 'Button · Chip · ChipGroup') })}
+      ${F.panel('', '', `
           <div class="s9-row" style="gap: 18px">
             ${F.choice('未选', { state: 'off' })}
             ${F.choice('已选', { state: 'on' })}
@@ -44,13 +41,11 @@ S9.B.kitall = () => {
             ${F.switch('kit-switch', true, 'RX', 'TX')}
           </div>
           <div class="s9-row" style="justify-content: space-between">${F.label('勾/圆点 0.35→1 微弹 · 180ms')}${more('kitbase')}</div>
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('02 选择控件', 'Checkbox · Radio · Switch') })}
     </div>
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(3)}>
-      <div class="s9-panel s9-has-pop">${F.panelHead('03 表单与选择器', 'Field · Select · NumberField')}
-        <div class="s9-panel-body s9-stack s9-has-pop">
+      ${F.panel('', '', `
           ${F.field({ id: 'ka-call', label: '呼号 / REQUIRED', value: 'BA4ST', hint: '大写字母与数字' })}
           ${F.field({ id: 'ka-freq', label: '频率 / ERROR', value: '99.9', invalid: true, error: '超出 1.8–28 MHz' })}
           ${F.select({
@@ -62,21 +57,17 @@ S9.B.kitall = () => {
           })}
           ${F.pkStep({ value: '14', ariaLabel: '数值' })}
           <div class="s9-row" style="justify-content: space-between">${F.label('下拉为浮层 · 展开不占页面空间')}${more('kitpick')}</div>
-        </div>
-      </div>
-      <div class="s9-panel">${F.panelHead('04 数据与表格', 'Readout · Badge · Table · Pagination')}
-        <div class="s9-panel-body s9-stack">
+        `, { className: 's9-has-pop', bodyClassName: 's9-stack s9-has-pop', head: F.panelHead('03 表单与选择器', 'Field · Select · NumberField') })}
+      ${F.panel('', '', `
           ${F.readout('半波振子单臂', '10.03', 'm')}
           <div class="s9-row">${F.badge('REG')}${F.badge('S9 PASS', 'accent')}${F.badge('CLEAR', 'green')}</div>
           ${F.table(['呼号', '波段', 'S 表'], [['BA4ST', '20 m', 'S9'], ['K3XYZ', '40 m', 'S7'], ['JA1ABC', '15 m', 'S9']], { density: 'compact', numCols: [2], selected: 0 })}
           <div class="s9-row" style="justify-content: space-between">${F.label('紧凑档 5/8 · 行选中 180ms')}<span class="s9-row">${more('kitlayout')}${more('kitdisplay')}</span></div>
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('04 数据与表格', 'Readout · Badge · Table · Pagination') })}
     </div>
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(4)}>
-      <div class="s9-panel">${F.panelHead('05 导航与目录', '目录项 8 态 · 悬浮入口')}
-        <div class="s9-panel-body s9-stack">
+      ${F.panel('', '', `
           <div class="s9-dir">${F.pkGroup('常用波段')}
             ${F.dirItem('频率与波长', { act: 'dir-group', data: { dir: 'ka', g: 0 }, expanded: 'true', caret: chev, count: 3 })}
             ${F.dirSub('ka-0', `${F.dirSubItem('天线长度', { act: 'dir-item', data: { dir: 'ka', name: '天线长度' }, on: true })}${F.dirSubItem('波长换算', { act: 'dir-item', data: { dir: 'ka', name: '波长换算' }, on: false })}`)}
@@ -84,43 +75,35 @@ S9.B.kitall = () => {
             ${F.dirSub('ka-1', F.dirSubItem('欧姆定律', { act: 'dir-item', data: { dir: 'ka', name: '欧姆定律' }, on: false }), { hidden: true })}
           </div>
           <div class="s9-row" style="justify-content: space-between">${F.label('chevron -90°→0° · 320ms')}${more('navmenu')}</div>
-        </div>
-      </div>
-      <div class="s9-panel">${F.panelHead('06 浮层与反馈', 'Dialog · Toast · Tooltip')}
-        <div class="s9-panel-body s9-stack">
+        `, { bodyClassName: 's9-stack', head: F.panelHead('05 导航与目录', '目录项 8 态 · 悬浮入口') })}
+      ${F.panel('', '', `
           ${F.dialog({ title: '确认交卷？', description: '还有 12 题未作答，交卷后不可返回', body: 'Dialog = Header（Title + Description）+ Body + Footer；焦点先给面板，Esc / 遮罩 / 关闭按钮同源收起，背景滚动锁只有一份实现。', confirm: '确认交卷', confirmAct: 'close' })}
           <div class="s9-row" style="gap: 6px">${F.chips(['Modal', 'Confirm', 'Sheet', 'Search'], { act: 'kit-chip', sm: true, active: -1 })}</div>
           ${F.toast('success', 'LOCKED · 14.200 MHz', '2.4s')}
           <div class="s9-row">${F.chip('悬停看气泡', { act: 'sf-tip' })}<span class="s9-sf-tip" data-sf-tip hidden>md-tip-popup</span>${F.btn('触发 Toast', { act: 'sf-toast', variant: 'outline', small: true })}</div>
           <div class="s9-row" style="justify-content: space-between">${F.label('四形态 · 进 180ms / 出 120ms')}${more('kitsurface')}</div>
-        </div>
-      </div>
+        `, { bodyClassName: 's9-stack', head: F.panelHead('06 浮层与反馈', 'Dialog · Toast · Tooltip') })}
     </div>
 
-    <div class="s9-panel" ${S9.attrI(5)}>${F.panelHead('07 图标与统一状态口径', '--ico 20px · 1.8 描边 · 24 网格 · press 120 / state 180 / expand 320')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         <div class="s9-sf-icons" style="grid-template-columns: repeat(6, 1fr)">${icons.map(([n, d]) => F.iconCell(n, d)).join('')}</div>
         <div class="s9-row" style="gap: 14px">${F.ledRow('rx', 'on', 'RX')}${F.ledRow('warn', 'blink', 'WARN')}${F.ledRow('info', 'off', 'OFF')}<span style="flex: 1">${F.progress(23, 24)}</span></div>
         <div class="s9-row" style="justify-content: space-between">${F.label('语义图标统一 20px；LED / 状态点属指示灯，分镜微缩与纹章属示意')}${more('components')}</div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(5)}`, bodyClassName: 's9-stack', head: F.panelHead('07 图标与统一状态口径', '--ico 20px · 1.8 描边 · 24 网格 · press 120 / state 180 / expand 320') })}
 
-    <div class="s9-panel" ${S9.attrI(6)}>
-      ${F.panelHead('08 页面 → 全局组件接入', '由各页面板源码实时扫描 F.* 调用生成')}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['页面设计板', '接入的全局组件（F.*）'], usage.map(u => [u.title, u.kits.join(' · ') || '—']), { density: 'compact' })}
         ${F.table(['组件展示板', '接入的全局组件（F.*）'], kitBoards.filter(id => id !== 'spec' && id !== 'motion' && id !== 'kitall').map(id => [
           S9.pages.find(p => p.id === id).title,
           [...new Set((String(S9.B[id]).match(/F\.[a-zA-Z]+\(/g) || []).map(x => x.slice(2, -1)))].sort().join(' · ') || '—',
         ]), { density: 'compact' })}
         <div class="s9-note">组件展示板与页面板共用同一份 F.* 工厂：Chip / Choice / Switch / Field / Select / Textarea / Picker / Directory / FAB / FileRow / Pager / Table 等控件不再手写原生标签或控件类；题目卡、频谱柱、瀑布图等页面特有内容不计入通用组件。两张表都由板函数源码实时扫描生成，改任何板都会跟着变。186 条路由独立板由 ${F.mono('S9.routePage')} 统一组合 ${F.mono('F.*')}，逐项映射见 s9-console-page-coverage.md §6。</div>
-      </div>
-    </div>
+      `, { attrs: `${S9.attrI(6)}`, bodyClassName: 's9-stack', head: F.panelHead('08 页面 → 全局组件接入', '由各页面板源码实时扫描 F.* 调用生成') })}
 
     ${F.panel('09 统一化契约 / SINGLE SOURCE', '相同操作只留一份实现 · 新增页面照此扩展', `
       ${F.table(['契约项', '唯一来源', '统一规则'], [
         ['交互时长', '--dur-fast / --dur / --dur-slow', '按压 120 / 换态 180 / 展开 320，组件不写裸毫秒'],
-        ['循环与编排', '--dur-ring / --dur-live / --dur-sat / --dur-eme / --dur-moon / --dur-aurora / --dur-enter-* / --dur-stagger-*', '循环只跑合成层 transform 或 stroke-dashoffset；首帧阶梯与错峰只取 token'],
+        ['循环与编排', '--dur-ring / --dur-live / --dur-lab-flow / --dur-lab-echo / --dur-lab-ring / --dur-lab-blink / --dur-aurora / --dur-enter-* / --dur-stagger-*', '循环只跑合成层 transform 或 stroke-dashoffset；首帧阶梯与错峰只取 token'],
         ['JS 计时', 'S9.motion', 'Toast / 扫描 / 计数 / 反馈延时集中登记，逻辑里不写裸毫秒'],
         ['卸载延迟', 'S9.presence + data-state=closed', '退场 120ms 后卸载，关闭态 pointer-events:none，降级立即隐藏'],
         ['层级', '--z-*', '局部层与全局浮层分开命名，新增浮层先取号不写裸数字'],

@@ -224,7 +224,9 @@ const MORE_GROUPS = [
 ];
 const MORE_GROUP_MAP = Object.fromEntries(MORE_GROUPS.map(([key, label, section, board]) => [key, { label, section, board }]));
 const PRIMARY_BOARDS = new Set(NAV_ITEMS.map(([, board]) => board));
-/* 28 张主路径板 + 19 张由 pg_* 提升的页面级板 = 47 张页面级；其余 139 条由路由骨架板承接。 */
+/* 28 张主路径板沿用既有板 ID；其余路由由 routePageSlug(path) 生成 pg_* ID。
+   当前每条路由都已登记在 PROMOTED_PAGE_BOARDS 里（S9.SKELETON_COUNT 为 0）；
+   只有新增且尚未落页面级板的路由，才会按骨架模板渲染并带「· 骨架」后缀。 */
 const ROUTE_BOARD_OVERRIDES = new Map([
   ['/', 'home'], ['/practice', 'practice'], ['/exam', 'exam'], ['/mistakes', 'mistakes'],
   ['/cards', 'review'], ['/progress', 'progress'], ['/map', 'quest'], ['/reference', 'reference'],
@@ -233,14 +235,46 @@ const ROUTE_BOARD_OVERRIDES = new Map([
   ['/dashboard', 'dashboard'], ['/grayline', 'map'], ['/log', 'log'], ['/contest-log', 'aux'],
   ['/nec', 'nec'], ['/smith', 'smith'], ['/voice-qso', 'voiceqso'], ['/morse', 'morse'],
   ['/satellites', 'satpass'], ['/dxcc-map', 'choro'], ['/eme', 'eme'],
-  ['/achievements', 'achievements'], ['/license.html', 'license'], ['/ui-spec', 'uispec'],
+  ['/achievements', 'achievements'], ['/license.html', 'pg_license_html'], ['/ui-spec', 'uispec'],
 ]);
 /* 已提升的页面级板：保留 pg_* ID 与文件，但不再按骨架模板渲染。 */
 const PROMOTED_PAGE_BOARDS = new Set([
   'pg_battle', 'pg_bestiary', 'pg_radio_law', 'pg_q_code', 'pg_rst', 'pg_phonetic',
-  'pg_bandplan', 'pg_gear', 'pg_antennas', 'pg_qsl_designer', 'pg_countdown', 'pg_backup', 'pg_license',
+  'pg_bandplan', 'pg_gear', 'pg_antennas', 'pg_qsl_card', 'pg_qsl_designer', 'pg_qsl_labels', 'pg_countdown', 'pg_notifications', 'pg_backup', 'pg_license', 'pg_license_html',
+  'pg_compliance',
   'pg_bookmarks', 'pg_daily_challenge', 'pg_exam_review', 'pg_mistake_topics', 'pg_weekly', 'pg_report',
+  'pg_stats',
+  'pg_study_calendar', 'pg_exam_schedule', 'pg_listen', 'pg_flashcards', 'pg_cheat_sheet',
+  'pg_confusables', 'pg_prefixes', 'pg_glossary', 'pg_cw_operating', 'pg_exam_comparison',
+  'pg_license_classes', 'pg_analog_modes', 'pg_modern_digital_modes', 'pg_atv', 'pg_modulation',
+  'pg_digital_comms', 'pg_lora', 'pg_dsp', 'pg_dv_network', 'pg_rtty', 'pg_ft8', 'pg_sdr', 'pg_sdr_map',
+  'pg_gnuradio', 'pg_aprs', 'pg_sstv', 'pg_weather_sat', 'pg_packet', 'pg_frequencies', 'pg_coordination',
+  'pg_zone_map', 'pg_propagation', 'pg_beacons', 'pg_special_prop', 'pg_meteor_scatter', 'pg_aurora', 'pg_solar',
+  'pg_muf', 'pg_wspr', 'pg_psk_reporter', 'pg_bands', 'pg_antenna_array', 'pg_polarization', 'pg_feedline',
+  'pg_balun', 'pg_antenna_diy', 'pg_practical_antennas', 'pg_antenna_topics',
+  'pg_antenna_installation', 'pg_antenna_tuning', 'pg_antenna_farm', 'pg_antenna_theory',
+  'pg_antenna_modeling', 'pg_nvis', 'pg_connectors', 'pg_antenna_analyzer', 'pg_vna', 'pg_vna_reader', 'pg_filters',
+  'pg_kiss_tnc',
+  'pg_electronics', 'pg_measurement_lab', 'pg_meters', 'pg_transceiver', 'pg_receiver', 'pg_power', 'pg_power_supply',
+  'pg_amplifier', 'pg_mobile', 'pg_rig_reviews', 'pg_microwave', 'pg_radiogram', 'pg_operating', 'pg_qrp', 'pg_emcomm',
+  'pg_ardf', 'pg_sat_operation', 'pg_china_ham', 'pg_contest', 'pg_contest_calendar', 'pg_cabrillo', 'pg_awards', 'pg_dx', 'pg_iota',
+  'pg_dxpedition', 'pg_most_wanted', 'pg_dx_spots', 'pg_eqsl', 'pg_winlink', 'pg_repeater_build', 'pg_events', 'pg_portable',
+  'pg_logging_software',
+  'pg_callsign', 'pg_grid', 'pg_grid_map', 'pg_repeater', 'pg_safety',
+  'pg_organizations', 'pg_grounding', 'pg_rfi', 'pg_noise', 'pg_beginner', 'pg_learning_path',
+  'pg_history', 'pg_learning_resources', 'pg_swl', 'pg_spectrum_admin', 'pg_regulations',
+  'pg_open_source', 'pg_remote', 'pg_community', 'pg_developers', 'pg_diy_projects',
+  'pg_navtex_decode', 'pg_dominoex_decode', 'pg_mfsk_decode', 'pg_lrpt_decode', 'pg_olivia_decode',
+  'pg_thor_decode', 'pg_wefax_decode', 'pg_sstv_decode', 'pg_rtty_decode', 'pg_psk_decode', 'pg_hell_decode', 'pg_ft8_decode',
+  'pg_apt_decoder', 'pg_wspr_decode', 'pg_signal_id',
+  'pg_rbn',
+  // 最后 4 张补登记：文件早已是页面级板（照片处理 / SOTA·POTA 地图 / 呼号抄收 / 打印版），
+  // 漏登记会让侧栏与板头标题退回「· 骨架」。登记齐后 S9.SKELETON_COUNT 为 0。
+  'pg_photo_processor', 'pg_portable_map', 'pg_callsign_copy', 'pg_print',
 ]);
+/* 产品 PageSignature 与注册表族不一致的少量页面：板头签名按
+   crates/core/src/interaction.rs 的真实签名显示，族名只作版式参考。 */
+const PG_SIG_OVERRIDES = { '/print': 'read', '/callsign-copy': 'index', '/backup': 'board', '/kiss-tnc': 'read', '/grid': 'map', '/callsign': 'index', '/radiogram': 'tools', '/china-ham': 'read', '/operating': 'read', '/qrp': 'read', '/repeater': 'read', '/repeater-build': 'read', '/ardf': 'tools', '/emcomm': 'read', '/winlink': 'read', '/sat-operation': 'read', '/dx': 'read', '/iota': 'read', '/qsl-designer': 'tools', '/qsl-card': 'tools', '/frequencies': 'index', '/bands': 'index', '/bandplan': 'index', '/coordination': 'tools', '/spectrum-admin': 'tools', '/zone-map': 'map', '/propagation': 'read', '/beacons': 'read', '/special-prop': 'read', '/meteor-scatter': 'read', '/aurora': 'read', '/muf': 'read', '/wspr': 'read', '/antenna-array': 'tools', '/antenna-farm': 'tools', '/antenna-tuning': 'tools', '/antenna-modeling': 'tools', '/connectors': 'read', '/meters': 'index', '/transceiver': 'read', '/receiver': 'read', '/rig-reviews': 'read', '/gear': 'read', '/mobile': 'read', '/microwave': 'read', '/most-wanted': 'browse', '/dx-spots': 'board', '/portable': 'read', '/organizations': 'index', '/dominoex-decode': 'lab', '/rtty-decode': 'lab', '/psk-decode': 'lab', '/mfsk-decode': 'lab', '/lrpt-decode': 'lab', '/navtex-decode': 'lab', '/olivia-decode': 'lab', '/thor-decode': 'lab', '/hell-decode': 'lab', '/wefax-decode': 'lab', '/sstv-decode': 'lab', '/ft8-decode': 'lab', '/apt-decoder': 'lab', '/wspr-decode': 'lab', '/signal-id': 'lab', '/notifications': 'board' };
 /* 路径到文件名的唯一转换：一页一文件，新路由无需手改注册表。 */
 const routePageSlug = (path) => {
   const base = path
@@ -252,7 +286,7 @@ const routePageSlug = (path) => {
   return `pg_${base || 'root'}`;
 };
 const routeBoardId = (path) => ROUTE_BOARD_OVERRIDES.get(path) || routePageSlug(path);
-/* 注册表快照补齐 158 个 pg_* 文件；S9.pages = 47 张页面级 + 139 张骨架 + 12 张规格/组件板。 */
+/* 注册表快照补齐 186 条路由的板文件；S9.pages = 页面级板 + 12 张规格/组件板，页面级张数以 S9.PAGE_LEVEL_COUNT 为准。 */
 S9.pages.push(...S9.ROUTES
   .filter(([path]) => !ROUTE_BOARD_OVERRIDES.has(path))
   .map(([path, title, key]) => {
@@ -267,7 +301,7 @@ S9.pages.push(...S9.ROUTES
       group: meta.section,
       title: promoted ? title : `${title} · 骨架`,
       route: path,
-      sig: archetype.sig,
+      sig: PG_SIG_OVERRIDES[path] || archetype.sig,
       note: promoted ? `${kind} / 页面级 · ${path}` : `${kind} / 路由骨架 · ${path}`,
       level: promoted ? 'page' : 'skeleton',
       key,
@@ -345,13 +379,10 @@ const ICON_PATHS = {
   info: 'M12 11v6 M12 7h.01 M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',
   copy: 'M9 9h10v11H9z M5 15V4h10',
   arrowUp: 'M12 20V4 M6 10l6-6 6 6',
+  satellite: 'M13 7 9 3 5 7l4 4 M17 11l4 4-4 4-4-4 M8 12l4 4 6-6-4-4 M16 8l3-3 M9 21a6 6 0 0 0-6-6',
 };
-/* 首页发射塔主视觉：整套复刻 modern UI 的 kit_modern/home/hero.rs 场景，
-   md-* 变量映射到 s9-* token；渐变 id 带序号，避免打印栈 30 页副本同 id。
-   底盘三层（外圈 / 虚线内圈 / 竖轴）与场景共用 SVG 坐标，以场景中心 (210,170) 为同心点，
-   r=150 完整落在 0 0 420 360 画布内；不再用 CSS div 画圈，避免缩放脱节与溢出到 header。
-   simple 模式保留简笔塔给窄屏预览板使用。 */
-let towerSeq = 0;
+/* 首页传播模拟：渐变 id 带序号，主视界与打印栈副本各占一份，固定 id 会互相覆盖。 */
+let labSeq = 0;
 /* Toast 退场同样走 presence：停留结束先播动画，播完再卸载；卸载延迟不另写一份 */
 const dismissToast = (el) => {
   if (el.dataset.state === 'closed') return;

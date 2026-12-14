@@ -44,7 +44,7 @@ S9.B.pg_report = () => {
       <p class="s9-report-lead">累计作答 <b class="s9-mono">${answered}</b> 题，正确率 <b class="s9-mono">${accuracy}%</b>，连续打卡 <b class="s9-mono">${streak}</b> 天；通联记录 <b class="s9-mono">${qsos}</b> 条，DXCC 实体 <b class="s9-mono">${dxcc}</b> 个。</p>
     </div>
 
-    <div class="s9-panel s9-report-study" ${S9.attrI(2)}>
+    ${F.panel('', '', `
       <div class="s9-panel-head">
         <span class="s9-panel-title">01 / 学习读数 / STUDY READINGS</span>
         <span class="s9-panel-meta s9-label">累计口径 · 不受通联口径影响</span>
@@ -72,11 +72,11 @@ S9.B.pg_report = () => {
       <div class="s9-report-study-note">
         ${F.note('累计口径；正确率 = 答对 ÷ 作答；连续打卡来自每日一题打卡，不是有作答的天数；当前错题 / 收藏 / 成就为当前累计。')}
       </div>
-    </div>
+    `, { className: 's9-report-study', rawBody: true, attrs: `${S9.attrI(2)}` })}
 
     <div class="s9-cols s9-report-lower" style="--cols: minmax(0, 7fr) minmax(0, 5fr)">
       <div class="s9-report-col" ${S9.attrI(3)}>
-        <div class="s9-panel s9-report-log s9-has-pop">
+        ${F.panel('', '', `
           <div class="s9-panel-head">
             <span class="s9-panel-title">02 / 通联统计 / LOGBOOK</span>
             <div class="s9-report-scope">
@@ -98,11 +98,11 @@ S9.B.pg_report = () => {
               ${F.note('学习读数不受口径影响；通联两项与日志页 / 统计页 / DXCC 地图共用同一口径。')}
             </div>
           </div>
-        </div>
+        `, { className: 's9-report-log s9-has-pop', rawBody: true })}
       </div>
 
       <div class="s9-report-col" ${S9.attrI(4)}>
-        <div class="s9-panel s9-report-issue">
+        ${F.panel('', '', `
           <div class="s9-panel-head">
             <span class="s9-panel-title">03 / 签发 / ISSUE</span>
             <span class="s9-panel-meta s9-label">PNG · 本地生成</span>
@@ -119,7 +119,7 @@ S9.B.pg_report = () => {
               ${F.note('报告基于本地数据生成，仅保存在浏览器中，不上传任何信息。')}
             </div>
           </div>
-        </div>
+        `, { className: 's9-report-issue', rawBody: true })}
       </div>
     </div>
 
@@ -147,9 +147,7 @@ S9.B.pg_report = () => {
       ${F.note('以上为状态示意，不是业务读数；三种空态分别对应正确率 / 通联 / 导出。')}
     `, { attrs: S9.attrI(5) })}
 
-    <div class="s9-panel s9-report-contract" ${S9.attrI(6)}>
-      ${F.panelHead('数据契约 / DATA CONTRACT', contract.availability)}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['模块', '读数 / 能力', '工程来源'], [
           ['学习读数', '累计作答 / 正确率 / 连续打卡', 'study-stats · daily-checkin'],
           ['存量读数', '当前错题 / 收藏 / 成就', 'mistake-book · bookmarks · achievements-unlocked'],
@@ -157,8 +155,7 @@ S9.B.pg_report = () => {
           ['签发', '600×800 PNG', 'render_report_card · 本地 canvas'],
         ], { density: 'compact' })}
         ${F.note('示意样本 · 非业务读数；产品页仍为旧版，本板只表达版式与状态。')}
-      </div>
-    </div>
+      `, { className: 's9-report-contract', attrs: `${S9.attrI(6)}`, bodyClassName: 's9-stack', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}
 
     <div class="s9-report-foot">
       ${F.note('数据来自本地学习记录（练习 / 考试 / 错题 / 收藏 / 日志），仅保存在浏览器中。')}
