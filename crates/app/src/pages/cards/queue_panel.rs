@@ -1,7 +1,7 @@
 //! 滤波与队列分布面板：只保留 S5 以下的开关 + 队列 S 级分布 + 两盏状态灯
 //! （设计板 `review.js` 右栏第二块）。
 //!
-//! 设计板的中间是一块示波屏；按 `docs/design/s9-console-kit-mapping.md`（`F.scope` ✕）
+//! 设计板的中间是一块示波屏；按 `docs/design/modern/s9-console-kit-mapping.md`（`F.scope` ✕）
 //! 演示画布不落地，这里改画**真实读数**：本轮队列里每张卡的 S 级分布（新卡记 S0），
 //! 柱顶是张数、柱下是 0–9 格，复用 `.md-dist-bars` 的迷你柱语言。
 

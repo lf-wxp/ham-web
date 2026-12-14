@@ -1,8 +1,8 @@
 /* ============================================================
    易错知识点 /mistake-topics（现代风 · 归因图谱）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_mistake_topics.js` 与
-   `docs/design/s9/style/page-specific.css` 的「易错知识点」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_mistake_topics.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「易错知识点」段。
 
    版式：页头 → 一块图谱面板（总览读数 → 热度图例 → 域块）。
    域块之间只用 1px 分隔线；知识点格是通用件 `md-heat-tile`（见 `18-heat.css`）。

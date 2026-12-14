@@ -1,8 +1,8 @@
 /* ============================================================
    每日挑战 /daily-challenge（现代风）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_daily_challenge.js` 与
-   `docs/design/s9/style/page-specific.css` 的「每日挑战」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_daily_challenge.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「每日挑战」段。
 
    只放页面专属样式：`md-daily-*` 的 8/4 双栏、今日简报的两个大数字、
    战绩读数行、吸顶会话条与 10 格进度、答题卡方格、结算分数、复盘头条，

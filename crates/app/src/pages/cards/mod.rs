@@ -1,7 +1,7 @@
 //! 知识卡片：Q 简语、通联缩语、字母解释法、莫尔斯电码与术语的间隔复习。
 //!
 //! 数据与调度在 `ham_web_core::card_review`；本模块只做视图与本地存储。
-//! 现代风按设计板 `docs/design/s9/src/pages/review.js` 落地（翻卡面板 + 掌握度 S 表 +
+//! 现代风按设计板 `docs/design/modern/s9/src/pages/review.js` 落地（翻卡面板 + 掌握度 S 表 +
 //! 滤波与队列），像素风沿用旧版单列布局。
 
 mod cards_page;

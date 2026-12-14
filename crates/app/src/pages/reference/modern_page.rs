@@ -1,4 +1,4 @@
-//! 考试速查（现代风）：按设计板 `docs/design/s9/src/pages/reference.js` 落地。
+//! 考试速查（现代风）：按设计板 `docs/design/modern/s9/src/pages/reference.js` 落地。
 //!
 //! 版式：页头 → 分组胶囊 → 七块面板的瀑布流 → 底部通栏的「依据与核对」。
 //! 分组胶囊是一次就地筛选：选一个主题只留对应面板，不选＝全部

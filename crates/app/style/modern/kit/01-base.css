@@ -1119,7 +1119,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 /* ============================================================
    首页（Modern · S9 landing）
    ------------------------------------------------------------
-   版式对齐 `docs/design/s9/src/pages/home.js`：首屏主张 → 备考信号 / 知识频谱 →
+   版式对齐 `docs/design/modern/s9/src/pages/home.js`：首屏主张 → 备考信号 / 知识频谱 →
    今日开台 / 学习记录 → 实时传播 → 快速入口 → 收尾。设计稿的取值（46px 标题、
    14px 面板内距、10px bento 间距、28 列瀑布）在这里换算成 `--md-*` token。
    页面骨架不写章节编号：首页的块是「仪器面板」，不是编号章节。
@@ -2170,7 +2170,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* 设计稿在手机上保留 130px 的主视觉（`docs/design/s9` 的窄屏板）。
+/* 设计稿在手机上保留 130px 的主视觉（`docs/design/modern/s9` 的窄屏板）。
    `08-motion.css` 的「窄屏隐藏插画」写在层外，层内规则压不住，这里同样写在层外，
    靠双类名提权，只影响首页这一块。 */
 @media (width < 640px) {

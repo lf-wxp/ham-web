@@ -15,7 +15,7 @@
    ============================================================ */
 
 /* 白天模式（浅色）：冷灰仪器面，同一批色相的低饱和版本。
-   取值与 `docs/design/s9/style/tokens.css` 的 `html[data-theme='light']` 同源：
+   取值与 `docs/design/modern/s9/style/tokens.css` 的 `html[data-theme='light']` 同源：
    页面底 → 卡面 → 内凹层按明度递进，统一带极淡蓝彩，不用暖白，也不铺纯白。 */
 html[data-ui-style="modern"] {
   --md-bg: #e8ecf3;

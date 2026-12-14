@@ -1,6 +1,6 @@
 //! 练习仪器面板的「调谐」台：设计板 `F.knob` + `F.slider` 的器械外形 + 题序的真实数据。
 //!
-//! 外形、刻度、指针、RX 芯与滑块结构照 `docs/design/s9/src/fragments/data-display/{knob,slider}.js`
+//! 外形、刻度、指针、RX 芯与滑块结构照 `docs/design/modern/s9/src/fragments/data-display/{knob,slider}.js`
 //! 复刻；调谐量接的是练习里真正可调的量 —— **题序**：旋钮与滑块都指向当前题，
 //! 拖动 / 滚轮 / ←→ 即跳题。滑块用共享 `ui::Slider`
 //! （现代风渲染即设计板 `s9-slider`：均分刻度 + 橙填充 + 六角滑块 + 数值气泡）。

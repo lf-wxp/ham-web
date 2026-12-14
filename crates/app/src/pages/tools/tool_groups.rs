@@ -1,4 +1,4 @@
-//! 工具索引的五个功能分组（设计板 `docs/design/s9/src/pages/tools.js` 的「工具索引」）。
+//! 工具索引的五个功能分组（设计板 `docs/design/modern/s9/src/pages/tools.js` 的「工具索引」）。
 //!
 //! `TOOL_NAV` 是 66 行扁平清单，设计上按功能折成五组；这里只登记「哪个工具属于哪一组」，
 //! 组名 / 说明 / 数量都从这份登记与 `TOOL_NAV` 现算，页面不写死读数。

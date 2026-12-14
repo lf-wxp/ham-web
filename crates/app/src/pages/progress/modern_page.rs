@@ -1,4 +1,4 @@
-//! 学习统计（现代风）：按设计板 `docs/design/s9/src/pages/progress.js` 落地。
+//! 学习统计（现代风）：按设计板 `docs/design/modern/s9/src/pages/progress.js` 落地。
 //!
 //! 版式：8 张读数卡 → 7fr/5fr 双栏（值机记录 / 7 日柱 / 学习计划 + 备考信号 / 薄弱
 //! TOP3 / 模拟考记录）→ DXCC / 覆盖率双栏 → 薄弱知识点 → 备考趋势 → 成就墙。

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { AXE_DISABLED_RULES, bankQuestion, bankQuestions, expect, mistakeRecord, test } from "./fixtures";
 
 /**
- * 干扰图鉴（现代风）：按 `docs/design/s9/src/pages/pg_bestiary.js` 落地后的版式与行为。
+ * 干扰图鉴（现代风）：按 `docs/design/modern/s9/src/pages/pg_bestiary.js` 落地后的版式与行为。
  *
  * 种子全部来自题库第一页的真题（题号 / 分类码 / 题干都真实），只把错题状态改成本用例需要的值：
  * - 到期项 `due_ms` 在现在之前，等待项在一天以后；

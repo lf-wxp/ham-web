@@ -1,6 +1,6 @@
 //! 通联路线（现代风）· 关卡状态面板：路线进度条 + 三格读数。
 //!
-//! 设计板 `docs/design/s9/src/pages/quest.js` 的右栏第一块。进度条复用 `ui::Progress`
+//! 设计板 `docs/design/modern/s9/src/pages/quest.js` 的右栏第一块。进度条复用 `ui::Progress`
 //! （现代风就是设计板的 40 格仪表条），三格读数用 [`ModernDataReadout`]。
 
 use ham_web_core::rpg::RouteSummary;

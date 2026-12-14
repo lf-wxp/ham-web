@@ -1,4 +1,4 @@
-//! 通联日志（现代风）：按设计板 `docs/design/s9/src/pages/log.js` 的顺序落地。
+//! 通联日志（现代风）：按设计板 `docs/design/modern/s9/src/pages/log.js` 的顺序落地。
 //!
 //! 页头右侧是「导出 ADIF / 导出 CSV」两个动作，页头下方是工具条（打印标签 / 导入 /
 //! 同步 QSL / 批量标记 LoTW）；首屏以下是录入表单与派生统计，全部包在 `Deferred` 里，

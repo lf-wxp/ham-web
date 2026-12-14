@@ -131,7 +131,7 @@ impl ToolTier {
 
 /// 66 个 `/tools` 小节的档位；与 [`TOOL_NAV`] 逐 id 对应，单测保证不重不漏。
 ///
-/// 判定顺序 C2 → C1 → B → A，见 `docs/design/s9-console-data-todo.md` L6。
+/// 判定顺序 C2 → C1 → B → A，见 `docs/design/modern/s9-console-data-todo.md` L6。
 /// `/tools` 里没有 C2；C2 只列独立工作台路由。
 pub(super) const TOOL_TIERS: &[(&str, ToolTier)] = &[
   ("freq-wavelength", ToolTier::A),

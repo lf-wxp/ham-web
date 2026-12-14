@@ -70,7 +70,7 @@ export default defineConfig({
           // cwd 已指向仓库根：`--directory .` 直接托管仓库根，设计板在 /docs/design/ 下。
           command: `python3 -m http.server ${designPort} --directory .`,
           cwd: "..",
-          url: `http://127.0.0.1:${designPort}/docs/design/s9-console-design.html`,
+          url: `http://127.0.0.1:${designPort}/docs/design/modern/s9-console-design.html`,
           reuseExistingServer: !process.env.CI,
           timeout: 30_000,
         },

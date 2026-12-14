@@ -1,8 +1,8 @@
 /* ============================================================
    干扰图鉴 /bestiary（现代风）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_bestiary.js` 与
-   `docs/design/s9/style/page-specific.css` 的「干扰图鉴」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_bestiary.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「干扰图鉴」段。
 
    这里有两类样式：
    - **通用组件**：频谱纹章（`kit_modern::ModernSpectrumSigil`）、

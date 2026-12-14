@@ -1,7 +1,7 @@
 //! 学习周报（`/weekly`）的读数派生：近 7 天滚动窗口、近 14 天趋势与连续打卡。
 //!
 //! 只做算术，不读存储、不依赖浏览器：页面把 [`DailyLog`] 交给 [`WeeklyReport::build`]，
-//! 两套皮肤共用同一份结果。口径（见 `docs/design/s9-weekly-page-redesign.md` §4.10）：
+//! 两套皮肤共用同一份结果。口径（见 `docs/design/modern/s9-weekly-page-redesign.md` §4.10）：
 //!
 //! - `week` 是**最近 7 天（含今天）的滚动窗口**，不是自然周；
 //! - 趋势固定 14 天（含今天），缺日补零；

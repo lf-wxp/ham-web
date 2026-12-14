@@ -1,6 +1,6 @@
 //! 通联路线（现代风）· 路线提示面板：当前停在哪一站、通关判定与题库站点数。
 //!
-//! 设计板 `docs/design/s9/src/pages/quest.js` 的右栏第二块。站名在闭包里现取
+//! 设计板 `docs/design/modern/s9/src/pages/quest.js` 的右栏第二块。站名在闭包里现取
 //! （`station_name`）：切语言后整段提示跟着变；与关卡带用同一个短名。
 
 use ham_web_core::rpg::Stage;

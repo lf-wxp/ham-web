@@ -1,6 +1,6 @@
 //! 通联路线（现代风）· 信号格规则面板：1–3 格怎么记录。
 //!
-//! 设计板 `docs/design/s9/src/pages/quest.js` 的左栏第二块。四行规则表 + 一条说明；
+//! 设计板 `docs/design/modern/s9/src/pages/quest.js` 的左栏第二块。四行规则表 + 一条说明；
 //! 表里的信号格用 [`ModernSignalBars`]，与关卡带上的读数同一个零件。
 
 use leptos::prelude::*;

@@ -1,8 +1,8 @@
 /* ============================================================
    学习报告 /report（现代风 · LEARNING DOSSIER）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_report.js` 与
-   `docs/design/s9/style/page-specific.css` 的「学习报告」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_report.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「学习报告」段。
 
    版式：页头 → 封面导语 → 01 学习读数（3 主 + 3 次）→ 7/5 双栏
    （02 通联统计 / 03 签发）。01 内部只用 1px 分隔线，不再给每格描边；

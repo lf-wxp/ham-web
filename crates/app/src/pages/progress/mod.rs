@@ -1,6 +1,6 @@
 //! 学习统计：练习 / 考试 / 错题 / 收藏 / 日志 / 打卡 / DXCC 的统计总览。
 //!
-//! 页面入口只做风格派发：现代风按设计板 `docs/design/s9/src/pages/progress.js` 落地
+//! 页面入口只做风格派发：现代风按设计板 `docs/design/modern/s9/src/pages/progress.js` 落地
 //! （`modern_page.rs`），像素风保留原单列布局（`pixel_page.rs`）。两套 DOM 不共享结构，
 //! 数据口径共享 `crates/core` 的派生函数。
 

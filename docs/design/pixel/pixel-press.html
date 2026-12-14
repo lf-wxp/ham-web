@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL PRESS · 设计版</title>
+<link rel="stylesheet" href="press/press.css">
+</head>
+<body data-rail="closed" data-view="desktop">
+<div class="pr-shell">
+    <header class="pr-top">
+      <button id="menu" class="pr-menu" type="button" aria-label="打开页面目录">页面</button>
+      <div class="pr-brand">
+        <span class="pr-mark" aria-hidden="true">P</span>
+        <span class="pr-brand-name">PIXEL PRESS</span>
+        <span class="pr-brand-sub">DESIGN BOARD</span>
+      </div>
+      <div class="pr-crumb">
+        <span id="group" class="pr-crumb-group">备考闭环</span>
+        <span class="pr-slash">/</span>
+        <b id="title">首页</b>
+        <code id="path">/</code>
+        <span id="sig" class="pr-sig">landing</span>
+      </div>
+      <div class="pr-top-end">
+        <div class="pr-extras">
+          <button id="grid" class="pr-tool" type="button" data-on="1" title="显示 / 隐藏 8px 网格纸">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+            GRID
+          </button>
+          <button id="reduce" class="pr-tool" type="button" title="动效降级：停止逐帧动画">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+            REDUCE
+          </button>
+          <button id="palette-open" class="pr-tool" type="button" title="页面调谐台（⌘K）">⌘K</button>
+          <button id="drawer-open" class="pr-tool" type="button" title="显示设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>
+            设置
+          </button>
+          <button id="print" class="pr-tool" type="button" title="打印当前页面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 8V4h10v4M7 18H5v-7h14v7h-2M7 14h10v6H7z"/></svg>
+            PRINT
+          </button>
+        </div>
+        <button id="view" class="pr-tool" type="button" aria-pressed="false" title="切换 390px 移动视口">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 3h10v18H7zM10 18h4"/></svg>
+          MOBILE
+        </button>
+        <button id="theme" class="pr-tool" type="button">DARK</button>
+        <div class="pr-skin" role="group" aria-label="设计版">
+          <button class="pr-tool" type="button" data-skin="s9">S9</button>
+          <button class="pr-tool" type="button" data-skin="pixel" aria-pressed="true">PIXEL</button>
+        </div>
+      </div>
+    </header>
+  <aside class="pr-rail" id="rail">
+    <div class="pr-rail-head">
+      <button id="close" class="pr-close" type="button">关闭</button>
+      <label class="pr-search">
+        <span class="pp-sr">搜索页面</span>
+        <input id="q" type="search" placeholder="搜索页面 / 路由">
+      </label>
+    </div>
+    <nav class="pr-nav" id="nav" aria-label="页面目录"></nav>
+    <div class="pr-rail-foot"><span id="count">186 PAGES</span><span>V1</span></div>
+  </aside>
+  <div class="pr-main">
+    <main id="board" class="pp-wrap"></main>
+  </div>
+  <div id="scrim" class="pr-scrim"></div>
+</div>
+
+<div class="pr-overlay" id="palette" hidden>
+  <div class="pr-dialog" role="dialog" aria-modal="true" aria-label="页面调谐台">
+    <div class="pr-dialog-head">
+      <span class="pp-label">PAGE PALETTE · ⌘K</span>
+      <button class="pr-tool" type="button" data-close="palette">关闭</button>
+    </div>
+    <input id="palette-q" class="pr-palette-input" type="search" placeholder="搜索页面 / 路由 / 分组" aria-label="搜索页面">
+    <div id="palette-results" class="pr-palette-results"></div>
+  </div>
+</div>
+
+<div class="pr-overlay" id="settings" hidden>
+  <div class="pr-dialog" role="dialog" aria-modal="true" aria-label="显示设置">
+    <div class="pr-dialog-head">
+      <span class="pp-label">DISPLAY · 显示设置</span>
+      <button class="pr-tool" type="button" data-close="settings">关闭</button>
+    </div>
+    <div class="pr-drawer-row"><span>8px 网格纸</span><button id="set-grid" class="pr-tool" type="button" aria-pressed="true">ON</button></div>
+    <div class="pr-drawer-row"><span>逐帧动效</span><button id="set-reduce" class="pr-tool" type="button" aria-pressed="false">ON</button></div>
+    <div class="pr-drawer-row"><span>主题</span><button id="set-theme" class="pr-tool" type="button">DARK</button></div>
+    <div class="pr-drawer-row"><span>移动视口</span><button id="set-view" class="pr-tool" type="button" aria-pressed="false">DESKTOP</button></div>
+  </div>
+</div>
+
+<script src="press/manifest.js"></script>
+<script src="press/shell.js"></script>
+<script src="press/lab.js"></script>
+<script src="press/app.js"></script>
+</body>
+</html>

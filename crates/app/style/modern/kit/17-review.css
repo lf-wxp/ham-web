@@ -1,8 +1,8 @@
 /* ============================================================
    考后复盘 /exam-review（现代风）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_exam_review.js` 与
-   `docs/design/s9/style/page-specific.css` 的「考后复盘」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_exam_review.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「考后复盘」段。
    版式：页头 → 成绩判读（正确率 + 三格读数 + 全卷判读带）→
    分类诊断（桌面左 4 栏；<1024 收进成绩面板的 Chip 行）/ 逐题判读（右 8 栏）。
    逐题是一个面板 + 行分隔线：答对行内联选项、答错 / 未答选项两列对照；

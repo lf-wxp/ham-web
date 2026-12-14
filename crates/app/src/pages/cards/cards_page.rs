@@ -1,6 +1,6 @@
 //! 知识卡片页：页头 + 卡组胶囊 + 翻卡 / 评级 / 掌握度 / 队列。
 //!
-//! 现代风按设计板 `docs/design/s9/src/pages/review.js` 的两栏布局落地；
+//! 现代风按设计板 `docs/design/modern/s9/src/pages/review.js` 的两栏布局落地；
 //! 像素风保留旧版单列布局。
 
 use ham_web_core::card_review::{Deck, DeckReading, Grade};

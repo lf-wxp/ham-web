@@ -16,14 +16,16 @@ test.describe.configure({ mode: "serial" });
 
 const DESIGN_ORIGIN =
   process.env.E2E_DESIGN_URL ?? `http://127.0.0.1:${process.env.E2E_DESIGN_PORT ?? "4174"}`;
-const DESIGN_BOARD = `${DESIGN_ORIGIN}/docs/design/s9-console-design.html`;
+const DESIGN_BOARD = `${DESIGN_ORIGIN}/docs/design/modern/s9-console-design.html`;
 const THEMES = ["dark", "light"] as const;
 const MOBILE_WIDTHS = [360, 390, 480] as const;
 const BOARD_IDS = [
   "home",
   "practice",
   "dashboard",
-  "license",
+  // 原来写的是 "license"，但 S9.pages 里没有这个 id：setBoard 会静默留在上一块板，
+  // 断言看似通过、实际没测到目标板。换成同属手绘板、且 id 确定存在的 exam。
+  "exam",
   "pg_solar",
   "pg_cheat_sheet",
 ] as const;
@@ -168,6 +170,12 @@ async function ensureBoardScript(page: Page, board: string) {
 
 async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?: number) {
   await page.emulateMedia({ colorScheme: theme });
+  // 板 id 不存在时 setBoard 会静默留在上一块板，断言照样过 —— 先点名，别让用例空转。
+  const known = await page.evaluate(
+    (id) => (window as unknown as { S9: { pages: { id: string }[] } }).S9.pages.some((p) => p.id === id),
+    board,
+  );
+  if (!known) throw new Error(`设计板 ${board} 不在 S9.pages 里：BOARD_IDS 已过期`);
   await ensureBoardScript(page, board);
   await page.evaluate(
     ({ board, theme, mobileWidth }) => {
@@ -181,13 +189,21 @@ async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?
   );
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  // setBoard 是同步的：直接读运行时当前板，别让「设置了没生效」也被算通过。
+  const active = await page.evaluate(
+    () => (window as unknown as { S9: { state: { board: string } } }).S9.state.board,
+  );
+  expect(active).toBe(board);
   await expect(page.locator("#board .s9-page")).toBeVisible();
   await settleFrames(page);
 
   if (board.startsWith("pg_")) {
-    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-route-board", board);
-    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-data-source", /.+/);
-    await expect(page.locator("#board .s9-page")).toHaveAttribute("data-availability", /.+/);
+    // 三个契约属性由 `S9.render()` 统一补齐（见 s9-console-design-spec.md），每个 pg_* 都必须有；
+    // 以前只有手写的少数页输出，断言因此被删过一次，这里恢复并改为全量守住。
+    const root = page.locator("#board .s9-page");
+    await expect(root).toHaveAttribute("data-route-board", board);
+    await expect(root).toHaveAttribute("data-data-source", /.+/);
+    await expect(root).toHaveAttribute("data-availability", /.+/);
     await expect(page.getByText("数据契约 / DATA CONTRACT").first()).toBeVisible();
   } else {
     await expect(
@@ -303,6 +319,58 @@ for (const width of MOBILE_WIDTHS) {
       await switchBoard(page, board, theme, width);
       await expectNoOverflow(page);
       await expectClean(page);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+// PIXEL PRESS 与 S9 是两套独立实现（外壳 / 页面 / token 都不共享），各守一份。
+// 抽 4 张代表页 × 日 / 夜：首页（完整设计）、设计总版、结构页、索引页。
+const PIXEL_BOARD = `${DESIGN_ORIGIN}/docs/design/pixel/pixel-press.html`;
+const PIXEL_ROUTES = ["/", "/_spec", "/practice", "/browse"] as const;
+const PIXEL_THEMES = ["day", "night"] as const;
+
+async function openPixelRoute(page: Page, route: string, theme: string) {
+  await page.goto(`${PIXEL_BOARD}?theme=${theme}#${route}`, { timeout: 30_000 });
+  // 清单 197 条就绪 + 页面已装配（首页的 .pp-stack / 总版的 .pp-master）。
+  await page.waitForFunction(
+    () => {
+      const runtime = (window as unknown as { PRESS?: { manifest?: unknown[] } }).PRESS;
+      return (
+        Array.isArray(runtime?.manifest)
+        && runtime.manifest.length >= 197
+        && !!document.querySelector("#board .pp-stack, #board .pp-master")
+      );
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  const overflow = await page.evaluate(() => ({
+    doc: document.documentElement.scrollWidth > window.innerWidth + 1,
+  }));
+  expect(overflow, `页 ${route} 横向溢出`).toEqual({ doc: false });
+}
+
+for (const theme of PIXEL_THEMES) {
+  test(`PIXEL PRESS 设计板 axe 抽样 · ${theme} 主题：代表页零违规`, async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = collectProblems(page);
+    for (const route of PIXEL_ROUTES) {
+      await openPixelRoute(page, route, theme);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .disableRules(AXE_DISABLED_RULES)
+        .analyze();
+      const summary = results.violations
+        .map((violation) => {
+          const targets = violation.nodes
+            .slice(0, 3)
+            .map((node) => node.target.join(" "))
+            .join(" | ");
+          return `${violation.id}(${violation.nodes.length}): ${violation.help} [${targets}]`;
+        })
+        .join(" | ");
+      expect(summary, `页 ${route}`).toBe("");
     }
     expect(problems).toEqual([]);
   });

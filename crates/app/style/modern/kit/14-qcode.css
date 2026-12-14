@@ -1,8 +1,8 @@
 /* ============================================================
    简语速查 /q-code（现代风）与紧凑练习面板
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/src/pages/pg_q_code.js` 与
-   `docs/design/s9/style/page-specific.css` 的「简语速查」段。
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_q_code.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「简语速查」段。
 
    两类样式：
    - **通用组件**：紧凑练习面板（`kit_modern::ModernDrillPanel`）、题面屏

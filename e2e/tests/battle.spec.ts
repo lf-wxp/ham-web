@@ -8,7 +8,7 @@ import {
 } from "./fixtures";
 
 /**
- * 抗干扰（现代风）：按 `docs/design/s9/src/pages/pg_battle.js` 落地的 7/5 版式。
+ * 抗干扰（现代风）：按 `docs/design/modern/s9/src/pages/pg_battle.js` 落地的 7/5 版式。
  *
  * 种子只用一道真题构造复仇队（单题一回合就能分出胜负），闯关用第一关的**真实**题目；
  * 读数（回合 / 连对 / 信号格）全部由本局作答派生，测试里逐个核对。

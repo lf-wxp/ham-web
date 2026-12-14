@@ -1,12 +1,12 @@
 //! S 表（信号强度表）读数：半圆刻度 + 指针 + 合格线。
 //!
 //! 与像素风的 `components/radio/signal_meter.rs` 是两份实现：那边画的是 13 格点阵，
-//! 这边是现代风的模拟表盘（`docs/design/s9` 首页 `F.meter` 的落地）。
+//! 这边是现代风的模拟表盘（`docs/design/modern/s9` 首页 `F.meter` 的落地）。
 //! 数据口径仍只有一份：`ham_web_core::rig_panel` 的 `s_units` / `s_reading`。
 //!
 //! 指针与刻度共用一套角度：11 根刻度把半圆（左水平 → 右水平）等分，S1–S11 各占一根，
 //! 指针就落在对应刻度上，S9 正好指向橙色合格弧的起点。**这里刻意与设计板
-//! （`docs/design/s9/src/fragments/data-display/meter.js`）不同**：设计板的指针每格只转 9.6°、
+//! （`docs/design/modern/s9/src/fragments/data-display/meter.js`）不同**：设计板的指针每格只转 9.6°、
 //! S9 停在正上方，永远够不到右侧的合格弧，指针与刻度 / 合格线是两套互不相干的角度。
 
 use ham_web_core::rig_panel::s_reading;

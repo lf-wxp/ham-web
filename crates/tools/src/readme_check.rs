@@ -9,7 +9,7 @@
 //! - `Makefile.toml` 里每个 `build*-worker` 任务都在 README 出现过（任务清单不漏项）；
 //! - README 里「共 N 个路径」等于 `crates/core/src/registry.rs` 的注册路径数；
 //! - README 里「N 项计算器」等于 `tools_page.rs` 里 `TOOL_NAV` 的条目数；
-//! - 设计板快照 `docs/design/s9/src/pages/tools_data.js` 的工位 id 与 `TOOL_NAV` 逐个对上；
+//! - 设计板快照 `docs/design/modern/s9/src/pages/tools_data.js` 的工位 id 与 `TOOL_NAV` 逐个对上；
 //! - `docs/**/*.md`（递归）每个文件都在 `docs/README.md` 里有一行链接（文档不孤儿；`docs/README.md`
 //!   是**唯一索引**，README 与 `AGENTS.md` 只指向它，不各自再维护一份）；
 //! - README 与 `AGENTS.md` 都链接了 `docs/README.md`（入口不断）；
@@ -236,9 +236,9 @@ fn check_tool_count(readme: &str, root: &Path, failures: &mut Vec<String>) -> Re
 fn check_tools_snapshot(root: &Path, failures: &mut Vec<String>) -> Result<()> {
   let page = std::fs::read_to_string(root.join("crates/app/src/pages/tools/tools_page.rs"))
     .context("failed to read tools_page.rs")?;
-  let snapshot_path = root.join("docs/design/s9/src/pages/tools_data.js");
+  let snapshot_path = root.join("docs/design/modern/s9/src/pages/tools_data.js");
   let Ok(snapshot) = std::fs::read_to_string(&snapshot_path) else {
-    failures.push("找不到 docs/design/s9/src/pages/tools_data.js，工位快照无从对账".into());
+    failures.push("找不到 docs/design/modern/s9/src/pages/tools_data.js，工位快照无从对账".into());
     return Ok(());
   };
   let Some(start) = page.find("const TOOL_NAV") else {

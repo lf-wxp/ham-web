@@ -1,7 +1,7 @@
 //! 考试速查：操作证权限、分区号、RST 信号报告、发射类别标识、
 //! 50Ω 电平换算、功率与 dBm 对照、单位前缀、通联英语短句。
 //!
-//! 页面入口只做风格派发：现代风按设计板 `docs/design/s9/src/pages/reference.js` 落地
+//! 页面入口只做风格派发：现代风按设计板 `docs/design/modern/s9/src/pages/reference.js` 落地
 //! （`modern_page.rs` 与各面板组件），像素风保留原单列布局（`pixel_page.rs`）。
 //! 两套 DOM 不共享结构，数据口径共享 `crates/core` 的 `reference` 常量。
 

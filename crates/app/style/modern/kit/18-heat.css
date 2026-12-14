@@ -1,7 +1,7 @@
 /* ============================================================
    热力格与热度图例（`ModernHeatCell` / `ModernHeatLegend`）
    ------------------------------------------------------------
-   来源：设计板 `docs/design/s9/style/page-specific.css` 的 `s9-atlas-*`
+   来源：设计板 `docs/design/modern/s9/style/page-specific.css` 的 `s9-atlas-*`
    「知识点格 + 热度图例」段（`s9-atlas-cell` / `s9-atlas-rail` / `s9-atlas-swatch`）。
 
    这一层是**通用件**：底色浓度 `--heat` 与左轨高度 `--rail` 由组件按核心的
