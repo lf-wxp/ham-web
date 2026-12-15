@@ -594,7 +594,7 @@ test.describe("触屏触控目标", () => {
             if (parseFloat(after.width) >= 44 && parseFloat(after.height) >= 44) continue;
           }
           if (r.width >= 44 && r.height >= 44) continue;
-          // 首页首行的 BAND 控件刻意保持 30px，命中区由伪元素补到 44：
+          // 首页 BAND 行的控件刻意保持 30px，命中区由伪元素补到 44：
           // 专门的用例「首页 BAND 行的命中区」用 `elementFromPoint` 验。
           if (el.closest(".md-home-picker")) continue;
           const cls = (el.className || "").toString();
@@ -685,7 +685,7 @@ test.describe("触屏触控目标", () => {
     });
   }
 
-  // 首页首行的 BAND 控件（类别键 / 版本下拉 / 刷新）与「BAND」标签同排，可见高度刻意是 30：
+  // 首页 BAND 行（类别键 / 版本下拉 / 刷新）可见高度保持紧凑（30）：
   // 抬到 44 会把一行小标签撑成一排表单。命中区靠 `::after` 上下各补 7px 撑到 44，
   // 伪元素量不到 rect，所以用 `elementFromPoint` 在控件上 / 下沿外 6px 取点，命中的必须是控件自己。
   test("首页 BAND 行的命中区：可见高度保持紧凑，上下沿外 6px 仍点得到它", async ({ page }) => {
@@ -807,9 +807,9 @@ test.describe("触屏触控目标", () => {
         }
 
         await page.goto("/stats");
-        await expect(page.locator("footer .md-nav-link").first()).toBeVisible();
+        await expect(page.locator("footer .md-footer-link").first()).toBeVisible();
         const links = await page.evaluate(() =>
-          Array.from(document.querySelectorAll("footer .md-nav-link")).map((a) =>
+          Array.from(document.querySelectorAll("footer .md-footer-link")).map((a) =>
             Math.round(a.getBoundingClientRect().height),
           ),
         );

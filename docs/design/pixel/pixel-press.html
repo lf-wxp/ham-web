@@ -48,9 +48,9 @@
             PRINT
           </button>
         </div>
-        <button id="view" class="pr-tool" type="button" aria-pressed="false" title="切换 390px 移动视口">
+        <button id="view" class="pr-tool" type="button" aria-pressed="false" title="进入视口预览，可自由调节宽度（快捷键 M）">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 3h10v18H7zM10 18h4"/></svg>
-          MOBILE
+          <span id="view-label">VIEWPORT</span>
         </button>
         <button id="theme" class="pr-tool" type="button">DARK</button>
         <div class="pr-skin" role="group" aria-label="设计版">
@@ -76,6 +76,23 @@
   <div id="scrim" class="pr-scrim"></div>
 </div>
 
+<div class="pp-more-layer" id="more-layer" hidden>
+  <div class="pp-more-panel" id="pp-more-panel" role="dialog" aria-modal="true" aria-label="全站路由目录">
+    <div class="pp-more-head">
+      <span class="pp-more-title">全站能力 / ALL ROUTES</span>
+      <span class="pp-more-meta pp-label" id="pp-more-meta"></span>
+      <input id="pp-more-q" class="pp-more-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="pp-more-list" placeholder="按名称 / 路由过滤…" aria-label="过滤全站路由">
+      <button class="pp-more-key" type="button" data-page-act="palette" aria-label="打开 ⌘K 调谐台，搜索全部路由" title="全站路由搜索">⌘K</button>
+      <button class="pp-more-close" type="button" data-page-act="more-close" aria-label="关闭全站路由">✕</button>
+    </div>
+    <div class="pp-more-body" id="pp-more-body"></div>
+    <div class="pp-more-foot">
+      <span class="pp-note" id="pp-more-note">全部路由逐条列出，按功能分组；点条目跳到对应页面，筛选框与全站搜索可跨组查找。</span>
+      <button class="pp-chip" type="button" data-page-act="palette">打开调谐台</button>
+    </div>
+  </div>
+</div>
+
 <div class="pr-overlay" id="palette" hidden>
   <div class="pr-dialog" role="dialog" aria-modal="true" aria-label="页面调谐台">
     <div class="pr-dialog-head">
@@ -97,7 +114,15 @@
     <div class="pr-drawer-row"><span>逐帧动效</span><button id="set-reduce" class="pr-tool" type="button" aria-pressed="false">ON</button></div>
     <div class="pr-drawer-row"><span>配色方案</span><select id="set-scheme" class="pr-select" aria-label="配色方案"></select></div>
     <div class="pr-drawer-row"><span>主题</span><button id="set-theme" class="pr-tool" type="button">DARK</button></div>
-    <div class="pr-drawer-row"><span>移动视口</span><button id="set-view" class="pr-tool" type="button" aria-pressed="false">DESKTOP</button></div>
+    <div class="pr-drawer-row pr-embed-hide"><span>视口预览</span><button id="set-view" class="pr-tool" type="button" aria-pressed="false">DESKTOP</button></div>
+    <div class="pr-drawer-row pr-embed-hide">
+      <span>视口宽度</span>
+      <span class="pr-drawer-range">
+        <input id="set-view-range" class="pr-range" type="range" min="320" max="1600" step="10" value="390" aria-label="视口宽度滑杆">
+        <input id="set-view-width" class="pr-input pr-view-input" type="number" min="320" max="1600" step="1" value="390" aria-label="视口宽度（像素）">
+        <span class="pp-label">PX</span>
+      </span>
+    </div>
   </div>
 </div>
 

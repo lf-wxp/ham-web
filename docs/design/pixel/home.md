@@ -319,12 +319,11 @@ S9 首页板在同一口径下的实测（1400×1000，板内容宽 **1,074px**�
 | --- | --- | --- |
 | 值机标签 | `home.hero-kicker`「ON AIR / 今日值机」 | `pxl-label text-xs text-muted-foreground` |
 | BAND | 类别键 A / B / C + 版本下拉 + 刷新 | `QuestionBankSelector` 的像素紧凑分支（§6.1） |
-| 说明 | `home.hero-picker-note` | 12px 灰字 |
+| 导语（合并原说明与信任条） | `home.hero-lede` | 12px 灰字 |
 | 主张 | `home.hero-title-a` / `b` / `em` | `h1#home-title.pxl-title text-2xl sm:text-3xl`（不超过 36px） |
 | 主行动 | `home.start-practice`「开始练习」 | `ButtonLink Variant::Default Size::Lg led=Rx led_on` |
 | 键提示 | `↵` | `pxl-kbd`，`aria-hidden` |
 | 次行动 | `exam.custom-paper`「自定义组卷」 | `ButtonLink Variant::Ghost` |
-| 信任条 | `home.hero-trust` | 12px 灰字 |
 | 三灯 | `home.hero-led-rx/tx/info` | `Led` + 文字；`Rx` 亮、`Tx` 灭、`Info` 亮 |
 | 隐喻说明 | `home.rpg-entry-legend` +「干扰图鉴」 | 12px 灰字 + `ButtonLink Variant::Outline Size::Xs` |
 
@@ -737,7 +736,7 @@ PixelHomePage（pixel_home.rs：只做编排、题库守卫、BAND 状态）
 
 | 区块 | 词条 |
 | --- | --- |
-| Hero | `home.hero-kicker` / `home.hero-picker-note` / `home.hero-title-a\|b\|em` / `home.hero-trust` / `home.hero-led-rx\|tx\|info` / `home.rpg-entry-legend` / `home.start-practice` / `exam.custom-paper` / `rpg.bestiary` |
+| Hero | `home.hero-kicker` / `home.hero-lede` / `home.hero-title-a\|b\|em` / `home.hero-led-rx\|tx\|info` / `home.rpg-entry-legend` / `home.start-practice` / `exam.custom-paper` / `rpg.bestiary` |
 | 备考信号 | `home.readiness-panel` / `home.readiness-kicker` / `home.readiness-signal` / `home.s-gap` / `home.s-pass` / `home.s-none` / `home.readiness-average` / `home.readiness-none` / `home.s9-pass-line` |
 | 知识频谱 | `home.knowledge-spectrum-panel` / `home.knowledge-spectrum-legend` / `home.knowledge-spectrum-hint` / `home.spectrum-few` |
 | 今日开台 | `home.onair-panel` / `home.onair-checklist` / `home.onair-state-todo` / `home.onair-state-open` / `rpg.done-tag` / `learning.daily-challenge` / `rpg.revenge-all` / `rpg.quest-stage` / `home.stars-count` / `home.daily-question` / `shell.study-cards` / `common.study-plan` |

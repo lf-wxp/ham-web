@@ -173,12 +173,7 @@
       height: 44px;
     }
 
-    /* 页脚链接（`.md-nav-link` 在顶栏里是 60px 高的导航项，只有页脚里是一行 34px 的文字链接）。 */
-    footer .md-nav-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
+    /* 页脚链接的触屏命中区在 `23-footer.css` 的 `.md-footer-link` 里抬高。 */
 
     /* 快捷键说明在触屏上没有对应的操作方式：整段不占位（考试设置弹层里它原本排 7 行）。
        只作用于现代风 —— 像素风是「桌面优先」的表皮，键位表在那里仍是有效信息。 */
@@ -187,12 +182,17 @@
     }
   }
 
-  /* 首页首行的 BAND 控件（类别键 / 版本下拉 / 刷新）刻意保持 30px：它们与「BAND」标签同排，
+  /* 首页 BAND 行的控件（类别键 / 版本下拉 / 刷新）刻意保持 30px：它们与「BAND · 题库」标签同排，
      与全站胶囊同档（胶囊本身不随触屏抬档）。可见尺寸不变，命中区用伪元素在边框外上下各补 7px 撑到 44
      （只补纵向：横向相邻控件之间只有 6–8px 间距，补了会互相抢点击）。
      `getBoundingClientRect` 量不到伪元素，所以 e2e 对这一行用 `elementFromPoint` 验命中区
      （`modern_interact.spec.ts`「首页 BAND 行的命中区」）。 */
   @media (pointer: coarse) {
+    /* 换行时上下两行命中区各向外补 7px，行距至少 14px 才不互相压住（否则上行下沿点到的是下行控件）。 */
+    .md-home-picker-controls {
+      row-gap: 14px;
+    }
+
     .md-home-picker .md-chip,
     .md-home-picker button[role="combobox"],
     .md-home-picker-refresh {

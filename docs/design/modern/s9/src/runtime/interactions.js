@@ -159,6 +159,25 @@ S9.inertPress = (el) => {
   return 'toast';
 };
 
+/* 共享滑块（F.slider）几何 / ARIA 刷新的唯一入口：默认调频滑块与传播模拟参数滑杆共用。 */
+S9.syncSliderDom = (sl, value, text, now = String(value)) => {
+  const min = Number(sl.dataset.min ?? sl.getAttribute('aria-valuemin') ?? 0);
+  const max = Number(sl.dataset.max ?? sl.getAttribute('aria-valuemax') ?? 100);
+  const pct = max > min ? clamp((value - min) / (max - min), 0, 1) * 100 : 0;
+  const pos = `${pct.toFixed(2)}%`;
+  const fill = $('.s9-slider-fill', sl);
+  const thumb = $('.s9-slider-thumb', sl);
+  const bubble = $('.s9-slider-bubble', sl);
+  if (fill) fill.style.width = pos;
+  if (thumb) thumb.style.left = pos;
+  if (bubble) {
+    bubble.style.left = pos;
+    if (text !== undefined) bubble.textContent = text;
+  }
+  sl.setAttribute('aria-valuenow', now);
+  if (text !== undefined) sl.setAttribute('aria-valuetext', text);
+};
+
 S9.updateTuneDom = () => {
   const s = S9.state;
   const pct = clamp((s.freq - 1.8) / 26.2, 0, 1);
@@ -167,18 +186,10 @@ S9.updateTuneDom = () => {
   $$('.s9-knob-pointer').forEach(el => { el.style.transform = `rotate(${deg}deg)`; });
   $$('.s9-knob-ticks').forEach(box => $$('i', box).forEach((el, i) => { el.dataset.on = i === on ? '1' : '0'; }));
   $$('.s9-knob').forEach(el => { el.setAttribute('aria-valuenow', s.freq.toFixed(3)); });
-  $$('.s9-slider').forEach((sl) => {
-    const pos = (pct * 100).toFixed(2) + '%';
-    const fill = $('.s9-slider-fill', sl);
-    const thumb = $('.s9-slider-thumb', sl);
-    const bubble = $('.s9-slider-bubble', sl);
-    if (fill) fill.style.width = pos;
-    if (thumb) thumb.style.left = pos;
-    if (bubble) {
-      bubble.style.left = pos;
-      bubble.textContent = `${s.freq.toFixed(3)} MHz${s.locked ? ' · LOCK' : ''}`;
-    }
+  const text = `${s.freq.toFixed(3)} MHz${s.locked ? ' · LOCK' : ''}`;
+  $$('.s9-slider[data-slider="1"]').forEach((sl) => {
     sl.dataset.locked = s.locked ? '1' : '0';
+    S9.syncSliderDom(sl, s.freq, text, s.freq.toFixed(3));
   });
   $$('[data-freq]').forEach((el) => {
     const unit = el.textContent.includes('MHz') ? ' MHz' : '';
@@ -194,10 +205,43 @@ S9.tune = (next) => {
   S9.updateTuneDom();
 };
 
-S9.tuneFromSlider = (sl, clientX) => {
+/* 滑杆点击 / 拖动共用一套取值：按元素上的 min / max / step 吸附，再交给所属业务。 */
+S9.sliderValueFromPointer = (sl, clientX) => {
   const box = sl.getBoundingClientRect();
   const pct = clamp((clientX - box.left) / box.width, 0, 1);
-  S9.tune(1.8 + pct * 26.2);
+  const min = Number(sl.dataset.min ?? 0);
+  const max = Number(sl.dataset.max ?? 100);
+  const step = Number(sl.dataset.step ?? 1) || 1;
+  const raw = min + pct * (max - min);
+  return clamp(min + Math.round((raw - min) / step) * step, min, max);
+};
+
+S9.dragSlider = (sl, clientX) => {
+  const value = S9.sliderValueFromPointer(sl, clientX);
+  if (sl.dataset.vwRange) S9.setPreviewWidth(value, { live: true });
+  else if (sl.dataset.labRange) S9.labSetRange(sl.dataset.labRange, value);
+  else S9.tune(value);
+};
+
+S9.stepSliderByKey = (sl, key) => {
+  const min = Number(sl.dataset.min ?? 0);
+  const max = Number(sl.dataset.max ?? 100);
+  const step = Number(sl.dataset.step ?? 1) || 1;
+  const cur = Number(sl.getAttribute('aria-valuenow') ?? min);
+  let next = cur;
+  if (key === 'Home') next = min;
+  else if (key === 'End') next = max;
+  else {
+    const dir = key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 1;
+    const mult = key === 'PageUp' || key === 'PageDown' ? 10 : 1;
+    next = cur + dir * step * mult;
+  }
+  next = clamp(min + Math.round((next - min) / step) * step, min, max);
+  if (sl.dataset.vwRange) {
+    S9.setPreviewWidth(next, { live: true });
+    S9.commitPreviewWidth();
+  } else if (sl.dataset.labRange) S9.labSetRange(sl.dataset.labRange, next);
+  else S9.tune(next);
 };
 
 S9.scan = () => {
@@ -225,8 +269,8 @@ S9.scan = () => {
   }, S9.motion.scanTotal);
 };
 
-S9.homeFx = { observer: null, onScroll: null, clock: null, raf: 0, ticking: false, scroller: null };
-// 移动端预览里内容在手机屏内滚动，视差 / 浮现 / 循环暂停都要跟着这个容器走。
+S9.homeFx = { observer: null, clock: null, scroller: null };
+// 移动端预览里内容在手机屏内滚动，浮现 / 循环暂停都要跟着这个容器走。
 S9.homeScroller = () => $('.s9-mobile-screen') || $('.s9-canvas');
 /* 题库浏览分类筛选 → 题目卡：分类读自就地 chips 选中态，只改 hidden 与计数，不调 S9.render() */
 S9.applyBrowseFilter = () => {
@@ -329,13 +373,7 @@ S9.diyPaintTotals = () => {
 S9.stopHome = () => {
   const fx = S9.homeFx;
   if (fx.observer) { fx.observer.disconnect(); fx.observer = null; }
-  if (fx.onScroll) {
-    (fx.scroller || $('.s9-canvas')).removeEventListener('scroll', fx.onScroll);
-    fx.onScroll = null;
-  }
   if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
-  if (fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; }
-  fx.ticking = false;
 };
 
 S9.playHome = (enter) => {
@@ -405,31 +443,8 @@ S9.playHome = (enter) => {
     reveals.forEach(el => { el.dataset.reveal = 'in'; });
   }
 
-  // 两层视差：rAF 合帧，只写 transform / opacity 两个属性，不整体替换内联样式。
-  // 主视觉不跟着视差位移：它上面多了读数条，整块下移会与读数条脱开。
-  const copy = $('.s9-home-copy', root);
-  const eq = $('.s9-home-eq', root);
+  // 首页首屏不随滚动做视差位移：内容保持固定位置，只保留下方区块的滚动浮现。
   const fx = S9.homeFx;
-  const apply = () => {
-    fx.raf = 0;
-    fx.ticking = false;
-    const y = S9.isReduced() ? 0 : clamp(scroller.scrollTop, 0, 900);
-    if (copy) {
-      copy.style.transform = `translateY(${(-y * .18).toFixed(1)}px)`;
-      copy.style.opacity = Math.max(.45, 1 - y / 1100).toFixed(2);
-    }
-    if (eq) {
-      eq.style.transform = `translateY(${(y * .15).toFixed(1)}px)`;
-      eq.style.opacity = Math.max(.2, 1 - y / 900).toFixed(2);
-    }
-  };
-  fx.onScroll = () => {
-    if (fx.ticking) return;
-    fx.ticking = true;
-    fx.raf = requestAnimationFrame(apply);
-  };
-  scroller.addEventListener('scroll', fx.onScroll, { passive: true });
-  apply();
 
   // 实时读数：UTC 每秒；波形起伏完全交给 CSS 合成层行波，每 3s 只轮换峰值卡，
   // 不再写 height 触发 flex 重排，也不与 transform 动画抢同一帧。

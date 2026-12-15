@@ -327,6 +327,160 @@ for (const width of MOBILE_WIDTHS) {
 // PIXEL PRESS 与 S9 是两套独立实现（外壳 / 页面 / token 都不共享），各守一份。
 // 抽 4 张代表页 × 日 / 夜：首页（完整设计）、设计总版、结构页、索引页。
 const PIXEL_BOARD = `${DESIGN_ORIGIN}/docs/design/pixel/pixel-press.html`;
+test("PIXEL PRESS 首页：900+ 两栏、640–899 窄平板专用布局、<640 满宽单列，场景不退形不裁切", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(`${PIXEL_BOARD}?theme=day#/`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!document.querySelector("#board .pp-hero .pp-lab .pp-lab-scene svg"),
+    undefined,
+    { timeout: 30_000 },
+  );
+  await settleFrames(page);
+  expect(
+    await page.locator(".pp-lab-scene svg ellipse").count(),
+    "Pixel 传播场景应保持正圆，不用椭圆拉伸变形",
+  ).toBe(0);
+  for (const width of [1024, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const layout = await page.evaluate(() => {
+      const hero = document.querySelector(".pp-hero") as HTMLElement;
+      return {
+        cols: getComputedStyle(hero).gridTemplateColumns.split(" ").length,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(layout.cols, `${width}px Pixel 首页首屏应是两栏`).toBe(2);
+    expect(layout.overflow, `${width}px Pixel 首页不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  for (const width of [899, 768, 640]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const layout = await page.evaluate(() => {
+      const hero = document.querySelector(".pp-hero") as HTMLElement;
+      const copy = document.querySelector(".pp-hero-copy") as HTMLElement;
+      const side = document.querySelector(".pp-hero-copy-side") as HTMLElement;
+      const band = document.querySelector(".pp-band") as HTMLElement;
+      const lab = document.querySelector(".pp-lab") as HTMLElement;
+      const scene = document.querySelector(".pp-lab-scene") as HTMLElement;
+      const sliders = document.querySelector(".pp-lab-sliders") as HTMLElement;
+      const readouts = document.querySelector(".pp-lab-readouts") as HTMLElement;
+      const head = document.querySelector(".pp-lab-field-head") as HTMLElement;
+      const r = (el: Element) => el.getBoundingClientRect();
+      const hr = r(hero);
+      const cr = r(copy);
+      const sr = r(side);
+      const br = r(band);
+      const lr = r(lab);
+      const scr = r(scene);
+      const slr = r(sliders);
+      return {
+        heroCols: getComputedStyle(hero).gridTemplateColumns.split(" ").length,
+        copyCols: getComputedStyle(copy).gridTemplateColumns.split(" ").length,
+        copyW: cr.width,
+        sideDisplay: getComputedStyle(side).display,
+        sideW: sr.width,
+        bandW: br.width,
+        labDisplay: getComputedStyle(lab).display,
+        labW: lr.width,
+        heroW: hr.width,
+        sceneRight: scr.right,
+        slidersLeft: slr.left,
+        slidersW: slr.width,
+        slidersCols: getComputedStyle(sliders).gridTemplateColumns.split(" ").length,
+        readoutCols: getComputedStyle(readouts).gridTemplateColumns.split(" ").length,
+        headDirection: getComputedStyle(head).flexDirection,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(layout.heroCols, `${width}px Pixel 窄平板应是单列`).toBe(1);
+    expect(layout.copyCols, `${width}px 文案应拆成主张 + 右侧信息栏`).toBe(2);
+    expect(layout.sideDisplay, `${width}px 右侧信息栏应独立成列`).toBe("flex");
+    expect(layout.sideW, `${width}px 右侧信息栏应有足够宽度`).toBeGreaterThan(220);
+    expect(layout.bandW, `${width}px BAND 行应通栏`).toBeCloseTo(layout.copyW, 0);
+    expect(layout.labDisplay, `${width}px 传播模拟应是两栏网格`).toBe("grid");
+    expect(layout.labW, `${width}px 传播模拟应占满整行`).toBeCloseTo(layout.heroW, 0);
+    expect(layout.slidersCols, `${width}px 滑杆应纵排`).toBe(1);
+    expect(layout.readoutCols, `${width}px 读数应四列`).toBe(4);
+    expect(layout.headDirection, `${width}px 滑杆标签与数值应一行两端`).toBe("row");
+    expect(layout.slidersW, `${width}px 每根滑杆应有整列宽度`).toBeGreaterThan(220);
+    expect(layout.slidersLeft, `${width}px 场景与滑杆应左右分栏`).toBeGreaterThanOrEqual(
+      layout.sceneRight - 1,
+    );
+    expect(layout.overflow, `${width}px Pixel 首页不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  for (const width of [480, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const layout = await page.evaluate(() => {
+      const stack = document.querySelector("#board .pp-stack") as HTMLElement;
+      const hero = document.querySelector(".pp-hero") as HTMLElement;
+      const copy = document.querySelector(".pp-hero-copy") as HTMLElement;
+      const side = document.querySelector(".pp-hero-copy-side") as HTMLElement;
+      const lab = document.querySelector(".pp-lab") as HTMLElement;
+      const scene = document.querySelector(".pp-lab-scene") as HTMLElement;
+      const svg = scene.querySelector("svg") as SVGSVGElement;
+      const sliders = document.querySelector(".pp-lab-sliders") as HTMLElement;
+      const readouts = document.querySelector(".pp-lab-readouts") as HTMLElement;
+      const head = document.querySelector(".pp-lab-field-head") as HTMLElement;
+      const r = (el: Element) => el.getBoundingClientRect();
+      const cr = r(copy);
+      const lr = r(lab);
+      const sr = r(scene);
+      const vr = r(svg);
+      return {
+        heroCols: getComputedStyle(hero).gridTemplateColumns.split(" ").length,
+        copyDisplay: getComputedStyle(copy).display,
+        sideDisplay: getComputedStyle(side).display,
+        copyW: cr.width,
+        labW: lr.width,
+        sceneW: sr.width,
+        svgW: vr.width,
+        svgH: vr.height,
+        slidersCols: getComputedStyle(sliders).gridTemplateColumns.split(" ").length,
+        readoutCols: getComputedStyle(readouts).gridTemplateColumns.split(" ").length,
+        headDirection: getComputedStyle(head).flexDirection,
+        stackOverflow: stack.scrollWidth - stack.clientWidth,
+      };
+    });
+    expect(layout.heroCols, `${width}px Pixel 手机档应是单列`).toBe(1);
+    expect(layout.copyDisplay, `${width}px 手机档文案应回到单列 flex`).toBe("flex");
+    expect(layout.sideDisplay, `${width}px 手机档分组外壳应还原为 contents`).toBe("contents");
+    expect(layout.labW, `${width}px 传播模拟应与文案同宽铺满`).toBeCloseTo(layout.copyW, 0);
+    expect(layout.sceneW, `${width}px 场景应铺满传播模拟整行`).toBeCloseTo(layout.labW, 0);
+    expect(layout.svgH, `${width}px 场景应按 2:1 满宽铺满不变形`).toBeCloseTo(layout.svgW / 2, 0);
+    expect(layout.slidersCols, `${width}px 滑杆应三列`).toBe(3);
+    expect(layout.readoutCols, `${width}px 读数应两列`).toBe(2);
+    expect(layout.headDirection, `${width}px 滑杆标签与数值应上下排`).toBe("column");
+    expect(layout.stackOverflow, `${width}px Pixel 页面不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 768, height: 900 });
+  await settleFrames(page);
+  await page.locator('.pp-lab-range[data-lab-range="height"]').evaluate((el) => {
+    const input = el as HTMLInputElement;
+    input.value = "300";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const scene = await page.evaluate(() => {
+    const svg = document.querySelector(".pp-lab-scene svg") as SVGSVGElement;
+    const vb = svg.viewBox.baseVal;
+    const bad: string[] = [];
+    for (const el of Array.from(svg.querySelectorAll("g"))) {
+      const b = (el as SVGGraphicsElement).getBBox();
+      if (b.y < vb.y - 0.5 || b.y + b.height > vb.y + vb.height + 0.5) {
+        bad.push(
+          `${el.getAttribute("class") ?? "g"}: ${b.y.toFixed(1)}..${(b.y + b.height).toFixed(1)}`,
+        );
+      }
+    }
+    return { viewBox: [vb.x, vb.y, vb.width, vb.height], bad };
+  });
+  expect(scene.bad, `Pixel 场景在最大天线高度下越出 viewBox ${scene.viewBox.join(",")}`).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
 const PIXEL_ROUTES = ["/", "/_spec", "/practice", "/browse"] as const;
 const PIXEL_THEMES = ["day", "night"] as const;
 
@@ -375,3 +529,298 @@ for (const theme of PIXEL_THEMES) {
     expect(problems).toEqual([]);
   });
 }
+
+test("设计板首页视口预览：900–1023 两栏，640–899 窄平板专用布局，<640 满宽单列", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto(`${DESIGN_BOARD}?embed=1&board=home&theme=dark`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!document.querySelector(".s9-home-hero .s9-lab"),
+    undefined,
+    { timeout: 30_000 },
+  );
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  await settleFrames(page);
+  const scene = await page.evaluate(() => {
+    const svg = document.querySelector(".s9-lab-scene") as SVGSVGElement;
+    const vb = svg.viewBox.baseVal;
+    const bad: string[] = [];
+    const check = (name: string, topY: number, bottomY: number) => {
+      if (topY < vb.y - 0.01 || bottomY > vb.y + vb.height + 0.01) bad.push(name);
+    };
+    for (const el of Array.from(
+      svg.querySelectorAll(".s9-lab-chassis, .s9-lab-chassis-dash, .s9-lab-halo, .s9-lab-ring-echo"),
+    )) {
+      const cy = Number(el.getAttribute("cy"));
+      const r = Number(el.getAttribute("r"));
+      check((el.getAttribute("class") ?? "").split(" ")[0], cy - r, cy + r);
+    }
+    for (const el of Array.from(svg.querySelectorAll(".s9-lab-ring"))) {
+      const cy = Number(el.getAttribute("cy"));
+      const r = Number(el.getAttribute("r"));
+      check("md-lab-ring@1.35x", cy - r * 1.35, cy + r * 1.35);
+    }
+    return { ellipses: svg.querySelectorAll("ellipse").length, bad };
+  });
+  expect(scene.ellipses, "设计板场景应保持正圆，不用椭圆拉伸变形").toBe(0);
+  expect(scene.bad, "设计板场景圆形几何应完整收在 2:1 viewBox 内").toEqual([]);
+  for (const width of [1023, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const layout = await page.evaluate(() => {
+      const grid = document.querySelector(".s9-home-hero") as HTMLElement;
+      const copy = document.querySelector(".s9-home-copy") as HTMLElement;
+      const lab = document.querySelector(".s9-lab") as HTMLElement;
+      const g = grid.getBoundingClientRect();
+      const c = copy.getBoundingClientRect();
+      const l = lab.getBoundingClientRect();
+      return {
+        cols: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        copyW: c.width,
+        labW: l.width,
+        labGapRight: g.right - l.right,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(layout.cols, `${width}px 设计板首页首屏应是两栏`).toBe(2);
+    expect(layout.copyW, `${width}px 左栏应有实际宽度`).toBeGreaterThan(260);
+    expect(layout.labW, `${width}px 右栏应铺满所在列`).toBeGreaterThan(260);
+    expect(layout.labGapRight, `${width}px 传播模拟不应缩在列中间`).toBeLessThanOrEqual(24);
+    expect(layout.overflow, `${width}px 设计板首屏不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  for (const width of [899, 768, 640]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const layout = await page.evaluate(() => {
+      const grid = document.querySelector(".s9-home-hero") as HTMLElement;
+      const copy = document.querySelector(".s9-home-copy") as HTMLElement;
+      const side = document.querySelector(".s9-home-copy-side") as HTMLElement;
+      const band = document.querySelector(".s9-home-band") as HTMLElement;
+      const lab = document.querySelector(".s9-lab") as HTMLElement;
+      const art = document.querySelector(".s9-lab-art") as HTMLElement;
+      const controls = document.querySelector(".s9-lab-controls") as HTMLElement;
+      const readouts = document.querySelector(".s9-lab-readouts") as HTMLElement;
+      const head = document.querySelector(".s9-lab-control-head") as HTMLElement;
+      const gr = grid.getBoundingClientRect();
+      const cr = copy.getBoundingClientRect();
+      const sr = side.getBoundingClientRect();
+      const br = band.getBoundingClientRect();
+      const lr = lab.getBoundingClientRect();
+      const ar = art.getBoundingClientRect();
+      const ctr = controls.getBoundingClientRect();
+      return {
+        cols: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        gridW: gr.width,
+        copyCols: getComputedStyle(copy).gridTemplateColumns.split(" ").length,
+        copyW: cr.width,
+        sideDisplay: getComputedStyle(side).display,
+        sideW: sr.width,
+        bandW: br.width,
+        labDisplay: getComputedStyle(lab).display,
+        labW: lr.width,
+        artRight: ar.right,
+        controlsLeft: ctr.left,
+        controlsW: ctr.width,
+        controlsCols: getComputedStyle(controls).gridTemplateColumns.split(" ").length,
+        readoutCols: getComputedStyle(readouts).gridTemplateColumns.split(" ").length,
+        headDirection: getComputedStyle(head).flexDirection,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(layout.cols, `${width}px 窄平板应是单列`).toBe(1);
+    expect(layout.copyCols, `${width}px 文案应拆成主张 + 右侧信息栏`).toBe(2);
+    expect(layout.sideDisplay, `${width}px 右侧信息栏应独立成列`).toBe("flex");
+    expect(layout.sideW, `${width}px 右侧信息栏应有足够宽度`).toBeGreaterThan(220);
+    expect(layout.bandW, `${width}px BAND 行应通栏`).toBeCloseTo(layout.copyW, 0);
+    expect(layout.labDisplay, `${width}px 传播模拟应是两栏网格`).toBe("grid");
+    expect(layout.labW, `${width}px 传播模拟应占满整行`).toBeCloseTo(layout.gridW, 0);
+    expect(layout.controlsCols, `${width}px 滑杆应纵排`).toBe(1);
+    expect(layout.readoutCols, `${width}px 读数应四列`).toBe(4);
+    expect(layout.headDirection, `${width}px 滑杆标签与数值应一行两端`).toBe("row");
+    expect(layout.controlsW, `${width}px 每根滑杆应有整列宽度`).toBeGreaterThan(220);
+    expect(layout.controlsLeft, `${width}px 场景与滑杆应左右分栏`).toBeGreaterThanOrEqual(
+      layout.artRight - 1,
+    );
+    expect(layout.overflow, `${width}px 设计板首屏不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 639, height: 900 });
+  await settleFrames(page);
+  const single = await page.evaluate(() => {
+    const grid = document.querySelector(".s9-home-hero") as HTMLElement;
+    return getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  });
+  expect(single, "639px 回到手机档单列").toBe(1);
+  for (const width of [560, 480, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleFrames(page);
+    const mobile = await page.evaluate(() => {
+      const hero = document.querySelector(".s9-home-hero") as HTMLElement;
+      const copy = document.querySelector(".s9-home-copy") as HTMLElement;
+      const side = document.querySelector(".s9-home-copy-side") as HTMLElement;
+      const lab = document.querySelector(".s9-lab") as HTMLElement;
+      const art = document.querySelector(".s9-lab-art") as HTMLElement;
+      const a = art.getBoundingClientRect();
+      const l = lab.getBoundingClientRect();
+      return {
+        cols: getComputedStyle(hero).gridTemplateColumns.split(" ").length,
+        copyDisplay: getComputedStyle(copy).display,
+        sideDisplay: getComputedStyle(side).display,
+        labW: l.width,
+        artW: a.width,
+        artH: a.height,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(mobile.cols, `${width}px 应是单列`).toBe(1);
+    expect(mobile.copyDisplay, `${width}px 手机档文案应回到单列 flex`).toBe("flex");
+    expect(mobile.sideDisplay, `${width}px 手机档分组外壳应还原为 contents`).toBe("contents");
+    expect(Math.abs(mobile.artW - mobile.labW), `${width}px 场景应铺满传播模拟整行`).toBeLessThanOrEqual(1);
+    expect(mobile.artH, `${width}px 场景高度应贴合 2:1 画幅`).toBeCloseTo(mobile.artW / 2, 0);
+    expect(mobile.overflow, `${width}px 设计板首屏不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("设计板视口宽度可自定义（S9 与 PIXEL 同口径）", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  // S9：VIEWPORT 进入预览 → 预设 768（嵌入 iframe，真实视口）→ 数值 / 手柄键盘调节宽度 → 桌面退出。
+  await page.locator('[data-act="mobile-view"]').click();
+  await expect(page.locator(".s9-viewport-bar")).toBeVisible();
+  await expect(page.locator("#board .s9-mobile-shell")).toHaveCount(1);
+  await page.locator('.s9-viewport-bar [data-act="mobile-width"][data-w="768"]').click();
+  await expect(page.locator("#board .s9-preview-frame")).toHaveCount(1);
+  await page.waitForFunction(
+    () => {
+      const frame = document.querySelector("#board .s9-preview-frame") as HTMLIFrameElement | null;
+      const win = frame?.contentWindow as (Window & { S9?: unknown }) | null;
+      return !!win?.S9 && frame?.clientWidth === 768;
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  const embedFrame = page.frames().find((frame) => frame.url().includes("embed=1"));
+  expect(embedFrame).toBeTruthy();
+  expect(await embedFrame!.evaluate(() => window.innerWidth)).toBe(768);
+  const widthInput = page.locator(".s9-viewport-bar [data-vw-input]");
+  await widthInput.fill("1024");
+  await widthInput.dispatchEvent("change");
+  await expect(page.locator("#board .s9-preview-frame")).toHaveJSProperty("clientWidth", 1024);
+  await page.locator(".s9-vp-resize").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(widthInput).toHaveValue("1014");
+  await page.locator('.s9-viewport-bar [data-act="viewport-desktop"]').click();
+  await expect(page.locator("#board > .s9-frame")).toBeVisible();
+  expect(problems).toEqual([]);
+
+  // PIXEL：?w=768 恢复同宽 iframe；工具栏「桌面」退出。
+  await page.goto(`${PIXEL_BOARD}?w=768#/`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => {
+      const runtime = (window as unknown as { PRESS?: { manifest?: unknown[] } }).PRESS;
+      return (
+        Array.isArray(runtime?.manifest)
+        && runtime.manifest.length >= 197
+        && !!document.querySelector(".pr-preview-frame")
+      );
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  await expect(page.locator(".pr-preview-iframe")).toHaveJSProperty("clientWidth", 768);
+  await page.locator(".pr-preview-bar .pp-chip").last().click();
+  await expect(page.locator(".pr-preview-stage")).toHaveCount(0);
+  await expect(page.locator("#view-label")).toHaveText("VIEWPORT");
+  expect(problems).toEqual([]);
+});
+
+test("S9 设计板嵌入预览：iframe 内键盘调滑杆有效，设置抽屉不再提供视口切换", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${DESIGN_BOARD}?board=home&theme=dark`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!document.querySelector("#board .s9-home"),
+    undefined,
+    { timeout: 30_000 },
+  );
+  await page.locator('[data-act="mobile-view"]').click();
+  await page.locator('.s9-viewport-bar [data-act="mobile-width"][data-w="768"]').click();
+  await page.waitForFunction(
+    () => {
+      const frame = document.querySelector("#board .s9-preview-frame") as HTMLIFrameElement | null;
+      const win = frame?.contentWindow as (Window & { S9?: unknown }) | null;
+      return !!win?.S9 && frame?.clientWidth === 768;
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  const embedFrame = page.frames().find((frame) => frame.url().includes("embed=1"));
+  expect(embedFrame).toBeTruthy();
+  await embedFrame!.waitForFunction(
+    () => !!document.querySelector(".s9-home"),
+    undefined,
+    { timeout: 15_000 },
+  );
+
+  const slider = embedFrame!.locator('.s9-home .s9-slider[data-lab-range="freq"]');
+  const before = await slider.getAttribute("aria-valuenow");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => slider.getAttribute("aria-valuenow")).not.toBe(before);
+
+  await embedFrame!.locator('.s9-frame [data-act="drawer"]').first().click();
+  await embedFrame!.waitForSelector(".s9-drawer");
+  await expect(embedFrame!.locator('.s9-drawer [data-act="mobile-width"]')).toHaveCount(0);
+  await embedFrame!.evaluate(() => {
+    const runtime = (window as unknown as {
+      S9: { setPreviewWidth: (width: number, option: { commit: boolean }) => void };
+    }).S9;
+    runtime.setPreviewWidth(640, { commit: true });
+  });
+  await expect(embedFrame!.locator(".s9-preview-shell")).toHaveCount(0);
+  await expect(embedFrame!.locator(".s9-home")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("PIXEL PRESS 视口预览：嵌入 iframe 内按 M / 视口控制不白屏，embed+w 直接加载仍显示页面", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${PIXEL_BOARD}?theme=day#/`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!document.querySelector("#board .pp-hero"),
+    undefined,
+    { timeout: 30_000 },
+  );
+  await page.locator("#view").click();
+  await page.waitForSelector(".pr-preview-iframe", { timeout: 15_000 });
+  const embedFrame = page.frames().find((frame) => frame.url().includes("embed=1"));
+  expect(embedFrame).toBeTruthy();
+  await embedFrame!.waitForSelector("#board .pp-hero", { timeout: 15_000 });
+  await embedFrame!.locator("body").click({ position: { x: 10, y: 200 } });
+  await page.keyboard.press("m");
+  await expect(embedFrame!.locator("#board .pp-hero")).toBeVisible();
+
+  await embedFrame!.locator('[data-page-act="settings"]').first().click();
+  await expect(embedFrame!.locator("#settings")).toBeVisible();
+  await expect(embedFrame!.locator(".pr-embed-hide")).toHaveCount(2);
+  await expect(embedFrame!.locator("#set-view")).toBeHidden();
+  await embedFrame!.evaluate(() => {
+    (document.getElementById("set-view") as HTMLButtonElement | null)?.click();
+  });
+  await expect(embedFrame!.locator("#board .pp-hero")).toBeVisible();
+
+  await page.goto(`${PIXEL_BOARD}?embed=1&w=390#/`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!document.querySelector("#board .pp-hero"),
+    undefined,
+    { timeout: 15_000 },
+  );
+  await expect(page.locator("#board .pp-hero")).toBeVisible();
+  expect(problems).toEqual([]);
+});

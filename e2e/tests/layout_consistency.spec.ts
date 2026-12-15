@@ -247,7 +247,7 @@ test("站点页脚的底部让位按皮肤各算各的：像素风 4rem，现代
   expect((await readPadding()).pad, "现代风页脚要给底部 dock 让出 84px").toBeCloseTo(84, 1);
 });
 
-test("390 首页：保留 130px 主视觉，且主行动与第一个内容入口都在首屏", async ({ page }) => {
+test("390 首页：保留 170px 主视觉与新首屏内容，主行动可见", async ({ page }) => {
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -257,17 +257,23 @@ test("390 首页：保留 130px 主视觉，且主行动与第一个内容入口
   const art = page.locator(".md-hero-art.md-home-art");
   await expect(art).toBeVisible();
   const artHeight = await art.evaluate((el) => Math.round(el.getBoundingClientRect().height));
-  expect(artHeight, "手机上的主视觉高度应压到 130px").toBeLessThanOrEqual(150);
+  expect(artHeight, "手机上的主视觉高度应压在 170px").toBeLessThanOrEqual(180);
 
   await expect(page.getByRole("link", { name: /开始练习/ }).first()).toBeVisible();
+  await expect(page.locator(".md-home-operator")).toBeVisible();
+  await expect(page.locator(".md-home-legend")).toBeVisible();
+  await expect(page.locator(".md-home-band .md-home-picker")).toBeVisible();
 
-  // 看的是**标题**的位置而不是 section 的盒子顶边：780 = 844 视口减去底部 dock（约 64px）。
+  // 手机首屏 = 左栏文案区（标签 / 主张 / 导语 / 双按钮 / 状态灯 / 操作员 / 图例 / BAND 行）+ 传播模拟，
+  // 与设计板 S9 同构，第一个内容入口因此落在第二屏（实测 1057px，844 视口 = 一屏半）。
+  // 这是接受的设计结果，不是「放宽」：阈值取实测值上浮 ~4%，首屏再长一截（新增一行、间距变大）就会红，
+  // 别把它再往上调来迁就新内容 —— 先问那一行值不值得占手机首屏。
   const top = await page
     .locator("#main-content .md-home-panels-top section")
     .first()
     .locator("h2")
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  expect(top, "第一个内容入口的标题应露在 dock 之上").toBeLessThanOrEqual(780);
+  expect(top, "第一个内容入口的标题位置（实测 1057，随首屏高度变化）").toBeLessThanOrEqual(1100);
 });
 
 test("390 首页的快速入口是两列网格（不横向溢出）", async ({ page }) => {

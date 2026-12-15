@@ -650,7 +650,9 @@ a { color: inherit; text-decoration: none; }
 .s9-canvas {
   flex: 1;
   overflow: auto;
-  padding: 0 24px 24px;
+  --canvas-pad-x: 24px;
+  --page-pad-x: 24px;
+  padding: 0 var(--canvas-pad-x) 24px;
   background-image:
     radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0),
     linear-gradient(var(--bg), var(--bg));
@@ -658,8 +660,7 @@ a { color: inherit; text-decoration: none; }
 }
 .s9-board {
   position: relative;
-  max-width: var(--page-max);
-  margin: 0 auto;
+  margin: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -726,19 +727,6 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 }
 
 /* layout.css */
-/* ---------- 板内的站点页面框架 ---------- */
-.s9-frame {
-  width: min(100%, var(--page-max));
-  margin: 0 auto;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--r3) var(--r3) 0 0;
-  background: var(--surface);
-}
 .s9-frame-brand {
   display: flex;
   align-items: center;
@@ -1112,11 +1100,15 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   margin: 0 auto;
 }
 
-/* header 现在是页面的一部分：无板卡、无圆角，只留一条页面分隔线。 */
+/* header 现在是页面的一部分：无板卡、无圆角，只留一条页面分隔线。
+   桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。 */
 .s9-frame {
   position: sticky;
   top: 0;
   z-index: var(--z-local-hud);
+  display: flex;
+  align-items: center;
+  gap: 18px;
   width: 100%;
   margin: 0 0 24px;
   height: 60px;
@@ -1125,6 +1117,21 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: var(--surface);
+}
+#board > .s9-frame {
+  z-index: calc(var(--z-board) + 1);
+  width: auto;
+  margin: 0 calc(-1 * var(--canvas-pad-x)) 24px;
+  /* 百分比 padding 按包含块（#board，宽 = 主区宽 − 两侧画布内边距）算；
+     结果让 header 内容盒与 .s9-page-shell 的版心左右对齐。 */
+  padding-left: max(
+    calc(var(--canvas-pad-x) + var(--page-pad-x)),
+    calc((100% - var(--page-max) + var(--page-pad-x) + var(--page-pad-x)) / 2 + var(--canvas-pad-x))
+  );
+  padding-right: max(
+    calc(var(--canvas-pad-x) + var(--page-pad-x)),
+    calc((100% - var(--page-max) + var(--page-pad-x) + var(--page-pad-x)) / 2 + var(--canvas-pad-x))
+  );
 }
 
 /* 手绘板的示意数据声明：原先是板头的一行，板头移除后由渲染层补在正文与页脚之间。 */
@@ -1455,7 +1462,7 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 }
 .s9-knob-core span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--blue); }
 
-.s9-slider { position: relative; height: 42px; width: 100%; min-width: 180px; flex: none; touch-action: none; cursor: ew-resize; }
+.s9-slider { position: relative; height: 42px; width: 100%; min-width: 0; flex: none; touch-action: none; cursor: ew-resize; }
 .s9-slider-rail { position: absolute; left: 0; right: 0; top: 24px; height: 1px; background: var(--line-strong); }
 .s9-slider-fill { position: absolute; left: 0; top: 23px; height: 2px; background: var(--accent); }
 .s9-slider-ticks {
@@ -2609,6 +2616,10 @@ html[data-palette='warm'] .s9-wf-cell[data-lv='3'] { background: var(--accent); 
 .s9-qsl-call { font-family: var(--font-mono); font-size: 11px; }
 
 /* page-specific.css（跨页共享） */
+.s9-home-band .s9-pk-pop--select { height: 30px; border-color: var(--line-strong); border-radius: var(--r1); }
+
+.s9-home-band .s9-pk-pop--select .s9-pk-trigger { height: 28px; gap: 6px; padding: 0 8px; font-family: var(--font-mono); font-size: var(--text-xs); }
+
 .s9-lab-readouts .s9-label { letter-spacing: .04em; }
 
 .s9-task-row .s9-note { margin-left: auto; }

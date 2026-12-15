@@ -129,7 +129,7 @@ S9.labPickPeriod = (night) => {
   S9.labPaint();
 };
 
-/* 只改当前板的 DOM，不重建整板：原生滑杆拖动时焦点与指针捕获都不丢。 */
+/* 只改当前板的 DOM，不重建整板：拖动共享滑杆时焦点与指针捕获都不丢。 */
 S9.labPaint = (root = $('#board .s9-home')) => {
   const lab = root ? $('[data-lab]', root) : null;
   if (!lab) return;
@@ -148,9 +148,11 @@ S9.labPaint = (root = $('#board .s9-home')) => {
   setOut('power', `${Math.round(s.powerKw)} kW`);
   setOut('height', `${Math.round(s.heightM)} m`);
   setOut('coverage', S9.labDistText(r.coverageKm));
-  setOut('loss', `${Math.round(r.lossDb)} dB @ ${S9.labDistText(r.referenceKm)}`);
+  setOut('loss', `${Math.round(r.lossDb)} dB`);
   setOut('wavelength', S9.labWaveText(r.wavelengthM));
   setOut('quality', `${Math.round(r.qualityPct)}%`);
+  setOut('ref', S9.labDistText(r.referenceKm));
+  setOut('loss-ref', `@ ${S9.labDistText(r.referenceKm)}`);
 
   const dot = $('.s9-lab-dot', lab);
   if (dot) dot.dataset.mode = r.mode;
@@ -199,16 +201,13 @@ S9.labPaint = (root = $('#board .s9-home')) => {
   }
 
   const ranges = [
-    ['freq', s.freqIndex, 0, S9.LAB.FREQ_INDEX_MAX, freqText],
-    ['power', s.powerKw, S9.LAB.POWER_MIN_KW, S9.LAB.POWER_MAX_KW, `${Math.round(s.powerKw)} kW`],
-    ['height', s.heightM, S9.LAB.HEIGHT_MIN_M, S9.LAB.HEIGHT_MAX_M, `${Math.round(s.heightM)} m`],
+    ['freq', s.freqIndex, freqText],
+    ['power', s.powerKw, `${Math.round(s.powerKw)} kW`],
+    ['height', s.heightM, `${Math.round(s.heightM)} m`],
   ];
-  ranges.forEach(([key, value, min, max, text]) => {
-    const input = $(`[data-lab-range="${key}"]`, lab);
-    if (!input) return;
-    if (Number(input.value) !== value) input.value = String(value);
-    input.setAttribute('aria-valuetext', text);
-    input.style.setProperty('--fill', `${((value - min) / (max - min) * 100).toFixed(1)}%`);
+  ranges.forEach(([key, value, text]) => {
+    const slider = $(`[data-lab-range="${key}"]`, lab);
+    if (slider) S9.syncSliderDom(slider, value, text);
   });
 };
 
@@ -216,16 +215,49 @@ S9.B.home = () => `
   ${F.frame('首页')}
   <div class="s9-page s9-home" data-enter="1" data-offscreen="0">
     <div class="s9-hero s9-home-hero" ${S9.attrI(1)}>
-      <div class="s9-stack s9-home-copy" style="gap: 14px">
-        <span class="s9-label">ON AIR / 今日值机 · 频率 — MHz · BAND ${S9.state.band}</span>
-        ${F.note('频率需 CAT 读数；无串口时保持 —，不伪造。')}
+      <div class="s9-home-copy">
+        <span class="s9-home-kicker"><span class="s9-label">ON AIR / 今日值机 · ${S9.state.band === '全部' ? '全部' : `${S9.state.band} 类`}</span></span>
         <h2 class="s9-hero-title s9-display">从第一道题，<br>到你的<em>操作证</em></h2>
+        <p class="s9-home-lede">无需注册，进度只存在本机。题库、模拟考、错题与卡片都在一次值机里。</p>
         <div class="s9-hero-copy">
-          ${F.note('无需注册 · 进度只存在本机')}
           ${F.btn(S9.t('start'), { act: 'go', board: 'practice', variant: 'accent', tx: 1 })}
           <span class="s9-key">↵</span>
+          ${F.btn('自定义组卷', { act: 'go', board: 'exam', noArrow: true, extra: 'title="示意：产品跳 /exam?mode=custom"' })}
         </div>
-        <div class="s9-row s9-home-eq" style="gap: 16px">${F.led('rx', 'RX 接收中')}${F.led('tx', 'TX 待发射')}${F.led('info', 'S9 合格线')}</div>
+        <div class="s9-row s9-home-eq">${F.led('rx', 'RX 接收中')}${F.led('tx', 'TX 待发射')}${F.led('info', 'S9 合格线')}</div>
+        <div class="s9-home-copy-side">
+          <div class="s9-home-operator">
+            ${F.label('OPERATOR · LV 07')}
+            <span class="s9-home-xp" role="progressbar" aria-label="经验" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+              ${Array.from({ length: 16 }, (_, i) => `<i data-lit="${i < 9 ? '1' : '0'}"></i>`).join('')}
+            </span>
+            ${F.note('42 / 80 XP')}
+            ${F.note('今日 24 · 连续 6 d')}
+          </div>
+          <div class="s9-home-legend">
+            <span><i style="--l:var(--accent)"></i>地波 · &lt; 3 MHz</span>
+            <span><i style="--l:var(--violet)"></i>天波 · 3–30 MHz</span>
+            <span><i style="--l:var(--blue)"></i>空间波 · &gt; 30 MHz</span>
+          </div>
+        </div>
+        <div class="s9-home-band">
+          ${F.label('BAND · 题库')}
+          <span class="s9-home-band-group" role="group" aria-label="题库类别">
+            ${['A', 'B', 'C'].map(b => F.chip(`${b} 类`, {
+              act: 'band',
+              data: { band: b },
+              on: S9.state.band === b,
+              extra: `aria-pressed="${S9.state.band === b}"`,
+            })).join('')}
+          </span>
+          ${F.select({
+            id: 'home-bank-version',
+            label: '选择题库版本',
+            value: '2025 年 10 月版',
+            options: ['2025 年 10 月版'],
+          })}
+          ${F.btn(F.iconSvg('refresh'), { act: 'bank-refresh', small: true, icon: true, noArrow: true, ariaLabel: '刷新题库版本' })}
+        </div>
       </div>
       ${F.propLab()}
     </div>

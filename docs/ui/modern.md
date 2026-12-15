@@ -405,6 +405,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-quick-cell`（+ `md-quick-title` / `-note` / `-go` / `-accent` / `-wide`） | 行动磁贴（`kit_modern::ModernActionTile`）：`.md-label` 编号 + 标题 + 一行说明 + 右下 20px 方盒的外链图标，整块是链接；文字**居中**（设计板的磁贴是 `<button>`，浏览器默认居中，`<a>` 要显式写）；悬停右移 3px 并转蓝描边（含橙描边那块）；首页「快速入口」的五格 bento（`md-bento` 三列，第二格 `-wide` 占两列） |
 | `.md-label` | **小标签**（设计板 `.s9-label`）：等宽 12px / 0.12em / 大写 / 次要色。面板 meta（`md-card-meta` 同挂）、读数卡标签、磁贴编号、图例文字、S 表合格线说明、频谱两端的频段范围共用这一份；不要再为「一行等宽小字」另起类名 |
 | `.md-led-row`（+ `md-led-dot` / `md-led-label`） | 面板指示灯（`kit_modern::ModernLed`，设计板 `F.led`）：8px 灯珠带 1px 强描边与同色 4px 辉光 + 等宽 12px 标签；`LedKind::Rx` 蓝 / `Tx` 橙 / `Info` 紫。首页首屏的三盏灯与「今日开台」每一行的状态都是它。与规范页的 `.md-led`（7px 状态点）不是一回事 |
+| `.md-home-kicker` / `md-home-lede` / `md-home-operator` / `md-home-operator-row` / `md-home-xp` / `md-home-legend` / `md-home-band` | 首页首屏左栏内容（`kit_modern::home::ModernHero`，对齐设计板 `s9` 首页）：带行动色方点的主题标签、导语、OPERATOR 等级 + 16 格经验条 + 今日已答 / 连续天数（读多份本地存档，包 `Deferred` 不进首帧；桌面单行，`<1024` 拆成「等级 + 经验条」「本级进度 + 今日 / 连续」两行，占位与真身共用 `--md-home-operator-slot`，各断点等高不跳动）、地波 / 天波 / 空间波图例，以及底部的 BAND 题库行（复用 `QuestionBankSelector compact`，标签 / 类别键 / 版本下拉 / 刷新键同排，窄屏可折行）。首屏两栏（`1.02fr / 1fr`）在桌面档（≥1024）与 900–1023 保持并排（900–1023 列距 20px、`<1024` 滑杆标签 / 数值纵排）；640–899 的窄平板改成单列 + 专用布局：文案拆成「主张 + 右侧信息栏（操作员 / 图例）」、BAND 行通栏，传播模拟拆成左场景 + 右「方式/昼夜 + 三根滑杆纵排」、读数四列通栏，避免两栏各约 300px 时过挤；`<640` 手机档单列，传播模拟取消 `max-width: 460px` 居中、与文案同宽铺满整行，读数两列、滑杆三列。传播模拟场景是 2:1 宽画幅（`viewBox="0 20 420 210"`），正圆底盘 / 虚线内圈 / 月晕 / 天线环波按画幅收小半径完整落在画布内（不拉成椭圆、不靠容器上下硬裁切），`<1024` 按 2:1 跟随宽度自适应高度（桌面固定 240px），避免固定高度把 2:1 场景压出左右留白。首屏本身不裁切（版本下拉要伸出首屏），极光的模糊晕由 `.md-home-art` 自己 `overflow: clip` 收口 |
 | `.md-formula` | 公式读数：等宽 + 墨色。**不用行动色**（一页几十条公式，全染橙会废掉「一屏一个焦点」）；与正文的区分靠字体不靠颜色 |
 | `.md-bar-cells` / `.md-bar-cell` | 完成度（`ui::Progress`）：40 个格子（10px、2px 间隙）；`data-tone` 换绿 / 红 / 金。`.md-bar-track` / `.md-bar-fill` 只给对比柱图，不再叠分格缝 |
 | `.md-readout-chip` / `-value` / `-lg` / `-warn` / `-danger` | 仪器读数屏（`kit_modern::ModernReadout`，设计板 `F.seven` 的文字版）：内凹屏底 + 绿色等宽读数；默认 16px，`ReadoutSize::Lg`（24px）给考试倒计时，`ReadoutTone`（`signal` 入参，跨档只换类名）`Warn` 转琥珀、`Danger` 转告警红，口径同底栏 `.md-clock-warn` / `.md-clock-danger`。练习 / 考试题号、工具频率读数共用 |
@@ -454,6 +455,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
 | `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置。链接行**不列「首页」**：站标就是首页入口（与像素风顶栏同一口径），窄屏的 dock 才保留「首页」 —— 那一档站标旁边没有导航 |
+| `.md-footer` / `md-footer-top` / `md-footer-cols` / `md-footer-col` / `md-footer-link` / `md-footer-base` | 站点页脚（`kit_modern::ModernFooter`，设计板 `F.pageFoot`）：品牌站标 + 名称与定位、右侧三列站内入口（练题 / 资料 / 关于）、底部等宽版权行（含题库来源 CRAC 与源码仓库两个外链：署名 / 合规信息，两套皮肤页脚都常驻）；版心与左右内边距仍取 `.md-shell`，`<640` 品牌单列、入口两列，粗指针下链接命中区抬到 44px |
 | `.md-menu*` | 桌面「更多」：锚在顶栏下、与 `--md-page-max` 同宽的路由目录，≥900 四列（768–899 两列），高度上限 620px，头尾固定、目录体纵向滚动；`<768` 由 dock「更多」打开屏内 Sheet（上沿 safe-area + 8px、其余三边 10px） |
 | `.md-settings-body` / `.md-settings-group` / `.md-settings-row` | 设置抽屉：20px 内距、22px 组距；分段 Chip 直接挂在组标签下，开关行 9px 内距 + 下沿描边；进 / 退场用 `--md-ease`（同 `s9-drawer`），位移同源 `--md-sheet-enter`（本抽屉收成 16px），时长走 token（入场 `--md-dur`） |
 | `.md-dock` / `.md-palette` | 底部 dock、⌘K 调谐台与全站搜索共用 720px 命令面板（居中、无毛玻璃、字形 + 输入 + 键帽、最多 8 条路由结果） |
@@ -571,7 +573,7 @@ kit::table_cell_class("align-top") // 现代：只有 extra / 像素：border px
 | `:has()` | 105 | 121 | 15.4 | **不是硬性要求**：版式不用它，焦点环有回退，其余是装饰（见下） |
 | `@supports selector()` | 83 | 69 | 14.1 | 回退机制本身，比 `:has()` 早得多 |
 | `@property` | 85 | 128 | 16.4 | 渐进：缺失时焦点卡 hover 的颜色变化是「切」而不是「过渡」 |
-| `animation-timeline` | 115 | 159 | 26 | 渐进：已在 `@supports` 内，缺失时无滚动视差 / 顶栏阅读进度 |
+| `animation-timeline` | 115 | 159 | 26 | 渐进：已在 `@supports` 内，缺失时无顶栏阅读进度 |
 | View Transitions | 109 | 144 | 18 | **未使用**：调谐台跳转曾用，因拍快照冻结数秒已改回普通换页（实测 4038 ms → 25–39 ms，见 `interaction.md` 硬约束 1） |
 
 **合起来的下限：Chrome 111 / Firefox 113 / Safari 16.4。** 低于它的浏览器没有支持承诺。

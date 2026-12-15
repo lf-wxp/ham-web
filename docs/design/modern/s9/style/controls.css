@@ -244,7 +244,7 @@
 }
 .s9-knob-core span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--blue); }
 
-.s9-slider { position: relative; height: 42px; width: 100%; min-width: 180px; flex: none; touch-action: none; cursor: ew-resize; }
+.s9-slider { position: relative; height: 42px; width: 100%; min-width: 0; flex: none; touch-action: none; cursor: ew-resize; }
 .s9-slider-rail { position: absolute; left: 0; right: 0; top: 24px; height: 1px; background: var(--line-strong); }
 .s9-slider-fill { position: absolute; left: 0; top: 23px; height: 2px; background: var(--accent); }
 .s9-slider-ticks {

@@ -151,8 +151,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     white-space: nowrap;
   }
 
-  /* 站标：设计板 `F.brand` 的同心环 + 双侧弧线（信号辐射）。透明底、纯线条，
-     22px 下仍能看出「接收中的电台」；**不占品牌橙实心块** —— 那一档只留给全页唯一的主行动。 */
+  /* 站标：设计板 `F.brand` 的天线塔（蓝色桁架）+ 塔顶信标与双侧电波（橙色）。
+     透明底、纯线条，22px 下仍能看出「发射中的电台」；**不占品牌橙实心块** ——
+     那一档只留给全页唯一的主行动。 */
   .md-brand-mark {
     display: block;
     flex-shrink: 0;
@@ -1150,7 +1151,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   /* ---------- 首屏 ---------- */
   /* 设计稿的首屏不是一整块「海报带」，而是页面顶部一组两栏 + 一条橙线。
      去掉旧版首屏的渐变底与底边线，只留主视觉自己的极光。 */
+  /* 首屏底部有可展开的版本下拉：`.md-hero-band` 的 `overflow: hidden` / `isolation: isolate`
+     会裁掉并困住 BAND 行的绝对定位浮层（触发器已在首屏底边，面板必须能伸进下方内容区）。
+     极光仍在 `.md-home-art` 内，首屏本身不需要裁切。 */
   .md-hero-band.md-home-hero {
+    overflow: visible;
+    isolation: auto;
     border-bottom: 0;
     background: var(--md-bg);
     line-height: 1.55;
@@ -1162,55 +1168,70 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-home-hero-grid {
     display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: 20px;
-    align-items: center;
+    grid-template-columns: 1.02fr 1fr;
+    gap: 28px;
+    align-items: stretch;
     min-height: 210px;
   }
 
   .md-home-copy {
+    --md-home-operator-slot: 1.75rem;
     display: flex;
     min-width: 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 16px;
+    padding: 4px 0;
   }
 
-  /* 右列多了读数条后比文案高：文案列拉伸到同一行高，顶到读数条、底到插画底，
-     多出来的高度均匀分给标题与 CTA 之间，不再上下各挂一截空白。 */
-  @media (min-width: 900px) {
-    .md-home-copy {
-      align-self: stretch;
-      justify-content: space-between;
-    }
+  /* 桌面 / 手机档拆掉分组外壳，让操作员行与图例仍是左栏的直接 flex 子项；
+     640–899 窄平板在下方改成「主张 + 右侧信息栏」两列。 */
+  .md-home-copy-side {
+    display: contents;
   }
 
-  /* 首屏首行：这一行里的版本下拉要盖住下面的说明文字与标题。视差给 `.md-home-copy`
-     加了 transform（层叠上下文），这一行没有自己的层时，面板的 z-index 会被困在
-     文案层之下 —— 打开下拉时页面文字会透到面板上面。 */
+  /* 首屏首行：左侧主题标签（ON AIR / 今日值机 · A 类），前面一格行动色方点。 */
   .md-home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .md-home-kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background-color: var(--md-accent);
+  }
+
+  /* BAND 选择器：完整控件在 `components/bank_selector`，首屏左下收成一行；窄屏可折行。
+     首屏入场动画（`.md-home-copy > *` 的 translate）会给 BAND 行建 stacking context，
+     下拉面板的 `z-50` 只在这一层内生效；BAND 行必须自己成为独立层，才能盖住后面的首页内容。 */
+  .md-home-band {
     position: relative;
     z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 14px;
+    gap: 8px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
   }
 
-  /* BAND 选择器：完整控件在 `components/bank_selector`，这里只收成一行。 */
   .md-home-picker {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    width: 100%;
   }
 
-  /* 四个控件永远同排：窄屏优先压缩版本下拉（触发器文字按 `line-clamp-1` 省略），
-     刷新键不再单独折到下一行白占一整行高度。只有版本下拉这一项允许收缩，
-     标签 / 类别键 / 刷新键都保持自身宽度。 */
   .md-home-picker-controls {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     min-width: 0;
     gap: 8px;
@@ -1229,17 +1250,17 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     max-width: 180px;
   }
 
-  /* 首屏首行的版本下拉与刷新键：和旁边的类别键同一档（30 高 / 4px 圆角 / 等宽 12px），
-     读成「BAND A B C · 2025年10月版本 ▾ ⟳」一整行小控件，而不是一排 40px 的表单。
-     只作用在首屏首行（`.md-home-picker`），共享的 `Select` / `Button` 其它用法不受影响。 */
+  /* BAND 行里的版本下拉与刷新键：和旁边的类别键同一档（30 高 / 4px 圆角 / 等宽 12px），
+     读成「BAND · 题库 A B C · 2025年10月版本 ▾ ⟳」一整行小控件，而不是一排 40px 的表单。
+     只作用在首屏左下的 BAND 行（`.md-home-picker`），共享的 `Select` / `Button` 其它用法不受影响。 */
   .md-home-picker button[role="combobox"] {
     height: 30px;
     min-height: 30px;
     gap: 6px;
     padding: 0 8px 0 10px;
-    border-color: var(--md-border);
+    border-color: var(--md-border-strong);
     border-radius: var(--md-r-xs);
-    background-color: transparent;
+    background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
@@ -1256,16 +1277,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   .md-home-picker-refresh {
-    width: 30px;
-    height: 30px;
     color: var(--md-fg-muted);
-  }
-
-  /* 窄屏：控件间距收一档，让「类别键 + 版本 + 刷新」在 390 宽下还能挤进一行。 */
-  @media (width < 640px) {
-    .md-home-picker-controls {
-      gap: 6px;
-    }
   }
 
   /* 极窄屏：隐藏纯装饰的 BAND 字样（类别键与下拉都有自己的无障碍名），
@@ -1300,8 +1312,17 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     color: var(--md-fg-muted);
   }
 
+  /* 首屏导语：主张下方一句说明。 */
+  .md-home-lede {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+  }
+
   .md-home-title {
-    margin: 0 0 14px;
+    margin: 0;
     font-family: var(--md-font-display);
     font-size: clamp(28px, 3.6vw, 46px);
     font-weight: 900;
@@ -1324,11 +1345,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     align-items: center;
     gap: 14px;
-  }
-
-  .md-home-trust {
-    font-size: var(--md-text-xs);
-    color: var(--md-fg-muted);
   }
 
   /* 回车键帽：与设计板 `.s9-key` 同一形态（20px 高、1px 描边 + 2px 底边）。 */
@@ -1354,6 +1370,77 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     align-items: center;
     gap: 16px;
+  }
+
+  /* 操作员行：等级 + 16 格经验条 + 本级进度 + 今日已答 / 连续天数。
+     桌面单行；<1024 拆成两行（`md-home-operator-row`），占位与真身共用 `--md-home-operator-slot` 等高。 */
+  .md-home-operator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-home-operator-row {
+    display: contents;
+  }
+
+  .md-home-xp {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    min-width: 120px;
+    max-width: 180px;
+  }
+
+  .md-home-xp i {
+    flex: 1;
+    height: 10px;
+    border: 1px solid var(--md-border-strong);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-home-xp i[data-lit="1"] {
+    background-color: var(--md-blue);
+    border-color: var(--md-blue);
+  }
+
+  /* 传播方式图例：三个色块与传播模拟里的地波 / 天波 / 空间波同色。 */
+  .md-home-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    width: 100%;
+    font-size: var(--md-text-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-home-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .md-home-legend i {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border: 1px solid var(--md-border-strong);
+  }
+
+  .md-home-legend span:nth-child(1) i {
+    background-color: var(--md-orange);
+  }
+
+  .md-home-legend span:nth-child(2) i {
+    background-color: var(--md-violet);
+  }
+
+  .md-home-legend span:nth-child(3) i {
+    background-color: var(--md-blue);
   }
 
   /* 指示灯（设计板 `.s9-led-row` + `.s9-led`，`kit_modern::ModernLed`）：8px 灯珠带 1px 强描边、
@@ -1403,15 +1490,23 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* 主视觉容器：网格轨道必须写死成 `minmax(0, 1fr)`。`height: 100%` 的 SVG 放在
-     `auto` 轨道里会退化成内容高度（`viewBox` 420×360 在 465 宽下是 399 高），
-     比 320 的容器高出 79px、溢出到橙线下面，塔也比设计稿大了 25%。 */
+     `auto` 轨道里会退化成内容高度，溢出到橙线下面。场景 `viewBox="0 20 420 210"` 是 2:1
+     的宽画幅（正圆底盘 / 虚线内圈 / 月晕 / 天线环波按画幅收小半径，完整落在 y=20..230 内，
+     不做椭圆拉伸也不靠容器上下硬裁切）：桌面档固定 240px，`<1024` 跟随宽度按 2:1 自适应，
+     手机档单列时也能铺满整行、两侧不留空。 */
   .md-home-art {
     position: relative;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
-    height: 320px;
-    min-height: 320px;
+    height: 240px;
+    min-height: 240px;
+    /* 首屏本身不再裁切（版本下拉要伸出首屏），极光的模糊晕就只能在这里收口：
+       不收的话 52px 的模糊会漫到上方读数与下方滑杆上，压低它们的对比度。
+       `isolation` 同时给 `z-index: -2` 的极光一个确定的层叠上下文，
+       不依赖入场动画或 `will-change` 碰巧建的那个。 */
+    isolation: isolate;
+    overflow: clip;
   }
 
   /* 旧版窄屏把主视觉整块藏掉（`08-motion.css`）。设计稿在手机上保留 130px 的塔，
@@ -2095,15 +2190,120 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   /* ---------- 窄屏 ---------- */
-  @media (width < 900px) {
-    .md-home-hero .md-shell {
-      padding-block-start: 14px;
+  /* 1024 以下收紧列距；900–1023 仍保持两栏（每栏约 412–482px）。
+     640–899 的窄平板改成单列 + 专用布局（见下方 min-width:640 / width<900 块），
+     避免两栏各只剩约 300px 时标题、BAND 行、读数和三列滑杆挤在一起；
+     手机档（<640）沿用单列（传播模拟满宽）。 */
+  @media (width < 1024px) {
+    .md-home-hero-grid {
+      gap: 20px;
     }
 
+    /* 操作员行在窄桌面 / 平板 / 手机拆成确定的两行，占位与真身同高：
+       等级 + 经验条一行，本级进度 + 今日 / 连续一行；slots 与行高一起随断点切换。 */
+    .md-home-copy {
+      --md-home-operator-slot: 3.4rem;
+    }
+
+    .md-home-operator {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .md-home-operator-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .md-home-operator-row .md-home-xp {
+      min-width: 0;
+    }
+
+    /* 场景是 2:1 画幅：平板档跟随列宽、手机档跟随整行宽度自适应高度，
+       不再用固定 240 / 170 把 2:1 的 SVG 塞进更扁的盒子（会按高度缩放，两侧留一大块空）。 */
+    .md-home-art {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 2 / 1;
+    }
+
+    .md-home-art svg {
+      max-width: none;
+    }
+  }
+
+  /* 窄平板（640–899）：单列；文案拆成「主张 + 右侧信息栏（操作员 / 图例）」，
+     BAND 题库行通栏，既不挤成 300px 两栏，也不让标题右侧空出一半。 */
+  @media (min-width: 640px) and (width < 900px) {
+    .md-home-copy {
+      --md-home-operator-slot: 2.85rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: 24px;
+      row-gap: 12px;
+      align-items: start;
+    }
+
+    .md-home-kicker {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-home-title {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .md-home-lede {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .md-home-cta {
+      grid-column: 1;
+      grid-row: 4;
+    }
+
+    .md-home-leds {
+      grid-column: 1;
+      grid-row: 5;
+    }
+
+    .md-home-copy-side {
+      display: flex;
+      grid-column: 2;
+      grid-row: 1 / 6;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding-left: 20px;
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-home-copy-side .md-home-operator {
+      width: auto;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .md-home-band {
+      grid-column: 1 / -1;
+      grid-row: 6;
+      margin-top: 2px;
+    }
+  }
+
+  @media (width < 900px) {
     .md-home-hero-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
       min-height: 0;
+    }
+
+    .md-home-hero .md-shell {
+      padding-block-start: 14px;
     }
 
     .md-home-title {
@@ -2149,15 +2349,17 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
       width: 100%;
     }
 
-    .md-home-art {
-      height: 130px;
-      min-height: 130px;
+    .md-home-hero-grid {
+      gap: 12px;
     }
 
-    .md-home-art svg {
-      width: 100%;
-      height: 100%;
-      max-width: 420px;
+    .md-home-copy {
+      gap: 12px;
+      padding: 0;
+    }
+
+    .md-home-band {
+      margin-top: 0;
     }
 
     .md-home-cta {
@@ -2170,7 +2372,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* 设计稿在手机上保留 130px 的主视觉（`docs/design/modern/s9` 的窄屏板）。
+/* 设计稿在手机上保留小塔（`docs/design/modern/s9` 的窄屏板 170px）。
    `08-motion.css` 的「窄屏隐藏插画」写在层外，层内规则压不住，这里同样写在层外，
    靠双类名提权，只影响首页这一块。 */
 @media (width < 640px) {
@@ -2202,10 +2404,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   margin-block-start: 0;
 }
 
-/* 首屏首行刷新键的图标尺寸：源码按规范写 24 网格（`size-6`，`check-ui` 守着），
-   30px 紧凑档里要收到 16px。必须写在层外 —— `.size-6` 住在 `@layer utilities`，
-   components 层的同权重声明压不过它（同 `10-narrow.css` 的 `animate-spin`）。
-   加载中的 spinner 也走这条：切态时图标不跳尺寸。 */
+/* BAND 行刷新键与类别键 / 版本下拉同档 30px；图标尺寸：源码按规范写 24 网格（`size-6`，`check-ui` 守着），
+   30px 紧凑档里要收到 16px。必须写在层外 —— 09 分片 `.md-btn-icon.md-btn-xs` 的 32px 与
+   utilities 层的 `.size-6` 都压过 components 层的同权重声明；命中区仍由 10-narrow.css 的
+   `::after` 撑到 44。加载中的 spinner 也走这条：切态时图标不跳尺寸。 */
+html[data-ui-style="modern"] .md-home-picker-refresh {
+  width: 30px;
+  height: 30px;
+}
+
 html[data-ui-style="modern"] .md-home-picker-refresh svg {
   width: 16px;
   height: 16px;
@@ -3083,8 +3290,20 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-home-lab {
     display: flex;
     min-width: 0;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    align-self: start;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+  }
+
+  .md-lab-info,
+  .md-lab-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .md-lab-scene {
@@ -3262,42 +3481,36 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     animation: md-lab-blink 1.8s ease-in-out infinite;
   }
 
-  /* 控制条压在插画底部：透明渐变把控件「融」进背景，不新增版面高度。 */
-  .md-lab-console {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 12px 8px;
-    background: linear-gradient(
-      to top,
-      var(--md-bg) 0%,
-      color-mix(in srgb, var(--md-bg) 78%, transparent) 58%,
-      transparent 100%
-    );
-  }
-
-  /* 读数条在插画上方（同一列），不覆盖动画。 */
+  /* 标题与实时状态 → 四列读数 → 场景 → 方式/昼夜 → 三列滑杆 → 参考距离说明。 */
   .md-lab-head {
     display: flex;
     min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--md-border);
   }
 
-  /* 允许换行：西语 + 手机宽度下「Propagación ● Onda espacial · 3.16 GHz · 100 kW」
-     一行放不下，写死 `nowrap` 会把整页顶出横向滚动条。 */
+  .md-lab-title {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  /* 允许换行：西语 + 手机宽度下「Onda espacial · 3.16 GHz · 100 kW」一行放不下。 */
   .md-lab-live {
-    display: flex;
+    display: inline-flex;
     min-width: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 6px;
+    margin-left: auto;
     font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
+    font-size: var(--md-text-sm);
     color: var(--md-fg);
   }
 
@@ -3330,34 +3543,41 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
-    padding-inline-start: 2px;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  /* 「方式」与「昼夜」是两组互斥选择：没有可见分组标题时用一条竖线分开。 */
-  .md-lab-chips > [data-slot="chip-group"] + [data-slot="chip-group"] {
-    padding-inline-start: 10px;
-    border-inline-start: 1px solid var(--md-border);
+  /* 「方式」与「昼夜」是两组互斥选择：两端分布，组内保持 6px。 */
+  .md-lab-chips > [data-slot="chip-group"] {
+    gap: 6px;
   }
 
   .md-lab-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px 12px;
+    gap: 12px;
   }
 
   .md-lab-control {
     min-width: 0;
   }
 
-  /* 标签与数值放不下一行时（900–1199 的西语最明显），数值落到第二行，标签保持整词；
-     空间够宽时仍是一行。 */
+  /* 标签与数值放不下一行时（1024 以下列宽变窄，西语最明显），统一纵向排，
+     三列滑杆的控件头保持同一基线；空间够宽时（桌面档）仍是一行。 */
   .md-lab-control-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  @media (width < 1024px) {
+    .md-lab-control-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
   }
 
   .md-lab-control-value {
@@ -3367,52 +3587,19 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     white-space: nowrap;
   }
 
-  /* 两栏首屏在 900–1023 之间右列只有 300–350px：三列滑杆放不下「西语标签 + 数值」，
-     `Frecuencia` 会被拆成 `FRE- / CUENCIA`。这一段固定成「标签一行、数值一行」，
-     三组高度一致；同时控制条本来就高（chips 折两行 + 两行滑杆 ≈ 172px），压在 320px
-     的插画上会盖住地平线与接收机，所以改成流式排布：插画压到 240px，控制条接在下面。
-     **必须写在本文件 `.md-lab-control-head` 基础规则之后**：同特异性下后写者才赢。 */
-  @media (900px <= width < 1024px) {
-    .md-home-lab .md-home-art {
-      height: auto;
-      grid-template-rows: 240px auto;
-    }
-
-    .md-lab-console {
-      position: static;
-      padding: 8px 0 0;
-      background: none;
-    }
-
-    .md-lab-control-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0;
-    }
-  }
-
   .md-lab-readouts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 1px 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 20px;
   }
 
   .md-lab-readout {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    white-space: nowrap;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  /* 分隔点放在每一项**末尾**：放在下一项开头时，读数折行后行首会多出一个「·」。 */
-  .md-lab-readout:not(:last-child)::after {
-    content: "·";
-    color: var(--md-fg-muted);
-  }
-
-  /* 读数用最小一档等宽字：作为主视觉上方的旁注，不与标题和控件抢视线。 */
   .md-lab-readouts .md-label {
     font-size: var(--md-text-3xs);
     letter-spacing: 0.04em;
@@ -3420,37 +3607,100 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
 
   .md-lab-readout-value {
     font-family: var(--md-font-mono);
-    font-size: var(--md-text-3xs);
+    font-size: var(--md-text-sm);
+    line-height: 1.1;
     color: var(--md-fg);
+    white-space: nowrap;
   }
 
-  @media (width < 640px) {
-    /* 130px 高的插画放不下三组滑杆：手机只保留上方的读数与下方的「方式 / 昼夜」。 */
-    .md-lab-controls {
-      display: none;
-    }
+  .md-lab-note {
+    margin: 0;
+  }
 
-    /* 控制条不再压在插画上：窄屏下 chips 会折行，绝对定位的控制条会向上长出插画、
-       盖住读数条。手机改成「插画一格 + 控制条一格」自然流式排布，容器高度跟着内容走。
-       插画压到 100px：中文 chips 单行（整块 132px），英 / 西语的两行 chips 让整块到 164px，
-       但第一个内容入口仍在 780px 之上；插画本身（`.md-lab-scene`）三语都不超过 100px，
-       `layout_consistency.spec.ts` 的「小塔」契约仍在。 */
-    .md-home-lab .md-home-art {
-      height: auto;
-      min-height: 0;
-      grid-template-rows: 100px auto;
-    }
-
-    .md-lab-console {
-      position: static;
-      gap: 0;
-      padding: 2px 0 0;
-      background: none;
+  /* 平板档（<900）的传播模拟再收一档：四列读数折两列（列宽不足以容纳西语长标签），
+     组间距与滑杆列距收紧，三列滑杆与手机档一致保留。 */
+  @media (width < 900px) {
+    .md-lab-readouts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
     }
 
     .md-lab-chips {
-      gap: 2px 6px;
-      padding-inline-start: 0;
+      gap: 6px;
+    }
+
+    .md-lab-controls {
+      gap: 8px;
+    }
+  }
+
+  /* 手机档（<640）单列：传播模拟取消 `max-width: 460px` 居中，让头部 / 读数 / 场景 /
+     滑杆 / 说明与左栏文案、BAND 行同宽铺满整行，两侧不再留空。 */
+  @media (width < 640px) {
+    .md-home-lab {
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  /* 窄平板（640–899）的传播模拟：整行两栏 —— 左场景、右「方式/昼夜 + 三根滑杆纵排」，
+     读数四列通栏、说明通栏；把 900 以下原本挤压的三列滑杆还给每根整列宽度。 */
+  @media (min-width: 640px) and (width < 900px) {
+    .md-home-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-areas:
+        "head head"
+        "readouts readouts"
+        "art chips"
+        "art controls"
+        "note note";
+      column-gap: 20px;
+      row-gap: 8px;
+      max-width: none;
+      margin: 0;
+      align-self: stretch;
+    }
+
+    .md-lab-info,
+    .md-lab-body {
+      display: contents;
+    }
+
+    .md-lab-head {
+      grid-area: head;
+    }
+
+    .md-lab-readouts {
+      grid-area: readouts;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    .md-home-art {
+      grid-area: art;
+      align-self: center;
+    }
+
+    .md-lab-chips {
+      grid-area: chips;
+    }
+
+    .md-lab-controls {
+      grid-area: controls;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .md-lab-control-head {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .md-lab-note {
+      grid-area: note;
     }
   }
 }

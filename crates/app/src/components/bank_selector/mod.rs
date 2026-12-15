@@ -103,7 +103,7 @@ pub fn QuestionBankSelector(
   selected_version: RwSignal<Option<String>>,
   selected_bank: RwSignal<Bank>,
   #[prop(into)] disabled: Signal<bool>,
-  /// 紧凑模式：摆在首页首行的 BAND 位置，版本下拉 + 类别键 + 刷新挤在一行。
+  /// 紧凑模式：摆在首页首屏左栏底部的 BAND 行，题库标签 + 类别键 + 版本下拉 + 刷新挤在一行。
   /// 像素首页保持完整版（大标题、更新时间、类别说明都不省）。
   #[prop(optional)]
   compact: bool,
@@ -283,7 +283,7 @@ pub fn QuestionBankSelector(
   };
 
   // 紧凑版的触发器只留版本名：状态灯与「最新」徽标是完整版（像素首页）的信息密度，
-  // 放进首屏首行会把一行小标签变成一排控件。不可用的版本仍要看得出来，所以只在**异常**时带状态图标；
+  // 放进首屏 BAND 行会把一行小标签变成一排控件。不可用的版本仍要看得出来，所以只在**异常**时带状态图标；
   // 「最新」与每个版本的可用状态都在展开的列表里。
   // 首行会被窄屏压到 70px：名字必须自己 `truncate`，靠 `Select` 触发器那层
   // `[&>span]:line-clamp-1` 只夹得住直接子元素，夹不住这里嵌套的 flex，
@@ -369,7 +369,7 @@ pub fn QuestionBankSelector(
   view! {
     {move || {
       if loading.get() && versions.with(Vec::is_empty) {
-        // 紧凑版在首屏首行：只占一行文字，避免加载态把标题推下去。
+        // 紧凑版在首屏 BAND 行：只占一行文字，避免加载态把左栏内容推下去。
         if compact {
           return view! {
             <span class="md-home-picker-loading">
@@ -389,15 +389,14 @@ pub fn QuestionBankSelector(
         }
         .into_any();
       }
-      // 紧凑版：首屏首行的 BAND 位置。视觉上只是一枚标签 + 三个类别键 + 版本下拉，
+      // 紧凑版：首页首屏左栏底部的 BAND 行。视觉上只是一枚标签 + 三个类别键 + 版本下拉，
       // 但控件、键盘契约与无障碍名仍与完整版共用同一个 `Select` / `ChipGroup`。
       if compact {
         return view! {
           <div class="md-home-picker">
-            // 四个控件同排（`.md-home-picker-controls`）：窄屏只压缩版本下拉，
-            // 刷新键不另起一行。错误块仍留在外层，独占一行。
+            // 标签 + 类别键 + 版本 + 刷新同排；窄屏允许折行（BAND 行本身可折行）。
             <div class="md-home-picker-controls">
-              <span class="md-label">{move || t("home.band")}</span>
+              <span class="md-label">{move || t("home.band-bank")}</span>
               <ChipGroup
                 value=bank_value
                 on_change=on_bank
@@ -408,7 +407,11 @@ pub fn QuestionBankSelector(
                   available_banks
                     .get()
                     .into_iter()
-                    .map(|bank| view! { <Chip value=bank.as_str()>{bank.as_str().to_owned()}</Chip> })
+                    .map(|bank| {
+                      view! {
+                        <Chip value=bank.as_str()>{move || bank_class(bank.as_str())}</Chip>
+                      }
+                    })
                     .collect_view()
                 }}
               </ChipGroup>
@@ -433,7 +436,7 @@ pub fn QuestionBankSelector(
                 if m.is_empty() { t("exam.refresh-bank-config") } else { m }
               })>
                 <Button
-                  variant=Variant::Ghost
+                  variant=Variant::Secondary
                   size=Size::IconSm
                   class="md-home-picker-refresh"
                   loading=refreshing

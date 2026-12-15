@@ -22,20 +22,22 @@ PRESS.register({
             <span><i class="pp-lamp" style="--lamp: var(--verm)"></i>TX 待发射</span>
             <span><i class="pp-lamp" style="--lamp: var(--cobalt)"></i>S9 合格线</span>
           </div>
-          <div class="pp-operator">
-            <span class="pp-label">OPERATOR · LV 07</span>
-            <span class="pp-lab-xp" role="progressbar" aria-label="经验" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
-              <i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i>
-              <i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i>
-              <i data-lit="1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </span>
-            <span class="pp-caption">42 / 80 XP</span>
-            <span class="pp-caption">今日 24 · 连续 6 d</span>
-          </div>
-          <div class="pp-lab-legend">
-            <span><i style="--l:var(--mint)"></i>地波 · &lt; 3 MHz</span>
-            <span><i style="--l:var(--cobalt)"></i>天波 · 3–30 MHz</span>
-            <span><i style="--l:var(--verm)"></i>空间波 · &gt; 30 MHz</span>
+          <div class="pp-hero-copy-side">
+            <div class="pp-operator">
+              <span class="pp-label">OPERATOR · LV 07</span>
+              <span class="pp-lab-xp" role="progressbar" aria-label="经验" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+                <i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i>
+                <i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i><i data-lit="1"></i>
+                <i data-lit="1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+              <span class="pp-caption">42 / 80 XP</span>
+              <span class="pp-caption">今日 24 · 连续 6 d</span>
+            </div>
+            <div class="pp-lab-legend">
+              <span><i style="--l:var(--mint)"></i>地波 · &lt; 3 MHz</span>
+              <span><i style="--l:var(--cobalt)"></i>天波 · 3–30 MHz</span>
+              <span><i style="--l:var(--verm)"></i>空间波 · &gt; 30 MHz</span>
+            </div>
           </div>
           <div class="pp-band">
             <span class="pp-label" id="band-label">BAND · 题库</span>

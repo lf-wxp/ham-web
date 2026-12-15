@@ -185,6 +185,7 @@ PRESS.register({
       <div class="pp-master-head"><h2 class="pp-title">12 / 设计板外壳</h2><span class="pp-meta">260 RAIL / 60 BAR</span></div>
       <div class="pp-master-card">
         <p>外壳：260px 侧栏 + 60px 固定 header；页面层 header 吸顶在外壳 header 下方，footer 随页面。核心切换区固定顺序 <code>MOBILE · DARK/LIGHT · S9|PIXEL</code>。</p>
+        <p>页面层 header：品牌 + 六导航 +「更多」（186 条全站路由目录）+ <code>⌘K</code> 调谐台 + 全站搜索（<code>/</code> 键，静态内容 + 页面）+ 设置；移动端只留品牌 + 搜索 + 设置，底部 dock 的「更多」打开同一份目录。</p>
         <p>跨版契约：<code>route / board / theme / view</code>；页面、主题、视口一致。设计板条目编号：<code>M</code> 总版、<code>01–186</code> 产品页、<code>K01–K10</code> 组件 / 规范板。</p>
       </div>
     </section>
@@ -203,6 +204,7 @@ PRESS.register({
         <ul class="pp-master-check">
           <li>左侧 197 条 / 7 组，编号 M、01–186、K01–K10；与 S9 同结构、同命名、同顺序。</li>
           <li>页面自带站点 header（吸顶）与 footer；外壳 header 固定在顶。</li>
+          <li>页面 header 与 S9 对齐：六导航 +「更多」路由目录 + ⌘K 调谐台 + 全站搜索（/）+ 设置；移动端 dock 的「更多」打开同一份目录。</li>
           <li>一屏一个落点；读数上屏、说明上纸；无全宽卡堆叠。</li>
           <li>色彩 / 字体 / 图标 / 间距 / 材质都从本总版的 token 取；页面不写死色值。</li>
           <li>响应式 320 / 390 / 768 / 1024 / 1440 无横向滚动。</li>

@@ -40,8 +40,9 @@
   #board[data-enter='1'] .s9-board-body > *,
   .s9-print-page .s9-board-body > * { animation: none; opacity: 1; transform: none; }
   .s9-print-page [data-act='mobile-view'],
-  .s9-mobile-bar,
-  .s9-mobile-shell { display: none; }
+  .s9-viewport-bar,
+  .s9-mobile-shell,
+  .s9-preview-shell { display: none; }
   .s9-seven,
   .s9-scope { background: var(--surface-2); }
   .s9-scope-no-signal { background: var(--surface); }

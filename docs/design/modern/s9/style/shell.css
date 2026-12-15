@@ -170,7 +170,9 @@
 .s9-canvas {
   flex: 1;
   overflow: auto;
-  padding: 0 24px 24px;
+  --canvas-pad-x: 24px;
+  --page-pad-x: 24px;
+  padding: 0 var(--canvas-pad-x) 24px;
   background-image:
     radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0),
     linear-gradient(var(--bg), var(--bg));
@@ -178,8 +180,7 @@
 }
 .s9-board {
   position: relative;
-  max-width: var(--page-max);
-  margin: 0 auto;
+  margin: 0;
   border: 0;
   border-radius: 0;
   background: transparent;

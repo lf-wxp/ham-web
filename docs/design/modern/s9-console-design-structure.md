@@ -28,8 +28,8 @@
 | CSS 变量 | 138 | `:root` + `html[data-theme='light']` + `@media print` |
 | 语义图标路径 | 25 | `ICON_PATHS` |
 | 字体文件 | 5 | `@font-face`（4 个字族，Mono 分 400 / 600 两个字重） |
-| 交互动作 `data-act` | 92 | HTML / 工厂模板声明；`S9.onAction` 101 个 `case` 分支覆盖全部 92 个 |
-| 动作分支 `case` | 101 | `S9.onAction` 单一分发 |
+| 交互动作 `data-act` | 93 | HTML / 工厂模板声明；`S9.onAction` 102 个 `case` 分支覆盖全部 93 个 |
+| 动作分支 `case` | 102 | `S9.onAction` 单一分发 |
 | 响应式规则 | 视口 7 档 + `#board[data-view='mobile']` 99 条 | `responsive.css`（61 条）+ `a11y-and-targets.css`（38 条） |
 | 物理模块文件 | 347 | `docs/design/modern/s9/` 下 17 个 CSS + 330 个 JS（其中 124 个组件文件、197 个板文件、9 个注册表 / 运行时 / 数据文件），装配入口只保留 DOM 骨架与按序 link/script |
 | 静态全局宿主 | 9 | `#status` `#bar-tools` `#board` `#overlay` `#palette` `#drawer` `#modal` `#print-stack` `#s9-live`；`.s9-pk-layer` 与 Toast 由运行时挂到 `body` |
@@ -183,7 +183,7 @@ docs/design/
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
 | `.s9-shell` / `.s9-bar` / `.s9-rail` / `.s9-main` / `.s9-canvas` / `.s9-foot` | 设计控制台框架 | grid `236px + 1fr` / 顶栏 60px；画布 24px 工程网格（`--grid`），`--surface` 底 | `data-grid='1'` 显示网格与尺寸标注 | `grid` 动作 | M01 |
-| `F.brand` | 品牌标识 | 28px 标记 + `--font-display` 名称 | 无 | 无 | M01 |
+| `F.brand` | 品牌标识 | 28px 天线塔 + 双侧电波线稿标记（蓝塔 / 橙信标）+ `--font-display` 名称 | 无 | 无 | M01 |
 | `F.toolButton` / `F.barTools` | 顶栏工具区 | 30px 高 / `--r2` / `--surface-2` 底 / `--line` 描边；前导 14px inline SVG | `data-on='1'` 换 `--accent-ink` 字与 `--accent` 边框；`hover` 提亮描边 | `scan` `grid` `reduce` `mobile-view` `palette` `drawer` `print` `theme` | M05, M06, M07, M15 |
 | `F.navItem` | 侧栏目录项 | grid `30px + 1fr` / 左 2px 透明边 / 右侧圆角 | `data-on='1'` 行动色左条 + 字；`aria-current='page'` | `go` + `data-board` | M01, M15 |
 | `.s9-status` / `S9.statusText()` | 全局状态灯与频率读数 | 8px 灯 + 等宽读数 | `data-state` = `idle` / `scanning` / `locked` / `no-signal`；扫描时闪烁 | `scan` `tune` `meter` | M01, M15 |
@@ -198,7 +198,8 @@ docs/design/
 | `F.frameMoreTrigger` / `F.frameMorePanel` / `F.frameMoreGroup` / `F.frameMoreItem` / `F.frameMore` | 全站路由目录（Picker 宽版） | 头尾固定、body 滚动、18 分组、186 条路由；四角 `--r3` | `data-open` / `data-active` / `data-on`；筛选三态 | `frame-more-close` `palette-pick` `go` | M05, M06, M07, M09 |
 | `F.mobileDock` / `F.phoneDock` | 移动端底部 dock / 静态展示 | 5 项 grid，20px 图标 + 12px 文字；`bottom: calc(11px + var(--safe-bottom))` | `data-on='1'` + `aria-current` | `dock-nav` `palette` `go` | M01, M07, M14 |
 | `F.panelHead` / `F.sectionHead` | 面板 / 区块标题行 | 标题 + 等宽 meta / 说明 | 无 | 无 | M04 |
-| `.s9-mobile-shell` / `.s9-mobile-screen` | 移动端预览容器 | `--mw` 宽（360/390/480）、26px 圆角、720px 屏、四方向 `--safe-*` 内边距 | `#board[data-view='mobile']` 真实重排（不是缩放） | `mobile-width` | M01, M15 |
+| `.s9-mobile-shell` / `.s9-mobile-screen` | ≤480 视口预览手机壳（360 / 390 / 480 与任意 320–480） | `--mw` 宽、26px 圆角、720px 屏、四方向 `--safe-*` 内边距；顶部 `.s9-viewport-bar`，右侧 `.s9-vp-resize` 手柄 | `#board[data-view='mobile']` 真实重排（不是缩放） | `mobile-width`（`S9.setPreviewWidth` 统一切宽度与拖拽） | M01, M15 |
+| `.s9-preview-shell` / `.s9-preview-frame` / `html[data-embed='1']` | >480 视口预览嵌入 iframe（等宽真实视口，页面 `@media` 断点响应） | `--mw` 视口宽 + 24px 外框；`?embed=1` 隐藏设计板外壳，`<768` 复刻站点顶栏窄屏态 | 父板换板 / 主题 / 配色经 `postMessage` 同步，宽度只改外壳 CSS | `mobile-width` / `mobile-view` / `viewport-desktop` / `data-vw-range` / `data-vw-input` | M01, M15 |
 
 ### 3.4 M04 版式容器与排版标签
 
@@ -275,7 +276,7 @@ docs/design/
 | `F.table` | 表格 | 12px / 无竖线；两档密度 `data-density` = standard(8/12) / compact(5/8) | 排序 `data-sort` 三态 + `aria-sort`；`data-selected='1'` 蓝左条；hover 行高亮 | `kit-sort` `kit-density` `kit-row` | M04, M05 |
 | `F.readout` / `F.tile` / `F.tileButton` / `F.stat` / `F.formula` | 只读读数、Stat 卡、公式 | `--r3` 卡 / `--surface-2` 底 / 等宽墨色（不染行动色） | 只读态不进焦点链 | 部分 `tileButton` 可点朗读 | M04 |
 | `F.progress` / `F.bars` / `F.waterfall` / `F.spectrum` / `F.scope` / `F.wave` / `F.meter` | 进度、频谱、瀑布、示波、S 表 | 频谱柱 `--bar-top/bottom/edge`；示波屏 `--screen-bg` + `--screen-grid`；热力 11 档 `--scale-*` | `data-state='now'` 闪烁；`data-pick='1'` 橙描边；`data-lv` 色阶；离屏暂停 | `due-pick` `heat-pick` `row-pick` `tool-chart` | M01, M04 |
-| `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；答题卡 8 列 / 28px（移动 5 列 / 28px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` | `tune` `exam-cell` `q-book` | M04, M07 |
+| `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；滑块默认 6 档刻度 + 数值气泡，传 `value/min/max/step` 为通用参数滑杆（无刻度气泡，首页传播模拟三根同源）；答题卡 8 列 / 28px（移动 5 列 / 28px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` / `aria-valuetext`；`data-min/max/step` | `tune` `lab-range` `exam-cell` `q-book` | M04, M07 |
 | `F.toolChart` / `F.workbenchChart` | 工具页专属图表 | SVG 320×160，参数与主图联动 | `data-chart` 换型（Smith / 方向图 / 瀑布） | `tool-param` `wb-param` `wb-chart` | M01, M04 |
 
 ### 3.12 M12 上传与文件
@@ -288,7 +289,7 @@ docs/design/
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `F.propLab` + 氛围层 | 首页传播模拟（读数条 / 三档路径 / 塔台 / 双接收机 / 控制条） | 读数条在主视觉上方；SVG `viewBox="0 0 420 360"`、场景 320px 高，柔光 `blur(52px)`；路径取 `--accent` / `--violet` / `--blue`，白天 / 夜间只换晕色与星点 | `data-active` 只让当前方式流动（2.8s，回波 3.6s）、环波 3.8s 负相位、LED 1.8s；滑杆输入只改文本与几何属性；`data-offscreen='1'` 时暂停；`data-anim='off'` / `data-reduce='1'` 静止 | `lab-mode` / `lab-period` + 三个 `data-lab-range`；首帧 `S9.attrI(n)` 错峰；滚动 `IntersectionObserver` 打 `data-reveal='in'` | M01, M11, M15 |
+| `F.propLab` + 氛围层 | 首页传播模拟（标题状态 / 四列读数 / 场景 / 方式昼夜 / 滑杆 / 说明） | 首页上半布局参考 PIXEL PRESS：右栏 `max-width: 460px` 顺序竖排（640–899 窄平板改为整行两栏：左场景 + 右方式昼夜 / 纵排滑杆），场景 `viewBox="0 20 420 210"`（2:1 宽画幅，正圆底盘 / 内圈 / 月晕 / 环波收小半径自包含、不拉伸不变形、不做上下裁切）、桌面 240px / `<1024` 按 2:1 自适应（手机档传播模拟满宽、不居中收窄），柔光 `blur(52px)`；路径取 `--accent` / `--violet` / `--blue`，白天 / 夜间只换晕色与星点；发射塔组用带序号的 `-mast` 渐变描边 | `data-active` 只让当前方式流动（2.8s，回波 3.6s）、环波 3.8s 负相位、LED 1.8s；三根参数滑杆走共享 `F.slider`，拖动 / 键盘只改文本与几何属性；`data-offscreen='1'` 时暂停；`data-anim='off'` / `data-reduce='1'` 静止 | `lab-mode` / `lab-period` + 三个 `data-lab-range`（共享滑杆）；首帧 `S9.attrI(n)` 错峰；滚动 `IntersectionObserver` 打 `data-reveal='in'` | M01, M11, M15 |
 | `F.tower` | 窄屏预览板的简笔塔 | SVG 200px 高（预览里 110px） | 环波 4200ms 负相位；降级口径同 `F.propLab` | 静态装饰 | M01, M15 |
 
 ### 3.14 M14 页面板与注册表
@@ -308,8 +309,8 @@ docs/design/
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
 | `S9.state` | 全局状态（42 个字段） | 无 | 主题 / 网格 / 降级 / 移动预览 / 频点 / 计时 / 面板开合等 | 由 `S9.onAction` 写 | 无 |
-| `S9.render` / `S9.setBoard` | 装配板头 + 板体 + 手机壳 | `#board` 全量替换；切板 / 换视图才回顶部 | `data-enter` `data-view` `data-mw`；按 `data-*` 身份找回焦点 | `go` `mobile-view` `mobile-width` | M14 |
-| `S9.onAction` | 唯一动作分发（101 个 case） | 无 | 改状态 → `S9.render()` / `S9.syncChrome()` / Toast | 所有 `data-act` | M14, M02–M13 |
+| `S9.render` / `S9.setBoard` | 装配板体 + 视口预览（≤480 手机壳 / >480 嵌入 iframe） | `#board` 全量替换；嵌入预览已装载时只更新工具栏 / 发同步消息；切板 / 换视图才回顶部 | `data-enter` `data-view` `data-mw`；按 `data-*` 身份找回焦点 | `go` `mobile-view` `mobile-width` `viewport-desktop` | M14 |
+| `S9.onAction` | 唯一动作分发（102 个 case） | 无 | 改状态 → `S9.render()` / `S9.syncChrome()` / Toast | 所有 `data-act` | M14, M02–M13 |
 | `S9.presence` / `S9.closeAll` / `S9.pkCloseAll` | 退场与互斥 | 120ms 出（REDUCE 归 0）；关闭态 `pointer-events:none` | `data-state='closed'` | Esc / 点遮罩 / `close` / 切板 | M08, M09 |
 | `S9.syncChrome` / `S9.refreshScale` / `S9.statusText` | 主题、工具区、色板 tooltip、状态灯同步 | `--tr-theme` 180ms 只换颜色不重建 DOM | `data-theme` / `data-grid` / `data-reduce` / `data-anim` | `theme` `grid` `reduce` | M01, M02, M07 |
 | `S9.enforceMinFont` | 中文文本 ≥12px 守卫 | 每次 render 后按叶子节点兜底，修正数写 `#board[data-small-cjk]` | 无 | 自动 | M14 |
@@ -414,7 +415,7 @@ docs/design/
 | 组 | 代表动作 | 行为 |
 | --- | --- | --- |
 | 导航与切板 | `go` `dock-nav` `palette-pick` `site-search` | `S9.setBoard()` → `S9.render()`；⌘K 结果可带 `?q=` / 锚点 |
-| 控制台开关 | `theme` `grid` `reduce` `mobile-view` `mobile-width` `print` `scan` | 写 `S9.state` → `S9.syncChrome()` / `S9.render()`；打印走 `S9.buildPrint()` |
+| 控制台开关 | `theme` `grid` `reduce` `mobile-view` `mobile-width` `viewport-desktop` `print` `scan` | 写 `S9.state` → `S9.syncChrome()` / `S9.render()`；视口宽度统一走 `S9.setPreviewWidth()`；打印走 `S9.buildPrint()` |
 | 浮层 | `palette` `drawer` `close` `frame-more-close` `dlg-pick` | `open*` / `S9.closeAll()`；打开前 `S9.pkCloseAll(true)` |
 | 表单与选择器 | `pk-toggle` `pk-opt` `pk-day` `pk-time` `pk-step` `kit-*` | 选项状态写回 `S9.state`，同步 `aria-*` 与错误态 |
 | 页面业务 | `exam-*` `q-*` `due-pick` `heat-pick` `cat-pick` `tool-param` `wb-param` | 板内状态刷新；图表 → 列表联动只改行 `hidden` 与计数文案 |

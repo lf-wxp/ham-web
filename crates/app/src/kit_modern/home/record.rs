@@ -15,7 +15,7 @@ use super::waterfall::Waterfall;
 pub(super) fn Record() -> impl IntoView {
   let stats = crate::study::load_stats();
   let answered = stats.total.answered;
-  let streak = crate::rpg::load_profile().streak;
+  let streak = crate::rpg::load_streak();
 
   view! {
     <SectionCard

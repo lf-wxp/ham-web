@@ -1,7 +1,17 @@
 /* S9 CONSOLE · s9/src/main.js · 逻辑模块见 docs/design/modern/s9-console-design-structure.md */
 document.addEventListener('change', (ev) => {
   const target = ev.target instanceof Element ? ev.target : null;
-  if (target && target.matches('.s9-scheme-select')) S9.setScheme(target.value);
+  if (target && target.matches('.s9-scheme-select')) { S9.setScheme(target.value); return; }
+  // 视口宽度数字输入：失焦 / Enter 时提交；越界夹回 320–1600，非法输入还原当前值。
+  if (target && target.matches('[data-vw-input]')) {
+    const raw = Number(target.value);
+    if (Number.isFinite(raw) && String(target.value).trim() !== '') {
+      S9.setPreviewWidth(raw, { commit: true });
+      target.value = String(S9.state.mobileWidth);
+    } else {
+      target.value = String(S9.clampViewportWidth(S9.state.mobileWidth));
+    }
+  }
 });
 
 document.addEventListener('click', (ev) => {
@@ -28,12 +38,6 @@ document.addEventListener('click', (ev) => {
 });
 
 document.addEventListener('input', (ev) => {
-  // 首页传播模拟：三根原生滑杆只改插画与读数，不重建整板，拖动时焦点与指针捕获都不丢。
-  const labRange = ev.target.closest ? ev.target.closest('[data-lab-range]') : null;
-  if (labRange) {
-    S9.labSetRange(labRange.dataset.labRange, Number(labRange.value));
-    return;
-  }
   // 史密斯圆图：滑杆与频率输入只局部刷新读数，不重建整板，拖动时焦点与指针捕获都不丢。
   const smRange = ev.target.closest ? ev.target.closest('[data-sm-range]') : null;
   if (smRange) {
@@ -246,6 +250,7 @@ document.addEventListener('input', (ev) => {
 
 let knobDrag = null;
 let sliderDrag = null;
+let viewportResize = null;
 /* 史密斯圆图拖动：捕获挂在 <svg> 上，重画内部图元不会中断拖动。 */
 let smDrag = null;
 // 频率输入失焦时把越界值夹回 0.1–6000 MHz，并写回归一化后的显示值。
@@ -291,6 +296,13 @@ document.addEventListener('pointerdown', (ev) => {
     );
     return;
   }
+  const vpResize = ev.target.closest('[data-vw-resize]');
+  if (vpResize) {
+    viewportResize = { id: ev.pointerId, startX: ev.clientX, startWidth: S9.clampViewportWidth(S9.state.mobileWidth) };
+    try { vpResize.setPointerCapture(ev.pointerId); } catch (err) { /* 非指针事件忽略 */ }
+    ev.preventDefault();
+    return;
+  }
   const knob = ev.target.closest('.s9-knob');
   if (knob) {
     knobDrag = { startY: ev.clientY, startFreq: S9.state.freq };
@@ -302,13 +314,17 @@ document.addEventListener('pointerdown', (ev) => {
   if (sl) {
     sliderDrag = sl;
     sl.setPointerCapture(ev.pointerId);
-    S9.tuneFromSlider(sl, ev.clientX);
+    S9.dragSlider(sl, ev.clientX);
     ev.preventDefault();
   }
 });
 document.addEventListener('pointermove', (ev) => {
+  if (viewportResize && ev.pointerId === viewportResize.id) {
+    S9.setPreviewWidth(viewportResize.startWidth + (ev.clientX - viewportResize.startX), { live: true });
+    return;
+  }
   if (knobDrag) S9.tune(knobDrag.startFreq + (knobDrag.startY - ev.clientY) * .06);
-  if (sliderDrag) S9.tuneFromSlider(sliderDrag, ev.clientX);
+  if (sliderDrag) S9.dragSlider(sliderDrag, ev.clientX);
 });
 const morseKeyUp = () => {
   const key = document.querySelector('[data-morse-send-key][data-state="active"]');
@@ -318,8 +334,17 @@ const morseKeyUp = () => {
   key.dataset.state = 'idle';
   S9.morseToneStop();
 };
-document.addEventListener('pointerup', () => { knobDrag = null; sliderDrag = null; morseKeyUp(); });
-document.addEventListener('pointercancel', () => { knobDrag = null; sliderDrag = null; morseKeyUp(); });
+const pointerDragEnd = () => {
+  if (viewportResize) {
+    viewportResize = null;
+    S9.commitPreviewWidth();
+  }
+  if (sliderDrag && sliderDrag.dataset && sliderDrag.dataset.vwRange) S9.commitPreviewWidth();
+  knobDrag = null;
+  sliderDrag = null;
+};
+document.addEventListener('pointerup', () => { pointerDragEnd(); morseKeyUp(); });
+document.addEventListener('pointercancel', () => { pointerDragEnd(); morseKeyUp(); });
 document.addEventListener('wheel', (ev) => {
   const knob = ev.target.closest('.s9-knob');
   if (!knob) return;
@@ -329,10 +354,13 @@ document.addEventListener('wheel', (ev) => {
 
 document.addEventListener('keydown', (ev) => {
   const s = S9.state;
+  const embed = !!S9.embed;
   const mod = ev.metaKey || ev.ctrlKey;
+  // 嵌入预览（父板 >480px 视口）：只屏蔽会驱动设计板外壳的全局快捷键（M / 方向键换板 / ⌘K / `/`），
+  // 页面内交互（滑杆方向键、练习页 1–4 / Enter、各 tablist、Esc 收浮层）仍走下面同一套分支。
   // 与产品分工一致：⌘K / Ctrl+K 只做路由跳转，/ 才开全局静态搜索。
-  if (mod && ev.key.toLowerCase() === 'k') { ev.preventDefault(); S9.openPalette(); return; }
-  if (ev.key === '/' && !mod && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)
+  if (!embed && mod && ev.key.toLowerCase() === 'k') { ev.preventDefault(); S9.openPalette(); return; }
+  if (!embed && ev.key === '/' && !mod && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)
       && !document.activeElement.isContentEditable) { ev.preventDefault(); S9.openGlobalSearch(); return; }
   // 易混淆辨析的模式 tablist：方向键 / Home / End 移动并激活，和产品 Tabs 的键盘契约一致。
   if (ev.target instanceof Element) {
@@ -538,19 +566,42 @@ document.addEventListener('keydown', (ev) => {
     || ae.isContentEditable || ae.getAttribute('role') === 'combobox' || ev.isComposing;
   if (typing) return;
   if (ev.key.toLowerCase() === 'm') {
-    S9.onAction('mobile-view', document.body, ev);
+    if (!embed) S9.onAction('mobile-view', document.body, ev);
     return;
   }
-  const tuning = document.activeElement.classList.contains('s9-knob') || document.activeElement.classList.contains('s9-slider');
+  // 预览右侧拖拽手柄：方向键 ±10px（Shift ±1px），Home / End 到 320 / 1600。
+  if (ae.dataset && ae.dataset.vwResize !== undefined
+      && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) {
+    ev.preventDefault();
+    const V = S9.VIEWPORT;
+    const cur = S9.clampViewportWidth(s.mobileWidth);
+    const step = ev.shiftKey ? 1 : V.step;
+    let next = cur;
+    if (ev.key === 'Home') next = V.min;
+    else if (ev.key === 'End') next = V.max;
+    else next = cur + ((ev.key === 'ArrowRight' || ev.key === 'ArrowUp') ? step : -step);
+    S9.setPreviewWidth(next, { commit: true });
+    return;
+  }
+  const tuning = ae.classList.contains('s9-knob') || ae.classList.contains('s9-slider');
   if (tuning && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) {
     ev.preventDefault();
-    const d = (ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : -1) * (ev.key === 'ArrowUp' || ev.key === 'ArrowDown' ? .5 : .1);
-    S9.tune(s.freq + d);
+    if (ae.dataset.labRange || ae.dataset.vwRange) S9.stepSliderByKey(ae, ev.key);
+    else {
+      const d = (ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : -1) * (ev.key === 'ArrowUp' || ev.key === 'ArrowDown' ? .5 : .1);
+      S9.tune(s.freq + d);
+    }
+    return;
+  }
+  if ((ae.dataset.labRange || ae.dataset.vwRange) && ['PageUp', 'PageDown', 'Home', 'End'].includes(ev.key)) {
+    ev.preventDefault();
+    S9.stepSliderByKey(ae, ev.key);
     return;
   }
   if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
     // 焦点在滑杆上时方向键归滑杆（灰线台 ±0.5 h 步进、按键盘换板二选一），不能同时换板。
     if (ae.getAttribute('role') === 'slider' || ae.closest('[data-gl-scrub]')) return;
+    if (embed) return;
     ev.preventDefault();
     const i = S9.pages.findIndex(p => p.id === s.board);
     const next = clamp(i + (ev.key === 'ArrowRight' ? 1 : -1), 0, S9.pages.length - 1);
@@ -584,11 +635,21 @@ window.addEventListener('afterprint', () => {
 });
 
 const qp = new URLSearchParams(location.search);
+// 嵌入预览：父板以 iframe 按所选视口宽度加载本页，隐藏设计板外壳，只渲染页面本身。
+S9.embed = qp.get('embed') === '1';
+if (S9.embed) document.documentElement.dataset.embed = '1';
 const qTheme = qp.get('theme');
 if (qTheme === 'light' || qTheme === 'dark') S9.state.theme = qTheme;
 const qScheme = qp.get('scheme');
 if (qScheme && S9.SCHEMES.some(([id]) => id === qScheme)) S9.state.scheme = qScheme;
-if (qp.get('view') === 'mobile') S9.state.mobile = 1;
+if (!S9.embed) {
+  if (qp.get('view') === 'mobile') S9.state.mobile = 1;
+  const qW = qp.get('w');
+  if (qW !== null && qW.trim() !== '' && Number.isFinite(Number(qW))) {
+    S9.state.mobileWidth = S9.clampViewportWidth(Number(qW));
+    S9.state.mobile = 1;
+  }
+}
 const qRoute = qp.get('route');
 if (qRoute) {
   const routePage = S9.pages.find(p => p.route === qRoute);
@@ -598,6 +659,24 @@ const qBoard = qp.get('board');
 if (qBoard && S9.pages.some(p => p.id === qBoard)) S9.state.board = qBoard;
 const initial = location.hash.replace('#/', '');
 if (S9.pages.some(p => p.id === initial)) S9.state.board = initial;
+if (S9.embed) {
+  window.addEventListener('message', (ev) => {
+    // 只接受父窗口（同源 iframe 预览）或自身来源；file:// 下 origin 为 'null' 时也不能放开给任意窗口。
+    if (ev.source !== window.parent && ev.source !== window) return;
+    if (location.origin !== 'null' && ev.origin !== location.origin) return;
+    if (!ev.data || typeof ev.data !== 'object') return;
+    const d = ev.data;
+    if (d.type !== 's9-preview-sync') return;
+    let rerender = false;
+    if (d.board && S9.pages.some(p => p.id === d.board) && d.board !== S9.state.board) {
+      S9.state.board = d.board;
+      rerender = true;
+    }
+    if (d.theme === 'light' || d.theme === 'dark') S9.state.theme = d.theme;
+    if (d.scheme && S9.SCHEMES.some(([id]) => id === d.scheme)) S9.state.scheme = d.scheme;
+    if (rerender) S9.render(); else S9.syncChrome();
+  });
+}
 // 顶栏控件与其他界面控件同源：静态 HTML 只留容器，控件由 F.barTools() 渲染
 $('.s9-bar-tools').innerHTML = F.barTools();
 S9.render();

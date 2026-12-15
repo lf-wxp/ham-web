@@ -19,11 +19,11 @@
 
 - 品牌固定在顶栏左侧：标记 + 名称 + `DESIGN BOARD` 副标；窄屏依次隐藏副标与路由码。
 - 面包屑显示`分组 / 页面标题 / 路由 / 签名`；S9 与 Pixel 使用同一位置与字号层级。
-- 主区与侧栏各自滚动，顶栏不随任一滚动；页面内的站点 header 在主区顶部吸顶（外壳 header 之下，间隔 12px），footer 随页面滚动。
+- 主区与侧栏各自滚动，顶栏不随任一滚动；页面内的站点 header **横向铺满主区**（贴主区左右边，内容层与页面版心对齐）并在主区顶部吸顶（外壳 header 之下，间隔 12px），footer 随页面滚动。
 - 弹层 / 调谐台覆盖在两层 header 之上。
 - 侧栏顶部是搜索框，下面是分组目录，底部是覆盖统计；不放大块品牌区。
 - 两侧页面都直接铺在主区：**没有板卡或板头**；页面自带站点 header（吸顶）与站点 footer，标题 / 路由 / 签名由外壳面包屑承担。
-- 两个板都不再使用「移动端预览」作为独立入口：视口切换在顶栏右侧，作用于当前页。
+- 两个板都不再使用「移动端预览」作为独立入口：视口预览在顶栏右侧（`VIEWPORT`）进入，宽度在预览工具栏 / 手柄 / 设置抽屉里自由调节，作用于当前页。
 
 ### 1.1 断点分工
 
@@ -68,12 +68,12 @@
 顶栏右侧的核心切换区顺序固定：
 
 ```
-[ MOBILE ]  [ DARK / LIGHT ]  [ S9 | PIXEL ]
+[ VIEWPORT ]  [ DARK / LIGHT ]  [ S9 | PIXEL ]
 ```
 
 | 控件 | 行为 |
 | --- | --- |
-| `MOBILE` | 切换当前页的 390×844 视口；再点回到桌面。S9 用板内手机壳，Pixel 用 390px iframe（`embed=1`），两者都不另开「移动端板」。 |
+| `VIEWPORT` | 进入 / 退出当前页的视口预览（默认上次宽度，首次 390px；范围 320–1600）。预览态按钮显示当前宽度（`390 PX`）；预览工具栏提供预设 360 / 390 / 480 / 640 / 768 / 1024 / 1280、320–1600 滑杆（步进 10）、数值输入（1px 精度）、`桌面` 退出按钮；预览框右侧手柄可拖拽调宽（方向键 ±10px、Shift ±1px、Home / End 到 320 / 1600）。旧快捷键 `M` 仍切换预览 / 桌面。设置抽屉里有同一份视口预设、滑杆与数值输入。 |
 | `DARK / LIGHT` | 切换深 / 浅主题；按钮文字显示**当前主题**，浅色时 `data-on=1`。 |
 | `S9 / PIXEL` | 跨设计版切换；当前版本填充高亮，另一版本可点。 |
 
@@ -88,7 +88,7 @@
 - **Pixel**：`GRID`（网格纸开 / 关）、`REDUCE`（停止逐帧动画）、`⌘K`（页面调谐台）、`设置`（显示抽屉：网格 / 动效 / 主题 / 视口）、`PRINT`（打印当前页）。
 - **S9**：同样的 `GRID / REDUCE / ⌘K / 设置 / 输出`，最前面多一个 `SCAN`（信号扫描）。
 
-`<1350px` 时辅助工具整组收起，只保留 `MOBILE / THEME / SKIN`；核心切换区的位置、尺寸与顺序始终不变。
+`<1350px` 时辅助工具整组收起，只保留 `VIEWPORT / THEME / SKIN`；核心切换区的位置、尺寸与顺序始终不变。
 
 ## 4. 跨版切换契约
 
@@ -101,35 +101,36 @@
 | `theme` | `light` / `dark` | 主题；Pixel 内部映射为 `day` / `night` |
 | `scheme` | `classic` `forest` … | 配色方案 id；两套设计板共用同一组 id，缺省 / 未知回退 `classic` |
 | `rail` | `标题\|偏移[\|序号]`（如 `WSPR 弱信号传播\|3`） | 左侧目录当前顶部首条目的标题与相对偏移；同名条目再带「第几个」（0 起，缺省 0）；两板按标题对齐，保留切换前的菜单滚动位置。编码与恢复只在共享的 `docs/design/rail-sync.js` 里实现 |
-| `view` | `desktop` / `mobile` | 当前视口 |
+| `view` | `desktop` / `mobile` | 摘要视口：`desktop` 自适应桌面，`mobile` 固定宽预览（旧值，等价于 `w=390`） |
+| `w` | 320–1600 的整数（px） | 自定义预览宽度；存在且合法时优先于 `view`，小于 320 / 大于 1600 夹到边界，非法值忽略。预览态跨版始终带 `w`，同时保留 `view=mobile` 做兼容；桌面只传 `view=desktop` |
 
 示例：
 
 ```text
 S9 → Pixel:
-pixel-press.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile#/practice
+pixel-press.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile&w=768#/practice
 
 Pixel → S9:
-s9-console-design.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile
+s9-console-design.html?route=/practice&board=practice&theme=light&scheme=forest&view=mobile&w=768
 ```
 
 规则：
 
 1. **同一页面**：`route` 精确匹配；S9 专有板通过 `board` 保留，Pixel 回到首页时再带回。
-2. **同一主题**：跨版只传 `light` / `dark`，一一对应。Pixel 自己的移动预览 iframe 用 `day` / `night`
+2. **同一主题**：跨版只传 `light` / `dark`，一一对应。Pixel 自己的预览 iframe 用 `day` / `night`
    （同一份主题的内部写法），所以 Pixel 两种写法都认；任何其它取值两边都忽略、沿用默认。
-3. **同一视口**：`desktop` / `mobile`；切换后仍停在手机壳 / 手机 iframe。
+3. **同一视口宽度**：预览态传 `w=<宽度>`（并保留 `view=mobile` 兼容旧链接）；桌面传 `view=desktop` 且不带 `w`。`w` 存在时优先于 `view`，切换后停在同一个宽度的预览壳 / iframe。
 4. **页面内状态不跨文档**：表单草稿、正文滚动位置属于各自文档；切回原板时由原板自己的状态恢复，
    不通过 URL 传递。跨版保证「页 / 主题 / 配色 / 视口 / 左侧目录位置」一致：左侧目录位置通过 `rail`
    传「当前顶部首条目标题 + 相对偏移」，两板按标题定位（条目顺序与高度略有差异也不会漂移）。
 5. 参数只放查询串；页面路由放 hash（Pixel）或板 id（S9），两者不混用。
 
-## 5. 移动端
+## 5. 视口预览（移动端与自定义宽度）
 
-- **不设独立移动端板**：S9 的 `移动端 390 × 844` 板已移除；每个页面通过 `MOBILE` 进入 390 视口。
-- S9：当前板装进 `.s9-mobile-shell`，在板内保留原有交互与宽度档 360 / 390 / 480。
-- Pixel：当前页保留在 DOM，另渲染 390×844 的 iframe；iframe 以 `?embed=1` 打开，隐藏侧栏、顶栏与移动预览控件，只显示页面本身。
-- 两侧的 `MOBILE` 都在顶栏同一位置，再点退出；退出后回到桌面视图，页面不换。
+- **不设独立移动端板**：S9 的 `移动端 390 × 844` 板已移除；每个页面通过 `VIEWPORT`（或 `M`）进入预览，默认上次宽度（首次 390），并可在 320–1600 之间自由调节：预览工具栏预设 / 滑杆 / 数值输入、右侧手柄拖拽、设置抽屉控件都改同一份宽度状态。
+- S9：`宽度 ≤ 480` 时当前板装进 `.s9-mobile-shell`（沿用 `#board[data-view='mobile']` 的容器重排与原有交互，360 / 390 / 480 口径不变）；`宽度 > 480` 时装进等宽 iframe（`?embed=1&theme=…&scheme=…&board=…#/<id>`，iframe 视口恰好等于所选宽度），由页面真实 `@media` 断点按宽度响应；嵌入页隐藏外壳、只渲染页面本身，`<768` 保留站点顶栏的窄屏形态。父板换板 / 切主题 / 配色通过 `postMessage` 同步，不重新加载 iframe。
+- Pixel：当前页保留在 DOM 但隐藏，另渲染等宽 × 844 的 iframe（`?embed=1` 打开，隐藏侧栏、顶栏与预览控件，只显示页面本身）；iframe 宽度即所选宽度，外框额外 2px × 2 边。宽度 / 主题 / 配色直接改外壳与源地址，切换宽度不重建 iframe。
+- 两侧的 `VIEWPORT` 都在顶栏同一位置，再点退出（或点预览工具栏的「桌面」）；退出后回到桌面视图，页面不换；S9 与 Pixel 的预览工具栏、滑杆、数值输入与手柄键盘契约一致。
 
 ## 6. 文件与实现
 
@@ -141,7 +142,7 @@ s9-console-design.html?route=/practice&board=practice&theme=light&scheme=forest&
 | 切换 / 状态 | `modern/s9/src/runtime/actions.js`、`modern/s9/src/main.js` | `pixel/press/app.js` |
 | 配色方案 | `modern/s9/style/schemes.css`（`html[data-scheme]`） | `pixel/press/schemes.css`（`html[data-scheme]`） |
 | 目录位置同步 | 共享 `docs/design/rail-sync.js`（`window.HAM_DESIGN_RAIL`）；取条目 / 标题的适配在 `modern/s9/src/runtime/render.js` | 同左；适配在 `pixel/press/app.js` |
-| 移动预览 | 板内 `.s9-mobile-shell` | `?embed=1` iframe |
+| 视口预览 | 板内 `.s9-mobile-shell`（≤480）+ `?embed=1` iframe（>480） | `?embed=1` iframe（任意宽度） |
 
 修改任一外壳时同步本文件与两边入口；新增页面分区时先改 §2 的顺序表，再改两侧导航排序。
 
@@ -153,11 +154,11 @@ Pixel 侧是 `pixel/press/manifest.js` 里 `/_spec/*` 条目的 `s9` 字段（Pi
 ## 7. 验收
 
 - [ ] 两侧侧栏 260px、顶栏 60px；品牌、面包屑、搜索、导航、底部统计位置一致。
-- [ ] 页面 header 在主区顶部吸顶（外壳 header 之下，间隔 12px），页面 footer 随页面滚动；两层 header 不重叠。
-- [ ] 两侧核心切换控件 `MOBILE / THEME / SKIN` 都在顶栏最右，顺序相同。
+- [ ] 页面 header 横向铺满主区（内容层与版心对齐）并在主区顶部吸顶（外壳 header 之下，间隔 12px），页面 footer 随页面滚动；两层 header 不重叠。
+- [ ] 两侧核心切换控件 `VIEWPORT / THEME / SKIN` 都在顶栏最右，顺序相同。
 - [ ] 两侧辅助工具（GRID / REDUCE / ⌘K / 设置 / 输出）同序；Pixel 有 PRINT，S9 多一个 SCAN；窄屏整组收起。
-- [ ] S9 侧栏不再出现「移动端 390 × 844」板；每页 `MOBILE` 仍可用。
-- [ ] S9 ↔ Pixel 切换后，页面、主题、视口三者一致；S9 专有板经 `board` 参数可回到原板。
-- [ ] Pixel 手机预览的 iframe 内没有侧栏与顶栏；S9 手机壳不出现双重外壳。
+- [ ] S9 侧栏不再出现「移动端 390 × 844」板；每页 `VIEWPORT` 与 `M` 仍可进入预览，宽度 320–1600 连续可调。
+- [ ] S9 ↔ Pixel 切换后，页面、主题、视口宽度三者一致（预览态带 `w`，S9 专有板经 `board` 回到原板）。
+- [ ] Pixel 预览 iframe 内没有侧栏与顶栏；S9 预览不出现双重外壳（≤480 手机壳、>480 嵌入页）。
 - [ ] 1440 与 1200 下顶栏不横向溢出；侧栏搜索过滤后分组/计数同步。
 - [ ] 两侧 `cargo make check-structure` / `readme-check` 通过。

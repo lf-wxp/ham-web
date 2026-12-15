@@ -265,13 +265,6 @@
   .md-spotlight:hover::after {
     opacity: 1;
   }
-
-  /* 首屏视差由 `ModernHero` 里的滚动监听直接写 transform（见 hero.rs），
-     不再用 `animation-timeline`：那样在部分浏览器无效，且被 `overflow:hidden` 裁掉后几乎看不到。 */
-
-  .md-hero-art {
-    will-change: transform, opacity;
-  }
 }
 
 /* ============================================================

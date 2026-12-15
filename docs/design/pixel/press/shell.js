@@ -173,6 +173,44 @@
     return '';
   };
 
+  /* 全站路由目录的数据源：manifest 里的 186 条产品路由（不含设计总版 / 组件入口）。
+     分组沿用清单里的五个产品分区，顺序与左侧目录一致。 */
+  P.routeGroups = ['备考闭环', '知识与速查', '传播与设备', '工具与实时', '站点直链'];
+  P.productRoutes = () => P.manifest.filter((page) => !page.master && !page.path.startsWith('/_'));
+  P.searchGroupOrder = ['术语与简语', '电码与对照表', '公式与频段', '题库与解析', '页面与法规'];
+
+  /* 全站静态搜索索引：与现代设计板 / 产品 search_dialog.rs 同一套分组口径
+     （术语 / 电码 / 公式频段 / 题库 / 页面法规），路由跳转由 ⌘K 调谐台单独承担。 */
+  P.staticSearch = [
+    ['术语与简语', 'QRM', '人为干扰 · Q 简语', '答错时记录的干扰信号，Q 简语表收录 QRA–QUZ', '/q-code', 'qcode', 'Q 简语'],
+    ['术语与简语', 'QTH', '位置 · 术语表', '业余无线电通信中报告电台所在位置', '/glossary?q=QTH', 'glossary', '术语'],
+    ['术语与简语', 'SWR', '驻波比 · 术语表', '馈线与天线匹配程度的读数，1.0 为理想', '/glossary?q=SWR', 'tools', '术语'],
+    ['术语与简语', '半波振子', 'dipole · 天线系统', '总长约 λ/2 的基本天线形式', '/glossary?q=半波振子', 'tools', '术语'],
+    ['术语与简语', '电离层', 'ionosphere · 传播', '反射短波信号的电离层，决定 MUF 与跳距', '/glossary?q=电离层', 'indexref', '术语'],
+    ['术语与简语', 'dBm', '功率单位 · 术语表', '以 1 mW 为基准的对数功率单位', '/glossary?q=dBm', 'tools', '术语'],
+    ['电码与对照表', 'A · Alpha', '字母解释法 · 26 条', '字母 A 的标准解释法，用于口呼抄收', '/phonetic', 'indexref', '字母解释法'],
+    ['电码与对照表', 'SOS · ···---···', '摩尔斯 · 54 字符', '国际求救信号，点划组合 3 短 3 长 3 短', '/morse', 'indexref', '摩尔斯'],
+    ['电码与对照表', 'RST 599', '信号报告 · 26 条', '可读性 5、强度 9、音调 9 的满分报告', '/rst', 'indexref', 'RST'],
+    ['电码与对照表', 'JA · 日本', 'DXCC 实体 · 340 个', '前缀 JA–JS，CQ 25 区 / ITU 45 区', '/zone-map?q=JA', 'map', 'DXCC'],
+    ['电码与对照表', '3D2 · 斐济', '呼号前缀 · 83 条', '大洋洲前缀，对应 DXCC 实体斐济', '/prefixes', 'indexref', '前缀'],
+    ['电码与对照表', 'CQ 14 区', 'CQ / ITU 分区', '欧洲西部所在的 CQ 分区', '/zone-map?q=14', 'map', '分区'],
+    ['公式与频段', 'λ = 300 / f', '公式 · 35 条', '波长 λ（m）= 300 / 频率 f（MHz）', '/formulas', 'tools', '公式'],
+    ['公式与频段', 'SWR = (1+|Γ|)/(1−|Γ|)', '公式 · 35 条', '由反射系数 Γ 换算驻波比', '/formulas', 'tools', '公式'],
+    ['公式与频段', '20 m · 14.000–14.350 MHz', 'BANDS · 14 档', '业余业务 20 米波段，含专用与共用子段', '/bands', 'indexref', '频段'],
+    ['公式与频段', '40 m · 7.000–7.200 MHz', 'BANDS · 14 档', '业余业务 40 米波段', '/bandplan', 'indexref', '频段'],
+    ['公式与频段', '1 W = 30 dBm', '单位换算 · 14 条', '瓦特与 dBm 的对数换算', '/formulas', 'tools', '换算'],
+    ['公式与频段', '菲涅尔区半径', '公式 · 35 条', '路径剖面净空判定用的第一菲涅尔区半径', '/tools', 'tools', '公式'],
+    ['题库与解析', '业余业务频段内的发射权限', '题目 · 3108 条', 'A 类操作证书可用频率范围与最大发射功率', '/browse?bank=A&q=发射权限', 'browse', '题目'],
+    ['题库与解析', 'SSB 信号占用带宽', '题目 · 3108 条', '单边带信号通常约 2.4 kHz', '/browse?bank=A&q=SSB', 'browse', '题目'],
+    ['题库与解析', '电离层 MUF 与跳距', '解析 · 1369 条', '最高可用频率决定短波通信的最远跳距', '/browse?bank=B&q=MUF', 'browse', '解析'],
+    ['题库与解析', '驻波比与反射功率', '解析 · 1369 条', '反射功率随驻波比升高而增大', '/browse?bank=C&q=驻波比', 'browse', '解析'],
+    ['题库与解析', '干扰信号排查', '解析 · 1369 条', 'QRM 人为干扰与 QRN 天电噪声的区分', '/browse?bank=B&q=QRM', 'browse', '解析'],
+    ['页面与法规', '第三十七条', '法规条文 · 143 条', '业余无线电台管理办法 · 频率使用规定', '/radio-law#办法-37', 'reference', '法规'],
+    ['页面与法规', '第二十一条', '法规条文 · 143 条', '业余无线电台管理办法 · 操作证书等级', '/radio-law#办法-21', 'reference', '法规'],
+    ['页面与法规', '题库浏览', '页面 · 186 条', '按题号 / 关键词 / 分类检索题库', '/browse', 'browse', '页面'],
+    ['页面与法规', '错题归因图谱', '页面 · 186 条', '域 × 知识点两级热力图', '/mistake-topics', 'mistakes', '页面'],
+  ];
+
   P.pageHead = (page) => {
     const active = activeNav(page.path);
     return `<header class="pp-site-head">
@@ -180,17 +218,49 @@
         <span class="pp-site-mark" aria-hidden="true">P</span>
         <span><b>HAM EXAM</b><em>业余无线电备考</em></span>
       </a>
-      <nav class="pp-site-nav" aria-label="站点导航">
+      <nav class="pp-site-nav" aria-label="站点主导航">
         ${SITE_NAV.map(([label, href]) => `<a href="#${href}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+        <button class="pp-site-more-trigger" type="button" data-page-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="pp-more-panel"${active ? '' : ' data-on="1" aria-current="true"'}>
+          <span>更多</span>
+          <svg class="pp-site-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
       </nav>
       <div class="pp-site-tools">
         <span class="pp-site-status"><i class="pp-lamp" style="--lamp: var(--mint)"></i>ON AIR · A 类</span>
-        <button class="pp-site-tool" type="button" data-page-act="palette">⌘K</button>
+        <button class="pp-site-tool pp-site-key" type="button" data-page-act="palette" aria-label="打开 ⌘K 调谐台，跳转任意路由" aria-keyshortcuts="Meta+K Control+K">⌘K</button>
+        <button class="pp-site-tool pp-site-search" type="button" data-page-act="search" aria-label="打开全站搜索：术语 / 题库 / 法规 / 页面" aria-keyshortcuts="/" title="全站搜索（/ 键）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5L20 20"/></svg>
+        </button>
         <button class="pp-site-tool" type="button" data-page-act="settings" aria-label="显示设置">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>
         </button>
       </div>
     </header>`;
+  };
+
+  /* 移动端底部 dock：与 S9 设计板同一口径，全站路由目录只由「更多」打开；
+     顶栏在窄屏只剩品牌 + 搜索 + 设置，不再放「更多」触发器。 */
+  const DOCK_NAV = [
+    ['首页', '/', '首页'],
+    ['练题', '/practice', '练题'],
+    ['复习', '/cards', '复习'],
+    ['我的', '/progress', '数据'],
+  ];
+
+  P.pageDock = (page) => {
+    const active = activeNav(page.path);
+    const items = DOCK_NAV.map(([label, href, navLabel]) => {
+      const on = active === navLabel;
+      return `<a class="pp-mobile-dock-item" href="#${href}"${on ? ' data-on="1" aria-current="page"' : ''}>
+        <i class="pp-mobile-dock-lamp" aria-hidden="true"></i><span>${label}</span>
+      </a>`;
+    }).join('');
+    return `<nav class="pp-mobile-dock" aria-label="底部导航">
+      ${items}
+      <button class="pp-mobile-dock-item" type="button" data-page-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="pp-more-panel">
+        <i class="pp-mobile-dock-lamp" aria-hidden="true"></i><span>更多</span>
+      </button>
+    </nav>`;
   };
 
   P.pageFoot = () => {

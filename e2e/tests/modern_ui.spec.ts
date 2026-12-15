@@ -583,19 +583,80 @@ test("现代风首页：主视觉传播模拟可切换方式 / 昼夜 / 频率 /
   await expect(active("space")).toHaveCount(1);
 });
 
-test("现代风首页：传播模拟在手机宽度只留方式 / 昼夜，读数不顶出横向滚动", async ({ page }) => {
+test("现代风首页：路径损耗读数带参考距离（不会被读成覆盖距离处的损耗）", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/");
+
+  const loss = page.locator(".md-home-lab .md-lab-readout").nth(1);
+  await expect(loss.locator(".md-label")).toHaveText("路径损耗");
+  await expect(loss.locator(".md-lab-readout-value")).toHaveText(/^\d+ dB$/);
+  const ref = loss.locator(".md-home-note");
+  await expect(ref, "dB 下一行必须写出它对应的参考距离").toHaveText(/^@ [\d.]+ ?(km|m)$/);
+
+  // 参考距离随传播方式变化：换成空间波后读数要跟着变，而不是写死的一行文字。
+  const before = await ref.innerText();
+  await page.locator(".md-home-lab").getByRole("radio", { name: "空间波", exact: true }).click();
+  await expect(ref).not.toHaveText(before);
+});
+
+test("现代风页脚：题库来源、源码与许可说明常驻（署名 / 合规信息）", async ({ page }) => {
+  await seed(page, "modern");
+  await page.goto("/glossary");
+
+  const footer = page.locator("body > footer");
+  const crac = footer.locator('a[href*="crac.org.cn"]');
+  await expect(crac).toHaveCount(1);
+  await expect(crac).toHaveAttribute("rel", /nofollow/);
+  await expect(crac).toHaveAccessibleName(/CRAC 题库/);
+
+  const github = footer.locator('a[href="https://github.com/lf-wxp/ham-web"]');
+  await expect(github).toHaveCount(1);
+  await expect(github).toHaveAttribute("rel", /nofollow/);
+
+  // 可见文字是「许可」，无障碍名展开成完整说明（GPL 解码器 + 源码出处）。
+  const license = footer.locator('a[href="/license.html"]');
+  await expect(license).toHaveText("许可");
+  await expect(license).toHaveAccessibleName(/GPL-3\.0/);
+});
+
+test("现代风页脚：西语 CRAC 外链的无障碍名包含可见文本（label-in-name）", async ({ page }) => {
+  await seed(page, "modern");
+  await page.addInitScript(() => localStorage.setItem("locale", "es"));
+  await page.goto("/glossary");
+  await page.waitForFunction(() => document.documentElement.lang === "es");
+  const crac = page.locator('body > footer a[href*="crac.org.cn"]');
+  const visible = (await crac.innerText()).trim();
+  const name = (await crac.getAttribute("aria-label"))?.trim() ?? "";
+  expect(visible.length, "西语页脚缺少 CRAC 链接").toBeGreaterThan(0);
+  expect(name.toLowerCase(), "aria-label 必须包含可见文本").toContain(visible.toLowerCase());
+});
+
+test("现代风首页：手机宽度保留方式 / 昼夜与三列滑杆，读数折两列不横向溢出", async ({ page }) => {
   await seed(page, "modern");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
   const lab = page.locator(".md-home-lab");
   await expect(lab).toBeVisible();
-  // 130px 高的插画放不下三组滑杆：窄屏收起它们，方式 / 昼夜两组 chips 仍可用。
-  await expect(lab.locator(".md-lab-controls")).toBeHidden();
+  await expect(lab.locator(".md-lab-controls")).toBeVisible();
+  await expect(lab.locator(".md-lab-readout")).toHaveCount(4);
+  // 手机保留三列滑杆：读数折两列，不横向溢出。
+  const columns = await lab
+    .locator(".md-lab-controls")
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns, "手机保留三列滑杆").toBe(3);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, "手机首屏不应横向溢出").toBeLessThanOrEqual(1);
+
   await lab.getByRole("radio", { name: "地波", exact: true }).click();
   await expect(lab.locator(".md-lab-live")).toHaveText(/地波 · 1\.20 MHz/);
   await lab.getByRole("radio", { name: "白天", exact: true }).click();
   await expect(lab.locator(".md-lab-scene")).toHaveAttribute("data-night", "0");
+  const freq = lab.getByRole("slider", { name: "载波频率" });
+  await freq.fill("900");
+  await expect(lab.locator(".md-lab-live")).toHaveText(/空间波 · 3\.16 GHz/);
 });
 
 for (const width of [320, 390]) {
@@ -607,57 +668,70 @@ for (const width of [320, 390]) {
     await page.waitForFunction(() => document.documentElement.lang === "es");
 
     const lab = page.locator(".md-home-lab");
-    await expect(lab.locator(".md-lab-live")).toContainText("Propagación");
+    await expect(lab.locator(".md-lab-title")).toContainText("Propagación");
     // 最长的一档：空间波 + GHz + 满功率（西语方式名最长）。
     await lab.getByRole("radio", { name: "Espacial", exact: true }).click();
     await expect(lab.locator(".md-lab-live")).toContainText("Espacial");
 
     const m = await page.evaluate(() => {
       const head = document.querySelector(".md-home-lab .md-lab-head") as HTMLElement;
+      const readouts = document.querySelector(".md-home-lab .md-lab-readouts") as HTMLElement;
       const art = document.querySelector(".md-home-lab .md-home-art") as HTMLElement;
-      const bar = document.querySelector(".md-home-lab .md-lab-console") as HTMLElement;
+      const controls = document.querySelector(".md-home-lab .md-lab-controls") as HTMLElement;
+      const note = document.querySelector(".md-home-lab .md-lab-note") as HTMLElement;
       const doc = document.documentElement;
       return {
         headOver: head.scrollWidth - head.clientWidth,
+        readoutsOver: readouts.scrollWidth - readouts.clientWidth,
+        readoutOver: Array.from(
+          document.querySelectorAll(".md-home-lab .md-lab-readout"),
+          (el) => el.scrollWidth - el.clientWidth,
+        ),
+        noteOver: note.scrollWidth - note.clientWidth,
         pageOver: doc.scrollWidth - window.innerWidth,
-        // 控制条要落在插画容器里、读数条在插画容器之上：chips 折成多行时不许向上盖住读数。
-        barAboveArt: art.getBoundingClientRect().top - bar.getBoundingClientRect().top,
-        barBelowArt: bar.getBoundingClientRect().bottom - art.getBoundingClientRect().bottom,
-        headBelowArt: head.getBoundingClientRect().bottom - bar.getBoundingClientRect().top,
+        readoutsAboveArt: art.getBoundingClientRect().top - readouts.getBoundingClientRect().bottom,
+        controlsBelowArt: controls.getBoundingClientRect().top - art.getBoundingClientRect().bottom,
       };
     });
-    expect(m.barAboveArt, "控制条不应冒出插画容器上沿").toBeLessThanOrEqual(1);
-    expect(m.barBelowArt, "控制条不应冒出插画容器下沿").toBeLessThanOrEqual(1);
-    expect(m.headBelowArt, "控制条不应盖住读数条").toBeLessThanOrEqual(1);
-    expect(m.headOver, "读数条内容不应超出自己的盒子").toBeLessThanOrEqual(1);
+    expect(m.headOver, "标题行不应超出自己的盒子").toBeLessThanOrEqual(1);
+    expect(m.readoutsOver, "读数区不应超出自己的盒子").toBeLessThanOrEqual(1);
+    for (const over of m.readoutOver) {
+      expect(over, "单列读数不应溢出").toBeLessThanOrEqual(1);
+    }
+    expect(m.noteOver, "参考距离说明不应超出自己的盒子").toBeLessThanOrEqual(1);
     expect(m.pageOver, "整页不应出现横向滚动").toBeLessThanOrEqual(1);
+    expect(m.readoutsAboveArt, "读数区在场景上方").toBeGreaterThanOrEqual(0);
+    expect(m.controlsBelowArt, "滑杆在场景下方").toBeGreaterThanOrEqual(0);
   });
 }
 
-test("现代风首页（西语 390）：插画仍是小塔，第一个内容入口在第一屏", async ({ page }) => {
+test("现代风首页（西语 390）：小塔保持 170px，主行动与首屏内容齐全", async ({ page }) => {
   await seed(page, "modern");
   await page.addInitScript(() => localStorage.setItem("locale", "es"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.waitForFunction(() => document.documentElement.lang === "es");
 
-  // 西语的 chips 比中文多折一行，整块控制条因此高 32px：这条用例守两件事 ——
-  // 插画本身（`.md-lab-scene`）仍是小塔，以及第一个内容入口仍在 dock 之上
-  // （`layout_consistency.spec.ts` 的中文版盯的是整块 ≤150px，中文 chips 单行）。
   const scene = page.locator(".md-lab-scene");
   await expect(scene).toBeVisible();
   const sceneHeight = await scene.evaluate((el) => Math.round(el.getBoundingClientRect().height));
-  expect(sceneHeight, "西语下插画本身也应压在 130px 内").toBeLessThanOrEqual(130);
+  expect(sceneHeight, "插画本身应压在 170px 内").toBeLessThanOrEqual(175);
+
+  await expect(page.locator(".md-home-operator")).toBeVisible();
+  await expect(page.locator(".md-home-legend")).toBeVisible();
+  await expect(page.locator(".md-home-band .md-home-picker")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Empezar práctica/ }).first()).toBeVisible();
 
   const top = await page
     .locator("#main-content .md-home-panels-top section")
     .first()
     .locator("h2")
     .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  expect(top, "第一个内容入口的标题应露在 dock 之上").toBeLessThanOrEqual(780);
+  // 西语的导语 / 图例 / BAND 行都比中文多折一行：实测 1316px，阈值取上浮 ~4%（理由同 layout_consistency 的 390 用例）。
+  expect(top, "第一个内容入口的标题位置（西语实测 1316）").toBeLessThanOrEqual(1370);
 });
 
-test("现代风首页（西语 900）：滑杆标签不拆词，控制条不盖住地平线", async ({ page }) => {
+test("现代风首页（西语 900）：三列滑杆标签不拆词，控制区排在场景下方", async ({ page }) => {
   await seed(page, "modern");
   await page.addInitScript(() => localStorage.setItem("locale", "es"));
   await page.setViewportSize({ width: 900, height: 900 });
@@ -669,14 +743,11 @@ test("现代风首页（西语 900）：滑杆标签不拆词，控制条不盖�
   const m = await page.evaluate(() => {
     const heads = [...document.querySelectorAll(".md-lab-control-head")] as HTMLElement[];
     const scene = document.querySelector(".md-home-lab .md-lab-scene") as HTMLElement;
-    const bar = document.querySelector(".md-lab-console") as HTMLElement;
-    const sceneBox = scene.getBoundingClientRect();
-    const barBox = bar.getBoundingClientRect();
+    const controls = document.querySelector(".md-home-lab .md-lab-controls") as HTMLElement;
     return {
       labelHeights: heads.map((h) => Math.round(h.firstElementChild!.getBoundingClientRect().height)),
       headOver: heads.map((h) => h.scrollWidth - h.clientWidth),
-      // 地平线在 viewBox 的 200/360 ≈ 55.5%：控制条上沿必须在它下面。
-      barTopBelowHorizon: barBox.top - sceneBox.top - sceneBox.height * 0.55,
+      controlsBelowScene: controls.getBoundingClientRect().top - scene.getBoundingClientRect().bottom,
     };
   });
   for (const height of m.labelHeights) {
@@ -685,7 +756,7 @@ test("现代风首页（西语 900）：滑杆标签不拆词，控制条不盖�
   for (const over of m.headOver) {
     expect(over, "标签 + 数值不应超出所在列").toBeLessThanOrEqual(1);
   }
-  expect(m.barTopBelowHorizon, "控制条不应盖住插画地平线").toBeGreaterThanOrEqual(-1);
+  expect(m.controlsBelowScene, "滑杆应在场景下方，不再压在插画上").toBeGreaterThanOrEqual(-1);
 });
 
 test("现代风首页：传播模拟滚出视口后停掉流动动画", async ({ page }) => {

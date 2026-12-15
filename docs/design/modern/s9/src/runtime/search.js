@@ -159,6 +159,22 @@ S9.drawerHtml = () => `
     <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>
     <div class="s9-drawer-row"><span>24px 网格标注</span>${F.switch('grid', !!S9.state.grid, 'OFF', 'ON')}</div>
   </div>
+  ${S9.embed ? '' : `
+  <div class="s9-drawer-group">
+    ${F.label('视口宽度 / VIEWPORT')}
+    <div class="s9-row s9-vp-presets" style="margin-top: 8px; gap: 4px; flex-wrap: wrap">
+      ${S9.VIEWPORT.presets.map((w) => {
+        const on = S9.clampViewportWidth(S9.state.mobileWidth) === w && !!S9.state.mobile;
+        return F.chip(String(w), { sm: true, act: 'mobile-width', data: { w }, on, extra: `aria-label="${w} 像素" aria-pressed="${on}"` });
+      }).join('')}
+      ${F.chip('桌面', { sm: true, act: 'viewport-desktop', on: !S9.state.mobile, extra: `aria-pressed="${!S9.state.mobile}"` })}
+    </div>
+    <div class="s9-drawer-row">
+      <span>自定义宽度</span>
+      <span class="s9-vp-num">${F.input({ type: 'number', value: S9.clampViewportWidth(S9.state.mobileWidth), inputMode: 'numeric', ariaLabel: '自定义视口宽度（像素）', data: { vwInput: 1 }, extra: 'min="320" max="1600" step="1"' })}<span class="s9-label">PX</span></span>
+    </div>
+    <div class="s9-note" style="margin-top: 6px">点顶栏 VIEWPORT 或按 M 进入预览；工具栏滑杆、数值与右侧手柄可自由调节（320–1600px）。</div>
+  </div>`}
   <div class="s9-drawer-group">
     ${F.label('数据色阶 / 11 档（语义色不变）')}
     ${F.scaleSwatches({ style: 'margin-top: 8px' })}

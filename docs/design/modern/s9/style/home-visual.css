@@ -1,7 +1,7 @@
 /* ---------- 首页动效：对齐现有 modern/landing 的节奏 ----------
    首帧编排（文案错峰入位 / 橙尺画出 / 表针校准 / 频谱长起 / 清单逐行 / 瀑布反向点亮），
    折叠线下由 IntersectionObserver 打 data-reveal='in' 浮现；循环电波滚出视口即暂停。
-   三层视差由 JS 写 transform；整段挂在 no-preference + data-anim='on' 下，降级即静态终态。 */
+   首屏不随滚动做视差位移；整段挂在 no-preference + data-anim='on' 下，降级即静态终态。 */
 @media (prefers-reduced-motion: no-preference) {
   html[data-anim='on'] .s9-home[data-enter='1'] .s9-home-copy > * { animation: s9-home-in var(--dur-enter-3) var(--ease) backwards; }
   html[data-anim='on'] .s9-home[data-enter='1'] .s9-home-copy > :nth-child(1) { animation-delay: var(--dur-stagger-2); }

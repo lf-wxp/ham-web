@@ -1,0 +1,125 @@
+/* ============================================================
+   站点页脚 / ModernFooter（现代风外壳）
+   ------------------------------------------------------------
+   对齐设计板 `docs/design/modern/s9/src/fragments/layout/pageFoot.js`
+   与 `style/layout.css` 的 `.s9-page-foot*`：上沿一条 1px 细线，
+   左侧品牌站标 + 名称 + 一句定位，右侧三列站内入口，底部版权底栏。
+   版心与左右内边距仍取 `.md-shell`（与顶栏 / 页头 / 正文同宽）。
+   ============================================================ */
+
+@layer components {
+  .md-footer {
+    margin-top: var(--md-space-6);
+  }
+
+  .md-footer > .md-shell {
+    padding-block: var(--md-space-5) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-footer-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
+    gap: var(--md-space-6);
+    padding-bottom: var(--md-space-5);
+  }
+
+  .md-footer-brand {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .md-footer-name {
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-base);
+    font-weight: 900;
+    letter-spacing: .02em;
+  }
+
+  .md-footer-tagline {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-footer-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-4);
+  }
+
+  .md-footer-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-space-1-5);
+    min-width: 0;
+  }
+
+  .md-footer-col > .md-label {
+    margin-bottom: var(--md-space-0-5);
+    font-size: var(--md-text-3xs);
+    line-height: 1.4;
+  }
+
+  .md-footer-link {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-decoration: none;
+    transition: color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-footer-link:hover {
+    color: var(--md-accent-ink);
+  }
+
+  .md-footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5) var(--md-space-5);
+    padding: var(--md-space-3) 0 var(--md-space-5);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  /* 底栏里的外链（题库来源 / 源码）与同排的等宽小字同一档，不套站内入口的 12px 正文字号。 */
+  .md-footer-base .md-footer-link {
+    font: inherit;
+  }
+
+  @media (width < 640px) {
+    .md-footer > .md-shell {
+      padding-block-start: var(--md-space-4);
+    }
+
+    .md-footer-top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-4);
+    }
+
+    .md-footer-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* 粗指针（触屏）：一行文字链接撑到 44×44 的命中区，版式仍由列间距控制。
+     高度靠 `min-height`；宽度靠让入口链接铺满所在列 —— 「练习」「频段」这种两字链接本身只有 24px 宽。 */
+  @media (pointer: coarse) {
+    .md-footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .md-footer-col > .md-footer-link {
+      align-self: stretch;
+    }
+  }
+}

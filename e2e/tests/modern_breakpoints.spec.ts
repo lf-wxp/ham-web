@@ -105,6 +105,233 @@ test.describe("现代风断点", () => {
     expect(cols, "900px 的快速入口应是三列").toBe(3);
   });
 
+  // 首页首屏：900–1023 两栏；640–899 窄平板改成单列 + 专用布局（文案拆「主张 + 右侧信息栏」、
+  // 传播模拟拆「左场景 + 右纵排滑杆」），避免两栏各只剩约 300px 时挤在一起；<640 手机档单列。
+  test("首页首屏：900–1023 两栏，640–899 窄平板专用布局，<640 单列", async ({ page }) => {
+    await seed(page);
+    await open(page, "/");
+    for (const width of [1023, 900]) {
+      await page.setViewportSize({ width, height: 900 });
+      await waitSettled(page);
+      expect(await gridColumns(page, ".md-home-hero-grid"), `${width}px 首屏应是两栏`).toBe(2);
+      const layout = await page.evaluate(() => {
+        const grid = document.querySelector(".md-home-hero-grid") as HTMLElement;
+        const copy = document.querySelector(".md-home-copy") as HTMLElement;
+        const lab = document.querySelector(".md-home-lab") as HTMLElement;
+        const g = grid.getBoundingClientRect();
+        const c = copy.getBoundingClientRect();
+        const l = lab.getBoundingClientRect();
+        const head = document.querySelector(".md-lab-control-head") as HTMLElement;
+        return {
+          copyW: c.width,
+          labW: l.width,
+          labGapRight: g.right - l.right,
+          headDirection: getComputedStyle(head).flexDirection,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      expect(layout.copyW, `${width}px 左栏应有实际宽度`).toBeGreaterThan(260);
+      expect(layout.labW, `${width}px 右栏应铺满所在列`).toBeGreaterThan(260);
+      expect(layout.labGapRight, `${width}px 传播模拟不应缩在列中间`).toBeLessThanOrEqual(24);
+      expect(layout.headDirection, `${width}px 滑杆标签与数值应纵排`).toBe("column");
+      expect(layout.overflow, `${width}px 首屏不应横向溢出`).toBeLessThanOrEqual(1);
+    }
+    for (const width of [899, 768, 640]) {
+      await page.setViewportSize({ width, height: 900 });
+      await waitSettled(page);
+      expect(await gridColumns(page, ".md-home-hero-grid"), `${width}px 首屏应是单列`).toBe(1);
+      const layout = await page.evaluate(() => {
+        const grid = document.querySelector(".md-home-hero-grid") as HTMLElement;
+        const copy = document.querySelector(".md-home-copy") as HTMLElement;
+        const side = document.querySelector(".md-home-copy-side") as HTMLElement;
+        const band = document.querySelector(".md-home-band") as HTMLElement;
+        const lab = document.querySelector(".md-home-lab") as HTMLElement;
+        const art = document.querySelector(".md-home-art") as HTMLElement;
+        const controls = document.querySelector(".md-lab-controls") as HTMLElement;
+        const readouts = document.querySelector(".md-lab-readouts") as HTMLElement;
+        const head = document.querySelector(".md-lab-control-head") as HTMLElement;
+        const gr = grid.getBoundingClientRect();
+        const cr = copy.getBoundingClientRect();
+        const sr = side.getBoundingClientRect();
+        const br = band.getBoundingClientRect();
+        const lr = lab.getBoundingClientRect();
+        const ar = art.getBoundingClientRect();
+        const ctr = controls.getBoundingClientRect();
+        return {
+          gridW: gr.width,
+          copyCols: getComputedStyle(copy).gridTemplateColumns.split(" ").length,
+          copyW: cr.width,
+          sideDisplay: getComputedStyle(side).display,
+          sideW: sr.width,
+          bandW: br.width,
+          labDisplay: getComputedStyle(lab).display,
+          labW: lr.width,
+          artRight: ar.right,
+          controlsLeft: ctr.left,
+          controlsW: ctr.width,
+          controlsCols: getComputedStyle(controls).gridTemplateColumns.split(" ").length,
+          readoutCols: getComputedStyle(readouts).gridTemplateColumns.split(" ").length,
+          headDirection: getComputedStyle(head).flexDirection,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      expect(layout.copyCols, `${width}px 文案应拆成主张 + 右侧信息栏`).toBe(2);
+      expect(layout.sideDisplay, `${width}px 右侧信息栏应独立成列`).toBe("flex");
+      expect(layout.sideW, `${width}px 右侧信息栏应有足够宽度`).toBeGreaterThan(220);
+      expect(layout.bandW, `${width}px BAND 行应通栏`).toBeCloseTo(layout.copyW, 0);
+      expect(layout.labDisplay, `${width}px 传播模拟应是两栏网格`).toBe("grid");
+      expect(layout.labW, `${width}px 传播模拟应占满整行`).toBeCloseTo(layout.gridW, 0);
+      expect(layout.controlsCols, `${width}px 滑杆应纵排`).toBe(1);
+      expect(layout.readoutCols, `${width}px 读数应四列`).toBe(4);
+      expect(layout.headDirection, `${width}px 滑杆标签与数值应一行两端`).toBe("row");
+      expect(layout.controlsW, `${width}px 每根滑杆应有整列宽度`).toBeGreaterThan(220);
+      expect(layout.controlsLeft, `${width}px 场景与滑杆应左右分栏`).toBeGreaterThanOrEqual(
+        layout.artRight - 1,
+      );
+      expect(layout.overflow, `${width}px 首屏不应横向溢出`).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize({ width: 639, height: 900 });
+    await waitSettled(page);
+    expect(await gridColumns(page, ".md-home-hero-grid"), "639px 回到手机档单列").toBe(1);
+  });
+
+  // 手机档单列时传播模拟铺满整行：头部 / 读数 / 场景 / 滑杆与文案同宽，
+  // 场景是 2:1 宽画幅并按宽度自适应高度，不再被固定高度压出左右两块空。
+  test("首页首屏：手机档传播模拟满宽，场景按 2:1 铺满且无左右留白", async ({ page }) => {
+    await seed(page);
+    await open(page, "/");
+    for (const width of [639, 560, 480, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await waitSettled(page);
+      const layout = await page.evaluate(() => {
+        const grid = document.querySelector(".md-home-hero-grid") as HTMLElement;
+        const copy = document.querySelector(".md-home-copy") as HTMLElement;
+        const side = document.querySelector(".md-home-copy-side") as HTMLElement;
+        const lab = document.querySelector(".md-home-lab") as HTMLElement;
+        const art = document.querySelector(".md-home-art") as HTMLElement;
+        const svg = document.querySelector(".md-home-lab .md-lab-scene") as HTMLElement;
+        const g = grid.getBoundingClientRect();
+        const l = lab.getBoundingClientRect();
+        const a = art.getBoundingClientRect();
+        const s = svg.getBoundingClientRect();
+        return {
+          gridW: g.width,
+          labW: l.width,
+          labGap: Math.max(l.left - g.left, g.right - l.right),
+          copyDisplay: getComputedStyle(copy).display,
+          sideDisplay: getComputedStyle(side).display,
+          artW: a.width,
+          artH: a.height,
+          svgW: s.width,
+          svgH: s.height,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+      expect(layout.copyDisplay, `${width}px 手机档文案应回到单列 flex`).toBe("flex");
+      expect(layout.sideDisplay, `${width}px 手机档分组外壳应还原为 contents`).toBe("contents");
+      expect(Math.abs(layout.labW - layout.gridW), `${width}px 传播模拟应与文案同宽`).toBeLessThanOrEqual(1);
+      expect(layout.labGap, `${width}px 传播模拟不应在单列里居中收窄`).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.artW - layout.labW), `${width}px 场景应铺满传播模拟整行`).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.svgW - layout.artW), `${width}px 场景 SVG 不应被限宽`).toBeLessThanOrEqual(1);
+      expect(layout.svgH, `${width}px 场景高度应贴合 2:1 画幅`).toBeCloseTo(layout.svgW / 2, 0);
+      expect(layout.overflow, `${width}px 首屏不应横向溢出`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  // 操作员行由 Deferred 延迟挂载：占位与真身共用 --md-home-operator-slot，各断点等高，
+  // 下一帧填入不会推动图例 / BAND 行 / 传播模拟。
+  test("首页操作员行：Deferred 占位与真身在各断点等高", async ({ page }) => {
+    await seed(page);
+    await open(page, "/");
+    for (const width of [1440, 1024, 900, 768, 640, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await waitSettled(page);
+      const m = await page.evaluate(() => {
+        const copy = document.querySelector(".md-home-copy") as HTMLElement;
+        const op = document.querySelector(".md-home-operator") as HTMLElement;
+        const probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;visibility:hidden;min-height:var(--md-home-operator-slot)";
+        copy.appendChild(probe);
+        const slot = probe.getBoundingClientRect().height;
+        probe.remove();
+        return {
+          slot,
+          op: op.getBoundingClientRect().height,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          opOverflow: op.scrollWidth - op.clientWidth,
+        };
+      });
+      expect(m.slot, `${width}px 未定义占位高度`).toBeGreaterThan(0);
+      expect(m.op, `${width}px 操作员行高度应等于占位槽高度`).toBeCloseTo(m.slot, 0);
+      expect(Math.abs(m.op - m.slot), `${width}px 占位与实际高度差应 ≤ 0.5px`).toBeLessThanOrEqual(0.5);
+      expect(m.overflow, `${width}px 不应横向溢出`).toBeLessThanOrEqual(1);
+      expect(m.opOverflow, `${width}px 操作员行内容不应溢出`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  // 传播模拟场景是 2:1 宽画幅：正圆底盘 / 虚线内圈 / 月晕 / 天线环波按画幅收小半径落在 viewBox 内，
+  // 最大、最小天线高度（信标最高 / 最低）下都不应贴到画布上下沿被生硬裁切，也不得拉成椭圆变形。
+  test("首页传播场景：正圆几何收在 viewBox 内，极端天线高度下不被裁切也不变形", async ({ page }) => {
+    await seed(page);
+    await open(page, "/");
+    expect(
+      await page.locator(".md-lab-scene ellipse").count(),
+      "场景几何应保持正圆，不用椭圆拉伸变形",
+    ).toBe(0);
+    const height = page.locator(".md-home-lab").getByRole("slider", { name: "天线高度" });
+    for (const [value, top] of [["300", 60], ["10", 120]] as const) {
+      await height.fill(String(value));
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            parseFloat(
+              document.querySelector(".md-lab-ring-echo")?.getAttribute("cy") ?? "0",
+            ),
+          ),
+        )
+        .toBeCloseTo(top, 0);
+      const out = await page.evaluate(() => {
+        const svg = document.querySelector(".md-lab-scene") as SVGSVGElement;
+        const vb = svg.viewBox.baseVal;
+        const num = (el: Element, attr: string) => Number(el.getAttribute(attr));
+        const bad: string[] = [];
+        const check = (name: string, topY: number, bottomY: number) => {
+          if (topY < vb.y - 0.01 || bottomY > vb.y + vb.height + 0.01) {
+            bad.push(`${name}: ${topY.toFixed(1)}..${bottomY.toFixed(1)}`);
+          }
+        };
+        for (const el of Array.from(
+          svg.querySelectorAll(".md-lab-chassis, .md-lab-chassis-dash, .md-lab-halo, .md-lab-ring-echo"),
+        )) {
+          const cy = num(el, "cy");
+          const r = num(el, "r");
+          check((el.getAttribute("class") ?? "").split(" ")[0], cy - r, cy + r);
+        }
+        // 环波放大动画最高到 1.35 倍：把缩放后的纵向范围也纳入判据。
+        for (const el of Array.from(svg.querySelectorAll(".md-lab-ring"))) {
+          const cy = num(el, "cy");
+          const r = num(el, "r");
+          check("md-lab-ring@1.35x", cy - r * 1.35, cy + r * 1.35);
+        }
+        for (const el of Array.from(svg.querySelectorAll(".md-lab-stars circle"))) {
+          const cy = num(el, "cy");
+          const r = num(el, "r");
+          check("star", cy - r, cy + r);
+        }
+        const axis = svg.querySelector(".md-lab-axis");
+        if (axis) check("axis", num(axis, "y1"), num(axis, "y2"));
+        for (const el of Array.from(
+          svg.querySelectorAll(".md-lab-tower, .md-lab-wave-group, .md-lab-rx, .md-lab-iono-line"),
+        )) {
+          const b = (el as SVGGraphicsElement).getBBox();
+          check((el.getAttribute("class") ?? "").split(" ")[0], b.y, b.y + b.height);
+        }
+        return { y0: vb.y, y1: vb.y + vb.height, bad };
+      });
+      expect(out.bad, `天线高度 ${value} m 时越出 viewBox ${out.y0}..${out.y1}`).toEqual([]);
+    }
+  });
+
   test("390px 考试页：底栏按钮不被 dock 覆盖", async ({ page }) => {
     await seed(page);
     await page.setViewportSize({ width: 390, height: 844 });

@@ -33,12 +33,19 @@ pub struct Profile {
   pub streak: u32,
 }
 
+/// 只读连续打卡天数：只解析 `daily-checkin`，不加载统计 / 模考历史（首页记录面板首帧用）。
+pub fn load_streak() -> u32 {
+  storage::get_json::<Checkin>("daily-checkin")
+    .unwrap_or_default()
+    .streak
+}
+
 /// 从本地存档读取玩家档案。
 ///
 /// 每次调用都会读几份 JSON：HUD 在路由切换与答题后才刷新，不放在渲染热路径里反复算。
 pub fn load_profile() -> Profile {
   let study = crate::study::load_stats();
-  let checkin: Checkin = storage::get_json("daily-checkin").unwrap_or_default();
+  let streak = load_streak();
   let challenge = storage::get_json::<DailyResults>("daily-challenge").map_or(0, |r| r.days.len());
 
   let history = crate::exam_history::load();
@@ -59,13 +66,13 @@ pub fn load_profile() -> Profile {
     exam_count: u32::try_from(history.len()).unwrap_or(u32::MAX),
     exam_passed: u32::try_from(exam_passed).unwrap_or(u32::MAX),
     exam_perfect: u32::try_from(exam_perfect).unwrap_or(u32::MAX),
-    streak_days: checkin.streak,
+    streak_days: streak,
   };
   let xp = total_xp(&sources);
   Profile {
     xp,
     level: level_of(xp),
-    streak: checkin.streak,
+    streak,
   }
 }
 

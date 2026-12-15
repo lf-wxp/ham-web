@@ -285,16 +285,28 @@ S9.onAction = (act, el, ev) => {
     case 'scan': S9.scan(); break;
     case 'grid': s.grid = s.grid ? 0 : 1; S9.syncChrome(); if (s.drawerOpen) S9.openDrawer(); break;
     case 'mobile-view': {
+      if (S9.embed) break;
       s.mobile = s.mobile ? 0 : 1;
+      if (s.mobile) s.mobileWidth = S9.clampViewportWidth(s.mobileWidth);
       S9.render();
-      S9.toast(s.mobile ? `移动端预览 · ${s.mobileWidth}px · 换板后保持` : '已回到桌面视图');
+      S9.toast(s.mobile ? `视口预览 · ${s.mobileWidth}px · 拖动右侧手柄或预览栏调节宽度` : '已回到桌面视图');
+      if (s.drawerOpen) S9.openDrawer();
       break;
     }
     case 'mobile-width': {
-      s.mobileWidth = Number(el.dataset.w);
-      s.mobile = 1;
+      if (S9.embed) break;
+      const width = S9.clampViewportWidth(el.dataset.w);
+      S9.setPreviewWidth(width, { commit: true });
+      S9.toast(`视口宽度 · ${width}px`);
+      if (s.drawerOpen) S9.openDrawer();
+      break;
+    }
+    case 'viewport-desktop': {
+      if (S9.embed) break;
+      s.mobile = 0;
       S9.render();
-      S9.toast(`移动端视口 · ${s.mobileWidth}px`);
+      S9.toast('已回到桌面视图');
+      if (s.drawerOpen) S9.openDrawer();
       break;
     }
     case 'reduce':
@@ -328,6 +340,7 @@ S9.onAction = (act, el, ev) => {
         scheme: s.scheme || 'classic',
         view: s.mobile ? 'mobile' : 'desktop',
       });
+      if (s.mobile) params.set('w', String(S9.clampViewportWidth(s.mobileWidth)));
       const rail = S9.railState ? S9.railState() : '';
       if (rail) params.set('rail', rail);
       location.href = `../pixel/pixel-press.html?${params.toString()}#${route}`;
@@ -393,6 +406,7 @@ S9.onAction = (act, el, ev) => {
       break;
     }
     case 'band': s.band = el.dataset.band; s.status = s.locked ? 'LOCKED' : 'IDLE'; S9.render(); S9.toast(`BAND ${s.band} · 频谱重排 180ms`); break;
+    case 'bank-refresh': S9.toast('题库版本已刷新 · 示意（未发请求）'); break;
     case 'meter': s.sValue = Number(el.dataset.s); S9.render(); S9.toast(`S 表读数 S${Math.min(s.sValue, 9)}${s.sValue > 9 ? '+20' : ''}`); break;
     case 'choice': {
       // 选项选中是基础控件换态：就地改属性，让 180ms 过渡真正触发，不重建整板。
@@ -2839,7 +2853,9 @@ S9.onAction = (act, el, ev) => {
       break;
     }
     case 'mobile-search': {
+      if (S9.embed) break;
       S9.state.mobile = 1;
+      S9.state.mobileWidth = S9.clampViewportWidth(S9.state.mobileWidth);
       S9.render();
       S9.openGlobalSearch();
       S9.toast('移动端 · 屏内全站搜索');

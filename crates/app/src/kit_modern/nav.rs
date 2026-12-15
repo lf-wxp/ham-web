@@ -18,7 +18,7 @@ use crate::components::search_dialog::SearchOpen;
 use crate::i18n::t;
 
 use super::settings::ModernSettings;
-use super::{MIcon, ModernIcon};
+use super::{BrandMark, MIcon, ModernIcon};
 
 #[component]
 pub fn ModernNav() -> impl IntoView {
@@ -82,19 +82,9 @@ pub fn ModernNav() -> impl IntoView {
         // `aria-label`：窄屏（<360）会把品牌**文字**收掉、只留站标，而站标本身是 `aria-hidden` 的
         // 装饰图标 —— 没有这一条，链接就成了无名链接。标签与文字同源，切语言跟着变。
         <a class="md-brand" href="/" aria-label=move || t("shell.amateur-radio")>
-          // 站标：设计板 `F.brand` 的同心环 + 双侧弧线（信号辐射），不套实心方块 ——
-          // 22px 尺寸下只有线条能在暗底上保持轮廓，实心底会让整枚标记变成一团白点。
-          <span class="md-brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
-              <circle cx="14" cy="14" r="2.4" fill="var(--md-accent)" />
-              <circle cx="14" cy="14" r="6" stroke="var(--md-blue)" stroke-width="1" />
-              <path
-                d="M6.5 6.5a10.6 10.6 0 0 0 0 15M21.5 6.5a10.6 10.6 0 0 1 0 15"
-                stroke="var(--md-accent)"
-                stroke-width="1"
-              />
-            </svg>
-          </span>
+          // 站标与设计板 `F.brand` 同一份几何（天线塔 + 塔顶信标与双侧电波）；
+          // 顶栏与页脚共用 `BrandMark`，不在两处各抄一份 SVG。
+          <BrandMark />
           <span class="md-brand-text">{move || t("shell.amateur-radio")}</span>
         </a>
 

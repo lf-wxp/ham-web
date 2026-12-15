@@ -1,9 +1,8 @@
 //! 现代风首屏的交互式传播模拟：原来的「发射塔 + 同心电波」现在是可调节的传播路径示意。
 //!
 //! 视觉沿用首页主视觉自己的语言 —— 极光、几何外圆、虚线内圈、垂直轴线、月晕与地平线网格，
-//! 只把「塔在发波」这一层做成可交互。控制条压在插画底部与背景渐变融合；状态与读数条在
-//! 插画上方，不盖住动画。数学在 `ham_web_core::propagation`（纯逻辑 + 单测），这里只画
-//! SVG 与控件。
+//! 只把「塔在发波」这一层做成可交互。读数、场景、方式/昼夜与三列滑杆按流程竖排，不再把
+//! 控件压在插画上。数学在 `ham_web_core::propagation`（纯逻辑 + 单测），这里只画 SVG 与控件。
 
 use ham_web_core::propagation::{
   HEIGHT_MAX_M, HEIGHT_MIN_M, LabReading, Mode, POWER_MAX_KW, POWER_MIN_KW, format_distance,
@@ -14,7 +13,7 @@ use leptos::prelude::*;
 use crate::i18n::{t, tf};
 use crate::ui::{Chip, ChipGroup, Slider};
 
-/// 地平线高度（viewBox 坐标）：下方留给压在插画里的控制条。
+/// 地平线高度（viewBox 坐标）。
 const GROUND_Y: f64 = 200.0;
 /// 发射塔中心线。
 const TX_X: f64 = 210.0;
@@ -93,15 +92,16 @@ pub(super) fn PropagationLab(
   };
 
   view! {
-    <div class="md-hero-art md-home-art">
-      <div class="md-aurora" aria-hidden="true"></div>
-      <svg
-        class="md-lab-scene"
-        viewBox="0 0 420 360"
-        role="img"
-        aria-label=scene_label
-        data-night=move || if night.get() { "1" } else { "0" }
-      >
+    <div class="md-lab-body">
+      <div class="md-hero-art md-home-art">
+        <div class="md-aurora" aria-hidden="true"></div>
+        <svg
+          class="md-lab-scene"
+          viewBox="0 20 420 210"
+          role="img"
+          aria-label=scene_label
+          data-night=move || if night.get() { "1" } else { "0" }
+        >
         <defs>
           <linearGradient id="md-lab-ring" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="var(--md-blue)" stop-opacity="0.85" />
@@ -131,7 +131,7 @@ pub(super) fn PropagationLab(
             x1="0"
             y1="20"
             x2="0"
-            y2="300"
+            y2="230"
           >
             <stop offset="0%" stop-color="var(--md-blue)" stop-opacity="0" />
             <stop offset="22%" stop-color="var(--md-blue)" stop-opacity="0.18" />
@@ -146,19 +146,21 @@ pub(super) fn PropagationLab(
           </radialGradient>
         </defs>
 
-        // ---- 几何底盘：与首页原主视觉同一套圆 / 轴 / 虚线内圈 ----
-        <circle class="md-lab-chassis" cx="210" cy="150" r="130" />
-        <line class="md-lab-axis" x1="210" y1="20" x2="210" y2="300" />
-        <circle class="md-lab-chassis-dash" cx="210" cy="150" r="85" />
-        <circle class="md-lab-halo" cx="210" cy="86" r="118" fill="url(#md-lab-halo)" />
+        // ---- 几何底盘：2:1 宽画幅里的正圆底盘 / 轴 / 虚线内圈 / 月晕 ----
+        // 保持正圆不拉伸成椭圆；按 2:1 画幅收小半径，让圆完整落在 y=20..230 内，
+        // 既不靠容器上下硬裁切，也不改变图形本身的形状。
+        <circle class="md-lab-chassis" cx="210" cy="125" r="98" />
+        <line class="md-lab-axis" x1="210" y1="20" x2="210" y2="230" />
+        <circle class="md-lab-chassis-dash" cx="210" cy="125" r="74" />
+        <circle class="md-lab-halo" cx="210" cy="110" r="88" fill="url(#md-lab-halo)" />
 
         // 星点：夜间才亮。
         <g class="md-lab-stars" aria-hidden="true">
-          <circle cx="52" cy="46" r="1.6" />
-          <circle cx="96" cy="28" r="1.1" />
+          <circle cx="52" cy="50" r="1.6" />
+          <circle cx="96" cy="34" r="1.1" />
           <circle cx="352" cy="58" r="1.6" />
-          <circle cx="392" cy="34" r="1.1" />
-          <circle cx="330" cy="20" r="1" />
+          <circle cx="392" cy="38" r="1.1" />
+          <circle cx="330" cy="26" r="1" />
           <circle cx="24" cy="112" r="1" />
         </g>
 
@@ -278,8 +280,8 @@ pub(super) fn PropagationLab(
             .collect_view()}
           <circle cx=TX_X cy=tx_top r="4.5" class="md-lab-beacon" />
           <circle cx=TX_X cy=tx_top r="9" class="md-lab-beacon-ring" />
-          <circle cx=TX_X cy=tx_top r="54" class="md-lab-ring-echo" opacity="0.4" />
-          <circle cx=TX_X cy=tx_top r="78" class="md-lab-ring-echo" opacity="0.22" />
+          <circle cx=TX_X cy=tx_top r="26" class="md-lab-ring-echo" opacity="0.4" />
+          <circle cx=TX_X cy=tx_top r="39" class="md-lab-ring-echo" opacity="0.22" />
         </g>
 
         // ---- 同心电波：功率越大越亮 ----
@@ -291,7 +293,7 @@ pub(super) fn PropagationLab(
                 <circle
                   cx=TX_X
                   cy=tx_top
-                  r="34"
+                  r="28"
                   class="md-lab-ring"
                   stroke-opacity=move || 0.28 + power_kw.get() / 260.0
                 />
@@ -310,82 +312,84 @@ pub(super) fn PropagationLab(
           <path d=format!("M{:.1} 176 L{:.1} 158", RX2_X + 7.0, RX2_X + 7.0) />
           <circle cx=RX2_X + 7.0 cy="155" r="3" class="md-lab-rx-led" />
         </g>
-      </svg>
+        </svg>
+      </div>
 
-      // ---- 压在插画底部的控制条：与背景渐变融合，不产生新的版面高度 ----
-      <div class="md-lab-console">
-        <div class="md-lab-chips">
-          <ChipGroup
-            value=Signal::derive(move || mode().key().to_owned())
-            on_change=pick_mode
-            aria_label=Signal::derive(move || t("log.field-propagation"))
-          >
-            <Chip value="ground">{move || t("home.prop-mode-ground")}</Chip>
-            <Chip value="sky">{move || t("home.prop-mode-sky")}</Chip>
-            <Chip value="space">{move || t("home.prop-mode-space")}</Chip>
-          </ChipGroup>
-          <ChipGroup
-            value=Signal::derive(move || if night.get() { "night".to_owned() } else { "day".to_owned() })
-            on_change=pick_period
-            aria_label=Signal::derive(move || t("home.propagation-period"))
-          >
-            <Chip value="day">{move || t("radio.day")}</Chip>
-            <Chip value="night">{move || t("radio.night")}</Chip>
-          </ChipGroup>
+      <div class="md-lab-chips">
+        <ChipGroup
+          value=Signal::derive(move || mode().key().to_owned())
+          on_change=pick_mode
+          aria_label=Signal::derive(move || t("log.field-propagation"))
+        >
+          <Chip value="ground">{move || t("home.prop-mode-ground")}</Chip>
+          <Chip value="sky">{move || t("home.prop-mode-sky")}</Chip>
+          <Chip value="space">{move || t("home.prop-mode-space")}</Chip>
+        </ChipGroup>
+        <ChipGroup
+          value=Signal::derive(move || if night.get() { "night".to_owned() } else { "day".to_owned() })
+          on_change=pick_period
+          aria_label=Signal::derive(move || t("home.propagation-period"))
+        >
+          <Chip value="day">{move || t("radio.day")}</Chip>
+          <Chip value="night">{move || t("radio.night")}</Chip>
+        </ChipGroup>
+      </div>
+
+      <div class="md-lab-controls">
+        <div class="md-lab-control">
+          <div class="md-lab-control-head">
+            <span class="md-label">{move || t("home.prop-frequency")}</span>
+            <span class="md-lab-control-value">{freq_text}</span>
+          </div>
+          <Slider
+            value=Signal::derive(move || freq_index.get())
+            on_change=Callback::new(move |v| freq_index.set(v))
+            min=0.0
+            max=1_000.0
+            step=1.0
+            aria_label=Signal::derive(move || t("home.prop-frequency"))
+            aria_valuetext=Signal::derive(freq_text)
+          />
         </div>
-
-        <div class="md-lab-controls">
-          <div class="md-lab-control">
-            <div class="md-lab-control-head">
-              <span class="md-label">{move || t("home.prop-frequency")}</span>
-              <span class="md-lab-control-value">{freq_text}</span>
-            </div>
-            <Slider
-              value=Signal::derive(move || freq_index.get())
-              on_change=Callback::new(move |v| freq_index.set(v))
-              min=0.0
-              max=1_000.0
-              step=1.0
-              aria_label=Signal::derive(move || t("home.prop-frequency"))
-              aria_valuetext=Signal::derive(freq_text)
-            />
+        <div class="md-lab-control">
+          <div class="md-lab-control-head">
+            <span class="md-label">{move || t("home.prop-power")}</span>
+            <span class="md-lab-control-value">
+              {move || format!("{:.0} kW", power_kw.get())}
+            </span>
           </div>
-          <div class="md-lab-control">
-            <div class="md-lab-control-head">
-              <span class="md-label">{move || t("home.prop-power")}</span>
-              <span class="md-lab-control-value">
-                {move || format!("{:.0} kW", power_kw.get())}
-              </span>
-            </div>
-            <Slider
-              value=Signal::derive(move || power_kw.get())
-              on_change=Callback::new(move |v| power_kw.set(v))
-              min=POWER_MIN_KW
-              max=POWER_MAX_KW
-              step=1.0
-              aria_label=Signal::derive(move || t("home.prop-power"))
-              aria_valuetext=Signal::derive(move || format!("{:.0} kW", power_kw.get()))
-            />
+          <Slider
+            value=Signal::derive(move || power_kw.get())
+            on_change=Callback::new(move |v| power_kw.set(v))
+            min=POWER_MIN_KW
+            max=POWER_MAX_KW
+            step=1.0
+            aria_label=Signal::derive(move || t("home.prop-power"))
+            aria_valuetext=Signal::derive(move || format!("{:.0} kW", power_kw.get()))
+          />
+        </div>
+        <div class="md-lab-control">
+          <div class="md-lab-control-head">
+            <span class="md-label">{move || t("home.prop-height")}</span>
+            <span class="md-lab-control-value">
+              {move || format!("{:.0} m", height_m.get())}
+            </span>
           </div>
-          <div class="md-lab-control">
-            <div class="md-lab-control-head">
-              <span class="md-label">{move || t("home.prop-height")}</span>
-              <span class="md-lab-control-value">
-                {move || format!("{:.0} m", height_m.get())}
-              </span>
-            </div>
-            <Slider
-              value=Signal::derive(move || height_m.get())
-              on_change=Callback::new(move |v| height_m.set(v))
-              min=HEIGHT_MIN_M
-              max=HEIGHT_MAX_M
-              step=5.0
-              aria_label=Signal::derive(move || t("home.prop-height"))
-              aria_valuetext=Signal::derive(move || format!("{:.0} m", height_m.get()))
-            />
-          </div>
+          <Slider
+            value=Signal::derive(move || height_m.get())
+            on_change=Callback::new(move |v| height_m.set(v))
+            min=HEIGHT_MIN_M
+            max=HEIGHT_MAX_M
+            step=5.0
+            aria_label=Signal::derive(move || t("home.prop-height"))
+            aria_valuetext=Signal::derive(move || format!("{:.0} m", height_m.get()))
+          />
         </div>
       </div>
+
+      <p class="md-home-note md-lab-note">
+        {move || tf("home.prop-note", &[&format_distance(reading.get().reference_km)])}
+      </p>
     </div>
   }
 }

@@ -86,7 +86,7 @@
 
 | 签名 | 覆盖（举例） | 独有动作 | 与邻居的差异 |
 |---|---|---|---|
-| `landing` | `/` | 首屏视差两层（文案 / 状态灯，主视觉不位移）、数字起跳、模块卡甲板；开台清单逐行入位、7 日瀑布反向点亮（`interaction.css` 4.8） | 唯一有「编排式首屏 + 清单入位」的页面 |
+| `landing` | `/` | 首屏固定（无滚动视差）、数字起跳、模块卡甲板；开台清单逐行入位、7 日瀑布反向点亮（`interaction.css` 4.8） | 唯一有「编排式首屏 + 清单入位」的页面 |
 | `practice` | `/practice` `/flashcards` `/listen` `/cards` `/daily-challenge` `/battle` `/morse` | 题卡**竖向**浮入、选项掐一下、左右滑切题 | 与 `exam` 同一动作、相反方向 |
 | `exam` | `/exam` `/exam-review` `/exam-comparison` | 题卡**横向**推入、答题卡格子弹跳、倒计时危险呼吸 | 时间压力是这个族的特征 |
 | `browse` | `/browse` `/mistakes` `/mistake-topics` `/bookmarks` `/most-wanted` | 无专属页级动作（题库浏览的版式由三面板与题卡承担，悬停反馈只在按钮上） | 面向「扫一屏再挑一条」 |

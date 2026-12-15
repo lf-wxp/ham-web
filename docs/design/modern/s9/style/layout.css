@@ -1,16 +1,3 @@
-/* ---------- 板内的站点页面框架 ---------- */
-.s9-frame {
-  width: min(100%, var(--page-max));
-  margin: 0 auto;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--r3) var(--r3) 0 0;
-  background: var(--surface);
-}
 .s9-frame-brand {
   display: flex;
   align-items: center;
@@ -384,11 +371,15 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   margin: 0 auto;
 }
 
-/* header 现在是页面的一部分：无板卡、无圆角，只留一条页面分隔线。 */
+/* header 现在是页面的一部分：无板卡、无圆角，只留一条页面分隔线。
+   桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。 */
 .s9-frame {
   position: sticky;
   top: 0;
   z-index: var(--z-local-hud);
+  display: flex;
+  align-items: center;
+  gap: 18px;
   width: 100%;
   margin: 0 0 24px;
   height: 60px;
@@ -397,6 +388,21 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: var(--surface);
+}
+#board > .s9-frame {
+  z-index: calc(var(--z-board) + 1);
+  width: auto;
+  margin: 0 calc(-1 * var(--canvas-pad-x)) 24px;
+  /* 百分比 padding 按包含块（#board，宽 = 主区宽 − 两侧画布内边距）算；
+     结果让 header 内容盒与 .s9-page-shell 的版心左右对齐。 */
+  padding-left: max(
+    calc(var(--canvas-pad-x) + var(--page-pad-x)),
+    calc((100% - var(--page-max) + var(--page-pad-x) + var(--page-pad-x)) / 2 + var(--canvas-pad-x))
+  );
+  padding-right: max(
+    calc(var(--canvas-pad-x) + var(--page-pad-x)),
+    calc((100% - var(--page-max) + var(--page-pad-x) + var(--page-pad-x)) / 2 + var(--canvas-pad-x))
+  );
 }
 
 /* 手绘板的示意数据声明：原先是板头的一行，板头移除后由渲染层补在正文与页脚之间。 */

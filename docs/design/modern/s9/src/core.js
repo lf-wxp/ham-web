@@ -123,6 +123,22 @@ S9.state = {
   pkMinute: 40,
 };
 
+/* 视口预览宽度：桌面 = 不设固定宽度；固定宽度统一 320–1600。
+   ≤480 走板内手机壳（沿用 #board[data-view='mobile'] 重排），>480 走嵌入 iframe（真实视口媒体查询）。
+   预设与跨版参数（board-shell.md §3 / §5）两侧同源。 */
+S9.VIEWPORT = {
+  min: 320,
+  max: 1600,
+  step: 10,
+  default: 390,
+  inlineMax: 480,
+  presets: [360, 390, 480, 640, 768, 1024, 1280],
+};
+S9.clampViewportWidth = (value, fallback = S9.state.mobileWidth) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return clamp(fallback === undefined ? S9.VIEWPORT.default : fallback, S9.VIEWPORT.min, S9.VIEWPORT.max);
+  return clamp(Math.round(n), S9.VIEWPORT.min, S9.VIEWPORT.max);
+};
 S9.renderedBoard = null;
 S9.homeRevealed = new Set();
 S9.isReduced = () => S9.state.reduce === 1

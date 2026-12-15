@@ -15,6 +15,7 @@ use crate::ui::{ButtonLink, Variant, push_info};
 use crate::util::set_title;
 
 mod hero;
+mod hero_operator;
 mod knowledge_spectrum;
 mod lab_readout;
 mod live;

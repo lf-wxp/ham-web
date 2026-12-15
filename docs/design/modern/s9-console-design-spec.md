@@ -1,8 +1,8 @@
 # S9 CONSOLE 设计规范
 
-> **2026-12-14 展示层调整**：移除页面外的「板卡 + 板头（`F.head`）」；页面本身保留站点 header（`F.frame`）
-> 并新增站点 footer（`F.pageFoot`），直接铺在画布上。标题 / 路由 / 签名由外壳面包屑承担；
-> `F.head` 保留为空函数兼容旧板。
+> **2026-12-14 展示层调整**：移除页面外的「板卡 + 板头（`F.head`）」；页面本身保留站点 header（`F.frame`，
+> 桌面视图挂在 `#board` 顶层、横向铺满主区并与版心对齐）并新增站点 footer（`F.pageFoot`），直接铺在画布上。
+> 标题 / 路由 / 签名由外壳面包屑承担；`F.head` 保留为空函数兼容旧板。
 
 > **性质**：`s9-console-design.html`（197 张设计板 + 外壳）的**现行开发规范**，供改板、扩展、落地实现与评审时直接对照。
 > **事实源**：`docs/design/modern/s9/` 下运行中的模块源码（17 个 CSS + 330 个 JS），由 `s9-console-design.html` 按序装配。
@@ -467,7 +467,7 @@ S9.motion = {
 | --- | --- |
 | 焦点环 | 元素外 2px 虚线 `--blue`，容器留 ≥4px 余量；不用 `outline: none` 抹掉 |
 | 模态 | `$('#modal').setAttribute('tabindex','-1')` 后 `.focus()`；关闭归还触发者 |
-| 全局键 | `Esc` 关闭全部浮层；`⌘K` 打开调谐台；`M` 切移动端预览；`↑↓` 在结果列表移动；`1–4` 选项 |
+| 全局键 | `Esc` 关闭全部浮层；`⌘K` 打开调谐台；`M` 切视口预览 / 桌面；`↑↓` 在结果列表移动；`1–4` 选项 |
 | 焦点保持 | `S9.render()` 全量替换 `#board` 前，按 `data-*` 身份串找回同一控件（排除 `state` / `on` 等易变键），避免键盘操作被打断 |
 | 关闭态 | 一律 `pointer-events: none`，不拦截点击 |
 
@@ -624,8 +624,8 @@ ${F.field({
 ### 场景 13 · 首页传播模拟（跨体系复用）
 
 ❌ 设计板自造一套简笔塔或只把旧发射塔场景留在首屏：三角塔 + 两条橙色弧 + 频率刻度，与 modern UI 现在的传播模拟（读数条 / 三档路径 / 可调控制条）完全不是一回事；**只把环波时长抄过来不算复用**。
-✅ 整套复刻 `crates/app/src/kit_modern/home/propagation_lab.rs` 与 `lab_readout.rs` 的 `viewBox="0 0 420 360"` 场景：读数条在主视觉上方（方式 · 频率 · 功率 + 覆盖 / 参考点损耗 / 波长 / 质量），控制条（三档方式、昼夜、频率 / 功率 / 高度滑杆）压在插画底部、用背景渐变融合；几何仍是首屏自己的大圆底盘 / 竖轴 / 虚线内圈 / 月晕 / 电离层 / 远山 / 地平线 / 发射塔 / 双接收机，三条路径只用 `opacity` 与 `stroke-width` 分清主角。`F.propLab()` 出标记，数值由 `pages/home.js` 的 `S9.lab*` 按 `ham_web_core::propagation` 同一套公式现算；渐变 id 带序号避免打印栈副本重复；`F.tower()` 只留给窄屏预览板。
-> 循环层：当前方式的路径流动 2.8s（回波虚线 3.6s）、塔顶环波 3.8s（`--ease-out`、负相位错峰）、接收 LED 1.8s 呼吸。滑杆输入只改文本与几何属性，不重建整板；统一滚出视口暂停、REDUCE / `data-anim='off'` 静止、打印栈不参与。浅色按 modern UI 同档规则降辉光 / 提线稿对比。改 modern UI 首屏时，本设计的 SVG、`S9.lab*`、token、状态矩阵与 §3.4 / §4.2 / §6.1 要一起跟。
+✅ 整套复刻 `crates/app/src/kit_modern/home/propagation_lab.rs` 与 `lab_readout.rs` 的场景几何：几何仍是首屏自己的大圆底盘 / 竖轴 / 虚线内圈 / 月晕 / 电离层 / 远山 / 地平线 / 发射塔 / 双接收机，三条路径只用 `opacity` 与 `stroke-width` 分清主角。**首页上半布局参考 PIXEL PRESS 首页**：左栏文案 `1.02fr / 1fr` 顶对齐纵排（kicker → 主张 → 导语 → 主次操作 → 三灯 → OPERATOR 经验条 → 传播方式图例 → 锚底的 BAND 题库行：A/B/C 类 + 版本下拉 + 刷新键），右栏传播模拟 `max-width: 460px` 顺序竖排 —— 标题与实时状态（左标题、右状态）→ 四列读数（示意覆盖 / 路径损耗，其下一行带 `@ 参考距离` / 波长 / 质量）→ 场景 → 方式与昼夜两组 chip（左右分布）→ 三列滑杆 → 参考距离说明，不再把控制条压在插画上；场景 `viewBox="0 20 420 210"`（2:1 宽画幅；正圆底盘 / 虚线内圈 / 月晕 / 环波按画幅收小半径完整落在画布内，不拉成椭圆、不靠容器上下硬裁切），桌面 240px，`<1024` 按 2:1 跟随列宽 / 手机档整行宽度自适应；首屏两栏在桌面档（≥1024）与 900–1023 保持并排（900–1023 列距 20px、`<1024` 滑杆标签 / 数值纵排），640–899 窄平板改单列 + 专用布局（文案拆「主张 + 右侧信息栏（操作员 / 图例）」、BAND 行通栏；传播模拟左场景 + 右「方式/昼夜 + 三根滑杆纵排」，读数四列通栏），`<640` 手机档单列、传播模拟取消 `max-width: 460px` 居中且与文案同宽铺满整行，手机读数两列、滑杆三列保留。`F.propLab()` 出标记：三根参数滑杆走通用 `F.slider`（同 `.s9-slider` 几何、`role=slider` 与 `aria-valuenow/valuetext`，不写原生 `<input type="range">`），发射塔组引用带序号的 `-mast` 渐变描边；数值由 `pages/home.js` 的 `S9.lab*` 按 `ham_web_core::propagation` 同一套公式现算；渐变 id 带序号避免打印栈副本重复；`F.tower()` 只留给窄屏预览板。
+> 循环层：当前方式的路径流动 2.8s（回波虚线 3.6s）、塔顶环波 3.8s（`--ease-out`、负相位错峰）、接收 LED 1.8s 呼吸。拖动 / 键盘操作共享滑杆只经 `S9.dragSlider` / `S9.stepSliderByKey` → `S9.labSetRange` → `S9.syncSliderDom` 改文本与几何属性，不重建整板；统一滚出视口暂停、REDUCE / `data-anim='off'` 静止、打印栈不参与。浅色按 modern UI 同档规则降辉光 / 提线稿对比。改 modern UI 首屏时，本设计的 SVG、`S9.lab*`、token、状态矩阵与 §3.4 / §4.2 / §6.1 要一起跟。
 
 ---
 
@@ -861,7 +861,7 @@ PY
 | 新增页面板 | `S9.pages`、`S9.B.<id>`、页面签名、打印栈（自动）、本文档 §4.6 若规则变化 |
 | 改顶栏「更多」路由目录 | `crates/core/src/registry.rs::MODULES` → `S9.ROUTES` 快照、`MORE_GROUPS`、`F.frameMore*`、`.s9-frame-more*` / `.s9-frame-search` 样式、`S9.pkPlace()` / `S9.pkMount()` / `S9.pkMounted()` 的 `nav` 分支、`S9.moreToggle()`、`.s9-more-portal`、§9 路径集合比对、本文档 §4.7 |
 | 改主题 / 视觉语言 | `:root` + 亮色块、本文档 §3.1、`s9-console-ui-prompts.md` 的**意图描述**（不要求同步取值，见 §1.3） |
-| 改 modern UI 首屏传播模拟 | `F.propLab()` 的 SVG 与读数 / 控制标记、`S9.lab*` 公式与预设、`--dur-lab-*`、`s9-lab-flow` / `s9-lab-blink` 关键帧、`.s9-lab-*` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |
+| 改 modern UI 首屏传播模拟 | `F.propLab()` 的 SVG 与读数 / 控制标记、首页首屏两栏与传播模拟顺序排布（对齐 PIXEL PRESS）、`F.slider` 通用滑杆（`.s9-slider`）与 `S9.syncSliderDom` / `S9.dragSlider` / `S9.stepSliderByKey`、`S9.lab*` 公式与预设、`--dur-lab-*`、`s9-lab-flow` / `s9-lab-blink` 关键帧、`.s9-lab-*` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |
 
 ### 10.3 新增流程
 
@@ -902,6 +902,6 @@ PY
 | 动作分发 | `S9.onAction = `、`case 'pk-toggle'` |
 | 浮层 | `S9.closeAll = (`、`S9.hidePortals = (`、`S9.pkLayer = `、`S9.pkMount = ` |
 | 动效表 / 契约表 | `09 统一化契约`、`交互状态 × 过渡口径` |
-| 传播模拟（对齐 modern UI） | `F.propLab` / `S9.labState` / `S9.labReading` / `S9.labPaint`、`s9-lab-*`、`--dur-lab-flow` / `--dur-lab-echo` / `--dur-lab-ring` / `--dur-lab-blink`、`s9-lab-flow` / `s9-lab-blink`；来源 `kit_modern/home/{propagation_lab,lab_readout}.rs`、`ham_web_core::propagation` 与 `style/modern/kit/01-base.css` |
+| 传播模拟（对齐 modern UI） | `F.propLab` / `S9.labState` / `S9.labReading` / `S9.labPaint`、`F.slider` 通用滑杆与 `S9.syncSliderDom` / `S9.dragSlider` / `S9.stepSliderByKey`、`s9-lab-*`、`--dur-lab-flow` / `--dur-lab-echo` / `--dur-lab-ring` / `--dur-lab-blink`、`s9-lab-flow` / `s9-lab-blink`；来源 `kit_modern/home/{propagation_lab,lab_readout}.rs`、`ham_web_core::propagation` 与 `style/modern/kit/01-base.css` |
 | 无障碍 | `aria-invalid`、`focus-visible`、`setAttribute('tabindex'` |
 | 降级 / 打印 | `html[data-reduce='1']`、`data-anim='off'`、`@media print` |

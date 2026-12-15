@@ -274,7 +274,7 @@
 | M11 数据显示与仪器 | `F.readoutCard` | `ui::Stat` + `ui::Readout` / `kit::stat_class()` | ◐ | 页头 4 字段读数卡：值 / 单位 / 标签 / 副说明；产品用 Stat 与文本组合 |
 | M11 数据显示与仪器 | `F.scope` | — | ✕ | 设计板演示频谱画布，产品不搬 |
 | M11 数据显示与仪器 | `F.seven` | `ui::Readout`（像素）/ `kit_modern::ModernReadout`（尺寸 / 语气档） | ✅ | 七段读数只一层 |
-| M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块 |
+| M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块（默认频点刻度；传 `value/min/max/step` 即通用滑杆，传播模拟三根同源） |
 | M11 数据显示与仪器 | `F.spectrum` | `kit_modern::home::knowledge_spectrum` | ◐ | 10 分类柱；产品版带真实 S 值与专项练习链接 |
 | M11 数据显示与仪器 | `F.stat` | `ui::Stat` / `kit::stat_class()` / `kit_modern::ModernStatCard` | ✅ | 统计卡（设计板读数卡带 kicker 与装饰折线，见 `docs/ui/modern.md` §4） |
 | M11 数据显示与仪器 | `F.table` | `ui::Table*` / `TableDensity` / `SortOrder` | ✅ | 两档密度、三态排序、空态 |
@@ -287,7 +287,7 @@
 | M12 上传与文件 | `F.dropZone` | `ui::FileDropZone` | ✅ | 拖入区（`<label for>` + `sr-only` input） |
 | M12 上传与文件 | `F.fileList` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
 | M12 上传与文件 | `F.fileRow` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
-| M13 首页主视觉 | `F.propLab` | `kit_modern::home::{propagation_lab, lab_readout}`（同语义，不复制 SVG 几何） | ✕ | 传播模拟是品牌视觉与教学示意 |
+| M13 首页主视觉 | `F.propLab` | `kit_modern::home::{propagation_lab, lab_readout}`（同语义，不复制 SVG 几何） | ✕ | 传播模拟是品牌视觉与教学示意；控制条复用 `F.chip` / `F.slider` |
 
 ## 附录 B · 197 张板 → 产品路由 / 页面签名
 

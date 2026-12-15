@@ -221,7 +221,7 @@ html[data-ui-style="modern"].js-motion
      这里只留「跳过去之后目标面板亮一下」（`data-flash` 的动画在 kit.css 里）。 */
 
   /* 4.8 首页（landing）：清单逐行入位、瀑布逐格点亮、模块入口右移。
-     计划里的「视差首屏 / 横向轨道 / 数字起跳」在组件里，这里补的是首屏之下
+     计划里的「横向轨道 / 数字起跳」在组件里，首屏视差已移除；这里补的是首屏之下
      三块新内容的节奏 —— 它们同时出现在首屏后 200px 内，不做错峰就是一整块同时刷出。
 
      必须带 `html[data-ui-style="modern"]`：`data-sig` 在像素风首页也会写
@@ -378,7 +378,7 @@ html[data-ui-style="modern"].js-motion
   }
 
   /* 主视觉整盘从 0.55 倍放大淡入（设计板 `s9-home-disc`）。用独立的 `scale` 属性，
-     不占 `transform`：视差由 JS 写在 `transform` 上，两者各管各的。 */
+     不与 `transform` 抢属性。 */
   @keyframes md-landing-disc {
     from {
       opacity: 0;

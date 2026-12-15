@@ -5,7 +5,7 @@
 /* ---------- 首页动效：对齐现有 modern/landing 的节奏 ----------
    首帧编排（文案错峰入位 / 橙尺画出 / 表针校准 / 频谱长起 / 清单逐行 / 瀑布反向点亮），
    折叠线下由 IntersectionObserver 打 data-reveal='in' 浮现；循环电波滚出视口即暂停。
-   三层视差由 JS 写 transform；整段挂在 no-preference + data-anim='on' 下，降级即静态终态。 */
+   首屏不随滚动做视差位移；整段挂在 no-preference + data-anim='on' 下，降级即静态终态。 */
 @media (prefers-reduced-motion: no-preference) {
   html[data-anim='on'] .s9-home[data-enter='1'] .s9-home-copy > * { animation: s9-home-in var(--dur-enter-3) var(--ease) backwards; }
   html[data-anim='on'] .s9-home[data-enter='1'] .s9-home-copy > :nth-child(1) { animation-delay: var(--dur-stagger-2); }
@@ -828,7 +828,7 @@ button.s9-flow-step:not(:disabled):hover {
    900 以下外壳改单列，顶栏三段都可收缩、工具区横向滚动，不再把整页撑到 919px。 */
 @media (width < 1024px) {
   .s9-bar { gap: 10px; padding: 0 14px; }
-  .s9-canvas { padding: 18px; }
+  .s9-canvas { --canvas-pad-x: 18px; padding: 18px; }
 }
 @media (width < 900px) {
   .s9-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px auto minmax(0, 1fr); }
@@ -844,7 +844,8 @@ button.s9-flow-step:not(:disabled):hover {
   .s9-nav-item { width: auto; white-space: nowrap; grid-template-columns: 1fr; padding: 6px 10px; border-left: 0; border-radius: var(--r2); }
   .s9-cards-mobile { grid-template-columns: 1fr; }
   .s9-cols { grid-template-columns: 1fr; }
-  .s9-hero { grid-template-columns: 1fr; }
+  /* `.s9-hero`（首页首屏）不在这里折单列：640–1023 平板档保持两栏，
+     单列阈值与读数 / 滑杆收紧由 page-specific.css 按 640 / 900 / 1024 统一给出。 */
   .s9-spec-grid, .s9-matrix, .s9-story, .s9-flow { grid-template-columns: repeat(2, 1fr); }
 }
 /* 外壳档 768：dock / 页内菜单按钮的窄屏口径；板内重排仍交给 data-view='mobile' */
@@ -858,7 +859,7 @@ button.s9-flow-step:not(:disabled):hover {
 @media (width < 640px) {
   .s9-brand-sub { display: none; }
   .s9-tool { flex: none; white-space: nowrap; padding: 0 var(--sp-2); }
-  .s9-canvas { padding: var(--sp-3); }
+  .s9-canvas { --canvas-pad-x: var(--sp-3); --page-pad-x: var(--sp-3); padding: var(--sp-3); }
   .s9-board-body { padding: var(--sp-3) var(--sp-3) 28px; }
   .s9-foot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s9-ref-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -873,21 +874,35 @@ button.s9-flow-step:not(:disabled):hover {
   .s9-brand-name { display: none; }
 }
 
-/* ---------- 任意板切移动端视图 ----------
-   现有 @media (max-width:900px) 认的是浏览器视口，把板限宽到 390px 时视口没变，
-   那条断点根本不会触发；这里用 #board[data-view='mobile'] 按容器宽度真实重排。
-   内联 style="--cols: …" 只设变量、不设 grid-template-columns 属性本身，
-   所以下面直接写属性即可覆盖，不需要 !important。 */
-.s9-mobile-bar {
+/* ---------- 视口预览（任意宽度）----------
+   #board[data-view='mobile'] 用容器规则重排 ≤480 的板内手机壳（既有 360/390/480 口径不变）；
+   >480 交给嵌入 iframe，由页面真实的 @media 断点按所选宽度响应。
+   两种预览共用顶部工具栏与右侧拖拽手柄：预设 / 滑杆 / 数值输入 / 拖拽 / 桌面退出。 */
+.s9-viewport-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
   flex-wrap: wrap;
   padding: 10px 20px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
 }
-.s9-mobile-bar > .s9-label { margin-right: auto; }
+.s9-viewport-bar > .s9-label { margin-right: auto; white-space: nowrap; }
+.s9-vp-presets { gap: 4px; flex-wrap: wrap; }
+.s9-vp-range { flex: 0 1 160px; min-width: 120px; }
+.s9-vp-range .s9-slider { height: 30px; }
+.s9-vp-range .s9-slider-rail { top: 16px; }
+.s9-vp-range .s9-slider-fill { top: 15px; }
+.s9-vp-range .s9-slider-thumb { top: 9px; }
+.s9-vp-num { display: inline-flex; align-items: center; gap: 4px; }
+.s9-vp-num .s9-input {
+  width: 76px;
+  height: 30px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .s9-mobile-shell {
   position: relative;
   width: var(--mw, 390px);
@@ -913,6 +928,57 @@ button.s9-flow-step:not(:disabled):hover {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
+/* 嵌入 iframe 外壳：总宽 = 所选视口宽 + 外框 24px，保证 iframe 视口恰好是 --mw */
+.s9-preview-shell {
+  position: relative;
+  width: calc(var(--mw, 960px) + 24px);
+  margin: 20px auto 26px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--device-frame);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.s9-preview-screen {
+  height: min(720px, calc(100vh - 300px));
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.s9-preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+}
+.s9-vp-resize {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  z-index: var(--z-local-dock);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 72px;
+  margin-top: -36px;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.s9-vp-resize-grip {
+  width: 6px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+.s9-vp-resize:hover .s9-vp-resize-grip,
+.s9-vp-resize:focus-visible .s9-vp-resize-grip { border-color: var(--accent); background: var(--surface-2); }
+.s9-vp-resize:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
 .s9-mobile-dock {
   position: absolute;
   left: 11px;
@@ -958,14 +1024,19 @@ button.s9-flow-step:not(:disabled):hover {
 #board[data-view='mobile'] .s9-page { padding: 12px 0 8px; gap: 12px; }
 #board[data-view='mobile'] .s9-frame + .s9-page { padding: 14px 12px 20px; }
 #board[data-view='mobile'] .s9-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-#board[data-view='mobile'] .s9-hero { grid-template-columns: 1fr; min-height: 0; gap: 8px; }
+#board[data-view='mobile'] .s9-hero { grid-template-columns: 1fr; min-height: 0; gap: 12px; }
 #board[data-view='mobile'] .s9-hero-title { font-size: 28px; }
+#board[data-view='mobile'] .s9-home-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0; }
+#board[data-view='mobile'] .s9-home-copy-side { display: contents; }
+#board[data-view='mobile'] .s9-home-band { margin-top: 0; }
 #board[data-view='mobile'] .s9-tower { height: 130px; }
-/* 首页传播模拟与产品同档：插画 100px + 控制条接在下面，滑杆收起。 */
-#board[data-view='mobile'] .s9-lab-art { height: auto; min-height: 0; grid-template-rows: 100px auto; }
-#board[data-view='mobile'] .s9-lab-console { position: static; gap: 0; padding: 2px 0 0; background: none; }
-#board[data-view='mobile'] .s9-lab-chips { gap: 2px 6px; padding-inline-start: 0; }
-#board[data-view='mobile'] .s9-lab-controls { display: none; }
+/* 首页传播模拟：手机壳内同样满宽 2:1 场景（无左右留白），读数两列、滑杆三列保留。 */
+#board[data-view='mobile'] .s9-lab { display: flex; flex-direction: column; gap: 8px; max-width: none; margin: 0; align-self: start; }
+#board[data-view='mobile'] .s9-lab-art { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: auto; min-height: 0; aspect-ratio: 2 / 1; overflow: clip; }
+#board[data-view='mobile'] .s9-lab-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+#board[data-view='mobile'] .s9-lab-chips { gap: 6px; }
+#board[data-view='mobile'] .s9-lab-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#board[data-view='mobile'] .s9-lab-control-head { flex-direction: column; align-items: flex-start; gap: 2px; }
 #board[data-view='mobile'] .s9-spec-grid,
 #board[data-view='mobile'] .s9-matrix,
 #board[data-view='mobile'] .s9-story,
@@ -1048,6 +1119,47 @@ button.s9-flow-step:not(:disabled):hover {
 /* 手机框内装饰层不参与滚动宽度；屏高随视口收缩，底部 dock 始终可见 */
 #board[data-view='mobile'] .s9-phone--fab { overflow: hidden; }
 .s9-mobile-screen { height: min(720px, calc(100vh - 300px)); min-height: 420px; }
+
+/* ---------- 嵌入预览（父板 >480px 视口 iframe）：只保留页面本身 ----------
+   外壳（顶栏 / 侧栏 / 页脚）全部收起；页面按 iframe 真实宽度命中各页 @media 断点。
+   <768 复刻移动端边框 / 页脚 / 顶栏：隐藏主导航与 ⌘K，只留品牌 + 搜索 + 设置。 */
+html[data-embed='1'] .s9-bar,
+html[data-embed='1'] .s9-rail,
+html[data-embed='1'] .s9-foot { display: none; }
+html[data-embed='1'] .s9-shell { display: block; height: auto; min-height: 100vh; }
+html[data-embed='1'] .s9-main { overflow: visible; }
+html[data-embed='1'] .s9-canvas {
+  padding: 0 0 24px;
+  background: var(--bg);
+  background-image: none;
+}
+html[data-embed='1'] #board > .s9-frame {
+  margin: 0 0 24px;
+  padding-right: 24px;
+  padding-left: 24px;
+}
+html[data-embed='1'] .s9-page-shell .s9-board-body { padding: 20px 24px 40px; }
+html[data-embed='1'] .s9-sample-note { padding: 0 24px; }
+html[data-embed='1'] .s9-page-foot { padding: 20px 24px 0; }
+@media (width < 768px) {
+  html[data-embed='1'] #board > .s9-frame {
+    height: 46px;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-right: 12px;
+    padding-left: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  }
+  html[data-embed='1'] .s9-frame-nav { display: none; }
+  html[data-embed='1'] .s9-frame-tools { margin-left: auto; }
+  html[data-embed='1'] .s9-frame-search { display: grid; }
+  html[data-embed='1'] .s9-key { display: none; }
+  html[data-embed='1'] .s9-page-shell .s9-board-body { padding: 16px 12px 40px; }
+  html[data-embed='1'] .s9-sample-note { padding: 0 12px; }
+  html[data-embed='1'] .s9-page-foot { padding: 16px 12px 0; }
+  html[data-embed='1'] .s9-page-foot-top { grid-template-columns: 1fr; gap: 16px; }
+  html[data-embed='1'] .s9-page-foot-cols { grid-template-columns: 1fr 1fr; }
+}
 
 /* a11y-and-targets.css */
 /* ---------- 可点控件的光标 ---------- */
@@ -1326,8 +1438,9 @@ button.s9-flow-step:not(:disabled):hover {
   #board[data-enter='1'] .s9-board-body > *,
   .s9-print-page .s9-board-body > * { animation: none; opacity: 1; transform: none; }
   .s9-print-page [data-act='mobile-view'],
-  .s9-mobile-bar,
-  .s9-mobile-shell { display: none; }
+  .s9-viewport-bar,
+  .s9-mobile-shell,
+  .s9-preview-shell { display: none; }
   .s9-seven,
   .s9-scope { background: var(--surface-2); }
   .s9-scope-no-signal { background: var(--surface); }

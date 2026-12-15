@@ -76,7 +76,8 @@ S9.syncChrome = () => {
   document.documentElement.dataset.anim = S9.isReduced() ? 'off' : 'on';
   $('[data-act="grid"]').dataset.on = String(s.grid);
   $('[data-act="reduce"]').dataset.on = String(s.reduce);
-  $$('[data-act="mobile-view"]').forEach(el => { el.dataset.on = String(s.mobile); });
+  S9.syncViewportButton();
+  S9.syncViewportControls();
   $$('[data-act="theme"]').forEach(el => {
     el.dataset.on = s.theme === 'light' ? '1' : '0';
     if (el.classList.contains('s9-switch')) el.setAttribute('aria-checked', String(s.theme === 'light'));
@@ -84,6 +85,7 @@ S9.syncChrome = () => {
   });
   S9.refreshScale();
   S9.statusText();
+  S9.postPreviewSync();
 };
 
 /* 中文文本一律 ≥12px：内联样式与微标签众多，渲染后按叶子节点兜底；
@@ -102,10 +104,131 @@ S9.enforceMinFont = (root) => {
   root.dataset.smallCjk = String(small.length);
 };
 
+/* ---------- 视口预览（移动端手机壳 + 任意宽度嵌入 iframe） ----------
+   宽度状态只有 S9.state.mobileWidth 一份：桌面 = mobile 0；固定宽度 = mobile 1。
+   ≤480 继续用板内 .s9-mobile-shell（测试与既有 360/390/480 规则不变），
+   >480 用嵌入 iframe 让页面真实的 @media 断点按所选宽度响应。 */
+S9.previewModeFor = () => {
+  if (S9.embed || !S9.state.mobile) return 'desktop';
+  return S9.clampViewportWidth(S9.state.mobileWidth) > S9.VIEWPORT.inlineMax ? 'embed' : 'inline';
+};
+
+S9.previewFrameSrc = (p) => {
+  const params = new URLSearchParams({
+    embed: '1',
+    theme: S9.state.theme === 'light' ? 'light' : 'dark',
+    scheme: S9.state.scheme || 'classic',
+    board: p.id,
+  });
+  return `s9-console-design.html?${params.toString()}#/${p.id}`;
+};
+
+S9.resizeHandleHtml = (width) => `<div class="s9-vp-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="拖动调节视口宽度（方向键每次 10px）" aria-valuemin="${S9.VIEWPORT.min}" aria-valuemax="${S9.VIEWPORT.max}" aria-valuenow="${width}" data-vw-resize="1"><span class="s9-vp-resize-grip" aria-hidden="true"></span></div>`;
+
+S9.viewportBarHtml = (p, width) => {
+  const V = S9.VIEWPORT;
+  const presets = V.presets.map((w) => F.chip(String(w), {
+    sm: true,
+    act: 'mobile-width',
+    data: { w },
+    on: width === w,
+    extra: `aria-label="${w} 像素" aria-pressed="${width === w}"`,
+  })).join('');
+  return `<div class="s9-viewport-bar" role="region" aria-label="视口预览工具">
+    <span class="s9-label">VIEWPORT PREVIEW · <span data-vp-title>${escText(p.title)}</span></span>
+    <div class="s9-row s9-vp-presets" role="group" aria-label="视口宽度预设">${presets}</div>
+    <div class="s9-vp-range">${F.slider({
+      min: V.min,
+      max: V.max,
+      step: V.step,
+      value: width,
+      ariaLabel: '视口宽度',
+      ariaValueText: `${width} 像素`,
+      data: { vwRange: 1 },
+    })}</div>
+    <span class="s9-vp-num">${F.input({
+      type: 'number',
+      value: width,
+      inputMode: 'numeric',
+      ariaLabel: '自定义视口宽度（像素）',
+      data: { vwInput: 1 },
+      extra: `min="${V.min}" max="${V.max}" step="1"`,
+    })}<span class="s9-label">PX</span></span>
+    ${F.chip('桌面', { sm: true, act: 'viewport-desktop', extra: 'title="退出视口预览，回到桌面视图"' })}
+  </div>`;
+};
+
+S9.syncViewportButton = () => {
+  const s = S9.state;
+  const w = S9.clampViewportWidth(s.mobileWidth);
+  $$('[data-act="mobile-view"]').forEach((el) => {
+    el.dataset.on = String(s.mobile);
+    el.setAttribute('aria-pressed', String(!!s.mobile));
+    const label = el.querySelector('[data-vp-label]');
+    if (label) label.textContent = s.mobile ? `${w} PX` : 'VIEWPORT';
+    el.title = s.mobile ? '退出视口预览回到桌面（快捷键 M）' : '进入视口预览，可自由调节宽度（快捷键 M）';
+  });
+};
+
+S9.syncViewportControls = () => {
+  const w = S9.clampViewportWidth(S9.state.mobileWidth);
+  const board = $('#board');
+  if (board) board.dataset.mw = String(w);
+  $$('.s9-mobile-shell, .s9-preview-shell').forEach((el) => el.style.setProperty('--mw', `${w}px`));
+  $$('[data-act="mobile-width"]').forEach((el) => {
+    const on = Number(el.dataset.w) === w;
+    el.dataset.on = on ? '1' : '0';
+    el.setAttribute('aria-pressed', String(on));
+  });
+  $$('[data-vw-range]').forEach((sl) => {
+    S9.syncSliderDom(sl, w, `${w} px`, String(w));
+    sl.setAttribute('aria-valuetext', `${w} 像素`);
+  });
+  $$('[data-vw-input]').forEach((input) => {
+    if (document.activeElement !== input) input.value = String(w);
+  });
+  $$('[data-vw-resize]').forEach((h) => h.setAttribute('aria-valuenow', String(w)));
+};
+
+S9.postPreviewSync = () => {
+  const frame = $('#board .s9-preview-frame');
+  if (!frame || !frame.contentWindow) return;
+  const s = S9.state;
+  frame.contentWindow.postMessage({
+    type: 's9-preview-sync',
+    board: s.board,
+    theme: s.theme === 'light' ? 'light' : 'dark',
+    scheme: s.scheme || 'classic',
+  }, location.origin === 'null' ? '*' : location.origin);
+};
+
+S9.commitPreviewWidth = () => {
+  if (S9.embed) return false;
+  const mode = S9.previewModeFor();
+  if (mode !== S9.previewMode) {
+    S9.render();
+    return true;
+  }
+  S9.renderedView = `${S9.state.mobile ? 1 : 0}-${S9.clampViewportWidth(S9.state.mobileWidth)}`;
+  return false;
+};
+
+S9.setPreviewWidth = (next, opt = {}) => {
+  if (S9.embed) return;
+  const s = S9.state;
+  s.mobileWidth = S9.clampViewportWidth(next);
+  if (opt.enter !== false) s.mobile = 1;
+  S9.syncViewportControls();
+  S9.syncViewportButton();
+  if (opt.commit) S9.commitPreviewWidth();
+};
+
 S9.render = () => {
   // 全量替换 #board 之前先把浮层立刻归位，避免挂在 body 上的面板变成孤儿
   S9.pkLayerSweep();
   const p = S9.pages.find(x => x.id === S9.state.board) || S9.pages[0];
+  S9.state.mobileWidth = S9.clampViewportWidth(S9.state.mobileWidth);
+  const previewMode = S9.previewModeFor();
   const crumbGroup = $('#crumb-group');
   if (crumbGroup) crumbGroup.textContent = p.group;
   const crumbTitle = $('#crumb-title');
@@ -118,6 +241,25 @@ S9.render = () => {
   const resetScroll = enter || viewChanged;
   const board = $('#board');
   const canvas = $('.s9-canvas');
+  // 嵌入预览已装载时只更新外壳 / 工具栏并给 iframe 发同步消息：
+  // 换板、切主题 / 配色都不重载 341 个脚本，宽度拖拽只改外壳 CSS 宽度。
+  if (previewMode === 'embed' && S9.previewMode === 'embed' && board.querySelector('.s9-preview-frame')) {
+    board.dataset.enter = '0';
+    board.dataset.view = 'mobile';
+    board.dataset.mw = String(S9.state.mobileWidth);
+    $$('#board [data-vp-title]').forEach((el) => { el.textContent = p.title; });
+    S9.renderRail();
+    S9.syncChrome();
+    document.title = `S9 CONSOLE · ${p.title}`;
+    const hash = `#/${p.id}`;
+    if (location.hash !== hash) {
+      try { history.replaceState(null, '', hash); } catch (err) { /* file:// 下忽略地址栏同步 */ }
+    }
+    if (resetScroll) canvas.scrollTop = 0;
+    S9.renderedBoard = p.id;
+    S9.renderedView = viewKey;
+    return;
+  }
   // 原型为了同步状态做的是 innerHTML 全量替换；只有切板 / 换视图才回顶部，
   // 同板内改状态要留住滚动位置，否则每次点按钮都像整页跳回开头。
   const prevScroller = $('#board .s9-mobile-screen') || canvas;
@@ -155,17 +297,13 @@ S9.render = () => {
     ? `<div class="s9-sample-note">${F.note('手绘板内的具体读数均为示意样本 · 非业务读数；实际取值以 S9.routeDataContract 的数据源与空态策略为准。')}</div>`
     : '';
   const page = `<div class="s9-page-shell">${pageTitle}<div class="s9-board-body">${inner}</div>${sampleNote}${F.pageFoot()}</div>`;
-  // 移动端视图不是缩放整页：把这一页装进真实宽度的手机屏，
-  // 再由 #board[data-view='mobile'] 的属性规则重排内部布局。
-  const content = S9.state.mobile ? `
-    <div class="s9-mobile-bar">
-      <span class="s9-label">MOBILE PREVIEW · ${p.title}</span>
-      <div class="s9-row" style="gap: 4px; flex-wrap: nowrap">
-        ${[360, 390, 480].map(w => F.chip(String(w), { sm: true, act: 'mobile-width', data: { w }, on: S9.state.mobileWidth === w })).join('')}
-      </div>
-      ${F.chip(F.iconSvg('close', { className: 's9-ico-inline' }) + '退出', { sm: true, act: 'mobile-view' })}
-    </div>
-    <div class="s9-mobile-shell" style="--mw:${S9.state.mobileWidth}px">
+  // 视口预览不是缩放整页：≤480 把这一页装进真实宽度的手机壳，再由
+  // #board[data-view='mobile'] 的属性规则重排；>480 装进同宽 iframe，由页面真实 @media 断点响应。
+  const previewWidth = S9.state.mobileWidth;
+  const viewportBar = S9.state.mobile ? S9.viewportBarHtml(p, previewWidth) : '';
+  const content = previewMode === 'inline' ? `
+    ${viewportBar}
+    <div class="s9-mobile-shell" style="--mw:${previewWidth}px">
       <div class="s9-mobile-notch"></div>
       <div class="s9-mobile-screen">${page}</div>
       ${F.mobileDock()}
@@ -184,8 +322,31 @@ S9.render = () => {
         cancel: false,
         confirm: false,
       })}
+      ${S9.resizeHandleHtml(previewWidth)}
+    </div>` : previewMode === 'embed' ? `
+    ${viewportBar}
+    <div class="s9-preview-shell" style="--mw:${previewWidth}px">
+      <div class="s9-preview-screen">
+        <iframe class="s9-preview-frame" title="视口预览 · ${escText(p.title)} · ${previewWidth}px" src="${S9.previewFrameSrc(p)}"></iframe>
+      </div>
+      ${S9.resizeHandleHtml(previewWidth)}
     </div>` : page;
   board.innerHTML = content;
+  if (previewMode === 'embed') {
+    const frame = board.querySelector('.s9-preview-frame');
+    if (frame) {
+      frame.addEventListener('load', () => {
+        frame.dataset.ready = '1';
+        S9.postPreviewSync();
+      });
+    }
+  }
+  // 桌面视图：站点 header 提到 #board 顶层（页壳之外），才能横向铺满主区并与版心对齐；
+  // 手机预览里的 header 仍留在手机屏内，不参与这条重排。
+  if (!S9.state.mobile) {
+    const frame = board.querySelector('.s9-page-shell .s9-board-body > .s9-frame');
+    if (frame) board.insertBefore(frame, board.firstElementChild);
+  }
   // 数据契约属性由渲染层统一补齐：各页面手写的只有少数几页，漏写的页面没法被 e2e / 审计脚本按同一口径检查。
   // 页面自己已经写了的保持原值（手写的来源描述可能比通用契约更具体）。
   if (p.route.startsWith('/')) {
@@ -229,15 +390,20 @@ S9.render = () => {
     if (next) next.focus({ preventScroll: true });
   }
   // 同板内的状态重渲染不重放首帧编排；离开首页要把观察器、滚动回调与计时器全部摘掉。
-  if (p.id === 'home') {
-    const root = $('#board .s9-home');
-    if (root) root.dataset.enter = enter ? '1' : '0';
-    S9.playHome(enter);
+  if (previewMode !== 'embed') {
+    if (p.id === 'home') {
+      const root = $('#board .s9-home');
+      if (root) root.dataset.enter = enter ? '1' : '0';
+      S9.playHome(enter);
+    } else {
+      S9.stopHome();
+    }
   } else {
     S9.stopHome();
   }
   S9.renderedBoard = p.id;
   S9.renderedView = viewKey;
+  S9.previewMode = previewMode;
   S9.fitScopes(board);
   if (p.id === 'mistakes') S9.applyMistakeFilter();
   if (p.id === 'pg_diy_projects') S9.applyDiyFilter();
@@ -250,7 +416,7 @@ S9.render = () => {
   // 话音通联的常驻条在放开溢出的板上补一个 stuck 标记（仅设计板需要）。
   if (p.id === 'voiceqso') S9.vqMount();
   // 数字起跳是首帧动效，不该在每次状态刷新时从 0 重新滚一遍。
-  if (enter) S9.animateCounts(board);
+  if (previewMode !== 'embed' && enter) S9.animateCounts(board);
 };
 
 S9.setBoard = (id) => {

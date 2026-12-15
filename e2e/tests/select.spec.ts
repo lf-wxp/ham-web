@@ -592,9 +592,9 @@ for (const style of ["pixel", "modern"] as const) {
   });
 }
 
-// 现代风首页的版本下拉住在首屏首行：`.md-hero-band` 是 `overflow: hidden`（裁极光与视差），
-// 面板比触发器宽（`15rem`），又从首行往下展开 —— 任何一边出界都会被裁掉，表现为「选项被切一半」。
-// 桌面看下边界，手机（触发器贴近右缘）看右边界，两处都不许出界。
+// 现代风首页的版本下拉住在首屏左栏底部的 BAND 行：面板比触发器宽（`15rem`），
+// 挂 body 浮层后仍必须完整落在视口内（任何一边出界都会表现为「选项被切一半」）。
+// 桌面看下边界，手机看左右边界，两处都不许出界。
 for (const width of [1280, 390]) {
   test(`现代风首页：版本下拉的面板完整落在首屏容器与视口内（${width}px）`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -615,19 +615,24 @@ for (const width of [1280, 390]) {
           return el ?? (list.parentElement as HTMLElement);
         })();
       const p = panel.getBoundingClientRect();
-      const hero = document.querySelector(".md-hero-band")!.getBoundingClientRect();
+      // 面板必须真正浮在后面的首页内容之上（不能被后续区块盖住）。
+      const cx = p.left + p.width / 2;
+      const cy = p.top + p.height / 2;
+      const top = document.elementFromPoint(cx, cy);
       return {
+        top: p.top,
         left: p.left,
         right: p.right,
         bottom: p.bottom,
-        heroBottom: hero.bottom,
-        viewport: document.documentElement.clientWidth,
+        viewportW: document.documentElement.clientWidth,
+        viewportH: window.innerHeight,
+        topmostInPanel: !!top && (panel === top || panel.contains(top)),
       };
     });
+    expect(m.top, "面板上缘不能出视口").toBeGreaterThanOrEqual(-0.5);
     expect(m.left, "面板左缘不能出视口").toBeGreaterThanOrEqual(-0.5);
-    expect(m.right, "面板右缘不能出视口").toBeLessThanOrEqual(m.viewport + 0.5);
-    expect(m.bottom, "面板底边不能被首屏容器的 overflow:hidden 裁掉").toBeLessThanOrEqual(
-      m.heroBottom + 0.5,
-    );
+    expect(m.right, "面板右缘不能出视口").toBeLessThanOrEqual(m.viewportW + 0.5);
+    expect(m.bottom, "面板下缘不能出视口").toBeLessThanOrEqual(m.viewportH + 0.5);
+    expect(m.topmostInPanel, "面板必须盖在后面的首页内容之上").toBe(true);
   });
 }

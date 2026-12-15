@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **1101** 个类，分 189 组。
+共 **1119** 个类，分 190 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -71,6 +71,7 @@
 | `md-formula` | `md-formula`(1) |
 | `md-formula-block` | `md-formula-block`(1) |
 | `md-footnote` | `md-footnote`(2) |
+| `md-footer` | `md-footer`(1) · `md-footer-base`(1) · `md-footer-brand`(1) · `md-footer-col`(1) · `md-footer-cols`(2) · `md-footer-link`(3) · `md-footer-name`(1) · `md-footer-tagline`(1) · `md-footer-top`(2) |
 | `md-filter` | `md-filter-row`(4) · `md-filter-row-count`(1) · `md-filter-row-name`(1) · `md-filter-row-track`(2) · `md-filter-rows`(1) |
 | `md-flip` | `md-flip`(1) |
 | `md-glossary` | `md-glossary-bar`(1) · `md-glossary-search`(2) |
@@ -84,8 +85,8 @@
 | `md-heat-tile` | `md-heat-tile`(1) · `md-heat-tile-code`(1) · `md-heat-tile-count`(1) · `md-heat-tile-head`(1) · `md-heat-tile-main`(1) · `md-heat-tile-meta`(1) · `md-heat-tile-name`(2) · `md-heat-tile-rail`(1) · `md-heat-tile-rate`(1) |
 | `md-topic-heat` | `md-topic-heat-cells`(1) · `md-topic-heat-cell`(8) · `md-topic-heat-domain`(1) · `md-topic-heat-head`(1) · `md-topic-heat-head-row`(1) · `md-topic-heat-legend`(1) · `md-topic-heat-row`(1) · `md-topic-heat-rows`(1) · `md-topic-heat-swatch`(2) |
 | `md-hero` | `md-hero-art`(11) · `md-hero-band`(3) |
-| `md-home` | `md-home-art`(7) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-lab`(1) · `md-home-leds`(1) · `md-home-note`(1) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-trust`(1) |
-| `md-lab` | `md-lab-axis`(1) · `md-lab-beacon`(1) · `md-lab-beacon-ring`(1) · `md-lab-bounce`(1) · `md-lab-chassis`(1) · `md-lab-chassis-dash`(1) · `md-lab-chips`(1) · `md-lab-console`(1) · `md-lab-control`(1) · `md-lab-control-head`(1) · `md-lab-control-value`(1) · `md-lab-controls`(1) · `md-lab-dot`(2) · `md-lab-glow`(3) · `md-lab-halo`(1) · `md-lab-head`(1) · `md-lab-horizon`(1) · `md-lab-iono-line`(1) · `md-lab-live`(1) · `md-lab-readout`(1) · `md-lab-readout-value`(1) · `md-lab-readouts`(1) · `md-lab-ring`(1) · `md-lab-ring-echo`(1) · `md-lab-rx`(1) · `md-lab-rx-led`(1) · `md-lab-scene`(2) · `md-lab-stars`(1) · `md-lab-tower`(1) · `md-lab-tower-rung`(1) · `md-lab-wave`(1) · `md-lab-wave-echo`(1) · `md-lab-wave-ground`(1) · `md-lab-wave-group`(1) · `md-lab-wave-sky`(1) · `md-lab-wave-space`(1) |
+| `md-home` | `md-home-art`(7) · `md-home-band`(1) · `md-home-closing`(3) · `md-home-copy`(7) · `md-home-copy-side`(4) · `md-home-count`(1) · `md-home-count-item`(1) · `md-home-counts`(1) · `md-home-cta`(2) · `md-home-hero`(3) · `md-home-hero-grid`(2) · `md-home-key`(2) · `md-home-kicker`(1) · `md-home-lab`(1) · `md-home-lede`(1) · `md-home-leds`(1) · `md-home-legend`(1) · `md-home-note`(1) · `md-home-operator`(1) · `md-home-operator-row`(2) · `md-home-page`(2) · `md-home-panel-body`(1) · `md-home-panels`(2) · `md-home-panels-half`(1) · `md-home-panels-top`(1) · `md-home-picker`(1) · `md-home-picker-controls`(3) · `md-home-picker-loading`(1) · `md-home-picker-refresh`(2) · `md-home-picker-select`(1) · `md-home-picker-version`(1) · `md-home-rule`(4) · `md-home-sect-head`(1) · `md-home-sect-note`(2) · `md-home-sect-title`(1) · `md-home-section`(1) · `md-home-title`(4) · `md-home-xp`(1) |
+| `md-lab` | `md-lab-axis`(1) · `md-lab-beacon`(1) · `md-lab-beacon-ring`(1) · `md-lab-body`(1) · `md-lab-bounce`(1) · `md-lab-chassis`(1) · `md-lab-chassis-dash`(1) · `md-lab-chips`(1) · `md-lab-control`(1) · `md-lab-control-head`(1) · `md-lab-control-value`(1) · `md-lab-controls`(1) · `md-lab-dot`(2) · `md-lab-glow`(3) · `md-lab-halo`(1) · `md-lab-head`(1) · `md-lab-horizon`(1) · `md-lab-info`(1) · `md-lab-iono-line`(1) · `md-lab-live`(1) · `md-lab-note`(1) · `md-lab-readout`(1) · `md-lab-readout-value`(1) · `md-lab-readouts`(1) · `md-lab-ring`(1) · `md-lab-ring-echo`(1) · `md-lab-rx`(1) · `md-lab-rx-led`(1) · `md-lab-scene`(2) · `md-lab-stars`(1) · `md-lab-title`(1) · `md-lab-tower`(1) · `md-lab-tower-rung`(1) · `md-lab-wave`(1) · `md-lab-wave-echo`(1) · `md-lab-wave-ground`(1) · `md-lab-wave-group`(1) · `md-lab-wave-sky`(1) · `md-lab-wave-space`(1) |
 | `md-icon` | `md-icon-btn`(7) · `md-icon-btn-xs`(4) |
 | `md-input` | `md-input`(21) · `md-input-addon`(2) · `md-input-clear`(6) · `md-input-grid`(2) · `md-input-group`(5) · `md-input-group-sm`(2) · `md-input-sm`(2) · `md-input-wrap`(4) |
 | `md-slider` | `md-slider`(2) · `md-slider-rail`(2) · `md-slider-fill`(2) · `md-slider-ticks`(3) · `md-slider-bubble`(2) |

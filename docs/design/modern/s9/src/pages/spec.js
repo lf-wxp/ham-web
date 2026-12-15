@@ -63,7 +63,7 @@ S9.B.spec = () => {
       ${F.panel('', '', `
           <div class="s9-table" style="--cols: 1fr auto">
             <div class="s9-tr" data-head="1"><span>动作</span><span>时长 / 取值</span></div>
-            ${[['按压快反馈', '120ms'], ['状态 / 波段切换', '180ms'], ['锁定 / 弹层进场', '320ms / 180ms'], ['扫描线 / 声呐环', '560ms'], ['数字滚动', '760ms / 16 步'], ['首页首帧编排', '560 / 520 / 420ms · 70ms 错峰'], ['滚动浮现 / 三层视差', '520ms · .18 / .30 / .15'], ['循环电波 / 实时波形', '3.2s / 2.4s · 离屏暂停'], ['换页补登记', '220ms / 640ms'], ['缓动', 'cubic-bezier(.2,.7,.3,1)'], ['降级', '1ms · 内容始终可见']].map(([a, b]) => `<div class="s9-tr"><span>${a}</span><span class="s9-mono">${b}</span></div>`).join('')}
+            ${[['按压快反馈', '120ms'], ['状态 / 波段切换', '180ms'], ['锁定 / 弹层进场', '320ms / 180ms'], ['扫描线 / 声呐环', '560ms'], ['数字滚动', '760ms / 16 步'], ['首页首帧编排', '560 / 520 / 420ms · 70ms 错峰'], ['滚动浮现 / 首屏固定', '520ms · 首屏不随滚动位移'], ['循环电波 / 实时波形', '3.2s / 2.4s · 离屏暂停'], ['换页补登记', '220ms / 640ms'], ['缓动', 'cubic-bezier(.2,.7,.3,1)'], ['降级', '1ms · 内容始终可见']].map(([a, b]) => `<div class="s9-tr"><span>${a}</span><span class="s9-mono">${b}</span></div>`).join('')}
           </div>
           <div class="s9-note">按钮 8 态：default / hover / active / focus / loading / disabled / success / error；错误态只认 ${F.mono('aria-invalid')}，反馈走视觉 + 文字 + ARIA 三通道。各组件状态类型、时长与缓动的完整口径见「组件与状态矩阵」板的「交互状态 × 过渡口径」。</div>
         `, { bodyClassName: 's9-stack', head: F.panelHead('几何 / 动效 / 状态', '120 · 180 · 320MS') })}
