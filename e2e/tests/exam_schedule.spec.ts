@@ -1,5 +1,13 @@
 import { expect, test } from "./fixtures";
 
+/** 像素风基线：显式钉死皮肤，避免默认皮肤变更时语义漂移。 */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "pixel");
+    localStorage.setItem("locale", "zh");
+  });
+});
+
 test("考试日程：渠道、核对清单与站内入口", async ({ page }) => {
   await page.goto("/exam-schedule");
   await expect(page.getByRole("heading", { level: 1, name: "考试日程" })).toBeVisible();

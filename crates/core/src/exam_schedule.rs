@@ -4,7 +4,7 @@
 //! （各地入口不同、公告还会撤下）。因此这里只维护**渠道与核对要点**，不维护日期本身 ——
 //! 落地页面上是一份永远不过期的指引，而不是一份注定过期的日历。
 //!
-//! 文案全部是界面词典的 key（`data/i18n/*/learning.json`），这里只保留顺序与外链：
+//! 文案全部是界面词典的 key（`data/i18n/*/learning.json`），这里只保留顺序、外链与图标语义：
 //! 改措辞不必碰代码，译文按语言各自维护。
 
 /// 一条查询渠道。
@@ -69,6 +69,14 @@ pub const CONFIRM_ITEMS: &[(&str, &str)] = &[
   ),
 ];
 
+/// 站内下一步的语义图标：界面层映射到各自的图标库，不把图标实现带进核心数据。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NextStepIcon {
+  Calendar,
+  Clock,
+  Clipboard,
+}
+
 /// 站内下一步：查到日期之后能接上的三个页面。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NextStep {
@@ -80,6 +88,8 @@ pub struct NextStep {
   pub action: &'static str,
   /// 站内路径。
   pub href: &'static str,
+  /// 卡片右上角的语义图标。
+  pub icon: NextStepIcon,
 }
 
 /// 站内下一步，按「先排任务、再设提醒、最后摸底」的顺序。
@@ -89,18 +99,21 @@ pub const NEXT_STEPS: &[NextStep] = &[
     desc: "learning.exam-schedule-next-plan-desc",
     action: "learning.exam-schedule-go-plan",
     href: "/study-calendar",
+    icon: NextStepIcon::Calendar,
   },
   NextStep {
     title: "learning.exam-schedule-next-countdown",
     desc: "learning.exam-schedule-next-countdown-desc",
     action: "learning.exam-schedule-go-countdown",
     href: "/countdown",
+    icon: NextStepIcon::Clock,
   },
   NextStep {
     title: "learning.exam-schedule-next-mock",
     desc: "learning.exam-schedule-next-mock-desc",
     action: "learning.exam-schedule-go-mock",
     href: "/exam",
+    icon: NextStepIcon::Clipboard,
   },
 ];
 
@@ -171,6 +184,14 @@ mod tests {
       assert_key(s.action);
       assert!(s.href.starts_with('/'), "站内路径要以 / 开头：{}", s.href);
       assert!(seen.insert(s.href), "站内路径重复：{}", s.href);
+    }
+  }
+
+  #[test]
+  fn next_steps_have_distinct_icons() {
+    let mut seen = HashSet::new();
+    for s in NEXT_STEPS {
+      assert!(seen.insert(s.icon as u8), "站内下一步图标重复");
     }
   }
 }

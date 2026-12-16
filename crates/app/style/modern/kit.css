@@ -60,6 +60,7 @@
      kit/24-tools.css         小工具 / 计算台 & 通用位置尺
      kit/25-task-row.css      任务检查行（通用）
      kit/26-study-calendar.css 备考日历（备考计划 / 排班 / 今日任务 / 最近 14 天）
+     kit/27-exam-schedule.css  考试日程（口径带 / 渠道行 / 核对单 / 站内入口 / 边界）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -91,3 +92,4 @@
 @import "./kit/24-tools.css";
 @import "./kit/25-task-row.css";
 @import "./kit/26-study-calendar.css";
+@import "./kit/27-exam-schedule.css";

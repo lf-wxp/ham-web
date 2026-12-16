@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **1293** 个类，分 193 组。
+共 **1336** 个类，分 194 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -202,6 +202,7 @@
 | `md-tape` | `md-tape`(3) · `md-tape-cell`(4) |
 | `md-task` | `md-task-check`(1) · `md-task-check-ico`(1) · `md-task-detail`(1) · `md-task-list`(1) · `md-task-main`(1) · `md-task-row`(1) · `md-task-title`(1) |
 | `md-scal` | `md-scal`(1) · `md-scal-bar`(1) · `md-scal-bar-col`(1) · `md-scal-bars`(1) · `md-scal-bars-empty`(1) · `md-scal-bars-empty-title`(1) · `md-scal-check-ico`(1) · `md-scal-checked`(1) · `md-scal-chips`(1) · `md-scal-count`(1) · `md-scal-count-label`(1) · `md-scal-count-line`(1) · `md-scal-count-unit`(1) · `md-scal-count-value`(1) · `md-scal-date`(1) · `md-scal-due`(1) · `md-scal-due-label`(1) · `md-scal-due-line`(1) · `md-scal-empty-hint`(1) · `md-scal-empty-title`(1) · `md-scal-exam`(1) · `md-scal-fields`(1) · `md-scal-hist`(1) · `md-scal-hist-wrap`(1) · `md-scal-history`(1) · `md-scal-history-panel`(1) · `md-scal-history-range`(1) · `md-scal-history-summary`(1) · `md-scal-left`(1) · `md-scal-main`(1) · `md-scal-mock`(1) · `md-scal-note-text`(1) · `md-scal-outside`(1) · `md-scal-passed`(1) · `md-scal-plan`(1) · `md-scal-plan-grid`(1) · `md-scal-plan-hint`(1) · `md-scal-plan-meta`(1) · `md-scal-plan-readout`(1) · `md-scal-roster`(1) · `md-scal-roster-panel`(1) · `md-scal-row`(1) · `md-scal-side`(1) · `md-scal-state`(1) · `md-scal-summary`(1) · `md-scal-today`(1) · `md-scal-today-headline`(1) · `md-scal-today-lead`(1) · `md-scal-today-sub`(1) · `md-scal-wd`(1) |
+| `md-exs` | `md-exs`(1) · `md-exs-ch`(2) · `md-exs-ch-act`(2) · `md-exs-ch-link`(1) · `md-exs-ch-link-ico`(1) · `md-exs-ch-main`(2) · `md-exs-ch-name`(1) · `md-exs-ch-no`(1) · `md-exs-ch-none`(1) · `md-exs-ch-what`(1) · `md-exs-channels`(1) · `md-exs-check`(3) · `md-exs-check-desc`(2) · `md-exs-check-no`(1) · `md-exs-check-title`(2) · `md-exs-checks`(1) · `md-exs-entry`(2) · `md-exs-entry-text`(1) · `md-exs-foot`(1) · `md-exs-k`(2) · `md-exs-note`(1) · `md-exs-page`(5) · `md-exs-panel`(4) · `md-exs-route`(1) · `md-exs-route-meta`(1) · `md-exs-route-name`(1) · `md-exs-route-no`(1) · `md-exs-route-step`(4) · `md-exs-rule`(2) · `md-exs-rule-title`(1) · `md-exs-rules`(2) · `md-exs-scope`(2) · `md-exs-scope-main`(3) · `md-exs-scope-text`(1) · `md-exs-step`(3) · `md-exs-step-btn`(2) · `md-exs-step-desc`(1) · `md-exs-step-ico`(2) · `md-exs-step-no`(1) · `md-exs-step-title`(1) · `md-exs-step-top`(1) · `md-exs-steps`(3) · `md-exs-tags`(1) |
 
 ## 约定
 

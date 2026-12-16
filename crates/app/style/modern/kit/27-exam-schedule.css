@@ -1,0 +1,457 @@
+/* ============================================================
+   考试日程 /exam-schedule（现代风 · SCHEDULE LOOKUP）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_exam_schedule.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「考试日程 / EXAM SCHEDULE」段，
+   以及 `docs/design/modern/s9-exam-schedule-page-redesign.md`。
+
+   版式：页头（标题 / 副标题 / 两枚范围标签）→ 口径带（免责声明 + 3 步阅读路线）
+   → 01 去哪里查（四列渠道行）→ 02 核对单（五行三列）→ 03 站内入口（三张卡）
+   → 口径与边界（三格）→ 来源页脚。颜色只走 token：橙只给序号、唯一实心按钮与
+   描边按钮文字；没有红色 / 绿色 / 金色状态，也没有业务读数与图表。
+   断点只用 480 / 720 / 900（页头折叠跟全站 640 档）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头（对齐设计板 `.s9-exs-head`） ---------- */
+  .md-exs-page .md-page-head-row {
+    align-items: flex-end;
+  }
+
+  .md-exs-page .md-page-head-copy {
+    gap: var(--md-space-1-5);
+  }
+
+  .md-exs-page .md-article-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .md-exs-page .md-page-head .md-lede {
+    max-width: none;
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+  }
+
+  .md-exs-page .md-page-head-actions {
+    align-self: flex-end;
+  }
+
+  .md-exs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1-5);
+  }
+
+  /* ---------- 页面骨架：块间 18px，行高沿用设计板 1.55 ---------- */
+  .md-exs {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    line-height: 1.55;
+  }
+
+  /* ---------- 口径带（A）：上下细线，不是卡片 ---------- */
+  .md-exs-scope {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    border-top: 1px solid var(--md-border);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-exs-scope-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    padding: var(--md-space-4) var(--md-space-6) var(--md-space-4) var(--md-space-3-5);
+    border-right: 1px solid var(--md-border);
+  }
+
+  .md-exs-scope-text {
+    max-width: 74ch;
+    margin: 0;
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+  }
+
+  .md-exs-route {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .md-exs-route-step {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--md-space-4) var(--md-space-3-5);
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-exs-route-step:first-child {
+    border-left: 0;
+  }
+
+  .md-exs-route-no {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: 0.08em;
+  }
+
+  .md-exs-route-name {
+    font-size: var(--md-text-sm);
+  }
+
+  .md-exs-route-meta {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 面板（ModernPanel）与列表公用 ---------- */
+  .md-exs-panel > .md-panel-head {
+    row-gap: 2px;
+  }
+
+  /* 面板 meta 是「口径说明」长句（西语可到 500px 宽）：允许随面板头折行，
+     不沿用通用面板 meta 的单行不收缩，否则 480–720px 会把页面撑出横向滚动。 */
+  .md-exs-panel .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 1;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .md-exs-panel .md-note-row {
+    padding: 10px var(--md-space-3-5) 12px;
+  }
+
+  .md-exs-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-exs-channels,
+  .md-exs-checks,
+  .md-exs-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---------- 01 去哪里查（B）：四列渠道行 ---------- */
+  .md-exs-ch {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 0.92fr) minmax(0, 1.35fr) auto;
+    gap: 18px;
+    align-items: start;
+    padding: var(--md-space-4) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-exs-ch:first-child,
+  .md-exs-check:first-child {
+    border-top: 0;
+  }
+
+  /* 三个编号（CH-01 / 01–05 / 01–03）是纯 ASCII：按设计板 11px；
+     中文档的 `--md-text-2xs` 会抬到 13px，不用它。 */
+  .md-exs-ch-no {
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .md-exs-ch-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-exs-ch-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .md-exs-ch-what {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-exs-k {
+    margin-right: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-exs-entry {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding-left: var(--md-space-3);
+    border-left: 1px solid var(--md-border-strong);
+  }
+
+  .md-exs-entry .md-exs-k {
+    margin-right: 0;
+  }
+
+  .md-exs-entry-text {
+    margin: 0;
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+  }
+
+  .md-exs-ch-act {
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .md-exs-ch-none {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-exs-ch-link .md-exs-ch-link-ico {
+    width: 14px;
+    height: 14px;
+    margin-left: var(--md-space-1-5);
+  }
+
+  /* ---------- 02 核对单（C）：序号方框 / 标题 / 说明三列 ---------- */
+  .md-exs-check {
+    display: grid;
+    grid-template-columns: 40px 210px minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+    padding: var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-exs-check-no {
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: 11px;
+  }
+
+  .md-exs-check-title {
+    padding-top: 2px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-exs-check-desc {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+  }
+
+  /* ---------- 03 站内入口（D）：三张卡片，仅第一张实心主行动 ---------- */
+  .md-exs-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-3);
+  }
+
+  .md-exs-step {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-exs-step[data-primary="1"] {
+    border-color: var(--md-border-strong);
+    background: var(--md-surface);
+  }
+
+  .md-exs-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2-5);
+    color: var(--md-fg-muted);
+  }
+
+  .md-exs-step-no {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .md-exs-step-ico {
+    display: inline-flex;
+    color: var(--md-fg-muted);
+  }
+
+  .md-exs-step-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .md-exs-step-title {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .md-exs-step-desc {
+    flex: 1;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+  }
+
+  .md-exs-step-btn {
+    align-self: flex-start;
+    margin-top: var(--md-space-1);
+  }
+
+  /* ---------- 口径与边界（E）与页脚 ---------- */
+  .md-exs-rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-3);
+  }
+
+  .md-exs-rule {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+  }
+
+  .md-exs-rule-title {
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-exs-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2-5);
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 900px) {
+    .md-exs-ch {
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: var(--md-space-2-5) var(--md-space-3-5);
+    }
+
+    .md-exs-ch-main,
+    .md-exs-entry,
+    .md-exs-ch-act {
+      grid-column: 2;
+    }
+
+    .md-exs-ch-act {
+      justify-content: flex-start;
+    }
+
+    .md-exs-check {
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-exs-check-title,
+    .md-exs-check-desc {
+      grid-column: 2;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-exs-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-exs-page .md-page-head-actions {
+      align-self: flex-start;
+    }
+
+    .md-exs-scope {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-exs-scope-main {
+      padding: var(--md-space-3-5) var(--md-space-3-5) var(--md-space-3);
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-exs-route-step {
+      padding: var(--md-space-3) var(--md-space-2-5);
+    }
+
+    .md-exs-steps,
+    .md-exs-rules {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-exs-scope-main {
+      padding: var(--md-space-3) var(--md-space-3) var(--md-space-2-5);
+    }
+
+    .md-exs-route-step {
+      padding: var(--md-space-2-5) var(--md-space-2);
+    }
+
+    .md-exs-panel > .md-panel-head {
+      padding-inline: var(--md-space-3);
+    }
+
+    .md-exs-panel .md-note-row {
+      padding: 10px var(--md-space-3) var(--md-space-3);
+    }
+
+    .md-exs-panel .md-panel-head-meta {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .md-exs-ch,
+    .md-exs-check,
+    .md-exs-step {
+      padding: var(--md-space-3);
+    }
+
+    .md-exs-rule {
+      padding: var(--md-space-2-5);
+    }
+  }
+}

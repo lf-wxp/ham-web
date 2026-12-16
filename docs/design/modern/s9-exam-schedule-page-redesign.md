@@ -1,9 +1,10 @@
 # S9 · 考试日程页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/exam-schedule` 在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页已落地**。描述 `/exam-schedule` 在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落入 `docs/design/modern/s9/src/pages/pg_exam_schedule.js` 页面级板与 `s9-exs-*` 页面专属样式（见 §9）。
-> **不修改** `crates/app/` 的真实页面、`crates/core/src/exam_schedule.rs` 的数据与任何现有样式；
-> 产品页仍是旧版式，落地方式见 §7.2。
+> 现代风产品页按 §7.2 落地（`crates/app/src/pages/exam_schedule/modern/` + `kit/27-exam-schedule.css`，类名 `md-exs-*`）；
+> 像素风保留旧版式；`crates/core/src/exam_schedule.rs` 的渠道 / 核对 / 站内入口清单与词条未改，
+> 仅 `NextStep` 增加图标语义字段（`NextStepIcon`，见 §10.2 R2-P6）。
 > **功能基线**：`crates/app/src/pages/exam_schedule.rs` 与 `crates/core/src/exam_schedule.rs` 的现行全部功能 ——
 > 页头、免责声明、3 个查询渠道（名称 / 能查到什么 / 入口 / 可选官网）、5 项核对清单、3 个站内下一步（标题 / 说明 / 按钮 / 路径）。
 > 本页没有筛选、没有详情页、没有个人数据、没有写操作；逐项对照见 §4.0。
@@ -509,7 +510,7 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 | A 路线条 | 3 / 5 / 3 | `CHANNELS.len()` / `CONFIRM_ITEMS.len()` / `NEXT_STEPS.len()` | 结构计数 |
 | B 渠道 | 名称 / 能查到 / 入口 / 官网 | `CHANNELS`（`crates/core/src/exam_schedule.rs:24`） | 静态；1 条有 URL |
 | C 核对 | 5 组标题 + 说明 | `CONFIRM_ITEMS`（`exam_schedule.rs:49`） | 静态 |
-| D 下一步 | 标题 / 说明 / 按钮 / 路径 | `NEXT_STEPS`（`exam_schedule.rs:86`） | 静态；3 条站内路径 |
+| D 下一步 | 标题 / 说明 / 按钮 / 路径 / 图标 | `NEXT_STEPS`（`exam_schedule.rs:96`） | 静态；3 条站内路径 |
 | FOOT | 来源说明 | 本文与模块注释 | 静态 |
 
 - 本页不读取任何 `localStorage` key，不调用 `/api/*`，不依赖题库 JSON。
@@ -528,7 +529,7 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 `-confirm-result-desc`、`-next`、`-next-plan`、`-next-plan-desc`、`-go-plan`、`-next-countdown`、
 `-next-countdown-desc`、`-go-countdown`、`-next-mock`、`-next-mock-desc`、`-go-mock`。
 
-**新增（若落地；zh 如下，en / es 需同步）**：
+**新增（已落地；zh 如下，en / es 需同步）**：
 
 | key | zh | 用途 |
 | --- | --- | --- |
@@ -541,21 +542,45 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 | `learning.exam-schedule-route-checks` | 核对公告 | A 路线 02 |
 | `learning.exam-schedule-route-next` | 接上站内 | A 路线 03 |
 | `learning.exam-schedule-channels-note` | 只有 CRAC 有统一官网；省级机构与考点各写各的入口，没有统一网址，入口一栏写成可以照做的句子。 | B 面板底注 |
-| `learning.exam-schedule-checks-note` | 这五项决定「报了名能不能进考场」；公告里没写的，按报名渠道问清楚。 | C 面板底注 |
-| `learning.exam-schedule-rules-links` | 1 个外链 + 3 个站内跳转 | E 第一格标题 |
-| `learning.exam-schedule-rules-links-desc` | 只有 CRAC 有官网；三个站内入口分别去备考计划、倒计时与模拟考试。 | E 第一格说明 |
+| `learning.exam-schedule-checks-note` | 这 {} 项决定「报了名能不能进考场」；公告里没写的，按报名渠道问清楚。 | C 面板底注（`tp()`，count = `CONFIRM_ITEMS.len()`） |
+| `learning.exam-schedule-rules-title` | 口径与边界 | E 面板头标题 |
+| `learning.exam-schedule-rules-links-external` | {} 个外链 | E 第一格标题左半（`tp()`，count = 有 URL 的渠道数） |
+| `learning.exam-schedule-rules-links-inapp` | {} 个站内跳转 | E 第一格标题右半（`tp()`，count = `NEXT_STEPS.len()`；调用点以 ` + ` 拼接两段） |
+| `learning.exam-schedule-rules-links-desc` | 只有 CRAC 有官网；站内入口分别去备考计划、倒计时与模拟考试。 | E 第一格说明 |
 | `learning.exam-schedule-rules-readings` | 本页没有业务读数 | E 第二格标题 |
-| `learning.exam-schedule-rules-readings-desc` | 不画日期、倒计时或进度；路线条的 3 / 5 / 3 是结构计数，来自现有清单长度。 | E 第二格说明 |
+| `learning.exam-schedule-rules-readings-desc` | 不画日期、倒计时或进度；路线条的 {} / {} / {} 是结构计数，来自现有清单长度。 | E 第二格说明（`tf()` 注入三条清单长度） |
 | `learning.exam-schedule-rules-filters` | 没有筛选、详情与写操作 | E 第三格标题 |
 | `learning.exam-schedule-rules-filters-desc` | 三段都是静态文案，不分页、不搜索、不提供「我已报名」之类的状态。 | E 第三格说明 |
+| `learning.exam-schedule-rules-meta` | 静态页 · 没有读数 · 没有筛选与详情 | E 面板头 meta |
 | `learning.exam-schedule-source-note` | 数据来自 ham_web_core::exam_schedule 的静态渠道清单；本页不请求后端，也不保存本地状态。 | 页脚 |
-| `learning.exam-schedule-count-channels` | {} 个 | A 路线 01 数量（复数按 en / es 处理） |
-| `learning.exam-schedule-count-checks` | {} 项 | A 路线 02 数量 |
-| `learning.exam-schedule-count-next` | {} 个入口 | A 路线 03 数量 |
+| `learning.exam-schedule-count-channels` | {} 个渠道 | A 路线 01 数量（`tp()`） |
+| `learning.exam-schedule-count-checks` | {} 项 | A 路线 02 数量（`tp()`） |
+| `learning.exam-schedule-count-next` | {} 个入口 | A 路线 03 数量（`tp()`） |
+| `learning.exam-schedule-channels-meta` | 渠道 · {} 个 · 先全国后本省再考点 | 01 面板 meta（`tp()`） |
+| `learning.exam-schedule-checks-meta` | 核对项 · {} 项 · 按公告逐条对照 | 02 面板 meta（`tp()`） |
+| `learning.exam-schedule-steps-meta` | 站内入口 · {} 个 · 先排任务再设提醒最后摸底 | 03 面板 meta（`tp()`） |
+| `learning.exam-schedule-scope-aria` | 口径声明与阅读顺序 | A 区域 aria-label |
+| `learning.exam-schedule-route-aria` | 本页阅读顺序 | A 路线 aria-label |
+| `learning.exam-schedule-channels-aria` | 查询渠道 | 01 列表 aria-label |
+| `learning.exam-schedule-checks-aria` | 看到公告后核对的 {} 项 | 02 列表 aria-label（`tp()`，count = `CONFIRM_ITEMS.len()`） |
+| `learning.exam-schedule-steps-aria` | 查到日期之后可以去的站内页面 | 03 列表 aria-label |
+| `learning.exam-schedule-open-site-title` | 在新窗口打开 {} | 外链 `title`（`tf()`，参数 = 渠道名） |
+| `learning.exam-schedule-footer-tag` | STATIC | 页脚标签 |
 
 - 面板标题里的英文 kicker（`WHERE TO LOOK` / `CHECK THESE` / `AFTER THE DATE` / `RULES`）只服务设计板，
   产品侧只取中文标题（沿用 `-channels` / `-checklist` / `-next`），不把英文塞进面板头。
-- 复数：三个数量词在 en / es 需要复数变体，调用点用 `tp()`；中文不需要。
+- **有意偏离（产品 vs 设计板）**：
+  - C 面板头：设计板写「02 看到公告后核对」；产品沿用既有 `learning.exam-schedule-checklist`
+    （「看到公告后核对这几项」），不新开短标题词条，避免像素风与既有 e2e 因改旧 key 回归。
+  - 路线数量 `count-channels`：设计板 / 本表写「{} 个」，产品用「{} 个渠道」——「{} 个」与
+    `log.entry` 中文释义撞车，会被 `chinese_texts_are_unique_for_reverse_lookup` 拦住；路线名已含
+    「查渠道」，多两个字只为 uniqueness。
+  - 计数文案统一派生：设计板「这五项」「看到公告后核对的五项」「1 个外链 + 3 个站内跳转」「三个站内入口」
+    在落地时改由清单长度派生（`checks-note` / `checks-aria` 用 `tp()` 输出「这 5 项」「看到公告后核对的 5 项」；
+    `rules-links-external` / `rules-links-inapp` 各走 `tp()` 后以 ` + ` 拼接；`rules-links-desc` 去掉重复数量词），
+    避免清单增删后文案与数据不一致。
+- 复数：带数量的词条在 en / es 都配 `one` / `other` 变体，调用点用 `tp()`（字面 key 直接写在调用点，供
+  `check-i18n` 的复数对账扫描）；中文走扁平词条。
 - 落地后跑 `cargo make i18n-pack`；漏跑 en / es 会回退中文。
 
 ---
@@ -629,7 +654,7 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 | 元素 | 契约 |
 | --- | --- |
 | 渠道列表 | `<ul aria-label="查询渠道">` + 3 个 `<li>`；行不可聚焦 |
-| 核对清单 | `<ul aria-label="看到公告后核对的五项">` + 5 个 `<li>`；序号方框 `aria-hidden` 或纯文本 |
+| 核对清单 | `<ul aria-label="看到公告后核对的 N 项">`（N = `CONFIRM_ITEMS.len()`） + 5 个 `<li>`；序号方框 `aria-hidden` 或纯文本 |
 | 下一步 | `<ul aria-label="查到日期之后可以去的站内页面">` + 3 个 `<li>`；按钮是 `<a>` |
 | 外链 | 可见文字「打开官网」+ `title` 说明新窗口；图标 `aria-hidden="true"`；`rel="noopener noreferrer"` |
 | 路线条 | `role="list"` + `role="listitem"`；不是 Tab、没有 `aria-selected` |
@@ -675,23 +700,26 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 - 板内文案照录产品词条；英文 kicker 与「口径与边界」面板是设计板的评审辅助，产品落地时按 §7.2 取舍。
 - 板内没有示意数据：3 / 5 / 3 是真实数组长度；因此不加「示意样本」标注。
 
-### 7.2 产品侧（若落地，现代风）
+### 7.2 产品侧（已落地，现代风）
 
 | 设计元素 | 产品侧对应 | 约束 |
 | --- | --- | --- |
-| 页头 / 版心 | `PageHeader` / `PageContainer` | 宽度只由版心决定；页面不写 `max-w-*` |
-| 口径带 | `PageContainer` 内的页面专属 `<section>`（上下 1px 边线） | 不新增卡片外壳；免责声明用现有词条 |
-| 渠道行 | 页面专属 `<ul>` / `<li>` + CSS grid | 名称用 `<h3>`；入口用 `<p>`；外链用 `ui::ButtonLink`（Outline / Sm）+ `IconKind::ExternalLink` |
-| 核对单 | 页面专属 `<ul>` / `<li>` + 序号方框 | 不引入 `ui::Checkbox`（没有交互）；不写 `role="checkbox"` |
-| 下一步 | 三张页面专属卡片 + `ui::ButtonLink` | 01 用 `Variant::Default`（实心主按钮），02 / 03 用 `Variant::Outline`；路径照录 |
-| 规则 | 页面专属三格 + `t()` | 若产品不希望出现「设计说明」面板，可只保留页脚来源句；本方案建议保留，避免用户误解页面能力 |
+| 页头 / 版心 | `ModernPageHead` + `md-page`（与其它 S9 落地页一致；像素风仍用 `PageHeader` / `PageContainer`） | 宽度只由版心 / `--page-max` 决定；页面不写 `max-w-*` |
+| 口径带 | `md-page` 内页面专属 `<section class="md-exs-scope">`（上下 1px 边线） | 不新增卡片外壳；免责声明用现有词条 |
+| 渠道行 | 页面专属 `<ul class="md-exs-channels">` / `<li class="md-exs-ch">` + CSS grid | 名称用 `<h3>`；入口用 `<p>`；外链用 `ui::ButtonLink`（Outline / Sm）+ `kit_modern::ModernIcon`（`MIcon::ExternalLink`） |
+| 核对单 | 页面专属 `<ul class="md-exs-checks">` / `<li class="md-exs-check">` + 序号方框 | 不引入 `ui::Checkbox`（没有交互）；不写 `role="checkbox"` |
+| 下一步 | 三张页面专属卡片 `<li class="md-exs-step">` + `ui::ButtonLink` | 01 用 `Variant::Default`（实心主按钮），02 / 03 用 `Variant::Outline`；按钮带 `arrow=true`，路径照录 |
+| 规则 | 页面专属三格 `.md-exs-rules` + `t()` | 保留「口径与边界」面板，避免用户误解页面能力 |
+| 面板 / 脚注 / 标签 | `kit_modern::ModernPanel` / `ModernNoteRow` / `ui::Badge` | 面板头 meta 的计数由清单长度派生；无 URL 渠道写「无统一网址」 |
 | 页面签名 | `PageSignature::Index`（不变） | 不加签名、不加 `interaction.css` 分支 |
-| 数据读取 | `ham_web_core::exam_schedule::{CHANNELS, CONFIRM_ITEMS, NEXT_STEPS}` | 只读；不新增存储 key / 网络 |
-| 文案 | `t()` / `tp()` | 新增词条 zh / en / es 三份；落地后 `cargo make i18n-pack` |
-| 测试 | `exam_schedule.spec.ts` 保持 | 改了横向排版再跑 `mobile_overflow.spec.ts` / `i18n_layout.spec.ts`（现代风 + 像素风各一档） |
+| 数据读取 | `ham_web_core::exam_schedule::{CHANNELS, CONFIRM_ITEMS, NEXT_STEPS}` | 只读；不新增存储 key / 网络；`NextStep.icon`（`NextStepIcon`）提供卡片图标语义 |
+| 文案 | `t()` / `tf()` / `tp()` | 新增词条 zh / en / es 三份；落地后 `cargo make i18n-pack` |
+| 样式 | `crates/app/style/modern/kit/27-exam-schedule.css`（`md-exs-*`） | 断点只用 480 / 720 / 900（页头折叠随全站 640 档） |
+| 测试 | `exam_schedule.spec.ts` 保持 + `exam_schedule_modern.spec.ts` | 改了横向排版再跑 `mobile_overflow.spec.ts` / `i18n_layout.spec.ts`（现代风 + 像素风各一档） |
 
-- 产品侧不要引入设计板的 `.s9-exs-*` 类名与 S9 token；用 `md-*` / 现有 `kit` 类名重写同样的结构。
-- 像素风是否同步由产品决策；本方案默认只改现代风，像素风保留旧版式。
+- 产品侧没有引入设计板的 `.s9-exs-*` 类名与 S9 token；用 `md-exs-*` / 现有 `kit` 类名重写同样的结构。
+- 像素风保留旧版式；现代风与像素风共用 `ham_web_core::exam_schedule` 的静态清单。
+- 站内下一步的图标语义放在核心清单 `NextStep.icon`，现代风穷举映射到 `MIcon`，不按 `href` 字符串猜图标。
 - 产品页不出现设计板的英文 kicker、`SIG` 标签、数据契约面板与「示意样本」语句。
 
 ### 7.3 新增 / 调整词条
@@ -699,8 +727,9 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 见 §4.9。要点：
 
 - **不改**任何现有 `learning.exam-schedule-*` 词条的措辞，保证 e2e 与三语文案不回归。
-- 新增词条集中在「标签 / 面板说明 / 边界」三类；三个数量词用 `tp()` 处理 en / es 复数。
-- 若产品不实现「口径与边界」面板，`rules-*` 六条可以不进词典；其余标签与底注仍建议保留。
+- 新增词条集中在「标签 / 面板说明 / 边界」三类；带数量的词条在 en / es 一律配 `one` / `other` 变体并在调用点用 `tp()`（字面 key 直接出现在调用处，供 `check-i18n` 对账）。
+- `rules-links-*` 拆成外链 / 站内两段（各自 `tp()` 后以 ` + ` 拼接）；`rules-links-desc` 不重复数量词。
+- 若产品不实现「口径与边界」面板，`rules-*` 词条可以不进词典；其余标签与底注仍建议保留。
 
 ### 7.4 落地顺序
 
@@ -776,8 +805,11 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 - **覆盖与计数已同步**：`s9-console-page-coverage.md` 的 `/exam-schedule` 行改为页面级板，
   页面级 186 + 骨架 0 + 12 = 198；`s9-console-design-spec.md`、`s9-console-design-structure.md`、
   `s9-console-kit-mapping.md`、`s9-console-data-readiness.md`、`s9-console-data-todo.md` 与 `docs/README.md` 的计数同步更新。
-- **没有改产品页**：`crates/app/src/pages/exam_schedule.rs`、`crates/core/src/exam_schedule.rs`、样式、词条与存储都未改；
-  产品侧落地仍按 §7.2。
+- **落板时没有改产品页（历史）**：设计板落板阶段未改 `crates/app/src/pages/exam_schedule.rs`、`crates/core/src/exam_schedule.rs`、样式、词条与存储；
+  现代风产品页已按 §7.2 于后续落地（见下条）。
+- **现代风产品页已落地**：`crates/app/src/pages/exam_schedule/modern/`（`md-exs-*`）+ `kit/27-exam-schedule.css`；
+  像素风保留 `exam_schedule/pixel.rs` 的旧卡片布局；共用 `ham_web_core::exam_schedule` 静态清单与三语词条，
+  新增 `e2e/tests/exam_schedule_modern.spec.ts`。
 - **自检**：`node --check`（板 / `core.js` / `constants.js`）通过；设计板在 1440 与 390 移动预览下渲染，
   控制台 0 error，页面无横向溢出；板内中文叶子无 <12px（`enforceMinFont` 兜底后）。
   设计板移动端预览受 IDE 窗口尺寸限制，360 / 390 / 480 三档在普通浏览器窗口复核（§9.3）。
@@ -820,3 +852,70 @@ HEAD 87px、A 105px、B 约 337px、C 约 355px、D 约 250px。
 - 本页没有弹层、没有第二根吸顶栏、没有新写操作，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
 - 备考日历 `/study-calendar`、倒计时 `/countdown`、模拟考试 `/exam` 的页面逻辑都不在本页复制；本页只回答
   「去哪里查、核对什么、查到之后接哪里」。
+
+---
+
+## 10. 现代风落地审核与修复追踪
+
+> 对象：2026-12-16 未提交变更（`pages/exam_schedule/` 拆分、`kit/27-exam-schedule.css`、i18n、e2e、perf 预算）。
+> 依据：refactory-review（未提交工作区）；对照本文 + `pg_exam_schedule` / `s9-exs-*`。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| B1 | 阻塞 | `perf-budget.json` / `27-exam-schedule.css` | 样式表余量约 187 B（0.2%）；wasm baseline 也贴近上限 | 合并 `:first-child` 选择器；`size-check` 通过（样式表 75,319 / 75,500 B）；不抬 `max` | 已修 |
+| B2 | 阻塞 | `data/i18n/*/learning.json` | 新增词条后生成物不入库；漏跑 pack 会回退中文 | 本地验证前执行 `cargo make i18n-pack` | 已修 |
+| B3 | 阻塞 | 横向排版（四列→两列、meta 折行） | AGENTS / §7.2 / §9.4 要求补跑 `mobile_overflow` / `i18n_layout`（现代 + 像素） | 以 `MOBILE_ONLY=/exam-schedule`、`I18N_ONLY=/exam-schedule` 两档各跑；新 `exam_schedule_modern.spec.ts` 不替代全仓契约 | 已修 |
+| M1 | 中 | `learning.exam-schedule-count-channels` | 产品写「{} 个渠道」，设计板 / §4.9 为「{} 个」 | **已登记**：改「{} 个」会与 `log.entry` 撞中文 uniqueness；§4.9 标明有意偏离 | 已登记 |
+| M2 | 中 | `modern/page.rs` 面板标题 | 设计板 C 为「02 看到公告后核对」；产品沿用 `-checklist` 更长 | **已登记**：§4.9 标明有意偏离；不新开短标题、不改旧 key | 已登记 |
+| M3 | 中 | `exam_schedule.spec.ts` | 未显式钉死 `ui:uiStyle=pixel` | `beforeEach` 设 `pixel` + `locale=zh` | 已修 |
+| L1 | 低 | `modern/page.rs` 下一步按钮 | 主/次 `ButtonLink` 两分支仅 `variant` 不同 | 抽 `variant` 局部绑定，单分支渲染 | 已修 |
+| L2 | 低 | `27-exam-schedule.css` | 多处字面 `18px` / `15px` / `14px` / `30px` | **已登记**：与设计板字阶一致；全站字号 token 统一后再迁 | 已登记 |
+| L3 | 低 | 口径带 / 页头 | 设计板有 `READ FIRST` / 英文 kicker | **已登记**：§7.2 / §3.2 规定英文 kicker 不进产品 | 已登记 |
+| L4 | 低 | 规则格 | 设计板有 `LINKS` / `READINGS` / `FILTERS` 眉标 | 同上，省略正确 | 已登记 |
+| L5 | 低 | 页脚后 | 无 DATA CONTRACT 面板 | 同上，省略正确 | 已登记 |
+
+### 10.1 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check` + `cargo make build-web` + `cargo make size-check`（重点看样式表 / wasm 预算）
+3. `exam_schedule.spec.ts` + `exam_schedule_modern.spec.ts`
+4. `mobile_overflow.spec.ts`、`i18n_layout.spec.ts`（`E2E_UI_STYLE=modern` 与默认像素各一档；可用 `MOBILE_ONLY` / `I18N_ONLY=/exam-schedule`）
+
+> 2026-12-16 全部关闭。验证：`cargo make i18n-pack`、`cargo make check`、
+> `cargo make build-web` + `size-check`（68 项预算内；样式表 75,319 / 75,500 B）、
+> `exam_schedule.spec.ts`（1）+ `exam_schedule_modern.spec.ts`（3）、
+> `mobile_overflow.spec.ts` + `i18n_layout.spec.ts`（`MOBILE_ONLY` / `I18N_ONLY=/exam-schedule`，
+> 像素风与 `E2E_UI_STYLE=modern` 各 6 条）全部通过。
+
+### 10.2 二轮独立审核与修复（2026-12-16）
+
+> 对象：同一批未提交变更的二轮独立审核；对照 `pg_exam_schedule` / `s9-exs-*`、§1–§8 与 `AGENTS.md`。
+> 结论：无功能 / 安全 / 性能阻塞项；以下问题均已修复或有记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R2-1 | 阻塞 | `docs/engineering/performance.md:164`、`:349` | 样式表实测写成 75,313 B，实际产物与同文件 §5.2 / 预算文件为 75,319 B | 修正文档数值；二轮构建后实测统一更新为 75,335 B | 已修 |
+| R2-2 | 阻塞 | 本文 §4.9 / §7.3 | 新增词条表缺 12 个已落地 key；`rules-readings-desc` 已改为 `{} / {} / {}` 占位符但文档仍写死 3 / 5 / 3 | 补齐 §4.9 全部 33 个新 key、占位符与复数调用说明；§7.3 同步 | 已修 |
+| R2-3 | 阻塞 | `crates/app/style/modern/kit/27-exam-schedule.css:169`、`:256`、`:303` | 三组纯 ASCII 编号用 `--md-text-2xs`，中文界面被 token 抬到 13px，偏离原型 / §3.2 的 11px | 三处改字面 `11px`（参考 `kit/18-heat.css` 的纯 ASCII 先例）并加注释 | 已修 |
+| R2-4 | 中 | `data/i18n/{zh,en,es}/learning.json` | `checks-note` / `checks-aria` / `rules-links` / `rules-links-desc` 把 1 / 3 / 5 写死，与「计数来自清单长度」的口径混用 | `checks-note` / `checks-aria` 改占位符并用 `tp()`；`rules-links` 拆成 `-external` / `-inapp` 两段各用 `tp()` 后以 ` + ` 拼接；`rules-links-desc` 去掉重复数量词；en / es 配 `one` / `other` | 已修 |
+| R2-5 | 中 | `crates/app/src/pages/exam_schedule/modern/page.rs` | 计数格式化与面板标题信号构造重复多份 | 抽 `panel_title` / `rules_links_text`；数量文案保留字面 `tp("…")` 调用点以维持 `check-i18n` 复数对账扫描（helper 包 `tp` 会产生「未使用复数变体」告警） | 已修 |
+| R2-6 | 中 | `crates/core/src/exam_schedule.rs`、`modern/page.rs:15-21` | `step_icon` 按 `href` 字符串匹配，复制路径知识且未知路径静默落 `Clipboard` | `NextStep` 增加 `icon: NextStepIcon`（`Calendar` / `Clock` / `Clipboard`），核心测试断言图标不重复；现代风穷举映射 `MIcon`，不再猜路径；§4.8 / §7.2 同步 | 已修 |
+| R2-7 | 中 | `e2e/tests/exam_schedule_modern.spec.ts` | 语言 / 主题循环里 `page.addInitScript` 累积，依赖脚本注册顺序；`beforeEach` 的 `locale=zh` 还会在新导航时覆盖循环设置 | `beforeEach` 只钉皮肤与主题；两个循环都改为 `page.evaluate` 写 `localStorage` 后 `goto` / `reload` | 已修 |
+| R2-8 | 低 | `e2e/tests/exam_schedule_modern.spec.ts` | 验收 §8.1 / §8.3 的逐字文案、页头标签、面板头、aria-label 未断言；axe 未等字体 / 动画稳定 | 补齐标签、面板头、渠道 what / entry、核对说明、入口标题 / 说明、规则与 aria-label 断言；axe 前等 `document.fonts.ready` + `settleFrames` | 已修 |
+| R2-9 | 低 | `kit/27-exam-schedule.css:17-19` | `.md-exs-page > .md-page-head { padding-block-end: var(--md-space-4); }` 与基础页头底内距重复，是空操作 | 删除该规则 | 已修 |
+| R2-10 | 低 | `perf-budget.json` | 预算余量偏紧；二轮改动后基线需要重测 | 删除空规则 + 改字号后 release 实测：样式表 75,335 / 75,500 B（余量 165 B），wasm br 2,784,569 / 2,800,000 B（余量约 0.6%）；基线同步，不抬 `max` | 已登记 |
+
+### 10.3 二轮验证
+
+- `cargo fmt --check` ✓
+- `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` ✓
+- `cargo clippy --all-targets -p ham-web-core -p ham-web-tools -- -D warnings` ✓
+- `cargo test -p ham-web-core exam_schedule` ✓（6 项，含新增 `next_steps_have_distinct_icons`）
+- `ham-web-tools check-i18n` ✓（6660 条 / 语言，三语 key 一致、中文释义唯一、无死条目、无复数对账告警）
+- `ham-web-tools check-ui` / `check-structure` ✓（1336 个 `md-*` 类与索引一致）
+- `cargo make build-web` ✓（包含 `i18n-pack` 与 `postbuild`）
+- `cargo make size-check` ✓（68 项预算内；样式表 75,335 B，wasm br 2,784,569 B）
+- `exam_schedule.spec.ts`（1）+ `exam_schedule_modern.spec.ts`（3）✓（本地 dev 服务；含中文 11px 编号断言）
+- `mobile_overflow.spec.ts`（`MOBILE_ONLY=/exam-schedule`）+ `i18n_layout.spec.ts`（`I18N_ONLY=/exam-schedule`）✓
+  （像素风与 `E2E_UI_STYLE=modern` 各 3 条，共 12 条）
