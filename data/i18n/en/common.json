@@ -305,6 +305,10 @@
     "one": "{} result",
     "other": "{} results"
   },
+  "common.group-count": {
+    "one": "{} group",
+    "other": "{} groups"
+  },
   "common.questions-answered-accuracy": {
     "one": "{} question answered, accuracy {}%",
     "other": "{} questions answered, accuracy {}%"

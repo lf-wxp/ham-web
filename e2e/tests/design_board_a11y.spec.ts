@@ -66,16 +66,25 @@ const RUNTIME_READY_TIMEOUT = 15_000;
  * 首载 325 支脚本时，本地静态服务偶尔会 reset 其中一支（`net::ERR_CONNECTION_RESET`，
  * 见文件头注释）。页面脚本缺了还有 `ensureBoardScript` 兜底；**片段脚本**缺了更隐蔽：
  * 运行时照样就绪，直到某张板调用 `F.spectrum()` 才炸成 `F.spectrum is not a function`。
- * 资源错误不冒泡，只能在捕获阶段听到，所以首载前挂监听记下没加载成功的脚本地址。
+ * 样式表被 reset 同样不会阻塞 load，运行时照样就绪，但页面会按无样式排版，
+ * 移动预览宽度直接失守（`responsive.css` 缺失时 detectOverflow 返回 doc/screen 双 true）。
+ * 资源错误不冒泡，只能在捕获阶段听到，所以首载前挂监听记下没加载成功的脚本与样式表地址。
  */
-function trackFailedScripts() {
-  const scope = window as unknown as { __failedScripts?: string[] };
-  scope.__failedScripts = [];
+function trackFailedAssets() {
+  const scope = window as unknown as { __failedAssets?: string[] };
+  scope.__failedAssets = [];
   window.addEventListener(
     "error",
     (event) => {
-      const target = event.target as HTMLScriptElement | null;
-      if (target?.tagName === "SCRIPT") scope.__failedScripts?.push(target.src);
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === "SCRIPT") {
+        scope.__failedAssets?.push((target as HTMLScriptElement).src);
+      } else if (
+        target?.tagName === "LINK"
+        && (target as HTMLLinkElement).rel === "stylesheet"
+      ) {
+        scope.__failedAssets?.push((target as HTMLLinkElement).href);
+      }
     },
     true,
   );
@@ -87,8 +96,8 @@ async function prepareBoard(
   problems: string[],
   mobileWidth?: number,
 ) {
-  await page.addInitScript(trackFailedScripts);
-  let failedScripts: string[] = [];
+  await page.addInitScript(trackFailedAssets);
+  let failedAssets: string[] = [];
   for (let attempt = 1; attempt <= PREPARE_ATTEMPTS; attempt += 1) {
     // 失败那一轮记下的 console 错误不算数：重试后干净加载才是这块板的样子。
     // 最后一轮（成功的那一轮）的错误会留着，交互期的异常仍然会被抓到。
@@ -103,12 +112,13 @@ async function prepareBoard(
       .then(() => true)
       .catch(() => false);
     if (!ready) continue;
-    failedScripts = await page.evaluate(
-      () => (window as unknown as { __failedScripts?: string[] }).__failedScripts ?? [],
+    failedAssets = await page.evaluate(
+      () => (window as unknown as { __failedAssets?: string[] }).__failedAssets ?? [],
     );
     // 掉了一支片段脚本时运行时仍然「就绪」，但这块板渲染到缺的那支就会抛异常；
     // 这条 console 错误也会留在 problems 里，所以整页重来，别把半截页面带进断言。
-    if (failedScripts.length > 0) continue;
+    // 掉了样式表同理：运行时与安全树都看不出问题，失守的是排版。
+    if (failedAssets.length > 0) continue;
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
@@ -116,7 +126,7 @@ async function prepareBoard(
   }
   throw new Error(
     `${PREPARE_ATTEMPTS} 次加载后设计板仍未就绪（首载 325 支脚本，静态服务重置连接见文件头注释）`
-      + (failedScripts.length > 0 ? `；最后一次没加载成功的脚本：${failedScripts.join("、")}` : ""),
+      + (failedAssets.length > 0 ? `；最后一次没加载成功的资源：${failedAssets.join("、")}` : ""),
   );
 }
 

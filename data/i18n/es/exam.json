@@ -677,10 +677,6 @@
   "exam.confusables-drill-panel": "PRÁCTICA DE JUICIO",
   "exam.confusables-entries-panel": "ENTRADAS",
   "exam.confusables-fixed-order": "orden fijo",
-  "exam.confusables-groups-count": {
-    "one": "{} grupo",
-    "other": "{} grupos"
-  },
   "exam.confusables-index-nav": "Índice de entradas confusas",
   "exam.confusables-index-note": "Datos estáticos · orden fijo",
   "exam.confusables-index-panel": "ÍNDICE",

@@ -89,7 +89,7 @@ pub(super) fn ConfusablesIndex(
           <div class="md-conf-index-foot">
             <span>
               {move || {
-                let (before, after) = tp_around("exam.confusables-groups-count", group_count);
+                let (before, after) = tp_around("common.group-count", group_count);
                 view! {
                   {before}
                   <b class="md-mono">{group_count}</b>

@@ -677,10 +677,6 @@
   "exam.confusables-drill-panel": "RECALL DRILL",
   "exam.confusables-entries-panel": "ENTRIES",
   "exam.confusables-fixed-order": "fixed order",
-  "exam.confusables-groups-count": {
-    "one": "{} group",
-    "other": "{} groups"
-  },
   "exam.confusables-index-nav": "Confusable entries index",
   "exam.confusables-index-note": "Static data · fixed order",
   "exam.confusables-index-panel": "INDEX",

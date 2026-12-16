@@ -47,7 +47,7 @@ pub(super) fn total_concepts() -> usize {
 /// 「N 组」的复数文案。
 pub(super) fn groups_count_text(count: usize) -> String {
   let n = count.to_string();
-  tp("exam.confusables-groups-count", count, &[&n])
+  tp("common.group-count", count, &[&n])
 }
 
 /// 「N 个概念」的复数文案。

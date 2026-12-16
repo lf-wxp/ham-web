@@ -8,7 +8,7 @@ use super::super::tool_groups::{TOOL_GROUPS, ToolGroup};
 use super::super::tools_page::TOOL_NAV;
 use super::map_group::MapGroup;
 use super::state::ToolsDeckState;
-use crate::i18n::{t, tf};
+use crate::i18n::{t, tf, tp};
 use crate::kit_modern::ModernPanel;
 use crate::ui::TextValue;
 
@@ -33,7 +33,15 @@ pub(super) fn ToolMap(state: ToolsDeckState) -> impl IntoView {
     >
       <ModernPanel
         title=TextValue::i18n("tools.deck-map-title")
-        meta=Signal::derive(move || tf("tools.deck-map-meta", &[&total_s, &group_count_s]))
+        meta=Signal::derive(move || {
+          tf(
+            "tools.deck-map-meta",
+            &[
+              &tp("tools.deck-n-stations", total, &[&total_s]),
+              &tp("common.group-count", group_count, &[&group_count_s]),
+            ],
+          )
+        })
       >
         <button
           type="button"
