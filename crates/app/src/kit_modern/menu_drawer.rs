@@ -151,7 +151,7 @@ pub fn ModernMenuDrawer(
       <Portal>
         <button
           type="button"
-          class="md-drawer-fab"
+          class="md-drawer-fab print-hide"
           style=fab_style
           aria-label=move || button_label.get()
           aria-haspopup="dialog"

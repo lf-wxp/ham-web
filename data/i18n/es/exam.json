@@ -169,7 +169,7 @@
   "exam.retry-manually": "Reintentar manualmente",
   "exam.question-selection-shortcuts-and": "Selección de preguntas, atajos y reglas del examen",
   "exam.same": "Igual",
-  "exam.high-frequency-exam-points": "Puntos frecuentes de examen por las diez categorías principales, imprimibles para repasar.",
+  "exam.high-frequency-exam-points": "Puntos de examen frecuentes por categoría, imprimibles para repasar antes del examen.",
   "exam.draw-questions-by-topic": "Elegir preguntas por proporción de temas (más fiel al temario real, menos variación aleatoria)",
   "exam.weighted-by-topic-accuracy": "Ponderado por precisión y errores; no cuenta para el estado de preparación",
   "exam.reviews-follow-a-forgetting": "Los repasos siguen la curva del olvido: las que recuerdas vuelven más tarde y las olvidadas reaparecen pronto.",
@@ -654,5 +654,17 @@
   "exam.review-no-category": "Sin código de categoría",
   "exam.review-page-range": "Preguntas {}–{} de {}",
   "exam.review-pager-top": "Paginación de preguntas (superior)",
-  "exam.review-pager-bottom": "Paginación de preguntas (inferior)"
+  "exam.review-pager-bottom": "Paginación de preguntas (inferior)",
+  "exam.cheat-sheet-kicker": "REFERENCIA / GUÍA DE EXAMEN",
+  "exam.cheat-sheet-toc": "ÍNDICE",
+  "exam.cheat-sheet-manual": "MANUAL",
+  "exam.cheat-sheet-manual-note": "Datos estáticos · nada se guarda en el navegador",
+  "exam.cheat-sheet-chapters": {
+    "one": "{} capítulo",
+    "other": "{} capítulos"
+  },
+  "exam.cheat-sheet-print-note": "A4 · manual completo",
+  "exam.cheat-sheet-end": "FIN DEL MANUAL",
+  "exam.cheat-sheet-empty": "Esta edición no tiene puntos de examen que recopilar",
+  "exam.cheat-sheet-empty-hint": "Los puntos de examen aparecerán aquí cuando se complete el sistema de categorías."
 }

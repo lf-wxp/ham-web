@@ -169,7 +169,7 @@
   "exam.retry-manually": "Retry manually",
   "exam.question-selection-shortcuts-and": "Question selection, shortcuts and exam rules",
   "exam.same": "Same",
-  "exam.high-frequency-exam-points": "High-frequency exam points by the ten main categories, printable for last-minute review.",
+  "exam.high-frequency-exam-points": "High-frequency exam points by category, printable for last-minute review.",
   "exam.draw-questions-by-topic": "Draw questions by topic share (closer to the real outline, less random variance)",
   "exam.weighted-by-topic-accuracy": "Weighted by topic accuracy and mistakes; not counted toward prep status",
   "exam.reviews-follow-a-forgetting": "Reviews follow a forgetting curve: cards you remember come back less often, forgotten ones return soon.",
@@ -654,5 +654,17 @@
   "exam.review-no-category": "No category code",
   "exam.review-page-range": "Questions {}–{} of {}",
   "exam.review-pager-top": "Question pagination (top)",
-  "exam.review-pager-bottom": "Question pagination (bottom)"
+  "exam.review-pager-bottom": "Question pagination (bottom)",
+  "exam.cheat-sheet-kicker": "REFERENCE / CHEAT SHEET",
+  "exam.cheat-sheet-toc": "CONTENTS",
+  "exam.cheat-sheet-manual": "MANUAL",
+  "exam.cheat-sheet-manual-note": "Static data · nothing saved in your browser",
+  "exam.cheat-sheet-chapters": {
+    "one": "{} chapter",
+    "other": "{} chapters"
+  },
+  "exam.cheat-sheet-print-note": "A4 · whole handbook",
+  "exam.cheat-sheet-end": "END OF MANUAL",
+  "exam.cheat-sheet-empty": "No exam points to compile in this edition",
+  "exam.cheat-sheet-empty-hint": "Exam points will appear here once the category system is filled in."
 }

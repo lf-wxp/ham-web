@@ -1,0 +1,564 @@
+/* ============================================================
+   考点速查手册 /cheat-sheet（现代风 · CHEAT SHEET）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_cheat_sheet.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/cheat-sheet」段，
+   以及 `docs/design/modern/s9-cheat-sheet-page-redesign.md`。
+
+   版式：封面（眉标 / 标题 / 规模徽标 / 副标题 / 打印 CTA）→ 264px 吸顶目录 +
+   01–10 章定义行 → 手册完；窄屏目录折成可横滑章节条、条目单栏；打印 A4 两栏并
+   隐藏交互块。目录吸顶只走 `StickyPanel`；打印 token 覆盖集中在本页 `@media print`。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 封面（ModernPageHead 收紧到设计板 `.s9-cheat-head`） ---------- */
+  .md-cheat {
+    line-height: 1.55;
+  }
+
+  .md-cheat .md-page-head-row {
+    align-items: flex-start;
+    gap: var(--md-space-5);
+  }
+
+  .md-cheat .md-page-head-copy {
+    gap: 0;
+  }
+
+  .md-cheat .md-page-head-title-row {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 6px;
+  }
+
+  .md-cheat .md-article-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .md-cheat .md-page-head .md-lede {
+    max-width: 64ch;
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-cheat .md-page-head-actions {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .md-cheat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .md-cheat-print-note {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .md-cheat-print-btn {
+    flex: none;
+  }
+
+  /* ---------- 打印封面：屏幕不渲染，打印时替代交互页头 ---------- */
+  .md-cheat-print-head {
+    display: none;
+  }
+
+  /* ---------- 空态 ---------- */
+  .md-cheat-empty {
+    margin-block-start: 12px;
+  }
+
+  /* ---------- 主体栅格：264px 目录 + 手册 ---------- */
+  .md-cheat-grid {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-block-start: 12px;
+  }
+
+  .md-cheat-index {
+    min-width: 0;
+  }
+
+  .md-cheat-toc-panel {
+    overflow: hidden;
+  }
+
+  .md-cheat-toc-panel .md-panel-head-meta {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  /* ---------- 目录 ---------- */
+  .md-cheat-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .md-cheat-toc-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    min-height: 34px;
+    padding: 6px 8px;
+    border-radius: var(--md-r-ctl);
+    color: var(--md-fg);
+    font-size: 13px;
+  }
+
+  .md-cheat-toc-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-cheat-toc-num {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-cheat-toc-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  .md-cheat-toc-count {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .md-cheat-manual-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-cheat-manual-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 手册与章节 ---------- */
+  .md-cheat-manual {
+    min-width: 0;
+  }
+
+  .md-cheat-chapter {
+    padding-top: 32px;
+    scroll-margin-top: calc(var(--md-nav-h) + 16px);
+  }
+
+  .md-cheat-chapter:first-child {
+    padding-top: 0;
+  }
+
+  .md-cheat-chapter-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-cheat-chapter-num {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-cheat-chapter-name {
+    min-width: 0;
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-cheat-chapter-count {
+    flex: none;
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .md-cheat-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    align-items: start;
+    margin: 0;
+  }
+
+  .md-cheat-item {
+    min-width: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-cheat-item:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .md-cheat-item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .md-cheat-item-name {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .md-cheat-item-code {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-cheat-item-note {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .md-cheat-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .md-cheat-end::before,
+  .md-cheat-end::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: var(--md-border);
+  }
+
+  /* ---------- 窄屏：目录折成横滑章节条（<1024） ---------- */
+  @media (width < 1024px) {
+    .md-cheat-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .md-cheat-toc {
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+    }
+
+    .md-cheat-toc-row {
+      display: inline-flex;
+      flex: 0 0 auto;
+      width: auto;
+      min-height: 30px;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--md-border);
+      border-radius: var(--md-r-pill);
+    }
+
+    .md-cheat-toc-name {
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    .md-cheat-manual-meta {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  }
+
+  /* ---------- 窄屏：页头折列（<900） ---------- */
+  @media (width < 900px) {
+    .md-cheat .md-page-head-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .md-cheat .md-page-head-copy {
+      flex: none;
+    }
+
+    .md-cheat .md-page-head-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .md-cheat-print-btn {
+      margin-left: auto;
+    }
+  }
+
+  /* ---------- 手机：单栏定义行、通栏 CTA（<720） ---------- */
+  @media (width < 720px) {
+    .md-cheat .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-cheat-print-btn {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .md-cheat-items {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-cheat-item:nth-child(-n + 2) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-cheat-item:first-child {
+      border-top: 0;
+    }
+
+    .md-cheat-chapter-num {
+      font-size: 28px;
+    }
+
+    .md-cheat-chapter-name {
+      font-size: 16px;
+    }
+  }
+
+  /* ---------- 手机小屏：目录计数不收起（<480） ---------- */
+  @media (width < 480px) {
+    .md-cheat-toc-panel .md-panel-head-meta {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  /* ---------- 打印：A4 两栏、打印 token、隐藏交互块 ---------- */
+  @media print {
+    .md-cheat.md-page {
+      --md-bg: #fff;
+      --md-surface: #fff;
+      --md-surface-2: #fff;
+      --md-fg: #000;
+      --md-fg-muted: #333;
+      --md-border: #c9c9c9;
+      --md-border-strong: #c9c9c9;
+      --md-accent: #000;
+      --md-accent-ink: #000;
+      max-width: none;
+      padding: 0;
+      color: var(--md-fg);
+      background-color: var(--md-bg);
+      line-height: 1.45;
+    }
+
+    .md-cheat.md-page::before {
+      display: none;
+    }
+
+    .md-cheat .md-page-head,
+    .md-cheat-index {
+      display: none;
+    }
+
+    .md-cheat-print-head {
+      display: block;
+      margin-block-end: 4mm;
+      padding-block-end: 2mm;
+      border-bottom: 0.5mm solid var(--md-fg);
+    }
+
+    .md-cheat-print-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2mm 4mm;
+    }
+
+    .md-cheat-print-title {
+      font-family: var(--md-font-display);
+      font-size: 18pt;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .md-cheat-print-meta {
+      color: var(--md-fg-muted);
+      font-size: 8.5pt;
+      white-space: nowrap;
+    }
+
+    .md-cheat-print-sub {
+      margin: 1mm 0 0;
+      color: var(--md-fg-muted);
+      font-size: 8.5pt;
+      line-height: 1.45;
+    }
+
+    .md-cheat-grid {
+      display: block;
+      margin-block-start: 0;
+    }
+
+    .md-cheat-manual {
+      columns: 2;
+      column-gap: 7mm;
+    }
+
+    .md-cheat-chapter {
+      break-inside: auto;
+      padding-top: 4mm;
+      scroll-margin-top: 0;
+    }
+
+    .md-cheat-chapter:first-child {
+      padding-top: 0;
+    }
+
+    .md-cheat-chapter-head {
+      break-after: avoid;
+      gap: 3mm;
+      padding-bottom: 2mm;
+      border-bottom: 0.5mm solid var(--md-fg);
+    }
+
+    .md-cheat-chapter-num {
+      font-size: 14pt;
+    }
+
+    .md-cheat-chapter-name {
+      font-size: 11pt;
+    }
+
+    .md-cheat-chapter-count {
+      font-size: 7.5pt;
+    }
+
+    .md-cheat-items {
+      display: block;
+    }
+
+    .md-cheat-items .md-cheat-item {
+      break-inside: avoid;
+      orphans: 2;
+      widows: 2;
+      padding: 2mm 0;
+      border-top: 0.2mm solid var(--md-border);
+    }
+
+    .md-cheat-items .md-cheat-item:nth-child(-n + 2) {
+      border-top: 0.2mm solid var(--md-border);
+    }
+
+    .md-cheat-items .md-cheat-item:first-child {
+      border-top: 0;
+    }
+
+    .md-cheat-item-head {
+      gap: 2mm;
+    }
+
+    .md-cheat-item-name {
+      font-size: 9.5pt;
+      line-height: 1.45;
+    }
+
+    .md-cheat-item-code {
+      font-size: 7.5pt;
+    }
+
+    .md-cheat-item-note {
+      margin: 1mm 0 0;
+      font-size: 8.5pt;
+      line-height: 1.45;
+    }
+
+    .md-cheat-end {
+      margin-top: 4mm;
+      break-before: avoid;
+      font-size: 7.5pt;
+    }
+
+    .md-cheat-end::before,
+    .md-cheat-end::after {
+      background-color: var(--md-border);
+    }
+
+    .md-cheat-empty {
+      margin-block-start: 0;
+    }
+
+    .md-cheat .md-empty-card {
+      border-radius: 0;
+      background-color: var(--md-surface);
+      box-shadow: none;
+    }
+
+    #route-content .md-cheat,
+    #route-content .md-cheat * {
+      animation: none !important; /* important-ok: 打印时关闭入场动画，避免停在半透明 */
+    }
+  }
+}
+
+/* 窄屏取消目录吸顶（StickyPanel 的 `sticky` 是工具类，必须层外 + 现代风门禁才能压住）。 */
+@media (width < 1024px) {
+  html[data-ui-style="modern"] .md-cheat-index {
+    position: static;
+  }
+}

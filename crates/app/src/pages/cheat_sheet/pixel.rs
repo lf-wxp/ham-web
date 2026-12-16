@@ -1,19 +1,19 @@
-//! 考点速查手册：按 10 大分类整理高频考点，考前冲刺浏览，支持一键打印。
+//! 考点速查手册（像素风）：保留原 10 段卡片布局。
+//!
+//! 现代风在 `modern/` 按设计板 `pg_cheat_sheet` 落成手册版式；两套皮肤共用
+//! `ham_web_core::cheat_sheet::sections()` 与界面词条。
 
 use ham_web_core::cheat_sheet::sections;
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
-use crate::i18n::{t, tp};
+use crate::i18n::t;
 use crate::ui::{Button, Size, Variant};
-use crate::util::{set_title, window};
+use crate::util::window;
 
 #[component]
-pub fn CheatSheetPage() -> impl IntoView {
-  set_title("exam.exam-points-handbook");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelCheatSheet() -> impl IntoView {
   let secs = sections();
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
@@ -44,7 +44,7 @@ pub fn CheatSheetPage() -> impl IntoView {
                   <span class=format!("size-2.5 shrink-0 {}", crate::tone::dot(cat_tone))></span>
                   {move || crate::data::core_text_tracked(sec_name)}
                   <span class="ml-auto text-xs font-normal normal-case text-muted-foreground">
-                    {move || tp("knowledge.points", count as u32, &[&count.to_string()])}
+                    {move || super::points_text(count)}
                   </span>
                 </h2>
                 <div class="grid gap-2 p-4 sm:grid-cols-2">

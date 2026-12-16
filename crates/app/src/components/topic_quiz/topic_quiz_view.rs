@@ -86,7 +86,7 @@ pub fn TopicQuiz() -> impl IntoView {
       let all_done = move || total > 0 && done() == total;
       if crate::kit::is_modern() {
         return view! {
-          <div class="md-page md-related">
+          <div class="md-page md-related print-hide">
             <section class="md-panel md-panel-flush">
               <div class="md-section-title">
                 <h2 class="min-w-0">{move || t("common.quick-3-question-test")}</h2>

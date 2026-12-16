@@ -22,7 +22,7 @@ pub fn RelatedTopics() -> impl IntoView {
             // 与「自测 3 题」同一种面板：flush 外壳 + 13px 面板头，两块在同一条页面底部
             // 不会一大一小（旧版这里用 24px 的 `md-panel-title`，比上面那块大一号）。
             return view! {
-              <div class="md-page md-related">
+              <div class="md-page md-related print-hide">
                 <section class="md-panel md-panel-flush">
                   <div class="md-section-title">
                     <h2 class="min-w-0">{move || t("common.related-topics")}</h2>

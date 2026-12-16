@@ -793,11 +793,11 @@ S9.B.pg_cheat_sheet = () => {
 
     <div class="s9-cheat-grid" ${S9.attrI(2)}>
       <aside class="s9-cheat-index">
-        ${F.panel('目录 / CONTENTS', `${total} 个考点`, `
+        ${F.panel('目录 / CONTENTS', `${chapterCount} 章 · ${total} 个考点`, `
           <nav class="s9-cheat-toc" aria-label="章节目录">${sections.map(tocRow).join('')}</nav>
           <div class="s9-cheat-manual-meta">
             ${F.label('手册信息 / MANUAL')}
-            ${F.note(`${chapterCount} 章 · 静态数据 · 不写入浏览器`)}
+            ${F.note('静态数据 · 不写入浏览器')}
           </div>
         `, { attrs: S9.attrI(3) })}
       </aside>

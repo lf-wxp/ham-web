@@ -157,6 +157,37 @@ html[data-ui-style="modern"].js-motion
     #route-content[data-sig="index"] .md-link:hover {
       translate: 3px 0;
     }
+
+    /* 考点速查手册的目录行：整行是锚点，悬停底用蓝色浅底 + 左轨，不改变条目集合。 */
+    #route-content[data-sig="index"] .md-cheat-toc-row {
+      transition:
+        translate var(--md-dur-fast) var(--md-ease),
+        background-color var(--md-dur-fast) var(--md-ease),
+        box-shadow var(--md-dur-fast) var(--md-ease);
+    }
+
+    #route-content[data-sig="index"] .md-cheat-toc-row:hover {
+      translate: 3px 0;
+      background-color: var(--md-blue-soft);
+      box-shadow: inset 2px 0 0 var(--md-blue);
+    }
+  }
+
+  /* 窄屏章节条不位移，悬停改成下沿 2px 蓝轨（与目录行的悬停是同一语义）。 */
+  @media (hover: hover) and (width < 1024px) {
+    #route-content[data-sig="index"] .md-cheat-toc-row:hover {
+      translate: none;
+      box-shadow: inset 0 -2px 0 var(--md-blue);
+    }
+  }
+
+  /* 目标章反馈：原生 hash 跳转后章头出现 2px 行动色左轨，保持到下一次跳转。 */
+  #route-content[data-sig="index"] .md-cheat-chapter-head {
+    transition: box-shadow var(--md-dur) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] .md-cheat-chapter:target .md-cheat-chapter-head {
+    box-shadow: inset 2px 0 0 var(--md-accent);
   }
 
   /* 4.2.1 检索页（`index` 签名，如术语表）的筛选条随滚动常驻：结果列表很长时，

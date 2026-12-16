@@ -1,16 +1,17 @@
 # S9 · 考点速查手册页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/cheat-sheet` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页已落地**。描述 `/cheat-sheet` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成
 > S9 页面级板 [`pg_cheat_sheet`](s9-console-design.html#/pg_cheat_sheet)（`docs/design/modern/s9/src/pages/pg_cheat_sheet.js`），
-> **产品页未改**（`crates/app/src/pages/cheat_sheet.rs` 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/cheat_sheet.rs`、`crates/core/src/cheat_sheet.rs`，以及路由外壳追加的
+> 现代风产品页已按 §7.2 实现（`crates/app/src/pages/cheat_sheet/modern/` + `kit/28-cheat-sheet.css`，类名 `md-cheat-*`；像素风保留旧版式）。
+> **功能基线**：`crates/app/src/pages/cheat_sheet/mod.rs`、`crates/core/src/cheat_sheet.rs`，以及路由外壳追加的
 > `TopicQuiz` / `RelatedTopics`（`crates/app/src/app/main_content.rs` 第 303–304 行）——现行全部功能逐项见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。
 > **设计板位置**：`/cheat-sheet` 对应 `pg_cheat_sheet`（`key: 'reference'`，签名 `index`），已提升为页面级板；
 > 板内 10 章 112 条为 `categories.rs` 内容快照，目录跳转、状态矩阵、打印版式预览与数据契约均可交互。
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范。本文的 `s9-cheat-*` 类名、S9 的 `--*` token 与 `S9.*` 运行时
-> **不进入产品代码**（规范 §1.1）。§7 另给产品侧映射，供后续落地时参考。
+> **不进入产品代码**（规范 §1.1）。§7 记录产品侧映射；**间距 / 字号以设计板源码与产品 CSS 为准**（见 §2.2 注）。
+> 现代风落地审核与修复追踪见 §10。
 
 ---
 
@@ -26,7 +27,7 @@
    没有选中态，也不写查询参数。
 3. **章节是书页，不是卡片**：10 章用 01–10 的大号等宽章号 + 17px 章名 + 右对齐计数 + 1px 横线分层；
    没有 `panel → tile` 的双层卡片，也没有 10 档分类点。
-4. **条目是定义行**：名称在左、官方分类码在右、说明在下；桌面章内两栏（各约 420px），窄屏单栏。
+4. **条目是定义行**：名称在左、官方分类码在右、说明在下；桌面章内两栏（列距 24px），窄屏单栏。
    112 条全部展开，不截断、不折叠、不加「查看详情」——这是速查，不是详情页。
 5. **打印是一等状态**：A4 两栏、条目不断行、章头不落单；打印时隐藏站点顶栏、页头交互区、目录、自测与相关主题，
    用打印专用的黑 / 深灰 token 覆盖暗色主题的浅灰文字。仍然只调用 `window.print()`，不新增服务端 PDF、不新增路由。
@@ -111,7 +112,7 @@
 - **不加一级分类描述 `TopCategory.desc`**：数据里有，但本页是速查；每章多一段描述会把章头拉长成专题页。
 - **不按分类码重排条目**：保持 `SUB_NOTES` 定义顺序；分类码本身不是全局升序，按码重排会打乱既有阅读顺序。
 - **不加第二层吸顶 / 吸顶章头 / 吸顶条目**：全页只允许目录一根固定栏；章头随文档滚走。
-- **不把 S9 类名 / token 搬进 `crates/app/`**：若后续落地，按 §7 映射到现有 `md-*` / `ui` 组件。
+- **不把 S9 类名 / token 搬进 `crates/app/`**：产品侧按 §7 映射到现有 `md-*` / `ui` 组件（已落地）。
 - **不改像素风**：本方案只针对 S9 / 现代风；像素风保留现有卡片版式（实现时按皮肤分支）。
 
 ---
@@ -136,10 +137,10 @@
 │ REFERENCE / CHEAT SHEET                                                     │
 │ 考点速查手册  [10 章 / 112 个考点]                          [打印 / 存为 PDF] │
 │ 按分类整理的高频考点，考前可打印速查。                        A4 · 整册打印   │
-├ INDEX（264px，吸顶）────┬ MANUAL（872px）────────────────────────────────────┤
+├ INDEX（264px，吸顶）────┬ MANUAL（~880px）───────────────────────────────────┤
 │ 目录 / CONTENTS          │ 01  ───────────────────────────────────  17 个考点 │
 │ 10 章 · 112 个考点       │     无线电法规与管理                            │
-│ ────────────────────     │ ┌ 条目（两栏，各 420px）──────────────────────┐ │
+│ ────────────────────     │ ┌ 条目（两栏，列距 24px）─────────────────────┐ │
 │ 01 无线电法规与管理  17  │ │ 无线电管理法规体系                 1.1.1     │ │
 │ 02 频率与波段         8  │ │ 我国无线电管理法律体系自上而下为：……        │ │
 │ 03 通联程序与规范    14  │ │ ─────────────────────────────────────────── │ │
@@ -160,12 +161,21 @@
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- 版心 1200px（`--page-max`），页面内边距 16px（`PageContainer` 的 `px-4`）：`264 + 32 + 872 = 1168`。目录固定 264px，手册约 872px；章内两栏 `(872 - 32) / 2 = 420px`。实际落地以 `PageContainer` 实测为准。
-- S9 板若按 `.s9-page` 的 24px 内边距渲染，手册约为 856px、两栏 412px；产品 `PageContainer` 是 16px，约 872 / 420。两者是同一 3/9 关系，不改变版式。
+> **取值裁决**：桌面栅格间距、章距、条目列距、封面标题字号以
+> `docs/design/modern/s9/style/page-specific.css` 的 `.s9-cheat-*` 与产品
+> `kit/28-cheat-sheet.css` 为准；正文早期草稿曾写 40 / 32 / 28 /「标题沿用 26px」，
+> 与板不符处以下文已对齐的数字为准，勿按旧稿「纠偏」产品。
+
+- 版心 1200px（`--page-max`），页面内边距 16px（`PageContainer` 的 `px-4`）：
+  `264 + 24 + 880 = 1168`。目录固定 264px，手册约 880px；章内两栏 `(880 - 24) / 2 = 428px`。
+  实际落地以 `PageContainer` 实测为准。
+- S9 板若按 `.s9-page` 的 24px 内边距渲染，手册略窄；产品 `PageContainer` 是 16px。两者是同一 264 + gap 关系，不改变版式。
 - 上图只画章内左栏，右栏同构；实际是 2 列 Grid，不是单列。
 - 桌面 1440 宽时两侧各 120px 留白（S9 版心，不是本页自造宽度）。
 - 页头不吸顶；目录是**全页唯一**的固定栏（`StickyPanel`），章头不吸顶、条目不吸顶。
-- 页头与正文之间 28px；目录与手册顶部对齐；手册最后一章与「手册完」之间 40px；页尾块之间 20px。
+- 页头与正文：沿用 `ModernPageHead` 的上下内距（20px / 16px），`.md-cheat-grid` 再留 12px 上距，
+  视觉间距 28px（不另为页头写 28px 底距；原型板 `.s9-page` 的 18px gap 由板容器承担）；
+  目录与手册顶部对齐（列距 24px）；手册最后一章与「手册完」之间 40px；页尾块之间 20px。
 
 ### 2.3 页头（COVER）解剖
 
@@ -181,14 +191,14 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 | 眉标 | `REFERENCE / CHEAT SHEET` | 10px 等宽、`letter-spacing: .08em`、`--muted`；产品走 `t("exam.cheat-sheet-kicker")` |
 | 标题 | 考点速查手册 | 30px / 900 / `--font-display`；沿用 `exam.exam-points-handbook` |
 | 计数徽标 | `10 章 / 112 个考点` | 只读；章数由 `sections().len()`、总数由 `items.len()` 求和；等宽 + `tabular-nums`；不是按钮 / Chip |
-| 副标题 | 按分类整理的高频考点，考前可打印速查。 | 13px / 1.55 / `--muted`；沿用并改写 `exam.high-frequency-exam-points`（去掉写死的「10」）；旧的 `exam.exam-points-subtitle` 不再渲染 |
+| 副标题 | 按分类整理的高频考点，考前可打印速查。 | 13px / 1.55 / `--muted`；沿用并改写 `exam.high-frequency-exam-points`（去掉写死的「10」）；旧的 `exam.exam-points-subtitle` 不再由现代风渲染（像素风保留旧版式，仍使用该词条） |
 | 打印 CTA | 打印 / 存为 PDF | 40px 高、实心 `--accent`、`--on-accent` 文字；全页唯一实心行动色；仍然只调 `window.print()` |
 | 打印说明 | `A4 · 整册打印` | 10.5px 等宽 `--muted`；放在 CTA 下方 / 右侧；`aria-describedby` 指向它 |
 | 设计板标签 | `LOCAL · STATIC`、`SIG · INDEX` | **只在设计板**；产品页不把内部签名暴露给用户；若要保留信任信息，用副标题 / 手册信息说明，不新增技术标签 |
 
 - 桌面：标题与徽标同一行，副标题下一行，CTA 在页头右侧与标题行对齐；说明在 CTA 下方右对齐。
 - 窄屏：标题、徽标、副标题、CTA 依次竖排；CTA 通栏 40px；说明在 CTA 下方左对齐。
-- 页头底部一条 1px `--line` 横线，与目录 / 手册分开；页头不画卡片、不加背景。
+- 页头不加卡片、不加背景，底部不另画横线（页头与正文由 28px 留白分开；与设计板 `.s9-cheat-head` 一致）。
 - **文案纠错**：旧副标题「高频考点 · 必背法规 · 公式速查 · 可打印」里的「公式速查」在本页不存在；
   新副标题只承诺本页真实拥有的内容。旧的重复说明行不再单独渲染。
 - **空态**：计数徽标显示 `0 个考点`；CTA 置灰并 `aria-describedby` 指向空态说明；不打印空白章节（见 §4.7）。
@@ -240,7 +250,7 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 | 章名 | 10 个一级分类名 | 17px / 700 / `--font-display`；`<h2 id="ch-01-title">`；名字来自 `core_text_tracked` |
 | 计数 | `17 个考点` | 11px 等宽 `--muted`；右对齐；`tp("knowledge.points", n)` |
 | 横线 | 章头下 1px `--line` | 不画卡片、不加阴影、不加圆角 |
-| 章间距 | 上一章最后一行到下一章章号 40px | 让 10 章有清晰的呼吸，不靠卡片分隔 |
+| 章间距 | 上一章最后一行到下一章章号 32px（章块 `padding-top: 32px`，首章 0） | 让 10 章有清晰的呼吸，不靠卡片分隔；以板 / 产品为准 |
 | 目标态 | `:target` 章头 2px `--accent` 内嵌左轨 | 只在跳转后出现；不改变字号 / 布局 |
 | 长章名 | en / es 长名自然换行，章号留在左侧 | 不截断、不缩字号；计数可换到下一行右对齐 |
 
@@ -252,7 +262,7 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 ### 2.6 条目（ENTRY）解剖
 
 ```text
-┌ 条目（章内两栏之一，约 420px）────────────────────────────────────┐
+┌ 条目（章内两栏之一，约 428px）────────────────────────────────────┐
 │ 无线电管理法规体系                                    1.1.1        │
 │ 我国无线电管理法律体系自上而下为：法律 → 行政法规《中华人民共和国  │
 │ 无线电管理条例》……（最长 245 字，自然换行，不截断）                 │
@@ -267,7 +277,7 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 | 分类码 | `item.code` | 11px 等宽 `--muted`、`tabular-nums`；与名称同一基线，靠右；长名称换行时码不掉到说明后面 |
 | 说明 | `item.note` | 12.5px / 1.65 / `--muted`；不截断、不折叠、不显示「展开全文」；最长 245 字自然换行 |
 | 分隔 | 条目之间 1px `--line`，上下内边距 12px | 每章第一行上方也有一条线，和章头分开；最后一行下方不画线 |
-| 栅格 | `grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start`，列距 32px | 两栏按行优先排列；短条目不拉伸，长条目的相邻行会留白，但阅读顺序稳定 |
+| 栅格 | `grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start`，列距 24px | 两栏按行优先排列；短条目不拉伸，长条目的相邻行会留白，但阅读顺序稳定 |
 | 悬停 | **无** | 条目不可点、没有详情；不给悬停底色 / 位移 / 箭头，避免暗示可点 |
 | 焦点 | 无 | 条目不是控件；Tab 只停在目录链接与打印按钮 |
 | 打印 | 单栏流 + 整页两栏 | 屏幕两栏网格在打印时改为 `display: block`，避免「章内两栏 × 打印两栏」叠成四栏（见 §3.7） |
@@ -329,7 +339,7 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 - 路由 `/cheat-sheet`，注册表标题「考点速查手册」，族 `reference`，签名 `index`（`PageSignature::Index` 已包含本路由）。
 - **不新增 `PageSignature`**；不新增 `data-sig` 分支。目录行的悬停位移 / 蓝色标记与 `:target` 轨道的过渡属于 `index` 签名的
   逐页动作，落在 `interaction.css` 的 `#route-content[data-sig="index"]` 分支（选择器加入 `.md-cheat-toc-row` /
-  `.md-cheat-chapter-head`）；`23-cheat-sheet.css` 只负责布局、字体与打印，不写页面级动效。
+  `.md-cheat-chapter-head`）；`28-cheat-sheet.css` 只负责布局、字体与打印，不写页面级动效。
 - 条目不悬停，因此不需要给条目加 `.md-term`；不要为了复用悬停把只读条目做成链接。
 - 目录吸顶只走 `StickyPanel`（`crates/app/src/components/common/sticky_panel.rs`），不手写 `sticky top-[…]`。
 - 数据：`ham_web_core::cheat_sheet::sections()` ← `categories::SUB_NOTES` / `SUB_CATEGORIES` / `TOP_CATEGORIES`。
@@ -392,13 +402,13 @@ REFERENCE / CHEAT SHEET                                   [LOCAL · STATIC]（�
 | 版心 | `--page-max: 1200px` | 页面唯一宽度来源；不写 `max-w-*` / 自造居中容器 |
 | 页面内边距 | 16px（沿用 `PageContainer` 的 `px-4`） | 不新增 24px 内边距；窄屏同 16px |
 | 圆角 | `--r3` 8 / `--r4` 10 | 目录面板、计数徽标 `--r4`；条目无圆角 |
-| 间距 | `--sp-1..6` = 4/8/12/16/20/24 | 章间 40px（`calc(var(--sp-6) + var(--sp-4))`）；条目上下 12px；目录行 2px |
+| 间距 | `--sp-1..6` = 4/8/12/16/20/24 | 目录↔手册列距 24px；章间 32px；条目列距 24px、上下 12px；目录行 2px |
 | 控件高 | `--ctl-h` 40 / `--ctl-h-sm` 30 | 打印 CTA 40px；章节 Chip 30px |
 | 图标 | `--ico` 20px / 1.8px 描边 | 打印按钮可选 18px 图标；目录不加装饰图标 |
 | 层级 | `--z-local-dock` | 目录吸顶；不新增层级 |
 
 - 手册区域内，目录是**唯一**的有卡面容器：`--surface` 底 + 1px `--line` + `--r4`；它看起来像工具，而不是正文。
-- 手册正文没有卡面、没有阴影、没有圆角；章与章靠 40px 间距 + 章头线分层。这样打印时不需要把卡片背景「洗掉」。
+- 手册正文没有卡面、没有阴影、没有圆角；章与章靠 32px 间距 + 章头线分层。这样打印时不需要把卡片背景「洗掉」。
 - 条目分隔只用 `border-top: 1px solid var(--line)`；不叠内凹描边、不加 hover 背景。
 - 计数徽标：`--surface-2` 底 + 1px `--line` + `--r3` + 6px 横向内边距；它是读数，不是 Chip，不带交互。
 
@@ -539,7 +549,7 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 
 ### 4.3 章节（MANUAL · 10 类）
 
-- **呈现**：章号 34px 等宽；章名 17px display；计数 11px 等宽；1px 章头线；章间 40px。
+- **呈现**：章号 34px 等宽；章名 17px display；计数 11px 等宽；1px 章头线；章间 32px。
 - **顺序**：严格按 `TOP_CATEGORIES` 顺序：法规 → 频率 → 操作 → 用语 → 调制 → 设备 → 天线 → 传播 → 基础 → 安全。
 - **操作**：只读；章头不是按钮（`:target` 由锚点触发，不是点击章头）。
 - **状态**：默认 / 目标章；不折叠、不展开、不隐藏。
@@ -693,7 +703,7 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 ### 5.4 文案与 i18n
 
 - **改**：`exam.high-frequency-exam-points` 改为「按分类整理的高频考点，考前可打印速查。」（去掉写死的 10）。
-- **不再渲染**：`exam.exam-points-subtitle`（旧副标题，含失实的「公式速查」）；词条可保留，确认无其他引用后再清理。
+- **现代风不再渲染**：`exam.exam-points-subtitle`（旧副标题，含失实的「公式速查」）；像素风保留旧版式仍在用，词条因此保留。
 - **保留**：`exam.exam-points-handbook`、`radio.print-save-as-pdf`、`knowledge.points`、`common.related-topics`、
   `common.quick-3-question-test`、`common.quiz-meta`、`common.quiz-retry`、`common.quiz-summary`。
 - **新增**：见 §7.3；zh / en / es 三份齐全，落地后跑 `cargo make i18n-pack`。
@@ -752,9 +762,10 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 
 ---
 
-## 7. 落地映射（若后续实现）
+## 7. 落地映射
 
-> 本节只给映射方向，不是实现。设计板是独立提案，`s9-*` 不进入产品代码（规范 §1.1）。
+> 设计板是独立提案，`s9-*` 不进入产品代码（规范 §1.1）。现代风产品映射已落地；下表与约束以现行产品为准，
+> 间距 / 字号裁决见 §2.2 注。审核修复见 §10。
 
 ### 7.1 S9 侧（设计板）
 
@@ -795,19 +806,21 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
   `--md-border` / `--md-accent` / `--md-accent-fg` / `--md-blue` / `--md-blue-soft`；字体用 `--md-font` /
   `--md-font-mono` / `--md-font-display`。打印 token 覆盖也用产品名（`--md-fg:#000; --md-fg-muted:#333; --md-border:#c9c9c9`）。
   不要在产品 CSS 里写 S9 的 `--fg` / `--muted`。
-- **标题字号**：S9 设计板用 30px 表达封面层级；产品 `ModernPageHead` 的 `md-article-title` 是 26px（全站紧凑页头）。
-  落地时沿用 26px，不为了本页改全站页头；30px 只作为设计板的层级表达。
-- **新样式文件**：`crates/app/style/modern/kit/23-cheat-sheet.css`（按现有 13–22 的编号顺延），只放布局 / 字体 / 打印；
-  在 `style/modern/kit.css` 登记；新增 `md-cheat-*` 类名同步 `docs/ui/modern-classes.md`（`check-structure` 会双向校验）。
-- **页面级动效**：目录行悬停与 `:target` 过渡加到 `style/modern/interaction.css` 的 `#route-content[data-sig="index"]`
-  分支（把 `.md-cheat-toc-row` / `.md-cheat-chapter-head` 加入选择器）；不在 `23-cheat-sheet.css` 里另写一份。
-- **打印隐藏**：站点顶栏 / dock / 页脚与 `TopicQuiz` / `RelatedTopics` 的 `print-hide` 属于**外壳**改动，
-  不是本页局部；落地时优先给共享外壳加 `print-hide`，不用 `:has()` 选择器决定版式。
-- **页头接线**：`PageHeader` 现代风分支目前只透传 `title / subtitle / actions / children`；若要用眉标 + 徽标，
-  优先给 `PageHeader` 增加可选透传（与 `ModernPageHead` 已有 props 对齐），或现代风分支直接用 `ModernPageHead`；
-  不要复制两份页头。
-- **文件拆分**：页面若增长，按「一个文件一个组件」拆成 `pages/cheat_sheet/{mod.rs, modern.rs, pixel.rs}`；
-  像素风把现有 `card_class_with` / `tile_class` 版式原样搬过去。
+- **标题字号**：本页在 `.md-cheat .md-article-title` **覆盖为 30px**，贴合封面层级与设计板；
+  全站其它页的 `ModernPageHead` 仍是 26px，不为了本页改全站页头。
+- **新样式文件**：已落地为 `crates/app/style/modern/kit/28-cheat-sheet.css`，只放布局 / 字体 / 打印；
+  在 `style/modern/kit.css` 登记；`md-cheat-*` 已同步 `docs/ui/modern-classes.md`。
+- **页面级动效**：目录行悬停与 `:target` 过渡在 `style/modern/interaction.css` 的 `#route-content[data-sig="index"]`
+  分支；不在 `28-cheat-sheet.css` 里另写一份。
+- **打印隐藏**：站点顶栏 / dock / 页脚 / 自绘滚动条与 `TopicQuiz` / `RelatedTopics` 的 `print-hide` 是**现代风外壳统一约定**
+  （见 [`docs/ui/modern.md`](../../ui/modern.md) §3），不是本页局部；不用 `:has()` 决定版式。
+  改外壳或加打印页时，对 `/print`、通联标签、QSL 设计器做冒烟。
+- **目录标题层级**：目录 `ModernPanel` 传 `title_heading=false`（`<p.md-panel-head-title>`），
+  保留 `title_id` + `aria-labelledby`；章名仍是 `h2`，避免目录标题在 DOM 上早于章名造成大纲跳级。
+- **目录锚点**：点击时 `preventDefault` + `location.set_hash`，让浏览器走同文档 hash / `:target`；
+  不滥用 `rel="external"`（那是真正外链 / 静态许可证文件用的）。
+- **页头接线**：现代风直接用 `ModernPageHead`（眉标 / 徽标 / CTA）；像素风继续 `PageHeader`。
+- **文件拆分**：已按「一个文件一个组件」拆成 `pages/cheat_sheet/{mod.rs, modern/, pixel.rs}`。
 
 ### 7.3 新增 / 调整词条（落地时补 zh / en / es）
 
@@ -826,7 +839,7 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 - **改**：`exam.high-frequency-exam-points` →「按分类整理的高频考点，考前可打印速查。」
   /「High-frequency exam points by category, printable for last-minute review.」
   /「Puntos de examen frecuentes por categoría, imprimibles para repasar antes del examen.」
-- **不再渲染**：`exam.exam-points-subtitle`；确认无其他引用后可清理。
+- **现代风不再渲染**：`exam.exam-points-subtitle`；像素风 `pixel.rs` 仍在用，词条保留。
 - 其余复用：`exam.exam-points-handbook`、`radio.print-save-as-pdf`、`knowledge.points`、`common.related-topics`、
   `common.quick-3-question-test`、`common.quiz-meta`、`common.quiz-retry`、`common.quiz-summary`。
 - 新增词条只进界面词典；段名 / 条目名 / 说明仍由知识库词典提供，不复制到 `data/i18n`。
@@ -836,7 +849,7 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 1. **文案**：改 `exam.high-frequency-exam-points`；加 §7.3 词条；`cargo make i18n-pack`。
 2. **现代风结构**：页头（眉标 / 徽标 / CTA）→ 目录（`StickyPanel` + 锚点）→ 10 章 → 条目 `<dl>` → 手册完；
    像素风原样保留。
-3. **样式**：`23-cheat-sheet.css`；桌面 3/9、窄屏横条、条目两栏 / 单栏；同步 `modern-classes.md`。
+3. **样式**：`28-cheat-sheet.css`；桌面 3/9、窄屏横条、条目两栏 / 单栏；同步 `modern-classes.md`。
 4. **空态**：`sections().is_empty()` + 禁用 CTA + `aria-describedby`。
 5. **打印**：本页 `@media print`（token 覆盖、两栏、摊平章内栅格、隐藏页头 / 目录）；外壳 `print-hide`。
 6. **验证**：`cargo make check`；`cargo make i18n-pack`；e2e 的 plural / mobile overflow / i18n layout；打印冒烟。
@@ -909,8 +922,9 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 
 ### 9.1 现状
 
-- **产品页未改**：`crates/app/src/pages/cheat_sheet.rs` 仍是 10 段卡片 + 说明行 + 打印按钮，页尾还有路由外壳的
-  「自测 3 题」与「相关主题」；像素风 / 现代风都是旧版式。
+- **现代风产品页已落地**：`crates/app/src/pages/cheat_sheet/modern/` 按本方案落成手册版式（`md-cheat-*`），
+  样式见 `crates/app/style/modern/kit/28-cheat-sheet.css`，目录悬停 / `:target` 章头过渡在 `interaction.css` 的
+  `index` 签名分支；像素风保留旧卡片布局（`crates/app/src/pages/cheat_sheet/pixel.rs`）。
 - **设计板已落**：`pg_cheat_sheet` 已是页面级板，包含封面、目录、01–10 章定义行、手册完、页尾位置、
   状态矩阵、打印版式预览与数据契约；源码见 `docs/design/modern/s9/src/pages/pg_cheat_sheet.js`。
 - **本文 + 设计板**：设计思路、版式、模块呈现、视觉取值、差异点与落地映射在本文；可交互稿在
@@ -918,31 +932,77 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 
 ### 9.2 查看方式
 
-- 产品基线：打开已运行的 `http://127.0.0.1:3000/cheat-sheet`（仍是旧版式）。
-- 设计板：在仓库根目录起静态服务（如 `python3 -m http.server 8765`），打开
-  `http://127.0.0.1:8765/docs/design/modern/s9-console-design.html#/pg_cheat_sheet`；看到的是本文的页面级板。
-- 打印态：产品页 `Emulation.setEmulatedMedia({ media: 'print' })` 或浏览器打印预览；产品页当前仍输出旧版式。
-  设计板的打印 CTA 走 `cheat-print` / `S9.printBoard` 单板打印栈，页面样式里的 `@media print` 会把目录 / 页尾 / 状态 / 契约隐藏并排成两栏。
+- **现代风产品页**：`trunk serve` 后打开 `http://127.0.0.1:3030/cheat-sheet`（或本地端口），皮肤切到现代风；
+  应看到封面 / 264px 目录 / 01–10 章定义行 / 手册完。
+- **像素风产品页**：同一 URL，皮肤切到像素风；仍是旧卡片布局（本方案不改像素风）。
+- **设计板**：在仓库根目录起静态服务（如 `python3 -m http.server 8765`），打开
+  `http://127.0.0.1:8765/docs/design/modern/s9-console-design.html#/pg_cheat_sheet`。
+- **打印态（现代风）**：产品页 `Emulation.setEmulatedMedia({ media: 'print' })` 或浏览器打印预览；
+  应隐藏顶栏 / dock / 页脚 / 目录 / 自测 / 相关主题，手册 A4 两栏 + 打印封面行。
+  设计板的打印 CTA 走 `cheat-print` / `S9.printBoard` 单板打印栈。
 
 ### 9.3 与现有规范的关系
 
-- 本文只描述 S9 / 现代风提案；`s9-cheat-*` 与 S9 token 不进产品代码（规范 §1.1）。
-- 产品落地时以 `crates/app/src/ui/` 的控件、`PageContainer` / `PageHeader` 的版心、`StickyPanel` 的吸顶、
+- 本文描述 S9 提案与现代风产品映射；`s9-cheat-*` 与 S9 token 不进产品代码（规范 §1.1）。
+- 产品以 `crates/app/src/ui/` 的控件、`PageContainer` / `ModernPageHead` 的版心、`StickyPanel` 的吸顶、
   `interaction.css` 的 `index` 签名为准；不新增第二套按钮 / 吸顶 / 版心 / 签名。
-- 像素风不在本文范围；实现时按皮肤分支，保留旧版式。
-- 打印修改涉及全局 `@page` 与外壳 `print-hide` 时，需要单独确认对其它打印页的影响。
+- 像素风不在本文改版范围；皮肤分支保留旧版式。
+- 现代风外壳统一 `print-hide`（见 [`docs/ui/modern.md`](../../ui/modern.md) §3）；改外壳时对其它打印页冒烟。
 
 ### 9.4 本轮产出
 
-- 新增：`docs/design/modern/s9-cheat-sheet-page-redesign.md`（本文）。
-- 修改：`docs/README.md` 增加本文索引行；`docs/design/modern/s9/src/pages/pg_cheat_sheet.js` 提升为页面级板；
-  `docs/design/modern/s9/src/core.js` 增加 `/cheat-sheet` 数据契约收窄；`docs/design/modern/s9/src/constants.js` 加入
-  `PROMOTED_PAGE_BOARDS`；`docs/design/modern/s9/src/runtime/actions.js` 增加 `cheat-jump` / `cheat-print`；
-  `docs/design/modern/s9/src/runtime/render.js` 增加 `S9.printBoard`；`docs/design/modern/s9/src/pages/reference.js` 同步 134 张骨架板说明；
-  `docs/design/modern/s9/style/page-specific.css` 增加 `.s9-cheat-*` 样式与打印规则；
-  `docs/design/modern/s9-console-page-coverage.md`、`s9-console-design-spec.md`、`s9-console-design-structure.md`、
-  `s9-console-kit-mapping.md`、`s9-console-data-readiness.md`、`s9-console-data-todo.md` 同步 52 + 134 覆盖口径。
-- 未修改：`crates/app/`（产品页面）、`crates/core/`（数据）。
+- **设计板轮次**：新增本文；提升 `pg_cheat_sheet`；收窄 `/cheat-sheet` 数据契约；同步覆盖矩阵 52 + 134；
+  增加 `.s9-cheat-*` 与 `cheat-jump` / `cheat-print` / `S9.printBoard`。
+- **现代风产品落地**：`crates/app/src/pages/cheat_sheet/modern/`、`kit/28-cheat-sheet.css`、`interaction.css` 的
+  `index` 分支、`modern-classes.md`、i18n、`cheat_sheet_modern.spec.ts`、样式表预算；像素风保留 `pixel.rs`。
+  审核与修复见 §10。
+
+---
+
+## 10. 现代风落地审核与修复追踪
+
+> 对象：2026-12-16 未提交变更（`pages/cheat_sheet/` 拆分、`kit/28-cheat-sheet.css`、外壳 `print-hide`、
+> i18n、e2e、perf 预算）及随后的审核修复。
+> 依据：refactory-review（未提交工作区）；对照本文 + `pg_cheat_sheet` / `.s9-cheat-*`。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| B1 | 高 | `docs/engineering/performance.md` §5.2 | 新条目与「字体预算…」粘成一行，Markdown 列表断裂 | 在「…回收单页规则。」后换行，恢复独立列表项 | 已修 |
+| B2 | 高 | 本文 §9.2 | 仍写「产品旧版式 / 打印仍输出旧版式」，与 §9.1「现代风已落地」矛盾 | 改为现代风产品页 + 打印预览查看方式；注明像素风仍为旧版式 | 已修 |
+| M1 | 中 | `kit_modern/panel.rs` + `modern/toc.rs` | 目录 `ModernPanel` 固定 `h3`，在 DOM 上早于所有章名 `h2`，大纲跳级 | 面板新增 `title_heading`（默认 true）；目录传 `false` → `<p.md-panel-head-title>`，保留 `title_id` + `aria-labelledby` | 已修 |
+| M2 | 中 | `nav` / `dock` / `footer` / `scrollbar` / `TopicQuiz` / `RelatedTopics` | 现代风外壳统一 `print-hide` 影响所有打印页 | **已登记为全站约定**：写入 [`docs/ui/modern.md`](../../ui/modern.md) §3 与本文 §7.2；改外壳时对 `/print`、通联标签、QSL 冒烟 | 已修 |
+| L1 | 低 | 本文 §2.2 / §2.5 / §2.6 / §3.3 | 正文草稿写章距 40 / 列距 32 / 页头下 28，与板 / 产品（32 / 24 / 30）不符 | 正文对齐板与产品；§2.2 注明「以 `page-specific.css` / `28-cheat-sheet.css` 为准」；页头间距表述在第二轮 R7 修正为实际 28px | 已修 |
+| L2 | 低 | 本文 §7.2 | 写「标题沿用 26px」；产品已覆盖为 30px 并对齐设计板 | §7.2 改为「本页覆盖 30px」；e2e 已锁 30px | 已修 |
+| L3 | 低 | `modern/toc.rs` | 目录锚点用 `rel="external"` 绕开 Router，语义不准 | 改为 `preventDefault` + `location.set_hash`，保留 `href="#ch-0x"` 供可访问性 / 复制链接（第二轮 R1 补修饰键守卫与同 hash 回滚） | 已修 |
+
+### 10.1 第二轮审核与全面修复
+
+> 对象：第一轮修复后的当前未提交变更；对照本文 + `pg_cheat_sheet` / `.s9-cheat-*` 逐项修复并复验。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 高 | `modern/toc.rs` | 目录点击无条件 `prevent_default` 吞掉 Ctrl / Cmd / Shift / Alt 点击（无法新标签打开）；同 hash 再次点击时 `location.set_hash` 不滚动，滚离后点同一章无反应 | 加修饰键 / 鼠标键守卫；同 hash 或 `set_hash` 失败时 `scroll_into_view` 回滚；补 `aria-controls` 与 `title` 对齐原型 | 已修 |
+| R2 | 高 | `dist/`、`perf-budget.json`、`docs/engineering/performance.md` | 最终源码改动晚于旧 `dist/` 构建，性能数据与 e2e 基于旧构建 | 重新 `cargo make build-web` 并实测：wasm raw 11,003,183 B / br 2,786,633 B，JS 胶水 br 16,597 B，样式表 br 76,360 B，SW br 5,252 B；更新 `perf-budget.json` 与 §5.1 / §5.2 / §5.4 | 已修 |
+| R3 | 中 | `pages/cheat_sheet/modern/{toc,chapter,page}.rs`、`pixel.rs` | 章节 ID / 章号 / 「N 个考点」/ 规模读数多处重复实现；`all_sections.clone()` 把 112 条考点再复制一份给目录 | 抽取 `chapter_id` / `chapter_no` / `points_text` / `chapters_text` / `scale_text` 到模块级共享；目录只接收 `TocEntry { name, count }`，不再克隆条目 | 已修 |
+| R4 | 中 | `e2e/tests/cheat_sheet_modern.spec.ts` | 三语窄屏用例单测试约 15 次整页导航，单用例 60s 超时余量不足；打印只断言 `.md-related.first()`；缺点击边界回归 | 每种语言只重载一次、宽度改视口触发断点；打印循环断言全部 `.md-related` 隐藏；补同 hash 重滚与修饰键不拦截用例 | 已修 |
+| R5 | 低 | `kit/28-cheat-sheet.css`、`perf-budget.json` | 目录面板正文 padding 覆盖与 `.md-panel-body` 默认值重复；样式表预算上放到 78,000 B 余量偏松 | 删除重复规则；预算改为 77,000 B（实测 76,360 B，余量约 0.8%） | 已修 |
+| R6 | 低 | `kit_modern/menu_drawer.rs`、`scroll_top.rs`、`docs/ui/modern.md` | 全站打印约定只覆盖壳层，`.md-drawer-fab` 与 `.md-scroll-top` 浮动层打印时可能残留 | 两处补 `print-hide`，并同步 `docs/ui/modern.md` 的打印约定说明；对 `/print`、通联标签、QSL 设计器、术语表、工具页冒烟 | 已修 |
+| R7 | 低 | 本文 §2.2 / §2.3 / §5.4 / §7.3、`docs/engineering/performance.md` | 页头间距写成「约 12px」（实际为 head 底内距 16 + 网格上距 12 = 28px）；称页头底部有 1px 横线，实际原型与产品都不画；`exam.exam-points-subtitle` 称不再渲染但像素风仍在使用；performance 只记 `title_id` 未记 `title_heading`，且列表项前多空行 | 按实际产品与原型修正文档表述；像素风保留旧副标题词条的说明；performance 条目补齐并恢复连续列表 | 已修 |
+| R8 | 低 | `docs/design/modern/s9/src/pages/pg_cheat_sheet.js`、`modern/toc.rs` | 原型目录面板 meta 为 `112 个考点`、手册信息含 `10 章 ·`，与文档 §2.4 及产品不一致 | 同步原型板为 `${chapterCount} 章 · ${total} 个考点` 与 `静态数据 · 不写入浏览器`；产品目录行补 `aria-controls` / `title` 对齐原型 | 已修 |
+
+### 10.2 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check`（含 clippy / i18n / structure / readme）
+3. `cheat_sheet_modern.spec.ts`；若动横向类再跑 `mobile_overflow` / `i18n_layout`（现代 + 像素，可 `MOBILE_ONLY` / `I18N_ONLY=/cheat-sheet`）
+4. 打印冒烟：本页 + `/print` / 通联标签 / QSL 设计器（确认外壳隐藏、纸面内容仍在）
+
+> 2026-12-16 两轮表内条目（B1–L3、R1–R8）全部关闭。
+> 第二轮复验已跑：`cargo make check` 全量通过（fmt-check / clippy / test / i18n-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness）；
+> `cargo make build-web` 重建并 `size-check` 68 项资源均在预算内；
+> `cheat_sheet_modern.spec.ts` 4 passed；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 的 `/cheat-sheet` 现代 / 像素各 3 passed；
+> `qsl_designer.spec.ts` + `qsl_labels.spec.ts` 4 passed；`/print`、`/qsl-labels`、`/qsl-designer`、`/glossary`、`/tools` 打印态冒烟确认壳层与浮动层均隐藏、纸面内容仍在。
 
 ---
 

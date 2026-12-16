@@ -261,6 +261,10 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   也不要叠第二个菜单。
 - 吸顶 / 固定元素要避开顶栏时用 `var(--md-nav-h)`（= `--md-nav-inner-h` 60px + 1px 底边），不要写 `60px`：少算那 1px 边框，
   页头第一行会往上钻进顶栏、被裁掉一条。
+- **打印时外壳统一 `print-hide`**：现代风顶栏（`.md-nav` / 阅读进度）、底部 dock、站点页脚、自绘滚动条，
+  路由外壳追加的 `TopicQuiz` / `RelatedTopics`，以及页内浮动层（`.md-drawer-fab` / `.md-scroll-top`），都挂 `print-hide`。
+  这是**全站**约定（考点速查手册落地时一并补齐），不是某页局部选择器；改相关外壳或加新的打印页时，对 `/print`、通联标签、QSL 设计器等既有打印页做一次冒烟，
+  确认要印的内容仍在、外壳仍隐藏。不要用 `:has()` 按「本页有没有手册」决定外壳显隐。
 - **页内吸顶条（`.md-glossary-bar`）的底色必须不透明、横向不越界**：
   半透明 + `backdrop-filter` 会让底下的卡片透上来，整条比页面亮一档，看起来是贴在页面上的一块异物；
   底色既然与页面同色，就不要再靠负外边距铺到版心 / 屏幕边缘 —— 那只会让下边框比下面的卡片宽出一截，
@@ -386,7 +390,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-tape` / `md-tape-cell` | **全卷判读带**（`kit_modern::ModernAnswerTape`，设计板 `.s9-review-tape`）：按题序铺开的只读状态矩阵，三态不只靠颜色：答对实心绿、答错实心红 + 中心镂空点、未作答金色空心框（图例点同一套），整块 `role="img"` + 一句汇总 `aria-label`；列数上限按断点 45 / 30 / 18、每格最多 26px。与 `.md-verdict-strip`（带 ✓ / ✗ / — 的结论条）分工不同 |
 | `.md-empty-icon` / `md-empty-kicker` | 空态的仪器眉标与大号线性图标（`EmptyState` 的 `kicker` / `modern_icon`）：`NO SESSION` 这类空态用它；不传时仍是虚线圆记号 |
 | `.md-table-block`（+ `md-table-block-head`） | 面板内的表格块（`kit_modern::ModernTableBlock`，设计板 `tableBlock()`）：`.md-label` 小标题 + 右侧 meta + 紧凑 `ui::Table`（滚动容器带 `.md-table-fit`，表格贴合面板、不出横向滚动条）。同一张面板里的第二张表（换算 / 功率 / 标识构成）用它；相邻两块之间自动一条分隔线；读数 / 进度类的单行表传 `middle=true`，挂 `.md-table-middle`（单元格垂直居中，通联日志的通联表 / 奖状表 / 分布表用它），带长备注会换行的表保持默认顶对齐 |
-| `.md-panel-head` / `-title` / `-meta` / `-actions` + `md-panel-body` | **仪器面板**（`kit_modern::ModernPanel`，设计板 `F.panel`）：13px 标题 + 右侧 meta（数量 / 口径）+ 可选动作 + 14px 正文。标题吃剩余宽度、动作不换行；标题太长时整行换行（西语长标题）；`<480` meta 视觉收起但读屏仍可读（不用 `display:none`）。`/nec` 的预设、画布、导线、读数、图表、分析、存档面板全走这一份，不再各写「标题 + 说明 + 按钮」 |
+| `.md-panel-head` / `-title` / `-meta` / `-actions` + `md-panel-body` | **仪器面板**（`kit_modern::ModernPanel`，设计板 `F.panel`）：13px 标题 + 右侧 meta（数量 / 口径）+ 可选动作 + 14px 正文。标题吃剩余宽度、动作不换行；标题太长时整行换行（西语长标题）；`<480` meta 视觉收起但读屏仍可读（不用 `display:none`）。`/nec` 的预设、画布、导线、读数、图表、分析、存档面板全走这一份，不再各写「标题 + 说明 + 按钮」；可选 `title_id` 给标题落 `id`（供 `<nav aria-labelledby>`）；默认标题是 `<h3>`，面板标题会排在章 `h2` **之前**时传 `title_heading=false` 改成同款 `<p>`（考点速查手册目录用），避免大纲跳级 |
 | `.md-workbench-sec` / `-title` / `-note` + `.md-accent-label` | **工作台分区头**（`kit_modern::ModernSectionHead`，设计板 `.s9-nec-sec`）：`A / GEOMETRY` 行动色眉标 + 17px 标题 + 右侧口径；窄屏口径折到第二行 |
 | `.md-readout-row` / `-cell` / `-value` / `-unit` | **读数行**（`kit_modern::ModernReadoutRow`）：标签 / 数值 / 单位分格，`cols` 与 `narrow_cols` 内联成 CSS 变量；`plate` 是面板读数（每格 2px 行动色左轨 + `--md-surface-2` 底，设计板 `.s9-ds-readout`），`plain` 是图下角度读数（无竖线、上沿分隔线），`dense` 是求解条的 15px 档（<480 退两列），`large` 是 26px 大号读数（单位收到数值下方，图鉴的三格仪表），`band` 是等权读数带（无间隙、格间 1px 竖线、34px 数值，设计板 `.s9-weekly-kpi`；窄屏只支持 `narrow_cols` 为 1 或 2，分隔线靠 `data-narrow-cols` 区分；配 `span_last` 让 2 列窄屏的最后一格跨满整行），`ReadoutItem.peak_if` 把峰值格转行动色、`ReadoutItem.tone` 给「已完成 / 该去做」的数值上绿 / 橙、`ReadoutItem.kpi` 输出 `data-kpi` 测试钩子 |
 | `.md-trend-*` | **按天双段趋势柱**（`kit_modern::ModernTrendBars` / `ModernTrendLegend`，设计板 `.s9-weekly-chart`）：一天一根柱，下半复习 `--md-fg-muted`、上半新题 `--md-blue`；最后 N 列窗口底色 + 日均虚线 + 日期标签；整图一个 Tab 停靠，←/→/Home/End 移动游标（柱子本身不可聚焦），播报走常驻 `aria-live`；`empty` 槽画全零空态。与 `.md-dist-bars`（分布 / 柱顶读数）分工不同 |
@@ -431,6 +435,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-stat-card`（+ `md-stat-card-head` / `-kicker` / `-value` / `-spark`，容器 `md-stat-grid`） | 读数卡（`kit_modern::ModernStatCard`，设计板 `F.stat` / `.s9-stat`）：主标签 + 右上 kicker + 26px 等宽读数 + 一条装饰折线（固定纹理，不表示历史数据，`aria-hidden`）。读数可以是数字（滚动起跳）或复合文本（`value_text`，如题库分布的 `5·3·1`，不滚动）。与 `ui::Stat` 的 `.md-stat`（最小「大数字 + 标签」统计格）分工不同；题库浏览与收藏集的「概览」用它 |
 | `.md-scal-*` | **备考日历**（`pages/study_calendar/modern`，设计板 `pg_study_calendar`）：页头下的 8/4「备考排班台」—— A 计划条（倒计时 + 三件设置）、C 未来 14 天排班（固定三列 / 数字 + 6px 压力条 / 今天·考试日·模拟考·考后层级）、B 今日任务、D 最近 14 天作答柱；面板统一走 `ModernPanel`、任务行走 `ModernTaskRow`、脚注走 `ModernNoteRow`、设置走 `ui::DatePicker` / `TimePicker` / `ChipGroup`。页面专属类，别的页面不借用 |
 | `.md-exs-*` | **考试日程**（`pages/exam_schedule/modern`，设计板 `pg_exam_schedule`）：排期查证台—— 口径带（免责声明 + 3 步阅读路线）、01 四列渠道行、02 五项核对单、03 三张站内入口卡、口径与边界三格、来源页脚；面板统一走 `ModernPanel`、脚注走 `ModernNoteRow`、标签走 `ui::Badge`、入口与主行动走 `ui::ButtonLink`。无读数、无筛选、无写操作，页面专属类不跨页借用 |
+
+| `.md-cheat-*` | **考点速查手册**（`pages/cheat_sheet/modern`，设计板 `pg_cheat_sheet`）：封面（眉标 / 30px 标题 / 规模徽标 / 打印 CTA）、264px 吸顶目录（`StickyPanel` + `ModernPanel`，窄屏折成横滑章节条）、01–10 章定义行（章号 / 章名 / 计数 + 两栏 `<dl>` 条目）、手册完与 A4 两栏打印；打印时隐藏页头 / 目录 / 自测 / 相关主题并覆盖黑灰打印 token。页面专属类，别的页面不借用 |
 | `.md-dist-bars`（+ `md-dist-labels` / `md-dist-values` / `md-dist-value` / `md-dist-mean`） | 分布柱图（`kit_modern::ModernDistBars`）：纵向迷你柱（高度百分比、`--md-bar-*` 渐变 + 绿顶沿，与首页 `.md-metric-card-bars` 同源但静态读数）+ 柱下 `.md-label` 标签行；`DistBar.value_text` 可选柱顶读数行（等宽数字，与柱同列宽；有读数时标签行带 `data-aligned`，按列宽居中、与读数 / 柱体三行同列同间隙 `--md-dist-gap`，否则两端对齐），知识卡片的「队列 S 级分布」用它；题库浏览「题型分布」用；`mean` 可画一条均值虚线（学习统计的近 7 日柱）；两图的外层容器 `.md-chart-pair` 是 ≥720 并排、窄屏单列的双栏栅格 |
 | `.md-qsl-grid` / `md-qsl-card` / `md-qsl-mark` / `md-qsl-call` / `md-qsl-meta` | QSL 读数卡（`kit_modern::ModernQslCard`，设计板 `F.qsl`）：拱形标记 + 呼号 / 成就代号 + 日期 · 说明；已达成只换金色描边、未达成保持中性；学习统计的成就墙与通联日志的奖状墙共用 |
 | `.md-drill-*`（+ `md-drill-body` / `-head` / `-score` / `-prompt` / `-options` / `-option` / `-verdict` / `-feedback` / `-foot`） | **紧凑练习面板**（`kit_modern::ModernDrillPanel` / `ModernDrillPrompt` / `ModernDrillOption`，设计板 `.s9-qcode-drill`）：面板头一行「DRILL · 题型」标签 + 右侧分数，题面屏用 `--md-screen-bg` 内凹；选项复用 `.md-quiz-opt` 的判分三态（`data-state` idle / right / wrong），答对项行尾补「✓ 正确」文字。右栏里的短练习用它，不要另写一套「题面 + 选项 + 反馈」 |

@@ -61,6 +61,7 @@
      kit/25-task-row.css      任务检查行（通用）
      kit/26-study-calendar.css 备考日历（备考计划 / 排班 / 今日任务 / 最近 14 天）
      kit/27-exam-schedule.css  考试日程（口径带 / 渠道行 / 核对单 / 站内入口 / 边界）
+     kit/28-cheat-sheet.css     考点速查手册（封面 / 目录 / 章节定义行 / 手册完 / A4 打印）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -93,3 +94,4 @@
 @import "./kit/25-task-row.css";
 @import "./kit/26-study-calendar.css";
 @import "./kit/27-exam-schedule.css";
+@import "./kit/28-cheat-sheet.css";

@@ -28,16 +28,30 @@ pub fn ModernPanel(
   /// 页内锚点（求解条的跳转 Chip 用它定位）。
   #[prop(optional, into)]
   id: Option<String>,
+  /// 标题元素的 id（`<nav aria-labelledby="…">` 这类跨元素引用用）。
+  #[prop(optional, into)]
+  title_id: Option<String>,
+  /// 标题是否进文档大纲。默认 `true`（`<h3>`）；面板标题在章 `h2` **之前**时传
+  /// `false`，改成同款样式的 `<p>`，避免目录 `h3` 早于章名 `h2` 的跳级。
+  #[prop(optional, default = true)]
+  title_heading: bool,
   /// 正文贴边（列表 / 表格自己带内距）：只去掉 `.md-panel-body` 的 14px 内距。
   #[prop(optional)]
   flush: bool,
   #[prop(optional, into)] class: String,
   children: Children,
 ) -> impl IntoView {
+  let title_node = if title_heading {
+    view! { <h3 id=title_id.clone() class="md-panel-head-title">{move || title.get()}</h3> }
+      .into_any()
+  } else {
+    view! { <p id=title_id class="md-panel-head-title">{move || title.get()}</p> }.into_any()
+  };
+
   view! {
     <section id=id class=cn(&["md-panel md-panel-flush", &class])>
       <div class="md-panel-head">
-        <h3 class="md-panel-head-title">{move || title.get()}</h3>
+        {title_node}
         {meta
           .map(|m| {
             view! { <span class="md-label md-panel-head-meta">{move || m.get()}</span> }

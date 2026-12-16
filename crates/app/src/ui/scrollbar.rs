@@ -325,9 +325,9 @@ pub fn ScrollBar() -> impl IntoView {
   // 皮肤只差外观，类名分派放在属性闭包里（两套 CSS 各写一份，不共用 token）。
   let shell_class = move || {
     if crate::kit::is_modern() {
-      "md-scrollbar"
+      "md-scrollbar print-hide"
     } else {
-      "pxl-scrollbar"
+      "pxl-scrollbar print-hide"
     }
   };
   let thumb_class = move || {

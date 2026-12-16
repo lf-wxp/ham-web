@@ -101,7 +101,7 @@ pub fn ModernScrollTop() -> impl IntoView {
 
   view! {
     <Portal>
-      <div class="md-scroll-top" data-visible=move || visible.get().then_some("true")>
+      <div class="md-scroll-top print-hide" data-visible=move || visible.get().then_some("true")>
         <Button
           variant=Variant::Ghost
           on_click=Callback::new(move |_| to_top())

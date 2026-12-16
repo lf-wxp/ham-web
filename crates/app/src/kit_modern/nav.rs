@@ -75,9 +75,9 @@ pub fn ModernNav() -> impl IntoView {
 
   view! {
     // 阅读进度条：scroll-driven animation，纯 CSS（不支持的浏览器只是不显示）。
-    <div class="md-scroll-progress" aria-hidden="true"></div>
+    <div class="md-scroll-progress print-hide" aria-hidden="true"></div>
     // `data-nav`：自绘窗口滚动条从这里下沿开始（`ui/scrollbar.rs`），与像素风顶栏同一契约。
-    <nav class="md-nav" data-nav aria-label=move || t("shell.main-navigation")>
+    <nav class="md-nav print-hide" data-nav aria-label=move || t("shell.main-navigation")>
       <div class="md-nav-inner">
         // `aria-label`：窄屏（<360）会把品牌**文字**收掉、只留站标，而站标本身是 `aria-hidden` 的
         // 装饰图标 —— 没有这一条，链接就成了无名链接。标签与文字同源，切语言跟着变。

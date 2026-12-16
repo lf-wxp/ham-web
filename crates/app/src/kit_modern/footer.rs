@@ -9,7 +9,7 @@ use super::BrandMark;
 #[component]
 pub fn ModernFooter() -> impl IntoView {
   view! {
-    <footer class="md-root md-footer">
+    <footer class="md-root md-footer print-hide">
       // 版心与左右内边距取 `.md-shell`（= `--md-page-max` / `--md-page-pad`）：
       // 页脚自己写一个 1200 + px-5 的话，左右边缘会比正文各缩一截。
       <div class="md-shell">

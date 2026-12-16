@@ -157,7 +157,7 @@
   "exam.retry-manually": "手动重试",
   "exam.question-selection-shortcuts-and": "抽题方式、快捷键与考试说明",
   "exam.same": "持平",
-  "exam.high-frequency-exam-points": "按 10 大分类整理的高频考点，考前可打印速查。",
+  "exam.high-frequency-exam-points": "按分类整理的高频考点，考前可打印速查。",
   "exam.draw-questions-by-topic": "按分类占比抽题（贴近真实大纲分布，减少随机波动）",
   "exam.weighted-by-topic-accuracy": "按分类正确率与错题加权抽题，不计入备考状态",
   "exam.reviews-follow-a-forgetting": "按遗忘规律安排复习：记得的卡隔得越来越久，忘了的卡很快再出现。",
@@ -603,5 +603,14 @@
   "exam.review-no-category": "无分类码",
   "exam.review-page-range": "第 {}–{} / 共 {} 题",
   "exam.review-pager-top": "逐题判读分页（顶部）",
-  "exam.review-pager-bottom": "逐题判读分页（底部）"
+  "exam.review-pager-bottom": "逐题判读分页（底部）",
+  "exam.cheat-sheet-kicker": "REFERENCE / CHEAT SHEET",
+  "exam.cheat-sheet-toc": "目录 / CONTENTS",
+  "exam.cheat-sheet-manual": "手册信息 / MANUAL",
+  "exam.cheat-sheet-manual-note": "静态数据 · 不写入浏览器",
+  "exam.cheat-sheet-chapters": "{} 章",
+  "exam.cheat-sheet-print-note": "A4 · 整册打印",
+  "exam.cheat-sheet-end": "手册完",
+  "exam.cheat-sheet-empty": "本版手册暂无可整理的考点",
+  "exam.cheat-sheet-empty-hint": "分类体系补齐考点后，这里会自动出现。"
 }
