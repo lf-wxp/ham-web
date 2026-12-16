@@ -1,14 +1,22 @@
 //! 备考计划：设定考试日期与类别，按剩余题量、待复习错题与临考阶段给出今日任务。
 
-mod task_row;
-use task_row::task_row;
 mod history_bars;
+mod history_meta;
+mod phase_headline;
+mod task_copy;
+mod task_row;
+mod unseen;
+
 use history_bars::history_bars;
+pub(crate) use history_meta::bar_tooltip;
+pub(crate) use phase_headline::phase_headline;
+pub(crate) use task_copy::{ReviewDetail, task_copy};
+use task_row::task_row;
+pub(crate) use unseen::{UnseenState, watch_unseen};
 
 use ham_web_core::Bank;
-use ham_web_core::study_plan::{DailyGoal, Phase, StudyPlan, daily_goal};
+use ham_web_core::study_plan::{DailyGoal, StudyPlan, daily_goal_with, today_tasks};
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
@@ -17,7 +25,7 @@ use crate::ui::{
   card_title_class,
 };
 use crate::util::{local_today, now_ms};
-use crate::{data, exam_history, study};
+use crate::{exam_history, study};
 
 #[component]
 pub fn StudyPlanCard(
@@ -29,20 +37,8 @@ pub fn StudyPlanCard(
   let plan = RwSignal::new(study::load_plan());
   let today = local_today();
   let bank = Memo::new(move |_| plan.with(|p| stats.with_value(|s| p.effective_bank(s))));
-  let unseen = RwSignal::new(None::<usize>);
-  Effect::new(move |_| {
-    let b = bank.get();
-    spawn_local(async move {
-      if let Ok(qs) = data::load_bank(None, b, false).await {
-        let covered = stats.with_value(|s| {
-          s.bank(b).map_or(0, |bs| {
-            bs.covered_keys(&crate::data::bank_question_keys(&qs))
-          })
-        });
-        unseen.try_set(Some(qs.len().saturating_sub(covered)));
-      }
-    });
-  });
+  let unseen = RwSignal::new(UnseenState::Pending);
+  watch_unseen(bank, stats, unseen);
 
   let update = move |f: &dyn Fn(&mut StudyPlan)| {
     plan.update(|p| f(p));
@@ -52,92 +48,52 @@ pub fn StudyPlanCard(
   let today_for_goal = today.clone();
   let goal = Memo::new(move |_| {
     let days = plan.with(|p| p.days_left(&today_for_goal))?;
-    let b = bank.get();
-    let now = now_ms();
-    let due = study::load_book().due_in_bank(b, now);
+    let unseen_n = match unseen.get() {
+      UnseenState::Ready(n) => Some(n),
+      _ => None,
+    };
+    let due = if days >= 0 && (days == 0 || unseen_n.is_some()) {
+      let b = bank.get();
+      study::load_book().due_in_bank(b, now_ms())
+    } else {
+      0
+    };
     let new_today = study::load_daily().on(&today_for_goal).new as usize;
-    Some(daily_goal(days, unseen.get()?, new_today, due))
+    daily_goal_with(days, unseen_n, new_today, due)
   });
 
   let today_for_tasks = today.clone();
   let tasks = move || {
     let g: DailyGoal = goal.get()?;
+    let unseen_n = match unseen.get() {
+      UnseenState::Ready(n) => n,
+      _ => 0,
+    };
     let b = bank.get();
     let today = &today_for_tasks;
     let log = study::load_daily().on(today);
-    let headline = match g.phase {
-      Phase::Over => t("common.the-exam-date-has"),
-      Phase::ExamDay => t("common.exam-today-good-luck"),
-      Phase::Sprint => tp(
-        "common.days-until-the-class-sprint",
-        g.days_left,
-        &[&b.to_string(), &g.days_left.to_string()],
-      ),
-      Phase::Learn => tp(
-        "common.days-until-the-class",
-        g.days_left,
-        &[&b.to_string(), &g.days_left.to_string()],
-      ),
-    };
+    let headline = phase_headline(&g, b);
     let exam_today = exam_history::taken_on(&exam_history::load(), b, today);
-    let rows = view! {
-      <ul class="divide-y">
-        {(g.new_target > 0).then(|| {
-          let done_new = log.new as usize;
-          task_row(
-            done_new >= g.new_target,
-            tp(
-              "common.do-new-questions",
-              g.new_target as u32,
-              &[
-                &done_new.min(g.new_target).to_string(),
-                &g.new_target.to_string(),
-              ],
-            ),
-            tp(
-              "common.questions-left-unseen-in",
-              unseen.get().unwrap_or(0),
-              &[&b.to_string(), &unseen.get().unwrap_or(0).to_string()],
-            ),
-            format!("/practice?bank={b}&unseen=1"),
-            t("common.go"),
-          )
-        })}
-        {(g.phase != Phase::Over).then(|| task_row(
-          g.review == 0,
-          if g.review == 0 { t("common.all-mistakes-reviewed") } else { tp("common.review-mistakes", g.review, &[&g.review.to_string()]) },
-          t("common.review-mistakes-due-by"),
-          format!("/mistakes?review=1&bank={b}"),
-          t("common.review"),
-        ))}
-        {g.mock_exam.then(|| task_row(
-          exam_today,
-          tf("common.one-class-mock-exam", &[&b.to_string()]),
-          t("common.one-mock-exam-a"),
-          format!("/exam?bank={b}"),
-          t("common.take-one"),
-        ))}
-        {(g.phase != Phase::Over).then(|| task_row(
-          false,
-          t("common.must-know-exam-points"),
-          t("common.rules-formulas-and-high"),
-          "/cheat-sheet".to_owned(),
-          t("common.remove-background"),
-        ))}
-      </ul>
-    };
+    let rows = today_tasks(&g, b, log.new as usize, unseen_n, exam_today)
+      .into_iter()
+      .map(|task| {
+        let copy = task_copy(task, ReviewDetail::Shared);
+        task_row(copy.done, copy.title, copy.detail, copy.href, copy.action)
+      })
+      .collect_view();
     Some(view! {
       <div class="space-y-1">
         <div class="text-sm">{headline}</div>
         <div class="text-xs text-muted-foreground">{tp("common.answered-questions-today-of", log.answered, &[&log.answered.to_string(), &log.new.to_string()])}</div>
-        {rows}
+        <ul class="divide-y">{rows}</ul>
       </div>
     })
   };
 
-  let has_plan = move || plan.with(|p| !p.target_date.is_empty());
-  // 组件体里的一次性判断：只决定「只读且没有计划时不渲染」，不订阅。
-  if !editable && plan.with_untracked(|p| p.target_date.is_empty()) {
+  let today_for_plan = today.clone();
+  let has_plan = move || plan.with(|p| p.days_left(&today_for_plan).is_some());
+  // 组件体里的一次性判断：只决定「只读且没有有效计划时不渲染」，不订阅。
+  if !editable && plan.with_untracked(|p| p.days_left(&today).is_none()) {
     return ().into_any();
   }
 
@@ -204,9 +160,18 @@ pub fn StudyPlanCard(
         }
         .into_any();
       }
-      match tasks() {
-        Some(v) => v.into_any(),
-        None => view! { <p class="text-sm text-muted-foreground">{move || t("exam.loading-questions-u-2026")}</p> }.into_any(),
+      if let Some(v) = tasks() {
+        return v.into_any();
+      }
+      match unseen.get() {
+        UnseenState::Failed => view! {
+          <p class="text-sm text-muted-foreground">{move || t("learning.bank-load-failed")}</p>
+        }
+        .into_any(),
+        UnseenState::Pending | UnseenState::Ready(_) => view! {
+          <p class="text-sm text-muted-foreground">{move || t("exam.loading-questions-u-2026")}</p>
+        }
+        .into_any(),
       }
     }}
     {editable.then(|| history_bars(&today))}

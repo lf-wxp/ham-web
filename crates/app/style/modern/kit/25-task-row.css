@@ -1,0 +1,86 @@
+/* ============================================================
+   任务检查行（`kit_modern::ModernTaskRow` · 通用）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/style/page-specific.css` 的
+   「备考日历 / STUDY ROSTER」段 `.s9-cal-task` 一族，抽成可复用的
+   「完成方框 + 标题 / 说明 + 右侧跳转链接」行。
+
+   复用场景：备考日历的今日任务，以及后续任何带完成态的待办清单
+   （首页 / 进度页的现代风计划任务等）。行高 56px，行间 1px 分隔线；
+   完成态 = 方框打勾（成功绿）+ 标题删除线 + 隐藏动作按钮，读屏由
+   调用点组件的 `sr-only`「已完成」承担。
+   ============================================================ */
+
+@layer components {
+  .md-task-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-task-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    min-height: 56px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-task-row:first-child {
+    border-top: 0;
+  }
+
+  .md-task-check {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-green);
+  }
+
+  .md-task-row[data-done="1"] .md-task-check {
+    border-color: var(--md-green);
+  }
+
+  .md-task-check-ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-task-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .md-task-title {
+    font-size: 14px;
+  }
+
+  .md-task-detail {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-task-row[data-done="1"] .md-task-title {
+    color: var(--md-fg-muted);
+    text-decoration: line-through;
+  }
+
+  .md-task-row > .md-btn {
+    justify-self: end;
+  }
+
+  @media print {
+    .md-task-row > .md-btn {
+      display: none;
+    }
+  }
+}

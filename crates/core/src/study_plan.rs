@@ -147,6 +147,14 @@ impl DailyLog {
   }
 }
 
+/// 最近 N 天作答总量与单日峰值（首页计划卡与现代备考日历柱图共用）。
+#[must_use]
+pub fn answered_totals(days: &[(String, DayTally)]) -> (u32, u32) {
+  let total = days.iter().map(|(_, t)| t.answered).sum();
+  let peak = days.iter().map(|(_, t)| t.answered).max().unwrap_or(0);
+  (total, peak)
+}
+
 /// 「信号瀑布」的强度档位上限。
 pub const INTENSITY_MAX: u8 = 5;
 
@@ -222,6 +230,38 @@ pub enum Phase {
   Over,
 }
 
+/// 排班表中某一天的考试窗口状态（像素风 / 现代风共用，避免两个皮肤各算一套）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DayWindow {
+  /// 相对考试日的天数：考试当天 0，已过为负，未设 / 非法为 `None`。
+  pub days_left: Option<i64>,
+  pub is_exam: bool,
+  pub is_over: bool,
+  pub is_mock: bool,
+}
+
+impl DayWindow {
+  /// 计算 `day_n` 相对考试日（`target_n`，未设 / 非法为 `None`）的窗口状态。
+  #[must_use]
+  pub fn at(target_n: Option<i64>, day_n: i64) -> Self {
+    let days_left = target_n.map(|t| t - day_n);
+    Self {
+      days_left,
+      is_exam: days_left == Some(0),
+      is_over: days_left.is_some_and(|d| d < 0),
+      is_mock: days_left.is_some_and(|d| d > 0 && d <= MOCK_EXAM_DAYS),
+    }
+  }
+}
+
+/// 从 `today_n` 起 `days` 天里落在模拟考建议窗口（`0 < days_left <= MOCK_EXAM_DAYS`）的天数。
+#[must_use]
+pub fn mock_exam_days(target_n: Option<i64>, today_n: i64, days: usize) -> usize {
+  (0..days)
+    .filter(|i| DayWindow::at(target_n, today_n + *i as i64).is_mock)
+    .count()
+}
+
 /// 今日目标。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DailyGoal {
@@ -241,6 +281,39 @@ fn sprint_days(days_left: i64) -> i64 {
     d if d >= 14 => 3,
     d if d >= 5 => 1,
     _ => 0,
+  }
+}
+
+/// 备考阶段。`unseen` 为 `None` 表示题库尚未加载：已过 / 考试当天不依赖未见题数，
+/// 其余情况按已知信息回退（不会让阶段标签整块消失）。
+#[must_use]
+pub fn phase_for(days_left: i64, unseen: Option<usize>) -> Phase {
+  if days_left < 0 {
+    return Phase::Over;
+  }
+  if days_left == 0 {
+    return Phase::ExamDay;
+  }
+  if unseen == Some(0) || days_left <= sprint_days(days_left) {
+    Phase::Sprint
+  } else {
+    Phase::Learn
+  }
+}
+
+/// 题库 `unseen` 尚未加载时的今日目标：已过 / 考试当天仍可给出结论，其余返回 `None`。
+#[must_use]
+pub fn daily_goal_with(
+  days_left: i64,
+  unseen: Option<usize>,
+  new_today: usize,
+  due: usize,
+) -> Option<DailyGoal> {
+  match (days_left, unseen) {
+    (d, _) if d < 0 => Some(daily_goal(d, 0, new_today, due)),
+    (0, _) => Some(daily_goal(0, 0, new_today, due)),
+    (d, Some(u)) => Some(daily_goal(d, u, new_today, due)),
+    _ => None,
   }
 }
 
@@ -287,6 +360,93 @@ pub fn daily_goal(days_left: i64, unseen: usize, new_today: usize, due: usize) -
     review: due,
     mock_exam: days_left <= MOCK_EXAM_DAYS || unseen == 0,
   }
+}
+
+/// 今日任务的种类（顺序与展示由 [`today_tasks`] 决定）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TodayTaskKind {
+  /// 做新题：`done` / `target` 进度，附带还剩多少未见。
+  NewQuestions {
+    done: usize,
+    target: usize,
+    unseen: usize,
+  },
+  /// 复习到期错题；`count == 0` 表示已复习完。
+  ReviewMistakes { count: usize },
+  /// 一套模拟考试；`taken_today` 为真时算完成。
+  MockExam { taken_today: bool },
+  /// 必背考点速查（永远未完成，只是入口）。
+  CheatSheet,
+}
+
+/// 一条今日任务的纯数据（文案由 UI 层按皮肤选词条）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TodayTask {
+  pub kind: TodayTaskKind,
+  pub bank: Bank,
+  pub done: bool,
+}
+
+impl TodayTask {
+  /// 任务跳转链接（与首页计划卡 / 备考日历共用）。
+  #[must_use]
+  pub fn href(self) -> String {
+    match self.kind {
+      TodayTaskKind::NewQuestions { .. } => format!("/practice?bank={}&unseen=1", self.bank),
+      TodayTaskKind::ReviewMistakes { .. } => format!("/mistakes?review=1&bank={}", self.bank),
+      TodayTaskKind::MockExam { .. } => format!("/exam?bank={}", self.bank),
+      TodayTaskKind::CheatSheet => "/cheat-sheet".to_owned(),
+    }
+  }
+}
+
+/// 按今日目标构造任务列表（首页计划卡与备考日历共用；不复制第二套条件）。
+///
+/// 顺序：新题（有目标时）→ 复习（未过期）→ 模拟考（建议时）→ 必背（未过期）。
+#[must_use]
+pub fn today_tasks(
+  goal: &DailyGoal,
+  bank: Bank,
+  new_today: usize,
+  unseen: usize,
+  exam_today: bool,
+) -> Vec<TodayTask> {
+  let mut out = Vec::with_capacity(4);
+  if goal.new_target > 0 {
+    out.push(TodayTask {
+      kind: TodayTaskKind::NewQuestions {
+        done: new_today.min(goal.new_target),
+        target: goal.new_target,
+        unseen,
+      },
+      bank,
+      done: new_today >= goal.new_target,
+    });
+  }
+  if goal.phase != Phase::Over {
+    out.push(TodayTask {
+      kind: TodayTaskKind::ReviewMistakes { count: goal.review },
+      bank,
+      done: goal.review == 0,
+    });
+  }
+  if goal.mock_exam {
+    out.push(TodayTask {
+      kind: TodayTaskKind::MockExam {
+        taken_today: exam_today,
+      },
+      bank,
+      done: exam_today,
+    });
+  }
+  if goal.phase != Phase::Over {
+    out.push(TodayTask {
+      kind: TodayTaskKind::CheatSheet,
+      bank,
+      done: false,
+    });
+  }
+  out
 }
 
 /// `YYYY-MM-DD` → 自 1970-01-01 起的天数。
@@ -421,6 +581,132 @@ mod tests {
     assert_eq!(daily_goal(1, 40, 0, 0).new_target, 40);
     assert_eq!(daily_goal(0, 40, 0, 3).phase, Phase::ExamDay);
     assert_eq!(daily_goal(-1, 40, 0, 3).phase, Phase::Over);
+  }
+
+  #[test]
+  fn today_tasks_follow_phase_and_flags() {
+    // 考前 6 天：有新题目标 + 模拟考建议，四条齐全。
+    let learn = daily_goal(6, 600, 3, 5);
+    assert!(learn.mock_exam);
+    let tasks = today_tasks(&learn, Bank::A, 3, 600, false);
+    assert_eq!(tasks.len(), 4);
+    assert!(matches!(
+      tasks[0].kind,
+      TodayTaskKind::NewQuestions {
+        done: 3,
+        target: t,
+        unseen: 600
+      } if t == learn.new_target
+    ));
+    assert!(!tasks[0].done);
+    assert_eq!(tasks[0].href(), "/practice?bank=A&unseen=1");
+    assert!(matches!(
+      tasks[1].kind,
+      TodayTaskKind::ReviewMistakes { count: 5 }
+    ));
+    assert!(!tasks[1].done);
+    assert!(matches!(
+      tasks[2].kind,
+      TodayTaskKind::MockExam { taken_today: false }
+    ));
+    assert!(matches!(tasks[3].kind, TodayTaskKind::CheatSheet));
+
+    let over = daily_goal(-1, 10, 0, 2);
+    assert!(today_tasks(&over, Bank::B, 0, 10, false).is_empty());
+
+    let exam = daily_goal(0, 10, 0, 2);
+    let exam_tasks = today_tasks(&exam, Bank::A, 0, 10, true);
+    // 考试当天：无新题、有复习、无模拟考建议、有必背。
+    assert_eq!(exam_tasks.len(), 2);
+    assert!(matches!(
+      exam_tasks[0].kind,
+      TodayTaskKind::ReviewMistakes { count: 2 }
+    ));
+    assert!(matches!(exam_tasks[1].kind, TodayTaskKind::CheatSheet));
+
+    let sprint = daily_goal(3, 0, 0, 0);
+    let sprint_tasks = today_tasks(&sprint, Bank::C, 0, 0, false);
+    // 题库刷完：无新题；复习已完（done）；有模拟考；有必背。
+    assert_eq!(sprint_tasks.len(), 3);
+    assert!(sprint_tasks[0].done);
+    assert!(matches!(
+      sprint_tasks[1].kind,
+      TodayTaskKind::MockExam { taken_today: false }
+    ));
+  }
+
+  #[test]
+  fn day_window_and_mock_days_match_plan() {
+    let today = day_number("2026-10-14").unwrap();
+    let target = day_number("2026-10-20").unwrap();
+    let window = DayWindow::at(Some(target), today);
+    assert_eq!(window.days_left, Some(6));
+    assert!(!window.is_exam && !window.is_over && window.is_mock);
+    let exam = DayWindow::at(Some(target), target);
+    assert_eq!(exam.days_left, Some(0));
+    assert!(exam.is_exam && !exam.is_mock && !exam.is_over);
+    let passed = DayWindow::at(Some(target), target + 1);
+    assert_eq!(passed.days_left, Some(-1));
+    assert!(passed.is_over && !passed.is_exam && !passed.is_mock);
+    let no_plan = DayWindow::at(None, today);
+    assert_eq!(no_plan.days_left, None);
+    assert!(!no_plan.is_exam && !no_plan.is_over && !no_plan.is_mock);
+    // 考试日 10-20、今天 10-14：10-14..10-19 共 6 天在模拟考窗口内；10-20 不标。
+    assert_eq!(mock_exam_days(Some(target), today, 14), 6);
+    assert_eq!(mock_exam_days(Some(target), target + 10, 14), 0);
+    assert_eq!(mock_exam_days(None, today, 14), 0);
+  }
+
+  #[test]
+  fn partial_goal_and_phase_do_not_wait_for_unseen() {
+    // 已过 / 考试当天不依赖 unseen。
+    let over = daily_goal_with(-2, None, 0, 5).expect("over 不需要 unseen");
+    assert_eq!(over.phase, Phase::Over);
+    assert_eq!(phase_for(-2, None), Phase::Over);
+    let exam = daily_goal_with(0, None, 0, 3).expect("考试当天不需要 unseen");
+    assert_eq!(exam.phase, Phase::ExamDay);
+    assert_eq!(exam.review, 3);
+    assert_eq!(phase_for(0, None), Phase::ExamDay);
+    // 未来计划仍等 unseen；未知时按已知天数回退到学习期，不消失。
+    assert!(daily_goal_with(30, None, 0, 0).is_none());
+    assert_eq!(phase_for(30, None), Phase::Learn);
+    assert_eq!(phase_for(3, None), Phase::Learn);
+    assert_eq!(phase_for(3, Some(0)), Phase::Sprint);
+    assert_eq!(phase_for(30, Some(100)), Phase::Learn);
+    assert_eq!(phase_for(30, Some(0)), Phase::Sprint);
+  }
+
+  #[test]
+  fn answered_totals_sums_and_peaks() {
+    let days = vec![
+      (
+        "2026-10-12".to_owned(),
+        DayTally {
+          answered: 3,
+          new: 1,
+          duration_ms: 0,
+        },
+      ),
+      (
+        "2026-10-13".to_owned(),
+        DayTally {
+          answered: 0,
+          new: 0,
+          duration_ms: 0,
+        },
+      ),
+      (
+        "2026-10-14".to_owned(),
+        DayTally {
+          answered: 7,
+          new: 2,
+          duration_ms: 0,
+        },
+      ),
+    ];
+    assert_eq!(answered_totals(&days), (10, 7));
+    let empty: Vec<(String, DayTally)> = Vec::new();
+    assert_eq!(answered_totals(&empty), (0, 0));
   }
 
   #[test]

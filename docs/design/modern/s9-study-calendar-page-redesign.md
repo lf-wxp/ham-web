@@ -1,8 +1,11 @@
 # S9 · 备考日历页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/study-calendar` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/study-calendar` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入
 > `docs/design/modern/s9/src/pages/pg_study_calendar.js` 页面级板与 `s9-cal-*` 页面专属样式（见 §9）。
-> **不修改** `crates/app/` 的真实页面、共享 `StudyPlanCard`、存储与统计口径；产品页仍未改。
+> 现代风产品页已按本文实现（`crates/app/src/pages/study_calendar/modern/` + `crates/app/style/modern/kit/26-study-calendar.css`，
+> 通用任务行走 `kit_modern::ModernTaskRow` / `kit/25-task-row.css`），共享 `StudyPlanCard` 的布局未改，但已抽出
+> `today_tasks` / `phase_headline` / `task_copy` / `watch_unseen` 辅助并补齐题库失败态（首页 / 进度页 / 像素风计划卡同步受益）；
+> 存储与统计口径未改；像素风保留旧布局。
 > **功能基线**：`crates/app/src/pages/study_calendar.rs` 与 `crates/app/src/components/study_plan_card/` 的现行全部功能——
 > 考试日期 / 报考类别 / 每日提醒、阶段与今日目标、四条今日任务、最近 14 天作答柱、未来 14 天复习日历
 > （考试日 / 倒计时 / 模拟考建议 / 已打卡 / 到期错题）、2 秒计划同步；逐项对照见 §4.0。
@@ -425,8 +428,8 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 | 动作 | 时长 / 方式 | 说明 |
 | --- | --- | --- |
 | 首帧错峰 | `--dur-stagger-1..5`，26 / 40 / 70 / 110 / 140ms | HEAD → A → C → B → D（视觉左→右）；只做一次 |
-| 待复习条 | 420ms `scaleX(0 → 1)`，`transform-origin: left` | 只改合成层；不逐帧改 `width` |
-| 历史柱 | 420ms `scaleY(0 → 1)`，`transform-origin: bottom` | 同上 |
+| 待复习条 | 320ms `scaleX(0 → 1)`，`transform-origin: left`（产品复用 `--md-dur-slow`；原型 `--dur-enter-2` 为 520ms） | 只改合成层；不逐帧改 `width` |
+| 历史柱 | 320ms `scaleY(0 → 1)`，`transform-origin: bottom`（同一 token） | 同上 |
 | 悬停 / 按下 | 120ms | 只对输入、类别 Chip、任务按钮；行不位移 |
 | 主题切换 | 180ms 颜色过渡 | 不含 `transform` / `opacity` |
 | 循环动画 | 无 | 本页没有波形 / 呼吸 / 闪烁 |
@@ -488,6 +491,7 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
   - 已过：读数位「已过」+ 日期 + 「可设定下一次考试」；不显示负数。
   - 考试当天：`0` + `天` + `[考试日]`；B 的标题句换成「今天考试，祝顺利通过！…」。
   - 阶段：`学习期`（`Phase::Learn`）/ `冲刺期`（`Phase::Sprint`）/ `考试日` / `已过`；判定完全沿用 `daily_goal`，页面不重写阈值。
+    题库 `unseen` 尚未加载 / 加载失败时阶段仍可见：已过 / 考试当天由天数判定，其余先回退到 `phase_for(days, None)`（学习期）。
 - **数据**：`learning-plan`；`plan.days_left(today)`；`daily_goal(...).phase`；`effective_bank(stats)`。
 - **无障碍**：三个 `Field` 的 `for` 与控件 `id` 配对（`plan-date` / `plan-reminder` 沿用）；类别组有 `aria-label="报考类别"`；
   读数不是表单，不设 Tab 停靠；改日期 / 类别 / 时间后由控件自身播报，不加 `aria-live`。
@@ -530,7 +534,8 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
   - 考试日：`--wash` + 2px `--accent` 左轨 + `[考试日]`；不再显示「距考试 0 天」，也不显示「建议模拟考」（现有口径）。
   - 模拟考窗口：`0 < days_left <= 7` 的行加 2px `--blue` 左轨 +「建议模拟考」标签；窗口天数在汇总里给一次。
   - 考后：`已过`，日期 / 数字 / 标签全 `--muted`；待复习仍按到期显示（复习不会因为考试结束而消失），0 时写 `—`。
-  - 考试在窗口外：没有考试日行；汇总行下方补一句 `考试日 <当前语言的日期> · 不在窗口内`（12px `--muted`）。
+    汇总保留总量 / 峰值，不再显示「0 天建议模拟考」，也不追加「不在窗口内」提示（已过不是窗口外）。
+  - 考试在未来窗口外：没有考试日行；汇总行下方补一句 `考试日 <当前语言的日期> · 不在窗口内`（12px `--muted`）。
   - 全部为 0：14 行照常（保持布局与 e2e 的 14 行契约），数字写 `—`，汇总写「14 天内没有到期错题」。
   - 未设日期：没有考试 / 模拟考标记；汇总只给待复习总量；面板 meta 改写「未设定考试日 · 仅显示待复习」。
 - **数据**：`due_timeline(now_ms(), 14)`（全部题库）；`plan.days_left(today)`；`daily.on(day).answered > 0`；
@@ -555,10 +560,10 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 | 考试日期非法 | 「日期无效」+ 提示 | 同未设日期的空态 | 无考试标记 | 正常 |
 | 题库加载中 | 正常 | 「加载题库中...」 | 正常（不依赖题库） | 正常 |
 | 考试当天 | 0 天 + 考试日 | 考试日标题句 + 复习/必背（无新题 / 模拟考） | 考试日行高亮 | 正常 |
-| 考试已过 | 已过 + 日期 | 已过标题句 + 今日作答 | 考后行 `--muted` | 正常 |
+| 考试已过 | 已过 + 日期 + 可设定下一次考试 | 已过标题句 + 今日作答（不等待题库） | 考后行 `--muted`；不显示「不在窗口内」与「0 天建议模拟考」 | 正常 |
 | 14 天待复习全 0 | 正常 | 正常 | 14 行 `—` + 「14 天内没有到期错题」 | 正常 |
 | 最近 14 天全 0 | 正常 | 正常 | 正常 | `NO SIGNAL` + 说明 |
-| 考试在 14 天窗外 | 正常 | 正常 | 汇总下补「考试日 … · 不在窗口内」 | 正常 |
+| 考试在未来 14 天窗外 | 正常 | 正常 | 汇总下补「考试日 … · 不在窗口内」 | 正常 |
 
 - 空态都是静态，不是错误；不挂 `role="alert"`，不做重试。
 - 未设日期时 C 仍显示 14 行：这是页面唯一有数据的部分，不能整块消失。
@@ -571,9 +576,9 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 | 考试日与今天同日 | A `0 天` + 考试日；C 考试日行优先于「今天」样式 | 两个状态叠加时考试日优先 |
 | 考后 14 天都在窗口内 | 考后行 `--muted`；待复习照常 | 不把考后行删掉（仍可能有到期错题） |
 | `answered < new`（异常存储） | B 的新题进度按 `min(done, target)` 显示；D 的柱按 `answered` | 不显示负数 / 超 100% |
-| 题库 JSON 加载失败 | B 停在「加载题库中...」或现有兜底 | 不伪造 `unseen` |
+| 题库 JSON 加载失败 | A 仍显示阶段；B 普通计划显示「备考题库加载失败」；已过 / 考试当天仍显示各自状态 | 不伪造 `unseen`，不把已过 / 考试当天挡在加载态 |
 | 题库刷完（`unseen = 0`）且距考试 > 7 天 | B 出现模拟考任务；C 不加「建议模拟考」标签 | `daily_goal` 的条件是 `days_left <= 7` 或 `unseen == 0`；日历标签只看 `0 < days_left <= 7`。这是现有口径，不为对齐而伪造标签 |
-| 考试日不在 14 天窗口 | C 无考试行；汇总下补「考试日 … · 不在窗口内」 | 由 `days_left` 与窗口范围比较得出，不猜日期 |
+| 考试日不在 14 天窗口 | 仅未来考试：C 无考试行；汇总下补「考试日 … · 不在窗口内」；已过不补此句 | 由 `days_left` 与窗口范围比较得出，不猜日期 |
 | 计划题库无法解析 | 按 `effective_bank` 兜底 | 与首页 / 进度页一致 |
 | 日期跨年（12 月 31 日 → 1 月 1 日） | C 行仍显示完整本地化日期 | 不缩写成 MM-DD，避免歧义 |
 | 系统时区变化 / 跨零点 | 页面不自动换日；重新进入刷新 | 现有行为；本页不加第二个定时器 |
@@ -747,31 +752,29 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
   同屏必须有「示意样本 · 非业务读数」。
 - **已落板**：`docs/design/modern/s9/src/pages/pg_study_calendar.js` + `page-specific.css`；查看方式见 §9.2。
 
-### 7.2 产品侧（若落地，现代风）
+### 7.2 产品侧（已落地，现代风）
 
 | 设计元素 | 产品侧对应 | 约束 |
 | --- | --- | --- |
-| 页头 / 版心 | `PageHeader` / `PageContainer` | 宽度只由版心决定；页面不写 `max-w-*` |
-| 计划条 | 现有卡片外壳（`SectionCard` / `kit::card_class`）+ `ui::Field` + `ui::DatePicker` / `ui::TimePicker` / `ui::ChipGroup` | 字段与 `study::save_plan` 原样；不复制第二套保存逻辑 |
-| 阶段 / 倒计时 | 现有 `daily_goal` + `t()` | 不重写阈值；新增阶段词条（§7.3） |
-| 今日任务 | 现有 `task_row`（`study_plan_card/task_row.rs`） | 建议把 `task_row` 从共享卡里抽出为 `pub(crate)`，首页 / 进度页与本页共用；不复制第二套行构造 |
-| 未来 14 天 | 页面专属行（`<ul>` / `<li>`）+ 6px 条 | 保持 14 行与唯一 `ul`；条用页面专属数据图（`--md-blue` / `--md-border`），不套 `ui::BarMeter`（它没有蓝色语气，语义是完成度 / 占比） |
-| 最近 14 天 | 现有 `history_bars` 逻辑（页内重排）或抽为共用 | tooltip 与总量文案不变 |
-| 空态 | 现有词条 + 本页新词条 | 未设日期句去掉「并显示在首页」 |
-| 页面签名 | `PageSignature::Board` | 不加签名 / 不加 `interaction.css` 分支 |
+| 页头 / 版心 | `ModernPageHead` + `md-page`（与其它 S9 落地页一致；像素风仍用 `PageHeader` / `PageContainer`） | 宽度只由版心 / `--page-max` 决定；页面不写 `max-w-*` |
+| 计划条 | `PlanPanel`：`ModernPanel` + `ui::Field` + `ui::DatePicker` / `ui::TimePicker` / `ui::ChipGroup` | 字段与 `study::save_plan` 原样；不复制第二套保存逻辑 |
+| 阶段 / 倒计时 | `daily_goal` / `daily_goal_with` / `phase_for` + `phase_headline` / 阶段词条（§7.3） | 不重写阈值；`unseen` 未就绪时已过 / 考试当天仍可判定 |
+| 今日任务 | `today_tasks`（`ham-web-core`）+ `task_copy` / `watch_unseen`（`study_plan_card`）+ `ModernTaskRow` | 与首页 / 进度页计划卡共用构造与未见题加载；本页只换行组件与复习详情词条 |
+| 未来 14 天 | `RosterPanel` / `RosterRow` + `DayWindow` / `mock_exam_days`（core）+ 6px 条 | 保持 14 行与唯一 `ul`；像素风共用窗口状态推导；条用页面专属数据图（`--md-blue` / `--md-border`），不套 `ui::BarMeter` |
+| 最近 14 天 | `HistoryPanel` + `answered_totals` / `bar_tooltip`（与 `history_bars` 共用） | 柱高与 tooltip 口径只有一份；本页只换布局与 `history-*` 词条 |
+| 空态 | 本页词条 + 题库失败 `learning.bank-load-failed` | 未设日期句去掉「并显示在首页」 |
+| 页面签名 | `PageSignature::Board` | 不加签名 / 不加 `interaction.css` 分支；首帧错峰走 Board 既有动作族 |
 | 数据读取 | `study::load_plan/load_daily/load_book`、`exam_history::load`、`data::load_bank` | 只读；`load_book` 不克隆整本；14 行不逐行挂信号 |
 | 文案 | `t()` / `tf()` / `tp()` | 新增词条 zh / en / es 三份；落地后 `cargo make i18n-pack` |
-| 测试 | `calendars.spec.ts` 保持；横向排版跑 `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` | 现代风 + 像素风各一档 |
+| 测试 | `calendars.spec.ts`（像素）+ `study_calendar_modern.spec.ts`；横向排版跑 `mobile_overflow` / `i18n_layout` | 现代风 + 像素风各一档 |
 
-- 共享 `StudyPlanCard` 的现状：`editable=true` 只在本页使用，首页 / 进度页用非 editable 变体。落地时**不要直接改它的版式**，
-  否则首页与进度页会一起变；推荐把「设置行 / 今日任务行 / 历史柱」拆成页面可组合的三段，本页重排，两个旧入口保持原排列。
-- 面板标题里的英文 meta（`/ STUDY PLAN`、`/ 14-DAY ROSTER`、`/ LAST 14 DAYS`）只服务 S9 板；产品侧只取中文标题，
-  不把英文 kicker 塞进 `PageHeader` / 面板头。
-- 像素风是否同步由产品决策；本方案默认只改现代风（与其它 S9 重设计一致）。
+- 共享 `StudyPlanCard`：首页 / 进度页仍用像素外壳；`today_tasks` / `phase_headline` / `task_copy` / `watch_unseen` 已抽到 core / `study_plan_card` 辅助模块，本页与卡共用；非法日期统一按无计划处理（`days_left().is_some()`）。
+- 面板标题里的英文 meta（`/ STUDY PLAN` 等）只服务 S9 板；产品侧只取中文标题。
+- 像素风保留旧卡片布局；星期列已与现代风共用 `weekday_key`（`learning.sun` 等）。
 
 ### 7.3 新增 / 调整词条
 
-**新增**（`learning.*`，zh / en / es 三份；下表只列 zh）：
+**新增**（`learning.*`，zh / en / es 三份；下表只列 zh；与落地一致）：
 
 | key | zh | 用途 |
 | --- | --- | --- |
@@ -780,25 +783,30 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 | `countdown-label` | 距 {} 类考试 | A 读数标签 |
 | `plan-empty-title` | 未设定考试日期 | A 空态 |
 | `plan-empty-hint` | 设定日期后，这里显示倒计时与阶段 | A 空态 |
+| `plan-invalid-title` | 日期无效 | A 非法日期 |
+| `plan-over-hint` | 可设定下一次考试 | A 已过 |
 | `plan-reminder-hint` | 留空关闭提醒 | A 提醒 |
-| `roster-scope-all` | 全部题库 | C meta / D meta |
-| `roster-summary-total` | 14 天共 {} 道待复习 | C 汇总 |
+| `roster-summary-total` | 共 {} 道待复习 | C 汇总（板文曾写「14 天共…」，产品与板现文一致） |
 | `roster-summary-peak` | 峰值 {} 道 | C 汇总 |
 | `roster-summary-mock` | {} 天建议模拟考 | C 汇总 |
 | `roster-summary-none` | 14 天内没有到期错题 | C 汇总空态 |
-| `roster-exam-outside` | 考试日 {} · 不在窗口内 | C 考试在窗外（日期按当前语言格式化） |
+| `roster-exam-outside` | 考试日 {} · 不在窗口内 | C 考试在窗外 |
+| `roster-meta-no-plan` | 未设定考试日 · 仅显示待复习 | C 无计划 meta |
 | `roster-note` | 「待复习」为当天到期（含已逾期）的全部题库错题；「建议模拟考」出现在考试前 7 天内，题库刷完时今日任务另建议。 | C 脚注 |
 | `today-scope` | 今天已作答 {} 题（全部题库），其中新题 {} 题 | B 今日作答 |
 | `review-mistakes-class` | {} 类按间隔复习到期的错题 | B 复习行详情 |
 | `history-peak` | 峰值 {} 题 | D 汇总 |
 | `history-include-today` | 含今天 | C / D meta |
-| `plan-empty-body` | 设定考试日期后，会按还没做过的题量、待复习错题和临考阶段，每天安排新题、复习与模拟考试任务。 | B 空态（本页专用，去掉「并显示在首页」） |
+| `history-chart-label` | 最近 14 天（含今天）共 {} 题，峰值 {} 题 | D 图 `aria-label` |
+| `history-empty` | 最近 14 天还没有作答记录 | D 空态 |
+| `plan-empty-body` | 设定考试日期后，会按还没做过的题量、待复习错题和临考阶段，每天安排新题、复习与模拟考试任务。 | B 空态 |
+| `bank-load-failed` | 备考题库加载失败，请稍后重试。 | B / 计划卡：题库加载失败（不再假「加载中」） |
 
 **调整**：
 
 | 原 key | 现状 | 改为 |
 | --- | --- | --- |
-| `learning.mock-exam-suggested-appears` | 「建议模拟考」出现在考试前 7 天内；「待复习」为该天到期的错题数。 | 换成 `roster-note`（补「含已逾期 / 全部题库 / 题库刷完时今日任务另建议」） |
+| `learning.mock-exam-suggested-appears` | 「建议模拟考」出现在考试前 7 天内；「待复习」为该天到期的错题数。 | 现代风 C 脚注换成 `roster-note`；像素风日历脚注仍用本 key |
 
 **复用**（不改）：`learning.study-calendar`、`learning.the-next-14-days`、`learning.next-14-days-review`、`common.study-plan`、
 `common.exam-date`、`common.target-class`、`settings.daily-reminder-time`、`learning.days-to-exam`、`learning.mock-exam-suggested`、
@@ -806,9 +814,11 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 `common.days`、`common.do-new-questions`、`common.questions-left-unseen-in`、`common.review-mistakes`、`common.review-mistakes-due-by`、
 `common.one-class-mock-exam`、`common.one-mock-exam-a`、`common.must-know-exam-points`、`common.rules-formulas-and-high`、
 `common.answered-questions-today-of`、`common.all-mistakes-reviewed`、`common.go`、`common.review`、`common.take-one`、
-`common.remove-background`、`exam.loading-questions-u-2026`、`common.last-14-days`、`common.questions-total`、`common.questions-new`。
+`common.remove-background`、`exam.loading-questions-u-2026`、`common.last-14-days`、`common.questions-total`、`common.questions-new`、
+`common.done`、`rpg.dex-no-signal`、`progress.plan-col-task`、`radio.all-banks`（C / D 范围词「全部题库」）、
+`learning.sun` / `monday` / `tuesday` / `wednesday` / `thu` / `friday` / `saturday`。
 
-- 复数：`roster-summary-total` / `roster-summary-peak` / `roster-summary-mock` / `history-peak` / `today-scope` 在 en / es 需要复数变体，调用点用 `tp()`；`review-mistakes-class`（类别）与 `roster-exam-outside`（日期）不涉复数。
+- 复数：`roster-summary-total` / `roster-summary-peak` / `roster-summary-mock` / `history-peak` / `today-scope` / `history-chart-label` 在 en / es 需要复数变体，调用点用 `tp()`。
 - 落地后跑 `cargo make i18n-pack`；漏跑 en / es 会回退中文。
 
 ### 7.4 落地顺序
@@ -885,8 +895,8 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 - **覆盖与计数已同步**：`s9-console-page-coverage.md` 的 `/study-calendar` 行改为页面级板，页面级 186 + 骨架 0 + 12 = 198；
   `s9-console-design-spec.md`、`s9-console-design-structure.md`、`s9-console-kit-mapping.md`、
   `s9-console-data-readiness.md`、`s9-console-data-todo.md`、`s9-report-page-redesign.md` 与 `docs/README.md` 的计数同步更新。
-- **没有改产品页**：`crates/app/` 的 `/study-calendar` 页面、共享 `StudyPlanCard`、样式、词条与存储都未改；
-  产品侧落地仍按 §7.2。
+- **现代风产品页已落地**：`crates/app/src/pages/study_calendar/modern/` + `kit/25-task-row.css` / `26-study-calendar.css` +
+  `ModernTaskRow`；像素风保留旧布局。审核与修复追踪见 §10。
 - **自检**：`node --check`（板 / `core.js` / `constants.js`）通过；规范 §9 的源码扫描通过（17 CSS / 327 JS、159 个 `pg_*`、
   无裸 `z-index` / 裸毫秒 / `!important` / 原生 `<select>`）；页面级板在浏览器渲染出 14 行、`0 console error`。
   设计板的移动端预览受当前 IDE 窗口尺寸限制，360 / 390 / 480 三档需在正常浏览器窗口复核（§9.2）。
@@ -926,3 +936,57 @@ DOM 与移动端同序（§2.2、§2.7）。移动端先看 14 天，再是今�
 - 本页没有弹层、没有第二根吸顶栏、没有新写操作，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
 - 首页 / 进度页的备考计划卡、`/mistakes` 的按天复习、`/exam` 的模拟考流程都不在本页复制；本页只回答
   「还有几天、今天做什么、未来两周哪天重、过去两周做了多少」。
+
+---
+
+## 10. 现代风落地审核与修复追踪
+
+> 对象：2026-12-16 未提交变更（`pages/study_calendar/` 拆分、`ModernTaskRow`、`25/26-*.css`、i18n、e2e、perf 预算）。
+> 依据：refactory-review（未提交工作区）；`check-structure` 当时已绿。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | 中 | `modern/page.rs` / `today_panel.rs` ↔ `study_plan_card` | 今日任务条件、链接、完成判定与计划卡平行复制，违背 §1.4 / §7.2「不复制第二套算法」 | 抽出 `today_tasks`（core）+ `today_task_copy` / `today_phase_headline` / `watch_unseen`（`study_plan_card`）；两皮肤只换行组件 | 已修 |
+| P2-2 | 中 | `pixel.rs` `WEEKDAYS` | 像素风星期仍用中文字面作 `t()` key；en / es 回退中文 | 与现代风共用 `study_calendar::weekday_key` → `learning.sun` 等 | 已修 |
+| P2-3 | 中 | `modern/page.rs` / `StudyPlanCard` 的 `load_bank` | 仅处理 `Ok`；失败时 `unseen` 一直 `None`，今日任务假「加载中」 | `UnseenState::{Pending,Ready,Failed}`；失败文案 `learning.bank-load-failed`；切题库先回 `Pending` | 已修 |
+| P3-1 | 低 | 本文 §7.2 | 仍写 `PageHeader` / `PageContainer` / 建议抽 `task_row`，与落地不符 | 回写为 `ModernPageHead` + 共用 `today_tasks` 映射表 | 已修 |
+| P3-2 | 低 | 本文 §7.3 | `roster-summary-total` 表写「14 天共…」；缺 `plan-invalid-title` / `plan-over-hint` / `history-*` | 与落地词条对齐 | 已修 |
+| P3-3 | 低 | 设计 §3.5 首帧错峰 | 板写 HEAD→A→C→B→D stagger；产品未单独编排 | **已登记**：本页签名 `Board`，沿用既有动作族（方案 §329 / §7.2 亦允许）；不另加 `interaction.css` 分支 | 已登记 |
+| P3-4 | 低 | `study_calendar_modern.spec.ts` | 未覆盖考试当天阶段句、冲刺期标签、题库加载失败 | 补三条用例 | 已修 |
+
+### 10.1 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check`（含 clippy / i18n / structure）
+3. `cargo test -p ham-web-core study_plan`
+4. `study_calendar_modern.spec.ts` + `calendars.spec.ts`；若动横向类再跑 `mobile_overflow` / `i18n_layout` 现代档
+
+---
+
+## 11. 2026-12-16 二次审核待办与修复记录
+
+> 对象：本轮未提交变更（备考日历现代风重构）的代码审核结果。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。修复完成后本节保留作追踪记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 高 | `26-study-calendar.css` 柱列 / `history_panel.rs` Tooltip | 零值柱 `:after` 基线与 `100%` 宽的 Tooltip 包裹同为 flex item，各占半宽，基线只画半列 | `:after` 绝对定位铺满列底；e2e 断言刻度宽度 ≈ 列宽 | 已修 |
+| R2 | 高 | `modern/roster_panel.rs` `outside` / `summary` | 考试已过仍显示「考试日 … · 不在窗口内」与「0 天建议模拟考」，e2e 固化了错误行为 | `outside` 只对未来且 `days_left >= 14` 生效；已过不显示模拟考天数；更新并补 e2e | 已修 |
+| R3 | 高 | `plan_panel.rs` / `today_panel.rs` / `modern/page.rs` / `StudyPlanCard` | `goal` 强依赖 `unseen`，题库失败时已过 / 考试当天被失败或加载文案挡住，A 阶段标签消失 | core 新增 `phase_for` / `daily_goal_with`；已过 / 考试当天不等待 `unseen`；A 阶段回退可见；补 e2e | 已修 |
+| R4 | 高 | `study_calendar_modern.spec.ts` | `expect(fields).toBeTruthy()` 空洞断言与死参数 `clock` / `void now` | 改为真实布局断言（同行 / 横向顺序）；移除死参数；补 1024 / 720 / 640 / 480 溢出检查 | 已修 |
+| R5 | 中 | 本文 §7.3 / 头部 / `performance.md` | 文档写未落地的 `roster-scope-all` 与「StudyPlanCard 未改」；动画 420ms 三处不一致；wasm baseline 表未同步 | 词条改登记 `radio.all-banks` 复用；更新头部、§3.5 与性能表 | 已修 |
+| R6 | 中 | `pixel.rs` / `modern/roster_panel.rs` / `history_bars.rs` | 14 天行状态、模拟考天数、历史柱总量/峰值/tooltip、2 秒轮询、计划卡导出别名重复实现 | core 新增 `DayWindow` / `mock_exam_days` / `answered_totals`；共用 `poll_plan`、`bar_tooltip`；清理别名导出 | 已修 |
+| R7 | 中 | `modern/plan_panel.rs` | 报考类别手写 `md-field` 标记；已过状态重复显示两处「已过」 | 类别行改用 `ui::Field`；已过读数只保留大读数 + 日期 + 提示 | 已修 |
+| R8 | 低 | `26-study-calendar.css` | 待复习条圆角 `calc(--md-r-xs / 4)` = 1px 与原型 `--r1` 4px 不符；待复习行用 `word-spacing` 模拟间距 | 圆角改 `var(--md-r-xs)`；行改 flex + gap（允许换行） | 已修 |
+| R9 | 低 | `25-task-row.css` | 打印未隐藏任务按钮（设计 §6.3 / §8.3） | 补 `@media print` 隐藏 `.md-task-row > .md-btn` | 已修 |
+| R10 | 低 | `history_panel.rs` / i18n | D 图 `aria-label` 缺「含今天」；空态 `role="img"` 仍播报「共 0 题」 | 三语词条与 e2e 更新；空态 `aria-label` 用 `history-empty` | 已修 |
+| R11 | 低 | `modern/plan_panel.rs` | 类别 ChipGroup 间距 8px 与原型 6px 不同 | 传 `class="gap-1.5"` | 已修 |
+| R12 | 低 | `StudyPlanCard` `has_plan` | 非法非空日期被判为有计划，`goal` 永远 `None` 卡「加载题库中...」 | 判据改 `days_left().is_some()`；无有效计划按无计划空态 | 已修 |
+| R13 | 低 | `modern/page.rs` / `RosterPanel` | `goal` 在任意计划变化时重复扫描错题；改提醒时间重建 14 行并重放动画 | 按题库缓存 `due_in_bank`；`RosterPanel` 改订阅 `target_n` Memo | 已修 |
+| R14 | 低 | 测试覆盖 | 未覆盖窗外未来考试、题库失败 × 已过 / 考试当天、英文单数文案、多数断点 | 补入 `study_calendar_modern.spec.ts` | 已修 |
+
+> 2026-12-16 全部关闭。验证：`cargo fmt --all -- --check`、`cargo clippy`（core / tools / app wasm `-D warnings`）、
+> `cargo test -p ham-web-core study_plan`（19 passed）、`check-structure` / `check-i18n` / `check-ui` / `check-e2e` / `check-readme`、
+> `study_calendar_modern.spec.ts`（12 passed）、`calendars.spec.ts`（2 passed）、`mobile_overflow.spec.ts` 与
+> `i18n_layout.spec.ts`（`MOBILE_ONLY=/study-calendar`、`I18N_ONLY=/study-calendar`，现代风与像素风 × 三语）全部通过。

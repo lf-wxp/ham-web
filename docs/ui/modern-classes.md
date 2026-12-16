@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 第一列的组名只是分组标签，不参与比对；规则数是近似值，不参与比对。
 
-共 **1236** 个类，分 191 组。
+共 **1293** 个类，分 193 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -200,6 +200,8 @@
 | `md-weekly` | `md-weekly`(1) · `md-weekly-col`(1) · `md-weekly-cols`(2) · `md-weekly-cta`(1) · `md-weekly-exam`(2) · `md-weekly-exam-bank`(2) · `md-weekly-exam-date`(2) · `md-weekly-exam-rate`(2) · `md-weekly-exam-score`(2) · `md-weekly-exams`(1) · `md-weekly-foot`(1) · `md-weekly-kpi-note`(1) · `md-weekly-lead`(2) · `md-weekly-meter-row`(1) · `md-weekly-panel-note`(1) · `md-weekly-rate`(1) · `md-weekly-share`(1) · `md-weekly-share-actions`(2) · `md-weekly-share-note`(2) · `md-weekly-summary`(2) · `md-weekly-trend`(1) · `md-weekly-weak`(1) · `md-weekly-weak-head`(1) · `md-weekly-weak-meta`(1) · `md-weekly-weak-name`(1) · `md-weekly-weak-note`(1) |
 | `md-split` | `md-split`(2) · `md-split-part`(4) |
 | `md-tape` | `md-tape`(3) · `md-tape-cell`(4) |
+| `md-task` | `md-task-check`(1) · `md-task-check-ico`(1) · `md-task-detail`(1) · `md-task-list`(1) · `md-task-main`(1) · `md-task-row`(1) · `md-task-title`(1) |
+| `md-scal` | `md-scal`(1) · `md-scal-bar`(1) · `md-scal-bar-col`(1) · `md-scal-bars`(1) · `md-scal-bars-empty`(1) · `md-scal-bars-empty-title`(1) · `md-scal-check-ico`(1) · `md-scal-checked`(1) · `md-scal-chips`(1) · `md-scal-count`(1) · `md-scal-count-label`(1) · `md-scal-count-line`(1) · `md-scal-count-unit`(1) · `md-scal-count-value`(1) · `md-scal-date`(1) · `md-scal-due`(1) · `md-scal-due-label`(1) · `md-scal-due-line`(1) · `md-scal-empty-hint`(1) · `md-scal-empty-title`(1) · `md-scal-exam`(1) · `md-scal-fields`(1) · `md-scal-hist`(1) · `md-scal-hist-wrap`(1) · `md-scal-history`(1) · `md-scal-history-panel`(1) · `md-scal-history-range`(1) · `md-scal-history-summary`(1) · `md-scal-left`(1) · `md-scal-main`(1) · `md-scal-mock`(1) · `md-scal-note-text`(1) · `md-scal-outside`(1) · `md-scal-passed`(1) · `md-scal-plan`(1) · `md-scal-plan-grid`(1) · `md-scal-plan-hint`(1) · `md-scal-plan-meta`(1) · `md-scal-plan-readout`(1) · `md-scal-roster`(1) · `md-scal-roster-panel`(1) · `md-scal-row`(1) · `md-scal-side`(1) · `md-scal-state`(1) · `md-scal-summary`(1) · `md-scal-today`(1) · `md-scal-today-headline`(1) · `md-scal-today-lead`(1) · `md-scal-today-sub`(1) · `md-scal-wd`(1) |
 
 ## 约定
 
