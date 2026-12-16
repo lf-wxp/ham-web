@@ -26,6 +26,7 @@ pub enum MIcon {
   Trophy,
   Check,
   ChevronDown,
+  ChevronRight,
   Play,
   Close,
   Book,
@@ -132,6 +133,7 @@ impl MIcon {
       ],
       Self::Check => &["M20 6 9 17l-5-5"],
       Self::ChevronDown => &["M6 9l6 6 6-6"],
+      Self::ChevronRight => &["M9 6l6 6-6 6"],
       Self::Play => &["M8 5.5v13l11-6.5z"],
       Self::Close => &["M18 6 6 18", "M6 6l12 12"],
       Self::Book => &[

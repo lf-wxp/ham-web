@@ -213,20 +213,22 @@ pub(super) fn tier_of(id: &str) -> Option<ToolTier> {
     .map(|(_, tier)| *tier)
 }
 
-/// 滚动到指定工具（让出吸顶页头，见 `util::scroll_to_element`）。
+/// 四档数量（A / B / C1 / C2）：从 `TOOL_TIERS` 与 `TOOL_WORKBENCHES` 现算。
+pub(super) fn tier_counts() -> (usize, usize, usize, usize) {
+  let count = |tier: ToolTier| TOOL_TIERS.iter().filter(|(_, x)| *x == tier).count();
+  (
+    count(ToolTier::A),
+    count(ToolTier::B),
+    count(ToolTier::C1),
+    TOOL_WORKBENCHES.len(),
+  )
+}
+
+/// 滚动到指定工具（让出吸顶页头，见 `util::scroll_to_element`）。仅像素风使用；
+/// 现代风 `/tools` 是单工位选中态，不滚动、不闪。
 pub(super) fn scroll_to(id: &str) {
   if let Some(el) = document().get_element_by_id(id) {
     scroll_to_element(&el);
-    // 落点闪一下：66 个计算器长得一模一样，跳过去之后如果没有任何标记，
-    // 用户会怀疑「到底跳到哪了」。属性只写给现代风的 `.md-panel`，像素页没有这条规则。
-    let _ = el.set_attribute("data-flash", "true");
-    let target = el.clone();
-    set_timeout(
-      move || {
-        let _ = target.remove_attribute("data-flash");
-      },
-      std::time::Duration::from_millis(900),
-    );
   }
 }
 
@@ -246,13 +248,14 @@ pub fn ToolsPage() -> impl IntoView {
   set_title("shell.calculators");
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();
+  // 现代风是「计算台」单工位：只挂当前工位，不需要分批挂载与滚动锚点。
+  if crate::kit::is_modern_at_mount() {
+    return view! { <ModernToolsPage /> }.into_any();
+  }
+
   // 计算器主体分批挂载（见 `tool_mount`）：首屏先出，其余每帧放行一批。
-  // 现代风按分组铺开，先挂屏幕上先出现的；像素风仍是 `TOOL_NAV` 的平铺顺序。
-  let mount = ToolMount::provide(if crate::kit::is_modern_at_mount() {
-    super::tool_groups::PAGE_ORDER.as_slice()
-  } else {
-    TOOL_NAV
-  });
+  // 像素风仍是 `TOOL_NAV` 的平铺顺序。
+  let mount = ToolMount::provide(TOOL_NAV);
   mount.start();
   // 移动端工具导航抽屉的开关：选中工具后要主动收起。
   let nav_open = RwSignal::new(false);
@@ -279,10 +282,6 @@ pub fn ToolsPage() -> impl IntoView {
       request_animation_frame(move || scroll_to(&id));
     }
   });
-
-  if crate::kit::is_modern_at_mount() {
-    return view! { <ModernToolsPage mount=mount /> }.into_any();
-  }
 
   // 工具导航列表（像素风的移动端抽屉）：按档位分组的目录行，外面套 `Directory`。
   let tool_nav_items = move || {

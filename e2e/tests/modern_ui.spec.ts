@@ -1488,7 +1488,7 @@ test.describe("手机宽度版式回归", () => {
   // 输入框 16px、答案却是 12px，读数层级是倒的。
   test("小工具：计算结果字号不小于输入框的 90%（≤640）", async ({ page }) => {
     await seed(page, "modern");
-    await page.goto("/tools");
+    await page.goto("/tools#dbm-power");
     await expect(page.locator("main .bg-inset").first()).toBeVisible();
     await settleFrames(page);
     const r = await page.evaluate(() => {

@@ -109,17 +109,24 @@
     }
   }
 
-  /* 粗指针（触屏）：一行文字链接撑到 44×44 的命中区，版式仍由列间距控制。
-     高度靠 `min-height`；宽度靠让入口链接铺满所在列 —— 「练习」「频段」这种两字链接本身只有 24px 宽。 */
+  /* 粗指针（触屏）：页脚链接不抬到 44px —— 44 的行高 + 6 的列间距会把三列入口拉成
+     50px 行距，手机上的页脚拉长近一倍。改成紧凑命中区：列内每行 28px、列间距收掉，
+     底栏链接保 24px 下限（WCAG 2.5.8 的 24×24）；宽度仍靠让入口链接铺满所在列 ——
+     「练习」「频段」这种两字链接本身只有 24px 宽。 */
   @media (pointer: coarse) {
+    .md-footer-col {
+      gap: 0;
+    }
+
     .md-footer-link {
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
+      min-height: 24px;
     }
 
     .md-footer-col > .md-footer-link {
       align-self: stretch;
+      min-height: 28px;
     }
   }
 }

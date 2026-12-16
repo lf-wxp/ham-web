@@ -159,6 +159,14 @@ pub(super) fn group_of(id: &str) -> Option<&'static ToolGroup> {
   TOOL_GROUPS.iter().find(|group| group.tools.contains(&id))
 }
 
+/// 工具在页面分组顺序里的 1 基编号（`01–66`）。
+pub(super) fn order_of(id: &str) -> Option<usize> {
+  PAGE_ORDER
+    .iter()
+    .position(|(tool_id, _)| *tool_id == id)
+    .map(|index| index + 1)
+}
+
 /// 工具的标题词条 key（`TOOL_NAV` 是这份 key 的唯一来源）。
 ///
 /// 查不到时原样返回 id：页面上露出一个明显不是文案的英文 id，比悄悄换成别的词条更容易被发现；

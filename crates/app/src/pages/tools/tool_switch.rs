@@ -14,49 +14,14 @@ use super::tool_body::ToolBody;
 use super::tool_mount::ToolMount;
 use super::tool_registry::{SMITH_ID, entry_of};
 use super::tool_section::ToolSection;
-use super::tools_page::tier_of;
 use crate::i18n::t;
 
-/// 一个工具的完整小节（外壳 + 主体）。
+/// 一个工具的完整小节（外壳 + 主体）。仅像素风使用；现代风单工位见 `modern/`。
 #[component]
 pub(super) fn ToolSwitch(id: &'static str) -> impl IntoView {
   if id == SMITH_ID {
     let mount = expect_context::<ToolMount>();
     let ready = mount.ready(SMITH_ID);
-    if crate::kit::is_modern_at_mount() {
-      // 档位码与短标签和其余小节一样从 `TOOL_TIERS` 现算，不在这里另抄一份（会漂移）。
-      let tier = tier_of(SMITH_ID);
-      return view! {
-        <section
-          id="smith"
-          class="scroll-mt-24 md-panel md-panel-flush"
-          aria-busy=move || (!ready.get()).then_some("true")
-        >
-          <h2 class="md-section-title flex-wrap">
-            {tier.map(|tier| view! { <span class="md-label">{tier.code()}</span> })}
-            <span class="min-w-0">{move || t("tools.smith-chart")}</span>
-            {tier.map(|tier| {
-              view! {
-                <span class="md-label md-card-meta hidden sm:inline">
-                  {move || t(tier.short_label_key())}
-                </span>
-              }
-            })}
-          </h2>
-          <div class="p-4">
-            <p class="md-muted md-sm mb-3">{move || t("tools.enter-a-complex-impedance")}</p>
-            <ToolBody ready=ready><SmithChart /></ToolBody>
-            <p class="md-muted md-sm mt-3">
-              {move || t("tools.for-drag-to-position")}
-              <a href="/smith" class="md-link ms-1">
-                {move || t("tools.smith-chart-and-matching")}
-              </a>
-            </p>
-          </div>
-        </section>
-      }
-      .into_any();
-    }
     return view! {
       <section
         id="smith"

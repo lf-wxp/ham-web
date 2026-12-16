@@ -69,7 +69,7 @@ pub(super) fn ModernEntryPanel(
   let notes_id = unique_id("log-notes");
   let qsl_via_id = unique_id("log-qsl-via");
 
-  // 编辑一条记录时把面板滚进视口并闪一下（与工具页「从目录跳到计算器」同一手法）：
+  // 编辑一条记录时把面板滚进视口并闪一下：
   // 表单在列表下面，用户点「编辑」后如果什么都没发生，会以为点击没生效。
   let section = NodeRef::<leptos::html::Section>::new();
   Effect::new(move |_| {

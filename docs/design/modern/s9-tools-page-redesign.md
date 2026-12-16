@@ -1,9 +1,9 @@
 # S9 · 小工具 / 计算台页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/tools` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/tools` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `tools`（`docs/design/modern/s9/src/pages/tools.js` + `docs/design/modern/s9/src/pages/tools_data.js` +
-> `style/page-specific.css` 的 `.s9-tb-*` 段），**产品页未改**（`crates/app/src/pages/tools/` 仍是旧版式，
-> 像素风 / 现代风都未动）。
+> `style/page-specific.css` 的 `.s9-tb-*` 段），现代风产品页已按本文实现
+> （`crates/app/src/pages/tools/modern/` + `crates/app/style/modern/kit/24-tools.css`），像素风保留原布局。
 > **功能基线**：`crates/app/src/pages/tools/` 的**现行全部功能**——页头「小工具」与副标题、66 个计算器
 > （`tools_page.rs::TOOL_NAV`）、5 个功能分组（`tool_groups.rs::TOOL_GROUPS`）、四档复杂度
 > （`TOOL_TIERS`：A 34 / B 30 / C1 2）、搜索与分组筛选、一个工具索引（5 行分组表 + 66 行「全部工具」）、
@@ -487,10 +487,11 @@
 - **产品落地成本**：需要把「全部挂载 + 滚动高亮 + 分批」改为「目录 + 单工位 + 选中态」；这是本方案的核心
   产品决策，需产品确认（§9）。
 
-### 6.6 没有改的产品
+### 6.6 产品落地边界
 
-- `crates/app/src/pages/tools/` 的 66 个计算器、现代风 `modern/`、像素风 `pages/tools`、路由、i18n 词条都未改。
-- 本次改动只在 `docs/design/`：设计板、样式、数据快照与本文。
+- **现代风**已按本文重写：`crates/app/src/pages/tools/modern/` + `crates/app/style/modern/kit/24-tools.css`。
+- **未改**：66 个计算器组件本身、像素风 `/tools` 长页布局、路由表、C2 工作台主体。
+- 工位内部读数区复用既有计算器 DOM（不做设计板 gauge / 读数条统一语言）；外框（目录 / 单工位 / 全图 / 图例 / C2）对齐本文。
 
 ---
 
@@ -589,7 +590,7 @@
 - [x] `S9.B.tools` 返回完整板；`S9.pages` 仍 198；`tools` 仍是 `/tools` 的页面级板。
 - [x] `tools_data.js` 在 `tools.js` 前加载；`S9.TOOL_DECK` 66 条、`S9.TOOL_GROUPS_DECK` 5 组。
 - [x] 设计板控制台 0 error；点击 / 搜索 / 分组 / 移动预览 / 全图折叠均无异常。
-- [x] 产品 `crates/app/` 无改动（`git diff -- crates` 为空）。
+- [x] 现代风产品页已落地（`crates/app/src/pages/tools/modern/` + `crates/app/style/modern/kit/24-tools.css`）；像素风保留原布局。
 
 ### 8.4 复核命令
 
@@ -666,9 +667,9 @@ python3 -m http.server 8765
 1. 产品确认单工位模型与副标题文案。
 2. 在产品 `modern/` 里按本方案重写：目录（搜索 + 胶囊 + 组）、当前工位（参数 + 读数）、全图、图例、C2；
    保留 66 个计算器组件与 `result_class()` 的结果数据。
-3. 把「只挂当前工位」落到 `ToolMount` 的替代实现；删除 66 节分批逻辑。
-4. 更新 e2e：旧 `tools.spec.ts` 的「66 节全部挂载 / 分批计数」用例改为「目录 66 行 + 当前工位 + 全图 66 格」。
-5. 再补一轮手机 390 / 360 与亮色 / 暗色的 axe 与视觉回归。
+3. ~~把「只挂当前工位」落到 `ToolMount` 的替代实现；删除 66 节分批逻辑。~~ 已完成：现代风直接按当前工位挂计算器，像素风保留分批挂载。
+4. ~~更新 e2e：旧 `tools.spec.ts` 改为「目录 66 行 + 当前工位 + 全图 66 格」。~~ 已完成：`tools.spec.ts` 新增计算台与窄屏抽屉用例，`layout_consistency` / `modern_ui` / `ui_motion` 同步迁移。
+5. ~~再补一轮手机 390 / 360 与亮色 / 暗色的 axe 与视觉回归。~~ 已完成：现代风 `/tools` 经 `modern_a11y`、`mobile_overflow`、`i18n_layout` 检查；计算台交互（目录 / 全图 / 搜索 / 分组 / 深链 / 抽屉 / 粘性目录）见 `e2e/tests/tools.spec.ts`。
 
 ---
 

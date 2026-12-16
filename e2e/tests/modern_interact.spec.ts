@@ -542,6 +542,8 @@ test.describe("现代风阅读页（流体正文）", () => {
 //   · `.md-btn` / `.md-icon-btn` / 关闭键 / 顶栏图标按钮：按钮保持设计高度，≥24 即可；
 //   · `.md-chip` / `.md-chip-sm`：胶囊也**不随触屏抬档**（30 / 密集 28，都 ≥24）——一屏 6–10 颗时
 //     抬到 44 会整条筛选行翻倍，挤掉下面的列表（2026-12 全站统一，见 `docs/ui/modern.md`）；
+//   · `.md-footer-link`：页脚文字链接同理不抬到 44（44 + 6 的列间距会把手机上的三列入口拉成
+//     50px 行距），列内保持 28px 紧凑行高、底栏 ≥24，命中区仍满足 WCAG 2.5.8 的 24×24；
 //   · `.md-footnote`：视觉是行内小字，命中区由 `::after` 撑到 44，`getBoundingClientRect` 量不到；
 //   · 段落 / 列表里的行内链接：WCAG 2.5.8 的行内例外。
 // ---------------------------------------------------------------------------------------------
@@ -581,7 +583,7 @@ test.describe("触屏触控目标", () => {
           // WCAG 2.5.8 的 24×24，不按 44 检查。其余非按钮目标（行 / 页签）仍是 44。
           if (
             el.matches(
-              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip, .md-chip-x, .md-step-btn, .md-toast-close",
+              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip, .md-chip-x, .md-step-btn, .md-toast-close, .md-footer-link",
             )
           ) {
             if (r.width >= 24 && r.height >= 24) continue;
@@ -806,15 +808,46 @@ test.describe("触屏触控目标", () => {
           expect(c.h, `胶囊低于 WCAG 2.5.8 的 24（${c.h}px）`).toBeGreaterThanOrEqual(24);
         }
 
+        // 页脚文字链接（列内 + 底栏）：不随触屏抬到 44 —— 44px 一行 + 6px 间距会把
+        // 手机上的三列入口拉成 50px 行距、页脚拉长近一倍。保持紧凑节奏（列内 28px、
+        // 列距收掉），命中区 ≥ WCAG 2.5.8 的 24×24，相邻行不得重叠。
         await page.goto("/stats");
         await expect(page.locator("footer .md-footer-link").first()).toBeVisible();
-        const links = await page.evaluate(() =>
-          Array.from(document.querySelectorAll("footer .md-footer-link")).map((a) =>
-            Math.round(a.getBoundingClientRect().height),
-          ),
-        );
-        expect(links.length, "页脚没有链接").toBeGreaterThan(0);
-        for (const h of links) if (h < 44) bad.push(`/stats 页脚链接 高 ${h}`);
+        const footerLinks = await page.evaluate(() => {
+          const box = (a: Element) => {
+            const r = a.getBoundingClientRect();
+            return {
+              x: Math.round(r.x),
+              y: Math.round(r.y),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+            };
+          };
+          return {
+            cols: Array.from(document.querySelectorAll("footer .md-footer-col")).map((col) =>
+              Array.from(col.querySelectorAll(".md-footer-link")).map(box),
+            ),
+            base: Array.from(document.querySelectorAll("footer .md-footer-base .md-footer-link")).map(box),
+          };
+        });
+        const footerColLinks = footerLinks.cols.flat();
+        expect(footerColLinks.length, "页脚没有链接").toBeGreaterThan(0);
+        expect(footerLinks.base.length, "页脚底栏没有链接").toBeGreaterThan(0);
+        for (const links of footerLinks.cols) {
+          for (const [i, l] of links.entries()) {
+            if (l.w < 24 || l.h < 24) bad.push(`/stats 页脚列链接 ${l.w}×${l.h}`);
+            if (i === 0) continue;
+            const prev = links[i - 1];
+            const pitch = l.y - prev.y;
+            if (pitch < prev.h - 0.5) {
+              bad.push(`/stats 页脚列链接上下重叠（行距 ${pitch}，高 ${prev.h}）`);
+            }
+            if (pitch > 32) bad.push(`/stats 页脚列链接行距被拉大到 ${pitch}px`);
+          }
+        }
+        for (const l of footerLinks.base) {
+          if (l.w < 24 || l.h < 24) bad.push(`/stats 页脚底栏链接 ${l.w}×${l.h}`);
+        }
       }
 
       expect(bad, "触屏上有高度不足 44 的可点行 / 页签 / 滑杆 / 胶囊").toEqual([]);

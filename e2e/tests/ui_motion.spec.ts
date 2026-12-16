@@ -317,7 +317,7 @@ for (const style of STYLES) {
     });
 
     test("多行输入：禁用后视觉上与可用态不同", async ({ page }) => {
-      await boot(page, style, "/tools", "main textarea");
+      await boot(page, style, "/tools#path-profile", "main textarea");
       expect(await visiblyDisabled(page, "main textarea"), "多行输入").toBe(true);
     });
 
@@ -379,7 +379,7 @@ for (const style of STYLES) {
       // 用 `RadioGroupItem` 的 `data-slot` 定位：/tools 顶部的「工具分组」是 ChipGroup
       // （`data-slot="chip-group"`），同样带 `role="radiogroup"`，但它不是表单控件，
       // 取 `.first()` 会落到胶囊上、测不到单选组。
-      { name: "单选组", url: "/tools", sel: 'main [data-slot="radio-group-item"]', attr: "group" },
+      { name: "单选组", url: "/tools#stub-match", sel: 'main [data-slot="radio-group-item"]', attr: "group" },
     ] as const;
 
     for (const c of CASES) {
@@ -460,8 +460,8 @@ for (const style of STYLES) {
       );
       expect(boxAnims, "勾选复选框应播放对勾弹跳动画").toContain(expected);
 
-      await boot(page, style, "/tools", 'main [data-slot="radio-group-item"]');
-      // 只取真正的单选组项：页面顶部「工具分组」的胶囊也是 `role="radio"`，但没有圆点 / 对勾动画。
+      await boot(page, style, "/tools#stub-match", 'main [data-slot="radio-group-item"]');
+      // 只取真正的单选组项：目录胶囊也是 `role="radio"`，但没有圆点 / 对勾动画。
       const radios = page.locator('main [data-slot="radio-group-item"]');
       // 按下标定位：用 `[aria-checked=false]` 过滤的定位器在点击后会重新解析、不再匹配。
       const index = await radios.evaluateAll((els) => els.findIndex((e) => e.getAttribute("aria-checked") === "false"));

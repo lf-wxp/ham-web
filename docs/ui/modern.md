@@ -441,8 +441,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-masonry` | 面板瀑布流（速查页）：`columns: 2` + `column-gap`，每块 `break-inside: avoid`；`<900` 与筛选到单一主题（`data-single="true"`）时一列。七块面板按列高流动，两列底部差 < 80px（900px 与 1200px 实测）；「依据与核对」放在容器外做页面底部的通栏，不再占一列 —— 三组 7fr/5fr 双栏里短的那一栏底部会空出 200–400px |
 
 > **卡片只有一枚「这里是一块」的记号**：内容卡靠 1px 描边 + 10px 圆角 + 表面明度分层
-> （设计板的面板没有角标，左上三角已删除）；页面级**索引面板**（`.md-tools-index`）用 3px 行动色顶边。
-> 两者不要叠在同一张卡上 —— 曾经工具页的索引卡同时有顶边与角标。
+> （设计板的面板没有角标，左上三角已删除）。计算台台面（`.md-tools-bench`）走普通面板描边，
+> 不再用已删除的页面级索引顶边记号（旧 `.md-tools-index`）；不要在同一张卡上叠两套「这里是一块」的记号。
 
 ### 4.4 弹层与导航
 
@@ -455,7 +455,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-toast` | Toast：右下 18px、最大宽 320px；三态卡片（`s9-sf-toast`）——左边 3px 类别色轨（成功绿 / 提示蓝 / 失败红）、20px 圆环图标 + 等宽 12 正文、右侧等宽 10 的停留时长（悬停 / 触屏让位给关闭键）、合并次数 `×N` 跟在正文后常显；Portal 在 `body` 上 |
 | `.md-tip-popup` | 悬停气泡（`ui::tooltip`，挂在 `body` 上） |
 | `.md-nav` / `.md-nav-link` / `.md-frame-search` / `.md-frame-gear` / `.md-key` | 60px 顶栏：线稿站标 + 12px 下划线导航、20px 高的 `⌘K` 键帽、28px 搜索、32px 齿轮；顶栏底色取 `--md-surface`；`<768` 整条导航退场，只留品牌 + 搜索 + 设置。链接行**不列「首页」**：站标就是首页入口（与像素风顶栏同一口径），窄屏的 dock 才保留「首页」 —— 那一档站标旁边没有导航 |
-| `.md-footer` / `md-footer-top` / `md-footer-cols` / `md-footer-col` / `md-footer-link` / `md-footer-base` | 站点页脚（`kit_modern::ModernFooter`，设计板 `F.pageFoot`）：品牌站标 + 名称与定位、右侧三列站内入口（练题 / 资料 / 关于）、底部等宽版权行（含题库来源 CRAC 与源码仓库两个外链：署名 / 合规信息，两套皮肤页脚都常驻）；版心与左右内边距仍取 `.md-shell`，`<640` 品牌单列、入口两列，粗指针下链接命中区抬到 44px |
+| `.md-footer` / `md-footer-top` / `md-footer-cols` / `md-footer-col` / `md-footer-link` / `md-footer-base` | 站点页脚（`kit_modern::ModernFooter`，设计板 `F.pageFoot`）：品牌站标 + 名称与定位、右侧三列站内入口（练题 / 资料 / 关于）、底部等宽版权行（含题库来源 CRAC 与源码仓库两个外链：署名 / 合规信息，两套皮肤页脚都常驻）；版心与左右内边距仍取 `.md-shell`，`<640` 品牌单列、入口两列；粗指针下链接不抬到 44px（否则列内 44 + 6 间距变成 50px 行距、手机页脚长近一倍），列内链接 28px 紧凑行高且列间距收掉、底栏链接保 24px 下限，命中区仍满足 WCAG 2.5.8 的 24×24 |
 | `.md-menu*` | 桌面「更多」：锚在顶栏下、与 `--md-page-max` 同宽的路由目录，≥900 四列（768–899 两列），高度上限 620px，头尾固定、目录体纵向滚动；`<768` 由 dock「更多」打开屏内 Sheet（上沿 safe-area + 8px、其余三边 10px） |
 | `.md-settings-body` / `.md-settings-group` / `.md-settings-row` | 设置抽屉：20px 内距、22px 组距；分段 Chip 直接挂在组标签下，开关行 9px 内距 + 下沿描边；进 / 退场用 `--md-ease`（同 `s9-drawer`），位移同源 `--md-sheet-enter`（本抽屉收成 16px），时长走 token（入场 `--md-dur`） |
 | `.md-dock` / `.md-palette` | 底部 dock、⌘K 调谐台与全站搜索共用 720px 命令面板（居中、无毛玻璃、字形 + 输入 + 键帽、最多 8 条路由结果） |

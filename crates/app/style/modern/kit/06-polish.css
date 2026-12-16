@@ -1101,30 +1101,6 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     height: 14px;
   }
 
-  /* ---------- 工具页 ---------- */
-  /* 通栏工具索引（设计板「工具索引 / TOOL INDEX」）：桌面端没有左侧固定导航，
-     索引就是页头下方的一张通栏面板。3px 行动色顶边是页面级索引的识别记号；
-     内容卡靠描边与表面明度分层，两种记号不叠加（见 `docs/ui/modern.md` §4.3）。 */
-  .md-tools-index {
-    border: 1px solid var(--md-border);
-    border-top: 3px solid var(--md-accent);
-    border-radius: var(--md-r-lg);
-    background-color: var(--md-surface);
-  }
-
-  .md-tools-index::before {
-    content: none;
-  }
-
-  /* 索引表的分组名是页内跳转：用行内链接的字形，不要原生按钮的边框与底色。 */
-  .md-tools-index button.md-link {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
 }
 
 /* 返回顶部浮动按钮（`kit_modern::ModernScrollTop`）：滚过阈值才出现。

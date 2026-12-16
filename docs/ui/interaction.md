@@ -24,8 +24,8 @@
 |---|---|---|---|---|---|---|
 | 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 按钮上抬 2px、卡片只加深描边 / 投影（不位移）、聚光跟手（`--mx/--my`）、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
 | 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
-| 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、工具页目标面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
-| 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度、工具页目录落点高亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `use_scroll_spy` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
+| 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、日志编辑面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
+| 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
 | 5 | **键盘**（keyboard） | Tab / `⌘K` / `←` `→` / `Esc` / `Home` `End` | 焦点环（`focus-visible`）、调谐台、侧边翻题、弹层关闭 | — | `shortcuts.rs`、`palette.rs`、`presence.rs` | 无 JS 时仍是普通链接与表单 |
 | 6 | **换页**（route） | 路径变化 | 见 §2 | `--md-dur` / `--md-dur-fast`（整页淡入） | `motion::RouteTransition` | 首屏与同页筛选不播 |
 
@@ -91,7 +91,7 @@
 | `exam` | `/exam` `/exam-review` `/exam-comparison` | 题卡**横向**推入、答题卡格子弹跳、倒计时危险呼吸 | 时间压力是这个族的特征 |
 | `browse` | `/browse` `/mistakes` `/mistake-topics` `/bookmarks` `/most-wanted` | 无专属页级动作（题库浏览的版式由三面板与题卡承担，悬停反馈只在按钮上） | 面向「扫一屏再挑一条」 |
 | `index` | `/glossary` `/q-code` `/prefixes` `/bands` `/cheat-sheet`… | 条目悬停右移 3px、筛选条吸附 | 面向「按字母/序号找」 |
-| `tools` | `/tools` `/vna` `/nec` `/qsl-designer`… | 目录落点蓝环、目录项右移、结果数字滚动 | 面向「算一个值」 |
+| `tools` | `/tools` `/vna` `/nec` `/qsl-designer`… | 计算台目录行悬停右移（桌面 `.md-tools-item` / 窄屏抽屉 `.md-dir-sub-item`）、选中态边框、结果数字滚动；`/tools` 一次只挂当前工位，不再做滚动落点高亮 | 面向「算一个值」 |
 | `lab` | `*-decode` `/waveform-lab` `/signal-id` `/sdr-waterfall` | 无专属页级动作（曾有的面板扫描带已移除） | 面向「看波形」 |
 | `map` | `/map` `/grid-map` `/dxcc-map` `/grayline` `/satellites` | 可点标记（带 `<title>` 的多边形 / 圆 / 矩形）悬停描边提亮并变手形；抓手光标只由 `MapView` 内联样式管 | 面向「在空间里定位」 |
 | `log` | `/log` `/contest-log` `/cabrillo` `/awards` `/countdown` | 无专属动作（页级只保留基础手感） | 面向「按时间排」；曾有的版心左侧「时间轴脊柱」已移除 |

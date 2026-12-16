@@ -94,6 +94,24 @@ pub(super) fn entry_of(id: &str) -> Option<&'static ToolEntry> {
   TOOLS.iter().find(|entry| entry.id == id)
 }
 
+/// 工位标题词条 key（Smith 手写外壳也在这里统一；未知 id 原样返回，便于暴露漏登记）。
+pub(super) fn title_key_of(id: &'static str) -> &'static str {
+  if id == SMITH_ID {
+    "tools.smith-chart"
+  } else {
+    entry_of(id).map_or(id, |entry| entry.title)
+  }
+}
+
+/// 工位说明词条 key。
+pub(super) fn description_key_of(id: &str) -> &'static str {
+  if id == SMITH_ID {
+    "tools.enter-a-complex-impedance"
+  } else {
+    entry_of(id).map_or("", |entry| entry.description)
+  }
+}
+
 macro_rules! tool {
   ($id:literal, $title:literal, $desc:literal, $comp:ident) => {
     ToolEntry {
