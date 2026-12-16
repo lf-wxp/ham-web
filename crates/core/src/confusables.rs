@@ -258,6 +258,60 @@ pub const CONFUSABLE_QUIZ: &[ConfusableQuizItem] = &[
   },
 ];
 
+/// 判断题一轮的汇总读数（正确 / 错误 / 未答）。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct QuizTally {
+  pub correct: usize,
+  pub wrong: usize,
+  pub unanswered: usize,
+}
+
+/// 进度轨一段的四态，与设计板 `data-state` 一一对应。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuizSegment {
+  Right,
+  Wrong,
+  Current,
+  Todo,
+}
+
+/// 把作答记录汇成正确 / 错误 / 未答三档；计数与进度轨共用这一份派生。
+#[must_use]
+pub fn quiz_tally(history: &[Option<bool>]) -> QuizTally {
+  let correct = history.iter().filter(|entry| **entry == Some(true)).count();
+  let wrong = history
+    .iter()
+    .filter(|entry| **entry == Some(false))
+    .count();
+  let unanswered = history.len().saturating_sub(correct + wrong);
+  QuizTally {
+    correct,
+    wrong,
+    unanswered,
+  }
+}
+
+/// 按题序派生每段状态：已答按对错，当前未答（非完成态）为 [`QuizSegment::Current`]，其余未答为 `Todo`。
+#[must_use]
+pub fn quiz_segments(history: &[Option<bool>], current: usize, finished: bool) -> Vec<QuizSegment> {
+  history
+    .iter()
+    .enumerate()
+    .map(|(index, entry)| match entry {
+      Some(true) => QuizSegment::Right,
+      Some(false) => QuizSegment::Wrong,
+      None if !finished && index == current => QuizSegment::Current,
+      None => QuizSegment::Todo,
+    })
+    .collect()
+}
+
+/// 按易混点标题反查组下标（练习题的 `topic` 指向 [`CONFUSABLES`] 中的组）。
+#[must_use]
+pub fn group_index(topic: &str) -> Option<usize> {
+  CONFUSABLES.iter().position(|group| group.title == topic)
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -285,6 +339,63 @@ mod tests {
       assert!(!q.statement.is_empty());
       assert!(!q.explain.is_empty());
       assert!(topics.contains(q.topic), "未知易混点：{}", q.topic);
+      assert!(group_index(q.topic).is_some());
     }
+  }
+
+  #[test]
+  fn quiz_tally_counts_correct_wrong_and_unanswered() {
+    let history = [Some(true), Some(false), None, Some(true), None];
+    assert_eq!(
+      quiz_tally(&history),
+      QuizTally {
+        correct: 2,
+        wrong: 1,
+        unanswered: 2,
+      }
+    );
+    assert_eq!(quiz_tally(&[]), QuizTally::default());
+  }
+
+  #[test]
+  fn quiz_segments_marks_current_only_when_unanswered_and_unfinished() {
+    let history = [Some(true), Some(false), None, None];
+    assert_eq!(
+      quiz_segments(&history, 2, false),
+      vec![
+        QuizSegment::Right,
+        QuizSegment::Wrong,
+        QuizSegment::Current,
+        QuizSegment::Todo,
+      ]
+    );
+    assert_eq!(
+      quiz_segments(&history, 2, true),
+      vec![
+        QuizSegment::Right,
+        QuizSegment::Wrong,
+        QuizSegment::Todo,
+        QuizSegment::Todo,
+      ]
+    );
+    // 当前题已答时不再有 Current 段。
+    assert_eq!(
+      quiz_segments(&history, 0, false),
+      vec![
+        QuizSegment::Right,
+        QuizSegment::Wrong,
+        QuizSegment::Todo,
+        QuizSegment::Todo,
+      ]
+    );
+    assert!(quiz_segments(&[], 0, false).is_empty());
+  }
+
+  #[test]
+  fn group_index_maps_each_confusable_title() {
+    for (index, group) in CONFUSABLES.iter().enumerate() {
+      assert_eq!(group_index(group.title), Some(index));
+    }
+    assert_eq!(group_index("不存在的组"), None);
   }
 }

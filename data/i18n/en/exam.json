@@ -666,5 +666,43 @@
   "exam.cheat-sheet-print-note": "A4 · whole handbook",
   "exam.cheat-sheet-end": "END OF MANUAL",
   "exam.cheat-sheet-empty": "No exam points to compile in this edition",
-  "exam.cheat-sheet-empty-hint": "Exam points will appear here once the category system is filled in."
+  "exam.cheat-sheet-empty-hint": "Exam points will appear here once the category system is filled in.",
+  "exam.confusables-answer-you-picked": "Your pick",
+  "exam.confusables-back-highlight": "Reviewing",
+  "exam.confusables-concepts-count": {
+    "one": "{} concept",
+    "other": "{} concepts"
+  },
+  "exam.confusables-confusion-label": "Common mix-up",
+  "exam.confusables-drill-panel": "RECALL DRILL",
+  "exam.confusables-entries-panel": "ENTRIES",
+  "exam.confusables-fixed-order": "fixed order",
+  "exam.confusables-groups-count": {
+    "one": "{} group",
+    "other": "{} groups"
+  },
+  "exam.confusables-index-nav": "Confusable entries index",
+  "exam.confusables-index-note": "Static data · fixed order",
+  "exam.confusables-index-panel": "INDEX",
+  "exam.confusables-jump": "Jump to group {}: {}",
+  "exam.confusables-kicker": "REFERENCE / CONFUSABLES",
+  "exam.confusables-legend-aria": "Progress legend",
+  "exam.confusables-mode-aria": "Page mode",
+  "exam.confusables-progress-label": {
+    "one": "{} true/false question: {} correct, {} wrong, {} unanswered",
+    "other": "{} true/false questions: {} correct, {} wrong, {} unanswered"
+  },
+  "exam.confusables-questions-count": {
+    "one": "{} true/false question",
+    "other": "{} true/false questions"
+  },
+  "exam.confusables-session-note": "After a wrong answer you can review the matching group; this round is not saved and resets on refresh.",
+  "exam.confusables-session-order": {
+    "one": "Fixed order · {} question",
+    "other": "Fixed order · {} questions"
+  },
+  "exam.confusables-session-panel": "SESSION",
+  "exam.confusables-static-tag": "STATIC · compile-time",
+  "exam.confusables-view-result": "View result",
+  "exam.confusables-your-choice": "Your choice: "
 }

@@ -6,18 +6,12 @@ use leptos::prelude::*;
 
 use super::super::points_text;
 use super::{TocEntry, chapter_id, chapter_no, chapters_text};
+use crate::after_paint::is_plain_click;
 use crate::components::common::StickyPanel;
 use crate::i18n::t;
-use crate::kit_modern::ModernPanel;
+use crate::kit_modern::{ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
-use crate::util::{document, window};
-
-/// 同 hash 重复点击或 `set_hash` 不可用时，直接把目标章滚进视口（`scroll-margin-top` 仍生效）。
-fn scroll_to_chapter(id: &str) {
-  if let Some(el) = document().get_element_by_id(id) {
-    el.scroll_into_view();
-  }
-}
+use crate::util::jump_to_id;
 
 #[component]
 pub(super) fn CheatSheetToc(entries: Vec<TocEntry>) -> impl IntoView {
@@ -31,7 +25,7 @@ pub(super) fn CheatSheetToc(entries: Vec<TocEntry>) -> impl IntoView {
       <ModernPanel
         class="md-cheat-toc-panel"
         title_id="cheat-toc-title"
-        title_heading=false
+        title_tag=PanelTitleTag::P
         title=TextValue::i18n("exam.cheat-sheet-toc")
         meta=TextValue::from(Signal::derive(meta))
       >
@@ -46,8 +40,8 @@ pub(super) fn CheatSheetToc(entries: Vec<TocEntry>) -> impl IntoView {
               let name = entry.name;
               let count = entry.count;
               // Leptos Router 会拦截同源 `<a>` 做 pushState，不会更新 `:target` /
-              // 触发原生锚点滚动。这里拦下点击、改写 `location.hash`，走同文档 hash 导航；
-              // 修饰键（新标签打开等）不拦，保留浏览器原生行为。
+              // 触发原生锚点滚动。这里拦下普通左键点击、改写 `location.hash`，走同文档 hash
+              // 导航；修饰键（新标签打开等）不拦，保留浏览器原生行为。
               let hash = section_id.clone();
               view! {
                 <a
@@ -58,21 +52,11 @@ pub(super) fn CheatSheetToc(entries: Vec<TocEntry>) -> impl IntoView {
                     format!("{} · {}", crate::data::core_text_tracked(name), points_text(count))
                   }
                   on:click=move |ev| {
-                    if ev.button() != 0
-                      || ev.meta_key()
-                      || ev.ctrl_key()
-                      || ev.shift_key()
-                      || ev.alt_key()
-                    {
+                    if !is_plain_click(&ev) {
                       return;
                     }
                     ev.prevent_default();
-                    let target = format!("#{hash}");
-                    let same_hash =
-                      window().location().hash().is_ok_and(|current| current == target);
-                    if same_hash || window().location().set_hash(&hash).is_err() {
-                      scroll_to_chapter(&hash);
-                    }
+                    jump_to_id(&hash);
                   }
                 >
                   <span class="md-cheat-toc-num md-mono">{no}</span>

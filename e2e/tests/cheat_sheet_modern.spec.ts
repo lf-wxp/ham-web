@@ -84,7 +84,7 @@ test("现代风考点速查手册：封面、目录、章节与条目全部由�
   await expect(page.locator(".md-cheat-toc-panel .md-panel-head-title")).toHaveText(
     "目录 / CONTENTS",
   );
-  // 目录标题在章 h2 之前：必须是非 heading，避免大纲跳级（ModernPanel title_heading=false）。
+  // 目录标题在章 h2 之前：必须是非 heading，避免大纲跳级（ModernPanel title_tag=P）。
   await expect(page.locator(".md-cheat-toc-panel .md-panel-head-title")).toHaveJSProperty(
     "tagName",
     "P",

@@ -189,7 +189,6 @@ S9.B.pg_prefixes = () => {
   );
 
   const drill = `${F.panel('', '', `
-    <div class="s9-pfx-drill-body" data-pfx-drill data-pfx-answered="0" data-pfx-correct="${sample.answer}" data-pfx-zone="${sample.zone}" data-pfx-region="${escText(sample.region)}">
       <div class="s9-pfx-zone" tabindex="-1" aria-label="分区号 ${Number(sample.zone)}">
         <span class="s9-pfx-zone-label s9-mono">分区号 / ZONE</span>
         <div class="s9-pfx-zone-readout">
@@ -216,8 +215,13 @@ S9.B.pg_prefixes = () => {
         </div>
         <p class="s9-pfx-footnote">4 选 1 · 未答可跳过 · 本轮只在内存，刷新清零。</p>
       </div>
-    </div>
-  `, { className: 's9-pfx-drill', attrs: `id="pfx-drill" tabindex="-1" ${S9.attrI(4)}`, rawBody: true, head: F.panelHead('分区测验 / ZONE DRILL', `${areas.length} 个分区号 · 随机抽题`) })}`;
+  `, {
+    className: 's9-pfx-drill',
+    attrs: `id="pfx-drill" tabindex="-1" ${S9.attrI(4)}`,
+    bodyClassName: 's9-pfx-drill-body',
+    bodyAttrs: `data-pfx-drill data-pfx-answered="0" data-pfx-correct="${sample.answer}" data-pfx-zone="${sample.zone}" data-pfx-region="${escText(sample.region)}"`,
+    head: F.panelHead('分区测验 / ZONE DRILL', `${areas.length} 个分区号 · 随机抽题`),
+  })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-pfx-after-body">

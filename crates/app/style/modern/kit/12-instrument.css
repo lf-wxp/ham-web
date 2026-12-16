@@ -931,3 +931,35 @@
     }
   }
 }
+
+@layer components {
+  /* 结论带（`kit_modern::ModernTakeaway`）：2px 行动色左轨 + 8% 洗底 + 小标签 + 结论句。
+     外距由宿主页面控制（组件不自带 margin），窄屏可把标签与正文叠成上下两行。 */
+  .md-takeaway {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 12px 10px 14px;
+    border-left: 2px solid var(--md-accent);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-takeaway-label {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-takeaway-text {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+}

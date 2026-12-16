@@ -17,6 +17,10 @@ pub fn TabsList(
   /// 覆盖默认外观（默认 `pxl-tablist`：底部墨线 + 折行）。
   #[prop(optional, into)]
   class: String,
+  /// 现代风的分段控件外观（外框 + 两段等宽，选中段为表面底）。
+  /// 仍是 `TabsList` 的 `role="tablist"` 语义；像素风忽略此参数。
+  #[prop(optional)]
+  segmented: bool,
   children: Children,
 ) -> impl IntoView {
   view! {
@@ -25,7 +29,12 @@ pub fn TabsList(
       data-slot="tabs-list"
       aria-label=move || aria_label.as_ref().map(TextValue::get)
       class=if crate::kit::is_modern_at_mount() {
-        cn(&["md-tablist", &class])
+        let base = if segmented {
+          "md-tablist md-seg-tabs"
+        } else {
+          "md-tablist"
+        };
+        cn(&[base, &class])
       } else {
         cn(&["pxl-tablist", &class])
       }

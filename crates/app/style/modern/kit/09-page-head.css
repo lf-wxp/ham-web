@@ -2501,3 +2501,50 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     }
   }
 }
+
+@layer components {
+  /* 分段标签栏（`ui::TabsList segmented=true`）：外框 + 两段等宽，选中段为表面底。
+     与默认 chip 页签（选中实心蓝）不同，这里表达「换一块视图」而不是筛选；
+     改视图仍走 `Tabs` 的 `role=tablist` / 方向键 / Home / End。 */
+  .md-tablist.md-seg-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--md-space-0-5);
+    padding: 3px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-seg-tabs .md-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 86px;
+    border-color: transparent;
+    border-radius: var(--md-r-sm);
+    background-color: transparent;
+    color: var(--md-fg-muted);
+    font-weight: 500;
+  }
+
+  .md-seg-tabs .md-tab:hover:not(:disabled) {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--md-fg);
+  }
+
+  .md-seg-tabs .md-tab[data-state="active"] {
+    border-color: transparent;
+    background-color: var(--md-surface);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+    color: var(--md-fg);
+  }
+
+  .md-seg-tabs .md-tab[data-state="active"]:hover:not(:disabled) {
+    border-color: transparent;
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+  }
+}

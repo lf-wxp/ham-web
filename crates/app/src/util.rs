@@ -224,6 +224,30 @@ pub fn scroll_to_element_below(el: &web_sys::Element, extra: f64) {
   window().scroll_to_with_x_and_y(0.0, y.max(0.0));
 }
 
+/// 把指定 id 的元素滚进视口（尊重元素自身的 `scroll-margin-top`）；找不到时静默跳过。
+pub fn scroll_to_id(id: &str) {
+  if let Some(el) = document().get_element_by_id(id) {
+    el.scroll_into_view();
+  }
+}
+
+/// 页内锚点跳转：改写 `location.hash` 走同文档 hash 导航（会更新 `:target` 并触发原生滚动）。
+///
+/// 不交给 `<a>` 默认行为：Leptos Router 会拦截同源 `<a>` 做 pushState，不会更新 `:target` /
+/// 触发原生锚点滚动。调用方负责只在普通左键点击（[`crate::after_paint::is_plain_click`]）时
+/// 拦下默认行为；带修饰键的点击仍放行给浏览器（新标签 / 复制地址）。同 hash 重复点击
+/// 不会触发导航或滚动，或改写失败时，直接滚到目标兜底。
+pub fn jump_to_id(id: &str) {
+  let target_hash = format!("#{id}");
+  let same_hash = window()
+    .location()
+    .hash()
+    .is_ok_and(|current| current == target_hash);
+  if same_hash || window().location().set_hash(id).is_err() {
+    scroll_to_id(id);
+  }
+}
+
 /// 页面标题的来源：标题是进入页面时一次性写入的（不在响应式上下文里），切语言时
 /// 不会自动重算，因此这里必须只存**可再翻译**的原料（key、实参快照），译文一律在
 /// [`apply_title`] 里现查。

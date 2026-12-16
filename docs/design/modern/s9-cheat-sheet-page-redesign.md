@@ -815,9 +815,9 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 - **打印隐藏**：站点顶栏 / dock / 页脚 / 自绘滚动条与 `TopicQuiz` / `RelatedTopics` 的 `print-hide` 是**现代风外壳统一约定**
   （见 [`docs/ui/modern.md`](../../ui/modern.md) §3），不是本页局部；不用 `:has()` 决定版式。
   改外壳或加打印页时，对 `/print`、通联标签、QSL 设计器做冒烟。
-- **目录标题层级**：目录 `ModernPanel` 传 `title_heading=false`（`<p.md-panel-head-title>`），
+- **目录标题层级**：目录 `ModernPanel` 传 `title_tag=PanelTitleTag::P`（`<p.md-panel-head-title>`；落地时原名 `title_heading=false`，后统一改名为 `title_tag`），
   保留 `title_id` + `aria-labelledby`；章名仍是 `h2`，避免目录标题在 DOM 上早于章名造成大纲跳级。
-- **目录锚点**：点击时 `preventDefault` + `location.set_hash`，让浏览器走同文档 hash / `:target`；
+- **目录锚点**：点击时拦下普通左键并交给共享 `util::jump_to_id`（改写 `location.hash`），让浏览器走同文档 hash / `:target`；
   不滥用 `rel="external"`（那是真正外链 / 静态许可证文件用的）。
 - **页头接线**：现代风直接用 `ModernPageHead`（眉标 / 徽标 / CTA）；像素风继续 `PageHeader`。
 - **文件拆分**：已按「一个文件一个组件」拆成 `pages/cheat_sheet/{mod.rs, modern/, pixel.rs}`。
@@ -970,7 +970,7 @@ A4 / 两栏（每栏约 89.5mm，栏距 7mm；下示意只画一栏）
 | --- | --- | --- | --- | --- | --- |
 | B1 | 高 | `docs/engineering/performance.md` §5.2 | 新条目与「字体预算…」粘成一行，Markdown 列表断裂 | 在「…回收单页规则。」后换行，恢复独立列表项 | 已修 |
 | B2 | 高 | 本文 §9.2 | 仍写「产品旧版式 / 打印仍输出旧版式」，与 §9.1「现代风已落地」矛盾 | 改为现代风产品页 + 打印预览查看方式；注明像素风仍为旧版式 | 已修 |
-| M1 | 中 | `kit_modern/panel.rs` + `modern/toc.rs` | 目录 `ModernPanel` 固定 `h3`，在 DOM 上早于所有章名 `h2`，大纲跳级 | 面板新增 `title_heading`（默认 true）；目录传 `false` → `<p.md-panel-head-title>`，保留 `title_id` + `aria-labelledby` | 已修 |
+| M1 | 中 | `kit_modern/panel.rs` + `modern/toc.rs` | 目录 `ModernPanel` 固定 `h3`，在 DOM 上早于所有章名 `h2`，大纲跳级 | 面板新增 `title_heading`（默认 true）；目录传 `false` → `<p.md-panel-head-title>`，保留 `title_id` + `aria-labelledby`；后续易混页落地时统一改名为 `title_tag`（`PanelTitleTag::P`） | 已修 |
 | M2 | 中 | `nav` / `dock` / `footer` / `scrollbar` / `TopicQuiz` / `RelatedTopics` | 现代风外壳统一 `print-hide` 影响所有打印页 | **已登记为全站约定**：写入 [`docs/ui/modern.md`](../../ui/modern.md) §3 与本文 §7.2；改外壳时对 `/print`、通联标签、QSL 冒烟 | 已修 |
 | L1 | 低 | 本文 §2.2 / §2.5 / §2.6 / §3.3 | 正文草稿写章距 40 / 列距 32 / 页头下 28，与板 / 产品（32 / 24 / 30）不符 | 正文对齐板与产品；§2.2 注明「以 `page-specific.css` / `28-cheat-sheet.css` 为准」；页头间距表述在第二轮 R7 修正为实际 28px | 已修 |
 | L2 | 低 | 本文 §7.2 | 写「标题沿用 26px」；产品已覆盖为 30px 并对齐设计板 | §7.2 改为「本页覆盖 30px」；e2e 已锁 30px | 已修 |

@@ -146,3 +146,50 @@
     box-shadow: inset 0 0 0 2px var(--md-gold);
   }
 }
+
+/* ============================================================
+   分段进度轨 `md-rail` / `md-rail-seg`（现代风）
+   ------------------------------------------------------------
+   通用组件 `kit_modern::ModernProgressRail`：按题序铺开的一排细条。
+   四态走 `data-state`：right 绿 / wrong 告警红 / now 行动橙 / todo 表面三档；
+   整条 `role="img"` 带完整汇总说明，段本身 `aria-hidden`，旁边必须有文字读数。
+   与 `.md-verdict-strip`（带符号的方格结论条）及 `.md-tape`（矩阵格）分工不同。
+   ============================================================ */
+@layer components {
+  .md-rail {
+    display: flex;
+    gap: 3px;
+    width: 100%;
+  }
+
+  .md-rail-seg {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 8px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+    transition: background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-rail-seg[data-state="right"] {
+    background-color: var(--md-green);
+  }
+
+  .md-rail-seg[data-state="wrong"] {
+    background-color: var(--md-danger);
+  }
+
+  .md-rail-seg[data-state="now"] {
+    background-color: var(--md-accent);
+  }
+
+  .md-rail-seg[data-state="todo"] {
+    background-color: var(--md-surface-3);
+  }
+
+  @media (width < 480px) {
+    .md-rail {
+      gap: 2px;
+    }
+  }
+}

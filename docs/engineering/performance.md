@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **10.49 MiB**（11,003,183 B，2026-12-16） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.66 MiB**（2,786,633 B，2026-12-16；预算 2,800,000 B，余量约 0.5%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.2 KiB / 74.6 KiB（76,360 B，2026-12-16） | 样式表预算 77,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **10.54 MiB**（11,047,125 B，2026-12-16） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.66 MiB**（2,794,251 B，2026-12-16；预算 2,800,000 B，余量约 0.2%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.2 KiB / 76.2 KiB（77,993 B，2026-12-16） | 样式表预算 78,500 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -200,7 +200,9 @@
   增量换来的是可跨页复用的任务检查行组件与备考排班台整页版式（长日期的三列排班、数字 + 6px 压力条、14 日作答柱与四类状态），**拆不进 Worker**（纯 CSS，没有新增重计算）；面板 / 表单 / 任务行已分别复用 `ModernPanel` / `ui::Field` 等通用件，没有为这一页另起面板或控件样式。余量约 1.1%，下一次上调前仍先按本节口径回收单页规则。
 - **2026-12-16 现代风 `/exam-schedule` 按 S9 排期查证台落地**（新分片 `kit/27-exam-schedule.css` 的口径带 / 四列渠道行 / 五项核对单 / 三张站内入口卡 / 边界三格），实测 br 74,658 → **75,335 B（+677 B）**（含二轮审核修正：删 1 条空操作规则、三个编号字号改字面 11px），未上调预算（余量剩 0.2%）；面板 / 脚注 / 标签 / 按钮全部复用 `ModernPanel` / `ModernNoteRow` / `ui::Badge` / `ui::ButtonLink`，没有新增通用组件。下一轮再涨需先按本节口径回收单页规则。
 - **2026-12-16 样式表预算 75,500 B 放到 77,000 B**：现代风 `/cheat-sheet` 按 S9 手册版式落地（新分片 `kit/28-cheat-sheet.css` 的封面 / 264px 吸顶目录 / 章头定义行 / 手册完 / A4 打印 token 与两栏 + `interaction.css` 的目录悬停与 `:target` 左轨），实测 br 75,335 → **76,360 B（+1.0 KiB）**（二轮审核回收了重复的面板正文 padding 规则）。
-  增量换来的是 10 章 112 条考点从卡片墙改为可定位、可整册打印的手册版式，**拆不进 Worker**（纯 CSS）；页头 / 面板 / 吸顶 / 空态 / 按钮全部复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `EmptyState` / `ui::Button`，通用面板只补了可选的 `title_id`（供目录 `<nav aria-labelledby>` 关联）与 `title_heading`（目录标题改用 `<p>`，避免大纲跳级），没有新增通用组件。余量约 0.8%，下一次上调前仍先按本节口径回收单页规则。
+  增量换来的是 10 章 112 条考点从卡片墙改为可定位、可整册打印的手册版式，**拆不进 Worker**（纯 CSS）；页头 / 面板 / 吸顶 / 空态 / 按钮全部复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `EmptyState` / `ui::Button`，通用面板只补了可选的 `title_id`（供目录 `<nav aria-labelledby>` 关联）与 `title_tag`（目录标题改用 `<p>`，避免大纲跳级；后续易混题判断台 / 完成态再用 `H2`），没有新增通用组件。余量约 0.8%，下一次上调前仍先按本节口径回收单页规则。
+- **2026-12-16 样式表预算 77,000 B 放到 78,500 B**：现代风 `/confusables` 按 S9 辨析对照台落地（新分片 `kit/29-confusables.css` 的索引 / 连续辨析册 / 判断台 / 本轮读数 / 完成态 + 通用 `md-rail` / `md-takeaway` / `md-seg-tabs` 少量规则），实测 br 76,360 → **77,993 B（+1.6 KiB）**；主包 wasm 2,786,633 → **2,794,251 B（+7.4 KiB）**，仍在 2,800,000 B 内（余量约 0.2%）。
+  增量换来的是 10 组辨析条目从 10 张卡片改为「吸顶索引 + 连续对照册」、19 道判断从通用题卡改为「19 段进度轨 + 等权判断键 + 判定带 + 本轮读数」的整页版式，**拆不进 Worker**（纯 CSS + 薄视图层，没有重计算）；复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ui::Tabs`（`TabsList segmented` 只加外观变体）/ `ui::Button` / `ui::Badge`，新增两个可通用组件 `ModernProgressRail`（分段进度轨，判断台 / 本轮读数共用）与 `ModernTakeaway`（结论带，10 组「一句话记住」共用）。样式表余量约 0.6%；**wasm 余量约 0.2%**，下一次上调前仍先按本节口径回收单页规则 / 视图。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 
@@ -348,7 +350,7 @@ wasm-bindgen --target web --no-typescript --out-dir /tmp/split --out-name ham-we
 `f32` 最大差 1.5e-5 dB（146 016 组网格），`i16`（刻度 1/512）能压到 76 KiB 但最坏差 2.5e-2 dB（34.696 vs 34.721），只量化三张表、保留 `FAM` 为 `f32` 也一样，所以存 `f64` 原样。
 若真要省这块体积：把 `atmospheric_noise` 整块挪进纯计算 Worker，主包只留 `postMessage` 与降级；台站链路预算的 `outcome()` 现在是纯派生，要改成 `Resource` + 占位态，并重测全部链路预算 e2e。
 
-**样式表余量**（预算 77,000 B、实测 76,360 B，余量约 0.8%，见 §5.2）：新页面只要用到样式表里还没有的 Tailwind 类就会涨；
+**样式表余量**（预算 78,500 B、实测 77,993 B，余量约 0.6%，见 §5.2）：新页面只要用到样式表里还没有的 Tailwind 类就会涨；
 手机端单列要写 `grid-cols-1` 才能让长文案下拉截断，该类已在样式表里。`perf-budget.json` 的样式表 `baseline` 只用于显示增量，不参与判定。
 
 **未验证项**：频谱 / 瀑布图、NEC 三维方向图、摩尔斯训练器这类每帧更新的页面，`erase_components` 前后的运行时开销没压测过，是体积方向唯一的已知缺口。

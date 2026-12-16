@@ -666,5 +666,43 @@
   "exam.cheat-sheet-print-note": "A4 · manual completo",
   "exam.cheat-sheet-end": "FIN DEL MANUAL",
   "exam.cheat-sheet-empty": "Esta edición no tiene puntos de examen que recopilar",
-  "exam.cheat-sheet-empty-hint": "Los puntos de examen aparecerán aquí cuando se complete el sistema de categorías."
+  "exam.cheat-sheet-empty-hint": "Los puntos de examen aparecerán aquí cuando se complete el sistema de categorías.",
+  "exam.confusables-answer-you-picked": "Tu elección",
+  "exam.confusables-back-highlight": "En revisión",
+  "exam.confusables-concepts-count": {
+    "one": "{} concepto",
+    "other": "{} conceptos"
+  },
+  "exam.confusables-confusion-label": "Confusión habitual",
+  "exam.confusables-drill-panel": "PRÁCTICA DE JUICIO",
+  "exam.confusables-entries-panel": "ENTRADAS",
+  "exam.confusables-fixed-order": "orden fijo",
+  "exam.confusables-groups-count": {
+    "one": "{} grupo",
+    "other": "{} grupos"
+  },
+  "exam.confusables-index-nav": "Índice de entradas confusas",
+  "exam.confusables-index-note": "Datos estáticos · orden fijo",
+  "exam.confusables-index-panel": "ÍNDICE",
+  "exam.confusables-jump": "Ir al grupo {}: {}",
+  "exam.confusables-kicker": "REFERENCIA / CONFUSABLES",
+  "exam.confusables-legend-aria": "Leyenda del progreso",
+  "exam.confusables-mode-aria": "Modo de página",
+  "exam.confusables-progress-label": {
+    "one": "{} pregunta V/F: {} correcta, {} incorrecta, {} sin responder",
+    "other": "{} preguntas V/F: {} correctas, {} incorrectas, {} sin responder"
+  },
+  "exam.confusables-questions-count": {
+    "one": "{} pregunta V/F",
+    "other": "{} preguntas V/F"
+  },
+  "exam.confusables-session-note": "Si fallas puedes revisar el grupo correspondiente; esta ronda no se guarda y se reinicia al recargar.",
+  "exam.confusables-session-order": {
+    "one": "Orden fijo · {} pregunta",
+    "other": "Orden fijo · {} preguntas"
+  },
+  "exam.confusables-session-panel": "SESIÓN",
+  "exam.confusables-static-tag": "STATIC · compilación",
+  "exam.confusables-view-result": "Ver resultado",
+  "exam.confusables-your-choice": "Tu elección: "
 }

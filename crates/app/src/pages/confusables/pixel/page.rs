@@ -1,19 +1,15 @@
-//! 易混淆概念辨析页：速查表 + 判断题练习的切换外壳。
+//! 易混淆概念辨析（像素风）：保留原卡片版式与通用判断题卡。
 
 use ham_web_core::confusables::CONFUSABLES;
 use leptos::prelude::*;
 
-use super::confusables_quiz::ConfusablesQuiz;
+use super::quiz::ConfusablesQuiz;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::i18n::t;
 use crate::ui::{Chip, ChipGroup};
-use crate::util::set_title;
 
 #[component]
-pub fn ConfusablesPage() -> impl IntoView {
-  set_title("exam.confusing-concepts");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(crate) fn PixelConfusablesPage() -> impl IntoView {
   let quiz = RwSignal::new(false);
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">

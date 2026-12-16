@@ -13,6 +13,19 @@ use leptos::prelude::*;
 use crate::cn::cn;
 use crate::ui::TextValue;
 
+/// 面板标题用的标签。
+///
+/// 默认 `H3`；本页顶级分区（判断台 / 完成态）用 `H2`；标题会排在章 / 组 `h2` **之前**时用 `P`，
+/// 避免目录 / 索引把大纲跳级。
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum PanelTitleTag {
+  H2,
+  #[default]
+  H3,
+  /// 同款样式，不进文档大纲。
+  P,
+}
+
 /// 仪器面板：标题 + 右侧 meta + 可选动作 + 正文。
 #[component]
 pub fn ModernPanel(
@@ -31,21 +44,37 @@ pub fn ModernPanel(
   /// 标题元素的 id（`<nav aria-labelledby="…">` 这类跨元素引用用）。
   #[prop(optional, into)]
   title_id: Option<String>,
-  /// 标题是否进文档大纲。默认 `true`（`<h3>`）；面板标题在章 `h2` **之前**时传
-  /// `false`，改成同款样式的 `<p>`，避免目录 `h3` 早于章名 `h2` 的跳级。
-  #[prop(optional, default = true)]
-  title_heading: bool,
+  /// 标题标签。见 [`PanelTitleTag`]。
+  #[prop(optional, default = PanelTitleTag::H3)]
+  title_tag: PanelTitleTag,
+  /// 标题是否可被脚本聚焦（完成态把焦点送到标题时传 `"-1"`）。
+  #[prop(optional, into)]
+  title_tabindex: Option<&'static str>,
   /// 正文贴边（列表 / 表格自己带内距）：只去掉 `.md-panel-body` 的 14px 内距。
   #[prop(optional)]
   flush: bool,
   #[prop(optional, into)] class: String,
   children: Children,
 ) -> impl IntoView {
-  let title_node = if title_heading {
-    view! { <h3 id=title_id.clone() class="md-panel-head-title">{move || title.get()}</h3> }
-      .into_any()
-  } else {
-    view! { <p id=title_id class="md-panel-head-title">{move || title.get()}</p> }.into_any()
+  let title_node = match title_tag {
+    PanelTitleTag::H2 => view! {
+      <h2 id=title_id.clone() class="md-panel-head-title" tabindex=title_tabindex>
+        {move || title.get()}
+      </h2>
+    }
+    .into_any(),
+    PanelTitleTag::H3 => view! {
+      <h3 id=title_id.clone() class="md-panel-head-title" tabindex=title_tabindex>
+        {move || title.get()}
+      </h3>
+    }
+    .into_any(),
+    PanelTitleTag::P => view! {
+      <p id=title_id class="md-panel-head-title" tabindex=title_tabindex>
+        {move || title.get()}
+      </p>
+    }
+    .into_any(),
   };
 
   view! {

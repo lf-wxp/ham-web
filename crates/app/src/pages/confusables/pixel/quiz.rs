@@ -1,4 +1,4 @@
-//! 易混淆概念辨析的判断题练习。
+//! 易混淆概念辨析的判断题练习（像素风）。
 
 use ham_web_core::confusables::CONFUSABLE_QUIZ;
 use leptos::prelude::*;

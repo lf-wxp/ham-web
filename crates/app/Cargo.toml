@@ -81,6 +81,8 @@ features = [
   "HtmlImageElement",
   "HtmlInputElement",
   "HtmlTextAreaElement",
+  # 回看时清掉索引跳转留下的 `:target` hash（`history.replaceState`）：不新增历史记录、不触发 hashchange
+  "History",
   "IdbDatabase",
   "IdbFactory",
   "IdbObjectStore",

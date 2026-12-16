@@ -1,11 +1,13 @@
 # S9 · 易混淆辨析页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/confusables` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> [`pg_confusables`](s9-console-design.html#/pg_confusables)（`docs/design/modern/s9/src/pages/pg_confusables.js` + `style/page-specific.css`），
-> **产品页未改**（`crates/app/src/pages/confusables/` 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/confusables/confusables_page.rs`、`confusables_quiz.rs` 与 `crates/core/src/confusables.rs`
-> 的现行全部功能——页头标题 / 副标题、速查 / 辨析练习切换、10 组辨析条目、35 个概念定义、一句话记住、19 道判断题、
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/confusables` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> [`pg_confusables`](s9-console-design.html#/pg_confusables)（`docs/design/modern/s9/src/pages/pg_confusables.js` + `style/page-specific.css`）。
+> **落地状态（2026-12-16）**：现代风已按本方案落到 `crates/app/src/pages/confusables/modern/`（像素风保留旧版式
+> `crates/app/src/pages/confusables/pixel/`），设计板专用的数据契约 / 状态矩阵 / 回看链路 / 族级参考不进产品页。
+> **功能基线**：现代风见 `modern/`；像素风旧版式见 `pixel/page.rs`、`pixel/quiz.rs`；数据见 `crates/core/src/confusables.rs`。
+> 覆盖页头标题 / 副标题、速查 / 辨析练习切换、10 组辨析条目、35 个概念定义、一句话记住、19 道判断题、
 > 正确 / 错误计数、判分解析、关联易混点、回看辨析表、练习完成与再来一轮；逐项对照见 §1.1 与 §4.0。
+> **审核追踪**：落地后的 refactory-review 条目与修复状态见 §9。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；取值以源码为准（规范 §1.3）。
 > 本文的 `s9-conf-*` 类名与 `--s9-*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/confusables` 已提升为**页面级板** `pg_confusables`（`key: 'reference'`，签名 `index`）；落板方式见 §7，验收见 §8。
@@ -78,8 +80,8 @@
 | P4 | **名称列固定宽度，行高随换行跳动** | 桌面 `dt` 144px、`dd` 288px；移动 `dt` 112px、`dd` 184px；移动行高 **39 / 57px** 混排；首组高 371px | 长名称换行后行高不齐，扫读节奏断；窄屏名称与说明挤在一行 |
 | P5 | **模式切换像筛选器，不像页面状态** | 两枚 30px Chip 位于页头最右（桌面 x=1152、y=81；移动 y=141）；移动页头高 122px | 这是「换一块内容」而不是「过滤同一份数据」，但控件语义与视觉都像筛选；用户不知道切换会丢进度 |
 | P6 | **练习没有位置感，也没有主行动** | 桌面题卡仅 200px 高（答后 291px），900px 视口内大量留白；只有文字「第 X / 19 题」；「下一题」是行尾 Ghost，答前禁用、答后仍弱 | 19 题像一条没有刻度的长带；答完后最该点的「下一题」不突出 |
-| P7 | **「回看辨析表 →」是死链** | `confusables_quiz.rs:131` 指向 `#confusables-list`；该 id 只在 `confusables_page.rs:46` 的速查分支里存在。切到练习后实测 `document.getElementById('confusables-list') === null` | 答错后想回看，点了没反应；这是现有动作的闭环断了 |
-| P8 | **切换模式会静默丢掉本轮答题** | `confusables_page.rs:41-44` 用 `if quiz.get()` 条件渲染；切到速查会卸载 `ConfusablesQuiz`，`index` / `answered` / `correct` / `wrong` 全部回到初值 | 去速查看一眼再回来，19 题从头开始；与「回看」的意图直接冲突 |
+| P7 | **「回看辨析表 →」是死链** | 旧实现（现 `pixel/quiz.rs`）指向 `#confusables-list`；该 id 只在速查分支里存在。切到练习后实测 `document.getElementById('confusables-list') === null` | 答错后想回看，点了没反应；这是现有动作的闭环断了。**现代风已修**（Tabs 常驻）；像素风仍如此，另开任务 |
+| P8 | **切换模式会静默丢掉本轮答题** | 旧实现（现 `pixel/page.rs`）用 `if quiz.get()` 条件渲染；切到速查会卸载练习视图，进度全部回到初值 | 去速查看一眼再回来，19 题从头开始；与「回看」的意图直接冲突。**现代风已修**；像素风仍如此 |
 | P9 | **两枚判断键权重不等，且不标记选择** | 「正确 ✓」是 `Variant::Default` 实心橙，「错误 ✗」是 `Outline`；答后两键都禁用，只有文字说明对错 | 默认答案被视觉加权；用户无法从键位本身确认「我选了哪个 / 哪个才是对的」 |
 
 补充事实：旧页面**没有横向溢出**（390px 下 `scrollWidth = 390`）；它不是「窄」，而是**目录、层级与练习状态**没有被设计出来。
@@ -370,7 +372,10 @@
    行间 1px 分隔线；名称与说明都允许换行；不截断、不加 `title` 兜底（内容必须完整可读）。
 4. **区分带**：`一句话记住` 等宽标签（`--accent-ink`，11px）+ 正文（14px / `--fg`）；左侧 2px `--accent` 轨，8% 洗底；
    `role="note"`，`aria-label="一句话记住"`。
-5. **组间**：1px `--line`；组内不再套卡片；`:target` / `data-highlight` 时左侧 2px 行动色轨 + 洗底，并显示「当前回看」标签。
+5. **组间**：1px `--line`；组内不再套卡片；索引目标与 `data-highlight` 都画左侧 2px 行动色轨 + 洗底，
+   但「当前回看」标签**只在** `data-highlight`（练习回看）时显示——索引跳转的目标不算回看（见 §4.6）。
+   产品用显式 `data-target`（由 hash 状态派生，替代 `:target`；Chromium 在 `history.replaceState`
+   去掉 hash 后不会刷新 `:target` 匹配，见 §9 R12），视觉与 `:target` 等价。
 
 **为什么不是折叠**：10 组 / 35 个概念是考前速查，折叠会把「扫读」变成「点击」；现有页面也没有折叠，不新增。
 
@@ -425,7 +430,7 @@
 
 - 组号由 `topic` 标题在 `CONFUSABLES` 中匹配下标得到（现有数据，不新增映射表）。
 - 高亮是瞬态 UI 状态（`RwSignal<Option<usize>>`），不写 URL、不写存储。
-- 若用户直接点索引跳到某组，不显示「当前回看」标签，只显示 `:target` 左轨；两者语义不同。
+- 若用户直接点索引跳到某组，不显示「当前回看」标签，只显示目标组左轨（产品的 `data-target` / 视觉等价于 `:target`）；两者语义不同。
 
 ### 4.7 空 / 加载 / 错误态
 
@@ -488,7 +493,7 @@
 
 | 层级 | 字号 / 行高 | 用法 |
 | --- | --- | --- |
-| 页面标题 | 30 / 1.15 / 600 | 「易混淆概念辨析」 |
+| 页面标题 | 30 / 1.15 / 900 | 「易混淆概念辨析」（与设计板 `.s9-h` / 产品一致） |
 | 组名 | 20 / 1.3 / 600 | 每组标题 |
 | 题干 | 21 / 1.55 / 600 | 判断题陈述 |
 | 正文 | 14 / 1.6 | 概念说明、解析、区分句 |
@@ -611,19 +616,19 @@
   回看按钮可切回速查并定位到第 4 组。
 - 不进入产品代码：`s9-conf-*` 类名、`--s9-*` token、`S9.*` 运行时（规范 §1.1）。
 
-### 7.2 产品映射（后续实现参考）
+### 7.2 产品映射（已落地）
 
 | 设计板 | 产品落点 | 说明 |
 | --- | --- | --- |
-| 页面壳 + 模式 Tabs | `crates/app/src/pages/confusables/confusables_page.rs` | 用 `Tabs` 包住页头与内容；`TabsList` 放进 `PageHeader` actions；两个 `TabsPanel` 放 `PageContainer` |
-| 索引 | 新增 `confusables_index.rs`（或页面内子组件） | `StickyPanel` + `<nav>`；`max-w` 只来自 `PageContainer` / `--page-max`；不手写 sticky 偏移 |
-| 辨析册 | 新增 `confusables_entry.rs`（或页面内子组件） | 一个文件一个组件；`dl` / `dt` / `dd`；组号由 `enumerate()` 派生 |
-| 判断台 | `confusables_quiz.rs` | 保留 `CONFUSABLE_QUIZ` 与判分；新增 `history` + 进度轨 + 判定带；`on_review` 回调由页面壳注入 |
-| 回看 | 页面壳 Effect | `pending_anchor` + `tab = reference`；下一帧 `scroll_into_view`；高亮 2s；不写 URL |
-| 计数 | 页面壳 | `CONFUSABLES.len()` / `sum(items.len())` / `CONFUSABLE_QUIZ.len()` |
-| 文案 | `data/i18n/{zh,en,es}/exam.json` | 复用 `exam.reference` / `exam.quiz` / `exam.remember` / `exam.next` / `exam.correct` / `exam.wrong` / `exam.review-table` 等；新增眉标、索引、常见混淆、进度图例、当前回看等词条，三语齐全后 `cargo make i18n-pack` |
-| 现代风样式 | `style/modern/` 的页面专属段 | 复用 `md-*` token；索引 / 进度轨 / 判定带等新块只写一次；不改像素风 |
-| 像素风 | `crates/app/src/pages/confusables/` 旧分支 | 本轮设计不要求像素风同步；若落地，另写像素版式，不把 S9 类名带进产品 |
+| 页面壳 + 模式 Tabs | `modern/page.rs` | `Tabs` 包住页头与内容；`TabsList segmented` 在页头 actions；两个 `TabsPanel` 常驻 |
+| 索引 | `modern/index.rs` | `StickyPanel` + `<nav>`；`max-w` 只来自 `PageContainer` / `--page-max`；不手写 sticky 偏移 |
+| 辨析册 | `modern/manual.rs` + `modern/entry.rs` | 一个文件一个组件；`dl` / `dt` / `dd`；组号由 `enumerate()` 派生 |
+| 判断台 | `modern/drill.rs` + `modern/quiz.rs` + `modern/session.rs` + `modern/result.rs` | `history: Vec<Option<bool>>` + 进度轨 + 判定带；`on_review` 由页面壳注入 |
+| 回看 | `modern/page.rs` | 切速查 + `scroll_into_view` + `data-highlight` 2s；不写 URL |
+| 计数 | `modern/` 派生 | `CONFUSABLES.len()` / `sum(items.len())` / `CONFUSABLE_QUIZ.len()` |
+| 文案 | `data/i18n/{zh,en,es}/exam.json` | 复用既有词条 + 新增眉标 / 索引 / 图例等；三语齐全后 `cargo make i18n-pack` |
+| 现代风样式 | `style/modern/kit/29-confusables.css` + 通用 `md-rail` / `md-takeaway` / `md-seg-tabs` | 复用 `md-*` token；不改像素风 |
+| 像素风 | `pixel/page.rs` + `pixel/quiz.rs` | 本轮刻意保留旧 ChipGroup + 条件卸载；P7 / P8 仍在，另开任务 |
 
 **实现约束**：
 
@@ -677,13 +682,58 @@
 - [ ] 数据契约面板显示 `CONFUSABLES` / `CONFUSABLE_QUIZ`、静态可得、无空态、无存储。
 - [ ] 覆盖文档 `s9-console-page-coverage.md` 的 `/confusables` 行改为「页面级板」；计数同步 53 + 133。
 
-### 8.4 产品（后续实现时）
+### 8.4 产品
 
-- [ ] 使用 `crates/app/src/ui/` 的 `Tabs` / `Button` / `PageHeader` / `PageContainer` / `StickyPanel`；不新增本地输入 / 类名工厂。
-- [ ] 不手写 `sticky top-[…px]`；索引吸顶走 `StickyPanel`。
-- [ ] 新词条 zh / en / es 齐全；`cargo make i18n-pack` 后 en / es 不回落中文。
-- [ ] 跑 `e2e` 的移动端横向溢出与 i18n 布局用例（像素风 / 现代风各一档，如落地两套皮肤）。
-- [ ] `/confusables` 仍为 `PageSignature::Index`；路由、存储、判分口径不变。
+- [x] 使用 `crates/app/src/ui/` 的 `Tabs` / `Button` / `PageHeader` / `PageContainer` / `StickyPanel`；不新增本地输入 / 类名工厂。
+- [x] 不手写 `sticky top-[…px]`；索引吸顶走 `StickyPanel`。
+- [x] 新词条 zh / en / es 齐全；提交前 `cargo make i18n-pack`。
+- [x] 跑 `e2e` 的移动端横向溢出与 i18n 布局用例（像素风 / 现代风各一档：`mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 各 6 条通过）。
+- [x] `/confusables` 仍为 `PageSignature::Index`；路由、存储、判分口径不变。
+
+---
+
+## 9. 审核与修复追踪（2026-12-16，两轮）
+
+> 对象：现代风 `/confusables` 落地后的未提交变更；对照本文 + 设计板 `pg_confusables` / `.s9-conf-*`，
+> 以及 AGENTS 硬规则。口径：refactory-review → 全面修复；状态 `待修` → `已修` / `已登记`。
+> R1–R11 为第一轮；R12–R20 为第二轮（落地后复审）发现与修复。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 高 | 本文开头 / §1.1 / §7.2 | 仍写 `confusables_page.rs` / `confusables_quiz.rs`；文件已迁到 `pixel/` + `modern/` | 路径与产品映射表同步到新目录；P7 / P8 注明现代风已修、像素仍旧 | 已修 |
+| R2 | 高 | 流程门禁 | 改了 `data/i18n/{zh,en,es}/exam.json`，未 pack 则 en / es 回落中文 | 提交前 `cargo make i18n-pack` + `cargo make check`；至少跑 `confusables_modern.spec.ts` | 已登记 |
+| R3 | 中 | `modern/drill.rs` | `title_heading=false` 的可见 `<p>` + 同文案 sr-only `<h2>`，读屏可能播两遍 | `ModernPanel` 新增 `PanelTitleTag::{H2,H3,P}`；判断台用 `H2`，去掉 sr-only 副本 | 已修 |
+| R4 | 中 | `e2e/tests/confusables_modern.spec.ts` | `waitForTimeout(2200)` 测 2s 高亮，偏脆 | 改为 `expect(…).not.toHaveAttribute("data-highlight", "1", { timeout: 4000 })` | 已修 |
+| R5 | 中 | `modern/quiz.rs` / `session.rs` / `result.rs` | `correct` / `wrong` / `unanswered` 各 `derive` 一遍 `tally`；第一轮只在 session 合了一份，第二轮仍与 result 各算一份 | 由 `ConfusablesQuiz` 统一 `Memo<QuizTally>`，经 props 传给判断台 / 本轮读数 / 完成态共用（R14 一并收敛） | 已修 |
+| R6 | 中 | `modern/result.rs` | 手写 `md-panel md-panel-flush`，绕过 `ModernPanel` | 改走 `ModernPanel`（`H2` + `title_tabindex="-1"`）；CSS 把仪器头改成分数卡标题 | 已修 |
+| R7 | 低 | `perf-budget.json` / `performance.md` | wasm br 余量约 0.2%（2,794,251 / 2,800,000） | 本轮可提交；下轮优先回收单页 CSS / 视图，避免再抬 wasm max | 已登记 |
+| R8 | 低 | 本文 §5.2 | 页面标题字重写成 600；板与产品是 `.s9-h` 的 900 | 表改为 900，并注明以板为准 | 已修 |
+| R9 | 低 | 设计板 CSS / 本文 §4 | 板对 `:target` 也显示「当前回看」；产品只在 `data-highlight` 时显示 | 产品更符合 §4.6；正文改为「轨两边都有、标签只在回看」；板差异不改产品 | 已登记 |
+| R10 | 低 | `modern/index.rs` | 锚点链接上 `aria-controls` 非典型，已有 `aria-label` | 删除 `aria-controls` | 已修 |
+| R11 | 低 | `pixel/` | 像素风仍 ChipGroup 条件卸载，P7 / P8 仍在 | 本轮刻意不做；双皮肤行为一致需另开任务 | 已登记 |
+| R12 | 高 | `modern/page.rs` / `modern/index.rs` / `modern/mod.rs` / `modern/entry.rs` / `modern/manual.rs` / `29-confusables.css` | 索引 hash · `:target` · `active_index` 三份状态不同步：点索引跳第 4 组后去练习回看第 1 组，旧 `:target` 与新 `data-highlight` 同时高亮，2s 后旧组仍残留，URL 停在 `#conf-04`；深链 `/confusables#conf-04` 与浏览器前进 / 后退时当前行固定停在 01。另实测 Chromium 在 `history.replaceState` 去掉 hash 后不会刷新 `:target` 匹配，不能靠清 hash 清掉旧高亮 | 初始化 `active_index` / `hash_index` 从 hash 派生，监听 `hashchange` 同步当前行与目标组；带组 hash 首次进入 `after_next_paint` 滚到目标；回看用 `history.replaceState` 清旧组 hash 并清空 `hash_index`；高亮改由显式 `data-target`（hash 目标，只画轨 / 洗底）与 `data-highlight`（回看 2s，带标签）两份状态驱动，不再依赖 `:target`；抽 `util::jump_to_id` / `scroll_to_id` 共用 | 已修 |
+| R13 | 中 | `modern/page.rs` / `modern/drill.rs` / `modern/quiz.rs` | 回看切到速查后焦点留在被隐藏的按钮上，掉回 `body`；「再来一轮」卸载完成面板后焦点同样丢失 | 回看下一帧先 `focus_group`（`section[tabindex=-1]`）再滚动；`ConfusablesQuiz` 维护 `focus_request`，重启后新题干的判断台据此把焦点交给题干，首次挂载仍不抢焦点 | 已修 |
+| R14 | 中 | `modern/entry.rs` / `modern/index.rs` / `modern/quiz.rs` / `modern/result.rs` / `modern/session.rs` / `modern/drill.rs` / `cheat_sheet/modern/toc.rs` | 相同逻辑多处实现：`entry.rs` 内联 `concepts_count_text`；索引锚点点击与速查目录各写一份且丢了 Router 拦截说明；`tally` Memo 两份；`picked` 反推两处 | `entry` 复用 `concepts_count_text`；锚点点击 / 滚动收敛到 `util::jump_to_id` / `scroll_to_id` 并共用 `is_plain_click`；统一 `Memo<QuizTally>`；抽 `chosen_answer` 一处推导；文档 R5 同步修正 | 已修 |
+| R15 | 中 | `modern/mod.rs` / `crates/core/src/confusables.rs` | `tally` / `rail_states` / `group_index` 放在 `crates/app` 且无单测，不符合分层硬规则 | 下沉为 `ham-web-core::confusables` 的 `QuizTally` / `QuizSegment` / `quiz_tally` / `quiz_segments` / `group_index` 并补单测（当前段、完成态、已答当前题、空历史、topic 反查） | 已修 |
+| R16 | 中 | `e2e/tests/confusables_modern.spec.ts` | 回看滚动只断言 `top >= 80`，不滚动也能过；缺跨组回看 / 深链 / 前进后退 / 焦点 / 减少动态 / 完成态 axe 用例 | 改为轮询目标组 top 落在 70–110px；补新用例覆盖 hash 同步（`data-target`）、跨组回看、焦点、深链与 `goBack`；补 reduced-motion 降级断言与完成态 axe 扫描 | 已修 |
+| R17 | 低 | `modern/page.rs` / `modern/drill.rs` / `modern/result.rs` / `modern/entry.rs` | 定时器创建失败 `.ok()` 丢掉错误会让高亮永久停留；`topic` 反查失败时回看按钮成死按钮；完成态标题 id 两处硬编码；概念行字母推导对 >26 行越界 | 定时器失败分支立即清高亮；`topic` 缺失时隐藏回看按钮并用标题名兜底；结果标题 id 提成 `RESULT_TITLE_ID` 常量；`row_letter` 超过 Z 退化为序号 | 已修 |
+| R18 | 低 | `docs/ui/modern.md` / `docs/ui/modern-classes.md` / `docs/design/modern/s9-cheat-sheet-page-redesign.md` | `modern.md:438` 空行打断表格、`md-seg-tabs` 少前导点；`modern-classes.md` 计数 1443 与 `check-structure` 的 1442 不一致；速查文档仍称旧属性 `title_heading` | 删除空行、补点号、计数改 1442；速查文档标注旧名已改为 `title_tag` | 已修 |
+| R19 | 低 | `modern/index.rs` / `data/i18n/*/exam.json` | 索引 `<nav>` 用面板标题做名称「索引 / INDEX」，与本文 §4.2 / §5.7 的「辨析条目索引」不一致 | 新增 `exam.confusables-index-nav`（zh / en / es），`<nav aria-label>` 用独立名称；e2e 同步 | 已修 |
+| R20 | 低 | `perf-budget.json` / `docs/engineering/performance.md` | 样式表预算 78,500 / 实测 77,993（余量约 0.6%），wasm 余量约 0.2%，后续改动空间极薄 | 本轮不改预算上限；登记为下一轮优先回收项并持续核对 `cargo make ci` 体积门禁 | 已登记 |
+
+### 9.1 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check`（正式提交用 `cargo make ci`）
+3. `e2e/tests/confusables_modern.spec.ts`；布局变更时再加 `mobile_overflow` / `i18n_layout`（`E2E_UI_STYLE=modern`，像素风同跑）
+
+> 第二轮关闭项：R12–R19；流程 / 后续登记项：R2 / R7 / R9 / R11 / R20。
+> 第二轮验证记录（2026-12-16）：
+> - `cargo fmt --all -- --check`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core confusables`（5 条）全绿；
+> - `i18n-pack` 重新生成（en / es 各 6692 条）、`check-structure`（类名索引 1442）、`check-ui`、`check-readme`、`check-e2e` 全绿；
+> - `check-i18n` 的本页词条全部通过，全量仍被**既有**的 `tools.deck-count` / `tools.deck-map-meta`（en 一句话两个可数名词）拦住，与本页无关，需另开 tools 词条修正；
+> - `confusables_modern.spec.ts` 6 条通过（含新增 hash / 跨组回看、焦点、减少动态、完成态 axe）；`mobile_overflow.spec.ts` + `i18n_layout.spec.ts` 现代风与像素风各 6 条通过（`E2E_BASE_URL=http://127.0.0.1:3030`，dev 构建）。
+> - 未在本轮执行 release 构建 / `cargo make ci` 体积门禁与全量 `cargo make check`；提交前按 AGENTS 跑 `cargo make ci`，并复核 `perf-budget.json` 基线（R20）。
 
 ---
 
