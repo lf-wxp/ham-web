@@ -3,8 +3,6 @@
 //! 跳转后把焦点交给目标章节、章节项与章头亮 2s 后淡出（`aria-current="location"`
 //! 只在这 2s 内存在）；不写 URL、不做滚动监听，也不假装「当前章」。
 
-use std::time::Duration;
-
 use leptos::prelude::*;
 
 use super::{
@@ -14,39 +12,22 @@ use super::{
 use crate::after_paint::is_plain_click;
 use crate::components::common::StickyPanel;
 use crate::i18n::{t, tp_around};
+use crate::util::HighlightTimer;
 
 #[component]
 pub(super) fn FormulaIndex(entries: Vec<IndexEntry>, built: RwSignal<usize>) -> impl IntoView {
   let total_entries = entries.len();
-  let timer: StoredValue<Option<TimeoutHandle>> = StoredValue::new(None);
+  let timer = HighlightTimer::new(HIGHLIGHT_MS, clear_chapter_marks);
   // 点尚未挂载的章时暂存目标；`Effect` 订阅 `built`，目标章挂上后自动跳转。
   // Effect 随组件卸载自动清理，不需要跨帧轮询或访问卸载后的响应式存储。
   let pending: RwSignal<Option<usize>> = RwSignal::new(None);
 
-  let clear_timer = move || {
-    if let Some(Some(handle)) = timer.try_get_value() {
-      handle.clear();
-    }
-    let _ = timer.try_set_value(None);
-  };
-  let arm_timer =
-    move || match set_timeout_with_handle(clear_chapter_marks, Duration::from_millis(HIGHLIGHT_MS))
-    {
-      Ok(handle) => {
-        let _ = timer.try_set_value(Some(handle));
-      }
-      Err(_) => {
-        let _ = timer.try_set_value(None);
-        clear_chapter_marks();
-      }
-    };
-
   let on_jump = Callback::new(move |index: usize| {
-    clear_timer();
+    timer.clear();
     clear_chapter_marks();
     let _ = pending.try_set(None);
     if jump_to_chapter(index) {
-      arm_timer();
+      timer.arm();
     } else {
       let _ = pending.try_set(Some(index));
     }
@@ -58,7 +39,7 @@ pub(super) fn FormulaIndex(entries: Vec<IndexEntry>, built: RwSignal<usize>) -> 
     };
     if jump_to_chapter(index) {
       let _ = pending.try_set(None);
-      arm_timer();
+      timer.arm();
       true
     } else {
       false
@@ -79,10 +60,6 @@ pub(super) fn FormulaIndex(entries: Vec<IndexEntry>, built: RwSignal<usize>) -> 
     crate::after_paint::after_next_paint(move || {
       let _ = finish_pending();
     });
-  });
-
-  on_cleanup(move || {
-    clear_timer();
   });
 
   view! {

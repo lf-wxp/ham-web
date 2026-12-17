@@ -1,12 +1,10 @@
-use ham_web_core::exam::shuffle_in_place;
-use ham_web_core::reference::CALL_AREAS;
 use leptos::prelude::*;
 
+use super::quiz::next_call_area_question;
 use crate::components::quiz_option::QuizOption;
 use crate::data;
 use crate::i18n::{t, tf};
 use crate::ui::Button;
-use crate::util::random;
 
 /// 呼号分区测验：给分区号（0–9）选对应地区。
 #[component]
@@ -19,27 +17,10 @@ pub(super) fn CallAreaQuiz() -> impl IntoView {
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    if CALL_AREAS.len() >= 4 {
-      let ans_idx = (random() * CALL_AREAS.len() as f64) as usize;
-      let ans = &CALL_AREAS[ans_idx];
-      let mut distractors: Vec<String> = Vec::new();
-      let mut guard = 0;
-      while distractors.len() < 3 && guard < 200 {
-        guard += 1;
-        let di = (random() * CALL_AREAS.len() as f64) as usize;
-        let d = &CALL_AREAS[di];
-        if di != ans_idx && d.regions != ans.regions && !distractors.contains(&d.regions.to_owned())
-        {
-          distractors.push(d.regions.to_owned());
-        }
-      }
-      let mut opts = vec![ans.regions.to_owned()];
-      opts.extend(distractors);
-      let mut rng = random;
-      shuffle_in_place(&mut opts, &mut rng);
-      question.set(ans.digit.to_owned());
-      options.set(opts);
-      answer.set_value(ans.regions.to_owned());
+    if let Some(next) = next_call_area_question() {
+      question.set(next.digit.to_owned());
+      options.set(next.options.into_iter().map(str::to_owned).collect());
+      answer.set_value(next.answer.to_owned());
     }
     feedback.set(None);
   };

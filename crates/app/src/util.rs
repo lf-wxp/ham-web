@@ -4,10 +4,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::Duration;
 
 use crate::i18n::{t, tf};
 use ham_web_core::qsl_image;
 use ham_web_core::qso_audio;
+use leptos::prelude::{
+  GetValue, SetValue, StoredValue, TimeoutHandle, on_cleanup, set_timeout_with_handle,
+};
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 
@@ -222,6 +226,130 @@ pub fn scroll_to_element_below(el: &web_sys::Element, extra: f64) {
     - extra
     - 12.0;
   window().scroll_to_with_x_and_y(0.0, y.max(0.0));
+}
+
+/// 批量设置 / 移除 DOM 属性（跳转高亮等不触发渲染的就地标记）。
+pub fn set_attr_on_all(selector: &str, attr: &str, value: Option<&str>) {
+  let Ok(list) = document().query_selector_all(selector) else {
+    return;
+  };
+  for i in 0..list.length() {
+    let Some(node) = list.item(i) else {
+      continue;
+    };
+    let Some(el) = node.dyn_ref::<web_sys::Element>() else {
+      continue;
+    };
+    if let Some(v) = value {
+      let _ = el.set_attribute(attr, v);
+    } else {
+      let _ = el.remove_attribute(attr);
+    }
+  }
+}
+
+/// `StickyPanel` 吸顶条最终位置距导航栏下沿的间距。
+///
+/// 挂载后约 400ms 才写入 inline `top`：写入后直接取 `top - 导航下沿`；
+/// 还没写入时页头与吸顶条都还在自然流里，两者底 / 顶差就是同一间距（不受滚动影响）。
+pub fn sticky_panel_gap(bar: &web_sys::Element) -> f64 {
+  let nav_bottom = document()
+    .query_selector(".md-nav")
+    .ok()
+    .flatten()
+    .map_or(0.0, |nav| nav.get_bounding_client_rect().bottom());
+  let inline_top = bar
+    .dyn_ref::<web_sys::HtmlElement>()
+    .and_then(|el| {
+      web_sys::HtmlElement::style(el)
+        .get_property_value("top")
+        .ok()
+    })
+    .and_then(|v| {
+      v.trim()
+        .strip_suffix("px")
+        .and_then(|n| n.parse::<f64>().ok())
+    });
+  if let Some(top) = inline_top {
+    return (top - nav_bottom).max(0.0);
+  }
+  document()
+    .query_selector("main header")
+    .ok()
+    .flatten()
+    .map_or(0.0, |header| {
+      (bar.get_bounding_client_rect().top() - header.get_bounding_client_rect().bottom()).max(0.0)
+    })
+}
+
+/// 把焦点交给目标（`tabindex="-1"`）并滚到指定吸顶条下方（不写 URL hash）。
+///
+/// `bar_selector` 是页内第二根吸顶栏（如 `.md-pfx-index` / `.md-form-index`）；
+/// 找不到时只让出导航高度。目标若仍被吸顶条压住，按实际矩形再补一次。
+pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: &str) {
+  if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
+    let _ = el.focus();
+  }
+  let bar = document().query_selector(bar_selector).ok().flatten();
+  let (bar_height, bar_gap) = bar.as_ref().map_or((0.0, 0.0), |bar| {
+    (
+      bar.get_bounding_client_rect().height(),
+      sticky_panel_gap(bar),
+    )
+  });
+  scroll_to_element_below(target, bar_height + bar_gap);
+  if let Some(bar) = bar {
+    let gap =
+      target.get_bounding_client_rect().top() - (bar.get_bounding_client_rect().bottom() + 12.0);
+    if gap < 0.0 {
+      window().scroll_by_with_x_and_y(0.0, gap);
+    }
+  }
+}
+
+/// 页内跳转的 2s 高亮计时器：`arm` 重新计时、`clear` 取消，随组件卸载自动清理。
+///
+/// 前缀页（`.md-pfx-index`）与公式页（`.md-form-index`）共用这一份，页面只提供
+/// 清除 DOM 标记的回调（不触发渲染的就地标记）。
+#[derive(Clone, Copy)]
+pub struct HighlightTimer {
+  handle: StoredValue<Option<TimeoutHandle>>,
+  clear_marks: fn(),
+  duration_ms: u64,
+}
+
+impl HighlightTimer {
+  /// 在当前响应式作用域创建；作用域清理时取消未触发的计时。
+  pub fn new(duration_ms: u64, clear_marks: fn()) -> Self {
+    let timer = Self {
+      handle: StoredValue::new(None),
+      clear_marks,
+      duration_ms,
+    };
+    on_cleanup(move || timer.clear());
+    timer
+  }
+
+  /// 取消未触发的计时（不清标记）。
+  pub fn clear(&self) {
+    if let Some(Some(handle)) = self.handle.try_get_value() {
+      handle.clear();
+    }
+    let _ = self.handle.try_set_value(None);
+  }
+
+  /// 重新开始计时；`set_timeout` 失败时立即清掉标记，不把旧高亮留在页面上。
+  pub fn arm(&self) {
+    match set_timeout_with_handle(self.clear_marks, Duration::from_millis(self.duration_ms)) {
+      Ok(handle) => {
+        let _ = self.handle.try_set_value(Some(handle));
+      }
+      Err(_) => {
+        let _ = self.handle.try_set_value(None);
+        (self.clear_marks)();
+      }
+    }
+  }
 }
 
 /// 把指定 id 的元素滚进视口（尊重元素自身的 `scroll-margin-top`）；找不到时静默跳过。

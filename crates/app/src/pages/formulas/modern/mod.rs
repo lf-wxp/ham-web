@@ -19,10 +19,9 @@ mod unit_row;
 
 use ham_web_core::formulas::{FORMULA_GROUPS, Formula};
 use ham_web_core::unit_conversions::UNIT_CONVERSION_GROUPS;
-use wasm_bindgen::JsCast;
 
 use crate::i18n::{t, tf, tp};
-use crate::util::document;
+use crate::util::{self, document};
 
 pub(super) use page::ModernFormulas;
 
@@ -207,65 +206,11 @@ pub(super) fn jump_label(entry: &IndexEntry) -> String {
   )
 }
 
-/// 批量设置 / 移除 DOM 属性（跳转标记不触发渲染）。
-fn set_attr_on_all(selector: &str, attr: &str, value: Option<&str>) {
-  let Ok(list) = document().query_selector_all(selector) else {
-    return;
-  };
-  for i in 0..list.length() {
-    let Some(node) = list.item(i) else {
-      continue;
-    };
-    let Some(el) = node.dyn_ref::<web_sys::Element>() else {
-      continue;
-    };
-    if let Some(v) = value {
-      let _ = el.set_attribute(attr, v);
-    } else {
-      let _ = el.remove_attribute(attr);
-    }
-  }
-}
-
 /// 清除章节条与章头上的跳转标记（2s 后或新跳转时）。
 pub(super) fn clear_chapter_marks() {
-  set_attr_on_all(".md-form-chapter[data-on]", "data-on", None);
-  set_attr_on_all(".md-form-index-row[data-on]", "data-on", None);
-  set_attr_on_all(".md-form-index-row[aria-current]", "aria-current", None);
-}
-
-/// 吸顶章节条最终位置距导航栏下沿的间距。
-///
-/// `StickyPanel` 挂载后约 400ms 才写入 inline `top`：写入后直接取 `top - 导航下沿`；
-/// 还没写入时页头与章节条都还在自然流里，两者底 / 顶差就是同一间距（不受滚动影响）。
-fn sticky_bar_gap(bar: &web_sys::Element) -> f64 {
-  let nav_bottom = document()
-    .query_selector(".md-nav")
-    .ok()
-    .flatten()
-    .map_or(0.0, |nav| nav.get_bounding_client_rect().bottom());
-  let inline_top = bar
-    .dyn_ref::<web_sys::HtmlElement>()
-    .and_then(|el| {
-      web_sys::HtmlElement::style(el)
-        .get_property_value("top")
-        .ok()
-    })
-    .and_then(|v| {
-      v.trim()
-        .strip_suffix("px")
-        .and_then(|n| n.parse::<f64>().ok())
-    });
-  if let Some(top) = inline_top {
-    return (top - nav_bottom).max(0.0);
-  }
-  document()
-    .query_selector("main header")
-    .ok()
-    .flatten()
-    .map_or(0.0, |header| {
-      (bar.get_bounding_client_rect().top() - header.get_bounding_client_rect().bottom()).max(0.0)
-    })
+  util::set_attr_on_all(".md-form-chapter[data-on]", "data-on", None);
+  util::set_attr_on_all(".md-form-index-row[data-on]", "data-on", None);
+  util::set_attr_on_all(".md-form-index-row[aria-current]", "aria-current", None);
 }
 
 /// 跳到某一章：滚动到章头下方、把焦点交给章节、章节项与章头亮 2s。
@@ -286,22 +231,6 @@ pub(super) fn jump_to_chapter(index: usize) -> bool {
     let _ = link.set_attribute("data-on", "1");
     let _ = link.set_attribute("aria-current", "location");
   }
-  if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
-    let _ = el.focus();
-  }
-  // 吸顶章节条的实际高度与自身间距从 DOM 量，不写死偏移。
-  let bar = document().query_selector(".md-form-index").ok().flatten();
-  let (bar_height, bar_gap) = bar.as_ref().map_or((0.0, 0.0), |bar| {
-    (bar.get_bounding_client_rect().height(), sticky_bar_gap(bar))
-  });
-  crate::util::scroll_to_element_below(&target, bar_height + bar_gap);
-  // 兜底校正：目标若仍被章节条压住，按实际矩形再补一次。
-  if let Some(bar) = bar {
-    let gap =
-      target.get_bounding_client_rect().top() - (bar.get_bounding_client_rect().bottom() + 12.0);
-    if gap < 0.0 {
-      crate::util::window().scroll_by_with_x_and_y(0.0, gap);
-    }
-  }
+  util::focus_and_scroll_below_sticky(&target, ".md-form-index");
   true
 }

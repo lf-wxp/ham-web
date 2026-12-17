@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_prefixes.js · 呼号前缀（/prefixes）页面级板
-   功能基线：crates/app/src/pages/prefixes/prefixes_page.rs + call_area_quiz.rs；
+   功能基线：crates/app/src/pages/prefixes/pixel.rs + call_area_quiz.rs（现代风 modern/ + 共用 quiz.rs）；
    6 大洲 83 条呼号前缀、10 个中国分区号 4 选 1、正确 / 错误计数、下一题；
    页尾「自测 3 题」「相关主题」由路由外壳追加，本板只标位置，行为不变。
    版面：页头 → 6 项大洲索引（吸顶）→ 连续前缀登记册 → 分区测验
@@ -324,7 +324,6 @@ S9.B.pg_prefixes = () => {
       </div>
       <div class="s9-pfx-sub-row">
         <p class="s9-pfx-sub">ITU 前缀分配 · 中国分区小测</p>
-        <a class="s9-pfx-jump" href="#pfx-drill" data-act="pfx-jump" data-target="pfx-drill">分区测验 ${F.iconSvg('chevron', { className: 's9-ico-inline' })}</a>
       </div>
       <p class="s9-pfx-scope">呼号结构图解、台站类别与斜杠后缀已归到 <a href="#/${escText(callsignBoard)}" data-act="go" data-board="${escText(callsignBoard)}">呼号知识</a></p>
     </div>

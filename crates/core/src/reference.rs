@@ -1,6 +1,8 @@
 //! 考试速查数据：操作证类别与权限、分区号、RST 信号报告、发射类别标识、
 //! 50Ω 电平换算、功率与 dBm 对照、单位前缀、通联英语短句。
 
+use crate::exam::shuffle_in_place;
+
 /// 操作证类别与使用权限。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LicenseClass {
@@ -85,6 +87,48 @@ pub const CALL_AREAS: &[CallArea] = &[
     regions: "新疆 · 西藏",
   },
 ];
+
+/// 一道分区测验题：分区号、正确答案与打乱后的 4 枚地区选项（均为原始中文数据）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallAreaQuestion {
+  pub digit: &'static str,
+  pub answer: &'static str,
+  pub options: Vec<&'static str>,
+}
+
+/// 从 [`CALL_AREAS`] 抽 1 个分区号 + 3 个不同地区作干扰项并打乱。
+///
+/// `rng` 返回 `[0, 1)`；不足 4 条或抽干扰项失败时返回 `None`。
+#[must_use]
+pub fn next_call_area_question(rng: &mut impl FnMut() -> f64) -> Option<CallAreaQuestion> {
+  let len = CALL_AREAS.len();
+  if len < 4 {
+    return None;
+  }
+  let answer_idx = ((rng() * len as f64) as usize).min(len - 1);
+  let answer = &CALL_AREAS[answer_idx];
+  let mut distractors: Vec<&'static str> = Vec::new();
+  let mut guard = 0;
+  while distractors.len() < 3 && guard < 200 {
+    guard += 1;
+    let distractor_idx = ((rng() * len as f64) as usize).min(len - 1);
+    let region = CALL_AREAS[distractor_idx].regions;
+    if distractor_idx != answer_idx && region != answer.regions && !distractors.contains(&region) {
+      distractors.push(region);
+    }
+  }
+  if distractors.len() < 3 {
+    return None;
+  }
+  let mut options = vec![answer.regions];
+  options.extend(distractors);
+  shuffle_in_place(&mut options, rng);
+  Some(CallAreaQuestion {
+    digit: answer.digit,
+    answer: answer.regions,
+    options,
+  })
+}
 
 /// 省级行政区与它所辖的分区号（分区号地图用）。
 ///
@@ -724,6 +768,51 @@ mod tests {
     assert_eq!(colors[0], call_area_color("1"));
     let unique: std::collections::BTreeSet<&String> = colors.iter().collect();
     assert_eq!(unique.len(), colors.len(), "十个分区号必须有十种颜色");
+  }
+
+  fn sequence() -> impl FnMut() -> f64 {
+    let values = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+    let mut i = 0;
+    move || {
+      let v = values[i % values.len()];
+      i += 1;
+      v
+    }
+  }
+
+  #[test]
+  fn call_area_question_has_four_unique_options() {
+    let mut rng = sequence();
+    let q = next_call_area_question(&mut rng).expect("ten areas yield a question");
+    assert_eq!(q.options.len(), 4);
+    assert!(q.options.contains(&q.answer));
+    let unique: std::collections::BTreeSet<_> = q.options.iter().copied().collect();
+    assert_eq!(unique.len(), 4);
+    assert!(
+      CALL_AREAS
+        .iter()
+        .any(|a| a.digit == q.digit && a.regions == q.answer),
+      "digit/answer must come from CALL_AREAS"
+    );
+    for opt in &q.options {
+      assert!(CALL_AREAS.iter().any(|a| a.regions == *opt));
+    }
+  }
+
+  #[test]
+  fn call_area_question_rng_at_upper_bound_stays_in_range() {
+    // 首值 1.0 会被夹到末项；后续递增才能抽出不同干扰项。关键是索引不越界 panic。
+    let values = [1.0, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
+    let mut i = 0;
+    let mut rng = || {
+      let v = values[i % values.len()];
+      i += 1;
+      v
+    };
+    let q = next_call_area_question(&mut rng).expect("clamped index still builds");
+    assert_eq!(q.options.len(), 4);
+    assert!(q.options.contains(&q.answer));
+    assert_eq!(q.digit, CALL_AREAS[CALL_AREAS.len() - 1].digit);
   }
 
   /// 只比「互不相同」看不出色相表被改、明度奇偶口径被换：把十档的精确输出钉死。

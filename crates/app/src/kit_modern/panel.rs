@@ -41,6 +41,12 @@ pub fn ModernPanel(
   /// 页内锚点（求解条的跳转 Chip 用它定位）。
   #[prop(optional, into)]
   id: Option<String>,
+  /// 可被脚本聚焦（页内锚点跳转的目标面板）：通常传 `"-1"`。
+  #[prop(optional, into)]
+  tabindex: Option<&'static str>,
+  /// 以面板标题作为区域名的 `aria-labelledby` 引用（传「标题的 id」）。
+  #[prop(optional, into)]
+  aria_labelledby: Option<String>,
   /// 标题元素的 id（`<nav aria-labelledby="…">` 这类跨元素引用用）。
   #[prop(optional, into)]
   title_id: Option<String>,
@@ -78,7 +84,12 @@ pub fn ModernPanel(
   };
 
   view! {
-    <section id=id class=cn(&["md-panel md-panel-flush", &class])>
+    <section
+      id=id
+      class=cn(&["md-panel md-panel-flush", &class])
+      tabindex=tabindex
+      aria-labelledby=aria_labelledby
+    >
       <div class="md-panel-head">
         {title_node}
         {meta

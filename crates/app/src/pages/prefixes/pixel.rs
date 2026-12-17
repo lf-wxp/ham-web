@@ -1,18 +1,18 @@
+//! 呼号前缀（像素风）：保留原卡片布局与分区小测。
+//!
+//! 现代风在 `modern/` 按设计板 `pg_prefixes` 落成「大洲索引 + 前缀登记册 + 分区测验」；
+//! 两套皮肤共用 `PREFIX_GROUPS` / `CALL_AREAS` 与界面词条。
+
 use ham_web_core::prefixes::PREFIX_GROUPS;
 use leptos::prelude::*;
 
+use super::call_area_quiz::CallAreaQuiz;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
-use crate::util::set_title;
-
-use super::call_area_quiz::CallAreaQuiz;
 use crate::i18n::{t, tf};
 
 #[component]
-pub fn PrefixesPage() -> impl IntoView {
-  set_title("shell.callsign-prefixes");
-  // 本页自带页头（不是 `KnowledgePage`），译文要自己挂一次，否则大洲与前缀表在英文界面仍是中文。
-  data::use_knowledge_i18n();
+pub(super) fn PixelPrefixes() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

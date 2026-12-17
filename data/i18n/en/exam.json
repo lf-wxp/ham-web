@@ -752,5 +752,34 @@
   },
   "exam.formula-example": "e.g.",
   "exam.formula-duplicate-note": "Of {} conversions, {} repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group; they are counted once and kept by group.",
+  "exam.prefixes-kicker": "REFERENCE / PREFIXES",
+  "exam.prefixes-continents": {
+    "one": "{} continent",
+    "other": "{} continents"
+  },
+  "exam.prefixes-count": {
+    "one": "{} prefix",
+    "other": "{} prefixes"
+  },
+  "exam.prefixes-zones": {
+    "one": "{} zone",
+    "other": "{} zones"
+  },
+  "exam.prefixes-itu-allocation": "ITU allocation",
+  "exam.prefixes-index-label": "REGIONS",
+  "exam.prefixes-index-nav": "Continent index",
+  "exam.prefixes-jump": "Jump to {}, {}",
+  "exam.prefixes-register-panel": "PREFIX REGISTER",
+  "exam.prefixes-register-end": "End of register · {} · {}",
+  "exam.prefixes-drill-panel": "ZONE DRILL",
+  "exam.prefixes-random-quiz": "random question",
+  "exam.prefixes-zone-label": "ZONE",
+  "exam.prefixes-zone-unit": "zone",
+  "exam.prefixes-zone-aria": "Zone number {}",
+  "exam.prefixes-picked-correct": "Your pick · Correct",
+  "exam.prefixes-correct": "Correct",
+  "exam.prefixes-wrong": "Wrong",
+  "exam.prefixes-answer-wrong": "Correct answer: {}",
+  "exam.prefixes-footnote": "4 choices · skip if unsure · kept in memory only, resets on refresh.",
   "exam.static-compile-time": "STATIC · compile-time"
 }

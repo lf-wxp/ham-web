@@ -752,5 +752,34 @@
   },
   "exam.formula-example": "ej.",
   "exam.formula-duplicate-note": "De {} conversiones, {} repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. La tabla no es un séptimo grupo de fórmulas; no se cuentan dos veces y se conservan por grupo.",
+  "exam.prefixes-kicker": "REFERENCIA / PREFIJOS",
+  "exam.prefixes-continents": {
+    "one": "{} continente",
+    "other": "{} continentes"
+  },
+  "exam.prefixes-count": {
+    "one": "{} prefijo",
+    "other": "{} prefijos"
+  },
+  "exam.prefixes-zones": {
+    "one": "{} zona",
+    "other": "{} zonas"
+  },
+  "exam.prefixes-itu-allocation": "Asignación de la UIT",
+  "exam.prefixes-index-label": "REGIONES",
+  "exam.prefixes-index-nav": "Índice de continentes",
+  "exam.prefixes-jump": "Ir a {}, {}",
+  "exam.prefixes-register-panel": "REGISTRO DE PREFIJOS",
+  "exam.prefixes-register-end": "Fin del registro · {} · {}",
+  "exam.prefixes-drill-panel": "TEST DE ZONAS",
+  "exam.prefixes-random-quiz": "pregunta aleatoria",
+  "exam.prefixes-zone-label": "ZONA",
+  "exam.prefixes-zone-unit": "zona",
+  "exam.prefixes-zone-aria": "Número de zona {}",
+  "exam.prefixes-picked-correct": "Tu elección · Correcta",
+  "exam.prefixes-correct": "Correcto",
+  "exam.prefixes-wrong": "Incorrecto",
+  "exam.prefixes-answer-wrong": "Respuesta correcta: {}",
+  "exam.prefixes-footnote": "4 opciones · puedes omitir · solo en memoria, se reinicia al recargar.",
   "exam.static-compile-time": "STATIC · compilación"
 }

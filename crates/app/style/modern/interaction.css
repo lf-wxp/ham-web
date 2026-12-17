@@ -242,6 +242,60 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* 呼号前缀：大洲索引只跳锚点，悬停只换底色与底边（不位移）；选项悬停转蓝边 + 浅蓝底，
+     没有任何位移或辉光（答后按钮禁用，不参与悬停）。 */
+  #route-content[data-sig="index"] .md-pfx-index-row {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] .md-pfx-option {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    /* `:not([data-on="1"])`：2s 跳转高亮期间不参与 hover（设计板同序覆盖；本文件带 `#route-content`
+       优先级高于 kit 的 `[data-on="1"]`，不排除会把橙色高亮盖成蓝色）。 */
+    #route-content[data-sig="index"] .md-pfx-index-row:not([data-on="1"]):hover {
+      border-bottom-color: var(--md-blue);
+      background-color: var(--md-blue-soft);
+    }
+
+    #route-content[data-sig="index"] .md-pfx-option:hover:not(:disabled) {
+      transform: none;
+      border-color: var(--md-blue);
+      background-color: var(--md-blue-soft);
+      box-shadow: none;
+    }
+
+    #route-content[data-sig="index"] .md-pfx-index-jump:hover,
+    #route-content[data-sig="index"] .md-pfx-scope a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
+  #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
+  #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {
+    animation: md-pfx-rise var(--md-dur) var(--md-ease) both;
+  }
+
+  @keyframes md-pfx-rise {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
   /* 4.2.1 检索页（`index` 签名，如术语表）的筛选条随滚动常驻：结果列表很长时，
      改关键词 / 切分类不必先滚回顶部。题库浏览改成设计板的三面板结构后筛选在面板里，
      不再有吸顶条 —— 这里的吸顶只属于检索页。

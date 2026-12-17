@@ -19,12 +19,6 @@
 
 .s9-pfx-sub { max-width: 66ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
-.s9-pfx-jump { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
-
-.s9-pfx-jump:hover { text-decoration: underline; }
-
-.s9-pfx-jump:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
-
 .s9-pfx-scope { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 .s9-pfx-scope a { color: var(--accent-ink); text-decoration: none; }
