@@ -63,6 +63,7 @@
      kit/27-exam-schedule.css  考试日程（口径带 / 渠道行 / 核对单 / 站内入口 / 边界）
      kit/28-cheat-sheet.css     考点速查手册（封面 / 目录 / 章节定义行 / 手册完 / A4 打印）
      kit/29-confusables.css     易混淆概念辨析（索引 / 连续辨析册 / 判断台 / 本轮读数 / 完成态）
+     kit/30-formulas.css        公式速查（章节条 / 连续公式台 / 读数行 / 单位换算）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -97,3 +98,4 @@
 @import "./kit/27-exam-schedule.css";
 @import "./kit/28-cheat-sheet.css";
 @import "./kit/29-confusables.css";
+@import "./kit/30-formulas.css";

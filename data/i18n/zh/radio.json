@@ -61,7 +61,6 @@
   "radio.centre-lat-lon": "{} 中心：纬度 {}°，经度 {}°",
   "radio.centre-lat-lon-with-place": "{} 中心：纬度 {}°，经度 {}°　·　{}",
   "radio.min": "{} 分钟",
-  "radio.entry-count": "{} 条",
   "radio.class-bank": "{} 类题库",
   "radio.is-empty-practise-first": "{}为空，先去练习积累一些题目吧。",
   "radio.most-wanted-entity": "{}（Most Wanted 稀有实体）",

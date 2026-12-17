@@ -1,10 +1,10 @@
 # S9 · 公式速查页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/formulas` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页已落地**。描述 `/formulas` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成
 > S9 页面级板 [`indexref`](s9-console-design.html#/indexref)（`docs/design/modern/s9/src/pages/indexref.js` +
-> `s9/style/page-specific.css` 的 `.s9-form-*` 段），**产品页未改**（`crates/app/src/pages/formulas.rs`
-> 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/formulas.rs` 与 `crates/core/src/formulas.rs`、`crates/core/src/unit_conversions.rs`
+> `s9/style/page-specific.css` 的 `.s9-form-*` 段），现代风产品页已按 §7.2 实现
+> （`crates/app/src/pages/formulas/modern/` + `kit/30-formulas.css`，类名 `md-form-*`；像素风保留旧版式）。
+> **功能基线**：`crates/app/src/pages/formulas/mod.rs` 与 `crates/core/src/formulas.rs`、`crates/core/src/unit_conversions.rs`
 > 的**现行全部功能**——页头标题 / 副标题、6 组 35 条公式、4 组 14 项单位换算、29 条可代入 / 6 条仅展示、
 > 43 个 `/tools#…` 计算入口、20 个计算器锚点、公式的 KaTeX / Unicode 两态、分批挂载、i18n，以及路由外壳追加的
 > 「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
@@ -12,9 +12,8 @@
 > 取值以源码为准（规范 §1.3）。本文的 `s9-form-*` 类名与 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/formulas` 的板 id 沿用 `indexref`（`ROUTE_BOARD_OVERRIDES` 与 `spec` 板的内链都指向它），
 > 在**原文件原位重画**为页面级板；标题 / 摘要同步为「公式速查 · 公式台」。这样做不新增第二张同路由的板，
-> 也不改动 `S9.pages` 的 198 张总数。落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本文不修改任何真实功能页面。**
+> 也不改动 `S9.pages` 的 198 张总数。落板方式见 §7，验收见 §8，落地记录见 §10，审核与修复追踪见 §11。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。产品侧映射与实现以现行 `md-*` 规范为准。
 
 ---
 
@@ -618,7 +617,7 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 
 ---
 
-## 7. 落地映射（若后续实现）
+## 7. 落地映射
 
 ### 7.1 S9 侧（设计板）
 
@@ -635,12 +634,12 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 3000 端口是产品 trunk 服务，对 `/docs/...` 会回退到 SPA，不能直接打开设计板）。桌面 1440×1000、移动 390×844 均已核对；
 跳转后焦点落在章节、2s 后标记消失、行入口 Toast 显示锚点。
 
-### 7.2 产品映射（后续实现参考，不在本轮改动）
+### 7.2 产品映射（已实现）
 
 | S9 | 产品落点 | 说明 |
 | --- | --- | --- |
-| 页头 | `PageHeader` | 标题 key 不变；副标题换新 key；不新增 actions |
-| 章节条 | `StickyPanel` + `<nav aria-label>` + `<a href="#ch-01">` | 吸顶偏移用 `--sticky-top`；`scroll-margin-top: calc(var(--sticky-top) + 8px)`；点击后 `focus()` 章节 |
+| 页头 | `ModernPageHead` | 标题 key 不变；副标题换新 key；右侧读数与静态标签放 `actions`，`49 条 · 7 章` 放 `badge`；不是操作按钮 |
+| 章节条 | `StickyPanel` + `<nav aria-label>` + `<a href="#ch-01">` | 吸顶偏移由 `StickyPanel` 写入 `--sticky-top`；跳转用 `scroll_to_element_below`，让出导航栏 + 章节条实测高度 + 章节条与导航栏的间距 + 12px（`scroll-margin-top: calc(var(--md-nav-h) + 96px)` 只作原生锚点兜底）；点击后 `focus()` 章节 |
 | 公式台 | 一个 `md-panel` + `md-panel-head` | 面板体 `padding: 0`；7 个 `<section>`（h2） |
 | 章 | `h2` + 32px 等宽章号 + 计数 | 章号 `aria-hidden`；`id="ch-01"` / `tabindex="-1"` |
 | 行 | `<a href="/tools#…">` / `<div>` | 行容器两列：22px 序号 + 内容；公式用 `md-formula` 的 18px 变体 |
@@ -649,7 +648,7 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 | 单位换算 | 第 07 章 + 4 个 `h3` 子组 | 子组头 12px 600 + 计数；每项多一行示例 |
 | 两列 | `sm:grid-cols-2` + 成对包装 | 每对共用一条上边线；窄屏单列 |
 | 公式排版 | 保留 `data-tex` + KaTeX 增强 | 槽位 18px / `.katex` 1.05em；KaTeX 不可用时 Unicode |
-| 分批挂载 | 保留 `FIRST_GROUPS` / `each_frame` | 首帧 2 章，之后每帧 +1；章节条首帧即出 |
+| 分批挂载 | `formulas::grow_built`（两套皮肤共用） | 首帧 2 章，之后每帧 +1；章节条首帧即出 |
 
 **产品侧 CSS 建议**：新增 `md-formula-row` / `md-formula-name` / `md-formula-expr` / `md-formula-note` /
 `md-formula-action` / `md-formula-readonly` 等类，**必须同步** [`docs/ui/modern-classes.md`](../../ui/modern-classes.md)
@@ -661,22 +660,24 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 
 ### 7.3 新增 / 调整词条（落地时补 zh / en / es）
 
-| key | zh | en（建议） | es（建议） |
-| --- | --- | --- | --- |
-| `exam.formula-reference-sub` | 高频必背公式与单位换算；可代入的条目右侧常驻「计算 →」，直达对应计算器。 | Must-know formulas and unit conversions. Rows with a calculator keep a visible “Calculate →”. | Fórmulas y conversiones esenciales. Las filas con calculadora muestran «Calcular →». |
-| `exam.formula-chapters` | 章节 | Chapters | Capítulos |
-| `exam.formula-total` | {} 条 · {} 章 | {} items · {} chapters | {} entradas · {} capítulos |
-| `exam.formula-rows` | {} 条 | {} items | {} entradas |
-| `exam.formula-tool-count` | {} 可算 | {} with calculator | {} con calculadora |
-| `exam.formula-readonly` | 仅展示 | Reference only | Solo consulta |
-| `exam.formula-bench` | 公式台 | Formula bench | Banco de fórmulas |
-| `exam.formula-bench-meta` | {} 组公式 + {} 组换算 · {} 条 | {} formula groups + {} conversion groups · {} items | {} grupos de fórmulas + {} de conversión · {} entradas |
-| `exam.formula-bench-end` | 公式台完 · {} 条 | End of bench · {} items | Fin del banco · {} entradas |
-| `exam.formula-index-foot` | {} 条 · {} 可代入 · {} 仅展示 | {} items · {} with calculator · {} reference only | {} entradas · {} con calculadora · {} solo consulta |
-| `exam.formula-units-meta` | {} 项 · {} 组 · 全可算 | {} conversions · {} groups · all with calculator | {} conversiones · {} grupos · todas con calculadora |
-| `exam.formula-example` | 例 | e.g. | ej. |
-| `exam.formula-static-note` | 静态 · 顺序固定 | Static · fixed order | Estático · orden fijo |
-| `exam.formula-duplicate-note` | {} 项里 {} 项与第 02–04 章同式，本章多给一条数值示例：换算表不是第 7 组公式，是同一批公式的「代入实例」。不重复计数，按分组保留。 | {} of {} conversions repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group. | {} de {} conversiones repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. |
+落地时部分表内键已拆成共享键 + 复数键（见下表「落地」列与 §10）：查词条以 `data/i18n/{zh,en,es}` 为准，本表保留设计意图。
+
+| key | zh | en（建议） | es（建议） | 落地 |
+| --- | --- | --- | --- | --- |
+| `exam.formula-reference-sub` | 高频必背公式与单位换算；可代入的条目右侧常驻「计算 →」，直达对应计算器。 | Must-know formulas and unit conversions. Rows with a calculator keep a visible “Calculate →”. | Fórmulas y conversiones esenciales. Las filas con calculadora muestran «Calcular →». | 同左 |
+| `exam.formula-chapters` | 章节 | Chapters | Capítulos | 同左（产品为「章节 / CHAPTERS」双语 kicker） |
+| `exam.formula-total` | {} 条 · {} 章 | {} items · {} chapters | {} entradas · {} capítulos | 拆为 `common.pair` + `exam.formula-item-count` / `exam.formula-chapter-count` |
+| `exam.formula-rows` | {} 条 | {} items | {} entradas | 落地为 `exam.formula-item-count`（公式页专用复数键） |
+| `exam.formula-tool-count` | {} 可算 | {} with calculator | {} con calculadora | `exam.formula-calc-rows` 等复数键 |
+| `exam.formula-readonly` | 仅展示 | Reference only | Solo consulta | 同左 |
+| `exam.formula-bench` | 公式台 | Formula bench | Banco de fórmulas | 同左 |
+| `exam.formula-bench-meta` | {} 组公式 + {} 组换算 · {} 条 | {} formula groups + {} conversion groups · {} items | {} grupos de fórmulas + {} de conversión · {} entradas | 复数键拆分 |
+| `exam.formula-bench-end` | 公式台完 · {} 条 | End of bench · {} items | Fin del banco · {} entradas | 同左 |
+| `exam.formula-index-foot` | {} 条 · {} 可代入 · {} 仅展示 | {} items · {} with calculator · {} reference only | {} entradas · {} con calculadora · {} solo consulta | 拆为 `exam.formula-item-count` + `exam.formula-calc-rows` + `exam.formula-readonly-rows` |
+| `exam.formula-units-meta` | {} 项 · {} 组 · 全可算 | {} conversions · {} groups · all with calculator | {} conversiones · {} grupos · todas con calculadora | 同左意图，复数键 |
+| `exam.formula-example` | 例 | e.g. | ej. | 同左 |
+| `exam.formula-static-note` | 静态 · 顺序固定 | Static · fixed order | Estático · orden fijo | 同左 |
+| `exam.formula-duplicate-note` | {} 项里 {} 项与第 02–04 章同式，本章多给一条数值示例：换算表不是第 7 组公式，是同一批公式的「代入实例」。不重复计数，按分组保留。 | Of {} conversions, {} repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group; they are counted once and kept by group. | De {} conversiones, {} repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. La tabla no es un séptimo grupo de fórmulas; no se cuentan dos veces y se conservan por grupo. | 占位顺序均为 `[total, repeated]`（与 `unit_chapter.rs` 传参一致；中文逐字沿用设计板 / §2.6 与 §4.6 的原型文案） |
 
 计数词条走仓库现有复数规则（`t` + `tp`）；英文 / 西语的 `{} 条 / {} 项` 不要硬拼。`计算 →` 继续用
 `knowledge.calculate`（已存在）；「仅展示」是新 key。若产品不采用「公式台」这个板面名，`exam.formula-bench` 可改为
@@ -698,7 +699,7 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 - 旧页面约 2900 个节点（7 面板 + 49 小块 + 文本），一次建完是长任务，所以有 `FIRST_GROUPS=2` 的分批挂载。
   新设计的节点数相当（49 行 + 7 章头 + 章节条），**保留分批挂载**；章节条与页头首帧渲染，章逐帧补。
 - 行内容全部是静态常量；没有图片、没有请求、没有 `Memo` / store 依赖；计数是 `len()` 与 `is_some()` 的 O(n) 计算（n ≤ 49）。
-- 跳转只做 DOM 滚动 + 焦点 + 2s 定时器，不触发信号更新 / 重渲染；不写 URL。
+- 跳转只做 DOM 滚动 + 焦点 + 2s 定时器；待挂载章由 `pending` 信号 + `built` 订阅的 `Effect` 驱动，不触发整页重渲染；不写 URL。
 - 长说明与长公式用 `overflow-wrap: anywhere`，不引入 `scrollWidth` 溢出；章节条横向滚动只发生在条内。
 - 不新增「最近查看」「已读」等跨页状态；页面刷新回到页首，不读 localStorage / sessionStorage。
 
@@ -752,10 +753,10 @@ Toast / 弹层 / 抽屉 / 空态卡片 / 错误块 / 骨架屏。**一个都没�
 
 ### 9.1 现状
 
-- 产品页：`http://127.0.0.1:3000/formulas`（3000 端口 trunk 热更新；本轮用它测量旧页面的尺寸与交互）。
+- 产品页（现代风已按本方案实现）：`http://127.0.0.1:3000/formulas`（3000 端口 trunk 热更新）。
 - 设计板：`docs/design/modern/s9-console-design.html#/indexref`（静态文件；3000 端口的 trunk 对 `/docs/...` 会回退 SPA，
-  所以本轮用仓库根静态服务器 `python3 -m http.server 8124` 打开）。
-- 产品页未改，像素风未改；本文只是设计提案 + 设计板落地。
+  所以用仓库根静态服务器 `python3 -m http.server 8124` 打开）。
+- 像素风保留旧卡片版式（`crates/app/src/pages/formulas/pixel.rs`）。
 
 ### 9.2 查看方式
 
@@ -874,4 +875,87 @@ python3 -m http.server 8124
 
 ---
 
-**一句话边界**：这是一份 **S9 现代风设计提案 + 设计板落地**；产品 `formulas.rs` 与像素风均未改，落不落地、何时落地由产品决定。
+## 10. 现代风落地记录
+
+- **代码落点**：`crates/app/src/pages/formulas/`（`mod.rs` 按皮肤派发 + 共用 `FIRST_GROUPS` / `grow_built`；`modern/` 下
+  `page.rs` / `index.rs` / `bench.rs` / `chapter.rs` / `row.rs` / `action.rs` / `unit_chapter.rs` / `unit_group.rs` / `unit_row.rs`；
+  `pixel.rs` 保留旧卡片版式）。样式在 `crates/app/style/modern/kit/30-formulas.css`（`md-form-*`），悬停 / 聚焦与章头左轨过渡在
+  `interaction.css` 的 `#route-content[data-sig="index"]` 分支。
+- **复用组件**：`ModernPageHead`（眉标 / 标题 / 徽标 / 副标题 / 右侧读数与 `ui::Badge`）、`ModernPanel`（`flush` +
+  `PanelTitleTag::P`，面板头「公式台 / BENCH」+ 派生 meta）、`StickyPanel`（章节条吸顶并写入 `--sticky-top`）、
+  `ui::Badge` / `TextValue`。页面内 `FormulaAction`（`modern/action.rs`）承载公式行 / 换算行共用的「计算 →」/「仅展示」；
+  页面专属的章节条 / 读数行 / 换算子组按 `md-form-*` 收在页面目录，不跨页借用。
+- **交互与数据**：章节条点击拦截普通左键点击（修饰键保留浏览器行为），先清上一轮定时器与标记，给章节项写
+  `data-on="1"` / `aria-current="location"`、把焦点交给 `<section tabindex="-1">`，按章节条实测高度 + 与导航栏的间距
+  调用 `util::scroll_to_element_below` 滚到章头下方 12px；2s 后清除标记（定时器创建失败时立即清除）。**不写 location.hash**
+  （刷新回到页首）。首帧 2 章、之后每帧 +1 章，第 07 章与「公式台完」最后出现；点尚未挂载的章时记入 `pending` 信号，
+  `Effect` 订阅 `built`，目标挂上后自动完成滚动 / 聚焦 / 标记（Effect 随组件卸载自动清理，不跨帧轮询、不访问卸载后的
+  `StoredValue`）。
+  - 计数与条目全部来自 `FORMULA_GROUPS` / `UNIT_CONVERSION_GROUPS`；相对公式同式项数由
+    `ham_web_core::unit_conversions::repeated_formula_count()` 派生（9 项，key 清单有存在 / 去重单测）。
+  - 可代入行的入口拆成 `exam.formula-calc` + `aria-hidden` 的 `→`，读屏只读「计算」；「仅展示」行是
+    `<div>` + 文本，不做成禁用按钮。换算示例保留 `例` 标记与每项一行的数值示例。
+  - 词条新增于 zh / en / es（`exam.formula-*`），计数走 `tp` / `tp_around` 复数规则；
+    公式页条目数用专用复数键 `exam.formula-item-count`；静态标签复用共享 `exam.static-compile-time`
+    （与易混辨析页共用）；首页 OnAir / DX Spots 的紧凑读数复用 `i18n::compact_count`（中文「N 条」复用
+    `shell.scan-unit` 的「条」，英 / 西语保持裸数字），不再使用已删的 `radio.entry-count`。
+  - 第 07 章章尾说明中文逐字沿用设计板原型「14 项里 9 项与第 02–04 章同式…」，三语占位顺序统一为 `[total, repeated]`。
+- **设计板评审区不进产品页**：状态矩阵、数据契约、族级参考、`页尾 / AFTER` 示意不渲染；页尾自测与相关主题仍由
+  路由外壳追加。
+- **验收**：`e2e/tests/formulas_modern.spec.ts` 覆盖真实数据派生计数、7 章 / 49 行、29 链接 + 6 仅展示、首帧点未挂载章
+  （rAF 闸门固定为首帧 2 章）、章节跳转焦点与 2s 清除、不写 URL、三语窄屏布局（含 <480 面板头 meta 可见）与深浅色
+  axe 扫描，并补像素风旧卡片版式冒烟。
+
+---
+
+## 11. 审核与修复追踪（2026-12-17）
+
+> 对象：现代风 `/formulas` 落地后的未提交变更；对照本文 + 设计板 `indexref` / `.s9-form-*`，以及 AGENTS 硬规则。
+> 口径：refactory-review → 全面修复；状态 `待修` → `已修` / `已登记`（不改，写明理由）。
+> 全部关闭后本节保留作落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 高 | `unit_chapter.rs`；`data/i18n/zh/exam.json` `exam.formula-duplicate-note`；`e2e/tests/formulas_modern.spec.ts` | 传参 `[repeated, total]`，中文模板写成「{} 项里 {} 项」→ 渲染成「9 项里 14 项」，与设计板「14 项里 9 项」语义相反；e2e 还断言错误文案 | 第二轮复审改为 `[total, repeated]`，中文恢复原型文案，同步 en / es、e2e 与 §7.3（见 R10） | 已修 |
+| R2 | 中 | `onair.rs` / `dx_spots.rs`；删 `radio.entry-count`；新 `common.item-count` | 公式页顺带把首页复仇 / DX Spots 的 en/es 从裸数字改成 `N items` / `N entradas`；「{} 条」又与中文反向索引唯一性冲突 | 第二轮复审改用 `i18n::compact_count`：中文复用 `shell.scan-unit` 的「条」恢复「N 条」，en / es 保持裸数字；删除 `radio.entry-count` / `common.item-count`（见 R11） | 已修 |
+| R3 | 中 | `page.rs` `FIRST_GROUPS=2`；`jump_to_chapter` | 章节条首帧完整，03–07 章逐帧挂载；点未挂载章时 `get_element_by_id` 失败直接 `return false`，静默无反馈 | 第二轮复审把每帧重试 + 代数令牌改为 `pending` 信号 + `built` 订阅的 `Effect`（自动清理，不轮询外部状态）；同时修吸顶条 400ms 时序偏移与定时器失败清理（见 R9） | 已修 |
+| R4 | 中 | `data/i18n/es/exam.json` `exam.formula-duplicate-note` | 西语缺「不是第 7 组公式 / 不重复计数」收束句，三语信息量不一致 | 按 §7.3 补全西语收束句（R10 同步为总数在前语序） | 已修 |
+| R5 | 低 | `30-formulas.css` `.md-form-index-kicker` | 产品加了 `text-transform: uppercase`，设计板章节条 kicker 没有 | 去掉 uppercase，保留字距与 muted 色 | 已修 |
+| R6 | 低 | `row.rs` / `unit_row.rs` | 「计算 →」DOM 在公式行与换算行各写一份 | 第二轮复审抽出 `modern/action.rs` 的 `FormulaAction`，两处共用（见 R13） | 已修 |
+| R7 | 低 | 本文 §7.3 | 表列 `formula-total` / `formula-index-foot` 等，实现已拆成 `common.pair` + 复数键；后人按表硬找会迷 | §7.3 加「落地」列与拆分说明；查词条以 i18n 文件为准 | 已修 |
+
+### 11.2 第二轮审核与全面修复（2026-12-17）
+
+> 对象：第一轮落地后的最新暂存变更；逐项对照设计板 `indexref` / `.s9-form-*`、设计文档与 AGENTS 硬规则。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R8 | 高 | `crates/app/style/modern/kit/30-formulas.css`；`e2e/tests/formulas_modern.spec.ts` | `<720` 只覆盖了 `min/max-width` 与换行，未恢复 `12-instrument.css` 在 `<480` 对 `.md-panel-head-meta` 的视觉隐藏（`position: absolute; 1px; clip-path`），320 / 390 下公式台面板头 meta 不可见，与原型不符 | `<720` 规则补全 `position: static; flex-shrink: 1; width/height: auto; margin: 0; overflow: visible; clip-path: none`；e2e 三语窄屏（768 / 640 / 480 / 390 / 320）断言 meta `position: static`、`clip-path: none`、宽度 > 1px | 已修 |
+| R9 | 高 | `crates/app/src/pages/formulas/modern/index.rs`、`mod.rs` | `jump_to_chapter_when_ready` 用 `each_frame` 轮询外部 `built` 状态并读 `StoredValue::get_value()`：卸载后下一帧读已释放存储会 panic；违反 `each_frame` 契约；新跳转先清定时器导致失败时旧标记残留；`set_timeout` 失败不清理；`StickyPanel` 400ms 前点击时偏移少算间距 | 删除 `jump_to_chapter_when_ready` 与代数令牌：`pending` 信号 + `Effect` 订阅 `built`（随组件卸载自动清理，`try_with/try_set/try_get` 全部安全访问），点击先清旧标记，定时器失败立即清除标记；`jump_to_chapter` 量章节条高度 + `sticky_bar_gap`（inline `top - 导航下沿`，未写入时按自然流页头差）+ 12px | 已修 |
+| R10 | 中 | `unit_chapter.rs`；三语 `exam.json`；`docs/design/modern/s9-formulas-page-redesign.md` | 章尾说明产品中文为「与第 02–04 章同式的有 9 项（共 14 项）…」，与设计板 / §2.6 / §4.6 的「14 项里 9 项与第 02–04 章同式…」不一致，文档自身也矛盾 | 传参改 `[items, repeated]`，中文恢复设计板逐字文案；en / es 改为总数在前语序（`[total, repeated]` 占位一致）并补齐收束句；同步 §7.3、e2e 断言 | 已修 |
+| R11 | 中 | `crates/app/src/i18n/mod.rs`、`crates/app/src/kit_modern/home/onair.rs`、`crates/app/src/pages/dx_spots.rs` | 上轮为避开中文反向索引冲突直接裸数字，导致首页 OnAir 与 `/dx-spots` 中文从「N 条」退化为「N」（超出公式页范围） | 新增 `i18n::compact_count`：中文复用已有 `shell.scan-unit`（「条」）拼「N 条」，en / es 保持裸数字；两处调用点改用它，不新增重复中文词条 | 已修 |
+| R12 | 中 | `e2e/tests/formulas_modern.spec.ts`、`docs/design/modern/s9-formulas-page-redesign.md` §11.3 | e2e 未实际运行；「首帧点未挂载章」未断言点击前目标未挂载且受时序影响；窄屏未断言面板 meta 可见；§10「像素风契约仍由既有 spec 覆盖」无专门 spec | 「首帧点未挂载章」改用 rAF 闸门固定首帧 2 章并断言 `#ch-07` 不存在、DOM click 后释放闸门；窄屏三语补 meta 断言；新增像素风旧卡片版式冒烟（43 个 `/tools#` 链接 / 无 `.md-form-page`）；§11.3 改为必跑两档 `mobile_overflow` / `i18n_layout` | 已修（e2e 运行记录见 §11.3） |
+| R13 | 低 | `modern/index.rs`、`modern/mod.rs`、`modern/chapter.rs`、`modern/row.rs`、`modern/unit_row.rs`、`formulas/mod.rs`、`formulas/pixel.rs` | 相同逻辑多处实现：`chapter_name` 内联重复、`FIRST_GROUPS` / 分批挂载两套皮肤各写一份、「计算 →」DOM 双份、可算条数两处计算 | `index.rs` 复用 `chapter_name`；`formulas/mod.rs` 提供共用 `FIRST_GROUPS` + `grow_built`；新增 `modern/action.rs` 的 `FormulaAction`；抽出 `formula_tool_count` 供章头与总数共用 | 已修 |
+| R14 | 低 | `crates/app/style/modern/interaction.css` | 章节条悬停底用 `color-mix(var(--md-blue) 8%)` 偏离现有 token；设计板 `--blue-wash` 亮 7% / 暗 8%，且考点速查目录行已用 `--md-blue-soft` | 改用 `var(--md-blue-soft)`，与既有目录行悬停同一 token | 已修 |
+| R15 | 低 | `crates/core/src/unit_conversions.rs` | 注释前句写「第 01–06 章」后句写「第 02–04 章」自相矛盾；同式 key 清单缺存在 / 去重校验 | 注释统一为「第 02–04 章」；`REPEATED_FORMULA_KEYS` 提为模块常量并新增 `repeated_formula_keys_all_exist_and_are_unique` 单测（保留 9 项与 14 项断言） | 已修 |
+| R16 | 低 | `docs/design/modern/s9-formulas-page-redesign.md` §7.2/§7.5、`30-formulas.css` 注释、`bench.rs`、`docs/ui/modern.md` | §7.2 落地映射写 `scroll-margin-top: calc(var(--sticky-top) + 8px)` 与实现不符；§7.5 仍写跳转不触发信号；`bench.rs` 给收束行加 `aria-hidden` 与设计板 DOM 不同 | §7.2 改按实现描述实测高度 + 间距与 `scroll-margin-top` 兜底；§7.5 补 pending 信号 + Effect；去掉收束行 `aria-hidden`；`30-formulas.css` 补窄屏覆盖原因注释；`docs/ui/modern.md` 表项同步 §10 描述 | 已修 |
+
+### 11.3 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check`（正式提交用 `cargo make ci`）
+3. `e2e/tests/formulas_modern.spec.ts`
+4. 横向排版改动按 AGENTS 必跑现代风与像素风各一档：`mobile_overflow.spec.ts`、`i18n_layout.spec.ts`，以及 `modern_a11y.spec.ts` 的 `/formulas`
+
+> 2026-12-17 第二轮结果：R8–R16 已修；完整 `cargo make check` 全绿（含 fmt-check、clippy 原生 + wasm、全部单元测试、i18n-pack / i18n-check、knowledge-i18n-check、e2e-check、check-ui、check-structure、check-readme、pixel-check、press-check、data-sync / staleness）；另单独复核 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`check-structure`、`check-ui`、`check-e2e`、核心 `unit_conversions` 单测（4 passed）通过。
+>
+> 2026-12-17 e2e 与构建实测（release `dist/`，服务由 Playwright 配置启动）：
+> - `tests/formulas_modern.spec.ts`：**6 passed**（含 rAF 闸门固定首帧点未挂载章、三语 × 5 档宽度含面板头 meta 可见、深浅色 axe、像素风旧卡片版式冒烟）。
+> - `tests/mobile_overflow.spec.ts` + `tests/i18n_layout.spec.ts`：像素风 **6 passed**，`E2E_UI_STYLE=modern` **6 passed**（全部 186 路由 × 中 / 英 / 西）。
+> - `tests/modern_a11y.spec.ts` + `tests/i18n_plural.spec.ts`：**18 passed**。
+> - `cargo make build-web` 后 `cargo make size-check`：68 项资源均在预算内；新实测 br 样式表 78,954 B、wasm 2,803,431 B、JS 胶水 16,620 B，已同步 `perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1/§5.2。
+
+---
+
+**一句话边界**：这是一份 **S9 现代风设计提案 + 设计板落地 + 现代风产品页实现**；像素风保留旧卡片版式。

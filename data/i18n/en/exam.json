@@ -698,7 +698,59 @@
     "other": "Fixed order · {} questions"
   },
   "exam.confusables-session-panel": "SESSION",
-  "exam.confusables-static-tag": "STATIC · compile-time",
   "exam.confusables-view-result": "View result",
-  "exam.confusables-your-choice": "Your choice: "
+  "exam.confusables-your-choice": "Your choice: ",
+  "exam.formula-kicker": "REFERENCE / FORMULAS",
+  "exam.formula-reference-sub": "Must-know formulas and unit conversions. Rows with a calculator keep a visible “Calculate →”.",
+  "exam.formula-calc-entries": "calculator entries",
+  "exam.formula-chapters": "CHAPTERS",
+  "exam.formula-index-nav": "Formula chapters",
+  "exam.formula-jump": "Jump to chapter {}: {}, {}",
+  "exam.formula-chapter-count": {
+    "one": "chapter",
+    "other": "chapters"
+  },
+  "exam.formula-item-count": {
+    "one": "{} item",
+    "other": "{} items"
+  },
+  "exam.formula-unit-count": {
+    "one": "conversion",
+    "other": "conversions"
+  },
+  "exam.formula-calc-rows": {
+    "one": "{} with calculator",
+    "other": "{} with calculator"
+  },
+  "exam.formula-readonly-rows": {
+    "one": "{} reference only",
+    "other": "{} reference only"
+  },
+  "exam.formula-static-note": "Static · fixed order",
+  "exam.formula-bench": "BENCH",
+  "exam.formula-formula-groups": {
+    "one": "{} formula group",
+    "other": "{} formula groups"
+  },
+  "exam.formula-unit-groups": {
+    "one": "{} conversion group",
+    "other": "{} conversion groups"
+  },
+  "exam.formula-bench-end": {
+    "one": "End of bench · {} item",
+    "other": "End of bench · {} items"
+  },
+  "exam.formula-tool-count": {
+    "one": "{} with calculator",
+    "other": "{} with calculator"
+  },
+  "exam.formula-readonly": "Reference only",
+  "exam.formula-calc": "Calculate",
+  "exam.formula-units-meta": {
+    "one": "{} conversion · {} groups · all with calculator",
+    "other": "{} conversions · {} groups · all with calculator"
+  },
+  "exam.formula-example": "e.g.",
+  "exam.formula-duplicate-note": "Of {} conversions, {} repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group; they are counted once and kept by group.",
+  "exam.static-compile-time": "STATIC · compile-time"
 }

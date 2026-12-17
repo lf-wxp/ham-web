@@ -19,7 +19,7 @@ use crate::components::common::{EmptyState, Loading, PageContainer, PageHeader};
 use crate::components::six_meter_summary::SixMeterSummary;
 use crate::components::spot_heading::SpotHeading;
 use crate::data;
-use crate::i18n::{t, tf};
+use crate::i18n::{compact_count, t, tf};
 use crate::pages::log::use_log_store;
 use crate::ui::{Button, Checkbox, ChipToggle, Field, Input, Size, Tooltip, Variant};
 use crate::util::{notify, request_notify_permission, set_title, storage};
@@ -260,7 +260,7 @@ pub fn DxSpotsPage() -> impl IntoView {
           <h2 class=crate::cn::cn(&["flex items-center justify-between", crate::kit::card_title_class()])>
             {move || t("radio.live-dx-reports")}
             <span class="text-xs font-normal normal-case text-muted-foreground">
-              {move || tf("radio.entry-count", &[&spots.with(Vec::len).to_string()])}
+              {move || compact_count(spots.with(Vec::len))}
             </span>
           </h2>
           <div class="space-y-2 p-3">

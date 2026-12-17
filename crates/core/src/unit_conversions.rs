@@ -148,6 +148,33 @@ pub const UNIT_CONVERSION_GROUPS: &[UnitConversionGroup] = &[
   },
 ];
 
+/// 与第 02–04 章公式同式的换算项数量：公式速查页的章尾说明用它派生
+/// 「N 项里 M 项与第 02–04 章同式」，改数据后不用手改读数。
+///
+/// 按换算名 key 登记：`λ(m) = 300 / f(MHz)` 这类表达式多了单位后缀，
+/// 不能直接拿字符串与公式章节比较。
+#[must_use]
+pub fn repeated_formula_count() -> usize {
+  UNIT_CONVERSION_GROUPS
+    .iter()
+    .flat_map(|g| g.items)
+    .filter(|c| REPEATED_FORMULA_KEYS.contains(&c.name))
+    .count()
+}
+
+/// 与第 02–04 章同式的换算名 key 清单。
+const REPEATED_FORMULA_KEYS: &[&str] = &[
+  "exam.units-freq-wavelength",
+  "exam.units-db-power-ratio",
+  "exam.units-db-voltage-ratio",
+  "exam.units-dbm-dbuv",
+  "exam.units-dbuv-uv",
+  "exam.units-uv-dbm",
+  "exam.units-dbi-dbd",
+  "exam.units-swr-gamma",
+  "exam.units-antenna-length",
+];
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -172,5 +199,34 @@ mod tests {
   #[test]
   fn every_group_covers_at_least_two_conversions() {
     assert!(UNIT_CONVERSION_GROUPS.iter().all(|g| g.items.len() >= 2));
+  }
+
+  #[test]
+  fn repeated_formula_count_tracks_unit_keys() {
+    // 设计文案钉住 9 项：改名单前先确认换算与公式章节的对应关系。
+    assert_eq!(repeated_formula_count(), 9);
+    let total: usize = UNIT_CONVERSION_GROUPS.iter().map(|g| g.items.len()).sum();
+    assert_eq!(total, 14);
+    assert!(repeated_formula_count() < total);
+  }
+
+  #[test]
+  fn repeated_formula_keys_all_exist_and_are_unique() {
+    let names: Vec<&str> = UNIT_CONVERSION_GROUPS
+      .iter()
+      .flat_map(|g| g.items)
+      .map(|c| c.name)
+      .collect();
+    for key in REPEATED_FORMULA_KEYS {
+      assert!(names.contains(key), "同式清单里的 {key} 不在换算数据中");
+    }
+    let mut unique = REPEATED_FORMULA_KEYS.to_vec();
+    unique.sort_unstable();
+    unique.dedup();
+    assert_eq!(
+      unique.len(),
+      REPEATED_FORMULA_KEYS.len(),
+      "同式清单里有重复 key"
+    );
   }
 }

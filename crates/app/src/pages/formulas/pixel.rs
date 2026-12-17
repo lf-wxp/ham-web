@@ -1,4 +1,7 @@
-//! 公式速查：高频必背公式；有对应计算器的点击跳转到 `/tools` 代入计算，没有的只展示。
+//! 公式速查（像素风）：保留原卡片布局。
+//!
+//! 现代风在 `modern/` 按设计板 `indexref` 落成「公式台」；两套皮肤共用
+//! `FORMULA_GROUPS` / `UNIT_CONVERSION_GROUPS` 与界面词条。
 
 use ham_web_core::formulas::{FORMULA_GROUPS, FormulaGroup, tex_of};
 use ham_web_core::unit_conversions::UNIT_CONVERSION_GROUPS;
@@ -7,45 +10,16 @@ use leptos::prelude::*;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::util::set_title;
-
-/// 进页面第一帧先建的公式分组数（手机一屏大约放得下这么多），其余每帧补一组。
-const FIRST_GROUPS: usize = 2;
 
 #[component]
-pub fn FormulasPage() -> impl IntoView {
-  set_title("exam.formula-reference");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelFormulas() -> impl IntoView {
   // 全部分组加单位换算约 2900 个节点，一次建完是一个长任务：首屏的两组随页面出来，
   // 其余在之后的帧里每帧补一组（与工具页的分批挂载同一做法，见 `docs/ui/motion.md` §7）。
-  // 内嵌小块的类名按皮肤派发（`md-tile` 是现代风的内嵌面，见 `kit.css`）。
-  let modern = crate::kit::is_modern_at_mount();
-  let tile = if modern {
-    "md-tile group"
-  } else {
-    "group border bg-inset p-3 transition-colors hover:bg-accent/60"
-  };
-  let tile_plain = if modern {
-    "md-tile"
-  } else {
-    "border bg-inset p-3"
-  };
-  let formula_class = if modern {
-    "mt-1 md-formula"
-  } else {
-    "mt-1 font-mono text-sm text-primary"
-  };
+  let tile = "group border bg-inset p-3 transition-colors hover:bg-accent/60";
+  let tile_plain = "border bg-inset p-3";
+  let formula_class = "mt-1 font-mono text-sm text-primary";
   let total = FORMULA_GROUPS.len() + 1;
-  let built = RwSignal::new(FIRST_GROUPS);
-  crate::after_paint::each_frame(move || {
-    built
-      .try_update(|n| {
-        *n += 1;
-        *n < total
-      })
-      .unwrap_or(false)
-  });
+  let built = super::grow_built(total);
   let group = move |g: &'static FormulaGroup| {
     view! {
       <section class=crate::kit::card_class()>

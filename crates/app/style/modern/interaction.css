@@ -190,6 +190,58 @@ html[data-ui-style="modern"].js-motion
     box-shadow: inset 2px 0 0 var(--md-accent);
   }
 
+  /* 公式速查：7 章章节条是横向通道，悬停只提亮底色与底边；49 条读数行的
+     「计算 →」默认常驻，悬停 / 聚焦只把它转行动色并右移 2px（只展示行没有悬停）。 */
+  #route-content[data-sig="index"] .md-form-index-row {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-form-index-row:hover {
+      border-bottom-color: var(--md-blue);
+      background-color: var(--md-blue-soft);
+    }
+  }
+
+  #route-content[data-sig="index"] .md-form-row {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] a.md-form-row .md-form-action {
+    transition:
+      color var(--md-dur-fast) var(--md-ease),
+      transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] a.md-form-row:hover {
+      background-color: var(--md-accent-wash);
+    }
+
+    #route-content[data-sig="index"] a.md-form-row:hover .md-form-action {
+      color: var(--md-accent-ink);
+      transform: translateX(2px);
+    }
+  }
+
+  #route-content[data-sig="index"] a.md-form-row:focus-visible .md-form-action {
+    color: var(--md-accent-ink);
+    transform: translateX(2px);
+  }
+
+  #route-content[data-sig="index"] .md-form-chapter-head {
+    transition: box-shadow var(--md-dur) var(--md-ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #route-content[data-sig="index"] a.md-form-row:hover .md-form-action,
+    #route-content[data-sig="index"] a.md-form-row:focus-visible .md-form-action {
+      transform: none;
+    }
+  }
+
   /* 4.2.1 检索页（`index` 签名，如术语表）的筛选条随滚动常驻：结果列表很长时，
      改关键词 / 切分类不必先滚回顶部。题库浏览改成设计板的三面板结构后筛选在面板里，
      不再有吸顶条 —— 这里的吸顶只属于检索页。

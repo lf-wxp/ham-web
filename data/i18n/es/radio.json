@@ -67,7 +67,6 @@
   "radio.centre-lat-lon": "Centro de {}: lat {}°, lon {}°",
   "radio.centre-lat-lon-with-place": "Centro de {}: lat {}°, lon {}°  ·  {}",
   "radio.min": "{} min",
-  "radio.entry-count": "{}",
   "radio.class-bank": "Banco de Clase {}",
   "radio.is-empty-practise-first": "{} está vacío: practica primero para acumular preguntas.",
   "radio.most-wanted-entity": "{} (entidad más buscada)",

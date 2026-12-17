@@ -64,6 +64,7 @@ const ROUTES = [
   "/dx-spots",
   "/repeater",
   "/cheat-sheet",
+  "/formulas",
   "/gear",
   "/morse",
   "/tools",

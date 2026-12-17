@@ -329,6 +329,19 @@ pub fn tf_around(key: &str) -> (String, String) {
   split_placeholder(&t(key))
 }
 
+/// 紧凑计数读数（首页 OnAir、DX Spots 标题行）：中文带量词「条」，英 / 西语保持裸数字。
+///
+/// 不新增中文「{} 条」词条：该释义已由公式页 `exam.formula-item-count` 占用（反向索引唯一），
+/// 中文量词复用已有的 `shell.scan-unit`（「条」）。
+pub fn compact_count(count: usize) -> String {
+  let n = count.to_string();
+  if current() == Locale::Zh {
+    format!("{n} {}", t("shell.scan-unit"))
+  } else {
+    n
+  }
+}
+
 /// 带多个 `{}` 的词条按占位符切成若干段（`n` 个占位符 → `n + 1` 段）。
 ///
 /// 用于一句话里有多个数字、每个数字都要单独用等宽 / 加粗排版的读数句

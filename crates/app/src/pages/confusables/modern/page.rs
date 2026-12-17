@@ -113,7 +113,7 @@ pub(crate) fn ModernConfusables() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-conf-head-side">
-        <Badge class="md-conf-static">{move || t("exam.confusables-static-tag")}</Badge>
+        <Badge class="md-conf-static">{move || t("exam.static-compile-time")}</Badge>
         <TabsList
           segmented=true
           class="md-conf-mode"

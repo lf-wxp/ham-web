@@ -8,7 +8,7 @@ use ham_web_core::daily_challenge::{CHALLENGE_COUNT, DailyResults};
 use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{compact_count, t, tf, tp};
 use crate::kit_modern::LedKind;
 use crate::study;
 use crate::util::{local_today, now_ms, storage};
@@ -56,7 +56,7 @@ pub(super) fn OnAir() -> impl IntoView {
           kind=kind_of(review_done)
           state=Signal::derive(move || state_of(review_done))
           title=Signal::derive(move || t("rpg.revenge-all"))
-          meta=Signal::derive(move || tf("radio.entry-count", &[&due.to_string()]))
+          meta=Signal::derive(move || compact_count(due))
         />
         <OnAirRow
           href="/map"

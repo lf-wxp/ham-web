@@ -698,7 +698,59 @@
     "other": "Orden fijo · {} preguntas"
   },
   "exam.confusables-session-panel": "SESIÓN",
-  "exam.confusables-static-tag": "STATIC · compilación",
   "exam.confusables-view-result": "Ver resultado",
-  "exam.confusables-your-choice": "Tu elección: "
+  "exam.confusables-your-choice": "Tu elección: ",
+  "exam.formula-kicker": "REFERENCIA / FÓRMULAS",
+  "exam.formula-reference-sub": "Fórmulas y conversiones esenciales. Las filas con calculadora muestran «Calcular →».",
+  "exam.formula-calc-entries": "accesos a calculadora",
+  "exam.formula-chapters": "CAPÍTULOS",
+  "exam.formula-index-nav": "Capítulos de fórmulas",
+  "exam.formula-jump": "Ir al capítulo {}: {}, {}",
+  "exam.formula-chapter-count": {
+    "one": "capítulo",
+    "other": "capítulos"
+  },
+  "exam.formula-item-count": {
+    "one": "{} entrada",
+    "other": "{} entradas"
+  },
+  "exam.formula-unit-count": {
+    "one": "conversión",
+    "other": "conversiones"
+  },
+  "exam.formula-calc-rows": {
+    "one": "{} con calculadora",
+    "other": "{} con calculadora"
+  },
+  "exam.formula-readonly-rows": {
+    "one": "{} solo consulta",
+    "other": "{} solo consulta"
+  },
+  "exam.formula-static-note": "Estático · orden fijo",
+  "exam.formula-bench": "BANCO",
+  "exam.formula-formula-groups": {
+    "one": "{} grupo de fórmulas",
+    "other": "{} grupos de fórmulas"
+  },
+  "exam.formula-unit-groups": {
+    "one": "{} grupo de conversión",
+    "other": "{} grupos de conversión"
+  },
+  "exam.formula-bench-end": {
+    "one": "Fin del banco · {} entrada",
+    "other": "Fin del banco · {} entradas"
+  },
+  "exam.formula-tool-count": {
+    "one": "{} con calculadora",
+    "other": "{} con calculadora"
+  },
+  "exam.formula-readonly": "Solo consulta",
+  "exam.formula-calc": "Calcular",
+  "exam.formula-units-meta": {
+    "one": "{} conversión · {} grupos · todas con calculadora",
+    "other": "{} conversiones · {} grupos · todas con calculadora"
+  },
+  "exam.formula-example": "ej.",
+  "exam.formula-duplicate-note": "De {} conversiones, {} repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. La tabla no es un séptimo grupo de fórmulas; no se cuentan dos veces y se conservan por grupo.",
+  "exam.static-compile-time": "STATIC · compilación"
 }
