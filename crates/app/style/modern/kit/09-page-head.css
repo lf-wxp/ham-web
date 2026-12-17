@@ -23,7 +23,7 @@
     width: 100%;
     max-width: var(--md-page-max);
     margin-inline: auto;
-    padding: var(--md-space-5) var(--md-page-pad) var(--md-space-4);
+    padding: var(--md-page-top) var(--md-page-pad) var(--md-space-4);
   }
 
   .md-page > .md-page-head {
@@ -94,9 +94,9 @@
       flex: none;
     }
 
-    /* 页头是每页最先吃掉首屏的东西：窄屏把上下内距再收一档。 */
+    /* 页头是每页最先吃掉首屏的东西：窄屏把上下内距再收一档（上距随 `--md-page-top`）。 */
     .md-page-head {
-      padding-block: var(--md-space-4) var(--md-space-3);
+      padding-block: var(--md-page-top) var(--md-space-3);
     }
   }
 }
@@ -772,11 +772,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 /* 自测与相关主题：滚动定位时避开吸顶导航。 */
 .md-related {
   scroll-margin-top: calc(var(--md-nav-h) + 20px);
-}
-
-/* 术语卡脚注的胶囊：字母 / 「类」/ 计数三段之间要有呼吸（`.md-chip` 默认没有 gap）。 */
-.md-term-foot .md-chip {
-  gap: 5px;
 }
 
 @layer components {

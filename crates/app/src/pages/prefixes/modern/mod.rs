@@ -163,7 +163,7 @@ pub(super) fn jump_to_region(index: usize) -> bool {
     let _ = link.set_attribute("data-on", "1");
     let _ = link.set_attribute("aria-current", "location");
   }
-  util::focus_and_scroll_below_sticky(&target, ".md-pfx-index");
+  util::focus_and_scroll_below_sticky(&target, Some(".md-pfx-index"));
   true
 }
 
@@ -173,6 +173,6 @@ pub(super) fn jump_to_drill() -> bool {
     return false;
   };
   clear_region_marks();
-  util::focus_and_scroll_below_sticky(&target, ".md-pfx-index");
+  util::focus_and_scroll_below_sticky(&target, Some(".md-pfx-index"));
   true
 }

@@ -317,7 +317,7 @@ node e2e/audit/surface_sweep.mjs modern && node e2e/audit/surface_sweep.mjs pixe
 | 记号 | 语义 | 落地 |
 |---|---|---|
 | 同心圆 | 波前 / 方向图 | 首屏底盘（1px 实线 + 虚线内圈 + 竖轴）、主 CTA 卡右下角 |
-| 直角三角 | 指向 / 层级 | 章节标头、模块卡角标、`md-panel` / `md-stat` / `md-term` 角标、目录项前导 |
+| 直角三角 | 指向 / 层级 | 章节标头、模块卡角标、`md-panel` / `md-stat` 角标、目录项前导 |
 | 45° 斜切 | 扫描 / 时间带 | 首页 7 日瀑布格 |
 | 正交网格 | 坐标纸 | 内容型页面的 `.md-page::before`（≥900 才画） |
 | 刻度尺 | 频率 / 电平轴 | 页头下沿右端、章节上沿右端、数据条分栏 |

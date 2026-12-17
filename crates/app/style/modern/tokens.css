@@ -60,6 +60,8 @@ html[data-ui-style="modern"] {
   /* 输入框聚焦的 2px 外环：与设计板 --blue-ring 同透明度（浅 14% / 深 16%）。 */
   --md-blue-ring: rgb(47 91 216 / 0.14);
   --md-blue-soft: #e3e8f7;
+  /* 选中行 / 索引的浅蓝洗底：设计板 --blue-wash（浅 7% / 深 8%）。 */
+  --md-blue-wash: color-mix(in srgb, var(--md-blue) 7%, transparent);
   /* 蓝色实心面上的文字色：浅色主题的蓝很深，用白字；深色主题的蓝很亮，用墨字。 */
   --md-blue-fg: #ffffff;
   /* 浅色下的绿用于「正确 / 达成」的文字：压到 #0f7a5a 后在冷灰底上 4.6:1（AA 4.5）。
@@ -188,6 +190,10 @@ html[data-ui-style="modern"] {
      换页时版心左右跳，视觉上像换了套排版 —— 现在收敛成一个。 */
   --md-page-max: var(--page-max);
   --md-page-pad: 24px;
+  /* 固定顶栏下沿到页面内容起点的统一间距（桌面 20 / 窄屏 16，窄屏覆盖见下）：
+     页头、首页首屏、练习 / 考试页、桥接页都只认这一个值 —— 页面里不要自己写
+     `padding-top` / `py-*` 把它覆盖掉，否则换页时内容起点会上下跳。 */
+  --md-page-top: var(--md-space-5);
   /* 辅助声部（编号 / 读数 / 标签 / 键帽）：IBM Plex Mono。
      选它不是「换个等宽」——界面里到处都是等宽小字（章节编号、频率、日期、来源、
      数据条标签），这一层是中文界面上唯一「每一屏都能看见西文字形」的地方，
@@ -372,6 +378,13 @@ html[data-ui-style="modern"][lang^="zh"] {
   }
 }
 
+/* 窄屏的页面顶部留白收一档（16px），与 `.md-page-head` 的窄屏档同源。 */
+@media (width < 640px) {
+  html[data-ui-style="modern"] {
+    --md-page-top: var(--md-space-4);
+  }
+}
+
 /* 夜间模式（深色电波）：这是这套语言的**签名外观**。 */
 html[data-ui-style="modern"].dark {
   --md-bg: #04050a;
@@ -400,6 +413,7 @@ html[data-ui-style="modern"].dark {
   --md-blue: #6f8cff;
   --md-blue-ring: rgb(111 140 255 / 0.16);
   --md-blue-soft: #141c33;
+  --md-blue-wash: color-mix(in srgb, var(--md-blue) 8%, transparent);
   --md-blue-fg: #05060a;
   --md-green: #35e39f;
   --md-green-soft: #0b2a22;

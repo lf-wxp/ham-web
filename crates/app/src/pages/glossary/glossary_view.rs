@@ -3,139 +3,38 @@ use std::collections::HashMap;
 use ham_web_core::categories::TOP_CATEGORIES;
 use ham_web_core::glossary::{GlossaryEntry, OTHER_CATEGORY};
 use leptos::prelude::*;
-use leptos::task::spawn_local;
-use leptos_router::hooks::use_query_map;
 
 use crate::components::common::{
   EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, StickyPanel,
 };
 use crate::icons::{Icon, IconKind};
-use crate::pages::SLANG_CATEGORY;
 use crate::ui::{
-  Chip, ChipGroup, ChipToggle, Directory, DirectorySubItem, Input, InputType, MobileNavDrawer,
+  Button, ChipToggle, Directory, DirectorySubItem, Input, InputType, MobileNavDrawer, Size, Variant,
 };
-use crate::util::window;
 
-use super::hits::{self, HitMap};
 use super::stat::Stat;
+use super::state::GlossaryState;
 use super::term_card::TermCard;
 use super::{
-  ALL, CARD_STEP, FIRST_CARDS, Haystacks, PAGE, category_meta, category_pos, is_countable,
+  ALL, CARD_STEP, FIRST_CARDS, LEXICON_ID, PAGE, SEARCH_ID, category_meta, focus_search,
+  scroll_to_lexicon,
 };
 use crate::i18n::t;
 
-/// 术语表主体：搜索、分类筛选与词条列表。
+/// 术语表主体（像素风）：搜索、分类筛选与词条列表。
 #[component]
 pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
-  let query = use_query_map();
-
-  let kw = RwSignal::new(String::new());
-  let cat = RwSignal::new(ALL.to_owned());
-  let abbr_only = RwSignal::new(false);
-  let visible = RwSignal::new(PAGE);
-  let haystacks: RwSignal<Option<Haystacks>> = RwSignal::new(None);
-  // 已统计的「术语 → 各题库出现题数」（卡片底栏读它）。
-  let hit_map: RwSignal<HitMap> = RwSignal::new(HitMap::new());
-
-  // 搜索框绑 `kw`，筛选按防抖后的副本算（见 `debounced`）；程序写入（地址、跳转）两份一起写。
-  let kw_settled = crate::debounced::use_debounced(kw, crate::debounced::SEARCH_DEBOUNCE);
-
-  // 支持 /glossary?q=驻波比 直接定位
-  Effect::new(move |_| {
-    if let Some(q) = query.with(|q| q.get("q")) {
-      kw_settled.set(q.clone());
-      kw.set(q);
-      cat.set(ALL.to_owned());
-      crate::debounced::set_if_changed(visible, PAGE);
-    }
-  });
-
-  // 题库已在内存里时这段是同步返回的：缓存命中就当场把上次的结果交给卡片（再进来不再闪「统计中」）；
-  // 没命中时逐题拼接检索文本要几十毫秒，放到首帧画出之后再做，不挡页面出来。
-  spawn_local(async move {
-    let banks = hits::load_banks().await;
-    if let Some((h, cached)) = hits::cached(&banks) {
-      hit_map.try_set(cached);
-      haystacks.try_set(Some(h));
-      return;
-    }
-    crate::after_paint::after_next_paint(move || {
-      haystacks.try_set(Some(hits::build(banks)));
-    });
-  });
-
-  let base = Memo::new(move |_| {
-    let only = abbr_only.get();
-    (0..entries.len())
-      .filter(|&i| entries[i].category_key() != SLANG_CATEGORY)
-      .filter(|&i| !only || entries[i].abbreviation().is_some())
-      .collect::<Vec<_>>()
-  });
-
-  let cat_count = Memo::new(move |_| {
-    let mut m: HashMap<&'static str, usize> = HashMap::new();
-    base.with(|idx| {
-      for &i in idx {
-        *m.entry(entries[i].category_key()).or_default() += 1;
-      }
-    });
-    m
-  });
-
-  let filtered = Memo::new(move |_| {
-    let q = kw_settled.with(|k| k.trim().to_lowercase());
-    let c = cat.get();
-    let mut ranked: Vec<(u8, usize, usize)> = base.with(|idx| {
-      idx
-        .iter()
-        .filter_map(|&i| {
-          let e = &entries[i];
-          if c != ALL && e.category_key() != c {
-            return None;
-          }
-          Some((e.match_rank(&q)?, category_pos(e.category_key()), i))
-        })
-        .collect()
-    });
-    ranked.sort_unstable();
-    ranked.into_iter().map(|(_, _, i)| i).collect::<Vec<_>>()
-  });
-
-  // 统计当前显示的卡片里还没统计过的术语：首帧之后每帧一批（`hits::BATCH`）。
-  // 列表换了（搜索 / 筛选 / 加载更多）就开新一轮，旧一轮在下一帧发现代号不对自行停下。
-  let round = StoredValue::new(0u32);
-  Effect::new(move |_| {
-    let Some(h) = haystacks.get() else { return };
-    let shown: Vec<&'static str> = filtered.with(|f| {
-      f.iter()
-        .take(visible.get())
-        .map(|&i| entries[i].term.as_str())
-        .filter(|term| is_countable(term))
-        .collect()
-    });
-    let pending: Vec<&'static str> =
-      hit_map.with_untracked(|m| shown.into_iter().filter(|t| !m.contains_key(t)).collect());
-    if pending.is_empty() {
-      return;
-    }
-    let this = round.get_value().wrapping_add(1);
-    round.set_value(this);
-    let mut queue = pending.into_iter();
-    crate::after_paint::each_frame(move || {
-      if round.try_get_value() != Some(this) {
-        return false;
-      }
-      let batch: Vec<_> = queue
-        .by_ref()
-        .take(hits::BATCH)
-        .map(|term| (term, hits::count(&h, term)))
-        .collect();
-      if batch.is_empty() {
-        return false;
-      }
-      hit_map.try_update(|m| m.extend(batch)).is_some()
-    });
-  });
+  let state = GlossaryState::new(entries);
+  let kw = state.kw;
+  let cat = state.cat;
+  let abbr_only = state.abbr_only;
+  let visible = state.visible;
+  let hit_map = state.hit_map;
+  let banks_unavailable = state.banks_unavailable;
+  let base = state.base;
+  let base_len = state.base_len;
+  let cat_count = state.cat_count;
+  let filtered = state.filtered;
 
   let abbr_count = Memo::new(move |_| {
     base.with(|idx| {
@@ -147,19 +46,20 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
   });
   let category_total = Memo::new(move |_| cat_count.with(HashMap::len));
 
-  let select_cat = move |key: &str| {
-    cat.set(key.to_owned());
-    crate::debounced::set_if_changed(visible, PAGE);
-  };
+  let select_cat = Callback::new(move |key: String| state.set_category(key));
+  let on_input = Callback::new(move |v: String| state.set_keyword(v));
+  let on_abbr = Callback::new(move |v: bool| state.set_abbr_only(v));
+  let on_clear = Callback::new(move |()| {
+    state.clear_filters();
+    focus_search();
+  });
+  let jump_to = Callback::new(move |term: String| {
+    state.jump_to(term);
+    crate::after_paint::after_next_paint(scroll_to_lexicon);
+  });
+
   // 移动端分类抽屉的开关：选中分类后要主动收起。
   let cat_open = RwSignal::new(false);
-  let jump_to = Callback::new(move |term: String| {
-    kw_settled.set(term.clone());
-    kw.set(term);
-    cat.set(ALL.to_owned());
-    crate::debounced::set_if_changed(visible, PAGE);
-    window().scroll_to_with_x_and_y(0.0, 0.0);
-  });
 
   // 侧栏与移动端分类条共用的分类列表（仅显示有词条的分类）
   let categories = move || {
@@ -169,17 +69,17 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
     keys
   };
 
-  // 分类列表（像素风侧栏、像素风抽屉、现代风抽屉共用）。
+  // 分类列表（像素风侧栏与移动端抽屉共用）。
   let category_tree = move || {
     view! {
       <Directory bare=true aria_label=Signal::derive(move || t("knowledge.term-categories"))>
         <DirectorySubItem
           label=Signal::derive(move || t("knowledge.all-terms"))
           leading_class="bg-foreground/60"
-          count=Signal::derive(move || base.with(Vec::len))
+          count=Signal::derive(move || base_len.get())
           active=Signal::derive(move || cat.with(|c| c == ALL))
           on_click=Callback::new(move |_| {
-            select_cat(ALL);
+            select_cat.run(ALL.to_owned());
             cat_open.set(false);
           })
         />
@@ -198,7 +98,7 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
                 })
                 active=Signal::derive(move || cat.with(|c| c == key))
                 on_click=Callback::new(move |_| {
-                  select_cat(key);
+                  select_cat.run(key.to_owned());
                   cat_open.set(false);
                 })
               />
@@ -209,12 +109,18 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
     }
   };
 
-  // 当前要显示的卡片（词条下标）。进页面的第一帧只放 `FIRST_CARDS` 张，之后每帧补 `CARD_STEP` 张
-  // 直到 `visible`（`grow_cap`）。卡片按下标键控（`<For>`）：补齐时已建好的卡不重建，只追加新的。
-  // 此前这里是「每次整体 `collect_view`」，60 张卡一次建完是进页面时最重的一块。
+  // 当前要显示的卡片（词条下标）。首帧只放 `FIRST_CARDS` 张，之后每帧补 `CARD_STEP` 张
+  // 直到 `visible`；筛选变化按新的 `filtered` 重新分批，加载更多从上一批终点续跑。
   let card_cap = RwSignal::new(FIRST_CARDS);
-  // 词条是编译进来的静态数据，进页面就有卡可建，不必等数据。
-  crate::after_paint::grow_cap(card_cap, CARD_STEP, move || visible.get_untracked());
+  let grow_target = Memo::new(move |_| visible.get());
+  crate::after_paint::grow_cap_paged(
+    card_cap,
+    CARD_STEP,
+    FIRST_CARDS,
+    PAGE,
+    grow_target,
+    filtered,
+  );
   let shown_ids = move || {
     filtered.with(|f| {
       f.iter()
@@ -232,6 +138,17 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
         <EmptyState
           icon=IconKind::Search
           title=Signal::derive(move || t("knowledge.no-matching-terms"))
+          actions=ViewFn::from(move || {
+            view! {
+              <Button
+                variant=Variant::Outline
+                size=Size::Sm
+                on_click=on_clear
+              >
+                {move || t("knowledge.glossary-clear-filters")}
+              </Button>
+            }
+          })
         />
       }
       .into_any();
@@ -241,151 +158,22 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
         <For
           each=shown_ids
           key=|i| *i
-          children=move |i| view! { <TermCard entry=&entries[i] hits=hit_map on_jump=jump_to /> }
+          children=move |i| {
+            view! {
+              <TermCard
+                entry=&entries[i]
+                hits=hit_map
+                banks_unavailable=banks_unavailable
+                on_jump=jump_to
+              />
+            }
+          }
         />
       </div>
       <LoadMore visible=visible total=total step=PAGE />
     }
     .into_any()
   };
-
-  // 现代风：文章页头 + 搜索/筛选条 + 术语卡两列。分类从侧栏改成横向胶囊，
-  // 窄屏不用再开抽屉（原来侧栏在 <md 时是隐藏的，等于手机上没法切分类）。
-  let modern_list = move || {
-    let total = filtered.with(Vec::len);
-    if total == 0 {
-      return view! {
-        <EmptyState title=Signal::derive(move || t("knowledge.no-matching-terms")) plain=true />
-      }
-      .into_any();
-    }
-    view! {
-      <div class="md-term-grid">
-        <For
-          each=shown_ids
-          key=|i| *i
-          children=move |i| view! { <TermCard entry=&entries[i] hits=hit_map on_jump=jump_to /> }
-        />
-      </div>
-      <LoadMore visible=visible total=total step=PAGE />
-    }
-    .into_any()
-  };
-
-  if crate::kit::is_modern_at_mount() {
-    return view! {
-      <div class="md-root">
-        <div class="md-page md-article-page">
-          <crate::kit_modern::ModernPageHead
-            title=Signal::derive(move || t("shell.glossary"))
-            subtitle=Signal::derive(move || t("knowledge.common-ham-terms-english"))
-          />
-
-          <div class="md-glossary-bar">
-            <crate::kit_modern::ModernInput
-              value=kw
-              on_input=Callback::new(move |v: String| {
-                kw.set(v);
-                crate::debounced::set_if_changed(visible, PAGE);
-              })
-              kind="search"
-              placeholder=Signal::derive(move || t("knowledge.search-terms-abbreviations-explanations"))
-              aria_label=Signal::derive(move || t("knowledge.search-terms-abbreviations-explanations"))
-              class="md-glossary-search"
-            />
-            <ChipToggle
-              active=Signal::derive(move || abbr_only.get())
-              on_change=Callback::new(move |v: bool| {
-                abbr_only.set(v);
-                crate::debounced::set_if_changed(visible, PAGE);
-              })
-            >
-              {move || t("knowledge.english-abbreviations-only")}
-            </ChipToggle>
-          </div>
-
-          // `>=768`：分类胶囊行（桌面一屏铺得下）。
-          <div class="md-menu-chips">
-            <div class="md-chip-row mb-4">
-              <ChipGroup
-                value=Signal::derive(move || cat.get())
-                on_change=Callback::new(move |v: String| select_cat(v.as_str()))
-                aria_label=Signal::derive(move || t("knowledge.term-categories"))
-              >
-                <Chip
-                  value=ALL
-                  count=Signal::derive(move || base.with(Vec::len))
-                >
-                  {move || t("knowledge.all-terms")}
-                </Chip>
-                {move || {
-                  categories()
-                    .into_iter()
-                    .map(|key| {
-                      let (name, _) = category_meta(key);
-                      view! {
-                        <Chip
-                          value=key
-                          count=Signal::derive(move || {
-                            cat_count.with(|m| m.get(key).copied().unwrap_or(0))
-                          })
-                        >
-                          {move || crate::data::core_text_tracked(name)}
-                        </Chip>
-                      }
-                    })
-                    .collect_view()
-                }}
-              </ChipGroup>
-            </div>
-          </div>
-
-          // `<768`：同一份分类收进右下角悬浮按钮的抽屉（与题库分类、工具目录同一种交互）。
-          <crate::kit_modern::ModernMenuDrawer
-            open=cat_open
-            title=Signal::derive(move || t("knowledge.term-categories"))
-            button_label=Signal::derive(move || t("knowledge.term-categories"))
-          >
-            {category_tree()}
-          </crate::kit_modern::ModernMenuDrawer>
-
-          <div class="md-strip mb-6">
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::derive(move || {
-                  Some(base.with(Vec::len))
-              }) />
-              <span class="md-strip-label">{move || t("knowledge.total-terms")}</span>
-            </div>
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::derive(move || {
-                  Some(abbr_count.get())
-              }) />
-              <span class="md-strip-label">{move || t("knowledge.english-abbreviations")}</span>
-            </div>
-            <div class="md-strip-item">
-              <crate::kit_modern::ModernStatValue value=Signal::derive(move || {
-                  Some(category_total.get())
-              }) />
-              <span class="md-strip-label">{move || t("knowledge.term-categories")}</span>
-            </div>
-            // 第四格「当前筛选」删掉了：默认筛选下它恒等于「术语总数」，
-            // 两个一样的数字并排只是占位。
-          </div>
-
-          // 筛选结果数改成列表正上方的一行小字（同时是读屏播报的 `role="status"`）：
-          // 搜索 / 分类 / 只看英文缩写任何一项改变，这里都会跟着变。
-          // 词条是编译进来的静态数据，没有「加载中」，不需要 `pending`。
-          <ResultCount
-            count=Signal::derive(move || filtered.with(Vec::len))
-            class="md-muted md-sm mb-3"
-          />
-
-          {modern_list}
-        </div>
-      </div>
-    }
-    .into_any();
-  }
 
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
@@ -396,24 +184,16 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
           view! {
             <Input
               value=kw
-              on_change=Callback::new(move |v: String| {
-                kw.set(v);
-                crate::debounced::set_if_changed(visible, PAGE);
-              })
+              on_change=on_input
               kind=InputType::Search
+              id=SEARCH_ID.to_owned()
               placeholder=Signal::derive(move || t("knowledge.search-terms-abbreviations-explanations"))
               prefix=move || view! { <Icon kind=IconKind::Search /> }
               clearable=true
               class="w-56"
             />
 
-            <ChipToggle
-              active=abbr_only
-              on_change=Callback::new(move |v: bool| {
-                abbr_only.set(v);
-                crate::debounced::set_if_changed(visible, PAGE);
-              })
-            >
+            <ChipToggle active=abbr_only on_change=on_abbr>
               {view! { {move || t("knowledge.english-abbreviations-only")} }.into_any()}
             </ChipToggle>
           }
@@ -437,9 +217,9 @@ pub(crate) fn GlossaryView(entries: &'static [GlossaryEntry]) -> impl IntoView {
           {category_tree()}
         </MobileNavDrawer>
 
-        <div class="min-w-0">
+        <div class="min-w-0" id=LEXICON_ID tabindex="-1">
           <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label=Signal::derive(move || t("knowledge.total-terms")) value=Signal::derive(move || base.with(Vec::len)) />
+            <Stat label=Signal::derive(move || t("knowledge.total-terms")) value=Signal::derive(move || base_len.get()) />
             <Stat label=Signal::derive(move || t("knowledge.english-abbreviations")) value=abbr_count />
             <Stat label=Signal::derive(move || t("knowledge.term-categories")) value=category_total />
             <Stat label=Signal::derive(move || t("exam.current-filter")) value=Signal::derive(move || filtered.with(Vec::len)) />

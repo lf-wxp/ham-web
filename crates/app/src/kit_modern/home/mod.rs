@@ -26,10 +26,7 @@ mod quick_actions;
 mod readiness;
 mod record;
 mod spectrum_bar;
-mod stat;
 mod waterfall;
-
-pub use stat::ModernStatValue;
 
 use hero::ModernHero;
 use knowledge_spectrum::KnowledgeSpectrum;

@@ -1,0 +1,1008 @@
+/* ============================================================
+   术语表 /glossary（现代风 · LEXICON CONSOLE）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_glossary.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「术语表」段，
+   以及 `docs/design/modern/s9-glossary-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 / 派生总量 / 副标题 / 范围说明 + 静态标签）
+   → 检索条（44px 搜索框 + 只看英文缩写 + 窄屏分类横滑条）
+   → 236px 吸顶分类索引 + 连续词条册（编号 / 术语 / 题库读数三列）
+   → 空态 / 加载更多 / 脚注。悬停与过渡在 `interaction.css` 的 `index` 签名下；
+   本文件只负责布局、字体与静态状态。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 检索条 → 索引 + 词条册，14px 节奏 ---------- */
+  .md-gloss-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    line-height: 1.55;
+  }
+
+  .md-gloss-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  /* 分类圆点色：只做图形锚点，分类名始终在旁边；基础 / 安全用空心点。 */
+  .md-gloss-page [data-cat="法规"] {
+    --cat-color: var(--md-blue);
+  }
+
+  .md-gloss-page [data-cat="频率"] {
+    --cat-color: var(--md-green);
+  }
+
+  .md-gloss-page [data-cat="操作"] {
+    --cat-color: var(--md-gold);
+  }
+
+  .md-gloss-page [data-cat="调制"] {
+    --cat-color: var(--md-violet);
+  }
+
+  .md-gloss-page [data-cat="设备"] {
+    --cat-color: var(--md-accent);
+  }
+
+  .md-gloss-page [data-cat="天线"] {
+    --cat-color: color-mix(in srgb, var(--md-blue) 55%, var(--md-fg));
+  }
+
+  .md-gloss-page [data-cat="传播"] {
+    --cat-color: color-mix(in srgb, var(--md-green) 60%, var(--md-fg));
+  }
+
+  .md-gloss-page [data-cat="基础"] {
+    --cat-color: var(--md-gold);
+  }
+
+  .md-gloss-page [data-cat="安全"] {
+    --cat-color: var(--md-danger);
+  }
+
+  /* ---------- 页头：左文右标签（对齐设计板 `.s9-gloss-head`） ---------- */
+  .md-gloss-page .md-page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 0;
+  }
+
+  .md-gloss-page .md-page-head-row,
+  .md-gloss-page .md-page-head-copy {
+    display: contents;
+  }
+
+  .md-gloss-page .md-page-head-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 11px;
+    letter-spacing: .08em;
+    /* 对齐设计板：眉标占父级 15px × 1.55 的一整行行盒。 */
+    line-height: 23.25px;
+  }
+
+  .md-gloss-page .md-page-head-title-row {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 4px 0 6px;
+  }
+
+  .md-gloss-page .md-article-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+  }
+
+  .md-gloss-page .md-page-head-badge {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .md-gloss-count {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-gloss-page .md-page-head .md-lede {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .md-gloss-scope-line {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 80ch;
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .md-gloss-page .md-page-head-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+    padding-left: 0;
+  }
+
+  .md-gloss-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  /* ---------- 检索条：唯一的主输入，不是页头配件 ---------- */
+  .md-gloss-query {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .md-gloss-query-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  /* 44px 搜索框：外层是设计板的盒（描边 / 圆角 / 内凹底），内层输入去掉自己的边。 */
+  .md-gloss-search {
+    position: relative;
+    display: flex;
+    flex: 1 1 420px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 8px 0 12px;
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      box-shadow var(--md-dur) var(--md-ease);
+  }
+
+  .md-gloss-search:focus-within {
+    border-color: var(--md-blue);
+    box-shadow: none;
+  }
+
+  .md-gloss-search .md-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    padding-block: 0;
+    padding-inline: 26px 36px;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background-color: transparent;
+    color: var(--md-fg);
+    font-size: var(--md-text-control);
+  }
+
+  .md-gloss-search .md-input:focus-visible {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  .md-gloss-search .md-adorn-left {
+    inset-inline-start: 12px;
+  }
+
+  .md-gloss-search .md-adorn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .md-gloss-search .md-input-clear {
+    inset-inline-end: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+  }
+
+  .md-gloss-search .md-input-clear svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .md-gloss-abbr-desktop {
+    flex: none;
+  }
+
+  .md-gloss-query-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* 窄屏分类：一条横滑 Chip 行；桌面用左侧索引，不重复占高度。 */
+  .md-gloss-cat-chips {
+    position: relative;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 2px 0 4px;
+  }
+
+  .md-gloss-cat-chips::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 2px;
+    width: 22px;
+    background-image: linear-gradient(to right, transparent, var(--md-surface));
+    pointer-events: none;
+  }
+
+  /* ChipGroup 自带 flex-wrap；横滑条必须 nowrap，否则 9 类会折行而不是横滚。 */
+  .md-gloss-cat-chips-scroll {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .md-gloss-cat-chips-scroll > * {
+    flex: 0 0 auto;
+  }
+
+  .md-gloss-cat-chips-scroll .md-chip {
+    white-space: nowrap;
+  }
+
+  .md-gloss-mobile-abbr {
+    display: none;
+    flex: none;
+  }
+
+  .md-gloss-chip-sep {
+    display: none;
+    width: 1px;
+    height: 18px;
+    flex: none;
+    background-color: var(--md-border);
+  }
+
+  .md-gloss-chip-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--cat-color, transparent);
+  }
+
+  .md-gloss-page [data-ring="1"] .md-gloss-chip-dot {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--cat-color);
+  }
+
+  .md-gloss-cat-chips .md-chip[aria-checked="true"] .md-gloss-chip-dot,
+  .md-gloss-cat-chips .md-chip[aria-pressed="true"] .md-gloss-chip-dot {
+    background-color: var(--md-blue-fg);
+    box-shadow: 0 0 0 1px var(--md-blue-fg);
+  }
+
+  /* ---------- 分类索引 + 词条册 ---------- */
+  .md-gloss-grid {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .md-gloss-rail {
+    min-width: 0;
+    /* 网格项默认按内容高（align-items: start）：StickyPanel 在里层，父项必须撑满整行，
+       吸顶才有可滑动的剩余高度。 */
+    align-self: stretch;
+  }
+
+  .md-gloss-rail-sticky {
+    min-width: 0;
+  }
+
+  .md-gloss-rail-panel {
+    overflow: hidden;
+  }
+
+  .md-gloss-rail-panel .md-panel-head {
+    padding: 9px 10px;
+  }
+
+  .md-gloss-rail-panel .md-panel-head-meta {
+    font-size: 11px;
+  }
+
+  .md-gloss-rail-body {
+    padding: 8px;
+  }
+
+  .md-gloss-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .md-gloss-cat-row {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 5px 7px;
+    border: 1px solid transparent;
+    border-left: 2px solid transparent;
+    border-radius: var(--md-r-sm);
+    background-color: transparent;
+    color: var(--md-fg-muted);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-gloss-cat-row[aria-pressed="true"] {
+    border-color: var(--md-blue-ring);
+    border-left-color: var(--md-blue);
+    background-color: var(--md-blue-wash);
+    color: var(--md-fg);
+  }
+
+  .md-gloss-cat-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-gloss-cat-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .02em;
+  }
+
+  .md-gloss-cat-row[aria-pressed="true"] .md-gloss-cat-no {
+    color: var(--md-blue);
+  }
+
+  .md-gloss-cat-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gloss-cat-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--cat-color, transparent);
+  }
+
+  .md-gloss-page [data-ring="1"] .md-gloss-cat-dot {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--cat-color);
+  }
+
+  .md-gloss-cat-count {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-gloss-cat-row[aria-pressed="true"] .md-gloss-cat-count {
+    color: var(--md-fg);
+  }
+
+  .md-gloss-rail-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 10px 7px 4px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gloss-rail-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-gloss-rail-stat b {
+    color: var(--md-fg);
+    font-weight: 600;
+  }
+
+  .md-gloss-note {
+    margin: 6px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* ---------- 词条册面板 ---------- */
+  .md-gloss-list-panel {
+    min-width: 0;
+  }
+
+  /* 设计板面板标题行高 1.55（与通用仪器面板的 1.35 不同）。 */
+  .md-gloss-page .md-panel-head {
+    gap: 10px;
+  }
+
+  .md-gloss-page .md-panel-head-title {
+    line-height: 1.55;
+  }
+
+  .md-gloss-list-panel .md-panel-head-meta {
+    font-size: 11px;
+  }
+
+  /* 结果条：匹配数是唯一 live region；右侧写排序口径。 */
+  .md-gloss-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-gloss-result-lamp {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-blue);
+    box-shadow: 0 0 6px var(--md-blue-ring);
+  }
+
+  .md-gloss-result-lamp[data-tone="empty"] {
+    background-color: var(--md-danger);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--md-danger) 7%, transparent);
+  }
+
+  .md-gloss-result-count b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-gloss-result-den {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+  }
+
+  .md-gloss-result-den span {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-gloss-scope {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    max-width: 24ch;
+    padding: 0 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg);
+    font-size: 12px;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-gloss-result-sort {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .md-gloss-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 词条行：编号 = 当前结果位置；术语 / 释义 / 题库读数三列。 */
+  .md-gloss-entry {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 172px;
+    column-gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--md-border);
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-gloss-entry:last-child {
+    border-bottom: 0;
+  }
+
+  /* 骨架行的列宽与真实词条行一致（不共用 `.md-gloss-entry`，避免加载帧被当成真词条）。 */
+  .md-gloss-skel-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 172px;
+    column-gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-gloss-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 2.1;
+    letter-spacing: .02em;
+  }
+
+  .md-gloss-main {
+    min-width: 0;
+  }
+
+  .md-gloss-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .md-gloss-term {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gloss-term--ascii {
+    font-family: var(--md-font-mono);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .md-gloss-abbr {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-gloss-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .md-gloss-en {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gloss-desc {
+    margin: 6px 0 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gloss-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-top: 5px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-gloss-alias b,
+  .md-gloss-see b {
+    color: var(--md-fg);
+    font-weight: 500;
+  }
+
+  .md-gloss-jump {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--md-accent-ink);
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .md-gloss-jump:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-gloss-jump svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* 题库读数：只列出现过的题库；零题与统计中各有独立文案。 */
+  .md-gloss-hits {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-gloss-hits-label {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .md-gloss-hit-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .md-gloss-hit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .md-gloss-hit:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-gloss-hit-key {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .md-gloss-hit-n {
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-gloss-hits-empty {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-gloss-more {
+    display: flex;
+    justify-content: center;
+    padding: 14px 16px 6px;
+  }
+
+  .md-gloss-more .md-btn {
+    min-width: 260px;
+    justify-content: center;
+  }
+
+  .md-gloss-list-foot {
+    margin: 0;
+    padding: 4px 16px 14px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  /* 空态：只属于搜索 / 筛选无匹配，不伪造词条。 */
+  .md-gloss-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 52px 20px 44px;
+    text-align: center;
+  }
+
+  .md-gloss-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+  }
+
+  .md-gloss-empty-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .md-gloss-empty h3 {
+    margin: 4px 0 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-gloss-empty p {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  /* ---------- 平板：收起左栏，分类变成检索条下的横滑条（<1024） ---------- */
+  @media (width < 1024px) {
+    .md-gloss-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gloss-rail {
+      display: none;
+    }
+
+    .md-gloss-cat-chips {
+      display: flex;
+    }
+
+    .md-gloss-query-note {
+      display: none;
+    }
+
+    .md-gloss-result-sort {
+      display: none;
+    }
+
+    .md-gloss-abbr-desktop {
+      display: none;
+    }
+
+    .md-gloss-mobile-abbr,
+    .md-gloss-chip-sep {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- 中档：词条行堆叠、题库读数横排（<900；对齐设计板 ≤960 → 产品五档） ---------- */
+  @media (width < 900px) {
+    .md-gloss-entry {
+      grid-template-columns: 30px minmax(0, 1fr);
+      row-gap: 0;
+      padding: 12px 12px 12px 10px;
+    }
+
+    .md-gloss-no {
+      grid-row: 1;
+    }
+
+    .md-gloss-main {
+      grid-column: 2;
+    }
+
+    .md-gloss-hits {
+      grid-column: 2;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 8px;
+      padding: 8px 0 0;
+      border-top: 1px dashed var(--md-border);
+      border-left: 0;
+    }
+
+    .md-gloss-hit-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .md-gloss-hit {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .md-gloss-hits-empty {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* ---------- 窄屏：页头折列、检索框独占一行（<720） ---------- */
+  @media (width < 720px) {
+    .md-gloss-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gloss-page .md-page-head-actions {
+      display: none;
+    }
+
+    .md-gloss-scope-line {
+      display: none;
+    }
+
+    .md-gloss-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-gloss-page .md-page-head-badge {
+      flex-basis: 100%;
+    }
+
+    .md-gloss-query {
+      padding: 8px 10px;
+    }
+
+    .md-gloss-search {
+      flex-basis: 100%;
+      height: 42px;
+    }
+
+    .md-gloss-result {
+      padding: 8px 12px;
+    }
+
+    .md-gloss-entry {
+      padding-left: 8px;
+    }
+
+    .md-gloss-term {
+      font-size: 17px;
+    }
+
+    .md-gloss-term--ascii {
+      font-size: 16px;
+    }
+
+    .md-gloss-en {
+      font-size: 10px;
+    }
+
+    .md-gloss-desc {
+      font-size: 13px;
+      line-height: 1.68;
+    }
+
+    .md-gloss-meta {
+      font-size: 11.5px;
+    }
+
+    .md-gloss-scope {
+      max-width: 18ch;
+    }
+
+    .md-gloss-more .md-btn {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  /* ---------- 手机：标题 24、面板头 meta 折到第二行并保持可见（<480） ---------- */
+  @media (width < 480px) {
+    .md-gloss-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-gloss-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    /* 覆盖通用 <480 的视觉收起：设计板手机版把口径 meta 折到第二行右对齐。 */
+    .md-gloss-page .md-panel-head-meta {
+      position: static;
+      flex: 0 1 auto;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 0 0 auto;
+      padding: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+  }
+}
+
+/* ChipGroup 自带 Tailwind `flex-wrap` 与 `gap-2`（utilities 层），压过上面
+   `@layer components` 里的 `nowrap` / `gap: 6px`；横滑条必须不折行且保持设计板 6px 间距。 */
+html[data-ui-style="modern"] .md-gloss-cat-chips-scroll {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+/* 触屏命中区：词条行内的「参见」与题库读数是行内文字控件，视觉高度不变，
+   粗指针下补足 WCAG 2.5.8 的 24px 下限。 */
+@media (pointer: coarse) {
+  .md-gloss-jump,
+  .md-gloss-hit {
+    min-height: 24px;
+    align-items: center;
+  }
+}

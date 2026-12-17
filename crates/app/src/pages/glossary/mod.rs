@@ -3,7 +3,9 @@
 mod glossary_page;
 mod glossary_view;
 mod hits;
+mod modern;
 mod stat;
+mod state;
 mod term_card;
 
 pub use glossary_page::GlossaryPage;
@@ -11,7 +13,7 @@ pub use glossary_page::GlossaryPage;
 use std::sync::Arc;
 
 use ham_web_core::Bank;
-use ham_web_core::categories::{CategoryTone, TOP_CATEGORIES, top_category};
+use ham_web_core::categories::{CategoryTone, top_category};
 use ham_web_core::glossary::OTHER_CATEGORY;
 
 const PAGE: usize = 60;
@@ -20,16 +22,13 @@ const FIRST_CARDS: usize = 12;
 const CARD_STEP: usize = 16;
 const ALL: &str = "全部";
 
+/// 搜索框的 id（清空筛选后把焦点交还输入框）。
+const SEARCH_ID: &str = "glossary-q";
+/// 词条册 / 内容区的 id（参见跳转的滚动与焦点目标）。
+const LEXICON_ID: &str = "glossary-lexicon";
+
 /// 各题库题目的小写搜索文本（与分类浏览页的关键词搜索范围一致）。
 type Haystacks = Arc<Vec<(Bank, Vec<String>)>>;
-
-/// 分类排序位置：按一级分类定义顺序，「其他」排最后。
-fn category_pos(key: &str) -> usize {
-  TOP_CATEGORIES
-    .iter()
-    .position(|c| c.key == key)
-    .unwrap_or(TOP_CATEGORIES.len())
-}
 
 fn category_meta(key: &str) -> (&'static str, Option<CategoryTone>) {
   top_category(key).map_or((OTHER_CATEGORY, None), |c| (c.name, Some(c.tone)))
@@ -45,4 +44,22 @@ fn browse_href(bank: Bank, term: &str) -> String {
     "/browse?bank={bank}&q={}",
     String::from(js_sys::encode_uri_component(term))
   )
+}
+
+/// 参见跳转：滚到词条册并把焦点交给目标（不写 URL）。
+fn scroll_to_lexicon() {
+  let Some(target) = crate::util::document().get_element_by_id(LEXICON_ID) else {
+    return;
+  };
+  crate::util::focus_and_scroll_below_sticky(&target, None);
+}
+
+/// 清空筛选后把焦点还给搜索框。
+fn focus_search() {
+  use wasm_bindgen::JsCast;
+  if let Some(el) = crate::util::document().get_element_by_id(SEARCH_ID)
+    && let Some(el) = el.dyn_ref::<web_sys::HtmlElement>()
+  {
+    let _ = el.focus();
+  }
 }

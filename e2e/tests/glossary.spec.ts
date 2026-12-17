@@ -62,7 +62,9 @@ for (const style of ["pixel", "modern"] as const) {
     const cards = page.locator("main article");
     await expect(cards.first()).toBeVisible();
 
-    const status = page.getByRole("status").filter({ hasText: /^筛选结果 \d+ 条$/ });
+    const status = style === "modern"
+      ? page.getByRole("status").filter({ hasText: /^匹配 \d+ 条$/ })
+      : page.getByRole("status").filter({ hasText: /^筛选结果 \d+ 条$/ });
     await expect(status).toHaveCount(1);
     const count = async () => Number(((await status.textContent()) ?? "").replace(/\D/g, ""));
     const total = await count();
@@ -72,7 +74,7 @@ for (const style of ["pixel", "modern"] as const) {
       await expect(status).toBeVisible();
       const [s, c] = await Promise.all([status.boundingBox(), cards.first().boundingBox()]);
       expect(s && s.height, "结果数这一行应占高度").toBeGreaterThan(0);
-      expect(s!.y + s!.height, "结果数应在第一张术语卡之上").toBeLessThanOrEqual(c!.y + 1);
+      expect(s!.y + s!.height, "结果数应在第一条词条之上").toBeLessThanOrEqual(c!.y + 1);
     } else {
       await expect(status).toHaveClass(/sr-only/);
     }
@@ -84,15 +86,15 @@ for (const style of ["pixel", "modern"] as const) {
 
     // 筛到零条：写 0，而不是留着旧数字。
     await page.getByPlaceholder(SEARCH).fill("这个词肯定不存在");
-    await expect(status).toHaveText("筛选结果 0 条");
+    await expect(status).toHaveText(style === "modern" ? "匹配 0 条" : "筛选结果 0 条");
 
     // 清空搜索回到全部。
     await page.getByPlaceholder(SEARCH).fill("");
     await expect.poll(count).toBe(total);
 
-    // 切分类也算筛选：像素风在左侧栏（`Directory` 行），现代风在胶囊行（`ChipGroup` 单选）。
-    const catBar = style === "modern" ? page.locator(".md-menu-chips") : page.locator("aside");
-    const catRole = style === "modern" ? "radio" : "button";
+    // 切分类也算筛选：像素风在左侧栏（`Directory` 行），现代风在 236px 分类索引（`aria-pressed` 行）。
+    const catBar = style === "modern" ? page.locator(".md-gloss-rail") : page.locator("aside");
+    const catRole = "button";
     await catBar.getByRole(catRole, { name: /天线与馈线/ }).click();
     await expect.poll(count).toBeLessThan(total);
     expect(await count()).toBeGreaterThan(0);

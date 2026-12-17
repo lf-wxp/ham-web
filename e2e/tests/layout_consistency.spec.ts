@@ -50,13 +50,40 @@ test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ 
     });
   };
   // 题库浏览页头还在，只是版式更紧凑（首块是「页头 + 筛选面板」的组合，起点口径与其它页不可比）；
-  // 用术语表作为「迁移页」的代表。
-  const migrated = await top("/glossary");
+  // 用没有眉标 / 范围说明的迁移页（`/reference`）作为「迁移页」的代表 —— 带眉标的
+  // 设计板页头（如 `/glossary` 的 115px）按设计稿更高，不参与这条同高对照。
+  const migrated = await top("/reference");
   const bridged = await top("/radio-law");
   // 取不到首块时两页都返回 -1，差值为 0 会「通过」：先证明两页都真的量到了。
-  expect(migrated, "/glossary 没找到首块内容").toBeGreaterThan(0);
+  expect(migrated, "/reference 没找到首块内容").toBeGreaterThan(0);
   expect(bridged, "/radio-law 没找到首块内容").toBeGreaterThan(0);
   expect(Math.abs(migrated - bridged), `${migrated} vs ${bridged}`).toBeLessThanOrEqual(8);
+
+  // 带眉标 / 范围说明的术语表页头更高，但固定顶栏下沿到页头的起点仍与全站同源（`--md-page-top`）。
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:shortcutsHelpSeen:practice", "1");
+    localStorage.setItem("ui:shortcutsHelpSeen:exam", "1");
+  });
+  const topOf = async (url: string, selector: string) => {
+    await page.goto(url);
+    await page.waitForTimeout(400);
+    return page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : -1;
+    }, selector);
+  };
+  const referenceHead = await topOf("/reference", "header[data-page-head]");
+  expect(referenceHead, "/reference 没找到页头").toBeGreaterThan(0);
+  for (const [label, url, selector] of [
+    ["/glossary 页头", "/glossary", "header[data-page-head]"],
+    ["/prefixes 页头", "/prefixes", "header[data-page-head]"],
+    ["/practice 首块", "/practice?bank=A", ".md-practice > .max-w-5xl"],
+    ["/exam 首块", "/exam", ".md-exam > .max-w-5xl"],
+  ] as const) {
+    const top = await topOf(url, selector);
+    expect(top, `${label} 没找到目标`).toBeGreaterThan(0);
+    expect(Math.abs(top - referenceHead), `${label} 顶部起点应同源：${top} vs ${referenceHead}`).toBeLessThanOrEqual(2);
+  }
 });
 
 test("字号与卡片层次落在收敛后的尺度内", async ({ page }) => {
@@ -97,78 +124,54 @@ test("字号与卡片层次落在收敛后的尺度内", async ({ page }) => {
   expect(lines, "320 宽下标题不超过 3 行").toBeLessThanOrEqual(3);
 });
 
-test("吸顶条与页面同色，且不比下面的卡片宽", async ({ page }) => {
+test("术语表左栏吸在顶栏下沿，窄屏收起让位给分类横滑条", async ({ page }) => {
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  // 量一根吸顶条：位置、底色与页面底色的对比、左右边界是否与版心对齐。
-  const read = (barSel: string) =>
-    page.evaluate((sel) => {
-      const bar = document.querySelector(sel) as HTMLElement | null;
-      if (!bar) return null;
-      const cs = getComputedStyle(bar);
-      const rect = bar.getBoundingClientRect();
-      const page_ = bar.parentElement as HTMLElement;
-      const pcs = getComputedStyle(page_);
-      const pr = page_.getBoundingClientRect();
-      return {
-        position: cs.position,
-        top: Math.round(rect.top),
-        left: Math.round(rect.left),
-        right: Math.round(rect.right),
-        pageLeft: Math.round(pr.left + parseFloat(pcs.paddingLeft)),
-        pageRight: Math.round(pr.right - parseFloat(pcs.paddingRight)),
-        background: cs.backgroundColor,
-        page: getComputedStyle(document.body).backgroundColor,
-      };
-    }, barSel);
-
-  const check = async (barSel: string, label: string) => {
-    const bar = await read(barSel);
-    expect(bar, `${label}没有渲染`).not.toBeNull();
-    expect(bar!.position, `${label}应吸顶`).toBe("sticky");
-    // 吸在顶栏下方而不是随页面滚走，才说明量到的是吸顶态。
-    expect(bar!.top, `${label}没有吸在顶栏下方`).toBeLessThanOrEqual(80);
-    // 半透明 + 模糊会让底下的内容透上来，整条比页面亮一档：底色必须与页面完全一致。
-    expect(bar!.background, `${label}底色应与页面同色`).toBe(bar!.page);
-    // 左右边界与版心对齐：铺到版心之外会让下边框比下面的内容宽出一截。
-    expect(Math.abs(bar!.left - bar!.pageLeft), `${label}左边超出版心`).toBeLessThanOrEqual(1);
-    expect(Math.abs(bar!.right - bar!.pageRight), `${label}右边超出版心`).toBeLessThanOrEqual(1);
-  };
-
-  // 桌面：术语表（`index` 签名）的搜索条吸顶（`interaction.css` 的 `data-sig="index"` 分支）。
-  // 题库浏览改成设计板的三面板结构后筛选在面板里，不再有吸顶条。
+  // 桌面：236px 分类索引随词条册滚动吸顶（`StickyPanel` + 14px 间距 = 顶栏下沿 75px）。
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/glossary");
-  // 词条渲染出来页面才够高：滚得动，才量得到「吸住」之后的位置。
-  await expect(page.locator(".md-term").first()).toBeVisible();
+  await expect(page.locator(".md-gloss-entry").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 900));
   await page.waitForFunction(() => window.scrollY >= 800);
   await settleFrames(page);
-  await check(".md-glossary-bar", "术语表的搜索条");
+  const rail = page.locator(".md-gloss-rail-sticky");
+  await expect(rail).toHaveCSS("position", "sticky");
+  const geom = await page.evaluate(() => {
+    const sticky = document.querySelector(".md-gloss-rail-sticky") as HTMLElement;
+    const panel = document.querySelector(".md-gloss-rail-panel") as HTMLElement;
+    const list = document.querySelector(".md-gloss-list-panel") as HTMLElement;
+    const nav = document.querySelector(".md-nav") as HTMLElement;
+    const sr = sticky.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    const lr = list.getBoundingClientRect();
+    return {
+      top: Math.round(sr.top),
+      navBottom: Math.round(nav.getBoundingClientRect().bottom),
+      railRight: Math.round(pr.right),
+      listLeft: Math.round(lr.left),
+    };
+  });
+  expect(geom.top, "左栏应吸在顶栏下沿以下").toBeGreaterThanOrEqual(geom.navBottom);
+  expect(geom.top, "左栏吸顶位置不应超过顶栏下方 80px").toBeLessThanOrEqual(80);
+  expect(geom.listLeft - geom.railRight, "左栏与词条册之间保留 14px 间距").toBeGreaterThanOrEqual(10);
 
-  // 窄屏没有页内吸顶条：分类 / 目录收进抽屉（见下一条用例），搜索条随页面滚走。
+  // 窄屏：左栏隐藏，同一份分类变成检索条下的横滑条；页面不横向溢出。
   await page.setViewportSize({ width: 640, height: 900 });
   await page.goto("/glossary");
-  // 词条数据是页面挂载后才取的（未到之前只有六块骨架，页面滚不动，`scrollTo` 会静默变成 0，
-  // 之后再也不会有人滚 —— 等词条卡真的渲染出来，与上面等 `.md-qcard` 同理）。
-  await expect(page.locator(".md-term").first()).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 900));
-  await page.waitForFunction(() => window.scrollY >= 800);
-  await settleFrames(page);
-  await expect(page.locator(".md-glossary-bar"), "窄屏的搜索条不该吸顶").not.toHaveCSS(
-    "position",
-    "sticky",
-  );
+  await expect(page.locator(".md-gloss-entry").first()).toBeVisible();
+  await expect(page.locator(".md-gloss-rail")).toBeHidden();
+  await expect(page.locator(".md-gloss-cat-chips")).toBeVisible();
+  await expect(page.locator(".md-gloss-query")).toBeVisible();
 });
 
-test("页内菜单在三页是同一种交互：<768 悬浮按钮 + 抽屉，>=768 交给桌面", async ({ page }) => {
+test("页内菜单：题库 / 工具共用抽屉；术语表改为分类横滑条", async ({ page }) => {
   await seed(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  // <768：三页都有同一颗悬浮按钮，点开是同一个抽屉（`.md-sheet` + `.md-dir` 行）。
+  // <768：题库与工具页都有同一颗悬浮按钮，点开是同一个抽屉（`.md-sheet` + `.md-dir` 行）。
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/browse", "/glossary", "/tools"]) {
+  for (const route of ["/browse", "/tools"]) {
     await page.goto(route);
     const fab = page.locator(".md-drawer-fab");
     await expect(fab, `${route} 没有页内菜单按钮`).toBeVisible();
@@ -207,18 +210,23 @@ test("页内菜单在三页是同一种交互：<768 悬浮按钮 + 抽屉，>=7
   }
 
   // 窄屏不留桌面版胶囊行：同一屏两份菜单会让人不知道点哪个才是「当前分类」。
-  for (const route of ["/browse", "/glossary"]) {
-    await page.goto(route);
-    await expect(page.locator(".md-menu-chips"), `${route} 窄屏还留着胶囊行`).toBeHidden();
-  }
+  await page.goto("/browse");
+  await expect(page.locator(".md-menu-chips"), "/browse 窄屏还留着胶囊行").toBeHidden();
+
+  // 术语表不再有分类抽屉：窄屏直接常驻在检索条下方的横滑条里。
+  await page.goto("/glossary");
+  await expect(page.locator(".md-drawer-fab"), "术语表不该再有页内菜单按钮").toHaveCount(0);
+  await expect(page.locator(".md-gloss-cat-chips"), "术语表窄屏应有分类横滑条").toBeVisible();
 
   // >=768：按钮退场，桌面侧栏 / 胶囊行接管。
   await page.setViewportSize({ width: 800, height: 900 });
-  for (const route of ["/browse", "/glossary"]) {
-    await page.goto(route);
-    await expect(page.locator(".md-drawer-fab"), `${route} 在 >=768 应隐藏按钮`).toBeHidden();
-    await expect(page.locator(".md-menu-chips"), `${route} 在 >=768 应显示胶囊行`).toBeVisible();
-  }
+  await page.goto("/browse");
+  await expect(page.locator(".md-drawer-fab"), "/browse 在 >=768 应隐藏按钮").toBeHidden();
+  await expect(page.locator(".md-menu-chips"), "/browse 在 >=768 应显示胶囊行").toBeVisible();
+  await page.goto("/glossary");
+  await expect(page.locator(".md-drawer-fab"), "术语表不该再有页内菜单按钮").toHaveCount(0);
+  await expect(page.locator(".md-gloss-cat-chips"), "术语表 800px 仍是分类横滑条").toBeVisible();
+  await expect(page.locator(".md-gloss-rail"), "术语表 800px 尚未到桌面左栏断点").toBeHidden();
   await page.goto("/tools");
   await expect(page.locator(".md-drawer-fab"), "工具页在 >=768 应隐藏按钮").toBeHidden();
   await expect(page.locator(".md-tools-deck"), "工具页在 768–899 默认收起目录").toBeHidden();

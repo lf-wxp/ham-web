@@ -285,12 +285,12 @@ pub fn sticky_panel_gap(bar: &web_sys::Element) -> f64 {
 /// 把焦点交给目标（`tabindex="-1"`）并滚到指定吸顶条下方（不写 URL hash）。
 ///
 /// `bar_selector` 是页内第二根吸顶栏（如 `.md-pfx-index` / `.md-form-index`）；
-/// 找不到时只让出导航高度。目标若仍被吸顶条压住，按实际矩形再补一次。
-pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: &str) {
+/// 不传或找不到时只让出导航高度。目标若仍被吸顶条压住，按实际矩形再补一次。
+pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Option<&str>) {
   if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
     let _ = el.focus();
   }
-  let bar = document().query_selector(bar_selector).ok().flatten();
+  let bar = bar_selector.and_then(|sel| document().query_selector(sel).ok().flatten());
   let (bar_height, bar_gap) = bar.as_ref().map_or((0.0, 0.0), |bar| {
     (
       bar.get_bounding_client_rect().height(),

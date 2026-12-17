@@ -54,14 +54,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* 术语表搜索框的 200px 下限在窄屏会与分类胶囊抢同一行，
-       直接让它独占一行（`flex-basis:100%` 需要父级是 wrap 的 flex）。 */
-    .md-glossary-search {
-      min-width: 0;
-      flex-basis: 100%;
-    }
-
-    /* 统计条（`ModernStatValue` + `.md-strip`）在手机上压成一行：
+    /* 统计条（`.md-strip`）在手机上压成一行：
        它是「这一屏有多少内容」的注脚，2×2 的大数字要吃掉 190px，
        把第一张卡推到一屏之外（`/browse`、`/glossary` 都是这个症状）。
        格数不写死 —— 用 `grid-auto-flow: column`，3 格 / 4 格都并排。 */

@@ -50,7 +50,14 @@ fn header_is_static(header: &web_sys::Element) -> bool {
 /// 与页头底边做差得到间距 —— 两者的 rect 受同一入场 translate 影响，差值不受污染，
 /// 所以何时量、滚动到哪了量都对。
 #[component]
-pub fn StickyPanel(#[prop(optional, into)] class: String, children: Children) -> impl IntoView {
+pub fn StickyPanel(
+  #[prop(optional, into)] class: String,
+  /// 吸顶偏移距导航栏下沿的固定间距（px）。不传时沿用「页头底边到面板自然位置」的实测间距；
+  /// 面板不在页头正下方时（如术语表左栏在检索条之后）传固定间距，避免把上方控件高度算进偏移。
+  #[prop(optional)]
+  offset: Option<f64>,
+  children: Children,
+) -> impl IntoView {
   let node = NodeRef::<html::Div>::new();
   Effect::new(move |_| {
     // `node.get()` 是响应式的：挂载后从 None 变 Some 时本效果重跑并完成接线。
@@ -119,7 +126,9 @@ pub fn StickyPanel(#[prop(optional, into)] class: String, children: Children) ->
       let el = el.clone();
       let gap = Rc::clone(&gap);
       move || {
-        measure_gap();
+        if offset.is_none() {
+          measure_gap();
+        }
         // 现代风页头是 `static`（标题进正文流）：它滚走之后，第二根栏要吸在**顶栏下沿**，
         // 而不是「页头底边」—— 后者会随滚动变成负值，面板会钻进顶栏或留下一条空白。
         // 像素风页头是 sticky，行为保持原样。
@@ -132,7 +141,8 @@ pub fn StickyPanel(#[prop(optional, into)] class: String, children: Children) ->
         } else {
           header.get_bounding_client_rect().bottom()
         };
-        let top = (base + gap.get().unwrap_or(0.0)).max(0.0);
+        let spacing = offset.unwrap_or_else(|| gap.get().unwrap_or(0.0));
+        let top = (base + spacing).max(0.0);
         let style = web_sys::HtmlElement::style(&el);
         let _ = style.set_property("top", &format!("{top}px"));
         let _ = style.set_property("--sticky-top", &format!("{top}px"));

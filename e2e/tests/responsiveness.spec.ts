@@ -111,7 +111,7 @@ test.describe("响应：重活不挡首帧", () => {
         const vh = innerHeight;
         const rc = document.getElementById("route-content");
         const rcOp = rc ? Number(getComputedStyle(rc).opacity) : 1;
-        const blocks = [...document.querySelectorAll("#route-content .md-page > *, #route-content .md-term")].filter((el) => {
+        const blocks = [...document.querySelectorAll("#route-content .md-page > *, #route-content .md-gloss-entry")].filter((el) => {
           const r = el.getBoundingClientRect();
           return r.height > 8 && r.top < vh * 0.85 && r.bottom > 60;
         });
@@ -194,16 +194,16 @@ test.describe("响应：重活不挡首帧", () => {
       a.remove();
       for (let i = 0; i < 120; i++) {
         await frame();
-        if (document.querySelector(".md-term")) break;
+        if (document.querySelector(".md-gloss-entry")) break;
       }
-      return [...document.querySelectorAll(".md-term")].filter((el) =>
-        el.textContent?.includes("统计题库出现次数…"),
+      return [...document.querySelectorAll(".md-gloss-entry")].filter((el) =>
+        el.textContent?.includes("统计中…"),
       ).length;
     });
     expect(pendingAtFirstCards, "卡片出来的那一帧，出现次数已经全部算完了（统计挤进了首帧）").toBeGreaterThan(0);
     // 最终全部统计完：有胶囊、没有残留的「统计中」。
     await expect(page.locator('a[href^="/browse?bank="]').first()).toBeVisible();
-    await expect(page.getByText("统计题库出现次数…")).toHaveCount(0);
+    await expect(page.getByText("统计中…")).toHaveCount(0);
   });
 });
 

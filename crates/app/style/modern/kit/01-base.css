@@ -1163,7 +1163,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   .md-home-hero .md-shell {
-    padding-block-start: 22px;
+    padding-block-start: var(--md-page-top);
   }
 
   .md-home-hero-grid {
@@ -1181,7 +1181,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
-    padding: 4px 0;
+    padding: 0;
   }
 
   /* 桌面 / 手机档拆掉分组外壳，让操作员行与图例仍是左栏的直接 flex 子项；
@@ -2300,10 +2300,6 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     .md-home-hero-grid {
       grid-template-columns: minmax(0, 1fr);
       min-height: 0;
-    }
-
-    .md-home-hero .md-shell {
-      padding-block-start: 14px;
     }
 
     .md-home-title {

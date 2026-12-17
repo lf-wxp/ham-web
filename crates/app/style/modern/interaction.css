@@ -145,7 +145,6 @@ html[data-ui-style="modern"].js-motion
   /* 4.2 索引型（术语 / 速查 / 呼号）：条目悬停时向左「抽出一格」，
      暗示它在一张竖排索引里；只动 translate，不参与入场动画的 transform。 */
   @media (hover: hover) {
-    #route-content[data-sig="index"] .md-term,
     #route-content[data-sig="index"] .md-link {
       transition:
         translate var(--md-dur-fast) var(--md-ease),
@@ -153,7 +152,6 @@ html[data-ui-style="modern"].js-motion
         background-color var(--md-dur-fast) var(--md-ease);
     }
 
-    #route-content[data-sig="index"] .md-term:hover,
     #route-content[data-sig="index"] .md-link:hover {
       translate: 3px 0;
     }
@@ -278,6 +276,32 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* 术语表：分类索引行悬停只换底与字色（选中态不参与），词条行铺 4% 蓝底，
+     参见 / 题库读数悬停出现下划线或行动色；没有位移。 */
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-gloss-cat-row:not([aria-pressed="true"]):hover {
+      background-color: var(--md-surface-2);
+      color: var(--md-fg);
+    }
+
+    #route-content[data-sig="index"] .md-gloss-entry:hover {
+      background-color: color-mix(in srgb, var(--md-blue) 4%, transparent);
+    }
+
+    #route-content[data-sig="index"] .md-gloss-jump:hover {
+      text-decoration: underline;
+    }
+
+    #route-content[data-sig="index"] .md-gloss-hit:hover .md-gloss-hit-n {
+      color: var(--md-accent-ink);
+      text-decoration: underline;
+    }
+
+    #route-content[data-sig="index"] .md-gloss-search .md-input-clear:hover {
+      background-color: var(--md-surface-3);
+    }
+  }
+
   /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {
@@ -296,36 +320,13 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
-  /* 4.2.1 检索页（`index` 签名，如术语表）的筛选条随滚动常驻：结果列表很长时，
-     改关键词 / 切分类不必先滚回顶部。题库浏览改成设计板的三面板结构后筛选在面板里，
-     不再有吸顶条 —— 这里的吸顶只属于检索页。
-     吸附偏移用 `--md-nav-h`（与顶栏同源），不写死像素。 */
-  /* 吸附只给桌面：窄屏上搜索条 + 分类条会叠成两层吸顶（约 110px 高），
-     内容区被压得只剩半屏。窄屏既没有分类条（分类收进抽屉，见 `kit_modern::ModernMenuDrawer`），
-     搜索条也随页面滚走 —— 窄屏一律不留吸顶横条。 */
-  /* 吸顶条的底色必须**等于页面底色**（不透明）：半透明 + 模糊会让底下的题卡透上来，
-     整条比页面亮一档，看起来是「另一块板子」。
-     横向范围就是内容宽度，不要用负外边距铺到版心边缘：底色既然与页面同色，
-     铺出去只会让下边框比下面的卡片宽出一截，多出一条两侧探头的横线。 */
-  @media (min-width: 900px) {
-    #route-content[data-sig="index"] .md-glossary-bar {
-      position: sticky;
-      inset-block-start: var(--md-nav-h);
-      z-index: 20;
-      padding-block: var(--md-space-2-5);
-      margin-block-end: 10px;
-      border-bottom: 1px solid var(--md-border);
-      background-color: var(--md-bg);
-    }
-  }
-
   /* 4.3 日志型（`/log` 等）：**不给页级动作**。
      这里曾有一条贯穿版心的「时间轴脊柱」（`::before` 轨道 + `::after` 蓝色进度，随滚动生长），
      但它在版心左侧画出一条 2px 竖线，读起来就是一条贴在左边的蓝色滚动条，
      会跟页面自己的滚动方向抢注意力，已整条移除。 */
 
   /* 4.4 看板型（进度 / 统计 / 成就）：卡片悬停只加深一层投影，**不位移**。
-     读数已经在 `ModernStatValue` 里滚过一次，卡片再跟着指针上抬，整块内容会晃；
+     读数已经滚过一次，卡片再跟着指针上抬，整块内容会晃；
      层级感交给投影。 */
   @media (hover: hover) {
     #route-content[data-sig="board"] .md-panel,

@@ -67,7 +67,7 @@ test("现代风：入场动画不会把内容永久藏住（工具 / 题库 / �
   for (const [url, content] of [
     ["/tools", ".md-panel"],
     ["/browse", ".md-qcard"],
-    ["/glossary", ".md-term"],
+    ["/glossary", ".md-gloss-entry"],
   ] as const) {
     await page.goto(url);
     await expect(page.locator(`main ${content}`).first()).toBeAttached({ timeout: 60_000 });

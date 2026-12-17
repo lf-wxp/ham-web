@@ -1,8 +1,8 @@
 # S9 · 术语表页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/glossary` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品实现**。描述 `/glossary` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_glossary`（`docs/design/modern/s9/src/pages/pg_glossary.js` + `s9/style/page-specific.css` 的 `.s9-gloss-*` 段），
-> **产品页未改**（`crates/app/src/pages/glossary/` 仍是旧版式，像素风同样未改）。
+> **现代风产品页已按方案实现**（`crates/app/src/pages/glossary/modern/`），像素风保留旧版式（`glossary_view.rs` + `term_card.rs`）。
 > **功能基线**：`crates/app/src/pages/glossary/` 的**现行全部功能**——搜索 / 防抖 / `?q=` 定位、9 个一级分类筛选与计数、
 > 「只看英文缩写」、359 条词条（排除「用语」）、每批 60 条的「加载更多」、A/B/C 题库出现题数、别名、参见跳转，
 > 以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
@@ -10,7 +10,7 @@
 > 取值以源码为准（规范 §1.3）。本文的 `s9-gloss-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/glossary` 已由路由骨架板原位提升为页面级板 `pg_glossary`（`key: 'reference'`、签名 `index`、
 > 数据契约 `OVR-/glossary`）；`S9.pages` 保持 198 张（55 张页面级 + 131 张骨架 + 12 张规格 / 组件板）。
-> 落板方式与产品映射见 §7，验收见 §8。
+> 落板方式与产品映射见 §7，验收见 §8，落地记录见 §9，审核与修复追踪见 §10 / §11。
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
 > 像素风是否同步，由后续产品决策。
 
@@ -85,7 +85,7 @@
 | 页面签名 | `PageSignature::Index`（`crates/core/src/interaction.rs`） | 条目不是链接；页级动作只命中 `.md-panel` / `.md-link` |
 | 页尾自测 | 路由外壳 `TopicQuiz`：`page_top("/glossary") = 用语`，从 A 类题库抽 3 题 | 3 题 · 即时判分 · 换一组；不属于本页数据契约 |
 | 页尾相关 | 路由外壳 `RelatedTopics`：简语 / 考试速查 / 呼号前缀 | 3 条内链；跳转后离开本页 |
-| 加载 / 空 / 错误 | 词条没有加载 / 错误态；题库读数有「统计中 / 正数 / 全零」三态；题库加载失败时读数会停在「统计中」 | 不请求后端、不读本地存档 |
+| 加载 / 空 / 错误 | 词条没有加载 / 错误态；题库读数有「统计中 / 正数 / 全零 / 题库暂不可用」；题库加载失败不再伪装成全零 | 不请求后端、不读本地存档 |
 | URL / 存储 | 只读 `?q=`；不写 URL、不落盘、不发请求 | 刷新回到默认搜索 / 分类 / 60 条 |
 
 > **基线口径**：本页是「静态术语检索 + 分类浏览 + 题库出现次数」。它**没有**收藏、已读、掌握度、详情层、排序控件、
@@ -227,7 +227,7 @@
 └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- 搜索框 44px 高、`--line-control` 1px 边、`--surface-2` 底；聚焦时蓝边 + 2px 蓝环，与 S9 的输入口径一致。
+- 搜索框 44px 高、`--line-control` 1px 边、`--surface-2` 底；聚焦时外框描边转蓝，内层输入本身不另画焦点框（`outline: 0`，与设计板 `.s9-gloss-search:focus-within` / `.s9-gloss-search-input` 一致）。
 - 搜索图标 18px、清空按钮 28px；清空只在有查询时出现，`hidden` 与 `aria-label` 同时切换。
 - 只看英文缩写是一枚 30px Chip：选中时蓝底（`--blue` + `--on-blue`），带真实计数 170；桌面在检索行右侧，≤1120px 时并入分类横滑条最左侧。
 - 「输入即筛 · 本地静态数据」是口径注，≤1120px 隐藏；它不替代结果条，只说明数据边界。
@@ -486,7 +486,7 @@
 - 只看英文缩写：30px Chip，`aria-pressed`；选中蓝底；计数 170；点击后分类计数与结果数同步刷新。
 - 口径注「输入即筛 · 本地静态数据」12px；≤1120px 隐藏。
 - 窄屏分类横滑条：最左是「只看缩写 170」固定，右侧是「全部术语 / 9 类」横滑 Chip；分类条内部滚动，页面不横溢。
-- 产品保留 300ms 防抖；设计板为演示即时筛选（文档 §3.2 已说明）。
+- 产品保留 150ms 防抖（`debounced::SEARCH_DEBOUNCE`）；设计板为演示即时筛选（文档 §3.2 已说明）。
 
 ### 4.3 分类索引（INDEX）
 
@@ -541,7 +541,7 @@
 | 词条数据缺失 | 不会发生（静态常量 / 本地 JSON） | 不画数据空态；不补示例词条 |
 | 题库读数统计中 | `hit_map` 还没有该术语 | 右栏「统计中…」；不显示 0 |
 | 题库读数全零 | 三个库都为 0 | 右栏「题库中暂无题目」 |
-| 题库加载失败 | `load_banks` 失败 | 读数停在「统计中…」（现有行为）；本文不改；列为风险见 §7.3 |
+| 题库加载失败 | `load_banks` 任一题库失败 | 各词条右栏显示「题库暂不可用」（不显示 0、不伪装成「暂无题目」）；见 §11 R18 |
 | 分页 | 每批 60 条 | 按钮「加载更多（已显示 N / M）」；全部显示后隐藏 |
 
 **没有词条加载骨架屏**：词条是静态数据，进页面就有；只有题库读数会在首帧后补齐。
@@ -567,7 +567,7 @@
 - 分类：`TOP_CATEGORIES` 的 9 个一级分类；「其他」分类当前为空。
 - 缩写：`GlossaryEntry::abbreviation`（`abbr` 优先；ASCII 术语取自身）→ 170 条。
 - 题库：`public/questions/{A,B,C}.json`；`bank_hits(term, haystacks)` 逐题子串统计；`is_countable` 排除过短 ASCII。
-- 搜索：`match_rank` + 分类顺序 + 原序；防抖 300ms（产品）。
+- 搜索：`match_rank` + 分类顺序 + 原序；防抖 150ms（产品）。
 - 分页：`PAGE = 60`；首帧 `FIRST_CARDS = 12`，每帧 `CARD_STEP = 16`。
 - 路由：`?q=` 只读；不写 URL、不落盘、不发请求。
 - 设计板：数据是快照，计数由数组长度派生；不读网络、不写存储；搜索 / 分类 / 缩写 / 加载更多是板内演示。
@@ -696,7 +696,7 @@
 
 - 359 条词条、9 类、排除「用语」；不增删内容。
 - 搜索范围（术语 / 缩写 / 别名 / 英文全称 / 解释）与排序（匹配度 → 分类 → 原序）。
-- 300ms 防抖；`?q=` 只读定位。
+- 150ms 防抖；`?q=` 只读定位。
 - 只看英文缩写的过滤口径（`abbreviation()` → 170 条）。
 - 分类顺序与计数口径（按 `base` 统计）。
 - 每批 60 条加载更多；首帧 12 条 + 每帧 16 条的产品建卡策略。
@@ -722,7 +722,7 @@
 | 板内内容 | 359 条真实词条快照 + 9 类计数 + 170 条缩写 + A/B/C 真实题数（`public/questions/*.json` 按当前题库计算） |
 | 板内交互 | 输入即筛、分类切换、只看缩写、清空搜索、清空筛选、加载更多（60 → 120 → …）、参见跳转、题库读数 Toast |
 | 板内状态 | `S9.state.glossQ` / `glossCat` / `glossAbbr` / `glossLimit`，只留在设计板 |
-| 板内不演示 | `?q=` URL 写入、300ms 防抖、首帧 12 + 每帧 16 的建卡、题库异步分批（快照已预计算） |
+| 板内不演示 | `?q=` URL 写入、150ms 防抖、首帧 12 + 每帧 16 的建卡、题库异步分批（快照已预计算） |
 | 张数 | `S9.pages` 仍 198；页面级 186（28 主路径 + 158 提升），骨架 0，规格 / 组件 12 |
 
 落板方式：`pg_glossary.js` 从 7 行骨架原位替换为页面函数；`constants.js` 的 `PROMOTED_PAGE_BOARDS` 加入 `pg_glossary`；
@@ -756,9 +756,10 @@
 
 - 设计板 1120 / 960 是因为画布左侧有 320px 板导航；产品内容宽 1200 时，建议：
   - `≥1024`：左栏 220–236px + 词条册；
-  - `768–1023`：分类横滑条 + 词条册（行保持三列或堆叠，按可用宽度）；
-  - `<768`：单列、词条行堆叠、题库读数横排；
-  - `<480`：页头收为单列，隐藏 STATIC / SIG 与范围说明。
+  - `900–1023`：分类横滑条 + 词条册三列；
+  - `<900`：词条行堆叠、题库读数横排（对齐设计板 ≤960）；
+  - `<720`：页头收为单列，隐藏 STATIC / SIG 与范围说明；检索框独占一行；
+  - `<480`：标题再收到 24px，面板 meta 折行。
 
 ### 7.3 风险与待确认
 
@@ -767,9 +768,9 @@
 | R1 | **参见跳转关闭只看缩写** | 现有实现不关；目标若非缩写会被过滤掉。新设计关闭 | 产品确认是否接受这一行为修正；若保持旧行为，需在空态说明「目标可能被缩写筛选隐藏」 |
 | R2 | **空态清空筛选** | 新增一个复位按钮（组合现有三个状态） | 产品确认；若不加，至少保留「清空搜索」 |
 | R3 | **60 行单列比 60 卡两列高 1.2%** | 桌面总高基本持平，但单列需要更长滚动 | 若产品更看重桌面首屏数量，可恢复两列行（每列 400px），但需重新设计题库读数 |
-| R4 | **题库加载失败时停在「统计中」** | 现有行为；没有错误态 | 产品可加超时 / 「题库未加载」状态；本文不改数据契约 |
+| R4 | **题库加载失败时停在「统计中」** | 既有实现会把失败题库变成空文本，最终误显示「题库中暂无题目」 | 已新增独立失败态「题库暂不可用」，词条仍可搜索 / 浏览；见 §11 R18 |
 | R5 | **359 条数据快照会漂移** | 设计板内嵌当前 JSON + 题数；数据更新后需重新生成 | 设计板注释已写「改数据请重新生成」；评审时以产品数据为准 |
-| R6 | **搜索防抖与设计板即时筛选不一致** | 设计板为演示即时；产品 300ms | 文档与板注已说明；不以板内速度作为产品性能结论 |
+| R6 | **搜索防抖与设计板即时筛选不一致** | 设计板为演示即时；产品 150ms | 文档与板注已说明；不以板内速度作为产品性能结论 |
 | R7 | **移动端分类横滑条只露出 2–3 枚** | 390 下「全部术语 + 无线电法规与管理」之后被截断 | 横滑是预期；首枚固定「只看缩写」让用户知道还有更多。若需更强的可发现性，可加右侧渐隐或「分类」按钮（会新增控件） |
 | R8 | **表格在窄屏横向滚动** | 数据契约 / 族级表仅设计板；产品不展示 | 产品不受影响；设计板内滚动容器宽度受控 |
 
@@ -806,15 +807,15 @@
 - [x] 板内 359 条快照 + A/B/C 题数与当前题库一致。
 - [x] 输入 / 分类 / 缩写 / 清空 / 加载更多 / 参见 / 题库 Toast 均在板内可用。
 - [x] 板内无控制台错误；`routeBoard('/glossary')` 命中 `pg_glossary`。
-- [x] 产品页 `crates/app/src/pages/glossary/` 未改。
+- [x] 设计板落板时产品页 `crates/app/src/pages/glossary/` 未改（后续现代风实现见 §9 与 §11）。
 
-### 8.4 产品（后续实现时）
+### 8.4 产品
 
-- [ ] 现代风按 §7.2 重写；像素风是否同步另定。
-- [ ] 新增 i18n 词条 zh / en / es 齐全。
-- [ ] 保留 `grow_cap` / 防抖 / 首帧后统计；不把 359 条一次建完。
-- [ ] 参见跳转与清空筛选的产品行为确认（R1 / R2）。
-- [ ] 更新术语表相关 e2e：搜索、分类、只看缩写、加载更多、题库读数链接、空态。
+- [x] 现代风按 §7.2 重写；像素风保留旧版式（另定）。
+- [x] 新增 i18n 词条 zh / en / es 齐全。
+- [x] 保留 `grow_cap_paged` / 150ms 防抖 / 首帧后统计；不把 359 条一次建完。
+- [x] 参见跳转与清空筛选按设计采用（R1 / R2）。
+- [x] 更新术语表相关 e2e：搜索、分类、只看缩写、加载更多、题库读数链接、空态（`glossary_modern.spec.ts`）。
 
 ---
 
@@ -866,3 +867,109 @@
 
 > 现有词条（`knowledge.total-terms`、`english-abbreviations`、`term-categories`、`appears-in-the-bank`、`see-also`、`also-known-as`、
 > `no-matching-terms`、`search-terms-abbreviations-explanations`、`english-abbreviations-only`）尽量复用，不重复造 key。
+
+---
+
+## 9. 现代风落地记录
+
+**实现范围**：现代风 `/glossary` 按设计板 `pg_glossary` 落成词条检索台，像素风保持旧卡片版式与共享术语数据不变。
+
+- **结构**：`pages/glossary/modern/` 按组件拆成 `page`（异步入口）/ `skeleton` / `glossary`（组织视图）/ `head` / `query` / `chips` / `rail` / `lexicon` / `entry`；页面状态、`?q=`、题库加载/分批统计、筛选派生由共享的 `pages/glossary/state.rs`（`GlossaryState`）提供，像素视图 `glossary_view.rs`、`term_card.rs` 复用同一份状态；`glossary_page.rs` 只做挂载时风格派发。
+- **数据与派生**：`ham-web-core::glossary::{page_categories, page_base_indices, page_filtered_indices}` 提供分类列表（排除「用语」）、
+  当前范围（含只看英文缩写）与匹配度 → 分类顺序 → 原序排序，并带单元测试；页头 `359 条术语 · 170 条英文缩写 · 9 个分类`、
+  分类计数（20 / 21 / 18 / 51 / 68 / 47 / 49 / 66 / 19）、结果条、面板 meta 与脚注全部由真实数据派生。
+- **版式**：页头 115px（≤720 收为单列隐藏标签与范围说明）；44px 检索条（`ModernInput` + `ChipToggle` 计数 + 清空）；
+  ≥1024 为 236px 吸顶分类索引 + 898→886px 词条册，<1024 左栏收起为检索条下横滑 `ChipGroup` 行；词条行 `40 / 1fr / 172` 三列
+  （<900 两列堆叠、题库读数横排；对齐设计板 ≤960），术语 18px 展示体 / ASCII 17px 等宽、解释 13.5px 正文色、英文全称 10.5px 等宽大写。
+- **交互**：搜索 150ms 防抖、`?q=` 只读定位、分类只筛选不清搜索、只看英文缩写可组合、空态清空筛选复位并聚焦搜索框、
+  参见跳转关闭缩写并滚到词条册（两套皮肤共用，像素内容区也带 `#glossary-lexicon` 目标）、每批 60 条加载更多（`grow_cap_paged`：加载更多从上一批终点续跑，筛选结果变化重新逐帧分批）、题库题数首帧后每帧 6 个分批统计（结果会话缓存）；题库加载失败显示「题库暂不可用」。
+- **复用与通用扩展**：复用 `ModernPageHead` / `ModernPanel` / `StickyPanel`（补可选 `offset`，供不在页头正下方的吸顶面板指定固定偏移）/
+  `ModernInput`（补可选 `clear_label`）/ `ChipToggle`（补可选 `count`，仅「只看缩写」）/ `ChipGroup`+`Chip`（窄屏分类）/
+  `ModernIcon` / `ui::{Badge, Button}`；未新增第二套面板或控件。
+- **验证**：`cargo make check-structure`、`check-ui`、`check-i18n` 通过；新增 `e2e/tests/glossary_modern.spec.ts` 覆盖结构 / 尺寸 / 搜索 / 分类 / 缩写 / 空态 / 参见 / 加载更多 / 三语响应式 / axe / 像素冒烟；
+  既有 `glossary`、`layout_consistency`、`modern_ui`、`modern_a11y`、`modern_interact`、`interaction`、`modern_breakpoints`、`responsiveness`、`dual_isolation` 与三语 `mobile_overflow` / `i18n_layout` 均通过。
+
+---
+
+## 10. 审核与修复追踪（2026-12-17）
+
+> 对象：现代风 `/glossary` 落地后的未提交变更；对照本文 + 设计板 `pg_glossary` / `.s9-gloss-*`，以及 AGENTS 硬规则。
+> 口径：refactory-review → 全面修复；状态 `待修` → `已修` / `已登记`（不改，写明理由）。
+> 全部关闭后本节保留作落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 阻断 | `ROADMAP.md`（+176） | 与 glossary 改版无关的「综合平台建设建议」混在同一工作区，污染 review / 提交边界 | `git restore ROADMAP.md`，不纳入本改版 | 已修 |
+| R2 | 阻断 | `docs/ui/modern.md` §3、反例 #19、#27 | 仍写「题库 / 术语 / 工具三处必须同用 `ModernMenuDrawer`」「不要退回横滚胶囊」；反例 #27 仍按 `term_card` 双皮肤共用 body 描述；与实现（术语横滑 Chip、像素卡去掉现代分支）打架 | §3 / #19 改为题库+工具共用抽屉，术语表为设计例外；#27 改为通用反例并注明旧术语卡已拆 | 已修 |
+| R3 | 阻断 | `modern/mod.rs` ↔ `core::page_*` ↔ `glossary_view.rs` | 同一套「排除用语 + abbr_only + 匹配度/分类/原序」有 core 一份、像素一份、modern 再包一层 | `listed_categories` 改调 `page_categories()`；像素 `glossary_view` 改用 `page_base_indices` / `page_filtered_indices` | 已修 |
+| R4 | 阻断 | `modern/entry.rs` 题库读数 `<a>` | 设计 §5.7 要求 `aria-label` + `title`；产品只有 `title` | 补同口径 `aria-label`（`common.view-questions-containing-in`）；`glossary_modern.spec.ts` 断言 | 已修 |
+| R5 | 高 | `modern/glossary.rs` + `glossary_view.rs` + `grow_cap` | `grow_cap` 完成后把 `card_cap` 设为 `MAX`；「加载更多」60→120 会一次挂 60 行 | 新增 `after_paint::grow_cap_paged`：目标升高且上一轮结束时从上一批终点续跑；两套皮肤共用 | 已修 |
+| R6 | 高 | `32-glossary.css` 堆叠断点 `<720` | 设计板 ≤960 已堆叠；产品 720–899 仍三列 `40/1fr/172`，中档易挤 | 词条行堆叠 / 题库读数横排提到 `<900`（产品五档）；页头折列仍 `<720` | 已修 |
+| R7 | 高 | `perf-budget.json` / `performance.md` | wasm br 余量约 0.1%（2,817,503 / 2,820,000），门禁脆 | 删除无调用方的 `ModernStatValue`（回收死导出）；提交前跑 release `size-check` 确认 | 已修 |
+| R8 | 低 | `kit_modern/home/stat.rs` | `ModernStatValue` 无调用方，靠 `allow(dead_code)` 吊着 | 删除组件与导出；`metric_card` 注释同步 | 已修 |
+| R9 | 低 | `modern/chips.rs` | 互斥分类用 `ChipToggle`（开关语义），靠忽略 `on=false` 模拟单选 | 改 `ChipGroup` + `Chip`（`role="radiogroup"`）；「只看缩写」仍 `ChipToggle`；e2e 改 `getByRole("radio")`；`ChipGroup` 的 Tailwind `flex-wrap` 压过 `@layer components`，层外补 `nowrap` | 已修 |
+| R10 | 低 | 本文多处「300ms 防抖」 | 方案正文写 300ms，产品 `SEARCH_DEBOUNCE=150ms`，验收口径漂移 | 全文统一为 150ms | 已修 |
+
+### 10.1 提交前验证
+
+1. `cargo make i18n-pack`
+2. `cargo make check`（正式提交用 `cargo make ci`）
+3. `e2e/tests/glossary_modern.spec.ts`
+4. 横向排版改动按 AGENTS：`mobile_overflow.spec.ts`、`i18n_layout.spec.ts`（像素风 + `E2E_UI_STYLE=modern` 各一档）
+5. `layout_consistency.spec.ts`（术语表不再用抽屉的契约）
+
+> 2026-12-17 审核全面修复结果：R1–R10 已修。
+>
+> 本地验证（dev `target/dev-dist`，`trunk serve --port 3030`）：
+> - `cargo make i18n-pack`：en / es 各 6754 条。
+> - `cargo make check`：通过（含 fmt / clippy / 单测 / check-structure / readme / pixel / press / data-sync）。
+> - `cargo test -p ham-web-core glossary`：**11 passed**。
+> - `tests/glossary_modern.spec.ts` + `tests/layout_consistency.spec.ts`（`E2E_UI_STYLE=modern`）：**15 passed**
+>   （含题库读数 `aria-label`/`title` 同口径、窄屏 `ChipGroup` 横滑、加载更多、像素冒烟、术语表不用抽屉）。
+>
+> 正式提交前仍按 AGENTS 跑 `cargo make ci`（含 release 构建与体积预算），以及横向排版双皮肤
+> `mobile_overflow` / `i18n_layout`。
+
+
+---
+
+## 11. 第二轮审核与修复追踪（2026-12-17）
+
+> 对象：现代风 `/glossary` 落地后的全部未提交变更；对照本文、设计板 `pg_glossary` / `.s9-gloss-*` 与 AGENTS 硬规则。
+> 口径：第二轮审核发现 → 全面修复；状态 `待修` → `已修` / `已登记`（保留现状并写明理由）。
+> 提交前验证见 §11.1。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R11 | 阻断 | `modern/lexicon.rs`、`modern/entry.rs` | keyed `<For>` 的 key 按词条下标，但 `position` 是普通 `usize` prop：筛选 / 搜索 / 只看缩写改变结果顺序后，复用行的编号停在旧位置（切「频率与波段」首行可能显示 21 而不是 01） | 改用 `ForEnumerate`，`GlossaryEntryRow.position` 改为 `ReadSignal<usize>`，编号在 `move ||` 中按实时位置渲染；`glossary_modern.spec.ts` 增加筛选后 01..47 连续编号断言 | 已修 |
+| R12 | 高 | `32-glossary.css` `.md-gloss-search .md-input` | 只清了 `box-shadow`，未清基础 `.md-input:focus-visible` 的虚线 `outline`，聚焦时搜索框内多一圈焦点框（设计板 `.s9-gloss-search-input` 为 `outline: 0`） | 输入本体与 `:focus-visible` 均补 `outline: 0`；保留外框 `:focus-within` 蓝描边；e2e 增加聚焦 `outlineStyle === "none"` 断言；§2.3 文案同步 | 已修 |
+| R13 | 高 | `glossary_view.rs` ↔ `modern/glossary.rs`、新增 `state.rs` | `?q=`、题库加载 / 缓存、`page_base_indices` / `cat_count` / filtered 三个 Memo、`round + each_frame` 分批统计在两套皮肤逐字重复；像素风还保留旧参见跳转 / 空态无清空筛选的分叉 | 抽出共享 `GlossaryState`（`pages/glossary/state.rs`）：状态、防抖、加载、筛选、统计、`set_keyword` / `set_category` / `set_abbr_only` / `clear_filters` / `jump_to` 只实现一份；两套皮肤共用参见跳转（关缩写、滚到 `#glossary-lexicon`）与空态「清空筛选」（像素空态也补按钮并聚焦 `#glossary-q`）；`hits.rs` 注释同步 | 已修 |
+| R14 | 高（范围） | `tokens.css`、`01-base.css`、`02-question.css`、`09-page-head.css`、`10-narrow.css`、`11-tables.css`、`31-prefixes.css`、`layout_consistency.spec.ts` | 混入与术语表无关的全站 `--md-page-top` 页顶间距统一（首页首屏 / 练习 / 考试 / 前缀页 / 桥接页） | 判定为全站规范统一变更，保留并同步 `docs/ui/modern.md` §2.5 / §3；`layout_consistency.spec.ts` 补「`/glossary`、`/prefixes`、`/practice`、`/exam` 首块顶部起点与 `/reference` 同源 ≤ 2px」断言并通过；双皮肤全站横向排版回归通过 | 已修 / 已验证（保留规范统一） |
+| R15 | 高（性能门禁） | `perf-budget.json`、`docs/engineering/performance.md` | 主包 wasm 2,817,503 / 2,820,000 B，余量约 0.1%；样式表预算已上调到 83,000 B；此前未跑 release `size-check` | 已跑 `cargo make ci`（含 release 构建与 `size-check`）通过：wasm br **2,817,846 B**（余量约 0.08%）、JS 16,589 B、样式表 **81,652 B**（预算 83,000 B）、sw.js 5,247 B；§5.1 / §5.2 与 `perf-budget.json` baseline 已同步实测值 | 已修 / 已验证 |
+| R16 | 中（性能） | `after_paint.rs` `grow_cap_paged`、`modern/glossary.rs`、`glossary_view.rs` | 仅 `visible` 变化才复位 `card_cap`：筛选在 `visible == 60` 时 `set_if_changed` 是空操作，新结果最多 60 行同帧挂载；生长中目标降低也会失去分批 | `grow_cap_paged` 增加 `reset: Memo<Vec<usize>>`（传 `filtered`）并用 `round` 代号取消旧循环：初始从 `first` 起步；筛选变化从 `first` 重新逐帧补；加载更多且上一轮结束从 `goal - page` 续跑；生长中提高目标由现有循环按最新目标补齐；两套皮肤同时更新 | 已修 |
+| R17 | 中（无障碍） | `modern/chips.rs` 移动端「只看缩写」 | 窄屏 `ChipToggle` 无 `aria_label`，读屏名只有「只看缩写 170」；设计板 / §5.7 要求「只看英文缩写」 | 补 `aria_label=TextValue::i18n("knowledge.english-abbreviations-only")`；英文短标签改为 `Abbreviations only`，保持可见文本是完整无障碍名的子串；e2e 增加 aria-label 断言 | 已修 |
+| R18 | 中（错误处理） | `state.rs` / `hits.rs` / `modern/entry.rs` / `term_card.rs` | 题库加载失败被 `.ok()` 吞掉并转成空检索文本，`bank_hits` 返回全 0，界面误显示「题库中暂无题目」；与 §7.3 R4 写的「停在统计中」也不符 | 共享状态检测任一题库加载失败置 `banks_unavailable`，不再构建空 Haystacks；两套皮肤词条右栏 / 卡底显示新词条「题库暂不可用」（zh / en / es 三语补齐）；`glossary_modern.spec.ts` 增加拦截 `/questions/**` 的不可用态用例 | 已修 |
+| R19 | 中（UI 1:1） | `32-glossary.css`、`tokens.css`、`modern/skeleton.rs` | ① 横滑条 `gap: 6px` 被 `ChipGroup` 的 `gap-2` 压成 8px；② `<900` 提前降术语 / 解释 / 英文 / meta 字号，§5.6 只在 `≤720` 降；③ 空态红灯辉光 22% 而设计板 7%；④ 深色选中行 wash 应为 8%；⑤ 标题行 gap 8 / center 与设计板 10 / baseline 不同；⑥ 窄屏词条左内距应 8px；⑦ 骨架页头缺总量 / 标签 / 范围说明导致高度跳动 | ① 层外覆盖同时补 `gap: 6px`；② 字号 / 作用域 / 整宽按钮 / 左内距收进 `<720`（`<900` 只保留堆叠与横排读数）；③ 辉光改 7%；④ 新增 `--md-blue-wash` token（浅 7% / 深 8%）；⑤ 标题行改 baseline / 4px 10px；⑥ 补 `<720` 左内距 8px；⑦ 骨架页头补同高度占位 | 已修 |
+| R20 | 中（1:1 / 无障碍） | `modern/entry.rs`、i18n 三语 | 题库读数链接 `title` / `aria-label` 不含题数，与设计 §5.7「查看 A 类题库中包含『驻波比』的 23 道题」不一致 | 新增 `common.view-questions-containing-in-count`（zh / en / es，占位符顺序 bank / term / count），现代词条行改用带题数的 title 与 aria-label；e2e 断言改为 61 道题 | 已修 |
+| R21 | 低（错误处理） | `data.rs::load_glossary`、`glossary_page.rs`、`modern/page.rs` | 词条 JSON 拉取失败时 data 层退避重试并返回空 Glossary，页面会落进「没有匹配的术语」空态而非错误态（两套皮肤既有行为） | 属于既有数据层契约，本次仅记录不改：失败已有控制台错误日志与退避重试；页面级错误态需单独设计数据层返回值 | 已登记 |
+| R22 | 低（清理 / 文档） | `glossary/mod.rs`、`modern/mod.rs`、`util.rs`、`motion.rs`、`docs/design/...`、测试注释 | `scope_text` 冗余；参见跳转用不存在的 `.no-sticky-bar` 选择器；`MODERN_TARGETS` 把 `.md-term` 换成 `.md-gloss-list-foot` 含义不明；`hits.rs` 注释仍写旧实现；§8.3 仍写「产品页未改」；`glossary_modern.spec.ts` 残留草稿注释；`is_ring_category` 硬编码「基础 / 安全」 | 删除 `scope_text` 直接调 `category_label`；`focus_and_scroll_below_sticky` 的 `bar_selector` 改 `Option<&str>`（调用点同步）；`MODERN_TARGETS` 移除 `.md-gloss-list-foot` 回到 4 项；更新 `hits.rs` 注释、§8.3、e2e 注释；`is_ring_category` 保留单一 helper（设计固定第 8 / 9 档空心点）并标注理由 | 已修（`is_ring_category` 已登记保留） |
+
+### 11.1 提交前验证清单
+
+1. `cargo make i18n-pack`（新增 2 个词条后 en / es 各 6756 条，已跑）
+2. `./target/debug/ham-web-tools check-i18n` / `check-ui` / `check-structure`
+3. `cargo test -p ham-web-core glossary`
+4. `cargo check -p ham-web-app` + `rustfmt --check`
+5. `cargo make ci`（release 前端构建 + 体积预算；通过后同步 `perf-budget.json` / `performance.md` 实测数值）
+6. `e2e/tests/glossary_modern.spec.ts`、`glossary.spec.ts`、`layout_consistency.spec.ts`、`interaction.spec.ts`
+7. 横向排版双皮肤：`mobile_overflow.spec.ts`、`i18n_layout.spec.ts`（像素 + `E2E_UI_STYLE=modern` 各一档）
+8. 全站页顶间距改动复核：`/`、`/practice`、`/exam`、`/prefixes` 的现代风布局回归（`modern_ui.spec.ts` 或人工量首块起点）
+
+### 11.2 修复后验证记录
+
+- `cargo make i18n-pack`：en / es 各 **6756** 条。
+- `cargo make ci`：**通过**（`fmt-check` / `clippy` / 全工作区单测 / `i18n-check` / `knowledge-i18n-check` / `e2e-check` / `check-ui` / `check-structure` / `readme-check` / `pixel-check` / `press-check` / `data-sync-check` / `build-web` / `size-check`）；实测主包 wasm br **2,817,846 B**（上限 2,820,000 B，余量约 0.08%）、JS 胶水 16,589 B、样式表 81,652 B（上限 83,000 B）、sw.js 5,247 B，`perf-budget.json` baseline 已同步。
+- `npx playwright test tests/glossary_modern.spec.ts tests/glossary.spec.ts tests/layout_consistency.spec.ts tests/interaction.spec.ts`（release `dist/`，2 worker）：**32 passed**；覆盖新增的「筛选后 01..47 连续编号」「搜索框聚焦无内层焦点框」「移动端只看缩写 `aria-label`」「题库加载失败→题库暂不可用」「术语表与 `/reference` 页头顶部起点同源」断言，以及像素风 / 现代风既有术语表与布局用例。
+- 横向排版双皮肤：`tests/mobile_overflow.spec.ts` + `tests/i18n_layout.spec.ts`（全 186 路由 × 中 / 英 / 西）像素风 **6 passed**、`E2E_UI_STYLE=modern` **6 passed**。
+- 页顶间距同源：`layout_consistency.spec.ts` 同层级起点用例（含 `/glossary`、`/prefixes`、`/practice`、`/exam` 与 `/reference` 的页头 / 首块顶部差 ≤ 2px）**1 passed**。
+- 本轮修复后无未决待办；`is_ring_category` 与词条数据加载失败的页面级错误态为「已登记」项（保留现状并已注明理由）。

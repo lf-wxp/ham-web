@@ -369,13 +369,7 @@ pub fn reveal_modern_page() {
 
 /// 现代风要登记浮现的块。换页时整页扫一遍，晚于换页才渲染出来的子树按同一份清单补登记
 /// （见 [`watch_late_content`]）—— 一处清单，两条路径，新增目标只改这里。
-const MODERN_TARGETS: [&str; 5] = [
-  ".md-page > *",
-  ".md-qcard",
-  ".md-term",
-  ".md-dir-sub-item",
-  ".md-panel",
-];
+const MODERN_TARGETS: [&str; 4] = [".md-page > *", ".md-qcard", ".md-dir-sub-item", ".md-panel"];
 
 type LateCallback = Closure<dyn FnMut(js_sys::Array)>;
 

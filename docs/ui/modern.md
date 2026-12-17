@@ -203,6 +203,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 另有两组 token 把常用的内距与掺色比例收成了名字，新增组件优先用名字、不写裸数字：
 `--md-pad-card`（卡片内距，= `--md-space-6`）、`--md-pad-block`（= `--md-space-4`）、`--md-pad-inline`（= `--md-space-2-5`）；
 `--md-tint-weak` / `-soft` / `-strong`（`color-mix` 的掺色比例 8% / 14% / 22%）。
+固定顶栏下沿到页面内容起点的间距只有一个值：`--md-page-top`（桌面 `--md-space-5` 20px，窄屏 `--md-space-4` 16px），
+页头、首页首屏、练习 / 考试页与桥接页都取它，页面里不要自己写 `padding-top` / `py-*` 覆盖。
 
 ### 2.6 手机与触屏的底线
 
@@ -240,6 +242,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   像素风的 `max-w-5xl` 也取它 —— 两套皮肤版心同宽）；`08-motion.css` 把 `.max-w-5xl`
   覆盖成它，页头 / 正文 / 页脚 / 底部工具条一起换。顶栏 `.md-nav-inner` 同样只取这一个值。
 - 页头：`kit_modern::ModernPageHead`（可选眉标 + 标题 + 副标题 + 可选范围注 + 右侧操作区 + 下方工具条），**不要页面里手写 `<h1>`**。范围注（`note`）属于标题列、跟着副标题走，用于「只保留最近一次」这类口径；工具条 / 筛选行仍走 `children`。
+  **固定顶栏下沿到页面首块的间距全站统一**：取 `--md-page-top`（桌面 20px / 窄屏 16px），由 `.md-page-head`、首页首屏、练习 / 考试页的 `PageContainer` 与桥接页共用；页面自己的版式规则只改页头下内距（`padding-bottom`）等其它方向，不要把上内距清零或另写 `py-*`，否则换页时内容起点会上下跳。
   全站一种页头（设计板 `s9-spread` 的页头行）：26px 展示体标题（`--md-display-4`）+ 一行 12px 说明 + 右侧操作区；
   设计稿明确画出眉标（`.s9-label`，如「PRACTICE / BESTIARY」）的页面才传 `kicker`，不传时页头高度与其它页面一致；
   没有 40px 大标题、没有标题上方的方块、没有标题下方的装饰横线（2026-12 起统一）。
@@ -255,7 +258,8 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   形状按现代风的语言（圆形行动色按钮、行式列表、选中态用行动色）。`≥768` 按钮由 CSS 整颗隐藏，桌面侧栏 / 胶囊行接管。
   按钮可以按住拖动改位置（轻点才是打开抽屉）：位移阈值与收拢在 `ham_web_core::fab`，位置存在 `fab-position`，
   与像素风共用同一个 key —— 换皮肤不会让按钮跳回原处；没拖过时位置交给 CSS（右下角 + `safe-area-inset`）。
-  页面只提供 `ui::Directory` 的行，不自己写 `position: fixed`、断点或抽屉三件套；题库分类、术语分类、工具目录三处必须长得一样。
+  页面只提供 `ui::Directory` 的行，不自己写 `position: fixed`、断点或抽屉三件套；**题库分类与工具目录**两处必须长得一样。
+  术语表是设计例外：窄屏用横滑分类 Chip（`ChipGroup`），不用抽屉——分类只有 9 项且设计板要求常驻可见（见 `s9-glossary-page-redesign.md`）。
   多级分类不另起一段：子类缩进挂在**被选中那一类**下面（`.md-dir-sub`），展开时淡入 + 下滑 6px
   （`md-float-in` 从 `translate: 0 -6px` 落到 0，时长走 `--md-dur`；收起是卸载，不播退场，否则整列要抖两下），主类与子类不能脱节，
   也不要叠第二个菜单。
@@ -265,10 +269,12 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   路由外壳追加的 `TopicQuiz` / `RelatedTopics`，以及页内浮动层（`.md-drawer-fab` / `.md-scroll-top`），都挂 `print-hide`。
   这是**全站**约定（考点速查手册落地时一并补齐），不是某页局部选择器；改相关外壳或加新的打印页时，对 `/print`、通联标签、QSL 设计器等既有打印页做一次冒烟，
   确认要印的内容仍在、外壳仍隐藏。不要用 `:has()` 按「本页有没有手册」决定外壳显隐。
-- **页内吸顶条（`.md-glossary-bar`）的底色必须不透明、横向不越界**：
+- **页内吸顶条（如呼号前缀 / 公式速查的吸顶索引、简语速查的查询条）的底色必须不透明、横向不越界**：
   半透明 + `backdrop-filter` 会让底下的卡片透上来，整条比页面亮一档，看起来是贴在页面上的一块异物；
   底色既然与页面同色，就不要再靠负外边距铺到版心 / 屏幕边缘 —— 那只会让下边框比下面的卡片宽出一截，
   多出一条两侧探头的横线。底色取页面底色（`--md-bg`，面板类取 `--md-surface`），横向宽度与内容同宽。
+  吸顶面板不在页头正下方（如术语表左栏在检索条之后）时，用 `StickyPanel` 的可选 `offset` 传固定间距，
+  不要把上方检索条的高度量进吸顶偏移。
 - 区块：`section` + `.md-panel`（自带 24px 内距）或 `.md-panel-flush`（内距交给页面，用于旧页面换装）。
 
 ### 断点与固定层
@@ -441,6 +447,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | `.md-conf-*` | **易混淆概念辨析**（`pages/confusables/modern`，设计板 `pg_confusables`）：页头（眉标 / 30px 标题 / 派生计数 / 模式 `TabsList segmented`）、248px 吸顶索引（`StickyPanel` + `ModernPanel`，窄屏折成横滑编号条，锚点只定位不筛选）、一块连续辨析册（01–10 组，组号 / 组名 / 计数 / 常见混淆 / A–D 定义行 / 结论带）、判断台（19 段进度轨 + 等权描边判断键 + 判定带 + 答后唯一实心「下一题」）、280px 本轮读数（完成态保留 19 段进度轨）与完成面板。回看切到速查并定位关联组，组头 2px 行动色左轨 + 「当前回看」2s；切模式不丢本轮。页面专属类，别的页面不借用 |
 | `.md-form-*` | **公式速查**（`pages/formulas/modern`，设计板 `indexref`）：页头读数（眉标 / 30px 标题 / 派生 `49 条 · 7 章` / 副标题 / `43 个计算入口` 读数与静态标签）、7 章吸顶横向章节条（`StickyPanel` + 原生锚点，只定位不筛选，跳转后章节项 / 章头 2s 亮起并清除；待挂载章由 `built` 订阅的 `Effect` 完成跳转）、一块连续公式台（`ModernPanel` + 01–06 公式章 + 第 07 章单位换算，两列成对读数行、公式 18px 等宽、常驻「计算 →」/「仅展示」、单位换算「例」行与章尾同式说明）与「公式台完」。首帧 2 章、每帧 +1；<480 面板头 meta 保持可见（覆盖通用视觉收起）；不写 URL、不落盘。页面专属类，别的页面不借用 |
 | `.md-pfx-*` | **呼号前缀**（`pages/prefixes/modern`，设计板 `pg_prefixes`）：页头（眉标 / 30px 标题 / 派生 `6 大洲 · 83 条前缀 · 10 个分区号` / 副标题 / 范围说明 +「呼号知识」链接、右侧双标签）、6 项吸顶大洲索引（`StickyPanel` + 原生锚点，只定位不筛选，跳转后索引项与组头 2s 亮起并清除）、一块连续前缀登记册（`ModernPanel` + 01–06 六组 83 条前缀-实体 `dl` 行，前缀 14px 等宽行动色、实体 13px 正文色，三 / 二 / 一列）、分区测验（`ModernPanel`，196px 分区号读数瓦片 + 2×2 四枚等权选项，答后按 `--right` / `--wrong` / `--muted` 标出「你的选择 / 正确答案」与判定带，答后焦点自动移到「下一题」，答前幽灵 / 答后唯一实心「下一题」；判定 + 映射的 `.md-pfx-feedback-live` 是 `role="status"`，下一题在 live region 外）与「登记册完」。计数全由 `PREFIX_GROUPS` / `CALL_AREAS` 派生；`ModernPanel` 新增可选 `tabindex` / `aria_labelledby` 供跳转目标面板聚焦与关联区域名。页面专属类，别的页面不借用 |
+| `.md-gloss-*` | **术语表**（`pages/glossary/modern`，设计板 `pg_glossary`）：页头（眉标 / 30px 标题 / 派生 `359 条术语 · 170 条英文缩写 · 9 个分类` / 副标题 / 范围说明 + 双静态标签）、44px 检索条（`ModernInput` 搜索 + `ChipToggle`「只看英文缩写 170」+ 口径注；窄屏同一份分类变成检索条下的横滑 Chip 行）、236px 吸顶分类索引（`StickyPanel` + `ModernPanel` + `offset=14`，00 全部 + 01–09 九类计数、底部三行总量与口径注；窄屏收起）、连续词条册（`ModernPanel`，结果条 39px 唯一 `role=status` 匹配数 + 范围 Chip + 排序口径；三列行 `40 / 1fr / 172`：编号、术语 18px 展示体 / ASCII 17px 等宽、缩写与分类圆点、英文全称 10.5px 等宽大写、解释 13.5px 正文色、别名与参见、右栏题库读数三列 `A 类 / B 类 / C 类` 只列正数并链到 `/browse`；空态 + 加载更多 + 脚注；题库加载失败显示「题库暂不可用」）。分类只筛选不清搜索；`?q=` 只读；参见跳转关闭缩写并滚到词条册；不写 URL、不落盘。现代风与像素风共用 `pages/glossary/state.rs` 的 `GlossaryState`（状态、防抖、题库加载、筛选派生、分批统计与跳转/清空动作各一份）；编号用 `ForEnumerate` 的响应式位置；`grow_cap_paged` 在筛选结果变化时按 `filtered` 复位分批、加载更多续跑。`ChipToggle` 新增可选 `count`，`ModernInput` 新增可选 `clear_label`。计数与筛选由 `ham-web-core::glossary::{page_categories, page_base_indices, page_filtered_indices}` 派生；页面专属类，别的页面不借用 |
 | `.md-dist-bars`（+ `md-dist-labels` / `md-dist-values` / `md-dist-value` / `md-dist-mean`） | 分布柱图（`kit_modern::ModernDistBars`）：纵向迷你柱（高度百分比、`--md-bar-*` 渐变 + 绿顶沿，与首页 `.md-metric-card-bars` 同源但静态读数）+ 柱下 `.md-label` 标签行；`DistBar.value_text` 可选柱顶读数行（等宽数字，与柱同列宽；有读数时标签行带 `data-aligned`，按列宽居中、与读数 / 柱体三行同列同间隙 `--md-dist-gap`，否则两端对齐），知识卡片的「队列 S 级分布」用它；题库浏览「题型分布」用；`mean` 可画一条均值虚线（学习统计的近 7 日柱）；两图的外层容器 `.md-chart-pair` 是 ≥720 并排、窄屏单列的双栏栅格 |
 | `.md-qsl-grid` / `md-qsl-card` / `md-qsl-mark` / `md-qsl-call` / `md-qsl-meta` | QSL 读数卡（`kit_modern::ModernQslCard`，设计板 `F.qsl`）：拱形标记 + 呼号 / 成就代号 + 日期 · 说明；已达成只换金色描边、未达成保持中性；学习统计的成就墙与通联日志的奖状墙共用 |
 | `.md-drill-*`（+ `md-drill-body` / `-head` / `-score` / `-prompt` / `-options` / `-option` / `-verdict` / `-feedback` / `-foot`） | **紧凑练习面板**（`kit_modern::ModernDrillPanel` / `ModernDrillPrompt` / `ModernDrillOption`，设计板 `.s9-qcode-drill`）：面板头一行「DRILL · 题型」标签 + 右侧分数，题面屏用 `--md-screen-bg` 内凹；选项复用 `.md-quiz-opt` 的判分三态（`data-state` idle / right / wrong），答对项行尾补「✓ 正确」文字。右栏里的短练习用它，不要另写一套「题面 + 选项 + 反馈」 |
@@ -693,9 +700,10 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
    路由入场、整页入场、题卡换题上浮、像素的 `animate-in`，表现为首屏「跳一下」）。
 19. **窄屏上同一屏不要有两个吸顶横条**：搜索条与分类条各自吸顶，加起来吃掉 100px 以上，下面那条还会被上面的遮住，
    视觉上就是「只剩一个搜索框，菜单不见了」。现行做法是 ≥900 搜索条吸顶；窄屏**一律不留吸顶横条**，
-   搜索条随页滚走，分类 / 目录收进抽屉（`interaction.css` 的 `@media (min-width: 900px)` 分支只给桌面吸顶）。
-   窄屏上侧栏消失后必须有等价的页内导航入口 —— 三页共用同一个 `ModernMenuDrawer`，不要一页一个花样；
-   也不要退回「一行横滚胶囊」：9 个分类横排后仍要划、46 个工具更是划不到头。
+   搜索条随页滚走（`interaction.css` 的 `@media (min-width: 900px)` 分支只给桌面吸顶）。
+   窄屏上侧栏消失后必须有等价的页内导航入口 —— **题库 / 工具**共用同一个 `ModernMenuDrawer`，不要一页一个花样；
+   也不要退回「一行横滚胶囊」去塞几十项（工具目录 46 项划不到头）。**术语表例外**：9 类横滑 Chip 是设计板约定
+   （常驻可见、与桌面索引同一份计数），见 §3 与 `s9-glossary-page-redesign.md`，不要为此再加抽屉。
 20. **带 `transform` 的元素会成为绝对定位后代的包含块**：闯关地图的记号圆点曾放在会 `hover:translateX(3px)` 的卡片**内部**，
    鼠标一上去圆点就以卡片为基准重新定位，跳到文字上。记号现在是卡片的**兄弟**节点（`pages/quest_map/stage_node.rs`）；卡片的 hover 后来也改成只换描边与底色、不再位移，但兄弟结构保留，以后给卡片加任何 transform 都不会再把记号带走。
    判据：hover 前后量几个相关元素的 `getBoundingClientRect().left`；若只有绝对定位的那个变了，就是这类问题。
@@ -729,9 +737,10 @@ node e2e/audit/dual_sweep.mjs modern && node e2e/audit/dual_sweep.mjs pixel
 26. **`mx-auto` 的 flex 子项不再拉伸**：auto 外边距会吃掉 flex 子项的剩余空间，子项于是按 max-content 排，内容宽时顶出版心
    （`/qsl-labels` 在 390px 宽曾溢出 12px）。现代页头已经提供版心与内距，像素页头自带的 `mx-auto max-w-5xl px-4` 放在里面是重复的，
    `kit.css` 的 `.md-page-head > [class~="mx-auto"]` 把它归零 —— 写在 `@layer` 之外，因为 `px-4` / `max-w-5xl` 是工具类，层内压不住。
-27. **同一个闭包服务两套皮肤时，在闭包里面分叉，别在外面补一层**：词条卡的「题库出现」脚注是两套皮肤共用的 body，里面的胶囊 / 计数类各自
-   按 `modern` 选（`pages/glossary/term_card.rs`）。外层再包一个现代容器，去不掉内层写死的像素类（`border-t border-dashed`、`border px-2`），
-   两套描边会叠成双层边或虚线盒；反过来在共用 body 里写死 `md-mono` 之类的现代类名，像素风里会命中它的规则。
+27. **同一个闭包服务两套皮肤时，在闭包里面分叉，别在外面补一层**：两套皮肤若共用一段 body 闭包，类名必须在闭包内按皮肤选；
+   外层再包一个现代容器，去不掉内层写死的像素类（`border-t border-dashed`、`border px-2`），两套描边会叠成双层边或虚线盒；
+   反过来在共用 body 里写死 `md-mono` 之类的现代类名，像素风里会命中它的规则。
+   （旧术语表 `term_card` 曾是反面教材；现代风已拆到 `pages/glossary/modern/entry.rs`，像素卡不再含现代分支。）
 28. **挂载后才算出来的状态，组件 prop 要用 `Signal<bool>`**：`bool` 只在构造时取一次值。成就的解锁状态是页面加载后才算出的，
    `ModernEmblem` 的 `locked` 是 `Signal<bool>`、调用方传 `Signal::derive(…)`；第一版写成 `bool`，21 枚徽章永远停在锁形。
 29. **直接子 `<section>` 会被自动编号**：`#route-content .md-page > section:not(.md-closing)` 用 CSS 计数器给每个直接子 `<section>` 画「01 / 02」

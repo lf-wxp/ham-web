@@ -22,7 +22,7 @@
   }
 
   .md-pfx-page > .md-page-head {
-    padding-block: 0;
+    padding-bottom: 0;
   }
 
   /* ---------- 页头：左文右标签；说明经 children 落进网格 ---------- */

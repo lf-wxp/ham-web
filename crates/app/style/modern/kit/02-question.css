@@ -135,7 +135,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--md-space-3-5);
-    padding: 20px 0 16px;
+    /* 顶部留白由外层 `PageContainer` 按 `--md-page-top` 统一给，这里只留下方节奏。 */
+    padding: 0 0 16px;
   }
 
   .md-chip-row {
@@ -2243,6 +2244,13 @@ html[data-ui-style="modern"] .md-q {
 html[data-ui-style="modern"] .md-practice .md-q,
 html[data-ui-style="modern"] .md-exam .md-q {
   margin-block-end: 0;
+}
+
+/* 练习 / 考试页没有 `PageHeader`，内容直接挂在 `PageContainer`（`max-w-5xl`）里：
+   固定顶栏到首块的间距与全站页头同源，取 `--md-page-top`。`py-6` 是工具类
+   （utilities 层），必须写在层外才压得过；否则首块比其它页面低一截。 */
+html[data-ui-style="modern"] :is(.md-practice, .md-exam) > .max-w-5xl {
+  padding-top: var(--md-page-top);
 }
 
 html[data-ui-style="modern"] .md-q [data-slot="card-header"] {

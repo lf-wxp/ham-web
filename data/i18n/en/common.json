@@ -440,7 +440,7 @@
   "common.v1-stays-backward-compatible": "v1 stays backward compatible after release: fields are only added, never redefined; breaking changes move to v2 while v1 is kept for a while.",
   "common.versioning-policy": "Versioning policy",
   "common.view-footnote": "View footnote {}",
-  "common.view-questions-containing-in": "View questions containing {} in the Class {} bank",
+  "common.view-questions-containing-in": "View questions in the Class {} bank containing {}",
   "common.waiting-for-reply": "Waiting for reply…",
   "common.waiting-for-the-rig": "Waiting for the rig…",
   "common.waterfall-canvas-not-ready": "Waterfall canvas not ready",
@@ -502,5 +502,6 @@
   "common.retry": "Retry",
   "common.remove": "Remove",
   "common.done-short": "DONE",
-  "common.failed-short": "FAILED"
+  "common.failed-short": "FAILED",
+  "common.view-questions-containing-in-count": "View the Class {} bank questions containing {} ({} total)"
 }

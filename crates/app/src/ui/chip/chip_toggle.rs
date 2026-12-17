@@ -24,9 +24,13 @@ pub fn ChipToggle(
   title: Option<TextValue>,
   #[prop(optional, into)] disabled: Signal<bool>,
   #[prop(optional, into)] class: String,
+  /// 右侧的计数徽章（如筛选项后面的命中数）。数字会变时传信号。
+  #[prop(optional)]
+  count: Option<Signal<usize>>,
   children: Children,
 ) -> impl IntoView {
   let class = cn(&[chip_base(), &class]);
+  let modern = crate::kit::is_modern_at_mount();
   view! {
     <button
       type="button"
@@ -44,6 +48,18 @@ pub fn ChipToggle(
     >
       <ChipLamp on=active />
       {children()}
+      {move || {
+        count.map(|n| {
+          if modern {
+            view! { <span class="md-chip-count">{n.get()}</span> }.into_any()
+          } else {
+            view! {
+              <span class="text-xs tabular-nums opacity-80">{n.get()}</span>
+            }
+              .into_any()
+          }
+        })
+      }}
     </button>
   }
 }

@@ -27,7 +27,7 @@ use std::fmt;
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
-use crate::categories::top_category;
+use crate::categories::{TOP_CATEGORIES, top_category};
 
 /// 未指定或未知分类时的归类名称。
 pub const OTHER_CATEGORY: &str = "其他";
@@ -302,6 +302,66 @@ pub fn bank_hits<B: Copy>(term: &str, haystacks: &[(B, Vec<String>)]) -> Vec<(B,
     .collect()
 }
 
+/// 术语表页显示的一级分类（按 [`TOP_CATEGORIES`] 顺序，排除「用语」——那组归 `/q-code`）。
+///
+/// 返回的 key 与 [`GlossaryEntry::category_key`] 一致；两套皮肤共用同一份分类口径。
+pub fn page_categories() -> impl Iterator<Item = &'static crate::categories::TopCategory> {
+  TOP_CATEGORIES
+    .iter()
+    .filter(|c| c.key != crate::qcode::SLANG_CATEGORY)
+}
+
+/// 术语表当前范围（`base`）：排除「用语」分类；`abbr_only` 为真时只保留有英文缩写的词条。
+///
+/// 返回 `entries` 的原表下标，保持原序。分类计数按这份范围统计，所以切换「只看英文缩写」
+/// 时分类索引上的数字与结果条的分母同步变化。
+#[must_use]
+pub fn page_base_indices(entries: &[GlossaryEntry], abbr_only: bool) -> Vec<usize> {
+  entries
+    .iter()
+    .enumerate()
+    .filter(|(_, e)| e.category_key() != crate::qcode::SLANG_CATEGORY)
+    .filter(|(_, e)| !abbr_only || e.abbreviation().is_some())
+    .map(|(i, _)| i)
+    .collect()
+}
+
+/// 在 [`page_base_indices`] 给出的范围里按分类（`None` = 全部）与关键字筛选。
+///
+/// 排序与像素风既有口径一致：匹配度（[`GlossaryEntry::match_rank`]）→ 一级分类顺序 → 原序。
+/// `query_lower` 须已 trim 并转小写；空串表示全部命中。
+#[must_use]
+pub fn page_filtered_indices(
+  entries: &[GlossaryEntry],
+  base: &[usize],
+  query_lower: &str,
+  category: Option<&str>,
+) -> Vec<usize> {
+  let category_pos = |key: &str| {
+    TOP_CATEGORIES
+      .iter()
+      .position(|c| c.key == key)
+      .unwrap_or(TOP_CATEGORIES.len())
+  };
+  let mut ranked: Vec<(u8, usize, usize)> = base
+    .iter()
+    .copied()
+    .filter_map(|i| {
+      let e = &entries[i];
+      if category.is_some_and(|cat| e.category_key() != cat) {
+        return None;
+      }
+      Some((
+        e.match_rank(query_lower)?,
+        category_pos(e.category_key()),
+        i,
+      ))
+    })
+    .collect();
+  ranked.sort_unstable();
+  ranked.into_iter().map(|(_, _, i)| i).collect()
+}
+
 /// `data/glossary/` 下的分类文件名（不含扩展名），顺序与 [`glossary_files!`] 一致；
 /// 前端按此列表运行时拉取 `/data/glossary/{name}.json`，不再嵌入 wasm。
 pub const GLOSSARY_FILES: [&str; 10] = [
@@ -455,5 +515,63 @@ mod tests {
     // 「常用」是核心子集，「全量」为补充项
     assert!(common > 0, "应有常用简语");
     assert!(extra > 0, "应有全量补充简语");
+  }
+
+  #[test]
+  fn page_filter_excludes_slang_and_honours_abbr_only() {
+    let g = parse(
+      r#"{
+        "驻波比": {"abbr": "SWR", "category": "天线", "desc": "匹配程度"},
+        "QRM": {"abbr": "QRM", "category": "用语", "desc": "人为干扰"},
+        "SWR": {"category": "天线", "desc": "驻波比的英文缩写"},
+        "有源振子": {"category": "天线", "desc": "天线中直接接馈线的振子"}
+      }"#,
+    );
+    let entries = g.entries();
+    let base = page_base_indices(entries, false);
+    assert_eq!(base.len(), 3);
+    assert!(!base.contains(&1), "「用语」分类不属于术语表");
+    let abbr = page_base_indices(entries, true);
+    assert_eq!(abbr, vec![0, 2], "只看英文缩写：无缩写的「有源振子」被排除");
+  }
+
+  #[test]
+  fn page_filter_sorts_by_rank_category_then_order() {
+    let g = parse(
+      r#"{
+        "频率": {"abbr": "f", "category": "基础", "en": "Frequency", "desc": "每秒振荡次数"},
+        "频率划分": {"category": "法规", "desc": "划分表"},
+        "谐振": {"category": "法规", "en": "Resonance", "desc": "感抗与容抗相等"},
+        "驻波比": {"abbr": "SWR", "category": "安装", "desc": "匹配程度"},
+        "天线": {"category": "天线", "desc": "高频电流与电磁波的转换"}
+      }"#,
+    );
+    let entries = g.entries();
+    let base = page_base_indices(entries, false);
+    // 完全相同（频率）→ 前缀（频率划分）→ 未命中排除
+    let hit = page_filtered_indices(entries, &base, "频率", None);
+    assert_eq!(hit, vec![0, 1]);
+    // 空查询全部 rank 0：按一级分类顺序（法规 → 天线 → 基础 → 其他）重排，同分类保原序。
+    let all = page_filtered_indices(entries, &base, "", None);
+    assert_eq!(all, vec![1, 2, 4, 0, 3]);
+    let law = page_filtered_indices(entries, &base, "", Some("法规"));
+    assert_eq!(law, vec![1, 2]);
+    // 英文全称（包含）也命中：Resonance
+    let en = page_filtered_indices(entries, &base, "reson", None);
+    assert_eq!(en, vec![2]);
+  }
+
+  #[test]
+  fn project_glossary_counts_match_redesign_snapshot() {
+    let g = project_glossary();
+    let entries = g.entries();
+    let base = page_base_indices(entries, false);
+    assert_eq!(base.len(), 359);
+    assert_eq!(page_base_indices(entries, true).len(), 170);
+    assert_eq!(page_categories().count(), 9);
+    assert!(
+      page_filtered_indices(entries, &base, "", None).len() == 359,
+      "空查询应返回全部术语"
+    );
   }
 }

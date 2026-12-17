@@ -152,6 +152,64 @@ pub fn grow_cap_per_filter(cap: RwSignal<usize>, step: usize, first: usize, tota
   });
 }
 
+/// 分页「加载更多」与筛选共用的渐进展开：
+///
+/// - 初始：从 `first` 起逐帧补到 `target`；
+/// - 筛选结果 `reset` 变化：取消上一轮，从 `first` 重新逐帧补到当前目标；
+/// - 目标升高（加载更多）：上一轮已结束时从「上一批终点」续跑，避免一次挂整批 DOM；
+///   上一轮还在跑时不重启，现有循环每帧读最新目标继续补。
+///
+/// `reset` 传筛选派生结果（如 `filtered` Memo）：同一目标值下筛选内容变了也必须重新分批；
+/// 旧循环靠 `round` 代号在下一帧自行停下。
+pub fn grow_cap_paged(
+  cap: RwSignal<usize>,
+  step: usize,
+  first: usize,
+  page: usize,
+  target: Memo<usize>,
+  reset: Memo<Vec<usize>>,
+) {
+  use ham_web_core::list_grow::{GrowStep, next_cap};
+
+  // 同一页面可能交替跑多轮（筛选 / 加载更多），代号对不上就停，避免两轮同时推进 cap。
+  let round = StoredValue::new(0u32);
+  let start = move |from: usize| {
+    let _ = cap.try_set(from);
+    let this = round.get_value().wrapping_add(1);
+    round.set_value(this);
+    each_frame(move || {
+      if round.try_get_value() != Some(this) {
+        return false;
+      }
+      let Some(cur) = cap.try_get_untracked() else {
+        return false;
+      };
+      match next_cap(cur, step, target.get_untracked()) {
+        GrowStep::Done => {
+          let _ = cap.try_set(usize::MAX);
+          false
+        }
+        GrowStep::Next(next) => cap.try_set(next).is_none(),
+      }
+    });
+  };
+
+  start(first);
+  Effect::new(move |prev: Option<(Vec<usize>, usize)>| {
+    let token = reset.get();
+    let goal = target.get();
+    if let Some((prev_token, prev_goal)) = prev {
+      if token != prev_token || goal < prev_goal {
+        start(first.min(goal));
+      } else if goal > prev_goal && cap.get_untracked() == usize::MAX {
+        let resume = goal.saturating_sub(page).max(first).min(goal);
+        start(resume);
+      }
+    }
+    (token, goal)
+  });
+}
+
 /// 这次点击是不是「普通左键点链接」：只有这种情况才接管导航。
 ///
 /// 口径与 `leptos_router` 自己拦截链接时一致：已被拦下的、中键、带修饰键

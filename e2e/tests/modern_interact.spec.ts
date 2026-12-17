@@ -583,7 +583,7 @@ test.describe("触屏触控目标", () => {
           // WCAG 2.5.8 的 24×24，不按 44 检查。其余非按钮目标（行 / 页签）仍是 44。
           if (
             el.matches(
-              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip, .md-chip-x, .md-step-btn, .md-toast-close, .md-footer-link",
+              ".md-btn, .md-icon-btn, .md-icon-btn-xs, .md-dialog-close, .md-frame-search, .md-frame-gear, .md-input-clear, .md-chip, .md-chip-x, .md-step-btn, .md-toast-close, .md-footer-link, .md-gloss-hit, .md-gloss-jump",
             )
           ) {
             if (r.width >= 24 && r.height >= 24) continue;

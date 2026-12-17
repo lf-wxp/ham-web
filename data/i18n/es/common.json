@@ -440,7 +440,7 @@
   "common.v1-stays-backward-compatible": "v1 mantiene la compatibilidad tras publicarse: solo se añaden campos, nunca se redefine su significado; los cambios rompentes pasan a v2 y v1 se conserva un tiempo.",
   "common.versioning-policy": "Política de versiones",
   "common.view-footnote": "Ver nota al pie {}",
-  "common.view-questions-containing-in": "Ver preguntas que contienen {} en el banco de Clase {}",
+  "common.view-questions-containing-in": "Ver preguntas del banco de Clase {} que contienen {}",
   "common.waiting-for-reply": "Esperando respuesta…",
   "common.waiting-for-the-rig": "Esperando al equipo…",
   "common.waterfall-canvas-not-ready": "El lienzo de la cascada no está listo",
@@ -502,5 +502,6 @@
   "common.retry": "Reintentar",
   "common.remove": "Quitar",
   "common.done-short": "HECHO",
-  "common.failed-short": "FALLÓ"
+  "common.failed-short": "FALLÓ",
+  "common.view-questions-containing-in-count": "Ver las preguntas del banco de Clase {} que contienen {} ({} en total)"
 }

@@ -373,5 +373,6 @@
   "common.retry": "再试一次",
   "common.remove": "移除",
   "common.done-short": "完成",
-  "common.failed-short": "已失败"
+  "common.failed-short": "已失败",
+  "common.view-questions-containing-in-count": "查看 {} 类题库中包含「{}」的 {} 道题"
 }

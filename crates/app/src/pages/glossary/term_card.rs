@@ -10,6 +10,7 @@ use crate::ui::Tooltip;
 pub(super) fn TermCard(
   entry: &'static GlossaryEntry,
   hits: RwSignal<HitMap>,
+  banks_unavailable: RwSignal<bool>,
   on_jump: Callback<String>,
 ) -> impl IntoView {
   let (cat_name, cat_tone) = category_meta(entry.category_key());
@@ -30,20 +31,13 @@ pub(super) fn TermCard(
     hits.with(|m| m.get(entry.term.as_str()).cloned())
   });
 
-  let modern = crate::kit::is_modern_at_mount();
   let footer = move || {
     if !countable {
       return None;
     }
-    // 标签：现代风是一枚安静的小标题，像素风是一行说明文字。
-    let label = |text: String| {
-      if modern {
-        view! { <span class="md-term-foot-label">{text}</span> }.into_any()
-      } else {
-        view! { <span>{text}</span> }.into_any()
-      }
-    };
+    let label = |text: String| view! { <span>{text}</span> }.into_any();
     let body = match counts.get() {
+      None if banks_unavailable.get() => label(t("knowledge.glossary-bank-unavailable")),
       None => label(t("knowledge.counting-occurrences-in-the")),
       Some(list) if list.iter().all(|(_, n)| *n == 0) => {
         label(t("knowledge.no-questions-in-the"))
@@ -55,22 +49,15 @@ pub(super) fn TermCard(
           .filter(|(_, n)| *n > 0)
           .map(|(b, n)| {
             let tip = tf("common.view-questions-containing-in", &[&(b).to_string(), &(entry.term).to_string()]);
-            // 现代风用胶囊；像素风仍是描边方块。外层不再统一套 `a` 样式。
-            let item_class = if modern {
-              "md-chip md-chip-sm"
-            } else {
-              "inline-flex items-center border px-2 py-0.5 transition-colors hover:bg-accent hover:text-foreground pointer-coarse:min-h-8"
-            };
-            // 这两段是**两套皮肤共用**的 `body`：现代类名必须按风格分叉，
-            // 否则像素风里会命中 `.md-mono` 的等宽/字号规则（样式表不分层）。
-            let bank_cls = if modern { "md-mono" } else { "font-mono" };
-            let count_cls = if modern { "md-term-foot-count tabular-nums" } else { "tabular-nums" };
             view! {
               <Tooltip label=tip>
-                <a href=browse_href(b, &entry.term) class=item_class>
-                  <span class=bank_cls>{b.as_str()}</span>
+                <a
+                  href=browse_href(b, &entry.term)
+                  class="inline-flex items-center border px-2 py-0.5 transition-colors hover:bg-accent hover:text-foreground pointer-coarse:min-h-8"
+                >
+                  <span class="font-mono">{b.as_str()}</span>
                   {t("knowledge.class")}
-                  <span class=count_cls>{n}</span>
+                  <span class="tabular-nums">{n}</span>
                 </a>
               </Tooltip>
             }
@@ -79,65 +66,16 @@ pub(super) fn TermCard(
       }
       .into_any(),
     };
-    Some(if modern {
-      view! { <div class="md-term-foot">{body}</div> }.into_any()
-    } else {
+    Some(
       view! {
         <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed pt-3 text-xs text-muted-foreground">
           {body}
         </div>
       }
-        .into_any()
-    })
+        .into_any(),
+    )
   };
 
-  if crate::kit::is_modern_at_mount() {
-    return view! {
-      <article class="md-term">
-        <div class="md-term-head">
-          <h2 class=if entry.term.is_ascii() { "md-term-title md-mono" } else { "md-term-title" }>
-            {move || crate::data::kt_tracked(entry.term.as_str())}
-          </h2>
-          {abbr
-            .map(|a| view! { <span class="md-term-abbr">{a}</span> })}
-          <span class="md-term-cat">{move || crate::data::core_text_tracked(cat_name)}</span>
-        </div>
-        {entry
-          .en
-          .as_deref()
-          .map(|en| view! { <p class="md-term-en">{en}</p> })}
-        <p class="md-term-desc">{move || crate::data::kt_tracked(entry.desc.as_str())}</p>
-        {(!entry.aliases.is_empty())
-          .then(|| {
-            view! {
-              <p class="md-term-meta">
-                {move || t("knowledge.also-known-as")} " "
-                {move || entry.aliases.iter().map(|a| crate::data::kt_tracked(a)).collect::<Vec<_>>().join("、")}
-              </p>
-            }
-          })}
-        {entry
-          .see
-          .as_deref()
-          .map(|see| {
-            view! {
-              <p class="md-term-meta">
-                {move || t("knowledge.see-also")} " "
-                <button
-                  type="button"
-                  class="md-link-inline"
-                  on:click=move |_| on_jump.run(see.to_owned())
-                >
-                  {see}
-                </button>
-              </p>
-            }
-          })}
-        {move || footer()}
-      </article>
-    }
-    .into_any();
-  }
   view! {
     <article class=crate::kit::card_class_with("flex flex-col p-4 sm:p-5")>
       <div class="mb-2 flex flex-wrap items-center gap-2">
@@ -178,5 +116,4 @@ pub(super) fn TermCard(
       <div class="mt-auto">{footer}</div>
     </article>
   }
-  .into_any()
 }

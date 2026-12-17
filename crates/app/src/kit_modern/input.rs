@@ -6,7 +6,7 @@
 
 use leptos::prelude::*;
 
-use crate::i18n::t;
+use crate::ui::TextValue;
 
 use super::{MIcon, ModernIcon};
 
@@ -48,6 +48,9 @@ pub fn ModernInput(
   #[prop(optional, into)]
   on_enter: Option<Callback<()>>,
   #[prop(optional, into)] class: String,
+  /// 清除按钮的无障碍名；不传时沿用既有「清除」词条。
+  #[prop(optional, into)]
+  clear_label: Option<TextValue>,
 ) -> impl IntoView {
   let kind = Signal::derive(move || {
     let k = kind.get();
@@ -58,6 +61,7 @@ pub fn ModernInput(
   let compose = crate::composition::Composition::new();
   let is_search = move || kind.with_untracked(|k| k == "search");
   let has_prefix = prefix.is_some();
+  let clear_label = clear_label.unwrap_or_else(|| TextValue::i18n("exam.clear"));
   // 清除后把焦点还给输入框：设计契约是「清空关键词，焦点留在输入框」，
   // 否则用户要继续改关键词还得再点一次输入框。
   let input = NodeRef::<leptos::html::Input>::new();
@@ -119,11 +123,12 @@ pub fn ModernInput(
       {move || {
         (!value.get().is_empty())
           .then(|| {
+            let clear_label = clear_label.clone();
             view! {
               <button
                 type="button"
                 class="md-input-clear"
-                aria-label=move || t("exam.clear")
+                aria-label=move || clear_label.get()
                 on:click=move |_| {
                   on_input.run(String::new());
                   if let Some(el) = input.get() {

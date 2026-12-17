@@ -231,6 +231,6 @@ pub(super) fn jump_to_chapter(index: usize) -> bool {
     let _ = link.set_attribute("data-on", "1");
     let _ = link.set_attribute("aria-current", "location");
   }
-  util::focus_and_scroll_below_sticky(&target, ".md-form-index");
+  util::focus_and_scroll_below_sticky(&target, Some(".md-form-index"));
   true
 }

@@ -175,21 +175,6 @@ html[data-ui-style="modern"].js-motion [data-reveal="in"] {
     }
   }
 
-  /* 术语卡：悬停时只提一点底色与描边，不上抬 —— 它不可点击，
-     上抬会让人以为能点进去。 */
-  .md-term {
-    transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  @media (hover: hover) {
-    .md-term:hover {
-      border-color: var(--md-border-strong);
-      background-color: color-mix(in srgb, var(--md-fg) 3%, var(--md-surface));
-    }
-  }
-
   /* ---------- 7) 降级 ---------- */
   @media (prefers-reduced-motion: reduce) {
     html[data-ui-style="modern"].js-motion [data-reveal] {

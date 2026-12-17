@@ -141,7 +141,7 @@ pub use filter_rows::{FilterRow, ModernFilterRows};
 pub use footer::ModernFooter;
 pub use heat::{ModernHeatCell, ModernHeatLegend};
 pub use heat_strip::ModernHeatStrip;
-pub use home::{ModernHome, ModernStatValue};
+pub use home::ModernHome;
 pub use icons::{MIcon, ModernIcon};
 pub use input::ModernInput;
 pub use led::{LedKind, ModernLed};
