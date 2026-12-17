@@ -1,5 +1,4 @@
-use ham_web_core::exam::shuffle_in_place;
-use ham_web_core::phonetic::PHONETIC;
+use ham_web_core::phonetic::{self, PhoneticQuestion};
 use leptos::prelude::*;
 
 use crate::components::quiz_option::QuizOption;
@@ -9,43 +8,38 @@ use crate::speech::speak_en;
 use crate::ui::{Button, Variant};
 use crate::util::random;
 
-/// 字母解释法听力测验：朗读一个代表单词，判断它代表哪个字母。
+/// 字母解释法听力测验（像素风）：朗读一个代表单词，判断它代表哪个字母。
 #[component]
 pub(super) fn PhoneticListen() -> impl IntoView {
-  let answer = StoredValue::new(String::new());
-  let options = RwSignal::new(Vec::<String>::new());
+  let question = StoredValue::new(None::<PhoneticQuestion>);
+  let options = RwSignal::new(Vec::<&'static str>::new());
   let feedback = RwSignal::new(None::<bool>);
   let correct = RwSignal::new(0usize);
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    let ans_idx = (random() * PHONETIC.len() as f64) as usize;
-    let ans = PHONETIC[ans_idx];
-    answer.set_value(ans.letter.to_owned());
-    // 生成 3 个干扰字母
-    let mut distractors: Vec<String> = Vec::new();
-    let mut guard = 0;
-    while distractors.len() < 3 && guard < 200 {
-      guard += 1;
-      let di = (random() * PHONETIC.len() as f64) as usize;
-      let d = PHONETIC[di];
-      if di != ans_idx && !distractors.contains(&d.letter.to_owned()) {
-        distractors.push(d.letter.to_owned());
-      }
-    }
-    let mut opts = vec![ans.letter.to_owned()];
-    opts.extend(distractors);
-    let mut rng = random;
-    shuffle_in_place(&mut opts, &mut rng);
-    options.set(opts);
+    let mut draw = random;
+    let Some(fresh) = phonetic::next_question(&mut draw) else {
+      return;
+    };
+    options.set(fresh.options.clone());
+    question.set_value(Some(fresh));
     feedback.set(None);
   };
   load_next();
 
-  let play = move || speak_en(&answer.get_value());
+  // 朗读代表单词（如 Bravo），与「播放单词」文案一致；不是读字母本身。
+  let play = move || {
+    if let Some(q) = question.get_value() {
+      speak_en(q.word);
+    }
+  };
 
-  let judge = move |chosen: String| {
-    let ok = chosen == answer.get_value();
+  let judge = move |chosen: &'static str| {
+    let Some(q) = question.get_value() else {
+      return;
+    };
+    let ok = chosen == q.answer;
     if ok {
       correct.update(|v| *v += 1);
     } else {
@@ -74,12 +68,11 @@ pub(super) fn PhoneticListen() -> impl IntoView {
               .get()
               .into_iter()
               .map(|opt| {
-                let chosen = opt.clone();
                 view! {
                   <QuizOption
                     class="text-center font-mono text-lg"
                     disabled=Signal::derive(move || feedback.get().is_some())
-                    on_click=Callback::new(move |_| judge(chosen.clone()))
+                    on_click=Callback::new(move |_| judge(opt))
                   >
                     {opt}
                   </QuizOption>
@@ -100,7 +93,11 @@ pub(super) fn PhoneticListen() -> impl IntoView {
                 } else {
                   view! {
                     <span class="text-hp-text">
-                      {move || t("exam.correct-answer-prefix")} <span class="font-mono">{answer.get_value()}</span>
+                      {move || t("exam.correct-answer-prefix")}
+                      " "
+                      <span class="font-mono">
+                        {move || question.get_value().map(|q| q.answer).unwrap_or("")}
+                      </span>
                     </span>
                   }
                   .into_any()

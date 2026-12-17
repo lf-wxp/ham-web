@@ -8,7 +8,6 @@
 mod call_area_quiz;
 mod modern;
 mod pixel;
-mod quiz;
 
 use leptos::prelude::*;
 

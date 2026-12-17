@@ -3386,12 +3386,6 @@ body[data-view='preview'] #board > .pp-site-head {
   }
 }
 
-@media (max-width: 399px) {
-  .pp-site-foot-cols {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 767px) {
   .pr-crumb {
     display: none;

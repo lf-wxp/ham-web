@@ -154,7 +154,7 @@ S9.B.pg_phonetic = () => {
         <p class="s9-phon-listen-note">朗读依赖浏览器语音合成；无语音包时只有文字回执。</p>
       </div>
     </div>
-  `, { className: 's9-phon-listen', attrs: `id="phon-listen" tabindex="-1" ${S9.attrI(4)}`, rawBody: true, head: F.panelHead('听辨台 / LISTEN', `${total} 个词 · 4 选 1`) })}`;
+  `, { className: 's9-phon-listen', attrs: `id="phon-listen" tabindex="-1" ${S9.attrI(4)}`, bodyClassName: '', head: F.panelHead('听辨台 / LISTEN', `${total} 个词 · 4 选 1`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-phon-after-body">

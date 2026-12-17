@@ -109,7 +109,7 @@
   "morse.phonetic-alphabet": "Phonetic alphabet",
   "morse.requesting-microphone": "Requesting microphone…",
   "morse.please-wait": "Please wait",
-  "morse.in-the-pronunciation-guide": "In the pronunciation guide the capitalised part is the stressed syllable.",
+  "morse.in-the-pronunciation-guide": "Pronunciation is shown by syllable (e.g. AL · FAH); stress is not marked.",
   "morse.skip-this-level-and": "Skip this level and add the next character",
   "morse.type-the-callsign-you": "Type the callsign you copied, e.g. BG1ABC",
   "morse.type-the-word-you": "Type the word you copied, e.g. CQ / 73 / RST",
@@ -134,5 +134,48 @@
   "morse.play-spelling": "Play spelling",
   "morse.play-morse": "Play Morse",
   "morse.koch": "Koch method",
-  "morse.training-tabs": "Training"
+  "morse.training-tabs": "Training",
+  "morse.phonetic-kicker": "REFERENCE / PHONETIC",
+  "morse.phonetic-letters-count": {
+    "one": "{} letter",
+    "other": "{} letters"
+  },
+  "morse.phonetic-words-count": {
+    "one": "{} spelling word",
+    "other": "{} spelling words"
+  },
+  "morse.phonetic-listen-mode": "listening · 4 choices",
+  "morse.phonetic-listen-meta": {
+    "one": "{} word · 4 choices",
+    "other": "{} words · 4 choices"
+  },
+  "morse.phonetic-scope": "Each of the {} letters gets a fixed word; click any row to hear it, then verify with the 4-choice listening bench.",
+  "morse.phonetic-head-note": "ITU alphabet · {} static entries",
+  "morse.phonetic-listen-name": "Listening bench",
+  "morse.phonetic-usage-label": "HOW TO SPELL",
+  "morse.phonetic-usage-rule": "Each letter is represented by a fixed word when spelling callsigns by voice, so similar-sounding letters (B, D, E, P, T) are not confused.",
+  "morse.phonetic-example-label": "CALLSIGN / EXAMPLE",
+  "morse.phonetic-example-spelled": "Bravo Golf Four X-ray X-ray X-ray",
+  "morse.phonetic-usage-foot": "Pronunciation is split by syllable (AL · FAH); digits are read as digits, and this page covers A–Z only. Click any letter row to hear it.",
+  "morse.phonetic-manual-panel": "ALPHABET",
+  "morse.phonetic-click-row": "click any row to hear it",
+  "morse.phonetic-column-aria": "{} spelling words",
+  "morse.phonetic-row-aria": "Letter {}, spelling word {}, pronunciation {}; press to hear {}",
+  "morse.phonetic-listen-panel": "LISTEN",
+  "morse.phonetic-status-idle": "Ready to play",
+  "morse.phonetic-status-idle-note": "Tap play below to hear a spelling word",
+  "morse.phonetic-status-played": "Played · pick an answer",
+  "morse.phonetic-status-played-note": "Play {}",
+  "morse.phonetic-status-correct-note": "Go to the next question, or play it again",
+  "morse.phonetic-status-wrong-note": "The correct answer is highlighted in green; you can play it again",
+  "morse.phonetic-play-title": "Play spelling word",
+  "morse.phonetic-play-again": "Play again",
+  "morse.phonetic-play-sub": "Tap play, then pick the letter it stands for from 4 choices",
+  "morse.phonetic-score-note": "Kept in memory only · resets on refresh",
+  "morse.phonetic-options-label": "Choose a letter",
+  "morse.phonetic-choose-letter": "Choose letter {}",
+  "morse.phonetic-feedback-idle": "Play again if unclear; answers are judged immediately.",
+  "morse.phonetic-mapping": "{} stands for {}",
+  "morse.phonetic-feedback-wrong-detail": "Your pick {} · Correct answer {} · {}",
+  "morse.phonetic-listen-note": "Playback relies on browser speech synthesis; without a voice pack only the text receipt is shown."
 }

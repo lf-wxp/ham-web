@@ -66,6 +66,7 @@
      kit/30-formulas.css        公式速查（章节条 / 连续公式台 / 读数行 / 单位换算）
      kit/31-prefixes.css        呼号前缀（大洲索引 / 连续前缀登记册 / 分区测验）
      kit/32-glossary.css        术语表（检索条 / 分类索引 / 连续词条册 / 题库读数）
+     kit/33-phonetic.css        字母解释法（用法条 / 连续拼读册 / 听辨台 / 状态与判定）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -103,3 +104,4 @@
 @import "./kit/30-formulas.css";
 @import "./kit/31-prefixes.css";
 @import "./kit/32-glossary.css";
+@import "./kit/33-phonetic.css";

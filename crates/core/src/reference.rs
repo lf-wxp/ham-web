@@ -1,7 +1,7 @@
 //! 考试速查数据：操作证类别与权限、分区号、RST 信号报告、发射类别标识、
 //! 50Ω 电平换算、功率与 dBm 对照、单位前缀、通联英语短句。
 
-use crate::exam::shuffle_in_place;
+use crate::exam::pick_four_choices;
 
 /// 操作证类别与使用权限。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,28 +101,13 @@ pub struct CallAreaQuestion {
 /// `rng` 返回 `[0, 1)`；不足 4 条或抽干扰项失败时返回 `None`。
 #[must_use]
 pub fn next_call_area_question(rng: &mut impl FnMut() -> f64) -> Option<CallAreaQuestion> {
-  let len = CALL_AREAS.len();
-  if len < 4 {
-    return None;
-  }
-  let answer_idx = ((rng() * len as f64) as usize).min(len - 1);
-  let answer = &CALL_AREAS[answer_idx];
-  let mut distractors: Vec<&'static str> = Vec::new();
-  let mut guard = 0;
-  while distractors.len() < 3 && guard < 200 {
-    guard += 1;
-    let distractor_idx = ((rng() * len as f64) as usize).min(len - 1);
-    let region = CALL_AREAS[distractor_idx].regions;
-    if distractor_idx != answer_idx && region != answer.regions && !distractors.contains(&region) {
-      distractors.push(region);
-    }
-  }
-  if distractors.len() < 3 {
-    return None;
-  }
-  let mut options = vec![answer.regions];
-  options.extend(distractors);
-  shuffle_in_place(&mut options, rng);
+  let pick = pick_four_choices(CALL_AREAS, |area| area.regions, rng)?;
+  let answer = &CALL_AREAS[pick.answer];
+  let options = pick
+    .options
+    .into_iter()
+    .map(|index| CALL_AREAS[index].regions)
+    .collect();
   Some(CallAreaQuestion {
     digit: answer.digit,
     answer: answer.regions,

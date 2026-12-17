@@ -302,6 +302,61 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* 字母解释法：拼读册行悬停铺 surface-2、喇叭从 55% 亮到 100% 并转行动色；
+     听辨台的播放键与字母键悬停转蓝边 + 浅蓝底，不位移、不加辉光（答后禁用不参与）。
+     行与键的过渡各用 120ms `--md-dur-fast`，与设计板 `.s9-phon-row` / `.s9-phon-key` 一致。 */
+  #route-content[data-sig="index"] .md-phon-row {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] .md-phon-play {
+    transition:
+      color var(--md-dur-fast) var(--md-ease),
+      opacity var(--md-dur-fast) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] .md-phon-row:focus-visible .md-phon-play {
+    color: var(--md-accent-ink);
+    opacity: 1;
+  }
+
+  #route-content[data-sig="index"] .md-phon-audio,
+  #route-content[data-sig="index"] .md-phon-key {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-phon-row:hover {
+      background-color: var(--md-surface-2);
+    }
+
+    #route-content[data-sig="index"] .md-phon-row:hover .md-phon-play {
+      color: var(--md-accent-ink);
+      opacity: 1;
+    }
+
+    #route-content[data-sig="index"] .md-phon-jump:hover {
+      text-decoration: underline;
+    }
+
+    #route-content[data-sig="index"] .md-phon-audio:hover:not(:disabled) {
+      transform: none;
+      border-color: var(--md-blue);
+      background-color: var(--md-blue-wash);
+      box-shadow: none;
+    }
+
+    #route-content[data-sig="index"] .md-phon-key:hover:not(:disabled) {
+      transform: none;
+      border-color: var(--md-blue);
+      background-color: var(--md-blue-wash);
+      box-shadow: none;
+    }
+  }
+
   /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {

@@ -109,7 +109,7 @@
   "morse.phonetic-alphabet": "Alfabeto fonético",
   "morse.requesting-microphone": "Solicitando micrófono…",
   "morse.please-wait": "Espera, por favor",
-  "morse.in-the-pronunciation-guide": "En la guía de pronunciación, la parte en mayúsculas es la sílaba tónica.",
+  "morse.in-the-pronunciation-guide": "La pronunciación se muestra por sílabas (p. ej. AL · FAH); no se marca el acento.",
   "morse.skip-this-level-and": "Saltar este nivel y añadir el siguiente carácter",
   "morse.type-the-callsign-you": "Escribe el indicativo copiado, p. ej. BG1ABC",
   "morse.type-the-word-you": "Escribe la palabra copiada, p. ej. CQ / 73 / RST",
@@ -134,5 +134,48 @@
   "morse.play-spelling": "Reproducir deletreo",
   "morse.play-morse": "Reproducir Morse",
   "morse.koch": "Método Koch",
-  "morse.training-tabs": "Entrenamiento"
+  "morse.training-tabs": "Entrenamiento",
+  "morse.phonetic-kicker": "REFERENCIA / FONÉTICO",
+  "morse.phonetic-letters-count": {
+    "one": "{} letra",
+    "other": "{} letras"
+  },
+  "morse.phonetic-words-count": {
+    "one": "{} palabra de deletreo",
+    "other": "{} palabras de deletreo"
+  },
+  "morse.phonetic-listen-mode": "escucha · 1 de 4",
+  "morse.phonetic-listen-meta": {
+    "one": "{} palabra · 1 de 4",
+    "other": "{} palabras · 1 de 4"
+  },
+  "morse.phonetic-scope": "Cada una de las {} letras tiene una palabra fija; pulsa cualquier fila para oírla y compruébalo con las 4 opciones de escucha.",
+  "morse.phonetic-head-note": "Alfabeto UIT · {} entradas estáticas",
+  "morse.phonetic-listen-name": "Mesa de escucha",
+  "morse.phonetic-usage-label": "CÓMO DELETREAR",
+  "morse.phonetic-usage-rule": "Cada letra se representa con una palabra fija al deletrear indicativos por voz, para no confundir letras que suenan parecido (B, D, E, P, T).",
+  "morse.phonetic-example-label": "INDICATIVO / EJEMPLO",
+  "morse.phonetic-example-spelled": "Bravo Golf Four X-ray X-ray X-ray",
+  "morse.phonetic-usage-foot": "La pronunciación se separa por sílabas (AL · FAH); los dígitos se leen como dígitos y esta página solo cubre A–Z. Pulsa cualquier fila de letra para oírla.",
+  "morse.phonetic-manual-panel": "ALFABETO",
+  "morse.phonetic-click-row": "pulsa cualquier fila para oírla",
+  "morse.phonetic-column-aria": "{} palabras de deletreo",
+  "morse.phonetic-row-aria": "Letra {}, palabra {}, pronunciación {}; pulsa para oír {}",
+  "morse.phonetic-listen-panel": "ESCUCHA",
+  "morse.phonetic-status-idle": "Listo para reproducir",
+  "morse.phonetic-status-idle-note": "Pulsa reproducir abajo para oír una palabra",
+  "morse.phonetic-status-played": "Reproducido · elige",
+  "morse.phonetic-status-played-note": "Reproducción {}",
+  "morse.phonetic-status-correct-note": "Pasa a la siguiente o escucha de nuevo",
+  "morse.phonetic-status-wrong-note": "La respuesta correcta está en verde; puedes escucharla de nuevo",
+  "morse.phonetic-play-title": "Reproducir palabra",
+  "morse.phonetic-play-again": "Escuchar de nuevo",
+  "morse.phonetic-play-sub": "Pulsa reproducir y elige entre 4 letras la que representa",
+  "morse.phonetic-score-note": "Solo en memoria · se reinicia al recargar",
+  "morse.phonetic-options-label": "Elegir una letra",
+  "morse.phonetic-choose-letter": "Elegir letra {}",
+  "morse.phonetic-feedback-idle": "Si no se oye bien, vuelve a reproducir; se corrige al elegir.",
+  "morse.phonetic-mapping": "{} representa {}",
+  "morse.phonetic-feedback-wrong-detail": "Tu elección {} · Respuesta correcta {} · {}",
+  "morse.phonetic-listen-note": "La reproducción depende de la síntesis de voz del navegador; sin voces solo se muestra el aviso de texto."
 }

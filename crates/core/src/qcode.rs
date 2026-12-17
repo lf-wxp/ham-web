@@ -3,7 +3,7 @@
 //! 页面只负责渲染，分组规则与出题顺序放在这里，像素风与现代风共用同一份实现；
 //! 随机源由调用方传入（`Math.random` 在 `crates/app`，测试里传固定序列）。
 
-use crate::exam::shuffle_in_place;
+use crate::exam::pick_four_choices;
 use crate::glossary::GlossaryEntry;
 
 /// 简语在术语表里的分类 key。
@@ -90,30 +90,16 @@ fn build_question(
   option_of: impl Fn(&GlossaryEntry) -> String,
   rng: &mut impl FnMut() -> f64,
 ) -> Option<ChoiceQuestion> {
-  if pool.len() < 4 {
-    return None;
-  }
-  let ans_idx = ((rng() * pool.len() as f64) as usize).min(pool.len() - 1);
-  let answer = option_of(pool[ans_idx]);
-  let mut options = vec![answer.clone()];
-  let mut guard = 0;
-  while options.len() < 4 && guard < 200 {
-    guard += 1;
-    let di = ((rng() * pool.len() as f64) as usize).min(pool.len() - 1);
-    if di == ans_idx {
-      continue;
-    }
-    let text = option_of(pool[di]);
-    if text != answer && !options.contains(&text) {
-      options.push(text);
-    }
-  }
-  if options.len() < 4 {
-    return None;
-  }
-  shuffle_in_place(&mut options, rng);
+  let pick = pick_four_choices(pool, |entry| option_of(entry), rng)?;
+  let answer_entry = pool[pick.answer];
+  let answer = option_of(answer_entry);
+  let options = pick
+    .options
+    .into_iter()
+    .map(|index| option_of(pool[index]))
+    .collect();
   Some(ChoiceQuestion {
-    prompt: prompt_of(pool[ans_idx]),
+    prompt: prompt_of(answer_entry),
     options,
     answer,
   })

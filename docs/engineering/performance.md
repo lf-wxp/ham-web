@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **10.63 MiB**（11,145,508 B，2026-12-17 第二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.69 MiB**（2,817,846 B，2026-12-17；预算 2,820,000 B，余量约 0.08%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.2 KiB / 79.7 KiB（81,652 B，2026-12-17） | 样式表预算 83,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **10.66 MiB**（11,176,608 B，2026-12-17 字母解释法第二轮修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.69 MiB**（2,826,003 B，2026-12-17；预算 2,840,000 B，余量约 0.49%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.2 KiB / 81.1 KiB（83,006 B，2026-12-17） | 样式表预算 84,500 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -210,6 +210,8 @@
   **2026-12-17 审核还原修复后终版实测**：层外复位章节尺规则、页头 / 登记册 / 选项 / 下一题对齐设计板、新增 `--md-border-control` token 后，样式表 br **80,296 B**（+85 B，余量约 1.5%）、主包 wasm br **2,806,300 B**（−166 B，余量约 0.5%）、JS 胶水 br 16,588 B、`sw.js` br 5,246 B；`perf-budget.json` 基线已同步。
 - **2026-12-17 术语表第二轮审核修复后实测**：共享术语表状态（现代 / 像素共用 `GlossaryState`）、响应式词条编号、焦点框 / 悬停间距 / 断点字号对齐与题库不可用态后，`cargo make ci`（含 release 构建与 `size-check`）通过：主包 wasm br **2,817,846 B**（较上一轮 +343 B，预算 2,820,000 B，余量约 0.08%）、JS 胶水 br 16,589 B、样式表 br **81,652 B**（+53 B，预算 83,000 B，余量约 1.6%）、sw.js br 5,247 B；`perf-budget.json` baseline 已同步。
 - **2026-12-17 样式表预算 81,500 B 放到 83,000 B**：现代风 `/glossary` 按 S9 词条检索台落地（新分片 `kit/32-glossary.css` 的页头网格 / 44px 检索条 / 236px 吸顶分类索引 / 连续词条册三列行 / 题库读数与空态，以及 `interaction.css` 的分类行与词条行悬停、参见 / 题库读数下划线反馈；删去旧 `.md-glossary-*` / `.md-term-*` 规则，通用组件补 `StickyPanel` 的 `offset`、`ChipToggle` 的 `count`、`ModernInput` 的 `clear_label` 三个可选参数）。实测样式表 br 80,296 → **81,599 B（+1.3 KiB）**，主包 wasm 2,806,300 → **2,817,503 B（+10.9 KiB）**；主包仍在 2,820,000 B 内（余量约 0.1%），样式表上调到 83,000 B（余量约 1.7%）。增量换来的是 359 条术语从页头搜索 + 两行胶囊 + 118px 统计条 + 两列卡片墙改为「检索条 + 吸顶分类索引 + 连续词条册 + 右栏对齐题库读数」的整页版式，**拆不进 Worker**（纯 CSS + 薄视图层，无重计算）；复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ModernInput` / `ChipToggle` / `ModernIcon` / `ui::{Badge, Button}`，未新增面板或控件。主包余量已很紧，下一次上调前先回收单页规则 / 视图。
+- **2026-12-17 预算放到 2,840,000 B / 84,500 B**：现代风 `/phonetic` 按 S9 拼读台落地（新分片 `kit/33-phonetic.css` 的用法条 / A–M·N–Z 连续拼读册 26 行 / 360px 吸顶听辨台 / 状态行与 2×2 字母键 / 判定带，以及 `interaction.css` 的行悬停、喇叭提亮与播放键 / 字母键悬停；核心补 `ham-web-core::phonetic::{next_question, syllable_hint}` 及出题单测）。实测样式表 br 81,652 → **82,974 B（+1.3 KiB）**，主包 wasm 2,817,846 → **2,824,735 B（+6.7 KiB）**，JS 胶水 16,581 B、`sw.js` 5,244 B。增量换来的是 26 张等权卡片 + 页底 4 选 1 题卡改为「用法条 + 两列连续拼读册 + 常驻听辨台（四态判读 / 答题映射 / 焦点编排）」，并修正听辨朗读代表单词；**拆不进 Worker**（纯 CSS + 薄视图层，core 只多一个小型随机抽题函数，无重计算）；复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ui::{Button, Badge}` / `ModernIcon`，未新增通用组件。预算上调后样式表余量约 1.8%，wasm 余量约 0.54%。
+- **2026-12-17 字母解释法第二轮审核修复后实测**：页头锚点改独占第 2 列去掉 88px 魔法数、听辨台正文 14px / `<480` 12px 内距、文案与设计文档对齐、`aria-labelledby`，以及抽共享 `kit_modern::ChoiceDrill`（前缀页同用）与 core `exam::pick_four_choices`（字母解释法 / 呼号分区 / 简语同用）、删除两份 `quiz.rs` 后：样式表 br 82,974 → **83,006 B（+32 B）**，主包 wasm br 2,824,735 → **2,826,003 B（+1,268 B）**（含中文文案修正与共享状态机 / 抽题 helper 的代码增量，共享化回收了前缀页 / 简语页的重复实现），JS 胶水 16,566 B、`sw.js` 5,248 B；预算仍为 2,840,000 B / 84,500 B（余量约 0.49% / 1.77%），`perf-budget.json` baseline 已同步。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 
@@ -357,7 +359,7 @@ wasm-bindgen --target web --no-typescript --out-dir /tmp/split --out-name ham-we
 `f32` 最大差 1.5e-5 dB（146 016 组网格），`i16`（刻度 1/512）能压到 76 KiB 但最坏差 2.5e-2 dB（34.696 vs 34.721），只量化三张表、保留 `FAM` 为 `f32` 也一样，所以存 `f64` 原样。
 若真要省这块体积：把 `atmospheric_noise` 整块挪进纯计算 Worker，主包只留 `postMessage` 与降级；台站链路预算的 `outcome()` 现在是纯派生，要改成 `Resource` + 占位态，并重测全部链路预算 e2e。
 
-**样式表余量**（预算 83,000 B、实测 81,652 B，余量约 1.6%，见 §5.2）：新页面只要用到样式表里还没有的 Tailwind 类就会涨；
+**样式表余量**（预算 84,500 B、实测 83,006 B，余量约 1.8%，见 §5.2）：新页面只要用到样式表里还没有的 Tailwind 类就会涨；
 手机端单列要写 `grid-cols-1` 才能让长文案下拉截断，该类已在样式表里。`perf-budget.json` 的样式表 `baseline` 只用于显示增量，不参与判定。
 
 **未验证项**：频谱 / 瀑布图、NEC 三维方向图、摩尔斯训练器这类每帧更新的页面，`erase_components` 前后的运行时开销没压测过，是体积方向唯一的已知缺口。

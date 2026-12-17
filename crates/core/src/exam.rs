@@ -79,6 +79,55 @@ pub fn shuffled<T: Clone>(items: &[T], rng: &mut impl FnMut() -> f64) -> Vec<T> 
   v
 }
 
+/// 四选一抽题结果：正确项下标与打乱后的 4 个选项下标（含正确项）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChoicePick {
+  /// 正确项在题池里的下标。
+  pub answer: usize,
+  /// 4 个选项在题池里的下标（含正确项，已洗牌）。
+  pub options: [usize; 4],
+}
+
+/// 从题池随机抽 1 个正确项 + 3 个不同干扰项并洗牌。
+///
+/// `key` 给出判重键（同一键只出现一次，且不与正确项同键）；池不足 4 条或抽不出
+/// 3 个不同干扰项时返回 `None`。`rng` 返回 `[0, 1)`；越界值夹到末项。
+/// 字母解释法 / 呼号分区 / 简语三个四选一出题器共用这一份实现。
+#[must_use]
+pub fn pick_four_choices<T, K: Eq>(
+  pool: &[T],
+  key: impl Fn(&T) -> K,
+  rng: &mut impl FnMut() -> f64,
+) -> Option<ChoicePick> {
+  let len = pool.len();
+  if len < 4 {
+    return None;
+  }
+  let answer = ((rng() * len as f64) as usize).min(len - 1);
+  let answer_key = key(&pool[answer]);
+  let mut options = [answer; 4];
+  let mut count = 1;
+  let mut guard = 0;
+  while count < 4 && guard < 200 {
+    guard += 1;
+    let idx = ((rng() * len as f64) as usize).min(len - 1);
+    if idx == answer {
+      continue;
+    }
+    let k = key(&pool[idx]);
+    if k == answer_key || (1..count).any(|i| key(&pool[options[i]]) == k) {
+      continue;
+    }
+    options[count] = idx;
+    count += 1;
+  }
+  if count < 4 {
+    return None;
+  }
+  shuffle_in_place(&mut options, rng);
+  Some(ChoicePick { answer, options })
+}
+
 /// 按真实规则抽题：先按单选/多选配额随机抽取，不足时从剩余题目补齐，最后整体打乱。
 ///
 /// 返回的是 `all` 中的下标。
@@ -514,5 +563,29 @@ mod tests {
     );
     assert_eq!(score.percent(), 50);
     assert!(!score.is_passed(2));
+  }
+
+  #[test]
+  fn pick_four_choices_is_unique_and_shuffled() {
+    let pool = ["A", "B", "C", "D", "E", "F"];
+    let mut rng = lcg();
+    for _ in 0..30 {
+      let pick = pick_four_choices(&pool, |s| *s, &mut rng).expect("six entries yield 4 options");
+      assert!(pick.options.contains(&pick.answer));
+      let mut unique = pick.options.to_vec();
+      unique.sort_unstable();
+      unique.dedup();
+      assert_eq!(unique.len(), 4);
+    }
+  }
+
+  #[test]
+  fn pick_four_choices_rejects_small_or_constant_pools() {
+    let mut rng = lcg();
+    assert!(pick_four_choices(&["A", "B", "C"], |s| *s, &mut rng).is_none());
+    // 判重键全相同：凑不齐 3 个不同干扰项。
+    let same = ["X", "X", "X", "X", "X"];
+    let mut zero = || 0.0;
+    assert!(pick_four_choices(&same, |s| *s, &mut zero).is_none());
   }
 }

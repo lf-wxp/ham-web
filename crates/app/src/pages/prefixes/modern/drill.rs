@@ -4,65 +4,47 @@
 //! 「你的选择 / 正确答案」与完整映射 `05 区 → 地区`，计数只在内存，下一题重抽并保留计数。
 //! 答前「下一题」是幽灵按钮（可跳过），答后升为唯一实心主行动；下一题后焦点回到读数瓦片。
 
+use ham_web_core::reference::{self, CallAreaQuestion};
 use leptos::html;
 use leptos::prelude::*;
 
-use super::super::quiz::next_call_area_question;
 use super::{DRILL_ID, DRILL_TITLE_ID, PROMPT_ID, drill_meta_text, padded_zone};
 use crate::cn::cn;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ChoiceDrill, MIcon, ModernIcon, ModernPanel, PanelTitleTag};
 use crate::ui::{Button, TextValue, Variant};
-
-/// 一次作答的结果：选中的选项下标与是否答对。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Outcome {
-  chosen: usize,
-  ok: bool,
-}
+use crate::util::random;
 
 /// 选项字母（A–D）；超出范围时退化为空串（目前固定 4 项）。
 const LETTERS: [&str; 4] = ["A", "B", "C", "D"];
 
+/// 抽一道分区测验题（注入浏览器 RNG，组件与 `advance` 共用）。
+fn draw_question() -> Option<CallAreaQuestion> {
+  let mut rng = random;
+  reference::next_call_area_question(&mut rng)
+}
+
 #[component]
 pub(super) fn ZoneDrill() -> impl IntoView {
-  let question = RwSignal::new(next_call_area_question());
-  let outcome = RwSignal::new(None::<Outcome>);
-  let correct = RwSignal::new(0usize);
-  let wrong = RwSignal::new(0usize);
+  let drill = ChoiceDrill::<CallAreaQuestion, usize>::new(draw_question());
+  let question = drill.question;
+  let outcome = drill.outcome;
+  let correct = drill.correct;
+  let wrong = drill.wrong;
+  let next_ref = drill.next_ref;
   let zone_ref = NodeRef::<html::Div>::new();
-  let next_ref = NodeRef::<html::Button>::new();
 
   let judge = move |chosen: usize, region: &'static str| {
     let Some(current) = question.get_untracked() else {
       return;
     };
-    if outcome.get_untracked().is_some() {
-      return;
-    }
     let ok = region == current.answer;
-    if ok {
-      let _ = correct.try_update(|n| *n += 1);
-    } else {
-      let _ = wrong.try_update(|n| *n += 1);
-    }
-    let _ = outcome.try_set(Some(Outcome { chosen, ok }));
-    // 答后选项重建并全部禁用，焦点会掉回 `body`：下一帧移到「下一题」（它随 `outcome` 重建），
-    // 键盘用户按 Enter 作答后可以直接继续。与 qcode 练习面板同一套焦点约定。
-    request_animation_frame(move || {
-      if let Some(btn) = next_ref.get_untracked() {
-        let _ = btn.focus();
-      }
-    });
+    drill.answer(chosen, ok);
   };
 
   let next = Callback::new(move |()| {
-    if let Some(fresh) = next_call_area_question() {
-      let _ = question.try_set(Some(fresh));
-    }
-    let _ = outcome.try_set(None);
-    request_animation_frame(move || {
+    drill.advance(draw_question, move || {
       if let Some(el) = zone_ref.get_untracked() {
         let _ = el.focus();
       }

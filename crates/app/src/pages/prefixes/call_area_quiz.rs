@@ -1,10 +1,11 @@
+use ham_web_core::reference;
 use leptos::prelude::*;
 
-use super::quiz::next_call_area_question;
 use crate::components::quiz_option::QuizOption;
 use crate::data;
 use crate::i18n::{t, tf};
 use crate::ui::Button;
+use crate::util::random;
 
 /// 呼号分区测验：给分区号（0–9）选对应地区。
 #[component]
@@ -17,7 +18,8 @@ pub(super) fn CallAreaQuiz() -> impl IntoView {
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    if let Some(next) = next_call_area_question() {
+    let mut rng = random;
+    if let Some(next) = reference::next_call_area_question(&mut rng) {
       question.set(next.digit.to_owned());
       options.set(next.options.into_iter().map(str::to_owned).collect());
       answer.set_value(next.answer.to_owned());

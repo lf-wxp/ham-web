@@ -1,18 +1,15 @@
 use ham_web_core::phonetic::PHONETIC;
 use leptos::prelude::*;
 
+use super::card::PhoneticCard;
+use super::listen::PhoneticListen;
 use crate::components::common::{PageContainer, PageHeader};
+use crate::i18n::t;
 use crate::ui::Stat;
 use crate::ui::card_title_class;
-use crate::util::set_title;
-
-use super::phonetic_card::PhoneticCard;
-use super::phonetic_listen::PhoneticListen;
-use crate::i18n::t;
 
 #[component]
-pub fn PhoneticPage() -> impl IntoView {
-  set_title("shell.phonetic-alphabet");
+pub(crate) fn PixelPhoneticPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
