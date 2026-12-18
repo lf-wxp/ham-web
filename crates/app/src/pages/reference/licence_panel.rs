@@ -45,7 +45,7 @@ pub(super) fn LicencePanel() -> impl IntoView {
               view! {
                 <TableRow>
                   <TableHeader scope="row" class="md-mono">
-                    {move || tf("learning.class", &[c.class])}
+                    {move || tf("learning.class", &[c.class.label()])}
                   </TableHeader>
                   <TableCell>{move || kt_tracked(c.freq)}</TableCell>
                   <TableCell>{move || kt_tracked(c.power)}</TableCell>

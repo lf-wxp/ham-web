@@ -55,7 +55,7 @@ pub(super) fn PixelReferencePage() -> impl IntoView {
                   view! {
                     <TableRow>
                       <TableCell class="align-top font-mono">
-                        {move || tf("learning.class", &[c.class])}
+                        {move || tf("learning.class", &[c.class.label()])}
                       </TableCell>
                       <TableCell class="align-top">{move || kt_tracked(c.freq)}</TableCell>
                       <TableCell class="align-top">{move || kt_tracked(c.power)}</TableCell>

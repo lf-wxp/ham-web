@@ -413,25 +413,6 @@
       grid-column: auto;
     }
   }
-
-  /* ---------- 手机：标题 24px；面板头口径保持可见（设计板手机版口径折行） ---------- */
-  @media (width < 480px) {
-    .md-cw-page .md-article-title {
-      font-size: 24px;
-    }
-
-    .md-cw-page .md-panel-head-meta {
-      position: static;
-      flex: 0 1 auto;
-      width: auto;
-      height: auto;
-      margin: 0 0 0 auto;
-      padding: 0;
-      overflow: visible;
-      clip-path: none;
-      white-space: normal;
-    }
-  }
 }
 
 /* `read` 签名的桌面章节编号只作用于文章 h2；本页面板头是仪器标题，

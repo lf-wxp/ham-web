@@ -1,5 +1,7 @@
 //! 中国业余无线电 A/B/C 类操作证权限对比。
 
+use crate::license_compliance::Class;
+
 /// 各类别的典型设备与适用场景。
 pub const CLASS_USAGE: &[(&str, &str)] = &[
   (
@@ -58,15 +60,91 @@ pub const CLASS_TIPS: &[&str] = &[
   "操作证与电台执照是两回事，设台还需单独申领电台执照。",
 ];
 
+/// 只读取原始中文权限原文「类」之前的类别码列表，避免括注里的类别码干扰判定。
+///
+/// 入参必须是 [`BAND_PERMISSIONS`] 里的中文原文（如 `"B、C 类（30MHz 以下）"`），不能传
+/// 译文：判定依赖中文顿号 `、` 与 `类` 作为分隔符。
+#[must_use]
+pub fn band_permits(perm: &str, class: Class) -> bool {
+  perm
+    .split_once('类')
+    .is_some_and(|(codes, _)| codes.split('、').any(|code| code.trim() == class.label()))
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
+  use crate::reference::LICENSE_CLASSES;
 
   #[test]
   fn license_classes_populated() {
     assert!(CLASS_USAGE.len() >= 3);
     assert!(BAND_PERMISSIONS.len() >= 4);
     assert!(!CLASS_TIPS.is_empty());
+  }
+
+  #[test]
+  fn band_permits_only_accepts_whole_codes_before_the_note() {
+    assert!(band_permits("B、 C 类（不含 A 类）", Class::C));
+    assert!(!band_permits("B、 C 类（不含 A 类）", Class::A));
+    assert!(!band_permits("ABC 类", Class::A));
+    assert!(!band_permits("", Class::B));
+  }
+
+  #[test]
+  fn every_band_permission_matches_the_derived_matrix() {
+    let derived: Vec<Vec<bool>> = BAND_PERMISSIONS
+      .iter()
+      .map(|&(_, perm)| {
+        LICENSE_CLASSES
+          .iter()
+          .map(|row| band_permits(perm, row.class))
+          .collect()
+      })
+      .collect();
+    assert_eq!(
+      derived,
+      vec![
+        [false, true, true],
+        [false, true, true],
+        [true, true, true],
+        [true, true, true],
+        [true, true, true],
+        [false, true, true],
+      ]
+    );
+  }
+
+  #[test]
+  fn class_limits_match_reference_and_usage_order() {
+    assert_eq!(LICENSE_CLASSES.len(), CLASS_USAGE.len());
+    let limits = LICENSE_CLASSES
+      .iter()
+      .map(|row| row.class.hf_max_w())
+      .collect::<Vec<_>>();
+    assert_eq!(
+      limits,
+      [None, Some(CLASS_B_HF_MAX_W), Some(CLASS_C_HF_MAX_W)]
+    );
+    for (row, (name, _)) in LICENSE_CLASSES.iter().zip(CLASS_USAGE) {
+      assert_eq!(*name, format!("{} 类", row.class.label()));
+      assert_eq!(row.freq.contains("以下"), row.class.hf_max_w().is_some());
+      assert!(row.freq.contains(&format!("{VHF_THRESHOLD_MHZ}MHz 以上")));
+      assert!(row.power.ends_with(&format!("≤ {CLASS_A_MAX_W}W")));
+      if let Some(watts) = row.class.hf_max_w() {
+        assert!(
+          row
+            .power
+            .starts_with(&format!("{VHF_THRESHOLD_MHZ}MHz 以下 ≤ {watts}W"))
+        );
+      } else {
+        assert!(
+          row
+            .freq
+            .starts_with(&format!("{VHF_THRESHOLD_MHZ}–{CLASS_A_UPPER_MHZ}MHz"))
+        );
+      }
+    }
   }
 
   /// 单一事实来源的**执行器**：全站各处「A 类 25W / B 类 15W / C 类 1000W」的写法

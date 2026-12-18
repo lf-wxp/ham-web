@@ -2,16 +2,16 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/license-classes` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_license_classes`（`docs/design/modern/s9/src/pages/pg_license_classes.js` + `s9/style/page-specific.css` 的 `.s9-lc-*` 段），
-> **产品页未改**（`crates/app/src/pages/license_classes.rs` 仍是「一张四列表 + 三张卡片」的旧版式，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/license_classes.rs` 的**现行全部功能**——页头标题 / 副标题、3 类操作证的四列表（类别 / 频率范围 / 功率上限 / 说明）、
+> **产品落地**：现代风按本方案落地到 `crates/app/src/pages/license_classes/modern/`（页头、操作证阶梯、波段权限矩阵、备考要点、`ModernProvenance`、`kit/43-license-classes.css` 的 `md-lc-*`）；像素风保留原「一张四列表 + 三张卡片」的旧版式（`pages/license_classes/pixel.rs`）。设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页，页尾自测与相关主题仍由路由外壳追加。
+> **功能基线**：改版前的四列表现存于 `crates/app/src/pages/license_classes/pixel.rs`——页头标题 / 副标题、3 类操作证的四列表（类别 / 频率范围 / 功率上限 / 说明）、
 > 3 条典型设备与场景、6 条波段权限、5 条备考要点、页尾溯源，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-lc-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/license-classes` 已由路由骨架板原位提升为页面级板 `pg_license_classes`（`key: 'reference'`、设计板签名 `index`、
 > 数据契约 `OVR-/license-classes`）；`S9.pages` 仍为 198 张；页面级 +1、骨架 −1（收尾后 186 / 0）。
 > 落板方式与产品映射见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **验收边界**：§1–§9 记录设计板，产品差异、审核与验证见 §10。文中的功率示例反映仓库当前数据，
+> 不代表法规核验；B 类短波 15 W 是否含端点见 [路线图 LIC-01 至 LIC-03](../../../ROADMAP.md)。
 
 ---
 
@@ -225,7 +225,7 @@
 
 ### 3.3 窄屏（≤ 720px）
 
-- 页头纵向；覆盖尺隐藏，两枚 tag 保在一行；标题 26px，计数 11px。
+- 页头纵向；覆盖尺隐藏，两枚 tag 保在一行；标题 26px（480px 以下 24px，与全站现代风页头一致），计数 11px。
 - 阶梯单列；类别头回到横向（字母瓦片 + 类别名），频率 / 两段功率 / 说明 / 场景依次纵排；卡宽 288px（390 视口）。
 - 波段矩阵取消 720px 最小宽：表头隐藏，每个波段行变块——波段名 → A/B/C 三个「字母 + 圆点」→「权限原文」标签 + 原文；
   分组标题保留，原文逐条照录。
@@ -286,18 +286,19 @@
   - 说明：10px 标签 + 11.5px muted 正文（`note` 原文）。
   - 场景：10px 标签 + 12px 正文（`CLASS_USAGE` 原文），`margin-top: auto` 贴底。
   - 读屏：卡尾 `s9-sr-only` 补「频率范围 …；功率上限 …」原文，保证派生闸门不丢数据。
-- 面板脚注：`A 类「30MHz 以下不可用」由频率范围派生；B / C 的功率值按 core 原文以「；」分段呈现，原文另在数据契约登记。`
+- 面板脚注（产品按用户口径改写，不出现 core / 数据契约等内部术语）：`A 类不能使用 30MHz 以下频段。B、C 类的功率上限按频段分别列出。`；卡尾 `sr-only` 仍保留完整原文。
 
 ### 4.3 波段权限速查
 
 - 面板头：`波段权限速查 / BAND PRIVILEGES`；meta `6 波段组 · A / B / C`。
 - 规则行：`圆点按权限原文派生：✓ 可用 / − 不可用；原文逐条照录，两者冲突时以原文为准。` 右侧 tag `派生呈现 · 原文为准`。
-- 结构：`role="table"`；表头 `波段 / BAND` + `A 类 / B 类 / C 类` + `权限原文 / SOURCE`。
+- 结构：`role="table"`；表头 `波段 / BAND` + `A 类 / B 类 / C 类` + `权限原文 / SOURCE`。类别列头用
+  `learning.class` 拆前后词缀：字母 14px 粗等宽、词缀 3xs muted，保持中 / 英 / 西语词序与完整读屏名。
 - 分组：`HF · 30MHz 以下（短波 · 2 条）` 与 `VHF / UHF / 微波 · 30MHz 以上（超短波与微波 · 4 条）`；
   分组只是呈现，不改变 6 条顺序。
 - 单元格：允许 → 24px 圆 + `check` 图标 + accent wash；不允许 → 虚线圆 + `minus` 图标 + muted。
   每个圆点都有 `s9-sr-only`「A 类可用 / 不可用」。颜色不是唯一通道。
-- 原文列：逐字显示 `perm`，保留「仍属短波，低于 30MHz」等限定语；矩阵与原文冲突时以原文为准（面板脚注明写）。
+- 原文列：逐字显示 `perm`，保留「仍属短波，低于 30MHz」等限定语；矩阵与原文冲突时以原文为准（面板脚注：分组「HF · 30MHz 以下 / VHF · UHF · 微波 · 30MHz 以上」为呈现派生；每条仍显示原文）。
 - 窄屏：表头隐藏，行变块；A/B/C 标签在圆点左侧显示，原文前加「权限原文」小标签。
 
 ### 4.4 备考要点
@@ -305,7 +306,7 @@
 - 面板头：`备考要点 / EXAM NOTES`；meta `5 条 · 原文顺序`。
 - 每条一行：编号（01–05，12px mono accent）+ 2 字标签（递进 / 口径 / PEP / 划分 / 证照，10px mono muted）+ 原文（12.5px / 1.65）。
 - 编号与标签是呈现派生；正文逐字照录 `CLASS_TIPS`，不拆句、不改写数字。
-- 长条目 02 自然换行；面板脚注明写「编号与左侧 2 字标签是呈现派生」。
+- 长条目 02 自然换行；面板脚注：编号与左侧 2 字标签是呈现派生；右侧正文逐字照录备考要点。
 
 ### 4.5 溯源
 
@@ -343,7 +344,7 @@
 
 ### 5.2 字体与数字
 
-- 标题 30px（窄屏 26px）；类别字母 24px（窄屏 20px）；频率 16px；闸门值 12.5px；正文 12–13px；标签 9–10px。
+- 标题 30px（`<720` 26px、`<480` 24px）；类别字母 24px（窄屏 20px）；波段表头类别字母 14px 粗等宽 + 3xs muted 词缀；频率 16px；闸门值 12.5px；正文 12–13px；标签走字号令牌（中文不小于 12px）。功率闸门值中文 `≤ 25W`，规则行紧凑写法 `≤25W`。
 - 频率、功率、序位、计数、日期一律 `--font-mono` + `font-variant-numeric: tabular-nums`。
 - 中文正文用 `--font`，类别名用 `--font-display`；不在中文正文里混用等宽。
 
@@ -433,7 +434,7 @@
 | 注册 | `docs/design/modern/s9/src/constants.js` 的 `PROMOTED_PAGE_BOARDS` 加入 `pg_license_classes`；页面级 +1、骨架 −1（收尾后 186 / 0） |
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/license-classes']`；来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_license_classes.js`；原位提升不新增脚本 |
-| 产品映射 | 产品页未改；落地时按 `s9-lc-*` 的 token 与结构重写 `crates/app/src/pages/license_classes.rs`，现代风 / 像素风另议 |
+| 产品映射 | 现代风已按 `s9-lc-*` 的 token 与结构重写为 `pages/license_classes/modern/`（`md-lc-*`）；像素风保留旧版式（`pages/license_classes/pixel.rs`） |
 
 ### 7.4 能力边界（明确不做）
 
@@ -472,7 +473,7 @@
 - [x] 设计板控制台 0 error。
 - [x] `S9.pages.length = 198`、`S9.PAGE_LEVEL_COUNT = 186`、`S9.SKELETON_COUNT = 0`；198/198 个 `S9.B` 页面函数返回非空。
 - [x] 数据契约 `S9.routeDataContract('/license-classes', 'reference')` 返回 `OVR` 来源与「编译期静态数据 · 本地可得」。
-- [x] 产品页 `crates/app/src/pages/license_classes.rs` 未改；现代风 / 像素风都保持旧版式。
+- [x] 像素风保留旧版式（`pages/license_classes/pixel.rs`）；现代风已按本板落地（`pages/license_classes/modern/`）。
 
 ### 8.4 复核命令
 
@@ -497,3 +498,40 @@ python3 -m http.server 8765
 旧页把 A/B/C 操作证压成一张四列表和三张清单卡；新设计把它们还原成**沿着 30MHz 分界读的三类操作证阶梯**：
 每类一张完整卡片，波段权限用 6 × 3 矩阵先定位再读原文，备考要点带编号与标签，移动端不再横向拖动表格。
 数据一条不多、数字一个不改，所有派生呈现都在页内标明来源与原文。
+
+## 10. 审核与修复追踪
+
+2026-12-18，`refactory-review` 审核 `/license-classes` 未提交变更，结合 Chromium 实测修正静态推断。勾选表示相应修复已核验；同日的第二轮静态审核（文案 / 1:1 还原 / 一致性）见 §10.2。
+
+- [x] **LC-01 · P1 · 功率行**：320px 英文 B 类的 `below 30 MHz` 原本拆成 10 行。长功率值改为优先整段换行，实测标签宽 0 → 188px，整行高约 186 → 54px。
+- [x] **LC-02 · P1 · 覆盖尺与要点**：西语轴标签原需 234px、可用 188px，900px 下页面多出 11px。覆盖尺改以 210px 为最小宽，按内容扩展；要点标签在英西语保留 56px，修复 `Licence` 断词（未复现文字重叠）。
+- [x] **LC-03 · P1 · 数据与翻译**：词典缺失时原来会重复频段前缀。`LICENSE_CLASSES` 直接使用 `Class`，覆盖尺、类别卡和合规判断共用 `Class::hf_max_w`，频率与功率不再反向解析译文，卡尾保留完整原文。词典按语言匹配和退避，切回中文即时刷新。
+- [x] **LC-04 · P2 · 权限矩阵**：仅视觉隐藏表头，保留五个语义列头；分组说明不冒充列头。`learning.class` 决定词序，窄屏装饰码不再重复朗读。
+- [x] **LC-05 · P2 · 页头与字号**：右栏从跨两行改为四行，计数与副标题间距从约 28px 降到 10px 以内；中文信息标签使用字号令牌且不小于 12px，移除无效章节编号复位。
+- [x] **LC-06 · P2 · 共享溯源**：三行网格限定在 `.md-lc-page`；`/exam-comparison` 保留原有 flex 换行。两页分别断言窄屏排列。
+- [x] **LC-07 · P2 · 回归**：增加操作证专项用例，在 `i18n_plural.spec.ts` 登记路由及名词；三语、无障碍、异常和双皮肤验证见下。
+- [x] **LC-08 · P3 · 文档与预算**：同步索引与产品说明；恢复原 wasm 上限，仅按实测调整样式表预算，详见[性能文档](../../engineering/performance.md) §5.2。
+
+范围说明：这次验证的是页面与当前 core 数据一致。站内[《办法》第三十条](../../../crates/core/data/radio-law.txt)写「小于15瓦」，旧数据和一致性测试却要求「不大于」；跨页面法规修正仍由 [LIC-01 至 LIC-03](../../../ROADMAP.md) 跟踪，本清单不代替其验收。
+
+### 10.1 验证记录
+
+- **发布版 Chromium**：`license_classes_modern.spec.ts`、`knowledge_i18n.spec.ts`、`i18n_plural.spec.ts`、`exam_comparison_modern.spec.ts`、`modern_reference.spec.ts`、`license_compliance.spec.ts` 共 34 项通过。含三语 320 / 390 / 719 / 720 / 900 / 1024 / 1440px、18 格权限、词典延迟与失败、英 → 西 → 中切换、320 / 1440px 深浅主题 axe。
+- **两套皮肤**：`MOBILE_ONLY` 和 `I18N_ONLY` 均限定为 `/license-classes,/exam-comparison,/reference,/compliance`，`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 按中英西三语运行，现代风、像素风各 6 项通过。范围为这四条路由。
+- **反向验证**：修复前发布包复现功率混语、页头留白和跨语言退避。另在修复后测试页临时恢复旧布局，独立量得英文标签宽 0px、西语尺右端越界约 56px、窄屏列头高度 0px，三条对应断言均失败；变异代码已移除。
+- **稳定性复测**：撤销变异后，七项布局与词典时序用例以 `--workers=6 --repeat-each=3` 重跑，21 次全部通过。
+- **仓库门禁**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 均通过，68 项发布资源在预算内。
+
+### 10.2 第二轮审核与修复（2026-12-18）
+
+对照设计板 `pg_license_classes` 源码、产品实现与三语文案逐项复核；以下待办在提交前全部关闭。
+
+- [x] **LC-09 · P2 · 英文 / 西语 scope 文案**：`knowledge.lc-scope` 原句把链接文本 `Legal texts` / `Textos legales` 代入 “See {} for the legal texts…” 造成重复；改为 `See also: {} · {}.` / `Véase también: {} · {}.`，中文保持原句。e2e 锁定三语 scope 整句与链接文本。
+- [x] **LC-10 · P3 · 类别列头 1:1**：波段矩阵类别列头恢复设计板的 14px 粗等宽字母 + muted 词缀；`learning.class` 用 `tf_parts` 拆前后词缀，保持中 / 英 / 西语词序与完整读屏名（`A 类` / `Class A` / `Clase A`）。
+- [x] **LC-11 · P3 · 窄屏标题口径**：实现与全站现代风页头一致，`<720` 26px、`<480` 24px；同步本文 §3.3 与 §5.2，消除「文档 26px / 实现 24px」的分叉。
+- [x] **LC-12 · P3 · 中文功率空格与脚注**：功率闸门中文改为 `≤ {}W`（`≤ 25W`、`≤ 15W（不大于 15W）`、`≤ 1000W`），规则行改用新增 `knowledge.lc-watt-limit-compact`（`≤25W` / `≤15W` / `≤1000W`），两处均与设计板一致；§4.2–§4.4 的面板脚注改为产品实际文案（不暴露 core / 数据契约术语）。
+- [x] **LC-13 · P3 · 注释与路径**：`pages/license_classes/mod.rs` 与 `ROADMAP.md` 的 `pixel/`、`{modern,pixel}` 改为 `pixel.rs`；`band_permits` 明确只接受 `BAND_PERMISSIONS` 中文原文，不传译文。
+- [x] **LC-14 · P3 · 共享样式去重**：CW 操作 / 多国对照 / 操作证权限的 `<480` 标题 24px 移入 `09-page-head.css`，面板头 meta 可见规则移入 `12-instrument.css`，删除三份页面副本（选择器带 `.md-page` 保证高于各页 `<720` 的 26px 规则）。
+- [x] **LC-15 · P3 · e2e 扩展**：`license_classes_modern.spec.ts` 列头改为五列精确断言，并补三语 scope 文案 / 链接、标题字号档位与类别列头字母字号断言。
+
+第二轮门禁：`cargo fmt --all -- --check`、`check-structure`、`check-i18n`、`cargo test -p ham-web-core license`（23 项）、`cargo check / clippy -p ham-web-app --target wasm32-unknown-unknown`、`i18n-pack`、`trunk build --release` + `postbuild` + `size-check`（68 项在预算内）全部通过。发布版 Chromium 重跑 `license_classes_modern.spec.ts`（12 项）与受共享样式影响的 `exam_comparison_modern.spec.ts`、`cw_operating_modern.spec.ts`（14 项）全部通过；三语 320–1440px 无溢出、列头精确文案 / 读屏名、标题 24 / 26 / 30px 档位与 axe 均已覆盖。体积实测：样式表 br 91,417 → **91,385 B**，主包 wasm br 2,899,110 → **2,899,741 B**（余量约 0.18%），JS 胶水 16,744 B、`sw.js` 5,248 B，`perf-budget.json` baseline 已同步（详见[性能文档](../../engineering/performance.md) §5.2）。

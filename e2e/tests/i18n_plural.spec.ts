@@ -18,14 +18,14 @@ const LANGS = [
 
 /** 数量为一却跟着复数名词 —— 迁移前的 `1 days` / `1 preguntas` 正是这类语法错误。 */
 const PLURAL_AFTER_ONE: Record<string, string> = {
-  en: "days|questions|cards|items|matches|mistakes|records|QSOs|grids|labels|pages|hours|times|attempts|points|lines|entries|zones|squares|entities|passes|months|stages|reports|countdowns|callsigns",
-  es: "días|preguntas|tarjetas|elementos|coincidencias|errores|registros|cuadrículas|etiquetas|páginas|horas|veces|intentos|puntos|líneas|entradas|zonas|contactados|entidades|pasos|meses|etapas|informes|cuentas|indicativos",
+  en: "days|questions|cards|items|matches|mistakes|records|QSOs|grids|labels|pages|hours|times|attempts|points|lines|entries|zones|squares|entities|passes|months|stages|reports|countdowns|callsigns|classes|band groups|notes",
+  es: "días|preguntas|tarjetas|elementos|coincidencias|errores|registros|cuadrículas|etiquetas|páginas|horas|veces|intentos|puntos|líneas|entradas|zonas|contactados|entidades|pasos|meses|etapas|informes|cuentas|indicativos|clases|grupos de bandas|notas",
 };
 
 /** 对照：同一批名词的单数形式。至少命中一次，才说明种子真的造出了 count = 1 的文案。 */
 const SINGULAR_AFTER_ONE: Record<string, string> = {
-  en: "day|question|card|item|match|mistake|record|QSO|grid|label|page|hour|time|attempt|point|line|entry|zone|square|entity|pass|month|stage|report|countdown|callsign",
-  es: "día|pregunta|tarjeta|elemento|coincidencia|error|registro|cuadrícula|etiqueta|página|hora|vez|intento|punto|línea|entrada|zona|contactado|entidad|paso|mes|etapa|informe|cuenta|indicativo",
+  en: "day|question|card|item|match|mistake|record|QSO|grid|label|page|hour|time|attempt|point|line|entry|zone|square|entity|pass|month|stage|report|countdown|callsign|class|band group|note",
+  es: "día|pregunta|tarjeta|elemento|coincidencia|error|registro|cuadrícula|etiqueta|página|hora|vez|intento|punto|línea|entrada|zona|contactado|entidad|paso|mes|etapa|informe|cuenta|indicativo|clase|grupo de bandas|nota",
 };
 
 /**
@@ -70,12 +70,15 @@ const ROUTES = [
   "/tools",
   "/notifications",
   "/dashboard",
+  "/license-classes",
 ];
 
 /** count = 1 的种子：日志 1 条通联、错题本 1 条已到期错题。 */
 const SEED = (lang: string) => {
   const now = Date.now();
   localStorage.setItem("locale", lang);
+  // 操作证页只有现代风显示类别、波段组与要点计数。
+  if (location.pathname === "/license-classes") localStorage.setItem("ui:uiStyle", "modern");
   // 关掉首次启动的历史回填，保证计数只来自下面的种子
   localStorage.setItem("mistake-book:seeded", "1");
   localStorage.setItem("study-stats:seen-seeded", "1");
@@ -179,6 +182,9 @@ async function assertSingularForOne(page: Page, lang: { code: string; name: stri
     // 才渲染的，睡固定时长只是赌这段时间够用 —— 赌输时该路由整块文案还没出现，
     // 复数违规就被「没扫到」放过去了（假绿）。
     await waitSettled(page);
+    if (route === "/license-classes") {
+      await expect(page.locator(".md-lc-count")).toContainText(lang.code === "en" ? "3 classes" : "3 clases");
+    }
 
     for (const text of await page.evaluate(SWEEP)) {
       if (badRe.test(text)) bad.push(`${route} :: ${text}`);

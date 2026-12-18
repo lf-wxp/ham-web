@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **10.94 MiB**（11,466,809 B，2026-12-18 多国题库对照页第二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.76 MiB**（2,894,797 B，2026-12-18；预算 2,905,000 B，余量约 0.35%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 88.0 KiB（90,156 B，2026-12-18） | 样式表预算 91,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **10.97 MiB**（11,500,417 B，2026-12-18 现代风操作证权限页第二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.76 MiB**（2,899,741 B，2026-12-18；预算 2,905,000 B，余量约 0.18%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 89.2 KiB（JS 16,744 B / 样式表 91,385 B，2026-12-18） | 样式表预算 92,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -218,6 +218,8 @@
 - **2026-12-18 预算放到 2,905,000 B / 91,000 B（CW 操作页落地 + 审核全面修复后实测）**：现代风 `/cw-operating` 按 S9 通联四拍落地（新分片 `kit/40-cw.css`，core 新增静态表查询 `cw_op::meaning_of` 与页面分组单测），并合并覆盖上一提交 `3e6cb9e9`（莫尔斯电键台）落地时未同步的预算增量：实测样式表 br 84,643 → **89,278 B（+4.5 KiB）**，主包 wasm br 2,841,259 → **2,888,007 B（+45.7 KiB）**，JS 胶水 **16,727 B**、`sw.js` **5,251 B**、解码 Worker 入口 `decode-worker.js` **2,896 B**。其中 `3e6cb9e9` 莫尔斯页相比上次核对已占约 +41 KiB wasm / +3.8 KiB CSS（当时未跑预算），CW 页与本次全面修复约占 +5.8 KiB wasm / +0.7 KiB CSS。增量换来的是莫尔斯电键台 / 四路信道 / 码表 / 三项听抄与 CW 通联四拍（4 阶段 × 10 缩语 + 4 要点、<720 单列无横向滚动），**拆不进 Worker**（纯 CSS + 薄视图层，无重计算；core 只多一个常量表线性查询）。审核修复同时让直接挂在 `.md-page` 下的 `.md-panel` 统一不参与章节尺（删除前缀 / RST / CW 三份层外复位），把 CW 与莫尔斯重复的页头网格底座合到 `09-page-head.css`（`:is(.md-cw-page, .md-morse-page)`），并删掉 `flush` 重复的 panel-body 清零；评估过给 `ModernPageHead` 增加 `class` 变体，实测会带来约 4.5 KiB wasm br 的 builder 增量，故改为共享选择器规则。预算上调后 wasm 余量约 0.59%、样式表余量约 1.93%，`perf-budget.json` 基线已同步。
 - **2026-12-18 现代风 `/exam-comparison` 落地及审核修复**：三体系矩阵、档案与通用溯源行（[落地记录](../design/modern/s9-exam-comparison-page-redesign.md) §10）复用现有组件，知识库译文按地址合并在途请求，不涉及新增的重计算。主包 wasm br 2,888,007 → **2,891,702 B**，样式表 br 89,278 → **90,183 B**，JS 胶水 16,727 → **16,738 B**，`sw.js` 5,251 → **5,248 B**。仅更新 `perf-budget.json` 基线，未放宽上限。
 - **2026-12-18 [多国题库对照第二轮审核修复](../design/modern/s9-exam-comparison-page-redesign.md)后实测**：`Inflight::wait_cleared` 统一题库与词典的在途等待、`EmphasisSentence` 复用强调句、数字口径改由 `SYSTEM_META` 派生、来源标签提升为共享词条 `knowledge.official-source`、对齐 CN 刻度色与 11px 微标签。未改预算上限；主包 wasm br 2,891,702 → **2,894,797 B**（+3,095 B，余量约 0.35%），wasm raw 11,467,018 → **11,466,809 B**，样式表 br 90,183 → **90,156 B**（−27 B，余量约 0.93%），JS 胶水 16,738 → **16,740 B**，`sw.js` 5,248 → **5,260 B**，`decode-worker.js` 2,896 B 不变；`perf-budget.json` 基线已同步。
+- **2026-12-18 [操作证权限页审核修复](../design/modern/s9-license-classes-page-redesign.md)后实测**：复用页头、面板和溯源行，移除译文反向解析与无效章节样式。新增三类卡片、覆盖尺、6×3 权限矩阵和三语窄屏重排，都是静态排版与展示逻辑，没有可拆进 Worker 的重计算。样式表 br 90,156 → **91,417 B**（超过原上限 417 B），仅将样式表预算从 91,000 调到 **92,000 B**，余量 583 B。主包 wasm br 2,894,797 → **2,899,110 B**，保留原上限 2,905,000 B；JS 胶水 16,741 B，`sw.js` 5,242 B，`decode-worker.js` 2,896 B。
+- **2026-12-18 [操作证权限页第二轮审核修复](../design/modern/s9-license-classes-page-redesign.md) §10.2 后实测**：还原波段类别列头层级与中文功率闸门空格、修正英西 scope 文案，并把 CW / 多国对照 / 操作证三页重复的 `<480` 标题与面板口径规则移入共享分片。样式表 br 91,417 → **91,385 B**（−32 B），主包 wasm br 2,899,110 → **2,899,741 B**（+631 B，余量约 0.18%），wasm raw **11,500,417 B**，JS 胶水 **16,744 B**，`sw.js` **5,248 B**，`decode-worker.js` 2,896 B 不变；预算上限不变，`perf-budget.json` baseline 已同步。`license_classes_modern.spec.ts` 12 项、`exam_comparison_modern.spec.ts` / `cw_operating_modern.spec.ts` 14 项通过。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 

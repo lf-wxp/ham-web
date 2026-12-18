@@ -2,11 +2,12 @@
 //! 50Ω 电平换算、功率与 dBm 对照、单位前缀、通联英语短句。
 
 use crate::exam::pick_four_choices;
+use crate::license_compliance::Class;
 
 /// 操作证类别与使用权限。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LicenseClass {
-  pub class: &'static str,
+  pub class: Class,
   /// 频率范围。
   pub freq: &'static str,
   /// 功率上限。
@@ -18,19 +19,19 @@ pub struct LicenseClass {
 /// A/B/C 类操作技术能力验证的使用权限。
 pub const LICENSE_CLASSES: &[LicenseClass] = &[
   LicenseClass {
-    class: "A",
+    class: Class::A,
     freq: "30–3000MHz（30MHz 以上）",
     power: "≤ 25W",
     note: "入门类别，覆盖 VHF/UHF 及微波频段，适合手台、车台和中继通联。",
   },
   LicenseClass {
-    class: "B",
+    class: Class::B,
     freq: "30MHz 以下 或 30MHz 以上",
     power: "30MHz 以下 ≤ 15W（不大于 15W）；30MHz 以上 ≤ 25W",
     note: "可进行短波（HF）通联，但功率受限。",
   },
   LicenseClass {
-    class: "C",
+    class: Class::C,
     freq: "30MHz 以下 或 30MHz 以上",
     power: "30MHz 以下 ≤ 1000W；30MHz 以上 ≤ 25W",
     note: "最高类别，短波段可使用大功率。",

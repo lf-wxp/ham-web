@@ -620,23 +620,4 @@
       padding: 12px;
     }
   }
-
-  /* ---------- 手机：标题 24px；面板头口径保持可见（设计板手机版口径折行） ---------- */
-  @media (width < 480px) {
-    .md-ec-page .md-article-title {
-      font-size: 24px;
-    }
-
-    .md-ec-page .md-panel-head-meta {
-      position: static;
-      flex: 0 1 auto;
-      width: auto;
-      height: auto;
-      margin: 0 0 0 auto;
-      padding: 0;
-      overflow: visible;
-      clip-path: none;
-      white-space: normal;
-    }
-  }
 }

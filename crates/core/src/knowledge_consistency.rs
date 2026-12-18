@@ -392,7 +392,7 @@ fn class_b_power_limit_is_inclusive() {
   }
   let b = reference::LICENSE_CLASSES
     .iter()
-    .find(|c| c.class == "B")
+    .find(|c| c.class == crate::license_compliance::Class::B)
     .expect("应有 B 类");
   assert!(
     !b.power.contains("< 15W") && !b.power.contains("<15W"),

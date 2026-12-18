@@ -1,4 +1,4 @@
-//! A/B/C 类操作证权限对比。
+//! A/B/C 类操作证权限对比（像素风）：保留旧版四列表与三张清单卡。
 
 use ham_web_core::license_classes::{BAND_PERMISSIONS, CLASS_TIPS, CLASS_USAGE};
 use ham_web_core::reference::LICENSE_CLASSES;
@@ -8,13 +8,9 @@ use crate::components::common::{PageContainer, PageHeader, ProvenanceNote};
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn LicenseClassesPage() -> impl IntoView {
-  set_title("shell.a-b-c-license");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelLicenseClassesPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
@@ -39,7 +35,7 @@ pub fn LicenseClassesPage() -> impl IntoView {
                 view! {
                   <TableRow>
                     <TableCell class=crate::kit::table_cell_class("whitespace-nowrap")>
-                      {move || tf("learning.class", &[c.class])}
+                      {move || tf("learning.class", &[c.class.label()])}
                     </TableCell>
                     <TableCell class=crate::kit::table_cell_class("whitespace-nowrap text-muted-foreground")>{move || kt_tracked(c.freq)}</TableCell>
                     <TableCell class=crate::kit::table_cell_class("whitespace-nowrap text-muted-foreground")>{move || kt_tracked(c.power)}</TableCell>

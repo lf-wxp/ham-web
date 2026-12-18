@@ -60,6 +60,36 @@ test("知识库正文：多国对照切到西语不等英文词典，英文晚�
   await expect(source).toContainText("Sílabos y reglas de examen oficiales");
 });
 
+test("知识库正文：英文词典失败后的退避不阻塞西语，切回英文不沿用西语", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("locale", "en");
+  });
+  const english = "**/data/knowledge-i18n/en.json";
+  let attempts = 0;
+  await page.route(english, (route) => {
+    attempts++;
+    return route.fulfill({ status: 503 });
+  });
+  const failed = page.waitForResponse(english);
+  await page.goto("/exam-comparison");
+  expect((await failed).status()).toBe(503);
+  const level = page.locator(".md-ec-cell-name").first();
+  await expect(level).toHaveText("A 类");
+  for (const [settings, name, lang, text] of [
+    ["Settings", "Español", "es", "Clase A"],
+    ["Ajustes", "English", "en", "A 类"],
+  ]) {
+    await page.getByRole("button", { name: settings, exact: true }).first().click();
+    await page.getByRole("dialog").getByRole("radio", { name }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(level).toHaveText(text);
+    await settleFrames(page);
+  }
+  expect(attempts, "同一语言仍遵守失败退避").toBe(1);
+});
+
 // 已翻译模块（`data/knowledge-i18n/en/*.json`：wspr / antennas / bandplan / connectors）
 // 随界面语言切换；尚未翻译的模块（如 qrp）自动回退中文，
 // 不能因为词典加载失败而变成空白。

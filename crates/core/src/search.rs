@@ -131,7 +131,7 @@ fn build_index() -> Vec<SearchEntry> {
       &mut out,
       "考试速查",
       "/reference",
-      format!("{} 类操作证", c.class),
+      format!("{} 类操作证", c.class.label()),
       format!("{} · {} · {}", c.freq, c.power, c.note),
     );
   }

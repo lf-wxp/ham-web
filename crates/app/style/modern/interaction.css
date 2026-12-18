@@ -144,6 +144,24 @@ html[data-ui-style="modern"].js-motion
 
   /* 4.2 索引型（术语 / 速查 / 呼号）：条目悬停时向左「抽出一格」，
      暗示它在一张竖排索引里；只动 translate，不参与入场动画的 transform。 */
+
+  /* 波段权限矩阵行：整行悬停铺行动色洗底（120ms，不改布局、无手型）。 */
+  #route-content[data-sig="index"] .md-lc-band-row {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-lc-band-row:hover {
+      background-color: var(--md-accent-wash);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #route-content[data-sig="index"] .md-lc-band-row {
+      transition: none;
+    }
+  }
+
   @media (hover: hover) {
     #route-content[data-sig="index"] .md-link {
       transition:

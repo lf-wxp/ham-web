@@ -511,6 +511,7 @@ for (const lang of LANGS) {
           countSize: cs(".md-ec-count").fontSize,
           dossierCols: cs(".md-ec-dossier-list").gridTemplateColumns.split(" ").length,
           disciplineCols: cs(".md-ec-discipline-grid").gridTemplateColumns.split(" ").length,
+          provenanceLayout: cs(".md-provenance").display,
           provenanceDateMargin: cs(".md-provenance-date").marginLeft,
           metaVisible: cs(".md-ec-matrix .md-panel-head-meta").clipPath,
           overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -537,6 +538,7 @@ for (const lang of LANGS) {
       expect(narrow.countSize, `${width} 中文窄屏读数 12px / 西文 11px`).toBe(labelSize);
       expect(narrow.dossierCols, `${width} 档案单列`).toBe(1);
       expect(narrow.disciplineCols, `${width} 口径单列`).toBe(1);
+      expect(narrow.provenanceLayout, `${width} 溯源保留自然换行，不套用操作证页网格`).toBe("flex");
       expect(narrow.provenanceDateMargin, `${width} 溯源日期不靠右`).toBe("0px");
       expect(narrow.overflow, `${width} 页面不溢出`).toBe(0);
       expect(narrow.gridWidth, `${width} 矩阵无横向溢出`).toBe(0);

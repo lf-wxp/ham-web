@@ -959,8 +959,8 @@ thread_local! {
   /// 响应式 `Owner` 一起被释放，而首次订阅发生在页面组件内部 —— 离开该页面后这个
   /// 「全局」信号就失效了。引用计数信号只要还有引用就一直有效。
   static KNOWLEDGE_READY: ArcRwSignal<u32> = ArcRwSignal::new(0);
-  /// 译文加载失败的时间戳（毫秒），0 表示从未失败（同 [`GLOSSARY_FAILED_AT`]）。
-  static KNOWLEDGE_FAILED_AT: Cell<i64> = const { Cell::new(0) };
+  // 英文词典失败不应阻止用户立即切换到西语。
+  static KNOWLEDGE_FAILED_AT: RefCell<BTreeMap<String, i64>> = const { RefCell::new(BTreeMap::new()) };
 }
 
 /// 订阅知识库译文的加载状态；译文到达后调用方会重新求值。
@@ -971,6 +971,8 @@ pub fn track_knowledge() {
   if !crate::i18n::observed() {
     return;
   }
+  // 切回中文不发请求，不能只等下一本词典到达才刷新。
+  crate::i18n::locale().track();
   KNOWLEDGE_READY.with(|s| s.track());
 }
 
@@ -989,16 +991,15 @@ pub fn knowledge_i18n_ready(lang: &str) -> bool {
 ///
 /// 已缓存的语言与 `lang` 不一致时会重新拉取 —— 否则 en → es 会一直沿用英文词典。
 pub async fn load_knowledge_i18n(lang: &str) {
-  if knowledge_i18n_ready(lang) {
-    return;
-  }
-  if !backoff_elapsed(&KNOWLEDGE_FAILED_AT) {
+  let can_retry = || {
+    KNOWLEDGE_FAILED_AT.with(|times| times.borrow().get(lang).copied().is_none_or(retry_allowed))
+  };
+  if knowledge_i18n_ready(lang) || !can_retry() {
     return;
   }
   if lang == "zh" {
     // 中文无需译文，空词典即可（同样记下语言，切走再切回来才不会误判）。
     set_knowledge_i18n(lang.to_owned(), HashMap::new());
-    KNOWLEDGE_FAILED_AT.with(|c| c.set(0));
     return;
   }
   let url = format!("/data/knowledge-i18n/{lang}.json");
@@ -1008,7 +1009,7 @@ pub async fn load_knowledge_i18n(lang: &str) {
   // 被唤醒后按结果分流：先来者成功则词典已就绪；失败则退避未过（不让等待者逐个重试）；
   // 语言已切走则不再拉旧语言。只有先来者被取消（既没词典也没记失败）时才自己接手。
   if knowledge_i18n_ready(lang)
-    || !backoff_elapsed(&KNOWLEDGE_FAILED_AT)
+    || !can_retry()
     || leptos::prelude::GetUntracked::get_untracked(&crate::i18n::locale()).code() != lang
   {
     return;
@@ -1027,9 +1028,9 @@ pub async fn load_knowledge_i18n(lang: &str) {
   // 空词典不落常驻缓存：否则一次拉取失败（或尚未翻译）就会让后续请求一直走不到重试。
   if let Some(d) = dict.filter(|d| !d.is_empty()) {
     set_knowledge_i18n(lang.to_owned(), d);
-    KNOWLEDGE_FAILED_AT.with(|c| c.set(0));
+    KNOWLEDGE_FAILED_AT.with(|times| times.borrow_mut().remove(lang));
   } else {
-    mark_failed(&KNOWLEDGE_FAILED_AT);
+    KNOWLEDGE_FAILED_AT.with(|times| times.borrow_mut().insert(lang.to_owned(), now_ms()));
   }
 }
 
@@ -1085,9 +1086,11 @@ fn set_knowledge_i18n(lang: String, dict: HashMap<String, String>) {
 /// `i18n.rs` 里，知识库正文则由 `data/knowledge-i18n/` 按模块维护。
 #[must_use]
 pub fn kt(text: &str) -> String {
+  let lang = crate::i18n::locale().with_untracked(|l| l.code());
   KNOWLEDGE_I18N.with(|c| {
     c.borrow()
       .as_ref()
+      .filter(|(loaded, _)| loaded == lang)
       .and_then(|(_, d)| d.get(text).cloned())
       .unwrap_or_else(|| text.to_owned())
   })

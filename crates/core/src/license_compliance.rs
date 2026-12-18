@@ -52,6 +52,16 @@ impl Class {
       Self::C => "C",
     }
   }
+
+  /// 30 MHz 以下的类别功率上限（W），不含具体波段的额外限制。`None` 表示不可用。
+  #[must_use]
+  pub const fn hf_max_w(self) -> Option<f64> {
+    match self {
+      Self::A => None,
+      Self::B => Some(CLASS_B_HF_MAX_W),
+      Self::C => Some(CLASS_C_HF_MAX_W),
+    }
+  }
 }
 
 /// 一条法条引用。
@@ -158,27 +168,6 @@ fn class_permitted(class: Class, freq_mhz: f64) -> bool {
   }
 }
 
-/// 类别在该频率的功率上限（W）。
-fn class_max_power(class: Class, freq_mhz: f64) -> f64 {
-  match class {
-    Class::A => CLASS_A_MAX_W,
-    Class::B => {
-      if freq_mhz < VHF_THRESHOLD_MHZ {
-        CLASS_B_HF_MAX_W
-      } else {
-        CLASS_A_MAX_W
-      }
-    }
-    Class::C => {
-      if freq_mhz < VHF_THRESHOLD_MHZ {
-        CLASS_C_HF_MAX_W
-      } else {
-        CLASS_A_MAX_W
-      }
-    }
-  }
-}
-
 /// 该频率是否被 ITU 脚注额外限制 EIRP。
 fn eirp_cap(freq_mhz: f64) -> Option<(f64, &'static str)> {
   ITU_EIRP_CAPS
@@ -206,13 +195,15 @@ pub fn check(class: Class, freq_mhz: f64) -> Compliance {
       refs: &[],
     };
   };
-  let permitted = class_permitted(class, freq_mhz);
+  let limit = if freq_mhz < VHF_THRESHOLD_MHZ {
+    class.hf_max_w()
+  } else {
+    class_permitted(class, freq_mhz).then_some(CLASS_A_MAX_W)
+  };
+  let permitted = limit.is_some();
   // 变量与函数同名会让人以为这里在递归（初始值里解析到的确实是函数）。
   let eirp = permitted.then(|| eirp_cap(freq_mhz)).flatten();
-  let tx_power_limit_w = permitted.then(|| {
-    let base = class_max_power(class, freq_mhz);
-    eirp.map_or(base, |(cap, _)| base.min(cap))
-  });
+  let tx_power_limit_w = limit.map(|base| eirp.map_or(base, |(cap, _)| base.min(cap)));
   let refs = match hit.usage {
     Usage::Secondary => REFS_SECONDARY,
     Usage::Primary => REFS_COORD,
