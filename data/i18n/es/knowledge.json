@@ -696,5 +696,36 @@
   },
   "knowledge.rst-pick-range": "Elige de 1–{}",
   "knowledge.rst-quiz-feedback-idle": "Elige un significado para puntuar",
-  "knowledge.rst-quiz-score-note": "Tras puntuar se muestra la opción correcta · se reinicia al recargar"
+  "knowledge.rst-quiz-score-note": "Tras puntuar se muestra la opción correcta · se reinicia al recargar",
+  "knowledge.cw-kicker": "REFERENCIA / CW OPERATING",
+  "knowledge.cw-title": "Operación CW",
+  "knowledge.cw-title-mod": "Onda continua / CW",
+  "knowledge.cw-abbr-count": {
+    "one": "{} abreviatura",
+    "other": "{} abreviaturas"
+  },
+  "knowledge.cw-tip-count": {
+    "one": "{} consejo",
+    "other": "{} consejos"
+  },
+  "knowledge.cw-phase-count": {
+    "one": "{} fase",
+    "other": "{} fases"
+  },
+  "knowledge.cw-scope": "Lea en el orden de un contacto: antes de llamar → llamada → turno e informe → cierre. Los puntos, rayas y la copia corresponden a {}, los informes de señal a {}; esta página solo reúne frases y hábitos de CW.",
+  "knowledge.cw-head-note": "Envolvente de clave · decorativa, no codifica caracteres",
+  "knowledge.cw-sequence-panel": "CUATRO FASES DEL QSO",
+  "knowledge.cw-note-row": "Orden habitual, no un guion fijo; el ritmo depende de lo que ambas estaciones puedan copiar.",
+  "knowledge.cw-note-tag": "Agrupación visual · no es un campo de datos",
+  "knowledge.cw-tip-label": "Consejo {}",
+  "knowledge.cw-items-aria": "{}: abreviaturas",
+  "knowledge.cw-panel-foot": "QRL? es un código Q; 88 se usa solo con mujeres; SK también significa silent key.",
+  "knowledge.cw-phase-before-title": "Antes de llamar",
+  "knowledge.cw-phase-before-label": "Antes",
+  "knowledge.cw-phase-call-title": "Llamada",
+  "knowledge.cw-phase-call-label": "Llamada",
+  "knowledge.cw-phase-turn-title": "Turno e informe",
+  "knowledge.cw-phase-turn-label": "Turno",
+  "knowledge.cw-phase-close-title": "Cierre",
+  "knowledge.cw-phase-close-label": "Cierre"
 }

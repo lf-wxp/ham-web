@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **10.72 MiB**（11,239,666 B，2026-12-18 RST 第二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.71 MiB**（2,841,259 B，2026-12-18；预算 2,860,000 B，余量约 0.66%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 82.7 KiB（84,643 B，2026-12-18） | 样式表预算 86,500 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **10.92 MiB**（11,447,445 B，2026-12-18 CW 操作页落地与全面修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.75 MiB**（2,888,007 B，2026-12-18；预算 2,905,000 B，余量约 0.59%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 87.2 KiB（89,278 B，2026-12-18） | 样式表预算 91,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -215,6 +215,7 @@
 - **2026-12-18 预算放到 2,860,000 B / 86,500 B**：现代风 `/rst` 按 S9 三通道判读台落地（新分片 `kit/36-rst.css` 的页头网格 / 5 项吸顶通道索引 / 报告结构 599 数字位与三条常用报告 / R 5 格横条 / S·T 双列 9 行竖梯 / 判读练习两格，`kit/34-step-meter.css` 与 `kit/35-judge.css` 的通用离散档位读数与判定带 / 计分行，以及 `interaction.css` 的索引行、数字位、试听键、S 键、选项悬停；核心补 `ham-web-core::rst::{level_of, volume_percent, next_signal, next_question}` 及单测）。实测样式表 br 83,006 → **84,615 B（+1.6 KiB）**，主包 wasm 2,826,003 → **2,835,420 B（+9.2 KiB）**，JS 胶水 16,602 B、`sw.js` 5,249 B。增量换来的是三张数字卡 + 五张等权列表卡 + 两张通用练习卡改为「报告结构 + R 横条 / S·T 双列 + 判定式判读台」，并抽出可复用 `ModernStepMeter` / `ModernJudgeFeedback` / `ModernJudgeScores`；**拆不进 Worker**（纯 CSS + 薄视图层，core 只多小型抽题 / 音量函数，无重计算）；复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ChoiceDrill` / `ui::{Button, Badge}` / `ModernIcon`。预算上调后样式表余量约 2.2%，wasm 余量约 0.86%。
 - **2026-12-18 [RST 审核修复](../design/modern/s9-rst-page-redesign.md)后实测**：两套皮肤共用抽题与音频调度，补失败反馈、键盘焦点和长译文换行，现代风选项改用 `ui::Button`。相比上条，主包 wasm br 增加 3,255 B，样式表 br 减少 46 B，JS 胶水 16,606 B、`sw.js` 5,244 B。只更新 `perf-budget.json` 的实测基线，未再放宽上限。
 - **2026-12-18 [RST 第二轮审核全面修复](../design/modern/s9-rst-page-redesign.md)后实测**：页面上只保留索引右端一个「判读练习 ↓」入口（去掉页头重复入口）、恢复原型文案并新增 `rst-jump-aria` 专用词条、音频上下文同步 `resume()`、抽 `ModernJudgeNext` 与 `outcome_tone` / `outcome_verdict`、`ModernStepMeter` 单闭包、像素风改用 `volume_percent`；相比上条，主包 wasm br 2,838,675 → **2,841,259 B（+2,584 B）**，JS 胶水 16,606 → **16,758 B（+152 B）**，样式表 br 84,569 → **84,643 B（+74 B）**，`sw.js` 5,244 → **5,248 B（+4 B）**。预算仍为 2,860,000 B / 86,500 B（余量约 0.66% / 2.15%），`perf-budget.json` baseline 已同步，未再放宽上限。
+- **2026-12-18 预算放到 2,905,000 B / 91,000 B（CW 操作页落地 + 审核全面修复后实测）**：现代风 `/cw-operating` 按 S9 通联四拍落地（新分片 `kit/40-cw.css`，core 新增静态表查询 `cw_op::meaning_of` 与页面分组单测），并合并覆盖上一提交 `3e6cb9e9`（莫尔斯电键台）落地时未同步的预算增量：实测样式表 br 84,643 → **89,278 B（+4.5 KiB）**，主包 wasm br 2,841,259 → **2,888,007 B（+45.7 KiB）**，JS 胶水 **16,727 B**、`sw.js` **5,251 B**、解码 Worker 入口 `decode-worker.js` **2,896 B**。其中 `3e6cb9e9` 莫尔斯页相比上次核对已占约 +41 KiB wasm / +3.8 KiB CSS（当时未跑预算），CW 页与本次全面修复约占 +5.8 KiB wasm / +0.7 KiB CSS。增量换来的是莫尔斯电键台 / 四路信道 / 码表 / 三项听抄与 CW 通联四拍（4 阶段 × 10 缩语 + 4 要点、<720 单列无横向滚动），**拆不进 Worker**（纯 CSS + 薄视图层，无重计算；core 只多一个常量表线性查询）。审核修复同时让直接挂在 `.md-page` 下的 `.md-panel` 统一不参与章节尺（删除前缀 / RST / CW 三份层外复位），把 CW 与莫尔斯重复的页头网格底座合到 `09-page-head.css`（`:is(.md-cw-page, .md-morse-page)`），并删掉 `flush` 重复的 panel-body 清零；评估过给 `ModernPageHead` 增加 `class` 变体，实测会带来约 4.5 KiB wasm br 的 builder 增量，故改为共享选择器规则。预算上调后 wasm 余量约 0.59%、样式表余量约 1.93%，`perf-budget.json` 基线已同步。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 

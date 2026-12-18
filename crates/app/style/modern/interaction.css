@@ -409,6 +409,23 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* ---------- CW 操作 /cw-operating（签名 read） ----------
+     缩语行只是扫读辅助、不是链接：悬停 120ms 只把左侧竖线提到行动色并铺
+     `--md-accent-wash` 洗底（亮 8% / 暗 12%），不改高度、不位移、不出现指针手型；
+     页面没有别的交互动作。 */
+  #route-content[data-sig="read"] .md-cw-page .md-cw-abbr {
+    transition:
+      border-color var(--md-dur-fast) var(--md-ease),
+      background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="read"] .md-cw-page .md-cw-abbr:hover {
+      border-left-color: var(--md-accent);
+      background-color: var(--md-accent-wash);
+    }
+  }
+
   /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {

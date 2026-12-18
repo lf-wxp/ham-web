@@ -372,7 +372,9 @@ html[data-ui-style="modern"] .max-w-5xl {
   }
 }
 
-#route-content .md-page > section:not(.md-closing) {
+/* 仪器面板（`.md-panel`）自带边框与面板头，不是「章节尺」区块：直接挂在 `.md-page`
+   下的 ModernPanel 不参与 `md-sect` 编号、章间距与刻度线，页面不必再写层外复位规则。 */
+#route-content .md-page > section:not(.md-closing):not(.md-panel) {
   counter-increment: md-sect;
   margin-block-start: var(--md-gap-section);
   padding-block-start: var(--md-space-6);
@@ -398,7 +400,7 @@ html[data-ui-style="modern"] .max-w-5xl {
    与上沿刻度、竖线一起构成章节的「图纸标头」。
    编号与三角一起走行动色：等宽两位数字是版面里最小的「层级标签」，
    用主题色标出来，滚动时一眼能数到自己在第几块。 */
-#route-content .md-page > section:not(.md-closing)::before {
+#route-content .md-page > section:not(.md-closing):not(.md-panel)::before {
   content: counter(md-sect, decimal-leading-zero);
   display: block;
   margin-block-end: 14px;
@@ -422,12 +424,12 @@ html[data-ui-style="modern"] .max-w-5xl {
 @media (width < 640px) {
   /* 手机首屏要露出第一个入口的标题：章节尺（线 + 编号）压到最小，仍保留记号；
      章节间距从 48 收到 32（仍是 4px 阶里的一档），桌面不变。 */
-  #route-content .md-page > section:not(.md-closing) {
+  #route-content .md-page > section:not(.md-closing):not(.md-panel) {
     padding-block-start: var(--md-space-4);
     margin-block-start: 32px;
   }
 
-  #route-content .md-page > section:not(.md-closing)::before {
+  #route-content .md-page > section:not(.md-closing):not(.md-panel)::before {
     margin-block-end: 8px;
   }
 }

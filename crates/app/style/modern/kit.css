@@ -73,6 +73,7 @@
      kit/37-range-row.css       参数滑杆行（`ui::Knob` 现代风：标签 / 滑杆 / 读数）
      kit/38-switch-row.css      开关行（开关 + 可见标签）
      kit/39-morse.css           莫尔斯电码（电键台 / 四路信道 / 码表 / 三项听抄）
+     kit/40-cw.css              CW 操作（通联四拍 / 阶段行 / 要点与缩语清单）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -117,3 +118,4 @@
 @import "./kit/37-range-row.css";
 @import "./kit/38-switch-row.css";
 @import "./kit/39-morse.css";
+@import "./kit/40-cw.css";

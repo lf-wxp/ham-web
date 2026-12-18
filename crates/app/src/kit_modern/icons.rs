@@ -45,6 +45,7 @@ pub enum MIcon {
   Tools,
   Volume,
   Alert,
+  Info,
   Bookmark,
   Camera,
   Moon,
@@ -175,6 +176,11 @@ impl MIcon {
         "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
         "M12 8v5",
         "M12 16.5v.01",
+      ],
+      Self::Info => &[
+        "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+        "M12 11v6",
+        "M12 7h.01",
       ],
       Self::Bookmark => &["M7 4h10v17l-5-4-5 4z"],
       Self::Camera => &[

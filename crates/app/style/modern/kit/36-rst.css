@@ -1074,24 +1074,7 @@
   }
 }
 
-/* 本页的面板是平级仪器分区（设计板），不是「章节尺」区块。
-   全局 `#route-content .md-page > section:not(.md-closing)` 写在层外，会给直接挂在
-   `.md-page` 下的 section 加 64px 章间距、上内距、编号与刻度线；层内规则压不住层外规则，
-   这里同样写在层外用更高选择器把版面归还给 `.md-panel` 自身。 */
-html[data-ui-style="modern"] #route-content .md-rst-page > section.md-panel {
-  counter-increment: none;
-  margin-block-start: 0;
-  padding-block-start: 0;
-  box-shadow: none;
-  background-image: none;
-}
-
-html[data-ui-style="modern"] #route-content .md-rst-page > section.md-panel::before {
-  content: none;
-  display: none;
-}
-
-/* S/T 面板嵌套在双列网格中；所有目标都要压过层外的 `.md-panel` 去阴影规则。 */
+/* S/T 面板嵌套在双列网格中（同级还有通栏面板）；选中时左缘点亮行动色。 */
 html[data-ui-style="modern"] #route-content .md-rst-page section.md-panel[data-on="1"] {
   box-shadow: inset 2px 0 0 var(--md-accent);
 }

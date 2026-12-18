@@ -858,20 +858,3 @@
     }
   }
 }
-
-/* 本页的登记册与测验是平级面板（设计板），不是「章节尺」区块。
-   全局 `#route-content .md-page > section:not(.md-closing)` 写在层外，会给直接挂在
-   `.md-page` 下的 section 加 64px 章间距、上内距、编号与刻度线；层内规则压不住层外规则，
-   这里同样写在层外用更高选择器把版面归还给 `.md-panel` 自身。 */
-html[data-ui-style="modern"] #route-content .md-pfx-page > section.md-panel {
-  counter-increment: none;
-  margin-block-start: 0;
-  padding-block-start: 0;
-  box-shadow: none;
-  background-image: none;
-}
-
-html[data-ui-style="modern"] #route-content .md-pfx-page > section.md-panel::before {
-  content: none;
-  display: none;
-}

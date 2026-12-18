@@ -1,20 +1,15 @@
-//! CW 操作规范与常用缩语速查。
+//! CW 操作（像素风）：常用缩语表 + 操作要点卡片。
 
 use ham_web_core::cw_op::{CW_ABBREVIATIONS, CW_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
-use crate::data::{self, kt_tracked};
+use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn CwOpPage() -> impl IntoView {
-  set_title("shell.cw-operating");
-  // 本页渲染 `crates/core` 的中文原文（`kt_tracked`），译文词典要自己挂一次拉取，
-  // 否则以英文 / 西语直接打开本页时词典永远不来、这些文案停在中文。
-  data::use_knowledge_i18n();
+pub(crate) fn PixelCwOpPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

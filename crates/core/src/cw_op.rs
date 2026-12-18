@@ -22,9 +22,31 @@ pub const CW_TIPS: &[&str] = &[
   "结束用 73 或 SK，简洁清晰。",
 ];
 
+/// 按完整缩语查原文释义，保留 `QRL?` 等代码中的标点。
+#[must_use]
+pub fn meaning_of(code: &str) -> Option<&'static str> {
+  CW_ABBREVIATIONS
+    .iter()
+    .find_map(|&(abbr, meaning)| (abbr == code).then_some(meaning))
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn meaning_of_returns_each_original_definition() {
+    for &(code, meaning) in CW_ABBREVIATIONS {
+      assert_eq!(meaning_of(code), Some(meaning), "{code}");
+    }
+  }
+
+  #[test]
+  fn meaning_of_rejects_unknown_or_incomplete_codes() {
+    for code in ["", "QRL", "UNKNOWN"] {
+      assert_eq!(meaning_of(code), None, "{code}");
+    }
+  }
 
   #[test]
   fn cw_op_data_populated() {

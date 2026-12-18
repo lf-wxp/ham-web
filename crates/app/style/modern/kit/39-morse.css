@@ -48,46 +48,8 @@
     line-height: 1.5;
   }
 
-  /* ---------- 页头：左文右标签；范围说明经 children 落进网格 ---------- */
-  .md-morse-page .md-page-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: 20px;
-    row-gap: 0;
-  }
-
-  .md-morse-page .md-page-head-row,
-  .md-morse-page .md-page-head-copy {
-    display: contents;
-  }
-
-  .md-morse-page .md-page-head-kicker {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    line-height: 23.25px;
-  }
-
-  .md-morse-page .md-page-head-title-row {
-    grid-column: 1;
-    grid-row: 2;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
-  }
-
-  .md-morse-page .md-article-title {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
+  /* 页头网格底座在共享 `09-page-head.css`（CW / 莫尔斯共用），
+     这里只保留本页徽标行内排布、读数与右侧标签 / 跳转组。 */
   .md-morse-page .md-page-head-badge {
     display: inline-flex;
     align-items: baseline;
@@ -101,16 +63,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .md-morse-page .md-page-head .md-lede {
-    grid-column: 1;
-    grid-row: 3;
-    max-width: 66ch;
-    margin: 0;
-    color: var(--md-fg-muted);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-
   .md-morse-scope {
     grid-column: 1;
     grid-row: 4;
@@ -120,12 +72,9 @@
     line-height: 1.6;
   }
 
+  /* 本页右栏有标签行 + 数据注 + 两个跳转按钮，跨满四行（共享底座默认跨两行）。 */
   .md-morse-page .md-page-head-actions {
-    grid-column: 2;
     grid-row: 1 / span 4;
-    align-self: start;
-    justify-self: end;
-    padding-left: 0;
   }
 
   .md-morse-head-side {

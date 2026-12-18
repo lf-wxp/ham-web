@@ -696,5 +696,36 @@
   },
   "knowledge.rst-pick-range": "Choose from 1–{}",
   "knowledge.rst-quiz-feedback-idle": "Pick a meaning to be scored",
-  "knowledge.rst-quiz-score-note": "Correct option is shown after scoring · resets on refresh"
+  "knowledge.rst-quiz-score-note": "Correct option is shown after scoring · resets on refresh",
+  "knowledge.cw-kicker": "REFERENCE / CW OPERATING",
+  "knowledge.cw-title": "CW Operating",
+  "knowledge.cw-title-mod": "Continuous wave / CW",
+  "knowledge.cw-abbr-count": {
+    "one": "{} abbreviation",
+    "other": "{} abbreviations"
+  },
+  "knowledge.cw-tip-count": {
+    "one": "{} tip",
+    "other": "{} tips"
+  },
+  "knowledge.cw-phase-count": {
+    "one": "{} phase",
+    "other": "{} phases"
+  },
+  "knowledge.cw-scope": "Read in the order of one contact: before calling → call → turn and report → close. Dots, dashes and copying belong to {}, signal reports to {}; this page only covers CW contact phrases and habits.",
+  "knowledge.cw-head-note": "Keying envelope · decorative, no characters encoded",
+  "knowledge.cw-sequence-panel": "QSO FOUR BEATS",
+  "knowledge.cw-note-row": "Listed in typical order, not a fixed script; follow the pace both stations can copy.",
+  "knowledge.cw-note-tag": "Display grouping · not a data field",
+  "knowledge.cw-tip-label": "Tip {}",
+  "knowledge.cw-items-aria": "{}: abbreviations",
+  "knowledge.cw-panel-foot": "QRL? is a Q code; 88 is for women only; SK also means silent key.",
+  "knowledge.cw-phase-before-title": "Before calling",
+  "knowledge.cw-phase-before-label": "Before",
+  "knowledge.cw-phase-call-title": "Call",
+  "knowledge.cw-phase-call-label": "Call",
+  "knowledge.cw-phase-turn-title": "Turn & report",
+  "knowledge.cw-phase-turn-label": "Turn",
+  "knowledge.cw-phase-close-title": "Closing",
+  "knowledge.cw-phase-close-label": "Close"
 }

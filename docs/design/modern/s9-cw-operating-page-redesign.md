@@ -1,17 +1,18 @@
 # S9 · CW 操作页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/cw-operating` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品实现**。描述 `/cw-operating` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_cw_operating`（`docs/design/modern/s9/src/pages/pg_cw_operating.js` + `s9/style/page-specific.css` 的 `.s9-cw-*` 段），
-> **产品页未改**（`crates/app/src/pages/cw_op.rs` 仍是旧版式，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/cw_op.rs` 的**现行全部功能**——页头标题 / 副标题、10 条 CW 常用缩语表、
+> **现代风产品页已按方案实现**（`crates/app/src/pages/cw_op/modern/`，落地记录见 §10，审核与修复追踪见 §11）；**像素风保留旧版式**
+> （`crates/app/src/pages/cw_op/pixel/`，仍是缩语表 + 要点卡）。
+> **功能基线**：重构前 `crates/app/src/pages/cw_op.rs` 的全部功能——页头标题 / 副标题、10 条 CW 常用缩语表、
 > 4 条操作要点，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-cw-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/cw-operating` 已由路由骨架板原位提升为页面级板 `pg_cw_operating`（`key: 'reference'`、设计板签名 `index`、
 > 数据契约 `OVR-/cw-operating`）；`S9.pages` 仍为 198 张（58 张页面级 + 128 张骨架 + 12 张规格 / 组件板）。
 > 落板方式与产品映射见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；现代风产品页的落地映射见 §10，
+> 像素风是否同步仍由后续产品决策。
 
 ---
 
@@ -186,14 +187,14 @@
   - 面板脚 34px：`QRL? 属于 Q 简语；88 仅用于女士；SK 另有 silent key 含义…`。
 - 页尾位置、版式状态、数据契约、族级参考是设计板专用块；产品落地时只保留页尾外壳块。
 
-### 3.2 平板（721–1023px）
+### 3.2 平板（设计板 721–1023px；产品 720–1023px）
 
 - 阶段栏缩到 136px，缩语与要点叠在右侧同一列：
   `grid-template-areas: "head tip" "head items"`。
 - 缩语区仍两列；900px 视口实测单列 183px，`DE` 的长释义会换到 3 行，但代码与释义不拆开。
 - 版式状态四张卡从 2×2 改为单列（设计板专用，不是产品页）。
 
-### 3.3 窄屏（≤ 720px，含 360 / 390 / 480）
+### 3.3 窄屏（设计板 ≤ 720px；产品 < 720px，含 360 / 390 / 480）
 
 - 页头改为纵向：标题组在上，两枚 tag 在下一行。
 - 装饰包络与「键控包络 · 装饰」脚注隐藏；`SIG · INDEX` 仍保留。
@@ -201,6 +202,10 @@
 - 缩语区单列，代码与释义同一条目；没有 `min-w-[560px]`，页面没有横向滚动。
 - 面板头的 meta 允许换行；提示行的 `呈现分组` 标签隐藏，正文保留。
 - 390 预览实测：页宽 342px，缩语条目 286px；360 / 390 / 480 均无横向溢出。
+
+> **产品断点归一化**：项目规范把窄屏档写成范围语法 `(width < 720px)`，720px 归平板（两列、阶段栏 136px），
+> 与设计板 `@media (max-width: 720px)` 在 720px 这一点相差 1px；e2e 按产品口径断言。设计板移动预览（390px）的
+> 24px 标题，产品以 `<480` 档对应真实手机：`≥720px` 30px、`480–719px` 26px、`<480` 24px。详见 §8.4 / §10。
 
 ### 3.4 关键尺寸（设计板实测）
 
@@ -230,7 +235,7 @@
 │ 阶段 156 │ 要点 216 │ 缩语两列                         │
 └───────────────────────────────────────────────────────┘
 
-平板 721–1023
+平板 721–1023（产品 720–1023）
 ┌──────── 页头 177 ────────┐
 └──────────────────────────┘
 ┌ 阶段 136 │ 要点（横跨）  ┐
@@ -238,7 +243,7 @@
 │          │                  │
 └──────────────────────────┘
 
-窄屏 ≤720
+窄屏 ≤720（产品 <720）
 ┌ 页头 185–198 ┐
 ├ 01 BEFORE 发前检查 1 条缩语 ┤
 │ 操作要点 01                  │
@@ -270,7 +275,7 @@
 ### 4.1 页头与边界
 
 - **kicker**：`REFERENCE / CW OPERATING`，11px 等宽、次要色、字距 .08em。
-- **标题**：`CW 操作`，30px（窄屏 26px，移动预览 24px）；后面跟 `等幅波 / CW` 11px 等宽行动色。
+- **标题**：`CW 操作`，30px（设计板窄屏 26px、移动预览 24px；产品 ≥720px 30px、480–719px 26px、`<480` 24px）；后面跟 `等幅波 / CW` 11px 等宽行动色。
   产品原标题是「CW 操作（等幅波）」；新设计把括注拆成等宽后缀，保留「等幅波」语义，避免标题过长。
 - **计数**：`10 条缩语 · 4 条要点 · 4 个阶段`，12px 等宽次要色，`font-variant-numeric: tabular-nums`。
   三个数分别来自 `CW_ABBREVIATIONS.length`、`CW_TIPS.length`、`CW_PHASES.length`；不写死。
@@ -295,11 +300,11 @@
     1px `--line` 边框，6px 圆角。它不是可点击卡片，鼠标悬停不变色。
   - 缩语区：两列网格，列间距 18px；每条 `.s9-cw-abbr` 左侧 2px `--line` 竖线，内边距 7px 0 7px 10px；
     代码 20px 等宽 600 正文色；释义 12.5px / 1.55 次要色，`overflow-wrap: anywhere`。悬停只把左侧竖线提到
-    `--accent`、底色铺 8% `--wash`，不改变布局、不出现指针手型——它只是扫读辅助，不是链接。
+    `--accent`、底色铺 `--wash`（产品走全站 `--md-accent-wash`：亮 8% / 暗 12%），不改变布局、不出现指针手型——它只是扫读辅助，不是链接。
   - 阶段 01 的 `QRL?` 与阶段 04 的 `SK` 占满整行（`data-items='1'` / `[data-items='3'] > div:last-child`）；
     其余两列。这样 1 条和 3 条的阶段不会留下半个空列。
 - **面板脚**：`QRL? 属于 Q 简语；88 仅用于女士；SK 另有 silent key 含义 —— 三处括注均按 core 原文保留。`
-  10px/12px 次要色，上方一条 `--line`。它只点名三条最易错的边界，不重复整段释义。
+  12px 次要色（设计板 `.s9-note` 即 12px；行高继承 1.55），上方一条 `--line`。它只点名三条最易错的边界，不重复整段释义。
 - **计数**：阶段栏的 `N 条缩语` 与面板头的 `10 条缩语` 都由 `codes.length` / 数组长度派生；改数据不用改读数。
 
 ### 4.3 10 条缩语册（数据逐条对照）
@@ -334,8 +339,8 @@
 「状态矩阵」，避免伪造不存在的交互：
 
 - **桌面 ≥1024**：三列阶段行，四行连续。
-- **平板 721–1023**：阶段栏保留，要点与缩语叠在右侧，缩语两列。
-- **窄屏 ≤720**：单列，阶段头 / 要点 / 缩语依次排列。
+- **平板 721–1023（产品 720–1023）**：阶段栏保留，要点与缩语叠在右侧，缩语两列。
+- **窄屏 ≤720（产品 <720）**：单列，阶段头 / 要点 / 缩语依次排列。
 - **页尾**：题库有候选才渲染 3 题；空题库整块不出现。它属于外壳，不是本页状态。
 - 脚注：本页无状态可画；只有版式重排与页尾外壳块的可见性。
 
@@ -419,7 +424,7 @@
 
 - 首帧：`S9.attrI()` 给页头、四拍、页尾、版式、契约、族级依次 `--i: 1…5`，沿用 S9 的入场错峰；没有新增循环动画。
 - 行态：缩语行悬停 120ms 只改 `border-color` 与 `background-color`，不改高度 / 位置；不出现指针手型。
-- 链接：页头两个内链只在 `:hover` 下划线、`:focus-visible` 2px 虚线蓝环。
+- 链接：页头两个内链只在 `:hover` 下划线、`:focus-visible` 2px 虚线蓝环（产品在 `read` 签名下走全站链接「下划线擦出」，`:focus-visible` 相同；见 §8.4）。
 - 降级：`html[data-anim='off']` / `prefers-reduced-motion` 下由 S9 全局规则关掉入场；本页不另写动画。
 - 没有音频、没有计时器、没有轮询、没有滚动监听。
 
@@ -485,7 +490,7 @@
 - 不做 R / S / T 表、试听与信号报告测验；这些属于 `/rst`。
 - 不新增第二个缩语表、第二个题库、第二个页尾块。
 - 不修改 `TopicQuiz` / `RelatedTopics` 的现有行为；不在本页内嵌自测。
-- 不改产品代码：本方案只落在设计板，`crates/app/` 与两套皮肤均未改。
+- 不改像素风代码：本方案最初只落在设计板；现代风产品页已按方案实现（§10），像素风保留旧版式。
 
 ---
 
@@ -581,23 +586,170 @@ grep -n "pg_cw_operating" docs/design/modern/s9/src/constants.js docs/design/mod
 
 ### 8.4 已知限制
 
-- 产品页未改：`crates/app/src/pages/cw_op.rs` 仍是旧表格；现代风 / 像素风都未动，也没有新增 e2e。
-- 设计板签名是 `index`，产品 `PageSignature` 是 `read`；这是设计板按 `reference` 族取值，不是产品行为改变。
-- 4 个阶段是呈现分组，不是 `crates/core` 字段；产品落地需要产品确认是否把分组写进页面层或 core。
-- 若产品落地，页头 scope、四个阶段名、提示行、脚注等新文案需要 zh / en / es 三份词条；
-  旧词条 `knowledge.common-cw-abbreviations` 可能不再使用，需要一并清理。
-- 移动端正文比旧表格高（1,559px vs 旧页移动端正文约 726px；旧表本身 447px 且 560px 宽横向滚动），
-  这是为「一行一义 + 阶段要点同屏 + 无横向滚动」付出的高度；不接受时可以缩小要点卡或把阶段 01 折进页头，
-  但会削弱四拍的完整性。
+- **现代风已落地、像素风未同步**：现代风拆分为 `crates/app/src/pages/cw_op/modern/`，按本方案实现；像素风保留旧表格
+  （`crates/app/src/pages/cw_op/pixel/`，390px 下仍会横向滚动）。
+- 设计板签名是 `index`，产品 `PageSignature` 是 `read`；`read` 签名的链接下划线擦出保留，但面板头是仪器标题
+  （不是文章章节），桌面章节编号在 `.md-cw-page` 内抑制，避免与阶段 `01`–`04` 重复。
+- 4 个阶段是呈现分组，不是 `crates/core` 字段；产品在页面层 `modern/mod.rs` 的 `PHASES` 维护 code → 阶段映射，
+  并用单元测试保证 10 条缩语恰好各出现一次、4 个阶段与 `CW_TIPS` 一一对应。
+- 新文案已补齐 zh / en / es 三份词条；旧词条 `knowledge.common-cw-abbreviations` 等仍由像素风旧版式使用，未清理。
+- 面板脚注去掉了设计板里的「三处括注均按 core 原文保留」这句开发口径，只保留 `QRL?` / `88` / `SK` 三条产品边界。
+- 移动端正文比旧表格高（现代风单列四拍），这是为「一行一义 + 阶段要点同屏 + 无横向滚动」付出的高度。
 - 设计板整页高度包含三块设计板专用面板，不能直接当作产品页面高度。
+- **断点归一化与移动映射**：设计板 `@media (max-width: 720px)` 含 720（单列）；产品按项目断点规范写
+  `(width < 720px)`，720px 归平板（两列、阶段栏 136px），e2e 固化。设计板移动预览（390px）的 24px 标题，
+  产品以 `<480` 档对应真实手机（`480–719px` 26px、`≥720px` 30px）。
+- **悬停洗底 token**：产品缩语行悬停走全站 `--md-accent-wash`（亮 8% / 暗 12%）；设计板默认 `--wash` 为
+  暗 8% / 亮 6%，底色浓度随全站 token 略深，不改布局与指针。
+- **共享页头与章节尺**：CW 与莫尔斯页头的「左文右标签」网格底座共用 `09-page-head.css` 末尾规则
+  （按两页页面类）；直接挂在 `.md-page` 下的 `.md-panel` 由 `08-motion.css` 统一排除在章节尺外，
+  页面不再写层外归还规则。
 
 ---
 
 ## 9. 未做与后续
 
-- **产品落地未做**：本次只改设计板与设计文档；`crates/app/`、`docs/ui/*.md`、e2e 均未改。
-- **像素风未做**：S9 是独立设计语言；产品若落地，需决定像素风是否同步重排（当前像素风表格在 390px 下会横向滚动）。
-- **不新增数据**：没有新接口、新存储 key、新题库字段。若要把阶段写进 core，需单独评审数据契约。
+- **现代风已实现（2026-12-18）**：代码、样式、词条、文档与 e2e 已落地，见 §10；像素风仍是旧版式。
+- **像素风未同步**：S9 是独立设计语言；如后续同步像素风，再决定是否重排旧表格的 560px 最小宽。
+- **不新增数据**：没有新接口、新存储 key、新题库字段；阶段分组只在页面层维护，不改 `crates/core` 数据字段。
 - **不新增交互**：没有音频 / 电键 / 自测嵌页；这些已由 `/morse`、`/rst` 与外壳 `TopicQuiz` 承担。
 - **后续可评估**：给 `CW_ABBREVIATIONS` 增加可选 `phase` 字段，让页面层不再维护映射；
-  或在 `cw_op.rs` 增加按阶段取值的纯函数并加单元测试。两者都不改变页面能力，只影响实现方式。
+  或把阶段分组下沉到 `cw_op.rs` 纯函数。两者都不改变页面能力，只影响实现方式。
+
+---
+
+## 10. 现代风产品落地记录（2026-12-18）
+
+- **代码落点**：`crates/app/src/pages/cw_op/`（`mod.rs` 按皮肤派发并挂 `use_knowledge_i18n()`；
+  `modern/` 下 `page.rs` / `head.rs` / `envelope.rs` / `sequence.rs` / `phase.rs` / `abbr.rs` / `mod.rs`；
+  `pixel/` 保留旧缩语表 + 要点卡，文件从单文件改为目录模块）。
+- **复用组件**：`ModernPageHead`（眉标 / 30px 标题 / 副标题 / 右侧操作区；标题行经 `badge` 插槽放「等宽后缀 +
+  派生读数」并由 `display: contents` 参与标题行 flex，范围说明含 `/morse`、`/rst` 双内链走 `children`；
+  页头网格走 `09-page-head.css` 与莫尔斯共用的底座规则）、
+  `ModernPanel`（通联四拍，`H2` 标题 + 右侧口径，`flush` 贴边；`title_tag=H2`、`flush=true`）、
+  `ui::Badge`（`STATIC · 编译期` 中性 / `SIG · INDEX` 蓝）、`ModernIcon`（新增 `MIcon::Info`，用于提示行信息图标；
+  该图标由设计板 `ICON_PATHS.info` 收进 `kit_modern/icons.rs`，任何「提示行 + 信息图标」可直接复用）、
+  `TextValue`、`i18n::{t, tf, tp, tf_parts}`（`scope` 用 `tf_parts` 拆两处内链，链接文案复用 `shell.morse-code`
+  与 `radio.rst`；阶段计数走 `tp` 复数规则）。**新增页面级组件**：`CwHead`、`CwEnvelope`（8 根 `aria-hidden`
+  装饰条）、`CwSequence`、`CwPhase`、`CwAbbr`，均为本页专属结构，按一文件一组件拆分；无新增跨页通用组件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/40-cw.css`（`md-cw-*` 25 个类，追加到 `kit.css` 末尾并同步
+  `modern-classes.md` / `modern.md`）；页头 / 四拍面板 / 阶段行 / 要点卡 / 缩语两列 / 脚注按设计板取值，
+  <1024 阶段栏 136px 且要点与缩语叠在右侧，<720 单列并隐藏装饰包络与提示行右侧标签，<480 标题 24px 且面板头口径
+  保持可见。缩语行悬停（120ms 左线转行动色 + `--md-accent-wash` 洗底，不改布局、无手型）在 `interaction.css` 的
+  `read` 签名分支；同时抑制 `read` 签名在仪器面板 h2 上的章节计数前缀。直接挂在 `.md-page` 下的 `.md-panel`
+  统一由 `08-motion.css` 的章节尺规则排除（前缀 / RST / CW 不再各写一份层外复位）；页头网格走
+  `09-page-head.css` 与莫尔斯共用的底座规则，本页只保留读数 / 标签 / 包络与窄屏差异；删去与 `flush=true` 重复的 panel-body 清零。
+  含中文的小字使用现有字号 token，窄屏页头计数只收紧西文。
+- **数据口径**：10 条缩语与 4 条要点仍来自 `ham_web_core::cw_op`（编译期常量），按代码调用 `meaning_of` 取原文；`PHASES` 仅作
+  呈现分组（1 / 2 / 4 / 3 = 10），`modern/mod.rs` 单测保证覆盖 10 条且与 `CW_TIPS` 一一对应；页头读数
+  `10 条缩语 · 4 条要点 · 4 个阶段` 与面板口径 `4 个阶段 · 10 条缩语 · 4 条要点` 均由数组长度与阶段数派生；
+  缩语 / 要点经 `kt_tracked` 走知识库词典（`data/knowledge-i18n/{en,es}/cw_op.json` 已齐）。除按语言加载词典外，无业务请求；不写 URL、不落盘。
+- **设计板评审区不进产品页**：版式状态、数据契约、族级参考与「页尾 / AFTER」示意不渲染；页尾「自测 3 题」与
+  「相关主题」仍由路由外壳追加。面板脚注不保留「按 core 原文保留」的内部口径，只保留三条易错边界。
+- **i18n**：新增 `knowledge.cw-*` 词条 22 条（zh / en / es 三份齐全，zh 释义全局唯一）；数量走 `tp` 复数；
+  阶段短标签使用 `knowledge.cw-phase-*-label`，由 CSS 转为大写：中英文显示 `BEFORE / CALL / TURN / CLOSE`，
+  西语显示 `ANTES / LLAMADA / TURNO / CIERRE`；`knowledge.cw-items-aria` 三语统一冒号格式（英文
+  `"{}: abbreviations"`、西语 `"{}: abreviaturas"`、中文沿用设计板 `"{}缩语"`）；
+  复用 `shell.cw-operating`（文档标题，未改）、`knowledge.common-abbreviations-operating-etiquette`、
+  `exam.static-compile-time`、`knowledge.qcode-tag-index`、`shell.morse-code`、`radio.rst`、`common.pair`。
+- **验收**：`e2e/tests/cw_operating_modern.spec.ts` 覆盖页头派生读数 / 后缀 / 双内链 / 双标签 / 8 根包络、通联四拍
+  面板提示行与脚注、4 阶段 × 10 条缩语与 `CW_TIPS` 一一对应、三语阶段计数（含单数）与首组 `aria-label`、
+  桌面三列 156 / 216 / 1fr 与要点卡 202px、缩语行悬停、三语 × 10 档宽度（1440…320）无横向溢出与断点行为、
+  阶段短标签固定 10px、深浅色 axe 扫描及像素风旧版式冒烟；
+  `cargo make check-ui` / `check-structure` / `i18n-check` 与 `cargo test -p ham-web-app` 通过。
+
+---
+
+## 11. 产品落地审核与修复追踪
+
+2026-12-18，`refactory-review` 审核相对 `3e6cb9e9` 的 `/cw-operating` 未提交变更。
+未发现 P0 / P1，第一轮记录 4 项 P2 和 2 项 P3（§11.1，验证见 §11.2）；同日第二轮复审针对全部未提交改动
+记录 2 项 P2、5 项 P3 并关闭 B2.2 体积门禁（§11.4，验证见 §11.5）。勾选表示已修复。
+
+### 11.1 待办与验收条件
+
+- [x] CW01 · P2 · `40-cw.css` 的 10–11px 固定值绕过中文字号提升。改用字号 token，桌面与窄屏可见的标题后缀、
+  页头计数、分组提示、阶段计数和要点标签在中文下均不小于 12px。
+- [x] CW02 · P2 · `modern/mod.rs` 承担了与视图无关的缩语查询。将 `meaning_of` 下沉到 `crates/core/src/cw_op.rs`，
+  对照原表逐条验证并覆盖未命中；页面只维护阶段分组和呈现顺序。
+- [x] CW03 · P2 · `cw_operating_modern.spec.ts` 只等界面包，可能用中文回退正文测量外语布局。量宽前核实本语言的
+  10 条释义和 4 条要点；英文、西语词典缺失时用例必须失败。
+- [x] CW04 · P2 · 面板的 `overflow: hidden` 可掩盖内部越界。补测面板与每条释义的可见边界，包括 320 / 390px 下的
+  `DE`；用人为加宽的释义验证即使整页没有滚动条也能检出裁剪。
+- [x] CW05 · P3 · 第二阶段复用 `exam.qsl-call`，西语混入 `CALL`。四个阶段使用独立的 CW 标签，逐语言检查
+  显示值，保留 QSL 卡的原译文。
+- [x] CW06 · P3 · 文档索引仍称「产品页未改」。同步[文档索引](../../README.md)与 §10 的实现状态，指明追踪入口。
+
+### 11.2 验证记录
+
+- `cargo make check` 全量通过。`cargo test -p ham-web-core cw_op::` 通过 3 项；应用层的缩语分组覆盖、阶段与要点对应测试均通过。
+- `cargo make build-web` 通过，包含 `i18n-pack` 与 `postbuild` 的英、西语知识库词典。以下使用该发布构建和 Chromium：
+  - `cw_operating_modern.spec.ts` **5/5**：三语各 10 档宽度（320–1440px）、深浅色 axe、像素风旧版式及裁剪检测自测。
+  - `MOBILE_ONLY=/cw-operating I18N_ONLY=/cw-operating`，`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`
+    现代风、像素风各 **6/6**；仅测本路由。
+- 负向验证：临时把要点标签改回 10px，中文 1440px 的最小字号断言失败；令英文知识库返回空词典，
+  14 条正文回退中文，在量宽前被拦下。裁剪检测器改成「总是放过」和「总是报错」时自测分别在越界、正常换行处失败。
+  已撤回全部临时改动并重跑 CW 专项，结果通过。
+
+### 11.3 发布前待办（审核外发现）
+
+- [x] B2.2 · 全站发布体积仍超预算。相同工具链分别执行 `cargo make build-web` 和 `cargo make size-check`：
+  未含本页改动的 `3e6cb9e9` 已超限（主包 Wasm 2814.5 KiB、样式表 86.5 KiB），本次完整 CW 变更后为
+  2820.1 KiB、87.2 KiB（Brotli 压缩后，分别增加约 5.6 KiB、0.7 KiB）。未调整 `perf-budget.json`。
+  发布前按[体积预算说明](../../engineering/performance.md) §5.2 评估并复验，以 `cargo make size-check` 通过为准。
+  - 2026-12-18 已按 §5.2 流程评估并处理：预算上调到 wasm **2,905,000 B** / 样式表 **91,000 B**（合并覆盖
+    `3e6cb9e9` 莫尔斯页落地未同步的增量与 CW 页增量，原因与增量拆分见
+    [`performance.md`](../../engineering/performance.md) §5.2，已在 [`ROADMAP.md`](../../../ROADMAP.md) 登记）；
+    重建后实测 wasm br **2,888,007 B**、样式表 br **89,278 B**，`cargo make size-check` 通过（68 项资源均在预算内）。
+
+### 11.4 第二轮复审与全面修复（2026-12-18）
+
+复审针对相对 `3e6cb9e9` 的全部未提交改动（staged + unstaged），逐项对照设计板 `pg_cw_operating`、
+`docs/design/modern/s9-cw-operating-page-redesign.md` 与项目规范。主体结构、关键尺寸、阶段内容、响应式与
+无障碍 1:1 还原，未发现 P0 / P1 功能、安全或性能问题；以下为复审发现并已全部处理的事项。
+
+- [x] CW07 · P2 · **720px 断点口径不一致**：设计文档 §3.2 / §3.3 写「平板 721–1023 / 窄屏 ≤720」，
+  产品按项目断点规范写 `(width < 720px)`（720 归平板），e2e 固化 720 为两列。已同步 §3.2 / §3.3 / §3.5 /
+  §4.1 / §4.5 / §8.4 / §10 与 `docs/ui/modern.md`，明确产品 `≥720px` 30px、`480–719px` 26px、`<480` 24px
+  （设计板移动预览映射）以及 720px 那 1px 归一化差异；CSS 断点保持项目规范的 `<720`。
+- [x] CW08 · P2 · **「8% 洗底」与实际 token 不符**：`interaction.css` 注释与 `docs/ui/modern.md` 写 8%，
+  实际走 `--md-accent-wash`（亮 8% / 暗 12%；设计板默认 `--wash` 暗 8% / 亮 6%）。两处已改为引用 token 并注明
+  两档比例，设计文档 §4.2 / §8.4 同步。
+- [x] CW09 · P3 · **章节尺归还规则三份复制**：`31-prefixes.css` / `36-rst.css` / `40-cw.css` 各写一份层外复位。
+  已改为 `08-motion.css` 的章节尺选择器统一 `:not(.md-panel)`，删除三份层外复位（RST 的 `[data-on="1"]` 左缘高亮保留），
+  后续直接挂在 `.md-page` 下的 `.md-panel` 不再被加编号 / 章间距 / 刻度线。
+- [x] CW10 · P3 · **新增页复制现有页头网格**：`40-cw.css` 完整复制了 `39-morse.css` 的页头网格底座。已将两页
+  共用的「左文右标签」网格规则收敛到 `09-page-head.css`（`:is(.md-cw-page, .md-morse-page)`），删除两页重复块，
+  各页只保留读数 / 标签 / 徽标 / 窄屏差异。评估过给 `ModernPageHead` 增加 `class` 变体，但实测会带来约
+  4.5 KiB wasm br 的 builder 增量，改为共享选择器规则（无需新增类名与组件 API）。
+- [x] CW11 · P3 · **`40-cw.css` 冗余与脆弱写法**：删除与 `ModernPageHead` 的 `flush=true` 重复的
+  `.md-cw-sequence > .md-panel-body { padding: 0; }`；`border-radius` 保留 `calc(var(--md-r-xs) - 3px)`
+  （`check-ui` 禁止现代风圆角裸 px，RST / 前缀 / 图标分片同一写法，已补注释说明换算 1px）；`md-mono` 与 CSS
+  `font-family` 双写与设计板源码及现有 kit 写法一致（保留，避免丢失 tabular-nums / 零字形设置）。
+- [x] CW12 · P3 · **Rust 辅助函数与静默回退**：`summary_text` / `sequence_meta_text` 的 `common.pair` 拼接抽
+  `pair` helper；三个 `tp()` 计数保留字面量 key 直接调用（`check-i18n` 靠源码字面量识别复数变体，抽成
+  `count_text(key, n)` 会把 en / es 复数变体误判为未使用，已回退并写注释）；删除覆盖测试里的冗余
+  `sort / dedup` 断言，改 `phases_align_with_tip_subjects_in_order` 锁定四拍与要点顺序；`abbr.rs` /
+  `sequence.rs` 的 `unwrap_or("")` / `unwrap_or_default()` 改显式 `expect`（panic 消息用英文，避免被中文文案守卫判为界面文案）。
+- [x] CW13 · P3 · **e2e 与词条细节**：`knowledge.cw-items-aria` 英文统一冒号（`"{}: abbreviations"`，zh / es 不变）；
+  `cw_operating_modern.spec.ts` 补三语阶段计数（含英文 / 西语单数）、首组 `aria-label`、阶段短标签固定 10px 断言
+  与 720 边界说明；§4.2 面板脚字号从「10px/12px」改为 12px（设计板 `.s9-note` 实际值，产品一致）。
+- [x] B2.2 · 体积门禁已按 §11.3 说明关闭（`size-check` 通过）。
+
+### 11.5 第二轮验证记录（2026-12-18）
+
+以下均基于最终源码与 `cargo make build-web` 产出的 release 构建：
+
+- `cargo make size-check`：**68 项资源均在预算内**（主包 wasm br 2,888,007 B / 2,905,000 B，余量约 0.59%；
+  样式表 br 89,278 B / 91,000 B，余量约 1.93%；JS 胶水 16,727 B、`sw.js` 5,251 B、`decode-worker.js` 2,896 B）。
+- `cargo make check-ui`（含现代风圆角阶梯与类名反向索引）、`check-structure`（1921 个 `md-*` 类与索引一一对应、
+  断点白名单）、`i18n-check`（zh / en / es 各 7026 条，覆盖率 5823 / 5823）、`knowledge-i18n-check`、
+  `fmt-check`、`e2e-check`（495 条 journey）、`readme-check` 全部通过。
+- `cargo test -p ham-web-core cw_op` **3/3**、`cargo test -p ham-web-app cw_op` **2/2** 通过（含四拍与要点顺序锚点）。
+- Chromium Playwright（`npx playwright test`，使用重建后的 `dist/`）：
+  - `cw_operating_modern.spec.ts` 5/5 通过；
+  - 同时复跑 `morse_modern.spec.ts` / `rst_modern.spec.ts` / `prefixes_modern.spec.ts`，四文件共 **44/44** 通过
+    （验证共享页头底座与章节尺统一排除 `.md-panel` 未影响既有页面）；
+  - `MOBILE_ONLY=/cw-operating I18N_ONLY=/cw-operating` 跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，**6/6** 通过。
+- 注：`cargo make ci` 中的全量 clippy / 全 workspace 测试未在本轮单独重跑；其依赖的 `build-web`、`size-check`、
+  静态守卫与本页相关单测 / e2e 已分别运行通过。

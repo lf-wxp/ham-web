@@ -2444,3 +2444,66 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     color: var(--md-fg);
   }
 }
+
+@layer components {
+  /* 「左文右标签」页头（CW 操作与莫尔斯电码共用）：标题组（眉标 / 标题行 / 副标题）占左列，
+     右侧操作区独立一列；范围说明等经 `children` 直接落进第 4 行。
+     规则集中在共享分片，页面只保留自己的读数、标签、徽标位置与窄屏差异。 */
+  :is(.md-cw-page, .md-morse-page) .md-page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 0;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-page-head-row,
+  :is(.md-cw-page, .md-morse-page) .md-page-head-copy {
+    display: contents;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-page-head-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 11px;
+    letter-spacing: .08em;
+    /* 对齐设计板：眉标占 15px × 1.55 的一整行行盒。 */
+    line-height: 23.25px;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-page-head-title-row {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 4px 0 6px;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-article-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-lede {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 66ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  :is(.md-cw-page, .md-morse-page) .md-page-head-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+    padding-left: 0;
+  }
+}

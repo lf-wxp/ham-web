@@ -1,0 +1,446 @@
+/* ============================================================
+   CW 操作 /cw-operating（现代风 · QSO FOUR BEATS）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_cw_operating.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/cw-operating」段，
+   以及 `docs/design/modern/s9-cw-operating-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生读数 / 副标题 / 范围说明 +
+   静态标签、键控包络装饰与注）→ 通联四拍面板（提示行 + 4 个阶段 ×
+   阶段栏 / 操作要点 / 缩语两列 + 边界脚注）。窄屏单列，取消横向滚动。
+   缩语行悬停在 `interaction.css` 的 `read` 签名分支；本文件只负责布局、
+   字体与静态状态。设计板专用的版式状态 / 数据契约 / 族级参考不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 通联四拍，14px 节奏 ---------- */
+  .md-cw-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .md-cw-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  /* 页头网格底座在共享 `09-page-head.css`（CW / 莫尔斯共用），
+     这里只保留面板头收紧、标题后缀 / 读数与本页右侧标签组。 */
+  .md-cw-page .md-panel-head-title {
+    line-height: 1.55;
+  }
+
+  .md-cw-page .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 后缀与读数都是标题行的直接 flex 项（读数 `flex-basis: 100%` 独占下一行）。 */
+  .md-cw-page .md-page-head-badge {
+    display: contents;
+  }
+
+  .md-cw-title-mod {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    letter-spacing: .06em;
+  }
+
+  .md-cw-count {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-cw-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 78ch;
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .md-cw-scope a {
+    color: var(--md-accent-ink);
+    text-decoration: none;
+  }
+
+  .md-cw-scope a:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-cw-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .md-cw-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* 键控包络：8 根亮 / 灰条按不同宽度交替，落在一条基线上，不编码字符。 */
+  .md-cw-envelope {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    width: 136px;
+    height: 22px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-cw-envelope i {
+    display: block;
+    width: 6px;
+    height: 12px;
+    /* 现代风圆角守卫禁止裸 px；1px 取 `--md-r-xs - 3px`（与 RST / 前缀 / 图标分片同一写法）。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-accent-ink);
+  }
+
+  .md-cw-envelope i:nth-child(2),
+  .md-cw-envelope i:nth-child(5),
+  .md-cw-envelope i:nth-child(7) {
+    width: 16px;
+  }
+
+  .md-cw-envelope i:nth-child(3),
+  .md-cw-envelope i:nth-child(6) {
+    background-color: var(--md-border-control);
+  }
+
+  .md-cw-head-note {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  /* ---------- 通联四拍面板：提示行 + 阶段行 + 边界脚注 ---------- */
+  .md-cw-sequence {
+    overflow: hidden;
+  }
+
+  .md-cw-note-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-cw-note-row > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--md-accent-ink);
+  }
+
+  .md-cw-note-tag {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+
+  .md-cw-phases {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-cw-phase {
+    display: grid;
+    grid-template-columns: 156px 216px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .md-cw-phase + .md-cw-phase {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-cw-phase-head {
+    min-width: 0;
+    padding: 14px 12px 14px 16px;
+    box-shadow: inset 2px 0 0 var(--md-border-strong);
+  }
+
+  .md-cw-phase-no {
+    display: block;
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-cw-phase-en {
+    display: block;
+    margin-top: 5px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-cw-phase-title {
+    margin: 7px 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-cw-phase-count {
+    display: block;
+    margin-top: 4px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-cw-tip {
+    margin: 14px 14px 14px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-cw-tip-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-cw-tip p {
+    margin: 5px 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .md-cw-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0 18px;
+    padding: 12px 16px 12px 0;
+  }
+
+  .md-cw-items[data-items="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-cw-items[data-items="3"] > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .md-cw-abbr {
+    min-width: 0;
+    padding: 7px 0 7px 10px;
+    border-left: 2px solid var(--md-border);
+  }
+
+  .md-cw-code {
+    display: block;
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .01em;
+  }
+
+  .md-cw-meaning {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .md-cw-panel-foot {
+    padding: 10px 14px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  /* ---------- 平板：阶段栏 136px，要点与缩语叠在右侧 ---------- */
+  @media (width < 1024px) {
+    .md-cw-phase {
+      grid-template-columns: 136px minmax(0, 1fr);
+      grid-template-areas: "head tip" "head items";
+    }
+
+    .md-cw-phase-head {
+      grid-area: head;
+    }
+
+    .md-cw-tip {
+      grid-area: tip;
+      margin: 12px 14px 0 0;
+    }
+
+    .md-cw-items {
+      grid-area: items;
+      padding: 10px 14px 12px 0;
+    }
+  }
+
+  /* ---------- 窄屏：单列，阶段头一行、要点、单列缩语 ---------- */
+  @media (width < 720px) {
+    .md-cw-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-cw-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: auto;
+      justify-self: start;
+      margin-top: 8px;
+    }
+
+    .md-cw-head-side {
+      flex: 0 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 100%;
+    }
+
+    .md-cw-envelope,
+    .md-cw-head-note {
+      display: none;
+    }
+
+    .md-cw-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-cw-count {
+      /* 中文下 2xs 比 xs 更大，窄屏只收紧西文读数。 */
+      font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    }
+
+    .md-cw-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    .md-cw-note-row {
+      align-items: flex-start;
+    }
+
+    .md-cw-note-tag {
+      display: none;
+    }
+
+    .md-cw-phase {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "tip" "items";
+    }
+
+    .md-cw-phase-head {
+      padding: 12px 14px 8px;
+    }
+
+    .md-cw-phase-no {
+      display: inline;
+      margin-right: 8px;
+      font-size: 20px;
+    }
+
+    .md-cw-phase-en {
+      display: inline;
+    }
+
+    .md-cw-phase-title {
+      display: inline;
+      margin: 0 0 0 8px;
+      font-size: 15px;
+    }
+
+    .md-cw-phase-count {
+      display: inline;
+      margin-left: 8px;
+    }
+
+    .md-cw-tip {
+      margin: 0 14px 10px;
+    }
+
+    .md-cw-items {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 14px 12px;
+    }
+
+    .md-cw-items[data-items="3"] > div:last-child {
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- 手机：标题 24px；面板头口径保持可见（设计板手机版口径折行） ---------- */
+  @media (width < 480px) {
+    .md-cw-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-cw-page .md-panel-head-meta {
+      position: static;
+      flex: 0 1 auto;
+      width: auto;
+      height: auto;
+      margin: 0 0 0 auto;
+      padding: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+}
+
+/* `read` 签名的桌面章节编号只作用于文章 h2；本页面板头是仪器标题，
+   阶段序号已由 `.md-cw-phase-no` 给出，不再叠一章计数前缀。 */
+html[data-ui-style="modern"] #route-content[data-sig="read"] .md-cw-page .md-panel-head-title {
+  counter-increment: none;
+}
+
+html[data-ui-style="modern"] #route-content[data-sig="read"] .md-cw-page .md-panel-head-title::before {
+  content: none;
+  display: none;
+}
