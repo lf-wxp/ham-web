@@ -1,8 +1,10 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-test("CW 解码：模拟麦克风输入 600 Hz 电码并还原文字", async ({ page }) => {
+async function mockMicrophone(page: Page) {
   // 用振荡器 + 增益包络按标准时值发 “CQ CQ DE BG4XXX”，冒充麦克风输入
   await page.addInitScript(() => {
+    if (window !== window.top) return;
     const CODE: Record<string, string> = {
       C: "-.-.", Q: "--.-", D: "-..", E: ".", B: "-...", G: "--.", "4": "....-", X: "-..-",
     };
@@ -36,17 +38,28 @@ test("CW 解码：模拟麦克风输入 600 Hz 电码并还原文字", async ({ 
       return dest.stream;
     };
   });
+}
 
-  await page.goto("/morse");
-  const section = page.getByRole("region", { name: "CW 解码（麦克风）" });
-  await section.getByRole("button", { name: "开始监听" }).click();
-  await expect(section.getByRole("button", { name: "停止" })).toBeVisible();
+for (const style of ["pixel", "modern"] as const) {
+  test(`CW 解码（${style}）：模拟麦克风输入 600 Hz 电码并还原文字`, async ({ page }) => {
+    await page.addInitScript((s) => {
+      if (window === window.top) localStorage.setItem("ui:uiStyle", s);
+    }, style);
+    await mockMicrophone(page);
+    await page.goto("/morse");
+    const section = style === "pixel"
+      ? page.getByRole("region", { name: "CW 解码（麦克风）" })
+      : page.locator(".md-morse-aux-panel").filter({ has: page.getByRole("log", { name: "解码结果" }) });
+    await section.getByRole("button", { name: "开始监听" }).click();
+    await expect(section.getByRole("button", { name: "停止" })).toBeVisible();
 
-  const log = section.getByRole("log", { name: "解码结果" });
-  await expect(log).toContainText("CQ DE BG4XXX", { timeout: 20_000 });
-  await expect(section.getByTestId("cw-wpm")).toHaveText(/速度 ≈ (1[7-9]|2[0-3]) WPM/);
+    const log = section.getByRole("log", { name: "解码结果" });
+    await expect(log).toContainText("CQ DE BG4XXX", { timeout: 20_000 });
+    const wpm = style === "pixel" ? /速度 ≈ (1[7-9]|2[0-3]) WPM/ : /^≈ (1[7-9]|2[0-3]) WPM$/;
+    await expect(section.getByTestId("cw-wpm")).toHaveText(wpm);
 
-  await section.getByRole("button", { name: "停止" }).click();
-  await section.getByRole("button", { name: "清空" }).click();
-  await expect(log).toHaveText("解码结果会显示在这里");
-});
+    await section.getByRole("button", { name: "停止" }).click();
+    await section.getByRole("button", { name: "清空" }).click();
+    await expect(log).toHaveText("解码结果会显示在这里");
+  });
+}

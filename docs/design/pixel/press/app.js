@@ -244,26 +244,27 @@
   };
 
   const loadPage = (page) => new Promise((resolve, reject) => {
-    // K01–K10 共用 spec.js，按落到 /_spec 的键去重，避免每次点组件入口都重拉同一个文件。
-    const key = page.master ? '/_spec' : page.path;
+    const key = page.path;
     if (P.pages[key]) {
       resolve(P.pages[key]);
       return;
     }
     const script = document.createElement('script');
     script.src = 'press/pages/' + page.file + '.js';
-    script.onload = () => resolve(P.pages[page.master ? '/_spec' : page.path]);
+    script.onload = () => resolve(P.pages[page.path]);
     script.onerror = () => reject(new Error('无法加载 ' + script.src));
     document.head.appendChild(script);
   });
 
-  // 逐页嵌入样式：185 个 S9 嵌入页分别加载自己的 page-specific 规则，不再全量加载 4MB S9 CSS。
+  // 逐页嵌入样式：185 个 S9 嵌入产品页分别加载自己的 page-specific 规则；
+  // 手写页（home / spec / K01–K10 组件板）只走 press.css，不加载嵌入页样式。
   const loadPageCss = (page) => new Promise((resolve) => {
     if (!pageCssLink) {
       resolve();
       return;
     }
-    const href = page.file && page.file !== 'home' && page.file !== 'spec'
+    const embeddedProduct = page.file && page.file !== 'home' && !page.path.startsWith('/_spec');
+    const href = embeddedProduct
       ? 'press/s9-pages/' + page.file + '.css'
       : '';
     if (!href) {
@@ -297,28 +298,8 @@
     pageCssLink.href = href;
   });
 
-  // 嵌入的 S9 页面只做静态视觉展示：阻止链接 / 表单控件响应，并保留可读文本（不使用 inert 以免读屏丢内容）。
-  // 只冻结「会响应操作的东西」；带 tabindex 的可滚动区域不动，否则键盘用户滚不了那块内容。
-  const EMBED_CONTROLS = 'a[href], button, input, select, textarea, [data-act], [contenteditable="true"],'
-    + ' [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"]';
-  const freezeEmbed = (container) => {
-    container.querySelectorAll('.pp-s9-embed').forEach((embedRoot) => {
-      embedRoot.querySelectorAll(EMBED_CONTROLS).forEach((el) => {
-        el.setAttribute('tabindex', '-1');
-        if (el.matches('a[href], button, input, select, textarea')) el.setAttribute('aria-disabled', 'true');
-        if (el.matches('input:not([type="checkbox"]):not([type="radio"]), textarea')) el.readOnly = true;
-      });
-    });
-  };
-  if (!window.__ppEmbedStaticBound) {
-    window.__ppEmbedStaticBound = true;
-    const embedControls = EMBED_CONTROLS.split(',').map((part) => `.pp-s9-embed ${part.trim()}`).join(', ');
-    document.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (target && target.closest(embedControls)) event.preventDefault();
-    });
-  }
-
+  // 嵌入的 S9 页面保留通用交互（见 press/kit.js）：选择态切换、折叠、选择器、滑杆与链接跳转。
+  // 这里不再冻结控件，只保留页面脚本静态 DOM 的原始语义。
   const applyChrome = () => {
     const night = root.dataset.theme === 'night';
     root.dataset.scheme = state.scheme;
@@ -804,7 +785,6 @@
       if (seq !== renderSeq) return;
       const html = source && source.render ? source.render() : P.layouts[page.layout](page);
       board.innerHTML = `${P.pageHead(page)}<div class="pp-page-body">${html}${P.pageFoot()}</div>${P.pageDock(page)}`;
-      freezeEmbed(board);
       if (source && source.mount) source.mount();
       schedulePixelArt();
       applyView(page.path);

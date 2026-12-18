@@ -155,6 +155,14 @@ pub fn score(expected: &str, typed: &str) -> Vec<(char, bool)> {
 }
 
 impl KochProgress {
+  /// 滑杆和旧存档共用同一组约束；返回是否需要把修正后的速度写回。
+  pub fn normalize_speeds(&mut self) -> bool {
+    let before = (self.char_wpm, self.effective_wpm);
+    self.char_wpm = self.char_wpm.clamp(12, 35);
+    self.effective_wpm = self.effective_wpm.clamp(5, self.char_wpm);
+    before != (self.char_wpm, self.effective_wpm)
+  }
+
   /// 已学字符。
   #[must_use]
   pub fn chars(&self) -> Vec<char> {
@@ -241,6 +249,24 @@ impl KochProgress {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn speed_limits_apply_to_both_controls_and_saved_values() {
+    let mut p = KochProgress {
+      effective_wpm: 35,
+      ..KochProgress::default()
+    };
+    assert!(p.normalize_speeds());
+    assert_eq!(p.effective_wpm, 20);
+    p.char_wpm = 15;
+    assert!(p.normalize_speeds());
+    assert_eq!(p.effective_wpm, 15);
+    p.char_wpm = 0;
+    p.effective_wpm = 0;
+    assert!(p.normalize_speeds());
+    assert_eq!((p.char_wpm, p.effective_wpm), (12, 5));
+    assert!(!p.normalize_speeds());
+  }
 
   #[test]
   fn order_has_unique_chars() {

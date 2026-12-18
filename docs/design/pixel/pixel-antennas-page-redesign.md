@@ -114,7 +114,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（antennas_have_svg_and_meta / antennas_cover_every_common_type / antenna_theory_populated 断言）；本页无加载 / 错误态
 

@@ -364,6 +364,13 @@ document.addEventListener('keydown', (ev) => {
       && !document.activeElement.isContentEditable) { ev.preventDefault(); S9.openGlobalSearch(); return; }
   // 易混淆辨析的模式 tablist：方向键 / Home / End 移动并激活，和产品 Tabs 的键盘契约一致。
   if (ev.target instanceof Element) {
+    // 可排序表头：Enter / Space 等同点击表头，键盘不再只能看不能切排序。
+    const sortTh = ev.target.closest('th[data-sort]');
+    if (sortTh && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      sortTh.click();
+      return;
+    }
     // QSL 设计器的版式 / 拼版两组单选：roving tabindex + 方向键移动并选中，
     // 与产品 RadioGroup 的键盘契约一致；选中动作仍走统一的 qd-template / qd-imposition。
     const qdRadio = ev.target.closest('[data-qd-radio]');

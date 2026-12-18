@@ -1,5 +1,5 @@
 use ham_web_core::koch::farnsworth;
-use ham_web_core::morse::COMMON_WORDS;
+use ham_web_core::morse_trainer::encode_text;
 use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
@@ -7,48 +7,29 @@ use crate::morse_audio::play_morse_timed_with;
 use crate::morse_settings::use_morse_settings;
 use crate::ui::{Button, Input, Variant};
 
-use super::{encode_words, random_index};
+use super::super::drills::{WORD_COPY_WPM, WordCopyDrill, use_word_copy};
 use crate::i18n::{t, tf};
-
-/// 抄收速度（WPM）。
-const COPY_WPM: f64 = 18.0;
 
 /// CW 单词抄收：播放一个常用单词/缩语的莫尔斯音，抄收并拼出。
 #[component]
 pub(super) fn WordCopy() -> impl IntoView {
   let settings = use_morse_settings();
-  let word = RwSignal::new(COMMON_WORDS[0]);
-  let input = RwSignal::new(String::new());
-  let feedback = RwSignal::new(None::<bool>);
-  let correct = RwSignal::new(0usize);
-  let wrong = RwSignal::new(0usize);
-
-  let next = move || {
-    word.set(COMMON_WORDS[random_index(COMMON_WORDS.len())]);
-    input.set(String::new());
-    feedback.set(None);
-  };
-  next();
-
-  let play = move || {
-    let code = encode_words(word.get());
-    play_morse_timed_with(
-      &code,
-      farnsworth(COPY_WPM, COPY_WPM),
+  let drill = use_word_copy(move |word| {
+    let _ = play_morse_timed_with(
+      &encode_text(word),
+      farnsworth(WORD_COPY_WPM, WORD_COPY_WPM),
       settings.tone_hz(),
       settings.volume(),
     );
-  };
-
-  let check = move || {
-    let ok = input.get().trim().eq_ignore_ascii_case(word.get());
-    if ok {
-      correct.update(|v| *v += 1);
-    } else {
-      wrong.update(|v| *v += 1);
-    }
-    feedback.set(Some(ok));
-  };
+  });
+  let WordCopyDrill {
+    word,
+    input,
+    feedback,
+    correct,
+    wrong,
+    ..
+  } = drill;
 
   view! {
     <section class=crate::kit::card_class()>
@@ -59,7 +40,7 @@ pub(super) fn WordCopy() -> impl IntoView {
       <div class="space-y-4 p-4">
         <div class=crate::kit::tile_class("flex flex-col items-center gap-3 px-4 py-6")>
           <div class="text-xs text-muted-foreground">{move || t("morse.tap-play-then-type")}</div>
-          <Button on_click=Callback::new(move |_| play())>
+          <Button on_click=drill.play>
             <Icon kind=IconKind::Volume2 class="size-6" />
             {move || t("morse.play")}
           </Button>
@@ -69,11 +50,7 @@ pub(super) fn WordCopy() -> impl IntoView {
           aria_label=Signal::derive(move || t("morse.copy-input"))
           value=input
           on_change=Callback::new(move |v: String| input.set(v))
-          on_enter=Callback::new(move |()| {
-            if feedback.get().is_none() {
-              check();
-            }
-          })
+          on_enter=Callback::new(move |()| drill.check.run(()))
           class="font-mono uppercase"
         />
         <div class="flex flex-wrap items-center gap-3">
@@ -83,20 +60,25 @@ pub(super) fn WordCopy() -> impl IntoView {
                 <Button
                   variant=Variant::Default
                   class="h-10"
-                  on_click=Callback::new(move |_| check())
+                  on_click=drill.check
                 >{move || t("morse.check")}</Button>
               }
               .into_any()
             } else {
               let ok = feedback.get().unwrap_or(false);
+              let hint = if ok {
+                t("learning.correct")
+              } else {
+                tf("common.the-answer-is", &[word.get()])
+              };
               view! {
                 <span class=if ok { "text-sm text-win-text" } else { "text-sm text-hp-text" }>
-                  {if ok { t("learning.correct") } else { tf("common.the-answer-is", &[(word.get())]) }}
+                  {hint}
                 </span>
                 <Button
                   variant=Variant::Default
                   class="h-10"
-                  on_click=Callback::new(move |_| next())
+                  on_click=drill.next
                 >{move || t("exam.next")}</Button>
               }
               .into_any()
@@ -105,7 +87,7 @@ pub(super) fn WordCopy() -> impl IntoView {
           <Button
             variant=Variant::Outline
             class="h-10"
-            on_click=Callback::new(move |_| play())
+            on_click=drill.play
           >{move || t("morse.replay-button")}</Button>
           <span class="ml-auto text-xs text-muted-foreground">
             {move || t("common.correct-label")} <span class="tabular-nums text-foreground">{move || correct.get()}</span>

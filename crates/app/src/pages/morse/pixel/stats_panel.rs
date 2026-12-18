@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{MorseStats, export_all_morse_stats};
+use super::super::{MorseStats, export_all_morse_stats};
 use crate::i18n::{t, tf};
 use crate::ui::Tooltip;
 

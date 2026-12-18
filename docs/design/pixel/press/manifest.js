@@ -1,6 +1,6 @@
 /* 页面清单：186 条产品路由 + 1 张设计总版 + 10 张组件 / 规范入口（对齐 S9 197 条）。
    编号：M 总版、01–186 产品页、K01–K10 组件 / 规范板（K 顺序与 S9 相同）。
-   全部 197 条均为 `custom: true`：按需装载 `press/pages/<file>.js`（K01–K10 共用 spec.js）；
+   全部 197 条均为 `custom: true`：按需装载 `press/pages/<file>.js`（M 设计总版 spec.js；K01–K10 各有一份对应 S9 组件板的独立页面文件）；
    `shell.js` 的六种 layout 只保留给未来新增的 `custom: false` 路由作兜底。 */
 window.PRESS = {
   pages: {},
@@ -193,16 +193,16 @@ window.PRESS = {
     { path: "/print", title: "打印版", group: "工具与实时", signature: "read", file: "print", layout: "record", custom: true, master: false, anchor: "", s9: "" },
     { path: "/backup", title: "数据备份", group: "站点直链", signature: "board", file: "backup", layout: "board", custom: true, master: false, anchor: "", s9: "" },
     { path: "/report", title: "学习报告", group: "备考闭环", signature: "board", file: "report", layout: "board", custom: true, master: false, anchor: "", s9: "" },
-    { path: "/_spec/shell", title: "⌘K 调谐台 · 设置弹层", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "shell", s9: "command" },
-    { path: "/_spec/components", title: "基础组件总览", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "components", s9: "kitall" },
-    { path: "/_spec/forms", title: "基础组件 · 表单输入", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "forms", s9: "kitbase" },
-    { path: "/_spec/layout", title: "表格 · 布局 · 容器", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "layout", s9: "kitlayout" },
-    { path: "/_spec/navigation", title: "侧边导航 · 悬浮入口", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "shell", s9: "navmenu" },
-    { path: "/_spec/pickers", title: "输入补全 · 选择器", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "forms", s9: "kitpick" },
-    { path: "/_spec/display", title: "只读展示 · 数据形态", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "readouts", s9: "kitdisplay" },
-    { path: "/_spec/overlays", title: "弹层 · 反馈 · 图标", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "overlays", s9: "kitsurface" },
-    { path: "/_spec/states", title: "组件与状态矩阵", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "states", s9: "components" },
-    { path: "/_spec/motion", title: "交互流程与动效分镜", group: "全局与组件", signature: "kit", file: "spec", layout: "master", custom: true, master: true, anchor: "motion", s9: "motion" },
+    { path: "/_spec/shell", title: "⌘K 调谐台 · 设置弹层", group: "全局与组件", signature: "kit", file: "command", layout: "master", custom: true, master: true, anchor: "", s9: "command" },
+    { path: "/_spec/components", title: "基础组件总览", group: "全局与组件", signature: "kit", file: "kitall", layout: "master", custom: true, master: true, anchor: "", s9: "kitall" },
+    { path: "/_spec/forms", title: "基础组件 · 表单输入", group: "全局与组件", signature: "kit", file: "kitbase", layout: "master", custom: true, master: true, anchor: "", s9: "kitbase" },
+    { path: "/_spec/layout", title: "表格 · 布局 · 容器", group: "全局与组件", signature: "kit", file: "kitlayout", layout: "master", custom: true, master: true, anchor: "", s9: "kitlayout" },
+    { path: "/_spec/navigation", title: "侧边导航 · 悬浮入口", group: "全局与组件", signature: "kit", file: "navmenu", layout: "master", custom: true, master: true, anchor: "", s9: "navmenu" },
+    { path: "/_spec/pickers", title: "输入补全 · 选择器", group: "全局与组件", signature: "kit", file: "kitpick", layout: "master", custom: true, master: true, anchor: "", s9: "kitpick" },
+    { path: "/_spec/display", title: "只读展示 · 数据形态", group: "全局与组件", signature: "kit", file: "kitdisplay", layout: "master", custom: true, master: true, anchor: "", s9: "kitdisplay" },
+    { path: "/_spec/overlays", title: "弹层 · 反馈 · 图标", group: "全局与组件", signature: "kit", file: "kitsurface", layout: "master", custom: true, master: true, anchor: "", s9: "kitsurface" },
+    { path: "/_spec/states", title: "组件与状态矩阵", group: "全局与组件", signature: "kit", file: "components", layout: "master", custom: true, master: true, anchor: "", s9: "components" },
+    { path: "/_spec/motion", title: "交互流程与动效分镜", group: "全局与组件", signature: "kit", file: "motion", layout: "master", custom: true, master: true, anchor: "", s9: "motion" },
   ],
   register: function (page) { this.pages[page.path] = page; }
 };

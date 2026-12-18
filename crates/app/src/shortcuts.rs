@@ -43,6 +43,19 @@ fn is_typing_target(target: Option<web_sys::EventTarget>) -> bool {
   tag == "input" || tag == "textarea" || el.is_content_editable()
 }
 
+/// 页面级按键（空格、方向键、数字选项）需要避让的目标：可编辑区域，以及自身响应空格 / 方向键
+/// 的按钮、链接、下拉等控件。训练页的局部快捷键统一走这一条判据。
+pub fn blocks_page_keys(target: Option<web_sys::EventTarget>) -> bool {
+  let Some(el) = target.and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok()) else {
+    return false;
+  };
+  el.is_content_editable()
+    || matches!(
+      el.tag_name().as_str(),
+      "INPUT" | "TEXTAREA" | "SELECT" | "BUTTON" | "A"
+    )
+}
+
 /// 是否有模态层正开着。
 ///
 /// `Dialog` 与 `Sheet`（答题卡、移动端抽屉）、现代风的各个弹层都带 `data-modal-root`

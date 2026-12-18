@@ -82,7 +82,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（all_sections_are_populated 断言：查处 8 条 / 其余三组非空；every_article_citation_points_to_a_real_article 校验条号）；本页无加载 / 错误 / 空态；自测整块不出现是未登记，不是题库不足
 

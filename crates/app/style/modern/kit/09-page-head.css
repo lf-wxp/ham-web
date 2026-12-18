@@ -1805,70 +1805,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 }
 
 @layer components {
-  /* ============================================================
-     莫尔斯字符卡（/morse 的 54 格网格）
-     ------------------------------------------------------------
-     每格是一个可点击试听的按钮：字符 + 英文助记 + 点划。像素版是 pxl-window，
-     这里换成「表面底 + 细描边 + 悬停抬升」，字符用展示字体、点划用等宽。
-     ============================================================ */
-  .md-morse-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--md-space-1-5);
-    width: 100%;
-    padding: var(--md-space-3) var(--md-space-1-5);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
-    background-color: var(--md-surface);
-    text-align: center;
-    cursor: pointer;
-    transition:
-      border-color var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-morse-card:hover {
-    border-color: var(--md-border-strong);
-    background-color: var(--md-surface-2);
-  }
-
-  .md-morse-card:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 2px;
-  }
-
-  .md-morse-play {
-    position: absolute;
-    inset-block-start: 4px;
-    inset-inline-end: 4px;
-    line-height: 0;
-    transition: opacity var(--md-dur-fast) var(--md-ease);
-  }
-
-  .md-morse-play svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .md-morse-ch {
-    font-family: var(--md-font-display);
-    font-size: var(--md-text-md);
-    font-weight: 640;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .md-morse-code {
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-sm);
-    letter-spacing: 0.08em;
-    color: var(--md-accent-ink);
-  }
-}
-
-@layer components {
   /* 多行输入：与 `.md-input` 同一套描边 / 圆角 / 字族 / 聚焦环（高度由 rows 决定） */
   .md-textarea {
     width: 100%;
@@ -2231,41 +2167,6 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     font-weight: 640;
     line-height: 1.35;
     letter-spacing: 0;
-  }
-
-  /* 莫尔斯电键：圆形主按钮（按下去有「下沉」反馈，但不用像素硬投影） */
-  .md-morse-key {
-    position: relative;
-    display: grid;
-    place-items: center;
-    border: 1px solid transparent;
-    border-radius: var(--md-r-pill);
-    background-color: var(--md-orange);
-    color: #21120a;
-    font-family: var(--md-font);
-    font-weight: 620;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      transform var(--md-dur-fast) var(--md-ease),
-      box-shadow var(--md-dur-fast) var(--md-ease),
-      background-color var(--md-dur-fast) var(--md-ease);
-    box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--md-orange) 70%, transparent);
-  }
-
-  .md-morse-key:hover {
-    background-color: color-mix(in srgb, var(--md-orange) 88%, var(--md-surface));
-  }
-
-  .md-morse-key:active,
-  .md-morse-key[data-pressed="true"] {
-    transform: scale(0.97);
-    box-shadow: 0 2px 8px -6px color-mix(in srgb, var(--md-orange) 70%, transparent);
-  }
-
-  .md-morse-key:focus-visible {
-    outline: 2px solid var(--md-ring);
-    outline-offset: 3px;
   }
 }
 

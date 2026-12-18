@@ -545,3 +545,1203 @@ html[data-reduce='1'] .pp-s9-embed *::after {
     box-shadow: none !important;
   }
 }
+
+/* ============================================================
+   PIXEL PRESS · 嵌入页像素组件覆盖层（手写）
+   把共享组件从 S9 的细线 / 无投影 / 圆头，统一改成 Pixel Press：
+   2px 墨框、双层框、2/3/4px 硬投影、零圆角、钴蓝选中、像素字体。
+   覆盖面板、按钮、chip、表单、选择器、表格、选项、进度、屏幕、
+   旋钮、滑杆、目录、弹层与 Toast；页面专属图表由 pixel-art.js 像素化。
+   ============================================================ */
+@scope (.pp-s9-embed) {
+
+  /* ---------- 排版 ---------- */
+  :scope .s9-page {
+    color: var(--ink);
+    font-family: var(--font);
+  }
+
+  :scope .s9-page .s9-h,
+  :scope .s9-page .s9-display,
+  :scope .s9-page .s9-panel-title,
+  :scope .s9-page .s9-section-head .s9-h {
+    font-family: var(--font-display) !important;
+    letter-spacing: .01em;
+    color: var(--ink);
+  }
+
+  :scope .s9-page .s9-label,
+  :scope .s9-page .s9-panel-meta,
+  :scope .s9-page .s9-field-label,
+  :scope .s9-page .s9-tbl th,
+  :scope .s9-page .s9-tag,
+  :scope .s9-page .s9-ds-badge,
+  :scope .s9-page .s9-chip,
+  :scope .s9-page .s9-btn,
+  :scope .s9-pk-group {
+    font-family: var(--font-display) !important;
+    letter-spacing: .06em;
+  }
+
+  :scope .s9-page .s9-label { color: var(--ink-2) !important; }
+
+  :scope .s9-page .s9-num,
+  :scope .s9-page .s9-mono,
+  :scope .s9-page .s9-ds-readout,
+  :scope .s9-page .s9-seven-value,
+  :scope .s9-page .s9-stat-value {
+    font-family: var(--font-num) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :scope .s9-page :is(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+  }
+
+  /* ---------- 面板 / 卡片：2px 外框 + 4px 内缩内框 + 硬投影 ---------- */
+  :scope .s9-page .s9-panel {
+    position: relative;
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    border-radius: 0 !important;
+    overflow: hidden;
+  }
+
+  :scope .s9-page .s9-panel--inset {
+    background: color-mix(in srgb, var(--panel) 82%, var(--paper)) !important;
+  }
+
+  :scope .s9-page .s9-panel::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  :scope .s9-page .s9-panel.s9-has-pop,
+  :scope .s9-page .s9-panel.s9-has-pop .s9-panel-body {
+    overflow: visible;
+  }
+
+  :scope .s9-page .s9-panel-head {
+    border-bottom: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+    padding: 10px 14px;
+  }
+
+  :scope .s9-page .s9-panel-title {
+    font-size: 13px;
+    letter-spacing: .02em;
+  }
+
+  :scope .s9-page .s9-panel-meta {
+    font-size: 12px;
+    color: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-card,
+  :scope .s9-page .s9-stat,
+  :scope .s9-page .s9-kpi,
+  :scope .s9-page .s9-ds-tile {
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    border-radius: 0 !important;
+  }
+
+  :scope .s9-page .s9-card { padding: 14px; }
+
+  :scope .s9-page .s9-stat-value { font-weight: 400 !important; }
+
+  /* ---------- 按钮：2px 墨框 + 3px 硬投影；悬停上移 2px、按下沉 2px ---------- */
+  :scope .s9-page .s9-btn {
+    position: relative;
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: 3px 3px 0 var(--shadow) !important;
+    border-radius: 0 !important;
+    font-family: var(--font-display) !important;
+    letter-spacing: .04em;
+    transition: translate .12s steps(2, end), box-shadow .12s steps(2, end),
+      background-color .12s steps(2, end), border-color .12s steps(2, end);
+  }
+
+  :scope .s9-page .s9-btn::before,
+  :scope .s9-page .s9-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  :scope .s9-page .s9-btn:hover:not(:disabled),
+  :scope .s9-page .s9-btn[data-demo='hover']:not(:disabled) {
+    translate: 0 -2px;
+    border-color: var(--ink) !important;
+    box-shadow: 3px 5px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-btn:active:not(:disabled),
+  :scope .s9-page .s9-btn[data-demo='active']:not(:disabled) {
+    translate: 2px 2px;
+    box-shadow: 0 0 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-btn:disabled {
+    opacity: .45;
+    box-shadow: none !important;
+    translate: 0 0;
+  }
+
+  :scope .s9-page .s9-btn--accent,
+  :scope .s9-page .s9-btn--default {
+    background: var(--cobalt) !important;
+    border-color: var(--ink) !important;
+    color: var(--on-cobalt) !important;
+  }
+
+  :scope .s9-page .s9-btn--outline {
+    background: var(--panel) !important;
+    border-color: var(--cobalt) !important;
+    color: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-btn--ghost {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-btn--ghost:hover:not(:disabled) {
+    translate: 0 0;
+    border-color: var(--ink) !important;
+    background: var(--wash) !important;
+    box-shadow: 0 0 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-btn--danger {
+    background: var(--panel) !important;
+    border-color: var(--verm) !important;
+    color: var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-btn--sm { box-shadow: 2px 2px 0 var(--shadow) !important; }
+
+  :scope .s9-page .s9-btn--sm:hover:not(:disabled) {
+    box-shadow: 2px 4px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-btn--loading::before {
+    display: inline-block !important;
+    content: '' !important;
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    background: transparent;
+    animation: pp-blink .48s steps(2, end) infinite;
+  }
+
+  /* ---------- Chip：2px 墨框；选中钴蓝实底 + 深色内底边 ---------- */
+  :scope .s9-page .s9-chip {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+    transition: background-color .12s steps(2, end), border-color .12s steps(2, end),
+      color .12s steps(2, end), translate .12s steps(2, end);
+  }
+
+  :scope .s9-page .s9-chip:hover:not(:disabled) {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-chip:active:not(:disabled) { translate: 0 2px; }
+
+  :scope .s9-page .s9-chip[data-on='1'],
+  :scope .s9-page .s9-chip[aria-pressed='true'],
+  :scope .s9-page .s9-chip[aria-checked='true'],
+  :scope .s9-page .s9-chip[aria-selected='true'] {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+    color: var(--on-cobalt) !important;
+    box-shadow: inset 0 -3px 0 rgb(0 0 0 / .22) !important;
+  }
+
+  :scope .s9-page .s9-chip[data-on='1']:hover:not(:disabled),
+  :scope .s9-page .s9-chip[aria-pressed='true']:hover:not(:disabled),
+  :scope .s9-page .s9-chip[aria-checked='true']:hover:not(:disabled),
+  :scope .s9-page .s9-chip[aria-selected='true']:hover:not(:disabled) {
+    background: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-chip:disabled { opacity: .45; }
+
+  :scope .s9-page .s9-chip-dot {
+    width: 7px !important;
+    height: 7px !important;
+    border: 1px solid currentColor !important;
+    border-radius: 0 !important;
+    background: currentColor !important;
+  }
+
+  :scope .s9-page .s9-chip-count {
+    border: 1px solid var(--rule) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-num) !important;
+  }
+
+  :scope .s9-page .s9-chip[data-on='1'] .s9-chip-count,
+  :scope .s9-page .s9-chip[aria-pressed='true'] .s9-chip-count {
+    border-color: transparent !important;
+    background: color-mix(in srgb, var(--on-cobalt) 18%, transparent) !important;
+    color: var(--on-cobalt) !important;
+  }
+
+  /* ---------- 表单：输入 / 文本域 / 选择器 ---------- */
+  :scope .s9-page .s9-input,
+  :scope .s9-page .s9-textarea,
+  :scope .s9-page .s9-pk-pop:not(.s9-frame-more) {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+    font-family: var(--font);
+  }
+
+  :scope .s9-page .s9-input:hover:not(:disabled):not(:focus),
+  :scope .s9-page .s9-textarea:hover:not(:disabled):not(:focus),
+  :scope .s9-page .s9-pk-pop:not(.s9-frame-more):hover:not([data-disabled='1']):not([aria-invalid='true']):not(:focus-within) {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-input:focus,
+  :scope .s9-page .s9-textarea:focus,
+  :scope .s9-page .s9-pk-pop:not(.s9-frame-more):focus-within {
+    border-color: var(--cobalt) !important;
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+    background: var(--panel) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-input[aria-invalid='true'],
+  :scope .s9-page .s9-textarea[aria-invalid='true'],
+  :scope .s9-page .s9-pk-pop--select[aria-invalid='true'] {
+    border-color: var(--verm) !important;
+    background: color-mix(in srgb, var(--verm) 6%, var(--panel)) !important;
+  }
+
+  :scope .s9-page .s9-input:disabled,
+  :scope .s9-page .s9-textarea:disabled,
+  :scope .s9-page .s9-pk-pop[data-disabled='1'] {
+    opacity: .5;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-input-addon {
+    border: 2px solid var(--ink) !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+    color: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-input-group:focus-within {
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-pk-trigger {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--ink) !important;
+    font-family: var(--font);
+  }
+
+  :scope .s9-page .s9-pk-trigger:hover { background: transparent !important; }
+
+  :scope .s9-page .s9-pk-pop--select .s9-pk-trigger { height: 36px !important; }
+
+  :scope .s9-page .s9-pk-pop[data-open='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-pk-pop[data-open='1'] .s9-pk-trigger-icon { color: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-pk-panel {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    box-shadow: 3px 3px 0 var(--shadow) !important;
+    padding: 4px;
+  }
+
+  :scope .s9-page .s9-pk-opt {
+    border-radius: 0 !important;
+    color: var(--ink) !important;
+    font-family: var(--font);
+  }
+
+  :scope .s9-page .s9-pk-opt:hover:not(:disabled) {
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-pk-opt[data-checked='1'] {
+    background: var(--wash) !important;
+    color: var(--cobalt) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt);
+  }
+
+  :scope .s9-page .s9-pk-opt[data-active='1'] {
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: -2px !important;
+  }
+
+  :scope .s9-page .s9-pk-group {
+    color: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-pk-cal-bar {
+    border-bottom: 2px solid var(--ink) !important;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+
+  :scope .s9-page .s9-pk-cell,
+  :scope .s9-page .s9-pk-clock-item,
+  :scope .s9-page .s9-pk-year-cell {
+    border: 1px solid var(--rule) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-pk-cell:hover,
+  :scope .s9-page .s9-pk-clock-item:hover,
+  :scope .s9-page .s9-pk-year-cell:hover {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-pk-cell[data-on='1'],
+  :scope .s9-page .s9-pk-clock-item[data-on='1'],
+  :scope .s9-page .s9-pk-year-cell[data-on='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+    color: var(--on-cobalt) !important;
+  }
+
+  :scope .s9-page .s9-drop {
+    border: 2px dashed var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-drop:hover,
+  :scope .s9-page .s9-drop[data-state='over'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-drop-mark {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    color: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-file-row {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-file-bar {
+    height: 6px !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+    border: 1px solid var(--ink);
+  }
+
+  /* ---------- 勾选 / 单选 / 开关 ---------- */
+  :scope .s9-page .s9-choice {
+    color: var(--ink);
+    font-family: var(--font);
+  }
+
+  :scope .s9-page .s9-choice:hover:not([data-disabled='1']) { color: var(--ink); }
+
+  :scope .s9-page .s9-choice-box {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-choice:hover:not([data-disabled='1']) .s9-choice-box {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-choice[data-kind='radio'] .s9-choice-box { border-radius: 0 !important; }
+
+  :scope .s9-page .s9-choice[data-state='on'] .s9-choice-box,
+  :scope .s9-page .s9-choice[data-state='mixed'] .s9-choice-box,
+  :scope .s9-page .s9-choice[aria-checked='true'] .s9-choice-box {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-choice-box::after {
+    border-color: var(--on-cobalt) !important;
+  }
+
+  :scope .s9-page .s9-choice[data-kind='radio'] .s9-choice-box::after {
+    border: 0 !important;
+    background: var(--on-cobalt) !important;
+  }
+
+  :scope .s9-page .s9-choice[aria-invalid='true'] .s9-choice-box,
+  :scope .s9-page .s9-choice[data-state='error'] .s9-choice-box {
+    border-color: var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-switch {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-switch:hover:not([data-disabled='1']) { border-color: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-switch-thumb {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-switch-thumb > i {
+    width: 2px !important;
+    background: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-switch[data-on='1'],
+  :scope .s9-page .s9-switch[aria-checked='true'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-switch[data-on='1'] .s9-switch-thumb,
+  :scope .s9-page .s9-switch[aria-checked='true'] .s9-switch-thumb {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-switch[data-on='1'] .s9-switch-thumb > i {
+    background: var(--on-cobalt) !important;
+  }
+
+  /* ---------- 标签 / 徽章 ---------- */
+  :scope .s9-page .s9-tag {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-tag--accent { border-color: var(--verm) !important; color: var(--verm) !important; }
+  :scope .s9-page .s9-tag--blue { border-color: var(--cobalt) !important; color: var(--cobalt) !important; }
+  :scope .s9-page .s9-tag--green { border-color: var(--mint) !important; color: var(--mint) !important; }
+  :scope .s9-page .s9-tag--red { border-color: var(--verm) !important; color: var(--verm) !important; }
+  :scope .s9-page .s9-tag--gold { border-color: var(--amber) !important; color: var(--amber) !important; }
+
+  :scope .s9-page .s9-ds-badge {
+    height: 22px;
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-ds-badge[data-tone='accent'] { border-color: var(--verm) !important; color: var(--verm) !important; }
+  :scope .s9-page .s9-ds-badge[data-tone='green'] { border-color: var(--mint) !important; color: var(--mint) !important; }
+
+  /* ---------- 表格 ---------- */
+  :scope .s9-page .s9-tbl {
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-tbl th {
+    border-bottom: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+    color: var(--ink-2) !important;
+    font-family: var(--font-display) !important;
+  }
+
+  :scope .s9-page .s9-tbl td {
+    border-bottom: 1px solid var(--rule) !important;
+  }
+
+  :scope .s9-page .s9-tbl tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--paper) 42%, transparent);
+  }
+
+  :scope .s9-page .s9-tbl tbody tr[data-row]:hover {
+    background: var(--wash) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt);
+  }
+
+  :scope .s9-page .s9-tbl tbody tr[data-selected='1'] {
+    background: var(--wash) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-tbl th[data-sort] { cursor: pointer; }
+
+  :scope .s9-page .s9-tbl th[data-sort]:hover {
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-pager-btn {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-pager-btn:hover:not(:disabled):not([data-on='1']) {
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-pager-btn[data-on='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+    color: var(--on-cobalt) !important;
+  }
+
+  /* ---------- 题目选项：2px 墨框；选中钴蓝左轨；对/错保留薄荷/朱红 ---------- */
+  :scope .s9-page .s9-option,
+  :scope .s9-page .s9-qcard-opt {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+    transition: background-color .12s steps(2, end), border-color .12s steps(2, end),
+      translate .12s steps(2, end);
+  }
+
+  :scope .s9-page .s9-option:hover:not(:disabled),
+  :scope .s9-page .s9-qcard-opt:hover {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-option:active:not(:disabled) { translate: 0 2px; }
+
+  :scope .s9-page .s9-option[data-state='on'],
+  :scope .s9-page .s9-option[aria-pressed='true'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    box-shadow: inset 4px 0 0 var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-option[data-state='right'],
+  :scope .s9-page .s9-qcard-opt[data-right='1'] {
+    border-color: var(--mint) !important;
+    background: color-mix(in srgb, var(--mint) 10%, var(--panel)) !important;
+    box-shadow: inset 4px 0 0 var(--mint) !important;
+  }
+
+  :scope .s9-page .s9-option[data-state='wrong'],
+  :scope .s9-page .s9-qcard-opt[data-chosen='1'] {
+    border-color: var(--verm) !important;
+    background: color-mix(in srgb, var(--verm) 8%, var(--panel)) !important;
+    box-shadow: inset 4px 0 0 var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-qcard-opt[data-chosen='1'][data-right='1'] {
+    border-color: var(--mint) !important;
+    background: color-mix(in srgb, var(--mint) 10%, var(--panel)) !important;
+    box-shadow: inset 4px 0 0 var(--mint) !important;
+  }
+
+  :scope .s9-page .s9-option-key {
+    font-family: var(--font-display) !important;
+    color: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-option[data-state='wrong'] .s9-option-key,
+  :scope .s9-page .s9-qcard-opt[data-chosen='1'] .s9-mono {
+    color: var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-qcard-opt[data-right='1'] .s9-mono { color: var(--mint) !important; }
+
+  :scope .s9-page .s9-answer-cell {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-answer-cell:hover { background: var(--wash) !important; }
+
+  :scope .s9-page .s9-answer-cell[data-state='done'] {
+    border-color: var(--ink) !important;
+    background: color-mix(in srgb, var(--cobalt) 16%, var(--panel)) !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-answer-cell[data-state='now'],
+  :scope .s9-page .s9-answer-cell[data-state='current'] {
+    border-color: var(--cobalt) !important;
+    background: var(--cobalt) !important;
+    color: var(--on-cobalt) !important;
+    box-shadow: none !important;
+  }
+
+  /* ---------- 目录 / 侧栏 ---------- */
+  :scope .s9-page .s9-dir {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-dir-head {
+    border-bottom: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-dir-search {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-dir-search:focus {
+    border-color: var(--cobalt) !important;
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+  }
+
+  :scope .s9-page .s9-dir-item,
+  :scope .s9-page .s9-dir-sub-item {
+    border-radius: 0 !important;
+  }
+
+  :scope .s9-page .s9-dir-item:hover,
+  :scope .s9-page .s9-dir-sub-item:hover {
+    transform: none !important;
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt);
+  }
+
+  :scope .s9-page .s9-dir-item[data-on='1'],
+  :scope .s9-page .s9-dir-sub-item[data-on='1'] {
+    background: var(--wash) !important;
+    color: var(--cobalt) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-dir-state {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  /* ---------- 屏幕 / 读数 / 图表容器：2px 墨框 + 半调点阵 ---------- */
+  :scope .s9-page .s9-screen,
+  :scope .s9-page .s9-display-panel,
+  :scope .s9-page .s9-seven,
+  :scope .s9-page .s9-heat,
+  :scope .s9-page .s9-meter,
+  :scope .s9-page .s9-scope,
+  :scope .s9-page .s9-spectrum,
+  :scope .s9-page .s9-waterfall,
+  :scope .s9-page .s9-weekly-plot,
+  :scope .s9-page .s9-bars,
+  :scope .s9-page .s9-tool-chart,
+  :scope .s9-page .s9-wb-chart {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background-color: var(--display-bg) !important;
+    background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px) !important;
+    background-size: 4px 4px !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    color: var(--display-fg) !important;
+  }
+
+  :scope .s9-page .s9-meter { padding: 8px; }
+  :scope .s9-page .s9-seven { padding: 6px 10px; }
+  :scope .s9-page .s9-seven-value { color: var(--display-fg) !important; text-shadow: none !important; }
+
+  :scope .s9-page .s9-heat-cell {
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-progress {
+    display: grid;
+    gap: 2px !important;
+    padding: 3px !important;
+    border: 2px solid var(--ink) !important;
+    background-color: var(--display-bg) !important;
+    background-image: radial-gradient(var(--screen-rule) 1px, transparent 1px) !important;
+    background-size: 4px 4px !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-progress-cell {
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-progress-cell[data-state='done'] {
+    background: var(--cobalt) !important;
+    border-color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-progress-cell[data-state='now'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    box-shadow: none !important;
+  }
+
+  /* ---------- 旋钮 / 滑杆：去掉 S9 的径向渐变与六边形游标 ---------- */
+  :scope .s9-page .s9-knob {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    background-image: none !important;
+    box-shadow: 3px 3px 0 var(--shadow) !important;
+    cursor: grab;
+  }
+
+  :scope .s9-page .s9-knob:active { cursor: grabbing; }
+
+  :scope .s9-page .s9-knob-ticks i {
+    width: 2px !important;
+    height: 8px !important;
+    background: var(--ink-2) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-knob-ticks i:nth-child(5n+1) {
+    height: 11px !important;
+    background: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-knob-ticks i[data-on='1'] {
+    background: var(--cobalt) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-knob-pointer:before {
+    width: 4px !important;
+    height: 16px !important;
+    background: var(--cobalt) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-knob-core {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-knob-core span {
+    font-family: var(--font-display) !important;
+    color: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-slider-rail {
+    height: 2px !important;
+    background: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-slider-fill {
+    top: 22px !important;
+    height: 4px !important;
+    background: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-slider-thumb {
+    width: 14px !important;
+    height: 18px !important;
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    clip-path: none !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-slider-bubble {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    font-family: var(--font-num) !important;
+  }
+
+  :scope .s9-page .s9-slider-ticks { font-family: var(--font-num) !important; }
+
+  :scope .s9-page .s9-led {
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* ---------- 弹层 / 反馈 ---------- */
+  :scope .s9-sf-dialog,
+  :scope .s9-dlg,
+  :scope .s9-modal,
+  :scope .s9-sf-toast,
+  :scope .s9-toast,
+  :scope .s9-sf-tip,
+  :scope .s9-tip-bubble,
+  :scope .s9-sf-bubble {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: 3px 3px 0 var(--shadow) !important;
+    font-family: var(--font);
+  }
+
+  :scope .s9-sf-dialog-head,
+  :scope .s9-dlg-head {
+    border-bottom: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-sf-dialog[data-tone='danger'] .s9-sf-dialog-head {
+    border-bottom-color: var(--verm) !important;
+  }
+
+  :scope .s9-sf-toast[data-kind='success'] { border-left: 4px solid var(--mint) !important; }
+  :scope .s9-sf-toast[data-kind='error'] { border-left: 4px solid var(--verm) !important; }
+  :scope .s9-sf-toast[data-kind='info'] { border-left: 4px solid var(--cobalt) !important; }
+
+  :scope .s9-ds-error {
+    border: 2px solid var(--verm) !important;
+    border-radius: 0 !important;
+    background: color-mix(in srgb, var(--verm) 8%, var(--panel)) !important;
+    color: var(--verm) !important;
+  }
+
+  :scope .s9-ds-readout {
+    border-left: 4px solid var(--cobalt) !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-ds-qrow {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-ds-qrow[data-chosen='1'] { box-shadow: inset 4px 0 0 var(--verm) !important; }
+
+  /* ---------- 页面内常见按钮族（无 s9-btn 类名的统一外观） ---------- */
+  :scope .s9-page .s9-daily-vcell,
+  :scope .s9-page .s9-gear-model,
+  :scope .s9-page .s9-gear-preset,
+  :scope .s9-page .s9-gear-related-chip,
+  :scope .s9-page .s9-tb-catbtn,
+  :scope .s9-page .s9-tb-maptoggle,
+  :scope .s9-page .s9-us-principle,
+  :scope .s9-page .s9-us-token,
+  :scope .s9-page .s9-us-icon-cell,
+  :scope .s9-page .s9-sm-topo-btn,
+  :scope .s9-page .s9-gear-cat {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    transition: background-color .12s steps(2, end), border-color .12s steps(2, end),
+      translate .12s steps(2, end), box-shadow .12s steps(2, end);
+  }
+
+  :scope .s9-page .s9-daily-vcell:hover:not(:disabled),
+  :scope .s9-page .s9-gear-model:hover:not(:disabled),
+  :scope .s9-page .s9-gear-preset:hover:not(:disabled),
+  :scope .s9-page .s9-gear-related-chip:hover:not(:disabled),
+  :scope .s9-page .s9-tb-catbtn:hover:not(:disabled),
+  :scope .s9-page .s9-tb-maptoggle:hover:not(:disabled),
+  :scope .s9-page .s9-us-principle:hover:not(:disabled),
+  :scope .s9-page .s9-us-token:hover:not(:disabled),
+  :scope .s9-page .s9-us-icon-cell:hover:not(:disabled),
+  :scope .s9-page .s9-sm-topo-btn:hover:not(:disabled),
+  :scope .s9-page .s9-gear-cat:hover:not(:disabled),
+  :scope .s9-page .s9-gear-link:hover,
+  :scope .s9-page .s9-heat-cell[data-act]:hover:not(:disabled) {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-daily-vcell:active:not(:disabled),
+  :scope .s9-page .s9-gear-model:active:not(:disabled),
+  :scope .s9-page .s9-gear-preset:active:not(:disabled),
+  :scope .s9-page .s9-gear-related-chip:active:not(:disabled),
+  :scope .s9-page .s9-tb-catbtn:active:not(:disabled),
+  :scope .s9-page .s9-tb-maptoggle:active:not(:disabled),
+  :scope .s9-page .s9-us-principle:active:not(:disabled),
+  :scope .s9-page .s9-us-token:active:not(:disabled),
+  :scope .s9-page .s9-us-icon-cell:active:not(:disabled),
+  :scope .s9-page .s9-sm-topo-btn:active:not(:disabled),
+  :scope .s9-page .s9-gear-cat:active:not(:disabled) {
+    translate: 0 2px;
+  }
+
+  :scope .s9-page .s9-gear-model[data-selected='1'],
+  :scope .s9-page .s9-gear-preset[data-on='1'],
+  :scope .s9-page .s9-us-principle[data-on='1'],
+  :scope .s9-page .s9-us-token[data-on='1'],
+  :scope .s9-page .s9-us-icon-cell[data-on='1'],
+  :scope .s9-page .s9-sm-topo-btn[data-on='1'],
+  :scope .s9-page .s9-gear-cat[data-on='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    box-shadow: inset 4px 0 0 var(--cobalt) !important;
+  }
+
+  /* ---------- 原生 range / 搜索框 / 页面专属开关 ---------- */
+  :scope .s9-page input[type='range'] {
+    accent-color: var(--cobalt);
+    cursor: pointer;
+  }
+
+  :scope .s9-page input[type='range']::-webkit-slider-runnable-track {
+    height: 8px !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    box-sizing: border-box;
+    width: 14px !important;
+    height: 20px !important;
+    margin-top: -8px !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--cobalt) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page input[type='range']::-moz-range-track {
+    height: 8px !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 14px !important;
+    height: 20px !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--cobalt) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page input[type='range']:focus-visible {
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+  }
+
+  :scope .s9-page .s9-sm-range::-webkit-slider-runnable-track {
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-gloss-search {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+  }
+
+  :scope .s9-page .s9-gloss-search:focus-within {
+    border-color: var(--cobalt) !important;
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+  }
+
+  :scope .s9-page .s9-gloss-search-input { color: var(--ink) !important; }
+
+  :scope .s9-page .s9-gloss-clear {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-gloss-clear:hover { background: var(--wash) !important; }
+
+  :scope .s9-page .s9-morse-switch { color: var(--ink-2) !important; }
+
+  :scope .s9-page .s9-morse-switch > i {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--paper) !important;
+  }
+
+  :scope .s9-page .s9-morse-switch > i:after {
+    top: 2px !important;
+    left: 2px !important;
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 0 !important;
+    background: var(--ink-2) !important;
+  }
+
+  :scope .s9-page .s9-morse-switch[data-on='1'] > i {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-morse-switch[data-on='1'] > i:after { background: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-morse-char {
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-num) !important;
+  }
+
+  :scope .s9-page .s9-morse-char[data-state='new'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    color: var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-morse-char[data-state='warn'] {
+    border-color: var(--verm) !important;
+    background: color-mix(in srgb, var(--verm) 8%, var(--panel)) !important;
+    color: var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-tb-item {
+    border: 2px solid transparent !important;
+    border-radius: 0 !important;
+    color: var(--ink) !important;
+  }
+
+  :scope .s9-page .s9-tb-item:hover {
+    border-color: var(--ink) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-tb-item[data-on='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    box-shadow: inset 4px 0 0 var(--cobalt) !important;
+  }
+
+  :scope .s9-page .s9-tb-deckwrap { border-right: 2px solid var(--ink) !important; }
+
+  /* ---------- 其余原生文本输入与页面专属按钮族 ---------- */
+  :scope .s9-page input[type='text'],
+  :scope .s9-page input[type='search'],
+  :scope .s9-page input[type='number'],
+  :scope .s9-page input[type='date'],
+  :scope .s9-page input:not([type]) {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+    font-family: var(--font);
+  }
+
+  :scope .s9-page input[type='text']:focus-visible,
+  :scope .s9-page input[type='search']:focus-visible,
+  :scope .s9-page input[type='number']:focus-visible,
+  :scope .s9-page input[type='date']:focus-visible,
+  :scope .s9-page input:not([type]):focus-visible {
+    border-color: var(--cobalt) !important;
+    outline: 2px dashed var(--cobalt) !important;
+    outline-offset: 3px !important;
+  }
+
+  :scope .s9-page .s9-morse-drill-opt,
+  :scope .s9-page .s9-morse-choice-key,
+  :scope .s9-page .s9-tb-sib {
+    border: 2px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+    transition: background-color .12s steps(2, end), border-color .12s steps(2, end),
+      translate .12s steps(2, end);
+  }
+
+  :scope .s9-page .s9-morse-drill-opt:hover:not(:disabled),
+  :scope .s9-page .s9-morse-choice-key:hover:not(:disabled),
+  :scope .s9-page .s9-tb-sib:hover:not(:disabled) {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+  }
+
+  :scope .s9-page .s9-morse-drill-opt:active:not(:disabled),
+  :scope .s9-page .s9-morse-choice-key:active:not(:disabled),
+  :scope .s9-page .s9-tb-sib:active:not(:disabled) {
+    translate: 0 2px;
+  }
+
+  :scope .s9-page .s9-morse-drill-opt[data-state='right'],
+  :scope .s9-page .s9-morse-choice-key[data-state='right'] {
+    border-color: var(--mint) !important;
+    background: color-mix(in srgb, var(--mint) 10%, var(--panel)) !important;
+    box-shadow: inset 4px 0 0 var(--mint) !important;
+  }
+
+  :scope .s9-page .s9-morse-drill-opt[data-state='wrong'],
+  :scope .s9-page .s9-morse-choice-key[data-state='wrong'] {
+    border-color: var(--verm) !important;
+    background: color-mix(in srgb, var(--verm) 8%, var(--panel)) !important;
+    box-shadow: inset 4px 0 0 var(--verm) !important;
+  }
+
+  :scope .s9-page .s9-morse-drill-opt[data-state='muted'] { opacity: .55 !important; }
+
+  :scope .s9-page .s9-morse-drill-opt:disabled,
+  :scope .s9-page .s9-morse-choice-key:disabled { cursor: default; }
+
+  :scope .s9-page .s9-tb-cell {
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-tb-cell:hover { background: var(--wash) !important; }
+
+  :scope .s9-page .s9-tb-cell[data-on='1'] {
+    border-color: var(--cobalt) !important;
+    background: var(--wash) !important;
+    box-shadow: inset 3px 0 0 var(--cobalt) !important;
+  }
+}

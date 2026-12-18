@@ -45,7 +45,7 @@ const surfaces = [
     name: "悬停气泡",
     url: "/morse",
     ready: ".md-tip-popup, .pxl-tip-popup",
-    prep: (p) => p.locator(".md-morse-card, .pxl-window").first().hover(),
+    prep: (p) => p.locator(".md-morse-char, .pxl-window").first().hover(),
   },
   {
     name: "快捷键帮助",

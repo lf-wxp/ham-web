@@ -736,13 +736,17 @@ test.describe("触屏触控目标", () => {
         localStorage.setItem("theme", "light");
       }, style);
       const sel = style === "modern"
-        ? { check: "button.md-check", row: ".md-check-row", tab: ".md-tab" }
+        ? { check: "button.md-check", row: ".md-check-row", tab: ".md-morse-channel" }
         : { check: "button.pxl-check", row: "label.cursor-pointer", tab: ".pxl-tab" };
       const bad: string[] = [];
 
       const measure = async (route: string, what: Record<string, string>) => {
         await page.goto(route);
         await expect(page.locator("main")).toBeVisible();
+        if (route === "/morse") {
+          await expect(page.locator(what.页签)).toHaveCount(4);
+          await expect(page.locator(what.滑杆).first()).toBeVisible();
+        }
         await settleFrames(page);
         const r = await page.evaluate((w) => {
           const out: string[] = [];

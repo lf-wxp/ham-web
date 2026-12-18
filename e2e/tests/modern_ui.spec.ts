@@ -477,8 +477,8 @@ test("共享组件：统计卡与页签在现代风下是专属实现（不是�
   await expect(page.locator(".md-stat .md-stat-value").first()).toBeVisible();
   expect(await page.locator("main .pxl-window").count()).toBe(0);
 
-  // 页签：/morse 的训练视图切换
-  await page.goto("/morse");
+  // 页签：/confusables 的模式切换（/morse 已改为四路信道列，不再用通用 Tabs）
+  await page.goto("/confusables");
   await expect(page.locator(".md-tablist").first()).toBeVisible();
   await expect(page.locator('.md-tab[data-state="active"]').first()).toBeVisible();
 });

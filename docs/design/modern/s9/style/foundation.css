@@ -207,7 +207,13 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.s9-tbl th[data-sort] { cursor: pointer; }
+.s9-tbl th[data-sort] {
+  cursor: pointer;
+  transition: var(--tr-base);
+}
+.s9-tbl th[data-sort]:hover { color: var(--fg); background: var(--surface-3); }
+.s9-tbl th[data-sort]:active { filter: brightness(.94); }
+.s9-tbl th[data-sort]:focus-visible { outline: 2px dashed var(--blue); outline-offset: -2px; }
 .s9-tbl th[data-sort='asc']:after,
 .s9-tbl th[data-sort='desc']:after {
   content: '';

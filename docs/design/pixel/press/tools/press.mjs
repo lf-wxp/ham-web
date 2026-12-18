@@ -238,7 +238,7 @@ const buildEmbedCss = () => {
   const manifest = loadManifest();
   const pageFiles = [...new Set(
     manifest
-      .filter((page) => page.file !== 'home' && page.file !== 'spec')
+      .filter((page) => !page.master && page.file !== 'home')
       .map((page) => page.file),
   )].sort();
   const tokensByFile = new Map(pageFiles.map((file) => [file, pageTokens(pageHtml(file))]));

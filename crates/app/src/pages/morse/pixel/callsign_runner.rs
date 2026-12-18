@@ -1,215 +1,62 @@
-use std::time::Duration;
-
-use ham_web_core::cw_runner::{Exchange, MAX_WPM, MIN_WPM, RunnerStats, adapt_wpm, check};
+use ham_web_core::cw_runner::{MAX_WPM, MIN_WPM, RunnerStats, SESSION_QSOS};
 use ham_web_core::koch::farnsworth;
-use leptos::html;
 use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
-use crate::morse_audio::{play_morse_timed_with, play_pileup};
+use crate::morse_audio::{play_morse_timed_with, play_pileup, playing_signal, stop_morse};
 use crate::morse_settings::use_morse_settings;
 use crate::ui::{
   Button, ButtonKind, Checkbox, ControlSize, Field, Input, Slider, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, Tooltip, card_title_class,
 };
-use crate::util::{random, storage, unique_id};
+use crate::util::unique_id;
 
-use super::{encode_words, pill_class};
-
-use super::PillButton;
-use super::callsign_session::{KEY, Logged, SESSION_QSOS, Session, save};
+use super::super::callsign_session::{Runner, focus};
+use super::super::pill_class;
+use super::super::{load_runner, percent, save_runner};
+use super::pill_button::PillButton;
 use crate::i18n::{t, tf, tp};
 
 /// 竞赛模拟抄收：对方发 `呼号 5NN 序号`，抄下呼号与序号后提交，每轮 10 个通联计分。
 #[component]
 pub(super) fn CallsignRunner() -> impl IntoView {
   let settings = use_morse_settings();
-  let stats = RwSignal::new(storage::get_json::<RunnerStats>(KEY).unwrap_or_default());
-  let session = RwSignal::new(None::<Session>);
-  let call = RwSignal::new(String::new());
-  let serial = RwSignal::new(String::new());
-  let wpm_delta = RwSignal::new(0i32);
-  let revealed = RwSignal::new(None::<Exchange>);
-  let call_ref = NodeRef::<html::Input>::new();
-  let serial_ref = NodeRef::<html::Input>::new();
-
-  // 等输入框随状态解除 disabled 后再聚焦
-  let focus = |r: NodeRef<html::Input>| {
-    request_animation_frame(move || {
-      if let Some(el) = r.get_untracked() {
-        let _ = el.focus();
-      }
-    });
-  };
-  let playing = RwSignal::new(false);
-  let play_gen = RwSignal::new(0u32);
-  let play = move || {
-    let Some((decoy, target)) = session.with_untracked(|s| {
-      s.as_ref().map(|s| {
-        let cut = stats.with_untracked(|st| st.cut_numbers);
-        (
-          s.decoy.as_ref().map(|d| encode_words(&d.text(cut))),
-          encode_words(&s.current.text(cut)),
-        )
-      })
-    }) else {
-      return;
-    };
-    let seq = play_gen.get_untracked().wrapping_add(1);
-    play_gen.set(seq);
-    let wpm = f64::from(stats.with_untracked(|s| s.wpm));
-    let timing = farnsworth(wpm, wpm);
-    let dur = match decoy {
-      Some(d) => play_pileup(&d, &target, timing, settings.tone_hz(), settings.volume()),
-      None => play_morse_timed_with(&target, timing, settings.tone_hz(), settings.volume()),
-    };
-    playing.set(true);
-    // 组件在播放途中被卸载时信号已释放，`set` 会 panic（见 `presence.rs` 的同类注释）。
-    set_timeout(
-      move || {
-        if play_gen.try_get_untracked() == Some(seq) {
-          let _ = playing.try_set(false);
-        }
-      },
-      Duration::from_secs_f64(dur.max(0.12)),
-    );
-  };
-  let start = move || {
-    let pileup = stats.with_untracked(|st| st.pileup);
-    session.set(Some(Session {
-      current: Exchange::random(0, &mut random),
-      decoy: pileup.then(|| Exchange::random(0, &mut random)),
-      replays: 0,
-      skipped: 0,
-      log: Vec::new(),
-    }));
-    revealed.set(None);
-    call.set(String::new());
-    serial.set(String::new());
-    focus(call_ref);
-    play();
-  };
-  let replay = move || {
-    session.update(|s| {
-      if let Some(s) = s {
-        s.replays += 1;
-      }
-    });
-    focus(call_ref);
-    play();
-  };
-  // 跳过当前通联（不计分）。
-  let skip = move || {
-    let pileup = stats.with_untracked(|st| st.pileup);
-    let mut advanced = false;
-    session.update(|s| {
-      if let Some(s) = s
-        && !s.finished()
-      {
-        s.skipped += 1;
-        s.current = Exchange::random(s.attempted(), &mut random);
-        s.decoy = pileup.then(|| Exchange::random(0, &mut random));
-        s.replays = 0;
-        advanced = true;
-      }
-    });
-    revealed.set(None);
-    call.set(String::new());
-    serial.set(String::new());
-    if advanced {
-      focus(call_ref);
-      play();
+  let stats = RwSignal::new(load_runner());
+  // 像素风没有播放台票据。每次起播都会写 true，须同步计数才能在播放函数返回时
+  // 认领本次序号；自然播完写 false 不换号，仍允许记录后自动播放下一题。
+  let audio_seq = RwSignal::new(0u32);
+  let audio = playing_signal();
+  ImmediateEffect::new_scoped(move || {
+    if audio.get() {
+      audio_seq.update(|seq| *seq = seq.wrapping_add(1).max(1));
     }
-  };
-  // 看答案：显示当前台呼号并跳到下一个（不计分）。
-  let reveal = move || {
-    let ans = session.with_untracked(|s| s.as_ref().map(|s| s.current.clone()));
-    let pileup = stats.with_untracked(|st| st.pileup);
-    let mut advanced = false;
-    session.update(|s| {
-      if let Some(s) = s
-        && !s.finished()
-      {
-        s.skipped += 1;
-        s.current = Exchange::random(s.attempted(), &mut random);
-        s.decoy = pileup.then(|| Exchange::random(0, &mut random));
-        s.replays = 0;
-        advanced = true;
-      }
-    });
-    revealed.set(ans);
-    call.set(String::new());
-    serial.set(String::new());
-    if advanced {
-      focus(call_ref);
-      play();
-    }
-  };
-  // 立即结束本轮（剩余通联记为跳过）。
-  let finish = move || {
-    let mut score = None;
-    session.update(|s| {
-      if let Some(s) = s {
-        if !s.finished() {
-          s.skipped = SESSION_QSOS - s.log.len() as u32;
-        }
-        score = Some(s.score());
-      }
-    });
-    if let Some(score) = score {
-      stats.update(|st| st.finish_session(score));
-    }
-    save(&stats.get_untracked());
-    call.set(String::new());
-    serial.set(String::new());
-  };
-  let submit = move || {
-    if call.with_untracked(|c| c.trim().is_empty()) {
-      focus(call_ref);
-      return;
-    }
-    let Some(mut s) = session.get_untracked().filter(|s| !s.finished()) else {
-      return;
-    };
-    let before = stats.with_untracked(|st| st.wpm);
-    let wpm = before;
-    let result = check(&s.current, &call.get_untracked(), &serial.get_untracked());
-    stats.update(|st| {
-      st.record(&result, wpm);
-      if st.adaptive {
-        st.wpm = adapt_wpm(st.wpm, &result, s.replays);
-      }
-    });
-    let after = stats.with_untracked(|st| st.wpm);
-    wpm_delta.set(i64::from(after) as i32 - i64::from(before) as i32);
-    s.log.push(Logged {
-      ex: s.current.clone(),
-      result,
-      call: call.get_untracked().trim().to_ascii_uppercase(),
-      serial: serial.get_untracked().trim().to_ascii_uppercase(),
-      wpm,
-      replays: s.replays,
-    });
-    let done = s.finished();
-    if done {
-      let score = s.score();
-      stats.update(|st| st.finish_session(score));
-    } else {
-      let pileup = stats.with_untracked(|st| st.pileup);
-      s.current = Exchange::random(s.attempted(), &mut random);
-      s.decoy = pileup.then(|| Exchange::random(0, &mut random));
-      s.replays = 0;
-    }
-    save(&stats.get_untracked());
-    session.set(Some(s));
-    revealed.set(None);
-    call.set(String::new());
-    serial.set(String::new());
-    if !done {
-      focus(call_ref);
-      set_timeout(play, Duration::from_millis(500));
-    }
-  };
+  });
+  let runner = Runner::new(
+    stats,
+    audio_seq,
+    move |decoy, target, wpm| {
+      let timing = farnsworth(f64::from(wpm), f64::from(wpm));
+      let dur = match decoy {
+        Some(d) => play_pileup(d, target, timing, settings.tone_hz(), settings.volume()),
+        None => play_morse_timed_with(target, timing, settings.tone_hz(), settings.volume()),
+      };
+      (dur > 0.0).then(|| audio_seq.get_untracked())
+    },
+    |_| stop_morse(),
+  );
+  let Runner {
+    session,
+    call,
+    serial,
+    wpm_delta,
+    revealed,
+    call_ref,
+    serial_ref,
+    ticket,
+    ..
+  } = runner;
+  let playing =
+    Signal::derive(move || ticket.get() == Some(audio_seq.get()) && playing_signal().get());
 
   let toggle = move |label: &'static str,
                      get: fn(&RunnerStats) -> bool,
@@ -220,7 +67,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
           checked=Signal::derive(move || stats.with(get))
           on_change=Callback::new(move |on: bool| {
             stats.update(|s| set(s, on));
-            save(&stats.get_untracked());
+            save_runner(&stats.get_untracked());
           })
         />
         {move || crate::data::core_text_tracked(label)}
@@ -228,7 +75,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
     }
   };
 
-  let last = move || session.with(|s| s.as_ref().and_then(|s| s.log.last().cloned()));
+  let last = move || session.with(|s| s.as_ref().and_then(|s| s.log().last().cloned()));
   let in_progress = move || session.with(|s| s.as_ref().is_some_and(|s| !s.finished()));
 
   // `Field` 的标签与控件是兄弟节点，`r#for` / `id` 必须配对才能点击标签聚焦输入框。
@@ -251,7 +98,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
           type="button"
           on:click=move |_| {
             stats.set(RunnerStats::default());
-            save(&stats.get_untracked());
+            save_runner(&stats.get_untracked());
           }
           class="px-2 py-0.5 text-xs text-muted-foreground transition duration-(--motion-normal) hover:bg-accent hover:text-foreground"
         >
@@ -267,7 +114,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
               value=Signal::derive(move || f64::from(stats.with(|s| s.wpm)))
               on_change=Callback::new(move |v: f64| {
                 stats.update(|s| s.wpm = v as u32);
-                save(&stats.get_untracked());
+                save_runner(&stats.get_untracked());
               })
               min=f64::from(MIN_WPM)
               max=f64::from(MAX_WPM)
@@ -309,7 +156,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
                   }}
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                  <PillButton on_click=Callback::new(move |_| replay())>
+                  <PillButton on_click=Callback::new(move |_| runner.replay())>
                     {move || {
                       if playing.get() {
                         view! { <Icon kind=IconKind::AudioLines class="size-6 w-4 animate-pulse" /> }.into_any()
@@ -319,13 +166,13 @@ pub(super) fn CallsignRunner() -> impl IntoView {
                     }}
                     {move || t("morse.replay")}
                   </PillButton>
-                  <PillButton on_click=Callback::new(move |_| skip())>
+                  <PillButton on_click=Callback::new(move |_| runner.skip())>
                     {move || t("exam.skip")}
                   </PillButton>
-                  <PillButton on_click=Callback::new(move |_| finish())>
+                  <PillButton on_click=Callback::new(move |_| runner.finish())>
                     {move || t("morse.end-round")}
                   </PillButton>
-                  <PillButton on_click=Callback::new(move |_| reveal())>
+                  <PillButton on_click=Callback::new(move |_| runner.reveal())>
                     {move || t("morse.show-answer")}
                   </PillButton>
                 </div>
@@ -340,7 +187,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
               .into_any()
             } else {
               view! {
-                <Button on_click=Callback::new(move |_| start())>
+                <Button on_click=Callback::new(move |_| runner.start())>
                   {move || if session.with(Option::is_some) { t("exam.another-round") } else { t("morse.start-a-round-10") }}
                 </Button>
               }
@@ -351,7 +198,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
             class="flex flex-wrap items-end justify-center gap-2"
             on:submit=move |e| {
               e.prevent_default();
-              submit();
+              runner.submit();
             }
           >
             <Field label=Signal::derive(move || t("log.callsign")) r#for=call_id.clone()>
@@ -425,7 +272,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
           session.with(|s| s.as_ref().filter(|s| s.finished()).map(|s| {
             let score = s.score();
             // `with` 只把 `s` 借到闭包结束，表格组件树需要 `'static`：把日志拷贝出来。
-            let log = s.log.clone();
+            let log = s.log().to_vec();
             let best = stats.with(|st| st.best_score);
             view! {
               <div class="space-y-2">
@@ -454,7 +301,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
                         // 组件 children 需要 `'static`：把借来的字段先拷贝成值。
                         let their = format!("{} {}", l.ex.call, l.ex.serial);
                         let copied = format!("{} {}", l.call, l.serial);
-                        let ok = l.result.call_ok;
+                        let ok = l.result.call_ok && l.result.serial_ok;
                         let wpm = l.wpm;
                         let replays = l.replays;
                         let points = l.result.points;
@@ -482,11 +329,11 @@ pub(super) fn CallsignRunner() -> impl IntoView {
         {move || {
           let s = stats.get();
           (s.qsos > 0).then(|| {
-            let rate = f64::from(s.calls_ok) / f64::from(s.qsos) * 100.0;
+            let rate = percent(s.calls_ok as usize, s.qsos as usize).to_string();
             let worst = s.worst_chars(8);
             view! {
               <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                <span>{tp("common.rounds-qsos-callsign-accuracy", s.sessions, &[&(s.sessions).to_string(), &(s.qsos).to_string(), &(rate).to_string()])}</span>
+                <span>{tp("common.rounds-qsos-callsign-accuracy", s.sessions, &[&(s.sessions).to_string(), &(s.qsos).to_string(), &rate])}</span>
                 {(!worst.is_empty()).then(|| view! {
                   <span class="flex flex-wrap items-center gap-1">
                     {move || t("morse.frequent-misses")}

@@ -3,7 +3,7 @@
 > **性质**：**设计提案 + 设计板落地**。描述 `/morse` 在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已**原位重画**页面级板 `morse`（`docs/design/modern/s9/src/pages/morse.js` + `s9/style/page-specific.css`
 > 的 `.s9-morse-*` 段 + `s9/src/runtime/actions.js` 的 `morse-*` 动作 + `s9/src/main.js` 的 range / 发报键 /
-> 信道键盘处理）。**产品页未改**（`crates/app/src/pages/morse/` 仍是旧版式，像素风与现代风都未动）。
+> 信道键盘处理）。**现代风产品页已落地**（`crates/app/src/pages/morse/modern/` 按本板实现，像素风保留 `pixel/` 旧版式，e2e 见 `e2e/tests/morse_modern.spec.ts`）。
 > **功能基线**：`crates/app/src/pages/morse/` 的**现行全部功能**——统计条、音调 / 音量 / 试听、Koch 抄收、
 > 呼号抄收、解码练习、发报练习、缩语速答、单词抄收、麦克风 CW 解码、字母 / 数字 / 标点 / 专用符号 / 时值码表、
 > 统计重置与全部统计导出，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4。
@@ -654,3 +654,87 @@ PY
 - 不把 `morse-runner` 的 10 个 QSO 做成真实比赛提交；不写后端。
 - 不把设计板的固定样本、示意读数、`s9-morse-*` 类名带进产品。
 - 不修改 `crates/app/` 的现代风 / 像素风页面与共享组件。
+
+## 10. 产品落地审核与修复追踪
+
+2026-12-18，`refactory-review` 审核 `/morse` 双皮肤拆分及现代风实现。以下是产品代码的修复清单，
+不改变 §9 的设计板边界。编号对应审核顺序；勾选表示修复已落地，实际验证范围另记在本节末尾。
+
+### 10.1 待办与验收条件
+
+- [x] M01 · P1 · `decode_keys.rs` 统一快捷键作用域和卸载解绑；离页后不读已释放信号，切到其他训练器不截键。
+- [x] M02 · P2 · 单词播放按钮、缩语选项的无障碍名及看码台面回执只给操作或题型，答前不透露答案。
+- [x] M03 · P2 · `modern/studio.rs` 统一管理码表选中行和点划位置；跨组或跨训练器抢播时旧高亮立即熄灭。
+- [x] M04 · P2 · `KochProgress::normalize_speeds` 约束两个滑杆并修正旧存档，读数和实际速度一致。
+- [x] M05 · P2 · `MorseTape` 按字符分组；窄屏整句在字符间换行，字符内不拆分、不压缩。
+- [x] M06 · P2 · `callsign_session.rs` 撤销延迟播放并核对归属；末题跳过、揭晓、提交和提前结束统一结算。
+- [x] M07 · P2 · `MorseDecodeStats` 在连对格补回历史最佳，当前连对与最高 WPM 仍独立可读。
+- [x] M08 · P2 · `ModernSwitchRow` 整行标签可点击，触屏目标至少 44×44px，保留键盘操作。
+- [x] M09 · P2 · 按本轮实际字符检查 Koch 错误率；解码和缩语分别核对正误计数，不再匹配任意 0 或 1。
+- [x] M10 · P2 · core 的 `morse_trainer` 统一解码判分、发报出题与节奏评分、缩语抽题；两套视图共用 `drills.rs`、`microphone.rs`，晚到授权也释放音轨。
+- [x] M11 · P3 · 三语听抄说明明确缩语与单词仅本次计数，不新增存储键。
+- [x] M12 · P3 · 长度提示明确为输入上限，不把 2–4 位单词说成固定 6 位。
+- [x] M13 · P3 · `interaction.css` 的悬停样式排除播放中的电键与码表项。
+- [x] M14 · P3 · 四个面板外壳始终在场，内容首次选中才创建，切回保留输入。
+- [x] M15 · P3 · `MorseKoch` 为读屏提供按位置排列的预期字符和正误，视觉标记不重复播报。
+
+### 10.2 验证记录
+
+2026-12-18 验证结果：
+
+- `cargo make check`、`cargo make i18n-pack` 通过。`cargo test -p ham-web-core --locked --lib -- morse koch cw_runner`
+  通过 32 项；解码判分合并后另验了 core、Wasm 前端的 Clippy 和格式。
+- Trunk 开发构建、本机 Chrome、Playwright 单进程：交互回归 **34/34**。覆盖 `morse_modern`、`morse`、
+  `cw_decoder`，以及 `a11y`、`new_features`、`responsiveness`、`modern_interact`、`ui_motion`、
+  `modern_ui` 中相关用例。包括站内离页与重新进入、延迟授权、模拟 600 Hz 解码、抢播、触控与深浅色 axe。
+- `MOBILE_ONLY=/morse I18N_ONLY=/morse`，`mobile_overflow` 和 `i18n_layout` 两套皮肤各 **6/6**。
+  并发跑多套时曾出现首次加载超时，以上是分套串行重跑结果，未放宽断言或超时。
+- 麦克风使用合成信号；未做实体设备收音、人工读屏或发布构建真 GPU 性能测量。M14 验的是挂载行为，不是耗时收益。
+
+### 10.3 第二轮审核清单（2026-12-18）
+
+对 `/morse` 双皮肤拆分及现代风实现的复审结论：版式、断点与 token 基本 1:1 还原最终版设计板（含
+`page-specific.css` 末尾的覆盖规则），有意的差异仍限于 §4.3.4 的看码预览显隐、功能基线要求的
+`SignalBars`，以及 §7.4 / §9 排除出产品页的设计板脚注、状态矩阵与数据契约。本轮发现与修复：
+
+- [ ] M16 · P1 · 提交范围待人工拆分：工作区混有 `docs/design/pixel/**`、`s9` 其他文件、`press/kit.js`
+  等与本需求无关的改动；主重构已暂存、修复轮在工作区。提交前需确认并拆分 / 还原，不属于代码修复项。
+- [x] M17 · P1 · 文本→点划统一到 core `encode_text`（单词之间插入 `/`），删除 app 内 `encode_words`；
+  解码「整句」的播放与看码预览恢复 7 单位词间隔，并补 core 单测。
+- [x] M18 · P2 · 解码练习状态机收口到 `pages/morse/decode_drill.rs`（两套皮肤共用出题 / 判分 / 自适应调速 /
+  700 ms 自动换题 / 重置 / 快捷键）；`reveal` 递增 `advance_gen`，修复答对后 700 ms 内点「看答案」被
+  换题定时器刷掉的竞态。
+- [x] M19 · P2 · 单词抄收收口到 `drills.rs::use_word_copy`（两套视图共用抽词 / 判分 / 下一题）；
+  空输入点「检查」不再计一次错误。
+- [x] M20 · P2 · CW 解码参考匹配下沉 core `cw_decoder::match_reference` 并补单测；现代风用 `Memo`
+  缓存避免每次渲染算两遍；去掉局部变量 `t` 对 i18n `t()` 的遮蔽。
+- [x] M21 · P2 · 存储 key 与读写函数集中到 `morse/mod.rs`，`percent` / `total_chars` 单一来源；
+  删除两套视图重复的百分比、总数与 key 字面量。
+- [x] M22 · P2 · `shortcuts::blocks_page_keys` 统一「快捷键需避让的交互目标」判断，`decode_keys.rs` 复用。
+- [x] M23 · P2 · 呼号日志错行按 `call_ok && serial_ok` 判定（两套皮肤）；负向 WPM Δ 改用 danger 色
+  （`39-morse.css` 新增 `[data-tone="down"]`），跳过 / 看答案 / 结束会清零 Δ；正确率共用 `percent`。
+- [x] M24 · P2 · 补 §6.3 B2 导出口径：新增三语 `morse.decode-export-note`，拼进解码统计脚注，写明只导出
+  4 个 `morse-*` key、不导出设置与题目配置。
+- [x] M25 · P3 · 中文 `morse.decode-idle-choice` 泛化为「从 4 个选项中选一个」，覆盖单词 / 呼号 / 整句选择。
+- [x] M26 · P3 · 清理 i18n 跨域命名：新增专属 `morse.jump-nav-label`（页内导航）；`morse.phonetic-status-idle`
+  与 `tools.deck-bench-title` 因 `check-i18n` 要求中文释义唯一，保留共享词条，不再新增同义 key。
+- [x] M27 · P3 · 可访问性收口：`aria-orientation` 随 `<720px` 断点切横向（`use_media_query`）；
+  台面统计行改 `role="group"` 去掉非 `listitem` 子节点；码表数字 / 标点 / 专用 / 时值面板标题统一 `H2`。
+- [x] M28 · P3 · 像素风看码预览支持 `/` 词间隔（`/` 不画成 `—`）；`morse_display` 保留 `/`，
+  答题反馈不再把词间隔显示成划。
+- [x] M29 · P3 · `modern/mod.rs` 错字与 `STAGE_IDS` 注释；`decode_stats` 的 `stats.read()` 借用提前释放，
+  不在持锁期间调用 `t()`。
+- [x] M30 · P3 · `ui::Knob` 现代风改用 `md-range-row` 的影响面复核：`/ui-spec` 的电台 / 矩阵陈列页仍单行可用，
+  `md-range-row` 已登记在 `docs/ui/modern.md`。
+
+### 10.4 第二轮验证记录
+
+2026-12-18 本轮复验：
+
+- `cargo fmt --all -- --check`、`cargo check -p ham-web-app --target wasm32-unknown-unknown` 通过。
+- `cargo make check` 全量通过（fmt / clippy / 单元测试 / i18n / 结构守卫 / README / 像素风与设计板校验 / 数据戳）。
+- `cargo test -p ham-web-core --lib morse` 18 项、`--lib cw_decoder` 11 项通过（含新增 `match_reference` 与整句词间隔断言）。
+- `cargo run -p ham-web-tools -- check-structure`、`i18n-pack`、`check-i18n` 通过（zh / en / es 各 7004 条，中文释义唯一）。
+- 重新 `trunk build` 后用本机 Chrome、Playwright 单进程：`morse_modern`、`morse`、`cw_decoder`、`modern_ui_spec`
+  共 **28 passed**；`modern_interact -g 触屏触控目标` **8 passed**（含 `/morse` 两轮触控目标与 `/ui-spec` 陈列页，M30 复核通过）。
+- 另有 1440×1000 下与设计板 `#/morse` 的对照截图核对，结构 / 间距 / 断点与最终版原型一致。

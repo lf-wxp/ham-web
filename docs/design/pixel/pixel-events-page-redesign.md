@@ -84,7 +84,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：十场活动恒非空（events_sorted_and_populated 断言：≥ 8 条、类别合法、日期合法、官网为空串或 https）；流星窗口可能为空并显示固定空句；/events 不在 TOPIC_TOPS，自测块不出现
 

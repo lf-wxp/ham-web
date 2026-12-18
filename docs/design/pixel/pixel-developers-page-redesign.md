@@ -119,7 +119,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（endpoints_are_well_formed_and_unique / openapi_lists_every_endpoint / quotas_are_sane 断言：12 个端点路径唯一、参数类型合法、OpenAPI 覆盖全部端点）；本页无加载 / 错误 / 空态；不展示接口在线状态 / 调用量
 

@@ -96,7 +96,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：库 / 推荐 / 要点恒非空（gear_ids_are_unique / every_category_has_models / picks_and_tips_are_populated 断言）；未选机型时对比区显示提示；本地实测默认为空；无 RX 数据的机型在表里显示「未收录」
 

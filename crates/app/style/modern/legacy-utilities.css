@@ -461,3 +461,89 @@ html[data-ui-style="modern"] .md-toast-close svg {
     height: 44px;
   }
 }
+
+/* 参数滑杆行（`ui::Knob` 现代风的 `md-range-row`）：设计板 `.s9-morse-range` 的 20px 细轨 +
+   14px 圆形滑块。`ui::Slider` 现代风默认渲染 42px 仪表滑轨，这里在层外按行容器收成
+   设计稿形态（仍保留触屏 44px 命中区）。 */
+html[data-ui-style="modern"] .md-range-row .md-range-slider {
+  height: 20px;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .md-slider-rail,
+html[data-ui-style="modern"] .md-range-row .md-range-slider .md-slider-fill,
+html[data-ui-style="modern"] .md-range-row .md-range-slider .md-slider-ticks,
+html[data-ui-style="modern"] .md-range-row .md-range-slider .md-slider-bubble {
+  display: none;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider {
+  position: static;
+  inset-inline: auto;
+  top: auto;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider:focus-visible {
+  outline: 2px dashed var(--md-blue);
+  outline-offset: 3px;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border: 0;
+  border-radius: var(--md-r-pill);
+  background: var(--md-surface-3);
+  box-shadow: none;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-moz-range-track {
+  height: 3px;
+  border: 0;
+  border-radius: var(--md-r-pill);
+  background: var(--md-surface-3);
+  box-shadow: none;
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border: 1px solid var(--md-border-control);
+  border-radius: 50%;
+  background: var(--md-surface);
+  clip-path: none;
+  box-shadow: 0 0 0 3px var(--md-surface-2);
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--md-border-control);
+  border-radius: 50%;
+  background: var(--md-surface);
+  clip-path: none;
+  box-shadow: 0 0 0 3px var(--md-surface-2);
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider:hover::-webkit-slider-thumb {
+  border-color: var(--md-accent);
+}
+
+html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider:hover::-moz-range-thumb {
+  border-color: var(--md-accent);
+}
+
+@media (pointer: coarse) {
+  html[data-ui-style="modern"] .md-range-row .md-range-slider,
+  html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider {
+    height: 44px;
+  }
+}

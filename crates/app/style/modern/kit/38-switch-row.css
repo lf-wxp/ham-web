@@ -1,0 +1,70 @@
+/* ============================================================
+   开关行（通用 · 设计板 `.s9-morse-switch`）
+   ------------------------------------------------------------
+   `kit_modern::ModernSwitchRow`：`ui::Switch` + 可见文字标签；
+   视觉收成设计稿的 28×16 小开关（圆形 10px 拨片，无拨片刻度），
+   命中区由外层标签承担，避免轨道的 overflow 裁掉伪元素。
+   ============================================================ */
+
+@layer components {
+  .md-switch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 24px;
+    cursor: pointer;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-switch-row-label {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (pointer: coarse) {
+    .md-switch-row {
+      min-width: 44px;
+      min-height: 44px;
+      padding-inline: 8px;
+    }
+  }
+
+  .md-switch-row .md-switch {
+    width: 28px;
+    height: 16px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+    border-color: var(--md-border-control);
+  }
+
+  .md-switch-row .md-switch::before {
+    display: none;
+  }
+
+  .md-switch-row .md-switch[aria-checked="true"] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-switch-row .md-switch-thumb {
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-switch-row .md-switch-thumb > i {
+    display: none;
+  }
+
+  .md-switch-row .md-switch[aria-checked="true"] .md-switch-thumb {
+    transform: translateX(12px);
+    background-color: var(--md-accent);
+  }
+}

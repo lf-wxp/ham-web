@@ -1,13 +1,17 @@
-//! 摩尔斯出题：练习模式 / 范围 / 类型与题目生成（解码练习共用）。
+//! 摩尔斯训练：解码练习出题、发报练习与缩语速答。
 //!
 //! 不依赖浏览器，`rng` 注入以便原生单测。
 
+mod drills;
+
 use std::collections::BTreeMap;
 
+pub use drills::{AbbrevQuiz, KeyingStats, SendRound, SendTarget, send_accuracy};
 use serde::{Deserialize, Serialize};
 
 use crate::cw_runner::random_call;
 use crate::morse::{DIGITS, LETTERS, MorseChar, PUNCTUATION, code_of};
+use crate::morse_store::MorseStats;
 
 /// 练习模式。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +122,46 @@ pub struct Question {
   pub code: String,
 }
 
+impl Question {
+  /// 选择题和自由输入共用判分口径；空输入既不计错，也不触发跨天归档。
+  pub fn grade(&self, raw: &str, stats: &mut MorseStats, today: &str, wpm: f64) -> Option<bool> {
+    fn normalized(s: &str) -> impl Iterator<Item = char> + '_ {
+      s.chars()
+        .filter(|c| !c.is_whitespace())
+        .map(|c| c.to_ascii_uppercase())
+    }
+    if raw.trim().is_empty() {
+      return None;
+    }
+    let ok = normalized(raw).eq(normalized(&self.text));
+    roll_daily_snapshot(
+      &mut stats.daily,
+      &mut stats.today,
+      &mut stats.today_correct,
+      &mut stats.today_wrong,
+      today,
+    );
+    if ok {
+      stats.correct += 1;
+      stats.today_correct += 1;
+      stats.streak += 1;
+      stats.best_streak = stats.best_streak.max(stats.streak);
+      stats.top_wpm = stats.top_wpm.max(wpm);
+    } else {
+      stats.wrong += 1;
+      stats.today_wrong += 1;
+      stats.streak = 0;
+      *stats.mistakes.entry(self.text.clone()).or_default() += 1;
+    }
+    Some(ok)
+  }
+}
+
+/// 自适应调速只影响下一次播放，最高速度仍按答题时的读数记。
+pub fn next_decode_wpm(wpm: f64, ok: bool) -> f64 {
+  (wpm + if ok { 1.0 } else { -2.0 }).clamp(5.0, 40.0)
+}
+
 fn idx(len: usize, rng: &mut impl FnMut() -> f64) -> usize {
   ((rng() * len as f64) as usize).min(len.saturating_sub(1))
 }
@@ -164,13 +208,21 @@ fn weighted_char(
   pool[idx(pool.len(), rng)]
 }
 
-/// 把文本编码为点划序列（字符之间用空格分隔）。
+/// 把文本编码为点划序列：字符之间用空格分隔，单词之间插入单词间隔 `/`。
+///
+/// 两套皮肤的解码练习、发报/抄收播放与看码预览都共用这一份口径，避免一处丢词间隔。
 pub fn encode_text(text: &str) -> String {
   text
-    .chars()
-    .filter_map(code_of)
+    .split_whitespace()
+    .map(|word| {
+      word
+        .chars()
+        .filter_map(code_of)
+        .collect::<Vec<_>>()
+        .join(" ")
+    })
     .collect::<Vec<_>>()
-    .join(" ")
+    .join(" / ")
 }
 
 /// 生成一句真实感通联（复用真实呼号与常见缩语，而非随机单词堆叠）。
@@ -323,6 +375,39 @@ mod tests {
   }
 
   #[test]
+  fn decode_grade_ignores_spaces_and_preserves_records_across_days() {
+    let q = Question {
+      text: "CQ DE".into(),
+      code: encode_text("CQ DE"),
+    };
+    assert_eq!(q.code, "-.-. --.- / -.. .");
+    let mut stats = MorseStats::default();
+    assert_eq!(q.grade("  ", &mut stats, "2026-11-01", 20.0), None);
+    assert_eq!(stats, MorseStats::default());
+    assert_eq!(q.grade("c qde", &mut stats, "2026-11-01", 20.0), Some(true));
+    assert_eq!(q.grade("CQ DE", &mut stats, "2026-11-01", 21.0), Some(true));
+    assert_eq!(q.grade("CQ", &mut stats, "2026-11-02", 22.0), Some(false));
+    assert_eq!(
+      (stats.correct, stats.wrong, stats.streak, stats.best_streak),
+      (2, 1, 0, 2)
+    );
+    assert_eq!(stats.top_wpm, 21.0);
+    assert_eq!(stats.daily["2026-11-01"], (2, 0));
+    assert_eq!(
+      (
+        stats.today_correct,
+        stats.today_wrong,
+        stats.mistakes["CQ DE"]
+      ),
+      (0, 1, 1)
+    );
+    assert_eq!(next_decode_wpm(20.0, true), 21.0);
+    assert_eq!(next_decode_wpm(20.0, false), 18.0);
+    assert_eq!(next_decode_wpm(40.0, true), 40.0);
+    assert_eq!(next_decode_wpm(6.0, false), 5.0);
+  }
+
+  #[test]
   fn weak_scope_only_picks_mistaken_chars() {
     let mut rng = lcg(7);
     let mut mistakes = BTreeMap::new();
@@ -363,7 +448,7 @@ mod tests {
         &mut rng,
       );
       assert!(!q.text.is_empty() && !q.code.is_empty());
-      assert!(q.code.chars().all(|c| c == '.' || c == '-' || c == ' '));
+      assert!(q.code.chars().all(|c| matches!(c, '.' | '-' | ' ' | '/')));
     }
     let q = random_question(
       Scope::All,
@@ -373,7 +458,8 @@ mod tests {
       &mut rng,
     );
     assert!(q.text.contains(' '));
-    assert!(q.code.chars().all(|c| c == '.' || c == '-' || c == ' '));
+    assert!(q.code.contains(" / "), "整句必须保留单词间隔：{}", q.code);
+    assert!(q.code.chars().all(|c| matches!(c, '.' | '-' | ' ' | '/')));
   }
 
   #[test]

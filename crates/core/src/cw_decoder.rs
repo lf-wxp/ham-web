@@ -32,6 +32,51 @@ pub fn char_of(code: &str) -> Option<&'static str> {
     .map(|m| m.ch)
 }
 
+/// 参考文本与解码结果的逐位前缀匹配（忽略空白与大小写）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReferenceMatch {
+  /// 从开头连续匹配上的字符数。
+  pub matched: usize,
+  /// 参考文本去掉空白后的总字符数。
+  pub total: usize,
+}
+
+impl ReferenceMatch {
+  /// 匹配百分比（0–100）；无参考文本时为 0。
+  #[must_use]
+  pub fn percent(self) -> f64 {
+    if self.total == 0 {
+      0.0
+    } else {
+      self.matched as f64 / self.total as f64 * 100.0
+    }
+  }
+}
+
+/// 逐位比较参考文本与解码文本的前缀（忽略空白和大小写）。
+///
+/// 麦克风解码面板的「参考文本 / 匹配」读数走这一份口径。
+#[must_use]
+pub fn match_reference(reference: &str, decoded: &str) -> ReferenceMatch {
+  let normalize = |s: &str| -> Vec<char> {
+    s.chars()
+      .filter(|c| !c.is_whitespace())
+      .map(|c| c.to_ascii_uppercase())
+      .collect()
+  };
+  let expected = normalize(reference);
+  let actual = normalize(decoded);
+  let matched = expected
+    .iter()
+    .zip(&actual)
+    .take_while(|(a, b)| a == b)
+    .count();
+  ReferenceMatch {
+    matched,
+    total: expected.len(),
+  }
+}
+
 /// 自适应 CW 解码器。
 #[derive(Debug, Clone)]
 pub struct Decoder {
@@ -459,6 +504,23 @@ mod tests {
       d.key(true, 60.0);
     }
     assert_eq!(d.text(), "E *");
+  }
+
+  #[test]
+  fn reference_match_counts_prefix_ignoring_spaces_and_case() {
+    let m = match_reference("cq de bg4xxx", "C QD E BG");
+    assert_eq!((m.matched, m.total), (6, 10));
+    assert!((m.percent() - 60.0).abs() < 1e-9);
+    assert_eq!(
+      match_reference("  ", "ANY"),
+      ReferenceMatch {
+        matched: 0,
+        total: 0
+      }
+    );
+    assert_eq!(match_reference("", "ANY").percent(), 0.0);
+    assert_eq!(match_reference("CQ", "CQXX").matched, 2);
+    assert_eq!(match_reference("CQXX", "CQ").matched, 2);
   }
 
   #[test]

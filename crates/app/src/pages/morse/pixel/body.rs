@@ -1,12 +1,13 @@
-//! 摩尔斯页的正文：统计条 + 音调 / 音量工具条 + 四个训练器 + 速查表。
+//! 摩尔斯页（像素风）正文：统计条 + 音调 / 音量工具条 + 四个训练器 + 速查表。
 //!
-//! 与 [`super::morse_page::MorsePage`] 分开是「一文件一组件」的要求，也是两套外壳的唯一差异点：
-//! 页面外壳决定用 `PageHeader`（像素风）还是 `ModernPageHead`（现代风），正文对两者都只有一份。
+//! 现代风在 `../modern/` 按设计板 `morse` 落成 S9 电键台；本文件只保留像素风的原卡片与
+//! Tabs 版式，确保既有像素用户与像素风 e2e 契约不变。
 
 use ham_web_core::koch::farnsworth;
 use ham_web_core::morse::{DIGITS, LETTERS, PUNCTUATION, TIMING};
 use leptos::prelude::*;
 
+use crate::data;
 use crate::i18n::{t, tf};
 use crate::morse_audio::play_morse_timed_with;
 use crate::morse_settings::use_morse_settings;
@@ -14,26 +15,18 @@ use crate::ui::{
   Button, Knob, Size, Stat, Tabs, TabsList, TabsPanel, TabsTrigger, Tooltip, Variant,
 };
 
+use super::super::{PROSIGNS, morse_display};
 use super::abbrev_quiz::AbbrevQuiz;
 use super::callsign_runner::CallsignRunner;
 use super::cw_decoder::CwDecoder;
 use super::koch_trainer::KochTrainer;
 use super::morse_card::MorseCard;
-use super::morse_display;
 use super::morse_trainer::MorseTrainer;
 use super::send_trainer::SendTrainer;
 use super::word_copy::WordCopy;
-use crate::data;
 
-/// CW 专用符号（合并码，整体拍发、字符间无间隔）。
-const PROSIGNS: &[(&str, &str, &str)] = &[
-  ("AR", ".-.-.", "报文结束"),
-  ("SK", "...-.-", "通联结束"),
-  ("KN", "-.--.", "仅邀指定台"),
-  ("BT", "-...-", "分隔/暂停"),
-  ("AS", ".-...", "请稍候"),
-  ("HH", "........", "更正（误发）"),
-];
+const PROSIGN_TILE_CLASS: &str = "group w-full border bg-inset p-3 text-center transition duration-(--motion-normal) ease-out hover:border-primary/40 hover:bg-accent/60";
+const TIMING_TILE_CLASS: &str = "border bg-inset p-3 text-center";
 
 #[component]
 pub(super) fn MorseBody() -> impl IntoView {
@@ -41,16 +34,9 @@ pub(super) fn MorseBody() -> impl IntoView {
   // 四个训练器各自成块、用的时候只用一个：堆在一页里要滚三四屏，于是收进 Tabs。
   // 默认落在 Koch 法（新手入口），选中的视图由用户切换，不做持久化。
   let trainer = RwSignal::new("koch".to_owned());
-  let modern = crate::kit::is_modern_at_mount();
 
   view! {
-    <div
-      class=if modern {
-        "md-panel grid grid-cols-2 gap-3 sm:grid-cols-4"
-      } else {
-        "grid grid-cols-2 gap-3 sm:grid-cols-4"
-      }
-    >
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <Stat label=Signal::derive(move || t("morse.letters")) value=LETTERS.len() />
       <Stat label=Signal::derive(move || t("morse.digits")) value=DIGITS.len() />
       <Stat label=Signal::derive(move || t("morse.punctuation")) value=PUNCTUATION.len() />
@@ -109,7 +95,9 @@ pub(super) fn MorseBody() -> impl IntoView {
       </TabsList>
       <TabsPanel value="koch"><KochTrainer /></TabsPanel>
       <TabsPanel value="callsign"><CallsignRunner /></TabsPanel>
-      <TabsPanel value="copy"><MorseTrainer /></TabsPanel>
+      <TabsPanel value="copy">
+        <MorseTrainer active=Signal::derive(move || trainer.with(|v| v == "copy")) />
+      </TabsPanel>
       <TabsPanel value="send"><SendTrainer /></TabsPanel>
     </Tabs>
 
@@ -169,11 +157,7 @@ pub(super) fn MorseBody() -> impl IntoView {
                   on:click=move |_| {
                     play_morse_timed_with(code, farnsworth(20.0, 20.0), settings.tone_hz(), settings.volume());
                   }
-                  class=if modern {
-                    "md-tile group w-full text-center"
-                  } else {
-                    "group w-full border bg-inset p-3 text-center transition duration-(--motion-normal) ease-out hover:border-primary/40 hover:bg-accent/60"
-                  }
+                  class=PROSIGN_TILE_CLASS
                 >
                   <div class="text-lg tabular-nums">{label}</div>
                   <div class="font-mono text-base tracking-widest text-primary">
@@ -196,7 +180,7 @@ pub(super) fn MorseBody() -> impl IntoView {
           .iter()
           .map(|&(k, v)| {
             view! {
-              <div class=if modern { "md-tile text-center" } else { "border bg-inset p-3 text-center" }>
+              <div class=TIMING_TILE_CLASS>
                 <div class="text-xl tabular-nums">{v}</div>
                 <div class="mt-1 text-xs text-muted-foreground">{move || data::kt_tracked(k)}</div>
               </div>

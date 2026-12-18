@@ -1,6 +1,8 @@
 use ham_web_core::rig_panel::{knob_point, knob_step};
 use leptos::prelude::*;
 
+use crate::cn::cn;
+
 use super::control::TextValue;
 use super::readout::Readout;
 use super::slider::Slider;
@@ -24,7 +26,7 @@ const BODY_HI: &str = "32,22 48,22 58,32 58,48";
 /// PageUp / PageDown 走 10 格、Home / End 直接到两端。`role="slider"`，读屏与键盘行为和 `Slider` 一致。
 ///
 /// 旁边是标签与一块读数屏（七段数字 + 单位丝印）：调值时看读数，不看指针的角度。
-/// 现代风没有旋钮：同一行渲染成「标签 + `Slider` + 数值」，调用点不用分叉（`docs/ui/pixel.md` §3 决策表）。
+/// 现代风没有旋钮：同一行渲染成「标签 + `Slider` + 读数」（`md-range-row`），调用点不用分叉（`docs/ui/pixel.md` §3 决策表）。
 #[component]
 pub fn Knob(
   #[prop(into)] value: Signal<f64>,
@@ -53,8 +55,8 @@ pub fn Knob(
 ) -> impl IntoView {
   if crate::kit::is_modern_at_mount() {
     return view! {
-      <label class="inline-flex items-center gap-2 text-xs text-muted-foreground">
-        <span class="whitespace-nowrap">{move || label.get()}</span>
+      <label class="md-range-row">
+        <span class="md-range-label">{move || label.get()}</span>
         <Slider
           value=value
           on_change=on_change
@@ -63,9 +65,13 @@ pub fn Knob(
           step=step
           aria_label=aria_label
           aria_valuetext=aria_valuetext
-          class=class
+          class=cn(&["md-range-slider", &class])
         />
-        <span class="w-14 tabular-nums text-foreground">{move || aria_valuetext.get()}</span>
+        <span class="md-range-out md-mono">
+          <span>{move || readout.get()}</span>
+          " "
+          <i>{move || unit.get()}</i>
+        </span>
       </label>
     }
     .into_any();

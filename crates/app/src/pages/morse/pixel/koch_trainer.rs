@@ -2,6 +2,7 @@ use crate::ui::{BarMeter, ProgressTone};
 use std::time::Duration;
 
 use ham_web_core::koch::{GroupResult, KochProgress, MIN_CHARS, PASS_RATE, farnsworth, max_level};
+use ham_web_core::morse_trainer::encode_text;
 use leptos::html;
 use leptos::prelude::*;
 
@@ -11,27 +12,22 @@ use crate::morse_settings::use_morse_settings;
 use crate::ui::{
   Button, ButtonKind, ControlSize, Input, Size, Slider, Tooltip, Variant, card_title_class,
 };
-use crate::util::{random, storage};
+use crate::util::random;
 
-use super::encode_words;
-use super::morse_key::MorseKey;
+use super::super::morse_key::MorseKey;
+use super::super::{load_koch, save_koch as save};
 use crate::i18n::{t, tf, tp};
 
-const KEY: &str = "morse-koch";
 /// 每轮的组数与每组字符数。
 const GROUPS: usize = 2;
 const GROUP_LEN: usize = 5;
-
-fn save(p: &KochProgress) {
-  storage::set_json(KEY, p);
-}
 
 /// Koch 法抄收训练：从 2 个字符起步，当前级别正确率达标后自动加入新字符；支持 Farnsworth 间隔，
 /// 并统计每个字符的错误率。
 #[component]
 pub(super) fn KochTrainer() -> impl IntoView {
   let settings = use_morse_settings();
-  let progress = RwSignal::new(storage::get_json::<KochProgress>(KEY).unwrap_or_default());
+  let progress = RwSignal::new(load_koch());
   let new_round = move || progress.with_untracked(|p| p.generate(GROUPS, GROUP_LEN, &mut random));
   let text = RwSignal::new(new_round());
   let answer = RwSignal::new(String::new());
@@ -45,7 +41,7 @@ pub(super) fn KochTrainer() -> impl IntoView {
     let seq = play_gen.get_untracked().wrapping_add(1);
     play_gen.set(seq);
     let dur = play_morse_timed_with(
-      &encode_words(&text.get_untracked()),
+      &encode_text(&text.get_untracked()),
       farnsworth(f64::from(c), f64::from(e)),
       settings.tone_hz(),
       settings.volume(),
@@ -107,7 +103,7 @@ pub(super) fn KochTrainer() -> impl IntoView {
           on_change=Callback::new(move |v: f64| {
             progress.update(|p| {
               set(p, v.round() as u32);
-              p.effective_wpm = p.effective_wpm.min(p.char_wpm);
+              p.normalize_speeds();
             });
             save(&progress.get_untracked());
           })

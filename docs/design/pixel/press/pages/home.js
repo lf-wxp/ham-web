@@ -9,13 +9,13 @@ PRESS.register({
     <div class="pp-stack">
       <section class="pp-hero" aria-labelledby="home-title">
         <div class="pp-hero-copy">
-          <span class="pp-kicker">ON AIR / 今日值机 · A 类</span>
+          <span class="pp-kicker" data-band-display>ON AIR / 今日值机 · A 类</span>
           <h1 class="pp-display" id="home-title">从第一道题，<br>到你的<em>操作证</em></h1>
           <p class="pp-lede">无需注册，进度只存在本机。题库、模拟考、错题与卡片都在一次值机里。</p>
           <div class="pp-actions">
-            <a class="pp-btn pp-btn--primary" href="#">开始练习</a>
+            <a class="pp-btn pp-btn--primary" href="#/practice">开始练习</a>
             <span class="pp-key" aria-hidden="true">↵</span>
-            <a class="pp-btn pp-btn--ghost" href="#">自定义组卷</a>
+            <a class="pp-btn pp-btn--ghost" href="#/practice">自定义组卷</a>
           </div>
           <div class="pp-status">
             <span><i class="pp-lamp" style="--lamp: var(--mint)"></i>RX 接收中</span>
@@ -46,10 +46,10 @@ PRESS.register({
             <button class="pp-chip" type="button" role="radio" aria-checked="false">B 类</button>
             <button class="pp-chip" type="button" role="radio" aria-checked="false">C 类</button>
             </span>
-            <select class="pp-select" aria-label="选择题库版本">
+            <select class="pp-select" aria-label="选择题库版本" data-pp-select-toast="题库版本">
               <option>2025 年 10 月版</option>
             </select>
-            <button class="pp-ico-btn" type="button" aria-label="刷新题库版本">
+            <button class="pp-ico-btn" type="button" aria-label="刷新题库版本" data-pp-refresh="题库版本已刷新 · 示意（未发请求）">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 5"/><path d="M20 5v6h-6"/></svg>
             </button>
           </div>
@@ -80,8 +80,8 @@ PRESS.register({
               <p class="pp-note">距合格线还差 2 格 · 平均 62% · S9 = 合格线</p>
             </div>
             <div class="pp-links">
-              <a href="#">去模拟考 →</a>
-              <a href="#">按 S 值重排 →</a>
+              <a href="#/exam">去模拟考 →</a>
+              <a href="#/mistake-topics">按 S 值重排 →</a>
             </div>
           </div>
         </article>
@@ -98,23 +98,23 @@ PRESS.register({
                 <span class="pp-caption">TRM · S4</span>
               </div>
               <div class="pp-bars pp-bars--all" style="height:112px;border-bottom:1px solid var(--rule);padding-bottom:20px;margin-top:8px">
-                <div class="pp-column" style="height:52%"><span>REG</span></div>
-                <div class="pp-column" style="height:64%"><span>FRQ</span></div>
-                <div class="pp-column" style="height:46%"><span>OPS</span></div>
-                <div class="pp-column" data-weak="1" style="height:38%"><span>TRM</span></div>
-                <div class="pp-column" style="height:72%"><span>MOD</span></div>
-                <div class="pp-column" style="height:58%"><span>EQP</span></div>
-                <div class="pp-column" style="height:66%"><span>ANT</span></div>
-                <div class="pp-column" style="height:44%"><span>PRP</span></div>
-                <div class="pp-column" style="height:80%"><span>BAS</span></div>
-                <div class="pp-column" style="height:60%"><span>SAF</span></div>
+                <a class="pp-column" href="#/practice" title="REG · 点柱进入专项练习" aria-label="REG · 专项练习" style="height:52%"><span>REG</span></a>
+                <a class="pp-column" href="#/practice" title="FRQ · 点柱进入专项练习" aria-label="FRQ · 专项练习" style="height:64%"><span>FRQ</span></a>
+                <a class="pp-column" href="#/practice" title="OPS · 点柱进入专项练习" aria-label="OPS · 专项练习" style="height:46%"><span>OPS</span></a>
+                <a class="pp-column" href="#/practice" title="TRM · 点柱进入专项练习" aria-label="TRM · 专项练习" data-weak="1" style="height:38%"><span>TRM</span></a>
+                <a class="pp-column" href="#/practice" title="MOD · 点柱进入专项练习" aria-label="MOD · 专项练习" style="height:72%"><span>MOD</span></a>
+                <a class="pp-column" href="#/practice" title="EQP · 点柱进入专项练习" aria-label="EQP · 专项练习" style="height:58%"><span>EQP</span></a>
+                <a class="pp-column" href="#/practice" title="ANT · 点柱进入专项练习" aria-label="ANT · 专项练习" style="height:66%"><span>ANT</span></a>
+                <a class="pp-column" href="#/practice" title="PRP · 点柱进入专项练习" aria-label="PRP · 专项练习" style="height:44%"><span>PRP</span></a>
+                <a class="pp-column" href="#/practice" title="BAS · 点柱进入专项练习" aria-label="BAS · 专项练习" style="height:80%"><span>BAS</span></a>
+                <a class="pp-column" href="#/practice" title="SAF · 点柱进入专项练习" aria-label="SAF · 专项练习" style="height:60%"><span>SAF</span></a>
               </div>
               <div class="pp-bars pp-bars--weak" style="height:112px;border-bottom:1px solid var(--rule);padding-bottom:20px;margin-top:8px">
-                <div class="pp-column" data-weak="1" style="height:38%"><span>TRM</span></div>
-                <div class="pp-column" style="height:44%"><span>PRP</span></div>
-                <div class="pp-column" style="height:46%"><span>OPS</span></div>
-                <div class="pp-column" style="height:52%"><span>REG</span></div>
-                <div class="pp-column" style="height:58%"><span>EQP</span></div>
+                <a class="pp-column" href="#/practice" title="TRM · 点柱进入专项练习" aria-label="TRM · 专项练习" data-weak="1" style="height:38%"><span>TRM</span></a>
+                <a class="pp-column" href="#/practice" title="PRP · 点柱进入专项练习" aria-label="PRP · 专项练习" style="height:44%"><span>PRP</span></a>
+                <a class="pp-column" href="#/practice" title="OPS · 点柱进入专项练习" aria-label="OPS · 专项练习" style="height:46%"><span>OPS</span></a>
+                <a class="pp-column" href="#/practice" title="REG · 点柱进入专项练习" aria-label="REG · 专项练习" style="height:52%"><span>REG</span></a>
+                <a class="pp-column" href="#/practice" title="EQP · 点柱进入专项练习" aria-label="EQP · 专项练习" style="height:58%"><span>EQP</span></a>
               </div>
               <p class="pp-note"><span class="pp-only-d">每根柱 = 一个分类 · 点柱进专项练习</span><span class="pp-only-m">窄屏显示最弱 5 类 · 查看全部 →</span></p>
             </div>
@@ -130,21 +130,21 @@ PRESS.register({
               <span class="pp-meta">DAILY CHECKLIST</span>
             </div>
             <div class="pp-rows">
-              <a class="pp-task" href="#">
+              <a class="pp-task" href="#/daily-challenge">
                 <i class="pp-lamp" style="--lamp: var(--mint)"></i>
                 <span class="pp-task-state">已完成</span>
                 <b>每日挑战</b>
                 <span class="pp-task-meta">9 / 10</span>
                 <svg class="pp-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </a>
-              <a class="pp-task" href="#">
+              <a class="pp-task" href="#/mistakes">
                 <i class="pp-lamp" style="--lamp: var(--verm)"></i>
                 <span class="pp-task-state">待发射</span>
                 <b>排查到期干扰</b>
                 <span class="pp-task-meta">32</span>
                 <svg class="pp-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </a>
-              <a class="pp-task" href="#">
+              <a class="pp-task" href="#/map">
                 <i class="pp-lamp" style="--lamp: var(--cobalt)"></i>
                 <span class="pp-task-state">随时可做</span>
                 <b>推进通联路线</b>
@@ -153,9 +153,9 @@ PRESS.register({
               </a>
             </div>
             <div class="pp-links">
-              <a href="#">每日一题 →</a>
-              <a href="#">知识卡片 4 张 →</a>
-              <a href="#">备考计划 · 今日 20 题 →</a>
+              <a href="#/daily-challenge">每日一题 →</a>
+              <a href="#/cards">知识卡片 4 张 →</a>
+              <a href="#/study-calendar">备考计划 · 今日 20 题 →</a>
             </div>
           </div>
         </article>
@@ -220,7 +220,7 @@ PRESS.register({
           <span class="pp-meta">常用动作，一步直达</span>
         </div>
         <div class="pp-bento">
-          <a class="pp-tile pp-tile--accent" href="#">
+          <a class="pp-tile pp-tile--accent" href="#/exam">
             <span class="pp-tile-top">
               <span class="pp-label">01 / QUICK</span>
               <span class="pp-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg></span>
@@ -228,7 +228,7 @@ PRESS.register({
             <span class="pp-name">模拟考试</span>
             <span class="pp-meta2">TX WINDOW · 40 题 / 60 min</span>
           </a>
-          <a class="pp-tile pp-tile--wide" href="#">
+          <a class="pp-tile pp-tile--wide" href="#/mistakes">
             <span class="pp-tile-top">
               <span class="pp-label">02 / QUICK</span>
               <span class="pp-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
@@ -237,7 +237,7 @@ PRESS.register({
             <span class="pp-meta2">按遗忘曲线排序</span>
             <span class="pp-tile-stat" aria-hidden="true">32</span>
           </a>
-          <a class="pp-tile" href="#">
+          <a class="pp-tile" href="#/waveform-lab">
             <span class="pp-tile-top">
               <span class="pp-label">03 / QUICK</span>
               <span class="pp-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
@@ -245,7 +245,7 @@ PRESS.register({
             <span class="pp-name">波形实验室</span>
             <span class="pp-meta2">RUN / STOP · 波形与瀑布</span>
           </a>
-          <a class="pp-tile" href="#">
+          <a class="pp-tile" href="#/progress">
             <span class="pp-tile-top">
               <span class="pp-label">04 / QUICK</span>
               <span class="pp-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
@@ -253,7 +253,7 @@ PRESS.register({
             <span class="pp-name">学习进度</span>
             <span class="pp-meta2">28 天值机日志</span>
           </a>
-          <a class="pp-tile" href="#">
+          <a class="pp-tile" href="#/reference">
             <span class="pp-tile-top">
               <span class="pp-label">05 / QUICK</span>
               <span class="pp-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
@@ -269,7 +269,7 @@ PRESS.register({
           <h2 id="closing-title">今天，先把信号调到 S9</h2>
           <p>一次 10 分钟的定时练习，就够了。</p>
         </div>
-        <a class="pp-btn" href="#">每日挑战</a>
+        <a class="pp-btn" href="#/daily-challenge">每日挑战</a>
       </section>
 
     </div>

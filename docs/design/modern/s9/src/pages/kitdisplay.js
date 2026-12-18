@@ -69,9 +69,9 @@ S9.B.kitdisplay = () => `
         ], {
           id: 'ds-table', density: 'default', numCols: [2], monoFirstCol: false,
           headAttrs: [
-            'data-act="ds-sort" data-sort="ascending" aria-sort="ascending"',
-            'data-act="ds-sort" data-sort="none" aria-sort="none"',
-            'data-act="ds-sort" data-sort="none" aria-sort="none"',
+            'data-act="ds-sort" data-sort="ascending" aria-sort="ascending" tabindex="0" role="button"',
+            'data-act="ds-sort" data-sort="none" aria-sort="none" tabindex="0" role="button"',
+            'data-act="ds-sort" data-sort="none" aria-sort="none" tabindex="0" role="button"',
           ],
         })}
         <div class="s9-row">${F.label('排序态循环')}<span class="s9-note">none → ascending → descending → none，点表头切换并同步 ${F.mono('aria-sort')}（读屏能念出当前顺序）</span></div>

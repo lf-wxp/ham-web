@@ -95,7 +95,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（connector_and_cable_data_populated / every_connector_states_its_impedance / waterproofing_is_covered 断言）；本页无加载 / 错误 / 空态；题库无候选时自测整块不出现
 

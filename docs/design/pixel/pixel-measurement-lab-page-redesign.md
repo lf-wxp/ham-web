@@ -84,7 +84,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（meters_data_populated / pitfalls_and_solt_steps_are_populated 断言）；掩盖曲线由本地公式计算；本页无加载 / 错误态；页尾 0 块是未登记，不是空态错误
 

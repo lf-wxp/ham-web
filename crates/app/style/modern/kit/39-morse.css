@@ -1,0 +1,2517 @@
+/* ============================================================
+   莫尔斯电码 /morse（现代风 · MORSE KEY BENCH · S9 电键台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/morse.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「莫尔斯电码」段，
+   以及 `docs/design/modern/s9-morse-page-redesign.md`。
+
+   版式：页头 → 台面（音调 / 音量 / 试听 / 回执 / 一行统计）→ 训练台（四路信道列 +
+   单舞台）→ 码表索引 → 码表（字母两列连续行 / 数字 / 标点 / 专用符号 / 时值）→
+   三项听抄（缩语 + 单词并排，麦克风解码通栏）。
+   悬停与过渡在 `interaction.css` 的 `practice` 签名下；本文件只负责布局、字体与静态状态。
+   设计板专用的状态矩阵 / 数据契约 / 族级参考与说明脚注不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：14px 节奏 ---------- */
+  .md-morse-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* 包一层：避免 panel 的 `<section>` 直接挂在 `.md-page` 下被文章章节尺
+     （`#route-content .md-page > section:not(.md-closing)`，层外规则）加上 01 编号与大留白。 */
+  .md-morse-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .md-morse-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  .md-morse-page .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-morse-note {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* ---------- 页头：左文右标签；范围说明经 children 落进网格 ---------- */
+  .md-morse-page .md-page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 0;
+  }
+
+  .md-morse-page .md-page-head-row,
+  .md-morse-page .md-page-head-copy {
+    display: contents;
+  }
+
+  .md-morse-page .md-page-head-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    line-height: 23.25px;
+  }
+
+  .md-morse-page .md-page-head-title-row {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 4px 0 6px;
+  }
+
+  .md-morse-page .md-article-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .md-morse-page .md-page-head-badge {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .md-morse-count {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-morse-page .md-page-head .md-lede {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 66ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .md-morse-scope {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .md-morse-page .md-page-head-actions {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: start;
+    justify-self: end;
+    padding-left: 0;
+  }
+
+  .md-morse-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .md-morse-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .md-morse-head-note {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-morse-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-morse-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    color: var(--md-accent-ink);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-morse-jump svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-morse-jump:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-jumps .md-morse-jump {
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    font-size: 12px;
+  }
+
+  /* ---------- 台面：音调 / 音量 / 试听 + 回执 + 一行统计 ---------- */
+  .md-morse-console {
+    overflow: hidden;
+  }
+
+  .md-morse-console-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-morse-console-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 18px;
+    padding: 14px;
+  }
+
+  .md-morse-console-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .md-morse-btn-icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .md-morse-preview.md-btn {
+    gap: 6px;
+  }
+
+  .md-morse-playback {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 20px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-playback i {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--md-fg-muted);
+  }
+
+  .md-morse-playback b {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-morse-playback span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-playback[data-tone="playing"] i {
+    background: var(--md-blue);
+  }
+
+  .md-morse-playback[data-tone="playing"] b {
+    color: var(--md-blue);
+  }
+
+  .md-morse-statsline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 8px 14px 10px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-statsline-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .md-morse-statsline-item b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-morse-statsline-item span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-statsline-note {
+    margin-left: auto;
+  }
+
+  .md-morse-statsline-note .md-morse-note {
+    margin: 0;
+  }
+
+  /* ---------- 冲孔带：点 4×4 / 划 12×4 / 间隔透明 ---------- */
+  .md-morse-tape {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 9px;
+    color: currentColor;
+  }
+
+  .md-morse-tape i {
+    display: block;
+    height: 4px;
+    border-radius: var(--md-r-pill);
+    background: currentColor;
+  }
+
+  .md-morse-tape i[data-sym="dot"] {
+    width: 4px;
+  }
+
+  .md-morse-tape i[data-sym="dash"] {
+    width: 12px;
+  }
+
+  .md-morse-tape > [data-char] {
+    display: contents;
+  }
+
+  .md-morse-tape i[data-active="1"] {
+    background: var(--md-green);
+  }
+
+  .md-morse-tape--lg {
+    flex-wrap: wrap;
+    gap: 8px 11px;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 14px;
+  }
+
+  .md-morse-tape--lg > [data-char] {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+  }
+
+  .md-morse-tape--lg > [data-word] {
+    margin-inline-start: 12px;
+  }
+
+  .md-morse-tape--lg i {
+    flex: none;
+    height: 7px;
+  }
+
+  .md-morse-tape--lg i[data-sym="dot"] {
+    width: 7px;
+  }
+
+  .md-morse-tape--lg i[data-sym="dash"] {
+    width: 24px;
+  }
+
+  .md-morse-tape--inline {
+    gap: 2px;
+  }
+
+  /* ---------- 训练台：四路信道列 + 单舞台 ---------- */
+  .md-morse-bench {
+    overflow: hidden;
+  }
+
+  .md-morse-bench:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-bench-body {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .md-morse-channels {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-right: 1px solid var(--md-border);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-channel {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 8px;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 62px;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--md-border);
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--md-fg);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-morse-channel:last-of-type {
+    border-bottom: 0;
+  }
+
+  .md-morse-channel:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -3px;
+  }
+
+  .md-morse-channel[data-on="1"] {
+    border-left-color: var(--md-accent);
+    background: var(--md-accent-wash);
+  }
+
+  .md-morse-channel-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .md-morse-channel[data-on="1"] .md-morse-channel-no {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-channel-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .md-morse-channel-main b {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-morse-channel-main > span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .md-morse-channel-main b span {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .md-morse-channel-lamp {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--md-border-strong);
+  }
+
+  .md-morse-channel[data-on="1"] .md-morse-channel-lamp {
+    background: var(--md-accent);
+    box-shadow: 0 0 0 3px var(--md-accent-wash);
+  }
+
+  .md-morse-channel-short {
+    display: none;
+  }
+
+  .md-morse-channel-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-channel-foot .md-mono {
+    color: var(--md-fg);
+    font-size: 12px;
+  }
+
+  .md-morse-channel-foot .md-morse-note {
+    margin: 0;
+  }
+
+  .md-morse-stages {
+    min-width: 0;
+  }
+
+  .md-morse-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .md-morse-stage[hidden] {
+    display: none;
+  }
+
+  .md-morse-stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .md-morse-stage-head h3 {
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-morse-stage-head p {
+    margin: 3px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-morse-stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ---------- Koch 抄收 ---------- */
+  .md-morse-config {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .md-morse-config-ranges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 18px;
+  }
+
+  .md-morse-learned {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .md-morse-learned-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .md-morse-char {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background: var(--md-surface-2);
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+  }
+
+  .md-morse-char[data-state="new"] {
+    border-color: var(--md-accent);
+    background: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-char[data-state="warn"] {
+    border-color: var(--md-danger);
+    background: color-mix(in srgb, var(--md-danger) 8%, transparent);
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-char[data-state="quiet"] {
+    color: var(--md-fg-muted);
+  }
+
+  .md-morse-play {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-key-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-morse-key {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    border: 2px solid var(--md-border-control);
+    border-radius: 50%;
+    background: var(--md-surface);
+    color: var(--md-accent-ink);
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .md-morse-key.md-btn {
+    height: 76px;
+    padding: 0;
+    border: 2px solid var(--md-border-control);
+    border-radius: 50%;
+    background: var(--md-surface);
+    color: var(--md-accent-ink);
+    font: inherit;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .md-morse-key.md-btn::before,
+  .md-morse-key.md-btn::after {
+    display: none;
+  }
+
+  .md-morse-key svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .md-morse-key--lg,
+  .md-morse-key--lg.md-btn {
+    width: 84px;
+    height: 84px;
+  }
+
+  .md-morse-key--send {
+    width: 108px;
+    height: 108px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .md-morse-key--send svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .md-morse-key-label {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .md-morse-key[data-playing="1"],
+  .md-morse-key.md-btn[data-playing="1"] {
+    border-color: var(--md-blue);
+    color: var(--md-blue);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-blue) 16%, transparent);
+  }
+
+  .md-morse-key--send[data-state="active"] {
+    border-color: var(--md-accent);
+    background: var(--md-accent);
+    color: var(--md-accent-fg);
+    box-shadow: 0 0 0 3px var(--md-accent-wash);
+  }
+
+  .md-morse-key--send[data-state="active"] .md-morse-key-label {
+    color: var(--md-accent-fg);
+  }
+
+  .md-morse-key:focus-visible,
+  .md-morse-key.md-btn:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-key-hint {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .md-morse-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-morse-copy-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .md-morse-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .md-morse-input {
+    height: 40px;
+    min-width: 0;
+    flex: 1 1 180px;
+    padding: 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .md-morse-input-row .md-morse-input {
+    flex: 1 1 180px;
+  }
+
+  .md-morse-input--short {
+    flex: 0 0 96px;
+  }
+
+  .md-morse-verdict {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-morse-verdict[data-tone="right"] {
+    color: var(--md-green-ink);
+  }
+
+  .md-morse-verdict[data-tone="wrong"] {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-verdict[data-tone="blue"] {
+    color: var(--md-blue);
+  }
+
+  .md-morse-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-mark-groups {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--md-font-mono);
+    font-size: 15px;
+  }
+
+  .md-morse-mark-groups span {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .md-morse-mark-groups b {
+    padding: 1px 2px;
+    color: var(--md-green-ink);
+    font-weight: 500;
+  }
+
+  .md-morse-mark-groups b[data-ok="0"] {
+    background: color-mix(in srgb, var(--md-danger) 10%, transparent);
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-result-score {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-levelup {
+    color: var(--md-gold-ink);
+    font-size: 12px;
+  }
+
+  .md-morse-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .md-morse-meter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-bar {
+    position: relative;
+  }
+
+  .md-morse-bar .md-bar-track {
+    height: 6px;
+    border: 0;
+    border-radius: var(--md-r-pill);
+    background: var(--md-surface-3);
+  }
+
+  .md-morse-bar .md-bar-fill {
+    border-radius: var(--md-r-pill);
+  }
+
+  .md-morse-bar > b {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--md-green);
+  }
+
+  .md-morse-errors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .md-morse-error-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .md-morse-error {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 2px 6px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-error b {
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--md-fg);
+  }
+
+  .md-morse-error span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-error[data-tone="warn"] {
+    border-color: var(--md-danger);
+    background: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-morse-error[data-tone="warn"] b,
+  .md-morse-error[data-tone="warn"] span {
+    color: var(--md-danger-ink);
+  }
+
+  /* ---------- 呼号抄收 ---------- */
+  .md-morse-runner-config {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+  }
+
+  .md-morse-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .md-morse-session {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-session .md-mono {
+    color: var(--md-fg);
+  }
+
+  .md-morse-delta {
+    color: var(--md-green-ink);
+  }
+
+  .md-morse-delta[data-tone="down"] {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .md-morse-runner-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-runner-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+
+  .md-morse-runner-fields .md-field {
+    flex: 0 1 190px;
+  }
+
+  .md-morse-runner-fields .md-field:nth-child(2) {
+    flex: 0 1 110px;
+  }
+
+  .md-morse-runner-fields .md-morse-input {
+    width: 100%;
+  }
+
+  .md-morse-runner-submit {
+    flex: none;
+  }
+
+  .md-morse-runner-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .md-morse-log {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .md-morse-log-table {
+    font-size: 12px;
+  }
+
+  .md-morse-log .md-morse-log-table th,
+  .md-morse-log .md-morse-log-table td {
+    padding: 4px 8px;
+  }
+
+  .md-morse-log-wrong {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-runner-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .md-morse-runner-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-misses {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+
+  .md-morse-miss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ---------- 解码练习 ---------- */
+  .md-morse-decode-config {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .md-morse-decode-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  .md-morse-opts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .md-morse-opt-label {
+    margin-right: 2px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .md-morse-decode-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+
+  .md-morse-decode-ranges .md-range-row {
+    flex: 0 1 260px;
+  }
+
+  .md-morse-decode-main {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-decode-key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .md-morse-decode-input {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-morse-choice {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .md-morse-choice-key {
+    display: flex;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 52px;
+    padding: 6px 4px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background: var(--md-surface-2);
+    color: var(--md-fg);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .md-morse-choice-key .md-morse-tape {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-choice-key[data-state="right"] {
+    border-color: var(--md-green);
+    background: var(--md-accent-wash);
+  }
+
+  .md-morse-choice-key[data-state="right"] span:first-child {
+    color: var(--md-green-ink);
+  }
+
+  .md-morse-choice-key[data-state="wrong"] {
+    border-color: var(--md-danger);
+    background: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-morse-choice-key[data-state="wrong"] span:first-child {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-choice-key[data-state="muted"] {
+    opacity: 0.55;
+  }
+
+  .md-morse-choice-key:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-choice-key:disabled {
+    cursor: default;
+  }
+
+  .md-morse-read-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-decode-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 12px;
+  }
+
+  .md-morse-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--md-border);
+    background: var(--md-border);
+  }
+
+  .md-morse-stat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 5px;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--md-surface);
+  }
+
+  .md-morse-stat .md-label {
+    flex-basis: 100%;
+  }
+
+  .md-morse-stat b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-morse-stat-unit {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-week-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .md-morse-week {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    min-height: 58px;
+  }
+
+  .md-morse-week--empty {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .md-morse-week-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .md-morse-week-track {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 42px;
+    overflow: hidden;
+    background: var(--md-surface-3);
+  }
+
+  .md-morse-week-track i {
+    width: 100%;
+    background: var(--md-blue);
+  }
+
+  .md-morse-week-col span:last-child {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-morse-decode-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* ---------- 发报练习 ---------- */
+  .md-morse-send-config {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+
+  .md-morse-send-display {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-send-target {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .md-morse-send-target b {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+  }
+
+  .md-morse-send-marks {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-morse-send-marks > span:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-send-marks .md-morse-tape {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-send-marks-empty {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-send-main {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  .md-morse-send-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .md-morse-send-readout-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: var(--md-fg);
+    font-size: 13px;
+  }
+
+  .md-morse-send-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+
+  .md-morse-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .md-morse-score i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--md-border-strong);
+  }
+
+  .md-morse-score b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .md-morse-score[data-tone="right"] i {
+    background: var(--md-green);
+  }
+
+  .md-morse-score[data-tone="wrong"] i {
+    background: var(--md-danger);
+  }
+
+  /* ---------- 码表索引与码表 ---------- */
+  .md-morse-sheet-index {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background: var(--md-surface-2);
+  }
+
+  .md-morse-sheet-index-label {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .md-morse-sheet-index-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .md-morse-sheet-index .md-morse-note {
+    margin-left: auto;
+  }
+
+  .md-morse-sheet-index .md-morse-jump {
+    align-items: center;
+    min-height: 24px;
+  }
+
+  .md-morse-sheet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .md-morse-sheet-main,
+  .md-morse-sheet-side,
+  .md-morse-sheet-low {
+    min-width: 0;
+  }
+
+  .md-morse-sheet-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .md-morse-sheet {
+    overflow: hidden;
+  }
+
+  .md-morse-sheet:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-letter-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .md-morse-letter-col {
+    min-width: 0;
+  }
+
+  .md-morse-letter-col + .md-morse-letter-col {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-morse-letter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--md-border);
+    background: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .md-morse-letter-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-morse-letter-row {
+    display: grid;
+    grid-template-columns: 22px 24px 64px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 2px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--md-border);
+    background: transparent;
+    color: var(--md-fg);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-morse-letter-item:last-child .md-morse-letter-row {
+    border-bottom: 0;
+  }
+
+  .md-morse-letter-row[data-playing="1"] {
+    background: var(--md-blue-wash);
+  }
+
+  .md-morse-letter-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-morse-letter-no {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+  }
+
+  .md-morse-letter-ch {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-display);
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .md-morse-letter-row .md-morse-tape {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-letter-word {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-morse-letter-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-fg-muted);
+    opacity: 0.5;
+  }
+
+  .md-morse-letter-play svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .md-morse-cell-grid {
+    display: grid;
+    gap: 1px;
+    background: var(--md-border);
+  }
+
+  .md-morse-cell-grid--digits {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .md-morse-cell-grid--punct {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .md-morse-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 6px 4px;
+    border: 0;
+    background: var(--md-surface);
+    color: var(--md-fg);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .md-morse-cell[data-playing="1"] {
+    background: var(--md-blue-wash);
+  }
+
+  .md-morse-cell:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-morse-cell-ch {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-morse-cell--punct .md-morse-cell-ch {
+    font-size: 17px;
+  }
+
+  .md-morse-cell .md-morse-tape {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-prosign-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--md-border);
+  }
+
+  .md-morse-prosign {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: 58px;
+    padding: 8px 10px;
+    border: 0;
+    background: var(--md-surface);
+    color: var(--md-fg);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-morse-prosign[data-playing="1"] {
+    background: var(--md-blue-wash);
+  }
+
+  .md-morse-prosign:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-morse-prosign-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .md-morse-prosign-top b {
+    color: var(--md-accent-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-morse-prosign-top .md-morse-tape {
+    color: var(--md-accent-ink);
+  }
+
+  .md-morse-prosign-meaning {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .md-morse-time-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-morse-time {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-morse-time:last-child {
+    border-bottom: 0;
+  }
+
+  .md-morse-time-bar {
+    display: flex;
+    align-items: center;
+    height: 8px;
+  }
+
+  .md-morse-time-bar i {
+    display: block;
+    width: var(--w);
+    height: 6px;
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-pill);
+    background: var(--md-surface-3);
+  }
+
+  .md-morse-time-bar i[data-kind="dot"] {
+    background: var(--md-accent);
+    border-color: var(--md-accent);
+  }
+
+  .md-morse-time-bar i[data-kind="dash"] {
+    background: var(--md-accent-ink);
+    border-color: var(--md-accent-ink);
+  }
+
+  .md-morse-time-bar i[data-kind="intra"],
+  .md-morse-time-bar i[data-kind="char"] {
+    background: var(--md-blue);
+    border-color: var(--md-blue);
+  }
+
+  .md-morse-time-bar i[data-kind="word"] {
+    background: var(--md-violet);
+    border-color: var(--md-violet);
+  }
+
+  .md-morse-time b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: end;
+  }
+
+  .md-morse-sheet-foot {
+    padding: 6px 12px 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-sheet-foot .md-morse-note {
+    margin: 0;
+  }
+
+  /* ---------- 三项听抄 ---------- */
+  .md-morse-aux {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .md-morse-aux:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* 复用 `ModernSectionHead`，按设计板 `.s9-morse-aux-head` 收成「眉标 / 标题」左列 +
+     右侧口径（窄屏折到第三行左对齐）。 */
+  .md-morse-aux .md-workbench-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 6px 14px;
+  }
+
+  .md-morse-aux .md-accent-label {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .md-morse-aux .md-workbench-title {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .md-morse-aux .md-workbench-sec-note {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin-left: 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: 0;
+    text-align: right;
+    text-transform: none;
+  }
+
+  @media (width < 640px) {
+    .md-morse-aux .md-workbench-sec {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-aux .md-workbench-sec-note {
+      grid-column: 1;
+      grid-row: 3;
+      text-align: left;
+    }
+  }
+
+  .md-morse-aux-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .md-morse-aux-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-morse-drill {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .md-morse-drill-q {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .md-morse-drill-q b {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-morse-drill-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .md-morse-drill-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background: var(--md-surface-2);
+    color: var(--md-fg);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-morse-drill-opt > span:first-child {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+  }
+
+  .md-morse-drill-opt:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-morse-drill-opt[data-state="right"] {
+    border-color: var(--md-green);
+    background: var(--md-accent-wash);
+  }
+
+  .md-morse-drill-opt[data-state="right"] > span:last-child {
+    color: var(--md-green-ink);
+  }
+
+  .md-morse-drill-opt[data-state="wrong"] {
+    border-color: var(--md-danger);
+    background: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-morse-drill-opt[data-state="wrong"] > span:last-child {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-drill-opt[data-state="muted"] {
+    opacity: 0.55;
+  }
+
+  .md-morse-drill-opt:disabled {
+    cursor: default;
+  }
+
+  .md-morse-drill-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-drill-foot .md-btn {
+    margin-left: auto;
+  }
+
+  .md-morse-word-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .md-morse-word-top .md-morse-note {
+    margin: 0;
+  }
+
+  /* ---------- 麦克风解码 ---------- */
+  .md-morse-decoder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-morse-decoder-state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-morse-decoder-state i {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--md-fg-muted);
+  }
+
+  .md-morse-decoder-state b {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-morse-decoder-state span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-morse-decoder-state[data-tone="gold"] i {
+    background: var(--md-gold);
+  }
+
+  .md-morse-decoder-state[data-tone="blue"] i {
+    background: var(--md-blue);
+  }
+
+  .md-morse-decoder-state[data-tone="blue"] b {
+    color: var(--md-blue);
+  }
+
+  .md-morse-decoder-state[data-tone="red"] i {
+    background: var(--md-danger);
+  }
+
+  .md-morse-decoder-state[data-tone="red"] b {
+    color: var(--md-danger-ink);
+  }
+
+  .md-morse-decoder-error {
+    margin: 0;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-danger-ink);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-morse-decoder-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .md-morse-decoder-log {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px;
+    border-right: 1px solid var(--md-border);
+  }
+
+  .md-morse-decoder-log-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 112px;
+    padding: 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background: var(--md-surface-2);
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .md-morse-decoder-log-box .md-morse-note {
+    margin: 0;
+  }
+
+  .md-morse-decoder-pending {
+    color: var(--md-blue);
+  }
+
+  .md-morse-decoder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .md-morse-decoder-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .md-morse-decoder-readouts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 11px;
+  }
+
+  .md-morse-decoder-readouts .md-bar-track {
+    flex: 1 1 100px;
+    min-width: 80px;
+    height: 6px;
+    border: 0;
+    border-radius: var(--md-r-pill);
+    background: var(--md-surface-3);
+  }
+
+  .md-morse-decoder-readouts .md-bar-fill {
+    border-radius: var(--md-r-pill);
+  }
+
+  .md-morse-lamp {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--md-fg-muted);
+  }
+
+  .md-morse-lamp[data-on="1"] {
+    background: var(--md-green);
+  }
+
+  .md-morse-decoder-match {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .md-morse-decoder-match .md-bar-track {
+    flex: 1 1 100%;
+    height: 6px;
+    border: 0;
+    border-radius: var(--md-r-pill);
+    background: var(--md-surface-3);
+  }
+
+  .md-morse-decoder-match .md-bar-fill {
+    border-radius: var(--md-r-pill);
+  }
+
+  /* ---------- 响应式：先收窄版心，再收列 ---------- */
+  @media (width < 1024px) {
+    .md-morse-bench-body {
+      grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .md-morse-sheet-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-sheet-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-morse-prosign-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 900px) {
+    .md-morse-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      justify-self: stretch;
+      min-width: 0;
+      padding-left: 0;
+    }
+
+    .md-morse-scope {
+      grid-column: 1;
+      grid-row: 4;
+    }
+
+    .md-morse-head-side {
+      flex: 1 1 auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .md-morse-jumps {
+      margin-left: auto;
+    }
+
+    .md-morse-bench-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-channels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-morse-channel {
+      border-right: 1px solid var(--md-border);
+    }
+
+    .md-morse-channel:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .md-morse-channel:nth-child(3),
+    .md-morse-channel:nth-child(4) {
+      border-bottom: 0;
+    }
+
+    .md-morse-channel-foot {
+      display: none;
+    }
+
+    .md-morse-config-ranges {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-aux-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-decoder-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-decoder-log {
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-morse-sheet-side {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-cell-grid--punct {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 720px) {
+    .md-morse-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-morse-count {
+      flex-basis: 100%;
+    }
+
+    .md-morse-page .md-page-head .md-lede {
+      font-size: 12px;
+    }
+
+    .md-morse-head-side {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      width: 100%;
+    }
+
+    .md-morse-head-tags,
+    .md-morse-head-note {
+      display: none;
+    }
+
+    .md-morse-jumps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      margin-left: 0;
+      gap: 8px;
+    }
+
+    .md-morse-jumps .md-morse-jump {
+      justify-content: center;
+      min-height: 32px;
+      padding: 4px 8px;
+      font-size: 13px;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .md-morse-console-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .md-morse-statsline {
+      padding: 6px 10px 8px;
+      gap: 4px 10px;
+    }
+
+    .md-morse-statsline-item b {
+      font-size: 16px;
+    }
+
+    .md-morse-statsline-note {
+      display: none;
+    }
+
+    .md-morse-channels {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .md-morse-channel {
+      grid-template-columns: 14px minmax(0, 1fr);
+      min-height: 54px;
+      padding: 6px 5px;
+      gap: 3px;
+      border-right: 1px solid var(--md-border);
+      border-bottom: 0;
+    }
+
+    .md-morse-channel:nth-child(2n) {
+      border-right: 1px solid var(--md-border);
+    }
+
+    .md-morse-channel:nth-child(4) {
+      border-right: 0;
+    }
+
+    .md-morse-channel-main b {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .md-morse-channel-full {
+      display: none;
+    }
+
+    .md-morse-channel-short {
+      display: inline;
+    }
+
+    .md-morse-channel-main > span,
+    .md-morse-channel-lamp {
+      display: none;
+    }
+
+    .md-morse-play {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-key-wrap {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .md-morse-decode-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-decode-key {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .md-morse-decode-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-send-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-send-main .md-morse-key {
+      justify-self: start;
+    }
+
+    .md-morse-sheet-index {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 6px 8px;
+      gap: 4px 8px;
+    }
+
+    .md-morse-sheet-index-label,
+    .md-morse-sheet-index .md-morse-note {
+      display: none;
+    }
+
+    .md-morse-sheet-index-links {
+      flex-wrap: nowrap;
+    }
+
+    .md-morse-sheet-index .md-morse-jump {
+      font-size: 12px;
+      gap: 0;
+    }
+
+    .md-morse-sheet-index .md-morse-jump svg {
+      display: none;
+    }
+
+    .md-morse-aux-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-drill {
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .md-morse-decoder-log-box {
+      min-height: 80px;
+    }
+
+    .md-morse-decoder-log,
+    .md-morse-decoder-side {
+      padding: 12px;
+    }
+
+    .md-morse-letter-row {
+      min-height: 40px;
+    }
+
+    .md-morse-cell-grid--punct {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .md-morse-prosign-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-morse-digits .md-morse-sheet-foot,
+    .md-morse-punct .md-morse-sheet-foot,
+    .md-morse-prosigns .md-morse-sheet-foot,
+    .md-morse-timing .md-morse-sheet-foot {
+      display: none;
+    }
+
+    .md-morse-choice {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-morse-send-display {
+      gap: 6px 12px;
+      padding: 10px;
+    }
+
+    .md-morse-send-target b {
+      font-size: 28px;
+    }
+
+    .md-morse-session-actions {
+      margin-left: 0;
+    }
+
+    .md-morse-time {
+      grid-template-columns: 104px minmax(0, 1fr) 18px;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-morse-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-morse-scope {
+      font-size: 12px;
+    }
+
+    .md-morse-letter-row {
+      grid-template-columns: 14px 18px minmax(0, 1fr) 14px;
+      grid-template-areas:
+        "no ch tape play"
+        "no word word play";
+      grid-template-rows: auto auto;
+      row-gap: 1px;
+      min-height: 44px;
+      padding: 3px 7px;
+    }
+
+    .md-morse-letter-no {
+      grid-area: no;
+    }
+
+    .md-morse-letter-ch {
+      grid-area: ch;
+      font-size: 18px;
+    }
+
+    .md-morse-letter-row .md-morse-tape {
+      grid-area: tape;
+    }
+
+    .md-morse-letter-word {
+      grid-area: word;
+      font-size: 10px;
+    }
+
+    .md-morse-letter-play {
+      grid-area: play;
+    }
+
+    .md-morse-stage {
+      padding: 12px;
+    }
+
+    .md-morse-stage-head h3 {
+      font-size: 14px;
+    }
+
+    .md-morse-play {
+      padding: 12px;
+    }
+
+    .md-morse-key,
+    .md-morse-key.md-btn {
+      width: 64px;
+      height: 64px;
+    }
+
+    .md-morse-key--lg,
+    .md-morse-key--lg.md-btn {
+      width: 72px;
+      height: 72px;
+    }
+
+    .md-morse-key--send {
+      width: 96px;
+      height: 96px;
+    }
+
+    .md-morse-cell {
+      min-height: 44px;
+    }
+
+    .md-morse-cell-ch {
+      font-size: 17px;
+    }
+
+    .md-morse-cell .md-morse-tape {
+      gap: 2px;
+    }
+
+    .md-morse-cell .md-morse-tape i {
+      height: 3px;
+    }
+
+    .md-morse-cell .md-morse-tape i[data-sym="dot"] {
+      width: 3px;
+    }
+
+    .md-morse-cell .md-morse-tape i[data-sym="dash"] {
+      width: 8px;
+    }
+
+    .md-morse-time {
+      grid-template-columns: 96px minmax(0, 1fr) 18px;
+      gap: 6px;
+      padding: 4px 8px;
+    }
+
+    .md-morse-drill-opts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-morse-drill-q b {
+      font-size: 32px;
+    }
+
+    .md-morse-read-preview .md-morse-note {
+      flex-basis: 100%;
+    }
+
+    .md-morse-bar {
+      height: auto;
+    }
+  }
+}

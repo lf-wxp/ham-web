@@ -4,20 +4,15 @@ use crate::ui::TextValue;
 
 /// morse 练习页的大圆键外壳：试听键（点击）与长按发报键（按下 / 松开）共用。
 ///
-/// 为什么抽出来：三处各手写了一份 `shadow-lg shadow-primary/25` 软阴影 + `hover:scale-105` /
-/// `active:scale-95` 缩放 + `focus-visible:ring-2` 实线焦点环，全是像素规范明令不要的东西
-/// （缩放的中间帧会让点阵图标变糊；焦点环与全站的 2px 虚线不是一套语言）。
-/// 这里改用 `pxl-btn pxl-btn-primary`：硬阴影、悬停上抬、按下下沉都是现成的。
-///
-/// 「正在播放 / 正在按住」由 `active` 驱动，落在 `data-state="active"` 上，CSS 里
-/// `.pxl-btn[data-state="active"]` 画成按下态（见 `controls.css`）—— 状态只信属性，不在 Rust
-/// 里拼类名。扩散圈原来用 `animate-ping`（放大 + 淡出），同样是缩放动画；换成内框逐帧闪烁。
+/// 现代风用 `.md-morse-key`（S9 圆形电键：76 / 84 / 108px，按住橙实底、播放蓝环）；
+/// 像素风用 `pxl-btn pxl-btn-primary`（硬阴影、悬停上抬、按下下沉，内框逐帧闪烁）。
+/// 两套皮肤只共用这一份按住 / 松开与键盘 Enter / 空格拍发逻辑，不各写一套。
 ///
 /// 仍是原生 `<button>`：长按发报要 `pointerdown` / `pointerup` / `pointerleave` 一组事件，
 /// `Button` 没有这条通道（见 `docs/ui/pixel.md` §10.3）。
 #[component]
 pub(super) fn MorseKey(
-  /// 尺寸类（`size-16` / `size-20` / `h-28 w-28`），都取 4 的倍数。
+  /// 尺寸类（像素风 `size-16` / `size-20` / `h-28 w-28`；现代风 `md-morse-key--send`）。
   class: &'static str,
   /// 正在播放 / 正在按住。
   #[prop(into)]
@@ -34,11 +29,13 @@ pub(super) fn MorseKey(
   on_up: Option<Callback<()>>,
   children: Children,
 ) -> impl IntoView {
+  let modern = crate::kit::is_modern_at_mount();
   let run = move |cb: Option<Callback<()>>| {
     if let Some(cb) = cb {
       cb.run(());
     }
   };
+  let key = move |ev: &web_sys::KeyboardEvent| ev.key();
   view! {
     <button
       type="button"
@@ -47,7 +44,7 @@ pub(super) fn MorseKey(
       aria-label=move || aria_label.as_ref().map(TextValue::get)
       // 只有长按发报键需要禁掉浏览器手势：`None` 时不输出 `style`，别留一个空属性。
       style=move || on_down.is_some().then_some("touch-action: none;")
-      class=if crate::kit::is_modern_at_mount() {
+      class=if modern {
         format!("md-morse-key select-none {class}")
       } else {
         format!("pxl-btn pxl-btn-primary relative select-none {class}")
@@ -57,13 +54,27 @@ pub(super) fn MorseKey(
       on:pointerup=move |_| run(on_up)
       on:pointerleave=move |_| run(on_up)
       on:pointercancel=move |_| run(on_up)
+      on:focusout=move |_| run(on_up)
+      on:keydown=move |ev: web_sys::KeyboardEvent| {
+        if on_down.is_some() && matches!(key(&ev).as_str(), "Enter" | " ") {
+          if ev.repeat() {
+            return;
+          }
+          ev.prevent_default();
+          run(on_down);
+        }
+      }
+      on:keyup=move |ev: web_sys::KeyboardEvent| {
+        if on_down.is_some() && matches!(key(&ev).as_str(), "Enter" | " ") {
+          ev.prevent_default();
+          run(on_up);
+        }
+      }
     >
       {move || {
-        active
-          .get()
-          .then(|| {
-            view! { <span class="pxl-blink pointer-events-none absolute inset-1 border-2 border-primary-foreground"></span> }
-          })
+        (!modern && active.get()).then(|| {
+          view! { <span class="pxl-blink pointer-events-none absolute inset-1 border-2 border-primary-foreground"></span> }
+        })
       }}
       {children()}
     </button>

@@ -695,3 +695,90 @@ html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]
     transition: none;
   }
 }
+
+/* ---------- 莫尔斯电码 /morse（签名 practice） ----------
+   电键 / 信道 / 码表行与格 / 听抄选项的悬停与过渡。设计板要求只做
+   background-color / border-color / color / box-shadow 的 120ms 过渡，
+   不位移、不缩放、不加循环动画；`data-playing` 与焦点环在 `39-morse.css` 的静态状态里。 */
+@layer components {
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-jump,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-channel,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-letter-row,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-cell,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-prosign,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-choice-key,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-drill-opt,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-key,
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-preview.md-btn {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease),
+      box-shadow var(--md-dur-fast) var(--md-ease);
+  }
+
+  html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-letter-play {
+    transition:
+      color var(--md-dur-fast) var(--md-ease),
+      opacity var(--md-dur-fast) var(--md-ease);
+  }
+
+  html[data-ui-style="modern"]
+    #route-content[data-sig="practice"]
+    .md-morse-letter-row:hover
+    .md-morse-letter-play,
+  html[data-ui-style="modern"]
+    #route-content[data-sig="practice"]
+    .md-morse-letter-row:focus-visible
+    .md-morse-letter-play {
+    color: var(--md-accent-ink);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-jumps .md-morse-jump:hover {
+      border-color: var(--md-accent);
+      background: var(--md-accent-wash);
+      text-decoration: none;
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-sheet-index .md-morse-jump:hover {
+      text-decoration: underline;
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-channel:not([data-on="1"]):hover {
+      background: var(--md-surface-3);
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"]
+      :is(.md-morse-letter-row, .md-morse-cell, .md-morse-prosign):hover:not(:disabled):not([data-playing="1"]) {
+      background: var(--md-surface-2);
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-choice-key:hover:not(:disabled) {
+      border-color: var(--md-border-control);
+      background: var(--md-surface-3);
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-drill-opt:hover:not(:disabled) {
+      border-color: var(--md-border-control);
+      background: var(--md-surface-3);
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"]
+      .md-morse-key:hover:not(:disabled):not([data-state="active"]):not([data-playing="1"]) {
+      border-color: var(--md-accent);
+      background: var(--md-accent-wash);
+      color: var(--md-accent-ink);
+      box-shadow: 0 0 0 3px var(--md-accent-wash);
+    }
+
+    html[data-ui-style="modern"] #route-content[data-sig="practice"] .md-morse-preview.md-btn:hover:not(:disabled) {
+      transform: none;
+      border-color: var(--md-accent);
+      background: var(--md-accent-wash);
+      color: var(--md-accent-ink);
+      box-shadow: none;
+    }
+  }
+}

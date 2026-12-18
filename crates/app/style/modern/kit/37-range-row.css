@@ -1,0 +1,46 @@
+/* ============================================================
+   参数滑杆行（通用 · 设计板 `.s9-morse-range-row`）
+   ------------------------------------------------------------
+   `ui::Knob` 现代风分支：左侧标签 + `ui::Slider` + 右侧读数与单位。
+   视觉覆盖（20px 细轨 / 14px 圆形滑块、触屏 44px 命中区）在
+   `legacy-utilities.css` 的 `.md-range-slider` 段（层外压过 `.md-slider`）。
+   ============================================================ */
+
+@layer components {
+  .md-range-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 80px;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .md-range-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-range-out {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .md-range-out i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  @media (width < 480px) {
+    .md-range-row {
+      grid-template-columns: 64px minmax(0, 1fr) 64px;
+      gap: 8px;
+    }
+  }
+}

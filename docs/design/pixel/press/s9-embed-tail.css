@@ -263,7 +263,8 @@ button.s9-flow-step:disabled { color: var(--muted); border-style: dashed; cursor
   min-height: 86px;
 }
 .s9-swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.s9-swatch { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: var(--r1); position: relative; cursor: pointer; }
+.s9-swatch { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: var(--r1); position: relative; }
+button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
 .s9-swatch[data-on='1'] { outline: 1px solid var(--accent); outline-offset: 2px; }
 .s9-type-row { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding: 8px 0; }
 .s9-type-row > :first-child { width: 132px; flex: none; }
@@ -821,6 +822,76 @@ button.s9-flow-step:not(:disabled):hover {
 .s9-input,
 .s9-textarea,
 .s9-input-addon input { cursor: text; }
+
+/* 10) 悬停 / 按下 / 焦点补全：页面专属的可点控件。
+   `.s9-def` 那一批只在页面样式里写了 `cursor: pointer`，鼠标移上去画面没有任何变化，
+   点下去也不给反馈；与统一控件一样补齐 hover 洗底、active 下沉与焦点环。 */
+.s9-gear-model:not(:disabled):hover,
+.s9-gear-preset:not(:disabled):hover,
+.s9-gear-related-chip:not(:disabled):hover,
+.s9-tb-catbtn:not(:disabled):hover,
+.s9-tb-maptoggle:not(:disabled):hover,
+.s9-us-principle:not([data-on='1']):hover,
+.s9-us-token:not([data-on='1']):hover,
+.s9-us-icon-cell:not([data-on='1']):hover,
+button.s9-daily-vcell:not(:disabled):hover,
+.s9-heat-cell[data-act]:not(:disabled):hover,
+.s9-result:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+
+.s9-gear-link:hover,
+.s9-daily-explain-btn:hover,
+.s9-flash-explain-btn:hover,
+.s9-nec-details summary:hover,
+.s9-cl-scp-note summary:hover,
+.s9-vq-intro-details summary:hover {
+  color: var(--accent-ink);
+}
+
+.s9-gear-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.s9-morse-switch:hover,
+.s9-mobile-dock-item:hover,
+.s9-phone-dock-item:hover {
+  color: var(--fg);
+  background: var(--blue-wash);
+}
+
+.s9-morse-switch:hover > i { border-color: var(--accent); }
+
+.s9-sm-topo-btn:not([data-on='1']):hover { color: var(--accent-ink); }
+
+.s9-sm-range:hover { accent-color: var(--accent); }
+
+button.s9-swatch:hover,
+.s9-swatch[data-act]:hover,
+button.s9-swatch:focus-visible,
+.s9-swatch[data-act]:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+
+.s9-gm-hit:hover,
+.s9-gm-hit[data-hover='1'] { fill: var(--blue-wash); }
+
+.s9-heat-cell[data-act]:not(:disabled):hover { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+.s9-gear-model:not(:disabled):active,
+.s9-gear-preset:not(:disabled):active,
+.s9-gear-related-chip:not(:disabled):active,
+button.s9-daily-vcell:not(:disabled):active,
+.s9-sm-topo-btn:not(:disabled):active,
+.s9-tb-catbtn:not(:disabled):active,
+.s9-tb-maptoggle:not(:disabled):active,
+.s9-us-principle:not(:disabled):active,
+.s9-us-token:not(:disabled):active,
+.s9-us-icon-cell:not(:disabled):active {
+  transform: translateY(2px);
+  filter: brightness(.96);
+}
+
+.s9-nec-details summary,
+.s9-cl-scp-note summary,
+.s9-vq-intro-details summary { border-radius: var(--r1); }
 
 /* responsive.css */
 /* ---------- 视口断点：480 / 640 / 720 / 900 / 1024 + 外壳 768 / 360 ----------

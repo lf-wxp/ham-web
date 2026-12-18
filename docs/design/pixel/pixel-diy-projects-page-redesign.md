@@ -193,7 +193,7 @@
 
 ## 4. 状态与交互
 
-通用交互、焦点、降级与「设计板内为静态展示」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
+通用交互、焦点、降级与「设计板内控件可交互、数据为静态样本」的约定见 [`pixel-press.md`](pixel-press.md) §4.8；本页特有的状态如下。
 
 - **空态 / 错误 / 加载**：常量恒非空（diy_projects 单测：6 张卡 / 项目名唯一 / 五组字段非空 / 每个筛选值都有项目）；筛选可产生 0 结果；本机进度默认为空；/diy-projects 不在 topic_quiz::TOPIC_TOPS 且 related::RELATED 未登记，页尾两块都不出现
 

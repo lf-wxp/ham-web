@@ -250,6 +250,117 @@ impl RunnerStats {
   }
 }
 
+/// 每轮通联数，跳过也占一个名额。
+pub const SESSION_QSOS: u32 = 10;
+
+/// 一次实际提交的抄收记录。
+#[derive(Debug, Clone)]
+pub struct Logged {
+  pub ex: Exchange,
+  pub result: QsoResult,
+  pub call: String,
+  pub serial: String,
+  pub wpm: u32,
+  pub replays: u32,
+}
+
+/// 看答案和跳过都不计分；提前结束相当于跳过全部剩余通联。
+#[derive(Clone, Copy)]
+pub enum Attempt<'a> {
+  Record { call: &'a str, serial: &'a str },
+  Skip,
+  Finish,
+}
+
+/// 一轮抄收。只有从进行中跨到结束的那次操作能结算累计成绩。
+#[derive(Debug)]
+pub struct Session {
+  current: Exchange,
+  decoy: Option<Exchange>,
+  replays: u32,
+  skipped: u32,
+  log: Vec<Logged>,
+}
+
+impl Session {
+  pub fn new(pileup: bool, rng: &mut impl FnMut() -> f64) -> Self {
+    Self {
+      current: Exchange::random(0, rng),
+      decoy: pileup.then(|| Exchange::random(0, rng)),
+      replays: 0,
+      skipped: 0,
+      log: Vec::new(),
+    }
+  }
+
+  pub fn attempted(&self) -> u32 {
+    self.log.len() as u32 + self.skipped
+  }
+
+  pub fn score(&self) -> u32 {
+    self.log.iter().map(|l| l.result.points).sum()
+  }
+
+  pub fn finished(&self) -> bool {
+    self.attempted() >= SESSION_QSOS
+  }
+
+  pub fn log(&self) -> &[Logged] {
+    &self.log
+  }
+
+  /// 当前目标台与可选的干扰台；结束后不再提供可播放的题目。
+  pub fn question(&self) -> Option<(&Exchange, Option<&Exchange>)> {
+    (!self.finished()).then_some((&self.current, self.decoy.as_ref()))
+  }
+
+  pub fn replay(&mut self) {
+    if !self.finished() {
+      self.replays += 1;
+    }
+  }
+
+  /// 返回本次操作是否生效。结算与生成下一题互斥，避免末题跳过后多发一台。
+  pub fn advance(
+    &mut self,
+    attempt: Attempt<'_>,
+    stats: &mut RunnerStats,
+    rng: &mut impl FnMut() -> f64,
+  ) -> bool {
+    if self.finished() {
+      return false;
+    }
+    match attempt {
+      Attempt::Record { call, serial } => {
+        let wpm = stats.wpm;
+        let result = check(&self.current, call, serial);
+        stats.record(&result, wpm);
+        if stats.adaptive {
+          stats.wpm = adapt_wpm(wpm, &result, self.replays);
+        }
+        self.log.push(Logged {
+          ex: self.current.clone(),
+          result,
+          call: call.trim().to_ascii_uppercase(),
+          serial: serial.trim().to_ascii_uppercase(),
+          wpm,
+          replays: self.replays,
+        });
+      }
+      Attempt::Skip => self.skipped += 1,
+      Attempt::Finish => self.skipped = SESSION_QSOS - self.log.len() as u32,
+    }
+    if self.finished() {
+      stats.finish_session(self.score());
+    } else {
+      self.current = Exchange::random(self.attempted(), rng);
+      self.decoy = stats.pileup.then(|| Exchange::random(0, rng));
+      self.replays = 0;
+    }
+    true
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -339,5 +450,63 @@ mod tests {
     s.finish_session(3);
     assert_eq!((s.qsos, s.calls_ok, s.top_wpm, s.best_score), (3, 1, 25, 3));
     assert_eq!(s.worst_chars(1), vec![('Q', 2)]);
+  }
+
+  #[test]
+  fn last_skip_settles_once_without_drawing_another_station() {
+    let mut stats = RunnerStats {
+      pileup: true,
+      ..RunnerStats::default()
+    };
+    let mut session = Session::new(true, &mut || 0.0);
+    let record = Attempt::Record {
+      call: "k0a",
+      serial: "001",
+    };
+    session.advance(record, &mut stats, &mut || 0.0);
+    for _ in 1..SESSION_QSOS - 1 {
+      session.advance(Attempt::Skip, &mut stats, &mut || 0.0);
+    }
+    assert_eq!(stats.sessions, 0);
+    assert_eq!(
+      session.question().unwrap().0.serial,
+      1 + 7 * (SESSION_QSOS - 1)
+    );
+    let mut no_draw = || panic!("结束后不能再生成目标台或干扰台");
+    assert!(session.advance(Attempt::Skip, &mut stats, &mut no_draw));
+    assert!(session.question().is_none());
+    for attempt in [Attempt::Skip, Attempt::Finish, record] {
+      assert!(!session.advance(attempt, &mut stats, &mut no_draw));
+    }
+    assert_eq!((stats.sessions, stats.qsos, stats.best_score), (1, 1, 3));
+  }
+
+  #[test]
+  fn last_record_and_early_finish_share_settlement() {
+    let mut stats = RunnerStats::default();
+    let mut session = Session::new(false, &mut || 0.0);
+    session.replay();
+    for i in 0..SESSION_QSOS {
+      let record = Attempt::Record {
+        call: " k0a ",
+        serial: &(1 + i * 7).to_string(),
+      };
+      session.advance(record, &mut stats, &mut || 0.0);
+    }
+    assert_eq!((session.log()[0].replays, session.log()[1].replays), (1, 0));
+    assert_eq!(stats.wpm, default_wpm() + SESSION_QSOS - 1);
+    assert_eq!((stats.sessions, stats.best_score), (1, SESSION_QSOS * 3));
+    assert!(!session.advance(Attempt::Finish, &mut stats, &mut || 0.0));
+
+    let mut next = Session::new(false, &mut || 0.0);
+    assert!(next.advance(Attempt::Finish, &mut stats, &mut || panic!(
+      "提前结束不出题"
+    )));
+    assert_eq!(next.attempted(), SESSION_QSOS);
+    assert!(next.question().is_none());
+    assert_eq!(
+      (stats.sessions, stats.qsos, stats.best_score),
+      (2, SESSION_QSOS, SESSION_QSOS * 3)
+    );
   }
 }
