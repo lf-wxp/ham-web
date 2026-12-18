@@ -550,6 +550,11 @@ html[data-ui-style="modern"][data-bg-grid="on"] body {
    循环动画一并停掉，兑现设置抽屉里「关闭所有过渡与循环动画」的承诺。
    像素风的半边在 `style/pixel/motion.css`（同一属性名，两套皮肤各自实现）。
    选择器盖住整个 `<html>` 子树：Portal 出来的弹层也在 `body` 下，一并覆盖。 */
+html[data-ui-style="modern"][data-pixel-motion="off"] {
+  /* 平滑滚动也算过渡：`pixel/motion.css` 的通配规则不含 `<html>` 本身，这里补上根视口。 */
+  scroll-behavior: auto;
+}
+
 html[data-ui-style="modern"][data-pixel-motion="off"] *,
 html[data-ui-style="modern"][data-pixel-motion="off"] *::before,
 html[data-ui-style="modern"][data-pixel-motion="off"] *::after {

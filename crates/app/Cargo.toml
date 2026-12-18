@@ -72,6 +72,8 @@ features = [
   "File",
   "FileList",
   "FileReader",
+  # 页内跳转焦点移交不触发即时滚动（`util::focus_without_scroll`）：现代风由页面滚动负责平滑落位
+  "FocusOptions",
   "FormData",
   "GainNode",
   "Headers",
@@ -131,6 +133,9 @@ features = [
   "ResizeObserver",
   "Response",
   "ScriptProcessorNode",
+  # 自绘滚动条拖拽与路由回顶必须即时到位（不跟现代风的 `scroll-behavior: smooth` 走）
+  "ScrollBehavior",
+  "ScrollToOptions",
   "ServiceWorker",
   "ServiceWorkerContainer",
   "ServiceWorkerRegistration",

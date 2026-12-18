@@ -413,11 +413,11 @@ test.describe("响应：首屏看不到的不先建", () => {
     const band = page.locator(".md-hero-band");
     await expect(band).toBeVisible();
     await expect(band).not.toHaveAttribute("data-offscreen");
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
     await expect(band).toHaveAttribute("data-offscreen", "");
     const state = await page.locator(".md-aurora").evaluate((el) => getComputedStyle(el).animationPlayState);
     expect(state, "首屏滚走之后极光动画还在跑").toBe("paused");
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(band).not.toHaveAttribute("data-offscreen");
   });
 
@@ -829,7 +829,7 @@ for (const style of ["pixel", "modern"] as const) {
     await expect
       .poll(() =>
         page.evaluate(() => {
-          window.scrollTo(0, document.documentElement.scrollHeight);
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
           const bar = [...document.querySelectorAll<HTMLElement>("[data-fixed-bottom]")].find(
             (el) => el.offsetHeight > 0,
           );

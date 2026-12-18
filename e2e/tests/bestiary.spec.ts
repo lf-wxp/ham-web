@@ -181,7 +181,7 @@ test.describe("干扰图鉴（现代风）", () => {
     await expect(page.getByRole("button", { name: /显示更多/ })).toHaveCount(0);
 
     // 滚到底再切页：切页后档案面板回到吸顶条下方，新一页从第一行开始看。
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await pager.getByRole("button", { name: "2", exact: true }).click();
     await expect(rows).toHaveCount(6);
     await expect(meta).toContainText("第 2 / 2 页 · 共 30 个");

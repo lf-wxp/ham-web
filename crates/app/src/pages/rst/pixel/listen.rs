@@ -1,43 +1,35 @@
 use ham_web_core::rst::SIGNAL_STRENGTH;
 use leptos::prelude::*;
 
+use super::super::{audio::SignalPlayer, draw_signal};
 use crate::components::quiz_option::QuizOption;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
-use crate::morse_audio::play_tone;
 use crate::ui::{Button, Variant};
-use crate::util::random;
-
-/// 试听音调（Hz）。
-const TONE_FREQ: f32 = 700.0;
-
-/// 信号强度 → 音量（与 RST 页试听一致：S1≈0.05 … S9≈0.85）。
-fn level_of(i: usize) -> f32 {
-  0.05 + 0.10 * i as f32
-}
 
 /// RST 听力训练：播放随机强度的纯音，判断其 S 值（1–9）。
 #[component]
 pub(super) fn RstListen() -> impl IntoView {
-  let target = RwSignal::new(0usize);
+  let player = SignalPlayer::new();
+  let target = RwSignal::new(draw_signal());
   let feedback = RwSignal::new(None::<bool>);
   let correct = RwSignal::new(0usize);
   let wrong = RwSignal::new(0usize);
 
   let new_round = move || {
-    target.set((random() * SIGNAL_STRENGTH.len() as f64) as usize);
+    player.reset();
+    target.set(draw_signal());
     feedback.set(None);
   };
-  new_round();
 
-  let play = move || {
-    let level = level_of(target.get());
-    play_tone(TONE_FREQ, level, 0.8);
-  };
+  let play = move || player.listen(target.get_untracked());
 
   let judge = move |i: usize| {
-    let ok = i == target.get();
+    if feedback.get_untracked().is_some() {
+      return;
+    }
+    let ok = i == target.get_untracked();
     if ok {
       correct.update(|v| *v += 1);
     } else {
@@ -90,7 +82,7 @@ pub(super) fn RstListen() -> impl IntoView {
                 } else {
                   view! {
                     <span class="text-hp-text">
-                      {tf("common.correct-answer", &[(k), (v)])}
+                      {move || tf("common.correct-answer", &[k, &kt_tracked(v)])}
                     </span>
                   }
                   .into_any()

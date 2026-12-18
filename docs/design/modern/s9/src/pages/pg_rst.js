@@ -170,7 +170,6 @@ S9.B.pg_rst = () => {
       </div>
       <div class="s9-rst-sub-row">
         <p class="s9-rst-sub">可懂度 R · 信号强度 S · 音调 T</p>
-        <a class="s9-rst-jump" href="#rst-drills" data-act="rst-jump" data-target="rst-drills">判读练习 ${F.iconSvg('chevron', { className: 's9-ico-inline' })}</a>
       </div>
       <p class="s9-rst-scope">话音常用 RS，CW 用 RST；T 只描述音调，不用于话音。</p>
     </div>

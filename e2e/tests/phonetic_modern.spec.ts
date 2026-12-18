@@ -238,7 +238,7 @@ test("现代风字母解释法：页头、用法条、连续拼读册与听辨�
   // 滚到目标并把焦点交给面板，不写 URL hash。
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(jump).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await jump.click();
   await expect(listen).toBeFocused();
   expect(await page.evaluate(() => window.location.hash)).toBe("");

@@ -44,7 +44,8 @@ fn focus_page_start() {
   if heading.get_attribute("tabindex").is_none() {
     let _ = heading.set_attribute("tabindex", "-1");
   }
-  let _ = heading.focus();
+  // 不在这里抢滚动：返回页首由 `to_top` 的平滑滚动负责，聚焦只负责把焦点交回标题。
+  crate::util::focus_without_scroll(&heading);
 }
 
 /// 返回顶部按钮是否持有焦点（藏掉它之前要查一次：按钮带着焦点被 `display: none`，
@@ -96,7 +97,8 @@ pub fn ModernScrollTop() -> impl IntoView {
       window.scroll_to_with_x_and_y(0.0, 0.0);
     }
     focus_page_start();
-    visible.set(false);
+    // 不在这里直接藏按钮：平滑滚动途中每个 scroll 事件仍会读到 `y > THRESHOLD`，
+    // 立刻置 false 会让监听器把按钮重新显示出来；交给滚动监听在越过阈值时藏。
   };
 
   view! {

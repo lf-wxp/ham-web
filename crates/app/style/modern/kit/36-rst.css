@@ -1,0 +1,1097 @@
+/* ============================================================
+   RST 信号报告 /rst（现代风 · RST READOUT BENCH）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_rst.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/rst」段，
+   以及 `docs/design/modern/s9-rst-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 / 派生计数 / 副标题 / 范围说明 + 静态标签）
+   → 5 项吸顶通道索引（窄屏横滑，只跳锚点不筛选）→ 报告结构（599 数字位 +
+   试听 S9 + 三条常用报告）→ R 5 格横条 → S / T 两条 9 行竖梯 →
+   判读练习（听辨 + 测验一台面板两格）。悬停与过渡在 `interaction.css` 的
+   `index` 签名下；本文件只负责布局、字体与静态状态。
+   设计板专用的状态矩阵 / 数据契约 / 族级参考不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 索引 → 报告结构 → R → S/T → 练习，14px 节奏 ---------- */
+  .md-rst-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .md-rst-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  /* ---------- 页头：左文右标签；范围说明经 children 落进网格 ---------- */
+  .md-rst-page .md-panel-head-title {
+    line-height: 1.55;
+  }
+
+  /* 西语练习说明比 480px 档的整行还宽，不能只在最窄档取消通用的不换行。 */
+  .md-rst-page .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rst-page .md-page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 0;
+  }
+
+  .md-rst-page .md-page-head-row,
+  .md-rst-page .md-page-head-copy {
+    display: contents;
+  }
+
+  .md-rst-page .md-page-head-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 11px;
+    letter-spacing: .08em;
+    /* 对齐设计板：眉标占父级 15px × 1.55 的一整行行盒，标题行从 27.25px 处起。 */
+    line-height: 23.25px;
+  }
+
+  .md-rst-page .md-page-head-title-row {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 4px 0 6px;
+  }
+
+  .md-rst-page .md-article-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+  }
+
+  .md-rst-page .md-page-head-badge {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .md-rst-count {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rst-page .md-page-head .md-lede {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 66ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .md-rst-scope {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .md-rst-page .md-page-head-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+    padding-left: 0;
+  }
+
+  .md-rst-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .md-rst-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .md-rst-index-jump:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-rst-index-jump svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ---------- 通道索引：5 项锚点，吸顶、窄屏横滑 ---------- */
+  .md-rst-index {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-rst-index-label {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-rst-index-list {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .md-rst-index-jump {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 10px;
+    border-left: 1px solid var(--md-border);
+    color: var(--md-accent-ink);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-rst-index-row {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--md-r-sm);
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.35;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-rst-index-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    /* 横滑容器四边都裁剪；内收后焦点环距边缘仍有 2px。 */
+    outline-offset: -4px;
+  }
+
+  .md-rst-index-row[data-on="1"] {
+    border-bottom-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-rst-index-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-rst-index-row[data-on="1"] .md-rst-index-no {
+    color: var(--md-accent-ink);
+  }
+
+  .md-rst-index-count {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 跳转目标：2s 高亮（左侧 2px 行动色 + 4% 洗底） ---------- */
+  .md-rst-anatomy,
+  .md-rst-r,
+  .md-rst-channel,
+  .md-rst-drills {
+    scroll-margin-top: 96px;
+  }
+
+  .md-rst-anatomy[data-on="1"],
+  .md-rst-r[data-on="1"],
+  .md-rst-channel[data-on="1"],
+  .md-rst-drills[data-on="1"] {
+    background-color: color-mix(in srgb, var(--md-accent) 4%, var(--md-surface));
+  }
+
+  .md-rst-anatomy:focus-visible,
+  .md-rst-r:focus-visible,
+  .md-rst-channel:focus-visible,
+  .md-rst-drills:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* ---------- 报告结构（ANATOMY） ---------- */
+  .md-rst-anatomy > .md-panel-body {
+    padding: 0;
+  }
+
+  .md-rst-anatomy-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  }
+
+  .md-rst-report {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+    border-right: 1px solid var(--md-border);
+  }
+
+  .md-rst-report-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .md-rst-report-kicker {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .md-rst-report-digits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .md-rst-digit {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 12px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    text-decoration: none;
+  }
+
+  .md-rst-digit-no {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 58px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rst-digit-label {
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .md-rst-digit-range {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .md-rst-digit:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-rst-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .md-rst-report-actions .md-btn {
+    flex: none;
+  }
+
+  .md-rst-report-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-rst-report-foot,
+  .md-rst-forms-foot {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .md-rst-forms {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 8px 18px;
+  }
+
+  .md-rst-form {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: baseline;
+    min-width: 0;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-rst-form:last-of-type {
+    border-bottom: 0;
+  }
+
+  .md-rst-form-token {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+
+  .md-rst-form-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .md-rst-form-main b {
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-rst-form-main span {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rst-form-len {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  /* ---------- R 横条：5 个等权档位，一格一档 ---------- */
+  .md-rst-r > .md-panel-body {
+    padding: 0;
+  }
+
+  .md-rst-r-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .md-rst-r-cell {
+    min-width: 0;
+    padding: 14px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-rst-r-cell:first-child {
+    border-left: 0;
+  }
+
+  .md-rst-r-code {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-rst-r-meaning {
+    min-height: 38px;
+    margin: 7px 0 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rst-channel-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  /* ---------- S / T 双列：两条 9 行竖梯 ---------- */
+  .md-rst-st-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .md-rst-channel > .md-panel-body {
+    padding: 0;
+  }
+
+  .md-rst-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-rst-row {
+    display: grid;
+    grid-template-columns: 28px 34px 74px minmax(0, 1fr);
+    gap: 9px;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-rst-row:last-child {
+    border-bottom: 0;
+  }
+
+  .md-rst-row--t {
+    grid-template-columns: 34px 74px minmax(0, 1fr);
+  }
+
+  .md-rst-play.md-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--md-r-sm);
+    background-color: transparent;
+    color: var(--md-accent-ink);
+    box-shadow: none;
+  }
+
+  .md-rst-play.md-btn::before,
+  .md-rst-play.md-btn::after {
+    display: none;
+  }
+
+  .md-rst-play-icon {
+    display: block;
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-left: 1px;
+  }
+
+  .md-rst-code {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-rst-meaning {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 判读练习：一块面板装两台仪器，中缝而不是两张卡 ---------- */
+  .md-rst-drills > .md-panel-body {
+    padding: 0;
+  }
+
+  .md-rst-drills-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .md-rst-drill {
+    min-width: 0;
+    padding: 14px 16px 12px;
+  }
+
+  .md-rst-drill + .md-rst-drill {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-rst-drill-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .md-rst-drill-head h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-rst-drill-meta {
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .md-rst-drill-hint {
+    margin: 4px 0 10px;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-rst-audio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 34px;
+  }
+
+  .md-rst-audio .md-btn {
+    flex: none;
+  }
+
+  .md-rst-audio-icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .md-rst-audio-status {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-rst-audio-status[data-tone="played"] {
+    color: var(--md-blue);
+  }
+
+  /* 听辨：9 档键就是 S 表，不是通用按钮组 */
+  .md-rst-skeys {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    margin: 10px 0;
+  }
+
+  /* 答后禁用只是锁定选择，正确与错选的颜色仍需可辨。 */
+  .md-rst-skey::before,
+  .md-rst-option::before {
+    display: none;
+  }
+
+  .md-rst-skey:disabled,
+  .md-rst-option:disabled {
+    opacity: 1;
+    filter: none;
+    cursor: default;
+  }
+
+  .md-rst-skey {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 0 5px;
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+  }
+
+  .md-rst-skey-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-border);
+  }
+
+  .md-rst-skey[data-live="1"] {
+    border-color: color-mix(in srgb, var(--md-accent) 45%, var(--md-border));
+    background-color: color-mix(in srgb, var(--md-accent) 8%, transparent);
+    color: var(--md-fg);
+  }
+
+  .md-rst-skey[data-live="1"] .md-rst-skey-bar {
+    background-color: var(--md-accent);
+  }
+
+  .md-rst-skey[data-state="right"] {
+    border-color: var(--md-green);
+    background-color: color-mix(in srgb, var(--md-green) 8%, transparent);
+  }
+
+  .md-rst-skey[data-state="wrong"] {
+    border-color: var(--md-danger);
+    background-color: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-rst-skey-label {
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* 测验：单通道读数 + 4 选 1 */
+  .md-rst-quiz-q {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+    min-height: 92px;
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rst-quiz-q:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-rst-quiz-code {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rst-quiz-channel {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-rst-quiz-channel i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--md-accent);
+  }
+
+  .md-rst-quiz-channel[data-ch="R"] i {
+    background-color: var(--md-blue);
+  }
+
+  .md-rst-quiz-channel[data-ch="T"] i {
+    background-color: var(--md-green);
+  }
+
+  .md-rst-quiz-hint {
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .md-rst-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .md-rst-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px 8px;
+    height: auto;
+    min-height: 40px;
+    padding: 7px 10px;
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .md-rst-option[data-state="right"] {
+    border-color: var(--md-green);
+    background-color: color-mix(in srgb, var(--md-green) 8%, transparent);
+  }
+
+  .md-rst-option[data-state="wrong"] {
+    border-color: var(--md-danger);
+    background-color: color-mix(in srgb, var(--md-danger) 8%, transparent);
+  }
+
+  .md-rst-option[data-state="muted"] {
+    border-color: var(--md-border);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+  }
+
+  .md-rst-option-letter {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+  }
+
+  .md-rst-option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-rst-option-flag {
+    flex: none;
+    margin-left: auto;
+    padding: 1px 5px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .md-rst-option[data-state="right"] .md-rst-option-flag {
+    background-color: color-mix(in srgb, var(--md-green) 10%, transparent);
+    color: var(--md-green-ink);
+  }
+
+  .md-rst-option[data-state="wrong"] .md-rst-option-flag {
+    background-color: color-mix(in srgb, var(--md-danger) 10%, transparent);
+    color: var(--md-danger-ink);
+  }
+
+  .md-rst-drills-foot {
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  /* ---------- 平板与窄屏：报告结构 / S·T / 练习改单列（<720） ---------- */
+  @media (width < 720px) {
+    .md-rst-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rst-page .md-page-head-kicker {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-rst-page .md-page-head-title-row {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .md-rst-scope {
+      grid-column: 1;
+      grid-row: 4;
+    }
+
+    .md-rst-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: auto;
+      justify-self: stretch;
+      margin-top: 8px;
+    }
+
+    .md-rst-head-side {
+      flex: 0 1 auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .md-rst-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-rst-page .md-page-head-badge {
+      flex-basis: 100%;
+    }
+
+    .md-rst-anatomy-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rst-report {
+      padding: 14px;
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-rst-forms {
+      padding: 8px 14px;
+    }
+
+    .md-rst-r-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-rst-r-cell {
+      padding: 11px 14px;
+      border-top: 1px solid var(--md-border);
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-rst-r-cell:nth-child(2n + 1) {
+      border-left: 0;
+    }
+
+    .md-rst-r-cell:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .md-rst-r-meaning {
+      min-height: 0;
+    }
+
+    .md-rst-st-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rst-drills-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rst-drill + .md-rst-drill {
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+
+    .md-rst-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rst-page .md-judge-band {
+      align-items: flex-start;
+    }
+
+    .md-rst-page .md-judge-answer {
+      flex: 1 1 100%;
+    }
+
+    .md-rst-page .md-judge-next {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .md-rst-page .md-judge-next .md-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* ---------- 手机：索引收紧、听辨 9 键改 3×3（<640） ---------- */
+  @media (width < 640px) {
+    .md-rst-index {
+      gap: 6px;
+      padding: 6px 8px;
+    }
+
+    .md-rst-index-label {
+      display: none;
+    }
+
+    .md-rst-index-jump {
+      padding-left: 6px;
+      font-size: 12px;
+    }
+
+    .md-rst-index-row {
+      font-size: 12.5px;
+    }
+
+    .md-rst-skeys {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- 小屏：标题 24、数字位 44、报法 64 列、面板头 meta 保持可见（<480） ---------- */
+  @media (width < 480px) {
+    .md-rst-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-rst-report {
+      padding: 12px;
+    }
+
+    .md-rst-digit {
+      padding: 10px 10px 8px;
+    }
+
+    .md-rst-digit-no {
+      font-size: 44px;
+    }
+
+    .md-rst-digit-label {
+      font-size: 11.5px;
+    }
+
+    .md-rst-form {
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .md-rst-form-token {
+      font-size: 20px;
+    }
+
+    .md-rst-form-main b {
+      font-size: 12.5px;
+    }
+
+    .md-rst-form-main span {
+      font-size: 11.5px;
+    }
+
+    .md-rst-r-cell {
+      padding: 10px 12px;
+    }
+
+    .md-rst-row {
+      grid-template-columns: 28px 32px 64px minmax(0, 1fr);
+      gap: 7px;
+      padding: 0 12px;
+    }
+
+    .md-rst-row--t {
+      grid-template-columns: 32px 64px minmax(0, 1fr);
+    }
+
+    .md-rst-code {
+      font-size: 12.5px;
+    }
+
+    .md-rst-meaning {
+      font-size: 12.5px;
+    }
+
+    .md-rst-page .md-step-meter--bar i {
+      width: 4px;
+    }
+
+    .md-rst-drill {
+      padding: 12px;
+    }
+
+    .md-rst-quiz-code {
+      font-size: 40px;
+    }
+
+    /* 通用现代风在 <480 视觉收起面板头 meta；设计板手机版把口径 meta 折到第二行并保持可见。 */
+    .md-rst-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    .md-rst-page .md-panel-head-meta {
+      position: static;
+      flex: 0 1 auto;
+      width: auto;
+      height: auto;
+      margin: 0 0 0 auto;
+      padding: 0;
+      overflow: visible;
+      clip-path: none;
+      text-align: right;
+    }
+  }
+}
+
+/* 本页的面板是平级仪器分区（设计板），不是「章节尺」区块。
+   全局 `#route-content .md-page > section:not(.md-closing)` 写在层外，会给直接挂在
+   `.md-page` 下的 section 加 64px 章间距、上内距、编号与刻度线；层内规则压不住层外规则，
+   这里同样写在层外用更高选择器把版面归还给 `.md-panel` 自身。 */
+html[data-ui-style="modern"] #route-content .md-rst-page > section.md-panel {
+  counter-increment: none;
+  margin-block-start: 0;
+  padding-block-start: 0;
+  box-shadow: none;
+  background-image: none;
+}
+
+html[data-ui-style="modern"] #route-content .md-rst-page > section.md-panel::before {
+  content: none;
+  display: none;
+}
+
+/* S/T 面板嵌套在双列网格中；所有目标都要压过层外的 `.md-panel` 去阴影规则。 */
+html[data-ui-style="modern"] #route-content .md-rst-page section.md-panel[data-on="1"] {
+  box-shadow: inset 2px 0 0 var(--md-accent);
+}

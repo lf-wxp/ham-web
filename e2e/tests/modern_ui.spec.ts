@@ -303,7 +303,7 @@ test("像素风 → 现代风后滚动页面不报错（自绘滚动条卸载干
 
   await page.keyboard.press("Escape");
   for (const y of [400, 1200, 0]) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.evaluate((top) => window.scrollTo({ top: top, behavior: "instant" }), y);
     await page.waitForTimeout(80);
   }
   await page.setViewportSize({ width: 900, height: 700 });
@@ -1888,4 +1888,62 @@ test("现代风通联日志：「清空」在标题栏、不夹在筛选控件�
   await clear.click();
   await page.getByRole("dialog").getByRole("button", { name: "取消" }).click();
   await expect(panel.getByRole("row", { name: /JA1AA/ })).toHaveCount(1);
+});
+
+test("现代风：页内跳转走平滑滚动；像素风、减少动效与关闭动效下即时到位", async ({ page }) => {
+  await seed(page, "modern");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/prefixes");
+  await page.waitForSelector(".md-pfx-index-row");
+  const behavior = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  expect(await behavior(), "现代风根滚动容器应是 smooth").toBe("smooth");
+
+  // 平滑滚动 = 点击后逐帧滚过中间位置，而不是一帧跳到终点。
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.evaluate(() => {
+    const w = window as unknown as { __scrollSamples?: number[] };
+    w.__scrollSamples = [];
+    const started = performance.now();
+    const tick = () => {
+      w.__scrollSamples!.push(Math.round(window.scrollY));
+      if (performance.now() - started < 900) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.locator(".md-pfx-index-row").nth(4).click();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { message: "点击索引后没有滚动" })
+    .toBeGreaterThan(400);
+  const samples = await page.evaluate(
+    () => (window as unknown as { __scrollSamples: number[] }).__scrollSamples,
+  );
+  const max = Math.max(...samples);
+  const intermediates = new Set(samples.filter((y) => y > 4 && y < max - 4));
+  expect(intermediates.size, "应逐帧经过中间位置，而不是一帧到位").toBeGreaterThan(1);
+
+  // prefers-reduced-motion：CSS 全站规则压回 auto。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await behavior(), "减少动效时不应平滑滚动").toBe("auto");
+
+  // 设置里的「像素动效：关」：现代风半边同样压回 auto。
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => localStorage.setItem("ui:pixelMotion", "off"));
+  await page.reload();
+  await page.waitForSelector(".md-pfx-index-row");
+  expect(await behavior(), "关闭动效时不应平滑滚动").toBe("auto");
+
+  // 像素风一直是 auto（不做平滑滚动）。
+  // 新开一页：本页的 `seed` 初始化脚本会在每次 reload 时把风格写回 modern。
+  const pixel = await page.context().newPage();
+  await seed(pixel, "pixel");
+  await pixel.setViewportSize({ width: 1440, height: 900 });
+  await pixel.goto("/prefixes");
+  await expect(pixel.locator("html")).toHaveAttribute("data-ui-style", "pixel");
+  await expect(pixel.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(
+    await pixel.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
+    "像素风不做平滑滚动",
+  ).toBe("auto");
+  await pixel.close();
 });

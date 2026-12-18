@@ -1,0 +1,135 @@
+/* ============================================================
+   判读判定带与计分行（通用 · 设计板 `.s9-rst-feedback` / `.s9-rst-scores`）
+   ------------------------------------------------------------
+   `ModernJudgeFeedback` + `ModernJudgeScores`：
+   - 判定带 = 左侧 live region（判定词 + 说明）+ 右侧「下一题」；三态只换颜色 / 图标 /
+     文字，不位移；未答显示 `—` 且对读屏隐藏，判定带是唯一 `role="status"` 播报源；
+   - 计分行 = 正确 / 错误两条计数 + 右侧口径注；0 时圆点退回次要色（`data-zero="1"`），
+     计数不做 aria-live，避免与判定带重复播报。
+   窄屏下（`<720`）判定带与「下一题」整行排布由宿主页面决定（RST 落在 `36-rst.css`）。
+   ============================================================ */
+
+@layer components {
+  .md-judge-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 40px;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-judge-live {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .md-judge-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .md-judge-verdict-icon {
+    display: none;
+  }
+
+  .md-judge-verdict-icon svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .md-judge-band[data-tone="right"] .md-judge-verdict {
+    color: var(--md-green-ink);
+  }
+
+  .md-judge-band[data-tone="right"] .md-judge-verdict-icon[data-icon="right"] {
+    display: inline-flex;
+  }
+
+  .md-judge-band[data-tone="wrong"] .md-judge-verdict {
+    color: var(--md-danger-ink);
+  }
+
+  .md-judge-band[data-tone="wrong"] .md-judge-verdict-icon[data-icon="wrong"] {
+    display: inline-flex;
+  }
+
+  .md-judge-answer {
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .md-judge-next {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .md-judge-next .md-btn {
+    white-space: nowrap;
+  }
+
+  .md-judge-scores {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+  }
+
+  .md-judge-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .md-judge-score i {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-judge-score[data-tone="right"]:not([data-zero="1"]) i {
+    background-color: var(--md-green);
+  }
+
+  .md-judge-score[data-tone="wrong"]:not([data-zero="1"]) i {
+    background-color: var(--md-danger);
+  }
+
+  .md-judge-score b {
+    color: var(--md-fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-judge-score-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+  }
+
+  @media (width < 640px) {
+    .md-judge-score-note {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+}

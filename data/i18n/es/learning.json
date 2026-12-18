@@ -314,7 +314,7 @@
   "learning.exam-schedule-rules-meta": "Página estática · sin lecturas · sin filtros ni detalles",
   "learning.exam-schedule-source-note": "Los datos provienen de la lista estática de canales de ham_web_core::exam_schedule; esta página no consulta el backend ni guarda estado local.",
   "learning.exam-schedule-count-channels": { "one": "{} canal", "other": "{} canales" },
-  "learning.exam-schedule-count-checks": { "one": "{} punto", "other": "{} puntos" },
+  "learning.exam-schedule-count-checks": { "one": "{} elemento", "other": "{} elementos" },
   "learning.exam-schedule-count-next": { "one": "{} acceso", "other": "{} accesos" },
   "learning.exam-schedule-channels-meta": { "one": "{} canal · nacional, luego provincia, luego sede", "other": "{} canales · nacional, luego provincia, luego sede" },
   "learning.exam-schedule-checks-meta": { "one": "{} comprobación · repasa el aviso punto por punto", "other": "{} comprobaciones · repasa el aviso punto por punto" },

@@ -16,7 +16,7 @@ test("迁移页都有结构页头（标题 + 副标题 + data-page-head）", asy
   await seed(page);
   // 全站同一种页头（`ModernPageHead` 的紧凑版式）：迁移页与桥接页都走它，
   // 标题 / 说明 / 操作区的结构契约一致。
-  for (const url of ["/glossary", "/log", "/tools", "/reference", "/bookmarks", "/browse"]) {
+  for (const url of ["/glossary", "/rst", "/log", "/tools", "/reference", "/bookmarks", "/browse"]) {
     await page.goto(url);
     const head = page.locator("header[data-page-head]").first();
     await expect(head, `${url} 缺少结构页头`).toBeVisible();
@@ -77,6 +77,7 @@ test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ 
   for (const [label, url, selector] of [
     ["/glossary 页头", "/glossary", "header[data-page-head]"],
     ["/prefixes 页头", "/prefixes", "header[data-page-head]"],
+    ["/rst 页头", "/rst", "header[data-page-head]"],
     ["/practice 首块", "/practice?bank=A", ".md-practice > .max-w-5xl"],
     ["/exam 首块", "/exam", ".md-exam > .max-w-5xl"],
   ] as const) {
@@ -132,7 +133,7 @@ test("术语表左栏吸在顶栏下沿，窄屏收起让位给分类横滑条",
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/glossary");
   await expect(page.locator(".md-gloss-entry").first()).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
   await page.waitForFunction(() => window.scrollY >= 800);
   await settleFrames(page);
   const rail = page.locator(".md-gloss-rail-sticky");

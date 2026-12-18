@@ -167,18 +167,16 @@ S9.B.morse = () => {
         <h2 class="s9-h s9-morse-title">莫尔斯电码</h2>
         <span class="s9-morse-count s9-mono">${total} 字符 · ${prosigns.length} 专用符号 · 4 路训练 · 3 项听抄</span>
       </div>
-      <div class="s9-morse-sub-row">
-        <p class="s9-morse-sub">国际摩尔斯电码（ITU）· 点划 · 时值 · 点击试听</p>
-        <div class="s9-morse-jumps">
-          ${jump('morse-bench', '训练台')}
-          ${jump('morse-sheet', '码表')}
-        </div>
-      </div>
+      <p class="s9-morse-sub">国际摩尔斯电码（ITU）· 点划 · 时值 · 点击试听</p>
       <p class="s9-morse-scope">先选一路训练；音调与音量全场共用；${total} 条码表一点即听，专用符号整组拍发。</p>
     </div>
     <div class="s9-morse-head-side">
       <div class="s9-row">${F.tag('STATIC · ITU')}${F.tag('SIG · PRACTICE', { tone: 'blue' })}</div>
       ${F.note(`${letters.length} 字母 · ${digits.length} 数字 · ${punct.length} 标点 · ${prosigns.length} 专用`)}
+      <div class="s9-morse-jumps" role="navigation" aria-label="页内跳转">
+        ${jump('morse-bench', '训练台')}
+        ${jump('morse-sheet', '码表')}
+      </div>
     </div>
   </div>`;
 

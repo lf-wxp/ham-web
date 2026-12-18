@@ -361,7 +361,7 @@ test.describe("现代风练习页（移动端密度）", () => {
       const explain = document.querySelector(".md-expl") as HTMLElement | null;
       let covered: string | null = null;
       if (explain) {
-        explain.scrollIntoView({ block: "center" });
+        explain.scrollIntoView({ block: "center", behavior: "instant" });
         const b = explain.getBoundingClientRect();
         const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
         covered = top && !explain.contains(top) ? (top.closest("[class]")?.className ?? "?").toString() : null;
@@ -701,7 +701,7 @@ test.describe("触屏触控目标", () => {
 
     const rows = await controls.evaluateAll((els) =>
       els.map((el) => {
-        el.scrollIntoView({ block: "center" });
+        el.scrollIntoView({ block: "center", behavior: "instant" });
         const b = el.getBoundingClientRect();
         const cx = b.left + b.width / 2;
         const hit = (y: number) => {
@@ -770,7 +770,7 @@ test.describe("触屏触控目标", () => {
       const hit = await page.evaluate((cs) => {
         const c = document.querySelector(cs) as HTMLElement | null;
         if (!c) return { found: false, ok: false };
-        c.scrollIntoView({ block: "center" });
+        c.scrollIntoView({ block: "center", behavior: "instant" });
         const b = c.getBoundingClientRect();
         // 取框外 10px：命中区（16 + 2×14 = 44）的最外缘恰好是 14px，边界上的点不稳定，
         // 10px 是真实拇指会落的位置，且仍在 44×44 之内。

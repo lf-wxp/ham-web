@@ -42,13 +42,14 @@ fn question_id(number: usize) -> String {
 /// 滚到第 `number` 题（1 起）并把焦点交给它。`extra` 是要额外让出的吸顶高度（会话条）。
 ///
 /// 只滚动不移焦点的话，键盘 / 读屏用户点完答题卡格子后仍停在格子上，读不到目标题。
-/// 先移焦点（浏览器会顺带滚一次），再按吸顶高度精确落位 —— 顺序反过来会被焦点滚动覆盖。
+/// 聚焦用 `preventScroll`：`focus()` 默认会先把目标瞬时滚进视口，冲掉现代风的平滑滚动；
+/// 落位统一交给按吸顶高度算好的 [`crate::util::scroll_to_element_below`]。
 fn jump_to(number: usize, extra: f64) {
   let Some(target) = document().get_element_by_id(&question_id(number)) else {
     return;
   };
   if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
-    let _ = el.focus();
+    crate::util::focus_without_scroll(el);
   }
   crate::util::scroll_to_element_below(&target, extra);
 }

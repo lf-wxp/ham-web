@@ -393,7 +393,7 @@ export function futureIso(daysAhead = 60): string {
  * 之后反复重试到用例超时 —— 手工跑不出来，只有在长交互（翻月、弹层）之后滚动位置漂移时才现。
  */
 export async function clickClear(locator: Locator) {
-  await locator.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await locator.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await locator.click();
 }
 

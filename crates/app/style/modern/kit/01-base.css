@@ -21,6 +21,12 @@ html[data-ui-style="modern"] {
   /* `scrollbar-color` 是继承属性：根上给一次就能传给嵌套滚动区；
      `scrollbar-width` 不继承，所以嵌套区的 `auto` 不受上面那条影响。 */
   scrollbar-color: var(--md-border-strong) transparent;
+  /* 页内跳转走平滑滚动（设计板的 `scrollIntoView` 用 smooth）：同时覆盖
+     `pixel/surfaces.css` 给 `html` 显式声明的 `scroll-behavior: auto`。
+     `prefers-reduced-motion` 由 `pixel/motion.css` 的通配 `auto !important` 压回，
+     「动效降级」由 `tokens.css` 的 modern 半边压回；拖拽自绘滚动条与路由回顶这类
+     必须即时到位的调用在 Rust 侧显式传 `ScrollBehavior::Instant`。 */
+  scroll-behavior: smooth;
 }
 
 html[data-ui-style="modern"]::-webkit-scrollbar {

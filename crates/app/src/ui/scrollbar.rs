@@ -318,7 +318,8 @@ pub fn ScrollBar() -> impl IntoView {
     };
     let max_scroll = f64::from(root.scroll_height()) - f64::from(root.client_height());
     let delta = dy / travel.get_value() * max_scroll.max(1.0);
-    window().scroll_to_with_x_and_y(0.0, grab_scroll.get_value() + delta);
+    // 拖动必须即时跟手：现代风的 `scroll-behavior: smooth` 会把每帧的滚动排成动画。
+    crate::util::set_scroll_y_instant(grab_scroll.get_value() + delta);
   };
   let stop_drag = move |_: web_sys::PointerEvent| dragging.set_value(false);
 

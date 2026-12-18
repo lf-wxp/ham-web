@@ -363,7 +363,7 @@ test("G0 顶栏总高在每一档都等于页头吸顶偏移（吸顶时页头�
     const header = page.locator("[data-page-header]");
     await expect(header).toBeVisible();
     // 滚下去让页头进入吸顶位。
-    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
     await expect
       .poll(() => header.evaluate((el) => Math.round(el.getBoundingClientRect().top)), {
         message: `@${width} 页头没有停在顶栏下沿`,
@@ -376,7 +376,7 @@ test("G0 顶栏总高在每一档都等于页头吸顶偏移（吸顶时页头�
     });
     // 0 = 页头紧贴顶栏；正数就是被顶栏压住（顶栏总高超过吸顶偏移）。
     expect(overlap, `@${width} 页头被顶栏压住了 ${overlap}px`).toBeLessThanOrEqual(0);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   }
 });
 
@@ -436,7 +436,7 @@ test("G1 窄屏页头：只留标题，副标题与操作区折进「更多选�
     .toBeGreaterThanOrEqual(5);
 
   // 展开后滚下去页头依旧钉在导航下沿
-  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
   await expect
     .poll(() => header.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
     .toBe(66);
@@ -467,7 +467,7 @@ test("G2 窄屏页头：每日挑战的倒计时条常显，不跟着「更多�
   await expect(header.getByRole("button", { name: "交卷" })).toBeVisible();
 
   // 滚下去也还看得见（页头吸顶）
-  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect(header.getByText("剩余时间")).toBeVisible();
 });
 

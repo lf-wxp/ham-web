@@ -3908,9 +3908,6 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 .s9-rst-count { color: var(--muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; }
 .s9-rst-sub-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
 .s9-rst-sub { max-width: 66ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.s9-rst-jump { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
-.s9-rst-jump:hover { text-decoration: underline; }
-.s9-rst-jump:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
 .s9-rst-scope { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .s9-rst-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
 /* 通道索引：吸顶；板外壳默认 overflow:hidden 会截断 sticky，只对本板放开裁切。 */
@@ -4133,7 +4130,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 @media (max-width: 640px) {
   .s9-rst-index { gap: 6px; padding: 6px 8px; }
   .s9-rst-index-label { display: none; }
-  .s9-rst-index-jump { display: none; }
+  .s9-rst-index-jump { padding-left: 6px; font-size: 12px; }
   .s9-rst-index-row { font-size: 12.5px; }
   .s9-rst-skeys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .s9-rst-score-note { flex-basis: 100%; margin-left: 0; }
@@ -4168,7 +4165,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 #board[data-view='mobile'] .s9-rst-count { flex-basis: 100%; }
 #board[data-view='mobile'] .s9-rst-index { gap: 6px; padding: 6px 8px; }
 #board[data-view='mobile'] .s9-rst-index-label { display: none; }
-#board[data-view='mobile'] .s9-rst-index-jump { display: none; }
+#board[data-view='mobile'] .s9-rst-index-jump { padding-left: 6px; font-size: 12px; }
 #board[data-view='mobile'] .s9-rst-index-row { font-size: 12.5px; }
 #board[data-view='mobile'] .s9-rst-anatomy-body { grid-template-columns: minmax(0, 1fr); }
 #board[data-view='mobile'] .s9-rst-report { padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -4222,12 +4219,14 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 .s9-morse-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 4px 0 6px; }
 .s9-morse-title { margin: 0; font-size: 30px; line-height: 1.15; }
 .s9-morse-count { color: var(--muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.s9-morse-sub-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+/* 页头跳转：桌面收在右栏标签 / 说明之下右对齐；≤900 与标签 / 说明同排靠右；≤720 收成等宽两列按钮。 */
 .s9-morse-sub { max-width: 66ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.s9-morse-jumps { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.s9-morse-jumps { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .s9-morse-jump { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .s9-morse-jump:hover { text-decoration: underline; }
 .s9-morse-jump:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
+.s9-morse-jumps .s9-morse-jump { justify-content: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface-2); font-size: 12px; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.s9-morse-jumps .s9-morse-jump:hover { border-color: var(--accent); background: var(--wash); text-decoration: none; }
 .s9-morse-scope { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .s9-morse-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
 
@@ -4279,7 +4278,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* ---- 训练台 ---- */
 .s9-morse-bench > .s9-panel-body { padding: 0; }
 .s9-morse-bench:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
-.s9-morse-bench-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.s9-morse-bench-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); padding-top: 12px; }
+.s9-morse-bench-foot { padding: 8px 0 12px; }
 .s9-morse-channels { min-width: 0; border-right: 1px solid var(--line); background: var(--surface-2); }
 .s9-morse-channel { display: grid; grid-template-columns: 26px minmax(0, 1fr) 8px; align-items: center; gap: 9px; width: 100%; min-height: 62px; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; background: transparent; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
 .s9-morse-channel:last-child { border-bottom: 0; }
@@ -4600,7 +4600,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 
 @media (max-width: 900px) {
   .s9-morse-head { flex-direction: column; align-items: stretch; gap: 8px; }
-  .s9-morse-head-side { flex-direction: row; align-items: center; justify-content: space-between; }
+  .s9-morse-head-side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .s9-morse-jumps { margin-left: auto; }
   .s9-morse-console-body { grid-template-columns: minmax(0, 1fr); }
   .s9-morse-stat { border-top: 0; }
   .s9-morse-stat:nth-child(odd) { border-right: 1px solid var(--line); }
@@ -4673,7 +4674,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 
 /* ---- 设计板手机预览：视口不变，用 data-view 复刻窄屏档 ---- */
 #board[data-view='mobile'] .s9-morse-head { flex-direction: column; align-items: stretch; gap: 8px; }
-#board[data-view='mobile'] .s9-morse-head-side { flex-direction: row; align-items: center; justify-content: space-between; }
+#board[data-view='mobile'] .s9-morse-head-side { flex-direction: column; align-items: stretch; gap: 0; }
 #board[data-view='mobile'] .s9-morse-title { font-size: 24px; }
 #board[data-view='mobile'] .s9-morse-count { flex-basis: 100%; }
 #board[data-view='mobile'] .s9-morse-console-body { grid-template-columns: minmax(0, 1fr); }
@@ -4734,7 +4735,11 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 .s9-morse-result[hidden] { display: none; }
 @media (max-width: 720px) {
   .s9-morse-head { gap: 6px; }
-  .s9-morse-head-side { display: none; }
+  .s9-morse-head-side { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; }
+  .s9-morse-head-side > .s9-row,
+  .s9-morse-head-side > .s9-note { display: none; }
+  .s9-morse-jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; margin-left: 0; gap: 8px; }
+  .s9-morse-jumps .s9-morse-jump { font-size: 13px; }
   .s9-morse-title { font-size: 24px; }
   .s9-morse-sub { font-size: 12px; }
   .s9-morse-scope { font-size: 11px; }
@@ -4757,7 +4762,10 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
   .s9-morse-timing .s9-morse-sheet-foot { display: none; }
 }
 #board[data-view='mobile'] .s9-morse-head { gap: 6px; }
-#board[data-view='mobile'] .s9-morse-head-side { display: none; }
+#board[data-view='mobile'] .s9-morse-head-side > .s9-row,
+#board[data-view='mobile'] .s9-morse-head-side > .s9-note { display: none; }
+#board[data-view='mobile'] .s9-morse-jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; margin-left: 0; gap: 8px; }
+#board[data-view='mobile'] .s9-morse-jumps .s9-morse-jump { font-size: 13px; }
 #board[data-view='mobile'] .s9-morse-sub { font-size: 12px; }
 #board[data-view='mobile'] .s9-morse-scope { font-size: 11px; }
 #board[data-view='mobile'] .s9-morse-sheet-index { flex-wrap: nowrap; overflow-x: auto; padding: 6px 8px; gap: 4px 8px; }

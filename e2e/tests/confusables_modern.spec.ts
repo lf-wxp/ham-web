@@ -177,7 +177,7 @@ test("现代风易混淆辨析：速查对照台、连续辨析册与索引锚�
   expect(jump.shadow).not.toBe("none");
 
   // 同组重复点击：滚离后再点同一条，仍回到目标组（原生锚点行为）。
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await rows.nth(3).click();
   const rejump = await page.evaluate(() => {
     const el = document.querySelector('.md-conf-entry[data-target="1"]')!;

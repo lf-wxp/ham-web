@@ -133,6 +133,11 @@ release 全绿不代表这条验过；改了界面派发，请在 `trunk serve` 
   全局快捷键（`?`、`/`）在监听器注册前按下就被丢掉，之后只能等超时；骨架阶段的页面又不够高，
   `window.scrollTo(0, 900)` 会静默停在 0，后面 `waitForFunction(scrollY >= 800)` 永远等不到。
   两条都用同一个办法等：先 `expect(<页面上的锚点元素>).toBeVisible()`（列表页等列表项，与 `.md-q-row` 同理），再按键 / 滚动。
+- **现代风是平滑滚动，排版测量用的滚动要走 `behavior: "instant"`。** `html[data-ui-style="modern"]` 的 `scroll-behavior: smooth`
+  会把 `window.scrollTo(0, y)` / `el.scrollIntoView(...)` 变成异步动画，紧接着的 `getBoundingClientRect` / `elementFromPoint`
+  量到的是滚动前的位置（并行时偶发红）。测试里「把元素摆到视口」的调用一律写成
+  `window.scrollTo({ top: y, behavior: "instant" })` / `scrollIntoView({ block: "center", behavior: "instant" })`；
+  点击跳转是否真的平滑由 `modern_ui.spec.ts` 的专门用例守着（见 [`docs/ui/modern.md`](../ui/modern.md) §3）。
 - **改了检测器 / 判定函数，就要给它配自测。** 放宽「会报问题」的逻辑（豁免、阈值、过滤）时，必须有用例钉住**该放过的放过、该抓的仍然抓**，
   否则它从一道门变成摆设。范例：`e2e/tests/layout_audit.spec.ts`（不依赖站点，用合成页面）。写完再做一次变异验证：
   故意把豁免改成「永远成立 / 永远不成立」，对应的自测必须变红。

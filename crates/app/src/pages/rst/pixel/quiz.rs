@@ -1,57 +1,33 @@
-use ham_web_core::exam::shuffle_in_place;
-use ham_web_core::rst::{READABILITY, SIGNAL_STRENGTH, TONE};
 use leptos::prelude::*;
 
+use super::super::draw_question;
 use crate::components::quiz_option::QuizOption;
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::Button;
-use crate::util::random;
 
 /// RST 测验：给信号报告代码选含义。
 #[component]
 pub(super) fn RstQuiz() -> impl IntoView {
-  let question = RwSignal::new(String::new());
-  let options = RwSignal::new(Vec::<String>::new());
-  let answer = StoredValue::new(String::new());
+  let question = RwSignal::new(draw_question());
   let feedback = RwSignal::new(None::<bool>);
   let correct = RwSignal::new(0usize);
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    let pool: Vec<(&str, &str)> = READABILITY
-      .iter()
-      .chain(SIGNAL_STRENGTH)
-      .chain(TONE)
-      .copied()
-      .collect();
-    if pool.len() >= 4 {
-      let ans_idx = (random() * pool.len() as f64) as usize;
-      let ans = pool[ans_idx];
-      let mut distractors: Vec<String> = Vec::new();
-      let mut guard = 0;
-      while distractors.len() < 3 && guard < 200 {
-        guard += 1;
-        let di = (random() * pool.len() as f64) as usize;
-        let d = pool[di];
-        if di != ans_idx && d.1 != ans.1 && !distractors.contains(&d.1.to_owned()) {
-          distractors.push(d.1.to_owned());
-        }
-      }
-      let mut opts = vec![ans.1.to_owned()];
-      opts.extend(distractors);
-      let mut rng = random;
-      shuffle_in_place(&mut opts, &mut rng);
-      question.set(ans.0.to_owned());
-      options.set(opts);
-      answer.set_value(ans.1.to_owned());
+    if let Some(next) = draw_question() {
+      question.set(Some(next));
     }
     feedback.set(None);
   };
-  load_next();
 
-  let judge = move |chosen: String| {
-    let ok = chosen == answer.get_value();
+  let judge = move |chosen: usize| {
+    if feedback.get_untracked().is_some() {
+      return;
+    }
+    let Some(ok) = question.with_untracked(|q| q.as_ref().map(|q| q.is_correct(chosen))) else {
+      return;
+    };
     if ok {
       correct.update(|v| *v += 1);
     } else {
@@ -66,22 +42,25 @@ pub(super) fn RstQuiz() -> impl IntoView {
       <div class="space-y-4 p-4">
         <div class=crate::kit::tile_class("flex flex-col items-center gap-2 px-4 py-6")>
           <div class="text-xs text-muted-foreground">{move || t("knowledge.what-does-this-signal")}</div>
-          <div class="font-mono text-3xl text-primary">{move || question.get()}</div>
+          <div class="font-mono text-3xl text-primary">
+            {move || question.with(|q| q.as_ref().map(|q| q.code))}
+          </div>
         </div>
         <div class="grid gap-2 sm:grid-cols-2">
           {move || {
-            options
-              .get()
+            question
+              .with(|q| q.as_ref().map(|q| q.options))
               .into_iter()
-              .map(|opt| {
-                let chosen = opt.clone();
+              .flatten()
+              .enumerate()
+              .map(|(index, opt)| {
                 view! {
                   <QuizOption
                     class="text-left"
                     disabled=Signal::derive(move || feedback.get().is_some())
-                    on_click=Callback::new(move |_| judge(chosen.clone()))
+                    on_click=Callback::new(move |_| judge(index))
                   >
-                    {move || kt_tracked(&opt)}
+                    {move || kt_tracked(opt)}
                   </QuizOption>
                 }
               })
@@ -100,7 +79,8 @@ pub(super) fn RstQuiz() -> impl IntoView {
                 } else {
                   view! {
                     <span class="text-hp-text">
-                      {move || t("exam.correct-answer-prefix")} {move || crate::data::kt_tracked(&answer.get_value())}
+                      {move || t("exam.correct-answer-prefix")}
+                      {move || question.with(|q| q.as_ref().map(|q| kt_tracked(q.answer)))}
                     </span>
                   }
                   .into_any()

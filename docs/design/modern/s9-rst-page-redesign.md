@@ -1,19 +1,16 @@
 # S9 · RST 信号报告页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/rst` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计方案 + 产品落地**。描述 `/rst` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_rst`（`docs/design/modern/s9/src/pages/pg_rst.js` + `s9/style/page-specific.css` 的 `.s9-rst-*` 段 +
-> `s9/runtime/actions.js` 的 `rst-*` 分支），**产品页未改**（`crates/app/src/pages/rst/` 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/rst/` 的**现行全部功能**——`rst_page.rs`（页头、R/S/T 三段表、S 逐档试听、
-> 常用报告）、`rst_listen.rs`（听信号判断 S 值）、`rst_quiz.rs`（RST 测验）、`label_list.rs`，以及
+> `s9/runtime/actions.js` 的 `rst-*` 分支）。`crates/app/src/pages/rst/modern/` 已实现新版，`pixel/` 保留旧卡片布局。
+> **功能基线**：重构前的页头、R/S/T 三段表、S 逐档试听、常用报告、听信号判断 S 值、RST 测验，以及
 > `crates/core/src/rst.rs` 的 `READABILITY` / `SIGNAL_STRENGTH` / `TONE` / `RST_EXAMPLES`；
 > 逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-rst-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/rst` 已由路由骨架板原位提升为页面级板 `pg_rst`（`key: 'reference'`、签名 `index`、
 > 数据契约 `OVR-/rst`）；`S9.pages` 保持 198 张（55 张页面级 + 131 张骨架 + 12 张规格 / 组件板）。
-> 落板方式与产品映射见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> 落板方式与产品映射见 §7，验收见 §8，**审核与修复追踪见 §9 / §10**。产品界面规范以 `docs/ui/` 为准。
 
 ---
 
@@ -57,11 +54,11 @@
 
 ## 1. 设计目标与现状诊断
 
-### 1.1 现有功能盘点（唯一基线）
+### 1.1 重构前功能盘点（唯一基线）
 
 先固定「有什么」，后文所有版式都只能重排这些内容，不能凭空增加能力。
 
-| 模块 | 现行实现 | 数据 / 状态 |
+| 模块 | 重构前实现 | 数据 / 状态 |
 | --- | --- | --- |
 | 页面身份 | `PageHeader`：标题「RST 信号报告」、副标题「可懂度 R · 信号强度 S · 音调 T」 | `shell.rst-report`、`knowledge.readability-r-strength-s` |
 | 三段范围卡 | 三张 `card_class` 数字卡：`1–5` 可懂度 R、`1–9` 信号强度 S、`1–9` 音调 T（CW） | 3 × 82px；无总量 / 无示例数 |
@@ -168,7 +165,7 @@
 
 | 顺序 | 分区 | 内容 | 归属 |
 | --- | --- | --- | --- |
-| 1 | HEAD / 页头 | 眉标 `REFERENCE / RST`、标题、`R 5 级 · S 9 级 · T 9 级 · 3 条常用报告 · 2 项判读`、副标题 +「判读练习 ↓」、范围说明 | 本页 |
+| 1 | HEAD / 页头 | 眉标 `REFERENCE / RST`、标题、`R 5 级 · S 9 级 · T 9 级 · 3 条常用报告 · 2 项判读`、副标题、范围说明 | 本页 |
 | 2 | INDEX / 通道索引 | `通道 / CHANNELS`、5 项（编号 / 名称 / 计数）、右侧「判读练习 ↓」；桌面吸顶 | 本页（新增目录，不新增数据） |
 | 3 | ANATOMY / 报告结构 | 示例 599 的三个数字位 + `试听 S9`；右侧 59 / 599 / RS(T) 三条常用报告 + 报法注 | 本页 |
 | 4 | R / 可懂度 | 5 格横条：R1–R5、5 格 pips、含义；脚注 | 本页 |
@@ -186,7 +183,7 @@
 ┌ HEAD ───────────────────────────────────────────────────────────────────────────────┐
 │ REFERENCE / RST                                                                     │
 │ RST 信号报告   R 5 级 · S 9 级 · T 9 级 · 3 条常用报告 · 2 项判读                   │
-│ 可懂度 R · 信号强度 S · 音调 T                                       [ 判读练习 ↓ ]  │
+│ 可懂度 R · 信号强度 S · 音调 T                                                     │
 │ 话音常用 RS，CW 用 RST；T 只描述音调，不用于话音。                                  │
 └─────────────────────────────────────────────────────────────────────────────────────┘
 ┌ INDEX ──────────────────────────────────────────────────────────────────────────────┐
@@ -239,7 +236,6 @@
 │ RST 信号报告                       │
 │ R 5 级 · S 9 级 · T 9 级 · 3 条…   │
 │ 可懂度 R · 信号强度 S · 音调 T     │
-│ 判读练习 ↓                         │
 │ 话音常用 RS，CW 用 RST；T 只…      │
 │ [STATIC] [SIG · INDEX]             │
 └────────────────────────────────────┘
@@ -298,21 +294,21 @@
   报告结构块不是装饰：它把旧页面的三张数字卡 + 常用报告卡合并成首屏读法；**R 表从 y≈1249 开始**，
   但用户在首屏已经看懂 599 的三个数字位与两种报法。若产品要求严格等长，可把移动端的报告结构压成 2 列；
   本方案不做，以免牺牲「5/9/9」的读数尺寸。
-- 页头计数与副标题换行；「判读练习 ↓」在副标题行，索引条横滑；不出现横向溢出。
+- 页头计数与副标题换行；索引条横滑、右端保留「判读练习 ↓」（<640 收紧字号）；不出现横向溢出。
 
 ### 2.4 栅格与尺寸
 
-| 项 | 桌面 ≥1024 | 平板 640–1023 | 窄屏 <640 |
+| 项 | ≥720 | 640–719 | <640 |
 | --- | --- | --- | --- |
-| 页头 | 标题 30px；计数 12px 等宽；副标题 13px | 标题 28px；计数换行 | 标题 24px；计数 12px；副标题换行 |
-| 索引 | 48px 高；5 项 + 右侧入口；吸顶 | 5 项横滑；右侧入口保留 | 5 项横滑；右侧入口隐藏（页头已有入口） |
-| 报告结构 | 1.05fr 报告 + .95fr 报法；数字 58px | 同桌面 | 单列；数字 44px；报法 64px 列 |
-| R | 5 列；每格 14px 内边距 | 5 列或 2 列 | 2 列 × 3 行；每格 10–11px 内边距 |
-| S/T | 2 列；S 行 40px；试听 28px | 2 列 | 单列；行 40px；S 行 28px + 32px + 64px + 1fr |
-| 练习 | 2 列；中缝 1px | 2 列 | 单列；听辨 / 测验上下排 |
+| 页头 | 标题 30px；计数 12px 等宽；副标题 13px | 标题 26px；计数独占一行 | 同左，<480 标题 24px |
+| 索引 | 48px 高；5 项 + 右侧「判读练习 ↓」；吸顶 | 5 项横滑；右侧「判读练习 ↓」保留 | 5 项横滑；右侧「判读练习 ↓」保留（字号 12px、左距收紧），收起索引标签 |
+| 报告结构 | 1.05fr 报告 + .95fr 报法；数字 58px | 单列；数字 58px | 同左，<480 数字 44px、报法 64px 列 |
+| R | 5 列；每格 14px 内边距 | 2 列 × 3 行 | 2 列 × 3 行；每格 10–11px 内边距 |
+| S/T | 2 列；S 行 40px；试听 28px | 单列 | 单列；<480 时 S 行 28px + 32px + 64px + 1fr |
+| 练习 | 2 列；中缝 1px | 单列 | 单列；听辨 / 测验上下排 |
 | 听辨 9 键 | 9 列；每键约 56px | 9 列 | 3×3；每键约 94px |
-| 测验选项 | 2×2 | 2×2 | 1 列 |
-| 判定带 | 左判定 + 右下一题 | 同桌面 | 判定在上，下一题整行 |
+| 测验选项 | 2×2 | 1 列 | 1 列 |
+| 判定带 | 左判定 + 右下一题 | 下一题整行 | 判定在上，下一题整行 |
 | 面板间距 | 14px | 14px | 14px |
 
 - 断点只取 S9 已登记的档位（1024 / 900 / 720 / 640 / 480）；不新增断点。
@@ -449,7 +445,7 @@
 - 不改变 R/S/T 的集合；5 段始终全部展开；
 - 不写 URL 查询参数；刷新回到页首；
 - 没有选中态常驻；跳转后目标段短暂高亮 2s（左侧 2px 行动色 + 4% 洗底），随后清除；
-- 宽屏吸顶，窄屏横滑；右入口在窄屏隐藏（页头已有「判读练习 ↓」）。
+- 宽屏吸顶，窄屏横滑。
 
 这与 `/reference` 的分组胶囊、`/browse` 的分类筛选不同：本页的索引建立在「R/S/T 本来就是三条通道」这一事实上，
 不新增任何数据维度。
@@ -472,7 +468,7 @@
 | # | 现有功能 | 新呈现 | 数据 / 状态 |
 | --- | --- | --- | --- |
 | 1 | 页头标题「RST 信号报告」 | HEAD：30px 展示字体标题 | `shell.rst-report` |
-| 2 | 页头副标题「可懂度 R · 信号强度 S · 音调 T」 | HEAD：13px 副标题 + 右侧「判读练习 ↓」 | `knowledge.readability-r-strength-s` |
+| 2 | 页头副标题「可懂度 R · 信号强度 S · 音调 T」 | HEAD：13px 副标题 | `knowledge.readability-r-strength-s` |
 | 3 | 三张数字卡（1–5 / 1–9 / 1–9） | ANATOMY：三个大数字位 + 范围 + 通道名；不再单独成卡 | 三个集合长度 |
 | 4 | R 表 5 行 | R 横条 5 格：代码 + 5 pips + 含义 | `READABILITY` |
 | 5 | S 表 9 行 + 试听 + BarMeter | S 竖梯 9 行：试听按钮 + 代码 + 9 柱 + 含义 | `SIGNAL_STRENGTH`、`play_tone` |
@@ -507,21 +503,21 @@
 - **眉标**：`REFERENCE / RST`，11px 等宽、`--muted`、0.08em 字距。
 - **标题行**：`RST 信号报告` 30px / 1.15 / 600 + 紧随其后的计数 `R 5 级 · S 9 级 · T 9 级 · 3 条常用报告 · 2 项判读`
   （12px 等宽、`--muted`、tabular）。窄屏标题 24px，计数换行到标题下方；数字不拆开。
-- **副标题行**：`可懂度 R · 信号强度 S · 音调 T` 13px `--muted`；右侧「判读练习 ↓」13px `--accent-ink` + 16px chevron。
-  窄屏时副标题与入口分两行，入口仍可点。
+- **副标题行**：`可懂度 R · 信号强度 S · 音调 T` 13px `--muted`。
 - **范围说明**：12px `--muted`，整句「话音常用 RS，CW 用 RST；T 只描述音调，不用于话音。」
-- **不新增按钮**：页头没有实心 CTA；「判读练习 ↓」是文本链接，不是按钮。
+- **不新增按钮**：页头没有实心 CTA，也没有跳转入口；「判读练习 ↓」只在通道索引右端出现一次，不在页头重复。
 
 ### 4.2 通道索引（INDEX）
 
 - **结构**：`<nav aria-label="RST 页内索引">` + 5 个 `<a>`；每项含组号（`aria-hidden`）、名称、计数。
-  条数进入链接的 `aria-label`，例如「跳到 R 可懂度，5 级」。
+  条数进入链接的 `aria-label`，例如 `跳到「R 可懂度」，5 级`。
 - **跳转**：`href="#rst-anatomy"` / `#rst-r` / `#rst-s` / `#rst-t` / `#rst-drills`；目标段 `tabindex="-1"`，
   点击后把焦点移过去；`scroll-margin-top` 预留索引高度。
-- **高亮**：目标段 2s 内左侧 2px `--accent` + 4% 洗底；随后清除。高亮不常驻，不做 `aria-current`；不监听滚动。
+- **高亮**：目标段 2s 内左侧 2px `--accent` + 4% 洗底；产品索引同时标记 `aria-current="location"`，到时或切换目标时一并清除；不监听滚动。
 - **吸顶**：桌面 `position: sticky; top: 0`；产品落地必须用 `StickyPanel`（AGENTS 的「第二根吸顶栏只有一个来源」），
   不在页面里手写 `sticky top-*`。索引条是页面唯一吸顶元素。
-- **窄屏**：左标签隐藏；5 项横滑；右入口隐藏（页头已有入口）；容器高 48px，不折成两行。
+- **右侧入口**：索引条右端「判读练习 ↓」是页面唯一入口（不在页头重复），与索引行同走 `on_jump(DRILLS_ID)`（2s 高亮 / 焦点 / 不写 URL）；全宽度可见，`<640` 收紧字号与左距。
+- **窄屏**：左标签隐藏；5 项横滑；右端「判读练习 ↓」保留；容器高 48px，不折成两行。
 
 ### 4.3 报告结构（ANATOMY）
 
@@ -634,10 +630,10 @@
 | `SIGNAL_STRENGTH` 9 条 | 同上 | S 竖梯、试听音量、听辨目标、页头计数、测验池 | 静态；无空态 |
 | `TONE` 9 条 | 同上 | T 竖梯、页头计数、测验池 | 静态；无空态 |
 | `RST_EXAMPLES` 3 条 | 同上 | 报告结构右栏、页头计数 | 静态；无空态 |
-| 试听 | `morse_audio::play_tone(700, level, 0.7)` | S 行 / `试听 S9` / 听辨 | 浏览器合成；失败时 toast 提示 |
-| 听辨目标 | `random()` | 每轮 1–9 随机 | 内存；刷新清零；不存档 |
+| 试听 | `SignalPlayer` → `morse_audio::begin_resume_context` / `play_tone` | 700 Hz，S 行与示例 0.7 s，听辨 0.8 s | 点击回调同步创建上下文并发起 `resume()`（Safari / iOS 手势要求）；调度成功才标为已播放；失败提示；换题或卸载丢弃未完成的恢复请求 |
+| 听辨目标 | `rst::next_signal` | 每轮 1–9 随机 | 内存；刷新清零；不存档 |
 | 听辨计数 | `correct` / `wrong` | 分数行 | 内存；刷新清零；不存档 |
-| 测验题 | `RST_POOL` 23 条 + `random()` / `shuffle_in_place` | 题面、4 选项 | 内存；刷新清零；不存档 |
+| 测验题 | `rst::next_question` + `exam::pick_four_choices` | 题面、4 选项 | 内存；刷新清零；不存档 |
 | 测验计数 | `correct` / `wrong` | 分数行 | 内存；刷新清零；不存档 |
 | i18n | `data::kt_tracked` + `use_knowledge_i18n()` | R/S/T 与示例译文 | 只读词典；不产生新数据 |
 | URL / 存储 | — | 不写 URL / 不落盘 / 不发请求 | 刷新回到初值 |
@@ -704,8 +700,7 @@
 - **标签**：`F.tag`（`SAMPLE` / `STATIC` / `SIG` / 状态矩阵标签）；`F.badge`（数据契约状态）。
 - **表格**：`F.table`（数据契约 / 族级参考，密度 compact）。
 - **图标**：`F.iconSvg` 的 `play` / `volume` / `check` / `close` / `chevron`；统一 1.8px 描边，`aria-hidden`。
-- **读数**：R pips / S bars / T dots 是页面专属形状，不新增通用工厂；产品落地时对应现有 `BarMeter` 或新的
-  `ui::StepMeter`（需评审），不复制 `s9-*` 类名。
+- **读数**：R pips / S bars / T dots 在产品中对应同一个离散读数组件，见 §7.2。
 - **焦点**：所有可点元素 `:focus-visible` 2px 虚线 `--blue`；触控目标 S 键 44px、试听按钮 28px、下一题 30px，
   均高于 WCAG 2.5.8 的 24px 下限；S 行本身 40px 高。
 
@@ -725,15 +720,7 @@
 
 ### 5.6 响应式
 
-| 断点 | 变化 |
-| --- | --- |
-| ≥1024 | 报告结构 1.05 + .95；R 5 列；S/T 2 列；练习 2 列；索引 5 项 + 右入口 |
-| 900–1023 | 同桌面；契约表 3 列状态卡降为 2 列 |
-| 720–899 | 报告结构单列；R 2 列；S/T 单列；练习单列；索引仍 5 项横滑 |
-| 640–719 | 索引右入口隐藏；听辨 9 键仍 9 列（空间足够） |
-| <640 | 标题 24px；R 2 列；听辨 3×3；测验选项 1 列；判定带下一题整行 |
-| <480 | 数字位 44px；报法 token 20px；S 行 28/32/64/1fr；T 行 32/64/1fr |
-
+- 产品断点见 §2.4。设计板使用 `max-width`，产品按现代风规范使用 `width <`，临界值 480 / 640 / 720px 归较宽档。
 - 设计板同时用 `@media` 与 `#board[data-view='mobile']` 复刻窄屏档；手机预览视口不变，必须两套都写。
 - 390px 预览实测 `screenScrollWidth = 366`，`screenClientWidth = 366`，页面无横向溢出；
   只有索引条（`overflow-x: auto`）与契约表（`overflow-x: auto`）内部横滑。
@@ -800,23 +787,19 @@
 板内交互与产品一致：试听（WebAudio）、听辨判分 / 计数 / 下一题、测验判分 / 计数 / 下一题、索引锚点。
 板内不读网络、不写 URL / 存储。
 
-### 7.2 产品映射（后续实现参考）
+### 7.2 产品映射
 
 - **皮肤**：只描述现代风；像素风保留旧布局。产品实现按 `docs/ui/modern.md`、`docs/ui/decisions.md` 的 token / 组件规则，
   **不复制 `s9-*` 类名**。
-- **页头 / 版心**：继续用 `PageHeader` + `PageContainer`；页面宽度仍由 `--page-max` 决定，不写 `max-w-*`。
-- **索引**：用 `StickyPanel`（第二根吸顶栏唯一来源）；不在页面里手写 `sticky top-*`。
-- **R/S/T 读数**：R 的 5 格横条 / S 的 9 柱 / T 的 9 点可用现有 `BarMeter` 的离散变体；
-  若现有组件无法表达，需在 `crates/app/src/ui/` 新增一个 `StepMeter`（评审后），页面不新增本地控件。
-- **试听**：沿用 `Button` 的 `IconSm` + `play_tone`；`aria_label` 用 `common.preview` 文案。
-- **听辨**：`RstListen` 的 9 枚选项可复用 `QuizOption` 或 `Button`，但需要新增 `data-state` / `aria-label` 的「你的选择 / 正确答案」
-  通道；若扩展 `QuizOption`，保持单一组件来源，不在页面里另起一套。
-- **测验**：`RstQuiz` 的 4 枚选项沿用 `QuizOption`；新增答后状态标记需改组件（一个文件一个组件），不在页面内联。
+- **页头 / 版心**：现代风使用 `ModernPageHead` 与 `.md-page`，像素风使用 `PageHeader` + `PageContainer`；宽度同源。
+- **索引**：用 `StickyPanel`（第二根吸顶栏唯一来源）；不在页面里手写 `sticky top-*`；右端「判读练习 ↓」是页面唯一入口，复用页面 `on_jump` 回调。
+- **R/S/T 读数**：现代风 `ModernStepMeter` 分别画 5 格横条、9 柱和 9 点。
+- **试听与判读**：试听和现代风练习选项用 `ui::Button`；现代风听辨和测验共享 `ChoiceDrill`、`ModernJudgeFeedback`、`ModernJudgeNext` 和 `ModernJudgeScores`，判定词 / 语气由 `modern/mod.rs` 的 `outcome_tone` / `outcome_verdict` 统一派生，像素风保留 `QuizOption`。
 - **i18n**：新增文案（如「报告结构」「判读练习」「你的选择」「正确答案」「播放次数不限」）走 `t("域.词条")`，
-  zh / en / es 三份齐全，再 `cargo make i18n-pack`。
-- **数据**：不改 `crates/core/src/rst.rs`；不新增存储 / 接口；不改变试听参数。
+  zh / en / es 三份齐全，再 `cargo make i18n-pack`。短计数复用已有「{} 项 / {} 条」词条（中文释义反向索引唯一，不能新增同译文 key）；西语计数值按「elemento(s)」词形修正，跳转 aria-label 用专用 `knowledge.rst-jump-aria`。
+- **数据**：`crates/core/src/rst.rs` 提供常量表、音量映射和随机抽题；不新增存储 / 接口；不改变试听参数。
 - **性能**：本页只有 5 + 9 + 9 + 3 条静态数据与两个小练习，不需要 `Deferred` / 虚拟列表；不引入新的大数据读取。
-- **e2e**：产品落地时补 `e2e/tests/rst.spec.ts`（索引跳转、试听按钮存在、听辨答后状态、测验答后状态、移动端无横向溢出）；
+- **e2e**：`e2e/tests/rst_modern.spec.ts`（唯一索引「判读练习 ↓」入口与索引行跳转、三语计数、试听、听辨与测验答后状态、移动端无横向溢出）；
   同时跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`（像素风 / 现代风各一档），
   `layout_consistency.spec.ts` 验证版心。
 
@@ -826,7 +809,7 @@
 | --- | --- | --- |
 | WebAudio 在无音频设备 / CI 中不可用 | 设计板与产品都可能在无声环境运行 | 试听失败只 toast；测试不断言声音，只断言按钮与状态 |
 | 移动端正文变长 | 报告结构 600px，正文 3,243px（旧 2,588px） | 首屏读法收益；若产品要求等长，可把报告结构压成 2 列 / 折叠，但本方案不默认折叠 |
-| 索引吸顶与产品页头冲突 | 页面已有 `PageHeader`，索引是第二根吸顶栏 | 必须用 `StickyPanel`；窄屏右入口隐藏，避免挤压 |
+| 索引吸顶与产品页头冲突 | 页面已有 `PageHeader`，索引是第二根吸顶栏 | 必须用 `StickyPanel` |
 | 长译文（en / es）撑高行 | 含义列允许换行；S/T 行 `min-height: 40px` | 行高自然增长；不截断；在 `i18n_layout.spec.ts` 覆盖 |
 | 9 点 / 9 柱在窄屏过密 | 390px 下 S 行 64px 读数 + 含义 | 已实测无溢出；S/T 单列；R 2 列 |
 | T 通道点用绿色可能被误读为「正确」 | 通道点与通道名同时出现 | 可改为全部 `--accent`；本方案保留三色以便区分，评审可定 |
@@ -837,24 +820,27 @@
 
 ### 8.1 功能
 
-- [ ] R 5 条、S 9 条、T 9 条、示例 3 条全部可见，文案与 `core::rst` 一致。
-- [ ] S 每行试听按钮可点击，播放 700 Hz / 0.7 s；音量随 S 档位递增；报告结构 `试听 S9` 可用。
-- [ ] 听辨：播放随机 S 档；9 键可判；答后目标 / 错选标记；正确 / 错误计数；下一题重抽并保留计数。
-- [ ] 测验：23 个代码随机抽 1 个 + 3 个不同含义干扰项；4 选 1；答后正确 / 错选标记；计数；下一题重抽并保留计数。
-- [ ] 索引 5 项可跳转；目标段高亮 2s；不筛选、不写 URL。
+- [x] R 5 条、S 9 条、T 9 条、示例 3 条全部可见，文案与 `core::rst` 一致。
+- [x] S 每行试听按钮可点击，调度 700 Hz / 0.7 s；音量随 S 档位递增；报告结构 `试听 S9` 可用。
+- [x] 听辨：播放随机 S 档；9 键可判；答后目标 / 错选标记；正确 / 错误计数；下一题重抽并保留计数。
+- [x] 测验：23 个代码随机抽 1 个 + 3 个不同含义干扰项；4 选 1；答后正确 / 错选标记；计数；下一题重抽并保留计数。
+- [x] 索引 5 项均指向对应段；R / S / T 跳转验证高亮、清除与 URL 不变。
+- [x] 索引右侧「判读练习 ↓」跳转到判读练习（焦点、2s 高亮、`aria-current`、不写 URL）；页面只保留这一个入口（不在页头重复），全宽度可见、`<640` 收紧字号。
 - [ ] 页尾自测 / 相关主题仍在页尾，标题与行为不变。
-- [ ] 不写 URL / 不落盘 / 不发请求；刷新回到初值。
+- [x] 两项练习不写 URL / 不落盘 / 不发请求；刷新回到初值。
 
 ### 8.2 视觉 / 响应式
 
-- [ ] 桌面：R 5 列、S/T 2 列、练习 2 列、索引吸顶；正文（页头→练习）约 1,619px。
-- [ ] 390px：R 2 列 × 3 行、S/T 单列、听辨 3×3、测验选项 1 列；`scrollWidth === 390`。
-- [ ] R pips 5 格、S 9 柱、T 9 点；形状不同，不靠颜色单独区分。
-- [ ] 答对 / 答错同时有颜色、文字、图标；判定带 `role=status`。
-- [ ] 所有可点元素有 `:focus-visible`；试听按钮有 `aria-label`；pips / bars / dots `aria-hidden`。
-- [ ] 长译文（en / es）不截断、不横向溢出。
+- [x] 桌面：R 5 列、S/T 2 列、练习 2 列、索引吸顶；设计板正文高度参考见附录 B。
+- [x] 390px：R 2 列 × 3 行、S/T 单列、听辨 3×3、测验选项 1 列；无整页横向溢出。
+- [x] R pips 5 格、S 9 柱、T 9 点；形状不同，不靠颜色单独区分。
+- [x] 答对 / 答错同时有颜色、文字、图标；判定带 `role=status`。
+- [x] 所有可点元素有 `:focus-visible`；试听按钮有 `aria-label`；pips / bars / dots `aria-hidden`。
+- [x] 长译文（en / es）不截断、不横向溢出。
 
 ### 8.3 设计板（已落板）
+
+> 设计板仅保留索引右端一个「判读练习 ↓」入口；设计板本身的浏览器验收独立于产品回归。
 
 - [ ] `S9.B.pg_rst` 返回完整板；`S9.pages` 仍 198 张；`pg_rst` 仍在 `PROMOTED_PAGE_BOARDS`。
 - [ ] 试听 / 听辨 / 测验 / 索引交互在板内可用；无 console 错误。
@@ -862,14 +848,72 @@
 - [ ] 数据契约面板不出现「必须保持空态」与「不画空态」的自相矛盾；状态矩阵覆盖听辨 4 态 + 测验 3 态。
 - [ ] 设计板不修改产品页面、不改变产品行为。
 
-### 8.4 产品（后续实现时）
+### 8.4 产品
 
-- [ ] 只改现代风；像素风保留旧布局。
-- [ ] 索引用 `StickyPanel`；页面不写 `sticky top-*`。
-- [ ] 新增控件进 `crates/app/src/ui/`；页面不写原生控件 / 本地类名工厂。
-- [ ] 文案 `t()` 三语齐全；`cargo make i18n-pack`。
-- [ ] `cargo make check` / `cargo make ci` 通过。
-- [ ] `e2e/tests/rst.spec.ts` + `mobile_overflow.spec.ts` + `i18n_layout.spec.ts` + `layout_consistency.spec.ts` 通过（两套皮肤各一档）。
+- [x] 只改现代风版式；像素风保留旧布局。
+- [x] 索引用 `StickyPanel`；页面不写 `sticky top-*`。
+- [x] 现代风练习选项复用 `ui::Button`；页面不内联原生按钮或调用类名工厂。
+- [x] 文案 `t()` 三语齐全；`cargo make i18n-pack`。
+- [x] `cargo make build-web` / `size-check` 与门禁校验通过，详见 §10.1。
+- [x] `e2e/tests/rst_modern.spec.ts` + `mobile_overflow.spec.ts` + `i18n_layout.spec.ts` + `layout_consistency.spec.ts` 通过，范围见 §9.3 / §10.1。
+
+## 9. 审核与修复追踪
+
+2026-12-18，`refactory-review` 审核 `/rst` 未提交变更（含新文件），未发现 P0 / P1。**已核验 12 / 12 项**。§8 的设计板与页尾外壳验收独立于本次产品回归。
+
+### 9.1 功能、无障碍与回归（P2）
+
+- [x] RST-01 音频失败仍报「已播放」：`SignalPlayer` 在创建、恢复或调度失败时提示重试；换题后旧请求失效。
+- [x] RST-02 测验子串误匹配：`answerOption` 精确匹配含义，覆盖「弱信号」和「接近纯音」与长文本同时出现。
+- [x] RST-03 刷新覆盖主题、皮肤初始化相互覆盖：由 `openRst` 统一设置皮肤；检查实际皮肤与明暗，再扫静置和作答后的 axe。
+- [x] RST-04 英文试听名称与可见文字不符：`aria-label` 直接复用 `common.preview` 的翻译结果，三语均断言名称包含按钮文字。
+- [x] RST-05 横滑索引裁切焦点环：内收描边，键盘聚焦时只横滚索引以露出完整链接；验证首尾项从半露到四边均有余量。
+- [x] RST-06 两套抽题与音量实现：`pages/rst` 统一注入随机源、共用 `core::rst` 和 `SignalPlayer`，像素风保留卡片布局与计分。
+- [x] RST-07 内联练习按钮：`ui::Button` 透传 `data-live` / `data-state`，保留禁用、反馈、判分和换题焦点。
+
+### 9.2 视觉与维护（P3 / 建议）
+
+- [x] RST-08 S/T 面板嵌套导致左侧高亮被覆盖：`36-rst.css` 层外规则覆盖嵌套面板，验证实际内阴影和清除。
+- [x] RST-09 窄屏计数换行规则作用在内层：改由 `.md-page-head-badge` 换行。补测 480、639、719px 时发现西语练习说明在 480px 溢出 60px，允许面板说明在栏内换行后通过。
+- [x] RST-10 未答选项描边过淡：改用 `--md-border-control`，两种主题均检查两类按钮的计算样式。
+- [x] RST-11 答案字段重复、选项反复分配：`RstQuestion` 只保留 `answer`，四项用定长数组，`is_correct` 按下标判分；固定随机源抽不齐干扰项时不出残题。
+- [x] RST-12 设计文档、索引和样式分组计数滞后：同步 §7、文档索引、样式分片清单和类名索引，通过结构校验。
+
+### 9.3 验证记录
+
+- 核心：`cargo test -p ham-web-core --lib rst::tests::` 6 项通过，覆盖九档音量、题目唯一性、判分与异常随机源。
+- 负向验证：旧发布包上，`rst_modern.spec.ts` 检出音频初始化失败无提示、索引焦点环余量 −4px、S 面板内阴影为 `none`、719px 中文计数未换行。固定抽样下，原子串定位对 S3 / T8 分别命中 4 / 2 项，精确定位均只命中正确项。
+- 发布：`cargo make ci` 通过，含 68 项资源预算；[实测体积与预算](../../engineering/performance.md)见 §5.1 / §5.2。
+- Chromium 发布包：`rst_modern.spec.ts` 11 项（现代风三语 × 12 档宽度、深浅色静置及作答后 axe、键盘跳转、两套皮肤判分等）与 `layout_consistency.spec.ts` 9 项通过。音频使用 Web Audio 替身验证调度、错误和重试，不代表实机扬声器试听。
+- `MOBILE_ONLY=/rst I18N_ONLY=/rst`：`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在 `E2E_UI_STYLE=pixel` / `modern` 下各 6 项通过。上述浏览器回归共 32 项。
+
+---
+
+## 10. 第二轮审核与全面修复（2026-12-18）
+
+对 `/rst` 未提交变更（含新文件）做第二轮独立审核：**未发现 P0 / P1**，共记录 **5 项 P2 + 4 项 P3**，本轮全部处理或登记。追踪表（状态：✅ 已修复 / 已核验，🔄 待实机复验）：
+
+| 编号 | 级别 | 位置 | 问题 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| RST2-01 | P2 | `docs/design/modern/s9/src/pages/pg_rst.js`、`docs/design/modern/s9/style/page-specific.css`、`docs/design/pixel/press/{pages/rst.js,s9-pages/rst.css}`、`crates/app/src/pages/rst/modern/index.rs`、`crates/app/style/modern/kit/36-rst.css`、`interaction.css` | 实现阶段删除了原型的「判读练习 ↓」入口并同步改原型，1:1 基准被改动；第二轮反馈进一步明确：**页面上不应同时出现两个「判读练习 ↓」入口**（页头 + 索引重复）。 | 设计定稿只保留**通道索引右端**一个入口：原型删除页头入口、索引入口全宽度保留（`<640` 收紧字号与左距）；产品 `RstIndex` 补回 `md-rst-index-jump` 并复用页面 `on_jump(DRILLS_ID)`（焦点 / 2s 高亮 / `aria-current` / 不写 URL）；页头不放入口，`ModernPageHead` 不新增插槽；press 快照 / CSS 同步；e2e 断言页面上只有一个入口。 | ✅ |
+| RST2-02 | P2 | `data/i18n/{zh,en,es}/knowledge.json`、`anatomy.rs`、`drills.rs`、`e2e/tests/rst_modern.spec.ts` | `rst-forms-foot` 缺「示例取自 core::rst::RST_EXAMPLES。」；`rst-drills-foot` 被改为「成绩只在内存，刷新清零」，与原型 / 本文 §2.5.4、§4.3 不一致。 | 三语恢复原型文案（forms foot 补回示例来源；drills foot 恢复「两者都不写 URL / 存储」）；e2e 断言同步。 | ✅ |
+| RST2-03 | P2 | `pages/rst/modern/{mod,index}.rs`、`data/i18n/es/learning.json`、`data/i18n/{zh,en,es}/knowledge.json`、`e2e/tests/{rst_modern,exam_schedule_modern}.spec.ts` | 跨域复用计数导致西语「2 puntos」（“2 分”）与页头「2 prácticas」不一致；aria-label 复用 `exam.prefixes-jump` 使中文缺空格。 | 新增专用 `knowledge.rst-jump-aria`（「跳到 {}，{}」）；`items_text` / `example_items_text` 复用既有「{} 项 / {} 条」key（中文释义唯一，不能重复新增），修正西语共享计数为 `elemento(s)`（`exam_schedule_modern` 断言同步）；e2e 增加三语索引计数断言。 | ✅ |
+| RST2-04 | P2 | `crates/app/src/pages/rst/audio.rs:37-51`、`crates/app/src/morse_audio.rs:285-296` | `AudioContext::new()` / `resume()` 被放进 `spawn_local` 的微任务，脱离点击同步栈，Safari / iOS 可能拒绝自动播放；旧实现为同步调用。 | 新增 `morse_audio::begin_resume_context()`：在点击回调同步取上下文并 `resume()`，返回 `JsFuture` 供异步任务 `await`；保留 generation 失效、失败 toast 与重试；`create / resume / start / pending` e2e 用例继续覆盖。 | ✅ 代码；🔄 Safari / iOS 实机复验 |
+| RST2-05 | P2 | `pages/rst/modern/{listen,quiz,mod}.rs`、`kit_modern/judge_next.rs`、`kit_modern/{judge_feedback,judge_scores}.rs`、`docs/ui/modern.md` | 听辨 / 测验各自复制 tone / verdict / 下一题逻辑；新共享组件注释声称已用于呼号前缀 / 字母解释法但实际未迁移。 | 抽 `outcome_tone` / `outcome_verdict` 到 `modern/mod.rs`；新增 `kit_modern::ModernJudgeNext` 统一 ghost / accent 切换；收窄注释与文档，明确「目前用于 RST，前缀 / 字母解释法仍各自实现、迁移时再统一替换」。 | ✅ |
+| RST2-06 | P3 | `pages/rst/modern/anatomy.rs` | `SIGNAL_STRENGTH.len() - 1` 与下标访问假定非空；示例标题按数组下标隐式映射。 | 改 `saturating_sub` + `.last()` 取 S9 代码；示例按 token（`59` / `599` / 其它）匹配文案。 | ✅ |
+| RST2-07 | P3 | `pages/rst/pixel/page.rs` | 像素风 S 行 BarMeter 仍用 `(i+1)*100/len`，与 core `volume_percent`（5%→85%）两套档位口径。 | 改用 `f64::from(volume_percent(i))`，条长与试听音量同源。 | ✅ |
+| RST2-08 | P3 | `kit_modern/step_meter.rs` | 每格一个响应式闭包，R/S/T 共 167 个闭包，复用到大列表会放大开销。 | 外层单闭包读取一次 `filled` 并生成静态 `data-on`；档位变化时重建少量格节点。 | ✅ |
+| RST2-09 | P3 | `docs/design/modern/s9-rst-page-redesign.md`、`docs/design/pixel/press/s9-pages/{rst,phonetic}.css` | §8.3 设计板验收未勾选而 §9 已写完成；press 生成物带入与 RST 无关的 phonetic 规则同步。 | 恢复设计板原样并重新 `press-build` / `press-check`；`phonetic.css` 是 press 按现代 `page-specific.css` 重新生成的既有漂移修正，已确认一致；设计板浏览器验收保持独立项，不再与产品回归混写为已完成。 | ✅ |
+
+### 10.1 第二轮验证记录
+
+- 静态门禁：`cargo fmt --all --check`、`cargo clippy -p ham-web-core -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- 数据 / 结构：`cargo make i18n-pack`、`cargo make i18n-check`、`cargo make check-structure`、`cargo make check-ui`、`cargo make press-check`、`cargo make e2e-check` 通过（类名索引 1726 个 `md-*` 类与 CSS 双向一致）。
+- 核心单测：`cargo test -p ham-web-core --lib rst::tests::` 6 项通过。
+- 发布构建与预算：`cargo make build-web` 成功；`cargo make size-check` 68 项资源均在预算内（wasm br 2,841,259 B / 2,860,000 B，余量约 0.66%；样式表 br 84,643 B / 86,500 B，余量约 2.15%）；[`perf-budget.json`](../../../perf-budget.json) baseline 与 [`performance.md`](../../engineering/performance.md) §5.1 / §5.2 已同步。
+- 浏览器回归（Chromium · release `dist`）：`tests/rst_modern.spec.ts` 11 项、`tests/layout_consistency.spec.ts` 9 项、`tests/exam_schedule_modern.spec.ts` 3 项，共 23 项通过；覆盖唯一「判读练习 ↓」入口跳转与数量断言、三语索引计数、三语 × 12 档宽度、深浅色静置 / 作答后 axe、音频 stub 的 create / resume / start 失败重试与换题失效。
+- 窄屏 / 三语审计：`MOBILE_ONLY=/rst I18N_ONLY=/rst` 的 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在 `E2E_UI_STYLE=modern` / `pixel` 下各 6 项通过，共 12 项。
+- 说明：浏览器音频回归使用 Web Audio stub，Safari / iOS 真实自动播放限制仍需实机复验（RST2-04）。
 
 ---
 

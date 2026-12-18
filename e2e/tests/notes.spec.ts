@@ -96,7 +96,7 @@ test("收藏集（modern）：题卡里的分组下拉不被卡片裁切", async
     { name: "天线", ids: [] },
   ]);
   const card = page.locator("main article").first();
-  await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await card.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
   // 等滚动落位与入场动画收尾，再量面板的命中区（不用固定睡眠）。
   await settleFrames(page);
   await card.getByRole("combobox").click();

@@ -211,7 +211,8 @@ fn sticky_inset() -> f64 {
 /// 点目录 / 表格跳转时，`scroll_into_view` 把目标滚到视口顶部，开头会被吸顶的
 /// 页头盖住 —— 页头高度随译文长度与折行变化，固定的 `scroll-mt-24` 跟不上。
 /// 这里按吸顶层的**实际下沿**算偏移（口径见 [`sticky_inset`]），
-/// 目标顶部落在它下方 12px 处。
+/// 目标顶部落在它下方 12px 处。现代风由 `html` 的 `scroll-behavior: smooth`
+/// 走平滑滚动（像素风是 `auto`），减少动效时 CSS 自动压回 `auto`。
 pub fn scroll_to_element(el: &web_sys::Element) {
   scroll_to_element_below(el, 0.0);
 }
@@ -221,11 +222,57 @@ pub fn scroll_to_element(el: &web_sys::Element) {
 /// 页面上有**第二根吸顶栏**（`StickyPanel` 里的查询条 / 工具条）时，目标顶部只让到
 /// 导航下沿仍会被那根栏盖住；调用方量出栏的实际高度传进来即可，不写死偏移。
 pub fn scroll_to_element_below(el: &web_sys::Element, extra: f64) {
+  window().scroll_to_with_x_and_y(0.0, scroll_target_y_below(el, extra));
+}
+
+/// 同 [`scroll_to_element`]，但立即到位（不跟现代风的平滑滚动走）。
+///
+/// 用于「换内容」式的滚动（列表切页回到列表头）：新一页已经换上，再慢慢滚过去只会让人等。
+/// 页内跳转不要调用它 —— 那些应当走 [`scroll_to_element`] 的平滑滚动。
+pub fn scroll_to_element_instant(el: &web_sys::Element) {
+  set_scroll_y_instant(scroll_target_y_below(el, 0.0));
+}
+
+/// 目标顶部落在吸顶下沿下方 12px 处时的窗口滚动位置。
+fn scroll_target_y_below(el: &web_sys::Element, extra: f64) -> f64 {
   let y = el.get_bounding_client_rect().top() + window().scroll_y().unwrap_or(0.0)
     - sticky_inset()
     - extra
     - 12.0;
-  window().scroll_to_with_x_and_y(0.0, y.max(0.0));
+  y.max(0.0)
+}
+
+/// 立即把窗口滚到指定纵坐标，不受现代风 `scroll-behavior: smooth` 影响。
+///
+/// 只给必须即时到位的路径用：自绘滚动条拖拽要跟手、路由切页回顶不能看见上一页滚走。
+/// 页内跳转不要调用它 —— 那些应当尊重现代风的平滑滚动。
+pub fn set_scroll_y_instant(y: f64) {
+  let options = web_sys::ScrollToOptions::new();
+  options.set_left(0.0);
+  options.set_top(y.max(0.0));
+  options.set_behavior(web_sys::ScrollBehavior::Instant);
+  window().scroll_to_with_scroll_to_options(&options);
+}
+
+/// 根滚动容器当前是否走平滑滚动（现代风且未开减少动效 / 动效降级）。
+///
+/// 规则来自 CSS（`style/modern/kit/01-base.css`），这里读计算样式而不另订阅风格信号。
+fn scrolls_smoothly() -> bool {
+  document()
+    .document_element()
+    .and_then(|root| window().get_computed_style(&root).ok().flatten())
+    .and_then(|style| style.get_property_value("scroll-behavior").ok())
+    .is_some_and(|value| value.trim() == "smooth")
+}
+
+/// 把焦点交给元素，但不让浏览器先把它滚进视口（`preventScroll`）。
+///
+/// `focus()` 默认会把目标直接滚进视口，那一下是瞬时的：现代风的页内跳转先聚焦再滚动时，
+/// 它会抢在平滑滚动之前把页面瞬移到目标，平滑动画只剩一段微调甚至完全不播。
+pub fn focus_without_scroll(el: &web_sys::HtmlElement) {
+  let options = web_sys::FocusOptions::new();
+  options.set_prevent_scroll(true);
+  let _ = el.focus_with_options(&options);
 }
 
 /// 批量设置 / 移除 DOM 属性（跳转高亮等不触发渲染的就地标记）。
@@ -285,10 +332,11 @@ pub fn sticky_panel_gap(bar: &web_sys::Element) -> f64 {
 /// 把焦点交给目标（`tabindex="-1"`）并滚到指定吸顶条下方（不写 URL hash）。
 ///
 /// `bar_selector` 是页内第二根吸顶栏（如 `.md-pfx-index` / `.md-form-index`）；
-/// 不传或找不到时只让出导航高度。目标若仍被吸顶条压住，按实际矩形再补一次。
+/// 不传或找不到时只让出导航高度。目标若仍被吸顶条压住，按实际矩形再补一次 ——
+/// 这一步只在即时滚动时做：平滑滚动是异步动画，滚完之前量到的还是旧位置，补正会把落点算歪。
 pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Option<&str>) {
   if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
-    let _ = el.focus();
+    focus_without_scroll(el);
   }
   let bar = bar_selector.and_then(|sel| document().query_selector(sel).ok().flatten());
   let (bar_height, bar_gap) = bar.as_ref().map_or((0.0, 0.0), |bar| {
@@ -298,7 +346,9 @@ pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Op
     )
   });
   scroll_to_element_below(target, bar_height + bar_gap);
-  if let Some(bar) = bar {
+  if let Some(bar) = bar
+    && !scrolls_smoothly()
+  {
     let gap =
       target.get_bounding_client_rect().top() - (bar.get_bounding_client_rect().bottom() + 12.0);
     if gap < 0.0 {

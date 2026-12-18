@@ -159,7 +159,7 @@ test("现代风考点速查手册：封面、目录、章节与条目全部由�
   expect(jump.shadow).not.toBe("none");
 
   // 同章重复点击：滚离后再点同一条目录，仍应回到目标章（与原生锚点一致）。
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.locator(".md-cheat-toc-row").nth(2).click();
   const rejump = await page.evaluate(() => {
     const target = document.querySelector(".md-cheat-chapter:target")!;

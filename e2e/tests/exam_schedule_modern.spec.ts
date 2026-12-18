@@ -181,7 +181,7 @@ test("现代风考试日程：三语 × 窄屏断点折叠且不横向溢出", a
   const langs = [
     { code: "zh", route: ["3 个渠道", "5 项", "3 个入口"] },
     { code: "en", route: ["3 channels", "5 items", "3 links"] },
-    { code: "es", route: ["3 canales", "5 puntos", "3 accesos"] },
+    { code: "es", route: ["3 canales", "5 elementos", "3 accesos"] },
   ];
 
   await page.goto("/exam-schedule");

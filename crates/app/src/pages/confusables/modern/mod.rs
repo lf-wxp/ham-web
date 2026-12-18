@@ -143,7 +143,7 @@ pub(super) fn scroll_to_group(index: usize) {
   crate::util::scroll_to_id(&group_id(index));
 }
 
-/// 把焦点交给某一组（`section` 带 `tabindex="-1"`）。
+/// 把焦点交给某一组（`section` 带 `tabindex="-1"`）；不触发即时滚动，交给后面的平滑滚动。
 pub(super) fn focus_group(index: usize) {
   let Some(el) = document().get_element_by_id(&group_id(index)) else {
     return;
@@ -151,5 +151,5 @@ pub(super) fn focus_group(index: usize) {
   let Ok(el) = el.dyn_into::<web_sys::HtmlElement>() else {
     return;
   };
-  let _ = el.focus();
+  crate::util::focus_without_scroll(&el);
 }

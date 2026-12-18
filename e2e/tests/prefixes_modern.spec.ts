@@ -285,7 +285,7 @@ test("现代风呼号前缀：索引跳转、焦点移交与 2s 标记清除，�
       ),
     )
     .toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
 
   // 跳到第 3 个大洲：焦点交给组头、索引项与组头亮起、URL 不写 hash、组头落在吸顶索引条下方。
   const row3 = page.locator(".md-pfx-index-row").nth(2);

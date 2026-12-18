@@ -128,7 +128,7 @@ for (const route of ["/tools", "/browse", "/glossary"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route);
     await expect(page.locator("[data-page-header]")).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
     await page.setViewportSize({ width: 1280, height: 844 });
     const panel = page.locator("main aside .sticky").first();
     await expect(panel).toBeVisible();

@@ -400,7 +400,7 @@ test.describe("现代风断点", () => {
           break;
         }
       }
-      await page.evaluate(() => window.scrollTo(0, 1e6));
+      await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: "instant" }));
       const r = await page.evaluate(() => {
         const pads = (el: Element) => {
           const chain: number[] = [];

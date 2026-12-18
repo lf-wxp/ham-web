@@ -67,6 +67,9 @@
      kit/31-prefixes.css        呼号前缀（大洲索引 / 连续前缀登记册 / 分区测验）
      kit/32-glossary.css        术语表（检索条 / 分类索引 / 连续词条册 / 题库读数）
      kit/33-phonetic.css        字母解释法（用法条 / 连续拼读册 / 听辨台 / 状态与判定）
+     kit/34-step-meter.css      离散档位读数（横条 / 柱 / 点）
+     kit/35-judge.css           判读练习（判定带 / 计分行）
+     kit/36-rst.css             RST 信号报告（索引 / 报告结构 / 三通道 / 判读练习）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -105,3 +108,6 @@
 @import "./kit/31-prefixes.css";
 @import "./kit/32-glossary.css";
 @import "./kit/33-phonetic.css";
+@import "./kit/34-step-meter.css";
+@import "./kit/35-judge.css";
+@import "./kit/36-rst.css";

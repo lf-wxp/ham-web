@@ -1,0 +1,63 @@
+/* ============================================================
+   离散档位读数（通用 · 设计板 `.s9-rst-meter`）
+   ------------------------------------------------------------
+   `ModernStepMeter` 的形状变体：
+   - pip：横向短条（R 的 5 格，容器宽度内均分）
+   - bar：竖向短柱（S 的 9 柱）
+   - dot：圆点（T 的 9 点）
+   三类读数都是 `aria-hidden` 的装饰形状，语义由旁边的代码与含义文字承担。
+   悬停 / 过渡不在这里写：本组件不承载可操作性。
+   ============================================================ */
+
+@layer components {
+  .md-step-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .md-step-meter i {
+    display: block;
+    background-color: var(--md-border);
+  }
+
+  .md-step-meter--pip {
+    display: flex;
+    gap: 3px;
+    margin-top: 9px;
+  }
+
+  .md-step-meter--pip i {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+  }
+
+  .md-step-meter--pip i[data-on="true"] {
+    background-color: var(--md-accent);
+  }
+
+  .md-step-meter--bar i {
+    width: 5px;
+    height: 13px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+  }
+
+  .md-step-meter--bar i[data-on="true"] {
+    background-color: var(--md-accent);
+  }
+
+  .md-step-meter--dot {
+    gap: 3px;
+  }
+
+  .md-step-meter--dot i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .md-step-meter--dot i[data-on="true"] {
+    background-color: var(--md-accent-ink);
+  }
+}

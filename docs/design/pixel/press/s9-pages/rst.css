@@ -19,12 +19,6 @@
 
 .s9-rst-sub { max-width: 66ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 
-.s9-rst-jump { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
-
-.s9-rst-jump:hover { text-decoration: underline; }
-
-.s9-rst-jump:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
-
 .s9-rst-scope { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 .s9-rst-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -342,7 +336,7 @@
 
 .s9-rst-index-label { display: none; }
 
-.s9-rst-index-jump { display: none; }
+.s9-rst-index-jump { padding-left: 6px; font-size: 12px; }
 
 .s9-rst-index-row { font-size: 12.5px; }
 
@@ -399,7 +393,7 @@
 
 #board[data-view='mobile'] .s9-rst-index-label { display: none; }
 
-#board[data-view='mobile'] .s9-rst-index-jump { display: none; }
+#board[data-view='mobile'] .s9-rst-index-jump { padding-left: 6px; font-size: 12px; }
 
 #board[data-view='mobile'] .s9-rst-index-row { font-size: 12.5px; }
 

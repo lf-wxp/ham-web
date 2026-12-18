@@ -9,7 +9,8 @@ use std::time::Duration;
 
 use ham_web_core::koch::{Timing, farnsworth};
 use leptos::prelude::{ArcRwSignal, Set, set_timeout};
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
+use wasm_bindgen_futures::JsFuture;
 use web_sys::{AudioContext, OscillatorType};
 
 pub use ham_web_core::morse::{morse_char_times, morse_symbol_times};
@@ -281,33 +282,46 @@ fn auto_disconnect(osc: &web_sys::OscillatorNode, gain: &web_sys::GainNode) {
   osc.set_onended(Some(onended.as_ref().unchecked_ref()));
 }
 
-/// 播放一个指定频率、音量（0–1）与时长的纯音，用于 RST 信号强度等演示。
-pub fn play_tone(freq: f32, level: f32, duration: f64) {
-  let Some(ctx) = context() else { return };
-  let _ = ctx.resume();
+/// 取得共享 `AudioContext` 并同步发起 `resume()`，返回待 `await` 的恢复结果。
+///
+/// **必须在用户点击事件的同步调用栈里调用**：Safari / iOS 的自动播放限制按用户手势
+/// 判定，若把 `AudioContext::new()` / `resume()` 挪进 `spawn_local` 的微任务里，
+/// 可能被拒绝或让上下文一直停在 suspended。异步等待放在调用方的 spawned task 里。
+pub(crate) fn begin_resume_context() -> Result<(AudioContext, JsFuture), JsValue> {
+  let ctx = context().ok_or(JsValue::UNDEFINED)?;
+  let resume = JsFuture::from(ctx.resume()?);
+  Ok((ctx, resume))
+}
 
-  let Ok(osc) = ctx.create_oscillator() else {
-    return;
-  };
-  let Ok(gain) = ctx.create_gain() else { return };
+/// 成功只说明浏览器接受了纯音调度，不代表扬声器有声。
+pub(crate) fn play_tone(
+  ctx: &AudioContext,
+  freq: f32,
+  level: f32,
+  duration: f64,
+) -> Result<(), JsValue> {
+  let osc = ctx.create_oscillator()?;
+  let gain = ctx.create_gain()?;
   osc.set_type(OscillatorType::Sine);
   osc.frequency().set_value(freq);
-  gain.gain().set_value(0.0);
-  if osc.connect_with_audio_node(&gain).is_err() {
-    return;
-  }
-  if gain.connect_with_audio_node(&ctx.destination()).is_err() {
-    return;
-  }
-
+  let volume = gain.gain();
+  volume.set_value(0.0);
   let ramp = 0.012;
   let t0 = ctx.current_time() + 0.02;
-  let _ = gain.gain().set_value_at_time(0.0, t0);
-  let _ = gain.gain().linear_ramp_to_value_at_time(level, t0 + ramp);
-  let _ = gain.gain().set_value_at_time(level, t0 + duration - ramp);
-  let _ = gain.gain().linear_ramp_to_value_at_time(0.0, t0 + duration);
+  volume.set_value_at_time(0.0, t0)?;
+  volume.linear_ramp_to_value_at_time(level, t0 + ramp)?;
+  volume.set_value_at_time(level, t0 + duration - ramp)?;
+  volume.linear_ramp_to_value_at_time(0.0, t0 + duration)?;
 
-  let _ = osc.start();
-  let _ = osc.stop_with_when(t0 + duration + 0.05);
+  osc.connect_with_audio_node(&gain)?;
+  let scheduled = gain
+    .connect_with_audio_node(&ctx.destination())
+    .and_then(|_| osc.start())
+    .and_then(|()| osc.stop_with_when(t0 + duration + 0.05));
+  if let Err(err) = scheduled {
+    Active { osc, gain }.stop_and_disconnect();
+    return Err(err);
+  }
   auto_disconnect(&osc, &gain);
+  Ok(())
 }

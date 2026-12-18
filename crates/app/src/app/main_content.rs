@@ -74,12 +74,9 @@ pub(super) fn MainContent() -> impl IntoView {
         popped.set_value(false);
         return;
       }
-      if let Some(el) = web_sys::window()
-        .and_then(|w| w.document())
-        .and_then(|d| d.document_element())
-      {
-        el.set_scroll_top(0);
-      }
+      // 新页面必须立刻从页首开始：显式 Instant，不跟现代风的 `scroll-behavior: smooth` 走，
+      // 否则换页时会看见新页面从上一页的滚动位置滚上去。
+      crate::util::set_scroll_y_instant(0.0);
     });
   });
 

@@ -1531,13 +1531,13 @@ test("现代风小工具：计算台（目录 66 行 + 单工位 + 全图 66 格
   // 目录吸顶：滚进长工位时仍停在顶栏下方（祖先 overflow: clip 不建立滚动容器）。
   const dock = page.locator(".md-tools-deck-dock");
   await expect(dock).toHaveCSS("position", "sticky");
-  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect.poll(() => dock.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeGreaterThanOrEqual(0);
   expect(
     await dock.evaluate((el) => Math.round(el.getBoundingClientRect().top)),
     "滚动后目录应吸在顶栏下方，而不是随台面滚走",
   ).toBeLessThan(240);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 
   // 同组工位：点一个小胶囊即可换台。
   await kept.click();
@@ -1579,7 +1579,7 @@ test("现代风小工具：窄屏抽屉 / 全图默认折叠 / 768–899 展开�
 
   // 抽屉：同一份 66 项目录，选中后收起并换台；不写 URL。
   // 先在页尾打开抽屉，选中后应把台面滚回视口（否则手机看不到刚选的工位）。
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(400);
   const fab = page.locator(".md-drawer-fab");
   await expect(fab).toBeVisible();
@@ -1622,12 +1622,12 @@ test("现代风小工具：滚过阈值出现返回顶部按钮，点它回到�
   const top = page.locator(".md-scroll-top");
   await expect(top).toBeHidden();
 
-  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.evaluate(() => window.scrollTo({ top: 3000, behavior: "instant" }));
   await expect(top).toBeVisible();
 
   // 窄屏：返回顶部按钮在左下、目录按钮在右下，两颗固定按钮不能叠在一起。
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.evaluate(() => window.scrollTo({ top: 3000, behavior: "instant" }));
   await expect(top).toBeVisible();
   const st = (await top.boundingBox())!;
   const fab = (await page.locator(".md-drawer-fab").boundingBox())!;
@@ -1652,7 +1652,7 @@ test("现代风小工具：返回顶部按钮持焦点时被键盘滚掉，焦�
 
   // 滚过阈值后把焦点放到按钮上（键盘用户 Tab 到它），再按 Home 滚回页首：
   // 按钮会随滚动隐藏，焦点不能跟着掉到 body。
-  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.evaluate(() => window.scrollTo({ top: 3000, behavior: "instant" }));
   await expect(top).toBeVisible();
   await button.focus();
   await expect(button).toBeFocused();

@@ -357,6 +357,58 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* RST 信号报告：索引行 / 数字位 / 试听键 / 听辨 9 键 / 测验选项的悬停与过渡。
+     索引只跳锚点（`:not([data-on="1"])` 让 2s 高亮期间不被悬停盖成蓝色）；
+     试听 hover 橙边 + 橙洗底，不位移、不加辉光；选项与 S 键 hover 蓝边 + 浅蓝底。 */
+  #route-content[data-sig="index"] .md-rst-index-row,
+  #route-content[data-sig="index"] .md-rst-digit,
+  #route-content[data-sig="index"] .md-rst-skey,
+  #route-content[data-sig="index"] .md-rst-option {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease),
+      color var(--md-dur-fast) var(--md-ease);
+  }
+
+  #route-content[data-sig="index"] .md-rst-play.md-btn {
+    transition:
+      background-color var(--md-dur-fast) var(--md-ease),
+      border-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-rst-index-jump:hover {
+      text-decoration: underline;
+    }
+
+    #route-content[data-sig="index"] .md-rst-index-row:not([data-on="1"]):hover {
+      border-bottom-color: var(--md-blue);
+      background-color: var(--md-blue-wash);
+    }
+
+    #route-content[data-sig="index"] .md-rst-digit:hover {
+      border-color: var(--md-blue);
+      background-color: var(--md-blue-wash);
+    }
+
+    #route-content[data-sig="index"] .md-rst-play.md-btn:hover:not(:disabled) {
+      transform: none;
+      border-color: var(--md-accent);
+      background-color: var(--md-accent-wash);
+      box-shadow: none;
+      color: var(--md-accent-ink);
+    }
+
+    #route-content[data-sig="index"] .md-rst-skey:hover:not(:disabled),
+    #route-content[data-sig="index"] .md-rst-option:hover:not(:disabled) {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--md-blue);
+      background-color: var(--md-blue-wash);
+      color: var(--md-fg);
+    }
+  }
+
   /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {

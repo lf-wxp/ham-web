@@ -58,9 +58,9 @@ pub(super) fn ReviewQuestionPanel(
   });
   let on_page = Callback::new(move |next: u32| {
     page.set(next);
-    // 切页后滚回列表顶（不播平滑动画，`prefers-reduced-motion` 下同样直接定位）。
+    // 切页后滚回列表顶（立即定位，不播平滑动画）。
     if let Some(el) = list.get() {
-      crate::util::scroll_to_element(&el);
+      crate::util::scroll_to_element_instant(&el);
     }
   });
   let meta = Signal::derive(move || {

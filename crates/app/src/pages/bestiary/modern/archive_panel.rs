@@ -109,7 +109,8 @@ pub(super) fn ArchivePanel(state: BestiaryState) -> impl IntoView {
   let on_page = Callback::new(move |next: u32| {
     set_if_changed(page, next as usize);
     if let Some(el) = crate::util::document().get_element_by_id("dex-archive") {
-      crate::util::scroll_to_element(&el);
+      // 切页换内容：立即回到列表头，不播平滑滚动。
+      crate::util::scroll_to_element_instant(&el);
     }
   });
   // 筛选空态的出口：回到「全部专题」（页码由上面的 Effect 重置）。

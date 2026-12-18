@@ -3417,8 +3417,16 @@ html[data-palette='warm'] .s9-wf-cell[data-lv='3'] { background: var(--accent); 
 .s9-morse-key--send.s9-btn[data-state='active'] .s9-morse-key-label { color: var(--on-accent); }
 
 @media (max-width: 720px) {
+.s9-morse-head-side > .s9-row { display: none; }
+
+.s9-morse-head-side > .s9-note { display: none; }
+
 .s9-morse-sheet-index .s9-note { display: none; }
 }
+
+#board[data-view='mobile'] .s9-morse-head-side > .s9-row { display: none; }
+
+#board[data-view='mobile'] .s9-morse-head-side > .s9-note { display: none; }
 
 #board[data-view='mobile'] .s9-morse-sheet-index .s9-note { display: none; }
 

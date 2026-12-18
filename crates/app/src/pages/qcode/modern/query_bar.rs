@@ -51,10 +51,10 @@ fn jump(id: &'static str) -> Callback<web_sys::MouseEvent> {
         }
       });
     // 焦点交给目标（`tabindex="-1"`）：拦下默认锚点后，键盘 / 读屏的「顺序焦点起点」
-    // 仍留在查询条里。先聚焦再滚动 —— 聚焦本身会滚一次，随后这次按吸顶下沿算的
-    // 滚动把位置纠正到最终值。
+    // 仍留在查询条里。聚焦不触发滚动（`preventScroll`），否则会先瞬时跳到目标、冲掉
+    // 随后按吸顶下沿算的平滑滚动。
     if let Ok(el) = target.clone().dyn_into::<web_sys::HtmlElement>() {
-      let _ = el.focus();
+      crate::util::focus_without_scroll(&el);
     }
     crate::util::scroll_to_element_below(&target, extra);
   })
