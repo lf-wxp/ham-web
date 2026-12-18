@@ -102,7 +102,7 @@
 | A7 | 今日开台三件事、近 7 天学习瀑布、题库选择、实时传播摘要 | `daily-challenge`、`mistake-book` 到期数、`rpg-stars`、`study-daily`、`/api/solar` | `kit_modern/home/onair` / `waterfall` / `live` |
 | A8 | 知识频谱、S 表与合格线换算 | `study-stats` + `core::rig_panel`（`s_units` / `s_reading` / `main_bank_pass`） | `pages/home/knowledge_spectrum.rs`；`practice/rig_panel.rs` |
 | A9 | 操作证权限、分区号、RST、发射类别、电平 / 功率 / 前缀 / 短语 | `core::reference` 静态表 | `pages/reference.rs` |
-| A10 | 法规原文、章节、条款 ↔ 题目、核对日期 | `core::radio_law`（`checked_on()` = 2026-10-09）+ `core::provenance` 的「依据 + 核对日期」结构 | `pages/radio_law.rs` |
+| A10 | 法规原文、章节、条款 ↔ 题目、核对日期 | `core::radio_law`（`checked_on()` = 2026-10-09）+ `core::provenance` 的「依据 + 核对日期」结构 | `pages/radio_law/`（`modern/` + `pixel.rs`） |
 | A11 | 数字模式 19 行、用法 | `core::modes::{DIGITAL_MODES, DIGITAL_USAGE}` | `pages/modes.rs` |
 | A12 | 术语、公式、Q 简语、字母解释法、RST | `data/glossary/*.json`；`core::formulas` / `phonetic` / `rst` | `/glossary` `/formulas` `/q-code` `/phonetic` `/rst` |
 | A13 | 计算器输入 / 结果（振子长度、功率、链路余量、SWR、NEC、Smith、滤波器…） | `core` 纯函数 + 用户输入 | `pages/tools/*`、`pages/nec/*`、`pages/smith/*` |
@@ -155,7 +155,7 @@
 | C2 | 浏览页「题库索引 / 1284 条」「共 12 页」 | A 库 683、B 库 1143、C 库 1282 题；分页是 `LoadMore` | `public/questions/*.json`；`pages/browse` |
 | C3 | 覆盖文档 §5.2 的「A/B/C 配额 40/60/90 题 40/60/90 分」（exam 板写“题量与及格线切换”） | 题量 40/60/90；及格线 30/45/70（75%） | `core::exam::ExamRule`；`s9-console-page-coverage.md` §5.2 |
 | C4 | 法规「核对日期 2026-11-17」 | `radio_law::checked_on()` 返回 2026-10-09 | `core::radio_law` |
-| C5 | `/reference` 板画法规章节 | `/reference` 是操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语速查；法规在 `/radio-law` | `pages/reference.rs` / `pages/radio_law.rs` |
+| C5 | `/reference` 板画法规章节 | `/reference` 是操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语速查；法规在 `/radio-law` | `pages/reference.rs` / `pages/radio_law/` |
 | C6 | `/formulas` 板曾画 Q 简语 / RST / 字母解释法 / KOCH | `/formulas` 只有公式分组与单位换算；其余各是独立路由 | `pages/formulas.rs`；2026-12-12 `indexref` 已重画为公式台 |
 | C7 | `/modes` 板画频段划分 / 设备对照 / 天线示意 | `/modes` 只有数字模式 19 行 + 用法；其余分属 `/bandplan` `/gear` `/antennas` | `pages/modes.rs` |
 | C8 | `/grayline` 板画卫星过境 AOS–LOS | `/grayline` 只有晨昏圈 + 时间偏移；过境在 `/satellites` | `pages/grayline.rs` |

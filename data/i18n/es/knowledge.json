@@ -334,7 +334,7 @@
   "knowledge.rr-structure": "Reglamento de Radiocomunicaciones UIT: estructura relativa al servicio de aficionados",
   "knowledge.sharing-rules": "Condiciones de compartición",
   "knowledge.assignment-flow": "Solicitud y asignación de frecuencias",
-  "knowledge.radio-law-subtitle": "Artículos de las Medidas de gestión de estaciones de radioaficionado (texto literal, enlazado desde las explicaciones)",
+  "knowledge.radio-law-subtitle": "Artículos de las dos leyes vigentes (texto literal, enlazado desde las explicaciones)",
   "knowledge.radio-law-note": "Los artículos reproducen el texto oficial publicado: sin traducción, sin resúmenes, sin reformulaciones; permanecen en chino al cambiar el idioma de la interfaz. Prevalece la publicación oficial.",
   "knowledge.radio-law-effective": "En vigor desde",
   "knowledge.official-source": "Fuente oficial",
@@ -837,5 +837,55 @@
   "knowledge.lc-tip-label-3": "PEP",
   "knowledge.lc-tip-label-4": "Bandas",
   "knowledge.lc-tip-label-5": "Licencia",
-  "knowledge.lc-notes-foot": "Los números y las etiquetas breves de la izquierda son una ayuda visual; el texto de la derecha reproduce literalmente las notas de examen."
+  "knowledge.lc-notes-foot": "Los números y las etiquetas breves de la izquierda son una ayuda visual; el texto de la derecha reproduce literalmente las notas de examen.",
+  "knowledge.rl-kicker": "REFERENCIA / RADIO LAW",
+  "knowledge.rl-title-mod": {
+    "one": "CN · {} volumen registrado",
+    "other": "CN · {} volúmenes registrados"
+  },
+  "knowledge.rl-count-laws": {
+    "one": "{} ley",
+    "other": "{} leyes"
+  },
+  "knowledge.rl-count-volumes": {
+    "one": "{} volumen",
+    "other": "{} volúmenes"
+  },
+  "knowledge.rl-count-mapped": {
+    "one": "{} artículo vinculado",
+    "other": "{} artículos vinculados"
+  },
+  "knowledge.rl-count-refs": {
+    "one": "{} cita",
+    "other": "{} citas"
+  },
+  "knowledge.rl-count-articles": {
+    "one": "{} artículo",
+    "other": "{} artículos"
+  },
+  "knowledge.rl-mapped-refs": "{} · {}",
+  "knowledge.rl-refs-unique": "{} {}",
+  "knowledge.rl-scope": "Esta página es solo la biblioteca de textos: los artículos reproducen el texto oficial publicado —sin traducción, sin resúmenes y sin reformulaciones—; siguen en chino al cambiar el idioma de la interfaz y prevalece la publicación oficial. Las referencias internas usan anclas {}; las preguntas vinculadas proceden de un mapeo mantenido a mano y los enunciados se copian del banco. La fuente oficial figura al inicio de cada volumen y la fecha de verificación al pie de la página.",
+  "knowledge.rl-spines-foot": "Lomos · longitud según el número de artículos",
+  "knowledge.rl-spine-sr": "{}: {}, {}, {} citados por preguntas.",
+  "knowledge.rl-index-title": "ÍNDICE / INDEX",
+  "knowledge.rl-index-aria": "Índice de leyes",
+  "knowledge.rl-index-vol-meta": "VOL {} · {}",
+  "knowledge.rl-index-jump": "Ir a {}, {} ({})",
+  "knowledge.rl-range": "Artículos {}–{}",
+  "knowledge.rl-range-single": "Artículo {}",
+  "knowledge.rl-anchor-label": "ANCHOR",
+  "knowledge.rl-index-anchor-note": " · mismo formato que las referencias internas",
+  "knowledge.rl-vol-kicker": "VOL. {} · {} · {}",
+  "knowledge.rl-effective": "en vigor desde {}",
+  "knowledge.rl-verbatim": "Texto literal",
+  "knowledge.rl-cited-label": "Preguntas vinculadas",
+  "knowledge.rl-cited-note": "Enunciados copiados del banco · abre {}",
+  "knowledge.rl-cited-chip-aria": "Ir a {}, citado por {}",
+  "knowledge.rl-ch-code": "CH.{}",
+  "knowledge.rl-ch-no-questions": "Sin preguntas vinculadas",
+  "knowledge.rl-q-tag": "P {}",
+  "knowledge.rl-cites-title": "Preguntas que citan este artículo",
+  "knowledge.rl-cites-note": "Enunciados copiados del banco · orden original",
+  "knowledge.rl-cite-topic": "Tema {}"
 }

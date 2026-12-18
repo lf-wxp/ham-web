@@ -4,6 +4,7 @@
 //! 法条引用链到 `/radio-law` 收录的《业余无线电台管理办法》原文（法规原文保持中文）。
 
 use ham_web_core::license_compliance::{self, Class};
+use ham_web_core::radio_law::article_id;
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
@@ -28,7 +29,7 @@ fn law_link(r: license_compliance::LawRef) -> (String, String) {
     "{title}{}",
     tf("knowledge.radio-law-article-n", &[&r.article.to_string()])
   );
-  let href = format!("/radio-law#{}-{}", r.law, r.article);
+  let href = format!("/radio-law#{}", article_id(r.law, r.article));
   (text, href)
 }
 

@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/radio-law` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_radio_law`（`docs/design/modern/s9/src/pages/pg_radio_law.js` + `s9/style/page-specific.css` 的 `.s9-rl-*` 段），
-> **产品页未改**（`crates/app/src/pages/radio_law.rs` 仍是「两张长卡片 + 章标题 + 143 条平铺」的旧版式，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/radio_law.rs` 的**现行全部功能**——页头标题 / 副标题、顶部原文说明、两部法律卡
+> **现代风产品页已按方案落地**（`crates/app/src/pages/radio_law/modern/`），像素风保留旧版式（`crates/app/src/pages/radio_law/pixel.rs`）；落地记录见 §10。
+> **功能基线**：`crates/app/src/pages/radio_law/pixel.rs` 的**现行全部功能**——页头标题 / 副标题、顶部原文说明、两部法律卡
 > （书名 / 令号 / 施行日期 / 官方来源外链）、章标题、条号 + 条文原文（保留款间换行）、12 条条文的「题库引用（N）」与
 > 22 条题目链接（题号 + 42 字截断题干 + Tooltip，跳 `/practice?sub=<知识点>`），以及页尾溯源；逐项对照见 §1.1 与 §4.0。
 > **页尾没有**「自测 3 题」「相关主题」：`/radio-law` 未登记 `topic_quiz::TOPIC_TOPS` 与 `related::RELATED`，本文不把它们画成页面功能。
@@ -154,7 +154,7 @@
 
 ```text
 ┌ 页头 ───────────────────────────────────────────────────────────────┐
-│ REFERENCE / RADIO LAW                        STATIC  SIG · READ      │
+│ REFERENCE / RADIO LAW                        STATIC  SIG · INDEX     │
 │ 法规原文库   CN · 2 部在册                                            │
 │ 2 部 · 16 章 · 143 条 · 12 条关联 22 处引用（19 道题）                │
 │ 两部现行法规条文（原文照录，与题库解析互链）                          │
@@ -264,8 +264,8 @@
 - 副标题：`两部现行法规条文（原文照录，与题库解析互链）`。
   **这是文案修正**：现行 `knowledge.radio-law-subtitle` 只写了《业余无线电台管理办法》，但页面同时收录《条例》85 条；
   落地时要同步改 zh / en / es 三份词典。
-- Scope：`只做原文库：条文照录官方发布文本，不译、不缩写、不改写，界面切换语言时仍是中文原文，引用以官方发布为准；站内引用按 #办法-30 锚点定位；题目关联来自人工维护的映射，题干照抄题库。官方来源与核对日期逐卷标注。`
-- 右侧：`STATIC · 编译期` + `SIG · READ` 两枚 tag；**双卷书脊**（每卷一行：卷号 / 卷名 / `N 章 · N 条` / 章长比例条 /
+- Scope：`只做原文库：条文照录官方发布文本，不译、不缩写、不改写，界面切换语言时仍是中文原文，引用以官方发布为准；站内引用按 #办法-30 锚点定位；题目关联来自人工维护的映射，题干照抄题库。官方来源见各卷卷头，核对日期见页尾。`
+- 右侧：`STATIC · 编译期` + `SIG · INDEX` 两枚 tag（签名字样按设计板源码；路由签名仍是 `read`）；**双卷书脊**（每卷一行：卷号 / 卷名 / `N 章 · N 条` / 章长比例条 /
   `N 条关联 · N 处引用`）；书脊 `aria-hidden`，页头另有 `s9-sr-only` 一行说明两卷的章条数与引用数。
 
 ### 4.2 目录索引
@@ -276,7 +276,7 @@
   - 章名（11.5px，单行省略，`title` 给全）；
   - 条号范围（`1–5` / `25–30`，9.5px mono）；
   - 本章引用数（`题 3`；无引用显示 `—`，muted）。
-- 点击整行跳该章第一条的现有锚点（`#办法-25`）；板内用 `rl-jump` 平滑定位并短暂高亮，产品用普通锚点链接。
+- 点击整行跳该章第一条的现有锚点（`#办法-25`）；板内用 `rl-jump`，产品保留锚点链接，普通点击只在页内定位并短暂高亮，不改地址。
 - 底部：`ANCHOR #办法-30 · 与站内引用同一格式`。
 - 桌面 sticky；平板 / 窄屏静态。**不做滚动高亮**（需要滚动监听，当前页面没有这个行为），目录只负责跳转。
 
@@ -452,7 +452,7 @@
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/radio-law']` |
 | 注册 | 无需改 `constants.js`：`pg_radio_law` 已在 `PROMOTED_PAGE_BOARDS`；页面级 186、骨架 0（最终口径） |
 | 装配 | `s9-console-design.html` 已装配 `pg_radio_law.js`；原位替换不新增脚本 |
-| 产品映射 | 产品页未改；落地时按 `s9-rl-*` 的 token 与结构重写 `crates/app/src/pages/radio_law.rs`：桌面目录用 `StickyPanel`，锚点跳转用 `util::scroll_to_element`，保留 `ProvenanceNote domain="radio-law"`，同步 `knowledge.radio-law-subtitle` 三份词典；现代风 / 像素风另议 |
+| 产品映射 | 现代风已按 `s9-rl-*` 的 token 与结构重写为 `crates/app/src/pages/radio_law/modern/`（`md-rl-*`）：桌面目录用 `StickyPanel`，锚点跳转用 `util::scroll_to_element`，页尾用 `ModernProvenance domain="radio-law"`，同步 `knowledge.radio-law-subtitle` 三份词典；像素风保留旧版式为 `pages/radio_law/pixel.rs` |
 
 ### 7.4 能力边界（明确不做）
 
@@ -494,7 +494,7 @@
 - [x] 设计板控制台 0 error。
 - [x] `S9.pages.length = 198`、`S9.PAGE_LEVEL_COUNT = 186`、`S9.SKELETON_COUNT = 0`；页面函数返回完整页面。
 - [x] 数据契约 `S9.routeDataContract('/radio-law', 'reference')` 返回 `OVR` 来源与「编译期静态数据 · 本地可得」。
-- [x] 产品页 `crates/app/src/pages/radio_law.rs` 未改；现代风 / 像素风都保持旧版式。
+- [x] 像素风保留旧版式（`pages/radio_law/pixel.rs`）；现代风已按本板落地（`pages/radio_law/modern/`）。
 
 ### 8.4 复核命令
 
@@ -520,3 +520,86 @@ python3 -m http.server 8765
 旧页把两部法规的 143 条压进两张 6.5k / 8.3k 的长卡片；新设计把它们还原成**一部带目录的法典**：
 卷 → 章 → 条三层可定位，条号独立成栏、原文回到主色，12 条被题库引用的条文在卷头与章头各有一层索引，
 题干不再截断、知识点与专项练习就在条文旁。数据一条不多、原文一字不改，所有派生计数都在数据契约里标明来源。
+
+## 10. 现代风落地记录
+
+- **页面拆分**：`crates/app/src/pages/radio_law/mod.rs` 按皮肤分派；现代风在 `pages/radio_law/modern/`
+  （`page` / `head` / `spines` / `index` / `volume` / `vol_cites` / `chapter` / `article` / `cites` / `cite`），
+  像素风原两张长卡与 42 字截断移到 `pages/radio_law/pixel.rs`，行为不变。
+- **复用组件与样式**：`ModernPageHead`（共用 `09-page-head.css` 的「左文右标签」网格页头底座，选择器加入 `.md-rl-page`）、
+  `StickyPanel`（桌面目录吸顶；`<1024` 层外规则改静态）、`ModernPanel`（目录面板，`PanelTitleTag::P` + `flush`）、
+  `ui::Badge`（静态标签与「原文照录」）、`ModernIcon`（ExternalLink / ArrowRight）、`ModernProvenance`（`domain="radio-law"`）；
+  `12-instrument.css` 的 `<480` 面板口径共享规则加入 `.md-rl-page`。
+  目录行 / chip 悬停与 2s 高亮走 `read` 签名分支与 `util::{scroll_to_element, focus_without_scroll}` /
+  `HighlightTimer`，不新增通用组件。
+- **正文与定位**：两卷共用 `grow_cap`，首帧 5 条，每帧最多追加 12 条。卷头、章头随各自第一条出现，
+  `<For>` 按法律 key 与条号键控。`use_location().hash` 解码后与目录、卷头索引共用待跳转目标，
+  补齐后下一帧只执行最后一次请求，避免跨路径地址栏更新滞后、路由回顶和页面暂时太短影响落点。
+- **数据与派生**：新增 `radio_law::{law_summary, chapter_summaries, library_summary}`（`LawSummary` / `ChapterSummary` /
+  `LibrarySummary`），页头 `2 部 · 16 章 · 143 条 · 12 条关联 22 处引用（19 道题）`、卷头题目索引、章头条号范围与引用计数、
+  书脊章长条与锚点示例 `#办法-30` 全部由条文表与 `ARTICLE_QUESTIONS` 派生，并配单元测试钉住 2 / 16 / 143 / 12 / 22 / 19
+  以及逐章连续覆盖。条文、章名与书名逐字照录中文原文（不走词典）；题干走 `kt_tracked`（英 / 西语显示词典译文）。
+- **文案与取舍**：同步更新 `knowledge.radio-law-subtitle`（三语都写成两部法规）；新增 `knowledge.rl-*` 三语词条，
+  复用了已有的 `exam.cheat-sheet-chapters`（章）、`exam.formula-item-count`（中文「条」，英西语另用 `knowledge.rl-count-articles`）、`rpg.stage-questions`（道题）、
+  `learning.focused-practice`（专项练习）、`knowledge.lc-freq-note`（括号包裹）、`common.pair`（中点连接）与
+  `knowledge.official-source` / `exam.static-compile-time` / `knowledge.qcode-tag-index`，避免重复中文释义。
+  签名字样按设计板源码保留 `SIG · INDEX`（路由签名仍为 `read`；§2.3 与 §4.1 已同步）。
+  浅色下装饰卷号原用 `--line-strong`（对卡面 1.62:1），46px 大字也过不了 WCAG 3:1，改用对卡面 ≥3:1 的
+  `--md-border-control`；目录里的条号范围沿用设计板 9.5px（纯数字）避免 30px 列裁剪。设计板专用的版式状态 / 数据契约 /
+  族级参考不进产品页。
+- **初版验证（审核后复验见 §11、§12）**：`cargo fmt --all`、`cargo check / clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、
+  `cargo test -p ham-web-core radio_law`（14 项）与 `-p ham-web-app radio_law`（7 项）、`cargo make check`、
+  `cargo make build-web` + `size-check` 通过；`radio_law_modern.spec.ts`（8 项）、像素 `radio_law.spec.ts` 3 项、
+  `layout_consistency.spec.ts` 9 项、`i18n_plural.spec.ts` 2 项、`modern_ui.spec.ts -g radio-law`、
+  `mobile_overflow` / `i18n_layout` 现代风 × 三语（`/radio-law`）全部通过。发布体积：主包 wasm br 2,910,639 B
+  （预算 2,918,000 B，余量约 0.25%）、样式表 br 92,784 B（预算 94,000 B，余量约 1.3%），详见
+  [`docs/engineering/performance.md`](../../engineering/performance.md) §5.2。
+
+## 11. 审核与修复追踪
+
+2026-12-18 `refactory-review`，基线为 §10 的初版实现。初审为 E2（读码复核），**已修 7/7：P1 2/2，P2 5/5**。
+下列行号均指初审版本；页面文件相对 `crates/app/src/pages/radio_law/modern/`。勾选表示已修且通过对应回归。
+
+- [x] **E9.1-1 · P1 · 跨页深链**（`page.rs:34`、`crates/app/src/components/common/deferred.rs:27`）：跨路径时浏览器地址晚于路由更新，正文挂载前读到旧锚点。改从路由取目标并在补齐后定位；从 `/license` 点第 11 条与冷启动编码锚点 `#条例-70` 均断言条文进入视口且顶部在导航下方 8–24px。
+- [x] **E9.1-2 · P1 · 首帧跳转**（`index.rs:80`、`page.rs:20`）：拦截默认导航后，目标尚未挂载就丢失点击。保留最后一次意图；首帧连续点击两个未挂载章节，验证只高亮最后一项，滚动、焦点与地址均正确。
+- [x] **C7.9-1 · P2 · 阅读签名**（`volume.rs:37`、`crates/app/style/modern/interaction.css:104`）：通用计数器和链接动画覆盖独立卷号及导航过渡。用 `:where` 限定排除项，不改变其它页面的选择器优先级；检查卷名伪元素、目录和索引背景图及过渡属性。
+- [x] **F3.7-1 · P2 · 长列表**（`page.rs:34`、`chapter.rs:60`）：两卷共用一次延迟任务，143 条仍整体构建。改用 §10 的键控分批追加；`MutationObserver` 验证首帧 5 条、每批增加 1–12 条、总数 143，首条节点始终不变。
+- [x] **A1.2-1 · P2 · 数据派生**（`mod.rs:194`、`chapter.rs:20`、`crates/core/src/radio_law.rs:131`）：章节分组重复、逐章扫整卷，映射筛选和示例选取留在视图层。两套视图共用 core 的连续章节切片，单测覆盖拼回原文、引用顺序、并列取首与统计；三个单占位符复用 `tf_around`。
+- [x] **D2.13-1 · P2 · 日期口径**（`data/i18n/zh/knowledge.json:789`、`volume.rs:38`）：三语声称核对日期逐卷标注，卷头实际展示施行日期。同步修订三语和 S9 设计板，验证两处卷头来源与唯一页尾核对日期。
+- [x] **D2.14-1 · P2 · 回归有效性**（`e2e/tests/i18n_plural.spec.ts:191`、`layout_consistency.spec.ts:30`）：只等页头可能漏扫正文；已迁移页不能验证桥接。等末条出现并分别断言 `1 citation` / `1 cita`，在 `/regulations` 和 `/radio-law` 对照页头；行内链接检查等齐 22 个专项练习入口。
+
+### 11.1 复验记录
+
+- **负向验证（E3）**：旧发布版从 `/license` 进入后 `#办法-11` 已存在但视口交集为 0；目录出现时正文为 0 条，点击 `#条例-70` 后焦点未交给条文、没有高亮；目录链接仍有 `linear-gradient`。新发布版对应断言通过，首帧连续点击用例另重复 3 次均通过。
+- **发布版回归**：`radio_law_modern`（含三语、深浅色 axe）、`radio_law`、`license_checklist`、`layout_consistency`、`i18n_plural` 及 `modern_ui` 的法规行内链接共 42 项通过。`mobile_overflow` 和 `i18n_layout` 限 `/radio-law`，像素风与现代风各 6 项通过。
+- **门禁与构建**：`cargo make check`、`cargo make i18n-pack`、`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在本轮审核前的上限内。体积基线见[性能文档](../../engineering/performance.md) §5.1、§5.2。
+- **站内导航实测**：按[性能文档](../../engineering/performance.md) §1，从 `/license` 点击第 11 条，发布版、iPhone 13 视口、空数据和重度数据（1,000 条错题、5,000 条通联）各 7 轮。下列数字均为首次 / 再次进入的中位数：
+  - Chromium 153（Apple M4 Pro，ANGLE Metal，4 倍 CPU 降速）：空数据首帧 43 / 22 ms，1.5 秒内长任务 1 / 0 个；重度数据首帧 45 / 18 ms，长任务 0 / 0 个，符合阈值。
+  - WebKit 26.6（不降速）：空数据首帧 36 / 17 ms，重度数据 38 / 16 ms；不支持 `longtask`，不计长任务。两个内核共 56 次导航均为首帧 5 条、补齐 143 条，第 11 条顶部距导航下沿 12px。
+
+## 12. 第二轮审核结果与修复追踪
+
+2026-12-18 对 `/radio-law` 现代风重构的已暂存变更做第二轮审核。**结论：现代风结构与原型 `pg_radio_law` 1:1 还原**（页头 / 280px 吸顶目录 / 卷头与题目索引 / 章头 / 条号沟槽 / 引用题目块 / 溯源 / 三档版式均对应），逻辑、安全与错误处理未发现阻断缺陷；下列问题均已修复或登记为有意取舍，修复后建议提交。
+
+- [x] **R2-1 · P2 · 文档失真**（`docs/engineering/performance.md` §5.2）：首版实测条目仍写「143 条移到首帧后用 `Deferred` 挂载」并把 `Deferred` 列为复用组件，与最终 `grow_cap` 首帧 5 条、每帧最多 12 条的实现矛盾。已改写为键控分批追加并去掉 `Deferred`，另补第二轮实测条目。
+- [x] **R2-2 · P2 · 英西语术语**（`crates/app/src/pages/radio_law/modern/mod.rs` 的 `articles_text`）：曾复用 `exam.formula-item-count`，英文把「条」译成 `items`、西语译成 `entradas`，与同页 `Articles` / `Artículos` 混用（如 `Articles 1–5 · 5 items`）。新增 `knowledge.rl-count-articles`（en `article(s)` / es `artículo(s)`）；中文继续复用 `exam.formula-item-count`（保持中文释义唯一，反向索引不能重复）；同步 `e2e/tests/radio_law_modern.spec.ts` 三语计数与 `e2e/tests/i18n_plural.spec.ts`（`1 article · 1 citation` / `1 artículo · 1 cita`），并修正 `rl-cited-note` 英西语措辞（`opens {}` / `abre {}`）。
+- [x] **R2-3 · P2 · 重复实现 / 锚点契约**：新增 `radio_law::article_id` 后，`pixel.rs`、`explanation_card.rs`、`license_compliance.rs`、`license_checklist.rs` 仍各自拼 `{law}-{number}`。四处已全部改走 `article_id`，锚点格式只剩一份实现。
+- [x] **R2-4 · P2 · 文档冲突与旧路径**：§2.3 示意图与 §4.1 写 `SIG · READ`，设计板源码与实际实现均为 `SIG · INDEX`（路由签名仍为 `read`）。已统一 §2.3 / §4.1 / §10；同步更新 `pg_radio_law.js` 基线路径与 `s9-console-data-readiness.md` 的旧 `pages/radio_law.rs` 引用。
+- [x] **R2-5 · P2 · 体积余量**：主包 wasm br 接近上限。本轮 `cargo make build-web` 实测 2,913,557 B（上限 2,918,000 B，余量 4,443 B ≈ 0.15%），未再上调预算；`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步，后续改动需先评估体积。
+- [x] **R2-6 · P3 · 1:1 视觉细节**（`crates/app/style/modern/kit/44-radio-law.css`）：`.md-rl-code` 圆角改为 2px（`calc(var(--md-r-xs) - 2px)`）；卷头「原文照录」徽标收紧到设计板 `.s9-rl-badge` 的 22px 高 / 3xs / 强描边；页头列间距改为 24px。
+- [x] **R2-7 · P3 · 读屏文案与兜底**（`crates/core/src/radio_law.rs`、`modern/mod.rs`）：书脊读屏替代改为「N 条被题库引用」（三语同步，`modern/mod.rs` 单测与 e2e 同步）；`anchor_example()` 在没有任何题目映射时回退到第一部法律的第一条，不再显示空锚点。
+- [x] **R2-8 · P3 · 回归覆盖**（`e2e/tests/radio_law_modern.spec.ts`）：目录跳转用例补键盘 Enter 激活目录行，断言不改地址、焦点落到条文并高亮。
+
+### 12.1 保留的产品设计系统映射（非缺陷）
+
+- 来源 / 专项练习链接沿用 `.md-link` 的悬停换色（原型为悬停下划线），全站一致；
+- 溯源行字号沿用 `--md-text-xs`（12px，原型 11.5px，中文最小字号 12px）；
+- 窄屏边界遵循仓库 `<720px` 约定（原型 `max-width: 720px` 在正好 720px 处不同，属既有断点规范）；
+- 页头两枚静态标签沿用 `ui::Badge` 的 24px 规格（卷头「原文照录」已按上文单独收紧）；
+- 动效降级由 `tokens.css` 的 `prefers-reduced-motion` 全局规则承担，与其它现代风页面一致。
+
+### 12.2 复验记录
+
+- **静态与单元**：`cargo make check`（fmt / clippy / 全量单元测试 / i18n-check / check-structure / check-readme / 像素与设计板生成物校验 / 数据戳等）通过；其中 `cargo fmt --all -- --check`、`check-structure`、`check-i18n`（三语各 7143 条、中文释义唯一、运行时语言包已更新）、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo test -p ham-web-core --lib radio_law`（16 项）与 `license_checklist`（7 项）、`cargo test -p ham-web-app radio_law`（4 项）均通过。
+- **构建与体积**：`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内（主包 wasm raw 11,548,340 B / br 2,913,557 B；JS 16,739 B；样式表 br 92,848 B；`sw.js` 5,246 B；`decode-worker.js` 2,896 B；主包 wasm 与样式表预算上限未变）。
+- **发布版 e2e**：`radio_law_modern`（11 项：三语 / 深浅色 axe / 键盘 Enter）、`radio_law`（3 项）、`layout_consistency`（9 项）、`i18n_plural`（2 项）、`modern_ui -g radio-law`（1 项）、`license_checklist`（16 项）、`mobile_overflow` 与 `i18n_layout` 的 `/radio-law`（现代 / 像素 × 三语各 3 项）全部通过。未跑全量 e2e 套件。

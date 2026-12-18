@@ -27,11 +27,13 @@ test("迁移页都有结构页头（标题 + 副标题 + data-page-head）", asy
 
 test("桥接页与迁移页用同一个页头组件，且不吸顶", async ({ page }) => {
   await seed(page);
-  await page.goto("/radio-law");
   // `PageHeader` 在现代风下直接派发到 `ModernPageHead`：桥接页也长这样。
-  const header = page.locator("header[data-page-head]").first();
-  await expect(header).toBeVisible();
-  await expect(header).toHaveCSS("position", "static");
+  for (const url of ["/regulations", "/radio-law"]) {
+    await page.goto(url);
+    const header = page.locator("header[data-page-head]");
+    await expect(header, `${url} 缺少结构页头`).toBeVisible();
+    await expect(header).toHaveCSS("position", "static");
+  }
 });
 
 test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ page }) => {
@@ -50,13 +52,13 @@ test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ 
     });
   };
   // 题库浏览页头还在，只是版式更紧凑（首块是「页头 + 筛选面板」的组合，起点口径与其它页不可比）；
-  // 用没有眉标 / 范围说明的迁移页（`/reference`）作为「迁移页」的代表 —— 带眉标的
-  // 设计板页头（如 `/glossary` 的 115px）按设计稿更高，不参与这条同高对照。
+  // 用没有眉标 / 范围说明的迁移页（`/reference`）与桥接页（`/regulations`）作代表 —— 带眉标的
+  // 设计板页头（如 `/glossary` 的 115px、`/radio-law` 的书脊页头）按设计稿更高，不参与这条同高对照。
   const migrated = await top("/reference");
-  const bridged = await top("/radio-law");
+  const bridged = await top("/regulations");
   // 取不到首块时两页都返回 -1，差值为 0 会「通过」：先证明两页都真的量到了。
   expect(migrated, "/reference 没找到首块内容").toBeGreaterThan(0);
-  expect(bridged, "/radio-law 没找到首块内容").toBeGreaterThan(0);
+  expect(bridged, "/regulations 没找到首块内容").toBeGreaterThan(0);
   expect(Math.abs(migrated - bridged), `${migrated} vs ${bridged}`).toBeLessThanOrEqual(8);
 
   // 带眉标 / 范围说明的术语表页头更高，但固定顶栏下沿到页头的起点仍与全站同源（`--md-page-top`）。
@@ -78,6 +80,7 @@ test("同层级页面的首块内容起点一致（差值 ≤ 8px）", async ({ 
     ["/glossary 页头", "/glossary", "header[data-page-head]"],
     ["/prefixes 页头", "/prefixes", "header[data-page-head]"],
     ["/rst 页头", "/rst", "header[data-page-head]"],
+    ["/radio-law 页头", "/radio-law", "header[data-page-head]"],
     ["/practice 首块", "/practice?bank=A", ".md-practice > .max-w-5xl"],
     ["/exam 首块", "/exam", ".md-exam > .max-w-5xl"],
   ] as const) {

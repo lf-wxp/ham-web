@@ -59,7 +59,7 @@
 
   /* 这三个页面在手机上保留面板口径（设计板手机版口径折行），覆盖上方的视觉收起。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page).md-page .md-panel-head-meta {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page).md-page .md-panel-head-meta {
       position: static;
       flex: 0 1 auto;
       width: auto;

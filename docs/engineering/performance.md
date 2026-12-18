@@ -76,7 +76,7 @@
 | --- | --- | --- |
 | 首屏以下的重块在首帧之后才挂；首屏主体的表格同步渲染 | `components::common::Deferred`；现代风通联表见 `pages/log/modern/qso_panel.rs` | `responsiveness.spec.ts`「日志页：首屏以下的统计明细…」「日志页：通联表首帧就有第一页 50 行，奖状区在首帧之后挂载…」「现代风换页：首屏内容不会先显示再变暗…」「「更多」目录：打开的第一帧只挂第一块入口…」 |
 | 几块都重，各排各的任务 | 每块各包一层 `Deferred` | 「/nec：结果区、三维方向图、扫频、传输线、NVIS、方向表不在同一个任务里挂上」 |
-| 长列表键控 + 分批补齐，补齐只追加 | `after_paint::grow_cap`、`<For key=…>`、`components::common::LoadMore` | 「错题本：首帧只建前几张卡…」「术语表：首帧只建前几张卡…」「题库浏览：首帧只建前几行…」 |
+| 长列表键控 + 分批补齐，补齐只追加 | `after_paint::grow_cap`、`<For key=…>`、`components::common::LoadMore` | 「错题本：首帧只建前几张卡…」「术语表：首帧只建前几张卡…」「题库浏览：首帧只建前几行…」；`radio_law_modern.spec.ts`「首帧连续跳转只执行最后一次，分批追加不替换首条」 |
 | 补齐循环必须能结束（不靠外部状态、页面隐藏时不递归）；数据没到不提前走完 | `after_paint::grow_cap`、core `list_grow::next_cap`；异步数据的页面等数据到了再启动 | 「补齐循环必须能结束」下三条（隐藏页 × 题库在路上、隐藏页 × 空错题本、题库慢到仍分批）；`list_grow` 单元测试（任何步长 / 目标都在有限步内结束） |
 | 只建当前宽度 / 当前面板那一套 | `media::use_media_query`、`ui::Tabs` | 「分页签：只挂当前面板…」「/bands：桌面表格与手机卡片只建当前宽度那一套…」 |
 | 世界地图三份平铺，首帧只建中间那份 | `map/map_view.rs`、`projection::tile_build_rank` | 「世界地图：首帧只建中间那份…」；`tile_build_order_is_centre_first_then_left_then_right` |
@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **10.97 MiB**（11,500,417 B，2026-12-18 现代风操作证权限页第二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.76 MiB**（2,899,741 B，2026-12-18；预算 2,905,000 B，余量约 0.18%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 89.2 KiB（JS 16,744 B / 样式表 91,385 B，2026-12-18） | 样式表预算 92,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **11.01 MiB**（11,548,340 B，2026-12-18 现代风法规原文库页第二轮复审修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.78 MiB**（2,913,557 B，2026-12-18；预算 2,918,000 B，余量约 0.15%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 90.7 KiB（JS 16,739 B / 样式表 92,848 B，2026-12-18） | 样式表预算 94,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -220,6 +220,9 @@
 - **2026-12-18 [多国题库对照第二轮审核修复](../design/modern/s9-exam-comparison-page-redesign.md)后实测**：`Inflight::wait_cleared` 统一题库与词典的在途等待、`EmphasisSentence` 复用强调句、数字口径改由 `SYSTEM_META` 派生、来源标签提升为共享词条 `knowledge.official-source`、对齐 CN 刻度色与 11px 微标签。未改预算上限；主包 wasm br 2,891,702 → **2,894,797 B**（+3,095 B，余量约 0.35%），wasm raw 11,467,018 → **11,466,809 B**，样式表 br 90,183 → **90,156 B**（−27 B，余量约 0.93%），JS 胶水 16,738 → **16,740 B**，`sw.js` 5,248 → **5,260 B**，`decode-worker.js` 2,896 B 不变；`perf-budget.json` 基线已同步。
 - **2026-12-18 [操作证权限页审核修复](../design/modern/s9-license-classes-page-redesign.md)后实测**：复用页头、面板和溯源行，移除译文反向解析与无效章节样式。新增三类卡片、覆盖尺、6×3 权限矩阵和三语窄屏重排，都是静态排版与展示逻辑，没有可拆进 Worker 的重计算。样式表 br 90,156 → **91,417 B**（超过原上限 417 B），仅将样式表预算从 91,000 调到 **92,000 B**，余量 583 B。主包 wasm br 2,894,797 → **2,899,110 B**，保留原上限 2,905,000 B；JS 胶水 16,741 B，`sw.js` 5,242 B，`decode-worker.js` 2,896 B。
 - **2026-12-18 [操作证权限页第二轮审核修复](../design/modern/s9-license-classes-page-redesign.md) §10.2 后实测**：还原波段类别列头层级与中文功率闸门空格、修正英西 scope 文案，并把 CW / 多国对照 / 操作证三页重复的 `<480` 标题与面板口径规则移入共享分片。样式表 br 91,417 → **91,385 B**（−32 B），主包 wasm br 2,899,110 → **2,899,741 B**（+631 B，余量约 0.18%），wasm raw **11,500,417 B**，JS 胶水 **16,744 B**，`sw.js` **5,248 B**，`decode-worker.js` 2,896 B 不变；预算上限不变，`perf-budget.json` baseline 已同步。`license_classes_modern.spec.ts` 12 项、`exam_comparison_modern.spec.ts` / `cw_operating_modern.spec.ts` 14 项通过。
+- **2026-12-18 [现代风法规原文库页](../design/modern/s9-radio-law-page-redesign.md) §10 落地后实测**：新增 `kit/44-radio-law.css` 与 `pages/radio_law/modern/` 的目录 / 卷头 / 章 / 条 / 引用题目视图，两卷 143 条首帧先挂 5 条、之后逐帧最多追加 12 条（`grow_cap` 键控分批，未使用 `Deferred`），核心统计（`LawSummary` / `ChapterSummary` / `LibrarySummary`）下沉 `radio-law.rs`，复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ModernProvenance` / `Badge` / `ModernIcon` 与共享页头网格。主包 wasm br 2,899,741 → **2,910,639 B**（+10,898 B），wasm raw 11,500,417 → **11,531,900 B**；样式表 br 91,385 → **92,784 B**（+1,399 B），JS 胶水 16,744 → **16,735 B**，`sw.js` 5,248 → **5,254 B**，`decode-worker.js` 2,896 B 不变。增量是静态文案与纯 CSS 版式（含 `knowledge.rl-*` 三语词条与 143 条 / 22 处引用的视图代码），没有可拆进 Worker 的重计算；预算上调为 wasm **2,918,000 B**（初版余量约 0.25%）/ 样式表 **94,000 B**（余量约 1.3%），`perf-budget.json` 基线已同步。
+- **2026-12-18 [法规原文库页审核修复](../design/modern/s9-radio-law-page-redesign.md) §11 后实测**：两卷改为按原文顺序键控分批追加，路由锚点和目录点击共用待跳转目标，章节切片与映射归入 core。主包 wasm br 增加 3,755 B，样式表 br 增加 31 B，JS 胶水增加 2 B，`sw.js` 为 5,240 B。`perf-budget.json` 只更新实测基线，预算不变，主包剩余 3,606 B。
+- **2026-12-18 [法规原文库页第二轮复审](../design/modern/s9-radio-law-page-redesign.md) §12 后实测**：修正文档失真、英西语「条」改走专用词条 `knowledge.rl-count-articles`、锚点统一走 `radio_law::article_id`、`anchor_example` 增加无映射兜底，并把卷头徽标 / code 圆角 / 页头列距对齐原型；均为静态文案与 CSS + 薄逻辑，无可拆进 Worker 的重计算。主包 wasm br 2,914,394 → **2,913,557 B**（−837 B，余量 4,443 B ≈ 0.15%），wasm raw **11,548,340 B**，样式表 br 92,815 → **92,848 B**（+33 B，余量 1,152 B ≈ 1.2%），JS 胶水 16,737 → **16,739 B**（+2 B），`sw.js` 5,240 → **5,246 B**，`decode-worker.js` 2,896 B 不变。预算上限不变，`perf-budget.json` 基线已同步。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 

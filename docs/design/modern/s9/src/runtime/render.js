@@ -46,7 +46,9 @@ S9.railQuery = '';
 S9.applyRailFilter = () => {
   const q = String(S9.railQuery || '').trim().toLowerCase();
   $$('#rail-nav .s9-nav-item').forEach(el => {
-    el.hidden = Boolean(q) && !el.textContent.toLowerCase().includes(q);
+    const page = S9.pages.find(p => p.id === el.dataset.board);
+    const haystack = page ? `${page.title} ${page.route} ${page.group}` : el.textContent;
+    el.hidden = Boolean(q) && !haystack.toLowerCase().includes(q);
   });
   $$('#rail-nav .s9-group').forEach(g => {
     g.hidden = !Array.from(g.querySelectorAll('.s9-nav-item')).some(el => !el.hidden);

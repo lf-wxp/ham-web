@@ -1201,6 +1201,8 @@ for (const route of ["/developers", "/radio-law"]) {
     await seed(page, "modern");
     await page.goto(route);
     await expect(page.locator("main a.md-link").first()).toBeVisible();
+    // 法规卷头的来源链接先出现，等两卷正文中的专项练习链接也全部就绪再测量。
+    if (route === "/radio-law") await expect(page.locator(".md-rl-cite-go")).toHaveCount(22);
     const links = await inlineLinkGeometry(page);
     expect(links.length, "页面上应有行内链接（否则这条用例什么也没测）").toBeGreaterThan(0);
     for (const l of links) {

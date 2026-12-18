@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_radio_law.js · 法规原文库（/radio-law）页面级板
-   功能基线：crates/app/src/pages/radio_law.rs
+   功能基线：crates/app/src/pages/radio_law/（modern/ 现代风；pixel.rs 旧版式）
    + crates/core/src/radio_law.rs（laws / chapters / article / questions_for / ARTICLE_QUESTIONS）
    + core::provenance["radio-law"]；页面没有输入、判分、存储或请求，也没有页尾外壳块
    （/radio-law 未登记 TOPIC_TOPS 与 RELATED）。
@@ -260,7 +260,7 @@ S9.B.pg_radio_law = () => {
         <span class="s9-rl-count s9-mono">${tot.vols} 部 · ${tot.chapterCount} 章 · ${tot.articleCount} 条 · ${tot.mapped} 条关联 ${tot.rows} 处引用（${tot.unique} 道题）</span>
       </div>
       <p class="s9-rl-sub">两部现行法规条文（原文照录，与题库解析互链）</p>
-      <p class="s9-rl-scope">只做原文库：条文照录官方发布文本，不译、不缩写、不改写，界面切换语言时仍是中文原文，引用以官方发布为准；站内引用按 <code class="s9-rl-code s9-mono">#办法-30</code> 锚点定位；题目关联来自人工维护的映射，题干照抄题库。官方来源与核对日期逐卷标注。</p>
+      <p class="s9-rl-scope">只做原文库：条文照录官方发布文本，不译、不缩写、不改写，界面切换语言时仍是中文原文，引用以官方发布为准；站内引用按 <code class="s9-rl-code s9-mono">#办法-30</code> 锚点定位；题目关联来自人工维护的映射，题干照抄题库。官方来源见各卷卷头，核对日期见页尾。</p>
     </div>
     <div class="s9-rl-head-side">
       <div class="s9-rl-head-tags">${F.tag('STATIC · 编译期')}${F.tag('SIG · INDEX', { tone: 'blue' })}</div>

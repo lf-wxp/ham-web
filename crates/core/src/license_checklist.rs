@@ -337,7 +337,10 @@ pub const GROUPS: [Group; 6] = [
 /// 条文链接：法规原文库里的锚点（与 `ExplanationCard` 的引用链接同一格式）。
 #[must_use]
 pub fn article_href(article: u16) -> String {
-  format!("/radio-law#{LAW_KEY}-{article}")
+  format!(
+    "/radio-law#{}",
+    crate::radio_law::article_id(LAW_KEY, article)
+  )
 }
 
 #[cfg(test)]
@@ -416,7 +419,7 @@ mod tests {
   #[test]
   fn article_links_use_the_radio_law_anchor_format() {
     assert_eq!(article_href(7), "/radio-law#办法-7");
-    // 与 `ExplanationCard` 的引用链接同一格式：`/radio-law#{law}-{number}`。
+    // 与 `ExplanationCard` 的引用链接同一格式（都走 `radio_law::article_id`）。
     for item in ITEMS {
       for cite in item.cites {
         assert!(radio_law::article(LAW_KEY, cite.article).is_some());

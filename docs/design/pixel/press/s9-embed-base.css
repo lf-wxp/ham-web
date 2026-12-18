@@ -612,6 +612,8 @@ a { color: inherit; text-decoration: none; }
   padding: 16px 10px 28px;
 }
 .s9-group { margin-bottom: 18px; }
+/* 作者样式里的 display 会盖掉 UA / tokens 的 [hidden]，目录筛选隐藏必须显式声明 */
+.s9-group[hidden] { display: none; }
 .s9-group-title {
   padding: 0 8px 8px;
   font-family: var(--font-mono);
@@ -636,6 +638,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted);
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
+.s9-nav-item[hidden] { display: none; }
 .s9-nav-item:hover { background: var(--blue-wash); color: var(--fg); }
 .s9-nav-item[data-on='1'] {
   background: var(--blue-wash);

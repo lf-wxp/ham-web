@@ -1326,6 +1326,12 @@ select {
   padding: 4px 0;
 }
 
+/* 作者样式里的 display 会盖掉 UA 的 [hidden]，目录筛选隐藏必须显式声明 */
+.pr-group[hidden],
+.pr-link[hidden] {
+  display: none;
+}
+
 .pr-group summary {
   display: flex;
   align-items: center;

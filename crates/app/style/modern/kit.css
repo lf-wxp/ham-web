@@ -77,6 +77,7 @@
      kit/41-provenance.css      溯源行（现代风通用：依据 / 来源 / 核对日期）
      kit/42-exam-comparison.css 多国题库对照（三体系对照矩阵 / 体系档案 / 数字口径）
      kit/43-license-classes.css A/B/C 类操作证权限（操作证阶梯 / 波段权限矩阵 / 备考要点）
+     kit/44-radio-law.css       法规原文库（法典卷宗 / 吸顶目录 / 条文沟槽 / 引用题目）
 
    新增样式：追加到对应主题文件末尾；跨主题的新组件另起文件并追加到列表末尾。
    断点档位与视觉语言见上面的「断点刻度」与 `docs/ui/modern.md`。
@@ -125,3 +126,4 @@
 @import "./kit/41-provenance.css";
 @import "./kit/42-exam-comparison.css";
 @import "./kit/43-license-classes.css";
+@import "./kit/44-radio-law.css";

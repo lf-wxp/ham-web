@@ -1,4 +1,4 @@
-use ham_web_core::radio_law::{find_refs, law};
+use ham_web_core::radio_law::{article_id, find_refs, law};
 use leptos::prelude::*;
 
 use crate::cn::cn;
@@ -30,7 +30,7 @@ pub(crate) fn segments(text: &str) -> Vec<Segment> {
     }
     let number = r.number;
     let number_text = number.to_string();
-    let href = format!("/radio-law#{}-{number}", r.law);
+    let href = format!("/radio-law#{}", article_id(r.law, number));
     // 悬停文案里给全称（含书名号），不给内部 key。
     let law_title = law(r.law).map_or(r.law, |l| l.title);
     let title = tf("knowledge.view-article-text", &[law_title, &number_text]);

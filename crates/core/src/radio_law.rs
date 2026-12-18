@@ -126,17 +126,171 @@ pub fn articles(law: &str) -> &'static [LawArticle] {
   &all[start..end]
 }
 
+// 原文中连续同名的条文才属于同一章；两套视图与计数都按这一条边界切片。
+fn chapter_groups(key: &str) -> impl Iterator<Item = &'static [LawArticle]> {
+  articles(key).chunk_by(|a, b| a.chapter == b.chapter)
+}
+
 /// 某部法律的章：`(章标题, 章内条号)`，按出现顺序。
 #[must_use]
 pub fn chapters(law: &str) -> Vec<(&'static str, Vec<u16>)> {
-  let mut out: Vec<(&'static str, Vec<u16>)> = Vec::new();
-  for a in articles(law) {
-    match out.last_mut() {
-      Some((chapter, nums)) if *chapter == a.chapter => nums.push(a.number),
-      _ => out.push((a.chapter, vec![a.number])),
+  chapter_groups(law)
+    .map(|group| (group[0].chapter, group.iter().map(|a| a.number).collect()))
+    .collect()
+}
+
+/// 官方章标题按原文的第一个空格分为章号和章名。
+#[must_use]
+pub fn chapter_parts(label: &str) -> (&str, &str) {
+  label.split_once(' ').unwrap_or((label, ""))
+}
+
+/// 两卷中有相同的条号，锚点必须包含法律 key。
+#[must_use]
+pub fn article_id(law_key: &str, number: u16) -> String {
+  format!("{law_key}-{number}")
+}
+
+/// 有题目映射的条号与引用数，按原文而非映射表的顺序排列。
+fn mapped_in(group: &[LawArticle]) -> impl Iterator<Item = (u16, usize)> + '_ {
+  group.iter().filter_map(|a| {
+    let count = questions_for(a.law, a.number).len();
+    (count > 0).then_some((a.number, count))
+  })
+}
+
+/// 卷头题目索引。
+pub fn mapped_articles(key: &str) -> impl Iterator<Item = (u16, usize)> + 'static {
+  mapped_in(articles(key))
+}
+
+/// 锚点示例取引用最多的条文；`min_by_key` 在并列时保留原文顺序靠前者。
+/// 没有任何题目映射时退回第一部法律的第一条，避免页面出现空的锚点示例。
+#[must_use]
+pub fn anchor_example() -> String {
+  let mapped = laws()
+    .iter()
+    .flat_map(|law| mapped_articles(law.key).map(move |(n, refs)| (law.key, n, refs)))
+    .min_by_key(|&(_, _, refs)| std::cmp::Reverse(refs))
+    .map(|(key, number, _)| (key, number));
+  let fallback = laws()
+    .iter()
+    .find_map(|law| articles(law.key).first().map(|a| (law.key, a.number)));
+  mapped
+    .or(fallback)
+    .map(|(key, number)| format!("#{}", article_id(key, number)))
+    .unwrap_or_default()
+}
+
+/// 一部法律的规模统计（全部由条文表与题目映射派生，不写死数字）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LawSummary {
+  /// 章数。
+  pub chapters: usize,
+  /// 条文数。
+  pub articles: usize,
+  /// 被题库引用（有题目映射）的条文数。
+  pub mapped_articles: usize,
+  /// 题目引用处数（同一题引用多条时按处计）。
+  pub question_refs: usize,
+}
+
+/// 一章的统计（条号范围、本章条数与本章的题目引用）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChapterSummary {
+  /// 章标题（含「第X章」）。
+  pub label: &'static str,
+  /// 本章第一条条号。
+  pub from: u16,
+  /// 本章最后一条条号。
+  pub to: u16,
+  /// 借用原文的连续片段，避免视图按条号反复扫描整卷。
+  pub articles: &'static [LawArticle],
+  /// 本章被题库引用的条文数。
+  pub mapped_articles: usize,
+  /// 本章的题目引用处数。
+  pub question_refs: usize,
+}
+
+/// 全库规模统计（页头计数）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LibrarySummary {
+  /// 收录的法律数。
+  pub laws: usize,
+  /// 总章数。
+  pub chapters: usize,
+  /// 总条文数。
+  pub articles: usize,
+  /// 被题库引用的条文数。
+  pub mapped_articles: usize,
+  /// 题目引用处数。
+  pub question_refs: usize,
+  /// 22 处引用覆盖的去重题目数（A-119 / A-120 / A-149 跨条重复）。
+  pub unique_questions: usize,
+}
+
+/// 某部法律的规模统计。
+#[must_use]
+pub fn law_summary(key: &str) -> LawSummary {
+  let list = articles(key);
+  let (mapped_articles, question_refs) = mapping_counts(list);
+  LawSummary {
+    chapters: chapter_groups(key).count(),
+    articles: list.len(),
+    mapped_articles,
+    question_refs,
+  }
+}
+
+fn mapping_counts(group: &[LawArticle]) -> (usize, usize) {
+  mapped_in(group).fold((0, 0), |(count, refs), (_, n)| (count + 1, refs + n))
+}
+
+/// 某部法律逐章的统计（按条文出现顺序；组内不排序、不并入）。
+#[must_use]
+pub fn chapter_summaries(key: &str) -> Vec<ChapterSummary> {
+  chapter_groups(key)
+    .map(|group| {
+      let (mapped_articles, question_refs) = mapping_counts(group);
+      ChapterSummary {
+        label: group[0].chapter,
+        from: group[0].number,
+        to: group[group.len() - 1].number,
+        articles: group,
+        mapped_articles,
+        question_refs,
+      }
+    })
+    .collect()
+}
+
+/// 全库规模统计（页头读数与设计板计数都从这一份派生）。
+#[must_use]
+pub fn library_summary() -> LibrarySummary {
+  let mut summary = LibrarySummary {
+    laws: laws().len(),
+    chapters: 0,
+    articles: 0,
+    mapped_articles: 0,
+    question_refs: 0,
+    unique_questions: 0,
+  };
+  let mut seen = std::collections::HashSet::new();
+  for law in laws() {
+    let one = law_summary(law.key);
+    summary.chapters += one.chapters;
+    summary.articles += one.articles;
+    summary.mapped_articles += one.mapped_articles;
+    summary.question_refs += one.question_refs;
+    for article in articles(law.key) {
+      for question in questions_for(law.key, article.number) {
+        if seen.insert(question.id) {
+          summary.unique_questions += 1;
+        }
+      }
     }
   }
-  out
+  summary
 }
 
 /// 一段文字里的一处条文引用。
@@ -731,5 +885,111 @@ mod tests {
     );
     // 没映射的条返回空（页面据此不显示「题目」那一栏）。
     assert!(questions_for("办法", 2).is_empty());
+  }
+
+  #[test]
+  fn summaries_are_derived_from_the_tables() {
+    let library = library_summary();
+    assert_eq!(library.laws, 2);
+    assert_eq!(library.chapters, 16);
+    assert_eq!(library.articles, 143);
+    assert_eq!(library.mapped_articles, 12);
+    assert_eq!(library.question_refs, 22);
+    assert_eq!(library.unique_questions, 19);
+
+    assert_eq!(
+      law_summary("办法"),
+      LawSummary {
+        chapters: 7,
+        articles: 58,
+        mapped_articles: 10,
+        question_refs: 18,
+      }
+    );
+    assert_eq!(
+      law_summary("条例"),
+      LawSummary {
+        chapters: 9,
+        articles: 85,
+        mapped_articles: 2,
+        question_refs: 4,
+      }
+    );
+  }
+
+  #[test]
+  fn chapter_parts_split_the_official_label() {
+    assert_eq!(chapter_parts("第一章 总则"), ("第一章", "总则"));
+    assert_eq!(chapter_parts("第八章 法律责任"), ("第八章", "法律责任"));
+    assert_eq!(chapter_parts("无空格"), ("无空格", ""));
+  }
+
+  #[test]
+  fn mapped_articles_keep_article_order_and_example_breaks_ties_by_first() {
+    let numbers = |key: &str| mapped_articles(key).map(|(n, _)| n).collect::<Vec<_>>();
+    assert_eq!(numbers("办法"), [1, 3, 6, 8, 20, 30, 36, 37, 43, 47]);
+    assert_eq!(numbers("条例"), [1, 70]);
+    assert!(numbers("未收录").is_empty());
+    assert_eq!(mapped_articles("办法").map(|(_, n)| n).sum::<usize>(), 18);
+    assert_eq!(questions_for("办法", 30).len(), 3);
+    assert_eq!(questions_for("条例", 70).len(), 3);
+    assert_eq!(anchor_example(), "#办法-30");
+    assert_ne!(article_id("办法", 30), article_id("条例", 30));
+  }
+
+  #[test]
+  fn chapter_summaries_cover_every_article_once() {
+    for law in laws() {
+      let chapters = chapter_summaries(law.key);
+      assert!(
+        chapters
+          .iter()
+          .flat_map(|c| c.articles)
+          .eq(articles(law.key)),
+        "逐章拼回的条文应与整卷原文完全一致"
+      );
+      for (summary, (label, numbers)) in chapters.iter().zip(super::chapters(law.key)) {
+        assert_eq!(summary.label, label);
+        assert!(summary.articles.iter().map(|a| a.number).eq(numbers));
+      }
+      assert_eq!(chapters.len(), law_summary(law.key).chapters);
+      assert_eq!(chapters[0].from, 1);
+      assert_eq!(
+        chapters.last().map(|c| c.to as usize),
+        Some(law_summary(law.key).articles)
+      );
+      for pair in chapters.windows(2) {
+        assert_eq!(pair[0].to + 1, pair[1].from);
+      }
+      assert_eq!(
+        chapters.iter().map(|c| c.articles.len()).sum::<usize>(),
+        law_summary(law.key).articles
+      );
+      assert_eq!(
+        chapters.iter().map(|c| c.mapped_articles).sum::<usize>(),
+        law_summary(law.key).mapped_articles
+      );
+      assert_eq!(
+        chapters.iter().map(|c| c.question_refs).sum::<usize>(),
+        law_summary(law.key).question_refs
+      );
+    }
+    let method = chapter_summaries("办法");
+    assert_eq!(
+      (
+        method[0].label,
+        method[0].from,
+        method[0].to,
+        method[0].articles.len()
+      ),
+      ("第一章 总则", 1, 5, 5)
+    );
+    assert_eq!((method[0].mapped_articles, method[0].question_refs), (2, 3));
+    assert_eq!(
+      (method[1].from, method[1].to, method[1].articles.len()),
+      (6, 24, 19)
+    );
+    assert_eq!((method[1].mapped_articles, method[1].question_refs), (3, 5));
+    assert_eq!((method[4].mapped_articles, method[4].question_refs), (0, 0));
   }
 }

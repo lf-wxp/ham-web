@@ -334,7 +334,7 @@
   "knowledge.rr-structure": "ITU Radio Regulations: amateur-related structure",
   "knowledge.sharing-rules": "Sharing conditions",
   "knowledge.assignment-flow": "Frequency application and assignment",
-  "knowledge.radio-law-subtitle": "Articles of the Amateur Radio Station Management Measures (verbatim, linked from question explanations)",
+  "knowledge.radio-law-subtitle": "Articles of the two laws in force (verbatim, linked from question explanations)",
   "knowledge.radio-law-note": "The articles reproduce the official published text: no translation, no abridgement, no rewording — they stay in Chinese when the interface language changes. The official release prevails.",
   "knowledge.radio-law-effective": "In force from",
   "knowledge.official-source": "Official source",
@@ -837,5 +837,55 @@
   "knowledge.lc-tip-label-3": "PEP",
   "knowledge.lc-tip-label-4": "Bands",
   "knowledge.lc-tip-label-5": "Licence",
-  "knowledge.lc-notes-foot": "The numbers and short labels on the left are a display aid; the text on the right transcribes the exam notes verbatim."
+  "knowledge.lc-notes-foot": "The numbers and short labels on the left are a display aid; the text on the right transcribes the exam notes verbatim.",
+  "knowledge.rl-kicker": "REFERENCE / RADIO LAW",
+  "knowledge.rl-title-mod": {
+    "one": "CN · {} volume on file",
+    "other": "CN · {} volumes on file"
+  },
+  "knowledge.rl-count-laws": {
+    "one": "{} law",
+    "other": "{} laws"
+  },
+  "knowledge.rl-count-volumes": {
+    "one": "{} volume",
+    "other": "{} volumes"
+  },
+  "knowledge.rl-count-mapped": {
+    "one": "{} mapped article",
+    "other": "{} mapped articles"
+  },
+  "knowledge.rl-count-refs": {
+    "one": "{} citation",
+    "other": "{} citations"
+  },
+  "knowledge.rl-count-articles": {
+    "one": "{} article",
+    "other": "{} articles"
+  },
+  "knowledge.rl-mapped-refs": "{} · {}",
+  "knowledge.rl-refs-unique": "{} {}",
+  "knowledge.rl-scope": "This page is the text library only: articles reproduce the official published text — no translation, no abridgement, no rewording; they stay in Chinese when the interface language changes, and the official release prevails. In-site references use {} anchors; question links come from a hand-maintained mapping and stems are copied from the question bank. Each volume lists its official source at the top. The verification date is at the bottom of the page.",
+  "knowledge.rl-spines-foot": "Spines · bar length by article count",
+  "knowledge.rl-spine-sr": "{}: {}, {}, {} cited by questions.",
+  "knowledge.rl-index-title": "INDEX",
+  "knowledge.rl-index-aria": "Laws index",
+  "knowledge.rl-index-vol-meta": "VOL {} · {}",
+  "knowledge.rl-index-jump": "Jump to {}, {} ({})",
+  "knowledge.rl-range": "Articles {}–{}",
+  "knowledge.rl-range-single": "Article {}",
+  "knowledge.rl-anchor-label": "ANCHOR",
+  "knowledge.rl-index-anchor-note": " · Same format as in-site references",
+  "knowledge.rl-vol-kicker": "VOL. {} · {} · {}",
+  "knowledge.rl-effective": "in force from {}",
+  "knowledge.rl-verbatim": "Verbatim",
+  "knowledge.rl-cited-label": "Question links",
+  "knowledge.rl-cited-note": "Stems copied from the question bank · opens {}",
+  "knowledge.rl-cited-chip-aria": "Jump to {}, cited by {}",
+  "knowledge.rl-ch-code": "CH.{}",
+  "knowledge.rl-ch-no-questions": "No linked questions",
+  "knowledge.rl-q-tag": "Q {}",
+  "knowledge.rl-cites-title": "Questions citing this article",
+  "knowledge.rl-cites-note": "Stems copied from the question bank · source order",
+  "knowledge.rl-cite-topic": "Topic {}"
 }

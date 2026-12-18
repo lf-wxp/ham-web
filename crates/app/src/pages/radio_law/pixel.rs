@@ -1,17 +1,17 @@
-//! 法规原文库：条文原文 + 题目 ↔ 条款双向关联。
+//! 法规原文库（像素风）：两张长卡片 + 章标题 + 143 条平铺。
 //!
 //! 条文来自 `ham_web_core::radio_law`（数据文件里带出处与核对日期，**原文照录**）；
 //! 「引用这条的题目」按人工维护的映射渲染（题干与知识点照抄题库，一致性由 app 侧
 //! 单测逐字节比对钉住），反向链接到 `/practice?sub=<知识点>` 的专项练习。
+//! 现代风按设计板 `pg_radio_law` 落成 `modern/`，两套视图共用 core 数据。
 
-use ham_web_core::radio_law::{MappedQuestion, article, chapters, laws, questions_for};
+use ham_web_core::radio_law::{MappedQuestion, article, article_id, chapters, laws, questions_for};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader, ProvenanceNote};
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
 use crate::ui::Tooltip;
-use crate::util::set_title;
 
 /// 题干显示截断（悬停看全题）。
 fn short_stem(stem: &str) -> String {
@@ -24,11 +24,7 @@ fn short_stem(stem: &str) -> String {
 }
 
 #[component]
-pub fn RadioLawPage() -> impl IntoView {
-  set_title("knowledge.radio-law");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
-
+pub(super) fn PixelRadioLawPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
@@ -76,7 +72,7 @@ pub fn RadioLawPage() -> impl IntoView {
                               Some(view! {
                                 <div
                                   // 锚点带法律 key：办法与条例都有「第30条」，不带会撞。
-                                  id=format!("{}-{number}", law.key)
+                                  id=article_id(law.key, number)
                                   class="scroll-mt-20 px-3 py-2 transition-colors hover:bg-inset"
                                 >
                                   <div class="flex flex-wrap items-baseline gap-2">

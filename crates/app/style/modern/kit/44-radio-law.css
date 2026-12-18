@@ -1,0 +1,961 @@
+/* ============================================================
+   法规原文库 /radio-law（现代风 · LAW CODEX）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_radio_law.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/radio-law」段，
+   以及 `docs/design/modern/s9-radio-law-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   静态标签、双卷书脊）→ 280px 吸顶目录 + 两卷正文（卷头 / 题目关联 /
+   章头 / 条文沟槽 / 完整题干与专项练习）→ 溯源行。目录行、题目 chip 与
+   条文行的悬停在 `interaction.css` 的 `read` 签名分支；本文件只负责布局、
+   字体与静态状态。设计板专用的版式状态 / 数据契约 / 族级参考不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 目录 + 两卷 → 溯源，14px 节奏 ---------- */
+  .md-rl-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .md-rl-page > .md-page-head {
+    column-gap: 24px;
+    padding-bottom: 0;
+  }
+
+  .md-rl-page .md-page-head .md-lede {
+    max-width: 68ch;
+  }
+
+  /* 右侧书脊比左侧四行更高，跨满四行才不把副标题推远。 */
+  .md-rl-page .md-page-head-actions {
+    grid-row: 1 / span 4;
+  }
+
+  /* 后缀与计数都是标题行的直接 flex 项（计数 `flex-basis: 100%` 独占下一行）。 */
+  .md-rl-page .md-page-head-badge {
+    display: contents;
+  }
+
+  .md-rl-title-mod {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    letter-spacing: .06em;
+  }
+
+  .md-rl-count {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 86ch;
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .md-rl-code {
+    padding: 1px 4px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-2);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-rl-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .md-rl-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* ---------- 双卷书脊：两条书脊，章长按条数比例；有关联的章标行动色 ---------- */
+  .md-rl-spines {
+    width: 248px;
+    max-width: 100%;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rl-spine {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .md-rl-spine + .md-rl-spine {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rl-spine-vol {
+    align-self: center;
+    color: var(--md-border-strong);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-rl-spine-main {
+    min-width: 0;
+  }
+
+  .md-rl-spine-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .md-rl-spine-name {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-rl-spine-meta {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-rl-spine-bars {
+    display: flex;
+    gap: 2px;
+    height: 7px;
+    margin: 5px 0 3px;
+  }
+
+  .md-rl-spine-bar {
+    min-width: 2px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-rl-spine-bar[data-q="1"] {
+    background-color: var(--md-accent-ink);
+  }
+
+  .md-rl-spine-foot {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-spines-foot {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* ---------- 双栏：左侧目录吸顶，右侧两卷正文 ---------- */
+  .md-rl-body {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+
+  .md-rl-index {
+    min-width: 0;
+  }
+
+  .md-rl-index-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - var(--sticky-top, 96px) - 24px);
+    border-radius: var(--md-r-ctl);
+    overflow: hidden;
+  }
+
+  .md-rl-index-panel .md-panel-head {
+    padding: 10px 12px;
+    gap: 8px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rl-index-panel .md-panel-head-title {
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .md-rl-index-panel .md-panel-head-meta {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .md-rl-index-panel .md-panel-body[data-flush="true"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .md-rl-index-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 0 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .md-rl-index-vol + .md-rl-index-vol {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rl-index-vol-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 12px 4px;
+  }
+
+  .md-rl-index-vol-key {
+    color: var(--md-accent-ink);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-rl-index-vol-meta {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-rl-index-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-rl-ch-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 30px 30px;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .md-rl-ch-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-rl-ch-row[data-hit="1"] {
+    background-color: var(--md-accent-wash);
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-rl-ch-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-ch-name {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-rl-ch-range {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-rl-ch-q {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-rl-ch-row .md-rl-ch-range {
+    /* 条号范围只有数字与连接号：沿用设计板 9.5px（中文界面不抬到 12px，否则 30px 列会裁剪）。 */
+    font-size: 9.5px;
+  }
+
+  .md-rl-ch-row .md-rl-ch-q {
+    text-align: right;
+  }
+
+  .md-rl-ch-q[data-on="1"] {
+    color: var(--md-accent-ink);
+  }
+
+  .md-rl-index-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+  }
+
+  .md-rl-index-foot-label {
+    flex: none;
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  /* ---------- 卷：卷头 → 题目关联索引 → 章 → 条 ---------- */
+  .md-rl-volumes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .md-rl-chapters,
+  .md-rl-arts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-rl-vol {
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface);
+    overflow: hidden;
+  }
+
+  .md-rl-vol-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-rl-vol-no {
+    flex: none;
+    width: 60px;
+    /* 设计板用 `--line-strong` 画装饰卷号；浅色下对卡面只有 1.62:1，
+       46px 大字也过不了 WCAG 3:1，改用对卡面 ≥3:1 的控件描边色。 */
+    color: var(--md-border-control);
+    font-family: var(--md-font-display);
+    font-size: 46px;
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: -.04em;
+  }
+
+  .md-rl-vol-id {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .md-rl-vol-kicker {
+    display: block;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .07em;
+  }
+
+  .md-rl-vol-title {
+    margin: 4px 0 6px;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .md-rl-vol-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.55;
+  }
+
+  .md-rl-vol-sep {
+    color: var(--md-border-strong);
+  }
+
+  .md-rl-vol-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  /* 卷头「原文照录」按设计板 `.s9-rl-badge` 收紧：22 高、10px（中文由 token 抬到 12）、
+     强描边；共用 `ui::Badge` 的 24 / 12 / 弱描边留给页头静态标签。 */
+  .md-rl-vol-side .md-badge {
+    height: 22px;
+    padding: 0 7px;
+    border-color: var(--md-border-strong);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-rl-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--md-accent-ink);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.55;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-rl-source-ico {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+
+  .md-rl-vol-cited {
+    padding: 10px 16px 12px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rl-cited-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+  }
+
+  .md-rl-cited-label {
+    color: var(--md-fg);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    font-weight: 600;
+  }
+
+  .md-rl-cited-count {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-cited-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-rl-cited-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .md-rl-cited-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 25px;
+    padding: 0 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-rl-cited-chip-n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+  }
+
+  /* ---------- 章头：CH 码 + 章名 + 条号范围 + 章内题目计数 ---------- */
+  .md-rl-ch {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rl-ch:first-child {
+    border-top: 0;
+  }
+
+  .md-rl-ch-head {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 9px 16px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rl-ch-code {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-rl-ch-title {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .md-rl-ch-title b {
+    color: var(--md-fg);
+    font-weight: 600;
+  }
+
+  .md-rl-ch-head .md-rl-ch-range,
+  .md-rl-ch-head .md-rl-ch-q {
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  /* ---------- 条文：左侧条号沟槽，右侧原文与引用题目块 ---------- */
+  .md-rl-art {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    scroll-margin-top: calc(var(--md-nav-h) + 16px);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rl-art:first-child {
+    border-top: 0;
+  }
+
+  .md-rl-art[data-hit="1"] {
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-rl-art:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: -2px;
+  }
+
+  .md-rl-art-gutter {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 13px 12px 13px 0;
+    border-right: 1px solid var(--md-border);
+    text-align: right;
+  }
+
+  .md-rl-art-no {
+    color: var(--md-fg-muted);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .md-rl-art-no b {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-art-ord {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+    opacity: .8;
+  }
+
+  .md-rl-art-flag {
+    margin-top: 3px;
+    padding: 0 4px;
+    border: 1px solid var(--md-accent);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-rl-art-main {
+    min-width: 0;
+    padding: 13px 16px;
+  }
+
+  .md-rl-art-text {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 引用题目：题号 + 知识点 + 完整题干 + 专项练习 ---------- */
+  .md-rl-cites {
+    margin-top: 12px;
+    padding: 9px 12px 4px;
+    border-left: 2px solid var(--md-accent);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rl-cites-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding-bottom: 7px;
+  }
+
+  .md-rl-cites-title {
+    color: var(--md-fg);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    font-weight: 600;
+  }
+
+  .md-rl-cites-n {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rl-cites-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-rl-cite-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-rl-cite {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rl-cite-id {
+    color: var(--md-accent-ink);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+  }
+
+  .md-rl-cite-main {
+    min-width: 0;
+  }
+
+  .md-rl-cite-stem {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .md-rl-cite-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-top: 4px;
+  }
+
+  .md-rl-cite-sub {
+    color: var(--md-fg-muted);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+  }
+
+  .md-rl-cite-sub b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+  }
+
+  .md-rl-cite-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--md-accent-ink);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.55;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-rl-cite-go-ico {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+
+  /* ---------- 溯源：一行读完；页尾没有外壳块 ---------- */
+  .md-rl-page .md-provenance {
+    gap: 7px;
+    padding: 2px 2px 0;
+    line-height: 1.6;
+  }
+
+  .md-rl-page .md-provenance-ico {
+    align-self: center;
+    color: var(--md-accent-ink);
+  }
+
+  /* ---------- 平板：页头纵排并隐藏书脊，目录落下、章节两列，条文沟槽 72px ---------- */
+  @media (width < 1024px) {
+    .md-rl-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rl-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: auto;
+      justify-self: stretch;
+      margin-top: 8px;
+      padding-left: 0;
+    }
+
+    .md-rl-head-side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      width: 100%;
+    }
+
+    .md-rl-spines {
+      display: none;
+    }
+
+    .md-rl-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rl-index-panel {
+      max-height: none;
+    }
+
+    .md-rl-index-scroll {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 10px;
+      padding: 4px 8px 8px;
+      overflow: visible;
+    }
+
+    .md-rl-index-vol + .md-rl-index-vol {
+      border-top: 0;
+    }
+
+    .md-rl-index-vol-head {
+      padding: 8px 4px 4px;
+    }
+
+    .md-rl-ch-row {
+      grid-template-columns: 22px minmax(0, 1fr) 28px 30px;
+      gap: 5px;
+      padding: 0 4px;
+    }
+
+    .md-rl-index-foot {
+      padding: 8px 12px;
+    }
+
+    .md-rl-art {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：目录单列；卷头纵排；条号行内；引用块整宽 ---------- */
+  @media (width < 720px) {
+    .md-rl-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-rl-count {
+      font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    }
+
+    .md-rl-index-scroll {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 4px 8px 6px;
+    }
+
+    .md-rl-vol-head {
+      gap: 10px;
+      padding: 13px;
+    }
+
+    .md-rl-vol-no {
+      width: 44px;
+      font-size: 34px;
+    }
+
+    .md-rl-vol-title {
+      font-size: 19px;
+    }
+
+    .md-rl-vol-side {
+      flex-basis: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-left: 0;
+    }
+
+    .md-rl-vol-cited {
+      padding: 10px 13px;
+    }
+
+    .md-rl-cited-note {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-rl-ch-head {
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 2px 8px;
+      padding: 8px 13px;
+    }
+
+    .md-rl-ch-head .md-rl-ch-range,
+    .md-rl-ch-head .md-rl-ch-q {
+      grid-column: 2;
+      justify-self: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .md-rl-art {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rl-art-gutter {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 10px 12px 0;
+      border-right: 0;
+      text-align: left;
+    }
+
+    .md-rl-art-ord {
+      display: none;
+    }
+
+    .md-rl-art-flag {
+      margin-top: 0;
+    }
+
+    .md-rl-art-main {
+      padding: 5px 12px 12px;
+    }
+
+    .md-rl-art-text {
+      font-size: 13.5px;
+      line-height: 1.78;
+    }
+
+    .md-rl-cites {
+      padding: 9px 10px 4px;
+    }
+
+    .md-rl-cite {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3px;
+      padding: 8px 0;
+    }
+
+    .md-rl-cite-meta {
+      align-items: center;
+    }
+
+    .md-rl-page .md-provenance {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: 2px 7px;
+    }
+
+    .md-rl-page .md-provenance-ico {
+      grid-row: 1 / span 3;
+      align-self: start;
+      margin-top: 2px;
+    }
+  }
+}
+
+/* 窄屏取消目录吸顶（StickyPanel 的 `sticky` 是工具类，必须层外 + 现代风门禁才能压住）。 */
+@media (width < 1024px) {
+  html[data-ui-style="modern"] .md-rl-index {
+    position: static;
+  }
+}
