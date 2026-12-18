@@ -337,7 +337,7 @@
   "knowledge.radio-law-subtitle": "Articles of the Amateur Radio Station Management Measures (verbatim, linked from question explanations)",
   "knowledge.radio-law-note": "The articles reproduce the official published text: no translation, no abridgement, no rewording — they stay in Chinese when the interface language changes. The official release prevails.",
   "knowledge.radio-law-effective": "In force from",
-  "knowledge.radio-law-source": "Official source",
+  "knowledge.official-source": "Official source",
   "knowledge.radio-law-n-questions": "Cited by {} bank question(s)",
   "knowledge.radio-law-article-n": "Article {}",
   "knowledge.radio-law-citing-questions": "Questions in the bank that cite this article:",
@@ -727,5 +727,52 @@
   "knowledge.cw-phase-turn-title": "Turn & report",
   "knowledge.cw-phase-turn-label": "Turn",
   "knowledge.cw-phase-close-title": "Closing",
-  "knowledge.cw-phase-close-label": "Close"
+  "knowledge.cw-phase-close-label": "Close",
+  "knowledge.exam-comparison-kicker": "REFERENCE / EXAM COMPARISON",
+  "knowledge.exam-comparison-count-systems": {
+    "one": "{} system",
+    "other": "{} systems"
+  },
+  "knowledge.exam-comparison-count-levels": {
+    "one": "{} level",
+    "other": "{} levels"
+  },
+  "knowledge.exam-comparison-count-sources": {
+    "one": "{} source",
+    "other": "{} sources"
+  },
+  "knowledge.exam-comparison-count-tiers": {
+    "one": "{} tier",
+    "other": "{} tiers"
+  },
+  "knowledge.exam-comparison-head-note": "Tier scale · decorative, not an equivalence claim",
+  "knowledge.exam-comparison-matrix-panel": "THREE-SYSTEM MATRIX / TIER MATRIX",
+  "knowledge.exam-comparison-matrix-note": "Each system has 3 levels, aligned horizontally from lowest to highest; tier alignment is for reading only and {}.",
+  "knowledge.exam-comparison-matrix-note-em": "is not an official equivalence claim",
+  "knowledge.exam-comparison-matrix-note-tag": "Aligned for reading · not equivalent",
+  "knowledge.exam-comparison-matrix-aria": "Three-system comparison matrix",
+  "knowledge.exam-comparison-table-aria": "China / US / UK certification system structure comparison",
+  "knowledge.exam-comparison-tier-head": "Tier",
+  "knowledge.exam-comparison-tier-label": "Tier {}",
+  "knowledge.exam-comparison-tier-1-hint": "Entry tier in each system",
+  "knowledge.exam-comparison-tier-2-hint": "Privileges increase with tier",
+  "knowledge.exam-comparison-tier-3-hint": "Highest tier in each system",
+  "knowledge.exam-comparison-matrix-foot": "Every cell transcribes three core fields verbatim: level name / privilege summary / exam format. China's “number and duration as notified locally” deliberately omits figures; it is not missing data.",
+  "knowledge.exam-comparison-dossiers-panel": "SYSTEM DOSSIERS / AUTHORITY & COVERAGE",
+  "knowledge.exam-comparison-source-count": {
+    "one": "{} official source",
+    "other": "{} official sources"
+  },
+  "knowledge.exam-comparison-coverage-status": "Coverage",
+  "knowledge.exam-comparison-home-badge": "Home ground",
+  "knowledge.exam-comparison-reference-badge": "Structure only",
+  "knowledge.exam-comparison-coverage-label": "Included here",
+  "knowledge.exam-comparison-discipline-panel": "NUMBER DISCIPLINE",
+  "knowledge.exam-comparison-discipline-meta": "Notes · derived commentary, no new data",
+  "knowledge.exam-comparison-rule-cn": "The number of questions and duration vary by local computer-based exam; {}, and the local radio authority's notice is authoritative.",
+  "knowledge.exam-comparison-rule-cn-em": "no specific figures are given",
+  "knowledge.exam-comparison-rule-us": "Technician / General: 35 questions each, pass with 26 (74%); Extra: 50 questions, pass with 37 — the pass mark is 74% for all.",
+  "knowledge.exam-comparison-rule-uk": "Figures transcribed verbatim from the RSGB syllabus (2024 v1.6b): Full is {} (the widely shared 62 is wrong).",
+  "knowledge.exam-comparison-rule-uk-em": "58 questions",
+  "knowledge.exam-comparison-discipline-note": "These figures come from the module comments and unit tests in crates/core/src/exam_comparison.rs; matrix cells still show only the core source text."
 }

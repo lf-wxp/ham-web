@@ -503,5 +503,7 @@
   "common.remove": "Remove",
   "common.done-short": "DONE",
   "common.failed-short": "FAILED",
-  "common.view-questions-containing-in-count": "View the Class {} bank questions containing {} ({} total)"
+  "common.view-questions-containing-in-count": "View the Class {} bank questions containing {} ({} total)",
+  "common.provenance-based-on": "Based on",
+  "common.provenance-checked-on": "checked {}"
 }

@@ -1,5 +1,65 @@
 import { expect, settleFrames, test, waitSettled } from "./fixtures";
 
+for (const style of ["pixel", "modern"] as const) {
+  test(`知识库正文：${style} 多国对照页与溯源行共用一次词典请求`, async ({ page }) => {
+    await page.addInitScript((skin) => {
+      if (window !== window.top) return;
+      localStorage.setItem("ui:uiStyle", skin);
+      localStorage.setItem("locale", "en");
+    }, style);
+    // 拦截会禁用 HTTP 缓存，避免浏览器替应用合并请求，让重复拉取漏检。
+    let requests = 0;
+    await page.route("**/data/knowledge-i18n/en.json", (route) => {
+      requests += 1;
+      return route.continue();
+    });
+    await page.goto("/exam-comparison");
+    await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
+    const main = page.locator("main");
+    await expect(main.getByText("Class A", { exact: true })).toBeVisible();
+    await expect(main.getByText(/Official syllabi and exam rules/)).toBeVisible();
+    await settleFrames(page);
+    expect(requests, "正文与溯源均已翻译，同一地址只拉取一次").toBe(1);
+  });
+}
+
+test("知识库正文：多国对照切到西语不等英文词典，英文晚到也不覆盖西语", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("locale", "en");
+  });
+  const english = "**/data/knowledge-i18n/en.json";
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(english, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const requested = page.waitForRequest(english);
+  await page.goto("/exam-comparison");
+  await requested;
+  const level = page.locator(".md-ec-cell-name").first();
+  const source = page.locator(".md-provenance-source");
+  await expect(level).toHaveText("A 类");
+  await page.getByRole("button", { name: "Settings", exact: true }).first().click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Español" }).click();
+  await page.keyboard.press("Escape");
+  await expect(level).toHaveText("Clase A");
+  await expect(source).toContainText("Sílabos y reglas de examen oficiales");
+
+  const late = page.waitForResponse(english);
+  release();
+  const response = await late;
+  expect(response.ok()).toBe(true);
+  await response.finished();
+  await settleFrames(page);
+  await expect(level).toHaveText("Clase A");
+  await expect(source).toContainText("Sílabos y reglas de examen oficiales");
+});
+
 // 已翻译模块（`data/knowledge-i18n/en/*.json`：wspr / antennas / bandplan / connectors）
 // 随界面语言切换；尚未翻译的模块（如 qrp）自动回退中文，
 // 不能因为词典加载失败而变成空白。

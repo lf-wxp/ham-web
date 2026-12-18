@@ -74,7 +74,7 @@ pub fn ModernDock(menu_open: RwSignal<bool>) -> impl IntoView {
 
   view! {
     // `data-fixed-bottom`：自绘窗口滚动条据此让位（`ui/scrollbar.rs`）。
-    <nav class="md-dock print-hide" data-fixed-bottom aria-label=move || t("shell.main-navigation")>
+    <nav class="md-dock print-hide" data-fixed-bottom aria-label=move || t("shell.mobile-tabs")>
       <a
         class="md-dock-item"
         href="/"

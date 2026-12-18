@@ -9,13 +9,13 @@ import { expect, test, waitSettled } from "./fixtures";
 // 390px 考试页的 dock 压在底栏上，把「交卷」挡成了导航项。
 // 判据与 `crates/app/style/modern/kit.css` 头部的断点表一一对应。
 
-async function seed(page: Page) {
-  await page.addInitScript(() => {
+async function seed(page: Page, locale = "zh") {
+  await page.addInitScript((code) => {
     if (window !== window.top) return;
     localStorage.setItem("ui:uiStyle", "modern");
     localStorage.setItem("theme", "dark");
-    localStorage.setItem("locale", "zh");
-  });
+    localStorage.setItem("locale", code);
+  }, locale);
 }
 
 async function open(page: Page, url: string) {
@@ -75,6 +75,21 @@ test.describe("现代风断点", () => {
     });
     expect(navOverflow, "顶栏在 808px 不得横向溢出").toBeLessThanOrEqual(1);
   });
+
+  for (const [lang, main, bottom] of [
+    ["zh", "主导航", "底部导航"],
+    ["en", "Main navigation", "Bottom navigation"],
+    ["es", "Navegación principal", "Navegación inferior"],
+  ]) {
+    test(`767px：${lang} 顶栏和底部 dock 有不同的导航地标名`, async ({ page }) => {
+      await seed(page, lang);
+      await page.setViewportSize({ width: 767, height: 900 });
+      await open(page, "/");
+      // 顶栏的链接行隐藏了，但站标与设置还在，两个导航地标必须能分别定位。
+      await expect(page.getByRole("navigation", { name: main, exact: true })).toHaveClass(/\bmd-nav\b/);
+      await expect(page.getByRole("navigation", { name: bottom, exact: true })).toHaveClass(/\bmd-dock\b/);
+    });
+  }
 
   test("768px：平板改用顶栏导航，底部 dock 退场", async ({ page }) => {
     await seed(page);

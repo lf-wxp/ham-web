@@ -10,6 +10,7 @@ use ham_web_core::data_status::{ApiOrigin, is_snapshot_fresh, sanitize_snapshot_
 use ham_web_core::exam_review::ReviewItem;
 use ham_web_core::explanation_index::ExplanationIndex;
 use ham_web_core::glossary::{GLOSSARY_FILES, Glossary};
+use ham_web_core::provenance::{self, Provenance};
 use ham_web_core::{Bank, BankConfig, QuestionItem, QuestionSearchEntry, QuestionVersion};
 use leptos::prelude::{
   ArcRwSignal, Get, ReadSignal, RwSignal, Set, Signal, Track, Update, With, WithUntracked,
@@ -536,7 +537,7 @@ const SHORT_CACHE_DURATION: i64 = 10 * 1000;
 struct Cache {
   config: Option<Rc<BankConfig>>,
   questions: HashMap<String, Questions>,
-  /// 正在下载 / 解析的题库：同一地址的第二个请求等第一个完成后直接读缓存（见 [`load_url`]）。
+  /// 题库和知识库词典按地址合并在途请求，各自保留原有的缓存与重试策略。
   inflight: HashMap<String, js_sys::Promise>,
   status: HashMap<String, VersionStatus>,
 }
@@ -592,16 +593,14 @@ pub async fn resolve_url(version: Option<&str>, bank: Bank) -> String {
 ///
 /// 同一地址同时只拉一次：空闲预热（`bank_updates::prewarm`）还没完成时用户就进了练习页，
 /// 页面不该再下载、再解析一遍（解析在手机上几十到上百毫秒，正好落在用户等新页面的时候）。
-/// 后来者等先来者完成后读缓存；先来者失败了，后来者自己再试一次。
+/// 后来者等先来者完成后读缓存；先来者失败了，后来者逐个接手再试一次。
 async fn load_url(url: &str) -> Result<Questions, AppError> {
   if let Some(hit) = CACHE.with_borrow(|c| c.questions.get(url).cloned()) {
     return Ok(hit);
   }
-  if let Some(pending) = CACHE.with_borrow(|c| c.inflight.get(url).cloned()) {
-    let _ = JsFuture::from(pending).await;
-    if let Some(hit) = CACHE.with_borrow(|c| c.questions.get(url).cloned()) {
-      return Ok(hit);
-    }
+  Inflight::wait_cleared(url).await;
+  if let Some(hit) = CACHE.with_borrow(|c| c.questions.get(url).cloned()) {
+    return Ok(hit);
   }
   // 守卫活到这个函数结束（含 `await` 之间被丢弃的情形）：见 [`Inflight`]。
   let _inflight = Inflight::register(url);
@@ -619,6 +618,21 @@ struct Inflight {
 }
 
 impl Inflight {
+  fn pending(url: &str) -> Option<js_sys::Promise> {
+    CACHE.with_borrow(|c| c.inflight.get(url).cloned())
+  }
+
+  /// 等同一地址的在途请求全部离开登记表；期间若又有调用方接手，会继续等它。
+  ///
+  /// 返回时该地址暂时无人拉取，由调用方检查缓存 / 状态后决定是否 [`Inflight::register`]。
+  /// 用循环等待而不是只等一次：先来者失败时多个等待者会依次接手，不会挤在同一个微任务里
+  /// 同时登记、重复下载。
+  async fn wait_cleared(url: &str) {
+    while let Some(pending) = Self::pending(url) {
+      let _ = JsFuture::from(pending).await;
+    }
+  }
+
   fn register(url: &str) -> Self {
     let mut resolve = None;
     let done = js_sys::Promise::new(&mut |res, _rej| resolve = Some(res));
@@ -988,6 +1002,18 @@ pub async fn load_knowledge_i18n(lang: &str) {
     return;
   }
   let url = format!("/data/knowledge-i18n/{lang}.json");
+  // 页面、溯源行和全局更新提示可能同时挂载。只由首个请求解析并通知所有订阅方；
+  // 不同语言的地址互不阻塞。
+  Inflight::wait_cleared(&url).await;
+  // 被唤醒后按结果分流：先来者成功则词典已就绪；失败则退避未过（不让等待者逐个重试）；
+  // 语言已切走则不再拉旧语言。只有先来者被取消（既没词典也没记失败）时才自己接手。
+  if knowledge_i18n_ready(lang)
+    || !backoff_elapsed(&KNOWLEDGE_FAILED_AT)
+    || leptos::prelude::GetUntracked::get_untracked(&crate::i18n::locale()).code() != lang
+  {
+    return;
+  }
+  let _inflight = Inflight::register(&url);
   let dict: Option<HashMap<String, String>> = match fetch_text(&url, CacheMode::Default).await {
     Ok(text) => serde_json::from_str(&text).ok(),
     Err(_) => None,
@@ -1032,6 +1058,19 @@ pub fn ensure_knowledge_i18n() {
 /// 打开该页时词典永远不来，文案停在中文。这条由 `cargo make check-structure` 守着。
 pub fn use_knowledge_i18n() {
   leptos::prelude::Effect::new(move |_| ensure_knowledge_i18n());
+}
+
+/// 两套皮肤共用溯源表和译文，未登记的域不显示依据。
+pub(crate) fn use_provenance(domain: &str) -> Option<&'static Provenance> {
+  let Some(entry) = provenance::for_domain(domain) else {
+    // 拼错域名也会表现成不标，开发时给出诊断。
+    #[cfg(debug_assertions)]
+    web_sys::console::warn_1(&format!("[provenance] 溯源表里没有域「{domain}」").into());
+    return None;
+  };
+  // 部分宿主只在页尾使用知识库文案，不一定挂了 KnowledgePage。
+  use_knowledge_i18n();
+  Some(entry)
 }
 
 /// 替换当前译文并通知订阅方重算。

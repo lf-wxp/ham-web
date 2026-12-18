@@ -1,0 +1,642 @@
+/* ============================================================
+   多国题库对照 /exam-comparison（现代风 · 三体系对照台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_exam_comparison.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/exam-comparison」段，
+   以及 `docs/design/modern/s9-exam-comparison-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   静态标签、三旗序位刻度与注）→ 三体系对照矩阵（3 序位 × 3 体系）→
+   体系档案（三栏）→ 数字口径（三栏）→ 溯源行。窄屏序位成块头、三体系纵排，
+   无横向滚动。矩阵单元格悬停在 `interaction.css` 的 `exam` 签名分支；
+   本文件只负责布局、字体与静态状态。设计板专用的版式状态 / 数据契约 /
+   族级参考不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 矩阵 → 档案 → 口径 → 溯源，14px 节奏 ---------- */
+  .md-ec-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .md-ec-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  /* 页头网格底座在共享 `09-page-head.css`（CW / 莫尔斯 / 多国对照共用）；
+     这里只保留标题后缀 / 计数、范围说明与右侧标签组。 */
+  .md-ec-page .md-panel-head-title {
+    line-height: 1.55;
+  }
+
+  .md-ec-page .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ec-page .md-page-head .md-lede {
+    max-width: 68ch;
+  }
+
+  /* 后缀与计数都是标题行的直接 flex 项（计数 `flex-basis: 100%` 独占下一行）。 */
+  .md-ec-page .md-page-head-badge {
+    display: contents;
+  }
+
+  .md-ec-title-mod {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-ec-count {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ec-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 82ch;
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ec-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .md-ec-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* 三旗序位刻度：CN 橙 / US 蓝 / UK 灰落在同一条基线上，不编码数据。 */
+  .md-ec-ribbon {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 22px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-ec-ribbon i {
+    display: block;
+    width: 26px;
+    height: 12px;
+    /* 现代风圆角守卫禁止裸 px；1px 取 `--md-r-xs - 3px`（与 CW 包络同一写法）。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-ec-ribbon i[data-code="CN"] {
+    height: 18px;
+    /* 对齐设计板源码 `.s9-ec-ribbon i[data-code='CN']` 的 `--accent-ink`（不是实心行动色）。 */
+    background-color: var(--md-accent-ink);
+  }
+
+  .md-ec-ribbon i[data-code="US"] {
+    height: 14px;
+    background-color: var(--md-blue);
+  }
+
+  .md-ec-ribbon i[data-code="UK"] {
+    height: 16px;
+  }
+
+  .md-ec-head-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 三体系对照矩阵：提示行 + 4 列网格 + 脚注 ---------- */
+  .md-ec-matrix {
+    overflow: hidden;
+  }
+
+  .md-ec-matrix-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-ec-matrix-note > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--md-accent-ink);
+  }
+
+  .md-ec-matrix-note b {
+    color: var(--md-fg);
+    font-weight: 600;
+  }
+
+  .md-ec-matrix-note-tag {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+
+  .md-ec-matrix-scroll {
+    overflow-x: auto;
+  }
+
+  .md-ec-grid {
+    min-width: 720px;
+  }
+
+  .md-ec-grid-head,
+  .md-ec-grid-row {
+    display: grid;
+    grid-template-columns: 132px repeat(3, minmax(0, 1fr));
+  }
+
+  .md-ec-grid-head {
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ec-grid-head > * {
+    min-width: 0;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-ec-tier-head {
+    display: flex;
+    align-items: center;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-ec-sys-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-ec-sys-code {
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+
+  .md-ec-sys-country {
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-ec-sys-title {
+    color: var(--md-fg-muted);
+    /* 设计板 11px：中文由字号令牌抬到 12px，英西语保持 11px（与 `.md-ec-tier-head` 同一写法）。 */
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.4;
+  }
+
+  .md-ec-sys-head .md-badge {
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  .md-ec-grid-row {
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-ec-grid-row:last-child {
+    border-bottom: 0;
+  }
+
+  .md-ec-grid-row > * {
+    min-width: 0;
+  }
+
+  .md-ec-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px;
+    box-shadow: inset 2px 0 0 var(--md-border-strong);
+  }
+
+  .md-ec-tier-no {
+    color: var(--md-accent-ink);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ec-tier-label {
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-ec-tier-hint {
+    color: var(--md-fg-muted);
+    /* 设计板 11px：中文由字号令牌抬到 12px，英西语保持 11px。 */
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 1.4;
+  }
+
+  .md-ec-grid-row > [role="cell"] {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-ec-cell {
+    padding: 13px 14px;
+  }
+
+  .md-ec-cell-name {
+    color: var(--md-fg);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ec-cell-priv {
+    margin: 5px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ec-cell-exam {
+    margin: 6px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ec-cell::before {
+    content: "";
+    display: none;
+  }
+
+  .md-ec-matrix-foot {
+    padding: 10px 14px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 体系档案：三套体系各一张档案卡 ---------- */
+  .md-ec-dossiers,
+  .md-ec-discipline {
+    overflow: hidden;
+  }
+
+  .md-ec-dossier-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .md-ec-dossier {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 3px 0 0 var(--md-border-strong);
+  }
+
+  .md-ec-dossier[data-state="home"] {
+    box-shadow: inset 3px 0 0 var(--md-accent);
+  }
+
+  .md-ec-dossier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .md-ec-dossier-code {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+
+  .md-ec-dossier-head > div {
+    /* 手机和桌面三栏都可能遇到长徽标；正文不足 9rem 时让徽标另起一行。 */
+    flex: 1 1 9rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ec-dossier-head h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .md-ec-authority {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-ec-dossier-head .md-badge {
+    flex: none;
+  }
+
+  .md-ec-dossier-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ec-link {
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ec-link:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-ec-link-ico {
+    /* Tailwind 预检把 svg 设成 block，会掉到下一行；外链图标要跟着链接文字排。 */
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .md-ec-coverage {
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-ec-coverage .md-label {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ---------- 数字口径：三条派生注释 ---------- */
+  .md-ec-discipline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 14px 6px;
+  }
+
+  .md-ec-rule {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ec-rule-code {
+    display: inline-block;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+
+  .md-ec-rule p {
+    margin: 6px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ec-rule b {
+    color: var(--md-fg);
+    font-weight: 600;
+  }
+
+  .md-ec-discipline-note {
+    margin: 0;
+    padding: 4px 14px 14px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 平板：序位栏收窄，档案与口径单列 ---------- */
+  @media (width < 1024px) {
+    .md-ec-grid-head,
+    .md-ec-grid-row {
+      grid-template-columns: 104px repeat(3, minmax(0, 1fr));
+    }
+
+    .md-ec-grid {
+      min-width: 660px;
+    }
+
+    .md-ec-dossier-list,
+    .md-ec-discipline-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：序位成块头，三体系纵排，取消最小宽 ---------- */
+  @media (width < 720px) {
+    .md-ec-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-ec-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: auto;
+      justify-self: start;
+      margin-top: 8px;
+    }
+
+    .md-ec-head-side {
+      flex: 0 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 100%;
+    }
+
+    .md-ec-ribbon,
+    .md-ec-head-note {
+      display: none;
+    }
+
+    .md-ec-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-ec-count {
+      /* 中文下 2xs 比 xs 更大，窄屏只收紧西文读数。 */
+      font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    }
+
+    .md-ec-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    .md-ec-matrix-note {
+      align-items: flex-start;
+    }
+
+    .md-ec-matrix-note-tag {
+      display: none;
+    }
+
+    .md-ec-grid {
+      min-width: 0;
+    }
+
+    .md-ec-grid-head {
+      /* 码位只供视觉扫读，读屏按列浏览仍需要体系全名。 */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .md-ec-grid-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-ec-tier {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      padding: 11px 14px;
+    }
+
+    .md-ec-tier-no {
+      font-size: 18px;
+    }
+
+    .md-ec-tier-hint {
+      flex-basis: 100%;
+    }
+
+    .md-ec-grid-row > [role="cell"] {
+      border-left: 0;
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-ec-cell {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      column-gap: 8px;
+      padding: 11px 14px;
+    }
+
+    .md-ec-cell::before {
+      content: attr(data-code);
+      display: block;
+      grid-row: 1 / 4;
+      color: var(--md-accent-ink);
+      font-family: var(--md-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .md-ec-cell-name {
+      font-size: 16px;
+    }
+
+    .md-ec-cell-priv,
+    .md-ec-cell-exam {
+      grid-column: 2;
+    }
+
+    .md-ec-matrix-foot {
+      padding: 10px 12px;
+    }
+
+    .md-ec-dossier-list,
+    .md-ec-discipline-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+    }
+  }
+
+  /* ---------- 手机：标题 24px；面板头口径保持可见（设计板手机版口径折行） ---------- */
+  @media (width < 480px) {
+    .md-ec-page .md-article-title {
+      font-size: 24px;
+    }
+
+    .md-ec-page .md-panel-head-meta {
+      position: static;
+      flex: 0 1 auto;
+      width: auto;
+      height: auto;
+      margin: 0 0 0 auto;
+      padding: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+}

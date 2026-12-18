@@ -426,6 +426,19 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* ---------- 多国题库对照 /exam-comparison（签名 exam） ----------
+     矩阵单元格只是扫读辅助、不是链接：悬停 120ms 只铺行动色洗底，
+     不改高度、不位移、不出现指针手型；页面没有别的交互动作。 */
+  #route-content[data-sig="exam"] .md-ec-page .md-ec-cell {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="exam"] .md-ec-page .md-ec-cell:hover {
+      background-color: var(--md-accent-wash);
+    }
+  }
+
   /* 判定带进场：答后淡入 + 4px 上移（用 `translate` 而非 `transform`，见 interaction.md 硬约束 2）。 */
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="right"],
   #route-content[data-sig="index"] .md-pfx-feedback[data-tone="wrong"] {

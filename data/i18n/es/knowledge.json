@@ -337,7 +337,7 @@
   "knowledge.radio-law-subtitle": "Artículos de las Medidas de gestión de estaciones de radioaficionado (texto literal, enlazado desde las explicaciones)",
   "knowledge.radio-law-note": "Los artículos reproducen el texto oficial publicado: sin traducción, sin resúmenes, sin reformulaciones; permanecen en chino al cambiar el idioma de la interfaz. Prevalece la publicación oficial.",
   "knowledge.radio-law-effective": "En vigor desde",
-  "knowledge.radio-law-source": "Fuente oficial",
+  "knowledge.official-source": "Fuente oficial",
   "knowledge.radio-law-n-questions": "Citado por {} pregunta(s) del banco",
   "knowledge.radio-law-article-n": "Artículo {}",
   "knowledge.radio-law-citing-questions": "Preguntas del banco que citan este artículo:",
@@ -727,5 +727,52 @@
   "knowledge.cw-phase-turn-title": "Turno e informe",
   "knowledge.cw-phase-turn-label": "Turno",
   "knowledge.cw-phase-close-title": "Cierre",
-  "knowledge.cw-phase-close-label": "Cierre"
+  "knowledge.cw-phase-close-label": "Cierre",
+  "knowledge.exam-comparison-kicker": "REFERENCIA / EXAM COMPARISON",
+  "knowledge.exam-comparison-count-systems": {
+    "one": "{} sistema",
+    "other": "{} sistemas"
+  },
+  "knowledge.exam-comparison-count-levels": {
+    "one": "{} nivel",
+    "other": "{} niveles"
+  },
+  "knowledge.exam-comparison-count-sources": {
+    "one": "{} fuente",
+    "other": "{} fuentes"
+  },
+  "knowledge.exam-comparison-count-tiers": {
+    "one": "{} posición",
+    "other": "{} posiciones"
+  },
+  "knowledge.exam-comparison-head-note": "Escala de niveles · decorativa, no implica equivalencia",
+  "knowledge.exam-comparison-matrix-panel": "MATRIZ DE TRES SISTEMAS / TIER MATRIX",
+  "knowledge.exam-comparison-matrix-note": "Cada sistema tiene 3 niveles, alineados horizontalmente de menor a mayor; la alineación por nivel es solo para comparar y {}.",
+  "knowledge.exam-comparison-matrix-note-em": "no constituye una equivalencia oficial",
+  "knowledge.exam-comparison-matrix-note-tag": "Alineado para leer · no equivalente",
+  "knowledge.exam-comparison-matrix-aria": "Matriz de comparación de tres sistemas",
+  "knowledge.exam-comparison-table-aria": "Comparación estructural de los sistemas de certificación de China / EE. UU. / Reino Unido",
+  "knowledge.exam-comparison-tier-head": "Nivel",
+  "knowledge.exam-comparison-tier-label": "Nivel {}",
+  "knowledge.exam-comparison-tier-1-hint": "Nivel de entrada de cada sistema",
+  "knowledge.exam-comparison-tier-2-hint": "Privilegios crecientes con el nivel",
+  "knowledge.exam-comparison-tier-3-hint": "Nivel máximo de cada sistema",
+  "knowledge.exam-comparison-matrix-foot": "Cada celda transcribe literalmente tres campos de core: nombre del nivel / resumen de privilegios / formato del examen. El «número y duración según notificación local» de China omite deliberadamente las cifras; no es un dato que falte.",
+  "knowledge.exam-comparison-dossiers-panel": "FICHAS DE SISTEMA / AUTORIDAD Y COBERTURA",
+  "knowledge.exam-comparison-source-count": {
+    "one": "{} fuente oficial",
+    "other": "{} fuentes oficiales"
+  },
+  "knowledge.exam-comparison-coverage-status": "Estado de cobertura",
+  "knowledge.exam-comparison-home-badge": "Nuestro terreno",
+  "knowledge.exam-comparison-reference-badge": "Solo estructura",
+  "knowledge.exam-comparison-coverage-label": "Incluido aquí",
+  "knowledge.exam-comparison-discipline-panel": "DISCIPLINA NUMÉRICA",
+  "knowledge.exam-comparison-discipline-meta": "Notas · comentario derivado, sin datos nuevos",
+  "knowledge.exam-comparison-rule-cn": "El número de preguntas y la duración varían según el examen local informatizado; {}, y prevalece el aviso de la autoridad radioeléctrica local.",
+  "knowledge.exam-comparison-rule-cn-em": "no se dan cifras concretas",
+  "knowledge.exam-comparison-rule-us": "Technician / General: 35 preguntas cada uno, se aprueba con 26 (74 %); Extra: 50 preguntas, se aprueba con 37; el umbral es del 74 % en todos.",
+  "knowledge.exam-comparison-rule-uk": "Cifras transcritas literalmente del plan de estudios RSGB (2024 v1.6b): Full es {} (el 62 que circula es erróneo).",
+  "knowledge.exam-comparison-rule-uk-em": "58 preguntas",
+  "knowledge.exam-comparison-discipline-note": "Estas cifras proceden de los comentarios del módulo y las pruebas unitarias de crates/core/src/exam_comparison.rs; las celdas de la matriz siguen mostrando solo el texto original de core."
 }

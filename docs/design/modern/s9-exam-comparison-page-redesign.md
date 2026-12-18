@@ -1,18 +1,18 @@
 # S9 · 多国题库对照页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/exam-comparison` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页已落地**。描述 `/exam-comparison` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_exam_comparison`（`docs/design/modern/s9/src/pages/pg_exam_comparison.js` + `s9/style/page-specific.css` 的 `.s9-ec-*` 段），
-> **产品页未改**（`crates/app/src/pages/exam_comparison.rs` 仍是三张独立卡片，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/exam_comparison.rs` 与 `crates/core/src/exam_comparison.rs::SYSTEMS` 的**现行全部功能**
+> 现代风产品页按 §7.2 落地（`crates/app/src/pages/exam_comparison/modern/` + `kit/42-exam-comparison.css`，类名 `md-ec-*`；
+> 通用溯源行走 `kit_modern::ModernProvenance` + `kit/41-provenance.css`）；**像素风保留旧版式**（`exam_comparison/pixel.rs`）。
+> **功能基线**：`crates/app/src/pages/exam_comparison/pixel.rs` 与 `crates/core/src/exam_comparison.rs::SYSTEMS` 保留的原页功能
 > ——页头标题 / 副标题、hint、3 套体系 × 3 个级别（等级名 / 权限 / 考试形式）、每套体系的机构 / 官方来源链接 / 本站收录状态、
 > 页尾溯源行；逐项对照见 §1.1 与 §4.0。本页**没有**自测与相关主题页尾块（见 §1.3）。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-ec-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/exam-comparison` 已由路由骨架板原位提升为页面级板 `pg_exam_comparison`（`key: 'reference'`、设计板签名 `index`、
 > 数据契约 `OVR-/exam-comparison`）；`S9.pages` 仍 198 张；页面级 +1、骨架 −1（收尾后 186 / 0）。
-> 落板方式与产品映射见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> 落板方式与产品映射见 §7，验收见 §8，产品落地与审核修复追踪见 §10、§11。
+> **适用范围**：设计板与产品页的差异以 §10 为准；产品规范见 [现代风](../../ui/modern.md) 与 [像素风](../../ui/pixel.md)。
 
 ---
 
@@ -58,7 +58,7 @@
 
 先固定「有什么」，后文所有版式都只能重排这些内容，不能凭空增加能力。
 
-| 模块 | 现行实现 | 数据 / 状态 |
+| 模块 | 原页实现（像素风保留） | 数据 / 状态 |
 | --- | --- | --- |
 | 页面身份 | `PageHeader`：标题「多国题库对照」、副标题「中国 A/B/C · 美国 FCC · 英国 Ofcom —— 结构与官方入口」 | `knowledge.exam-comparison`、`knowledge.exam-comparison-subtitle` |
 | 提示行 | 一段 hint：「只做结构对照：本站暂未收录 FCC / Ofcom 题库全文，数字以各官方来源为准。」 | `knowledge.exam-comparison-hint` |
@@ -72,7 +72,7 @@
 | 页尾溯源 | `ProvenanceNote domain="exam-comparison"` | `core::provenance`：source + checked_on `2026-10` |
 | 页尾自测 / 相关主题 | **没有**：`/exam-comparison` 既不在 `topic_quiz::TOPIC_TOPS` 也不在 `related::RELATED` | 外壳 `TopicQuiz` / `RelatedTopics` 对本页渲染空 |
 | 加载 / 空 / 错误 | **都没有**：`SYSTEMS` 恒非空（`all_systems_are_complete` 断言） | 不请求题库、不读本地存档 |
-| URL / 存储 | 不写 URL、不落盘、不发请求 | 刷新回到默认；无状态 |
+| URL / 存储 | 不写 URL、不落盘、不请求题库 | 刷新回到默认；非中文界面按需拉取译文 |
 
 > **基线口径**：本页是「三套认证体系的结构对照」静态速查页。它**没有**搜索、筛选、排序、收藏、已读、掌握度、进度存档、
 > 详情页 / 抽屉、复制全部、分享、导出、打印、自测、相关主题、第二个题库或第二个体系。不要把这些能力搬进来。
@@ -293,7 +293,7 @@
 | 序位对齐 | 3 序位；只影响排列，非等价认定 | 设计板派生 · 不新增 core 字段 | 派生 |
 | 数字口径 | US 74%；UK Full 58 题（非 62）；CN 不写数字 | core 模块注释 + 单元测试 | 注释 · 派生 |
 | 溯源 | 依据官方考纲，2026-10 核对 | `core::provenance["exam-comparison"]` | 静态数据 |
-| 多语言 | 中文原文经 `kt_tracked` / `tf` 挂知识库词典（en / es） | `exam_comparison.rs` · `data::use_knowledge_i18n()` | 译文层 |
+| 多语言 | 中文原文经 `kt_tracked` 查询知识库词典（en / es） | `pages/exam_comparison/mod.rs` · `data::use_knowledge_i18n()` | 译文层 |
 | 空态策略 | 常量恒非空（`all_systems_are_complete` 断言）；不画空态 | `crates/core` 常量 + 单元测试 | 不适用 |
 | 写入边界 | 不写 URL / 不落盘 / 不发请求 | 页面无参数、无存储调用 | 只读 |
 
@@ -318,8 +318,8 @@
 | 内凹层 | `--surface-2` | 提示行、表头、档案卡、口径卡、版式卡 |
 | 正文 | `--fg` | 标题、等级名、国家、加粗关键词 |
 | 次要文字 | `--muted` | 权限 / 考试、机构、coverage、脚注 |
-| 行动色（文字） | `--accent-ink` | 码位、序位编号、信息图标、来源链接 |
-| 行动色（底） | `--accent` | 主场徽标、档案左内阴影、三旗 CN 刻度 |
+| 行动色（文字） | `--accent-ink` | 码位、序位编号、信息图标、来源链接、三旗 CN 刻度 |
+| 行动色（底） | `--accent` | 主场徽标、档案左内阴影 |
 | 焦点 / 选中蓝 | `--blue` | `SIG · INDEX` tag、链接 focus、三旗 US 刻度 |
 | 分隔线 | `--line` | 面板 / 矩阵行 / 单元格分隔 |
 | 控件边界 | `--line-strong` | 序位轴、档案左线、三旗刻度基线 |
@@ -401,7 +401,7 @@
 
 1. **序位对齐明确是呈现分组**：矩阵提示行 + 数据契约双重说明「非等价」；不把 A 类 / Technician / Foundation 写成等同。
 2. **数字纪律显性化**：US 74%、UK Full 58（非 62）、CN 不写数字三条照录 core 注释与单测；不改单元格数字。
-3. **中国来源区分站内 / 站外**：中国体系的来源指向站内 `/radio-law`（不新开窗），美英来源外链新窗；与旧页一致。
+3. **中国来源区分站内 / 站外**：现代风的中国来源在当前窗口进入 `/radio-law`，美英外链新窗；像素风保留原页三条链接均新窗的行为。
 4. **收录状态徽标化**：`[本站主场]` 与 `[仅结构对照]` 从右对齐小字变成徽标，差异一眼可见，文字仍照录 coverage。
 5. **页尾不画自测 / 相关主题**：旧页外壳本就不渲染这两块（映射表无本页），新设计也不画；只画真实存在的溯源行。
 
@@ -419,7 +419,7 @@
 - 不做自测嵌页、相关主题重画、题库练习、判分；这些不属于本页（外壳也不挂）。
 - 不把序位写成等价等级、不把网传 62 题写进 UK Full、不替中国填题数。
 - 不复制 `/license-classes` 权限细则、`/radio-law` 法条、`/browse` 题库内容。
-- 不改产品代码：本方案只落在设计板，`crates/app/` 与两套皮肤均未改。
+- 不将设计板的演示区和专用样式带入产品。
 
 ---
 
@@ -440,19 +440,18 @@
 | 板数 | `S9.pages` 仍 198 张；页面级 186（28 主路径 + 158 提升），骨架 0 |
 | 文档登记 | `docs/README.md` 的设计稿表新增本文件一行；覆盖矩阵 `/exam-comparison` 行改为「页面级板」 |
 
-### 7.2 产品映射（后续实现参考）
+### 7.2 产品映射
 
-- **现代风若要落地**：页头走 `PageHeader` + 计数由 `SYSTEMS.len()` / `levels.len()` 派生；矩阵用 `ui::Table` 或等价语义表
-  （`role` / `aria-*` 按 §5.5），卡片脚注拆成档案栏；数字口径与溯源按 §4.5 / §4.6 落位；token 走 `docs/ui/modern.md` 的现代风取值，**不用** S9 的 `--*`。
-- **像素风**：S9 是独立设计语言，像素风是否同步由产品决策；本方案不动像素风。
+- **现代风**：`ModernPageHead` 页头与语义矩阵（`role` / `aria-*` 见 §5.5），卡片脚注拆成档案栏；数字口径与溯源按 §4.5 / §4.6 落位。组件与取值见 §10。
+- **像素风**：保留三张体系卡片和三列表格。
 - **数据不变**：无需新接口、新存储 key、新题库字段；`SYSTEMS` / `provenance` 现成。
-- **多语言**：若落地，页头计数 / 矩阵提示行 / 口径注释 / 档案标签等新文案需 zh / en / es 三份词条；数据字段仍走 `kt_tracked`。
+- **多语言**：界面文案提供 zh / en / es 三份词条；数据字段仍走 `kt_tracked`。
 
-### 7.3 风险与待确认
+### 7.3 产品边界
 
-- **序位等价误读**：虽有提示行与契约标注，仍需评审确认「按序位对齐」在产品语境下可接受；若不接受，可退为三体系并排但取消横读暗示。
-- **矩阵最小宽**：桌面 / 平板用滚动容器承接，窄屏取消最小宽；产品落地时 *(若沿用)* 需按现代风断点重测，不能照搬 S9 的 720px。
-- **来源链接**：中国站内 `/radio-law` 的 `data-act="go"` 是设计板跳转；产品落地用普通站内链接即可，不带 `data-act`。
+- **序位等价误读**：保留「非官方等价认定」提示，分组只用于对照阅读。
+- **矩阵最小宽**：现代风 `<720px` 纵排且取消最小宽，720px 仍是平板四列；设计板的 `≤720px` 不作为产品断点。
+- **来源链接**：`data-act="go"` 只供设计板跳转，产品使用普通站内链接。
 
 ---
 
@@ -486,21 +485,76 @@
   页宽 1600→1,198px / 1024→698px / 900→586px / 720→642px；移动预览 390→342px。
   （360 / 390 / 480 真机窄屏窗口被 Chrome headless 钳到约 450px，故窄屏以 `data-view='mobile'` 复刻验证。）
 
-### 8.4 产品（后续实现时）
+### 8.4 产品验收
 
-- [ ] 现代风页面若落地：按 §7.2 重写，按 `docs/ui/modern.md` 取值，补三语词条；像素风决策另做。
-- [ ] 若改横向排版（序位栏 + 三体系），按 `AGENTS.md` 跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，两套皮肤各一档。
-- [ ] 改 `role` / `aria-*`：全仓搜断言里出现这些属性的 spec，别按页面名找。
+- [x] 现代风按 §7.2 落地，按 `docs/ui/modern.md` 取值，补三语词条；像素风保留旧版式。
+- [x] 横向排版按 `AGENTS.md` 跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，两套皮肤各一档。
+- [x] 改 `role` / `aria-*`：全仓搜断言里出现这些属性的 spec，按页面名 / 契约补 `exam_comparison_modern.spec.ts`。
 
 ---
 
-## 9. 未做与后续
+## 9. 验收范围与后续
 
-- **产品落地未做**：本次只改设计板与设计文档；`crates/app/`、`docs/ui/*.md`、e2e 均未改。
-- **像素风未做**：S9 是独立设计语言；产品若落地需决定像素风是否同步。
-- **不新增数据**：没有新接口、新存储 key、新题库字段；`SYSTEMS` / `provenance` 现成。
-- **不新增交互**：没有音频 / 自测 / 嵌页答题；本页本就没有。
-- **浏览器验收口径**：本次用本机 headless Chrome 对设计板做了渲染与溢出测量（见 §3.4 / §8.3）。
-  Playwright MCP 的浏览器未安装，故未跑产品页 e2e；设计板验收与产品 e2e 是两回事，后者仍属「产品落地未做」。
-- **后续可评估**：若产品确认序位对齐，可考虑给 `Level` 增加可选 `tier` 字段，让页面层不再按下标取 `levels[i]`；
-  或在 core 增加「按序位取跨体系对照」的纯函数并加单测。两者都不改变页面能力，只影响实现方式。
+- **验收范围**：§3.4 / §8.3 的 headless Chrome 数据只对应设计板；产品页回归另见 §11。
+- **后续可评估**：若新增体系打破「每套恰好三级」的前提，再评估在 core 中显式定义序位；当前由单测守住该前提。
+
+---
+
+## 10. 现代风落地记录
+
+- **页面拆分**：`crates/app/src/pages/exam_comparison/mod.rs` 按皮肤分派；现代风在 `pages/exam_comparison/modern/`
+  （`page` / `head` / `ribbon` / `matrix` / `tier_row` / `cell` / `dossiers` / `dossier` / `discipline` / `emphasis` / `state_badge`），
+  像素风原三张卡片与三列表格移到 `pixel.rs`。
+- **复用组件**：`ModernPageHead`（共享「左文右标签」网格页头底座，见 `09-page-head.css` 的 `:is(.md-cw-page, .md-morse-page, .md-ec-page)`）、
+  `ModernPanel`（H2 面板头 + flush 正文）、`ui::Badge`（收录状态与静态标签）、`ModernIcon`（Info / ExternalLink / Book）。
+- **新增通用组件**：`kit_modern::ModernProvenance`（`.md-provenance*`，设计板 `.s9-ec-provenance`）——
+  任何静态参考页的现代风页尾都可直接挂，读 `ham_web_core::provenance::for_domain` 并走 `kt_tracked`；
+  像素风 `common::ProvenanceNote` 保留原有单行展示。
+- **数据与派生**：3 体系 × 3 级逐字来自 `SYSTEMS`（`kt_tracked` 挂知识库词典）；码位与主场状态是页面层呈现元数据
+  `SYSTEM_META`（单测守着与 `SYSTEMS` 等长、主场状态与站内来源一致）；序位为 `TIERS` 呈现分组，
+  单测断言每套体系恰有 3 级、计数全部由数组长度派生。
+- **有意取舍**：设计板专用的「版式状态 / 数据契约 / 族级参考」不进产品页；面板标题用 `ModernPanel` 的 H2；
+  收录徽标复用现代风 `ui::Badge`（24px 4px 圆角）而非 S9 的 22px 圆角胶囊；设计板 11px 的仪器微标签
+  中文抬到 12px、英西语保留 11px（`--md-text-xs` / `--md-text-2xs` 取小，见 `.md-ec-tier-head` /
+  `.md-ec-sys-title` / `.md-ec-tier-hint`），设计板 11.5px 的说明文案统一取 `--md-text-xs`（12px）；
+  站内来源 `/radio-law` 普通跳转、美英外链新窗并带外链图标；来源链接按产品规范悬停换色，不采用设计板的下划线；
+  设计板页头标签 `SIG · INDEX` 按 §4.1 保留。
+- **动效**：矩阵单元格悬停（120ms 只换 `--md-accent-wash` 洗底）写在 `interaction.css` 的 `data-sig="exam"` 分支；
+  路由签名仍为产品的 `PageSignature::Exam`。
+- **样式与门禁**：新增 `kit/41-provenance.css`、`kit/42-exam-comparison.css`，类名登记 `docs/ui/modern-classes.md` 与 `docs/ui/modern.md`；
+  三语词条补在 `data/i18n/{zh,en,es}/{knowledge,common}.json`。
+
+## 11. 审核与修复追踪
+
+2026-12-18，`refactory-review` 审核现代风 `/exam-comparison` 未提交变更。EC-01–08 为原审核项，EC-09 为扩大验收范围后的补充发现。勾选表示已修复并核验。
+
+- [x] **EC-01 · P2 · 窄屏列头**：原来用 `display: none` 隐藏整行，窄屏可访问列头为 0。改为仅视觉裁剪；三语在 320–719px 的抽测档均可按角色定位 4 个列头、3 个行头、9 个单元格。区域名称不再误报可以横滚。
+- [x] **EC-02 · P2 · 档案可读性**：320px 下英文 / 西语文字列原来最窄仅 46.6 / 38.4px。正文以 9rem 为排版基准，长徽标空间不足时另起一行。译文与字体就绪后，三语在 320 / 390 / 1024 / 1440px 的三张卡标题和机构说明均不窄于 9rem。
+- [x] **EC-03 · P2 · 主题覆盖**：旧脚本在浅色轮次实测仍为 `dark`。每个用例独立初始化主题，axe 前校验 `color-scheme` 和根节点 `.dark` 状态，320px 与 1440px 的深浅色扫描均通过。
+- [x] **EC-04 · P3 · 来源悬停**：局部规则覆盖换色，下划线又被全站规则禁止。复用 `.md-link`，待面板入场后逐条检查 3 个链接换色且无下划线。
+- [x] **EC-05 · P3 · 中文字号**：「序位」由写死 11px 改用字号令牌，实测中文 12px、英西语 11px。
+- [x] **EC-06 · P3 · 溯源与词典**：两套视图改用 `data::use_provenance` 共享查域和诊断。页面、页尾及更新提示按地址共用在途请求，两套皮肤英文冷启动均从 3 次降为 1 次。拦住英文响应再切西语，西语先到可显示，放行英文也不覆盖。
+- [x] **EC-07 · P3 · 强调文案**：三处单占位符改用 `tf_around`，不再构造分段列表后克隆。三语矩阵提示与中英两国数字口径的强调内容均通过断言。
+- [x] **EC-08 · P3 · 文档一致性**：更新分派路径，区分设计板与产品验收，移除未落地的旧结论；体积记录归入 [性能文档](../../engineering/performance.md) §5.2。
+- [x] **EC-09 · 补充 · 导航地标**：320px 两种主题的整页 axe 原先均报告 `landmark-unique`。顶栏与底栏同叫「主导航」，底栏改用已有的 `shell.mobile-tabs`。767px 三语均可按名称分别定位，768px 底栏仍按预期隐藏。
+
+### 11.1 验证记录
+
+- **反向验证**：保留修复前的发布产物与主题初始化脚本，新增断言复现了列头缺失、文字列过窄、主题覆盖、链接不换色、字号偏小及重复请求。补充的移动端整页扫描另检出 EC-09，未为此新增 axe 豁免。
+- **发布版 Chromium**：专题及关联回归 36 项通过。主要入口为 `e2e/tests/exam_comparison_modern.spec.ts`（三语矩阵、档案、悬停及四档 axe）、`knowledge_i18n.spec.ts`（双皮肤冷启动与响应乱序）、`modern_breakpoints.spec.ts`（导航地标），含像素风原有内容、题库去重和移动菜单回归。
+- **两套皮肤布局**：`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在 `/exam-comparison`、`/radio-law`、`/spectrum-admin`、`/regulations` 上各跑中英西三语，合计 12 项通过。用 `MOBILE_ONLY` 与 `I18N_ONLY` 限定以上四条路由，不代表全站扫描。
+- **仓库门禁**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 通过；发布体积见 [性能文档](../../engineering/performance.md) §5.1，未调整预算上限。
+
+### 11.2 第二轮审核（2026-12-18 复核）
+
+对 40 个暂存文件做第二轮静态复核：EC-01–09 的修复均已在代码中落地，另发现并修复以下事项（勾选表示已修复并核验）。
+
+- [x] **EC-10 · P2 · 词典在途等待**：`load_knowledge_i18n` 的等待者原来 await 后直接返回，首个请求的 Future 被取消时不会有任何人再拉取。抽出共享的 `Inflight::wait_cleared` 循环（`crates/app/src/data.rs`），等待结束后按「词典已就绪 / 退避未过 / 语言已切走」分流，只有先来者被取消（既没词典也没记失败）才接手；`load_url` 同步改用同一 helper，先来者失败时多个等待者逐个接手，不再挤在同一微任务里重复下载。
+- [x] **EC-11 · P2 · 三旗刻度色**：CN 刻度由 `--md-accent` 改为 `--md-accent-ink`，对齐设计板源码 `.s9-ec-ribbon i[data-code='CN']`；方案 §5.1 的 token 表同步修正（原表误把三旗 CN 刻度归入 `--accent`）。
+- [x] **EC-12 · P3 · 微标签字号**：`.md-ec-sys-title` 与 `.md-ec-tier-hint` 改用 `min(--md-text-xs, --md-text-2xs)`（中文 12px、英西语 11px，与 `.md-ec-tier-head` 同一写法）；§10 补写设计板 11.5px 档统一取 `--md-text-xs` 的取舍。
+- [x] **EC-13 · P3 · 重复逻辑**：矩阵提示与 CN / UK 数字口径三处单占位符强调句抽成 `modern/emphasis.rs` 的 `EmphasisSentence`；数字口径三条注释与码位改由 `SYSTEM_META` 驱动，新增 `rules_line_up_with_system_meta` 单测守住顺序与长度。
+- [x] **EC-14 · P3 · 共享来源标签**：`knowledge.radio-law-source` 提升为通用词条 `knowledge.official-source`（三语值不变，法规页与体系档案共用一份），不再新增同义中文释义（`check-i18n` 要求中文释义唯一）。
+- [x] **EC-15 · P3 · 单测与文案**：`system_meta_lines_up_with_core_systems` 断言码位与国家一一对应（CN / US / UK），不再只校验长度；`tier_row` 的断言信息改为中文并带 `[exam-comparison]` 日志前缀。
+- [x] **EC-16 · 风险登记**：发布体积余量（wasm 约 0.35% / 样式表约 0.93%）与底栏地标名全局变更（EC-09，涉及所有现代风移动端页面）登记在案；提交时在提交信息中单列，不调整预算上限。
+- **第二轮验证记录**：`cargo fmt --all --check`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-app -p ham-web-core`（含新增单测）、`cargo make i18n-pack` / `i18n-check` / `knowledge-i18n-check` / `check-structure` / `check-ui` / `e2e-check` 均通过；`cargo make build-web` 与 `size-check` 通过（wasm br 2,894,797 B，样式表 br 90,156 B，见 [性能文档](../../engineering/performance.md) §5.2）。
+- **发布版 Chromium**：`exam_comparison_modern.spec.ts`（含新增的 CN 刻度色、三语来源标签与微标签字号断言）、`knowledge_i18n.spec.ts`、`modern_breakpoints.spec.ts`、`p3.spec.ts` 共 38 项通过；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在 `/exam-comparison` 上按像素风 / 现代风 × 中英西三语各 3 项、合计 12 项通过。

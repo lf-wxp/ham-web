@@ -1342,7 +1342,6 @@ const CJK_LITERAL_ALLOW: &[&str] = &[
   "中文",
   "{bank} 类",
   "i18n: 实参多于占位符（{} 个实参 / {used} 个占位符）：{s}",
-  "ProvenanceNote：溯源表里没有域「{domain}」",
 ];
 
 /// `crates/app` 里含中文、却查不到词条的中文字面量（附 `文件:行号`，按字典序）。
@@ -2525,7 +2524,7 @@ mod tests {
   #[test]
   fn cjk_allow_list_covers_logs_and_zh_only_templates() {
     assert!(is_allowed_cjk("[kv] 写入失败"));
-    assert!(is_allowed_cjk("ProvenanceNote：溯源表里没有域「{domain}」"));
+    assert!(is_allowed_cjk("{bank} 类"));
     assert!(!is_allowed_cjk("每符号比特"));
     assert!(!is_allowed_cjk("核心概念"));
   }

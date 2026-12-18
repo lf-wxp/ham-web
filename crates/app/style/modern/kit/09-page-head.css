@@ -2446,10 +2446,10 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 }
 
 @layer components {
-  /* 「左文右标签」页头（CW 操作与莫尔斯电码共用）：标题组（眉标 / 标题行 / 副标题）占左列，
+  /* 「左文右标签」页头（CW 操作 / 莫尔斯电码 / 多国题库对照共用）：标题组（眉标 / 标题行 / 副标题）占左列，
      右侧操作区独立一列；范围说明等经 `children` 直接落进第 4 行。
      规则集中在共享分片，页面只保留自己的读数、标签、徽标位置与窄屏差异。 */
-  :is(.md-cw-page, .md-morse-page) .md-page-head {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -2457,12 +2457,12 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     row-gap: 0;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-page-head-row,
-  :is(.md-cw-page, .md-morse-page) .md-page-head-copy {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head-row,
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head-copy {
     display: contents;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-page-head-kicker {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head-kicker {
     grid-column: 1;
     grid-row: 1;
     font-size: 11px;
@@ -2471,7 +2471,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 23.25px;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-page-head-title-row {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head-title-row {
     grid-column: 1;
     grid-row: 2;
     display: flex;
@@ -2481,7 +2481,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     margin: 4px 0 6px;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-article-title {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-article-title {
     margin: 0;
     font-size: 30px;
     font-weight: 900;
@@ -2489,7 +2489,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.15;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-lede {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-lede {
     grid-column: 1;
     grid-row: 3;
     max-width: 66ch;
@@ -2499,7 +2499,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.6;
   }
 
-  :is(.md-cw-page, .md-morse-page) .md-page-head-actions {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page) .md-page-head-actions {
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: start;

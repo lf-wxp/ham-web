@@ -1,4 +1,4 @@
-//! 多国题库对照：中国 / 美国 / 英国三套认证体系的结构对照与官方入口。
+//! 多国题库对照（像素风）：保留原三张体系卡片与三列表格。
 
 use ham_web_core::exam_comparison::SYSTEMS;
 use leptos::prelude::*;
@@ -7,13 +7,9 @@ use crate::components::common::{PageContainer, PageHeader, ProvenanceNote};
 use crate::data;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn ExamComparisonPage() -> impl IntoView {
-  set_title("knowledge.exam-comparison");
-  // 本页自带页头、没套 KnowledgePage 外壳，正文译文得自己确保在拉。
-  data::use_knowledge_i18n();
+pub(super) fn PixelExamComparison() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

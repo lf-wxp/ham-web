@@ -55,7 +55,7 @@ pub fn RadioLawPage() -> impl IntoView {
                     rel="noreferrer"
                     class="text-xs font-normal normal-case hover:text-foreground"
                   >
-                    {move || t("knowledge.radio-law-source")}
+                    {move || t("knowledge.official-source")}
                   </a>
                 </div>
 

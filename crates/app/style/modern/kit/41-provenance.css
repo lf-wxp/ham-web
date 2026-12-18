@@ -1,0 +1,48 @@
+/* ============================================================
+   现代风溯源行（`kit_modern::ModernProvenance`）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/style/page-specific.css` 的
+   `.s9-ec-provenance` 与 `common::ProvenanceNote` 的现代风对应形态。
+   一行读完：书图标 + 「依据」+ 来源原文 + 右侧等宽核对日期；
+   窄屏日期换行到左侧。通用组件，任何静态参考页都可以直接挂。
+   ============================================================ */
+
+@layer components {
+  .md-provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    padding: 2px 4px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-provenance-ico {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--md-fg-muted);
+  }
+
+  .md-provenance-source {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-provenance-date {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (width < 720px) {
+    .md-provenance-date {
+      margin-left: 0;
+    }
+  }
+}
