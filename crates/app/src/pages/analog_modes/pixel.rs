@@ -1,4 +1,7 @@
-//! 模拟通信模式速查：CW、SSB、AM、FM 等传统话音与电报模式。
+//! 模拟通信模式（像素风）：保留旧版 6 列表、边带惯例与模拟 / 数字两张卡片。
+//!
+//! 现代风按设计板 `pg_analog_modes` 落成 S9「模式台」（`modern/`），两套视图
+//! 共用 `ham_web_core::analog_modes` 的静态常量。
 
 use ham_web_core::analog_modes::{ANALOG_MODES, ANALOG_VS_DIGITAL, SIDEBAND_RULES};
 use leptos::prelude::*;
@@ -7,13 +10,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn AnalogModesPage() -> impl IntoView {
-  set_title("shell.analog-modes");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelAnalogModesPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

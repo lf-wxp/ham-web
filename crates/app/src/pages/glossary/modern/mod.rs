@@ -96,16 +96,6 @@ pub(super) fn is_ring_category(key: &str) -> bool {
   key == "基础" || key == "安全"
 }
 
-/// 分类索引编号（`01`–`09`）。
-pub(super) fn category_number(index: usize) -> String {
-  format!("{:02}", index + 1)
-}
-
-/// 词条行编号（当前结果位置 01–60）。
-pub(super) fn row_number(position: usize) -> String {
-  format!("{:02}", position + 1)
-}
-
 /// 题库读数键：`A 类` / `A class`（复用 `knowledge.class` 的前后空格）。
 pub(super) fn bank_key(bank: Bank) -> String {
   format!("{}{}", bank.as_str(), t("knowledge.class"))

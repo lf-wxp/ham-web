@@ -18,9 +18,10 @@ mod unit_group;
 mod unit_row;
 
 use ham_web_core::formulas::{FORMULA_GROUPS, Formula};
+use ham_web_core::text::format_ordinal as chapter_no;
 use ham_web_core::unit_conversions::UNIT_CONVERSION_GROUPS;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::util::{self, document};
 
 pub(super) use page::ModernFormulas;
@@ -40,11 +41,6 @@ pub(super) struct IndexEntry {
 /// 章节锚点 ID：章节条、章头与跳转目标共用同一份，改编号不会静默断链。
 pub(super) fn chapter_id(index: usize) -> String {
   format!("ch-{:02}", index + 1)
-}
-
-/// 章节条与章头共用的两位章号。
-pub(super) fn chapter_no(index: usize) -> String {
-  format!("{:02}", index + 1)
 }
 
 /// 公式条目总数（6 组 35 条）。
@@ -159,7 +155,7 @@ pub(super) fn unit_groups_text(count: usize) -> String {
 pub(super) fn total_scale_text() -> String {
   let rows = rows_text(total_rows());
   let chapters = chapters_text(chapter_count());
-  tf("common.pair", &[&rows, &chapters])
+  pair(&rows, &chapters)
 }
 
 /// 公式台面板头：`6 组公式 + 4 组换算 · 49 条`。
@@ -169,14 +165,14 @@ pub(super) fn bench_meta_text() -> String {
     formula_groups_text(FORMULA_GROUPS.len()),
     unit_groups_text(UNIT_CONVERSION_GROUPS.len())
   );
-  tf("common.pair", &[&groups, &rows_text(total_rows())])
+  pair(&groups, &rows_text(total_rows()))
 }
 
 /// 公式章头计数：`10 条 · 6 可算`。
 pub(super) fn chapter_meta_text(rows: usize, tools: usize) -> String {
   let rows = rows_text(rows);
   let tools = tool_count_text(tools);
-  tf("common.pair", &[&rows, &tools])
+  pair(&rows, &tools)
 }
 
 /// 换算章头计数：`14 项 · 4 组 · 全可算`。

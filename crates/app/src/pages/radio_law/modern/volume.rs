@@ -2,6 +2,7 @@
 //! 题目关联索引 → 章与条文。
 
 use ham_web_core::radio_law::{Law, chapter_summaries, law_summary};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::chapter::LawChapter;
@@ -19,7 +20,7 @@ pub(super) fn LawVolume(
   offset: usize,
   cap: RwSignal<usize>,
 ) -> impl IntoView {
-  let no = format!("{:02}", index + 1);
+  let no = format_ordinal(index);
   let summary = law_summary(law.key);
   let chapters = chapter_summaries(law.key);
   let mut next = offset;

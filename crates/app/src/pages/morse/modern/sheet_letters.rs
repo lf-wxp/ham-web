@@ -3,6 +3,7 @@
 
 use ham_web_core::morse::LETTERS;
 use ham_web_core::phonetic::word_of;
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{MorseTape, SHEET_ID, use_studio};
@@ -65,7 +66,7 @@ pub(super) fn MorseSheetLetters() -> impl IntoView {
                             on:click=move |_| studio.play_entry(ch, code)
                           >
                             <span class="md-morse-letter-no md-mono" aria-hidden="true">
-                              {format!("{:02}", index + 1)}
+                              {format_ordinal(index)}
                             </span>
                             <span class="md-morse-letter-ch" aria-hidden="true">{ch}</span>
                             <MorseTape

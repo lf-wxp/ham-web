@@ -7,7 +7,7 @@ use wasm_bindgen::prelude::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::util::{document, js_error_message};
 
 const W: f64 = 600.0;
@@ -495,7 +495,7 @@ impl ReportData {
 /// 拼接符走 `common.pair`，语序与间隔号由译文决定。
 fn range_line(d: &ReportData, scope: Option<&str>) -> String {
   match scope {
-    Some(name) => tf("common.pair", &[&t(d.range), name]),
+    Some(name) => pair(&t(d.range), name),
     None => t(d.range),
   }
 }

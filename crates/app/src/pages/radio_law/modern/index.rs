@@ -6,6 +6,7 @@
 use ham_web_core::radio_law::{
   anchor_example, article_id, chapter_parts, chapter_summaries, law_summary, laws,
 };
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{articles_text, index_jump_aria, index_meta_text, pair, q_tag_text, range_text};
@@ -36,7 +37,7 @@ pub(super) fn LawIndex(on_jump: Callback<String>) -> impl IntoView {
             .iter()
             .enumerate()
             .map(|(vol_index, law)| {
-              let vol_no = format!("{:02}", vol_index + 1);
+              let vol_no = format_ordinal(vol_index);
               let summary = law_summary(law.key);
               let chapters = chapter_summaries(law.key);
               view! {
@@ -85,7 +86,7 @@ pub(super) fn LawIndex(on_jump: Callback<String>) -> impl IntoView {
                             }
                           >
                             <span class="md-rl-ch-no md-mono" aria-hidden="true">
-                              {format!("{:02}", chapter_index + 1)}
+                              {format_ordinal(chapter_index)}
                             </span>
                             <span class="md-rl-ch-name">{short_name}</span>
                             <span class="md-rl-ch-range md-mono" aria-hidden="true">

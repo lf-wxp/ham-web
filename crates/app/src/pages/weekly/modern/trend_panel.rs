@@ -7,7 +7,7 @@ use ham_web_core::weekly_report::WeeklyReport;
 use leptos::prelude::*;
 
 use crate::components::common::EmptyState;
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::kit_modern::{
   MIcon, ModernPanel, ModernTrendBars, ModernTrendLegend, TrendBar, TrendLegendItem,
   TrendLegendKind,
@@ -41,10 +41,7 @@ pub(super) fn WeeklyTrend(report: WeeklyReport) -> impl IntoView {
         let total_text = tp("common.questions-total", total, &[&total.to_string()]);
         let new_text = tf("learning.weekly-day-new", &[&new.to_string()]);
         let review_text = tp("learning.weekly-day-review", review, &[&review.to_string()]);
-        tf(
-          "common.pair",
-          &[&date, &format!("{total_text} ({new_text} / {review_text})")],
-        )
+        pair(&date, &format!("{total_text} ({new_text} / {review_text})"))
       }));
       TrendBar::new(day.day_label().to_owned(), total, new, tip)
     })

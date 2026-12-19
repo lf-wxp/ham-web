@@ -29,7 +29,7 @@ use ham_web_core::license_classes::{
 };
 use ham_web_core::reference::LICENSE_CLASSES;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 
 pub(crate) use page::ModernLicenseClassesPage;
 
@@ -67,10 +67,6 @@ pub(super) const BAND_GROUPS: [BandGroupDef; 2] = [
     end: 6,
   },
 ];
-
-fn pair(left: &str, right: &str) -> String {
-  tf("common.pair", &[left, right])
-}
 
 /// 「N 类别」复数文案。
 ///

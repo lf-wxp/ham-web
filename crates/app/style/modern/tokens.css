@@ -270,6 +270,11 @@ html[data-ui-style="modern"] {
   --md-pad-block: var(--md-space-4);
   --md-pad-inline: var(--md-space-2-5);
 
+  /* 网格页头（`09-page-head.css` 末尾的共享底座）左列标题组与右列操作区之间的列距，
+     六个网格页共用这一个值。设计板之间存在差异（莫尔斯 / CW / 多国对照 / 操作证 20px，
+     法规原文库 / 模拟模式 24px）；产品按多数取 20px，页面不再各自覆盖，见 docs/ui/modern.md §3。 */
+  --md-page-head-gap: var(--md-space-5);
+
   /* ---- 着色三档 ----
      `color-mix(… transparent)` 的百分比只允许这三档，避免 12/14/18/22/26%
      在同一屏并存却看不出差别。weak=悬停底色，soft=选中/斑马底，strong=描边。 */

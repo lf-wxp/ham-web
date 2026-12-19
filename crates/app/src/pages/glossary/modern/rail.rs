@@ -4,9 +4,10 @@
 
 use std::collections::HashMap;
 
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
-use super::{category_label, category_number, is_ring_category, listed_categories};
+use super::{category_label, is_ring_category, listed_categories};
 use crate::components::common::StickyPanel;
 use crate::i18n::t;
 use crate::kit_modern::{ModernPanel, PanelTitleTag};
@@ -26,7 +27,7 @@ pub(super) fn GlossaryRail(
 ) -> impl IntoView {
   let mut rows: Vec<(&'static str, String, bool)> = vec![(ALL, "00".to_owned(), true)];
   for (index, category) in listed_categories().into_iter().enumerate() {
-    rows.push((category.key, category_number(index), false));
+    rows.push((category.key, format_ordinal(index), false));
   }
 
   view! {

@@ -1,6 +1,7 @@
 //! 备考要点面板：5 条编号 + 短标签 + 原文（逐字照录 `CLASS_TIPS`）+ 脚注。
 
 use ham_web_core::license_classes::CLASS_TIPS;
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{notes_meta_text, tip_label};
@@ -26,7 +27,7 @@ pub(super) fn ExamNotes() -> impl IntoView {
           .iter()
           .enumerate()
           .map(|(index, &tip)| {
-            let no = format!("{:02}", index + 1);
+            let no = format_ordinal(index);
             let data_tip = (index + 1).to_string();
             view! {
               <div class="md-lc-note" role="listitem" data-tip=data_tip>

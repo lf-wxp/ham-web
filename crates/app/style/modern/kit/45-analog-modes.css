@@ -1,0 +1,800 @@
+/* ============================================================
+   模拟模式 /analog-modes（现代风 · MODE BENCH）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_analog_modes.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/analog-modes」段，
+   以及 `docs/design/modern/s9-analog-modes-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   静态标签、5 行带宽谱）→ 模式机架（共用 100Hz–30kHz 对数带宽尺的 5 条模式 ×
+   7 字段）→ 边带惯例（10MHz 分界双泳道 + 特殊波段整行 + 适用范围）→
+   模拟 vs 数字波形卡。模式行悬停在 `interaction.css` 的 `index` 签名分支；
+   本文件只负责布局、字体与静态状态。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面骨架：页头 → 模式机架 → 边带惯例 → 对比，14px 节奏 ---------- */
+  .md-am-page {
+    --md-am-no: 44px;
+    --md-am-readout: 190px;
+    --md-am-gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .md-am-page > .md-page-head {
+    padding-bottom: 0;
+  }
+
+  .md-am-page .md-page-head .md-lede {
+    max-width: 70ch;
+  }
+
+  /* 右侧带宽谱比左侧四行更高，跨满四行才不把副标题推远。 */
+  .md-am-page .md-page-head-actions {
+    grid-row: 1 / span 4;
+  }
+
+  /* 后缀与计数都是标题行的直接 flex 项（计数 `flex-basis: 100%` 独占下一行）。 */
+  .md-am-page .md-page-head-badge {
+    display: contents;
+  }
+
+  .md-am-page .md-panel-head-title {
+    line-height: 1.55;
+  }
+
+  .md-am-page .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+    font-size: var(--md-text-xs);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 三个仪器面板都让内容贴住圆角内沿（轴底色 / 行悬停洗底 / 卡片边角）。 */
+  .md-am-rack,
+  .md-am-side,
+  .md-am-compare {
+    overflow: hidden;
+  }
+
+  .md-am-title-en {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    /* 纯拉丁后缀：三语都保持设计板的 11px。 */
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-am-count {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-am-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 92ch;
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-am-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 268px;
+  }
+
+  .md-am-head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* ---------- 页头带宽谱：只画条与读数，不复制机架正文 ---------- */
+  .md-am-spectrum {
+    width: 100%;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-am-spectrum-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    /* 3xs 在中文下由 token 抬到 12px，英 / 西语保持设计板的 10px。 */
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-am-spec-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 104px;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  .md-am-spec-abbr {
+    color: var(--md-fg);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-am-spec-value {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ---------- 带宽轨道：范围画横条，典型值画 7px 刻度；刻度与条共用 left% ---------- */
+  .md-am-track {
+    position: relative;
+    display: block;
+    height: 10px;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-am-track[data-mini="true"] {
+    height: 8px;
+    background-color: var(--md-surface);
+  }
+
+  .md-am-grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--md-border);
+    opacity: .8;
+  }
+
+  .md-am-grid[data-major="1"] {
+    background-color: var(--md-border-strong);
+  }
+
+  .md-am-track[data-mini="true"] .md-am-grid {
+    opacity: .55;
+  }
+
+  .md-am-bar {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-accent);
+  }
+
+  .md-am-bar[data-kind="span"] {
+    min-width: 3px;
+  }
+
+  .md-am-bar[data-kind="point"] {
+    width: 7px;
+    transform: translateX(-50%);
+  }
+
+  /* ---------- 带宽轴：与机架同一组列宽，轨道左右留出序号沟槽与读数列 ---------- */
+  .md-am-axis {
+    padding: 8px 16px 10px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-am-axis-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .md-am-axis-title {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-am-axis-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-am-axis-track {
+    position: relative;
+    height: 22px;
+    margin: 8px 0 0 calc(var(--md-am-no) + var(--md-am-gap));
+    border-top: 1px solid var(--md-border-strong);
+  }
+
+  .md-am-axis-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 5px;
+    background-color: var(--md-border);
+    font-style: normal;
+  }
+
+  .md-am-axis-tick[data-major="1"] {
+    height: 8px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-am-axis-tick span {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    /* 轴刻度只有数字与单位缩写，保持设计板的 10px 仪器微标签。 */
+    font-size: 10px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .md-am-axis-tick:first-child span {
+    transform: none;
+  }
+
+  .md-am-axis-tick:last-child span {
+    transform: translateX(-100%);
+  }
+
+  /* ---------- 模式机架：一行一条模式，三带同属一行 ---------- */
+  .md-am-modes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-am-mode {
+    display: grid;
+    grid-template-columns: var(--md-am-no) minmax(0, 1fr) var(--md-am-readout);
+    grid-template-areas:
+      "no id readout"
+      "no bar bar"
+      "no text text";
+    column-gap: var(--md-am-gap);
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-am-mode:first-child {
+    border-top: 0;
+  }
+
+  .md-am-mode-no {
+    grid-area: no;
+    padding-top: 3px;
+    /* 设计板 --line-strong 在浅色下对卡面仅 1.6:1；序号是可见文字，改用次要文字色保证 AA。 */
+    color: var(--md-fg-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .md-am-mode-id {
+    grid-area: id;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    min-width: 0;
+  }
+
+  .md-am-mode-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-am-mode-abbr {
+    color: var(--md-accent-ink);
+    font-size: 11.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-am-emission-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-am-emission {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg);
+    /* ITU 发射类别是纯拉丁代码，保持设计板 10px 徽标。 */
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-am-mode-readout {
+    grid-area: readout;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    justify-self: end;
+  }
+
+  .md-am-bw-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-am-bw-value {
+    color: var(--md-fg);
+    font-size: 15px;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+
+  .md-am-bw {
+    grid-area: bar;
+    margin-top: 9px;
+  }
+
+  .md-am-mode-text {
+    grid-area: text;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 6px 20px;
+    margin-top: 10px;
+  }
+
+  .md-am-field {
+    min-width: 0;
+  }
+
+  .md-am-field--desc {
+    grid-column: 1 / -1;
+  }
+
+  .md-am-field-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-am-field-value {
+    margin: 3px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+  }
+
+  .md-am-field--desc .md-am-field-value {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .md-am-panel-foot {
+    margin: 0;
+    padding: 0 16px 12px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 边带惯例：10MHz 两侧各一条泳道，特殊波段整行，适用范围单列 ---------- */
+  .md-am-side-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+    grid-template-areas:
+      "lsb hinge usb"
+      "special special special";
+    gap: 12px;
+    padding: 14px 16px 0;
+  }
+
+  .md-am-lane {
+    min-width: 0;
+    padding: 11px 12px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-am-lane[data-lane="lsb"] {
+    grid-area: lsb;
+  }
+
+  .md-am-lane[data-lane="usb"] {
+    grid-area: usb;
+  }
+
+  .md-am-lane[data-lane="special"] {
+    grid-area: special;
+    border-left: 2px solid var(--md-accent);
+  }
+
+  .md-am-lane-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-am-lane-side {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 7px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    letter-spacing: .05em;
+  }
+
+  .md-am-lane-freq {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-am-lane-bands {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .md-am-lane-bands i {
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-style: normal;
+    line-height: 17px;
+  }
+
+  .md-am-lane-flag {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--md-accent);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .md-am-lane-text {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+  }
+
+  .md-am-hinge {
+    grid-area: hinge;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+  }
+
+  .md-am-hinge-label {
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-am-hinge-line {
+    flex: 1 1 auto;
+    width: 1px;
+    background-image: linear-gradient(180deg, var(--md-border-strong) 50%, transparent 0);
+    background-size: 1px 6px;
+  }
+
+  .md-am-hinge-cap {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-am-side-note {
+    display: grid;
+    grid-template-columns: minmax(22px, auto) minmax(0, 1fr);
+    gap: 10px;
+    margin: 12px 16px 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 中文「注」是 22×22；英 / 西语 Note / Nota 允许随文案加宽，避免被裁掉。 */
+  .md-am-note-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    border: 1px solid var(--md-accent);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: min(var(--md-text-xs), var(--md-text-2xs));
+  }
+
+  .md-am-note-main {
+    min-width: 0;
+  }
+
+  .md-am-note-label {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-am-note-text {
+    margin: 4px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 模拟 vs 数字：两张卡各配一条波形示意，正文逐字照录 ---------- */
+  .md-am-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-am-compare-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-am-compare-glyph {
+    width: 100%;
+    height: 44px;
+    color: var(--md-accent);
+  }
+
+  .md-am-compare-card[data-kind="digital"] .md-am-compare-glyph {
+    color: var(--md-blue);
+  }
+
+  .md-am-compare-main {
+    min-width: 0;
+  }
+
+  .md-am-compare-title {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-am-compare-text {
+    margin: 6px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+  }
+
+  /* ---------- 平板：带宽谱收起（机架自带轴）；读数收窄；正文纵排；边带两列仍在 ---------- */
+  @media (width < 1024px) {
+    .md-am-page {
+      --md-am-no: 38px;
+      --md-am-readout: 150px;
+    }
+
+    .md-am-page .md-page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-am-page .md-page-head-actions {
+      grid-column: 1;
+      grid-row: 5;
+      align-self: auto;
+      justify-self: start;
+      margin-top: var(--md-space-2-5);
+    }
+
+    .md-am-head-side {
+      flex: 0 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .md-am-spectrum {
+      display: none;
+    }
+
+    .md-am-mode-text {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-am-field--desc {
+      grid-column: auto;
+    }
+
+    .md-am-side-grid {
+      grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    }
+
+    .md-am-compare-card {
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+  /* ---------- 窄屏：机架单列、边带纵排、分界转横向；对比纵排 ---------- */
+  @media (width < 720px) {
+    .md-am-page {
+      --md-am-no: 26px;
+      --md-am-gap: 10px;
+    }
+
+    .md-am-page .md-page-head-actions {
+      margin-top: var(--md-space-2);
+    }
+
+    .md-am-page .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-am-count {
+      /* 中文下 2xs 比 xs 更大，窄屏只收紧西文读数。 */
+      font-size: min(var(--md-text-xs), var(--md-text-2xs));
+    }
+
+    .md-am-mode {
+      grid-template-columns: var(--md-am-no) minmax(0, 1fr);
+      grid-template-areas:
+        "no id"
+        "no readout"
+        "bar bar"
+        "text text";
+      padding: 12px 13px 13px;
+    }
+
+    .md-am-mode-readout {
+      align-items: flex-start;
+      justify-self: start;
+      margin-top: 5px;
+    }
+
+    .md-am-bw {
+      margin-top: 9px;
+    }
+
+    .md-am-axis {
+      padding: 8px 13px 10px;
+    }
+
+    .md-am-axis-track {
+      margin-right: 0;
+      margin-left: 0;
+    }
+
+    .md-am-axis-tick span {
+      font-size: 9.5px;
+    }
+
+    .md-am-page .md-panel-head {
+      row-gap: 2px;
+    }
+
+    /* 标题与口径都不能吃掉行尾余量；手机恢复口径可见的共享规则也带自动外边距。 */
+    .md-am-page .md-panel-head-title {
+      margin-right: 0;
+    }
+
+    .md-am-page .md-panel-head .md-panel-head-meta {
+      margin-left: 0;
+    }
+
+    .md-am-side-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "lsb"
+        "hinge"
+        "usb"
+        "special";
+      gap: 10px;
+      padding: 12px 13px 0;
+    }
+
+    .md-am-hinge {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+    }
+
+    .md-am-hinge-line {
+      width: auto;
+      height: 1px;
+      background-image: linear-gradient(90deg, var(--md-border-strong) 50%, transparent 0);
+      background-size: 6px 1px;
+    }
+
+    .md-am-hinge-cap {
+      order: 3;
+    }
+
+    .md-am-lane-bands {
+      margin-left: 0;
+    }
+
+    .md-am-lane-flag {
+      margin-left: 0;
+    }
+
+    .md-am-side-note {
+      margin: 12px 13px 14px;
+    }
+
+    .md-am-compare-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-am-compare-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .md-am-compare-glyph {
+      height: 36px;
+    }
+
+    .md-am-panel-foot {
+      padding: 0 13px 12px;
+    }
+  }
+}

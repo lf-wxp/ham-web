@@ -11,6 +11,8 @@ mod chapter;
 mod page;
 mod toc;
 
+use ham_web_core::text::format_ordinal as chapter_no;
+
 use crate::i18n::tp;
 
 use super::points_text;
@@ -20,11 +22,6 @@ pub(super) use page::ModernCheatSheet;
 /// 目录与章节共用的锚点 ID：两处都从这里取，改编号规则不会静默断链。
 pub(super) fn chapter_id(index: usize) -> String {
   format!("ch-{:02}", index + 1)
-}
-
-/// 目录与章头共用的两位章号。
-pub(super) fn chapter_no(index: usize) -> String {
-  format!("{:02}", index + 1)
 }
 
 /// 「N 章」的复数文案。

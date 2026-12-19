@@ -15,9 +15,10 @@ mod register;
 
 use ham_web_core::prefixes::PREFIX_GROUPS;
 use ham_web_core::reference::CALL_AREAS;
+use ham_web_core::text::format_ordinal as region_no;
 
 use crate::data::kt_tracked;
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::util::{self, document};
 
 pub(super) use page::ModernPrefixes;
@@ -49,11 +50,6 @@ pub(super) fn region_id(index: usize) -> String {
 /// 大洲标题 id（`aria-labelledby`）。
 pub(super) fn region_title_id(index: usize) -> String {
   format!("{}-title", region_id(index))
-}
-
-/// 大洲组号（两位）。
-pub(super) fn region_no(index: usize) -> String {
-  format!("{:02}", index + 1)
 }
 
 /// 前缀条目总数（6 组 83 条）。
@@ -90,19 +86,16 @@ pub(super) fn summary_text() -> String {
   let continents = continents_text(PREFIX_GROUPS.len());
   let prefixes = prefixes_text(total_prefixes());
   let zones = zones_text(CALL_AREAS.len());
-  let head = tf("common.pair", &[&continents, &prefixes]);
-  tf("common.pair", &[&head, &zones])
+  let head = pair(&continents, &prefixes);
+  pair(&head, &zones)
 }
 
 /// 登记册面板头：`6 大洲 · 83 条 · ITU 分配`。
 pub(super) fn register_meta_text() -> String {
   let continents = continents_text(PREFIX_GROUPS.len());
   let items = items_text(total_prefixes());
-  let counts = tf("common.pair", &[&continents, &items]);
-  tf(
-    "common.pair",
-    &[&counts, &t("exam.prefixes-itu-allocation")],
-  )
+  let counts = pair(&continents, &items);
+  pair(&counts, &t("exam.prefixes-itu-allocation"))
 }
 
 /// 册尾：`登记册完 · 6 大洲 · 83 条`。
@@ -118,12 +111,9 @@ pub(super) fn register_end_text() -> String {
 
 /// 测验面板头：`10 个分区号 · 随机抽题`。
 pub(super) fn drill_meta_text() -> String {
-  tf(
-    "common.pair",
-    &[
-      &zones_text(CALL_AREAS.len()),
-      &t("exam.prefixes-random-quiz"),
-    ],
+  pair(
+    &zones_text(CALL_AREAS.len()),
+    &t("exam.prefixes-random-quiz"),
   )
 }
 

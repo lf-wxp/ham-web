@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::super::tool_groups::TOOL_GROUPS;
 use super::super::tools_page::TOOL_NAV;
 use super::plate::ToolsPlate;
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::kit_modern::ModernPageHead;
 use crate::ui::TextValue;
 
@@ -31,12 +31,9 @@ pub(super) fn ToolsHead() -> impl IntoView {
           <span class="md-tools-title-en">{move || t("tools.deck-title-en")}</span>
           <span class="md-tools-head-count">
             {move || {
-              tf(
-                "common.pair",
-                &[
-                  &tp("tools.deck-n-stations", total, &[&total_s]),
-                  &tp("common.group-count", groups, &[&groups_s]),
-                ],
+              pair(
+                &tp("tools.deck-n-stations", total, &[&total_s]),
+                &tp("common.group-count", groups, &[&groups_s]),
               )
             }}
           </span>

@@ -86,6 +86,141 @@ pub const ANALOG_VS_DIGITAL: &[(&str, &str)] = &[
   ),
 ];
 
+/// 带宽共用对数轴的最小频率（Hz）。
+pub const BANDWIDTH_MIN_HZ: u32 = 100;
+
+/// 带宽共用对数轴的最大频率（Hz）。
+pub const BANDWIDTH_MAX_HZ: u32 = 30_000;
+
+/// 带宽轴上的一个刻度。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BandwidthTick {
+  pub hz: u32,
+  pub label: &'static str,
+  pub major: bool,
+}
+
+/// 带宽轴刻度（100Hz–30kHz 对数轴）；标签只放数字与单位缩写。
+pub const BANDWIDTH_TICKS: &[BandwidthTick] = &[
+  BandwidthTick {
+    hz: 100,
+    label: "100Hz",
+    major: true,
+  },
+  BandwidthTick {
+    hz: 300,
+    label: "300",
+    major: false,
+  },
+  BandwidthTick {
+    hz: 1_000,
+    label: "1k",
+    major: true,
+  },
+  BandwidthTick {
+    hz: 3_000,
+    label: "3k",
+    major: false,
+  },
+  BandwidthTick {
+    hz: 10_000,
+    label: "10k",
+    major: true,
+  },
+  BandwidthTick {
+    hz: 30_000,
+    label: "30k",
+    major: true,
+  },
+];
+
+/// 一条带宽在共用对数轴上的画法：范围画横条，典型值画刻度（可有多个）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BandwidthMark {
+  /// 带宽范围（含两端，单位 Hz）。
+  Span { from: u32, to: u32 },
+  /// 典型带宽值（单位 Hz）。
+  Point(u32),
+}
+
+/// 把 `bandwidth` 原文解析成轴上的标记。
+///
+/// 只为呈现派生：范围（`100–300 Hz`）画成横条，典型值（`约 2.7 kHz`）画成刻度，
+/// 双档（`12.5 / 25 kHz`）画成两个刻度。整条共用末尾的 Hz 或 kHz 单位；
+/// 任一部分无效、越界或范围不递增时只显示原文，不把残缺的范围误画成单点。
+pub fn bandwidth_marks(bandwidth: &str) -> Vec<BandwidthMark> {
+  let input = bandwidth.trim();
+  let values = input.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+  let unit = &input[values.len()..];
+  let scale = if unit.eq_ignore_ascii_case("kHz") {
+    1_000.0
+  } else if unit.eq_ignore_ascii_case("Hz") {
+    1.0
+  } else {
+    return Vec::new();
+  };
+  let parse_hz = |part: &str| {
+    let number = part.trim();
+    if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+      || number.starts_with('.')
+      || number.ends_with('.')
+    {
+      return None;
+    }
+    let hz = number.parse::<f64>().ok()? * scale;
+    // 先判界再取整，不能让 99.9 Hz 变成轴上的合法读数。
+    (f64::from(BANDWIDTH_MIN_HZ)..=f64::from(BANDWIDTH_MAX_HZ))
+      .contains(&hz)
+      .then(|| hz.round() as u32)
+  };
+  let values = values.strip_prefix('约').unwrap_or(values);
+  if let Some((left, right)) = values.split_once(['–', '—', '-']) {
+    return match (parse_hz(left), parse_hz(right)) {
+      (Some(from), Some(to)) if from < to => vec![BandwidthMark::Span { from, to }],
+      _ => Vec::new(),
+    };
+  }
+  values
+    .split('/')
+    .map(|part| parse_hz(part).map(BandwidthMark::Point))
+    .collect::<Option<Vec<_>>>()
+    .unwrap_or_default()
+}
+
+/// 频率在 100Hz–30kHz 对数轴上的百分比位置（0–100）；轴外频率取最近的端点。
+pub fn bandwidth_pos(hz: u32) -> f64 {
+  let hz = hz.clamp(BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ);
+  let min = f64::from(BANDWIDTH_MIN_HZ).log10();
+  let max = f64::from(BANDWIDTH_MAX_HZ).log10();
+  (f64::from(hz).log10() - min) / (max - min) * 100.0
+}
+
+/// 从边带惯例条文的括注中提取波段名（`80m` / `40m` 这类词元）。
+///
+/// 只认第一个全角括号 `（…）` 里、以数字开头的波段词；条文仍整句显示，
+/// 页面用这些词元做扫读 chip。没有括注或没有波段时返回空表。
+pub fn sideband_bands(rule: &str) -> Vec<&str> {
+  let Some(open) = rule.find('（') else {
+    return Vec::new();
+  };
+  let body_start = open + '（'.len_utf8();
+  let Some(close) = rule[body_start..].find('）') else {
+    return Vec::new();
+  };
+  rule[body_start..body_start + close]
+    .split('、')
+    .filter_map(|part| {
+      let token = part
+        .trim_start()
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '.')
+        .next()
+        .unwrap_or("");
+      let starts_digit = token.chars().next().is_some_and(|c| c.is_ascii_digit());
+      (starts_digit && token.ends_with('m') && token.len() > 1).then_some(token)
+    })
+    .collect()
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -102,5 +237,101 @@ mod tests {
     }
     assert!(!SIDEBAND_RULES.is_empty());
     assert!(!ANALOG_VS_DIGITAL.is_empty());
+  }
+
+  #[test]
+  fn bandwidth_marks_match_the_source_strings() {
+    let marks: Vec<_> = ANALOG_MODES
+      .iter()
+      .map(|m| bandwidth_marks(m.bandwidth))
+      .collect();
+    assert_eq!(
+      marks,
+      vec![
+        vec![BandwidthMark::Span { from: 100, to: 300 }],
+        vec![BandwidthMark::Point(2_700)],
+        vec![BandwidthMark::Point(6_000)],
+        vec![BandwidthMark::Point(12_500), BandwidthMark::Point(25_000)],
+        vec![BandwidthMark::Point(2_500)],
+      ]
+    );
+    assert!(bandwidth_marks("").is_empty());
+    assert!(bandwidth_marks("—").is_empty());
+  }
+
+  #[test]
+  fn bandwidth_marks_require_a_complete_in_axis_reading() {
+    for invalid in [
+      "100–? Hz",
+      "300–100 Hz",
+      "100–100 Hz",
+      "100–200–300 Hz",
+      "100–200 / 300 Hz",
+      "12.5 / kHz",
+      "12.5 / 2..5 kHz",
+      "12.5 / 31 kHz",
+      "100 Hz / 2 kHz",
+      "100",
+      "100 MHz",
+      "100 Hz 备注",
+      "约 -2.7 kHz",
+      "0 Hz",
+      "99.9 Hz",
+      "30.0001 kHz",
+      "NaN Hz",
+      "inf Hz",
+    ] {
+      assert!(bandwidth_marks(invalid).is_empty(), "{invalid}");
+    }
+  }
+
+  #[test]
+  fn bandwidth_marks_accept_shared_units_and_range_separators() {
+    for input in ["100 - 300 Hz", "100—300Hz", "0.1–0.3 KHZ"] {
+      assert_eq!(
+        bandwidth_marks(input),
+        [BandwidthMark::Span { from: 100, to: 300 }]
+      );
+    }
+    assert_eq!(bandwidth_marks("约2.7kHz"), [BandwidthMark::Point(2_700)]);
+    assert_eq!(bandwidth_marks("30 kHz"), [BandwidthMark::Point(30_000)]);
+  }
+
+  #[test]
+  fn bandwidth_axis_stops_at_both_ends() {
+    assert_eq!(bandwidth_pos(0), 0.0);
+    assert_eq!(bandwidth_pos(99), 0.0);
+    assert_eq!(bandwidth_pos(u32::MAX), 100.0);
+  }
+
+  #[test]
+  fn bandwidth_axis_positions_match_the_design_board() {
+    assert!((bandwidth_pos(100) - 0.0).abs() < 0.01);
+    assert!((bandwidth_pos(300) - 19.26).abs() < 0.05);
+    assert!((bandwidth_pos(1_000) - 40.37).abs() < 0.05);
+    assert!((bandwidth_pos(2_700) - 57.78).abs() < 0.05);
+    assert!((bandwidth_pos(3_000) - 59.63).abs() < 0.05);
+    assert!((bandwidth_pos(6_000) - 71.78).abs() < 0.05);
+    assert!((bandwidth_pos(10_000) - 80.74).abs() < 0.05);
+    assert!((bandwidth_pos(12_500) - 84.65).abs() < 0.05);
+    assert!((bandwidth_pos(25_000) - 96.80).abs() < 0.05);
+    assert!((bandwidth_pos(30_000) - 100.0).abs() < 0.01);
+    assert_eq!(BANDWIDTH_TICKS.len(), 6);
+    assert_eq!(BANDWIDTH_TICKS[0].label, "100Hz");
+    assert_eq!(BANDWIDTH_TICKS[5].label, "30k");
+    assert!(
+      BANDWIDTH_TICKS
+        .iter()
+        .all(|t| (100..=30_000).contains(&t.hz))
+    );
+  }
+
+  #[test]
+  fn sideband_bands_come_from_the_parenthesised_examples() {
+    assert_eq!(sideband_bands(SIDEBAND_RULES[0]), vec!["80m", "40m"]);
+    assert_eq!(sideband_bands(SIDEBAND_RULES[1]), vec!["20m", "15m", "10m"]);
+    assert!(sideband_bands(SIDEBAND_RULES[2]).is_empty());
+    assert!(sideband_bands(SIDEBAND_RULES[3]).is_empty());
+    assert!(sideband_bands("no parentheses").is_empty());
   }
 }

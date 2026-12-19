@@ -16,6 +16,7 @@ mod result;
 mod session;
 
 use ham_web_core::confusables::{CONFUSABLES, QuizSegment, QuizTally};
+use ham_web_core::text::format_ordinal as group_no;
 use wasm_bindgen::JsCast;
 
 use crate::i18n::tp;
@@ -23,11 +24,6 @@ use crate::kit_modern::RailState;
 use crate::util::{document, window};
 
 pub(super) use page::ModernConfusables;
-
-/// 组号：两位数字（`01`…）。
-pub(super) fn group_no(index: usize) -> String {
-  format!("{:02}", index + 1)
-}
 
 /// 锚点 id：索引、组头与回看共用同一份，避免断链。
 pub(super) fn group_id(index: usize) -> String {

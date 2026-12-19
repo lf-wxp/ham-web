@@ -26,7 +26,7 @@ mod tone;
 
 use ham_web_core::rst::{READABILITY, RST_EXAMPLES, SIGNAL_STRENGTH, TONE, volume_percent};
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 use crate::kit_modern::JudgeTone;
 use crate::util::{self, document};
 
@@ -113,46 +113,40 @@ pub(super) fn summary_text() -> String {
   let tone = format!("T {}", level_count_text(TONE.len()));
   let examples = examples_text(RST_EXAMPLES.len());
   let drills = drills_text(DRILL_COUNT);
-  let a = tf("common.pair", &[&r, &s]);
-  let b = tf("common.pair", &[&a, &tone]);
-  let c = tf("common.pair", &[&b, &examples]);
-  tf("common.pair", &[&c, &drills])
+  let a = pair(&r, &s);
+  let b = pair(&a, &tone);
+  let c = pair(&b, &examples);
+  pair(&c, &drills)
 }
 
 /// 报告结构面板头：`示例 599 · 3 条常用报告`。
 pub(super) fn anatomy_meta_text() -> String {
   let sample = t("knowledge.rst-sample-599");
-  tf(
-    "common.pair",
-    &[&sample, &examples_text(RST_EXAMPLES.len())],
-  )
+  pair(&sample, &examples_text(RST_EXAMPLES.len()))
 }
 
 /// R 面板头：`5 级 · 1–5`。
 pub(super) fn readability_meta_text() -> String {
   let levels = level_count_text(READABILITY.len());
-  tf("common.pair", &[&levels, &range_text(READABILITY.len())])
+  pair(&levels, &range_text(READABILITY.len()))
 }
 
 /// S 面板头：`9 级 · 可试听`。
 pub(super) fn strength_meta_text() -> String {
   let levels = level_count_text(SIGNAL_STRENGTH.len());
-  tf("common.pair", &[&levels, &t("knowledge.rst-playable")])
+  pair(&levels, &t("knowledge.rst-playable"))
 }
 
 /// T 面板头：`9 级 · 仅 CW`。
 pub(super) fn tone_meta_text() -> String {
   let levels = level_count_text(TONE.len());
-  tf("common.pair", &[&levels, &t("knowledge.rst-cw-only")])
+  pair(&levels, &t("knowledge.rst-cw-only"))
 }
 
 /// 判读练习面板头：`2 项 · 随机抽题 · 成绩只在内存`。
 pub(super) fn drills_meta_text() -> String {
-  let base = tf(
-    "common.pair",
-    &[&items_text(DRILL_COUNT), &t("exam.prefixes-random-quiz")],
-  );
-  tf("common.pair", &[&base, &t("knowledge.rst-memory-only")])
+  let base = pair(&items_text(DRILL_COUNT), &t("exam.prefixes-random-quiz"));
+  pair(&base, &t("knowledge.rst-memory-only"))
 }
 
 /// 听辨面板头：`9 档 · 听音判读`。

@@ -1,5 +1,6 @@
 //! 知识库「步骤 / 流程」列表区块。
 
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::section_shell::{SectionShell, section_text};
@@ -23,7 +24,7 @@ pub fn StepsSection(
           .map(|(i, (step, desc))| {
             view! {
               <li class="md-step">
-                <span class="md-step-no" aria-hidden="true">{format!("{:02}", i + 1)}</span>
+                <span class="md-step-no" aria-hidden="true">{format_ordinal(i)}</span>
                 <div class="flex flex-col gap-0.5">
                   <span class="md-step-name">{move || section_text(step, false)}</span>
                   <span class="md-muted md-sm">{move || section_text(desc, false)}</span>

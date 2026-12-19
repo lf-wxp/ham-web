@@ -25,17 +25,12 @@ use ham_web_core::radio_law::{Law, law_summary, laws, library_summary};
 use leptos::prelude::GetUntracked;
 use wasm_bindgen::JsCast;
 
-use crate::i18n::{Locale, t, tf, tp};
+use crate::i18n::{Locale, pair, t, tf, tp};
 
 pub(crate) use page::ModernRadioLawPage;
 
 /// 页内跳转高亮标记的持续时间（与设计板一致：2s 后清除，不假装当前条）。
 pub(super) const HIGHLIGHT_MS: u64 = 2000;
-
-/// 中点连接（`A · B`）。
-pub(super) fn pair(left: &str, right: &str) -> String {
-  tf("common.pair", &[left, right])
-}
 
 /// 「N 部」复数文案。
 pub(super) fn laws_text(count: usize) -> String {

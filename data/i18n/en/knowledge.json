@@ -887,5 +887,47 @@
   "knowledge.rl-q-tag": "Q {}",
   "knowledge.rl-cites-title": "Questions citing this article",
   "knowledge.rl-cites-note": "Stems copied from the question bank · source order",
-  "knowledge.rl-cite-topic": "Topic {}"
+  "knowledge.rl-cite-topic": "Topic {}",
+  "knowledge.am-kicker": "MODES / ANALOG",
+  "knowledge.am-title-en": "ANALOG MODES",
+  "knowledge.am-mode-count": {
+    "one": "{} mode",
+    "other": "{} modes"
+  },
+  "knowledge.am-rule-count": {
+    "one": "{} convention",
+    "other": "{} conventions"
+  },
+  "knowledge.am-compare-count": {
+    "one": "{} comparison",
+    "other": "{} comparisons"
+  },
+  "knowledge.am-scope": "Quick reference for traditional analogue voice and telegraph modes only: name / emission type / typical bandwidth / description / features / typical use.",
+  "knowledge.am-spectrum-title": "BANDWIDTH SPECTRUM",
+  "knowledge.am-spectrum-note": "100Hz–30k · log scale",
+  "knowledge.am-rack-panel": "MODE RACK",
+  "knowledge.am-rack-fields": "7 fields · one log scale",
+  "knowledge.am-axis-title": "BANDWIDTH",
+  "knowledge.am-axis-note": "Log scale · 100Hz–30kHz",
+  "knowledge.am-bandwidth-label": "Typical bandwidth",
+  "knowledge.am-rack-foot": "Bandwidth bars are derived from the source bandwidth text: ranges are drawn as bars and typical values as ticks; the readout on the right transcribes the source verbatim and prevails in case of conflict.",
+  "knowledge.am-side-panel": "SIDEBAND",
+  "knowledge.am-side-meta": {
+    "one": "{} rule · split at 10MHz",
+    "other": "{} rules · split at 10MHz"
+  },
+  "knowledge.am-lane-lsb-freq": "Below 10MHz",
+  "knowledge.am-lane-usb-freq": "Above 10MHz",
+  "knowledge.am-lane-special": "Special bands",
+  "knowledge.am-lane-flag": "Uniformly used",
+  "knowledge.am-hinge-label": "10 MHz",
+  "knowledge.am-hinge-cap": "Split",
+  "knowledge.am-note-badge": "Note",
+  "knowledge.am-note-label": "Scope of sideband conventions",
+  "knowledge.am-compare-panel": "ANALOGUE vs DIGITAL",
+  "knowledge.am-compare-meta": {
+    "one": "{} pair · one-line comparison",
+    "other": "{} pairs · one-line comparison"
+  },
+  "knowledge.am-compare-foot": "The waveform glyphs are a presentation aid: continuous wave vs discrete encoding only distinguish the two families and do not represent specific modulation parameters."
 }

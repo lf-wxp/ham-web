@@ -275,6 +275,11 @@ pub fn tf(key: &str, args: &[&str]) -> String {
   substitute(t(key), args)
 }
 
+/// 用当前语言的 `common.pair` 连接两段读数，分隔符与顺序由词典决定。
+pub(crate) fn pair(left: &str, right: &str) -> String {
+  tf("common.pair", &[left, right])
+}
+
 /// 带数量的翻译：按 CLDR 复数类别选词形变体，再替换占位符。
 ///
 /// `count` **单独传、不占 `args`**：决定复数的量未必是第一个占位符

@@ -4,6 +4,7 @@
 //! 也不出箭头与悬停。
 
 use ham_web_core::formulas::{Formula, tex_of};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::action::FormulaAction;
@@ -11,7 +12,7 @@ use crate::data::kt_tracked;
 
 #[component]
 pub(super) fn FormulaRow(index: usize, formula: Formula) -> impl IntoView {
-  let no = format!("{:02}", index + 1);
+  let no = format_ordinal(index);
   let name = formula.name;
   let expr = formula.expr;
   let desc = formula.desc;

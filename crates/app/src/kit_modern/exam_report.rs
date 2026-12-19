@@ -7,6 +7,7 @@
 use ham_web_core::ExamScore;
 use ham_web_core::rig_panel::exam_s_units;
 use ham_web_core::text::format_ms;
+use ham_web_core::text::format_ordinal;
 use ham_web_core::weak_exam::{CategoryDelta, category_rates, weakest};
 use leptos::prelude::*;
 
@@ -170,7 +171,7 @@ pub fn ModernExamReport(
                     .map(|(i, (name, count))| {
                       view! {
                         <div class="md-exam-weak-row">
-                          <span class="md-exam-weak-code">{format!("{:02}", i + 1)}</span>
+                          <span class="md-exam-weak-code">{format_ordinal(i)}</span>
                           <span class="md-exam-weak-name">{name}</span>
                           <span class="md-exam-weak-count">
                             {tf("exam.weak-count", &[&count.to_string()])}

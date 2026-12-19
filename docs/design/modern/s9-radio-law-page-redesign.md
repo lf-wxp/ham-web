@@ -586,7 +586,7 @@ python3 -m http.server 8765
 - [x] **R2-3 · P2 · 重复实现 / 锚点契约**：新增 `radio_law::article_id` 后，`pixel.rs`、`explanation_card.rs`、`license_compliance.rs`、`license_checklist.rs` 仍各自拼 `{law}-{number}`。四处已全部改走 `article_id`，锚点格式只剩一份实现。
 - [x] **R2-4 · P2 · 文档冲突与旧路径**：§2.3 示意图与 §4.1 写 `SIG · READ`，设计板源码与实际实现均为 `SIG · INDEX`（路由签名仍为 `read`）。已统一 §2.3 / §4.1 / §10；同步更新 `pg_radio_law.js` 基线路径与 `s9-console-data-readiness.md` 的旧 `pages/radio_law.rs` 引用。
 - [x] **R2-5 · P2 · 体积余量**：主包 wasm br 接近上限。本轮 `cargo make build-web` 实测 2,913,557 B（上限 2,918,000 B，余量 4,443 B ≈ 0.15%），未再上调预算；`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步，后续改动需先评估体积。
-- [x] **R2-6 · P3 · 1:1 视觉细节**（`crates/app/style/modern/kit/44-radio-law.css`）：`.md-rl-code` 圆角改为 2px（`calc(var(--md-r-xs) - 2px)`）；卷头「原文照录」徽标收紧到设计板 `.s9-rl-badge` 的 22px 高 / 3xs / 强描边；页头列间距改为 24px。
+- [x] **R2-6 · P3 · 1:1 视觉细节**（`crates/app/style/modern/kit/44-radio-law.css`）：`.md-rl-code` 圆角改为 2px（`calc(var(--md-r-xs) - 2px)`）；卷头「原文照录」徽标收紧到设计板 `.s9-rl-badge` 的 22px 高 / 3xs / 强描边；页头列间距按原设计板改为 24px（2026-12-19 起六页页头统一取共享 `--md-page-head-gap` = 20px，见[模拟模式页 §12](s9-analog-modes-page-redesign.md)）。
 - [x] **R2-7 · P3 · 读屏文案与兜底**（`crates/core/src/radio_law.rs`、`modern/mod.rs`）：书脊读屏替代改为「N 条被题库引用」（三语同步，`modern/mod.rs` 单测与 e2e 同步）；`anchor_example()` 在没有任何题目映射时回退到第一部法律的第一条，不再显示空锚点。
 - [x] **R2-8 · P3 · 回归覆盖**（`e2e/tests/radio_law_modern.spec.ts`）：目录跳转用例补键盘 Enter 激活目录行，断言不改地址、焦点落到条文并高亮。
 

@@ -1,5 +1,6 @@
 //! 专用工作台（`DEDICATED RIGS`）：四条独立路由的 2×2 入口卡（不复制工作台主体）。
 
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::super::tools_page::TOOL_WORKBENCHES;
@@ -30,7 +31,7 @@ pub(super) fn DedicatedRigs() -> impl IntoView {
               let note = *note;
               view! {
                 <a class="md-tools-rig" href=path>
-                  <span class="md-tools-rig-no" aria-hidden="true">{format!("{:02}", index + 1)}</span>
+                  <span class="md-tools-rig-no" aria-hidden="true">{format_ordinal(index)}</span>
                   <span class="md-tools-rig-title">
                     {move || crate::data::core_text_tracked(workbench_title(path))}
                   </span>

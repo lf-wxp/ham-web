@@ -5,6 +5,7 @@
 //! CRAC 一个外链与三个站内跳转，其余都是不可点的静态文案。
 
 use ham_web_core::exam_schedule::{CHANNELS, CONFIRM_ITEMS, NEXT_STEPS, NextStepIcon};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf, tp};
@@ -237,7 +238,7 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
                 .enumerate()
                 .map(|(index, item)| {
                   let (title_key, desc_key) = *item;
-                  let number = format!("{:02}", index + 1);
+                  let number = format_ordinal(index);
                   view! {
                     <li class="md-exs-check">
                       <span class="md-exs-check-no md-mono">{number}</span>
@@ -289,7 +290,7 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
                     <li class="md-exs-step" data-primary=primary.then_some("1")>
                       <div class="md-exs-step-top">
                         <span class="md-exs-step-no md-mono">
-                          {format!("{:02}", index + 1)}
+                          {format_ordinal(index)}
                         </span>
                         <span class="md-exs-step-ico" aria-hidden="true">
                           <ModernIcon kind=icon />

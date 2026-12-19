@@ -207,6 +207,18 @@ export async function settleReveal(page: Page) {
   await settleFrames(page);
 }
 
+/** 原生锚点先更新 hash，再平滑滚动；只有顶端能滚到指定留白的目标才用这个断言。 */
+export async function expectAnchorAtStart(target: Locator) {
+  await expect(target).toBeInViewport();
+  await expect
+    .poll(() =>
+      target.evaluate((el) =>
+        Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)),
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+}
+
 /**
  * 练习页「正确答案：A, C」中的字母。
  *

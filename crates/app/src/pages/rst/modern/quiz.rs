@@ -11,7 +11,7 @@ use leptos::prelude::*;
 use super::super::draw_question;
 use super::{channel_max, channel_name_key, outcome_tone, outcome_verdict, quiz_meta_text};
 use crate::data::kt_tracked;
-use crate::i18n::{t, tf};
+use crate::i18n::{pair, t, tf};
 use crate::kit_modern::{ChoiceDrill, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores};
 use crate::ui::{Button, TextValue, Variant};
 
@@ -58,7 +58,7 @@ pub(super) fn RstQuiz() -> impl IntoView {
     };
     let meaning = kt_tracked(answer);
     if result.ok {
-      tf("common.pair", &[code, &meaning])
+      pair(code, &meaning)
     } else {
       tf("knowledge.rst-answer-detail", &[code, &meaning])
     }

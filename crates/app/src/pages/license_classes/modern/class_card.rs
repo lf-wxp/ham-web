@@ -6,6 +6,7 @@ use ham_web_core::license_classes::{
 };
 use ham_web_core::license_compliance::Class;
 use ham_web_core::reference::LicenseClass;
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{gate_above_label, gate_below_label, threshold_text, watt_limit_text};
@@ -15,7 +16,7 @@ use crate::i18n::{t, tf};
 #[component]
 pub(super) fn ClassCard(index: usize, row: &'static LicenseClass) -> impl IntoView {
   let code = row.class.label();
-  let no = format!("{:02}", index + 1);
+  let no = format_ordinal(index);
   let usage = CLASS_USAGE.get(index).map_or("", |&(_, usage)| usage);
   let hf = row.class.hf_max_w();
   let freq_section = if hf.is_some() {

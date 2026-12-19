@@ -10,7 +10,7 @@ use leptos::prelude::*;
 use super::super::{audio::SignalPlayer, draw_signal};
 use super::{listen_meta_text, outcome_tone, outcome_verdict};
 use crate::data::kt_tracked;
-use crate::i18n::{t, tf};
+use crate::i18n::{pair, t, tf};
 use crate::kit_modern::{
   ChoiceDrill, MIcon, ModernIcon, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores,
 };
@@ -80,7 +80,7 @@ pub(super) fn RstListen() -> impl IntoView {
     let meaning = kt_tracked(meaning);
     match outcome.get() {
       None => t("knowledge.play-and-judge-the"),
-      Some(o) if o.ok => tf("common.pair", &[code, &meaning]),
+      Some(o) if o.ok => pair(code, &meaning),
       Some(_) => tf("knowledge.rst-answer-detail", &[code, &meaning]),
     }
   });
@@ -154,7 +154,7 @@ pub(super) fn RstListen() -> impl IntoView {
                       } else if o.chosen + 1 == level {
                         tf("knowledge.rst-choice-detail", &[code, &meaning])
                       } else {
-                        tf("common.pair", &[code, &meaning])
+                        pair(code, &meaning)
                       }
                     }
                   }

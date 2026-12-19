@@ -2,6 +2,7 @@
 //!
 //! 14 项全部有对应计算器，全部是 `<a href="/tools#…">`，没有「仅展示」分支。
 
+use ham_web_core::text::format_ordinal;
 use ham_web_core::unit_conversions::UnitConversion;
 use leptos::prelude::*;
 
@@ -11,7 +12,7 @@ use crate::i18n::t;
 
 #[component]
 pub(super) fn UnitRow(index: usize, item: UnitConversion) -> impl IntoView {
-  let no = format!("{:02}", index + 1);
+  let no = format_ordinal(index);
   let name = item.name;
   let expr = item.expr;
   let example = item.example;

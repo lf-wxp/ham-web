@@ -19,8 +19,9 @@ mod row;
 mod usage;
 
 use ham_web_core::phonetic::PHONETIC;
+use ham_web_core::text::format_ordinal as row_number;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 
 pub(crate) use page::ModernPhoneticPage;
 
@@ -32,11 +33,6 @@ pub(super) const LISTEN_TITLE_ID: &str = "phon-listen-title";
 
 /// A–M / N–Z 两列的分界（26 条各 13 条）。
 pub(super) const COLUMN_SPLIT: usize = PHONETIC.len() / 2;
-
-/// 字母条目的两位索引号（`01`–`26`）。
-pub(super) fn row_number(index: usize) -> String {
-  format!("{:02}", index + 1)
-}
 
 /// 「N 个字母」的复数文案。
 pub(super) fn letters_text(count: usize) -> String {
@@ -52,11 +48,8 @@ pub(super) fn words_text(count: usize) -> String {
 
 /// 页头读数：`26 个字母 · 26 个拼读词 · 听辨 4 选 1`。
 pub(super) fn summary_text() -> String {
-  let counts = tf(
-    "common.pair",
-    &[&letters_text(PHONETIC.len()), &words_text(PHONETIC.len())],
-  );
-  tf("common.pair", &[&counts, &t("morse.phonetic-listen-mode")])
+  let counts = pair(&letters_text(PHONETIC.len()), &words_text(PHONETIC.len()));
+  pair(&counts, &t("morse.phonetic-listen-mode"))
 }
 
 /// 页头右侧静态数据注：`ITU 字母表 · 26 条静态数据`。
@@ -71,10 +64,7 @@ pub(super) fn scope_text() -> String {
 
 /// 拼读册面板头：`26 个拼读词 · 点击任意行朗读`。
 pub(super) fn manual_meta_text() -> String {
-  tf(
-    "common.pair",
-    &[&words_text(PHONETIC.len()), &t("morse.phonetic-click-row")],
-  )
+  pair(&words_text(PHONETIC.len()), &t("morse.phonetic-click-row"))
 }
 
 /// 听辨台面板头：`26 个词 · 4 选 1`。

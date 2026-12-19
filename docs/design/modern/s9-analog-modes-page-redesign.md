@@ -1,9 +1,10 @@
 # S9 · 模拟模式页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/analog-modes` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品实现**。描述 `/analog-modes` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_analog_modes`（`docs/design/modern/s9/src/pages/pg_analog_modes.js` + `s9/style/page-specific.css` 的 `.s9-am-*` 段），
-> **产品页未改**（`crates/app/src/pages/analog_modes.rs` 仍是「一张 6 列表 + 两张清单卡」，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/analog_modes.rs` 的**现行全部功能**——页头标题 / 副标题、5 条模拟模式 × 7 个字段
+> **现代风产品页已按方案实现**（`crates/app/src/pages/analog_modes/modern/`，落地记录见 §10）；**像素风保留旧版式**
+> （`crates/app/src/pages/analog_modes/pixel.rs`，仍是 6 列表 + 两张清单卡）。
+> **功能基线**：重构前 `crates/app/src/pages/analog_modes.rs` 的**现行全部功能**——页头标题 / 副标题、5 条模拟模式 × 7 个字段
 > （名称 / 缩写 / 发射类别 / 典型带宽 / 说明 / 特点 / 典型用途）、4 条边带惯例、2 组模拟 / 数字对比，以及路由外壳追加的
 > 「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。页尾**没有**溯源行，也没有页面级的自测组件（自测属于外壳）；本文不把它们画成页面内容。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
@@ -249,7 +250,7 @@
 
 ### 3.3 窄屏（≤ 720px）
 
-- 页头单列；标题 26px、计数 11px；谱与标签行保留（标签可换行）。
+- 页头单列；标题 26px、计数 11px；带宽谱延续平板档收起，标签行保留（可换行）。
 - 行网格：`26px + 1fr`；序号在左沟槽，名称 / 读数依次排在右侧；带宽条与轴**横跨整行**（起点在页面内边距，
   与轴起点一致）；文字三行纵排。
 - 边带：`LSB → 横向 10MHz 分界 → USB → 特殊波段` 四段纵排；注在最后。
@@ -302,6 +303,7 @@
 - **计数**：`5 模式 · 4 条惯例 · 2 组对比` 全部由数组长度派生，不写死数字。
 - **边界**：一行 12px 文字说明「只做传统模拟话音与电报模式的速查：名称 / 发射类别 / 典型带宽 / 说明 / 特点 / 典型用途。
   页尾『自测 3 题』与『相关主题』由路由外壳追加，不属于本页内容」。它回答「这页不做什么」，也解释页尾的两个块为什么存在。
+  产品页只保留前一句（取舍见 §10）；第二句是设计板口径说明，不进正式文案。
 - **标签**：`STATIC · 编译期`（数据可得性）与 `SIG · READ`（页面签名）；只是状态，不是可点控件。
 - **不画**：面包屑、返回、编辑、分享、语言切换（语言在外壳）。
 
@@ -510,7 +512,7 @@
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/analog-modes']`：来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_analog_modes.js`；原位提升不新增脚本 |
 | 同步 | `s9-console-page-coverage.md` §6 行改为页面级板 + `OVR-/analog-modes`；spec / structure / data-readiness / data-todo / kit-mapping 的页面级 / 骨架计数同步为 59 + 127 |
-| 产品映射 | 产品页未改；落地时按 `.s9-am-*` 的结构与 token 重写 `crates/app/src/pages/analog_modes.rs` 的现代风分支，`md-*` 类名另起，不复用 `s9-*`；像素风另议 |
+| 产品映射 | 现代风已按 `.s9-am-*` 的结构与 token 落成 `crates/app/src/pages/analog_modes/modern/`（`md-*` 类名另起，不复用 `s9-*`，落地记录见 §10）；像素风保留旧版式（`pixel.rs`） |
 
 ### 7.4 能力边界（明确不做）
 
@@ -566,7 +568,7 @@ node --check docs/design/modern/s9/src/main.js
 python3 -m http.server 8765
 # 打开 http://127.0.0.1:8765/docs/design/modern/s9-console-design.html#/pg_analog_modes
 
-# 产品页基线（3000 热更新；本方案不改产品）
+# 产品页（3000 热更新；§10 落地后为现代风模式台）
 # 打开 http://127.0.0.1:3000/analog-modes
 
 # 计数口径
@@ -580,3 +582,95 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 127
 
 **旧页让读者横向对齐一张 6 列表；新设计让读者沿着一条 100Hz–30kHz 的共用带宽尺读 5 条模式，边带按 10MHz 分成两泳道、
 60m 等例外单独一行，原文仍是唯一事实，页尾的自测与相关主题退回到外壳位置。**
+
+---
+
+## 10. 现代风产品落地记录（2026-12-19）
+
+- **代码落点**：`crates/app/src/pages/analog_modes/`（`mod.rs` 按皮肤派发并挂 `use_knowledge_i18n()`；
+  `modern/` 下 `mod.rs` / `page.rs` / `head.rs` / `spectrum.rs` / `band_track.rs` / `rack.rs` / `mode_row.rs` /
+  `sideband.rs` / `lane.rs` / `compare.rs` / `compare_card.rs` / `compare_glyph.rs`；`pixel.rs` 保留旧 6 列表 +
+  两张清单卡，文件从单文件改为目录模块）。
+- **复用组件**：`ModernPageHead`（眉标 / 30px 标题 / 副标题 / 右侧操作区；标题行经 `badge` 插槽放「等宽后缀 +
+  派生 `5 模式 · 4 条惯例 · 2 组对比`」并由 `display: contents` 参与标题行 flex；范围说明走 `children`；
+  页头网格走 `09-page-head.css` 共享规则，`<480` 标题 24px 与 `12-instrument.css` 面板头 meta 可见同走共享规则）、
+  `ModernPanel`（模式机架 / 边带惯例 / 模拟 vs 数字三块，`H2` 标题 + 右侧口径，`flush` 贴边）、
+  `ui::Badge`（`STATIC · 编译期` 中性 / `SIG · READ` 蓝，后者按设计板源码保留；路由签名仍为 `index`）、
+  `TextValue`、`i18n::{pair, t, tp}`、`kt_tracked`（`data::use_knowledge_i18n()`）。**新增页面级组件**：
+  `BandTrack`（页头迷你带宽谱与机架逐行轨道共用：6 条刻度线 + 范围横条 / 7px 典型值刻度，位置都走 core 的
+  `bandwidth_pos`，`aria-hidden`）、`BandSpectrum`、`AnalogHead`、`ModeRack`、`ModeRow`、`SidebandPanel`、
+  `SidebandLane`、`ComparePanel`、`CompareCard`、`CompareGlyph`，均为本页专属结构，按一文件一组件拆分；
+  不新增跨页通用组件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/45-analog-modes.css`（`md-am-*` 64 个类，追加到 `kit.css` 末尾并同步
+  `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与 `<480` 标题列表加入 `.md-am-page`，
+  `12-instrument.css` 的 `<480` 面板口径可见列表同步加入；页头 / 模式机架 / 边带双泳道与特殊波段行 / 适用范围 /
+  对比波形卡按设计板取值，`<1024` 谱收起、页头纵排、读数收窄 150px、文字纵排、边带仍两列，`<720` 机架单列、
+  读数折到名称下、轴与轨道整宽（内距 13px）、分界转横向、对比纵排。模式行悬停在 `interaction.css` 的 `index`
+  签名分支（120ms 3% 行动色洗底，不改高度、无手型）。
+- **数据口径**：`ham_web_core::analog_modes` 新增呈现派生（不新增数据字段）：`BANDWIDTH_MIN_HZ` / `BANDWIDTH_MAX_HZ`、
+  `BANDWIDTH_TICKS`（6 刻度）、`BandwidthMark`、`bandwidth_marks`（从带宽原文解析范围 / 典型值 / 双档）、
+  `bandwidth_pos`（100Hz–30kHz 对数轴百分比）、`sideband_bands`（从条文全角括注提取波段 chips）；单测锁定
+  5 条模式的标记、10 个设计板轴位置（100→0% / 300→19.26% / 1k→40.37% / 2.7k→57.78% / 30k→100% 等）与 `80m/40m`、`20m/15m/10m`。
+  页头计数、三块面板口径与序号全部由数组长度 / 索引派生；模式 7 字段、4 条边带惯例、2 组对比经 `kt_tracked`
+  走知识库词典（`data/knowledge-i18n/{en,es}/analog_modes.json` 已齐）。不写 URL、不落盘、不发业务请求。
+- **i18n**：新增 `knowledge.am-*` 词条 27 条（zh / en / es 三份齐全，中文释义全局唯一）；5 条数量文案走 `tp`
+  复数（模式 / 惯例 / 对比 / 边带条数 / 对比组数，en / es 有 `one` / `other`）；复用 `shell.analog-modes`、
+  `knowledge.cw-ssb-am-fm`、`exam.static-compile-time`、`exam.reference-page-tag`、`radio.notes`、
+  `knowledge.emission-type`、`knowledge.features`、`knowledge.typical-use`、`common.pair`。
+- **产品映射与取舍**：
+  - **装饰序号对比度**：设计板 `.s9-am-mode-no` 用 `--line-strong`；浅色下对卡面仅 1.62:1，axe 报
+    `color-contrast`，产品改用 `--md-fg-muted`（浅色 5.6:1 / 深色 6.2:1），`aria-hidden` 与 16px / 600 不变。
+  - **范围说明**：只保留本页功能边界一句；设计板里「页尾『自测 3 题』与『相关主题』由路由外壳追加」是设计板
+    口径说明，不进正式产品页（页尾块仍由 `main_content.rs` 的 `TopicQuiz` / `RelatedTopics` 实际渲染）。
+  - **面板脚注**：把设计板的「按 core 带宽字符串派生」改为「按带宽原文派生」，避免把内部数据口径词带上界面。
+  - **页头列距**：设计板 `.s9-am-head` 是 24px；产品网格页头统一取共享 `--md-page-head-gap`（20px，见
+    [现代风规范](../../ui/modern.md) §3 与本文 §12），页面不再单独覆盖。
+  - **断点归一化**：设计板 `max-width: 720px` 对应产品 `(width < 720px)`，720px 归平板（两列），与仓库断点规范
+    及前序页面一致；`max-width: 1023px` 对应 `(width < 1024px)`。
+  - **设计板评审区不进产品页**：版式状态 / 数据契约 / 族级参考 / 「页尾 / AFTER」示意不渲染；页面无溯源行。
+- **验收**：`e2e/tests/analog_modes_modern.spec.ts` 覆盖页头派生计数 / 5 行带宽谱 / 机架 6 刻度与轴轨道逐像素对齐 /
+  5 模式 × 7 字段逐字 / 范围横条与 FM 双刻度位置 / 边带三泳道与第 4 条全文 / 对比两张卡与波形色 / 行悬停 /
+  三语 × 10 档宽度（1440…320）无溢出与断点行为 / 深浅色 axe 扫描 / 像素风旧版式冒烟；
+  `i18n_layout` 与 `mobile_overflow` 的 `/analog-modes`（现代风 / 像素风 × 三语）通过
+  （现代风英文 / 西语的 `Note` / `Nota` 徽标改为随文案加宽，zh 仍为 22×22）。设计板 `pg_analog_modes` 源码未改。
+
+## 11. 审核与修复追踪
+
+2026-12-19 `refactory-review` 审核 §10 的未提交实现，未发现 P0 / P1 功能回归。**已处理 7/7：提交风险 1 项、P2 3 项、P3 3 项**。下列位置指初审版本；
+证据分级见[代码质量规范](../../engineering/code-quality.md) §1。勾选表示修复并验证，预算项另核对提交范围。
+
+- [x] **B2.2-1 · 提交风险 · E1**（`perf-budget.json:8–9、20–21`）：初审时只提交暂存区会遗漏预算调整，已有产物的主包和样式表分别超过旧上限 3,042 B、169 B。复核时新上限、[性能记录](../../engineering/performance.md) §5.2 与 `ROADMAP.md` 已一并暂存；本轮仅同步实测基线，未再次放宽上限。
+- [x] **C7.9-1 · P2 · E1**（`45-analog-modes.css:19–21`）：原型变量 `--am-*` 混入产品。定义、引用与断点覆盖统一使用 `--md-am-*`，旧前缀零残留，各档轴线与五条轨道对齐。
+- [x] **C2.2-1 · P2 · E3**（`45-analog-modes.css:635–640、727–728`）：共享网格没有行距，手机面板口径又被 `12-instrument.css:62–67` 的自动外边距推向右侧。仅本页恢复平板 / 窄屏标签间距 10 / 8px，窄屏同时清除标题和口径的自动外边距，同行相隔 10px、换行左对齐。
+- [x] **F4.1-1 · P2 · E2**（`analog_modes_modern.spec.ts:524–530`）：平滑滚动 300ms 后回顶可能跳过尚未入场的面板。逐块即时滚入视口，断言视口相交，等 `settleReveal` 并确认不透明度为 1，再回顶做深浅色 axe 扫描。
+- [x] **D2.14-1 · P3 · E2**（`analog_modes_modern.spec.ts:339–341`）：三个子串无法发现 WSJT-X 例外段丢失。用 `toHaveText` 比对第 4 条完整中文原文，覆盖 10MHz 以下也用 USB 的说明。
+- [x] **A3.2-1 · P3 · E3**（`crates/core/src/analog_modes.rs:151–206`）：跳过坏端点会把 `100–? Hz` 画成单点，零值取对数会产生无穷大。整条校验单位、数值、范围顺序及轴界；坏读数不画标记，单独调用 `bandwidth_pos` 时轴外取最近端点。
+- [x] **A1.2-1 · P3 · E1**（`pages/analog_modes/modern/mod.rs:33、87`）：多页重复拼接 `common.pair` 和补零序号。共享 `i18n::pair` 与 `ham_web_core::text::format_ordinal`，保留各页的语义命名；测试覆盖跨页计数及 `01`、`09`、`10`、`100`。
+
+### 11.1 复验记录
+
+- **带宽与读数**：新增的 3 个带宽用例在旧实现上分别抓到残缺范围误画单点、`100 - 300 Hz` 误画双点、`0 Hz` 位置为负无穷。修复后 core 定向测试 8 项、现代风页面单测 13 项通过。
+- **窄屏负向验证**：旧发布版西语在 1023px 和 390px 的标签间距均为 0；390px 下边带与对比面板口径换行后分别右偏 96px 和 18px。`analog_modes_modern.spec.ts` 直接比较元素边界，并验证 390px 西语确实发生换行。
+- **发布版回归**：共 31 项通过。模拟模式专项 9 项（含三语 × 10 档宽度、深浅色 axe 与像素风冒烟）；另 10 个复用读数或序号的页面各跑 1 项数据呈现回归；`mobile_overflow` 和 `i18n_layout` 限 `/analog-modes`，现代风 / 像素风各 6 项。
+- **共用序号的锚点**：速查手册与易混淆辨析的回归曾在平滑滚动中途取样。首次和同锚点重复跳转均先核对 `scroll-margin-top` 落点，再按原 2px 容差比较；两页各重复 3 次均通过。
+- **门禁与体积**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 通过，68 项资源均未超限。实测基线见[性能文档](../../engineering/performance.md) §5.1。
+
+## 12. 第二轮审核结果与修复追踪
+
+2026-12-19 对 §10–§11 的未提交实现做第二轮审核。**结论：现代风结构与原型 `pg_analog_modes` 1:1 还原**（页头 / 5 行带宽谱 / 共用对数尺模式机架 / 边带双泳道与特殊波段 / 模拟 vs 数字波形卡 / 三档版式均对应），逻辑、安全、错误处理与性能未发现阻断缺陷；**已处理 9/9：P2 1 项、P3 8 项**，修复后建议提交。
+
+- [x] **AM2-1 · P2 · 1:1 视觉 / 共享 token**（`45-analog-modes.css:30–32`、`09-page-head.css:2450–2458`、`44-radio-law.css:25–27`、`tokens.css`）：原型 `.s9-am-head` 与 `.s9-rl-head` 的列距是 24px，莫尔斯 / CW / 多国对照 / 操作证四页原型是 20px；此前只有法规页单独覆盖 24px，模拟模式页继承共享 20px，两页 1:1 各自差 4px。改为在 `tokens.css` 定义共享语义 token `--md-page-head-gap`（= `--md-space-5` = 20px），`09-page-head.css` 的共享网格页头只引用它，删除法规页 24px 覆盖、模拟模式不再单写；设计板 20 / 24 的差异与产品取 20 的口径记入[现代风规范](../../ui/modern.md) §3；e2e 断言 `columnGap = 20px`。§10 与[法规原文库页](s9-radio-law-page-redesign.md) §12 R2-6 已补注。
+- [x] **AM2-2 · P3 · 重复实现**（`pages/analog_modes/modern/lane.rs:21–51`）：同一 `LaneKind` 连做两次 `match`，第二个 `match` 的三个 `view!` 只差 i18n key。合并成一次映射（`id / side / rule_index / freq_key`）后统一渲染。
+- [x] **AM2-3 · P3 · 数据顺序耦合**（`modern/mod.rs`、`lane.rs`、`sideband.rs:49`、`compare_card.rs:12`）：`SIDEBAND_RULES` 的 0/1/2/3 下标分散在泳道与适用范围三处，对比卡用 `index == 1` 判 digital。下标收敛为 `RULE_LSB / RULE_USB / RULE_SPECIAL / RULE_SCOPE` 常量共用；`CompareCard` 改收 `digital`，由 `is_digital_compare(title)` 按原文标题判定；单测改引常量并断言两组语义。
+- [x] **AM2-4 · P3 · 重复实现**（`band_track.rs:12–25`、`rack.rs:18–33`）：刻度位置、`data-major` 与 `left:{:.2}%` 格式化在页头迷你轨道与机架轴各写一遍。抽 `tick_placement(hz, major)` 共用，新增单测锁定 100Hz→0.00% / 300Hz→19.26% / 30kHz→100.00%。
+- [x] **AM2-5 · P3 · 可见性**（`modern/mod.rs:34`）：`mode_count_text` 标了 `pub(super)` 却只在本文件使用，改为私有，与 `rule_count_text` / `compare_count_text` 一致。
+- [x] **AM2-6 · P3 · 重复实现**（跨页）：上一轮只迁了参与本页的 10 个文件；本轮把剩余 17 处 `tf("common.pair", …)`（rst 13、tools 页头、weekly 趋势卡、share_score、beacons）与 21 处零基 `format!("{:02}", idx + 1)`（license_classes notes / class_card、tools rigs、exam_schedule、radio_law index / chapter / volume / spines、morse sheet_letters、formulas unit_row / row、steps_section、exam_report、rig_tuner、quest_map stage_node、cw_op / exam_comparison 单测）全部改走 `i18n::pair` 与 `ham_web_core::text::format_ordinal`，两种逻辑各只剩一份实现（`ui_spec` 演示样例、1 基计数器 `current_no` 与等级序号 `l.level` 不属于零基补零序号，保留）。
+- [x] **AM2-7 · P3 · 文档与注释**（本文件 §4.1 / §10、`09-page-head.css:2510`）：§10「9 个设计板轴位置」改为「10 个」并列出两端；§4.1 标明产品范围说明只保留第一句；`09-page-head.css` `<480` 标题规则注释补齐共用页面（法规原文库 / 模拟模式）。
+- [x] **AM2-8 · P3 · 体积预算**（`perf-budget.json:6–9`、[性能文档](../../engineering/performance.md) §5.1 / §5.2）：上一轮把主包 wasm 上限放到 2,935,000 B、余量 14,474 B（≈0.49%），前两轮口径是 0.15%–0.25%。重建实测 2,917,825 B（br，较上轮 −2,701 B；raw 11,574,382 B，−787 B），上限按实测收紧到 **2,922,000 B**（余量 4,175 B ≈ 0.14%）；样式表 br 94,143 B（−92 B）上限保持 96,000 B；基线与 `checked` 同步。
+- [x] **AM2-9 · P3 · 回归覆盖**（`e2e/tests/analog_modes_modern.spec.ts`）：axe 从 dark@1440 / light@390 两档扩到 dark / light × 1440 / 390 再加 light@390 西语共 5 档；主用例新增页头 `columnGap = 20px` 断言。
+
+### 12.1 复验记录
+
+- **静态与单元**：`cargo fmt --check`、`cargo clippy -p ham-web-core -p ham-web-app --all-targets -- -D warnings`、`cargo test -p ham-web-core`、`cargo test -p ham-web-app`（148 项，其中 `analog_modes` 5 项）通过；`check-structure`（含文档内链 / § 引用）、`check-ui`（`md-am-*` 64 个类仍与 `modern-classes.md` 双向一致）、`check-i18n`（三语各 7170 条）、`knowledge-i18n-check`、`check-readme`、`press-check` 通过。
+- **构建与体积**：`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内（主包 wasm raw 11,574,382 B / br 2,917,825 B；JS 16,751 B；样式表 br 94,143 B；`sw.js` 5,245 B；`decode-worker.js` 2,896 B）。
+- **发布版 e2e**：模拟模式专项 12 项（三语 × 10 档宽度、五档 axe、列距断言、悬停、像素风冒烟）通过；受 `pair` / `format_ordinal` 迁移影响的 14 个用例文件共 192 项通过（rst 现代 / 操作证 / 考试日程 / 法规原文库新旧 / 莫尔斯 / 公式 / 任务图 / CW 操作 / 多国对照 / 考试复盘 / 工具 / 练习流程 / RPG 流程）；`mobile_overflow` 与 `i18n_layout` 限 `/analog-modes`，现代风 / 像素风 × 三语各 3 项通过。未跑全量 e2e 套件。

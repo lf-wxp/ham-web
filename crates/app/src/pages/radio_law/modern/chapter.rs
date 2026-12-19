@@ -2,6 +2,7 @@
 //! 章标题来自官方文本（中文原文），不翻译、不拆句。
 
 use ham_web_core::radio_law::{ChapterSummary, chapter_parts};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::article::LawArticle;
@@ -16,7 +17,7 @@ pub(super) fn LawChapter(
   cap: RwSignal<usize>,
 ) -> impl IntoView {
   let (chapter_no, chapter_name) = chapter_parts(summary.label);
-  let code = format!("{:02}", index + 1);
+  let code = format_ordinal(index);
   let has_refs = if summary.question_refs > 0 { "1" } else { "0" };
   let articles = summary.articles;
   // 已补齐的章不再触发列表比对。两部法律的条号都从 1 开始，上限按全库位置计算。

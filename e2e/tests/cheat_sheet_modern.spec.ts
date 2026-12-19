@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, settleFrames, test, waitSettled } from "./fixtures";
+import { expect, expectAnchorAtStart, settleFrames, test, waitSettled } from "./fixtures";
 
 /**
  * 现代风考点速查手册（`/cheat-sheet`，S9 手册版式）。
@@ -144,9 +144,10 @@ test("现代风考点速查手册：封面、目录、章节与条目全部由�
   // 目录锚点：点击第三章 → hash 更新、原生 :target 命中、章头不被顶栏遮挡。
   await page.locator(".md-cheat-toc-row").nth(2).click();
   await expect(page).toHaveURL(/#ch-03$/);
-  await expect(page.locator(".md-cheat-chapter:target")).toHaveAttribute("id", "ch-03");
-  const jump = await page.evaluate(() => {
-    const target = document.querySelector(".md-cheat-chapter:target")!;
+  const chapter = page.locator(".md-cheat-chapter:target");
+  await expect(chapter).toHaveAttribute("id", "ch-03");
+  await expectAnchorAtStart(chapter);
+  const jump = await chapter.evaluate((target) => {
     const head = target.querySelector(".md-cheat-chapter-head")!;
     return {
       top: Math.round(target.getBoundingClientRect().top),
@@ -161,8 +162,8 @@ test("现代风考点速查手册：封面、目录、章节与条目全部由�
   // 同章重复点击：滚离后再点同一条目录，仍应回到目标章（与原生锚点一致）。
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.locator(".md-cheat-toc-row").nth(2).click();
-  const rejump = await page.evaluate(() => {
-    const target = document.querySelector(".md-cheat-chapter:target")!;
+  await expectAnchorAtStart(chapter);
+  const rejump = await chapter.evaluate((target) => {
     return {
       top: Math.round(target.getBoundingClientRect().top),
       navH: Math.round(document.querySelector(".md-nav")!.getBoundingClientRect().height),

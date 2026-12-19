@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, settleFrames, test, waitSettled } from "./fixtures";
+import { expect, expectAnchorAtStart, settleFrames, test, waitSettled } from "./fixtures";
 
 /**
  * 现代风易混淆概念辨析（`/confusables`，S9 辨析对照台）。
@@ -164,8 +164,8 @@ test("现代风易混淆辨析：速查对照台、连续辨析册与索引锚�
   await expect(target).toHaveAttribute("id", "conf-04");
   await expect(target.locator(".md-conf-entry-back")).toBeHidden();
   await expect(target).not.toHaveAttribute("data-highlight", "1");
-  const jump = await page.evaluate(() => {
-    const el = document.querySelector('.md-conf-entry[data-target="1"]')!;
+  await expectAnchorAtStart(target);
+  const jump = await target.evaluate((el) => {
     return {
       top: Math.round(el.getBoundingClientRect().top),
       navH: Math.round(document.querySelector(".md-nav")!.getBoundingClientRect().height),
@@ -179,10 +179,8 @@ test("现代风易混淆辨析：速查对照台、连续辨析册与索引锚�
   // 同组重复点击：滚离后再点同一条，仍回到目标组（原生锚点行为）。
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await rows.nth(3).click();
-  const rejump = await page.evaluate(() => {
-    const el = document.querySelector('.md-conf-entry[data-target="1"]')!;
-    return Math.round(el.getBoundingClientRect().top);
-  });
+  await expectAnchorAtStart(target);
+  const rejump = await target.evaluate((el) => Math.round(el.getBoundingClientRect().top));
   expect(Math.abs(rejump - jump.top)).toBeLessThanOrEqual(2);
 });
 

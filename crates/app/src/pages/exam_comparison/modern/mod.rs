@@ -25,7 +25,7 @@ mod tier_row;
 
 use ham_web_core::exam_comparison::SYSTEMS;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{pair, t, tf, tp};
 
 pub(crate) use page::ModernExamComparison;
 
@@ -116,11 +116,6 @@ fn official_sources_text(count: usize) -> String {
   tp("knowledge.exam-comparison-source-count", count, &[&n])
 }
 
-/// 两段读数之间的中点分隔词条（`A · B`）。
-fn pair(left: &str, right: &str) -> String {
-  tf("common.pair", &[left, right])
-}
-
 /// 页头计数：`3 体系 · 9 级别 · 3 来源`（与设计板同序）。
 pub(super) fn summary_text() -> String {
   pair(
@@ -161,6 +156,8 @@ pub(super) fn tier_label(tier: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+  use ham_web_core::text::format_ordinal;
+
   use super::*;
 
   #[test]
@@ -186,7 +183,7 @@ mod tests {
   fn every_system_has_one_level_per_tier() {
     assert_eq!(TIERS.len(), 3);
     for (index, tier) in TIERS.iter().enumerate() {
-      assert_eq!(tier.no, format!("{:02}", index + 1));
+      assert_eq!(tier.no, format_ordinal(index));
       assert!(tier.hint_key.starts_with("knowledge.exam-comparison-tier-"));
     }
     for system in SYSTEMS {

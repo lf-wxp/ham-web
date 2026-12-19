@@ -18,7 +18,7 @@ mod sequence;
 
 use ham_web_core::cw_op::{CW_ABBREVIATIONS, CW_TIPS};
 
-use crate::i18n::{tf, tp};
+use crate::i18n::{pair, tf, tp};
 
 pub(crate) use page::ModernCwOpPage;
 
@@ -88,11 +88,6 @@ fn phase_count_text(count: usize) -> String {
   tp("knowledge.cw-phase-count", count, &[&n])
 }
 
-/// 两段读数之间的中点分隔词条（`A · B`）。
-fn pair(left: &str, right: &str) -> String {
-  tf("common.pair", &[left, right])
-}
-
 /// 页头读数：`10 条缩语 · 4 条要点 · 4 个阶段`（与设计板同序）。
 pub(super) fn summary_text() -> String {
   pair(
@@ -132,6 +127,8 @@ pub(super) fn tip_label(no: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+  use ham_web_core::text::format_ordinal;
+
   use super::*;
 
   #[test]
@@ -159,7 +156,7 @@ mod tests {
     for (index, (id, anchor)) in anchors.iter().enumerate() {
       let phase = &PHASES[index];
       assert_eq!(phase.id, *id);
-      assert_eq!(phase.no, format!("{:02}", index + 1));
+      assert_eq!(phase.no, format_ordinal(index));
       assert!(
         CW_TIPS[index].contains(anchor),
         "{} 拍应与「{anchor}」这条要点对应",

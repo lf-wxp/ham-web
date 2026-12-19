@@ -4,11 +4,12 @@ use crate::ui::BarMeter;
 use std::time::Duration;
 
 use ham_web_core::beacons::{BEACON_BANDS, BEACONS, DASH_POWERS, SLOT_SECS, beacon_slot};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
-use crate::i18n::{t, tf};
+use crate::i18n::{pair, t, tf};
 use crate::util::set_title;
 
 #[component]
@@ -89,10 +90,10 @@ pub fn BeaconsPage() -> impl IntoView {
                     "border px-3 py-2"
                   }>
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-xs text-muted-foreground">{format!("{:02}", i + 1)}</span>
+                      <span class="font-mono text-xs text-muted-foreground">{format_ordinal(i)}</span>
                       <span class="font-mono text-sm">{call}</span>
                     </div>
-                    <div class="mt-0.5 text-xs text-muted-foreground">{move || tf("common.pair", &[&data::kt_tracked(loc), &data::kt_tracked(region)])}</div>
+                    <div class="mt-0.5 text-xs text-muted-foreground">{move || pair(&data::kt_tracked(loc), &data::kt_tracked(region))}</div>
                   </div>
                 }
               })

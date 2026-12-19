@@ -2,6 +2,7 @@
 //! 纯装饰（`aria-hidden`）；读屏替代由页头一行 `sr-only` 文字承担。
 
 use ham_web_core::radio_law::{chapter_summaries, law_summary, laws};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{articles_text, chapters_text, mapped_text, pair, refs_text};
@@ -15,7 +16,7 @@ pub(super) fn VolumeSpines() -> impl IntoView {
         .iter()
         .enumerate()
         .map(|(index, law)| {
-          let no = format!("{:02}", index + 1);
+          let no = format_ordinal(index);
           let summary = law_summary(law.key);
           let chapters = chapter_summaries(law.key);
           view! {

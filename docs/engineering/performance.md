@@ -159,9 +159,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **11.01 MiB**（11,548,340 B，2026-12-18 现代风法规原文库页第二轮复审修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.78 MiB**（2,913,557 B，2026-12-18；预算 2,918,000 B，余量约 0.15%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.3 KiB / 90.7 KiB（JS 16,739 B / 样式表 92,848 B，2026-12-18） | 样式表预算 94,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **11.04 MiB**（11,574,382 B，2026-12-19 现代风模拟模式页第二轮复审修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.78 MiB**（2,917,825 B，2026-12-19；预算 2,922,000 B，余量约 0.14%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 91.9 KiB（JS 16,751 B / 样式表 94,143 B，2026-12-19） | 样式表预算 96,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -223,6 +223,9 @@
 - **2026-12-18 [现代风法规原文库页](../design/modern/s9-radio-law-page-redesign.md) §10 落地后实测**：新增 `kit/44-radio-law.css` 与 `pages/radio_law/modern/` 的目录 / 卷头 / 章 / 条 / 引用题目视图，两卷 143 条首帧先挂 5 条、之后逐帧最多追加 12 条（`grow_cap` 键控分批，未使用 `Deferred`），核心统计（`LawSummary` / `ChapterSummary` / `LibrarySummary`）下沉 `radio-law.rs`，复用 `ModernPageHead` / `ModernPanel` / `StickyPanel` / `ModernProvenance` / `Badge` / `ModernIcon` 与共享页头网格。主包 wasm br 2,899,741 → **2,910,639 B**（+10,898 B），wasm raw 11,500,417 → **11,531,900 B**；样式表 br 91,385 → **92,784 B**（+1,399 B），JS 胶水 16,744 → **16,735 B**，`sw.js` 5,248 → **5,254 B**，`decode-worker.js` 2,896 B 不变。增量是静态文案与纯 CSS 版式（含 `knowledge.rl-*` 三语词条与 143 条 / 22 处引用的视图代码），没有可拆进 Worker 的重计算；预算上调为 wasm **2,918,000 B**（初版余量约 0.25%）/ 样式表 **94,000 B**（余量约 1.3%），`perf-budget.json` 基线已同步。
 - **2026-12-18 [法规原文库页审核修复](../design/modern/s9-radio-law-page-redesign.md) §11 后实测**：两卷改为按原文顺序键控分批追加，路由锚点和目录点击共用待跳转目标，章节切片与映射归入 core。主包 wasm br 增加 3,755 B，样式表 br 增加 31 B，JS 胶水增加 2 B，`sw.js` 为 5,240 B。`perf-budget.json` 只更新实测基线，预算不变，主包剩余 3,606 B。
 - **2026-12-18 [法规原文库页第二轮复审](../design/modern/s9-radio-law-page-redesign.md) §12 后实测**：修正文档失真、英西语「条」改走专用词条 `knowledge.rl-count-articles`、锚点统一走 `radio_law::article_id`、`anchor_example` 增加无映射兜底，并把卷头徽标 / code 圆角 / 页头列距对齐原型；均为静态文案与 CSS + 薄逻辑，无可拆进 Worker 的重计算。主包 wasm br 2,914,394 → **2,913,557 B**（−837 B，余量 4,443 B ≈ 0.15%），wasm raw **11,548,340 B**，样式表 br 92,815 → **92,848 B**（+33 B，余量 1,152 B ≈ 1.2%），JS 胶水 16,737 → **16,739 B**（+2 B），`sw.js` 5,240 → **5,246 B**，`decode-worker.js` 2,896 B 不变。预算上限不变，`perf-budget.json` 基线已同步。
+- **2026-12-19 预算放到 2,935,000 B / 96,000 B（现代风模拟模式页落地后实测）**：`/analog-modes` 按 S9 模式台落地（新分片 `kit/45-analog-modes.css` 的页头带宽谱 / 共用对数带宽尺的模式机架 / 边带双泳道与特殊波段 / 模拟 vs 数字波形卡，`kit_modern` 无新增通用组件；core 补 `analog_modes::{bandwidth_marks, bandwidth_pos, sideband_bands}` 与刻度常量及单测，仅线性解析与对数换算）。实测样式表 br 92,848 → **94,154 B（+1.3 KiB）**，主包 wasm br 2,913,557 → **2,921,042 B（+7.3 KiB）**，wasm raw 11,574,717 B，JS 胶水 **16,744 B**，`sw.js` **5,257 B**，`decode-worker.js` 2,896 B。增量换来的是 6 列表格 + 两张清单卡改为「页头带宽谱 + 5 行共用对数尺模式卡 + 10MHz 分界边带泳道 + 波形对比卡」的整页版式与三语词条；**拆不进 Worker**（纯 CSS + 薄视图层，无重计算）。样式表预算 94,000 → **96,000 B**（余量约 1.9%），wasm 预算 2,918,000 → **2,935,000 B**（余量约 0.5%），`perf-budget.json` 基线已同步。`analog_modes_modern.spec.ts` 9 项通过，`/analog-modes` 的 `mobile_overflow` / `i18n_layout` 现代与像素各 6 项通过。
+- **2026-12-19 [模拟模式页审核修复](../design/modern/s9-analog-modes-page-redesign.md) §11 后实测**：收紧带宽解析、复用读数拼接与序号函数，恢复窄屏页头间距和面板口径左对齐。主包 wasm br 减少 516 B，样式表 br 增加 81 B，JS 胶水与两个 Worker 入口不变。`perf-budget.json` 仅更新实测基线，主包和样式表距上限分别还有 14,474 B 和 1,765 B。
+- **2026-12-19 [模拟模式页第二轮复审](../design/modern/s9-analog-modes-page-redesign.md) §12 后实测**：页头列距收敛进共享 token `--md-page-head-gap`（删法规原文库与模拟模式两处页面级覆盖）、泳道与刻度渲染去重、边带下标与对比语义收敛、`common.pair` 与零基补零序号全量改走共享 helper、axe 扩到五档并补页头列距断言。主包 wasm raw 11,575,169 → **11,574,382 B**（−787 B）、br 2,920,526 → **2,917,825 B**（−2,701 B）；样式表 br 94,235 → **94,143 B**（−92 B）；JS 胶水 16,744 → **16,751 B**（+7 B）；`sw.js` 5,257 → **5,245 B**；`decode-worker.js` 2,896 B 不变。按实测把主包 wasm 上限从 2,935,000 收紧到 **2,922,000 B**（余量 4,175 B ≈ 0.14%，与法规原文库轮同口径），样式表上限保持 96,000 B（余量 1,857 B ≈ 2.0%）；`perf-budget.json` 基线与 `checked` 已同步。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 

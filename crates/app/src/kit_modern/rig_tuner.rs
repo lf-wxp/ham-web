@@ -5,6 +5,7 @@
 //! 拖动 / 滚轮 / ←→ 即跳题。滑块用共享 `ui::Slider`
 //! （现代风渲染即设计板 `s9-slider`：均分刻度 + 橙填充 + 六角滑块 + 数值气泡）。
 
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
@@ -70,7 +71,7 @@ pub fn ModernRigTuner(
           aria-valuetext=move || {
             tf(
               "exam.q-counter",
-              &[&format!("{:02}", index.get() + 1), &format!("{:03}", total.get())],
+              &[&format_ordinal(index.get()), &format!("{:03}", total.get())],
             )
           }
           on:pointerdown=move |ev: web_sys::PointerEvent| {
@@ -185,7 +186,7 @@ pub fn ModernRigTuner(
             aria_valuetext=Signal::derive(move || {
               tf(
                 "exam.q-counter",
-                &[&format!("{:02}", index.get() + 1), &format!("{:03}", total.get())],
+                &[&format_ordinal(index.get()), &format!("{:03}", total.get())],
               )
             })
             class="md-rig-slider"

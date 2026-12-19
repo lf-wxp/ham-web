@@ -887,5 +887,47 @@
   "knowledge.rl-q-tag": "P {}",
   "knowledge.rl-cites-title": "Preguntas que citan este artículo",
   "knowledge.rl-cites-note": "Enunciados copiados del banco · orden original",
-  "knowledge.rl-cite-topic": "Tema {}"
+  "knowledge.rl-cite-topic": "Tema {}",
+  "knowledge.am-kicker": "MODOS / ANALOG",
+  "knowledge.am-title-en": "MODOS ANALÓGICOS",
+  "knowledge.am-mode-count": {
+    "one": "{} modo",
+    "other": "{} modos"
+  },
+  "knowledge.am-rule-count": {
+    "one": "{} convención",
+    "other": "{} convenciones"
+  },
+  "knowledge.am-compare-count": {
+    "one": "{} comparación",
+    "other": "{} comparaciones"
+  },
+  "knowledge.am-scope": "Solo consulta rápida de los modos analógicos tradicionales de voz y telegrafía: nombre / tipo de emisión / ancho de banda típico / descripción / características / uso típico.",
+  "knowledge.am-spectrum-title": "ESPECTRO DE ANCHO DE BANDA / BANDWIDTH",
+  "knowledge.am-spectrum-note": "100Hz–30k · escala log",
+  "knowledge.am-rack-panel": "BASTIDOR DE MODOS / MODE RACK",
+  "knowledge.am-rack-fields": "7 campos · una escala logarítmica",
+  "knowledge.am-axis-title": "ANCHO DE BANDA / BANDWIDTH",
+  "knowledge.am-axis-note": "Escala log · 100Hz–30kHz",
+  "knowledge.am-bandwidth-label": "Ancho de banda típico",
+  "knowledge.am-rack-foot": "Las barras de ancho de banda se derivan del texto original: los rangos se dibujan como barras y los valores típicos como marcas; la lectura de la derecha reproduce el original literalmente y prevalece en caso de conflicto.",
+  "knowledge.am-side-panel": "CONVENCIONES DE BANDA LATERAL / SIDEBAND",
+  "knowledge.am-side-meta": {
+    "one": "{} regla · corte en 10MHz",
+    "other": "{} reglas · corte en 10MHz"
+  },
+  "knowledge.am-lane-lsb-freq": "Por debajo de 10MHz",
+  "knowledge.am-lane-usb-freq": "Por encima de 10MHz",
+  "knowledge.am-lane-special": "Bandas especiales",
+  "knowledge.am-lane-flag": "Uso uniforme",
+  "knowledge.am-hinge-label": "10 MHz",
+  "knowledge.am-hinge-cap": "Corte",
+  "knowledge.am-note-badge": "Nota",
+  "knowledge.am-note-label": "Ámbito de las convenciones de banda lateral",
+  "knowledge.am-compare-panel": "ANALÓGICO vs DIGITAL / ANALOG vs DIGITAL",
+  "knowledge.am-compare-meta": {
+    "one": "{} par · comparación en una frase",
+    "other": "{} pares · comparación en una frase"
+  },
+  "knowledge.am-compare-foot": "Las formas de onda son una ayuda visual: onda continua / codificación discreta solo distinguen ambas familias y no representan parámetros de modulación concretos."
 }

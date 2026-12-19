@@ -38,6 +38,12 @@ pub fn js_trim(s: &str) -> &str {
   s.trim_matches(is_js_whitespace)
 }
 
+/// 将从零开始的列表索引显示为从 01 起的序号，超过两位不截断。
+#[must_use]
+pub fn format_ordinal(index: usize) -> String {
+  format!("{:02}", index + 1)
+}
+
 /// 把毫秒格式化为 `mm:ss`，超过 1 小时则为 `hh:mm:ss`。
 #[must_use]
 pub fn format_ms(ms: i64) -> String {
@@ -136,6 +142,14 @@ pub fn upper_chars(s: &str) -> Vec<char> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn ordinal_numbers_start_at_one_and_keep_all_digits() {
+    assert_eq!(format_ordinal(0), "01");
+    assert_eq!(format_ordinal(8), "09");
+    assert_eq!(format_ordinal(9), "10");
+    assert_eq!(format_ordinal(99), "100");
+  }
 
   #[test]
   fn units_are_formatted_by_magnitude() {

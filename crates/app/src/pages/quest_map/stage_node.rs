@@ -3,6 +3,7 @@
 //! 现代风用横向关卡带（`kit_modern::ModernStageFlow`），不再渲染这一列竖向牌子。
 
 use ham_web_core::rpg::{Stage, StageState};
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use crate::cn::cn;
@@ -40,7 +41,7 @@ pub(super) fn StageNode(
       <PixelSprite name=sprite scale=3 class=if state == StageState::Open { "pxl-bob" } else { "" } />
       <span class="min-w-0 flex-1">
         <span class="pxl-label block text-xs text-muted-foreground">
-          {format!("{:02}", index + 1)}
+          {format_ordinal(index)}
         </span>
         <span class="block truncate">{t(stage.name)}</span>
         <span class="block text-xs text-muted-foreground">

@@ -4,11 +4,12 @@
 
 use ham_web_core::Bank;
 use ham_web_core::glossary::GlossaryEntry;
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::super::hits::HitMap;
 use super::super::{browse_href, category_meta, is_countable};
-use super::{bank_key, is_ring_category, row_number};
+use super::{bank_key, is_ring_category};
 use crate::data::{core_text_tracked, kt_tracked};
 use crate::i18n::{t, tf};
 use crate::kit_modern::{MIcon, ModernIcon};
@@ -38,7 +39,7 @@ pub(super) fn GlossaryEntryRow(
   view! {
     <article class="md-gloss-entry" data-cat=cat_key data-ring=ring.then_some("1")>
       <span class="md-gloss-no md-mono" aria-hidden="true">
-        {move || row_number(position.get())}
+        {move || format_ordinal(position.get())}
       </span>
 
       <div class="md-gloss-main">
