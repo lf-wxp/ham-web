@@ -30,8 +30,8 @@ use ham_web_core::modern_digital_modes::{
 };
 use ham_web_core::text::format_ordinal as ordinal;
 
-use crate::i18n::{pair, t, tp};
-use crate::kit_modern::MIcon;
+use crate::i18n::{mode_count_text, pair, t, tp};
+use crate::kit_modern::{MIcon, flag_attr, left_style};
 
 pub(crate) use page::ModernDigitalModesPage;
 
@@ -93,14 +93,6 @@ pub(super) const RULE_TAG_KEYS: [&str; 5] = [
   "knowledge.band",
   "knowledge.mdm-tag-peer",
 ];
-
-/// 「N 模式」复数文案。
-///
-/// 计数词条保留字面量 key 直接调 `tp()`：`check-i18n` 靠源码里的字面量识别复数变体。
-pub(super) fn mode_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.am-mode-count", count, &[&n])
-}
 
 /// 「N 概念」复数文案。
 pub(super) fn concept_count_text(count: usize) -> String {
@@ -208,15 +200,17 @@ pub(super) fn license_tone(kind: LicenseKind) -> &'static str {
 
 /// 刻度在 50Hz–20kHz 对数轴上的 `data-major` / `data-minor` 与 `left` 样式。
 pub(super) fn tick_placement(tick: &BandwidthTick) -> (&'static str, &'static str, String) {
-  let major = if tick.major { "1" } else { "0" };
-  let minor = if tick.minor { "1" } else { "0" };
-  (major, minor, format!("left:{:.2}%", bandwidth_pos(tick.hz)))
+  (
+    flag_attr(tick.major),
+    flag_attr(tick.minor),
+    left_style(bandwidth_pos(tick.hz)),
+  )
 }
 
 /// 带宽标记的贴左 `data-edge` 与 `left` 样式。
 pub(super) fn mark_placement(hz: u32) -> (Option<&'static str>, String) {
   let edge = (hz == BANDWIDTH_MIN_HZ).then_some("low");
-  (edge, format!("left:{:.2}%", bandwidth_pos(hz)))
+  (edge, left_style(bandwidth_pos(hz)))
 }
 
 #[cfg(test)]

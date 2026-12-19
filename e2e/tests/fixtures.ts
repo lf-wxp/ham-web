@@ -116,6 +116,22 @@ export async function waitSettled(page: Page) {
 }
 
 /**
+ * 数字模式（`/modes`）四条文字读数的轨道基线：横向 `6px 1px` 虚线、垂直居中。
+ *
+ * 现代风产品页（`.md-dm-track`）与 Pixel Press 设计板（`.s9-dma-track`）共用同一口径；
+ * 若轨道被 `background` 简写覆盖，`background-size` 会退回 `auto`，这里直接拦住。
+ */
+export async function expectTextBaselines(tracks: Locator) {
+  await expect(tracks).toHaveCount(4);
+  for (const track of await tracks.all()) {
+    await expect(track).toHaveCSS("background-image", /linear-gradient/);
+    await expect(track).toHaveCSS("background-size", "6px 1px");
+    await expect(track).toHaveCSS("background-repeat", "repeat-x");
+    await expect(track).toHaveCSS("background-position", /^0(?:px|%) 50%$/);
+  }
+}
+
+/**
  * 焦点环与最近裁剪祖先之间的余量（px）。
  *
  * 像素风聚焦环是「2px 虚线 + 2px 偏移」，会画出控件盒子外 4px；任何 `overflow` 容器都会

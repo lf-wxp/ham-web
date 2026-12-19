@@ -25,7 +25,7 @@ S9.pages = [
   { id: 'toolworkbench', group: '工具与实时', title: '波形实验室', route: '/waveform-lab', sig: 'lab', note: '四站机架 / 01 波形台（时域+频谱+功率）/ 02 符号台（星座+眼图）/ 03 滤波台（幅频+相频+群延迟）/ 04 容量台（SE–SNR + 极限尺）· 全部本地计算' },
   { id: 'lab', group: '工具与实时', title: 'SDR 瀑布图', route: '/sdr-waterfall', sig: 'lab', note: '信号链 / 观测台 / 频谱 + 瀑布 / 噪声本底 / WAV 离线分析 / 6 态 / 页尾 0 块' },
   { id: 'indexref', group: '知识与速查', title: '公式速查', route: '/formulas', sig: 'index', note: '7 章索引 / 35 条公式 + 14 项换算的读数行 / 常驻计算入口 / 仅展示态 / 数据契约' },
-  { id: 'knowledge', group: '知识与速查', title: '数字模式', route: '/modes', sig: 'read', note: '模式对比表 / 频段划分表 / 设备参数对照 / 天线示意图 / 相关专题' },
+  { id: 'knowledge', group: '知识与速查', title: '数字模式', route: '/modes', sig: 'read', note: '模式图谱 / 19 模式 × 5 字段按语音·数据两族 + 共用 5Hz–20kHz 对数带宽尺 / 7 条用途索引 / 页尾自测与相关主题位置' },
   { id: 'dashboard', group: '工具与实时', title: '实时仪表盘', route: '/dashboard', sig: 'board', note: '数据总线 / 太阳与空间天气 / DX 与空间 / 现在守哪一段 / 覆盖与稀有度 / 页尾 0 块' },
   { id: 'map', group: '工具与实时', title: '灰线地图', route: '/grayline', sig: 'map', note: '等距圆柱世界地图 / 晨昏圈 + 夜半球 / 太阳直射点 + 反日点 / UTC 时钟 / ±12 h 偏移 / 5 预设 / 图例 4 项 / 页尾 0 块' },
   { id: 'log', group: '工具与实时', title: '通联日志', route: '/log', sig: 'log', note: 'QSO 录入 / 筛选表 / QSL 状态 / 体检 / 奖状 / 网格' },
@@ -1141,6 +1141,13 @@ S9.ROUTE_DATA_OVERRIDES = {
     empty: '常量恒非空（5 模式 / 7 概念 / 5 条要点）；本页无加载 / 错误态',
     items: ['5 条现代数字模式（模式 / 类型与带宽 / 开源与用途）', '7 个核心概念（5 模式 + Codec2 + ARQ）', '5 条要点', '页尾自测 / 相关主题：未登记，不出现'],
     note: '不写 URL / 不落盘 / 不发请求；模式字段、概念原文与要点逐字照录 core。用途分路、开源 / 闭源徽标、带宽条与底座关系是呈现派生，原文整句仍在模式卡里。本路由不在 topic_quiz::TOPIC_TOPS / related::RELATED 中，页尾不追加外壳块。',
+  },
+  '/modes': {
+    source: 'ham_web_core::modes::{DIGITAL_MODES, DIGITAL_USAGE} · core::search::knowledge_index · topic_quiz::TOPIC_TOPS · related::RELATED',
+    availability: '编译期静态数据 · 本地可得；页尾自测读本地题库',
+    empty: '常量恒非空（modes_are_populated 断言 ≥10 模式 / ≥5 用途）；本页无加载 / 错误态',
+    items: ['19 条数字模式（名称 / 缩写 / 类型 / 带宽 / 说明）', '7 组按用途选模式（用途 / 说明）', '站内搜索 19 条（外壳）', '自测 3 题（外壳）', '相关主题 5 条（外壳）'],
+    note: '不写 URL / 不落盘 / 不发请求；模式五字段与用途两组逐字照录 core。语音 / 数据分族、带宽对数刻度、用途模式 chips 与计数是呈现派生，原文读数仍在各字段与条文里。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约。',
   },
   '/china-ham': {
     source: 'ham_web_core::china_ham::{XW2_TRANSPONDERS, PMR_VS_HAM, CHINA_HAM_CONCEPTS, CHINA_HAM_TIPS} · data/knowledge-i18n/{en,es}/china_ham.json',

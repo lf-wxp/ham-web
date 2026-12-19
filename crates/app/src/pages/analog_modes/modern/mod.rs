@@ -26,7 +26,8 @@ mod spectrum;
 use ham_web_core::analog_modes::{ANALOG_MODES, ANALOG_VS_DIGITAL, SIDEBAND_RULES, bandwidth_pos};
 use ham_web_core::text::format_ordinal as mode_no;
 
-use crate::i18n::{pair, t, tp};
+use crate::i18n::{mode_count_text, pair, t, tp};
+use crate::kit_modern::{flag_attr, left_style};
 
 pub(crate) use page::ModernAnalogModesPage;
 
@@ -44,14 +45,7 @@ pub(super) fn is_digital_compare(title: &str) -> bool {
 
 /// 刻度在 100Hz–30kHz 对数轴上的 `data-major` 值与 `left` 样式（轴与行轨道共用）。
 pub(super) fn tick_placement(hz: u32, major: bool) -> (&'static str, String) {
-  let major = if major { "1" } else { "0" };
-  (major, format!("left:{:.2}%", bandwidth_pos(hz)))
-}
-
-/// 「N 模式」复数文案。
-fn mode_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.am-mode-count", count, &[&n])
+  (flag_attr(major), left_style(bandwidth_pos(hz)))
 }
 
 /// 「N 条惯例」复数文案。

@@ -509,6 +509,36 @@ html[data-ui-style="modern"].js-motion
     }
   }
 
+  /* ---------- 数字模式 /modes（签名 index） ----------
+     模式行与用途卡只是扫读辅助、不是链接：悬停 120ms 按族铺 3% 洗底
+     （语音行动橙 / 数据蓝；用途卡在卡面上铺 3% 行动橙），不改高度、不位移、
+     不出现指针手型；页面没有别的交互动作。 */
+  #route-content[data-sig="index"] .md-dm-page .md-dm-mode,
+  #route-content[data-sig="index"] .md-dm-page .md-dm-use {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="index"] .md-dm-page .md-dm-mode[data-family="voice"]:hover {
+      background-color: color-mix(in srgb, var(--md-accent) 3%, transparent);
+    }
+
+    #route-content[data-sig="index"] .md-dm-page .md-dm-mode[data-family="data"]:hover {
+      background-color: color-mix(in srgb, var(--md-blue) 3%, transparent);
+    }
+
+    #route-content[data-sig="index"] .md-dm-page .md-dm-use:hover {
+      background-color: color-mix(in srgb, var(--md-accent) 3%, var(--md-surface-2));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #route-content[data-sig="index"] .md-dm-page .md-dm-mode,
+    #route-content[data-sig="index"] .md-dm-page .md-dm-use {
+      transition: none;
+    }
+  }
+
   /* ---------- 法规原文库 /radio-law（签名 read） ----------
      目录行 / 卷头题目索引是锚点链接，条文行只是阅读定位：悬停 120ms 只换底 / 描边，
      不改高度、不位移、不出现指针手型；页面没有别的交互动作。 */

@@ -1,4 +1,4 @@
-//! 模拟与数字模式只共享单个读数的解释和定位，范围、分档与单位归属由各专题决定。
+//! 模式专题共用读数校验和定位；两种数字模式逐档带单位，模拟模式另有共享单位与范围。
 
 /// 解析只接受轴内的完整十进制读数；先判界再取整，避免把 49.9 Hz 画在 50 Hz 上。
 pub(crate) fn parse_hz(number: &str, unit: &str, min_hz: u32, max_hz: u32) -> Option<u32> {
@@ -20,6 +20,20 @@ pub(crate) fn parse_hz(number: &str, unit: &str, min_hz: u32, max_hz: u32) -> Op
   (f64::from(min_hz)..=f64::from(max_hz))
     .contains(&hz)
     .then(|| hz.round() as u32)
+}
+
+/// 数字模式各档独立带单位；任一档不完整就只显示原文，避免把双档误读成单档。
+pub(crate) fn digital_marks(text: &str, min_hz: u32, max_hz: u32) -> Vec<u32> {
+  text
+    .split('/')
+    .map(|part| {
+      let part = part.trim();
+      let part = part.strip_prefix('约').unwrap_or(part);
+      let (number, unit) = part.split_at(part.find(|c: char| c.is_ascii_alphabetic())?);
+      parse_hz(number, unit, min_hz, max_hz)
+    })
+    .collect::<Option<Vec<_>>>()
+    .unwrap_or_default()
 }
 
 /// 对数轴上的百分比位置。与读数解析不同，定位时轴外频率贴最近的端点。

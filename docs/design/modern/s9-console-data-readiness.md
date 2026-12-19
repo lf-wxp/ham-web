@@ -71,7 +71,7 @@
 | 11 | `/waveform-lab`（`toolworkbench`） | 四站机架、01 波形台（时域 + 频谱 + 功率）、02 符号台（星座 + 眼图）、03 滤波台（幅频 + 相频 + 群延迟）、04 容量台（SE–SNR + 极限尺） | `pages/waveform_lab/`：波形 / 星座眼图 / 滤波器 / 香农容量 | 一一对应（2026-12-13 重画） | C12 已修；四座台位与页面模块逐项对应 |
 | 12 | `/sdr-waterfall`（`lab`） | 页头信号链、观测台（频谱 / 瀑布 / 增益 / 录音）、噪声本底、WAV 离线分析、6 态矩阵 | `pages/sdr_waterfall/`：麦克风 / WAV、频谱、瀑布、底噪、录音 | 一一对应（2026-12-13 重画） | A19；U4 U5 已修（相对读数 · 无解码日志） |
 | 13 | `/formulas`（`indexref`） | 公式分组 + 单位换算：6 组 35 条、4 组 14 项、43 个计算入口 | `pages/formulas.rs`：公式分组 + 单位换算 | 对应（2026-12-12 重画） | 29 条可代入 / 6 条仅展示；C6 已修 |
-| 14 | `/modes`（`knowledge`） | 模式对比、频段划分、设备参数对照、天线示意、相关专题 | `pages/modes.rs`：数字模式 19 行 + 用法 | 内容错位 | 其余分属 `/bandplan` `/gear` `/antennas`；C7 |
+| 14 | `/modes`（`knowledge`） | 模式图谱：19 模式 × 5 字段按语音·数据两族 + 共用 5Hz–20kHz 对数带宽尺 + 7 条用途索引 + 页尾自测 / 相关主题 | `pages/modes.rs`：数字模式 19 行 + 用法 | 一一对应（2026-12-19 原位重画） | C7 已修；产品页未改 |
 | 15 | `/dashboard`（`dashboard`） | SFI / Kp、DX spots 计数、PSKR 覆盖率、30 天通量趋势、波段状态、DX 点位、信号强度分布 | `pages/dashboard/`：`solar_card` / `spots_card` / `alert_card` / `iss_card` / `wanted_card` / `watch_card` | 部分对应 | A17；N1 N2 N3 N4 N5；U1 U2；C13 |
 | 16 | `/grayline`（`map`） | 灰线、卫星过境 AOS–LOS、网格读数 | `pages/grayline.rs` + `pages/map/` | 内容错位 | 卫星过境属于 `/satellites`；C8 |
 | 17 | `/log`（`log`） | 最近通联、QSO 字段、QSL 卡片设计 | `pages/log/`：`entry_form` / `entry_list` / `log_stats_panel` / `qsl_status` | 部分对应 | A14；QSL 设计器在 `/qsl-designer`（入口缺口，非数据缺口） |

@@ -334,6 +334,11 @@ pub fn tf_around(key: &str) -> (String, String) {
   split_placeholder(&t(key))
 }
 
+/// 模拟模式、数字模式与现代数字模式共用的模式计数。
+pub(crate) fn mode_count_text(count: usize) -> String {
+  tp("knowledge.am-mode-count", count, &[&count.to_string()])
+}
+
 /// 紧凑计数读数（首页 OnAir、DX Spots 标题行）：中文带量词「条」，英 / 西语保持裸数字。
 ///
 /// 不新增中文「{} 条」词条：该释义已由公式页 `exam.formula-item-count` 占用（反向索引唯一），

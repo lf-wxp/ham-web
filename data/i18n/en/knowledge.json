@@ -1009,5 +1009,41 @@
   "knowledge.mdm-tag-interop": "Interop",
   "knowledge.mdm-tag-emergency": "Emergency",
   "knowledge.mdm-tag-peer": "Peer",
-  "knowledge.mdm-rules-foot": "Tags ({}) are presentational grouping; {} are quoted verbatim from the source in the original order."
+  "knowledge.mdm-rules-foot": "Tags ({}) are presentational grouping; {} are quoted verbatim from the source in the original order.",
+  "knowledge.dm-kicker": "MODES / DIGITAL",
+  "knowledge.dm-title-en": "DIGITAL MODES",
+  "knowledge.dm-usage-count": {
+    "one": "{} use",
+    "other": "{} uses"
+  },
+  "knowledge.dm-type-count": {
+    "one": "{} type",
+    "other": "{} types"
+  },
+  "knowledge.dm-kind-count": {
+    "one": "{} kind",
+    "other": "{} kinds"
+  },
+  "knowledge.dm-scope": "Quick reference for digital voice and data modes only: mode / abbreviation / type / bandwidth / description, plus {} mode-by-use indexes; no software installation, QSO procedures, equipment parameters or frequency plans.",
+  "knowledge.dm-kinds-panel": "TYPE FAMILIES / KINDS",
+  "knowledge.dm-family-voice": "Voice",
+  "knowledge.dm-family-voice-rule": "Source type contains “digital voice”",
+  "knowledge.dm-family-data-rule": "Other source types start with “data”",
+  "knowledge.dm-legend-voice": "Voice {}",
+  "knowledge.dm-legend-data": "Data {}",
+  "knowledge.dm-range-panel": "NUMERIC BANDWIDTH / RANGE",
+  "knowledge.dm-range-source": "parsed from source",
+  "knowledge.dm-range-extremes": "Narrowest {} · widest {}",
+  "knowledge.dm-atlas-panel": "MODE ATLAS",
+  "knowledge.dm-atlas-split": "{} voice / {} data",
+  "knowledge.dm-atlas-tail": "one shared log scale",
+  "knowledge.dm-axis-note": "Log scale · 5Hz–20kHz",
+  "knowledge.dm-rack-foot": "Bandwidth ticks are derived from the source bandwidth text: numeric readings are placed on the 5Hz–20kHz log axis, and two-value readings draw two ticks; “within voice bandwidth / packet channel / variable” have no fixed value, so only a baseline marked “text reading” is drawn. The readout quotes the source verbatim and wins if the two conflict. Families are derived from whether the source type contains “digital voice”; order within each family matches the source.",
+  "knowledge.dm-readout-text": "Text reading",
+  "knowledge.dm-uses-panel": "USE INDEX",
+  "knowledge.dm-uses-meta": {
+    "one": "{} use · source order",
+    "other": "{} uses · source order"
+  },
+  "knowledge.dm-uses-foot": "All {} uses and their descriptions are shown in full. The abbreviations beside each title come from the mode names at the start of the description. They are for reference only, not links."
 }

@@ -1,4 +1,7 @@
-//! 业余无线电数字语音与数据模式速查。
+//! 数字模式（像素风）：保留旧版 19 行四列表与 7 组「按用途选模式」清单。
+//!
+//! 现代风按设计板 `knowledge` 落成 S9「模式图谱」（`modern/`），两套视图共用
+//! `ham_web_core::modes` 的静态常量。
 
 use ham_web_core::modes::{DIGITAL_MODES, DIGITAL_USAGE};
 use leptos::prelude::*;
@@ -7,13 +10,9 @@ use crate::components::common::{PageContainer, PageHeader, SectionCard};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn ModesPage() -> impl IntoView {
-  set_title("shell.digital-modes");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelModesPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader title=move || t("shell.digital-modes") subtitle=move || t("knowledge.digital-voice-and-data") />

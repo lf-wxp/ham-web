@@ -85,6 +85,16 @@ async function firstFrame(
 test.describe("响应：重活不挡首帧", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test("现代风数字模式：图谱首帧可读，用途索引随后挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const count = await firstFrame(page, "/modes", ".md-dm-use", { readyText: "模式图谱" });
+    expect(count, "图谱首次出现时尚未构建用途卡").toBe(0);
+    await expect(page.locator(".md-dm-mode")).toHaveCount(19);
+    await expect(page.locator(".md-dm-use")).toHaveCount(7);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗，折叠线以下的块才浮现", async ({ page }) => {
     await seedModern(page);
     // 从首页出发：`/` → `/glossary` 是「前进」，待浮现的块应带 12px 位移。

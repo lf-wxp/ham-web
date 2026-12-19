@@ -12723,4 +12723,48 @@ html[data-theme='light'] .s9-rbn-page .s9-tag--gold {
 #board[data-view='mobile'] .s9-bk-page .s9-panel-head { flex-wrap: wrap; row-gap: 2px; }
 
 #board[data-view='mobile'] .s9-bk-contract .s9-tbl { min-width: 640px; }
+
+.s9-dma-panel-foot .s9-note { display: block; }
+
+.s9-dma-after-cell .s9-note { line-height: 1.65; }
+
+.s9-dma-contract .s9-tbl { table-layout: fixed; width: 100%; min-width: 720px; }
+
+.s9-dma-contract .s9-tbl th:nth-child(1) { width: 96px; }
+
+.s9-dma-contract .s9-tbl th:nth-child(2) { width: 34%; }
+
+.s9-dma-contract .s9-tbl th:nth-child(3) { width: 30%; }
+
+.s9-dma-contract .s9-tbl th:nth-child(4) { width: 124px; }
+
+.s9-dma-contract .s9-tbl td { vertical-align: top; overflow-wrap: anywhere; }
+
+.s9-dma-family-panel .s9-tbl td { vertical-align: top; overflow-wrap: anywhere; }
+
+.s9-dma-contract > .s9-note { display: block; padding: 0 16px 6px; }
+
+.s9-dma-contract .s9-ds-badge { white-space: nowrap; }
+
+.s9-dma-family-panel .s9-ds-badge { white-space: nowrap; }
+
+.s9-dma-family-panel > .s9-note { display: block; padding: 0 16px 14px; }
+
+@media (max-width: 720px) {
+.s9-dma-page .s9-panel-head { flex-wrap: wrap; row-gap: 2px; }
+
+.s9-dma-page .s9-panel-head .s9-panel-meta { margin-left: 0; }
+
+.s9-dma-contract > .s9-note { padding: 0 13px 6px; }
+
+.s9-dma-family-panel > .s9-note { padding: 0 13px 12px; }
+}
+
+#board[data-view='mobile'] .s9-dma-page .s9-panel-head { flex-wrap: wrap; row-gap: 2px; }
+
+#board[data-view='mobile'] .s9-dma-page .s9-panel-head .s9-panel-meta { margin-left: 0; }
+
+#board[data-view='mobile'] .s9-dma-contract > .s9-note { padding: 0 13px 6px; }
+
+#board[data-view='mobile'] .s9-dma-family-panel > .s9-note { padding: 0 13px 12px; }
 }

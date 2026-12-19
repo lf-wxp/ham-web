@@ -1745,3 +1745,156 @@ html[data-reduce='1'] .pp-s9-embed *::after {
     box-shadow: inset 3px 0 0 var(--cobalt) !important;
   }
 }
+
+/* ============================================================
+   PIXEL PRESS · 数字模式（/modes）：模式图谱 · 双墨分族 + 硬边刻度
+   布局沿用 S9 模式图谱（页头类型分族 / 语音 5 + 数据 14 / 共用 5Hz–20kHz 对数尺 /
+   7 张用途索引卡），皮肤按 Pixel Press 替换：语音 = 朱红第二墨、数据 = 钴蓝；
+   分族面板与用途卡做成 2px 墨框 + 硬投影的 L1 小卡，带宽轨迹加 2px 墨框与硬边刻度块。
+   ============================================================ */
+@scope (.pp-s9-embed) {
+  /* 页头类型分族：面板做成 L1 小卡，拆分条硬边双墨。 */
+  :scope .s9-page .s9-dma-cover {
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+
+  :scope .s9-page .s9-dma-cover-head {
+    border-bottom: 2px solid var(--ink) !important;
+    color: var(--ink-2) !important;
+    font-family: var(--font-display) !important;
+    letter-spacing: .04em;
+  }
+
+  :scope .s9-page .s9-dma-split {
+    height: 10px;
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    box-shadow: none !important;
+  }
+
+  :scope .s9-page .s9-dma-split i[data-family='voice'] { background: var(--verm) !important; }
+  :scope .s9-page .s9-dma-split i[data-family='data'] { background: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-dma-cover-legend { color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-cover-legend i { width: 8px; height: 8px; }
+  :scope .s9-page .s9-dma-cover-legend [data-family='voice'] i { background: var(--verm) !important; }
+  :scope .s9-page .s9-dma-cover-legend [data-family='data'] i { background: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-dma-kind-row { color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-kind-row i { width: 8px; height: 8px; }
+  :scope .s9-page .s9-dma-kind-row[data-family='voice'] i { background: var(--verm) !important; }
+  :scope .s9-page .s9-dma-kind-row[data-family='data'] i { background: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-dma-range { border-top: 2px solid var(--ink) !important; }
+  :scope .s9-page .s9-dma-range-head {
+    color: var(--ink-2) !important;
+    font-family: var(--font-display) !important;
+    letter-spacing: .04em;
+  }
+  :scope .s9-page .s9-dma-range-value { font-family: var(--font-num) !important; color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-range-note { color: var(--ink-2) !important; }
+
+  /* 带宽轴：纸底 + 2px 墨线，刻度线改为硬边方块刻线。 */
+  :scope .s9-page .s9-dma-axis {
+    background: var(--paper) !important;
+    border-bottom: 2px solid var(--ink) !important;
+  }
+  :scope .s9-page .s9-dma-axis-title { font-family: var(--font-display) !important; }
+  :scope .s9-page .s9-dma-axis-note { color: var(--ink-2) !important; font-family: var(--font-num) !important; }
+  :scope .s9-page .s9-dma-axis-track { border-top: 2px solid var(--ink) !important; }
+  :scope .s9-page .s9-dma-axis-tick { width: 2px; height: 6px; background: var(--ink) !important; }
+  :scope .s9-page .s9-dma-axis-tick[data-major='1'] { height: 10px; }
+  :scope .s9-page .s9-dma-axis-tick span { color: var(--ink-2) !important; font-family: var(--font-num) !important; }
+
+  /* 两条族带：2px 实线分隔，4px 族色左轨。 */
+  :scope .s9-page .s9-dma-family { border-top: 2px solid var(--ink) !important; }
+  :scope .s9-page .s9-dma-family-head {
+    background: var(--paper) !important;
+    border-bottom: 1px solid var(--rule) !important;
+  }
+  :scope .s9-page .s9-dma-family[data-family='voice'] .s9-dma-family-head {
+    box-shadow: inset 4px 0 0 var(--verm) !important;
+  }
+  :scope .s9-page .s9-dma-family[data-family='data'] .s9-dma-family-head {
+    box-shadow: inset 4px 0 0 var(--cobalt) !important;
+  }
+  :scope .s9-page .s9-dma-family-title { font-family: var(--font-display) !important; letter-spacing: .02em; }
+  :scope .s9-page .s9-dma-family-en { color: var(--ink-2) !important; font-family: var(--font-num) !important; }
+  :scope .s9-page .s9-dma-family-rule { color: var(--ink-2) !important; }
+  :scope .s9-page .s9-dma-family-count { color: var(--ink) !important; font-family: var(--font-num) !important; }
+
+  /* 模式行：语音朱红 / 数据钴蓝；悬停 8% 洗底、不位移（静态行）。 */
+  :scope .s9-page .s9-dma-mode { border-top: 1px solid var(--rule) !important; }
+  :scope .s9-page .s9-dma-mode[data-family='voice']:hover {
+    background: color-mix(in srgb, var(--verm) 8%, transparent) !important;
+  }
+  :scope .s9-page .s9-dma-mode[data-family='data']:hover {
+    background: color-mix(in srgb, var(--cobalt) 8%, transparent) !important;
+  }
+  :scope .s9-page .s9-dma-no { color: var(--ink-2) !important; font-family: var(--font-num) !important; }
+  :scope .s9-page .s9-dma-name { color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-mode[data-family='voice'] .s9-dma-abbr { color: var(--verm) !important; }
+  :scope .s9-page .s9-dma-mode[data-family='data'] .s9-dma-abbr { color: var(--cobalt) !important; }
+
+  /* 类型徽标：2px 族色描边 + 纸底。 */
+  :scope .s9-page .s9-dma-kind {
+    border: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-display) !important;
+    letter-spacing: .02em;
+  }
+  :scope .s9-page .s9-dma-kind[data-tone='voice'] { border-color: var(--verm) !important; color: var(--verm) !important; }
+  :scope .s9-page .s9-dma-kind[data-tone='data'] { border-color: var(--cobalt) !important; color: var(--cobalt) !important; }
+
+  :scope .s9-page .s9-dma-readout-label { color: var(--ink-2) !important; }
+  :scope .s9-page .s9-dma-readout-value { color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-desc { color: var(--ink) !important; }
+
+  /* 带宽轨迹：2px 墨框 + 硬边刻度块；文字读数保留纸底虚线与短注。 */
+  :scope .s9-page .s9-dma-track {
+    height: 12px;
+    background-color: var(--panel) !important;
+    box-shadow: inset 0 0 0 2px var(--ink) !important;
+  }
+  :scope .s9-page .s9-dma-grid { background: var(--rule) !important; opacity: 1 !important; }
+  :scope .s9-page .s9-dma-mark { top: 2px; bottom: 2px; width: 8px; }
+  :scope .s9-page .s9-dma-mode[data-family='voice'] .s9-dma-mark { background: var(--verm) !important; }
+  :scope .s9-page .s9-dma-mode[data-family='data'] .s9-dma-mark { background: var(--cobalt) !important; }
+  :scope .s9-page .s9-dma-track[data-kind='text'] {
+    background-image: linear-gradient(90deg, var(--rule) 50%, transparent 0) !important;
+  }
+  :scope .s9-page .s9-dma-track-note {
+    background: var(--panel) !important;
+    color: var(--ink-2) !important;
+    font-family: var(--font-num) !important;
+  }
+
+  /* 按用途选模式：7 张 L1 小卡，序号朱红、chips 2px 墨框。 */
+  :scope .s9-page .s9-dma-use {
+    border: 2px solid var(--ink) !important;
+    background: var(--panel) !important;
+    box-shadow: 2px 2px 0 var(--shadow) !important;
+  }
+  :scope .s9-page .s9-dma-use:hover {
+    background: color-mix(in srgb, var(--cobalt) 8%, var(--panel)) !important;
+  }
+  :scope .s9-page .s9-dma-use-no { color: var(--verm) !important; font-family: var(--font-num) !important; }
+  :scope .s9-page .s9-dma-use-name {
+    color: var(--ink) !important;
+    font-family: var(--font-display) !important;
+    font-size: 14px;
+  }
+  :scope .s9-page .s9-dma-use-chips { gap: 4px; }
+  :scope .s9-page .s9-dma-use-chip {
+    border: 2px solid var(--ink) !important;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-num) !important;
+    line-height: 16px;
+  }
+  :scope .s9-page .s9-dma-use-text { color: var(--ink) !important; }
+  :scope .s9-page .s9-dma-panel-foot .s9-note { color: var(--ink-2) !important; }
+}

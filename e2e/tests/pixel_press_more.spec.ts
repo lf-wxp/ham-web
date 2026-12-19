@@ -1,6 +1,6 @@
-import { expect, test } from "./fixtures";
+import { expect, expectTextBaselines, test } from "./fixtures";
 
-// 设计板 PIXEL PRESS 的「全站路由」面板（顶栏「更多」）：键盘契约。
+// 设计板 PIXEL PRESS 的「全站路由」面板（顶栏「更多」）：键盘契约；以及内嵌 S9 的「数字模式」板轨道基线。
 // 设计板不在产品 dist 里，由 playwright.config.ts 起的第二个静态服务托管（见 design_board_a11y.spec.ts 的说明）。
 
 const DESIGN_ORIGIN =
@@ -73,4 +73,14 @@ test("全站路由面板：搜索框里的 Home / End 仍是移动光标，不�
   await page.keyboard.press("End");
   await page.keyboard.press("Home");
   expect(await q.getAttribute("aria-activedescendant"), "Home / End 不应改动高亮").toBe(active);
+});
+
+// 设计板首载要并发拉几百个静态文件（本文件已串行），等待放宽到 30s 与 openMore 同口径。
+test("数字模式设计板：四条文字读数保留居中虚线", async ({ page }) => {
+  await page.goto(`${PRESS}#/modes`);
+  const board = page.locator(".pp-s9-embed .s9-dma-page");
+  await expect(board, "设计板首载后模式图谱才渲染").toBeVisible({ timeout: 30_000 });
+  const tracks = page.locator(".pp-s9-embed .s9-dma-track");
+  await expect(tracks).toHaveCount(19, { timeout: 30_000 });
+  await expectTextBaselines(page.locator('.pp-s9-embed .s9-dma-track[data-kind="text"]'));
 });

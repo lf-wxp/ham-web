@@ -325,7 +325,7 @@
 | 模式 · 数字 | `/analog-modes` | 模拟模式 | `pg_analog_modes` | `read` | `pg_analog_modes.js` | 页面级板（原位重画） | `OVR-/analog-modes` | 静态数据 · 5 模式 + 4 条边带 + 2 组对比 |
 | 模式 · 数字 | `/atv` | 业余电视 | `pg_atv` | `read` | `pg_atv.js` | 页面级板 | `OVR-/atv` | 静态数据 |
 | 模式 · 数字 | `/modern-digital-modes` | 现代数字模式 | `pg_modern_digital_modes` | `read` | `pg_modern_digital_modes.js` | 页面级板（原位重画） | `OVR-/modern-digital-modes` | 静态数据 · 5 模式 + 7 概念 + 5 条要点 |
-| 模式 · 数字 | `/modes` | 数字模式 | `knowledge` | `read` | `knowledge.js` | 页面级板 | `DC-modes` | 静态数据 |
+| 模式 · 数字 | `/modes` | 数字模式 | `knowledge` | `read` | `knowledge.js` | 页面级板（原位重画） | `OVR-/modes` | 静态数据 · 19 模式 + 7 用途 · 页尾自测 / 相关主题 |
 | 模式 · 数字 | `/modulation` | 调制理论 | `pg_modulation` | `read` | `pg_modulation.js` | 页面级板（原位重画） | `OVR-/modulation` | 静态数据 · 6 概念 + 4 方式 + 4 带宽 + 4 效应 + 4 检波 + 4 要点 · 页尾自测 / 相关主题 |
 | 模式 · 数字 | `/digital-comms` | 数字通信原理 | `pg_digital_comms` | `read` | `pg_digital_comms.js` | 页面级板（原位重画） | `DC-modes` | 静态数据 · 8 概念 + 7 方式 + 5 公式 + 7 编码 + 5 协议 + 6 链路 + 5 要点 · 页尾自测 / 相关主题 |
 | 模式 · 数字 | `/lora` | LoRa / Meshtastic / AREDN | `pg_lora` | `read` | `pg_lora.js` | 页面级板（原位重画） | `DC-modes` | 静态数据 · 6 概念 + 4 参数 + 4 频段 + 5 要点 · 页尾 0 外壳块 |

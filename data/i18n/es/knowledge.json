@@ -1009,5 +1009,41 @@
   "knowledge.mdm-tag-interop": "Interop",
   "knowledge.mdm-tag-emergency": "Emergencia",
   "knowledge.mdm-tag-peer": "Extremo",
-  "knowledge.mdm-rules-foot": "Las etiquetas ({}) son agrupación de presentación; {} se citan literalmente del original y en el mismo orden."
+  "knowledge.mdm-rules-foot": "Las etiquetas ({}) son agrupación de presentación; {} se citan literalmente del original y en el mismo orden.",
+  "knowledge.dm-kicker": "MODOS / DIGITAL",
+  "knowledge.dm-title-en": "MODOS DIGITALES",
+  "knowledge.dm-usage-count": {
+    "one": "{} uso",
+    "other": "{} usos"
+  },
+  "knowledge.dm-type-count": {
+    "one": "{} tipo",
+    "other": "{} tipos"
+  },
+  "knowledge.dm-kind-count": {
+    "one": "{} clase",
+    "other": "{} clases"
+  },
+  "knowledge.dm-scope": "Solo consulta rápida de los modos digitales de voz y datos: modo / abreviatura / tipo / ancho de banda / descripción, y {} índices para elegir modo según el uso; sin instalación de software, procedimientos de QSO, parámetros de equipo ni planes de frecuencia.",
+  "knowledge.dm-kinds-panel": "FAMILIAS DE TIPO / KINDS",
+  "knowledge.dm-family-voice": "Voz",
+  "knowledge.dm-family-voice-rule": "El tipo original contiene «voz digital»",
+  "knowledge.dm-family-data-rule": "El resto de tipos originales empieza por «datos»",
+  "knowledge.dm-legend-voice": "Voz {}",
+  "knowledge.dm-legend-data": "Datos {}",
+  "knowledge.dm-range-panel": "ANCHO NUMÉRICO / RANGE",
+  "knowledge.dm-range-source": "derivado del original",
+  "knowledge.dm-range-extremes": "Más estrecho {} · más ancho {}",
+  "knowledge.dm-atlas-panel": "ATLAS DE MODOS / MODE ATLAS",
+  "knowledge.dm-atlas-split": "{} voz / {} datos",
+  "knowledge.dm-atlas-tail": "una escala log común",
+  "knowledge.dm-axis-note": "Escala log · 5Hz–20kHz",
+  "knowledge.dm-rack-foot": "Las marcas de ancho de banda se derivan del texto original: los valores numéricos se colocan en la escala log 5Hz–20kHz y los de dos valores dibujan dos marcas; «dentro del ancho de voz / canal de paquetes / variable» no tienen valor fijo, así que solo se dibuja una línea base marcada como «lectura textual». En caso de discrepancia, prevalece el texto original del ancho de banda. Las familias se derivan de si el tipo original contiene «voz digital»; el orden dentro de cada familia coincide con el original.",
+  "knowledge.dm-readout-text": "Lectura textual",
+  "knowledge.dm-uses-panel": "ELIGE UN MODO SEGÚN EL USO / USE INDEX",
+  "knowledge.dm-uses-meta": {
+    "one": "{} uso · orden original",
+    "other": "{} usos · orden original"
+  },
+  "knowledge.dm-uses-foot": "Los {} usos y sus descripciones se muestran íntegramente. Las abreviaturas junto a cada título corresponden a los modos que se indican al principio de la descripción. Sirven de referencia, no son enlaces."
 }

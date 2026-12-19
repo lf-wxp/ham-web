@@ -159,15 +159,6 @@ pub fn bandwidth_pos(hz: u32) -> f64 {
   crate::bandwidth::log_position(hz, BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ)
 }
 
-/// 解析「类型与带宽」里 `·` 之后的单档带宽（`约 50 Hz` / `约 2.3 kHz`）。
-fn parse_bandwidth_part(part: &str) -> Option<u32> {
-  let part = part.trim();
-  let part = part.strip_prefix('约').map_or(part, str::trim_start);
-  let split = part.find(|c: char| c.is_ascii_alphabetic())?;
-  let (number, unit) = part.split_at(split);
-  crate::bandwidth::parse_hz(number, unit, BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ)
-}
-
 /// 把「类型与带宽」原文解析成轴上的频率标记（Hz）。
 ///
 /// 只为呈现派生：单值（`数据 · 约 50 Hz`）返回一个点，双档（`数据 · 约 500 Hz / 2.3 kHz`）
@@ -176,11 +167,7 @@ pub fn bandwidth_marks(type_bw: &str) -> Vec<u32> {
   let Some((_, tail)) = type_bw.split_once('·') else {
     return Vec::new();
   };
-  tail
-    .split('/')
-    .map(parse_bandwidth_part)
-    .collect::<Option<Vec<_>>>()
-    .unwrap_or_default()
+  crate::bandwidth::digital_marks(tail, BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ)
 }
 
 /// 模式类型（取「类型与带宽」首段）。
