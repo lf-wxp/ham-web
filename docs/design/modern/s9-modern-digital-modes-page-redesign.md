@@ -2,8 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/modern-digital-modes` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_modern_digital_modes`（`docs/design/modern/s9/src/pages/pg_modern_digital_modes.js` + `s9/style/page-specific.css` 的 `.s9-mdm-*` 段），
-> **产品页未改**（`crates/app/src/pages/modern_digital_modes.rs` 仍是「页头 + 7 条概念 + 5 行 3 列表 + 5 条要点」）。
-> **功能基线**：`crates/app/src/pages/modern_digital_modes.rs` 的**现行全部功能**——页头标题 / 副标题、7 条核心概念
+> **落地状态**：现代风产品页已按本方案实现（`crates/app/src/pages/modern_digital_modes/`，像素风保留旧版式），
+> 落地记录见 §10，验收与修复追踪见 §11，原「产品页未改」为设计提案阶段说明。
+> **功能基线**：重构前 `crates/app/src/pages/modern_digital_modes.rs`（现 `modern_digital_modes/pixel.rs` 保留旧版式）的**现行全部功能**——页头标题 / 副标题、7 条核心概念
 > （JS8Call / FreeDV / VARA / ARDOP / M17 / Codec2 声码器 / ARQ）、5 行模式对比（模式 / 类型与带宽 / 开源与用途）、
 > 5 条要点。路由外壳对本页**没有**追加「自测 3 题」或「相关主题」：`/modern-digital-modes` 不在
 > `topic_quiz::TOPIC_TOPS`、也不在 `related::RELATED`；逐项对照见 §1.1 与 §4.0。页尾没有溯源行，站点页脚由外壳承担。
@@ -13,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/modern-digital-modes`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计与产品落地映射（§10–§11）；
+> 像素风是否同步由后续产品决策。
 
 ---
 
@@ -550,7 +551,7 @@ Codec2 与 ARQ 作为共用底座单独成卡，原文仍是唯一事实」**。
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/modern-digital-modes']`：来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_modern_digital_modes.js`；原位提升不新增脚本 |
 | 同步 | `s9-console-page-coverage.md` §6 行改为页面级板 + `OVR-/modern-digital-modes`；spec / structure / data-readiness / data-todo / kit-mapping / README 的页面级 / 骨架计数同步为 60 + 126 |
-| 产品映射 | 产品页未改；落地时按 `.s9-mdm-*` 的结构与 token 重写 `crates/app/src/pages/modern_digital_modes.rs` 的现代风分支，`md-*` 类名另起，不复用 `s9-*`；像素风另议 |
+| 产品映射 | 现代风已落地：`crates/app/src/pages/modern_digital_modes/{mod.rs,modern/,pixel.rs}`（`mod.rs` 按皮肤派发，现代风按 `.s9-mdm-*` 的结构与 token 另起 `md-mdm-*` 类名，像素风保留旧版式） |
 
 ### 7.4 能力边界（明确不做）
 
@@ -624,3 +625,117 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 126
 **旧页让同一批 5 个模式在概念列表与三列表里各出现一次，手机还要横向拖 332px；新设计把它们合成 5 张模式卡，
 按数据 / 邮件与数字语音两路排，沿一条 50Hz–20kHz 对数尺读数，Codec2 与 ARQ 单独成底座，M17 的双用途与 VARA 的
 闭源 / Windows 约束都留在原文里，页尾明确没有外壳块。**
+
+## 10. 现代风产品落地记录（2026-12-19）
+
+- **代码落点**：`crates/app/src/pages/modern_digital_modes/`（`mod.rs` 按皮肤派发，仅现代风分支挂
+  `use_knowledge_i18n()`；`modern/` 下 `mod.rs` / `page.rs` / `head.rs` / `routes_panel.rs` / `bay.rs` /
+  `band_axis.rs` / `lane.rs` / `mode_row.rs` / `mode_track.rs` / `foundations_panel.rs` /
+  `foundation_card.rs` / `rules_panel.rs`；`pixel.rs` 保留旧 `KnowledgePage` + `ConceptsSection` +
+  `TableSection` + `BulletSection`，文件从单文件改为目录模块）。
+- **复用组件**：`ModernPageHead`（眉标 / 30px 标题 / 副标题；标题行经 `badge` 插槽放等宽后缀
+  `MODERN DIGITAL MODES` + 派生 `5 模式 · 7 概念 · 5 条要点` 并由 `display: contents` 参与标题行 flex；
+  范围说明走 `children`；静态标签与用途分流进 `actions`）、`ModernPanel`（模式台 / 共用底座 / 要点三块，
+  `H2` 标题 + 右侧口径，`flush` 贴边）、`ui::Badge`（`STATIC · 编译期` 中性 / `SIG · READ` 蓝）、
+  `ModernIcon`（数据路 `Grid` / 语音路 `Volume`）、`TextValue`、`i18n::{pair, t, tf, tp}`、
+  `kt_tracked`（`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`。
+  **新增页面级组件**：`MdmHead`、`RoutesPanel`、`ModeBay`、`BandAxis`、`ModeLane`、`ModeRow`、
+  `ModeTrack`、`FoundationsPanel`、`FoundationCard`、`RulesPanel`，均为本页专属结构，按一文件一组件拆分；
+  不新增跨页通用组件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/47-modern-digital-modes.css`（`md-mdm-*` 共 68 个类：
+  本分片 64 个 + `09-page-head.css` / `12-instrument.css` 共享规则 4 个 `md-mdm-count` / `md-mdm-head-tags` /
+  `md-mdm-scope` / `md-mdm-panel-foot`；追加到 `kit.css` 末尾并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与
+  `<480` 标题列表、`12-instrument.css` 的面板口径 / 脚注共享规则加入 `.md-mdm-page` /
+  `.md-mdm-panel-foot` 等；页头 / 用途分流 / 共用 50Hz–20kHz 对数尺模式台 / 共用底座 / 要点按设计板取值，
+  桌面 ≥1024 中文读数保持设计板单行，英 / 西语译文超出 248px 读数列时列内右对齐折行（不压身份列），
+  `<1024` 用途分流入页头下方（320px）、读数收窄 210px 可换行、文字纵排，`<720` 模式卡单列、读数折到名称下、
+  轴与轨道整宽（内距 13px）、次刻度标签隐藏、底座与要点纵排、用途分流全宽纵排。模式卡悬停在
+  `interaction.css` 的 `index` 签名分支（120ms 按用途 3% 洗底：数据路蓝 / 语音路行动橙，不改高度、无手型、
+  减弱动态时关闭）。
+- **数据口径**：`ham_web_core::modern_digital_modes` 新增呈现派生（不新增数据字段）：
+  `BANDWIDTH_MIN_HZ` / `BANDWIDTH_MAX_HZ`、`BANDWIDTH_TICKS`（9 刻度）、`bandwidth_marks`（从
+  「类型与带宽」原文解析单值 / 双档）、`bandwidth_pos`（50Hz–20kHz 对数轴百分比）、`ModeKind` /
+  `mode_kind`、`ModeGroup` / `mode_group`（M17 双用途归语音路）、`LicenseKind` / `LicenseProfile` /
+  `license_profile`（闭源免费 + Windows 平台）、`concept_desc`、`Foundation` / `foundations`
+  （Codec2 → FreeDV / M17；ARQ → VARA / ARDOP；JS8Call 不入底座）；单测锁定 5 行标记、设计板轴位置
+  （50→0% / 100→11.57% / 1k→50% / 20k→100% 等）、类型 / 许可与底座供给关系。页头计数、面板口径、泳道区间与
+  序号全部由数组长度 / 索引派生；模式 3 字段、7 条概念与 5 条要点经 `kt_tracked` 走知识库词典。
+  不写 URL、不落盘、不发业务请求。
+- **i18n**：新增 `knowledge.mdm-*` 词条 32 条（zh / en / es 三份齐全，中文释义全局唯一）；计数文案走 `tp`
+  复数（概念 / 路 / 模式共用，模式复用 `knowledge.am-mode-count`、要点复用 `knowledge.cw-tip-count`、
+  清单条目复用 `exam.formula-item-count`），并复用 `knowledge.modern-digital-modes*`、
+  `knowledge.am-axis-title`、`knowledge.atv-check-meta-tail`、`exam.static-compile-time`、
+  `exam.reference-page-tag`、`radio.watch-mode-data`、`shell.license`、`knowledge.band`、
+  `common.protocol`、`common.pair`。`RoutesPanel` 的底座简称取本地化名称里的专名词元
+  （`Codec2` / `ARQ`，三语一致）。
+- **产品映射与取舍**：
+  - **范围说明**：只保留本页功能边界一句；设计板里「页尾没有『自测 3 题』与『相关主题』……」是设计板
+    口径说明，不进正式产品页（本路由仍由外壳决定不追加页尾块）。
+  - **面板脚注**：设计板的「旧页……」「core 字符串」「只连 4 个模式」等内部数据口径词不进界面，改为
+    「原文」「逐字照录」，保留冲突时以读数为准与底座关系的语义。
+  - **装饰序号 / 文字对比度**：设计板 `.s9-mdm-mode-no` / `.s9-mdm-rule-no` 用 `--line-strong`，浅色下对
+    卡面不足 4.5:1；产品改用 `--md-fg-muted`（`aria-hidden` 与字号不变），类型 / 许可 / 标签文字用
+    `--md-*-ink`，纯数字 / 拉丁微标签保留 9.5–11px，中文标签走 `--md-text-3xs` / `xs` / `sm`。
+  - **断点归一化**：设计板 `max-width: 720px` 对应产品 `(width < 720px)`，720px 归平板（三列模式卡）；
+    `max-width: 1023px` 对应 `(width < 1024px)`。
+  - **页头列距**：设计板 `.s9-mdm-head` 为 24px；产品沿用共享 `--md-page-head-gap`（20px，见
+    [现代风规范](../../ui/modern.md) §3），页面不单独覆盖。
+  - **设计板评审区不进产品页**：版式状态 / 数据契约 / 族级参考 / 「页尾 / AFTER」说明不渲染；页面无溯源行。
+- **验收**：`e2e/tests/modern_digital_modes_modern.spec.ts` 覆盖页头派生计数 / 用途分流 / 9 刻度共用对数轴与
+  5 条轨道逐像素对齐 / 两路 3+2 模式卡逐字与类型·许可·平台徽标 / 单值与双档刻度位置 / 共用底座两张卡与
+  供给 chips / 要点 5 条逐字 / 数据路蓝与语音路橙悬停 / 三语 × 10 档宽度（1440…320）无溢出、五条读数不越出
+  模式卡且不压身份列、断点行为 / 五档深浅色 axe 扫描 / 像素风旧版式冒烟；`i18n_layout` 与 `mobile_overflow`
+  的 `/modern-digital-modes`（现代风 / 像素风 × 三语）通过。设计板 `pg_modern_digital_modes` 源码未改。
+
+## 11. 验收与修复追踪
+
+### 11.1 首次落地验收
+
+- **实现自检**：落地过程按设计板逐项核对——页头 30px 标题 / 等宽后缀 / 派生计数 / 范围说明 / 双静态标签 / 286px 用途分流（`<1024` 下移 320px 横排、`<720` 全宽纵排）；模式台 9 刻度 50Hz–20kHz 共用对数轴（主刻度 6 / 次刻度 3，`<720` 只留刻线）与 5 条模式轨道 44/38/26px 序号沟槽 + 248/210px 读数 + 10px 轨道；数据 / 邮件 3 条（JS8Call → VARA → ARDOP）与数字语音 2 条（FreeDV → M17）编号连续 01–05；共用底座 Codec2 / ARQ 两卡与供给 chips；5 条要点原文与派生标签。逐像素量取 1440px 下轴与 5 条轨道左右边界一致、页头列距 20px，三语 × 10 档宽度（1440…320）无横向溢出、面板口径在 `<480` 仍可见。
+- **单测与守卫**：`cargo make check` 通过（`cargo fmt --all -- --check`、clippy、`ham-web-core` 13 项新单测、`ham-web-app` 7 项新单测、`check-ui`、`check-structure`（2293 个 `md-*` 类 / 47 个 kit 分片）、`check-i18n`（三语各 7232 条、中文释义唯一）、`check-readme`、`press-check`、`check-data-sync`、`check-data-staleness`）。
+- **构建与体积**：`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内（主包 wasm raw 11,637,991 B / br 2,927,419 B；JS 胶水 16,738 B；样式表 br 96,276 B；`sw.js` 5,241 B；`decode-worker.js` 2,896 B）。主包 wasm 上限 2,929,000 → **2,933,000 B**、样式表 96,000 → **98,000 B**，基线与 `perf-budget.json`、[性能文档](../../engineering/performance.md) §5.1 / §5.2 已同步。
+- **发布版 e2e**：`modern_digital_modes_modern.spec.ts` **13/13** 通过（页头 / 用途分流 / 模式台逐字与几何、底座与要点、深色与浅色双路悬停、三语 × 10 档宽度、五档 axe 扫描、像素风冒烟）；旧 `modern_digital_modes.spec.ts` 2/2（像素风）；`i18n_layout` 与 `mobile_overflow` 限 `/modern-digital-modes`，现代风 / 像素风 × 三语各 6 项通过；相邻 `analog_modes_modern.spec.ts` 与 `atv_modern.spec.ts` 共 26 项通过（共享页头 / 面板规则回归）。
+
+### 11.2 提交前审核清单（2026-12-19）
+
+`refactory-review` 审核首次落地的未提交变更，未发现 P0 / P1 问题。3 项 P2、1 项 P3 均已修复并验证。
+
+- [x] **R1 · P2 · 用途分流**：`RoutesPanel` 前两行曾把中文单位放进 11px 数字栏。按 §4.2 恢复三行纯数字 `3 / 2 / 2`，面板头与泳道保留单位，三语断言通过。
+- [x] **R2 · P2 · 分层**：原来留在 `app` 的泳道分组、连续编号偏移、双用途名称、底座供给去重与简称解析已移入 `ham-web-core::modern_digital_modes`。总览、模式卡和编号共用 `LANE_ORDER`；单测覆盖原表顺序、M17 归属、跨底座去重和三语简称。
+- [x] **R3 · P2 · 重复实现**：两页改用 `crates/core/src/bandwidth.rs` 的 `parse_hz` / `log_position`。单测验证先判界再取整；模拟模式保留范围和共用单位，现代数字模式仍要求每档独立带单位。
+- [x] **R4 · P3 · 带宽几何**：原测试只校验 ARDOP 标记个数。现按 `markCenters` 比对五行七个标记与共用轴的像素位置，覆盖 ARDOP 的 500 Hz / 1.6 kHz 与 JS8Call 的 50 Hz 贴左特例。
+
+**负向验证**：旧发布版在三行纯数字断言处报出「3 模式 / 2 模式 / 2」。在浏览器中把 ARDOP 第二档临时移到 2.3 kHz（63.90%），确认位置已改后，新增断言在 1.6 kHz（57.84%）处报偏差 63.38px（容差 1px）。变异已撤销。
+
+**修复后验收**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 均通过，68 项资源未超预算（见[性能文档](../../engineering/performance.md) §5.1）。发布版 Chromium 回归 **39/39**：`modern_digital_modes_modern` 13 项、`modern_digital_modes` 2 项、`analog_modes_modern` 12 项；`mobile_overflow` 与 `i18n_layout` 限 `/modern-digital-modes`、`/analog-modes`，两套皮肤 × 三语共 12 项。
+
+### 11.3 第二轮审核与修复记录（2026-12-19）
+
+独立复审本次未提交变更（35 个文件）：对照设计板 `pg_modern_digital_modes` 逐块核对 UI 1:1，并复核逻辑、分层、
+重复实现、安全、性能与错误处理。**结论：未发现 P0 / P1 / P2，1:1 还原达标，建议提交**；5 项 P3 已全部修复并验证。
+
+- [x] **R5 · P3 · 桌面读数溢出（en / es）**：≥1024 时读数列固定 248px 且 `white-space: nowrap`，英 / 西语
+  M17 读数（`Digital voice / data · about 9 kHz` / `Voz / datos digitales · unos 9 kHz`）实测超出列宽约 30px，
+  从读数列向左溢进身份列。改为桌面中文保持 `nowrap`（`html[lang^="zh"]`，与设计板单行一致），英 / 西语超宽时
+  列内右对齐折行；e2e 新增五条模式读数「不越出模式卡、不压身份列」几何断言（三语 × 10 档）。
+  **负向验证**：1024px 下把读数强制回 `nowrap`，新增断言在 en / es 的 M17 行报出 30.4px 压入身份列；修复后
+  M17 读数折成两行（22 → 43px 高），zh 五行仍为单行 22px。`docs/ui/modern.md` 已同步。
+- [x] **R6 · P3 · 重复实现**：`RulesPanel` 脚注重写了 `tp("knowledge.cw-tip-count", …)`；改为调用
+  `super::tip_count_text(count)`，与页头、面板口径走同一实现。
+- [x] **R7 · P3 · 共享 CSS 注释过期**：`09-page-head.css` 的页头名单与「产品七页统一」、`tokens.css` 的
+  「七个网格页」及 24px 名单未随现代数字模式更新；已改为八页并补齐「业余电视 / 现代数字模式」。
+- [x] **R8 · P3 · 落地记录数字对账**：§10 的「`md-mdm-*` 68 个类」更正为「本分片 64 个 + 共享规则 4 个」，
+  单测数更正为 `ham-web-core` 13 项 / `ham-web-app` 7 项。
+- [x] **R9 · P3 · 脚注双源**：`knowledge.mdm-found-foot` 三语词条写死了底座供给关系与 JS8Call 序号；
+  新增单测 `foundation_foot_matches_the_derived_relations`，断言 zh 脚注必须包含每个底座的简称与全部 feeds、
+  以及未被底座供给的模式名与原表序号，数据表变化时先红。
+- **复核未改项**：`RULE_TAG_KEYS[index]` 与 `concept_desc(name).unwrap_or("")` 由现有单测保护静态数据，
+  不做运行时降级；安全（无输入 / 存储 / 网络 / 动态 HTML）、性能（静态小 DOM、无常驻动画）无问题；
+  `crates/core/src/bandwidth.rs` 已消除两页带宽解析重复，模拟模式行为等价。
+
+**修复后验收**：`cargo fmt --all -- --check`、`cargo clippy`（core 原生 + app wasm，`-D warnings`）、
+`cargo test -p ham-web-core --lib modern_digital_modes`（11/11）与 `bandwidth`（17/17）、
+`cargo test -p ham-web-app modern_digital_modes`（7/7）、`check-ui` / `check-structure` / `check-i18n`
+全部通过。`cargo make build-web`、`cargo make size-check` 通过（68 项资源在预算内；主包 wasm br 2,931,359 B /
+上限 2,933,000 B，样式表 br 96,421 B / 上限 98,000 B，基线已同步，见[性能文档](../../engineering/performance.md) §5.2）。
+发布版 Chromium：`modern_digital_modes_modern` 13/13 + 旧 `modern_digital_modes` 2/2，共 **15/15** 通过。

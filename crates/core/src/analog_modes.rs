@@ -152,27 +152,8 @@ pub fn bandwidth_marks(bandwidth: &str) -> Vec<BandwidthMark> {
   let input = bandwidth.trim();
   let values = input.trim_end_matches(|c: char| c.is_ascii_alphabetic());
   let unit = &input[values.len()..];
-  let scale = if unit.eq_ignore_ascii_case("kHz") {
-    1_000.0
-  } else if unit.eq_ignore_ascii_case("Hz") {
-    1.0
-  } else {
-    return Vec::new();
-  };
-  let parse_hz = |part: &str| {
-    let number = part.trim();
-    if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
-      || number.starts_with('.')
-      || number.ends_with('.')
-    {
-      return None;
-    }
-    let hz = number.parse::<f64>().ok()? * scale;
-    // 先判界再取整，不能让 99.9 Hz 变成轴上的合法读数。
-    (f64::from(BANDWIDTH_MIN_HZ)..=f64::from(BANDWIDTH_MAX_HZ))
-      .contains(&hz)
-      .then(|| hz.round() as u32)
-  };
+  let parse_hz =
+    |part: &str| crate::bandwidth::parse_hz(part, unit, BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ);
   let values = values.strip_prefix('约').unwrap_or(values);
   if let Some((left, right)) = values.split_once(['–', '—', '-']) {
     return match (parse_hz(left), parse_hz(right)) {
@@ -189,10 +170,7 @@ pub fn bandwidth_marks(bandwidth: &str) -> Vec<BandwidthMark> {
 
 /// 频率在 100Hz–30kHz 对数轴上的百分比位置（0–100）；轴外频率取最近的端点。
 pub fn bandwidth_pos(hz: u32) -> f64 {
-  let hz = hz.clamp(BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ);
-  let min = f64::from(BANDWIDTH_MIN_HZ).log10();
-  let max = f64::from(BANDWIDTH_MAX_HZ).log10();
-  (f64::from(hz).log10() - min) / (max - min) * 100.0
+  crate::bandwidth::log_position(hz, BANDWIDTH_MIN_HZ, BANDWIDTH_MAX_HZ)
 }
 
 /// 从边带惯例条文的括注中提取波段名（`80m` / `40m` 这类词元）。

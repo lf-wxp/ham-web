@@ -1,0 +1,774 @@
+/* ============================================================
+   现代数字模式 /modern-digital-modes（现代风 · DIGITAL LINK BENCH）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_modern_digital_modes.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/modern-digital-modes」段，
+   以及 `docs/design/modern/s9-modern-digital-modes-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   静态标签、用途分流）→ 模式台（50Hz–20kHz 共用对数带宽尺 + 数据 / 邮件 3
+   条与数字语音 2 条两路模式卡）→ 共用底座（Codec2 / ARQ）→ 要点。
+   模式行悬停在 `interaction.css` 的 `index` 签名分支；本文件只负责布局、
+   字体与静态状态。设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾说明
+   不进产品页。
+   ============================================================ */
+
+@layer components {
+  .md-mdm-page {
+    --md-mdm-no: 44px;
+    --md-mdm-readout: 248px;
+    --md-mdm-gap: 12px;
+  }
+
+  @media (width >= 1024px) {
+    .md-mdm-page .md-page-head-actions {
+      grid-row: 1 / span 4;
+    }
+
+    .md-mdm-head-side {
+      width: 286px;
+    }
+  }
+
+  .md-mdm-title-en {
+    color: var(--md-blue);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  /* 三个仪器面板都让内容贴住圆角内沿（轴底色 / 行悬停洗底 / 卡片边角）。 */
+  .md-mdm-rack,
+  .md-mdm-found-panel,
+  .md-mdm-rules-panel {
+    overflow: hidden;
+  }
+
+  /* ---------- 页头用途分流：只做索引，不复制模式卡正文 ---------- */
+  .md-mdm-routes {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdm-routes-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-mdm-split {
+    display: flex;
+    height: 5px;
+    margin: 8px 0 7px;
+    overflow: hidden;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-mdm-split i {
+    display: block;
+    height: 100%;
+  }
+
+  .md-mdm-split i[data-lane="data"] {
+    background-color: var(--md-blue);
+  }
+
+  .md-mdm-split i[data-lane="voice"] {
+    background-color: var(--md-accent);
+  }
+
+  .md-mdm-route-row {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 7px;
+    padding: 4px 0 5px;
+  }
+
+  .md-mdm-route-row + .md-mdm-route-row {
+    border-top: 1px solid color-mix(in srgb, var(--md-border) 70%, transparent);
+  }
+
+  .md-mdm-route-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-mdm-route-row[data-lane="data"] .md-mdm-route-dot {
+    background-color: var(--md-blue);
+  }
+
+  .md-mdm-route-row[data-lane="voice"] .md-mdm-route-dot {
+    background-color: var(--md-accent);
+  }
+
+  .md-mdm-route-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-mdm-route-count {
+    color: var(--md-fg);
+    font-size: 11px;
+  }
+
+  .md-mdm-route-list {
+    grid-column: 2 / -1;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .02em;
+    line-height: 1.5;
+  }
+
+  .md-mdm-license-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 3px;
+    padding-top: 7px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-mdm-license-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+  }
+
+  .md-mdm-license-dot[data-tone="green"] {
+    background-color: var(--md-green);
+  }
+
+  .md-mdm-license-dot[data-tone="gold"] {
+    background-color: var(--md-gold);
+  }
+
+  .md-mdm-license-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 带宽轴：与模式行共用同一组左右边界 ---------- */
+  .md-mdm-axis {
+    padding: 8px 16px 10px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdm-axis-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .md-mdm-axis-title {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-mdm-axis-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdm-axis-track {
+    position: relative;
+    height: 24px;
+    margin: 8px 0 0 calc(var(--md-mdm-no) + var(--md-mdm-gap));
+    border-top: 1px solid var(--md-border-strong);
+  }
+
+  .md-mdm-axis-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 5px;
+    background-color: var(--md-border);
+    font-style: normal;
+  }
+
+  .md-mdm-axis-tick[data-major="1"] {
+    height: 8px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-mdm-axis-tick span {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    /* 轴刻度只有数字与单位缩写，保持设计板的 10px 仪器微标签。 */
+    font-size: 10px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .md-mdm-axis-tick:first-child span {
+    transform: none;
+  }
+
+  .md-mdm-axis-tick:last-child span {
+    transform: translateX(-100%);
+  }
+
+  /* ---------- 用途分路：一条泳道头 + 若干模式卡；行内三带（身份 / 读数 / 文字） ---------- */
+  .md-mdm-lane {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdm-lane:first-of-type {
+    border-top: 0;
+  }
+
+  .md-mdm-lane-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 16px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdm-lane[data-lane="data"] .md-mdm-lane-head {
+    box-shadow: inset 2px 0 0 var(--md-blue);
+  }
+
+  .md-mdm-lane[data-lane="voice"] .md-mdm-lane-head {
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-mdm-lane-ico {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--md-blue);
+  }
+
+  .md-mdm-lane[data-lane="voice"] .md-mdm-lane-ico {
+    color: var(--md-accent);
+  }
+
+  .md-mdm-lane-title {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-mdm-lane-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-mdm-lane-count {
+    margin-left: auto;
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+  }
+
+  .md-mdm-lane-note {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+  }
+
+  .md-mdm-mode {
+    display: grid;
+    grid-template-columns: var(--md-mdm-no) minmax(0, 1fr) var(--md-mdm-readout);
+    grid-template-areas:
+      "no id readout"
+      "no bar bar"
+      "no text text";
+    column-gap: var(--md-mdm-gap);
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdm-mode-no {
+    grid-area: no;
+    padding-top: 3px;
+    /* 设计板 --line-strong 在浅色下对卡面仅 1.6:1；序号是可见文字，改用次要文字色保证 AA。 */
+    color: var(--md-fg-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .md-mdm-mode-id {
+    grid-area: id;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    min-width: 0;
+  }
+
+  .md-mdm-mode-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-mdm-type {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .md-mdm-type[data-type="data"] {
+    color: var(--md-blue-ink);
+    border-color: color-mix(in srgb, var(--md-blue) 55%, var(--md-border-strong));
+  }
+
+  .md-mdm-type[data-type="voice"] {
+    color: var(--md-accent-ink);
+    border-color: color-mix(in srgb, var(--md-accent) 55%, var(--md-border-strong));
+  }
+
+  .md-mdm-type[data-type="mixed"] {
+    color: var(--md-fg);
+    border-color: var(--md-border-strong);
+    border-top-color: var(--md-accent);
+    border-bottom-color: var(--md-blue);
+  }
+
+  .md-mdm-license {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .md-mdm-license[data-tone="green"] {
+    color: var(--md-green-ink);
+    border-color: color-mix(in srgb, var(--md-green) 45%, var(--md-border));
+  }
+
+  .md-mdm-license[data-tone="gold"] {
+    color: var(--md-gold-ink);
+    border-color: color-mix(in srgb, var(--md-gold) 45%, var(--md-border));
+  }
+
+  .md-mdm-platform {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-mdm-readout {
+    grid-area: readout;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    justify-self: end;
+  }
+
+  .md-mdm-readout-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdm-readout-value {
+    color: var(--md-fg);
+    font-size: 14px;
+    letter-spacing: .01em;
+    text-align: right;
+  }
+
+  /* 中文读数在设计板的 248px 读数列内单行放得下，保持 nowrap；英 / 西语译文更长，
+     超出时在列内右对齐折行，避免溢出到身份列。 */
+  @media (width >= 1024px) {
+    html[lang^="zh"] .md-mdm-readout-value {
+      white-space: nowrap;
+    }
+  }
+
+  .md-mdm-bar {
+    grid-area: bar;
+    margin-top: 9px;
+  }
+
+  .md-mdm-track {
+    position: relative;
+    display: block;
+    height: 10px;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-mdm-grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--md-border);
+    opacity: .8;
+  }
+
+  .md-mdm-grid[data-major="1"] {
+    background-color: var(--md-border-strong);
+  }
+
+  .md-mdm-mark {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 7px;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-blue);
+    transform: translateX(-50%);
+  }
+
+  .md-mdm-mode[data-lane="voice"] .md-mdm-mark {
+    background-color: var(--md-accent);
+  }
+
+  .md-mdm-mark[data-edge="low"] {
+    transform: none;
+  }
+
+  .md-mdm-text {
+    grid-area: text;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 6px 20px;
+    margin-top: 10px;
+  }
+
+  .md-mdm-field {
+    min-width: 0;
+  }
+
+  .md-mdm-field-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-mdm-field-value {
+    margin: 3px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-mdm-field--desc .md-mdm-field-value {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ---------- 共用底座：两张概念卡，供给关系用模式 chips 表示 ---------- */
+  .md-mdm-found-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-mdm-found {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdm-found[data-tone="accent"] {
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-mdm-found[data-tone="blue"] {
+    box-shadow: inset 2px 0 0 var(--md-blue);
+  }
+
+  .md-mdm-found-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-mdm-found-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .md-mdm-found-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .md-mdm-found-tag[data-tone="green"] {
+    color: var(--md-green-ink);
+    border-color: color-mix(in srgb, var(--md-green) 45%, var(--md-border));
+  }
+
+  .md-mdm-found-tag[data-tone="blue"] {
+    color: var(--md-blue-ink);
+    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+  }
+
+  .md-mdm-found-kind {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdm-found-desc {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .md-mdm-found-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdm-found-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdm-found-chip {
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    line-height: 18px;
+  }
+
+  /* ---------- 要点：5 条原文 + 派生标签；不新增可点控件 ---------- */
+  .md-mdm-rules {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-mdm-rule {
+    display: grid;
+    grid-template-columns: 40px 72px minmax(0, 1fr);
+    grid-template-areas: "no tag text";
+    gap: 8px 14px;
+    padding: 11px 16px 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdm-rule:first-child {
+    border-top: 0;
+  }
+
+  .md-mdm-rule-no {
+    grid-area: no;
+    padding-top: 1px;
+    /* 与模式序号同理：装饰序号改用次要文字色保证浅色对比度。 */
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-mdm-rule-tag {
+    grid-area: tag;
+    align-self: start;
+    justify-self: start;
+    max-width: 100%;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 18px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .md-mdm-rule-text {
+    grid-area: text;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：用途分流移到页头下方；读数收窄；概念与用途纵排 ---------- */
+  @media (width < 1024px) {
+    .md-mdm-page {
+      --md-mdm-no: 38px;
+      --md-mdm-readout: 210px;
+    }
+
+    .md-mdm-page .md-page-head-actions {
+      grid-row: 5;
+    }
+
+    .md-mdm-head-side {
+      flex: 0 1 auto;
+      align-items: flex-start;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .md-mdm-routes {
+      width: 320px;
+    }
+
+    .md-mdm-text {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-mdm-readout {
+      max-width: 210px;
+    }
+  }
+
+  /* ---------- 窄屏：模式卡单列、读数跟在名称下、带宽条整宽；底座与要点纵排 ---------- */
+  @media (width < 720px) {
+    .md-mdm-page {
+      --md-mdm-no: 26px;
+      --md-mdm-gap: 10px;
+    }
+
+    .md-mdm-page .md-page-head-actions {
+      width: 100%;
+    }
+
+    .md-mdm-head-side {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-mdm-routes {
+      width: auto;
+    }
+
+    .md-mdm-license-note {
+      margin-left: 0;
+    }
+
+    .md-mdm-mode {
+      grid-template-columns: var(--md-mdm-no) minmax(0, 1fr);
+      grid-template-areas:
+        "no id"
+        "no readout"
+        "bar bar"
+        "text text";
+      padding: 12px 13px 13px;
+    }
+
+    .md-mdm-readout {
+      align-items: flex-start;
+      justify-self: start;
+      max-width: none;
+      margin-top: 5px;
+    }
+
+    .md-mdm-readout-value {
+      text-align: left;
+    }
+
+    .md-mdm-axis {
+      padding: 8px 13px 10px;
+    }
+
+    .md-mdm-axis-track {
+      margin-right: 0;
+      margin-left: 0;
+    }
+
+    .md-mdm-axis-tick span {
+      font-size: 9px;
+    }
+
+    .md-mdm-axis-tick[data-minor="1"] span {
+      display: none;
+    }
+
+    .md-mdm-lane-head {
+      padding: 8px 13px;
+    }
+
+    .md-mdm-lane-count {
+      margin-left: 0;
+    }
+
+    .md-mdm-found-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-mdm-rule {
+      grid-template-columns: 30px minmax(0, 1fr);
+      grid-template-areas:
+        "no tag"
+        "no text";
+      gap: 4px 10px;
+      padding: 10px 13px 11px;
+    }
+  }
+}

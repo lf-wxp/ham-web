@@ -968,5 +968,46 @@
   "knowledge.atv-check-meta-tail": "source order",
   "knowledge.atv-tip-tag-1": "Compliance",
   "knowledge.atv-tip-tag-4": "Reception",
-  "knowledge.atv-check-foot": "The tags are presentation groups ({} / {} / {} / {}), not clickable filters; this checklist is not a to-do list and stores no checked state."
+  "knowledge.atv-check-foot": "The tags are presentation groups ({} / {} / {} / {}), not clickable filters; this checklist is not a to-do list and stores no checked state.",
+  "knowledge.mdm-kicker": "MODES / MODERN DIGITAL",
+  "knowledge.mdm-title-en": "MODERN DIGITAL MODES",
+  "knowledge.mdm-concept-count": {
+    "one": "{} concept",
+    "other": "{} concepts"
+  },
+  "knowledge.mdm-lane-count": {
+    "one": "{} lane",
+    "other": "{} lanes"
+  },
+  "knowledge.mdm-fed-count": {
+    "one": "shared by {} mode",
+    "other": "shared by {} modes"
+  },
+  "knowledge.mdm-rack-tail": "one log scale",
+  "knowledge.mdm-scope": "Quick reference for the five modern digital modes only: concepts, type and bandwidth, open source and use, and key points; no software installation, QSO procedures or Winlink setup.",
+  "knowledge.mdm-routes-panel": "ROUTES",
+  "knowledge.mdm-lane-data": "Data / mail",
+  "knowledge.mdm-lane-voice": "Digital voice",
+  "knowledge.mdm-route-base": "Foundations",
+  "knowledge.mdm-open-count": "Open source {}",
+  "knowledge.mdm-closed-count": "Closed source {}",
+  "knowledge.mdm-closed-note": "{} closed-source, free · {} only",
+  "knowledge.mdm-rack-panel": "MODE BAYS",
+  "knowledge.mdm-axis-note": "Log scale · 50Hz–20kHz",
+  "knowledge.mdm-lane-voice-note": "{} source type includes “/ data”",
+  "knowledge.mdm-rack-foot": "Bandwidth ticks are derived from the type-and-bandwidth text: one value draws one tick, two values draw two ticks; the readout on the right quotes the source verbatim, and the readout wins if the two conflict.",
+  "knowledge.mdm-concept-label": "Concept",
+  "knowledge.mdm-type-mixed": "Voice / data",
+  "knowledge.mdm-license-open": "Open source",
+  "knowledge.mdm-license-closed": "Closed · free",
+  "knowledge.mdm-found-panel": "FOUNDATIONS",
+  "knowledge.mdm-found-kind-vocoder": "Vocoder",
+  "knowledge.mdm-found-tag-mechanism": "Mechanism",
+  "knowledge.mdm-found-feed": "Feeds",
+  "knowledge.mdm-found-foot": "Foundation links come from the concept text: FreeDV / M17 share Codec2, VARA / ARDOP rely on ARQ; JS8Call is built on the FT8 signal structure (see concept 01), so it belongs to neither foundation.",
+  "knowledge.mdm-rules-panel": "KEY POINTS",
+  "knowledge.mdm-tag-interop": "Interop",
+  "knowledge.mdm-tag-emergency": "Emergency",
+  "knowledge.mdm-tag-peer": "Peer",
+  "knowledge.mdm-rules-foot": "Tags ({}) are presentational grouping; {} are quoted verbatim from the source in the original order."
 }

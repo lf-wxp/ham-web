@@ -968,5 +968,46 @@
   "knowledge.atv-check-meta-tail": "orden original",
   "knowledge.atv-tip-tag-1": "Cumplimiento",
   "knowledge.atv-tip-tag-4": "Recepción",
-  "knowledge.atv-check-foot": "Las etiquetas son grupos de presentación ({} / {} / {} / {}), no filtros pulsables; la lista no es una tarea pendiente y no guarda estado marcado."
+  "knowledge.atv-check-foot": "Las etiquetas son grupos de presentación ({} / {} / {} / {}), no filtros pulsables; la lista no es una tarea pendiente y no guarda estado marcado.",
+  "knowledge.mdm-kicker": "MODES / MODERN DIGITAL",
+  "knowledge.mdm-title-en": "MODERN DIGITAL MODES",
+  "knowledge.mdm-concept-count": {
+    "one": "{} concepto",
+    "other": "{} conceptos"
+  },
+  "knowledge.mdm-lane-count": {
+    "one": "{} vía",
+    "other": "{} vías"
+  },
+  "knowledge.mdm-fed-count": {
+    "one": "compartido por {} modo",
+    "other": "compartidos por {} modos"
+  },
+  "knowledge.mdm-rack-tail": "una escala logarítmica",
+  "knowledge.mdm-scope": "Solo consulta rápida de los cinco modos digitales modernos: concepto, tipo y ancho de banda, código abierto y uso, y puntos clave; sin instalación de software, procedimientos de QSO ni configuración de Winlink.",
+  "knowledge.mdm-routes-panel": "RUTAS DE USO / ROUTES",
+  "knowledge.mdm-lane-data": "Datos / correo",
+  "knowledge.mdm-lane-voice": "Voz digital",
+  "knowledge.mdm-route-base": "Bases compartidas",
+  "knowledge.mdm-open-count": "Código abierto {}",
+  "knowledge.mdm-closed-count": "Código cerrado {}",
+  "knowledge.mdm-closed-note": "{} cerrado y gratuito · solo {}",
+  "knowledge.mdm-rack-panel": "BANCO DE MODOS / MODE BAYS",
+  "knowledge.mdm-axis-note": "Escala log · 50Hz–20kHz",
+  "knowledge.mdm-lane-voice-note": "El tipo original de {} incluye «/ datos»",
+  "knowledge.mdm-rack-foot": "Las marcas de ancho de banda se derivan del texto de tipo y ancho de banda: un valor dibuja una marca y dos valores dibujan dos marcas; la lectura de la derecha cita el original literalmente y prevalece si hay conflicto.",
+  "knowledge.mdm-concept-label": "Concepto",
+  "knowledge.mdm-type-mixed": "Voz / datos",
+  "knowledge.mdm-license-open": "Código abierto",
+  "knowledge.mdm-license-closed": "Cerrado · gratis",
+  "knowledge.mdm-found-panel": "BASES COMPARTIDAS / FOUNDATIONS",
+  "knowledge.mdm-found-kind-vocoder": "Vocoder",
+  "knowledge.mdm-found-tag-mechanism": "Mecanismo",
+  "knowledge.mdm-found-feed": "Alimenta",
+  "knowledge.mdm-found-foot": "Las relaciones de las bases salen del texto de los conceptos: FreeDV / M17 comparten Codec2, VARA / ARDOP dependen de ARQ; JS8Call se basa en la estructura de señal de FT8 (véase el concepto 01), por lo que no pertenece a ninguna de las dos bases.",
+  "knowledge.mdm-rules-panel": "PUNTOS CLAVE / KEY POINTS",
+  "knowledge.mdm-tag-interop": "Interop",
+  "knowledge.mdm-tag-emergency": "Emergencia",
+  "knowledge.mdm-tag-peer": "Extremo",
+  "knowledge.mdm-rules-foot": "Las etiquetas ({}) son agrupación de presentación; {} se citan literalmente del original y en el mismo orden."
 }

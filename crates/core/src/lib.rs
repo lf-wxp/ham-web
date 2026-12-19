@@ -43,6 +43,7 @@ pub mod atmospheric_noise;
 pub mod balun;
 pub mod bandplan;
 pub mod bands;
+mod bandwidth;
 pub mod bank;
 pub mod bank_digest;
 pub mod beacons;
