@@ -929,5 +929,44 @@
     "one": "{} par · comparación en una frase",
     "other": "{} pares · comparación en una frase"
   },
-  "knowledge.am-compare-foot": "Las formas de onda son una ayuda visual: onda continua / codificación discreta solo distinguen ambas familias y no representan parámetros de modulación concretos."
+  "knowledge.am-compare-foot": "Las formas de onda son una ayuda visual: onda continua / codificación discreta solo distinguen ambas familias y no representan parámetros de modulación concretos.",
+  "knowledge.atv-kicker": "MODOS / ATV",
+  "knowledge.atv-title-en": "ATV / DATV",
+  "knowledge.atv-form-count": {
+    "one": "{} forma",
+    "other": "{} formas"
+  },
+  "knowledge.atv-dim-count": {
+    "one": "{} dimensión",
+    "other": "{} dimensiones"
+  },
+  "knowledge.atv-op-tip-count": {
+    "one": "{} consejo operativo",
+    "other": "{} consejos operativos"
+  },
+  "knowledge.atv-scope": "Solo consulta rápida de las tres formas de TV ATV / SSTV / DATV: términos, ancho de banda y bandas, y {}; sin montaje de equipos, configuración de software ni procedimientos de QSO.",
+  "knowledge.atv-monitor-label": "MONITOR",
+  "knowledge.atv-monitor-tag": "TARJETA DE PRUEBA",
+  "knowledge.atv-form-tag-motion": "Movimiento",
+  "knowledge.atv-form-tag-still": "Fija",
+  "knowledge.atv-form-tag-digital": "Digital",
+  "knowledge.atv-forms-panel": "TRES FORMAS / THREE FORMS",
+  "knowledge.atv-forms-meta-tail": "términos y descripciones citados literalmente",
+  "knowledge.atv-forms-foot": "Las tres tarjetas reproducen literalmente las descripciones originales; los números y las etiquetas Movimiento / Fija / Digital son etiquetas de presentación tomadas de esas descripciones; los gráficos en pantalla solo representan la forma y no indican resolución, tasa de fotogramas ni parámetros de modulación.",
+  "knowledge.atv-bw-panel": "ANCHO DE BANDA / TASA DE BITS",
+  "knowledge.atv-bw-meta": "ancho cualitativo · sin valores medidos",
+  "knowledge.atv-bw-atv": "varios MHz de ancho",
+  "knowledge.atv-bw-sstv": "dentro del ancho de voz",
+  "knowledge.atv-bw-datv": "compresión · menor tasa de bits",
+  "knowledge.atv-dim-source-label": "FUENTE / SOURCE",
+  "knowledge.atv-bw-foot": "Las barras de ancho solo expresan la diferencia cualitativa entre banda ancha y ancho de voz; su longitud es una proporción de diseño, no un ancho medido. Los tres escalones de la tercera fila solo indican que la codificación por compresión reduce la tasa de bits, no una lectura de ancho de banda.",
+  "knowledge.atv-band-panel": "BANDA / BAND",
+  "knowledge.atv-band-meta": "UHF → microondas",
+  "knowledge.atv-band-note-above": "y superiores",
+  "knowledge.atv-band-foot": "La escalera de bandas solo ordena UHF / 430 / 1200MHz / microondas y superiores según la descripción; 430 y 1200 son frecuencias de ejemplo dadas por el original, no la tabla de bandas del sitio.",
+  "knowledge.atv-check-panel": "LISTA PREVIA / PRE-FLIGHT",
+  "knowledge.atv-check-meta-tail": "orden original",
+  "knowledge.atv-tip-tag-1": "Cumplimiento",
+  "knowledge.atv-tip-tag-4": "Recepción",
+  "knowledge.atv-check-foot": "Las etiquetas son grupos de presentación ({} / {} / {} / {}), no filtros pulsables; la lista no es una tarea pendiente y no guarda estado marcado."
 }

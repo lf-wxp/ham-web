@@ -14,48 +14,21 @@
    ============================================================ */
 
 @layer components {
-  /* ---------- 页面骨架：页头 → 模式机架 → 边带惯例 → 对比，14px 节奏 ---------- */
+  /* 页头和面板与业余电视共用，只在桌面为带宽谱留出右栏。 */
   .md-am-page {
     --md-am-no: 44px;
     --md-am-readout: 190px;
     --md-am-gap: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
-    font-size: 15px;
-    line-height: 1.55;
   }
 
-  .md-am-page > .md-page-head {
-    padding-bottom: 0;
-  }
+  @media (width >= 1024px) {
+    .md-am-page .md-page-head-actions {
+      grid-row: 1 / span 4;
+    }
 
-  .md-am-page .md-page-head .md-lede {
-    max-width: 70ch;
-  }
-
-  /* 右侧带宽谱比左侧四行更高，跨满四行才不把副标题推远。 */
-  .md-am-page .md-page-head-actions {
-    grid-row: 1 / span 4;
-  }
-
-  /* 后缀与计数都是标题行的直接 flex 项（计数 `flex-basis: 100%` 独占下一行）。 */
-  .md-am-page .md-page-head-badge {
-    display: contents;
-  }
-
-  .md-am-page .md-panel-head-title {
-    line-height: 1.55;
-  }
-
-  .md-am-page .md-panel-head-meta {
-    min-width: 0;
-    max-width: 100%;
-    margin-left: auto;
-    font-size: var(--md-text-xs);
-    white-space: normal;
-    overflow-wrap: anywhere;
+    .md-am-head-side {
+      width: 268px;
+    }
   }
 
   /* 三个仪器面板都让内容贴住圆角内沿（轴底色 / 行悬停洗底 / 卡片边角）。 */
@@ -63,51 +36,6 @@
   .md-am-side,
   .md-am-compare {
     overflow: hidden;
-  }
-
-  .md-am-title-en {
-    color: var(--md-accent-ink);
-    font-family: var(--md-font-mono);
-    /* 纯拉丁后缀：三语都保持设计板的 11px。 */
-    font-size: 11px;
-    letter-spacing: .06em;
-  }
-
-  .md-am-count {
-    flex-basis: 100%;
-    color: var(--md-fg-muted);
-    font-family: var(--md-font-mono);
-    font-size: var(--md-text-xs);
-    letter-spacing: .04em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .md-am-scope {
-    grid-column: 1;
-    grid-row: 4;
-    max-width: 92ch;
-    margin: 8px 0 0;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.65;
-    text-wrap: pretty;
-  }
-
-  .md-am-head-side {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-    width: 268px;
-  }
-
-  .md-am-head-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
   }
 
   /* ---------- 页头带宽谱：只画条与读数，不复制机架正文 ---------- */
@@ -406,14 +334,6 @@
     line-height: 1.7;
   }
 
-  .md-am-panel-foot {
-    margin: 0;
-    padding: 0 16px 12px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-  }
-
   /* ---------- 边带惯例：10MHz 两侧各一条泳道，特殊波段整行，适用范围单列 ---------- */
   .md-am-side-grid {
     display: grid;
@@ -629,25 +549,8 @@
       --md-am-readout: 150px;
     }
 
-    .md-am-page .md-page-head {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .md-am-page .md-page-head-actions {
-      grid-column: 1;
       grid-row: 5;
-      align-self: auto;
-      justify-self: start;
-      margin-top: var(--md-space-2-5);
-    }
-
-    .md-am-head-side {
-      flex: 0 1 auto;
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-start;
-      width: auto;
-      max-width: 100%;
     }
 
     .md-am-spectrum {
@@ -677,19 +580,6 @@
     .md-am-page {
       --md-am-no: 26px;
       --md-am-gap: 10px;
-    }
-
-    .md-am-page .md-page-head-actions {
-      margin-top: var(--md-space-2);
-    }
-
-    .md-am-page .md-article-title {
-      font-size: 26px;
-    }
-
-    .md-am-count {
-      /* 中文下 2xs 比 xs 更大，窄屏只收紧西文读数。 */
-      font-size: min(var(--md-text-xs), var(--md-text-2xs));
     }
 
     .md-am-mode {
@@ -723,19 +613,6 @@
 
     .md-am-axis-tick span {
       font-size: 9.5px;
-    }
-
-    .md-am-page .md-panel-head {
-      row-gap: 2px;
-    }
-
-    /* 标题与口径都不能吃掉行尾余量；手机恢复口径可见的共享规则也带自动外边距。 */
-    .md-am-page .md-panel-head-title {
-      margin-right: 0;
-    }
-
-    .md-am-page .md-panel-head .md-panel-head-meta {
-      margin-left: 0;
     }
 
     .md-am-side-grid {
@@ -791,10 +668,6 @@
 
     .md-am-compare-glyph {
       height: 36px;
-    }
-
-    .md-am-panel-foot {
-      padding: 0 13px 12px;
     }
   }
 }

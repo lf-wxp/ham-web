@@ -1,0 +1,566 @@
+/* ============================================================
+   业余电视 /atv（现代风 · VIDEO BENCH）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_atv.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/atv」段，
+   以及 `docs/design/modern/s9-atv-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   三形态索引，右侧静态标签与测试卡监视器）→ 三种形态（3 张 16:9 形态屏卡）→
+   两把尺（带宽 / 码率 + 频段梯）→ 开台清单。形态卡悬停在 `interaction.css` 的
+   `read` 签名分支；本文件只负责布局、字体与静态状态。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* 页头和面板与模拟模式共用；左栏多一行形态索引，监视器要跨满五行。 */
+  @media (width >= 1024px) {
+    .md-atv-page .md-page-head-actions {
+      grid-row: 1 / span 5;
+    }
+
+    .md-atv-head-side {
+      width: 280px;
+    }
+  }
+
+  /* 面板都让内容贴住圆角内沿（屏卡边角 / 清单行 / 脚注）。 */
+  .md-atv-forms,
+  .md-atv-dim,
+  .md-atv-checklist-panel {
+    overflow: hidden;
+  }
+
+  /* 两把尺是网格子项：允许在窄栏里收缩，长译文不把 1.4fr : 1fr 撑破。 */
+  .md-atv-bw,
+  .md-atv-band {
+    min-width: 0;
+  }
+
+  /* ---------- 页头监视器：静态测试卡，只做身份与总览 ---------- */
+  .md-atv-monitor {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-atv-monitor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-atv-screen {
+    position: relative;
+    margin-top: 7px;
+    overflow: hidden;
+    border: 1px solid var(--md-border-strong);
+    /* 设计板 2px 圆角：现代风圆角阶梯最小 4px，减 2px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-atv-testcard {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--md-fg);
+  }
+
+  /* 三形态索引：整块 aria-hidden，只做总览（下方三张卡才是语义来源）。 */
+  .md-atv-index {
+    grid-column: 1;
+    grid-row: 5;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 12px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-atv-index-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .md-atv-index-item::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-atv-index-item[data-kind="motion"]::before {
+    background-color: var(--md-accent);
+  }
+
+  .md-atv-index-item[data-kind="digital"]::before {
+    background-color: var(--md-blue);
+  }
+
+  .md-atv-index-no {
+    /* 纯数字 10px：仪器微标签。 */
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-atv-index-name {
+    color: var(--md-fg);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+
+  .md-atv-index-tag {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  /* ---------- 三种形态：一卡一屏，屏内示意只表达运动 / 静止 / 数字 ---------- */
+  .md-atv-forms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-atv-form {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-atv-frame {
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-screen-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-border) 55%, transparent);
+  }
+
+  .md-atv-glyph {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-atv-form[data-kind="motion"] .md-atv-glyph {
+    color: var(--md-accent);
+  }
+
+  .md-atv-form[data-kind="still"] .md-atv-glyph {
+    color: var(--md-fg);
+  }
+
+  .md-atv-form[data-kind="digital"] .md-atv-glyph {
+    color: var(--md-blue);
+  }
+
+  .md-atv-form-body {
+    padding: 11px 13px 13px;
+  }
+
+  .md-atv-form-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px 8px;
+  }
+
+  .md-atv-form-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-atv-form-term {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 18px;
+    letter-spacing: .02em;
+  }
+
+  .md-atv-form-tag {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 17px;
+    white-space: nowrap;
+  }
+
+  .md-atv-form[data-kind="motion"] .md-atv-form-tag {
+    color: var(--md-accent-ink);
+    border-color: color-mix(in srgb, var(--md-accent) 45%, var(--md-border));
+  }
+
+  .md-atv-form[data-kind="still"] .md-atv-form-tag {
+    color: var(--md-fg);
+    border-color: var(--md-border-strong);
+  }
+
+  .md-atv-form[data-kind="digital"] .md-atv-form-tag {
+    color: var(--md-blue-ink);
+    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+  }
+
+  .md-atv-form-desc {
+    margin: 9px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 两把尺：占宽是定性比例，DATV 画的是降码率，不是带宽条 ---------- */
+  .md-atv-dims {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .md-atv-bw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 14px 16px 0;
+  }
+
+  .md-atv-bw-row {
+    display: grid;
+    /* 三步各 9px，加两道 2px 间距；说明先换行，不能把图挤成细线。 */
+    grid-template-columns: 42px minmax(31px, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .md-atv-bw-id {
+    color: var(--md-fg);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+
+  .md-atv-bw-track {
+    position: relative;
+    display: block;
+    height: 10px;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-atv-bw-bar {
+    position: absolute;
+    top: 1px;
+    right: auto;
+    bottom: 1px;
+    left: 0;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-accent);
+  }
+
+  .md-atv-bw-bar[data-size="wide"] {
+    width: 86%;
+  }
+
+  .md-atv-bw-bar[data-size="narrow"] {
+    width: 18%;
+    background-color: var(--md-fg);
+    opacity: .6;
+  }
+
+  .md-atv-bw-row[data-kind="code"] .md-atv-bw-track {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .md-atv-bw-step {
+    display: block;
+    width: 9px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-blue);
+  }
+
+  .md-atv-bw-step[data-step="1"] {
+    height: 12px;
+  }
+
+  .md-atv-bw-step[data-step="2"] {
+    height: 8px;
+    opacity: .72;
+  }
+
+  .md-atv-bw-step[data-step="3"] {
+    height: 5px;
+    opacity: .46;
+  }
+
+  .md-atv-bw-value {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .md-atv-dim-source {
+    margin: 13px 16px 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.7;
+  }
+
+  .md-atv-dim-label {
+    margin-right: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  /* 频率梯：四站全部来自「频段」说明，不新增频点。 */
+  .md-atv-band-ladder {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 18px 16px 0;
+    padding-top: 12px;
+  }
+
+  .md-atv-band-ladder::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    right: 3px;
+    left: 3px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-atv-band-stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .md-atv-band-stop::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-bottom: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    box-shadow: 0 0 0 1px var(--md-border-strong);
+  }
+
+  .md-atv-band-stop[data-kind="mark"]::before {
+    background-color: var(--md-accent);
+    box-shadow: 0 0 0 1px var(--md-accent);
+  }
+
+  .md-atv-band-stop[data-kind="open"]::before {
+    background-color: var(--md-blue);
+    box-shadow: 0 0 0 1px var(--md-blue);
+  }
+
+  .md-atv-band-label {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    letter-spacing: .03em;
+    white-space: nowrap;
+  }
+
+  .md-atv-band-unit {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-atv-band-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  /* ---------- 开台清单：序号 + 派生标签 + 原文；没有勾选框，也不保存状态 ---------- */
+  .md-atv-check {
+    display: grid;
+    grid-template-columns: 40px 64px minmax(0, 1fr);
+    grid-template-areas: "no tag text";
+    gap: 8px 14px;
+    padding: 11px 16px 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 共用最长标签的列宽；首列还要容纳行内距，分隔线才仍贴满面板。
+     Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
+  @supports (grid-template-columns: subgrid) {
+    @media (width >= 720px) {
+      .md-atv-checklist {
+        display: grid;
+        grid-template-columns: calc(16px + 40px) minmax(64px, max-content) minmax(0, 1fr);
+        column-gap: 14px;
+      }
+
+      .md-atv-check {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+    }
+  }
+
+  .md-atv-check:first-child {
+    border-top: 0;
+  }
+
+  .md-atv-check-no {
+    grid-area: no;
+    padding-top: 1px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-atv-check-tag {
+    grid-area: tag;
+    align-self: start;
+    justify-self: start;
+    max-width: 100%;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .md-atv-check-text {
+    grid-area: text;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：监视器收起（三形态卡自带示意）；三形态改横排；两把尺纵排 ---------- */
+  @media (width < 1024px) {
+    .md-atv-page .md-page-head-actions {
+      grid-row: 6;
+    }
+
+    .md-atv-monitor {
+      display: none;
+    }
+
+    .md-atv-forms-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-atv-form {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    .md-atv-frame {
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--md-border);
+      border-bottom: 0;
+    }
+
+    .md-atv-dims {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：三形态纵排；频率梯转纵向；清单两行 ---------- */
+  @media (width < 720px) {
+    .md-atv-forms-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-atv-form {
+      display: flex;
+    }
+
+    .md-atv-frame {
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-atv-bw-list {
+      padding: 12px 13px 0;
+    }
+
+    .md-atv-dim-source {
+      margin: 12px 13px 0;
+    }
+
+    .md-atv-band-ladder {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      margin: 12px 13px 0;
+      padding-top: 0;
+      padding-left: 14px;
+    }
+
+    .md-atv-band-ladder::before {
+      top: 4px;
+      right: auto;
+      bottom: 4px;
+      left: 3px;
+      width: 1px;
+      height: auto;
+    }
+
+    .md-atv-band-stop {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .md-atv-band-stop::before {
+      flex: none;
+      margin-bottom: 0;
+    }
+
+    .md-atv-check {
+      grid-template-columns: 30px minmax(0, 1fr);
+      grid-template-areas:
+        "no tag"
+        "no text";
+      gap: 4px 10px;
+      padding: 10px 13px 11px;
+    }
+  }
+}

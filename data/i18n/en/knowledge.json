@@ -929,5 +929,44 @@
     "one": "{} pair · one-line comparison",
     "other": "{} pairs · one-line comparison"
   },
-  "knowledge.am-compare-foot": "The waveform glyphs are a presentation aid: continuous wave vs discrete encoding only distinguish the two families and do not represent specific modulation parameters."
+  "knowledge.am-compare-foot": "The waveform glyphs are a presentation aid: continuous wave vs discrete encoding only distinguish the two families and do not represent specific modulation parameters.",
+  "knowledge.atv-kicker": "MODES / ATV",
+  "knowledge.atv-title-en": "ATV / DATV",
+  "knowledge.atv-form-count": {
+    "one": "{} form",
+    "other": "{} forms"
+  },
+  "knowledge.atv-dim-count": {
+    "one": "{} dimension",
+    "other": "{} dimensions"
+  },
+  "knowledge.atv-op-tip-count": {
+    "one": "{} operating tip",
+    "other": "{} operating tips"
+  },
+  "knowledge.atv-scope": "Quick reference for the three TV forms ATV / SSTV / DATV only: terms, bandwidth and bands, and {}; no equipment setup, software configuration or QSO procedures.",
+  "knowledge.atv-monitor-label": "MONITOR",
+  "knowledge.atv-monitor-tag": "TEST CARD",
+  "knowledge.atv-form-tag-motion": "Motion",
+  "knowledge.atv-form-tag-still": "Still",
+  "knowledge.atv-form-tag-digital": "Digital",
+  "knowledge.atv-forms-panel": "THREE FORMS",
+  "knowledge.atv-forms-meta-tail": "terms and descriptions quoted verbatim",
+  "knowledge.atv-forms-foot": "The three cards quote the source descriptions verbatim; the numbers and the Motion / Still / Digital labels are presentation tags taken from those descriptions; the on-screen glyphs only convey the form and do not represent resolution, frame rate or modulation parameters.",
+  "knowledge.atv-bw-panel": "BANDWIDTH / BIT RATE",
+  "knowledge.atv-bw-meta": "qualitative width · no measured values",
+  "knowledge.atv-bw-atv": "several MHz wide",
+  "knowledge.atv-bw-sstv": "within voice bandwidth",
+  "knowledge.atv-bw-datv": "compression · lower bit rate",
+  "knowledge.atv-dim-source-label": "SOURCE",
+  "knowledge.atv-bw-foot": "The width bars only express the qualitative difference between wideband and voice bandwidth; their lengths are layout proportions, not measured bandwidth. The three steps on the third row only show that compression coding lowers the bit rate, not a bandwidth reading.",
+  "knowledge.atv-band-panel": "BAND",
+  "knowledge.atv-band-meta": "UHF → microwave",
+  "knowledge.atv-band-note-above": "and above",
+  "knowledge.atv-band-foot": "The band ladder only lays out UHF / 430 / 1200MHz / microwave and above from the description in order; 430 and 1200 are example frequencies given by the source, not the site-wide band table.",
+  "knowledge.atv-check-panel": "PRE-FLIGHT",
+  "knowledge.atv-check-meta-tail": "source order",
+  "knowledge.atv-tip-tag-1": "Compliance",
+  "knowledge.atv-tip-tag-4": "Reception",
+  "knowledge.atv-check-foot": "The tags are presentation groups ({} / {} / {} / {}), not clickable filters; this checklist is not a to-do list and stores no checked state."
 }

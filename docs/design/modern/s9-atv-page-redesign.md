@@ -1,10 +1,10 @@
 # S9 · 业余电视页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/atv` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_atv`（`docs/design/modern/s9/src/pages/pg_atv.js` + `s9/style/page-specific.css` 的 `.s9-atv-*` 段），
-> **产品页未改**（`crates/app/src/pages/atv.rs` 仍是 `KnowledgePage` + `ConceptsSection` + `BulletSection`，
-> 现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/atv.rs` 的**现行全部功能**——页头标题 / 副标题、5 条「概念与类型」
+> `pg_atv`（`docs/design/modern/s9/src/pages/pg_atv.js` + `s9/style/page-specific.css` 的 `.s9-atv-*` 段）。
+> **落地状态**：现代风产品页已按本方案实现（`crates/app/src/pages/atv/`，像素风保留旧版式），
+> 落地记录见 §10，两轮审核与修复追踪见 §11–§12，原「产品页未改」为设计提案阶段说明。
+> **功能基线**：重构前 `crates/app/src/pages/atv.rs`（现 `atv/pixel.rs` 保留旧版式）的**全部功能**——页头标题 / 副标题、5 条「概念与类型」
 > （ATV / SSTV / DATV / 带宽 / 频段）、4 条「操作要点」，以及路由外壳追加的「自测 3 题」「相关主题」；
 > 逐项对照见 §1.1 与 §4.0。页尾**没有**溯源行，也没有页面级的自测组件（自测属于外壳）；本文不把它们画成页面内容。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
@@ -13,8 +13,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/atv`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计与产品落地映射（§10–§12）；
+> 像素风是否同步由后续产品决策。
 
 ---
 
@@ -521,7 +521,7 @@
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/atv']`：来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_atv.js`；原位提升不新增脚本 |
 | 同步 | `s9-console-page-coverage.md` §6 行改为页面级板 + `OVR-/atv`；spec / structure / kit-mapping / data-readiness / data-todo 的页面级 / 骨架计数同步为 61 + 125 |
-| 产品映射 | 产品页未改；落地时按 `.s9-atv-*` 的结构与 token 重写 `crates/app/src/pages/atv.rs` 的现代风分支，`md-*` 类名另起，不复用 `s9-*`；像素风另议 |
+| 产品映射 | 现代风已按本方案落地（`crates/app/src/pages/atv/{modern,pixel.rs}`，见 §10–§12）；按 `.s9-atv-*` 的结构与 token 另起 `md-*` 类名，不复用 `s9-*`；像素风保留旧版式（`pixel.rs`），是否同步另议 |
 
 ### 7.4 能力边界（明确不做）
 
@@ -591,3 +591,128 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 125
 
 **旧页让读者读一张五项定义卡；新设计先让三种电视形态各有一块屏，再用两把尺读带宽 / 码率与频段，
 最后按开台清单核对四条要点 —— 屏与条都是呈现，原文仍是唯一事实，页尾的自测与相关主题退回到外壳位置。**
+
+---
+
+## 10. 现代风产品落地记录（2026-12-19）
+
+- **代码落点**：`crates/app/src/pages/atv/`（`mod.rs` 按皮肤派发，仅现代风分支挂 `use_knowledge_i18n()`；`modern/` 下
+  `mod.rs` / `page.rs` / `head.rs` / `index.rs` / `monitor.rs` / `forms.rs` / `form_card.rs` / `form_glyph.rs` /
+  `dims.rs` / `bandwidth.rs` / `band.rs` / `checklist.rs`；`pixel.rs` 保留旧 `KnowledgePage` + `ConceptsSection` +
+  `BulletSection`，文件从单文件改为目录模块）。
+- **复用组件**：`ModernPageHead`（眉标 / 30px 标题 / 副标题；标题行经 `badge` 插槽放等宽后缀 `ATV / DATV` +
+  派生 `3 形态 · 2 维度 · 4 条要点` 并由 `display: contents` 参与标题行 flex；范围说明与三形态索引经
+  `children` 落进网格；页头网格走 `09-page-head.css` 共享规则，`<480` 标题 24px 与 `12-instrument.css`
+  面板口径可见同走共享规则）、`ModernPanel`（三种形态 / 带宽·码率 / 频段 / 开台清单四块，`H2` 标题 +
+  右侧口径，`flush` 贴边）、`ui::Badge`（`STATIC · 编译期` 中性 / `SIG · READ` 蓝）、`TextValue`、
+  `i18n::{pair, t, tf, tp}`、`kt_tracked`（`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`。
+  **新增页面级组件**：`AtvHead`、`AtvIndex`、`AtvMonitor`、`FormsPanel`、`FormCard`、`FormGlyph`、`DimsPanels`、
+  `BandwidthPanel`、`BandPanel`、`ChecklistPanel`，均为本页专属结构，按一文件一组件拆分；不新增跨页通用组件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/46-atv.css`（`md-atv-*` 51 个类，追加到 `kit.css` 末尾并
+  同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与 `<480` 标题列表、
+  `12-instrument.css` 的 `<480` 面板口径可见列表同步加入 `.md-atv-page`；页头 / 监视器 / 三形态屏卡 /
+  两把尺 / 开台清单按设计板取值，`<1024` 监视器收起、页头纵排、三形态改 200px 横排卡、两把尺纵排，
+  `<720` 三形态纵排、频率梯转纵向、清单两行、内距 13px。形态卡悬停在 `interaction.css` 的 `read` 签名分支
+  （120ms 在 `--md-surface-2` 卡面底色上叠 3% 行动色，不改高度、无手型）；`read` 签名桌面章节编号不叠到仪器面板头。
+- **数据口径**：两套皮肤共用 `ham_web_core::atv::{ATV_CONCEPTS, ATV_TIPS}`（未改 core）。页面层以
+  `ATV_FORMS` / `BAND_STOPS` / `TIP_TAG_KEYS` 定义形态标签、四站梯与清单标签的呈现派生，单测锁定与
+  `ATV_CONCEPTS[0..3]`、`ATV_CONCEPTS[3..5]` 与 `ATV_TIPS` 的顺序 / 关键词一致；页头计数、三块面板口径与
+  两位序号全部由数组长度 / 索引派生，形态屏、测试卡、占宽条、三步与频率梯均 `aria-hidden`，原文整句是
+  唯一语义来源。不写 URL、不落盘、不发请求。
+- **i18n**：新增 `knowledge.atv-*` 词条 30 条（zh / en / es 三份齐全）；计数文案走 `tp` 复数（形态 / 维度 /
+  操作要点，清单口径复用 `exam.formula-item-count`、要点计数复用 `knowledge.cw-tip-count`）。为满足
+  「中文释义全局唯一」：清单标签「设备 / 信号」复用 `log.rig` / `radio.signal`，频段梯「常用 / 示例 / 微波」
+  复用 `knowledge.common` / `knowledge.example` / `knowledge.microwave`；DATV 形态标签写作「数字式」
+  （与 `morse.digits` 的「数字」区分），脚注同步。标题复用 `shell.amateur-tv`，副标题复用
+  `knowledge.atv-amateur-television-datv`，标签复用 `exam.static-compile-time` / `exam.reference-page-tag`。
+- **产品映射与取舍**：
+  - **范围说明**：只保留本页功能边界一句；设计板里「页尾『自测 3 题』与『相关主题』由路由外壳追加」是设计板
+    口径说明，不进正式产品页（页尾块仍由 `main_content.rs` 的 `TopicQuiz` / `RelatedTopics` 实际渲染），
+    其中「4 条操作要点」由 `ATV_TIPS` 长度经复数词条派生。
+  - **面板脚注**：设计板的「逐字照录 ATV_CONCEPTS 前 3 条 / 不新增字段」「也不新增数据」等内部数据口径词
+    不进界面，改为「逐字照录原文」「呈现标签」「不是可点筛选」。
+  - **装饰文字对比度**：设计板索引序号 / 形态序号 / 清单序号 / 原文标签用 `--line-strong`，浅色下对卡面
+    不足 4.5:1；产品改用 `--md-fg-muted`（`aria-hidden` 与字号不变），纯数字 / 拉丁微标签保留 9.5–11px，
+    中文标签走 `--md-text-3xs` / `--md-text-xs` / `--md-text-sm`。
+  - **断点归一化**：设计板 `max-width: 720px` 对应产品 `(width < 720px)`，720px 归平板（200px 横排卡），
+    `max-width: 1023px` 对应 `(width < 1024px)`。
+  - **设计板评审区不进产品页**：版式状态 / 数据契约 / 族级参考 / 「页尾 / AFTER」示意不渲染；页面无溯源行。
+- **验收**：`e2e/tests/atv_modern.spec.ts` 覆盖页头派生计数与三形态索引 / 测试卡监视器 / 3 张形态屏卡与
+  DATV 9×5 块阵填充度 / 带宽·码率三行与占宽比 / 频段四站梯 / 开台清单 4 条逐字 / 形态卡悬停 /
+  三语 × 10 档宽度（1440…320）无溢出与断点行为 / 深浅色 axe 扫描 / 像素风旧版式冒烟；`i18n_layout` 与
+  `mobile_overflow` 的 `/atv`（现代风 / 像素风 × 三语）通过。组件内部间距另见 §11。设计板 `pg_atv` 源码未改。
+
+## 11. 产品审核与修复追踪（2026-12-19）
+
+`refactory-review` 审核了 §10 的 30 个暂存文件，未发现 P0 / P1。**已修复并验证 6/6：P2 两项、P3 四项。**
+以下行号指修复前版本，证据分级见[代码质量规范](../../engineering/code-quality.md) §1。
+复现环境为本地发布构建 `/atv`，现代风，等待字体加载后量取元素边界。两处 P2 发生时整页横向溢出均为 0。
+
+- [x] **C2.4-1 · P2 · 清单列宽**（E3，`46-atv.css:499–530`）：西语 720 / 1024 / 1440px 下，
+  `Cumplimiento` 宽 82.5px，固定 64px 列加 14px 间距仍侵入正文 4.5px。改为子网格按最长标签统一分列，
+  实测首行间距恢复到 14px，320px 分行间距 4px。临时禁用子网格规则后，长标签在列内折行，四行均无溢出。
+- [x] **C2.4-2 · P2 · DATV 三步图**（E3，`46-atv.css:329–405`）：西语 320px 下，
+  不换行的说明挤得图轨只剩 7.63px，单步从 9px 缩至 1.21px。图轨最少保留 31px，允许说明换行；
+  实测三步各宽 9px，末步与说明相距 10px。
+- [x] **C3.5-1 · P3 · 词典订阅**（E2，`atv/mod.rs:23`、`common/knowledge_page.rs:21`）：
+  像素风父子组件各建一个 Effect。现在只有现代风分支手动挂载，像素风由 `KnowledgePage` 挂载。
+  发布版验证了现代风英文和西语直达、像素风西语重载后的知识库正文。
+- [x] **C5.4-1 · P3 · 清单术语**（E3，`atv/modern/mod.rs:107`、`en/knowledge.json:971`）：
+  标签用 `Rig`，脚注另写 `Equipment`。脚注改用 `tf` 从 `TIP_TAG_KEYS` 取四个译名，三语均检查顺序和措辞。
+- [x] **C3.4-1 · P3 · 样式复用**（E2，`46-atv.css:17–113、684–693`）：页头、面板与模拟模式重复，
+  章节编号覆盖与 CW 重复。共用规则移入 `09-page-head.css` 和 `12-instrument.css`，`interaction.css`
+  的 `read` 编号规则直接排除 CW 和 ATV 的仪器标题。三页宽窄屏回归通过。
+- [x] **F5.1-1 · P3 · 回归断言**（E3，`atv_modern.spec.ts:344、459–496`）：字符串按空格拆分后长度
+  至少为 1 的断言恒真，整页宽度也不能发现组件内部挤压。改测四行对齐、标签间距、三步实际宽度及与说明的
+  距离。用修复前发布产物跑「派生计数、译文边界与各档版式」，中文通过，英文术语、西语两处布局按预期失败。
+
+**验收记录**：`cargo make ci` 通过，68 项资源均在预算内，实测基线见[体积与预算](../../engineering/performance.md) §5.2。
+发布版 Chromium 定向回归 **42/42**：`atv_modern` 13 项、`analog_modes_modern` 12 项、`cw_operating_modern`
+5 项；`mobile_overflow` 和 `i18n_layout` 以 `MOBILE_ONLY`、`I18N_ONLY` 限定 `/atv,/analog-modes,/cw-operating`，
+现代风和像素风各 6 项。外语正文依赖 `postbuild` 生成的词典，复跑方式见[本地排障](../../engineering/testing.md)。
+
+## 12. 第二轮审核结果与修复追踪（2026-12-19）
+
+第二轮 `refactory-review` 审核 §10–§11 的暂存实现，并对照设计板 `pg_atv` 与 `.s9-atv-*` 段逐项核对现代风产品页：
+页头 / 监视器 / 三形态屏卡 / 带宽·码率与频段两把尺 / 开台清单与原型 1:1（280px 右栏、258×162 测试卡、
+16:9 屏卡、`1.4fr:1fr`、86% / 18% 占宽、12 / 8 / 5px 三步、四站梯、子网格清单），§10 已记录的偏离均可接受；
+逻辑、安全、错误处理与性能未发现新增阻断缺陷。**已处理 4/4：P1 1 项、P2 2 项、P3 1 项**，修复后建议提交。
+以下行号指修复前版本，证据分级见[代码质量规范](../../engineering/code-quality.md) §1。
+
+- [x] **ATV2-1 · P1 · 悬停底色**（E3，`interaction.css:457–461`、`atv_modern.spec.ts:371–382`）：
+  `.md-atv-form` 静止底色是 `--md-surface-2`，悬停却改为 `color-mix(in srgb, var(--md-accent) 3%, transparent)`，
+  实际是把卡面底色替换成 3% 透明行动色再透出面板底（深色 `rgb(18,21,31)` → 透明叠在 `rgb(11,13,19)` 上，
+  浅色 `rgb(237,241,247)` → 透明叠在 `rgb(247,249,252)` 上），不是「3% 行动色洗底」。改为
+  `color-mix(in srgb, var(--md-accent) 3%, var(--md-surface-2))` 保留卡面底色；e2e 悬停用例按 dark / light
+  拆成两项，先探测 `--md-accent` 与 `--md-surface-2` 的混色结果，再断言悬停后的 `background-color` 等于它，
+  旧实现会在两档都失败。
+- [x] **ATV2-2 · P2 · 重复术语**（E2，`atv/modern/bandwidth.rs:30,37,44`）：三行 id 直接写死
+  `ATV` / `SSTV` / `DATV`，与 `ham_web_core::atv::ATV_CONCEPTS[0..3]` 形成第三份副本。改为从
+  `ATV_CONCEPTS[0..3]` 取出术语并经 `kt_tracked` 渲染，页面不再另抄一份；单测与既有 e2e 继续锁定顺序。
+- [x] **ATV2-3 · P2 · 监视器无障碍**（E2，`atv/modern/monitor.rs:3–4,13–19`、`atv_modern.spec.ts:180–189`）：
+  模块注释声明「整块装饰，读屏跳过」，实际 `aria-hidden` 只挂在测试卡 `<svg>` 上，`.md-atv-monitor` 的
+  「监视器 / MONITOR」「TEST CARD」仍进入读屏。把 `aria-hidden="true"` 提到监视器容器并移除 SVG 的重复属性，
+  e2e 改为断言容器 `aria-hidden`；读屏语义仍由三形态卡、两把尺原文与清单承担。
+- [x] **ATV2-4 · P3 · 文档失真**（E1，本文件顶部 / §7.3 / §10、`docs/ui/modern.md:394`、`docs/README.md:164`）：
+  文档顶部与 §7.3 仍写「产品页未改」并指向旧 `crates/app/src/pages/atv.rs`，与 §10–§11 和实际落点矛盾。
+  顶部改为「现代风已落地、§10 落地记录、§11–§12 审核追踪」，§7.3 产品映射行更新为当前目录与新入口，
+  §10 悬停描述补上「在 `--md-surface-2` 卡面底色上叠 3% 行动色」，`docs/ui/modern.md` 的共享网格页头
+  说明补齐法规原文库 / 模拟模式 / 业余电视，`docs/README.md` 索引改为 §11–§12。
+
+**保留观察**：`atv/modern/mod.rs` 复用 `log.rig` / `radio.signal` / `exam.formula-item-count` /
+`knowledge.cw-tip-count` 受「中文释义全局唯一」约束，维持 §10 口径不另改；样式表预算余量降至 669 B
+（约 0.70%），后续再往 `46-atv.css` 追加规则前需先评估。
+
+### 12.1 复验记录
+
+- **静态与单元**：`cargo fmt --all -- --check`、`cargo clippy -p ham-web-app --all-targets -- -D warnings`、
+  `cargo test -p ham-web-app atv`（4 项 ATV 单测）通过；`check-structure`（含文档内链 / § 引用）、
+  `check-i18n`（三语各 7200 条、中文释义唯一）通过。
+- **构建与体积**：`cargo make build-web`、`size-check` 通过，68 项资源均在预算内（主包 wasm raw
+  11,597,477 B / br 2,924,517 B；JS 胶水 16,748 B；样式表 br 95,331 B；`sw.js` 5,267 B；
+  `decode-worker.js` 2,896 B）。`perf-budget.json` 与[体积与预算](../../engineering/performance.md) §5.1 / §5.2
+  基线已同步，不调整上限。
+- **发布版 e2e**：`atv_modern.spec.ts` **14/14** 通过（含 dark / light 两档悬停混色断言、监视器容器
+  `aria-hidden` 断言）；`mobile_overflow` 与 `i18n_layout` 以 `MOBILE_ONLY` / `I18N_ONLY` 限定 `/atv`，
+  现代风与像素风 × 三语各 3 项，共 12 项通过。外语正文依赖 `postbuild` 生成的词典，复跑方式见
+  [本地排障](../../engineering/testing.md)。

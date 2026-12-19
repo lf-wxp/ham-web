@@ -414,14 +414,3 @@
     }
   }
 }
-
-/* `read` 签名的桌面章节编号只作用于文章 h2；本页面板头是仪器标题，
-   阶段序号已由 `.md-cw-phase-no` 给出，不再叠一章计数前缀。 */
-html[data-ui-style="modern"] #route-content[data-sig="read"] .md-cw-page .md-panel-head-title {
-  counter-increment: none;
-}
-
-html[data-ui-style="modern"] #route-content[data-sig="read"] .md-cw-page .md-panel-head-title::before {
-  content: none;
-  display: none;
-}
