@@ -120,7 +120,7 @@ pub(super) fn ConfusablesIndex(
               }}
             </span>
             <span class="md-conf-index-note">
-              {move || t("exam.confusables-index-note")}
+              {move || t("exam.confusables-fixed-order")}
             </span>
           </div>
         </div>

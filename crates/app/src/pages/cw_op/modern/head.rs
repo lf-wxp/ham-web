@@ -10,7 +10,7 @@ use super::envelope::CwEnvelope;
 use super::summary_text;
 use crate::i18n::{t, tf_parts};
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn CwHead() -> impl IntoView {
@@ -24,10 +24,6 @@ pub(super) fn CwHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-cw-head-side">
-        <div class="md-cw-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("knowledge.qcode-tag-index")}</Badge>
-        </div>
         <CwEnvelope />
         <span class="md-cw-head-note">{move || t("knowledge.cw-head-note")}</span>
       </div>

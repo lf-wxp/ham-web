@@ -1451,7 +1451,7 @@ test("现代风小工具：计算台（目录 66 行 + 单工位 + 全图 66 格
   await expect(page.locator("[data-page-head]")).toContainText("CONTENT & TOOLS / CALC DECK");
   await expect(page.locator("[data-page-head]")).toContainText("66 工位 · 5 组");
   await expect(page.locator(".md-tools-plate")).toContainText("A 34 · B 30 · C1 2 · C2 4");
-  await expect(page.locator(".md-tools-plate")).toContainText("LOCAL · 无请求 · 无存档");
+  await expect(page.locator(".md-tools-plate")).toContainText("本地计算 · 无请求 · 无存档");
 
   // 目录 66 行、全图 66 格、5 个分组带；默认落在 01 频率 ↔ 波长。
   const deck = page.locator("[data-tools-deck]");

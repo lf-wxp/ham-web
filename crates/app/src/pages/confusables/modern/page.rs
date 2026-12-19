@@ -18,7 +18,7 @@ use super::{
 use crate::after_paint::after_next_paint;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, Tabs, TabsList, TabsPanel, TabsTrigger, TextValue};
+use crate::ui::{Tabs, TabsList, TabsPanel, TabsTrigger, TextValue};
 
 /// 回看高亮的持续时间（与设计板一致：2s 后恢复常规底色）。
 const HIGHLIGHT_MS: u64 = 2000;
@@ -113,7 +113,6 @@ pub(crate) fn ModernConfusables() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-conf-head-side">
-        <Badge class="md-conf-static">{move || t("exam.static-compile-time")}</Badge>
         <TabsList
           segmented=true
           class="md-conf-mode"

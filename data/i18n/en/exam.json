@@ -587,8 +587,7 @@
     "one": "Queue S levels · {} card",
     "other": "Queue S levels · {} cards"
   },
-  "exam.reference-lede": "Licence privileges · zones · RST · emission types · 50Ω levels · unit prefixes · contact phrases, all from compile-time constants.",
-  "exam.reference-page-tag": "SIG · READ",
+  "exam.reference-lede": "Licence privileges · zones · RST · emission types · 50Ω levels · unit prefixes · contact phrases",
   "exam.reference-tabs": "Reference sections",
   "exam.reference-tab-phrases": "Phrases",
   "exam.reference-badge-static": "Static data",
@@ -636,7 +635,7 @@
   "exam.review-tape-aria": "Answer tape: {} questions, {} correct, {} wrong, {} unanswered, in exam order.",
   "exam.review-categories": "By category",
   "exam.review-category-count": "Categories: {}",
-  "exam.review-category-note": "Sorted by most missed; \"wrong\" includes unanswered. Categories are read-only, not filters.",
+  "exam.review-category-note": "Sorted by most missed; \"wrong\" includes unanswered.",
   "exam.review-questions": "Questions",
   "exam.review-questions-meta": "{} questions · {} per page",
   "exam.review-latest-only": "Only the latest exam is kept; a new submission overwrites this snapshot.",
@@ -658,7 +657,6 @@
   "exam.cheat-sheet-kicker": "REFERENCE / CHEAT SHEET",
   "exam.cheat-sheet-toc": "CONTENTS",
   "exam.cheat-sheet-manual": "MANUAL",
-  "exam.cheat-sheet-manual-note": "Static data · nothing saved in your browser",
   "exam.cheat-sheet-chapters": {
     "one": "{} chapter",
     "other": "{} chapters"
@@ -678,7 +676,6 @@
   "exam.confusables-entries-panel": "ENTRIES",
   "exam.confusables-fixed-order": "fixed order",
   "exam.confusables-index-nav": "Confusable entries index",
-  "exam.confusables-index-note": "Static data · fixed order",
   "exam.confusables-index-panel": "INDEX",
   "exam.confusables-jump": "Jump to group {}: {}",
   "exam.confusables-kicker": "REFERENCE / CONFUSABLES",
@@ -726,7 +723,6 @@
     "one": "{} reference only",
     "other": "{} reference only"
   },
-  "exam.formula-static-note": "Static · fixed order",
   "exam.formula-bench": "BENCH",
   "exam.formula-formula-groups": {
     "one": "{} formula group",
@@ -751,7 +747,7 @@
     "other": "{} conversions · {} groups · all with calculator"
   },
   "exam.formula-example": "e.g.",
-  "exam.formula-duplicate-note": "Of {} conversions, {} repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group; they are counted once and kept by group.",
+  "exam.formula-duplicate-note": "Of {} conversions, {} repeat a formula from chapters 02–04; this chapter adds a worked value. The table is not a seventh formula group; it is a set of worked examples of the same formulas.",
   "exam.prefixes-kicker": "REFERENCE / PREFIXES",
   "exam.prefixes-continents": {
     "one": "{} continent",
@@ -780,6 +776,5 @@
   "exam.prefixes-correct": "Correct",
   "exam.prefixes-wrong": "Wrong",
   "exam.prefixes-answer-wrong": "Correct answer: {}",
-  "exam.prefixes-footnote": "4 choices · skip if unsure · kept in memory only, resets on refresh.",
-  "exam.static-compile-time": "STATIC · compile-time"
+  "exam.prefixes-footnote": "4 choices · skip if unsure · resets on refresh."
 }

@@ -77,9 +77,6 @@ pub(super) fn MatrixPanel() -> impl IntoView {
             .collect_view()}
         </div>
       </div>
-      <div class="md-ec-matrix-foot">
-        {move || t("knowledge.exam-comparison-matrix-foot")}
-      </div>
     </ModernPanel>
   }
 }

@@ -10,7 +10,7 @@ use super::index::FormulaIndex;
 use super::{chapter_count, index_entries, tool_rows, total_scale_text};
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(crate) fn ModernFormulas() -> impl IntoView {
@@ -29,7 +29,6 @@ pub(crate) fn ModernFormulas() -> impl IntoView {
           <b class="md-mono">{tool_rows()}</b>
           <span>{move || t("exam.formula-calc-entries")}</span>
         </div>
-        <Badge>{move || t("exam.static-compile-time")}</Badge>
       </div>
     }
   });

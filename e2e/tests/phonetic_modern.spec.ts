@@ -93,11 +93,8 @@ test("现代风字母解释法：页头、用法条、连续拼读册与听辨�
   await expect(page.locator(".md-phon-scope")).toHaveText(
     "26 个字母各配一个固定单词；点击任意行朗读，听辨台用 4 选 1 验证。",
   );
-  await expect(page.locator(".md-phon-head-side .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
-  await expect(page.locator(".md-phon-head-note")).toHaveText("ITU 字母表 · 26 条静态数据");
+  await expect(page.locator(".md-phon-head-side .md-badge")).toHaveCount(0);
+  await expect(page.locator(".md-phon-head-note")).toHaveText("ITU 字母表 · 26 条");
 
   // 用法条：一块面板合并规则、呼号示例与读音脚注。
   const usage = page.locator(".md-phon-usage");

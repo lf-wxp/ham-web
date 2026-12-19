@@ -46,8 +46,6 @@
   "progress.trend-average": "平均",
   "progress.trend-passed": "及格",
   "progress.plan-empty": "最近 {} 天还没有作答。",
-  "progress.page-tag": "LOCAL · /PROGRESS",
-  "progress.page-led": "LOCAL DATA",
   "progress.accuracy-total": "总正确率",
   "progress.coverage-failed": "部分题库没能加载，覆盖率不完整。",
   "progress.plan-recent": "最近 {} 天作答",

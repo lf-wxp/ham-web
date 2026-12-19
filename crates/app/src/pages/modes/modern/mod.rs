@@ -95,10 +95,10 @@ pub(super) fn family_meta_text(len: usize, first: Option<usize>, last: Option<us
   }
 }
 
-/// 按用途选模式面板头：`7 用途 · 原文顺序`。
+/// 按用途选模式面板头：`7 用途`。
 pub(super) fn uses_meta_text() -> String {
   let n = DIGITAL_USAGE.len().to_string();
-  tp("knowledge.dm-uses-meta", DIGITAL_USAGE.len(), &[&n])
+  tp("knowledge.dm-usage-count", DIGITAL_USAGE.len(), &[&n])
 }
 
 /// 用途面板脚注：`7 组` 由用途条数派生。
@@ -132,14 +132,6 @@ pub(super) fn family_en(family: ModeFamily) -> &'static str {
   }
 }
 
-/// 族带派生规则说明的 i18n key。
-pub(super) fn family_rule_key(family: ModeFamily) -> &'static str {
-  match family {
-    ModeFamily::Voice => "knowledge.dm-family-voice-rule",
-    ModeFamily::Data => "knowledge.dm-family-data-rule",
-  }
-}
-
 /// 模式行的 `data-mode` 标识：缩写小写（`dmr` / `ysf / c4fm`）。
 pub(super) fn mode_key(abbr: &str) -> String {
   abbr.to_ascii_lowercase()
@@ -166,9 +158,9 @@ mod tests {
     assert_eq!(summary_text(), "19 模式 · 7 用途 · 7 类型");
     assert_eq!(cover_meta_text(), "7 种");
     assert_eq!(atlas_meta_text(), "19 模式 · 5 语音 / 14 数据 · 共用对数尺");
-    assert_eq!(uses_meta_text(), "7 用途 · 原文顺序");
+    assert_eq!(uses_meta_text(), "7 用途");
     assert!(scope_text().contains("7 条按用途选模式的索引"));
-    assert!(uses_foot_text().contains("7 组"));
+    assert!(uses_foot_text().contains("不可点击"));
   }
 
   #[test]
@@ -191,14 +183,6 @@ mod tests {
     assert_eq!(family_label_key(ModeFamily::Data), "radio.watch-mode-data");
     assert_eq!(family_en(ModeFamily::Voice), "VOICE");
     assert_eq!(family_en(ModeFamily::Data), "DATA");
-    assert_eq!(
-      family_rule_key(ModeFamily::Voice),
-      "knowledge.dm-family-voice-rule"
-    );
-    assert_eq!(
-      family_rule_key(ModeFamily::Data),
-      "knowledge.dm-family-data-rule"
-    );
   }
 
   #[test]

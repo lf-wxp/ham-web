@@ -44,10 +44,6 @@ test("现代风术语表：页头、检索条、分类索引与连续词条册�
   await expect(page.locator(".md-gloss-count")).toHaveText("359 条术语 · 170 条英文缩写 · 9 个分类");
   await expect(page.locator(".md-lede")).toHaveText("业余无线电常用术语 · 英文缩写 · 通俗解释");
   await expect(page.locator(".md-gloss-scope-line")).toContainText("按分类浏览，或用关键词检索");
-  await expect(page.locator(".md-gloss-head-side .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
   expect(
     await page.locator(".md-page-head h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
     "标题 30px",
@@ -69,7 +65,7 @@ test("现代风术语表：页头、检索条、分类索引与连续词条册�
     await search.locator("input").evaluate((el) => getComputedStyle(el).outlineStyle),
     "搜索框聚焦不出现内层焦点框",
   ).toBe("none");
-  await expect(page.locator(".md-gloss-query-note")).toHaveText("输入即筛 · 本地静态数据");
+  await expect(page.locator(".md-gloss-query-note")).toHaveText("输入即筛选");
   await expect(page.locator(".md-gloss-cat-chips")).toBeHidden();
   await expect(page.locator(".md-gloss-query")).toHaveJSProperty("tagName", "DIV");
 
@@ -188,7 +184,7 @@ test("现代风术语表：页头、检索条、分类索引与连续词条册�
   expect(metrics.no, "编号 11px").toBe(11);
 
   await expect(page.locator(".md-gloss-list-foot")).toHaveText(
-    "静态词条 · 每批 60 条 · 题库题数在首帧后分批统计；不写 URL / 存储。",
+    "每批显示 60 条词条",
   );
 
   // 条目带缩写与别名时都展示出来（国际电信联盟 / ITU / 国际电联）。

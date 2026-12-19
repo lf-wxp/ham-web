@@ -7,8 +7,8 @@ use leptos::prelude::*;
 
 use super::band_row::BandRow;
 use super::rule_row::RuleRow;
-use super::{BAND_GROUPS, bands_meta_text, group_count_text, group_label, threshold_text};
-use crate::i18n::{t, tf, tf_parts};
+use super::{BAND_GROUPS, bands_meta_text, group_count_text, group_label};
+use crate::i18n::{t, tf_parts};
 use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -114,12 +114,6 @@ pub(super) fn BandPanel() -> impl IntoView {
             })
             .collect_view()}
         </div>
-      </div>
-      <div class="md-lc-panel-foot">
-        {move || {
-          let threshold = threshold_text();
-          tf("knowledge.lc-bands-foot", &[&threshold, &threshold])
-        }}
       </div>
     </ModernPanel>
   }

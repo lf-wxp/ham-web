@@ -1,8 +1,8 @@
 //! 页头：眉标 + 30px 标题 + 等宽后缀 + 派生计数 + 副标题 + 范围说明 +
-//! 静态标签与 320px 三种数据网身份梯。
+//! 320px 三种数据网身份梯。
 //!
 //! 复用 `ModernPageHead`：标题行经 `badge` 插槽放「等宽后缀 + 派生计数」
-//! （`display: contents` 让它们直接参与标题行的 flex 排布），静态标签与身份梯
+//! （`display: contents` 让它们直接参与标题行的 flex 排布），身份梯
 //! 进 `actions`，范围说明经 `children` 落进共享网格；视觉取值由 `51-lora.css`
 //! 收紧到设计板，共享网格页头规则在 `09-page-head.css`。
 
@@ -12,7 +12,7 @@ use super::layer_monitor::LayerMonitor;
 use super::summary_text;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn LorHead() -> impl IntoView {
@@ -26,10 +26,6 @@ pub(super) fn LorHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-lor-head-side">
-        <div class="md-lor-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge>
-        </div>
         <LayerMonitor />
       </div>
     }

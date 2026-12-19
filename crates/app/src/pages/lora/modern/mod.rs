@@ -251,24 +251,14 @@ pub(super) fn bands_meta_text() -> String {
   )
 }
 
-/// 身份面板脚注：三条技术条目逐字照录原文，角色与身份标签是呈现派生。
+/// 身份面板脚注：图标只表示形态，不是实测图。
 pub(super) fn identities_foot_text() -> String {
   t("knowledge.lor-identities-foot")
 }
 
-/// 调制台脚注：SF 阶梯的码片数与相对速率是呈现派生。
+/// 调制台脚注：带宽梯度与编码率格子只表示方向。
 pub(super) fn bench_foot_text() -> String {
   t("knowledge.lor-bench-foot")
-}
-
-/// 频段面板脚注：频段尺只示意位置与嵌套关系。
-pub(super) fn bands_foot_text() -> String {
-  t("knowledge.lor-bands-foot")
-}
-
-/// 要点脚注：标签词条与正文条数。
-pub(super) fn tips_foot_text() -> String {
-  crate::kit_modern::five_tip_foot(TIP_TAG_KEYS)
 }
 
 /// SF 阶梯读屏说明：两端 SF 与低速率档位都由阶梯常量派生。
@@ -323,24 +313,18 @@ mod tests {
   #[test]
   fn counts_match_the_core_tables() {
     assert_eq!(summary_text(), "6 概念 · 4 参数 · 4 频段 · 5 要点");
-    assert_eq!(identities_meta_text(), "3 技术 · 6 概念去重");
+    assert_eq!(identities_meta_text(), "3 技术 · 6 概念");
     assert_eq!(bench_meta_text(), "3 旋钮 + SF 阶梯 · 4 参数");
     assert_eq!(bands_meta_text(), "4 频段 · 需执照 1 · 免执照 2 · 境外 1");
     assert_eq!(monitor_range_text(), "03–01");
   }
 
   #[test]
-  fn footnotes_quote_the_source_and_name_derived_parts() {
-    assert!(identities_foot_text().contains("逐字照录原文"));
-    assert!(identities_foot_text().contains("SF / BW / CR"));
-    assert!(bench_foot_text().contains("逐字照录原文"));
-    assert!(bench_foot_text().contains("2^SF"));
-    assert!(bands_foot_text().contains("逐字照录原文"));
-    assert!(bands_foot_text().contains("430–440"));
-    assert_eq!(
-      tips_foot_text(),
-      "标签（用途 / 边界 / 网络角色 / 并存 / 时效）是呈现派生；5 条正文逐字照录原文，顺序不变。"
-    );
+  fn footnotes_keep_only_reader_facing_caveats() {
+    assert!(identities_foot_text().contains("不是实测图"));
+    assert!(!identities_foot_text().contains("逐字照录"));
+    assert!(bench_foot_text().contains("只表示方向"));
+    assert!(!bench_foot_text().contains("逐字照录"));
   }
 
   #[test]

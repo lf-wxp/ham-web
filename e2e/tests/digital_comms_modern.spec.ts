@@ -56,8 +56,8 @@ const SCHEMES: SchemeCase[] = [
 
 const TIERS = [
   { bits: "1", tone: "blue", note: "四种方式都只传 1 bit / 符号", count: "4 方式" },
-  { bits: "2", tone: "green", note: "四相位，原文：频谱效率翻倍", count: "1 方式" },
-  { bits: "3", tone: "gold", note: "八相位，原文：对相位噪声更敏感", count: "1 方式" },
+  { bits: "2", tone: "green", note: "四相位，频谱效率翻倍", count: "1 方式" },
+  { bits: "3", tone: "gold", note: "八相位，对相位噪声更敏感", count: "1 方式" },
   { bits: "4", tone: "accent", note: "幅度 + 相位同时承载信息", count: "1 方式" },
 ] as const;
 
@@ -208,10 +208,7 @@ test("现代风数字通信原理：页头、星座监看与概念对读由真�
   await expect(page.locator(".md-lede")).toHaveText(COPY.zh.subtitle);
   await expect(page.locator(".md-dcm-scope")).toHaveText(COPY.zh.scope);
   await expect(page.locator(".md-dcm-scope")).not.toContainText("页尾");
-  await expect(page.locator(".md-dcm-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-dcm-head-tags .md-badge")).toHaveCount(0);
 
   // 星座监看：BPSK / QPSK / 16QAM 三个 72×48 小星座与两条关系。
   const monitor = page.locator(".md-dcm-monitor");
@@ -243,7 +240,7 @@ test("现代风数字通信原理：页头、星座监看与概念对读由真�
   await expect(pairsTitle).toHaveText("概念对读 / CONCEPT PAIRS");
   await expect(pairsTitle).toHaveJSProperty("tagName", "H2");
   expect(await pairsTitle.evaluate((el) => getComputedStyle(el, "::before").content)).toBe("none");
-  await expect(pairs.locator(".md-panel-head-meta")).toHaveText("8 概念 · 4 组 · 逐字照录");
+  await expect(pairs.locator(".md-panel-head-meta")).toHaveText("8 概念 · 4 组");
   const cards = pairs.locator(".md-dcm-pair");
   await expect(cards).toHaveCount(PAIRS.length);
   const tones = await cards.evaluateAll((els) => els.map((el) => el.getAttribute("data-tone")));
@@ -286,9 +283,7 @@ test("现代风数字通信原理：页头、星座监看与概念对读由真�
   }
   await expect(pairs.locator(".md-dcm-pair-arrow")).toHaveCount(4);
   await expect(pairs.locator(".md-dcm-pair-arrow").first()).toHaveAttribute("aria-hidden", "true");
-  await expect(pairs.locator(".md-dcm-panel-foot")).toHaveText(
-    "配对与连接语是呈现派生：比特 ↔ 符号、波特率 ↔ 比特率、Eb/N0 ↔ 星座、ISI ↔ 香农；8 条术语与说明逐字照录原文，术语按原文顺序每对出现一次。",
-  );
+  await expect(pairs.locator(".md-dcm-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐字照录", async ({ page }) => {
@@ -301,7 +296,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
     "调制阶梯 / MODULATION LADDER",
   );
   await expect(ladder.locator(".md-panel-head-meta")).toHaveText(
-    "7 方式 · 每符号 1 → 4 bit · 按原文分组",
+    "7 方式 · 每符号 1 → 4 bit",
   );
   await expect(ladder.locator(".md-dcm-ladder-arrow")).toHaveText(["频带效率 ↑", "抗噪余量 ↓"]);
   await expect(ladder.locator(".md-dcm-ladder-note")).toHaveText(
@@ -355,7 +350,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
     }
   }
   await expect(ladder.locator(".md-dcm-panel-foot")).toHaveText(
-    "按「每符号比特」分组是呈现派生（1 / 2 / 3 / 4 bit）；组内保持原文顺序，方式名、每符号比特与说明逐字照录原文。星座、幅度波形与双音图只表示符号怎么排，不是实测图。",
+    "星座、幅度波形与双音图只表示符号怎么排，不是实测图。",
   );
 
   // 公式尺：香农通栏 + 2×2，五条公式与含义逐字照录。
@@ -396,7 +391,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
   await expect(formulaCards.nth(4).locator(".md-dcm-fig-line")).toHaveCount(1);
   await expect(formulaCards.nth(4).locator(".md-dcm-fig-dash")).toHaveCount(1);
   await expect(formulas.locator(".md-dcm-panel-foot")).toHaveText(
-    "公式与含义逐字照录原文。曲线、柱与节点只表达公式所述的方向（容量随 S/N 上升、比特率随 M 上升、Eb/N0 与带宽无关、Rs ≤ 2B、误码率随 Eb/N0 下降），横纵轴都不标数值。",
+    "曲线、柱与节点只表达公式所述的方向（容量随 S/N 上升、比特率随 M 上升、Eb/N0 与带宽无关、Rs ≤ 2B、误码率随 Eb/N0 下降），横纵轴都不标数值。",
   );
 
   // 编码谱系：检错 / 纠错 / 抗突发三族，7 行逐字照录。
@@ -434,7 +429,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
     await expect(row.locator(".md-dcm-code-use .md-dcm-field-value")).toHaveText(uses);
   }
   await expect(coding.locator(".md-dcm-panel-foot")).toHaveText(
-    "家族分组是呈现派生，且按原文顺序连续切分；编码名、原理与用途 / 特点逐字照录原文。左侧编码块只表达「数据 + 校验 / 纠错 / 重排」的关系，不表示真实码长。",
+    "左侧编码块只表达「数据 + 校验 / 纠错 / 重排」的关系，不表示真实码长。",
   );
 });
 
@@ -469,7 +464,7 @@ test("现代风数字通信原理：弱信号、数字链路与要点逐字照�
     await expect(card.locator(".md-dcm-weak-text")).toHaveText(desc);
   }
   await expect(weak.locator(".md-dcm-panel-foot")).toHaveText(
-    "短帧 / 长积分分组与组名是呈现派生，分组依据是原文「调制与周期」列的周期；协议名、调制与周期、机理逐字照录原文。周期只按原文抄录，不作灵敏度换算。",
+    "周期只按原文记录，不作灵敏度换算。",
   );
 
   // 数字链路：发端 4 步 → 无线信道 → 收端 2 步。
@@ -496,22 +491,18 @@ test("现代风数字通信原理：弱信号、数字链路与要点逐字照�
     await expect(card.locator(".md-dcm-chain-name")).toHaveText(name);
     await expect(card.locator(".md-dcm-chain-text")).toHaveText(desc);
   }
-  await expect(chain.locator(".md-dcm-panel-foot")).toHaveText(
-    "发端 / 收端与「无线信道」的位置是呈现派生：原文前四步从信源走到天线，后两步从接收与同步走到译码还原；六个步骤名与说明逐字照录原文，顺序不变。",
-  );
+  await expect(chain.locator(".md-dcm-panel-foot")).toHaveCount(0);
 
   // 要点：5 行序号 + 派生标签 + 原文。
   const tips = page.locator(".md-dcm-tips-panel");
   await expect(tips.locator(".md-panel-head-title")).toHaveText("要点 / KEY POINTS");
-  await expect(tips.locator(".md-panel-head-meta")).toHaveText("5 条 · 原文顺序");
+  await expect(tips.locator(".md-panel-head-meta")).toHaveText("5 条");
   const tipRows = tips.locator(".md-dcm-tip");
   await expect(tipRows).toHaveCount(TIPS.length);
   await expect(tipRows.locator(".md-dcm-tip-no")).toHaveText(["01", "02", "03", "04", "05"]);
   await expect(tipRows.locator(".md-dcm-tip-tag")).toHaveText(["极限", "比较口径", "冗余", "同步", "单位"]);
   await expect(tipRows.locator(".md-dcm-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-dcm-panel-foot")).toHaveText(
-    "标签（极限 / 比较口径 / 冗余 / 同步 / 单位）是呈现派生；5 条正文逐字照录原文，顺序不变。",
-  );
+  await expect(tips.locator(".md-dcm-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字通信原理：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {
@@ -708,7 +699,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     }
     const tips = page.locator(".md-dcm-tips-panel");
     await expect(tips.locator(".md-dcm-tip-tag").nth(1)).toHaveText(copy.comparison);
-    await expect(tips.locator(".md-dcm-panel-foot")).toContainText(` / ${copy.comparison} / `);
+    await expect(tips.locator(".md-dcm-panel-foot")).toHaveCount(0);
     const pageText = await page.locator(".md-dcm-page").innerText();
     expect(pageText).not.toContain("{}");
     expect(pageText).not.toContain("undefined");

@@ -63,7 +63,6 @@ pub(super) fn FamilyCover() -> impl IntoView {
       <div class="md-dm-range">
         <div class="md-dm-range-head">
           <span>{move || t("knowledge.dm-range-panel")}</span>
-          <span class="md-mono">{move || t("knowledge.dm-range-source")}</span>
         </div>
         <div class="md-dm-range-value md-mono">{range_value}</div>
         <div class="md-dm-range-note">

@@ -151,10 +151,7 @@ test("现代风模拟模式：页头、带宽谱与模式机架由真实数据�
   await expect(page.locator(".md-am-scope")).toHaveText(
     "只做传统模拟话音与电报模式的速查：名称 / 发射类别 / 典型带宽 / 说明 / 特点 / 典型用途。",
   );
-  await expect(page.locator(".md-am-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-am-head-side .md-badge")).toHaveCount(0);
 
   // 页头带宽谱：5 行（缩写 + 迷你轨道 + 原文读数），轨道与刻度都 aria-hidden。
   const spectrum = page.locator(".md-am-spectrum");
@@ -197,7 +194,7 @@ test("现代风模拟模式：页头、带宽谱与模式机架由真实数据�
   await expect(axis.locator('.md-am-axis-tick[data-major="1"]')).toHaveCount(4);
   await expect(axis.locator(".md-am-axis-tick span").first()).toHaveCSS("font-style", "normal");
   await expect(rack.locator(".md-am-panel-foot")).toHaveText(
-    "带宽条按带宽原文派生：范围画成横条、典型值画成刻度；右侧读数与原文逐字照录，两者冲突时以读数为准。",
+    "带宽条把范围画成横条、典型值画成刻度；读数与说明冲突时以读数为准。",
   );
 
   const rows = rack.locator(".md-am-mode");
@@ -368,7 +365,7 @@ test("现代风模拟模式：边带惯例与模拟 vs 数字由真实数据支�
   await expect(cards.nth(0).locator(".md-am-compare-glyph")).toHaveCSS("color", accent);
   await expect(cards.nth(1).locator(".md-am-compare-glyph")).toHaveCSS("color", blue);
   await expect(compare.locator(".md-am-panel-foot")).toHaveText(
-    "波形示意是呈现派生：连续波形 / 离散编码，仅用于区分两类模式，不表示具体调制参数。",
+    "波形仅用于区分连续波形与离散编码两种形态，不表示具体调制参数。",
   );
 });
 
@@ -447,10 +444,6 @@ for (const locale of ["zh", "en", "es"] as const) {
           titleSize: cs(".md-article-title").fontSize,
           headCols: cs(".md-page-head").gridTemplateColumns.split(" ").length,
           headRow: cs(".md-page-head-actions").gridRowStart,
-          tagGap: Math.round(
-            q(".md-am-head-tags").getBoundingClientRect().top -
-              q(".md-am-scope").getBoundingClientRect().bottom,
-          ),
           spectrumDisplay: cs(".md-am-spectrum").display,
           modeCols: cs(".md-am-mode").gridTemplateColumns.split(" ").length,
           textCols: cs(".md-am-mode-text").gridTemplateColumns.split(" ").length,
@@ -513,7 +506,6 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.headRow, tag).toBe("5");
-        expect.soft(layout.tagGap, `${tag} 范围说明与标签行间距`).toBe(width < 720 ? 8 : 10);
         expect(layout.spectrumDisplay, tag).toBe("none");
         if (width >= 720) {
           expect(layout.readout, tag).toBe("150px");

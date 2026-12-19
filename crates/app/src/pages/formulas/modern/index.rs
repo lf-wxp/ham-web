@@ -97,7 +97,6 @@ pub(super) fn FormulaIndex(entries: Vec<IndexEntry>, built: RwSignal<usize>) -> 
               }
             }}
           </span>
-          <span class="md-form-index-note">{move || t("exam.formula-static-note")}</span>
         </div>
       </div>
       <nav class="md-form-index-list" aria-label=move || t("exam.formula-index-nav")>

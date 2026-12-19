@@ -25,7 +25,7 @@ use super::sources_panel::SourcesPanel;
 use super::tab::RefTab;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, Chip, ChipGroup};
+use crate::ui::{Chip, ChipGroup};
 
 /// 考试速查页（现代风）。
 #[component]
@@ -63,9 +63,6 @@ pub(super) fn ModernReferencePage() -> impl IntoView {
         <ModernPageHead
           title=Signal::derive(move || t("shell.exam-reference-title"))
           subtitle=Signal::derive(move || t("exam.reference-lede"))
-          badge=ViewFn::from(|| {
-            view! { <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge> }
-          })
         />
 
         <div class="flex flex-col gap-3.5">

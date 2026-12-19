@@ -30,7 +30,7 @@ test("现代风易混淆辨析：速查对照台、连续辨析册与索引锚�
   await expect(page.locator(".md-page-head-kicker")).toHaveText("REFERENCE / CONFUSABLES");
   await expect(page.locator(".md-conf-count")).toHaveText("10 组 · 35 个概念 · 19 道判断");
   await expect(page.locator(".md-lede")).toHaveText("考试里最容易记混的概念，一表看清差别");
-  await expect(page.locator(".md-conf-static")).toHaveText("STATIC · 编译期");
+  await expect(page.locator(".md-conf-static")).toHaveCount(0);
   const tablist = page.getByRole("tablist", { name: "页面模式" });
   await expect(tablist).toBeVisible();
   await expect(tablist.locator('[role="tab"]')).toHaveText(["速查", "辨析练习"]);
@@ -67,7 +67,7 @@ test("现代风易混淆辨析：速查对照台、连续辨析册与索引锚�
   await expect(indexFoot).toContainText("10 组");
   await expect(indexFoot).toContainText("35 个概念");
   await expect(indexFoot).toContainText("19 道判断");
-  await expect(page.locator(".md-conf-index-note")).toHaveText("静态数据 · 顺序固定");
+  await expect(page.locator(".md-conf-index-note")).toHaveText("固定顺序");
 
   // 连续辨析册：一块面板、10 个 h2 组、组号 / 计数 / 常见混淆 / A–D 行 / 一句话记住。
   await expect(page.locator(".md-conf-manual .md-panel-head-title")).toHaveText(

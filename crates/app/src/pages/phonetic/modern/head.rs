@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::{LISTEN_ID, head_note_text, jump_to_listen, scope_text, summary_text};
 use crate::i18n::t;
 use crate::kit_modern::{MIcon, ModernIcon, ModernPageHead};
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn PhoneticHead() -> impl IntoView {
@@ -22,10 +22,6 @@ pub(super) fn PhoneticHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-phon-head-side">
-        <div class="md-phon-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("knowledge.qcode-tag-index")}</Badge>
-        </div>
         <span class="md-phon-head-note">{move || head_note_text()}</span>
       </div>
     }

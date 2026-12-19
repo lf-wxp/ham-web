@@ -12,7 +12,7 @@ use super::spines::VolumeSpines;
 use super::{spine_sr_text, summary_text, title_mod_text};
 use crate::i18n::{t, tf_around};
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn RadioLawHead() -> impl IntoView {
@@ -26,10 +26,6 @@ pub(super) fn RadioLawHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-rl-head-side">
-        <div class="md-rl-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("knowledge.qcode-tag-index")}</Badge>
-        </div>
         <VolumeSpines />
         <p class="sr-only">
           {move || {

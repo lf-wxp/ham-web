@@ -11,7 +11,7 @@ use super::spectrum::BandSpectrum;
 use super::summary_text;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn AnalogHead() -> impl IntoView {
@@ -25,10 +25,6 @@ pub(super) fn AnalogHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-am-head-side">
-        <div class="md-am-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge>
-        </div>
         <BandSpectrum />
       </div>
     }

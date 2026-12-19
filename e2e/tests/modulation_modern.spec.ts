@@ -120,7 +120,7 @@ const COPY = {
     demodTitle: "解调（检波）方式 / DEMODULATION",
     demodMeta: "4 方式 · AM / DSB·SSB / FM / PSK·QAM",
     tipsTitle: "要点 / KEY POINTS",
-    tipsMeta: "4 条 · 原文顺序",
+    tipsMeta: "4 条",
   },
   en: {
     title: "Modulation Theory",
@@ -210,10 +210,7 @@ test("现代风调制理论：页头、载波监看与调制链由真实数据�
   await expect(page.locator(".md-lede")).toHaveText(COPY.zh.subtitle);
   await expect(page.locator(".md-mdt-scope")).toHaveText(COPY.zh.scope);
   await expect(page.locator(".md-mdt-scope")).not.toContainText("页尾");
-  await expect(page.locator(".md-mdt-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-mdt-head-tags .md-badge")).toHaveCount(0);
 
   // 载波监看：A / f / φ 三条参数 + 深度刻度；波形与刻度是装饰。
   const monitor = page.locator(".md-mdt-monitor");
@@ -278,7 +275,7 @@ test("现代风调制理论：页头、载波监看与调制链由真实数据�
   await expect(depthCard.locator(".md-mdt-node-term i")).toHaveText("m / β");
   await expect(depthCard.locator(".md-mdt-node-text")).toHaveText(CONCEPTS[5][1]);
   await expect(chain.locator(".md-mdt-panel-foot")).toHaveText(
-    "调制链是按概念原文归纳的呈现结构：基带与载波两路输入，经调制得到包络与边带，调制指数是贯穿全程的深度尺度。六张卡片的术语与说明逐字照录原文；调制指数不写具体数值。",
+    "调制链：基带与载波两路输入，经调制得到包络与边带，调制指数是贯穿全程的深度尺度。",
   );
 });
 
@@ -291,7 +288,7 @@ test("现代风调制理论：调制方式、带宽、FM 效应、检波与要�
   await expect(schemes.locator(".md-panel-head-title")).toHaveText(COPY.zh.schemesTitle);
   await expect(schemes.locator(".md-panel-head-meta")).toHaveText(COPY.zh.schemesMeta);
   await expect(schemes.locator(".md-mdt-panel-foot")).toHaveText(
-    "参数分组是呈现派生：幅度组 2 条、频率组 1 条、相位组 1 条；三条速记都取自方式说明的原词。波形与 DSB / SSB 频谱只表示载波参数怎么变，不是实测波形；「关键参数」与「说明」逐字照录原文。",
+    "波形与 DSB / SSB 频谱只表示载波参数怎么变，不是实测波形。",
   );
   const groups = schemes.locator(".md-mdt-scheme-group");
   await expect(groups).toHaveCount(3);
@@ -415,9 +412,7 @@ test("现代风调制理论：调制方式、带宽、FM 效应、检波与要�
   await expect(tipRows.locator(".md-mdt-tip-no")).toHaveText(["01", "02", "03", "04"]);
   await expect(tipRows.locator(".md-mdt-tip-tag")).toHaveText(["取舍", "功率", "指数", "判读"]);
   await expect(tipRows.locator(".md-mdt-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-mdt-panel-foot")).toHaveText(
-    "标签（取舍 / 功率 / 指数 / 判读）是呈现派生；正文逐字照录原文，顺序不变。",
-  );
+  await expect(tips.locator(".md-mdt-panel-foot")).toHaveCount(0);
 });
 
 test("现代风调制理论：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {

@@ -69,10 +69,7 @@ test("现代风 CW 操作：通联四拍由真实数据派生，布局与设计�
   await expect(scope.locator("a")).toHaveText(["莫尔斯电码", "RST"]);
   await expect(scope.locator("a").nth(0)).toHaveAttribute("href", "/morse");
   await expect(scope.locator("a").nth(1)).toHaveAttribute("href", "/rst");
-  await expect(page.locator(".md-cw-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
+  await expect(page.locator(".md-cw-head-tags .md-badge")).toHaveCount(0);
   const envelope = page.locator(".md-cw-envelope");
   await expect(envelope).toHaveAttribute("aria-hidden", "true");
   await expect(envelope.locator("i")).toHaveCount(8);
@@ -88,7 +85,7 @@ test("现代风 CW 操作：通联四拍由真实数据派生，布局与设计�
   await expect(panel.locator(".md-cw-note-row")).toContainText(
     "按常见顺序排列，不是固定脚本；实际节奏以双方抄收为准。",
   );
-  await expect(panel.locator(".md-cw-note-tag")).toHaveText("呈现分组 · 非数据字段");
+  await expect(panel.locator(".md-cw-note-tag")).toHaveText("阶段分组");
   await expect(panel.locator(".md-cw-note-row svg")).toHaveCount(1);
   await expect(panel.locator(".md-cw-panel-foot")).toHaveText(
     "QRL? 属于 Q 简语；88 仅用于女士；SK 另有 silent key 含义。",

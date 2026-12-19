@@ -1,13 +1,11 @@
 //! 数字通信链路面板：发端 4 卡 → 虚线「无线信道」→ 收端 2 卡。
 //!
-//! 发端 / 收端与信道位置是呈现派生：原文前四步从信源走到天线，后两步从
-//! 接收与同步走到译码还原；六步名称与说明逐字照录 core，顺序不变。
+//! 前四步从信源走到天线，后两步从接收与同步走到译码还原。
 
 use leptos::prelude::*;
 
+use super::chain_meta_text;
 use super::chain_row::ChainRow;
-use super::panel_foot::PanelFoot;
-use super::{chain_foot_text, chain_meta_text};
 use crate::i18n::t;
 use crate::kit_modern::{ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
@@ -36,7 +34,6 @@ pub(super) fn ChainPanel() -> impl IntoView {
         </div>
         <ChainRow side=ChainSide::Rx />
       </div>
-      <PanelFoot>{move || chain_foot_text()}</PanelFoot>
     </ModernPanel>
   }
 }

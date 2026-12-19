@@ -124,10 +124,7 @@ test("现代风法规原文库：目录、两卷与逐字原文全部由真实�
   await expect(scope).toContainText("站内引用按");
   await expect(scope.locator("code")).toHaveText("#办法-30");
   await expect(scope).toContainText("题干照抄题库。");
-  await expect(page.locator(".md-rl-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
+  await expect(page.locator(".md-rl-head-tags .md-badge")).toHaveCount(0);
 
   // 双卷书脊：装饰 + 读屏替代；7 + 9 根章长条，被题库引用的 7 章高亮。
   const spines = page.locator(".md-rl-spines");

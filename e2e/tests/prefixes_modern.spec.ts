@@ -52,10 +52,7 @@ test("现代风呼号前缀：页头、索引、连续登记册与分区测验�
   const scopeLink = scope.locator("a");
   await expect(scopeLink).toHaveText("呼号知识");
   await expect(scopeLink).toHaveAttribute("href", "/callsign");
-  await expect(page.locator(".md-pfx-head-side .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
+  await expect(page.locator(".md-pfx-head-side .md-badge")).toHaveCount(0);
 
   // 大洲索引：6 项原生锚点 + 条数，右侧入口指向分区测验。
   const index = page.locator(".md-pfx-index");
@@ -186,7 +183,7 @@ test("现代风呼号前缀：页头、索引、连续登记册与分区测验�
   await expect(page.locator(".md-pfx-answer")).toHaveText("");
   await expect(page.locator(".md-pfx-next-wrap .md-btn")).toHaveClass(/md-btn-ghost/);
   await expect(page.locator(".md-pfx-footnote")).toHaveText(
-    "4 选 1 · 未答可跳过 · 本轮只在内存，刷新清零。",
+    "4 选 1 · 未答可跳过 · 刷新后清零。",
   );
 
   // 设计板的评审区不进产品页：没有状态矩阵 / 数据契约 / 族级参考。

@@ -65,13 +65,13 @@ const COPY = {
     monitorLabel: "监视器 / MONITOR",
     monitorTag: "TEST CARD",
     formsTitle: "三种形态 / THREE FORMS",
-    formsMeta: "3 形态 · 术语与说明逐字照录",
+    formsMeta: "3 形态 · 术语与说明",
     bwTitle: "带宽 / 码率",
     bwMeta: "定性占宽 · 不给实测值",
     bandTitle: "频段 / BAND",
     bandMeta: "UHF → 微波",
     checkTitle: "开台清单 / PRE-FLIGHT",
-    checkMeta: "4 条 · 原文顺序",
+    checkMeta: "4 条 · 逐条核对",
     sourceLabel: "原文 / SOURCE",
   },
   en: {
@@ -84,13 +84,13 @@ const COPY = {
     monitorLabel: "MONITOR",
     monitorTag: "TEST CARD",
     formsTitle: "THREE FORMS",
-    formsMeta: "3 forms · terms and descriptions quoted verbatim",
+    formsMeta: "3 forms · terms and descriptions",
     bwTitle: "BANDWIDTH / BIT RATE",
     bwMeta: "qualitative width · no measured values",
     bandTitle: "BAND",
     bandMeta: "UHF → microwave",
     checkTitle: "PRE-FLIGHT",
-    checkMeta: "4 items · source order",
+    checkMeta: "4 items · item by item",
     sourceLabel: "SOURCE",
   },
   es: {
@@ -103,13 +103,13 @@ const COPY = {
     monitorLabel: "MONITOR",
     monitorTag: "TARJETA DE PRUEBA",
     formsTitle: "TRES FORMAS / THREE FORMS",
-    formsMeta: "3 formas · términos y descripciones citados literalmente",
+    formsMeta: "3 formas · términos y descripciones",
     bwTitle: "ANCHO DE BANDA / TASA DE BITS",
     bwMeta: "ancho cualitativo · sin valores medidos",
     bandTitle: "BANDA / BAND",
     bandMeta: "UHF → microondas",
     checkTitle: "LISTA PREVIA / PRE-FLIGHT",
-    checkMeta: "4 entradas · orden original",
+    checkMeta: "4 entradas · punto por punto",
     sourceLabel: "FUENTE / SOURCE",
   },
 } as const;
@@ -159,10 +159,7 @@ test("现代风业余电视：页头、三形态索引与测试卡由真实数�
   await expect(page.locator(".md-lede")).toHaveText("ATV 业余电视 · DATV 数字业余电视");
   await expect(page.locator(".md-atv-scope")).toHaveText(COPY.zh.scope);
   await expect(page.locator(".md-atv-scope")).not.toContainText("页尾");
-  await expect(page.locator(".md-atv-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-atv-head-side .md-badge")).toHaveCount(0);
 
   // 三形态索引：整块 aria-hidden，只做总览。
   const index = page.locator(".md-atv-index");
@@ -207,7 +204,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
   await expect(formsTitle).toHaveJSProperty("tagName", "H2");
   expect(await formsTitle.evaluate((el) => getComputedStyle(el, "::before").content)).toBe("none");
   await expect(forms.locator(".md-panel-head-meta")).toHaveText(
-    "3 形态 · 术语与说明逐字照录",
+    "3 形态 · 术语与说明",
   );
   await expect(forms.locator(".md-atv-forms-grid")).toBeVisible();
   const cards = forms.locator(".md-atv-form");
@@ -232,7 +229,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
     .evaluateAll((els) => els.map((el) => el.getAttribute("fill-opacity")));
   expect(digitalFills.slice(0, 9)).toEqual(["0.18", "0.24", "0.29", "0.35", "0.40", "0.46", "0", "0", "0"]);
   await expect(forms.locator(".md-atv-panel-foot")).toHaveText(
-    "三张卡的说明逐字照录原文；编号与「运动 / 静止 / 数字式」是从说明取出的呈现标签；屏内示意只表达形态，不表示分辨率、帧率或调制参数。",
+    "屏内示意只表达形态，不表示分辨率、帧率或调制参数。",
   );
 
   const accent = await tokenColor(page, "--md-accent");
@@ -269,7 +266,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
     "ATV 占用数 MHz 宽带，DATV 用压缩编码大幅降低码率。",
   );
   await expect(bw.locator(".md-atv-panel-foot")).toHaveText(
-    "占宽条只表达「宽带 / 话音带宽」的定性差别，条长是版面比例，不是实测带宽；第三行的三步只表示压缩编码在降码率，不表示带宽读数。",
+    "占宽条只表达「宽带 / 话音带宽」的定性差别，不是实测带宽；第三行的三步只表示压缩编码在降码率，不表示带宽读数。",
   );
 
   // 频段尺：四站梯 + 原文。
@@ -292,7 +289,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
     "常用 UHF（如 430 / 1200MHz）及以上微波频段。",
   );
   await expect(band.locator(".md-atv-panel-foot")).toHaveText(
-    "频率梯只把说明里的 UHF / 430 / 1200MHz / 微波及以上按顺序排开；430 / 1200 是原文给出的示例频点，不是全站频率表。",
+    "频率梯按 UHF / 430 / 1200MHz / 微波及以上排列；430 / 1200 是示例频点，不是全站频率表。",
   );
 
   // 几何：三卡等宽 + 两把尺 1.4:1 + 占宽条比例。
@@ -352,7 +349,7 @@ test("现代风业余电视：开台清单逐字照录 4 条要点", async ({ pa
   const panelTitle = panel.locator(".md-panel-head-title");
   await expect(panelTitle).toHaveText("开台清单 / PRE-FLIGHT");
   await expect(panelTitle).toHaveJSProperty("tagName", "H2");
-  await expect(panel.locator(".md-panel-head-meta")).toHaveText("4 条 · 原文顺序");
+  await expect(panel.locator(".md-panel-head-meta")).toHaveText("4 条 · 逐条核对");
   const rows = panel.locator(".md-atv-check");
   await expect(rows).toHaveCount(4);
   for (const [i, tip] of TIPS.entries()) {
@@ -363,7 +360,7 @@ test("现代风业余电视：开台清单逐字照录 4 条要点", async ({ pa
     await expect(row.locator(".md-atv-check-text")).toHaveText(tip.text);
   }
   await expect(panel.locator(".md-atv-panel-foot")).toHaveText(
-    "标签是呈现分组（合规 / 设备 / 信号 / 接收），不是可点筛选；清单不是待办，不保存勾选状态。",
+    "标签只用于分组（合规 / 设备 / 信号 / 接收），不是可点筛选；清单不是待办，不保存勾选状态。",
   );
   await expect(panel.locator("input, [role='checkbox']")).toHaveCount(0);
 });
@@ -495,10 +492,6 @@ for (const locale of ["zh", "en", "es"] as const) {
           titleSize: cs(".md-article-title").fontSize,
           headCols: cs(".md-page-head").gridTemplateColumns.split(" ").length,
           actionsRow: cs(".md-page-head-actions").gridRowStart,
-          tagGap: Math.round(
-            q(".md-atv-head-tags").getBoundingClientRect().top -
-              q(".md-atv-index").getBoundingClientRect().bottom,
-          ),
           monitorDisplay: cs(".md-atv-monitor").display,
           formsCols: cs(".md-atv-forms-grid").gridTemplateColumns.split(" ").length,
           formDisplay: cs(".md-atv-form").display,
@@ -561,7 +554,6 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
-        expect.soft(layout.tagGap, `${tag} 索引与标签行间距`).toBe(10);
         expect(layout.monitorDisplay, tag).toBe("none");
         expect(layout.formsCols, tag).toBe(1);
         expect(layout.formDisplay, tag).toBe("grid");
@@ -574,7 +566,6 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
-        expect.soft(layout.tagGap, `${tag} 索引与标签行间距`).toBe(8);
         expect(layout.monitorDisplay, tag).toBe("none");
         expect(layout.formsCols, tag).toBe(1);
         expect(layout.formDisplay, tag).toBe("flex");

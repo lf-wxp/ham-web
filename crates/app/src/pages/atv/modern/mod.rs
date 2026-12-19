@@ -194,8 +194,8 @@ mod tests {
     assert_eq!(dimension_count(), 2);
     assert_eq!(ATV_TIPS.len(), TIP_TAG_KEYS.len());
     assert_eq!(summary_text(), "3 形态 · 2 维度 · 4 条要点");
-    assert_eq!(forms_meta_text(), "3 形态 · 术语与说明逐字照录");
-    assert_eq!(check_meta_text(), "4 条 · 原文顺序");
+    assert_eq!(forms_meta_text(), "3 形态 · 术语与说明");
+    assert_eq!(check_meta_text(), "4 条 · 逐条核对");
     assert_eq!(
       scope_text(),
       "只做 ATV / SSTV / DATV 三种电视形态的概念速查：术语、带宽与频段、4 条操作要点；不展开设备搭建、软件配置或通联流程。"

@@ -20,6 +20,7 @@
 | 加 / 删 `md-*` 类名 | [`ui/modern-classes.md`](ui/modern-classes.md)（手工维护，漏登记会被门禁拦） |
 | 没走组件的原生元素（「刻意的例外」） | [`ui/pixel.md`](ui/pixel.md) §10 |
 | 改界面文案 / 译文 | [`data/i18n.md`](data/i18n.md) |
+| 重构现代风页面（别把设计板说明抄进产品页） | [`ui/modern.md`](ui/modern.md) §5.3（规则）· [`design/modern/s9-product-copy-cleanup.md`](design/modern/s9-product-copy-cleanup.md)（自查清单与逐页先例） |
 | 改完界面怎么验、e2e 红了怎么排障 | [`engineering/testing.md`](engineering/testing.md) |
 | 提交前要跑什么 | [`engineering/code-quality.md`](engineering/code-quality.md) §2 |
 | 新增解码器 / worker 错误码 | [`domain/decode-worker-protocol.md`](domain/decode-worker-protocol.md) |
@@ -161,6 +162,7 @@
 | [`design/modern/s9-dsp-page-redesign.md`](design/modern/s9-dsp-page-redesign.md) | **数字信号处理基础页重设计方案**：S9 采样台（页头连续 / 采样 / 量化三条迹线与 `fs > 2 · fmax` 闸 / 10 概念按离散化·频域·运算·系统分四站 / 5 条公式读数台 + 位数阶梯 / 5 窗「主瓣宽 × 最高旁瓣」双轴 + 取舍轴 / 4 滤波器 2 通用 + 2 专用 / 6 站 SDR 链路与交叉引用 / 5 条要点 / 页尾自测与相关主题位置）、80 个 core 字符串逐字命中、360–1400 零溢出、数据契约、与旧页面差异及验收；**已落成 S9 页面板 `pg_dsp`，产品页未改** | 评审 `/dsp` 重设计 / 查落板实现 |
 | [`design/modern/s9-noise-page-redesign.md`](design/modern/s9-noise-page-redesign.md) | **接收环境与噪声页重设计方案**：S9 噪声勘测台（页头 S 表表头 / 01 三段识别牌 A 码·B 读数·C 环境 / 02 五类来源剖面 / 03 信号链降噪路径 / 页尾 0 外壳块）、33 段原文逐字照录与 S 表刻度 / 城市与乡村 S 值 / 来源域 / 作用范围的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_noise`，产品页未改** | 评审 `/noise` 重设计 / 查落板实现 |
 | [`design/modern/s9-swl-page-redesign.md`](design/modern/s9-swl-page-redesign.md) | **SWL 短波监听页重设计方案**：S9 短波收听台（页头米波段鼓 / 4 项读数 / 01 三类监听目标 A 直接收听·B 看图文·C 交给软件 / 02 低中高段米波段 + 昼夜读法 / 03 四步开机 + 发射红线 / 04 页尾自测 + 相关 + 溯源缺席）、41 段原文逐字照录（41 唯一）/ 20 组译键 / 21 条搜索的派生边界、360–1440 零页面横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_swl`（签名 `read`），产品页未改** | 评审 `/swl` 重设计 / 查落板实现 |
+| [`design/modern/s9-product-copy-cleanup.md`](design/modern/s9-product-copy-cleanup.md) | **S9 现代风产品页设计说明文字清理**：当前分支所有 `feat(ui)` 重构页的清理口径（删除数据来源 / 派生说明 / 数据契约面板 / 静态与签名徽标；保留图表读图提示、统计口径、法规原文政策）与逐页清单（30 页）及验证 | 查产品页为何去掉设计板说明 / 新增页面自查 |
 | [`design/modern/s9-lora-page-redesign.md`](design/modern/s9-lora-page-redesign.md) | **LoRa / Meshtastic / AREDN 页重设计方案**：S9 数据网身份梯（页头三种数据网身份梯 / 三种技术身份 / SF·BW·CR 调制台与 SF 阶梯 / 嵌套 ISM 的频段尺与 4 张执照卡 / 5 条要点 / 页尾 0 外壳块）、41 个 core 字符串逐字命中、360–1400 零溢出、数据契约、与旧页面差异及验收；**已落成 S9 页面板 `pg_lora`，现代风产品页已按方案实现（像素风保留旧版式）**；§10 落地记录，§10.1 自查、[§10.2 第二轮审核清单](design/modern/s9-lora-page-redesign.md#102-第二轮审核与修复跟踪) | 评审 `/lora` 重设计 / 查产品实现与修复进度 |
 | [`design/modern/s9-atv-page-redesign.md`](design/modern/s9-atv-page-redesign.md) | **业余电视页重设计方案**：S9 图像台（页头监视器测试卡 + 三形态索引 / ATV·SSTV·DATV 三块 16:9 形态屏 / 带宽·码率的定性占宽与降码率三步 / UHF → 430MHz → 1200MHz → 微波频段梯 / 开台清单 4 条 / 页尾位置）、形态与维度的分层、三条派生呈现与原文边界、三档版式、数据契约、与旧页面差异及验收；**已落成 S9 页面板 `pg_atv`，现代风产品页已按方案实现（像素风保留旧版式）**；§10 落地记录，§11–§12 审核与修复追踪 | 评审 `/atv` 重设计 / 查修复进度与验收 |
 | [`design/modern/s9-sstv-page-redesign.md`](design/modern/s9-sstv-page-redesign.md) | **SSTV 慢扫描电视页重设计方案**：S9 显影台（页头接收屏 + 四概念索引 / 扫描解剖 4 张图示卡 / 8 条模式共用 0–270 秒时间尺 + 族标签 / 5 个频率的波段梯 + 侧带 chip / 接收条 4 条 + 操作域 / 页尾自测与相关主题位置）、46 个 core 页面字符串逐字命中、时间尺与族标签的派生边界、360–1400 零溢出、数据契约、与旧页面差异及验收；**已落成 S9 页面板 `pg_sstv`，产品页未改** | 评审 `/sstv` 重设计 / 查落板实现 |

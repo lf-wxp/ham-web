@@ -278,12 +278,11 @@ const COPY = {
     scope:
       "只做数字语音与数据模式的速查：模式 / 缩写 / 类型 / 带宽 / 说明，以及 7 条按用途选模式的索引；" +
       "不展开具体软件安装、通联流程、设备参数或频率划分。",
-    tags: ["STATIC · 编译期", "SIG · READ"],
     coverMeta: "7 种",
     atlasTitle: "模式图谱 / MODE ATLAS",
     atlasMeta: "19 模式 · 5 语音 / 14 数据 · 共用对数尺",
     usesTitle: "按用途选模式 / USE INDEX",
-    usesMeta: "7 用途 · 原文顺序",
+    usesMeta: "7 用途",
   },
   en: {
     title: "Digital Modes",
@@ -293,12 +292,11 @@ const COPY = {
     scope:
       "Quick reference for digital voice and data modes only: mode / abbreviation / type / bandwidth / description, " +
       "plus 7 mode-by-use indexes; no software installation, QSO procedures, equipment parameters or frequency plans.",
-    tags: ["STATIC · compile-time", "SIG · READ"],
     coverMeta: "7 kinds",
     atlasTitle: "MODE ATLAS",
     atlasMeta: "19 modes · 5 voice / 14 data · one shared log scale",
     usesTitle: "USE INDEX",
-    usesMeta: "7 uses · source order",
+    usesMeta: "7 uses",
   },
   es: {
     title: "Modos digitales",
@@ -308,12 +306,11 @@ const COPY = {
     scope:
       "Solo consulta rápida de los modos digitales de voz y datos: modo / abreviatura / tipo / ancho de banda / descripción, " +
       "y 7 índices para elegir modo según el uso; sin instalación de software, procedimientos de QSO, parámetros de equipo ni planes de frecuencia.",
-    tags: ["STATIC · compilación", "SIG · READ"],
     coverMeta: "7 clases",
     atlasTitle: "ATLAS DE MODOS / MODE ATLAS",
     atlasMeta: "19 modos · 5 voz / 14 datos · una escala log común",
     usesTitle: "ELIGE UN MODO SEGÚN EL USO / USE INDEX",
-    usesMeta: "7 usos · orden original",
+    usesMeta: "7 usos",
   },
 } as const;
 
@@ -350,7 +347,7 @@ test("现代风数字模式：页头与类型分族由真实数据派生", async
   await expect(page.locator(".md-dm-count")).toHaveText(COPY.zh.count);
   await expect(page.locator(".md-lede")).toHaveText(COPY.zh.subtitle);
   await expect(page.locator(".md-dm-scope")).toHaveText(COPY.zh.scope);
-  await expect(page.locator(".md-dm-head-tags .md-badge")).toHaveText(COPY.zh.tags);
+  await expect(page.locator(".md-dm-head-tags .md-badge")).toHaveCount(0);
 
   // 右侧类型分族：拆分条 5 / 14、图例、7 类计数、数值带宽范围与最窄 / 最宽。
   const cover = page.locator(".md-dm-cover");
@@ -392,10 +389,7 @@ test("现代风数字模式：页头与类型分族由真实数据派生", async
   });
   expect(kindGeometry.last, "第 7 类通栏").toBeGreaterThan(kindGeometry.first * 1.5);
 
-  await expect(cover.locator(".md-dm-range-head span")).toHaveText([
-    "数值带宽 / RANGE",
-    "解析自原文",
-  ]);
+  await expect(cover.locator(".md-dm-range-head span")).toHaveText(["数值带宽 / RANGE"]);
   await expect(cover.locator(".md-dm-range-value")).toHaveText("6 Hz — 12.5 kHz");
   await expect(cover.locator(".md-dm-range-note")).toHaveText("最窄 WSPR · 最宽 DMR / YSF / C4FM");
 });
@@ -425,18 +419,15 @@ test("现代风数字模式：19 条模式图谱沿共用对数尺落位", async
   await expect(voice.locator(".md-dm-family-title")).toHaveText("语音");
   await expect(voice.locator(".md-dm-family-title")).toHaveJSProperty("tagName", "H3");
   await expect(voice.locator(".md-dm-family-en")).toHaveText("VOICE");
-  await expect(voice.locator(".md-dm-family-rule")).toHaveText("类型原文含「数字语音」");
   await expect(voice.locator(".md-dm-family-count")).toHaveText("5 模式 · 01–05");
   await expect(voice.locator(".md-dm-mode")).toHaveCount(5);
   await expect(data.locator(".md-dm-family-title")).toHaveText("数据");
   await expect(data.locator(".md-dm-family-en")).toHaveText("DATA");
-  await expect(data.locator(".md-dm-family-rule")).toHaveText("其余类型原文以「数据」开头");
   await expect(data.locator(".md-dm-family-count")).toHaveText("14 模式 · 06–19");
   await expect(data.locator(".md-dm-mode")).toHaveCount(14);
   await expect(atlas.locator(".md-dm-panel-foot")).toHaveText(
-    "带宽条按带宽原文派生：数值部分按 5Hz–20kHz 对数轴落刻度，双档画两个刻度；" +
-      "「话音带宽内 / 分组信道 / 可变」没有固定数值，只画基线并标「文字读数」。读数与原文逐字一致，冲突时以读数为准。" +
-      "分族按类型原文是否含「数字语音」派生，两族内顺序与原文一致。",
+    "带宽条数值部分按 5Hz–20kHz 对数轴落刻度，双档画两个刻度；" +
+      "「话音带宽内 / 分组信道 / 可变」没有固定数值，只画基线并标「文字读数」。",
   );
 
   const rows = atlas.locator(".md-dm-mode");
@@ -560,9 +551,9 @@ test("现代风数字模式：按用途选模式的 7 张索引卡与派生 chip
   const panelTitle = panel.locator(".md-panel-head-title");
   await expect(panelTitle).toHaveText("按用途选模式 / USE INDEX");
   await expect(panelTitle).toHaveJSProperty("tagName", "H2");
-  await expect(panel.locator(".md-panel-head-meta")).toHaveText("7 用途 · 原文顺序");
+  await expect(panel.locator(".md-panel-head-meta")).toHaveText("7 用途");
   await expect(panel.locator(".md-dm-panel-foot")).toHaveText(
-    "完整保留 7 组用途与说明原文。标题旁的缩写取自说明开头列出的模式名，仅作索引，不可点击。",
+    "标题旁的缩写取自说明里的模式名，仅作索引，不可点击。",
   );
 
   const cards = panel.locator(".md-dm-use");
@@ -622,7 +613,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-dm-count")).toHaveText(copy.count);
     await expect(page.locator(".md-lede")).toHaveText(copy.subtitle);
     await expect(page.locator(".md-dm-scope")).toHaveText(copy.scope);
-    await expect(page.locator(".md-dm-head-tags .md-badge")).toHaveText([...copy.tags]);
+    await expect(page.locator(".md-dm-head-tags .md-badge")).toHaveCount(0);
     await expect(page.locator(".md-dm-cover-head span").last()).toHaveText(copy.coverMeta);
     await expect(page.locator(".md-dm-atlas .md-panel-head-title")).toHaveText(copy.atlasTitle);
     await expect(page.locator(".md-dm-atlas .md-panel-head-meta")).toHaveText(copy.atlasMeta);
@@ -635,11 +626,11 @@ for (const locale of ["zh", "en", "es"] as const) {
       await expect(page.locator(".md-dm-use-name")).toHaveText(USAGE.map((u) => u.name));
     } else {
       await expect(page.locator(".md-dm-uses-panel .md-dm-panel-foot")).toContainText(
-        locale === "en" ? "at the start of the description" : "al principio de la descripción",
+        locale === "en" ? "in the description" : "en la descripción",
       );
       if (locale === "es") {
         await expect(page.locator(".md-dm-atlas .md-dm-panel-foot")).toContainText(
-          "prevalece el texto original del ancho de banda",
+          "no tienen valor fijo",
         );
       }
       // 中文原文经知识库词典翻译；外语界面不应残留中文正文。

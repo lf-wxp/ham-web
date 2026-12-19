@@ -62,7 +62,6 @@ pub(crate) fn ModernLogPage(
             view! {
               <div class="flex flex-wrap items-center gap-2">
                 <Badge tone=BadgeTone::Accent>{move || t("log.page-tag")}</Badge>
-                <Badge>{move || t("log.page-tag-local")}</Badge>
               </div>
             }
           })

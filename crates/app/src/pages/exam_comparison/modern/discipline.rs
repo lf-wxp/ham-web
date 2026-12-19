@@ -1,4 +1,4 @@
-//! 数字口径面板：三条派生注释，只解释易错口径，不改写矩阵单元格的数字。
+//! 考试说明面板：三条易错口径注释。
 //! 码位取自 `SYSTEM_META`，CN / UK 的关键词经 [`EmphasisSentence`] 加粗，语序由译文自己决定。
 
 use leptos::prelude::*;
@@ -30,7 +30,6 @@ pub(super) fn DisciplinePanel() -> impl IntoView {
       title_tag=PanelTitleTag::H2
       flush=true
       title=TextValue::i18n("knowledge.exam-comparison-discipline-panel")
-      meta=TextValue::i18n("knowledge.exam-comparison-discipline-meta")
     >
       <div class="md-ec-discipline-grid">
         {SYSTEM_META
@@ -58,9 +57,6 @@ pub(super) fn DisciplinePanel() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <p class="md-ec-discipline-note">
-        {move || t("knowledge.exam-comparison-discipline-note")}
-      </p>
     </ModernPanel>
   }
 }

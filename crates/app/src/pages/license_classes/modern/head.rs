@@ -11,7 +11,7 @@ use super::coverage::CoverageRuler;
 use super::{summary_text, threshold_text};
 use crate::i18n::{t, tf, tf_parts};
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn LicenseHead() -> impl IntoView {
@@ -25,10 +25,6 @@ pub(super) fn LicenseHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-lc-head-side">
-        <div class="md-lc-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("knowledge.qcode-tag-index")}</Badge>
-        </div>
         <CoverageRuler />
         <p class="sr-only">
           {move || {

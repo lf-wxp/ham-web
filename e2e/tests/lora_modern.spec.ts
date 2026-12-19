@@ -196,10 +196,7 @@ test("现代风 LoRa 专题：页头、身份梯与身份三读由真实数据�
   await expect(page.locator(".md-lede")).toHaveText(COPY.zh.subtitle);
   await expect(page.locator(".md-lor-scope")).toHaveText(COPY.zh.scope);
   await expect(page.locator(".md-lor-scope")).not.toContainText("未登记");
-  await expect(page.locator(".md-lor-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-lor-head-side .md-badge")).toHaveCount(0);
 
   // 身份梯：03 AREDN → 02 Meshtastic → 01 LoRa。
   const monitor = page.locator(".md-lor-monitor");
@@ -229,7 +226,7 @@ test("现代风 LoRa 专题：页头、身份梯与身份三读由真实数据�
   const identities = page.locator(".md-lor-identities-panel");
   await expect(identities.locator(".md-panel-head-title")).toHaveText("身份三读 / THREE IDENTITIES");
   await expect(identities.locator(".md-panel-head-title")).toHaveJSProperty("tagName", "H2");
-  await expect(identities.locator(".md-panel-head-meta")).toHaveText("3 技术 · 6 概念去重");
+  await expect(identities.locator(".md-panel-head-meta")).toHaveText("3 技术 · 6 概念");
   const cards = identities.locator(".md-lor-identity");
   await expect(cards).toHaveCount(IDENTITIES.length);
   for (const [index, item] of IDENTITIES.entries()) {
@@ -261,7 +258,7 @@ test("现代风 LoRa 专题：页头、身份梯与身份三读由真实数据�
   await expect(cards.nth(2).locator(".md-lor-glyph-box")).toHaveCount(2);
   await expect(cards.nth(2).locator(".md-lor-glyph-arc")).toHaveCount(1);
   await expect(identities.locator(".md-lor-panel-foot")).toHaveText(
-    "三条技术条目与说明逐字照录原文；角色（调制 / 组网 / 骨干）与身份标签是呈现派生；三个图标只表示形态（CSS / 网状 / 骨干），不是实测图。SF / BW / CR 三条概念不在此重复，移到下一块的三个旋钮，与取值、取舍同屏。",
+    "三个图标只表示形态（CSS / 网状 / 骨干），不是实测图。",
   );
 });
 
@@ -365,7 +362,7 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
     "符号时间太长时，晶振误差会让收发失同步；开启可纠正长时间符号的漂移。",
   );
   await expect(bench.locator(".md-lor-panel-foot")).toHaveText(
-    "SF 阶梯按每符号 2^SF 个码片计算，符号速率以 SF7 为基准；带宽梯度与编码率格子只表示方向；四行参数的取值与取舍逐字照录原文。",
+    "带宽梯度与编码率格子只表示方向。",
   );
 
   // 频段与法律身份：嵌套 ISM 子段的频段尺 + 4 张执照卡。
@@ -429,14 +426,12 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
     await expect(card.locator(".md-lor-band-power")).toHaveText(`功率 / 适用${band.power}`);
     await expect(card.locator(".md-lor-band-text")).toHaveText(band.desc);
   }
-  await expect(bands.locator(".md-lor-panel-foot")).toHaveText(
-    "频段、法律身份、执照与功率、用途逐字照录原文；频谱尺只示意相对位置与嵌套关系，不按 430→915 等比；430–440 内的 ISM 子段按 433.05–434.79 在 430–440 中的位置等比放置。同段并存的法律身份见要点 04。",
-  );
+  await expect(bands.locator(".md-lor-panel-foot")).toHaveCount(0);
 
   // 要点：5 行序号 + 派生标签 + 原文。
   const tips = page.locator(".md-lor-tips-panel");
   await expect(tips.locator(".md-panel-head-title")).toHaveText("要点 / KEY POINTS");
-  await expect(tips.locator(".md-panel-head-meta")).toHaveText("5 条 · 原文顺序");
+  await expect(tips.locator(".md-panel-head-meta")).toHaveText("5 条");
   const tipRows = tips.locator(".md-lor-tip");
   await expect(tipRows).toHaveCount(TIPS.length);
   await expect(tipRows.locator(".md-lor-tip-no")).toHaveText(["01", "02", "03", "04", "05"]);
@@ -448,9 +443,7 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
     "时效",
   ]);
   await expect(tipRows.locator(".md-lor-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-lor-panel-foot")).toHaveText(
-    "标签（用途 / 边界 / 网络角色 / 并存 / 时效）是呈现派生；5 条正文逐字照录原文，顺序不变。",
-  );
+  await expect(tips.locator(".md-lor-panel-foot")).toHaveCount(0);
 });
 
 test("现代风 LoRa 专题：页尾不追加自测与相关主题，也不新增控件", async ({ page }) => {
@@ -522,7 +515,6 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-lor-sf-axis")).toContainText("125 kHz");
     await expect(page.locator(".md-lor-sf")).toHaveAccessibleName(/125 kHz.*SF11.*SF12/);
     await expect(page.locator(".md-lor-tip-tag").nth(2)).toHaveText(copy.role);
-    await expect(page.locator(".md-lor-tips-panel .md-lor-panel-foot")).toContainText(copy.role);
     if (locale !== "zh") {
       // 界面语言包与知识库词典都加载后，英 / 西语界面不应残留中文原文。
       await expect(page.locator(".md-lor-page")).not.toContainText(/\p{Script=Han}/u);

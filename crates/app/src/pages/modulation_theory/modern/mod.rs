@@ -289,15 +289,6 @@ pub(super) fn demod_meta_text() -> String {
   count_text(CountKind::DemodMeta, DEMOD_METHODS.len())
 }
 
-/// 要点脚注：标签名从 `TIP_TAG_KEYS` 取译文，不另抄一份中文。
-pub(super) fn tips_foot_text() -> String {
-  let tags = TIP_TAG_KEYS.map(t);
-  tf(
-    "knowledge.mdt-tips-foot",
-    &tags.each_ref().map(String::as_str),
-  )
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;

@@ -144,7 +144,7 @@ const COPY = {
     foundTitle: "共用底座 / FOUNDATIONS",
     foundMeta: "2 概念 · 4 模式共用",
     rulesTitle: "要点 / KEY POINTS",
-    rulesMeta: "5 条 · 原文顺序",
+    rulesMeta: "5 条 · 逐条核对",
     readoutLabel: "类型与带宽",
     fieldLabels: ["概念", "开源与用途"],
   },
@@ -160,7 +160,7 @@ const COPY = {
     foundTitle: "FOUNDATIONS",
     foundMeta: "2 concepts · shared by 4 modes",
     rulesTitle: "KEY POINTS",
-    rulesMeta: "5 items · source order",
+    rulesMeta: "5 items · item by item",
     readoutLabel: "Type and bandwidth",
     fieldLabels: ["Concept", "Open source and use"],
   },
@@ -176,7 +176,7 @@ const COPY = {
     foundTitle: "BASES COMPARTIDAS / FOUNDATIONS",
     foundMeta: "2 conceptos · compartidos por 4 modos",
     rulesTitle: "PUNTOS CLAVE / KEY POINTS",
-    rulesMeta: "5 entradas · orden original",
+    rulesMeta: "5 entradas · punto por punto",
     readoutLabel: "Tipo y ancho de banda",
     fieldLabels: ["Concepto", "Código abierto y uso"],
   },
@@ -215,10 +215,7 @@ test("现代风现代数字模式：页头、用途分流与模式台由真实�
   await expect(page.locator(".md-mdm-count")).toHaveText("5 模式 · 7 概念 · 5 条要点");
   await expect(page.locator(".md-lede")).toHaveText("JS8Call / FreeDV / VARA / ARDOP / M17");
   await expect(page.locator(".md-mdm-scope")).toHaveText(COPY.zh.scope);
-  await expect(page.locator(".md-mdm-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · READ",
-  ]);
+  await expect(page.locator(".md-mdm-head-tags .md-badge")).toHaveCount(0);
 
   // 页头用途分流：分路条 + 三行用途 / 底座 + 开源 / 闭源总览。
   const routes = page.locator(".md-mdm-routes");
@@ -269,7 +266,7 @@ test("现代风现代数字模式：页头、用途分流与模式台由真实�
   await expect(axis.locator('.md-mdm-axis-tick[data-minor="1"]')).toHaveCount(3);
   await expect(axis.locator(".md-mdm-axis-tick span").first()).toHaveCSS("font-style", "normal");
   await expect(rack.locator(".md-mdm-panel-foot")).toHaveText(
-    "带宽刻度按类型与带宽原文派生：单值画刻度、双档画两个刻度；右侧读数与原文逐字照录，两者冲突时以读数为准。",
+    "带宽刻度：单值画一个刻度，双档画两个刻度；读数与说明冲突时以读数为准。",
   );
 
   // 两条用途泳道：数据 / 邮件 3 条、数字语音 2 条。
@@ -287,7 +284,7 @@ test("现代风现代数字模式：页头、用途分流与模式台由真实�
   await expect(lanes.nth(1).locator(".md-mdm-lane-title")).toHaveText("数字语音");
   await expect(lanes.nth(1).locator(".md-mdm-lane-en")).toHaveText("DIGITAL VOICE");
   await expect(lanes.nth(1).locator(".md-mdm-lane-count")).toHaveText("2 模式 · 04–05");
-  await expect(lanes.nth(1).locator(".md-mdm-lane-note")).toHaveText("M17 类型原文含「/ 数据」");
+  await expect(lanes.nth(1).locator(".md-mdm-lane-note")).toHaveText("也作数据用途：M17");
 
   const rows = rack.locator(".md-mdm-mode");
   await expect(rows).toHaveCount(5);
@@ -415,14 +412,14 @@ test("现代风现代数字模式：共用底座与要点由真实数据支撑",
     await expect(card.locator(".md-mdm-found-chip")).toHaveText([...foundation.feeds]);
   }
   await expect(found.locator(".md-mdm-panel-foot")).toHaveText(
-    "底座关系取自概念原文：FreeDV / M17 共用 Codec2，VARA / ARDOP 依赖 ARQ；JS8Call 基于 FT8 信号结构（见 01 概念原文），不属于这两条底座。",
+    "FreeDV / M17 共用 Codec2，VARA / ARDOP 依赖 ARQ；JS8Call 基于 FT8 信号结构，不属于这两条底座。",
   );
 
   const rules = page.locator(".md-mdm-rules-panel");
   const rulesTitle = rules.locator(".md-panel-head-title");
   await expect(rulesTitle).toHaveText("要点 / KEY POINTS");
   await expect(rulesTitle).toHaveJSProperty("tagName", "H2");
-  await expect(rules.locator(".md-panel-head-meta")).toHaveText("5 条 · 原文顺序");
+  await expect(rules.locator(".md-panel-head-meta")).toHaveText("5 条 · 逐条核对");
   const rows = rules.locator(".md-mdm-rule");
   await expect(rows).toHaveCount(5);
   for (const [index, tip] of TIPS.entries()) {
@@ -433,9 +430,7 @@ test("现代风现代数字模式：共用底座与要点由真实数据支撑",
     await expect(row.locator(".md-mdm-rule-tag")).toHaveText(tip.tag);
     await expect(row.locator(".md-mdm-rule-text")).toHaveText(tip.text);
   }
-  await expect(rules.locator(".md-mdm-panel-foot")).toHaveText(
-    "标签（互通 / 许可 / 应急 / 频段 / 对端）是呈现派生；5 条要点逐字照录原文，顺序不变。",
-  );
+  await expect(rules.locator(".md-mdm-panel-foot")).toHaveCount(0);
   await expect(page.locator(".md-mdm-page a, .md-mdm-page button, .md-mdm-page input")).toHaveCount(0);
 });
 

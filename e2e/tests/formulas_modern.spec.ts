@@ -34,7 +34,7 @@ test("现代风公式速查：页头、章节条与连续公式台由真实数�
   );
   await expect(page.locator(".md-form-readout b")).toHaveText("43");
   await expect(page.locator(".md-form-readout span")).toHaveText("个计算入口");
-  await expect(page.locator(".md-form-head-side .md-badge")).toHaveText("STATIC · 编译期");
+  await expect(page.locator(".md-form-head-side .md-badge")).toHaveCount(0);
 
   // 章节条：7 个原生锚点、编号 01–07、条目数派生；第 07 章前有分隔线。
   const indexNav = page.getByRole("navigation", { name: "公式章节目录" });
@@ -86,7 +86,7 @@ test("现代风公式速查：页头、章节条与连续公式台由真实数�
   await expect(foot).toContainText("49 条");
   await expect(foot).toContainText("43 可代入");
   await expect(foot).toContainText("6 仅展示");
-  await expect(page.locator(".md-form-index-note")).toHaveText("静态 · 顺序固定");
+  await expect(page.locator(".md-form-index-note")).toHaveCount(0);
 
   // 公式台：面板头非 heading（避免大纲跳级）；meta 由组数 / 条目数派生。
   const bench = page.locator(".md-form-bench");
@@ -432,7 +432,6 @@ test("现代风公式速查：三语 × 窄屏单列、章节条横滑且不横�
           descSize: cs(".md-form-desc").fontSize,
           rowPad: cs(".md-form-row").padding,
           actionSize: cs(".md-form-action").fontSize,
-          noteDisplay: cs(".md-form-index-note").display,
           metaPos: getComputedStyle(meta).position,
           metaClip: getComputedStyle(meta).clipPath,
           metaWidth: Math.round(meta.getBoundingClientRect().width),
@@ -443,7 +442,6 @@ test("现代风公式速查：三语 × 窄屏单列、章节条横滑且不横�
       expect(layout.indexOverflowX, `${code} @ ${width}`).toBe("auto");
       expect(layout.indexScrollable, `${code} @ ${width}`).toBe(true);
       expect(layout.indexH, `${code} @ ${width}`).toBeLessThanOrEqual(120);
-      expect(layout.noteDisplay).toBe("none");
       expect(layout.actionSize).toBe("12px");
       // 面板头 meta 在窄屏（含 <480 的全局视觉收起规则）必须保持可见。
       expect(layout.metaPos, `${code} @ ${width}`).toBe("static");

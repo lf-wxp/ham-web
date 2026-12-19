@@ -22,20 +22,18 @@ test("现代风考试日程：查证台结构、真实清单与唯一主行动",
 
   await expect(page.getByRole("heading", { level: 1, name: "考试日程" })).toBeVisible();
   await expect(page.locator(".md-exs")).toBeVisible();
-  await expect(page.locator(".md-exs-tags .md-badge")).toHaveText(["静态说明", "本站不存日期"]);
+  await expect(page.locator(".md-exs-tags .md-badge")).toHaveText(["本站不存日期"]);
 
   // 面板标题与 meta：计数由清单长度派生。
   await expect(page.locator(".md-exs-panel .md-panel-head-title")).toHaveText([
     "01 去哪里查",
     "02 看到公告后核对这几项",
     "03 查到日期之后",
-    "口径与边界",
   ]);
   await expect(page.locator(".md-exs-panel .md-panel-head-meta")).toHaveText([
     "渠道 · 3 个 · 先全国后本省再考点",
     "核对项 · 5 项 · 按公告逐条对照",
     "站内入口 · 3 个 · 先排任务再设提醒最后摸底",
-    "静态页 · 没有读数 · 没有筛选与详情",
   ]);
 
   // 口径带：免责声明原文 + 路线计数来自清单长度。
@@ -75,7 +73,7 @@ test("现代风考试日程：查证台结构、真实清单与唯一主行动",
   await expect(crac).toHaveAttribute("title", "在新窗口打开 CRAC 官网");
   await expect(page.locator(".md-exs-ch-none")).toHaveText(["无统一网址", "无统一网址"]);
   await expect(page.locator(".md-exs-panel .md-note-row .md-exs-note")).toHaveText([
-    "只有 CRAC 有统一官网；省级机构与考点各写各的入口，没有统一网址，入口一栏写成可以照做的句子。",
+    "只有 CRAC 有统一官网；省级机构与考点各写各的入口，没有统一网址。",
     "这 5 项决定「报了名能不能进考场」；公告里没写的，按报名渠道问清楚。",
   ]);
 
@@ -123,21 +121,10 @@ test("现代风考试日程：查证台结构、真实清单与唯一主行动",
   await expect(page.getByRole("link", { name: "去倒计时" })).toHaveAttribute("href", "/countdown");
   await expect(page.getByRole("link", { name: "去模拟考试" })).toHaveAttribute("href", "/exam");
 
-  // 口径与边界 + 页脚来源。
-  await expect(page.locator(".md-exs-rule")).toHaveCount(3);
-  await expect(page.locator(".md-exs-rule-title")).toHaveText([
-    "1 个外链 + 3 个站内跳转",
-    "本页没有业务读数",
-    "没有筛选、详情与写操作",
-  ]);
-  await expect(page.locator(".md-exs-rule .md-exs-note")).toHaveText([
-    "只有 CRAC 有官网；站内入口分别去备考计划、倒计时与模拟考试。",
-    "不画日期、倒计时或进度；路线条的 3 / 5 / 3 是结构计数，来自现有清单长度。",
-    "三段都是静态文案，不分页、不搜索、不提供「我已报名」之类的状态。",
-  ]);
-  await expect(page.locator(".md-exs-rule").nth(1)).toContainText("3 / 5 / 3");
-  await expect(page.locator(".md-exs-foot")).toContainText("ham_web_core::exam_schedule");
-  await expect(page.locator(".md-exs-foot .md-badge")).toHaveText("STATIC");
+  // 设计阶段的口径边界面板与数据来源脚注不进产品页。
+  await expect(page.locator(".md-exs-rule")).toHaveCount(0);
+  await expect(page.locator(".md-exs-foot")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("口径与边界");
 
   // 设计板专用内容不进产品页。
   await expect(page.locator("main")).not.toContainText("WHERE TO LOOK");

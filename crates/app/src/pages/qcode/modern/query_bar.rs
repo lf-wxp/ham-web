@@ -144,7 +144,7 @@ pub(super) fn QueryBar(
           <ModernChipLink href=format!("#{}", DRILL) on_click=jump(DRILL)>
             {move || t("shell.practice")}
           </ModernChipLink>
-          <span class="md-qcode-note">{move || t("knowledge.qcode-typeahead-note")}</span>
+          <span class="md-qcode-note">{move || t("knowledge.glossary-query-note")}</span>
         </div>
       </section>
     </StickyPanel>

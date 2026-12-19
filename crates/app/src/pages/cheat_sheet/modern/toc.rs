@@ -73,9 +73,6 @@ pub(super) fn CheatSheetToc(entries: Vec<TocEntry>) -> impl IntoView {
         </nav>
         <div class="md-cheat-manual-meta">
           <span class="md-label">{move || t("exam.cheat-sheet-manual")}</span>
-          <span class="md-cheat-manual-note">
-            {move || t("exam.cheat-sheet-manual-note")}
-          </span>
         </div>
       </ModernPanel>
     </StickyPanel>

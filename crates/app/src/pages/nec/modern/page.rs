@@ -53,7 +53,6 @@ pub(in crate::pages::nec) fn ModernNecPage(wb: NecWorkbench) -> impl IntoView {
     view! {
       <div class="flex flex-wrap items-center gap-2">
         <Badge tone=BadgeTone::Accent>{move || t("tools.nec-tag-nec")}</Badge>
-        <Badge>{move || t("tools.nec-tag-sig")}</Badge>
         <ModernStateBadge tone=tone label=badge_label />
       </div>
     }
@@ -142,7 +141,7 @@ pub(in crate::pages::nec) fn ModernNecPage(wb: NecWorkbench) -> impl IntoView {
               <ModernSectionHead
                 kicker=Signal::derive(move || t("tools.nec-sec-read-kicker"))
                 title=Signal::derive(move || t("tools.nec-sec-read"))
-                note=Signal::derive(move || t("tools.nec-sec-read-note"))
+                note=Signal::derive(move || t("tools.nec-this-solve"))
               />
               <Deferred>
                 <ModernResultPanels

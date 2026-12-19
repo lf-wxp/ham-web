@@ -576,6 +576,5 @@
   "log.field-rst-sent": "RST enviado",
   "log.field-rst-rcvd": "RST recibido",
   "log.field-propagation": "Propagación",
-  "log.page-tag": "LOGBOOK",
-  "log.page-tag-local": "LOCAL · /LOG"
+  "log.page-tag": "LOGBOOK"
 }

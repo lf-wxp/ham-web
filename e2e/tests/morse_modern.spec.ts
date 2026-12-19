@@ -50,10 +50,7 @@ test("现代风莫尔斯：页头、台面、四路信道、码表与三项听�
   await expect(page.locator(".md-lede")).toHaveText("国际摩尔斯电码（ITU）· 点划 · 时值 · 点击试听");
   await expect(page.locator(".md-morse-scope")).toContainText("先选一路训练；音调与音量全场共用");
   await expect(page.locator(".md-morse-head-note")).toHaveText("26 字母 · 10 数字 · 18 标点 · 6 专用");
-  await expect(page.locator(".md-morse-head-tags .md-badge")).toHaveText([
-    "STATIC · ITU",
-    "SIG · PRACTICE",
-  ]);
+  await expect(page.locator(".md-morse-head-tags .md-badge")).toHaveCount(0);
   await expect(page.locator(".md-morse-jumps .md-morse-jump")).toHaveText([
     "训练台",
     "码表",

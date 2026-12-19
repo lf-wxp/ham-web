@@ -7,7 +7,7 @@ use leptos_router::hooks::use_query_map;
 
 use crate::i18n::{t, tf};
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 use super::dict_panel::DictPanel;
 use super::drill::{Drill, DrillKind};
@@ -60,14 +60,6 @@ pub(in crate::pages::qcode) fn ModernQCodePage(entries: &'static [GlossaryEntry]
           kicker=TextValue::i18n("knowledge.qcode-kicker")
           title=Signal::derive(move || t("shell.q-codes-title"))
           subtitle=subtitle
-          actions=ViewFn::from(|| {
-            view! {
-              <span class="flex flex-wrap items-center gap-2">
-                <Badge tone=BadgeTone::Blue>{move || t("knowledge.qcode-tag-index")}</Badge>
-                <Badge>{move || t("knowledge.qcode-tag-local")}</Badge>
-              </span>
-            }
-          })
         />
 
         <div class="md-qcode">

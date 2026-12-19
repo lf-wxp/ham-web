@@ -94,7 +94,7 @@ test("现代风操作证：三类阶梯、六行权限与五条要点保留原�
   await expect(scope.getByRole("link", { name: "法规原文库" })).toHaveAttribute("href", "/radio-law");
   await expect(scope.getByRole("link", { name: "执照申办" })).toHaveAttribute("href", "/license");
   await expect(page.locator(".md-lc-page .md-panel-head-meta")).toHaveText([
-    "3 类别 · 频率 / 功率 / 场景", "6 波段组 · A / B / C", "5 条 · 原文顺序",
+    "3 类别 · 频率 / 功率 / 场景", "6 波段组 · A / B / C", "5 条",
   ]);
   await expect(page.locator(".md-lc-class")).toHaveCount(3);
   await expect(page.locator(".md-lc-class .md-lc-freq-value")).toHaveText([

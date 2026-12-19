@@ -12,7 +12,7 @@ use super::monitor::CarrierMonitor;
 use super::summary_text;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn MdtHead() -> impl IntoView {
@@ -26,10 +26,6 @@ pub(super) fn MdtHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-mdt-head-side">
-        <div class="md-mdt-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge>
-        </div>
         <CarrierMonitor />
       </div>
     }

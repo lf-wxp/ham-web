@@ -115,11 +115,11 @@ pub(super) fn bands_meta_text() -> String {
   )
 }
 
-/// 备考要点面板头口径：`5 条 · 原文顺序`。
+/// 备考要点面板头口径：`5 条`。
 pub(super) fn notes_meta_text() -> String {
   let count = CLASS_TIPS.len();
   let n = count.to_string();
-  tp("knowledge.lc-notes-meta", count, &[&n])
+  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 30MHz 门槛的展示串（`30MHz` / `30 MHz`）。

@@ -286,7 +286,7 @@ mod tests {
         assert!(foot.contains(feed), "脚注缺供给模式 {feed}");
       }
     }
-    for (index, (name, _, _)) in MODERN_DIGITAL_TABLE.iter().enumerate() {
+    for (name, _, _) in MODERN_DIGITAL_TABLE.iter() {
       if found
         .iter()
         .any(|foundation| foundation.feeds.contains(name))
@@ -294,8 +294,6 @@ mod tests {
         continue;
       }
       assert!(foot.contains(name), "脚注缺未归属模式 {name}");
-      let no = ordinal(index);
-      assert!(foot.contains(&no), "脚注缺未归属模式的序号 {no}");
     }
   }
 

@@ -10,7 +10,7 @@ use super::{BENCH_ID, SHEET_ID, head_note_text, jump_to_section, scope_text, sum
 use crate::after_paint::is_plain_click;
 use crate::i18n::t;
 use crate::kit_modern::{MIcon, ModernIcon, ModernPageHead};
-use crate::ui::{Badge, BadgeTone, ButtonLink, Size, TextValue, Variant};
+use crate::ui::{ButtonLink, Size, TextValue, Variant};
 
 #[component]
 pub(super) fn MorseHead() -> impl IntoView {
@@ -24,8 +24,6 @@ pub(super) fn MorseHead() -> impl IntoView {
     view! {
       <div class="md-morse-head-side">
         <div class="md-morse-head-tags">
-          <Badge>{move || t("morse.tag-static-itu")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("morse.tag-sig-practice")}</Badge>
           <SignalBars />
         </div>
         <span class="md-morse-head-note">{move || head_note_text()}</span>

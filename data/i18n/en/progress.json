@@ -46,8 +46,6 @@
   "progress.trend-average": "Average",
   "progress.trend-passed": "Passed",
   "progress.plan-empty": "No answers in the last {} days.",
-  "progress.page-tag": "LOCAL · /PROGRESS",
-  "progress.page-led": "LOCAL DATA",
   "progress.accuracy-total": "Overall accuracy",
   "progress.coverage-failed": "Some banks failed to load, so coverage is incomplete.",
   "progress.plan-recent": "Last {} days",

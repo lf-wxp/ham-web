@@ -137,11 +137,7 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
   await expect(page.locator(".md-ec-scope")).toHaveText(
     "只做结构对照：本站暂未收录 FCC / Ofcom 题库全文，数字以各官方来源为准。",
   );
-  await expect(page.locator(".md-ec-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
-  await expect(page.locator(".md-ec-head-tags .md-badge").nth(1)).toHaveClass(/md-badge-blue/);
+  await expect(page.locator(".md-ec-head-tags .md-badge")).toHaveCount(0);
   const ribbon = page.locator(".md-ec-ribbon");
   await expect(ribbon).toHaveAttribute("aria-hidden", "true");
   await expect(ribbon.locator("i")).toHaveCount(3);
@@ -171,7 +167,7 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
   await expect(note).toContainText("。");
   await expect(note.locator("svg")).toHaveCount(1);
   await expect(note.locator("svg")).toHaveAttribute("aria-hidden", "true");
-  await expect(matrix.locator(".md-ec-matrix-note-tag")).toHaveText("呈现对齐 · 非等价");
+  await expect(matrix.locator(".md-ec-matrix-note-tag")).toHaveText("按级别对齐 · 非官方等价");
 
   const scroll = matrix.locator(".md-ec-matrix-scroll");
   await expect(scroll).toHaveAttribute("tabindex", "0");
@@ -219,9 +215,7 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
   await expect(page.locator('.md-ec-cell[data-code="UK"][data-tier="3"] .md-ec-cell-exam')).toContainText(
     "58 题 / 2 小时，60%（35 题）通过",
   );
-  await expect(matrix.locator(".md-ec-matrix-foot")).toHaveText(
-    "每格三级字段均逐字照录 core：等级名 / 权限摘要 / 考试形式。中国「题数与时长以当地通知为准」是刻意不写数字，不是缺数据。",
-  );
+  await expect(matrix.locator(".md-ec-matrix-foot")).toHaveCount(0);
 
   // 体系档案：三张卡，站内来源普通跳转、外链新窗并带外链图标。
   const dossiers = page.locator(".md-ec-dossiers");
@@ -259,11 +253,9 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
   // 数字口径：三条注释，CN / UK 关键词加粗，矩阵单元格数字不动。
   const discipline = page.locator(".md-ec-discipline");
   const disciplineTitle = discipline.locator(".md-panel-head-title");
-  await expect(disciplineTitle).toHaveText("数字口径 / NUMBER DISCIPLINE");
+  await expect(disciplineTitle).toHaveText("考试说明 / NOTES");
   await expect(disciplineTitle).toHaveJSProperty("tagName", "H2");
-  await expect(discipline.locator(".md-panel-head-meta")).toHaveText(
-    "注释 · 派生说明，不新增数据",
-  );
+  await expect(discipline.locator(".md-panel-head-meta")).toHaveCount(0);
   const rules = discipline.locator(".md-ec-rule");
   await expect(rules).toHaveCount(3);
   await expect(discipline.locator(".md-ec-rule-code")).toHaveText(["CN", "US", "UK"]);
@@ -274,13 +266,11 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
     "Technician / General 各 35 题、26 题（74%）通过；Extra 为 50 题、37 题通过 —— 及格线同为 74%。",
   );
   await expect(rules.nth(2).locator("p")).toContainText(
-    "数字逐字转录 RSGB 考纲（2024 v1.6b）：Full 是 ",
+    "数字取自 RSGB 考纲（2024 v1.6b）：Full 是 ",
   );
   await expect(rules.nth(2).locator("b")).toHaveText("58 题");
   await expect(rules.nth(2).locator("p")).toContainText("（网传 62 为误传）。");
-  await expect(discipline.locator(".md-ec-discipline-note")).toHaveText(
-    "以上口径来自 crates/core/src/exam_comparison.rs 的模块注释与单元测试；矩阵单元格仍只显示 core 原文。",
-  );
+  await expect(discipline.locator(".md-ec-discipline-note")).toHaveCount(0);
 
   // 通用溯源行：图标 + 依据 + 来源原文 + 核对日期。
   const provenance = page.locator(".md-provenance");
@@ -388,7 +378,7 @@ const LANGS = [
     firstLevel: "A 类",
     badge: "本站主场",
     sourceLabel: "官方来源",
-    rulesHead: "数字口径 / NUMBER DISCIPLINE",
+    rulesHead: "考试说明 / NOTES",
     emphasis: ["非官方等价认定", "不写具体数字", "58 题"],
   },
   {
@@ -399,7 +389,7 @@ const LANGS = [
     firstLevel: "Class A",
     badge: "Home ground",
     sourceLabel: "Official source",
-    rulesHead: "NUMBER DISCIPLINE",
+    rulesHead: "EXAM NOTES",
     emphasis: ["is not an official equivalence claim", "no specific figures are given", "58 questions"],
   },
   {
@@ -410,7 +400,7 @@ const LANGS = [
     firstLevel: "Clase A",
     badge: "Nuestro terreno",
     sourceLabel: "Fuente oficial",
-    rulesHead: "DISCIPLINA NUMÉRICA",
+    rulesHead: "NOTAS DEL EXAMEN",
     emphasis: ["no constituye una equivalencia oficial", "no se dan cifras concretas", "58 preguntas"],
   },
 ];

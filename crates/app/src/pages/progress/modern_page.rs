@@ -26,11 +26,9 @@ use super::weak_topics_panel::WeakTopicsPanel;
 use super::week_panel::WeekPanel;
 use crate::components::common::Deferred;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{
-  LedKind, MeterRow, ModernExamTrend, ModernLed, ModernPageHead, ModernStatCard,
-};
+use crate::kit_modern::{MeterRow, ModernExamTrend, ModernPageHead, ModernStatCard};
 use crate::ui::intl::decimal;
-use crate::ui::{Badge, BadgeTone, Chip, ChipGroup};
+use crate::ui::{Chip, ChipGroup};
 use crate::util::local_today;
 
 /// 学习统计页（现代风）。
@@ -77,14 +75,6 @@ pub(super) fn ModernProgressPage() -> impl IntoView {
         <ModernPageHead
           title=Signal::derive(move || t("shell.progress"))
           subtitle=Signal::derive(move || t("learning.practice-exam-mistakes-bookmarks"))
-          badge=ViewFn::from(|| {
-            view! {
-              <div class="flex flex-wrap items-center gap-2">
-                <Badge tone=BadgeTone::Blue>{move || t("progress.page-tag")}</Badge>
-                <ModernLed kind=LedKind::Info>{move || t("progress.page-led")}</ModernLed>
-              </div>
-            }
-          })
         />
 
         <div class="flex flex-col gap-4">

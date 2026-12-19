@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use super::summary_text;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn PrefixesHead() -> impl IntoView {
@@ -18,26 +18,12 @@ pub(super) fn PrefixesHead() -> impl IntoView {
     }
   });
 
-  let actions = ViewFn::from(move || {
-    view! {
-      <div class="md-pfx-head-side">
-        <div class="md-pfx-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>
-            {move || t("knowledge.qcode-tag-index")}
-          </Badge>
-        </div>
-      </div>
-    }
-  });
-
   view! {
     <ModernPageHead
       kicker=TextValue::i18n("exam.prefixes-kicker")
       title=Signal::derive(move || t("shell.callsign-prefixes"))
       subtitle=Signal::derive(move || t("radio.itu-allocations-and-call-area-quiz"))
       badge=badge
-      actions=actions
     >
       <p class="md-pfx-scope">
         {move || t("radio.callsign-structure-lives-on")}

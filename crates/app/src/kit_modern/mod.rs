@@ -210,7 +210,6 @@ pub use task_row::ModernTaskRow;
 pub use term_name::ModernTermName;
 pub use textarea::ModernTextarea;
 pub use tile::ModernTile;
-pub(crate) use tips_panel::five_tip_foot;
 pub use tips_panel::{ModernTipsPanel, TipsPanelClasses};
 pub use trend::{ModernTrendBars, ModernTrendLegend, TrendBar, TrendLegendItem, TrendLegendKind};
 pub use verdict_strip::{ModernVerdictStrip, Verdict};

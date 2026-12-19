@@ -1,4 +1,4 @@
-//! 备考要点面板：5 条编号 + 短标签 + 原文（逐字照录 `CLASS_TIPS`）+ 脚注。
+//! 备考要点面板：5 条编号 + 短标签 + 正文。
 
 use ham_web_core::license_classes::CLASS_TIPS;
 use ham_web_core::text::format_ordinal;
@@ -6,7 +6,6 @@ use leptos::prelude::*;
 
 use super::{notes_meta_text, tip_label};
 use crate::data::kt_tracked;
-use crate::i18n::t;
 use crate::kit_modern::{ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -40,9 +39,6 @@ pub(super) fn ExamNotes() -> impl IntoView {
             }
           })
           .collect_view()}
-      </div>
-      <div class="md-lc-panel-foot">
-        {move || t("knowledge.lc-notes-foot")}
       </div>
     </ModernPanel>
   }

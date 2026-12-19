@@ -150,7 +150,7 @@
     "other": "{} palabras · 1 de 4"
   },
   "morse.phonetic-scope": "Cada una de las {} letras tiene una palabra fija; pulsa cualquier fila para oírla y compruébalo con las 4 opciones de escucha.",
-  "morse.phonetic-head-note": "Alfabeto UIT · {} entradas estáticas",
+  "morse.phonetic-head-note": "Alfabeto UIT · {} entradas",
   "morse.phonetic-listen-name": "Mesa de escucha",
   "morse.phonetic-usage-label": "CÓMO DELETREAR",
   "morse.phonetic-usage-rule": "Cada letra se representa con una palabra fija al deletrear indicativos por voz, para no confundir letras que suenan parecido (B, D, E, P, T).",
@@ -315,8 +315,6 @@
   "morse.stat-best-streak": "Mejor racha",
   "morse.stat-punctuation": "Puntuación",
   "morse.stats-aria": "Recuento de caracteres",
-  "morse.tag-sig-practice": "SIG · PRACTICE",
-  "morse.tag-static-itu": "STATIC · ITU",
   "morse.timing-foot": "1 punto = 1 unidad; raya = 3; pausa intra-carácter = 1; pausa entre caracteres = 3; pausa entre palabras = 7.",
   "morse.timing-meta": "Basado en 1 punto",
   "morse.timing-panel": "TIEMPOS / TIMING",

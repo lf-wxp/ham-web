@@ -95,7 +95,7 @@ test("现代风考点速查手册：封面、目录、章节与条目全部由�
   );
   await expect(page.locator(".md-cheat-toc")).toHaveAttribute("aria-labelledby", "cheat-toc-title");
   await expect(page.locator(".md-cheat-manual-meta")).toContainText("手册信息 / MANUAL");
-  await expect(page.locator(".md-cheat-manual-meta")).toContainText("静态数据 · 不写入浏览器");
+  await expect(page.locator(".md-cheat-manual-note")).toHaveCount(0);
   await expect(page.locator(".md-cheat-end")).toHaveText("手册完");
 
   // 设计板内部标签 / 评审区不进产品页；旧说明行与失实副标题也不再渲染。

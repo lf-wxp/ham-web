@@ -12,7 +12,7 @@ use super::cover::FamilyCover;
 use super::{scope_text, summary_text};
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn ModesHead() -> impl IntoView {
@@ -26,10 +26,6 @@ pub(super) fn ModesHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-dm-head-side">
-        <div class="md-dm-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge>
-        </div>
         <FamilyCover />
       </div>
     }

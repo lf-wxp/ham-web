@@ -188,10 +188,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
   await expect(page.locator(".md-rst-scope")).toHaveText(
     "话音常用 RS，CW 用 RST；T 只描述音调，不用于话音。",
   );
-  await expect(page.locator(".md-rst-head-tags .md-badge")).toHaveText([
-    "STATIC · 编译期",
-    "SIG · INDEX",
-  ]);
+  await expect(page.locator(".md-rst-head-tags .md-badge")).toHaveCount(0);
   expect(
     await page.locator(".md-page-head h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
     "标题 30px",
@@ -282,7 +279,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
   );
   await expect(forms.locator(".md-rst-form-len")).toHaveText(["两位", "三位", "规则"]);
   await expect(anatomy.locator(".md-rst-forms-foot")).toHaveText(
-    "T 只用于 CW；话音报告不报 T。示例取自 core::rst::RST_EXAMPLES。",
+    "T 只用于 CW；话音报告不报 T。",
   );
 
   // R 可懂度：5 格横条 + 5 格 pips。
@@ -380,7 +377,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
   );
   await expect(drills.locator(".md-rst-drill")).toHaveCount(2);
   await expect(drills.locator(".md-rst-drills-foot")).toHaveText(
-    "听辨与测验互不影响：听辨随机播放一个 S 档，测验随机抽一个 R/S/T 代码；两者都不写 URL / 存储。",
+    "听辨与测验互不影响：听辨随机播放一个 S 档，测验随机抽一个 R/S/T 代码。",
   );
 
   // 左：听辨。
@@ -767,7 +764,7 @@ test("现代风 RST：三语 × 多档宽度版式与不溢出", async ({ page }
           drillsCols: cs(".md-rst-drills-body").gridTemplateColumns.split(" ").length,
           skeyCols: cs(".md-rst-skeys").gridTemplateColumns.split(" ").length,
           optionCols: cs(".md-rst-options").gridTemplateColumns.split(" ").length,
-          headActionsDisplay: cs(".md-page-head-actions").display,
+          headHasActions: !!document.querySelector(".md-page-head-actions"),
           indexJumpDisplay: cs(".md-rst-index-jump").display,
           indexLabelDisplay: cs(".md-rst-index-label").display,
           metaPosition: getComputedStyle(meta).position,
@@ -782,7 +779,7 @@ test("现代风 RST：三语 × 多档宽度版式与不溢出", async ({ page }
       expect(layout.overflow, tag).toBeLessThanOrEqual(1);
       expect(layout.drillsMetaOverflow, `${tag} 练习说明`).toBeLessThanOrEqual(1);
       if (width < 720) expect(layout.countGap, tag).toBeGreaterThanOrEqual(0);
-      expect(layout.headActionsDisplay, tag).not.toBe("none");
+      expect(layout.headHasActions, tag).toBe(false);
       expect(layout.indexJumpDisplay, tag).not.toBe("none");
       if (width >= 1024) {
         expect(layout.titleSize, tag).toBe("30px");

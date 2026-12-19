@@ -587,8 +587,7 @@
     "one": "Niveles S en cola · {} tarjeta",
     "other": "Niveles S en cola · {} tarjetas"
   },
-  "exam.reference-lede": "Privilegios de licencia · zonas · RST · tipos de emisión · niveles de 50 Ω · prefijos · frases de contacto, todo desde constantes de compilación.",
-  "exam.reference-page-tag": "SIG · READ",
+  "exam.reference-lede": "Privilegios de licencia · zonas · RST · tipos de emisión · niveles de 50 Ω · prefijos · frases de contacto",
   "exam.reference-tabs": "Secciones de referencia",
   "exam.reference-tab-phrases": "Frases",
   "exam.reference-badge-static": "Datos estáticos",
@@ -636,7 +635,7 @@
   "exam.review-tape-aria": "Cinta de respuestas: {} preguntas, {} correctas, {} incorrectas, {} sin responder, en orden de examen.",
   "exam.review-categories": "Por categoría",
   "exam.review-category-count": "Categorías: {}",
-  "exam.review-category-note": "Ordenado por más fallos; «fallos» incluye sin responder. Las categorías son solo lectura, no filtros.",
+  "exam.review-category-note": "Ordenado por más fallos; «fallos» incluye sin responder.",
   "exam.review-questions": "Preguntas",
   "exam.review-questions-meta": "{} preguntas · {} por página",
   "exam.review-latest-only": "Solo se conserva el último examen; un nuevo envío sobrescribe esta instantánea.",
@@ -658,7 +657,6 @@
   "exam.cheat-sheet-kicker": "REFERENCIA / GUÍA DE EXAMEN",
   "exam.cheat-sheet-toc": "ÍNDICE",
   "exam.cheat-sheet-manual": "MANUAL",
-  "exam.cheat-sheet-manual-note": "Datos estáticos · nada se guarda en el navegador",
   "exam.cheat-sheet-chapters": {
     "one": "{} capítulo",
     "other": "{} capítulos"
@@ -678,7 +676,6 @@
   "exam.confusables-entries-panel": "ENTRADAS",
   "exam.confusables-fixed-order": "orden fijo",
   "exam.confusables-index-nav": "Índice de entradas confusas",
-  "exam.confusables-index-note": "Datos estáticos · orden fijo",
   "exam.confusables-index-panel": "ÍNDICE",
   "exam.confusables-jump": "Ir al grupo {}: {}",
   "exam.confusables-kicker": "REFERENCIA / CONFUSABLES",
@@ -726,7 +723,6 @@
     "one": "{} solo consulta",
     "other": "{} solo consulta"
   },
-  "exam.formula-static-note": "Estático · orden fijo",
   "exam.formula-bench": "BANCO",
   "exam.formula-formula-groups": {
     "one": "{} grupo de fórmulas",
@@ -751,7 +747,7 @@
     "other": "{} conversiones · {} grupos · todas con calculadora"
   },
   "exam.formula-example": "ej.",
-  "exam.formula-duplicate-note": "De {} conversiones, {} repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. La tabla no es un séptimo grupo de fórmulas; no se cuentan dos veces y se conservan por grupo.",
+  "exam.formula-duplicate-note": "De {} conversiones, {} repiten una fórmula de los capítulos 02–04; esta tabla añade un valor de ejemplo. La tabla no es un séptimo grupo de fórmulas; son ejemplos resueltos de las mismas fórmulas.",
   "exam.prefixes-kicker": "REFERENCIA / PREFIJOS",
   "exam.prefixes-continents": {
     "one": "{} continente",
@@ -780,6 +776,5 @@
   "exam.prefixes-correct": "Correcto",
   "exam.prefixes-wrong": "Incorrecto",
   "exam.prefixes-answer-wrong": "Respuesta correcta: {}",
-  "exam.prefixes-footnote": "4 opciones · puedes omitir · solo en memoria, se reinicia al recargar.",
-  "exam.static-compile-time": "STATIC · compilación"
+  "exam.prefixes-footnote": "4 opciones · puedes omitir · se reinicia al recargar."
 }

@@ -192,7 +192,7 @@ pub(super) fn count_text(kind: CountKind, count: usize) -> String {
     CountKind::Step => tp("knowledge.dcm-step-count", count, &[&n]),
     CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
     CountKind::Item => tp("exam.formula-item-count", count, &[&n]),
-    CountKind::PairGroup => tp("knowledge.dcm-pairs-meta-tail", count, &[&n]),
+    CountKind::PairGroup => tp("common.group-count", count, &[&n]),
   }
 }
 
@@ -224,14 +224,6 @@ pub(super) fn pairs_meta_text() -> String {
   pair(
     &count_text(CountKind::Concept, DIGITAL_CONCEPTS.len()),
     &count_text(CountKind::PairGroup, CONCEPT_PAIRS.len()),
-  )
-}
-
-/// 概念对读脚注：概念条数由数组长度派生。
-pub(super) fn pairs_foot_text() -> String {
-  tf(
-    "knowledge.dcm-pairs-foot",
-    &[&DIGITAL_CONCEPTS.len().to_string()],
   )
 }
 
@@ -283,19 +275,9 @@ pub(super) fn chain_meta_text() -> String {
   )
 }
 
-/// 链路脚注：发端 / 收端分组与无线信道位置是呈现派生。
-pub(super) fn chain_foot_text() -> String {
-  t("knowledge.dcm-chain-foot")
-}
-
 /// 公式图形种类（与 `DIGITAL_FORMULAS` 同序）。
 pub(super) fn formula_kind(index: usize) -> FormulaKind {
   FORMULA_KINDS[index]
-}
-
-/// 要点脚注：标签词条与正文条数。
-pub(super) fn tips_foot_text() -> String {
-  crate::kit_modern::five_tip_foot(TIP_TAG_KEYS)
 }
 
 #[cfg(test)]
@@ -309,24 +291,12 @@ mod tests {
       summary_text(),
       "8 概念 · 7 方式 · 5 公式 · 7 编码 · 5 弱信号 · 6 链路 · 5 要点"
     );
-    assert_eq!(pairs_meta_text(), "8 概念 · 4 组 · 逐字照录");
-    assert_eq!(ladder_meta_text(), "7 方式 · 每符号 1 → 4 bit · 按原文分组");
+    assert_eq!(pairs_meta_text(), "8 概念 · 4 组");
+    assert_eq!(ladder_meta_text(), "7 方式 · 每符号 1 → 4 bit");
     assert_eq!(formulas_meta_text(), "5 条 · 香农通栏 · 其余 2×2");
     assert_eq!(coding_meta_text(), "7 条 · 检错 2 · 纠错 4 · 抗突发 1");
     assert_eq!(weak_meta_text(), "5 协议 · 短帧 3 · 长积分 2");
     assert_eq!(chain_meta_text(), "6 步 · 发端 4 → 无线信道 → 收端 2");
-  }
-
-  #[test]
-  fn footnotes_derive_their_counts_from_core() {
-    assert!(pairs_foot_text().contains("8 条术语"));
-    assert!(chain_foot_text().contains("前四步"));
-    assert!(chain_foot_text().contains("后两步"));
-    assert!(chain_foot_text().contains("六个步骤名"));
-    assert_eq!(
-      tips_foot_text(),
-      "标签（极限 / 比较口径 / 冗余 / 同步 / 单位）是呈现派生；5 条正文逐字照录原文，顺序不变。"
-    );
   }
 
   #[test]
@@ -369,8 +339,8 @@ mod tests {
       notes,
       [
         "四种方式都只传 1 bit / 符号",
-        "四相位，原文：频谱效率翻倍",
-        "八相位，原文：对相位噪声更敏感",
+        "四相位，频谱效率翻倍",
+        "八相位，对相位噪声更敏感",
         "幅度 + 相位同时承载信息",
       ]
     );

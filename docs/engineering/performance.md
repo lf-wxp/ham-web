@@ -181,9 +181,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **11.26 MiB**（11,810,875 B，2026-12-19 现代风 LoRa 专题页第三轮审核后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.83 MiB**（2,970,192 B，2026-12-19；预算 2,975,000 B，余量约 0.16%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 100.4 KiB（JS 16,752 B / 样式表 102,803 B，2026-12-19） | 样式表预算 104,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **11.24 MiB**（11,784,065 B，2026-12-19 S9 产品页设计说明文字清理后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.83 MiB**（2,965,043 B，2026-12-19；预算 2,975,000 B，余量约 0.33%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 100.4 KiB（JS 16,761 B / 样式表 102,803 B，2026-12-19） | 样式表预算 104,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -267,6 +267,7 @@
 - **2026-12-19 预算放到 2,975,000 B / 104,000 B（现代风 LoRa 专题页落地后实测）**：`/lora` 按 S9 数据网身份梯落地（新分片 `kit/51-lora.css` 的页头身份梯 / 身份三读 / 调制台三旋钮与 SF 阶梯 / 嵌套 ISM 的频段尺与 4 张执照卡 / 操作底线，页内复用 `PanelFoot` / `IdentityGlyph` / `SfGlyph` / `BwGlyph` / `CrGlyph` 五个小组件，脚注抽出跨页通用组件 `kit_modern::ModernPanelFoot` 供数字通信原理 / 调制理论 / 本页共 17 块面板复用；core 补 `LoraIdentity` / `LoraKnob` / `SF_STEPS` / `CR_RATIOS` / `bandwidth_ends` / `LoraLicense` / `LORA_LICENSES` / `band_parts` / ISM 子段位置与 `lora_knowledge/glyph.rs` 的 chirp 点串及单测，不新增可拆进 Worker 的重计算）。实测样式表 br 101,051 → **102,760 B（+1.7 KiB）**，主包 wasm br 2,959,490 → **2,969,697 B（+10.0 KiB）**，wasm raw **11,809,658 B**，JS 胶水 **16,736 B**，`sw.js` **5,256 B**，`decode-worker.js` 2,896 B 不变。增量换来的是 6 条概念 / 2 张表 / 5 条要点改为「身份梯 + 身份三读 + 调制台 + 频段尺与执照卡 + 编号要点」的整页版式与三语词条（67 条 `knowledge.lor-*`）；纯 CSS + 薄视图层，**拆不进 Worker**。样式表预算 102,000 → **104,000 B**（余量约 1.2%），wasm 预算 2,965,000 → **2,975,000 B**（余量约 0.18%），`perf-budget.json` 基线已同步。发布版 Chromium：`lora_modern.spec.ts`、`responsiveness.spec.ts` 与 `lora.spec.ts` 全过，三语 × 1440 / 1024 / 720 / 390px 实测 `Deferred` 两块最低 533 / 306px（见 §2 表）。
 - **2026-12-19 [LoRa 专题第二轮审核](../design/modern/s9-lora-page-redesign.md#102-第二轮审核与修复跟踪) 后实测**：三页共用 `ModernTipsPanel` 和要点样式，校正 SF 阶梯、三语说明和窄屏布局。对比审核前的工作区发布产物，主包 wasm raw 11,809,658 → **11,810,221 B**（+563 B），br 2,969,697 → **2,969,669 B**（−28 B，余 5,331 B）；样式表 br 102,760 → **102,696 B**（−64 B，余 1,304 B）；JS 胶水 **16,752 B**（+16 B），`sw.js` **5,251 B**（−5 B），`decode-worker.js` 不变。只同步实测基线，未再提高预算。
 - **2026-12-19 [LoRa 专题第三轮审核](../design/modern/s9-lora-page-redesign.md#103-第三轮审核与修复跟踪) 后实测**：带宽刻度三语恒 12px、SF 读屏由常量派生、频段尺 `role="img"` 下移暴露图注 / 图例、core 清理死 API 与 `expect`、任务地图补 en 关卡带用例。对比第二轮，主包 wasm raw 11,810,221 → **11,810,875 B**（+654 B），br 2,969,669 → **2,970,192 B**（+523 B，余 4,808 B ≈ 0.16%）；样式表 br 102,696 → **102,803 B**（+107 B，余 1,197 B ≈ 1.15%）；JS 胶水 **16,752 B** 不变，`sw.js` 5,251 → **5,243 B**（−8 B），`decode-worker.js` 不变。只同步实测基线与 §5.1，预算上限不变。
+- **2026-12-19 [S9 产品页设计说明文字清理](../design/modern/s9-product-copy-cleanup.md) 后实测**：当前分支所有 `feat(ui)` 重构页删除设计期说明文字（脚注来源 / 派生说明、数据契约面板、`STATIC/SIG/LOCAL` 契约徽标等），保留读图提示与统计口径。对比上一轮，主包 wasm raw 11,810,875 → **11,784,065 B**（−26,810 B），br 2,970,192 → **2,965,043 B**（−5,149 B，余 9,957 B ≈ 0.33%）；样式表 br **102,803 B** 不变（只删 DOM 与词条，CSS 分片未改）；JS 胶水 16,752 → **16,761 B**（+9 B），`sw.js` 5,243 → **5,248 B**（+5 B），`decode-worker.js` 不变。同步 `perf-budget.json` 基线与 §5.1，未提高预算上限。
 - 字体预算进 `perf-budget.json`（`raw: true` 口径：woff2 已压缩，postbuild 不生成 `.br`）。
 - 中文展示字（100 KB）**按语言预载**：英 / 西语界面首访字体从 241 KB 降到 133 KB。
 

@@ -14,7 +14,7 @@ use super::scope_text;
 use super::summary_text;
 use crate::i18n::t;
 use crate::kit_modern::ModernPageHead;
-use crate::ui::{Badge, BadgeTone, TextValue};
+use crate::ui::TextValue;
 
 #[component]
 pub(super) fn AtvHead() -> impl IntoView {
@@ -28,10 +28,6 @@ pub(super) fn AtvHead() -> impl IntoView {
   let actions = ViewFn::from(move || {
     view! {
       <div class="md-atv-head-side">
-        <div class="md-atv-head-tags">
-          <Badge>{move || t("exam.static-compile-time")}</Badge>
-          <Badge tone=BadgeTone::Blue>{move || t("exam.reference-page-tag")}</Badge>
-        </div>
         <AtvMonitor />
       </div>
     }

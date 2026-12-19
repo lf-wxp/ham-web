@@ -26,27 +26,6 @@ fn panel_title(no: &'static str, key: &'static str) -> TextValue {
   TextValue::from(Signal::derive(move || format!("{no} {}", t(key))))
 }
 
-/// 口径与边界第一格：外链数与站内入口数都从清单派生。
-fn rules_links_text() -> String {
-  let external = CHANNELS.iter().filter(|c| c.url.is_some()).count();
-  let links = NEXT_STEPS.len();
-  let external_n = external.to_string();
-  let links_n = links.to_string();
-  format!(
-    "{} + {}",
-    tp(
-      "learning.exam-schedule-rules-links-external",
-      external,
-      &[&external_n],
-    ),
-    tp(
-      "learning.exam-schedule-rules-links-inapp",
-      links,
-      &[&links_n],
-    ),
-  )
-}
-
 #[component]
 pub(crate) fn ModernExamSchedule() -> impl IntoView {
   let channel_count = CHANNELS.len();
@@ -72,7 +51,6 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
   let tags = ViewFn::from(|| {
     view! {
       <div class="md-exs-tags">
-        <Badge>{move || t("learning.exam-schedule-static")}</Badge>
         <Badge>{move || t("learning.exam-schedule-no-date-store")}</Badge>
       </div>
     }
@@ -306,53 +284,6 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
             </ul>
           </ModernPanel>
 
-          <ModernPanel
-            class="md-exs-panel"
-            title=TextValue::i18n("learning.exam-schedule-rules-title")
-            meta=TextValue::i18n("learning.exam-schedule-rules-meta")
-          >
-            <div class="md-exs-rules">
-              <div class="md-exs-rule">
-                <span class="md-exs-rule-title">
-                  {move || rules_links_text()}
-                </span>
-                <p class="md-exs-note">
-                  {move || t("learning.exam-schedule-rules-links-desc")}
-                </p>
-              </div>
-              <div class="md-exs-rule">
-                <span class="md-exs-rule-title">
-                  {move || t("learning.exam-schedule-rules-readings")}
-                </span>
-                <p class="md-exs-note">
-                  {move || {
-                    let channels = channel_count.to_string();
-                    let checks = check_count.to_string();
-                    let steps = step_count.to_string();
-                    tf(
-                      "learning.exam-schedule-rules-readings-desc",
-                      &[&channels, &checks, &steps],
-                    )
-                  }}
-                </p>
-              </div>
-              <div class="md-exs-rule">
-                <span class="md-exs-rule-title">
-                  {move || t("learning.exam-schedule-rules-filters")}
-                </span>
-                <p class="md-exs-note">
-                  {move || t("learning.exam-schedule-rules-filters-desc")}
-                </p>
-              </div>
-            </div>
-          </ModernPanel>
-
-          <div class="md-exs-foot">
-            <span class="md-exs-note">
-              {move || t("learning.exam-schedule-source-note")}
-            </span>
-            <Badge>{move || t("learning.exam-schedule-footer-tag")}</Badge>
-          </div>
         </div>
       </div>
     </div>

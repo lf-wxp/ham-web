@@ -46,8 +46,6 @@
   "progress.trend-average": "Media",
   "progress.trend-passed": "Aprobados",
   "progress.plan-empty": "Aún no hay respuestas en los últimos {} días.",
-  "progress.page-tag": "LOCAL · /PROGRESS",
-  "progress.page-led": "LOCAL DATA",
   "progress.accuracy-total": "Precisión total",
   "progress.coverage-failed": "Algunos bancos no se pudieron cargar; la cobertura está incompleta.",
   "progress.plan-recent": "Últimos {} días",
