@@ -1,0 +1,1300 @@
+/* ============================================================
+   调制理论 /modulation（现代风 · MODULATION BENCH）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_modulation.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/modulation」段，
+   以及 `docs/design/modern/s9-modulation-theory-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   静态标签、300px 载波监看）→ 调制链（6 概念按输入 / 动作 / 输出 / 尺度就位）→
+   调制方式（4 条按幅度 / 频率 / 相位分三组）→ 带宽与频谱（4 条公式 + 频谱布局）→
+   FM 四效应（2×2）→ 检波（4 条）→ 要点（4 条）。本文件只负责布局、字体与
+   静态状态；页头网格、面板头与脚注走 `09-page-head.css` / `12-instrument.css`
+   的共享规则。设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+   ============================================================ */
+
+@layer components {
+  @media (width >= 1024px) {
+    .md-mdt-head-side {
+      width: 300px;
+    }
+  }
+
+  /* 六块仪器面板都让内容贴住圆角内沿（行分隔线 / 卡片边角 / 脚注）。 */
+  .md-mdt-chain,
+  .md-mdt-schemes-panel,
+  .md-mdt-bw-panel,
+  .md-mdt-fm-panel,
+  .md-mdt-demod-panel,
+  .md-mdt-tips-panel {
+    overflow: hidden;
+  }
+
+  /* ---------- 页头载波监看：A / f / φ 三条参数 + 深浅刻度，只做总览 ---------- */
+  .md-mdt-monitor {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-monitor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-mdt-param {
+    display: grid;
+    grid-template-columns: minmax(48px, max-content) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+  }
+
+  /* 三行按最长译名对齐波形；旧版浏览器按各行译名独立让宽。 */
+  @supports (grid-template-columns: subgrid) {
+    .md-mdt-monitor {
+      display: grid;
+      grid-template-columns: minmax(48px, max-content) minmax(0, 1fr) auto;
+      column-gap: 8px;
+    }
+
+    .md-mdt-monitor > * {
+      grid-column: 1 / -1;
+    }
+
+    .md-mdt-param {
+      grid-template-columns: subgrid;
+    }
+
+    .md-mdt-param-modes {
+      justify-self: end;
+    }
+  }
+
+  .md-mdt-param + .md-mdt-param {
+    border-top: 1px solid color-mix(in srgb, var(--md-border) 70%, transparent);
+  }
+
+  .md-mdt-param-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-2xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .md-mdt-param-wave {
+    height: 18px;
+    overflow: hidden;
+    color: var(--md-blue);
+  }
+
+  .md-mdt-param-wave .md-mdt-wave {
+    display: block;
+    width: 100%;
+    height: 18px;
+  }
+
+  .md-mdt-param[data-param="frequency"] .md-mdt-param-wave {
+    color: var(--md-accent);
+  }
+
+  .md-mdt-param[data-param="phase"] .md-mdt-param-wave {
+    color: var(--md-violet);
+  }
+
+  .md-mdt-param-modes {
+    color: var(--md-fg-muted);
+    /* 纯拉丁缩写与方式名：保持设计板 9.5px 仪器微标签。 */
+    font-size: 9.5px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .md-mdt-depth {
+    margin-top: 5px;
+    padding-top: 7px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdt-depth-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdt-depth-track {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 16px;
+    margin-top: 3px;
+  }
+
+  .md-mdt-depth-track i {
+    width: 1px;
+    height: 7px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-mdt-depth-track i:nth-child(3) {
+    height: 10px;
+    background-color: var(--md-gold);
+  }
+
+  .md-mdt-depth-scale {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.2;
+  }
+
+  .md-mdt-depth-scale[data-side="hi"] {
+    right: 0;
+    left: auto;
+  }
+
+  /* ---------- 波形母题：AM 包络 / FM 疏密 / PM 相位错开，均非实测波形 ---------- */
+  .md-mdt-wave-line {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-wave-env {
+    stroke: color-mix(in srgb, currentColor 55%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-wave-base {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* ---------- 调制链：2 输入 → 调制 → 2 输出；深度卡整行 ---------- */
+  .md-mdt-chain-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1.14fr) 26px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 14px 16px 0;
+  }
+
+  .md-mdt-node {
+    min-width: 0;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-node[data-key="baseband"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .md-mdt-node[data-key="carrier"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .md-mdt-node[data-key="mod"] {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    padding: 14px;
+  }
+
+  .md-mdt-node[data-key="envelope"] {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  .md-mdt-node[data-key="sideband"] {
+    grid-column: 5;
+    grid-row: 2;
+  }
+
+  .md-mdt-node[data-tone="input"] {
+    box-shadow: inset 2px 0 0 var(--md-blue);
+  }
+
+  .md-mdt-node[data-tone="action"] {
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-mdt-node[data-tone="output"] {
+    box-shadow: inset 2px 0 0 var(--md-green);
+  }
+
+  .md-mdt-node-role {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdt-node-role[data-tone="scale"] {
+    border-color: color-mix(in srgb, var(--md-gold) 45%, var(--md-border));
+    color: var(--md-gold-ink);
+  }
+
+  .md-mdt-node-term {
+    margin: 6px 0 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-mdt-node-term i {
+    /* 术语原文中间的空格约 4px，再加 2px 对齐设计板的 6px 间隔。 */
+    margin-left: 2px;
+    color: var(--md-fg-muted);
+    /* 纯拉丁术语后缀（Carrier / m / β）：保持设计板 10px 微标签。 */
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: .03em;
+  }
+
+  .md-mdt-node-text {
+    margin: 5px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-mdt-node[data-key="mod"] .md-mdt-node-text {
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+  }
+
+  .md-mdt-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    color: var(--md-border-strong);
+  }
+
+  .md-mdt-arrow[data-side="in"] {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .md-mdt-arrow[data-side="out"] {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+
+  .md-mdt-arrow-ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .md-mdt-depth-card {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 2px 0 0;
+    padding: 11px 14px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 2px 0 0 var(--md-gold);
+  }
+
+  .md-mdt-depth-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-mdt-depth-card .md-mdt-node-term {
+    margin: 0;
+  }
+
+  .md-mdt-depth-card .md-mdt-node-text {
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+  }
+
+  /* ---------- 调制方式：三组（幅度 / 频率 / 相位），每行方式 · 关键参数 · 波形 · 说明 ---------- */
+  .md-mdt-schemes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-mdt-scheme-group {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdt-scheme-group:first-child {
+    border-top: 0;
+  }
+
+  .md-mdt-scheme-group[data-tone="blue"] .md-mdt-group-head {
+    box-shadow: inset 2px 0 0 var(--md-blue);
+  }
+
+  .md-mdt-scheme-group[data-tone="accent"] .md-mdt-group-head {
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-mdt-scheme-group[data-tone="violet"] .md-mdt-group-head {
+    box-shadow: inset 2px 0 0 var(--md-violet);
+  }
+
+  .md-mdt-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 16px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-group-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-mdt-group-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-mdt-group-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-mdt-group-count {
+    margin-left: auto;
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+  }
+
+  .md-mdt-scheme {
+    display: grid;
+    grid-template-columns: 34px 158px 118px 164px minmax(0, 1fr);
+    grid-template-areas: "no id key glyph text";
+    align-items: start;
+    gap: 8px 14px;
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdt-scheme-no {
+    grid-area: no;
+    padding-top: 2px;
+    /* 设计板 --line-strong 浅色下对卡面对比不足；序号是可见文字，改用次要文字色。 */
+    color: var(--md-fg-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .md-mdt-scheme-id {
+    grid-area: id;
+    min-width: 0;
+  }
+
+  .md-mdt-scheme-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 7px;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-mdt-scheme-name b {
+    color: var(--md-fg);
+    font-size: 15px;
+    letter-spacing: .02em;
+  }
+
+  .md-mdt-scheme-name span {
+    font-weight: 600;
+  }
+
+  .md-mdt-param-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    margin-top: 4px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+  }
+
+  .md-mdt-param-pill[data-tone="blue"] {
+    border-color: color-mix(in srgb, var(--md-blue) 55%, var(--md-border-strong));
+    color: var(--md-blue);
+  }
+
+  .md-mdt-param-pill[data-tone="accent"] {
+    border-color: color-mix(in srgb, var(--md-accent) 55%, var(--md-border-strong));
+    color: var(--md-accent-ink);
+  }
+
+  .md-mdt-param-pill[data-tone="violet"] {
+    border-color: color-mix(in srgb, var(--md-violet) 55%, var(--md-border-strong));
+    color: var(--md-violet);
+  }
+
+  .md-mdt-key {
+    grid-area: key;
+    min-width: 0;
+  }
+
+  .md-mdt-key-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdt-key-value {
+    display: block;
+    margin-top: 3px;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.45;
+  }
+
+  .md-mdt-glyph {
+    grid-area: glyph;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 46px;
+    padding: 3px 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-glyph .md-mdt-wave {
+    display: block;
+    width: 100%;
+    height: 40px;
+    color: var(--md-blue);
+  }
+
+  .md-mdt-scheme[data-param="frequency"] .md-mdt-glyph .md-mdt-wave {
+    color: var(--md-accent);
+  }
+
+  .md-mdt-scheme[data-param="phase"] .md-mdt-glyph .md-mdt-wave {
+    color: var(--md-violet);
+  }
+
+  .md-mdt-glyph--pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px 6px;
+  }
+
+  .md-mdt-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .md-mdt-mini b {
+    color: var(--md-fg-muted);
+    /* 纯拉丁缩写（DSB / SSB）：保持设计板 9px 微标签。 */
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  .md-mdt-scheme-text {
+    grid-area: text;
+    min-width: 0;
+  }
+
+  .md-mdt-field-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-mdt-field-value {
+    margin: 3px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 带宽与频谱：公式、示意频谱与说明同一行；频谱不按同一频率轴 ---------- */
+  .md-mdt-bw-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 14px;
+    padding: 9px 16px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-mdt-bw-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .md-mdt-legend-carrier {
+    display: inline-block;
+    width: 2px;
+    height: 12px;
+    background-color: var(--md-fg);
+  }
+
+  .md-mdt-legend-carrier[data-state="off"] {
+    width: 0;
+    height: 12px;
+    background: 0;
+    border-left: 1px dashed var(--md-fg-muted);
+  }
+
+  .md-mdt-legend-sb {
+    display: inline-block;
+    width: 14px;
+    height: 8px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: color-mix(in srgb, var(--md-blue) 55%, transparent);
+  }
+
+  .md-mdt-legend-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-mdt-bw-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-mdt-bw-row {
+    display: grid;
+    grid-template-columns: 34px 200px 190px minmax(0, 1fr);
+    grid-template-areas: "no id spec text";
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdt-bw-row:first-child {
+    border-top: 0;
+  }
+
+  .md-mdt-bw-no {
+    grid-area: no;
+    align-self: start;
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .md-mdt-bw-id {
+    grid-area: id;
+    min-width: 0;
+  }
+
+  .md-mdt-bw-mode {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-mdt-bw-formula {
+    display: block;
+    margin-top: 3px;
+    color: var(--md-blue);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-mdt-bw-spec {
+    grid-area: spec;
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-bw-text {
+    grid-area: text;
+    min-width: 0;
+  }
+
+  /* 频谱布局：载波竖线 / 抑制载波虚线 / 边带块 / 占宽括号，全部纯装饰。 */
+  .md-mdt-spec {
+    position: relative;
+    height: 58px;
+    min-width: 0;
+  }
+
+  .md-mdt-spec[data-size="mini"] {
+    height: 30px;
+  }
+
+  .md-mdt-spec-axis {
+    position: absolute;
+    right: 0;
+    bottom: 9px;
+    left: 0;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-mdt-spec-carrier {
+    position: absolute;
+    bottom: 9px;
+    width: 2px;
+    height: 30px;
+    background-color: var(--md-fg);
+    transform: translateX(-50%);
+  }
+
+  .md-mdt-spec-carrier[data-state="off"] {
+    width: 0;
+    height: 22px;
+    background: 0;
+    border-left: 1px dashed var(--md-fg-muted);
+  }
+
+  .md-mdt-spec-sb {
+    position: absolute;
+    bottom: 9px;
+    height: 17px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: color-mix(in srgb, var(--md-blue) 55%, transparent);
+  }
+
+  .md-mdt-spec[data-kind="ssb"] .md-mdt-spec-sb {
+    background-color: color-mix(in srgb, var(--md-accent) 55%, transparent);
+  }
+
+  .md-mdt-spec[data-kind="nbfm"] .md-mdt-spec-sb {
+    background-color: color-mix(in srgb, var(--md-accent) 45%, transparent);
+  }
+
+  .md-mdt-spec-bracket {
+    position: absolute;
+    bottom: 4px;
+    height: 4px;
+    border-right: 1px solid var(--md-border-strong);
+    border-bottom: 1px solid var(--md-border-strong);
+    border-left: 1px solid var(--md-border-strong);
+  }
+
+  .md-mdt-spec[data-size="mini"] .md-mdt-spec-axis {
+    bottom: 5px;
+  }
+
+  .md-mdt-spec[data-size="mini"] .md-mdt-spec-carrier {
+    bottom: 5px;
+    height: 18px;
+  }
+
+  .md-mdt-spec[data-size="mini"] .md-mdt-spec-sb {
+    bottom: 5px;
+    height: 11px;
+  }
+
+  .md-mdt-spec[data-size="mini"] .md-mdt-spec-bracket {
+    bottom: 1px;
+  }
+
+  /* ---------- FM 四效应：2×2 卡，图只表达方向 ---------- */
+  .md-mdt-fm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-mdt-fm-card {
+    min-width: 0;
+    padding: 11px 13px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-fm-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .md-mdt-fm-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-mdt-fm-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-mdt-fm-name i {
+    /* 与调制链术语一致：空格 + 2px 对齐设计板的 6px 间隔。 */
+    margin-left: 2px;
+    color: var(--md-fg-muted);
+    /* 纯拉丁术语后缀（Capture / Threshold）：保持设计板 10px 微标签。 */
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: .03em;
+  }
+
+  .md-mdt-fm-figure {
+    position: relative;
+    margin-top: 9px;
+    padding: 4px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-mdt-fm-glyph {
+    display: block;
+    width: 100%;
+    height: 112px;
+  }
+
+  .md-mdt-fm-note {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    padding: 0 4px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: color-mix(in srgb, var(--md-surface) 82%, transparent);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 14px;
+  }
+
+  .md-mdt-fm-axis {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-strong {
+    stroke: var(--md-green);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-weak {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-curve {
+    stroke: var(--md-blue);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-dash {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-bar {
+    fill: color-mix(in srgb, var(--md-blue) 42%, transparent);
+  }
+
+  .md-mdt-fm-pre {
+    stroke: var(--md-accent);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-de {
+    stroke: var(--md-blue);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-mdt-fm-text {
+    margin: 10px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 检波：图标只表达动作；适用是原文，不推导「只能用于」 ---------- */
+  .md-mdt-demod {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-mdt-demod-row {
+    display: grid;
+    grid-template-columns: 30px 42px 170px minmax(0, 1fr);
+    grid-template-areas: "no ico id text";
+    align-items: start;
+    gap: 8px 14px;
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-mdt-demod-row:first-child {
+    border-top: 0;
+  }
+
+  .md-mdt-demod-no {
+    grid-area: no;
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .md-mdt-demod-ico {
+    grid-area: ico;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-mdt-demod-ico svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .md-mdt-demod-ico .md-mdt-ico-line {
+    stroke: var(--md-blue);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-mdt-demod-ico .md-mdt-ico-axis {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-mdt-demod-ico .md-mdt-ico-arrow {
+    stroke: var(--md-accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-mdt-demod-id {
+    grid-area: id;
+    min-width: 0;
+  }
+
+  .md-mdt-demod-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-mdt-use {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    max-width: 100%;
+    min-height: 20px;
+    margin-top: 4px;
+    padding: 1px 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+  }
+
+  .md-mdt-use b {
+    color: var(--md-fg);
+    font-weight: 400;
+  }
+
+  .md-mdt-demod-text {
+    grid-area: text;
+    min-width: 0;
+  }
+
+  /* ---------- 要点：4 条原文 + 派生标签 ---------- */
+  .md-mdt-tips {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-mdt-tip {
+    display: grid;
+    grid-template-columns: 40px 64px minmax(0, 1fr);
+    grid-template-areas: "no tag text";
+    gap: 8px 14px;
+    padding: 11px 16px 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 共用最长标签的列宽；首列还要容纳行内距，分隔线才仍贴满面板。
+     Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
+  @supports (grid-template-columns: subgrid) {
+    @media (width >= 720px) {
+      .md-mdt-tips {
+        display: grid;
+        grid-template-columns: calc(16px + 40px) minmax(64px, max-content) minmax(0, 1fr);
+        column-gap: 14px;
+      }
+
+      .md-mdt-tip {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+    }
+  }
+
+  .md-mdt-tip:first-child {
+    border-top: 0;
+  }
+
+  .md-mdt-tip-no {
+    grid-area: no;
+    padding-top: 1px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-mdt-tip-tag {
+    grid-area: tag;
+    align-self: start;
+    justify-self: start;
+    max-width: 100%;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .md-mdt-tip-text {
+    grid-area: text;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：载波监看移到页头下方，方式 / 带宽行提前降级 ---------- */
+  @media (width < 1024px) {
+    .md-mdt-page .md-page-head-actions {
+      grid-row: 5;
+    }
+
+    .md-mdt-head-side {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      width: auto;
+    }
+
+    .md-mdt-monitor {
+      width: 360px;
+    }
+
+    .md-mdt-chain-grid {
+      grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1.1fr) 20px minmax(0, 1fr);
+      gap: 8px 6px;
+    }
+
+    .md-mdt-scheme {
+      grid-template-columns: 30px 150px 110px minmax(0, 1fr);
+      grid-template-areas:
+        "no id key glyph"
+        "no text text text";
+    }
+
+    .md-mdt-bw-row {
+      grid-template-columns: 30px 190px minmax(0, 1fr);
+      grid-template-areas:
+        "no id spec"
+        "no text text";
+    }
+  }
+
+  /* ---------- 窄屏：全部单列；监视器收起；频谱与波形整宽 ---------- */
+  @media (width < 720px) {
+    .md-mdt-head-side {
+      flex-direction: column;
+      align-items: stretch;
+      width: auto;
+    }
+
+    .md-mdt-monitor {
+      display: none;
+    }
+
+    .md-mdt-chain-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      gap: 8px;
+      padding: 12px 13px 0;
+    }
+
+    .md-mdt-node {
+      padding: 8px 10px 9px;
+    }
+
+    .md-mdt-node-term {
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    .md-mdt-node[data-key="baseband"] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-mdt-node[data-key="carrier"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .md-mdt-node[data-key="mod"] {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 10px 12px;
+    }
+
+    .md-mdt-depth-card {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin: 0;
+      padding: 10px 12px 11px;
+    }
+
+    .md-mdt-node[data-key="envelope"] {
+      grid-column: 1;
+      grid-row: 4;
+    }
+
+    .md-mdt-node[data-key="sideband"] {
+      grid-column: 2;
+      grid-row: 4;
+    }
+
+    .md-mdt-arrow {
+      display: none;
+    }
+
+    .md-mdt-node-text {
+      font-size: var(--md-text-xs);
+      line-height: 1.55;
+    }
+
+    .md-mdt-group-head {
+      padding: 8px 13px;
+    }
+
+    .md-mdt-group-count {
+      margin-left: 0;
+    }
+
+    .md-mdt-scheme {
+      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-areas:
+        "no id"
+        "no key"
+        "no glyph"
+        "no text";
+      gap: 4px 10px;
+      padding: 9px 13px 10px;
+    }
+
+    .md-mdt-scheme-name {
+      font-size: 15px;
+    }
+
+    .md-mdt-key {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .md-mdt-key-value {
+      margin-top: 0;
+      font-size: var(--md-text-xs);
+    }
+
+    .md-mdt-glyph {
+      width: 100%;
+      min-height: 34px;
+    }
+
+    .md-mdt-glyph .md-mdt-wave {
+      height: 32px;
+    }
+
+    .md-mdt-glyph--pair {
+      padding: 5px 7px;
+    }
+
+    .md-mdt-field-value {
+      line-height: 1.6;
+    }
+
+    .md-mdt-bw-legend {
+      padding: 8px 13px 9px;
+    }
+
+    .md-mdt-legend-note {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-mdt-bw-row {
+      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-areas:
+        "no id"
+        "no spec"
+        "no text";
+      gap: 4px 10px;
+      padding: 9px 13px 10px;
+    }
+
+    .md-mdt-bw-spec {
+      margin-top: 2px;
+    }
+
+    .md-mdt-bw-spec .md-mdt-spec {
+      height: 46px;
+    }
+
+    .md-mdt-bw-spec .md-mdt-spec-carrier {
+      height: 24px;
+    }
+
+    .md-mdt-bw-spec .md-mdt-spec-sb {
+      height: 13px;
+    }
+
+    .md-mdt-fm-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-mdt-fm-card {
+      padding: 10px 12px 11px;
+    }
+
+    .md-mdt-fm-glyph {
+      height: 76px;
+    }
+
+    .md-mdt-fm-text {
+      margin-top: 8px;
+      font-size: var(--md-text-sm);
+      line-height: 1.6;
+    }
+
+    .md-mdt-demod-row {
+      grid-template-columns: 26px 32px minmax(0, 1fr);
+      grid-template-areas:
+        "no ico id"
+        "no text text";
+      gap: 4px 10px;
+      padding: 9px 13px 10px;
+    }
+
+    .md-mdt-demod-ico {
+      width: 30px;
+      height: 30px;
+    }
+
+    .md-mdt-demod-ico svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .md-mdt-tip {
+      grid-template-columns: 30px minmax(0, 1fr);
+      grid-template-areas:
+        "no tag"
+        "no text";
+      gap: 4px 10px;
+      padding: 9px 13px 10px;
+    }
+
+    .md-mdt-tip-text {
+      font-size: var(--md-text-sm);
+      line-height: 1.65;
+    }
+  }
+}

@@ -1,4 +1,7 @@
-//! 调制理论速查页。
+//! 调制理论（像素风）：保留旧版概念 / 三张对照表 / FM 效应 / 要点六块卡片。
+//!
+//! 现代风按设计板 `pg_modulation` 落成 S9「调制台」（`modern/`），两套视图共用
+//! `ham_web_core::modulation_theory` 的静态常量。
 
 use ham_web_core::modulation_theory::{
   DEMOD_METHODS, FM_EFFECTS, MOD_BANDWIDTH, MOD_CONCEPTS, MOD_SCHEMES, MOD_TIPS,
@@ -7,11 +10,9 @@ use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn ModulationTheoryPage() -> impl IntoView {
-  set_title("knowledge.modulation-theory");
+pub(super) fn PixelModulationTheoryPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.modulation-theory") subtitle=move || t("knowledge.how-information-is-loaded")>
       <ConceptsSection title="核心概念" items=MOD_CONCEPTS />

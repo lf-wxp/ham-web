@@ -21,15 +21,6 @@
   }
 
   @media (width >= 1024px) {
-    /* 右侧分族面板跨四行，多出的高度留在范围说明下方，不撑开左栏行距。 */
-    .md-dm-page .md-page-head {
-      grid-template-rows: repeat(3, max-content) 1fr;
-    }
-
-    .md-dm-page .md-page-head-actions {
-      grid-row: 1 / span 4;
-    }
-
     .md-dm-head-side {
       width: 286px;
     }

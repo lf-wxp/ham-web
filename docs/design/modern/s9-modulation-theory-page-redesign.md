@@ -1,9 +1,10 @@
 # S9 · 调制理论页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/modulation` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_modulation`（`docs/design/modern/s9/src/pages/pg_modulation.js` + `s9/style/page-specific.css` 的 `.s9-mdt-*` 段），
-> **产品页未改**（`crates/app/src/pages/modulation_theory.rs` 仍是「页头 + 6 条概念 + 3 张表 + 4 条 FM 概念 + 4 条要点」）。
-> **功能基线**：`crates/app/src/pages/modulation_theory.rs` 的**现行全部功能**——页头标题 / 副标题、6 条核心概念、
+> `pg_modulation`（`docs/design/modern/s9/src/pages/pg_modulation.js` + `s9/style/page-specific.css` 的 `.s9-mdt-*` 段）。
+> **落地状态**：现代风产品页已按本方案实现（`crates/app/src/pages/modulation_theory/`，像素风保留旧版式），
+> 落地记录见 §10，审核与修复追踪见 §11，原「产品页未改」为设计提案阶段说明。
+> **功能基线**：重构前 `crates/app/src/pages/modulation_theory.rs`（现 `modulation_theory/pixel.rs` 保留旧版式）的**现行全部功能**——页头标题 / 副标题、6 条核心概念、
 > 4 行模拟调制方式对比（方式 / 关键参数 / 说明）、4 行带宽与调制指数（模式 / 带宽 / 说明）、4 条 FM 关键效应、
 > 4 行解调方式（方式 / 适用 / 原理）、4 条要点；路由外壳对本页追加「自测 3 题」与「相关主题」：
 > `/modulation` 在 `topic_quiz::TOPIC_TOPS` 中映射到「调制」，在 `related::RELATED` 中登记 4 条相关主题。
@@ -517,6 +518,8 @@ S9 的版式把这条链拆成六块可读的仪表：
 - `docs/design/modern/s9-console-page-coverage.md`：`/modulation` 由「骨架板」改为「页面级板（原位重画）」，
   契约改为 `OVR-/modulation`；总数改为 62 + 124。
 - `docs/README.md`：新增本文索引；同步覆盖矩阵的计数。
+- 产品落地（现代风，§10）：`crates/app/src/pages/modulation_theory/`（`mod.rs` / `pixel.rs` / `modern/`）、
+  `crates/app/style/modern/kit/49-modulation-theory.css` 与 `data/i18n/{zh,en,es}/knowledge.json` 的 `knowledge.mdt-*` 词条。
 
 ### 7.4 能力边界（明确不做）
 
@@ -524,7 +527,7 @@ S9 的版式把这条链拆成六块可读的仪表：
 - 不做详情页 / 抽屉、复制、分享、导出、打印、页内锚点。
 - 不做第二个题库、不做自测判分逻辑、不复制题库题目。
 - 不写 URL、不落盘、不发请求；不新增产品路由或 `PageSignature`。
-- 不改 `crates/app/src/pages/modulation_theory.rs`、`crates/core/src/modulation_theory.rs` 或任何产品样式。
+- 设计阶段不改产品源码（落地时现代风按本方案实现，像素风保留旧版式；见 §10）。
 
 ---
 
@@ -581,3 +584,97 @@ python3 -m http.server 8765
 
 **旧页把调制知识拆成六块平铺；新设计把它接成一台调制台——载波先被 A / f / φ 中的一个参数改变，
 再沿带宽、FM 效应、检波一路读下去，所有图只作示意，所有原文仍是唯一事实。**
+
+---
+
+## 10. 现代风产品落地记录（2026-12-19）
+
+- **代码落点**：`crates/app/src/pages/modulation_theory/`（`mod.rs` 按皮肤派发，仅现代风分支挂 `use_knowledge_i18n()`；
+  `modern/` 下 `mod.rs` / `page.rs` / `head.rs` / `monitor.rs` / `wave_glyph.rs` / `chain_panel.rs` / `chain_node.rs` /
+  `depth_card.rs` / `schemes_panel.rs` / `scheme_row.rs` / `scheme_glyph.rs` / `spectrum_glyph.rs` / `bandwidth_panel.rs` /
+  `bw_row.rs` / `fm_panel.rs` / `fm_card.rs` / `fm_glyph.rs` / `demod_panel.rs` / `demod_row.rs` / `demod_icon.rs` /
+  `tips_panel.rs` / `term_name.rs` / `panel_foot.rs`；`pixel.rs` 保留旧 `KnowledgePage` + 三个 `ConceptsSection` /
+  `TableSection` / `BulletSection` 区块，文件从单文件改为目录模块）。
+- **复用组件**：`ModernPageHead`（眉标 / 30px 标题 / 副标题；标题行经 `badge` 插槽放等宽后缀 `MODULATION THEORY` +
+  派生 `6 概念 · 4 方式 · 4 带宽 · 4 效应 · 4 检波 · 4 要点` 并由 `display: contents` 参与标题行 flex；范围说明走
+  `children`；页头网格走 `09-page-head.css` 共享规则，`<480` 标题 24px 与 `12-instrument.css` 面板口径可见同走共享规则）、
+  `ModernPanel`（调制链 / 调制方式 / 带宽与频谱 / FM 四效应 / 检波 / 要点六块，`H2` 标题 + 右侧口径，`flush` 贴边）、
+  `ui::Badge`（`STATIC · 编译期` 中性 / `SIG · READ` 蓝）、`ModernIcon`（`MIcon::ArrowRight` 作链上箭头）、`TextValue`、
+  `i18n::{pair, t, tf, tp}`、`kt_tracked`（`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`。
+  **新增页内通用小组件**：`WaveGlyph`（AM / FM / PM 波形示意，页头监看三条参数与方式行波形共用）、`SpectrumGlyph`
+  （载波 / 抑制载波 / 边带 / 占宽括号，方式行 DSB·SSB 迷你频谱与带宽行整幅频谱共用）、`TermName`（双语术语拆成词头 +
+  等宽小字后缀，调制链、尺度卡与 FM 效应卡共用）、`PanelFoot`（六块面板脚注共用）；其余 `MdtHead`、`CarrierMonitor`、
+  `ChainPanel`、`ChainNode`、`DepthCard`、`SchemesPanel`、`SchemeRow`、`SchemeGlyph`、`BandwidthPanel`、`BwRow`、
+  `FmPanel`、`FmCard`、`FmGlyph`、`DemodPanel`、`DemodRow`、`DemodIcon`、`TipsPanel` 为本页专属结构，按一文件一组件拆分；
+  不新增跨页通用组件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/49-modulation-theory.css`（`md-mdt-*` 107 个类，追加到 `kit.css`
+  末尾并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与共享读数 / 范围 / 左右栏列表、
+  `12-instrument.css` 的面板标题 / 口径 / 脚注与 `<480` 口径可见列表、`interaction.css` 的 `read` 签名章节编号排除列表
+  同步加入 `.md-mdt-page` / `.md-mdt-panel-foot`。版式按设计板取值：桌面页头 300px 载波监看、链 5 列 + 整行尺度卡、
+  方式三组五列、带宽四列、FM 2×2、检波四列、要点三列；`<1024` 页头纵排、监看 360px 横排、链列距收窄、方式与带宽
+  说明落第二行；`<720` 监看收起、链 2 列矩阵隐藏箭头、其余单列、频谱与波形整宽、内距 13px。页面无输入与悬停动作；
+  `read` 签名只排除仪器面板标题的章节编号，不加链接 / 悬停效果。
+- **数据口径**：两套皮肤共用 `ham_web_core::modulation_theory::{MOD_CONCEPTS, MOD_SCHEMES, MOD_BANDWIDTH,
+  FM_EFFECTS, DEMOD_METHODS, MOD_TIPS}`（原文不变）。页面层用 `CONCEPT_ROLES` / `PARAMS` / `BW_SPEC_KINDS` /
+  `FM_FIGURES` / `DEMOD_GLYPHS` / `TIP_TAG_KEYS` 定义调制链角色、参数三组、图形与要点标签。方式行直接取所属组，
+  不再反查下标。core 的 `Scheme` 从源名取缩写（`AM` / `DSB / SSB` / `FM` / `PM`），`scheme_parts` 只拆译名开头的完整缩写；
+  `split_term` 在中文原文拆成词头 + 等宽后缀，
+  英 / 西语保持整段。页头计数、六块面板口径与两位序号全部由数组长度 / 索引派生，波形、频谱、FM 曲线、图标与刻度
+  均 `aria-hidden`（深度刻度的刻度线 `aria-hidden`，「浅 / 深」文字保留可读），原文整句是唯一语义来源。不写 URL、不落盘、不发请求。
+- **i18n**：新增 `knowledge.mdt-*` 词条 47 条（zh / en / es 三份齐全；数量词条走 `tp` 复数：方式 / 带宽 / 效应 /
+  检波 / 条公式，en / es 有 `one` / `other`）。为满足「中文释义全局唯一」：`{} 概念` 复用 `knowledge.mdm-concept-count`、
+  `{} 要点` 复用 `knowledge.lc-tip-count`、`{} 条 · 原文顺序` 复用 `knowledge.lc-notes-meta`、`关键参数` 复用
+  `knowledge.key-parameters`、`适用` 复用 `knowledge.applicable`、`原理` 复用 `common.principle`、`说明` 复用
+  `radio.notes`、`要点 / KEY POINTS` 复用 `knowledge.mdm-rules-panel`、要点标签「取舍 / 功率」复用
+  `knowledge.lora-tradeoff` / `contest.power`、`{} 条` 复用 `exam.formula-item-count`；标题复用
+  `knowledge.modulation-theory`，副标题复用 `knowledge.how-information-is-loaded`，静态标签复用
+  `exam.static-compile-time` / `exam.reference-page-tag`。已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **副标题**：沿用产品既有词典 `knowledge.how-information-is-loaded`（「把信息加载到射频载波上的原理」），
+    不另抄设计板上的「信息如何加载到载波上」。
+  - **范围说明**：只保留本页功能边界一句；设计板里「页尾『自测 3 题』与『相关主题』由路由外壳追加」是设计板
+    口径说明，不进正式产品页（页尾块仍由 `main_content.rs` 的 `TopicQuiz` / `RelatedTopics` 实际渲染）。
+  - **面板脚注与文案**：设计板的「逐字照录 core」改为「逐字照录原文」；方式面板脚注保留原型的三组条数说明；要点面板标题复用现有
+    `要点 / KEY POINTS` 词条。
+  - **装饰文字对比度**：设计板序号用 `--line-strong`，浅色下对卡面对比不足；产品改用 `--md-fg-muted`（`aria-hidden`
+    与字号不变），纯数字 / 拉丁微标签保留设计板 9–10px，中文标签走 `--md-text-3xs` / `--md-text-2xs` / `--md-text-xs`。
+  - **断点归一化**：设计板 `max-width: 1100px` 的方式 / 带宽两行降级与 `max-width: 1023px` 的链列距收窄合并到产品
+    `(width < 1024px)` 平板档；`max-width: 720px` 对应 `(width < 720px)`，720px 归平板（监看仍为 360px 横排）。
+  - **设计板评审区不进产品页**：版式状态 / 数据契约 / 族级参考 / 「页尾 / AFTER」示意不渲染；页面无溯源行。
+- **验收**：`e2e/tests/modulation_modern.spec.ts` 覆盖派生计数 / 载波监看与调制指数刻度 / 调制链 6 卡角色与箭头 /
+  方式三组与 4 行逐字 / 带宽 4 行与频谱种类 / FM 四卡与图注 / 检波 4 行与图标 / 要点 4 条逐字 / 三语 × 多档宽度
+  无溢出与断点行为 / 深浅色 axe 扫描 / 像素风旧版式冒烟；`cargo make check` 与 `check-structure` / `check-ui` /
+  `check-i18n` 通过。设计板 `pg_modulation` 源码未改。
+
+### 10.1 审核整改清单（2026-12-19）
+
+以下是对现代风 `/modulation` 未提交版本的复核。实现与验证分开勾选，避免把旧版验收结果当作本轮通过。
+
+- [x] **P1 检波徽标**：英、西语第 4 条换行后内容高 32px、可用高度仅 18px。改用最小高度随文字增高，逐个检查徽标内部边界。
+- [x] **P1 桌面页头**：中文左栏间距由设计的 4 / 6 / 8px 变成 19 / 21 / 23px。与数字模式页共用四行网格，右栏多出的高度留在范围说明下方。
+- [x] **P2 分层**：将源名、译名、双语术语拆分与缩写拼接移入 core，复用汉字判定并补单测。
+- [x] **P2 分组与图形**：去掉方式到参数的反向索引，图形种类用枚举穷举，避免静默选错示意图。
+- [x] **P2 首帧**：监看与方式行共用波形点串；首帧保留调制链和方式，带宽、FM、检波、要点各用一层 `Deferred`。
+- [x] **P2 无障碍**：三语脚注直接引用鉴频器名称，不依赖读屏不可见的「03」。
+- [x] **P3 样式**：移除重复标题后缀规则，监看列容纳最长译名，窄屏正文行高恢复为 1.6，字号沿用产品的 `--md-text-sm`。
+- [x] **P3 回归覆盖**：`modulation_modern.spec.ts` 补齐内部越界、页头间距、FM 正文逐字、自测和 4 条相关主题链接断言；`responsiveness.spec.ts` 观察站内导航首批内容和后续挂载批次。旧发布版实测可拦截三语脚注错引和六块同步挂载。
+- [x] **构建与门禁**：`cargo make i18n-pack`、`cargo make ci` 通过，含调制理论 6 个 core 单测与 4 个 app 单测；首版将主包 wasm 上限 2,940,000 → 2,953,000 B、样式表 98,000 → 100,000 B，整改轮只更新基线、未再上调上限；68 项资源均在预算内。
+- [x] **发布版回归**：`modulation_modern.spec.ts`、`modes_modern.spec.ts` 与 `responsiveness.spec.ts` 两页相关用例 27 项通过（含深浅色 axe）；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限 `/modulation`、`/modes` 两路由，双皮肤 × 三语共 12 项通过。调制理论专项覆盖 320–1440px 共 11 档，三语页头间距均为 4 / 6 / 8px，徽标无内部越界。
+- [x] **性能**：完成发布版 Chromium 真 GPU 4 倍降速与 WebKit 交叉复测，空数据与重度用户各 7 轮。首进、重进及长任务结果见[性能记录](../../engineering/performance.md#14-基线与未验证项)。
+
+---
+
+## 11. 产品审核与修复追踪（2026-12-19 复审）
+
+第二轮审核覆盖 45 个暂存文件，对照设计板 `pg_modulation` / `.s9-mdt-*` 与本文 §10 逐项核对。结论：无 P0；主体 UI 与原型一致（6 条波形点串逐点核对相同），安全与错误处理无新增风险。发现并修复 7 项（P1 一项、P2 一项、P3 五项）：
+
+- [x] **P1 性能预算与文档记录**：`docs/engineering/performance.md` 5.1 摘要表更新为实测最终值（复审修复后的完整数值见下条「性能基线复核」）；`:248` 的「core 未改」改为区分初版与整改轮；§10.1「未提高上限」改为首版上调（wasm 2,940,000 → 2,953,000 B、样式表 98,000 → 100,000 B）、整改轮仅更新基线；`ROADMAP.md` 同步 core 落点与预算口径。
+- [x] **P2 检波面板英西语口径**：新增 `knowledge.mdt-demod-meta`（zh `{} 方式 · …`、en `{} method(s) · …`、es `{} método(s) · …`），`demod_meta_text` 改用该词条并删除 `knowledge.mdt-demod-meta-tail`；`modulation_modern.spec.ts` 补三语面板口径断言。
+- [x] **P3 方式面板脚注对齐原型**：`knowledge.mdt-schemes-foot` 三语恢复原型的三组条数说明（保留「逐字照录 core → 原文」的既定改写）；e2e 补中文脚注逐字断言。
+- [x] **P3 重复实现收敛**：10 个计数词条收进单一 `count_text(CountKind, count)`（`tp` 的 key 保持字面量，供 `check-i18n` 核对复数变体）；移除 `ordinal` 转发，各组件直接调用 `ham_web_core::text::format_ordinal`；app 单测收敛为 4 项。
+- [x] **P3 图形来源去耦合**：`SchemeGlyph` 去掉 `wave` 入参，由 `Scheme` 枚举经 `wave_kind` 决定波形；DSB / SSB 缺分隔符时显式 `expect` 失败，不再静默输出空图。
+- [x] **P3 深度刻度无障碍**：`aria-hidden` 收到 5 根刻度线，「浅 / 深」文字保留可读；e2e 同步改为断言刻度线 `aria-hidden`、容器不带 `aria-hidden`。
+- [x] **P3 样式与注释**：`spectrum_glyph.rs` 内联 opacity 改 `.72` / `.45`；`09-page-head.css` 注释同步「产品十页」；`ROADMAP.md` 去掉「波形均为页面层呈现派生」的过时表述。
+- [x] **性能基线复核**：§11 修复后重新发布构建，主包 wasm raw 11,710,488 B / br 2,951,315 B（余量 1,685 B ≈ 0.06%，预算上限不变）、样式表 br 99,182 B、JS 16,742 B、`sw.js` 5,259 B；已同步 `docs/engineering/performance.md` 5.1 与 `perf-budget.json` 基线，`cargo make size-check` 68 项通过。
+
+验证：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n-pack / check-i18n / check-ui / check-structure 等；调制理论 core 单测 6 项、app 单测 4 项）；`cargo make build-web` 与 `cargo make size-check` 通过。发布构建上 Playwright 复跑 `modulation_modern.spec.ts` 12 项与 `responsiveness.spec.ts` 调制理论用例 1 项全部通过（Chromium，含三语、320–1440px 与深浅色 axe）。

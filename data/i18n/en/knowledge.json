@@ -1045,5 +1045,70 @@
     "one": "{} use · source order",
     "other": "{} uses · source order"
   },
-  "knowledge.dm-uses-foot": "All {} uses and their descriptions are shown in full. The abbreviations beside each title come from the mode names at the start of the description. They are for reference only, not links."
+  "knowledge.dm-uses-foot": "All {} uses and their descriptions are shown in full. The abbreviations beside each title come from the mode names at the start of the description. They are for reference only, not links.",
+  "knowledge.mdt-kicker": "MODES / MODULATION",
+  "knowledge.mdt-title-en": "MODULATION THEORY",
+  "knowledge.mdt-scope": "Quick reference for modulation principles only: core concepts, analog modulation schemes, bandwidth and modulation index, four FM effects, detection methods and key points; no circuit calculations, spectrum measurements or equipment procedures.",
+  "knowledge.mdt-scheme-count": {
+    "one": "{} scheme",
+    "other": "{} schemes"
+  },
+  "knowledge.mdt-bandwidth-count": {
+    "one": "{} bandwidth rule",
+    "other": "{} bandwidth rules"
+  },
+  "knowledge.mdt-effect-count": {
+    "one": "{} effect",
+    "other": "{} effects"
+  },
+  "knowledge.mdt-demod-count": {
+    "one": "{} detector",
+    "other": "{} detectors"
+  },
+  "knowledge.mdt-bw-formula-count": {
+    "one": "{} formula",
+    "other": "{} formulas"
+  },
+  "knowledge.mdt-monitor-title": "CARRIER MONITOR",
+  "knowledge.mdt-param-amplitude-name": "Amplitude A",
+  "knowledge.mdt-param-frequency-name": "Frequency f",
+  "knowledge.mdt-param-phase-name": "Phase φ",
+  "knowledge.mdt-depth-shallow": "Shallow",
+  "knowledge.mdt-depth-deep": "Deep",
+  "knowledge.mdt-chain-panel": "SIGNAL CHAIN",
+  "knowledge.mdt-chain-meta-tail": "2 inputs → 1 modulation → 2 outputs + 1 scale",
+  "knowledge.mdt-role-input": "Input",
+  "knowledge.mdt-role-action": "Action",
+  "knowledge.mdt-role-output": "Output",
+  "knowledge.mdt-role-scale": "Scale",
+  "knowledge.mdt-chain-foot": "The signal chain is a presentation structure distilled from the concept text: baseband and carrier are the two inputs, modulation produces envelope and sidebands, and the modulation index is the depth scale throughout. The terms and descriptions on all six cards quote the source verbatim; the modulation index carries no concrete value.",
+  "knowledge.mdt-schemes-panel": "MODULATION MODES",
+  "knowledge.mdt-schemes-meta-tail": "split into {} groups by the changed carrier parameter",
+  "knowledge.mdt-param-amplitude-note": "Carrier / sideband amplitude",
+  "knowledge.mdt-param-frequency-note": "Constant amplitude, frequency follows the audio",
+  "knowledge.mdt-param-phase-note": "Phase follows the audio",
+  "knowledge.mdt-schemes-foot": "Parameter grouping is derived for presentation: 2 amplitude schemes, 1 frequency scheme, 1 phase scheme; the three shorthand notes come from words in the scheme descriptions. The waveforms and the DSB / SSB spectra only show how the carrier parameter changes, not measured waveforms; Key parameters and Notes quote the source verbatim.",
+  "knowledge.mdt-bw-panel": "BANDWIDTH",
+  "knowledge.mdt-bw-meta-tail": "spectrum layout only · not one frequency axis",
+  "knowledge.mdt-bw-legend-carrier": "Carrier",
+  "knowledge.mdt-bw-legend-carrier-off": "Suppressed carrier",
+  "knowledge.mdt-bw-legend-sideband": "Sideband",
+  "knowledge.mdt-bw-legend-note": "Spectrum blocks only show sideband counts and relative positions; they are not converted onto one frequency axis",
+  "knowledge.mdt-bw-foot": "The four bandwidth formulas and descriptions quote the source verbatim. The spectrum sketches derive from the formulas and descriptions: AM draws two sidebands, SSB one sideband, FM several pairs, narrowband FM one narrow pair; apart from the source's “about 6 kHz” and “about 2.4–2.7 kHz”, no specific Hz is marked.",
+  "knowledge.mdt-fm-panel": "FOUR KEY FM EFFECTS",
+  "knowledge.mdt-fm-meta-tail": "capture / threshold / SNR / pre-emphasis",
+  "knowledge.mdt-fm-note-capture": "Strong signal suppresses weak",
+  "knowledge.mdt-fm-note-threshold": "Threshold ≈10 dB",
+  "knowledge.mdt-fm-note-improve": "Improvement ≈3β²",
+  "knowledge.mdt-fm-note-pre": "75 µs / 50 µs",
+  "knowledge.mdt-fm-foot": "The four figures only show the directions and relations stated in the source: strong signal suppressing weak, threshold about 10 dB, improvement about 3β², and 75 µs / 50 µs pre-emphasis and de-emphasis; they are not measured curves, and neither axis is labelled with values.",
+  "knowledge.mdt-demod-panel": "DEMODULATION",
+  "knowledge.mdt-demod-meta": {
+    "one": "{} method · AM / DSB·SSB / FM / PSK·QAM",
+    "other": "{} methods · AM / DSB·SSB / FM / PSK·QAM"
+  },
+  "knowledge.mdt-demod-foot": "The names, applications and principles of the four methods quote the source verbatim; the icons only convey the detection action, not circuit diagrams. Methods and modulation are not one-to-one: FM can also be demodulated with a PLL (see the principle under Discriminator), and SSB relies on a stable BFO.",
+  "knowledge.mdt-tip-tag-index": "Index",
+  "knowledge.mdt-tip-tag-read": "Reading",
+  "knowledge.mdt-tips-foot": "The tags ({} / {} / {} / {}) are presentational; the source text is quoted verbatim in the same order."
 }

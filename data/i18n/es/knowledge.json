@@ -1045,5 +1045,70 @@
     "one": "{} uso · orden original",
     "other": "{} usos · orden original"
   },
-  "knowledge.dm-uses-foot": "Los {} usos y sus descripciones se muestran íntegramente. Las abreviaturas junto a cada título corresponden a los modos que se indican al principio de la descripción. Sirven de referencia, no son enlaces."
+  "knowledge.dm-uses-foot": "Los {} usos y sus descripciones se muestran íntegramente. Las abreviaturas junto a cada título corresponden a los modos que se indican al principio de la descripción. Sirven de referencia, no son enlaces.",
+  "knowledge.mdt-kicker": "MODOS / MODULACIÓN",
+  "knowledge.mdt-title-en": "TEORÍA DE LA MODULACIÓN",
+  "knowledge.mdt-scope": "Solo consulta rápida de los principios de modulación: conceptos básicos, esquemas de modulación analógica, ancho de banda e índice de modulación, cuatro efectos de FM, métodos de detección y puntos clave; sin cálculos de circuitos, mediciones de espectro ni procedimientos de equipos.",
+  "knowledge.mdt-scheme-count": {
+    "one": "{} esquema",
+    "other": "{} esquemas"
+  },
+  "knowledge.mdt-bandwidth-count": {
+    "one": "{} regla de ancho de banda",
+    "other": "{} reglas de ancho de banda"
+  },
+  "knowledge.mdt-effect-count": {
+    "one": "{} efecto",
+    "other": "{} efectos"
+  },
+  "knowledge.mdt-demod-count": {
+    "one": "{} detector",
+    "other": "{} detectores"
+  },
+  "knowledge.mdt-bw-formula-count": {
+    "one": "{} fórmula",
+    "other": "{} fórmulas"
+  },
+  "knowledge.mdt-monitor-title": "MONITOR DE PORTADORA",
+  "knowledge.mdt-param-amplitude-name": "Amplitud A",
+  "knowledge.mdt-param-frequency-name": "Frecuencia f",
+  "knowledge.mdt-param-phase-name": "Fase φ",
+  "knowledge.mdt-depth-shallow": "Leve",
+  "knowledge.mdt-depth-deep": "Profundo",
+  "knowledge.mdt-chain-panel": "CADENA DE SEÑAL / SIGNAL CHAIN",
+  "knowledge.mdt-chain-meta-tail": "2 entradas → 1 modulación → 2 salidas + 1 escala",
+  "knowledge.mdt-role-input": "Entrada",
+  "knowledge.mdt-role-action": "Acción",
+  "knowledge.mdt-role-output": "Salida",
+  "knowledge.mdt-role-scale": "Escala",
+  "knowledge.mdt-chain-foot": "La cadena de señal es una estructura de presentación derivada del texto de los conceptos: banda base y portadora son las dos entradas, la modulación produce envolvente y bandas laterales, y el índice de modulación es la escala de profundidad en todo el recorrido. Los términos y descripciones de las seis tarjetas citan el original literalmente; el índice de modulación no incluye valores concretos.",
+  "knowledge.mdt-schemes-panel": "MODOS DE MODULACIÓN / MODULATION MODES",
+  "knowledge.mdt-schemes-meta-tail": "divididos en {} grupos según el parámetro de portadora modificado",
+  "knowledge.mdt-param-amplitude-note": "Amplitud de portadora / banda lateral",
+  "knowledge.mdt-param-frequency-note": "Amplitud constante, frecuencia según el audio",
+  "knowledge.mdt-param-phase-note": "Fase según el audio",
+  "knowledge.mdt-schemes-foot": "La agrupación de parámetros es una derivación de presentación: 2 esquemas de amplitud, 1 de frecuencia y 1 de fase; las tres notas breves proceden de palabras de las descripciones de cada esquema. Las formas de onda y los espectros DSB / SSB solo muestran cómo cambia el parámetro de portadora, no son formas de onda medidas; «Parámetros clave» y «Notas» citan el original literalmente.",
+  "knowledge.mdt-bw-panel": "ANCHO DE BANDA Y ESPECTRO / BANDWIDTH",
+  "knowledge.mdt-bw-meta-tail": "esquema de espectro · no es un eje de frecuencia común",
+  "knowledge.mdt-bw-legend-carrier": "Portadora",
+  "knowledge.mdt-bw-legend-carrier-off": "Portadora suprimida",
+  "knowledge.mdt-bw-legend-sideband": "Banda lateral",
+  "knowledge.mdt-bw-legend-note": "Los bloques de espectro solo indican cuántas bandas laterales hay y su posición relativa; no se convierten a un mismo eje de frecuencia",
+  "knowledge.mdt-bw-foot": "Las cuatro fórmulas de ancho de banda y sus descripciones citan el original literalmente. Los esquemas de espectro se derivan de las fórmulas y descripciones: AM dibuja dos bandas laterales, SSB una, FM varios pares y FM de banda estrecha un par estrecho; salvo los valores del original «unos 6 kHz» y «unos 2,4–2,7 kHz», no se marca ningún Hz concreto.",
+  "knowledge.mdt-fm-panel": "CUATRO EFECTOS CLAVE DE FM / FM EFFECTS",
+  "knowledge.mdt-fm-meta-tail": "captura / umbral / SNR / preénfasis",
+  "knowledge.mdt-fm-note-capture": "La señal fuerte suprime la débil",
+  "knowledge.mdt-fm-note-threshold": "Umbral ≈10 dB",
+  "knowledge.mdt-fm-note-improve": "Mejora ≈3β²",
+  "knowledge.mdt-fm-note-pre": "75 µs / 50 µs",
+  "knowledge.mdt-fm-foot": "Las cuatro figuras solo muestran las direcciones y relaciones indicadas en el original: la señal fuerte suprime la débil, umbral de unos 10 dB, mejora de unos 3β² y preénfasis / desénfasis de 75 µs / 50 µs; no son curvas medidas y ninguno de los ejes lleva valores.",
+  "knowledge.mdt-demod-panel": "MÉTODOS DE DEMODULACIÓN / DEMODULATION",
+  "knowledge.mdt-demod-meta": {
+    "one": "{} método · AM / DSB·SSB / FM / PSK·QAM",
+    "other": "{} métodos · AM / DSB·SSB / FM / PSK·QAM"
+  },
+  "knowledge.mdt-demod-foot": "Los nombres, aplicaciones y principios de los cuatro métodos citan el original literalmente; los iconos solo expresan la acción de detección, no son esquemas de circuito. Los métodos y la modulación no se corresponden uno a uno: FM también puede demodularse con un PLL (véase el principio en «Discriminador») y SSB depende de un BFO estable.",
+  "knowledge.mdt-tip-tag-index": "Índice",
+  "knowledge.mdt-tip-tag-read": "Lectura",
+  "knowledge.mdt-tips-foot": "Las etiquetas ({} / {} / {} / {}) son de presentación; el texto original se cita literalmente y en el mismo orden."
 }
