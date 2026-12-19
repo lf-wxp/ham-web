@@ -1110,5 +1110,105 @@
   "knowledge.mdt-demod-foot": "Los nombres, aplicaciones y principios de los cuatro métodos citan el original literalmente; los iconos solo expresan la acción de detección, no son esquemas de circuito. Los métodos y la modulación no se corresponden uno a uno: FM también puede demodularse con un PLL (véase el principio en «Discriminador») y SSB depende de un BFO estable.",
   "knowledge.mdt-tip-tag-index": "Índice",
   "knowledge.mdt-tip-tag-read": "Lectura",
-  "knowledge.mdt-tips-foot": "Las etiquetas ({} / {} / {} / {}) son de presentación; el texto original se cita literalmente y en el mismo orden."
+  "knowledge.mdt-tips-foot": "Las etiquetas ({} / {} / {} / {}) son de presentación; el texto original se cita literalmente y en el mismo orden.",
+  "knowledge.dcm-kicker": "MODOS / COMUNICACIONES DIGITALES",
+  "knowledge.dcm-title-en": "ENLACE DIGITAL",
+  "knowledge.dcm-scope": "Solo consulta rápida de los principios de comunicación digital: conceptos básicos, esquemas de modulación digital, fórmulas clave, codificación de canal, protocolos de señal débil, enlace digital y puntos clave; sin operación de modos, parámetros de equipos ni software de decodificación.",
+  "knowledge.dcm-monitor-title": "MONITOR DE CONSTELACIONES",
+  "knowledge.dcm-monitor-note": "Cuanto más densos los puntos, más bits por símbolo, pero peor inmunidad al ruido.",
+  "knowledge.dcm-monitor-rule": "Eb/N0 · independiente del ancho de banda",
+  "knowledge.dcm-formula-count": {
+    "one": "{} fórmula",
+    "other": "{} fórmulas"
+  },
+  "knowledge.dcm-coding-count": {
+    "one": "{} código",
+    "other": "{} códigos"
+  },
+  "knowledge.dcm-weak-count": {
+    "one": "{} señal débil",
+    "other": "{} señales débiles"
+  },
+  "knowledge.dcm-chain-count": {
+    "one": "{} eslabón",
+    "other": "{} eslabones"
+  },
+  "knowledge.dcm-protocol-count": {
+    "one": "{} protocolo",
+    "other": "{} protocolos"
+  },
+  "knowledge.dcm-step-count": {
+    "one": "{} paso",
+    "other": "{} pasos"
+  },
+  "knowledge.dcm-pairs-panel": "PAREJAS DE CONCEPTOS / CONCEPT PAIRS",
+  "knowledge.dcm-pairs-meta-tail": {
+    "one": "{} grupo · citado literal",
+    "other": "{} grupos · citados literales"
+  },
+  "knowledge.dcm-role-unit": "Unidad",
+  "knowledge.dcm-role-mapping": "Mapeo",
+  "knowledge.dcm-role-error": "Error",
+  "knowledge.dcm-role-limit": "Límite superior",
+  "knowledge.dcm-pair-link-unit": "Unidad mínima → una forma de onda",
+  "knowledge.dcm-pair-link-rate": "Tasa de símbolos × log₂M → tasa de bits",
+  "knowledge.dcm-pair-link-quality": "Base de calidad ↔ densidad de símbolos",
+  "knowledge.dcm-pair-link-limit": "Fuente de error ↔ límite de tasa",
+  "knowledge.dcm-pairs-foot": "El emparejamiento y las frases de enlace son de presentación: bit ↔ símbolo, tasa de baudios ↔ tasa de bits, Eb/N0 ↔ constelación, ISI ↔ Shannon; los {} términos y descripciones citan el original literalmente y cada término aparece una vez en el orden original.",
+  "knowledge.dcm-ladder-panel": "ESCALERA DE MODULACIÓN / MODULATION LADDER",
+  "knowledge.dcm-ladder-meta-tail": "1 → 4 bits por símbolo · agrupado según el original",
+  "knowledge.dcm-ladder-efficiency": "Eficiencia espectral ↑",
+  "knowledge.dcm-ladder-noise": "Margen de ruido ↓",
+  "knowledge.dcm-ladder-note": "A igual tasa de baudios, más bits por símbolo implican mayor tasa de bits, pero también mayores requisitos de ruido y linealidad.",
+  "knowledge.dcm-tier-one-note": "Los cuatro esquemas llevan solo 1 bit / símbolo",
+  "knowledge.dcm-tier-two-note": "Cuatro fases; según el original, duplica la eficiencia espectral",
+  "knowledge.dcm-tier-three-note": "Ocho fases; según el original, más sensible al ruido de fase",
+  "knowledge.dcm-tier-four-note": "Amplitud y fase transportan información a la vez",
+  "knowledge.dcm-per-symbol": "/ símbolo",
+  "knowledge.dcm-tier-aria": {
+    "one": "{} bit por símbolo",
+    "other": "{} bits por símbolo"
+  },
+  "knowledge.dcm-ladder-foot": "La agrupación por bits por símbolo es de presentación (1 / 2 / 3 / 4 bit); el orden dentro de cada grupo sigue el original, y los nombres de esquema, los bits por símbolo y las descripciones citan el original literalmente. Las constelaciones, las formas de onda de amplitud y los croquis de dos tonos solo muestran cómo se disponen los símbolos, no son medidas reales.",
+  "knowledge.dcm-formulas-panel": "REGLA DE FÓRMULAS / FORMULA BENCH",
+  "knowledge.dcm-formulas-meta-tail": "Shannon a todo el ancho · resto 2×2",
+  "knowledge.dcm-fig-tag": "Esquema",
+  "knowledge.dcm-formulas-foot": "Las fórmulas y significados citan el original literalmente. Curvas, barras y nodos solo expresan las direcciones indicadas por las fórmulas (la capacidad sube con S/N, la tasa de bits sube con M, Eb/N0 no depende del ancho de banda, Rs ≤ 2B, la tasa de error baja con Eb/N0); ninguno de los ejes lleva valores.",
+  "knowledge.dcm-coding-panel": "CODIFICACIÓN DE CANAL / CHANNEL CODING",
+  "knowledge.dcm-coding-meta": {
+    "one": "{} elemento · {} detección · {} corrección · {} anti-ráfaga",
+    "other": "{} elementos · {} detección · {} corrección · {} anti-ráfaga"
+  },
+  "knowledge.dcm-family-detect": "Detección",
+  "knowledge.dcm-family-correct": "Corrección",
+  "knowledge.dcm-family-burst": "Anti-ráfaga",
+  "knowledge.dcm-family-detect-note": "Solo indica si la trama tiene errores; no los corrige",
+  "knowledge.dcm-family-correct-note": "Corrige con bits redundantes: de 1 bit a acercarse al límite de Shannon",
+  "knowledge.dcm-family-burst-note": "Reparte las ráfagas de errores como errores aleatorios",
+  "knowledge.dcm-coding-foot": "La agrupación por familias es de presentación y divide el original en orden; los nombres de código, principios y usos / características citan el original literalmente. El bloque de codificación de la izquierda solo expresa la relación «datos + comprobación / corrección / reordenación» y no representa longitudes de código reales.",
+  "knowledge.dcm-weak-panel": "SEÑAL DÉBIL / WEAK SIGNAL",
+  "knowledge.dcm-weak-meta": {
+    "one": "{} protocolo · trama corta {} · integración larga {}",
+    "other": "{} protocolos · trama corta {} · integración larga {}"
+  },
+  "knowledge.dcm-weak-group-short": "Trama corta",
+  "knowledge.dcm-weak-group-long": "Integración larga",
+  "knowledge.dcm-weak-short-note": "Tramas cortas y ritmo rápido; véase cada entrada para el equilibrio de sensibilidad",
+  "knowledge.dcm-weak-long-note": "Mayor integración y promediado para señales muy débiles y trayectos especiales",
+  "knowledge.dcm-weak-foot": "La agrupación en trama corta / integración larga y los nombres de grupo son de presentación, basados en los periodos de la columna de modulación y periodo del original; los nombres de protocolo, la modulación y el periodo, y los mecanismos citan el original literalmente. Los periodos solo se copian del original y no se convierten en cifras de sensibilidad.",
+  "knowledge.dcm-chain-panel": "ENLACE DE COMUNICACIÓN DIGITAL",
+  "knowledge.dcm-chain-meta-tail": "TX {} → canal radio → RX {}",
+  "knowledge.dcm-chain-tx": "Emisión",
+  "knowledge.dcm-chain-rx": "Recepción",
+  "knowledge.dcm-channel": "Canal radio / CHANNEL",
+  "knowledge.dcm-chain-foot": "La agrupación TX / RX y la posición del canal radio son de presentación: los primeros cuatro pasos del original van del codificador de fuente a la antena y los dos últimos de la recepción y sincronización a la decodificación; los seis nombres de paso y sus descripciones citan el original literalmente y en el mismo orden.",
+  "knowledge.dcm-tip-tag-limit": "Límite",
+  "knowledge.dcm-tip-tag-comparison": "Base de comparación",
+  "knowledge.dcm-tip-tag-redundancy": "Redundancia",
+  "knowledge.dcm-tip-tag-sync": "Sincronía",
+  "knowledge.dcm-tips-foot": {
+    "one": "Las etiquetas ({} / {} / {} / {} / {}) son de presentación; la {} nota cita el original literalmente y en el mismo orden.",
+    "other": "Las etiquetas ({} / {} / {} / {} / {}) son de presentación; las {} notas citan el original literalmente y en el mismo orden."
+  },
+  "knowledge.dcm-scheme-fsk-label": "desplazamiento de frecuencia"
 }

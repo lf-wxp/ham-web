@@ -7,9 +7,9 @@ use ham_web_core::modulation_theory::MOD_CONCEPTS;
 use leptos::prelude::*;
 
 use super::CONCEPT_ROLES;
-use super::term_name::TermName;
 use crate::data::kt_tracked;
 use crate::i18n::t;
+use crate::kit_modern::ModernTermName;
 
 #[component]
 pub(super) fn ChainNode(index: usize) -> impl IntoView {
@@ -20,7 +20,7 @@ pub(super) fn ChainNode(index: usize) -> impl IntoView {
     <article class="md-mdt-node" data-tone=role.tone data-key=role.key>
       <span class="md-mdt-node-role">{move || t(role.role_key)}</span>
       <h3 class="md-mdt-node-term">
-        <TermName term=term />
+        <ModernTermName term=term />
       </h3>
       <p class="md-mdt-node-text">{move || kt_tracked(text)}</p>
     </article>

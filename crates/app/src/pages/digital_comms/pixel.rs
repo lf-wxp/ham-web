@@ -1,4 +1,7 @@
-//! 数字通信原理速查页。
+//! 数字通信原理（像素风）：保留旧版概念 / 四张对照表 / 链路 / 要点七块卡片。
+//!
+//! 现代风按设计板 `pg_digital_comms` 落成 S9「数字链路台」（`modern/`），两套视图共用
+//! `ham_web_core::digital_comms` 的静态常量。
 
 use ham_web_core::digital_comms::{
   CHANNEL_CODING, DIGITAL_CONCEPTS, DIGITAL_FORMULAS, DIGITAL_SCHEMES, DIGITAL_STEPS, DIGITAL_TIPS,
@@ -10,11 +13,9 @@ use crate::components::common::{
   BulletSection, ConceptsSection, KnowledgePage, StepsSection, TableSection,
 };
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn DigitalCommsPage() -> impl IntoView {
-  set_title("knowledge.digital-communications");
+pub(super) fn PixelDigitalCommsPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.digital-communications") subtitle=move || t("knowledge.how-bits-travel-reliably")>
       <ConceptsSection title="核心概念" items=DIGITAL_CONCEPTS />

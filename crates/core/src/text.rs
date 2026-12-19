@@ -139,6 +139,50 @@ pub fn upper_chars(s: &str) -> Vec<char> {
     .collect()
 }
 
+/// 按首个汉字拆分源名（缩写 / 中文标签），保留缩写内部的空格。
+#[must_use]
+pub fn split_source_code(source: &str) -> (&str, &str) {
+  let (code, label) = source.split_at(source.find(is_han).unwrap_or(source.len()));
+  (code.trim(), label.trim())
+}
+
+/// 提取译名开头的完整缩写；翻译调整了语序或改用不同分隔符时整段保留，
+/// 不额外补缩写。
+///
+/// 源名本身只有缩写（如 `BPSK`、`MSK / GFSK`）时整段仍是缩写：译文与缩写
+/// 相同返回空标签，缩写后直接跟标点或说明时只拆出后缀，其余情况整段保留，
+/// 避免把同一个缩写渲染两遍。
+#[must_use]
+pub fn scheme_parts<'s, 'l>(source: &'s str, localized: &'l str) -> (&'s str, &'l str) {
+  let (code, source_label) = split_source_code(source);
+  let localized = localized.trim();
+  match localized
+    .strip_prefix(code)
+    .and_then(|s| s.strip_prefix(' '))
+  {
+    Some(label) => (code, label.trim()),
+    None if source_label.is_empty() => {
+      if localized == code {
+        (code, "")
+      } else if let Some(rest) = localized.strip_prefix(code) {
+        (code, rest.trim_start())
+      } else {
+        ("", localized)
+      }
+    }
+    None => ("", localized),
+  }
+}
+
+/// 中文词头后的拉丁名或符号单列；中文组合词和纯译文保持整段。
+#[must_use]
+pub fn split_term(localized: &str) -> (&str, Option<&str>) {
+  match localized.split_once(' ') {
+    Some((head, tail)) if has_cjk(head) && !tail.is_empty() && !has_cjk(tail) => (head, Some(tail)),
+    _ => (localized, None),
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -219,5 +263,73 @@ mod tests {
     assert_eq!(format_ms(-5), "00:00");
     assert_eq!(format_ms(61_000), "01:01");
     assert_eq!(format_ms(3_661_000), "01:01:01");
+  }
+
+  #[test]
+  fn source_code_splits_at_the_first_han_character() {
+    assert_eq!(split_source_code("AM 调幅"), ("AM", "调幅"));
+    assert_eq!(
+      split_source_code("DSB / SSB 单边带"),
+      ("DSB / SSB", "单边带")
+    );
+    assert_eq!(split_source_code(" AM 㐀"), ("AM", "㐀"));
+    assert_eq!(split_source_code(" FM "), ("FM", ""));
+    assert_eq!(split_source_code("调幅"), ("", "调幅"));
+  }
+
+  #[test]
+  fn scheme_parts_strip_only_a_complete_prefix() {
+    assert_eq!(
+      scheme_parts("AM 调幅", "AM (amplitude modulation)"),
+      ("AM", "(amplitude modulation)")
+    );
+    assert_eq!(
+      scheme_parts("DSB / SSB 单边带", "DSB / SSB de banda lateral única"),
+      ("DSB / SSB", "de banda lateral única")
+    );
+    assert_eq!(scheme_parts("AM 调幅", "AMX mode"), ("", "AMX mode"));
+    assert_eq!(
+      scheme_parts("AM 调幅", " Modulación AM "),
+      ("", "Modulación AM")
+    );
+    // 源名本身只有缩写：整段保留为缩写，译文与缩写相同则标签为空。
+    assert_eq!(scheme_parts("BPSK", "BPSK"), ("BPSK", ""));
+    assert_eq!(scheme_parts("MSK / GFSK", "MSK / GFSK"), ("MSK / GFSK", ""));
+    // 缩写后直接跟标点或语序不同：不能把缩写渲染两遍。
+    assert_eq!(
+      scheme_parts("BPSK", "BPSK（二进制相移键控）"),
+      ("BPSK", "（二进制相移键控）")
+    );
+    assert_eq!(
+      scheme_parts("MSK / GFSK", "MSK / GFSK（最小频移键控）"),
+      ("MSK / GFSK", "（最小频移键控）")
+    );
+    assert_eq!(
+      scheme_parts("BPSK", "二进制相移键控 BPSK"),
+      ("", "二进制相移键控 BPSK")
+    );
+    assert_eq!(
+      scheme_parts("ASK 幅移键控", "ASK (amplitude-shift keying)"),
+      ("ASK", "(amplitude-shift keying)")
+    );
+  }
+
+  #[test]
+  fn bilingual_terms_keep_only_non_cjk_suffixes_separate() {
+    assert_eq!(split_term("载波 Carrier"), ("载波", Some("Carrier")));
+    assert_eq!(split_term("调制指数 m / β"), ("调制指数", Some("m / β")));
+    assert_eq!(
+      split_term("捕获效应 Capture"),
+      ("捕获效应", Some("Capture"))
+    );
+    for term in [
+      "预加重 / 去加重",
+      "载波 （Carrier）",
+      "载波 ",
+      "Carrier",
+      "Capture effect",
+    ] {
+      assert_eq!(split_term(term), (term, None));
+    }
   }
 }

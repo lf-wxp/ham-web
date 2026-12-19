@@ -6,10 +6,10 @@
 use ham_web_core::modulation_theory::MOD_CONCEPTS;
 use leptos::prelude::*;
 
-use super::term_name::TermName;
 use super::{CONCEPT_DEPTH, CONCEPT_ROLES};
 use crate::data::kt_tracked;
 use crate::i18n::t;
+use crate::kit_modern::ModernTermName;
 
 #[component]
 pub(super) fn DepthCard() -> impl IntoView {
@@ -23,7 +23,7 @@ pub(super) fn DepthCard() -> impl IntoView {
           {move || t(role.role_key)}
         </span>
         <h3 class="md-mdt-node-term">
-          <TermName term=term />
+          <ModernTermName term=term />
         </h3>
       </div>
       <p class="md-mdt-node-text">{move || kt_tracked(text)}</p>

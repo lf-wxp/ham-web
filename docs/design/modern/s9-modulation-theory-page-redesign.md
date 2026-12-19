@@ -602,11 +602,11 @@ python3 -m http.server 8765
   `ui::Badge`（`STATIC · 编译期` 中性 / `SIG · READ` 蓝）、`ModernIcon`（`MIcon::ArrowRight` 作链上箭头）、`TextValue`、
   `i18n::{pair, t, tf, tp}`、`kt_tracked`（`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`。
   **新增页内通用小组件**：`WaveGlyph`（AM / FM / PM 波形示意，页头监看三条参数与方式行波形共用）、`SpectrumGlyph`
-  （载波 / 抑制载波 / 边带 / 占宽括号，方式行 DSB·SSB 迷你频谱与带宽行整幅频谱共用）、`TermName`（双语术语拆成词头 +
-  等宽小字后缀，调制链、尺度卡与 FM 效应卡共用）、`PanelFoot`（六块面板脚注共用）；其余 `MdtHead`、`CarrierMonitor`、
+  （载波 / 抑制载波 / 边带 / 占宽括号，方式行 DSB·SSB 迷你频谱与带宽行整幅频谱共用）、
+  `PanelFoot`（六块面板脚注共用）；其余 `MdtHead`、`CarrierMonitor`、
   `ChainPanel`、`ChainNode`、`DepthCard`、`SchemesPanel`、`SchemeRow`、`SchemeGlyph`、`BandwidthPanel`、`BwRow`、
   `FmPanel`、`FmCard`、`FmGlyph`、`DemodPanel`、`DemodRow`、`DemodIcon`、`TipsPanel` 为本页专属结构，按一文件一组件拆分；
-  不新增跨页通用组件。
+  调制链、尺度卡与 FM 效应卡的双语术语现与数字通信共用 `kit_modern::ModernTermName`。
 - **样式与交互**：新增 `crates/app/style/modern/kit/49-modulation-theory.css`（`md-mdt-*` 107 个类，追加到 `kit.css`
   末尾并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与共享读数 / 范围 / 左右栏列表、
   `12-instrument.css` 的面板标题 / 口径 / 脚注与 `<480` 口径可见列表、`interaction.css` 的 `read` 签名章节编号排除列表

@@ -9,9 +9,9 @@ use leptos::prelude::*;
 
 use super::FM_FIGURES;
 use super::fm_glyph::FmGlyph;
-use super::term_name::TermName;
 use crate::data::kt_tracked;
 use crate::i18n::t;
+use crate::kit_modern::ModernTermName;
 
 #[component]
 pub(super) fn FmCard(index: usize) -> impl IntoView {
@@ -25,7 +25,7 @@ pub(super) fn FmCard(index: usize) -> impl IntoView {
           {format_ordinal(index)}
         </span>
         <h3 class="md-mdt-fm-name">
-          <TermName term=term />
+          <ModernTermName term=term />
         </h3>
       </header>
       <div class="md-mdt-fm-figure">

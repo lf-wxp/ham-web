@@ -1,6 +1,12 @@
 //! 数字通信原理：比特如何经调制、编码与同步在无线信道中传输——
 //! 香农极限、Eb/N0、星座图与信道编码，是理解 FT8 / WSPR / 分组 / 数字语音的基础。
 
+use crate::text::split_source_code;
+
+pub mod glyph;
+
+use glyph::Constellation;
+
 /// 核心概念。
 pub const DIGITAL_CONCEPTS: &[(&str, &str)] = &[
   ("比特 Bit", "信息的最小单位，取值 0 或 1。"),
@@ -197,6 +203,258 @@ pub const WEAK_SIGNAL_PROTOCOLS: &[(&str, &str, &str)] = &[
   ),
 ];
 
+/// 概念对读：4 组 `(左, 右)` 概念下标（与 [`DIGITAL_CONCEPTS`] 顺序对应）。
+pub const CONCEPT_PAIRS: [(usize, usize); 4] = [(0, 1), (2, 3), (4, 5), (6, 7)];
+
+/// 数字调制方式枚举，顺序与 [`DIGITAL_SCHEMES`] 一致。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scheme {
+  Ask,
+  Bpsk,
+  Qpsk,
+  Psk8,
+  Fsk,
+  Msk,
+  Qam16,
+}
+
+impl Scheme {
+  /// 按 [`DIGITAL_SCHEMES`] 顺序列出全部方式。
+  pub const ALL: [Self; DIGITAL_SCHEMES.len()] = [
+    Self::Ask,
+    Self::Bpsk,
+    Self::Qpsk,
+    Self::Psk8,
+    Self::Fsk,
+    Self::Msk,
+    Self::Qam16,
+  ];
+
+  /// 与设计板行图 `glyph` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Ask => "ask",
+      Self::Bpsk => "bpsk",
+      Self::Qpsk => "qpsk",
+      Self::Psk8 => "8psk",
+      Self::Fsk => "fsk",
+      Self::Msk => "msk",
+      Self::Qam16 => "16qam",
+    }
+  }
+
+  /// 源名中的方式缩写不随界面语言变化。
+  #[must_use]
+  pub fn code(self) -> &'static str {
+    split_source_code(DIGITAL_SCHEMES[self as usize].0).0
+  }
+
+  /// 每符号比特取自原文第二列，不另抄一份数字。
+  #[must_use]
+  pub fn bits(self) -> &'static str {
+    DIGITAL_SCHEMES[self as usize].1
+  }
+
+  /// 星座方式返回星座种类；ASK / FSK / MSK 画幅度或波形示意。
+  #[must_use]
+  pub const fn constellation(self) -> Option<Constellation> {
+    match self {
+      Self::Bpsk => Some(Constellation::Bpsk),
+      Self::Qpsk => Some(Constellation::Qpsk),
+      Self::Psk8 => Some(Constellation::Psk8),
+      Self::Qam16 => Some(Constellation::Qam16),
+      Self::Ask | Self::Fsk | Self::Msk => None,
+    }
+  }
+}
+
+/// 按「每符号比特」分组的一档。
+pub struct SchemeTier {
+  pub bits: usize,
+  pub schemes: &'static [Scheme],
+}
+
+/// 四档调制阶梯：1 bit 四种，2 / 3 / 4 bit 各一种；组内按原文顺序。
+pub const SCHEME_TIERS: [SchemeTier; 4] = [
+  SchemeTier {
+    bits: 1,
+    schemes: &[Scheme::Ask, Scheme::Bpsk, Scheme::Fsk, Scheme::Msk],
+  },
+  SchemeTier {
+    bits: 2,
+    schemes: &[Scheme::Qpsk],
+  },
+  SchemeTier {
+    bits: 3,
+    schemes: &[Scheme::Psk8],
+  },
+  SchemeTier {
+    bits: 4,
+    schemes: &[Scheme::Qam16],
+  },
+];
+
+/// 方式在阶梯显示顺序中的零基位置（01–07 按显示顺序重排）。
+#[must_use]
+pub fn scheme_ordinal(scheme: Scheme) -> usize {
+  SCHEME_TIERS
+    .iter()
+    .flat_map(|tier| tier.schemes.iter())
+    .position(|&candidate| candidate == scheme)
+    .expect("SCHEME_TIERS 必须覆盖 DIGITAL_SCHEMES 的每一条")
+}
+
+/// 关键公式的图形种类，与 [`DIGITAL_FORMULAS`] 一一对应。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FormulaKind {
+  Shannon,
+  Bitrate,
+  Ebn0,
+  Nyquist,
+  Ber,
+}
+
+impl FormulaKind {
+  /// 与设计板 `data-kind` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Shannon => "shannon",
+      Self::Bitrate => "bitrate",
+      Self::Ebn0 => "ebn0",
+      Self::Nyquist => "nyquist",
+      Self::Ber => "ber",
+    }
+  }
+}
+
+/// 与 [`DIGITAL_FORMULAS`] 同序的公式图形种类。
+pub const FORMULA_KINDS: [FormulaKind; DIGITAL_FORMULAS.len()] = [
+  FormulaKind::Shannon,
+  FormulaKind::Bitrate,
+  FormulaKind::Ebn0,
+  FormulaKind::Nyquist,
+  FormulaKind::Ber,
+];
+
+/// 信道编码三族：按原文顺序连续切分。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CodingFamily {
+  Detect,
+  Correct,
+  Burst,
+}
+
+impl CodingFamily {
+  /// 显示顺序：检错 → 纠错 → 抗突发。
+  pub const ALL: [Self; 3] = [Self::Detect, Self::Correct, Self::Burst];
+
+  /// 与设计板 `data-family` / 编码块 `data-kind` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Detect => "detect",
+      Self::Correct => "correct",
+      Self::Burst => "burst",
+    }
+  }
+
+  /// 该族在 [`CHANNEL_CODING`] 中原序连续切分的行下标。
+  #[must_use]
+  pub const fn rows(self) -> &'static [usize] {
+    match self {
+      Self::Detect => &[0, 1],
+      Self::Correct => &[2, 3, 4, 5],
+      Self::Burst => &[6],
+    }
+  }
+
+  /// 源行下标所属的族；越界返回 `None`。
+  #[must_use]
+  pub fn of_index(index: usize) -> Option<Self> {
+    Self::ALL
+      .into_iter()
+      .find(|family| family.rows().contains(&index))
+  }
+}
+
+/// 弱信号协议两组：按原文「调制与周期」列的周期分为短帧与长积分。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeakGroup {
+  Short,
+  Long,
+}
+
+impl WeakGroup {
+  /// 显示顺序：短帧 → 长积分。
+  pub const ALL: [Self; 2] = [Self::Short, Self::Long];
+
+  /// 与设计板 `data-group` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Short => "short",
+      Self::Long => "long",
+    }
+  }
+
+  /// 该组在 [`WEAK_SIGNAL_PROTOCOLS`] 中原序连续切分的行下标。
+  #[must_use]
+  pub const fn rows(self) -> &'static [usize] {
+    match self {
+      Self::Short => &[0, 1, 2],
+      Self::Long => &[3, 4],
+    }
+  }
+
+  /// 源行下标所属的组；越界返回 `None`。
+  #[must_use]
+  pub fn of_index(index: usize) -> Option<Self> {
+    Self::ALL
+      .into_iter()
+      .find(|group| group.rows().contains(&index))
+  }
+}
+
+/// 数字链路两侧：报告原文前四步为发端、后两步为收端。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChainSide {
+  Tx,
+  Rx,
+}
+
+impl ChainSide {
+  /// 显示顺序：发端 → 收端。
+  pub const ALL: [Self; 2] = [Self::Tx, Self::Rx];
+
+  /// 与设计板 `data-side` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Tx => "tx",
+      Self::Rx => "rx",
+    }
+  }
+
+  /// 该侧在 [`DIGITAL_STEPS`] 中原序连续切分的行下标。
+  #[must_use]
+  pub const fn rows(self) -> &'static [usize] {
+    match self {
+      Self::Tx => &[0, 1, 2, 3],
+      Self::Rx => &[4, 5],
+    }
+  }
+
+  /// 源行下标所属的一侧；越界返回 `None`。
+  #[must_use]
+  pub fn of_index(index: usize) -> Option<Self> {
+    Self::ALL
+      .into_iter()
+      .find(|side| side.rows().contains(&index))
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -216,5 +474,178 @@ mod tests {
         .any(|(_, f, _)| f.contains("log₂(1 + S/N)"))
     );
     assert!(DIGITAL_FORMULAS.iter().any(|(_, f, _)| f.contains("Eb/N0")));
+  }
+
+  #[test]
+  fn concept_pairs_follow_the_source_order_without_repeating() {
+    let mut seen: Vec<usize> = CONCEPT_PAIRS
+      .iter()
+      .flat_map(|&(left, right)| [left, right])
+      .collect();
+    assert_eq!(CONCEPT_PAIRS.len(), 4);
+    assert_eq!(seen, (0..DIGITAL_CONCEPTS.len()).collect::<Vec<_>>());
+    seen.sort_unstable();
+    seen.dedup();
+    assert_eq!(seen.len(), DIGITAL_CONCEPTS.len());
+    assert_eq!(DIGITAL_CONCEPTS[0].0, "比特 Bit");
+    assert_eq!(DIGITAL_CONCEPTS[1].0, "符号 Symbol");
+    assert_eq!(DIGITAL_CONCEPTS[6].0, "码间干扰 ISI");
+    assert_eq!(DIGITAL_CONCEPTS[7].0, "香农极限 Shannon");
+  }
+
+  #[test]
+  fn scheme_tiers_cover_every_row_and_keep_each_bits_value() {
+    assert_eq!(Scheme::ALL.len(), DIGITAL_SCHEMES.len());
+    assert_eq!(SCHEME_TIERS.len(), 4);
+    assert_eq!(
+      SCHEME_TIERS.each_ref().map(|tier| tier.schemes.len()),
+      [4, 1, 1, 1]
+    );
+    let mut order: Vec<Scheme> = Vec::new();
+    for tier in &SCHEME_TIERS {
+      for &scheme in tier.schemes {
+        assert_eq!(scheme.bits(), tier.bits.to_string());
+        order.push(scheme);
+      }
+    }
+    assert_eq!(
+      order,
+      [
+        Scheme::Ask,
+        Scheme::Bpsk,
+        Scheme::Fsk,
+        Scheme::Msk,
+        Scheme::Qpsk,
+        Scheme::Psk8,
+        Scheme::Qam16,
+      ]
+    );
+    assert_eq!(
+      Scheme::ALL,
+      [
+        Scheme::Ask,
+        Scheme::Bpsk,
+        Scheme::Qpsk,
+        Scheme::Psk8,
+        Scheme::Fsk,
+        Scheme::Msk,
+        Scheme::Qam16,
+      ]
+    );
+    assert_eq!(
+      Scheme::ALL.map(|scheme| scheme.bits()),
+      ["1", "1", "2", "3", "1", "1", "4"]
+    );
+    assert_eq!(
+      Scheme::ALL.map(Scheme::code),
+      ["ASK", "BPSK", "QPSK", "8PSK", "FSK", "MSK / GFSK", "16QAM"]
+    );
+    assert_eq!(
+      Scheme::ALL.map(Scheme::as_str),
+      ["ask", "bpsk", "qpsk", "8psk", "fsk", "msk", "16qam"]
+    );
+    assert_eq!(
+      Scheme::ALL.map(Scheme::constellation),
+      [
+        None,
+        Some(Constellation::Bpsk),
+        Some(Constellation::Qpsk),
+        Some(Constellation::Psk8),
+        None,
+        None,
+        Some(Constellation::Qam16),
+      ]
+    );
+    assert_eq!(scheme_ordinal(Scheme::Ask), 0);
+    assert_eq!(scheme_ordinal(Scheme::Msk), 3);
+    assert_eq!(scheme_ordinal(Scheme::Qpsk), 4);
+    assert_eq!(scheme_ordinal(Scheme::Psk8), 5);
+    assert_eq!(scheme_ordinal(Scheme::Qam16), 6);
+  }
+
+  #[test]
+  fn formula_kinds_stay_aligned_with_the_source_rows() {
+    assert_eq!(FORMULA_KINDS.len(), DIGITAL_FORMULAS.len());
+    let expect = [
+      ("shannon", "log₂(1 + S/N)"),
+      ("bitrate", "Rb = Rs"),
+      ("ebn0", "Eb/N0 ="),
+      ("nyquist", "Rs ≤ 2B"),
+      ("ber", "Pe = Q"),
+    ];
+    for ((kind, (_, formula, _)), (id, marker)) in
+      FORMULA_KINDS.into_iter().zip(DIGITAL_FORMULAS).zip(expect)
+    {
+      assert_eq!(kind.as_str(), id);
+      assert!(formula.contains(marker), "{formula} 应含 {marker}");
+    }
+  }
+
+  #[test]
+  fn coding_families_split_the_source_rows_in_order() {
+    assert_eq!(CodingFamily::ALL.len(), 3);
+    assert_eq!(
+      CodingFamily::ALL.map(CodingFamily::rows),
+      [&[0, 1][..], &[2, 3, 4, 5][..], &[6][..]]
+    );
+    assert_eq!(CodingFamily::Detect.as_str(), "detect");
+    assert_eq!(CodingFamily::Correct.as_str(), "correct");
+    assert_eq!(CodingFamily::Burst.as_str(), "burst");
+    assert!(CHANNEL_CODING[0].0.contains("奇偶"));
+    assert_eq!(CHANNEL_CODING[1].0, "CRC");
+    assert_eq!(CHANNEL_CODING[2].0, "汉明码");
+    assert!(CHANNEL_CODING[5].0.contains("LDPC"));
+    assert!(CHANNEL_CODING[6].0.contains("交织"));
+    for (index, _) in CHANNEL_CODING.iter().enumerate() {
+      assert!(CodingFamily::of_index(index).is_some());
+      let family = CodingFamily::of_index(index).expect("族");
+      assert!(family.rows().contains(&index));
+    }
+    assert!(CodingFamily::of_index(CHANNEL_CODING.len()).is_none());
+  }
+
+  #[test]
+  fn weak_groups_split_the_source_rows_by_period() {
+    assert_eq!(WeakGroup::ALL.len(), 2);
+    assert_eq!(
+      WeakGroup::ALL.map(WeakGroup::rows),
+      [&[0, 1, 2][..], &[3, 4][..]]
+    );
+    assert_eq!(WeakGroup::Short.as_str(), "short");
+    assert_eq!(WeakGroup::Long.as_str(), "long");
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS.len(), 5);
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS[0].0, "FT8");
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS[1].0, "FT4");
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS[2].0, "JS8");
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS[3].0, "Q65");
+    assert_eq!(WEAK_SIGNAL_PROTOCOLS[4].0, "WSPR");
+    assert!(WEAK_SIGNAL_PROTOCOLS[0].1.contains("15 秒"));
+    assert!(WEAK_SIGNAL_PROTOCOLS[1].1.contains("7.5 秒"));
+    assert!(WEAK_SIGNAL_PROTOCOLS[3].1.contains("30–300 秒"));
+    assert!(WEAK_SIGNAL_PROTOCOLS[4].1.contains("2 分钟"));
+    for (index, _) in WEAK_SIGNAL_PROTOCOLS.iter().enumerate() {
+      assert!(WeakGroup::of_index(index).is_some());
+    }
+    assert!(WeakGroup::of_index(WEAK_SIGNAL_PROTOCOLS.len()).is_none());
+  }
+
+  #[test]
+  fn chain_sides_split_the_six_steps_in_original_order() {
+    assert_eq!(ChainSide::ALL.len(), 2);
+    assert_eq!(
+      ChainSide::ALL.map(ChainSide::rows),
+      [&[0, 1, 2, 3][..], &[4, 5][..]]
+    );
+    assert_eq!(ChainSide::Tx.as_str(), "tx");
+    assert_eq!(ChainSide::Rx.as_str(), "rx");
+    assert_eq!(DIGITAL_STEPS.len(), 6);
+    assert_eq!(DIGITAL_STEPS[0].0, "信源编码");
+    assert_eq!(DIGITAL_STEPS[3].0, "上变频与发射");
+    assert_eq!(DIGITAL_STEPS[4].0, "接收与同步");
+    assert_eq!(DIGITAL_STEPS[5].0, "解调与译码");
+    for (index, _) in DIGITAL_STEPS.iter().enumerate() {
+      assert!(ChainSide::of_index(index).is_some());
+    }
+    assert!(ChainSide::of_index(DIGITAL_STEPS.len()).is_none());
   }
 }

@@ -1110,5 +1110,105 @@
   "knowledge.mdt-demod-foot": "The names, applications and principles of the four methods quote the source verbatim; the icons only convey the detection action, not circuit diagrams. Methods and modulation are not one-to-one: FM can also be demodulated with a PLL (see the principle under Discriminator), and SSB relies on a stable BFO.",
   "knowledge.mdt-tip-tag-index": "Index",
   "knowledge.mdt-tip-tag-read": "Reading",
-  "knowledge.mdt-tips-foot": "The tags ({} / {} / {} / {}) are presentational; the source text is quoted verbatim in the same order."
+  "knowledge.mdt-tips-foot": "The tags ({} / {} / {} / {}) are presentational; the source text is quoted verbatim in the same order.",
+  "knowledge.dcm-kicker": "MODES / DIGITAL COMMUNICATIONS",
+  "knowledge.dcm-title-en": "DIGITAL LINK",
+  "knowledge.dcm-scope": "Quick reference for digital communication principles only: core concepts, digital modulation schemes, key formulas, channel coding, weak-signal protocols, the digital link and key points; no specific mode operations, equipment parameters or decoding software.",
+  "knowledge.dcm-monitor-title": "CONSTELLATION MONITOR",
+  "knowledge.dcm-monitor-note": "The denser the points, the more bits per symbol — and the worse the noise immunity.",
+  "knowledge.dcm-monitor-rule": "Eb/N0 · independent of bandwidth",
+  "knowledge.dcm-formula-count": {
+    "one": "{} formula",
+    "other": "{} formulas"
+  },
+  "knowledge.dcm-coding-count": {
+    "one": "{} code",
+    "other": "{} codes"
+  },
+  "knowledge.dcm-weak-count": {
+    "one": "{} weak signal",
+    "other": "{} weak signals"
+  },
+  "knowledge.dcm-chain-count": {
+    "one": "{} link",
+    "other": "{} links"
+  },
+  "knowledge.dcm-protocol-count": {
+    "one": "{} protocol",
+    "other": "{} protocols"
+  },
+  "knowledge.dcm-step-count": {
+    "one": "{} step",
+    "other": "{} steps"
+  },
+  "knowledge.dcm-pairs-panel": "CONCEPT PAIRS",
+  "knowledge.dcm-pairs-meta-tail": {
+    "one": "{} group · quoted verbatim",
+    "other": "{} groups · quoted verbatim"
+  },
+  "knowledge.dcm-role-unit": "Unit",
+  "knowledge.dcm-role-mapping": "Mapping",
+  "knowledge.dcm-role-error": "Error",
+  "knowledge.dcm-role-limit": "Upper bound",
+  "knowledge.dcm-pair-link-unit": "Smallest unit → one waveform",
+  "knowledge.dcm-pair-link-rate": "Symbol rate × log₂M → bit rate",
+  "knowledge.dcm-pair-link-quality": "Quality basis ↔ symbol density",
+  "knowledge.dcm-pair-link-limit": "Error source ↔ rate limit",
+  "knowledge.dcm-pairs-foot": "The pairing and link phrases are presentational: bit ↔ symbol, baud rate ↔ bit rate, Eb/N0 ↔ constellation, ISI ↔ Shannon; the {} terms and descriptions quote the source verbatim, and each term appears once in source order.",
+  "knowledge.dcm-ladder-panel": "MODULATION LADDER",
+  "knowledge.dcm-ladder-meta-tail": "1 → 4 bits per symbol · grouped from the source",
+  "knowledge.dcm-ladder-efficiency": "Spectral efficiency ↑",
+  "knowledge.dcm-ladder-noise": "Noise margin ↓",
+  "knowledge.dcm-ladder-note": "At the same baud rate, more bits per symbol means a higher bit rate — and stricter noise and linearity requirements.",
+  "knowledge.dcm-tier-one-note": "All four schemes carry only 1 bit / symbol",
+  "knowledge.dcm-tier-two-note": "Four phases; source: spectral efficiency doubles",
+  "knowledge.dcm-tier-three-note": "Eight phases; source: more sensitive to phase noise",
+  "knowledge.dcm-tier-four-note": "Amplitude and phase both carry information",
+  "knowledge.dcm-per-symbol": "/ symbol",
+  "knowledge.dcm-tier-aria": {
+    "one": "{} bit per symbol",
+    "other": "{} bits per symbol"
+  },
+  "knowledge.dcm-ladder-foot": "Grouping by bits per symbol is presentational (1 / 2 / 3 / 4 bit); order within each group follows the source, and scheme names, bits per symbol and descriptions quote the source verbatim. Constellations, amplitude waveforms and two-tone sketches only show how symbols are laid out, not measured waveforms.",
+  "knowledge.dcm-formulas-panel": "FORMULA BENCH",
+  "knowledge.dcm-formulas-meta-tail": "Shannon full width · rest 2×2",
+  "knowledge.dcm-fig-tag": "Sketch",
+  "knowledge.dcm-formulas-foot": "The formulas and meanings quote the source verbatim. Curves, bars and nodes only express the directions stated by the formulas (capacity rises with S/N, bit rate rises with M, Eb/N0 is independent of bandwidth, Rs ≤ 2B, bit error rate falls with Eb/N0); neither axis carries values.",
+  "knowledge.dcm-coding-panel": "CHANNEL CODING",
+  "knowledge.dcm-coding-meta": {
+    "one": "{} item · {} detect · {} correct · {} burst",
+    "other": "{} items · {} detect · {} correct · {} burst"
+  },
+  "knowledge.dcm-family-detect": "Detect",
+  "knowledge.dcm-family-correct": "Correct",
+  "knowledge.dcm-family-burst": "Anti-burst",
+  "knowledge.dcm-family-detect-note": "Only judges whether a frame is in error; does not correct",
+  "knowledge.dcm-family-correct-note": "Corrects with redundant bits: from 1-bit errors to approaching the Shannon limit",
+  "knowledge.dcm-family-burst-note": "Spreads bursts of errors into random errors",
+  "knowledge.dcm-coding-foot": "The family grouping is presentational and splits the source in order; code names, principles and uses / features quote the source verbatim. The coding block on the left only expresses the relation “data + check / correction / reordering” and does not represent real codeword length.",
+  "knowledge.dcm-weak-panel": "WEAK SIGNAL",
+  "knowledge.dcm-weak-meta": {
+    "one": "{} protocol · short frame {} · long integration {}",
+    "other": "{} protocols · short frame {} · long integration {}"
+  },
+  "knowledge.dcm-weak-group-short": "Short frame",
+  "knowledge.dcm-weak-group-long": "Long integration",
+  "knowledge.dcm-weak-short-note": "Short frames, fast pace; see each entry for sensitivity trade-offs",
+  "knowledge.dcm-weak-long-note": "Longer integration and averaging for very weak signals and special paths",
+  "knowledge.dcm-weak-foot": "The short-frame / long-integration grouping and group names are presentational, based on the periods in the source's modulation and period column; protocol names, modulation and period, and mechanisms quote the source verbatim. Periods are copied from the source only and are not converted into sensitivity figures.",
+  "knowledge.dcm-chain-panel": "DIGITAL COMMUNICATION LINK",
+  "knowledge.dcm-chain-meta-tail": "TX {} → radio channel → RX {}",
+  "knowledge.dcm-chain-tx": "Transmit",
+  "knowledge.dcm-chain-rx": "Receive",
+  "knowledge.dcm-channel": "Radio channel / CHANNEL",
+  "knowledge.dcm-chain-foot": "The TX / RX grouping and the position of the radio channel are presentational: the first four steps in the source go from source coding to the antenna, and the last two go from reception and synchronisation to decoding; the six step names and descriptions quote the source verbatim in the same order.",
+  "knowledge.dcm-tip-tag-limit": "Limit",
+  "knowledge.dcm-tip-tag-comparison": "Comparison basis",
+  "knowledge.dcm-tip-tag-redundancy": "Redundancy",
+  "knowledge.dcm-tip-tag-sync": "Sync",
+  "knowledge.dcm-tips-foot": {
+    "one": "The tags ({} / {} / {} / {} / {}) are presentational; the {} note quotes the source verbatim in the same order.",
+    "other": "The tags ({} / {} / {} / {} / {}) are presentational; the {} notes quote the source verbatim in the same order."
+  },
+  "knowledge.dcm-scheme-fsk-label": "frequency-shift keying"
 }

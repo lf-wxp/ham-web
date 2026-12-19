@@ -3,8 +3,8 @@
 //! 名称 / 关键参数 / 说明来自 `MOD_SCHEMES[index]`（经知识库词典逐字照录）；
 //! 参数徽标取自所属参数组（呈现分组），缩写来自源名且语言无关。
 
-use ham_web_core::modulation_theory::{MOD_SCHEMES, Scheme, scheme_parts};
-use ham_web_core::text::format_ordinal;
+use ham_web_core::modulation_theory::{MOD_SCHEMES, Scheme};
+use ham_web_core::text::{format_ordinal, scheme_parts};
 use leptos::prelude::*;
 
 use super::ParamDef;

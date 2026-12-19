@@ -124,6 +124,7 @@ const COPY = {
   },
   en: {
     title: "Modulation Theory",
+    depthTerm: "Modulation index m / β",
     suffix: "MODULATION THEORY",
     count: "6 concepts · 4 schemes · 4 bandwidth rules · 4 effects · 4 detectors · 4 notes",
     subtitle: "How information is loaded onto an RF carrier",
@@ -135,6 +136,7 @@ const COPY = {
   },
   es: {
     title: "Teoría de la modulación",
+    depthTerm: "Índice de modulación m / β",
     suffix: "TEORÍA DE LA MODULACIÓN",
     count: "6 conceptos · 4 esquemas · 4 reglas de ancho de banda · 4 efectos · 4 detectores · 4 notas",
     subtitle: "Cómo se carga la información en una portadora de RF",
@@ -469,6 +471,9 @@ for (const locale of ["zh", "en", "es"] as const) {
       await expect(page.locator(".md-mdt-scope")).toHaveText(COPY.zh.scope);
     } else {
       await expect(page.locator(".md-mdt-page")).not.toContainText(/\p{Script=Han}/u);
+      const depth = page.locator(".md-mdt-depth-card .md-mdt-node-term");
+      await expect(depth).toHaveText(COPY[locale].depthTerm);
+      await expect(depth.locator("i")).toHaveCount(0);
     }
     await expect(page.locator(".md-mdt-demod-panel .md-panel-head-meta")).toHaveText(
       copy.demodMeta,

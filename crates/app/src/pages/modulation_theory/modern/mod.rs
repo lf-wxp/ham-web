@@ -33,7 +33,6 @@ mod scheme_glyph;
 mod scheme_row;
 mod schemes_panel;
 mod spectrum_glyph;
-mod term_name;
 mod tips_panel;
 mod wave_glyph;
 

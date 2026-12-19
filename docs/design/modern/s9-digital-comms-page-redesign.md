@@ -2,7 +2,7 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/digital-comms` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_digital_comms`（`docs/design/modern/s9/src/pages/pg_digital_comms.js` + `s9/style/page-specific.css` 的 `.s9-dcm-*` 段），
-> **产品页未改**（`crates/app/src/pages/digital_comms.rs` 仍是「页头 + 8 条概念 + 4 张表 + 6 步链路 + 5 条要点」）。
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/digital_comms/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 数字链路台（DIGITAL LINK BENCH），像素风保留旧版「页头 + 8 条概念 + 4 张表 + 6 步链路 + 5 条要点」；落地记录、产品取舍与验收见 §10。
 > **功能基线**：`crates/app/src/pages/digital_comms.rs` 的**现行全部功能**——页头标题 / 副标题、8 条核心概念、
 > 7 行数字调制方式（方式 / 每符号比特 / 特点）、5 行关键公式（名称 / 公式 / 含义）、7 行信道编码（编码 / 原理 / 用途）、
 > 5 行弱信号协议（协议 / 调制与周期 / 机理）、6 步数字通信链路、5 条要点；路由外壳对本页追加「自测 3 题」
@@ -463,7 +463,7 @@ S9 的版式把这条链拆成八块可读的仪表：
 - 样式：`docs/design/modern/s9/style/page-specific.css` 末尾的 `.s9-dcm-*` 段（含 1100 / 1023 / 720 与 `#board[data-view='mobile']`）。
 - 装配：`docs/design/modern/s9-console-design.html` 已在第 264 行加载 `pg_digital_comms.js`，无需新增 `<script>`。
 - 注册：`docs/design/modern/s9/src/constants.js` 的 `PROMOTED_PAGE_BOARDS` 加入 `'pg_digital_comms'`。
-- 产品页：**未改**（`crates/app/src/pages/digital_comms.rs`）。
+- 产品页：落板时未改；后续已按本方案落入现代风（见 §10）。
 
 ### 7.2 注册与计数
 
@@ -518,15 +518,113 @@ S9 的版式把这条链拆成八块可读的仪表：
 5. **字号**：桌面与手机预览中含中文且 <12px 的叶子节点 **0**。
 6. **主题**：暗色 / 亮色各截页头、调制阶梯、公式尺；控制台 **0 error**。
 7. **页面结构**：页头 + 8 个产品面板 + 页尾 + 3 个板专用面板均渲染；板总数与注册表一致。
-8. **未改产品**：`crates/app/src/pages/digital_comms.rs` 与 `crates/core/src/digital_comms.rs` 未编辑。
+8. **未改产品**：设计板验收时 `crates/app/src/pages/digital_comms.rs` 与 `crates/core/src/digital_comms.rs` 均未编辑（产品落地后的改动见 §10）。
 
 ---
 
 ## 9. 不适用范围与后续
 
-- 本文只描述 S9 设计板；**不**改写 `crates/app/` 的现代风 / 像素风，也不改 `docs/ui/*.md` 的产品规则。
-- 若要把本设计落成产品页面，需要按产品侧 `--md-*` / `pxl-*` 两套皮肤重新取值，并按 `docs/data/i18n.md` 补词条；
-  本文的 `s9-dcm-*` 类名不进入产品代码。
+- 本文只描述 S9 设计板；2026-12-19 已按产品侧 `--md-*` / `pxl-*` 两套皮肤落成现代风产品页（见 §10），
+  像素风保持不变；本文的 `s9-dcm-*` 类名不进入产品代码。
+- 若要调整产品页，按产品侧 `--md-*` token 与 `docs/data/i18n.md` 词条规则维护；设计板源码本身不改。
 - 设计板中的星座、波形、公式曲线与编码块都是呈现示意；若未来需要真实读数（EVM、误码率、SNR），必须先登记数据源，
   再新增读数组件，不能把示意值改成实时值。
 - 页尾自测的题目由本地题库决定；设计板只标位置与行为，不复制题目。
+
+---
+
+## 10. 产品落地记录（2026-12-19）
+
+现代风 `/digital-comms` 已按本方案落成 S9 数字链路台，像素风保留旧版七块。
+
+- **文件与划分**：`crates/app/src/pages/digital_comms/{mod.rs,pixel.rs}` 按皮肤派发；现代风拆为
+  `crates/app/src/pages/digital_comms/modern/`（`page.rs` 页头 + 七块面板，首帧挂概念对读与调制阶梯，
+  公式尺 / 编码谱系 / 弱信号 / 链路 / 要点各包一层 `Deferred`；其余按一文件一组件拆分）。
+- **复用现有组件**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 / 静态标签与右栏）、
+  `ModernPanel`（七块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ui::Badge`（`STATIC · 编译期` 中性 /
+  `SIG · READ` 蓝）、`ModernIcon`（`MIcon::ArrowRight` 作概念对读箭头）、`Deferred`、`TextValue`、
+  `i18n::{pair, t, tf, tp}`、`kt_tracked`（`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`。
+  与调制理论共用 `kit_modern::ModernTermName`，中文术语拆成词头 + 等宽后缀，英西语保留完整译文。
+  **新增页内复用小组件**：`ConstellationGlyph`（星座示意，页头监看与方式行共用）、`WaveGlyph`（FSK / MSK 双音与
+  连续变频波形）、`PanelFoot`（七块面板脚注共用）；
+  其余 `DcmHead`、`ConstellationMonitor`、`PairsPanel`、`PairCard`、`PairNode`、`LadderPanel`、`TierGroup`、
+  `SchemeRow`、`SchemeGlyph`、`FormulasPanel`、`FormulaCard`、`FormulaGlyph`、`CodingPanel`、`CodingFamilyBlock`、
+  `CodingRow`、`CodeGlyph`、`WeakPanel`、`WeakGroupBlock`、`WeakCard`、`ChainPanel`、`ChainRow`、`ChainCard`、
+  `TipsPanel` 为本页专属结构。
+- **样式与交互**：新增 `crates/app/style/modern/kit/50-digital-comms.css`（本页 `md-dcm-*` 共 122 个类，分片内定义 118 个，另 4 个读数 / 标签 / 范围行 / 等宽后缀类定义在共享分片；追加到 `kit.css`
+  并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座与共享读数 / 范围 / 左右栏列表、
+  `12-instrument.css` 的面板标题 / 口径 / 脚注与 `<480` 口径可见列表、`interaction.css` 的 `read` 签名章节编号排除
+  列表同步加入 `.md-dcm-page` / `.md-dcm-panel-foot`。版式按设计板取值：桌面页头 320px 星座监看、概念对读 2×2、
+  调制阶梯四档五列、公式尺香农通栏 + 2×2、编码三族四列、弱信号 6 列（2 / 3 跨列）、链路 28px 沟槽 + 4 / 2 卡、
+  要点三列（子网格按最长标签对齐）；`<1024` 页头纵排、监看 380px 横排、概念单列、方式 / 编码 / 链路提前降级、
+  弱信号 2 列且短帧末条通栏；`<720` 监看收起、全部单列、图形整宽、内距 13px；`<480` 标题 24px 且面板口径保持可见。
+  页面无输入与悬停动作；`read` 签名只排除仪器面板标题的章节编号。
+- **数据口径**：两套皮肤共用 `ham_web_core::digital_comms::{DIGITAL_CONCEPTS, DIGITAL_SCHEMES,
+  DIGITAL_FORMULAS, CHANNEL_CODING, WEAK_SIGNAL_PROTOCOLS, DIGITAL_STEPS, DIGITAL_TIPS}`（原文不变）。core 补
+  `CONCEPT_PAIRS`、`Scheme` / `SCHEME_TIERS` / `scheme_ordinal`、`FormulaKind` / `FORMULA_KINDS`、
+  `CodingFamily::{ALL, rows, of_index}`、`WeakGroup::{ALL, rows, of_index}`、`ChainSide::{ALL, rows, of_index}`
+  及 `digital_comms::glyph`（星座点坐标与 4 条 FSK / MSK 波形点串，页头与方式行共用）并带单测；
+  `text::{split_source_code, scheme_parts, split_term}` 由调制理论下沉共享，两侧保留原导出路径。
+  页面层用 `PAIR_LINK_KEYS` / `PAIR_TONES` / `CONCEPT_ROLE_KEYS` / `TIER_META` / `CODING_FAMILY_META` /
+  `WEAK_GROUP_META` / `TIP_TAG_KEYS` 定义呈现派生，计数全部由数组长度派生；图形均 `aria-hidden`，
+  原文整句是唯一语义来源。不写 URL、不落盘、不发请求。
+- **i18n**：新增 `knowledge.dcm-*` 词条 67 条（zh / en / es 三份齐全；数量词条走 `tp` 复数）。为满足
+  「中文释义全局唯一」：`{} 概念` 复用 `knowledge.mdm-concept-count`、`{} 方式` 复用 `knowledge.mdt-scheme-count`、
+  `{} 要点` 复用 `knowledge.lc-tip-count`、`{} 条 · 原文顺序` 复用 `knowledge.lc-notes-meta`、`{} 条` 复用
+  `exam.formula-item-count`、`说明` 复用 `radio.notes`、`原理` 复用 `common.principle`、`含义` 复用
+  `knowledge.meaning`、`用途 / 特点` 复用 `knowledge.uses-and-features`、`换算` 复用 `knowledge.conversion`、
+  `质量` 复用 `home.prop-quality`、`要点 / KEY POINTS` 复用
+  `knowledge.mdm-rules-panel`、标题复用 `knowledge.digital-communications`、副标题复用
+  `knowledge.how-bits-travel-reliably`、静态标签复用 `exam.static-compile-time` / `exam.reference-page-tag`。
+  设计板给方式 `FSK` 补的中文名「频移键控」走 `knowledge.dcm-scheme-fsk-label`（en / es 同步译出），
+  其余方式名从 core 源名经 `scheme_parts` 拆缩写与标签。已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **范围说明**：只保留本页功能边界一句；设计板里「页尾『自测 3 题』与『相关主题』由路由外壳追加」是设计板
+    口径说明，不进正式产品页（页尾块仍由 `main_content.rs` 的 `TopicQuiz` / `RelatedTopics` 实际渲染）。
+  - **面板脚注与文案**：设计板的「逐字照录 core」改为「逐字照录原文」；设计板专用的版式状态 / 数据契约 /
+    族级参考 / 「页尾 / AFTER」面板不进产品页；页面无溯源行。
+  - **装饰文字对比度**：设计板序号用 `--line-strong`，浅色下对卡面对比不足；产品改用 `--md-fg-muted`（`aria-hidden`
+    与字号不变），金色档位文字用 `--md-gold-ink`，纯拉丁微标签保留设计板 9–10px，中文标签走 `--md-text-3xs` /
+    `--md-text-2xs` / `--md-text-xs`。
+  - **断点归一化**：设计板 `max-width: 1100px` 的平板降级与 `max-width: 1023px` 合并到产品 `(width < 1024px)`；
+    `max-width: 720px` 对应 `(width < 720px)`，720px 归平板（监看仍为 380px 横排，`flex: none` 防英文 / 西语
+    较长静态标签把监看挤窄，标签在自己容器内换行）。
+- **验收**：`e2e/tests/digital_comms_modern.spec.ts` 覆盖派生计数 / 星座监看 / 概念对读 8 概念 / 调制阶梯四档
+  7 方式 / 公式尺 5 条 / 编码三族 7 行 / 弱信号两组 5 卡 / 链路 6 步 / 要点 5 条逐字 / 中文页尾自测与 4 条相关主题 /
+  三语 × 11 档宽度无溢出与断点行为 / 深浅色 axe 扫描 / 像素风旧版式冒烟；`responsiveness.spec.ts` 增加首批内容与后五块
+  挂载批次守卫。`cargo make check`、`cargo make build-web`、`cargo make size-check` 与发布版 Playwright 通过。
+  设计板 `pg_digital_comms` 源码未改。
+
+### 10.1 产品审核与修复跟踪
+
+2026-12-19 `refactory-review`，范围为本页落地变更。勾选表示修复并通过对应验收，设计板原型不随产品修正。
+
+- [x] **DCM-01 · P1** 平板 TX 第三步挤进 28px 标签列。`50-digital-comms.css` 只在平板档让 TX 标签跨两行。新增坐标断言在旧发布包三语 1023px 下均失败；修复后 720 / 900 / 1023px 四卡等宽、两行两列。
+- [x] **DCM-02 · P2** MSK / GFSK 换频处纵坐标相差 2.6。`digital_comms/glyph.rs`：右段继承左段末相位，`msk_traces_share_the_frequency_switch_point` 修复前失败，修复后两段端点均为 `(36, 16.0)`。
+- [x] **DCM-03 · P2** 第一档读屏名称误用复数。`tier_group.rs` 按每符号比特数调用 `tp`，已逐档核对中、英、西语无障碍名称。
+- [x] **DCM-04 · P2** 第二条要点把比较口径误译成限制。`TIP_TAG_KEYS` 改用独立的「比较口径」词条，已核对三语标签和脚注。
+- [x] **DCM-05 · P2** 两页重复实现 `TermName`。数字通信与调制理论共用 `ModernTermName`，已验证中文拆分和英西语完整译文。
+- [x] **DCM-06 · P2** 页头重复维护方式名和比特数。`monitor.rs` 仅指定三种 `Scheme`，已核对派生名称、读数和星座点。
+
+本轮验证：
+
+- [x] `cargo make ci` 通过，含数字通信 core 10 项、app 5 项单测。更新[体积基线](../../engineering/performance.md#51-实测)后复跑 `cargo make size-check`，68 项均在预算内，未上调上限。
+- [x] 发布版 Chromium：`digital_comms_modern.spec.ts`、`modulation_modern.spec.ts` 和 `responsiveness.spec.ts` 两页相关用例共 27 项通过，含三语、深浅色 axe 和分批挂载。
+- [x] `mobile_overflow.spec.ts` 和 `i18n_layout.spec.ts` 限 `/digital-comms`、`/modulation` 两路由，像素风与现代风各跑三语，共 12 项通过。
+
+### 10.2 第二轮审核与全面修复跟踪
+
+2026-12-19 二次审核（范围同 §10.1，逐项对照设计板与 [modern.md](../../ui/modern.md)）。待办全部关闭，设计板 `pg_digital_comms` 与 `page-specific.css` 未改。
+
+- [x] **DCM-07 · P1** 平板 / 窄屏页头副栏规则被共享 `09-page-head.css` 的 `:is(…) .md-dcm-head-side`（权重 0,2,0）压过，720–1023px 标签垂直居中而非原型 `flex-start`，`<720` 的纵排规则成为死规则。`50-digital-comms.css` 两档覆盖改为 `.md-dcm-page .md-dcm-head-side`；e2e 在 11 档宽度断言 `alignItems` / `flexDirection`（桌面 `flex-end` / `column`、平板 `flex-start` / `row`、窄屏 `stretch` / `column`）。
+- [x] **DCM-08 · P2** 概念术语后缀间距多约 4px：`ModernTermName` 已输出空格节点，`50-digital-comms.css` 仍沿用原型 `margin-left: 6px`。按调制理论页同一口径改为 `margin-left: 2px` 并注明原因；e2e 断言后缀 `margin-left`。
+- [x] **DCM-09 · P2** `text::scheme_parts` 对纯缩写源名在译文不同于缩写时直接返回 `(code, localized)`，遇到「`BPSK（…）`」或语序调整会重复渲染缩写。改为同前缀只拆后缀、其余整段保留，并补 3 组单测；调制方式页统一从 `ham_web_core::text::scheme_parts` 导入（`modulation_theory` 保留兼容再导出）。
+- [x] **DCM-10 · P3** 清理重复实现与风格：删除 `modulation_theory.rs` 中已迁至 `text.rs` 的三组重复单测；`formulas_panel.rs` 的 `t` 导入改为与其余 15 个子组件一致的 `crate::i18n::t`。
+- [x] **DCM-11 · P3** 同步文档事实：`performance.md` 的词条数 66 → **67**、落地时 `TermName` 四个页内小组件与修复后提升为 `kit_modern::ModernTermName` 的口径统一；Deferred 占位行改为发布构建复测（三语 1440 / 1024 / 720 / 390px 最低仍为 672 / 680 / 444 / 344 / 306px）；更新 §5.1 实测与 `perf-budget.json` 基线；本文 §10 的「122 个类」注明分片内 118 个 + 共享分片 4 个。
+- [x] **DCM-12 · P3** 范围说明按本页原型还原：桌面 13px、`<720` 12px（共享页头规则为 12px），`.md-dcm-page .md-dcm-scope` 覆盖；e2e 断言各档 `fontSize`。
+
+本轮验证：
+
+- [x] `cargo fmt --check`、`cargo test -p ham-web-core`、`cargo test -p ham-web-app`、`check-structure`、`check-i18n`、`knowledge-i18n-check` 全部通过。
+- [x] `cargo make build-web` 与发布构建三语实测 Deferred 五块高度（见 §10.2 DCM-11）；`size-check` 68 项均在预算内（主包 wasm br 2,959,490 / 2,965,000 B，样式表 br 101,051 / 102,000 B，JS 胶水 16,743 B，`sw.js` 5,243 B），仅更新基线，未上调上限。
+- [x] 发布版 Chromium：`digital_comms_modern.spec.ts` + `modulation_modern.spec.ts` 共 25 项通过；`responsiveness.spec.ts`「现代风数字通信原理」1 项通过；`mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 限 `/digital-comms`、`/modulation` 两路由、像素风与现代风各三语共 12 项通过。
