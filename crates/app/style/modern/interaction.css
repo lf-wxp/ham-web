@@ -104,12 +104,12 @@ html[data-ui-style="modern"].js-motion
      法规页自带卷号，CW 与业余电视的仪器标题也不是文章章节。用 :where 保持优先级不变。 */
   @media (min-width: 1024px) {
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page) .md-panel-head-title)) {
+      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page) .md-panel-head-title)) {
       counter-increment: md-chapter;
     }
 
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page) .md-panel-head-title))::before {
+      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page) .md-panel-head-title))::before {
       content: counter(md-chapter, decimal-leading-zero);
       margin-inline-end: 10px;
       font-family: var(--md-font-mono);

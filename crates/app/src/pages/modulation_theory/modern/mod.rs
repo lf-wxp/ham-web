@@ -194,7 +194,7 @@ pub(super) const DEMOD_GLYPHS: [DemodKind; DEMOD_METHODS.len()] = [
 
 /// 四条要点的派生标签（呈现分组，不新增数据字段，也不是筛选）。
 /// 「取舍」直接复用词典里等义的词条，避免中文释义重复。
-pub(super) const TIP_TAG_KEYS: [&str; 4] = [
+pub(super) const TIP_TAG_KEYS: [&str; MOD_TIPS.len()] = [
   "knowledge.lora-tradeoff",
   "contest.power",
   "knowledge.mdt-tip-tag-index",
@@ -213,7 +213,6 @@ pub(super) enum CountKind {
   Item,
   Tip,
   DemodMeta,
-  NotesMeta,
 }
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
@@ -229,7 +228,6 @@ pub(super) fn count_text(kind: CountKind, count: usize) -> String {
     CountKind::Item => tp("exam.formula-item-count", count, &[&n]),
     CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
     CountKind::DemodMeta => tp("knowledge.mdt-demod-meta", count, &[&n]),
-    CountKind::NotesMeta => tp("knowledge.lc-notes-meta", count, &[&n]),
   }
 }
 
@@ -291,11 +289,6 @@ pub(super) fn demod_meta_text() -> String {
   count_text(CountKind::DemodMeta, DEMOD_METHODS.len())
 }
 
-/// 要点面板头口径：`4 条 · 原文顺序`。
-pub(super) fn tips_meta_text() -> String {
-  count_text(CountKind::NotesMeta, MOD_TIPS.len())
-}
-
 /// 要点脚注：标签名从 `TIP_TAG_KEYS` 取译文，不另抄一份中文。
 pub(super) fn tips_foot_text() -> String {
   let tags = TIP_TAG_KEYS.map(t);
@@ -326,7 +319,6 @@ mod tests {
     );
     assert_eq!(fm_meta_text(), "4 条 · 捕获 / 门限 / 信噪比 / 预加重");
     assert_eq!(demod_meta_text(), "4 方式 · AM / DSB·SSB / FM / PSK·QAM");
-    assert_eq!(tips_meta_text(), "4 条 · 原文顺序");
   }
 
   #[test]

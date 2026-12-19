@@ -262,10 +262,6 @@
     height: 18px;
   }
 
-  .md-dcm-panel-foot {
-    padding: 0 16px 12px;
-  }
-
   /* ---------- 调制阶梯：四档 1 / 2 / 3 / 4 bit，每行名称 / 每符号比特 / 图形 / 说明 ---------- */
   .md-dcm-ladder-legend {
     display: flex;
@@ -1006,72 +1002,6 @@
     letter-spacing: .03em;
   }
 
-  /* ---------- 要点：5 条原文 + 派生标签 ---------- */
-  .md-dcm-tips {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .md-dcm-tip {
-    display: grid;
-    grid-template-columns: 40px 64px minmax(0, 1fr);
-    grid-template-areas: "no tag text";
-    gap: 8px 14px;
-    padding: 11px 16px 12px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  /* 共用最长标签的列宽；首列还要容纳行内距，分隔线才仍贴满面板。 */
-  @supports (grid-template-columns: subgrid) {
-    @media (width >= 720px) {
-      .md-dcm-tips {
-        display: grid;
-        grid-template-columns: calc(16px + 40px) minmax(64px, max-content) minmax(0, 1fr);
-        column-gap: 14px;
-      }
-
-      .md-dcm-tip {
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-      }
-    }
-  }
-
-  .md-dcm-tip:first-child {
-    border-top: 0;
-  }
-
-  .md-dcm-tip-no {
-    grid-area: no;
-    padding-top: 1px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-sm);
-  }
-
-  .md-dcm-tip-tag {
-    grid-area: tag;
-    align-self: start;
-    justify-self: start;
-    max-width: 100%;
-    padding: 0 6px;
-    border: 1px solid var(--md-border);
-    border-radius: calc(var(--md-r-xs) - 2px);
-    color: var(--md-accent-ink);
-    font-size: var(--md-text-xs);
-    letter-spacing: .03em;
-    line-height: 18px;
-    overflow-wrap: anywhere;
-  }
-
-  .md-dcm-tip-text {
-    grid-area: text;
-    margin: 0;
-    color: var(--md-fg);
-    font-size: var(--md-text-sm);
-    line-height: 1.75;
-    text-wrap: pretty;
-  }
-
   /* ---------- 平板：星座监看移到页头下方，概念 / 调制 / 编码 / 链路提前降级 ---------- */
   @media (width < 1024px) {
     .md-dcm-page .md-page-head-actions {
@@ -1335,24 +1265,6 @@
 
     .md-dcm-channel {
       padding-left: 0;
-    }
-
-    .md-dcm-tip {
-      grid-template-columns: 30px minmax(0, 1fr);
-      grid-template-areas:
-        "no tag"
-        "no text";
-      gap: 4px 10px;
-      padding: 9px 13px 10px;
-    }
-
-    .md-dcm-tip-text {
-      font-size: var(--md-text-xs);
-      line-height: 1.65;
-    }
-
-    .md-dcm-panel-foot {
-      padding: 0 13px 12px;
     }
   }
 }

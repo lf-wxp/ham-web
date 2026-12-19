@@ -2,7 +2,9 @@
 
 use leptos::prelude::*;
 
+use crate::kit_modern::ModernPanelFoot;
+
 #[component]
 pub(super) fn PanelFoot(children: Children) -> impl IntoView {
-  view! { <p class="md-dcm-panel-foot">{children()}</p> }
+  view! { <ModernPanelFoot class="md-dcm-panel-foot">{children()}</ModernPanelFoot> }
 }

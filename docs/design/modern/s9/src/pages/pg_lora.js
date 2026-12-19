@@ -21,7 +21,7 @@ S9.LOR_IDENTITIES = [
     identity: '随频段',
     tone: 'blue',
     glyph: 'chirp',
-    text: 'Long Range，线性调频扩频（CSS）调制：把每个数据位展开成多个码片，以低速换远距离与低功耗，典型速率约 0.3–50 kbps。',
+    text: 'Long Range，线性调频扩频（CSS）调制：每个符号包含多个码片，以低速换远距离与低功耗，典型速率约 0.3–50 kbps。',
     facts: ['CSS', '0.3–50 kbps', '低速换距离'],
   },
   {
@@ -55,8 +55,8 @@ S9.LOR_KNOBS = [
     name: '扩频因子',
     latin: 'SPREADING FACTOR',
     value: '7–12',
-    what: '每个数据位被展开成 2^SF 个码片；SF 越大越抗噪、越慢，SF7 最快、SF12 传得最远。',
-    trade: '每升一级，灵敏度提高约 2.5 dB、速率减半：SF 越大传得越远但越慢。',
+    what: '每个符号包含 2^SF 个码片；SF 越大越抗噪、越慢，SF7 最快、SF12 传得最远。',
+    trade: '带宽不变时，SF 每升一级，灵敏度提高约 2.5 dB、符号速率减半：SF 越大传得越远但越慢。',
     glyph: 'sf',
   },
   {
@@ -81,12 +81,12 @@ S9.LOR_KNOBS = [
   },
 ];
 
-/* SF 阶梯：码片数按原文「2^SF 个码片」计算，相对速率按「每升一级速率减半」派生。 */
+/* 与产品页同取 125 kHz 示例，低速率优化看符号周期是否超过 16 ms。 */
 S9.LOR_SF_STEPS = [7, 8, 9, 10, 11, 12].map((sf, i) => ({
   sf: `SF${sf}`,
   chips: String(2 ** sf),
   speed: i === 0 ? '1×' : `1/${2 ** i}`,
-  low: sf >= 11,
+  low: 2 ** sf / 125000 > 0.016,
 }));
 
 /* crates/core/src/lora_knowledge.rs::LORA_PARAMS 第 4 条（低速率优化），逐字照录。 */
@@ -150,7 +150,7 @@ S9.LOR_TIPS = [
 ];
 
 /* 要点标签是呈现派生；正文保持原文顺序。 */
-S9.LOR_TIP_TAGS = ['用途', '边界', '定位', '并存', '时效'];
+S9.LOR_TIP_TAGS = ['用途', '边界', '网络角色', '并存', '时效'];
 
 S9.lorPoints = (fn, x0, x1, step = 2) => {
   const pts = [];
@@ -191,10 +191,10 @@ S9.lorKnobGlyph = (kind) => {
       <span class="s9-lor-sf-label s9-mono">${s.sf}</span>
       <span class="s9-lor-sf-speed s9-mono">${s.speed}</span>
     </div>`).join('');
-    return `<div class="s9-lor-sf" role="img" aria-label="SF7 到 SF12 的扩频因子阶梯：码片数按 2 的 SF 次方增加，相对速率每级减半；SF11、SF12 建议开启低速率优化">
+    return `<div class="s9-lor-sf" role="img" aria-label="SF7 到 SF12 的扩频因子阶梯：每符号码片数按 2 的 SF 次方增加，符号速率每级减半；带宽为 125 kHz 时，SF11、SF12 建议开启低速率优化">
       <div class="s9-lor-sf-head">
         <div class="s9-lor-sf-ends-row"><span class="s9-lor-sf-ends s9-mono">SF7 · 最快</span><span class="s9-lor-sf-ends s9-mono">SF12 · 最远</span></div>
-        <span class="s9-lor-sf-axis s9-mono">码片 / 位 = 2^SF · 每级 +2.5 dB / 速率减半</span>
+        <span class="s9-lor-sf-axis s9-mono">每符号 2^SF 个码片 · 每级约 +2.5 dB，符号速率减半。125 kHz 下金色柱表示建议开启低速率优化。</span>
       </div>
       <div class="s9-lor-sf-plot">${steps}</div>
     </div>`;
@@ -340,7 +340,7 @@ S9.B.pg_lora = () => {
       </div>
       <p class="s9-lor-lowrate-why">${escText(S9.LOR_LOW_RATE.why)}</p>
     </div>
-    <div class="s9-lor-panel-foot">${F.note('SF 阶梯的 2^SF 码片数与相对速率是呈现派生（原文只给「每升一级 +2.5 dB、速率减半」）；带宽梯度与编码率格子只表示方向；四行参数的取值与取舍逐字照录 core。')}</div>
+    <div class="s9-lor-panel-foot">${F.note('SF 阶梯按每符号 2^SF 个码片计算，符号速率以 SF7 为基准；带宽梯度与编码率格子只表示方向；四行参数的取值与取舍逐字照录 core。')}</div>
   `, { className: 's9-lor-bench-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('调制台 / MODULATION BENCH', '3 旋钮 + SF 阶梯 · 4 参数') })}`;
 
   const bandCard = (b, i) => `<article class="s9-lor-band" data-tone="${b.tone}">
@@ -370,7 +370,7 @@ S9.B.pg_lora = () => {
 
   const tipsPanel = `${F.panel('', '', `
     <div class="s9-lor-tips">${tips.map(tipRow).join('')}</div>
-    <div class="s9-lor-panel-foot">${F.note('标签（用途 / 边界 / 定位 / 并存 / 时效）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
+    <div class="s9-lor-panel-foot">${F.note('标签（用途 / 边界 / 网络角色 / 并存 / 时效）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
   `, { className: 's9-lor-tips-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('操作底线 / KEY POINTS', '5 条 · 原文顺序') })}`;
 
   const afterPanel = `${F.panel('', '', `
@@ -425,7 +425,7 @@ S9.B.pg_lora = () => {
           [F.mono('合规差异'), '4 条 × 3 字段：频段 / 法律身份 / 执照与功率', 'ham_web_core::lora_knowledge::LORA_COMPLIANCE', F.badge('静态数据', 'accent')],
           [F.mono('要点'), '5 条，顺序照录', 'ham_web_core::lora_knowledge::LORA_TIPS', F.badge('静态数据', 'accent')],
           [F.mono('身份三读'), '3 技术（LoRa / Meshtastic / AREDN）+ 3 参数拆到调制台', '设计板派生 · 六条概念各出现一次', F.badge('派生')],
-          [F.mono('SF 阶梯'), '6 级：码片 2^SF · 相对速率每级减半', '设计板派生 · 原文只给 +2.5 dB / 速率减半', F.badge('派生')],
+          [F.mono('SF 阶梯'), '6 级：每符号 2^SF 个码片 · 符号速率每级减半', '125 kHz 示例 · 以 SF7 的符号速率为基准', F.badge('派生')],
           [F.mono('频段尺'), '430–440 内含 ISM 子段；470–510；868 / 915', '设计板派生 · 只示意位置，不全轴等比', F.badge('示意')],
           [F.mono('页尾自测'), '未登记：/lora 不在 topic_quiz::TOPIC_TOPS', 'core::topic_quiz::TOPIC_TOPS', F.badge('不出现')],
           [F.mono('相关主题'), '未登记：/lora 不在 related::RELATED', 'core::related::RELATED', F.badge('不出现')],

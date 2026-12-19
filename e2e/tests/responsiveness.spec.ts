@@ -192,9 +192,55 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `后五块不应合并挂载：${batches}`).toBe(5);
   });
 
-  test("现代风换页：首屏内容不会先显示再变暗，折叠线以下的块才浮现", async ({ page }) => {
+  test("现代风 LoRa 专题：身份三读与调制台首帧可读，频段与要点分别挂载", async ({ page }) => {
     await seedModern(page);
-    // 从首页出发：`/` → `/glossary` 是「前进」，待浮现的块应带 12px 位移。
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-lor-page .md-page-head",
+        ".md-lor-identities-panel .md-lor-identity[data-tone='gold']",
+        ".md-lor-bench-panel .md-lor-knob[data-key='CR']",
+        ".md-lor-bands-panel",
+        ".md-lor-tips-panel",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/lora";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头和四块面板都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "身份三读和调制台与页头同步出现").toEqual([
+      batches[0],
+      batches[0],
+    ]);
+    const deferred = batches.slice(3);
+    expect(Math.min(...deferred), "频段与要点不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `频段与要点不应合并挂载：${batches}`).toBe(2);
+  });
+
+  test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
+    await seedModern(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await settleReveal(page);
@@ -235,13 +281,24 @@ test.describe("响应：重活不挡首帧", () => {
       "换页后采不到 30 帧内容块：要么选择器失效，要么采样窗口太短 —— 两种情况判据都等于没跑",
     ).toBeGreaterThanOrEqual(30);
     expect(dip, "首屏内容出现之后又被藏起来重播了一次").toBeLessThan(0.05);
+    await expect(page.locator(".md-gloss-query")).toHaveAttribute("data-reveal", "in");
+  });
 
-    // 折叠线以下确实有块在等浮现，而且用的是现代风自己的平滑规则（曾经选择器写错，一直在用像素风的 4 格跳变）。
-    // 初始位移随换页方向变（`interaction.css` §1）：前进 12px、后退 -10px、平级不位移 —— 像素风是 8px。
+  test("现代风换页：LoRa 折叠线以下的要点面板滚入后才浮现", async ({ page }) => {
+    // 术语表的长列表高于视口，按 motion.rs 的规则直接入场。用屏下短面板验证等待态。
+    await seedModern(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await settleReveal(page);
+    await clientNav(page, "/lora");
+    const tips = page.locator(".md-lor-tips-panel");
+    await expect(tips).toHaveAttribute("data-reveal", "");
+    await expect(tips).not.toBeInViewport();
+    await expect(page.locator(".md-lor-identities-panel")).toHaveAttribute("data-reveal", "in");
     const styles = await page.evaluate(() => {
-      const pending = document.querySelector<HTMLElement>('#route-content [data-reveal=""]');
-      const shown = document.querySelector<HTMLElement>('#route-content [data-reveal="in"]');
+      const pending = document.querySelector<HTMLElement>(".md-lor-tips-panel");
+      const shown = document.querySelector<HTMLElement>(".md-lor-identities-panel");
       const read = (el: HTMLElement | null) =>
         el && {
           transform: getComputedStyle(el).transform,
@@ -260,11 +317,14 @@ test.describe("响应：重活不挡首帧", () => {
       lateral: "none",
     };
     expect(Object.keys(expected), `未知的换页方向 ${styles.dir}`).toContain(styles.dir);
-    expect(styles.pending, "术语表折叠线以下应有等待浮现的块").not.toBeNull();
-    expect(styles.shown, "术语表首屏应有已入场的块").not.toBeNull();
+    expect(styles.pending, "LoRa 要点面板等待浮现").not.toBeNull();
+    expect(styles.shown, "LoRa 首屏身份面板已入场").not.toBeNull();
     expect(styles.pending?.transform, `待浮现的块（${styles.dir}）位移不对`).toBe(expected[styles.dir]);
     expect(styles.pending?.duration, "藏起来的那一下不该播过渡").toBe("0s");
     expect(styles.shown?.timing, "浮现应是平滑曲线，不是逐格跳变").not.toContain("steps");
+    await tips.scrollIntoViewIfNeeded();
+    await expect(tips).toHaveAttribute("data-reveal", "in");
+    await expect(tips).toHaveCSS("opacity", "1");
   });
 
   test("「更多」目录：打开的第一帧只挂第一块入口，其余随后补齐", async ({ page }) => {

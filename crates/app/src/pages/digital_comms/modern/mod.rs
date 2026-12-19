@@ -288,12 +288,6 @@ pub(super) fn chain_foot_text() -> String {
   t("knowledge.dcm-chain-foot")
 }
 
-/// 要点面板头语义：`5 条 · 原文顺序`（复用现有词条）。
-pub(super) fn tips_notes_meta_text() -> String {
-  let n = DIGITAL_TIPS.len().to_string();
-  tp("knowledge.lc-notes-meta", DIGITAL_TIPS.len(), &[&n])
-}
-
 /// 公式图形种类（与 `DIGITAL_FORMULAS` 同序）。
 pub(super) fn formula_kind(index: usize) -> FormulaKind {
   FORMULA_KINDS[index]
@@ -301,13 +295,7 @@ pub(super) fn formula_kind(index: usize) -> FormulaKind {
 
 /// 要点脚注：标签词条与正文条数。
 pub(super) fn tips_foot_text() -> String {
-  let tags = TIP_TAG_KEYS.map(t);
-  let n = DIGITAL_TIPS.len().to_string();
-  tp(
-    "knowledge.dcm-tips-foot",
-    DIGITAL_TIPS.len(),
-    &[&tags[0], &tags[1], &tags[2], &tags[3], &tags[4], &n],
-  )
+  crate::kit_modern::five_tip_foot(TIP_TAG_KEYS)
 }
 
 #[cfg(test)]
@@ -327,7 +315,6 @@ mod tests {
     assert_eq!(coding_meta_text(), "7 条 · 检错 2 · 纠错 4 · 抗突发 1");
     assert_eq!(weak_meta_text(), "5 协议 · 短帧 3 · 长积分 2");
     assert_eq!(chain_meta_text(), "6 步 · 发端 4 → 无线信道 → 收端 2");
-    assert_eq!(tips_notes_meta_text(), "5 条 · 原文顺序");
   }
 
   #[test]

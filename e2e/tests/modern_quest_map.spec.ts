@@ -10,15 +10,19 @@ import { expect, settleFrames, test } from "./fixtures";
 const STAGES = ["法规", "频率", "操作", "用语", "调制", "设备", "天线", "传播", "基础", "安全"];
 
 /** 预置现代风与 `rpg-stars` 存档（键为「题库:分类」；题库默认 A）。 */
-async function seed(page: Page, best: Record<string, number>) {
-  await page.addInitScript((best) => {
-    if (window !== window.top) return;
-    localStorage.setItem("ui:uiStyle", "modern");
-    localStorage.setItem("theme", "dark");
-    if (Object.keys(best).length > 0) {
-      localStorage.setItem("rpg-stars", JSON.stringify({ best }));
-    }
-  }, best);
+async function seed(page: Page, best: Record<string, number>, locale: "zh" | "en" = "zh") {
+  await page.addInitScript(
+    ({ best, locale }) => {
+      if (window !== window.top) return;
+      localStorage.setItem("ui:uiStyle", "modern");
+      localStorage.setItem("theme", "dark");
+      localStorage.setItem("locale", locale);
+      if (Object.keys(best).length > 0) {
+        localStorage.setItem("rpg-stars", JSON.stringify({ best }));
+      }
+    },
+    { best, locale },
+  );
 }
 
 /** 前 `n` 站按 `stars` 格通关的存档。 */
@@ -121,4 +125,22 @@ test.describe("现代风：通联路线", () => {
       expect(overflow, "页面出现横向滚动条").toBeLessThanOrEqual(0);
     });
   }
+
+  // `rpg.station-modulation` 的 en 译文由 Modes 校正为 Modulation（LoRa 页头复用），
+  // 这里锁住关卡带在窄屏下用长一档的短标签也不溢出。
+  test("en 界面：关卡带短标签用 Modulation，320 / 390px 不溢出", async ({ page }) => {
+    await seed(page, cleared(3, 2), "en");
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/map");
+      const steps = page.locator(".md-stage-flow-step");
+      await expect(steps).toHaveCount(10);
+      await expect(steps.nth(4)).toContainText("Modulation");
+      await settleFrames(page);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${width}px 页面出现横向滚动条`).toBeLessThanOrEqual(0);
+    }
+  });
 });

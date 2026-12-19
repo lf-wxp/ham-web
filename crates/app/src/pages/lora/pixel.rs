@@ -1,15 +1,16 @@
-//! LoRa / Meshtastic / AREDN 专题：三种数据网络技术的入门与国内合规口径。
+//! LoRa / Meshtastic / AREDN（像素风）：保留旧版概念 / 两张表 / 要点四块卡片。
+//!
+//! 现代风按设计板 `pg_lora` 落成 S9「数据网身份梯」（`modern/`），两套视图共用
+//! `ham_web_core::lora_knowledge` 的静态常量。
 
 use ham_web_core::lora_knowledge::{LORA_COMPLIANCE, LORA_CONCEPTS, LORA_PARAMS, LORA_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn LoraPage() -> impl IntoView {
-  set_title("knowledge.lora-meshtastic-aredn");
+pub(super) fn PixelLoraPage() -> impl IntoView {
   view! {
     <KnowledgePage
       title=move || t("knowledge.lora-meshtastic-aredn")

@@ -4,46 +4,28 @@
 //! 指数 / 判读）只是呈现分组，不是筛选项或按钮。
 
 use ham_web_core::modulation_theory::MOD_TIPS;
-use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
-use super::{TIP_TAG_KEYS, tips_foot_text, tips_meta_text};
-use crate::data::kt_tracked;
-use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
-use crate::ui::TextValue;
+use super::{TIP_TAG_KEYS, tips_foot_text};
+use crate::kit_modern::{ModernTipsPanel, TipsPanelClasses};
 
 #[component]
 pub(super) fn TipsPanel() -> impl IntoView {
-  let meta = TextValue::from(Signal::derive(tips_meta_text));
-  let rows = MOD_TIPS
-    .iter()
-    .enumerate()
-    .map(|(index, tip)| {
-      let tag_key = TIP_TAG_KEYS[index];
-      view! {
-        <article class="md-mdt-tip" data-tip=(index + 1).to_string()>
-          <span class="md-mdt-tip-no md-mono" aria-hidden="true">
-            {format_ordinal(index)}
-          </span>
-          <span class="md-mdt-tip-tag">{move || t(tag_key)}</span>
-          <p class="md-mdt-tip-text">{move || kt_tracked(tip)}</p>
-        </article>
-      }
-    })
-    .collect_view();
-
+  let classes = TipsPanelClasses {
+    panel: "md-mdt-tips-panel",
+    list: "md-mdt-tips",
+    row: "md-mdt-tip",
+    number: "md-mdt-tip-no md-mono",
+    tag: "md-mdt-tip-tag",
+    text: "md-mdt-tip-text",
+    foot: "md-mdt-panel-foot",
+  };
   view! {
-    <ModernPanel
-      class="md-mdt-tips-panel"
-      title_tag=PanelTitleTag::H2
-      flush=true
-      title=TextValue::i18n("knowledge.mdm-rules-panel")
-      meta=meta
-    >
-      <div class="md-mdt-tips">{rows}</div>
-      <PanelFoot>{move || tips_foot_text()}</PanelFoot>
-    </ModernPanel>
+    <ModernTipsPanel
+      classes=classes
+      tips=MOD_TIPS
+      tag_keys=&TIP_TAG_KEYS
+      foot=tips_foot_text
+    />
   }
 }

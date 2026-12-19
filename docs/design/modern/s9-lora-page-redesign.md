@@ -2,7 +2,7 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/lora` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_lora`（`docs/design/modern/s9/src/pages/pg_lora.js` + `s9/style/page-specific.css` 的 `.s9-lor-*` 段），
-> **产品页未改**（`crates/app/src/pages/lora.rs` 仍是「页头 + 6 条概念 + 2 张表 + 5 条要点」）。
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/lora/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 数据网身份梯（DATA NET IDENTITY LADDER），像素风保留旧版「页头 + 6 条概念 + 2 张表 + 5 条要点」；落地记录、产品取舍与验收见 §10。
 > **功能基线**：`crates/app/src/pages/lora.rs` 的**现行全部功能**——页头标题 / 副标题、6 条核心概念、
 > 4 行 LoRa 调制参数（参数 / 取值 / 取舍）、4 行合规差异（频段 / 法律身份 / 执照与功率）、5 条要点。
 > 本路由**没有**页尾自测与相关主题：`/lora` 不在 `core::topic_quiz::TOPIC_TOPS`，也不在 `core::related::RELATED`；
@@ -14,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（设计板签名 `read`、数据契约 `DC-modes`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 重写与
+> 像素风保留策略见 §10。
 
 ---
 
@@ -28,7 +28,7 @@
    把 SF / BW / CR 三条概念移进**调制台**，与「取值 / 取舍」同屏。
 2. **把 4 行参数表变成三个可读的旋钮**。SF 卡内嵌 **SF7→SF12 六阶阶梯**（码片 2^SF、相对速率每级减半），
    BW 卡用一条「窄 → 宽」的梯度条表达速率与灵敏度的反向关系，CR 卡用 4 组格子表达冗余比例；
-   第 4 行「低速率优化」独立成一条通栏提示，并标在 SF11 / SF12 上。
+   第 4 行「低速率优化」独立成一条通栏提示，以 125 kHz 为例标在 SF11 / SF12 上。
 3. **把合规差异从「四行并列」变成「包含关系 + 四张执照卡」**。频段尺把 **433.05–434.79 MHz 的 ISM 子段
    画进 430–440 MHz 业余段内部**，把 470–510 MHz 单列，把 868 / 915 MHz 隔在「境外 · 不适用」的虚线段里；
    读者一眼看到「同段并存」，而不是四条同权重的表格行。
@@ -149,7 +149,7 @@
 └─────────────────┘      │ 低速率优化 SF11/12    │      │ 868 / 915 MHz 境外 · 不适用 │
                          └──────────────────────┘      └──────────────────────────┘
                                   ↓ 参数只管「怎么发」              ↓ 频段与执照决定「能不能发」
-                         5 条操作底线：用途 / 边界 / 定位 / 并存 / 时效
+                         5 条操作底线：用途 / 边界 / 网络角色 / 并存 / 时效
 ```
 
 S9 的版式把这条梯子拆成五块可读的仪表：
@@ -164,7 +164,7 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 
 1. **先分身份，再谈参数**。三种技术不是同一套协议栈的三层：LoRa 是调制技术，Meshtastic 是建立在 LoRa 上的开源离网网状网，AREDN 是业余高速数据骨干。页头把这一点写在身份梯的注释里，正文先给三张身份卡，再进入 LoRa 的调制台。
 2. **六条概念只出现一次**。LoRa / Meshtastic / AREDN 留在身份三读；SF / BW / CR 移进调制台，与「取值 / 取舍」同屏。这样既保留了 6 条概念的基线，又消除了旧页「概念块 + 参数表」的重复。
-3. **参数按「旋钮」排，不按「表格行」排**。SF 用 6 级阶梯（2^SF 码片、相对速率每级减半），BW 用窄→宽的梯度条，CR 用 4 组冗余格；低速率优化单独成条，并标在 SF11 / SF12 上。所有图只表达方向，不标实测值。
+3. **参数按「旋钮」排，不按「表格行」排**。SF 用 6 级阶梯（每符号 2^SF 个码片、固定带宽下符号速率每级减半），BW 用窄→宽的梯度条，CR 用 4 组冗余格；低速率优化单独成条，按 §4.4 的示例带宽标色。所有图只表达方向，不标实测值。
 4. **合规按「包含关系」画，不按「并列行」画**。频段尺把 433.05–434.79 的 ISM 子段放在 430–440 业余段内部（按真实比例放在 30.5%–47.9% 的位置），把 470–510 单列，把 868 / 915 隔在「境外 · 不适用」的虚线段里；四张卡再给完整原文。这样「同一段里两种法律身份并存」在版面上可见。
 
 ### 2.3 能力边界（一条不多）
@@ -173,7 +173,7 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 - **不新增视图**：没有详情页 / 抽屉 / 弹层 / 页内锚点 / 第二个题库；卡片与行都不是链接。
 - **不新增输出**：没有复制、分享、导出、打印、下载。
 - **不新增数据**：身份拆分、SF 阶梯、频段尺、三个小图与标签都是**呈现派生**；原文仍是唯一事实。
-  所有派生图都在面板脚注标注「示意」；2^SF 码片与相对速率只在原文「每个数据位展开成 2^SF 个码片」「每升一级速率减半」之上做算术。
+  所有派生图都在面板脚注说明来源；码片数按符号计算，符号速率以相同带宽下的 SF7 为基准。
 - **不加业务读数**：不使用 `F.stat` / `F.readout` / `F.meter`；页头计数是编译期条目的静态元数据，不是业务读数。
 - **不扩外部能力**：不改 `core::search` 索引、不改 `topic_quiz` / `related` 登记；本页未收录、未登记就照实写「未收录 / 不出现」。
 
@@ -275,9 +275,9 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 
 - **SF 旋钮**（宽卡）：
   - 名称「扩频因子 SF」，取值 `7–12`，「是什么」用概念原文，「取舍」用参数原文。
-  - 内嵌 **SF7–SF12 六阶阶梯**：每阶给 `2^SF` 码片数（128 → 4096）与相对速率（1× → 1/32）；
-    顶端标「SF7 · 最快」「SF12 · 最远」，中间标「码片 / 位 = 2^SF · 每级 +2.5 dB / 速率减半」。
-  - SF11 / SF12 的柱体改为金色，提示这两级落在低速优化区间。
+  - 内嵌 **SF7–SF12 六阶阶梯**：每阶给每个符号的 `2^SF` 个码片（128 → 4096）与相对符号速率（1× → 1/32）；
+    顶端标「SF7 · 最快」「SF12 · 最远」，中间说明固定带宽下每升一级灵敏度提高约 2.5 dB、符号速率减半。
+  - 示例带宽为 125 kHz，按符号周期 `2^SF / BW` 超过 16 ms 标金色（SF11 / SF12）；其他带宽不能照搬。
 - **BW 旋钮**：取值 `62.5–500 kHz`；一条窄→宽的梯度条，下方标「速率 ↑ / 灵敏度 ↓」与两端读法「窄端：更抗噪、更慢 / 宽端：更高速、灵敏度更低」，用原文说明「越宽速率越高、灵敏度越低」。
 - **CR 旋钮**：取值 `4/5、4/6、4/7、4/8`；四行格子，前 4 格为数据位、其余为冗余位；
   标注「冗余少 · 快」「冗余多 · 抗干扰」，用原文说明「冗余越少越快、越容易被干扰破坏」。
@@ -300,7 +300,7 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 
 ### 4.6 操作底线（5 条）
 
-- 5 行，每行「序号 / 标签 / 原文」；标签依次为 `用途 / 边界 / 定位 / 并存 / 时效`。
+- 5 行，每行「序号 / 标签 / 原文」；标签依次为 `用途 / 边界 / 网络角色 / 并存 / 时效`。
 - 行序保持 core 原文顺序；标签只帮助扫读，不改写正文。
 - 第 4 条「同段并存」与频段尺的图注互相对应；第 5 条「以现行规定为准」与页头范围说明互相呼应。
 
@@ -363,7 +363,7 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 | CSS 线性调频曲线 | 频率随时间扫过 | 原文「线性调频扩频（CSS）」 | 不标带宽、不标时间、不标实际频率 |
 | 网状节点 | 多节点互联 | 原文「开源离网网状通信项目」 | 不画真实拓扑、不标节点数 |
 | 骨干链路 | 站点间高速链路 | 原文「2.4 / 5.8 GHz 改固件 Wi-Fi 搭高速数据网」 | 不标距离、不标吞吐 |
-| SF 阶梯 | 2^SF 码片、每级 +2.5 dB / 速率减半 | 原文「2^SF 个码片」「每升一级 +2.5 dB、速率减半」 | 不标绝对灵敏度、不标实测距离 |
+| SF 阶梯 | 每符号 2^SF 个码片、每级约 +2.5 dB / 符号速率减半 | 125 kHz 示例，见 §4.4 | 不标绝对灵敏度、不标实测距离 |
 | BW 梯度 | 越宽越快、灵敏度越低；两端各一句读法 | 原文「越宽速率越高、灵敏度越低；越窄越抗噪但越慢」 | 不标具体带宽点（仅两端 62.5 / 500） |
 | CR 格子 | 4/5 → 4/8 冗余比例 | 原文「冗余比例，从 4/5 到 4/8」 | 不标编码增益、不标码长 |
 | 频段尺 | 四个频段的包含与不适用关系 | 原文四条频段与「同段并存」 | 430→915 不全轴等比；不标其他频段 |
@@ -410,8 +410,8 @@ S9 的版式把这条梯子拆成五块可读的仪表：
 5. **计数文档**：同步 `s9-console-page-coverage.md`（标题 / 口径 / §1 / §2 / §3 / §6）、
    `s9-console-design-structure.md`、`s9-console-design-spec.md`、`s9-console-kit-mapping.md`、
    `s9-console-data-readiness.md`、`s9-console-data-todo.md` 与 `docs/README.md` / `README.en.md` 的 64 / 122 口径。
-6. **产品代码**：未改 `crates/app/src/pages/lora.rs`、未改 `crates/core/src/lora_knowledge.rs`、
-   未改 `core::search` / `topic_quiz` / `related`。本方案只在设计板内生效。
+6. **产品代码**：设计板落板阶段未改 `crates/app/src/pages/lora.rs`、`crates/core/src/lora_knowledge.rs`
+   与 `core::search` / `topic_quiz` / `related`；现代风产品落地见 §10（像素风仍保留旧版，搜索 / 自测 / 相关主题仍不扩）。
 
 ---
 
@@ -452,9 +452,128 @@ node --check docs/design/modern/s9/src/core.js
 
 ## 9. 不适用范围与非目标
 
-- **不改产品页**：`crates/app/src/pages/lora.rs` 与像素风 / 现代风样式均保持现状；本方案是设计板提案。
+- **产品页边界**：落板阶段产品页保持现状；现代风按本方案落地见 §10，像素风保留旧版四块，不扩搜索 / 自测 / 相关主题。
 - **不扩数据**：不新增频段、功率限值、设备型号、固件版本、组网参数或申报流程；一切以 core 原文与「工信部现行规定」为准。
 - **不扩能力**：不新增搜索、筛选、排序、收藏、详情、复制、分享、导出、打印、页内锚点、题库或存储。
 - **不改外部索引**：不把 `lora_knowledge` 加入 `core::search`，不把 `/lora` 加入 `topic_quiz` / `related`；
   这些是产品数据决策，不是本次页面设计的一部分。
 - **不把示意图当读数**：SF 阶梯、频段尺、CSS / 网状 / 骨干小图都只表达原文关系，不承担测量或合规判定。
+
+---
+
+## 10. 产品落地记录（2026-12-19）
+
+现代风 `/lora` 已按本方案落成 S9 数据网身份梯，像素风保留旧版四块。
+
+- **文件与划分**：`crates/app/src/pages/lora/{mod.rs,pixel.rs}` 按皮肤派发；现代风拆为
+  `crates/app/src/pages/lora/modern/`（`page.rs`：页头 + 四块面板，首帧挂身份三读与调制台，
+  频段与要点各包一层 `Deferred`，占位 `30rem` / `18rem`；其余按一文件一组件拆分）。
+- **复用现有组件**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 /
+  静态标签与右栏）、`ModernPanel`（四块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ui::Badge`
+  （`STATIC · 编译期` 中性 / `SIG · READ` 蓝）、`ModernTermName`（旋钮名称「扩频因子 SF」等拆词头 +
+  等宽后缀）、`Deferred`、`TextValue`、`i18n::{pair, t, tf, tp}`、`kt_tracked`
+  （`data::use_knowledge_i18n()`）、`ham_web_core::text::format_ordinal`、`kit_modern::flag_attr`
+  （`data-low` / `data-redundant` 的 1/0 标记）。
+  **新增跨页通用组件**：`kit_modern::ModernPanelFoot`（面板脚注 `<p>` 容器），供数字通信原理七块、
+  调制理论六块与本页四块共 17 块仪器面板的脚注复用；各页 `panel_foot.rs` 保留为薄包装以维持页面类名。
+  **新增页内复用小组件**：`PanelFoot`（四块面板共用）、`IdentityGlyph`（CSS / 网状 / 骨干三形态，
+  身份卡共用）、`SfGlyph` / `BwGlyph` / `CrGlyph`（三旋钮各自示意）、`BandRail` / `BandCard` /
+  `LayerMonitor`；其余 `LorHead`、`IdentitiesPanel`、`IdentityCard`、`BenchPanel`、`KnobCard`、
+  `BandsPanel` 为本页专属结构；`TipsPanel` 只向三页共用的 `ModernTipsPanel` 传递类名、数据、标签与脚注。
+- **样式与交互**：新增 `crates/app/style/modern/kit/51-lora.css`（本页 `md-lor-*` 共 103 个类，
+  分片内 94 个，其余 9 个由共享页头、要点和脚注分片提供；追加到
+  `kit.css` 并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头底座、
+  `12-instrument.css` 的面板标题 / 口径 / 脚注与 `<480` 口径可见列表、`interaction.css` 的 `read`
+  签名章节编号排除列表同步加入 `.md-lor-page` / `.md-lor-panel-foot`。版式按设计板取值：桌面页头
+  320px 身份梯、身份三读 3 列、调制台 1.35fr : 1fr : 1fr（SF 含 6 阶阶梯）、频段尺 10 / 18 / 8
+  跨距 + 2×2 执照卡、要点三列子网格；`<1024` 页头纵排、身份梯 380px 横排、身份单列、调制台 SF
+  通栏 + BW / CR 两列、频段 2 列；`<720` 身份梯收起、全部单列、频段尺三段纵排、内距 13px；
+  `<480` 标题 24px 且面板口径保持可见。页面无输入、按钮、链接与悬停动作；`read` 签名只排除仪器
+  面板标题的章节编号。i18n 细节：身份梯的身份标签允许折行并限制 `max-width: 132px`（避免把名称列
+  压成 0 宽）；编码率注释取消 `nowrap`（避免长译文溢出卡片）。
+- **数据口径**：两套皮肤共用 `ham_web_core::lora_knowledge::{LORA_CONCEPTS, LORA_PARAMS,
+  LORA_COMPLIANCE, LORA_TIPS}`（两套皮肤同步采用 §10.2 校正的符号单位）。core 补 `LoraIdentity`、`LoraKnob`、`LOW_RATE_PARAM` /
+  `low_rate_param`、`SfStep` / `SF_STEPS`（2^SF 码片与相对速率）、`CR_RATIOS` / `CR_DATA_BITS`、
+  `bandwidth_ends`、`LoraLicense` / `LORA_LICENSES` / `license_of_index`、`band_parts`、
+  `ISM_SUBBAND_LEFT_PCT` / `ISM_SUBBAND_WIDTH_PCT` 与 `lora_knowledge::glyph::CHIRP`（设计板同款
+  chirp 点串）及单测。页面层用 `IDENTITY_META` / `KNOB_LATINS` / `BAND_POWER_KEYS` /
+  `RAIL_SEGMENTS` / `TIP_TAG_KEYS` 定义呈现派生，计数全部由数组长度派生；所有图与标签只表方向，
+  原文整句是唯一语义来源。不写 URL、不落盘、不发请求；不扩 `core::search` / `topic_quiz` / `related`。
+- **i18n**：新增 `knowledge.lor-*` 词条 67 条（zh / en / es 三份齐全，数量词条走 `tp` 复数）。
+  为满足「中文释义全局唯一」与复用：`{} 概念` 复用 `knowledge.mdm-concept-count`、`{} 要点` 复用
+  `knowledge.lc-tip-count`、`{} 条 · 原文顺序` 复用 `knowledge.lc-notes-meta`、`要点 / KEY POINTS`
+  复用 `knowledge.mdm-rules-panel`、标签脚注复用 `knowledge.dcm-tips-foot`、「调制」复用
+  `rpg.station-modulation`（同步把 en / es 的 `Modes` / `Modos` 修正为 `Modulation` / `Modulación`）、
+  「开源」复用 `knowledge.mdm-license-open`、「用途」复用 `common.uses`、「网络角色」用 `knowledge.lor-tip-tag-role`、
+  「取值 / 取舍 / 法律身份」复用现有 `knowledge.lora-*`、静态标签复用
+  `exam.static-compile-time` / `exam.reference-page-tag`、标题 / 副标题复用原词条。已执行
+  `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **范围说明**：去掉设计板里「本路由未登记自测与相关主题」这一句说明，只保留功能边界；设计板
+    专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页；本路由仍无自测 / 相关主题，
+    页面不画假块。
+  - **面板脚注与文案**：设计板的「逐字照录 core」改为「逐字照录原文」；低速率优化标签取 core 原文
+    「低速率优化」。与调制理论、数字通信原理统一使用「要点 / KEY POINTS」，不单独采用设计板的「操作底线」。
+  - **对比度**：频段卡的「功率 / 适用」标签原设计取 `--line-strong`，浅色下不足 4.5:1（axe 报错），
+    产品改用 `--md-fg-muted`；其余装饰序号 / 说明沿用 `--md-fg-muted`。
+  - **断点归一化**：设计板 `max-width: 1100px` 的平板降级与 `max-width: 1023px` 合并到产品
+    `(width < 1024px)`；`max-width: 720px` 对应 `(width < 720px)`。
+- **验收**：`e2e/tests/lora_modern.spec.ts` 覆盖派生计数 / 身份梯 / 身份三读 / 三旋钮与 SF 阶梯 /
+  频段尺与 4 张卡 / 要点逐字 / 页尾无外壳块 / 三语 × 11 档宽度无溢出与断点行为 / 深浅色 axe 扫描 /
+  像素风旧版冒烟；`responsiveness.spec.ts` 增加首批内容与后两块挂载批次守卫。`cargo make check`、
+  `cargo make build-web`、`cargo make size-check` 通过（详见 performance.md §5.2）。第二轮同步校正设计板中的 SF 说明、刻度字号、柱高和标签。
+
+### 10.1 落地审核与修复跟踪
+
+2026-12-19 落地自查，范围为本页现代风实现。
+
+- [x] **LOR-01 · P1** 英语 / 西班牙语下身份梯 Meshtastic 的长身份标签（`Casi siempre sin licencia · micro-potencia`）在 320px 栏内把名称列压成 0 宽，单行高 321px。`.md-lor-layer-id` 改为允许折行并限制 `max-width: 132px`；修复后三语 1440 / 1024px 页头高度一致（西语 359px）。
+- [x] **LOR-02 · P2** 编码率注释 `white-space: nowrap` 让英 / 西语长译文溢出卡片并被面板裁切。`.md-lor-cr-note` 改为可折行、右对齐；三语 1440px 无溢出。
+- [x] **LOR-03 · P2** 频段卡「功率 / 适用」标签用 `--md-border-strong` 作文字色，浅色 390px axe 报 `color-contrast`。改走 `--md-fg-muted`，三语深浅色 axe 均 0 violations。
+- [x] **LOR-04 · P2** 三个仪器页各自维护一份面板脚注小组件。抽出 `kit_modern::ModernPanelFoot`，数字通信原理、调制理论与本页共 17 块面板复用；`knowledge.lor-tips-foot` 与 `knowledge.dcm-tips-foot` 中文重复，改为复用后者。
+
+本轮验证：`cargo make check`（`check-i18n` / `check-ui` / `check-structure` / 单测）通过；发布版实测与
+`lora_modern.spec.ts`、`responsiveness.spec.ts`、`lora.spec.ts` 结果见 `docs/engineering/performance.md` §5.2。
+
+### 10.2 第二轮审核与修复跟踪
+
+2026-12-19，`refactory-review` 审核 `HEAD` 到工作区的 56 个文件（现全部已暂存）。沿用 §10.1 的编号，按验收结果勾选。
+
+- [x] **LOR-05 · P1** SF 阶梯仅按 SF 标记低速率优化，读屏缺带宽条件。现在 `SfStep::low_rate` 使用 `low_data_rate_optimize_auto`，单测逐级核对；三语图注与读屏明确 125 kHz。同步校正知识库和设计板中「位 / 符号」的混用，41 个原文字符串逐一匹配。
+- [x] **LOR-06 · P2** 带宽刻度改用 `--md-text-3xs`，390px 中文「窄 / 宽」实测 10 → 12px。字号检查改为遍历实际文本节点，要求两端刻度均命中。
+- [x] **LOR-07 · P2** 取消窄屏 52px 网格覆盖，容纳 58px 的 SF12 柱体。390px 数值行底边到柱顶实测 −5.5 → +0.5px。三语 11 档宽度逐列检查，合成旧版样式的自测能检出重叠和小字。
+- [x] **LOR-08 · P2** AREDN 标签和脚注改用「网络角色 / Network role / Función en la red」，三语断言通过；地图定位操作保留 `log.locate`。
+- [x] **LOR-09 · P2** 三页共用 `ModernTipsPanel`、计数和 `12-instrument.css`，五标签脚注走 `five_tip_foot`。保留各页定位类名与调制理论的字号差异。数字通信原理、调制理论、LoRa 页面用例均通过；三语四档复测两块延迟面板均高于占位。
+- [x] **LOR-10 · P3** 删除 LoRa 和数字通信原理的重复脚注内距，`12-instrument.css` 统一提供；LoRa 实测桌面 16px、窄屏 13px。
+- [x] **LOR-11 · P3** `data-glyph` 与 SVG 均由 `GlyphKind` 派生，三张卡依次为 `chirp / mesh / backbone`。标题按 §10 的仪器页统一口径保留「要点」。
+- [x] **LOR-12 · 验收** `cargo make ci` 通过，68 项资源在预算内；发布版首帧和体积记录见 [性能文档](../../engineering/performance.md) §1.4、§5.2。设计板夜间 / 日间两组样式拆分一致。
+
+发布版 Chromium 回归共 91 项通过：
+
+- `lora_modern`、`lora`、`digital_comms_modern`、`modulation_modern` 共 45 项。
+- `responsiveness` 全部 34 项。初跑术语表的屏下等待态断言失败，单独复跑三次均复现：术语表面板都从首屏开始，长列表也高于视口，按规则直接入场。保留术语表首屏防闪烁检查，另用 LoRa 要点短面板验证屏下位移、过渡和实际滚入，不修改产品动效。
+- `mobile_overflow` 与 `i18n_layout` 限定 `/lora`、`/modulation`、`/digital-comms`、`/map`，像素风和现代风各 6 项，覆盖中 / 英 / 西语。
+
+### 10.3 第三轮审核与修复跟踪
+
+2026-12-19，`refactory-review` 复核 `HEAD` 到工作区的 56 个文件（与 §10.2 同一批，已全部暂存）：
+结构与视觉 1:1 对照通过（页头 / 身份三读 / 调制台 / 频段尺与执照卡 / 要点、`<1024` 与 `<720` 重排、
+类名 103 个、67 条三语词条、core 31 条中文原文逐字命中设计板），无阻断性逻辑 / 安全 / 性能问题。
+本轮逐项修复审核列出的 P2 / P3 项并落盘跟踪（LOR-13 起）。
+
+- [x] **LOR-13 · P2** `.md-lor-bw-scale` 用 `--md-text-3xs`：该 token 只在中文抬到 12px，英 / 西语下实际 10px（原型与设计稿 §5.2 都是 12px，LOR-06 的检查只查汉字，漏掉英 / 西语）。改用 `--md-text-xs`（三语恒 12px）；`lora_modern.spec.ts` 的 `inspectLadderAndLabels` 新增 `scaleSmall`，三种语言逐档断言带宽刻度无 <12px，自测同步覆盖「旧版 10px 刻度」。
+- [x] **LOR-14 · P2** `kit_modern::ModernTipsPanel` 只用 `debug_assert_eq!` 校验要点与标签数量，release 下 `zip` 会静默截断多出来的行；`five_tip_foot` 的 5 槽签名与 `knowledge.dcm-tips-foot` 模板没有绑定。改为 release 也生效的 `assert_eq!`，并给模板补单测（中文模板恰有 6 个 `{}`：5 标签 + 1 条数，填充结果逐字断言）。
+- [x] **LOR-15 · P2** SF 阶梯读屏的「SF11、SF12」写死在三语词条里，与 `SfStep::low_rate()` 各算一份（低速率档位变化会漂移）。`knowledge.lor-sf-aria` 改为第 4 个占位符，`sf_aria_text` 由 `SF_STEPS.filter(low_rate)` 派生（以 core 原文同款 ` / ` 连接）；单测与 `lora_modern.spec.ts` 的读屏断言同步。
+- [x] **LOR-16 · P2** `BAND_POWER_KEYS` 的 4 条功率短语是 core 合规原文里已有片段的第二份译文（en / es 已出现同义不同词）。补单测逐卡断言中文短语是 `LORA_COMPLIANCE[i].2` 的子串，core 文案改动会在单测处红。
+- [x] **LOR-17 · P2** 文档事实错误：本文 §10.2 的「44 个文件（含未暂存修改）」改为「56 个文件（现全部已暂存）」；`docs/engineering/performance.md` §5.2 的「66 条 `knowledge.lor-*`」改 67（实际新增 67，与本文 §10 一致）。
+- [x] **LOR-18 · P3** core 清理与去隐式假设：删掉无调用者的 `LoraLicense::as_str` 与仅测试用的 `LoraLicense::ALL`；`bandwidth_ends` 不再 `expect`，缺分隔符时两端退化为同一串并补拆分单测；新增 `BAND_AMATEUR / BAND_ISM / BAND_METERING / BAND_ABROAD` 四个行下标常量，`RAIL_SEGMENTS`、读屏说明、图注与内嵌 ISM 子段改用常量取行，core 单测锁住四行内容与执照身份。
+- [x] **LOR-19 · P3** app 侧清理与可访问性：`BwGlyph` 的 `bandwidth_ends()` 提到组件体只解析一次；`md-lor-panel-foot` 提为 `panel_foot::PANEL_FOOT_CLASS` 一处定义（要点面板复用）；频段尺的 `role="img"` + `aria-label` 从 `.md-lor-rail` 移到 `.md-lor-rail-row`，图注「同段并存…」与图例重新暴露给读屏（e2e 断言图注不在图形内）；身份卡标题在名称与英文全称之间补空格（读屏不再连读「LoRaLONG RANGE」）；`head.rs` 去掉冗余 `md-mono`（共享规则已设等宽）；模块文档与 `51-lora.css` 头注释统一称「要点」。图例第三项保留复用 `lor-rail-role-abroad`（「境外 · 不适用」）：中文释义唯一，不另开重复词条。
+- [x] **LOR-20 · P3** `rpg.station-modulation` 的 en / es 译文（Modes / Modos → Modulation / Modulación）同时影响任务地图的关卡短标签。`modern_quest_map.spec.ts` 新增 en 用例：关卡带显示 `Modulation`，320 / 390px 无横向溢出。
+- [x] **LOR-21 · 验收** `cargo make check`（fmt / clippy / 单测 / i18n / check-ui / check-structure / press-check / 文档与清单守卫）通过；`cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内；主包 wasm br 2,970,192 B、样式表 br 102,803 B，见 performance.md §5.1 / §5.2）；发布版 Chromium 回归 `lora_modern`（13）、`lora`（7）、`modern_quest_map`（10，含新增 en 用例）、`digital_comms_modern` + `modulation_modern`（25）、`responsiveness -g LoRa`（2）共 57 项通过。
+
+本轮不改项（有意保留）：
+
+- **频段卡 `430–440 MHz` 的可访问名**：原型就是 `<b>430–440</b><i>MHz</i>`，在两者间加空格会多出约 3px 宽、破坏 1:1；`<i>` 已设 5px 左距，读屏按元素切分通常正常，仅记录不改。
+- **`md-lor-count` 窄屏英 / 西语 11px**：来自共享 `09-page-head.css` 的既有规则（七个仪器页一致），不是本页引入。
+- **体积预算余量**：本轮不再提高上限；wasm 余量约 0.18%、样式表约 1.2%，下一次整页落地前需先做预算盘点。
+

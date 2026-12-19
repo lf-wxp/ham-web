@@ -7346,7 +7346,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 .s9-lor-bw { margin-top: 8px; padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
 .s9-lor-bw-bar { height: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .s9-lor-bw-fill { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--green) 10%, transparent), color-mix(in srgb, var(--green) 48%, transparent)); }
-.s9-lor-bw-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.s9-lor-bw-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .s9-lor-bw-dir { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; color: var(--green); font-size: 12px; }
 .s9-lor-bw-ends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
 .s9-lor-bw-ends b { display: block; color: var(--fg); font-size: 12px; font-weight: 600; }
@@ -7499,7 +7499,6 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
   .s9-lor-knob[data-key='SF'] { grid-column: auto; }
   .s9-lor-knob { padding: 10px 11px 11px; }
   .s9-lor-sf-plot { gap: 3px; }
-  .s9-lor-sf-step { grid-template-rows: 16px 52px 18px 16px; }
   .s9-lor-cr-row { grid-template-columns: 32px minmax(0, 1fr); }
   .s9-lor-cr-note { display: none; }
   .s9-lor-lowrate { margin: 0 13px 4px; padding: 9px 11px 10px; }
@@ -7531,7 +7530,6 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 #board[data-view='mobile'] .s9-lor-page .s9-panel-head { flex-wrap: wrap; row-gap: 2px; }
 #board[data-view='mobile'] .s9-lor-page .s9-panel-head .s9-panel-meta { margin-left: 0; }
 #board[data-view='mobile'] .s9-lor-sf-plot { gap: 3px; }
-#board[data-view='mobile'] .s9-lor-sf-step { grid-template-rows: 16px 52px 18px 16px; }
 #board[data-view='mobile'] .s9-lor-cr-row { grid-template-columns: 32px minmax(0, 1fr); }
 #board[data-view='mobile'] .s9-lor-cr-note { display: none; }
 #board[data-view='mobile'] .s9-lor-lowrate { margin: 0 13px 4px; padding: 9px 11px 10px; }
