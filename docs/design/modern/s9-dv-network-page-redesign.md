@@ -2,9 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/dv-network` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_dv_network`（`docs/design/modern/s9/src/pages/pg_dv_network.js` + `s9/style/page-specific.css` 的 `.s9-dvn-*` 段），
-> **产品页未改**（`crates/app/src/pages/dv_network.rs` 仍是 `KnowledgePage` + 两张 `TableSection` +
-> `ConceptsSection` + 两张 `BulletSection`，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/dv_network.rs` 的**现行全部功能**——页头标题 / 副标题、「主要网络」4 行 × 3 列、
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/dv_network/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 组网台
+> （NETWORK BENCH），像素风保留旧版「页头 + 两张表 + 一张定义卡 + 两列要点」；落地记录、产品取舍与验收见 §10。
+> **功能基线**：重构前 `crates/app/src/pages/dv_network.rs` 的**全部功能**——页头标题 / 副标题、「主要网络」4 行 × 3 列、
 > 「DMR 机理：时隙 / 色码 / Tier」6 条概念、「接入要点」4 条、「模拟中继联网（语音网关）」3 行 × 3 列、
 > 「联网接入要点」5 条，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > 页尾**没有**溯源行，也没有页面级自测组件（自测属于外壳）；本文不把它们画成页面内容。
@@ -14,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/dv-network`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 重写与
+> 像素风保留策略见 §10。
 
 ---
 
@@ -30,7 +30,7 @@
    新设计把每行做成一张卡：序号 + 网络名 + 厂商徽标 + 派生「入口」+ 说明原文，2×2 排布；
    「厂商」不再是一列 124px 的窄列（手机上还会把「多厂商」折成两行），而是卡右上角的一枚徽标。
 3. **DMR 机理第一次有了形状**。旧页 6 条概念是一条 410px 的定义列表。新设计拆成三段：
-   顶部一条 **30ms 帧 / 两时隙 / 12.5kHz** 的帧条；中间 3 条机理行（时隙 / 色码 / 通话组），
+   顶部一条 **60 ms 帧 / 两个 30 ms 时隙 / 12.5 kHz** 的帧条；中间 3 条机理行（时隙 / 色码 / 通话组），
    每条带一个形状（两时隙块、0–15 十六格刻度、TG / 单呼 chips）；底部一条 **Tier I → II → III 竖梯**，
    只有 Tier II 按原文标「最常用」。
 4. **两族各有一条同形链路**。旧页完全看不出「电台怎么连到外面」。新设计给两族各画 4 跳：
@@ -203,9 +203,9 @@
 │ ┌ 03 System Fusion [Yaesu]┐ ┌ 04 FreeDMR      [开源] ┐             │
 └───────────────────────────────────────────────────────────────────┘
 ┌ DMR 机理：时隙 / 色码 / Tier ──────────────────────────────────────┐
-│ 30ms 帧 · 12.5kHz 信道                                             │
+│ 60 ms 帧 · 12.5 kHz 信道                                             │
 │ [   SLOT 1   ][   SLOT 2   ]        TDMA · 一帧两时隙    同一信道   │
-│ 01 TDMA 时隙        DMR 每 30ms 一帧分成两个时隙……                  │
+│ 01 TDMA 时隙        DMR 的 TDMA 帧长为 60 ms……                  │
 │    [1][2]                                                          │
 │ 02 色码 Color Code  0–15 共 16 个值……                              │
 │    ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮  0–15 · 16 值                                 │
@@ -280,7 +280,7 @@
   - 网络卡：序号 13px + 16px 名称 + 右上厂商徽标；「入口」chip 行；13px 说明。
 - **DMR 机理**（731px）：面板头 → 帧条（103px）→ 3 条机理行（`26px | 208px | 1fr`）→ Tier 带 →
   3 条 Tier 行（`20px | 104px | 1fr`）→ 脚注。
-  - 帧条：`30ms 帧 · 12.5kHz 信道` + 两格 `SLOT 1 / SLOT 2` + 底行 `TDMA · 一帧两时隙` / `同一信道`。
+  - 帧条：`60 ms 帧 · 12.5 kHz 信道` + 两格 `SLOT 1 / SLOT 2` + 底行 `TDMA · 一帧两时隙` / `同一信道`。
   - 机理行：术语 + 形状在左列（两时隙块 / 16 格刻度 / TG·单呼 chips），正文在右列。
   - Tier 竖梯：一条 20px 的轨串三级，圆点只有 Tier II 填蓝，标签 `最常用` 用蓝描边。
 - **接入要点**（260px）：4 行 `34px | 64px | 1fr`；序号、派生标签、13px 原文；行距 1.75。
@@ -396,14 +396,14 @@
 
 **面板头**：`DMR 机理：时隙 / 色码 / Tier` + `6 概念 · 一帧两时隙 → 三级 Tier`（标题沿用旧页原文）。
 
-**帧条**（103px）：`30ms 帧 · 12.5kHz 信道` 标签；两格 `SLOT 1` / `SLOT 2`（蓝描边、8% 蓝底）；
-底行 `TDMA · 一帧两时隙` 与 `同一信道`。全部 `aria-hidden`；只画原文写明的三个数，不推每时隙时长。
+**帧条**（103px）：`60 ms 帧 · 12.5 kHz 信道` 标签；两格 `SLOT 1` / `SLOT 2`（蓝描边、8% 蓝底）；
+底行 `TDMA · 一帧两时隙` 与 `同一信道`。全部 `aria-hidden`；对应正文中的一帧两个时隙，每时隙 30 ms。
 
 **三条机理行**（`26px | 208px | 1fr`）：
 
 | # | 术语 | 形状 | 原文 |
 | --- | --- | --- | --- |
-| 01 | TDMA 时隙 | 两个编号块 `1` / `2` + `30ms · 2 时隙` | DMR 每 30ms 一帧分成两个时隙…… |
+| 01 | TDMA 时隙 | 两个编号块 `1` / `2` + `2 × 30 ms` | DMR 的 TDMA 帧长为 60 ms…… |
 | 02 | 色码 Color Code | 16 格刻度（首尾填蓝）+ `0–15 · 16 值` | 0–15 共 16 个值…… |
 | 03 | 通话组与私有呼叫 | `TG` / `单呼` 两枚 chips + `按地址路由` | 每个时隙上再按「通话组 Talkgroup」…… |
 
@@ -413,8 +413,7 @@
 - 每行 `Tier I / II / III`（13px mono）+ 派生标签（`无中继 · 不联网` / `最常用` / `商用为主`）+ 原文。
 - 「最常用」取自 Tier II 正文「业余与商用最常用」，不表示本页推荐；Tier I 的「无中继 · 不联网」与
   Tier III 的「商用为主」同样取自正文。
-- **脚注**：6 条概念逐字照录 `DMR_BASICS`：前 3 条是机理行，后 3 条是 Tier 梯；帧条与色码刻度都不表示
-  实际参数取值。
+- **脚注**：帧条和色码刻度不代表某台中继的配置；Tier II 的「最常用」不代表推荐。
 - **版式**：桌面三栏；≤720 改「序号 + 术语 / 形状 / 正文」三段。
 
 ### 4.4 接入要点（数字族）
@@ -518,7 +517,7 @@
 ### 5.4 交互与无障碍
 
 - **没有新增可聚焦控件**：网络卡与网关卡是 `<article>`，要点行是 `<div>`，链路跳是 `<div>`；都不进 Tab 序。
-- 帧条、机理形状、色码刻度、Tier 轨、链路连接全部 `aria-hidden`；说明、原文与要点文字是唯一语义来源。
+- 帧条、机理形状、色码刻度、Tier 轨、链路箭头均 `aria-hidden`；连接文字 RF / IP / VoIP 保留给读屏。
 - 中文不小于 12px；标签与读数不写死像素高度，行高随字号；窄屏不裁剪文字（链路跳名称允许两行）。
 - 对比度：浅色下正文 `--fg` 对卡面 16.71:1、蓝标签 5.13–5.52、橙标签 6.45–6.93、次要标签 5.21；
   深色沿用 S9 既有 token 组合（正文 17.66:1、蓝 6.36:1、橙 6.83:1）；
@@ -563,7 +562,7 @@
    若把链路与形状压回文字，就会回到旧页的问题。
 2. **链路是示意，不是拓扑**：4 跳只表达「射频进、IP 出」的相对位置，不表示频段、设备、协议栈或真实路由；
    脚注与契约面板都写明这一点。若未来产品要展示真实节点，应作为独立需求补数据源与时效边界。
-3. **DMR 帧条只画三个数**：30ms / 两时隙 / 12.5kHz 全部来自原文，不推每时隙 15ms，也不画色码与通话组的
+3. **DMR 帧条只标标准时序和信道带宽**：60 ms / 两个 30 ms 时隙 / 12.5 kHz 全部来自原文，不画色码与通话组的
    位域结构；core 没有这些字段，方案不新增。
 4. **厂商 / 开源是分类，不是推荐**：徽标只区分专有、多厂商与开源；Tier II 的「最常用」取自正文，
    不代表本页推荐。读者仍需按当地中继与法规选择。
@@ -598,7 +597,7 @@
 | 载荷行 | 数字「声码器 + 通话组」、模拟「模拟语音 · 无通话组」 | 取自 core 注释与 DMR / WIRES-X 原文的语义对照 |
 | 入口标签 | 反射器 / 时隙与通话组 / 房间与节点 / 多协议桥接 | 各取说明关键词；说明整句照录 |
 | 厂商徽标 | 专有中性、多厂商蓝、开源绿 | 厂商字段照录（Icom / 多厂商 / Yaesu / 开源） |
-| 帧条 | 30ms / 两时隙 / 12.5kHz | 不推每时隙时长；脚注声明 |
+| 帧条 | 60 ms / 两个 30 ms 时隙 / 12.5 kHz | 帧长与时隙时长分别标注 |
 | 色码刻度 | 0–15 共 16 格 | 不写具体色码值；脚注声明 |
 | 机理形状 | 两时隙块 / 16 格 / TG·单呼 | 只表达形状，`aria-hidden` |
 | Tier 标签 | 无中继 · 不联网 / 最常用 / 商用为主 | 取自 Tier 正文；不表示推荐 |
@@ -618,7 +617,7 @@
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/dv-network']`：来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_dv_network.js`；原位提升不新增脚本 |
 | 同步 | `s9-console-page-coverage.md` §6 行改为页面级板 + `OVR-/dv-network`；spec / structure / kit-mapping / data-readiness / data-todo 的页面级 / 骨架计数同步为 66 + 120 |
-| 产品映射 | 产品页未改；落地时按 `.s9-dvn-*` 的结构与 token 重写 `crates/app/src/pages/dv_network.rs` 的现代风分支，`md-*` 类名另起，不复用 `s9-*`；像素风另议 |
+| 产品映射 | 落板当时产品页未改；现代风已按 `.s9-dvn-*` 的结构与 token 重写为 `crates/app/src/pages/dv_network/modern/`（`md-dvn-*` 类名另起，不复用 `s9-*`），像素风保留旧版式；见 §10 |
 
 ### 7.4 能力边界（明确不做）
 
@@ -649,7 +648,7 @@
 - [x] 1400 / 1024 / 900 / 720 / 390 与手机预览 360 / 480：页面无横向溢出，文字无裁剪。
 - [x] 390 档契约表按设计横向滚动（板专用表格），页面本身不横向滚动。
 - [x] 中文不小于 12px；10px 只用于纯数字 / 英文微标签。
-- [x] 帧条、机理形状、色码刻度、Tier 轨、链路连接均 `aria-hidden`；说明、原文与要点是唯一语义来源。
+- [x] 帧条、机理形状、色码刻度、Tier 轨和链路箭头均 `aria-hidden`；每段连接的协议名只播报一次。
 - [x] 没有新增可聚焦控件；Tab 序不因本页增加。
 - [x] 浅色主题下正文 / 标签 / 链接条可读（脚本核对对比度，§5.1）。
 - [x] 视口 360 / 390 / 480 与板内手机预览 390 均无横向溢出。
@@ -691,3 +690,170 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 120
 **旧页让读者读两张表、一张定义卡与九条要点；新设计先把两族分开，给每族一条同形链路，
 再把 DMR 的帧 / 色码 / Tier 变成可看的形状，最后按族核对接入要点 —— 链路与形状都是呈现，
 42 条原文仍是唯一事实，页尾的自测与相关主题退回到外壳位置。**
+
+
+---
+
+## 10. 产品落地记录（2026-12-20）
+
+现代风 `/dv-network` 已按本方案落成 S9 组网台，像素风保留旧版两张表 + 一张定义卡 + 两列要点。
+
+- **文件与划分**：`crates/app/src/pages/dv_network/{mod.rs,pixel.rs}` 按皮肤派发；现代风拆为
+  `crates/app/src/pages/dv_network/modern/`（`page.rs`：页头、数字语音网络与 DMR 机理同步首帧，
+  数字族接入要点 / 模拟中继联网 / 模拟族联网接入要点各包一层 `Deferred`，占位 `15rem` / `18rem` / `18rem`；
+  其余一文件一组件：`head.rs`、`families_card.rs`、`chain.rs`、`nets_panel.rs`、`net_card.rs`、
+  `dmr_panel.rs`、`frame_bar.rs`、`mech_row.rs`、`mech_viz.rs`、`tier_row.rs`、`tips_panel.rs`、
+  `gw_panel.rs`、`gw_card.rs`、`panel_foot.rs`）。
+- **复用现有组件**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 / 右栏）、
+  `ModernPanel`（五块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ModernPanelFoot`（五块脚注）、
+  `ModernTipsPanel`（两族要点共用；本次给共享组件加了可选的 `title` / `meta` 覆盖与 `children` 脚注槽，
+  旧调用不变）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`kt_tracked` + `data::use_knowledge_i18n()`、
+  `ham_web_core::text::format_ordinal`。落地时未新增跨页通用组件；第二轮审核把两页重复的页头计数词块
+  抽为共享 `kit_modern::ModernCountSpans`，见 §12 DVN-R2-6。
+- **页内小组件**：`PanelFoot`（五块面板共用 `md-dvn-panel-foot`）、`Chain`（两族同形的 4 跳链路 + 连接 + 载荷行）、
+  `MechVizGlyph`（两时隙 / 16 格色码 / TG·单呼 chips）、`FamiliesCard`（两族分列卡）；其余为本页专属结构。
+  `NET_META` / `MECHANIC_VIZ` / `TIER_META` / `GATEWAY_META` / 两族链路 / 要点标签词条集中在 `modern/mod.rs`，
+  行数由 core 常量长度派生，并有单测锁定与 core 对齐。
+- **样式与交互**：新增 `crates/app/style/modern/kit/53-dv-network.css`（本页 `md-dvn-*` 共 80 个类；追加到 `kit.css`
+  并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头、`12-instrument.css` 的面板标题 / 口径 /
+  脚注与要点、`interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-dvn-page` / `.md-dvn-panel-foot` 等类；
+  卡片 120ms 边框悬停写在 `interaction.css` 的 `read` 签名分支。版式按设计板取值：桌面页头 300px 两族分列卡、
+  链路 4 跳 + 3 连接 34px、2×2 网络卡、帧条 103px、机理行 26 / 208 / 1fr、Tier 行 20 / 104 / 1fr、
+  要点共享仪器要点子网格；`<1024` 页头纵排、两族卡 330px 横排、机理术语列收窄到 152px；`<720` 两族卡整宽、
+  链路 2×2（连接隐藏、跳内显示 RF / IP / VoIP）、卡片单列、机理与 Tier 改两段式、要点改两行式；
+  `<480` 标题 24px 且面板口径保持可见。设计板 `max-width: 1023px` / `max-width: 720px` 归一化为
+  `(width < 1024px)` / `(width < 720px)`（1024 与 720 采用宽档，与其它仪器页一致）。
+- **数据口径**：两套皮肤共用 `ham_web_core::dv_network::{DV_NETWORKS, DMR_BASICS, DV_NETWORK_TIPS,
+  ANALOG_LINKS, ANALOG_LINK_TIPS}`。core 补 `DMR_MECHANICS_COUNT`、`dmr_mechanics()` / `dmr_tiers()`
+  （把 `DMR_BASICS` 分成机理 3 条 + Tier 3 级）与 `family_split_pct()`（两族分色条 57.14% / 42.86%，
+  保留两位小数）及单测；页面层的入口、徽标色调、帧与色码形状、Tier 标签、身份 chips、要点标签与链路只做呈现派生，
+  所有计数由数组长度派生；不写 URL、不落盘、不发请求。
+- **i18n**：新增 `knowledge.dvn-*` 词条 62 条（zh / en / es 三份齐全；`dvn-net-count` / `dvn-mech-count` /
+  `dvn-gateway-count` 走 `tp` 复数）。复用既有词条：`shell.digital-voice`、`knowledge.d-star-dmr-digital`、
+  `knowledge.dmr-mechanism`、`knowledge.analog-radio-linking`、`knowledge.mdm-lane-voice`、`knowledge.specs`、
+  `home.prop-quality`、`tools.nec-design-reflector`、`learning.exam-schedule-entry-label`、
+  `knowledge.mdm-concept-count`、`knowledge.cw-tip-count`、`exam.formula-item-count`。
+  中文释义唯一：原拟的 `{} 条要点` 与 `knowledge.cw-tip-count` 重复，改为直接复用该词条；「频率」与
+  `contest.freq`（`Freq`）重复且缩写不合适，模拟族标签改写为「频率占用」（`Frequency use`）。
+  已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与
+    『相关主题』由路由外壳追加，不属于本页内容」一句；五块面板脚注只留读者提示（链路只标相对位置不表示频段或设备 /
+    帧条和色码刻度不代表某台中继的配置 / 节点身份不表示在线状态 / 要点标签只是分组不是筛选）；面板 meta 只留可读计数
+    （`4 网络 · 声码器 + 通话组`、`6 概念 · 一帧两时隙 → 三级 Tier`、`数字族 · 4 条`、`3 网关 · 不涉及声码器与通话组`、
+    `模拟族 · 5 条`，去掉「原文顺序」）；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **无障碍**：链路跳、网络卡、机理行与 Tier 的装饰编号（设计板 `--line-strong`）改用 `--md-fg-muted`——
+    窄屏下 `--md-border-strong` 对比度仅 1.88–2.01:1，axe 报 `color-contrast`；计数分隔点继承计数字色。
+    装饰形状（帧条、色码刻度、Tier 轨、链路箭头）保持 `aria-hidden`；连接文字随断点互斥显示。页面无新增可聚焦控件。
+  - **面板左轨**：`06-polish.css` 的层外 `.md-panel { box-shadow: none }` 会压过层内声明，按 RST 面板选中态的
+    先例把五块面板的 2px 左轨写在 `53-dv-network.css` 末尾的层外规则里。
+  - **共享要点面板**：`ModernTipsPanel` 增加可选的 `title` / `meta` 与脚注槽，数字族与模拟族各自提供标题、族名计数
+    与「标签只是分组」脚注；`<720` 正文保持 13px（设计板窄屏不降字号，不进共享的 12px 列表）。
+  - **两族分列卡**：`<720` 在共享 `<1024` 的 `actions` 里补 `justify-self: stretch` 并让右栏 `flex: 1 1 auto`
+    撑满整宽（设计板窄屏整宽）。
+  - **页头计数词块（英 / 西语适配，第二轮审核补登记）**：设计板计数是一整串文本；产品拆成不可断行的词块
+    （每组「计数 + 空格 + `<i>·</i>`」，组间 flex gap 6px，组间纯空白文本节点保留整行文本可读），
+    窄屏只在分隔符处换行、不拆数字与单位——与 DSP 采样台同一做法（`s9-dsp-page-redesign.md` 第 3 节），
+    两页共用 `kit_modern::ModernCountSpans`。
+  - **Tier 标签折行（英 / 西语适配，第二轮审核补登记）**：设计板 `.s9-dvn-tier-tag` 为 `white-space: nowrap`，
+    104px 列会裁切或左溢英西长标签（如 `Mostly commercial` / `Sin repetidor · sin red`）；产品改为
+    `max-width: 100%; overflow-wrap: anywhere` 在列内折行，不裁剪（`53-dv-network.css`）。
+  - **链路与形状是示意**：4 跳只标「射频进、IP 出」的相对位置；帧条只画 60 ms / 两个 30 ms 时隙 / 12.5 kHz，
+    色码刻度只画 0–15 共 16 格；读数见图示与正文。
+  - **Deferred 占位**：三块实测最低高度为数字族要点 260px（1440–900，中文）、模拟中继联网 310px
+    （en / es 1440）、模拟族要点 306px（1440–1024）；占位 `15rem`（240）/ `18rem`（288）/ `18rem`（288）
+    均低于实测下限。`responsiveness.spec.ts`「现代风数字语音组网」守卫首批三块同步与后三块分批。
+  - **像素风**：保留旧版式和行为（`pixel.rs`），通过共享正文同步修正 TDMA 时序。
+- **首次落地验证（审核前）**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 三语词典 / knowledge-i18n / check-ui /
+  check-structure / 文档守卫等）；`cargo make build-web` + `cargo make size-check` 通过（主包 wasm br
+  2,988,531 B ≤ 3,001,000 B，样式表 br 106,353 B ≤ 108,000 B，JS 胶水 16,751 B，`sw.js` 5,251 B，
+  `decode-worker.js` 2,896 B）。发布版 Chromium：`dv_network_modern.spec.ts` 13 项与 `dv_network.spec.ts`
+  2 项全过（含三语 × 12 档宽度的版式 / 溢出 / 控件守卫与 5 组深浅色 axe）；`responsiveness.spec.ts`
+  本页与 DSP 的分批守卫 2 项通过；`i18n_layout.spec.ts` 与 `mobile_overflow.spec.ts` 按 `/dv-network`
+  过滤、像素风与现代风各 3 项通过（三语、320 / 390px 与 12 档宽度无横向溢出与文本裁剪）。
+
+## 11. 审核修复 TODO（2026-12-20）
+
+**进度：7/7 已修复并验证（P1 × 1、P2 × 3、P3 × 3）。** 范围为 `/dv-network` 首次落地的 37 个暂存文件，位置按审核时版本记录。
+下列 `modern/` 指 `crates/app/src/pages/dv_network/modern/`，浏览器回归见 `e2e/tests/dv_network_modern.spec.ts`。
+
+- [x] **A3.4-1 · P1 · 帧时长**（E3，`crates/core/src/dv_network.rs:66`、`data/i18n/zh/knowledge.json:1211`）。
+  正文把时隙当成帧，三语帧标签均读出 30 ms。按 [ETSI TS 102 361-1 §10.2.3.0](https://www.etsi.org/deliver/etsi_ts/102300_102399/10236101/02.07.01_60/ts_10236101v020701p.pdf)
+  同步两套皮肤、知识库译文和设计板；检查每帧 60 ms，两个时隙各 30 ms。
+- [x] **C5.2-1 · P2 · 模拟语音**（E2，`modern/families_card.rs:40`、`modern/mod.rs:219`）。
+  共用词条导致中文页头丢失传输方式、英西语载荷变成传输方式。拆分词条，逐语言核对页头 VoIP 与链路模拟语音。
+- [x] **C5.2-2 · P2 · 脚注**（E2，`data/i18n/zh/knowledge.json:1222,1232,1244`）。
+  照搬存储和来源说明，使没有勾选框的页面暗示可以勾选。三语仅保留读图提示，检查两族要点、DMR 和网关脚注。
+- [x] **C4.3-1 · P2 · 链路读屏**（E2，`modern/chain.rs:21`、`53-dv-network.css:198`）。
+  桌面连接列整列隐藏于辅助技术，另一份标签又被 CSS 隐藏。仅隐藏箭头，检查 720px 两侧每条链路的三段协议均只读一次。
+- [x] **C7.3-1 · P3 · 计数分隔符**（E2，`53-dv-network.css:34`）。
+  分隔点用了低对比度边框色。改为继承文字色，深浅主题核对分隔点与计数字色一致。
+- [x] **A3.5-1 · P3 · 溢出检测**（E2，`dv_network_modern.spec.ts:505`）。
+  过滤隐藏元素后空集合也能通过。逐档检查四个可见词块，并用正常、超宽和隐藏样本验证检测器。
+- [x] **C5.2-3 · P3 · 英文入口**（E2，`modern/net_card.rs:31`、`data/i18n/en/knowledge.json:1371`）。
+  字段复用 `Entry`，脚注却写 `Access`。统一为 `Entry`，核对四张网络卡和对应脚注。
+
+### 11.1 回归记录
+
+- `cargo make ci` 通过：含格式、Clippy、单测、三语打包与词典校验、结构和设计板守卫、发布构建及 68 项体积预算。
+  [体积实测](../../engineering/performance.md) §5.1、§5.2；本轮未提高上限。
+- 发布版 Chromium **29 项通过**：`dv_network_modern.spec.ts` 14 项（含三语 × 12 档宽度、719 / 720px
+  无障碍树、5 组深浅色 axe）、`dv_network.spec.ts` 2 项、`responsiveness.spec.ts` 本页首帧 1 项；
+  `MOBILE_ONLY=/dv-network I18N_ONLY=/dv-network` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`
+  在像素风和现代风各 6 项。
+- 负向验证：先确认旧发布包仍为 30 ms 帧，再用新断言复现帧标签和模拟族页头两处失败；新发布包均通过。
+  `measureDvnCards` 的计数溢出判定改为恒假时，超宽样本漏报；改为恒真时，正常样本误报。两次自测均失败，恢复后通过。
+
+## 12. 第二轮审核结果与修复跟踪（2026-12-20）
+
+第二轮审核现代风 `/dv-network` 的全部未提交变更（审核时 43 个暂存文件，含暂存区）：
+**未发现 P1 / P2，P3 六项**（三处文档 / 注释口径、一处 e2e 断言消息、两处工程项）。
+**已验收 6/6**；全部在本轮修复，不改变设计板行为与产品功能。
+
+**审核范围**：43 个暂存文件（19 新增 / 23 修改 / 1 重命名）；页面 `/dv-network`
+（现代风 `pages/dv_network/modern/`、像素风 `pages/dv_network/pixel.rs`）；对照设计板
+`pg_dv_network.js`、`page-specific.css`（`.s9-dvn-*`）、本文档、`docs/ui/modern.md` §5.3、
+`docs/ui/modern-classes.md`、`s9-product-copy-cleanup.md` 与 `perf-budget.json`。
+
+### P3 · 同步修复
+
+- [x] **DVN-R2-1 · 文档页数口径**（`docs/ui/modern.md:595`）。§5.3 仍写「全分支 30 页的清理先例」，
+  与清理清单加入 `/dv-network` 后的 31 页（`docs/README.md:165`、`s9-product-copy-cleanup.md` §2 共 31 行）
+  不一致。改为 31 页。
+- [x] **DVN-R2-2 · 设计板同步遗留**（`docs/design/modern/s9/src/pages/pg_dv_network.js:2`、
+  `docs/design/modern/s9/style/page-specific.css:8035`）。板内基线路径仍写已迁走的
+  `crates/app/src/pages/dv_network.rs`，改为 `pages/dv_network/pixel.rs`（注明重构前为 `dv_network.rs`）；
+  样式表注释仍写「帧条：30ms / 两时隙 / 12.5kHz…不推每时隙时长」，与板内已改的
+  60 ms 帧 / 两个 30 ms 时隙（`pg_dv_network.js:65,191,206`）矛盾，改为「60 ms 帧 / 两个 30 ms 时隙 /
+  12.5 kHz 信道；色码刻度 0–15 共十六格」。
+- [x] **DVN-R2-3 · 词条数口径**（`docs/engineering/performance.md:276`）。首次落地条目写「新增 61 条
+  三语 `knowledge.dvn-*` 词条」，末态为 62 条（§11 审核修复拆出模拟族词条；下一条已写「本页共 62 条」）。
+  首落数字保留并补注「审核修复拆分模拟族后共 62 条」。
+- [x] **DVN-R2-4 · e2e 断言消息**（`e2e/tests/responsiveness.spec.ts:326`）。写「页头和六块面板都应挂载」，
+  本页 markers 为页头 + 五块面板（共 6 个）。改为「页头和五块面板都应挂载」。
+- [x] **DVN-R2-5 · 有意适配登记**（§10「产品映射与取舍」）。补登两处英 / 西语适配：
+  Tier 标签允许在 104px 列内折行（设计板 `white-space: nowrap` 会裁切长标签）；
+  页头计数拆成不可断行词块 + 6px 组距（设计板单串文本，与 DSP 采样台同一做法）。
+- [x] **DVN-R2-6 · 页头计数词块重复实现**（`modern/head.rs`、`pages/dsp_basics/modern/head.rs`）。
+  两页的计数词块构造循环（含注释）完全相同，是第二份拷贝。抽为
+  `crates/app/src/kit_modern/count_spans.rs` 的 `kit_modern::ModernCountSpans`
+  （外层类名由各页传入；每组「计数 + 空格 + `<i>·</i>`」、组间纯空白文本节点由组件统一生成），
+  两页 `head.rs` 改为传入 `Signal<String>` 列表；DOM 结构与三语行为不变，DSP 采样台同步受益。
+
+### 12.1 复验记录
+
+- `cargo make check` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check /
+  check-ui / check-structure（2915 个 `md-*` 类、断点与文档内链）/ readme-check / pixel-check / press-check /
+  data-sync-check 等）。
+- `cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内）。体积：主包 wasm raw
+  11,868,913 → **11,869,069 B**（+156 B），br 2,987,959 → **2,992,242 B**（+4,283 B，余 8,758 B ≈ 0.29%）；
+  样式表 br **106,443 B** 不变（余 1,557 B ≈ 1.44%）；JS 胶水 16,751 → **16,727 B**（−24 B），
+  `sw.js` 5,243 → **5,260 B**（+17 B），`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json`
+  基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2，预算上限未提高。
+- 发布版 Chromium **38 项通过**：`dv_network_modern.spec.ts` 14 项、`dv_network.spec.ts` 2 项、
+  `dsp_modern.spec.ts` 14 项（共享 `ModernCountSpans` 改变了两页页头实现，DSP 全量回归）、
+  `responsiveness.spec.ts` 本页与 DSP 首帧守卫 2 项；`MOBILE_ONLY=/dv-network,/dsp
+  I18N_ONLY=/dv-network,/dsp E2E_UI_STYLE=modern` 下 `i18n_layout.spec.ts` 与 `mobile_overflow.spec.ts`
+  三语各 3 项（共 6 项）。
+- 未运行项：未跑全量 e2e（只跑受影响与共用组件影响的 spec）；未单独执行 `cargo make ci`
+  （其组成 check / build-web / size-check 已分别通过）。

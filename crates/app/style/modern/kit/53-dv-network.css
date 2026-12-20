@@ -1,0 +1,851 @@
+/* ============================================================
+   数字语音组网 /dv-network（现代风 · NETWORK BENCH 组网台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_dv_network.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/dv-network」段，
+   以及 `docs/design/modern/s9-dv-network-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   300px 两族分列卡）→ 数字语音网络（4 跳链路 + 2×2 网络卡）→ DMR 机理
+   （60 ms 帧条 + 3 条机理 + 三级 Tier 竖梯）→ 数字族接入要点 4 条 →
+   模拟中继联网（4 跳链路 + 3 张网关卡与身份 chips）→ 模拟族联网接入要点 5 条。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则；卡片悬停走
+   `interaction.css` 的 read 签名分支。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板不进产品页；页头签名徽标已按清理口径删除。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头：等宽后缀改数字蓝（设计板 `--blue`），计数按组换行 ---------- */
+  .md-dvn-title-en {
+    color: var(--md-blue);
+  }
+
+  .md-dvn-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .md-dvn-count > span {
+    white-space: nowrap;
+  }
+
+  .md-dvn-count i {
+    font-style: normal;
+  }
+
+  /* 右栏两族分列：桌面 300px 纵排；<1024 移到页头下方 330px 横排；<720 整宽。
+     三档规则都写在这里，不依赖共享分片的 head-side 列表与导入顺序。 */
+  .md-dvn-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-dvn-head-side {
+      width: 300px;
+    }
+  }
+
+  .md-dvn-families {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-families-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-dvn-split {
+    display: flex;
+    height: 5px;
+    margin: 8px 0 7px;
+    overflow: hidden;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-dvn-split i {
+    display: block;
+    height: 100%;
+  }
+
+  .md-dvn-split i[data-tone='blue'] {
+    background-color: var(--md-blue);
+  }
+
+  .md-dvn-split i[data-tone='accent'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-dvn-family-row {
+    display: grid;
+    grid-template-columns: 8px auto auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 7px;
+    padding: 4px 0 5px;
+  }
+
+  .md-dvn-family-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-dvn-family-row[data-tone='blue'] .md-dvn-family-dot {
+    background-color: var(--md-blue);
+  }
+
+  .md-dvn-family-row[data-tone='accent'] .md-dvn-family-dot {
+    background-color: var(--md-accent);
+  }
+
+  .md-dvn-family-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-dvn-family-count {
+    color: var(--md-fg);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-dvn-family-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    text-align: right;
+  }
+
+  .md-dvn-families-foot {
+    margin-top: 3px;
+    padding-top: 7px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* ---------- 五块面板：贴住圆角内沿，左轨 2px 分族（数字蓝 / 模拟橙） ---------- */
+  .md-dvn-nets-panel,
+  .md-dvn-dmr-panel,
+  .md-dvn-gw-panel,
+  .md-dvn-tips-panel {
+    overflow: hidden;
+  }
+
+  /* 左轨的 box-shadow 见文件末尾的层外规则（`06-polish.css` 的层外 `.md-panel` 复位会压过层内声明）。 */
+
+  /* ---------- 链路条：4 跳 + 3 个连接；跳上编号保留顺序，连接上标射频 / IP ---------- */
+  .md-dvn-chain {
+    margin: 12px 16px 0;
+    padding: 9px 10px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-chain-row {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .md-dvn-hop {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface);
+  }
+
+  /* 装饰编号在浅色下取次要文字色（设计板 `--line-strong` 仅约 2:1，axe 会报对比度不足）。 */
+  .md-dvn-hop-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-dvn-hop-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* 连接标签在桌面由连接列承担，窄屏连接隐藏后才在跳内显示。 */
+  .md-dvn-hop-link {
+    display: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-con {
+    display: flex;
+    flex: 0 0 34px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .md-dvn-con em {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-con i {
+    position: relative;
+    width: 100%;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-dvn-con i::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 4px;
+    height: 4px;
+    border-top: 1px solid var(--md-border-strong);
+    border-right: 1px solid var(--md-border-strong);
+    transform: rotate(45deg);
+  }
+
+  .md-dvn-chain-foot {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-dvn-chain-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-chain-value {
+    margin-left: auto;
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-dvn-chain-value[data-tone='blue'] {
+    color: var(--md-blue);
+  }
+
+  .md-dvn-chain-value[data-tone='accent'] {
+    color: var(--md-accent-ink);
+  }
+
+  /* ---------- 网络卡：序号 + 名称 + 厂商徽标；入口 chip + 说明原文 ---------- */
+  .md-dvn-net-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px 0;
+  }
+
+  .md-dvn-net {
+    min-width: 0;
+    padding: 11px 13px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-net-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-dvn-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-dvn-net-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-dvn-vendor {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .md-dvn-vendor[data-tone='blue'] {
+    color: var(--md-blue);
+    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+  }
+
+  .md-dvn-vendor[data-tone='green'] {
+    color: var(--md-green);
+    border-color: color-mix(in srgb, var(--md-green) 45%, var(--md-border));
+  }
+
+  .md-dvn-net-access {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .md-dvn-field-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-chip {
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    line-height: 18px;
+  }
+
+  .md-dvn-net-desc {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 60 ms 帧条：两格等宽，各代表一个 30 ms 时隙 ---------- */
+  .md-dvn-frame {
+    margin: 12px 16px 0;
+    padding: 9px 11px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-frame-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-frame-body {
+    display: flex;
+    gap: 3px;
+    margin-top: 7px;
+  }
+
+  .md-dvn-slot {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border: 1px solid color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: color-mix(in srgb, var(--md-blue) 8%, transparent);
+  }
+
+  .md-dvn-slot em {
+    color: var(--md-blue);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    letter-spacing: .08em;
+  }
+
+  .md-dvn-frame-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* ---------- 机理行：序号沟槽 + 术语 / 形状 + 原文整句 ---------- */
+  .md-dvn-mechs {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-dvn-mech {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 208px) minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 11px 16px 12px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-dvn-mech-no {
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-dvn-mech-id {
+    min-width: 0;
+  }
+
+  .md-dvn-mech-term {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .md-dvn-mech-text {
+    margin: 1px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .md-dvn-viz {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .md-dvn-viz-slots {
+    display: flex;
+    gap: 2px;
+  }
+
+  .md-dvn-viz-slots i {
+    flex: 1 1 0;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 3px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .md-dvn-viz-cc {
+    display: flex;
+    gap: 2px;
+  }
+
+  .md-dvn-viz-cc i {
+    flex: 1 1 0;
+    height: 12px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-dvn-viz-cc i:first-child,
+  .md-dvn-viz-cc i:last-child {
+    background-color: var(--md-blue);
+  }
+
+  .md-dvn-viz-cap {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .03em;
+  }
+
+  .md-dvn-viz-tg {
+    display: flex;
+    gap: 4px;
+  }
+
+  .md-dvn-viz-tg i {
+    padding: 0 5px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 3px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 16px;
+  }
+
+  /* ---------- Tier 竖梯：一条轨串三级，只有 II 按原文标「最常用」 ---------- */
+  .md-dvn-tier-band {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 7px 16px;
+    border-top: 1px solid var(--md-border);
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-tier-band-title {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-dvn-tier-band-meta {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-dvn-tiers {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-dvn-tier {
+    display: grid;
+    grid-template-columns: 20px 104px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 10px 16px 11px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-dvn-tier:last-child {
+    border-bottom: 0;
+  }
+
+  .md-dvn-tier-rail {
+    position: relative;
+  }
+
+  .md-dvn-tier-rail::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    bottom: -12px;
+    left: 7px;
+    width: 1px;
+    background-color: var(--md-border);
+  }
+
+  .md-dvn-tier:first-child .md-dvn-tier-rail::before {
+    top: 50%;
+  }
+
+  .md-dvn-tier:last-child .md-dvn-tier-rail::before {
+    bottom: 50%;
+  }
+
+  .md-dvn-tier-dot {
+    position: absolute;
+    top: 5px;
+    left: 4px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: 50%;
+    background-color: var(--md-surface);
+  }
+
+  .md-dvn-tier[data-hot='1'] .md-dvn-tier-dot {
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    box-shadow: 0 0 0 3px var(--md-blue-wash);
+  }
+
+  .md-dvn-tier-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .md-dvn-tier-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-dvn-tier-tag {
+    max-width: 100%;
+    padding: 0 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 17px;
+    /* 英 / 西语标签比中文长：104px 列内折行，不裁剪。 */
+    overflow-wrap: anywhere;
+  }
+
+  .md-dvn-tier[data-hot='1'] .md-dvn-tier-tag {
+    color: var(--md-blue);
+    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+  }
+
+  .md-dvn-tier-text {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 要点：行结构与字号走共享 `12-instrument.css`，这里只按族换标签色 ---------- */
+  .md-dvn-tips-digital .md-dvn-tip-tag {
+    color: var(--md-blue);
+    border-color: color-mix(in srgb, var(--md-blue) 40%, var(--md-border));
+  }
+
+  .md-dvn-tips-analog .md-dvn-tip-tag {
+    color: var(--md-accent-ink);
+    border-color: color-mix(in srgb, var(--md-accent) 40%, var(--md-border));
+  }
+
+  /* ---------- 网关卡：名称 + 类型徽标 + 说明原文；身份 chips 压到卡底对齐 ---------- */
+  .md-dvn-gw-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px 0;
+  }
+
+  .md-dvn-gw {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 11px 13px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-dvn-gw-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-dvn-gw-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-dvn-kind {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .md-dvn-kind[data-tone='blue'] {
+    color: var(--md-blue);
+    border-color: color-mix(in srgb, var(--md-blue) 45%, var(--md-border));
+  }
+
+  .md-dvn-kind[data-tone='green'] {
+    color: var(--md-green);
+    border-color: color-mix(in srgb, var(--md-green) 45%, var(--md-border));
+  }
+
+  .md-dvn-gw-desc {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .md-dvn-gw-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  /* ---------- 平板：两族分列移到页头下方；机理术语列收窄 ---------- */
+  @media (width < 1024px) {
+    .md-dvn-page .md-page-head-actions {
+      grid-row: 5;
+    }
+
+    .md-dvn-head-side {
+      flex-direction: row;
+      align-items: flex-start;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .md-dvn-families {
+      width: 330px;
+    }
+
+    .md-dvn-mech {
+      grid-template-columns: 24px minmax(0, 152px) minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：网络与网关单列、链路 2×2、机理与 Tier 改两段式 ---------- */
+  @media (width < 720px) {
+    /* 设计板窄屏两族分列卡整宽：共享 <1024 的 actions 是 start 收缩宽，这里拉满。 */
+    .md-dvn-page .md-page-head-actions {
+      justify-self: stretch;
+    }
+
+    .md-dvn-head-side {
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-dvn-families {
+      width: auto;
+    }
+
+    .md-dvn-chain {
+      margin: 10px 13px 0;
+    }
+
+    .md-dvn-chain-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .md-dvn-con {
+      display: none;
+    }
+
+    .md-dvn-hop-link {
+      display: inline;
+    }
+
+    .md-dvn-net-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 10px 13px 0;
+    }
+
+    .md-dvn-frame {
+      margin: 10px 13px 0;
+    }
+
+    .md-dvn-mech {
+      grid-template-columns: 24px minmax(0, 1fr);
+      grid-template-areas:
+        "no id"
+        "no text";
+      row-gap: 6px;
+      padding: 10px 13px 11px;
+    }
+
+    .md-dvn-mech-no {
+      grid-area: no;
+    }
+
+    .md-dvn-mech-id {
+      grid-area: id;
+    }
+
+    .md-dvn-mech-text {
+      grid-area: text;
+    }
+
+    .md-dvn-viz {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .md-dvn-viz-slots,
+    .md-dvn-viz-cc {
+      flex: 0 0 96px;
+    }
+
+    .md-dvn-tier-band {
+      padding: 7px 13px;
+    }
+
+    .md-dvn-tier {
+      grid-template-columns: 18px minmax(0, 1fr);
+      grid-template-areas:
+        "rail id"
+        "rail text";
+      row-gap: 4px;
+      padding: 10px 13px 11px;
+    }
+
+    .md-dvn-tier-rail {
+      grid-area: rail;
+    }
+
+    .md-dvn-tier-id {
+      grid-area: id;
+    }
+
+    .md-dvn-tier-text {
+      grid-area: text;
+    }
+
+    .md-dvn-gw-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 10px 13px 0;
+    }
+  }
+}
+
+/* ---------- 面板左轨：层外声明，压过 `06-polish.css` 的 `.md-panel { box-shadow: none }` ----------
+   与 RST 面板选中态同一做法：层内声明会被层外复位吃掉，这里用页面作用域的高优先级选择器。 */
+html[data-ui-style="modern"] #route-content .md-dvn-page section.md-panel.md-dvn-nets-panel,
+html[data-ui-style="modern"] #route-content .md-dvn-page section.md-panel.md-dvn-dmr-panel,
+html[data-ui-style="modern"] #route-content .md-dvn-page section.md-panel.md-dvn-tips-digital {
+  box-shadow: inset 2px 0 0 var(--md-blue);
+}
+
+html[data-ui-style="modern"] #route-content .md-dvn-page section.md-panel.md-dvn-gw-panel,
+html[data-ui-style="modern"] #route-content .md-dvn-page section.md-panel.md-dvn-tips-analog {
+  box-shadow: inset 2px 0 0 var(--md-accent);
+}

@@ -27,6 +27,16 @@ pub fn ModernTipsPanel(
   classes: TipsPanelClasses,
   tips: &'static [&'static str],
   tag_keys: &'static [&'static str],
+  /// 面板标题。不传时沿用共享的「要点 / KEY POINTS」；需要区分两族或另起标题的页面
+  /// （如数字语音组网的数字族 / 模拟族要点）用它覆盖。
+  #[prop(optional, into)]
+  title: Option<TextValue>,
+  /// 面板口径。不传时用 `{} 条`；传了则按页面自己的计数口径（如 `数字族 · 4 条`）。
+  #[prop(optional, into)]
+  meta: Option<TextValue>,
+  /// 面板脚注（如「标签只是分组」这类读图提示），不传则没有脚注。
+  #[prop(optional)]
+  children: Option<Children>,
 ) -> impl IntoView {
   // 条数与标签数不等时不能静默截断（`zip` 会悄悄丢掉多出来的要点），运行期就报错。
   assert_eq!(
@@ -50,16 +60,20 @@ pub fn ModernTipsPanel(
       }
     })
     .collect_view();
+  let count = tips.len();
+  let title = title.unwrap_or_else(|| TextValue::i18n("knowledge.mdm-rules-panel"));
+  let meta = meta.unwrap_or_else(|| TextValue::from(Signal::derive(move || tips_meta(count))));
 
   view! {
     <ModernPanel
       class=classes.panel
       title_tag=PanelTitleTag::H2
       flush=true
-      title=TextValue::i18n("knowledge.mdm-rules-panel")
-      meta=TextValue::from(Signal::derive(move || tips_meta(tips.len())))
+      title=title
+      meta=meta
     >
       <div class=classes.list>{rows}</div>
+      {children.map(|children| children())}
     </ModernPanel>
   }
 }

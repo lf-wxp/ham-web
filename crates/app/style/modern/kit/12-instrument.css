@@ -59,7 +59,7 @@
 
   /* 这些页面在手机上保留面板口径（设计板手机版口径折行），覆盖上方的视觉收起。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page).md-page .md-panel-head-meta {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page).md-page .md-panel-head-meta {
       position: static;
       flex: 0 1 auto;
       width: auto;
@@ -73,11 +73,11 @@
   }
 
   /* 数字通信原理等仪器页的口径和脚注都是正文的一部分，长译文可以换行。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page) .md-panel-head-title {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page) .md-panel-head-title {
     line-height: 1.55;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page) .md-panel-head-meta {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page) .md-panel-head-meta {
     min-width: 0;
     max-width: 100%;
     margin-left: auto;
@@ -86,7 +86,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot) {
+  :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot) {
     margin: 0;
     padding: 0 var(--md-space-4) var(--md-space-3);
     color: var(--md-fg-muted);
@@ -95,20 +95,20 @@
   }
 
   @media (width < 720px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page) .md-panel-head {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page) .md-panel-head {
       row-gap: 2px;
     }
 
     /* 换行后口径与标题左对齐，覆盖上方手机档的自动外边距。 */
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page) .md-panel-head-title {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page) .md-panel-head-title {
       margin-right: 0;
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page) .md-panel-head .md-panel-head-meta {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page) .md-panel-head .md-panel-head-meta {
       margin-left: 0;
     }
 
-    :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot) {
+    :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot) {
       padding-inline: 13px;
     }
   }
@@ -131,12 +131,12 @@
   }
 
   /* ---------- 仪器页要点（ModernTipsPanel）：序号 + 派生标签 + 原文 ---------- */
-  :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips) {
+  :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips) {
     display: flex;
     flex-direction: column;
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip) {
+  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
     display: grid;
     grid-template-columns: 40px 64px minmax(0, 1fr);
     grid-template-areas: "no tag text";
@@ -149,31 +149,31 @@
      Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
   @supports (grid-template-columns: subgrid) {
     @media (width >= 720px) {
-      :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips) {
+      :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips) {
         display: grid;
         grid-template-columns: calc(var(--md-space-4) + 40px) minmax(64px, max-content) minmax(0, 1fr);
         column-gap: 14px;
       }
 
-      :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip) {
+      :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
       }
     }
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip):first-child {
+  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip):first-child {
     border-top: 0;
   }
 
-  :is(.md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no) {
+  :is(.md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no, .md-dvn-tip-no) {
     grid-area: no;
     padding-top: 1px;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
   }
 
-  :is(.md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag) {
+  :is(.md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag, .md-dvn-tip-tag) {
     grid-area: tag;
     align-self: start;
     justify-self: start;
@@ -188,7 +188,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text) {
+  :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text, .md-dvn-tip-text) {
     grid-area: text;
     margin: 0;
     color: var(--md-fg);
@@ -198,7 +198,7 @@
   }
 
   @media (width < 720px) {
-    :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip) {
+    :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
       grid-template-columns: 30px minmax(0, 1fr);
       grid-template-areas:
         "no tag"
@@ -207,6 +207,7 @@
       padding: 9px 13px 10px;
     }
 
+    /* 数字语音组网的要点正文在设计板窄屏不降字号（13px / 1.75），不进这两条列表。 */
     :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text) {
       line-height: 1.65;
     }

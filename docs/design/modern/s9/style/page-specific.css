@@ -8032,7 +8032,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 .s9-dvn-chip { padding: 0 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--fg); font-size: 10px; line-height: 18px; }
 .s9-dvn-net-desc { margin: 8px 0 0; color: var(--fg); font-size: 13px; line-height: 1.7; text-wrap: pretty; }
 
-/* 帧条：30ms / 两时隙 / 12.5kHz 只按原文画形状，不推每时隙时长。 */
+/* 帧条：60 ms 帧 / 两个 30 ms 时隙 / 12.5 kHz 信道；色码刻度 0–15 共十六格。 */
 .s9-dvn-frame { margin: 12px 16px 0; padding: 9px 11px 10px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface-2); }
 .s9-dvn-frame-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
 .s9-dvn-frame-body { display: flex; gap: 3px; margin-top: 7px; }

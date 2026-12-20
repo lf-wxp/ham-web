@@ -63,7 +63,7 @@ pub const ANALOG_LINK_TIPS: &[&str] = &[
 pub const DMR_BASICS: &[(&str, &str)] = &[
   (
     "TDMA 时隙",
-    "DMR 每 30ms 一帧分成两个时隙（Slot 1 / Slot 2），两部电台可在同一个 12.5kHz 信道上同时通话 —— 频分复用上再叠时分复用。",
+    "DMR 的 TDMA 帧长为 60 ms，分为两个各 30 ms 的时隙（Slot 1 / Slot 2）。两组用户可分别使用一个时隙，在同一条 12.5 kHz 信道上同时通话。",
   ),
   (
     "色码 Color Code",
@@ -87,6 +87,34 @@ pub const DMR_BASICS: &[(&str, &str)] = &[
   ),
 ];
 
+/// `DMR_BASICS` 前 3 条是机理（时隙 / 色码 / 通话组），后 3 条是 Tier 分级。
+pub const DMR_MECHANICS_COUNT: usize = 3;
+
+/// DMR 机理：`DMR_BASICS` 的前半段（术语 / 说明）。
+#[must_use]
+pub fn dmr_mechanics() -> &'static [(&'static str, &'static str)] {
+  &DMR_BASICS[..DMR_MECHANICS_COUNT]
+}
+
+/// DMR 的 Tier 分级：`DMR_BASICS` 的后半段（Tier 名 / 说明）。
+#[must_use]
+pub fn dmr_tiers() -> &'static [(&'static str, &'static str)] {
+  &DMR_BASICS[DMR_MECHANICS_COUNT..]
+}
+
+/// 两族分列条的两段宽度百分比（按条数派生，保留两位小数）。
+///
+/// 合计为 0 时返回 `(0.0, 0.0)`：页面只展示比例，不在视图层重复算一遍。
+#[must_use]
+pub fn family_split_pct(digital: usize, analog: usize) -> (f64, f64) {
+  let total = digital + analog;
+  if total == 0 {
+    return (0.0, 0.0);
+  }
+  let pct = |part: usize| (part as f64 * 10_000.0 / total as f64).round() / 100.0;
+  (pct(digital), pct(analog))
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -108,5 +136,36 @@ mod tests {
         "{name} 不该同时出现在数字网络表里"
       );
     }
+  }
+
+  #[test]
+  fn tdma_description_distinguishes_frame_and_slot_durations() {
+    // ETSI TS 102 361-1 §10.2.3.0：30 ms 是单个时隙的长度，不是帧长。
+    let description = dmr_mechanics()[0].1;
+    assert!(description.contains("帧长为 60 ms"));
+    assert!(description.contains("两个各 30 ms 的时隙"));
+  }
+
+  #[test]
+  fn dmr_basics_splits_into_mechanics_and_tiers() {
+    let mechanics = dmr_mechanics();
+    let tiers = dmr_tiers();
+    assert_eq!(mechanics.len(), DMR_MECHANICS_COUNT);
+    assert_eq!(tiers.len(), DMR_BASICS.len() - DMR_MECHANICS_COUNT);
+    assert_eq!(mechanics[0].0, "TDMA 时隙");
+    assert_eq!(mechanics[2].0, "通话组与私有呼叫");
+    assert_eq!(tiers[0].0, "Tier I");
+    assert_eq!(tiers[1].0, "Tier II");
+    assert_eq!(tiers[2].0, "Tier III");
+    let joined: Vec<(&str, &str)> = mechanics.iter().chain(tiers).copied().collect();
+    assert_eq!(joined, DMR_BASICS);
+  }
+
+  #[test]
+  fn family_split_pct_rounds_to_two_decimals() {
+    let (digital, analog) = family_split_pct(DV_NETWORKS.len(), ANALOG_LINKS.len());
+    assert_eq!(format!("{digital:.2}"), "57.14");
+    assert_eq!(format!("{analog:.2}"), "42.86");
+    assert_eq!(family_split_pct(0, 0), (0.0, 0.0));
   }
 }

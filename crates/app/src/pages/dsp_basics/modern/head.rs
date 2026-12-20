@@ -11,38 +11,21 @@ use leptos::prelude::*;
 use super::monitor::SamplingMonitor;
 use super::{SUMMARY, count_text};
 use crate::i18n::t;
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{ModernCountSpans, ModernPageHead};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn DspHead() -> impl IntoView {
   let badge = ViewFn::from(move || {
-    // 设计板：每组内「计数 + 空格 + <i>·</i>」，组间由 flex gap 6px 分开；组间的纯空白文本节点
-    // 不参与 flex 排版（不占宽度），只让文本内容保持「10 概念 · 5 公式」可读、可定位。
-    let mut counts: Vec<AnyView> = Vec::with_capacity(SUMMARY.len() * 2);
-    for (index, (kind, count)) in SUMMARY.into_iter().enumerate() {
-      if index > 0 {
-        counts.push(view! { " " }.into_any());
-      }
-      let dot = (index + 1 < SUMMARY.len()).then(|| {
-        view! {
-          " "
-          <i aria-hidden="true">"·"</i>
-        }
-      });
-      counts.push(
-        view! {
-          <span>
-            {move || count_text(kind, count)}
-            {dot}
-          </span>
-        }
-        .into_any(),
-      );
-    }
+    // 设计板：每组内「计数 + 空格 + <i>·</i>」，组间由 flex gap 6px 分开；词块与分隔点
+    // 的构造走共享 `ModernCountSpans`（与数字语音组网同一实现）。
+    let groups = SUMMARY
+      .into_iter()
+      .map(|(kind, count)| Signal::derive(move || count_text(kind, count)))
+      .collect();
     view! {
       <span class="md-dsp-title-en">{move || t("knowledge.dsp-title-en")}</span>
-      <span class="md-dsp-count md-mono">{counts}</span>
+      <ModernCountSpans class="md-dsp-count md-mono" groups=groups />
     }
   });
 

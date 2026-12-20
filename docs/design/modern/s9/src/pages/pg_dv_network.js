@@ -1,9 +1,9 @@
 /* S9 CONSOLE · s9/src/pages/pg_dv_network.js · 数字语音组网（/dv-network）页面级板
-   功能基线：crates/app/src/pages/dv_network.rs
+   功能基线：crates/app/src/pages/dv_network/pixel.rs（重构前为 dv_network.rs）
    + crates/core/src/dv_network.rs::{DV_NETWORKS, DMR_BASICS, DV_NETWORK_TIPS, ANALOG_LINKS, ANALOG_LINK_TIPS}
    + 路由外壳追加的「自测 3 题」（/dv-network → 调制）与「相关主题」。
    版面：页头（两族分列）→ 数字语音网络（链路 + 4 张网络卡）
-        → DMR 机理（30ms 帧 + 3 条机理 + 三级 Tier）→ 接入要点 4 条
+        → DMR 机理（60 ms 帧 + 3 条机理 + 三级 Tier）→ 接入要点 4 条
         → 模拟中继联网（链路 + 3 张网关卡）→ 联网接入要点 5 条
         → 页尾位置 → 版式状态 / 数据契约 / 族级参考。
 
@@ -62,7 +62,7 @@ S9.DVN_MECHANICS = [
     no: 1,
     term: 'TDMA 时隙',
     viz: 'slots',
-    text: 'DMR 每 30ms 一帧分成两个时隙（Slot 1 / Slot 2），两部电台可在同一个 12.5kHz 信道上同时通话 —— 频分复用上再叠时分复用。',
+    text: 'DMR 的 TDMA 帧长为 60 ms，分为两个各 30 ms 的时隙（Slot 1 / Slot 2）。两组用户可分别使用一个时隙，在同一条 12.5 kHz 信道上同时通话。',
   },
   {
     key: 'cc',
@@ -188,9 +188,9 @@ S9.DVN_CHAINS = {
   },
 };
 
-/* 帧条：只画 core 原文写明的 30ms / 两时隙 / 12.5kHz，不推每时隙时长。 */
+/* 帧条：两格各代表一个 30 ms 时隙，合为一帧。 */
 S9.dvnFrame = () => `<div class="s9-dvn-frame" aria-hidden="true">
-  <span class="s9-dvn-frame-label s9-mono">30ms 帧 · 12.5kHz 信道</span>
+  <span class="s9-dvn-frame-label s9-mono">60 ms 帧 · 12.5 kHz 信道</span>
   <div class="s9-dvn-frame-body">
     <span class="s9-dvn-slot"><em class="s9-mono">SLOT 1</em></span>
     <span class="s9-dvn-slot"><em class="s9-mono">SLOT 2</em></span>
@@ -203,7 +203,7 @@ S9.dvnViz = (kind) => {
   if (kind === 'slots') {
     return `<span class="s9-dvn-viz" aria-hidden="true">
       <span class="s9-dvn-viz-slots"><i class="s9-mono">1</i><i class="s9-mono">2</i></span>
-      <span class="s9-dvn-viz-cap s9-mono">30ms · 2 时隙</span>
+      <span class="s9-dvn-viz-cap s9-mono">2 × 30 ms</span>
     </span>`;
   }
   if (kind === 'cc') {
@@ -221,7 +221,7 @@ S9.dvnViz = (kind) => {
 /* 链路条：4 跳 + 3 个连接；窄屏改 2×2 时连接隐藏，跳上的编号保留顺序。 */
 S9.dvnChain = (chain) => {
   const hops = chain.hops.map((h, i) => {
-    const arrow = i === 0 ? '' : `<span class="s9-dvn-con" aria-hidden="true"><em class="s9-mono">${h.link}</em><i></i></span>`;
+    const arrow = i === 0 ? '' : `<span class="s9-dvn-con"><em class="s9-mono">${h.link}</em><i aria-hidden="true"></i></span>`;
     return `${arrow}<div class="s9-dvn-hop">
       <span class="s9-dvn-hop-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
       <span class="s9-dvn-hop-name">${escText(h.name)}</span>
@@ -331,7 +331,7 @@ S9.B.pg_dv_network = () => {
       <span class="s9-dvn-tier-band-meta s9-mono">I → II → III</span>
     </div>
     <div class="s9-dvn-tiers">${tiers.map(tierRow).join('')}</div>
-    <div class="s9-dvn-foot">${F.note('6 条概念逐字照录 DMR_BASICS：前 3 条是机理行，后 3 条是 Tier 梯；「最常用」取自 Tier II 正文，不表示推荐。帧条只画 30ms / 两时隙 / 12.5kHz，色码刻度只画 0–15 共 16 格，两者都不表示实际参数取值。')}</div>
+    <div class="s9-dvn-foot">${F.note('6 条概念逐字照录 DMR_BASICS：前 3 条是机理行，后 3 条是 Tier 梯；「最常用」取自 Tier II 正文，不表示推荐。帧条只画 60 ms / 两个 30 ms 时隙 / 12.5 kHz，色码刻度只画 0–15 共 16 格，不表示某台中继的配置。')}</div>
   `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(3)}`, rawBody: true, head: F.panelHead('DMR 机理：时隙 / 色码 / Tier', `${concepts} 概念 · 一帧两时隙 → 三级 Tier`) })}`;
 
   const tipRow = (text, i, tags, tone) => `<div class="s9-dvn-tip" data-tone="${tone}">
@@ -418,7 +418,7 @@ S9.B.pg_dv_network = () => {
           [F.mono('模拟接入要点'), `${linkTips.length} 条，顺序照录`, 'ham_web_core::dv_network::ANALOG_LINK_TIPS', F.badge('静态数据', 'accent')],
           [F.mono('两族链路'), `数字 4 跳 · 模拟 4 跳；载荷行区分声码器 / 模拟语音`, '设计板派生 · 不改写网络与网关原文', F.badge('派生')],
           [F.mono('入口 / 厂商'), '反射器 / 时隙与通话组 / 房间与节点 / 多协议桥接；专有 / 多厂商 / 开源', '设计板派生 · 取自各自说明', F.badge('派生')],
-          [F.mono('帧与色码'), '30ms 两时隙条 + 0–15 十六格刻度', '设计板派生 · 不推每时隙时长', F.badge('派生')],
+          [F.mono('帧与色码'), '60 ms 两时隙条 + 0–15 十六格刻度', '设计板派生 · 每时隙 30 ms', F.badge('派生')],
           [F.mono('Tier 标签'), '无中继 · 不联网 / 最常用 / 商用为主', '取自 Tier 正文', F.badge('派生')],
           [F.mono('节点身份 chips'), '-L / -R / -E · DTMF 指令 · Asterisk', '取自网关说明', F.badge('派生')],
           [F.mono('页尾自测'), '/dv-network → 调制，A 类题库抽 3 题', 'topic_quiz::TOPIC_TOPS + TopicQuiz', F.badge('本地题库 · 可空')],
