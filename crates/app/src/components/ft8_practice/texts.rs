@@ -6,7 +6,7 @@ use ham_web_core::ft8_practice::{Kind, Mistake};
 
 use crate::i18n::{t, tf};
 
-pub(super) fn kind_name(kind: Kind) -> String {
+pub(crate) fn kind_name(kind: Kind) -> String {
   match kind {
     Kind::Cq => t("radio.practice-kind-cq"),
     Kind::Grid => t("radio.practice-kind-grid"),
@@ -18,7 +18,7 @@ pub(super) fn kind_name(kind: Kind) -> String {
   }
 }
 
-pub(super) fn mistake_text(m: &Mistake) -> String {
+pub(crate) fn mistake_text(m: &Mistake) -> String {
   match m {
     Mistake::Empty => t("radio.practice-err-empty"),
     Mistake::NotStandard => t("radio.practice-err-not-standard"),

@@ -38,6 +38,12 @@ pub fn js_trim(s: &str) -> &str {
   s.trim_matches(is_js_whitespace)
 }
 
+/// 取一段文字的第一个空白分隔词（`80m RTTY。` → `80m`、`3.580 MHz` → `3.580`）；取不到时返回空串。
+#[must_use]
+pub fn first_token(s: &str) -> &str {
+  s.split_whitespace().next().unwrap_or("")
+}
+
 /// 将从零开始的列表索引显示为从 01 起的序号，超过两位不截断。
 #[must_use]
 pub fn format_ordinal(index: usize) -> String {
@@ -193,6 +199,14 @@ mod tests {
     assert_eq!(format_ordinal(8), "09");
     assert_eq!(format_ordinal(9), "10");
     assert_eq!(format_ordinal(99), "100");
+  }
+
+  #[test]
+  fn first_token_strips_surrounding_whitespace_and_takes_the_first_word() {
+    assert_eq!(first_token("80m RTTY。"), "80m");
+    assert_eq!(first_token("  3.580 MHz "), "3.580");
+    assert_eq!(first_token(""), "");
+    assert_eq!(first_token("   "), "");
   }
 
   #[test]

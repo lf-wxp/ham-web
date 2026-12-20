@@ -29,11 +29,6 @@ fn mode_label(key: &str) -> String {
   })
 }
 
-/// 「剩余 X.X 秒」里的数字：以 0.1 秒为单位，整数运算拼出一位小数。
-fn tenths_text(tenths: u64) -> String {
-  format!("{}.{}", tenths / 10, tenths % 10)
-}
-
 /// 时隙钟：`specs` 里每个模式一行。
 #[component]
 pub fn SlotClock(specs: Vec<SlotSpec>) -> impl IntoView {
@@ -45,8 +40,9 @@ pub fn SlotClock(specs: Vec<SlotSpec>) -> impl IntoView {
   }
 
   let utc = move || {
-    slot_clock::utc_clock(now.get())
-      .map_or_else(String::new, |(h, m, s)| format!("{h:02}:{m:02}:{s:02} UTC"))
+    slot_clock::utc_clock(now.get()).map_or_else(String::new, |clock| {
+      format!("{} UTC", slot_clock::format_utc_clock(clock))
+    })
   };
 
   let rows = specs
@@ -60,7 +56,7 @@ pub fn SlotClock(specs: Vec<SlotSpec>) -> impl IntoView {
             <span class="tabular-nums text-sm" role="timer">
               {move || {
                 position()
-                  .map(|p| tf("tools.slot-clock-remaining", &[&tenths_text(p.remaining_tenths())]))
+                  .map(|p| tf("tools.slot-clock-remaining", &[&slot_clock::tenths_text(p.remaining_tenths())]))
               }}
             </span>
           </div>
@@ -69,13 +65,8 @@ pub fn SlotClock(specs: Vec<SlotSpec>) -> impl IntoView {
               {move || {
                 position()
                   .map(|p| {
-                    let (h, m, s, tenth) = p.start_clock();
                     // 起点只有 FT4 会落在半秒上：整秒就不写小数，免得 FT8 / WSPR 满屏 `.0`。
-                    let at = if tenth == 0 {
-                      format!("{h:02}:{m:02}:{s:02}")
-                    } else {
-                      format!("{h:02}:{m:02}:{s:02}.{tenth}")
-                    };
+                    let at = slot_clock::slot_start_text(p.start_clock());
                     tf("tools.slot-clock-slot-start", &[&at])
                   })
               }}

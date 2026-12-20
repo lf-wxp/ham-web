@@ -376,6 +376,51 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `波段梯与操作纸条不应合并挂载：${batches}`).toBe(2);
   });
 
+  test("现代风 FT8 / FT4：页头、主时基与序列台首帧可读，模式盘 / 频段尺 / 四检分别挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-ft8-page .md-page-head",
+        ".md-ft8-time .md-ft8-lane[data-mode='ft8']",
+        ".md-ft8-bench .md-ft8-choice",
+        ".md-ft8-modes .md-ft8-plate[data-mode='time']",
+        ".md-ft8-bands .md-ft8-band[data-band='2m']",
+        ".md-ft8-checks .md-ft8-check[data-domain='log']",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/ft8";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、主时基与序列台都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "主时基与序列台与页头同步出现").toEqual([batches[0], batches[0]]);
+    const deferred = batches.slice(3);
+    expect(Math.min(...deferred), "模式盘、频段尺与四检不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `模式盘、频段尺与四检不应合并挂载：${batches}`).toBe(3);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");

@@ -130,6 +130,72 @@ pub fn utc_clock(now_ms: f64) -> Option<(u32, u32, u32)> {
   Some((secs / 3600, secs % 3600 / 60, secs % 60))
 }
 
+/// 一分钟内该模式有几个时隙（FT8 4 个、FT4 8 个）。
+///
+/// 周期不能整除 60 秒时返回 0（WSPR 是 120 秒周期，不画在一分钟轴上）。
+#[must_use]
+pub fn minute_cells(spec: &SlotSpec) -> usize {
+  if spec.period_ms == 0 || spec.period_ms > 60_000 || 60_000 % spec.period_ms != 0 {
+    return 0;
+  }
+  (60_000 / spec.period_ms) as usize
+}
+
+/// 当前时隙在一分钟里的格号（0 起）；不存在分钟格时返回 `None`。
+#[must_use]
+pub fn minute_cell(spec: &SlotSpec, position: &Position) -> Option<usize> {
+  let cells = minute_cells(spec);
+  (cells > 0).then(|| ((position.start_ms % 60_000) / spec.period_ms) as usize)
+}
+
+/// 一分钟轴刻度：`(秒, 百分比位置)`。从毫秒周期换算，保留 FT4 的半秒起点。
+#[must_use]
+pub fn minute_axis_ticks(spec: &SlotSpec) -> Vec<(f64, f64)> {
+  let cells = minute_cells(spec);
+  if cells == 0 {
+    return Vec::new();
+  }
+  (0..=cells)
+    .map(|index| {
+      let secs = (index as u64 * spec.period_ms) as f64 / 1000.0;
+      (secs, index as f64 / cells as f64 * 100.0)
+    })
+    .collect()
+}
+
+/// 周期秒数的读数：整数不补小数（15000 → `15`、7500 → `7.5`）；`decimal_comma` 为真时小数点写逗号。
+#[must_use]
+pub fn period_label(period_ms: u64, decimal_comma: bool) -> String {
+  let text = format!("{}", period_ms as f64 / 1000.0);
+  if decimal_comma {
+    text.replace('.', ",")
+  } else {
+    text
+  }
+}
+
+/// UTC 时刻文字：`10:00:07`。
+#[must_use]
+pub fn format_utc_clock((h, m, s): (u32, u32, u32)) -> String {
+  format!("{h:02}:{m:02}:{s:02}")
+}
+
+/// 剩余时间（0.1 秒为单位）读成一位小数：`80` → `8.0`。
+#[must_use]
+pub fn tenths_text(tenths: u64) -> String {
+  format!("{}.{}", tenths / 10, tenths % 10)
+}
+
+/// 时隙起点文字：整秒不写小数（`10:00:00`），半秒写 `10:00:07.5`。
+#[must_use]
+pub fn slot_start_text((h, m, s, tenth): (u32, u32, u32, u32)) -> String {
+  if tenth == 0 {
+    format!("{h:02}:{m:02}:{s:02}")
+  } else {
+    format!("{h:02}:{m:02}:{s:02}.{tenth}")
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -257,5 +323,83 @@ mod tests {
     let p = position(&FT8, midnight).unwrap();
     assert_eq!(p.start_clock(), (0, 0, 0, 0));
     assert_eq!(utc_clock(midnight - 1.0), Some((23, 59, 59)));
+  }
+
+  #[test]
+  fn minute_grid_maps_ft8_four_cells_and_ft4_eight_cells() {
+    assert_eq!(minute_cells(&FT8), 4);
+    assert_eq!(minute_cells(&FT4), 8);
+    assert_eq!(minute_cells(&WSPR), 0);
+
+    let ft8 = |ms: f64| minute_cell(&FT8, &position(&FT8, TEN_OCLOCK + ms).unwrap());
+    assert_eq!(ft8(0.0), Some(0));
+    assert_eq!(ft8(7_000.0), Some(0));
+    assert_eq!(ft8(15_000.0), Some(1));
+    assert_eq!(ft8(30_000.0), Some(2));
+    assert_eq!(ft8(45_000.0), Some(3));
+    assert_eq!(ft8(59_999.0), Some(3));
+    // 下一分钟回到第 0 格。
+    assert_eq!(ft8(60_000.0), Some(0));
+
+    let ft4 = |ms: f64| minute_cell(&FT4, &position(&FT4, TEN_OCLOCK + ms).unwrap());
+    assert_eq!(ft4(7_000.0), Some(0));
+    assert_eq!(ft4(7_600.0), Some(1));
+    assert_eq!(ft4(15_000.0), Some(2));
+    assert_eq!(ft4(22_500.0), Some(3));
+    assert_eq!(ft4(59_999.0), Some(7));
+
+    assert_eq!(
+      minute_cell(&WSPR, &position(&WSPR, TEN_OCLOCK).unwrap()),
+      None
+    );
+    let zero = SlotSpec {
+      key: "x",
+      period_ms: 0,
+      tx_offset_ms: 0,
+    };
+    assert_eq!(minute_cells(&zero), 0);
+  }
+
+  #[test]
+  fn minute_axis_ticks_cover_the_full_minute() {
+    assert_eq!(
+      minute_axis_ticks(&FT8),
+      [
+        (0.0, 0.0),
+        (15.0, 25.0),
+        (30.0, 50.0),
+        (45.0, 75.0),
+        (60.0, 100.0)
+      ]
+    );
+    assert_eq!(
+      minute_axis_ticks(&FT4),
+      [
+        (0.0, 0.0),
+        (7.5, 12.5),
+        (15.0, 25.0),
+        (22.5, 37.5),
+        (30.0, 50.0),
+        (37.5, 62.5),
+        (45.0, 75.0),
+        (52.5, 87.5),
+        (60.0, 100.0),
+      ]
+    );
+    assert!(minute_axis_ticks(&WSPR).is_empty());
+  }
+
+  #[test]
+  fn labels_format_periods_remaining_time_and_slot_starts() {
+    assert_eq!(period_label(15_000, false), "15");
+    assert_eq!(period_label(7_500, false), "7.5");
+    assert_eq!(period_label(7_500, true), "7,5");
+    assert_eq!(format_utc_clock((10, 0, 7)), "10:00:07");
+    assert_eq!(format_utc_clock((23, 5, 0)), "23:05:00");
+    assert_eq!(tenths_text(80), "8.0");
+    assert_eq!(tenths_text(1), "0.1");
+    assert_eq!(tenths_text(150), "15.0");
+    assert_eq!(slot_start_text((10, 0, 0, 0)), "10:00:00");
+    assert_eq!(slot_start_text((10, 0, 7, 5)), "10:00:07.5");
   }
 }

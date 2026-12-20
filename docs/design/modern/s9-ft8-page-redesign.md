@@ -2,7 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/ft8` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_ft8`（`docs/design/modern/s9/src/pages/pg_ft8.js` + `s9/style/page-specific.css` 的 `.s9-ft8-*` 段），
-> **产品页未改**（`crates/app/src/pages/ft8.rs` 仍是「页头 + 时隙钟 + 练习 + 概念 / 频率 / 要点三块」）。
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/ft8/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 时隙台
+> （SLOT BENCH），像素风保留旧版「页头 + 时隙钟 + 练习 + 概念 / 频率 / 要点三块」；落地记录、产品取舍与验收见 §9。
 > **功能基线**：`crates/app/src/pages/ft8.rs` 的**现行全部功能**——页头标题 / 副标题、FT8 / FT4 时隙钟、
 > 6 步通联练习（角色 / 场景 / 记录 / 提示 / 7 种候选 / 自输入 / 反馈 / 成绩）、4 条核心概念、
 > 11 个标准频率（USB）、4 条操作要点；路由外壳对本页追加「自测 3 题」与「相关主题」：
@@ -14,8 +15,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/ft8`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 重写与
+> 像素风保留策略见 §9。
 
 ---
 
@@ -456,7 +457,7 @@
 | `docs/design/modern/s9-console-design-spec.md` / `-structure.md` / `-data-readiness.md` / `-kit-mapping.md` | 同步 68 / 118 / 40 计数 |
 | `docs/README.md` | 设计文档索引补一行 |
 
-**产品页未改**：`crates/app/src/pages/ft8.rs`、`components/slot_clock.rs`、`components/ft8_practice/*` 均未动。
+**落板当时产品页未改**：`crates/app/src/pages/ft8.rs`（现为 `pages/ft8/pixel.rs`）、`components/slot_clock.rs`、`components/ft8_practice/*` 均未动；现代风落地见 §9。
 
 ### 7.2 提升与计数
 
@@ -492,11 +493,124 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_ft8
 | 手机预览 360 / 390 / 480 溢出 | **0** |
 | 亮 / 暗主题 axe WCAG 2 A/AA | **0 violations**（禁用 `link-in-text-block`，与既有 spec 同口径） |
 | 控制台 / 页面异常 | **0** |
-| 产品页与旧版式 | **未改**（`crates/app/src/pages/ft8.rs` 仍是旧版） |
+| 产品页与旧版式 | 落板当时未改（`crates/app/src/pages/ft8.rs` 仍是旧版）；后续现代风落地见 §9，文件已拆为 `pages/ft8/{mod.rs,pixel.rs,modern/}` |
 
 **剩余风险 / 后续**：
 
-- 本方案只落设计板；产品要按 token 重写，需产品决策现代风 / 像素风是否同步。
+- 落板当时只落设计板；产品按 token 落地与取舍见 §9（现代风已实现、像素风保留旧版）。
 - 设计板的 1024 视口只有 698px 内容宽，页头 / 主时基在 ≤1199 先纵排；产品按实际版心取最近一档即可。
 - 练习的 6 步剧本与 9 类判错只抽了「写反」一条做红色样例；完整文案见 §6.2，落产品时按词条原样显示。
 - 时隙钟是静态快照（12:20:08），产品保留 100 ms 刷新与 `role="timer"`；不要用板上读数当真实时间。
+
+---
+
+## 9. 产品落地记录（2026-12-20）
+
+现代风 `/ft8` 已按本方案落成 S9 时隙台，像素风保留旧版「页头 + 时隙钟 + 练习 + 概念 / 频率 / 要点三块」。
+
+- **文件与划分**：`crates/app/src/pages/ft8/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.ft8-ft4` 并为两套皮肤挂
+  `use_knowledge_i18n()`；像素风视图 DOM 与旧版一致）；现代风拆为 `crates/app/src/pages/ft8/modern/`：`page.rs`（页头、主时基与
+  QSO 序列台同步首帧；双模式盘 / 频段尺 / 开台四检各包一层 `Deferred`，占位 `29rem` / `23rem` / `20rem`），其余一文件一组件：
+  `head.rs`、`slot_wheel.rs`、`time_base.rs`、`clock_lane.rs`、`practice_bench.rs`、`practice_controls.rs`、`bench_scenario.rs`、
+  `practice_log.rs`、`practice_turn.rs`、`practice_feedback.rs`、`mode_plates.rs`、`mode_plate.rs`、`bands_panel.rs`、`band_row.rs`、
+  `checks_panel.rs`、`check_row.rs`、`panel_foot.rs`、`mod.rs`（派生计数 / 面板 meta / 盘与要点元数据与单测）。
+- **复用现有组件 / 工具**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 / 右栏）、
+  `ModernCountSpans`（四组计数词块，组间 6px）、`ModernPanel`（五块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ModernPanelFoot`
+  （五块脚注）、`Deferred`、`TextValue`、`i18n::{t, tf, tf_parts, tp, mode_count_text, decimal_comma}`、
+  `data::kt_tracked` + `data::use_knowledge_i18n()`、`ui::{Button, ChipToggle, Field, Input}`（练习角色 / 新一轮 / 7 候选 / 自输入 /
+  发送全部走现有控件）、`components::ft8_practice::{use_practice, kind_name, mistake_text}`（两套皮肤共用练习状态、7 种报文名与
+  9 类判错文案，按当前语言渲染 `Verdict`）、`ham_web_core::text::format_ordinal`、`ham_web_core::slot_clock` 的格式化函数（与像素 `SlotClock` 共用）、
+  `kit_modern::{flag_attr, left_style, width_style}`。**未新增跨页通用组件**；`kit_modern::axis` 补公开 `width_style(percent)`
+  （一位小数百分比宽，进度填充条与时隙格共用，配单测）。页内小组件即上述 `modern/` 各文件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/55-ft8.css`（本页 `md-ft8-*` 共 113 个类，追加到 `kit.css` 并同步
+  `modern-classes.md` 3094 类 / 220 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、
+  `12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-ft8-page` /
+  `.md-ft8-panel-foot` 等类。设计板 `max-width: 1199px` / `1023px` / `720px` 归一化为 `(width < 1024px)` / `(width < 720px)`
+  （1024 与 720 采用宽档；1024 起页头左文右盘、主时基 220 + 1fr、序列台 0.9 : 1.4、下半版 1.25 : 1）。版式取值：页头右栏桌面
+  356px、时隙盘 116px / `<720` 96px；时基 34 / 28 / 26px（`<1024` / `<720` 降档）；时隙带三列 `156 / 1fr / 172px`
+  （`<1024` `120 / 150px`，`<720` 纵排三段）；QSO 序列台 `ChipToggle` 换皮 `md-ft8-role`（橙框洗底选中）、`Button` 换皮
+  7 候选（`<720` 仍两列，第 7 条 `:last-child` 跨两列）与发送（32px）；自输入高 32px、等宽字体；
+  双模式盘 2×2（`<720` 单列）；频段尺两列 6 / 5（`<720` 单列 11 行）；开台四检 4 行。交互态：按钮 / 胶囊沿用 `:not(:disabled)`
+  悬停 / 聚焦 / 禁用规则，`md-ft8-choice` 悬停转橙描边 + 浅橙洗底不位移；输入聚焦走 `.md-input` 蓝环 + 虚线焦点环。
+- **数据口径**：两套皮肤共用 `ham_web_core::{ft8, slot_clock, ft8_practice}`。core 补 `Ft8PlateKind` / `Ft8PlateMeta` /
+  `FT8_PLATE_META`（4 条概念同序：模式盘音数 8 / 4 与高亮下标、前置卡无音梳）、`Ft8TipDomain` / `FT8_TIP_DOMAINS`、
+  `band_badge` / `freq_mhz` / `freq_is_vhf`（从用途原文取波段徽标、MHz 数值与 VHF 判定），`ft8_practice::{SCRIPT_STEPS, MY_TURNS, KINDS}`
+  （剧本 6 步、3 次发射、7 种报文，`choices()` / `score()` 改由常量派生），`slot_clock::{minute_cells, minute_cell,
+  minute_axis_ticks, period_label, format_utc_clock, tenths_text, slot_start_text}`（FT8 4 格 / FT4 8 格、60 秒轴刻度、周期读数
+  与三语小数、UTC 时钟 / 剩余 / 起点格式化，像素时隙钟同步复用格式化函数），`text::first_token` 及单测。页面层 `PLATE_TEXT` /
+  `tip_meta` 只放词条键；所有计数（`4 概念 · 11 频点 · 4 条要点 · 2 个工具`、`2 模式 · 100 ms 刷新 · UTC 对齐`、
+  `6 步剧本 · 7 种报文 · 3 次发射`、`7 种报文`、`2 模式 + 2 个前置条件`、`11 个频点 · USB · 1.840 → 144.174 MHz`、
+  `4 项 · 模式 / 电平 / 序列 / 日志`）由数组长度 / core 常量派生；时隙盘 12 刻度 / 4 主刻度 / 8 s 指针与音梳只示意，不冒充实时读数。
+  不写 URL、不落盘、不发请求；练习记录与成绩只在内存，台站信息读日志台站（缺失回退 `BG1AAA` / `OM89`）。
+- **i18n**：新增 71 条 `knowledge.ft8-*` 词条（zh / en / es 三份齐全；`ft8-freq-count` / `ft8-tool-count` / `ft8-prereq-count` 走
+  `tp` 复数；`ft8-modes-meta` 拆成 `{} + {}` 模板，避免一句多个可数名词）；复用既有词条 `shell.ft8-ft4`、
+  `knowledge.weak-signal-digital-modes`、`knowledge.standard-frequencies-usb`、`knowledge.mdm-concept-count`、
+  `knowledge.cw-tip-count`、`knowledge.am-mode-count`、`exam.formula-item-count`、`exam.correct-label`、`tools.slot-clock-*`
+  （FT8 / FT4 名称、奇偶、起点、长 NTP 注）、`tools.kiss-send`、`radio.practice-*`（说明 / 角色 / 新一轮 / 说话人 / 正确 / 成绩 /
+  7 种报文名 / 9 类判错）、`log.mode`、`morse.level`、`radio.log`。已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `LIVE · 时钟` / `STATIC · 编译期` / `LOCAL · 练习` 徽标删除（功能性的 `LIVE · 每 100 ms 刷新一次`
+    保留在 UTC 列）；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加，不属于本页数据」；五块面板 meta 只留可读计数；
+    脚注只留读者提示（时隙盘只示意节拍不是原子钟、音梳只示意音数不是频谱、频点升序读法与 VHF 紫标、操作域与关键词仅用于扫读、
+    角色切换与判分口径）；时基的「12:20:08 静态快照」说明删除；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **文案取舍**：场景第二格与记录说话人沿用既有 `radio.practice-speaker-them`（中文「对方台」、英西 `Them` / `Ellos`），
+    不另造与 `morse.their-call`（「对方」）重复的中文释义；反馈标签为「正确 / 判错 / 本轮结果」（`exam.correct-label` /
+    `knowledge.ft8-verdict-wrong` / `knowledge.ft8-verdict-score`，避开已占用的「结算」释义）；`FT4` 图例与周期在西语用逗号小数
+    （`7,5 s`）。场景数值按设计显示 `呼号 · 网格`，`ft8_practice.spec.ts` 的场景解析同步接受 `·` 分隔。
+  - **无障碍**：时隙盘 SVG、时隙轨道与轴刻度、候选 / 记录序号、四检序号、流程编号保持 `aria-hidden`；UTC 与两条剩余读数挂
+    `role="timer"`（0.1 s 刷新不播报）；练习反馈区 `role="status"` 且三态只渲染当前一条（结束后 `practice-feedback` 为空、结算句走
+    `practice-score`）；角色组 `role="group"` + `aria-label`，角色按钮 `aria-pressed`；自输入 `Field` 的 `for` 与 `Input` 的 `id`
+    配对；面板标题 `H2`，概念盘 `article` 用 `aria-labelledby` 指向 `h3`。三语 320–1440px 无横向溢出，中文叶子字号 ≥ 12px。
+  - **三语 / 响应式**：起点与报错允许在列内折行；`<720` 时剩余读数与起点排在轨道下方；操作域列中文 36px、英西语 68px；
+    输入字号用 `--md-text-control`。文档标题 `set_title("shell.ft8-ft4")`，H1 用 `knowledge.ft8-title`。
+- **首次落地验证（审核前）**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7664 条 / knowledge-i18n / check-ui / check-structure 3094 类 /
+  readme / press / data-sync 等）；`cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内；wasm br 3,003,303 B /
+  3,020,000 B，样式表 109,554 B / 111,000 B，实测记录见[性能文档](../../engineering/performance.md) §2、§5.1–§5.2）。
+  发布版 Chromium：`ft8_modern.spec.ts` 16 项、`ft8_practice.spec.ts` 13 项、`slot_clock.spec.ts` 16 项、`knowledge_concat.spec.ts`
+  12 项（含 `/ft8` 两语）、`responsiveness.spec.ts` 本页首帧守卫 1 项，以及 `MOBILE_ONLY=/ft8` / `I18N_ONLY=/ft8` 下
+  `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风与像素风各 3 项（共 12 项）全部通过。
+
+## 10. 审核修复 TODO（2026-12-20）
+
+**进度：9/9 已修复并验证。** `refactory-review` 审核了 `/ft8` 首次落地时相对 HEAD 的 48 个暂存文件。未发现 P1；以下 6 项问题、3 项重构建议以对应回归通过为完成条件。
+
+- [x] **P2-01 · 收尾提示与判分**：三语脚注区分先呼叫与回应 CQ；验证先呼叫可发 RR73 或 RRR，回应方收到其中任一条后只回 73。
+- [x] **P2-02 · 时基列宽与起点**：720–1023px 两侧列为 120 / 150px；三语整秒、半秒起点均不越过读数列边界。
+- [x] **P2-03 · 移动端输入**：报文输入框使用 16px 控件字号，避免 iOS 聚焦放大；验证窄屏计算样式。
+- [x] **P3-01 · 判错后切语言**：保留错误类型，切语言即时翻译反馈正文，不重置场景、进度或成绩。
+- [x] **P3-02 · FT4 刻度**：保留 7.5 秒等半秒位置，单测覆盖整分钟；共用轴仍按 FT8 标整秒。
+- [x] **P3-03 · 单列阅读提示**：三语只提示频率升序，单列和双列都适用。
+- [x] **R-01 · 练习状态**：两套皮肤共享台站读取、开局、切角色、提交与反馈，保留各自的视图和结束行为。
+- [x] **R-02 · 剧本长度**：结束判断与计分共用 `SCRIPT_STEPS`，两套皮肤使用 `MY_TURNS`。
+- [x] **R-03 · 操作域**：开台四检从 `FT8_TIP_DOMAINS` 取标识，英西语标签不拆词。
+
+**回归依据**
+
+- `ft8_practice` 19 项、`slot_clock` 12 项核心单测通过。`clock_lane.rs` 每条带共享位置与格号，`ft8_modern.spec.ts` 同时验证格内填充刷新和跨格切换。
+- `ft8_practice.spec.ts` 的两条切语言用例在修复前的发布包均复现「切英语后判错正文仍为中文」；修复后验证中文 → 英语 → 西语，再答对并核对累计错次。
+- `cargo make ci` 通过，68 项资源均在原定预算内。发布版 Chromium **72/72**：`ft8_modern` 16 项、`ft8_practice` 15 项、`slot_clock` 16 项、`knowledge_concat` 12 项、`responsiveness` 本页首帧 1 项；`MOBILE_ONLY=/ft8`、`I18N_ONLY=/ft8` 下两套皮肤的 `mobile_overflow` 和 `i18n_layout` 共 12 项。
+- 现代风三语覆盖 320–1440px 共 12 档，固定 UTC 10:00:08，同时量取整秒和半秒起点的文字边界；检测器自测恢复 `nowrap` 后能检出向左越界。输入框验证的是计算字号，未做 iOS 真机聚焦测试。
+
+## 11. 第二轮审核结果与修复跟踪（2026-12-20）
+
+提交前对相对 HEAD 的 49 个暂存文件（无未暂存改动）做了第二轮复核审核，直接对照 `pg_ft8.js`、
+`page-specific.css` 的 `.s9-ft8-*` 段与 `docs/ui/modern.md` §5.3 / `s9-product-copy-cleanup.md`。
+未发现 P1 / P2；以下 3 项 P3 已全部修复并通过回归验证。
+
+- [x] **P3-04 · 文档过时表述**：§7.1 与 §8 仍写「产品页未改」并指向已重命名的 `crates/app/src/pages/ft8.rs`，
+  §8「剩余风险 / 后续」仍写「本方案只落设计板」。已按 RTTY / DSP 先例改为「落板当时未改；现代风落地见 §9」，
+  路径改为 `pages/ft8/{mod.rs,pixel.rs}`。
+- [x] **P3-05 · 性能基线与实测口径**：`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 原记录
+  与最终构建实测有小幅偏差（wasm raw 11,948,042 → 实为 11,948,039 B；wasm br 3,003,303 → 3,003,227 B；
+  JS 胶水 16,745 → 16,724 B；样式表 109,554 → 109,566 B；`sw.js` 5,254 → 5,247 B）。已用最终构建复测并同步
+  基线、§5.1 与 §5.2，预算上限保持 3,020,000 B / 111,000 B 不变。
+- [x] **P3-06 · 注释错字**：`crates/app/src/pages/ft8/modern/mod.rs` 的 `log_count_text` 注释「联机记录」改为「通联记录」。
+
+**回归**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 三语词典 7664 条 ×3 / knowledge-i18n / e2e-check /
+check-ui / check-structure 3094 类 / readme / pixel / press / data-sync / staleness）；
+`cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内：主包 wasm br 3,003,227 / 3,020,000 B，余约 0.56%；
+样式表 109,566 / 111,000 B，余 1,434 B ≈ 1.3%；JS 胶水 16,724 / 20,000 B；`sw.js` 5,247 / 8,000 B；实测与基线见
+[性能记录](../../engineering/performance.md) §5.1–§5.2）。发布版 Chromium：`ft8_modern.spec.ts` 16 项、`ft8_practice.spec.ts` 15 项、
+`slot_clock.spec.ts` 16 项、`knowledge_concat.spec.ts` 12 项、`responsiveness.spec.ts` 本页首帧守卫 1 项，
+`MOBILE_ONLY=/ft8` / `I18N_ONLY=/ft8` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风与像素风各 3 项（共 12 项），
+全部通过。本轮修复只动文档、注释与性能记录，未改页面 DOM、文案与样式。

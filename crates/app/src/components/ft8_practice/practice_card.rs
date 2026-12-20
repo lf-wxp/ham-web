@@ -3,55 +3,24 @@
 //! 剧本、判分与成绩全在核心 `ham_web_core::ft8_practice`（单测里每条报文都与 `ham-web-ft8` 的打包逻辑对拍）；
 //! 这里只负责渲染、选择与输入。
 
-use ham_web_core::ft8_practice::{Role, Scenario, Session, Speaker, Verdict, report_text};
+use ham_web_core::ft8_practice::{MY_TURNS, Role, Session, Speaker, Verdict, report_text};
 use leptos::prelude::*;
 
-use super::texts::{kind_name, mistake_text};
+use super::{Practice, kind_name, mistake_text, use_practice};
 use crate::i18n::{t, tf};
-use crate::pages::log::use_log_store;
 use crate::ui::{Button, ChipToggle, Field, Input, Size, Variant, card_title_class};
-
-/// 上一次回复的反馈。
-#[derive(Clone)]
-enum Feedback {
-  Right(String),
-  Wrong(String),
-}
 
 #[component]
 pub fn Ft8Practice() -> impl IntoView {
-  let store = use_log_store();
-  let role = RwSignal::new(Role::AnsweringCq);
-  let new_session = move || {
-    let me = store.active_station_untracked();
-    // 种子取当前毫秒：每一轮的对方呼号、网格、报告都不同。
-    let seed = js_sys::Date::now() as u64;
-    Session::new(Scenario::generate(
-      seed,
-      role.get_untracked(),
-      &me.callsign,
-      &me.gridsquare,
-    ))
-  };
-  let session = RwSignal::new(new_session());
-  let feedback = RwSignal::new(None::<Feedback>);
-  let input = RwSignal::new(String::new());
-  let restart = move || {
-    session.set(new_session());
-    feedback.set(None);
-    input.set(String::new());
-  };
-
-  let send = move |reply: String| match session.try_update(|s| s.answer(&reply)) {
-    Some(Verdict::Correct { text, .. }) => {
-      feedback.set(Some(Feedback::Right(text)));
-      input.set(String::new());
-    }
-    Some(Verdict::Wrong(m)) => feedback.set(Some(Feedback::Wrong(mistake_text(&m)))),
-    None => {}
-  };
-
-  let finished = Memo::new(move |_| session.with(Session::finished));
+  let Practice {
+    session,
+    role,
+    finished,
+    input,
+    feedback,
+    restart,
+    send,
+  } = use_practice();
   let input_id = crate::util::unique_id("ft8-practice-input");
   let input_for = input_id.clone();
 
@@ -59,7 +28,11 @@ pub fn Ft8Practice() -> impl IntoView {
     <section class=crate::kit::card_class() data-testid="ft8-practice">
       <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
         <h2 class=card_title_class("min-w-0 flex-1")>{move || t("radio.practice-title")}</h2>
-        <Button variant=Variant::Outline size=Size::Sm on_click=Callback::new(move |_| restart())>
+        <Button
+          variant=Variant::Outline
+          size=Size::Sm
+          on_click=Callback::new(move |_| restart.run(role.get_untracked()))
+        >
           {move || t("radio.practice-new")}
         </Button>
       </div>
@@ -68,19 +41,13 @@ pub fn Ft8Practice() -> impl IntoView {
         <div class="flex flex-wrap items-center gap-1.5">
           <ChipToggle
             active=Signal::derive(move || role.get() == Role::CallingCq)
-            on_change=Callback::new(move |_| {
-              role.set(Role::CallingCq);
-              restart();
-            })
+            on_change=Callback::new(move |_| restart.run(Role::CallingCq))
           >
             {move || t("radio.practice-role-calling")}
           </ChipToggle>
           <ChipToggle
             active=Signal::derive(move || role.get() == Role::AnsweringCq)
-            on_change=Callback::new(move |_| {
-              role.set(Role::AnsweringCq);
-              restart();
-            })
+            on_change=Callback::new(move |_| restart.run(Role::AnsweringCq))
           >
             {move || t("radio.practice-role-answering")}
           </ChipToggle>
@@ -164,7 +131,7 @@ pub fn Ft8Practice() -> impl IntoView {
                 .with(|s| {
                   s.prompt()
                     .map(|p| {
-                      let turn = tf("radio.practice-turn", &[&p.my_turn.to_string(), "3"]);
+                      let turn = tf("radio.practice-turn", &[&p.my_turn.to_string(), &MY_TURNS.to_string()]);
                       let heard = match p.last_heard {
                         Some(h) => tf("radio.practice-heard", &[&h]),
                         None => t("radio.practice-start-calling"),
@@ -189,7 +156,7 @@ pub fn Ft8Practice() -> impl IntoView {
                         size=Size::Sm
                         disabled=finished
                         class="h-auto min-w-0 flex-col items-start gap-0.5 py-1.5 text-left"
-                        on_click=Callback::new(move |_| send(text.clone()))
+                        on_click=Callback::new(move |_| send.run(text.clone()))
                       >
                         <span class="text-xs text-muted-foreground">{move || kind_name(c.kind)}</span>
                         <span class="min-w-0 max-w-full break-all font-mono text-xs">{c.text.clone()}</span>
@@ -209,13 +176,13 @@ pub fn Ft8Practice() -> impl IntoView {
                 placeholder=Signal::derive(move || t("radio.practice-placeholder"))
                 value=input
                 on_change=Callback::new(move |v: String| input.set(v))
-                on_enter=Callback::new(move |()| send(input.get_untracked()))
+                on_enter=Callback::new(move |()| send.run(input.get_untracked()))
               />
               <Button
                 variant=Variant::Default
                 size=Size::Sm
                 disabled=finished
-                on_click=Callback::new(move |_| send(input.get_untracked()))
+                on_click=Callback::new(move |_| send.run(input.get_untracked()))
               >
                 {move || t("tools.kiss-send")}
               </Button>
@@ -228,11 +195,11 @@ pub fn Ft8Practice() -> impl IntoView {
             feedback
               .get()
               .map(|f| match f {
-                Feedback::Right(text) => {
+                Verdict::Correct { text, .. } => {
                   view! { <span class="text-win-text">{tf("radio.practice-correct", &[&text])}</span> }
                     .into_any()
                 }
-                Feedback::Wrong(msg) => view! { <span class="text-hp-text">{msg}</span> }.into_any(),
+                Verdict::Wrong(m) => view! { <span class="text-hp-text">{mistake_text(&m)}</span> }.into_any(),
               })
           }}
         </p>

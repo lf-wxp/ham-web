@@ -63,6 +63,23 @@ pub enum Speaker {
 /// 信号报告的合法范围（FT8 载荷里的 dB 值）。
 pub const REPORT_RANGE: std::ops::RangeInclusive<i8> = -30..=32;
 
+/// 一场练习的剧本步数（双方各 3 步）。
+pub const SCRIPT_STEPS: usize = 6;
+
+/// 我要发的报文数（每一轮 3 次发射）。
+pub const MY_TURNS: usize = 3;
+
+/// 可点选的报文种类（`Session::choices` 的固定顺序）。
+pub const KINDS: [Kind; 7] = [
+  Kind::Cq,
+  Kind::Grid,
+  Kind::Report,
+  Kind::RReport,
+  Kind::Rr73,
+  Kind::Rrr,
+  Kind::SeventyThree,
+];
+
 /// 一场练习：双方的呼号、网格与各自给出的报告。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Scenario {
@@ -222,8 +239,8 @@ impl Scenario {
     }
   }
 
-  /// 六步剧本：谁说、说哪种。我的回合里，`Kind` 是**标准答案**（收尾那一步另有一个同样合法的替代，见 [`Session::accepted`]）。
-  fn script(&self) -> [(Speaker, Kind); 6] {
+  /// 六步剧本：谁说、说哪种。只有我先呼叫时，收尾才有两种合法回复，见 [`Session::accepted`]。
+  fn script(&self) -> [(Speaker, Kind); SCRIPT_STEPS] {
     use Kind::{Cq, Grid, RReport, Report, SeventyThree};
     use Speaker::{Me, Them};
     match self.role {
@@ -473,7 +490,7 @@ impl Session {
 
   /// 整场是否结束。
   pub fn finished(&self) -> bool {
-    self.cursor >= 6
+    self.cursor >= SCRIPT_STEPS
   }
 
   /// 把轮到对方的句子依次放进记录，直到轮到我或结束。
@@ -527,21 +544,13 @@ impl Session {
   /// 可点选的回复：七种报文都写成「我发给对方」的完整形式，留给用户判断该发哪一种。
   #[must_use]
   pub fn choices(&self) -> Vec<Choice> {
-    [
-      Kind::Cq,
-      Kind::Grid,
-      Kind::Report,
-      Kind::RReport,
-      Kind::Rr73,
-      Kind::Rrr,
-      Kind::SeventyThree,
-    ]
-    .into_iter()
-    .map(|kind| Choice {
-      kind,
-      text: self.scenario.message(Speaker::Me, kind),
-    })
-    .collect()
+    KINDS
+      .into_iter()
+      .map(|kind| Choice {
+        kind,
+        text: self.scenario.message(Speaker::Me, kind),
+      })
+      .collect()
   }
 
   /// 评判一条回复。对：记入记录、推进到下一步（对方的下一句自动出现）；错：计一次错、停在原地。
@@ -616,12 +625,12 @@ impl Session {
   /// 目前的成绩。
   #[must_use]
   pub fn score(&self) -> Score {
-    let done = self.scenario.script()[..self.cursor.min(6)]
+    let done = self.scenario.script()[..self.cursor.min(SCRIPT_STEPS)]
       .iter()
       .filter(|(s, _)| *s == Speaker::Me)
       .count();
     Score {
-      my_turns: 3,
+      my_turns: MY_TURNS,
       done,
       first_try: self.first_try,
       mistakes: self.mistakes,
@@ -657,6 +666,16 @@ mod tests {
       Verdict::Wrong(m) => m,
       other => panic!("{reply:?} 应判错，实际 {other:?}"),
     }
+  }
+
+  #[test]
+  fn script_constants_match_the_choices_and_score() {
+    assert_eq!(KINDS.len(), 7);
+    assert_eq!(MY_TURNS * 2, SCRIPT_STEPS);
+    let s = Session::new(fixed(Role::AnsweringCq, Ending::Rr73));
+    assert_eq!(s.choices().len(), KINDS.len());
+    assert_eq!(s.score().my_turns, MY_TURNS);
+    assert_eq!(s.scenario().script().len(), SCRIPT_STEPS);
   }
 
   // ---------------- 与 ft8 打包逻辑对拍 ----------------
@@ -801,6 +820,31 @@ mod tests {
     assert!(s.finished());
     assert_eq!(s.prompt(), None);
     assert_eq!(wrong(&mut s, "K1ABC BG1AAA 73"), Mistake::Finished);
+  }
+
+  #[test]
+  fn answering_cq_only_accepts_73_after_either_closing() {
+    for ending in [Ending::Rr73, Ending::Rrr] {
+      let mut s = Session::new(fixed(Role::AnsweringCq, ending));
+      s.answer("K1ABC BG1AAA OM89");
+      s.answer("K1ABC BG1AAA R-07");
+      assert_eq!(s.accepted(), [Kind::SeventyThree]);
+      for closing in ["K1ABC BG1AAA RR73", "K1ABC BG1AAA RRR"] {
+        assert!(matches!(
+          wrong(&mut s, closing),
+          Mistake::WrongStep {
+            expected: Kind::SeventyThree,
+            ..
+          }
+        ));
+      }
+      assert!(!s.finished());
+      assert_eq!(s.score().mistakes, 2);
+      s.answer("K1ABC BG1AAA 73");
+      assert!(s.finished());
+      assert_eq!(s.log().len(), SCRIPT_STEPS);
+      assert_eq!(s.score().done, MY_TURNS);
+    }
   }
 
   #[test]

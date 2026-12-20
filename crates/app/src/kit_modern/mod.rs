@@ -120,7 +120,7 @@ pub use answer_card::ModernAnswerCard;
 pub use answer_cell::ModernAnswerCell;
 pub use answer_cells::ModernAnswerCells;
 pub use answer_tape::ModernAnswerTape;
-pub use axis::{flag_attr, left_style};
+pub use axis::{flag_attr, left_style, width_style};
 pub use backdrop::Backdrop;
 pub use brand_mark::BrandMark;
 pub use bubble::ModernBubble;

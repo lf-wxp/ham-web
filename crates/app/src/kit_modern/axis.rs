@@ -15,6 +15,12 @@ pub fn left_style(percent: f64) -> String {
   format!("left:{percent:.2}%")
 }
 
+/// 进度填充条百分比宽度的内联样式（一位小数，与设计板 `53.3%` / `6.7%` 同口径）。
+#[must_use]
+pub fn width_style(percent: f64) -> String {
+  format!("width:{percent:.1}%")
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -25,5 +31,8 @@ mod tests {
     assert_eq!(flag_attr(false), "0");
     assert_eq!(left_style(8.361_1), "left:8.36%");
     assert_eq!(left_style(0.0), "left:0.00%");
+    assert_eq!(width_style(53.333_3), "width:53.3%");
+    assert_eq!(width_style(6.666_7), "width:6.7%");
+    assert_eq!(width_style(0.0), "width:0.0%");
   }
 }

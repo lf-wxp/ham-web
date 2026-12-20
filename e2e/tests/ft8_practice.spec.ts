@@ -33,14 +33,14 @@ const ownInput = (page: Page) => card(page).getByRole("textbox");
 /** 从页面读出这一轮的场景：按「呼号 + 网格」的形状取前两处（我、对方），不依赖界面语言。 */
 async function scenario(page: Page) {
   const text = (await card(page).getByTestId("practice-scenario").textContent()) ?? "";
-  const pairs = [...text.matchAll(/\b([A-Z0-9]{3,6}) ([A-R]{2}\d\d)/g)];
+  const pairs = [...text.matchAll(/\b([A-Z0-9]{3,6})\s*·?\s*([A-R]{2}\d\d)/g)];
   const r = /([+-]\d\d) dB/.exec(text);
   expect(pairs.length, `场景行读不出来：${text}`).toBeGreaterThanOrEqual(2);
   expect(r, `场景行里没有报告：${text}`).not.toBeNull();
   return { me: pairs[0][1], meGrid: pairs[0][2], them: pairs[1][1], themGrid: pairs[1][2], myReport: r![1] };
 }
 
-const entryText = async (page: Page, i: number) => (await entries(page).nth(i).locator("span").nth(1).textContent())?.trim();
+const entryText = async (page: Page, i: number) => (await entries(page).nth(i).locator("span").last().textContent())?.trim();
 
 test("通话练习：我回应对方的 CQ，三步各选一条，收尾读到成绩", async ({ page }) => {
   await open(page);
@@ -174,6 +174,38 @@ test("通话练习：七种报文都能点选，没填台站信息时用示例�
   await expect(choice(page, /^CQ 呼叫/)).toContainText("CQ BG1AAA OM89");
   await expect(choice(page, /^报信号报告/)).toContainText(`${sc.them} BG1AAA ${sc.myReport}`);
 });
+
+for (const style of ["pixel", "modern"]) {
+  test(`通话练习：判错后切语言保留场景、记录与成绩（${style}）`, async ({ page }) => {
+    await page.addInitScript((ui) => localStorage.setItem("ui:uiStyle", ui), style);
+    await open(page);
+    const sc = await scenario(page);
+    await choice(page, /^报网格/).click();
+    await choice(page, /^收到并回报/).click();
+    await choice(page, /^RR73 收到并告别/).click();
+    await expect(feedback(page)).toContainText("这一步该发「73 告别」，你发的是「RR73 收到并告别」");
+    await expect(entries(page)).toHaveCount(5);
+    const closing = await entryText(page, 4);
+    for (const [gear, language, message] of [
+      ["通用设置", "English", "This step calls for “73 goodbye”, but you sent “RR73 received, goodbye”."],
+      ["Settings", "Español", "En este paso toca «73 despedida», pero enviaste «RR73 recibido, despedida»."],
+    ] as const) {
+      await page.getByRole("button", { name: gear, exact: true }).first().click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("radio", { name: language, exact: true }).click();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(feedback(page)).toContainText(message);
+      await expect(entries(page)).toHaveCount(5);
+      expect(await entryText(page, 4)).toBe(closing);
+      expect(await scenario(page)).toEqual(sc);
+    }
+    await choice(page, /^73 despedida/).click();
+    await expect(card(page).getByTestId("practice-score")).toHaveText(
+      "Ronda terminada — pasos: 3; acertados a la primera: 2; errores: 1.",
+    );
+  });
+}
 
 test("通话练习：英文 / 西语界面都有译文，不留中文", async ({ page }) => {
   for (const [code, title, wrongStep] of [

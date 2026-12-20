@@ -1,4 +1,7 @@
-//! FT8 / FT4 弱信号数字模式操作速查。
+//! FT8 / FT4（像素风）：保留旧版「页头 + 时隙钟 + 练习 + 概念 / 频率 / 要点三块」。
+//!
+//! 现代风按设计板 `pg_ft8` 落成 S9「时隙台」（`modern/`），两套视图共用
+//! `ham_web_core::ft8`、`slot_clock` 与 `ft8_practice` 的静态数据与状态机。
 
 use ham_web_core::ft8::{FT8_CONCEPTS, FT8_FREQS, FT8_TIPS};
 use ham_web_core::slot_clock;
@@ -9,13 +12,9 @@ use crate::components::ft8_practice::Ft8Practice;
 use crate::components::slot_clock::SlotClock;
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn Ft8Page() -> impl IntoView {
-  set_title("FT8 / FT4");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelFt8Page() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
