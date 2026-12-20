@@ -126,6 +126,13 @@ fn current() -> Locale {
   })
 }
 
+/// 当前语言的数字小数分隔符是否为逗号（西语）。
+///
+/// 在响应式上下文里调用会订阅语言信号，切语言后随视图重算。
+pub(crate) fn decimal_comma() -> bool {
+  current() == Locale::Es
+}
+
 /// 是否含 CJK 汉字。
 #[must_use]
 pub fn has_cjk(s: &str) -> bool {

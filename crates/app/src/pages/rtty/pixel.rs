@@ -1,4 +1,7 @@
-//! RTTY 与 PSK31 传统数据模式速查。
+//! RTTY / PSK31（像素风）：保留旧版模式要点表 + 常用频率网格 + 操作要点列表。
+//!
+//! 现代风按设计板 `pg_rtty` 落成 S9「电传台」（`modern/`），两套视图共用
+//! `ham_web_core::rtty::{RTTY_MODES, RTTY_FREQS, RTTY_TIPS}` 的静态常量。
 
 use ham_web_core::rtty::{RTTY_FREQS, RTTY_MODES, RTTY_TIPS};
 use leptos::prelude::*;
@@ -7,13 +10,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn RttyPage() -> impl IntoView {
-  set_title("RTTY / PSK31");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelRttyPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

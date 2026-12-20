@@ -2,8 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/rtty` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_rtty`（`docs/design/modern/s9/src/pages/pg_rtty.js` + `s9/style/page-specific.css` 的 `.s9-rt-*` 段），
-> **产品页未改**（`crates/app/src/pages/rtty.rs` 仍是「页头 + 模式要点表 + 常用频率网格 + 操作要点列表」）。
-> **功能基线**：`crates/app/src/pages/rtty.rs` 的**现行全部功能**——页头标题 / 副标题、5 条模式 × 3 个字段
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/rtty/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 电传台
+> （TELETYPE BENCH），像素风保留旧版「页头 + 模式要点表 + 常用频率网格 + 操作要点列表」；落地记录、产品取舍与验收见 §9。
+> **功能基线**：重构前 `crates/app/src/pages/rtty.rs` 的**全部功能**——页头标题 / 副标题、5 条模式 × 3 个字段
 > （模式 / 别名 / 说明）、5 个常用频率（频率 / 用途）、4 条操作要点；路由外壳对本页追加「自测 3 题」与「相关主题」：
 > `/rtty` 在 `topic_quiz::TOPIC_TOPS` 中映射到「调制」，在 `related::RELATED` 中登记 4 条相关主题
 > （数字模式、PSK31 解码、FT8 / FT4、常用频率）。逐项对照见 §1.1 与 §4.0。页尾没有溯源行，站点页脚由外壳承担。
@@ -13,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/rtty`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 重写与
+> 像素风保留策略见 §9。
 
 ---
 
@@ -435,8 +436,8 @@ core 中文原文走 `kt_tracked()`。
 | `docs/README.md` / `docs/README.en.md` | 覆盖 / 装配入口计数改为 67 + 119；README 增加本文索引 |
 | `docs/design/modern/s9-console-design-spec.md` / `-structure.md` / `-kit-mapping.md` / `-data-readiness.md` | 当前计数同步为 67 + 119 |
 
-**未改**：`crates/app/src/pages/rtty.rs`、`crates/core/src/rtty.rs`、`data/i18n/*`、任何产品 token / 类名、
-`crates/app/src/ui/`。本文与设计板只描述 S9，不触碰真实页面。
+**落板当时未改**：`crates/app/src/pages/rtty.rs`、`crates/core/src/rtty.rs`、`data/i18n/*`、任何产品 token / 类名、
+`crates/app/src/ui/`。本文与设计板只描述 S9，不触碰真实页面；后续现代风产品落地见 §9。
 
 ### 7.2 提升与计数
 
@@ -469,9 +470,109 @@ python3 -m http.server 8765 --bind 127.0.0.1
 | 无障碍 | 暗色 / 亮色 × 1400 / 390 两档 axe WCAG 2 A/AA **0 violations**；序号色已改为 `--muted` |
 | 响应式 | 1400 / 1024 / 480 / 390 / 360 均无页面级横向溢出；360 页面 312×5,796px、390 页面 342×5,469px、480 页面 432×5,129px |
 | 契约表 | 仅契约表 / 族级表在窄屏横向滚动（`tabindex=0` + `role=region`）；页面主体不横向滚动 |
-| 产品页 | 未改；`crates/app/src/pages/rtty.rs` 仍是旧三块版式；未跑产品 e2e（本任务只改设计板） |
+| 产品页 | 落板当时未改（`crates/app/src/pages/rtty.rs` 仍是旧三块版式）；后续现代风落地见 §9 |
 
 **已知边界**：设计板不是产品页；板内的「45.45 波特」「31.25 波特」「1 分钟周期」「FT8 结构」等读数是 core 说明的
 关键词摘要，不是新增事实。页尾自测 / 相关主题只标位置，设计板不渲染真实题目。若后续按本方案落地产品页，
 需要把 `.s9-rt-*` 的取值翻译成 `md-*` / 产品 token，并按 `docs/ui/modern.md` 与 `docs/ui/pixel.md` 分别实现；
 像素风是否同步由产品决策，不在本文范围。
+
+---
+
+## 9. 产品落地记录（2026-12-20）
+
+现代风 `/rtty` 已按本方案落成 S9 电传台，像素风保留旧版「页头 + 模式要点表 + 常用频率网格 + 操作要点列表」。
+
+- **文件与划分**：`crates/app/src/pages/rtty/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.rtty-psk31` 并为两套皮肤挂
+  `use_knowledge_i18n()`）；现代风拆为 `crates/app/src/pages/rtty/modern/`：`page.rs`（页头与模式带同步首帧，波段梯 / 操作纸条
+  各包一层 `Deferred`，占位 `26rem` / `23rem`；其余一文件一组件：`head.rs`、`monitor.rs`、`monitor_trace.rs`、`speed_axis.rs`、
+  `mode_strip.rs`、`mode_row.rs`、`weak_divider.rs`、`bands_panel.rs`、`band_row.rs`、`tape_panel.rs`、`tip_row.rs`、`panel_foot.rs`）。
+- **复用现有组件 / 工具**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 / 右栏）、
+  `ModernCountSpans`（三组计数词块，组间 6px，与 `/dsp` `/dv-network` 共用）、`ModernPanel`（模式带 / 波段梯 / 操作纸条三块，
+  `H2` 标题 + 右侧口径，`flush` 贴边）、`ModernPanelFoot`（三块脚注）、`Deferred`、`TextValue`、`i18n::{t, tf, tp, pair, mode_count_text}`、
+  `data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`、`ham_web_core::rtty` 的派生函数、
+  `kit_modern::{flag_attr, left_style}`（刻度 / 条形 `left` 与 `data-major` 的唯一格式来源）。**未新增跨页通用组件**；页内小组件：
+  `Monitor`（双通道监看）、`MonitorTrace`（FSK / BPSK 两条 SVG 迹线）、`SpeedAxis`（0–70 波特速度尺）、`WeakDivider`（弱信号分隔行）、
+  `PanelFoot`（三块面板共用 `md-rt-panel-foot`）。
+- **样式与交互**：新增 `crates/app/style/modern/kit/54-rtty.css`（本页 `md-rt-*` 共 66 个类，追加到 `kit.css` 并同步
+  `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 /
+  脚注与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-rt-page` / `.md-rt-panel-foot` 等类；模式行 120ms 3% 行动色
+  洗底悬停写在 `interaction.css` 的 `read` 签名分支。设计板 `max-width: 1023px` / `max-width: 720px` 归一化为
+  `(width < 1024px)` / `(width < 720px)`（1024 与 720 采用宽档，与其它仪器页一致）；设计板 1199 才单列的下半版按产品内容宽在
+  `<1024px` 单列（1024 起 1.25 : 1 两栏）。版式取值：页头右栏桌面 300px（`<1024` 移到页头下方整宽）、模式行 44 / 1fr / 188px
+  （`<1024` 38 / 150px，`<720` 26px 单列、读数在名称下）、速度尺 `<720` 隐藏 `70` 文字保留刻度、波段梯
+  `24 / 46 / 1fr`（`<720` `22 / 44 / 1fr`）、操作纸条冲孔边 18px 与 `22 / 54 / 1fr`（`<720` `20 / 46 / 1fr`）。
+- **数据口径**：两套皮肤共用 `ham_web_core::rtty::{RTTY_MODES, RTTY_FREQS, RTTY_TIPS}`。core 补
+  `RttyFamily` / `ModeShape` / `RttyModeMeta` / `RTTY_MODE_META`（与 5 条模式同序：族、波特与轨道形状）、`RTTY_WEAK_START`、
+  `RTTY_SPEED_MAX` / `RTTY_SPEED_TICKS`（波特 + 主刻度标记） / `rt_speed_pct`（0–70 波特线性轴：45.45 → 64.93%、31.25 → 44.64%、62.5 → 89.29%）、
+  `rt_baud_label`（整数不补小数；西语用逗号小数，速度尺刻度与键盘模式主读数共用）、
+  `band_badge` / `freq_is_china` / `freq_mhz`（从频率用途原文取波段徽标、中国括注与 MHz 数值）及单测；核心断言波特读数出现在对应说明里、
+  弱信号说明不含波特、`RTTY_WEAK_START` 等于键盘模式条数、频率读数递增、三语刻度写法。页面层 `MODE_TEXT` / `TIP_META` 只放词条键与操作域，
+  键盘模式主读数的数字取 `RTTY_MODE_META.baud`、单位走 `knowledge.rt-rate-value` 模板（`{} 波特` / `{} baud` / `{} Bd`），
+  行数由 core 常量长度派生并有单测锁定对齐；所有计数由数组长度派生；不写 URL、不落盘、不发请求。
+- **i18n**：新增 41 条 `knowledge.rt-*` 词条（zh / en / es 三份齐全；`rt-freq-count` / `rt-band-count` / `rt-domain-count` 走 `tp` 复数；
+  `rt-rate-value` 是带 `{}` 的主读数单位模板，数字由 core `baud` 派生）；
+  复用既有词条 `shell.rtty-psk31`、`knowledge.radioteletype-phase-shift-keying`、`knowledge.am-mode-count`（`mode_count_text`）、
+  `knowledge.cw-tip-count`、`exam.formula-item-count`、`signal.rtty-name`、`contest.contest`、`morse.level`、`contest.power`、
+  `radio.china`、`common.pair`。已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加」；
+    三块面板 meta 只留可读计数与分组（`5 模式 · 键盘流 3 + 弱信号 2`、`5 个波段 · 3.580 → 28.080 MHz`、`4 条 · 4 个操作域`）；
+    脚注只留读者提示（波形只表示 FSK 双音与 PSK 相移、不表示实测频谱 / 周期与帧结构只做定性轨道、不是波特读数 / 行序不是频谱实测 /
+    操作域与关键词标签仅用于扫读）；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **无障碍**：监看 SVG、速度尺刻度与定位块、模式序号、弱信号轨道、波段刻度点与要点序号保持 `aria-hidden`；模式行 `article` 用
+    `aria-labelledby` 指向模式名 `h3` 的 `md-rt-mode-{n}`；弱信号分隔行 `role="presentation"`；装饰编号与族标签用
+    `--md-fg-muted` / token 语义色（深浅色对比度由 axe 校验）。页面无新增可聚焦控件或链接。
+  - **英 / 西语适配**：次要读数（`md-rt-readout-sub` / `md-rt-monitor-sub`）与操作域标签（`md-rt-tip-tag`）允许在固定列内折行；
+    西语 `170 Hz de desplazamiento` 收短为 `Desvío 170 Hz` 以留在 86px 监看读数列；页头计数拆成不可断行词块（`ModernCountSpans`），
+    窄屏只在分隔符处换行。
+  - **标题与像素风**：`set_title` 改走 `shell.rtty-psk31`（与注册表标题一致）；像素风视图 DOM 与旧版一致，只把词典挂载与标题设置上移到
+    `mod.rs`；两套皮肤共用的第三条操作要点译文修订见 §10。
+- **验证**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 三语词典 / knowledge-i18n / check-ui / check-structure / 文档守卫等）；
+  `cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内）；`perf-budget.json` 基线已同步，
+  预算上限未提高，实测值见[性能记录](../../engineering/performance.md) §5.1。
+  发布版 Chromium：`rtty_modern.spec.ts` 14 项、`responsiveness.spec.ts` 本页首帧守卫 1 项、`rtty_decoder.spec.ts` 9 项、
+  `modes_modern.spec.ts` 13 项，以及 `MOBILE_ONLY=/rtty` / `I18N_ONLY=/rtty` 下 `mobile_overflow.spec.ts` 与
+  `i18n_layout.spec.ts` 在现代风与像素风各 3 项（共 12 项）全部通过。
+
+## 10. 未提交变更审核与修复跟踪（2026-12-20）
+
+`refactory-review` 初轮审核了相对 HEAD 的 35 个文件（后续同步文档与 e2e 后共 37 个，见 §11），未发现 P1。下列事项以回归验证通过为完成条件。
+
+- [x] **P2-01 · PSK31 相位翻转**：原曲线在 `x=60` 同相穿过中线，且多出半波，路径中点为 `x=67.5`。
+  `monitor_trace.rs` 与设计板 `pg_rtty.js` 均改为八个半波，在标记处反转斜率，表示 180° 相移。
+  产品与设计板浏览器采样均得到中点 `(60,14)`，且只有第 4、5 个相邻半波位于中线同侧。
+- [x] **P3-01 · 西语读数与列内溢出检测**：720px 下 `45,45 baudios` 占 87.23px（列宽 86px），
+  `Ciclo de 1 minuto` 占 155.55px（列宽 150px）。原检测只看页面边界和计数块总宽。
+  西语主读数用 `Bd` 和 `min`，说明正文保留完整单位。读数容器铺满网格列，按列边界检查元素盒和文字；
+  三语 × 12 档宽度（320–1440px）下，两条监看、五条模式的主读数和每个计数词块均保持单行，词块之间仍可换行。
+- [x] **P3-02 · 第三条操作要点**：英西标签 `Keying` / `Conmutación` 与正文 `filtering` / `filtrado`
+  指向不同概念。FSK / AFSK 是键控方式，原文没有滤波参数；保留中文「选通」，英西统一为
+  `Keying` / `Manipulación`，正文提示按键控方式设置收发信机。三语分别核对标签、正文和 `FSK / AFSK` 关键词。
+
+**回归证据**：[专项用例](../../../e2e/tests/rtty_modern.spec.ts) 在旧发布版分别检出波形中点错误、
+西语两条监看读数越界和英语正文仍为滤波。检测器自测还覆盖仅越出列边界、仅文字越界、主读数和计数词块内部折行。
+修复后重跑 §9 的发布版 Chromium 用例，49 项全部通过。
+
+## 11. 第二轮审核与修复跟踪（2026-12-20）
+
+提交前对相对 HEAD 的 37 个暂存文件（无未暂存改动）做了第二轮审核，直接对照 `pg_rtty.js`、
+`page-specific.css` 的 `.s9-rt-*` 段与 `docs/ui/modern.md` / `s9-product-copy-cleanup.md`。
+未发现 P1 / P2；下列 P3 已全部修复并通过回归验证。
+
+- [x] **P3-01 · 文档类数**：§9 原写 `md-rt-*` 共 63 个类，实际 66 个（`modern-classes.md` 总数 2915 → 2981）；已改为 66。
+- [x] **P3-02 · 样式表余量口径**：`docs/engineering/performance.md` §5.2 原写约 0.49%，与 §5.1 的 0.46% 不一致；已按实测统一为 0.46%。
+- [x] **P3-03 · 西语速度尺刻度**：`RTTY_SPEED_TICKS` 去掉写死的刻度文字（改为 `(波特, 是否主刻度)`），新增 core
+  `rt_baud_label(baud, decimal_comma)`（整数不补小数，西语小数点用逗号）；速度尺刻度与键盘模式主读数共用。
+  西语刻度为 `0 / 31,25 / 45,45 / 62,5 / 70`，中英文保持 `0 / 31.25 / 45.45 / 62.5 / 70`；
+  e2e 三语断言刻度，英 / 西语同时断言监看与模式主读数。
+- [x] **P3-04 · 读数摘要与 core baud 漂移**：三个键盘模式的主读数不再各存一条硬编码词条，改为
+  `knowledge.rt-rate-value` 模板（`{} 波特` / `{} baud` / `{} Bd`）+ `RTTY_MODE_META.baud` 派生，
+  删除 `rt-rate-{rtty,psk31,psk63}-value` 三条；`knowledge.rt-*` 三语词条 43 → 41 条，页面单测锁定
+  三条键盘读数与两条弱信号读数。
+- [x] **P3-05 · 审核记录文件数**：§10 的「35 个文件」注明为初轮范围，并补记后续同步后共 37 个。
+
+**回归**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 三语词典 / knowledge-i18n / check-ui / check-structure 2981 类 / readme / press 等）；
+`cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内：主包 wasm br 2,991,477 / 3,001,000 B，余约 0.32%；样式表 107,501 / 108,000 B，余 499 B ≈ 0.46%；JS 胶水 16,749 / 20,000 B；`sw.js` 5,245 / 8,000 B；实测与基线见[性能记录](../../engineering/performance.md) §5.1–§5.2）。
+发布版 Chromium：`rtty_modern.spec.ts` 14 项、`responsiveness.spec.ts` 本页首帧守卫 1 项，
+`MOBILE_ONLY=/rtty` / `I18N_ONLY=/rtty` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风与像素风各 3 项（共 27 项）全部通过。

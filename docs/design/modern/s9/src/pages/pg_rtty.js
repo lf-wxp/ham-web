@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_rtty.js · RTTY 无线电传 / PSK31（/rtty）页面级板
-   功能基线：crates/app/src/pages/rtty.rs
+   功能基线：crates/app/src/pages/rtty/pixel.rs（重构前为 pages/rtty.rs）
    + crates/core/src/rtty.rs::{RTTY_MODES, RTTY_FREQS, RTTY_TIPS}
    + 路由外壳追加的「自测 3 题」（/rtty → 调制）与「相关主题」。
    版面：页头（双通道监看 RTTY / PSK31）→ 模式带（共用 0–70 波特速度尺 + 5 条模式）
@@ -85,7 +85,7 @@ S9.B.pg_rtty = () => {
       </svg>`
     : `<svg viewBox="0 0 120 28" fill="none" aria-hidden="true">
         <path d="M0 14h120" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 3"></path>
-        <path d="M0 14c5-9 10-9 15 0s10 9 15 0 10-9 15 0 10 9 15 0 10-9 15 0 10 9 15 0 10-9 15 0 10 9 15 0 10-9 15 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        <path d="M0 14c5-9 10-9 15 0s10 9 15 0 10-9 15 0 10 9 15 0c5 9 10 9 15 0s10-9 15 0 10 9 15 0 10-9 15 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
         <path d="M60 2v24" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"></path>
       </svg>`);
 

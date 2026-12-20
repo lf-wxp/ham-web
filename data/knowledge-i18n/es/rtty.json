@@ -9,7 +9,7 @@
   "62.5 波特，竞赛时速度翻倍。": "62,5 baudios: duplica la velocidad en los concursos.",
   "80m RTTY。": "RTTY en 80 m.",
   "PSK31 功率无需太大，5–30W 足以稳定通联。": "PSK31 no necesita mucha potencia: con 5–30 W basta para contactos estables.",
-  "RTTY 用 FSK 或 AFSK，注意与收发信机选通配合。": "El RTTY usa FSK o AFSK: tenga en cuenta cómo se combina con el filtrado del transceptor.",
+  "RTTY 用 FSK 或 AFSK，注意与收发信机选通配合。": "El RTTY usa FSK o AFSK. Ajuste el transceptor al método de manipulación elegido.",
   "基于 FT8 信号结构，支持实时文字对话。": "Basado en la estructura de señal de FT8, permite conversación de texto en tiempo real.",
   "弱信号": "Señal débil",
   "弱信号聊天": "Chat de señal débil",

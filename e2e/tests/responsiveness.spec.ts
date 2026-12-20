@@ -333,6 +333,49 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `后三块不应合并挂载：${batches}`).toBe(3);
   });
 
+  test("现代风 RTTY / PSK31：页头与模式带首帧可读，下半版两块分别挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-rt-page .md-page-head",
+        ".md-rt-rack .md-rt-mode[data-mode='rtty']",
+        ".md-rt-bands .md-rt-band[data-band='40m']",
+        ".md-rt-tips .md-rt-tip[data-domain='power']",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/rtty";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头和模式带都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "模式带与页头同步出现").toEqual([batches[0]]);
+    const deferred = batches.slice(2);
+    expect(Math.min(...deferred), "波段梯与操作纸条不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `波段梯与操作纸条不应合并挂载：${batches}`).toBe(2);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");
