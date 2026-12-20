@@ -239,6 +239,52 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `频段与要点不应合并挂载：${batches}`).toBe(2);
   });
 
+  test("现代风数字信号处理基础：四个站首帧可读，后五块分别挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-dsp-page .md-page-head",
+        ".md-dsp-stations-panel .md-dsp-station[data-tone='green']",
+        ".md-dsp-formulas-panel",
+        ".md-dsp-windows-panel",
+        ".md-dsp-filters-panel",
+        ".md-dsp-chain-panel",
+        ".md-dsp-tips-panel",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/dsp";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头和六块面板都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "四个站与页头同步出现").toEqual([batches[0]]);
+    const deferred = batches.slice(2);
+    expect(Math.min(...deferred), "后五块不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `后五块不应合并挂载：${batches}`).toBe(5);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");

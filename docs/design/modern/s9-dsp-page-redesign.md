@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/dsp` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_dsp`（`docs/design/modern/s9/src/pages/pg_dsp.js` + `s9/style/page-specific.css` 的 `.s9-dsp-*` 段），
-> **产品页未改**（`crates/app/src/pages/dsp_basics.rs` 仍是「页头 + 10 条概念 + 3 张表 + 6 步链路 + 5 条要点」）。
-> **功能基线**：`crates/app/src/pages/dsp_basics.rs` 的**现行全部功能**——页头标题 / 副标题、10 条核心概念、
+> **产品页已按本方案落入现代风**：`crates/app/src/pages/dsp_basics/{mod.rs,modern/,pixel.rs}` —— 现代风为 S9 采样台（SAMPLING BENCH），像素风保留旧版「页头 + 10 条概念 + 3 张表 + 6 步链路 + 5 条要点」；落地记录、产品取舍与验收见 §10，两轮审核与修复跟踪见 §11–§12。
+> **功能基线**：重构前 `crates/app/src/pages/dsp_basics.rs` 的**全部功能**——页头标题 / 副标题、10 条核心概念、
 > 5 行采样与量化（名称 / 公式 / 说明）、5 行常用窗函数（窗 / 主瓣宽 / 旁瓣与适用）、4 行滤波器（类型 / 特点 / 说明）、
 > 6 步典型 SDR 接收链、5 条要点；路由外壳对本页追加「自测 3 题」与「相关主题」：
 > `/dsp` 在 `topic_quiz::TOPIC_TOPS` 中映射到「设备」，在 `related::RELATED` 中登记 4 条相关主题
@@ -14,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/dsp`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 重写与
+> 像素风保留策略见 §10。
 
 ---
 
@@ -482,8 +482,8 @@ DSP 的入口动作是「把连续世界切成离散样本」。整页的骨架�
 5. **计数文档**：同步 `s9-console-page-coverage.md`（标题 / 口径 / §1 / §2 / §3 / §6 与 `/dsp` 行）、
    `s9-console-design-spec.md`、`s9-console-design-structure.md`、`s9-console-kit-mapping.md`、
    `s9-console-data-readiness.md`、`s9-console-data-todo.md` 与 `docs/README.md` / `docs/README.en.md` 的 65 / 121 口径。
-6. **产品代码**：未改 `crates/app/src/pages/dsp_basics.rs`、未改 `crates/core/src/dsp_basics.rs`、
-   未改 `core::search` / `topic_quiz` / `related`。本方案只在设计板内生效。
+6. **产品代码**：落板当时未改 `crates/app/src/pages/dsp_basics.rs`、未改 `crates/core/src/dsp_basics.rs`、
+   未改 `core::search` / `topic_quiz` / `related`，本方案只在设计板内生效；产品落地与后续改动见 §10–§12。
 
 ---
 
@@ -536,3 +536,180 @@ node --check docs/design/modern/s9/src/core.js
 **一句话总结**：旧页把 DSP 写成六块同权的列表与表格；新设计把它收成一台**采样台**——
 先看清连续、采样、量化三种形态，再沿四个站读完十条概念，用读数台比较公式、用双轴比较窗、用取舍卡比较滤波器，
 最后把 SDR 接收链走一遍。信息一条没少，路径比旧页清楚，窄屏不再靠横向拖动。
+
+---
+
+## 10. 产品落地记录（2026-12-20）
+
+现代风 `/dsp` 已按本方案落成 S9 采样台，像素风保留旧版六块。
+
+- **文件与划分**：`crates/app/src/pages/dsp_basics/{mod.rs,pixel.rs}` 按皮肤派发；现代风拆为
+  `crates/app/src/pages/dsp_basics/modern/`（`page.rs`：页头 + 四个站同步首帧，公式 / 窗 / 滤波器 /
+  链路 / 要点各包一层 `Deferred`，占位 `38rem` / `38rem` / `50rem` / `20rem` / `16rem`；其余一文件
+  一组件：`head.rs`、`monitor.rs`、`trace_glyph.rs`、`stations_panel.rs`、`station.rs`、
+  `concept_card.rs`、`formulas_panel.rs`、`formula_row.rs`、`formula_viz.rs`、`bits_ladder.rs`、
+  `windows_panel.rs`、`window_row.rs`、`window_shape.rs`、`filters_panel.rs`、`filter_group.rs`、
+  `filter_card.rs`、`filter_glyph.rs`、`chain_panel.rs`、`chain_stage.rs`、`stage_trace.rs`、
+  `tips_panel.rs`、`panel_foot.rs`）。
+- **复用现有组件**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 /
+  右栏）、`ModernPanel`（六块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ModernPanelFoot`
+  （四块脚注）、`ModernTipsPanel`（5 条要点）、`ModernTermName`（概念术语「中文 + 拉丁后缀」拆分）、
+  `ModernIcon` / `MIcon::ArrowRight`（链路 5 个箭头）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、
+  `kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::{format_ordinal, scheme_parts}`
+  （序号与滤波器名称缩写拆分）。**未新增跨页通用组件**。
+- **页内小组件**：`PanelFoot`（四块面板共用 `md-dsp-panel-foot`）、`TraceGlyph`（连续 / 采样 / 量化
+  三条迹线）、`FormulaVizGlyph`（阈值闸 / bin / 两组柱 / 宽窄框）、`WindowShape`（矩形路径与四种
+  包络）、`FilterGlyph`（相位 / 相关峰 / 低通）、`StageTrace`（六站形态迹线）与 `BitsLadder`
+  （位数阶梯）；其余为本页专属结构。`TIPS` 与图形 / 表格都只经由 `modern/mod.rs` 的元表与 core
+  常量派生。
+- **样式与交互**：新增 `crates/app/style/modern/kit/52-dsp.css`（本页 `md-dsp-*` 共 154 个类，
+  分片内 147 个，其余 7 个 `md-dsp-title-en` / `md-dsp-panel-foot` / `md-dsp-tips` /
+  `md-dsp-tip` / `md-dsp-tip-no` / `md-dsp-tip-tag` / `md-dsp-tip-text` 由共享页头、要点和脚注分片
+  提供；追加到 `kit.css` 并同步 `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头、
+  `12-instrument.css` 的面板标题 / 口径 / 脚注与要点、`interaction.css` 的 `read` 签名章节编号排除
+  列表同步加入 `.md-dsp-page` / `.md-dsp-panel-foot` 等类。版式按设计板取值：桌面页头 308px 采样监看、
+  四个站 196px 左轨 + 2 列概念卡、公式 30 / 250 / 152 / 1fr、窗 28 / 132 / 150 / 210 / 1fr、
+  滤波器 2 列、链路 6 站 11 列、要点共享 40 / 64 / 1fr 子网格；`<1024` 页头纵排、采样监看 380px 横排、
+  四站变站头条（概念卡仍 2 列）、公式小图落说明上方、窗函数说明落第二行、链路 3 列 × 2 行并收起箭头；
+  `<720` 全部单列、采样监看整宽、内距 13px；`<480` 收起采样监看、标题 24px 且面板口径保持可见。
+  页面无输入、按钮、链接与悬停动作；`read` 签名只排除仪器面板标题的章节编号。
+- **数据口径**：两套皮肤共用 `ham_web_core::dsp_basics::{DSP_CONCEPTS, DSP_FORMULAS, WINDOW_TABLE,
+  FILTER_TYPES, DSP_STEPS, DSP_TIPS}`。core 补 `DspStation`（4 / 2 / 2 / 2 分组）、
+  `FormulaViz` / `FORMULA_VIZ`（SNR 与 DR 标同式）、`BitStep` / `BITS_LADDER` / `bit_bar_pct`
+  （读数与要点 02 单测绑定）、`WindowKind` / `WINDOW_KINDS` / `side_meter_left_pct`、
+  `FilterGroup::rows` / `FilterGlyph` / `FILTER_GLYPHS`、`StepRefKind` / `StepRef` /
+  `STEP_REFS`（交叉引用只指向本页下标）与 `dsp_basics/glyph.rs`（`MONITOR_WAVE` / `MONITOR_STEMS` /
+  `MONITOR_QUANTIZED_STEP`、`STAGE1_WEAK` 等 6 站点串、非矩形窗的 `window_points`）及单测。
+  页面层用 `STATION_META` / `CONCEPT_ROLE_KEYS` / `FILTER_GROUP_META` / `FILTER_SPECS` 等元表定义
+  呈现派生，所有计数由数组长度派生；不写 URL、不落盘、不发请求。
+- **i18n**：新增 `knowledge.dsp-*` 词条 97 条（zh / en / es 三份齐全，计数词条走 `tp` 复数）。
+  复用既有词条：`knowledge.mdm-concept-count` / `knowledge.dcm-formula-count` /
+  `knowledge.dcm-chain-count` / `knowledge.lc-tip-count` / `knowledge.mdt-bw-formula-count` /
+  `knowledge.mdm-rules-panel`、`exam.formula-item-count`、`radio.notes`、`knowledge.features`、
+  `knowledge.main-lobe-width`、`knowledge.sidelobes-and-use`、`knowledge.dcm-fig-tag`、`radio.signal`、
+  `knowledge.mdt-role-action`、`tools.order`、`tools.position`、`tools.station-link-col-stage`、
+  `common.provenance-based-on`、`home.waterfall-high`、`knowledge.low-pass`、标题 / 副标题原词条。
+  已执行 `cargo make i18n-pack` 重新生成运行时语言包。**中文释义唯一**约束下的四处处理：
+  第四、五步域标签用「数字域」（`knowledge.dsp-domain-digital`）而非「数字」——既有 `morse.digits`
+  已占「数字」且义为 Digits；要点标签用「量化位数」而非「位数」——既有 `radio.digits` 已占且义为
+  Digits；站名与角色共用的「运算」合并为单一词条 `knowledge.dsp-operations`；IIR「效率」读数
+  中文写「较高」（`knowledge.dsp-spec-efficient`），en / es 同步为 `Relatively high` /
+  `Relativamente alta`——`home.waterfall-high` 的「高」已被占用，且西语「效率」（Eficiencia）需阴性
+  `Alta` 而不能复用阳性的 `Alto`（见 §12 DSP-11）。
+- **产品映射与取舍**：
+  - **审核后调整**：页头按六个完整词块换行；公式图框按内容增高；监看、位数与旁瓣尺共用各自的列轨；
+    旁瓣图例按实际从左到右的 −60 → 0 dB 读数；低通末段收进坐标轴内。滤波器读数在 `<480` 改为单列。
+    概念、公式和滤波器的标题含本地化读屏前缀，便于按链路引用查找，视觉编号不重复朗读。
+  - **范围说明与面板 meta**：去掉设计板范围说明里「页尾『自测 3 题』与『相关主题』由路由外壳追加」
+    一句；面板 meta 只留可读计数与口径（`10 概念`、`5 条公式`、`5 窗 · 主瓣宽 × 最高旁瓣`、
+    `4 类 · 2 通用 + 2 专用`、`6 站 · 天线 → 输出`、`5 条`）；设计板专用的版式状态 / 数据契约 /
+    族级参考 / 页尾位置面板不进产品页；页头 `STATIC · 编译期` / `SIG · READ` 徽标删除。
+  - **脚注**：四块面板脚注只保留读图提示（方向 / 不是实测 / Flat-top 留 — 等）；四个站与要点
+    脚注删除；位数阶梯脚注去掉「照录要点 02」，数字由 `BITS_LADDER` 与 `tf` 注入；取舍轴说明去掉
+    「（原文：…）」；链路图例注只保留「交叉引用指向本页的概念、公式与滤波器」。
+  - **字号与对比度**：设计板 10–11px 的中文标签（角色、同式、窗侧、滤波器角标、步骤引用、域标签、
+    面板脚注等）统一抬到 `--md-text-xs`（12px），纯拉丁微标签保留 10px；装饰序号与说明沿用
+    `--md-fg-muted`（设计板 `--line-strong` 在浅色下不足 4.5:1），站 / 概念编号的色轨仍走
+    `--md-blue` / `--md-accent-ink` / `--md-violet` / `--md-green`。
+  - **断点归一化**：设计板 `max-width: 1100px` 的平板降级与 `max-width: 1023px` 的站轨头条合并到
+    产品 `(width < 1024px)`（1024px 整宽采用桌面版式）；`max-width: 720px` 对应 `(width < 720px)`；
+    `max-width: 480px` 收起采样监看归一化为 `(width < 480px)`（480px 仍显示整宽监看，479px 及以下收起）。
+  - **滤波器名称拆分**：用 `ham_web_core::text::scheme_parts` 处理「FIR 有限冲激响应 /
+    FIR (finite impulse response)」等译文，`<i>` 与主名之间留一个空格再补 2px 间距（与概念术语的
+    `ModernTermName` 同一口径，读屏不连读）；设计板的 `DSP_FILTER_SPLIT` 正则不进入产品代码。
+- **验收**：`e2e/tests/dsp_modern.spec.ts` 覆盖派生计数 / 采样监看三条迹线与奈奎斯特闸 / 四站 10 概念
+  与角色 / 5 条公式、同式标记、位数阶梯 / 5 窗主瓣格与旁瓣尺、Flat-top 留 —、取舍轴 / 2+2 滤波器与
+  四格读数 / 6 站链路与交叉引用 / 要点逐字 / 中文页尾自测与相关主题 / 三语 × 12 档宽度无溢出与断点行为 /
+  深浅色 axe 扫描 / 像素风旧版冒烟；`responsiveness.spec.ts` 增加「四个站首帧可读，后五块分别挂载」
+  守卫；`mobile_overflow` 与 `i18n_layout` 对 `/dsp` 像素风与现代风三语各 3 项通过。
+  `cargo make check`、`cargo make build-web`、`cargo make size-check` 通过（实测见
+  `docs/engineering/performance.md` §5.1 / §5.2）。
+
+## 11. 审核与修复 TODO（2026-12-20）
+
+`refactory-review` 审核现代风 `/dsp` 未提交变更：未发现 P1，P2 五项、P3 四项。**已验收 9/9**；
+原型中已有的图形缺陷也在产品页修复，不改设计板。
+
+### P2 · 提交前修复
+
+- [x] DSP-01 公式高柱越界（桌面约 17px、手机约 11px）：信噪比、动态范围的柱、标签和图签都在图框内。
+- [x] DSP-02 英西语断字：三条监看标签对齐、位数不拆行，窄屏滤波器规格按词换行，不挤成单字列。
+- [x] DSP-03 页头计数断开：六组数量与单位各自完整，只在组间换行。
+- [x] DSP-04 接收链能读到引用却找不到目标：概念、公式和滤波器标题的可访问名称含对应编号与名称。
+- [x] DSP-05 窗与滤波器残留设计期来源措辞：三语只保留读图方法、缺值和非实测提示。
+
+### P3 · 同步修复
+
+- [x] DSP-06 旁瓣尺四等分与三等分不符：−60、−40、−20、0 的标签中心与刻线重合。
+- [x] DSP-07 抗混叠低通末段超出 SVG：完整路径与描边留在绘图区内。
+- [x] DSP-08 英西语词形不当：位数、范围引用用复数，西语阶数与效率分别用阳性和阴性。
+- [x] DSP-09 元数据重复、断言偏弱：分组唯一、概念不反查所属站，单测核对位数与 dB 配对、全部窗主瓣及词条回退。
+
+### 复验记录
+
+- `cargo make check`、`cargo make i18n-pack`、`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内。
+- 发布版 Chromium 共 27 项通过：`dsp_modern.spec.ts` 14 项（含三语 × 12 档宽度、深浅色 axe 与内部排版检测自测），
+  `responsiveness.spec.ts` 的 DSP 首帧 1 项，`MOBILE_ONLY=/dsp I18N_ONLY=/dsp` 限定的
+  `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 像素风、现代风各 6 项。
+- 负向验证：在测试页注入过窄标签、固定柱高与四等分背景，确认检测器报错；移除后复验正常。
+  初次回归发现的 720px 西语自动断词和旁瓣尺右端 3px 越界均已修复。浏览器无障碍树确认可按「概念 01 采样 Sampling」、
+  「公式 01 采样定理」「滤波器 01 FIR 有限冲激响应」等标题定位。
+
+## 12. 第二轮审核与修复跟踪（2026-12-20）
+
+`refactory-review` 第二轮审核现代风 `/dsp` 未提交变更（45 个文件，含暂存区）：未发现 P1，P2 一项、P3 八项。
+**已验收 9/9**；全部在本轮修复，不改设计板。
+
+### P2 · 提交前修复
+
+- [x] DSP-10 `subgrid` 缺渐进回退：`52-dsp.css` 的 `.md-dsp-scope-row`、`.md-dsp-bit`、`.md-dsp-side-row`
+  只写 `grid-template-columns: subgrid`，Chrome 111–116（文档基线内）会把三处退成单列纵排。
+  改为基类固定列回退（监看 `max-content / 1fr`；位数 `48 / 1fr / 72`，窄屏改变量 `42 / 1fr / 66`；
+  旁瓣尺 `1fr / 52px`）并把 `subgrid` 覆盖包进 `@supports (grid-template-columns: subgrid)`，
+  对齐 `docs/ui/modern.md` §6.5 与 `12-instrument.css` / `46-atv.css` / `49-modulation-theory.css` 的既有写法。
+
+### P3 · 同步修复
+
+- [x] DSP-11 IIR「效率」读数三语一致：设计板为「高」（`pg_dsp.js`），产品原为 zh「较高」/ en `High` /
+  es `Alta`。受**中文释义唯一**约束 `home.waterfall-high` 已占「高」，且西语 `Eficiencia` 需阴性
+  `Alta` 不能复用阳性 `Alto`；en / es 改为 `Relatively high` / `Relativamente alta` 与中文同义，
+  §10 中文释义唯一段落补记第四条取舍，`dsp_modern.spec.ts` 增补 en 断言。
+- [x] DSP-12 页头计数分隔符回到设计板：改回「计数 + 空格 + `<i>·</i>`」（`i` 带 `aria-hidden`，
+  颜色 `--md-border-strong`）与组间 `gap: 2px 6px`；原实现是 `" · "` 纯文本加 `column-gap: 1ch`、
+  `·` 继承正文色。组间纯空白文本节点不参与 flex 排版，只保持文本内容可读可定位；e2e 增补 5 个 `i`
+  与 `columnGap: 6px` 断言。
+- [x] DSP-13 `<720` 说明字号回到设计板：删除把 `.md-dsp-field-value` 压到 12px 的覆盖（设计板保持 13px）；
+  `.md-dsp-tip-text` 在 `<720` 按设计板取 12.5px（覆盖共享仪器要点的 12px）；e2e 逐档断言两处字号。
+- [x] DSP-14 英文位数阶梯脚注语义：`knowledge.dsp-bits-note` 的 en 从「approximate values given by the
+  quantization SNR and dynamic range formulas」改为「…they describe the same thing as the … formulas」，
+  与 zh / es 及「读数照录要点 02、不按公式另算」口径一致；e2e `COPY.en.bitsNote` 同步。
+- [x] DSP-15 重设计方案页首不同步：页首横幅改为「产品页已按本方案落入现代风：`dsp_basics/{mod.rs,modern/,pixel.rs}`…
+  两轮审核与修复跟踪见 §11–§12」，功能基线改述「重构前 `crates/app/src/pages/dsp_basics.rs`」，
+  §7.3 第 6 步标注为落板当时状态。
+- [x] DSP-16 注释不准确与依赖导入顺序：`panel_foot.rs` 注明脚注只属于公式 / 窗 / 滤波器 / 接收链四块、
+  要点走 `ModernTipsPanel` 不带本页脚注；`glyph.rs` 的 `stems` 去掉不存在的 `shift` 说明并指向
+  `trace_shifted`；`.md-dsp-head-side` 的三档规则从 `09-page-head.css` 移入 `52-dsp.css` 自持，
+  不再与共享 `:is(…)` 同权重靠导入顺序取胜，同时删除误导注释。
+- [x] DSP-17 代码重复与兜底分支：`stations_meta_text` / `station_count_text` 改调
+  `count_text(CountKind::Concept, …)`；`stage_trace.rs` 第 6 站改为显式 `5 =>` 分支，越界不再复用
+  第 6 站图形（`STEP_REFS` / `STEP_DOMAIN_KEYS` 的六元数组在编译期锁住站数）。
+- [x] DSP-18 设计期措辞守卫偏窄：`dsp_modern.spec.ts` 负向断言扩为 `.md-dsp-page` 全页三语词表
+  （原文 / 逐字照录 / 呈现派生 / 数据契约 / 版式状态 / 族级参考 / 设计板 / 编译期 / `STATIC ·` 等签名），
+  原只对 5 个图例 / 脚注节点查 `原文|source|fuente`。
+
+### 复验记录
+
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n 与知识库词典 / check-ui / check-structure / 文档守卫等）；
+  `cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内。
+- 体积：主包 wasm raw 11,840,819 → **11,840,661 B**（−158 B），br 2,980,147 → **2,978,493 B**
+  （余 7,507 B ≈ 0.25%）；样式表 br 105,011 → **105,114 B**（余 886 B ≈ 0.84%）；JS 胶水 16,735 → **16,734 B**；
+  `sw.js` 5,259 → **5,246 B**；`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json` 基线与
+  `docs/engineering/performance.md` §5.1 / §5.2，预算上限不变。
+- 发布版 Chromium 共 27 项通过：`dsp_modern.spec.ts` 14 项（三语 × 12 档宽度、5 组 axe、内部排版检测自测；
+  新增断言：计数 `<i>·</i>` 5 个与 `columnGap: 6px`、说明文字 13px、要点正文 `<720` 12.5px、en / es
+  效率读数、全页设计期措辞守卫），`responsiveness.spec.ts` 的 DSP 首帧 1 项，
+  `MOBILE_ONLY=/dsp I18N_ONLY=/dsp` 限定的 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`
+  像素风、现代风各 6 项。
+- `subgrid` 回退为纯 CSS 渐进覆盖（基类固定列 + `@supports (grid-template-columns: subgrid)`）；
+  现有 Chromium 走子网格路径，Chrome 111–116 的固定列回退按设计板列宽（`max-content / 1fr`、
+  `48 / 1fr / 72`、`1fr / 52px`，窄屏 42 / 66）静态核对。

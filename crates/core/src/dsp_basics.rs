@@ -1,6 +1,8 @@
 //! 数字信号处理基础：采样、量化、FFT、滤波与抽取/内插——
 //! 理解 SDR、频谱显示与数字解调绕不开的底层。
 
+pub mod glyph;
+
 /// 核心概念。
 pub const DSP_CONCEPTS: &[(&str, &str)] = &[
   (
@@ -133,6 +135,301 @@ pub const DSP_TIPS: &[&str] = &[
   "抽取前不滤波 = 制造混叠：DDC 里降低采样率之前必须先低通。",
 ];
 
+/// 核心概念按信号形态分成的四个站（顺序与设计板一致）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DspStation {
+  Discretize,
+  Spectrum,
+  Operations,
+  System,
+}
+
+impl DspStation {
+  /// 显示顺序：离散化 → 频域 → 运算 → 系统。
+  pub const ALL: [Self; 4] = [
+    Self::Discretize,
+    Self::Spectrum,
+    Self::Operations,
+    Self::System,
+  ];
+
+  /// 与页面 `data-station` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Discretize => "discretize",
+      Self::Spectrum => "spectrum",
+      Self::Operations => "operations",
+      Self::System => "system",
+    }
+  }
+
+  /// 该站覆盖的 [`DSP_CONCEPTS`] 行下标（站内保持原文顺序）。
+  #[must_use]
+  pub const fn concept_indices(self) -> &'static [usize] {
+    match self {
+      Self::Discretize => &[0, 1, 2, 3],
+      Self::Spectrum => &[4, 5],
+      Self::Operations => &[6, 7],
+      Self::System => &[8, 9],
+    }
+  }
+}
+
+/// 公式行的方向小图（与 [`DSP_FORMULAS`] 一一对应）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FormulaViz {
+  Guard,
+  Bins,
+  Snr,
+  Dr,
+  Gain,
+}
+
+impl FormulaViz {
+  /// 与设计板 `data-viz` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Guard => "guard",
+      Self::Bins => "bins",
+      Self::Snr => "snr",
+      Self::Dr => "dr",
+      Self::Gain => "gain",
+    }
+  }
+
+  /// 小图右下角的等宽读数标签。
+  #[must_use]
+  pub const fn tag(self) -> &'static str {
+    match self {
+      Self::Guard => "NYQUIST",
+      Self::Bins => "BINS",
+      Self::Snr => "SNR",
+      Self::Dr => "DR",
+      Self::Gain => "GAIN",
+    }
+  }
+
+  /// 量化信噪比与动态范围只是同一个式子的两种读法（行标题旁标「同式」）。
+  #[must_use]
+  pub const fn shares_formula(self) -> bool {
+    matches!(self, Self::Snr | Self::Dr)
+  }
+}
+
+/// 与 [`DSP_FORMULAS`] 同序的公式小图。
+pub const FORMULA_VIZ: [FormulaViz; DSP_FORMULAS.len()] = [
+  FormulaViz::Guard,
+  FormulaViz::Bins,
+  FormulaViz::Snr,
+  FormulaViz::Dr,
+  FormulaViz::Gain,
+];
+
+/// 位数阶梯的一阶：位数与约值动态范围（读数来自 [`DSP_TIPS`] 第 2 条）。
+pub struct BitStep {
+  pub bits: u8,
+  pub db: u8,
+}
+
+/// 8 / 12 / 16 位与约 50 / 74 / 98 dB。
+pub const BITS_LADDER: [BitStep; 3] = [
+  BitStep { bits: 8, db: 50 },
+  BitStep { bits: 12, db: 74 },
+  BitStep { bits: 16, db: 98 },
+];
+
+/// 柱长按阶梯里最大的约值等比示意：以最大读数为 100%。
+#[must_use]
+pub fn bit_bar_pct(db: u8) -> f64 {
+  let max = BITS_LADDER.iter().map(|step| step.db).max().unwrap_or(1);
+  f64::from(db) / f64::from(max) * 100.0
+}
+
+/// 窗形（与 [`WINDOW_TABLE`] 同序）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowKind {
+  Rect,
+  Hann,
+  Hamming,
+  Blackman,
+  Flattop,
+}
+
+impl WindowKind {
+  /// 显示顺序：矩形窗 → Hann → Hamming → Blackman → Flat-top。
+  pub const ALL: [Self; WINDOW_TABLE.len()] = [
+    Self::Rect,
+    Self::Hann,
+    Self::Hamming,
+    Self::Blackman,
+    Self::Flattop,
+  ];
+
+  /// 与设计板 `data-window` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Rect => "rect",
+      Self::Hann => "hann",
+      Self::Hamming => "hamming",
+      Self::Blackman => "blackman",
+      Self::Flattop => "flattop",
+    }
+  }
+
+  /// 主瓣宽示意格数：Flat-top 原文只写「很宽」，按 4 格 + 虚线收尾。
+  #[must_use]
+  pub const fn lobe_cells(self) -> u8 {
+    match self {
+      Self::Rect => 1,
+      Self::Hann | Self::Hamming => 2,
+      Self::Blackman => 3,
+      Self::Flattop => 4,
+    }
+  }
+
+  /// 最高旁瓣约值（dB）；Flat-top 原文未给旁瓣值，返回 `None`。
+  #[must_use]
+  pub const fn side_db(self) -> Option<i8> {
+    match self {
+      Self::Rect => Some(-13),
+      Self::Hann => Some(-31),
+      Self::Hamming => Some(-43),
+      Self::Blackman => Some(-58),
+      Self::Flattop => None,
+    }
+  }
+}
+
+/// 与 [`WINDOW_TABLE`] 同序的窗形。
+pub const WINDOW_KINDS: [WindowKind; WINDOW_TABLE.len()] = WindowKind::ALL;
+
+/// 旁瓣刻度尺（0 → −60 dB）上的位置百分比。
+#[must_use]
+pub fn side_meter_left_pct(side_db: i8) -> f64 {
+  (60.0 + f64::from(side_db)) / 60.0 * 100.0
+}
+
+/// 滤波器分组：通用（FIR / IIR）与专用（匹配 / 抗混叠·重建）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FilterGroup {
+  General,
+  Special,
+}
+
+impl FilterGroup {
+  /// 显示顺序：通用 → 专用。
+  pub const ALL: [Self; 2] = [Self::General, Self::Special];
+
+  /// 与页面 `data-group` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::General => "general",
+      Self::Special => "special",
+    }
+  }
+
+  /// 该组在 [`FILTER_TYPES`] 中的行下标。
+  #[must_use]
+  pub const fn rows(self) -> &'static [usize] {
+    match self {
+      Self::General => &[0, 1],
+      Self::Special => &[2, 3],
+    }
+  }
+}
+
+/// 滤波器卡的示意图形，与 [`FILTER_TYPES`] 一一对应。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FilterGlyph {
+  Linear,
+  Nonlinear,
+  Matched,
+  Antialias,
+}
+
+impl FilterGlyph {
+  /// 与设计板 `data-kind` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Linear => "linear",
+      Self::Nonlinear => "nonlinear",
+      Self::Matched => "matched",
+      Self::Antialias => "antialias",
+    }
+  }
+}
+
+/// 与 [`FILTER_TYPES`] 同序的示意图形。
+pub const FILTER_GLYPHS: [FilterGlyph; FILTER_TYPES.len()] = [
+  FilterGlyph::Linear,
+  FilterGlyph::Nonlinear,
+  FilterGlyph::Matched,
+  FilterGlyph::Antialias,
+];
+
+/// 链路交叉引用的目标类别。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepRefKind {
+  ConceptRange,
+  Formula,
+  Concept,
+  FilterRange,
+}
+
+/// 一条链路交叉引用：目标类别与起止下标（含端点，单个条目时两端相等）。
+#[derive(Clone, Copy, Debug)]
+pub struct StepRef {
+  pub kind: StepRefKind,
+  pub first: usize,
+  pub last: usize,
+}
+
+/// 六步接收链的交叉引用（只指向本页条目，不新增事实）。
+pub const STEP_REFS: [&[StepRef]; DSP_STEPS.len()] = [
+  &[],
+  &[],
+  &[
+    StepRef {
+      kind: StepRefKind::ConceptRange,
+      first: 0,
+      last: 3,
+    },
+    StepRef {
+      kind: StepRefKind::Formula,
+      first: 0,
+      last: 0,
+    },
+  ],
+  &[
+    StepRef {
+      kind: StepRefKind::Concept,
+      first: 2,
+      last: 2,
+    },
+    StepRef {
+      kind: StepRefKind::Concept,
+      first: 7,
+      last: 7,
+    },
+    StepRef {
+      kind: StepRefKind::Concept,
+      first: 8,
+      last: 8,
+    },
+  ],
+  &[StepRef {
+    kind: StepRefKind::FilterRange,
+    first: 0,
+    last: 2,
+  }],
+  &[],
+];
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -148,5 +445,150 @@ mod tests {
     // 奈奎斯特与 6.02N 量化公式应存在。
     assert!(DSP_FORMULAS.iter().any(|(_, f, _)| f.contains("2 · fmax")));
     assert!(DSP_FORMULAS.iter().any(|(_, f, _)| f.contains("6.02")));
+  }
+
+  #[test]
+  fn stations_cover_every_concept_once_in_order() {
+    let indices: Vec<usize> = DspStation::ALL
+      .into_iter()
+      .flat_map(|station| station.concept_indices().iter().copied())
+      .collect();
+    assert_eq!(indices, (0..DSP_CONCEPTS.len()).collect::<Vec<_>>());
+    assert_eq!(
+      DspStation::ALL.each_ref().map(|s| s.as_str()),
+      ["discretize", "spectrum", "operations", "system"]
+    );
+    assert_eq!(
+      DspStation::ALL
+        .each_ref()
+        .map(|s| s.concept_indices().len()),
+      [4, 2, 2, 2]
+    );
+  }
+
+  #[test]
+  fn formula_viz_and_shared_formula_follow_the_table() {
+    assert_eq!(FORMULA_VIZ.len(), DSP_FORMULAS.len());
+    assert_eq!(
+      FORMULA_VIZ.each_ref().map(|viz| viz.as_str()),
+      ["guard", "bins", "snr", "dr", "gain"]
+    );
+    assert_eq!(
+      FORMULA_VIZ.each_ref().map(|viz| viz.tag()),
+      ["NYQUIST", "BINS", "SNR", "DR", "GAIN"]
+    );
+    assert_eq!(
+      FORMULA_VIZ.each_ref().map(|viz| viz.shares_formula()),
+      [false, false, true, true, false]
+    );
+    // 量化信噪比与动态范围共用同一个右端表达式。
+    assert!(DSP_FORMULAS[2].1.ends_with("6.02 · N + 1.76 dB"));
+    assert!(DSP_FORMULAS[3].1.ends_with("6.02 · N + 1.76 dB"));
+  }
+
+  #[test]
+  fn bits_ladder_reads_from_tip_two() {
+    let tip = DSP_TIPS[1].replace(" ADC 理论动态范围", "");
+    let readings = BITS_LADDER
+      .map(|step| format!("{} 位约 {} dB", step.bits, step.db))
+      .join("、");
+    assert!(tip.contains(&readings), "要点 02 应按顺序给出 {readings}");
+    assert_eq!(
+      BITS_LADDER
+        .each_ref()
+        .map(|step| format!("{:.1}", bit_bar_pct(step.db))),
+      ["51.0", "75.5", "100.0"]
+    );
+  }
+
+  #[test]
+  fn window_kinds_match_the_window_table() {
+    assert_eq!(WINDOW_KINDS.len(), WINDOW_TABLE.len());
+    assert_eq!(
+      WINDOW_KINDS.each_ref().map(|w| w.as_str()),
+      ["rect", "hann", "hamming", "blackman", "flattop"]
+    );
+    assert_eq!(
+      WINDOW_KINDS.each_ref().map(|w| w.lobe_cells()),
+      [1, 2, 2, 3, 4]
+    );
+    assert_eq!(
+      WINDOW_KINDS.each_ref().map(|w| w.side_db()),
+      [Some(-13), Some(-31), Some(-43), Some(-58), None]
+    );
+    for (index, kind) in WINDOW_KINDS.iter().enumerate() {
+      let (_, lobe, desc) = WINDOW_TABLE[index];
+      match kind.side_db() {
+        Some(side) => {
+          assert!(
+            desc.contains(&format!("约 {side} dB")),
+            "行 {index} 旁瓣值应对得上原文"
+          );
+        }
+        None => assert!(!desc.contains(" dB"), "Flat-top 原文未给旁瓣值"),
+      }
+      if *kind == WindowKind::Flattop {
+        assert_eq!(lobe, "很宽");
+      } else {
+        assert!(
+          lobe.contains(&format!("约 {}", kind.lobe_cells())),
+          "行 {index} 主瓣格数应来自原文"
+        );
+      }
+    }
+    assert_eq!(format!("{:.1}", side_meter_left_pct(-13)), "78.3");
+    assert_eq!(format!("{:.1}", side_meter_left_pct(-31)), "48.3");
+    assert_eq!(format!("{:.1}", side_meter_left_pct(-43)), "28.3");
+    assert_eq!(format!("{:.1}", side_meter_left_pct(-58)), "3.3");
+  }
+
+  #[test]
+  fn filter_groups_and_glyphs_align_with_the_table() {
+    assert_eq!(FilterGroup::ALL.map(|group| group.rows().len()), [2, 2]);
+    assert_eq!(FILTER_GLYPHS.len(), FILTER_TYPES.len());
+    let rows: Vec<usize> = FilterGroup::ALL
+      .into_iter()
+      .flat_map(|group| group.rows().iter().copied())
+      .collect();
+    assert_eq!(rows, (0..FILTER_TYPES.len()).collect::<Vec<_>>());
+    assert_eq!(
+      FilterGroup::ALL.each_ref().map(|g| g.as_str()),
+      ["general", "special"]
+    );
+    assert_eq!(
+      FILTER_GLYPHS.each_ref().map(|g| g.as_str()),
+      ["linear", "nonlinear", "matched", "antialias"]
+    );
+  }
+
+  #[test]
+  fn step_refs_point_only_within_the_page() {
+    assert_eq!(STEP_REFS.len(), DSP_STEPS.len());
+    for refs in STEP_REFS {
+      for step_ref in refs {
+        assert!(step_ref.first <= step_ref.last, "引用起止顺序");
+        let limit = match step_ref.kind {
+          StepRefKind::ConceptRange | StepRefKind::Concept => DSP_CONCEPTS.len(),
+          StepRefKind::Formula => DSP_FORMULAS.len(),
+          StepRefKind::FilterRange => FILTER_TYPES.len(),
+        };
+        assert!(
+          step_ref.last < limit,
+          "引用越界：{}..={}",
+          step_ref.first,
+          step_ref.last
+        );
+      }
+    }
+    assert!(STEP_REFS[0].is_empty() && STEP_REFS[1].is_empty());
+    assert_eq!(STEP_REFS[2].len(), 2);
+    assert_eq!((STEP_REFS[2][0].first, STEP_REFS[2][0].last), (0, 3));
+    assert_eq!((STEP_REFS[2][1].first, STEP_REFS[2][1].last), (0, 0));
+    assert_eq!(
+      STEP_REFS[3].iter().map(|r| r.first).collect::<Vec<_>>(),
+      vec![2, 7, 8]
+    );
+    assert_eq!((STEP_REFS[4][0].first, STEP_REFS[4][0].last), (0, 2));
+    assert!(STEP_REFS[5].is_empty());
   }
 }

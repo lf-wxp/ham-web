@@ -1,4 +1,7 @@
-//! 数字信号处理基础速查页。
+//! 数字信号处理基础（像素风）：保留旧版概念 / 三张表 / 链路 / 要点六块卡片。
+//!
+//! 现代风按设计板 `pg_dsp` 落成 S9「采样台」（`modern/`），两套视图共用
+//! `ham_web_core::dsp_basics` 的静态常量。
 
 use ham_web_core::dsp_basics::{
   DSP_CONCEPTS, DSP_FORMULAS, DSP_STEPS, DSP_TIPS, FILTER_TYPES, WINDOW_TABLE,
@@ -9,11 +12,9 @@ use crate::components::common::{
   BulletSection, ConceptsSection, KnowledgePage, StepsSection, TableSection,
 };
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn DspBasicsPage() -> impl IntoView {
-  set_title("knowledge.dsp-fundamentals");
+pub(super) fn PixelDspBasicsPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.dsp-fundamentals") subtitle=move || t("knowledge.sampling-quantization-fft-filtering")>
       <ConceptsSection title="核心概念" items=DSP_CONCEPTS />
