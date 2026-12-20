@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/sdr` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_sdr`（`docs/design/modern/s9/src/pages/pg_sdr.js` + `s9/style/page-specific.css` 的 `.s9-sdr-*` 段），
-> **产品页未改**（`crates/app/src/pages/sdr.rs` 仍是「页头 + 三组概念网格」）。
-> **功能基线**：`crates/app/src/pages/sdr.rs` 的**现行全部功能**——页头标题 / 副标题、
+> 落板当时**产品页未改**（`crates/app/src/pages/sdr.rs` 仍是「页头 + 三组概念网格」，现为 `crates/app/src/pages/sdr/pixel.rs`）；现代风产品落地见 §9，复审进度见 [§11](#11-未提交变更复审-todo2026-12-20) 与 [§12](#12-第三轮未提交变更审核与修复2026-12-20)。
+> **功能基线**：落板当时 `crates/app/src/pages/sdr.rs`（现 `pages/sdr/pixel.rs`）的**现行全部功能**——页头标题 / 副标题、
 > 3 组共 14 条静态条目（核心概念 5 / 常用软件 5 / 在线收听 4，每条只有名称与一句说明）；
 > 路由外壳对本页追加「自测 3 题」与「相关主题」：
 > `/sdr` 在 `topic_quiz::TOPIC_TOPS` 中映射到「设备」，在 `related::RELATED` 中登记 4 条相关主题
@@ -14,8 +14,7 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/sdr`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **适用范围**：§0–§8 记录设计板，§9 起记录产品实现与回归。两套皮肤的规范以 `docs/ui/*.md` 为准。
 
 ---
 
@@ -69,7 +68,7 @@
 
 ### 1.1 现有功能盘点（唯一基线）
 
-`crates/app/src/pages/sdr.rs` 只做一件事：把 `ham_web_core::sdr` 的三组常量交给通用区块组件。
+落板当时 `crates/app/src/pages/sdr.rs`（现 `pages/sdr/pixel.rs`）只做一件事：把 `ham_web_core::sdr` 的三组常量交给通用区块组件。
 页面没有输入、判分、筛选、详情、存储或请求；能力清单就是常量长度：
 
 | 区块 | 条数 | 字段 | 组件 |
@@ -195,7 +194,7 @@ SDR 的入口动作是「把空中的射频变成屏幕上的频谱与声音」�
 - **频谱柱**：20 根柱，两根峰值柱用行动色；其余用蓝 55% 混合，不标频率刻度。
 - **瀑布**：5px 周期的横向条纹，底部一个 `f` 刻度；表达「时间向下」。
 - **载波**：中央一条 12px 宽的橙色渐变竖带，与峰值柱对齐。
-- **I/Q**：两条反相正弦（蓝 I / 橙 Q），标注「I / Q · 正交」。
+- **I/Q**：用同频正弦波示意正交（蓝 I / 橙 Q），Q 滞后 I 四分之一周期；一路过零时另一路在峰或谷。概念链第 02 站沿用此画法。
 - 页头**不写**任何具体频率、dBm 或采样率——`24MHz–1.7GHz` 只出现在 RTL-SDR 的原文说明里。
 
 ### 3.3 概念链（01）
@@ -447,7 +446,7 @@ SDR 的入口动作是「把空中的射频变成屏幕上的频谱与声音」�
 | `docs/design/modern/s9-console-design-spec.md` / `-structure.md` / `-data-readiness.md` / `-kit-mapping.md` | 同步 69 / 117 / 41 计数 |
 | `docs/README.md` | 设计文档索引补一行 |
 
-**产品页未改**：`crates/app/src/pages/sdr.rs` 与 `crates/core/src/sdr.rs` 均未动。
+**产品页未改**（落板当时）：`crates/app/src/pages/sdr.rs`（现 `pages/sdr/pixel.rs`）与 `crates/core/src/sdr.rs` 均未动；现代风落地见 §9。
 
 ### 7.2 提升与计数
 
@@ -480,16 +479,75 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_sdr
 | 1400 / 1024 / 720 / 480 / 390 / 360 页面级横向溢出 | **0** |
 | 亮 / 暗主题 axe WCAG 2 A/AA | **0 violations**（禁用 `link-in-text-block`，与既有 spec 同口径） |
 | 控制台 / 页面异常 | **0** |
-| 产品页与旧版式 | **未改**（`crates/app/src/pages/sdr.rs` 仍是旧版） |
+| 产品页与旧版式 | **未改**（落板当时；现代风落地见 §9） |
 
 **剩余风险 / 后续**：
 
-- 本方案只落设计板；产品要按 token 重写，需产品决策现代风 / 像素风是否同步。
+- 落板当时只落设计板；现代风已按方案落成（§9），像素风保留旧版。
 - 新板的在线三列是原文重排，**不是结构化数据**；产品落地时不要把它当字段契约，仍以整句说明为准。
 - 设计板 1024 视口只有 698px 内容宽，页头与概念链在 ≤1100 先降级；产品按实际版心取最近一档即可。
 - 页头监看是纯 CSS 示意（无 canvas / 无 JS 循环），落地时不要接真实 FFT；真实瀑布在 `/sdr-waterfall`。
 - 相关主题显示名沿用 `related::RELATED`（「在线 SDR 接收站」），与 `/sdr-map` 页面标题
   「SDR 在线接收站地图」不同；两处都是既有事实，不要在落地时统一改名。
+
+---
+
+## 9. 产品落地记录（2026-12-20）
+
+现代风 `/sdr` 已按本方案落成 S9 接收台，像素风保留旧版「页头 + 核心概念 / 常用软件 / 在线收听三组概念网格」。
+
+- **文件与划分**：`crates/app/src/pages/sdr/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.software-defined-radio-title`，仅现代风分支挂 `use_knowledge_i18n()`；像素风沿用 `KnowledgePage` 自带的词典订阅与三组 `ConceptsSection`）；现代风拆为 `crates/app/src/pages/sdr/modern/`：`page.rs`（页头与概念链同步首帧；软件台 / 在线收听各包一层 `Deferred`，占位 `18rem` / `25rem`），其余一文件一组件：`head.rs`、`monitor.rs`、`chain_panel.rs`、`node.rs`、`node_glyph.rs`、`software_panel.rs`、`software_group.rs`、`software_card.rs`、`web_panel.rs`、`web_row.rs`、`web_field.rs`、`xref.rs`、`mod.rs`（派生计数 / 面板 meta / 角色与分段词条键 / 平台标签与分组元数据与单测）。
+- **复用现有组件 / 工具**：`ModernPageHead`（眉标 / 30px 标题 / 等宽后缀 + 派生计数 / 副标题 / 范围说明 / 右栏）、`ModernCountSpans`（三组计数词块，组间 6px）、`ModernPanel`（三块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`Deferred`、`TextValue`、`kit_modern::flag_attr`、`i18n::{t, tf, tp}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。三块面板都不带脚注（设计板 `F.note` 全是数据来源 / 派生说明），因此未使用 `ModernPanelFoot`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/56-sdr.css`（本页 `md-sdr-*` 共 76 个类，追加到 `kit.css` 并同步 `modern-classes.md` 3170 类 / 221 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-sdr-page` / `.md-sdr-title-en` / `.md-sdr-count` / `.md-sdr-scope`。设计板 `max-width: 1100px` / `720px` / `480px` 归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`（1024 与 720 采用宽档：1024 起页头左文右监看 318px、概念链 5 列、软件台 `1fr 300px`、在线行三列字段；<1024 页头纵排、监看 380px 横排、概念链 2 列 + 末站跨列、软件台纵排、在线字段落说明下方；<720 监看整宽、概念链单列左文右图 168px、软件单列；<480 监看收起、概念节点回纵排）。交互：本页无自写悬停动作；SEE ALSO 两条为真实站内链接（`/sdr-map`、`/sdr-waterfall`），沿用全站 `read` 签名链接下划线擦出与统一焦点环。
+- **数据口径**：两套皮肤共用 `ham_web_core::sdr`。core 补 `SdrRole` / `SdrSegment`（`row_indices` / `count`）/ `SdrGlyph` / `SdrTone` / `SdrNode` / `SDR_NODES`（5 站角色 / 分段 / 英文小标 / 身份色 / 形态图）、`SdrSoftwareGroup`（`rows` / `count`）/ `SdrChip` / `SdrSoftwareMeta` / `SDR_SOFTWARE_META`、`SdrWebMeta` / `SDR_WEB_META`（在线三列原文摘录，缺项空串）、`SDR_MONITOR_BARS` / `SDR_MONITOR_PEAKS`（20 根柱与两根峰值柱）及 6 条单测（对齐、覆盖、原文用词、缺项、峰值）。页面层 `role_key` / `segment_key` / `chip_label` / `SOFTWARE_GROUP_META` 只放词条键；所有计数（`5 概念 · 5 软件 · 4 在线`、`5 概念 · 从定义到显示`、`5 软件 · 接收 4 + 数字模式 1`、`4 在线 · 无需本地硬件`、图例 `原理 3 → 硬件 1 → 显示 1`）由数组长度与分组行下标派生。监看与形态小图只示意，不标频率 / dBm / 采样率；不写 URL、不落盘、不发请求。
+- **i18n**：新增 32 条 `knowledge.sdr-*` 词条（zh / en / es 三份齐全；`sdr-software-count` / `sdr-chain-meta` 走 `tp` 复数）；`knowledge-i18n` 的 en / es `sdr.json` 补 9 条在线三列原文摘录译文（`0–30MHz` 不译）；复用既有词条 `shell.software-defined-radio-title`、`radio.concepts-architecture-common-software`、`knowledge.mdm-concept-count`、`knowledge.dsp-ref-concept`、`knowledge.dsp-role-architecture`、`knowledge.hardware`、`common.principle`、`common.method`、`shell.digital-modes`、`knowledge.mdm-license-open`、`knowledge.atv-tip-tag-4`（接收）、`tools.online-sdr-receiver-map`、`tools.sdr-waterfall`。已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加」；概念链图例注只留「节点小图只表示形态示意，不是频谱或实测曲线。」（设计板「节点小图只表达原文所述形态」改写成读者语言，避免「原文」这类设计措辞）；软件台与在线收听两块的设计板脚注（数据来源 / 逐字照录 / 按用途分组 / 原文未给出三列说明 / 不补数不猜）整条删除；在线收听 SEE ALSO 范围注改为引导读者到地图查看站点位置或打开接收机，到瀑布图观测本地信号；监看角标「示意 · 非业务读数」改写为「示意 · 非实测读数」；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。面板 meta 只留可读计数。
+  - **文案与复用**：角色「设备」在中文词典里已由 `log.rig`（Rig / Equipo）占用（中文释义唯一性单测守着），改写成「硬件设备」（en Device / es Dispositivo），避免英文界面显示 Rig；「架构」复用 `knowledge.dsp-role-architecture`，「接收」复用 `knowledge.atv-tip-tag-4`（en Reception / es Recepción），「数字模式」复用 `shell.digital-modes`；卡片序号是全局编号（数字模式 WSJT-X / JTDX 为 05）。
+  - **链接与无障碍**：在线收听底部 SEE ALSO 两条在板上是 `<span>`，产品做成真实 `<a href="/sdr-map">` / `<a href="/sdr-waterfall">`（有真实路由与用户价值）；概念节点 / 软件卡 / 在线行均为 `article` + `aria-labelledby` 指向自身 `h3`，站号 / 序号 / 形态小图 / 监看屏 / I/Q 图 `aria-hidden`，节点标题以 sr-only「概念 NN」前缀接入无障碍名；软件分组 `section` 带 `aria-label`（接收软件 / 数字模式软件）；空值 `title` 走词条「原文未给出」；面板标题 `H2`，`read` 签名不给仪器标题编号。三语 320–1440px 无横向溢出，中文叶子字号 ≥ 12px。
+  - **三语 / 响应式**：`SOFTWARE_GROUP_META` 的英文小标 `RECEIVE` / `DIGITAL` 与产品名 / 缩写（`Windows`、`Linux / macOS`、`FT8 / FT4 / JT65`、`DEF` / `IQ` / `ADC` / `USB` / `VIEW`）不翻译；`knowledge.sdr-*` 的词块按 `ModernCountSpans` 拆分，窄屏只在分隔点处换行。
+- **验证**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7696 条 ×3 / knowledge-i18n / e2e-check / check-ui / check-structure 3170 类 / readme / pixel / press / data-sync / staleness）；`cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内：主包 wasm br 3,009,140 / 3,020,000 B，余量约 0.36%；样式表 110,741 / 112,000 B，余量约 1.1%；JS 胶水 16,747 / 20,000 B；`sw.js` 5,245 / 8,000 B；实测与基线见 [性能记录](../../engineering/performance.md) §5.1–§5.2，占位实测见 §2）。发布版 Chromium：`sdr_modern.spec.ts` **13 项**（页头监看与概念链 / 软件台与在线收听 / 中文页尾外壳 / 排版检测器自测 / 三语 × 12 档宽度版式 / 5 组深浅色与宽度 axe / 像素风冒烟）、`responsiveness.spec.ts` 本页首帧守卫 **1 项**，以及 `MOBILE_ONLY=/sdr` / `I18N_ONLY=/sdr` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风与像素风各 3 项（共 12 项）全部通过。
+
+## 10. 落地自审与修复（2026-12-20）
+
+首次发布版验证时发现并修复 5 处问题，全部回归通过：
+
+- [x] **类名冲突（P1）**：页头范围说明在共享网格页头里占用 `.md-sdr-scope`（`md-*-scope` 约定），与设计板监看屏 `.s9-sdr-scope` 一度映射成同名；监看屏改用 `.md-sdr-screen` / `-bars` / `-fall` / `-carrier` / `-tick`，避免共享页头规则落到监看屏，`md-sdr-scope` 只保留给页头范围说明（类名索引同步为 3170 类）。
+- [x] **现代风圆角阶梯（P2）**：`56-sdr.css` 初始写死 1px / 2px 圆角被 `check-ui` 拦下，改为 `calc(var(--md-r-xs) - 3px)`（柱顶）与 `calc(var(--md-r-xs) - 2px)`（角色 / 种类 / 标签小框）。
+- [x] **读图提示措辞（P2）**：概念链脚注「节点小图只表达原文所述形态…」含设计措辞「原文」，改写为「节点小图只表示形态示意，不是频谱或实测曲线。」，三语同步。
+- [x] **三语窄屏字段标签（P3）**：`Coverage / capability`、`Cobertura / capacidad` 在 320–340px 两列字段里允许折行（设计板中文短标签无需折行），排版检测器不再把字段标签算作「标签断字」，只守角色 / 分段 / 种类平台标签；检测器自测改用 160px 注入以确认溢出检测能触发。
+- [x] **e2e 数据（P3）**：概念链分段断言按 5 站校正为「原理 ×3 / 硬件 / 显示」（三语同）。
+
+**回归**：`sdr_modern.spec.ts` 13 项、`responsiveness.spec.ts` 本页首帧守卫 1 项、`MOBILE_ONLY=/sdr` / `I18N_ONLY=/sdr` 四档布局回归 12 项全部通过；`cargo make check` 与 `cargo make size-check` 通过。
+
+## 11. 未提交变更复审 TODO（2026-12-20）
+
+`refactory-review` 对照 HEAD 审核了 38 个文件，未发现 P1。复审新增 **4 项，已验证 4 项**，不含 §10 的首次自审。
+
+- [x] **SDR-01 · P2 地图能力**：在线收听误称地图提供实时状态。对照 `/sdr-map` 的定位与接收机外链，已校正 `knowledge.sdr-xref-note` 和中、英、西三语逐字断言。
+- [x] **SDR-02 · P2 正交示意**：页头和概念节点原先同时过零，画成了反相。设计板 `pg_sdr.js` 与产品 `monitor.rs`、`node_glyph.rs` 已按 §3.2 修正。`expectQuadrature` 在每个四分之一周期采样 SVG 坐标；旧版页头 Q 起点为 16（中线），预期 23.5（波谷），新版两图均通过。
+- [x] **SDR-03 · P3 监看宽度**：旧版中文在 480、640、719px 下均收窄至约 245px。`56-sdr.css` 拉伸操作区，窄屏侧栏占满整行，实测分别为 432、592、671px，与页头等宽。三语均断言实际宽度；另实测 479px 收起、720px 宽 380px、1024px 宽 318px。
+- [x] **SDR-04 · P3 词典订阅**：入口只在现代风分支创建 Effect，像素风只由 `KnowledgePage` 订阅。核对两条挂载路径，并验证现代风英文、西语与像素风西语重新加载后的知识库译文。
+
+**复审回归**：`cargo make check`、`cargo make build-web`、`cargo make size-check`（68 项资源）通过。发布版 Chromium 定向回归 **32 项通过**：`sdr_modern.spec.ts` 13 项（含 5 项 axe）、`responsiveness.spec.ts` 本页首帧 1 项、`select.spec.ts` 长列表键盘 6 项、`MOBILE_ONLY=/sdr` 与 `I18N_ONLY=/sdr` 两套皮肤共 12 项。另在浏览器中对设计板两幅 I/Q 图逐四分之一周期取样，确认过零点与峰谷交替。
+
+## 12. 第三轮未提交变更审核与修复（2026-12-20）
+
+对照 HEAD 审核了暂存区全部 **39 个文件**（§11 上一轮记录为 38 个，之后补齐了 `e2e/tests/sdr_modern.spec.ts` 等），对照原型 `pg_sdr.js` / `page-specific.css` 的 `.s9-sdr-*` 段与 `tokens.css`，以及 `docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md` 自查清单。结论：**未发现 P1**；本轮新增 **P2 1 项、P3 6 项，已全部修复并回归**。
+
+- [x] **SDR-05 · P2 卡片圆角映射**：`56-sdr.css` 的 `.md-sdr-node` / `.md-sdr-soft` / `.md-sdr-xref` 原取 `--md-r-md`（10px），设计板三处均为 `var(--r3)`（8px，`page-specific.css:10301 / 10578 / 10729`、`tokens.css:164`），兄弟页同档映射为 `--md-r-ctl`（`53-dv-network.css:280`）。三处改为 `var(--md-r-ctl)`；发布版 Chromium 实测三处 computed radius 均为 `8px`。
+- [x] **SDR-06 · P3 `<480` 页头底部空行**：签名徽标按清理口径删除后，`<480` 隐藏监看时 `.md-sdr-head-side` 只剩空盒，共享规则给 `.md-page-head-actions` 的 `margin-top: 8px` 在页头底部留下 8px 空行（实测 479px 页头底比范围说明底多 8px）。`56-sdr.css` 的 `<480` 档隐藏 `.md-sdr-page .md-page-head-actions`；实测 479px 两者底边同为 249px、操作区 `display: none`，480px 起监看恢复正常（宽 432px）。
+- [x] **SDR-07 · P3 空值提示措辞与守卫**：`knowledge.sdr-web-empty` 三语原为「原文未给出 / Not given in the source / No indicado en la fuente」，保留同页 §10 已判为设计措辞的「原文」；改写为「说明未列出 / Not listed in the description / No se indica en la descripción」。`sdr_modern.spec.ts` 的全页守卫改为同时收集 `[title]` 属性（原只读 `innerText` 漏检），并补 `in the source|en la fuente`；`s9-product-copy-cleanup.md` 的 SDR 行同步登记。
+- [x] **SDR-08 · P3 共享页头文档页数**：`docs/ui/modern.md` 的网格页头说明写「产品十六页统一取 20px……换来十六页页头同一个起点」，加入 `.md-sdr-page` 后为十七页，已同步。
+- [x] **SDR-09 · P3 未使用 API**：`crates/core/src/sdr.rs` 的 `SdrChip::as_str` 在产品与单测中均无调用点，已删除；`SdrGlyph::as_str` 由 core 单测钉住设计板标识，保留。
+- [x] **SDR-10 · P3 文档旧路径与文件数**：本文件头部、§1.1、§7.1、附录 A 中落板当时的 `crates/app/src/pages/sdr.rs` 已注明为历史路径并指向现 `pages/sdr/pixel.rs`（横幅入口为 `sdr/mod.rs`）；§11 的「38 个文件」为上一轮记录，本轮实测 39 个文件，已在 §12 开头说明。
+- [x] **SDR-11 · P3 变更范围**：`docs/design/pixel/press/s9-embed.css`（答题卡正确选项色 `--mint-ink` 对比度修正）与 `e2e/tests/select.spec.ts`（`/log` 长列表键盘用例的 `scrollIntoView` 预处理）与本页重构无关；两处本身已核验通过（`press.mjs check`、`select.spec.ts` 长列表 22 项），保留在变更集中，提交时在提交说明里写明或拆分为独立提交。
+
+**本轮回归**：
+
+- 门禁（与 `cargo make check` 同组成逐项运行）：`cargo fmt --all -- --check`、原生与 wasm `clippy -- -D warnings`、`cargo test -p ham-web-core --lib sdr`（7 项）、`cargo test -p ham-web-app sdr`（4 项）、`i18n-pack`、`check-i18n`（7696 条 ×3，无死条目、中文释义唯一）、`knowledge-i18n-check`、`check-e2e`（495 条 journey）、`check-ui`、`check-structure`（3170 个 `md-*` 类 / 56 分片 / 断点白名单）、`check-readme`、`press.mjs check` 全部通过。
+- `cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内）：主包 wasm raw **11,975,323 B**、br **3,008,633 B**（预算 3,020,000 B，余 11,367 B ≈ 0.38%）；样式表 br **110,762 B**（预算 112,000 B，余 1,238 B ≈ 1.1%）；JS 胶水 **16,747 B**；`sw.js` **5,247 B**；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 基线已同步，预算上限不变；实测记录见 [performance.md](../../engineering/performance.md) §5.1–§5.2。
+- 发布版 Chromium 定向回归 **48 项通过**：`sdr_modern.spec.ts` 13 项（含 5 项 axe 与更新后的 `[title]` 守卫）、`responsiveness.spec.ts` 本页首帧守卫 1 项、`select.spec.ts` 长列表键盘 22 项、`MOBILE_ONLY=/sdr` 与 `I18N_ONLY=/sdr` 在像素风与现代风各 3 项（共 12 项）。另用 Chromium 实测 479 / 480 / 1440px：三处圆角 8px、479px 操作区隐藏且页头无空行、空值 `title` 为「说明未列出」、横向溢出 0。
 
 ---
 
@@ -508,6 +566,6 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_sdr
 | 在线三列 | 站点 / 运营 · 覆盖 / 能力 · 方式；缺项保持 — | 设计板派生 · 原文摘录重排 | 派生 |
 | 页尾自测 | `/sdr` → 设备，A 类题库抽 3 题 | `topic_quiz::TOPIC_TOPS` + `TopicQuiz` | 本地题库 · 可空 |
 | 相关主题 | GNU Radio / 收发信机 / 数字模式 / 在线 SDR 接收站 | `core::related::RELATED` | 静态数据 |
-| 多语言 | 中文原文经 `kt_tracked` 挂知识库词典（en / es） | `sdr.rs` · `data::use_knowledge_i18n()` | 译文层 |
+| 多语言 | 中文原文经 `kt_tracked` 挂知识库词典（en / es） | `sdr/mod.rs` · `data::use_knowledge_i18n()` | 译文层 |
 | 空态策略 | 常量恒非空（`sdr_data_populated` 断言三组均非空）；本页无加载 / 错误态 | `crates/core` 常量 + 单元测试 | 不适用 |
 | 写入边界 | 不写 URL / 不落盘 / 不发请求 | 页面无参数、无存储调用 | 只读 |

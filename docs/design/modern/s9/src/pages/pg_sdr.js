@@ -76,7 +76,7 @@ S9.sdrGlyph = (kind) => {
   if (kind === 'iq') {
     return `<svg class="s9-sdr-glyph" viewBox="0 0 88 44" fill="none" aria-hidden="true">
       <path class="s9-sdr-glyph-line" d="M6 22c8-12 14-12 22 0s14 12 22 0 14-12 22 0"></path>
-      <path class="s9-sdr-glyph-line s9-sdr-glyph-iq" d="M6 22c8 12 14 12 22 0s14-12 22 0 14 12 22 0"></path>
+      <path class="s9-sdr-glyph-line s9-sdr-glyph-iq" d="M6 31c3.5 0 7-3 11-9c8-12 14-12 22 0s14 12 22 0c4-6 7.5-9 11-9"></path>
       <path class="s9-sdr-glyph-mark" d="M8 38h72"></path>
       <text class="s9-sdr-glyph-text" x="8" y="12">I</text>
       <text class="s9-sdr-glyph-text" x="8" y="38">Q</text>
@@ -151,7 +151,7 @@ S9.B.pg_sdr = () => {
             <svg class="s9-sdr-iq-svg" viewBox="0 0 132 32" fill="none" aria-hidden="true">
               <path class="s9-sdr-iq-axis" d="M2 16h128"></path>
               <path class="s9-sdr-iq-i" d="M2 16c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0 17-10 26 0"></path>
-              <path class="s9-sdr-iq-q" d="M2 16c9 10 17 10 26 0s17-10 26 0 17 10 26 0 17-10 26 0 17 10 26 0"></path>
+              <path class="s9-sdr-iq-q" d="M2 23.5c4.25 0 8.5-2.5 13-7.5c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0c4.5-5 8.75-7.5 13-7.5"></path>
             </svg>
           </div>
           <span class="s9-sdr-monitor-note s9-mono">示意 · 非业务读数</span>

@@ -421,6 +421,49 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `模式盘、频段尺与四检不应合并挂载：${batches}`).toBe(3);
   });
 
+  test("现代风软件定义无线电 SDR：页头与概念链首帧可读，软件台与在线收听分别挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-sdr-page .md-page-head",
+        ".md-sdr-chain-panel .md-sdr-node[data-tone='gold']",
+        ".md-sdr-software-panel",
+        ".md-sdr-web-panel",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/sdr";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、概念链、软件台与在线收听都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "概念链与页头同步出现").toEqual([batches[0]]);
+    const deferred = batches.slice(2);
+    expect(Math.min(...deferred), "软件台与在线收听不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `软件台与在线收听不应合并挂载：${batches}`).toBe(2);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");

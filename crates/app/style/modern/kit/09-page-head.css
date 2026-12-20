@@ -2451,7 +2451,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
      标题组（眉标 / 标题行 / 副标题）占左列，右侧操作区独立一列；范围说明等经
      `children` 直接落进第 4 行。规则集中在共享分片，页面只保留自己的读数、标签、
      徽标位置与窄屏差异。 */
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -2460,12 +2460,12 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     row-gap: 0;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-row,
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-copy {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-row,
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-copy {
     display: contents;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-kicker {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-kicker {
     grid-column: 1;
     grid-row: 1;
     font-size: 11px;
@@ -2474,7 +2474,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 23.25px;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-title-row {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-title-row {
     grid-column: 1;
     grid-row: 2;
     display: flex;
@@ -2484,7 +2484,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     margin: 4px 0 6px;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-article-title {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-article-title {
     margin: 0;
     font-size: 30px;
     font-weight: 900;
@@ -2492,7 +2492,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.15;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-lede {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-lede {
     grid-column: 1;
     grid-row: 3;
     max-width: 66ch;
@@ -2502,7 +2502,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.6;
   }
 
-  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
+  :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: start;
@@ -2511,7 +2511,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   /* 模拟模式、业余电视、现代数字模式、数字模式与调制理论的仪器页共用标题读数和范围说明。右栏图宽与跨行数由各页决定。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-3-5);
@@ -2519,27 +2519,27 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     line-height: 1.55;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) > .md-page-head {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) > .md-page-head {
     padding-bottom: 0;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head .md-lede {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head .md-lede {
     max-width: 70ch;
   }
 
   /* 后缀与计数直接参与标题行的弹性布局，计数独占下一行。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-badge {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-badge {
     display: contents;
   }
 
-  :is(.md-am-title-en, .md-atv-title-en, .md-mdt-title-en, .md-dcm-title-en, .md-lor-title-en, .md-dsp-title-en, .md-dvn-title-en, .md-rt-title-en, .md-ft8-title-en) {
+  :is(.md-am-title-en, .md-atv-title-en, .md-mdt-title-en, .md-dcm-title-en, .md-lor-title-en, .md-dsp-title-en, .md-sdr-title-en, .md-dvn-title-en, .md-rt-title-en, .md-ft8-title-en) {
     color: var(--md-accent-ink);
     font-family: var(--md-font-mono);
     font-size: 11px;
     letter-spacing: .06em;
   }
 
-  :is(.md-am-count, .md-atv-count, .md-mdm-count, .md-dm-count, .md-mdt-count, .md-dcm-count, .md-lor-count, .md-dsp-count, .md-dvn-count, .md-rt-count, .md-ft8-count) {
+  :is(.md-am-count, .md-atv-count, .md-mdm-count, .md-dm-count, .md-mdt-count, .md-dcm-count, .md-lor-count, .md-dsp-count, .md-sdr-count, .md-dvn-count, .md-rt-count, .md-ft8-count) {
     flex-basis: 100%;
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
@@ -2548,7 +2548,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     font-variant-numeric: tabular-nums;
   }
 
-  :is(.md-am-scope, .md-atv-scope, .md-mdm-scope, .md-dm-scope, .md-mdt-scope, .md-dcm-scope, .md-lor-scope, .md-dsp-scope, .md-dvn-scope, .md-rt-scope, .md-ft8-scope) {
+  :is(.md-am-scope, .md-atv-scope, .md-mdm-scope, .md-dm-scope, .md-mdt-scope, .md-dcm-scope, .md-lor-scope, .md-dsp-scope, .md-sdr-scope, .md-dvn-scope, .md-rt-scope, .md-ft8-scope) {
     grid-column: 1;
     grid-row: 4;
     max-width: 92ch;
@@ -2579,21 +2579,21 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
   @media (width >= 1024px) {
     /* 分族面板和载波监看都跨四行，多出的高度留在范围说明下方。 */
-    :is(.md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
+    :is(.md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
       grid-template-rows: repeat(3, max-content) 1fr;
     }
 
-    :is(.md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
+    :is(.md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
       grid-row: 1 / span 4;
     }
   }
 
   @media (width < 1024px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
       grid-column: 1;
       align-self: auto;
       justify-self: start;
@@ -2610,15 +2610,15 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   @media (width < 720px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-page-head-actions {
       margin-top: var(--md-space-2);
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-article-title {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page) .md-article-title {
       font-size: 26px;
     }
 
-    :is(.md-am-count, .md-atv-count, .md-mdm-count, .md-dm-count, .md-mdt-count, .md-dcm-count, .md-lor-count, .md-dsp-count, .md-dvn-count, .md-rt-count, .md-ft8-count) {
+    :is(.md-am-count, .md-atv-count, .md-mdm-count, .md-dm-count, .md-mdt-count, .md-dcm-count, .md-lor-count, .md-dsp-count, .md-sdr-count, .md-dvn-count, .md-rt-count, .md-ft8-count) {
       /* 中文下 2xs 比 xs 更大，窄屏只收紧西文读数。 */
       font-size: min(var(--md-text-xs), var(--md-text-2xs));
     }
@@ -2628,7 +2628,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
      业余电视 / 现代数字模式 / 调制理论 / 数字通信原理 / LoRa 专题共用。选择器加 `.md-page` 高于各页 `<720` 的 26px 规则，避免被后导入的
      页面分片按同权重反超。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-dvn-page, .md-rt-page, .md-ft8-page).md-page .md-article-title {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page).md-page .md-article-title {
       font-size: 24px;
     }
   }

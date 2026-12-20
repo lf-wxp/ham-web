@@ -1,0 +1,856 @@
+/* ============================================================
+   软件定义无线电 SDR /sdr（现代风 · SDR STATION 接收台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_sdr.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「/sdr」段，
+   以及 `docs/design/modern/s9-sdr-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   318px 频谱 · 瀑布监看与 I/Q 正交环）→ 概念链（5 站横排，站间 1px 连线与箭头，
+   分段图例与读图提示）→ 软件台（左接收 4 张 2×2 + 右数字模式 1 张）→
+   在线收听（4 行：名称与说明 + 站点 / 覆盖 / 方式三列 + SEE ALSO）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与口径走
+   `09-page-head.css` / `12-instrument.css` 的共享规则；面板章节编号排除在
+   `interaction.css` 的 read 签名分支。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* 右栏频谱 · 瀑布监看：桌面固定 318px 纵排；<1024 移到页头下方横排 380px；
+     <720 整宽纵排；<480 收起。三档规则都写在这里，不依赖共享分片的 head-side 列表。 */
+  .md-sdr-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-sdr-head-side {
+      width: 318px;
+    }
+  }
+
+  .md-sdr-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .md-sdr-count > span {
+    white-space: nowrap;
+  }
+
+  .md-sdr-count i {
+    color: var(--md-border-strong);
+    font-style: normal;
+  }
+
+  /* 三块仪器面板都让内容贴住圆角内沿（卡片边角 / 行分隔线 / 图例）。 */
+  .md-sdr-chain-panel,
+  .md-sdr-software-panel,
+  .md-sdr-web-panel {
+    overflow: hidden;
+  }
+
+  /* ---------- 页头监看：频谱柱 + 瀑布条纹 + 载波竖带 + I/Q 正交环 ---------- */
+  .md-sdr-monitor {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sdr-monitor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-sdr-screen {
+    position: relative;
+    height: 92px;
+    margin: 6px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-sdr-screen-bars {
+    position: absolute;
+    top: 7px;
+    right: 6px;
+    left: 6px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 34px;
+  }
+
+  .md-sdr-screen-bars i {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: calc(var(--md-r-xs) - 3px) calc(var(--md-r-xs) - 3px) 0 0;
+    background-color: color-mix(in srgb, var(--md-blue) 55%, transparent);
+  }
+
+  .md-sdr-screen-bars i[data-on='1'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-sdr-screen-fall {
+    position: absolute;
+    top: 46px;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    background-image: repeating-linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-blue) 32%, transparent) 0 2px,
+      transparent 2px 5px
+    );
+    opacity: .8;
+  }
+
+  .md-sdr-screen-carrier {
+    position: absolute;
+    top: 7px;
+    bottom: 6px;
+    left: 48%;
+    width: 12px;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--md-accent) 22%, transparent),
+      transparent
+    );
+  }
+
+  .md-sdr-screen-tick {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-sdr-monitor-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-sdr-iq {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-sdr-iq-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-sdr-iq-svg {
+    display: block;
+    width: 100%;
+    height: 26px;
+    margin-top: 2px;
+  }
+
+  .md-sdr-iq-axis {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-iq-i {
+    stroke: var(--md-blue);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-iq-q {
+    stroke: var(--md-accent);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-monitor-note {
+    flex: none;
+    padding-bottom: 2px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  /* ---------- 概念链：5 站横排，站与站之间只留一条细连线与箭头 ---------- */
+  .md-sdr-chain {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px 4px;
+  }
+
+  .md-sdr-node {
+    --sdr-tone: var(--md-fg-muted);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sdr-node[data-tone='accent'] {
+    --sdr-tone: var(--md-accent-ink);
+  }
+
+  .md-sdr-node[data-tone='blue'] {
+    --sdr-tone: var(--md-blue);
+  }
+
+  .md-sdr-node[data-tone='violet'] {
+    --sdr-tone: var(--md-violet);
+  }
+
+  .md-sdr-node[data-tone='green'] {
+    --sdr-tone: var(--md-green);
+  }
+
+  .md-sdr-node[data-tone='gold'] {
+    --sdr-tone: var(--md-gold-ink);
+  }
+
+  .md-sdr-node + .md-sdr-node::before {
+    content: '';
+    position: absolute;
+    top: 21px;
+    left: -13px;
+    width: 12px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-sdr-node + .md-sdr-node::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: -4px;
+    width: 5px;
+    height: 5px;
+    border-top: 1px solid var(--md-border-strong);
+    border-right: 1px solid var(--md-border-strong);
+    transform: rotate(45deg);
+  }
+
+  .md-sdr-node-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+
+  .md-sdr-node-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid color-mix(in srgb, var(--sdr-tone) 45%, var(--md-border));
+    border-radius: var(--md-r-pill);
+    color: var(--sdr-tone);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+  }
+
+  .md-sdr-node-role {
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 16px;
+  }
+
+  .md-sdr-node-seg {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-sdr-node-term {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-sdr-node-term i {
+    margin-left: 4px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  .md-sdr-node-figure {
+    margin-top: 7px;
+    padding: 3px 6px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--sdr-tone);
+  }
+
+  .md-sdr-glyph {
+    display: block;
+    width: 100%;
+    height: 42px;
+  }
+
+  .md-sdr-glyph-line {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-grid {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-mark {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-iq {
+    stroke: var(--md-accent);
+  }
+
+  .md-sdr-glyph-input {
+    stroke: var(--md-gold);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-box {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-ring {
+    stroke: color-mix(in srgb, currentColor 55%, transparent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-screen {
+    fill: color-mix(in srgb, var(--md-screen-bg) 88%, transparent);
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-band {
+    stroke: var(--md-blue);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-carrier {
+    stroke: var(--md-accent);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sdr-glyph-text {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 8px;
+    letter-spacing: .04em;
+  }
+
+  .md-sdr-node-text {
+    margin: 6px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-sdr-chain-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 10px 16px 12px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sdr-chain-legend-item {
+    color: var(--md-fg);
+  }
+
+  .md-sdr-chain-legend-item i {
+    margin: 0 4px;
+    color: var(--md-border-strong);
+    font-style: normal;
+  }
+
+  .md-sdr-chain-legend-note {
+    flex: 1 1 320px;
+    line-height: 1.6;
+  }
+
+  /* ---------- 软件台：左接收 4 张 2×2，右数字模式 1 张，中间一条竖分隔 ---------- */
+  .md-sdr-software {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .md-sdr-soft-group {
+    min-width: 0;
+  }
+
+  .md-sdr-soft-group[data-group='digital'] {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-sdr-soft-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 8px 16px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sdr-soft-group-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-sdr-soft-group-en {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-sdr-soft-group-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sdr-soft-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px 14px;
+  }
+
+  .md-sdr-soft-group[data-group='digital'] .md-sdr-soft-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-sdr-soft {
+    min-width: 0;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-sdr-soft-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-sdr-soft-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sdr-soft-name {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-sdr-soft-kind {
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 16px;
+  }
+
+  .md-sdr-soft[data-group='digital'] .md-sdr-soft-kind {
+    border-color: color-mix(in srgb, var(--md-accent) 40%, var(--md-border));
+    color: var(--md-accent-ink);
+  }
+
+  .md-sdr-soft-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .md-sdr-soft-chips span {
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 17px;
+  }
+
+  .md-sdr-soft-text {
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 在线收听：名称与说明在左，站点 / 覆盖 / 方式三列在右；缺项写 — ---------- */
+  .md-sdr-web {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-sdr-web-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(280px, 400px);
+    align-items: start;
+    gap: 6px 14px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-sdr-web-row:first-child {
+    border-top: 0;
+  }
+
+  .md-sdr-web-no {
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sdr-web-id {
+    min-width: 0;
+  }
+
+  .md-sdr-web-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-sdr-web-text {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-sdr-web-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sdr-web-field {
+    min-width: 0;
+  }
+
+  .md-sdr-web-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+  }
+
+  .md-sdr-web-value {
+    display: block;
+    margin-top: 2px;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-sdr-web-value--empty {
+    color: var(--md-fg-muted);
+  }
+
+  .md-sdr-xref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px 12px;
+    margin: 2px 16px 14px;
+    padding: 9px 12px 10px;
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+  }
+
+  .md-sdr-xref-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-sdr-xref-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sdr-xref-item i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-sdr-xref-note {
+    flex: 1 1 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* ---------- 平板：监看移到页头下方横排；概念链 2 列；软件台纵排 ---------- */
+  @media (width < 1024px) {
+    .md-sdr-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-sdr-head-side {
+      flex: 0 1 auto;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .md-sdr-monitor {
+      flex: none;
+      width: 380px;
+    }
+
+    .md-sdr-chain {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-sdr-node + .md-sdr-node::before,
+    .md-sdr-node + .md-sdr-node::after {
+      display: none;
+    }
+
+    .md-sdr-node:nth-child(5) {
+      grid-column: span 2;
+    }
+
+    /* 单列 / 跨列时卡片变宽，形态图别跟着拉成一张空屏：限宽居中，像仪表面板。 */
+    .md-sdr-node-figure {
+      width: 100%;
+      max-width: 320px;
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    .md-sdr-software {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-sdr-soft-group[data-group='digital'] {
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+
+    .md-sdr-web-row {
+      grid-template-columns: 28px minmax(0, 1fr);
+      grid-template-areas:
+        'no id'
+        'no fields';
+    }
+
+    .md-sdr-web-no {
+      grid-area: no;
+    }
+
+    .md-sdr-web-id {
+      grid-area: id;
+    }
+
+    .md-sdr-web-fields {
+      grid-area: fields;
+      margin-top: 8px;
+    }
+  }
+
+  /* ---------- 窄屏：页头纵排、概念链单列（宽卡左文右图）、软件台单列 ---------- */
+  @media (width < 720px) {
+    .md-sdr-head-side {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-sdr-monitor {
+      width: auto;
+    }
+
+    .md-sdr-chain {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 12px 13px 4px;
+    }
+
+    .md-sdr-node:nth-child(5) {
+      grid-column: auto;
+    }
+
+    /* 单列宽卡：说明在左、形态图在右，卡片高度减半，形态图不再被拉成空屏。 */
+    .md-sdr-node {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 168px;
+      grid-template-areas:
+        'head figure'
+        'term figure'
+        'text figure'
+        'seg figure';
+      align-items: start;
+      column-gap: 12px;
+      padding: 9px 11px 10px;
+    }
+
+    .md-sdr-node-head {
+      grid-area: head;
+    }
+
+    .md-sdr-node-term {
+      grid-area: term;
+      font-size: 14px;
+    }
+
+    .md-sdr-node-figure {
+      grid-area: figure;
+      align-self: center;
+      max-width: 168px;
+      margin: 0;
+    }
+
+    .md-sdr-node-text {
+      grid-area: text;
+      line-height: 1.6;
+    }
+
+    .md-sdr-node-seg {
+      grid-area: seg;
+      margin-top: 4px;
+    }
+
+    .md-sdr-chain-legend {
+      padding: 10px 13px 12px;
+    }
+
+    .md-sdr-soft-group-head {
+      padding: 8px 13px;
+    }
+
+    .md-sdr-soft-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-sdr-web-row {
+      padding: 10px 13px 11px;
+    }
+
+    .md-sdr-web-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-sdr-xref {
+      margin: 2px 13px 12px;
+    }
+  }
+
+  /* ---------- 手机：监看让位给正文，页头只留文字、规模与说明 ---------- */
+  @media (width < 480px) {
+    .md-sdr-monitor {
+      display: none;
+    }
+
+    /* 监看收起后操作区只剩空盒，共享规则给它的 `margin-top` 会在页头底部留 8px 空行。 */
+    .md-sdr-page .md-page-head-actions {
+      display: none;
+    }
+
+    /* 310–430px 宽的卡放不下左右两栏，回到纵排。 */
+    .md-sdr-node {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .md-sdr-node-figure {
+      max-width: 100%;
+      margin-top: 7px;
+    }
+
+    .md-sdr-node-seg {
+      margin-top: 0;
+    }
+  }
+}

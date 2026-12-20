@@ -24,6 +24,8 @@
   --blue: var(--cobalt);
   --violet: var(--verm);
   --green: var(--mint);
+  /* 正确 / 达成文字色：比 --mint 深一档，压在 10% 薄荷底上也满足 AA（纯 --mint 只有 4.4:1）。 */
+  --mint-ink: color-mix(in srgb, var(--mint) 85%, var(--ink));
   --red: var(--verm);
   --gold: var(--amber);
   --gold-ink: var(--amber);
@@ -1190,7 +1192,9 @@ html[data-reduce='1'] .pp-s9-embed *::after {
     color: var(--verm) !important;
   }
 
-  :scope .s9-page .s9-qcard-opt[data-right='1'] .s9-mono { color: var(--mint) !important; }
+  :scope .s9-page .s9-qcard-opt[data-right='1'] :is(.s9-mono, .s9-qcard-chosen) {
+    color: var(--mint-ink) !important;
+  }
 
   :scope .s9-page .s9-answer-cell {
     border: 2px solid var(--ink) !important;

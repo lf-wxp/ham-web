@@ -403,6 +403,10 @@ for (const style of ["pixel", "modern"] as const) {
       test("长列表：键盘把高亮行滚进列表可视区，页面本身不跟着滚", async ({ page }) => {
         await open(page, style, kind);
         const trigger = kind.pick(page);
+        // 现代风 /log 的表单在首屏下方：先把触发器摆到视口中间，整块面板（264px）能放下再开。
+        // Chromium 会在 aria-activedescendant 指向视口外的行时把页面滚过去，触发器自己都不在视口里
+        // 量「页面不跟着滚」没有意义。平滑滚动下摆位要用 instant（见 docs/engineering/testing.md）。
+        await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         await trigger.focus();
         await page.keyboard.press("ArrowDown");
         await expect(page.getByRole("listbox")).toBeVisible();
