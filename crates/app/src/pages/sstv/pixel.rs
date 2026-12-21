@@ -1,4 +1,8 @@
-//! SSTV 慢扫描电视：静止图像传输速查。
+//! SSTV 慢扫描电视（像素风）：保留旧版核心概念网格 + 常用频率网格 +
+//! 8 行模式表 + 操作要点列表。
+//!
+//! 现代风按设计板 `pg_sstv` 落成 S9「显影台」（`modern/`），两套视图共用
+//! `ham_web_core::sstv::{SSTV_CONCEPTS, SSTV_FREQS, SSTV_MODES, SSTV_TIPS}` 的静态常量。
 
 use ham_web_core::sstv::{SSTV_CONCEPTS, SSTV_FREQS, SSTV_MODES, SSTV_TIPS};
 use leptos::prelude::*;
@@ -7,13 +11,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn SstvPage() -> impl IntoView {
-  set_title("shell.sstv");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelSstvPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

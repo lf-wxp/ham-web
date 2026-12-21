@@ -101,15 +101,15 @@ html[data-ui-style="modern"].js-motion
 
   /* 4.1 阅读型（知识库 / 法规 / 参考）：章节编号 + 链接下划线擦出。
      编号用 CSS counter：正文一个字都不用改，也不会因为翻译换行而错位。
-     法规页自带卷号，CW 与业余电视的仪器标题也不是文章章节。用 :where 保持优先级不变。 */
+     法规页自带卷号，仪器页的面板标题也不是文章章节。用 :where 保持优先级不变。 */
   @media (min-width: 1024px) {
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page) .md-panel-head-title)) {
+      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page) .md-panel-head-title)) {
       counter-increment: md-chapter;
     }
 
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page) .md-panel-head-title))::before {
+      h2:not(:where(.md-rl-vol-title, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page) .md-panel-head-title))::before {
       content: counter(md-chapter, decimal-leading-zero);
       margin-inline-end: 10px;
       font-family: var(--md-font-mono);
@@ -503,6 +503,25 @@ html[data-ui-style="modern"].js-motion
 
   @media (prefers-reduced-motion: reduce) {
     #route-content[data-sig="read"] .md-rt-page .md-rt-mode {
+      transition: none;
+    }
+  }
+
+  /* ---------- SSTV 慢扫描电视 /sstv（签名 read） ----------
+     模式行只是阅读条目、不是链接：悬停 120ms 只铺 3% 行动色洗底，
+     不改高度、不位移、不出现指针手型；页面没有别的交互动作。 */
+  #route-content[data-sig="read"] .md-sv-page .md-sv-mode {
+    transition: background-color var(--md-dur-fast) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    #route-content[data-sig="read"] .md-sv-page .md-sv-mode:hover {
+      background-color: color-mix(in srgb, var(--md-accent) 3%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #route-content[data-sig="read"] .md-sv-page .md-sv-mode {
       transition: none;
     }
   }

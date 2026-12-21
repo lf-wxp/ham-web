@@ -1,0 +1,811 @@
+/* ============================================================
+   SSTV 慢扫描电视 /sstv（现代风 · SCAN BENCH 显影台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_sstv.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的「SSTV 慢扫描电视」段，
+   以及 `docs/design/modern/s9-sstv-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   四概念索引，右侧 296px 接收屏）→ 扫描解剖（4 张概念图示卡）→ 模式尺
+   （0–270 秒共用时间轴 + 8 条模式行）→ 波段梯 5 个频率 | 接收条 4 条。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则；模式行悬停走
+   `interaction.css` 的 read 签名分支。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板不进产品页；页头签名徽标已按清理口径删除。
+
+   英 / 西语适配：读数标签、操作域与关键词允许在固定列内折行；概念索引在
+   <1024 允许折行；断点归一化为 `width < 1024px` / `width < 720px`
+   （1024 与 720 采用宽档）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与页头右栏 ---------- */
+  .md-sv-page {
+    --md-sv-no: 44px;
+    --md-sv-readout: 196px;
+    --md-sv-gap: 12px;
+  }
+
+  /* 右栏：桌面 296px 纵排；<1024 移到页头下方、接收屏限宽 320px。 */
+  .md-sv-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  /* 页头左栏多一行四概念索引，接收屏跨满五行；页头网格另留末尾 1fr 接收屏多出的高度，
+     让索引紧接范围说明（14px），不被挤到页头底边。 */
+  @media (width >= 1024px) {
+    .md-sv-head-side {
+      width: 296px;
+    }
+
+    .md-sv-page .md-page-head {
+      grid-template-rows: repeat(5, max-content) 1fr;
+    }
+
+    .md-sv-page .md-page-head-actions {
+      grid-row: 1 / span 6;
+    }
+  }
+
+  .md-sv-monitor-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-align: right;
+  }
+
+  /* 面板都让内容贴住圆角内沿（概念卡 / 模式行 / 频率行 / 接收条）。 */
+  .md-sv-anatomy,
+  .md-sv-ruler,
+  .md-sv-bands,
+  .md-sv-notes-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- 接收屏：一帧静止图像被逐行扫出 ---------- */
+  .md-sv-monitor {
+    width: 100%;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sv-monitor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-sv-screen {
+    margin-top: 7px;
+    overflow: hidden;
+    border: 1px solid var(--md-border-strong);
+    /* 设计板 2px 圆角：现代风圆角阶梯最小 4px，减 2px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-sv-screen-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--md-accent);
+  }
+
+  .md-sv-ribbon {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 6px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface);
+  }
+
+  .md-sv-ribbon-cell {
+    padding: 3px 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    text-align: center;
+  }
+
+  .md-sv-ribbon-cell + .md-sv-ribbon-cell {
+    border-left: 1px solid var(--md-border);
+  }
+
+  /* ---------- 四概念索引：只做总览，语义来源在下方四张解剖卡 ---------- */
+  .md-sv-index {
+    grid-column: 1;
+    grid-row: 5;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 12px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-sv-index-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .md-sv-index-item::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-accent);
+  }
+
+  .md-sv-index-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* 桌面档右侧接收屏占宽，西语长术语也需要在本列内换行。 */
+  .md-sv-index-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 扫描解剖：4 张卡各一图示，图只表达概念形态 ---------- */
+  .md-sv-concepts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-sv-concept {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sv-concept-frame {
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-screen-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-border) 55%, transparent);
+  }
+
+  .md-sv-glyph {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--md-accent);
+  }
+
+  .md-sv-concept-body {
+    padding: 10px 12px 12px;
+  }
+
+  .md-sv-concept-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-sv-concept-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-sv-concept-term {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-base);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-sv-concept-tag {
+    margin-left: auto;
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .md-sv-concept-desc {
+    margin: 8px 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 模式尺：轴与 8 条模式共用 sstv_time_pct 一个位置函数 ---------- */
+  .md-sv-axis {
+    padding: 8px 16px 10px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sv-axis-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .md-sv-axis-title {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-sv-axis-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-sv-axis-track {
+    position: relative;
+    height: 22px;
+    margin: 8px 0 0 calc(var(--md-sv-no) + var(--md-sv-gap));
+    border-top: 1px solid var(--md-border-strong);
+  }
+
+  .md-sv-axis-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 5px;
+    background-color: var(--md-border);
+  }
+
+  .md-sv-axis-tick[data-major='1'] {
+    height: 8px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-sv-axis-tick span {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .md-sv-axis-tick:first-child span {
+    transform: none;
+  }
+
+  .md-sv-axis-tick:last-child span {
+    transform: translateX(-100%);
+  }
+
+  .md-sv-modes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-sv-mode {
+    display: grid;
+    grid-template-columns: var(--md-sv-no) minmax(0, 1fr) var(--md-sv-readout);
+    grid-template-areas:
+      'no id readout'
+      'no bar bar'
+      'no text text';
+    column-gap: var(--md-sv-gap);
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-sv-mode:first-child {
+    border-top: 0;
+  }
+
+  .md-sv-mode-no {
+    grid-area: no;
+    padding-top: 3px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-base);
+    font-weight: 600;
+  }
+
+  .md-sv-mode-id {
+    grid-area: id;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    min-width: 0;
+  }
+
+  .md-sv-mode-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-sv-mode-family {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .md-sv-mode[data-family='martin'] .md-sv-mode-family {
+    border-color: var(--md-blue);
+    color: var(--md-blue);
+  }
+
+  .md-sv-mode[data-family='scottie'] .md-sv-mode-family {
+    border-color: var(--md-violet);
+    color: var(--md-violet);
+  }
+
+  .md-sv-mode[data-family='pd'] .md-sv-mode-family {
+    border-color: var(--md-green);
+    color: var(--md-green);
+  }
+
+  /* 容器占满读数列，只对齐内部文字，长译文不能把列边界撑到间距内。 */
+  .md-sv-mode-readout {
+    grid-area: readout;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  .md-sv-readout-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    text-align: right;
+  }
+
+  .md-sv-readout-value {
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+
+  .md-sv-mode-bar {
+    grid-area: bar;
+    margin-top: 9px;
+  }
+
+  .md-sv-mode-text {
+    grid-area: text;
+    margin-top: 9px;
+  }
+
+  .md-sv-desc {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .md-sv-track {
+    position: relative;
+    display: block;
+    height: 12px;
+    /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 0 0 1px var(--md-border);
+  }
+
+  .md-sv-grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--md-border);
+    opacity: .8;
+  }
+
+  .md-sv-grid[data-major='1'] {
+    background-color: var(--md-border-strong);
+  }
+
+  .md-sv-bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-accent);
+  }
+
+  .md-sv-mode[data-family='martin'] .md-sv-bar {
+    background-color: var(--md-blue);
+  }
+
+  .md-sv-mode[data-family='scottie'] .md-sv-bar {
+    background-color: var(--md-violet);
+  }
+
+  .md-sv-mode[data-family='pd'] .md-sv-bar {
+    background-color: var(--md-green);
+  }
+
+  /* ---------- 下半版：波段梯与接收条并排 ---------- */
+  .md-sv-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-sv-band-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 16px 10px;
+  }
+
+  .md-sv-band-list::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 22px;
+    left: 28px;
+    width: 1px;
+    background-color: var(--md-border);
+  }
+
+  .md-sv-band {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 46px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 10px;
+    padding: 11px 0;
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-sv-band:first-child {
+    border-top: 0;
+  }
+
+  .md-sv-band-dot {
+    justify-self: center;
+    width: 7px;
+    height: 7px;
+    margin-top: 9px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+  }
+
+  .md-sv-band[data-sideband='lsb'] .md-sv-band-dot {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent);
+    box-shadow: 0 0 0 3px var(--md-accent-wash);
+  }
+
+  .md-sv-band[data-sideband='usb'] .md-sv-band-dot {
+    border-color: var(--md-blue);
+    background-color: var(--md-blue);
+    box-shadow: 0 0 0 3px var(--md-blue-wash);
+  }
+
+  .md-sv-band-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    margin-top: 2px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg);
+    font-size: var(--md-text-2xs);
+    letter-spacing: .04em;
+  }
+
+  .md-sv-band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+
+  .md-sv-band-freq {
+    color: var(--md-fg);
+    font-size: var(--md-text-base);
+    letter-spacing: .01em;
+  }
+
+  .md-sv-band-sb {
+    padding: 0 5px;
+    border: 1px solid var(--md-accent);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 17px;
+  }
+
+  .md-sv-band[data-sideband='usb'] .md-sv-band-sb {
+    border-color: var(--md-blue);
+    color: var(--md-blue);
+  }
+
+  /* ---------- 接收条：每条一个操作域与原文关键词；没有勾选框，也不保存状态 ---------- */
+  .md-sv-notes {
+    margin: 12px 16px 14px;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sv-tip {
+    display: grid;
+    grid-template-columns: 24px 52px minmax(0, 1fr) 96px;
+    grid-template-areas: 'no tag text key';
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 11px 12px 11px 13px;
+    border-top: 1px dashed var(--md-border);
+    border-left: 2px solid var(--md-border-strong);
+  }
+
+  .md-sv-tip:first-child {
+    border-top: 0;
+  }
+
+  .md-sv-tip-no {
+    grid-area: no;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sv-tip-tag {
+    grid-area: tag;
+    align-self: start;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-sv-tip[data-domain='audio'] {
+    border-left-color: var(--md-blue);
+  }
+
+  .md-sv-tip[data-domain='audio'] .md-sv-tip-tag {
+    color: var(--md-blue);
+  }
+
+  .md-sv-tip[data-domain='space'] {
+    border-left-color: var(--md-violet);
+  }
+
+  .md-sv-tip[data-domain='space'] .md-sv-tip-tag {
+    color: var(--md-violet);
+  }
+
+  .md-sv-tip[data-domain='etiquette'] {
+    border-left-color: var(--md-green);
+  }
+
+  .md-sv-tip[data-domain='etiquette'] .md-sv-tip-tag {
+    color: var(--md-green);
+  }
+
+  .md-sv-tip-text {
+    grid-area: text;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  /* 英 / 西语关键词比中文长：在 96px 列内折行，不撑破网格也不裁剪。 */
+  .md-sv-tip-key {
+    grid-area: key;
+    justify-self: end;
+    align-self: start;
+    max-width: 100%;
+    margin-top: 1px;
+    padding: 0 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 16px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 平板：页头纵排，接收屏限宽 320px 保留；解剖 2×2；读数收窄；下半版单列 ---------- */
+  @media (width < 1024px) {
+    .md-sv-page {
+      --md-sv-no: 38px;
+      --md-sv-readout: 170px;
+    }
+
+    .md-sv-page .md-page-head-actions {
+      grid-row: 6;
+      justify-self: stretch;
+    }
+
+    .md-sv-head-side {
+      flex: 1 1 auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .md-sv-monitor {
+      flex: 0 1 320px;
+    }
+
+    .md-sv-monitor-note {
+      flex: 1 1 100%;
+      text-align: left;
+    }
+
+    .md-sv-concepts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-sv-deck {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：解剖一行一图；模式读数跟在名称后、时间尺整宽；波段梯与接收条纵排 ---------- */
+  @media (width < 720px) {
+    .md-sv-page {
+      --md-sv-no: 26px;
+      --md-sv-gap: 10px;
+    }
+
+    .md-sv-index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-sv-concepts {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px 13px;
+    }
+
+    .md-sv-concept {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .md-sv-concept-frame {
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--md-border);
+      border-bottom: 0;
+    }
+
+    .md-sv-concept-body {
+      padding: 10px 11px 11px;
+    }
+
+    .md-sv-concept-tag {
+      margin-left: 0;
+    }
+
+    .md-sv-mode {
+      grid-template-columns: var(--md-sv-no) minmax(0, 1fr);
+      grid-template-areas:
+        'no id'
+        'no readout'
+        'bar bar'
+        'text text';
+      padding: 12px 13px 13px;
+    }
+
+    .md-sv-mode-readout {
+      align-items: flex-start;
+      justify-self: start;
+      margin-top: 5px;
+    }
+
+    .md-sv-readout-label,
+    .md-sv-readout-value {
+      text-align: left;
+    }
+
+    .md-sv-axis {
+      padding: 8px 13px 10px;
+    }
+
+    .md-sv-axis-track {
+      margin-right: 0;
+      margin-left: 0;
+    }
+
+    .md-sv-axis-tick:last-child span {
+      display: none;
+    }
+
+    .md-sv-band-list {
+      padding: 6px 13px 10px;
+    }
+
+    .md-sv-band-list::before {
+      left: 24px;
+    }
+
+    .md-sv-band {
+      grid-template-columns: 22px 44px minmax(0, 1fr);
+      column-gap: 9px;
+    }
+
+    .md-sv-band-sb {
+      display: none;
+    }
+
+    .md-sv-notes {
+      margin: 12px 13px 14px;
+    }
+
+    .md-sv-tip {
+      grid-template-columns: 24px minmax(0, 1fr);
+      grid-template-areas:
+        'no tag'
+        'text text'
+        'key key';
+      column-gap: 8px;
+      padding: 10px 12px 11px 11px;
+    }
+
+    .md-sv-tip-key {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+}

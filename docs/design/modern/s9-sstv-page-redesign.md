@@ -2,9 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/sstv` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_sstv`（`docs/design/modern/s9/src/pages/pg_sstv.js` + `s9/style/page-specific.css` 的 `.s9-sv-*` 段），
-> **产品页未改**（`crates/app/src/pages/sstv.rs` 仍是「页头 + 核心概念网格 + 常用频率网格 + 8 行模式表 + 操作要点列表」，
-> 现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/sstv.rs` 的**现行全部功能**——页头标题 / 副标题、4 条「核心概念」
+> **现代风产品页已按方案落地**（`crates/app/src/pages/sstv/modern/`，像素风保留旧版四块版式，
+> 见 `crates/app/src/pages/sstv/pixel.rs`）；落地记录、取舍与实测见 §10–§10.2。
+> **功能基线**：`crates/app/src/pages/sstv.rs`（落地前）的**全部功能**——页头标题 / 副标题、4 条「核心概念」
 > （SSTV / 频率调制 / 同步脉冲 / VIS 码）、5 个「常用频率」（80m / 40m / 20m / 15m / 10m）、8 种 SSTV 模式
 > （名称 / 分辨率与时长 / 说明）、4 条「操作要点」，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见
 > §1.1 与 §4.0。页尾**没有**溯源行，也没有页面级的自测组件（自测属于外壳）；本文不把它们画成页面内容。
@@ -268,10 +268,11 @@
 | 桌面 | ≥ 1200px | 左文右屏，屏 296px | 4 列 | 读数 196px | 1 : 1.08 并排 | 两卡并排 |
 | 中间档 | 1024–1199px | 左文右屏 | **2×2** | 读数 170px | 单列 | 两卡并排 |
 | 平板 | 721–1023px | 纵排，屏限宽 320px | 2×2 | 读数 170px | 单列 | 两卡并排 |
-| 窄屏 | ≤ 720px | 纵排，屏整宽；标题 26px | 单列横排（图左文右） | 单列：读数在名称后、条整宽 | 单列 | 两卡纵排 |
+| 窄屏 | ≤ 720px | 纵排，屏限宽 320px（更窄时铺满）；标题 26px | 单列横排（图左文右） | 单列：读数在名称后、条整宽 | 单列 | 两卡纵排 |
 
-> **断点口径**：页头 / 模式尺的视口断点是 1023 / 720；扫描解剖在 1200 以下先 2×2、720 以下单列横排。
+> **断点口径**：设计板页头 / 模式尺的视口断点是 1023 / 720；扫描解剖在 1200 以下先 2×2、720 以下单列横排。
 > 这是设计板在 1024 视口下内容宽只有 698px 的保护（§3.4 注），不是产品 `PageSignature` 的视口断点。
+> 产品落地只保留 1024 / 720 两档：1024–1199 并入桌面档（解剖 4 列、下半版双列，见 §10），不采用设计板 1024 档的 2×2。
 > 时间轴在 ≤720 隐藏最右的 `270` 刻度文字，但保留刻度线；避免 390 下 `240` 与 `270` 挤在一起。
 
 ### 3.3 视觉取值
@@ -317,7 +318,7 @@
 - 模式行网格：`44px | minmax(0,1fr) | 196px`（桌面），`38px | 1fr | 170px`（≤1023），`26px | 1fr`（≤720）。
   条与说明跨身份 + 读数两列，避免读数把条切断。
 - 页头右侧列 296px；接收屏 16:9；屏幕下信号条 3 等分；≤1023 时屏限宽 320px，仍保留。
-- 扫描解剖卡：桌面 4 列（239px 宽）；1024–1199 与 721–1023 为 2×2；≤720 为 `96px | 1fr` 横排。
+- 扫描解剖卡：桌面 4 列（239px 宽）；设计板 1024–1199 与 721–1023 为 2×2；产品 1024 以上走桌面 4 列、721–1023 为 2×2（§10）；≤720 为 `96px | 1fr` 横排。
 - 波段梯：`24px | 46px | 1fr`（桌面），`22px | 44px | 1fr`（390）；左侧竖线 `left: 28px` / `24px`。
 - 接收条：`24px | 52px | 1fr | 96px`（桌面）；≤720 改为 `24px | 1fr` 三行（序号 + 域 / 正文 / chip）。
 - 契约表 `min-width: 720px`，外层 `overflow-x: auto` 且 `tabindex=0` / `role=region`；这是设计板唯一允许的横向滚动区域。
@@ -352,7 +353,7 @@
 | 360 | 310 × 7,551 | 594 | 797 | 1,513 | 1,177 | 622 | 0 |
 
 **注**：设计板在 1024 视口下只有 698px 内容宽（左侧目录与外壳占宽），所以 1024 档把扫描解剖收成 2×2、
-下半版单列；产品 1024 内容宽约 992px，按本方案同样采用 2×2 与单列，不按 698px 重排。
+下半版单列；产品 1024 内容宽约 992px，按 §10 的落地取舍并入桌面档（解剖 4 列、下半版双列），不按 698px 重排。
 390 页面 7,196px 含板专用三块 2,583px；产品自有内容（页头 + 解剖 + 模式尺 + 下半版 + 页尾位置）约 4,523px。
 旧页 390 自有内容只有 1,447px；新方案明显更长，取舍见 §5.5。
 
@@ -410,7 +411,7 @@
   - 同步脉冲：一条方波列 + 虚线基线，表达「每行与每帧之间的同步信号」。
   - VIS 位格：8 个位格（部分填充）+ 左侧前导刻度，表达「图像开始前的数字标识」。
 - **脚注**：四张卡按 core 顺序排列，编号只是索引；图示只表达概念形态，不表示真实频率、比特值或帧结构。
-- **版式**：桌面 4 列；1024–1199 与 721–1023 为 2×2；≤720 为一行一图（图左 96px、文右）。
+- **版式**：桌面（≥1024px）4 列；设计板 1024–1199 档因 698px 板宽为 2×2，产品按 §10 采用 4 列；721–1023px 为 2×2；≤720 为一行一图（图左 96px、文右）。
 - **空态 / 错误**：没有；4 条概念是常量。
 
 ### 4.3 模式尺
@@ -542,7 +543,7 @@
 5. **不引入 SSTV_TONES**：core 有 5 条音频约定，但现行页面没有渲染；本方案不把它们画成频谱或音调梯。
    如果产品要展示，应作为独立需求补页面功能、文案与 e2e。
 6. **1024 板宽不代表产品**：设计板左侧目录与外壳占 326px，1024 视口只剩 698px；产品 1024 内容宽约 992px，
-   本方案在两者都采用「解剖 2×2、下半版单列」，不把 698px 下的 2×2 当成产品断版。
+   设计板在 698px 下采用「解剖 2×2、下半版单列」，产品落地按 §10 并入桌面档（4 列 / 双列），不把 698px 下的 2×2 当成产品断版。
 
 ---
 
@@ -616,8 +617,8 @@
 | `docs/design/modern/s9-console-design-spec.md` / `-structure.md` / `-kit-mapping.md` / `-data-readiness.md` | 当前计数同步为 72 + 114（44 张提升） |
 | `docs/design/modern/s9-console-data-todo.md` | 追加 SSTV 提升日志（72 + 114）与验收记录 |
 
-**未改**：`crates/app/src/pages/sstv.rs`、`crates/core/src/sstv.rs`、`data/i18n/*`、任何产品 token / 类名、
-`crates/app/src/ui/`。本文与设计板只描述 S9，不触碰真实页面。
+**落板阶段未改**（产品落地见 §10）：`crates/app/src/pages/sstv.rs`、`crates/core/src/sstv.rs`、`data/i18n/*`、
+任何产品 token / 类名、`crates/app/src/ui/`。本文与设计板只描述 S9，不触碰真实页面。
 
 ### 7.2 提升与计数
 
@@ -635,7 +636,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 打开 `http://127.0.0.1:8765/docs/design/modern/s9-console-design.html#/pg_sstv`。
-产品页仍由已启动的 3000 端口服务提供，本文未改产品页；`/sstv` 仍是旧四块版式。
+（落板阶段产品页未改；产品落地后的 `/sstv` 见 §10，现代风由 3000 端口热更新服务提供。）
 
 ---
 
@@ -695,7 +696,90 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 114
 
 ---
 
-## 9. 一句话总结
+## 10. 产品落地记录（2026-12-21）
+
+现代风 `/sstv` 已按本方案落成 S9 显影台，像素风保留旧版「页头 + 核心概念网格 + 常用频率网格 + 8 行模式表 + 操作要点列表」。
+
+- **文件与划分**：`crates/app/src/pages/sstv/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.sstv` 并为两套皮肤挂
+  `use_knowledge_i18n()`）；现代风拆为 `crates/app/src/pages/sstv/modern/`：`page.rs`（页头与扫描解剖同步首帧，模式尺 / 波段梯 /
+  接收条各包一层 `Deferred`，占位下限见[性能记录](../../engineering/performance.md) §2；其余一文件一组件：`head.rs`、`index.rs`、`monitor.rs`、
+  `concepts_panel.rs`、`concept_card.rs`、`concept_glyph.rs`、`modes_panel.rs`、`time_axis.rs`、`mode_row.rs`、
+  `bands_panel.rs`、`band_row.rs`、`notes_panel.rs`、`tip_row.rs`、`panel_foot.rs`）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + 单段派生计数 `InstrumentCounts::Summary` /
+  副标题 / 范围说明 / 四概念索引 / 右栏接收屏）、`ModernPanel`（扫描解剖 / 模式尺 / 波段梯 / 接收条四块，`H2` 标题 + 右侧计数，
+  `flush` 贴边）、`ModernPanelFoot`（四块脚注）、`Deferred`、`TextValue`、`i18n::{t, tf, tp, pair, mode_count_text}`、
+  `data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`、`kit_modern::{flag_attr, left_style}`、
+  `ham_web_core::sstv` 的派生函数。**未新增跨页通用组件**；页内小组件：`SstvHead` / `SstvIndex` / `SstvMonitor`（接收屏）、
+  `ConceptsPanel` / `ConceptCard` / `ConceptGlyph`（4 种概念图示 SVG）、`ModesPanel` / `TimeAxis` / `ModeRow`、
+  `BandsPanel` / `BandRow`、`NotesPanel` / `TipRow`、`PanelFoot`（四块面板共用 `md-sv-panel-foot`）。
+- **样式与交互**：新增 `crates/app/style/modern/kit/59-sstv.css`（本页 `md-sv-*` 共 66 个类，追加到 `kit.css` 并同步
+  `modern-classes.md` / `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 /
+  脚注列表同步加入 `.md-sv-page` / `.md-sv-title-en` / `.md-sv-count` / `.md-sv-scope` / `.md-sv-panel-foot`；模式行 120ms 3%
+  行动色洗底悬停写在 `interaction.css` 的 `read` 签名分支。设计板 `max-width: 1023px` / `max-width: 720px` 归一化为
+  `(width < 1024px)` / `(width < 720px)`（1024 与 720 采用宽档）；设计板 1024–1199 中间档（解剖 2×2、下半版单列）并入桌面档
+  （产品 1024 内容宽约 992px，四张概念卡每张 231px、波段梯与接收条并排仍可读，与 RTTY / FT8 等仪器页的断点口径一致）。
+  版式取值：页头右栏桌面 296px（`<1024` 落到页头下方、接收屏限宽 320px）；解剖 `4 → 2 → 1` 列（`<720` 图左 96px 文右）；
+  模式行 `44 / 1fr / 196px`（`<1024` `38 / 170px`，`<720` `26px` 单列、读数在名称下、时间尺整宽并隐藏 `270` 文字保留刻度）；
+  波段梯 `24 / 46 / 1fr`（`<720` `22 / 44 / 1fr` 并隐藏侧带 chip）；接收条 `24 / 52 / 1fr / 96px`（`<720` 三行）。
+- **数据口径**：两套皮肤共用 `ham_web_core::sstv::{SSTV_CONCEPTS, SSTV_FREQS, SSTV_MODES, SSTV_TIPS}`。core 补
+  `SstvFamily`（Robot / Martin / Scottie / PD + `key()`）、`SstvModeMeta` / `SSTV_MODE_META`（与 8 条模式同序：族与「约 N 秒」秒数）、
+  `SSTV_TIME_MAX`（270）/ `SSTV_TIME_TICKS`（0 / 60 / 120 / 180 / 240 / 270 与主刻度标记）/ `sstv_time_pct`（0–270 秒线性轴：
+  36 → 13.33%、269 → 99.63%）、`sstv_res_seconds`（从读数字符串解析秒数，供单测与派生核对）、`SstvSideband`（`key()` / `label()`）/
+  `sstv_sideband`（兼容全角与译文半角括号）/ `sstv_freq_mhz` 及单测。页面层 `CONCEPT_META` / `TIP_META` 只放词条键与派生标识，
+  行数由 core 常量长度派生并有单测锁定对齐；所有计数由数组长度派生；不写 URL、不落盘、不发请求。
+- **i18n**：新增 33 条 `knowledge.sv-*` 词条（zh / en / es 三份齐全）；复用既有词条 `shell.sstv`、`knowledge.still-images-within-a`、
+  `knowledge.mdm-concept-count`、`knowledge.am-mode-count`（`mode_count_text`）、`knowledge.rt-freq-count`、`knowledge.cw-tip-count`、
+  `exam.formula-item-count`、`knowledge.rt-band-count`、`knowledge.rt-domain-count`、`knowledge.rt-band-range`、
+  `knowledge.rt-bands-panel`、`knowledge.rt-bands-foot`、`knowledge.atv-tip-tag-4`（接收）、`knowledge.dvn-tip-tag-etiquette`（礼仪）、
+  `common.pair`。已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加」；
+    四块面板 meta 只留可读计数（`4 概念`、`8 模式 · 0–270 秒`、`5 个波段 · 3.845 → 28.680 MHz`、`4 条 · 4 个操作域`），
+    去掉「术语与说明逐字照录」「3 字段」；脚注只留读者提示（图示只表达概念形态、不表示真实频率 / 比特值 / 帧结构；时间尺是
+    「约 N 秒」的比例呈现、不是扫描波形，行序按族不按时长；行序只表示常用频点、不是频谱实测；操作域与关键词标签仅用于扫读）。
+    设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **无障碍**：接收屏、概念图示、四概念索引、时间轴与刻度、时间条网格与填充条、序号保持 `aria-hidden`；模式行 `article` 用
+    `aria-labelledby` 指向模式名 `h3` 的 `md-sv-mode-{n}`；装饰编号用 `--md-fg-muted`，族标签 / 侧带 / 操作域用 token 语义色
+    （深浅色对比度由 axe 校验）。页面无新增可聚焦控件或链接。
+  - **英 / 西语适配**：读数标签、操作域标签与关键词 chip 允许在固定列内折行（`md-sv-tip-key` 96px 列内可换行）；四概念索引各档
+    均可在列内折行，模式读数保持单行。波段摘要从与正文相同的译文取数，西语用小数逗号；模式尺时间轴刻度数字走 `--md-text-3xs`（`[lang^="zh"]` 抬到 12px）。
+  - **标题与像素风**：`set_title` 仍走 `shell.sstv`（与注册表标题一致）；像素风视图 DOM 与旧版一致，只把词典挂载与标题设置上移到
+    `mod.rs`。
+
+### 10.1 审核修复清单（2026-12-21 · refactory-review）
+
+范围：现代风 `/sstv` 未提交变更。**5/5 已修复并通过发布版回归**（P2 三项、P3 两项）。
+
+- [x] **SV-01 · P2** 桌面仪器标题多出章节编号。`interaction.css` 的计数和 `::before` 两处均排除本页面板；四个标题的伪元素内容均为 `none`。
+- [x] **SV-02 · P2** 西语「Modulación de frecuencia」在 1024 / 1080px 分别越界 19 / 5px。`59-sstv.css` 允许术语在本列折行；三语 × 11 档逐项测量均无越界。
+- [x] **SV-03 · P2** 接收条无勾选控件，脚注却解释状态保存。三语只保留标签扫读提示，已同步逐字断言、中文反向断言和[清理清单](s9-product-copy-cleanup.md)。
+- [x] **SV-04 · P3** 西语波段摘要、ISS 关键词用点而正文用逗号。`bands_meta_text` 从波段行译文取数，摘要 `3,845 → 28,680 MHz` 和关键词 `145,800 FM` 均与正文一致。
+- [x] **SV-05 · P3** 三处说明统一成 13px，失去字号层级。恢复概念说明 / 模式说明 / 接收条正文 12.5 / 13.5 / 12.5px；复测发现中文 1023px 下接收条占位过高，已调低并补首帧守卫。
+
+**验证**：修复前，新增断言在旧发布版复现标题编号、索引越界、字号偏差及占位回跳。修复后 `cargo make ci` 通过；
+实测占位和体积见[性能记录](../../engineering/performance.md) §2 / §5.1。发布版 Chromium 共 28 项通过：
+
+- `sstv_modern.spec.ts` 15 项（含三语 × 11 档宽度、5 组 axe、像素风冒烟）；`responsiveness.spec.ts` 1 项（首帧占位、挂载批次与最终高度）。
+- `MOBILE_ONLY=/sstv` / `I18N_ONLY=/sstv` 下的 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，现代风、像素风各 6 项。
+
+### 10.2 第二轮审核与修复跟踪（2026-12-21 · refactory-review #2）
+
+范围：现代风 `/sstv` 未提交变更。**4/4 已修复并通过发布版回归**（P1 一项、P3 三项）。
+
+- [x] **SV-06 · P1** ≥1024px 时页头四概念索引被网格第 4 行的 `1fr` 拉到底边：范围说明与索引间距实测 94px（en / es 107px），原型为 14px。根因是 `.md-sv-page` 落进了 `09-page-head.css` 仅服务四行页头的 `repeat(3, max-content) 1fr` / `span 4` 规则；已把 `.md-sv-page` 从该表移出（与同样有第 5 行索引的 `.md-atv-page` 同口径），并在 `59-sstv.css` 为 `.md-sv-page .md-page-head` 设 `repeat(5, max-content) 1fr`、右栏跨 6 行，让接收屏多出的高度落到索引下方。修复后三语在 1440 / 1024 / 1023 / 720 / 390 实测间距均为 14px；`sstv_modern.spec.ts` 页头用例与三语 × 11 档循环新增 `indexGap` 断言（10–20px）。
+- [x] **SV-07 · P3** 设计文档 §3.2 / §3.4 / §4.2 / §5.5 仍写 1024–1199 解剖 2×2、下半版单列且“产品同样采用”，与 §10 已落地取舍（并入桌面档）及实际 CSS / e2e 矛盾；`docs/ui/modern.md` 写 `<720` 接收屏“整宽”，原型与产品均限宽 320px（更窄时铺满）。已改为设计板 / 产品分开表述并引用 §10。
+- [x] **SV-08 · P3** 时间尺上限 270 在三语 `knowledge.sv-ruler-range` / `knowledge.sv-axis-note` 写死；改为 `0–{} 秒` / `0–{} s` 模板，由 `time_max_text()`（`SSTV_TIME_MAX`）填入，单测锁定模板占位与取值。
+- [x] **SV-09 · P3** `<720` `.md-sv-tip-key` 的 `margin-top: 4px` 覆盖原型 1px（叠加 row-gap 后 7px vs 4px）；已删除覆盖，恢复原型 1px。
+
+**验证**：修复前发布版实测范围说明与索引间距为 94 / 107px；仅移出共享规则、未补页面行轨道时实测退化为 30 / 33 / 29px（会被新增的 10–20px 断言抓住）；最终版三语 × 11 档均为 14px。
+
+- `cargo make build-web` + `cargo make size-check` 通过（68 项资源在预算内）；主包 wasm raw 12,045,090 → **12,045,303 B**、br 3,026,177 → **3,024,963 B**，样式表 br 114,161 → **114,236 B**，JS 胶水 16,727 B、`sw.js` br 5,245 B、`decode-worker.js` 2,896 B 不变；`perf-budget.json` 与[性能记录](../../engineering/performance.md) §5.1 / §5.2 已同步，预算上限不变。
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / check-ui / check-structure / readme / data 等）。
+- 发布版 Chromium 共 28 项通过：`sstv_modern.spec.ts` 15 项（含新增页头间距与三语 × 11 档间距断言、5 组 axe、像素风冒烟）、`responsiveness.spec.ts` 1 项；`MOBILE_ONLY=/sstv` / `I18N_ONLY=/sstv` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，现代风、像素风各 6 项。
+
+---
+
+## 11. 一句话总结
 
 **旧页让读者读四块同构的速查卡；新设计先让一帧图像在页头被逐行扫出，再把 4 个概念拆成扫描解剖，
 把 8 种模式放上同一把 0–270 秒的尺，最后用波段梯和接收条收束 —— 屏、图、条与 chip 都是呈现，
