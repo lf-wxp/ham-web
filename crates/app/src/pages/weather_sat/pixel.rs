@@ -1,4 +1,9 @@
-//! 气象卫星接收：NOAA APT / METEOR LRPT 速查。
+//! 气象卫星接收（像素风）：保留旧版「页头 + APT 解码横幅 + 5 步清单 +
+//! 6 行卫星表 + 4 概念网格 + 4 条要点」。
+//!
+//! 现代风按设计板 `pg_weather_sat` 落成 S9「过境台」（`modern/`），两套视图共用
+//! `ham_web_core::weather_sat::{WEATHER_SATS, WEATHER_CONCEPTS, WEATHER_TIPS, APT_GUIDE}`
+//! 的静态常量与派生元数据。
 
 use ham_web_core::weather_sat::{APT_GUIDE, WEATHER_CONCEPTS, WEATHER_SATS, WEATHER_TIPS};
 use leptos::prelude::*;
@@ -7,13 +12,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn WeatherSatPage() -> impl IntoView {
-  set_title("shell.weather-satellites");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelWeatherSatPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

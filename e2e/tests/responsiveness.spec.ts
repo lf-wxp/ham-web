@@ -613,6 +613,70 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  test("现代风气象卫星接收：页头 / 解码台 / 过境序列首帧可读，卫星架 / 术语 / 接收条件分别挂载", async ({ page }) => {
+    // 单列最宽处中文接收条件折行最少，最容易出现占位比内容高的回跳。
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-ws-page .md-page-head",
+        ".md-ws-dock",
+        ".md-ws-sequence .md-ws-step[data-phase='capture']",
+        ".md-ws-rack .md-ws-sat[data-signal='hrit']",
+        ".md-ws-terms .md-ws-term[data-tone='green']",
+        ".md-ws-conds .md-ws-cond[data-domain='site']",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(
+                ".md-ws-page > [aria-hidden='true'], .md-ws-deck > [aria-hidden='true']",
+              ),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/weather-sat";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、解码台、过境序列、卫星架、术语与接收条件都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "解码台与过境序列与页头同步出现").toEqual([batches[0], batches[0]]);
+    const deferred = batches.slice(3);
+    expect(Math.min(...deferred), "卫星架、术语与接收条件不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `卫星架、术语与接收条件不应合并挂载：${batches}`).toBe(3);
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [".md-ws-rack", ".md-ws-terms", ".md-ws-conds"];
+    expect(placeholders).toHaveLength(panels.length);
+    for (const [i, selector] of panels.entries()) {
+      const height = await page.locator(selector).evaluate((el: HTMLElement) => el.offsetHeight);
+      expect(placeholders[i], `${selector} 首帧应有占位`).toBeGreaterThan(0);
+      expect(placeholders[i], `${selector} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");

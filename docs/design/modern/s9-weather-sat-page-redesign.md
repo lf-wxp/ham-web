@@ -1,14 +1,12 @@
 # S9 · 气象卫星接收页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/weather-sat` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_weather_sat`（`docs/design/modern/s9/src/pages/pg_weather_sat.js` + `s9/style/page-specific.css` 的 `.s9-ws-*` 段），
-> **产品页未改**（`crates/app/src/pages/weather_sat.rs` 仍是「页头 + APT 解码横幅 + 5 步清单 + 6 行卫星表 + 4 概念网格 + 4 条要点」，
-> 现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/weather_sat.rs` 的**现行全部功能**——页头标题 / 副标题、APT 解码入口、
+> **当前状态**：`/weather-sat` 现代风已实现过境台，像素风保留原版式。产品实现见 §11，审核待办与回归记录见 §11.1。
+> **历史范围**：§0–§10 记录重构前的功能基线和设计板 `pg_weather_sat`（`docs/design/modern/s9/src/pages/pg_weather_sat.js` + `s9/style/page-specific.css` 的 `.s9-ws-*` 段）。
+> **功能基线**：重构前 `crates/app/src/pages/weather_sat.rs`（现为 `weather_sat/pixel.rs`）的全部功能——页头标题 / 副标题、APT 解码入口、
 > 5 步「接收上手」、6 颗卫星的「卫星 / 信号 / 频率 / 说明」表、4 条「核心概念」（APT / LRPT / WEFAX / QFH 天线）、
 > 4 条「接收要点」，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4。
-> **不在基线内**：`crates/core/src/weather_sat.rs` 只有 `WEATHER_SATS` / `WEATHER_CONCEPTS` / `WEATHER_TIPS` / `APT_GUIDE`
-> 四组常量，现行页面全部渲染；没有「core 有但页面没显示」的内容要补（§7.4）。
+> **数据基线**：当时 `crates/core/src/weather_sat.rs` 的 `WEATHER_SATS` / `WEATHER_CONCEPTS` / `WEATHER_TIPS` / `APT_GUIDE`
+> 四组常量均已渲染，无需补录内容（§7.4）。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-ws-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/weather-sat` 原先由 7 行路由骨架板承接；本次把骨架**原位替换**为页面级板，并登进
@@ -449,8 +447,7 @@ APT 解码台（唯一实心动作）
 | `docs/README.md` · `docs/README.en.md` | 设计文档索引新增本文；覆盖矩阵 / 数据核对 / 装配入口的计数同步 |
 | `docs/design/modern/s9-weather-sat-page-redesign.md` | 本文 |
 
-**没有改**：`crates/app/`、`crates/core/`、`crates/server/`、`e2e/`、`data/`、`public/`。产品页 `/weather-sat`
-仍是旧版式，现代风 / 像素风都未动。
+**设计板阶段**仅改原型与文档，当时两套皮肤仍使用旧版式。
 
 ### 8.2 板元数据
 
@@ -461,7 +458,7 @@ APT 解码台（唯一实心动作）
 - 页面内的链接全部通过 `S9.pages.find(p => p.route === path)` 取 `data-board`：`/sdr → pg_sdr`、
   `/satellites → satpass`、`/apt-decoder → pg_apt_decoder`，没有写死板 ID。
 
-### 8.3 产品落点（后续，不在本次）
+### 8.3 设计板阶段提出的产品落地要求
 
 - 若要按本方案重写产品页，使用产品自己的 `PageHeader` / `PageContainer` / `crate::ui` 控件与 token，**不要**复制
   `.s9-ws-*` 类名或 S9 的 `--*` 变量（规范 §1.1）。卫星 / 概念 / 要点 / 步骤仍从 `crates/core/src/weather_sat.rs` 取。
@@ -472,7 +469,7 @@ APT 解码台（唯一实心动作）
 
 ---
 
-## 9. 验收
+## 9. 设计板验收
 
 ### 9.1 已通过的检查
 
@@ -505,7 +502,7 @@ APT 解码台（唯一实心动作）
 
 ### 9.3 未验证 / 不做
 
-- 产品页 `/weather-sat` 未改，因此没有产品 e2e 变更；本次不跑产品 e2e（设计板不是产品页面）。
+- 设计板阶段未运行产品 e2e；产品回归结果见 §11。
 - 未做真实过境预测、频点尺交互、上传解码或图像预览；这些属于 `/satellites` 与 `/apt-decoder`。
 - 设计板截图只用于评审，不入库；产品落地后的移动端高度需在产品皮肤（342 / 358px 内容宽）下复测。
 
@@ -516,3 +513,61 @@ APT 解码台（唯一实心动作）
 **气象卫星接收页从「一张通用表 + 一列长清单」改成一座过境台：页头给出 10–15 分钟窗口，卫星按 137 MHz / 1.7 GHz
 上架并在频点尺上就位，5 步按准备 → 守听 → 录制展开，唯一实心动作是 APT 解码台；原文一条不改，能力一条不多，
 窄屏不再横向拖表。**
+
+---
+
+## 11. 产品落地记录（2026-12-21）
+
+现代风 `/weather-sat` 已按本方案落成 S9 过境台（PASS DECK），像素风保留旧版「页头 + APT 解码横幅 + 5 步清单 + 6 行卫星表 + 4 概念网格 + 4 条要点」。
+
+- **文件与划分**：`crates/app/src/pages/weather_sat/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.weather-satellites` 并为两套皮肤挂 `use_knowledge_i18n()`）；现代风拆为 `crates/app/src/pages/weather_sat/modern/`：
+  `page.rs`（页头 / 解码台 / 过境序列同步首帧，卫星架 / 术语 / 接收条件各包一层 `Deferred`，占位下限见[性能记录](../../engineering/performance.md) §2）、`head.rs`、`monitor.rs`、`band_index.rs`、`scope_line.rs`、`dock.rs`、`sequence_panel.rs`、`step_card.rs`、`rack_panel.rs`、`band_section.rs`、`sat_row.rs`、`freq_track.rs`、`terms_panel.rs`、`term_card.rs`、`term_glyph.rs`、`conditions_panel.rs`、`condition_row.rs`、`panel_foot.rs`（一文件一组件）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + 单段派生计数 `InstrumentCounts::Summary` / 副标题 / 范围说明 + 两频段索引 / 右栏过境窗）、`ModernPanel`（过境序列 / 卫星架 / 术语 / 接收条件四块，`H2` 标题 + 右侧计数，`flush` 贴边）、`ModernPanelFoot`（后三块脚注）、`Deferred`、`TextValue`、`i18n::{t, tf, tf_parts, tp, pair}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`、`kit_modern::{flag_attr, left_style}`、`ham_web_core::weather_sat` 的派生函数。**未新增跨页通用组件**；页内小组件：`WeatherHead` / `PassMonitor`（过境窗 SVG）、`BandIndex`、`ScopeLine`（范围说明与三段站内链接）、`AptDock`（APT 解码台）、`SequencePanel` / `StepCard`（5 步过境序列）、`RackPanel` / `BandSection` / `SatRow` / `FreqTrack`（卫星架与频点尺）、`TermsPanel` / `TermCard` / `TermGlyph`（4 种术语图示 SVG）、`ConditionsPanel` / `ConditionRow`、`PanelFoot`（三块面板共用 `md-ws-panel-foot`）。
+- **样式与交互**：新增 `crates/app/style/modern/kit/60-weather-sat.css`（本页 `md-ws-*` 共 71 个类，追加到 `kit.css` 并同步 `modern-classes.md`（3441 类 / 225 组）与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 / 脚注列表加入 `.md-ws-page` / `.md-ws-title-en` / `.md-ws-count` / `.md-ws-scope` / `.md-ws-panel-foot`。页面签名保持 `lab`，不加页级动作（无 `interaction.css` 改动）：解码台按钮的悬停（向前景色混 12%）/ 按下（下移 1px）/ `prefers-reduced-motion` 在页面分片里，焦点环沿用全局 2px 虚线 `--md-blue`。设计板 `max-width: 1199px` / `max-width: 720px` 归一化为 `(width < 1024px)` / `(width < 720px)`（1024 与 720 采用宽档）；设计板 1024–1199 中间档（序列单列、卫星行两段、术语 / 条件纵排）并入 `<1024`，与 SSTV / RTTY / FT8 等仪器页同一口径（产品 1024 内容宽约 960px，桌面五列序列与三列卫星行仍可读）。版式取值：页头右栏桌面 292px（`<1024` 落到页头下方、过境窗限宽 320px）；解码台 `46px / 1fr / auto / auto`（`<720` 两行、`LOCAL WAV → IMAGE` 隐藏、按钮整宽 40px）；过境序列 `5 → 1` 列（`<1024` 节点在左）；卫星架两段各三列 `210 / 300 / 1fr`（`<1024` 两段 `200 / 1fr`、轴与轨道同宽，`<720` 单列）；下半版 `1.14 : 0.86`（`<1024` 单列），术语 `2×2 → 1` 列（`<720` 图左 84px 文右），接收条件左 2px 域色。
+- **数据口径**：两套皮肤共用 `ham_web_core::weather_sat::{WEATHER_SATS, WEATHER_CONCEPTS, WEATHER_TIPS, APT_GUIDE}`。`weather_sat_band` 按 `freq` 首个数值归组（≥1000 归 1.7 GHz），`WeatherSatBand::ticks()` 给出标签与百分比，`weather_sat_marks` 按 137.000–138.000 / 1690–1710 线性换算。`weather_sat_signal` 与 `weather_sat_legacy` 分别读取信号标签和「历史参考」标记。`weather_pass_window()` 从第 3 条接收要点摘出时长，单测锁定步骤 ⑤ 同步。页面层只负责展示标识和本地化文案，行数和计数来自数组长度。
+- **i18n**：新增 43 条 `knowledge.ws-*` 词条（zh / en / es 三份齐全，计数词条带复数变体）；复用既有词条 `shell.weather-satellites`、`radio.noaa-apt-meteor-lrpt`、`radio.got-an-apt-recording`、`radio.upload-a-wav-to`、`radio.open-the-apt-decoder`、`radio.apt-image-decoding`、`log.rig`（设备）、`radio.software`（软件）、`knowledge.mdm-concept-count`、`knowledge.cw-tip-count`、`exam.formula-item-count`、`common.pair`。范围说明的四个计数拆成 `knowledge.ws-sat-count` / `knowledge.ws-scope-steps` / `knowledge.mdm-concept-count` / `knowledge.ws-scope-tips` 再拼入模板，既走 `tp` 复数词形，也避开「一句话多个可数名词」检查。已执行 `cargo make i18n-pack` 重新生成运行时语言包。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉页尾外壳说明；过境窗示意注去掉「取自要点第 3 条与步骤 ⑤ 描述」的派生来源，只留「弧线与窗口只是示意：不预测真实过境时间、仰角或轨迹」；过境序列不搬设计板脚注（全是来源 / 派生说明）；卫星架脚注只留「频点位置只表示在对应频段内的相对位置，不代表带宽、占用、信号强度或可用性」；术语脚注只留「图示只表达概念形态，不表示真实带宽、速率或天线尺寸」；接收条件脚注只留「域标签与关键词仅用于扫读，不表示优先级或操作步骤」；面板 meta 只留可读计数（`5 步上手 · 10–15 分钟窗口`、`6 颗 · 2 个频段`、`4 概念`、`4 条 · 设备 / 软件 / 时机 / 场地`）；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **无障碍**：`AptDock` 用 `<div role="region" aria-labelledby>` 而不用 `<section>`（直接挂在 `.md-page` 下的 `<section>` 会落进 `08-motion.css` 的 `md-sect` 章节骨架：多出编号伪元素、章间距与上内距）；解码台标题为 `h2`（与面板同级），步骤 / 频段 / 术语用 `h3`、卫星名用 `h4`；步骤卡、卫星行与术语卡以 `aria-labelledby` 指向各自标题；过境窗、术语图示、索引、序号、频点轨道、箭头与云图图标均 `aria-hidden`；页面只保留 7 个站内链接（范围说明 3 + 解码按钮 1 + 步骤 ③④⑤ 3）。浅色主题 axe 首轮在解码台洗底上量到次要文字 4.46:1，已改为 `color-mix(in srgb, var(--md-fg) 70%, var(--md-fg-muted))`（保持次要层级并过 4.5:1）。
+  - **英 / 西语适配**：步骤标题序号 `①–⑤` 从译文拆成节点、正文只留名称；两频段索引允许换行；卫星标题 / 频段提示 / 关键词 chip 可在列内折行；过境窗读数 `PASS · 10–15 MIN` 走词条（es 为 `PASO · 10–15 MIN`）；中文下小幅标签统一走 `--md-text-3xs`（中文 12px），e2e 守最小字号。
+  - **标题与像素风**：`set_title` 仍走 `shell.weather-satellites`（与注册表标题一致）；像素风视图 DOM 与旧版一致，只把词典挂载与标题设置上移到 `mod.rs`。
+- **初版验证**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 和发布版 Chromium 页面回归通过。体积与预算见[性能记录](../../engineering/performance.md) §5.1 / §5.2，审核后复测见下节。
+
+### 11.1 重构审核待办与回归记录（2026-12-21）
+
+`refactory-review` 覆盖本轮 `/weather-sat` 未提交变更，未发现 P1。以下按验收条件追踪，勾选表示已核对。
+
+- [x] WS-01 · P2 · 过境窗四个 SVG 文本改用不透明 `--md-accent-ink`；浅、深色对比度约 6.21:1、8.91:1，均超过 4.5:1。补充透明度合成检测和独立自测。
+- [x] WS-02 · P2 · 五步序列恢复 `ol/li`，`h3` 的无障碍名保留完整译文和步骤编号，三语逐项断言。
+- [x] WS-03 · P2 · 解码台改用 `ModernIcon` 的 `MIcon::Cloud`，保留 26px 尺寸与装饰语义。
+- [x] WS-04 · P2 · 频点尺和轨道共用 `WeatherSatBand::ticks()`；单测核对轴范围与频点换算，页面测试比对每行刻度位置。
+- [x] WS-05 · P3 · 三语接收条件关键词使用 `{} min` 模板，由 `weather_pass_window()` 填入，和过境窗、序列标题同源。
+- [x] WS-06 · P3 · 术语测试分别核对 APT 画框与扫描线、LRPT 高低位柱、WEFAX 纸面与载波、QFH 桅杆与螺旋路径。
+- [x] WS-07 · P3 · 区分设计板历史与产品现状，统一 71 个页面类、70% 前景色注释和「4 概念」示例。
+- [x] WS-08 · P3 · 移除窄屏脚注 12px 覆盖，三处脚注均采用共享的 13px 横向内距；三语在 `<720px` 档逐项核对。
+- [x] WS-09 · 提交检查 · `counts_and_meta_derive_from_the_core_tables` 的摘要断言已同步到暂存区，和工作树、中文词条均为「4 概念」。
+
+**负向验证**：先在旧发布页确认步骤容器为 `div`、AOS 文字透明度为 0.62、云图使用 48×48 画布，再执行新版 `weather_sat_modern.spec.ts` 的对应三项。三项分别因缺少列表、AOS 实测仅 2.53:1、图标仍为旧画布而失败。
+
+**修复后复测**：
+
+- `cargo make ci` 通过，包括气象卫星模块 10 项单测、三语打包与校验、发布构建和体积检查；同步实测基线后重跑 `cargo make size-check`，68 项资源均在预算内，未再调高上限。
+- 发布版 Chromium 共 **32 项通过**：`weather_sat_modern.spec.ts` 17 项（含三语 × 11 档宽度、5 组 axe 和对比度检测自测）、`responsiveness.spec.ts` 首帧 1 项、`smoke.spec.ts` 深浅色 2 项；`MOBILE_ONLY=/weather-sat` 和 `I18N_ONLY=/weather-sat` 限定路由后，`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风、像素风各 6 项。
+
+### 11.2 第二轮重构审核记录（2026-12-21）
+
+`refactory-review` 覆盖本轮 `/weather-sat` 38 个暂存文件（现代风 20 个组件文件、`60-weather-sat.css`、`pixel.rs`、`crates/core/src/weather_sat.rs`、三语词条、文档与 e2e）；对照原型 `pg_weather_sat.js`、`page-specific.css` 的 `.s9-ws-*` 段、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md` 与 `modern-classes.md`。结论：P1 0 项、P2 0 项、P3 4 项，均已修复并在下方追踪；1:1 版式、设计期说明清理、数据派生、安全与无障碍核对通过。
+
+待办与修复回执（勾选表示已核对）：
+
+- [x] WS-10 · P3 · 规范：`.md-ws-sat[data-signal='lrpt' | 'hrpt' | 'hrit'] .md-ws-sat-signal` 与 `.md-ws-cond[data-domain='software' | 'site'] .md-ws-cond-tag` 的文字色改走 `--md-blue-ink` / `--md-violet-ink` / `--md-green-ink`（描边与频点标记仍用基色），对齐 `modern.md` §2.1「文字用 -ink」；同步 e2e 信号 token 断言，并补接收条件四域标签逐项 token 断言。
+- [x] WS-11 · P3 · 未登记偏离：`.md-ws-steps` 下内距桌面 14 → 16px、窄屏 12 → 14px，对应原型 `4 + 12` / `2 + 12`（过境序列脚注按清理口径删除）；e2e 补桌面与 `<720` 下内距断言，本条记为有意取舍。
+- [x] WS-12 · P3 · 文档计数：`docs/ui/modern.md` 更新为 22 张 `ModernInstrumentHead` 仪器页与 21 页共享页头列距；`kit_modern/instrument_head.rs` 模块注释改为 22 张并补「慢扫描电视 / 气象卫星接收」。
+- [x] WS-13 · P3 · 文档格式：删除 `docs/engineering/performance.md` §5.2 历史列表中间的多余空行。
+
+**修复后复测**：
+
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7813 条释义唯一 / knowledge-i18n / e2e-check / check-ui / check-structure（3441 个类名与索引一一对应、文档内链）/ check-readme / press-check 等）。
+- `cargo make build-web` 通过；`cargo make size-check` 通过（68 项资源均在预算内；主包 wasm raw 12,084,073 B / br 3,033,276 B、JS 胶水 16,743 B、`sw.js` 5,244 B 均不变；样式表 raw 1,247,001 → **1,247,031 B**（+30 B），br 115,562 → **115,600 B**（+38 B，余 1,400 B ≈ 1.20%）。`perf-budget.json` 基线与 `performance.md` §5.1 / §5.2 已同步，预算上限不变。
+- 发布版 `dist/` 上 Chromium 共 **30 项通过**：`weather_sat_modern.spec.ts` 17 项（含三语 × 11 档宽度、5 组 axe 与新增 token / 下内距断言）、`responsiveness.spec.ts` 气象卫星 1 项；限定 `/weather-sat` 后，`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风、像素风各 6 项（本轮未重跑 `smoke.spec.ts` 2 项）。
+- 环境说明：3000 端口热更新产物（`target/dev-dist`）缺 postbuild 生成的 `data/knowledge-i18n`（已知环境限制），三语译文与 axe 以 `dist/` 发布构建校验。
