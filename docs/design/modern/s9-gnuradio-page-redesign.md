@@ -1,9 +1,10 @@
 # S9 · SDR 硬件与 GNU Radio 页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/gnuradio` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/gnuradio` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_gnuradio`（`docs/design/modern/s9/src/pages/pg_gnuradio.js` + `s9/style/page-specific.css` 的 `.s9-gnu-*` 段），
-> **产品页未改**（`crates/app/src/pages/gnuradio.rs` 仍是「页头 + 硬件三列表 + 5 概念两列网格 + 4 条要点 bullet」）。
-> **功能基线**：`crates/app/src/pages/gnuradio.rs` 的**现行全部功能**——页头标题「SDR 硬件与 GNU Radio」/ 副标题
+> 并已按本方案落成现代风产品页（`crates/app/src/pages/gnuradio/modern/`，2026-12-20，见 §9）；像素风保留旧版
+> 「页头 + 硬件三列表 + 5 概念两列网格 + 4 条要点 bullet」（`crates/app/src/pages/gnuradio/pixel.rs`）。
+> **功能基线**：落板时 `crates/app/src/pages/gnuradio.rs` 的**全部功能**（现已拆为 `crates/app/src/pages/gnuradio/{mod.rs,pixel.rs}`）——页头标题「SDR 硬件与 GNU Radio」/ 副标题
 > 「接收机选型 · 软件无线电流图」、6 条硬件选型（名称 / 类型 / 说明）、5 条 GNU Radio 概念（名称 / 说明）、
 > 4 条上手要点；路由外壳对本页追加「自测 3 题」与「相关主题」：`/gnuradio` 在 `topic_quiz::TOPIC_TOPS` 中映射到「设备」，
 > 在 `related::RELATED` 中登记 3 条相关主题（SDR、FT8 / FT4、WSPR）。逐项对照见 §1.1 与附录 A。页尾没有溯源行，站点页脚由外壳承担。
@@ -13,8 +14,8 @@
 > `PROMOTED_PAGE_BOARDS`（`key: 'modes'`、设计板签名 `read`、数据契约 `OVR-/gnuradio`）。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计与落地记录；现代风已按方案落地（§9），
+> 像素风保留旧版，规范细节以 `docs/ui/*.md` 为准。
 
 ---
 
@@ -73,7 +74,7 @@
 
 ### 1.1 现有功能盘点（唯一基线）
 
-`crates/app/src/pages/gnuradio.rs` 只做一件事：把 `ham_web_core::gnuradio` 的三组常量交给通用区块组件。
+`crates/app/src/pages/gnuradio.rs`（现像素风 `pages/gnuradio/pixel.rs`）只做一件事：把 `ham_web_core::gnuradio` 的三组常量交给通用区块组件。
 页面没有输入、判分、筛选、详情、存储或请求；能力清单就是常量长度：
 
 | 区块 | 条数 | 字段 | 组件 |
@@ -93,7 +94,7 @@
 「收发」2 次、「收发一体」1 次，去重后是 **29 个唯一字符串**。三组常量还被 `crates/core/src/search.rs`
 的全局静态搜索索引（分类「SDR 硬件与 GNU Radio」）收录，本页不重复实现搜索。
 
-`gnuradio.rs` 用 `kt_tracked` 逐条渲染中文原文，并调用 `crate::data::use_knowledge_i18n()` 挂知识库词典
+`gnuradio.rs`（现 `pages/gnuradio/mod.rs` 与 `pixel.rs` / `modern/`）用 `kt_tracked` 逐条渲染中文原文，并调用 `crate::data::use_knowledge_i18n()` 挂知识库词典
 （en / es）；本页不是 `KnowledgePage`，译文层由页面自己拉取一次。注册表标题仍是 `GNU Radio`，页面标题由
 `shell.sdr-gnu-radio` 覆盖为「SDR 硬件与 GNU Radio」；设计板沿用注册表标题，页面自身 `h2` 用完整标题。
 
@@ -493,7 +494,7 @@
 | `docs/design/modern/s9-console-design-spec.md` / `-structure.md` / `-data-readiness.md` / `-kit-mapping.md` | 同步 70 / 116 / 42 计数 |
 | `docs/README.md` | 设计文档索引补一行 |
 
-**产品页未改**：`crates/app/src/pages/gnuradio.rs` 与 `crates/core/src/gnuradio.rs` 均未动。
+**落板时产品页未改**：`crates/app/src/pages/gnuradio.rs` 与 `crates/core/src/gnuradio.rs` 当时均未动；产品落地（§9）才拆分页面目录并在 core 补派生元数据。
 
 ### 7.2 提升与计数
 
@@ -527,11 +528,11 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_gnuradi
 | 亮 / 暗主题 1400、暗色手机预览 390 的 axe WCAG 2 A/AA | **0 violations**（禁用 `link-in-text-block`，与既有 spec 同口径） |
 | 控制台 / 页面异常 | **0** |
 | 画布节点在 360–1400 不断词 | 通过（「音频输出」`flex-grow: 1.3`） |
-| 产品页与旧版式 | **未改**（`crates/app/src/pages/gnuradio.rs` 仍是旧版） |
+| 产品页与旧版式 | 落板验收时**未改**（`crates/app/src/pages/gnuradio.rs` 仍是旧版）；现代风落地见 §9–§10 |
 
 **剩余风险 / 后续**：
 
-- 本方案只落设计板；产品要按 token 重写，需产品决策现代风 / 像素风是否同步。
+- 落板时只落设计板；现代风已按 token 重写（§9），像素风按产品决策保留旧版（`pages/gnuradio/pixel.rs`）。
 - 类型分栏、覆盖 / 定位标签、概念角色、上手阶段与页头接线板都是**呈现派生**，不是 core 字段；产品落地时不要把它们
   当作新的数据契约，仍以原文整句为准。
 - 示例流图的 4 个节点取自「上手要点」第 1 条，**不是** GRC 截图；真实流图工具与安装不在本页。
@@ -539,6 +540,66 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_gnuradi
 - 相关主题的显示名「SDR / FT8 / FT4 / WSPR」取自 `related::RELATED`，与 `/sdr` 页面标题不同；两处都是既有事实，
   不要在落地时统一改名。
 - 设计板 1024 视口只有 698px 内容宽，页头与选型架在 ≤1100 先降级；产品按实际版心取最近一档即可。
+
+## 9. 产品落地记录（2026-12-20）
+
+现代风 `/gnuradio` 已按本方案落成 S9 接收链工作台，像素风保留旧版「页头 + 硬件三列表 + 概念两列网格 + 要点列表」。
+
+- **文件与划分**：`crates/app/src/pages/gnuradio/{mod.rs,pixel.rs}` 按皮肤派发（`mod.rs` 设标题 `shell.sdr-gnu-radio` 并统一挂 `data::use_knowledge_i18n()`；像素风逐字保留旧版页面）；现代风拆为 `crates/app/src/pages/gnuradio/modern/`：`page.rs`（页头与选型架同步首帧；流图台 / 上手链各包一层 `Deferred`，占位 `18rem` / `19rem`），其余一文件一组件：`head.rs`、`patch_bay.rs`、`rack_panel.rs`、`lane.rs`、`rig_row.rs`、`flow_panel.rs`、`block_card.rs`、`tips_panel.rs`、`mod.rs`（派生计数 / 面板 meta / 范围说明 / 读屏名 / 单测）。
+- **共享组件与页内组件**：初版页头直接组合 `ModernPageHead` 与 `ModernCountSpans`，随后抽取 `kit_modern::ModernInstrumentHead`，本页与另外 18 张仪器页共用（见[性能记录](../../engineering/performance.md) §5.2）。接线板、机型行等仍是本页 `modern/` 下的组件。面板、脚注与延迟挂载复用 `ModernPanel`、`ModernPanelFoot`、`Deferred`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/57-gnuradio.css`（本页 `md-gnu-*` 共 67 个类，其中 65 个在本分片声明、`md-gnu-scope` 与 `md-gnu-panel-foot` 走共享分片；追加到 `kit.css` 并同步 `modern-classes.md` 3237 类 / 222 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-gnu-page` / `.md-gnu-title-en` / `.md-gnu-count` / `.md-gnu-scope` / `.md-gnu-panel-foot`。设计板 `max-width: 1100 / 1023 / 720 / 480` 归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`（1024 与 720 采用宽档：1024 起页头左文右接线板 318px、类型栏左轨 116px + 4 列机型行、流图台 340px 画布 + 2 列积木、上手链 3 列；<1024 页头纵排、接线板整宽、类型轨变栏头横条、流图台左右分栏 + 单列积木、末块不再跨列；<720 机型行变卡片、流图台与积木单列、阶段名落到说明上方；<480 标题 24px、标题后缀 10px、画布收紧并隐藏概念卡英文缩写与连线端点）。交互：本页无控件、无悬停动作、页内无链接；沿用 `read` 签名与统一焦点环。
+- **数据口径**：两套皮肤共用 `ham_web_core::gnuradio`。core 补 `GnuTone`、`GnuLane`（`ALL` / `as_str` / `kind` / `en` / `tone` / `rows` / `count`）、`GnuHardwareMeta` / `GNU_HARDWARE_META`（覆盖与定位标签，USRP 缺项为空串）、`GnuConceptMeta` / `GNU_CONCEPT_META`（角色 / 英文缩写 / 身份色）、`GnuFlowKind` / `GnuFlowNode` / `GNU_FLOW_NODES`（4 节点）、`GnuTipMeta` / `GNU_TIP_META`（阶段名 / 英文缩写 / 身份色）及 4 条单测（对齐、覆盖、原文用词、缺项、节点出自第一条要点）。所有计数（`6 机型 · 5 概念 · 4 步`、`6 机型 · 接收 3 · 收发 2 · 收发一体 1`、`5 概念 · 从画布到产物`、`4 步 · 从 GRC 到接口`、画布 `4 BLOCKS`、接线板 6 / 5 / 4）由数组长度与分组行下标派生；不写 URL、不落盘、不发请求。
+- **i18n**：初版新增 22 条 `knowledge.gnu-*` 词条，§10–§11 落地自检与审核后去掉两条独立单位，保留 20 条（zh / en / es 三份齐全；`gnu-rig-count` / `gnu-rack-meta` / `gnu-flow-meta` / `gnu-tips-meta` / `gnu-lane-aria` 走 `tp` 复数）；`knowledge-i18n` 的 en / es `gnuradio.json` 补 24 条派生词条译文（覆盖 / 标签 / 角色 / 节点名 / 阶段名）；复用既有词条 `shell.sdr-gnu-radio`、`knowledge.choosing-a-receiver-sdr`、`knowledge.mdm-concept-count`、`knowledge.dcm-step-count`。已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加」；选型架与流图台的设计板脚注（数据来源 / 逐字照录 / 派生说明）整条删除；示例画布脚注改写为「形态示意，不是 GRC 截图，也没有接线参数。」；接线板角标「示意 · 非业务读数」改写为「流图示意 · 非实测读数」；上手链脚注只留读者提示「四步只表示上手顺序，不记录完成进度，也不检查本地是否已装驱动。」；覆盖缺项提示改写为「说明未列出覆盖范围」；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。面板 meta 只留可读计数。
+  - **文案与复用**：面板标题沿用设计的「选型架 / RIG RACK」「流图台 / FLOWGRAPH」「上手链 / FIRST RUN」；接线板阶段键 `01 RIG` / `02 BLOCK` / `03 RUN`、`PATCH BAY` 与英文缩写（`RX`、`TX / RX`、`ALL-IN-ONE`、节点 `SOURCE` / `LPF` / `DEMOD` / `SINK`、积木英文、阶段英文 `BUILD` / `EXPAND` / `STABILIZE` / `DRIVER`）保持不译；接线板与页头共用 `SUMMARY` 和三条计数词条，`tp_around` 按数量选择词形后拆出单位。
+  - **链接与无障碍**：接线板整体 `aria-hidden`（计数已在页头文本里）；类型栏是 `section` + `aria-label`（`接收 3 款` / `Receive-only 3 models` 等，类型名走知识库词典）；机型与概念卡用 `article` + `aria-labelledby` 指向自身标题；端口小图 / 连线端点 / 序号 `aria-hidden`；示例画布 `role="group"` + 翻译后的读屏名；`h1 → h2 面板 → h3 类型栏 · 积木 · 阶段 → h4 机型` 不跳级；三语 320–1440px 无横向溢出，中文叶子字号 ≥ 12px。
+  - **三语 / 响应式**：`knowledge.gnu-lane-aria` 用 `tp` 支持单复数（`Integrated transceiver 1 model`），范围说明经 `tf` 代入概念数 / 要点数；纯英文 / 数字微标签（`10px`）不随中文 3xs 抬到 12px，避免 `ALL-IN-ONE · 1` 在 116px 类型轨里折行；中文叶子统一走 `--md-text-xs` / `--md-text-3xs` 保持 ≥ 12px。
+- **初版验证**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 和发布版 Chromium 回归通过（体积与占位实测见[性能记录](../../engineering/performance.md) §5.1–§5.2、§2）。初版只检查整行与单个标签的滚动溢出，未覆盖列间遮挡；补测见 §11。
+
+## 10. 落地自检与修复（2026-12-20）
+
+落地自检发现并修复 5 处问题，全部回归通过：
+
+- [x] **类型轨英文缩写折行（P2）**：`ALL-IN-ONE · 1` 在中文语境下随 `--md-text-3xs` 抬到 12px，116px 类型轨内折成两行；`md-gnu-lane-meta` / `md-gnu-lane-no` / `md-gnu-patch-key` / `md-gnu-block-no` / `md-gnu-block-en` / `md-gnu-tip-no` / `md-gnu-tip-en` 等纯西文 / 数字微标签统一取 10px 字级（设计板源码为 8.5–9px，略放大以保可读；§12 补上接线板与画布头的两处 `.md-mono`），`md-gnu-lane-meta` 补 `white-space: nowrap`；中文叶子继续走 `--md-text-xs` / `--md-text-3xs` 保持 ≥ 12px。
+- [x] **西语范围说明多计数（P2）**：`knowledge.gnu-scope` 的 es 文案同时出现两处「{} + 可数名词」，`check-i18n` 的「一句话多个可数名词」拦下；西语改写为括号内计数（`({} en total)`）并保持两个占位符，三语同步通过校验。
+- [x] **词条复用与唯一性（P2）**：新增 `knowledge.gnu-step-count` 与既有 `knowledge.dcm-step-count` 中文释义重复，删除新词条并改复用 `knowledge.dcm-step-count`（`{} 步` / steps / pasos）。
+- [x] **`Deferred` 占位高度（P3）**：初版 `24rem` 高于流图台实测最低 311px，挂载时下方内容会上缩；发布版三语 × 1440 / 1024 / 1023 / 900 / 720 / 719 / 640 / 480 / 390 / 360 / 340 / 320px 实测后改为流图台 `18rem`（288 ≤ 311）、上手链 `19rem`（304 ≤ 316）。
+- [x] **像素风标题大小写断言（P3）**：`card_title_class()` 将 `GNU Radio 概念` 渲染为大写 `GNU RADIO 概念`，像素风冒烟断言改为大小写不敏感匹配，不改页面样式。
+
+---
+
+## 11. 重构审核跟踪（2026-12-21）
+
+`refactory-review` 审核范围：相对 `HEAD` 的 52 个未提交文件，含 GNU Radio 双皮肤拆分和 19 页共享页头迁移。未发现 P1；1 项 P2、3 项 P3 均已修复并验收。
+
+- [x] **P2-1 · 机型标签遮挡**：西语 720px 下 USRP 标签宽 154.8px，原列宽 120.4px，侵入覆盖栏 22.4px。`57-gnuradio.css` 将四列布局的机型列下限设为 168px，超长标签允许换行。720 / 768 / 800 / 820px 实测标签右缘距覆盖栏均为 25.2px。检测器同时检查列内容溢出与标签、覆盖栏的边界，注入超宽标签验证整行不溢出时也能报错。
+- [x] **P3-1 · 计数词形**：`patch_bay.rs` 不再使用单数标题 `Concept` / `Concepto`。三档单位随页头计数选取词形，英文 `5 concepts`、西语 `5 conceptos` 均通过逐字断言。
+- [x] **P3-2 · 卡片读屏名**：`rig_row.rs` 以稳定的机型编号将 `aria-labelledby` 关联到本行 `h4`。对 6 张机型卡和 5 张概念卡直接断言 `article` 角色与实际无障碍名。
+- [x] **P3-3 · 共享页头说明**：§9 已区分初版落地与后续抽取，核对 `ModernInstrumentHead` 的 19 页使用范围。
+
+**验证记录**：旧发布版分别在西语 820px 列内溢出、英西语单位和机型卡标题关联处触发新增断言。修复后 `cargo make ci` 通过，68 项资源均在原预算上限内（见[性能记录](../../engineering/performance.md) §5.2）。发布版 Chromium 共 26 项通过：
+
+- `gnuradio_modern.spec.ts` 13 项，含三语各 16 档宽度、检测器变异自测、5 组 axe 扫描与像素风冒烟；`responsiveness.spec.ts` 本页首帧守卫 1 项。
+- `MOBILE_ONLY=/gnuradio` 与 `I18N_ONLY=/gnuradio` 下，`mobile_overflow.spec.ts`、`i18n_layout.spec.ts` 两套皮肤各 6 项。
+
+---
+
+## 12. 第二轮重构审核与修复（2026-12-21）
+
+审核范围同 §11：相对 `HEAD` 的 52 个未提交文件（GNU Radio 双皮肤拆分 + 19 张仪器页页头迁移）。未发现 P1 / P2；4 项 P3 全部修复并回归。
+
+- [x] **P3-1 · en / es 范围说明页名**：`knowledge.gnu-scope` 的 en / es 把「数字信号处理基础」写成不存在的页名（`Digital Signal Processing Basics` / `Fundamentos de procesamiento digital de señales`），与 `/dsp` 实际标题 `knowledge.dsp-fundamentals`（`DSP Fundamentals` / `Fundamentos del DSP`）不一致。en / es 改为实际页名，`gnuradio_modern.spec.ts` 的 `COPY` 逐字断言同步。
+- [x] **P3-2 · 接线板 / 画布头西文微标签字号**：`.md-gnu-patch-head .md-mono`（`PATCH BAY`）与 `.md-gnu-canvas-head .md-mono`（`4 BLOCKS`）在中文下随 `--md-text-3xs` 抬到 12px；`57-gnuradio.css` 单独固定 10px（设计板 10 / 9.5px），中文叶子仍 ≥ 12px；e2e 在三语 × 16 档宽度断言两处均为 10px。
+- [x] **P3-3 · 汇节点断词守卫**：设计板 `.s9-gnu-node[data-kind='sink'] .s9-gnu-node-name { white-space: nowrap; }` 改为只在中文生效（`html[lang^="zh"]`）——中文 320–1440px 实测「音频输出」48px ≤ 节点内宽 54px，锁单行不溢出；西语 `Salida de audio` 约 71px，在 <390px 需按词换行，不加 nowrap。e2e 断言中文汇节点名单行且 `white-space: nowrap`，非中文保持 `normal`。
+- [x] **P3-4 · 文档对齐**：`docs/README.md` 索引补齐 §10–§12；§10 微标签措辞改为「统一取 10px（设计板 8.5–9px，略放大以保可读）」；§9 删词条归属改为 §10–§11；`modern-classes.md` 的 4 个 `md-gnu-*` 引用计数随新增规则更新。
+- [x] **P3-5 · 体积基线**：样式表 br 112,034 → **112,108 B**（+74 B，余 1,892 B ≈ 1.66%），`sw.js` br 5,245 → **5,281 B**（+36 B）；wasm raw / br 与 JS 胶水不变（11,996,329 B / 3,014,861 B / 16,714 B）。已同步 `perf-budget.json` 与[性能记录](../../engineering/performance.md) §5.1 / §5.2。
+
+**验证记录**：`cargo make check` 通过；`cargo make build-web` 后 `cargo make size-check` 通过（68 项资源均在预算内）。发布版 Chromium 回归通过：
+
+- `gnuradio_modern.spec.ts` 13 项（含新增微标签字号 / 汇节点断行断言、三语各 16 档宽度、检测器变异自测、5 组 axe 扫描与像素风冒烟）。
+- `responsiveness.spec.ts` 本页首帧守卫 1 项；`MOBILE_ONLY=/gnuradio`、`I18N_ONLY=/gnuradio` 下 `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 现代风与像素风共 12 项。
+- 迁移页抽样 `dsp_modern` / `sdr_modern` / `morse_modern` / `phonetic_modern` / `exam_comparison_modern` 63 项（页头迁移 DOM 前后一致）。
 
 ---
 
@@ -553,9 +614,11 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_gnuradi
 | 覆盖 / 定位 | 只摘原文用词；USRP 未给覆盖 → — | 设计板派生 · 原文摘录重排 | 派生 |
 | 概念角色 | 结构 / 端点 / 工具 / 约束 / 产物；5 个英文缩写 | 设计板派生 · 只表达承担的身份 | 派生 |
 | 示例流图 | 信号源 → 低通 → 解调 → 音频输出 | 「上手要点」第 1 条原文 | 派生 |
-| 页头接线板 | 3 档计数 186 / 0 + 4 个无名方块 | 设计板派生 · 非业务读数 | 示意 |
+| 页头接线板 | 3 档计数 6 / 5 / 4 + 4 个无名方块 | 设计板派生 · 非业务读数 | 示意 |
 | 页尾自测 | `/gnuradio` → 设备，A 类题库抽 3 题 | `topic_quiz::TOPIC_TOPS` + `TopicQuiz` | 本地题库 · 可空 |
 | 相关主题 | SDR / FT8 / FT4 / WSPR | `core::related::RELATED` | 静态数据 |
 | 多语言 | 中文原文经 `kt_tracked` 挂知识库词典（en / es） | `gnuradio.rs` · `data::use_knowledge_i18n()` | 译文层 |
 | 空态策略 | 常量恒非空（`gnuradio_data_populated` 断言三组均非空）；本页无加载 / 错误态 | `crates/core` 常量 + 单元测试 | 不适用 |
 | 写入边界 | 不写 URL / 不落盘 / 不发请求 | 页面无参数、无存储调用 | 只读 |
+
+> 产品落地补充：`crates/app/src/pages/gnuradio/modern/` 已按本契约实现；core 增补的派生元数据与单测、三语词条与审核回归记录见 §9–§11。

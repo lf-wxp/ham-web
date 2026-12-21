@@ -1,8 +1,8 @@
 //! 页头：眉标 + 30px 标题 + 等宽后缀 + 派生计数 + 副标题 + 范围说明 + 刻度 / 注。
 //!
-//! 复用 `ModernPageHead`：标题行经 `badge` 插槽放「码位后缀 + 派生计数」（`display: contents`
-//! 让它们直接参与标题行的 flex 排布），装饰刻度与注进 `actions`，范围说明经
-//! `children` 落进网格；视觉取值由 `42-exam-comparison.css` 收紧到设计板。
+//! 页头骨架走共享 `ModernInstrumentHead`：标题行放「码位后缀 + 派生计数」，刻度与注进右栏，
+//! 范围说明作子节点；视觉取值由 `42-exam-comparison.css` 收紧到设计板，共享网格页头规则在
+//! `09-page-head.css`。
 
 use leptos::prelude::*;
 
@@ -10,40 +10,39 @@ use super::codes_text;
 use super::ribbon::TierRibbon;
 use super::summary_text;
 use crate::i18n::t;
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{
+  InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
+};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn ExamComparisonHead() -> impl IntoView {
-  let badge = ViewFn::from(move || {
+  let side = ViewFn::from(|| {
     view! {
-      <span class="md-ec-title-mod md-mono">{codes_text()}</span>
-      <span class="md-ec-count md-mono">{move || summary_text()}</span>
-    }
-  });
-
-  let actions = ViewFn::from(move || {
-    view! {
-      <div class="md-ec-head-side">
-        <TierRibbon />
-        <span class="md-ec-head-note">
-          {move || t("knowledge.exam-comparison-head-note")}
-        </span>
-      </div>
+      <TierRibbon />
+      <span class="md-ec-head-note">
+        {move || t("knowledge.exam-comparison-head-note")}
+      </span>
     }
   });
 
   view! {
-    <ModernPageHead
+    <ModernInstrumentHead
+      classes=InstrumentHeadClasses {
+        count: "md-ec-count md-mono",
+        side: "md-ec-head-side",
+      }
       kicker=TextValue::i18n("knowledge.exam-comparison-kicker")
       title=Signal::derive(move || t("knowledge.exam-comparison"))
       subtitle=Signal::derive(move || t("knowledge.exam-comparison-subtitle"))
-      badge=badge
-      actions=actions
+      suffix=InstrumentSuffix {
+        class: "md-ec-title-mod md-mono",
+        text: Signal::derive(codes_text),
+      }
+      counts=InstrumentCounts::Summary(Signal::derive(summary_text))
+      side=side
     >
-      <p class="md-ec-scope">
-        {move || t("knowledge.exam-comparison-hint")}
-      </p>
-    </ModernPageHead>
+      <p class="md-ec-scope">{move || t("knowledge.exam-comparison-hint")}</p>
+    </ModernInstrumentHead>
   }
 }

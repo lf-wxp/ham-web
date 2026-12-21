@@ -1,45 +1,41 @@
 //! 页头：眉标 + 30px 标题 + 等宽后缀 + 派生计数 + 副标题 + 范围说明 +
 //! 静态标签 / 300px 载波监看。
 //!
-//! 复用 `ModernPageHead`：标题行经 `badge` 插槽放「等宽后缀 + 派生计数」
-//! （`display: contents` 让它们直接参与标题行的 flex 排布），静态标签与载波监看
-//! 进 `actions`，范围说明经 `children` 落进网格；视觉取值由 `49-modulation-theory.css`
-//! 收紧到设计板，共享网格页头规则在 `09-page-head.css`。
+//! 页头骨架走共享 `ModernInstrumentHead`：标题行放「等宽后缀 + 派生计数」，载波监看进右栏，
+//! 范围说明作子节点；视觉取值由 `49-modulation-theory.css` 收紧到设计板，共享网格页头规则在
+//! `09-page-head.css`。
 
 use leptos::prelude::*;
 
 use super::monitor::CarrierMonitor;
 use super::summary_text;
 use crate::i18n::t;
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{
+  InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
+};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn MdtHead() -> impl IntoView {
-  let badge = ViewFn::from(move || {
-    view! {
-      <span class="md-mdt-title-en md-mono">{move || t("knowledge.mdt-title-en")}</span>
-      <span class="md-mdt-count md-mono">{move || summary_text()}</span>
-    }
-  });
-
-  let actions = ViewFn::from(move || {
-    view! {
-      <div class="md-mdt-head-side">
-        <CarrierMonitor />
-      </div>
-    }
-  });
+  let side = ViewFn::from(|| view! { <CarrierMonitor /> });
 
   view! {
-    <ModernPageHead
+    <ModernInstrumentHead
+      classes=InstrumentHeadClasses {
+        count: "md-mdt-count md-mono",
+        side: "md-mdt-head-side",
+      }
       kicker=TextValue::i18n("knowledge.mdt-kicker")
       title=Signal::derive(move || t("knowledge.modulation-theory"))
       subtitle=Signal::derive(move || t("knowledge.how-information-is-loaded"))
-      badge=badge
-      actions=actions
+      suffix=InstrumentSuffix {
+        class: "md-mdt-title-en md-mono",
+        text: Signal::derive(move || t("knowledge.mdt-title-en")),
+      }
+      counts=InstrumentCounts::Summary(Signal::derive(summary_text))
+      side=side
     >
       <p class="md-mdt-scope">{move || t("knowledge.mdt-scope")}</p>
-    </ModernPageHead>
+    </ModernInstrumentHead>
   }
 }

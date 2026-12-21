@@ -1,42 +1,43 @@
 //! 页头：眉标 + 30px 标题 + 等宽后缀 + 派生读数 + 副标题 + 范围说明 + 静态标签 / 包络 / 注。
 //!
-//! 复用 `ModernPageHead`：标题行经 `badge` 插槽放「等宽后缀 + 派生读数」（`display: contents`
-//! 让它们直接参与标题行的 flex 排布），静态标签、装饰包络与注进 `actions`，范围说明经
-//! `children` 落进网格；视觉取值由 `40-cw.css` 收紧到设计板。
+//! 页头骨架走共享 `ModernInstrumentHead`：标题行放「等宽后缀 + 派生读数」，包络与注进右栏，
+//! 范围说明（含站内链接）作子节点；视觉取值由 `40-cw.css` 收紧到设计板，共享网格页头规则在
+//! `09-page-head.css`。
 
 use leptos::prelude::*;
 
 use super::envelope::CwEnvelope;
 use super::summary_text;
 use crate::i18n::{t, tf_parts};
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{
+  InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
+};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn CwHead() -> impl IntoView {
-  let badge = ViewFn::from(move || {
+  let side = ViewFn::from(|| {
     view! {
-      <span class="md-cw-title-mod md-mono">{move || t("knowledge.cw-title-mod")}</span>
-      <span class="md-cw-count md-mono">{move || summary_text()}</span>
-    }
-  });
-
-  let actions = ViewFn::from(move || {
-    view! {
-      <div class="md-cw-head-side">
-        <CwEnvelope />
-        <span class="md-cw-head-note">{move || t("knowledge.cw-head-note")}</span>
-      </div>
+      <CwEnvelope />
+      <span class="md-cw-head-note">{move || t("knowledge.cw-head-note")}</span>
     }
   });
 
   view! {
-    <ModernPageHead
+    <ModernInstrumentHead
+      classes=InstrumentHeadClasses {
+        count: "md-cw-count md-mono",
+        side: "md-cw-head-side",
+      }
       kicker=TextValue::i18n("knowledge.cw-kicker")
       title=Signal::derive(move || t("knowledge.cw-title"))
       subtitle=Signal::derive(move || t("knowledge.common-abbreviations-operating-etiquette"))
-      badge=badge
-      actions=actions
+      suffix=InstrumentSuffix {
+        class: "md-cw-title-mod md-mono",
+        text: Signal::derive(move || t("knowledge.cw-title-mod")),
+      }
+      counts=InstrumentCounts::Summary(Signal::derive(summary_text))
+      side=side
     >
       <p class="md-cw-scope">
         {move || {
@@ -51,6 +52,6 @@ pub(super) fn CwHead() -> impl IntoView {
           }
         }}
       </p>
-    </ModernPageHead>
+    </ModernInstrumentHead>
   }
 }

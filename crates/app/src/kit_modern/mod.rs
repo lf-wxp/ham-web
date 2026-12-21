@@ -54,6 +54,7 @@ mod heat_strip;
 mod home;
 mod icons;
 mod input;
+mod instrument_head;
 pub mod interaction;
 mod judge_feedback;
 mod judge_next;
@@ -159,6 +160,9 @@ pub use heat_strip::ModernHeatStrip;
 pub use home::ModernHome;
 pub use icons::{MIcon, ModernIcon};
 pub use input::ModernInput;
+pub use instrument_head::{
+  InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
+};
 pub use judge_feedback::{JudgeTone, ModernJudgeFeedback};
 pub use judge_next::ModernJudgeNext;
 pub use judge_scores::ModernJudgeScores;

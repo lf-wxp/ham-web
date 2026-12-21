@@ -1,0 +1,817 @@
+/* ============================================================
+   SDR 硬件与 GNU Radio /gnuradio（现代风 · RECEIVE-CHAIN BENCH 接收链工作台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_gnuradio.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-gnu-*` 段，
+   以及 `docs/design/modern/s9-gnuradio-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   318px 接线板 6 / 5 / 4 三档计数与四个无名方块）→ 01 选型架（3 条类型栏 +
+   6 条端口行）→ 02 流图台（340px 示例画布 + 5 个概念积木）→ 03 上手链
+   （竖向 4 站）。本文件只负责布局、字体与静态状态；页头网格、面板头与口径走
+   `09-page-head.css` / `12-instrument.css` 的共享规则；面板章节编号排除在
+   `interaction.css` 的 read 签名分支。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+   ============================================================ */
+
+@layer components {
+  /* 右栏接线板：桌面固定 318px 纵排；<1024 落到页头下方整宽。 */
+  .md-gnu-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-gnu-head-side {
+      width: 318px;
+    }
+  }
+
+  .md-gnu-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .md-gnu-count > span {
+    white-space: nowrap;
+  }
+
+  .md-gnu-count i {
+    color: var(--md-border-strong);
+    font-style: normal;
+  }
+
+  /* 三块仪器面板都让内容贴住圆角内沿（卡片边角 / 行分隔线 / 竖轨）。 */
+  .md-gnu-rack-panel,
+  .md-gnu-flow-panel,
+  .md-gnu-tips-panel {
+    overflow: hidden;
+  }
+
+  /* 身份色：接收蓝、收发紫、收发一体金；概念与阶段按承担的角色取色，只帮助扫读。 */
+  .md-gnu-lane[data-tone='blue'],
+  .md-gnu-block[data-tone='blue'],
+  .md-gnu-tip[data-tone='blue'],
+  .md-gnu-patch-stage[data-tone='blue'] {
+    --gnu-tone: var(--md-blue);
+  }
+
+  .md-gnu-lane[data-tone='violet'],
+  .md-gnu-block[data-tone='violet'],
+  .md-gnu-tip[data-tone='violet'],
+  .md-gnu-patch-stage[data-tone='violet'] {
+    --gnu-tone: var(--md-violet);
+  }
+
+  .md-gnu-lane[data-tone='gold'],
+  .md-gnu-block[data-tone='gold'],
+  .md-gnu-tip[data-tone='gold'],
+  .md-gnu-patch-stage[data-tone='gold'] {
+    --gnu-tone: var(--md-gold-ink);
+  }
+
+  .md-gnu-lane[data-tone='green'],
+  .md-gnu-block[data-tone='green'],
+  .md-gnu-tip[data-tone='green'],
+  .md-gnu-patch-stage[data-tone='green'] {
+    --gnu-tone: var(--md-green);
+  }
+
+  .md-gnu-block[data-tone='accent'],
+  .md-gnu-tip[data-tone='accent'],
+  .md-gnu-patch-stage[data-tone='accent'] {
+    --gnu-tone: var(--md-accent-ink);
+  }
+
+  /* ---------- 页头接线板：三档计数（选型 → 积木 → 跑通）+ 四个无名方块 ---------- */
+  .md-gnu-patch {
+    width: 100%;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gnu-patch-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  /* 两处纯西文微标签固定 10px（设计板 10 / 9.5px）：不随中文 `--md-text-3xs` 抬到 12px，
+     中文标题叶子仍由父级 token 保持 ≥ 12px。 */
+  .md-gnu-patch-head .md-mono,
+  .md-gnu-canvas-head .md-mono {
+    font-size: 10px;
+  }
+
+  .md-gnu-patch-stages {
+    display: flex;
+    align-items: stretch;
+    margin-top: 8px;
+  }
+
+  .md-gnu-patch-stage {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .md-gnu-patch-wire {
+    flex: none;
+    align-self: center;
+    width: 12px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-gnu-patch-key {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-gnu-patch-num {
+    color: var(--gnu-tone);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .md-gnu-patch-unit {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-gnu-patch-flow {
+    display: flex;
+    align-items: center;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gnu-patch-block {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 16px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface);
+  }
+
+  .md-gnu-patch-block i {
+    display: block;
+    width: 3px;
+    height: 3px;
+    margin: 6px 0 0 5px;
+    border-radius: 50%;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-gnu-patch-block[data-kind='source'] i {
+    background-color: var(--md-blue);
+  }
+
+  .md-gnu-patch-block[data-kind='sink'] i {
+    margin-right: 5px;
+    margin-left: auto;
+    background-color: var(--md-green);
+  }
+
+  .md-gnu-patch-line {
+    flex: none;
+    width: 10px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-gnu-patch-note {
+    display: block;
+    margin-top: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    text-align: right;
+  }
+
+  /* 「收发一体」是一个类型词，面板 meta 换行时不要拆开它。 */
+  .md-gnu-rack-panel .md-panel-head-meta {
+    word-break: keep-all;
+  }
+
+  /* ---------- 01 选型架：类型轨是一条真实的栏，机型行像插在轨上的端口 ---------- */
+  .md-gnu-rack {
+    padding: 0 16px 4px;
+  }
+
+  .md-gnu-lane {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gnu-lane:first-child {
+    border-top: 0;
+  }
+
+  .md-gnu-lane-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 12px 12px 0;
+    border-right: 1px solid color-mix(in srgb, var(--gnu-tone) 42%, var(--md-border));
+    background-color: color-mix(in srgb, var(--gnu-tone) 5%, transparent);
+  }
+
+  .md-gnu-lane-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-gnu-lane-name {
+    margin: 1px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-gnu-lane-meta {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-gnu-rig {
+    display: grid;
+    /* 西语 USRP 标签约 155px；各行共用列宽下限，避免覆盖栏随标签长度错位。 */
+    grid-template-columns: 26px minmax(168px, .9fr) minmax(0, 1.1fr) minmax(0, 2.2fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0 10px 14px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gnu-lane-rows .md-gnu-rig:first-child {
+    border-top: 0;
+  }
+
+  .md-gnu-rig-port {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--gnu-tone);
+  }
+
+  .md-gnu-rig-port::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    width: 6px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-gnu-rig-port-svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .md-gnu-port-ring {
+    stroke: color-mix(in srgb, var(--gnu-tone) 60%, var(--md-border-strong));
+  }
+
+  .md-gnu-port-dot {
+    fill: var(--gnu-tone);
+  }
+
+  .md-gnu-port-pin {
+    stroke: var(--md-border-strong);
+  }
+
+  .md-gnu-rig-id {
+    min-width: 0;
+  }
+
+  .md-gnu-rig-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-gnu-rig-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 3px;
+  }
+
+  .md-gnu-rig-tag {
+    padding: 0 4px;
+    border: 1px solid color-mix(in srgb, var(--gnu-tone) 34%, var(--md-border));
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gnu-rig-cover {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-left: 9px;
+    border-left: 2px solid color-mix(in srgb, var(--gnu-tone) 45%, var(--md-border));
+  }
+
+  .md-gnu-rig-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-gnu-rig-cover-value {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gnu-rig-cover-value--empty {
+    color: var(--md-fg-muted);
+  }
+
+  .md-gnu-rig-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 流图台：左边是一张只表达形态的示例画布，右边是 5 块积木 ---------- */
+  .md-gnu-flow {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 16px;
+    padding: 2px 16px 14px;
+  }
+
+  .md-gnu-canvas {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-gnu-canvas-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-gnu-canvas-body {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 0 12px;
+    padding: 10px 8px;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--md-border-strong) 55%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 10px 10px;
+  }
+
+  .md-gnu-node {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 7px 2px 6px;
+    border: 1px solid color-mix(in srgb, var(--md-blue) 45%, var(--md-border-strong));
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface);
+  }
+
+  .md-gnu-node::before,
+  .md-gnu-node::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border: 1px solid var(--md-border-strong);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gnu-node::before {
+    left: -3px;
+  }
+
+  .md-gnu-node::after {
+    right: -3px;
+  }
+
+  .md-gnu-node[data-kind='source']::before,
+  .md-gnu-node[data-kind='sink']::after {
+    display: none;
+  }
+
+  .md-gnu-node[data-kind='sink'] {
+    flex-grow: 1.3;
+  }
+
+  /* 中文下「音频输出」锁单行（设计板规则；320px 实测 48px ≤ 节点内宽 54px）。
+     英 / 西语译文更长（es「Salida de audio」约 71px），窄屏允许按词换行，不加 nowrap。 */
+  html[lang^="zh"] .md-gnu-node[data-kind='sink'] .md-gnu-node-name {
+    white-space: nowrap;
+  }
+
+  .md-gnu-node-out {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 11px;
+    height: 1px;
+    margin-left: 2px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-gnu-node-out::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -1px;
+    width: 4px;
+    height: 4px;
+    border: 1px solid var(--md-border-strong);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gnu-node-name {
+    font-size: var(--md-text-3xs);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gnu-node-en {
+    color: var(--md-fg-muted);
+    font-size: 8px;
+    font-style: normal;
+    letter-spacing: .04em;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .md-gnu-canvas-foot {
+    margin: 0;
+    padding-top: 7px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-gnu-blocks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: start;
+  }
+
+  .md-gnu-block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 9px 11px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gnu-block:last-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+  }
+
+  .md-gnu-block:last-child .md-gnu-block-head {
+    grid-column: 1 / -1;
+  }
+
+  .md-gnu-block:last-child .md-gnu-block-name {
+    margin-bottom: 0;
+  }
+
+  .md-gnu-block-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .md-gnu-block-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-gnu-block-role {
+    padding: 0 4px;
+    border: 1px solid color-mix(in srgb, var(--gnu-tone) 40%, var(--md-border));
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--gnu-tone);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+  }
+
+  .md-gnu-block-en {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-gnu-block-name {
+    margin: 5px 0 2px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-gnu-block-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 03 上手链：一条竖向轨道串起 4 步，阶段名只是动作摘要 ---------- */
+  .md-gnu-tips {
+    position: relative;
+    margin: 0;
+    padding: 2px 16px 12px;
+    list-style: none;
+  }
+
+  .md-gnu-tips::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    bottom: 26px;
+    left: 29px;
+    width: 1px;
+    background-color: var(--md-border);
+  }
+
+  .md-gnu-tip {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px 132px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gnu-tip:first-child {
+    border-top: 0;
+  }
+
+  .md-gnu-tip-no {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid color-mix(in srgb, var(--gnu-tone) 45%, var(--md-border-strong));
+    border-radius: 50%;
+    background-color: var(--md-surface);
+    color: var(--gnu-tone);
+    font-size: 10px;
+  }
+
+  .md-gnu-tip-id {
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .md-gnu-tip-stage {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-gnu-tip-en {
+    display: block;
+    margin-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-gnu-tip-text {
+    margin: 0;
+    padding-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：接线板落到页头下方整宽；类型轨变栏头横条；流图台左右分栏 ---------- */
+  @media (width < 1024px) {
+    .md-gnu-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-gnu-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-gnu-lane {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gnu-lane-head {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+      padding: 9px 0 8px;
+      border-right: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--gnu-tone) 34%, var(--md-border));
+      background-color: transparent;
+    }
+
+    .md-gnu-lane-meta {
+      margin-left: auto;
+    }
+
+    .md-gnu-flow {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .md-gnu-blocks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gnu-block:last-child {
+      display: flex;
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- 窄屏：机型行变卡片，流图台纵排，上手链阶段名落到原文上方 ---------- */
+  @media (width < 720px) {
+    .md-gnu-rack {
+      padding: 0 13px 2px;
+    }
+
+    .md-gnu-rig {
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 4px 10px;
+      align-items: start;
+      padding: 11px 0 12px 8px;
+    }
+
+    .md-gnu-rig-port {
+      grid-row: 1 / span 3;
+      margin-top: 2px;
+    }
+
+    .md-gnu-rig-port::after {
+      display: none;
+    }
+
+    .md-gnu-rig-id,
+    .md-gnu-rig-cover,
+    .md-gnu-rig-text {
+      grid-column: 2;
+    }
+
+    .md-gnu-rig-cover {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 7px;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-gnu-flow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 2px 13px 12px;
+    }
+
+    .md-gnu-tips {
+      padding: 2px 13px 10px;
+    }
+
+    .md-gnu-tips::before {
+      left: 26px;
+    }
+
+    .md-gnu-tip {
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 4px 10px;
+    }
+
+    .md-gnu-tip-no {
+      grid-row: 1 / span 2;
+    }
+
+    .md-gnu-tip-id,
+    .md-gnu-tip-text {
+      grid-column: 2;
+    }
+
+    .md-gnu-tip-en {
+      display: inline;
+      margin-left: 6px;
+    }
+  }
+
+  /* ---------- 手机：标题与画布进一步收紧，概念卡英文缩写让位 ---------- */
+  @media (width < 480px) {
+    .md-gnu-title-en {
+      font-size: 10px;
+    }
+
+    .md-gnu-rig {
+      padding-left: 4px;
+    }
+
+    .md-gnu-canvas {
+      padding: 8px;
+    }
+
+    .md-gnu-canvas-body {
+      gap: 6px;
+      padding: 8px 6px;
+    }
+
+    .md-gnu-node {
+      padding: 6px 2px;
+    }
+
+    .md-gnu-node-en {
+      font-size: 7px;
+    }
+
+    .md-gnu-node-out {
+      width: 7px;
+      margin-left: 2px;
+    }
+
+    .md-gnu-node-out::after,
+    .md-gnu-block-en {
+      display: none;
+    }
+  }
+}

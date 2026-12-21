@@ -1,51 +1,49 @@
 //! 页头：眉标 + 30px 标题 + 等宽后缀 + 派生计数 + 副标题 + 范围说明 +
 //! 静态标签 / 30MHz 覆盖尺 / 读屏替代。
 //!
-//! 复用 `ModernPageHead`：标题行经 `badge` 插槽放「等宽后缀 + 派生计数」（`display: contents`
-//! 让它们直接参与标题行的 flex 排布），静态标签与覆盖尺进 `actions`，范围说明经 `children`
-//! 落进网格；视觉取值由 `43-license-classes.css` 收紧到设计板。
+//! 页头骨架走共享 `ModernInstrumentHead`：标题行放「等宽后缀 + 派生计数」，覆盖尺与读屏替代进右栏，
+//! 范围说明（含站内链接）作子节点；视觉取值由 `43-license-classes.css` 收紧到设计板，共享网格页头规则在
+//! `09-page-head.css`。
 
 use leptos::prelude::*;
 
 use super::coverage::CoverageRuler;
 use super::{summary_text, threshold_text};
 use crate::i18n::{t, tf, tf_parts};
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{
+  InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
+};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn LicenseHead() -> impl IntoView {
-  let badge = ViewFn::from(move || {
+  let side = ViewFn::from(|| {
     view! {
-      <span class="md-lc-title-mod md-mono">{move || t("knowledge.lc-title-mod")}</span>
-      <span class="md-lc-count md-mono">{move || summary_text()}</span>
-    }
-  });
-
-  let actions = ViewFn::from(move || {
-    view! {
-      <div class="md-lc-head-side">
-        <CoverageRuler />
-        <p class="sr-only">
-          {move || {
-            let threshold = threshold_text();
-            tf(
-              "knowledge.lc-cover-sr",
-              &[&threshold, &threshold, &threshold],
-            )
-          }}
-        </p>
-      </div>
+      <CoverageRuler />
+      <p class="sr-only">
+        {move || {
+          let threshold = threshold_text();
+          tf("knowledge.lc-cover-sr", &[&threshold, &threshold, &threshold])
+        }}
+      </p>
     }
   });
 
   view! {
-    <ModernPageHead
+    <ModernInstrumentHead
+      classes=InstrumentHeadClasses {
+        count: "md-lc-count md-mono",
+        side: "md-lc-head-side",
+      }
       kicker=TextValue::i18n("knowledge.lc-kicker")
       title=Signal::derive(move || t("shell.a-b-c-license"))
       subtitle=Signal::derive(move || t("radio.frequency-range-power-limit"))
-      badge=badge
-      actions=actions
+      suffix=InstrumentSuffix {
+        class: "md-lc-title-mod md-mono",
+        text: Signal::derive(move || t("knowledge.lc-title-mod")),
+      }
+      counts=InstrumentCounts::Summary(Signal::derive(summary_text))
+      side=side
     >
       <p class="md-lc-scope">
         {move || {
@@ -60,6 +58,6 @@ pub(super) fn LicenseHead() -> impl IntoView {
           }
         }}
       </p>
-    </ModernPageHead>
+    </ModernInstrumentHead>
   }
 }
