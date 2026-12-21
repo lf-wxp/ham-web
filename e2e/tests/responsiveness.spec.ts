@@ -507,6 +507,49 @@ test.describe("响应：重活不挡首帧", () => {
     expect(new Set(deferred).size, `流图台与上手链不应合并挂载：${batches}`).toBe(2);
   });
 
+  test("现代风 APRS：页头与报告链首帧可读，频率台与用法台分别挂载", async ({ page }) => {
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const batches = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-apr-page .md-page-head",
+        ".md-apr-chain-panel .md-apr-node[data-role='gate']",
+        ".md-apr-freq-panel",
+        ".md-apr-uses-panel",
+      ];
+      return new Promise<number[]>((resolve) => {
+        const seen = markers.map(() => 0);
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(seen);
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/aprs";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、报告链、频率台与用法台都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "报告链与页头同步出现").toEqual([batches[0]]);
+    const deferred = batches.slice(2);
+    expect(Math.min(...deferred), "频率台与用法台不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `频率台与用法台不应合并挂载：${batches}`).toBe(2);
+  });
+
   test("现代风换页：首屏内容不会先显示再变暗", async ({ page }) => {
     await seedModern(page);
     await page.goto("/");

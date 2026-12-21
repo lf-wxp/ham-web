@@ -163,7 +163,9 @@ S9.aprUseGlyph = (kind) => {
       <rect class="s9-apr-glyph-line" x="8" y="10" width="62" height="32" rx="4"></rect>
       <path class="s9-apr-glyph-line" d="M20 21h38M20 29h28"></path>
       <path class="s9-apr-glyph-line" d="M60 42l4 8 10-8"></path>
-      <path class="s9-apr-glyph-dot" d="M82 14h6M82 22h6M82 30h6"></path>
+      <circle class="s9-apr-glyph-dot" cx="85" cy="14" r="2"></circle>
+      <circle class="s9-apr-glyph-dot" cx="85" cy="22" r="2"></circle>
+      <circle class="s9-apr-glyph-dot" cx="85" cy="30" r="2"></circle>
     </svg>`;
   }
   return `<svg class="s9-apr-use-glyph" viewBox="0 0 96 56" fill="none" aria-hidden="true">

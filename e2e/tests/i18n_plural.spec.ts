@@ -18,14 +18,14 @@ const LANGS = [
 
 /** 数量为一却跟着复数名词 —— 迁移前的 `1 days` / `1 preguntas` 正是这类语法错误。 */
 const PLURAL_AFTER_ONE: Record<string, string> = {
-  en: "days|questions|cards|items|matches|mistakes|records|QSOs|grids|labels|pages|hours|times|attempts|points|lines|entries|zones|squares|entities|passes|months|stages|reports|countdowns|callsigns|classes|band groups|notes|articles|citations|laws|volumes",
-  es: "días|preguntas|tarjetas|elementos|coincidencias|errores|registros|cuadrículas|etiquetas|páginas|horas|veces|intentos|puntos|líneas|entradas|zonas|contactados|entidades|pasos|meses|etapas|informes|cuentas|indicativos|clases|grupos de bandas|notas|artículos|citas|leyes|volúmenes",
+  en: "days|questions|cards|items|matches|mistakes|records|QSOs|grids|labels|pages|hours|times|attempts|points|lines|entries|zones|squares|entities|passes|months|stages|reports|countdowns|callsigns|classes|band groups|notes|articles|citations|laws|volumes|regions",
+  es: "días|preguntas|tarjetas|elementos|coincidencias|errores|registros|cuadrículas|etiquetas|páginas|horas|veces|intentos|puntos|líneas|entradas|zonas|contactados|entidades|pasos|meses|etapas|informes|cuentas|indicativos|clases|grupos de bandas|notas|artículos|citas|leyes|volúmenes|regiones",
 };
 
 /** 对照：同一批名词的单数形式。至少命中一次，才说明种子真的造出了 count = 1 的文案。 */
 const SINGULAR_AFTER_ONE: Record<string, string> = {
-  en: "day|question|card|item|match|mistake|record|QSO|grid|label|page|hour|time|attempt|point|line|entry|zone|square|entity|pass|month|stage|report|countdown|callsign|class|band group|note|article|citation|law|volume",
-  es: "día|pregunta|tarjeta|elemento|coincidencia|error|registro|cuadrícula|etiqueta|página|hora|vez|intento|punto|línea|entrada|zona|contactado|entidad|paso|mes|etapa|informe|cuenta|indicativo|clase|grupo de bandas|nota|artículo|cita|ley|volumen",
+  en: "day|question|card|item|match|mistake|record|QSO|grid|label|page|hour|time|attempt|point|line|entry|zone|square|entity|pass|month|stage|report|countdown|callsign|class|band group|note|article|citation|law|volume|region",
+  es: "día|pregunta|tarjeta|elemento|coincidencia|error|registro|cuadrícula|etiqueta|página|hora|vez|intento|punto|línea|entrada|zona|contactado|entidad|paso|mes|etapa|informe|cuenta|indicativo|clase|grupo de bandas|nota|artículo|cita|ley|volumen|región",
 };
 
 /**
@@ -72,14 +72,15 @@ const ROUTES = [
   "/dashboard",
   "/license-classes",
   "/radio-law",
+  "/aprs",
 ];
 
 /** count = 1 的种子：日志 1 条通联、错题本 1 条已到期错题。 */
 const SEED = (lang: string) => {
   const now = Date.now();
   localStorage.setItem("locale", lang);
-  // 操作证的类别与波段组、法规的逐章引用数都只在现代风展示。
-  if (location.pathname === "/license-classes" || location.pathname === "/radio-law") {
+  // 操作证类别与波段组、法规逐章引用数、APRS 每个频点的区域数都只在现代风展示。
+  if (["/license-classes", "/radio-law", "/aprs"].includes(location.pathname)) {
     localStorage.setItem("ui:uiStyle", "modern");
   }
   // 关掉首次启动的历史回填，保证计数只来自下面的种子
@@ -194,6 +195,12 @@ async function assertSingularForOne(page: Page, lang: { code: string; name: stri
       await expect(page.locator("#条例-85")).toBeAttached();
       const refs = page.locator('.md-rl-vol[data-vol="条例"] .md-rl-ch-head .md-rl-ch-q').first();
       await expect(refs).toHaveText(lang.code === "en" ? "1 article · 1 citation" : "1 artículo · 1 cita");
+    }
+    if (route === "/aprs") {
+      // 频率台延迟挂载，等单区域和中日共用频点均已译出再扫描。
+      const one = lang.code === "en" ? "1 region" : "1 región";
+      const two = lang.code === "en" ? "2 regions · shared" : "2 regiones · compartida";
+      await expect(page.locator(".md-apr-freq-count")).toHaveText([one, two, one, one]);
     }
 
     for (const text of await page.evaluate(SWEEP)) {

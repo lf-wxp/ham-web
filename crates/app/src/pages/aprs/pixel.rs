@@ -1,4 +1,7 @@
-//! APRS 自动位置报告系统速查。
+//! APRS（像素风）：保留旧版「页头 + 核心概念 / 常用频率 / 主要应用三张双列卡」。
+//!
+//! 现代风按设计板 `pg_aprs` 落成 S9「台站报告链」（`modern/`），两套视图共用
+//! `ham_web_core::aprs::{APRS_CONCEPTS, APRS_FREQS, APRS_USES}` 的静态常量。
 
 use ham_web_core::aprs::{APRS_CONCEPTS, APRS_FREQS, APRS_USES};
 use leptos::prelude::*;
@@ -6,13 +9,9 @@ use leptos::prelude::*;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn AprsPage() -> impl IntoView {
-  set_title("APRS");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelAprsPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

@@ -1,9 +1,10 @@
 # S9 · APRS 自动位置报告系统页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/aprs` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/aprs` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_aprs`（`docs/design/modern/s9/src/pages/pg_aprs.js` + `s9/style/page-specific.css` 的 `.s9-apr-*` 段），
-> **产品页未改**（`crates/app/src/pages/aprs.rs` 仍是「页头 + 三张双列列表卡」）。
-> **功能基线**：`crates/app/src/pages/aprs.rs` 的**现行全部功能**——页头标题「APRS 自动位置报告系统」/ 副标题
+> **并已按本方案落成现代风产品页**（`crates/app/src/pages/aprs/modern/`，2026-12-21，见 §10）；像素风保留旧版式
+> （「页头 + 三张双列列表卡」，`crates/app/src/pages/aprs/pixel.rs`）。重构审核进度与验收见 §11。
+> **功能基线**：`crates/app/src/pages/aprs.rs` 的**现行全部功能**（现已拆为 `crates/app/src/pages/aprs/{mod.rs,pixel.rs}`）——页头标题「APRS 自动位置报告系统」/ 副标题
 > 「定位追踪 · 气象站 · 短消息」、5 条核心概念（APRS / 定位 / IGate / 数字中继 / 信标）、5 条常用频率
 > （144.390 / 144.640 / 144.800 / 144.640 / 145.175，其中 144.640 出现两次）、4 条主要应用
 > （位置追踪 / 气象站 / 短消息 / 应急定位），以及路由外壳追加的「自测 3 题」「相关主题」。
@@ -573,7 +574,7 @@
 | 数据契约 | `docs/design/modern/s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/aprs']`：来源 / 可得状态 / 空态 / 条目 / note |
 | 装配 | `s9-console-design.html` 已装配 `pg_aprs.js`；原位提升不新增脚本 |
 | 同步 | `s9-console-page-coverage.md` §6 行改为页面级板 + `OVR-/aprs`；spec / structure / data-readiness / kit-mapping 的页面级 / 骨架计数同步为 71 + 115 |
-| 产品映射 | 产品页未改；落地时按 `.s9-apr-*` 的结构与 token 重写 `crates/app/src/pages/aprs.rs` 的现代风分支，`md-*` 类名另起，不复用 `s9-*`；像素风另议 |
+| 产品映射 | 现代风产品页已按本方案落成（`crates/app/src/pages/aprs/modern/`，`md-*` 类名另起，不复用 `s9-*`），像素风保留旧版（`crates/app/src/pages/aprs/pixel.rs`）；落地记录见 §10，审核与修复见 §11–§12 |
 
 ### 7.4 能力边界（明确不做）
 
@@ -646,3 +647,56 @@ grep -l "S9.routePage({" docs/design/modern/s9/src/pages/pg_*.js | wc -l   # 115
 **旧页让读者在三张同构的双列卡里分别找概念、频率与用途；新设计让读者沿着一条「定位 → 信标 → 数字中继 →
 IGate」的台站链读完 APRS，再在同一把 144.3–145.2 MHz 的频率尺上找到区域，最后看四种用法——
 144.640 MHz 的中日共用被画出来，原文仍是唯一事实，页尾的自测与相关主题退回到外壳位置。**
+
+
+---
+
+## 10. 产品落地记录（2026-12-21）
+
+现代风 `/aprs` 已按本方案落成 S9 台站报告链（STATION CHAIN），像素风保留旧版「页头 + 核心概念 / 常用频率 / 主要应用三张双列卡」。
+
+- **文件与划分**：`crates/app/src/pages/aprs/mod.rs` 按皮肤派发，设标题 `APRS` 并统一挂 `data::use_knowledge_i18n()`；`pixel.rs` 保留旧版页面。现代风 `modern/page.rs` 首帧同步显示页头与报告链，频率台和用法台分别包一层 `Deferred`。`modern/head.rs` 负责页头和范围说明，`modern/mod.rs` 提供共享计数、读屏名与单测，各面板、卡片和图形一文件一组件。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `ModernCountSpans` 三组计数 / 副标题 / 范围说明 / 右栏）、`ModernPanel`（三块面板，`H2` 标题 + 右侧口径，`flush` 贴边）、`ModernPanelFoot`（报告链 / 用法台脚注）、`Deferred`、`TextValue`、`kit_modern::{flag_attr, left_style}`、`i18n::{t, tf, tp}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/58-aprs.css`（本页 `md-apr-*` 共 67 个类，追加到 `kit.css` 并同步 `modern-classes.md` 3304 类 / 223 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-apr-page` / `.md-apr-title-en` / `.md-apr-count` / `.md-apr-scope` / `.md-apr-panel-foot`。设计板 `max-width: 1100px` / `720px` / `480px` 归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`（1024 与 720 采用宽档：1024 起页头左文右台站链 318px、报告链 4 节点 + 3 箭头、频率卡 2×2、用法 4 列；<1024 页头纵排、台站链 5 列横排、报告链 2×2 并隐藏箭头、频率卡仍 2 列、用法 2×2；<720 台站链随操作区收起、报告链 / 频率卡 / 用法卡单列、用法图标高 52px；<480 标题 24px、后缀 10px、频点值 20px、频点与区域标签按奇偶分两行）。交互：本页无控件、无链接、无自写悬停动作，沿用 `read` 签名与统一焦点环。
+- **数据口径**：两套皮肤共用 `ham_web_core::aprs`。`APR_LEAD` 和 `APR_CHAIN` 从概念表取导语与四个节点，`APR_STATION_CHAIN` 提供台站链，`APR_USE_META` 提供用途图标与色调。`APR_FREQ_GROUPS` 将 144.640 MHz 的两条原文合为一张卡、两个区域；频率尺和卡片共用频率来源，刻度与标记都按 `dial_pos` 定位。页头和面板共用由数组长度及 `region_count` 派生的计数。core 新增 **7 条**单测，加上原有的数据非空测试共 **8 条**，覆盖概念与角色、频点分组、频率尺位置与刻度、用途形态和台站链。
+- **i18n**：新增 21 条 `knowledge.apr-*` 词条（zh / en / es 三份齐全；`apr-region-count` 走 `tp` 复数）；复用 `knowledge.mdm-concept-count`、`knowledge.rt-freq-count`、`knowledge.dm-usage-count`、`common.ratio`（计数拼接）、`knowledge.qcode-alias-sep`（区域分隔）及原页标题与副标题。`knowledge-i18n` 的 en / es `aprs.json` 各补 **17 条**译文，合计 **34 条**（角色 / 交接读数 / 区域名 / 台站链「全球跟踪」）。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉「页尾『自测 3 题』与『相关主题』由路由外壳追加」；台站链脚注把「链路按原文拼接」改写为读者提示「只示意流向：不是每个分组都必经全部节点。」；报告链脚注只留「箭头只表示信息流向，不代表每个分组都必须经过数字中继与 IGate。」；频率尺脚注保留中日共用与 9600 bps 说明及「频率尺只示意位置，不表示功率、带宽或使用条件。」；用法台脚注只留「四个图标只表示形态（轨迹 / 气象 / 文本 / 应急），不是 APRS 报文格式、符号码或设备界面。」；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。面板 meta 只留可读计数。
+  - **无障碍**：台站链整块 `role="list"` 五个 `listitem`、圆点 `aria-hidden`；频率尺绘制区 `.md-apr-rail-plot` 为 `role="img"` 带完整读屏名（4 个频点 + 5 个区域 + 9600 bps，内部尺 / 刻度 / 点 `aria-hidden`），标题 / 范围注 / 脚注留在图外，读屏可读到「不表示功率、带宽或使用条件」；导语与各卡为 `article` + `aria-labelledby` 指向自身 `h3`，序号 / 连接器 / 形态图标 `aria-hidden`；面板标题 `H2`，`read` 签名不给仪器标题编号；三语 320–1440px 无横向溢出，中文叶子字号 ≥ 12px。
+  - **三语 / 响应式**：各层字号按原型对齐（标题 30 / 26 / 24px，范围说明 12.5px 桌面 / 12px 窄屏，链路正文 12.5px、`<720` 节点正文 12px，页头计数全档 12px；纯英文 / 数字微标签 9.5–10.5px 按原型固定）；含中文的 11–11.5px 小字（角色词、交接读数、区域标签、区域数、台站链脚注、频率尺脚注）在英文 / 西语取原型值，中文界面由 `html[lang^="zh"]` 抬到 12px（`docs/ui/modern.md` §2.6）；窄屏频率尺由 `nth-of-type(even)` 把 144.640 / 145.175 与对应区域标签下移 16px，避开 144.640 与 144.800 的 0.16 MHz 间距。
+- **验证**：发布版体积与预算见[性能记录](../../engineering/performance.md) §5.1–§5.2，延迟挂载占位见同文档 §2；审核后回归见下节。
+
+## 11. 重构审核与修复追踪（2026-12-21）
+
+`refactory-review` 未发现 P1。两项 P2、四项 P3 已全部修复并验收（6/6）。
+
+- [x] **P2 · 同频分组**：原测试只核对来源覆盖；`frequency_groups_cover_every_source_once_in_ascending_order` 逐区域校验原频率与分组读数一致，像素风分别核对中日两行。
+- [x] **P2 · 计数文案**：三语范围说明删除重复的四个数量，只说明内容边界。`i18n_plural.spec.ts` 登记 `/aprs` 和英西语区域词形，等延迟挂载的四张频点卡译出后核对单复数。
+- [x] **P3 · 计数复用**：删除忽略区域数的 `CountKind` 分支，`AprHead` 直接复用 `chain_meta_text`、`freq_meta_text` 和 `uses_meta_text`。
+- [x] **P3 · 正文字号**：链路、频点和用法卡从 12px 恢复为设计稿的 12.5px，三语各 16 档宽度逐段验证；复测后无需改变占位高度。
+- [x] **P3 · 体积预算**：撤回预留的 20,000 B；首次修复后超限，经页面内复用与精简后通过原上限。实测与调整见[性能记录](../../engineering/performance.md) §5.2。
+- [x] **P3 · 统计口径**：按相对 `HEAD` 的补丁核对新增测试与英西语词典，区分新增量与总量，统计统一记录在 §10。
+
+**负向验证**：隔离编译时只把日本一行改为 144.650 MHz，分组单测准确报出与 144.640 MHz 不符；原始数据通过。独立确认旧发布包仍展示四个计数且三类正文为 12px 后，新版中文用例在 `.md-apr-scope` 断言处失败。
+
+**修复后验收**：`cargo make ci` 通过（含语言包、全量单测、发布构建及 68 项资源预算），同步基线后 `cargo make size-check` 再次通过。发布版 Chromium 共 **27/27** 通过：
+
+- `aprs_modern.spec.ts` 12 项：三语内容与版式、读屏名、SVG 图元、页尾、排版检测器、深浅色无障碍和像素风同频两行。
+- `responsiveness.spec.ts` 的现代风 APRS 首帧 1 项；`i18n_plural.spec.ts` 英西语各 1 项。
+- `MOBILE_ONLY=/aprs I18N_ONLY=/aprs` 下，`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风和像素风各 6 项。
+
+## 12. 第二轮重构审核与修复追踪（2026-12-21）
+
+本轮全面审核相对 `HEAD` 的 36 个 APRS 未提交文件（APRS 双皮肤拆分 + 现代风落地），对照 `pg_aprs.js`、`page-specific.css` `.s9-apr-*` 与 `docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`；修复后连同同步的设计板 `pg_aprs.js` 与 `kit_modern/instrument_head.rs` 注释共 38 个文件。未发现 P1；1 项 P2、5 项 P3 已全部修复并验收（6/6），误暂存的本地文件已移出提交范围。
+
+- [x] **P2 · 误暂存无关文件**：`.codebuddy/manual-agents/.codebuddy-plugin/marketplace.json`（本地 agent 配置）取消暂存，不随本次提交入库；工作区本地文件保留，不计入变更文件。
+- [x] **P3-1 · 字号层级对齐原型**：`58-aprs.css` 将 `.md-apr-node-role` 11.5px、`.md-apr-node-handoff` 11px、`.md-apr-marker-region` 11.5px（`<480` 11px）、`.md-apr-rail-foot` 11.5px（`<720` 11px）、`.md-apr-freq-count` 11.5px、`.md-apr-station-note` 11.5px、`.md-apr-freq-unit` / `.md-apr-freq-region i` 10.5px、`.md-apr-node-en` 9.5px 对齐设计板；中文界面用 `html[lang^="zh"]` 把上述含中文的 11–11.5px 小字抬到 12px（`docs/ui/modern.md` §2.6）；`.md-apr-scope` 桌面 12.5px / `<720` 12px，页头计数全档 12px；`<720` 节点正文 12px，频点 / 用法正文保持 12.5px。`aprs_modern.spec.ts` 的 `measureAprLayout` 新增 `scopeSize`、`countSize`、`roleSize`、`handoffSize`、`stationNoteSize`、`markerRegionSize`、`railFootSize`、`freqCountSize`、`freqUnitSize`、`regionTagSize`、`nodeEnSize`、`bodySizes` 断言，三语 × 16 档宽度逐档验证。
+- [x] **P3-2 · 频率尺脚注读屏可读**：`role="img"` 与 `aria-label` 从整块 `.md-apr-rail` 下移到图形绘制区 `.md-apr-rail-plot`，`.md-apr-rail-head` / `.md-apr-rail-foot` 移除 `aria-hidden`，读屏可读到「不表示功率、带宽或使用条件」；`aprs_modern.spec.ts` 改为断言 `.md-apr-rail-plot` 的 `role` / `aria-label`，并守卫标题与脚注未加 `aria-hidden`。
+- [x] **P3-3 · 文档 / 注释同步**：修正 §7.3「产品映射」旧状态与页顶旧函数基线路径；`kit_modern/instrument_head.rs` 仪器页计数 19 → 20 并补列 APRS；`docs/ui/modern.md` 的 `.md-apr-*` 行同步频率尺读屏结构（绘制区 `role="img"`，标题 / 范围注 / 脚注留在图外可读）与字号口径；`docs/README.md` 索引更新为 §10–§12。
+- [x] **P3-4 · 消息卡三粒点可见**：`use_glyph.rs` 与设计板 `pg_aprs.js` 同步把「只有 fill 的零面积水平 path」改为三个 `circle`（`cx=85`、`cy=14 / 22 / 30`、`r=2`）；`aprs_modern.spec.ts` 的消息图形图元断言更新为 `["rect","path","path","circle","circle","circle"]`。
+- [x] **P3-5 · 体积基线同步**：较 §11 基线，主包 wasm raw 12,021,430 → **12,021,759 B**（+329 B），br 3,019,064 → **3,019,834 B**（+770 B，余 166 B ≈ 0.005%）；样式表 br 113,277 → **113,343 B**（+66 B，余 657 B ≈ 0.58%）；JS 胶水 16,713 B 不变；`sw.js` 5,243 → **5,245 B**（+2 B）；`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json` 与[性能记录](../../engineering/performance.md) §5.1 / §5.2，未上调任何预算上限。
+
+**验证记录**：`cargo make check` 通过（含 fmt / clippy / 全量单测 / i18n / check-structure / check-readme / pixel-check）；`cargo make build-web` 后 `cargo make size-check` 通过（68 项资源均在预算内）。发布版 Chromium 回归 **27/27** 通过：
+
+- `aprs_modern.spec.ts` 12 项（新增字号逐档断言、频率尺读屏结构与消息图元断言、三语 16 档宽度、检测器变异自测、5 组 axe 扫描与像素风冒烟）。
+- `responsiveness.spec.ts` 现代风 APRS 首帧 1 项；`i18n_plural.spec.ts` 英西语 2 项；`MOBILE_ONLY=/aprs I18N_ONLY=/aprs` 下 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 现代风与像素风共 12 项。
