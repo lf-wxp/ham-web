@@ -142,9 +142,9 @@ pub(super) fn concept_count_text(count: usize) -> String {
   tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
 }
 
-/// 频点计数。
+/// 频点计数（中性词条，与常用频率页共用）。
 pub(super) fn freq_count_text(count: usize) -> String {
-  tp("knowledge.ft8-freq-count", count, &[&count.to_string()])
+  tp("knowledge.freq-count", count, &[&count.to_string()])
 }
 
 /// 操作要点计数（复用 CW 操作页的 `{} 条要点`）。
@@ -385,7 +385,7 @@ mod tests {
         "knowledge.ft8-kicker",
         "knowledge.ft8-title-en",
         "knowledge.ft8-scope",
-        "knowledge.ft8-freq-count",
+        "knowledge.freq-count",
         "knowledge.ft8-tool-count",
         "knowledge.ft8-wheel-center",
         "knowledge.ft8-wheel-cap",

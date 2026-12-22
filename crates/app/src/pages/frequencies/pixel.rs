@@ -1,4 +1,7 @@
-//! 常用频率速查：遇险应急、国际信标、呼叫、APRS 与数字模式频率。
+//! 常用频率（像素风）：保留旧版「页头 + 六张同构列表卡」。
+//!
+//! 现代风按设计板 `pg_frequencies` 落成 S9「频率台」（`modern/`），两套视图共用
+//! `ham_web_core::frequencies::FREQ_GROUPS` 的 6 组 28 条频点与 1 条信标保护带脚注。
 
 use ham_web_core::frequencies::FREQ_GROUPS;
 use leptos::prelude::*;
@@ -7,11 +10,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn FrequenciesPage() -> impl IntoView {
-  set_title("shell.common-frequencies");
+pub(super) fn PixelFrequenciesPage() -> impl IntoView {
   // 分组名 / 用途 / 脚注都是 `crates/core` 的中文正文（渲染时走 `data::kt_tracked`），
   // 本页要自己挂一次词典拉取，否则以英文 / 西语直接打开本页时这些文案停在中文。
   data::use_knowledge_i18n();

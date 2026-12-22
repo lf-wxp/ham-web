@@ -1,9 +1,11 @@
 # S9 · 常用频率页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/frequencies` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_frequencies`（`docs/design/modern/s9/src/pages/pg_frequencies.js` + `s9/style/page-specific.css` 的 `.s9-fr-*` 段），
-> **产品页未改**（`crates/app/src/pages/frequencies.rs` 仍是「页头 + 六张同构列表卡」）。
-> **功能基线**：`crates/app/src/pages/frequencies.rs` 的**现行全部功能**——页头标题「常用频率」/ 副标题
+> **当前状态**：`/frequencies` 现代风已按本方案落成 S9 频率台（`crates/app/src/pages/frequencies/modern/`），
+> 像素风保留旧版「页头 + 六张同构列表卡」（`crates/app/src/pages/frequencies/pixel.rs`）。产品落地记录、两轮审核与验证见 §10。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/frequencies` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_frequencies`（`docs/design/modern/s9/src/pages/pg_frequencies.js` + `s9/style/page-specific.css` 的 `.s9-fr-*` 段）；
+> 设计阶段的产品基线是 `crates/app/src/pages/frequencies.rs` 的「页头 + 六张同构列表卡」（现为 `frequencies/pixel.rs`）。
+> **功能基线**：`crates/app/src/pages/frequencies.rs`（现为 `frequencies/pixel.rs`）的**现行全部功能**——页头标题「常用频率」/ 副标题
 > 「遇险应急 · 信标 · 呼叫 · APRS · 数字模式」；`crates/core/src/frequencies.rs::FREQ_GROUPS` 的 **6 组 28 条**
 > 频点（4 / 5 / 4 / 4 / 2 / 9）与**国际信标网络**那组的 1 条 `±500Hz` 保护带脚注；路由外壳追加的「自测 3 题」
 > （`/frequencies → 频率`）与「相关主题」4 条。逐项对照见 §1.1 与 §4.0。页尾**没有**溯源行；自测与相关主题属于外壳，
@@ -602,7 +604,7 @@
 - 不做搜索 / 筛选 / 排序 / 收藏 / 已读 / 掌握度 / 进度 / 详情 / 复制 / 分享 / 导出 / 打印 / 锚点。
 - 不做「我的频点」、自定义频率、频率协调申请、波段规划判定、传播预测、信标时间表。
 - 不复制页尾题库题目，不画假按钮，不把外壳块画成页面数据。
-- 产品页（现代风 / 像素风）未改；本文不判断产品是否应按本方案重写。
+- 设计阶段不判断产品是否应按本方案重写；现代风产品落地已于 2026-12-22 按本方案完成（见 §10），像素风保留旧版列表卡。
 
 ---
 
@@ -697,3 +699,43 @@ JS
 **常用频率页从「六张同构卡片」改成「一处应急频带 + 五层频道台 + 一张频点分布」：28 条频点一条不多、一条不少，
 只用波段徽标、用途旗标、组跨度与保护带把「先看哪条、在哪个波段、哪个地区、发前注意什么」摆清楚；
 页面仍是静态只读，不加搜索、筛选、复制或第二个题库。**
+
+---
+
+## 10. 产品落地记录（2026-12-22）
+
+现代风 `/frequencies` 已按本方案落成 S9 频率台（FREQUENCY DECK），像素风保留旧版「页头 + 六张同构列表卡」。
+
+- **文件与划分**：`crates/app/src/pages/frequencies/mod.rs` 按皮肤派发，设标题 `shell.common-frequencies`，仅现代风分支挂 `data::use_knowledge_i18n()`；`pixel.rs` 保留旧版页面并在自身挂词典。现代风拆为 `crates/app/src/pages/frequencies/modern/`：`page.rs`（页头与 01 应急频带同步首帧，02–06 频道台包一层 `Deferred`，占位下限见[性能记录](../../engineering/performance.md) §2）、`head.rs`、`distribution.rs`、`watch_panel.rs`、`watch_cell.rs`、`deck_panel.rs`、`tier.rs`、`tier_row.rs`、`guard.rs`、`read_note.rs`、`mod.rs`（共享计数、面板口径与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `ModernCountSpans` 三组计数 / 副标题 / 范围说明 / 右栏频点分布）、`ModernPanel`（频道台 `H2` + 右侧可读口径，`flush` 贴边）、`ModernPanelFoot`（应急频带与频道台脚注）、`Deferred`、`TextValue`、`kit_modern::width_style`、`i18n::{t, tf, tp}`（复用 `common.group-count` 与 `knowledge.freq-count`，后者见 §10.2 FR-09）、`data::kt_tracked` + `data::use_knowledge_i18n()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/62-frequencies.css`（本页 `md-fr-*` 共 48 个类，追加到 `kit.css` 并同步 `modern-classes.md` 3601 类 / 227 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 / 脚注同步加入 `.md-fr-page` / `.md-fr-title-en` / `.md-fr-count` / `.md-fr-scope` / `.md-fr-panel-foot`。设计板 `max-width: 1100px` / `720px` / `480px` 归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`（1024、720、480 采用宽档：≥1024 页头左文右 340px 频点分布、应急频带 4 列、频道台双列；<1024 页头纵排、分布整宽两列 3 行、应急频带 2×2、频道台单列且组跨度换行；<720 隐藏族标签与应急英文小标、应急频带保持 2×2、频道行改两行式、保护带与读法纵排、内距 13px；<480 标题 24px、分布与应急频带单列、频道台组名 16px、频率 16px）。交互：本页无控件、无链接、无自写悬停动作（`index` 签名下无页级动作），沿用统一焦点环；应急频带 `section aria-labelledby` 指向组名 `h2`，5 层频道 `section aria-labelledby` 指向组名 `h3`，装饰组号与分布条 `aria-hidden`。
+- **数据口径**：两套皮肤共用 `ham_web_core::frequencies::FREQ_GROUPS`。新增 `FreqTone`、`FreqGroupMeta` / `FREQ_GROUP_META`（英文小标 / 语义色 / 族标签 / 短名）、`FreqRowMeta` / `FREQ_ROW_META`（波段徽标 / 用途旗标）、`FREQ_WATCH_SPAN`、`FREQ_GUARD_KEY` 与派生函数 `total_freqs` / `max_group_freqs` / `note_count` / `freq_split` / `group_span`；6 组 28 条与 1 条脚注原文不改；所有计数、分布条宽、组跨度由数组长度与原文派生。core 新增 5 条单测（`group_meta_matches_the_six_groups` / `row_meta_flags_come_from_usage_and_bands_follow_the_rule` / `frequencies_counts_and_split_are_derived` / `group_spans_describe_listed_points` / `digital_read_claims_hold`，并在原有的 `beacon_group_keeps_500hz_guard_note` 补断言键名）。
+- **i18n**：新增 15 条 `knowledge.frq-*` 词条（zh / en / es 三份齐全；`frq-freq-count` 与 `frq-note-count` 走 `tp` 复数），复用 `common.group-count`、`knowledge.freq-count`（见 §10.2 FR-09）与原页标题、副标题；`knowledge-i18n` 的 en / es `frequencies.json` 各补 13 条派生标签译文（组短名 / 族标签 / 用途旗标），合计 26 条；已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · INDEX` 徽标删除；范围说明去掉「用途整句照录 core」与页尾外壳说明（改为「只做频点速查…不展开…」）；频点分布底注只留「条形只表条数，不是频率轴。」；应急频带脚注只留「速查不代替波段规划与当地规定。」；频道台面板口径去掉「保持原顺序」；频道台脚注只留「波段徽标与用途旗标只用于扫读；组跨度只描述本组列出的频点，不是波段边界。」；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。
+  - **无障碍**：应急频带标题用 `h2`（产品页标题为 `h1`）并与频道台面板 `h2` 平级，5 层组名用 `h3`，不跳级；装饰组号、分布条与条形 `aria-hidden`；无 role 的 `div` 不挂 `aria-label`；面板标题 `H2` 不参与 `index` 签名的章节编号。
+  - **三语 / 响应式**：断点归一化到 1024 / 720 / 480；中文界面下含中文的 10–11px 小字走 `--md-text-xs` / `--md-text-3xs`（zh 下 12px），纯拉丁 / 数字微标签保持 9.5–11px；初版三语 320–1440px 无整页横向滚动，卡片内部问题见 §10.1。
+- **验证（2026-12-22）**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n / knowledge-i18n / check-ui / check-structure / check-readme 等）；`cargo make build-web` 与 `cargo make size-check` 通过（68 项资源；体积与预算变化见[性能记录](../../engineering/performance.md) §5.1–§5.2，`perf-budget.json` 已同步）；`frequencies_modern.spec.ts` **10/10**（页头 / 分布 / 应急频带 / 频道台 / 保护带 / 读法；三语 × 12 档宽度；暗 / 亮 × 1440 / 390 中文与亮色 1440 西语 axe 零违规；像素风旧版与西语词典冒烟）；`responsiveness.spec.ts` 常用频率延迟挂载守卫 **1/1**；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/frequencies`，现代风与像素风各 **3/3**。
+
+### 10.1 第一轮审核与修复 TODO（2026-12-22）
+
+`refactory-review` 对照设计板与发布版，未发现 P1 问题。**已完成 4/4**，以发布版复测通过为准。
+
+- [x] **FR-01 · P2 · 应急读数越界**：中文 480 / 481px 下 `406.0–406.1 MHz` 原先越出卡片右框约 2.85 / 2.35px。保留双列，按读数区宽度调整字号后，单位距右框约 19.86 / 19.97px，四张卡的数值和单位均同排且在内容区内。
+- [x] **FR-02 · P3 · 三语排版**：480px 英文 `Distress and emergency` 需要 132px，原列宽仅 91px；540px 西语短名仍被省略。短名改为换行，六项均完整。窄屏频道行按完整读数定宽，旗标在剩余空间靠右换行；320px 西语 `145.500 MHz`、`438.500 MHz` 与 `Algunas regiones` 间距从约 0.25px 增至 8px。
+- [x] **FR-03 · P3 · 组名字重**：基础样式重置后组名从设计板的 700 变为 400。应急标题和五个频道组名显式恢复为 700，保留原有 `h2` / `h3` 层级。
+- [x] **FR-04 · P3 · 回归覆盖**：原断言仅看整页滚动和首条频道行的部分边界。三语补测 479 / 481 / 540px，连同原有 480px 共 15 档；检查 4 个应急读数的内边界和同排关系、6 个短名、24 条频道行的间距与旗标右界、6 个组名的字重。
+
+**验证**：[页面用例](../../../e2e/tests/frequencies_modern.spec.ts) 在旧发布版三语均按预期失败，还检出了修复过程中跨列用途长句把旗标挤出行外的问题。最终发布版 **23/23** 通过：页面 10 项（含 5 组 axe）、首帧挂载 1 项、`mobile_overflow` 和 `i18n_layout` 限定 `/frequencies` 两套皮肤各 6 项。`cargo make ci` 通过；最后调整频道列后复跑 `check-ui`、`build-web` 和 `size-check` 通过，体积见[性能记录](../../engineering/performance.md) §5.2。
+
+### 10.2 第二轮审核与修复 TODO（2026-12-22）
+
+`refactory-review` 对照设计板、源码与发布版（`cargo make check`、`build-web`、`size-check` 与受影响 e2e 23/23 通过），未发现 P1 / P2 问题。**已完成 5/5**，以发布版复测通过为准。
+
+- [x] **FR-05 · P3 · 设计文档状态陈旧**：文档头仍写「产品页未改」并指向已不存在的 `crates/app/src/pages/frequencies.rs`，§7.4 也写产品页未改，与 §10 落地记录冲突。补「当前状态」段（现代风已落地 `modern/`、像素风旧版在 `pixel.rs`），基线路径标注为「现 `frequencies/pixel.rs`」，§7.4 改写为设计阶段的边界说明。
+- [x] **FR-06 · P3 · 组序耦合与静默回退**：`Guard` 原固定读 `FREQ_GROUPS[1].note`（`unwrap_or_default`），`Tier` 用 `index == 1` 挂保护带、`group_span(...).unwrap_or_default()` 在 `None` 时静默空渲染，频道台口径写死起始组号 `02`。改为：`Guard` 接收 `note` 参数、由带 `note` 的层挂载；组跨度按 `Option` 渲染；新增 `WATCH_INDEX` / `DECK_START_INDEX` 常量，频道台分组范围与口径起止组号均由它派生；补单测 `deck_tiers_have_spans_and_guard_follows_the_note` 断言 5 层都有组跨度、保护带条数等于 `note_count()`。
+- [x] **FR-07 · P3 · 西语读法指代**：`knowledge.frq-read` 西语的 `cada uno`（模式）与 `todas`（频率）指代不齐，改为「…todas ellas en 20m」，同步 `frequencies_modern.spec.ts` 逐字断言。
+- [x] **FR-08 · P3 · 性能记录列表格式**：`docs/engineering/performance.md` §5.2 新增条目与上文列表之间的空行把变更日志切成两段，删除空行。
+- [x] **FR-09 · P3 · 跨页计数词条命名**：`knowledge.ft8-freq-count` 被常用频率页复用，词条名带页面前缀。zh / en / es 原位改名为中性 `knowledge.freq-count`（渲染文案不变），FT8 页与常用频率页共用；同步 `s9-ft8-page-redesign.md` §10 与本页 §10 的引用，`cargo make i18n-pack` 已重新生成。
+
+**验证**：`cargo make check` 通过（fmt / clippy / 全量单测，含新增组序韧性单测 / i18n / knowledge-i18n / check-ui / check-structure / readme 等）；`cargo make build-web` 与 `cargo make size-check` 通过（68 项资源；主包 wasm br 3,054,682 → **3,050,717 B**，`sw.js` br 5,247 → **5,245 B**，样式表与 JS 胶水不变，体积见[性能记录](../../engineering/performance.md) §5.2，`perf-budget.json` 已同步实测基线）；发布版复跑受影响 e2e **23/23** 通过（`frequencies_modern.spec.ts` 10 项含 5 组 axe + `responsiveness.spec.ts` 常用频率首帧守卫 1 项 + `mobile_overflow` / `i18n_layout` 限定 `/frequencies` 像素风与现代风各 6 项）。

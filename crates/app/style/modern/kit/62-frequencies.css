@@ -1,0 +1,634 @@
+/* ============================================================
+   常用频率 /frequencies（现代风 · FREQUENCY DECK 频率台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_frequencies.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-fr-*` 段，
+   以及 `docs/design/modern/s9-frequencies-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 / 副标题 / 范围说明 +
+   340px 频点分布）→ 01 应急频带（遇险与应急 4 个读数单元）→ 02–06 频道台
+   （5 层 24 条 + 信标 ±500 Hz 保护带 + 数字模式读法）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`
+   （1024、720、480 采用宽档）。中文界面下含中文的 10–11px 小字抬到 12px：
+   纯拉丁 / 数字微标签用 `--md-text-3xs` / `--md-text-2xs`（zh 下 12 / 13px），
+   含中文的标签走 `--md-text-xs`。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与组级语义色 ---------- */
+  .md-fr-page {
+    --fr-tone: var(--md-border-strong);
+    --fr-ink: var(--md-fg-muted);
+    --fr-wash: transparent;
+  }
+
+  .md-fr-page [data-tone='red'] {
+    --fr-tone: var(--md-danger);
+    --fr-ink: var(--md-danger-ink);
+  }
+
+  .md-fr-page [data-tone='gold'] {
+    --fr-tone: var(--md-gold);
+    --fr-ink: var(--md-gold-ink);
+  }
+
+  .md-fr-page [data-tone='blue'] {
+    --fr-tone: var(--md-blue);
+    --fr-ink: var(--md-blue-ink);
+  }
+
+  .md-fr-page [data-tone='violet'] {
+    --fr-tone: var(--md-violet);
+    --fr-ink: var(--md-violet-ink);
+  }
+
+  .md-fr-page [data-tone='green'] {
+    --fr-tone: var(--md-green);
+    --fr-ink: var(--md-green-ink);
+  }
+
+  .md-fr-page [data-tone] {
+    --fr-wash: color-mix(in srgb, var(--fr-tone) 8%, transparent);
+  }
+
+  /* 两块面板都让内容贴住圆角内沿（应急频带 / 频道台）。 */
+  .md-fr-watch,
+  .md-fr-deck {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- 页头右栏：频点分布 ---------- */
+  .md-fr-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-fr-head-side {
+      width: 340px;
+    }
+  }
+
+  /* 范围说明按设计板桌面 12.5px（共享网格页头规则默认 12px），<720 收到 12px。 */
+  .md-fr-page .md-fr-scope {
+    font-size: 12.5px;
+  }
+
+  /* 计数按设计板全档 12px；覆盖共享规则在 <720 给西文降到 11px 的一档。 */
+  .md-fr-page .md-fr-count {
+    font-size: var(--md-text-xs);
+  }
+
+  /* 频点分布：条形只表条数，不是频率轴 */
+  .md-fr-dist {
+    width: 100%;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-fr-dist-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-fr-dist-head > span:last-child {
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-fr-dist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 7px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-fr-dist-row {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) 58px 14px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .md-fr-dist-no {
+    color: var(--fr-ink);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-fr-dist-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-fr-dist-bar {
+    overflow: hidden;
+    height: 6px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-fr-dist-bar i {
+    display: block;
+    height: 100%;
+    background-color: var(--fr-tone);
+    opacity: .82;
+  }
+
+  .md-fr-dist-n {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    text-align: right;
+  }
+
+  .md-fr-dist-note {
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 应急频带 ---------- */
+  .md-fr-watch {
+    border-top: 2px solid var(--fr-tone);
+  }
+
+  .md-fr-watch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 12px 16px 11px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--fr-wash);
+  }
+
+  .md-fr-watch-no {
+    color: var(--fr-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-fr-watch-title,
+  .md-fr-tier-name {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .md-fr-watch-title {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .md-fr-watch-en {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-fr-watch-count {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-fr-watch-span {
+    margin-left: auto;
+    color: var(--fr-ink);
+    font-size: 11px;
+  }
+
+  .md-fr-watch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 16px 14px;
+  }
+
+  .md-fr-watch-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 11px 12px 12px;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--fr-tone);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-fr-watch-cell-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .md-fr-watch-read {
+    container-type: inline-size;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-fr-watch-read b {
+    color: var(--md-fg);
+    /* 双列最窄时，11 个等宽字符占约八成，留出 MHz 和间距。 */
+    font-size: min(25px, 12.5cqi);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+  }
+
+  .md-fr-watch-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-fr-watch-use {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 频段徽标 / 用途旗标 ---------- */
+  .md-fr-band {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    padding: 1px 5px;
+    border: 1px solid color-mix(in srgb, var(--fr-tone) 40%, var(--md-border));
+    border-radius: var(--md-r-xs);
+    color: var(--fr-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+    line-height: 1.6;
+  }
+
+  .md-fr-flag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--fr-tone) 26%, transparent);
+    border-radius: var(--md-r-xs);
+    background-color: var(--fr-wash);
+    /* 12px 小字压在 8% 色调底上：向正文色收 28%，亮色下才够 4.5:1 */
+    color: color-mix(in srgb, var(--fr-ink) 72%, var(--md-fg));
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* ---------- 02–06 频道台 ---------- */
+  .md-fr-tier {
+    padding: 13px 16px 14px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-fr-tier:first-of-type {
+    border-top: 0;
+  }
+
+  .md-fr-tier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 9px;
+  }
+
+  .md-fr-tier-no {
+    color: var(--fr-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-fr-tier-name {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .md-fr-tier-count {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-fr-tier-family {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .05em;
+  }
+
+  .md-fr-tier-span {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-fr-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    margin-top: 8px;
+  }
+
+  .md-fr-row {
+    display: grid;
+    grid-template-columns: 44px 112px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 0;
+    border-top: 1px solid var(--md-rule);
+  }
+
+  .md-fr-row:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .md-fr-freq {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-fr-freq b {
+    color: var(--md-fg);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-fr-freq i {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    font-style: normal;
+  }
+
+  .md-fr-use {
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  /* 信标保护带：原文里的 ±500Hz 提出来做键，正文不改写 */
+  .md-fr-guard {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-left: 3px solid var(--md-gold);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
+  }
+
+  .md-fr-guard-key {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .md-fr-guard-key .md-mono {
+    color: var(--md-gold-ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .md-fr-guard-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-fr-guard p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* 数字模式读法：只摘用途句里的真实尾号 */
+  .md-fr-read {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-left: 2px solid color-mix(in srgb, var(--fr-tone) 55%, var(--md-border));
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: color-mix(in srgb, var(--fr-tone) 5%, transparent);
+  }
+
+  .md-fr-read-label {
+    padding-top: 2px;
+    color: var(--fr-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-fr-read p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-fr-watch-foot {
+    padding: 9px 16px 11px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-fr-deck-foot {
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 平板：页头纵排、分布两列、频道台单列 ---------- */
+  @media (width < 1024px) {
+    .md-fr-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-fr-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-fr-dist-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+    }
+
+    .md-fr-watch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-fr-rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-fr-row:nth-child(2) {
+      border-top: 1px solid var(--md-rule);
+    }
+
+    .md-fr-tier-span {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+
+  /* ---------- 窄屏：频道行改两行式，保护带与读法纵排 ---------- */
+  @media (width < 720px) {
+    .md-fr-page .md-fr-scope {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-fr-title-en {
+      font-size: 10px;
+    }
+
+    .md-fr-watch-en,
+    .md-fr-tier-family {
+      display: none;
+    }
+
+    .md-fr-watch-head {
+      padding: 11px 13px 10px;
+    }
+
+    .md-fr-watch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 13px 12px;
+    }
+
+    .md-fr-watch-cell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 10px;
+      align-items: center;
+    }
+
+    .md-fr-watch-cell-head,
+    .md-fr-watch-read,
+    .md-fr-watch-use {
+      grid-column: 1 / -1;
+    }
+
+    .md-fr-tier {
+      padding: 12px 13px 13px;
+    }
+
+    .md-fr-row {
+      /* 频率列只按读数定宽，避免跨列的用途长句把旗标挤到行外。 */
+      grid-template-columns: 42px max-content minmax(0, 1fr);
+      gap: 4px 8px;
+      padding: 7px 0;
+    }
+
+    .md-fr-band {
+      grid-row: 1;
+    }
+
+    .md-fr-freq {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .md-fr-row .md-fr-flag {
+      grid-row: 1;
+      grid-column: 3;
+      justify-self: end;
+      white-space: normal;
+    }
+
+    .md-fr-use {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .md-fr-guard,
+    .md-fr-read {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+
+    .md-fr-guard-key {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .md-fr-watch-foot,
+    .md-fr-deck-foot {
+      padding: 9px 13px 11px;
+    }
+  }
+
+  /* ---------- 480 以下：分布与应急频带单列 ---------- */
+  @media (width < 480px) {
+    .md-fr-dist-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-fr-watch-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-fr-watch-read b {
+      font-size: 23px;
+    }
+
+    .md-fr-watch-title {
+      font-size: 17px;
+    }
+
+    .md-fr-watch-span {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+
+    .md-fr-tier-name {
+      font-size: 16px;
+    }
+
+    .md-fr-freq b {
+      font-size: 16px;
+    }
+  }
+}

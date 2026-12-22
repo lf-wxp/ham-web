@@ -542,7 +542,7 @@ open http://127.0.0.1:8000/docs/design/modern/s9-console-design.html#/pg_ft8
   `6 步剧本 · 7 种报文 · 3 次发射`、`7 种报文`、`2 模式 + 2 个前置条件`、`11 个频点 · USB · 1.840 → 144.174 MHz`、
   `4 项 · 模式 / 电平 / 序列 / 日志`）由数组长度 / core 常量派生；时隙盘 12 刻度 / 4 主刻度 / 8 s 指针与音梳只示意，不冒充实时读数。
   不写 URL、不落盘、不发请求；练习记录与成绩只在内存，台站信息读日志台站（缺失回退 `BG1AAA` / `OM89`）。
-- **i18n**：新增 71 条 `knowledge.ft8-*` 词条（zh / en / es 三份齐全；`ft8-freq-count` / `ft8-tool-count` / `ft8-prereq-count` 走
+- **i18n**：新增 70 条 `knowledge.ft8-*` 词条 + 1 条中性 `knowledge.freq-count`（zh / en / es 三份齐全；`freq-count`（原名 `ft8-freq-count`，常用频率页共用）/ `ft8-tool-count` / `ft8-prereq-count` 走
   `tp` 复数；`ft8-modes-meta` 拆成 `{} + {}` 模板，避免一句多个可数名词）；复用既有词条 `shell.ft8-ft4`、
   `knowledge.weak-signal-digital-modes`、`knowledge.standard-frequencies-usb`、`knowledge.mdm-concept-count`、
   `knowledge.cw-tip-count`、`knowledge.am-mode-count`、`exam.formula-item-count`、`exam.correct-label`、`tools.slot-clock-*`
