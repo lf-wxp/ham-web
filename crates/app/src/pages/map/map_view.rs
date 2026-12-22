@@ -8,6 +8,9 @@ use super::world_data::{CONTINENTS, COUNTRY_LABELS};
 use crate::i18n::t;
 use crate::ui::{Button, Size, TextValue, Variant};
 
+/// 点击允许的最大偏移量（CSS 像素）的平方，平移与点击反查共用。
+const CLICK_SLOP_SQ: f64 = 4.0 * 4.0;
+
 /// 两个活动指针的欧氏距离（像素），用于双指捏合缩放。
 fn ptr_dist(a: &(i32, f64, f64), b: &(i32, f64, f64)) -> f64 {
   let dx = a.1 - b.1;
@@ -42,6 +45,13 @@ pub fn MapView(
   /// 可选：把点击处经纬度 `(纬度, 经度)` 同步给调用方（用于点击反查网格）。
   #[prop(optional)]
   click_signal: Option<RwSignal<Option<(f64, f64)>>>,
+  /// 可选：外部复位计数；每次变化把视图拉回整张世界地图（清除 / 换分区用）。
+  #[prop(optional, into)]
+  reset: Signal<u32>,
+  /// 不画内置的浮动经纬度气泡（调用方在 HUD 里显示自己的光标读数时传 `true`）。
+  #[prop(optional)]
+  hide_hover_tip: bool,
+  #[prop(default = Size::IconSm)] zoom_button_size: Size,
   children: ChildrenFn,
 ) -> impl IntoView {
   // 空标签一律回退到「可滚动」提示。取 `TextValue` 而不是 `String`：调用点可能传
@@ -73,8 +83,8 @@ pub fn MapView(
   let active_pointers = RwSignal::new(Vec::<(i32, f64, f64)>::new());
   let pinch_state = StoredValue::new((0.0f64, (0.0f64, 0.0f64, MAP_W, MAP_H)));
   let hover = RwSignal::new(None::<(f64, f64, f64, f64)>);
-  // 点击反查：记录 pointerdown 时的客户区坐标，用于区分「点击」与「拖拽」。
-  let click_anchor = StoredValue::new((0.0f64, 0.0f64));
+  // 一旦拖拽或多指操作就取消本次点击，即使最后回到按下位置也不能反查。
+  let click_anchor = StoredValue::new(None::<(f64, f64)>);
 
   // 外部定位（搜索定位等）：聚焦到指定经纬度并缩放到 square 级别。
   Effect::new(move |_| {
@@ -104,6 +114,17 @@ pub fn MapView(
   let zoom_out = move |_| zoom_by(1.0 / 0.7);
   let reset_view = move || view_box.set((0.0, 0.0, MAP_W, MAP_H));
 
+  // 外部复位：只重置视口，不重建底图与叠加层。首轮挂载不动作，避免把 `focus`
+  // 在挂载时给出的初始定位（如 `?q=` 自动定位）又拉回整图。
+  let last_reset = StoredValue::new(reset.get_untracked());
+  Effect::new(move |_| {
+    let value = reset.get();
+    if value != last_reset.get_value() {
+      last_reset.set_value(value);
+      view_box.set((0.0, 0.0, MAP_W, MAP_H));
+    }
+  });
+
   let on_wheel = move |ev: web_sys::WheelEvent| {
     ev.prevent_default();
     let Some(el) = svg_ref.get_untracked() else {
@@ -130,10 +151,6 @@ pub fn MapView(
     if ev.button() != 0 {
       return;
     }
-    click_anchor.set_value((f64::from(ev.client_x()), f64::from(ev.client_y())));
-    if let Some(el) = svg_ref.get_untracked() {
-      let _ = el.set_pointer_capture(ev.pointer_id());
-    }
     let mut pts = active_pointers.get_untracked();
     pts.retain(|p| p.0 != ev.pointer_id());
     pts.push((
@@ -142,10 +159,17 @@ pub fn MapView(
       f64::from(ev.client_y()),
     ));
     if pts.len() == 1 {
-      dragging.set(true);
+      // 按下就捕获到 SVG 会把叠加层的 click 重定向到 SVG，区域委托收不到事件。
+      click_anchor.set_value(Some((pts[0].1, pts[0].2)));
       let (x, y, _, _) = view_box.get_untracked();
-      drag_start.set_value((f64::from(ev.client_x()), f64::from(ev.client_y()), x, y));
-    } else if pts.len() == 2 {
+      drag_start.set_value((pts[0].1, pts[0].2, x, y));
+    } else {
+      click_anchor.set_value(None);
+      if let Some(el) = svg_ref.get_untracked() {
+        for &(id, _, _) in &pts {
+          let _ = el.set_pointer_capture(id);
+        }
+      }
       dragging.set(false);
       let dist = ptr_dist(&pts[0], &pts[1]);
       pinch_state.set_value((dist, view_box.get_untracked()));
@@ -168,20 +192,27 @@ pub fn MapView(
     active_pointers.set(pts.clone());
 
     if pts.len() == 1 {
-      if !dragging.get_untracked() {
-        return;
-      }
       let Some(el) = svg_ref.get_untracked() else {
         return;
       };
+      let (sx, sy, sx0, sy0) = drag_start.get_value();
+      let dx = pts[0].1 - sx;
+      let dy = pts[0].2 - sy;
+      if !dragging.get_untracked() {
+        if dx * dx + dy * dy <= CLICK_SLOP_SQ {
+          return;
+        }
+        click_anchor.set_value(None);
+        dragging.set(true);
+        let _ = el.set_pointer_capture(ev.pointer_id());
+      }
       let rect = el.get_bounding_client_rect();
       if rect.width() <= 0.0 {
         return;
       }
-      let (sx, sy, sx0, sy0) = drag_start.get_value();
       let (_, _, w, h) = view_box.get_untracked();
-      let dx = (pts[0].1 - sx) * (w / rect.width());
-      let dy = (pts[0].2 - sy) * (h / rect.height());
+      let dx = dx * (w / rect.width());
+      let dy = dy * (h / rect.height());
       view_box.set((
         (sx0 - dx).rem_euclid(MAP_W),
         (sy0 - dy).clamp(0.0, MAP_H - h),
@@ -204,6 +235,12 @@ pub fn MapView(
   };
   let on_pointer_up = move |ev: web_sys::PointerEvent| {
     let mut pts = active_pointers.get_untracked();
+    if !pts.iter().any(|p| p.0 == ev.pointer_id()) {
+      return;
+    }
+    if ev.type_() != "pointerup" {
+      click_anchor.set_value(None);
+    }
     pts.retain(|p| p.0 != ev.pointer_id());
     if pts.len() == 1 {
       dragging.set(true);
@@ -218,6 +255,9 @@ pub fn MapView(
   let on_mouse_move = move |ev: web_sys::MouseEvent| {
     if dragging.get_untracked() || !active_pointers.get_untracked().is_empty() {
       hover.set(None);
+      if let Some(hs) = hover_signal {
+        hs.set(None);
+      }
       return;
     }
     let Some(el) = svg_ref.get_untracked() else {
@@ -249,10 +289,12 @@ pub fn MapView(
 
   // 点击反查：位移小于阈值（视为点击而非拖拽）时，把经纬度同步给调用方。
   let on_click = move |ev: web_sys::MouseEvent| {
-    let (ax, ay) = click_anchor.get_value();
+    let Some((ax, ay)) = click_anchor.get_value() else {
+      return;
+    };
     let dx = f64::from(ev.client_x()) - ax;
     let dy = f64::from(ev.client_y()) - ay;
-    if dx * dx + dy * dy > 16.0 {
+    if dx * dx + dy * dy > CLICK_SLOP_SQ {
       return;
     }
     let Some(el) = svg_ref.get_untracked() else {
@@ -440,9 +482,10 @@ pub fn MapView(
   });
 
   view! {
-    <div class="relative">
+    <div class="relative" data-map-root="">
       <svg
         node_ref=svg_ref
+        data-map-svg=""
         viewBox=move || {
           let (x, y, w, h) = view_box.get();
           format!("{x:.2} {y:.2} {w:.2} {h:.2}")
@@ -495,6 +538,9 @@ pub fn MapView(
 
       // 悬停经纬度提示
       {move || {
+        if hide_hover_tip {
+          return None;
+        }
         hover.get().map(|(css_x, css_y, lon, lat)| {
           let lat_dir = if lat < 0.0 { "S" } else { "N" };
           let lon_dir = if lon < 0.0 { "W" } else { "E" };
@@ -510,10 +556,10 @@ pub fn MapView(
       }}
 
       // 缩放控制
-      <div class="absolute right-2 top-2 flex flex-col gap-1">
+      <div class="absolute right-2 top-2 flex flex-col gap-1" data-map-zoom="">
         <Button
           variant=Variant::Outline
-          size=Size::IconSm
+          size=zoom_button_size
           aria_label=Signal::derive(move || t("log.zoom-in"))
           on_click=Callback::new(move |_| zoom_in(()))
         >
@@ -521,7 +567,7 @@ pub fn MapView(
         </Button>
         <Button
           variant=Variant::Outline
-          size=Size::IconSm
+          size=zoom_button_size
           aria_label=Signal::derive(move || t("log.zoom-out"))
           on_click=Callback::new(move |_| zoom_out(()))
         >
@@ -529,7 +575,7 @@ pub fn MapView(
         </Button>
         <Button
           variant=Variant::Outline
-          size=Size::IconSm
+          size=zoom_button_size
           aria_label=Signal::derive(move || t("log.reset-view"))
           on_click=Callback::new(move |_| reset_view())
         >

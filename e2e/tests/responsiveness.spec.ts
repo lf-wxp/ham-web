@@ -621,6 +621,59 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[0], "频道台挂载后不应收缩").toBeLessThanOrEqual(height);
   });
 
+  test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-zn-page .md-page-head",
+        "#md-zn-console .md-zn-map",
+        "#md-zn-notes .md-zn-concept-no",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-zn-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/zone-map";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、分区台与常识要点都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "分区台与页头同步出现").toEqual([batches[0]]);
+    expect(batches[2], "常识与要点不得挤进首帧").toBeGreaterThan(batches[0]);
+    await page.evaluate(() => document.fonts.ready);
+    const height = await page.locator(".md-zn-notes").evaluate((el: HTMLElement) => el.offsetHeight);
+    expect(placeholders).toHaveLength(1);
+    expect(placeholders[0], "常识与要点首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "常识与要点挂载后不应收缩").toBeLessThanOrEqual(height);
+  });
+
   test("现代风频率协调：页头与概念台首帧可读，层级梯 / 矩阵 / 流程 / 要点分别挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);
@@ -1001,6 +1054,36 @@ test.describe("响应：题库预热与去重", () => {
     await clientNav(page, "/practice");
     await expect(page.locator("main .md-opt").first()).toBeVisible();
     expect(requests, "预热过的题库进练习页时又请求了一次").toEqual(["/questions/A.json"]);
+  });
+
+  test("分区地图与 DXCC 地图共用在途边界请求和会话缓存", async ({ page }) => {
+    await seedModern(page);
+    let requests = 0;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/dxcc-entities.bin", async (route) => {
+      requests += 1;
+      await held;
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), "cache-control": "no-store" } });
+    });
+    // 首个调用方卸载时请求仍在途。第二个页面必须能收到结果，且不能再发请求。
+    try {
+      await page.goto("/dxcc-map");
+      await expect.poll(() => requests).toBe(1);
+      await clientNav(page, "/zone-map");
+      await expect(page.locator('.md-zn-map[aria-busy="true"]')).toBeVisible();
+    } finally {
+      release();
+    }
+    await expect(page.locator(".md-zn-map polygon[data-key]").first()).toBeAttached();
+    expect(requests).toBe(1);
+    await clientNav(page, "/dxcc-map");
+    await expect(page).toHaveURL(/\/dxcc-map$/);
+    await expect(page.locator(".md-zn-page")).toHaveCount(0);
+    await expect(page.locator('polygon[data-key="318"]').first()).toBeAttached();
+    await expect(page.locator("[data-map-zoom] button").first()).toHaveCSS("width", "32px");
+    expect(requests).toBe(1);
   });
 
   test("同一份题库同时只请求一次（题库浏览还没拿到，就进了术语表）", async ({ page }) => {

@@ -18,17 +18,25 @@ const AREA_SATURATION: u8 = 68;
 const AREA_LIGHT_EVEN: u8 = 62;
 /// 奇数档的明度（%）：较暗。与偶数档交替，让色相接近的相邻区域仍能区分。
 const AREA_LIGHT_ODD: u8 = 45;
+/// 明度上限（%）：选中分区提亮 6 个百分点后也不超过这一档。
+const AREA_LIGHT_MAX: u8 = 76;
 
 /// 分区着色的统一出口：`hsl(H S% L%)`，SVG `fill` 可直接用。
 ///
 /// `even` 决定明度档：调用方按**自己的**口径给出奇偶（`zone_color` 看分区号本身，
 /// [`crate::reference::call_area_color`] 看分区在表里的序号），所以这里不替它们推导。
 pub(crate) fn area_hsl(hue: f64, even: bool) -> String {
-  let light = if even {
+  area_hsl_lift(hue, even, 0)
+}
+
+/// 与 [`area_hsl`] 同一口径，按 `lift` 提亮（百分点），封顶 [`AREA_LIGHT_MAX`]。
+fn area_hsl_lift(hue: f64, even: bool, lift: u8) -> String {
+  let base = if even {
     AREA_LIGHT_EVEN
   } else {
     AREA_LIGHT_ODD
   };
+  let light = base.saturating_add(lift).min(AREA_LIGHT_MAX);
   format!("hsl({hue:.0} {AREA_SATURATION}% {light}%)")
 }
 
@@ -38,10 +46,85 @@ pub(crate) fn area_hsl(hue: f64, even: bool) -> String {
 /// 让色相接近的两块区域仍能区分。返回 `hsl(H S% L%)` 供 SVG `fill` 直接使用。
 #[must_use]
 pub fn zone_color(zone: u8, max: u8) -> String {
+  zone_color_lifted(zone, max, 0)
+}
+
+/// 与 [`zone_color`] 相同，但把明度提亮 `lift` 个百分点（上限 [`AREA_LIGHT_MAX`]）。
+///
+/// 地图上「当前选中分区」用它把填色提亮 6 个百分点，与图例色条仍同源。
+#[must_use]
+pub fn zone_color_lifted(zone: u8, max: u8, lift: u8) -> String {
   let total = f64::from(max.max(1));
   let z = f64::from(zone.max(1));
   let hue = ((z - 1.0) * 360.0 / total).rem_euclid(360.0);
-  area_hsl(hue, zone.is_multiple_of(2))
+  area_hsl_lift(hue, zone.is_multiple_of(2), lift)
+}
+
+/// 全部 DXCC 实体数。
+#[must_use]
+pub fn entity_count() -> usize {
+  entities().len()
+}
+
+/// 按制式给出的每个分区（1..=上限）的实体数，含为 0 的分区。
+#[must_use]
+pub fn zone_counts(is_cq: bool) -> Vec<(u8, usize)> {
+  if is_cq {
+    cq_zone_counts()
+  } else {
+    itu_zone_counts()
+  }
+}
+
+/// 没有登记任何 DXCC 实体的分区号（升序）。
+#[must_use]
+pub fn empty_zones(is_cq: bool) -> Vec<u8> {
+  zone_counts(is_cq)
+    .into_iter()
+    .filter_map(|(zone, count)| (count == 0).then_some(zone))
+    .collect()
+}
+
+/// 至少含一个 DXCC 实体的分区数。
+#[must_use]
+pub fn occupied_zone_count(is_cq: bool) -> usize {
+  zone_counts(is_cq)
+    .into_iter()
+    .filter(|(_, count)| *count > 0)
+    .count()
+}
+
+/// 单个分区最大的实体数（当前制式），用于读数栏相对计数条的分母。
+#[must_use]
+pub fn max_zone_count(is_cq: bool) -> usize {
+  zone_counts(is_cq)
+    .into_iter()
+    .map(|(_, count)| count)
+    .max()
+    .unwrap_or(0)
+}
+
+/// 某个分区内的 DXCC 实体数；越界或空区为 0。
+#[must_use]
+pub fn zone_entity_count(is_cq: bool, zone: u8) -> usize {
+  entities()
+    .iter()
+    .filter(|e| if is_cq { e.cq } else { e.itu } == zone)
+    .count()
+}
+
+/// 只有中心点、没有边界几何的实体数：总实体数减去有边界的实体数。
+#[must_use]
+pub fn centered_entity_count(boundary_count: usize) -> usize {
+  entity_count().saturating_sub(boundary_count)
+}
+
+/// 经纬度的与语言无关的文字：`35.7°N 139.7°E`（南纬 / 西经用字母而不是负号，一位小数）。
+#[must_use]
+pub fn coord_text(lat: f64, lon: f64) -> String {
+  let ns = if lat < 0.0 { 'S' } else { 'N' };
+  let ew = if lon < 0.0 { 'W' } else { 'E' };
+  format!("{:.1}°{} {:.1}°{}", lat.abs(), ns, lon.abs(), ew)
 }
 
 /// 某个 CQ 分区内的 DXCC 实体（按中文名排序）。
@@ -158,5 +241,46 @@ mod tests {
     );
     // 排序稳定：中文名非降序。
     assert!(by_cq.windows(2).all(|w| w[0].name <= w[1].name));
+  }
+
+  #[test]
+  fn derived_zone_counts_cover_empty_and_occupied_zones() {
+    assert_eq!(entity_count(), entities().len());
+    assert_eq!(empty_zones(true), vec![2, 3, 4, 18, 19]);
+    assert_eq!(empty_zones(false).len(), 36);
+    assert_eq!(occupied_zone_count(true), 35);
+    assert_eq!(occupied_zone_count(false), 54);
+    assert_eq!(zone_entity_count(true, 25), 3);
+    assert_eq!(zone_entity_count(true, 2), 0);
+    assert_eq!(zone_entity_count(false, 25), 0);
+    assert_eq!(max_zone_count(true), 29);
+    for (zone, count) in zone_counts(true) {
+      assert_eq!(zone_entity_count(true, zone), count);
+    }
+    assert_eq!(centered_entity_count(174), 166);
+    assert_eq!(centered_entity_count(400), 0);
+  }
+
+  #[test]
+  fn lifted_zone_color_brightens_but_is_capped() {
+    assert_eq!(
+      zone_color_lifted(25, CQ_ZONE_MAX, 0),
+      zone_color(25, CQ_ZONE_MAX)
+    );
+    assert_ne!(
+      zone_color_lifted(25, CQ_ZONE_MAX, 6),
+      zone_color(25, CQ_ZONE_MAX)
+    );
+    // 偶数分区基准明度 62 + 提亮 6 = 68，奇数分区 45 + 6 = 51；再提亮不超过上限。
+    assert_eq!(zone_color_lifted(2, CQ_ZONE_MAX, 6), "hsl(9 68% 68%)");
+    assert_eq!(zone_color_lifted(1, CQ_ZONE_MAX, 6), "hsl(0 68% 51%)");
+    assert_eq!(zone_color_lifted(2, CQ_ZONE_MAX, 200), "hsl(9 68% 76%)");
+  }
+
+  #[test]
+  fn coord_text_uses_hemisphere_letters() {
+    assert_eq!(coord_text(35.7, 139.7), "35.7°N 139.7°E");
+    assert_eq!(coord_text(-33.0, -56.0), "33.0°S 56.0°W");
+    assert_eq!(coord_text(0.0, 0.0), "0.0°N 0.0°E");
   }
 }

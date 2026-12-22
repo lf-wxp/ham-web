@@ -174,7 +174,7 @@
     "other": "{} entidades DXCC"
   },
   "radio.callsign-or-entity-name": "Indicativo o nombre de entidad",
-  "radio.callsign-or-entity-placeholder": "Indicativo o nombre de entidad (ej.: BG4XYZ, Japón)",
+  "radio.callsign-or-entity-placeholder": "Indicativo o nombre de entidad en chino (ej.: JA1AA)",
   "radio.callsign-breakdown": "Desglose del indicativo",
   "radio.callsign-lookup": "Consulta de indicativos",
   "radio.callsign-e-g-bg1xxx": "Indicativo (p. ej. BG1XXX)",

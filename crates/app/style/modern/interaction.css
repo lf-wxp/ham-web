@@ -903,15 +903,16 @@ html[data-ui-style="modern"].js-motion
 
    同样必须带 `html[data-ui-style="modern"]`：地图页今天还是像素风 DOM（`map_view.rs` 的
    `svg[role="img"]` + `dxcc_overlay.rs` 的 `<circle><title>`），而 `data-sig` 两套风格都会写。
-   少了这层门禁，像素风的地图标记会在悬停时变成现代蓝描边 + 平滑过渡。 */
-html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]
+   少了这层门禁，像素风的地图标记会在悬停时变成现代蓝描边 + 平滑过渡。
+   分区台在 64-zone-map.css 中统一处理选中、定位与悬停，通用规则不能覆盖它。 */
+html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]:not(.md-zn-map *)
   :is(polygon, circle, rect):has(> title) { /* has-ok: 悬停提亮，缺失时只是没有高亮 */
   cursor: pointer;
   transition: stroke-width var(--md-dur-fast) var(--md-ease);
 }
 
 @media (hover: hover) {
-  html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]
+  html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]:not(.md-zn-map *)
     :is(polygon, circle, rect):has(> title):hover { /* has-ok: 悬停提亮，缺失时只是没有高亮 */
     stroke: var(--md-blue);
     stroke-width: 1.6px;
@@ -919,7 +920,7 @@ html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]
+  html[data-ui-style="modern"] #route-content[data-sig="map"] svg[role="img"]:not(.md-zn-map *)
     :is(polygon, circle, rect):has(> title) { /* has-ok: 悬停提亮，缺失时只是没有高亮 */
     transition: none;
   }

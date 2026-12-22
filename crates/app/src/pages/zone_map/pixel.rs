@@ -1,4 +1,6 @@
-//! CQ / ITU 分区地图：按分区着色世界地图，可定位呼号 / 实体并查看分区构成。
+//! CQ / ITU 分区地图（像素风）：按分区着色世界地图，可定位呼号 / 实体并查看分区构成。
+//!
+//! 保留旧版三张卡：工具栏 + 地图 → 40 / 90 枚图例胶囊 → 分区构成；现代风另见 `modern/`。
 
 use ham_web_core::dxcc;
 use ham_web_core::zone::{
@@ -12,12 +14,9 @@ use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage};
 use crate::i18n::{t, tf, tp};
 use crate::pages::map::ZoneMap;
 use crate::ui::{Button, Chip, ChipGroup, Input, Size, Variant};
-use crate::util::set_title;
 
 #[component]
-pub fn ZoneMapPage() -> impl IntoView {
-  set_title("radio.cq-itu-zone-map");
-
+pub(super) fn PixelZoneMapPage() -> impl IntoView {
   let url_query = use_query_map();
   let is_cq = RwSignal::new(true);
   let query = RwSignal::new(url_query.with_untracked(|q| q.get("q")).unwrap_or_default());

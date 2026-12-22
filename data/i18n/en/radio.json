@@ -174,7 +174,7 @@
     "other": "{} DXCC entities"
   },
   "radio.callsign-or-entity-name": "Callsign or entity name",
-  "radio.callsign-or-entity-placeholder": "Callsign or entity name (e.g. BG4XYZ, Japan)",
+  "radio.callsign-or-entity-placeholder": "Callsign or Chinese entity name (e.g. JA1AA)",
   "radio.callsign-breakdown": "Callsign breakdown",
   "radio.callsign-lookup": "Callsign Lookup",
   "radio.callsign-e-g-bg1xxx": "Callsign (e.g. BG1XXX)",

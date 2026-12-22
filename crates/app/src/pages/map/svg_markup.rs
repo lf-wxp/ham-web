@@ -58,6 +58,11 @@ pub(super) fn clicked_key(ev: &leptos::ev::MouseEvent) -> Option<String> {
     .then(|| hit.get_attribute(KEY_ATTR))?
 }
 
+/// 悬停事件落在哪个区域上：与 [`clicked_key`] 同一条委托链，供悬浮读数使用。
+pub(super) fn hovered_key(ev: &leptos::ev::MouseEvent) -> Option<String> {
+  clicked_key(ev)
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;

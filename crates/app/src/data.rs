@@ -389,13 +389,65 @@ thread_local! {
   static BINARY: RefCell<HashMap<&'static str, Rc<dyn std::any::Any>>> = RefCell::new(HashMap::new());
 }
 
+/// [`load_binary_with_retry`] 的结果：状态信号 + 失败后的重试回调。
+pub struct BinaryLoad<T> {
+  /// 当前加载状态；就绪值是共享的 `Arc<T>`。
+  pub state: leptos::prelude::ReadSignal<LoadState<Arc<T>>>,
+  /// 失败后重新拉取并解码；加载进行中重复触发不会并发第二次。
+  pub retry: leptos::prelude::Callback<()>,
+}
+
+fn cached_binary<T: 'static>(url: &str) -> Option<Arc<T>> {
+  BINARY.with_borrow(|m| m.get(url)?.downcast_ref::<Arc<T>>().cloned())
+}
+
+/// 初次加载和重试共用同一条路径。同步查缓存、登记在途请求，避免两个组件同时挂载时重复拉取。
+fn start_binary_load<T: Send + Sync + 'static>(
+  url: &'static str,
+  decode: impl FnOnce(&[u8]) -> Option<T> + 'static,
+  set_state: leptos::prelude::WriteSignal<LoadState<Arc<T>>>,
+) {
+  let deliver = move |result: Option<Arc<T>>| {
+    // 请求回来前组件可能已经卸载，`try_set` 会丢弃这次交付。
+    let _ = set_state.try_set(result.map_or(LoadState::Failed, LoadState::Ready));
+  };
+  if let Some(hit) = cached_binary(url) {
+    crate::after_paint::after_next_paint(move || deliver(Some(hit)));
+    return;
+  }
+  if let Some(pending) = Inflight::pending(url) {
+    // 只跟随这一轮的结果；失败时等待者也进入失败态，不逐个接手重试。
+    spawn_local(async move {
+      let _ = JsFuture::from(pending).await;
+      deliver(cached_binary(url));
+    });
+    return;
+  }
+  let inflight = Inflight::register(url);
+  spawn_local(async move {
+    let result = fetch_bytes(url)
+      .await
+      .ok()
+      .and_then(|bytes| decode(&bytes))
+      .map(Arc::new);
+    if let Some(value) = &result {
+      BINARY.with_borrow_mut(|m| {
+        m.insert(url, Rc::new(Arc::clone(value)));
+      });
+    }
+    drop(inflight);
+    deliver(result);
+  });
+}
+
 /// 拉取 `url` 并用 `decode` 解码，返回随结果更新的 [`LoadState`]（就绪值是共享的 `Arc<T>`）。
 ///
 /// 供「几何二进制」类地图组件共用（`dxcc-entities.bin`、`cn-provinces.bin`）：它们的差别只有
 /// 地址、解码函数与失败时的文案，视图与文案仍由调用方决定。必须在组件体里调用（信号归属于
 /// 当前组件，组件销毁后结果会被丢弃而不是写入已失效的信号）。
 ///
-/// 解码结果在本次会话内缓存：再进地图页不再下载、解码。缓存命中时也**等新页面第一帧画出来**才交付
+/// 同一地址应使用同一解码器：并发调用共用一次请求与解码，成功结果在本次会话内缓存。
+/// 缓存命中时也**等新页面第一帧画出来**才交付
 /// （`after_paint`）：地图是一整片 SVG（世界地图上千个多边形），在换页那个任务里同步建完，
 /// 点下链接到新页面出现就要多等这一整片的时间。
 pub fn load_binary<T, F>(
@@ -406,36 +458,43 @@ where
   T: Send + Sync + 'static,
   F: FnOnce(&[u8]) -> Option<T> + 'static,
 {
-  // 通配导入把 `try_set` 所在的信号 trait 带进作用域（popover / dialog 同样这样用）。
+  let (state, set_state) = leptos::prelude::signal(LoadState::Loading);
+  start_binary_load(url, decode, set_state);
+  state
+}
+
+/// [`load_binary`] 的可重试版本（现代风分区地图的「加载失败 → 重试」用）。
+///
+/// 与 [`load_binary`] 共用会话缓存与「首帧后再交付」的口径；区别是解码函数要能重复调用，
+/// 并返回一个重试回调：失败后点重试先把状态切回加载中，再重新拉取。
+pub fn load_binary_with_retry<T, F>(url: &'static str, decode: F) -> BinaryLoad<T>
+where
+  T: Send + Sync + 'static,
+  F: Fn(&[u8]) -> Option<T> + Send + Sync + 'static,
+{
   use leptos::prelude::*;
 
   let (state, set_state) = signal(LoadState::Loading);
-  let cached = BINARY.with_borrow(|m| {
-    m.get(url)
-      .and_then(|v| Rc::clone(v).downcast::<Arc<T>>().ok())
-      .map(|v| Arc::clone(&v))
-  });
-  if let Some(hit) = cached {
-    crate::after_paint::after_next_paint(move || {
-      let _ = set_state.try_set(LoadState::Ready(hit));
+  let decode = Arc::new(decode);
+  let start = move || {
+    let decode = Arc::clone(&decode);
+    start_binary_load(url, move |bytes| decode(bytes), set_state);
+  };
+  start();
+  let retry = Callback::new(move |()| {
+    // 只允许一次 Failed → Loading；连点、已就绪或组件已卸载都不再发请求。
+    let changed = set_state.try_maybe_update(|current| {
+      let failed = matches!(current, LoadState::Failed);
+      if failed {
+        *current = LoadState::Loading;
+      }
+      (failed, failed)
     });
-    return state;
-  }
-  leptos::task::spawn_local(async move {
-    let next = match fetch_bytes(url).await {
-      Ok(bytes) => decode(&bytes).map_or(LoadState::Failed, |v| {
-        let v = Arc::new(v);
-        BINARY.with_borrow_mut(|m| {
-          m.insert(url, Rc::new(Arc::clone(&v)));
-        });
-        LoadState::Ready(v)
-      }),
-      Err(_) => LoadState::Failed,
-    };
-    // 组件在请求回来之前就被销毁时，信号已被回收：`try_set` 把值还回来，丢弃即可（`set` 会 panic）。
-    let _ = set_state.try_set(next);
+    if changed == Some(true) {
+      start();
+    }
   });
-  state
+  BinaryLoad { state, retry }
 }
 
 /// 持有 `setTimeout` 句柄，析构时清除，避免超时定时器在请求提前结束后空转。
@@ -537,7 +596,7 @@ const SHORT_CACHE_DURATION: i64 = 10 * 1000;
 struct Cache {
   config: Option<Rc<BankConfig>>,
   questions: HashMap<String, Questions>,
-  /// 题库和知识库词典按地址合并在途请求，各自保留原有的缓存与重试策略。
+  /// 题库、知识库词典和地图几何按地址合并在途请求，各自保留缓存与重试策略。
   inflight: HashMap<String, js_sys::Promise>,
   status: HashMap<String, VersionStatus>,
 }

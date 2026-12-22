@@ -1,9 +1,10 @@
 # S9 · CQ / ITU 分区地图页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/zone-map` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_zone_map`（`docs/design/modern/s9/src/pages/pg_zone_map.js` + `s9/style/page-specific.css` 的 `.s9-zone-*` 段），
-> **产品页未改**（`crates/app/src/pages/zone_map.rs` 与 `pages/map/` 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/zone_map.rs`、`pages/map/zone_map.rs`、`zone_overlay.rs`、`map_view.rs`，
+> `pg_zone_map`（`docs/design/modern/s9/src/pages/pg_zone_map.js` + `s9/style/page-specific.css` 的 `.s9-zone-*` 段）。
+> **当前状态**：现代风产品页已按本方案落成（`crates/app/src/pages/zone_map/modern/`），像素风保留旧版三张卡
+> （`crates/app/src/pages/zone_map/pixel.rs`）；落地记录与验收见 §9。
+> **功能基线**：重写前 `crates/app/src/pages/zone_map.rs`、`pages/map/zone_map.rs`、`zone_overlay.rs`、`map_view.rs`，
 > `crates/core/src/zone.rs`、`dxcc.rs`、`crates/core/data/dxcc.txt` 与 `public/dxcc-entities.bin` 的**现行全部功能**——页头标题 / 副标题、
 > CQ 40 / ITU 90 制式切换、呼号或实体名定位、清除、地图拖拽 / 缩放 / 重置、悬停经纬度、点区域选分区、
 > 40 / 90 项分区图例（含 0 实体的分区）、分区构成（实体列表 / 点击高亮）、5 条概念、4 条要点，以及路由外壳追加的
@@ -591,7 +592,7 @@
 
 ### 6.3 不改的事
 
-- 产品页（`crates/app/src/pages/zone_map.rs`、`pages/map/`）本次不动；像素风 / 现代风的产品落地另行决定。
+- 设计阶段边界：设计板不直接改产品页；现代风产品落地见 §9（像素风保留旧版三张卡）。
 - 数据源、core 计算、路由、`?q=` 读取、页尾相关主题均不改。
 
 ---
@@ -768,3 +769,81 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 验证：本次用 `e2e/` 的 Playwright 打开设计板，桌面 1440 与 390px 预览分别检查布局、交互、控制台错误与横向溢出；
 逐项见 §8.3。
+
+---
+
+## 9. 产品落地记录（2026-12-22）
+
+现代风 `/zone-map` 已按本方案落成 S9 分区台（ZONE PLOTTER），像素风保留旧版三张卡（工具栏 + 地图 → 40 / 90 枚图例胶囊 → 分区构成）。
+
+- **文件与划分**：`crates/app/src/pages/zone_map/mod.rs` 按皮肤派发（设标题 `radio.cq-itu-zone-map`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版页面（经 `KnowledgePage` 挂词典）。现代风拆为 `crates/app/src/pages/zone_map/modern/`：`page.rs`（页头与分区台同步首帧；常识与要点包 `Deferred min_height="22rem"`）、`head.rs`、`head_side.rs`、`console.rs`、`tools.rs`、`map_panel.rs`（加载 / 失败重试 / 就绪三态与地图说明）、`map_canvas.rs`（共享 `MapView` + `ZoneOverlay` + HUD / 悬停实体气泡）、`rail.rs`（未选 / 已选 / 空区三态、实体行、sr-only 播报）、`ruler.rs`、`ruler_grid.rs`、`ruler_cell.rs`（40 / 90 格与 roving tabindex）、`concepts_panel.rs`、`concept_row.rs`、`tips_panel.rs`、`tip_row.rs`、`state.rs`（跨区块 `Copy` 状态）与 `mod.rs`（共享计数 / 文案 / 单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Summary` 总量 / 副标题 / 范围说明 / 右栏）、`ModernPanel`（常识与要点两块 `H2` 面板，`flush=true`，`title_id` / `aria_labelledby`）、`Deferred`、`TextValue`、`Badge` / `BadgeTone::{Warn, Blue}`、`ui::Button` / `ui::Input`（`InputType::Search`，前缀放大镜与内联错误）、`ModernIcon` / `MIcon::{Search, Grid, Info, Loader, CircleDot}`、`kit_modern::width_style`、`i18n::{t, tf, tf_parts, tp}`、`data::kt_tracked` + `use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`，以及地图共享组件 `pages::map::{MapView, ZoneOverlay}`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **共享组件的可选扩展**：`MapView` 新增可选 `reset: Signal<u32>`（外部复位计数，首轮挂载不动作，避免覆盖 `?q=` 的初始聚焦）、`hide_hover_tip: bool`、`zoom_button_size` 与 `data-map-root` / `data-map-svg` / `data-map-zoom` 钩子；缩放按钮默认 `Size::IconSm`，仅现代风分区台传 `Size::IconXs`。`ZoneOverlay` 新增可选 `selected_zone`（选中分区提亮、其余压暗；空区不压暗）、`plotter`（分区台描边、中心点尺寸与金色脉冲）与 `on_hover`（委托悬停回调），并仅在 `plotter` 或存在选中分区时为节点输出 `data-zn-on/dim/hit`（像素风 / 呼号页不输出冗余属性）。`data.rs` 新增 `load_binary_with_retry` / `BinaryLoad`，与 `load_binary` 共用会话缓存、同地址在途请求、解码及交付；只允许从失败态重试。
+- **数据口径**：两套皮肤共用 `ham_web_core::zone`。新增 `zone_counts` / `empty_zones` / `occupied_zone_count` / `max_zone_count` / `zone_entity_count` / `entity_count` / `centered_entity_count` / `zone_color_lifted`（提亮 6 个百分点，封顶 76%，地图选中填色与标尺 / 读数色条同源）/ `coord_text`（`35.7°N 139.7°E`），并补 3 条单测；页头总量（340 / 40 / 90 / 5 + 36）、面板口径（5 条 / 4 条要点）、标尺口径与空区脚注（CQ 02 / 03 / 04 / 18 / 19；ITU 36 个取前 5 例）、读数栏相对条分母与空区 / 定位文案都由同一份实体表派生；形状计数在边界二进制就绪后由 `shapes.len()` 与 `centered_entity_count` 显示，加载中 / 失败回退为实体总数。
+- **i18n**：新增 52 条 `knowledge.zn-*` 词条（zh / en / es 三份齐全；`zn-count-entities` / `zn-entity-count` / `zn-readout-detail` / `zn-live` / `zn-cell-aria` 为复数词条，`zn-cell-aria` 与 `zn-live` 走 `tp`）；复用 `contest.cq-zone` / `log.tqsl-itu-zone`（制式名）、`log.locate` / `exam.clear` / `exam.retry`、`tools.callsign-knowledge` / `shell.dx-awards`、`radio.callsign-or-entity-*`、`radio.coloured-by-primary-zone`、`exam.formula-item-count`、`knowledge.cw-tip-count` 与 `radio.zone-with-entity`。实体名、5 条概念与 4 条要点沿用既有 `data/knowledge-i18n/{en,es}/{dxcc,zone}.json`，无需新增译文；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/64-zone-map.css`（94 个 `md-zn-*` 类，已追加到 `kit.css`、`docs/ui/modern-classes.md` 3756 类 / 229 组与 `docs/ui/modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板规则同步加入 `.md-zn-page` / `.md-zn-title-en` / `.md-zn-count` / `.md-zn-scope`。地图底图与交互复用 `MapView`（拖拽 / 滚轮 / 双指 / 双击 / 缩放按钮 / 聚焦 / 平铺延后），选中提亮 / 压暗 / 定位金边与脉冲由 `ZoneOverlay` 数据属性 + 页面 CSS 控制；脉冲只改 `transform` / `opacity`，滚出视口暂停（`data-pause-offscreen`）并在 `prefers-reduced-motion` 下静止保留金圈。定位失败改为输入框下方 `role=alert` + `aria-invalid`（输入即撤错误、撤掉旧定位金标、保留已选分区）；清除同时复位输入 / 错误 / 定位 / 选中 / 视图；制式切换有定位跟实体、无定位清空选中；标尺支持 roving tabindex + 方向键（按实际 10 / 15 列）+ Home / End，只移焦点不自动选中。
+- **设计期说明清理**：删除页头 `SIG · MAP` / `STATIC · 编译期` 签名徽标与分区台「示例 · CQ 25」演示标签；状态词 `READY / LOCKED / EMPTY` 改写为三语读者语言（待选择 / 已锁定 / 空分区）；空区口径删去「计数由实体表派生，不预置」；面板 meta 只留 `5 条` / `4 条要点`；设计板专用的状态矩阵 / 数据契约 / 族级参考 / 页尾位置面板不进产品页（页尾相关主题仍由外壳追加）；加载失败改用读者句「边界数据加载失败」+ 重试，不显示 `cargo make dxcc-map` 开发指引。保留地图近似说明（复用既有读者向文案）、概念第 05 条「本图口径」金标与「空分区是真实读数」口径。
+- **产品映射与取舍**：
+  - **共享样式归一化**：标题 30px / `<720` 26px / `<480` 24px（设计板 34 / 29 / 26）；工具栏分段 / 输入 / 按钮统一 32px 控件档（设计板 34px）；地图缩放按钮 24px。断点沿用设计板白名单（1024 / 900 / 720 / 480）；页头右栏在 `<1024` 由共享网格折到范围说明下方（组件行 5、横向排列），设计板原为 `<900`；常识 / 要点仍在 `<900` 单列，ITU 标尺 `<720` 转 10 列。
+  - **窄屏取舍（登记）**：分区台 meta 的 `CQ 40 / ITU 90` 徽标保留到 `<480` 才收起（设计板在 `<720` 收起首枚 tag；本页删去「示例」标签后只剩两枚，不挤，保留口径）；地图缩放按钮 `<480` 保持 24px（设计板 21px，保住触控目标）。
+  - **三语 / 中文最小字号**：含中文的小字走 `--md-text-xs` / `--md-text-3xs`（中文 12px；纯拉丁编号 / 计数保留 9–10px；HUD 光标与选区分区计数同样走 3xs token）；西语多计数句按 i18n 守卫改写（`{} + {} vacías`、`fronteras {} / puntos {}`、`en CQ {} y ITU {} no hay muestras entre {} entidades`）。
+  - **实体行排序**：沿用 `ham_web_core::zone::{entities_in_cq, entities_in_itu}` 的 UTF-8 中文名升序（与像素风一致），设计板 `localeCompare('zh')` 的拼音序不作逐字对齐；两种都是确定序，不新增拼音依赖。
+  - **地图着色实现**：底图 / 经纬网 / 三份平铺仍由 `MapView` 管；`ZoneOverlay` 沿用「拼标记 → `inner_html` 一次解析」的既有机制，选中 / 定位 / 切换制式只重写叠加层标记与属性（提亮填色、`data-zn-*`），不重建底图与地图实例；共享地图首次进入的布局成本见性能记录 §3。
+- **无障碍**：页面 `h1` → 面板 `h2` → 概念术语 `h3` 不跳级；每块 `ModernPanel` 以标题 id 作 `aria-labelledby`，分区台 section 同理；制式组 `role=group` + `aria-pressed`；标尺每个格 `aria-label` 含制式 / 分区号 / 实体数 / 空区标记，两套网格分别在 `role=group` 内；读数栏 `aside` 带区域名，实体行 `aria-pressed`，`role=status` sr-only 播报一句读数；地图 `role=img` + 读屏名；HUD / 气泡纯展示不参与指针命中（`pointer-events: none`）；HUD 制式灯与装饰色条 `aria-hidden`；无可见标签输入框带 `aria-label` 与 `placeholder`；焦点环沿用全站 2px 虚线 `--md-blue`。
+- **验证**：
+  - `cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7940 条 × 3 / check-ui / check-structure / 知识库词典 / 设计板与数据守卫）；`cargo make build-web`、`cargo make size-check` 通过（68 项资源在预算内）。
+  - 首版发布构建的体积实测与预算见 [性能记录](../../engineering/performance.md) §5.2。
+  - 发布版 Chromium：`zone_map_modern.spec.ts` **13/13**（页面 / 工具条 / 地图 + 读数 + 标尺、定位 / 错误 / 清除 / 点选 / 悬停 / 键盘、加载失败重试、原地切语言、三语 × 13 档宽度、5 组 axe、像素风冒烟）；`responsiveness.spec.ts` 现代风分区地图延迟挂载 **1/1**、世界地图首帧平铺 **1/1**；`maps.spec.ts` 分区地图 / DXCC / 叠加层 **3/3**；`i18n_plural.spec.ts` **2/2**；`/zone-map` 的 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 在现代风 / 像素风各 **3/3**。
+  - 延迟挂载占位实测（发布版 × 1440 / 1024 / 900 / 720 / 640 / 480 / 390 / 320）：常识与要点最低高度为中文 363px（1440）、英文 465px、西语 465px；占位 `22rem`（352px）低于三语下限。
+
+### 9.1 落地复核与修复追踪（2026-12-22）
+
+- [x] **ZN-01 · P2 · 页头重叠（布局）**：`<1024` 共享网格把页头右栏放到第 1–2 行，与标题重叠；改为组件行 5 + 横向排列（`justify-self: stretch`），并在三语 × 13 档宽度断言右栏在范围说明下方。
+- [x] **ZN-02 · P2 · `?q=` 初始定位被复位（交互）**：`MapView` 的 `reset` Effect 挂载首跑把聚焦视图拉回整图；改为记录上次复位计数，首轮不动作。回归断言 `/zone-map?q=JA1AA` 自动定位后 `viewBox` 已缩放，清除后回到 `0 0 720 360`。
+- [x] **ZN-03 · P2 · 读屏文本连读（无障碍）**：HUD 选区分区号与实体数、光标标签与坐标、已定位徽标与分区号之间没有文本空格，读屏会连读成 `CQ 253 实体` / `光标—`；补显式空格并加断言。
+- [x] **ZN-04 · P2 · 设计期说明清理（文案）**：删除页头 `SIG · MAP` / `STATIC · 编译期`、示例标签、「计数由实体表派生」与页脚开发指引；状态词本地化为三语读者语言；e2e 断言禁用词不出现、meta 只留可读计数。
+- [x] **ZN-05 · P2 · 空区与失败态（状态）**：空区选中不压暗全图、读数写 0 并给空区说明；边界加载失败时读数栏 / 标尺仍可用，重试后恢复地图与形状计数。e2e 覆盖两态。
+- [x] **ZN-06 · P3 · 西语多计数文案（i18n）**：西语三条多计数句被 `check-i18n` 拦下，按规则改写并保持占位符顺序；`zn-state-locked` 与既有 `已选中` 中文重复，改为「已锁定」。
+
+### 9.2 refactory-review 复审与修复追踪（2026-12-22）
+
+本轮针对未提交的分区台改动。已验证 **10/10**（P1 × 1、P2 × 5、P3 × 4）。以下按审核顺序记录问题、修复与验收结果。
+
+- [x] **ZN-07 · P1 · 地图点选**：外层 SVG 过早捕获指针，合成点击掩盖故障。单指移动超过 4px 才捕获，双指立即取消点选。真实点击中国多边形、复活节岛中心点和轻触均可定位；拖回原点、双指缩放不误选。
+- [x] **ZN-08 · P2 · 窄屏计数**：320–390px 下标尺裁字。`<480px` 改为上方编号、下方计数，保留十列；两套标尺逐格测量文字边界，另用合成样本验证检测器。
+- [x] **ZN-09 · P2 · 键盘停点**：`tabindex` 只读 `ruler_focus` 与当前制式。方向键从 CQ 01 移到 02 后鼠标点 25，只有 25 可 Tab 进入；切制式、定位、清除也保持单一停点。
+- [x] **ZN-10 · P2 · 离屏脉冲**：改用同节点选择器 `.md-zn-map[data-offscreen]`。实测定位环滚出视口暂停，滚回恢复。
+- [x] **ZN-11 · P2 · 错误提示**：保存失败的原查询，按当前语言渲染。`aria-describedby` 始终关联同一提示节点；空查询、未找到、原地切换中英西语以及编辑后恢复提示均已验证。
+- [x] **ZN-12 · P2 · 地图描边**：排除共享描边工具类与通用地图悬停规则的覆盖。核对默认、选中、定位、悬停的计算颜色，其他地图仍使用原悬停规则。
+- [x] **ZN-13 · P3 · 搜索示例**：英西语改用可检索的 `JA1AA`，说明实体名须用中文。三语示例均已提交验证，分别命中预期实体。
+- [x] **ZN-14 · P3 · 共享地图范围**：分区台单独启用 24px 缩放按钮和定制中心点。现代风 DXCC 地图按钮仍为 32px，像素风中心点半径仍为 1.6 / 2.6。
+- [x] **ZN-15 · P3 · 二进制加载**：两种加载接口共用 `start_binary_load`。模拟首次失败后重试成功；另在请求未完成时从 DXCC 切至分区台再返回，两页共发一次边界请求。
+- [x] **ZN-16 · P3 · 词条数量**：三语 `knowledge.zn-*` 各 52 条，已修正设计和性能记录。
+
+复审验证（取代首版的点选验收结论）：
+
+- **反向验证**：对修复前发布包执行新用例，真实点击后没有中国定位读数、默认描边不是背景色、390px 下 CQ 标尺有 12 格裁切。修复后同一组断言通过。
+- **门禁**：`cargo make ci` 通过，68 项资源在本轮修复前的预算内，未抬高上限。
+- **发布版 Chromium 48/48**：`zone_map_modern.spec.ts` 16 条（含三语 × 13 档宽度、5 组 axe）、`maps.spec.ts` 11 条、复数 2 条、地图签名与皮肤隔离 4 条、首帧与缓存 3 条；另跑 `mobile_overflow.spec.ts` 和 `i18n_layout.spec.ts`，覆盖 `/zone-map`、`/dxcc-map`、`/callsign`、`/callsign-copy`，现代风与像素风各 6 条。
+
+### 9.3 第三轮审核（review）与修复追踪（2026-12-22）
+
+本轮对同一批未提交改动（含前两轮修复后）做审核，结论 **P1 × 0、P2 × 2、P3 × 6**，全部修复并验收。
+
+- [x] **ZN-17 · P2 · 窄屏「已定位」徽标裁切（i18n / 窄屏长文案）**：`.md-zn-hit` 写死 `white-space: nowrap` 且无最大宽度，外层 `.md-zn-console` 又是 `overflow: hidden`。release 实测 320 / 390px：西语最长译文（`Bases Soberanas del Reino Unido (Chipre)`）徽标宽 373px、右缘 410 > 控制台 296 / 366，尾部 `CQ 20` 整段不可见；英语、中文 13 字名在 320px 同样越界。修复：徽标改 `max-width: 100%` + `min-height: 28px` + 内部折行（`white-space: normal`、文本 span `min-width: 0; overflow-wrap: anywhere`、分区号 `b` 不拆行）。e2e 新增三语 × 320 / 390px 断言徽标左右缘留在工具条内、分区号在视口内。
+- [x] **ZN-18 · P2 · 中文 HUD 小字 9px（规范 / 中文最小字号）**：`.md-zn-hud-coords`（「光标」）与 `.md-zn-hud-sel`（「N 实体」）写死 9px，绕过 `--md-text-3xs` 的中文 12px 抬升，违反 `modern.md` §2.6 与本页 §9 的声明。修复：两处改 `font-size: var(--md-text-3xs)`（zh 12px / en·es 10px），纯拉丁坐标与分区号 `b` 保持 10px。e2e 三语断言 HUD 计算字号为 `12px`（zh）/ `10px`（en·es）。
+- [x] **ZN-19 · P3 · 超长无空格查询的错误句被裁切（逻辑 / 错误处理）**：`.md-zn-hint, .md-zn-error` 缺 `min-width: 0` / `overflow-wrap`，输入 60–120 个无空格字符再定位时错误句被 `.md-zn-console` 裁掉（文档级 `scrollWidth` 仍为 0，横向溢出用例抓不到）。修复：补 `min-width: 0; overflow-wrap: anywhere`；e2e 三语 × 320 / 390px 用 80 个 `Q` 验证错误句不超出控制台、无自滚动与横向溢出。
+- [x] **ZN-20 · P3 · 页头右栏同名容器套两层（结构）**：`ModernInstrumentHead` 的 `classes.side` 已生成 `.md-zn-head-side`，`ZnHeadSide` 根节点又写同一类名，实测 DOM 有两层同名容器。修复：`ZnHeadSide` 直接返回标签行与形状注两个子节点（多根片段），容器只由 `ModernInstrumentHead` 提供；e2e 断言 `.md-zn-head-side` 只有 1 个且 `.md-zn-head-tags` 是其直接子节点。
+- [x] **ZN-21 · P3 · 两处响应式取舍未登记（文档）**：分区台 meta 首枚徽标隐藏断点（产品 `<480` / 设计板 `<720`）与地图缩放按钮 `<480` 保持 24px（设计板 21px）。保留现状（两枚徽标不挤、触控目标不缩）并登记进 §9「窄屏取舍」与 CSS 注释。
+- [x] **ZN-22 · P3 · 非分区台叠加层冗余 `data-zn-*`（性能）**：`ZoneOverlay` 在 `plotter = false` 时仍给约 340 × 3 个多边形 / 圆点输出恒为 `0` 的 `data-zn-on/dim/hit`。修复：仅 `plotter || selected.is_some()` 时输出；`maps.spec.ts` 像素风用例断言多边形与圆点没有 `data-zn-on` 属性。
+- [x] **ZN-23 · P3 · 现代风单数复数无断言（测试）**：三语用例只断言 count = 0 / 3 / 340 等 `other` 形态。修复：现代风 e2e 在三语下选 CQ 01（仅阿拉斯加 1 个实体），断言读数、详情、HUD、live 与标尺 `aria-label` 均取 `one` 变体。
+- [x] **ZN-24 · P3 · 形状计数回退表达式重复（规范）**：`head_side.rs` 与 `tools.rs` 各自写 `Some → 形状文案 / None → 实体总数`。修复：收进 `modern/mod.rs::shapes_or_entities_text` 并补单测（`None` 回退与 `Some` 走各自文案）。
+
+验收结果（见下方「本轮验证」）：
+
+本轮验证（2026-12-22，发布构建）：
+
+- **反向复现**：修复前发布包实测 320 / 390px：es 长名徽标右缘 410 > 控制台 296 / 366、中文 13 字名右缘 306 > 296、80 个 `Q` 的错误句宽 546 / 右缘 583 > 296；修复后同一组断言通过。
+- **门禁**：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7940 条 × 3 / check-ui / check-structure 3756 类 / e2e 覆盖清单）；`cargo make build-web` 与 `cargo make size-check` 通过（68 项资源在预算内；主包 wasm br 3,070,893 B，样式表 br 122,159 B，仅同步基线、未抬上限，见 [性能记录](../../engineering/performance.md) §5.2）。
+- **发布版 Chromium**：`zone_map_modern.spec.ts` **19/19**（新增三语 × 长实体名 / 长错误句窄屏用例与单数复数、HUD 字号、单层右栏断言）、`maps.spec.ts` **11/11**（像素风不输出 `data-zn-*`）、`responsiveness.spec.ts`（分区地图 3 条）**3/3**、`mobile_overflow.spec.ts`（现代风 `/zone-map` 三语 320 / 390px）**3/3**、`i18n_layout.spec.ts`（186 路由 × 3 语）**3/3**、`i18n_plural.spec.ts` **2/2**。
+- **单测**：`cargo test -p ham-web-app zone_map` **5/5**（含 `shapes_or_entities_text` 回退与就绪断言）。

@@ -214,28 +214,32 @@ test("分区地图：点多边形与点无几何实体的圆点，都定位到�
   const map = page.getByRole("img", { name: /^CQ \/ ITU 分区地图/ });
   await expect(map).toBeVisible();
   // 区域标识写在每个节点的 `data-key` 上（DXCC 编号）；中国（318）是有几何的实体。
-  const china = map.locator('polygon[data-key="318"]').first();
+  const tile = map.locator('g[transform="translate(0 0)"]');
+  const china = tile.locator('polygon[data-key="318"]').first();
   await expect(china).toBeAttached({ timeout: 15_000 });
   // 悬停提示是节点自己的 `<title>` 子节点（形状没变，样式的 `:has(> title)` 规则才认）。
   await expect(china.locator("> title")).toContainText("中国");
-  await china.dispatchEvent("click");
+  // 必须经过浏览器的指针捕获流程，直接派发 click 会掩盖外层 SVG 截走事件的问题。
+  await china.click();
   await expect(page.getByText("已定位：中国")).toBeVisible();
 
   // 无国界几何的实体画成圆点，走同一条委托。
-  const dot = map.locator("circle[data-key]").first();
-  await expect(dot).toBeAttached();
-  const key = await dot.getAttribute("data-key");
-  expect(key, "圆点应带实体编号").toMatch(/^\d+$/);
-  await dot.dispatchEvent("click");
-  await expect(page.getByText(/^已定位：/)).not.toContainText("中国");
+  const dot = tile.locator('circle[data-key="47"]');
+  await expect(dot).toHaveAttribute("r", "1.6");
+  // 非分区台（像素风）不输出分区态属性，避免 3000 个节点的冗余属性。
+  expect(await china.getAttribute("data-zn-on")).toBeNull();
+  expect(await dot.getAttribute("data-zn-on")).toBeNull();
+  await dot.click();
+  await expect(page.getByText("已定位：复活节岛")).toBeVisible();
+  await expect(dot).toHaveAttribute("r", "2.6");
 });
 
 test("DXCC 世界地图：点实体跳到日志并按实体名过滤", async ({ page }) => {
   await page.goto("/dxcc-map");
-  const china = page.locator('#route-content svg[role="img"] polygon[data-key="318"]').first();
+  const china = page.locator('#route-content svg[role="img"] g[transform="translate(0 0)"] polygon[data-key="318"]').first();
   await expect(china).toBeAttached({ timeout: 15_000 });
   // 点实体只展开下方详情，跳日志是详情里的显式按钮（见 `pages/dxcc_map.rs`）。
-  await china.dispatchEvent("click");
+  await china.click();
   await expect(page.getByRole("heading", { name: "实体详情" })).toBeVisible();
   await page.getByRole("button", { name: "在日志中查看" }).click();
   await expect(page).toHaveURL(/\/log\?q=%E4%B8%AD%E5%9B%BD$/);
