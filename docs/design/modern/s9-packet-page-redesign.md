@@ -1,8 +1,10 @@
 # S9 · Packet Radio 分组无线电页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/packet` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_packet`（`docs/design/modern/s9/src/pages/pg_packet.js` + `s9/style/page-specific.css` 的 `.s9-pkt-*` 段），
-> **产品页未改**（`crates/app/src/pages/packet.rs` 仍是「页头 + 三张同构列表卡」）。
+> **当前状态**：`/packet` 现代风已按本方案落成 S9 分组装配台（`crates/app/src/pages/packet/modern/`），
+> 像素风保留旧版三张列表卡（`crates/app/src/pages/packet/pixel.rs`）。产品落地记录与验证见 §10。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/packet` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_packet`（`docs/design/modern/s9/src/pages/pg_packet.js` + `s9/style/page-specific.css` 的 `.s9-pkt-*` 段）；
+> 设计阶段的产品基线是 `crates/app/src/pages/packet.rs` 的「页头 + 三张同构列表卡」（现为 `packet/pixel.rs`）。
 > **功能基线**：`crates/app/src/pages/packet.rs` 的**现行全部功能**——页头标题「Packet Radio 分组无线电」/ 副标题
 > 「AX.25 · TNC · Winlink 邮件网关」、9 条核心概念（Packet / AX.25 / AX.25 帧 / KISS / TNC / Digipeater / 速率 /
 > Bell 202 / G3RUH）、3 条典型应用（APRS / Packet BBS / Winlink）、4 条操作要点，以及路由外壳追加的
@@ -638,7 +640,7 @@
 
 不新增搜索 / 筛选 / 排序 / 收藏 / 已读 / 掌握度 / 进度存档 / 详情 / 复制 / 分享 / 导出 / 打印 / 页内锚点 / 第二个题库；
 不新增 KISS 帧、TNC 命令、SSID 规划、Winlink 网关架设、报文编码器或频点筛选器；不引入 `PACKET_*` 之外的数据源。
-产品页 `crates/app/src/pages/packet.rs` 本次不改；现代风 / 像素风是否落地由后续产品决策。
+设计板阶段产品页 `crates/app/src/pages/packet.rs` 未改；现代风产品落地见 §10，像素风保留旧版。
 
 ---
 
@@ -700,3 +702,43 @@ python3 -m http.server 8765 --bind 127.0.0.1
 **旧页把 9 条概念压成三张同构列表；新页把同一条分组拆成「协议栈 → 台站链 → 速率台 → 载荷 → 纪律」——
 帧带让 0x7E / 地址 / CRC 可见，档位让 300 / 1200 / 9600 可对照，台站链让 KISS / TNC / 中继的接口可读；
 16 段原文一条不改，能力一条不加。**
+
+---
+
+## 10. 产品落地记录（2026-12-21）
+
+现代风 `/packet` 已按本方案落成 S9 分组装配台（PACKET BENCH），像素风保留旧版「页头 + 核心概念 / 典型应用 / 操作要点三张列表卡」。
+
+- **文件与划分**：`crates/app/src/pages/packet/mod.rs` 按皮肤派发，设标题 `shell.packet-radio`，仅现代风分支挂 `data::use_knowledge_i18n()`；`pixel.rs` 保留旧版页面，由 `KnowledgePage` 挂词典。现代风拆为 `crates/app/src/pages/packet/modern/`：`page.rs`（页头与协议栈同步首帧，台站链 / 速率台 / 应用载荷 / 操作纪律各包一层 `Deferred`，占位下限见[性能记录](../../engineering/performance.md) §2）、`head.rs`、`frame_preview.rs`、`protocol_panel.rs`、`proto_card.rs`、`proto_glyph.rs`、`frame_card.rs`、`frame_band.rs`、`station_panel.rs`、`station_card.rs`、`rate_panel.rs`、`rate_lead.rs`、`rate_ladder.rs`、`modem_card.rs`、`bell_scope.rs`、`bit_frame.rs`、`g3ruh_scope.rs`、`payloads_panel.rs`、`payload_card.rs`、`payload_glyph.rs`、`discipline_panel.rs`、`tip_row.rs`、`mod.rs`（共享计数、面板口径、读屏名与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `ModernCountSpans` 三组计数 / 副标题 / 范围说明 / 右栏帧预览）、`ModernPanel`（五块面板，`H2` 标题 + 右侧可读口径，`flush` 贴边）、`ModernPanelFoot`（五块面板脚注）、`Deferred`、`TextValue`、`kit_modern::flag_attr`、`i18n::{t, tf, tp, pair}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`ham_web_core::text::format_ordinal`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/61-packet.css`（本页 `md-pkt-*` 共 112 个类，追加到 `kit.css` 并同步 `modern-classes.md` 3553 类 / 226 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除列表同步加入 `.md-pkt-page` / `.md-pkt-title-en` / `.md-pkt-count` / `.md-pkt-scope` / `.md-pkt-panel-foot`。设计板 `max-width: 1100px` / `900px` / `720px` / `480px` 归一化为 `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 480px)`（1024、900、720 采用宽档：1024 起页头左文右 330px 帧预览、协议栈 2 卡、台站链 3 卡、速率台 3 档 + 2 调制卡、载荷 3 卡；<1024 页头纵排、帧预览通栏、台站链英文小标收起、速率导语两行网格；<900 帧带 4+3、台站链纵排并隐藏箭头、档位三行、调制卡单列、要点关键词落到正文下；<720 帧预览随操作区收起、协议卡 / 载荷卡单列、内距 13px；<480 标题 24px、帧带格最小高 92px、档位四列收紧、G3RUH 流程纵向）。交互：本页无控件、无链接、无自写悬停动作，沿用 `read` 签名与统一焦点环；帧预览与帧带 `role="img"` + 完整读屏名，台站链 `role="list"` / `listitem`，位帧 `role="img"`，装饰图形 / 序号 / 箭头 `aria-hidden`，各卡 `aria-labelledby` 指向自身标题。
+- **数据口径**：两套皮肤共用 `ham_web_core::packet`。`PACKET_PROTOCOL` / `PACKET_FRAME` / `PACKET_STATIONS` / `PACKET_RATE_LEAD` / `PACKET_RATE_LADDER` / `PACKET_MODEMS` 按原文顺序分组 01–09 并各出现一次；`PACKET_APP_META` 提供三种应用的身份色、形态图示与载荷标签；`PACKET_TIP_META` 提供四个操作域、英文小标、关键词与第 4 条金色强调。`PKT_BELL_MARK_HZ` / `PKT_BELL_SPACE_HZ` / `PKT_BELL_DATA_BITS` / `PKT_G3RUH_RADIO_LABEL` 与标签、流程共用同一组派生值。页头和面板计数全部由数组长度派生。core 新增 **5 条**单测，加上原有数据非空测试共 **6 条**，覆盖分组覆盖全部 9 条概念且不重不漏、帧字段顺序 / 首尾标志 / 地址色、台站链、速率档与 Bell 202 频率 / 位帧 / G3RUH 警示标签、应用形态与操作域。
+- **i18n**：新增 30 条 `knowledge.pkt-*` 词条（zh / en / es 三份齐全；`pkt-app-count` 走 `tp` 复数，`pkt-bit-start` / `pkt-bit-stop` 专用于位帧，`pkt-mark-hz` / `pkt-space-hz` 承载 Bell 202 的 mark / space 标签并经 `PKT_BELL_MARK_HZ` / `PKT_BELL_SPACE_HZ` 拼频率，西语为 `marca de … Hz` / `espacio de … Hz`）；复用 `knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`exam.formula-item-count`、`knowledge.apr-station-chain`、`knowledge.qcode-alias-sep`、`common.pair` 及原页标题与副标题。`knowledge-i18n` 的 en / es `packet.json` 各补 **47 条**派生标签译文（角色 / 读数 / 帧字段 / 台站标签 / 速率档 / 调制标签 / 载荷标签 / 操作域与关键词），合计 **94 条**；已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · READ` 徽标删除；范围说明去掉重复计数与「页尾自测 / 相关主题由路由外壳追加」；协议栈脚注只留「帧字段只示意字段顺序，等宽排版不代表实际字节长度。」；台站链脚注只留箭头与拓扑 / 必经中继边界；速率台脚注只留调制形态示意边界并保留「档位示意 · 非线性轴 · 不是同一把等距刻度」；应用载荷脚注只留三种图标只表示应用形态；操作纪律脚注只留操作域与关键词仅用于扫读；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页；面板 meta 只留可读计数与分组。
+  - **无障碍**：帧预览与帧带整块 `role="img"` 并用动态读屏名完整读出 7 个字段（词典到达后随语言更新）；台站链 `role="list"` + `listitem`，箭头 `aria-hidden`；位帧 `role="img"` 读出起始 / 数据 / 停止位；装饰图形与序号 `aria-hidden`；卡片 `aria-labelledby` 指向自身 `h3`；面板标题 `H2`，`read` 签名不给仪器标题编号；无 role 的 `div` 不挂 `aria-label`。
+  - **类名拆分与对比度**：设计板的 `.s9-pkt-scope` 同时用于页头范围说明与 AFSK 双音示波屏（后置规则会把页头边界也画成屏幕框）；产品拆为页头 `.md-pkt-scope`（沿用共享网格页头规则）与示波屏 `.md-pkt-afsk` / `-row` / `-label` / `-wave`，外观分别回到设计说明的「一行边界文字」与「调制形态屏」。浅色下带底色的帧格（0x7E 橙格 / 地址蓝格）上 muted 注记与蓝色 key 实测 4.27–4.35:1；文字向正文色收一档（蓝格 key 25% 前景混色、注记 28% 前景混色），保持原底色与层级并过 4.5:1。西语等长译文在帧预览格、帧字段格与 chip 内允许折行，避免窄屏横向溢出。
+  - **三语 / 响应式**：各层字号按原型对齐（标题 30 / 26 / 24px，范围说明 12.5px 桌面 / 12px 窄屏，页头计数全档 12px，正文 12.5–13px）；纯英文 / 数字微标签 9.5–10px 按原型固定，含中文的 9.5–11.5px 小字（帧预览注、帧字段注、档位注）在中文界面由 `html[lang^="zh"]` 抬高到 12px（`docs/ui/modern.md` §2.6）；英文 / 西语长文案允许在列内折行，三语 320–1440px 无横向溢出。
+- **验证**：发布版体积与预算见[性能记录](../../engineering/performance.md) §5.1–§5.2，延迟挂载占位见同文档 §2；`packet_modern.spec.ts` 与 `responsiveness.spec.ts` 的挂载守卫覆盖三语、多宽度、深浅色 axe 与像素风冒烟。
+
+### 10.1 未提交变更复审 TODO（2026-12-21）
+
+`refactory-review` 基线：`99e43eb1`，范围为 `/packet` 重构的 47 个未提交文件。产品页验收 **5/5**，与 §8 的设计板验收分开记录。
+
+- [x] **PKT-01 · P2 帧预览对比度**：预览与正文共用有色格注色。旧版浅色标志格在新增断言下实测 4.236:1，低于 4.5:1；修复后标志格 5.86:1、地址格 6.03:1、普通格 4.70:1。深浅色均逐格验证 7 个标签。
+- [x] **PKT-02 · P2 停止位**：西语按钮动词 `Detener` 改为位帧名词 `Parada`。起止列按译文宽度保底，数据位等分余量。320px 下原文字越界 4.83px，修复后 320 / 360px 下均为 38.34px 文字、42.34px 格宽。三语 × 12 档宽度逐位检查单行与文字左右边界。
+- [x] **PKT-03 · P3 操作纪律脚注**：去掉设计期说明与方位假设，三语仅保留扫读提示，已同步[文案清单](s9-product-copy-cleanup.md)及页面断言。
+- [x] **PKT-04 · P3 词典订阅**：父组件仅在现代风分支注册 `Effect`，像素风交给 `KnowledgePage`。现代风英西译文与像素风西语重载均通过。
+- [x] **PKT-05 · P3 正文回归**：补齐协议、台站、应用的 8 段漏检正文。现代风按 DOM 顺序核对 16 段原文及两份词典对应的译文，缺段、重复、错序或内容变化都会失败。
+
+发布版验证：`cargo make ci` 通过；`packet_modern.spec.ts` 与 `responsiveness.spec.ts` 的 Packet 专项 **13/13**（含检测器自测、首帧、深浅色 axe）；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/packet`，像素风和现代风各 **6/6**。体积与余量见[性能记录](../../engineering/performance.md) §5.1。
+
+### 10.2 未提交变更复核 TODO（2026-12-21 · 第二轮）
+
+`refactory-review` 第二轮：范围为首轮落地 + §10.1 修复后的 47 个未提交文件，结论 **P1 / P2 0 项、P3 3 项**，逐项落为 PKT-06–08。
+
+- [x] **PKT-06 · P3 位帧起止文案（登记为有意偏离）**：原型 `pg_packet.js:263-265` 与设计文档写「起始 / 停止」，产品用「起始位 / 停止位」（与位帧读屏名 `knowledge.pkt-bell-bits-aria` 的「1 个起始位 + 8 个数据位 + 1 个停止位」一致）。改回「停止」会与 `common.stop` 的中文释义重复（`check-i18n` 要求中文释义唯一；改共用会把西语按钮文案退回动词 `Detener`），故保留产品文案并在此登记为有意偏离；`docs/ui/modern.md` 的 `.md-pkt-*` 行同步写「起始位 / 停止位」，e2e 逐字锁定。
+- [x] **PKT-07 · P3 章节号守卫**：`packet_modern.spec.ts` 补 5 个 `.md-pkt-page h2.md-panel-head-title` 的 `::before` content 全为 `none` 的断言（章节号由 `interaction.css` 的 `read` 签名用 CSS 生成，文字断言捕获不到；类名漂移导致标题多出章节号时红），与 `sstv_modern` / `aprs_modern` 同口径。
+- [x] **PKT-08 · P3 西语一致性**：es 其余四个面板标题统一为双语（`PILA DE PROTOCOLOS / PROTOCOL STACK`、`BANCO DE VELOCIDADES / RATE DECK`、`CARGAS ÚTILES / PAYLOADS`、`DISCIPLINA OPERATIVA / OPERATING NOTES`），与复用的 `knowledge.apr-station-chain`（`CADENA DE ESTACIONES / STATION CHAIN`）一致；Bell 202 的 `mark 1200 Hz` / `space 2200 Hz` 在 core 里是不含中文的英文技术词，知识库词典只收中文源句（`drift` 校验拒绝非中文 key），新增界面词条 `knowledge.pkt-mark-hz` / `knowledge.pkt-space-hz`（zh / en 为 `mark {} Hz` / `space {} Hz`，es 为 `marca de {} Hz` / `espacio de {} Hz`），`modern/mod.rs` 的 `tag_text` 用 `PKT_BELL_MARK_HZ` / `PKT_BELL_SPACE_HZ` 拼频率，双音屏与调制卡标签共用；补 app 单测 `bell_tone_tags_use_frequency_constants_and_ui_copy`（`packet` 单测 **5 条**）；e2e 增 `.md-pkt-afsk-label` 三语断言。新增 `knowledge.pkt-*` 词条由 28 → **30 条**，三语词条各 **7843 条**。
+
+验证（2026-12-21）：`cargo make check` 通过；`cargo make build-web` 通过；`cargo make size-check` 通过（68 项资源；主包 wasm raw **12,122,367 B** / br **3,047,366 B**，余 2,634 B ≈ 0.09%；样式表 br **117,719 B**，余 1,281 B ≈ 1.08%；JS 胶水 **16,747 B**；`sw.js` **5,250 B**；已同步 `perf-budget.json` 基线与 [性能记录](../../engineering/performance.md) §5.1 / §5.2）；`packet_modern.spec.ts` + `responsiveness.spec.ts` Packet 专项 **13/13**（三语 × 12 档宽度、位帧余量、章节号断言、深浅色 axe、像素风冒烟、四块分挂载）。
