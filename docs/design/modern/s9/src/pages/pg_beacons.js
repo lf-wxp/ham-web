@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_beacons.js · 国际信标网络（/beacons）页面级板
-   功能基线：crates/app/src/pages/beacons.rs
+   功能基线：crates/app/src/pages/beacons/pixel.rs（原 beacons.rs）
    + crates/core/src/beacons.rs::{BEACONS, BEACON_BANDS, DASH_POWERS, SLOT_SECS, CYCLE_SECS, beacon_slot}
    + 路由外壳：本路由未登记 topic_quiz::TOPIC_TOPS / related::RELATED，页尾不追加自测与相关主题。
    版面：页头（身份 + 轮询结构）→ 01 当前时隙（轮转盘 + 时隙进度）
@@ -133,7 +133,7 @@ S9.B.pg_beacons = () => {
         <span class="s9-bc-title-en s9-mono">INTERNATIONAL BEACON NETWORK</span>
       </div>
       <p class="s9-bc-sub">NCDXF/IARU · 18 台 5 波段 · 判断传播开通</p>
-      <p class="s9-bc-scope">只做收听速查：现在由哪台发射、5 个波段各在哪一频率、信号怎么读。时隙按本机 UTC 时钟估算；波段表、传播预测与频率协调分别属于 /bands、/propagation、/coordination。</p>
+      <p class="s9-bc-scope">只做收听速查：现在由哪台发射、5 个波段各在哪一频率、信号怎么读。时隙按本机 UTC 时钟估算；波段表、传播预测与频率协调分别属于 /bands、/muf、/coordination。</p>
     </div>
     <div class="s9-bc-head-side">
       <div class="s9-bc-tags">${F.tag('LOCAL CLOCK · 本机时钟')}${F.tag('SIG · READ', { tone: 'blue' })}</div>

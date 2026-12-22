@@ -685,6 +685,80 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  test("现代风国际信标网络：页头与 01 当前时隙首帧可读，02–06 延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-bc-page .md-page-head",
+        ".md-bc-live .md-bc-now-call",
+        ".md-bc-rot .md-bc-item",
+        ".md-bc-bands .md-bc-band",
+        ".md-bc-sig .md-bc-dash",
+        ".md-bc-how .md-bc-step",
+        ".md-bc-acc .md-bc-acc-text",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-bc-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/beacons";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、当前时隙、轮询表、波段、信号、怎么看与精度说明都应挂载").not.toContain(
+      0,
+    );
+    expect(batches.slice(1, 2), "01 当前时隙与页头同步出现").toEqual([batches[0]]);
+    for (const [index, marker] of batches.slice(2).entries()) {
+      expect(marker, `第 ${index + 3} 块应晚于首帧`).toBeGreaterThan(batches[0]);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [
+      ".md-bc-rot",
+      ".md-bc-bands",
+      ".md-bc-sig",
+      ".md-bc-how",
+      ".md-bc-acc",
+    ];
+    const heights = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => document.querySelector(selector)?.offsetHeight ?? 0),
+      panels,
+    );
+    expect(placeholders).toHaveLength(panels.length);
+    for (const [index, height] of heights.entries()) {
+      expect(placeholders[index], `${panels[index]} 首帧应有占位`).toBeGreaterThan(0);
+      expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

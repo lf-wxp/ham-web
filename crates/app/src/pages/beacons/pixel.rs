@@ -1,4 +1,8 @@
-//! 国际信标网络（NCDXF/IARU）速查：18 台信标、5 波段轮询与当前时隙高亮。
+//! 国际信标网络（像素风）：保留旧版「页头 + 当前时隙卡 + 18 台列表 + 5 个频率 +
+//! 信号格式 + 怎么看 + 脚注」。
+//!
+//! 现代风按设计板 `pg_beacons` 落成 S9「信标轮转台」（`modern/`），两套视图共用
+//! `ham_web_core::beacons::{BEACONS, BEACON_BANDS, DASH_POWERS, SLOT_SECS, beacon_slot}`。
 
 use crate::ui::BarMeter;
 use std::time::Duration;
@@ -10,11 +14,9 @@ use leptos::prelude::*;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
 use crate::i18n::{pair, t, tf};
-use crate::util::set_title;
 
 #[component]
-pub fn BeaconsPage() -> impl IntoView {
-  set_title("knowledge.international-beacon-network");
+pub(super) fn PixelBeaconsPage() -> impl IntoView {
   // 本页渲染 `crates/core` 的中文原文（`kt_tracked`），译文词典要自己挂一次拉取，
   // 否则以英文 / 西语直接打开本页时词典永远不来、这些文案停在中文。
   data::use_knowledge_i18n();

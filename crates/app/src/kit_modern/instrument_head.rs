@@ -1,12 +1,12 @@
 //! 仪器页页头（设计板页头行的仪器版）：眉标 + 30px 标题 + 等宽后缀 + 派生计数 +
 //! 副标题 + 范围说明 + 右侧监看 / 读数。
 //!
-//! 全站 27 张现代风仪器页（模拟模式 / 业余电视 / 多国题库对照 / CW 操作 / 数字通信原理 /
+//! 全站 28 张现代风仪器页（模拟模式 / 业余电视 / 多国题库对照 / CW 操作 / 数字通信原理 /
 //! 数字信号处理基础 / 数字语音组网 / FT8 / GNU Radio / 操作证权限 / LoRa / 数字模式 /
 //! 调制理论 / 现代数字模式 / 摩尔斯 / 字母解释法 / 法规原文库 / RTTY / SDR /
 //! APRS 自动位置报告系统 / 慢扫描电视 / 气象卫星接收 / Packet Radio 分组无线电 /
-//! 常用频率 / 传播与电离层 / 频率协调 / CQ / ITU 分区地图）的页头只有
-//! 三处差异：等宽后缀（有或无）、计数区形态（分组词块或单段读数）、右栏监看与范围说明。
+//! 常用频率 / 传播与电离层 / 频率协调 / CQ / ITU 分区地图 / 国际信标网络）的页头只有
+//! 三处差异：等宽后缀（有或无）、计数区形态（分组词块 / 单段读数 / 省略）与右栏监看。
 //! 这里把这层同构页头收成一个组件，调用方只交数据与右栏节点；视觉仍由各页 CSS 的
 //! `md-*-title-en` / `md-*-count` / `md-*-head-side` / `md-*-scope` 类名与
 //! `09-page-head.css` 的网格页头规则控制，DOM 与直接用 `ModernPageHead` 写时逐节点一致。
@@ -39,13 +39,15 @@ pub struct InstrumentSuffix {
   pub text: Signal<String>,
 }
 
-/// 页头计数区的两种形态。
+/// 页头计数区的三种形态。
 #[derive(Clone)]
 pub enum InstrumentCounts {
   /// 分组词块：每组「计数 + 分隔点」，由 [`ModernCountSpans`] 生成（如 `5 概念 · 5 软件 · 4 在线`）。
   Groups(Vec<Signal<String>>),
   /// 单段读数：整句由一个信号给出（如 `26 个字母 · 26 个拼读词 · 听辨 4 选 1`）。
   Summary(Signal<String>),
+  /// 不显示计数行：计数已由右栏面板承接（如国际信标网络的「轮询结构」）。
+  None,
 }
 
 /// 仪器页页头：`ModernPageHead` + 等宽后缀 + 派生计数 + 右栏容器 + 范围说明子节点。
@@ -60,7 +62,7 @@ pub fn ModernInstrumentHead(
   /// 等宽后缀；不显示后缀的页面（摩尔斯 / 字母解释法）不传，只渲染计数区。
   #[prop(optional, into)]
   suffix: Option<InstrumentSuffix>,
-  /// 计数区：分组词块或单段读数。
+  /// 计数区：分组词块、单段读数或不渲染计数行。
   counts: InstrumentCounts,
   /// 右栏内容（监看 / 覆盖尺 / 书脊 / 跳转），外层包 `classes.side`。
   side: ViewFn,
@@ -71,12 +73,13 @@ pub fn ModernInstrumentHead(
   let badge = ViewFn::from(move || {
     let count_node = match counts.clone() {
       InstrumentCounts::Groups(groups) => {
-        view! { <ModernCountSpans class=classes.count groups=groups /> }.into_any()
+        Some(view! { <ModernCountSpans class=classes.count groups=groups /> }.into_any())
       }
-      InstrumentCounts::Summary(summary) => {
+      InstrumentCounts::Summary(summary) => Some({
         let text = summary;
         view! { <span class=classes.count>{move || text.get()}</span> }.into_any()
-      }
+      }),
+      InstrumentCounts::None => None,
     };
     let suffix_node = suffix.map(|suffix| {
       let class = suffix.class;

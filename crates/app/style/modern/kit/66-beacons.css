@@ -1,0 +1,893 @@
+/* ============================================================
+   国际信标网络 /beacons（现代风 · BEACON CAROUSEL 信标轮转台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_beacons.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-bc-*` 段，
+   以及 `docs/design/modern/s9-beacons-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 / 副标题 / 范围说明 + 340px 轮询结构）→
+   01 当前时隙（18 刻度轮转盘 + 当前台 + 10 格时隙进度）→ 02 轮询表（3×6 / 2×9 / 1×18）→
+   03 波段与频率（5 列波段尺）→ 04 信号格式（4 级 −10 dB 功率阶梯 + 末划判读）→
+   05 怎么看（3 步）→ 06 精度说明。
+   首屏只挂页头与 01；02–06 各自包 `Deferred`，占位按三语实测下限。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考面板、静态快照徽标与页头签名徽标不进产品页。
+
+   视口断点归一化到 1024 / 720 / 480；中文界面下含中文的小字走 `--md-text-*`
+   （zh 抬到 12px 起），纯拉丁 / 数字微标签（LIVE SLOT 10px、序号 11px）保持设计字号。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面基础 ---------- */
+  .md-bc-live,
+  .md-bc-rot,
+  .md-bc-bands,
+  .md-bc-sig,
+  .md-bc-how {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* 口径中的 m、s 和 dB 区分大小写。 */
+  .md-bc-page .md-panel-head-meta {
+    text-transform: none;
+  }
+
+  /* ---------- 页头：轮询结构 ---------- */
+  .md-bc-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-bc-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-bc-page .md-bc-scope {
+    font-size: 12.5px;
+  }
+
+  .md-bc-struct {
+    width: 100%;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-bc-struct-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-bc-struct-head span:last-child {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-struct-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 7px;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-border);
+  }
+
+  .md-bc-struct-cell {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 8px;
+    background-color: var(--md-surface);
+  }
+
+  .md-bc-struct-cell b {
+    color: var(--md-gold-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-bc-struct-cell span {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-struct-note {
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 当前时隙 ---------- */
+  .md-bc-live {
+    border-top: 2px solid var(--md-accent);
+  }
+
+  .md-bc-live-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 12px 16px 11px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-bc-no {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-bc-h {
+    margin: 0;
+    font-family: var(--md-font);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-bc-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .05em;
+  }
+
+  .md-bc-clock {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .md-bc-clock b {
+    color: var(--md-fg);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+
+  .md-bc-clock i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-bc-live-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .md-bc-dial {
+    position: relative;
+    width: 220px;
+    height: 238px;
+  }
+
+  .md-bc-dial-svg {
+    display: block;
+    width: 220px;
+    height: 220px;
+  }
+
+  .md-bc-dial-ring {
+    fill: none;
+    stroke: var(--md-border);
+    stroke-width: 1;
+  }
+
+  .md-bc-dial-inner {
+    fill: none;
+    stroke: var(--md-rule);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+
+  .md-bc-tick {
+    stroke: var(--md-fg-muted);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: .62;
+  }
+
+  .md-bc-tick--on {
+    stroke: var(--md-accent);
+    stroke-width: 3;
+  }
+
+  .md-bc-dial-hand {
+    stroke: var(--md-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .md-bc-dial-hub {
+    fill: var(--md-accent);
+  }
+
+  .md-bc-dial-core {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 220px;
+    height: 220px;
+  }
+
+  .md-bc-dial-no {
+    color: var(--md-fg);
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .md-bc-dial-no i {
+    margin-left: 4px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-bc-dial-left {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-dial-foot {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-align: center;
+  }
+
+  .md-bc-now {
+    min-width: 0;
+  }
+
+  .md-bc-now-kicker {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-bc-now-call {
+    margin: 2px 0 5px;
+    color: var(--md-fg);
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+
+  .md-bc-now-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .md-bc-now-loc {
+    color: var(--md-fg);
+    font-size: 14px;
+  }
+
+  .md-bc-now-region {
+    padding: 1px 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-now-slot {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-now-bar {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 3px;
+    margin-top: 14px;
+  }
+
+  .md-bc-now-bar span {
+    height: 8px;
+    border-radius: calc(var(--md-r-xs) - 3px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-bc-now-bar span[data-on='1'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-bc-now-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 7px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 02 轮询表 ---------- */
+  .md-bc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 4px 16px 2px;
+    list-style: none;
+  }
+
+  .md-bc-item {
+    display: grid;
+    /* 徽标列保留原型 38px 基准并按译文放宽（西语 Ahora 比中文「现在」宽），
+       非当前行用 visibility 占位，切台不重排。 */
+    grid-template-columns: 26px 62px minmax(0, 1fr) minmax(0, auto) minmax(38px, auto);
+    align-items: baseline;
+    gap: 7px;
+    padding: 7px 10px 7px 8px;
+    border-bottom: 1px solid var(--md-rule);
+    border-left: 2px solid transparent;
+  }
+
+  .md-bc-item:nth-child(n + 7) {
+    box-shadow: inset 1px 0 0 var(--md-border);
+    padding-left: 14px;
+  }
+
+  .md-bc-item-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-bc-item-call {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    letter-spacing: .02em;
+  }
+
+  .md-bc-item-loc {
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .md-bc-item-region {
+    /* 西语洲名（América del Norte）在 320 宽会超出 auto 列，允许折行而不撑破整行。 */
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .md-bc-item-now {
+    /* 保留译文实际宽度，切台时不挤动相邻字段。 */
+    visibility: hidden;
+    padding: 0 5px;
+    border: 1px solid var(--md-accent);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-bc-item[data-on='1'] {
+    border-left-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-bc-item[data-on='1'] .md-bc-item-no,
+  .md-bc-item[data-on='1'] .md-bc-item-call {
+    color: var(--md-accent-ink);
+  }
+
+  .md-bc-item[data-on='1'] .md-bc-item-now {
+    visibility: visible;
+  }
+
+  /* ---------- 03 波段与频率 ---------- */
+  .md-bc-bands {
+    border-top: 2px solid var(--md-gold);
+  }
+
+  .md-bc-band-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 4px 16px 6px;
+    list-style: none;
+  }
+
+  .md-bc-band {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-left: 1px solid var(--md-rule);
+  }
+
+  .md-bc-band:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .md-bc-band-no {
+    color: var(--md-gold-ink);
+    font-size: 11px;
+  }
+
+  .md-bc-band-name {
+    color: var(--md-fg);
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  .md-bc-band-freq {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .md-bc-band-freq b {
+    color: var(--md-fg);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-bc-band-freq i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  /* ---------- 04 信号格式 ---------- */
+  .md-bc-sig-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 16px;
+    align-items: start;
+    padding: 12px 16px 10px;
+  }
+
+  .md-bc-sig-main {
+    min-width: 0;
+  }
+
+  .md-bc-sig-lede {
+    margin: 0 0 10px;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-bc-dash-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-bc-dash {
+    display: grid;
+    grid-template-columns: 72px 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--md-rule);
+  }
+
+  .md-bc-dash:last-child {
+    border-bottom: 0;
+  }
+
+  .md-bc-dash-name {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-dash-read {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .md-bc-dash-read b {
+    color: var(--md-fg);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-bc-dash-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-bc-dash-bar {
+    display: block;
+    overflow: hidden;
+    height: 8px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-bc-dash-bar i {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    background-color: var(--md-gold);
+  }
+
+  .md-bc-dash[data-step='2'] .md-bc-dash-bar i {
+    opacity: .78;
+  }
+
+  .md-bc-dash[data-step='3'] .md-bc-dash-bar i {
+    opacity: .58;
+  }
+
+  .md-bc-dash[data-step='4'] .md-bc-dash-bar i {
+    opacity: .38;
+  }
+
+  .md-bc-sig-note {
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-bc-last {
+    padding: 12px 14px;
+    border: 1px solid var(--md-border);
+    border-left: 3px solid var(--md-gold);
+    border-radius: var(--md-r-ctl);
+    background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
+  }
+
+  .md-bc-last-kicker {
+    display: block;
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-bc-last p {
+    margin: 6px 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 05 怎么看 ---------- */
+  .md-bc-how-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 4px 16px 6px;
+    list-style: none;
+  }
+
+  .md-bc-step {
+    padding: 10px 14px;
+    border-left: 1px solid var(--md-rule);
+  }
+
+  .md-bc-step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .md-bc-step-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-bc-step-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-bc-step p {
+    margin: 7px 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 06 精度说明 ---------- */
+  .md-bc-acc {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    padding: 12px 16px;
+    border-left: 3px solid var(--md-border-strong);
+  }
+
+  .md-bc-acc-key {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .md-bc-acc-el {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-bc-acc-title {
+    margin: 0;
+    font-family: var(--md-font);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-bc-acc-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板 ---------- */
+  @media (width < 1024px) {
+    .md-bc-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-bc-head-side {
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-bc-struct-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .md-bc-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(9, auto);
+    }
+
+    .md-bc-item:nth-child(n + 7) {
+      box-shadow: none;
+      padding-left: 8px;
+    }
+
+    .md-bc-item:nth-child(n + 10) {
+      box-shadow: inset 1px 0 0 var(--md-border);
+      padding-left: 12px;
+    }
+
+    .md-bc-item {
+      grid-template-columns: 26px 62px minmax(0, 1fr) minmax(0, auto) minmax(38px, auto);
+      grid-template-areas:
+        'no call . region now'
+        'loc loc loc loc loc';
+      row-gap: 1px;
+    }
+
+    .md-bc-item-no {
+      grid-area: no;
+    }
+
+    .md-bc-item-call {
+      grid-area: call;
+    }
+
+    .md-bc-item-loc {
+      grid-area: loc;
+    }
+
+    .md-bc-item-region {
+      grid-area: region;
+    }
+
+    .md-bc-item-now {
+      grid-area: now;
+    }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 720px) {
+    .md-bc-page .md-bc-scope {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-bc-title-en {
+      font-size: 10px;
+    }
+
+    .md-bc-struct-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-bc-live-head {
+      padding: 11px 13px 10px;
+    }
+
+    .md-bc-live-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 13px;
+    }
+
+    .md-bc-dial {
+      justify-self: center;
+    }
+
+    .md-bc-now-call {
+      font-size: 36px;
+    }
+
+    .md-bc-item {
+      grid-template-columns: 24px 58px minmax(0, 1fr) minmax(0, auto) minmax(36px, auto);
+      padding: 7px 8px 7px 6px;
+    }
+
+    .md-bc-band-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px 0;
+      padding: 2px 13px 4px;
+    }
+
+    .md-bc-band {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--md-rule);
+    }
+
+    .md-bc-band:nth-child(2n + 1) {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .md-bc-band:last-child {
+      border-bottom: 0;
+    }
+
+    .md-bc-sig-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 13px 8px;
+    }
+
+    .md-bc-acc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 12px 13px;
+    }
+
+    .md-bc-panel-foot {
+      padding-bottom: 11px;
+    }
+  }
+
+  /* ---------- 480 以下 ---------- */
+  @media (width < 480px) {
+    .md-bc-list {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-auto-flow: row;
+      padding: 2px 13px 0;
+    }
+
+    .md-bc-list .md-bc-item {
+      box-shadow: none;
+      padding-left: 6px;
+    }
+
+    .md-bc-how-list {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2px 13px 4px;
+    }
+
+    .md-bc-step {
+      padding: 10px 0;
+      border-top: 1px solid var(--md-rule);
+      border-left: 0;
+    }
+
+    .md-bc-step:first-child {
+      border-top: 0;
+      padding-top: 6px;
+    }
+
+    .md-bc-dial,
+    .md-bc-dial-svg,
+    .md-bc-dial-core {
+      width: 190px;
+    }
+
+    .md-bc-dial {
+      height: 208px;
+    }
+
+    .md-bc-dial-svg,
+    .md-bc-dial-core {
+      height: 190px;
+    }
+
+    .md-bc-dial-foot {
+      width: 190px;
+    }
+
+    .md-bc-dial-no {
+      font-size: 26px;
+    }
+
+    .md-bc-item {
+      grid-template-columns: 22px 54px minmax(0, 1fr) minmax(0, 1fr) minmax(34px, auto);
+      grid-template-areas: none;
+      gap: 6px;
+    }
+
+    .md-bc-item-no,
+    .md-bc-item-call,
+    .md-bc-item-loc,
+    .md-bc-item-region,
+    .md-bc-item-now {
+      grid-area: auto;
+    }
+
+    .md-bc-now-call {
+      font-size: 32px;
+    }
+
+    .md-bc-dash {
+      grid-template-columns: 64px 58px minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+}

@@ -1,9 +1,11 @@
 # S9 · 国际信标网络页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/beacons` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_beacons`（`docs/design/modern/s9/src/pages/pg_beacons.js` + `s9/style/page-specific.css` 的 `.s9-bc-*` 段），
-> **产品页未改**（`crates/app/src/pages/beacons.rs` 仍是「页头 + 当前时隙卡 + 18 台列表 + 5 个频率 + 信号格式 + 怎么看 + 脚注」）。
-> **功能基线**：`crates/app/src/pages/beacons.rs` 的**现行全部功能**——页头标题「国际信标网络」/ 副标题
+> `pg_beacons`（`docs/design/modern/s9/src/pages/pg_beacons.js` + `s9/style/page-specific.css` 的 `.s9-bc-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「信标轮转台」（`crates/app/src/pages/beacons/modern/`），像素风保留旧版
+> 「页头 + 当前时隙卡 + 18 台列表 + 5 个频率 + 信号格式 + 怎么看 + 脚注」（`crates/app/src/pages/beacons/pixel.rs`）；
+> 产品落地记录、取舍与验证见 §10。
+> **功能基线**：落地前旧版（现 `crates/app/src/pages/beacons/pixel.rs`）的**全部功能**——页头标题「国际信标网络」/ 副标题
 > 「NCDXF/IARU · 18 台 5 波段 · 判断传播开通」；UTC 时钟 + 当前时隙（呼号 / 位置 / 洲 / 本台剩余秒数 + 进度条）；
 > 18 台信标按轮询顺序列表（当前台高亮）；5 个信标频率；信号格式（10 秒说明 + 4 级递减功率 + 末划判读）；
 > 「怎么看」3 条；时隙精度脚注。数据全部来自 `crates/core/src/beacons.rs` 的
@@ -161,7 +163,7 @@
 | `/satellites` | 业余卫星与过境 | 本页不画卫星 / 过境 |
 
 > 这十条边界决定新页只做**信标轮询速查**：不画波段表、不画传播预测、不画 RBN、不画时间表、不画在线状态。
-> 页头 scope 直接把 `/bands` `/propagation` `/coordination` 指出去。
+> 页头 scope 直接把 `/bands` `/muf` `/coordination` 指出去。
 
 ---
 
@@ -353,7 +355,7 @@
 - 眉标：`PROPAGATION / BEACON NETWORK`（11px 等宽、`--muted`）。
 - 标题：`国际信标网络`（30px；≤720 为 24px；手机预览 22px）；英文 `INTERNATIONAL BEACON NETWORK`（11px；≤720 为 10px）。
 - 副标题：`NCDXF/IARU · 18 台 5 波段 · 判断传播开通`（13px，与产品页 `md-lede` 同文）。
-- scope：`只做收听速查：现在由哪台发射、5 个波段各在哪一频率、信号怎么读。时隙按本机 UTC 时钟估算；波段表、传播预测与频率协调分别属于 /bands、/propagation、/coordination。`
+- scope：`只做收听速查：现在由哪台发射、5 个波段各在哪一频率、信号怎么读。时隙按本机 UTC 时钟估算；波段表、传播预测与频率协调分别属于 /bands、/muf、/coordination。`
 - 右侧：两枚 tag（`LOCAL CLOCK · 本机时钟`、`SIG · READ`）+ **轮询结构 / STRUCTURE** 面板。
   - 桌面 2×2：`18 台信标` / `5 个波段` / `10 秒 / 台` / `4 级功率`；数字 18px 金色、标签 12px。
   - 721–1100 四格一行；≤720 回到 2×2。
@@ -458,7 +460,7 @@
 - 在线 / 离线状态：core 没有在线数据；精度说明明确「以现场收讯为准」。
 - 世界地图 / 方位角 / 距离：core 只有位置名与洲，没有坐标；轮转盘不是地图。
 - 「开始收听」按钮 / 音频：产品页没有音频。
-- 波段边界 / 波段规划 / 传播预测 / 频率协调 / RBN / WSPR：属于 `/bands` `/bandplan` `/propagation`
+- 波段边界 / 波段规划 / 传播预测 / 频率协调 / RBN / WSPR：属于 `/bands` `/bandplan` `/muf`
   `/coordination` `/rbn` `/wspr`。
 - 页尾自测题目 / 相关主题：未登记；不画。
 
@@ -572,7 +574,7 @@
 4. **平板两行式更高**：2 列 × 9 行两行式 596.5px，比 2 列单行式（约 424px）高 172px；但单行式在 900 下把
    `联合国 · 美国纽约` 折成 3 行、行高参差。两行式用稳定行高换可读性。
 5. **不增加可操作性**：没有复制、分享、收藏、筛选、当前波段。对「打开看一眼」的收听速查页这是正确取舍；
-   需要波段规划去 `/bands` `/bandplan`，需要传播预测去 `/propagation` / `/muf`，需要 RBN 去 `/rbn`。
+   需要波段规划去 `/bands` `/bandplan`，需要传播预测去 `/muf`，需要 RBN 去 `/rbn`。
 
 ---
 
@@ -636,7 +638,7 @@
 - 不做搜索 / 筛选 / 排序 / 收藏 / 已读 / 掌握度 / 进度 / 详情 / 复制 / 分享 / 导出 / 打印 / 锚点。
 - 不做波段边界 / 规划 / 传播预测 / 频率协调 / RBN / WSPR / 卫星过境。
 - 不复制页尾题库题目，不画假按钮，不把外壳块画成页面数据。
-- 产品页（现代风 / 像素风）未改；本文不判断产品是否应按本方案重写。
+- 设计板阶段产品页（现代风 / 像素风）未改；现代风落地记录、取舍与验证见 §10。
 
 ### 7.5 关于「当前波段」的说明
 
@@ -754,3 +756,52 @@ JS
 一条 5 波段尺 + 一条 4 级功率阶梯 + 3 步收听 + 一条精度说明」：18 / 5 / 4 一条不多、一条不少，
 只用呼号 / 序号 / 时隙 / 洲 / 频率 / 功率级差把「现在是谁、在哪听、信号怎么读、精度到哪」摆清楚；
 页面仍是静态只读，不加当前波段、搜索、筛选、复制或页尾题库。**
+
+---
+
+## 10. 产品落地记录（2026-12-22）
+
+现代风 `/beacons` 已按本方案落成 S9 信标轮转台（BEACON CAROUSEL），像素风保留旧版「页头 + 当前时隙卡 + 18 台列表 + 5 个频率 + 信号格式 + 怎么看 + 脚注」（`crates/app/src/pages/beacons/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/beacons/mod.rs` 按皮肤派发（设标题 `knowledge.international-beacon-network`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版页面并在自身挂词典。现代风拆为 `crates/app/src/pages/beacons/modern/`：`page.rs`（每秒刷新本机 UTC 时钟与时隙，页头与 01 当前时隙同步首帧；02 轮询表 / 03 波段 / 04 信号格式 / 05 怎么看 / 06 精度说明各自包 `Deferred`，占位 `17.5rem` / `10.5rem` / `15.5rem` / `8.5rem` / `3.5rem`）、`head.rs`、`structure.rs`、`live_panel.rs`、`dial.rs`、`slot_bar.rs`、`rotation_panel.rs`、`roster_row.rs`、`bands_panel.rs`、`signal_panel.rs`、`how_panel.rs`、`accuracy_panel.rs`、`mod.rs`（共享计数、面板口径与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 / 副标题 / 范围说明 / 右栏轮询结构；计数区用新增的 `InstrumentCounts::None`，因为计数已由右栏面板承接）、`ModernPanel`（02–05 面板 `H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `radio.now` 作「现在」、`exam.formula-item-count` 作 `3 条`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`kit_modern::flag_attr`、`util::{now_ms, set_title}`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径**：两套皮肤共用 `ham_web_core::beacons`。原有 `BEACONS`、`BEACON_BANDS`、`DASH_POWERS`、`SLOT_SECS`、`CYCLE_SECS`、`beacon_slot` 原文不变；新增 `SLOT_CELLS`、`HOW_TO_LISTEN_TAGS`、`DASH_BAR_WIDTHS`、`DialTick`、`dial_tick`、`dial_hand`、`slot_progress_cells`、`slot_remaining`、`utc_clock` 与 4 条单测（`cycle_and_arrays_stay_in_sync` / `dial_ticks_and_hand_follow_slot_angle` / `progress_cells_light_prefix` / `utc_clock_formats_epoch_seconds`，并扩展 `slot_cycle_boundaries` 钉住 06:24:13 → 第 02 台进入 3 s 剩余 7 s）。轮转盘刻度 / 指针、时隙 10 格进度、剩余秒数、UTC `HH:MM:SS` 与功率条宽度全部由 core 派生；页头 18 / 5 / 10 / 4、`18 × 10 = 180 秒一轮` 与各面板口径由常量与数组长度派生。未调用 `beacon_band()`，页面仍不判定当前波段。
+- **i18n**：新增 31 条 `knowledge.bc-*` 词条（zh / en / es 三份齐全；页面「现在」徽标复用既有 `radio.now`，不新增同名键）；`data/knowledge-i18n/{en,es}/beacons.json` 各补 3 条派生标签译文（调谐 / 判读 / 时机），并把「第 1–4 划」译文改为 `Dash 1–4` / `Raya 1–4`（原 `Slot` / `Intervalo` 与时隙术语冲突）；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/66-beacons.css`（落地时 75 个 `md-bc-*` 类，二轮删除死样式 `md-bc-count` 后 74 个，见 §10.2；追加到 `kit.css` 并同步 `modern-classes.md` 3818 类 / 230 组 → 3892 类 / 231 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 / 脚注同步加入 `.md-bc-page` / `.md-bc-title-en` / `.md-bc-scope` / `.md-bc-panel-foot`（`.md-bc-count` 已随二轮清理删除）；`kit_modern::instrument_head.rs` 模块注释 27 → 28 张并补 `InstrumentCounts::None`。页面无控件、链接、行级 `tabindex`、悬停动作与页级动效；只有 1 秒 tick 刷新时钟、时隙与进度。
+- **设计期说明清理**：页头只留右栏 340px「轮询结构」（头右「本机 UTC」取代设计板快照的「非实时」），删除 `LOCAL CLOCK · 本机时钟` / `SIG · READ` 徽标、`静态快照 · 非实时` 徽标与 01 底部快照说明；02–05 脚注只留读者提示（列优先读法且当前行随本机 UTC 时钟变化；本页不判定当前所在波段，实际以现场收讯为准；条形按 −10 dB 等距排布，只表达级差，不是线性功率比例），04 不搬设计板脚注；面板 meta 只留可读计数与分组（`18 台 · 序号即时隙顺序 · 每台 10 秒`、`5 个频率 · 20m → 10m`、`每台 10 秒 · 4 个约 1 秒长划 · 每级 −10 dB`、`3 条`）；版式状态 / 数据契约 / 族级参考面板不进产品页。其余取舍见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：前文 `≤1100` 归一为 `<1024`（页头纵排、轮询结构整宽四格一行、轮询表 2×9 两行式）；`<720` 结构回到 2×2、01 盘在上当前台在下、波段 2 列、信号格式纵排、精度说明上下排；`<480` 盘 190px、轮询表单列 18 行、怎么看单列、呼号 32px。等于阈值时保留较宽档。
+  - **字号与中文下限**：标题按共享规则 30 / 26 / 24px（设计板 30 / 24 / 22）；中文界面下含中文的小字统一走 `--md-text-*`（3xs 抬到 12px、2xs 抬到 13px），纯数字 / 等宽读数保持设计字号（呼号 44 / 36 / 32px，频率 20px，波段 22px，盘中央 30 / 26px）。
+  - **无障碍**：页头 `h1` → 6 个面板 `h2`，无 `h3` 跳级；6 个 `section` 都以标题 `id` 作 `aria-labelledby`、无重复 `id`；轮转盘 SVG `aria-hidden`，同一事实由盘中央文字、`时隙 02 / 18`、10 格进度（`role="img"` + 读屏名）与剩余秒数承载；当前行 `aria-current="true"` + 可见「现在」+ 2px 行动色左沿，不只靠颜色；行不是按钮。axe（暗 / 亮 × 1440 / 390 中文 + 亮色 1440 西语）零违规。
+- **占位实测**（2026-12-22 发布版三语 × 1440 / 1024 / 1023 / 900 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）：02 轮询表最低 291px（中文 1440–1024）、03 波段尺 177px（英文 / 西语 1440–1024）、04 信号格式 260px（中文 1440）、05 怎么看 145px（中文 1440–1024）、06 精度说明 66px（中文 1440–1024）；占位 `17.5rem` / `10.5rem` / `15.5rem` / `8.5rem` / `3.5rem`（280 / 168 / 248 / 136 / 56px）均低于实测下限，三语 × 12 档宽度横向溢出 0。
+- **验证**（2026-12-22）：`cargo make check` 通过（fmt / clippy / 全量单测 / i18n 7991 条 / check-ui / check-structure / check-readme / pixel-check / press-check / data-sync）；`cargo make build-web` 与 `cargo make size-check` 通过（68 项资源在预算内；主包 wasm br 3,086,714 B / 上限 3,095,000 B，样式表 br 124,466 B / 125,000 B，JS 胶水 16,768 B，`sw.js` 5,252 B；见[性能记录](../../engineering/performance.md) §5.1–§5.2）。发布版 Chromium 回归 **23 项通过**：`beacons_modern.spec.ts` 10 项（三语 × 13 档视口、5 组 axe、像素风冒烟等）、`responsiveness.spec.ts` 国际信标网络延迟挂载 1 项、`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/beacons` 现代风与像素风各 6 项。
+
+### 10.1 未提交变更审核与修复清单（2026-12-22）
+
+`refactory-review` 未发现 P1，3 项 P2、5 项 P3 均已修复并核验。上方为修复前的验收记录。
+
+- [x] **BC-01 · P2** 桌面端章节编号叠加：`interaction.css` 的计数和伪元素规则均排除信标页六个标题，保留 01–05 自带序号。
+- [x] **BC-02 · P2** 当前时隙双层内距：外壳补 `md-panel-flush`，内距从 24px 归零，标题底色贴合边框内沿。
+- [x] **BC-03 · P2** 传播预测路径错误：三语范围说明、设计板与 §1.3 一致指向 `/muf`，测试独立核对三个路径的顺序。
+- [x] **BC-04 · P3** 轮询表切台重排：旧版中文徽标列从 0 变为 36px；改为始终按译文占位，非当前行用 `visibility: hidden`。三语在 1024 / 480 / 320px 切台前后逐行比较高度和列宽，始终只有一个可见徽标。
+- [x] **BC-05 · P3** 口径单位被强制大写：仅本页面板口径取消大写转换，用 `innerText` 检查实际显示的 `20m`、`10m`、`dB` 和西文 `s`。
+- [x] **BC-06 · P3** 唯一性断言只校验存在：正文逐条限定出现一次，实时区与轮询表分别核对呼号和位置，避免「美国」子串误判。
+- [x] **BC-07 · P3** 秒级更新重复计算：共享台站索引 `Memo`，只在切台时通知表盘刻度与列表；指针坐标、十格进度各共享一次派生。验证同一时隙内进度变化与跨时隙高亮同步。
+- [x] **BC-08 · P3** 重复实现两位序号：删除 `two_digit`，五处统一用 core 的 `format_ordinal`，核对轮询表 01–18、波段 01–05、步骤 01–03 与实时序号。
+
+**复验**：`cargo make ci` 通过，68 项资源未超预算。发布版 Chromium 通过 25 项：信标页 10 项（含三语 × 13 档视口、5 组 axe）、信标页延迟挂载 1 项、限定 `/beacons` 的两套皮肤移动端与多语言布局各 6 项，另验传播与电离层页的共享标题规则及延迟挂载 2 项。五块占位保持不变，复测下限及体积基线见[性能记录](../../engineering/performance.md) §2、§5。
+
+**站内导航采样**：按[性能记录](../../engineering/performance.md) §1，发布版 Chromium、Apple M4 Pro（ANGLE Metal）、iPhone 13 视口、4 倍 CPU 降速，从 `/countdown` 进入信标页。空数据和重度数据各测 7 轮，首次 / 再次进入的首帧中位数分别为 31 / 20 ms 和 40 / 16 ms。重度数据首次进入有两轮各出现一个长任务（53、57 ms），其余轮次和所有再次进入均无长任务，符合阈值。
+
+### 10.2 第二轮审核结论与修复清单（2026-12-22）
+
+`refactory-review` 对照 `docs/design/modern/s9/src/pages/pg_beacons.js`、`.s9-bc-*` 样式源码、`s9-product-copy-cleanup.md` 与 `docs/ui/modern.md` §5.3 / `modern-classes.md` 审核本轮未提交变更：**未发现 P1 / P2，6 项 P3 全部修复**。§10 与 §10.1 为前两轮落地 / 验收记录，本节为当前状态。
+
+- [x] **BC-09 · P3 · 结构面板圆角未按原型**：`66-beacons.css` 的 `.md-bc-struct` 原用 `--md-r-ctl`（8px），原型 `.s9-bc-struct` 为 `--r2`（6px，设计文档 §5.3）。改为 `var(--md-r-sm)`（6px），e2e 断言 `border-radius: 6px`。
+- [x] **BC-10 · P3 · 轮询表徽标列基准丢失与 i18n 折行未登记**：原型列模板 `26px 62px minmax(0, 1fr) auto 38px`（`<720` 36px、`<480` 34px）；产品此前用 `auto` 列，中文徽标 36px 小于 38px，且未登记 en / es 适配。改为 `26px 62px minmax(0, 1fr) minmax(0, auto) minmax(38px, auto)`（`<720` 36px、`<480` 34px），保留设计最小宽并按译文（es `Ahora`）放宽；`.md-bc-item-region` 去掉原型 `white-space: nowrap`、允许 `overflow-wrap: anywhere`，`<480` 洲列改 `minmax(0, 1fr)`，均为 320 宽三语不溢出的有意适配，记录于此。e2e 断言 1440 徽标列 ≥ 38px、13 档宽度按档位取下限。
+- [x] **BC-11 · P3 · 中文界面下纯拉丁 / 数字微标签字号偏离**：`.md-bc-en`（LIVE SLOT）与 `.md-bc-item-no` / `.md-bc-band-no` / `.md-bc-step-no` 曾用 `--md-text-3xs/2xs`，`html[lang^="zh"]` 下被抬到 12 / 13px，原型为 10 / 11px。四项都不含中文，改固定 10px / 11px（含中文的小字仍走 `--md-text-*`，满足中文 ≥ 12px）；e2e 逐项断言字号。
+- [x] **BC-12 · P3 · `md-bc-count` 死样式**：页头用 `InstrumentCounts::None` 不渲染计数行，`66-beacons.css` 的 `.md-bc-page .md-bc-count` 与 `09-page-head.css` 两条共享计数选择器永不命中。删除三处 CSS 条目与 `modern-classes.md` 登记（3893 → 3892 类，`md-bc-*` 75 → 74），`head.rs` 改传已登记的 `md-mono`；e2e 改断言 `.md-page-head-badge` 只有后缀一个子元素。
+- [x] **BC-13 · P3 · 文档与注释陈旧**：`kit_modern/instrument_head.rs` 两处注释补「三种计数形态」；`pg_beacons.js` 功能基线路径改 `crates/app/src/pages/beacons/pixel.rs`；§10 的「`bc-now`」措辞改为复用 `radio.now`；§10 的 75 类 / 3893 类改为当前值并注明清理来源。
+- [x] **BC-14 · P3 · 西语数量词形**：`knowledge.bc-dial-left` 西语原 `"{} s restantes"` 在 1 秒时为复数；改为 en / es 复数词条（es `one: Queda {} s` / `other: Quedan {} s`，en one / other 同为 `{} s left`），`dial_left_text` 走 `tp`；`knowledge.bc-slot-bar-aria` 西语改为不随数量变形的「Tiempo transcurrido: {} s de {} s en la franja de esta estación」。e2e 增加剩余 1 秒三语逐字断言。
+
+**复验（2026-12-22）**：`cargo make i18n-pack`（7991 条）、`fmt-check`、`i18n-check`、`knowledge-i18n-check`、`check-ui`、`check-structure`（3892 类 / 231 组）、`e2e-check`、`readme-check` 通过；`cargo clippy --all-targets -p ham-web-core -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core beacons`（7 项过滤测试）与 `cargo test -p ham-web-app beacons`（2 项）通过。`cargo make build-web` 与 `cargo make size-check` 通过（68 项资源在预算内：主包 wasm raw **12,305,859 B** / br **3,086,249 B**（上限 3,095,000 B，余 8,751 B ≈ 0.28%）、样式表 br **124,469 B**（上限 125,000 B，余 531 B ≈ 0.42%）、JS 胶水 **16,743 B**、`sw.js` br **5,258 B**、`decode-worker.js` 2,896 B；`perf-budget.json` 基线与[性能记录](../../engineering/performance.md) §5.1–§5.2 已同步）。发布版 Chromium 回归 **23 项通过**：`beacons_modern.spec.ts` 10 项（新增圆角 / 微标签字号 / 徽标列 / 页头 badge / 西语 1 秒等断言）、`responsiveness.spec.ts` 国际信标网络延迟挂载 1 项、`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/beacons` 现代风与像素风各 6 项。
