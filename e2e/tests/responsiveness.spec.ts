@@ -621,6 +621,67 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[0], "频道台挂载后不应收缩").toBeLessThanOrEqual(height);
   });
 
+  test("现代风频率协调：页头与概念台首帧可读，层级梯 / 矩阵 / 流程 / 要点分别挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-co-page .md-page-head",
+        "#md-co-concepts .md-co-concept-no",
+        "#md-co-tiers .md-co-tier-no",
+        "#md-co-matrix .md-co-band",
+        "#md-co-flows .md-co-lane",
+        "#md-co-guard .md-co-tip",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-co-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/coordination";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、概念台、层级梯、矩阵、三条流程与要点边界都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "概念台与页头同步出现").toEqual([batches[0]]);
+    const deferred = batches.slice(2);
+    expect(Math.min(...deferred), "四块不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(new Set(deferred).size, `四块不应合并挂载：${batches}`).toBe(4);
+    await page.evaluate(() => document.fonts.ready);
+    const panels = ["#md-co-tiers", "#md-co-matrix", "#md-co-flows", "#md-co-guard"];
+    expect(placeholders).toHaveLength(panels.length);
+    for (const [i, selector] of panels.entries()) {
+      const height = await page.locator(selector).evaluate((el: HTMLElement) => el.offsetHeight);
+      expect(placeholders[i], `${selector} 首帧应有占位`).toBeGreaterThan(0);
+      expect(placeholders[i], `${selector} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风 APRS：页头与报告链首帧可读，频率台与用法台分别挂载", async ({ page }) => {
     await seedModern(page);
     await page.goto("/countdown");

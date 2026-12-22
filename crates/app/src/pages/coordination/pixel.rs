@@ -1,8 +1,11 @@
-//! 频率协调速查：IARU 分区差异、协调层级、申请与干扰处理流程。
+//! 频率协调（像素风）：保留旧版「页头 + 7 张同构内容卡」。
+//!
+//! 现代风按设计板 `pg_coordination` 落成 S9「协调台」（`modern/`）；两套视图共用
+//! `ham_web_core::coordination` 的 7 组常量与表头。
 
 use ham_web_core::coordination::{
   COORDINATION_CONCEPTS, COORDINATION_STEPS, COORDINATION_TIERS, COORDINATION_TIPS,
-  ENFORCEMENT_STEPS, IARU_BAND_DIFFS, INTERFERENCE_STEPS,
+  ENFORCEMENT_STEPS, IARU_BAND_DIFFS, IARU_HEADERS, INTERFERENCE_STEPS,
 };
 use leptos::prelude::*;
 
@@ -10,14 +13,9 @@ use crate::components::common::{
   BulletSection, ConceptsSection, KnowledgePage, StepsSection, TableSection,
 };
 use crate::i18n::t;
-use crate::util::set_title;
-
-/// IARU 区间差异表的表头。
-const IARU_HEADERS: &[&str] = &["波段", "IARU 一区", "IARU 二区 / 三区"];
 
 #[component]
-pub fn CoordinationPage() -> impl IntoView {
-  set_title("knowledge.frequency-coordination");
+pub(super) fn PixelCoordinationPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.frequency-coordination") subtitle=move || t("knowledge.iaru-regions-coordination-levels")>
       <ConceptsSection title="核心概念" items=COORDINATION_CONCEPTS />

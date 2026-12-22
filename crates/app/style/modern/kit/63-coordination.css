@@ -1,0 +1,875 @@
+/* ============================================================
+   频率协调 /coordination（现代风 · COORDINATION DESK 协调台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_coordination.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-co-*` 段，
+   以及 `docs/design/modern/s9-coordination-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `9 概念 · 5 层级 ·
+   6 波段 × 3 区 · 3 条流程 13 步 · 5 条要点` / 副标题 / 范围说明 + 340px
+   协调链 L0–L4）→ 01 概念台（C01–C09，宽屏 3×3 / 平板 2 列 / 手机单列）→
+   02 层级梯（L0–L4 纵梯 + scope 与职责）→ 03 区际矩阵（6 波段 × 3 区，
+   ≤480 转波段卡）→ 04 三条流程（A / B / C 泳道 + 交接条）→ 05 要点与边界。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`
+   （1024、720、480 采用宽档）。中文界面下含中文的 10–11px 小字走
+   `--md-text-xs` / `--md-text-3xs`（zh 下 12px），纯拉丁编号保持 9–10px。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与语义色：tone（泳道）/ scope（层级） ---------- */
+  .md-co-page {
+    --co-tone: var(--md-border-strong);
+    --co-ink: var(--md-fg-muted);
+    --co-wash: transparent;
+    --co-scope: var(--md-border-strong);
+    --co-scope-ink: var(--md-fg-muted);
+  }
+
+  .md-co-page [data-tone='red'] {
+    --co-tone: var(--md-danger);
+    --co-ink: var(--md-danger-ink);
+  }
+
+  .md-co-page [data-tone='gold'] {
+    --co-tone: var(--md-gold);
+    --co-ink: var(--md-gold-ink);
+  }
+
+  .md-co-page [data-tone='blue'] {
+    --co-tone: var(--md-blue);
+    --co-ink: var(--md-blue-ink);
+  }
+
+  .md-co-page [data-tone='green'] {
+    --co-tone: var(--md-green);
+    --co-ink: var(--md-green-ink);
+  }
+
+  .md-co-page [data-tone] {
+    --co-wash: color-mix(in srgb, var(--co-tone) 8%, transparent);
+  }
+
+  .md-co-page [data-scope='intl'] {
+    --co-scope: var(--md-blue);
+    --co-scope-ink: var(--md-blue-ink);
+  }
+
+  .md-co-page [data-scope='nation'] {
+    --co-scope: var(--md-accent);
+    --co-scope-ink: var(--md-accent-ink);
+  }
+
+  .md-co-page [data-scope='local'] {
+    --co-scope: var(--md-gold);
+    --co-scope-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头右栏：协调链 ---------- */
+  .md-co-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-co-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-co-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .md-co-count > span {
+    white-space: nowrap;
+  }
+
+  .md-co-count i {
+    color: var(--md-border-strong);
+    font-style: normal;
+  }
+
+  /* 范围说明按设计板全档 12.5px（共享网格页头规则默认 12px）。 */
+  .md-co-page .md-co-scope {
+    font-size: 12.5px;
+  }
+
+  /* 计数按设计板全档 12px；覆盖共享规则在 <720 给西文降到 11px 的一档。 */
+  .md-co-page .md-co-count {
+    font-size: var(--md-text-xs);
+  }
+
+  /* 协调链：只表层级顺序与职责，不是导航 */
+  .md-co-chain {
+    width: 100%;
+    padding: 9px 10px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-co-chain-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-co-chain-head > span:last-child {
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-co-chain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-co-chain-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 0;
+  }
+
+  .md-co-chain-no {
+    color: var(--co-scope-ink);
+    font-size: 10px;
+  }
+
+  .md-co-chain-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-co-chain-role {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .md-co-chain-note {
+    margin: 7px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 面板通用：贴住圆角内沿 / 脚注 ---------- */
+  .md-co-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-co-panel-foot {
+    padding: 9px 16px 11px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 01 概念台 ---------- */
+  .md-co-concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background-color: var(--md-border);
+  }
+
+  .md-co-concept {
+    min-width: 0;
+    padding: 12px 14px 13px;
+    background-color: var(--md-surface);
+  }
+
+  .md-co-concept-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .md-co-concept-no {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-co-concept-term {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .md-co-concept-def {
+    margin: 3px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 层级梯 ---------- */
+  .md-co-ladder {
+    position: relative;
+    margin: 0;
+    padding: 8px 16px 4px;
+    list-style: none;
+  }
+
+  .md-co-ladder::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: 30px;
+    left: 32px;
+    width: 1px;
+    background-color: color-mix(in srgb, var(--md-border-strong) 72%, transparent);
+  }
+
+  .md-co-tier {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0 10px;
+  }
+
+  .md-co-tier-no {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 24px;
+    margin-top: 1px;
+    border: 1px solid color-mix(in srgb, var(--co-scope) 45%, var(--md-border));
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--co-scope-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-co-tier-body {
+    min-width: 0;
+  }
+
+  .md-co-tier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .md-co-tier-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .md-co-tier-scope {
+    padding: 0 5px;
+    border-radius: var(--md-r-xs);
+    background-color: color-mix(in srgb, var(--co-scope) 10%, transparent);
+    color: var(--co-scope-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 1.6;
+  }
+
+  .md-co-tier-role {
+    margin-left: auto;
+    max-width: 100%;
+    padding: 1px 5px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-co-tier-body p {
+    margin: 3px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 03 区际矩阵 ---------- */
+  .md-co-matrix-wrap {
+    overflow-x: auto;
+  }
+
+  .md-co-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .md-co-matrix th,
+  .md-co-matrix td {
+    padding: 11px 16px 12px;
+    border-bottom: 1px solid var(--md-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .md-co-matrix thead th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  .md-co-matrix thead th:first-child {
+    width: 148px;
+  }
+
+  .md-co-matrix thead th:nth-child(2) {
+    width: 40%;
+  }
+
+  .md-co-matrix tbody th {
+    width: 148px;
+    font-weight: 400;
+  }
+
+  .md-co-matrix tbody tr:last-child th,
+  .md-co-matrix tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .md-co-matrix tbody tr:nth-child(even) > * {
+    background-color: color-mix(in srgb, var(--md-surface-2) 62%, transparent);
+  }
+
+  .md-co-band-no {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+
+  .md-co-band {
+    display: block;
+    margin-top: 1px;
+    color: var(--md-fg);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .md-co-region-text {
+    display: block;
+    color: var(--md-fg);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-co-matrix-read {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 16px 12px;
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-co-read-label {
+    padding-top: 2px;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-co-read-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .md-co-read-body p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 04 三条流程 ---------- */
+  .md-co-lanes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px 12px;
+  }
+
+  .md-co-lane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--co-tone);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-co-lane-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px 9px;
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--co-wash);
+  }
+
+  .md-co-lane-id {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid color-mix(in srgb, var(--co-tone) 45%, var(--md-border));
+    border-radius: 50%;
+    color: var(--co-ink);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .md-co-lane-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-co-lane-title h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .md-co-lane-en {
+    display: block;
+    margin-top: 1px;
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .05em;
+  }
+
+  .md-co-lane-count {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-co-lane-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-co-lane-who {
+    padding: 0 5px;
+    border-radius: var(--md-r-xs);
+    background-color: color-mix(in srgb, var(--co-tone) 10%, transparent);
+    color: var(--co-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 1.6;
+  }
+
+  .md-co-lane-stage {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-co-steps {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 3px 12px 0;
+    list-style: none;
+  }
+
+  .md-co-step {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 7px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--md-rule);
+  }
+
+  .md-co-step:last-child {
+    border-bottom: 0;
+  }
+
+  .md-co-step-no {
+    padding-top: 2px;
+    color: var(--co-ink);
+    font-size: 9.5px;
+    letter-spacing: .03em;
+  }
+
+  .md-co-step-body b {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-co-step-body p {
+    margin: 2px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-co-step--handoff {
+    margin: 0 -12px;
+    padding: 8px 12px;
+    border-top: 1px solid color-mix(in srgb, var(--md-gold) 28%, var(--md-border));
+    border-bottom: 0;
+    background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
+  }
+
+  .md-co-step--handoff .md-co-step-no {
+    color: var(--md-gold-ink);
+  }
+
+  .md-co-lane-foot {
+    margin: auto 0 0;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-co-handoff {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin: 0 16px 12px;
+    padding: 9px 11px;
+    border: 1px solid color-mix(in srgb, var(--md-gold) 32%, var(--md-border));
+    border-radius: var(--md-r-sm);
+    background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
+  }
+
+  .md-co-handoff-label {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-co-handoff-chip {
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--co-tone) 35%, var(--md-border));
+    border-radius: var(--md-r-xs);
+    color: var(--co-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 1.6;
+  }
+
+  .md-co-handoff-arrow {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-co-handoff p {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 05 要点与边界 ---------- */
+  .md-co-tips {
+    margin: 0;
+    padding: 3px 16px 2px;
+    list-style: none;
+  }
+
+  .md-co-tip {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--md-rule);
+  }
+
+  .md-co-tip:last-child {
+    border-bottom: 0;
+  }
+
+  .md-co-tip-no {
+    padding-top: 3px;
+    color: var(--md-accent-ink);
+    font-size: 9.5px;
+  }
+
+  .md-co-tip p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-co-boundary {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 12px;
+    margin: 4px 16px 12px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--md-gold);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
+  }
+
+  .md-co-boundary-key {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .md-co-boundary-key span:first-child {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-co-boundary-key span:last-child {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-co-boundary p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  /* ---------- 平板：页头纵排、协调链 5 列、概念 2 列、流程单列 ---------- */
+  @media (width < 1024px) {
+    .md-co-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-co-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-co-chain-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .md-co-chain-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    /* 平板 5 列时列宽只有约 100px，西语长职责在列内折行，不撑出页面。 */
+    .md-co-chain-role {
+      white-space: normal;
+    }
+
+    .md-co-concepts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-co-lanes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：协调链压成短名行、内距收到 13px ---------- */
+  @media (width < 720px) {
+    .md-co-chain-list {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .md-co-chain-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .md-co-chain-role {
+      display: none;
+    }
+
+    .md-co-panel-foot {
+      padding: 9px 13px 11px;
+    }
+
+    .md-co-concepts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-co-ladder {
+      padding: 8px 13px 4px;
+    }
+
+    .md-co-ladder::before {
+      left: 28px;
+    }
+
+    .md-co-tier {
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .md-co-tier-no {
+      width: 28px;
+    }
+
+    .md-co-tier-role {
+      margin-left: 0;
+    }
+
+    .md-co-lanes {
+      padding: 12px 13px 10px;
+    }
+
+    .md-co-handoff {
+      margin: 0 13px 11px;
+    }
+
+    .md-co-tips {
+      padding: 3px 13px 2px;
+    }
+
+    .md-co-boundary {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      margin: 4px 13px 11px;
+    }
+  }
+
+  /* ---------- 480 以下：概念单列、矩阵转按波段堆叠的卡片 ---------- */
+  @media (width < 480px) {
+    .md-co-concepts-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-co-concept {
+      padding: 11px 13px 12px;
+    }
+
+    .md-co-matrix-wrap {
+      overflow-x: visible;
+    }
+
+    .md-co-matrix {
+      display: block;
+    }
+
+    .md-co-matrix thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .md-co-matrix tbody {
+      display: block;
+    }
+
+    .md-co-matrix tbody tr {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 0 12px;
+      padding: 10px 13px 11px;
+      border-bottom: 1px solid var(--md-rule);
+    }
+
+    .md-co-matrix tbody tr:nth-child(even) > * {
+      background-color: transparent;
+    }
+
+    .md-co-matrix tbody th,
+    .md-co-matrix tbody td {
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+    }
+
+    .md-co-matrix tbody th {
+      grid-row: span 2;
+    }
+
+    .md-co-matrix tbody td {
+      padding-top: 7px;
+    }
+
+    .md-co-matrix tbody td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 1px;
+      color: var(--md-fg-muted);
+      font-size: var(--md-text-3xs);
+      letter-spacing: .04em;
+    }
+
+    .md-co-matrix tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .md-co-matrix-read {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+}

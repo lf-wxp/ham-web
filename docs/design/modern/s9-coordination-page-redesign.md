@@ -1,9 +1,10 @@
 # S9 · 频率协调页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/coordination` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_coordination`（`docs/design/modern/s9/src/pages/pg_coordination.js` + `s9/style/page-specific.css` 的 `.s9-co-*` 段），
-> **产品页未改**（`crates/app/src/pages/coordination.rs` 仍是「页头 + 7 张同构内容卡」）。
-> **功能基线**：`crates/app/src/pages/coordination.rs` 的**现行全部功能**——页头标题「频率协调」/ 副标题
+> `pg_coordination`（`docs/design/modern/s9/src/pages/pg_coordination.js` + `s9/style/page-specific.css` 的 `.s9-co-*` 段）。
+> **当前状态**：现代风产品页已按本方案落成（`crates/app/src/pages/coordination/modern/`），像素风保留旧版「页头 + 7 张同构内容卡」
+> （`crates/app/src/pages/coordination/pixel.rs`）；落地记录与验收见 §10。
+> **功能基线**：重写前 `crates/app/src/pages/coordination.rs` 的**全部功能**——页头标题「频率协调」/ 副标题
 > 「IARU 分区 · 协调层级 · 申请与干扰处理」；`crates/core/src/coordination.rs` 的 **9 条概念**、**5 层协调层级**、
 > **6 行 IARU 区际差异**（3 列表头）、**4 步申请流程**、**5 步受扰流程**、**4 步查处流程**、**5 条要点**，
 > 以及路由外壳追加的**相关主题 5 条**。逐项对照见 §1.1 与 §4.0。页尾**没有自测**（`/coordination` 不在
@@ -638,7 +639,7 @@
 | --- | --- | --- |
 | 9 条概念 | `ham_web_core::coordination::COORDINATION_CONCEPTS` | 编译期常量，逐字照录 |
 | 5 层协调层级 | `COORDINATION_TIERS` | 编译期常量，逐字照录 |
-| 6 行区际差异 | `IARU_BAND_DIFFS` + 产品 `IARU_HEADERS` | 6 行 × 3 列；表头逐字照录 |
+| 6 行区际差异 | `IARU_BAND_DIFFS` + `IARU_HEADERS` | 6 行 × 3 列；表头逐字照录 |
 | 4 步申请 | `COORDINATION_STEPS` | 编译期常量，逐字照录 |
 | 5 步受扰 | `INTERFERENCE_STEPS` | 编译期常量，逐字照录 |
 | 4 步查处 | `ENFORCEMENT_STEPS` | 编译期常量，逐字照录 |
@@ -703,7 +704,7 @@
 - 不做「我的中继频率」、自定义协调申请、频率申请表、干扰申诉模板。
 - 不做波段规划判定、频点表、分区地图、建台清单、法规原文。
 - 不复制页尾题库题目，不画假按钮，不把外壳块画成页面数据。
-- 产品页（现代风 / 像素风）未改；本文不判断产品是否应按本方案重写。
+- 本节是设计阶段的边界说明：设计板本身不改产品代码；现代风产品落地见 §10（像素风保留旧版式）。
 
 ---
 
@@ -804,3 +805,53 @@ JS
 **频率协调页从「7 张同权卡片」改成「一条协调链 + 9 条概念一张表 + 5 层一条竖梯 + 6 行一张区际矩阵 + 3 条泳道并标出交接 +
 4 条操作 + 1 条边界」：38 条记录一条不多、一条不少，只用 C / L / A–C / scope / 职责把「谁在管、词是什么意思、区际差在哪、
 我该走哪条、发前注意什么」摆清楚；页面仍是静态只读，不加搜索、筛选、复制、自测或第二个题库。**
+
+---
+
+## 10. 产品落地记录（2026-12-22）
+
+现代风 `/coordination` 已按本方案落成 S9 协调台（COORDINATION DESK），像素风保留旧版「页头 + 7 张同构内容卡」。
+
+- **文件与划分**：`crates/app/src/pages/coordination/mod.rs` 按皮肤派发（设标题 `knowledge.frequency-coordination`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版页面（经 `KnowledgePage` 挂词典）。现代风拆为 `crates/app/src/pages/coordination/modern/`：`page.rs`（页头与 01 概念台同步首帧；02 层级梯 / 03 区际矩阵 / 04 三条流程 / 05 要点与边界各包一层 `Deferred`，占位下限见[性能记录](../../engineering/performance.md) §2）、`head.rs`、`chain_panel.rs`、`concepts_panel.rs`、`concept_cell.rs`、`ladder_panel.rs`、`tier_row.rs`、`matrix_panel.rs`、`matrix_row.rs`、`flows_panel.rs`、`lane.rs`、`step_row.rs`、`handoff.rs`、`guard_panel.rs`、`tip_row.rs`、`mod.rs`（共享计数、面板口径、泳道标题与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `ModernCountSpans` 五组计数 / 副标题 / 范围说明 / 右栏协调链）、`ModernPanel`（五块面板 `H2` + 右侧可读口径 + `id` / `title_id` / `aria_labelledby`，`flush` 贴边）、`ModernPanelFoot`（五块面板脚注）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `knowledge.mdm-concept-count`、`knowledge.cw-tip-count`、`knowledge.dcm-step-count`、`knowledge.frq-read-label` 与三个泳道原节名词条）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **样式与交互**：新增 `crates/app/style/modern/kit/63-coordination.css`（本页 `md-co-*` 共 61 个类：60 个在 `63-coordination.css`，`md-co-title-en` 挂在共享页头分片；已追加到 `kit.css` 并同步 `modern-classes.md` 3662 类 / 228 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 / 脚注同步加入 `.md-co-page` / `.md-co-title-en` / `.md-co-count` / `.md-co-scope` / `.md-co-panel-foot`。设计板 `max-width: 1099px` / `720px` / `480px` 归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`：≥1024 页头左文右 340px 协调链、概念 3×3、三条泳道并排；<1024 页头纵排、协调链整宽 5 列（职责允许列内折行）、概念 2 列、流程单列；<720 协调链压成 5 个短名行并隐藏职责、节点 28px、内距 13px、流程单列；<480 标题 24px、概念单列、区际矩阵转按波段堆叠的卡片（表头视觉隐藏保留在无障碍树，`td::before` 用 `data-label` 显示列名）。交互：`tools` 签名无页级动作，页面无控件、链接与悬停动作，沿用统一焦点环。
+- **数据口径**：两套皮肤共用 `ham_web_core::coordination` 的 7 组常量。新增 `IARU_HEADERS`（表头 3 列）、`CoordScope` / `CoordTierMeta` / `COORDINATION_TIER_META`（L0–L4、短名、scope、职责）、`CoordTone` / `CoordLane` / `COORDINATION_LANES`（A / B / C 与身份 / 阶段 / 色调 / 步骤表）、`IARU_REGION_COUNT`、`CoordHandoff` / `coordination_handoff`，以及 `concept_count` / `tier_count` / `band_count` / `region_count` / `flow_step_count` / `tip_split`；9 概念 / 5 层 / 6 行区际差异 / 4·5·4 步 / 5 条要点原文不改，页头计数、面板口径、交接条与 6m / 2m 读法说法都由数组长度与原文派生。core 新增 5 条单测（`tier_meta_matches_the_five_tiers` / `lanes_match_the_three_flow_tables` / `counts_derive_from_the_core_tables` / `handoff_connects_last_interference_to_first_enforcement` / `band_diff_read_claims_hold`）。
+- **i18n**：新增 30 条 `knowledge.co-*` 词条（zh / en / es 三份齐全；`co-tier-count` / `co-tier-unit` 走 `tp` 复数），复用原页标题、副标题与三个泳道原节名词条；`knowledge-i18n` 的 en / es `coordination.json` 各补 19 条派生标签 / 表头译文（短名 / scope / 职责 / 身份 / 阶段 / 三列表头），合计 38 条；已执行 `cargo make i18n-pack`。
+- **产品映射与取舍**：
+  - **设计期说明清理**：页头 `STATIC · 编译期` / `SIG · TOOLS` 徽标删除；协调链底注、概念 / 层级 / 矩阵 / 流程 / 要点脚注去掉「顺序照录 / 定义照录 / 区间照录 / 逐字照录 core / 本板 / 单测 / 路由外壳」等设计期说明，只留读者口径（不是导航、不是官方编号 / 分类、层级不是审批先后、表只给区间不给判定、流程各自从 01 编号、第 5 条是页面边界）；矩阵「读法」保留 6m 与 2m 两处写法提示并改写「原文 / 单测」为读者语言；面板 meta 只留可读计数（`9 概念`、`5 层`、`6 波段 × 3 区`、`13 步 · A 4 / B 5 / C 4`、`4 条操作 · 1 条边界`）；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾板注（`0 题`）不进产品页，页尾只有路由外壳追加的 5 条相关主题。
+  - **无障碍**：页面标题 `h1`、五块面板 `h2`、9 概念 / 5 层级 / 3 泳道 `h3` 不跳级；每个 `ModernPanel` 以标题 id 作 `aria-labelledby`；区际矩阵显式写 `role="table" / "rowgroup" / "row" / "columnheader" / "rowheader" / "cell"` 与 `aria-label`，≤480 的 `display: block / grid` 不丢表格语义；交接条箭头 `aria-hidden`，泳道字母圆标 `aria-hidden`、原节名用 `aria-labelledby`；无 role 的 `div` 不挂 `aria-label`。
+  - **三语 / 响应式**：断点归一化到 1024 / 720 / 480；中文界面下含中文的 10–11px 小字走 `--md-text-xs` / `--md-text-3xs`（zh 下 12px），纯拉丁编号保持 9–10px；西语平板 5 列协调链的职责允许折行，三语 320–1440px 无整页横向滚动。
+
+### 10.1 重构审核与修复追踪（2026-12-22）
+
+`refactory-review` 审核范围：`5a14c9a0` 至本次未提交的协调页变更。以下为修复前证据与验收条件，回归用例集中在 `e2e/tests/coordination_modern.spec.ts`。勾选表示已经修复并通过回归。
+
+- [x] **CO-01 · P2 · 章节定位（E3）**：页头和脚注引用 01–04，五个 `ModernPanel` 标题却都没有编号。将 01–05 写入响应式标题，三语逐个核对 `h2` 文本和面板无障碍名称；表格自身仍用不带编号的名称。
+- [x] **CO-02 · P2 · 语言切换（E3）**：`guard_panel.rs` 挂载时固定了条号，切换语言后仍显示「第 5 项」。将 `boundary_nth_text` 移入视图闭包，实测设置中不刷新切换得到 `第 5 项 → Item 5 → Punto 5`。
+- [x] **CO-03 · P2 · 窄屏裁切（E3）**：`63-coordination.css` 禁止职责折行，320px 下 L2 标签超出面板右缘（英语 10px、西语 4px），整页宽度检测漏报。允许折行并限制最大宽度，回归逐个检查职责和阶段标签的可见宽度、内部溢出及所在行边界。英西语复测标签右缘均为 282px，面板右缘 296px。
+- [x] **CO-04 · P3 · 矩阵文案（E2）**：三语 `co-matrix-foot` 与 `co-read-2m` 描述拆列、窄屏和表头实现。已删除版式说明，保留 2m 区间差异及功率、执照和可用性的限制，回归核对两个范围并排除旧版式措辞。
+- [x] **CO-05 · P3 · 申请阶段（E2）**：知识库 `coordination.json` 把「设台前」译成「申请前」，与 A01 提出申请及后续试运行、备案相矛盾。改为 `Before setting up a station` / `Antes de instalar la estación`，回归独立断言译文和窄屏呈现。
+
+**验收：5/5 已完成。** CO-01、CO-02 的新断言在修复前的发布产物上均按预期失败。修复后：
+
+- `cargo make check`、`cargo make build-web`、`cargo make size-check` 通过，68 项资源均在预算内。首帧占位与体积基线见[性能记录](../../engineering/performance.md) §2、§5。
+- 发布版 Chromium：`coordination_modern.spec.ts` **11/11**（三语 × 15 档宽度、原地切语言、5 组明暗主题与语言组合的 axe 检查、像素风旧版与西语词典冒烟）；`responsiveness.spec.ts`「现代风频率协调」**1/1**。
+- `MOBILE_ONLY=/coordination I18N_ONLY=/coordination` 下运行 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，现代风、像素风分别 **6/6**。
+
+### 10.2 二轮审核与修复追踪（2026-12-22）
+
+二轮审核范围：协调页重构的 38 个暂存文件（现代风落地 / 像素风保留 / core 派生 / 样式 / 三语词典 / 文档 / e2e / 体积基线）。**未发现 P1 / P2**；6 项 P3 已全部修复并通过回归：
+
+- [x] **CO2-01 · P3 · 泳道圆角 token（规范 / 原型）**：`63-coordination.css` 的 `.md-co-lane` 用了历史别名 `--md-r-md`（`tokens.css` 注明新代码用 `--md-r-lg`），且设计板 `--r3` 为 8px。已改用 `--md-r-lg`，并登记取舍：设计板泳道 8px → 产品圆角阶梯 10px（`--md-r-lg`），不新增 token、不借控件用的 `--md-r-ctl`。
+- [x] **CO2-02 · P3 · 中文层级脚注术语（文案）**：`knowledge.co-tiers-foot` 残留设计字段名 `scope`（页面可见 chip 是「国际 / 国家 / 地方」）。改为「…范围标签（国际 / 国家 / 地方）与右侧职责标签只用于扫读。」；en / es 保持既有 `scope` / `ámbito` 措辞。
+- [x] **CO2-03 · P3 · 窄屏范围说明字号（原型）**：删除 `<720` 把 `.md-co-scope` 收到 12px 的覆盖，全档按设计板 12.5px；矩阵容器不抄设计板 `border-top`，由 `ModernPanel` 标题行底边承担，视觉等价，不再单列规则。
+- [x] **CO2-04 · P3 · 死导出与计数源（规范）**：删除仅单测引用的 `ham_web_core::coordination::region_columns()`（`IARU_HEADERS` 长度断言改直接核对 3 列）；`tier_unit_text()` 改用 `tier_count()`，不再直接读 `COORDINATION_TIER_META.len()`，测试导入同步收敛。
+- [x] **CO2-05 · P3 · 性能文档同步（文档）**：`docs/engineering/performance.md` §5.2 样式表余量与 §5.1 统一（旧 0.92% 为笔误；二轮定稿余量 1,121 B ≈ 0.93%），`perf-budget.json` 基线按 release 实测同步。
+- [x] **CO2-06 · P3 · 切语言回归（测试）**：`coordination_modern.spec.ts` 的原地切语言用例更名并补 `kt_tracked` 正文断言：概念定义、表头、`td[data-label]` 与交接条 chip 都随 en → es 切换；修复前仅验 `t()` 词条。
+
+**验收：6/6 已完成。** 二轮修复后：
+
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n / knowledge-i18n / e2e-check / check-ui / check-structure / README / 设计板 / 数据守卫）。
+- `cargo make build-web` + `cargo make size-check` 通过，68 项资源均在预算内；release 实测主包 wasm raw **12,168,886 B**、br **3,057,230 B**（上限 3,060,000 B，余量 2,770 B ≈ 0.09%）；样式表 br **119,879 B**（上限 121,000 B，余量 1,121 B ≈ 0.93%）；JS 胶水 **16,730 B**；`sw.js` **5,247 B**；`decode-worker.js` 2,896 B。`perf-budget.json` 与 `docs/engineering/performance.md` §5.1 / §5.2 已同步；预算上限未再上调。
+- 发布版 Chromium：`coordination_modern.spec.ts` **11/11**（三语 × 15 档宽度、原地切语言含 `kt_tracked` 正文、5 组 axe、像素风冒烟）；`responsiveness.spec.ts`「现代风频率协调」**1/1**；`smoke.spec.ts` `/coordination` 明暗 **2/2**。
+- `MOBILE_ONLY=/coordination I18N_ONLY=/coordination` 下运行 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`，现代风、像素风各 **6/6**。
