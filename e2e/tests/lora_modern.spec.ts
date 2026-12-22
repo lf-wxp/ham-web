@@ -547,6 +547,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           actionsRow: cs(".md-page-head-actions").gridRowStart,
           headSideAlign: cs(".md-lor-head-side").alignItems,
           headSideDir: cs(".md-lor-head-side").flexDirection,
+          headSideWidth: Math.round(q(".md-lor-head-side").getBoundingClientRect().width),
           scopeSize: cs(".md-lor-scope").fontSize,
           monitorDisplay: cs(".md-lor-monitor").display,
           monitorWidth: Math.round(q(".md-lor-monitor").getBoundingClientRect().width),
@@ -607,10 +608,10 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("5");
-        expect(layout.headSideAlign, tag).toBe("flex-start");
-        expect(layout.headSideDir, tag).toBe("row");
+        expect(layout.headSideAlign, tag).toBe("stretch");
+        expect(layout.headSideDir, tag).toBe("column");
         expect(layout.monitorDisplay, tag).not.toBe("none");
-        expect(layout.monitorWidth, tag).toBe(380);
+        expect(layout.monitorWidth, `${tag} 身份梯铺满页头`).toBe(layout.headSideWidth);
         expect(layout.identitiesCols, tag).toBe(1);
         expect(layout.benchCols, tag).toBe(2);
         expect(layout.sfSpan, tag).toEqual(["1", "-1"]);

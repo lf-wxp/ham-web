@@ -785,6 +785,7 @@
       if (seq !== renderSeq) return;
       const html = source && source.render ? source.render() : P.layouts[page.layout](page);
       board.innerHTML = `${P.pageHead(page)}<div class="pp-page-body">${html}${P.pageFoot()}</div>${P.pageDock(page)}`;
+      if (window.HAM_RESPONSIVE_SVG) window.HAM_RESPONSIVE_SVG.mount(board);
       if (source && source.mount) source.mount();
       schedulePixelArt();
       applyView(page.path);

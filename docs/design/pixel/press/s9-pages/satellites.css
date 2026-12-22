@@ -412,9 +412,13 @@
 @media (max-width: 1199px) {
 .s9-sat-head { flex-direction: column; align-items: stretch; gap: 10px; }
 
-.s9-sat-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
+.s9-sat-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
-.s9-sat-dial { flex: 0 1 340px; width: auto; }
+.s9-sat-dial { flex: none; width: 100%; }
+
+.s9-sat-tags { justify-content: flex-start; }
+
+.s9-sat-src { justify-content: flex-start; }
 
 .s9-sat-head-note { flex: 1 1 100%; text-align: left; }
 

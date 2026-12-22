@@ -711,9 +711,9 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("5");
-        expect(layout.headSideDir, tag).toBe("row");
-        expect(layout.headSideAlign, tag).toBe("flex-start");
-        expect(layout.familiesWidth, tag).toBe(330);
+        expect(layout.headSideDir, tag).toBe("column");
+        expect(layout.headSideAlign, tag).toBe("stretch");
+        expect(layout.familiesWidth, `${tag} 两族分列铺满页头`).toBe(layout.headWidth);
         expect(layout.chainDisplay, tag).toBe("flex");
         expect(layout.connDisplay, tag).toBe("flex");
         expect(layout.netCols, tag).toBe(2);

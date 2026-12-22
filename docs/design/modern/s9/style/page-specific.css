@@ -6201,8 +6201,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 @media (max-width: 1023px) {
   .s9-mdm-page { --mdm-no: 38px; --mdm-readout: 210px; }
   .s9-mdm-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-mdm-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-mdm-routes { width: 320px; }
+  .s9-mdm-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-mdm-routes { width: auto; }
   .s9-mdm-text { grid-template-columns: minmax(0, 1fr); }
   .s9-mdm-readout { max-width: 210px; }
   .s9-mdm-readout-value { white-space: normal; text-align: right; }
@@ -6264,7 +6264,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 设计板手机预览：视口不变，用 data-view 复刻窄屏档。 */
 #board[data-view='mobile'] .s9-mdm-page { --mdm-no: 26px; --mdm-gap: 10px; }
 #board[data-view='mobile'] .s9-mdm-head { flex-direction: column; align-items: stretch; gap: 8px; }
-#board[data-view='mobile'] .s9-mdm-head-side { flex-direction: column; align-items: stretch; }
+#board[data-view='mobile'] .s9-mdm-head-side { flex-direction: column; align-items: stretch; width: auto; }
 #board[data-view='mobile'] .s9-mdm-routes { width: auto; }
 #board[data-view='mobile'] .s9-mdm-title { font-size: 24px; }
 #board[data-view='mobile'] .s9-mdm-count { font-size: 11px; }
@@ -6732,8 +6732,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 1024 档在设计板里只剩 698px 内容宽：方式 / 带宽行提前降级，避免五列被挤成竖条。 */
 @media (max-width: 1100px) {
   .s9-mdt-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-mdt-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-mdt-monitor { width: 360px; }
+  .s9-mdt-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-mdt-monitor { width: auto; }
   .s9-mdt-scheme { grid-template-columns: 30px 150px 110px minmax(0, 1fr); grid-template-areas: 'no id key glyph' 'no text text text'; }
   .s9-mdt-bw-row { grid-template-columns: 30px 190px minmax(0, 1fr); grid-template-areas: 'no id spec' 'no text text'; }
 }
@@ -7109,8 +7109,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 1024 档在设计板里只剩 698px 内容宽：概念、调制、编码与链路提前降级。 */
 @media (max-width: 1100px) {
   .s9-dcm-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-dcm-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-dcm-monitor { width: 380px; }
+  .s9-dcm-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-dcm-monitor { width: auto; }
   .s9-dcm-pairs { grid-template-columns: minmax(0, 1fr); }
   .s9-dcm-scheme { grid-template-columns: 30px 170px 110px minmax(0, 1fr); grid-template-areas: 'no id glyph glyph' 'no text text text'; gap: 6px 12px; }
   .s9-dcm-formulas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -7466,8 +7466,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 1024 档在设计板里只剩 698px 内容宽：堆栈下移，身份与调制台提前单列。 */
 @media (max-width: 1100px) {
   .s9-lor-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-lor-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-lor-monitor { width: 380px; }
+  .s9-lor-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-lor-monitor { width: auto; }
   .s9-lor-identities { grid-template-columns: minmax(0, 1fr); }
   .s9-lor-identity-main { align-items: center; }
   .s9-lor-identity-facts { margin-top: 10px; }
@@ -7823,8 +7823,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 1024 档在设计板里只剩 698px 内容宽：公式小图落到说明上方，链路改 3 列。 */
 @media (max-width: 1100px) {
   .s9-dsp-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-dsp-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-dsp-monitor { width: 380px; }
+  .s9-dsp-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-dsp-monitor { width: auto; }
   .s9-dsp-station { grid-template-columns: 168px minmax(0, 1fr); }
   .s9-dsp-formula { grid-template-columns: 28px 220px minmax(0, 1fr); grid-template-areas: 'no id text' 'no viz viz'; row-gap: 8px; }
   .s9-dsp-window { grid-template-columns: 24px 118px minmax(0, 1fr) 186px; grid-template-areas: 'no id lobe side' 'no text text text'; }
@@ -8142,8 +8142,8 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 /* 平板：两族分列移到页头下方；机理术语列收窄。 */
 @media (max-width: 1023px) {
   .s9-dvn-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-dvn-head-side { flex-direction: row; align-items: flex-start; width: auto; }
-  .s9-dvn-families { width: 330px; }
+  .s9-dvn-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-dvn-families { width: auto; }
   .s9-dvn-mech { grid-template-columns: 24px minmax(0, 152px) minmax(0, 1fr); }
   .s9-dvn-layouts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -10941,14 +10941,13 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
   }
 
   .s9-sdr-head-side {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
+    flex-direction: column;
+    align-items: stretch;
     width: auto;
   }
 
   .s9-sdr-monitor {
-    width: 380px;
+    width: auto;
   }
 
   .s9-sdr-chain {
@@ -14139,7 +14138,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
   .s9-sv-head { flex-direction: column; align-items: stretch; gap: 10px; }
   .s9-sv-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: auto; }
   .s9-sv-head-side > .s9-note { flex: 1 1 100%; text-align: left; }
-  .s9-sv-monitor { flex: 0 1 320px; }
+  .s9-sv-monitor { flex: 1 1 100%; }
   .s9-sv-layouts { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -14208,7 +14207,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 #board[data-view='mobile'] .s9-sv-head { flex-direction: column; align-items: stretch; gap: 8px; }
 #board[data-view='mobile'] .s9-sv-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: auto; }
 #board[data-view='mobile'] .s9-sv-head-side > .s9-note { flex: 1 1 100%; text-align: left; }
-#board[data-view='mobile'] .s9-sv-monitor { flex: 0 1 320px; }
+#board[data-view='mobile'] .s9-sv-monitor { flex: 1 1 100%; }
 #board[data-view='mobile'] .s9-sv-title { font-size: 24px; }
 #board[data-view='mobile'] .s9-sv-count { font-size: 11px; }
 #board[data-view='mobile'] .s9-sv-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -14437,7 +14436,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
   .s9-ws-head { flex-direction: column; align-items: stretch; gap: 10px; }
   .s9-ws-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
   .s9-ws-head-side > .s9-note { flex: 1 1 100%; text-align: left; }
-  .s9-ws-monitor { flex: 0 1 320px; }
+  .s9-ws-monitor { flex: 1 1 100%; }
   .s9-ws-steps { grid-template-columns: minmax(0, 1fr); }
   .s9-ws-step { grid-template-columns: var(--ws-node) minmax(0, 1fr); grid-template-areas: 'node phase' 'node title' 'node desc' 'node link'; grid-template-rows: auto auto auto auto; }
   .s9-ws-step-node { align-self: start; margin-top: 1px; }
@@ -14513,7 +14512,7 @@ a.s9-form-row:focus-visible .s9-form-action { color: var(--accent-ink); transfor
 #board[data-view='mobile'] .s9-ws-head { flex-direction: column; align-items: stretch; gap: 8px; }
 #board[data-view='mobile'] .s9-ws-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
 #board[data-view='mobile'] .s9-ws-head-side > .s9-note { flex: 1 1 100%; text-align: left; }
-#board[data-view='mobile'] .s9-ws-monitor { flex: 0 1 320px; }
+#board[data-view='mobile'] .s9-ws-monitor { flex: 1 1 100%; }
 #board[data-view='mobile'] .s9-ws-title { font-size: 24px; }
 #board[data-view='mobile'] .s9-ws-count { font-size: 11px; }
 #board[data-view='mobile'] .s9-ws-index-name { white-space: normal; }
@@ -107410,6 +107409,10 @@ html[data-reduce='1'] .s9-lsw-unit:hover {
     max-width: 560px;
   }
 
+  .s9-swl-drum {
+    max-width: 560px;
+  }
+
   .s9-swl-targets[data-group='live'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -107450,6 +107453,14 @@ html[data-reduce='1'] .s9-lsw-unit:hover {
 @media (max-width: 720px) {
   .s9-swl-title {
     font-size: 28px;
+  }
+
+  .s9-swl-head-side {
+    max-width: none;
+  }
+
+  .s9-swl-drum {
+    max-width: none;
   }
 
   .s9-swl-readout {
@@ -107569,6 +107580,10 @@ html[data-reduce='1'] .s9-lsw-unit:hover {
 
 #board[data-view='mobile'] .s9-swl-head-side {
   width: 100%;
+  max-width: none;
+}
+
+#board[data-view='mobile'] .s9-swl-drum {
   max-width: none;
 }
 
@@ -121953,20 +121968,14 @@ html[data-reduce='1'] .s9-lrpt-spin {
     grid-template-columns: minmax(0, 1fr);
   }
   .s9-lrpt-head-side {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: start;
-    gap: 8px 14px;
-  }
-  .s9-lrpt-head-tools {
-    grid-column: 1 / -1;
-  }
-  .s9-lrpt-head-side > .s9-note {
-    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
   .s9-lrpt-monitor {
-    grid-column: 2;
-    grid-row: 2 / span 2;
+    width: 100%;
+    max-width: none;
   }
 }
 @media (width < 1100px) {
@@ -121994,12 +122003,6 @@ html[data-reduce='1'] .s9-lrpt-spin {
   }
 }
 @media (width < 900px) {
-  .s9-lrpt-head-side {
-    display: flex;
-  }
-  .s9-lrpt-monitor {
-    max-width: 520px;
-  }
   .s9-lrpt-limits {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -130043,7 +130046,7 @@ html[data-theme='light'] .s9-wf-page {
     justify-content: flex-start;
   }
   .s9-wf-rx {
-    max-width: 520px;
+    max-width: none;
   }
   .s9-wf-setup-body {
     grid-template-columns: minmax(0, 1fr);
@@ -131541,7 +131544,7 @@ html[data-theme='light'] .s9-apt-page {
     justify-content: flex-start;
   }
   .s9-apt-rx {
-    max-width: 520px;
+    max-width: none;
   }
   .s9-apt-intake-body {
     grid-template-columns: minmax(0, 1fr);
@@ -139353,7 +139356,7 @@ html[data-reduce='1'] .s9-sd-spin {
   .s9-sd-head-side {
     flex: 0 0 auto;
     width: 100%;
-    max-width: 520px;
+    max-width: none;
   }
 
   /* 手机先给上传口：测试帧、流程条与核对条在 01 收件口的录音口径里已有同义内容，
@@ -168136,8 +168139,10 @@ html[data-theme='light'] .s9-sdrm-page { --sdrm-green-ink: color-mix(in srgb, va
 
 @media (max-width: 1199px) {
   .s9-sat-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-sat-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
-  .s9-sat-dial { flex: 0 1 340px; width: auto; }
+  .s9-sat-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-sat-dial { flex: none; width: 100%; }
+  .s9-sat-tags,
+  .s9-sat-src { justify-content: flex-start; }
   .s9-sat-head-note { flex: 1 1 100%; text-align: left; }
   .s9-sat-pass-body,
   .s9-sat-dop-body { grid-template-columns: minmax(0, 1fr); }
@@ -171732,8 +171737,8 @@ html[data-theme='light'] .s9-ppm-mark-body {
 @media (max-width: 1023px) {
   .s9-dma-page { --dma-no: 38px; --dma-readout: 188px; }
   .s9-dma-head { flex-direction: column; align-items: stretch; gap: 10px; }
-  .s9-dma-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
-  .s9-dma-cover { width: 320px; }
+  .s9-dma-head-side { flex-direction: column; align-items: stretch; width: auto; }
+  .s9-dma-cover { width: auto; }
   .s9-dma-layouts { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -171768,7 +171773,7 @@ html[data-theme='light'] .s9-ppm-mark-body {
 /* 设计板手机预览：视口不变，用 data-view 复刻窄屏档。 */
 #board[data-view='mobile'] .s9-dma-page { --dma-no: 26px; --dma-gap: 10px; }
 #board[data-view='mobile'] .s9-dma-head { flex-direction: column; align-items: stretch; gap: 8px; }
-#board[data-view='mobile'] .s9-dma-head-side { flex-direction: column; align-items: stretch; }
+#board[data-view='mobile'] .s9-dma-head-side { flex-direction: column; align-items: stretch; width: auto; }
 #board[data-view='mobile'] .s9-dma-cover { width: auto; }
 #board[data-view='mobile'] .s9-dma-title { font-size: 24px; }
 #board[data-view='mobile'] .s9-dma-count { font-size: 11px; }

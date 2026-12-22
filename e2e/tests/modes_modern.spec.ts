@@ -737,7 +737,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.headRow, tag).toBe("5");
-        expect(layout.coverWidth, tag).toBe(320);
+        expect(layout.coverWidth, `${tag} 平板分族面板全宽`).toBe(layout.actionsWidth);
         expect(layout.modeCols, tag).toBe(3);
         expect(layout.readout, tag).toBe("188px");
         expect(layout.usesCols, tag).toBe(2);

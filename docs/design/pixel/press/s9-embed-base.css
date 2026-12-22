@@ -9444,12 +9444,6 @@ html[data-theme='light'] .s9-diy-tags .s9-tag--green {
   }
 }
 
-@media (width < 1200px) {
-.s9-lrpt-head-side > .s9-note {
-    grid-column: 1;
-  }
-}
-
 @media (width < 720px) {
 .s9-lrpt-image-actions .s9-btn {
     flex: 1 1 100%;

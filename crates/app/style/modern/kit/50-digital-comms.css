@@ -1002,23 +1002,24 @@
     letter-spacing: .03em;
   }
 
-  /* ---------- 平板：星座监看移到页头下方，概念 / 调制 / 编码 / 链路提前降级 ---------- */
+  /* ---------- 平板：星座监看移到页头下方并铺满整宽，概念 / 调制 / 编码 / 链路提前降级 ---------- */
   @media (width < 1024px) {
     .md-dcm-page .md-page-head-actions {
       grid-row: 5;
+      justify-self: stretch;
     }
 
     /* 共享 09 的 :is(…) .md-dcm-head-side 权重更高，这里带页面作用域才能压过它。 */
     .md-dcm-page .md-dcm-head-side {
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: flex-start;
-      width: auto;
+      flex: 1 1 100%;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
     }
 
     .md-dcm-monitor {
       flex: none;
-      width: 380px;
+      width: 100%;
     }
 
     .md-dcm-pairs {
@@ -1073,7 +1074,7 @@
     .md-dcm-page .md-dcm-head-side {
       flex-direction: column;
       align-items: stretch;
-      width: auto;
+      width: 100%;
     }
 
     .md-dcm-page .md-dcm-scope {

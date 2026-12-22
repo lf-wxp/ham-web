@@ -194,6 +194,7 @@ pub mod operating;
 pub mod organizations;
 pub mod oscillator;
 pub mod packet;
+pub mod page_head_svg;
 pub mod pagination;
 pub mod panel_place;
 pub mod parabolic_dish;

@@ -930,6 +930,13 @@ for (const locale of ["zh", "en", "es"] as const) {
           headCols: cs(".md-page-head").gridTemplateColumns.split(" ").length,
           actionsRow: cs(".md-page-head-actions").gridRowStart,
           monitorWidth: q(".md-ws-monitor").getBoundingClientRect().width,
+          actionsWidth: q(".md-page-head-actions").getBoundingClientRect().width,
+          monitorSvgViewWidth: Number(
+            (document.querySelector(".md-ws-pass-svg")?.getAttribute("viewBox") ?? "0 0 280 156")
+              .split(" ")[2],
+          ),
+          monitorSvgHeight: (document.querySelector(".md-ws-pass-svg") as SVGElement | null)
+            ?.getBoundingClientRect().height ?? 0,
           indexGap: Math.round(
             q(".md-ws-index").getBoundingClientRect().top - q(".md-ws-scope").getBoundingClientRect().bottom,
           ),
@@ -964,8 +971,9 @@ for (const locale of ["zh", "en", "es"] as const) {
       const tag = `${locale} @ ${width}`;
       expect(layout.overflow, `${tag} 横向溢出`).toBeLessThanOrEqual(1);
       expect(layout.titleSize, tag).toBe(width < 480 ? "24px" : width < 720 ? "26px" : "30px");
-      expect(layout.monitorWidth, tag).toBeLessThanOrEqual(320.5);
       expect(layout.monitorWidth, tag).toBeGreaterThan(200);
+      expect(layout.monitorSvgViewWidth, `${tag} 过境窗 viewBox 宽度`).toBeGreaterThanOrEqual(280);
+      expect(layout.monitorSvgHeight, `${tag} 过境窗高度不超过紧凑上限`).toBeLessThanOrEqual(166);
       expect(layout.indexGap, `${tag} 范围说明与索引间距`).toBeGreaterThanOrEqual(8);
       expect(layout.indexGap, `${tag} 范围说明与索引间距`).toBeLessThanOrEqual(16);
       expect(layout.stepsPadBottom, `${tag} 过境序列下内距`).toBe(width < 720 ? "14px" : "16px");
@@ -985,6 +993,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.headCols, tag).toBe(2);
         expect(layout.actionsRow, tag).toBe("1");
         expect(layout.monitorWidth, tag).toBeCloseTo(292, 0);
+        expect(layout.monitorSvgViewWidth, `${tag} 桌面保持原比例`).toBe(280);
         expect(layout.dockCols, tag).toBe(4);
         expect(layout.dockFlag, tag).not.toBe("none");
         expect(layout.dockBtnHeight, tag).toBe(34);
@@ -996,6 +1005,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
+        expect(layout.monitorWidth, `${tag} 过境窗铺满页头`).toBeCloseTo(layout.actionsWidth, 0);
+        expect(layout.monitorSvgViewWidth, `${tag} 过境窗按宽度重绘`).toBeGreaterThan(280);
         expect(layout.dockCols, tag).toBe(4);
         expect(layout.dockFlag, tag).not.toBe("none");
         expect(layout.dockBtnHeight, tag).toBe(34);
@@ -1007,6 +1018,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
+        expect(layout.monitorWidth, `${tag} 过境窗铺满页头`).toBeCloseTo(layout.actionsWidth, 0);
         expect(layout.dockCols, tag).toBe(2);
         expect(layout.dockFlag, tag).toBe("none");
         expect(layout.dockBtnHeight, tag).toBe(40);

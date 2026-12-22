@@ -667,7 +667,7 @@
     line-height: 1.6;
   }
 
-  /* ---------- 平板：监看移到页头下方横排；概念链 2 列；软件台纵排 ---------- */
+  /* ---------- 平板：监看移到页头下方并铺满整宽；概念链 2 列；软件台纵排 ---------- */
   @media (width < 1024px) {
     .md-sdr-page .md-page-head-actions {
       grid-row: 5;
@@ -675,17 +675,16 @@
     }
 
     .md-sdr-head-side {
-      flex: 0 1 auto;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: flex-start;
-      width: auto;
+      flex: 1 1 100%;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
       max-width: 100%;
     }
 
     .md-sdr-monitor {
       flex: none;
-      width: 380px;
+      width: 100%;
     }
 
     .md-sdr-chain {

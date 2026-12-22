@@ -1,18 +1,19 @@
-//! 无线电传播与电离层速查：电离层分层、传播方式与关键概念。
+//! 传播与电离层（像素风）：保留旧版「页头 + 四张同构列表卡」。
+//!
+//! 现代风按设计板 `pg_propagation` 落成 S9「电离层剖面台」（`modern/`），两套视图共用
+//! `ham_web_core::propagation::{LAYERS, PROPAGATION_MODES, CONCEPTS, LOW_BAND_TIPS}` 原文。
 
 use ham_web_core::propagation::{CONCEPTS, LAYERS, LOW_BAND_TIPS, PROPAGATION_MODES};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
-use crate::data::kt_tracked;
+use crate::data::{self, kt_tracked};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn PropagationPage() -> impl IntoView {
-  set_title("shell.propagation");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelPropagationPage() -> impl IntoView {
+  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取。
+  data::use_knowledge_i18n();
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

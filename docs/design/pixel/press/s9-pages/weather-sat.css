@@ -246,7 +246,7 @@
 
 .s9-ws-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
 
-.s9-ws-monitor { flex: 0 1 320px; }
+.s9-ws-monitor { flex: 1 1 100%; }
 
 .s9-ws-steps { grid-template-columns: minmax(0, 1fr); }
 
@@ -323,7 +323,7 @@
 
 #board[data-view='mobile'] .s9-ws-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; width: auto; }
 
-#board[data-view='mobile'] .s9-ws-monitor { flex: 0 1 320px; }
+#board[data-view='mobile'] .s9-ws-monitor { flex: 1 1 100%; }
 
 #board[data-view='mobile'] .s9-ws-title { font-size: 24px; }
 

@@ -1352,7 +1352,7 @@ html[data-theme='light'] .s9-wf-page {
   }
 
 .s9-wf-rx {
-    max-width: 520px;
+    max-width: none;
   }
 
 .s9-wf-setup-body {

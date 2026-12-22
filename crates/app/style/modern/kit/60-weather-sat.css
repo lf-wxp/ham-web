@@ -773,7 +773,7 @@
     color: var(--md-green-ink);
   }
 
-  /* ---------- 平板：页头纵排，过境窗限宽 320px；序列单列；卫星行折两段；术语 / 条件纵排 ---------- */
+  /* ---------- 平板：页头纵排，过境窗整宽（SVG 按宽度重绘）；序列单列；卫星行折两段；术语 / 条件纵排 ---------- */
   @media (width < 1024px) {
     .md-ws-page .md-page-head-actions {
       grid-row: 6;
@@ -791,7 +791,7 @@
     }
 
     .md-ws-monitor {
-      flex: 0 1 320px;
+      flex: 1 1 100%;
     }
 
     .md-ws-monitor-note {

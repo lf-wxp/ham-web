@@ -1389,24 +1389,24 @@
     line-height: 1.6;
   }
 
-  /* ---------- 平板：采样监看移到页头下方，四站头条化，公式 / 窗 / 链路提前降级 ---------- */
+  /* ---------- 平板：采样监看移到页头下方并铺满整宽，四站头条化，公式 / 窗 / 链路提前降级 ---------- */
   @media (width < 1024px) {
     .md-dsp-page .md-page-head-actions {
       grid-row: 5;
+      justify-self: stretch;
     }
 
     .md-dsp-head-side {
-      flex: 0 1 auto;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: flex-start;
-      width: auto;
+      flex: 1 1 100%;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
       max-width: 100%;
     }
 
     .md-dsp-monitor {
       flex: none;
-      width: 380px;
+      width: 100%;
     }
 
     .md-dsp-station {
@@ -1465,7 +1465,7 @@
     .md-dsp-head-side {
       flex-direction: column;
       align-items: stretch;
-      width: auto;
+      width: 100%;
     }
 
     .md-dsp-page .md-dsp-scope {

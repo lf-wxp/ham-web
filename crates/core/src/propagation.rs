@@ -77,6 +77,255 @@ pub const LOW_BAND_TIPS: &[&str] = &[
   "使用窄带接收、降低本底噪声，弱信号更容易分辨。",
 ];
 
+/// 呈现语义色：层色、路径色与概念分类色，只服务扫读，不表示优先级。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PropTone {
+  Red,
+  Blue,
+  Gold,
+  Green,
+  Violet,
+  Accent,
+}
+
+impl PropTone {
+  /// 与页面 `data-tone` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Red => "red",
+      Self::Blue => "blue",
+      Self::Gold => "gold",
+      Self::Green => "green",
+      Self::Violet => "violet",
+      Self::Accent => "accent",
+    }
+  }
+}
+
+/// 电离层昼夜状态：只记录原文明确写出的两种，未写明的层用 `Unspecified`。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayerState {
+  DayOnly,
+  DayAndNight,
+  Unspecified,
+}
+
+impl LayerState {
+  /// 与页面 `data-state` 一致的小写标识。
+  #[must_use]
+  pub const fn key(self) -> &'static str {
+    match self {
+      Self::DayOnly => "day",
+      Self::DayAndNight => "both",
+      Self::Unspecified => "none",
+    }
+  }
+
+  /// 昼夜旗标文案；原文未写明时返回 `None`（界面以 `—` 占位，不推测）。
+  #[must_use]
+  pub const fn label(self) -> Option<&'static str> {
+    match self {
+      Self::DayOnly => Some("仅白天"),
+      Self::DayAndNight => Some("昼夜"),
+      Self::Unspecified => None,
+    }
+  }
+}
+
+/// 电离层某层的呈现元数据，与 [`LAYERS`] 同下标（D → E → F1 → F2）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LayerMeta {
+  /// 大号层码（`D` / `E` / `F1` / `F2`）。
+  pub key: &'static str,
+  /// 英文层名（各语言共用，不翻译）。
+  pub en: &'static str,
+  /// 昼夜状态；E 层原文未写，显示 `—`。
+  pub state: LayerState,
+  /// 作用旗标：只摘说明里的动词或名词。
+  pub role: &'static str,
+  /// 派生键：只摘说明里的词与数字。
+  pub note: &'static str,
+  /// 层色只用于层码、层带、旗标与路径图，不替代文字。
+  pub tone: PropTone,
+  /// 页头剖面仪示意条带高度（px），不是等比高度轴。
+  pub band: u8,
+}
+
+/// 四层呈现元数据（`LAYERS` 下标 0–3 对应 D / E / F1 / F2）。
+pub const LAYER_META: [LayerMeta; 4] = [
+  LayerMeta {
+    key: "D",
+    en: "D LAYER",
+    state: LayerState::DayOnly,
+    role: "吸收",
+    note: "中波 · 短波低段",
+    tone: PropTone::Red,
+    band: 20,
+  },
+  LayerMeta {
+    key: "E",
+    en: "E LAYER",
+    state: LayerState::Unspecified,
+    role: "反射低 HF",
+    note: "Es → VHF",
+    tone: PropTone::Blue,
+    band: 26,
+  },
+  LayerMeta {
+    key: "F1",
+    en: "F1 LAYER",
+    state: LayerState::DayOnly,
+    role: "夜间合并",
+    note: "并入 F2",
+    tone: PropTone::Gold,
+    band: 22,
+  },
+  LayerMeta {
+    key: "F2",
+    en: "F2 LAYER",
+    state: LayerState::DayAndNight,
+    role: "主力反射",
+    note: "HF 远距离",
+    tone: PropTone::Accent,
+    band: 36,
+  },
+];
+
+/// 自高到低的层下标：F2 → F1 → E → D（`LAYERS` 原序是 D → F2）。
+pub const LAYER_ORDER_TOP_DOWN: [usize; 4] = [3, 2, 1, 0];
+
+/// 传播方式的呈现元数据，与 [`PROPAGATION_MODES`] 同下标。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ModeMeta {
+  /// 稳定标识，同时是路径示意图形态（`ground` / `sky` / `space` / `scatter`）。
+  pub key: &'static str,
+  /// 英文小标（各语言共用，不翻译）。
+  pub en: &'static str,
+  /// 频段旗标：只取说明原文，不是波段边界。
+  pub band: &'static str,
+  /// 距离旗标：只取说明原文。
+  pub reach: &'static str,
+  /// 形态旗标：只取名称或说明原文。
+  pub scan: &'static str,
+  pub tone: PropTone,
+}
+
+/// 四种传播方式的呈现元数据。
+pub const MODE_META: [ModeMeta; 4] = [
+  ModeMeta {
+    key: "ground",
+    en: "GROUND WAVE",
+    band: "LF / MF",
+    reach: "近距",
+    scan: "沿地表",
+    tone: PropTone::Green,
+  },
+  ModeMeta {
+    key: "sky",
+    en: "SKY WAVE",
+    band: "HF",
+    reach: "远距",
+    scan: "电离层反射",
+    tone: PropTone::Blue,
+  },
+  ModeMeta {
+    key: "space",
+    en: "SPACE WAVE",
+    band: "VHF / UHF",
+    reach: "视距",
+    scan: "直射 + 地面反射",
+    tone: PropTone::Gold,
+  },
+  ModeMeta {
+    key: "scatter",
+    en: "SCATTER",
+    band: "特殊",
+    reach: "散射",
+    scan: "流星余迹",
+    tone: PropTone::Violet,
+  },
+];
+
+/// 关键概念的呈现元数据，与 [`CONCEPTS`] 同下标（顺序不变）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConceptMeta {
+  /// 扫读分类（太阳 / 频率 / 路径 / 扰动 / 异常），只服务扫读。
+  pub category: &'static str,
+  /// 术语键：只摘原文里的词、数字与符号。
+  pub key: &'static str,
+  pub tone: PropTone,
+}
+
+/// 十条关键概念的呈现元数据。
+pub const CONCEPT_META: [ConceptMeta; 10] = [
+  ConceptMeta {
+    category: "太阳",
+    key: "黑子多 → 高波段改善",
+    tone: PropTone::Gold,
+  },
+  ConceptMeta {
+    category: "频率",
+    key: "两点间 · 最高",
+    tone: PropTone::Blue,
+  },
+  ConceptMeta {
+    category: "频率",
+    key: "D 层吸收 + 噪声",
+    tone: PropTone::Blue,
+  },
+  ConceptMeta {
+    category: "路径",
+    key: "地波尽 · 天波未落",
+    tone: PropTone::Green,
+  },
+  ConceptMeta {
+    category: "频率",
+    key: "MUF = foF2 × sec(i)",
+    tone: PropTone::Blue,
+  },
+  ConceptMeta {
+    category: "路径",
+    key: "F2 4000 km · E 2000 km",
+    tone: PropTone::Green,
+  },
+  ConceptMeta {
+    category: "路径",
+    key: "多径干涉",
+    tone: PropTone::Green,
+  },
+  ConceptMeta {
+    category: "扰动",
+    key: "跨极 · 数小时–数天",
+    tone: PropTone::Red,
+  },
+  ConceptMeta {
+    category: "扰动",
+    key: "CME · G1–G5",
+    tone: PropTone::Red,
+  },
+  ConceptMeta {
+    category: "异常",
+    key: "5–8 月 · 50/144 MHz",
+    tone: PropTone::Violet,
+  },
+];
+
+/// 低频段四条要点的扫读标签，与 [`LOW_BAND_TIPS`] 同下标。
+pub const LOW_BAND_TIP_TAGS: [&str; 4] = ["季节", "灰线", "吸收", "窄带接收"];
+
+/// 低频段窗口面板的四枚旗标。
+pub const LOW_BAND_WINDOW_TAGS: [&str; 4] = ["冬季", "灰线", "吸收", "窄带接收"];
+
+/// 低频段窗口面板的说明行（只摘四条要点里的词）。
+pub const LOW_BAND_CAPTION: &str = "冬季 · 灰线 · 吸收 · 弱信号";
+
+/// 四张内容表的原文条数合计（4 + 4 + 10 + 4 = 22）。
+#[must_use]
+pub fn text_count() -> usize {
+  LAYERS.len() + PROPAGATION_MODES.len() + CONCEPTS.len() + LOW_BAND_TIPS.len()
+}
+
 /// 传播模拟里的主导传播方式。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -521,5 +770,166 @@ mod tests {
     });
     assert!(far.coverage_km > near.coverage_km);
     assert!(far.loss_db > near.loss_db);
+  }
+
+  #[test]
+  fn layer_meta_matches_layers_and_orders_top_down() {
+    assert_eq!(LAYER_META.len(), LAYERS.len());
+    let keys: Vec<&str> = LAYER_META.iter().map(|m| m.key).collect();
+    assert_eq!(keys, ["D", "E", "F1", "F2"]);
+    let tones: Vec<&str> = LAYER_META.iter().map(|m| m.tone.as_str()).collect();
+    assert_eq!(tones, ["red", "blue", "gold", "accent"]);
+    assert_eq!(LAYER_META[0].state, LayerState::DayOnly);
+    assert_eq!(LAYER_META[1].state, LayerState::Unspecified);
+    assert!(LAYER_META[1].state.label().is_none());
+    assert_eq!(LAYER_META[2].state, LayerState::DayOnly);
+    assert_eq!(LAYER_META[3].state, LayerState::DayAndNight);
+    assert_eq!(LayerState::DayOnly.key(), "day");
+    assert_eq!(LayerState::DayAndNight.key(), "both");
+    assert_eq!(LayerState::Unspecified.key(), "none");
+    let top_down: Vec<&str> = LAYER_ORDER_TOP_DOWN
+      .iter()
+      .map(|&index| LAYER_META[index].key)
+      .collect();
+    assert_eq!(top_down, ["F2", "F1", "E", "D"]);
+    let bands: Vec<u8> = LAYER_ORDER_TOP_DOWN
+      .iter()
+      .map(|&index| LAYER_META[index].band)
+      .collect();
+    assert_eq!(bands, [36, 22, 26, 20]);
+    for meta in LAYER_META {
+      assert!(!meta.en.is_empty());
+      assert!(!meta.role.is_empty());
+      assert!(!meta.note.is_empty());
+    }
+  }
+
+  #[test]
+  fn layer_claims_come_from_descriptions() {
+    // 旗标与派生键只是把说明里已有的词提到扫读位，不新增事实。
+    let tokens: [&[&str]; 4] = [
+      &["吸收", "中波", "短波", "仅白天"],
+      &["反射", "HF", "Es", "VHF"],
+      &["夜间", "合并", "F2", "仅白天"],
+      &["HF", "远距离", "反射", "昼夜"],
+    ];
+    for (index, (_, _, desc)) in LAYERS.iter().enumerate() {
+      for token in tokens[index] {
+        assert!(
+          desc.contains(token),
+          "第 {} 层的说明缺少「{token}」：{desc}",
+          index + 1
+        );
+      }
+    }
+    // E 层原文没有昼夜信息，所以状态留空、不推测。
+    let e_desc = LAYERS[1].2;
+    assert!(!e_desc.contains("仅白天") && !e_desc.contains("昼夜"));
+  }
+
+  #[test]
+  fn mode_meta_flags_come_from_text() {
+    assert_eq!(MODE_META.len(), PROPAGATION_MODES.len());
+    let keys: Vec<&str> = MODE_META.iter().map(|m| m.key).collect();
+    assert_eq!(keys, ["ground", "sky", "space", "scatter"]);
+    let tones: Vec<&str> = MODE_META.iter().map(|m| m.tone.as_str()).collect();
+    assert_eq!(tones, ["green", "blue", "gold", "violet"]);
+    for (index, (name, desc)) in PROPAGATION_MODES.iter().enumerate() {
+      let meta = MODE_META[index];
+      let text = format!("{name} {desc}");
+      for part in meta.band.split(" / ") {
+        assert!(
+          text.contains(part),
+          "第 {} 种方式的频段旗标「{}」不在正文里：{text}",
+          index + 1,
+          meta.band
+        );
+      }
+      assert!(
+        text.contains(meta.reach),
+        "第 {} 种方式的距离旗标「{}」不在正文里：{text}",
+        index + 1,
+        meta.reach
+      );
+      for part in meta.scan.split(" + ") {
+        assert!(
+          text.contains(part),
+          "第 {} 种方式的形态旗标「{}」不在正文里：{text}",
+          index + 1,
+          meta.scan
+        );
+      }
+      assert!(!meta.en.is_empty());
+    }
+  }
+
+  #[test]
+  fn concept_meta_is_aligned_and_scannable() {
+    assert_eq!(CONCEPT_META.len(), CONCEPTS.len());
+    let tones: Vec<&str> = CONCEPT_META.iter().map(|m| m.tone.as_str()).collect();
+    assert_eq!(
+      tones,
+      [
+        "gold", "blue", "blue", "green", "blue", "green", "green", "red", "red", "violet"
+      ]
+    );
+    let categories: Vec<&str> = CONCEPT_META.iter().map(|m| m.category).collect();
+    assert_eq!(
+      categories,
+      [
+        "太阳", "频率", "频率", "路径", "频率", "路径", "路径", "扰动", "扰动", "异常"
+      ]
+    );
+    let tokens: [&[&str]; 10] = [
+      &["黑子", "高波段"],
+      &["两点间", "最高"],
+      &["吸收", "噪声"],
+      &["地波", "天波"],
+      &["MUF = foF2 × sec(i)"],
+      &["F2", "4000 km", "E 层", "2000 km"],
+      &["多径干涉"],
+      &["跨极", "数小时", "数天"],
+      &["CME", "G1–G5"],
+      &["5–8 月", "50", "144"],
+    ];
+    for (index, (_, desc)) in CONCEPTS.iter().enumerate() {
+      for token in tokens[index] {
+        assert!(
+          desc.contains(token),
+          "第 {} 条概念缺少「{token}」：{desc}",
+          index + 1
+        );
+      }
+      assert!(!CONCEPT_META[index].key.is_empty());
+    }
+  }
+
+  #[test]
+  fn low_band_tags_and_counts_derive() {
+    assert_eq!(LOW_BAND_TIP_TAGS.len(), LOW_BAND_TIPS.len());
+    assert_eq!(LOW_BAND_WINDOW_TAGS.len(), LOW_BAND_TIPS.len());
+    for (index, &tag) in LOW_BAND_TIP_TAGS.iter().enumerate() {
+      assert!(
+        LOW_BAND_TIPS[index].contains(tag),
+        "第 {} 条要点缺少标签「{tag}」",
+        index + 1
+      );
+    }
+    let window_claims = [("冬季", 0), ("灰线", 1), ("吸收", 2), ("窄带接收", 3)];
+    for (tag, tip) in LOW_BAND_WINDOW_TAGS.iter().zip(window_claims) {
+      assert_eq!(*tag, tip.0);
+      assert!(LOW_BAND_TIPS[tip.1].contains(tag));
+    }
+    for (token, tip) in ["冬季", "灰线", "吸收", "弱信号"].iter().zip(LOW_BAND_TIPS) {
+      assert!(
+        LOW_BAND_CAPTION.contains(token) && tip.contains(token),
+        "说明行里的「{token}」应取自要点"
+      );
+    }
+    assert_eq!(LAYERS.len(), 4);
+    assert_eq!(PROPAGATION_MODES.len(), 4);
+    assert_eq!(CONCEPTS.len(), 10);
+    assert_eq!(LOW_BAND_TIPS.len(), 4);
+    assert_eq!(text_count(), 22);
   }
 }

@@ -1448,7 +1448,7 @@ html[data-reduce='1'] .s9-sd-spin {
 .s9-sd-head-side {
     flex: 0 0 auto;
     width: 100%;
-    max-width: 520px;
+    max-width: none;
   }
 
 .s9-sd-monitor-screen {

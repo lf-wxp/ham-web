@@ -798,6 +798,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           actionsRow: cs(".md-page-head-actions").gridRowStart,
           headSideAlign: cs(".md-dsp-head-side").alignItems,
           headSideDir: cs(".md-dsp-head-side").flexDirection,
+          headSideWidth: Math.round(q(".md-dsp-head-side").getBoundingClientRect().width),
           scopeSize: cs(".md-dsp-scope").fontSize,
           countGap: cs(".md-dsp-count").columnGap,
           fieldSize: cs(".md-dsp-field-value").fontSize,
@@ -868,10 +869,10 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("5");
-        expect(layout.headSideAlign, tag).toBe("flex-start");
-        expect(layout.headSideDir, tag).toBe("row");
+        expect(layout.headSideAlign, tag).toBe("stretch");
+        expect(layout.headSideDir, tag).toBe("column");
         expect(layout.monitorDisplay, tag).not.toBe("none");
-        expect(layout.monitorWidth, tag).toBe(380);
+        expect(layout.monitorWidth, `${tag} 采样监看铺满页头`).toBe(layout.headSideWidth);
         expect(layout.stationCols, tag).toBe(1);
         expect(layout.stationRailDir, tag).toBe("row");
         expect(layout.stationRailBorderRight, tag).toBe("0px");
@@ -891,6 +892,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.headSideAlign, tag).toBe("stretch");
         expect(layout.headSideDir, tag).toBe("column");
         expect(layout.monitorDisplay, tag).not.toBe("none");
+        expect(layout.monitorWidth, `${tag} 采样监看在 480–719 铺满页头`).toBe(layout.headSideWidth);
         expect(layout.conceptsCols, tag).toBe(1);
         expect(layout.formulaAreas, tag).toContain('"no id"');
         expect(layout.windowAreas, tag).toContain('"no id"');

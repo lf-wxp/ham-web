@@ -59,7 +59,7 @@
 
   /* 这些页面在手机上保留面板口径（设计板手机版口径折行），覆盖上方的视觉收起。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page).md-page .md-panel-head-meta {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page).md-page .md-panel-head-meta {
       position: static;
       flex: 0 1 auto;
       width: auto;
@@ -73,11 +73,11 @@
   }
 
   /* 数字通信原理等仪器页的口径和脚注都是正文的一部分，长译文可以换行。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page) .md-panel-head-title {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page) .md-panel-head-title {
     line-height: 1.55;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page) .md-panel-head-meta {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page) .md-panel-head-meta {
     min-width: 0;
     max-width: 100%;
     margin-left: auto;
@@ -86,7 +86,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-co-panel-foot) {
+  :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-pr-panel-foot, .md-co-panel-foot) {
     margin: 0;
     padding: 0 var(--md-space-4) var(--md-space-3);
     color: var(--md-fg-muted);
@@ -95,20 +95,20 @@
   }
 
   @media (width < 720px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page) .md-panel-head {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page) .md-panel-head {
       row-gap: 2px;
     }
 
     /* 换行后口径与标题左对齐，覆盖上方手机档的自动外边距。 */
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page) .md-panel-head-title {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page) .md-panel-head-title {
       margin-right: 0;
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-zn-page) .md-panel-head .md-panel-head-meta {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page) .md-panel-head .md-panel-head-meta {
       margin-left: 0;
     }
 
-    :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-co-panel-foot) {
+    :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-pr-panel-foot, .md-co-panel-foot) {
       padding-inline: 13px;
     }
   }

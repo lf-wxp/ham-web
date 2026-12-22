@@ -26,7 +26,7 @@
     --md-sv-gap: 12px;
   }
 
-  /* 右栏：桌面 296px 纵排；<1024 移到页头下方、接收屏限宽 320px。 */
+  /* 右栏：桌面 296px 纵排；<1024 移到页头下方并铺满整宽（SVG 按容器宽度重绘）。 */
   .md-sv-head-side {
     display: flex;
     flex: none;
@@ -662,7 +662,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* ---------- 平板：页头纵排，接收屏限宽 320px 保留；解剖 2×2；读数收窄；下半版单列 ---------- */
+  /* ---------- 平板：页头纵排，接收屏整宽（SVG 按宽度重绘）；解剖 2×2；读数收窄；下半版单列 ---------- */
   @media (width < 1024px) {
     .md-sv-page {
       --md-sv-no: 38px;
@@ -685,7 +685,7 @@
     }
 
     .md-sv-monitor {
-      flex: 0 1 320px;
+      flex: 1 1 100%;
     }
 
     .md-sv-monitor-note {

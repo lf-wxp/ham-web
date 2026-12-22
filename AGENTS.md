@@ -27,6 +27,7 @@
 - **页内第二根吸顶栏只有一个来源**：`StickyPanel`；页面里不手写 `sticky top-[…px]`。→ [`docs/ui/pixel.md`](docs/ui/pixel.md) §4、§11
 - **现代风 CSS**：视口断点只有五档（480 / 640 / 720 / 900 / 1024）外加外壳的两个 —— dock 与页内菜单按钮的 768、顶栏品牌文字折叠的 360，窄屏档写 640 不写 639；同一底边只允许一层固定层；
   状态色只走 token 不写字面色值；`:has()` 不能决定版式。→ [`docs/ui/modern.md`](docs/ui/modern.md) §2.1、§3、§6.5
+- **窄屏页头右栏与示意图**：`<1024` 页头右栏（监看 / 图例 / 索引卡）落到页头下方铺满整宽，不保留桌面定宽或居中限宽；固定 `viewBox` 的示意图 SVG 按容器宽度重绘（几何在 `ham-web-core::page_head_svg`、宽度观察走 `kit_modern::use_box_width`、设计板走 `docs/design/responsive-svg.js`），高度不超过原紧凑上限，不许等比拉高或 `preserveAspectRatio="none"` 拉伸。→ [`docs/ui/modern.md`](docs/ui/modern.md) §3 · [`docs/design/modern/s9-console-design-spec.md`](docs/design/modern/s9-console-design-spec.md) §3.8
 - **加 / 删现代风 `md-*` 类名要同步改 [`docs/ui/modern-classes.md`](docs/ui/modern-classes.md)**（`check-structure` 精确双向校验）。
 - **设计板里的说明文字不进产品页**：`STATIC · 编译期` / `SIG · READ` 等签名徽标、面板脚注里的「逐字照录原文 / 呈现派生 / 原文顺序 / 去重 / core」、设计板专用的数据契约 / 版式 / 口径边界面板都是**设计期说明**，落到现代风页面时删除或改写成读者语言；只保留读图提示、范围说明与统计口径。重构 S9 页面前先看 [`docs/ui/modern.md`](docs/ui/modern.md) §5.3 与 [`docs/design/modern/s9-product-copy-cleanup.md`](docs/design/modern/s9-product-copy-cleanup.md)。
 

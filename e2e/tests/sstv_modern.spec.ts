@@ -662,6 +662,12 @@ for (const locale of ["zh", "en", "es"] as const) {
           monitorWidth: monitor.getBoundingClientRect().width,
           monitorDisplay: getComputedStyle(monitor).display,
           headSideWidth: q(".md-sv-head-side").getBoundingClientRect().width,
+          monitorSvgViewWidth: Number(
+            (document.querySelector(".md-sv-screen-svg")?.getAttribute("viewBox") ?? "0 0 240 135")
+              .split(" ")[2],
+          ),
+          monitorSvgHeight: (document.querySelector(".md-sv-screen-svg") as SVGElement | null)
+            ?.getBoundingClientRect().height ?? 0,
           indexCols: cs(".md-sv-index").gridTemplateColumns.split(" ").length,
           indexGap: Math.round(
             q(".md-sv-index").getBoundingClientRect().top
@@ -715,6 +721,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       ]);
       expect(layout.titleSize, tag).toBe(width < 480 ? "24px" : width < 720 ? "26px" : "30px");
       expect(layout.monitorDisplay, tag).not.toBe("none");
+      expect(layout.monitorSvgViewWidth, `${tag} 接收屏 viewBox 宽度`).toBeGreaterThanOrEqual(240);
+      expect(layout.monitorSvgHeight, `${tag} 接收屏高度不超过紧凑上限`).toBeLessThanOrEqual(168);
       for (const head of layout.heads) {
         expect(head.visible, `${tag} ${head.panel} 口径可见`).toBe(true);
         if (width < 720) {
@@ -732,6 +740,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.actionsRow, tag).toBe("1");
         expect(layout.monitorWidth, tag).toBeCloseTo(296, 0);
         expect(layout.headSideWidth, tag).toBeCloseTo(296, 0);
+        expect(layout.monitorSvgViewWidth, `${tag} 桌面保持原比例`).toBe(240);
         expect(layout.indexCols, tag).toBe(4);
         expect(layout.conceptsCols, tag).toBe(4);
         expect(layout.conceptDisplay, tag).toBe("flex");
@@ -747,8 +756,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
-        expect(layout.monitorWidth, tag).toBeLessThanOrEqual(320.5);
-        expect(layout.monitorWidth, tag).toBeGreaterThan(200);
+        expect(layout.monitorWidth, `${tag} 接收屏铺满页头`).toBeCloseTo(layout.headSideWidth, 0);
+        expect(layout.monitorSvgViewWidth, `${tag} 接收屏按宽度重绘`).toBeGreaterThan(240);
         expect(layout.indexCols, tag).toBe(4);
         expect(layout.conceptsCols, tag).toBe(2);
         expect(layout.conceptDisplay, tag).toBe("flex");
@@ -764,7 +773,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("6");
-        expect(layout.monitorWidth, tag).toBeLessThanOrEqual(320.5);
+        expect(layout.monitorWidth, `${tag} 接收屏铺满页头`).toBeCloseTo(layout.headSideWidth, 0);
         expect(layout.indexCols, tag).toBe(2);
         expect(layout.conceptsCols, tag).toBe(1);
         expect(layout.conceptDisplay, tag).toBe("grid");

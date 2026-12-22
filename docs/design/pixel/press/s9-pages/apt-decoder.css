@@ -1237,7 +1237,7 @@ html[data-theme='light'] .s9-apt-page {
   }
 
 .s9-apt-rx {
-    max-width: 520px;
+    max-width: none;
   }
 
 .s9-apt-intake-body {

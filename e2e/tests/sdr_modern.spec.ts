@@ -862,10 +862,10 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("5");
-        expect(layout.headSideAlign, tag).toBe("flex-start");
-        expect(layout.headSideDir, tag).toBe("row");
+        expect(layout.headSideAlign, tag).toBe("stretch");
+        expect(layout.headSideDir, tag).toBe("column");
         expect(layout.monitorDisplay, tag).not.toBe("none");
-        expect(layout.monitorWidth, tag).toBe(380);
+        expect(layout.monitorWidth, `${tag} 监看铺满页头`).toBe(layout.headWidth);
         expect(layout.chainCols, tag).toBe(2);
         expect(layout.nodeDisplay, tag).toBe("flex");
         expect(layout.figureMaxWidth, tag).toBe("320px");

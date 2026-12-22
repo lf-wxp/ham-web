@@ -706,21 +706,23 @@
     padding-top: 10px;
   }
 
-  /* ---------- 平板：两族分列移到页头下方；机理术语列收窄 ---------- */
+  /* ---------- 平板：两族分列移到页头下方并铺满整宽；机理术语列收窄 ---------- */
   @media (width < 1024px) {
     .md-dvn-page .md-page-head-actions {
       grid-row: 5;
+      justify-self: stretch;
     }
 
     .md-dvn-head-side {
-      flex-direction: row;
-      align-items: flex-start;
-      width: auto;
+      flex: 1 1 100%;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
       max-width: 100%;
     }
 
     .md-dvn-families {
-      width: 330px;
+      width: auto;
     }
 
     .md-dvn-mech {

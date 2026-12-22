@@ -222,9 +222,9 @@
 @media (max-width: 1023px) {
 .s9-dvn-head { flex-direction: column; align-items: stretch; gap: 10px; }
 
-.s9-dvn-head-side { flex-direction: row; align-items: flex-start; width: auto; }
+.s9-dvn-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
-.s9-dvn-families { width: 330px; }
+.s9-dvn-families { width: auto; }
 
 .s9-dvn-mech { grid-template-columns: 24px minmax(0, 152px) minmax(0, 1fr); }
 }

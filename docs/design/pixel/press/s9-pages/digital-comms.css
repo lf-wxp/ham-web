@@ -328,9 +328,9 @@
 @media (max-width: 1100px) {
 .s9-dcm-head { flex-direction: column; align-items: stretch; gap: 10px; }
 
-.s9-dcm-head-side { flex-direction: row; align-items: flex-start; justify-content: flex-start; width: auto; }
+.s9-dcm-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
-.s9-dcm-monitor { width: 380px; }
+.s9-dcm-monitor { width: auto; }
 
 .s9-dcm-pairs { grid-template-columns: minmax(0, 1fr); }
 

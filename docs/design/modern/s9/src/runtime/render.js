@@ -334,6 +334,7 @@ S9.render = () => {
       ${S9.resizeHandleHtml(previewWidth)}
     </div>` : page;
   board.innerHTML = content;
+  if (window.HAM_RESPONSIVE_SVG) window.HAM_RESPONSIVE_SVG.mount(board);
   if (previewMode === 'embed') {
     const frame = board.querySelector('.s9-preview-frame');
     if (frame) {

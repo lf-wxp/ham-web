@@ -946,6 +946,10 @@
     max-width: 560px;
   }
 
+.s9-swl-drum {
+    max-width: 560px;
+  }
+
 .s9-swl-targets[data-group='live'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -972,6 +976,14 @@
 @media (max-width: 720px) {
 .s9-swl-title {
     font-size: 28px;
+  }
+
+.s9-swl-head-side {
+    max-width: none;
+  }
+
+.s9-swl-drum {
+    max-width: none;
   }
 
 .s9-swl-readout {
@@ -1075,6 +1087,10 @@
 
 #board[data-view='mobile'] .s9-swl-head-side {
   width: 100%;
+  max-width: none;
+}
+
+#board[data-view='mobile'] .s9-swl-drum {
   max-width: none;
 }
 

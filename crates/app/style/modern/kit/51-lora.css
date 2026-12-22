@@ -933,23 +933,24 @@
     text-wrap: pretty;
   }
 
-  /* ---------- 平板：身份梯移到页头下方，身份与调制台提前降级 ---------- */
+  /* ---------- 平板：身份梯移到页头下方并铺满整宽，身份与调制台提前降级 ---------- */
   @media (width < 1024px) {
     .md-lor-page .md-page-head-actions {
       grid-row: 5;
+      justify-self: stretch;
     }
 
     /* 共享 09 的 :is(…) .md-lor-head-side 权重比单类高，这里带页面作用域才能压过它。 */
     .md-lor-page .md-lor-head-side {
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: flex-start;
-      width: auto;
+      flex: 1 1 100%;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
     }
 
     .md-lor-monitor {
       flex: none;
-      width: 380px;
+      width: 100%;
     }
 
     .md-lor-identities {
@@ -982,7 +983,7 @@
     .md-lor-page .md-lor-head-side {
       flex-direction: column;
       align-items: stretch;
-      width: auto;
+      width: 100%;
     }
 
     .md-lor-page .md-lor-scope {

@@ -1,9 +1,10 @@
 # S9 · 传播与电离层页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/propagation` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_propagation`（`docs/design/modern/s9/src/pages/pg_propagation.js` + `s9/style/page-specific.css` 的 `.s9-prop-*` 段），
-> **产品页未改**（`crates/app/src/pages/propagation.rs` 仍是「页头 + 四张同构列表卡」，像素风与现代风同样未改）。
-> **功能基线**：`crates/app/src/pages/propagation.rs` 的**现行全部功能**——页头标题「传播与电离层」/ 副标题
+> `pg_propagation`（`docs/design/modern/s9/src/pages/pg_propagation.js` + `s9/style/page-specific.css` 的 `.s9-prop-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「电离层剖面台」（`crates/app/src/pages/propagation/modern/`），像素风保留旧版
+> 「页头 + 四张同构列表卡」（`crates/app/src/pages/propagation/pixel.rs`）；产品落地记录、取舍与验证见 §10。
+> **功能基线**：落地前旧版（现 `crates/app/src/pages/propagation/pixel.rs`）的**全部功能**——页头标题「传播与电离层」/ 副标题
 > 「电离层分层 · 传播方式 · 关键概念」；`crates/core/src/propagation.rs::LAYERS` 的 4 层（名称 / 高度 / 说明）、
 > `PROPAGATION_MODES` 的 4 种传播方式、`CONCEPTS` 的 10 条关键概念、`LOW_BAND_TIPS` 的 4 条 160m / 80m DX 要点；
 > 路由外壳追加的「自测 3 题」（`/propagation → 传播`）与「相关主题」3 条（传播预测 / 特殊传播 / 太阳活动）。
@@ -433,12 +434,13 @@
 - `/propagation` 数据契约：`source = ham_web_core::propagation::{...} · topic_quiz::TOPIC_TOPS · related::RELATED`，
   `availability = 编译期静态数据 · 本地可得；页尾自测读本地题库`。
 
-### 7.3 若落地到产品（不在本轮）
+### 7.3 落点到产品的边界（设计阶段说明，已被 §10 取代）
 
 - 现代风：按 `docs/ui/modern.md` 与 `docs/ui/pixel.md` 的 token 重写，页面结构可复用本文的
-  「页头仪器 / 剖面 / 路径 / 概念 / 低频段 / 页尾」顺序；`s9-prop-*` 类名与 S9 token 不进产品。
+  「页头仪器 / 剖面 / 路径 / 概念 / 低频段」顺序；`s9-prop-*` 类名与 S9 token 不进产品。
 - 像素风：本轮不要求同步；若同步，另写像素版式，不把 S9 类名带进 `components/`。
-- 产品页当前仍是旧版式；本文与设计板不修改 `crates/app/src/pages/propagation.rs`。
+- 以上为设计阶段边界；现代风落地结果、文件划分与取舍见 §10（`crates/app/src/pages/propagation.rs` 已拆为
+  `propagation/mod.rs` + `pixel.rs` + `modern/`）。
 
 ---
 
@@ -498,7 +500,7 @@ node --check docs/design/modern/s9/src/core.js
 
 - **移动端更长**：旧现代风 390 内容段 3,403.9px，新页 4,790.8px（+40.7%）。原因是概念改成单列、
   每条给分类 / 术语键 / 定义，路径卡带形态图。桌面内容段 2,672.2 vs 2,446.9（+9.2%），基本持平。
-- **剖面顺序改写**：F2 → D（旧页 D → F2）。脚注明确写出原文顺序与本板顺序，内容不改写。
+- **剖面顺序改写**：F2 → D（旧页 D → F2）。设计板脚注写明原文顺序与本板顺序，内容不改写；产品页脚注按[文案清理清单](s9-product-copy-cleanup.md) §2 改写为读者语言（只保留条带高度非等比与自上而下 F2 → D，不写「原文顺序 / crates/core」），见 §10。
 - **E 层无昼夜旗标**：原文未写，仪表显示 `—`，不推测。
 - **示意图非数据图**：路径图只表达形态，不表达频率 / 距离 / 仰角 / 链路预算；底注可见。
 - **本页无页级动效**：阅读型页面，保留全站基础手感与首帧错峰即可。
@@ -533,3 +535,55 @@ python3 -m http.server 8100 --bind 127.0.0.1
 「页头剖面仪 → 01 剖面 → 02 路径 → 03 概念 → 04 低频段 → 页尾外壳」的阅读顺序。
 层色、旗标、术语键、路径图与 160 / 80 读数都是呈现派生，原文整句仍在每一条里。
 能力与旧页完全一致：4 层、4 种方式、10 条概念、4 条要点、3 道自测、3 条相关主题；不新增输入、判分、筛选、详情、存储或请求。
+
+---
+
+## 10. 产品落地记录（2026-12-22）
+
+现代风 `/propagation` 已按本方案落成 S9 电离层剖面台（IONOSPHERE DECK），像素风保留旧版「页头 + 四张同构列表卡」（`crates/app/src/pages/propagation/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/propagation/mod.rs` 按皮肤派发（设标题 `shell.propagation`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版页面并在自身挂词典。现代风拆为 `crates/app/src/pages/propagation/modern/`：`page.rs`（页头与 01 剖面同步首帧；02 路径 / 03 概念 / 04 低频段各自包 `Deferred`：`34rem` / `38rem` / `22rem`，占位实测见[性能记录](../../engineering/performance.md) §2）、`head.rs`、`sounding.rs`、`layers_panel.rs`、`paths_panel.rs`、`path_card.rs`、`path_glyph.rs`、`concepts_panel.rs`、`low_band_panel.rs`、`mod.rs`（共享计数、面板口径与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 五组派生计数 / 副标题 / 范围说明 / 右栏剖面仪）、`ModernPanel`（四块面板 `H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`、`Deferred`、`TextValue`、`i18n::{t, tp, pair}`（复用 `knowledge.mdm-concept-count` / `knowledge.lc-tip-count` / `exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件（形态图 `PathGlyph` 只表达四种路径形状，`aria-hidden`）。
+- **数据口径**：两套皮肤共用 `ham_web_core::propagation`。原有 `LAYERS`、`PROPAGATION_MODES`、`CONCEPTS`、`LOW_BAND_TIPS` 原文不变；新增呈现派生常量 `PropTone`、`LayerState`、`LayerMeta` / `LAYER_META`、`LAYER_ORDER_TOP_DOWN`、`ModeMeta` / `MODE_META`、`ConceptMeta` / `CONCEPT_META`、`LOW_BAND_TIP_TAGS`、`LOW_BAND_WINDOW_TAGS`、`LOW_BAND_CAPTION` 与 `text_count()`（4 + 4 + 10 + 4 = 22）。core 新增 5 条单测：`layer_meta_matches_layers_and_orders_top_down` / `layer_claims_come_from_descriptions` / `mode_meta_flags_come_from_text` / `concept_meta_is_aligned_and_scannable` / `low_band_tags_and_counts_derive`，钉住元数据对齐、自高到低顺序与旗标 / 派生键只摘原文。低频段第四条旗标取「窄带接收」（不用「接收」）以避开通用词「接收」在多模块知识库词典里的既有译法冲突；其余显示与设计板一致。
+- **i18n**：新增 20 条 `knowledge.prp-*` 词条（zh / en / es 三份齐全；`prp-layer-count`、`prp-mode-count` 与 `prp-low-tip-count` 走 `tp` 复数）；`data/knowledge-i18n/{en,es}/propagation.json` 各补 35 条派生标签译文（层状态 / 作用 / 派生键、路径频段 / 距离 / 形态、概念分类 / 术语键、低频段窗口词），合计 70 条；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/65-propagation.css`（62 个 `md-pr-*` 类，追加到 `kit.css` 并同步 `modern-classes.md` 3818 类 / 230 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除名单同步加入 `.md-pr-page` 等；页面无控件、链接、悬停动作与页级动效。
+- **设计期说明清理**：页头计数为 `共 4 层 · 4 种传播方式 · 10 概念 · 4 要点 · 22 条`，面板口径为 `共 4 层 · 自高到低`、`4 种传播方式 · 频段与距离`、`10 条`、`160m / 80m · 4 条 DX 要点`。剖面仪提示不依赖昼夜列是否可见。其余取舍见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：前文的 `≤` 描述设计板。产品页仅用三档视口条件，等于阈值时保留较宽档：`<1024px` 页头纵排、剖面仪整宽；`<720px` 层带上下排、路径单列左图右文、概念单列、低频段上下排；`<480px` 隐藏剖面仪状态与层英文，左图收至 96px。
+  - **路径卡内部重排**：设计板的 `≤360px` 不作为产品页视口条件。单列网格内容宽度 `<300px` 时改为上图下文，恰好 300px 仍为左图右文。
+  - **标题与字号归一化**：标题按共享规则 30 / 26 / 24px（设计板 30 / 24）；中文界面下含中文的 10–11px 小字走 `--md-text-3xs`（zh 抬到 12px）或 `--md-text-xs`（12px），纯拉丁微标签保持 10px；路径 / 低频段旗标（`F.tag`）改为 `min-height: 24px` 且允许换行（西语长旗标在 320–480px 不撑出卡片）。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 层 / 路径 / 概念 `h3` 不跳级；四块 `ModernPanel` 以标题 `id` 作 `aria-labelledby`；剖面仪 `ol` 带 `aria-label`；形态图与装饰序号 / 条带 `aria-hidden`；`read` 签名不计章节号（面板标题已自带 01–04）；axe（暗 / 亮 × 1440 / 390 中文 + 亮色 1440 西语）零违规。
+- **占位实测**（2026-12-22 发布版三语 × 1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 390 / 360 / 320px，另量 1600 / 1280）：02 路径最低约 558px、03 概念最低约 617px、04 低频段最低约 358px；占位 `34rem` / `38rem` / `22rem`（544 / 608 / 352px）均低于实测下限，页面三语 × 15 档宽度零横向溢出。
+
+### 10.1 审核修复 TODO（2026-12-22）
+
+`refactory-review` 审核范围为 `/propagation` 本次未提交变更，未发现 P0 / P1。**已验收 5/5**：
+
+- [x] **P2-1 路径卡重排**：移除外壳专用的 360px 视口断点。固定 390px 视口，三语下网格内容宽度 299 / 300px 时四张卡分别为上下排 / 左右排。
+- [x] **P2-2 面板字号**：逐项检查选择器命中，`.md-panel-head-title` 与 `.md-panel-head-meta` 各命中 4 个节点。临时将计数设为 10px，独立确认样式生效后，中文 1440px 用例在计数字号下限 12px 处失败；撤销变异后通过。
+- [x] **P3-1 剖面仪说明**：三语提示保留 E 层未注明昼夜的信息，不再依赖符号。479px 隐藏昼夜列，480px 显示四行，E 层为 `—`。
+- [x] **P3-2 计数术语**：页头、剖面仪和面板共用传播页词条。英、西语分别使用 `layers / propagation modes`、`capas / modos de propagación`，频率协调与调制理论的词条不变。
+- [x] **P3-3 断点文档**：产品记录与[现代风规范](../../ui/modern.md) 区分视口和容器条件；三语覆盖 1024 / 720 / 480px 整档及各自前一像素。
+
+**验收记录**：`cargo make check`、`cargo make build-web`、`cargo make size-check` 均通过，[性能记录](../../engineering/performance.md) §5.1–§5.2 已同步。发布版 Chromium 回归 **25/25**：
+
+- `propagation_modern.spec.ts` 10 项（三语 × 15 档视口、容器边界、5 组 axe、像素风冒烟等），`responsiveness.spec.ts` 传播页延迟挂载 1 项，`i18n_plural.spec.ts` 2 项。
+- `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/propagation`，现代风与像素风各 6 项（三语 × 2 组）。
+
+### 10.2 二轮审核结论与修复（2026-12-22）
+
+二轮审核范围为 `/propagation` 现代风重构未提交变更，对照 `pg_propagation.js`、`.s9-prop-*`、`s9-product-copy-cleanup.md` 与 `docs/ui/modern.md` §5.3。结论：**传播页变更本身无 P0 / P1 / P2，建议提交**；另有 1 项由并发非传播页改动引入的提交阻断（已由并发任务解除）与 3 项 P3 文档 / 健壮性项，全部处理如下。
+
+- [x] **P1-1（非传播页并发 WIP，已解除）**：评审期间工作区混入响应式 SVG / SSTV / 气象卫星改动，`cargo make build-web` 曾在 `crates/app/src/kit_modern/live_width.rs:55` 报 `window_event_listener`；并发任务已自行修复，当前 wasm-release `cargo check` 与 `cargo make build-web` 均通过。传播页提交不得夹带这些文件（见「提交边界」）。
+- [x] **P3-1 形态图兜底**：`crates/app/src/pages/propagation/modern/path_glyph.rs` 显式匹配 `"ground"`；未知 key 走 `debug_assert!`（开发 / 测试期以英文断言文案暴露，避免 `i18n-check` 把中文断言误判为界面文案）并回退地波形态，防止 `MODE_META.key` 改名时静默错图。
+- [x] **P3-2 性能文档对齐**：`docs/engineering/performance.md` §5.2 审核修复条目补记 raw wasm `12,263,833 → 12,263,912 B`（+79 B），与 §5.1 表及 `dist/` 一致；新增二轮审核条目。
+- [x] **P3-3 设计文档口径**：§8.5「剖面顺序改写」标注为设计板口径，产品页脚注按清理清单改写并指向 §10。
+
+**提交边界**：传播页提交应只含 34 个文件：`crates/app/src/pages/propagation/**`（12）、`crates/app/src/kit_modern/instrument_head.rs`、`crates/app/style/modern/{kit.css,interaction.css}` 与 `kit/{09-page-head.css,12-instrument.css,65-propagation.css}`、`crates/core/src/propagation.rs`、`data/i18n/{zh,en,es}/knowledge.json`、`data/knowledge-i18n/{en,es}/propagation.json`、`docs/README.md`、`docs/design/modern/{s9-propagation-page-redesign.md,s9-product-copy-cleanup.md,style/page-specific.css}`、`docs/engineering/performance.md`、`docs/ui/{modern.md,modern-classes.md}`、`e2e/tests/{propagation_modern.spec.ts,responsiveness.spec.ts}`、`perf-budget.json`。当前暂存区另有 22 个非传播页设计板 / 像素 press 文件，工作区另有 25 个未暂存文件与 2 个未跟踪文件（响应式 SVG / SSTV / 气象卫星并发任务）；`docs/design/modern/s9/style/page-specific.css` 同时含两边的改动，提交前需按 hunk 拆分，或待并发任务单独提交后再收口。
+
+**二轮验证记录**（2026-12-22，当前工作区含并发响应式 SVG WIP）：
+
+- `cargo make check`：fmt-check、clippy、全部原生单测通过；首次 `i18n-check` 拒绝 `path_glyph.rs` 断言里的中文文案，改为英文后重跑 `i18n-check`、`knowledge-i18n-check`、`explanations-check`、`e2e-check`、`check-ui`、`check-structure`、`readme-check`、`pixel-check`、`press-check`、`data-sync-check`、`data-staleness` 全部通过；`cargo test -p ham-web-core --lib` 的 5 条传播元数据单测与 `cargo test -p ham-web-app propagation` 的 2 条页面单测通过。
+- `cargo check --target wasm32-unknown-unknown -p ham-web-app --profile wasm-release` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo make build-web`：通过；`cargo make size-check`：通过，主包 wasm br **3,081,523 B / 3,084,000 B**（较传播页基线 +5.2 KiB，增量来自并发任务）、样式表 br **123,199 B / 125,000 B**、JS 16.4 KiB / 19.5 KiB、`sw.js` 5.1 KiB / 7.8 KiB，68 项资源全部在预算内；`perf-budget.json` 基线未改（留给并发任务收口）。
+- 发布版 e2e：`propagation_modern.spec.ts` 10 项 + `responsiveness.spec.ts` 传播页延迟挂载 1 项 **11/11 通过**（三语 × 15 档视口、容器 299 / 300px 边界、5 组 axe、像素风冒烟、首帧占位）。

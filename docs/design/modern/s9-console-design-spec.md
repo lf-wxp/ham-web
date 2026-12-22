@@ -229,6 +229,27 @@ S9.motion = {
 
 **【必须】** `case 'theme'` 只调 `S9.syncChrome()`，不调 `S9.render()`。整板重建会丢 DOM、打断颜色过渡与滚动位置。所有大色块（`body` / `.s9-bar` / `.s9-rail` / `.s9-panel` / `.s9-card` / `.s9-scope` / `.s9-seven`）走 `--tr-theme` 180ms；`color-scheme: dark|light` 同步原生控件；`html[data-reduce='1']` 把时长归 1ms。
 
+### 3.8 页头右栏与响应式示意 SVG
+
+完整规则（产品与设计板共用同一口径：`<1024` 页头右栏铺满整宽、固定 `viewBox` 示意图按容器宽度重绘且高度不超过原紧凑上限、不许等比拉高或 `preserveAspectRatio="none"` 拉伸）写在 [`docs/ui/modern.md`](../../ui/modern.md) §3「页头右栏与窄屏示意」。本节只记设计板的实现落点：
+
+**【必须】** 窄屏（`@media` 窄屏档与 `#board[data-view='mobile']`）页头右栏的监看 / 图例卡铺满侧栏：外层纵排 + stretch，卡片 `flex: 1 1 100%` / `width: 100%`；不保留桌面 `flex: 0 1 320px`、`max-width` 或固定 `width`。普通卡片类直接重排，高度不随宽度增加。
+
+**【必须】** 带固定 `viewBox` 的页头示意 SVG 统一登记到 `docs/design/responsive-svg.js` 的 `specs` 表：`{ sel, vw, vh, maxH, draw }`，`draw(vw)` 按新的 `viewBox` 宽度重画全部路径 / 节点 / 文本（字号、描边、圆半径保持原单位不缩放），`maxH` 是该卡原紧凑高度上限。`HAM_RESPONSIVE_SVG.mount(root)` 在 S9（`s9/src/runtime/render.js`）与 Pixel Press（`press/app.js`）渲染后调用，`ResizeObserver` 按显示宽度重算；脚本由两个入口页在 `rail-sync.js` 后引入。
+
+| 选择器 | 原 `vw × vh` | 高度上限 `maxH` | 所属页面 |
+| --- | --- | --- | --- |
+| `.s9-ws-pass-svg` | 280 × 156 | 165 | 气象卫星接收 |
+| `.s9-sv-screen-svg` | 240 × 135 | 167 | SSTV |
+| `.s9-lrpt-orbit > svg` | 300 × 112 | 112 | LRPT 解码 |
+| `.s9-wf-strip-svg` | 300 × 116 | 192 | WEFAX 解码 |
+| `.s9-apt-scan-svg` | 300 × 142 | 235 | APT 解码器 |
+| `.s9-sat-sky` | 280 × 154 | 174 | 卫星过境 |
+
+**【必须】** 新增页头示意 SVG 时：先查 §4.2 是否已有同类图形；有固定 `viewBox` 且带比例关系的，登记 `specs` + `draw(vw)`，同步本表与 §9 验收；完成后把同一套几何与高度上限移植到产品侧 `crates/core/src/page_head_svg.rs`（纯函数 + core 单测，DOM 宽度走 `kit_modern::use_box_width`），并在页面 e2e 断言卡片宽度、`viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH`。只做 `width: 100%; height: auto` 或 `preserveAspectRatio="none"` 的图形不合规。
+
+**【必须】** 验收设计板时在 `?w=360 / 390 / 480 / 640 / 768 / 1024`（S9 与 Pixel Press 两版）实测：右栏卡片宽度 == 侧栏 / 页头操作区宽，`viewBox` 宽度桌面为原值、窄屏随宽度增大，`getBoundingClientRect().height` 不超过 `maxH`，页面无横向溢出；改过样式后跑 `node docs/design/pixel/press/tools/press.mjs build` 与 `check`（Page Press 生成物不得手改），必要时用 `parity.mjs` 复核逐页样式。
+
 ---
 
 ## 4. 组件约定
@@ -763,6 +784,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
   `:root` / 浅色主题块的每个文字色组合都有 `/* a11y: … */` 注释；交互控件里不再出现 `◎ ▦ ≋ ▣ ⚙ ✕ ▶ ● ★` 这类字符图标。
 - [ ] `【必须】` 可读性：中文文本无 <12px（看 `#board[data-small-cjk]` 与实测）；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；
   静置态 axe（WCAG 2.1 AA）`violations` 为 0（渐变背景产生的 `incomplete` 不算）。
+- [ ] `【必须】` 页头右栏与示意 SVG（§3.8）：360–1024 各档右栏卡片铺满整宽；`specs` 里每个示意 SVG 的 `viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH`、无横向拉伸 / 无溢出；新增 SVG 已登记 `specs` 并同步本表与 §9。
 - [ ] `【推荐】` 亮 / 暗关键区域截图目检；改动动效时按发布构建口径测量帧率与首帧。
 
 **一键自检脚本**（在仓库根目录执行，可整段复制）：
@@ -864,6 +886,7 @@ PY
 | 新增页面板 | `S9.pages`、`S9.B.<id>`、页面签名、打印栈（自动）、本文档 §4.6 若规则变化 |
 | 改顶栏「更多」路由目录 | `crates/core/src/registry.rs::MODULES` → `S9.ROUTES` 快照、`MORE_GROUPS`、`F.frameMore*`、`.s9-frame-more*` / `.s9-frame-search` 样式、`S9.pkPlace()` / `S9.pkMount()` / `S9.pkMounted()` 的 `nav` 分支、`S9.moreToggle()`、`.s9-more-portal`、§9 路径集合比对、本文档 §4.7 |
 | 改主题 / 视觉语言 | `:root` + 亮色块、本文档 §3.1、`s9-console-ui-prompts.md` 的**意图描述**（不要求同步取值，见 §1.3） |
+| 新增 / 改页头右栏图例或示意 SVG | `docs/design/responsive-svg.js` 的 `specs` + `draw(vw)`、本文档 §3.8、§9 验收；落地产品同步 `crates/core/src/page_head_svg.rs` + `kit_modern::use_box_width` + `docs/ui/modern.md` §3 + 页面 e2e |
 | 改 modern UI 首屏传播模拟 | `F.propLab()` 的 SVG 与读数 / 控制标记、首页首屏两栏与传播模拟顺序排布（对齐 PIXEL PRESS）、`F.slider` 通用滑杆（`.s9-slider`）与 `S9.syncSliderDom` / `S9.dragSlider` / `S9.stepSliderByKey`、`S9.lab*` 公式与预设、`--dur-lab-*`、`s9-lab-flow` / `s9-lab-blink` 关键帧、`.s9-lab-*` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |
 
 ### 10.3 新增流程

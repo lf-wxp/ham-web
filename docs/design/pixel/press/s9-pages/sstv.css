@@ -209,7 +209,7 @@
 
 .s9-sv-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: auto; }
 
-.s9-sv-monitor { flex: 0 1 320px; }
+.s9-sv-monitor { flex: 1 1 100%; }
 }
 
 @media (max-width: 720px) {
@@ -274,7 +274,7 @@
 
 #board[data-view='mobile'] .s9-sv-head-side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: auto; }
 
-#board[data-view='mobile'] .s9-sv-monitor { flex: 0 1 320px; }
+#board[data-view='mobile'] .s9-sv-monitor { flex: 1 1 100%; }
 
 #board[data-view='mobile'] .s9-sv-title { font-size: 24px; }
 

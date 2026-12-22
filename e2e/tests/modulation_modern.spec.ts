@@ -539,6 +539,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           actionsRow: cs(".md-page-head-actions").gridRowStart,
           monitorDisplay: cs(".md-mdt-monitor").display,
           monitorWidth: Math.round(q(".md-mdt-monitor").getBoundingClientRect().width),
+          headSideWidth: Math.round(q(".md-mdt-head-side").getBoundingClientRect().width),
           chainCols: cs(".md-mdt-chain-grid").gridTemplateColumns.split(" ").length,
           arrowDisplay: cs(".md-mdt-arrow").display,
           schemeAreas: cs(".md-mdt-scheme").gridTemplateAreas,
@@ -601,7 +602,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.actionsRow, tag).toBe("5");
         expect(layout.monitorDisplay, tag).not.toBe("none");
-        expect(layout.monitorWidth, tag).toBe(360);
+        expect(layout.monitorWidth, `${tag} 载波监看铺满页头`).toBe(layout.headSideWidth);
         expect(layout.chainCols, tag).toBe(5);
         expect(layout.arrowDisplay, tag).not.toBe("none");
         expect(layout.schemeAreas, tag).toContain('"no id key glyph"');

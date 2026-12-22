@@ -634,8 +634,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       } else if (width >= 720) {
         expect(layout.headCols, tag).toBe(1);
         expect(layout.headRow, tag).toBe("5");
-        expect(layout.headSideDir, tag).toBe("row");
-        expect(layout.routesWidth, tag).toBe(320);
+        expect(layout.headSideDir, tag).toBe("column");
+        expect(layout.routesWidth, `${tag} 平板用途分流铺满页头`).toBe(layout.headSideWidth);
         expect(layout.modeCols, tag).toHaveLength(3);
         expect(layout.modeCols[0], tag).toBe("38px");
         expect(layout.modeCols[2], tag).toBe("210px");
