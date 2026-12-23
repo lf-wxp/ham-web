@@ -594,7 +594,7 @@
   "knowledge.peak-dates-are-accurate-only": "Peak dates are exact for 2026 only (the peak follows the solar longitude, so it shifts by about a day from year to year); ZHR is a typical value from recent returns, and \"variable\" means the shower has produced outbursts in the past. Source: International Meteor Organization (IMO) – www.imo.net.",
   "knowledge.peak-in-days": "Peaks {} (in {} days)",
   "knowledge.peak-today": "Peaks today ({})",
-  "knowledge.the-shower-timetable-on": "Peak dates, radiants and ZHRs for every shower are in the meteor shower timetable on the event calendar, sorted by days to the next peak; showers that are active now are marked.",
+  "knowledge.the-shower-timetable-on": "The event calendar shows peak dates and ZHR for showers that are active now or peak in the next {} days.",
   "knowledge.zhr-value": "ZHR {}",
   "knowledge.zhr-variable": "ZHR variable",
   "knowledge.peak-passed": "Peak passed ({})",
@@ -1854,5 +1854,39 @@
   "knowledge.sp-sect-note": "Top to bottom, A → C; the layer order is illustrative, not a height reading.",
   "knowledge.sp-paths-title": "01 SIX PATHS",
   "knowledge.sp-paths-foot": "Three groups by the layer a path uses: A space, B ionosphere, C troposphere. The profiles show only which layer a signal borrows to go out and back — they are not height readings, nor frequency, distance or link-budget figures.",
-  "knowledge.sp-card-peak": "Peak · {}"
+  "knowledge.sp-card-peak": "Peak · {}",
+  "knowledge.ms-kicker": "PROPAGATION / METEOR SCATTER",
+  "knowledge.ms-title-en": "METEOR SCATTER",
+  "knowledge.ms-shower-count": {
+    "one": "{} meteor shower",
+    "other": "{} meteor showers"
+  },
+  "knowledge.ms-scope": {
+    "one": "Quick reference only: why meteor trails reflect VHF, which mode and bands to use, when the {} major shower peaks, and what to watch when operating. See the event calendar for current and upcoming showers. For propagation forecasts, special propagation and EME, see /muf, /special-prop and /eme respectively.",
+    "other": "Quick reference only: why meteor trails reflect VHF, which mode and bands to use, when the {} major showers peak, and what to watch when operating. See the event calendar for current and upcoming showers. For propagation forecasts, special propagation and EME, see /muf, /special-prop and /eme respectively."
+  },
+  "knowledge.ms-inst-title": "TRAIL PROFILE",
+  "knowledge.ms-burst-head": "MSK144 · 15 s cycle",
+  "knowledge.ms-burst-key": "one burst",
+  "knowledge.ms-inst-note": "The profile only shows the two beams meeting in the 90–105 km trail region; the burst bar only shows one exchange inside the 15-second cycle — neither is a link budget.",
+  "knowledge.ms-lite-trail": "km trail",
+  "knowledge.ms-lite-cycle": "s cycle",
+  "knowledge.ms-lite-burst": "one exchange",
+  "knowledge.ms-concepts-title": "01 CONCEPTS",
+  "knowledge.ms-year-title": "02 SHOWER YEAR",
+  "knowledge.ms-year-meta": {
+    "one": "{} shower · by peak month",
+    "other": "{} showers · by peak month"
+  },
+  "knowledge.ms-year-caption": {
+    "one": "The {} shower is laid out by peak month; S1–S6 match the rows below. The ruler shows months only, not exact dates or ZHR levels.",
+    "other": "The {} showers are laid out by peak month; S1–S6 match the rows below. The ruler shows months only, not exact dates or ZHR levels."
+  },
+  "knowledge.ms-year-head": "Shower / Peak window / Notes",
+  "knowledge.ms-ops-title": "03 OPERATING",
+  "knowledge.ms-exit-title": "04 UPCOMING PEAKS",
+  "knowledge.ms-exit-note": {
+    "one": "This page lists {} major shower by peak month. The event calendar sorts showers by days until the next peak.",
+    "other": "This page lists {} major showers by peak month. The event calendar sorts showers by days until the next peak."
+  }
 }

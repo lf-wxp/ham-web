@@ -594,7 +594,7 @@
   "knowledge.peak-dates-are-accurate-only": "Las fechas del máximo solo son exactas para 2026 (el máximo sigue la longitud solar, así que cambia alrededor de un día de un año a otro); la ZHR es un valor típico de los retornos recientes y «variable» indica que la lluvia ha producido estallidos en el pasado. Fuente: International Meteor Organization (IMO) – www.imo.net.",
   "knowledge.peak-in-days": "Máximo el {} (en {} días)",
   "knowledge.peak-today": "Máximo hoy ({})",
-  "knowledge.the-shower-timetable-on": "Las fechas del máximo, los radiantes y las ZHR de todas las lluvias están en el calendario de lluvias de meteoros de la página de calendario de eventos, ordenado por días hasta el próximo máximo; las que están activas ahora aparecen marcadas.",
+  "knowledge.the-shower-timetable-on": "El calendario de eventos muestra la fecha del máximo y la ZHR de las lluvias que están activas o alcanzan su máximo en los próximos {} días.",
   "knowledge.zhr-value": "ZHR {}",
   "knowledge.zhr-variable": "ZHR variable",
   "knowledge.peak-passed": "Máximo ya pasado ({})",
@@ -1854,5 +1854,39 @@
   "knowledge.sp-sect-note": "De arriba abajo, A → C; el orden de capas es ilustrativo, no una lectura de altura.",
   "knowledge.sp-paths-title": "01 SEIS RUTAS",
   "knowledge.sp-paths-foot": "Tres grupos según la capa que usa la ruta: A espacio, B ionosfera, C troposfera. Los perfiles solo muestran qué capa toma la señal para ir y volver; no son lecturas de altura ni representan frecuencia, distancia o presupuesto de enlace.",
-  "knowledge.sp-card-peak": "Pico · {}"
+  "knowledge.sp-card-peak": "Pico · {}",
+  "knowledge.ms-kicker": "PROPAGACIÓN / DISPERSIÓN METEÓRICA",
+  "knowledge.ms-title-en": "DISPERSIÓN METEÓRICA",
+  "knowledge.ms-shower-count": {
+    "one": "{} lluvia de meteoros",
+    "other": "{} lluvias de meteoros"
+  },
+  "knowledge.ms-scope": {
+    "one": "Solo consulta rápida: por qué las estelas de meteoros reflejan VHF, qué modo y bandas usar, cuándo llega al máximo la {} lluvia principal y qué tener en cuenta al operar. Consulta las lluvias activas y próximas en el calendario de eventos. Para el pronóstico de propagación, la propagación especial y EME, consulta /muf, /special-prop y /eme, respectivamente.",
+    "other": "Solo consulta rápida: por qué las estelas de meteoros reflejan VHF, qué modo y bandas usar, cuándo llegan al máximo las {} lluvias principales y qué tener en cuenta al operar. Consulta las lluvias activas y próximas en el calendario de eventos. Para el pronóstico de propagación, la propagación especial y EME, consulta /muf, /special-prop y /eme, respectivamente."
+  },
+  "knowledge.ms-inst-title": "PERFIL DE ESTELA",
+  "knowledge.ms-burst-head": "MSK144 · ciclo de 15 s",
+  "knowledge.ms-burst-key": "una ráfaga",
+  "knowledge.ms-inst-note": "El perfil solo muestra cómo se cruzan los dos haces en la zona de estela de 90–105 km; la barra de ráfaga solo muestra un intercambio dentro del ciclo de 15 s: ninguno es un presupuesto de enlace.",
+  "knowledge.ms-lite-trail": "km de estela",
+  "knowledge.ms-lite-cycle": "s de ciclo",
+  "knowledge.ms-lite-burst": "un intercambio",
+  "knowledge.ms-concepts-title": "01 CONCEPTOS",
+  "knowledge.ms-year-title": "02 CALENDARIO DE LLUVIAS",
+  "knowledge.ms-year-meta": {
+    "one": "{} lluvia · por mes de máximo",
+    "other": "{} lluvias · por mes de máximo"
+  },
+  "knowledge.ms-year-caption": {
+    "one": "La {} lluvia se ordena por mes de máximo; S1–S6 corresponden a las filas de abajo. La escala solo indica meses, no fechas exactas ni valores de ZHR.",
+    "other": "Las {} lluvias se ordenan por mes de máximo; S1–S6 corresponden a las filas de abajo. La escala solo indica meses, no fechas exactas ni valores de ZHR."
+  },
+  "knowledge.ms-year-head": "Lluvia / Ventana de máximo / Notas",
+  "knowledge.ms-ops-title": "03 OPERACIÓN",
+  "knowledge.ms-exit-title": "04 PRÓXIMOS MÁXIMOS",
+  "knowledge.ms-exit-note": {
+    "one": "Esta página muestra {} lluvia principal por mes de máximo. El calendario de eventos ordena las lluvias por días hasta el próximo máximo.",
+    "other": "Esta página muestra {} lluvias principales por mes de máximo. El calendario de eventos ordena las lluvias por días hasta el próximo máximo."
+  }
 }

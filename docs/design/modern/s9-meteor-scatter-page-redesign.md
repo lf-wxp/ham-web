@@ -1,10 +1,10 @@
 # S9 · 流星散射页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/meteor-scatter` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_meteor_scatter`（`docs/design/modern/s9/src/pages/pg_meteor_scatter.js` + `s9/style/page-specific.css` 的 `.s9-ms-*` 段），
-> **产品页未改**（`crates/app/src/pages/meteor_scatter.rs` 仍是「核心概念 + 三列表格 + 要点 + 活动日历卡」；
-> 现代风与像素风均未改）。
-> **功能基线**：`crates/app/src/pages/meteor_scatter.rs` 的**现行全部功能**——页头标题「流星散射」/ 副标题
+> `pg_meteor_scatter`（`docs/design/modern/s9/src/pages/pg_meteor_scatter.js` + `s9/style/page-specific.css` 的 `.s9-ms-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「余迹剖面台」（`crates/app/src/pages/meteor_scatter/modern/`），像素风保留旧版
+> 「核心概念 + 三列表格 + 要点 + 活动日历卡」（`crates/app/src/pages/meteor_scatter/pixel.rs`）；产品落地记录与取舍见 §11，审核整改进度与复验见 §12–§13。
+> **功能基线**：落地前旧版（现 `crates/app/src/pages/meteor_scatter/pixel.rs`）的**全部功能**——页头标题「流星散射」/ 副标题
 > 「6m / 2m 弱信号 DX 的主力手段」；`ConceptsSection` 标题「核心概念」与 `crates/core/src/meteor_scatter.rs::MS_CONCEPTS` 的 4 条；
 > `TableSection` 标题「主要流星雨」、表头「流星雨 / 峰值时段 / 说明」与 `METEOR_SHOWERS` 的 6 场；
 > `BulletSection` 标题「操作要点」与 `MS_TIPS` 的 4 条；「下一批流星雨峰值」卡片的标题 / 时刻表说明 / 站内链接 `/events`。
@@ -34,7 +34,7 @@
 3. **六场流星雨改成一座 12 月年历 + 6 行台账**。表头「流星雨 / 峰值时段 / 说明」的语义保留在行里；
    年历按峰值月份把 `S1–S6` 落到 1 / 4 / 5 / 8 / 10 / 12 月，标号交替两档高度，避免相邻的 4 / 5 月重叠。
    源顺序本来就是月份顺序（1 → 12 月），这次**没有重排**，只把「同一年里什么时候等」变成可扫读的轴。
-4. **四条操作要点变成四行操作记录**。`时机 / 频点 / 交换 / 几何` 四个标签只摘每条正文里的词；
+4. **四条操作要点变成四行操作记录**。`时机 / 频点 / 交换 / 几何` 四个标签按每条正文语义提炼（如「最佳时段」→「时机」、「共同可见窗口」→「几何」）；
    正文仍逐字照录，末条保留「灰线不适用于流星散射」这句边界。
 5. **活动日历出口被明确成「出口」，不是第二块内容**。产品页原有的标题、时刻表说明与 `/events` 链接逐字保留；
    链接从旧页 16px 高的文字链改成 **44px 高的站内跳转**，右侧标出 `/events`。不新增第二个入口。
@@ -339,7 +339,7 @@
 
 - 桌面三列：编号 30px、标签 40px、正文 1fr；标签 13px accent，正文 13.5px / 1.65；
 - ≤720：编号与标签一行，正文换到下一行整宽；
-- 标签「时机 / 频点 / 交换 / 几何」只摘正文里的词，不新增步骤；
+- 标签「时机 / 频点 / 交换 / 几何」按正文语义提炼，不新增步骤；
 - 脚注明确末条「灰线是 HF 天波的概念，不适用于流星散射」。
 
 ### 4.5 04 活动日历出口（外壳之外的唯一操作）
@@ -568,9 +568,9 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
    不提供频率、距离、仰角或损耗读数。
 5. **页面仍未登记页尾**。如果产品后续给 `/meteor-scatter` 登记 `TOPIC_TOPS` 或 `RELATED`，
    设计板要补「页尾位置」，不能继续宣称「无外壳块」。
-6. **产品页未改**。本文只是设计提案与设计板落地；`crates/app/src/pages/meteor_scatter.rs`、
-   `crates/core/src/meteor_scatter.rs`、i18n 词典均未改动。落地时需按 `docs/ui/modern.md` /
-   `docs/ui/pixel.md` 的 token 重写，并同步 e2e 的 `mobile_overflow` / `i18n_layout`。
+6. **产品页落地见 §11**。现代风已按本方案落地（`crates/app/src/pages/meteor_scatter/modern/`），像素风保留旧版
+   （`crates/app/src/pages/meteor_scatter/pixel.rs`）；`crates/core/src/meteor_scatter.rs` 只补呈现派生元数据与单测，
+   `MS_CONCEPTS` / `METEOR_SHOWERS` / `MS_TIPS` 原文未改，并已同步 e2e 的 `mobile_overflow` / `i18n_layout`。
 
 ---
 
@@ -584,3 +584,58 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 | `docs/design/modern/s9/src/core.js` | `ROUTE_DATA_OVERRIDES['/meteor-scatter']` |
 | `docs/design/modern/s9-console-page-coverage.md` | `/meteor-scatter` 页面级行与 186 / 0 计数 |
 | `docs/design/modern/s9-console-data-todo.md` | 2026-12-13 落板记录 |
+
+---
+
+## 11. 产品落地记录（2026-12-23）
+
+现代风 `/meteor-scatter` 已按本方案落成 S9「余迹剖面台」（TRAIL PROFILE），像素风保留旧版「核心概念 + 三列表格 + 要点 + 活动日历卡」（`crates/app/src/pages/meteor_scatter/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/meteor_scatter/mod.rs` 按皮肤派发（设标题 `knowledge.meteor-scatter`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection` + 活动日历卡。现代风拆为 `crates/app/src/pages/meteor_scatter/modern/`：`page.rs`（页头与 01 概念卡、02 年历同步挂载；03 要点、04 出口各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 余迹剖面仪 + 15 格 burst + 窄屏三段尺）、`trace.rs`（340×138 剖面，`ResponsiveGlyph`）、`concepts_panel.rs` / `concept_card.rs`、`year_panel.rs` / `year_band.rs` / `shower_row.rs`、`ops_panel.rs` / `tip_row.rs`、`exit_panel.rs`、`mod.rs`（共享计数、范围说明、年历口径 / 读图注、出口边界句与 2 条单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 范围说明 / 右栏剖面仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernIcon`（`MIcon::Calendar`，装饰性 `aria-hidden`）、`ResponsiveGlyph` + `fit_svg_geometry`（剖面按自身盒宽高比重绘）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `exam.formula-item-count`、`knowledge.the-main-weak-signal`、`knowledge.meteor-scatter`、`knowledge.the-shower-timetable-on`、`knowledge.open-the-event-calendar`、`knowledge.event-calendar`、`knowledge.mdm-concept-count`、`knowledge.cw-tip-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径**：两套皮肤共用 `ham_web_core::meteor_scatter`，`MS_CONCEPTS` / `METEOR_SHOWERS` / `MS_TIPS` 原文不变。core 新增 `MsConceptMeta` / `MS_CONCEPT_META`（01–04 编码、英文名、读法键标签与读数）、`MsShowerMeta` / `MS_SHOWER_META`（S1–S6 编码、峰值月份、月份缩写、读法键、英仙座金色窗口）、`MsTipMeta` / `MS_TIP_META`（01–04 编码与行内标签）与 `text_count()`（30 段）；新增 4 条单测，覆盖元数据与源表对齐、读法键取自原文、月份递增且仅英仙座标金、30 段计数。
+- **i18n**：新增 19 条 `knowledge.ms-*` 词条（zh / en / es 三份齐全；计数 / 范围说明 / 年历口径 / 年历读图注 / 出口边界句走复数对象，zh 扁平模板由 `METEOR_SHOWERS.len()` 填入）；`data/knowledge-i18n/{en,es}/meteor_scatter.json` 各补 15 条派生标签译文（读法键标签 / 读数、行内标签；「波段 / 时机 / 交换」与既有词典取值一致），合计 44 条；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/68-meteor-scatter.css`（65 个 `md-ms-*` 类，追加到 `kit.css` 并同步 `modern-classes.md` 3942 类 / 232 组 → 4007 类 / 233 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径与 `interaction.css` 的 `read` 签名章节编号排除名单、`exit-link` 擦出排除名单同步加入 `.md-ms-page` / `.md-ms-title-en` / `.md-ms-count` / `.md-ms-scope` / `.md-ms-exit-link`；`kit_modern::instrument_head.rs` 模块注释 29 → 30 张并补流星散射。页面只有 1 个站内链接（44px 高 `/events`），无按钮 / 输入 / 判分 / 存储 / 请求 / 页级动效；页尾无自测与相关主题。
+- **设计期说明清理**：页头徽标（`STATIC · 编译期` / `SIG · READ`）与版式状态 / 数据契约 / 族级参考面板不进产品页；01 / 03 面板口径只留 `4 条`，02 口径为 `6 场 · 按峰值月份`，04 口径为 `活动日历`；01–04 的来源 / 派生 / 逐字照录脚注全部删除，仅保留读者向的剖面读图注、年历读图注与出口边界句；范围说明改为「只做速查：…」去掉「静态」。其余口径见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：产品页只用 1024 / 900 / 720 / 480 四档断点（等于阈值时保留较宽档）：`<1024px` 页头纵排、剖面仪整宽；`<900px` 剖面高度 104px、概念卡单列；`<720px` 完整剖面与 burst 收起为三段尺（按最长译文自然增高，不锁定设计板的 46px）、标题 26px、要点编号与标签一行、出口纵排；`<480px` 标题 24px、概念卡与台账行名 16px、年历标号与月份 9px。设计板 `≤900px` 的剖面高度折为 `<900px`（900px 仍 112px、899px 起 104px），`≤360px` 不作视口条件。
+  - **字号与最小可读**：标题按共享规则 30 / 26 / 24px；含中文小字走 `--md-text-*` 或设计值（均 ≥ 12px，包括出口路线名「活动日历」与中文读法键 chip），纯数字 / 英文微标签按设计字号（操作编号 11px、burst 刻度 10px、读法键读数 12.5px、概念英文名 10px、年历标号 10 / 9px、月份 11 / 9px、trace 刻度 9px、读法键 chip 英西语 10.5px）。
+  - **读法键与长译文**：名称和读法键放得下就同排，不足时按需换行；`<480px` 仅取消读法键的自动左外距。读法键内部允许折行（`white-space: normal; overflow-wrap: anywhere; max-width: 100%`），容纳西语 `Mejor en el hemisferio sur`。`≥720px` 操作标签列中文 40px、英西语 6rem，四行正文左边缘对齐。
+  - **日历范围**：§4 的原型文案不适用于产品。两套皮肤共用 `timetable_text()`，用 `meteor_showers::WINDOW_DAYS` 填入窗口天数；页头指向近期场次，出口区分本页按峰值月份排列和活动日历按距下次峰值的天数排列。
+  - **剖面与 burst**：剖面按 SVG 自身盒宽高比重绘（`fit_svg_geometry` + `ResponsiveGlyph`），删掉横向拉伸；圆点与文字保持原尺寸。burst 格圆角受 `--md-r-*` 阶梯约束由 1px 收到 0（10px 高条看不出发差）。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 卡 / 行 `h3`；四个面板以标题 `id` 作 `aria-labelledby`；剖面容器、年历标尺、三段尺、日历图标均 `aria-hidden`；`read` 签名不计章节号（面板标题自带 01–04）。
+- **首次落地验证**（2026-12-23，发布版 `dist/` + Chromium；当时的 axe 标签不含 `heading-order`，整改后复验见 §12）：
+  - `cargo make check` 通过（fmt / clippy / 全量单测 / i18n / 知识库词典 / 结构守卫 / 界面规范 / README / 数据戳）；`cargo make build-web` 通过；`cargo make size-check` 通过（wasm br 3,111,631 B / 上限 3,120,000 B，余 8,369 B ≈ 0.27%；样式表 br 126,330 B / 上限 127,000 B，余 670 B ≈ 0.53%；JS 胶水 16,753 B，`sw.js` 5,256 B，`decode-worker.js` 2,896 B 不变）。`perf-budget.json` 与 [性能记录](../../engineering/performance.md) §5.1–§5.2 已同步，`Deferred` 占位见 §2。
+  - 新增 `e2e/tests/meteor_scatter_modern.spec.ts` **11/11**（页头剖面与 01 四概念卡 / 02 年历与 6 行台账 + 03 要点 + 04 出口 + 30 段原文 / 三语 × 14 档视口布局与不溢出 / 5 组 axe / 像素风旧页冒烟）；`responsiveness.spec.ts -g "现代风页内示意小图"` **1/1**（含 `.md-ms-trace-svg`）；`mobile_overflow.spec.ts` 现代 / 像素各 **3/3**；`i18n_layout.spec.ts` 现代 / 像素各 **3/3**；`smoke.spec.ts -g "/meteor-scatter"` 浅 / 深 **2/2**。
+  - 说明：en / es 知识库词典在 dev server 上不会生成合并的 `/data/knowledge-i18n/{en,es}.json`，上述三语与 axe 用例在 `dist/` 发布版服务上执行；未跑全站完整 e2e。
+
+## 12. 审核整改清单（2026-12-23）
+
+`refactory-review` 审核未提交变更，发现 2 项 P2、3 项 P3。以下按产品页验收，§0–10 的设计板数据保留作原型对照。
+
+- [x] **P2-1 · 活动日历范围**：页头和出口不再承诺「完整时刻表」或辐射点。双皮肤三语说明与 `/events` 一致：正在活动或未来 `WINDOW_DAYS` 天（当前 30 天）内达到峰值，展示峰值日期和 ZHR。测试独立核对三语出口文案。
+- [x] **P2-2 · 标题跳级**：原断言固化了 `h2 → h4`。4 张概念卡和 6 行台账标题改为 `h3`，保留 17 / 16px 字号。除 WCAG 标签外，单独运行 axe `heading-order`。
+- [x] **P3-1 · 操作标签断词**：原 40px 列拆开英西语单词。改后逐档验证标签单行、正文对齐；`Deferred` 占位仍低于实测下限，见[性能记录](../../engineering/performance.md) §2。
+- [x] **P3-2 · 西语术语**：年历说明及两条正文的 THZ 改为 ZHR，与读法键、活动日历一致。测试核对年历说明、读法键和对应正文的 `ZHR` 与数值 120 / 150。
+- [x] **P3-3 · 窄屏记录**：已校正 §11 和[现代风规范](../../ui/modern.md)。发布版实测中文 390px 时三段尺高 53px，六行读法键均与名称同排；320px 时中文一行换行，英西语三段尺高 71px。测试检查内容无裁剪，不把具体高度当成固定值。
+
+**负向验证**：对修复前的发布产物运行新版 `meteor_scatter_modern.spec.ts`，像素风出口文案断言与现代风中文暗色 1440px 的 `heading-order` 均按预期失败。在测试页临时恢复 40px 标签列并确认实际列宽后，西语 1440px 的四个标签分别占 2 / 3 / 3 / 3 行，单行断言如期失败；已撤去临时样式。
+
+**复验结果（5/5 已完成）**：
+
+- `cargo make check`、`cargo make build-web`、`cargo make size-check` 通过。68 项资源均在原审核预算内，体积基线见[性能记录](../../engineering/performance.md) §5.1。
+- 发布版 Chromium 相关测试 **26/26**：`meteor_scatter_modern.spec.ts` 11 项（含现代风三语 × 14 档布局、5 组 WCAG 与标题顺序、像素风三语出口），`responsiveness.spec.ts` 页内示意小图 1 项，`smoke.spec.ts` 深浅色 2 项；`mobile_overflow.spec.ts` 和 `i18n_layout.spec.ts` 各 6 项（限定 `/meteor-scatter`，两套皮肤 × 三语）。未跑全站完整 e2e。
+
+## 13. 未提交变更审核记录（2026-12-23 · 二轮）
+
+对当前已暂存变更（36 个文件，工作区无未暂存改动）按原型源码 `pg_meteor_scatter.js`、`page-specific.css` 的 `.s9-ms-*` 段及 `docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md` 复核：无 P1；发现 1 项 P2、3 项 P3。整改 todo 与状态如下：
+
+- [x] **P2-1 · `Deferred` 首帧挂载批次守卫（测试 / 性能守卫）**：`e2e/tests/responsiveness.spec.ts` 新增「现代风流星散射：页头 / 01 / 02 首帧可读，03–04 延迟挂载」，用 `MutationObserver` 记录各块首次出现批次，断言页头 + 01 概念卡 + 02 年历同步、03 要点与 04 出口晚于首帧，并在首帧核对两个占位高度为 `14rem` / `10rem`、挂载后实高不收缩。
+- [x] **P3-1 · 纯数字 / 拉丁微标签字号对齐原型（未登记偏离）**：`68-meteor-scatter.css` 将 `md-ms-op-no` 固定为 11px、`md-ms-burst-foot` 固定为 10px（不再随中文 `--md-text-2xs/3xs` 抬到 13 / 12px）；`md-ms-c-read b` 对齐设计 12.5px；`md-ms-sh-key` 英西语用 `:lang()` 回落到设计 10.5px，中文含汉字保持 12px。§11 与 `docs/ui/modern.md` 已同步。
+- [x] **P3-2 · 「六场」计数改为派生（规范 / 一致性）**：`knowledge.ms-scope` 与 `knowledge.ms-year-caption` 的固定「六场 / six / seis」改为 `{}` 占位符（en / es 带 `one` / `other` 复数对象）；`modern/mod.rs` 新增 `scope_text()` / `year_caption_text()`，由 `METEOR_SHOWERS.len()` 经 `tp` 填入；`head.rs`、`year_panel.rs`、app 单测与 e2e `copy()` 同步。
+- [x] **P3-3 · 行内标签来源注释（文档准确性）**：`tip_row.rs` 与本文 §1.1 / §4.4 的「标签只摘正文里的词」改为「按正文语义提炼」，与 `MS_TIP_META` 的「时机 / 几何」等实际取值一致。
+
+**复验（2026-12-23，发布版 `dist/` + Chromium）**：
+
+- `cargo make check`、`cargo make build-web`、`cargo make size-check` 通过；实测主包 wasm raw 12,401,980 B / br 3,112,173 B（−823 B，预算仍 3,120,000 B，余 0.25%），样式表 br 126,339 B（+3 B，余 0.52%），JS 胶水 br 16,745 B（−1 B），`sw.js` br 5,258 B（+13 B），`decode-worker.js` 2,896 B 不变；`perf-budget.json` 与[性能记录](../../engineering/performance.md) §5.1–§5.2 已同步，未再上调预算。
+- `meteor_scatter_modern.spec.ts` **11/11**；`responsiveness.spec.ts -g "现代风流星散射"` **1/1**、`-g "现代风页内示意小图"` **1/1**；`smoke.spec.ts -g "/meteor-scatter"` 浅 / 深 **2/2**；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/meteor-scatter` 现代 / 像素各 **3/3**。未跑全站完整 e2e。

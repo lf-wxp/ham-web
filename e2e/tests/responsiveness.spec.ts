@@ -760,6 +760,78 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  test("现代风流星散射：页头 / 01 / 02 首帧可读，03–04 延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-ms-page .md-page-head",
+        ".md-ms-concepts .md-ms-concept",
+        ".md-ms-year .md-ms-shower",
+        ".md-ms-ops .md-ms-op",
+        ".md-ms-exit .md-ms-exit-link",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-ms-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/meteor-scatter";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、概念卡、年历、要点与出口都应挂载").not.toContain(0);
+    expect(batches.slice(0, 3), "页头、01 概念卡与 02 年历同步出现").toEqual([
+      batches[0],
+      batches[0],
+      batches[0],
+    ]);
+    for (const [index, marker] of batches.slice(3).entries()) {
+      expect(marker, `第 ${index + 4} 块应晚于首帧`).toBeGreaterThan(batches[0]);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [".md-ms-ops", ".md-ms-exit"];
+    const heights = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => document.querySelector(selector)?.offsetHeight ?? 0),
+      panels,
+    );
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    expect(placeholders).toHaveLength(panels.length);
+    expect(placeholders[0], "要点首帧占位为 14rem").toBeCloseTo(14 * rem, 0);
+    expect(placeholders[1], "出口首帧占位为 10rem").toBeCloseTo(10 * rem, 0);
+    for (const [index, height] of heights.entries()) {
+      expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);
@@ -1099,6 +1171,7 @@ test.describe("响应：重活不挡首帧", () => {
     await seedModern(page);
     const cases = [
       { path: "/special-prop", selector: '[data-mode="eme"] .md-sp-trace-svg', vh: 120, moon: true },
+      { path: "/meteor-scatter", selector: ".md-ms-trace-svg", vh: 138 },
       { path: "/dsp", selector: ".md-dsp-filter-glyph", vh: 44 },
       { path: "/dsp", selector: ".md-dsp-stage-trace", vh: 44 },
       { path: "/modulation", selector: ".md-mdt-fm-glyph", vh: 46 },

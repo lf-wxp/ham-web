@@ -1,15 +1,16 @@
-//! 流星散射速查。
+//! 流星散射（像素风）：保留旧版「核心概念 + 三列表格 + 要点 + 活动日历卡」。
+//!
+//! 现代风按设计板 `pg_meteor_scatter` 落成 S9「余迹剖面台」（`modern/`），两套视图共用
+//! `ham_web_core::meteor_scatter` 原文。
 
 use ham_web_core::meteor_scatter::{METEOR_SHOWERS, MS_CONCEPTS, MS_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn MeteorScatterPage() -> impl IntoView {
-  set_title("knowledge.meteor-scatter");
+pub(super) fn PixelMeteorScatterPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.meteor-scatter") subtitle=move || t("knowledge.the-main-weak-signal")>
       <ConceptsSection title="核心概念" items=MS_CONCEPTS />
@@ -20,7 +21,7 @@ pub fn MeteorScatterPage() -> impl IntoView {
           {move || t("knowledge.next-meteor-shower-peaks")}
         </h2>
         <p class="px-4 py-3 text-sm text-muted-foreground">
-          {move || t("knowledge.the-shower-timetable-on")}
+          {super::timetable_text}
         </p>
         <div class="px-4 pb-4">
           <a href="/events" class=format!("{} {}", crate::kit::link_class(), "text-sm")>
