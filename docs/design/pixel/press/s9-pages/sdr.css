@@ -359,8 +359,10 @@
 
 .s9-sdr-glyph {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 42px;
+  margin-inline: auto;
 }
 
 .s9-sdr-glyph-line {

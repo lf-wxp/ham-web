@@ -431,8 +431,24 @@ test("现代风 Packet Radio：页头、帧预览、协议栈与 AX.25 帧带", 
     await expect(card.locator(".md-pkt-proto-name")).toHaveJSProperty("tagName", "H3");
     await expect(card.locator(".md-pkt-proto-readout")).toHaveText(COPY.zh.protocolReadouts[i]);
     const glyph = card.locator(".md-pkt-glyph");
-    await expect(glyph).toHaveAttribute("viewBox", "0 0 260 60");
     await expect(glyph).toHaveAttribute("aria-hidden", "true");
+    const glyphBox = await glyph.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+      return {
+        preserve: el.getAttribute("preserveAspectRatio"),
+        vw: vb[2],
+        vh: vb[3],
+        boxW: box.width,
+        boxH: box.height,
+      };
+    });
+    expect(glyphBox.preserve, "协议形态图不再用 preserveAspectRatio=none").toBeNull();
+    expect(glyphBox.vh, "协议形态图 viewBox 高度保持 60").toBe(60);
+    expect(glyphBox.vw / glyphBox.vh, "协议形态图宽高比跟随容器").toBeCloseTo(
+      glyphBox.boxW / glyphBox.boxH,
+      1,
+    );
     if (i === 0) {
       await expect(glyph.locator("rect")).toHaveCount(3);
     } else {
@@ -613,7 +629,22 @@ test("现代风 Packet Radio：台站链、速率台、应用载荷与操作纪�
   await expect(direct).toHaveAttribute("aria-hidden", "true");
   await expect(direct.locator(".md-pkt-direct-box")).toHaveText([...COPY.zh.g3ruhFlow]);
   await expect(direct.locator(".md-pkt-direct-arrow")).toHaveCount(2);
-  await expect(direct.locator(".md-pkt-direct-wave")).toHaveAttribute("viewBox", "0 0 300 34");
+  const directWave = direct.locator(".md-pkt-direct-wave");
+  await expect(directWave).toHaveCount(1);
+  const waveBox = await directWave.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+    return {
+      preserve: el.getAttribute("preserveAspectRatio"),
+      vw: vb[2],
+      vh: vb[3],
+      boxW: box.width,
+      boxH: box.height,
+    };
+  });
+  expect(waveBox.preserve, "方波屏不再用 preserveAspectRatio=none 拉伸").toBeNull();
+  expect(waveBox.vh).toBe(34);
+  expect(waveBox.vw / waveBox.vh).toBeCloseTo(waveBox.boxW / waveBox.boxH, 1);
   await expect(g3ruh.locator(".md-pkt-modem-tags .md-pkt-chip")).toHaveText([...COPY.zh.g3ruhTags]);
   await expect(g3ruh.locator(".md-pkt-chip--warn")).toHaveText("非话音麦克风口");
   await expect(g3ruh.locator(".md-pkt-chip--warn")).toHaveCSS(

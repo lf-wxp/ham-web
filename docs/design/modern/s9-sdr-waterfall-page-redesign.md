@@ -425,7 +425,9 @@ FT8 / RTTY / SSTV 解码、dBm 绝对读数、绝对频率刻度、鼠标悬停�
 
 ### 5.3 图形
 
-- **频谱**：96 点固定振幅序列生成折线 + 面积，`preserveAspectRatio="none"` 横向拉伸；
+- **频谱**：96 点固定振幅序列生成折线 + 面积，按容器盒子的宽高比重绘（`responsive-svg.js` 的
+  `fit: 'box'`：`viewBox` 高度 170、宽度按 `.s9-swf-plot` 盒宽 / 盒高换算，折线 x 展开、振幅与线宽不变，
+  不再用 `preserveAspectRatio="none"` 横向拉伸）；状态卡小屏 `.s9-swf-mini-svg` 同口径。
   网格由 CSS 背景 + SVG 两条线共同表达，线宽 `vector-effect: non-scaling-stroke`。
 - **瀑布**：14 行 × 48 格 `<i data-lv>`，色阶走局部变量；主载波用 10px 渐变竖带，弱信号用固定函数随行数左移。
 - **信号链小样**：8 行 × 24 格，与主瀑布同一套单元格样式，只缩小高度。

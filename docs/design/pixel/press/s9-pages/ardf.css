@@ -103,7 +103,7 @@
 
 .s9-ardf-node-glyph { display: flex; align-items: center; height: 52px; margin: 8px 0 4px; color: var(--blue); }
 
-.s9-ardf-glyph-svg { width: 92px; height: 56px; }
+.s9-ardf-glyph-svg { width: auto; height: 56px; max-width: 100%; }
 
 .s9-ardf-glyph-text { fill: var(--muted); font-family: var(--font-mono); font-size: 8px; }
 

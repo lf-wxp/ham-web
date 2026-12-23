@@ -3,16 +3,23 @@
 //! 只表达「频谱 / 时间 / 正交」三个形态，不标任何频率、dBm 或采样率；
 //! 柱高与峰值柱来自 `ham_web_core::sdr::{SDR_MONITOR_BARS, SDR_MONITOR_PEAKS}`。
 //! 装饰图形 `aria-hidden`，读图提示是可见文本；<480 整块收起。
-//! Q 比 I 滞后四分之一周期（13 个横轴单位），首尾各取半段贝塞尔曲线。
+//! Q 比 I 滞后四分之一周期（13 个横轴单位），首尾各取半段贝塞尔曲线；
+//! 窄屏页头右栏铺满整宽时 I/Q 曲线按 SVG 自身宽度横向重绘（高度锁 26px，几何在
+//! `ham_web_core::page_head_svg::sdr_iq_geometry`）。
 
+use ham_web_core::page_head_svg::sdr_iq_geometry;
 use ham_web_core::sdr::{SDR_MONITOR_BARS, SDR_MONITOR_PEAKS};
 use leptos::prelude::*;
+use leptos::svg;
 
 use crate::i18n::t;
-use crate::kit_modern::flag_attr;
+use crate::kit_modern::{flag_attr, use_svg_width};
 
 #[component]
 pub(super) fn SdrMonitor() -> impl IntoView {
+  let iq_svg = NodeRef::<svg::Svg>::new();
+  let iq_width = use_svg_width(iq_svg);
+  let iq = Memo::new(move |_| sdr_iq_geometry(iq_width.get()));
   let bars = SDR_MONITOR_BARS
     .into_iter()
     .enumerate()
@@ -44,16 +51,16 @@ pub(super) fn SdrMonitor() -> impl IntoView {
             <span>"I / Q"</span>
             <span class="md-mono">{move || t("knowledge.sdr-iq-quadrature")}</span>
           </div>
-          <svg class="md-sdr-iq-svg" viewBox="0 0 132 32" fill="none" aria-hidden="true">
-            <path class="md-sdr-iq-axis" d="M2 16h128"></path>
-            <path
-              class="md-sdr-iq-i"
-              d="M2 16c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0 17-10 26 0"
-            ></path>
-            <path
-              class="md-sdr-iq-q"
-              d="M2 23.5c4.25 0 8.5-2.5 13-7.5c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0c4.5-5 8.75-7.5 13-7.5"
-            ></path>
+          <svg
+            class="md-sdr-iq-svg"
+            viewBox=move || iq.with(|g| g.view_box.clone())
+            fill="none"
+            aria-hidden="true"
+            node_ref=iq_svg
+          >
+            <path class="md-sdr-iq-axis" d=move || iq.with(|g| g.axis.clone())></path>
+            <path class="md-sdr-iq-i" d=move || iq.with(|g| g.i.clone())></path>
+            <path class="md-sdr-iq-q" d=move || iq.with(|g| g.q.clone())></path>
           </svg>
         </div>
         <span class="md-sdr-monitor-note md-mono">

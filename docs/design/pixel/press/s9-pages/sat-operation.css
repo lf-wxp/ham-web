@@ -1100,7 +1100,7 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-so-head {
     flex-direction: column;
   }
@@ -1108,11 +1108,9 @@
 .s9-so-head-side {
     width: 100%;
   }
+}
 
-.s9-so-pass {
-    max-width: 460px;
-  }
-
+@media (max-width: 1024px) {
 .s9-so-readout {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1192,10 +1190,6 @@
 .s9-so-readout-cell:last-child {
     grid-column: 1 / -1;
     border-left: 0;
-  }
-
-.s9-so-pass {
-    max-width: none;
   }
 
 .s9-so-step-rail {
@@ -1340,10 +1334,6 @@
 
 #board[data-view='mobile'] .s9-so-head-side {
   width: 100%;
-}
-
-#board[data-view='mobile'] .s9-so-pass {
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-so-phasebar {

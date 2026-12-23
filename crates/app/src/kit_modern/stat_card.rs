@@ -3,9 +3,14 @@
 //! 与 `ui::Stat`（最小的「大数字 + 标签」统计格）分工：这里是设计板 OVERVIEW 面板里的读数卡，
 //! 多一行等宽 kicker（右上角的机器标签）与一条装饰波形。波形是固定的纹理、不是历史序列
 //! （`aria-hidden`），数值本身才是读数 —— 题库浏览「题库概览」的四格用它。
+//! 波形按 SVG 自身宽高比重绘（几何在 `ham_web_core::page_head_svg::stat_spark_geometry`），
+//! 不再用 `preserveAspectRatio="none"` 把折线横向压扁。
 
+use ham_web_core::page_head_svg::stat_spark_geometry;
 use leptos::prelude::*;
+use leptos::svg;
 
+use crate::kit_modern::use_svg_size;
 use crate::ui::TextValue;
 
 /// 一张读数卡。`value` 为 `None` 时显示占位符 `—`（数据未到）。
@@ -25,6 +30,9 @@ pub fn ModernStatCard(
 ) -> impl IntoView {
   let numeric = Signal::derive(move || value.get().unwrap_or(0));
   let display = crate::motion::use_count_up(numeric, true);
+  let spark = NodeRef::<svg::Svg>::new();
+  let (spark_width, spark_height) = use_svg_size(spark);
+  let spark_geo = Memo::new(move |_| stat_spark_geometry(spark_width.get(), spark_height.get()));
   view! {
     <div class="md-stat-card">
       <div class="md-stat-card-head">
@@ -48,12 +56,12 @@ pub fn ModernStatCard(
       // 它是版式纹理，读屏与对比度规则都不参与）。
       <svg
         class="md-stat-card-spark"
-        viewBox="0 0 120 18"
-        preserveAspectRatio="none"
+        viewBox=move || spark_geo.with(|g| g.view_box.clone())
         aria-hidden="true"
+        node_ref=spark
       >
         <path
-          d="M0 14 L12 11 L24 13 L36 7 L48 10 L60 5 L72 9 L84 4 L96 8 L108 3 L120 5"
+          d=move || spark_geo.with(|g| g.path.clone())
           fill="none"
           stroke="var(--md-blue)"
           stroke-width="1"

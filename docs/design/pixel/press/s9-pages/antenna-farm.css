@@ -650,16 +650,17 @@
   padding: 10px 16px 12px;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-af-head {
     flex-direction: column;
   }
 
 .s9-af-head-side {
     width: 100%;
-    max-width: 460px;
   }
+}
 
+@media (max-width: 1024px) {
 .s9-af-readout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -709,10 +710,6 @@
 }
 
 @media (max-width: 480px) {
-.s9-af-head-side {
-    max-width: none;
-  }
-
 .s9-af-readout-value b {
     font-size: 22px;
   }
@@ -733,7 +730,6 @@
 
 #board[data-view='mobile'] .s9-af-head-side {
   width: 100%;
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-af-readout-value b {

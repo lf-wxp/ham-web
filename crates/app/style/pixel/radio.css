@@ -627,11 +627,12 @@
     );
   }
 
-  /* 平线（带一个跳变）：404 屏幕下沿。 */
+  /* 平线（带一个跳变）：404 屏幕下沿。高度按 viewBox 比例自动算出，不再用
+     preserveAspectRatio="none" 把整条波形横向拉伸（竖沿会变宽）。 */
   .pxl-flatline-svg {
     display: block;
     width: 100%;
-    height: 20px;
+    height: auto;
     fill: var(--display-fg);
     shape-rendering: crispEdges;
   }

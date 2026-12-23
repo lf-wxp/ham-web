@@ -6,6 +6,7 @@ import {
   mistakeRecord,
   option,
   seedLog,
+  settleFrames,
   settleReveal,
   test,
 } from "./fixtures";
@@ -1040,6 +1041,178 @@ test.describe("响应：重活不挡首帧", () => {
       const height = await page.locator(selector).evaluate((el: HTMLElement) => el.offsetHeight);
       expect(placeholders[i], `${selector} 首帧应有占位`).toBeGreaterThan(0);
       expect(placeholders[i], `${selector} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
+  test("现代风页头监看小图：窄屏按容器宽度重绘，高度锁紧凑上限", async ({ page }) => {
+    await seedModern(page);
+    const cases = [
+      { path: "/dsp", selector: ".md-dsp-trace", cap: 22 },
+      { path: "/modulation", selector: ".md-mdt-monitor .md-mdt-wave", cap: 18 },
+      { path: "/digital-comms", selector: ".md-dcm-const", cap: 38 },
+      { path: "/rtty", selector: ".md-rt-monitor-trace svg", cap: 26 },
+      { path: "/sdr", selector: ".md-sdr-iq-svg", cap: 26 },
+    ] as const;
+    for (const item of cases) {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.goto(item.path);
+      const svg = page.locator(item.selector).first();
+      await expect(svg).toBeVisible();
+      await settleFrames(page);
+      const before = await svg.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+        return { vbWidth: vb[2], width: box.width };
+      });
+      await page.setViewportSize({ width: 768, height: 1000 });
+      await expect
+        .poll(() =>
+          svg.evaluate((el) => Number((el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/)[2])),
+        )
+        .toBeGreaterThan(before.vbWidth + 1);
+      await settleFrames(page);
+      const after = await svg.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+        const m = (el as SVGGraphicsElement).getScreenCTM();
+        return {
+          vbWidth: vb[2],
+          vbHeight: vb[3],
+          width: box.width,
+          height: box.height,
+          sx: m ? Math.abs(m.a) : 0,
+          sy: m ? Math.abs(m.d) : 0,
+        };
+      });
+      expect(after.vbWidth, `${item.path} 窄屏 viewBox 随容器展开`).toBeGreaterThan(before.vbWidth + 1);
+      expect(after.height, `${item.path} 高度不超过紧凑上限`).toBeLessThanOrEqual(item.cap + 0.5);
+      expect(after.width, `${item.path} 铺满容器宽`).toBeGreaterThan(before.width * 1.5);
+      expect(after.width / after.vbWidth, `${item.path} 横向比例`).toBeCloseTo(
+        after.height / after.vbHeight,
+        2,
+      );
+      expect(after.sx, `${item.path} 不横向拉伸变形`).toBeCloseTo(after.sy, 2);
+    }
+  });
+
+  test("现代风页内示意小图：按卡片宽度重绘，正形图元不被拉伸", async ({ page }) => {
+    await seedModern(page);
+    const cases = [
+      { path: "/special-prop", selector: '[data-mode="eme"] .md-sp-trace-svg', vh: 120, moon: true },
+      { path: "/dsp", selector: ".md-dsp-filter-glyph", vh: 44 },
+      { path: "/dsp", selector: ".md-dsp-stage-trace", vh: 44 },
+      { path: "/modulation", selector: ".md-mdt-fm-glyph", vh: 46 },
+      { path: "/packet", selector: ".md-pkt-afsk-wave", vh: 18 },
+      { path: "/packet", selector: ".md-pkt-direct-wave", vh: 34 },
+      { path: "/progress", selector: ".md-stat-card-spark", vh: 18 },
+    ] as const;
+    const measure = (el: Element) => {
+      const svg = el as SVGGraphicsElement;
+      const box = svg.getBoundingClientRect();
+      const vb = (svg.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+      const m = svg.getScreenCTM();
+      const moon = svg.querySelector(".md-sp-body");
+      const moonBox = moon ? moon.getBBox() : null;
+      return {
+        preserve: svg.getAttribute("preserveAspectRatio"),
+        vbWidth: vb[2],
+        vbHeight: vb[3],
+        width: box.width,
+        height: box.height,
+        sx: m ? Math.abs(m.a) : 0,
+        sy: m ? Math.abs(m.d) : 0,
+        moonW: moonBox?.width ?? 0,
+        moonH: moonBox?.height ?? 0,
+      };
+    };
+    for (const item of cases) {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.goto(item.path);
+      const svg = page.locator(item.selector).first();
+      await expect(svg).toBeVisible();
+      await settleFrames(page);
+      const before = await svg.evaluate(measure);
+      expect(before.preserve, `${item.selector} 不再用 preserveAspectRatio=none`).toBeNull();
+      expect(before.vbHeight, `${item.selector} viewBox 高度保持设计高度`).toBe(item.vh);
+      expect(before.sx, `${item.selector} 桌面横纵缩放一致`).toBeCloseTo(before.sy, 2);
+      expect(before.width / before.vbWidth, `${item.selector} 桌面 viewBox 比例`).toBeCloseTo(
+        before.height / before.vbHeight,
+        1,
+      );
+      await page.setViewportSize({ width: 768, height: 1000 });
+      await expect
+        .poll(() => svg.evaluate((el) => Number((el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/)[2])))
+        .not.toBeCloseTo(before.vbWidth, 0);
+      await settleFrames(page);
+      const after = await svg.evaluate(measure);
+      expect(after.preserve, `${item.selector} 窄屏仍不横向拉伸`).toBeNull();
+      expect(after.vbHeight, `${item.selector} 窄屏 viewBox 高度`).toBe(item.vh);
+      expect(after.sx, `${item.selector} 窄屏横纵缩放一致`).toBeCloseTo(after.sy, 2);
+      expect(after.width / after.vbWidth, `${item.selector} 窄屏 viewBox 比例`).toBeCloseTo(
+        after.height / after.vbHeight,
+        1,
+      );
+      if (item.moon) {
+        expect(before.moonW, "月牙在桌面宽度下有尺寸").toBeGreaterThan(5);
+        expect(before.moonH, "月牙在桌面宽度下有尺寸").toBeGreaterThan(5);
+        expect(after.moonW, "宽度变化后月牙宽度不变").toBeCloseTo(before.moonW, 2);
+        expect(after.moonH, "宽度变化后月牙高度不变").toBeCloseTo(before.moonH, 2);
+      }
+      // 再跨一次 CSS 断点（高度随断点变矮），确认宽高信号都触发重绘、正形图元仍不变形。
+      await page.setViewportSize({ width: 390, height: 1000 });
+      await expect
+        .poll(() => svg.evaluate((el) => Number((el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/)[2])))
+        .not.toBeCloseTo(after.vbWidth, 0);
+      await settleFrames(page);
+      const narrow = await svg.evaluate(measure);
+      expect(narrow.preserve, `${item.selector} 跨断点仍不横向拉伸`).toBeNull();
+      expect(narrow.vbHeight, `${item.selector} 跨断点 viewBox 高度`).toBe(item.vh);
+      expect(narrow.sx, `${item.selector} 跨断点横纵缩放一致`).toBeCloseTo(narrow.sy, 2);
+      expect(narrow.width / narrow.vbWidth, `${item.selector} 跨断点 viewBox 比例`).toBeCloseTo(
+        narrow.height / narrow.vbHeight,
+        1,
+      );
+      if (item.moon) {
+        expect(narrow.moonW, "跨断点后月牙宽度不变").toBeCloseTo(before.moonW, 2);
+        expect(narrow.moonH, "跨断点后月牙高度不变").toBeCloseTo(before.moonH, 2);
+      }
+    }
+  });
+
+  test("现代风固定比例小图：元素盒与 viewBox 同比例", async ({ page }) => {
+    await seedModern(page);
+    const cases = [
+      { path: "/sdr", selector: ".md-sdr-glyph" },
+      { path: "/aprs", selector: ".md-apr-use-glyph" },
+      { path: "/packet", selector: ".md-pkt-app-glyph" },
+    ] as const;
+    for (const item of cases) {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.goto(item.path);
+        const svg = page.locator(item.selector).first();
+        await expect(svg).toBeVisible();
+        await settleFrames(page);
+        const box = await svg.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+          const matrix = (el as SVGGraphicsElement).getScreenCTM();
+          return {
+            width: rect.width,
+            height: rect.height,
+            viewWidth: vb[2],
+            viewHeight: vb[3],
+            scaleX: matrix ? Math.abs(matrix.a) : 0,
+            scaleY: matrix ? Math.abs(matrix.d) : 0,
+          };
+        });
+        const tag = `${item.path} ${item.selector} @ ${width}`;
+        expect(box.width / box.height, `${tag} 盒比例`).toBeCloseTo(
+          box.viewWidth / box.viewHeight,
+          1,
+        );
+        expect(box.scaleX, `${tag} 横纵缩放一致`).toBeCloseTo(box.scaleY, 1);
+      }
     }
   });
 

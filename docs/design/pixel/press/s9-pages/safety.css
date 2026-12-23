@@ -1171,7 +1171,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (width < 1024px) {
 .s9-safe-head {
     flex-direction: column;
     gap: 14px;
@@ -1179,9 +1179,10 @@
 
 .s9-safe-head-side {
     width: 100%;
-    max-width: 460px;
   }
+}
 
+@media (max-width: 900px) {
 .s9-safe-readout {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1310,7 +1311,6 @@
 
 #board[data-view='mobile'] .s9-safe-head-side {
   width: 100%;
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-safe-title {

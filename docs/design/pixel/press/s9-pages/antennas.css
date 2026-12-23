@@ -414,6 +414,9 @@
 }
 
 .s9-an-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 96px;
   height: 64px;
   padding: 3px;
@@ -431,7 +434,7 @@
 .s9-an-svg svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .s9-an-id {

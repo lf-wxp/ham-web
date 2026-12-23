@@ -1,9 +1,10 @@
 # S9 · 特殊传播方式页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/special-prop` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_special_prop`（`docs/design/modern/s9/src/pages/pg_special_prop.js` + `s9/style/page-specific.css` 的 `.s9-sp-*` 段），
-> **产品页未改**（`crates/app/src/pages/special_prop.rs` 仍是「页头 + 一张三列表格」；现代风与像素风均未改）。
-> **功能基线**：`crates/app/src/pages/special_prop.rs` 的**现行全部功能**——页头标题「特殊传播方式」/ 副标题
+> `pg_special_prop`（`docs/design/modern/s9/src/pages/pg_special_prop.js` + `s9/style/page-specific.css` 的 `.s9-sp-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「三层路径图版」（`crates/app/src/pages/special_prop/modern/`），像素风保留旧版
+> 「页头 + 一张三列表格」（`crates/app/src/pages/special_prop/pixel.rs`）；产品落地记录、取舍与验证见 §10。
+> **功能基线**：落地前旧版（现 `crates/app/src/pages/special_prop/pixel.rs`）的**全部功能**——页头标题「特殊传播方式」/ 副标题
 > 「EME · 流星余迹 · 极光 · 对流层散射」；`TableSection` 标题「特殊传播方式」、表头「方式 / 原理 / 特点」与
 > `crates/core/src/special_prop.rs::SPECIAL_MODES` 的 6 行（EME / 流星余迹 / 极光 / 对流层散射 / 波导 / 卫星转发）；
 > 路由外壳追加的「自测 3 题」（`/special-prop → 传播`）与「相关主题」4 条（传播与电离层 / EME 月面反射 / WSPR / 极光通信）。
@@ -375,8 +376,11 @@
 
 ### 5.4 剖面绘制
 
-- SVG `viewBox="0 0 420 120"`，`preserveAspectRatio="none"`；线宽用 `vector-effect: non-scaling-stroke`，
-  横向拉伸时不变粗。
+- SVG `viewBox` 高度固定 120、宽度按卡片盒子宽高比换算（设计板 `responsive-svg.js` 的 `fit: 'box'`；
+  产品 `sp_trace_geometry` + `kit_modern::use_svg_size`），不再用 `preserveAspectRatio="none"` 横向拉伸；
+  线宽用 `vector-effect: non-scaling-stroke`，宽度变化时不变粗。
+- 层线与地面线铺满当前宽度，路径两端锚在左右台站、控制点随宽度展开；月牙（弧半径 7 / 5.4）、
+  卫星 16×16 方体与天线、极光帘、流星划痕与散点保持原尺寸与比例，只随锚点平移或按位置展开。
 - 层界虚线 `stroke-dasharray: 2 6`、`opacity: .5`；地面实线 `1.4px`；路径 `1.8px`；虚线路径 `5 5`；
   极光帘 `opacity: .55`；波导边界 `4 5`、`opacity: .35`。
 - 图形全部 `currentColor`；不引用祖先 `overflow`；无渐变 id、无重复定义的 marker。
@@ -536,15 +540,112 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 2. **移动端变长**。390 正文 +60.3%，换掉 640px 表格横滑；如果产品更看重首屏密度，可在 ≤720 折叠「特点」，
    或把剖面高度从 96 收到 72px；本方案选择完整呈现原文。
 3. **剖面不是链路预算**。所有路径图只表达形态；峰值层、读法键、250dB+ 等数字都来自原文，不新增计算。
-4. **产品页未改**。本文只是设计提案与设计板落地；`crates/app/src/pages/special_prop.rs`、
-   `crates/core/src/special_prop.rs`、题库、i18n 词典均未改动。落地时需按 `docs/ui/modern.md` /
-   `docs/ui/pixel.md` 的 token 重写，并同步 e2e 的 `mobile_overflow` / `i18n_layout`。
+4. **产品页已落地**（2026-12-22）。现代风按本方案落成 S9 三层路径图版（`crates/app/src/pages/special_prop/modern/`），
+   像素风保留旧版「页头 + 一张三列表格」（`crates/app/src/pages/special_prop/pixel.rs`）；`SPECIAL_MODES` 原文未改，
+   core 只补呈现派生元数据、界面词典补 `knowledge.sp-*` 词条与派生标签译文；落地记录、取舍与验证见 §10。
 5. **六条刚好 2/2/2**。如果未来新增第 7 条，三层分组需要重新设计（或允许某层 3 条），届时同步更新计数、
    组头与版式状态；本次不为假想条目预留空卡。
 
 ---
 
-## 10. 附：设计板类名与文件
+## 10. 产品落地记录（2026-12-22）
+
+现代风 `/special-prop` 已按本方案落成 S9 三层路径图版（PATH PLATE），像素风保留旧版「页头 + 一张三列表格」（`crates/app/src/pages/special_prop/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/special_prop/mod.rs` 按皮肤派发（设标题 `shell.special-propagation-title`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `TableSection`（由外壳挂词典）。现代风拆为 `crates/app/src/pages/special_prop/modern/`：`page.rs`（页头与 01 六条路径同在首帧，本页唯一内容块不包 `Deferred`）、`head.rs`、`section.rs`（340px 分层仪）、`paths_panel.rs`、`group.rs`、`mode_card.rs`、`trace.rs`（420×120 六形态剖面）、`mod.rs`（共享计数、峰值标签、面板口径与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 范围说明 / 右栏分层仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`、`TextValue`、`i18n::{t, tf, tp, pair}`（复用 `common.principle`、`knowledge.features`、`exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件（`SpTrace` 只表达六种路径形态，`aria-hidden`）。
+- **数据口径**：两套皮肤共用 `ham_web_core::special_prop`，`SPECIAL_MODES` 六条原文不变。`SpTone`、`SpGroupMeta` / `SP_GROUPS` 定义分层和展示顺序；`SpModeMeta` / `SP_MODE_META` 给出分组、A1–C2 编码、`SpTraceKind` 剖面形态、英文名、类别、读法键与卫星转发指针。core 新增 5 条单测，覆盖分组和顺序、类别与读法键取自原文、编码与形态标识对应、卫星专题指针和 `text_count()` 计数（6 × 3 = 18）。
+- **i18n**：新增 11 条 `knowledge.sp-*` 词条（zh / en / es 三份齐全；`sp-mode-count` / `sp-layer-count` 走 `tp` 复数）；`data/knowledge-i18n/{en,es}/special_prop.json` 各补 21 条派生标签译文（层名 / 组描述 / 类别 / 读法键；「业余卫星」与既有词典取值一致），合计 39 条；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/67-special-prop.css`（50 个 `md-sp-*` 类，追加到 `kit.css` 并同步 `modern-classes.md` 3892 类 / 231 组 → 3942 类 / 232 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除名单同步加入 `.md-sp-page` / `.md-sp-title-en` / `.md-sp-count` / `.md-sp-scope` / `.md-sp-panel-foot`；`kit_modern::instrument_head.rs` 模块注释 28 → 29 张并补特殊传播方式。页面无控件、链接、悬停动作与页级动效。
+- **设计期说明清理**：页头计数为 `6 种方式 · 3 层路径 · 18 条`，01 面板口径为 `6 种方式 · 3 层路径`，分层仪计数为 `3 层路径`、注为「自上而下 A → C；层序只表示意，不是高度读数。」，01 脚注只留「按路径所在层分三组…剖面只表示信号借哪一层往返的形态，不是高度读数，也不表示频率、距离或链路预算。」；设计板页头徽标与版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。其余取舍见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：产品页仅用三档视口条件，等于阈值时保留较宽档：`<1024px` 页头纵排、分层仪整宽；`<720px` 分层仪压成三段小尺（隐藏表头与底注）、卡片单列、剖面 96px；`<480px` 剖面 84px、卡名 17px、峰值独占一行右对齐。设计板的 `≤900px` 折进 `<720px`（720px 两列卡片约 314px，仍宽于设计板 1024px 的 301px），`≤360px` 不作为视口条件。
+  - **同层对齐**：双列卡片用 `subgrid` 共享卡头、剖面和正文三行，卡头按较高一侧撑开；不支持子网格时，720–1023px 统一将峰值放到第二行。
+  - **标题与字号归一化**：标题按共享规则 30 / 26 / 24px（设计板 30 / 24）；中文界面下含中文小字走 `--md-text-*`（≥ 12px）；纯拉丁微标签按设计原值（组英文 / 卡英文 10px、分层仪编码 12px、元信息 11px；小尺模式元信息收到 10px 以免挤出单元格）。
+  - **卡片侧标签与读法键**：原理 / 特点侧标签列宽改用 `minmax(32px, max-content)`（中文仍 32px，英 / 西语 `Principle` / `Características` 自动让出列宽）；读法键允许折行（`white-space: normal; overflow-wrap: anywhere`），容纳西语长键 `Satélites de radioaficionados`；卡片正文加 `overflow-wrap: break-word` 防长词撑破窄屏。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 组名 `h3` → 卡名 `h4` 不跳级；01 面板以标题 `id` 作 `aria-labelledby`；分层仪 `ol` 带 `aria-label`、剖面与装饰图形 `aria-hidden`；`read` 签名不计章节号（面板标题自带 01）；axe（暗 / 亮 × 1440 / 390 中文 + 亮色 1440 西语）零违规。
+  - **无 `Deferred`**：页头与 01 六条路径是本页仅有的两个块，01 从首屏起即可见，同帧挂载，不留占位。
+- **首次落地验证**（2026-12-22，审核后的复验见 §10.1）：
+  - `cargo make check`（fmt / clippy / 全量单测 / i18n / 知识库词典 / 结构守卫 / 界面规范 / README / 数据戳）通过；`cargo make build-web` 通过；`cargo make size-check` 通过。实测主包 wasm raw 12,305,859 → **12,323,437 B**（+17,578 B），br 3,086,249 → **3,091,079 B**（余 7,921 B ≈ 0.26%）；样式表 raw 1,363,462 → **1,374,270 B**（+10,808 B），br 124,469 → **125,209 B**（余 1,791 B ≈ 1.43%）；JS 胶水 16,743 → **16,727 B**；`sw.js` **5,258 B** 不变；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 基线已同步，预算上限调到 **3,099,000 B / 127,000 B**，见 [性能记录](../../engineering/performance.md) §5.1–§5.2。
+  - 发布版 Chromium 回归：新增 `special_prop_modern.spec.ts` **10/10**（三语 × 13 档视口布局与不溢出、18 段原文、5 组 axe、像素风旧页冒烟）；`smoke.spec.ts` `/special-prop` 浅 / 深 **2/2**；`mobile_overflow.spec.ts` 现代 / 像素各 **3/3**；`i18n_layout.spec.ts` 现代 / 像素各 **3/3**。
+
+### 10.1 未提交变更审核跟踪（2026-12-22）
+
+`refactory-review` 未发现 P1，2 项 P2、3 项 P3 均已修复并复验。第 2、5 项属于同批变更的共享设计板，不是 `/special-prop` 产品页问题。
+
+- [x] **1 · P2 双列剖面错位**：720px 英文 B1 / B2 卡头换行不同，剖面原相差 26.59px，西语也可复现。共享行高后，三语双列下逐组核对地面线，纵坐标差均不超过 1px。
+- [x] **2 · P2 页头限宽**：部分卡片原限 460 / 480px。移除侧栏、卡片与内部 SVG 限宽，统一页头断点并重新生成 Pixel Press 样式。以各自页头可用宽度为准：Chromium `?w=768` 下 S9 为 720px、Pixel Press 为 680px，20 页卡片均铺满；Pixel Press `?w=761` 下也通过了 673px 可用宽度复测。
+- [x] **3 · P3 面板顶边**：01 面板由普通 1px 边框恢复为原型的 2px 加强顶边，深浅主题均验证 `--md-border-strong`。
+- [x] **4 · P3 形态分派**：改用 core 的 `SpTraceKind` 穷尽匹配，删除未知字符串静默画成波导的分支。`trace_ids_match_mode_codes` 验证标识与编码，浏览器逐卡验证特征图元。
+- [x] **5 · P3 测量实验室箭头**：640px 下正向线尾与箭尖原相差约 5.2 个图内单位。两者共用 `feedX`，原宽和展开后均保持箭尖与线尾重合。
+
+**产品复验**：旧发布版在 768px 英文和西语 C 组均测出 26.59px 错位，面板顶边实测 1px，三条新增断言均能检出原缺陷。修复后 `cargo test -p ham-web-core special_prop` 6/6 通过；`cargo make check`、`cargo make build-web` 和 `cargo make size-check` 通过（68 项资源均在预算内）。发布版 Chromium 限 `/special-prop` 回归：`special_prop_modern.spec.ts` 10/10（三语各 14 档，新增 768px），`smoke.spec.ts` 2/2；现代风与像素风分别跑 `mobile_overflow.spec.ts`、`i18n_layout.spec.ts`，各皮肤 6/6。
+
+**设计板复验**：按[设计规范](s9-console-design-spec.md) §3.8 运行 `responsive-svg.mjs`，S9 / Pixel Press × 20 页 × 7 档宽度（含 1023 / 1024px 边界）共 280 组、342 个可见 SVG 实例通过；MUF 在 ≤720px 改验替代三段尺整宽。`press.mjs check` 通过，`parity.mjs` 20/20、`design_board_a11y.spec.ts` 14/14 通过。
+
+### 10.2 审核结果与修复跟踪（2026-12-22 第二轮）
+
+**审核范围**：68 个已暂存文件（`/special-prop` 现代风重构、共享响应式页头监看 SVG、设计板 20 页页头示意 SVG 与 Pixel Press 生成物）。对照原型 `pg_special_prop.js`、`page-specific.css`（`.s9-sp-*`）、本设计文档 §0–§11、`docs/ui/modern.md` §3 / §5.3、`docs/ui/modern-classes.md`、`s9-product-copy-cleanup.md`、`s9-console-design-spec.md` §3.8 与 `AGENTS.md`。结论：**未发现 P1**；1 项 P2、2 项 P3，已全部修复并复验。
+
+| 编号 | 级别 | 位置 | 问题 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | P2 | `perf-budget.json`；`docs/engineering/performance.md` §5.1–§5.2 | 预算基线与文档数字停留在上一轮构建（wasm raw 12,323,437 / br 3,091,079 B，CSS raw 1,374,270 / br 125,209 B），与 `cargo make build-web` 产物不一致，文档“与 dist 逐字节一致”不成立 | 重建后实测 wasm raw 12,364,298 / br 3,096,772 B、CSS raw 1,374,661 / br 125,316 B、JS 胶水 16,743 B、`sw.js` 5,250 B；同步 `perf-budget.json` 基线与性能记录，上限不变 | [x] 已修复 |
+| P3-1 | P3 | `crates/app/style/modern/kit/67-special-prop.css:35-43,132-136` | ① 暗色下 `--sp-ink` 取 `--md-blue-ink` / `--md-green-ink`，与设计板 `--blue` / `--green` 不一致且未登记；② 分层仪元信息用 `--md-text-3xs`，中文桌面档 12px，设计板 11px，与本篇 §10“纯拉丁微标签保持设计字号”矛盾 | ① `--sp-ink` 改回 `--md-blue` / `--md-green`（深浅主题与设计板同值）；② 元信息固定 11px（小尺仍 10px），`special_prop_modern.spec.ts` 同步断言，并改写 §10“标题与字号归一化” | [x] 已修复 |
+| P3-2 | P3 | `crates/app/src/kit_modern/live_width.rs`；`digital_comms/modern/constellation_glyph.rs`；`modulation_theory/modern/wave_glyph.rs` | `ConstellationGlyph` / `WaveGlyph` 以默认 `monitor=false` 用于调制阶梯 / 方式行时仍调用 `use_svg_width`，每个行内静态小图白注册一个 `ResizeObserver` + Effect | `use_svg_width(node, enabled)`：`enabled=false` 直接返回零信号、不建 Effect / 观察器；两个组件传 `monitor`，其余 3 个监看组件传 `true`，`docs/ui/modern.md` §3 补记 | [x] 已修复（后续被 §10.3 的 `ResponsiveGlyph` 方案取代，`enabled` 参数已移除） |
+
+**追踪待办（todo）**
+
+- [x] 审核结果落文档（本节）
+- [x] P2-1 重建并同步 `perf-budget.json` 与 `docs/engineering/performance.md`
+- [x] P3-1 色 token / 字号对齐原型并同步 e2e 与文档
+- [x] P3-2 非监看实例不注册 `ResizeObserver`
+- [x] 复验：`cargo make check`、`cargo make build-web`、`cargo make size-check` 与受影响 e2e
+
+**复验记录（发布版 `dist/` + Chromium）**
+
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n / 知识库词典 / 结构守卫 / 界面规范 / README / 像素风与设计板生成物 / 数据戳）；`cargo make build-web` 通过；`cargo make size-check` 通过（68 项资源均在预算内；wasm br 3,096,772 B / 上限 3,099,000 B，余 2,228 B ≈ 0.07%；样式表 br 125,316 B / 上限 127,000 B，余 1,684 B ≈ 1.33%）。数字与[性能记录](../../engineering/performance.md) §5.1–§5.2 同步（含同批页内示意小图重绘的增量）。
+- `special_prop_modern.spec.ts` **10/10**（三语各 14 档、三组六卡、剖面与 axe 暗 / 亮）；`smoke.spec.ts -g special-prop` **2/2**；`responsive-svg.mjs` S9 / Pixel Press × 20 页 × 7 档宽度通过；`design_board_a11y.spec.ts -g 平板页头整宽重绘` **1/1**；`responsiveness.spec.ts -g "现代风页头监看小图|现代风页内示意小图"` **2/2**；受影响 5 页（dsp / modulation / digital-comms / rtty / sdr）页头用例 **20/20**；`mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 过滤 `/special-prop` 现代风与像素风各 **3/3**。
+- 说明：3000 端口 trunk dev server 未生成 postbuild 合并的 `/data/knowledge-i18n/{en,es}.json`，en / es 词典相关用例在 dev 上会回退中文（环境问题）；以上结果均在 `dist/` 发布版服务上复跑。全站完整 e2e 与全量 `design_board_a11y` / `mobile_overflow` / `i18n_layout` 未运行（后两者按 `/special-prop` 过滤）。
+
+### 10.3 审核结果与修复跟踪（2026-12-23 第三轮 · 图例统一与共享响应式改造）
+
+**审核范围**：104 个暂存文件（`/special-prop` 现代风页面、`crates/core/src/page_head_svg.rs` 共享响应式几何、`kit_modern::{live_width,responsive_glyph}`、各页内示意小图组件、固定比例小图 CSS、设计板 `docs/design/responsive-svg.js` / `responsive-svg.mjs`、性能预算与文档）。对照 `AGENTS.md`、`docs/ui/modern.md` §3、`docs/ui/modern-classes.md`、`docs/design/modern/s9-console-design-spec.md` §3.8、`docs/engineering/performance.md`、`docs/engineering/testing.md` 与本篇 §10。结论：**1 项 P1（误入暂存区本地配置）、3 项 P2（固定比例锁盒、重复几何计算、窄盒与解析健壮性）、3 项 P3（死代码与文档漂移、设计板验收服务器 MIME/异常、测试与预算余量），全部已修复并复验。**
+
+| 编号 | 级别 | 位置 | 问题 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P1-1 | P1 | `.codebuddy/manual-agents/.codebuddy-plugin/marketplace.json` | 本地 `manual-agents` 插件元数据被 `git add` 进暂存区，与功能无关且可能泄露本机配置 | 从暂存区移除（不删除 `.codebuddy` 目录），提交范围只保留功能与文档文件 | [x] 已修复 |
+| P2-1 | P2 | `crates/app/style/modern/kit/56-sdr.css:328-334`、`58-aprs.css:645-651,814-816`、`61-packet.css:950-956` | 固定比例小图用 `width:auto; max-width:100%; height:固定值`，容器窄于固有宽度时元素盒宽高比与 `viewBox` 脱节，违反 `AGENTS.md` 硬规则且与 `docs/ui/modern.md` §3 固定比例表不一致 | 改为 `width:100%; max-width:84px / 99.4px（窄屏 89.1px）/ 85.7px; height:auto; margin-inline:auto`；`responsiveness.spec.ts` 新增「固定比例小图」用例，在 1440 / 390px 断言盒比例与 viewBox 一致、`getScreenCTM()` 横纵缩放一致 | [x] 已修复 |
+| P2-2 | P2 | `crates/app/src/kit_modern/responsive_glyph.rs`、`crates/app/src/kit_modern/live_width.rs`、`crates/app/src/pages/special_prop/modern/trace.rs` 及 `filter_glyph.rs` / `stage_trace.rs` / `fm_glyph.rs` / `bell_scope.rs` / `g3ruh_scope.rs` / `monitor_trace.rs` / `sdr/modern/monitor.rs` / `trace_glyph.rs` / `stat_card.rs` | `ResponsiveGlyph` 的 `view_box` 与 `inner_html` 两个闭包各调用一次 `fit_svg_geometry`；各图例组件每个属性闭包重复调用 `geo()` 重算整组字符串；`watch_box` 分开写宽高信号触发两轮重绘，且对 SVG 用整数 `clientWidth/clientHeight` | 几何结构体派生 `Debug` / `PartialEq`，组件改用 `Memo` 缓存一次几何并用 `.with(|g| g.field.clone())` 读取；`ResponsiveGlyph` 用单个 `Memo` 缓存 `fit_svg_geometry` 后分别派生 `viewBox` 与 `inner_html`；`watch_box` 用 `batch` 同帧写入宽高，SVG 测量改用 `getBoundingClientRect()` 保留亚像素；`docs/ui/modern.md` §3 同步实现描述 | [x] 已修复 |
+| P2-3 | P2 | `crates/core/src/page_head_svg.rs`（`path_tokens` / `scale_points_x` / `box_view_width` / `dsp_stage_geometry` / `scale_num_attr` / `fit_svg_geometry` / `dcm_monitor_geometry`） | `box_view_width` 可能溢出非有限值；`fit_svg_geometry` 在 `base_width <= 0` / `base_height` 非法时除零产生 `NaN`；`dsp_stage_geometry` 在窄盒下出现负 x / 负长度（`vw - 56`、`vw - 71`）；`scale_num_attr` 无法处理多值列表属性；路径 / 点串 / 星座坐标解析失败被静默吞掉 | `box_view_width` 校验有限值；`fit_svg_geometry` 对非法基础尺寸回退原标记；`dsp_stage_geometry` 索引 1/2/3/4/5 对偏移量与比例做非负下限；`scale_num_attr` 支持逗号 / 空格多值列表；`path_tokens` / `scale_points_x` / `dcm_monitor_geometry` 加 `debug_assert!` 暴露坏数据；补 `sp_trace_geometry_covers_meteor_scatter_and_aurora`、`dsp_stage_geometry_tolerates_boxes_narrower_than_design_ratio`、`scale_num_attr_handles_lists_and_invalid_bases` 与 DSP 第 0 站单测 | [x] 已修复 |
+| P3-1 | P3 | `crates/core/src/page_head_svg.rs`（`mod_monitor_geometry`）、`crates/app/src/kit_modern/live_width.rs`（`use_svg_width`）、`docs/ui/modern.md` §3、本篇 §10.2 P3-2 | `mod_monitor_geometry` 已无产品调用点；`use_svg_width(node, enabled)` 的 `enabled=false` 无调用方；文档仍描述旧 `monitor` 参数方案 | 删除 `ModMonitorGeometry` / `mod_monitor_geometry` / 其单测与导入；`use_svg_width` 去掉 `enabled` 参数并更新 3 处调用点；更新 `docs/ui/modern.md` §3 的几何清单与观察方式；§10.2 P3-2 标注后续被本节 `ResponsiveGlyph` 方案取代 | [x] 已修复 |
+| P3-2 | P3 | `docs/design/pixel/press/tools/responsive-svg.mjs`（本地静态服务器） | 本地验收服务器只识别 `.css/.js/.html`，其余资源以 `text/html` 返回；`new URL(req.url, ...)` 对非法 URL 无异常保护 | 补 MIME 映射表并加 `try/catch` 返回 400，其余未知类型回退 `application/octet-stream` | [x] 已修复 |
+| P3-3 | P3 | `crates/app/src/pages/digital_comms/modern/formula_glyph.rs`；`perf-budget.json`；`docs/engineering/performance.md` | `cargo make check` 的界面词典校验发现 `unreachable!("Ebn0 已在上面返回 div")` 中文字面量会被当成界面文案；主包 wasm 余量仅约 0.11%–0.18% | 用单个 `match` 的 `Ebn0` 分支直接返回 div，删除 `unreachable!`；重建发布版并同步 `perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1–§5.2，上限不变（3,105,000 B / 127,000 B） | [x] 已修复 |
+
+**追踪待办（todo）**
+
+- [x] 审核结果与修复项落文档（本节）
+- [x] P1-1 移除误入暂存区的 `.codebuddy` 本地配置
+- [x] P2-1 固定比例小图 CSS 锁盒与文档表对齐并补 e2e
+- [x] P2-2 `ResponsiveGlyph` / 各图例组件 `Memo` 缓存，`watch_box` 批量写入与 SVG `getBoundingClientRect()`
+- [x] P2-3 窄盒与非法输入保护、多值属性解析、解析断言与补充单测
+- [x] P3-1 删除 `mod_monitor_geometry` 与 `use_svg_width` 的 `enabled` 分支，同步 `docs/ui/modern.md` 与 §10.2 注记
+- [x] P3-2 `responsive-svg.mjs` MIME 映射与 URL 异常处理
+- [x] P3-3 清理 `formula_glyph.rs` 中文 `unreachable!`，重建并同步体积基线
+- [x] 复验：`cargo fmt --check`、`cargo clippy`、`cargo test -p ham-web-core`（含新增单测）、`cargo test -p ham-web-app special_prop`、`check-i18n`、`knowledge-i18n-check`、`explanations-check`、`e2e-check`、`check-ui`、`check-structure`、`readme-check`、`pixel-check`、`press-check`、`data-sync-check`、`data-staleness`、`cargo make build-web`、`cargo make size-check`
+- [x] 复验：受影响 e2e（`special_prop_modern.spec.ts` 10/10；`responsiveness.spec.ts` 页头监看 / 页内示意 / 固定比例 3/3；共 13 passed）
+- [ ] 待执行：全站完整 e2e、`mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 双皮肤全量、`E2E_CROSS=1` 的 Firefox / WebKit 冒烟（本次环境未安装 Firefox，且未跑全量回归）
+- [ ] 待办：主包 wasm br 余量已收紧到 3,340 B（3,101,660 / 3,105,000 B ≈ 0.11%），后续新增页面 / 图例前先评估可回收体积或拆入非首屏模块
+
+**复验记录（发布版 `dist/` + Chromium）**
+
+- 首次运行 `cargo make check` 时在 `i18n-check` 失败（`formula_glyph.rs` 的中文 `unreachable!`），已改为匹配分支并删除该字面量；随后 `check-i18n` 通过，并逐项补跑其余守卫全部通过（fmt / clippy / 单测在该次门禁中先行通过；`clippy` 仅剩 `frequencies/modern/mod.rs:149` 既有无关 warning）。`cargo test -p ham-web-core page_head_svg` **18/18** 通过；`cargo test -p ham-web-app special_prop` **2/2** 通过；`cargo check -p ham-web-core -p ham-web-app --target wasm32-unknown-unknown` 通过。
+- 发布版重建（`cargo make build-web`）与 `cargo make size-check` 通过（68 项资源均在预算内），`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1–§5.2 已同步最终实测（wasm br 3,101,660 B，余 3,340 B ≈ 0.11%；样式表 br 125,335 B，余 1,665 B ≈ 1.31%）；主包余量仍偏紧，后续加页面 / 图例前先评估可回收体积。
+- e2e：`cd e2e && E2E_WORKERS=2 npx playwright test tests/special_prop_modern.spec.ts tests/responsiveness.spec.ts -g "特殊传播|页头监看小图|页内示意小图|固定比例小图"` **13 passed**（`special_prop_modern.spec.ts` 10/10，含三语、多档版式与 5 组 axe；`responsiveness.spec.ts` 3/3；最终产物重建后复跑 `responsiveness.spec.ts` 新增三例 3/3 通过）。
+- 未验证项：Firefox / WebKit 未跑（Playwright Firefox 未安装；`css` / SVG 测量改用 `getBoundingClientRect()` 后需在 `E2E_CROSS=1` 环境补冒烟）；3000 端口 trunk dev server 不生成 `/data/knowledge-i18n/{en,es}.json`，en / es 词典相关用例需在 `dist/` 发布版服务上跑。
+
+---
+
+## 11. 附：设计板类名与文件
 
 | 文件 | 内容 |
 | --- | --- |

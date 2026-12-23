@@ -207,9 +207,10 @@
 
 .s9-el-sym {
   display: block;
-  width: 100%;
-  max-width: 52px;
+  width: auto;
+  max-width: 100%;
   height: 28px;
+  margin-inline: auto;
 }
 
 .s9-el-sym-line {
@@ -390,7 +391,6 @@
 }
 
 .s9-el-part-sym .s9-el-sym {
-  max-width: 64px;
   height: 36px;
 }
 

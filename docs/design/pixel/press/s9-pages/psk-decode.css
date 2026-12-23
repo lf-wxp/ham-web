@@ -886,7 +886,9 @@ html[data-anim='off'] .s9-psk-spin {
 }
 
 .s9-psk-session-mark {
+  display: flex;
   flex: none;
+  align-items: center;
   width: 64px;
   color: var(--accent);
 }
@@ -894,7 +896,7 @@ html[data-anim='off'] .s9-psk-spin {
 .s9-psk-session-mark svg {
   display: block;
   width: 100%;
-  height: 20px;
+  height: auto;
 }
 
 .s9-psk-session-file {

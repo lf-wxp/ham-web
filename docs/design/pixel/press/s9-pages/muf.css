@@ -883,7 +883,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   }
 }
 
-@media (max-width: 1100px) {
+@media (width < 1024px) {
 .s9-muf-head {
     flex-direction: column;
     gap: 12px;
@@ -897,7 +897,9 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-muf-tags {
     justify-content: flex-start;
   }
+}
 
+@media (max-width: 1100px) {
 .s9-muf-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

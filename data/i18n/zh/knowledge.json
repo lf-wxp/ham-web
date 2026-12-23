@@ -1681,5 +1681,16 @@
   "knowledge.bc-last-kicker": "末划判读 / LAST DASH",
   "knowledge.bc-how-title": "05 怎么看 / HOW TO LISTEN",
   "knowledge.bc-acc-el": "CLOCK / 估算",
-  "knowledge.bc-acc-title": "精度说明"
+  "knowledge.bc-acc-title": "精度说明",
+  "knowledge.sp-kicker": "PROPAGATION / SPECIAL PATHS",
+  "knowledge.sp-title-en": "SPECIAL PROPAGATION",
+  "knowledge.sp-mode-count": "{} 种方式",
+  "knowledge.sp-layer-count": "{} 层路径",
+  "knowledge.sp-scope": "只做速查：六种非常规路径的名字、原理与判读特点。传播预测、极光与 EME 分别属于 /muf、/aurora、/eme。",
+  "knowledge.sp-sect-title": "路径分层 / SECTION",
+  "knowledge.sp-sect-aria": "六种特殊传播方式按路径分层",
+  "knowledge.sp-sect-note": "自上而下 A → C；层序只表示意，不是高度读数。",
+  "knowledge.sp-paths-title": "01 六条路径 / SIX PATHS",
+  "knowledge.sp-paths-foot": "按路径所在层分三组：A 地外、B 电离层、C 对流层。剖面只表示信号借哪一层往返的形态，不是高度读数，也不表示频率、距离或链路预算。",
+  "knowledge.sp-card-peak": "峰值 · {}"
 }

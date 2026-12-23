@@ -1,0 +1,587 @@
+/* ============================================================
+   特殊传播方式 /special-prop（现代风 · PATH PLATE 三层路径图版）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_special_prop.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-sp-*` 段，
+   以及 `docs/design/modern/s9-special-propagation-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `6 种方式 · 3 层路径 · 18 条` /
+   副标题 / 范围说明 + 340px 三层分层仪）→ 01 六条路径（A 地外 / B 电离层 / C 对流层
+   三组，每组两卡：编码 / 类别 / 峰值 / 420×120 路径剖面 / 名称 / 英文 / 原理 / 特点 /
+   读法键）。页头与 01 同属首屏，本页没有 `Deferred` 块。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+
+   视口断点归一化到 1024 / 720 / 480；中文界面下含中文的小字走 `--md-text-*`
+   （zh 抬到 12px 起），纯拉丁 / 数字微标签（组英文、卡英文 10px）保持设计字号。
+   原理 / 特点侧标签的列宽用 `minmax(32px, max-content)`：中文仍收在 32px，
+   英 / 西语长标签按词宽自动让出，不撑破卡片。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与三层语义色 ---------- */
+  .md-sp-page {
+    --sp-tone: var(--md-border-strong);
+    --sp-ink: var(--md-fg-muted);
+    --sp-wash: transparent;
+  }
+
+  .md-sp-page [data-tone='gold'] {
+    --sp-tone: var(--md-gold);
+    --sp-ink: var(--md-gold-ink);
+  }
+
+  .md-sp-page [data-tone='blue'] {
+    --sp-tone: var(--md-blue);
+    --sp-ink: var(--md-blue);
+  }
+
+  .md-sp-page [data-tone='green'] {
+    --sp-tone: var(--md-green);
+    --sp-ink: var(--md-green);
+  }
+
+  .md-sp-page [data-tone] {
+    --sp-wash: color-mix(in srgb, var(--sp-tone) 8%, transparent);
+  }
+
+  .md-sp-paths {
+    min-width: 0;
+    overflow: hidden;
+    border-top: 2px solid var(--md-border-strong);
+  }
+
+  /* ---------- 页头右栏：三层分层仪 ---------- */
+  .md-sp-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-sp-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-sp-page .md-sp-scope {
+    font-size: 12.5px;
+  }
+
+  /* 计数按设计板全档 12px；覆盖共享规则在 <720 给西文降到更小的一档。 */
+  .md-sp-page .md-sp-count {
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sp-sect {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-sp-sect-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-sp-sect-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-sp-sect-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--md-border);
+    border-left: 3px solid var(--sp-tone);
+    background: linear-gradient(90deg, var(--sp-wash), transparent 78%);
+  }
+
+  .md-sp-sect-row:first-child {
+    border-top: 0;
+  }
+
+  .md-sp-sect-code {
+    color: var(--sp-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-sp-sect-name {
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .md-sp-sect-meta {
+    color: var(--md-fg-muted);
+    /* 内容只有「2 · A1 A2」这类拉丁与数字：按设计板 11px（小尺 10px），不抬中文档。 */
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .md-sp-sect-note {
+    margin: 0;
+    padding: 7px 10px 9px;
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 六条路径 ---------- */
+  .md-sp-groups {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-sp-group {
+    padding: 13px 16px 15px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-sp-group:first-child {
+    border-top: 0;
+  }
+
+  .md-sp-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 10px;
+  }
+
+  .md-sp-group-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid color-mix(in srgb, var(--sp-tone) 30%, transparent);
+    border-radius: var(--md-r-xs);
+    background-color: var(--sp-wash);
+    color: var(--sp-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-sp-group-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-sp-group-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .05em;
+  }
+
+  .md-sp-group-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-sp-group-desc {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  .md-sp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+
+  .md-sp-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  /* 同组共享卡头、剖面和正文三行，长译文只在一侧换行时地面线也能对齐。 */
+  @media (width >= 720px) {
+    @supports (grid-template-rows: subgrid) {
+      .md-sp-card {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+    }
+  }
+
+  @supports not (grid-template-rows: subgrid) {
+    @media (720px <= width < 1024px) {
+      .md-sp-card-peak {
+        flex-basis: 100%;
+        text-align: right;
+      }
+    }
+  }
+
+  .md-sp-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-sp-card-code {
+    color: var(--sp-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-sp-card-class {
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--sp-tone) 28%, transparent);
+    border-radius: var(--md-r-xs);
+    background-color: var(--sp-wash);
+    color: color-mix(in srgb, var(--sp-ink) 76%, var(--md-fg));
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-sp-card-peak {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  /* 剖面：三条虚线是层界，实线是地面；六张卡共用同一套 y 坐标，峰值可比。 */
+  .md-sp-trace {
+    color: var(--sp-ink);
+    border-bottom: 1px solid var(--md-border);
+    background: linear-gradient(180deg, var(--sp-wash), transparent 68%);
+  }
+
+  .md-sp-trace-svg {
+    display: block;
+    width: 100%;
+    height: 112px;
+  }
+
+  .md-sp-guide,
+  .md-sp-line,
+  .md-sp-ground,
+  .md-sp-station,
+  .md-sp-body,
+  .md-sp-aurora,
+  .md-sp-bound,
+  .md-sp-streak {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-sp-guide {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    opacity: .5;
+  }
+
+  .md-sp-ground {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.4;
+    opacity: .9;
+  }
+
+  .md-sp-station {
+    fill: none;
+    stroke: var(--md-fg-muted);
+    stroke-width: 1.4;
+  }
+
+  .md-sp-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-sp-line--dash {
+    stroke-dasharray: 5 5;
+  }
+
+  .md-sp-body {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-sp-dot {
+    fill: currentColor;
+  }
+
+  .md-sp-aurora {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: .55;
+  }
+
+  .md-sp-bound {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+    opacity: .35;
+  }
+
+  .md-sp-streak {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: .8;
+  }
+
+  .md-sp-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 12px 13px;
+  }
+
+  .md-sp-card-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .md-sp-card-title-row h4 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-sp-card-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .05em;
+  }
+
+  .md-sp-principle {
+    display: grid;
+    grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-sp-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    letter-spacing: .02em;
+  }
+
+  .md-sp-feature {
+    display: grid;
+    grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+    gap: 2px 8px;
+    padding: 9px 10px 9px 9px;
+    border-left: 2px solid var(--sp-tone);
+    border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
+    background-color: var(--sp-wash);
+  }
+
+  .md-sp-feature .md-sp-k {
+    grid-row: 1 / span 2;
+  }
+
+  .md-sp-feature p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  /* 卫星转发只给专题指针，不画跳转按钮：用虚线边提示「这条是出处」。 */
+  .md-sp-feature[data-pointer='1'] {
+    border-left-style: dashed;
+    background-color: transparent;
+  }
+
+  .md-sp-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+  }
+
+  .md-sp-key {
+    max-width: 100%;
+    padding: 1px 6px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 平板 ---------- */
+  @media (width < 1024px) {
+    .md-sp-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-sp-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 720px) {
+    .md-sp-page .md-sp-scope {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-sp-title-en {
+      font-size: 10px;
+    }
+
+    /* 窄屏把三层分层仪压成一条三段小尺：三层结构在下方组头里还会重复，
+       保留总览但不让页头独占首屏。 */
+    .md-sp-sect-head,
+    .md-sp-sect-note {
+      display: none;
+    }
+
+    .md-sp-sect-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-sp-sect-row {
+      grid-template-columns: 18px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0 5px;
+      padding: 6px 8px;
+      border-top: 0;
+      border-left: 2px solid var(--sp-tone);
+    }
+
+    .md-sp-sect-code {
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .md-sp-sect-name {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .md-sp-sect-meta {
+      grid-column: 2;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .md-sp-group {
+      padding: 12px 13px 14px;
+    }
+
+    .md-sp-grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 12px;
+    }
+
+    .md-sp-trace-svg {
+      height: 96px;
+    }
+
+    .md-sp-card-title-row h4 {
+      font-size: 18px;
+    }
+
+    .md-sp-paths-foot {
+      padding-top: 9px;
+      padding-bottom: 11px;
+    }
+  }
+
+  /* ---------- 480 以下 ---------- */
+  @media (width < 480px) {
+    .md-sp-card-top {
+      gap: 6px;
+      padding: 8px 10px;
+    }
+
+    .md-sp-card-body {
+      padding: 11px 10px 12px;
+    }
+
+    .md-sp-feature {
+      padding: 8px;
+    }
+
+    .md-sp-group-desc {
+      margin-top: 2px;
+    }
+
+    .md-sp-trace-svg {
+      height: 84px;
+    }
+
+    .md-sp-card-title-row h4 {
+      font-size: 17px;
+    }
+
+    .md-sp-card-peak {
+      flex-basis: 100%;
+      margin-left: 0;
+      text-align: right;
+    }
+  }
+}

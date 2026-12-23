@@ -231,7 +231,7 @@ S9.motion = {
 
 ### 3.8 页头右栏与响应式示意 SVG
 
-完整规则（产品与设计板共用同一口径：`<1024` 页头右栏铺满整宽、固定 `viewBox` 示意图按容器宽度重绘且高度不超过原紧凑上限、不许等比拉高或 `preserveAspectRatio="none"` 拉伸）写在 [`docs/ui/modern.md`](../../ui/modern.md) §3「页头右栏与窄屏示意」。本节只记设计板的实现落点：
+完整规则（产品与设计板共用同一口径：`<1024` 页头右栏铺满整宽、固定 `viewBox` 示意图与卡片内示意小图按容器尺寸重绘且页头高度不超过原紧凑上限、不许等比拉高或 `preserveAspectRatio="none"` 拉伸）写在 [`docs/ui/modern.md`](../../ui/modern.md) §3「页头右栏与窄屏示意」。本节只记设计板的实现落点：
 
 **【必须】** 窄屏（`@media` 窄屏档与 `#board[data-view='mobile']`）页头右栏的监看 / 图例卡铺满侧栏：外层纵排 + stretch，卡片 `flex: 1 1 100%` / `width: 100%`；不保留桌面 `flex: 0 1 320px`、`max-width` 或固定 `width`。普通卡片类直接重排，高度不随宽度增加。
 
@@ -245,10 +245,105 @@ S9.motion = {
 | `.s9-wf-strip-svg` | 300 × 116 | 192 | WEFAX 解码 |
 | `.s9-apt-scan-svg` | 300 × 142 | 235 | APT 解码器 |
 | `.s9-sat-sky` | 280 × 154 | 174 | 卫星过境 |
+| `.s9-anz-plate-body .s9-anz-chart-svg` | 220 × 200 | 200 | 天线分析仪 |
+| `.s9-aa-aperture-art > svg` | 380 × 250 | 262 | 天线阵列 / 相控阵 |
+| `.s9-af-svg` | 320 × 250 | 268 | 天线农场 |
+| `.s9-ai-svg`（`viewBox` 起点 y = 24） | 320 × 172 | 174 | 天线架设 |
+| `.s9-at-scope-svg` | 360 × 240 | 228 | 天线调试 |
+| `.s9-cmpl-deck-svg` | 360 × 214 | 187 | 频率功率合规 |
+| `.s9-gnd-map-svg` | 380 × 268 | 256 | 接地与防雷 |
+| `.s9-mlab-bench-svg` | 360 × 188 | 187 | 测量实验室 |
+| `.s9-mw-link-svg` | 320 × 150 | 159 | 微波通信 |
+| `.s9-mob-car` | 380 × 210 | 201 | 车载 / 移动电台 |
+| `.s9-muf-gate-svg` | 340 × 150 | 144 | 传播预测 |
+| `.s9-oli-comb:not(.s9-oli-comb--mini)` | 280 × 74 | 83 | Olivia 解码器 |
+| `.s9-por-scene` | 380 × 240 | 229 | SOTA 山顶 / POTA 公园 |
+| `.s9-pskr-path-svg` | 320 × 150 | 144 | PSK Reporter |
+| `.s9-safe-map-svg` | 380 × 236 | 225 | 射频安全 |
+| `.s9-so-pass-svg` | 320 × 164 | 176 | 卫星通联操作 |
+| `.s9-vna-bench-svg` | 320 × 156 | 165 | VNA 矢量网络分析仪 |
+| `.s9-vnar-deck-svg` | 360 × 210 | 198 | VNA 读数 |
+| `.s9-sm-topo-lane svg` | 320 × 64 | 60 | 史密斯圆图与匹配 |
+| `.s9-wlab-station:nth-child(1) .s9-wlab-mini:nth-of-type(1)` | 164 × 38 | 41 | 波形实验室（波形） |
+| `.s9-wlab-station:nth-child(1) .s9-wlab-mini:nth-of-type(2)` | 164 × 34 | 36 | 波形实验室（频谱） |
+| `.s9-wlab-station:nth-child(2) .s9-wlab-mini` | 164 × 58 | 61 | 波形实验室（星座） |
+| `.s9-wlab-station:nth-child(3) .s9-wlab-mini` | 164 × 58 | 62 | 波形实验室（滤波） |
+| `.s9-wlab-station:nth-child(4) .s9-wlab-mini` | 164 × 58 | 61 | 波形实验室（容量） |
+| `.s9-dsp-trace`（固定高度 22px） | 132 × 36 | 22 | 数字信号处理基础 |
+| `.s9-mdt-param-wave .s9-mdt-wave`（固定高度 18px） | 132 × 40 | 18 | 调制理论 |
+| `.s9-dcm-consts .s9-dcm-const`（固定高度 38px） | 72 × 48 | 38 | 数字通信原理 |
+| `.s9-rt-monitor-trace svg`（固定高度 26px） | 120 × 28 | 26 | RTTY / PSK31 |
+| `.s9-sdr-iq-svg`（固定高度 26px） | 132 × 32 | 26 | SDR 软件定义无线电 |
 
-**【必须】** 新增页头示意 SVG 时：先查 §4.2 是否已有同类图形；有固定 `viewBox` 且带比例关系的，登记 `specs` + `draw(vw)`，同步本表与 §9 验收；完成后把同一套几何与高度上限移植到产品侧 `crates/core/src/page_head_svg.rs`（纯函数 + core 单测，DOM 宽度走 `kit_modern::use_box_width`），并在页面 e2e 断言卡片宽度、`viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH`。只做 `width: 100%; height: auto` 或 `preserveAspectRatio="none"` 的图形不合规。
+> 前 6 个是 `height: auto` 的整幅示意图（窄屏显示高度会被 `maxH` 封顶）；后 5 个是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开，不再把图形缩在拉长的盒子中间。产品侧对应几何在 `crates/core/src/page_head_svg.rs`（`*_monitor_geometry`），DOM 侧用 `kit_modern::use_svg_width` 观察 SVG 本身；已在产品落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
 
-**【必须】** 验收设计板时在 `?w=360 / 390 / 480 / 640 / 768 / 1024`（S9 与 Pixel Press 两版）实测：右栏卡片宽度 == 侧栏 / 页头操作区宽，`viewBox` 宽度桌面为原值、窄屏随宽度增大，`getBoundingClientRect().height` 不超过 `maxH`，页面无横向溢出；改过样式后跑 `node docs/design/pixel/press/tools/press.mjs build` 与 `check`（Page Press 生成物不得手改），必要时用 `parity.mjs` 复核逐页样式。
+**页内示意小图（`fit: 'box'`）**：卡片内 / 容器内的示意 SVG 不再用 `preserveAspectRatio="none"` 横向拉伸（圆压成椭圆、月球 / 卫星 / 条形变形）。它们的高度由 CSS 写死或随容器铺满，统一登记为 `{ sel, vw, vh, fit: 'box', draw }`：`redraw` 移除元素的 `preserveAspectRatio` 属性，`viewBox` 高度保持设计高度、宽度按元素盒子的宽高比换算（`vh × 宽 / 高`），`draw(vw, original, el)` 从缓存的原始标记重排路径与正形图元（`vh` 可按元素取，如 `.s9-scope` 读父级 `data-scope-h`）。S9 与内嵌 S9 快照的 Pixel Press 页面共用同一份 `specs`，不必改页面 SVG 标记。
+
+| 选择器 | 原 `viewBox` | 高度来源 | 所属页面 |
+| --- | --- | --- | --- |
+| `.s9-sp-trace-svg` | `0 0 420 120` | CSS 112 / 104 / 96 / 84px（断点） | 特殊传播方式 |
+| `.s9-stat-spark` | `0 0 120 18` | CSS 18px | 统计卡（进度 / 收藏 / 浏览 / 日志 / 组件板） |
+| `.s9-swf-spec-svg` | `0 0 640 170` | 铺满 `.s9-swf-plot` | SDR 瀑布图 |
+| `.s9-swf-mini-svg` | `0 0 120 40` | 铺满状态卡屏 | SDR 瀑布图 |
+| `.s9-dsp-filter-glyph` | `0 0 120 44` | CSS 54px | 数字信号处理基础 |
+| `.s9-dsp-stage-trace` | `0 0 132 44` | CSS 40px | 数字信号处理基础 |
+| `.s9-mdt-fm-glyph` | `0 0 132 46` | CSS 112 / 76px（断点） | 调制理论 |
+| `.s9-pkt-scope-wave` | `0 0 300 18` | CSS 18px | Packet Radio |
+| `.s9-pkt-direct-wave` | `0 0 300 34` | CSS 32px | Packet Radio |
+| `.s9-swl-scope-wave` | `0 0 240 48` | CSS 46px | 短波收听 |
+| `.s9-scope[data-scope] > svg` | `0 0 480 h` | 父级 `data-scope-h` | 示波波形卡（复习 / 组件板）；Pixel Press 同源重采样 |
+
+**页内重绘小图扩容（27 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。统一追加 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
+
+| 选择器 | 原 `viewBox` | 所属页面板 |
+| --- | --- | --- |
+| `.s9-mdt-wave` | `0 0 132 40` | `pg_modulation`（`.s9-mdt-glyph` 方式行；`.s9-mdt-param-wave` 页头监看仍走 18px 的 `maxH` 规格） |
+| `.s9-dcm-wave`、`.s9-dcm-const` | `0 0 72 48` | `pg_digital_comms`（`.s9-dcm-consts` 页头监看仍走 38px 的 `maxH` 规格） |
+| `.s9-dcm-fig` | `0 0 120 56` | `pg_digital_comms` |
+| `.s9-dsp-window-shape` | `0 0 100 30` | `pg_dsp` |
+| `.s9-nv-rx-wave > svg` | `0 0 180 30` | `pg_navtex_decode` |
+| `.s9-lrpt-iq > svg` | `0 0 150 30` | `pg_lrpt_decode` |
+| `.s9-dom-rx-wave > svg` | `0 0 200 34` | `pg_dominoex_decode` |
+| `.s9-hl-signal-wave > svg` | `0 0 200 30` | `pg_hell_decode` |
+| `.s9-wf-chart-svg` | `0 0 360 240` | `pg_wefax_decode` |
+| `.s9-prop-glyph` | `0 0 220 96` | `pg_propagation` |
+| `.s9-ms-trace-svg` | `0 0 340 138` | `pg_meteor_scatter` |
+| `.s9-au-oval-svg` | `0 0 240 150` | `pg_aurora` |
+| `.s9-pkt-glyph` | `0 0 260 60` | `pg_packet` |
+| `.s9-anz-fig`、`.s9-anz-chart-svg` | `0 0 120 72` / `0 0 360 320` | `pg_antenna_analyzer`（`.s9-anz-plate-body` 小盘仍走既有规格） |
+| `.s9-nvis-disc-svg` | `0 0 300 176` | `pg_nvis` |
+| `.s9-rcv-fig` | `0 0 220 88` | `pg_receiver` |
+| `.s9-dxp-route-line > svg`、`.s9-dxp-strip-line > svg` | `0 0 220 28` / `0 0 140 22` | `pg_dxpedition` |
+| `.s9-bgn-start-wave` | `0 0 340 30` | `pg_beginner` |
+| `.s9-hist-span-wave` | `0 0 340 30` | `pg_history` |
+| `.s9-sl-sun-svg` | `0 0 240 150` | `pg_solar` |
+| `.s9-eme-link-svg`、`.s9-eme-profile-svg` | `0 0 340 152` / `0 0 1000 132` | `eme` |
+| `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
+| `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
+
+**固定比例小图（13 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
+
+| 选择器 | 原 `viewBox` | 锁盒方式 | 所属页面板 |
+| --- | --- | --- | --- |
+| `.s9-sdr-glyph` | `0 0 88 44` | `max-width: 84px; height: auto; margin-inline: auto` | `pg_sdr` |
+| `.s9-apr-use-glyph` | `0 0 96 56` | `max-width: 99.4px`（手机预览 89.1px） | `pg_aprs` |
+| `.s9-pkt-app-glyph` | `0 0 96 56` | `max-width: 85.7px; height: auto; margin-inline: auto` | `pg_packet` |
+| `.s9-lor-glyph-svg` | `0 0 80 48` | `.s9-lor-glyph` 加 flex 居中 + `height: auto` | `pg_lora` |
+| `.s9-an-svg > svg` | `0 0 100 60` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_antennas` |
+| `.s9-el-sym` | `0 0 64 40` | `max-width: 44.8px`（部件 57.6px）；`height: auto; margin-inline: auto` | `pg_electronics` |
+| `.s9-ardf-glyph-svg` | `0 0 92 56` | `width: auto; height: 56px`（窄屏 48px） | `pg_ardf` |
+| `.s9-mlab-standard-glyph svg` | `0 0 52 52` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_measurement_lab` |
+| `.s9-bgn-rig-svg` | `0 0 120 72` | `width: auto; height: 64px`；手机预览 `width: 64px` / 360 档 `56px` + `height: auto` | `pg_beginner` |
+| `.s9-nv-session-mark svg`、`.s9-dom-session-mark svg` | `0 0 180 30` / `0 0 200 34` | 外层 flex 居中 + `height: auto` | `pg_navtex_decode` / `pg_dominoex_decode` |
+| `.s9-rtd-session-mark svg`、`.s9-psk-session-mark svg` | `0 0 84 22` / `0 0 64 20` | 外层 flex 居中 + `height: auto` | `pg_rtty_decode` / `pg_psk_decode` |
+
+> 例外：`.s9-kiss-map-svg`（`720×360` 地图在手机预览 16/9 容器内）保持 `xMidYMid meet` 等比居中与留白，不改投影；UI 图标（`.s9-ico`、24×24 图标）与 KaTeX 公式不在此列。本次扩容后 S9 197 页在 1440 / 768 / 390 三档的 SVG 宽高比不符与拉伸扫描只剩上述地图一处（已记录为例外）。
+
+**【必须】** 新增页头示意 / 页内小图 SVG 时：先查 §4.2 是否已有同类图形；有固定 `viewBox` 且带比例关系的，页头登记 `specs` + `draw(vw)`（同步本表与 §9 验收），页内小图登记 `fit: 'box'` + `draw(vw, original, el)` 并删掉页面里的 `preserveAspectRatio="none"`；图标 / 符号 / 插图类不要强行横向重绘，改为按 `viewBox` 比例锁盒居中并登记到固定比例表；完成后把同一套几何移植到产品侧 `crates/core/src/page_head_svg.rs`（纯函数 + core 单测，页头 DOM 走 `kit_modern::use_box_width` / `use_svg_width`，页内重绘小图走 `use_svg_size` + `box_view_width` / `fit_svg_geometry` / `ResponsiveGlyph`，固定比例类在 `kit/*.css` 同步锁盒），并在页面 e2e 断言卡片宽度、`viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH` 或 viewBox 比例跟随盒子、`getScreenCTM()` 横纵缩放一致。只做 `width: 100%; height: auto` 或 `preserveAspectRatio="none"` 的图形不合规。
+
+**【必须】** 验收设计板时在 `?w=360 / 390 / 480 / 640 / 768 / 1023 / 1024`（S9 与 Pixel Press 两版）实测：窄屏侧栏与页头等宽，卡片铺满侧栏；`viewBox` 宽度桌面为原值、窄屏随宽度增大，`getBoundingClientRect().height` 不超过 `maxH`，页面无横向溢出。改过样式后跑 `node docs/design/pixel/press/tools/press.mjs build` 与 `check`（Pixel Press 生成物不得手改），必要时用 `parity.mjs` 复核逐页样式。
+
+本表从天线分析仪到波形实验室的 20 页，以及页内小图 `fit: 'box'` / 固定比例小图的 36 个页面的不拉伸、viewBox 比例与锁盒检查，可在仓库根运行 `node docs/design/pixel/press/tools/responsive-svg.mjs` 批量验收（使用 `e2e` 的 Playwright 与 Chromium；地图与图标例外不在其中）。`design_board_a11y.spec.ts` 另在同一页面连续调整宽度，检查卡片、图形和测量实验室箭尖是否随容器重排。
 
 ---
 
@@ -784,7 +879,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
   `:root` / 浅色主题块的每个文字色组合都有 `/* a11y: … */` 注释；交互控件里不再出现 `◎ ▦ ≋ ▣ ⚙ ✕ ▶ ● ★` 这类字符图标。
 - [ ] `【必须】` 可读性：中文文本无 <12px（看 `#board[data-small-cjk]` 与实测）；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；
   静置态 axe（WCAG 2.1 AA）`violations` 为 0（渐变背景产生的 `incomplete` 不算）。
-- [ ] `【必须】` 页头右栏与示意 SVG（§3.8）：360–1024 各档右栏卡片铺满整宽；`specs` 里每个示意 SVG 的 `viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH`、无横向拉伸 / 无溢出；新增 SVG 已登记 `specs` 并同步本表与 §9。
+- [ ] `【必须】` 页头右栏与示意 SVG（§3.8）：`<1024px` 右栏卡片铺满页头整宽，`1024px` 恢复桌面布局；`specs` 里每个页头示意 SVG 的 `viewBox` 宽度随宽度变化、渲染高度 ≤ `maxH`、无横向拉伸 / 无溢出；页内小图（`fit: 'box'`）的 `preserveAspectRatio` 属性为 `null`、`viewBox` 宽高比跟随盒子、`getScreenCTM()` 横纵缩放一致、月牙 / 卫星 / 条形等正形图元尺寸不随宽度变化；固定比例小图的 `viewBox` 宽高比与元素盒宽高比一致（地图按 `meet` 例外）；全量扫描无 >8% 比例不符与拉伸；新增 SVG 已登记 `specs` / 固定比例表并同步本表与 §9。
 - [ ] `【推荐】` 亮 / 暗关键区域截图目检；改动动效时按发布构建口径测量帧率与首帧。
 
 **一键自检脚本**（在仓库根目录执行，可整段复制）：

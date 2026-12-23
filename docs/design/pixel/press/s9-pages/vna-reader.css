@@ -1430,16 +1430,17 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-vnar-head {
     flex-direction: column;
   }
 
 .s9-vnar-head-side {
     width: 100%;
-    max-width: 480px;
   }
+}
 
+@media (max-width: 1024px) {
 .s9-vnar-pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1595,7 +1596,6 @@
 
 #board[data-view='mobile'] .s9-vnar-head-side {
   width: 100%;
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-vnar-readout {

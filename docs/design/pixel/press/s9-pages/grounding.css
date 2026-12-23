@@ -1058,16 +1058,17 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-gnd-head {
     flex-direction: column;
   }
 
 .s9-gnd-head-side {
     width: 100%;
-    max-width: 460px;
   }
+}
 
+@media (max-width: 1024px) {
 .s9-gnd-layer {
     grid-template-columns: 88px minmax(0, 1fr);
   }
@@ -1218,7 +1219,6 @@
 
 #board[data-view='mobile'] .s9-gnd-head-side {
   width: 100%;
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-gnd-readout {

@@ -328,7 +328,9 @@
   .md-sdr-glyph {
     display: block;
     width: 100%;
-    height: 42px;
+    max-width: 84px;
+    height: auto;
+    margin-inline: auto;
   }
 
   .md-sdr-glyph-line {

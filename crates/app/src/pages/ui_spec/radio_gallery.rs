@@ -323,7 +323,7 @@ pub fn RadioGallery() -> impl IntoView {
           </div>
           <div class="pxl-display w-64" aria-hidden="true">
             <div class="pxl-testcard h-18"></div>
-            <svg class="pxl-flatline-svg" viewBox="0 0 240 20" preserveAspectRatio="none">
+            <svg class="pxl-flatline-svg" viewBox="0 0 240 20">
               <rect x="0" y="9" width="96" height="2" />
               <rect x="96" y="5" width="2" height="6" />
               <rect x="100" y="5" width="2" height="12" />

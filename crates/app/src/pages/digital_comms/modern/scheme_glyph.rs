@@ -9,6 +9,7 @@ use leptos::prelude::*;
 
 use super::constellation_glyph::ConstellationGlyph;
 use super::wave_glyph::{WaveGlyph, WaveKind};
+use crate::kit_modern::ResponsiveGlyph;
 
 #[component]
 pub(super) fn SchemeGlyph(scheme: Scheme) -> impl IntoView {
@@ -16,10 +17,12 @@ pub(super) fn SchemeGlyph(scheme: Scheme) -> impl IntoView {
     Scheme::Ask => (
       "ASK",
       view! {
-        <svg class="md-dcm-wave" viewBox="0 0 72 48" fill="none" aria-hidden="true">
-          <path class="md-dcm-axis" d="M8 40h56"></path>
-          <path class="md-dcm-wave-line" d="M10 32h12V16h12v16h12V16h12v16h4"></path>
-        </svg>
+        <ResponsiveGlyph
+          class="md-dcm-wave"
+          base_width=72.0
+          base_height=48.0
+          markup=r#"<path class="md-dcm-axis" d="M8 40h56"></path><path class="md-dcm-wave-line" d="M10 32h12V16h12v16h12V16h12v16h4"></path>"#.to_owned()
+        />
       }
       .into_any(),
     ),

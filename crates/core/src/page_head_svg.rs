@@ -4,6 +4,8 @@
 //! 保持图形自身高度上限不变，把 viewBox 宽度按当前显示宽度重算，再按新坐标系排布
 //! 网格、曲线、节点与标签。这里只做纯计算，DOM 观察与渲染在 `crates/app`。
 
+use std::fmt::Write;
+
 /// 过境窗原始 viewBox 宽高与窄屏高度上限（与 `60-weather-sat.css` / 设计板一致）。
 pub const PASS_VIEW_WIDTH: f64 = 280.0;
 pub const PASS_VIEW_HEIGHT: f64 = 156.0;
@@ -176,6 +178,1253 @@ pub fn sstv_screen_geometry(display_width: f64) -> SstvScreenGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 页头监看小图（固定高度、按容器宽度横向重绘）
+//
+// 采样监看 / 载波监看 / 星座监看 / 双通道监看 / I-Q 曲线是页头右栏里的
+// 固定高度小图（CSS `width: 100%` + 写死高度）。窄屏页头右栏铺满整宽后，
+// 如果只让 SVG 元素拉满而 `viewBox` 不动，图形会缩在中间、两边留白；按
+// §3「页头右栏与窄屏示意」重绘：高度锁在原紧凑上限，`viewBox` 宽度按显示
+// 宽度重算，几何只按 x 缩放（y、字号、描边与圆半径保持原单位）。
+// ---------------------------------------------------------------------------
+
+use crate::digital_comms::glyph::Constellation;
+use crate::dsp_basics::FilterGlyph;
+use crate::dsp_basics::glyph::{MONITOR_QUANTIZED_STEP, MONITOR_STEMS, MONITOR_WAVE};
+use crate::special_prop::SpTraceKind;
+
+enum PathToken {
+  Cmd(char),
+  Num(f64),
+}
+
+fn path_tokens(d: &str) -> Vec<PathToken> {
+  let chars: Vec<char> = d.chars().collect();
+  let mut tokens = Vec::new();
+  let mut i = 0;
+  while i < chars.len() {
+    let ch = chars[i];
+    if ch.is_ascii_alphabetic() {
+      tokens.push(PathToken::Cmd(ch));
+      i += 1;
+      continue;
+    }
+    if ch.is_ascii_whitespace() || ch == ',' {
+      i += 1;
+      continue;
+    }
+    let start = i;
+    if ch == '+' || ch == '-' {
+      i += 1;
+    }
+    while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+      i += 1;
+    }
+    if i < chars.len() && (chars[i] == 'e' || chars[i] == 'E') {
+      i += 1;
+      if i < chars.len() && (chars[i] == '+' || chars[i] == '-') {
+        i += 1;
+      }
+      while i < chars.len() && chars[i].is_ascii_digit() {
+        i += 1;
+      }
+    }
+    let text: String = chars[start..i].iter().collect();
+    match text.parse::<f64>() {
+      Ok(value) if value.is_finite() => tokens.push(PathToken::Num(value)),
+      _ => debug_assert!(false, "路径数字无法解析：{text:?}"),
+    }
+  }
+  tokens
+}
+
+/// 把路径 `d` 的横坐标做仿射变换 `x' = a + b * x`；`scale_arc_rx` 为 false 时弧半径保持原值
+/// （避免圆形 / 圆角路径被压成椭圆），只移动端点。
+fn affine_path_x_with(d: &str, a: f64, b: f64, scale_arc_rx: bool) -> String {
+  let tokens = path_tokens(d);
+  let mut out = String::new();
+  let mut i = 0;
+  while i < tokens.len() {
+    let PathToken::Cmd(cmd) = tokens[i] else {
+      i += 1;
+      continue;
+    };
+    i += 1;
+    let upper = cmd.to_ascii_uppercase();
+    let rel = cmd.is_ascii_lowercase();
+    let arity = match upper {
+      'M' | 'L' | 'T' => 2,
+      'H' | 'V' => 1,
+      'C' => 6,
+      'S' | 'Q' => 4,
+      'A' => 7,
+      _ => 0,
+    };
+    let mut args = Vec::new();
+    while let Some(PathToken::Num(value)) = tokens.get(i) {
+      args.push(*value);
+      i += 1;
+    }
+    out.push(cmd);
+    if arity == 0 || args.is_empty() {
+      continue;
+    }
+    let map_x = |value: f64| if rel { b * value } else { a + b * value };
+    for (chunk_index, chunk) in args.chunks(arity).enumerate() {
+      if chunk_index > 0 {
+        out.push(' ');
+      }
+      for (j, value) in chunk.iter().enumerate() {
+        if j > 0 {
+          out.push(' ');
+        }
+        let mapped = match upper {
+          'H' => map_x(*value),
+          'V' => *value,
+          'A' => match j {
+            0 if scale_arc_rx => b * value,
+            5 => map_x(*value),
+            _ => *value,
+          },
+          _ => {
+            if j % 2 == 0 {
+              map_x(*value)
+            } else {
+              *value
+            }
+          }
+        };
+        out.push_str(&num(mapped));
+      }
+    }
+  }
+  out
+}
+
+/// 把路径 `d` 的横坐标做仿射变换 `x' = a + b * x`：绝对 x / `H` 与弧终点按 `a + b * x`，
+/// 相对 dx / `h` 与弧 `rx` 乘 `b`，y / `v` / 弧 `ry` 不变。
+fn affine_path_x(d: &str, a: f64, b: f64) -> String {
+  affine_path_x_with(d, a, b, true)
+}
+
+/// 把路径 `d` 的横坐标统一乘 `k`：绝对 x、相对 dx、`h` 与弧 `rx` 改写，y / `v` / 弧 `ry` 不变。
+fn scale_path_x(d: &str, k: f64) -> String {
+  affine_path_x(d, 0.0, k)
+}
+
+/// 把 `x,y x,y …` 折线点串的 x 乘 `k`，y 原样保留（点串由采样公式生成，格式固定）。
+fn scale_points_x(points: &str, k: f64) -> String {
+  points
+    .split_whitespace()
+    .map(|pair| {
+      let mut parts = pair.split(',');
+      let x_text = parts.next().unwrap_or_default();
+      let x = x_text.parse::<f64>().unwrap_or_else(|_| {
+        debug_assert!(false, "点串横坐标无法解析：{x_text:?}");
+        0.0
+      });
+      let y = parts.next().unwrap_or("0");
+      format!("{},{}", num(x * k), y)
+    })
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+/// 采样监看（`/dsp`）原始 `viewBox` 与固定高度上限（`52-dsp.css` / 设计板一致）。
+pub const DSP_MONITOR_VIEW_WIDTH: f64 = 132.0;
+pub const DSP_MONITOR_VIEW_HEIGHT: f64 = 36.0;
+pub const DSP_MONITOR_MAX_HEIGHT: f64 = 22.0;
+
+/// 采样监看三条迹线的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct DspMonitorGeometry {
+  pub view_box: String,
+  /// 连续正弦 / 采样底稿的折线点串。
+  pub wave: String,
+  /// 量化阶梯路径。
+  pub step: String,
+  /// 采样竖线的 `(x, y)` 坐标字符串。
+  pub stems: Vec<(String, String)>,
+}
+
+/// 采样监看重绘几何：高度锁定 22px，`viewBox` 宽度随容器宽度展开，x 坐标同比缩放。
+pub fn dsp_monitor_geometry(display_width: f64) -> DspMonitorGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    DSP_MONITOR_VIEW_WIDTH,
+    DSP_MONITOR_VIEW_HEIGHT,
+    DSP_MONITOR_MAX_HEIGHT,
+  );
+  let k = vw / DSP_MONITOR_VIEW_WIDTH;
+  DspMonitorGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(DSP_MONITOR_VIEW_HEIGHT)),
+    wave: scale_points_x(&MONITOR_WAVE, k),
+    step: scale_path_x(&MONITOR_QUANTIZED_STEP, k),
+    stems: MONITOR_STEMS
+      .iter()
+      .map(|stem| (num(f64::from(stem.x) * k), stem.y.clone()))
+      .collect(),
+  }
+}
+
+/// 星座监看（`/digital-comms`）原始 `viewBox` 与固定高度上限（`50-digital-comms.css` / 设计板一致）。
+pub const DCM_MONITOR_VIEW_WIDTH: f64 = 72.0;
+pub const DCM_MONITOR_VIEW_HEIGHT: f64 = 48.0;
+pub const DCM_MONITOR_MAX_HEIGHT: f64 = 38.0;
+
+/// 星座监看的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct DcmMonitorGeometry {
+  pub view_box: String,
+  /// 星座坐标轴。
+  pub axis: String,
+  /// 星座点的 `(cx, cy)` 坐标字符串；半径保持原值由调用方给。
+  pub dots: Vec<(String, String)>,
+}
+
+/// 星座监看重绘几何：高度锁定 38px，坐标轴与点位的 x 随容器宽度展开。
+pub fn dcm_monitor_geometry(kind: Constellation, display_width: f64) -> DcmMonitorGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    DCM_MONITOR_VIEW_WIDTH,
+    DCM_MONITOR_VIEW_HEIGHT,
+    DCM_MONITOR_MAX_HEIGHT,
+  );
+  let k = vw / DCM_MONITOR_VIEW_WIDTH;
+  let (dots, _radius) = kind.spec();
+  DcmMonitorGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(DCM_MONITOR_VIEW_HEIGHT)),
+    axis: scale_path_x("M8 40h56M36 6v34", k),
+    dots: dots
+      .iter()
+      .map(|&(x, y)| {
+        let x = x.parse::<f64>().unwrap_or_else(|_| {
+          debug_assert!(false, "星座点位横坐标无法解析：{x:?}");
+          0.0
+        });
+        (num(x * k), (*y).to_owned())
+      })
+      .collect(),
+  }
+}
+
+/// 双通道监看（`/rtty`）原始 `viewBox` 与固定高度上限（`54-rtty.css` / 设计板一致）。
+pub const RTTY_MONITOR_VIEW_WIDTH: f64 = 120.0;
+pub const RTTY_MONITOR_VIEW_HEIGHT: f64 = 28.0;
+pub const RTTY_MONITOR_MAX_HEIGHT: f64 = 26.0;
+
+/// 双通道监看的迹线形态。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RttyMonitorKind {
+  /// RTTY：两个音高之间切换的方波。
+  Fsk,
+  /// PSK31：相位在中点翻转的正弦。
+  Bpsk,
+}
+
+/// 双通道监看的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct RttyMonitorGeometry {
+  pub view_box: String,
+  /// 基准线（FSK 上下两条，BPSK 中轴一条）。
+  pub guide: String,
+  /// 主迹线。
+  pub wave: String,
+  /// BPSK 的相移中线；FSK 为空字符串，不渲染。
+  pub marker: String,
+}
+
+const RTTY_FSK_WAVE: &str = "M0 20h12V8h12v12h12V8h12v12h12V8h12v12h12V8h12v12h12V8h12";
+const RTTY_BPSK_WAVE: &str =
+  "M0 14c5-9 10-9 15 0s10 9 15 0 10-9 15 0 10 9 15 0c5 9 10 9 15 0s10-9 15 0 10 9 15 0 10-9 15 0";
+
+/// 双通道监看重绘几何：高度锁定 26px，波形横向拉开，相移中线跟着移到中点。
+pub fn rtty_monitor_geometry(display_width: f64, kind: RttyMonitorKind) -> RttyMonitorGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    RTTY_MONITOR_VIEW_WIDTH,
+    RTTY_MONITOR_VIEW_HEIGHT,
+    RTTY_MONITOR_MAX_HEIGHT,
+  );
+  let k = vw / RTTY_MONITOR_VIEW_WIDTH;
+  let view_box = format!("0 0 {} {}", num(vw), num(RTTY_MONITOR_VIEW_HEIGHT));
+  match kind {
+    RttyMonitorKind::Fsk => RttyMonitorGeometry {
+      view_box,
+      guide: scale_path_x("M0 8h120M0 20h120", k),
+      wave: scale_path_x(RTTY_FSK_WAVE, k),
+      marker: String::new(),
+    },
+    RttyMonitorKind::Bpsk => RttyMonitorGeometry {
+      view_box,
+      guide: scale_path_x("M0 14h120", k),
+      wave: scale_path_x(RTTY_BPSK_WAVE, k),
+      marker: format!("M{} 2v24", num(vw / 2.0)),
+    },
+  }
+}
+
+/// SDR 页头 I/Q 曲线（`/sdr`）原始 `viewBox` 与固定高度上限（`56-sdr.css` / 设计板一致）。
+pub const SDR_IQ_VIEW_WIDTH: f64 = 132.0;
+pub const SDR_IQ_VIEW_HEIGHT: f64 = 32.0;
+pub const SDR_IQ_MAX_HEIGHT: f64 = 26.0;
+
+/// SDR 页头 I/Q 曲线的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct SdrIqGeometry {
+  pub view_box: String,
+  pub axis: String,
+  pub i: String,
+  pub q: String,
+}
+
+/// SDR 页头 I/Q 曲线重绘几何：高度锁定 26px，两条曲线与横轴随容器宽度展开。
+pub fn sdr_iq_geometry(display_width: f64) -> SdrIqGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    SDR_IQ_VIEW_WIDTH,
+    SDR_IQ_VIEW_HEIGHT,
+    SDR_IQ_MAX_HEIGHT,
+  );
+  let k = vw / SDR_IQ_VIEW_WIDTH;
+  SdrIqGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(SDR_IQ_VIEW_HEIGHT)),
+    axis: scale_path_x("M2 16h128", k),
+    i: scale_path_x(
+      "M2 16c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0 17-10 26 0",
+      k,
+    ),
+    q: scale_path_x(
+      "M2 23.5c4.25 0 8.5-2.5 13-7.5c9-10 17-10 26 0s17 10 26 0 17-10 26 0 17 10 26 0c4.5-5 8.75-7.5 13-7.5",
+      k,
+    ),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 页内示意小图（随卡片 / 容器宽度横向重绘，不拉伸）
+//
+// 卡片内的滤波器响应、接收链迹线、FM 效应、AFSK / G3RUH 波形、统计卡火花线与
+// 特殊传播路径剖面：CSS 以写死高度（或铺满容器）呈现，之前靠
+// `preserveAspectRatio="none"` 横向拉伸，圆环 / 月球 / 条形等图元会被压扁。
+// 统一做法：viewBox 高度保持设计高度，宽度按元素盒子的宽高比换算
+// （`box_view_width`），让默认 `xMidYMid meet` 的两轴缩放一致；路径按 x 重排，
+// 图标 / 圆点 / 条形保持原尺寸，只随锚点平移或按可读间距分布。
+// ---------------------------------------------------------------------------
+
+/// 盒宽高比对应的 viewBox 宽度：`view_height * display_width / display_height`，
+/// 尺寸无效（未布局 / 隐藏）时回退原宽，保持服务端首帧几何。
+fn box_view_width(
+  display_width: f64,
+  display_height: f64,
+  base_width: f64,
+  view_height: f64,
+) -> f64 {
+  if !display_width.is_finite()
+    || !display_height.is_finite()
+    || display_width <= 0.0
+    || display_height <= 0.0
+    || base_width <= 0.0
+    || view_height <= 0.0
+  {
+    return base_width;
+  }
+  let vw = view_height * display_width / display_height;
+  if vw.is_finite() { vw } else { base_width }
+}
+
+/// 以固定步长 2、纵坐标基准 `base` 生成正弦折线点串（`x,y`，保留两位小数）。
+fn sine_points(start: f64, end: f64, base: f64, amp: f64, freq: f64, phase_ref: f64) -> String {
+  let mut out = String::new();
+  let mut x = start;
+  while x <= end + 1e-6 {
+    if !out.is_empty() {
+      out.push(' ');
+    }
+    let y = base - amp * ((x - phase_ref) * freq).sin();
+    let _ = write!(out, "{},{}", num(x), num(y));
+    x += 2.0;
+  }
+  out
+}
+
+/// 特殊传播方式路径剖面的圆点（`cx` / `cy` / `r`）。
+#[derive(Debug, PartialEq)]
+pub struct SpTraceDot {
+  pub cx: String,
+  pub cy: &'static str,
+  pub r: &'static str,
+}
+
+/// 特殊传播方式路径剖面的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct SpTraceGeometry {
+  pub view_box: String,
+  pub guide_24: String,
+  pub guide_52: String,
+  pub guide_80: String,
+  pub ground: String,
+  pub station: String,
+  pub line: String,
+  pub line_b: String,
+  pub body: String,
+  pub body_rect_x: String,
+  pub antenna: String,
+  pub streak: String,
+  pub aurora: String,
+  pub bound: String,
+  pub dots: Vec<SpTraceDot>,
+}
+
+/// 路径剖面原始 `viewBox`（与 `67-special-prop.css` / 设计板一致）。
+pub const SP_TRACE_VIEW_WIDTH: f64 = 420.0;
+pub const SP_TRACE_VIEW_HEIGHT: f64 = 120.0;
+
+/// 特殊传播方式路径剖面几何：层线与路径两端随宽度展开，月牙 / 卫星 / 极光帘保持原尺寸。
+pub fn sp_trace_geometry(
+  kind: SpTraceKind,
+  display_width: f64,
+  display_height: f64,
+) -> SpTraceGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    SP_TRACE_VIEW_WIDTH,
+    SP_TRACE_VIEW_HEIGHT,
+  );
+  let left = 26.0;
+  let right = vw - 26.0;
+  let cx = vw / 2.0;
+  let ax = |x: f64| left + (x - left) * (vw - 52.0) / 368.0;
+  let guide = |y: f64| format!("M0 {y}h{}", num(vw));
+  let dot = |cx: f64, cy: &'static str, r: &'static str| SpTraceDot { cx: num(cx), cy, r };
+  let mut geo = SpTraceGeometry {
+    view_box: format!("0 0 {} {SP_TRACE_VIEW_HEIGHT}", num(vw)),
+    guide_24: guide(24.0),
+    guide_52: guide(52.0),
+    guide_80: guide(80.0),
+    ground: guide(108.0),
+    station: format!("M{} 108v-7 M{} 108v-7", num(left), num(right)),
+    line: String::new(),
+    line_b: String::new(),
+    body: String::new(),
+    body_rect_x: String::new(),
+    antenna: String::new(),
+    streak: String::new(),
+    aurora: String::new(),
+    bound: String::new(),
+    dots: Vec::new(),
+  };
+  match kind {
+    SpTraceKind::Eme => {
+      geo.line = format!(
+        "M{} 108C{} 102 {} 34 {} 26 {} 34 {} 102 {} 108",
+        num(left),
+        num(ax(90.0)),
+        num(ax(154.0)),
+        num(cx),
+        num(ax(266.0)),
+        num(ax(330.0)),
+        num(right)
+      );
+      let dx = cx - 210.0;
+      geo.body = format!(
+        "M{} 15a7 7 0 1 0 5 11.8 5.4 5.4 0 1 1-5-11.8Z",
+        num(211.0 + dx)
+      );
+      geo.dots.push(dot(cx, "26", "1.5"));
+    }
+    SpTraceKind::Satellite => {
+      geo.line = format!("M{} 108L{} 37", num(left), num(ax(191.0)));
+      geo.line_b = format!("M{} 37L{} 108", num(ax(229.0)), num(right));
+      let dx = cx - 210.0;
+      geo.body_rect_x = num(202.0 + dx);
+      geo.antenna = format!(
+        "M{} 36h-13 M{} 36h13 M{} 28V18 M{} 44v5",
+        num(202.0 + dx),
+        num(218.0 + dx),
+        num(210.0 + dx),
+        num(210.0 + dx)
+      );
+      geo.dots.push(dot(cx, "36", "1.6"));
+    }
+    SpTraceKind::MeteorScatter => {
+      geo.line = format!(
+        "M{} 108C{} 100 {} 66 {} 54",
+        num(left),
+        num(ax(92.0)),
+        num(ax(152.0)),
+        num(cx)
+      );
+      geo.line_b = format!(
+        "M{} 54C{} 66 {} 100 {} 108",
+        num(cx),
+        num(ax(268.0)),
+        num(ax(328.0)),
+        num(right)
+      );
+      let dx = cx - 210.0;
+      geo.streak = format!("M{} 44l36 13", num(178.0 + dx));
+      geo.dots.push(dot(cx, "54", "2.2"));
+      geo.dots.push(dot(190.0 + dx, "47", "1.2"));
+      geo.dots.push(dot(226.0 + dx, "60", "1.1"));
+      geo.dots.push(dot(238.0 + dx, "53", ".9"));
+    }
+    SpTraceKind::Aurora => {
+      let px = ax(300.0);
+      let dx = px - 300.0;
+      geo.line = format!(
+        "M{} 108C{} 100 {} 66 {} 50 {} 58 {} 82 {} 108",
+        num(left),
+        num(ax(96.0)),
+        num(ax(184.0)),
+        num(px),
+        num(ax(336.0)),
+        num(ax(364.0)),
+        num(right)
+      );
+      geo.aurora = format!(
+        "M{} 36c7 13 3 24 9 36 M{} 30c8 15 3 29 10 42 M{} 38c7 13 3 24 9 36 M{} 46c6 11 2 20 8 30",
+        num(280.0 + dx),
+        num(300.0 + dx),
+        num(320.0 + dx),
+        num(340.0 + dx)
+      );
+      geo.dots.push(dot(px, "50", "1.8"));
+    }
+    SpTraceKind::TropoScatter => {
+      geo.line = format!(
+        "M{} 108C{} 94 {} 80 {} 80 {} 80 {} 94 {} 108",
+        num(left),
+        num(ax(92.0)),
+        num(ax(152.0)),
+        num(cx),
+        num(ax(268.0)),
+        num(ax(328.0)),
+        num(right)
+      );
+      for (x, cy, r) in [
+        (142.0, "78", "1.2"),
+        (160.0, "88", "1.4"),
+        (180.0, "74", "1"),
+        (198.0, "90", "1.3"),
+        (218.0, "78", "1.5"),
+        (238.0, "88", "1.1"),
+        (258.0, "76", "1.3"),
+        (278.0, "88", "1"),
+        (292.0, "80", "1.2"),
+      ] {
+        geo.dots.push(dot(ax(x), cy, r));
+      }
+    }
+    SpTraceKind::Duct => {
+      geo.line = format!(
+        "M{} 108C{} 102 {} 84 {} 86S{} 92 {} 82S{} 90 {} 80S{} 88 {} 108",
+        num(left),
+        num(ax(60.0)),
+        num(ax(76.0)),
+        num(ax(110.0)),
+        num(ax(168.0)),
+        num(ax(206.0)),
+        num(ax(272.0)),
+        num(ax(310.0)),
+        num(ax(366.0)),
+        num(right)
+      );
+      let bx = ax(70.0);
+      let bw = ax(380.0) - bx;
+      geo.bound = format!("M{} 74h{} M{} 96h{}", num(bx), num(bw), num(bx), num(bw));
+      geo.dots.push(dot(ax(206.0), "82", "1.6"));
+    }
+  }
+  geo
+}
+
+/// 滤波器卡示意响应的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct DspFilterGeometry {
+  pub view_box: String,
+  pub axis: String,
+  pub line: String,
+  pub noise: String,
+  pub peak: String,
+  pub mask: String,
+}
+
+/// 滤波器示意原始 `viewBox`（与 `52-dsp.css` / 设计板一致）。
+pub const DSP_FILTER_VIEW_WIDTH: f64 = 120.0;
+pub const DSP_FILTER_VIEW_HEIGHT: f64 = 44.0;
+
+/// 滤波器示意几何：响应曲线沿横轴展开，相关峰三角保持原宽并居中。
+pub fn dsp_filter_geometry(
+  kind: FilterGlyph,
+  display_width: f64,
+  display_height: f64,
+) -> DspFilterGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    DSP_FILTER_VIEW_WIDTH,
+    DSP_FILTER_VIEW_HEIGHT,
+  );
+  let width = vw - 16.0;
+  let mut geo = DspFilterGeometry {
+    view_box: format!("0 0 {} {DSP_FILTER_VIEW_HEIGHT}", num(vw)),
+    axis: String::new(),
+    line: String::new(),
+    noise: String::new(),
+    peak: String::new(),
+    mask: String::new(),
+  };
+  match kind {
+    FilterGlyph::Linear => {
+      geo.axis = format!("M8 38h{}M8 38V6", num(width));
+      geo.line = format!("M8 34L{} 8", num(vw - 8.0));
+    }
+    FilterGlyph::Nonlinear => {
+      let k = width / 104.0;
+      geo.axis = format!("M8 38h{}M8 38V6", num(width));
+      geo.line = format!(
+        "M8 34c{} 0 {} -2 {} -12s{} -12 {} -12",
+        num(30.0 * k),
+        num(44.0 * k),
+        num(62.0 * k),
+        num(30.0 * k),
+        num(42.0 * k)
+      );
+    }
+    FilterGlyph::Matched => {
+      let k = width / 104.0;
+      geo.axis = format!("M8 38h{}", num(width));
+      geo.noise = affine_path_x(
+        "M8 32l8 3 6-2 8 4 7-3 8 2 8-1 7 3 8-4 8 2 7-3 9 1 8 2 8-3",
+        8.0 * (1.0 - k),
+        k,
+      );
+      let cx = vw / 2.0;
+      geo.peak = format!("M{} 36l14-24 14 24", num(cx - 14.0));
+    }
+    FilterGlyph::Antialias => {
+      let k = width / 108.0;
+      geo.axis = format!("M8 40h{}", num(width));
+      geo.mask = affine_path_x("M8 13h42c10 0 13 3 17 12s7 12 15 12h34", 8.0 * (1.0 - k), k);
+    }
+  }
+  geo
+}
+
+/// 接收链迹线上的一根竖线。
+#[derive(Debug, PartialEq)]
+pub struct StageStem {
+  pub x: String,
+  pub y2: String,
+  pub keep: bool,
+}
+
+/// 接收链第 2 站的时域条带（宽 / 高保持原尺寸，位置随宽度分布）。
+#[derive(Debug, PartialEq)]
+pub struct StageBand {
+  pub x: String,
+  pub y: &'static str,
+  pub w: &'static str,
+  pub h: &'static str,
+}
+
+/// 接收链六站迹线的重绘几何（`viewBox` 坐标系；未使用的字段为空）。
+#[derive(Debug, PartialEq)]
+pub struct DspStageGeometry {
+  pub view_box: String,
+  pub weak: String,
+  pub strong: String,
+  pub arrow: String,
+  pub axis: String,
+  pub bands: Vec<StageBand>,
+  pub ghost: String,
+  pub stems: Vec<StageStem>,
+  pub mask: String,
+  pub bits: String,
+}
+
+/// 接收链迹线原始 `viewBox`（与 `52-dsp.css` / 设计板一致）。
+pub const DSP_STAGE_VIEW_WIDTH: f64 = 132.0;
+pub const DSP_STAGE_VIEW_HEIGHT: f64 = 44.0;
+
+/// 接收链第 `index` 站（0–5）的迹线几何；箭尖、条带宽度与方波位数不随宽度变形。
+pub fn dsp_stage_geometry(
+  index: usize,
+  display_width: f64,
+  display_height: f64,
+) -> DspStageGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    DSP_STAGE_VIEW_WIDTH,
+    DSP_STAGE_VIEW_HEIGHT,
+  );
+  let cx = vw / 2.0;
+  let mut geo = DspStageGeometry {
+    view_box: format!("0 0 {} {DSP_STAGE_VIEW_HEIGHT}", num(vw)),
+    weak: String::new(),
+    strong: String::new(),
+    arrow: String::new(),
+    axis: String::new(),
+    bands: Vec::new(),
+    ghost: String::new(),
+    stems: Vec::new(),
+    mask: String::new(),
+    bits: String::new(),
+  };
+  match index {
+    0 => {
+      geo.weak = sine_points(4.0, cx - 10.0, 22.0, 4.0, 0.32, 4.0);
+      geo.strong = sine_points(cx + 10.0, vw - 4.0, 22.0, 12.0, 0.32, cx + 10.0);
+      geo.arrow = format!("M{} 30V14m-4 4l4-4 4 4", num(cx));
+    }
+    1 => {
+      let tail_a = (vw - 56.0).max(41.0);
+      let tail_b = (vw - 40.0).max(tail_a + 8.0);
+      let mid = (41.0 + tail_a) / 2.0;
+      geo.axis = format!("M6 38h{}", num((vw - 12.0).max(0.0)));
+      geo.bands = vec![
+        StageBand {
+          x: "18".into(),
+          y: "14",
+          w: "9",
+          h: "24",
+        },
+        StageBand {
+          x: "34".into(),
+          y: "20",
+          w: "7",
+          h: "18",
+        },
+        StageBand {
+          x: num(tail_a),
+          y: "26",
+          w: "8",
+          h: "12",
+        },
+        StageBand {
+          x: num(tail_b),
+          y: "29",
+          w: "6",
+          h: "9",
+        },
+      ];
+      geo.arrow = format!("M{} 26h18m-4-4l4 4-4 4", num(mid - 9.0));
+    }
+    2 => {
+      geo.ghost = sine_points(0.0, vw, 22.0, 10.0, 0.13, 0.0);
+      let k = ((vw - 22.0) / 110.0).max(0.0);
+      let mut base_x = 8.0;
+      while base_x <= 118.0 + 1e-6 {
+        let x = 8.0 + (base_x - 8.0) * k;
+        geo.stems.push(StageStem {
+          x: num(x),
+          y2: num(22.0 - 10.0 * (x * 0.13).sin()),
+          keep: false,
+        });
+        base_x += 10.0;
+      }
+    }
+    3 => {
+      let k = ((vw - 12.0) / 120.0).max(0.0);
+      let map_x = |x: f64| 6.0 + (x - 6.0) * k;
+      let mut x = 6.0;
+      while x <= 62.0 + 1e-6 {
+        geo.stems.push(StageStem {
+          x: num(map_x(x)),
+          y2: num(22.0 - 9.0 * (x * 0.18).sin()),
+          keep: false,
+        });
+        x += 6.0;
+      }
+      let mut x = 82.0;
+      while x <= 124.0 + 1e-6 {
+        geo.stems.push(StageStem {
+          x: num(map_x(x)),
+          y2: num(22.0 - 9.0 * (x * 0.18).sin()),
+          keep: true,
+        });
+        x += 14.0;
+      }
+      geo.mask = format!("M{} 8v32M{} 12v24", num(map_x(64.0)), num(map_x(74.0)));
+    }
+    4 => {
+      geo.axis = format!("M6 38h{}", num((vw - 12.0).max(0.0)));
+      geo.mask = format!(
+        "M6 30h34c8 0 10 2 13 7s6 5 12 5h{}",
+        num((vw - 71.0).max(0.0))
+      );
+      geo.bits = format!("M{} 30v-8h8v8h8v-8h8v8h8", num((vw - 62.0).max(6.0)));
+    }
+    5 => {
+      let wave_w = (vw - 24.0).max(0.0);
+      geo.strong = sine_points(0.0, wave_w, 24.0, 8.0, 0.26, 0.0);
+      geo.arrow = format!("M{} 22h10m-4-4l4 4-4 4", num((vw - 16.0).max(0.0)));
+    }
+    _ => {}
+  }
+  geo
+}
+
+/// FM 四效应示意图的种类。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FmGlyphKind {
+  Capture,
+  Threshold,
+  Improve,
+  Emphasis,
+}
+
+/// FM 信噪比改善示意图的一根柱（宽固定 18，位置与高度随种类给定）。
+#[derive(Debug, PartialEq)]
+pub struct FmBar {
+  pub x: String,
+  pub y: &'static str,
+  pub h: &'static str,
+}
+
+/// FM 四效应示意图的重绘几何（`viewBox` 坐标系；未使用的字段为空）。
+#[derive(Debug, PartialEq)]
+pub struct FmGlyphGeometry {
+  pub view_box: String,
+  pub strong: String,
+  pub weak: String,
+  pub axis: String,
+  pub curve: String,
+  pub dash: String,
+  pub bars: Vec<FmBar>,
+  pub pre: String,
+  pub de: String,
+}
+
+/// FM 示意图原始 `viewBox`（与 `49-modulation-theory.css` / 设计板一致）。
+pub const FM_GLYPH_VIEW_WIDTH: f64 = 132.0;
+pub const FM_GLYPH_VIEW_HEIGHT: f64 = 46.0;
+
+/// FM 四效应几何：波形与预加重曲线沿横轴展开，三根柱保持 18 宽并在两端之间均布。
+pub fn fm_glyph_geometry(
+  kind: FmGlyphKind,
+  display_width: f64,
+  display_height: f64,
+) -> FmGlyphGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    FM_GLYPH_VIEW_WIDTH,
+    FM_GLYPH_VIEW_HEIGHT,
+  );
+  let mut geo = FmGlyphGeometry {
+    view_box: format!("0 0 {} {FM_GLYPH_VIEW_HEIGHT}", num(vw)),
+    strong: String::new(),
+    weak: String::new(),
+    axis: String::new(),
+    curve: String::new(),
+    dash: String::new(),
+    bars: Vec::new(),
+    pre: String::new(),
+    de: String::new(),
+  };
+  match kind {
+    FmGlyphKind::Capture => {
+      let u = 15.0 * (vw - 12.0) / 120.0;
+      let wave = |amp: f64| {
+        let mut d = format!(
+          "M6 23c{} {} {} {} {} 0",
+          num(u / 3.0),
+          num(-amp),
+          num(u * 2.0 / 3.0),
+          num(-amp),
+          num(u)
+        );
+        for step in 0..7 {
+          let dy = if step % 2 == 0 { amp } else { -amp };
+          let _ = write!(d, "s{} {} {} 0", num(u * 2.0 / 3.0), num(dy), num(u));
+        }
+        d
+      };
+      geo.strong = wave(13.0);
+      geo.weak = wave(5.0);
+    }
+    FmGlyphKind::Threshold => {
+      let k = (vw - 16.0) / 116.0;
+      geo.axis = format!("M8 40h{}M8 40V6", num(vw - 16.0));
+      geo.curve = format!(
+        "M8 39c{} -1 {} -2 {} -6 {} -5 {} -13 {} -18 {} -4 {} -5 {} -5",
+        num(18.0 * k),
+        num(28.0 * k),
+        num(36.0 * k),
+        num(8.0 * k),
+        num(12.0 * k),
+        num(24.0 * k),
+        num(12.0 * k),
+        num(34.0 * k),
+        num(56.0 * k)
+      );
+      geo.dash = format!("M{} 8v32", num(8.0 + 46.0 * k));
+    }
+    FmGlyphKind::Improve => {
+      let c1 = 31.0;
+      let c3 = vw - 33.0;
+      let c2 = (c1 + c3) / 2.0;
+      geo.axis = format!("M10 40h{}", num(vw - 20.0));
+      for (cx, y, h) in [(c1, "30", "10"), (c2, "22", "18"), (c3, "12", "28")] {
+        geo.bars.push(FmBar {
+          x: num(cx - 9.0),
+          y,
+          h,
+        });
+      }
+    }
+    FmGlyphKind::Emphasis => {
+      let k = (vw - 16.0) / 116.0;
+      geo.axis = format!("M8 23h{}", num(vw - 16.0));
+      geo.pre = format!(
+        "M8 34c{} 0 {} -2 {} -8s{} -10 {} -12",
+        num(26.0 * k),
+        num(44.0 * k),
+        num(60.0 * k),
+        num(34.0 * k),
+        num(56.0 * k)
+      );
+      geo.de = format!(
+        "M8 12c{} 0 {} 2 {} 8s{} 10 {} 12",
+        num(26.0 * k),
+        num(44.0 * k),
+        num(60.0 * k),
+        num(34.0 * k),
+        num(56.0 * k)
+      );
+    }
+  }
+  geo
+}
+
+const PACKET_BELL_MARK: &str = "M0 9c6.25-9 18.75-9 25 0s18.75 9 25 0 18.75-9 25 0 18.75 9 25 0 18.75-9 25 0 18.75 9 25 0 18.75-9 25 0 18.75 9 25 0 18.75-9 25 0 18.75 9 25 0 18.75-9 25 0 18.75 9 25 0 18.75-9 25 0 18.75 9 25 0";
+const PACKET_BELL_SPACE: &str = "M0 9c3.4-9 10.2-9 13.6 0s10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0 10.2 9 13.6 0 10.2-9 13.6 0";
+
+/// Bell 202 示波屏的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct PacketBellGeometry {
+  pub view_box: String,
+  pub mark: String,
+  pub space: String,
+}
+
+/// Bell 202 双音示波屏原始 `viewBox`（与 `61-packet.css` / 设计板一致）。
+pub const PACKET_BELL_VIEW_WIDTH: f64 = 300.0;
+pub const PACKET_BELL_VIEW_HEIGHT: f64 = 18.0;
+
+/// Bell 202 示波屏几何：两种音高的波形按当前宽度重算 cycle 宽度，高度锁 18。
+pub fn packet_bell_geometry(display_width: f64, display_height: f64) -> PacketBellGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    PACKET_BELL_VIEW_WIDTH,
+    PACKET_BELL_VIEW_HEIGHT,
+  );
+  let k = vw / PACKET_BELL_VIEW_WIDTH;
+  PacketBellGeometry {
+    view_box: format!("0 0 {} {PACKET_BELL_VIEW_HEIGHT}", num(vw)),
+    mark: scale_path_x(PACKET_BELL_MARK, k),
+    space: scale_path_x(PACKET_BELL_SPACE, k),
+  }
+}
+
+const PACKET_DIRECT_WAVE: &str =
+  "M0 28h18V8h24v20h24V8h24v20h24V8h24v20h24V8h24v20h24V8h24v20h24V8h24v20h24";
+
+/// G3RUH 方波示波屏的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct PacketDirectGeometry {
+  pub view_box: String,
+  pub wave: String,
+}
+
+/// G3RUH 方波屏原始 `viewBox`（与 `61-packet.css` / 设计板一致）。
+pub const PACKET_DIRECT_VIEW_WIDTH: f64 = 300.0;
+pub const PACKET_DIRECT_VIEW_HEIGHT: f64 = 34.0;
+
+/// G3RUH 方波屏几何：比特位宽随当前宽度等比展开，方波上下沿与高度不变。
+pub fn packet_direct_geometry(display_width: f64, display_height: f64) -> PacketDirectGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    PACKET_DIRECT_VIEW_WIDTH,
+    PACKET_DIRECT_VIEW_HEIGHT,
+  );
+  let k = vw / PACKET_DIRECT_VIEW_WIDTH;
+  PacketDirectGeometry {
+    view_box: format!("0 0 {} {PACKET_DIRECT_VIEW_HEIGHT}", num(vw)),
+    wave: scale_path_x(PACKET_DIRECT_WAVE, k),
+  }
+}
+
+const STAT_SPARK_BASE: &str =
+  "M0 14 L12 11 L24 13 L36 7 L48 10 L60 5 L72 9 L84 4 L96 8 L108 3 L120 5";
+
+/// 统计卡装饰火花线的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct StatSparkGeometry {
+  pub view_box: String,
+  pub path: String,
+}
+
+/// 统计卡火花线原始 `viewBox`（与 `01-base.css` / 设计板一致）。
+pub const STAT_SPARK_VIEW_WIDTH: f64 = 120.0;
+pub const STAT_SPARK_VIEW_HEIGHT: f64 = 18.0;
+
+/// 统计卡火花线几何：折线按当前宽度横向展开，高度保持 18，不拉伸折点形状。
+pub fn stat_spark_geometry(display_width: f64, display_height: f64) -> StatSparkGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    STAT_SPARK_VIEW_WIDTH,
+    STAT_SPARK_VIEW_HEIGHT,
+  );
+  StatSparkGeometry {
+    view_box: format!("0 0 {} {STAT_SPARK_VIEW_HEIGHT}", num(vw)),
+    path: affine_path_x(STAT_SPARK_BASE, 0.0, vw / STAT_SPARK_VIEW_WIDTH),
+  }
+}
+
+/// 页内图例按盒子宽高比重绘后的 `viewBox` 与内部标记。
+#[derive(Debug, PartialEq)]
+pub struct SvgFitGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+fn scale_num_attr(value: &str, k: f64) -> String {
+  let parts: Vec<&str> = value
+    .trim()
+    .split(|c: char| c == ',' || c.is_whitespace())
+    .filter(|part| !part.is_empty())
+    .collect();
+  if parts.is_empty() {
+    return value.to_owned();
+  }
+  parts
+    .iter()
+    .map(|part| {
+      part
+        .parse::<f64>()
+        .map_or_else(|_| (*part).to_owned(), |value| num(value * k))
+    })
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+fn scale_points_attr(points: &str, k: f64) -> String {
+  points
+    .split_whitespace()
+    .map(|pair| {
+      pair.split_once(',').map_or_else(
+        || pair.to_owned(),
+        |(x, y)| format!("{},{}", scale_num_attr(x, k), y),
+      )
+    })
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
+fn scale_translate_x(value: &str, k: f64) -> String {
+  let trimmed = value.trim();
+  let Some(rest) = trimmed
+    .strip_prefix("translate(")
+    .and_then(|s| s.strip_suffix(')'))
+  else {
+    return value.to_owned();
+  };
+  let parts: Vec<&str> = rest
+    .split(|c: char| c == ',' || c.is_whitespace())
+    .filter(|s| !s.is_empty())
+    .collect();
+  if parts.is_empty() {
+    return value.to_owned();
+  }
+  let x = scale_num_attr(parts[0], k);
+  if let Some(y) = parts.get(1) {
+    format!("translate({x} {y})")
+  } else {
+    format!("translate({x})")
+  }
+}
+
+/// 把 SVG 内部标记的横坐标统一乘 `k`：矩形 / 圆 / 线的 x 与宽、折线点的 x、文本 x、
+/// `<g transform="translate(...)">` 的 x 改写；圆半径、文字字号、描边宽度与 y 不变。
+fn scale_svg_markup_x(markup: &str, k: f64) -> String {
+  let chars: Vec<char> = markup.chars().collect();
+  let mut out = String::with_capacity(markup.len() + markup.len() / 8);
+  let mut i = 0;
+  while i < chars.len() {
+    if chars[i] != '<' {
+      out.push(chars[i]);
+      i += 1;
+      continue;
+    }
+    if chars.get(i + 1) == Some(&'!') {
+      let start = i;
+      if chars.get(i + 2) == Some(&'-') && chars.get(i + 3) == Some(&'-') {
+        i += 4;
+        while i + 2 < chars.len()
+          && !(chars[i] == '-' && chars[i + 1] == '-' && chars[i + 2] == '>')
+        {
+          i += 1;
+        }
+        i = (i + 3).min(chars.len());
+      } else {
+        while i < chars.len() && chars[i] != '>' {
+          i += 1;
+        }
+        i = (i + 1).min(chars.len());
+      }
+      out.extend(&chars[start..i]);
+      continue;
+    }
+    if chars.get(i + 1) == Some(&'/') {
+      let start = i;
+      while i < chars.len() && chars[i] != '>' {
+        i += 1;
+      }
+      i = (i + 1).min(chars.len());
+      out.extend(&chars[start..i]);
+      continue;
+    }
+    i += 1;
+    let mut name = String::new();
+    while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '>' && chars[i] != '/' {
+      name.push(chars[i]);
+      i += 1;
+    }
+    let tag = name.to_ascii_lowercase();
+    let mut attrs: Vec<(String, String)> = Vec::new();
+    let mut self_close = false;
+    loop {
+      while i < chars.len() && chars[i].is_whitespace() {
+        i += 1;
+      }
+      if i >= chars.len() {
+        break;
+      }
+      if chars[i] == '>' {
+        i += 1;
+        break;
+      }
+      if chars[i] == '/' {
+        if chars.get(i + 1) == Some(&'>') {
+          self_close = true;
+          i += 2;
+          break;
+        }
+        i += 1;
+        continue;
+      }
+      let mut attr_name = String::new();
+      while i < chars.len()
+        && !chars[i].is_whitespace()
+        && chars[i] != '='
+        && chars[i] != '>'
+        && chars[i] != '/'
+      {
+        attr_name.push(chars[i]);
+        i += 1;
+      }
+      while i < chars.len() && chars[i].is_whitespace() {
+        i += 1;
+      }
+      let mut attr_value = String::new();
+      if i < chars.len() && chars[i] == '=' {
+        i += 1;
+        while i < chars.len() && chars[i].is_whitespace() {
+          i += 1;
+        }
+        if i < chars.len() && (chars[i] == '"' || chars[i] == '\'') {
+          let quote = chars[i];
+          i += 1;
+          let start = i;
+          while i < chars.len() && chars[i] != quote {
+            i += 1;
+          }
+          attr_value = chars[start..i].iter().collect();
+          if i < chars.len() {
+            i += 1;
+          }
+        } else {
+          let start = i;
+          while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '>' {
+            i += 1;
+          }
+          attr_value = chars[start..i].iter().collect();
+        }
+      }
+      if !attr_name.is_empty() {
+        attrs.push((attr_name, attr_value));
+      }
+    }
+    out.push('<');
+    out.push_str(&name);
+    for (attr_name, attr_value) in &attrs {
+      let lower = attr_name.to_ascii_lowercase();
+      let mapped = match (tag.as_str(), lower.as_str()) {
+        ("path", "d") => affine_path_x_with(attr_value, 0.0, k, false),
+        ("polyline" | "polygon", "points") => scale_points_attr(attr_value, k),
+        ("rect", "x" | "width")
+        | ("circle" | "ellipse", "cx")
+        | ("line", "x1" | "x2")
+        | ("text" | "tspan", "x" | "dx")
+        | ("use", "x") => scale_num_attr(attr_value, k),
+        ("g", "transform") => scale_translate_x(attr_value, k),
+        _ => attr_value.clone(),
+      };
+      out.push(' ');
+      out.push_str(attr_name);
+      out.push_str("=\"");
+      out.push_str(&mapped);
+      out.push('"');
+    }
+    if self_close {
+      out.push_str(" />");
+    } else {
+      out.push('>');
+    }
+  }
+  out
+}
+
+/// 页内图例小图按盒子宽高比重绘：`viewBox` 高度保持设计高度、宽度按盒子比例换算，
+/// 标记按 x 系数展开；尺寸无效时回退原宽与原标记。
+pub fn fit_svg_geometry(
+  base_width: f64,
+  base_height: f64,
+  display_width: f64,
+  display_height: f64,
+  markup: &str,
+) -> SvgFitGeometry {
+  if !base_width.is_finite() || !base_height.is_finite() || base_width <= 0.0 || base_height <= 0.0
+  {
+    return SvgFitGeometry {
+      view_box: format!(
+        "0 0 {} {}",
+        num(base_width.max(1.0)),
+        num(base_height.max(1.0))
+      ),
+      markup: markup.to_owned(),
+    };
+  }
+  let vw = box_view_width(display_width, display_height, base_width, base_height);
+  let k = vw / base_width;
+  SvgFitGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(base_height)),
+    markup: if (k - 1.0).abs() < 0.001 {
+      markup.to_owned()
+    } else {
+      scale_svg_markup_x(markup, k)
+    },
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -227,5 +1476,423 @@ mod tests {
     assert_eq!(wide.frame_width, "566.04");
     assert_eq!(wide.sun_x, "381.99");
     assert_ne!(wide.wave, g.wave);
+  }
+
+  #[test]
+  fn scale_path_and_points_only_rewrite_horizontal_coordinates() {
+    assert_eq!(scale_path_x("M0 14h120", 2.0), "M0 14h240");
+    assert_eq!(
+      scale_path_x("M0 14c5-9 10-9 15 0s10 9 15 0", 2.0),
+      "M0 14c10 -9 20 -9 30 0s20 9 30 0"
+    );
+    assert_eq!(
+      scale_path_x("M2 23.5c4.25 0 8.5-2.5 13-7.5", 3.0),
+      "M6 23.5c12.75 0 25.5 -2.5 39 -7.5"
+    );
+    assert_eq!(scale_path_x("M8 40h56M36 6v34", 2.0), "M16 40h112M72 6v34");
+    assert_eq!(
+      scale_path_x("M0 0A10 10 0 0 1 20 30", 3.0),
+      "M0 0A30 10 0 0 1 60 30"
+    );
+    assert_eq!(scale_points_x("0,18.0 2,18.2", 2.0), "0,18.0 4,18.2");
+  }
+
+  #[test]
+  fn dsp_monitor_geometry_locks_height_and_scales_x() {
+    let base = dsp_monitor_geometry(0.0);
+    assert_eq!(base.view_box, "0 0 132 36");
+    assert_eq!(base.wave, *MONITOR_WAVE);
+    assert_eq!(base.stems.len(), MONITOR_STEMS.len());
+
+    let wide = dsp_monitor_geometry(666.0);
+    let vw = 36.0 * 666.0 / 22.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 36", num(vw)));
+    let k = vw / 132.0;
+    assert_eq!(wide.stems[0].0, num(f64::from(MONITOR_STEMS[0].x) * k));
+    assert_eq!(wide.stems[0].1, base.stems[0].1);
+    assert_ne!(wide.wave, base.wave);
+    assert_ne!(wide.step, base.step);
+  }
+
+  #[test]
+  fn dcm_monitor_geometry_locks_height_and_scales_x() {
+    let base = dcm_monitor_geometry(Constellation::Bpsk, 0.0);
+    assert_eq!(base.view_box, "0 0 72 48");
+    assert_eq!(base.axis, "M8 40h56M36 6v34");
+    assert_eq!(
+      base.dots,
+      vec![
+        ("20".to_owned(), "24".to_owned()),
+        ("52".to_owned(), "24".to_owned())
+      ]
+    );
+
+    let wide = dcm_monitor_geometry(Constellation::Qam16, 220.7);
+    let vw = 48.0 * 220.7 / 38.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 48", num(vw)));
+    let k = vw / 72.0;
+    assert_eq!(wide.dots.len(), 16);
+    assert_eq!(wide.dots[0].0, num(18.0 * k));
+    assert_eq!(wide.dots[0].1, "12");
+  }
+
+  #[test]
+  fn rtty_monitor_geometry_locks_height_and_scales_x() {
+    let fsk = rtty_monitor_geometry(0.0, RttyMonitorKind::Fsk);
+    assert_eq!(fsk.view_box, "0 0 120 28");
+    assert_eq!(fsk.guide, "M0 8h120M0 20h120");
+    assert_eq!(fsk.wave, RTTY_FSK_WAVE);
+    assert_eq!(fsk.marker, "");
+
+    let bpsk = rtty_monitor_geometry(0.0, RttyMonitorKind::Bpsk);
+    assert_eq!(bpsk.guide, "M0 14h120");
+    assert_eq!(bpsk.wave, scale_path_x(RTTY_BPSK_WAVE, 1.0));
+    assert_eq!(bpsk.marker, "M60 2v24");
+
+    let wide = rtty_monitor_geometry(554.0, RttyMonitorKind::Bpsk);
+    let vw = 28.0 * 554.0 / 26.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 28", num(vw)));
+    assert_eq!(wide.guide, format!("M0 14h{}", num(vw)));
+    assert_eq!(wide.marker, format!("M{} 2v24", num(vw / 2.0)));
+  }
+
+  #[test]
+  fn sdr_iq_geometry_locks_height_and_scales_x() {
+    let base = sdr_iq_geometry(0.0);
+    assert_eq!(base.view_box, "0 0 132 32");
+    assert_eq!(base.axis, "M2 16h128");
+    assert_eq!(
+      base.i,
+      "M2 16c9 -10 17 -10 26 0s17 10 26 0 17 -10 26 0 17 10 26 0 17 -10 26 0"
+    );
+    assert_eq!(
+      base.q,
+      "M2 23.5c4.25 0 8.5 -2.5 13 -7.5c9 -10 17 -10 26 0s17 10 26 0 17 -10 26 0 17 10 26 0c4.5 -5 8.75 -7.5 13 -7.5"
+    );
+
+    let wide = sdr_iq_geometry(582.4);
+    let vw = 32.0 * 582.4 / 26.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 32", num(vw)));
+    assert_eq!(
+      wide.axis,
+      format!("M{} 16h{}", num(2.0 * vw / 132.0), num(128.0 * vw / 132.0))
+    );
+    assert_ne!(wide.i, base.i);
+    assert_ne!(wide.q, base.q);
+  }
+
+  #[test]
+  fn affine_path_x_handles_absolute_relative_and_arcs() {
+    assert_eq!(affine_path_x("M8 39h42", 8.0, 2.0), "M24 39h84");
+    assert_eq!(
+      affine_path_x("M8 34c30 0 44 -2 62 -12", 8.0, 2.0),
+      "M24 34c60 0 88 -2 124 -12"
+    );
+    assert_eq!(
+      affine_path_x("M0 0A10 10 0 0 1 20 30", 1.0, 2.0),
+      "M1 0A20 10 0 0 1 41 30"
+    );
+  }
+
+  #[test]
+  fn sp_trace_geometry_keeps_moon_and_satellite_glyphs_round() {
+    let eme = sp_trace_geometry(SpTraceKind::Eme, 392.0, 112.0);
+    assert_eq!(eme.view_box, "0 0 420 120");
+    assert_eq!(eme.guide_24, "M0 24h420");
+    assert_eq!(eme.guide_52, "M0 52h420");
+    assert_eq!(eme.guide_80, "M0 80h420");
+    assert_eq!(eme.ground, "M0 108h420");
+    assert_eq!(eme.station, "M26 108v-7 M394 108v-7");
+    assert_eq!(
+      eme.line,
+      "M26 108C90 102 154 34 210 26 266 34 330 102 394 108"
+    );
+    assert_eq!(eme.body, "M211 15a7 7 0 1 0 5 11.8 5.4 5.4 0 1 1-5-11.8Z");
+    assert_eq!(eme.dots.len(), 1);
+    assert_eq!(eme.dots[0].cx, "210");
+    assert_eq!(eme.dots[0].cy, "26");
+    assert_eq!(eme.dots[0].r, "1.5");
+
+    let wide = sp_trace_geometry(SpTraceKind::Eme, 744.8, 112.0);
+    let vw = 120.0 * 744.8 / 112.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 120", num(vw)));
+    assert_eq!(
+      wide.station,
+      format!("M26 108v-7 M{} 108v-7", num(vw - 26.0))
+    );
+    // 月牙的弧半径保持 7 / 5.4，不随宽度压成椭圆；只平移锚点。
+    assert!(
+      wide
+        .body
+        .ends_with("15a7 7 0 1 0 5 11.8 5.4 5.4 0 1 1-5-11.8Z")
+    );
+    assert_eq!(wide.dots[0].cx, num(vw / 2.0));
+
+    let sat = sp_trace_geometry(SpTraceKind::Satellite, 0.0, 0.0);
+    assert_eq!(sat.view_box, "0 0 420 120");
+    assert_eq!(sat.body_rect_x, "202");
+    assert_eq!(sat.antenna, "M202 36h-13 M218 36h13 M210 28V18 M210 44v5");
+    assert_eq!(sat.dots[0].cy, "36");
+
+    let tropo = sp_trace_geometry(SpTraceKind::TropoScatter, 0.0, 0.0);
+    assert_eq!(tropo.dots.len(), 9);
+    let duct = sp_trace_geometry(SpTraceKind::Duct, 0.0, 0.0);
+    assert_eq!(duct.bound, "M70 74h310 M70 96h310");
+  }
+
+  #[test]
+  fn sp_trace_geometry_covers_meteor_scatter_and_aurora() {
+    let ms = sp_trace_geometry(SpTraceKind::MeteorScatter, 0.0, 0.0);
+    assert_eq!(ms.view_box, "0 0 420 120");
+    assert_eq!(ms.line, "M26 108C92 100 152 66 210 54");
+    assert_eq!(ms.line_b, "M210 54C268 66 328 100 394 108");
+    assert_eq!(ms.streak, "M178 44l36 13");
+    assert_eq!(ms.dots.len(), 4);
+    assert_eq!(ms.dots[0].cx, "210");
+
+    let aurora = sp_trace_geometry(SpTraceKind::Aurora, 0.0, 0.0);
+    assert_eq!(
+      aurora.line,
+      "M26 108C96 100 184 66 300 50 336 58 364 82 394 108"
+    );
+    assert_eq!(
+      aurora.aurora,
+      "M280 36c7 13 3 24 9 36 M300 30c8 15 3 29 10 42 M320 38c7 13 3 24 9 36 M340 46c6 11 2 20 8 30"
+    );
+    assert_eq!(aurora.dots.len(), 1);
+    assert_eq!(aurora.dots[0].cx, "300");
+
+    // 盒宽高比更窄时路径仍留在新的 viewBox 内，不产生负坐标或 NaN。
+    let narrow = sp_trace_geometry(SpTraceKind::Aurora, 120.0, 120.0);
+    assert_eq!(narrow.view_box, "0 0 120 120");
+    assert!(!narrow.line.contains("NaN"));
+    assert!(!narrow.line.contains("inf"));
+  }
+
+  #[test]
+  fn dsp_filter_geometry_keeps_peak_shape_centered() {
+    let base = dsp_filter_geometry(FilterGlyph::Linear, 0.0, 0.0);
+    assert_eq!(base.view_box, "0 0 120 44");
+    assert_eq!(base.axis, "M8 38h104M8 38V6");
+    assert_eq!(base.line, "M8 34L112 8");
+
+    let matched = dsp_filter_geometry(FilterGlyph::Matched, 300.0, 54.0);
+    let vw = 44.0 * 300.0 / 54.0;
+    assert_eq!(matched.view_box, format!("0 0 {} 44", num(vw)));
+    assert_eq!(
+      matched.peak,
+      format!("M{} 36l14-24 14 24", num(vw / 2.0 - 14.0))
+    );
+    assert!(matched.noise.starts_with("M8 32l"));
+
+    let aa = dsp_filter_geometry(FilterGlyph::Antialias, 300.0, 54.0);
+    assert!(aa.axis.ends_with(&format!("h{}", num(vw - 16.0))));
+    assert!(aa.mask.starts_with("M8 13h"));
+    assert!(
+      aa.mask
+        .ends_with(&format!("h{}", num(34.0 * (vw - 16.0) / 108.0)))
+    );
+  }
+
+  #[test]
+  fn dsp_stage_geometry_anchors_glyphs_and_extends_waves() {
+    let amp = dsp_stage_geometry(0, 0.0, 0.0);
+    assert_eq!(amp.view_box, "0 0 132 44");
+    assert_eq!(amp.arrow, "M66 30V14m-4 4l4-4 4 4");
+    assert!(amp.weak.starts_with("4,"));
+    assert!(amp.strong.starts_with("76,"));
+
+    let base = dsp_stage_geometry(1, 0.0, 0.0);
+    assert_eq!(base.view_box, "0 0 132 44");
+    assert_eq!(base.axis, "M6 38h120");
+    let xs: Vec<&str> = base.bands.iter().map(|b| b.x.as_str()).collect();
+    assert_eq!(xs, ["18", "34", "76", "92"]);
+    assert_eq!(base.arrow, "M49.5 26h18m-4-4l4 4-4 4");
+
+    let wide = dsp_stage_geometry(1, 520.0, 40.0);
+    let vw = 44.0 * 520.0 / 40.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 44", num(vw)));
+    assert_eq!(wide.bands[2].x, num(vw - 56.0));
+    assert_eq!(wide.bands[3].x, num(vw - 40.0));
+    assert_eq!(wide.bands[0].w, "9");
+
+    let ghost = dsp_stage_geometry(2, 0.0, 0.0);
+    assert_eq!(ghost.stems.len(), 12);
+    assert_eq!(ghost.stems[0].x, "8");
+    assert_eq!(ghost.stems[11].x, "118");
+    let ghost_wide = dsp_stage_geometry(2, 520.0, 40.0);
+    assert_eq!(ghost_wide.stems.len(), 12);
+    assert!(ghost_wide.stems[11].x.starts_with("5"));
+
+    let decimate = dsp_stage_geometry(3, 0.0, 0.0);
+    assert_eq!(decimate.stems.len(), 14);
+    assert!(decimate.stems.iter().any(|s| s.keep));
+    assert_eq!(decimate.mask, "M64 8v32M74 12v24");
+
+    let demod = dsp_stage_geometry(4, 0.0, 0.0);
+    assert_eq!(demod.axis, "M6 38h120");
+    assert_eq!(demod.mask, "M6 30h34c8 0 10 2 13 7s6 5 12 5h61");
+    assert_eq!(demod.bits, "M70 30v-8h8v8h8v-8h8v8h8");
+
+    let out = dsp_stage_geometry(5, 0.0, 0.0);
+    assert_eq!(out.arrow, "M116 22h10m-4-4l4 4-4 4");
+    assert!(out.strong.starts_with("0,24"));
+  }
+
+  #[test]
+  fn dsp_stage_geometry_tolerates_boxes_narrower_than_design_ratio() {
+    // 20×40 的窄盒：vw = 44 * 20 / 40 = 22，所有固定偏移量都不能出现负坐标 / 负长度。
+    let stage1 = dsp_stage_geometry(1, 20.0, 40.0);
+    assert_eq!(stage1.view_box, "0 0 22 44");
+    assert_eq!(stage1.axis, "M6 38h10");
+    let xs: Vec<f64> = stage1
+      .bands
+      .iter()
+      .map(|band| band.x.parse::<f64>().expect("band x 应为数字"))
+      .collect();
+    assert!(xs.iter().all(|x| *x >= 0.0), "band x 不应为负：{xs:?}");
+
+    let stage2 = dsp_stage_geometry(2, 20.0, 40.0);
+    assert!(
+      stage2
+        .stems
+        .iter()
+        .all(|stem| stem.x.starts_with('8') || stem.x.parse::<f64>().is_ok_and(|x| x >= 0.0))
+    );
+
+    let stage4 = dsp_stage_geometry(4, 20.0, 40.0);
+    assert_eq!(stage4.axis, "M6 38h10");
+    assert_eq!(stage4.mask, "M6 30h34c8 0 10 2 13 7s6 5 12 5h0");
+    assert!(stage4.bits.starts_with("M6 "));
+
+    let stage5 = dsp_stage_geometry(5, 20.0, 40.0);
+    assert_eq!(stage5.strong, "0,24");
+    assert_eq!(stage5.arrow, "M6 22h10m-4-4l4 4-4 4");
+  }
+
+  #[test]
+  fn scale_num_attr_handles_lists_and_invalid_bases() {
+    assert_eq!(scale_num_attr("8", 2.0), "16");
+    assert_eq!(scale_num_attr("8, 12 16", 2.0), "16 24 32");
+    assert_eq!(scale_num_attr("auto", 2.0), "auto");
+    assert_eq!(scale_num_attr("", 2.0), "");
+
+    let bad = fit_svg_geometry(0.0, 44.0, 300.0, 54.0, "<path d=\"M0 0\"></path>");
+    assert_eq!(bad.markup, "<path d=\"M0 0\"></path>");
+    assert_eq!(bad.view_box, "0 0 1 44");
+    let bad_height = fit_svg_geometry(120.0, f64::NAN, 300.0, 54.0, "<path></path>");
+    assert_eq!(bad_height.markup, "<path></path>");
+    assert!(!bad_height.view_box.contains("NaN"));
+  }
+
+  #[test]
+  fn fm_glyph_geometry_keeps_bars_and_reflows_curves() {
+    let bars = fm_glyph_geometry(FmGlyphKind::Improve, 0.0, 0.0);
+    assert_eq!(bars.view_box, "0 0 132 46");
+    assert_eq!(bars.axis, "M10 40h112");
+    let xs: Vec<&str> = bars.bars.iter().map(|b| b.x.as_str()).collect();
+    assert_eq!(xs, ["22", "56", "90"]);
+    assert_eq!(bars.bars[1].h, "18");
+
+    let wide = fm_glyph_geometry(FmGlyphKind::Improve, 600.0, 112.0);
+    let vw = 46.0 * 600.0 / 112.0;
+    assert_eq!(wide.view_box, format!("0 0 {} 46", num(vw)));
+    assert_eq!(wide.bars[0].x, "22");
+    assert_eq!(wide.bars[2].x, num(vw - 42.0));
+
+    let capture = fm_glyph_geometry(FmGlyphKind::Capture, 0.0, 0.0);
+    assert!(
+      capture
+        .strong
+        .starts_with("M6 23c5 -13 10 -13 15 0s10 13 15 0")
+    );
+    assert!(capture.weak.contains("-5"));
+
+    let threshold = fm_glyph_geometry(FmGlyphKind::Threshold, 0.0, 0.0);
+    assert_eq!(threshold.dash, "M54 8v32");
+    assert_eq!(threshold.axis, "M8 40h116M8 40V6");
+
+    let emphasis = fm_glyph_geometry(FmGlyphKind::Emphasis, 0.0, 0.0);
+    assert_eq!(emphasis.axis, "M8 23h116");
+    assert!(emphasis.pre.starts_with("M8 34c26 0 44 -2 60 -8"));
+    assert!(emphasis.de.starts_with("M8 12c26 0 44 2 60 8"));
+  }
+
+  #[test]
+  fn packet_and_stat_geometry_scale_with_box_aspect() {
+    let bell = packet_bell_geometry(0.0, 0.0);
+    assert_eq!(bell.view_box, "0 0 300 18");
+    assert_eq!(bell.mark, scale_path_x(PACKET_BELL_MARK, 1.0));
+    assert_eq!(bell.space, scale_path_x(PACKET_BELL_SPACE, 1.0));
+    let bell_wide = packet_bell_geometry(520.0, 18.0);
+    assert_eq!(bell_wide.view_box, "0 0 520 18");
+    assert_ne!(bell_wide.mark, bell.mark);
+
+    let direct = packet_direct_geometry(0.0, 0.0);
+    assert_eq!(direct.view_box, "0 0 300 34");
+    assert_eq!(direct.wave, PACKET_DIRECT_WAVE);
+    let direct_wide = packet_direct_geometry(400.0, 32.0);
+    let vw = 34.0 * 400.0 / 32.0;
+    assert_eq!(direct_wide.view_box, format!("0 0 {} 34", num(vw)));
+    assert!(
+      direct_wide
+        .wave
+        .starts_with(&format!("M0 28h{}", num(18.0 * vw / 300.0)))
+    );
+
+    let spark = stat_spark_geometry(0.0, 0.0);
+    assert_eq!(spark.view_box, "0 0 120 18");
+    assert_eq!(
+      spark.path,
+      "M0 14L12 11L24 13L36 7L48 10L60 5L72 9L84 4L96 8L108 3L120 5"
+    );
+    let spark_wide = stat_spark_geometry(320.0, 18.0);
+    assert_eq!(spark_wide.view_box, "0 0 320 18");
+    assert!(spark_wide.path.ends_with("L320 5"));
+  }
+
+  #[test]
+  fn fit_svg_geometry_scales_horizontal_coordinates_and_keeps_shape_sizes() {
+    let markup = r#"<g class="box"><rect x="10" y="5" width="20" height="8" rx="2"></rect><circle class="dot" cx="15" cy="9" r="3"></circle><line class="l" x1="10" y1="9" x2="30" y2="9"></line><path class="p" d="M8 40h56v-12M10 8a4 4 0 1 0 0 8"></path><polyline class="pl" points="0,16.0 2,15.9"></polyline><text x="8" y="12">I</text></g>"#;
+    let base = fit_svg_geometry(100.0, 30.0, 0.0, 0.0, markup);
+    assert_eq!(base.view_box, "0 0 100 30");
+    assert_eq!(base.markup, markup);
+
+    let geo = fit_svg_geometry(100.0, 30.0, 650.0, 26.0, markup);
+    let vw = 30.0 * 650.0 / 26.0;
+    let k = vw / 100.0;
+    assert_eq!(geo.view_box, format!("0 0 {} 30", num(vw)));
+    assert!(geo.markup.contains(&format!(
+      r#"x="{}" y="5" width="{}" height="8" rx="2""#,
+      num(10.0 * k),
+      num(20.0 * k)
+    )));
+    assert!(
+      geo
+        .markup
+        .contains(&format!(r#"cx="{}" cy="9" r="3""#, num(15.0 * k)))
+    );
+    assert!(geo.markup.contains(&format!(
+      r#"x1="{}" y1="9" x2="{}" y2="9""#,
+      num(10.0 * k),
+      num(30.0 * k)
+    )));
+    // 曲线 / 直线控制点按 x 缩放；圆弧半径保持 4（不压成椭圆）。
+    assert!(geo.markup.contains(&format!(
+      "M{} 40h{}v-12M{} 8a4 4 0 1 0 0 8",
+      num(8.0 * k),
+      num(56.0 * k),
+      num(10.0 * k)
+    )));
+    assert!(
+      geo
+        .markup
+        .contains(&format!("0,16.0 {},15.9", num(2.0 * k)))
+    );
+    assert!(
+      geo
+        .markup
+        .contains(&format!(r#"x="{}" y="12">I</text>"#, num(8.0 * k)))
+    );
   }
 }

@@ -1843,5 +1843,16 @@
   "knowledge.bc-last-kicker": "LAST DASH",
   "knowledge.bc-how-title": "05 HOW TO LISTEN",
   "knowledge.bc-acc-el": "CLOCK / ESTIMATE",
-  "knowledge.bc-acc-title": "Accuracy"
+  "knowledge.bc-acc-title": "Accuracy",
+  "knowledge.sp-kicker": "PROPAGATION / SPECIAL PATHS",
+  "knowledge.sp-title-en": "SPECIAL PROPAGATION",
+  "knowledge.sp-mode-count": {"one": "{} mode", "other": "{} modes"},
+  "knowledge.sp-layer-count": {"one": "{} path layer", "other": "{} path layers"},
+  "knowledge.sp-scope": "Quick reference only: names, principles and key traits of six unconventional paths. Propagation forecast, aurora and EME belong to /muf, /aurora and /eme.",
+  "knowledge.sp-sect-title": "SECTION",
+  "knowledge.sp-sect-aria": "Six special propagation modes grouped by path layer",
+  "knowledge.sp-sect-note": "Top to bottom, A → C; the layer order is illustrative, not a height reading.",
+  "knowledge.sp-paths-title": "01 SIX PATHS",
+  "knowledge.sp-paths-foot": "Three groups by the layer a path uses: A space, B ionosphere, C troposphere. The profiles show only which layer a signal borrows to go out and back — they are not height readings, nor frequency, distance or link-budget figures.",
+  "knowledge.sp-card-peak": "Peak · {}"
 }

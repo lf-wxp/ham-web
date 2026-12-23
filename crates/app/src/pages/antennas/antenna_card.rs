@@ -9,7 +9,7 @@ pub(super) fn AntennaCard(entry: &'static AntennaType) -> impl IntoView {
     <article class=crate::kit::card_class_with("flex flex-col p-4")>
       <svg
         viewBox="0 0 100 60"
-        class="h-16 w-full text-primary"
+        class="mx-auto h-auto w-full max-w-28 text-primary"
         fill="none"
         stroke="currentColor"
         stroke-width="2"

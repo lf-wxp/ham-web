@@ -948,8 +948,11 @@
   }
 
   .md-pkt-app-glyph {
-    width: 84%;
-    height: 50px;
+    display: block;
+    width: 100%;
+    max-width: 85.7px;
+    height: auto;
+    margin-inline: auto;
   }
 
   .md-pkt-app-line,

@@ -711,7 +711,7 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-mob-head {
     flex-direction: column;
     gap: 16px;
@@ -719,7 +719,6 @@
 
 .s9-mob-head-side {
     width: 100%;
-    max-width: 460px;
   }
 }
 
@@ -793,10 +792,6 @@
     font-size: 24px;
   }
 
-.s9-mob-head-side {
-    max-width: 100%;
-  }
-
 .s9-mob-pin {
     font-size: 8px;
     padding: 1px 3px;
@@ -818,7 +813,6 @@
 
 #board[data-view='mobile'] .s9-mob-head-side {
   width: 100%;
-  max-width: 100%;
 }
 
 #board[data-view='mobile'] .s9-mob-readout {

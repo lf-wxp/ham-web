@@ -213,6 +213,9 @@ test("现代风 RTTY / PSK31：页头双通道监看与派生计数", async ({ p
   expect(traceColors[1]).toBe("rgb(111, 140, 255)");
   // 八个等长半波：只有相移标记两侧的半波在中线同侧，不能只画一条竖线。
   const psk = rows.nth(1).locator("svg");
+  const viewWidth = Number(
+    ((await psk.getAttribute("viewBox")) ?? "").trim().split(/[\s,]+/)[2],
+  );
   const wave = await psk.locator("path[stroke-width]").evaluate((path) => {
     const el = path as SVGPathElement;
     const length = el.getTotalLength();
@@ -224,8 +227,10 @@ test("现代风 RTTY / PSK31：页头双通道监看与派生计数", async ({ p
       signs: Array.from({ length: 8 }, (_, i) => Math.sign(point((i + 0.5) / 8).y - 14)),
     };
   });
-  await expect(psk.locator("path").last()).toHaveAttribute("d", "M60 2v24");
-  expect(wave.x).toBeCloseTo(60, 1);
+  const marker = await psk.locator("path").last().getAttribute("d");
+  const markerX = Number((/^M([\d.]+) 2v24$/.exec(marker ?? "") ?? [])[1]);
+  expect(markerX).toBeCloseTo(viewWidth / 2, 1);
+  expect(wave.x).toBeCloseTo(viewWidth / 2, 0);
   expect(wave.y).toBeCloseTo(14, 1);
   expect(wave.signs).toEqual([-1, 1, -1, 1, 1, -1, 1, -1]);
   await expect(page.locator(".md-rt-monitor-note")).toHaveText(COPY.zh.monitorNote);

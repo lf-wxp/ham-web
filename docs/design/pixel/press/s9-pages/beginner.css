@@ -497,8 +497,9 @@
 }
 
 .s9-bgn-rig-svg {
-  width: 108px;
+  width: auto;
   height: 64px;
+  max-width: 100%;
   opacity: .9;
 }
 
@@ -891,7 +892,7 @@
 
 .s9-bgn-rig-svg {
     width: 64px;
-    height: 48px;
+    height: auto;
   }
 
 .s9-bgn-rig-fields {
@@ -1035,7 +1036,7 @@
 
 #board[data-view='mobile'] .s9-bgn-rig-svg {
   width: 64px;
-  height: 48px;
+  height: auto;
 }
 
 #board[data-view='mobile'] .s9-bgn-rig-fields {
@@ -1116,7 +1117,7 @@
 
 #board[data-view='mobile'][data-mw='360'] .s9-bgn-rig-svg {
   width: 56px;
-  height: 42px;
+  height: auto;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-bgn-qso-big b {

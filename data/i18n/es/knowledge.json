@@ -1843,5 +1843,16 @@
   "knowledge.bc-last-kicker": "ÚLTIMA RAYA",
   "knowledge.bc-how-title": "05 CÓMO ESCUCHAR",
   "knowledge.bc-acc-el": "RELOJ / ESTIMACIÓN",
-  "knowledge.bc-acc-title": "Precisión"
+  "knowledge.bc-acc-title": "Precisión",
+  "knowledge.sp-kicker": "PROPAGACIÓN / RUTAS ESPECIALES",
+  "knowledge.sp-title-en": "PROPAGACIÓN ESPECIAL",
+  "knowledge.sp-mode-count": {"one": "{} modo", "other": "{} modos"},
+  "knowledge.sp-layer-count": {"one": "{} capa de ruta", "other": "{} capas de ruta"},
+  "knowledge.sp-scope": "Solo consulta rápida: nombres, principios y rasgos clave de seis rutas no convencionales. El pronóstico de propagación, la aurora y EME corresponden a /muf, /aurora y /eme.",
+  "knowledge.sp-sect-title": "CAPAS DE RUTA",
+  "knowledge.sp-sect-aria": "Seis modos especiales de propagación agrupados por capa de ruta",
+  "knowledge.sp-sect-note": "De arriba abajo, A → C; el orden de capas es ilustrativo, no una lectura de altura.",
+  "knowledge.sp-paths-title": "01 SEIS RUTAS",
+  "knowledge.sp-paths-foot": "Tres grupos según la capa que usa la ruta: A espacio, B ionosfera, C troposfera. Los perfiles solo muestran qué capa toma la señal para ir y volver; no son lecturas de altura ni representan frecuencia, distancia o presupuesto de enlace.",
+  "knowledge.sp-card-peak": "Pico · {}"
 }

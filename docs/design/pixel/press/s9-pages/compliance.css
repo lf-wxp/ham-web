@@ -921,7 +921,7 @@
   text-decoration: underline;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-cmpl-head {
     flex-direction: column;
   }
@@ -929,7 +929,6 @@
 .s9-cmpl-head-side {
     flex: none;
     width: 100%;
-    max-width: 480px;
   }
 }
 
@@ -1035,7 +1034,6 @@
 #board[data-view='mobile'] .s9-cmpl-head-side {
   flex: none;
   width: 100%;
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-cmpl-readout {

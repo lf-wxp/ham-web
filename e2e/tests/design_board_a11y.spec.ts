@@ -694,6 +694,64 @@ test("设计板首页视口预览：900–1023 两栏，640–899 窄平板专�
   expect(problems).toEqual([]);
 });
 
+test("S9 与 PIXEL 设计板：平板页头整宽重绘，测量实验室箭尖对齐线尾", async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  // 分别覆盖右栏、内卡和图本身被限宽的情况。复用同一页改变宽度，验证重绘而非首帧快照。
+  const samples = [
+    ["antenna-farm", "af", "figure", 268],
+    ["antenna-analyzer", "anz", "plate", 200],
+    ["measurement-lab", "mlab", "bench", 187],
+  ] as const;
+  for (const skin of ["S9", "PIXEL"]) {
+    for (const [route, prefix, card, maxHeight] of samples) {
+      if (skin === "S9") {
+        await switchBoard(page, `pg_${route.replaceAll("-", "_")}`, "dark");
+      } else {
+        await page.goto(`${PIXEL_BOARD}?embed=1#/${route}`);
+      }
+      const head = page.locator(`.s9-${prefix}-head`);
+      const panel = head.locator(`.s9-${prefix}-${card}`);
+      const svg = panel.locator("svg");
+      await expect(svg).toBeVisible();
+      let previous = 0;
+      for (const width of [640, 768]) {
+        await page.setViewportSize({ width, height: 900 });
+        await settleFrames(page);
+        const tag = `${skin} ${route} @ ${width}`;
+        const headWidth = (await head.boundingBox())!.width;
+        expect((await panel.boundingBox())!.width, tag).toBeCloseTo(headWidth, 0);
+        const chart = await svg.evaluate((el: SVGSVGElement) => {
+          const box = el.getBoundingClientRect();
+          const parent = el.parentElement!;
+          const style = getComputedStyle(parent);
+          return {
+            available: parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+            width: box.width,
+            height: box.height,
+            viewWidth: el.viewBox.baseVal.width,
+          };
+        });
+        expect(Math.abs(chart.width - chart.available), tag).toBeLessThanOrEqual(1);
+        expect(chart.height, tag).toBeLessThanOrEqual(maxHeight + 0.5);
+        expect(chart.viewWidth, tag).toBeGreaterThan(previous);
+        previous = chart.viewWidth;
+        if (prefix === "mlab") {
+          const delta = await svg.evaluate((el) => {
+            const line = el.querySelector<SVGPathElement>(".s9-mlab-bench-fwd")!;
+            const tip = el.querySelector<SVGPathElement>(".s9-mlab-bench-fwd-head")!.getBBox();
+            const end = line.getPointAtLength(line.getTotalLength());
+            return Math.hypot(tip.x + tip.width - end.x, tip.y + tip.height / 2 - end.y);
+          });
+          expect(delta, `${tag} 正向箭尖`).toBeLessThan(0.01);
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test("设计板视口宽度可自定义（S9 与 PIXEL 同口径）", async ({ page }) => {
   test.setTimeout(120_000);
   const problems = collectProblems(page);

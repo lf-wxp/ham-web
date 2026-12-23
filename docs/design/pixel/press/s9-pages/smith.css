@@ -974,7 +974,7 @@
   line-height: 1.6;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-sm-head {
     flex-direction: column;
   }
@@ -982,9 +982,10 @@
 .s9-sm-head-side {
     flex-basis: auto;
     width: 100%;
-    max-width: 460px;
   }
+}
 
+@media (max-width: 1024px) {
 .s9-sm-readout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1123,7 +1124,6 @@
 #board[data-view='mobile'] .s9-sm-head-side {
   flex-basis: auto;
   width: 100%;
-  max-width: 460px;
 }
 
 #board[data-view='mobile'] .s9-sm-readout {

@@ -503,11 +503,27 @@ test("现代风传播与电离层：页头剖面仪、01 剖面、02 路径、03
       .locator(".md-pr-glyph")
       .evaluateAll((els) => els.map((el) => el.getAttribute("aria-hidden"))),
   ).toEqual(["true", "true", "true", "true"]);
-  expect(
-    await paths
-      .locator(".md-pr-glyph")
-      .evaluateAll((els) => els.map((el) => el.getAttribute("viewBox"))),
-  ).toEqual(["0 0 220 96", "0 0 220 96", "0 0 220 96", "0 0 220 96"]);
+  const glyphBoxes = await paths
+    .locator(".md-pr-glyph")
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const box = el.getBoundingClientRect();
+        const vb = (el.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
+        return {
+          preserve: el.getAttribute("preserveAspectRatio"),
+          vw: vb[2],
+          vh: vb[3],
+          boxW: box.width,
+          boxH: box.height,
+        };
+      }),
+    );
+  expect(glyphBoxes).toHaveLength(4);
+  for (const box of glyphBoxes) {
+    expect(box.preserve, "传播形态图不再用 preserveAspectRatio=none").toBeNull();
+    expect(box.vh, "传播形态图 viewBox 高度保持 96").toBe(96);
+    expect(box.vw / box.vh, "传播形态图宽高比跟随卡片").toBeCloseTo(box.boxW / box.boxH, 1);
+  }
   await expect(paths.locator(".md-pr-paths-foot")).toHaveText(COPY.zh.pathsFoot);
 
   // 03 关键概念：两列 10 条，序号 + 分类 + 术语键 + 术语 + 定义。

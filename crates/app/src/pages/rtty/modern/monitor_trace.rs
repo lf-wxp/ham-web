@@ -1,8 +1,14 @@
 //! 监看迹线（装饰）：FSK 双音方波与 PSK 相移正弦只表示形态，不表示实测频谱。
 //!
 //! 读屏跳过（`aria-hidden`）；语义由左侧通道名与右侧读数承担。
+//! 页头右栏铺满整宽时按 SVG 自身宽度横向重绘（高度锁 26px，几何在
+//! `ham_web_core::page_head_svg::rtty_monitor_geometry`）；相移中线随 `viewBox` 移到中点。
 
+use ham_web_core::page_head_svg::{RttyMonitorKind, rtty_monitor_geometry};
 use leptos::prelude::*;
+use leptos::svg;
+
+use crate::kit_modern::use_svg_width;
 
 /// 两条通道的迹线形态。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,17 +21,29 @@ pub(super) enum TraceKind {
 
 #[component]
 pub(super) fn MonitorTrace(kind: TraceKind) -> impl IntoView {
+  let glyph = NodeRef::<svg::Svg>::new();
+  let width = use_svg_width(glyph);
+  let core_kind = match kind {
+    TraceKind::Fsk => RttyMonitorKind::Fsk,
+    TraceKind::Bpsk => RttyMonitorKind::Bpsk,
+  };
+  let geo = Memo::new(move |_| rtty_monitor_geometry(width.get(), core_kind));
   match kind {
     TraceKind::Fsk => view! {
-      <svg viewBox="0 0 120 28" fill="none" aria-hidden="true">
+      <svg
+        viewBox=move || geo.with(|g| g.view_box.clone())
+        fill="none"
+        aria-hidden="true"
+        node_ref=glyph
+      >
         <path
-          d="M0 8h120M0 20h120"
+          d=move || geo.with(|g| g.guide.clone())
           stroke="currentColor"
           stroke-opacity=".18"
           stroke-dasharray="2 3"
         ></path>
         <path
-          d="M0 20h12V8h12v12h12V8h12v12h12V8h12v12h12V8h12v12h12V8h12"
+          d=move || geo.with(|g| g.wave.clone())
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linejoin="round"
@@ -33,23 +51,27 @@ pub(super) fn MonitorTrace(kind: TraceKind) -> impl IntoView {
       </svg>
     }
     .into_any(),
-    // 在 x=60 重新指定控制点，反转过零斜率；沿用平滑指令 s 会保持同相。
     TraceKind::Bpsk => view! {
-      <svg viewBox="0 0 120 28" fill="none" aria-hidden="true">
+      <svg
+        viewBox=move || geo.with(|g| g.view_box.clone())
+        fill="none"
+        aria-hidden="true"
+        node_ref=glyph
+      >
         <path
-          d="M0 14h120"
+          d=move || geo.with(|g| g.guide.clone())
           stroke="currentColor"
           stroke-opacity=".18"
           stroke-dasharray="2 3"
         ></path>
         <path
-          d="M0 14c5-9 10-9 15 0s10 9 15 0 10-9 15 0 10 9 15 0c5 9 10 9 15 0s10-9 15 0 10 9 15 0 10-9 15 0"
+          d=move || geo.with(|g| g.wave.clone())
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linecap="round"
         ></path>
         <path
-          d="M60 2v24"
+          d=move || geo.with(|g| g.marker.clone())
           stroke="currentColor"
           stroke-opacity=".35"
           stroke-dasharray="2 3"

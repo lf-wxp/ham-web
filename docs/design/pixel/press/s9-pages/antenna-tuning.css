@@ -643,7 +643,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-at-head {
     flex-direction: column;
   }
@@ -651,11 +651,9 @@
 .s9-at-head-side {
     width: 100%;
   }
+}
 
-.s9-at-scope {
-    max-width: 460px;
-  }
-
+@media (max-width: 1024px) {
 .s9-at-readout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -676,10 +674,6 @@
 }
 
 @media (max-width: 900px) {
-.s9-at-scope {
-    max-width: 100%;
-  }
-
 .s9-at-step {
     grid-template-columns: 38px minmax(0, 1fr);
     align-items: start;
@@ -787,10 +781,6 @@
 
 #board[data-view='mobile'] .s9-at-head-side {
   width: 100%;
-}
-
-#board[data-view='mobile'] .s9-at-scope {
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-at-readout {

@@ -197,9 +197,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **11.74 MiB**（12,305,859 B，2026-12-22 现代风国际信标网络页二轮审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **2.94 MiB**（3,086,249 B，2026-12-22；预算 3,095,000 B，余量 8,751 B ≈ 0.28%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 121.6 KiB（JS 16,743 B / 样式表 124,469 B，2026-12-22；样式表余量 531 B ≈ 0.42%） | 样式表预算 125,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **11.81 MiB**（12,379,776 B，2026-12-23 图例统一审核修复后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **2.96 MiB**（3,101,660 B，2026-12-23；预算 3,105,000 B，余量 3,340 B ≈ 0.11%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 122.4 KiB（JS 16,743 B / 样式表 125,335 B，2026-12-23；样式表余量 1,665 B ≈ 1.31%） | 样式表预算 127,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -328,6 +328,14 @@
 
 - **2026-12-22 [国际信标网络审核修复](../design/modern/s9-beacons-page-redesign.md) §10.1**：隔离秒级进度和按台更新的订阅，复用序号格式化，稳定徽标占位。相对落地版，主包 wasm raw −3,571 B、br −1,054 B，样式表 br +32 B，JS 胶水 −25 B，`sw.js` +25 B 至 5,277 B。仅同步实测基线，不放宽预算。
 - **2026-12-22 [国际信标网络二轮审核](../design/modern/s9-beacons-page-redesign.md) §10.2**：结构面板圆角回 `--md-r-sm`、轮询表徽标列恢复 `minmax(38/36/34px, auto)` 基准、zh 纯拉丁 / 数字微标签回 10 / 11px、删除 `md-bc-count` 死样式（`md-bc-*` 75 → 74 类、`modern-classes.md` 3893 → 3892 类），西语剩余秒数改复数变体并走 `tp`。相对上条，主包 wasm raw 12,305,807 → **12,305,859 B**（+52 B），br 3,085,660 → **3,086,249 B**（+589 B，余 8,751 B ≈ 0.28%）；样式表 raw 1,363,558 → **1,363,462 B**（−96 B），br 124,498 → **124,469 B**（−29 B，余 531 B ≈ 0.42%）；JS 胶水 **16,743 B** 不变；`sw.js` br 5,277 → **5,258 B**（−19 B）；`decode-worker.js` 2,896 B 不变。仅同步 `perf-budget.json` 实测基线，预算上限不变（wasm 3,095,000 B、样式表 125,000 B）。回归见设计文档 §10.2。
+
+- **2026-12-22 预算放到 3,099,000 B / 127,000 B（现代风特殊传播方式页落地）**：`/special-prop` 按 S9 三层路径图版落地（新分片 `kit/67-special-prop.css` 的 340px 三层分层仪 / 01 三组六卡 / 420×120 共享层线剖面 / 原理·特点判读块与读法键，50 个 `md-sp-*` 类；core 补 `SpTone` / `SpGroupMeta` / `SP_GROUPS` / `SpModeMeta` / `SP_MODE_META` / `text_count` 与 5 条单测，仅常量表与线性视图，无重计算可拆进 Worker；新增 11 条三语 `knowledge.sp-*` 词条与 21 条派生标签译文，复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `TextValue` / `common.principle` / `knowledge.features` / `exam.formula-item-count`，未新增跨页通用组件）。实测主包 wasm raw 12,305,859 → **12,323,437 B**（+17,578 B），br 3,086,249 → **3,091,079 B**（+4,830 B，原上限 3,095,000 B 内）；样式表 raw 1,363,462 → **1,374,270 B**（+10,808 B），br 124,469 → **125,209 B**（+740 B，超出原上限 125,000 B 共 209 B）；JS 胶水 16,743 → **16,727 B**（−16 B）；`sw.js` **5,258 B** 不变；`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json` 基线并把上限调到 **3,099,000 B / 127,000 B**（余量约 0.26% / 1.43%），其余上限不变。页头与 01 六条路径同属首屏（唯一内容块，无 `Deferred`，不留占位）。回归见 [特殊传播方式设计文档](../design/modern/s9-special-propagation-page-redesign.md) §10。
+
+- **2026-12-22 特殊传播方式审核修复与同批页内示意小图重绘后实测（预算上限不变）**：`/special-prop` 审核 P3 修复（`--sp-ink` 改回设计板 `--md-blue` / `--md-green`、分层仪元信息按设计 11px；其中 `use_svg_width(node, enabled)` 只让监看实例注册观察的方案后续被 2026-12-23 图例统一改造的 `ResponsiveGlyph` 取代，见下方记录）；同批页内示意小图按盒子宽高比重绘（`sp_trace_geometry` / `dsp_filter_geometry` / `dsp_stage_geometry` / `fm_glyph_geometry` / `packet_bell_geometry` / `packet_direct_geometry` / `stat_spark_geometry` 与 `use_svg_size`，删 `preserveAspectRatio="none"`）。相对上条实测，主包 wasm raw 12,323,437 → **12,364,298 B**，br 3,091,079 → **3,096,772 B**（预算 3,099,000 B，余 2,228 B ≈ 0.07%）；样式表 raw 1,374,270 → **1,374,661 B**，br 125,209 → **125,316 B**（预算 127,000 B，余 1,684 B ≈ 1.33%）；JS 胶水 16,727 → **16,743 B**；`sw.js` br 5,258 → **5,250 B**；`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json` 基线与本文 §5.1，预算上限不变；主包余量已很紧，下一次新增页面前先评估可回收的单页视图与规则。回归见 [特殊传播方式设计文档](../design/modern/s9-special-propagation-page-redesign.md) §10.2。
+
+- **2026-12-23 设计板与产品页图例统一处理（预算放到 3,105,000 B）**：S9 / Pixel Press 197 板登记 27 个页内波形 / 图表重绘规格（`fit: 'box'` + `scaleX(vw, { keepArcs: true })`）与 13 个图标类 CSS 锁盒，产品侧新增 `page_head_svg::fit_svg_geometry` + `kit_modern::ResponsiveGlyph`，把 `/modulation`、`/digital-comms`、`/dsp`、`/packet`、`/propagation`、`/analog-modes` 的页内图例改为按容器盒子宽高比重绘，`/sdr`、`/aprs`、`/packet` 应用载荷、`/lora`、`/antennas` 的图标类锁盒居中，并去掉像素风 404 / `/ui-spec` 平线 `.pxl-flatline-svg` 的 `preserveAspectRatio="none"`（最后两处）。相对上条实测，主包 wasm raw 12,364,301 → **12,360,304 B**（−3,997 B，视图片段改由核心标记重绘后模板代码减少），br 3,100,527 → **3,099,291 B**（−1,236 B，略高于旧 3,099,000 B 上限 291 B，仍在 3,105,000 B 预算内）；样式表 br 125,343 → **125,417 B**（+74 B），JS 胶水 16,743 → **16,780 B**（+37 B），`sw.js` br 5,243 → **5,245 B**（+2 B），`decode-worker.js` 2,896 B 不变。保留主包预算 3,105,000 B 以容纳压缩波动，同步基线；样式表上限保持 127,000 B。回归见 `docs/design/modern/s9-console-design-spec.md` §3.8、`docs/ui/modern.md` §3 与 `responsive-svg.mjs`。
+
+- **2026-12-23 图例统一审核修复后实测（预算上限不变）**：修复固定比例小图 CSS 锁盒（SDR / APRS / Packet 应用载荷改为 `width: 100%; max-width: 设计宽; height: auto`），几何组件改用 `Memo` 缓存单次计算、`watch_box` 用 `batch` 同帧写宽高并改用 SVG `getBoundingClientRect()`，删除死代码 `mod_monitor_geometry` 与 `use_svg_width` 的 `enabled` 分支，补窄盒 / 解析边界与单测。相对上条实测，主包 wasm raw 12,360,304 → **12,379,776 B**（+19,472 B，`PartialEq` 派生与 `Memo` 比较逻辑），br 3,099,291 → **3,101,660 B**（+2,369 B，余量 3,340 B ≈ 0.11%，预算仍为 3,105,000 B）；样式表 br 125,417 → **125,335 B**（−82 B）；JS 胶水 br 16,780 → **16,743 B**（−37 B）；`sw.js` br 5,245 → **5,246 B**（+1 B）；`decode-worker.js` 2,896 B 不变。已同步 `perf-budget.json` 基线与 §5.1；主包余量已很紧，后续再加页面 / 图例前需先评估可回收体积。
 
 ### 5.3 路由分包：三条路与裁定
 

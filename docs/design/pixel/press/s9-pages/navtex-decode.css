@@ -708,7 +708,9 @@ html[data-anim='off'] .s9-nv-spin {
 }
 
 .s9-nv-session-mark {
+  display: flex;
   flex: none;
+  align-items: center;
   width: 64px;
   color: var(--accent);
 }
@@ -716,7 +718,7 @@ html[data-anim='off'] .s9-nv-spin {
 .s9-nv-session-mark svg {
   display: block;
   width: 100%;
-  height: 22px;
+  height: auto;
 }
 
 .s9-nv-session-file {

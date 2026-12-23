@@ -645,7 +645,9 @@
   .md-apr-use-glyph {
     display: block;
     width: 100%;
-    height: 58px;
+    max-width: 99.4px;
+    height: auto;
+    margin-inline: auto;
   }
 
   .md-apr-glyph-line {
@@ -810,7 +812,7 @@
     }
 
     .md-apr-use-glyph {
-      height: 52px;
+      max-width: 89.1px;
     }
   }
 
