@@ -1,0 +1,1304 @@
+/* ============================================================
+   EME 月面反射 /eme（现代风 · EARTH–MOON–EARTH LINK 地月地链路台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/eme.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-eme-*` 段，
+   以及 `docs/design/modern/s9-eme-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `5 概念 · 3 要求 ·
+   3 要点 · 8 频段` / 副标题 / 范围说明 + 340px 地月地链路仪与窄屏三段尺）→
+   01 计划器（频段键 + 参数表单 + 此刻读数）→ 02 仰角剖面与时刻表 →
+   03 本台与共同窗口条 → 04 五概念卡 → 05 设备要求台账 → 06 操作要点。
+   页头与 01 同在第一帧；02–06 各自包 `Deferred`，占位按三语实测下限。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与面板脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+
+   视口断点归一化到 1024 / 900 / 720 / 480；中文界面下含中文的小字走 `--md-text-*`
+   （zh 抬到 12px 起），纯拉丁 / 数字微标签保持设计字号。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与语义色 ---------- */
+  .md-eme-page {
+    --eme-tone: var(--md-border-strong);
+    --eme-ink: var(--md-fg-muted);
+  }
+
+  .md-eme-page [data-tone='accent'] {
+    --eme-tone: var(--md-accent);
+    --eme-ink: var(--md-accent-ink);
+  }
+
+  .md-eme-page [data-tone='blue'] {
+    --eme-tone: var(--md-blue);
+    --eme-ink: var(--md-blue);
+  }
+
+  .md-eme-page [data-tone='gold'] {
+    --eme-tone: var(--md-gold);
+    --eme-ink: var(--md-gold-ink);
+  }
+
+  .md-eme-page [data-tone='green'] {
+    --eme-tone: var(--md-green);
+    --eme-ink: var(--md-green);
+  }
+
+  .md-eme-planner,
+  .md-eme-horizon,
+  .md-eme-windows,
+  .md-eme-concepts-panel,
+  .md-eme-reqs,
+  .md-eme-tips-panel {
+    min-width: 0;
+  }
+
+  /* ---------- 页头右栏：地月地链路仪 ---------- */
+  .md-eme-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-eme-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-eme-page .md-eme-scope {
+    font-size: 12.5px;
+  }
+
+  /* 计数按设计板全档 12px；覆盖共享规则在 <720 给西文降到更小的一档。 */
+  .md-eme-page .md-eme-count {
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-inst {
+    width: 100%;
+  }
+
+  .md-eme-link {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-link-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-link-figure {
+    padding: 2px 8px 0;
+  }
+
+  .md-eme-link-svg {
+    display: block;
+    width: 100%;
+    height: 146px;
+  }
+
+  .md-eme-link-ground {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-mast {
+    fill: none;
+    stroke: var(--md-fg);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-beam {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-dasharray: 4 4;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-beam--back {
+    stroke: var(--md-accent);
+    stroke-opacity: .55;
+  }
+
+  .md-eme-link-moon {
+    fill: color-mix(in srgb, var(--md-blue) 12%, transparent);
+    stroke: var(--md-blue);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-crater {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-opacity: .45;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-term {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-link-dot {
+    fill: var(--md-accent);
+  }
+
+  .md-eme-link-t {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+  }
+
+  /* 含中文的「平均单程 / 往返损耗」走最小可读字号：英文 10px、中文 12px。 */
+  .md-eme-link-t--sub {
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-link-t--accent {
+    fill: var(--md-accent-ink);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .md-eme-link-t--moon {
+    fill: var(--md-blue);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .md-eme-link-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px 10px 7px;
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-eme-link-legend span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .md-eme-link-legend b {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-eme-link-legend i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-eme-link-note {
+    margin: 0;
+    padding: 5px 10px 9px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* 窄屏三段尺：完整链路仪在 <720 收起，只留三个固定量。 */
+  .md-eme-inst-lite {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-inst-lite span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-eme-inst-lite span:first-child {
+    border-left: 0;
+  }
+
+  .md-eme-inst-lite b {
+    color: var(--md-accent-ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .md-eme-inst-lite i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 01 计划器 ---------- */
+  .md-eme-intro {
+    max-width: 100ch;
+    margin: 0;
+    padding: 12px 16px 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-eme-band-strip {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px 16px 0;
+  }
+
+  .md-eme-band-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-eme-band-chips .md-chip {
+    justify-content: center;
+    min-width: 0;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .md-eme-band-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-eme-planner-body {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .md-eme-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 12px 12px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-form-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .md-eme-fields .md-field {
+    min-width: 0;
+  }
+
+  .md-eme-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding-top: 2px;
+  }
+
+  .md-eme-form-hint {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-now {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+    padding: 11px 12px 12px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-eme-need {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-eme-now-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed var(--md-border);
+  }
+
+  .md-eme-now-stamp {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    letter-spacing: .02em;
+  }
+
+  .md-eme-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-eme-state i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--md-gold);
+  }
+
+  .md-eme-state[data-on='1'] i {
+    background-color: var(--md-green);
+  }
+
+  .md-eme-reads {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 12px;
+  }
+
+  .md-eme-read {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .md-eme-read-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-read b {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--md-fg);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+  }
+
+  .md-eme-read b i {
+    color: var(--md-fg-muted);
+    /* 度数 / 单位是纯拉丁微标签，按设计字号 11px（不随 --md-text-2xs 在中文下抬到 13px）。 */
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .md-eme-read-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-eme-now-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-eme-now-foot-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-eme-now-line {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 02 未来 24 小时 ---------- */
+  .md-eme-empty {
+    margin: 0;
+    padding: 12px 16px 14px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-eme-profile {
+    margin: 12px 16px 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-profile-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-profile-figure {
+    position: relative;
+    padding: 4px 8px 0;
+  }
+
+  .md-eme-profile-svg {
+    display: block;
+    width: 100%;
+    height: 132px;
+  }
+
+  .md-eme-profile-window {
+    fill: color-mix(in srgb, var(--md-accent) 8%, transparent);
+  }
+
+  .md-eme-profile-line {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-profile-threshold {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-dasharray: 3 4;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-profile-curve {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-profile-stem {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-eme-profile-dot {
+    fill: var(--md-accent);
+  }
+
+  .md-eme-profile-flag {
+    position: absolute;
+    top: 44%;
+    right: 10px;
+    max-width: 46%;
+    padding: 0 4px;
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+    text-align: right;
+  }
+
+  .md-eme-profile-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 2px 10px 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-eme-profile-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 2px 10px 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-profile-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .md-eme-profile-legend i {
+    flex: none;
+    width: 14px;
+    height: 0;
+    border-top: 2px solid var(--md-accent);
+  }
+
+  .md-eme-profile-legend span[data-tone='threshold'] i {
+    border-top: 1px dashed var(--md-blue);
+  }
+
+  .md-eme-profile-legend span[data-tone='window'] i {
+    height: 8px;
+    border: 0;
+    background-color: color-mix(in srgb, var(--md-accent) 16%, transparent);
+  }
+
+  .md-eme-profile-note {
+    margin: 0;
+    padding: 0 10px 9px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-eme-tbl-wrap {
+    margin: 12px 16px 0;
+    overflow-x: auto;
+  }
+
+  .md-eme-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .md-eme-tbl thead th {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--md-border-strong);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font);
+    font-size: var(--md-text-xs);
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-eme-tbl thead th:first-child {
+    text-align: left;
+  }
+
+  .md-eme-tbl tbody th,
+  .md-eme-tbl tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg);
+    font-size: 12.5px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-eme-tbl tbody th {
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .md-eme-tbl tbody tr:last-child th,
+  .md-eme-tbl tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* ---------- 03 可用窗口 ---------- */
+  .md-eme-window-block {
+    margin: 12px 16px 0;
+    padding: 10px 12px 8px;
+    border: 1px solid var(--md-border);
+    border-left: 3px solid var(--md-accent);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-window-block--mutual {
+    border-left-color: var(--md-blue);
+  }
+
+  .md-eme-window-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-eme-window-head span:first-child {
+    min-width: 0;
+  }
+
+  .md-eme-window-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 0 0;
+    list-style: none;
+  }
+
+  .md-eme-window {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .md-eme-win-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .md-eme-win-kind {
+    flex: none;
+    padding: 1px 5px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-window[data-kind='mutual'] .md-eme-win-kind {
+    border-color: var(--md-blue);
+    color: var(--md-blue);
+  }
+
+  .md-eme-win-text {
+    min-width: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* 窗口条：24 h 轴上的起止；只表位置，不表示强度。 */
+  .md-eme-win-track {
+    position: relative;
+    height: 8px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-eme-win-span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--md-eme-from);
+    width: calc(var(--md-eme-to) - var(--md-eme-from));
+    border-radius: var(--md-r-xs);
+    background-color: color-mix(in srgb, var(--md-accent) 58%, transparent);
+  }
+
+  .md-eme-window[data-kind='mutual'] .md-eme-win-span {
+    background-color: color-mix(in srgb, var(--md-blue) 50%, transparent);
+  }
+
+  .md-eme-win-tick {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: var(--md-eme-at);
+    width: 1px;
+    background-color: var(--md-accent);
+  }
+
+  .md-eme-window[data-kind='mutual'] .md-eme-win-tick {
+    background-color: var(--md-blue);
+  }
+
+  .md-eme-win-clip {
+    margin: 0;
+    padding: 4px 7px;
+    border-left: 2px solid var(--md-gold);
+    background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-eme-window-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0;
+    padding-top: 6px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-eme-window-none {
+    margin: 0;
+    padding-top: 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-eme-window-note {
+    margin: 10px 16px 0;
+    padding: 8px 10px;
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+  }
+
+  .md-eme-window-note p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-eme-note {
+    margin: 0;
+    padding: 10px 16px 12px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 04 核心概念 ---------- */
+  .md-eme-concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .md-eme-concept {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 13px 13px;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--md-accent);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eme-concept:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .md-eme-c-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .md-eme-c-no {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-eme-c-en {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-eme-concept h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .md-eme-concept p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-eme-c-read {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-eme-c-read span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-c-read b {
+    color: var(--md-blue);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 05 设备要求 ---------- */
+  .md-eme-req-head {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 10px 16px 4px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-eme-req-list {
+    margin: 0;
+    padding: 2px 16px 8px;
+    list-style: none;
+  }
+
+  .md-eme-req {
+    --eme-tone: var(--md-border-strong);
+    --eme-ink: var(--md-fg-muted);
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-eme-req:last-child {
+    border-bottom: 0;
+  }
+
+  .md-eme-req-id {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--eme-tone);
+  }
+
+  .md-eme-req-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-eme-req-item {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-eme-req-en {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-eme-req-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .md-eme-req-main b {
+    color: var(--eme-ink);
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+
+  .md-eme-req-main p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-eme-req-tag {
+    align-self: center;
+    padding: 2px 6px;
+    border: 1px solid var(--eme-tone);
+    border-radius: var(--md-r-xs);
+    color: var(--eme-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* ---------- 06 操作要点 ---------- */
+  .md-eme-ops {
+    margin: 0;
+    padding: 2px 16px 8px;
+    list-style: none;
+  }
+
+  .md-eme-op {
+    display: grid;
+    grid-template-columns: 30px 44px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 两字中文标签只需 44px；英西语给最长标签留足空间，三行正文仍对齐。 */
+  @media (width >= 720px) {
+    .md-eme-op:lang(en),
+    .md-eme-op:lang(es) {
+      grid-template-columns: 30px 6rem minmax(0, 1fr);
+    }
+  }
+
+  .md-eme-op:last-child {
+    border-bottom: 0;
+  }
+
+  .md-eme-op-no {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eme-op-tag {
+    color: var(--md-accent-ink);
+    font-size: 13px;
+  }
+
+  .md-eme-op p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  /* ---------- 平板：页头纵排，链路仪整宽 ---------- */
+  @media (width < 1024px) {
+    .md-eme-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-eme-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-eme-link-svg {
+      height: 132px;
+    }
+
+    .md-eme-planner-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-eme-band-strip {
+      align-items: start;
+    }
+
+    .md-eme-band-label {
+      padding-top: 7px;
+    }
+  }
+
+  /* ---------- ≤900：时刻表变 2 × 3 行卡，概念卡单列 ---------- */
+  @media (width < 900px) {
+    .md-eme-concept-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-eme-concept:last-child {
+      grid-column: auto;
+    }
+
+    .md-eme-tbl-wrap {
+      overflow-x: visible;
+    }
+
+    .md-eme-tbl {
+      display: block;
+    }
+
+    .md-eme-tbl thead {
+      display: none;
+    }
+
+    .md-eme-tbl tbody {
+      display: grid;
+      gap: 8px;
+    }
+
+    .md-eme-tbl tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--md-border);
+      border-radius: var(--md-r-sm);
+      background-color: var(--md-surface-2);
+    }
+
+    .md-eme-tbl tbody th,
+    .md-eme-tbl tbody td {
+      display: grid;
+      /* 标签独占一行，长译文不能把带正负号的读数挤成竖排。 */
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      gap: 2px;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+
+    .md-eme-tbl tbody th::before,
+    .md-eme-tbl tbody td::before {
+      content: attr(data-label);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      color: var(--md-fg-muted);
+      font-family: var(--md-font);
+      font-size: var(--md-text-xs);
+      line-height: 1.3;
+    }
+
+    .md-eme-tbl .md-eme-t-time::before {
+      content: none;
+    }
+
+    .md-eme-tbl .md-eme-t-time {
+      font-size: 13px;
+    }
+  }
+
+  /* ---------- 窄屏：链路仪收成三段尺，计划器与台账上下排 ---------- */
+  @media (width < 720px) {
+    .md-eme-page .md-eme-scope {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-eme-title-en {
+      font-size: 10px;
+    }
+
+    .md-eme-link {
+      display: none;
+    }
+
+    .md-eme-inst-lite {
+      display: grid;
+    }
+
+    .md-eme-band-strip {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+    }
+
+    .md-eme-band-label {
+      padding-top: 0;
+    }
+
+    .md-eme-reads {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-eme-read b {
+      font-size: 20px;
+    }
+
+    .md-eme-req-head {
+      display: none;
+    }
+
+    .md-eme-req {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 10px;
+      align-items: start;
+      padding-left: 10px;
+      border-left: 2px solid var(--eme-tone);
+    }
+
+    .md-eme-req-id {
+      flex-direction: row;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-eme-req-main {
+      grid-column: 1 / -1;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-eme-req-tag {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .md-eme-op {
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 3px 8px;
+    }
+
+    .md-eme-op p {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- 480 以下：频段键 2 列、读取 2 列、字段单列 ---------- */
+  @media (width < 480px) {
+    .md-eme-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-eme-reads {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-eme-read b {
+      font-size: 19px;
+    }
+
+    .md-eme-planner-body,
+    .md-eme-intro {
+      padding-left: 13px;
+      padding-right: 13px;
+    }
+
+    .md-eme-profile,
+    .md-eme-tbl-wrap,
+    .md-eme-window-block,
+    .md-eme-window-note {
+      margin-left: 13px;
+      margin-right: 13px;
+    }
+
+    .md-eme-concept-grid,
+    .md-eme-req-list,
+    .md-eme-ops {
+      padding-left: 13px;
+      padding-right: 13px;
+    }
+
+    .md-eme-note,
+    .md-eme-empty {
+      padding-left: 13px;
+      padding-right: 13px;
+    }
+
+    .md-eme-window-axis span:nth-child(2),
+    .md-eme-window-axis span:nth-child(4) {
+      display: none;
+    }
+
+    .md-eme-concept h3 {
+      font-size: 16px;
+    }
+  }
+}
+
+/* `ChipGroup` 自带的 `flex flex-wrap` 工具类在 utilities 层，压过 components 层的网格声明，
+   所以频段键的网格布局写在层外用 `html[data-ui-style="modern"]` 门禁（只作用于现代风）。 */
+html[data-ui-style="modern"] .md-eme-band-chips[data-slot="chip-group"] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  align-items: stretch;
+}
+
+@media (width < 1024px) {
+  html[data-ui-style="modern"] .md-eme-band-chips[data-slot="chip-group"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width < 480px) {
+  html[data-ui-style="modern"] .md-eme-band-chips[data-slot="chip-group"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

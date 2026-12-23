@@ -901,6 +901,120 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  async function checkEmeFirstFrame(page: Page, grid: string, tableRem: number, windowsRem: number) {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.clock.setFixedTime(new Date("2026-11-10T00:00:00Z"));
+    await page.addInitScript((gridsquare) => {
+      if (window !== window.top) return;
+      localStorage.setItem(
+        "station-book",
+        JSON.stringify({
+          next_id: 2,
+          active_id: 1,
+          profiles: [
+            { id: 1, label: "", callsign: "", operator: "", gridsquare, rig: "", antenna: "" },
+          ],
+        }),
+      );
+    }, grid);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate((grid) => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-eme-page .md-page-head",
+        grid ? ".md-eme-planner .md-eme-now-head" : ".md-eme-planner .md-eme-need",
+        grid && grid !== "OR89" ? ".md-eme-horizon .md-eme-tbl tbody tr" : ".md-eme-horizon .md-eme-empty",
+        !grid ? ".md-eme-windows .md-eme-empty" : grid === "OM89"
+          ? ".md-eme-windows .md-eme-window"
+          : ".md-eme-windows .md-eme-window-none",
+        ".md-eme-concepts-panel .md-eme-concept",
+        ".md-eme-reqs .md-eme-req",
+        ".md-eme-tips-panel .md-eme-op",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-eme-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/eme";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    }, grid);
+    expect(batches, "页头、计划器、时刻表、窗口、概念、要求与要点都应挂载").not.toContain(0);
+    expect(batches.slice(0, 2), "页头与 01 计划器同步出现").toEqual([batches[0], batches[0]]);
+    for (const [index, marker] of batches.slice(2).entries()) {
+      expect(marker, `第 ${index + 3} 块应晚于首帧`).toBeGreaterThan(batches[0]);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [
+      ".md-eme-horizon",
+      ".md-eme-windows",
+      ".md-eme-concepts-panel",
+      ".md-eme-reqs",
+      ".md-eme-tips-panel",
+    ];
+    const heights = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => document.querySelector(selector)?.offsetHeight ?? 0),
+      panels,
+    );
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    expect(placeholders).toHaveLength(panels.length);
+    expect(placeholders[0], "时刻表按数据量占位").toBeCloseTo(tableRem * rem, 0);
+    expect(placeholders[1], "窗口按有无计划与窗口占位").toBeCloseTo(windowsRem * rem, 0);
+    expect(placeholders[2], "概念首帧占位为 30rem").toBeCloseTo(30 * rem, 0);
+    expect(placeholders[3], "要求首帧占位为 18rem").toBeCloseTo(18 * rem, 0);
+    expect(placeholders[4], "要点首帧占位为 11rem").toBeCloseTo(11 * rem, 0);
+    for (const [index, height] of heights.entries()) {
+      expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  }
+
+  test("现代风 EME：页头与 01 计划器首帧可读，02–06 延迟挂载", async ({ page }) => {
+    await checkEmeFirstFrame(page, "OM89", 42, 14);
+  });
+
+  test("现代风 EME：未设本台网格时首帧占位不高于空态", async ({ page }) => {
+    await checkEmeFirstFrame(page, "", 5, 5);
+  });
+
+  test("现代风 EME：高纬无可见时刻时首帧占位不高于实高", async ({ page }) => {
+    await checkEmeFirstFrame(page, "OR89", 5, 10);
+  });
+
+  test("现代风 EME：可见时刻不足十行且未过门槛时使用短表占位", async ({ page }) => {
+    await checkEmeFirstFrame(page, "OP80", 16, 10);
+    const rows = await page.locator(".md-eme-tbl tbody tr").count();
+    expect(rows).toBeGreaterThan(0);
+    expect(rows).toBeLessThan(10);
+  });
+
   test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

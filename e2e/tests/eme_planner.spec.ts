@@ -71,7 +71,17 @@ test("EME 计划器：此刻的方位 / 仰角 / 月距 / 回波多普勒 / 月�
   await expect(status).toContainText(/受照 [01]%，渐盈/);
   // 00:00 时仰角只有 0.8°，低于默认的最低仰角 5°：现在还不是窗口；把门槛降到 0° 就高于了。
   await expect(status).toContainText("月球低于最低仰角，现在不是窗口");
-  await planner.getByLabel("最低仰角 (°)").fill("0");
+  const threshold = planner.getByLabel("最低仰角 (°)");
+  await threshold.fill("");
+  await planner.getByRole("button", { name: "按此刻刷新" }).click();
+  await expect(threshold).toHaveAttribute("aria-invalid", "true");
+  await expect(status).toContainText("请输入 −90° 到 90° 之间的最低仰角");
+  await expect(planner.locator('[data-slot="eme-windows-mine"]')).toHaveCount(0);
+  await threshold.fill("0.5");
+  await expect(threshold).not.toHaveAttribute("aria-invalid", "true");
+  expect(await threshold.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(true);
+  await expect(status).toContainText("月球高于最低仰角");
+  await threshold.fill("0");
   await expect(status).toContainText("月球高于最低仰角");
 });
 

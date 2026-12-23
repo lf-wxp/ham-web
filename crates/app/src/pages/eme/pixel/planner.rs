@@ -1,56 +1,45 @@
-use ham_web_core::eme_plan::{self, Mutual, signed, utc_stamp};
+use ham_web_core::eme::EME_BANDS_MHZ;
+use ham_web_core::eme_plan::{Mutual, signed, utc_stamp};
 use ham_web_core::moon::path_loss_delta_db;
 use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::pages::log::use_log_store;
 use crate::ui::{
-  Button, Field, Input, NumberField, SelectOption, SimpleSelect, Size, Table, TableBody, TableCell,
+  Button, Field, Input, InputType, SelectOption, SimpleSelect, Size, Table, TableBody, TableCell,
   TableDensity, TableHead, TableHeader, TableRow, Variant,
 };
 use crate::util::unique_id;
 
+use super::super::PlannerState;
 use super::window_list::WindowList;
-
-/// 常见 EME 频段（MHz）。取各业余波段的名义频率：回波多普勒与频率成正比，
-/// 0.1 MHz 的差只是 0.07%（144 MHz 下约 0.2 Hz），不必精确到各国的 EME 小段。
-const BANDS_MHZ: &[u32] = &[50, 144, 432, 1296, 2304, 3400, 5760, 10368];
-fn now_secs() -> f64 {
-  js_sys::Date::now() / 1000.0
-}
 
 /// 月球位置与 EME 窗口：本台（以及对方）的方位 / 仰角、月距、回波多普勒、月相与可用窗口。
 #[component]
-pub(super) fn EmePlanner() -> impl IntoView {
-  // 默认取日志里当前台站的网格；缺网格不硬算（`compute` 前就挡住），见模板里的 `radio.eme-need-grid` 提示。
-  let my_grid = RwSignal::new(use_log_store().active_station_untracked().gridsquare);
-  let dx_grid = RwSignal::new(String::new());
-  let band = RwSignal::new("144".to_owned());
-  let min_el = RwSignal::new(5.0_f64);
-  let now = RwSignal::new(now_secs());
+pub(super) fn PixelEmePlanner() -> impl IntoView {
+  let state = PlannerState::new();
+  let PlannerState {
+    my_grid,
+    dx_grid,
+    band,
+    min_el,
+    el_invalid,
+    now,
+    plan,
+  } = state;
 
   let my_id = unique_id("eme-my-grid");
   let dx_id = unique_id("eme-dx-grid");
   let band_id = unique_id("eme-band");
   let el_id = unique_id("eme-min-el");
 
-  let band_options: Vec<SelectOption> = BANDS_MHZ
+  let band_options: Vec<SelectOption> = EME_BANDS_MHZ
     .iter()
     .map(|m| SelectOption::new(m.to_string(), format!("{m} MHz")))
     .collect();
 
-  // 输入校验与数值都在 core 的 `eme_plan::plan` 里（带单测），这里只把信号喂进去。
-  let plan = Memo::new(move |_| {
-    let mhz = band.get().parse::<u32>().ok()?;
-    eme_plan::plan(&my_grid.get(), &dx_grid.get(), mhz, min_el.get(), now.get())
-  });
-
-  let readout = if crate::kit::is_modern_at_mount() {
-    "md-readout sm:col-span-2 space-y-1 tabular-nums"
-  } else {
-    "sm:col-span-2 space-y-1 bg-inset px-3 py-2 text-sm text-muted-foreground tabular-nums"
-  };
+  let readout =
+    "sm:col-span-2 space-y-1 bg-inset px-3 py-2 text-sm text-muted-foreground tabular-nums";
 
   view! {
     <SectionCard title=Signal::derive(move || t("radio.eme-planner-title"))>
@@ -80,32 +69,32 @@ pub(super) fn EmePlanner() -> impl IntoView {
           />
         </Field>
         <Field label=Signal::derive(move || t("radio.eme-min-el")) r#for=el_id.clone()>
-          <NumberField
+          <Input
             id=el_id
-            value=Signal::derive(move || min_el.get().to_string())
-            on_change=Callback::new(move |v: String| {
-              if let Ok(v) = v.trim().parse::<f64>() {
-                min_el.set(v);
-              }
-            })
-            controls=false
+            kind=InputType::Number
+            value=min_el
+            min="-90"
+            max="90"
+            step="any"
+            invalid=el_invalid
+            on_change=Callback::new(move |v: String| min_el.set(v))
           />
         </Field>
         <div class="sm:col-span-2">
           <Button
             variant=Variant::Outline
             size=Size::Sm
-            on_click=Callback::new(move |_| now.set(now_secs()))
+            on_click=Callback::new(move |_| now.set(super::super::now_secs()))
           >
             {move || t("radio.eme-refresh")}
           </Button>
         </div>
 
         <div class=readout role="status">
-          {move || match plan.get() {
-            None => view! { <span>{t("radio.eme-need-grid")}</span> }.into_any(),
+          {move || match plan.read().as_ref() {
+            None => view! { <span>{state.empty_reason()}</span> }.into_any(),
             Some(p) => {
-              let up = p.here.el_deg >= min_el.get();
+              let up = p.here.el_deg >= p.min_el;
               let trend = if p.phase.waxing { t("radio.eme-waxing") } else { t("radio.eme-waning") };
               let loss = path_loss_delta_db(p.here.range_km).map_or_else(|| "—".to_owned(), |d| signed(d, 2));
               view! {

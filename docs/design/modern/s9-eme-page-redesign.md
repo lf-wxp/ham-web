@@ -1,9 +1,9 @@
 # S9 · EME 月面反射（地月地）页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/eme` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/eme` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `eme`（`docs/design/modern/s9/src/pages/eme.js` + `s9/style/page-specific.css` 的 `.s9-eme-*` 段），
-> **产品页未改**（`crates/app/src/pages/eme/` 仍是「计划器卡 + 核心概念 + 三列设备表 + 要点 + 页尾」；
-> 现代风与像素风均未改）。
+> **现代风产品页已按本方案实现**（`crates/app/src/pages/eme/modern/`），像素风保留旧版
+> 「计划器卡 + 核心概念 + 三列设备表 + 要点 + 页尾」（`crates/app/src/pages/eme/pixel/`）；落地与审核记录见 §11–§14。
 > **功能基线**：`crates/app/src/pages/eme/{eme_page,eme_planner,window_list}.rs` 的**现行全部功能**——
 > 页头标题「EME 月面反射（地月地）」/ 副标题「天线阵列 · 功率 · 弱信号模式」；计划器「月球位置与通联窗口」的
 > 4 项输入（本台网格 / 对方网格（可选）/ EME 频段 8 档 / 最低仰角）、「按此刻刷新」、6 组此刻读数、未来 24 小时时刻表、
@@ -418,7 +418,7 @@ Earth-Moon-Earth，利用月球反射电波，实现地球任意两地通联。
 | 英文名 | `EARTH–MOON–EARTH` / `PATH LOSS` / `MOON WINDOW` / `LIBRATION FADING` / `FARADAY ROTATION`，10px mono | 译名，方便扫读 |
 | 术语 | `h4` 17px（360 下 16px） | 逐字 |
 | 说明 | 13px / 1.6，`text-wrap: pretty` | 逐字 |
-| 读法键 | `通联 / 损耗 / 依据 / 衰落 / 对策` + `地球任意两地 / 250dB+ / 月球位置 + 多普勒 / 0.1～数 Hz / 圆极化` | 只摘原文里的词与数字 |
+| 读法键 | `通联 / 往返 / 依据 / 衰落 / 对策` + `地球任意两地 / 250dB+ / 月球位置 + 多普勒 / 0.1～数 Hz / 圆极化` | 只摘原文里的词与数字 |
 
 - 卡片顶部 2px accent 线；读法键在底部，用蓝色 mono；
 - 桌面 2 列，第 5 张整行；≤900 单列；
@@ -607,8 +607,8 @@ Earth-Moon-Earth，利用月球反射电波，实现地球任意两地通联。
 - 不加详情页 / 抽屉 / 复制 / 分享 / 导出 / 打印 / 页内锚点；
 - 不加「开始通联」「生成链路预算」「月面噪声温度」「天平动衰落数值」等需要 core 之外数据或来源的读数；
 - 不把 `/muf` 的传播预测、`/special-prop` 的其它传播方式、`/satellites` 的过境表搬进本页；
-- 不改产品页 `eme_page.rs` / `eme_planner.rs` / `window_list.rs`、`eme_plan.rs`、`moon.rs`、
-  路由注册表、题库、i18n 词典或远程同步行为。
+- 落板阶段不改产品页；现代风产品落地（§11）保留 `moon.rs`、路由注册表、题库与远程同步行为不变，
+  `eme.rs` / `eme_plan.rs` 只新增呈现元数据与派生函数，像素风视图行为与 `eme_planner.spec.ts` 定位不变。
 
 ---
 
@@ -678,9 +678,10 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
    属于正确但偏平的形态。如果产品更想强调窗口，可在运行时按数据自适应纵轴，但必须标出纵轴范围。
 5. **页面仍未提供绝对链路预算**。core 明确不收录月面噪声温度、绝对路径损耗与天平动衰落数值；
    本设计不补这些读数，页头链路仪也不画增益 / 噪声。
-6. **产品页未改**。本文只是设计提案与设计板落地；`crates/app/src/pages/eme/*`、`crates/core/src/eme*`、
-   `moon.rs`、i18n 词典均未改动。落地时需按 `docs/ui/modern.md` / `docs/ui/pixel.md` 的 token 重写，
-   并同步 e2e 的 `eme_planner.spec.ts`（role / aria / 文案定位）与 `mobile_overflow` / `i18n_layout`。
+6. **产品页落地状态**。现代风已按本方案落成 S9「地月地链路台」（见 §11），像素风保留旧版；
+   两套皮肤共用 `crates/core/src/eme.rs` / `eme_plan.rs` 的原文与计算，`moon.rs` 未改。
+   `eme_planner.spec.ts` 仍覆盖像素风计划器；现代风由新增 `eme_modern.spec.ts` 与
+   `responsiveness.spec.ts`「现代风 EME」守卫。
 
 ---
 
@@ -696,3 +697,74 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 | `docs/design/modern/s9-console-kit-mapping.md` | EME 计划器的 `F.*` → 产品 `ui::*` 映射 |
 | `docs/design/modern/s9-console-data-todo.md` | 2026-12-13 落板记录 |
 | `docs/design/modern/s9-eme-page-redesign.md` | 本文 |
+
+## 11. 产品落地记录（2026-12-23）
+
+现代风 `/eme` 已按本方案落成 S9「地月地链路台」（EARTH–MOON–EARTH LINK），像素风保留旧版「计划器卡 + 核心概念 + 三列设备表 + 要点 + 页尾」（`crates/app/src/pages/eme/pixel/`）。
+
+- **文件与划分**：`crates/app/src/pages/eme/mod.rs` 按皮肤派发（设标题 `shell.eme-moonbounce`，仅现代风分支挂 `data::use_knowledge_i18n()`，共享 `PlannerState` 与 `now_secs()`）；`pixel/` 保留旧版 `KnowledgePage` + `PixelEmePlanner` + `WindowList`。现代风拆为 `crates/app/src/pages/eme/modern/`：`page.rs`（页级创建网格 / 频段 / 最低仰角 / 时刻信号与 `Plan` Memo；页头 + 01 计划器首帧同步挂载；02 时刻表、03 窗口、04 概念、05 要求、06 要点各包一层 `Deferred`）、`head.rs`、`link_section.rs` + `link_svg.rs`（340×152 地月地链路仪与窄屏三段尺）、`planner_panel.rs`（频段 `ChipGroup` + `ui::Field` / `Input` / `Button` + `role=status` 此刻读数）、`horizon_panel.rs` + `profile_svg.rs`（仰角剖面与 6 列 / 行卡时刻表）、`windows_panel.rs` + `window_block.rs` + `window_item.rs`（本台 / 共同窗口条与截断注记）、`time_axis.rs`（02 / 03 共用相对时间轴）、`concepts_panel.rs` + `concept_card.rs`、`requirements_panel.rs` + `requirement_row.rs`、`ops_panel.rs` + `tip_row.rs`、`mod.rs`（共享计数 / 面板口径与 2 条单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 `5 概念 · 3 要求 · 3 要点 · 8 频段` / 副标题 / 范围说明 / 右栏链路仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`（02 / 03 脚注统一 `<p>` 宿主）、`ResponsiveGlyph`（链路仪与剖面两张示意小图按 SVG 自身宽高比重绘，几何在 core `fit_svg_geometry`）、`Deferred`、`TextValue`、`ui::{Field, Input, InputType, Button, Chip, ChipGroup, Variant, Size}`（表单控件与频段键全走共享控件，未写原生 `<input>` / `<button>`）、`i18n::{t, tf, tp}`（复用 `shell.eme-moonbounce`、`radio.antenna-arrays-power-weak`、全部 `radio.eme-*` 计划器文案、`log.station-grid`、`knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`pages::log::use_log_store`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径**：两套皮肤共用 `ham_web_core::eme` / `eme_plan` / `moon` 的原文与计算，`EME_CONCEPTS` / `EME_REQUIREMENTS` / `EME_TIPS` 原文不变。core 新增 `EmeTone`、`EmeConceptMeta` / `EME_CONCEPT_META`（01–05 编码、英文名、读法键标签与读数）、`EmeRequirementMeta` / `EME_REQUIREMENT_META`（01–03 编码、英文名、摘录 chip、语义色；模式项蓝，天线 / 功率中性）、`EmeTipMeta` / `EME_TIP_META`（01–03 编码与行内标签）、`EME_BANDS_MHZ`（8 档）/ `EME_DEFAULT_BAND_MHZ`（144）/ `EME_INPUT_COUNT`（4）/ `EME_LINK_READS`（384 400 / 250 dB+ / Q65）与 `text_count()`（22 段）；`eme_plan` 新增 `profile_x` / `profile_y`、`ProfileShape` / `profile_shape()`（分段窗口阴影、门槛虚线、只连地平线之上连续采样点的曲线、峰值点与底刻线）、`profile_fall_minute()`、`window_bar()`（窗口条百分比定位）、`parse_min_el()` / `degree_value()`（门槛校验与显示）与 `clock_hhmm()`（UTC `HH:MM`）。单测在 core `eme` / `eme_plan` 和 app `modern/mod.rs`，覆盖元数据与源表对齐、读法键 / 摘录 / 标签取自原文、频段默认与 22 段计数、剖面几何与边界（空行 / 满 24 小时 / 夹取）、跨日断点、窗口条百分比与门槛校验。
+- **i18n**：新增 45 条 `knowledge.eme-*` 词条（zh / en / es 三份齐全；频段 / 要求 / 计划器 / 时刻 / 窗口 / 要求面板口径使用复数对象，zh 扁平模板由 `EME_BANDS_MHZ.len()` / `EME_INPUT_COUNT` / 行数 / 窗口数填入）；`data/knowledge-i18n/{en,es}/eme.json` 各补 13 条派生标签译文（读法键、摘录与行内标签，其中「对准」沿用既有 `Alignment` / `Alineación` 避免跨模块译文冲突；频段计数 `{} 频段` 与读数标签「仰角」复用既有 `knowledge.lor-band-count` / `knowledge.elevation` 避免中文释义重复），合计 21 → 34 条；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/70-eme.css`（108 个 `md-eme-*` 类），并追加 `kit.css` 导入、`modern-classes.md`（4062 类 / 234 组 → 4170 类 / 235 组，含 `12-instrument.css` 登记的 `.md-eme-panel-foot`）与 `modern.md`；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注、`interaction.css` 的 `read` 签名章节编号排除名单同步加入 `.md-eme-page` / `.md-eme-title-en` / `.md-eme-count` / `.md-eme-scope` / `.md-eme-panel-foot`；`kit_modern::instrument_head.rs` 模块注释 31 → 32 张并补 EME 月面反射。频段键的 8 列 / 4 列 / 2 列网格用层外 `html[data-ui-style="modern"] .md-eme-band-chips[data-slot="chip-group"]` 覆盖 `ChipGroup` 自带的 `flex flex-wrap` 工具类。页面交互只有 3 个输入、8 枚频段键（共享 `ChipGroup` 方向键单选）与「按此刻刷新」；页尾自测与相关主题仍由路由外壳追加。
+- **设计期说明清理**：页头 `LOCAL · 本地计算` / `SIG · READ` 徽标与状态与空态 / 版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页；01 口径 `8 档频段 · 4 项输入 · 此刻读数`，02 口径 `{} 个时刻 · 只列月球在地平线之上`，03 口径 `本台 {} 个窗口 · 1 分钟精度`，04 口径 `5 条`，05 口径 `{} 项 · 项目 / 要求 / 说明`，06 口径 `3 条`；01 / 04 / 05 / 06 的来源 / 派生 / 逐字照录脚注与「本板读数示意样本」全部删除；范围说明改为「只做月面反射计划：…计算全部在本机完成；本台网格默认取日志里的当前台站。传播预测 / 特殊传播 / 业余卫星分别属于 /muf、/special-prop、/satellites。」；「原文读数 / READOUT」改写为「读数说明 / READOUT」，刷新提示「同步重算，无加载态」改写为「同步重算」；保留链路仪示意注（「不是链路预算，也不表示当前仰角或月相」）、剖面读图注（「从查询时刻起算…只连接连续小时采样点…不表示链路预算」）、窗口不截断与截断注记说明、`radio.eme-note` 仰角 / 多普勒口径与表格来源列。其余口径见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：产品页只用 1024 / 900 / 720 / 480 四档断点（等于阈值时保留较宽档）：`<1024px` 页头纵排、链路仪整宽且 SVG 高 132px、表单与此刻读数上下排、频段键 4 列；`<900px` 时刻表从 6 列变为 2 × 3 行卡（`data-label` 生成标签，时间列不显示标签）、概念卡单列；`<720px` 链路仪收起为三段尺（不锁定 50px，高度随译文）、频段键块上下排、要求台账改两行并隐藏表头、要点改编号与标签一行、正文下一行整宽；`<480px` 频段键 2 列、此刻读数 2 列、字段单列、窗口轴刻度只留 +0h / +12h / +24h、概念术语 16px。设计板 `≤360px` 不做视口条件（只走外壳顶栏断点）。
+  - **标题与字号**：标题按共享规则 30 / 26 / 24px（设计板 30 / 24 / 22 / 21）；页头标题后缀 `<720` 收到 10px（与其它仪器页一致，设计板 11px）；中文界面下含中文小字走 `--md-text-*`（≥ 12px，包括链路仪 SVG 内「平均单程 / 往返损耗」走 `--md-text-3xs`，zh 12px、en / es 10px）；纯拉丁 / 数字微标签按设计字号（概念英文名 10px、要求编号与英文 10px、窗口编码 10px、轴线 10px，zh 下随 `--md-text-3xs` 抬到 12px；此刻读数的度数 / 单位保持 11px，窗口文本保持 12.5px）。
+  - **控件复用**：频段键改用 `ui::ChipGroup` + `Chip`（`role="radiogroup"` / `aria-checked`，方向键移动选择）而非设计板的 `role="group"` 静态 chip；本台 / 对方网格与最低仰角走 `ui::Field` + `Input`（最低仰角用 `input-unit` 的 `°` 只读单位块），刷新用 `ui::Button`（次按钮）。本台 / 对方网格非空且非法、最低仰角为空或越界时控件标 `aria-invalid`；门槛支持小数，两套皮肤都保留原始输入，校验失败时由 `role=status` 给出具体原因并停止计算。
+  - **空态与状态**：缺网格（`plan` 为 `None`）时 01 此刻读数只显示原因句，02 / 03 面板显示同一原因，不画剖面 / 表格 / 窗口；有效网格但 02 无地平线之上整点时显示「未来 24 小时月球一直在地平线之下。」；03 无窗口显示「24 小时内没有。」；对方网格非法只停共同块；没填对方网格不画共同块。
+  - **剖面与窗口条**：剖面 SVG 只画几何（`ProfileShape` 来自 core 单测），轴刻度 / 图例 / 标注都在 HTML；窗口阴影取本台窗口在本刻 24 小时内的并集；峰值点并列最高取最早一个；「`HH:MM` 后月球落到地平线以下」按最后一个地平线之上的整点派生，24 小时均有行时不显示。每个窗口单列带日期的 UTC 图例和各自峰值，跨月落的曲线断开；02 / 03 共用相对查询时刻的 +0h 至 +24h 轴。文字标注不再随图 `aria-hidden`，读屏可读。
+  - **无障碍**：页头 `h1` → 六个面板 `h2` → 概念卡 / 要求项 `h3`；每个面板以标题 `id` 作 `aria-labelledby`；`role=status` 只在 01 此刻读数；链路仪与剖面 SVG、轴线、窗口条 `aria-hidden`；窄屏三段尺 `role="group"` + 三语 `aria-label`；时刻表用 `<caption class="sr-only">` 命名；截断注记、非法提示保留在 DOM。
+  - **设计源偏差**：设计板 `.s9-eme-link-legend` / `.s9-eme-inst-lite` 与需求语调色以设计源码为准（要求 1 / 2 中性灰、模式项蓝；文档表 §4.6 写的「accent / 蓝」按源码落成中性 / 蓝）；设计板「状态与空态」表里列举的 `EMPTY / INVALID` 标签改写为按状态呈现原文句，不再保留设计态标签。
+- **首次落地验证**（2026-12-23；后续整改与复验见 §13–§14）：
+  - 静态守卫：`cargo make fmt-check check-ui check-structure i18n-pack i18n-check knowledge-i18n-check` 通过（4170 类 / 235 组与类名索引精确一致、断点白名单、层外门禁、一文件一组件、21 → 34 条 eme 知识库译文无漂移 / 冲突）。
+  - 单测：`cargo test -p ham-web-core --lib eme` 62 条通过（含新增 `eme::*` 2 条与 `eme_plan::*` 3 条）；`cargo test -p ham-web-app eme` 通过（含 `modern/mod.rs` 2 条）。
+  - 开发服务器（`http://127.0.0.1:3000`，Chromium；`trunk serve` 按 `docs/engineering/testing.md` ① 在 `target/dev-dist/data/knowledge-i18n/` 补了 `postbuild` 同口径聚合词典后验证三语）：`eme_modern.spec.ts` **13/13**（页头链路仪与 01 计划器 / 02 剖面时刻表与 03 窗口 / 边界截断 / 04–06 速查与 22 段原文 / 三语 × 14 档版式与零溢出 / 5 组 axe 与标题顺序 / 像素风旧版）；`eme_planner.spec.ts` **5/5**；`responsiveness.spec.ts -g "现代风 EME"` **1/1**（页头 + 01 首帧同步、02–06 晚于首帧挂载与占位 `42rem` / `14rem` / `30rem` / `18rem` / `11rem` 不高于实高）；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `MOBILE_ONLY=/eme` / `I18N_ONLY=/eme` 现代风与像素风各 **3/3**。未跑全站完整 e2e。
+
+## 12. 审核与修复记录（2026-12-23）
+
+对照设计源码 `docs/design/modern/s9/src/pages/eme.js`、`page-specific.css` 的 `.s9-eme-*` 段、`docs/ui/modern.md`、`s9-product-copy-cleanup.md` 与 `AGENTS.md` 复核现代风落地：
+
+- [x] **界面反馈 · 计划器底部无间隙**：用户指出「计划器 / PLANNER 容器内下方和内容没有间隙」——设计板靠 `.s9-eme-planner-foot`（示意样本注）提供底部 12px 内距，产品页删除设计期说明后 `.md-eme-planner-body` 只剩 `padding: 14px 16px 0`，此刻读数卡贴到面板底边。修复：`.md-eme-planner-body` 改为 `padding: 14px 16px`；同时给 `.md-eme-req-list` 补 8px 底部内距（同样因删除设计要求脚注而失去下内距），e2e 断言计划器无内部溢出。
+- [x] **P1 · 频段键运行时 panic（Context）**：`Chip` 必须在 `ChipGroup` 的懒子节点里构造；原实现先 `collect_view()` 再传入，`Chip` 在 Provider 外求值触发 `ChipCtx` 缺失 panic。修复：把映射写在 `<ChipGroup>` 子节点表达式内，运行时 0 console error / 0 pageerror。
+- [x] **P1 · 剖面图例 i18n key 拼错**：`knowledge.eme-profile-legend-*` 两个 key 不存在，界面漏出 key 原文。修复：改用 `knowledge.eme-profile-threshold` / `knowledge.eme-profile-window`，并加脚本对码检查 86 个 key 与 zh 词典对齐。
+- [x] **P2 · 门槛读数双重度数符号**：门槛图例词条自带 `{}°`，又传入了带 `°` 的格式化值（显示 `5°°`）。修复：`degree_value()` 只返回数值（`5` / `7.5`），度数符号由词条给出；三语 e2e 断言精确文本。
+- [x] **P2 · 知识库译文冲突**：新增派生标签「对准」与既有 `microwave.json` 的 `Alignment` / `Alineación` 冲突，`postbuild` 合并聚合词典时会报错。修复：`eme.json` 沿用既有译文，合并校验无冲突、无漂移。
+- [x] **P2 · 偏离设计源核对**：要求项色调以源码为准（1 / 2 中性灰、模式项蓝），修正设计文档 §4.6 口径偏差记录；图例「可用窗口」由本台各段窗口派生、窗口编码 / 截断 / 非法 / 无窗口逐态覆盖。
+- [x] **P3 · 无障碍修正**：移除 generic `div`（现在读数脚注）上的 `aria-label`；剖面文字标注（`HH:MM 后月球落到地平线以下`）保留可读而非随图 `aria-hidden`；`role=status` 只在 01 此刻读数；axe 5 组（暗 / 亮 × 1440 / 390 + 西语 1440）与 `heading-order` 零违规。
+
+## 13. refactory-review 整改清单（2026-12-23）
+
+范围：现代风 `/eme` 与两套皮肤共用的计划器。逐项按下列条件验收，相关用例在 `eme_plan`、`eme_modern.spec.ts`、`eme_planner.spec.ts` 和 `responsiveness.spec.ts`。
+
+- [x] **01 · P1 跨日窗口**：`OM89`、144 MHz、5°、2026-11-10 04:00 UTC 起有两个窗口。阴影与图例分段，08:31 至次日 01:32 不染色，月落与月升之间不连线。
+- [x] **02 · P2 窄屏数值**：320 / 390px 三语行卡的损耗、多普勒等读数保持单行，长标签不挤占数值空间。
+- [x] **03 · P2 时间轴**：非零点查询时，剖面、本台和共同窗口三处刻度与查询起点一致。
+- [x] **04 · P2 空态占位**：无台站、无可见时刻、短表无窗口、十行有窗口四种状态下，02 / 03 占位不超过实际高度。取值见[性能规范](../../engineering/performance.md) §2。
+- [x] **05 · P2 最低仰角**：清空、越界时明确提示并停止计算；合法小数恢复读数，浏览器校验通过。
+- [x] **06 · P3 刷新断言**：推进时钟后点击刷新，检查时间、读数和窗口均更新。
+- [x] **07 · P3 计数口径**：03 标题明确计数对象，不把本台窗口数当作两类合计。
+- [x] **08 · P3 重复逻辑**：本台与共同窗口共用列表、空态和刻度；门槛数值格式化归入 core 并有单测。
+
+**复验：8 项均已完成。** `cargo make ci` 通过。68 项资源按更新后的体积预算通过；原预算下主包 wasm 与样式表均超限，实测差额与上调原因见[性能规范](../../engineering/performance.md) §5.2。
+
+- 发布版 Chromium：`eme_modern.spec.ts` 13/13（含三语 × 14 档宽度、5 组 axe）、`eme_planner.spec.ts` 5/5、`responsiveness.spec.ts` 的 EME 用例 4/4。英、西语使用 `postbuild` 聚合词典复验通过。
+- `/eme` 限定回归：`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 两套皮肤各 6/6。以上合计 34/34，未跑全站 e2e。
+- 断行检测反向验证：中文 320px、10368 MHz，按文本 `Range.getClientRects()` 检查 80 个数值，修复后 0 个断行；临时恢复原网格后检出 58 个断行。
+
+## 14. review 审核结果与整改记录（2026-12-23）
+
+范围：本轮 review 覆盖全部 47 个已暂存文件（现代风 `/eme` 组件、像素风保留、`ham_web_core::eme` / `eme_plan`、`70-eme.css` 与共享 kit 分片、三语词条、e2e、文档、`perf-budget.json`）；对照 `docs/design/modern/s9/src/pages/eme.js`、`page-specific.css` 的 `.s9-eme-*` 段、[`docs/ui/modern.md`](../../ui/modern.md)、[`s9-product-copy-cleanup.md`](s9-product-copy-cleanup.md)、`AGENTS.md` 与 [`docs/engineering/testing.md`](../../engineering/testing.md)。**结论：P1 0 / P2 0，P3 共 6 项，已全部整改并复验。**
+
+- [x] **P3-1 · 文档计数同步**：`docs/ui/modern.md` 的「完整 24 项」与 `s9-console-design-spec.md` §3.8「26 项」对不上。改为 `modern.md` 说明 §3.8 共登记 26 项、已落地项见上表；§3.8 表后补注已随产品页落地的 11 个选择器（另 `.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见 `fit: 'box'` 表），不再计入待重构。
+- [x] **P3-2 · §4.5 读法键**：设计文档读法键「损耗」与设计源码 `eme.js` / core `eme.rs` 的「往返」不一致。文档表改为 `通联 / 往返 / 依据 / 衰落 / 对策`（产品与译文原本即按源码落成「往返」）。
+- [x] **P3-3 · en / es 面板标题后缀**：`data/i18n/{en,es}/knowledge.json` 的 `eme-inst-title` / `eme-now-readout` / `eme-horizon-title` / `eme-profile-title` / `eme-windows-title` 去掉重复英文后缀（`/ PATH`、`/ READOUT`、`/ HORIZON`、`/ ELEVATION`、`/ WINDOWS`），与同页 `01 PLANNER` / `04 CONCEPTS` 及兄弟仪器页（`au` / `ms` 等）一致；已重跑 `cargo make i18n-pack` / `i18n-check` / `knowledge-i18n-check`。
+- [x] **P3-4 · CSS 字号偏离登记与回正**：`70-eme.css` 的 `.md-eme-read b i` 由 `--md-text-2xs`（zh 13px）改回设计字号 `11px`；`.md-eme-win-text` 改回设计 `12.5px`；§11「标题与字号」补记页头标题后缀 `<720` 收 10px（与其它仪器页一致，设计板 11px）与上面两项取值。
+- [x] **P3-5 · 剖面常量复用**：core 将 `PROFILE_TOP` / `PROFILE_BOTTOM` 公开（带文档注释），`profile_svg.rs` 改引 `PROFILE_VIEW_WIDTH` / `PROFILE_VIEW_HEIGHT` / `PROFILE_TOP` / `PROFILE_BOTTOM`，删除页面侧 `1000 / 132 / 12 / 100` 重复硬编码；`eme_plan` 单测补常量断言。
+- [x] **P3-6 · 窄屏断行断言补强**：`eme_modern.spec.ts` 的 `brokenValues` 加入时间列 `th`；新增 `readoutBroken` 检查 6 格此刻读数：前 5 格数值与单位必须单行且不出格，月相为短语（es「iluminada」在 320–390px 两列与 480–575px 三列窄格会自然折行），只要求不出格并允许折行。该断言在首轮运行中实际抓到 es 月相折行，按上述口径收口，不掩盖数值断行。
+
+**整改后验证**（2026-12-23）：
+
+- 静态与单测：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（4170 类 / 235 组、断点白名单、文档内链）、`cargo make i18n-pack`、`cargo make i18n-check`（zh / en / es 各 8090 条）、`cargo make knowledge-i18n-check`、`cargo make e2e-check`（495 条 journey）、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core eme`（64 passed）、`cargo test -p ham-web-app eme`（7 passed）、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 均通过。
+- 3000 端口热更新（Chromium；按 `testing.md` ① 在 `target/dev-dist/data/knowledge-i18n/` 补 `postbuild` 聚合词典后跑三语）：`eme_modern.spec.ts` **13/13**、`eme_planner.spec.ts` **5/5**、`responsiveness.spec.ts -g "现代风 EME"` **4/4**；`mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 限定 `/eme` 在现代风与像素风各 **3/3**。
+- 本轮未重跑 `cargo make build-web` / `size-check` / `ci` 与全量 e2e（按 review 节奏；首轮已核对现有 `dist/` 产物体积与 `perf-budget.json` 基线一致，§13 记录 `cargo make ci` 通过）。收口提交前按 `AGENTS.md` 跑一次 `cargo make ci`。

@@ -320,6 +320,8 @@ S9.motion = {
 | `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
 | `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
 
+> 本表是设计板 `responsive-svg.js` 的登记全量（26 项），设计板与 Pixel Press 继续共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
+
 **固定比例小图（14 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
 | 选择器 | 原 `viewBox` | 锁盒方式 | 所属页面板 |

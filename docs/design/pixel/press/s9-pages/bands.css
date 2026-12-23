@@ -168,14 +168,14 @@
 
 .s9-bd-ruler-cell i {
   position: absolute;
-  right: 0;
-  bottom: 1px;
-  left: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
   font-size: 10px;
   font-style: normal;
   line-height: 1;
-  text-align: center;
 }
 
 .s9-bd-ruler-cell[data-on='1'] i {

@@ -1183,8 +1183,14 @@
   "knowledge.lor-kicker": "MODOS / REDES DE DATOS",
   "knowledge.lor-title-en": "RED DE DATOS",
   "knowledge.lor-scope": "Solo cubre la introducción y el criterio normativo de China continental para las tres tecnologías de red de datos: conceptos clave, parámetros de modulación de LoRa, bandas y estatus legal, y puntos operativos; sin selección de equipos, configuración de firmware, parámetros de red ni trámites de licencia de estación.",
-  "knowledge.lor-param-count": {"one": "{} parámetro", "other": "{} parámetros"},
-  "knowledge.lor-band-count": {"one": "{} banda", "other": "{} bandas"},
+  "knowledge.lor-param-count": {
+    "one": "{} parámetro",
+    "other": "{} parámetros"
+  },
+  "knowledge.lor-band-count": {
+    "one": "{} banda",
+    "other": "{} bandas"
+  },
   "knowledge.lor-monitor-title": "TRES REDES DE DATOS / THREE DATA NETS",
   "knowledge.lor-monitor-aria": "Tres tecnologías de red de datos",
   "knowledge.lor-monitor-note": "No son la misma pila de protocolos: LoRa es la modulación, Meshtastic es la red en malla y AREDN es la red troncal; si se puede transmitir depende de la banda y de la licencia.",
@@ -1194,7 +1200,10 @@
   "knowledge.lor-id-meshtastic": "Casi siempre sin licencia · micro-potencia",
   "knowledge.lor-id-aredn": "Licencia de aficionado",
   "knowledge.lor-identities-panel": "TRES IDENTIDADES / THREE IDENTITIES",
-  "knowledge.lor-identities-meta": {"one": "{} tecnología · {} conceptos", "other": "{} tecnologías · {} conceptos"},
+  "knowledge.lor-identities-meta": {
+    "one": "{} tecnología · {} conceptos",
+    "other": "{} tecnologías · {} conceptos"
+  },
   "knowledge.lor-identities-foot": "Los tres iconos solo indican forma (CSS / malla / troncal), no son mediciones.",
   "knowledge.lor-fact-css": "CSS",
   "knowledge.lor-fact-rate": "0.3–50 kbps",
@@ -1205,7 +1214,10 @@
   "knowledge.lor-fact-reflash": "Wi-Fi con firmware modificado",
   "knowledge.lor-fact-backbone": "Troncal de emergencia",
   "knowledge.lor-bench-panel": "BANCO DE MODULACIÓN / MODULATION BENCH",
-  "knowledge.lor-bench-meta": {"one": "{} perilla + escalera SF · {} parámetros", "other": "{} perillas + escalera SF · {} parámetros"},
+  "knowledge.lor-bench-meta": {
+    "one": "{} perilla + escalera SF · {} parámetros",
+    "other": "{} perillas + escalera SF · {} parámetros"
+  },
   "knowledge.lor-field-what": "Qué es",
   "knowledge.lor-sf-end-fast": "{} · más rápido",
   "knowledge.lor-sf-end-far": "{} · más lejos",
@@ -1227,7 +1239,10 @@
   "knowledge.lor-cr-note-robust": "Más redundancia · resistente a interferencias",
   "knowledge.lor-bench-foot": "El gradiente de ancho de banda y las celdas de tasa de codificación solo indican dirección.",
   "knowledge.lor-bands-panel": "BANDAS Y LICENCIA / BAND & LICENSE",
-  "knowledge.lor-bands-meta": {"one": "{} banda · {} con licencia · {} sin licencia · {} extranjeras", "other": "{} bandas · {} con licencia · {} sin licencia · {} extranjeras"},
+  "knowledge.lor-bands-meta": {
+    "one": "{} banda · {} con licencia · {} sin licencia · {} extranjeras",
+    "other": "{} bandas · {} con licencia · {} sin licencia · {} extranjeras"
+  },
   "knowledge.lor-rail-aria": "Esquema de la escala de bandas: {} MHz servicio de aficionado, con licencia, contiene {} MHz ISM micro-potencia sin licencia; {} MHz es micro-potencia LoRa de medición civil; {} MHz es la banda europea/americana no aplicable en China continental",
   "knowledge.lor-rail-role-amateur": "Aficionado · con licencia",
   "knowledge.lor-rail-role-metering": "LoRa medición · sin licencia",
@@ -1249,8 +1264,14 @@
   "knowledge.dsp-kicker": "MODOS / FUNDAMENTOS DE DSP",
   "knowledge.dsp-title-en": "FUNDAMENTOS DE DSP",
   "knowledge.dsp-scope": "Solo consulta rápida de principios de DSP: conceptos básicos, fórmulas de muestreo y cuantificación, funciones de ventana, tipos de filtro, cadena de recepción SDR típica y puntos clave; sin implementación de código, selección de componentes ni parámetros medidos.",
-  "knowledge.dsp-window-count": {"one": "{} ventana", "other": "{} ventanas"},
-  "knowledge.dsp-filter-count": {"one": "{} filtro", "other": "{} filtros"},
+  "knowledge.dsp-window-count": {
+    "one": "{} ventana",
+    "other": "{} ventanas"
+  },
+  "knowledge.dsp-filter-count": {
+    "one": "{} filtro",
+    "other": "{} filtros"
+  },
   "knowledge.dsp-monitor-title": "MONITOR DE MUESTREO",
   "knowledge.dsp-scope-continuous": "Continua",
   "knowledge.dsp-scope-sampled": "Muestreada",
@@ -1282,7 +1303,10 @@
   "knowledge.dsp-bits-label": "{} bits",
   "knowledge.dsp-bits-note": "{} bits ≈ {} dB, {} bits ≈ {} dB, {} bits ≈ {} dB; la longitud de las barras es proporcional a los valores aproximados y describe lo mismo que las fórmulas de SNR de cuantificación y rango dinámico.",
   "knowledge.dsp-windows-panel": "FUNCIONES DE VENTANA / WINDOWS",
-  "knowledge.dsp-windows-meta": {"one": "{} ventana · lóbulo principal × lóbulo lateral más alto", "other": "{} ventanas · lóbulo principal × lóbulo lateral más alto"},
+  "knowledge.dsp-windows-meta": {
+    "one": "{} ventana · lóbulo principal × lóbulo lateral más alto",
+    "other": "{} ventanas · lóbulo principal × lóbulo lateral más alto"
+  },
   "knowledge.dsp-legend-side": "Lóbulo lateral más alto (−60 → 0 dB)",
   "knowledge.dsp-legend-shape": "Forma de la ventana (esquema)",
   "knowledge.dsp-legend-note": "Para Flat-top, el nivel del lóbulo lateral más alto no se especifica y se indica con —.",
@@ -1292,7 +1316,10 @@
   "knowledge.dsp-tradeoff-note": "Elegir ventana es un compromiso entre ambos extremos: cuanto más suave es la ventana, más bajos son los lóbulos laterales, pero más ancho es el lóbulo principal.",
   "knowledge.dsp-windows-foot": "El ancho del lóbulo principal y el nivel de los lóbulos laterales son aproximados. Los esquemas no muestran la forma exacta de las ventanas.",
   "knowledge.dsp-filters-panel": "FILTROS / FILTERS",
-  "knowledge.dsp-filters-meta": {"one": "{} tipo · {} general + {} especial", "other": "{} tipos · {} generales + {} especiales"},
+  "knowledge.dsp-filters-meta": {
+    "one": "{} tipo · {} general + {} especial",
+    "other": "{} tipos · {} generales + {} especiales"
+  },
   "knowledge.dsp-group-general": "Filtros generales",
   "knowledge.dsp-group-general-note": "Compromiso entre fase y orden",
   "knowledge.dsp-group-special": "Filtros especiales",
@@ -1324,7 +1351,10 @@
   "knowledge.dsp-spec-alias-image": "Aliasing e imágenes",
   "knowledge.dsp-spec-stages": "ADC/DAC · DDC/DUC",
   "knowledge.dsp-chain-panel": "CADENA DE RECEPCIÓN / RECEIVE CHAIN",
-  "knowledge.dsp-chain-meta": {"one": "{} etapa · antena → salida", "other": "{} etapas · antena → salida"},
+  "knowledge.dsp-chain-meta": {
+    "one": "{} etapa · antena → salida",
+    "other": "{} etapas · antena → salida"
+  },
   "knowledge.dsp-domain-rf-analog": "RF · analógico",
   "knowledge.dsp-domain-rf-if": "RF → FI",
   "knowledge.dsp-domain-mod-adc": "Analógico → digital",
@@ -1346,9 +1376,18 @@
   "knowledge.dvn-kicker": "MODES / DV NETWORK",
   "knowledge.dvn-title-en": "D-STAR · DMR · C4FM",
   "knowledge.dvn-scope": "Referencia rápida de dos familias: redes de voz digital (D-STAR / DMR / System Fusion / FreeDMR) y enlazado de repetidores analógicos (EchoLink / IRLP / AllStar Link), con ranuras, códigos de color y niveles DMR explicados como mecanismos; no cubre modelos de equipo, frecuencias de repetidor, parámetros de códec ni procedimientos de QSO.",
-  "knowledge.dvn-net-count": {"one": "{} red", "other": "{} redes"},
-  "knowledge.dvn-mech-count": {"one": "{} mecanismo", "other": "{} mecanismos"},
-  "knowledge.dvn-gateway-count": {"one": "{} pasarela", "other": "{} pasarelas"},
+  "knowledge.dvn-net-count": {
+    "one": "{} red",
+    "other": "{} redes"
+  },
+  "knowledge.dvn-mech-count": {
+    "one": "{} mecanismo",
+    "other": "{} mecanismos"
+  },
+  "knowledge.dvn-gateway-count": {
+    "one": "{} pasarela",
+    "other": "{} pasarelas"
+  },
   "knowledge.dvn-families-title": "DOS FAMILIAS",
   "knowledge.dvn-family-analog-voice": "Voz analógica",
   "knowledge.dvn-digital-payload": "Vocoder + grupo de conversación",
@@ -1409,7 +1448,10 @@
   "knowledge.rt-kicker": "MODES / LEGACY DATA",
   "knowledge.rt-title-en": "RADIOTELETYPE / PSK31",
   "knowledge.rt-scope": "Referencia rápida de los modos de datos clásicos: modo / alias / notas, frecuencias habituales y consejos de operación. El decodificador PSK31 y el resumen de modos digitales están en páginas vecinas.",
-  "knowledge.rt-freq-count": {"one": "{} frecuencia", "other": "{} frecuencias"},
+  "knowledge.rt-freq-count": {
+    "one": "{} frecuencia",
+    "other": "{} frecuencias"
+  },
   "knowledge.rt-monitor-title": "DOBLE TRAZA",
   "knowledge.rt-monitor-scope": "Forma de onda ilustrativa",
   "knowledge.rt-monitor-note": "Las trazas solo ilustran los dos tonos FSK y el desplazamiento de fase PSK; no son un espectro medido.",
@@ -1435,11 +1477,17 @@
   "knowledge.rt-frame-sub": "Texto en tiempo real",
   "knowledge.rt-frame-label": "Estructura de señal FT8",
   "knowledge.rt-bands-panel": "ESCALERA DE BANDAS",
-  "knowledge.rt-band-count": {"one": "{} banda", "other": "{} bandas"},
+  "knowledge.rt-band-count": {
+    "one": "{} banda",
+    "other": "{} bandas"
+  },
   "knowledge.rt-band-range": "{} → {} MHz",
   "knowledge.rt-bands-foot": "El orden solo enumera frecuencias habituales; no es un espectro medido.",
   "knowledge.rt-tips-panel": "CINTA DE OPERACIÓN",
-  "knowledge.rt-domain-count": {"one": "{} dominio", "other": "{} dominios"},
+  "knowledge.rt-domain-count": {
+    "one": "{} dominio",
+    "other": "{} dominios"
+  },
   "knowledge.rt-tips-foot": "Las etiquetas de dominio y palabra clave solo sirven para hojear; no son parámetros adicionales.",
   "knowledge.rt-tip-domain-select": "Manipulación",
   "knowledge.rt-tip-key-cq": "CQ TEST",
@@ -1450,8 +1498,14 @@
   "knowledge.ft8-kicker": "MODES / WEAK SIGNAL",
   "knowledge.ft8-title-en": "{} S / {} S · WEAK SIGNAL",
   "knowledge.ft8-scope": "Referencia rápida de los modos digitales de señal débil: reloj de ranuras, práctica de la secuencia estándar, conceptos de modo, frecuencias habituales y consejos de operación. La decodificación FT8 / FT4 está en /ft8-decode.",
-  "knowledge.freq-count": {"one": "{} frecuencia", "other": "{} frecuencias"},
-  "knowledge.ft8-tool-count": {"one": "{} herramienta", "other": "{} herramientas"},
+  "knowledge.freq-count": {
+    "one": "{} frecuencia",
+    "other": "{} frecuencias"
+  },
+  "knowledge.ft8-tool-count": {
+    "one": "{} herramienta",
+    "other": "{} herramientas"
+  },
   "knowledge.ft8-wheel-center": "60s",
   "knowledge.ft8-wheel-cap": "SLOT",
   "knowledge.ft8-wheel-ft8": "FT8 · {} s ×{}",
@@ -1516,17 +1570,26 @@
   "knowledge.ft8-tip-key-sequence": "CQ → 73",
   "knowledge.ft8-tip-key-log": "ADIF / LoTW",
   "knowledge.ft8-checks-foot": "Las etiquetas de dominio y palabra clave solo sirven para hojear, no son parámetros adicionales; el punto 3 corresponde a la secuencia estándar del banco de QSO de arriba.",
-  "knowledge.ft8-prereq-count": {"one": "{} requisito previo", "other": "{} requisitos previos"},
+  "knowledge.ft8-prereq-count": {
+    "one": "{} requisito previo",
+    "other": "{} requisitos previos"
+  },
   "knowledge.sdr-kicker": "MODOS / RADIO DEFINIDA POR SOFTWARE",
   "knowledge.sdr-title-en": "RADIO POR SOFTWARE",
-  "knowledge.sdr-software-count": {"one": "{} programa", "other": "{} programas"},
+  "knowledge.sdr-software-count": {
+    "one": "{} programa",
+    "other": "{} programas"
+  },
   "knowledge.sdr-online-count": "{} en línea",
   "knowledge.sdr-scope": "Solo consulta rápida de SDR: conceptos básicos, software habitual y entradas de escucha en línea; sin especificaciones de hardware ni recomendaciones de compra, instalación de software de escritorio ni estado en tiempo real de los sitios. Para sitios y mapa, consulta el Mapa de receptores SDR en línea; para la observación local de cascada, Cascada SDR.",
   "knowledge.sdr-monitor-title": "ESPECTRO · CASCADA",
   "knowledge.sdr-iq-quadrature": "Cuadratura",
   "knowledge.sdr-monitor-note": "Ilustrativo · no son lecturas reales",
   "knowledge.sdr-chain-panel": "CADENA DE SEÑAL / SIGNAL PATH",
-  "knowledge.sdr-chain-meta": {"one": "{} concepto · de la definición a la pantalla", "other": "{} conceptos · de la definición a la pantalla"},
+  "knowledge.sdr-chain-meta": {
+    "one": "{} concepto · de la definición a la pantalla",
+    "other": "{} conceptos · de la definición a la pantalla"
+  },
   "knowledge.sdr-role-definition": "Definición",
   "knowledge.sdr-role-method": "Método",
   "knowledge.sdr-role-device": "Dispositivo",
@@ -1551,27 +1614,45 @@
   "knowledge.sdr-xref-note": "Esta página solo muestra los nombres y las descripciones de las plataformas. Usa el Mapa de receptores SDR en línea para localizar estaciones o abrir un receptor. Para ver señales locales, usa Cascada SDR.",
   "knowledge.gnu-kicker": "MODOS / HARDWARE SDR + GNU RADIO",
   "knowledge.gnu-title-en": "BANCO DE RECEPCIÓN",
-  "knowledge.gnu-rig-count": {"one": "{} equipo", "other": "{} equipos"},
+  "knowledge.gnu-rig-count": {
+    "one": "{} equipo",
+    "other": "{} equipos"
+  },
   "knowledge.gnu-scope": "Solo consulta rápida: elige un SDR según su uso, repasa los conceptos de GNU Radio ({} en total) y sigue las notas de inicio ({} en total) para ejecutar tu primer diagrama de flujo. Sin planificación de bandas, pasos de instalación de controladores ni ajuste de parámetros del diagrama; para escucha en línea y software habitual, consulta Radio definida por software; para principios de muestreo y filtrado, Fundamentos del DSP.",
   "knowledge.gnu-patch-title": "Equipo → Bloques → En marcha",
   "knowledge.gnu-patch-note": "Esquema del flujo · no son lecturas reales",
   "knowledge.gnu-rack-panel": "BANCO DE EQUIPOS / RIG RACK",
-  "knowledge.gnu-rack-meta": {"one": "{} equipo · {} solo recepción · {} transmisión y recepción · {} transceptor integrado", "other": "{} equipos · {} solo recepción · {} transmisión y recepción · {} transceptor integrado"},
+  "knowledge.gnu-rack-meta": {
+    "one": "{} equipo · {} solo recepción · {} transmisión y recepción · {} transceptor integrado",
+    "other": "{} equipos · {} solo recepción · {} transmisión y recepción · {} transceptor integrado"
+  },
   "knowledge.gnu-cover": "Cobertura",
   "knowledge.gnu-cover-empty": "Cobertura no indicada en la descripción",
-  "knowledge.gnu-lane-aria": {"one": "{} {} modelo", "other": "{} {} modelos"},
+  "knowledge.gnu-lane-aria": {
+    "one": "{} {} modelo",
+    "other": "{} {} modelos"
+  },
   "knowledge.gnu-flow-panel": "DIAGRAMA DE FLUJO / FLOWGRAPH",
-  "knowledge.gnu-flow-meta": {"one": "{} concepto · del lienzo al resultado", "other": "{} conceptos · del lienzo al resultado"},
+  "knowledge.gnu-flow-meta": {
+    "one": "{} concepto · del lienzo al resultado",
+    "other": "{} conceptos · del lienzo al resultado"
+  },
   "knowledge.gnu-canvas-title": "DIAGRAMA DE EJEMPLO / SAMPLE",
   "knowledge.gnu-canvas-blocks": "{} BLOQUES",
   "knowledge.gnu-canvas-aria": "Diagrama de ejemplo: {}, {}, {}, {}",
   "knowledge.gnu-canvas-note": "Solo ilustrativo: no es una captura de GRC ni incluye parámetros de conexión.",
   "knowledge.gnu-tips-panel": "CADENA DE INICIO / FIRST RUN",
-  "knowledge.gnu-tips-meta": {"one": "{} paso · de GRC a la interfaz", "other": "{} pasos · de GRC a la interfaz"},
+  "knowledge.gnu-tips-meta": {
+    "one": "{} paso · de GRC a la interfaz",
+    "other": "{} pasos · de GRC a la interfaz"
+  },
   "knowledge.gnu-tips-foot": "Estos cuatro pasos solo muestran el orden; no se guarda el progreso ni se comprueba si el controlador está instalado en el equipo.",
   "knowledge.apr-kicker": "MODOS / APRS",
   "knowledge.apr-title-en": "REPORTE AUTOMÁTICO DE POSICIÓN",
-  "knowledge.apr-region-count": {"one": "{} región", "other": "{} regiones"},
+  "knowledge.apr-region-count": {
+    "one": "{} región",
+    "other": "{} regiones"
+  },
   "knowledge.apr-scope": "Esta guía presenta los conceptos básicos, las frecuencias habituales y los principales usos de APRS. No aborda la codificación de mensajes, la planificación de SSID ni la configuración de rutas o equipos.",
   "knowledge.apr-station-chain": "CADENA DE ESTACIONES / STATION CHAIN",
   "knowledge.apr-station-chain-note": "Solo indica la dirección del flujo: no todos los paquetes pasan por todos los nodos.",
@@ -1625,10 +1706,22 @@
   "knowledge.sv-notes-foot": "Las etiquetas de dominio y las palabras clave solo sirven de referencia rápida.",
   "knowledge.ws-kicker": "MODOS / SATÉLITE METEOROLÓGICO",
   "knowledge.ws-title-en": "RECEPCIÓN DE SATÉLITES METEOROLÓGICOS",
-  "knowledge.ws-sat-count": {"one": "{} satélite", "other": "{} satélites"},
-  "knowledge.ws-step-count": {"one": "{} paso", "other": "{} pasos"},
-  "knowledge.ws-sat-unit": {"one": "{} satélite", "other": "{} satélites"},
-  "knowledge.ws-band-count": {"one": "{} banda", "other": "{} bandas"},
+  "knowledge.ws-sat-count": {
+    "one": "{} satélite",
+    "other": "{} satélites"
+  },
+  "knowledge.ws-step-count": {
+    "one": "{} paso",
+    "other": "{} pasos"
+  },
+  "knowledge.ws-sat-unit": {
+    "one": "{} satélite",
+    "other": "{} satélites"
+  },
+  "knowledge.ws-band-count": {
+    "one": "{} banda",
+    "other": "{} bandas"
+  },
   "knowledge.ws-window": "ventana de {} minutos",
   "knowledge.ws-scope": "Solo consulta rápida de recepción de satélites meteorológicos: {}, {}, {} y {}. El equipo y el software están en {}, la predicción de pasos y el Doppler en {}, y la decodificación de grabaciones en {}; esta página no duplica sus tablas ni predice pasos reales.",
   "knowledge.ws-scope-sdr": "SDR",
@@ -1664,11 +1757,20 @@
   "knowledge.ws-tip-key-timing": "{} min",
   "knowledge.ws-tip-key-site": "Campo abierto",
   "knowledge.ws-conditions-foot": "Las etiquetas de dominio y las palabras clave solo sirven de referencia rápida y no implican prioridad ni una lista de tareas.",
-  "knowledge.ws-scope-steps": {"one": "{} paso de recepción", "other": "{} pasos de recepción"},
-  "knowledge.ws-scope-tips": {"one": "{} consejo de recepción", "other": "{} consejos de recepción"},
+  "knowledge.ws-scope-steps": {
+    "one": "{} paso de recepción",
+    "other": "{} pasos de recepción"
+  },
+  "knowledge.ws-scope-tips": {
+    "one": "{} consejo de recepción",
+    "other": "{} consejos de recepción"
+  },
   "knowledge.pkt-kicker": "MODOS / PACKET RADIO",
   "knowledge.pkt-title-en": "AX.25 · TNC · WINLINK",
-  "knowledge.pkt-app-count": {"one": "{} aplicación", "other": "{} aplicaciones"},
+  "knowledge.pkt-app-count": {
+    "one": "{} aplicación",
+    "other": "{} aplicaciones"
+  },
   "knowledge.pkt-scope": "Consulta rápida en tres capas de la radio por paquetes: protocolo, estación y velocidad. No cubre la codificación de mensajes, la planificación de SSID, los parámetros del TNC ni la configuración de pasarelas Winlink.",
   "knowledge.pkt-preview-title": "VISTA DE TRAMA",
   "knowledge.pkt-preview-meta": "AX.25 · {} CAMPOS",
@@ -1698,8 +1800,14 @@
   "knowledge.pkt-tips-foot": "Las etiquetas de dominio y las palabras clave solo sirven para una lectura rápida.",
   "knowledge.frq-kicker": "PROPAGACIÓN / FRECUENCIAS COMUNES",
   "knowledge.frq-title-en": "FRECUENCIAS COMUNES",
-  "knowledge.frq-freq-count": {"one": "{} punto de frecuencia", "other": "{} puntos de frecuencia"},
-  "knowledge.frq-note-count": {"one": "{} aviso", "other": "{} avisos"},
+  "knowledge.frq-freq-count": {
+    "one": "{} punto de frecuencia",
+    "other": "{} puntos de frecuencia"
+  },
+  "knowledge.frq-note-count": {
+    "one": "{} aviso",
+    "other": "{} avisos"
+  },
   "knowledge.frq-scope": "Consulta rápida solo de frecuencias habituales: cada grupo muestra frecuencia, banda y uso. No cubre rangos de banda, privilegios ni coordinación de frecuencias (véase /bands, /bandplan, /coordination).",
   "knowledge.frq-dist-title": "INVENTARIO DE FRECUENCIAS / INVENTORY",
   "knowledge.frq-dist-total": "{} en total",
@@ -1713,8 +1821,14 @@
   "knowledge.frq-read": "Las cuatro frecuencias de FT8 en HF (40m / 20m / 15m / 10m) terminan en .074; 6m y 2m usan 50.313 y 144.174 respectivamente. RTTY / PSK31 / SSTV tienen una frecuencia cada uno, todas ellas en 20m.",
   "knowledge.co-kicker": "PROPAGACIÓN / COORDINACIÓN DE FRECUENCIAS",
   "knowledge.co-title-en": "COORDINACIÓN DE FRECUENCIAS",
-  "knowledge.co-tier-count": {"one": "{} nivel", "other": "{} niveles"},
-  "knowledge.co-tier-unit": {"one": "{} nivel", "other": "{} niveles"},
+  "knowledge.co-tier-count": {
+    "one": "{} nivel",
+    "other": "{} niveles"
+  },
+  "knowledge.co-tier-unit": {
+    "one": "{} nivel",
+    "other": "{} niveles"
+  },
   "knowledge.co-band-count": "{} bandas × {} regiones",
   "knowledge.co-flow-count": "{} flujos, {} pasos",
   "knowledge.co-scope": "Solo responde a tres cosas: de dónde vienen las reglas (01–02), en qué difiere una misma banda entre las tres regiones (03) y qué pasos siguen la solicitud, la interferencia y la actuación (04). Los planes de banda y las listas de frecuencias están en /bandplan, /bands y /frequencies; los procedimientos concretos siguen las normas más recientes de la administración y de la IARU.",
@@ -1751,7 +1865,10 @@
   "knowledge.zn-console-kicker": "MESA DE ZONAS",
   "knowledge.zn-console-title": "Un mapa, dos lecturas",
   "knowledge.zn-count-zones": "CQ {} / ITU {}",
-  "knowledge.zn-count-entities": {"one": "{} entidad", "other": "{} entidades"},
+  "knowledge.zn-count-entities": {
+    "one": "{} entidad",
+    "other": "{} entidades"
+  },
   "knowledge.zn-mode-aria": "Sistema de zonas",
   "knowledge.zn-search-hint": "Indicativo o nombre de entidad en chino · Enter para localizar",
   "knowledge.zn-error-empty": "Introduzca primero un indicativo o nombre de entidad",
@@ -1770,12 +1887,21 @@
   "knowledge.zn-prompt-title": "Elija una zona",
   "knowledge.zn-prompt-copy": "Haga clic en un bloque de color del mapa o en un número de zona de la regla inferior. La lectura permanece aquí para no tener que volver al mapa.",
   "knowledge.zn-prompt-hint": "CQ {} / ITU {} · {} entidades",
-  "knowledge.zn-entity-count": {"one": "{} entidad DXCC", "other": "{} entidades DXCC"},
-  "knowledge.zn-readout-detail": {"one": "Coloreado por zona principal · {} entidad en esta zona", "other": "Coloreado por zona principal · {} entidades en esta zona"},
+  "knowledge.zn-entity-count": {
+    "one": "{} entidad DXCC",
+    "other": "{} entidades DXCC"
+  },
+  "knowledge.zn-readout-detail": {
+    "one": "Coloreado por zona principal · {} entidad en esta zona",
+    "other": "Coloreado por zona principal · {} entidades en esta zona"
+  },
   "knowledge.zn-readout-detail-empty": "Sin muestras para esta zona entre {} entidades DXCC",
   "knowledge.zn-blank-title": "Esta zona no tiene entidades DXCC",
   "knowledge.zn-blank-copy": "Una zona vacía es una lectura real: no se añaden entidades de ejemplo. Elija otra zona o cambie de sistema para seguir explorando.",
-  "knowledge.zn-live": {"one": "Zona {} {}, {} entidad DXCC", "other": "Zona {} {}, {} entidades DXCC"},
+  "knowledge.zn-live": {
+    "one": "Zona {} {}, {} entidad DXCC",
+    "other": "Zona {} {}, {} entidades DXCC"
+  },
   "knowledge.zn-live-none": "Ninguna zona seleccionada",
   "knowledge.zn-rail-foot-1": "La geometría de las zonas no es pública",
   "knowledge.zn-rail-foot-2": "Aproximación por zona principal",
@@ -1787,7 +1913,10 @@
   "knowledge.zn-ruler-foot-cq": "Haga clic en una celda para seleccionar una zona; las zonas vacías (CQ {}) también aparecen, con lectura 0.",
   "knowledge.zn-ruler-foot-itu": "Haga clic en una celda para seleccionar una zona; las {} zonas ITU vacías (p. ej. {}) también aparecen, con lectura 0.",
   "knowledge.zn-ruler-aria": "Regla de zonas {}",
-  "knowledge.zn-cell-aria": {"one": "Zona {} {} · {} entidad DXCC", "other": "Zona {} {} · {} entidades DXCC"},
+  "knowledge.zn-cell-aria": {
+    "one": "Zona {} {} · {} entidad DXCC",
+    "other": "Zona {} {} · {} entidades DXCC"
+  },
   "knowledge.zn-cell-aria-empty": "Zona {} {} · zona vacía",
   "knowledge.zn-concepts-panel": "CONCEPTOS",
   "knowledge.zn-approx-badge": "Criterio del mapa",
@@ -1795,8 +1924,14 @@
   "knowledge.zn-caveat": "Las zonas vacías no son errores: en CQ {} y ITU {} no hay muestras entre {} entidades; la regla las sigue mostrando con lectura 0.",
   "knowledge.prp-kicker": "PROPAGACIÓN / IONOSFERA",
   "knowledge.prp-title-en": "IONOSFERA Y PROPAGACIÓN",
-  "knowledge.prp-layer-count": {"one": "{} capa", "other": "{} capas"},
-  "knowledge.prp-mode-count": {"one": "{} modo de propagación", "other": "{} modos de propagación"},
+  "knowledge.prp-layer-count": {
+    "one": "{} capa",
+    "other": "{} capas"
+  },
+  "knowledge.prp-mode-count": {
+    "one": "{} modo de propagación",
+    "other": "{} modos de propagación"
+  },
   "knowledge.prp-scope": "Solo consulta rápida: primero las capas por altura, después cómo viaja la señal y qué conceptos deciden si un enlace puede funcionar. El pronóstico de propagación, la propagación especial y la actividad solar corresponden a /muf, /special-prop y /solar.",
   "knowledge.prp-sounding-title": "SONDEO",
   "knowledge.prp-sounding-aria": "Sondeo ionosférico: F2 a D",
@@ -1810,7 +1945,10 @@
   "knowledge.prp-concepts-title": "03 ÍNDICE DE CONCEPTOS",
   "knowledge.prp-concepts-foot": "Las categorías y claves solo ayudan a leer: las tres primeras responden «¿puede reflejar?», las tres intermedias dónde cae y cuánto se mantiene, y las cuatro últimas por qué cambia y dónde hay excepciones.",
   "knowledge.prp-low-title": "04 BANDA BAJA",
-  "knowledge.prp-low-tip-count": {"one": "{} nota de DX", "other": "{} notas de DX"},
+  "knowledge.prp-low-tip-count": {
+    "one": "{} nota de DX",
+    "other": "{} notas de DX"
+  },
   "knowledge.prp-low-kicker": "DX / BANDA BAJA",
   "knowledge.prp-low-foot": "Esta página no ofrece modelos de ruido, pronósticos de propagación ni recomendaciones de antena.",
   "knowledge.bc-kicker": "PROPAGACIÓN / RED DE BALIZAS",
@@ -1827,7 +1965,10 @@
   "knowledge.bc-live-en": "FRANJA EN VIVO",
   "knowledge.bc-now-kicker": "TRANSMITIENDO AHORA",
   "knowledge.bc-now-slot": "Franja {} / {}",
-  "knowledge.bc-dial-left": {"one": "Queda {} s", "other": "Quedan {} s"},
+  "knowledge.bc-dial-left": {
+    "one": "Queda {} s",
+    "other": "Quedan {} s"
+  },
   "knowledge.bc-dial-foot": "{} s · {} franjas",
   "knowledge.bc-slot-progress": "Progreso {} / {} s",
   "knowledge.bc-slot-bar-aria": "Tiempo transcurrido: {} s de {} s en la franja de esta estación",
@@ -1846,8 +1987,14 @@
   "knowledge.bc-acc-title": "Precisión",
   "knowledge.sp-kicker": "PROPAGACIÓN / RUTAS ESPECIALES",
   "knowledge.sp-title-en": "PROPAGACIÓN ESPECIAL",
-  "knowledge.sp-mode-count": {"one": "{} modo", "other": "{} modos"},
-  "knowledge.sp-layer-count": {"one": "{} capa de ruta", "other": "{} capas de ruta"},
+  "knowledge.sp-mode-count": {
+    "one": "{} modo",
+    "other": "{} modos"
+  },
+  "knowledge.sp-layer-count": {
+    "one": "{} capa de ruta",
+    "other": "{} capas de ruta"
+  },
   "knowledge.sp-scope": "Solo consulta rápida: nombres, principios y rasgos clave de seis rutas no convencionales. El pronóstico de propagación, la aurora y EME corresponden a /muf, /aurora y /eme.",
   "knowledge.sp-sect-title": "CAPAS DE RUTA",
   "knowledge.sp-sect-aria": "Seis modos especiales de propagación agrupados por capa de ruta",
@@ -1924,5 +2071,65 @@
   },
   "knowledge.au-forecast-foot": "La cadena de lectura solo muestra relaciones aguas arriba–aguas abajo para una lectura rápida; no es un modelo de pronóstico.",
   "knowledge.au-chain-aria": "Cadena de lectura: {} → {} → {} → {}",
-  "knowledge.au-ops-title": "04 OPERACIÓN"
+  "knowledge.au-ops-title": "04 OPERACIÓN",
+  "knowledge.eme-kicker": "PROPAGATION / EARTH–MOON–EARTH",
+  "knowledge.eme-title-en": "EME",
+  "knowledge.eme-req-count": {
+    "one": "{} requisito",
+    "other": "{} requisitos"
+  },
+  "knowledge.eme-scope": "Solo planificación de rebote lunar: calcula acimut / elevación, distancia lunar, Doppler del eco, fase y ventanas utilizables en las próximas 24 horas a partir de la posición de la Luna, además de una consulta rápida. Todos los cálculos se hacen en este dispositivo; la cuadrícula propia toma por defecto la estación activa del registro. La predicción de propagación, los modos especiales y los satélites de aficionado pertenecen a /muf, /special-prop y /satellites respectivamente.",
+  "knowledge.eme-inst-title": "ENLACE TIERRA–LUNA–TIERRA",
+  "knowledge.eme-link-single": "Media ida",
+  "knowledge.eme-link-loss": "Pérdida ida y vuelta",
+  "knowledge.eme-link-note": "Solo ilustrativo: muestra la señal que va a la Luna y vuelve, junto con tres valores fijos: distancia media, pérdida ida y vuelta y Q65. No es un presupuesto de enlace ni indica la elevación actual ni la fase lunar.",
+  "knowledge.eme-legend-dist": "distancia media km",
+  "knowledge.eme-link-mode": "modo de señal débil",
+  "knowledge.eme-lite-dist": "km distancia media",
+  "knowledge.eme-lite-aria": "Cifras clave del enlace EME",
+  "knowledge.eme-planner-title": "01 PLANIFICADOR",
+  "knowledge.eme-planner-meta": {
+    "one": "{} banda · {} entradas · lectura actual",
+    "other": "{} bandas · {} entradas · lectura actual"
+  },
+  "knowledge.eme-band-note": "144 MHz es la predeterminada y la banda EME más popular; el Doppler escala con la frecuencia (−2fṙ/c).",
+  "knowledge.eme-form-title": "PARÁMETROS / INPUT",
+  "knowledge.eme-refresh-hint": "Recálculo síncrono",
+  "knowledge.eme-now-aria": "Lectura actual",
+  "knowledge.eme-now-readout": "DETALLES DE LECTURA",
+  "knowledge.eme-read-az": "Acimut",
+  "knowledge.eme-read-range": "Distancia topocéntrica",
+  "knowledge.eme-read-loss": "Cambio de pérdida de trayecto",
+  "knowledge.eme-read-doppler": "Doppler del eco",
+  "knowledge.eme-read-phase": "Fase",
+  "knowledge.eme-read-illum": "{}% iluminada",
+  "knowledge.eme-horizon-title": "02 PRÓXIMAS 24 HORAS",
+  "knowledge.eme-horizon-meta": {
+    "one": "{} instante · solo sobre el horizonte",
+    "other": "{} instantes · solo sobre el horizonte"
+  },
+  "knowledge.eme-profile-title": "PERFIL DE ELEVACIÓN",
+  "knowledge.eme-profile-step": "0–90° · pasos de 1 h",
+  "knowledge.eme-profile-flag": "Luna bajo el horizonte después de {}",
+  "knowledge.eme-profile-curve": "Elevación por hora",
+  "knowledge.eme-profile-threshold": "Umbral de elevación mínima {}°",
+  "knowledge.eme-invalid-el": "Introduce una elevación mínima entre −90° y 90°.",
+  "knowledge.eme-profile-window": "Ventana utilizable {}–{} UTC · máxima {}°",
+  "knowledge.eme-profile-note": "El eje indica las horas desde la consulta. El perfil solo une muestras horarias consecutivas sobre el horizonte. No es un presupuesto de enlace. Los límites se calculan con muestras de un minuto; véase 03.",
+  "knowledge.eme-horizon-foot": "La tabla tiene una fila por hora a partir de ahora, no en punto; solo se listan los instantes con elevación ≥ 0°.",
+  "knowledge.eme-windows-title": "03 VENTANAS ÚTILES",
+  "knowledge.eme-windows-meta": {
+    "one": "{} ventana local · precisión de 1 minuto",
+    "other": "{} ventanas locales · precisión de 1 minuto"
+  },
+  "knowledge.eme-windows-foot": "La lista de ventanas no se trunca; si el inicio o el fin quedan recortados por el límite de la consulta, la nota se conserva en la línea.",
+  "knowledge.eme-concepts-title": "04 CONCEPTOS",
+  "knowledge.eme-reqs-title": "05 REQUISITOS",
+  "knowledge.eme-reqs-meta": {
+    "one": "{} elemento · elemento / requisito / nota",
+    "other": "{} elementos · elemento / requisito / nota"
+  },
+  "knowledge.eme-req-col": "ELEMENTO / REQUISITO / NOTA",
+  "knowledge.eme-req-tag-col": "ETIQUETA",
+  "knowledge.eme-ops-title": "06 OPERACIÓN"
 }
