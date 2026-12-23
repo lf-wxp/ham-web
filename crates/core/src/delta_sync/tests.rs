@@ -394,26 +394,67 @@ fn two_devices_editing_different_keys_converge_without_a_conflict() {
 }
 
 #[test]
-fn both_editing_a_counter_key_is_a_conflict_that_changes_nothing() {
+fn both_editing_a_counter_key_merges_automatically_and_uploads_the_result() {
+  let stats = |answered: u32| {
+    format!(
+      r#"{{"categories":{{}},"subs":{{}},"answered":{answered},"correct":{answered},"banks":{{}}}}"#
+    )
+  };
   let cloud = FakeCloud::default();
-  let a = FakeDevice::with(&[("study-stats", "s0"), ("bookmarks", "[]")]);
+  let a = FakeDevice::with(&[("study-stats", &stats(1)), ("bookmarks", "[]")]);
   let b = FakeDevice::default();
   let (mut base_a, mut base_b) = (Base::new(), Base::new());
   startup(&cloud, &a, &mut base_a);
   startup(&cloud, &b, &mut base_b);
-  a.set(&[("study-stats", "from-a"), ("bookmarks", r#"["A-1"]"#)]);
-  b.set(&[("study-stats", "from-b")]);
+  let a_value = stats(2);
+  let b_value = stats(5);
+  a.set(&[("study-stats", &a_value), ("bookmarks", r#"["A-1"]"#)]);
+  b.set(&[("study-stats", &b_value)]);
   startup(&cloud, &a, &mut base_a);
 
-  let (cloud_before, b_before) = (cloud.data(), b.data());
   let out = startup(&cloud, &b, &mut base_b);
-  assert_eq!(
-    out.problem,
-    Some(Problem::Conflict(vec!["study-stats".to_owned()]))
-  );
-  // 冲突时一个字节都不动：不拉、不推、不留半截状态。
-  assert_eq!((cloud.data(), b.data()), (cloud_before, b_before));
-  assert_eq!((out.pulled, out.pushed), (0, 0));
+  assert_eq!((out.merged, out.problem), (1, None));
+  let merged: crate::mistake_book::StudyStats =
+    serde_json::from_str(&b.get("study-stats").unwrap()).unwrap();
+  assert_eq!(merged.total.answered, 6, "共同的第一题只能算一次");
+  assert_eq!(cloud.data()["study-stats"], b.get("study-stats").unwrap());
+  startup(&cloud, &a, &mut base_a);
+  assert_eq!(a.get("study-stats"), b.get("study-stats"));
+  // 页面重开之后仍能按上轮写回的共同值合并。
+  base_b = serde_json::from_str(&serde_json::to_string(&base_b).unwrap()).unwrap();
+  a.set(&[("study-stats", &stats(8))]);
+  b.set(&[("study-stats", &stats(9))]);
+  startup(&cloud, &a, &mut base_a);
+  startup(&cloud, &b, &mut base_b);
+  let again: crate::mistake_book::StudyStats =
+    serde_json::from_str(&cloud.data()["study-stats"]).unwrap();
+  assert_eq!(again.total.answered, 11);
+}
+
+#[test]
+fn concurrent_counters_without_a_verified_common_value_leave_both_copies_intact() {
+  let key = "study-stats";
+  let cloud = FakeCloud::default();
+  cloud.put(&[(key, r#"{"answered":5}"#)]);
+  let dev = FakeDevice::with(&[(key, r#"{"answered":2}"#)]);
+  let mut base = Base::new();
+  for common in [None, Some("{}".to_owned())] {
+    let before = base.clone();
+    assert_eq!(startup(&cloud, &dev, &mut base).skipped, 1);
+    assert_eq!(base, before);
+    assert_eq!(cloud.data()[key], r#"{"answered":5}"#);
+    assert_eq!(dev.get(key).unwrap(), r#"{"answered":2}"#);
+    let old = Digest::of(r#"{"answered":1}"#);
+    base.insert(
+      key.into(),
+      Synced {
+        local: old,
+        remote: old,
+        common,
+      },
+    );
+  }
+  assert_eq!(startup(&cloud, &dev, &mut base).skipped, 1);
 }
 
 #[test]
@@ -460,7 +501,12 @@ fn both_editing_a_setting_keeps_the_device_that_syncs_last() {
 #[test]
 fn a_deleted_progress_key_propagates_but_a_lost_logbook_is_restored() {
   let cloud = FakeCloud::default();
-  let a = FakeDevice::with(&[("practice:x", "p"), ("logbook", "L"), ("mistake-book", "M")]);
+  let log = book(&[(1, "JA1AAA")]);
+  let a = FakeDevice::with(&[
+    ("practice:x", "p"),
+    ("logbook", &log),
+    ("mistake-book", "M"),
+  ]);
   let b = FakeDevice::default();
   let (mut base_a, mut base_b) = (Base::new(), Base::new());
   startup(&cloud, &a, &mut base_a);
@@ -481,13 +527,13 @@ fn a_deleted_progress_key_propagates_but_a_lost_logbook_is_restored() {
   assert!(b.get("practice:x").is_none(), "进度的删除传到了 B");
   assert_eq!(
     b.get("logbook").as_deref(),
-    Some("L"),
+    Some(log.as_str()),
     "丢了的日志从云端补回来"
   );
   assert_eq!(b.get("mistake-book").as_deref(), Some("M"));
   assert_eq!(
     cloud.data()["logbook"],
-    "L",
+    log,
     "没有因为 B 丢了就把云端的也删了"
   );
 }
@@ -705,13 +751,11 @@ fn a_device_the_user_touched_mid_round_stops_being_treated_as_fresh() {
     ..STARTUP
   };
   let out = sync(&cloud, &dev, &mut base, opts);
-  // 重来之后 study-stats 是「两边都有且不同」，没有安全规则：停下来问，而不是用云端的盖掉用户刚输入的。
-  assert_eq!(
-    out.problem,
-    Some(Problem::Conflict(vec!["study-stats".to_owned()]))
-  );
+  // 重来后既不是全新设备，又没有共同历史：两端都不能覆盖。
+  assert_eq!(out.problem, None);
   assert_eq!(dev.get("study-stats").as_deref(), Some("typed-by-user"));
-  assert_eq!(cloud.data()["study-stats"], "real", "云端也没被动");
+  assert_eq!(out.skipped, 1);
+  assert_eq!(cloud.data()["study-stats"], "real");
 }
 
 /// 设备说某个 key 没写成：引擎不能给它记基线，否则下一轮会把「本机没有」当成「用户删了它」。
@@ -871,15 +915,18 @@ fn skipped_keys_are_counted_once_across_retries_and_deferred_adds_up() {
 fn push_only_adds_held_images_to_the_deferred_pulls_instead_of_overwriting_them() {
   // 日志要取回（自动写入里不做、算 deferred），同时本机有一张影像因此被 hold：两者都该计入。
   let cloud = FakeCloud::default();
-  let a = FakeDevice::with(&[("logbook", "L1")]);
+  let a = FakeDevice::with(&[("logbook", &book(&[(9, "JA1AAA")]))]);
   let b = FakeDevice::default();
   let (mut base_a, mut base_b) = (Base::new(), Base::new());
   startup(&cloud, &a, &mut base_a);
   startup(&cloud, &b, &mut base_b);
-  a.set(&[("logbook", "L2"), ("practice:x", "p")]);
+  a.set(&[
+    ("logbook", &book(&[(9, "JA1AAA"), (10, "W1AW")])),
+    ("practice:x", "p"),
+  ]);
   startup(&cloud, &a, &mut base_a);
   // B 新增了一张影像（日志那边云端有更新，所以这张影像先别传）。
-  b.set(&[("qsl-image:9", "mine")]);
+  b.set(&[("qsl-image:9", IMAGE_A)]);
   let out = sync(&cloud, &b, &mut base_b, PUSH_ONLY);
   // 要取回的：logbook、practice:x（2 个）；被 hold 的影像：1 个。
   assert_eq!(out.deferred, 3, "{out:?}");
@@ -986,7 +1033,7 @@ fn push_only_never_writes_the_device_and_defers_what_it_would_have_pulled() {
 }
 
 #[test]
-fn push_only_reports_a_mergeable_clash_instead_of_merging_behind_the_pages_back() {
+fn push_only_defers_a_mergeable_clash_to_the_next_open_instead_of_asking_the_user() {
   let cloud = FakeCloud::default();
   let a = FakeDevice::with(&[("bookmarks", r#"["A-1"]"#)]);
   let b = FakeDevice::default();
@@ -998,11 +1045,15 @@ fn push_only_reports_a_mergeable_clash_instead_of_merging_behind_the_pages_back(
   startup(&cloud, &a, &mut base_a);
   let (b_before, cloud_before) = (b.data(), cloud.data());
   let out = sync(&cloud, &b, &mut base_b, PUSH_ONLY);
-  assert_eq!(
-    out.problem,
-    Some(Problem::Conflict(vec!["bookmarks".to_owned()]))
-  );
+  assert_eq!((out.problem, out.deferred, out.pushed), (None, 1, 0));
   assert_eq!((b.data(), cloud.data()), (b_before, cloud_before));
+  // 下次打开自动合并，不再弹窗让用户处理。
+  let out = startup(&cloud, &b, &mut base_b);
+  assert_eq!((out.problem, out.merged), (None, 1));
+  let merged = b.get("bookmarks").unwrap();
+  for id in ["A-2", "B-3"] {
+    assert!(merged.contains(id), "{id} 丢了：{merged}");
+  }
 }
 
 // ───────────────────────── 服务端规范化带来的字节差异 ─────────────────────────
@@ -1072,6 +1123,46 @@ fn content_the_server_rewrites_is_uploaded_once_and_then_left_alone() {
   assert_eq!((out.pushed, out.problem), (1, None));
 }
 
+#[test]
+fn a_device_with_only_an_indexed_db_design_is_not_fresh() {
+  use crate::nec_designs::{DESIGNS_KEY, DesignBook};
+
+  let design = |name: &str| {
+    serde_json::json!({
+      "designs": [{
+        "id": 1, "name": name, "saved_at": "2026-01-01",
+        "model": {
+          "wires": [{"a": [-5,0,0], "b": [5,0,0], "radius": 0.001, "segments": 21}],
+          "feeds": [{"wire": 0, "at": 0.5, "volts": 1}],
+          "freq_hz": 14_074_000, "ground": {"kind": "free"}
+        }
+      }]
+    })
+    .to_string()
+  };
+  let cloud = FakeCloud::default();
+  cloud.put(&[(DESIGNS_KEY, &design("云端"))]);
+  let dev = FakeDevice::with(&[(DESIGNS_KEY, &design("本机"))]);
+  let opts = Options {
+    prefer_remote: true,
+    ..STARTUP
+  };
+  let mut base = Base::new();
+  let out = sync(&cloud, &dev, &mut base, opts);
+  assert_eq!((out.merged, out.pushed, out.skipped), (1, 1, 0));
+  assert_eq!(cloud.data(), dev.data());
+  let archive = DesignBook::parse(&cloud.data()[DESIGNS_KEY]).unwrap();
+  assert_eq!(
+    archive
+      .designs
+      .iter()
+      .map(|d| (d.id, d.name.as_str()))
+      .collect::<Vec<_>>(),
+    [(1, "本机"), (2, "云端")]
+  );
+  assert_eq!(startup(&cloud, &dev, &mut base).pushed, 0);
+}
+
 // ───────────────────────── QSL 影像 ─────────────────────────
 
 #[test]
@@ -1109,6 +1200,7 @@ fn a_cloud_holding_only_out_of_scope_keys_is_not_empty() {
     Synced {
       remote: Digest::of("img"),
       local: Digest::of("img"),
+      common: None,
     },
   )]
   .into();
@@ -1151,32 +1243,219 @@ fn switching_images_off_keeps_their_baseline() {
   assert_eq!(dev.get("qsl-image:1").as_deref(), Some("v2"));
 }
 
-#[test]
-fn an_image_held_by_a_logbook_pull_does_not_block_other_keys() {
-  // 日志要取回时本机影像先不传（编号会撞），但其它 key 的同步不能跟着停。
-  let cloud = FakeCloud::default();
-  cloud.put(&[("logbook", "L2"), ("bookmarks", "[9]")]);
-  let dev = FakeDevice::with(&[("logbook", "L1"), ("qsl-image:5", "mine")]);
-  let mut base: Base = [(
-    "logbook".to_owned(),
-    Synced {
-      remote: Digest::of("L1"),
-      local: Digest::of("L1"),
-    },
-  )]
-  .into();
-  let out = startup(&cloud, &dev, &mut base);
+fn book(entries: &[(u64, &str)]) -> String {
+  let entries: Vec<_> = entries
+    .iter()
+    .map(|(id, callsign)| {
+      serde_json::json!({
+        "id": id, "callsign": callsign, "date": "2026-01-01", "time": "12:00",
+        "freq": "14.074", "mode": "FT8", "remark": ""
+      })
+    })
+    .collect();
+  serde_json::json!({"entries": entries}).to_string()
+}
 
-  // 其它 key 照常同步。
-  assert_eq!(dev.get("bookmarks").as_deref(), Some("[9]"));
-  assert_eq!(dev.get("logbook").as_deref(), Some("L2"));
-  // 影像没被传上去（编号可能撞），而且被报告出来了。
-  assert!(!cloud.data().contains_key("qsl-image:5"));
+const IMAGE_A: &str = concat!(
+  "data:image/png;base64,",
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=="
+);
+const IMAGE_B: &str = concat!(
+  "data:image/png;base64,",
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg=="
+);
+
+#[test]
+fn a_logbook_change_with_images_merges_without_blocking_other_keys() {
+  let cloud = FakeCloud::default();
+  let dev = FakeDevice::with(&[
+    ("logbook", &book(&[(1, "JA1AAA")])),
+    ("qsl-image:1", IMAGE_A),
+  ]);
+  cloud.put(&[
+    ("logbook", &book(&[(1, "W1AW")])),
+    ("qsl-image:1", IMAGE_B),
+    ("bookmarks", r#"["q9"]"#),
+  ]);
+  let mut base = Base::new();
+  let out = startup(&cloud, &dev, &mut base);
+  assert_eq!((out.problem, out.skipped), (None, 0));
+  assert_eq!(dev.data(), cloud.data());
+  let data = cloud.data();
+  assert_eq!(data["bookmarks"], r#"["q9"]"#);
+  let log: Logbook = serde_json::from_str(&data["logbook"]).unwrap();
+  assert_eq!(log.entries.len(), 2);
+  for entry in log.entries {
+    let (id, image) = match entry.callsign.as_str() {
+      "JA1AAA" => (1, IMAGE_A),
+      "W1AW" => (2, IMAGE_B),
+      _ => panic!("意外的通联"),
+    };
+    assert_eq!(entry.id, id);
+    assert_eq!(data[&qsl_image::key_for(entry.id)], image);
+  }
   assert_eq!(
-    out.problem,
-    Some(Problem::Conflict(vec!["qsl-image:5".to_owned()]))
+    cloud.pushes(),
+    [vec!["logbook", "qsl-image:1", "qsl-image:2"]]
   );
-  assert_eq!(out.deferred, 1);
+  assert_eq!(startup(&cloud, &dev, &mut base).pushed, 0);
+  assert_eq!(cloud.pushes().len(), 1);
+}
+
+#[test]
+fn disabled_images_leave_both_logbooks_intact_until_renumbering_is_safe() {
+  let cloud = FakeCloud::default();
+  let dev = FakeDevice::with(&[
+    ("logbook", &book(&[(1, "JA1AAA")])),
+    ("qsl-image:1", IMAGE_A),
+  ]);
+  cloud.put(&[("logbook", &book(&[(1, "W1AW")])), ("qsl-image:1", IMAGE_B)]);
+  let (before, remote) = (dev.data(), cloud.data());
+  let mut base = Base::new();
+  let opts = Options {
+    include_images: false,
+    ..STARTUP
+  };
+  for _ in 0..2 {
+    assert_eq!(sync(&cloud, &dev, &mut base, opts).skipped, 1);
+    assert_eq!(dev.data(), before);
+    assert_eq!(cloud.data(), remote);
+    assert!(base.is_empty());
+  }
+  assert_eq!(startup(&cloud, &dev, &mut base).skipped, 0);
+  assert_eq!(cloud.data()["qsl-image:2"], IMAGE_B);
+}
+
+#[test]
+fn a_pull_with_images_disabled_must_not_reassign_a_local_scan() {
+  let cloud = FakeCloud::default();
+  let dev = FakeDevice::with(&[
+    ("logbook", &book(&[(1, "JA1AAA")])),
+    ("qsl-image-index", "[1]"),
+    ("qsl-image:1", IMAGE_A),
+  ]);
+  let mut base = Base::new();
+  startup(&cloud, &dev, &mut base);
+  let previous = base.clone();
+  let before = dev.data();
+  cloud.put(&[("logbook", &book(&[(1, "W1AW")])), ("qsl-image:1", IMAGE_B)]);
+  let opts = Options {
+    include_images: false,
+    ..STARTUP
+  };
+  assert_eq!(sync(&cloud, &dev, &mut base, opts).skipped, 1);
+  assert_eq!(base, previous);
+  assert_eq!(dev.data(), before);
+  assert_eq!(cloud.data()["qsl-image:1"], IMAGE_B);
+}
+
+#[test]
+fn an_invalid_mapping_cannot_turn_a_previous_image_baseline_into_a_delete() {
+  let cloud = FakeCloud::default();
+  let dev = FakeDevice::with(&[
+    ("logbook", &book(&[(1, "JA1AAA")])),
+    ("qsl-image:1", IMAGE_A),
+  ]);
+  let mut base = Base::new();
+  startup(&cloud, &dev, &mut base);
+  let previous = base.clone();
+  dev.delete("qsl-image:1");
+  dev.set(&[("logbook", &book(&[(2, "DL1AAA")]))]);
+  // 云端仍保留原图，但日志已没有这个编号；旧的逐 key 规划会给它派发 PushDelete。
+  cloud.put(&[("logbook", &book(&[(3, "W1AW")]))]);
+  let before = cloud.data();
+  let out = startup(&cloud, &dev, &mut base);
+  assert!(out.skipped > 0);
+  assert_eq!(out.removed_remote, 0);
+  assert_eq!(cloud.data(), before);
+  assert_eq!(base, previous);
+}
+
+#[test]
+fn a_missing_target_after_apply_never_removes_the_cloud_source() {
+  struct LostTarget(FakeDevice);
+  impl Device for LostTarget {
+    type Error = ();
+    async fn snapshot(&mut self) -> Result<BTreeMap<String, String>, ()> {
+      self.0.snapshot().await
+    }
+    async fn apply(&mut self, edits: &Edits, expect: &Manifest) -> Result<Applied, ()> {
+      assert!(edits.set.contains_key("qsl-image:2"));
+      let result = self.0.apply(edits, expect).await?;
+      self.0.delete("qsl-image:2");
+      Ok(result)
+    }
+  }
+  let mut cloud = FakeCloud::default();
+  cloud.put(&[("logbook", &book(&[(7, "W1AW")])), ("qsl-image:7", IMAGE_B)]);
+  let before = cloud.data();
+  let mut dev = LostTarget(FakeDevice::with(&[("logbook", &book(&[(1, "JA1AAA")]))]));
+  let mut base = Base::new();
+  let out = block_on(run(&mut cloud, &mut dev, &mut base, STARTUP)).unwrap();
+  assert!(out.skipped > 0);
+  assert_eq!(cloud.data(), before);
+  assert!(base.is_empty());
+}
+
+#[test]
+fn a_broken_log_or_an_ambiguous_image_never_advances_the_group_baseline() {
+  let a = book(&[(1, "JA1AAA")]);
+  let b = book(&[(1, "W1AW")]);
+  let duplicate = book(&[(1, "W1AW"), (1, "DL1AAA")]);
+  let occupied = book(&[(2, "JA1AAA")]);
+  let ambiguous = book(&[(2, "JA1AAA"), (3, "JA1AAA")]);
+  for (local, remote, key, image) in [
+    ("{", b.as_str(), "qsl-image:1", IMAGE_B),
+    (&a, "{", "qsl-image:1", IMAGE_B),
+    (&a, &duplicate, "qsl-image:1", IMAGE_B),
+    (&duplicate, &b, "qsl-image:1", IMAGE_B),
+    (&a, &b, "qsl-image:9", IMAGE_B),
+    (&a, &b, "qsl-image:01", IMAGE_B),
+    (&a, &b, "qsl-image:1", "坏影像"),
+    (&a, &occupied, "qsl-image:2", IMAGE_B),
+    (&a, &ambiguous, "qsl-image:2", IMAGE_B),
+  ] {
+    let cloud = FakeCloud::default();
+    cloud.put(&[("logbook", remote), (key, image), ("practice:x", "ok")]);
+    let dev = FakeDevice::with(&[("logbook", local), ("qsl-image:1", IMAGE_A)]);
+    let before = cloud.data();
+    let mut base = Base::new();
+    for _ in 0..2 {
+      let out = startup(&cloud, &dev, &mut base);
+      assert!(out.skipped > 0, "{local} / {remote} / {key}");
+      assert_eq!(cloud.data(), before);
+      assert_eq!(dev.get("logbook").as_deref(), Some(local));
+      assert_eq!(dev.get("qsl-image:1").as_deref(), Some(IMAGE_A));
+      assert_eq!(dev.get("practice:x").as_deref(), Some("ok"));
+      assert_eq!(base.keys().collect::<Vec<_>>(), ["practice:x"]);
+      assert!(cloud.pushes().is_empty());
+    }
+  }
+}
+
+#[test]
+fn renumbering_rechecks_the_mass_deletion_limit_before_uploading() {
+  let cloud = FakeCloud::default();
+  let dev = FakeDevice::with(&[("logbook", &book(&[(1, "JA1AAA")]))]);
+  cloud.put(&[(
+    "logbook",
+    &book(&[
+      (21, "A1A"),
+      (22, "B1B"),
+      (23, "C1C"),
+      (24, "D1D"),
+      (25, "E1E"),
+    ]),
+  )]);
+  for id in 21..=25 {
+    cloud.put(&[(&qsl_image::key_for(id), IMAGE_B)]);
+  }
+  let before = cloud.data();
+  let mut base = Base::new();
+  let out = startup(&cloud, &dev, &mut base);
+  assert!(matches!(out.problem, Some(Problem::SuspiciousDeletions(keys)) if keys.len() == 5));
+  assert_eq!(cloud.data(), before);
+  assert!(base.is_empty());
 }
 
 #[test]
@@ -1258,7 +1537,7 @@ fn many_devices_editing_at_random_always_converge_and_never_lose_an_accumulated_
     "learning-plan",
     "practice:a",
     "practice:b",
-    "study-stats",
+    "dxcc_wanted_done",
     "mistake-book",
   ];
   for seed in 0..40u64 {
@@ -1278,7 +1557,7 @@ fn many_devices_editing_at_random_always_converge_and_never_lose_an_accumulated_
       match rng.next(5) {
         0 | 1 => {
           let value = match key {
-            "bookmarks" => format!("[\"{}\"]", rng.next(4)),
+            "bookmarks" | "dxcc_wanted_done" => format!("[\"{}\"]", rng.next(4)),
             "mistake-book" => r#"{"records":[]}"#.to_owned(),
             _ => format!("v{step}-{d}"),
           };
@@ -1310,7 +1589,7 @@ fn many_devices_editing_at_random_always_converge_and_never_lose_an_accumulated_
           STARTUP,
         ))
         .unwrap();
-        if let Some(Problem::Conflict(keys) | Problem::SuspiciousDeletions(keys)) = out.problem {
+        if let Some(Problem::SuspiciousDeletions(keys)) = out.problem {
           for k in keys {
             // 模拟用户选了「以本机为准」：把云端对齐成本机，基线对齐。
             match devs[d].get(&k) {
@@ -1322,6 +1601,7 @@ fn many_devices_editing_at_random_always_converge_and_never_lose_an_accumulated_
                   Synced {
                     remote: digest,
                     local: digest,
+                    common: None,
                   },
                 );
               }
@@ -1384,5 +1664,5 @@ fn many_devices_editing_at_random_always_converge_and_never_lose_an_accumulated_
 fn resolutions_used_by_the_engine_are_the_ones_the_docs_promise() {
   assert_eq!(resolution("bookmarks"), Resolution::Merge);
   assert_eq!(resolution("learning-plan"), Resolution::LastWriterWins);
-  assert_eq!(resolution("study-stats"), Resolution::Block);
+  assert_eq!(resolution("study-stats"), Resolution::Merge);
 }

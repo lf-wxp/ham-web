@@ -6,18 +6,34 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
+use crate::bookmark_groups::BookmarkGroups;
+use crate::card_review::{CardState, Schedule};
+use crate::checkin::CheckinState;
+use crate::countdown::{CountdownEvent, CountdownList};
+use crate::cw_runner::RunnerStats;
 use crate::daily_challenge::DailyResults;
+use crate::diy_projects::DiyProgress;
 use crate::exam_history::ExamRecord;
+use crate::gear_user::UserMeasurement;
+use crate::koch::{CharTally, KochProgress};
 #[cfg(test)]
 use crate::logbook::LogEntry;
 use crate::logbook::Logbook;
 use crate::mistake_book::{
   CategoryStats, MAX_RECORDS, MistakeBook, MistakeRecord, StudyStats, Tally,
 };
+use crate::morse_store::{MorseStats, SendStats};
+use crate::nec_designs::{DesignBook, MAX_DESIGNS, SavedDesign};
+use crate::noise_floor::Sample;
 use crate::qsl_image;
 use crate::qso_audio;
+use crate::question_stats::QuestionStats;
 use crate::rpg::{Bestiary, StageStars};
 use crate::station::{StationBook, StationProfile};
+use crate::study_plan::{DailyLog, KEEP_DAYS};
+
+mod concurrent;
+pub use concurrent::{merge_concurrent, needs_common_base};
 
 /// 备份导出与文本导入共用的字节上限，禁止生成本站不能恢复的 JSON。
 pub const MAX_BACKUP_BYTES: usize = 64 * 1024 * 1024;
@@ -81,15 +97,23 @@ pub fn merge_value(key: &str, current: Option<&str>, backup: &str) -> Option<Str
   };
   match key {
     "logbook" => merge_logbook(cur, backup),
-    "bookmarks" | "dxcc_wanted_done" => merge_string_set(cur, backup),
+    "bookmarks" | "dxcc_wanted_done" | "achievements-seen" => merge_string_set(cur, backup),
     "exam-history" => merge_exam_history(cur, backup),
     "mistake-book" => merge_mistake_book(cur, backup),
-    "study-stats" => merge_study_stats(cur, backup),
     "daily-challenge" => merge_daily_challenge(cur, backup),
     "rpg-stars" => merge_rpg_stars(cur, backup),
     "rpg-bestiary" => merge_rpg_bestiary(cur, backup),
     "station-book" => merge_station_book(cur, backup),
-    _ => None,
+    "card-review" => merge_card_review(cur, backup),
+    "bookmark-groups" => merge_bookmark_groups(cur, backup),
+    "countdowns" => merge_countdowns(cur, backup),
+    "daily-checkin" => merge_daily_checkin(cur, backup),
+    "achievements-unlocked" => merge_achievements_unlocked(cur, backup),
+    "gear-measurements" => merge_gear_measurements(cur, backup),
+    "diy-progress" => merge_diy_progress(cur, backup),
+    "noise-floor-samples" => merge_noise_samples(cur, backup),
+    "nec-designs" => merge_nec_designs(cur, backup),
+    _ => concurrent::merge_import(key, cur, backup),
   }
 }
 
@@ -97,13 +121,14 @@ pub fn merge_value(key: &str, current: Option<&str>, backup: &str) -> Option<Str
 ///
 /// 本机有值时合并路径会走 [`adopt_backup`] 反序列化校验；本机没有该 key 时也必须同样严格，
 /// 否则「本机空 + 备份损坏」会比「本机有 + 备份损坏」更宽松，损坏 JSON 原样写进 localStorage。
-fn known_value_is_valid(key: &str, backup: &str) -> bool {
+#[must_use]
+pub fn known_value_is_valid(key: &str, backup: &str) -> bool {
   fn parses<T: serde::de::DeserializeOwned>(raw: &str) -> bool {
     serde_json::from_str::<T>(raw).is_ok()
   }
   match key {
     "logbook" => parses::<Logbook>(backup),
-    "bookmarks" | "dxcc_wanted_done" => parses::<Vec<String>>(backup),
+    "bookmarks" | "dxcc_wanted_done" | "achievements-seen" => parses::<Vec<String>>(backup),
     "exam-history" => parses::<Vec<ExamRecord>>(backup),
     "mistake-book" => parses::<MistakeBook>(backup),
     "study-stats" => parses::<StudyStats>(backup),
@@ -111,6 +136,22 @@ fn known_value_is_valid(key: &str, backup: &str) -> bool {
     "rpg-stars" => parses::<StageStars>(backup),
     "rpg-bestiary" => parses::<Bestiary>(backup),
     "station-book" => parses::<StationBook>(backup),
+    "question-stats" => parses::<QuestionStats>(backup),
+    "study-daily" => parses::<DailyLog>(backup),
+    "card-review" => parses::<Schedule>(backup),
+    "question-notes" => parses::<BTreeMap<String, String>>(backup),
+    "bookmark-groups" => parses::<BookmarkGroups>(backup),
+    "countdowns" => parses::<CountdownList>(backup),
+    "daily-checkin" => parses::<CheckinState>(backup),
+    "achievements-unlocked" => parses::<BTreeMap<String, i64>>(backup),
+    "morse-stats" => parses::<MorseStats>(backup),
+    "morse-koch" => parses::<KochProgress>(backup),
+    "morse-runner" => parses::<RunnerStats>(backup),
+    "morse-send" => parses::<SendStats>(backup),
+    "gear-measurements" => parses::<BTreeMap<String, UserMeasurement>>(backup),
+    "diy-progress" => parses::<BTreeMap<String, DiyProgress>>(backup),
+    "noise-floor-samples" => parses::<Vec<Sample>>(backup),
+    "nec-designs" => parses::<DesignBook>(backup),
     _ => true,
   }
 }
@@ -399,14 +440,7 @@ fn merge_mistake_book(cur: &str, backup: &str) -> Option<String> {
 }
 
 /// 合并累计答题统计：分类计数累加、做过的题目集合取并集。
-fn merge_study_stats(cur: &str, backup: &str) -> Option<String> {
-  let mut merged = match local_or_backup::<StudyStats>(cur, backup) {
-    Ok(v) => v,
-    Err(fallback) => return fallback,
-  };
-  let Ok(backup) = serde_json::from_str::<StudyStats>(backup) else {
-    return None;
-  };
+fn merge_study_stats(merged: &mut StudyStats, backup: StudyStats) {
   merge_category(&mut merged.total, &backup.total);
   for (bank, bs) in backup.banks {
     let dst = merged.banks.entry(bank).or_default();
@@ -414,7 +448,6 @@ fn merge_study_stats(cur: &str, backup: &str) -> Option<String> {
     dst.seen.extend(bs.seen);
     cap_set(&mut dst.seen, MAX_SEEN_PER_BANK);
   }
-  serde_json::to_string(&merged).ok()
 }
 
 /// 累计统计合并：两个计数都走饱和加法。
@@ -489,6 +522,373 @@ fn merge_rpg_bestiary(cur: &str, backup: &str) -> Option<String> {
   };
   merged.defeated.extend(backup.defeated);
   cap_set(&mut merged.defeated, MAX_SET_ITEMS);
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并单题作答统计：逐题累加次数与耗时，最近作答时间取较晚的一次。
+fn merge_question_stats(merged: &mut QuestionStats, backup: QuestionStats) {
+  for (key, incoming) in backup.items {
+    let entry = merged.items.entry(key).or_default();
+    entry.attempts = entry.attempts.saturating_add(incoming.attempts);
+    entry.correct = entry
+      .correct
+      .saturating_add(incoming.correct)
+      .min(entry.attempts);
+    entry.duration_ms = entry.duration_ms.saturating_add(incoming.duration_ms);
+    entry.last_ms = entry.last_ms.max(incoming.last_ms);
+  }
+}
+
+/// 合并每日作答量：同一天累加，并保留最新 [`KEEP_DAYS`] 天。
+fn merge_study_daily(merged: &mut DailyLog, backup: DailyLog) {
+  for (day, incoming) in backup.days {
+    let entry = merged.days.entry(day).or_default();
+    entry.answered = entry.answered.saturating_add(incoming.answered);
+    entry.new = entry.new.saturating_add(incoming.new);
+    entry.duration_ms = entry.duration_ms.saturating_add(incoming.duration_ms);
+  }
+  while merged.days.len() > KEEP_DAYS {
+    merged.days.pop_first();
+  }
+}
+
+/// 卡片状态谁更新（`last_ms` 越晚越新；同刻用复习次数等做确定性的平局裁决）。
+fn card_is_newer(a: &CardState, b: &CardState) -> bool {
+  (a.last_ms, a.reps, a.lapses)
+    .cmp(&(b.last_ms, b.reps, b.lapses))
+    .then_with(|| a.ease.total_cmp(&b.ease))
+    .then_with(|| a.interval_days.total_cmp(&b.interval_days))
+    .then_with(|| a.due_ms.cmp(&b.due_ms))
+    .is_gt()
+}
+
+/// 合并卡片复习进度：每张卡取更新的一份；新卡引入计数按「较新的一天」保留（同一天取较大值）。
+fn merge_card_review(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<Schedule>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<Schedule>(backup) else {
+    return None;
+  };
+  for (id, incoming) in backup.cards {
+    match merged.cards.get(&id) {
+      Some(existing) if !card_is_newer(&incoming, existing) => {}
+      _ => {
+        merged.cards.insert(id, incoming);
+      }
+    }
+  }
+  match backup.new_day.cmp(&merged.new_day) {
+    std::cmp::Ordering::Greater => {
+      merged.new_day = backup.new_day;
+      merged.new_today = backup.new_today;
+    }
+    std::cmp::Ordering::Equal => {
+      for (deck, count) in backup.new_today {
+        let entry = merged.new_today.entry(deck).or_default();
+        *entry = (*entry).max(count);
+      }
+    }
+    std::cmp::Ordering::Less => {}
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并收藏分组：同名分组题目取并集，保留本机分组顺序；合并后收敛为单组归属。
+fn merge_bookmark_groups(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<BookmarkGroups>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<BookmarkGroups>(backup) else {
+    return None;
+  };
+  for group in backup.groups {
+    if let Some(existing) = merged.groups.iter_mut().find(|g| g.name == group.name) {
+      let mut seen: HashSet<String> = existing.ids.iter().cloned().collect();
+      for id in group.ids {
+        if seen.insert(id.clone()) {
+          existing.ids.push(id);
+        }
+      }
+    } else {
+      merged.groups.push(group);
+    }
+  }
+  merged.normalize();
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并倒计时：按（标题、目标时间）取并集；本机已有的保持原 ID，远端新条目分配不冲突的新 ID。
+fn merge_countdowns(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<CountdownList>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<CountdownList>(backup) else {
+    return None;
+  };
+  let mut used: BTreeSet<u64> = merged.events.iter().map(|e| e.id).collect();
+  let mut next = used.iter().copied().max().unwrap_or(0);
+  let has = |events: &[CountdownEvent], title: &str, target_ms: i64| {
+    events
+      .iter()
+      .any(|e| e.title == title && e.target_ms == target_ms)
+  };
+  for incoming in backup.events {
+    if has(&merged.events, &incoming.title, incoming.target_ms) {
+      continue;
+    }
+    let id = if used.insert(incoming.id) {
+      incoming.id
+    } else {
+      next = next.checked_add(1)?;
+      while used.contains(&next) {
+        next = next.checked_add(1)?;
+      }
+      used.insert(next);
+      next
+    };
+    next = next.max(id);
+    merged.events.push(CountdownEvent {
+      id,
+      title: incoming.title,
+      target_ms: incoming.target_ms,
+    });
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并每日打卡：取最近一次打卡日期，同一天取较大的连击天数。
+fn merge_daily_checkin(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<CheckinState>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<CheckinState>(backup) else {
+    return None;
+  };
+  match backup.last_date.cmp(&merged.last_date) {
+    std::cmp::Ordering::Greater => merged = backup,
+    std::cmp::Ordering::Equal => merged.streak = merged.streak.max(backup.streak),
+    std::cmp::Ordering::Less => {}
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并成就解锁时间：取并集，同一成就保留更早的解锁时间。
+fn merge_achievements_unlocked(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<BTreeMap<String, i64>>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<BTreeMap<String, i64>>(backup) else {
+    return None;
+  };
+  for (id, at) in backup {
+    merged
+      .entry(id)
+      .and_modify(|existing| *existing = (*existing).min(at))
+      .or_insert(at);
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并摩尔斯解码统计：累计计数累加、最佳纪录取较高、易错字符计数累加、每日趋势按天累加。
+fn merge_morse_stats(merged: &mut MorseStats, backup: MorseStats) {
+  merged.correct = merged.correct.saturating_add(backup.correct);
+  merged.wrong = merged.wrong.saturating_add(backup.wrong);
+  merged.best_streak = merged.best_streak.max(backup.best_streak);
+  merged.top_wpm = merged.top_wpm.max(backup.top_wpm);
+  for (ch, count) in backup.mistakes {
+    let entry = merged.mistakes.entry(ch).or_default();
+    *entry = entry.saturating_add(count);
+  }
+  for (day, (right, wrong)) in backup.daily {
+    let entry = merged.daily.entry(day).or_insert((0, 0));
+    entry.0 = entry.0.saturating_add(right);
+    entry.1 = entry.1.saturating_add(wrong);
+  }
+  match backup.today.cmp(&merged.today) {
+    std::cmp::Ordering::Greater => {
+      merged.today = backup.today;
+      merged.today_correct = backup.today_correct;
+      merged.today_wrong = backup.today_wrong;
+    }
+    std::cmp::Ordering::Equal => {
+      merged.today_correct = merged.today_correct.saturating_add(backup.today_correct);
+      merged.today_wrong = merged.today_wrong.saturating_add(backup.today_wrong);
+    }
+    std::cmp::Ordering::Less => {}
+  }
+}
+
+/// 合并 Koch 训练进度：等级取较高的一方（速度与当前级别统计跟着等级走），逐字符累计累加。
+fn merge_morse_koch(merged: &mut KochProgress, backup: KochProgress) {
+  if backup.level > merged.level {
+    merged.level = backup.level;
+    merged.char_wpm = backup.char_wpm;
+    merged.effective_wpm = backup.effective_wpm;
+    merged.level_tally = backup.level_tally;
+  } else if backup.level == merged.level {
+    let tally = merged.level_tally;
+    let in_tally = backup.level_tally;
+    merged.level_tally = CharTally {
+      sent: tally.sent.saturating_add(in_tally.sent),
+      correct: tally
+        .correct
+        .saturating_add(in_tally.correct)
+        .min(tally.sent.saturating_add(in_tally.sent)),
+    };
+  }
+  for (ch, incoming) in backup.chars {
+    let entry = merged.chars.entry(ch).or_default();
+    entry.sent = entry.sent.saturating_add(incoming.sent);
+    entry.correct = entry
+      .correct
+      .saturating_add(incoming.correct)
+      .min(entry.sent);
+  }
+}
+
+/// 合并 CW 呼号抄收统计：累计场次与通联数累加、最好成绩取较高、常错字符计数累加。
+/// 设置项（速度 / 自适应 / 截短数字 / 叠听）只有最新的一份有意义，保留本机。
+fn merge_morse_runner(merged: &mut RunnerStats, backup: RunnerStats) {
+  merged.sessions = merged.sessions.saturating_add(backup.sessions);
+  merged.qsos = merged.qsos.saturating_add(backup.qsos);
+  merged.calls_ok = merged.calls_ok.saturating_add(backup.calls_ok);
+  merged.best_score = merged.best_score.max(backup.best_score);
+  merged.top_wpm = merged.top_wpm.max(backup.top_wpm);
+  for (ch, count) in backup.missed {
+    let entry = merged.missed.entry(ch).or_default();
+    *entry = entry.saturating_add(count);
+  }
+}
+
+/// 合并按键发报统计：正确 / 错误次数累加，最长连对取较高。
+fn merge_morse_send(merged: &mut SendStats, backup: SendStats) {
+  merged.correct = merged.correct.saturating_add(backup.correct);
+  merged.wrong = merged.wrong.saturating_add(backup.wrong);
+  merged.best_streak = merged.best_streak.max(backup.best_streak);
+}
+
+/// 合并器材实测：按机型取录入日期较新的一份；同一天则互补缺失项，冲突项保留本机。
+fn merge_gear_measurements(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<BTreeMap<String, UserMeasurement>>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<BTreeMap<String, UserMeasurement>>(backup) else {
+    return None;
+  };
+  for (id, incoming) in backup {
+    match merged.get_mut(&id) {
+      None => {
+        merged.insert(id, incoming);
+      }
+      Some(existing) => match incoming.measured_on.cmp(&existing.measured_on) {
+        std::cmp::Ordering::Greater => *existing = incoming,
+        std::cmp::Ordering::Equal => {
+          if existing.current_a.is_none() {
+            existing.current_a = incoming.current_a;
+          }
+          if existing.noise_floor_dbm.is_none() {
+            existing.noise_floor_dbm = incoming.noise_floor_dbm;
+          }
+          if existing.rmdr_db.is_none() {
+            existing.rmdr_db = incoming.rmdr_db;
+          }
+          if existing.phase_noise_10k_dbc.is_none() {
+            existing.phase_noise_10k_dbc = incoming.phase_noise_10k_dbc;
+          }
+        }
+        std::cmp::Ordering::Less => {}
+      },
+    }
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并 DIY 制作进度：完成状态取或、已采购材料取并集。
+fn merge_diy_progress(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<BTreeMap<String, DiyProgress>>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<BTreeMap<String, DiyProgress>>(backup) else {
+    return None;
+  };
+  for (project, incoming) in backup {
+    let entry = merged.entry(project).or_default();
+    entry.done |= incoming.done;
+    entry.bought.extend(incoming.bought);
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 噪声样本保留条数（与 `sdr_waterfall` 页面一致）。
+const NOISE_SAMPLE_LIMIT: usize = 100;
+
+/// 合并噪声本底样本：按全部字段去重后按时间排序，保留最新的若干条。
+fn merge_noise_samples(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<Vec<Sample>>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<Vec<Sample>>(backup) else {
+    return None;
+  };
+  fn key(s: &Sample) -> (String, u64, u32, u32) {
+    (
+      s.label.clone(),
+      s.at_ms.to_bits(),
+      s.floor_db.to_bits(),
+      s.occupied_ratio.to_bits(),
+    )
+  }
+  let mut seen: BTreeSet<(String, u64, u32, u32)> = merged.iter().map(key).collect();
+  for sample in backup {
+    if seen.insert(key(&sample)) {
+      merged.push(sample);
+    }
+  }
+  merged.sort_by(|a, b| {
+    a.at_ms
+      .total_cmp(&b.at_ms)
+      .then_with(|| a.label.cmp(&b.label))
+      .then_with(|| a.floor_db.total_cmp(&b.floor_db))
+      .then_with(|| a.occupied_ratio.total_cmp(&b.occupied_ratio))
+  });
+  if merged.len() > NOISE_SAMPLE_LIMIT {
+    merged.drain(..merged.len() - NOISE_SAMPLE_LIMIT);
+  }
+  serde_json::to_string(&merged).ok()
+}
+
+/// 合并 NEC 存档：同名取保存日期较新的一份（保留本机 id）；远端独有的追加并分配新 id。
+fn merge_nec_designs(cur: &str, backup: &str) -> Option<String> {
+  let mut merged = match local_or_backup::<DesignBook>(cur, backup) {
+    Ok(v) => v,
+    Err(fallback) => return fallback,
+  };
+  let Ok(backup) = serde_json::from_str::<DesignBook>(backup) else {
+    return None;
+  };
+  let mut next = merged.designs.iter().map(|d| d.id).max().unwrap_or(0);
+  for incoming in backup.designs {
+    if let Some(existing) = merged.designs.iter_mut().find(|d| d.name == incoming.name) {
+      if incoming.saved_at > existing.saved_at {
+        let id = existing.id;
+        *existing = SavedDesign { id, ..incoming };
+      }
+    } else if merged.designs.len() < MAX_DESIGNS {
+      next = next.checked_add(1)?;
+      let mut fresh = incoming;
+      fresh.id = next;
+      merged.designs.push(fresh);
+    }
+  }
   serde_json::to_string(&merged).ok()
 }
 
@@ -948,6 +1348,130 @@ mod tests {
     .unwrap();
     let dex: Bestiary = serde_json::from_str(&merged).unwrap();
     assert_eq!(dex.count(), 3);
+  }
+
+  #[test]
+  fn merges_previously_blocked_cumulative_and_list_keys_without_prompting() {
+    // 单题统计：逐题累加。
+    let cur = r#"{"items":{"q1":{"attempts":2,"correct":1,"last_ms":10,"duration_ms":100}}}"#;
+    let backup = r#"{"items":{"q1":{"attempts":3,"correct":3,"last_ms":20,"duration_ms":200},"q2":{"attempts":1,"correct":1,"last_ms":5,"duration_ms":50}}}"#;
+    let merged = merge_value("question-stats", Some(cur), backup).unwrap();
+    let stats: QuestionStats = serde_json::from_str(&merged).unwrap();
+    assert_eq!(stats.items["q1"].attempts, 5);
+    assert_eq!(stats.items["q1"].correct, 4);
+    assert_eq!(stats.items["q1"].last_ms, 20);
+    assert_eq!(stats.items["q2"].attempts, 1);
+
+    // 每日作答量：同一天累加。
+    let merged = merge_value(
+      "study-daily",
+      Some(r#"{"days":{"2026-01-01":{"answered":2,"new":1,"duration_ms":100}}}"#),
+      r#"{"days":{"2026-01-01":{"answered":3,"new":2,"duration_ms":200},"2026-01-02":{"answered":1,"new":1,"duration_ms":50}}}"#,
+    )
+    .unwrap();
+    let log: DailyLog = serde_json::from_str(&merged).unwrap();
+    assert_eq!(log.days["2026-01-01"].answered, 5);
+    assert_eq!(log.days["2026-01-02"].answered, 1);
+
+    // 倒计时：按（标题、目标时间）去重，ID 冲突时改分配不冲突的新 ID。
+    let merged = merge_value(
+      "countdowns",
+      Some(r#"{"events":[{"id":1,"title":"考试","target_ms":10}]}"#),
+      r#"{"events":[{"id":1,"title":"考试","target_ms":10},{"id":1,"title":"报名","target_ms":20}]}"#,
+    )
+    .unwrap();
+    let list: CountdownList = serde_json::from_str(&merged).unwrap();
+    assert_eq!(list.events.len(), 2);
+    assert_ne!(list.events[0].id, list.events[1].id);
+    assert_eq!(list.events[1].title, "报名");
+
+    // 题目笔记：同一道题保留本机，不同题取并集。
+    let merged = merge_value(
+      "question-notes",
+      Some(r#"{"q1":"mine"}"#),
+      r#"{"q1":"theirs","q2":"note"}"#,
+    )
+    .unwrap();
+    let notes: BTreeMap<String, String> = serde_json::from_str(&merged).unwrap();
+    assert_eq!(notes["q1"], "mine");
+    assert_eq!(notes["q2"], "note");
+
+    // 打卡：取最近日期。
+    let merged = merge_value(
+      "daily-checkin",
+      Some(r#"{"last_date":"20260101","streak":3}"#),
+      r#"{"last_date":"20260102","streak":1}"#,
+    )
+    .unwrap();
+    let checkin: CheckinState = serde_json::from_str(&merged).unwrap();
+    assert_eq!(checkin.last_date, "20260102");
+
+    // 阅读卡片：同一张卡取最近复习的一份。
+    let merged = merge_value(
+      "card-review",
+      Some(r#"{"cards":{"a":{"due_ms":1,"last_ms":10,"reps":1}},"new_day":"2026-01-01","new_today":{"qcode":1}}"#),
+      r#"{"cards":{"a":{"due_ms":2,"last_ms":20,"reps":2}},"new_day":"2026-01-02","new_today":{"qcode":2}}"#,
+    )
+    .unwrap();
+    let schedule: Schedule = serde_json::from_str(&merged).unwrap();
+    assert_eq!(schedule.cards["a"].reps, 2);
+    assert_eq!(schedule.new_day, "2026-01-02");
+
+    // 器材实测：日期较新的一份覆盖旧记录。
+    let merged = merge_value(
+      "gear-measurements",
+      Some(r#"{"rig1":{"current_a":1.0,"measured_on":"2026-01-01"}}"#),
+      r#"{"rig1":{"current_a":2.0,"measured_on":"2026-01-02"}}"#,
+    )
+    .unwrap();
+    let gear: BTreeMap<String, UserMeasurement> = serde_json::from_str(&merged).unwrap();
+    assert_eq!(gear["rig1"].current_a, Some(2.0));
+
+    // DIY 进度：完成状态取或、已采购取并集。
+    let merged = merge_value(
+      "diy-progress",
+      Some(r#"{"p1":{"done":false,"bought":["a"]}}"#),
+      r#"{"p1":{"done":true,"bought":["b"]}}"#,
+    )
+    .unwrap();
+    let diy: BTreeMap<String, DiyProgress> = serde_json::from_str(&merged).unwrap();
+    assert!(diy["p1"].done);
+    assert!(diy["p1"].bought.contains("a") && diy["p1"].bought.contains("b"));
+
+    // 噪声样本：去重后按时间排序。
+    let merged = merge_value(
+      "noise-floor-samples",
+      Some(r#"[{"label":"a","at_ms":2,"floor_db":-80.0,"occupied_ratio":0.1}]"#),
+      r#"[{"label":"a","at_ms":1,"floor_db":-70.0,"occupied_ratio":0.2},{"label":"a","at_ms":2,"floor_db":-80.0,"occupied_ratio":0.1}]"#,
+    )
+    .unwrap();
+    let samples: Vec<Sample> = serde_json::from_str(&merged).unwrap();
+    assert_eq!(samples.len(), 2);
+    assert_eq!(samples[0].at_ms, 1.0);
+
+    // 成就解锁时间：同一成就保留更早的解锁时间。
+    let merged = merge_value(
+      "achievements-unlocked",
+      Some(r#"{"x":200}"#),
+      r#"{"x":100,"y":300}"#,
+    )
+    .unwrap();
+    let unlocked: BTreeMap<String, i64> = serde_json::from_str(&merged).unwrap();
+    assert_eq!(unlocked["x"], 100);
+    assert_eq!(unlocked["y"], 300);
+
+    // NEC 存档：同名取较新的一份并保留本机 id，远端独有追加新 id。
+    let merged = merge_value(
+      "nec-designs",
+      Some(r#"{"designs":[{"id":1,"name":"八木","saved_at":"2026-01-01","model":{"wires":[],"feeds":[],"freq_hz":14.0,"ground":{"kind":"free"}}}]}"#),
+      r#"{"designs":[{"id":1,"name":"八木","saved_at":"2026-01-02","model":{"wires":[],"feeds":[],"freq_hz":14.0,"ground":{"kind":"free"}}},{"id":1,"name":"偶极","saved_at":"2026-01-01","model":{"wires":[],"feeds":[],"freq_hz":14.0,"ground":{"kind":"free"}}}]}"#,
+    )
+    .unwrap();
+    let book: DesignBook = serde_json::from_str(&merged).unwrap();
+    assert_eq!(book.designs.len(), 2);
+    assert_eq!(book.designs[0].id, 1);
+    assert_ne!(book.designs[1].id, 1);
+    assert_eq!(book.designs[0].saved_at, "2026-01-02");
   }
 
   #[test]

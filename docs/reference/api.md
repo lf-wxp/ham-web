@@ -10,11 +10,16 @@
 | 方法 | 路径 | 作用 | 上游数据源 | 服务端缓存 |
 | --- | --- | --- | --- | --- |
 | GET | `/healthz` | 健康检查（Docker HEALTHCHECK 使用） | — | — |
-| GET | `/api/solar` | 太阳通量、A/K 指数、黑子数、各波段传播条件 | HamQSL | 300s |
+| GET | `/api/solar` | 太阳通量、A/K 指数、黑子数、各波段传播条件，以及太阳风、Bz、极光指数 / 纬度、地磁状态、噪声档、质子 / 电子通量、氦线与 VHF 开口 | HamQSL | 300s |
 | GET | `/api/solar/history` | 太阳通量日粒度历史（NOAA F10.7，每天一个点，按日期升序，约 40 天） | NOAA SWPC | 3600s |
 | GET | `/api/alerts` | NOAA 空间天气警报（含 G/S/R 级别） | NOAA SWPC | 300s |
 | GET | `/api/kp-forecast` | Kp 三日预报（约十天、每 3 小时一条，标明实测 / 估计 / 预报；服务端校验，G 级由前端按 NOAA 标度算） | NOAA SWPC | 600s |
 | GET | `/api/xray` | GOES X 射线通量（6 小时时序、最新通量与耀斑级别 A/B/C/M/X） | NOAA SWPC | 300s |
+| GET | `/api/solar-wind` | 当前太阳风速与 Bt / Bz | NOAA SWPC | 60s |
+| GET | `/api/noaa-scales` | R / S / G 现况 `current`（上游编号 0）；`days` 只含正编号预报，按编号升序，可为空 | NOAA SWPC | 300s |
+| GET | `/api/protons` | GOES 近 6 小时积分质子通量；各能量档按时刻升序，`latest` 为该档最新通量，`updated` 为所有档的最晚时刻 | NOAA SWPC | 300s |
+| GET | `/api/drap` · `?lat=&lon=` | D 层吸收产品摘要（含 `valid_at`）与全球最大受影响频率 `max_mhz`；经纬度同时提供时附最近格点 `sample`，该点缺测则省略。不下发完整网格 | NOAA SWPC | 180s |
+| GET | `/api/ovation?lat=&lon=` | 极光椭圆摘要（最大强度与半球最大值）；带坐标时附最近格点。完整网格不下发 | NOAA SWPC | 300s |
 | GET | `/api/spots` | DX Cluster 实时热点（最多 50 条，含从备注解析出的 `rst`） | DXWatch | 60s |
 | GET | `/api/most-wanted` | DXCC 最稀有实体榜（前 30） | Club Log | 6h |
 | GET | `/api/passes?lat=&lon=&min_elev=` | 卫星过境预报（TLE + SGP4，未来 24 小时） | Celestrak | TLE 缓存 6h |
@@ -22,11 +27,16 @@
 | GET | `/api/iss` | 国际空间站实时位置 | wheretheiss.at | 30s |
 | GET | `/api/geocode?lat=&lon=` | 反向地理编码（国家/城市，中文） | BigDataCloud | 24h |
 | GET | `/api/voacap?tx=&rx=&month=&ssn=&hour=` | 点对点 HF 传播预测（简化 VOACAP 模型，`hour` 为 UTC 时刻，省略则按最佳时段） | 本地计算 | 6h |
-| GET | `/api/psk-reporter?callsign=` | 数字模式接收报告（谁收到了我） | PSK Reporter | 60s |
+| GET | `/api/psk-reporter?callsign=` | 按发送呼号查接收台，或用 `receiver=` 查发送台、`grid=` 查接收网格；三选一，回源均带 `appcontact`。呼号查询须有对端呼号，网格查询须有双方呼号，最多 100 条，最新在前 | PSK Reporter | 300s |
+| GET | `/api/wspr-spots?band=` · `callsign=` · `grid=` · `minutes=` | WSPR 接收报告；必填 `band`（米：2200、630、160、80、60、40、30、20、17、15、12、10、6、4、2），`callsign` 与 `grid` 至少给一个。收发双方均按大写网格前缀匹配（4 或 6 位）；时间窗 5–120 分钟，默认 30 分钟，最多 100 条 | WSPR Live | 120s |
+| GET | `/api/aprs?lat=&lon=&range_km=` | 本台周边 APRS 未压缩位置快照（约 4 秒）；压缩位置与 Mic-E 只计数，上游异常返回 503 | APRS-IS | 30s |
 | GET | `/api/rbn?callsign=` | CW / RTTY 信标台接收报告 | Reverse Beacon Network | 30s |
 | GET | `/api/callsign?callsign=` | 呼号查询（姓名 / 网格 / QTH，日志录入自动补全） | Callook / HamQTH | 7d |
 | GET | `/api/sota?ref=` | SOTA 山峰详情（名称 / 海拔 / 积分 / 位置） | SOTA API | 30d |
 | GET | `/api/pota?ref=` | POTA 公园详情（名称 / 实体 / 网格 / 位置） | POTA API | 30d |
+| GET | `/api/pota/spots` | 当前 POTA 激活 spots；剔除 `invalid` 和过期条目。上游 `expire` 为剩余秒数，命中缓存时也扣除已过时间，返回 `expire_secs` | POTA API | 60s |
+| GET | `/api/wwff/spots` | 当前 WWFF spots 与进行中议程；备注含 QRT 的标为已结束。两次回源尝试至少间隔 30 秒，失败也计入 | WWFF Spotline | 30s |
+| GET | `/api/amsat-status` · `?name=` | 卫星状态目录；带 `name` 时返回该星近 24 小时报告 | AMSAT | 目录与单星均 300s |
 | GET | `/api/repeaters?country=` | 中继台列表（频率 / 频差 / 亚音 / 城市） | RepeaterBook | 7d |
 | GET | `/api/push/vapid-public-key` | 分发 Web Push 的 VAPID 公钥（前端订阅用） | 本地 | — |
 | POST | `/api/push/subscribe` | 上报 Web Push 订阅（含每日提醒时间），持久化到 `PUSH_STORE` | 本地 | — |

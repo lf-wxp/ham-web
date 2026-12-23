@@ -7,19 +7,17 @@
 //! # 一轮的步骤
 //!
 //! 1. 问云端要清单，读本机现在的内容，三方对比（基线、本机、云端）；
-//! 2. 有要停下来问用户的 key（[`Problem::Conflict`]）就**什么都不动**；
-//! 3. （仅 [`Mode::Startup`]）把云端的变化落到本机：覆盖、合并、删除。落之前本机必须还是读快照时的样子，
-//!    否则用户这期间动过数据，放弃这一轮重来；
-//! 4. 重新读本机再对比一次，把本机的改动（含刚合并出的结果）按 key 上传，每个 key 带着「我看到的云端那一版」，
+//! 2. （仅 [`Mode::Startup`]）把云端的变化落到本机：覆盖、合并、删除。**两边都改了默认做合并**，
+//!    不再停下来请用户手动处理；落之前本机必须还是读快照时的样子，否则用户这期间动过数据，放弃这一轮重来；
+//! 3. 重新读本机再对比一次，把本机的改动（含刚合并出的结果）按 key 上传，每个 key 带着「我看到的云端那一版」，
 //!    云端对不上整批作废（[`Cloud::is_stale`]），整轮重来；
-//! 5. 把每个 key 两侧的摘要记进基线，交给调用方保存。
+//! 4. 把每个 key 两侧的摘要记进基线，交给调用方保存。
 //!
 //! # 两种模式
 //!
 //! 页面刚打开时（[`Mode::Startup`]）用户还没动页面，可以把云端的变化落到本机。之后的自动写入
 //! （[`Mode::PushOnly`]）只上传：页面里的信号已经读过存储，中途改写存储，用户下一次操作就会拿旧值盖掉它。
-//! 这时遇到需要写本机的变化就留到下次打开（计入 [`Outcome::deferred`]），需要合并的 key 报
-//! [`Problem::Conflict`] 请用户处理。
+//! 这时遇到需要写本机的变化（取回、删除、合并）都留到下次打开（计入 [`Outcome::deferred`]），不打扰用户。
 //!
 //! # 几道保险
 //!
@@ -30,7 +28,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::account::{Change, PushResponse, SyncManifest};
-use crate::delta::{Action, Base, Digest, Manifest, Synced, in_scope, is_image, manifest_of, plan};
+use crate::backup_merge::{
+  image_ids_for_existing_log, merge_logbook_with_ids, needs_common_base, retained_image_ids,
+};
+use crate::delta::{
+  Action, Base, Digest, Manifest, Plan, Synced, in_scope, is_image, manifest_of, plan,
+};
+use crate::logbook::Logbook;
+use crate::qsl_image;
 use crate::remote_sync::Fingerprint;
 
 /// 一轮最多重来几次（本机中途被改、云端被别处抢先写）。
@@ -83,7 +88,7 @@ pub trait Device {
 /// 要落到本机的变化。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Edits {
-  /// 直接用云端的值覆盖。
+  /// 直接写入的值（日志与影像合并时已经一并换成本机编号）。
   pub set: BTreeMap<String, String>,
   /// 云端的值，与本机现有的合并（合并规则见 [`crate::backup_merge::merge_value`]）。
   pub merge: BTreeMap<String, String>,
@@ -157,8 +162,6 @@ pub enum Error<C, D> {
 /// 一轮没能完成的原因。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Problem {
-  /// 这些 key 两边都改了，又没有安全的合并规则（或在自动写入中需要合并）：请用户处理。
-  Conflict(Vec<String>),
   /// 一次要删很多 key，多半不是用户真想删（见 [`suspicious`]）：请用户确认。
   SuspiciousDeletions(Vec<String>),
   /// 重来了 [`MAX_ATTEMPTS`] 次，本机或云端一直在变：稍后再试。
@@ -290,11 +293,12 @@ fn scoped(manifest: &Manifest, include_images: bool) -> Manifest {
 /// 请求上限（撞上就是每轮都一样的失败，自己好不了）。
 pub const PULL_BATCH_KEYS: usize = 256;
 
-/// 一次 `push` 最多带多少字节的改动（key + 值）。服务端整体上限 64 MiB，这里按批留足余量，
+/// 常规 `push` 的分批字节预算（key + 值）。重编号的日志和影像必须整组提交。
+/// 服务端整体上限 64 MiB，这里按批留足余量，
 /// 让「一个账号总量超限」不再等于「永远同步不了」。
 pub const PUSH_BATCH_BYTES: usize = 8 * 1024 * 1024;
 
-/// 一次 `push` 最多带多少条改动。
+/// 常规 `push` 的分批条数预算。
 pub const PUSH_BATCH_KEYS: usize = 512;
 
 /// 按 key 数把要取的 key 分批。
@@ -324,28 +328,97 @@ fn push_batches(changes: &[Change]) -> Vec<&[Change]> {
   out
 }
 
-/// 把影像冲突从「整轮都别动」里摘出来：返回 (停下来的影像, 真正要让整轮停下的冲突)。
-///
-/// 影像的冲突来自 [`crate::delta::plan`] 的联动规则（日志要动时影像先不传），它是**局部**的：
-/// 一张本地影像不该让其它 key 的取回与上传全部停摆。日志、统计这类 key 的冲突仍然是整轮的。
-fn split_image_conflicts(conflicts: Vec<String>) -> (Vec<String>, Vec<String>) {
-  conflicts.into_iter().partition(|key| is_image(key))
+fn log_group(key: &str) -> bool {
+  key == "logbook" || is_image(key)
 }
 
-/// 报告冲突时把影像的一起带上：影像不阻塞整轮，但仍要让用户知道该点「合并」。
-fn join_conflicts(blocking: Vec<String>, held_images: &[String]) -> Vec<String> {
-  let mut out = blocking;
-  out.extend(held_images.iter().cloned());
-  dedup(out)
+/// 备份导入允许用完好的日志替换损坏的本机值，自动同步却不能据此推断旧影像的归属。
+fn log_ids(raw: &str) -> Option<BTreeSet<u64>> {
+  let book: Logbook = serde_json::from_str(raw).ok()?;
+  let ids: BTreeSet<_> = book.entries.iter().map(|entry| entry.id).collect();
+  (ids.len() == book.entries.len()).then_some(ids)
 }
 
-/// 按首次出现的顺序去重。
-fn dedup(keys: Vec<String>) -> Vec<String> {
-  let mut seen = BTreeSet::new();
-  keys
-    .into_iter()
-    .filter(|k| seen.insert(k.clone()))
-    .collect()
+fn images_belong_to(manifest: &Manifest, ids: &BTreeSet<u64>) -> bool {
+  manifest
+    .keys()
+    .filter(|key| is_image(key))
+    .all(|key| qsl_image::entry_id_from_key(key).is_some_and(|id| ids.contains(&id)))
+}
+
+/// 不同步扫描件也不能把已有扫描件改挂到另一条通联。只核对索引，不读取影像本体。
+fn retained_local_images(local: &BTreeMap<String, String>, incoming: &str) -> bool {
+  let Some(index) = local.get(qsl_image::INDEX_KEY) else {
+    return true;
+  };
+  let Ok(ids) = serde_json::from_str::<Vec<u64>>(index) else {
+    return false;
+  };
+  let retained = retained_image_ids(local.get("logbook").map(String::as_str), incoming);
+  ids.iter().all(|id| retained.contains(id))
+}
+
+/// 先在内存里算出整组的目标值；失败时调用方丢弃整组，不能让未搬动的源编号变成删除。
+fn prepare_log_merge(
+  edits: &mut Edits,
+  local: &BTreeMap<String, String>,
+  current: &Plan,
+  include_images: bool,
+) -> Option<()> {
+  let incoming = edits.merge.remove("logbook")?;
+  let ids = log_ids(&incoming)?;
+  let (merged, mapping) =
+    merge_logbook_with_ids(local.get("logbook").map(String::as_str), &incoming)?;
+  // 不同步影像时不能改云端的编号；多个源指向同一目标也不能确定该留哪一张。
+  if mapping.len() != ids.len()
+    || mapping.values().collect::<BTreeSet<_>>().len() != ids.len()
+    || (!include_images
+      && (mapping.iter().any(|(old, new)| old != new) || !retained_local_images(local, &merged)))
+  {
+    return None;
+  }
+  let sources: Vec<_> = edits
+    .merge
+    .keys()
+    .filter(|k| is_image(k))
+    .cloned()
+    .collect();
+  let reliable =
+    (!sources.is_empty()).then(|| image_ids_for_existing_log(Some(&merged), &incoming));
+  for source in sources {
+    let value = edits.merge.remove(&source)?;
+    let id = qsl_image::entry_id_from_key(&source)?;
+    let target = *mapping.get(&id)?;
+    if reliable.as_ref()?.get(&id) != Some(&target) || !qsl_image::is_valid_stored_value(&value) {
+      return None;
+    }
+    // 只有编号仍指向同一条通联时，才能沿用原来的逐 key 删除意图。
+    if id == target && current.action(&source) == Action::PushDelete {
+      continue;
+    }
+    let key = qsl_image::key_for(target);
+    if let Some(existing) = local.get(&key) {
+      if existing == &value || (id == target && current.action(&source) != Action::Pull) {
+        continue;
+      }
+      if id != target {
+        return None;
+      }
+    }
+    edits.set.insert(key, value);
+  }
+  edits.remove.retain(|key| {
+    !is_image(key)
+      || qsl_image::entry_id_from_key(key).is_some_and(|id| mapping.get(&id) == Some(&id))
+  });
+  edits.set.insert("logbook".into(), merged);
+  Some(())
+}
+
+fn discard_log_group(edits: &mut Edits) {
+  edits.set.retain(|key, _| !log_group(key));
+  edits.merge.retain(|key, _| !log_group(key));
+  edits.remove.retain(|key| !log_group(key));
 }
 
 async fn attempt<C: Cloud, D: Device>(
@@ -379,121 +452,230 @@ async fn attempt<C: Cloud, D: Device>(
 
   let mut local_map = device.snapshot().await.map_err(Error::Device)?;
   let mut local = manifest_of(&local_map, opts.include_images);
-  let mut current = plan(base, &local, &remote, opts.prefer_remote);
+  // 启动前的「全新设备」只看得见 localStorage；权威层独有的存档与日志不是应用默认值。
+  let prefer_remote = opts.prefer_remote
+    && !local.contains_key(crate::nec_designs::DESIGNS_KEY)
+    && !local.contains_key("logbook");
+  let mut current = plan(base, &local, &remote, prefer_remote);
+  let has_log = local.contains_key("logbook") || remote.contains_key("logbook");
+  let log_action = current.action("logbook");
+  let mut skip_log = has_log
+    && current.iter().any(|(k, _)| log_group(k))
+    && (local_map
+      .iter()
+      .any(|(k, v)| opts.include_images && is_image(k) && !qsl_image::is_valid_stored_value(v))
+      || match local_map.get("logbook") {
+        Some(raw) => log_ids(raw).is_none_or(|ids| {
+          !images_belong_to(&local, &ids)
+            || (log_action == Action::Same && !images_belong_to(&remote, &ids))
+        }),
+        None => local.keys().any(|k| is_image(k)),
+      });
+  let mut merged_log = false;
+  let mut skipped = BTreeSet::new();
 
   let deletions = current.deletions();
   if suspicious(deletions.len(), local.len().max(remote.len())) {
     out.problem = Some(Problem::SuspiciousDeletions(deletions));
     return Ok(Step::Done(out));
   }
-  // 有真正的冲突：什么都不动，请用户处理。影像的冲突只是「先别传」，
-  // 让整轮停下会把其它 key 的同步一起拖住（见 [`split_image_conflicts`]）。
-  let (mut held_images, blocking) = split_image_conflicts(current.conflicts());
-  if !blocking.is_empty() && opts.mode == Mode::Startup {
-    out.problem = Some(Problem::Conflict(join_conflicts(blocking, &held_images)));
-    return Ok(Step::Done(out));
-  }
-  // 被 hold 的影像也算「留到之后」：它们不阻塞这一轮，但这一轮没传。下面 `PushOnly` 还会再加上
-  // 「想取回而不能写本机」的那部分——两者**累加**，不能互相覆盖（曾经后者直接赋值，前者的计数丢了）。
-  out.deferred += held_images.len();
-
   // ── 把云端的变化落到本机（仅页面刚打开时） ──
   let writes_local = current.writes_local();
-  let mut merge_left = Vec::new();
+  let defer_images = opts.mode == Mode::PushOnly && log_action == Action::Merge;
   if opts.mode == Mode::PushOnly {
+    // 自动写入阶段只上传：取回、本机删除、合并都留到下次打开，不打断用户、也不停下来问。
     out.deferred += current
-      .keys(|a| matches!(a, Action::Pull | Action::PullDelete))
+      .keys(|a| matches!(a, Action::Pull | Action::PullDelete | Action::Merge))
       .len();
-    merge_left = current.keys(|a| a == Action::Merge);
+    if defer_images {
+      out.deferred += current
+        .keys(|a| matches!(a, Action::Push | Action::PushDelete))
+        .iter()
+        .filter(|k| is_image(k))
+        .count();
+    }
   } else if writes_local {
-    let pull_keys = current.keys(|a| a == Action::Pull);
-    let merge_keys = current.keys(|a| a == Action::Merge);
+    let logbook_merge = log_action == Action::Merge;
+    let mut pull_keys = current.keys(|a| a == Action::Pull);
+    let mut merge_keys = current.keys(|a| a == Action::Merge);
+    if logbook_merge {
+      // 日志要合并/重编号：云端所有影像都取回来，按通联身份映射后一并落盘，不再按旧 key 单独覆盖。
+      merge_keys.retain(|k| !is_image(k));
+      merge_keys.extend(remote.keys().filter(|k| is_image(k)).cloned());
+      pull_keys.retain(|k| !is_image(k));
+    }
     let remove = current.keys(|a| a == Action::PullDelete);
     let wanted: Vec<String> = pull_keys.iter().chain(&merge_keys).cloned().collect();
     let mut values = BTreeMap::new();
     for batch in pull_batches(&wanted) {
       values.extend(cloud.pull(batch).await.map_err(Error::Cloud)?);
     }
-    // 清单里有、取值时没有：中间被别处删了，重来。
-    if wanted.iter().any(|k| !values.contains_key(k)) {
+    // 分批取回的日志和影像必须属于同一版清单。
+    if wanted
+      .iter()
+      .any(|k| values.get(k).map(|v| Digest::of(v)) != remote.get(k).copied())
+    {
       return Ok(Step::Retry {
         local_changed: false,
       });
     }
-    let pick = |keys: &[String]| -> BTreeMap<String, String> {
-      keys
-        .iter()
-        .map(|k| (k.clone(), values[k].clone()))
-        .collect()
+    let mut pick = |keys: &[String]| -> BTreeMap<String, String> {
+      keys.iter().filter_map(|k| values.remove_entry(k)).collect()
     };
-    let edits = Edits {
+    let mut edits = Edits {
       set: pick(&pull_keys),
       merge: pick(&merge_keys),
       remove,
     };
+    // 手动导入的累加规则不能用于两台共享历史的设备。保留远端原值作为上传前的
+    // 临时基线，若上传期间又有别的设备写入，重试只合并从这一版起的增量。
+    let mut originals = BTreeMap::new();
+    for key in merge_keys.iter().filter(|k| needs_common_base(k)) {
+      let Some(incoming) = edits.merge.remove(key) else {
+        continue;
+      };
+      let merged = local_map
+        .get(key)
+        .and_then(|text| crate::delta::reconcile(key, base, text, &incoming));
+      if let Some(text) = merged {
+        originals.insert(key.clone(), incoming);
+        edits.set.insert(key.clone(), text);
+      } else {
+        skipped.insert(key.clone());
+      }
+    }
+    if logbook_merge {
+      skip_log |=
+        prepare_log_merge(&mut edits, &local_map, &current, opts.include_images).is_none();
+      merged_log = !skip_log;
+    } else if let Some(raw) = edits.set.get("logbook") {
+      skip_log |= log_ids(raw).is_none_or(|ids| !images_belong_to(&remote, &ids))
+        || (!opts.include_images && !retained_local_images(&local_map, raw));
+    }
+    if has_log
+      && edits
+        .set
+        .iter()
+        .chain(&edits.merge)
+        .any(|(key, value)| is_image(key) && !qsl_image::is_valid_stored_value(value))
+    {
+      skip_log = true;
+    }
+    if skip_log {
+      discard_log_group(&mut edits);
+    }
     let expect: Manifest = edits
       .keys()
       .filter_map(|k| local.get(k).map(|d| (k.clone(), *d)))
       .collect();
-    let skipped: BTreeSet<String> =
+    if !edits.is_empty() {
       match device.apply(&edits, &expect).await.map_err(Error::Device)? {
-        Applied::Done { skipped } => skipped.into_iter().collect(),
+        Applied::Done { skipped: keys } => skipped.extend(keys),
         Applied::LocalChanged => {
           return Ok(Step::Retry {
             local_changed: true,
           });
         }
-      };
+      }
+    }
+    skip_log |= has_log && skipped.iter().any(|k| log_group(k));
     // 基线：取回来的 key，云端那份是清单里的，本机那份就是刚取回来的文本。合并的 key 也先这么记，
     // 这样合并结果（与取回来的不同）在下面重新对比时就是「本机改了」，会被传上去。
     // 没写成的 key 不记（见 [`Applied::Done`]）。
+    let pending = |key: &str| skipped.contains(key) || ((merged_log || skip_log) && log_group(key));
     for (key, text) in edits.set.iter().chain(&edits.merge) {
-      if skipped.contains(key) {
+      if pending(key) {
         continue;
       }
       if let Some(&digest) = remote.get(key) {
-        base.insert(
-          key.clone(),
-          Synced {
-            remote: digest,
-            local: Digest::of(text),
-          },
-        );
+        let original = originals.get(key).unwrap_or(text);
+        base.insert(key.clone(), Synced::from_text(key, original, digest));
       }
     }
     for key in &edits.remove {
-      base.remove(key);
+      if !pending(key) {
+        base.remove(key);
+      }
     }
     let written =
       |keys: &BTreeMap<String, String>| keys.keys().filter(|k| !skipped.contains(*k)).count();
     // 记在跨尝试的计数里，不记在本次的 `out`：这一轮之后还可能因为上传被抢先而整轮重来。
-    writes.pulled += written(&edits.set);
-    writes.merged += written(&edits.merge);
-    writes.removed_local += edits.remove.len();
+    let resolved = edits
+      .set
+      .keys()
+      .filter(|k| {
+        (merged_log && log_group(k) || originals.contains_key(*k)) && !skipped.contains(*k)
+      })
+      .count();
+    writes.pulled += written(&edits.set) - resolved;
+    writes.merged += written(&edits.merge) + resolved;
+    writes.removed_local += edits
+      .remove
+      .iter()
+      .filter(|k| !skipped.contains(*k))
+      .count();
     writes.skipped.extend(skipped.iter().cloned());
     // 本机已经改了、基线也跟着推进了：先存下来，别等整轮（含后面的分批上传）结束。
     device.checkpoint(base);
 
     // 本机变了，重新读一次再对比：合并的结果要传上去。
     local_map = device.snapshot().await.map_err(Error::Device)?;
-    local = manifest_of(&local_map, opts.include_images);
-    current = plan(base, &local, &remote, false);
-    // 日志刚落成本机，联动规则在新计划里不会再触发；但「这些影像的编号可能撞」的理由还在。
-    current.hold_as_conflict(held_images.iter().cloned());
-    let (after_images, after_blocking) = split_image_conflicts(current.conflicts());
-    if !after_blocking.is_empty() {
-      out.problem = Some(Problem::Conflict(join_conflicts(
-        after_blocking,
-        &held_images,
-      )));
+    let refreshed = manifest_of(&local_map, opts.include_images);
+    if merged_log && !skip_log {
+      // 核对落盘后的目标，尤其是派生索引漏掉的影像。旧编号仅在这次规划中视为已取回；
+      // 真基线必须等云端整组写入成功才推进，失败重试时仍按原来的通联身份合并。
+      // 目标上原本就有的扫描件也必须原样在场，不能只核对新写的几张。
+      for (key, value) in edits.set.iter().filter(|(k, _)| log_group(k)) {
+        local.insert(key.clone(), Digest::of(value));
+      }
+      for key in edits.remove.iter().filter(|k| is_image(k)) {
+        local.remove(key);
+      }
+      skip_log = !local
+        .iter()
+        .filter(|(k, _)| log_group(k))
+        .eq(refreshed.iter().filter(|(k, _)| log_group(k)));
+      let mut provisional = base.clone();
+      provisional.retain(|k, _| !log_group(k));
+      for (key, &digest) in remote.iter().filter(|(k, _)| log_group(k)) {
+        provisional.insert(
+          key.clone(),
+          Synced {
+            local: digest,
+            remote: digest,
+            common: None,
+          },
+        );
+      }
+      current = plan(&provisional, &refreshed, &remote, false);
+    } else {
+      current = plan(base, &refreshed, &remote, false);
+    }
+    local = refreshed;
+    let mut deletions = current.deletions();
+    deletions.retain(|k| !(skipped.contains(k) || skip_log && log_group(k)));
+    if suspicious(deletions.len(), local.len().max(remote.len())) {
+      out.problem = Some(Problem::SuspiciousDeletions(deletions));
       return Ok(Step::Done(out));
     }
-    held_images.extend(after_images);
+  }
+  if skip_log {
+    writes.skipped.insert("logbook".into());
+    writes.skipped.extend(
+      current
+        .iter()
+        .filter(|(k, _)| is_image(k))
+        .map(|(k, _)| k.to_owned()),
+    );
   }
 
   // ── 把本机的改动传上去 ──
-  let changes: Vec<Change> = current
+  let held = |key: &str| {
+    skipped.contains(key) || (skip_log && log_group(key)) || (defer_images && is_image(key))
+  };
+  let (group, changes): (Vec<Change>, Vec<Change>) = current
     .iter()
+    .filter(|(key, _)| !held(key))
     .filter_map(|(key, action)| match action {
       Action::Push | Action::KeepLocal | Action::PushDelete => Some(Change {
         key: key.to_owned(),
@@ -506,11 +688,13 @@ async fn attempt<C: Cloud, D: Device>(
       _ => None,
     })
     // 本机明明没有这个 key 却要「保留本机」：就是删除。
-    .collect();
+    .partition(|change| merged_log && log_group(&change.key));
   let mut remote_now = remote.clone();
   // 按批上传：一个账号的改动总量可能超过单次请求的上限，一条请求带全部改动就是「每轮都失败、
   // 自己好不了」。每批各自带着自己那几个 key 的 `base`，服务端仍然逐 key 检查，语义不变。
-  for batch in push_batches(&changes) {
+  // 重编号与影像搬迁不能拆成两次提交；中途断网会让云端旧影像挂在新通联下。
+  let atomic = (!group.is_empty()).then_some(group.as_slice());
+  for batch in push_batches(&changes).into_iter().chain(atomic) {
     let response = cloud.push(batch.to_vec()).await.map_err(Error::Cloud)?;
     // 回执里的清单是**全量**的（含前面几批），所以后一批覆盖前一批是对的。
     remote_now = scoped(&response.keys, opts.include_images);
@@ -522,10 +706,7 @@ async fn attempt<C: Cloud, D: Device>(
           if let Some(&digest) = remote_now.get(&change.key) {
             base.insert(
               change.key.clone(),
-              Synced {
-                remote: digest,
-                local: Digest::of(text),
-              },
+              Synced::from_text(&change.key, text, digest),
             );
           }
         }
@@ -542,29 +723,18 @@ async fn attempt<C: Cloud, D: Device>(
 
   // ── 两边已经一样的 key：基线对齐到现在；两边都没有的：基线清掉 ──
   for (key, digest) in &local {
-    if remote_now.get(key) == Some(digest) {
+    if !held(key) && remote_now.get(key) == Some(digest) {
       base.insert(
         key.clone(),
-        Synced {
-          remote: *digest,
-          local: *digest,
-        },
+        Synced::from_snapshot(key, &local_map[key], *digest, *digest),
       );
     }
   }
   let present: BTreeSet<&String> = local.keys().chain(remote_now.keys()).collect();
   // 只清「本轮范围内、两边都已经没有」的 key。范围外的 key（这次没参与同步，例如关掉了影像同步）
   // 这一轮根本没看：删掉它的基线，下次打开时会把「只有云端改了」判成「两边都改了」。
-  base.retain(|key, _| !in_scope(key, opts.include_images) || present.contains(key));
+  base.retain(|key, _| held(key) || !in_scope(key, opts.include_images) || present.contains(key));
 
-  // 影像的 hold 也在这时报告：它不阻塞这一轮，但用户得知道要手点「合并」。
-  let mut conflict_keys = merge_left;
-  conflict_keys.extend(held_images);
-  conflict_keys.extend(current.conflicts());
-  let conflict_keys = dedup(conflict_keys);
-  if !conflict_keys.is_empty() {
-    out.problem = Some(Problem::Conflict(conflict_keys));
-  }
   Ok(Step::Done(out))
 }
 

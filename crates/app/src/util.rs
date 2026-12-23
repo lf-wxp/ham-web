@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use crate::i18n::{t, tf};
+use ham_web_core::nec_designs::{CORRUPT_KEY, DESIGNS_KEY, DesignBook};
 use ham_web_core::qsl_image;
 use ham_web_core::qso_audio;
 use leptos::prelude::{
@@ -892,6 +893,38 @@ pub fn serialize_backup(
   Ok(json)
 }
 
+// 快照可能过期，甚至因配额不足根本不存在。导出、同步前核对、合并与恢复都必须走同一份清单。
+const LARGE_BACKUP_KEYS: [&str; 3] = ["logbook", DESIGNS_KEY, CORRUPT_KEY];
+
+pub(crate) async fn read_backup_value(
+  local: &web_sys::Storage,
+  key: &str,
+) -> Result<Option<String>, String> {
+  if LARGE_BACKUP_KEYS.contains(&key) {
+    crate::kv::load_large_strict(key).await
+  } else {
+    local.get_item(key)
+  }
+  .map_err(|_| t("tools.backup-write-failed"))
+}
+
+pub(crate) async fn restore_backup_value(
+  local: &web_sys::Storage,
+  key: &str,
+  value: &str,
+) -> Result<(), String> {
+  if LARGE_BACKUP_KEYS.contains(&key) {
+    if !crate::kv::restore_large(key, value).await {
+      return Err(t("tools.backup-write-failed"));
+    }
+    Ok(())
+  } else {
+    local
+      .set_item(key, value)
+      .map_err(|_| t("tools.backup-write-failed"))
+  }
+}
+
 async fn collect_backup(
   modules: BackupModules,
 ) -> Result<std::collections::BTreeMap<String, String>, String> {
@@ -903,6 +936,7 @@ async fn collect_backup(
   for i in 0..len {
     if let Ok(Some(key)) = local.key(i)
       && !ham_web_core::remote_sync::is_excluded_from_backup(&key)
+      && !LARGE_BACKUP_KEYS.contains(&key.as_str())
       && let Ok(Some(value)) = local.get_item(&key)
     {
       let keep = match ham_web_core::classify_key(&key) {
@@ -916,12 +950,15 @@ async fn collect_backup(
       }
     }
   }
-  if modules.log
-    && let Some(value) = crate::kv::load_large_strict("logbook")
-      .await
-      .map_err(|_| t("tools.backup-write-failed"))?
-  {
-    insert_backup_value(&mut map, "logbook".to_owned(), value)?;
+  for key in LARGE_BACKUP_KEYS {
+    let enabled = if key == "logbook" {
+      modules.log
+    } else {
+      modules.other
+    };
+    if enabled && let Some(value) = read_backup_value(&local, key).await? {
+      insert_backup_value(&mut map, key.to_owned(), value)?;
+    }
   }
   // QSL 影像本体：按索引逐个从 IndexedDB 读回。
   //
@@ -936,10 +973,13 @@ async fn collect_backup(
     {
       insert_backup_value(&mut map, qsl_image::BACKUP_LOG_KEY.to_owned(), context)?;
     }
-    let index = local.get_item(qsl_image::INDEX_KEY).ok().flatten();
+    // 索引损坏与空索引不是一回事，后者会把已有的云端影像当成本机主动删除。
+    let index = read_backup_value(&local, qsl_image::INDEX_KEY).await?;
     let ids = index
       .as_deref()
-      .and_then(|raw| serde_json::from_str::<Vec<u64>>(raw).ok())
+      .map(serde_json::from_str::<Vec<u64>>)
+      .transpose()
+      .map_err(|_| t("tools.backup-write-failed"))?
       .unwrap_or_default();
     if let Some(index) = index {
       insert_backup_value(&mut map, qsl_image::INDEX_KEY.to_owned(), index)?;
@@ -1061,21 +1101,86 @@ pub(crate) async fn import_qsl_image(key: &str, value: &str) -> Result<bool, Str
 /// `qsl-image:` 前缀的键是 IndexedDB 直写数据（localStorage 放不下影像本体），
 /// 经 [`import_qsl_image`] 校验后写入；其余仍走 localStorage + 权威层回灌。
 pub async fn import_backup(json: &str) -> Result<usize, String> {
-  let result = import_backup_inner(json).await;
+  let map = serde_json::from_str(json).map_err(|e| e.to_string())?;
+  import_map(map, false).await
+}
+
+pub(crate) type BackupMap = std::collections::BTreeMap<String, String>;
+
+pub(crate) async fn import_map(map: BackupMap, merge: bool) -> Result<usize, String> {
+  let result = if merge {
+    import_backup_merge_inner(map, false).await
+  } else {
+    import_backup_inner(map).await
+  };
   // 无论成败都要丢弃收藏 / 分组 / 笔记的内存缓存：直接写 localStorage 不会触发本标签页的
   // `storage` 事件，缓存不失效的话，之后的一次收藏就会用旧缓存整表覆盖刚恢复的数据。
   crate::store::invalidate_all();
   result
 }
 
-async fn import_backup_inner(json: &str) -> Result<usize, String> {
-  let map: std::collections::BTreeMap<String, String> =
-    serde_json::from_str(json).map_err(|e| e.to_string())?;
+/// 自定义远端只能整份写回。先核对所有已知格式与共同历史，有一项不确定就不能写回整份。
+pub(crate) async fn import_automatic(
+  mut map: BackupMap,
+  merge: bool,
+  old: &ham_web_core::delta::Base,
+) -> Result<ham_web_core::delta::Base, String> {
+  use ham_web_core::backup_merge::{known_value_is_valid, merge_value, needs_common_base};
+  use ham_web_core::delta::{Resolution, classify, common_base, reconcile};
+
+  let keys = common_base(&map);
+  let local = window()
+    .local_storage()
+    .ok()
+    .flatten()
+    .ok_or_else(|| t("shell.localstorage-unavailable"))?;
+  let unresolved = || t("tools.sync-unresolved");
+  for (key, value) in &mut map {
+    if !known_value_is_valid(key, value) {
+      return Err(unresolved());
+    }
+    if !merge || key == "logbook" || classify(key) != Some(Resolution::Merge) {
+      continue;
+    }
+    if key.starts_with(qsl_image::KEY_PREFIX) {
+      if !qsl_image::is_valid_stored_value(value) {
+        return Err(unresolved());
+      }
+      continue;
+    }
+    let current = read_backup_value(&local, key).await?;
+    if let Some(text) = current.as_deref()
+      && !known_value_is_valid(key, text)
+    {
+      return Err(unresolved());
+    }
+    *value = match current.as_deref() {
+      Some(text) if needs_common_base(key) => reconcile(key, old, text, value),
+      cur => merge_value(key, cur, value),
+    }
+    .ok_or_else(unresolved)?;
+  }
+  let result = if merge {
+    import_backup_merge_inner(map, true).await
+  } else {
+    import_backup_inner(map).await
+  };
+  crate::store::invalidate_all();
+  result.map(|_| keys)
+}
+
+async fn import_backup_inner(map: BackupMap) -> Result<usize, String> {
   let Some(local) = window().local_storage().ok().flatten() else {
     return Err(t("shell.localstorage-unavailable"));
   };
   let mut count = 0;
   let has_logbook = map.contains_key("logbook");
+  if map
+    .get(DESIGNS_KEY)
+    .is_some_and(|raw| DesignBook::parse(raw).is_none())
+  {
+    return Err(t("tools.backup-write-failed"));
+  }
   // 备份里带了索引或日志：导入后要把本机索引按结果重写（日志被换掉时，id 对不上的旧附件要清掉）。
   let rewrite_index: Vec<bool> = ATTACHMENTS
     .iter()
@@ -1147,15 +1252,7 @@ async fn import_backup_inner(json: &str) -> Result<usize, String> {
       }
       continue;
     }
-    if k == "logbook" {
-      if !crate::kv::restore_large(&k, &v).await {
-        return Err(t("tools.backup-write-failed"));
-      }
-    } else {
-      local
-        .set_item(&k, &v)
-        .map_err(|_| t("tools.backup-write-failed"))?;
-    }
+    restore_backup_value(&local, &k, &v).await?;
     count += 1;
   }
   // 全部写入成功后才清理旧附件。备份里同一个 id 的已经覆盖写入，不能再删；删除失败只留下
@@ -1187,15 +1284,11 @@ async fn import_backup_inner(json: &str) -> Result<usize, String> {
 /// 从备份 JSON **合并**导入：已知类型（日志、收藏、错题本、统计等）做并集 / 累加合并，
 /// 其余 key 保留本机不覆盖。返回合并写入的条目数。
 pub async fn import_backup_merge(json: &str) -> Result<usize, String> {
-  let result = import_backup_merge_inner(json).await;
-  // 理由同 [`import_backup`]：合并也是直接写 localStorage。
-  crate::store::invalidate_all();
-  result
+  let map = serde_json::from_str(json).map_err(|e| e.to_string())?;
+  import_map(map, true).await
 }
 
-async fn import_backup_merge_inner(json: &str) -> Result<usize, String> {
-  let map: std::collections::BTreeMap<String, String> =
-    serde_json::from_str(json).map_err(|e| e.to_string())?;
+async fn import_backup_merge_inner(map: BackupMap, prepared: bool) -> Result<usize, String> {
   let Some(local) = window().local_storage().ok().flatten() else {
     return Err(t("shell.localstorage-unavailable"));
   };
@@ -1270,11 +1363,15 @@ async fn import_backup_merge_inner(json: &str) -> Result<usize, String> {
       }
       continue;
     }
-    let current = local.get_item(&k).ok().flatten();
+    if prepared && ham_web_core::delta::classify(&k) == Some(ham_web_core::delta::Resolution::Merge)
+    {
+      restore_backup_value(&local, &k, &v).await?;
+      count += 1;
+      continue;
+    }
+    let current = read_backup_value(&local, &k).await?;
     if let Some(merged) = ham_web_core::backup_merge::merge_value(&k, current.as_deref(), &v) {
-      local
-        .set_item(&k, &merged)
-        .map_err(|_| t("tools.backup-write-failed"))?;
+      restore_backup_value(&local, &k, &merged).await?;
       count += 1;
     }
   }

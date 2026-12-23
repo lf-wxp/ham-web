@@ -201,7 +201,7 @@ S9.B.pg_backup = () => {
             <div class="s9-bk-toggle-row">
               ${F.choice('同步时不含 QSL 影像', { act: 'kit-check', state: 'off' })}
             </div>
-            <span class="s9-bk-toggle-hint">自动同步每次写出整份快照，QSL 影像（卡片扫描件）是其中最大的一块。扫描件很多、或流量 / 内存紧张的设备可以打开它，只同步日志和其他数据；本机已有的影像不受影响。</span>
+            <span class="s9-bk-toggle-hint">账号按项同步。扫描件很多或流量紧张时，可以只同步日志和其他数据；无法安全调整影像编号时会暂缓日志合并。</span>
           </div>
 
           <div class="s9-bk-lane-section">
@@ -375,7 +375,8 @@ S9.B.pg_backup = () => {
           <div class="s9-bk-sync-states">
             ${F.badge('正在自动同步…', 'blue')}
             ${F.badge('已自动同步（时间）')}
-            ${F.badge('冲突 · 已暂停', 'red')}
+            ${F.badge('部分待同步 · 下次打开继续', 'gold')}
+            ${F.badge('无法安全合并 · 保留两端', 'red')}
             ${F.badge('首次写入待确认', 'gold')}
             ${F.badge('获取失败 · 暂停', 'red')}
             ${F.badge('写入失败 · 自动重试', 'gold')}
@@ -383,7 +384,7 @@ S9.B.pg_backup = () => {
             ${F.badge('未登录 · 暂停', 'red')}
             ${F.badge('本机大量删除 · 暂停', 'red')}
           </div>
-          ${F.note('以上是 tools.remote-auto-* / tools.account-auto-* 的短名；完整句只在产品里出现，按通道措辞（远端 / 云端）。')}
+          ${F.note('以上是 tools.remote-auto-* / tools.account-auto-* / tools.sync-unresolved 的短名；完整句只在产品里出现，按通道措辞（远端 / 云端）。')}
         </div>
 
         <div class="s9-bk-state-group">
@@ -418,7 +419,7 @@ S9.B.pg_backup = () => {
           </div>
         </div>
       </div>
-    `, { attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 状态矩阵 / STATES', '4 个账号态 · 9 个同步态 · 4 条守卫') })}
+    `, { attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 状态矩阵 / STATES', '4 个账号态 · 10 个同步态 · 4 条守卫') })}
 
     ${F.panel('', '', `
       <div class="s9-bk-contract-body">

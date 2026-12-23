@@ -3,6 +3,8 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use anyhow::Context;
+
 /// 建立连接（含 DNS 解析与 TLS 握手）的超时。
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 /// 单次请求的端到端超时：从 DNS 解析到读完响应体，覆盖其余所有超时。
@@ -55,6 +57,21 @@ pub fn urlencode_query(s: &str) -> String {
     }
   }
   out
+}
+
+/// 拉取上游文本。`ua` 为 `None` 时沿用 agent 默认标识。
+pub fn get_text(url: &str, max_body: u64, ua: Option<&str>) -> anyhow::Result<String> {
+  let mut req = http_agent().get(url);
+  if let Some(ua) = ua {
+    req = req.header("User-Agent", ua);
+  }
+  let mut res = req.call().with_context(|| format!("fetch {url} failed"))?;
+  res
+    .body_mut()
+    .with_config()
+    .limit(max_body)
+    .read_to_string()
+    .with_context(|| format!("read {url} body failed"))
 }
 
 /// 校验外部查询 token 只含 ASCII 字母数字与允许的额外字符。

@@ -1,9 +1,9 @@
 # S9 · 极光通信页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/aurora` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_aurora`（`docs/design/modern/s9/src/pages/pg_aurora.js` + `s9/style/page-specific.css` 的 `.s9-au-*` 段），
-> **产品页未改**（`crates/app/src/pages/aurora.rs` 仍是「核心概念 + 三列表格 + 预测与监测 + 操作要点」；
-> 现代风与像素风均未改）。
+> `pg_aurora`（`docs/design/modern/s9/src/pages/pg_aurora.js` + `s9/style/page-specific.css` 的 `.s9-au-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「极光椭圆台」（`crates/app/src/pages/aurora/modern/`），像素风保留旧版
+> 「核心概念 + 三列表格 + 预测与监测 + 操作要点」（`crates/app/src/pages/aurora/pixel.rs`）；产品落地记录与取舍见 §11。
 > **功能基线**：`crates/app/src/pages/aurora.rs` 的**现行全部功能**——页头标题「极光通信」/ 副标题
 > 「高纬 VHF/UHF 的极区反射传播」；`ConceptsSection` 标题「核心概念」与
 > `crates/core/src/aurora.rs::AURORA_CONCEPTS` 的 6 条；`TableSection` 标题「常用波段」、表头「波段 / 频率 / 说明」
@@ -601,9 +601,9 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
    角色要同步，不能从频率自动推断。
 5. **页尾仍由外壳追加**。如果产品后续给 `/aurora` 增加 `ProvenanceNote` 或其它页尾块，
    设计板要补「页尾位置」，不能继续只画两格。
-6. **产品页未改**。本文只是设计提案与设计板落地；`crates/app/src/pages/aurora.rs`、
-   `crates/core/src/aurora.rs`、i18n 词典均未改动。落地时需按 `docs/ui/modern.md` /
-   `docs/ui/pixel.md` 的 token 重写，并同步 e2e 的 `mobile_overflow` / `i18n_layout`。
+6. **产品页落地**。现代风已按本方案落成 S9 极光椭圆台（见 §11），像素风保留旧版
+   「核心概念 + 三列表格 + 预测与监测 + 操作要点」；两套皮肤共用 `crates/core/src/aurora.rs`
+   原文与新增派生元数据，落地口径与 e2e 见 §11。
 
 ---
 
@@ -617,3 +617,42 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 | `docs/design/modern/s9/src/core.js` | `ROUTE_DATA_OVERRIDES['/aurora']` |
 | `docs/design/modern/s9-console-page-coverage.md` | `/aurora` 页面级行与 186 / 0 计数 |
 | `docs/design/modern/s9-console-data-todo.md` | 2026-12-13 落板记录 |
+
+## 11. 产品落地记录（2026-12-23）
+
+现代风 `/aurora` 已按本方案落成 S9「极光椭圆台」（AURORAL OVAL），像素风保留旧版「核心概念 + 三列表格 + 预测与监测 + 操作要点」（`crates/app/src/pages/aurora/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/aurora/mod.rs` 按皮肤派发（设标题 `knowledge.aurora-communication`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection`。现代风拆为 `crates/app/src/pages/aurora/modern/`：`page.rs`（页头与 01 概念卡同步挂载；02 波段台、03 判据与判读链、04 要点各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 极光椭圆仪：图例 / Kp 0–9 刻度 / 示意注 + 窄屏三段尺）、`oval.rs`（240×150 固定 `viewBox` 椭圆示意）、`concepts_panel.rs` / `concept_card.rs`、`bands_panel.rs` / `band_row.rs`、`forecast_panel.rs` / `forecast_card.rs`、`ops_panel.rs` / `tip_row.rs`、`mod.rs`（共享计数、波段口径、判读链无障碍名与 2 条单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 `6 概念 · 4 波段 · 4 指标 · 5 要点` / 副标题 / 范围说明 / 右栏椭圆仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`（四块脚注统一 `<p>` 宿主）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `knowledge.aurora-communication`、`knowledge.polar-region-reflection-on`、`knowledge.mdm-concept-count`、`knowledge.ms-concepts-title`、`knowledge.lc-tip-count`、`exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`；椭圆用纯静态 `<svg viewBox="0 0 240 150">` + CSS 锁 240:150 居中盒（不走 `ResponsiveGlyph` / `fit_svg_geometry`）。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径**：两套皮肤共用 `ham_web_core::aurora`，`AURORA_CONCEPTS` / `AURORA_BANDS` / `AURORA_FORECAST` / `AURORA_TIPS` 原文不变。core 新增 `AuTone`、`AuConceptMeta` / `AU_CONCEPT_META`（01–06 编码、英文名、读法键标签与读数）、`AuBandMeta` / `AU_BAND_META`（01–04 编码、角色旗标、语义色）、`AuForecastMeta` / `AU_FORECAST_META`（01–04 编码、首行读数与单位、提示词、判读链短名、语义色）、`AuChainNode` / `AU_CHAIN`（太阳风速度 → Bz → Kp 指数 → 极光预报与节点角色）、`AuTipMeta` / `AU_TIP_META`（01–05 编码与行内标签）、`AU_LITE_READS`（窄屏三段尺三个读数）、`band_span()`（返回 `Option`，频率跨度 50 → 432 MHz；表异常时 UI 退回只给计数）与 `text_count()`（37 段）；新增 4 条单测（本页模块共 5 条），覆盖元数据与源表对齐、读法键 / 角色取自原文、判读链上游顺序与三段尺读数对应、频率跨度与 37 段计数。
+- **i18n**：新增 24 条 `knowledge.au-*` 词条（zh / en / es 三份齐全；波段 / 指标 / 判据计数与波段口径使用复数对象，zh 扁平模板由 `AURORA_BANDS.len()` / `band_span()` 填入；`knowledge.au-concepts-title` 与 `knowledge.ms-concepts-title` 中文释义相同，直接复用后者）；`data/knowledge-i18n/{en,es}/aurora.json` 各补 22 条派生标签译文（读法键标签与读数、波段角色、判据读数 / 提示词、判读链角色、行内标签），合计 50 条；已执行 `cargo make i18n-pack`。
+- **样式与交互**：新增 `crates/app/style/modern/kit/69-aurora.css`（54 个 `md-au-*` 类），并追加 `kit.css` 导入、`modern-classes.md`（4007 类 / 233 组 → 4062 类 / 234 组，含 `12-instrument.css` 登记的 `.md-au-panel-foot`）与 `modern.md`；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注、`interaction.css` 的 `read` 签名章节编号排除名单同步加入 `.md-au-page` / `.md-au-title-en` / `.md-au-count` / `.md-au-scope` / `.md-au-panel-foot`；`kit_modern::instrument_head.rs` 模块注释 30 → 31 张并补极光通信。页面只有装饰性 SVG 与纯静态列表，无链接 / 按钮 / 输入 / 判分 / 存储 / 请求 / 页级动效；页尾自测与相关主题仍由路由外壳追加。
+- **设计期说明清理**：页头徽标（`STATIC · 编译期` / `SIG · READ`）与版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页；01 口径 `6 条`，02 口径 `4 个波段 · 50 → 432 MHz`，03 口径 `4 条判据`，04 口径 `5 条`；01–04 的来源 / 派生 / 逐字照录脚注全部删除，仅保留读者向的椭圆仪示意注、波段轴「不是频率线性轴」、波段角色脚注与判读链「不是预报模型」脚注；范围说明改为「只做速查：…分别属于 /muf、/solar、/special-prop。」并去掉静态与页尾外壳说明。其余口径见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：产品页只用 1024 / 720 / 480 三档断点（等于阈值时保留较宽档）：`<1024px` 页头纵排、椭圆仪整宽；`<720px` 完整椭圆仪与 Kp 刻度收起为高度随译文变化的三段尺（不锁定设计板的 54px）、标题 26px、概念卡与判据卡单列、要点改标签与正文上下排；`<480px` 标题 24px、概念卡名 16px、波段行改 2 列（波段轨跨两行、说明与角色上下排）并隐藏轴注中段、判读链两列且隐藏箭头。设计板 `≤480px` 的轴注 / 波段重排归一化为 `<480px`，`≤720px` 的卡片单列与三段尺归一化为 `<720px`，`≤360px` 不作视口条件（仅走外壳顶栏断点）。
+  - **字号与最小可读**：标题按共享规则 30 / 26 / 24px；中文界面下含中文小字走 `--md-text-*`（≥ 12px，包括椭圆示意注、Kp 刻度说明、图例、三段尺标签与读法键）；纯拉丁 / 数字微标签按设计字号（概念英文名 10px、波段编号 10px、波段读数 11px、椭圆 SVG 刻度 9px、Kp 两端 0 / 9 10px、判据读数 25px）。
+  - **椭圆仪**：240×150 地磁极俯视示意用固定 `viewBox="0 0 240 150"`（不设 `preserveAspectRatio="none"`），`preserveAspectRatio` 默认 `xMidYMid meet`；CSS 用 flex 居中 + `max-width: calc(132px * 240 / 150)` / `height: auto` / `aspect-ratio: 240 / 150` 锁成 211.2×132 居中盒，宽容器下不横向拉伸网格与粒子注入射线（设计板 `.s9-au-oval-svg` 同步从 `responsive-svg.js` 的 `fit: 'box'` 移到固定比例小图：`page-specific.css` 与 `press/s9-pages/aurora.css` 同步锁盒）。图例与示意图 `aria-hidden`；Kp 刻度保留 `role="img"` 与完整 `aria-label`；窄屏三段尺带 `role="group"` 与三语 `aria-label`（`knowledge.au-lite-aria`）。
+  - **语义色**：`[data-tone='blue']` 的 `--au-ink` 取 `var(--md-blue)`，与原型 `.s9-au-page [data-tone='blue']` 的 `--blue` 一致（暗色对比度 5.96:1 满足 AA）。
+  - **长译文**：读法键与读法值允许折行（`flex-wrap: wrap` + `overflow-wrap: anywhere`），波段角色 chip 取消 `nowrap` 并在窄屏独占一行，西语 `Ocasional en tormentas fuertes` 等长标签不越界；`≥720px` 操作标签列中文 44px、英西语 6rem，五行正文左边缘对齐。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 概念 / 判据卡 `h3`（波段行与要点行无标题）；四个面板以标题 `id` 作 `aria-labelledby`；示范图形与图例 `aria-hidden`；窄屏三段尺 `role="group"` + 三语 `aria-label`；判读链 `<ol>` 带可读 `aria-label`、箭头 `aria-hidden`；`read` 签名不计章节号（面板标题自带 01–04）。
+- **验证**（2026-12-23，发布版 `dist/` + Chromium；资源实测见[性能记录](../../engineering/performance.md) §5.1 与 `perf-budget.json`，此处不重复数字）：
+  - `cargo make check` 通过（fmt / clippy / 全量单测 / i18n 8045 条 / check-ui / check-structure / README / 像素与设计板 / 数据戳）；`cargo make build-web` 与 `cargo make size-check` 通过（最终数字见 §12 与[性能记录](../../engineering/performance.md) §5.1）。
+  - `aurora_modern.spec.ts` **12/12**（页头椭圆仪与 01 六概念卡 / 02 波段台 + 03 判据与判读链 + 04 要点 + 37 段原文 / 三语 × 14 档版式与不溢出 / 对比度自测 / 5 组 axe 与标题顺序 / 像素风旧页三语）；`responsiveness.spec.ts -g "现代风极光通信"` **1/1**（页头 + 01 首帧同步、02–04 晚于首帧挂载与占位 `24rem` / `26rem` / `17rem` 不高于实高）；`smoke.spec.ts -g "/aurora"` 浅 / 深 **2/2**；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/aurora` 现代 / 像素各 **3/3**。未跑全站完整 e2e。
+
+## 12. 未提交变更审核记录（2026-12-23）
+
+对 `/aurora` 现代风重构相关变更按原型源码 `pg_aurora.js`、`page-specific.css` 的 `.s9-au-*` 段、`responsive-svg.js` 及 `docs/ui/modern.md`、`s9-product-copy-cleanup.md`、`AGENTS.md` 复核：发现 2 项 P1、1 项 P2、3 项 P3，均已整改。逐项追踪见[审核清单](../../engineering/review-checklist.md)。
+
+- [x] **P1-1 · 极光椭圆示意几何失真（未登记偏离原型 / 1:1）**：`AuOval` 原用 `ResponsiveGlyph` + `fit_svg_geometry`，横向展开路径 / 圆心 / 文字坐标而圆半径不变：1023px 时外环宽 109px，十字网格被拉到 510px、粒子注入射线脱开环外 73px，圆心偏左约 32px；1440 / 720px 同样偏离。原型 `.s9-au-oval-svg` 为固定 `viewBox="0 0 240 150"` 等比居中；`responsive-svg.js` 曾把椭圆误登记为 `fit: 'box'`，设计板同样被拉伸。修复：`modern/oval.rs` 改纯静态 `<svg viewBox="0 0 240 150">`；`69-aurora.css` 用 flex 居中 + `max-width: calc(132px * 240 / 150)` / `height: auto` / `aspect-ratio: 240 / 150` 锁 211.2×132 居中盒；设计板 `page-specific.css`、`press/s9-pages/aurora.css` 同步锁盒并从 `responsive-svg.js` 移除该 `fit: 'box'` 登记，改入 `s9-console-design-spec.md` §3.8 固定比例表；`docs/ui/modern.md` 与本文 §11 同步；e2e 改为断言固定 `viewBox`、居中和环带 / 射线相对位置。
+- [x] **P1-2 · 文档死链（规范 / 门禁）**：`docs/README.md` 与 `performance.md` 指向缺失的 `docs/engineering/review-checklist.md`，`cargo make check-structure` 失败。修复：恢复[审核清单](../../engineering/review-checklist.md)，门禁转绿。
+- [x] **P2-1 · 窄屏三段尺对读屏隐藏（无障碍 / 未登记偏离原型）**：`md-au-inst-lite` 原 `aria-hidden="true"`，`<720` 时完整椭圆仪 `display: none`，三段尺读数与口径对辅助技术消失；原型为 `role="group" aria-label="极光传播要点"`。修复：改 `role="group"` + 三语 `knowledge.au-lite-aria`，单测与 e2e 同步。
+- [x] **P3-1 · 蓝色语义色 token（未登记偏离原型）**：`[data-tone='blue']` 的 `--au-ink` 由 `--md-blue-ink` 改回 `var(--md-blue)`，与原型 `--blue` 一致（暗色对比 5.96:1 满足 AA）；e2e 同步。
+- [x] **P3-2 · `band_span()` 静默兜底（健壮性）**：改为返回 `Option<(u16, u16)>`，新增 `freq_mhz()`；空表 / 无法解析返回 `None`，`bands_meta_text()` 退化为只给可读计数；单测覆盖空串、非数字与越界。
+- [x] **P3-3 · 落地记录数字漂移（文档准确性）**：本文 §11 更正为新增 4 条单测（本页模块共 5 条）、24 条 `knowledge.au-*`、`aurora_modern.spec.ts` 12 个用例；资源实测改为引用[性能记录](../../engineering/performance.md) §5.1 单一口径。
+
+**复验（2026-12-23）**：
+
+- `cargo make check` 通过（fmt / clippy / 全量单测 / i18n 8045 条 / check-ui / check-structure / README / 像素与设计板 / 数据戳）；`cargo make build-web` 与 `cargo make size-check` 通过：主包 wasm raw **12,507,006 B**、br **3,125,490 B**（预算 3,125,000 → **3,127,000 B**，余 1,510 B ≈ 0.05%），样式表 raw **1,402,616 B**、br **127,276 B**（预算 128,000 B，余 724 B ≈ 0.57%），JS 胶水 **16,755 B**，`sw.js` **5,245 B**，`decode-worker.js` 2,896 B 不变；`perf-budget.json` 基线已同步，[性能记录](../../engineering/performance.md) §5.1–§5.2 已记。
+- `cargo test -p ham-web-core --lib aurora` 5 条 `aurora::tests::*` 通过（含 `band_span` 的 `Option` 与 `freq_mhz` 失败分支）。
+- 发布版 Chromium（`dist/` + `ham-web-server`）：`aurora_modern.spec.ts` **12/12**（含三语 × 14 档版式、5 组 axe、像素风三语；新增固定 240×150 `viewBox` / 盒居中 / 环带与射线相对位置断言）、`responsiveness.spec.ts -g "现代风极光通信"` **1/1**、`smoke.spec.ts -g "/aurora"` 浅 / 深 **2/2**、`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/aurora` 现代 / 像素各 **3/3**。
+- 设计板：`node docs/design/pixel/press/tools/responsive-svg.mjs` S9 / Pixel Press × 360–1024 七档通过（页内小图 36 页，S9 164–174 张 / Pixel Press 160–170 张不拉伸）；`cargo make check` 中的 `press.mjs check` 通过（197 条清单 / 185 份逐页文档 / 185 份页面样式一致）。

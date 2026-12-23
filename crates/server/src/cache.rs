@@ -20,6 +20,9 @@ use serde::Serialize;
 use tokio::sync::watch;
 use tracing::error;
 
+mod keyed;
+pub use keyed::KeyedJsonCache;
+
 /// 构造 `application/json` 响应。
 pub fn json_ok(body: String) -> Response {
   ([(CONTENT_TYPE, "application/json")], body).into_response()

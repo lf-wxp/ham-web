@@ -397,15 +397,25 @@ pub async fn pull(merge: bool) -> Result<PullResult, String> {
     "tools.account-not-a-backup",
   )
   .await?;
-  let PullResult::Imported { count, fp, .. } = result else {
+  let PullResult::Imported {
+    count,
+    fp,
+    base: common,
+  } = result
+  else {
     return Ok(result);
   };
   // 恢复之后本机现在是什么样：读不出来（体积超限等）就不给基线，自动同步会当成从没同步过逐个 key 对比。
   let base = match (remote, crate::util::build_sync_backup(modules()).await) {
-    (Some(remote), Ok(local)) => Some(base_after_pull(
-      &manifest_of(&local, include_images()),
-      &remote,
-    )),
+    (Some(remote), Ok(local)) => {
+      let mut keys = base_after_pull(&manifest_of(&local, include_images()), &remote);
+      for (key, item) in common.unwrap_or_default() {
+        if let Some(entry) = keys.get_mut(&key) {
+          entry.common = item.common;
+        }
+      }
+      Some(keys)
+    }
     _ => None,
   };
   Ok(PullResult::Imported { count, fp, base })
@@ -430,6 +440,7 @@ async fn build() -> Result<Built, PushError> {
 async fn send(built: Built) -> Result<Pushed, PushError> {
   let Built { map, local } = built;
   let count = map.len();
+  let common = ham_web_core::delta::common_base(&map);
   let json = crate::util::serialize_backup(&map).map_err(PushError::permanent)?;
   // 与自定义远端同理：上传期间不要让 Rust 侧的键值表与 JSON 陪着 JS 侧那份。
   drop(map);
@@ -449,7 +460,13 @@ async fn send(built: Built) -> Result<Pushed, PushError> {
         .into_iter()
         .filter(|(key, _)| ham_web_core::delta::in_scope(key, include_images()))
         .collect::<Manifest>();
-      (r.info.fingerprint, Some(base_after_push(&local, &remote)))
+      let mut keys = base_after_push(&local, &remote);
+      for (key, item) in common {
+        if let Some(entry) = keys.get_mut(&key) {
+          entry.common = item.common;
+        }
+      }
+      (r.info.fingerprint, Some(keys))
     }
     None => (manifest_fingerprint(&local), None),
   };

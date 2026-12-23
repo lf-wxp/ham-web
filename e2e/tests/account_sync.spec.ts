@@ -560,31 +560,33 @@ for (const style of ["pixel", "modern"] as const) {
       }
     });
 
-    test(`在线账号：同一项数据两边都改了，能合并的合并，不能合并的停下来问用户（${style}）`, async ({ page }) => {
+    test(`在线账号：同一项数据两边都改了，默认自动合并、不用用户自己操作（${style}）`, async ({ page }) => {
       test.skip(LIVE, "需要在页面不知情的情况下改云端内容，只有假服务能做到");
+      test.setTimeout(120_000);
       const fake = await useAccountApi(page);
       await openBackup(page, style);
       await signUp(page);
       await expect(syncStatus(page)).toContainText(/已自动同步/);
 
-      // 登录之后另一台设备改了云端的收藏与一项累计数据；本机随后也改了同样两项。
+      // 登录之后另一台设备改了云端的收藏与一项自定义数据；本机随后也改了同样两项。
       fake.anotherDeviceSets({
         bookmarks: JSON.stringify(["other-device"]),
         "e2e-counter": "from-cloud",
       });
       await mergeImport(page, { bookmarks: JSON.stringify(["mine"]), "e2e-counter": "from-local" });
-      // 没有安全合并规则的那一项：停下来问，说清是「同一项数据」，而不是笼统的「有改动」。
-      await expect(syncStatus(page)).toContainText("改动了同一项数据", { timeout: 30_000 });
-      // 自动写入不会覆盖云端：云端那两项原样。
-      expect(fake.data!["e2e-counter"]).toBe("from-cloud");
+      // 不再停下来提示用户手动选恢复 / 合并 / 上传；自动写入只上传，合并留到下次打开自动完成。
+      await expect(syncStatus(page)).toContainText("部分数据尚未同步", { timeout: 45_000 });
       expect(JSON.parse(fake.data!.bookmarks)).toEqual(["other-device"]);
-
-      // 按提示选「从云端恢复（覆盖）」：以云端为准，之后自动同步恢复。
-      await panel(page).getByRole("button", { name: "从云端恢复（覆盖）" }).click();
-      await page.getByRole("dialog").getByRole("button", { name: "从云端恢复（覆盖）" }).click();
-      await expect(toastText(page)).toContainText(/^已恢复 \d+ 条数据$/);
-      expect(await ls(page, "e2e-counter")).toBe("from-cloud");
-      await expect(syncStatus(page)).toContainText(/已自动同步/);
+      expect(JSON.parse((await ls(page, "account-sync-state"))!).dirty).toBe(true);
+      await page.reload();
+      await expect(syncStatus(page)).toContainText(/已自动同步/, { timeout: 30_000 });
+      // 收藏按并集合并；没有合并规则的键保留本机结果；两者都自动同步到云端。
+      await expect
+        .poll(() => JSON.parse(fake.data!.bookmarks ?? "[]"), { timeout: 30_000 })
+        .toEqual(expect.arrayContaining(["mine", "other-device"]));
+      await expect.poll(() => fake.data!["e2e-counter"], { timeout: 30_000 }).toBe("from-local");
+      expect(JSON.parse((await ls(page, "bookmarks"))!)).toEqual(expect.arrayContaining(["mine", "other-device"]));
+      expect(await ls(page, "e2e-counter")).toBe("from-local");
     });
 
     test(`在线账号：新设备登录，云端有数据则直接取回；本机已有的收藏与云端自动合并（${style}）`, async ({ page, browser }) => {

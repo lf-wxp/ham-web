@@ -119,7 +119,7 @@ impl<'de> Deserialize<'de> for Digest {
 pub type Manifest = BTreeMap<String, Digest>;
 
 /// 上次同步成功时，一个 key 两侧各是什么样（见模块文档「基线是一对摘要」）。
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Synced {
   /// 云端那份的摘要（服务端规范化之后的）。
   #[serde(rename = "r")]
@@ -127,10 +127,83 @@ pub struct Synced {
   /// 本机那份的摘要（本机自己写的文本，没有被规范化）。
   #[serde(rename = "l")]
   pub local: Digest,
+  /// 摘要无法还原共同历史。旧客户端的基线和超限项只保留摘要，并发时暂缓合并。
+  #[serde(default, rename = "v", skip_serializing_if = "Option::is_none")]
+  pub common: Option<String>,
+}
+
+impl Synced {
+  /// 只为需要逐字段比较的项保留有界副本，避免将整份备份复制进同步状态。
+  #[must_use]
+  pub fn from_text(key: &str, text: &str, remote: Digest) -> Self {
+    Self::from_snapshot(key, text, Digest::of(text), remote)
+  }
+
+  pub(crate) fn from_snapshot(key: &str, text: &str, local: Digest, remote: Digest) -> Self {
+    Self {
+      remote,
+      local,
+      common: (text.len() <= 64 * 1024 && crate::backup_merge::needs_common_base(key))
+        .then(|| text.to_owned()),
+    }
+  }
+
+  /// 恢复旧版状态或存储损坏时不能拿另一份数据作减数。
+  #[must_use]
+  pub fn common_value(&self) -> Option<&str> {
+    self
+      .common
+      .as_deref()
+      .filter(|v| Digest::of(v) == self.local)
+  }
 }
 
 /// 每个 key 的基线。没有记录的 key 等于「上次同步时两边都没有它」。
 pub type Base = BTreeMap<String, Synced>;
+
+/// 整份备份只留需要三方比较的项。其余内容依然只比较整份指纹。
+#[must_use]
+pub fn common_base(map: &BTreeMap<String, String>) -> Base {
+  map
+    .iter()
+    .filter(|(key, _)| crate::backup_merge::needs_common_base(key))
+    .map(|(key, value)| {
+      let d = Digest::of(value);
+      (key.clone(), Synced::from_snapshot(key, value, d, d))
+    })
+    .collect()
+}
+
+/// 两端在同一项上分叉时才需要减去历史；仅一端改了时也允许重置或删除单条笔记。
+#[must_use]
+pub fn reconcile(key: &str, base: &Base, local: &str, remote: &str) -> Option<String> {
+  if local == remote {
+    return Some(local.to_owned());
+  }
+  let Some(previous) = base.get(key) else {
+    // 启动迁移会重排字段并写入空统计。没有共同历史时，只采纳能证明等价或本机确实为空的值。
+    let parse = |raw: &str| serde_json::from_str::<serde_json::Value>(raw).ok();
+    let left = parse(local)?;
+    let right = parse(remote)?;
+    if left == right {
+      return Some(local.to_owned());
+    }
+    // 只认迁移实际写出的空值。不能让反序列化时忽略的未知字段也被当成空统计。
+    if key == "study-stats"
+      && local == serde_json::to_string(&crate::mistake_book::StudyStats::default()).ok()?
+    {
+      return Some(remote.to_owned());
+    }
+    return None;
+  };
+  if Digest::of(remote) == previous.remote {
+    return Some(local.to_owned());
+  }
+  if Digest::of(local) == previous.local {
+    return Some(remote.to_owned());
+  }
+  crate::backup_merge::merge_concurrent(key, previous.common_value()?, local, remote)
+}
 
 /// 这个 key 参与增量同步吗。
 ///
@@ -181,14 +254,15 @@ pub fn manifest_fingerprint(manifest: &Manifest) -> Fingerprint {
 // ───────────────────────── 两边都改了怎么办 ─────────────────────────
 
 /// 一个 key 两边都改了时的处理方式。
+///
+/// 默认是合并（[`Resolution::Merge`]）：同步不再停下来请用户手动处理，能合并的按类型规则合并，
+/// 没有现成规则的 key 保留本机并上传，由云端收敛到同一份内容。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Resolution {
-  /// 有安全的合并规则（并集 / 去重 / 取最优，且重复合并结果不变）：取回云端的做合并，再把结果传上去。
+  /// 取回云端的与本机合并（并集 / 累加 / 去重 / 取最优，规则见 `backup_merge::merge_value`），再传上去。
   Merge,
   /// 设置、续答位置这类**只有最新一份有意义**的内容：以本机为准（谁后同步谁生效），不打扰用户。
   LastWriterWins,
-  /// 累计计数、日志、列表等没有安全规则的内容：停下来问用户。合并会重复累加，任选一边会丢另一边的积累。
-  Block,
 }
 
 /// 「前缀名下全是断点 / 偏好」的命名空间（形态见 `crate::saved_state`）。
@@ -199,22 +273,46 @@ const LWW_PREFIXES: &[&str] = &["practice:", "exam:"];
 
 /// 明确归过类的 key 的处理方式；没归过类返回 `None`。
 ///
-/// 新增本地存储 key 时必须在这里归类（有测试逼着）：漏掉的 key 会落到 [`Resolution::Block`]，
-/// 宁可多问用户一次，也不静默地覆盖或重复累加别人的积累。
+/// 新增本地存储 key 时必须在这里归类（有测试逼着）：没归过类的按默认的合并处理（本机为准并上传），
+/// 有类型感知合并规则的 key 在 [`Resolution::Merge`] 下取并集 / 累加。
 ///
-/// 通联日志与 QSL 影像是 [`Resolution::Block`]：影像靠通联编号挂在日志上，而编号是各设备本地自增的，
-/// 两边各记了一条编号相同的不同通联，合并时要重新编号并把影像跟着挪——这件事有现成的手动「合并」，
-/// 自动同步遇到就停下来请用户点它，不在后台悄悄做。
+/// 通联日志与 QSL 影像也归入合并：影像靠通联编号挂在日志上，而编号是各设备本地自增的；
+/// 日志合并时会按通联身份重新编号并把影像跟着挪（`merge_logbook_with_ids` 给出映射），
+/// 不再停下来请用户手点「合并」。
 #[must_use]
 pub fn classify(key: &str) -> Option<Resolution> {
-  use Resolution::{Block, LastWriterWins, Merge};
+  use Resolution::{LastWriterWins, Merge};
   if key == "logbook" || is_image(key) {
-    return Some(Block);
+    return Some(Merge);
   }
   match key {
-    // 与 `backup_merge::merge_value` 的合并规则一一对应，且重复合并结果不变。
-    "station-book" | "bookmarks" | "dxcc_wanted_done" | "exam-history" | "mistake-book"
-    | "daily-challenge" | "rpg-stars" | "rpg-bestiary" => Some(Merge),
+    // 与 `backup_merge::merge_value` 的合并规则一一对应。
+    "station-book"
+    | "bookmarks"
+    | "dxcc_wanted_done"
+    | "exam-history"
+    | "mistake-book"
+    | "daily-challenge"
+    | "rpg-stars"
+    | "rpg-bestiary"
+    | "study-stats"
+    | "question-stats"
+    | "study-daily"
+    | "card-review"
+    | "question-notes"
+    | "bookmark-groups"
+    | "countdowns"
+    | "daily-checkin"
+    | "achievements-seen"
+    | "achievements-unlocked"
+    | "morse-stats"
+    | "morse-koch"
+    | "morse-runner"
+    | "morse-send"
+    | "gear-measurements"
+    | "diy-progress"
+    | "noise-floor-samples"
+    | "nec-designs" => Some(Merge),
     // 设置、偏好、最近一次的状态：只有最新的有意义。
     "station-info"
     | "contest-session"
@@ -236,33 +334,14 @@ pub fn classify(key: &str) -> Option<Resolution> {
     // （形态见 `crate::saved_state`）。这些前缀下**只放「最新的一份有意义」的数据**：
     // 往里面加累计型的东西（统计、列表）必须先在本函数加一条规则，否则会被当成本机覆盖云端。
     _ if LWW_PREFIXES.iter().any(|p| key.starts_with(p)) => Some(LastWriterWins),
-    // 累计计数与列表：没有安全的合并规则。
-    "study-stats"
-    | "question-stats"
-    | "study-daily"
-    | "card-review"
-    | "question-notes"
-    | "bookmark-groups"
-    | "countdowns"
-    | "daily-checkin"
-    | "achievements-seen"
-    | "achievements-unlocked"
-    | "morse-stats"
-    | "morse-koch"
-    | "morse-runner"
-    | "morse-send"
-    | "gear-measurements"
-    | "diy-progress"
-    | "noise-floor-samples"
-    | "nec-designs" => Some(Block),
     _ => None,
   }
 }
 
-/// 一个 key 两边都改了时的处理方式（没归过类的按 [`Resolution::Block`]）。
+/// 一个 key 两边都改了时的处理方式：默认是合并，没归过类的也按合并处理（保留本机并上传）。
 #[must_use]
 pub fn resolution(key: &str) -> Resolution {
-  classify(key).unwrap_or(Resolution::Block)
+  classify(key).unwrap_or(Resolution::Merge)
 }
 
 /// 一边删了这个 key、另一边没动时，删除要不要传给另一边（见模块文档「删除不一定传播」）。
@@ -289,12 +368,10 @@ pub enum Action {
   Push,
   /// 本机删了、云端没动：把云端的也删掉。
   PushDelete,
-  /// 两边都改了，有安全的合并规则：取回云端的做合并，再上传合并结果。
+  /// 两边都改了：取回云端的做合并，再上传合并结果。
   Merge,
   /// 两边都改了，按「后同步的为准」：以本机为准上传。
   KeepLocal,
-  /// 两边都改了，没有安全规则：停下来问用户。
-  Conflict,
 }
 
 /// 一次对比的结果。
@@ -322,27 +399,6 @@ impl Plan {
       .filter(|(_, a)| wanted(**a))
       .map(|(k, _)| k.clone())
       .collect()
-  }
-
-  /// 要停下来问用户的 key。
-  #[must_use]
-  pub fn conflicts(&self) -> Vec<String> {
-    self.keys(|a| a == Action::Conflict)
-  }
-
-  /// 把「本来要往外传」的 key 改回 [`Action::Conflict`]。
-  ///
-  /// 用于跨计划保留判断：落盘之后会重新对比一次，那时日志已经两边一样、联动规则不再触发，
-  /// 但「这批影像先别传」的理由（编号可能撞）并没有消失。
-  pub fn hold_as_conflict(&mut self, keys: impl IntoIterator<Item = String>) {
-    for key in keys {
-      if matches!(
-        self.0.get(&key),
-        Some(Action::Push | Action::PushDelete | Action::KeepLocal | Action::Merge)
-      ) {
-        self.0.insert(key, Action::Conflict);
-      }
-    }
   }
 
   /// 没有任何事要做。
@@ -391,32 +447,16 @@ pub fn plan(base: &Base, local: &Manifest, remote: &Manifest, prefer_remote: boo
       out.insert(key.clone(), action);
     }
   }
-  hold_images_with_the_logbook(&mut out);
+  // 影像靠通联编号挂在日志上，而编号是各设备本地自增的：云端日志要取回、而本机有影像要先传时，
+  // 不能按 key 单独覆盖——把日志改走合并路径，日志按通联身份重新编号、影像跟着映射挪
+  // （见 `delta_sync` 与 `backup_apply`），不再停下来请用户手点。
+  let local_images_move = out
+    .iter()
+    .any(|(key, action)| is_image(key) && matches!(action, Action::Push | Action::PushDelete));
+  if local_images_move && matches!(out.get("logbook"), Some(Action::Pull)) {
+    out.insert("logbook".to_owned(), Action::Merge);
+  }
   Plan(out)
-}
-
-/// 影像靠通联编号挂在日志上，而编号是各设备本地自增的：两边各记了一条编号相同的不同通联，
-/// 本机那张编号相同的影像传上去，就会挂到云端的另一条通联上。
-///
-/// 所以日志这一边**不是**「只有本机改了」（取回云端的、冲突、要合并）时，本机要往外传的影像一律先停下来，
-/// 交给用户处理（手动「合并」会按通联身份重新编号再挪影像）。往里取的影像不受影响——它们跟着云端的日志走。
-///
-/// 停下来用的是 [`Action::Conflict`]（影像本来就是 [`Resolution::Block`]），但引擎会把**影像的**
-/// 冲突从「整轮什么都别动」里摘出来：一张本地影像不该让其它 key 的取回与上传全部停摆。
-fn hold_images_with_the_logbook(out: &mut BTreeMap<String, Action>) {
-  let moving = matches!(
-    out.get("logbook"),
-    Some(Action::Pull | Action::PullDelete | Action::Conflict | Action::Merge)
-  );
-  if !moving {
-    return;
-  }
-  for (key, action) in out.iter_mut() {
-    // 影像恒为 `Block`，这里只可能出现「往外传」的两种动作。
-    if is_image(key) && matches!(action, Action::Push | Action::PushDelete) {
-      *action = Action::Conflict;
-    }
-  }
 }
 
 fn decide(
@@ -448,9 +488,12 @@ fn decide(
     pull
   } else {
     match (resolution(key), local, remote) {
+      // 一边删、另一边改了：合并无从谈起，保留仍存在的一边（不静默丢数据，也不停下来问）。
+      (Resolution::Merge, None, Some(_)) => pull,
+      (Resolution::Merge, Some(_), None) => push,
       (Resolution::Merge, Some(_), Some(_)) => Action::Merge,
+      (Resolution::Merge | Resolution::LastWriterWins, None, None) => Action::Same,
       (Resolution::LastWriterWins, _, _) => Action::KeepLocal,
-      _ => Action::Conflict,
     }
   };
   // 积累出来的数据：一边没有、另一边没动，补回来而不是删。
@@ -474,6 +517,7 @@ pub fn base_after_push(local: &Manifest, remote_after: &Manifest) -> Base {
           Synced {
             remote: *r,
             local: *l,
+            common: None,
           },
         )
       })
@@ -497,6 +541,7 @@ pub fn base_after_pull(local_now: &Manifest, remote: &Manifest) -> Base {
         Synced {
           remote: *r,
           local: *r,
+          common: None,
         },
       )
     })
@@ -506,6 +551,57 @@ pub fn base_after_pull(local_now: &Manifest, remote: &Manifest) -> Base {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn only_the_seeded_empty_stats_can_be_replaced_without_history() {
+    let stats = serde_json::to_string(&crate::mistake_book::StudyStats::default()).unwrap();
+    let incoming = r#"{"answered":5}"#;
+    assert_eq!(
+      reconcile("study-stats", &Base::new(), &stats, incoming).as_deref(),
+      Some(incoming)
+    );
+    assert_eq!(
+      reconcile("study-stats", &Base::new(), r#"{"future":1}"#, incoming),
+      None
+    );
+  }
+
+  #[test]
+  fn whole_backup_uses_history_only_for_keys_that_diverged() {
+    let key = "question-notes";
+    let first = r#"{"q":"旧"}"#;
+    let local = r#"{"q":"新"}"#;
+    let remote = r#"{"q":"旧","r":"另一题"}"#;
+    let base = common_base(
+      &[
+        (key.to_owned(), first.to_owned()),
+        ("logbook".to_owned(), "{}".to_owned()),
+        ("question-stats".to_owned(), "x".repeat(65537)),
+      ]
+      .into(),
+    );
+    assert!(!base.contains_key("logbook"));
+    assert_eq!(base["question-stats"].common, None);
+    assert_eq!(
+      reconcile(key, &base, first, remote).as_deref(),
+      Some(remote)
+    );
+    assert_eq!(reconcile(key, &base, local, first).as_deref(), Some(local));
+    assert_eq!(
+      reconcile(key, &base, local, remote).as_deref(),
+      Some(r#"{"q":"新","r":"另一题"}"#)
+    );
+    assert_eq!(reconcile(key, &Base::new(), local, remote), None);
+    assert_eq!(
+      reconcile(key, &Base::new(), local, local).as_deref(),
+      Some(local)
+    );
+    let other_order = r#"{"r":"另一题","q":"旧"}"#;
+    assert_eq!(
+      reconcile(key, &Base::new(), remote, other_order).as_deref(),
+      Some(remote)
+    );
+  }
 
   fn m(pairs: &[(&str, &str)]) -> Manifest {
     pairs
@@ -519,6 +615,7 @@ mod tests {
     Synced {
       remote: Digest::of(remote),
       local: Digest::of(local),
+      common: None,
     }
   }
 
@@ -665,10 +762,10 @@ mod tests {
       one(Some(("canon", "old")), Some("old"), Some("canon2"), key),
       Action::Pull
     );
-    // 两边都改了：study-stats 没有安全规则，问用户。
+    // 两边都改了：默认合并。
     assert_eq!(
       one(Some(("canon", "old")), Some("old2"), Some("canon2"), key),
-      Action::Conflict
+      Action::Merge
     );
   }
 
@@ -751,18 +848,18 @@ mod tests {
       one(Some(("a", "a")), Some("b"), None, "learning-plan"),
       Action::KeepLocal
     );
-    // 没有安全规则：问用户。日志与影像也在其中。
+    // 累计类、日志、影像、没归过类的 key：默认都按合并（本机为准并上传）处理，不再问用户。
     for key in ["study-stats", "no-such-key", "logbook", "qsl-image:3"] {
-      assert_eq!(both(key), Action::Conflict, "{key}");
+      assert_eq!(both(key), Action::Merge, "{key}");
     }
-    // 有合并规则的 key，一边改一边删：合并无从谈起，也问用户。
+    // 一边改一边删：保留仍存在的一边。
     assert_eq!(
       one(Some(("a", "a")), None, Some("c"), "bookmarks"),
-      Action::Conflict
+      Action::Pull
     );
     assert_eq!(
       one(Some(("a", "a")), Some("b"), None, "bookmarks"),
-      Action::Conflict
+      Action::Push
     );
   }
 
@@ -791,7 +888,6 @@ mod tests {
     assert_eq!(p.action("only-remote"), Action::Pull);
     // 本机独有的仍然上传，不丢。
     assert_eq!(p.action("only-local"), Action::Push);
-    assert!(p.conflicts().is_empty());
   }
 
   #[test]
@@ -817,7 +913,6 @@ mod tests {
     assert_eq!(p.action("bookmarks"), Action::Push);
     assert_eq!(p.action("practice:x"), Action::Pull);
     assert_eq!(p.action("study-stats"), Action::Same);
-    assert!(p.conflicts().is_empty());
     assert!(p.writes_local());
   }
 
@@ -856,7 +951,7 @@ mod tests {
   }
 
   #[test]
-  fn a_local_image_is_never_sent_while_the_logbook_is_being_resolved() {
+  fn a_logbook_change_with_images_goes_through_the_merge_path() {
     let img = "qsl-image:5";
     let scenario = |l: &str, r: &str| {
       let base: Base = [
@@ -868,14 +963,14 @@ mod tests {
       let remote = m(&[("logbook", r), (img, "i0")]);
       plan(&base, &local, &remote, false)
     };
-    // 日志两边都改了（冲突）：本机的影像编号可能对着云端的另一条通联，不能传。
+    // 日志两边都改了：走合并路径（重新编号并挪影像），不再停下来问用户。
     let p = scenario("L1", "L2");
-    assert_eq!(p.action("logbook"), Action::Conflict);
-    assert_eq!(p.action(img), Action::Conflict);
-    // 云端日志变了、本机没动：先取云端的，本机的影像也等到用户确认。
+    assert_eq!(p.action("logbook"), Action::Merge);
+    assert_eq!(p.action(img), Action::Push);
+    // 云端日志变了、本机没动：同样走合并路径，本机的影像跟着映射一起处理。
     let p = scenario("L0", "L2");
-    assert_eq!(p.action("logbook"), Action::Pull);
-    assert_eq!(p.action(img), Action::Conflict);
+    assert_eq!(p.action("logbook"), Action::Merge);
+    assert_eq!(p.action(img), Action::Push);
     // 只有本机改了日志：编号对得上，一起传。
     let p = scenario("L1", "L0");
     assert_eq!(p.action("logbook"), Action::Push);
@@ -887,7 +982,7 @@ mod tests {
   }
 
   #[test]
-  fn images_coming_in_follow_the_remote_logbook_and_are_not_held() {
+  fn images_coming_in_follow_the_remote_logbook() {
     let base: Base = [
       ("logbook".to_owned(), synced("L0", "L0")),
       ("qsl-image:7".to_owned(), synced("i", "i")),
@@ -903,7 +998,6 @@ mod tests {
     assert_eq!(p.action("logbook"), Action::Pull);
     assert_eq!(p.action("qsl-image:7"), Action::Pull);
     assert_eq!(p.action("qsl-image:8"), Action::Pull);
-    assert!(p.conflicts().is_empty());
   }
 
   #[test]
@@ -986,7 +1080,7 @@ mod tests {
 
   #[test]
   fn resolutions_follow_the_data_not_the_name() {
-    use Resolution::{Block, LastWriterWins, Merge};
+    use Resolution::{LastWriterWins, Merge};
     for key in [
       "station-book",
       "bookmarks",
@@ -996,6 +1090,27 @@ mod tests {
       "daily-challenge",
       "rpg-stars",
       "rpg-bestiary",
+      "study-stats",
+      "question-stats",
+      "study-daily",
+      "card-review",
+      "question-notes",
+      "bookmark-groups",
+      "countdowns",
+      "daily-checkin",
+      "achievements-seen",
+      "achievements-unlocked",
+      "morse-stats",
+      "morse-koch",
+      "morse-runner",
+      "morse-send",
+      "gear-measurements",
+      "diy-progress",
+      "noise-floor-samples",
+      "nec-designs",
+      "logbook",
+      "qsl-image:7",
+      "brand-new-key-from-a-newer-client",
     ] {
       assert_eq!(resolution(key), Merge, "{key}");
     }
@@ -1012,28 +1127,15 @@ mod tests {
     ] {
       assert_eq!(resolution(key), LastWriterWins, "{key}");
     }
-    for key in [
-      "logbook",
-      "qsl-image:7",
-      "study-stats",
-      "question-stats",
-      "study-daily",
-      "card-review",
-      "question-notes",
-      "countdowns",
-      "morse-stats",
-      "nec-designs",
-      "brand-new-key-from-a-newer-client",
-    ] {
-      assert_eq!(resolution(key), Block, "{key}");
+    for key in ["theme", "locale", "cat-settings"] {
+      assert_eq!(resolution(key), Merge, "没归过类的默认也是合并：{key}");
     }
   }
 
   #[test]
   fn merge_keys_are_exactly_the_ones_backup_merge_knows_how_to_merge() {
-    // 自动合并复用手动「合并」的实现；归为 Merge 的 key 若 `merge_value` 不认，合并就会静默保留本机、
-    // 云端那一份被丢掉。反过来，`merge_value` 认的累加类（study-stats）不能归 Merge，会重复累加。
-    // 日志也是 `merge_value` 认的，但它连着影像的编号，自动同步不碰（见 `classify`）。
+    // 自动合并复用手动「合并」的实现；归为 Merge 的 key 若 `merge_value` 不认，合并就会静默保留本机
+    // （但仍会上传本机，不会卡在弹窗上）。
     for key in [
       "station-book",
       "bookmarks",
@@ -1043,29 +1145,60 @@ mod tests {
       "daily-challenge",
       "rpg-stars",
       "rpg-bestiary",
+      "study-stats",
+      "question-stats",
+      "study-daily",
+      "card-review",
+      "question-notes",
+      "bookmark-groups",
+      "countdowns",
+      "daily-checkin",
+      "achievements-seen",
+      "achievements-unlocked",
+      "morse-stats",
+      "morse-koch",
+      "morse-runner",
+      "morse-send",
+      "gear-measurements",
+      "diy-progress",
+      "noise-floor-samples",
+      "nec-designs",
     ] {
       assert_eq!(resolution(key), Resolution::Merge, "{key}");
-      // 本机没有 → 采用云端的（校验过形态的）；本机有 → 合并出一个结果。两条路都得有输出。
       let sample = match key {
         "station-book" => {
           r#"{"next_id":2,"profiles":[{"id":1,"label":"","callsign":"BG1","operator":"","gridsquare":"","rig":"","antenna":""}],"active_id":1}"#
         }
-        "bookmarks" | "dxcc_wanted_done" => r#"["A-1"]"#,
+        "bookmarks" | "dxcc_wanted_done" | "achievements-seen" => r#"["A-1"]"#,
         "exam-history" => "[]",
         "mistake-book" => r#"{"records":[]}"#,
         "daily-challenge" => r#"{"days":{}}"#,
         "rpg-stars" => r#"{"best":{}}"#,
-        _ => r#"{"defeated":[]}"#,
+        "rpg-bestiary" => r#"{"defeated":[]}"#,
+        "study-stats" => "{}",
+        "question-stats" => r#"{"items":{}}"#,
+        "study-daily" => r#"{"days":{}}"#,
+        "card-review" => r#"{"cards":{},"new_day":"","new_today":{}}"#,
+        "question-notes" => "{}",
+        "bookmark-groups" => r#"{"groups":[]}"#,
+        "countdowns" => r#"{"events":[]}"#,
+        "daily-checkin" => r#"{"last_date":"","streak":0}"#,
+        "achievements-unlocked" => "{}",
+        "morse-stats" => r#"{"correct":0,"wrong":0,"mistakes":{}}"#,
+        "morse-koch" => {
+          r#"{"level":1,"char_wpm":20,"effective_wpm":10,"chars":{},"level_tally":{"sent":0,"correct":0}}"#
+        }
+        "morse-runner" => "{}",
+        "morse-send" => r#"{"correct":0,"wrong":0,"best_streak":0}"#,
+        "gear-measurements" => "{}",
+        "diy-progress" => "{}",
+        "noise-floor-samples" => "[]",
+        _ => r#"{"designs":[]}"#,
       };
       assert!(
         crate::backup_merge::merge_value(key, Some(sample), sample).is_some(),
         "{key} 的合并规则不认这个形态"
       );
     }
-    assert_ne!(
-      resolution("study-stats"),
-      Resolution::Merge,
-      "累加合并不是幂等的"
-    );
   }
 }

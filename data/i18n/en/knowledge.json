@@ -1888,5 +1888,41 @@
   "knowledge.ms-exit-note": {
     "one": "This page lists {} major shower by peak month. The event calendar sorts showers by days until the next peak.",
     "other": "This page lists {} major showers by peak month. The event calendar sorts showers by days until the next peak."
-  }
+  },
+  "knowledge.au-kicker": "PROPAGATION / AURORA",
+  "knowledge.au-title-en": "AURORA COMMUNICATION",
+  "knowledge.au-band-count": {
+    "one": "{} band",
+    "other": "{} bands"
+  },
+  "knowledge.au-indicator-count": {
+    "one": "{} indicator",
+    "other": "{} indicators"
+  },
+  "knowledge.au-scope": "Quick reference only: why the auroral zone reflects VHF/UHF, which indicators to watch during a geomagnetic storm, and which bands and antennas to use. Propagation forecast, solar activity and special propagation belong to /muf, /solar and /special-prop respectively.",
+  "knowledge.au-inst-title": "AURORAL OVAL",
+  "knowledge.au-legend-oval": "Auroral oval 65°–70°",
+  "knowledge.au-legend-storm": "Kp ≥ 5 · expands equatorward",
+  "knowledge.au-kp-aria": "Kp index from 0 to 9; 5 and above is a geomagnetic storm",
+  "knowledge.au-kp-foot": "Kp ≥ 5 · geomagnetic storm",
+  "knowledge.au-inst-note": "Illustrative only: the oval sits at about 65°–70° geomagnetic latitude and expands equatorward at Kp ≥ 5; not a live forecast.",
+  "knowledge.au-lite-lat": "geomagnetic latitude",
+  "knowledge.au-lite-storm": "geomagnetic storm",
+  "knowledge.au-lite-mhz": "primary MHz",
+  "knowledge.au-lite-aria": "Auroral propagation key points",
+  "knowledge.au-bands-title": "02 COMMON BANDS",
+  "knowledge.au-bands-meta": {
+    "one": "{} band · {} → {} MHz",
+    "other": "{} bands · {} → {} MHz"
+  },
+  "knowledge.au-bands-axis": "Band order · not a frequency axis",
+  "knowledge.au-bands-foot": "Role tags are for quick scanning only and do not imply a ranking.",
+  "knowledge.au-forecast-title": "03 MONITORING",
+  "knowledge.au-forecast-meta": {
+    "one": "{} criterion",
+    "other": "{} criteria"
+  },
+  "knowledge.au-forecast-foot": "The reading chain shows upstream–downstream relationships for quick scanning only; it is not a forecast model.",
+  "knowledge.au-chain-aria": "Reading chain: {} → {} → {} → {}",
+  "knowledge.au-ops-title": "04 OPERATING"
 }

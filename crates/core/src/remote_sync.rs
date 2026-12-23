@@ -132,11 +132,11 @@ pub const ACCOUNT_OPTIONS_KEY: &str = "account-sync-options";
 
 // ───────────────────────── 自动同步 ─────────────────────────
 //
-// # 为什么自动获取是「覆盖」而不是「合并」
+// # 默认是合并
 //
-// 合并导入对答题统计是**累加**的（`backup_merge::merge_study_stats`），不幂等：同一份远端
-// 数据合并两次，计数就翻倍。自动同步每次打开页面都会发生，不能用它。覆盖是幂等的，
-// 所以自动获取只在「覆盖不会丢本机数据」时才做，其余情况交还给用户（见 [`plan_startup`]）。
+// 远端变了而本机没有未同步改动时，覆盖本机是幂等的，直接快进；本机也有改动（或本机已有数据却
+// 从没同步过）时尝试合并。整份指纹只负责判定快进；累计类和笔记另用 `delta::reconcile`
+// 比较共同版本。无法确认时暂停整份写回，不能沿用手动导入的累加规则。
 //
 // 判断依据是一条**基线**：上次成功同步时远端内容的指纹（[`SyncState::base`]），加上一个
 // 「本机自那以后有没有改动」的标记（[`SyncState::dirty`]）。
@@ -307,9 +307,9 @@ pub enum StartupPlan {
   /// 读写地址不是同一份……此时自动上传会把本机的数据推到一个没人确认过的地方，还可能盖掉别处的内容。
   /// 手动「写入远端」成功才说明这组地址是对的（之后自动同步才上岗）。
   NeedsFirstPush,
-  /// 远端变了，本机也有未同步的改动（或本机已有数据却从没同步过）：自动选哪边都可能丢数据，
-  /// 暂停并让用户选。
-  Conflict,
+  /// 远端变了，本机也有未同步的改动（或本机已有数据却从没同步过）：默认把远端合并进本机，
+  /// 再把合并结果写回远端，不弹窗让用户自己操作。
+  Merge,
 }
 
 /// 启动时的决策。
@@ -348,7 +348,7 @@ pub fn plan_startup(
       if untouched {
         StartupPlan::FastForward
       } else {
-        StartupPlan::Conflict
+        StartupPlan::Merge
       }
     }
   }
@@ -920,10 +920,10 @@ mod tests {
       plan_startup(&CLEAN, false, Remote::Data(fp(8)), true),
       StartupPlan::FastForward
     );
-    // 本机有没写出去的改动（含启动后用户又改的）→ 覆盖会丢数据，合并会累加统计：交给用户。
+    // 本机有没写出去的改动（含启动后用户又改的）→ 默认合并，不再交给用户选。
     assert_eq!(
       plan_startup(&CLEAN, true, Remote::Data(fp(8)), true),
-      StartupPlan::Conflict
+      StartupPlan::Merge
     );
   }
 
@@ -935,14 +935,14 @@ mod tests {
       plan_startup(&never, false, Remote::Data(fp(8)), false),
       StartupPlan::FastForward
     );
-    // 已经用过的浏览器第一次连上有数据的远端：不知道谁新，不替用户选。
+    // 已经用过的浏览器第一次连上有数据的远端：默认合并，两边的内容都保留。
     assert_eq!(
       plan_startup(&never, false, Remote::Data(fp(8)), true),
-      StartupPlan::Conflict
+      StartupPlan::Merge
     );
     assert_eq!(
       plan_startup(&never, true, Remote::Data(fp(8)), false),
-      StartupPlan::Conflict
+      StartupPlan::Merge
     );
   }
 

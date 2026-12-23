@@ -1888,5 +1888,41 @@
   "knowledge.ms-exit-note": {
     "one": "Esta página muestra {} lluvia principal por mes de máximo. El calendario de eventos ordena las lluvias por días hasta el próximo máximo.",
     "other": "Esta página muestra {} lluvias principales por mes de máximo. El calendario de eventos ordena las lluvias por días hasta el próximo máximo."
-  }
+  },
+  "knowledge.au-kicker": "PROPAGACIÓN / AURORA",
+  "knowledge.au-title-en": "COMUNICACIÓN POR AURORA",
+  "knowledge.au-band-count": {
+    "one": "{} banda",
+    "other": "{} bandas"
+  },
+  "knowledge.au-indicator-count": {
+    "one": "{} indicador",
+    "other": "{} indicadores"
+  },
+  "knowledge.au-scope": "Solo consulta rápida: por qué la zona auroral refleja VHF/UHF, qué indicadores vigilar durante una tormenta geomagnética y qué bandas y antenas usar. El pronóstico de propagación, la actividad solar y la propagación especial corresponden a /muf, /solar y /special-prop, respectivamente.",
+  "knowledge.au-inst-title": "ÓVALO AURORAL",
+  "knowledge.au-legend-oval": "Óvalo auroral 65°–70°",
+  "knowledge.au-legend-storm": "Kp ≥ 5 · se expande hacia latitudes bajas",
+  "knowledge.au-kp-aria": "Índice Kp de 0 a 9; 5 o más es tormenta geomagnética",
+  "knowledge.au-kp-foot": "Kp ≥ 5 · tormenta geomagnética",
+  "knowledge.au-inst-note": "Solo ilustrativo: el óvalo está a unos 65°–70° de latitud geomagnética y se expande hacia latitudes bajas con Kp ≥ 5; no es una previsión en tiempo real.",
+  "knowledge.au-lite-lat": "latitud geomagnética",
+  "knowledge.au-lite-storm": "tormenta geomagnética",
+  "knowledge.au-lite-mhz": "MHz principales",
+  "knowledge.au-lite-aria": "Puntos clave de la propagación auroral",
+  "knowledge.au-bands-title": "02 BANDAS COMUNES",
+  "knowledge.au-bands-meta": {
+    "one": "{} banda · {} → {} MHz",
+    "other": "{} bandas · {} → {} MHz"
+  },
+  "knowledge.au-bands-axis": "Orden de bandas · no es un eje de frecuencia",
+  "knowledge.au-bands-foot": "Las etiquetas de rol solo facilitan la lectura rápida y no implican una clasificación.",
+  "knowledge.au-forecast-title": "03 SEGUIMIENTO",
+  "knowledge.au-forecast-meta": {
+    "one": "{} criterio",
+    "other": "{} criterios"
+  },
+  "knowledge.au-forecast-foot": "La cadena de lectura solo muestra relaciones aguas arriba–aguas abajo para una lectura rápida; no es un modelo de pronóstico.",
+  "knowledge.au-chain-aria": "Cadena de lectura: {} → {} → {} → {}",
+  "knowledge.au-ops-title": "04 OPERACIÓN"
 }

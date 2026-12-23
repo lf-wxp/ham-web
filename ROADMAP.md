@@ -49,7 +49,7 @@
 | 考试与题库 | [考试中心](README.md#考试中心)：A/B/C 题库、练习与模拟考试、错题与间隔复习、计算题变体、错题归因图谱、机考规则演练 | 变体题不进模拟考；FCC / Ofcom 题库全文未收录 |
 | 知识库 | [知识库](README.md#知识库)：100+ 专题、法规原文库、知识溯源、KaTeX 公式、学习路径图、多国考试对照 | 溯源只覆盖时效性领域，原理类知识不标 |
 | 天线与射频 | [天线与射频设计](README.md#天线与射频设计)：矩量法求解器、Smith 圆图、波形实验室、测量误差实验室 | 地面用反射系数近似；`TL` 不支持两端并联导纳（交叉线已支持）；交叉验证参照是另一套 NEC-2 实现，不是实测 |
-| 传播与实时数据 | [工具与实时数据](README.md#工具与实时数据)：24 小时 × 波段热力矩阵、太阳活动、DX Cluster、PSK Reporter / RBN、卫星过境、地波场强（ITU-R P.368）、大气噪声（ITU-R P.372） | 简化 VOACAP 模型，无 SNR 预测；大气噪声只给中位与十分位、不含脉冲成分；地波按平滑球面、不做海陆混合路径；地磁扰动只提示不建模 |
+| 传播与实时数据 | [工具与实时数据](README.md#工具与实时数据)：24 小时 × 波段热力矩阵、太阳活动、DX Cluster、PSK Reporter / RBN、卫星过境、地波场强（ITU-R P.368）、大气噪声（ITU-R P.372） | 简化 VOACAP 模型，无 SNR 预测；大气噪声只给中位与十分位、不含脉冲成分；地波按平滑球面、不做海陆混合路径；地磁扰动只提示不建模。HF 开台闭环已接通。已有后端、待接页面：HamQSL 扩展字段、WSPR / APRS 见 [P1 §11](#11-实时空间天气与-vhf-开口)，NOAA 新产品、POTA / WWFF 激活、AMSAT 近况与 PSK Reporter 新查询见 [P1 §12](#12-其余可接入的实时源)；SOTA spots 尚待授权。实时 foF2 地图、DX spot 点位与 24h 计数见[刻意不做](#评估后不做的候选) |
 | 日志与 QSL | [通联日志与 QSL](README.md#通联日志与-qsl)：ADIF 3.1、多台站 / 操作员与统计范围、日志体检、QSL 全生命周期与多源确认同步、卡片设计与标签打印、竞赛与奖状 | 确认报告靠手动导入（无 OAuth 直连）；模式分段校验只覆盖话务 |
 | 解码与硬件 | [浏览器内解码与硬件互联](README.md#浏览器内解码与硬件互联)：14 个解码器（13 个走 Worker，PSK31 在主线程）、CAT、KISS TNC、NanoVNA | LRPT 的 OQPSK 只在合成信号上验证；MFSK / THOR 的时钟误差与频漂只拟合 1–3 阶平滑曲线（时钟跳变与半个音调间隔内的跳频能解，更大的跳频不能），THOR 用硬位判决（白噪声下实测不输 fldigi）；串口收发需真实硬件，自动化只覆盖协议层与文件入口 |
 | 设备与 DIY | [设备与 DIY](README.md#设备与-diy)：机型库实测指标与加权打分、评测文章、DIY 项目卡片 | 实测数据只覆盖 HF 级接收机；灵敏度、接口、功耗、售价无可引用来源，刻意留空 |
@@ -68,7 +68,7 @@
 #### 执行清单与首批验收
 
 **先做 `LIC-01` → `LIC-02` → `LIC-03`，一起提交**：先让测试复现功率边界错误，再改规则和展示，不等台站档案扩展。
-可并行启动 `DASH-01`（台站数据）、`CN-01`（地方资料）和 `QSO-01`（模拟脚本）。后续按 1–10 的顺序优先交付每组的首个可用场景。
+可并行启动 `DASH-01`（台站数据）、`CN-01`（地方资料）、`QSO-01`（模拟脚本）、`LIVE-02`（`/solar` 展示 HamQSL 扩展字段）和 `LIVE-08`（页面展示 NOAA 太阳风摘要）。后续按 1–12 的顺序优先交付每组的首个可用场景。
 
 - 每行用固定编号领取任务；「需」标明前置项，没有前置项的可独立开始。完成行内验收并通过[工程门禁](#工程门禁)后再勾选。
   整组交付后按文首约定移入「已完成」，保留编号供依赖引用，不在清单里写进度日志。
@@ -194,6 +194,62 @@
 - [ ] **NET-02**（需 NET-01）按场次导出出勤明细与历史统计；用两场含请假、补签的点名记录逐项核对总数。
 - [ ] **TRAIN-01** 在呼号抄收训练加入可重放的多人呼叫、CW 多信号、SSB 弱信号和不同口音；按已知脚本逐字符核对错抄位置。
 - [ ] **TRAIN-02**（需 TRAIN-01）加入交换信息专项与一小时模拟赛；用固定时钟验证结束和复盘，训练记录不进正式日志、记分或 Cabrillo 导出。
+
+##### 11. 实时空间天气与 VHF 开口
+
+**页面接入范围**：`/api/solar` 已解析 [HamQSL `solarxml.php`](https://www.hamqsl.com/solarxml.php) 的扩展字段（LIVE-01，见[已完成](#已完成)）。
+[`/solar`](crates/app/src/pages/solar/mod.rs) 从该接口仍只读取原有指数与 HF 波段条件；[`/aurora`](crates/app/src/pages/aurora/mod.rs) 两套皮肤的「预测与监测」都是静态知识。
+LIVE-02 至 LIVE-05 复用同一份响应，展示时保留 HamQSL / N0NBH 出处。`/aurora` 首次请求实时数据时，同步改注册表 `backend`、数据契约和「本页不请求」的口径。
+HamQSL 字段含义以 [solar2.html 的指数说明](https://www.hamqsl.com/solar2.html) 为准：`magneticfield` 是 ACE 的 Bz（nT，可负），
+`solarwind` 是 km/s，`aurora` 是 0–10++，`latdegree` 是极光最低影响纬度，`calculatedvhfconditions` 来自 DX-Robot。
+`fof2` / `muf` 在 2026-12-23 样本中为空或 `NoRpt`，实时 foF2 地图仍按[刻意不做](#评估后不做的候选)；`normalization` 上游写明将删除，不入库。
+
+- [ ] **LIVE-02**（需 LIVE-01）在 `/solar` 展示太阳风、Bz、极光指数、极光纬度、地磁状态、噪声档、质子 / 电子通量、氦线与 VHF 条件。
+  缺测显示 `—`（包括 VHF 状态原文为 `No Report`、`NoRpt` 或空白）；离线走现有快照分级。补三语文案。e2e 断言夹具值出现在页面上，把 Bz 显示成无符号时失败。
+- [ ] **LIVE-03**（需 LIVE-01）`/aurora` 读取 `/api/solar`，在「预测与监测」旁给出此刻 K、太阳风、Bz、极光指数、极光纬度与 VHF 极光状态。
+  知识原文与椭圆示意图保留，示意图仍标明不是实时预报。无数据或断网显示 `—`，不把示意图涂成实时强度。
+  两套皮肤都接；`knowledge_concat.spec.ts` 的原文断言继续通过。
+- [ ] **LIVE-04**（需 LIVE-01）`/dx-spots` 筛到 6 m 时附上同一份 `/api/solar` 的 VHF 极光与 E-skip 状态原文。
+  只转述上游用词（如 `Band Closed` / `High LAT AUR`），不据此判定「此刻能不能通」。无网格时仍只显示状态、不猜方位。
+- [ ] **LIVE-05**（需 LIVE-01）仪表盘太阳卡在现有 K / SFI / SSN 之外补 A 指数与地磁状态词；Kp 预报、X 射线曲线和波段条件表仍只在 `/solar`。
+  不把 RBN 加进仪表盘。点卡片仍进入 `/solar`。
+- [ ] **LIVE-06** 页面接入已有的 `/api/wspr-spots`，选定波段与时间窗，按呼号或本台网格查收发双方、网格、SNR 与功率。
+  没有坐标不画点；用夹具区分空结果与上游失败。[wspr.live](https://wspr.live/) 要求结果免费公开、禁止商业用途，志愿者维护，无可用性保证。
+- [ ] **LIVE-07** 页面接入已有的 `/api/aprs`（[APRS-IS](https://aprs-is.net/Connecting.aspx) 只读周边快照），仅展示呼号、网格 / 坐标与时间。
+  当前响应没有逐站时间戳，不能把页面刷新时间当作电台发报时间。压缩位置与 Mic-E 只计数，本机 KISS TNC 路径保持不变。
+  不爬 `aprs.fi` 页面或未文档化接口；条款或接入方式对不上就停在核实，不接页面。
+
+##### 12. 其余可接入的实时源
+
+**LIVE-08 至 LIVE-16 均已有[后端路由](crates/server/src/main.rs)与[接口说明](docs/reference/api.md)，以下验收的是页面接入。**
+先接 NOAA，再接野外激活、卫星近况与 PSK Reporter 新查询。LIVE-17 的 SOTA 实时 spots 尚未获准接入。
+POTA、WWFF 有坐标的激活记录可上现有地图；DX Cluster 仍按[刻意不做](#评估后不做的候选)不猜点。
+不接入：实时 foF2 地图、`/sdr-map` 在线状态、KiwiSDR / WebSDR 占用列表、DMR / EchoLink / AllStar 节点状态、
+第二条 DX Cluster、Es 季节预测与对流层 Hepburn 图。
+
+- [ ] **LIVE-08** `/solar` 与 `/aurora` 接入 `/api/solar-wind`，显示 NOAA 当前风速、Bt、Bz，分别标明风速和磁场的观测时刻。
+  与 HamQSL 小时值并列时标明各自来源，不互相覆盖。用固定夹具验证零值与缺测 `—` 可区分。
+- [ ] **LIVE-09** 在 `/solar` 与仪表盘警报旁用 `/api/noaa-scales` 展示当前 R / S / G 等级与未来两天的概率或预报等级。
+  等级与说明照录上游，中文只译等级名，不改数值。缺字段显示 `—`，没有预报时仍显示现况。
+- [ ] **LIVE-10** `/solar` 用 `/api/protons` 画 GOES 近 6 小时积分质子通量曲线，标出 ≥10 MeV 等上游已给的能量档。
+  与 HamQSL `protonflux` 同时出现时分栏，不合成一个数。
+- [ ] **LIVE-11** `/solar` 或 `/muf` 接入 `/api/drap`，有本台坐标时显示 [NOAA D-RAP](https://services.swpc.noaa.gov/text/drap_global_frequencies.txt) 最近格点的最高受影响频率（MHz）。
+  无坐标时只给全球最大值与产品时刻，格点缺测不拿全球最大值代替。第一期不做全球填色图。
+- [ ] **LIVE-12** `/aurora` 接入 `/api/ovation`，显示 [OVATION](https://services.swpc.noaa.gov/json/ovation_aurora_latest.json) 观测与预报时刻、南北半球最大强度，有本台坐标时附最近格点读数。
+  不把半球最大值写成半球功率，不请求完整网格。椭圆示意图仍标明不是实时预报。
+- [ ] **LIVE-13** `/portable` 与 `/portable-map` 接入 `/api/pota/spots`，列出 [POTA 激活记录](https://api.pota.app/spot/activator)的呼号、频率、模式、公园编号与网格，有坐标才落点。
+  根据 `expire_secs` 及时移除过期记录，不展示 `invalid` 条目。`/api/pota?ref=` 仍只查公园详情。接页面前复核上游使用约定，缓存不少于 60 秒。
+- [ ] **LIVE-14** `/portable` 或独立列表接入 `/api/wwff/spots`，展示 [WWFF Spotline](https://spots.wwff.co/static/spots.json) 与进行中议程；有坐标才落点，`QRT` 按已结束处理。
+  回源间隔至少 30 秒，带可识别、含联系方式的 User-Agent。WWFF 不是本站奖状进度的一部分，不改 `/stats`。
+- [ ] **LIVE-15** `/satellites` 频率表旁通过 `/api/amsat-status?name=` 显示预置星近 24 小时的最新 [AMSAT 报告](https://status.amsat.org/api/v1)时刻与 Heard / Not Heard 等上游状态词。
+  报告数据 CC BY 4.0，页面署名 `Satellite status data: AMSAT, https://status.amsat.org`。轮询间隔不少于 5 分钟，回源带可识别 User-Agent。
+  无报告显示「暂无近期报告」，不把「几何可见」写成「转发器开机」。报告里的呼号与网格只用于状态，不做人员追踪。
+- [ ] **LIVE-16** `/psk-reporter` 在已有的「谁收到了我」（`callsign`）之外，接入 `/api/psk-reporter` 的「我收到了谁」（`receiver`）与按接收网格查报告（`grid`）。
+  三种查询互斥，空结果与失败态沿用现页。不做无限制的全球拉取，保留约 5 分钟的回源间隔与 `appcontact`。
+- [ ] **LIVE-17** SOTA 实时 spots 先办手续再写代码：阅读 [SOTA API 条款](https://api-db2.sota.org.uk/docs)，
+  加入 SOTA Reflector 的 API-consumers 组并留下联系人；旧路径 `/api/spots/{n}/all` 在 2026-12-23 返回 deprecated，不得再用。
+  获准后优先用只读推送 `cluster.sota.org.uk:7300`，或条款指定的现行 spots 接口。未获准前 `/portable` 继续只提供山峰详情查询。
+  现有 `/api/sota?ref=` 保持不变。
 
 #### P2：硬件实验与知识扩展
 
@@ -376,6 +432,7 @@
 | 竞赛 SCP 呼号补全 | `/contest-log` · `core/scp.rs` | 官方站保留所有权利且无再分发许可，**本站不带任何 SCP 数据**：候选来自自己日志与自己载入的 `.scp` 文件（只进 IndexedDB，不进备份，不上传）；不做 `.dta`、`SCP.DB`、自动更新；候选按字母序而非出现频率排 |
 | 竞赛后分析 | `/contest-log` · `core/contest_analysis.rs` | 与 `score` 共用 `qso_value` / `valid_qsos`，单测断言分析合计 == 记分；「空闲」只是相邻两条通联的间隔；不建模各竞赛自己的休息规则；乘数全集只有 CQ 分区可靠 |
 | Cabrillo 导入 | `/contest-log` · `core/cabrillo_import.rs` | 只认「每边一个交换字段」，多字段交换（Sweepstakes / NAQP）明确跳过；加宽松键避免把自己导出的日志再导一遍；**未取到官方规范原文、没用真实 N1MM / DXLog 文件测过**；顺带修了 `8:30` 导出成 `0000` 的缺陷 |
+| HamQSL 扩展字段（LIVE-01） | [`/api/solar`](crates/server/src/solar.rs) · [接口说明](docs/reference/api.md) | 后端已新增太阳风、Bz、极光、地磁与噪声、粒子通量、氦线、`k_index_nt` 和 VHF 条件，保留原字段。固定 XML 夹具验收通过（缺字段、负 Bz、多种 VHF 现象）；标量缺测返回 `null`，VHF 状态保留原文。页面接入见 [LIVE-02 至 LIVE-05](#11-实时空间天气与-vhf-开口) |
 | NOAA 三日 Kp 预报 | `/api/kp-forecast` · `server/kp_forecast.rs` | 取 JSON 而不是解析三日预报文本（文本无契约）；G 级由前端按 NOAA 标度算，4.67（5-）算 G1 是同一规则推出来的、**未被上游直接印证**；不做 Ap、预报置信度与推送 |
 | LoRa 链路与专题 | `/lora`、`/tools#lora` | ToA / 灵敏度逐例对拍，但**未取到 Semtech AN1200.13 原文**；只做 SF7–12；最大距离是自由空间理想值 |
 | 现代数字模式专题 | `/modern-digital-modes` | 带宽与类型逐字沿用 `modes.rs` 的 `DIGITAL_MODES`，不另起数字；VARA 闭源免费、其余开源经查证 |

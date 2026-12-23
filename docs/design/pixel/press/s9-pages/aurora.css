@@ -121,13 +121,17 @@
 }
 
 .s9-au-oval-figure {
+  display: flex;
+  justify-content: center;
   padding: 2px 8px 0;
 }
 
 .s9-au-oval-svg {
   display: block;
   width: 100%;
-  height: 132px;
+  max-width: calc(132px * 240 / 150);
+  height: auto;
+  aspect-ratio: 240 / 150;
 }
 
 .s9-au-ring {
@@ -429,6 +433,7 @@
   font-size: 22px;
   font-weight: 600;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .s9-au-band-freq {
@@ -566,7 +571,7 @@
 }
 
 .s9-au-chain-arrow {
-  color: var(--line-strong);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -725,7 +730,7 @@
 
 @media (max-width: 480px) {
 .s9-au-band {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     grid-template-rows: auto auto;
     gap: 2px 12px;
   }
@@ -755,7 +760,7 @@
     gap: 8px 10px;
   }
 
-.s9-au-chain-arrow {
+.s9-au-chain .s9-au-chain-arrow {
     display: none;
   }
 }
@@ -838,9 +843,13 @@
 }
 
 #board[data-view='mobile'] .s9-au-band {
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   grid-template-rows: auto auto;
   gap: 2px 12px;
+}
+
+#board[data-view='mobile'] .s9-au-band-name {
+  font-size: 20px;
 }
 
 #board[data-view='mobile'] .s9-au-band-id {

@@ -5,27 +5,24 @@
 //! （用户在取回云端期间动了数据，覆盖会把他刚做的事吞掉）。核对与写入在同一把备份锁里，页面此时是 `inert` 的，
 //! 用户动不了，所以这是最后一次、也是足够的检查点。
 //!
-//! 写的方式与手动导入一致：普通 key 直接写 `localStorage`，通联日志走 [`crate::kv::restore_large`]
+//! 写的方式与手动导入一致：普通 key 直接写 `localStorage`，通联日志与 NEC 存档走 [`crate::kv::restore_large`]
 //! （等 IndexedDB 落盘），QSL 影像走 IndexedDB 直写并维护本机的影像索引（索引是各设备自己的，不同步）。
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use ham_web_core::backup_merge::merge_value;
-use ham_web_core::delta::{Digest, Manifest, is_image};
+use ham_web_core::backup_merge::{known_value_is_valid, merge_value};
+use ham_web_core::delta::{Digest, Manifest, Resolution, classify, is_image};
 use ham_web_core::delta_sync::{Applied, Edits};
-use ham_web_core::logbook::Logbook;
+use ham_web_core::nec_designs::{DESIGNS_KEY, DesignBook};
 use ham_web_core::qsl_image;
 
 use crate::i18n::t;
-use crate::util::window;
+use crate::util::{read_backup_value, restore_backup_value, window};
 
 /// 本机现在这个 key 的内容；没有为 `None`。取值的来源与 [`crate::util::build_sync_backup`] 完全一致，
 /// 摘要才能和引擎手里的本机清单直接比较。
 async fn current_text(local: &web_sys::Storage, key: &str) -> Result<Option<String>, String> {
   let failed = |_| t("tools.backup-write-failed");
-  if key == "logbook" {
-    return crate::kv::load_large_strict(key).await.map_err(failed);
-  }
   if is_image(key) {
     // 本机只会有编号规范的影像；别的写法的 key 本机不可能有。
     return match qsl_image::entry_id_from_key(key) {
@@ -33,7 +30,7 @@ async fn current_text(local: &web_sys::Storage, key: &str) -> Result<Option<Stri
       None => Ok(None),
     };
   }
-  Ok(local.get_item(key).ok().flatten())
+  read_backup_value(local, key).await
 }
 
 /// 落盘。返回 [`Applied::LocalChanged`] 时什么都没写。
@@ -62,34 +59,44 @@ async fn apply_inner(edits: &Edits, expect: &Manifest) -> Result<Applied, String
   // 先做完全部「能提前判定」的校验，再动手写：写到一半才发现某条内容不合格，
   // 会留下半份数据——引擎不会记基线，下一轮把半份当成本机改动推上云。
   let mut skipped = Vec::new();
-  let mut set: BTreeMap<String, String> = BTreeMap::new();
+  let mut set = BTreeMap::new();
   for (key, value) in &edits.set {
     let ok = if is_image(key) {
-      qsl_image::entry_id_from_key(key).is_some()
-    } else if key == "logbook" {
-      // 云端内容是服务端规范化过的，仍然核对：解析不了的日志不能覆盖本机。
-      serde_json::from_str::<Logbook>(value).is_ok()
+      qsl_image::entry_id_from_key(key).is_some() && qsl_image::is_valid_stored_value(value)
+    } else if key == DESIGNS_KEY {
+      DesignBook::parse(value).is_some()
     } else {
-      true
+      known_value_is_valid(key, value)
     };
     if ok {
-      set.insert(key.clone(), value.clone());
+      set.insert(key, value);
     } else {
       skipped.push(key.clone());
     }
   }
-  // 合并也要先算完：没有合并规则的 key 直接跳过，别写了一半才发现。
-  let mut merge: BTreeMap<String, String> = BTreeMap::new();
+  // 日志与影像的重编号由引擎整组算好，目标编号也经过上面的快照核对。
+  let mut merge = BTreeMap::new();
   for (key, remote) in &edits.merge {
-    if key == "logbook" || is_image(key) {
+    if is_image(key) {
+      // 只剩同一条通联两边都换了影像：保留本机。坏值不能当成确认了本机版本。
+      if qsl_image::entry_id_from_key(key).is_none() || !qsl_image::is_valid_stored_value(remote) {
+        skipped.push(key.clone());
+      }
       continue;
     }
-    let current = local.get_item(key).ok().flatten();
-    match merge_value(key, current.as_deref(), remote) {
-      Some(merged) => {
-        merge.insert(key.clone(), merged);
-      }
-      None => skipped.push(key.clone()),
+    let current = read_backup_value(&local, key).await?;
+    if current
+      .as_deref()
+      .is_some_and(|v| !known_value_is_valid(key, v))
+    {
+      skipped.push(key.clone());
+      continue;
+    }
+    if let Some(merged) = merge_value(key, current.as_deref(), remote) {
+      merge.insert(key, merged);
+    } else if classify(key) == Some(Resolution::Merge) {
+      // 只有未知 key 才能把没有合并结果解释成「保留本机并上传」。
+      skipped.push(key.clone());
     }
   }
   let mut remove = Vec::new();
@@ -105,7 +112,10 @@ async fn apply_inner(edits: &Edits, expect: &Manifest) -> Result<Applied, String
   let mut added = BTreeSet::new();
   let mut removed = BTreeSet::new();
 
-  for (key, value) in &set {
+  for (key, value) in set
+    .into_iter()
+    .chain(merge.iter().map(|(&key, value)| (key, value)))
+  {
     if is_image(key) {
       match qsl_image::entry_id_from_key(key) {
         Some(id) if crate::util::import_qsl_image(key, value).await? => {
@@ -113,17 +123,9 @@ async fn apply_inner(edits: &Edits, expect: &Manifest) -> Result<Applied, String
         }
         _ => skipped.push(key.clone()),
       }
-    } else if key == "logbook" {
-      if !crate::kv::restore_large(key, value).await {
-        return Err(write_failed());
-      }
     } else {
-      local.set_item(key, value).map_err(|_| write_failed())?;
+      restore_backup_value(&local, key, value).await?;
     }
-  }
-
-  for (key, merged) in &merge {
-    local.set_item(key, merged).map_err(|_| write_failed())?;
   }
 
   for key in &remove {

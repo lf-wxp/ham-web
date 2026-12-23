@@ -1,7 +1,7 @@
 /* S9 CONSOLE · s9/src/pages/pg_psk_reporter.js · PSK Reporter（/psk-reporter）页面级板
    功能基线：crates/app/src/pages/psk_reporter/{mod,coverage_map,sector_summary}.rs
    + crates/app/src/components/spot_coverage.rs · crates/core/src/spot_coverage.rs
-   + crates/server/src/psk_reporter.rs（GET /api/psk-reporter，60 s 缓存，最多 100 条）
+   + crates/server/src/psk_reporter.rs（GET /api/psk-reporter，300 s 缓存，最多 100 条）
    + data/i18n/{zh,en,es}/{radio,coverage,log,contest,common}.json
    + core::related::RELATED['/psk-reporter'] 3 条；本路由不在 topic_quiz::TOPIC_TOPS。
    版面：页头（身份 + 回执路径示意）→ 01 查询台（1 输入 / 1 动作 / 4 状态）
@@ -293,7 +293,7 @@ S9.B.pg_psk_reporter = () => {
     covered: DS.covered,
     pct: DS.pct,
     max: 100,
-    cache: 60,
+    cache: 300,
     related: S9.PSKR_RELATED.length,
     quiz: 0,
     provenance: 0,
@@ -339,7 +339,7 @@ S9.B.pg_psk_reporter = () => {
       <div class="s9-pskr-head-lite" role="group" aria-label="PSK Reporter 页面规模">
         <span><b class="s9-mono">8</b><i>扇区</i></span>
         <span><b class="s9-mono">≤100</b><i>条报告</i></span>
-        <span><b class="s9-mono">60 s</b><i>缓存</i></span>
+        <span><b class="s9-mono">${C.cache} s</b><i>缓存</i></span>
       </div>
     </div>
   </div>`;
@@ -366,7 +366,7 @@ S9.B.pg_psk_reporter = () => {
       </div>
       <div class="s9-pskr-query-contract" role="list" aria-label="查询契约">
         <div role="listitem"><span class="s9-mono">REQ</span><b class="s9-mono">GET /api/psk-reporter?callsign=</b></div>
-        <div role="listitem"><span class="s9-mono">CACHE</span><b class="s9-mono">60 s 服务端缓存</b></div>
+        <div role="listitem"><span class="s9-mono">CACHE</span><b class="s9-mono">${C.cache} s 服务端缓存</b></div>
         <div role="listitem"><span class="s9-mono">LIMIT</span><b class="s9-mono">最多 100 条 · 最新在前</b></div>
         <div role="listitem"><span class="s9-mono">MODE</span><b>FT8 / FT4 / WSPR 等数字模式</b></div>
         <div role="listitem"><span class="s9-mono">HOME</span><b>本台网格只用于方位与地图</b></div>
@@ -570,7 +570,7 @@ S9.B.pg_psk_reporter = () => {
         [
           [F.mono('页面元数据'), '标题 PSK Reporter / 副标题 数字模式接收报告 · 谁收到了我发的信号 / 分组 工具 · 实时数据 / 签名 board', 'registry.rs · interaction.rs · ROUTES', F.badge('已登记', 'accent')],
           [F.mono('查询输入'), `1 个呼号输入（默认 station-info.callsign，trim + 大写）；空值只提示「请输入呼号」`, 'pages/psk_reporter/mod.rs · i18n/common', F.badge('用户输入')],
-          [F.mono('接口'), 'GET /api/psk-reporter?callsign= · 服务端 60 s 缓存 · 上游 pskreporter.info · 最多 100 条 · 最新在前', 'server/src/psk_reporter.rs', F.badge('需后端 · 可降级')],
+          [F.mono('接口'), `GET /api/psk-reporter?callsign= · 服务端 ${C.cache} s 缓存 · 上游 pskreporter.info · 最多 100 条 · 最新在前`, 'server/src/psk_reporter.rs', F.badge('需后端 · 可降级')],
           [F.mono('单条字段'), 'receiver / freq_khz / band / mode / snr / flow_start_seconds / receiver_locator', 'PskReport · /api/psk-reporter', F.badge('远端只读', 'blue')],
           [F.mono('查询状态'), `未查询 / 查询中 / 失败 / 无报告 / 有报告；失败后查询台保持可用`, 'mod.rs · EmptyState', F.badge('4 种状态')],
           [F.mono('覆盖摘要'), `${C.covered} / 8 = ${C.pct}%；平均 SNR ${mean} dB；报告数 ${DS.total}`, 'sector_summary.rs · spot_coverage::aggregate', F.badge('本地聚合')],

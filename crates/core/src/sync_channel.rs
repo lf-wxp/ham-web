@@ -196,11 +196,11 @@ pub struct AccountSync {
   pub keys: Base,
 }
 
-/// 逐条容错地读基线。
+/// 两条通道共用逐项容错读取。自定义远端只有统计与笔记有逐项基线。
 ///
 /// 一条坏摘要只丢那一条，不能让整份状态一起读不出来：丢了 `dirty` 就等于「可能有没传出去的改动」
 /// 这条信息消失，界面不会再提示，而引擎只能等用户下一次操作才发现差异。
-fn deserialize_base<'de, D>(deserializer: D) -> Result<Base, D::Error>
+pub fn deserialize_base<'de, D>(deserializer: D) -> Result<Base, D::Error>
 where
   D: serde::Deserializer<'de>,
 {
@@ -370,6 +370,7 @@ mod tests {
     crate::delta::Synced {
       remote: crate::delta::Digest::of(r),
       local: crate::delta::Digest::of(l),
+      common: None,
     }
   }
 

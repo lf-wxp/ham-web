@@ -293,7 +293,7 @@ S9.motion = {
 | `.s9-swl-scope-wave` | `0 0 240 48` | CSS 46px | 短波收听 |
 | `.s9-scope[data-scope] > svg` | `0 0 480 h` | 父级 `data-scope-h` | 示波波形卡（复习 / 组件板）；Pixel Press 同源重采样 |
 
-**页内重绘小图扩容（27 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。统一追加 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
+**页内重绘小图扩容（26 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。统一追加 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
 
 | 选择器 | 原 `viewBox` | 所属页面板 |
 | --- | --- | --- |
@@ -308,7 +308,6 @@ S9.motion = {
 | `.s9-wf-chart-svg` | `0 0 360 240` | `pg_wefax_decode` |
 | `.s9-prop-glyph` | `0 0 220 96` | `pg_propagation` |
 | `.s9-ms-trace-svg` | `0 0 340 138` | `pg_meteor_scatter` |
-| `.s9-au-oval-svg` | `0 0 240 150` | `pg_aurora` |
 | `.s9-pkt-glyph` | `0 0 260 60` | `pg_packet` |
 | `.s9-anz-fig`、`.s9-anz-chart-svg` | `0 0 120 72` / `0 0 360 320` | `pg_antenna_analyzer`（`.s9-anz-plate-body` 小盘仍走既有规格） |
 | `.s9-nvis-disc-svg` | `0 0 300 176` | `pg_nvis` |
@@ -321,10 +320,11 @@ S9.motion = {
 | `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
 | `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
 
-**固定比例小图（13 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
+**固定比例小图（14 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
 | 选择器 | 原 `viewBox` | 锁盒方式 | 所属页面板 |
 | --- | --- | --- | --- |
+| `.s9-au-oval-svg` | `0 0 240 150` | 外层 flex 居中 + `max-width: calc(132px * 240 / 150)`；`height: auto; aspect-ratio: 240 / 150` | `pg_aurora` |
 | `.s9-sdr-glyph` | `0 0 88 44` | `max-width: 84px; height: auto; margin-inline: auto` | `pg_sdr` |
 | `.s9-apr-use-glyph` | `0 0 96 56` | `max-width: 99.4px`（手机预览 89.1px） | `pg_aprs` |
 | `.s9-pkt-app-glyph` | `0 0 96 56` | `max-width: 85.7px; height: auto; margin-inline: auto` | `pg_packet` |

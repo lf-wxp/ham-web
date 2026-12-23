@@ -17,7 +17,7 @@ use ham_web_core::account::ErrorCode;
 use ham_web_core::backup_merge::backup_size_is_supported;
 use ham_web_core::remote_sync::{
   Fingerprint, HeaderError, PullOutcome, RemoteSyncConfig, STORAGE_KEY, UrlError, check_url,
-  classify_pull, fingerprint, fingerprint_json, is_content_type_header, is_retryable_status,
+  classify_pull, fingerprint, fingerprint_synced, is_content_type_header, is_retryable_status,
   parse_headers,
 };
 use wasm_bindgen::{JsCast, JsValue};
@@ -284,14 +284,16 @@ pub async fn fetch(cfg: &RemoteSyncConfig, timeout_ms: i32) -> Result<Fetched, S
   }
 }
 
-/// 远端内容的指纹；不是 `{ key: value }` 形态的备份时给出用户能看懂的错误。
-pub fn fingerprint_of(body: &str) -> Result<Fingerprint, String> {
-  fingerprint_json(body).ok_or_else(|| {
+/// 指纹与后续落盘复用同一份解析结果，大备份不重复分配。
+pub fn parse_backup(body: &str) -> Result<(crate::util::BackupMap, Fingerprint), String> {
+  let map = serde_json::from_str(body).map_err(|_| {
     tf(
       "tools.remote-pull-failed",
       &[&t("tools.remote-not-a-backup")],
     )
-  })
+  })?;
+  let fp = fingerprint_synced(&map);
+  Ok((map, fp))
 }
 
 /// 手动拉取的结果。
@@ -304,7 +306,7 @@ pub enum PullResult {
     count: usize,
     /// 远端内容的指纹，交给自动同步当基线。
     fp: Fingerprint,
-    /// 在线账号通道的按 key 基线（自定义远端没有，恒为 `None`）。
+    /// 账号的逐项基线，或自定义远端需要保留共同历史的项。
     base: Option<ham_web_core::delta::Base>,
   },
 }
@@ -336,18 +338,13 @@ pub(crate) async fn import_fetched(
   let Fetched::Data(body) = fetched else {
     return Ok(PullResult::Empty);
   };
-  let fp = fingerprint_json(&body).ok_or_else(|| tf(fail_key, &[&t(not_a_backup_key)]))?;
-  let result = if merge {
-    crate::util::import_backup_merge(&body).await
-  } else {
-    crate::util::import_backup(&body).await
-  };
+  let map = serde_json::from_str(&body).map_err(|_| tf(fail_key, &[&t(not_a_backup_key)]))?;
+  drop(body);
+  let fp = fingerprint_synced(&map);
+  let base = Some(ham_web_core::delta::common_base(&map));
+  let result = crate::util::import_map(map, merge).await;
   result
-    .map(|count| PullResult::Imported {
-      count,
-      fp,
-      base: None,
-    })
+    .map(|count| PullResult::Imported { count, fp, base })
     .map_err(|e| tf(fail_key, &[&e]))
 }
 
@@ -357,7 +354,7 @@ pub struct Pushed {
   pub count: usize,
   /// 写出内容的指纹，交给自动同步当基线。
   pub fp: Fingerprint,
-  /// 在线账号通道的按 key 基线（自定义远端没有，恒为 `None`）。
+  /// 账号的逐项基线，或自定义远端需要保留共同历史的项。
   pub base: Option<ham_web_core::delta::Base>,
 }
 
@@ -434,6 +431,7 @@ async fn send(cfg: &RemoteSyncConfig, built: Built) -> Result<Pushed, PushError>
     fp,
   } = built;
   let count = map.len();
+  let base = Some(ham_web_core::delta::common_base(&map));
   let json = crate::util::serialize_backup(&map).map_err(PushError::permanent)?;
   // 构造失败（多半是内存不够）是本机的确定性问题，重试无益：走永久失败，而不是被当成网络错误，
   // 否则自动写入会按退避一直重试，每次都白读一遍整个本地库。文案本身是完整一句，不套前缀。
@@ -452,11 +450,7 @@ async fn send(cfg: &RemoteSyncConfig, built: Built) -> Result<Pushed, PushError>
   .await
   .map_err(|e| PushError::from_sync(&e))?;
   if (200..300).contains(&status) {
-    Ok(Pushed {
-      count,
-      fp,
-      base: None,
-    })
+    Ok(Pushed { count, fp, base })
   } else {
     Err(PushError::from_sync(&SyncError::Http(status)))
   }

@@ -974,7 +974,6 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-wf-chart-svg', vw: 360, vh: 240, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-prop-glyph', vw: 220, vh: 96, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
     { sel: '.s9-ms-trace-svg', vw: 340, vh: 138, fit: 'box', draw: scaleX(340, { keepArcs: true }) },
-    { sel: '.s9-au-oval-svg', vw: 240, vh: 150, fit: 'box', draw: scaleX(240, { keepArcs: true }) },
     { sel: '.s9-pkt-glyph', vw: 260, vh: 60, fit: 'box', draw: scaleX(260, { keepArcs: true }) },
     { sel: '.s9-anz-fig', vw: 120, vh: 72, fit: 'box', draw: scaleX(120, { keepArcs: true }) },
     { sel: '.s9-nvis-disc-svg', vw: 300, vh: 176, fit: 'box', draw: scaleX(300, { keepArcs: true }) },

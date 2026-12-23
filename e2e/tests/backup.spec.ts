@@ -583,16 +583,17 @@ test.describe("自动同步", () => {
     expect(await ls(page, "e2e-from-remote")).toBe("yes");
   });
 
-  test("用过的浏览器第一次连上有数据的远端 → 不替用户选，暂停并提示", async ({ page }) => {
+  test("用过的浏览器第一次连上有数据的远端 → 默认合并，不提示用户自己操作", async ({ page }) => {
     await seed(page, { config: { get_url: GET }, items: { bookmarks: "[]" } });
     await serveRemote(page, { "e2e-from-remote": "yes" });
     await page.goto("/backup");
-    await expect(toastText(page)).toContainText("已暂停自动同步");
-    await expect(remotePanel(page).getByRole("status")).toContainText("已暂停自动同步");
-    expect(await ls(page, "e2e-from-remote")).toBeNull();
+    await expect(toastText(page)).toContainText("已从远端更新本机数据");
+    await expect(remotePanel(page).getByRole("status")).toContainText(/已自动同步（\d{2}:\d{2}）/);
+    expect(await ls(page, "e2e-from-remote")).toBe("yes");
+    expect(await ls(page, "bookmarks")).toBe("[]");
   });
 
-  test("远端更新了，本机也有没写出去的改动 → 冲突：不覆盖本机", async ({ page }) => {
+  test("远端更新了，本机也有没写出去的改动 → 默认合并，两边都保留", async ({ page }) => {
     await seed(page, {
       config: { get_url: GET },
       state: { base: 1, dirty: true },
@@ -600,9 +601,45 @@ test.describe("自动同步", () => {
     });
     await serveRemote(page, { "e2e-from-remote": "yes", "e2e-local": "theirs" });
     await page.goto("/backup");
-    await expect(remotePanel(page).getByRole("status")).toContainText("已暂停自动同步");
+    await expect(remotePanel(page).getByRole("status")).toContainText(/已自动同步（\d{2}:\d{2}）/);
     expect(await ls(page, "e2e-local")).toBe("mine");
-    expect(await ls(page, "e2e-from-remote")).toBeNull();
+    expect(await ls(page, "e2e-from-remote")).toBe("yes");
+  });
+
+  test("仅获取时连续更新仍保留本机收藏，统计只合入共同历史之后的增量", async ({ page }) => {
+    const stats = (answered: number) => JSON.stringify({ answered, correct: answered, categories: {}, subs: {}, banks: {} });
+    await seed(page, { config: { get_url: GET }, items: { bookmarks: '["A"]', "study-stats": stats(1) } });
+    const data = { bookmarks: '["B"]', "study-stats": stats(1) };
+    await serveRemote(page, data);
+    await page.goto("/backup");
+    const check = async (ids: string[], answered: number) => {
+      await expect(remotePanel(page).getByRole("status")).toContainText("已自动同步");
+      expect(JSON.parse((await ls(page, "bookmarks"))!).sort()).toEqual(ids);
+      expect(JSON.parse((await ls(page, "study-stats"))!).answered).toBe(answered);
+      expect(JSON.parse((await ls(page, "remote-sync-state"))!).dirty).toBe(true);
+    };
+    await check(["A", "B"], 1);
+    await page.evaluate(s => localStorage.setItem("study-stats", s), stats(2));
+    data.bookmarks = '["B","C"]';
+    data["study-stats"] = stats(5);
+    await page.reload();
+    await check(["A", "B", "C"], 6);
+    data.bookmarks = '["B","C","D"]';
+    await page.reload();
+    await check(["A", "B", "C", "D"], 6);
+  });
+
+  test("不能安全合并时保留远端和本机的笔记，不推进基线", async ({ page }) => {
+    await seed(page, {
+      config: { get_url: GET, put_url: PUT },
+      state: { base: 1, dirty: true },
+      items: { "question-notes": '{"Q":"我的笔记"}' },
+    });
+    await serveRemote(page, { "question-notes": "{" });
+    await page.goto("/backup");
+    await expect(remotePanel(page).getByRole("status")).toContainText("无法安全合并");
+    expect(await ls(page, "question-notes")).toBe('{"Q":"我的笔记"}');
+    expect(JSON.parse((await ls(page, "remote-sync-state"))!).base).toBe(1);
   });
 
   test("远端没变 → 不再覆盖本机（自动获取是覆盖，必须只在远端变了时才做）", async ({ page }) => {
@@ -716,7 +753,7 @@ test.describe("自动同步", () => {
     expect(body["bookmarks"]).toBe("[1]");
   });
 
-  test("取回远端期间用户又改了数据 → 当作冲突，不覆盖这些改动", async ({ page }) => {
+  test("取回远端期间用户又改了数据 → 改为合并，不覆盖这些改动", async ({ page }) => {
     await seed(page, { config: { get_url: GET }, state: { base: 1, dirty: false } });
     // 让远端迟迟不回：用户在这段时间里照常操作。
     let release!: () => void;
@@ -735,8 +772,8 @@ test.describe("自动同步", () => {
     await expect.poll(() => ls(page, "logbook")).toContain("BG4RACE");
 
     release();
-    await expect(toastText(page)).toContainText("已暂停自动同步");
-    expect(await ls(page, "e2e-from-remote")).toBeNull();
+    await expect(toastText(page)).toContainText("已从远端更新本机数据");
+    expect(await ls(page, "e2e-from-remote")).toBe("yes");
     expect(await ls(page, "logbook")).toContain("BG4RACE");
   });
 

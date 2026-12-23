@@ -30,15 +30,22 @@ use tower_http::trace::TraceLayer;
 
 mod account;
 mod alerts;
+mod amsat;
 mod api_v1;
+mod aprs;
 mod cache;
 mod callsign;
+mod drap;
 mod geocode;
 mod iss;
 mod kp_forecast;
 mod most_wanted;
+mod noaa_scales;
+mod ovation;
 mod passes;
 mod portable;
+mod pota_spots;
+mod protons;
 mod psk_reporter;
 mod push;
 mod rate_limit;
@@ -47,9 +54,12 @@ mod repeaters;
 mod sat_track;
 mod solar;
 mod solar_history;
+mod solar_wind;
 mod spots;
 mod util;
 mod voacap;
+mod wspr_spots;
+mod wwff;
 mod xray;
 
 const NO_STORE: &str = "no-cache, no-store, must-revalidate";
@@ -360,6 +370,68 @@ fn app(cfg: &Config, push_service: push::PushService) -> Router {
     move || xray::handler(cache.clone())
   };
 
+  let solar_wind_cache = Arc::new(solar_wind::Cache::default());
+  let solar_wind_route = {
+    let cache = solar_wind_cache.clone();
+    move || solar_wind::handler(cache.clone())
+  };
+
+  let noaa_scales_cache = Arc::new(noaa_scales::Cache::default());
+  let noaa_scales_route = {
+    let cache = noaa_scales_cache.clone();
+    move || noaa_scales::handler(cache.clone())
+  };
+
+  let protons_cache = Arc::new(protons::Cache::default());
+  let protons_route = {
+    let cache = protons_cache.clone();
+    move || protons::handler(cache.clone())
+  };
+
+  let drap_cache = Arc::new(drap::Cache::default());
+  let drap_route = {
+    let cache = drap_cache.clone();
+    move |query: axum::extract::Query<drap::DrapQuery>| drap::handler(query, cache.clone())
+  };
+
+  let ovation_cache = Arc::new(ovation::Cache::default());
+  let ovation_route = {
+    let cache = ovation_cache.clone();
+    move |query: axum::extract::Query<ovation::OvationQuery>| ovation::handler(query, cache.clone())
+  };
+
+  let pota_spots_cache = Arc::new(pota_spots::Cache::default());
+  let pota_spots_route = {
+    let cache = pota_spots_cache.clone();
+    move || pota_spots::handler(cache.clone())
+  };
+
+  let wwff_cache = Arc::new(wwff::Cache::default());
+  let wwff_route = {
+    let cache = wwff_cache.clone();
+    move || wwff::handler(cache.clone())
+  };
+
+  let amsat_cache = Arc::new(amsat::Cache::default());
+  let amsat_route = {
+    let cache = amsat_cache.clone();
+    move |query: axum::extract::Query<amsat::AmsatQuery>| amsat::handler(query, cache.clone())
+  };
+
+  let wspr_cache = Arc::new(wspr_spots::Cache::default());
+  let wspr_route = {
+    let cache = wspr_cache.clone();
+    move |query: axum::extract::Query<wspr_spots::WsprQuery>| {
+      wspr_spots::handler(query, cache.clone())
+    }
+  };
+
+  let aprs_cache = Arc::new(aprs::Cache::default());
+  let aprs_route = {
+    let cache = aprs_cache.clone();
+    move |query: axum::extract::Query<aprs::AprsQuery>| aprs::handler(query, cache.clone())
+  };
+
   let push_public = {
     let s = push_service.clone();
     move || push::public_key_handler(s.clone())
@@ -403,6 +475,16 @@ fn app(cfg: &Config, push_service: push::PushService) -> Router {
     .route("/api/pota", get(pota_route))
     .route("/api/repeaters", get(repeaters_route))
     .route("/api/xray", get(xray_route))
+    .route("/api/solar-wind", get(solar_wind_route))
+    .route("/api/noaa-scales", get(noaa_scales_route))
+    .route("/api/protons", get(protons_route))
+    .route("/api/drap", get(drap_route))
+    .route("/api/ovation", get(ovation_route))
+    .route("/api/pota/spots", get(pota_spots_route))
+    .route("/api/wwff/spots", get(wwff_route))
+    .route("/api/amsat-status", get(amsat_route))
+    .route("/api/wspr-spots", get(wspr_route))
+    .route("/api/aprs", get(aprs_route))
     .route("/api/push/vapid-public-key", get(push_public))
     .route("/api/push/subscribe", post(push_subscribe))
     .route("/api/push/unsubscribe", post(push_unsubscribe))

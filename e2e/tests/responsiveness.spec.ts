@@ -832,6 +832,75 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  test("现代风极光通信：页头与 01 概念首帧可读，02–04 延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-au-page .md-page-head",
+        ".md-au-concepts .md-au-concept",
+        ".md-au-bands .md-au-band",
+        ".md-au-forecast .md-au-fc",
+        ".md-au-ops .md-au-op",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-au-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/aurora";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、概念卡、波段台、判据与要点都应挂载").not.toContain(0);
+    expect(batches.slice(0, 2), "页头与 01 概念卡同步出现").toEqual([batches[0], batches[0]]);
+    for (const [index, marker] of batches.slice(2).entries()) {
+      expect(marker, `第 ${index + 3} 块应晚于首帧`).toBeGreaterThan(batches[0]);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [".md-au-bands", ".md-au-forecast", ".md-au-ops"];
+    const heights = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => document.querySelector(selector)?.offsetHeight ?? 0),
+      panels,
+    );
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    expect(placeholders).toHaveLength(panels.length);
+    expect(placeholders[0], "波段台首帧占位为 24rem").toBeCloseTo(24 * rem, 0);
+    expect(placeholders[1], "判据首帧占位为 26rem").toBeCloseTo(26 * rem, 0);
+    expect(placeholders[2], "要点首帧占位为 17rem").toBeCloseTo(17 * rem, 0);
+    for (const [index, height] of heights.entries()) {
+      expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

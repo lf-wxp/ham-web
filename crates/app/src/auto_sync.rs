@@ -7,7 +7,7 @@
 //! 两条通道判定「谁覆盖谁」的办法不同，所以各走各的分支：
 //!
 //! - **自定义远端**（本文件）：对端只是用户配的两个接口，能拿到的只有整份内容，基线是它的指纹，
-//!   「该不该覆盖、该不该停下来问用户」是纯逻辑，在 `ham_web_core::remote_sync::plan_startup`（带单测）。
+//!   「覆盖、补传还是合并」是纯逻辑，在 `ham_web_core::remote_sync::plan_startup`（带单测）。
 //! - **在线账号**（`account` 子模块）：对端是我们自己的服务，按 key 对比、按 key 传，
 //!   算法在 `ham_web_core::delta_sync`。
 //!
@@ -15,12 +15,11 @@
 //!
 //! # 几条不能破的约束
 //!
-//! - **自定义远端的自动获取是覆盖，不是合并。** 合并对答题统计是累加的，同一份远端数据合并两次计数就翻倍，
-//!   而自动获取每次打开页面都会发生。覆盖幂等，所以只在「覆盖不丢本机数据」时才做。
-//!   （账号通道逐 key 处理：能安全合并的才合并，累计类的 key 两边都改了就停下来问。）
-//! - **拿不准就停下来。** 启动时获取失败（无法确认远端现状）、两边都有改动（选哪边都会丢）、
-//!   或这组接口从没同步成功过而远端看起来是空的（可能只是地址写错）时，暂停自动写入并告诉用户，
-//!   绝不拿本机去盖一个没看过的远端。
+//! - **自定义远端的自动获取默认合并。** 远端没变就不动；本机没动过就快进覆盖；两边都有改动
+//!   （或本机已有数据却从没同步过）默认把远端合并进本机再把结果写回，不弹窗让用户自己选。
+//!   累计数据和笔记需要共同历史，无法可靠判断时保留两端并暂停写回。
+//! - **拿不准就停下来。** 启动时获取失败（无法确认远端现状）、或这组接口从没同步成功过而远端看起来
+//!   是空的（可能只是地址写错）时，暂停自动写入并告诉用户，绝不拿本机去盖一个没看过的远端。
 //! - **取回远端期间用户的操作也算本机改动**（自定义远端）。启动时取远端要等网络，这段时间用户可能已经在答题；
 //!   覆盖前的判定把「第一次点击 / 按键之后发生的写入」并进「本机有未同步改动」。
 //!   应用自己在启动时的写入（迁移标记、每日打卡）发生在用户碰页面之前，不算——否则正常的跨设备
@@ -78,8 +77,10 @@ pub enum AutoStatus {
   Syncing,
   /// 最近一次成功同步的本地时间（`HH:MM`）。
   Synced(String),
-  /// 两边都有改动，已暂停。
-  Conflict,
+  /// 账号在页面使用期间不能改写本机；下次启动再处理，不能显示成功时间。
+  Deferred,
+  /// 自动合并缺少共同历史，或数据格式无法识别。
+  Unresolved,
   /// 这组接口从没同步成功过而远端是空的：等用户手动写入一次来确认地址。
   NeedsFirstPush,
   /// 启动时获取失败，已暂停自动写入；附原因。
@@ -94,7 +95,20 @@ pub enum AutoStatus {
   MassDeletion,
 }
 
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct CustomState {
+  base: Option<Fingerprint>,
+  dirty: bool,
+  #[serde(
+    default,
+    deserialize_with = "ham_web_core::sync_channel::deserialize_base"
+  )]
+  keys: Base,
+}
+
 thread_local! {
+  static CUSTOM_KEYS: RefCell<Base> = const { RefCell::new(Base::new()) };
   static STATUS: ArcRwSignal<AutoStatus> = ArcRwSignal::new(AutoStatus::Off);
   /// 正在自动同步的通道（给界面显示「谁在自动同步」）。
   static ACTIVE_SIGNAL: ArcRwSignal<Option<SyncChannel>> = ArcRwSignal::new(None);
@@ -169,7 +183,14 @@ fn state() -> SyncState {
 /// 基线取自 [`KEYS`]。
 fn persist(channel: SyncChannel, state: &SyncState) {
   match channel {
-    SyncChannel::Custom => storage::set_json(channel.state_key(), state),
+    SyncChannel::Custom => storage::set_json(
+      channel.state_key(),
+      &CustomState {
+        base: state.base,
+        dirty: state.dirty,
+        keys: CUSTOM_KEYS.with(|k| k.borrow().clone()),
+      },
+    ),
     SyncChannel::Account => storage::set_json(
       channel.state_key(),
       &AccountSync {
@@ -196,7 +217,15 @@ fn update_state(f: impl FnOnce(&mut SyncState)) {
 
 fn load_state(channel: SyncChannel) -> SyncState {
   match channel {
-    SyncChannel::Custom => storage::get_json(channel.state_key()).unwrap_or_default(),
+    SyncChannel::Custom => {
+      let stored: CustomState = storage::get_json(channel.state_key()).unwrap_or_default();
+      CUSTOM_KEYS.with(|k| *k.borrow_mut() = stored.keys);
+      SyncState {
+        base: stored.base,
+        dirty: stored.dirty,
+        owner: None,
+      }
+    }
     SyncChannel::Account => {
       let stored: AccountSync = storage::get_json(channel.state_key()).unwrap_or_default();
       SyncState {
@@ -469,28 +498,29 @@ async fn push_custom(at: u64, sent_seq: u64) {
   }
   PUSHING.with(|p| p.set(false));
   match result {
-    Ok(pushed) => push_succeeded(sent_seq, pushed.map(|p| p.fp)),
+    Ok(pushed) => {
+      if let Some(p) = pushed {
+        CUSTOM_KEYS.with(|k| *k.borrow_mut() = p.base.unwrap_or_default());
+        update_state(|s| s.base = Some(p.fp));
+      }
+      push_succeeded(sent_seq, None);
+    }
     Err(e) => push_failed(e),
   }
 }
 
 /// 一次自动写入成功（含「没有差异所以没发请求」）。
 ///
-/// `base` 是自定义远端写出内容的指纹；账号通道的基线已经由那一轮自己存好，传 `None`。
-fn push_succeeded(sent_seq: u64, base: Option<Fingerprint>) {
+/// 有未完成项时保留脏位，但仅因新增操作而重排写入，避免重复请求同一份待合并内容。
+fn push_succeeded(sent_seq: u64, pending: Option<AutoStatus>) {
   FAIL_STREAK.with(|f| f.set(0));
   // 不论有没有东西写出去都算一次：账号通道每轮至少发一次清单请求（`GET /sync/manifest`），
   // 只在「真的写了」时才刷新冷却，会让「没什么可推」的轮次把 30 s 下限白白跳过。
   LAST_PUSH_MS.with(|l| l.set(now_ms()));
   // 写入期间又有改动，这次写出去的就不是最新的：保持脏位，再排一次。
   let newer = seq() != sent_seq;
-  update_state(|s| {
-    if let Some(fp) = base {
-      s.base = Some(fp);
-    }
-    s.dirty = newer;
-  });
-  set_status(AutoStatus::Synced(now_hhmm()));
+  update_state(|s| s.dirty = newer || pending.is_some());
+  set_status(pending.unwrap_or_else(|| AutoStatus::Synced(now_hhmm())));
   if newer {
     schedule_push(PUSH_DELAY_MS);
   }
@@ -519,15 +549,6 @@ fn recheck_account_session() {
       account_sync::refresh().await;
     });
   }
-}
-
-fn pause_conflict() {
-  pause();
-  set_status(AutoStatus::Conflict);
-  crate::ui::push_error(match active() {
-    Some(SyncChannel::Account) => t("tools.account-auto-conflict"),
-    _ => t("tools.remote-auto-conflict"),
-  });
 }
 
 fn pause_pull_failed(reason: String) {
@@ -586,8 +607,8 @@ async fn startup_custom(at: u64, stale_dirty: bool, local_has_data: bool) {
   let (remote, body) = match fetched {
     Err(e) => return pause_pull_failed(e),
     Ok(Fetched::Empty) => (Remote::Empty, None),
-    Ok(Fetched::Data(body)) => match remote_sync::fingerprint_of(&body) {
-      Ok(fp) => (Remote::Data(fp), Some((body, fp))),
+    Ok(Fetched::Data(body)) => match remote_sync::parse_backup(&body) {
+      Ok((map, fp)) => (Remote::Data(fp), Some((map, fp))),
       Err(e) => return pause_pull_failed(e),
     },
   };
@@ -606,6 +627,9 @@ async fn startup_custom(at: u64, stale_dirty: bool, local_has_data: bool) {
       return;
     }
     if same {
+      if let Some((map, _)) = &body {
+        CUSTOM_KEYS.with(|k| *k.borrow_mut() = ham_web_core::delta::common_base(map));
+      }
       update_state(|s| {
         s.base = Some(fp);
         s.dirty = false;
@@ -623,12 +647,11 @@ async fn startup_custom(at: u64, stale_dirty: bool, local_has_data: bool) {
       set_status(AutoStatus::Syncing);
     }
     StartupPlan::NeedsFirstPush => pause_first_push(),
-    StartupPlan::FastForward => {
-      if let Some((body, fp)) = body {
-        fast_forward(at, body, fp).await;
+    plan @ (StartupPlan::FastForward | StartupPlan::Merge) => {
+      if let Some((map, fp)) = body {
+        apply_custom(at, map, fp, plan == StartupPlan::Merge).await;
       }
     }
-    StartupPlan::Conflict => pause_conflict(),
   }
 }
 
@@ -648,8 +671,8 @@ async fn acquire_lock(log: LogStore) -> Option<crate::util::BackupTaskGuard> {
   None
 }
 
-/// 用自定义远端覆盖本机（调用方已确认本机没有未同步的改动）。
-async fn fast_forward(at: u64, body: String, fp: Fingerprint) {
+/// 快进与合并共用最后一次写入检查，等待锁时的改动与启动前的改动同等处理。
+async fn apply_custom(at: u64, map: crate::util::BackupMap, fp: Fingerprint, merge: bool) {
   let Some(log) = LOG.with(Cell::get) else {
     return;
   };
@@ -662,22 +685,23 @@ async fn fast_forward(at: u64, body: String, fp: Fingerprint) {
     drop(task);
     return;
   }
-  if USER_WROTE.with(Cell::get) {
-    drop(task);
-    return pause_conflict();
-  }
+  // 取回期间用户又改了数据：不能再覆盖（会吞掉这些改动），改为默认合并，两边都保留。
+  let merge = merge || USER_WROTE.with(Cell::get);
+  let old = CUSTOM_KEYS.with(|k| k.borrow().clone());
   let result = {
-    // 导入里的存储写入是在「照搬远端」，不是用户改了数据。
     let _quiet = Suppress::new();
-    crate::util::import_backup(&body).await
+    crate::util::import_automatic(map, merge, &old).await
   };
   // 无论成败都把日志 Store 对齐到存储（与手动导入一致）：失败时可能已经写了一半。
   log.refresh_from_storage().await;
   drop(task);
+  if is_stale(at) {
+    return;
+  }
 
   match result {
-    Ok(_) => {
-      note_pulled(SyncChannel::Custom, fp, None, false);
+    Ok(keys) => {
+      note_pulled(SyncChannel::Custom, fp, Some(keys), merge);
       crate::ui::push_info(t("tools.remote-auto-updated"));
     }
     Err(e) => pause_pull_failed(tf("tools.remote-pull-failed", &[&e])),
@@ -704,11 +728,14 @@ pub fn note_pushed(channel: SyncChannel, fp: Fingerprint, base: Option<Base>) {
     return;
   }
   match channel {
-    SyncChannel::Custom => update_state(|s| {
-      s.base = Some(fp);
-      s.owner = None;
-      s.dirty = false;
-    }),
+    SyncChannel::Custom => {
+      CUSTOM_KEYS.with(|k| *k.borrow_mut() = base.unwrap_or_default());
+      update_state(|s| {
+        s.base = Some(fp);
+        s.owner = None;
+        s.dirty = false;
+      });
+    }
     SyncChannel::Account => {
       set_keys(base.unwrap_or_default());
       update_state(|s| {
@@ -735,11 +762,14 @@ pub fn note_pulled(channel: SyncChannel, fp: Fingerprint, base: Option<Base>, me
   }
   let can_push = sync_io::can_push(channel);
   match channel {
-    SyncChannel::Custom => update_state(|s| {
-      s.base = Some(fp);
-      s.owner = None;
-      s.dirty = merged || can_push;
-    }),
+    SyncChannel::Custom => {
+      CUSTOM_KEYS.with(|k| *k.borrow_mut() = base.unwrap_or_default());
+      update_state(|s| {
+        s.base = Some(fp);
+        s.owner = None;
+        s.dirty = merged || can_push;
+      });
+    }
     SyncChannel::Account => {
       set_keys(base.unwrap_or_default());
       update_state(|s| {
@@ -764,6 +794,8 @@ fn activate(next: Option<SyncChannel>, restart: bool) {
     if let Some(prev) = prev {
       if prev == SyncChannel::Account {
         set_keys(Base::new());
+      } else {
+        CUSTOM_KEYS.with(|k| k.borrow_mut().clear());
       }
       persist(prev, &leave(state()));
     }
@@ -845,6 +877,7 @@ pub fn config_changed() {
   if active() == Some(SyncChannel::Custom) {
     ARMED.with(|a| a.set(false));
     PAUSED.with(|p| p.set(false));
+    CUSTOM_KEYS.with(|k| k.borrow_mut().clear());
     update_state(|s| s.base = None);
     set_status(AutoStatus::Off);
   }

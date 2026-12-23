@@ -2,7 +2,7 @@
 //!
 //! 与自定义远端那条（只能拿整份内容的指纹当基线，不一样就整份覆盖）不同，账号是我们自己的服务，
 //! 每个 key 有摘要、写入带条件，所以由 `ham_web_core::delta_sync` 逐个 key 三方对比（基线 / 本机 / 云端）：
-//! 各改各的 key 互不打扰，只传改动的 key，真正两边都改了同一项才停下来问用户。算法与它的穷举测试都在那里；
+//! 各改各的 key 互不打扰；同一项并发修改时合并，不能确定结果的项留待处理。算法与测试都在那里；
 //! 这里只负责把它接到浏览器上——云端是 `crate::account_cloud`，本机是下面的 [`BrowserDevice`]——
 //! 以及把结果翻成状态、提示与重试。
 //!
@@ -28,8 +28,8 @@ use crate::util::BackupModules;
 
 use super::{
   AutoStatus, KEYS, KEYS_EPOCH, LOG, PUSHING, USER_WROTE, acquire_lock, arm, checkpoint_keys,
-  is_stale, pause, pause_conflict, pause_pull_failed, pause_push_failed, pause_signed_out,
-  push_failed, push_succeeded, seq, set_keys, set_status, state, update_state,
+  is_stale, pause, pause_pull_failed, pause_push_failed, pause_signed_out, push_failed,
+  push_succeeded, seq, set_keys, set_status, state, update_state,
 };
 
 /// 一轮没跑成的原因。
@@ -131,22 +131,23 @@ async fn round(
 /// 登录的是 `user_id`：基线只对它的主人有效（见 [`AccountSync::adopt_owner`]）。
 fn adopt_owner(user_id: u64) {
   let current = state();
-  let before = AccountSync {
+  // 同一账号刷新时不复制整份统计基线；换账号时旧基线必须一并作废。
+  if current.owner == Some(user_id) {
+    return;
+  }
+  let after = AccountSync {
     owner: current.owner,
     dirty: current.dirty,
-    keys: KEYS.with(|k| k.borrow().clone()),
-  };
-  let after = before.clone().adopt_owner(user_id);
-  if after.keys != before.keys {
-    set_keys(after.keys);
+    keys: KEYS.with(|k| k.take()),
   }
+  .adopt_owner(user_id);
+  set_keys(after.keys);
   update_state(|s| s.owner = after.owner);
 }
 
-/// 一轮跑完但没完成：两边都改了同一项、本机少了很多数据、云端一直在变。
+/// 一轮跑完但没完成：本机少了很多数据、云端一直在变。
 fn paused_by(problem: Problem) {
   match problem {
-    Problem::Conflict(_) => pause_conflict(),
     Problem::SuspiciousDeletions(_) => pause_mass_deletion(),
     Problem::Busy => {
       // 云端在这几次尝试之间一直被别处改：稍后再来一次就好，不必让用户做什么。
@@ -197,7 +198,7 @@ pub(super) async fn startup(at: u64, local_has_data: bool) {
       problem: Some(problem),
       ..
     }) => {
-      // 云端一直在变（Busy）要上岗，否则稍后的重试没人接；冲突与大量删除则是暂停。
+      // 云端一直在变（Busy）要上岗，否则稍后的重试没人接；大量删除则暂停。
       if matches!(problem, Problem::Busy) {
         super::engage();
       }
@@ -207,16 +208,18 @@ pub(super) async fn startup(at: u64, local_has_data: bool) {
       if out.changed_local() {
         crate::ui::push_info(t("tools.account-auto-updated"));
       }
-      // 云端有几项没能写进本机（内容不合格、没有合并规则）：它们不记基线、下次启动还会再试，
-      // 说一声，免得用户以为这几项早就同步下来了。只在启动那一轮说：自动写入不碰本机，不会产生这个数。
+      // 未解决项保留脏位，但要等下次启动才能写本机；不能让 arm 反复排队。
       if out.skipped > 0 {
         crate::ui::push_info(tf(
           "tools.account-auto-skipped",
           &[&out.skipped.to_string()],
         ));
+        push_succeeded(started_at_seq, Some(AutoStatus::Unresolved));
+        super::engage();
+      } else {
+        push_succeeded(started_at_seq, None);
+        arm();
       }
-      push_succeeded(started_at_seq, None);
-      arm();
     }
     Err(Failure::Device(message)) => pause_pull_failed(message),
     Err(Failure::Cloud {
@@ -259,7 +262,16 @@ pub(super) async fn push(at: u64, sent_seq: u64, log: LogStore) {
       problem: Some(problem),
       ..
     }) => paused_by(problem),
-    Ok(_) => push_succeeded(sent_seq, None),
+    Ok(out) => {
+      let pending = if out.skipped > 0 {
+        Some(AutoStatus::Unresolved)
+      } else if out.deferred > 0 {
+        Some(AutoStatus::Deferred)
+      } else {
+        None
+      };
+      push_succeeded(sent_seq, pending);
+    }
     // 自动写入里不区分是哪一步失败：对用户来说都是「这次没能同步到云端」，按退避重试。
     Err(Failure::Cloud { error, .. }) => push_failed(PushError::from_account(&error)),
     Err(Failure::Device(message)) => pause_push_failed(message),
