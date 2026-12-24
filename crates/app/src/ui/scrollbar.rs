@@ -39,7 +39,7 @@ const MIN_THUMB: f64 = 24.0;
 /// 浮点误差容差：`scrollHeight` 与 `clientHeight` 相等时不该显示滚动条。
 const EPS: f64 = 1.0;
 
-/// 贴底固定层占掉的高度：取所有可见 `[data-fixed-bottom]` 里最高的那一条。///
+/// 贴底固定层占掉的高度：取所有可见 `[data-fixed-bottom]` 里最高的那一条。
 /// 外壳上同时挂着多条候选是常态（底部 Tab / dock 常驻，答题页用 `body.no-site-footer`
 /// 把它们 `display: none` 掉、换成操作栏），所以按实测取最大：不可见的那条 `rect.height` 是 0，
 /// 自然落选。底边只允许一层（见 `docs/ui/modern.md` §3），取最大而不是求和，避免哪天两条
@@ -47,7 +47,7 @@ const EPS: f64 = 1.0;
 ///
 /// 用 `rect.top` 而不是 `offsetHeight`：固定层可能被抬离屏幕底边（例如叠在 dock 之上），
 /// 只量高度会让滚动条伸进它与屏幕底边之间的空档。
-fn bottom_inset() -> f64 {
+pub(crate) fn bottom_inset() -> f64 {
   let viewport = window().inner_height().ok().and_then(|h| h.as_f64());
   let Some(viewport) = viewport else {
     return 0.0;

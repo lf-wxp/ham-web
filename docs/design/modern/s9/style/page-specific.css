@@ -34059,11 +34059,24 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 /* ---------- 增益量级尺 ---------- */
+.s9-an-ruler,
+.s9-an-rrow {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 24px;
+  column-gap: 6px;
+}
+
 .s9-an-ruler {
   padding: 10px 12px 9px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
+}
+
+.s9-an-ruler-head,
+.s9-an-ruler-rows,
+.s9-an-ruler-foot {
+  grid-column: 1 / -1;
 }
 
 .s9-an-ruler-head {
@@ -34085,10 +34098,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-an-rrow {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 24px;
   align-items: center;
-  gap: 6px;
 }
 
 .s9-an-rlabel {
@@ -34106,12 +34116,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   background: var(--surface-3);
 }
 
-.s9-an-rrow .s9-an-bar {
-  top: 50%;
-  height: 6px;
-  transform: translateY(-50%);
-}
-
 .s9-an-rcount {
   color: var(--muted);
   font-size: 10px;
@@ -34124,6 +34128,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   bottom: -2px;
   left: var(--an-zero, 45.45%);
   width: 1px;
+  transform: translateX(-50%);
   background: var(--line-strong);
   opacity: .7;
 }
@@ -34131,17 +34136,18 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-an-bar {
   position: absolute;
   z-index: var(--z-local-base);
+  top: 50%;
   left: 0;
   width: 0;
   min-width: 3px;
+  height: 6px;
+  transform: translateY(-50%);
   border-radius: 3px;
   background: var(--an-c);
 }
 
 .s9-an-bar[data-dot='1'] {
   width: 6px;
-  min-width: 6px;
-  height: 6px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -34164,8 +34170,9 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
 .s9-an-axis {
   position: relative;
+  grid-column: 2;
   height: 14px;
-  margin: 2px 24px 0 76px;
+  margin-top: 2px;
 }
 
 .s9-an-tick {
@@ -34456,11 +34463,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   margin-top: 4px;
   border-radius: 2px;
   background: var(--surface-3);
-}
-
-.s9-an-gbar .s9-an-bar {
-  top: 2px;
-  height: 6px;
 }
 
 .s9-an-gbar .s9-an-zero {

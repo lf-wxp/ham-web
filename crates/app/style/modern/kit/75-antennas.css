@@ -1,0 +1,736 @@
+/* ============================================================
+   天线型式 /antennas（现代风 · ANTENNA TYPE ATLAS 天线型谱）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_antennas.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-an-*` 段，
+   以及 `docs/design/modern/s9-antennas-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `21 型式 · 6 族 ·
+   6 条理论要点` / 副标题 / 范围说明 + 360px 增益量级尺）→ 4 项读数 →
+   01 六族 21 型型式册（图例 + 6 个族组 + 21 张卡片）→ 02 四问用途索引 →
+   03 六条理论要点。本文件只负责布局、字体与静态状态；页头网格、面板头与
+   表格走 `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的
+   04 页尾 / 版式状态 / 数据契约 / 族级参考面板与页头签名徽标不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` /
+   `(width < 480px)`；三列卡片按产品版心宽度在 ≥1024 生效
+   （设计板 1200 档并入 1024）。中文界面下含中文的小字走 `--md-text-*`
+   （zh 抬到 12px 起）；纯拉丁 / 数字微标签（刻度、族号、英文小标、
+   缩写、T 序号、条数、按钮缩写）用设计字号（9 / 10 / 10.5px）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 族色：条 / 线用 --an-c，文字用 --an-ink（对比度达 AA） ---------- */
+  .md-an-page [data-fam='dipole'] {
+    --an-c: var(--md-accent);
+    --an-ink: var(--md-accent-ink);
+  }
+
+  .md-an-page [data-fam='vertical'] {
+    --an-c: var(--md-green);
+    --an-ink: var(--md-green-ink);
+  }
+
+  .md-an-page [data-fam='directional'] {
+    --an-c: var(--md-blue);
+    --an-ink: var(--md-blue-ink);
+  }
+
+  .md-an-page [data-fam='loop'] {
+    --an-c: var(--md-violet);
+    --an-ink: var(--md-violet-ink);
+  }
+
+  .md-an-page [data-fam='travel'] {
+    --an-c: var(--md-gold);
+    --an-ink: var(--md-gold-ink);
+  }
+
+  .md-an-page [data-fam='ref'] {
+    --an-c: var(--md-fg-muted);
+    --an-ink: var(--md-fg-muted);
+  }
+
+  .md-an-register,
+  .md-an-picker,
+  .md-an-theory {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-an-families {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-an-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-an-head-side {
+      width: 360px;
+    }
+  }
+
+  .md-an-page .md-an-scope {
+    font-size: 12.5px;
+  }
+
+  .md-an-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-an-count > span {
+    white-space: nowrap;
+  }
+
+  .md-an-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  .md-an-page .md-an-count {
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 增益量级尺 ---------- */
+  /* 刻度轴和每行轨道都占同一套网格的第二列，避免用边距重复计算列宽和间隙。 */
+  .md-an-ruler,
+  .md-an-rrow {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr) 24px;
+    column-gap: 6px;
+  }
+
+  .md-an-ruler {
+    width: 100%;
+    padding: 10px 12px 9px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-an-ruler-head,
+  .md-an-ruler-rows,
+  .md-an-ruler-foot {
+    grid-column: 1 / -1;
+  }
+
+  .md-an-ruler-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-an-ruler-rows {
+    display: grid;
+    gap: 2px;
+    padding-top: 7px;
+  }
+
+  .md-an-rrow {
+    align-items: center;
+  }
+
+  .md-an-rlabel {
+    overflow: hidden;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .md-an-rtrack {
+    position: relative;
+    height: 12px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-an-rcount {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    text-align: right;
+  }
+
+  .md-an-zero {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: var(--an-zero, 45.45%);
+    width: 1px;
+    transform: translateX(-50%);
+    background-color: var(--md-border-strong);
+    opacity: .7;
+  }
+
+  .md-an-bar {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 0;
+    width: 0;
+    min-width: 3px;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    background-color: var(--an-c);
+  }
+
+  .md-an-bar[data-dot='1'] {
+    width: 6px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .md-an-bar[data-open='1'] {
+    background: linear-gradient(90deg, var(--an-c) calc(100% - 6px), transparent);
+  }
+
+  .md-an-axis {
+    position: relative;
+    grid-column: 2;
+    height: 14px;
+    margin-top: 2px;
+  }
+
+  .md-an-tick {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+  }
+
+  .md-an-tick i {
+    width: 1px;
+    height: 3px;
+    background-color: var(--md-border-strong);
+  }
+
+  /* 末端数字向内排，刻线中心仍落在轨道终点。 */
+  .md-an-tick:last-child {
+    align-items: flex-end;
+    transform: translateX(-100%);
+  }
+
+  .md-an-tick:last-child i {
+    transform: translateX(50%);
+  }
+
+  .md-an-tick b {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    font-weight: 400;
+  }
+
+  .md-an-ruler-foot {
+    padding-top: 3px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.45;
+  }
+
+  /* ---------- 4 项读数 ---------- */
+  .md-an-readouts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-an-readout {
+    padding: 10px 14px 11px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-an-readout:first-child {
+    border-left: 0;
+  }
+
+  .md-an-readout-value {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .md-an-readout-value b {
+    font-size: var(--md-text-stat);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-an-readout-value span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-an-readout-label {
+    margin-top: 2px;
+    font-size: var(--md-text-xs);
+  }
+
+  .md-an-readout-sub {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* ---------- 01 型式册 ---------- */
+  .md-an-intro {
+    max-width: 100ch;
+    margin: 0;
+    padding: 10px var(--md-space-4) 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-an-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-3);
+    margin: 10px var(--md-space-4) 4px;
+    padding: 7px 0;
+    border-top: 1px solid var(--md-border);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-an-legitem {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .md-an-legitem i {
+    width: 8px;
+    height: 8px;
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--an-c);
+  }
+
+  .md-an-legitem b {
+    color: var(--md-fg);
+    font-weight: 500;
+  }
+
+  .md-an-legnote {
+    margin-left: auto;
+  }
+
+  .md-an-family {
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-an-family:first-child {
+    border-top: 0;
+  }
+
+  .md-an-fhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px 9px;
+  }
+
+  .md-an-fno {
+    color: var(--an-ink);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-an-fname {
+    margin: 0;
+    font-size: var(--md-text-base);
+  }
+
+  .md-an-fen {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-an-fmeta {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-an-fmeta b {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-an-fnote {
+    margin: 3px 0 var(--md-space-2-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-an-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2-5);
+  }
+
+  /* 版心够宽时三列：1024 起产品正文约 960px，与设计板 1280 档的三列密度同宽。 */
+  @media (width >= 1024px) {
+    .md-an-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .md-an-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) 13px 13px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    scroll-margin-top: calc(var(--nav-h, var(--md-nav-h)) + var(--md-space-3));
+    transition: background-color var(--md-dur) ease, outline-color var(--md-dur) ease;
+  }
+
+  .md-an-card[data-hit='1'] {
+    outline: 2px solid var(--md-accent);
+    outline-offset: 2px;
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-an-card-top {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--md-space-3);
+  }
+
+  .md-an-svg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 64px;
+    padding: 3px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-screen-bg);
+    background-image:
+      linear-gradient(var(--md-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--md-grid-line) 1px, transparent 1px);
+    background-size: 16px 16px;
+    box-shadow: var(--md-screen-shadow);
+    color: var(--an-c);
+  }
+
+  .md-an-svg svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-an-id {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-an-name {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .md-an-abbr {
+    margin-top: 1px;
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-an-use {
+    margin-top: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-an-use .md-label {
+    margin-right: 5px;
+  }
+
+  .md-an-gain {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-an-gain-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .md-an-gain-head .md-label {
+    flex: none;
+  }
+
+  .md-an-gain-text {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-an-gbar {
+    position: relative;
+    height: 10px;
+    margin-top: var(--md-space-1);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-an-gbar .md-an-zero {
+    top: -1px;
+    bottom: -1px;
+  }
+
+  .md-an-relrow {
+    margin-top: 5px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-an-desc {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 用途索引 ---------- */
+  .md-an-picks {
+    margin-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-an-pickrow {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--md-space-2-5);
+    padding: 9px var(--md-space-4);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-an-pickrow:last-child {
+    border-bottom: 0;
+  }
+
+  .md-an-pickq h3 {
+    margin: 0;
+    font-size: 13.5px;
+  }
+
+  .md-an-pickq span {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-an-pickchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1-5);
+  }
+
+  /* 长译名可占多行，缩写始终完整，短名称保留紧凑按钮的高度。 */
+  .md-an-pickchips .md-btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 30px;
+    padding-block: var(--md-space-1);
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-an-pick-abbr {
+    flex: none;
+    margin-left: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  /* ---------- 03 理论要点 ---------- */
+  .md-an-tgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-3);
+  }
+
+  .md-an-titem {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    padding: 9px 11px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-an-tno {
+    padding-top: 2px;
+    color: var(--md-gold-ink);
+    font-size: 10px;
+  }
+
+  .md-an-tbody h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin: 0;
+    font-size: var(--md-text-sm);
+  }
+
+  .md-an-formula {
+    padding: 1px 5px;
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    /* 公式在中文界面含汉字（如「增益 = 方向性 × 效率」），走 3xs 随 zh 抬到 12px。 */
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-an-tbody p {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：页头纵排，量级尺落到标题下方并铺满整宽 ---------- */
+  @media (width < 1024px) {
+    .md-an-page .md-page-head-actions {
+      grid-row: 4;
+      justify-self: stretch;
+    }
+
+    .md-an-page .md-an-scope {
+      grid-row: 5;
+    }
+
+    .md-an-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+  }
+
+  /* ---------- 小屏平板 ---------- */
+  @media (width < 900px) {
+    .md-an-pickrow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+    }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 720px) {
+    .md-an-readouts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-an-readout:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-an-readout:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-an-grid,
+    .md-an-tgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-an-fmeta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-an-legnote {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+
+  /* ---------- 手机 ---------- */
+  @media (width < 480px) {
+    .md-an-readout-value b {
+      font-size: 22px;
+    }
+
+    .md-an-intro {
+      padding: 9px 13px 0;
+      font-size: var(--md-text-xs);
+    }
+
+    .md-an-legend {
+      margin: 10px 13px 4px;
+    }
+
+    .md-an-family {
+      padding: var(--md-space-3) 13px var(--md-space-3-5);
+    }
+
+    .md-an-card {
+      padding: var(--md-space-2-5) 11px 11px;
+    }
+
+    .md-an-card-top {
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: var(--md-space-2-5);
+    }
+
+    .md-an-svg {
+      width: 84px;
+      height: 58px;
+    }
+
+    .md-an-pickrow {
+      padding: 9px 13px;
+    }
+
+    .md-an-tgrid {
+      padding: var(--md-space-2-5) 13px var(--md-space-3);
+    }
+  }
+}

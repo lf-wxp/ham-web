@@ -758,6 +758,71 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[1], "正册与溯源挂载后不应收缩").toBeLessThanOrEqual(heights.register);
   });
 
+  test("现代风天线型式：页头、读数与 01 型式册首帧可读，02 用途索引与 03 理论要点分别挂载", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-an-page .md-page-head",
+        ".md-an-readouts .md-an-readout",
+        "#md-an-register .md-an-card",
+        "#md-an-picker .md-an-pickrow",
+        "#md-an-theory .md-an-titem",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-an-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/antennas";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、读数、型式册、用途索引与理论要点都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "读数与型式册应与页头同步出现").toEqual([batches[0], batches[0]]);
+    expect(batches[3], "用途索引不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[4], "理论要点不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "用途索引与理论要点不应合并挂载").not.toBe(batches[4]);
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const picker = document.querySelector("#md-an-picker") as HTMLElement;
+      const theory = document.querySelector("#md-an-theory") as HTMLElement;
+      return { picker: picker.offsetHeight, theory: theory.offsetHeight };
+    });
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "用途索引首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "理论要点首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "用途索引挂载后不应收缩").toBeLessThanOrEqual(heights.picker);
+    expect(placeholders[1], "理论要点挂载后不应收缩").toBeLessThanOrEqual(heights.theory);
+  });
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

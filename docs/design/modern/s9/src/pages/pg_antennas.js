@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_antennas.js · 天线型式（/antennas）页面级板
-   功能基线：crates/app/src/pages/antennas/{antennas_page.rs, antenna_card.rs}
+   功能基线：crates/app/src/pages/antennas/{pixel.rs, antenna_card.rs}
    + crates/core/src/antennas.rs::{ANTENNAS, ANTENNA_THEORY}
    + 路由外壳追加的「自测 3 题」（/antennas → 天线）与「相关主题」6 条。
    版面：页头（身份 + 增益量级尺 + 4 项读数）→ 01 型式册（6 族 21 型）
@@ -327,6 +327,7 @@ S9.B.pg_antennas = () => {
   const count = S9.AN_TYPES.length;
   const famCount = S9.AN_FAMILIES.length;
   const theoryCount = S9.AN_THEORY.length;
+  const jumpCount = S9.AN_PICK.reduce((total, row) => total + row.items.length, 0);
   const spanLo = S9.anDomain.lo;
   const spanHi = S9.anDomain.hi;
 
@@ -367,7 +368,7 @@ S9.B.pg_antennas = () => {
     <p class="s9-an-intro">四个常问的取舍各给一组已有型式，点名称跳到上面的卡片。归类只依据每条的「适用」原文，不表示推荐顺序，也不是新的筛选能力。</p>
     <div class="s9-an-picks">${S9.AN_PICK.map(S9.anPickRow).join('')}</div>
     <div class="s9-an-foot">${F.note('例如「空间受限」取磁环的「空间受限 / 阳台」、半波垂直偶极的「场地受限」、J 型的「不用地网」与鞭状的「手台 / 车台」；「只想接收」取 K9AY、贝伐列奇与环形的「接收 / 测向」。原文仍在各自卡片上。')}</div>
-  `, { className: 's9-an-picker', attrs: `aria-label="02 用途索引" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.picker, `${S9.AN_PICK.length} 问 · 21 型页内跳转`) })}`;
+  `, { className: 's9-an-picker', attrs: `aria-label="02 用途索引" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.picker, `${S9.AN_PICK.length} 问 · ${jumpCount} 个跳转入口`) })}`;
 
   const theory = `${F.panel('', '', `
     <p class="s9-an-intro">这 ${theoryCount} 条不是按型式分组的选型建议，而是读上面那张表的口径：为什么增益不能直接当作效果比较、为什么小天线必然窄带、接收灵敏度还取决于噪声。公式片段从原文中抽出，正文逐字保留。</p>

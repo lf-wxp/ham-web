@@ -234,12 +234,15 @@ pub fn scroll_to_element_instant(el: &web_sys::Element) {
   set_scroll_y_instant(scroll_target_y_below(el, 0.0));
 }
 
+/// 跳转后给目标的焦点环和吸顶层之间留出空隙。
+const SCROLL_GAP: f64 = 12.0;
+
 /// 目标顶部落在吸顶下沿下方 12px 处时的窗口滚动位置。
 fn scroll_target_y_below(el: &web_sys::Element, extra: f64) -> f64 {
   let y = el.get_bounding_client_rect().top() + window().scroll_y().unwrap_or(0.0)
     - sticky_inset()
     - extra
-    - 12.0;
+    - SCROLL_GAP;
   y.max(0.0)
 }
 
@@ -350,12 +353,29 @@ pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Op
   if let Some(bar) = bar
     && !scrolls_smoothly()
   {
-    let gap =
-      target.get_bounding_client_rect().top() - (bar.get_bounding_client_rect().bottom() + 12.0);
+    let gap = target.get_bounding_client_rect().top()
+      - (bar.get_bounding_client_rect().bottom() + SCROLL_GAP);
     if gap < 0.0 {
       window().scroll_by_with_x_and_y(0.0, gap);
     }
   }
+}
+
+/// 聚焦并在吸顶导航与贴底栏之间居中。横屏或长译文让卡片放不下时，优先露出卡片开头。
+pub fn focus_and_scroll_centered(target: &web_sys::Element) {
+  if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {
+    focus_without_scroll(el);
+  }
+  let viewport = window()
+    .inner_height()
+    .ok()
+    .and_then(|height| height.as_f64())
+    .unwrap_or_default();
+  let top = sticky_inset();
+  let rect = target.get_bounding_client_rect();
+  let gap = (viewport - top - crate::ui::bottom_inset() - rect.height()) / 2.0;
+  let y = window().scroll_y().unwrap_or_default() + rect.top() - top - gap.max(SCROLL_GAP);
+  window().scroll_to_with_x_and_y(0.0, y.max(0.0));
 }
 
 /// 页内跳转的高亮计时器：`arm` 重新计时、`clear` 取消，随组件卸载自动清理。

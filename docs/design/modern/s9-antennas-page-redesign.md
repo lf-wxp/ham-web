@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/antennas`（页面标题「天线型式」，注册表标题「天线型式」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_antennas`（`docs/design/modern/s9/src/pages/pg_antennas.js` + `s9/style/page-specific.css` 的 `.s9-an-*` 段），
-> **产品页未改**（`crates/app/src/pages/antennas/` 仍是「页头 + 21 张同权卡片 + 理论要点 2 列」；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/antennas/{antennas_page.rs, antenna_card.rs}` 与 `crates/core/src/antennas.rs` 的**现行全部功能**——
+> **产品落地**：现代风已按本方案落成（2026-12-24，见 §11）；像素风保留旧版「页头 + 21 张同权卡片 + 理论要点 2 列」。审核待办与验收进度见 [§12](#review)。
+> **功能基线**：`crates/app/src/pages/antennas/{pixel.rs, antenna_card.rs}` 与 `crates/core/src/antennas.rs` 的**现行全部功能**——
 > 21 种天线型式的名称 / 缩写 / 增益 / 典型用途 / 简述 / 示意简图（SVG，viewBox `0 0 100 60`）、6 条天线理论要点；
 > 路由外壳追加的「自测 3 题」（`/antennas → 天线`）与「相关主题」**6 条**（极化 / 匹配与馈线 / 阵列 / 理论 / DIY / 补充专题）。
 > 逐项对照见 §1.1 与 §4。
@@ -161,7 +161,7 @@
       每卡：简图（96×64 屏框） / 名称 + 缩写 + 适用
             / 增益原文 + 同刻度轨 / 简述
   ↓
-02 用途索引 / BY USE              4 问 · 21 型页内跳转
+02 用途索引 / BY USE              4 问 · 16 个跳转入口
       要定向增益？ 空间受限？ 要便携架设？ 只想接收？
   ↓
 03 理论要点 / READING RULES       6 条 · 原文 + 公式片段
@@ -216,7 +216,7 @@
 - 第三段：简述（12px / 1.65，逐字）。
 - 卡片是 `article`，`tabindex="-1"`，`aria-labelledby` 指向名称；跳转时获得焦点并高亮 1.6s。
 
-### 3.3 02 用途索引：4 问 → 21 型
+### 3.3 02 用途索引：4 问 → 16 个跳转入口
 
 - 每行：`要定向增益？` + 一句注（10.5px） + 一组按钮（`名称 + 缩写`），点击跳卡。
 - 四问与归类：定向（YAGI / LPDA / Rhombic / Dish / Helix）、空间（MagLoop / VDP / J-Pole / Whip）、
@@ -567,3 +567,77 @@
 - [`s9-antenna-array-page-redesign.md`](s9-antenna-array-page-redesign.md)：`/antenna-array` 已重画为页面级板；本页不复制其内容
 - `/polarization`、`/feedline`、`/antenna-theory`：均已重画为页面级板（见各自重设计文档）；本页不复制其内容
 - 产品基线：`crates/app/src/pages/antennas/`、`crates/core/src/antennas.rs`
+
+---
+
+## 11. 产品落地记录（2026-12-24）
+
+现代风 `/antennas` 已按本方案落成 S9「天线型谱」（ANTENNA TYPE ATLAS），像素风保留旧版「页头 + 21 张卡片 + 理论要点」。
+
+- **文件与划分**：`crates/app/src/pages/antennas/mod.rs` 按皮肤派发（设标题 `shell.antenna-types`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `antennas_page.rs` 改名 `pixel.rs`（`PixelAntennasPage`，`antenna_card.rs` 保留）。现代风拆为 `crates/app/src/pages/antennas/modern/`：`page.rs`（页头 / 读数 / 01 型式册同步挂载，02 用途索引与 03 理论要点各包 `Deferred`，占位 `19rem` / `23rem`）、`head.rs`、`gain_ruler.rs`、`gain_row.rs`、`gain_bars.rs`、`readouts.rs`、`readout.rs`、`register_panel.rs`、`legend_bar.rs`、`family_group.rs`、`antenna_card.rs`、`pick_panel.rs`、`pick_row.rs`、`pick_button.rs`、`theory_panel.rs`、`theory_item.rs`、`mod.rs`（共享文案 / 字符串助手、跳转定位与 5 条单测）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 范围说明 / 360px 量级尺）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`Deferred`、`TextValue`、`ui::Button`（`Variant::Outline` + `Size::Compact`）、`util::{HighlightTimer, document, focus_and_scroll_centered}`、`kit_modern::left_style`、`i18n::{t, tf, tp, tp_around, pair}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。页内组件 `GainBars` 由页头量级尺与卡片共用。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::antennas::{ANTENNAS, ANTENNA_THEORY}`，21 / 6 / 6 原文不变。core 新增呈现派生：`GAIN_DOMAIN_LO/HI` 与 `gain_pct`、`GainBand` / `GainBands`、`gain_bands(gain)`（按 `；` 分段、去全角括号补充说明、识别 `dBi` / `dBi+` / 相对 `+dB` 与「远低于」方向句，从原文解析而不是手写第二份归类表）、`AntennaFamily` / `ANTENNA_FAMILIES`（6 族 5 / 3 / 5 / 3 / 4 / 1，展开顺序与 `ANTENNAS` 一致）、`family_gain_span`、`ANTENNA_PICKS`、`ANTENNA_THEORY_FORMULAS`、`antenna_by_abbr`、`format_gain_number` / `format_gain_span`，并补 7 条 core 单测（21 型逐条区间与开口 / 相对标记、括号上限与方向句、族跨度、族覆盖顺序、用途索引引用、公式片段为正文子串、刻度与数字格式）。
+- **i18n**：新增 69 条三语 `knowledge.an-*` 词条（页头 / 范围说明 / 量级尺与读屏名 / 读数 / 六族名称·短名·英文小标·说明 / 族级「相对 +3 dB」回退 / 型式册与用途索引 / 理论要点 / 6 条公式片段 / 跳转与简图 aria 文案）；复用 `shell.antenna-types`、`knowledge.common-amateur-antennas-diagrams`、`knowledge.applicable`、`tools.gain`、`exam.formula-item-count`（`{} 条` 唯一释义）。`data/knowledge-i18n/{en,es}/antennas.json` 既有 94 条覆盖 21 条名称 / 适用 / 简述 / 增益与 6 条要点，未新增知识库译文键。已执行 `cargo make i18n-pack`（三语各 8,292 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/75-antennas.css`（61 个 `md-an-*` 类），同步[类名索引](../../ui/modern-classes.md)（4540 个类 / 240 组）与[现代风规范](../../ui/modern.md)（仪器页计数 37、共享页头清单、`.md-an-*` 行、固定比例小图行）。`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板头名单加入 `.md-an-page`；`interaction.css` 的 read 签名章节编号排除名单同样加入 `.md-an-page`，面板标题不再被额外加一枚 `01`。族色 `--an-c`（条 / 线 / 色块）与 `--an-ink`（文字）分别取 `--md-accent / green / blue / violet / gold / fg-muted` 及对应 `-ink`；圆角只用 `--md-r-*` 派生（2px / 3px 用 `calc(var(--md-r-xs) - 2px / 1px)`）。
+- **设计期说明清理**：页头去掉 `静态 · 离线` / `21 型式 · 6 族` / `原文照录` 标签；范围说明去掉「core 的顺序分族」与「页尾自测 / 相关主题由路由外壳追加」，改写为「只做型式速查…」并指向相邻四个专题；01 / 02 / 03 去掉设计板脚注（来源、逐字照录、单测钉住、公式片段抽取说明）；`04 页尾位置`、版式状态、数据契约、改版对照、族级参考面板不进产品页；页尾自测与 6 条相关主题仍由路由外壳追加，本页不挂溯源行。保留读图提示：量级尺尺脚与读屏名（条 = 区间、点 = 单值、阵列 `+3 dB` 相对增量不落尺）、图例共用刻度读法、01 面板说明（统一屏框不随卡宽拉伸、色与轨只用于扫读、增益以原文为准）、阵列卡片 `+3 dB · 相对增量，不落尺`。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1100px` 并入 `<1024px`（页头纵排、量级尺铺满整宽并排在范围说明之前）；共享 `ModernPageHead` 的 `children` 排在操作区之后，产品 DOM / 读屏顺序是标题 → 副标题 → 量级尺 → 范围说明（窄屏视觉与 DOM 一致；桌面左栏范围说明在视觉上仍在尺前）；`900 / 720 / 480` 保留原值并用 `<` 档；三列卡片原 `min-width: 1200px` 并入 `≥1024px`；设计板的 360 设备档并入 `<480px`（84×58 简图、22px 读数数字）。标题沿用共享仪器页 30 / 26 / 24px。
+  - **量级尺与轨道**：`--an-zero:45.45%` 写在页根；百分比沿用设计 `toFixed(2)` 口径。刻度轴与每行轨道使用相同网格的第二列，零线与单值点按中心对齐。末端数字向内排，刻线仍指向轨道终点。天线阵列不落尺；鞭状天线车台 / 手台两条区间都画；抛物面的 `data-open` 渐变收在条内最后 6px。页头与卡片的增益条共用垂直居中规则，单值点额外水平居中，格线用 `--md-grid-line`。
+  - **族色与文字对比度**：设计板 `.s9-an-fno` 直接用 `--an-c` 作 10px 文字，浅色下金 / 紫 / 橙不达 AA；产品文字改走同族 `--an-ink`（`--md-*-ink`），参考基准文字与色块 / 轨都用 `--md-fg-muted`，线条与条仍走 `--an-c`。
+  - **用途入口与跳转**：`antenna_pick_count()` 对 `ANTENNA_PICKS` 各行长度求和。按钮名称和公式可换行，缩写保留整词。激活按钮后，卡片（`tabindex="-1"`）获焦并在吸顶导航与贴底栏之间居中；空间不足时与其他页内跳转共用 `SCROLL_GAP`，保证卡片顶部至少在导航下方 12px。不写 URL hash，平滑与否跟随根元素 `scroll-behavior`（减少动效即时到位）。`HighlightTimer` 控制轮廓与洗底高亮 1.6s，焦点环仍走全站统一规则。
+  - **中文小字与占位**：中文含汉字的小字统一走 `--md-text-*`（zh 抬到 12px 起）；纯拉丁 / 数字微标签用设计字号（刻度 9px；条数 `×5`、族号 `F1`、英文小标、T 序号、按钮缩写 10px；卡片缩写 10.5px），公式片段因中文界面含汉字仍走 3xs（zh 12px / 英西 10px）。02 用途索引 `19rem`、03 理论要点 `23rem`：三语 × 1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 480 / 479 / 390 / 360 / 320px 实测两块最低约 316 / 381px（304 ≤ 316、368 ≤ 381），页头 / 读数 / 01 型式册首帧同步。
+- **初版验证**：天线相关 core / app 单测、格式、Clippy、界面与结构检查、语言包生成与校验通过。开发服补齐知识库词典后，`antennas_modern.spec.ts` 10/10、`responsiveness.spec.ts -g "现代风天线型式"` 1/1。审核修复后的结果见[发布门禁](#release-checks)。
+
+<a id="review"></a>
+
+## 12. 产品审核与修复追踪（2026-12-24）
+
+**7/7 已修复并验收**（P2 四项、P3 三项）。`refactory-review` 审核范围为当时工作树相对 `5943053d` 的全部未提交变更（36 个文件）。复现尺寸为 CSS 像素。
+
+- [x] **AN-01 · P2 · 窄屏裁切**：西语 320px 下 EFHW 按钮和第三条公式原先分别超出面板约 79px、14px。允许长译文换行后，三语 × 12 档宽度逐项核对 16 个按钮与 6 条公式的自身溢出及父容器边界，均通过。
+- [x] **AN-02 · P2 · 跳转遮挡**：西语 740×320 下跳到八木天线，标题原先被导航盖住。键盘跳转已验证焦点、高亮、上下栏之间的标题位置及 URL 不变；桌面另测平滑滚动后的居中误差小于 1px。
+- [x] **AN-03 · P2 · 刻度错位**：+30 刻度原先右偏 6px，卡片单值点右偏半个直径。网格对齐后实测两处偏差均为 0px；同步 S9 与 PIXEL PRESS 天线设计板，`press-check` 和两组配色的样式对照通过。
+- [x] **AN-04 · P2 · 跳转计数**：用途索引误用了全表 21 型。改按四行实际入口数（5 + 4 + 4 + 3）计数，三语面板与按钮数一致，型式册仍为 21 型；两份设计板同步。
+- [x] **AN-05 · P3 · 西语术语**：接收用途说明与知识库统一为 `radiogoniometría`，已核对生成的西语包和页面文字。
+- [x] **AN-06 · P3 · 断点**：移除页面借用的外壳 360 档，按[现代风规范](../../ui/modern.md) §3 统一手机屏框与读数；320 / 360 / 390 / 479px 都使用 84px 宽屏框和 22px 数字。
+- [x] **AN-07 · P3 · 发布记录**：补齐[发布门禁](#release-checks)，分别记录开发服词典缺失、旧版负向验证和最终发布构建结果。
+
+<a id="release-checks"></a>
+
+### 12.1 发布门禁
+
+初审复跑开发服时，英、西语知识库请求返回 HTML，定向测试仅 8/11 通过。按[本地排障说明](../../engineering/testing.md)使用 `postbuild` 生成完整词典的发布产物复验。
+
+负向验证：给旧开发构建提供仓库西语天线词典后，新增断言在 740×320 下测到标题上沿 29.33px、导航下沿 61px；320px 下 EFHW、T2FD 和第三条公式都越过各自的父容器，+30 刻度与轨道末端相差 6px。修复后相同开发环境的主流程、横屏键盘跳转、中西语版式共 4 项通过。
+
+首次发布复验：天线定向用例 12/12 通过，`cargo make ci` 仅 `size-check` 失败。主包 wasm Brotli 为 3,190,228 B，比工作树预算 3,190,000 B 多 228 B。卡片改为复用已解析的增益区间，简化锚点、刻度文本与滚动定位，读屏说明不再创建两份临时向量；本轮未再上调预算。
+
+全站布局检查补充发现：三语下末端刻度文字和抛物面开口渐变分别伸出容器 5px、6px。已将两处边界和渐变保留条件补入 `antennas_modern.spec.ts`，旧版会在 1440px 触发末端刻度断言。
+
+**最终发布构建（Chromium）**
+
+- [x] `cargo make ci` 通过，包含格式、Clippy、单测（天线相关 core 10 项、app 5 项）、结构与文案检查、发布构建、词典生成和体积检查。更新实测基线后单独复跑 `cargo make size-check`，68 项均通过。主包 br 3,188,398 B，较 `HEAD` 原上限 3,185,000 B 高 3,398 B，低于工作树上限 3,190,000 B 共 1,602 B；预算变更依据与样式表余量见[性能记录](../../engineering/performance.md) §5.1–§5.2。
+- [x] `antennas_modern.spec.ts` 11/11，`responsiveness.spec.ts -g "现代风天线型式"` 1/1。覆盖三语 × 12 档宽度、鼠标和键盘跳转、5 组 axe、首帧分批挂载及像素风冒烟。
+- [x] `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`：现代风、像素风各 6/6，均覆盖 186 条路由 × 中英西三语。手机检查 320 / 390px，桌面检查内部裁切、越界与横向滚动。
+
+<a id="review-2"></a>
+
+### 12.2 第二轮复审与修复（2026-12-24）
+
+第二轮复审对照设计板源码与 `pg_antennas`、`docs/ui/modern.md` §5.3、`modern-classes.md`、`s9-product-copy-cleanup.md`、`testing.md`，并以 3000 端口开发服辅助核对渲染；**1 项 P2、5 项 P3 已全部修复**。复现尺寸为 CSS 像素。
+
+- [x] **AN-08 · P2 · 桌面章节编号重复**：`interaction.css` 的 read 签名 `h2` 自动编号排除名单缺 `.md-an-page`，≥1024px 三个面板标题前各多渲染一枚 `01`（与标题自带 `01/02/03` 重复）。已在两处排除列表加入 `.md-an-page`；`antennas_modern.spec.ts` 主用例与三语 × 12 档宽度循环断言标题 `::before` 的 `content` 为 `none`。旧构建在 1440 / 1024 触发，修复后 1440 / 1024 / 1023 实测均为 `none`。
+- [x] **AN-09 · P3 · 纯拉丁微标签字号**：中文界面下族号 `F1`、英文小标、卡片缩写、条数 `×5`、T 序号、按钮缩写原走 3xs 被抬到 12px。已按设计板固定为 10 / 10.5px（刻度保持 9px）；公式片段因中文界面含汉字仍随 3xs 抬到 12px。e2e 的 zh 最小字号改为只检查含汉字标签，并逐档钉住 6 处拉丁微标签字号。
+- [x] **AN-10 · P3 · 族级相对回退**：`family_span_text` 在 `family_gain_span` 返回 `None` 时补「相对 +3 dB」回退（新增 `knowledge.an-family-relative` 三语词条；i18n 68 → 69 条，三语各 8,292 条），并补单测覆盖。
+- [x] **AN-11 · P3 · 公式片段一致性守卫**：三语 e2e 断言 6 条公式片段均为对应要点正文的子串（英 / 西语此前仅人工核对）。
+- [x] **AN-12 · P3 · 读屏顺序文档与实现对齐**：§11 修正窄屏 DOM / 读屏顺序表述：共享 `ModernPageHead` 的 DOM 为标题 → 副标题 → 量级尺 → 范围说明，窄屏视觉与 DOM 一致；设计板「scope 在尺前」的读屏顺序不再作为产品承诺。
+- [x] **AN-13 · P3 · 文档与基线小项**：功能基线旧文件名改为 `pixel.rs`；`performance.md` 去重复 `Deferred`，同步 §5.1 / §5.2 与 `perf-budget.json` 实测基线（预算上限不变）。
+
+**验证（2026-12-24 第二轮）**
+
+- [x] `cargo fmt --all --check`、`cargo make i18n-pack`、`cargo make i18n-check`（三语各 8,292 条）、`cargo make check-ui`、`cargo make check-structure`、`cargo make e2e-check` 通过。
+- [x] `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core antennas`（天线 10 项 + path_profile 3 项）、`cargo test -p ham-web-app antennas`（5 项）通过。
+- [x] `antennas_modern.spec.ts` 11/11、`responsiveness.spec.ts -g "现代风天线型式"` 1/1（对 `http://127.0.0.1:3000`；en / es 用例按[本地排障说明](../../engineering/testing.md) ① 临时补入 `dist/` 的合并词典后通过，跑完已清理）。
+- [x] `cargo make build-web`（`trunk build --release` + `postbuild`）与 `cargo make size-check`（68 项）通过：主包 wasm raw 12,758,936 B / br 3,186,572 B，样式表 raw 1,527,427 B / br 136,580 B，JS 胶水 16,712 B，`sw.js` br 5,246 B，`decode-worker.js` 2,896 B；预算上限不变，`perf-budget.json` 已同步实测基线。
+- [x] 本轮未重跑全量 `cargo make ci`、全量 e2e、`mobile_overflow` / `i18n_layout`（共享规则除 `interaction.css` 新增排除项外未改）。收口前按 `AGENTS.md` §2 跑一次 `cargo make ci` 即可。
+

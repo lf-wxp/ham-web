@@ -37,6 +37,125 @@ const fn antenna(
   }
 }
 
+/// 增益量级尺的刻度下限（dBi）。
+pub const GAIN_DOMAIN_LO: f64 = -25.0;
+/// 增益量级尺的刻度上限（dBi）。
+pub const GAIN_DOMAIN_HI: f64 = 30.0;
+
+/// 把 dBi 值映射到增益量级尺的 0–100 百分比位置。
+#[must_use]
+pub fn gain_pct(value: f64) -> f64 {
+  (value - GAIN_DOMAIN_LO) / (GAIN_DOMAIN_HI - GAIN_DOMAIN_LO) * 100.0
+}
+
+/// 增益尺上的一段区间；单值即 `lo == hi`（画成点）。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GainBand {
+  pub lo: f64,
+  pub hi: f64,
+}
+
+/// 一条型式的增益归类：最多两段区间（鞭状天线的车台 / 手台是两个场景）。
+///
+/// `open` 表示上端开口（`dBi+`）；`relative` 表示只有相对增量（`+3 dB`，不落尺）。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GainBands {
+  bands: [GainBand; 2],
+  len: u8,
+  pub open: bool,
+  pub relative: bool,
+}
+
+impl GainBands {
+  /// 落尺的区间（无区间时为空，例如相对增量）。
+  #[must_use]
+  pub fn as_slice(&self) -> &[GainBand] {
+    &self.bands[..usize::from(self.len)]
+  }
+}
+
+/// 去掉全角括号里的补充说明（括号里的上限 / 场景不是常规读数）。
+fn strip_parentheses(text: &str) -> String {
+  let mut out = String::with_capacity(text.len());
+  let mut depth = 0u32;
+  for c in text.chars() {
+    match c {
+      '（' => depth += 1,
+      '）' => depth = depth.saturating_sub(1),
+      _ if depth == 0 => out.push(c),
+      _ => {}
+    }
+  }
+  out
+}
+
+/// 取 `dBi` 之前表示量级的数字片段（`约 2.15`、`车台 2–4`、`约 -10~0` 等）。
+fn trailing_number_expr(head: &str) -> &str {
+  let end = head
+    .char_indices()
+    .rev()
+    .take_while(|&(_, c)| matches!(c, '0'..='9' | '.' | '-' | '–' | '~' | ' '))
+    .last()
+    .map_or(head.len(), |(index, _)| index);
+  head[end..].trim()
+}
+
+/// 解析一段量级表达式：`X`（单值）或 `X–Y` / `X~Y`（区间，负号用 ASCII `-`）。
+fn parse_band_expr(expr: &str) -> Option<GainBand> {
+  if let Some((lo, hi)) = expr.split_once(['–', '~']) {
+    let lo = lo.trim().parse::<f64>().ok()?;
+    let hi = hi.trim().parse::<f64>().ok()?;
+    return (lo <= hi).then_some(GainBand { lo, hi });
+  }
+  let value = expr.trim().parse::<f64>().ok()?;
+  Some(GainBand {
+    lo: value,
+    hi: value,
+  })
+}
+
+/// 从 `gain` 文本归出增益尺区间（呈现派生）。
+///
+/// 规则：每个 `；` 分段单独看；去掉全角括号内的补充说明后找结尾的 `dBi` / `dBi+`；
+/// 「远低于 …」这类只给方向的段不落尺；没有 `dBi` 的 `+3 dB` 是相对增量。
+/// `gain` 原文仍是唯一事实，改动文本时本函数与单测会一起暴露不一致。
+#[must_use]
+pub fn gain_bands(gain: &str) -> GainBands {
+  let mut bands = [GainBand { lo: 0.0, hi: 0.0 }; 2];
+  let mut len = 0usize;
+  let mut open = false;
+  for part in gain.split('；') {
+    let clean = strip_parentheses(part);
+    let trimmed = clean.trim();
+    if trimmed.contains("远低于") {
+      continue;
+    }
+    let (head, part_open) = if let Some(head) = trimmed.strip_suffix("dBi+") {
+      (head, true)
+    } else if let Some(head) = trimmed.strip_suffix("dBi") {
+      (head, false)
+    } else {
+      continue;
+    };
+    let Some(band) = parse_band_expr(trailing_number_expr(head)) else {
+      continue;
+    };
+    if len < bands.len() {
+      bands[len] = band;
+      len += 1;
+      open |= part_open;
+    }
+  }
+  // `relative` 只在没有区间时成立：无 `dBi` 而带 `+N dB` 的文本（如天线阵列）。
+  let relative = len == 0 && !gain.contains("dBi") && gain.contains('+') && gain.contains("dB");
+  GainBands {
+    bands,
+    len: len as u8,
+    open,
+    relative,
+  }
+}
+
 /// 常见业余天线型式。
 ///
 /// 顺序按「从基础到专用」：基础偶极类 → 全向垂直类 → 定向高增益类 → 环与接收类 →
@@ -246,6 +365,111 @@ pub const ANTENNA_THEORY: &[(&str, &str)] = &[
   ),
 ];
 
+/// 一个天线族：`key` 供样式与测试定位，`abbrs` 按 `ANTENNAS` 顺序列出族内型式。
+///
+/// 数组顺序即「从基础到专用」的 6 段（F1…F6），与 core 顶部注释一致。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AntennaFamily {
+  pub key: &'static str,
+  pub abbrs: &'static [&'static str],
+}
+
+/// 六个天线族（5 / 3 / 5 / 3 / 4 / 1 型）。
+pub const ANTENNA_FAMILIES: &[AntennaFamily] = &[
+  AntennaFamily {
+    key: "dipole",
+    abbrs: &["DP", "FoldDP", "VDP", "Inv-V", "EFHW"],
+  },
+  AntennaFamily {
+    key: "vertical",
+    abbrs: &["GP", "Whip", "J-Pole"],
+  },
+  AntennaFamily {
+    key: "directional",
+    abbrs: &["YAGI", "LPDA", "Dish", "Helix", "Array"],
+  },
+  AntennaFamily {
+    key: "loop",
+    abbrs: &["Loop", "MagLoop", "K9AY"],
+  },
+  AntennaFamily {
+    key: "travel",
+    abbrs: &["LongWire", "T2FD", "Rhombic", "Beverage"],
+  },
+  AntennaFamily {
+    key: "ref",
+    abbrs: &["Isotropic"],
+  },
+];
+
+/// 用途索引的四个常问：每问给出已有型式的缩写（不新增推荐顺序）。
+pub const ANTENNA_PICKS: &[&[&str]] = &[
+  &["YAGI", "LPDA", "Rhombic", "Dish", "Helix"],
+  &["MagLoop", "VDP", "J-Pole", "Whip"],
+  &["EFHW", "Inv-V", "LongWire", "T2FD"],
+  &["K9AY", "Beverage", "Loop"],
+];
+
+/// 每个用途下的按钮各算一个入口，和型式册收录的总数无关。
+#[must_use]
+pub fn antenna_pick_count() -> usize {
+  ANTENNA_PICKS.iter().map(|row| row.len()).sum()
+}
+
+/// 六条理论要点各自原文中的公式片段（与 `ANTENNA_THEORY` 同序、是正文子串）。
+pub const ANTENNA_THEORY_FORMULAS: [&str; 6] = [
+  "r = 2D²/λ",
+  "1/Q",
+  "增益 = 方向性 × 效率",
+  "Ae = G·λ² / (4π)",
+  "dB/K",
+  "0.5–1λ",
+];
+
+/// 按缩写查一条型式。
+#[must_use]
+pub fn antenna_by_abbr(abbr: &str) -> Option<&'static AntennaType> {
+  ANTENNAS.iter().find(|a| a.abbr == abbr)
+}
+
+/// 族级增益跨度：取该族所有落尺区间的并集；只有相对增量时返回 `None`。
+#[must_use]
+pub fn family_gain_span(family: &AntennaFamily) -> Option<(f64, f64)> {
+  let mut lo = f64::INFINITY;
+  let mut hi = f64::NEG_INFINITY;
+  let mut found = false;
+  for abbr in family.abbrs {
+    let Some(entry) = antenna_by_abbr(abbr) else {
+      continue;
+    };
+    for band in gain_bands(entry.gain).as_slice() {
+      lo = lo.min(band.lo);
+      hi = hi.max(band.hi);
+      found = true;
+    }
+  }
+  found.then_some((lo, hi))
+}
+
+/// 增益数字的显示文本：最多两位小数，去掉末尾的 `0` 与小数点（`2.15`、`-5`、`0`）。
+#[must_use]
+pub fn format_gain_number(value: f64) -> String {
+  let text = format!("{value:.2}");
+  text.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+/// 族级 / 单条增益跨度的显示文本（`2–2.15 dBi`、`0 dBi`）。
+#[must_use]
+pub fn format_gain_span(lo: f64, hi: f64) -> String {
+  let lo = format_gain_number(lo);
+  let hi = format_gain_number(hi);
+  if lo == hi {
+    format!("{lo} dBi")
+  } else {
+    format!("{lo}–{hi} dBi")
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -307,5 +531,141 @@ mod tests {
     // 近场边界公式与 G/T 口径应在要点中出现。
     assert!(ANTENNA_THEORY.iter().any(|(_, d)| d.contains("2D²/λ")));
     assert!(ANTENNA_THEORY.iter().any(|(_, d)| d.contains("dB/K")));
+  }
+
+  fn bands_of(abbr: &str) -> (Vec<(f64, f64)>, bool, bool) {
+    let entry = antenna_by_abbr(abbr).expect("缩写应存在");
+    let bands = gain_bands(entry.gain);
+    (
+      bands.as_slice().iter().map(|b| (b.lo, b.hi)).collect(),
+      bands.open,
+      bands.relative,
+    )
+  }
+
+  #[test]
+  fn gain_bands_follow_the_gain_text_of_every_type() {
+    let expected: [(&str, &[(f64, f64)]); 21] = [
+      ("DP", &[(2.15, 2.15)]),
+      ("FoldDP", &[(2.15, 2.15)]),
+      ("VDP", &[(2.15, 2.15)]),
+      ("Inv-V", &[(2.0, 2.0)]),
+      ("EFHW", &[(2.15, 2.15)]),
+      ("GP", &[(0.0, 3.0)]),
+      ("Whip", &[(2.0, 4.0), (-5.0, 0.0)]),
+      ("J-Pole", &[(2.0, 3.0)]),
+      ("YAGI", &[(5.0, 15.0)]),
+      ("LPDA", &[(5.0, 12.0)]),
+      ("Dish", &[(15.0, 30.0)]),
+      ("Helix", &[(10.0, 15.0)]),
+      ("Array", &[]),
+      ("Loop", &[(3.0, 3.0)]),
+      ("MagLoop", &[(-10.0, 0.0)]),
+      ("K9AY", &[(-25.0, -15.0)]),
+      ("LongWire", &[(1.0, 5.0)]),
+      ("T2FD", &[(0.0, 3.0)]),
+      ("Rhombic", &[(10.0, 20.0)]),
+      ("Beverage", &[(-10.0, 0.0)]),
+      ("Isotropic", &[(0.0, 0.0)]),
+    ];
+    for (abbr, want) in expected {
+      let (got, open, relative) = bands_of(abbr);
+      assert_eq!(got, want, "{abbr} 的增益区间");
+      assert_eq!(open, abbr == "Dish", "{abbr} 的开口标记");
+      assert_eq!(relative, abbr == "Array", "{abbr} 的相对增量标记");
+    }
+  }
+
+  #[test]
+  fn gain_bands_skip_direction_only_parts_and_parenthetical_upper_bound() {
+    // 测向小环只写「远低于 0 dBi」，不猜数值；括号里的 5.15 dBi 上限不是常规读数。
+    assert_eq!(bands_of("Loop").0, vec![(3.0, 3.0)]);
+    assert_eq!(bands_of("GP").0, vec![(0.0, 3.0)]);
+    // 鞭状天线的车台与手台是两个场景，两段都画。
+    assert_eq!(bands_of("Whip").0, vec![(2.0, 4.0), (-5.0, 0.0)]);
+    // 相对增量不落尺：区间为空且标了 relative。
+    let (got, open, relative) = bands_of("Array");
+    assert!(got.is_empty() && !open && relative);
+  }
+
+  #[test]
+  fn family_spans_cover_every_family() {
+    let expected = [
+      ("dipole", 2.0, 2.15, "2–2.15 dBi"),
+      ("vertical", -5.0, 4.0, "-5–4 dBi"),
+      ("directional", 5.0, 30.0, "5–30 dBi"),
+      ("loop", -25.0, 3.0, "-25–3 dBi"),
+      ("travel", -10.0, 20.0, "-10–20 dBi"),
+      ("ref", 0.0, 0.0, "0 dBi"),
+    ];
+    assert_eq!(ANTENNA_FAMILIES.len(), expected.len());
+    for (family, (key, lo, hi, text)) in ANTENNA_FAMILIES.iter().zip(expected) {
+      assert_eq!(family.key, key);
+      let span = family_gain_span(family).expect("每族都有落尺区间");
+      assert!((span.0 - lo).abs() < f64::EPSILON, "{key} 下限");
+      assert!((span.1 - hi).abs() < f64::EPSILON, "{key} 上限");
+      assert_eq!(format_gain_span(span.0, span.1), text, "{key} 跨度文本");
+    }
+  }
+
+  #[test]
+  fn families_cover_every_type_once_in_core_order() {
+    let counts: Vec<usize> = ANTENNA_FAMILIES
+      .iter()
+      .map(|family| family.abbrs.len())
+      .collect();
+    assert_eq!(counts, vec![5, 3, 5, 3, 4, 1]);
+    let flat: Vec<&str> = ANTENNA_FAMILIES
+      .iter()
+      .flat_map(|family| family.abbrs.iter().copied())
+      .collect();
+    let core: Vec<&str> = ANTENNAS.iter().map(|a| a.abbr).collect();
+    assert_eq!(flat, core, "族分组的展开顺序应与 ANTENNAS 一致");
+    let mut unique = flat.clone();
+    unique.sort_unstable();
+    unique.dedup();
+    assert_eq!(unique.len(), flat.len(), "每条型式只属于一个族");
+  }
+
+  #[test]
+  fn picks_reference_existing_types() {
+    assert_eq!(ANTENNA_PICKS.len(), 4);
+    assert_eq!(antenna_pick_count(), 16);
+    for items in ANTENNA_PICKS {
+      assert!((3..=5).contains(&items.len()));
+      for abbr in *items {
+        assert!(
+          antenna_by_abbr(abbr).is_some(),
+          "用途索引中的 {abbr} 不在型式表里"
+        );
+      }
+      let mut sorted: Vec<&str> = items.to_vec();
+      sorted.sort_unstable();
+      sorted.dedup();
+      assert_eq!(sorted.len(), items.len(), "同一用途行内不应重复");
+    }
+  }
+
+  #[test]
+  fn theory_formulas_are_substrings_of_theory_text() {
+    assert_eq!(ANTENNA_THEORY_FORMULAS.len(), ANTENNA_THEORY.len());
+    for ((_, desc), formula) in ANTENNA_THEORY.iter().zip(ANTENNA_THEORY_FORMULAS) {
+      assert!(
+        desc.contains(formula),
+        "公式片段「{formula}」应是正文子串：{desc}"
+      );
+    }
+  }
+
+  #[test]
+  fn gain_scale_and_number_format() {
+    assert!((gain_pct(GAIN_DOMAIN_LO) - 0.0).abs() < f64::EPSILON);
+    assert!((gain_pct(GAIN_DOMAIN_HI) - 100.0).abs() < 1e-9);
+    assert!((gain_pct(0.0) - 45.4545).abs() < 0.01);
+    assert_eq!(format_gain_number(2.15), "2.15");
+    assert_eq!(format_gain_number(-5.0), "-5");
+    assert_eq!(format_gain_number(0.0), "0");
+    assert_eq!(format_gain_number(30.0), "30");
+    assert_eq!(format_gain_span(2.15, 2.15), "2.15 dBi");
   }
 }

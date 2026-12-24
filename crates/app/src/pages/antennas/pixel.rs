@@ -2,16 +2,15 @@ use ham_web_core::antennas::{ANTENNA_THEORY, ANTENNAS};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
-use crate::util::set_title;
 
 use super::antenna_card::AntennaCard;
 use crate::components::common::ConceptsSection;
 use crate::data;
 use crate::i18n::t;
 
+/// 像素风旧版天线型式页：页头 + 21 张卡片 + 理论要点。
 #[component]
-pub fn AntennasPage() -> impl IntoView {
-  set_title("shell.antenna-types");
+pub(super) fn PixelAntennasPage() -> impl IntoView {
   // 卡片与理论要点都是 `crates/core` 正文（渲染时走 [`data::kt`]）：本页自带页头、
   // 没套 KnowledgePage 外壳，所以译文得自己确保在拉。
   data::use_knowledge_i18n();

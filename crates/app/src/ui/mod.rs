@@ -175,6 +175,7 @@ pub use progress::{Progress, ProgressTone};
 pub use radio::{RadioGroup, RadioGroupItem};
 pub use readout::{Readout, ReadoutTone};
 pub use scrollbar::ScrollBar;
+pub(crate) use scrollbar::bottom_inset;
 pub use select::{Select, SelectGroup, SelectItem};
 pub use separator::Separator;
 pub use simple_select::{SelectOption, SimpleSelect};
