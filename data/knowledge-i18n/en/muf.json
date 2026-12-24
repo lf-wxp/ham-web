@@ -5,7 +5,10 @@
   "MUF 最高可用频率": "MUF (maximum usable frequency)",
   "OWF 最佳工作频率": "OWF (optimum working frequency)",
   "业界常用的传播预测软件，输入两端位置与时间预测可用波段。": "A widely used propagation prediction program: enter both ends and the time to predict usable bands.",
+  "两端位置 + 时间": "Both ends + time",
+  "低于它 → 吸收 / 噪声": "Below it → absorption / noise",
   "低波段（160m/80m/40m）更可靠，高波段受限。": "The low bands (160 m/80 m/40 m) are more reliable and the high bands are limited.",
+  "各波段": "All bands",
   "各波段的黄金时间，传播变化快。": "The golden hours on every band, when propagation changes fast.",
   "夜间": "Night",
   "太阳活动低年": "Years of low solar activity",
@@ -13,5 +16,6 @@
   "电离层能反射回地面的最高频率，高于它信号穿透电离层。": "The highest frequency the ionosphere can reflect back to Earth; above it the signal penetrates the ionosphere.",
   "白天 · 高太阳活动": "Daytime · high solar activity",
   "约为 MUF 的 85%，最可靠的通信频率。": "About 85% of the MUF — the most reliable frequency for communication.",
-  "能被接收的最低频率，低于它信号被吸收或噪声淹没。": "The lowest frequency that can be received; below it the signal is absorbed or buried in noise."
+  "能被接收的最低频率，低于它信号被吸收或噪声淹没。": "The lowest frequency that can be received; below it the signal is absorbed or buried in noise.",
+  "高于它 → 穿透": "Above it → penetration"
 }

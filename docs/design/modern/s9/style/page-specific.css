@@ -28623,7 +28623,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-muf-curve-svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 132px;
   margin-top: 2px;
 }
 
@@ -28649,9 +28649,13 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-muf-curve-axis {
   display: flex;
   justify-content: space-between;
-  padding: 0 14px;
   color: var(--muted);
   font-size: 10px;
+}
+
+.s9-muf-curve-axis span {
+  flex: 0 0 40px;
+  text-align: center;
 }
 
 .s9-muf-matrix-foot {

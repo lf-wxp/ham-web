@@ -97,6 +97,11 @@ async function inspect(side, { prefix, charts, w }) {
       near(box.height, vh, 'viewBox 高');
       near(box.width, w < 1024 ? Math.max(vw, sw * vh / maxH) : vw, 'viewBox 宽');
       near(height, Math.min(maxH, sw * vh / vw), '渲染高度');
+      if (prefix === 'muf') {
+        const x = svg.querySelector('circle[r="3"]').cx.baseVal.value;
+        const mhz = 1.8 + (x - 24) / (box.width - 48) * (28.4 - 1.8);
+        near(mhz, 22.78, 'OWF 应为 26.8 MHz 的 85%', 0.01);
+      }
       if (prefix === 'mlab') {
         const line = svg.querySelector('.s9-mlab-bench-fwd');
         const end = line.getPointAtLength(line.getTotalLength());
@@ -141,6 +146,7 @@ const inlineCases = [
   { route: 'aurora', selectors: ['.s9-au-oval-svg'] },
   { route: 'solar', selectors: ['.s9-sl-sun-svg'] },
   { route: 'eme', selectors: ['.s9-eme-link-svg', '.s9-eme-profile-svg'] },
+  { route: 'muf', selectors: ['.s9-muf-curve-svg'] },
   { route: 'nvis', selectors: ['.s9-nvis-disc-svg'] },
   { route: 'receiver', selectors: ['.s9-rcv-fig'] },
   { route: 'filters', selectors: ['.s9-flt-curve--mini'] },
@@ -160,6 +166,60 @@ const inlineCases = [
   { route: 'psk-decode', selectors: ['.s9-psk-session-mark > svg'] },
 ];
 
+async function inspectMufCurve(svg, pixel) {
+  await document.fonts.ready;
+  const rect = svg.getBoundingClientRect();
+  const near = (actual, expected, label) => {
+    if (!(Math.abs(actual - expected) < 0.2)) throw new Error(`${label}：${actual} ≠ ${expected}`);
+  };
+  near(rect.height, 132, '逐时曲线高度');
+  const x = hour => rect.left + 20 + (rect.width - 40) * hour / 24;
+  const ticks = svg.parentElement.querySelectorAll('.s9-muf-curve-axis span');
+  near(ticks.length, 5, '刻度数');
+  ticks.forEach((tick, i) => {
+    const expected = `${String(i * 6).padStart(2, '0')}:00`;
+    if (tick.textContent !== expected) throw new Error(`刻度应为 ${expected}`);
+    const range = document.createRange();
+    range.selectNodeContents(tick);
+    const box = range.getBoundingClientRect();
+    near(box.left + box.width / 2, x(i * 6), tick.textContent);
+    if (tick.scrollWidth > tick.clientWidth || box.left < rect.left || box.right > rect.right) {
+      throw new Error(`逐时刻度越界：${tick.textContent}`);
+    }
+  });
+  const screenX = value => new DOMPoint(value, 0).matrixTransform(svg.getScreenCTM()).x;
+  for (const kind of ['muf', 'luf']) {
+    const path = svg.querySelector(`.s9-muf-curve-${kind}`);
+    const points = path.getAttribute('d').trim().split(/[ML]/).slice(1).map(p => p.trim().split(/\s+/).map(Number));
+    near(points.length, 25, `${kind} 采样点数`);
+    points.forEach(([px], h) => near(screenX(px), x(h), `${kind} ${h}:00`));
+    near(points[24][1], points[0][1], `${kind} 日界闭合`);
+  }
+  const scrub = svg.closest('.s9-muf-matrix').querySelector('[data-muf-scrub]');
+  const marker = svg.querySelector('.s9-muf-curve-mark');
+  const check = h => near(screenX(marker.getPointAtLength(0).x), x(h), `查看 ${h}:00`);
+  check(Number(scrub.getAttribute('aria-valuenow')));
+  if (!pixel) {
+    const curve = svg.querySelector('.s9-muf-curve-muf');
+    for (const [key, h] of [['Home', 0], ['PageUp', 6], ['PageUp', 12], ['PageUp', 18], ['End', 23]]) {
+      scrub.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      near(Number(scrub.getAttribute('aria-valuenow')), h, '滑杆整点');
+      const cell = svg.closest('.s9-muf-matrix').querySelector('.s9-muf-cell[aria-pressed="true"]');
+      near(Number(cell.dataset.hour), h, '选中格整点');
+      check(h);
+      if (!curve.isConnected) throw new Error('切换时刻不应重建折线');
+    }
+    // 原稿缓存的是初始时刻；同一节点再次重绘时不能把 23 点改回初始标记。
+    svg.parentElement.style.width = '240px';
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const resized = svg.getBoundingClientRect();
+    const mark = svg.querySelector('.s9-muf-curve-mark').getPointAtLength(0);
+    near(screenX(mark.x), resized.left + 20 + (resized.width - 40) * 23 / 24, '改宽后查看时刻');
+    svg.parentElement.style.removeProperty('width');
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+}
+
 async function verifyInline(pixel, w) {
   const tab = await browser.newPage({ viewport: { width: 1600, height: 960 }, reducedMotion: 'reduce' });
   const board = pixel ? 'pixel/pixel-press.html' : 'modern/s9-console-design.html';
@@ -173,7 +233,7 @@ async function verifyInline(pixel, w) {
       }, { pixel, route });
       for (const [index, sel] of selectors.entries()) {
         const target = root.locator(sel).first();
-        if (index === 0 && !pixel) {
+        if (index === 0 && (!pixel || route === 'muf')) {
           await target.waitFor({ state: 'attached', timeout: 10000 });
         } else {
           // Pixel Press 快照可能早于 S9 发布（如状态卡小屏），缺省的可选图元跳过。
@@ -185,6 +245,7 @@ async function verifyInline(pixel, w) {
         }
         // 等 ResizeObserver 回调完成重绘后再读 viewBox / CTM。
         await target.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        if (route === 'muf') await target.evaluate(inspectMufCurve, pixel);
         const items = await root.locator(sel).evaluateAll((els) => els.map((el) => {
           const r = el.getBoundingClientRect();
           const vb = (el.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);

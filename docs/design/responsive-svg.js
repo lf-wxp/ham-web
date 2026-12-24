@@ -674,6 +674,16 @@ window.HAM_RESPONSIVE_SVG = (() => {
   });
   const scaleX = (baseVw, opts) => stretch(baseVw, (vw) => ({ a: 0, b: vw / baseVw }), opts);
 
+  // 两端留半个 HTML 刻度盒；重绘从原稿取折线，但游标要跟随当前选择，不能退回挂载时刻。
+  const mufInset = 20;
+  const mufHourX = (hour, vw = 1000) => mufInset + (vw - 2 * mufInset) * hour / 24;
+  const markMufHour = (svg) => {
+    const scrub = svg.closest('.s9-muf-matrix').querySelector('[data-muf-scrub]');
+    const hour = Number(scrub.getAttribute('aria-valuenow'));
+    const x = mufHourX(hour, svg.viewBox.baseVal.width);
+    svg.querySelector('.s9-muf-curve-mark').setAttribute('d', `M${f(x)} 18V114`);
+  };
+
   /* ---------- 页内示意小图（随卡片 / 容器宽度重绘，不横向拉伸） ----------
      与页头图例同一契约，但高度由 CSS 写死或随容器铺满，所以 viewBox 高度保持原设计高度，
      宽度按元素盒子的宽高比换算（vh × 盒宽 / 盒高）；x / y 缩放系数一致，
@@ -951,6 +961,14 @@ window.HAM_RESPONSIVE_SVG = (() => {
     // 页内示意小图（随卡片 / 容器宽度重绘，不横向拉伸）：高度由 CSS 写死或随容器铺满，
     // `fit: 'box'` 让 viewBox 宽高比跟随元素盒子；登记表见 s9-console-design-spec.md §3.8。
     { sel: '.s9-sp-trace-svg', vw: 420, vh: 120, fit: 'box', draw: drawSpTrace },
+    {
+      sel: '.s9-muf-curve-svg', vw: 1000, vh: 132, fit: 'box',
+      draw: stretch(1000, (vw) => {
+        const b = (vw - 2 * mufInset) / (1000 - 2 * mufInset);
+        return { a: mufInset * (1 - b), b };
+      }),
+      afterDraw: markMufHour,
+    },
     { sel: '.s9-stat-spark', vw: 120, vh: 18, fit: 'box', draw: scaleX(120) },
     { sel: '.s9-swf-spec-svg', vw: 640, vh: 170, fit: 'box', draw: scaleX(640) },
     { sel: '.s9-swf-mini-svg', vw: 120, vh: 40, fit: 'box', draw: scaleX(120) },
@@ -1025,6 +1043,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     el.removeAttribute('preserveAspectRatio');
     el.setAttribute('viewBox', `0 ${spec.y0 || 0} ${f(vw)} ${vh}`);
     el.innerHTML = spec.draw(vw, originalOf(el), el);
+    spec.afterDraw?.(el);
   };
 
   const observer = typeof ResizeObserver !== 'undefined'
@@ -1052,5 +1071,5 @@ window.HAM_RESPONSIVE_SVG = (() => {
   }
   if (!observer) window.addEventListener('resize', () => mount());
 
-  return { mount };
+  return { mount, mufHourX, markMufHour };
 })();

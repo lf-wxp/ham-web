@@ -1,4 +1,4 @@
-# S9 同步、实时数据与极光页审核清单
+# S9 同步、实时数据、极光与传播预测页审核清单
 
 用于跟踪 2026-12-23 `refactory-review` 的提交前整改。勾选表示修复已落地，实际运行的验证与未覆盖范围单列在末尾。协议与口径以[账号同步](../domain/account-sync.md)、[存储](../reference/storage.md)、[接口](../reference/api.md)与[极光落地记录](../design/modern/s9-aurora-page-redesign.md) §12 为准。
 
@@ -59,3 +59,42 @@
 - [x] 发布版 Chromium（`dist/` + `ham-web-server`）：`aurora_modern.spec.ts` **12/12**（三语 × 14 档版式、对比度自测、5 组 axe、像素风三语；椭圆断言改为固定 240×150 `viewBox` / 盒居中 / 环带与射线相对位置）、`responsiveness.spec.ts -g "现代风极光通信"` **1/1**、`smoke.spec.ts -g "/aurora"` 浅 / 深 **2/2**、`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 限定 `/aurora` 现代 / 像素各 **3/3**。
 - [x] 设计板：`node docs/design/pixel/press/tools/responsive-svg.mjs` S9 / Pixel Press × 360–1024 七档通过（含 `pg_aurora` 固定比例锁盒；页内小图 36 页 160–174 张不拉伸）；`press.mjs check` 通过（197 条清单 / 185 份逐页文档 / 185 份页面样式一致）。
 - [ ] 未覆盖：未跑全站完整 Playwright 与 Firefox / WebKit 跨内核；未连接真实上游服务或线上账号（沿用第一轮边界）。
+
+## 6. 传播预测页审核（2026-12-23）
+
+`refactory-review` 对照 `f1d2bc43` 审核 `/muf` 的 64 个未提交文件（首轮记录 49 项，第二轮复核扩至 64 项，见 §7）。以下按[工程分级](code-quality.md) §1.2 跟踪；M8、M9 是两套皮肤都要修的存量问题。设计取舍见[传播预测落地记录](../design/modern/s9-muf-page-redesign.md) §11。
+
+- [x] M1 · P1 逐时曲线：原来 23 个间隔与 24 小时刻度错位。`MufCurveGeometry` 统一采样点与游标；单测用不同的 23 时、零时数据验证闭合，浏览器对照真实刻度中心。
+- [x] M2 · P1 矩阵参数：`HeatForm` 恢复月份 ±1、太阳黑子数 ±10 的触屏按钮，点击验证重算与上下限。
+- [x] M3 · P2 窄屏曲线：`CurveBlock` 按实际尺寸重绘，避免固定比例缩成细条；设计板与产品同验高度、比例和游标。
+- [x] M4 · P2 闸门图：按 MUF 的 85% 定位 OWF，不从 LUF 起算；用两端波段刻点反推频率验证图例。
+- [x] M5 · P2 两套皮肤共用 `heat.rs`、`p2p.rs`；参数解析和响应模型移至 `muf::forecast`，单测覆盖预览默认值、提交校验、地方时进位及太阳活动回退。
+- [x] M6 · P3 三语页头、面板与失败提示改为联网、离线和估算说明，不展示接口路径或开发命令。
+- [x] M7 · P3 更正[体积记录](performance.md) §5 的样式表预算余量百分比（按发布构建为 2,222 B ≈ 1.67%），复核通过。
+- [x] M8 · 遗留：`P2pState` 用请求序号使旧结果失效；单测覆盖五个字段、改回原值、重试、迟到成功与失败、卸载，浏览器实测请求途中改参。
+- [x] M9 · 遗留：两端网格都通过 `lat_lon_from_grid` 才能提交。双皮肤验证 `BADX` 零请求，合法网格单独模拟 503；数字留空不再提交旧值。
+
+### 6.1 验证
+
+- [x] 工程门禁：`cargo make ci` 独立重跑通过，含传播预测新增的 core 17 条、app 6 条单测，三语各 8,127 条词条和发布构建。68 项资源均在预算内，未再上调审核前的上限；基线见 `perf-budget.json` 与[性能记录](performance.md) §5。2026-12-24 对 64 文件 diff 的复跑见 §7.1。
+- [x] 设计板：`press-check` 与 `node docs/design/pixel/press/tools/responsive-svg.mjs` 通过。S9 / Pixel Press 在 360–1024px 七档验证 OWF 频率、曲线刻度、采样点、日界闭合与游标。
+- [x] 发布版 Chromium：`muf_modern.spec.ts` **15/15**（含三语 × 14 档、5 组 axe、双皮肤预测），`responsiveness.spec.ts` 首帧 **1/1**，`waveform_lab.spec.ts` 热力卡 **3/3**，`smoke.spec.ts` 深浅主题 **2/2**。此前缺知识库词典的英、西语用例已用 `postbuild` 产物复验通过。
+- [x] `MOBILE_ONLY=/muf I18N_ONLY=/muf` 下，`mobile_overflow.spec.ts` 和 `i18n_layout.spec.ts` 现代风、像素风各 **6/6**。以上共 **33/33**，未覆盖其他路由或其他浏览器内核；预测响应使用受控样本验证，不代表上游可用性。
+
+## 7. 传播预测页审核 · 第二轮（2026-12-24）
+
+`refactory-review` 对 `/muf` 当前 64 个未提交文件复核：P1 无；代码行为与文案清理通过，余 1 项 P2 门禁记录与 4 项 P3 文档 / 清理项。以下按[工程分级](code-quality.md) §1.2 跟踪。
+
+- [x] R1 · P2 门禁记录与 diff 不一致：§6 原记 49 个文件，复核时为 64 个文件（含体积预算上调）。2026-12-24 对当前 diff 复跑 `cargo make ci` 通过（见 §7.1），并把文件数与核对结果回填到 §6 / §6.1 与本节。
+- [x] R2 · P3 落地记录误引未使用词条：`s9-muf-page-redesign.md` §11 去掉未使用的复用词条 `knowledge.lc-tip-count`（页面实际复用 `au-band-count` / `mdm-concept-count` / `muf-advice-count` / `eme-read-az` / `exam.formula-item-count`）。
+- [x] R3 · P3 设计文档路径与阶段口径：功能基线的 `heatmap_card.rs` / `voacap_card.rs` 指向现行 `pixel/`；§7.4「不改产品页…」标注为设计阶段口径并被 §11 取代。
+- [x] R4 · P3 预测按钮原生 `title` 挂整段面板说明：移除 `modern/p2p_panel.rs` 与 `pixel/voacap_card.rs` 两处 `title`（设计板按钮无 tooltip，长句与面板 intro 重复并造成读屏重复播报）；同步在 §11 登记。
+- [x] R5 · P3 未登记的样例态偏差：在 §11 登记 02 点对点默认空值（两端网格 / 最佳时段），说明设计板的 OM89 / IO91 / 10:00 UTC 为样本态。
+- [x] R6 · 可选微项：矩阵 240 格 `data-on` 改为仅在选中时输出（`then_some("1")`）；像素风 `HeatmapCard::curve_path` 改 `map.with` 借用，不再克隆整份 Heatmap。
+
+### 7.1 验证
+
+- [x] 读码与守卫：`cargo fmt --all --check`；`cargo make i18n-pack` / `i18n-check` / `knowledge-i18n-check` / `check-ui` / `check-structure` / `e2e-check` / `press-check` 通过。
+- [x] 单元与 clippy：`cargo test -p ham-web-core`（2,334 通过）、`cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo test -p ham-web-app`（250 通过）、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- [x] 开发构建 Chromium（`http://127.0.0.1:3000`）：`muf_modern.spec.ts` **13/15** 通过，2 条 en / es 译文用例失败定位在 `muf_modern.spec.ts:1098`，因 dev 服务器 `/data/knowledge-i18n/en.json` 返回 `index.html`（[已知环境问题](testing.md) ①）；`responsiveness.spec.ts -g "现代风传播预测"` **1/1** 通过。
+- [x] 门禁复核（2026-12-24）：`cargo make ci` 通过（fmt-check / 全仓 clippy / 全仓单测 / i18n-pack + i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check）。68 项资源均在预算内：主包 wasm br 3,151,125 B（预算 3,156,000 B，余量 4,875 B ≈ 0.15%）、样式表 br 130,778 B（预算 133,000 B，余量 2,222 B ≈ 1.67%）、JS 胶水 16,759 B、`sw.js` 5,245 B；实测数字已回填[性能记录](performance.md) §5 与 `perf-budget.json` 基线（上限未变）。

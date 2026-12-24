@@ -282,6 +282,7 @@ S9.motion = {
 | 选择器 | 原 `viewBox` | 高度来源 | 所属页面 |
 | --- | --- | --- | --- |
 | `.s9-sp-trace-svg` | `0 0 420 120` | CSS 112 / 104 / 96 / 84px（断点） | 特殊传播方式 |
+| `.s9-muf-curve-svg` | `0 0 1000 132` | CSS 132px，左右各留 20px 对齐 HTML 刻度中心 | 传播预测（24 个 UTC 小时间隔，次日 00:00 闭合；`afterDraw` 按当前查看时刻恢复游标） |
 | `.s9-stat-spark` | `0 0 120 18` | CSS 18px | 统计卡（进度 / 收藏 / 浏览 / 日志 / 组件板） |
 | `.s9-swf-spec-svg` | `0 0 640 170` | 铺满 `.s9-swf-plot` | SDR 瀑布图 |
 | `.s9-swf-mini-svg` | `0 0 120 40` | 铺满状态卡屏 | SDR 瀑布图 |
@@ -345,7 +346,7 @@ S9.motion = {
 
 **【必须】** 验收设计板时在 `?w=360 / 390 / 480 / 640 / 768 / 1023 / 1024`（S9 与 Pixel Press 两版）实测：窄屏侧栏与页头等宽，卡片铺满侧栏；`viewBox` 宽度桌面为原值、窄屏随宽度增大，`getBoundingClientRect().height` 不超过 `maxH`，页面无横向溢出。改过样式后跑 `node docs/design/pixel/press/tools/press.mjs build` 与 `check`（Pixel Press 生成物不得手改），必要时用 `parity.mjs` 复核逐页样式。
 
-本表从天线分析仪到波形实验室的 20 页，以及页内小图 `fit: 'box'` / 固定比例小图的 36 个页面的不拉伸、viewBox 比例与锁盒检查，可在仓库根运行 `node docs/design/pixel/press/tools/responsive-svg.mjs` 批量验收（使用 `e2e` 的 Playwright 与 Chromium；地图与图标例外不在其中）。`design_board_a11y.spec.ts` 另在同一页面连续调整宽度，检查卡片、图形和测量实验室箭尖是否随容器重排。
+本表从天线分析仪到波形实验室的 20 页，以及页内小图 `fit: 'box'` / 固定比例小图的 37 个页面的不拉伸、viewBox 比例与锁盒检查，可在仓库根运行 `node docs/design/pixel/press/tools/responsive-svg.mjs` 批量验收（使用 `e2e` 的 Playwright 与 Chromium；地图与图标例外不在其中）。传播预测还检查闸门的 OWF 频率、刻度与采样点的屏幕坐标、日界闭合及 S9 切换时刻时的游标位置。`design_board_a11y.spec.ts` 另在同一页面连续调整宽度，检查卡片、图形和测量实验室箭尖是否随容器重排。
 
 ---
 

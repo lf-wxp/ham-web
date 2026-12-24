@@ -2131,5 +2131,60 @@
   },
   "knowledge.eme-req-col": "ITEM / REQUIREMENT / NOTE",
   "knowledge.eme-req-tag-col": "TAG",
-  "knowledge.eme-ops-title": "06 OPERATING"
+  "knowledge.eme-ops-title": "06 OPERATING",
+  "knowledge.muf-kicker": "PROPAGATION / FORECAST DESK",
+  "knowledge.muf-title-en": "HF FORECAST",
+  "knowledge.muf-scope": "The 24-hour opening matrix runs on your device and works offline. Point-to-point forecasts need an internet connection. If a forecast fails, you can still use the matrix. See /solar for solar activity, /propagation for the ionosphere and /special-prop for special propagation.",
+  "knowledge.muf-tag-local": "Local hourly calc",
+  "knowledge.muf-tag-api": "Point-to-point on demand",
+  "knowledge.muf-hour-count": {
+    "one": "{} hour",
+    "other": "{} hours"
+  },
+  "knowledge.muf-advice-count": {
+    "one": "{} tip",
+    "other": "{} tips"
+  },
+  "knowledge.muf-gate-title": "BAND GATE",
+  "knowledge.muf-gate-legend-luf": "Below LUF: absorbed",
+  "knowledge.muf-gate-legend-owf": "OWF: 85% × MUF",
+  "knowledge.muf-gate-legend-muf": "Above MUF: penetration",
+  "knowledge.muf-gate-note": {
+    "one": "The gates only show how the three relate and where the {} HF band sits; positions vary with path and time and are not readings from this page.",
+    "other": "The gates only show how the three relate and where the {} HF bands sit; positions vary with path and time and are not readings from this page."
+  },
+  "knowledge.muf-lite-aria": "LUF / OWF / MUF relationship",
+  "knowledge.muf-lite-luf": "Lowest usable",
+  "knowledge.muf-lite-owf": "85% × MUF",
+  "knowledge.muf-lite-muf": "Highest usable",
+  "knowledge.muf-matrix-title": "01 OPENING MATRIX",
+  "knowledge.muf-local-calc": "local calc",
+  "knowledge.muf-matrix-aria": {
+    "one": "Reliability matrix: {} HF band × 24 UTC hours",
+    "other": "Reliability matrix: {} HF bands × 24 UTC hours"
+  },
+  "knowledge.muf-scroll-aria": "Reliability matrix (scrolls horizontally)",
+  "knowledge.muf-matrix-foot": {
+    "one": "Cell shades mark reliability 0 / <25% / <50% / <75% / ≥75%; the best hour is the one with the largest sum of usable-band reliability across {} hour, ties going to the earlier hour; recommendations take the top 4 at that hour, showing fewer when fewer exist.",
+    "other": "Cell shades mark reliability 0 / <25% / <50% / <75% / ≥75%; the best hour is the one with the largest sum of usable-band reliability across {} hours, ties going to the earlier hour; recommendations take the top 4 at that hour, showing fewer when fewer exist."
+  },
+  "knowledge.muf-p2p-title": "02 POINT-TO-POINT",
+  "knowledge.muf-p2p-meta": "online on demand",
+  "knowledge.muf-p2p-foot": "Choose a time to account for daylight at the path midpoint, or leave it blank for the best window. Run the forecast again after changing any input.",
+  "knowledge.muf-path-title": "PATH",
+  "knowledge.muf-cell-title": "CELL",
+  "knowledge.muf-reco-title": "Recommended bands at this hour",
+  "knowledge.muf-reco-meta": "by reliability · TOP 4",
+  "knowledge.muf-viewing-label": "Viewing hour",
+  "knowledge.muf-read-distance": "Distance",
+  "knowledge.muf-read-local": "Mid-path local time",
+  "knowledge.muf-concepts-title": "03 CONCEPTS",
+  "knowledge.muf-concepts-foot": "The hint line is for scanning only; the OWF scale shows only its 85% ratio to MUF.",
+  "knowledge.muf-advice-title": "04 BAND ADVICE",
+  "knowledge.muf-advice-meta-tail": "condition → band",
+  "knowledge.muf-advice-foot": "Colours are for scanning only and do not show this page's forecast.",
+  "knowledge.muf-p2p-bands-aria": {
+    "one": "Usability and reliability of {} HF band",
+    "other": "Usability and reliability of {} HF bands"
+  }
 }

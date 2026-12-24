@@ -171,13 +171,6 @@ S9.mufSample = () => {
     if (score(h) > score(bestHour)) bestHour = h;
   }
 
-  const selected = S9.mufSel;
-  const ordered = rows
-    .map(row => ({ band: row.band, r: row.cells[selected.hour] }))
-    .filter(x => x.r > 0)
-    .sort((a, b) => b.r - a.r)
-    .slice(0, 4);
-
   return {
     ssn: SSN,
     month: MONTH,
@@ -187,34 +180,40 @@ S9.mufSample = () => {
     hops: 3,
     hopKm: 2717,
     elevationDeg: 6.0,
-    localHour: hours[selected.hour].local,
-    diurnalPct: Math.round(hours[selected.hour].d * 100),
-    fof2: hours[selected.hour].muf / MUF_FACTOR,
+    fof2: hours[10].muf / MUF_FACTOR,
     hours,
     rows,
     score,
     bestHour,
-    selected,
-    top: ordered,
+    selected: S9.mufSel,
   };
 };
 
 S9.MUF_SAMPLE = S9.mufSample();
 
-/* 选中「波段 × 时刻」：右侧 CELL 读数、推荐前 4 与时间轴标记都由它派生，重渲染后一起更新。 */
+/* 拖动只更新选择、侧栏与曲线游标；保留滑杆焦点、矩阵滚动位置与已重绘的两条折线。 */
 S9.mufPick = (band, hour, quiet) => {
   const nextBand = band || S9.mufSel.band;
   const nextHour = Math.min(23, Math.max(0, Math.round(Number(hour) || 0)));
   if (nextBand === S9.mufSel.band && nextHour === S9.mufSel.hour) return;
-  const hadFocus = document.activeElement instanceof Element && document.activeElement.matches('[data-muf-scrub]');
+  const panel = $('#board .s9-muf-matrix');
+  const cell = panel.querySelector(`[data-band="${nextBand}"][data-hour="${nextHour}"]`);
+  if (!cell) return;
+  const prev = panel.querySelector('.s9-muf-cell[data-on]');
+  prev?.removeAttribute('data-on');
+  prev?.setAttribute('aria-pressed', 'false');
+  cell.dataset.on = '1';
+  cell.setAttribute('aria-pressed', 'true');
   S9.mufSel.band = nextBand;
   S9.mufSel.hour = nextHour;
-  S9.render();
-  // 重渲染会换掉滑杆节点，键盘连续步进要把焦点接回去
-  if (hadFocus) {
-    const scrub = $('#board [data-muf-scrub]');
-    if (scrub) scrub.focus({ preventScroll: true });
-  }
+  const label = `${pad(nextHour)}:00 UTC`;
+  panel.querySelector('.s9-muf-time-label b').textContent = label;
+  const scrub = panel.querySelector('[data-muf-scrub]');
+  scrub.setAttribute('aria-valuenow', nextHour);
+  scrub.setAttribute('aria-valuetext', label);
+  scrub.querySelector('i').style.setProperty('--pos', `${(nextHour / 23 * 100).toFixed(1)}%`);
+  panel.querySelector('.s9-muf-side').innerHTML = S9.mufSide();
+  HAM_RESPONSIVE_SVG.markMufHour(panel.querySelector('.s9-muf-curve-svg'));
   if (quiet) return;
   const row = S9.MUF_SAMPLE.rows.find(r => r.band === S9.mufSel.band);
   const pct = row ? S9.mufPct(row.cells[nextHour]) : 0;
@@ -239,8 +238,9 @@ S9.mufHourLabel = h => (h % 3 === 0 ? String(h).padStart(2, '0') : '');
 S9.mufGate = () => {
   const x = f => 24 + (f - 1.8) / (28.4 - 1.8) * 292;
   const lufX = x(11.4);
-  const mufX = x(26.8);
-  const owfX = lufX + (mufX - lufX) * 0.85;
+  const muf = 26.8;
+  const mufX = x(muf);
+  const owfX = x(muf * 0.85);
   const dots = S9.MUF_BANDS
     .map(b => `<circle cx="${x(b.freq).toFixed(1)}" cy="76" r="2.2" fill="var(--muted)" opacity="${b.freq <= 7.1 ? '.5' : '.85'}"></circle>`)
     .join('');
@@ -263,21 +263,15 @@ S9.mufGate = () => {
   </svg>`;
 };
 
-/* 逐时曲线：viewBox 1000 × 132；蓝线 MUF、黄线 LUF（与原文「蓝线为 MUF，黄线为 LUF」一致）。 */
+/* 24:00 是次日 00:00；仅用于闭合曲线，矩阵和滑杆仍只选 0–23 时。 */
 S9.mufCurve = (key) => {
-  const S = S9.MUF_SAMPLE;
-  const yMax = Math.max(...S.hours.map(h => h.muf)) * 1.08;
-  const px = h => 18 + h / 23 * (1000 - 36);
-  const py = v => 132 - 18 - (v / yMax) * (132 - 30);
-  return S.hours
-    .map((hour, i) => {
-      const v = key === 'muf' ? hour.muf : hour.luf;
-      return `${i === 0 ? 'M' : 'L'} ${px(hour.h).toFixed(1)} ${py(v).toFixed(1)}`;
-    })
+  const { hours } = S9.MUF_SAMPLE;
+  const yMax = Math.max(...hours.map(h => h.muf)) * 1.08;
+  const py = v => 114 - v / yMax * 96;
+  return [...hours, hours[0]]
+    .map((hour, i) => `${i === 0 ? 'M' : 'L'} ${HAM_RESPONSIVE_SVG.mufHourX(i).toFixed(1)} ${py(hour[key]).toFixed(1)}`)
     .join(' ');
 };
-
-S9.mufMarkerX = () => 18 + S9.mufSel.hour / 23 * (1000 - 36);
 
 /* 单行矩阵：波段 / 24 格。每格有完整 aria-label，颜色不单独承载信息。
    点格 = 选中该「波段 × 时刻」，右侧读数与推荐条按它重算（此前格子只有 aria-pressed，没有动作）。 */
@@ -304,18 +298,53 @@ S9.mufBar = (label, pct, unusable = false) => `<div class="s9-muf-bar"${unusable
   <span class="s9-muf-bar-read s9-mono">${unusable ? '不可用' : `可用 · ${pct}%`}</span>
 </div>`;
 
-S9.B.pg_muf = () => {
-  const S = S9.mufSample();
+S9.mufSide = () => {
+  const S = S9.MUF_SAMPLE;
   const T = S9.MUF_TEXT;
   const selRow = S.rows.find(r => r.band === S.selected.band);
   const selRel = S9.mufPct(selRow.cells[S.selected.hour]);
   const selHour = S.hours[S.selected.hour];
+  const hourLabel = `${pad(S.selected.hour)}:00 UTC`;
+  const top = S.rows
+    .map(row => ({ band: row.band, r: row.cells[S.selected.hour] }))
+    .filter(x => x.r > 0)
+    .sort((a, b) => b.r - a.r)
+    .slice(0, 4);
+  const read = (k, v, unit = '') => `<span class="s9-muf-path-read"><i>${escText(k)}</i><b class="s9-mono">${escText(v)}</b>${unit ? `<em>${escText(unit)}</em>` : ''}</span>`;
+  return `<div class="s9-muf-side-block">
+    <div class="s9-muf-block-head"><span>${escText(T.path)}</span><span class="s9-mono">${hourLabel}</span></div>
+    <div class="s9-muf-path-reads">
+      ${read('距离', S.distanceKm.toLocaleString('en-US'), 'km')}
+      ${read('方位', String(S.bearingDeg), '°')}
+      ${read('中点地方时', selHour.local.toFixed(1), 'h')}
+      ${read('MUF', selHour.muf.toFixed(1), 'MHz')}
+      ${read('LUF', selHour.luf.toFixed(1), 'MHz')}
+    </div>
+  </div>
+  <div class="s9-muf-side-block s9-muf-cellread">
+    <div class="s9-muf-block-head"><span>${escText(T.cell)}</span><span class="s9-mono">${escText(S.selected.band)} · ${pad(S.selected.hour)}:00</span></div>
+    <div class="s9-muf-cellread-main">
+      <b class="s9-mono">${selRow.freq.toFixed(3)}</b><i>MHz</i>
+      <span class="s9-muf-cellread-rel">${selRel}%</span>
+    </div>
+    <div class="s9-muf-cellread-kv"><span class="s9-mono">MUF ${selHour.muf.toFixed(1)}</span><span class="s9-mono">LUF ${selHour.luf.toFixed(1)}</span><span class="s9-mono">OWF ${selHour.owf.toFixed(1)}</span></div>
+    <p class="s9-muf-cellread-note">地方时 ${selHour.local.toFixed(1)}　｜　跳数 ${S.hops}　｜　单跳 ${S.hopKm.toLocaleString('en-US')}\u00a0km　｜　仰角 ${S.elevationDeg.toFixed(1)}°</p>
+  </div>
+  <div class="s9-muf-side-block s9-muf-reco">
+    <div class="s9-muf-block-head"><span>该时刻推荐波段</span><span class="s9-mono">按可靠度 · TOP 4</span></div>
+    <div class="s9-muf-reco-list">
+      ${top.map(x => S9.mufBar(x.band, S9.mufPct(x.r))).join('')}
+    </div>
+  </div>`;
+};
+
+S9.B.pg_muf = () => {
+  const S = S9.MUF_SAMPLE;
+  const T = S9.MUF_TEXT;
   const contract = S9.routeDataContract('/muf', 'propagation');
   const c = S9.MUF_CONCEPTS.length;
   const a = S9.MUF_ADVICE.length;
   const bands = S9.MUF_BANDS.length;
-
-  const read = (k, v, unit = '') => `<span class="s9-muf-path-read"><i>${escText(k)}</i><b class="s9-mono">${escText(v)}</b>${unit ? `<em>${escText(unit)}</em>` : ''}</span>`;
 
   /* ---------- 页头 ---------- */
   const head = `<div class="s9-muf-head" ${S9.attrI(1)}>
@@ -374,40 +403,6 @@ S9.B.pg_muf = () => {
     </div>
   </div>`;
 
-  const pathBlock = `<div class="s9-muf-side-block">
-    <div class="s9-muf-block-head"><span>${escText(T.path)}</span><span class="s9-mono">${hourLabel}</span></div>
-    <div class="s9-muf-path-reads">
-      ${read('距离', S.distanceKm.toLocaleString('en-US'), 'km')}
-      ${read('方位', String(S.bearingDeg), '°')}
-      ${read('中点地方时', S.localHour.toFixed(1), 'h')}
-      ${read('MUF', selHour.muf.toFixed(1), 'MHz')}
-      ${read('LUF', selHour.luf.toFixed(1), 'MHz')}
-    </div>
-  </div>`;
-
-  const cellBlock = `<div class="s9-muf-side-block s9-muf-cellread">
-    <div class="s9-muf-block-head"><span>${escText(T.cell)}</span><span class="s9-mono">${escText(S.selected.band)} · ${pad(S.selected.hour)}:00</span></div>
-    <div class="s9-muf-cellread-main">
-      <b class="s9-mono">${selRow.freq.toFixed(3)}</b><i>MHz</i>
-      <span class="s9-muf-cellread-rel">${selRel}%</span>
-    </div>
-    <div class="s9-muf-cellread-kv"><span class="s9-mono">MUF ${selHour.muf.toFixed(1)}</span><span class="s9-mono">LUF ${selHour.luf.toFixed(1)}</span><span class="s9-mono">OWF ${selHour.owf.toFixed(1)}</span></div>
-    <p class="s9-muf-cellread-note">地方时 ${S.localHour.toFixed(1)}　｜　跳数 ${S.hops}　｜　单跳 ${S.hopKm.toLocaleString('en-US')}\u00a0km　｜　仰角 ${S.elevationDeg.toFixed(1)}°</p>
-  </div>`;
-
-  const recoBlock = `<div class="s9-muf-side-block s9-muf-reco">
-    <div class="s9-muf-block-head"><span>该时刻推荐波段</span><span class="s9-mono">按可靠度 · TOP 4</span></div>
-    <div class="s9-muf-reco-list">
-      ${S.top.map(x => S9.mufBar(x.band, S9.mufPct(x.r))).join('')}
-    </div>
-  </div>`;
-
-  const side = `<div class="s9-muf-side">
-    ${pathBlock}
-    ${cellBlock}
-    ${recoBlock}
-  </div>`;
-
   const matrixPanel = `${F.panel('', '', `
     <p class="s9-muf-intro">${escText(T.matrixIntro)}</p>
     <div class="s9-muf-solar">
@@ -425,7 +420,7 @@ S9.B.pg_muf = () => {
         ${matrix}
         ${timebar}
       </div>
-      ${side}
+      <div class="s9-muf-side">${S9.mufSide()}</div>
     </div>
     <div class="s9-muf-curve">
       <div class="s9-muf-curve-head">
@@ -435,7 +430,7 @@ S9.B.pg_muf = () => {
       <svg viewBox="0 0 1000 132" class="s9-muf-curve-svg" role="img" aria-label="MUF 与 LUF 逐小时曲线">
         <path d=${`"${S9.mufCurve('luf')}"`} class="s9-muf-curve-luf" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
         <path d=${`"${S9.mufCurve('muf')}"`} class="s9-muf-curve-muf" stroke-width="1.8" vector-effect="non-scaling-stroke"></path>
-        <path d=${`"M${S9.mufMarkerX().toFixed(1)} 18V114"`} class="s9-muf-curve-mark" stroke-dasharray="3 4" stroke-width="1"></path>
+        <path d="M${HAM_RESPONSIVE_SVG.mufHourX(S.selected.hour).toFixed(1)} 18V114" class="s9-muf-curve-mark" stroke-dasharray="3 4" stroke-width="1"></path>
       </svg>
       <div class="s9-muf-curve-axis s9-mono" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
     </div>
@@ -459,7 +454,7 @@ S9.B.pg_muf = () => {
         <span><i>距离</i><b class="s9-mono">${S.distanceKm.toLocaleString('en-US')}</b><em>km</em></span>
         <span><i>方位</i><b class="s9-mono">${S.bearingDeg}</b><em>°</em></span>
         <span><i>foF2</i><b class="s9-mono">${S.fof2.toFixed(1)}</b><em>MHz</em></span>
-        <span><i>MUF</i><b class="s9-mono">${selHour.muf.toFixed(1)}</b><em>MHz</em></span>
+        <span><i>MUF</i><b class="s9-mono">${S.hours[10].muf.toFixed(1)}</b><em>MHz</em></span>
       </div>
       <p class="s9-muf-p2p-local">${escText(T.p2pLocal)}</p>
       <div class="s9-muf-p2p-bands" role="group" aria-label="10 个 HF 波段的可用性与可靠度">${p2pBands}</div>

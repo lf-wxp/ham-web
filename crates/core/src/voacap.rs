@@ -13,7 +13,61 @@ use crate::grid::{distance_bearing, lat_lon_from_grid};
 use crate::muf::{NIGHT_FOF2_RATIO, diurnal_factor, local_hour, sfi_from_ssn};
 
 /// 最佳工作频率（FOT / OWF）与 MUF 之比。
-const OWF_RATIO: f64 = 0.85;
+pub const OWF_RATIO: f64 = 0.85;
+
+/// 开窗矩阵与逐时曲线覆盖的 UTC 整点数（0–23 时）。
+pub const HOURS_PER_DAY: usize = 24;
+
+/// 最佳工作频率 OWF（MHz）：与 [`predict_at`] 同口径的 `OWF_RATIO × MUF`。
+#[must_use]
+pub fn owf_for(muf: f64) -> f64 {
+  muf * OWF_RATIO
+}
+
+/// 单格可靠度的五档呈现：`none` / `l1` / `l2` / `l3` / `l4`（断点 0 / 25 / 50 / 75%）。
+#[must_use]
+pub fn reliability_level(reliability: f64) -> &'static str {
+  if reliability <= 0.0 {
+    "none"
+  } else if reliability < 0.25 {
+    "l1"
+  } else if reliability < 0.5 {
+    "l2"
+  } else if reliability < 0.75 {
+    "l3"
+  } else {
+    "l4"
+  }
+}
+
+/// 该时刻的推荐波段：可靠度 > 0 的波段按降序排列，取前 `limit` 条（同分保持原顺序）。
+#[must_use]
+pub fn top_bands_at(heat: &Heatmap, hour: usize, limit: usize) -> Vec<(&'static str, f64)> {
+  let mut rows: Vec<(&'static str, f64)> = heat
+    .rows
+    .iter()
+    .filter_map(|row| {
+      let r = row.cells.get(hour).copied().unwrap_or(0.0);
+      (r > 0.0).then_some((row.band, r))
+    })
+    .collect();
+  rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+  rows.truncate(limit);
+  rows
+}
+
+/// 波段的参考频率是否落在可用窗口内（`LUF ≤ f ≤ MUF`，与 [`predict_at`] 的 `usable` 同口径）。
+#[must_use]
+pub fn band_in_window(freq_mhz: f64, muf: f64, luf: f64) -> bool {
+  freq_mhz <= muf && freq_mhz >= luf
+}
+
+/// 逐时曲线的纵轴上限：MUF 最大值再留 8% 余量；全零时退化为 1，避免除零。
+#[must_use]
+pub fn curve_y_max(muf_hourly: &[f64]) -> f64 {
+  let peak = muf_hourly.iter().copied().fold(0.0_f64, f64::max);
+  if peak > 0.0 { peak * 1.08 } else { 1.0 }
+}
 
 /// 最低可用频率（LUF）下限（MHz）：夜间 D 层消失，此时受大气噪声与人为噪声限制。
 const LUF_NIGHT_MHZ: f64 = 1.8;
@@ -239,7 +293,7 @@ pub fn predict_at(
   let fo_f2 = estimate_fof2(ssn, month) * diurnal;
   // 先按 F2 单跳上限分跳，再按单跳跨距取正割因子。
   let muf = fo_f2 * muf_factor(distance_km);
-  let owf = muf * OWF_RATIO;
+  let owf = owf_for(muf);
   let luf = luf_for(diurnal, muf);
 
   let bands = HF_BANDS
@@ -315,6 +369,36 @@ pub struct Heatmap {
   pub hourly_score: Vec<f64>,
 }
 
+impl Heatmap {
+  /// 某波段在某 UTC 整点的 `(参考频率 MHz, 可靠度)`；未知波段或越界返回 `None`。
+  #[must_use]
+  pub fn cell_at(&self, band: &str, hour: usize) -> Option<(f64, f64)> {
+    self
+      .rows
+      .iter()
+      .find(|row| row.band == band)
+      .map(|row| (row.freq_mhz, row.cells.get(hour).copied().unwrap_or(0.0)))
+  }
+
+  /// 某 UTC 整点的 MUF（MHz）；越界回退 0。
+  #[must_use]
+  pub fn muf_at(&self, hour: usize) -> f64 {
+    self.muf_hourly.get(hour).copied().unwrap_or(0.0)
+  }
+
+  /// 某 UTC 整点的 LUF（MHz）；越界回退 0。
+  #[must_use]
+  pub fn luf_at(&self, hour: usize) -> f64 {
+    self.luf_hourly.get(hour).copied().unwrap_or(0.0)
+  }
+
+  /// 某 UTC 整点的路径中点地方时（0–24 h）；越界回退 0。
+  #[must_use]
+  pub fn local_hour_at(&self, hour: usize) -> f64 {
+    self.local_hours.get(hour).copied().unwrap_or(0.0)
+  }
+}
+
 /// 24 小时 × 波段热力矩阵（纯本地计算，不依赖后端）。
 ///
 /// 对每个 UTC 整点各跑一次 [`predict_at`]，回答「今天这条路径几点开通、
@@ -322,22 +406,21 @@ pub struct Heatmap {
 /// 网格码非法时返回 `None`。
 #[must_use]
 pub fn heatmap(tx_grid: &str, rx_grid: &str, month: u32, ssn: f64) -> Option<Heatmap> {
-  const HOURS: u32 = 24;
-  let mut muf_hourly = Vec::with_capacity(HOURS as usize);
-  let mut luf_hourly = Vec::with_capacity(HOURS as usize);
-  let mut local_hours = Vec::with_capacity(HOURS as usize);
+  let mut muf_hourly = Vec::with_capacity(HOURS_PER_DAY);
+  let mut luf_hourly = Vec::with_capacity(HOURS_PER_DAY);
+  let mut local_hours = Vec::with_capacity(HOURS_PER_DAY);
   let mut cells: Vec<Vec<f64>> = HF_BANDS
     .iter()
-    .map(|_| Vec::with_capacity(HOURS as usize))
+    .map(|_| Vec::with_capacity(HOURS_PER_DAY))
     .collect();
-  let mut hourly_score = Vec::with_capacity(HOURS as usize);
+  let mut hourly_score = Vec::with_capacity(HOURS_PER_DAY);
   let mut head: Option<Prediction> = None;
 
-  for hour in 0..HOURS {
-    let p = predict_at(tx_grid, rx_grid, month, ssn, Some(f64::from(hour)))?;
+  for hour in 0..HOURS_PER_DAY {
+    let p = predict_at(tx_grid, rx_grid, month, ssn, Some(hour as f64))?;
     muf_hourly.push(p.muf);
     luf_hourly.push(luf_for(p.diurnal, p.muf));
-    local_hours.push(p.local_hour.unwrap_or(f64::from(hour)));
+    local_hours.push(p.local_hour.unwrap_or(hour as f64));
     let mut score = 0.0;
     for (i, b) in p.bands.iter().enumerate() {
       cells[i].push(b.reliability);
@@ -644,5 +727,69 @@ mod tests {
     a.sort_unstable();
     b.sort_unstable();
     assert_eq!(a, b);
+  }
+
+  #[test]
+  fn reliability_level_matches_five_breaks() {
+    assert_eq!(reliability_level(0.0), "none");
+    assert_eq!(reliability_level(-0.1), "none");
+    assert_eq!(reliability_level(0.01), "l1");
+    assert_eq!(reliability_level(0.249), "l1");
+    assert_eq!(reliability_level(0.25), "l2");
+    assert_eq!(reliability_level(0.499), "l2");
+    assert_eq!(reliability_level(0.5), "l3");
+    assert_eq!(reliability_level(0.749), "l3");
+    assert_eq!(reliability_level(0.75), "l4");
+    assert_eq!(reliability_level(1.0), "l4");
+  }
+
+  #[test]
+  fn owf_for_matches_predict_ratio() {
+    let p = predict_at("OM89", "IO91", 10, 100.0, Some(12.0)).expect("valid grids");
+    assert!((owf_for(p.muf) - p.muf * OWF_RATIO).abs() < 1e-12);
+  }
+
+  #[test]
+  fn top_bands_at_sorts_and_limits() {
+    let h = heatmap("OM89", "IO91", 10, 100.0).expect("valid grids");
+    let top = top_bands_at(&h, 12, 4);
+    assert_eq!(top.len(), 4);
+    assert!(top.windows(2).all(|w| w[0].1 >= w[1].1));
+    assert!(top.iter().all(|(_, r)| *r > 0.0));
+    // 某些夜间时刻可能不足 4 条：按实际条数返回。
+    let night = top_bands_at(&h, 0, 4);
+    assert!(night.len() <= 4);
+    assert!(night.iter().all(|(_, r)| *r > 0.0));
+    // 限 0 条返回空。
+    assert!(top_bands_at(&h, 12, 0).is_empty());
+  }
+
+  #[test]
+  fn heatmap_cell_and_readout_accessors_fallback() {
+    let h = heatmap("OM89", "IO91", 10, 100.0).expect("valid grids");
+    let (freq, r) = h.cell_at("20m", 12).expect("20m row");
+    assert!((freq - 14.1).abs() < 1e-9);
+    assert!((0.0..=1.0).contains(&r));
+    assert_eq!(h.cell_at("unknown", 12), None);
+    assert_eq!(h.cell_at("20m", 24), Some((14.1, 0.0)));
+    assert_eq!(h.muf_at(12), h.muf_hourly[12]);
+    assert_eq!(h.luf_at(12), h.luf_hourly[12]);
+    assert_eq!(h.local_hour_at(12), h.local_hours[12]);
+    assert_eq!(h.muf_at(99), 0.0);
+    assert_eq!(h.luf_at(99), 0.0);
+    assert_eq!(h.local_hour_at(99), 0.0);
+    assert!(!band_in_window(28.4, 20.0, 5.0));
+    assert!(band_in_window(10.0, 20.0, 5.0));
+    assert!(!band_in_window(4.0, 20.0, 5.0));
+  }
+
+  #[test]
+  fn hourly_curve_scale_leaves_headroom_and_handles_empty_input() {
+    let h = heatmap("OM89", "IO91", 10, 100.0).expect("valid grids");
+    assert!(band_in_window(14.1, h.muf_at(12), h.luf_at(12)));
+    let y_max = curve_y_max(&h.muf_hourly);
+    assert!(y_max > h.muf_hourly.iter().copied().fold(0.0, f64::max));
+    assert_eq!(curve_y_max(&[]), 1.0);
+    assert_eq!(curve_y_max(&[0.0; HOURS_PER_DAY]), 1.0);
   }
 }

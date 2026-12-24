@@ -2131,5 +2131,60 @@
   },
   "knowledge.eme-req-col": "ELEMENTO / REQUISITO / NOTA",
   "knowledge.eme-req-tag-col": "ETIQUETA",
-  "knowledge.eme-ops-title": "06 OPERACIÓN"
+  "knowledge.eme-ops-title": "06 OPERACIÓN",
+  "knowledge.muf-kicker": "PROPAGACIÓN / PRONÓSTICO",
+  "knowledge.muf-title-en": "PRONÓSTICO HF",
+  "knowledge.muf-scope": "La matriz de aperturas de 24 horas se calcula en tu dispositivo y funciona sin conexión. El pronóstico punto a punto requiere conexión a internet. Si falla, puedes seguir usando la matriz. Consulta /solar para la actividad solar, /propagation para la ionosfera y /special-prop para la propagación especial.",
+  "knowledge.muf-tag-local": "Cálculo local por hora",
+  "knowledge.muf-tag-api": "Punto a punto bajo demanda",
+  "knowledge.muf-hour-count": {
+    "one": "{} hora",
+    "other": "{} horas"
+  },
+  "knowledge.muf-advice-count": {
+    "one": "{} consejo",
+    "other": "{} consejos"
+  },
+  "knowledge.muf-gate-title": "PUERTA DE BANDAS",
+  "knowledge.muf-gate-legend-luf": "Por debajo de LUF: absorción",
+  "knowledge.muf-gate-legend-owf": "OWF: 85 % × MUF",
+  "knowledge.muf-gate-legend-muf": "Por encima de MUF: penetración",
+  "knowledge.muf-gate-note": {
+    "one": "Las puertas solo muestran la relación entre las tres y la posición de la {} banda HF; la posición varía con la ruta y la hora y no es una lectura de esta página.",
+    "other": "Las puertas solo muestran la relación entre las tres y la posición de las {} bandas HF; la posición varía con la ruta y la hora y no es una lectura de esta página."
+  },
+  "knowledge.muf-lite-aria": "Relación LUF / OWF / MUF",
+  "knowledge.muf-lite-luf": "Mínima utilizable",
+  "knowledge.muf-lite-owf": "85 % × MUF",
+  "knowledge.muf-lite-muf": "Máxima utilizable",
+  "knowledge.muf-matrix-title": "01 MATRIZ DE APERTURA",
+  "knowledge.muf-local-calc": "cálculo local",
+  "knowledge.muf-matrix-aria": {
+    "one": "Matriz de fiabilidad: {} banda HF × 24 horas UTC",
+    "other": "Matriz de fiabilidad: {} bandas HF × 24 horas UTC"
+  },
+  "knowledge.muf-scroll-aria": "Matriz de fiabilidad (se desplaza horizontalmente)",
+  "knowledge.muf-matrix-foot": {
+    "one": "Los tonos de celda marcan la fiabilidad 0 / <25 % / <50 % / <75 % / ≥75 %; la mejor hora es la de mayor suma de fiabilidad de las bandas utilizables en {} hora, con empate a favor de la más temprana; las recomendaciones toman las 4 primeras de esa hora y muestran menos si hay menos.",
+    "other": "Los tonos de celda marcan la fiabilidad 0 / <25 % / <50 % / <75 % / ≥75 %; la mejor hora es la de mayor suma de fiabilidad de las bandas utilizables en {} horas, con empate a favor de la más temprana; las recomendaciones toman las 4 primeras de esa hora y muestran menos si hay menos."
+  },
+  "knowledge.muf-p2p-title": "02 PUNTO A PUNTO",
+  "knowledge.muf-p2p-meta": "en línea bajo demanda",
+  "knowledge.muf-p2p-foot": "Elige una hora para tener en cuenta la luz solar en el punto medio del trayecto o déjala en blanco para estimar la mejor franja. Si cambias algún dato, vuelve a calcular el pronóstico.",
+  "knowledge.muf-path-title": "RUTA",
+  "knowledge.muf-cell-title": "CELDA",
+  "knowledge.muf-reco-title": "Bandas recomendadas a esta hora",
+  "knowledge.muf-reco-meta": "por fiabilidad · TOP 4",
+  "knowledge.muf-viewing-label": "Hora vista",
+  "knowledge.muf-read-distance": "Distancia",
+  "knowledge.muf-read-local": "Hora local en el punto medio",
+  "knowledge.muf-concepts-title": "03 CONCEPTOS",
+  "knowledge.muf-concepts-foot": "La línea de pista es solo para lectura rápida; la escala de OWF muestra solo su proporción del 85 % respecto a MUF.",
+  "knowledge.muf-advice-title": "04 CONSEJOS DE BANDA",
+  "knowledge.muf-advice-meta-tail": "condición → banda",
+  "knowledge.muf-advice-foot": "Los colores son solo para lectura rápida y no indican el pronóstico de esta página.",
+  "knowledge.muf-p2p-bands-aria": {
+    "one": "Usabilidad y fiabilidad de {} banda HF",
+    "other": "Usabilidad y fiabilidad de {} bandas HF"
+  }
 }

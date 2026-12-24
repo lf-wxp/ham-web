@@ -247,9 +247,9 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   设计稿明确画出眉标（`.s9-label`，如「PRACTICE / BESTIARY」）的页面才传 `kicker`，不传时页头高度与其它页面一致；
   没有 40px 大标题、没有标题上方的方块、没有标题下方的装饰横线（2026-12 起统一）。
   「左文右标签」网格页头（标题组占左列、操作区占右列、范围说明经 `children` 落在下一行）由
-  `09-page-head.css` 末尾的共用规则（`:is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-bc-page, .md-zn-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-sv-page, .md-ws-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page)`）提供，CW 操作、莫尔斯电码、多国题库对照、操作证权限、法规原文库、模拟模式、业余电视、现代数字模式、数字模式、调制理论、数字通信原理、LoRa 专题、数字信号处理基础、软件定义无线电 SDR、SDR 硬件与 GNU Radio、APRS 自动位置报告系统、Packet Radio 分组无线电、常用频率、传播与电离层、频率协调、CQ / ITU 分区地图、数字语音组网、RTTY / PSK31、FT8 / FT4、SSTV 慢扫描电视、气象卫星接收、国际信标网络、特殊传播方式、流星散射、极光通信与 EME 月面反射共用；
+  `09-page-head.css` 末尾的共用规则（`:is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-fr-page, .md-co-page, .md-bc-page, .md-zn-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-sv-page, .md-ws-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page)`）提供，CW 操作、莫尔斯电码、多国题库对照、操作证权限、法规原文库、模拟模式、业余电视、现代数字模式、数字模式、调制理论、数字通信原理、LoRa 专题、数字信号处理基础、软件定义无线电 SDR、SDR 硬件与 GNU Radio、APRS 自动位置报告系统、Packet Radio 分组无线电、常用频率、传播与电离层、频率协调、CQ / ITU 分区地图、数字语音组网、RTTY / PSK31、FT8 / FT4、SSTV 慢扫描电视、气象卫星接收、国际信标网络、特殊传播方式、流星散射、极光通信、EME 月面反射与传播预测共用；
   页面只保留自己的读数与窄屏差异。**左列与右栏的列距只认共享 token `--md-page-head-gap`（20px）**：设计板有 20px（莫尔斯 / CW / 多国对照 / 操作证）与 24px（法规原文库 / 模拟模式 / 业余电视 / 现代数字模式 / 数字模式 / 调制理论 / 数字通信原理）两种写法，产品统一取 20px，页面里不要再写 `column-gap`（4px 差异不影响左列 68–70ch 内文与右栏定宽，换来二十四页页头同一个起点）。
-  **仪器页页头走 `kit_modern::ModernInstrumentHead`**（32 张仪器页共用，`crates/app/src/kit_modern/instrument_head.rs`）：它是 `ModernPageHead` 的仪器页固定排版 —— 标题行放「等宽后缀（可选 `InstrumentSuffix { class, text }`）+ 计数区（`InstrumentCounts::Groups` 走 `ModernCountSpans`，`InstrumentCounts::Summary` 是单段读数，`InstrumentCounts::None` 不放计数行 —— 计数已由右栏面板承接时用）」、右栏内容包进页面的 `md-*-head-side`、范围说明等放子节点；页面专属类名由 `InstrumentHeadClasses { count, side }` 传入。DOM 与直接写 `ModernPageHead` 逐节点一致，页面不要再手拼「badge 后缀 + 计数 + actions 包装 + scope」；普通页面继续用 `ModernPageHead`。
+  **仪器页页头走 `kit_modern::ModernInstrumentHead`**（33 张仪器页共用，`crates/app/src/kit_modern/instrument_head.rs`）：它是 `ModernPageHead` 的仪器页固定排版 —— 标题行放「等宽后缀（可选 `InstrumentSuffix { class, text }`）+ 计数区（`InstrumentCounts::Groups` 走 `ModernCountSpans`，`InstrumentCounts::Summary` 是单段读数，`InstrumentCounts::None` 不放计数行 —— 计数已由右栏面板承接时用）」、右栏内容包进页面的 `md-*-head-side`、范围说明等放子节点；页面专属类名由 `InstrumentHeadClasses { count, side }` 传入。DOM 与直接写 `ModernPageHead` 逐节点一致，页面不要再手拼「badge 后缀 + 计数 + actions 包装 + scope」；普通页面继续用 `ModernPageHead`。
 - 断点：见下面「断点与固定层」。
 - 滚动：整页一条滚动条（**自绘**，见下）；页内第二根吸顶栏用 `common::StickyPanel`，**页面里不要手写 `sticky top-[…]`**。
 - **页内跳转是平滑滚动**：`html[data-ui-style="modern"]` 是 `scroll-behavior: smooth`（像素风是 `auto`，见 `docs/ui/pixel.md`）。
@@ -313,6 +313,7 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | 数字通信原理 | `.md-dcm-const`（`.md-dcm-consts`） | 72 × 48 | 38（固定高度） | `fit_svg_geometry` + `ResponsiveGlyph`（基底点阵 `dcm_monitor_geometry`） | `.s9-dcm-consts .s9-dcm-const` |
 | RTTY / PSK31 | `.md-rt-monitor-trace svg` | 120 × 28 | 26（固定高度） | `rtty_monitor_geometry` | `.s9-rt-monitor-trace svg` |
 | SDR 软件定义无线电 | `.md-sdr-iq-svg` | 132 × 32 | 26（固定高度） | `sdr_iq_geometry` | `.s9-sdr-iq-svg` |
+| 传播预测 | `.md-muf-gate-svg` | 340 × 150 | 144（`height: auto` 封顶） | `muf_gate_geometry` | `.s9-muf-gate-svg` |
 
 其余设计板已在 `responsive-svg.js` 登记的页头 SVG（见 `s9-console-design-spec.md` §3.8）对应的产品页尚未重构；后续重构这些页面时按上表同一路径落地（core 几何 + 单测、`use_box_width` / `use_svg_width`、页面 e2e 的多档 `viewBox` 与高度断言），设计新页头 SVG 时也要按本节两类口径设计，并在设计板 `specs` 与产品 core 同时登记。
 
@@ -337,9 +338,10 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 | 模拟模式 | `.md-am-compare-glyph` | 96 × 44 | 44 / 36 | `fit_svg_geometry` + `ResponsiveGlyph` | `.s9-am-compare-glyph` |
 | EME 月面反射 | `.md-eme-link-svg` | 340 × 152 | 146 / 132（`<1024`，`<720` 收起为三段尺） | `fit_svg_geometry` + `ResponsiveGlyph` | `.s9-eme-link-svg` |
 | EME 月面反射 | `.md-eme-profile-svg` | 1000 × 132 | 132 | `fit_svg_geometry` + `ResponsiveGlyph`（基底 `eme_plan::profile_shape`） | `.s9-eme-profile-svg` |
+| 传播预测 | `.md-muf-curve-svg` | 1000 × 132 | 132 | `muf_curve_geometry` + `MufCurveGeometry::marker`（查看时刻只更新虚线） | `.s9-muf-curve-svg` |
 | 统计卡（进度 / 浏览 / 收藏 / 日志共用） | `.md-stat-card-spark` | 120 × 18 | 18 | `stat_spark_geometry` | `.s9-stat-spark` |
 
-设计板另有页内重绘小图登记但产品页尚未重构（设计板 `s9-console-design-spec.md` §3.8 共登记 26 项，已落地项见上表）：短波收听 `.s9-swl-scope-wave`、SDR 瀑布 `.s9-swf-spec-svg` / `.s9-swf-mini-svg`、各解码页监听波形、路径 / 图表类 `.s9-sl-sun-svg` / `.s9-anz-fig` / `.s9-anz-chart-svg` / `.s9-nvis-disc-svg` / `.s9-rcv-fig` / `.s9-flt-curve--mini` / `.s9-wf-chart-svg` 等；`.s9-scope[data-scope] > svg`（示波波形卡）在 S9 由 `S9.fitScopes` 重采样，Pixel Press 由 `responsive-svg.js` 同一份 `fit: 'box'` 规格按容器尺寸重采样。页内重绘小图都走 `use_svg_size` + `box_view_width` / `fit_svg_geometry`，宽高任一变化都重算。
+设计板另有页内重绘小图登记但产品页尚未重构（设计板 `s9-console-design-spec.md` §3.8 共登记 27 项，已落地项见上表）：短波收听 `.s9-swl-scope-wave`、SDR 瀑布 `.s9-swf-spec-svg` / `.s9-swf-mini-svg`、各解码页监听波形、路径 / 图表类 `.s9-sl-sun-svg` / `.s9-anz-fig` / `.s9-anz-chart-svg` / `.s9-nvis-disc-svg` / `.s9-rcv-fig` / `.s9-flt-curve--mini` / `.s9-wf-chart-svg` 等；`.s9-scope[data-scope] > svg`（示波波形卡）在 S9 由 `S9.fitScopes` 重采样，Pixel Press 由 `responsive-svg.js` 同一份 `fit: 'box'` 规格按容器尺寸重采样。页内重绘小图都走 `use_svg_size` + `box_view_width` / `fit_svg_geometry`，宽高任一变化都重算。
 
 #### 固定比例小图（盒宽锁定 + 居中，不做几何重绘）
 

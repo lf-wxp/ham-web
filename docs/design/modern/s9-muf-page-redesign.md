@@ -1,9 +1,10 @@
 # S9 · 传播预测页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/muf`（标题「传播预测」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_muf`（`docs/design/modern/s9/src/pages/pg_muf.js` + `s9/style/page-specific.css` 的 `.s9-muf-*` 段），
-> **产品页未改**（`crates/app/src/pages/muf/` 仍是页头 + 两张预测卡 + 两张速查卡；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/muf/{mod.rs, heatmap_card.rs, voacap_card.rs}` 的**现行全部功能**——
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/muf`（标题「传播预测」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_muf`（`docs/design/modern/s9/src/pages/pg_muf.js` + `s9/style/page-specific.css` 的 `.s9-muf-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「传播预测台」（`crates/app/src/pages/muf/modern/`），像素风保留旧版
+> 「页头 + 24 小时热力卡 + 点对点卡 + 核心概念 + 波段建议」（`crates/app/src/pages/muf/pixel/`）；产品落地记录、取舍与验证见 §11。
+> **功能基线**：`crates/app/src/pages/muf/`（旧版 `mod.rs` / `heatmap_card.rs` / `voacap_card.rs`，后两者现位于 `pixel/`）的**现行全部功能**——
 > 24 小时开通窗口（实时太阳活动、4 项矩阵参数、10 波段 × 24 时刻矩阵、选中格读数、MUF/LUF 曲线、推荐前 4）、
 > 点对点传播预测（5 项参数 + 预测按钮、4 项路径读数、10 条波段可靠度）、核心概念 4 条、波段选择建议 4 条；
 > 路由外壳追加的「自测 3 题」（`/muf → 传播`）与「相关主题」3 条（传播与电离层 / 太阳活动 / 特殊传播）。
@@ -318,7 +319,7 @@
   - 标题行 `频率闸门 / BAND GATE` + `10 波段`；
   - SVG 340 × 150：一条 1.8–28.4 MHz 的横轴、10 个波段刻点（低频段比高频段更密）、
     三段底色（LUF 金 / OWF 绿 / MUF 之上灰）；
-  - 三道竖线：LUF 金色虚线、OWF 橙色实线、MUF 蓝色虚线；OWF 在 LUF→MUF 的 85% 处；
+  - 三道竖线：LUF 金色虚线、OWF 橙色实线、MUF 蓝色虚线；先按 `OWF = 0.85 × MUF` 求频率，再映射到波段轴。示意 MUF 26.8 MHz 对应 OWF 22.78 MHz；
   - 顶部 `LUF` / `OWF` / `MUF` 三枚 10px mono 标签，OWF 标签靠左、MUF 标签靠右，避免 85% 处重叠；
   - 底部 `1.8` / `28.4 MHz` 两端刻度；
   - 图例：`LUF 以下吸收` / `OWF 85% × MUF` / `MUF 以上穿透`；
@@ -389,7 +390,8 @@
 
 #### 曲线
 
-- 通栏 `viewBox="0 0 1000 132"`；蓝线 MUF（1.8px）、黄线 LUF（1.5px）、选中时刻橙色虚线（`3 4`）。
+- 通栏高 132px，`viewBox` 宽度随元素宽高比重算；蓝线 MUF（1.8px）、黄线 LUF（1.5px）、选中时刻橙色虚线（`3 4`）。
+- 24 个 UTC 整点按日循环，末端 `24:00` 复用 `00:00` 的值，形成 24 个等长区间。矩阵和滑杆仍只选择 00–23 时；移动游标不重建折线。
 - 只画几何，不写 SVG 文字；轴刻度 `00:00 / 06:00 / 12:00 / 18:00 / 24:00` 在 HTML 里，
   避免全宽图缩放时 9px 刻度读不出。
 - `role="img"` + `aria-label="MUF 与 LUF 逐小时曲线"`；图例句逐字「MUF / LUF 逐小时变化（蓝线为 MUF，黄线为 LUF）」。
@@ -409,7 +411,7 @@
 | 4 读数 | 距离 8,147 km / 方位 320° / foF2 11.4 MHz / MUF 36.5 MHz | `VoacapResponse` |
 | 地方时句 | 「路径中点地方时约 13:52，电离程度约为正午的 94%」 | `tools.local-time-at-the` 填入 |
 | 10 条 | 10m 89% → 160m 不可用；条长 = 可靠度 | `bands[].reliability` / `usable` |
-| 失败 | 结果区「预测暂不可用，请确认已通过后端（dev-full / serve）访问。」 | `radio.forecast-unavailable-make-sure` |
+| 失败 | 输入错误在本地提示；联网失败提示检查网络或稍后重试 | `radio.enter-maidenhead-grids-of` / `radio.forecast-unavailable-make-sure` |
 
 - 桌面参数 `1fr × 5 + auto`；≤1100 三列（按钮占第三列第二行）；≤720 单列（按钮整宽）。
 - 结果区是内凹块：4 读数 22px mono；单位 10px；地方时句 12px；10 条单列，条高 6px。
@@ -510,11 +512,11 @@ MUF 最高可用频率
 
 - 闸门 SVG `viewBox="0 0 340 150"`；轴 y=100，波段点 y=76，闸门线 44–102；
 - 三段 rect：LUF→OWF 金色 16%、OWF→MUF 绿色 18%、MUF 之后灰色 8%；
-- 三条竖线 1.8px：LUF 金虚线 `3 4`、OWF 橙实线、MUF 蓝虚线 `3 4`；OWF 在 LUF→MUF 的 85%；
+- 三条竖线 1.8px：LUF 金虚线 `3 4`、OWF 橙实线、MUF 蓝虚线 `3 4`；三者与波段刻点共用频率轴；
 - 波段点 `r=2.2`，频率 ≤ 7.1MHz 的点 50% 透明，其余 85%；
 - 顶部三枚 10px mono 标签，OWF 右对齐在竖线左侧、MUF 左对齐在竖线右侧，避免 85% 处重叠；
 - 矩阵格：`height: 24px`，列宽由 24 等分决定，桌面 25.8px、1280 32.3px、窄屏 24px；
-- 曲线：`viewBox="0 0 1000 132"`，x 18–982，y 18–114；两条路径 `vector-effect: non-scaling-stroke`；
+- 曲线：左右各留 20px，与首尾 40px 刻度盒的中心对齐，y 18–114；两条路径 `vector-effect: non-scaling-stroke`；
 - 三图都取 S9 token；无渐变 id、无 marker、无重复定义。
 
 ### 5.5 主题、动效与无障碍
@@ -615,7 +617,7 @@ MUF 最高可用频率
 - 不把 `/solar` 的太阳活动图、`/propagation` 的电离层分层、`/special-prop` 的六种特殊传播、
   `/bands` / `/bandplan` 的波段表搬进本页；
 - 不改产品页 `crates/app/src/pages/muf/*`、`crates/core/src/muf.rs`、`crates/core/src/voacap.rs`、
-  路由注册表、题库、i18n 词典或远程同步行为。
+  路由注册表、题库、i18n 词典或远程同步行为（设计阶段口径；现行落地见 §11）。
 
 ---
 
@@ -687,9 +689,9 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
    + 方向键 + `aria-activedescendant`，这超出本次设计范围。设计板保持与产品一致的全部可聚焦。
 6. **闸门尺是概念图，不是本页读数**。三道闸门的位置固定，不随样本输入变化；图注明示。落地时不要从
    `heatmap()` 拿当前 MUF / LUF 去画这把尺，否则会和矩阵读数混淆。
-7. **产品页未改**。本文只是设计提案与设计板落地；`crates/app/src/pages/muf/*`、`crates/core/src/muf.rs`、
-   `crates/core/src/voacap.rs`、i18n 词典均未改动。落地时需按 `docs/ui/modern.md` / `docs/ui/pixel.md`
-   的 token 重写，并同步 e2e 的 `muf` 相关 spec 与 `mobile_overflow` / `i18n_layout`。
+7. **产品页未改**（设计阶段口径，已被 §11 取代）。本文只是设计提案与设计板落地；当时 `crates/app/src/pages/muf/*`、
+   `crates/core/src/muf.rs`、`crates/core/src/voacap.rs`、i18n 词典均未改动。现代风随后按 §11 落地，像素风保留旧版
+   「页头 + 24 小时热力卡 + 点对点卡 + 核心概念 + 波段建议」。
 
 ---
 
@@ -705,3 +707,24 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 | `docs/design/modern/s9-console-data-readiness.md` | `/muf` 的可得状态改为「本地计算 + 可选 /api/solar + 按需 /api/voacap」 |
 | `docs/design/modern/s9-console-data-todo.md` | 2026-12-13 落板记录 |
 | `docs/design/modern/s9-muf-page-redesign.md` | 本文 |
+
+---
+
+## 11. 产品落地记录（2026-12-23）
+
+现代风 `/muf` 已按本方案落成 S9 传播预测台（FORECAST DESK），像素风保留旧版「页头 + 24 小时热力卡 + 点对点卡 + 核心概念 + 波段建议」。
+
+- **文件与划分**：`crates/app/src/pages/muf/mod.rs` 按皮肤派发到 `modern/` 和 `pixel/`，各自挂知识库词典。现代风 `page.rs` 首帧挂页头与 01，02–04 分别用 `Deferred`；`MufBar` 供推荐与点对点复用。两套皮肤共用 `heat.rs` 的矩阵与太阳活动状态、`p2p.rs` 的点对点表单与请求状态，01 和 02 的参数仍相互独立。
+- **计算与几何**：`muf.rs` 提供概念和建议的展示元数据，原文不变；`muf/forecast.rs` 负责输入解析、预览默认值、请求参数与响应模型。`voacap.rs` 提供逐时读数、可靠度分档、推荐、`owf_for` 和曲线纵轴上限。`page_head_svg.rs` 的 `muf_gate_geometry` 配合 `use_svg_width` 重绘闸门；`muf_curve_geometry` 配合 `use_svg_size` 重绘折线，`MufCurveGeometry::marker` 单独定位游标。设计板对应 `responsive-svg.js` 的 `stretch` 与 `fit: 'box'`。
+- **参数与联网**：矩阵的 `NumberField` 保留月份 ±1、SSN ±10。点对点面板标「按需联网」，只接受两端合法的 4 位或 6 位 Maidenhead 网格，月份或 SSN 留空时禁用预测。编辑任一字段立即清除旧结果和错误，并使在途请求失效；即使改回原值，旧响应也不能覆盖新请求。
+- **i18n**：新增 37 条 `knowledge.muf-*` 词条（zh / en / es 三份齐全；`knowledge.au-band-count`、`knowledge.mdm-concept-count`、`knowledge.eme-read-az`、`exam.formula-item-count` 复用既有词条，`muf-hour-count` / `muf-advice-count` / `muf-gate-note` / `muf-matrix-aria` / `muf-matrix-foot` / `muf-p2p-bands-aria` 走 `tp` 复数）；`data/knowledge-i18n/{en,es}/muf.json` 各补 4 条派生标签译文（`高于它 → 穿透`、`低于它 → 吸收 / 噪声`、`两端位置 + 时间`、`各波段`，合计 19 条）；已执行 `cargo make i18n-pack`。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/71-muf.css`（97 个 `md-muf-*` 类，追加到 `kit.css` 并同步 `modern-classes.md` 4267 类 / 236 组与 `modern.md`）；`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除名单加入 `.md-muf-page` 等；深色主题的矩阵五档混合比例按设计板深色档覆盖，浅色主题用更高的混合比例；蓝标签文字向正文色收一档保证浅色下对比度 ≥ 4.5:1。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板的 `≤1300` / `≤1100` 归一到产品视口断点：`<1024` 页头纵排、闸门整宽、主体单列（矩阵与侧栏上下排，侧栏两列、推荐跨两列）；`<720` 闸门收成三段尺、表单 / 侧栏 / 概念卡单列、路径与点对点字段单列；`<480` 矩阵参数与建议台账单列、点对点读数 22 → 20px。标题按共享规则 30 / 26 / 24px（设计板 30 / 24 / 21）。
+  - **矩阵格与横滑**：矩阵最小内容宽 672px（行标签 44 + 24 × 24 + 23 × 2 + 6），格高 24px、窄屏不压格；宽屏两列时 1440 格宽约 25px、1024 两列主体时容器 646 / 内容 672 轻微横滑；`<1024` 主体单列后矩阵随容器加宽（格 ≥ 24px）。160m 参考频率 1.8 MHz 等于 LUF 夜间下限，整行恒为 0 的真实模型行为保留，不补假读数。
+  - **选中格与查看时刻**：继承旧版「未选格只显示操作提示、不伪造读数」；点选格同时切换选中波段与查看时刻，滑杆 / 跳到最佳时刻只移动查看时刻并让该波段选中态与侧栏读数跟随（与设计板 `mufPick(null, hour)` 一致）。
+  - **点对点结果**：10 条波段按频率自高到低排列（10m → 160m）与 01 矩阵统一；加载中按钮 `loading`（禁用 + `aria-busy` + 文案「预测中…」）；失败只在结果区以危险色提示、参数保留；无结果时不占位（旧版行为），结果区出现时面板自然增高。最佳时段走 `ui::SimpleSelect`（00–23 + 清空即未指定）；清空后请求不带 `hour`，结果句换成「未指定时刻：按路径日照最佳情况估算」。
+  - **点对点默认值**：两端网格与最佳时段默认留空（沿用旧版，不预填、不自动发请求）；设计板里的 OM89 / IO91 / 10:00 UTC 是板内样本态。预测按钮不挂原生 `title`，面板说明只由上方说明句承担，避免读屏重复播报。
+  - **读数与格式**：距离 / 方位不加大千分位、十进制点保持 `.`（与相邻现代风页面和既有读数文案一致）；OWF 读数走 `owf_for(muf)`（`0.85 × MUF`）；可靠度条读数列用 `minmax(76px, max-content)`，西 / 英文「Usable · 89%」在 300px 侧栏与 390px 窄屏不越界。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 概念卡 `h3` 不跳级；四块面板以标题 `id` 作 `aria-labelledby`；矩阵外层 `role=group` + 名称，横滑容器 `role=region` + `tabindex=0`，240 格按钮均带 `aria-label` 与 `aria-pressed`；逐时曲线 `role=img` + 名称；闸门 SVG `aria-hidden`，语义由三段图例与读图注承担；窄屏三段尺 `role=group` + 名称；表单 `Field` 的 `r#for` 与控件 `id` 配对，网格解析失败标 `aria-invalid`；空态句 `role=status`；深浅色 × 1440 / 390 中文与亮色 1440 西语 axe 零违规。
+- **验证**：占位高度与体积见[性能记录](../../engineering/performance.md) §2、§5；审核问题、修复进度与回归范围见[审核清单](../../engineering/review-checklist.md) §6–§7。三语测试使用含 `postbuild` 知识库词典的发布构建，开发环境差异见[本地排障](../../engineering/testing.md)。

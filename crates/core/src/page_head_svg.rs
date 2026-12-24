@@ -192,6 +192,7 @@ use crate::digital_comms::glyph::Constellation;
 use crate::dsp_basics::FilterGlyph;
 use crate::dsp_basics::glyph::{MONITOR_QUANTIZED_STEP, MONITOR_STEMS, MONITOR_WAVE};
 use crate::special_prop::SpTraceKind;
+use crate::voacap::{HOURS_PER_DAY, Heatmap, curve_y_max, owf_for};
 
 enum PathToken {
   Cmd(char),
@@ -1425,6 +1426,161 @@ pub fn fit_svg_geometry(
   }
 }
 
+// ---------------------------------------------------------------------------
+// 传播预测页头：频率闸门尺（10 个 HF 波段刻点 + LUF / OWF / MUF 三道闸门）
+// ---------------------------------------------------------------------------
+
+/// 频率闸门原始 `viewBox` 宽高与窄屏高度上限（与 `71-muf.css` / 设计板一致）。
+pub const MUF_GATE_VIEW_WIDTH: f64 = 340.0;
+pub const MUF_GATE_VIEW_HEIGHT: f64 = 150.0;
+pub const MUF_GATE_MAX_HEIGHT: f64 = 144.0;
+
+/// 闸门尺横轴的两端频率（MHz）与示意闸门位置：LUF 11.4、MUF 26.8。
+const MUF_GATE_AXIS_MIN: f64 = 1.8;
+const MUF_GATE_AXIS_MAX: f64 = 28.4;
+const MUF_GATE_LUF_MHZ: f64 = 11.4;
+const MUF_GATE_MUF_MHZ: f64 = 26.8;
+/// 横轴两端等距留白，宽屏只展开中间的频率区间。
+const MUF_GATE_LEFT: f64 = 24.0;
+/// 7.1 MHz 及以下的低波段刻点更淡。
+const MUF_GATE_LOW_BAND_MAX_MHZ: f64 = 7.1;
+
+/// 频率闸门的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct MufGateGeometry {
+  pub view_box: String,
+  /// 闸门尺内部标记：三段底色、两条基线、10 个波段刻点、三道闸门、OWF 圆点与刻度文字。
+  pub markup: String,
+}
+
+/// 频率闸门重绘几何：高度不超过 144px，十道频率刻度与三道闸门随容器宽度横向展开。
+///
+/// 闸门位置是概念示意（OWF = 85% × MUF），不表示当前路径的读数。
+/// 字号、描边与刻点半径保持原 `viewBox` 单位，不随宽度缩放。
+#[must_use]
+pub fn muf_gate_geometry(display_width: f64) -> MufGateGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    MUF_GATE_VIEW_WIDTH,
+    MUF_GATE_VIEW_HEIGHT,
+    MUF_GATE_MAX_HEIGHT,
+  );
+  let right = vw - MUF_GATE_LEFT;
+  let axis_w = right - MUF_GATE_LEFT;
+  let x_of = |freq: f64| {
+    MUF_GATE_LEFT + (freq - MUF_GATE_AXIS_MIN) / (MUF_GATE_AXIS_MAX - MUF_GATE_AXIS_MIN) * axis_w
+  };
+  let luf_x = x_of(MUF_GATE_LUF_MHZ);
+  let muf_x = x_of(MUF_GATE_MUF_MHZ);
+  let owf_x = x_of(owf_for(MUF_GATE_MUF_MHZ));
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<rect class="md-muf-gate-band" data-tone="gold" x="{:.1}" y="52" width="{:.1}" height="48"></rect>"#,
+      r#"<rect class="md-muf-gate-band" data-tone="green" x="{:.1}" y="52" width="{:.1}" height="48"></rect>"#,
+      r#"<rect class="md-muf-gate-band" data-tone="muted" x="{:.1}" y="52" width="{:.1}" height="48"></rect>"#,
+      r#"<path class="md-muf-gate-axis" d="M24 100h{:.1}"></path>"#,
+      r#"<path class="md-muf-gate-bands" d="M24 76h{:.1}"></path>"#,
+    ),
+    luf_x,
+    owf_x - luf_x,
+    owf_x,
+    muf_x - owf_x,
+    muf_x,
+    right - muf_x,
+    axis_w,
+    axis_w,
+  );
+  for &(_, freq) in crate::voacap::HF_BANDS {
+    let cx = x_of(freq);
+    let class = if freq <= MUF_GATE_LOW_BAND_MAX_MHZ {
+      "md-muf-gate-dot md-muf-gate-dot--low"
+    } else {
+      "md-muf-gate-dot"
+    };
+    let _ = write!(
+      markup,
+      r#"<circle class="{class}" cx="{cx:.1}" cy="76" r="2.2"></circle>"#
+    );
+  }
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<path class="md-muf-gate-line" data-kind="luf" d="M{:.1} 44v58"></path>"#,
+      r#"<path class="md-muf-gate-line" data-kind="owf" d="M{:.1} 44v58"></path>"#,
+      r#"<path class="md-muf-gate-line" data-kind="muf" d="M{:.1} 44v58"></path>"#,
+      r#"<circle class="md-muf-gate-owf" cx="{:.1}" cy="76" r="3"></circle>"#,
+      r#"<text class="md-muf-gate-label" data-kind="luf" x="{:.1}" y="36" text-anchor="middle">LUF</text>"#,
+      r#"<text class="md-muf-gate-label" data-kind="owf" x="{:.1}" y="36" text-anchor="end">OWF</text>"#,
+      r#"<text class="md-muf-gate-label" data-kind="muf" x="{:.1}" y="36" text-anchor="start">MUF</text>"#,
+      r#"<text class="md-muf-gate-scale" x="24" y="120">1.8</text>"#,
+      r#"<text class="md-muf-gate-scale" x="{:.1}" y="120" text-anchor="end">28.4 MHz</text>"#,
+    ),
+    luf_x,
+    owf_x,
+    muf_x,
+    owf_x,
+    luf_x,
+    owf_x - 4.0,
+    muf_x + 4.0,
+    right,
+  );
+  MufGateGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(MUF_GATE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+/// 逐时曲线的查看时刻不改变预测结果，单独更新标记即可。
+#[derive(Debug, Default, PartialEq)]
+pub struct MufCurveGeometry {
+  pub view_box: String,
+  pub muf: String,
+  pub luf: String,
+  width: f64,
+}
+
+impl MufCurveGeometry {
+  // 与 71-muf.css 的 40px 刻度盒中心对齐，首尾标签也完整落在图内。
+  fn hour_x(&self, hour: usize) -> f64 {
+    20.0 + (self.width - 40.0) * hour as f64 / HOURS_PER_DAY as f64
+  }
+
+  #[must_use]
+  pub fn marker(&self, hour: usize) -> String {
+    let x = self.hour_x(hour.min(HOURS_PER_DAY - 1));
+    format!("M{x:.1} 18V114")
+  }
+
+  fn path(&self, series: &[f64], y_max: f64) -> String {
+    let mut path = String::new();
+    // 预报按日循环，24:00 仅复用首个采样点，不能多造一列可选时刻。
+    for (hour, value) in series.iter().chain(series.first()).enumerate() {
+      let cmd = if hour == 0 { "M" } else { " L" };
+      let x = self.hour_x(hour);
+      let y = 114.0 - (value / y_max).clamp(0.0, 1.0) * 96.0;
+      let _ = write!(path, "{cmd} {x:.1} {y:.1}");
+    }
+    path
+  }
+}
+
+/// 同一张开窗矩阵的两条曲线共用纵轴与 24 个 UTC 小时间隔。
+#[must_use]
+pub fn muf_curve_geometry(map: &Heatmap, width: f64, height: f64) -> MufCurveGeometry {
+  let width = box_view_width(width, height, 1000.0, 132.0);
+  let y_max = curve_y_max(&map.muf_hourly);
+  let mut geo = MufCurveGeometry {
+    width,
+    view_box: format!("0 0 {} 132", num(width)),
+    ..Default::default()
+  };
+  geo.muf = geo.path(&map.muf_hourly, y_max);
+  geo.luf = geo.path(&map.luf_hourly, y_max);
+  geo
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -1894,5 +2050,100 @@ mod tests {
         .markup
         .contains(&format!(r#"x="{}" y="12">I</text>"#, num(8.0 * k)))
     );
+  }
+
+  #[test]
+  fn muf_curve_uses_24_intervals_and_closes_at_next_midnight() {
+    let mut map = crate::voacap::heatmap("OM89", "IO91", 10, 100.0).unwrap();
+    // 首尾不同，才能检出把 23 点的值误延长到次日零点。
+    map.muf_hourly[23] = 30.0;
+    map.luf_hourly[23] = 6.0;
+    map.muf_hourly[0] = 12.0;
+    map.luf_hourly[0] = 2.0;
+    for (w, h, vw) in [
+      (0.0, 0.0, 1000.0),
+      (272.5, 132.0, 272.5),
+      (640.0, 96.0, 880.0),
+    ] {
+      let geo = muf_curve_geometry(&map, w, h);
+      assert_eq!(geo.view_box, format!("0 0 {vw} 132"));
+      assert_eq!(geo.marker(12), format!("M{:.1} 18V114", vw / 2.0));
+      assert_eq!(geo.marker(24), geo.marker(23));
+      for path in [&geo.muf, &geo.luf] {
+        let points: Vec<_> = path
+          .strip_prefix("M ")
+          .unwrap()
+          .split(" L ")
+          .map(|p| p.split_once(' ').unwrap())
+          .collect();
+        assert_eq!(points.len(), 25);
+        assert_eq!(points[0].1, points[24].1);
+        assert_ne!(points[23].1, points[24].1);
+        for (hour, (x, y)) in points.into_iter().enumerate() {
+          let expected = 20.0 + (vw - 40.0) * hour as f64 / 24.0;
+          assert_eq!(x, format!("{expected:.1}"));
+          assert!((18.0..=114.0).contains(&y.parse::<f64>().unwrap()));
+          if hour < 24 {
+            assert_eq!(geo.marker(hour), format!("M{x} 18V114"));
+          }
+        }
+      }
+    }
+  }
+
+  #[test]
+  fn muf_gate_maps_owf_as_a_frequency_not_a_fraction_of_the_window() {
+    for (width, vw) in [(300.0, 340.0), (900.0, 937.5)] {
+      let geo = muf_gate_geometry(width);
+      for (kind, mhz) in [("luf", 11.4), ("owf", 22.78), ("muf", 26.8)] {
+        let x = 24.0 + (mhz - 1.8) / (28.4 - 1.8) * (vw - 48.0);
+        let line = format!(r#"data-kind="{kind}" d="M{x:.1} 44v58""#);
+        assert!(geo.markup.contains(&line), "{line}");
+        if kind == "owf" {
+          let dot = format!(r#"class="md-muf-gate-owf" cx="{x:.1}""#);
+          assert!(geo.markup.contains(&dot), "{dot}");
+        }
+      }
+    }
+  }
+
+  #[test]
+  fn muf_gate_geometry_keeps_width_and_caps_height() {
+    let narrow = muf_gate_geometry(300.0);
+    assert_eq!(narrow.view_box, "0 0 340 150");
+    let desktop = muf_gate_geometry(340.0);
+    assert_eq!(desktop.view_box, "0 0 354.17 150");
+    assert_eq!(muf_gate_geometry(200.0).view_box, "0 0 340 150");
+    let wide = muf_gate_geometry(900.0);
+    assert_eq!(wide.view_box, "0 0 937.5 150");
+    let invalid = muf_gate_geometry(0.0);
+    assert_eq!(invalid.view_box, "0 0 340 150");
+  }
+
+  #[test]
+  fn muf_gate_markup_has_bands_dots_and_three_gates() {
+    let geo = muf_gate_geometry(340.0);
+    let m = &geo.markup;
+    assert_eq!(m.matches(r#"class="md-muf-gate-band""#).count(), 3);
+    assert_eq!(m.matches(r#"class="md-muf-gate-dot"#).count(), 10);
+    assert_eq!(m.matches(r#"md-muf-gate-dot--low"#).count(), 4);
+    assert_eq!(m.matches(r#"class="md-muf-gate-line""#).count(), 3);
+    assert!(m.contains(r#"data-kind="luf""#));
+    assert!(m.contains(r#"data-kind="owf""#));
+    assert!(m.contains(r#"data-kind="muf""#));
+    assert!(m.contains(">LUF</text>"));
+    assert!(m.contains(">OWF</text>"));
+    assert!(m.contains(">MUF</text>"));
+    assert!(m.contains(">1.8</text>"));
+    assert!(m.contains(">28.4 MHz</text>"));
+    // 横向展开后，右端刻度贴到新的右边沿。
+    let wide = muf_gate_geometry(900.0);
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="913.5" y="120" text-anchor="end">28.4 MHz</text>"#)
+    );
+    assert!(wide.markup.contains("M24 100h889.5"));
+    assert_ne!(wide.markup, geo.markup);
   }
 }

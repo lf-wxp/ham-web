@@ -1,5 +1,7 @@
 //! 传播预测与最佳工作频率：MUF、LUF、OWF 与波段选择。
 
+pub mod forecast;
+
 /// 核心概念。
 pub const MUF_CONCEPTS: &[(&str, &str)] = &[
   (
@@ -155,5 +157,157 @@ mod tests {
     assert!((local_hour(20.0, 120.0) - 4.0).abs() < 0.01);
     // 西经 120°：UTC 20 时 → 当天 12 时
     assert!((local_hour(20.0, -120.0) - 12.0).abs() < 0.01);
+  }
+}
+
+/// 呈现语义色：概念卡与建议台账的色标，只服务扫读，不表示优先级。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MufTone {
+  Blue,
+  Gold,
+  Accent,
+  Green,
+}
+
+impl MufTone {
+  /// 与页面 `data-tone` 一致的小写标识。
+  #[must_use]
+  pub const fn as_str(self) -> &'static str {
+    match self {
+      Self::Blue => "blue",
+      Self::Gold => "gold",
+      Self::Accent => "accent",
+      Self::Green => "green",
+    }
+  }
+}
+
+/// 核心概念的呈现元数据，与 [`MUF_CONCEPTS`] 同下标（顺序不变）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MufConceptMeta {
+  /// 英文名（各语言共用，不翻译）。
+  pub en: &'static str,
+  /// 摘录键：只摘原文里的词与数字。
+  pub key: &'static str,
+  /// OWF 卡另画 `MUF 100% → OWF 85%` 比例尺。
+  pub ratio: bool,
+  pub tone: MufTone,
+}
+
+/// 四条核心概念的呈现元数据（MUF → LUF → OWF → VOACAP）。
+pub const MUF_CONCEPT_META: [MufConceptMeta; 4] = [
+  MufConceptMeta {
+    en: "MAXIMUM USABLE FREQUENCY",
+    key: "高于它 → 穿透",
+    ratio: false,
+    tone: MufTone::Blue,
+  },
+  MufConceptMeta {
+    en: "LOWEST USABLE FREQUENCY",
+    key: "低于它 → 吸收 / 噪声",
+    ratio: false,
+    tone: MufTone::Gold,
+  },
+  MufConceptMeta {
+    en: "OPTIMUM WORKING FREQUENCY",
+    key: "MUF × 85%",
+    ratio: true,
+    tone: MufTone::Accent,
+  },
+  MufConceptMeta {
+    en: "PREDICTION ENGINE",
+    key: "两端位置 + 时间",
+    ratio: false,
+    tone: MufTone::Green,
+  },
+];
+
+/// 波段建议的呈现元数据，与 [`BAND_CHOICE`] 同下标（条件与建议逐字取原文）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MufAdviceMeta {
+  /// 英文小标（各语言共用，不翻译）。
+  pub en: &'static str,
+  /// 推荐波段 chip：只摘原文里的波段名或「各波段」。
+  pub bands: &'static [&'static str],
+  /// 时段色标只做扫读，不表示本页预测结果。
+  pub tone: MufTone,
+}
+
+/// 四条波段建议的呈现元数据。
+pub const MUF_ADVICE_META: [MufAdviceMeta; 4] = [
+  MufAdviceMeta {
+    en: "DAY / HIGH SFI",
+    bands: &["15m", "10m"],
+    tone: MufTone::Gold,
+  },
+  MufAdviceMeta {
+    en: "NIGHT",
+    bands: &["40m", "80m"],
+    tone: MufTone::Blue,
+  },
+  MufAdviceMeta {
+    en: "GRAY LINE",
+    bands: &["各波段"],
+    tone: MufTone::Accent,
+  },
+  MufAdviceMeta {
+    en: "LOW SFI YEAR",
+    bands: &["160m", "80m", "40m"],
+    tone: MufTone::Green,
+  },
+];
+
+/// 核心概念与波段建议两块速查的条目数合计（4 + 4 = 8，同 [站内搜索](crate::search) 收录数）。
+#[must_use]
+pub fn text_count() -> usize {
+  MUF_CONCEPTS.len() + BAND_CHOICE.len()
+}
+
+#[cfg(test)]
+mod meta_tests {
+  use super::*;
+
+  #[test]
+  fn concept_meta_matches_concepts_and_keys_come_from_text() {
+    assert_eq!(MUF_CONCEPT_META.len(), MUF_CONCEPTS.len());
+    for (meta, &(term, desc)) in MUF_CONCEPT_META.iter().zip(MUF_CONCEPTS) {
+      assert!(!meta.en.is_empty() && meta.en.is_ascii(), "{:?}", meta);
+      let source = format!("{term} {desc}");
+      for token in meta
+        .key
+        .split([' ', '→', '/', '+', '×'])
+        .filter(|t| !t.is_empty())
+      {
+        assert!(
+          source.contains(token),
+          "概念摘录键「{}」的词「{token}」不在原文里：{source}",
+          meta.key
+        );
+      }
+    }
+    let ratios: Vec<bool> = MUF_CONCEPT_META.iter().map(|m| m.ratio).collect();
+    assert_eq!(ratios, [false, false, true, false]);
+  }
+
+  #[test]
+  fn advice_meta_matches_band_choice_and_bands_come_from_text() {
+    assert_eq!(MUF_ADVICE_META.len(), BAND_CHOICE.len());
+    for (meta, &(cond, advice)) in MUF_ADVICE_META.iter().zip(BAND_CHOICE) {
+      assert!(!meta.en.is_empty() && meta.en.is_ascii(), "{:?}", meta);
+      assert!(!meta.bands.is_empty());
+      let source = format!("{cond} {advice}");
+      for band in meta.bands {
+        assert!(
+          source.contains(band),
+          "建议波段「{band}」不在原文里：{source}"
+        );
+      }
+    }
+  }
+
+  #[test]
+  fn text_count_is_concepts_plus_advice() {
+    assert_eq!(text_count(), 8);
+    assert_eq!(text_count(), MUF_CONCEPT_META.len() + MUF_ADVICE_META.len());
   }
 }
