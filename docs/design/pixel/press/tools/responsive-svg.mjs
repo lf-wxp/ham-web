@@ -13,7 +13,7 @@ const routes = {
   at: 'antenna-tuning', cmpl: 'compliance', gnd: 'grounding', mlab: 'measurement-lab',
   mw: 'microwave', mob: 'mobile', muf: 'muf', oli: 'olivia-decode', por: 'portable',
   pskr: 'psk-reporter', safe: 'safety', so: 'sat-operation', vna: 'vna', vnar: 'vna-reader',
-  sm: 'smith', wlab: 'waveform-lab',
+  sm: 'smith', wlab: 'waveform-lab', wp: 'wspr',
 };
 const spec = fs.readFileSync(new URL('modern/s9-console-design-spec.md', design), 'utf8');
 const rows = [...spec.matchAll(/^\| `(\.s9-[^`]+)`[^|]*\| (\d+) × (\d+) \| (\d+) \|/gm)];
@@ -67,7 +67,9 @@ async function inspect(side, { prefix, charts, w }) {
   const head = side.parentElement;
   const shell = side.closest('.s9-mobile-shell');
   near(shell ? width(shell) : innerWidth, w, '预览宽度');
-  if (w < 1024) near(width(side), width(head), '侧栏与页头');
+  // WSPR 设计板沿用 1024px 起平板纵排的板内断点（产品按 1024 起桌面归一）。
+  const stacked = w < 1024 || (prefix === 'wp' && w <= 1024);
+  if (stacked) near(width(side), width(head), '侧栏与页头');
   for (const el of [document.documentElement, ...document.querySelectorAll('.s9-mobile-screen,.s9-page,.pp-s9-embed'), head]) {
     if (el.scrollWidth > el.clientWidth) throw new Error(`${el.className} 横向溢出 ${el.scrollWidth - el.clientWidth}px`);
   }
@@ -75,6 +77,12 @@ async function inspect(side, { prefix, charts, w }) {
     // 小屏改用三段尺，不能把 display:none 的 SVG 当成高度合格。
     near(width(side.querySelector('.s9-muf-gate-lite')), width(side), '三段尺');
     near(width(side.querySelector('.s9-muf-gate')), 0, '收起完整闸门');
+    return 0;
+  }
+  if (prefix === 'wp' && w <= 720) {
+    // WSPR 窄屏同样收起完整链路仪，只留三段读数。
+    near(width(side.querySelector('.s9-wp-link-lite')), width(side), '三段读数');
+    near(width(side.querySelector('.s9-wp-link')), 0, '收起完整链路仪');
     return 0;
   }
   let count = 0;
@@ -86,7 +94,7 @@ async function inspect(side, { prefix, charts, w }) {
       if (!sw || svg.getAttribute('preserveAspectRatio') === 'none') throw new Error(`${sel} 未显示或被拉伸`);
       const card = svg.closest(`.s9-${prefix}-head-side > *`);
       near(width(card), width(side), '卡片与侧栏');
-      if (w < 1024) {
+      if (stacked) {
         const parent = svg.parentElement;
         const cs = getComputedStyle(parent);
         near(sw, parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), sel, 0.51);
@@ -95,7 +103,7 @@ async function inspect(side, { prefix, charts, w }) {
       near(box.x, 0, 'viewBox 横坐标');
       near(box.y, prefix === 'ai' ? 24 : 0, 'viewBox 起点');
       near(box.height, vh, 'viewBox 高');
-      near(box.width, w < 1024 ? Math.max(vw, sw * vh / maxH) : vw, 'viewBox 宽');
+      near(box.width, stacked ? Math.max(vw, sw * vh / maxH) : vw, 'viewBox 宽');
       near(height, Math.min(maxH, sw * vh / vw), '渲染高度');
       if (prefix === 'muf') {
         const x = svg.querySelector('circle[r="3"]').cx.baseVal.value;

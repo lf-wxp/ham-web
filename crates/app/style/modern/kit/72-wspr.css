@@ -1,0 +1,848 @@
+/* ============================================================
+   WSPR 弱信号传播报告 /wspr（现代风 · mW 链路台 / MILLIWATT LINK）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_wspr.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-wp-*` 段，
+   以及 `docs/design/modern/s9-wspr-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `3 概念 · 4 要点 · 10 段` /
+   副标题 / 范围说明 + 340px 1 mW 链路仪）→ 01 三概念链（卡片与读法键）→
+   02 报告链四站（发射 → 解码 → 查看 → 读图）→ 03 功率下限 + 四行要点台账
+   （第 4 行单独标出使用边界）。页头与 01 同属首帧；02 / 03 由 `Deferred` 延后。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注走
+   `09-page-head.css` / `12-instrument.css` 的共享规则。设计板专用的版式状态 /
+   数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
+
+   视口断点归一化到 1024 / 900 / 720 / 480，极窄屏按报告链可用宽度换列。中文界面下含中文的
+   小字走 `--md-text-*`（zh 抬到 12px 起），纯拉丁 / 数字微标签（概念英文、站号、
+   BOUNDARY）保持设计字号。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页面变量与四种语义色 ---------- */
+  .md-wp-page {
+    --wp-tone: var(--md-border-strong);
+    --wp-ink: var(--md-fg-muted);
+  }
+
+  .md-wp-page [data-tone='accent'] {
+    --wp-tone: var(--md-accent);
+    --wp-ink: var(--md-accent-ink);
+  }
+
+  .md-wp-page [data-tone='blue'] {
+    --wp-tone: var(--md-blue);
+    --wp-ink: var(--md-blue);
+  }
+
+  .md-wp-page [data-tone='green'] {
+    --wp-tone: var(--md-green);
+    --wp-ink: var(--md-green);
+  }
+
+  .md-wp-page [data-tone='gold'] {
+    --wp-tone: var(--md-gold);
+    --wp-ink: var(--md-gold-ink);
+  }
+
+  .md-wp-concepts,
+  .md-wp-path-panel,
+  .md-wp-ops {
+    min-width: 0;
+  }
+
+  /* ---------- 页头右栏：1 mW 链路仪 ---------- */
+  .md-wp-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-wp-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-wp-page .md-wp-scope {
+    font-size: 12.5px;
+  }
+
+  /* 计数按设计板全档 12px；覆盖共享规则在 <720 给西文降到更小的一档。 */
+  .md-wp-page .md-wp-count {
+    font-size: var(--md-text-xs);
+  }
+
+  .md-wp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+  }
+
+  /* 单位里的 m 是小写毫，不跟随徽标的大写变成兆。 */
+  .md-wp-mw {
+    text-transform: none;
+  }
+
+  /* 链路仪：只表「mW 级信标 → 传播 → 接收站 → WSPRnet」的形态，
+     不是覆盖预测、台站数量、频率计划或链路预算。 */
+  .md-wp-link {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-wp-link-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-wp-link-figure {
+    padding: 2px 8px 0;
+  }
+
+  /* SVG 由 `WpGlobeSvg` 按自身宽度重绘：宽度铺满、高度随 `viewBox` 封顶 150px。 */
+  .md-wp-globe-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-wp-globe-grid {
+    stroke: var(--md-border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-ball {
+    fill: color-mix(in srgb, var(--md-blue) 4%, transparent);
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-line {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-opacity: .45;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-axis {
+    stroke: var(--md-border-strong);
+    stroke-dasharray: 2 4;
+    stroke-opacity: .3;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-path {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-dasharray: 4 4;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-uplink {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-dasharray: 2 4;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-mast {
+    stroke: var(--md-accent);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-tx {
+    fill: var(--md-accent);
+  }
+
+  .md-wp-globe-tx-wave {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-opacity: .35;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-rx {
+    fill: var(--md-blue);
+  }
+
+  .md-wp-globe-node {
+    fill: var(--md-surface);
+    stroke: var(--md-blue);
+    stroke-opacity: .6;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-node-line {
+    stroke: var(--md-blue);
+    stroke-opacity: .55;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-wp-globe-t {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .02em;
+  }
+
+  .md-wp-link-read {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-wp-link-read span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 6px 9px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-wp-link-read span:first-child {
+    border-left: 0;
+  }
+
+  .md-wp-link-read b {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-wp-link-read span:nth-child(2) b {
+    color: var(--md-fg);
+  }
+
+  .md-wp-link-read span:nth-child(3) b {
+    color: var(--md-blue);
+    font-family: var(--md-font);
+  }
+
+  .md-wp-link-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-wp-link-note {
+    margin: 0;
+    padding: 7px 10px 9px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 核心概念 ---------- */
+  .md-wp-concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+    padding: 14px 16px 0;
+  }
+
+  .md-wp-concept {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 13px 13px;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--wp-tone);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  /* 连线只表读法顺序，不是流程或依赖；画在后一张卡左侧，像设计板一样落在 26px 卡缝里，
+     且向左伸出不会撑大前一张卡的滚动宽度（布局审计把右侧溢出视为文本裁剪）。 */
+  .md-wp-concept + .md-wp-concept::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - .5px);
+    left: -19px;
+    width: 13px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-wp-concept + .md-wp-concept::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 3px);
+    left: -12px;
+    width: 6px;
+    height: 6px;
+    border-top: 1px solid var(--md-border-strong);
+    border-right: 1px solid var(--md-border-strong);
+    transform: rotate(45deg);
+  }
+
+  .md-wp-c-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .md-wp-c-no {
+    color: var(--wp-ink);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .md-wp-c-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .05em;
+  }
+
+  .md-wp-c-glyph {
+    display: flex;
+    margin-left: auto;
+    color: var(--wp-tone);
+  }
+
+  .md-wp-glyph-svg {
+    width: 30px;
+    height: 24px;
+  }
+
+  .md-wp-concept h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .md-wp-concept p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-wp-c-read {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-wp-c-read-k {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-wp-c-read b {
+    min-width: 0;
+    margin-left: auto;
+    color: var(--wp-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  /* 面板脚注走共享 `md-wp-panel-foot`，补设计板 10px 顶距（<720 收成 9px）。 */
+  .md-wp-panel-foot,
+  .md-wp-concepts-foot,
+  .md-wp-path-foot,
+  .md-wp-ops-foot {
+    padding-top: 10px;
+  }
+
+  /* ---------- 02 报告链 ---------- */
+  .md-wp-path {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 16px 16px 0;
+    list-style: none;
+  }
+
+  .md-wp-path::before {
+    content: '';
+    position: absolute;
+    top: 33px;
+    right: 29px;
+    left: 29px;
+    border-top: 1px dashed var(--md-border-strong);
+    opacity: .7;
+  }
+
+  .md-wp-step {
+    position: relative;
+    min-width: 0;
+    padding: 0 12px 13px;
+    border-left: 1px solid var(--md-border);
+  }
+
+  @media (width >= 1024px) {
+    .md-wp-step:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-wp-step:last-child {
+      padding-right: 0;
+    }
+  }
+
+  .md-wp-step-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+  }
+
+  .md-wp-step-no {
+    color: var(--wp-ink);
+    font-size: 10.5px;
+  }
+
+  .md-wp-step-glyph {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--md-border);
+    border-radius: 50%;
+    background-color: var(--md-surface);
+    color: var(--wp-tone);
+  }
+
+  .md-wp-path-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .md-wp-step-en {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .05em;
+  }
+
+  .md-wp-step h3 {
+    margin: 6px 0 3px;
+    color: var(--md-fg);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .md-wp-step p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-wp-step-src {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 7px;
+    padding: 1px 6px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 03 使用要点 ---------- */
+  .md-wp-op-body {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+
+  .md-wp-power {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-right: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-wp-power-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-wp-power-read {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 2px;
+  }
+
+  .md-wp-power-zero {
+    color: var(--md-accent-ink);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-wp-power-eq {
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .md-wp-power-eq b {
+    color: var(--md-accent-ink);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* 功率下限刻度：只在底部画一个点与斜线阴影，不画可拖滑块或读数轴。 */
+  .md-wp-power-scale {
+    position: relative;
+    height: 30px;
+    margin-top: 6px;
+    border-bottom: 1px solid var(--md-border-strong);
+  }
+
+  .md-wp-power-scale::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 8px;
+    background: repeating-linear-gradient(135deg, transparent 0 3px, var(--md-border) 3px 4px);
+    opacity: .55;
+  }
+
+  .md-wp-power-scale::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--md-accent);
+    box-shadow: 0 0 0 3px var(--md-accent-wash);
+  }
+
+  .md-wp-power-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-wp-power-note {
+    margin: auto 0 0;
+    padding-top: 10px;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-wp-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-wp-note {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 10px;
+    padding: 12px 16px 13px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-wp-note:first-child {
+    border-top: 0;
+  }
+
+  .md-wp-note-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .md-wp-note-main {
+    min-width: 0;
+  }
+
+  .md-wp-note-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 7px;
+  }
+
+  .md-wp-note-tag {
+    color: var(--wp-ink);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .md-wp-note-flag {
+    padding: 1px 5px;
+    border: 1px solid var(--wp-tone);
+    border-radius: var(--md-r-xs);
+    color: var(--wp-ink);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-wp-note p {
+    margin: 2px 0 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .md-wp-note-key {
+    padding-top: 2px;
+    color: var(--wp-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-wp-note[data-boundary='1'] {
+    background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
+  }
+
+  /* ---------- 平板 ---------- */
+  @media (width < 1024px) {
+    .md-wp-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-wp-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-wp-tags {
+      justify-content: flex-start;
+    }
+
+    .md-wp-concept-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .md-wp-concept + .md-wp-concept::before {
+      top: -16px;
+      left: calc(50% - .5px);
+      width: 1px;
+      height: 10px;
+    }
+
+    .md-wp-concept + .md-wp-concept::after {
+      top: -10px;
+      left: calc(50% - 3px);
+      border-top: 0;
+      border-right: 1px solid var(--md-border-strong);
+      border-bottom: 1px solid var(--md-border-strong);
+    }
+
+    /* 分隔线由网格间隙露出底色，换列时不依赖站号的奇偶。 */
+    .md-wp-path {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      padding: 0;
+      background-color: var(--md-border);
+    }
+
+    .md-wp-path::before {
+      display: none;
+    }
+
+    .md-wp-step {
+      padding: 12px 16px;
+      border-left: 0;
+      background-color: var(--md-surface);
+    }
+
+    .md-wp-op-body {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 小屏平板：操作区收成单列 ---------- */
+  @media (width < 900px) {
+    .md-wp-op-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-wp-power {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 2px 10px;
+      padding: 10px 13px;
+      border-right: 0;
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-wp-power-head {
+      grid-column: 1 / -1;
+    }
+
+    .md-wp-power-read {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .md-wp-power-zero {
+      font-size: 20px;
+    }
+
+    .md-wp-power-eq b {
+      font-size: 15px;
+    }
+
+    .md-wp-power-scale,
+    .md-wp-power-note {
+      display: none;
+    }
+
+    .md-wp-power-foot {
+      grid-column: 1 / -1;
+    }
+
+    .md-wp-note {
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 3px 8px;
+      padding: 11px 13px 12px;
+    }
+
+    .md-wp-note-key {
+      grid-column: 2;
+      padding-top: 3px;
+      text-align: left;
+      white-space: normal;
+    }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 720px) {
+    .md-wp-link-head,
+    .md-wp-link-figure,
+    .md-wp-link-note {
+      display: none;
+    }
+
+    .md-wp-link-read {
+      border-top: 0;
+    }
+
+    .md-wp-link-read span {
+      padding-inline: 8px;
+    }
+
+    .md-wp-link-read b {
+      font-size: 13px;
+    }
+
+    .md-wp-page .md-wp-scope {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-wp-title-en {
+      font-size: 10px;
+    }
+
+    .md-wp-concept-grid {
+      padding: 12px 13px 0;
+    }
+
+    .md-wp-panel-foot {
+      padding: 9px 13px 10px;
+    }
+
+    .md-wp-step {
+      padding-inline: 13px;
+    }
+  }
+
+  /* ---------- 480 以下 ---------- */
+  @media (width < 480px) {
+    .md-wp-link-read b {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-wp-concept h3 {
+      font-size: clamp(16px, 5cqi, 17px);
+    }
+
+    /* 每站给正文至少 129px，另有左右各 13px 内距；放不下两站时整行展示。 */
+    .md-wp-path {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    }
+
+    /* 面板口径折到标题下一行，不藏起来。 */
+    .md-wp-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    /* 高于共享规则 `.md-wp-page.md-page .md-panel-head-meta` 的 `flex: 0 1 auto`，口径折到下一行。 */
+    .md-wp-page.md-page .md-panel-head-meta {
+      flex: 0 1 100%;
+      margin-left: 0;
+    }
+  }
+}

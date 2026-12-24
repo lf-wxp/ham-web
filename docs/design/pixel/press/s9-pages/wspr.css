@@ -552,15 +552,12 @@
 }
 
 .s9-wp-link-figure {
-  display: flex;
-  justify-content: center;
   padding: 2px 8px 0;
 }
 
 .s9-wp-globe-svg {
   display: block;
   width: 100%;
-  max-width: 340px;
   height: auto;
 }
 

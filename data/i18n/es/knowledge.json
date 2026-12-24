@@ -2186,5 +2186,23 @@
   "knowledge.muf-p2p-bands-aria": {
     "one": "Usabilidad y fiabilidad de {} banda HF",
     "other": "Usabilidad y fiabilidad de {} bandas HF"
-  }
+  },
+  "knowledge.wspr-kicker": "PROPAGACIÓN / INFORME WSPR",
+  "knowledge.wspr-title-en": "INFORMES DE PROPAGACIÓN DE SEÑAL DÉBIL",
+  "knowledge.wspr-segment-count": {
+    "one": "{} bloque de texto",
+    "other": "{} bloques de texto"
+  },
+  "knowledge.wspr-scope": "Solo consulta rápida: qué es WSPR, qué transmite una baliza, de dónde sale un mapa mundial de propagación y cuatro notas de uso. FT8 / FT4, propagación e ionosfera y propagación especial corresponden a /ft8, /propagation y /special-prop.",
+  "knowledge.wspr-link-title": "ENLACE",
+  "knowledge.wspr-link-world": "1 mW → MUNDO",
+  "knowledge.wspr-link-note": "Esquema: las estaciones receptoras decodifican la señal de una baliza de unos milivatios y suben sus informes a WSPRnet. No es una predicción de cobertura ni un presupuesto de enlace.",
+  "knowledge.wspr-lite-aria": "Puntos clave de la propagación WSPR",
+  "knowledge.wspr-concepts-foot": "Las conexiones solo indican el orden de lectura, no un flujo ni una dependencia; los glifos solo muestran forma, no lecturas.",
+  "knowledge.wspr-path-title": "02 CADENA DEL INFORME",
+  "knowledge.wspr-path-foot": "Las cuatro estaciones solo indican el orden de lectura; no representan tiempo, frecuencia, número de estaciones ni presupuesto de enlace.",
+  "knowledge.wspr-notes-title": "03 NOTAS",
+  "knowledge.wspr-notes-meta-tags": "Potencia / Hora / Verificación / Límite",
+  "knowledge.wspr-ops-foot": "El punto 4 es un límite de uso, no un paso.",
+  "knowledge.wspr-power-title": "LÍMITE DE POTENCIA"
 }

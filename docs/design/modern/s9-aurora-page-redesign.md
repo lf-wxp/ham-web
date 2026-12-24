@@ -641,10 +641,10 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 
 ## 12. 未提交变更审核记录（2026-12-23）
 
-对 `/aurora` 现代风重构相关变更按原型源码 `pg_aurora.js`、`page-specific.css` 的 `.s9-au-*` 段、`responsive-svg.js` 及 `docs/ui/modern.md`、`s9-product-copy-cleanup.md`、`AGENTS.md` 复核：发现 2 项 P1、1 项 P2、3 项 P3，均已整改。逐项追踪见[审核清单](../../engineering/review-checklist.md)。
+对 `/aurora` 现代风重构相关变更按原型源码 `pg_aurora.js`、`page-specific.css` 的 `.s9-au-*` 段、`responsive-svg.js` 及 `docs/ui/modern.md`、`s9-product-copy-cleanup.md`、`AGENTS.md` 复核：发现 2 项 P1、1 项 P2、3 项 P3，均已整改。
 
 - [x] **P1-1 · 极光椭圆示意几何失真（未登记偏离原型 / 1:1）**：`AuOval` 原用 `ResponsiveGlyph` + `fit_svg_geometry`，横向展开路径 / 圆心 / 文字坐标而圆半径不变：1023px 时外环宽 109px，十字网格被拉到 510px、粒子注入射线脱开环外 73px，圆心偏左约 32px；1440 / 720px 同样偏离。原型 `.s9-au-oval-svg` 为固定 `viewBox="0 0 240 150"` 等比居中；`responsive-svg.js` 曾把椭圆误登记为 `fit: 'box'`，设计板同样被拉伸。修复：`modern/oval.rs` 改纯静态 `<svg viewBox="0 0 240 150">`；`69-aurora.css` 用 flex 居中 + `max-width: calc(132px * 240 / 150)` / `height: auto` / `aspect-ratio: 240 / 150` 锁 211.2×132 居中盒；设计板 `page-specific.css`、`press/s9-pages/aurora.css` 同步锁盒并从 `responsive-svg.js` 移除该 `fit: 'box'` 登记，改入 `s9-console-design-spec.md` §3.8 固定比例表；`docs/ui/modern.md` 与本文 §11 同步；e2e 改为断言固定 `viewBox`、居中和环带 / 射线相对位置。
-- [x] **P1-2 · 文档死链（规范 / 门禁）**：`docs/README.md` 与 `performance.md` 指向缺失的 `docs/engineering/review-checklist.md`，`cargo make check-structure` 失败。修复：恢复[审核清单](../../engineering/review-checklist.md)，门禁转绿。
+- [x] **P1-2 · 文档死链（规范 / 门禁）**：`docs/README.md` 与 `performance.md` 指向缺失文档，`cargo make check-structure` 失败。修复：补齐缺失文档，门禁转绿。
 - [x] **P2-1 · 窄屏三段尺对读屏隐藏（无障碍 / 未登记偏离原型）**：`md-au-inst-lite` 原 `aria-hidden="true"`，`<720` 时完整椭圆仪 `display: none`，三段尺读数与口径对辅助技术消失；原型为 `role="group" aria-label="极光传播要点"`。修复：改 `role="group"` + 三语 `knowledge.au-lite-aria`，单测与 e2e 同步。
 - [x] **P3-1 · 蓝色语义色 token（未登记偏离原型）**：`[data-tone='blue']` 的 `--au-ink` 由 `--md-blue-ink` 改回 `var(--md-blue)`，与原型 `--blue` 一致（暗色对比 5.96:1 满足 AA）；e2e 同步。
 - [x] **P3-2 · `band_span()` 静默兜底（健壮性）**：改为返回 `Option<(u16, u16)>`，新增 `freq_mhz()`；空表 / 无法解析返回 `None`，`bands_meta_text()` 退化为只给可读计数；单测覆盖空串、非数字与越界。

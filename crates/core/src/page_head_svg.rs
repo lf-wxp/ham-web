@@ -1581,6 +1581,93 @@ pub fn muf_curve_geometry(map: &Heatmap, width: f64, height: f64) -> MufCurveGeo
   geo
 }
 
+/// WSPR 页头链路仪原始 viewBox 宽高与窄屏高度上限。
+pub const WP_GLOBE_VIEW_WIDTH: f64 = 340.0;
+pub const WP_GLOBE_VIEW_HEIGHT: f64 = 150.0;
+pub const WP_GLOBE_MAX_HEIGHT: f64 = 150.0;
+
+/// WSPR 页头链路仪的重绘几何（viewBox 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct WpGlobeGeometry {
+  pub view_box: String,
+  /// 链路仪内部标记：网格、球面、三枚接收点、三条虚线、WSPRnet 报告牌与标签。
+  pub markup: String,
+}
+
+/// WSPR 链路仪重绘几何：高度不超过 150px，球面与三枚接收点保持原尺寸与形状，
+/// 只在更宽的容器里把两端锚点（TX 与 WSPRnet）与球面中心横向展开。
+///
+/// 只表达「mW 级信标 → 传播 → 接收站 → WSPRnet」的形态；不表示覆盖范围、台站数量、
+/// 频率、距离、仰角或链路预算。
+#[must_use]
+pub fn wp_globe_geometry(display_width: f64) -> WpGlobeGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    WP_GLOBE_VIEW_WIDTH,
+    WP_GLOBE_VIEW_HEIGHT,
+    WP_GLOBE_MAX_HEIGHT,
+  );
+  let delta = (vw - WP_GLOBE_VIEW_WIDTH).max(0.0);
+  let gx = 196.0 + delta / 2.0;
+  let node_x = 272.0 + delta;
+  let (r1x, r1y) = (gx - 37.0, 38.0);
+  let (r2x, r2y) = (gx + 40.0, 65.0);
+  let (r3x, r3y) = (gx + 15.0, 124.0);
+  let grid = [22.0, 48.0, 74.0, 100.0, 126.0]
+    .iter()
+    .map(|y| format!("M8 {y}h{}", num(vw - 16.0)))
+    .collect::<Vec<_>>()
+    .join("");
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    r#"<path class="md-wp-globe-grid" d="{grid}"></path>"#
+  );
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<circle class="md-wp-globe-ball" cx="{gx}" cy="76" r="51"></circle>"#,
+      r#"<ellipse class="md-wp-globe-line" cx="{gx}" cy="76" rx="51" ry="20"></ellipse>"#,
+      r#"<ellipse class="md-wp-globe-line" cx="{gx}" cy="76" rx="51" ry="38"></ellipse>"#,
+      r#"<ellipse class="md-wp-globe-line" cx="{gx}" cy="76" rx="20" ry="51"></ellipse>"#,
+      r#"<ellipse class="md-wp-globe-line" cx="{gx}" cy="76" rx="38" ry="51"></ellipse>"#,
+      r#"<path class="md-wp-globe-axis" d="M{axis_l} 76h102M{gx} 25v102"></path>"#,
+      r#"<path class="md-wp-globe-path" d="M50 109L{r1x} {r1y}"></path>"#,
+      r#"<path class="md-wp-globe-path" d="M50 109L{r2x} {r2y}" opacity=".55"></path>"#,
+      r#"<path class="md-wp-globe-path" d="M50 109L{r3x} {r3y}" opacity=".32"></path>"#,
+      r#"<path class="md-wp-globe-uplink" d="M{r2x} {r2y}L{up_x} 40"></path>"#,
+      r#"<path class="md-wp-globe-mast" d="M50 116v-7"></path>"#,
+      r#"<circle class="md-wp-globe-tx" cx="50" cy="105" r="3.4"></circle>"#,
+      r#"<circle class="md-wp-globe-tx-wave" cx="50" cy="105" r="7"></circle>"#,
+      r#"<circle class="md-wp-globe-rx" cx="{r1x}" cy="{r1y}" r="2.8"></circle>"#,
+      r#"<circle class="md-wp-globe-rx" cx="{r2x}" cy="{r2y}" r="2.8"></circle>"#,
+      r#"<circle class="md-wp-globe-rx" cx="{r3x}" cy="{r3y}" r="2.8"></circle>"#,
+      r#"<rect class="md-wp-globe-node" x="{node_x}" y="22" width="56" height="26" rx="2"></rect>"#,
+      r#"<path class="md-wp-globe-node-line" d="M{node_l1} 30h42M{node_l1} 35h42M{node_l1} 40h30"></path>"#,
+      r#"<text class="md-wp-globe-t" x="50" y="136" text-anchor="middle">TX</text>"#,
+      r#"<text class="md-wp-globe-t" x="{rx_label_x}" y="86">RX</text>"#,
+      r#"<text class="md-wp-globe-t" x="{node_label_x}" y="61" text-anchor="middle">WSPRnet</text>"#,
+    ),
+    gx = num(gx),
+    axis_l = num(gx - 51.0),
+    r1x = num(r1x),
+    r1y = num(r1y),
+    r2x = num(r2x),
+    r2y = num(r2y),
+    r3x = num(r3x),
+    r3y = num(r3y),
+    up_x = num(node_x + 4.0),
+    node_x = num(node_x),
+    node_l1 = num(node_x + 7.0),
+    rx_label_x = num(gx + 55.0),
+    node_label_x = num(node_x + 28.0),
+  );
+  WpGlobeGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(WP_GLOBE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -2145,5 +2232,71 @@ mod tests {
     );
     assert!(wide.markup.contains("M24 100h889.5"));
     assert_ne!(wide.markup, geo.markup);
+  }
+
+  #[test]
+  fn wp_globe_geometry_keeps_base_layout_and_reflows_wide_boxes() {
+    let base = wp_globe_geometry(340.0);
+    assert_eq!(base.view_box, "0 0 340 150");
+    assert!(
+      base
+        .markup
+        .contains(r#"d="M8 22h324M8 48h324M8 74h324M8 100h324M8 126h324""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-wp-globe-ball" cx="196" cy="76" r="51""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-wp-globe-tx" cx="50" cy="105" r="3.4""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"x="272" y="22" width="56" height="26""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"x="300" y="61" text-anchor="middle">WSPRnet</text>"#)
+    );
+
+    let wide = wp_globe_geometry(900.0);
+    assert_eq!(wide.view_box, "0 0 900 150");
+    assert!(
+      wide
+        .markup
+        .contains(r#"d="M8 22h884M8 48h884M8 74h884M8 100h884M8 126h884""#)
+    );
+    // 球面与 TX 保持原尺寸；球心移到两端锚点中间，WSPRnet 报告牌贴右缘。
+    assert!(wide.markup.contains(r#"cx="476" cy="76" r="51""#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-wp-globe-tx" cx="50" cy="105" r="3.4""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="832" y="22" width="56" height="26""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="860" y="61" text-anchor="middle">WSPRnet</text>"#)
+    );
+    assert!(wide.markup.contains(r#"d="M50 109L439 38""#));
+    assert!(wide.markup.contains(r#"d="M516 65L836 40""#));
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn wp_globe_geometry_tolerates_narrow_and_invalid_widths() {
+    for width in [0.0, -12.0, f64::NAN, 200.0, 322.0] {
+      assert_eq!(wp_globe_geometry(width).view_box, "0 0 340 150");
+    }
   }
 }

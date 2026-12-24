@@ -1,9 +1,10 @@
 # S9 · WSPR 弱信号传播报告页重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/wspr`（标题「WSPR 弱信号传播报告」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_wspr`（`docs/design/modern/s9/src/pages/pg_wspr.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-wp-*` 段），
-> **产品页未改**（`crates/app/src/pages/wspr.rs` 仍是 `KnowledgePage` + 两段列表；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/wspr.rs` 的**现行全部功能**——页头标题「WSPR 弱信号传播报告」/ 副标题
+> 方案已落成页面级板 `pg_wspr`（`docs/design/modern/s9/src/pages/pg_wspr.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-wp-*` 段）。
+> **当前状态**：现代风已按本方案落成 S9「mW 链路台」（`crates/app/src/pages/wspr/modern/`），像素风保留旧版
+> 「页头 + 核心概念 + 使用要点」（`crates/app/src/pages/wspr/pixel.rs`）；产品落地记录、取舍与验证见 §11。
+> **功能基线**：落地前旧页（现 `crates/app/src/pages/wspr/pixel.rs`）的**全部功能**——页头标题「WSPR 弱信号传播报告」/ 副标题
 > 「弱信号传播报告 · 传播研究」；`ConceptsSection` 标题「核心概念」与 `crates/core/src/wspr.rs::WSPR_CONCEPTS` 的 3 条；
 > `BulletSection` 标题「使用要点」与 `WSPR_NOTES` 的 4 条；路由外壳追加的「自测 3 题」（`/wspr → 传播`）
 > 与「相关主题」3 条（FT8 / FT4 / 传播与电离层 / 特殊传播）。逐项对照见 §1.1 与 §4.0。
@@ -15,8 +16,7 @@
 > 而注册表族 `propagation` 的默认签名是 `board`，板头按真实签名显示 `read`，族名只留作版式参考。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **阅读范围**：§0–§10 保留设计板及其验收时的口径，产品实现与差异以 §11 为准。
 
 ---
 
@@ -440,7 +440,7 @@
 - 标题、副标题、3 条概念、4 条要点逐字不变；
 - 路由 `/wspr`、`PageSignature::Read`、自测映射 `/wspr → 传播`、相关主题 3 条不变；
 - 不写 URL、不落盘、不发请求；
-- 现代风 / 像素风产品页、`crates/core/src/wspr.rs`、题库、i18n 词典均未改。
+- 设计阶段未改产品页、`crates/core/src/wspr.rs`、题库或 i18n 词典；产品落地见 §11。
 
 **新增但不算能力的部分**：
 
@@ -502,6 +502,7 @@
 - 不加频率表、波段表、2 分钟时隙、4-FSK、带宽、编码细节、台站地图、覆盖预测或链路预算；
 - 不把 `/ft8`、`/propagation`、`/special-prop`、`/wspr-decode` 的内容搬进本页；
 - 不改产品页 `crates/app/src/pages/wspr.rs`、`crates/core/src/wspr.rs`、路由注册表、题库、i18n 词典或远程同步行为。
+  （设计阶段口径，已被 §11 取代；产品随后按 §11 落地，`crates/core/src/wspr.rs` 只增加呈现派生元数据与单测。）
 
 ---
 
@@ -514,7 +515,7 @@
 - [x] 读法键、链路仪、报告链、功率下限均为可见标注的呈现派生，不改写任何读数；
 - [x] 页尾只标自测 3 题与相关主题 3 条，不复制题目、不画假按钮；
 - [x] 没有新增搜索 / 筛选 / 详情 / 输入 / 判分 / 收藏 / 存储 / 请求 / 外链；
-- [x] 产品页与 `crates/core/src/wspr.rs` 未改。
+- [x] 设计板验收时未改产品页与 `crates/core/src/wspr.rs`（后续落地见 §11）。
 
 ### 8.2 版式与无障碍
 
@@ -584,3 +585,25 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 **类名前缀**：`.s9-wp-page` / `.s9-wp-head` / `.s9-wp-link` / `.s9-wp-globe-*` / `.s9-wp-concept` /
 `.s9-wp-path` / `.s9-wp-step` / `.s9-wp-power` / `.s9-wp-note` / `.s9-wp-after` / `.s9-wp-layout` /
 `.s9-wp-contract` / `.s9-wp-family`。所有类名只存在于设计板，不进入产品。
+
+---
+
+## 11. 产品落地记录（2026-12-24）
+
+现代风 `/wspr` 已按本方案落成 S9「mW 链路台」（MILLIWATT LINK），像素风保留旧版「页头 + 核心概念 + 使用要点」（`crates/app/src/pages/wspr/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/wspr/mod.rs` 按皮肤派发（设标题 `shell.wspr`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `BulletSection`（由外壳挂词典）。现代风拆为 `crates/app/src/pages/wspr/modern/`：`page.rs`（页头 + 01 同步挂载，02–03 各包 `Deferred`，占位 15rem / 22rem）、`head.rs`、`link_section.rs`（340px 1 mW 链路仪与窄屏三段读数）、`globe_svg.rs`、`concepts_panel.rs`、`concept_card.rs`、`concept_glyph.rs`、`path_panel.rs`、`path_step.rs`、`step_glyph.rs`、`ops_panel.rs`、`power_floor.rs`、`note_row.rs`、`mod.rs`（共享计数、面板口径与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 范围说明 / 右栏链路仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`、`ui::Badge`（`1 mW` 单位标签，`md-wp-mw` 保留小写 m）、`use_svg_width`、`TextValue`、`Deferred`、`i18n::{t, tf, tp, pair}`（复用 `exam.formula-item-count`、`rpg.unit-stations`、`knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`knowledge.ms-concepts-title`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径**：两套皮肤共用 `ham_web_core::wspr`，`WSPR_CONCEPTS` 三条（术语 + 说明）与 `WSPR_NOTES` 四条正文不变。`wspr.rs` 新增概念与要点元数据、报告链、链路读数、功率下限与 `text_count()`（3 × 2 + 4 = 10）；新增 4 条单测，连同原有的 `wspr_data_populated` 共 5 条。`page_head_svg.rs` 新增 `wp_globe_geometry` / `WpGlobeGeometry`（340×150，高度上限 150）与 2 条单测。另有 2 条应用层单测覆盖计数与读者文案。
+- **i18n**：新增 15 条三语 `knowledge.wspr-*` 词条，段数走 `tp` 复数，概念标题与站数分别复用 `knowledge.ms-concepts-title` 与 `rpg.unit-stations`。`data/knowledge-i18n/{en,es}/wspr.json` 各补 25 条派生标签与短句译文。与设计板不同，产品页头和概念卡用「发送」描述信标发出的呼号、网格、功率；图注明确接收站解码后将接收报告上传到 WSPRnet。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/72-wspr.css`，同步[类名索引](../../ui/modern-classes.md)与[现代风规范](../../ui/modern.md)。`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明、`12-instrument.css` 的面板标题 / 口径 / 脚注与 `interaction.css` 的 `read` 签名章节编号排除名单同步加入 WSPR。页面无控件、链接、悬停动作与页级动效。
+- **设计期说明清理**：页头只留单位标签 `1 mW`（去掉 `STATIC · 编译期` / `SIG · READ` 签名徽标）；页头计数为 `3 概念 · 4 要点 · 10 段文字`；面板 meta 只留可读计数与分组（`3 条`、`4 站`、`4 条 · 功率 / 时间 / 核验 / 边界`）；脚注只留读图与边界提示（连线只表阅读顺序、字形只表示形态；四站不表示时间 / 频率 / 台站数量 / 链路预算；第 4 条是使用边界）；链路仪保留「示意…不是覆盖预测或链路预算」；范围说明去掉静态与页尾外壳说明；设计板专用面板（版式状态 / 数据契约 / 族级参考 / 页尾位置）不进产品页。其余取舍见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：产品使用 1024 / 900 / 720 / 480 四档，等于阈值保留较宽档。`<1024` 页头纵排、链路仪整宽、01 纵向成链、02 改 2×2、03 左栏 200px；`<900` 03 收成单列；`<720` 隐藏链路仪标题、示意图和图注，保留同一组三段读数。设计板在 1024px 仍整宽重绘、900px 已收成单列、720px 已收起示意图；产品在这三个宽度分别保留桌面 340×150 `viewBox`、左右分栏和完整链路仪。
+  - **极窄屏**：`<480` 时面板口径折到标题下一行，概念名随容器宽度在 16–17px 间调整。报告链用 `auto-fit`，两站各 155px 加 1px 分隔线，内容宽不足 311px 时单列。列间和行间分隔线由网格间隙绘制，换列无需按站号重设边框。页标题按共享规则 30 / 26 / 24px（设计板 30 / 24 / 22 / 20）。
+  - **报告链 `<1024` 内距与分隔线**：设计板在 ≤1024 用 `padding: 0 12px 12px` + 奇偶列去外侧内距 + `border-left` / `border-top` 画线；产品用 1px 网格间隙绘制列间与行间分隔线（换列不依赖站号奇偶），每站保持对称内距（720–1023px 为 `12px 16px`、`<720` 为 `12px 13px`），外缘与设计板同为 16 / 13px，两列文字间距为 33 / 27px（设计板 25px）。
+  - **链路仪响应式**：`WpGlobeSvg` 观察 SVG 自身宽度并调用 `wp_globe_geometry`；高度封顶 150px，宽度未超过 340px 时保持原 `viewBox="0 0 340 150"`，整宽时 `viewBox` 宽度随盒子增长并重排两端锚点（球面、圆点、标签尺寸不变）；不使用 `preserveAspectRatio="none"`。设计板同步在 `responsive-svg.js` 登记 `.s9-wp-globe-svg`（`drawWpGlobe`），`s9-console-design-spec.md` §3.8 增行，`page-specific.css` 去掉 `max-width: 340px`，并通过 `press.mjs build` 同步 Pixel Press 样式。
+  - **长译文与换行**：报告链来源 chip 允许折行（西 / 英文 `Propagation research`、`Estudio de propagación` 在 390px 2×2 下不撑破列）；概念读法键在右对齐基础上允许 `overflow-wrap: anywhere`；说明与读法键在 `<900` 移到正文下方。`1 mW` 标签保留小写 `m`（覆盖徽标大写）。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 概念卡 / 报告链站 `h3` 不跳级；三块面板以标题 `id` 作 `aria-labelledby`；字形、链路仪 SVG 与功率下限刻度 `aria-hidden`；宽窄屏共用 `.md-wp-link-read`，保留 `role=group` 与三语 `aria-label`；`read` 签名不计面板章节号，面板标题自带 01 / 02 / 03。
+  - **无新增能力**：页面无输入、判分、筛选、链接与存储，不写 URL、不发请求；页尾「自测 3 题」与「相关主题」仍由路由外壳追加。
+- **验证**：占位高度与发布体积见[性能记录](../../engineering/performance.md) §2、§5。2026-12-24 复跑 `cargo make ci` 通过（68 项资源在预算内：主包 wasm br 3,158,619 B、样式表 br 131,918 B、JS 胶水 16,727 B、`sw.js` 5,250 B）；开发构建 Chromium（3000 端口，补齐 `postbuild` 词典后）`wspr_modern.spec.ts` **11/11**（三语 × 16 档版式、5 组 axe 含 `light 1440 es`、像素风三语）、`responsiveness.spec.ts -g "现代风 WSPR"` **1/1**、`knowledge_i18n.spec.ts -g "知识库正文"` **7/7**；未跑全量 Playwright 与 Firefox / WebKit。

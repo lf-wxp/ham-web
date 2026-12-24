@@ -2186,5 +2186,23 @@
   "knowledge.muf-p2p-bands-aria": {
     "one": "Usability and reliability of {} HF band",
     "other": "Usability and reliability of {} HF bands"
-  }
+  },
+  "knowledge.wspr-kicker": "PROPAGATION / WSPR REPORT",
+  "knowledge.wspr-title-en": "WEAK-SIGNAL PROPAGATION REPORTS",
+  "knowledge.wspr-segment-count": {
+    "one": "{} text block",
+    "other": "{} text blocks"
+  },
+  "knowledge.wspr-scope": "Quick reference only: what WSPR is, what a beacon transmits, where a worldwide propagation map comes from, and four operating notes. FT8 / FT4, propagation and the ionosphere, and special propagation belong to /ft8, /propagation and /special-prop.",
+  "knowledge.wspr-link-title": "LINK",
+  "knowledge.wspr-link-world": "1 mW → WORLD",
+  "knowledge.wspr-link-note": "Illustration: receiving stations decode the signal from a milliwatt-level beacon and upload their reports to WSPRnet. This is not a coverage prediction or a link budget.",
+  "knowledge.wspr-lite-aria": "WSPR weak-signal propagation essentials",
+  "knowledge.wspr-concepts-foot": "Connectors show reading order only, not a flow or dependency; glyphs show form only, not readings.",
+  "knowledge.wspr-path-title": "02 REPORT PATH",
+  "knowledge.wspr-path-foot": "The four stations show reading order only, not time, frequency, station counts or a link budget.",
+  "knowledge.wspr-notes-title": "03 NOTES",
+  "knowledge.wspr-notes-meta-tags": "Power / Time / Verification / Boundary",
+  "knowledge.wspr-ops-foot": "Item 4 is an operating boundary, not a step.",
+  "knowledge.wspr-power-title": "POWER FLOOR"
 }

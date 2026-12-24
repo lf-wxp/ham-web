@@ -105,12 +105,12 @@ html[data-ui-style="modern"].js-motion
      用 :where 保持优先级不变。 */
   @media (min-width: 1024px) {
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, .md-bc-page h2, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-sv-page, .md-pr-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page) .md-panel-head-title)) {
+      h2:not(:where(.md-rl-vol-title, .md-bc-page h2, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-sv-page, .md-pr-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page) .md-panel-head-title)) {
       counter-increment: md-chapter;
     }
 
     #route-content[data-sig="read"] .md-root
-      h2:not(:where(.md-rl-vol-title, .md-bc-page h2, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-sv-page, .md-pr-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page) .md-panel-head-title))::before {
+      h2:not(:where(.md-rl-vol-title, .md-bc-page h2, :is(.md-cw-page, .md-atv-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-pkt-page, .md-sv-page, .md-pr-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page) .md-panel-head-title))::before {
       content: counter(md-chapter, decimal-leading-zero);
       margin-inline-end: 10px;
       font-family: var(--md-font-mono);

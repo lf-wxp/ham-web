@@ -269,13 +269,14 @@ S9.motion = {
 | `.s9-wlab-station:nth-child(2) .s9-wlab-mini` | 164 × 58 | 61 | 波形实验室（星座） |
 | `.s9-wlab-station:nth-child(3) .s9-wlab-mini` | 164 × 58 | 62 | 波形实验室（滤波） |
 | `.s9-wlab-station:nth-child(4) .s9-wlab-mini` | 164 × 58 | 61 | 波形实验室（容量） |
+| `.s9-wp-globe-svg` | 340 × 150 | 150 | WSPR 弱信号传播报告（设计板在 1024px 仍整宽重绘，产品边界见[落地记录](s9-wspr-page-redesign.md) §11） |
 | `.s9-dsp-trace`（固定高度 22px） | 132 × 36 | 22 | 数字信号处理基础 |
 | `.s9-mdt-param-wave .s9-mdt-wave`（固定高度 18px） | 132 × 40 | 18 | 调制理论 |
 | `.s9-dcm-consts .s9-dcm-const`（固定高度 38px） | 72 × 48 | 38 | 数字通信原理 |
 | `.s9-rt-monitor-trace svg`（固定高度 26px） | 120 × 28 | 26 | RTTY / PSK31 |
 | `.s9-sdr-iq-svg`（固定高度 26px） | 132 × 32 | 26 | SDR 软件定义无线电 |
 
-> 前 6 个是 `height: auto` 的整幅示意图（窄屏显示高度会被 `maxH` 封顶）；后 5 个是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开，不再把图形缩在拉长的盒子中间。产品侧对应几何在 `crates/core/src/page_head_svg.rs`（`*_monitor_geometry`），DOM 侧用 `kit_modern::use_svg_width` 观察 SVG 本身；已在产品落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
+> 标有「固定高度」的是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开。其余示意图按 `height: auto` 显示，高度由 `maxH` 封顶。产品侧对应几何在 `crates/core/src/page_head_svg.rs`，已落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
 
 **页内示意小图（`fit: 'box'`）**：卡片内 / 容器内的示意 SVG 不再用 `preserveAspectRatio="none"` 横向拉伸（圆压成椭圆、月球 / 卫星 / 条形变形）。它们的高度由 CSS 写死或随容器铺满，统一登记为 `{ sel, vw, vh, fit: 'box', draw }`：`redraw` 移除元素的 `preserveAspectRatio` 属性，`viewBox` 高度保持设计高度、宽度按元素盒子的宽高比换算（`vh × 宽 / 高`），`draw(vw, original, el)` 从缓存的原始标记重排路径与正形图元（`vh` 可按元素取，如 `.s9-scope` 读父级 `data-scope-h`）。S9 与内嵌 S9 快照的 Pixel Press 页面共用同一份 `specs`，不必改页面 SVG 标记。
 
@@ -346,7 +347,7 @@ S9.motion = {
 
 **【必须】** 验收设计板时在 `?w=360 / 390 / 480 / 640 / 768 / 1023 / 1024`（S9 与 Pixel Press 两版）实测：窄屏侧栏与页头等宽，卡片铺满侧栏；`viewBox` 宽度桌面为原值、窄屏随宽度增大，`getBoundingClientRect().height` 不超过 `maxH`，页面无横向溢出。改过样式后跑 `node docs/design/pixel/press/tools/press.mjs build` 与 `check`（Pixel Press 生成物不得手改），必要时用 `parity.mjs` 复核逐页样式。
 
-本表从天线分析仪到波形实验室的 20 页，以及页内小图 `fit: 'box'` / 固定比例小图的 37 个页面的不拉伸、viewBox 比例与锁盒检查，可在仓库根运行 `node docs/design/pixel/press/tools/responsive-svg.mjs` 批量验收（使用 `e2e` 的 Playwright 与 Chromium；地图与图标例外不在其中）。传播预测还检查闸门的 OWF 频率、刻度与采样点的屏幕坐标、日界闭合及 S9 切换时刻时的游标位置。`design_board_a11y.spec.ts` 另在同一页面连续调整宽度，检查卡片、图形和测量实验室箭尖是否随容器重排。
+本表从天线分析仪到波形实验室与 WSPR 的 21 页，以及页内小图 `fit: 'box'` / 固定比例小图的 37 个页面的不拉伸、viewBox 比例与锁盒检查，可在仓库根运行 `node docs/design/pixel/press/tools/responsive-svg.mjs` 批量验收（使用 `e2e` 的 Playwright 与 Chromium；地图与图标例外不在其中）。传播预测还检查闸门的 OWF 频率、刻度与采样点的屏幕坐标、日界闭合及 S9 切换时刻时的游标位置。`design_board_a11y.spec.ts` 另在同一页面连续调整宽度，检查卡片、图形和测量实验室箭尖是否随容器重排。
 
 ---
 

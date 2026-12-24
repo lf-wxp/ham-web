@@ -667,6 +667,38 @@ window.HAM_RESPONSIVE_SVG = (() => {
   </g>`;
   };
 
+  // WSPR 链路仪：球面与 TX 保持原尺寸，只按更宽的容器展开 TX / 球心 / WSPRnet 报告牌的横向位置。
+  const drawWpGlobe = (vw) => {
+    const delta = Math.max(0, vw - 340);
+    const gx = 196 + delta / 2;
+    const nodeX = 272 + delta;
+    const r1x = gx - 37, r2x = gx + 40, r3x = gx + 15;
+    const grid = [22, 48, 74, 100, 126].map((y) => `M8 ${y}h${f(vw - 16)}`).join('');
+    return `
+  <path class="s9-wp-globe-grid" d="${grid}"></path>
+  <circle class="s9-wp-globe-ball" cx="${f(gx)}" cy="76" r="51"></circle>
+  <ellipse class="s9-wp-globe-line" cx="${f(gx)}" cy="76" rx="51" ry="20"></ellipse>
+  <ellipse class="s9-wp-globe-line" cx="${f(gx)}" cy="76" rx="51" ry="38"></ellipse>
+  <ellipse class="s9-wp-globe-line" cx="${f(gx)}" cy="76" rx="20" ry="51"></ellipse>
+  <ellipse class="s9-wp-globe-line" cx="${f(gx)}" cy="76" rx="38" ry="51"></ellipse>
+  <path class="s9-wp-globe-axis" d="M${f(gx - 51)} 76h102M${f(gx)} 25v102"></path>
+  <path class="s9-wp-globe-path" d="M50 109L${f(r1x)} 38"></path>
+  <path class="s9-wp-globe-path" d="M50 109L${f(r2x)} 65" opacity=".55"></path>
+  <path class="s9-wp-globe-path" d="M50 109L${f(r3x)} 124" opacity=".32"></path>
+  <path class="s9-wp-globe-uplink" d="M${f(r2x)} 65L${f(nodeX + 4)} 40"></path>
+  <path class="s9-wp-globe-mast" d="M50 116v-7"></path>
+  <circle class="s9-wp-globe-tx" cx="50" cy="105" r="3.4"></circle>
+  <circle class="s9-wp-globe-tx-wave" cx="50" cy="105" r="7"></circle>
+  <circle class="s9-wp-globe-rx" cx="${f(r1x)}" cy="38" r="2.8"></circle>
+  <circle class="s9-wp-globe-rx" cx="${f(r2x)}" cy="65" r="2.8"></circle>
+  <circle class="s9-wp-globe-rx" cx="${f(r3x)}" cy="124" r="2.8"></circle>
+  <rect class="s9-wp-globe-node" x="${f(nodeX)}" y="22" width="56" height="26" rx="2"></rect>
+  <path class="s9-wp-globe-node-line" d="M${f(nodeX + 7)} 30h42M${f(nodeX + 7)} 35h42M${f(nodeX + 7)} 40h30"></path>
+  <text class="s9-wp-globe-t" x="50" y="136" text-anchor="middle">TX</text>
+  <text class="s9-wp-globe-t" x="${f(gx + 55)}" y="86">RX</text>
+  <text class="s9-wp-globe-t" x="${f(nodeX + 28)}" y="61" text-anchor="middle">WSPRnet</text>`;
+  };
+
   // 横向仿射展开（场景 / 平面 / 波形 / 台架拓扑）：x' = a + b * x。
   const stretch = (baseVw, ax, opts) => withBase(baseVw, (vw, original) => {
     const { a, b } = ax(vw);
@@ -958,6 +990,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-dcm-consts .s9-dcm-const', vw: 72, vh: 48, maxH: 38, draw: scaleX(72) },
     { sel: '.s9-rt-monitor-trace svg', vw: 120, vh: 28, maxH: 26, draw: scaleX(120) },
     { sel: '.s9-sdr-iq-svg', vw: 132, vh: 32, maxH: 26, draw: scaleX(132) },
+    { sel: '.s9-wp-globe-svg', vw: 340, vh: 150, maxH: 150, draw: withBase(340, drawWpGlobe) },
     // 页内示意小图（随卡片 / 容器宽度重绘，不横向拉伸）：高度由 CSS 写死或随容器铺满，
     // `fit: 'box'` 让 viewBox 宽高比跟随元素盒子；登记表见 s9-console-design-spec.md §3.8。
     { sel: '.s9-sp-trace-svg', vw: 420, vh: 120, fit: 'box', draw: drawSpTrace },

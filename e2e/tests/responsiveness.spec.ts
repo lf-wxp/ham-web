@@ -1084,6 +1084,73 @@ test.describe("响应：重活不挡首帧", () => {
     }
   });
 
+  test("现代风 WSPR：页头与 01 三概念链首帧可读，02–03 延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-wp-page .md-page-head",
+        ".md-wp-concepts .md-wp-concept",
+        ".md-wp-path-panel .md-wp-step",
+        ".md-wp-ops .md-wp-note",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-wp-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/wspr";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、概念链、报告链与使用要点都应挂载").not.toContain(0);
+    expect(batches.slice(0, 2), "页头与 01 三概念链同步出现").toEqual([batches[0], batches[0]]);
+    for (const [index, marker] of batches.slice(2).entries()) {
+      expect(marker, `第 ${index + 2} 块应晚于首帧`).toBeGreaterThan(batches[0]);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const panels = [".md-wp-path-panel", ".md-wp-ops"];
+    const heights = await page.evaluate(
+      (selectors) =>
+        selectors.map((selector) => document.querySelector(selector)?.offsetHeight ?? 0),
+      panels,
+    );
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    expect(placeholders).toHaveLength(panels.length);
+    expect(placeholders[0], "报告链首帧占位为 15rem").toBeCloseTo(15 * rem, 0);
+    expect(placeholders[1], "使用要点首帧占位为 22rem").toBeCloseTo(22 * rem, 0);
+    for (const [index, height] of heights.entries()) {
+      expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
+    }
+  });
+
   test("现代风分区地图：页头与分区台首帧可读，常识与要点延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

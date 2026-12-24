@@ -727,4 +727,4 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
   - **点对点默认值**：两端网格与最佳时段默认留空（沿用旧版，不预填、不自动发请求）；设计板里的 OM89 / IO91 / 10:00 UTC 是板内样本态。预测按钮不挂原生 `title`，面板说明只由上方说明句承担，避免读屏重复播报。
   - **读数与格式**：距离 / 方位不加大千分位、十进制点保持 `.`（与相邻现代风页面和既有读数文案一致）；OWF 读数走 `owf_for(muf)`（`0.85 × MUF`）；可靠度条读数列用 `minmax(76px, max-content)`，西 / 英文「Usable · 89%」在 300px 侧栏与 390px 窄屏不越界。
   - **无障碍**：页头 `h1` → 面板 `h2` → 概念卡 `h3` 不跳级；四块面板以标题 `id` 作 `aria-labelledby`；矩阵外层 `role=group` + 名称，横滑容器 `role=region` + `tabindex=0`，240 格按钮均带 `aria-label` 与 `aria-pressed`；逐时曲线 `role=img` + 名称；闸门 SVG `aria-hidden`，语义由三段图例与读图注承担；窄屏三段尺 `role=group` + 名称；表单 `Field` 的 `r#for` 与控件 `id` 配对，网格解析失败标 `aria-invalid`；空态句 `role=status`；深浅色 × 1440 / 390 中文与亮色 1440 西语 axe 零违规。
-- **验证**：占位高度与体积见[性能记录](../../engineering/performance.md) §2、§5；审核问题、修复进度与回归范围见[审核清单](../../engineering/review-checklist.md) §6–§7。三语测试使用含 `postbuild` 知识库词典的发布构建，开发环境差异见[本地排障](../../engineering/testing.md)。
+- **验证**：占位高度与体积见[性能记录](../../engineering/performance.md) §2、§5。三语测试使用含 `postbuild` 知识库词典的发布构建，开发环境差异见[本地排障](../../engineering/testing.md)。

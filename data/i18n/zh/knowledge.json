@@ -1817,5 +1817,20 @@
   "knowledge.muf-advice-title": "04 波段选择建议 / BAND ADVICE",
   "knowledge.muf-advice-meta-tail": "条件 → 波段",
   "knowledge.muf-advice-foot": "色标只做扫读，不表示本页预测结果。",
-  "knowledge.muf-p2p-bands-aria": "{} 个 HF 波段的可用性与可靠度"
+  "knowledge.muf-p2p-bands-aria": "{} 个 HF 波段的可用性与可靠度",
+  "knowledge.wspr-kicker": "PROPAGATION / WSPR REPORT",
+  "knowledge.wspr-title-en": "WEAK-SIGNAL PROPAGATION REPORTS",
+  "knowledge.wspr-segment-count": "{} 段文字",
+  "knowledge.wspr-scope": "只做速查：WSPR 是什么、信标发送什么、一张全球传播图从哪里来，以及使用上的四条要点。FT8 / FT4、传播与电离层、特殊传播分别属于 /ft8、/propagation、/special-prop。",
+  "knowledge.wspr-link-title": "链路 / LINK",
+  "knowledge.wspr-link-world": "1 mW → WORLD",
+  "knowledge.wspr-link-note": "示意：接收站解码 mW 级信标信号，并将接收报告上传到 WSPRnet；不是覆盖预测或链路预算。",
+  "knowledge.wspr-lite-aria": "WSPR 弱信号传播要点",
+  "knowledge.wspr-concepts-foot": "连线只表示阅读顺序，不是流程或依赖；字形只表示形态，不代表读数。",
+  "knowledge.wspr-path-title": "02 报告链 / REPORT PATH",
+  "knowledge.wspr-path-foot": "四站只表示阅读顺序，不表示时间、频率、台站数量或链路预算。",
+  "knowledge.wspr-notes-title": "03 使用要点 / NOTES",
+  "knowledge.wspr-notes-meta-tags": "功率 / 时间 / 核验 / 边界",
+  "knowledge.wspr-ops-foot": "第 4 条是使用边界，不是操作步骤。",
+  "knowledge.wspr-power-title": "POWER FLOOR / 功率下限"
 }
