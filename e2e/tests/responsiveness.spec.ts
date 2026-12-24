@@ -691,6 +691,73 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[2], "换算台与溯源挂载后不应收缩").toBeLessThanOrEqual(heights.last);
   });
 
+  test("现代风波段规划：页头、读数与 01 窗口首帧可读，02 避让与 03 正册分别挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-bp-page .md-page-head",
+        ".md-bp-readouts .md-bp-readout",
+        "#md-bp-windows .md-bp-window",
+        "#md-bp-avoids .md-bp-avoid",
+        "#md-bp-register .md-bp-band",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-bp-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/bandplan";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、读数、窗口、避让与正册都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "读数与窗口应与页头同步出现").toEqual([batches[0], batches[0]]);
+    expect(batches[3], "避让不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[4], "正册不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "避让与正册不应合并挂载").not.toBe(batches[4]);
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const avoids = document.querySelector("#md-bp-avoids") as HTMLElement;
+      const register = document.querySelector("#md-bp-register") as HTMLElement;
+      const prov = document.querySelector(".md-provenance") as HTMLElement;
+      return {
+        avoids: avoids.offsetHeight,
+        register: prov.getBoundingClientRect().bottom - register.getBoundingClientRect().top,
+      };
+    });
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "避让首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "正册首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "避让挂载后不应收缩").toBeLessThanOrEqual(heights.avoids);
+    expect(placeholders[1], "正册与溯源挂载后不应收缩").toBeLessThanOrEqual(heights.register);
+  });
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

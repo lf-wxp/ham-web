@@ -1111,8 +1111,8 @@
 
 .s9-cb-head-side {
     width: 100%;
-    max-width: 560px;
-    align-items: flex-start;
+    max-width: none;
+    align-items: stretch;
   }
 
 .s9-cb-gen-body {
@@ -1243,7 +1243,7 @@
 #board[data-view='mobile'] .s9-cb-head-side {
   width: 100%;
   max-width: none;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 #board[data-view='mobile'] .s9-cb-title {

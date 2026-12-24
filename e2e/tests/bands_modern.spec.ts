@@ -893,6 +893,17 @@ for (const locale of ["zh", "en", "es"] as const) {
           occPadding: cs(".md-bd-occ").paddingLeft,
           occNote: cs(".md-bd-occ-note").display,
           rulerHint: cs(".md-bd-ruler-hint").display,
+          rulerLegendDisplay: cs(".md-bd-ruler-legend").display,
+          rulerLegendCols: cols(".md-bd-ruler-legend"),
+          rulerLegendWidth: Math.round(q(".md-bd-ruler-legend").getBoundingClientRect().width),
+          rulerLegendSpan: (() => {
+            const spans = [...document.querySelectorAll(".md-bd-ruler-legend > span")]
+              .filter((el) => getComputedStyle(el).display !== "none")
+              .map((el) => el.getBoundingClientRect());
+            return Math.round(
+              Math.max(...spans.map((r) => r.right)) - Math.min(...spans.map((r) => r.left)),
+            );
+          })(),
           tick2: ticks[1] ? getComputedStyle(ticks[1]).display : "none",
           emptyHead: cs(".md-bd-ehead").display,
           emptyCols: cols(".md-bd-erow"),
@@ -921,6 +932,15 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.occPadding, tag).toBe(width >= 900 ? "48px" : "0px");
       expect(layout.occNote, tag).toBe(width >= 720 ? "block" : "none");
       expect(layout.rulerHint, tag).toBe(width >= 720 ? "flex" : "none");
+      if (width < 1024) {
+        expect(layout.rulerLegendDisplay, `${tag} 十进制谱图例网格`).toBe("grid");
+        expect(layout.rulerLegendCols, `${tag} 十进制谱图例两列`).toBe(2);
+        expect(layout.rulerLegendSpan, `${tag} 十进制谱图例铺满卡片`).toBeGreaterThanOrEqual(
+          layout.rulerLegendWidth - 1,
+        );
+      } else {
+        expect(layout.rulerLegendDisplay, tag).toBe("flex");
+      }
       expect(layout.emptyHead, tag).toBe(width >= 720 ? "grid" : "none");
       expect(layout.emptyCols, tag).toBe(width >= 720 ? 6 : 2);
       expect(layout.optionsCols, tag).toBe(width >= 480 ? 2 : 1);

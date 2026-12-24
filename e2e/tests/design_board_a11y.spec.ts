@@ -694,6 +694,117 @@ test("设计板首页视口预览：900–1023 两栏，640–899 窄平板专�
   expect(problems).toEqual([]);
 });
 
+test("S9 与 PIXEL 设计板：波段架、正册构成轨和子段色条一致", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  await switchBoard(page, "pg_bandplan", "dark");
+  await page.setViewportSize({ width: 768, height: 900 });
+  for (const skin of ["S9", "PIXEL"]) {
+    if (skin === "PIXEL") await page.goto(`${PIXEL_BOARD}?embed=1#/bandplan`);
+    const board = page.locator(".s9-bp-page");
+    await expect(board.locator(".s9-bp-segdot")).toHaveCount(33);
+    await expect(board.locator(".s9-bp-readouts")).toContainText("15m 已扣除信标保护带");
+    await expect(board.locator(".s9-bp-group-title").nth(1)).toHaveText("160m 与 HF 低段");
+    await expect(board.locator(".s9-bp-group-en").first()).toHaveText("长波与中波");
+    const bands = board.locator(".s9-bp-register").getByRole("article");
+    await expect(bands).toHaveCount(15);
+    const names = await bands.locator("h4").allTextContents();
+    expect(new Set(names).size, skin).toBe(15);
+    for (const [i, name] of names.entries()) {
+      await expect(bands.nth(i)).toHaveAccessibleName(name);
+    }
+    const mf = board.getByRole("article", { name: "160m", exact: true });
+    await expect(mf.locator(".s9-bp-chip").first()).toHaveText("MF · MHz");
+    await settleFrames(page);
+    const { dots, bars, rack, keys, note } = await board.evaluate((root) => {
+      const paint = (selector: string) => Array.from(root.querySelectorAll(selector), (node) => {
+        const style = getComputedStyle(node);
+        return style.backgroundImage === "none" ? style.backgroundColor : style.backgroundImage;
+      });
+      const legend = root.querySelector(".s9-bp-rack-legend")!;
+      return {
+        dots: paint(".s9-bp-segdot"),
+        bars: paint(".s9-bp-bar .s9-bp-seg"),
+        rack: paint(".s9-bp-rack-track i"),
+        keys: Array.from(legend.querySelectorAll("[data-modes]"), (el) => el.getBoundingClientRect().width),
+        note: legend.querySelector(".s9-bp-rack-legend-note")!.getBoundingClientRect().width,
+      };
+    });
+    expect(dots, skin).not.toContain("rgba(0, 0, 0, 0)");
+    expect(dots.filter((paint) => paint.startsWith("repeating-linear-gradient")), skin).toHaveLength(9);
+    expect(bars, skin).toEqual(dots);
+    expect(rack, skin).toEqual(dots);
+    expect(keys, skin).toHaveLength(3);
+    expect(Math.max(...keys) - Math.min(...keys), skin).toBeLessThan(1);
+    expect(note, skin).toBeCloseTo((await board.locator(".s9-bp-rack-legend").boundingBox())!.width, 0);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("S9 与 PIXEL 设计板：China Ham 频段梯与 Cabrillo 样例卡在页头纵排时铺满整行", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  // Cabrillo 在 1024 仍纵排；China Ham 在 1024 已恢复桌面右栏。
+  const samples = [
+    ["china-ham", "chm", "band", 1023],
+    ["cabrillo", "cb", "head-sample", 1024],
+  ] as const;
+  for (const skin of ["S9", "PIXEL"]) {
+    for (const [route, prefix, card, stackedMax] of samples) {
+      const board = `pg_${route.replaceAll("-", "_")}`;
+      if (skin === "S9") await switchBoard(page, board, "dark");
+      else await page.goto(`${PIXEL_BOARD}?embed=1#/${route}`);
+
+      for (const width of [390, 768, 1000, 1001, 1023, 1024, 1025, "手机预览"] as const) {
+        let root = page.locator("#board");
+        if (width === "手机预览") {
+          // 外层保持桌面宽度，分别走 S9 手机壳的属性规则和 PIXEL 的真实 iframe。
+          await page.setViewportSize({ width: 1280, height: 900 });
+          if (skin === "S9") {
+            await switchBoard(page, board, "dark", 480);
+            root = page.locator('#board[data-view="mobile"] .s9-mobile-screen');
+          } else {
+            await page.goto(`${PIXEL_BOARD}?w=480#/${route}`);
+            root = page.frameLocator(".pr-preview-iframe").locator("#board");
+          }
+        } else {
+          await page.setViewportSize({ width, height: 900 });
+        }
+        const tag = `${skin} ${route} @ ${width}`;
+        const head = root.locator(`.s9-${prefix}-head`);
+        const side = head.locator(`.s9-${prefix}-head-side`);
+        const panel = side.locator(`.s9-${prefix}-${card}`);
+        await expect(panel).toBeVisible();
+        await settleFrames(page);
+        const box = (await head.boundingBox())!;
+        const main = (await head.locator(`.s9-${prefix}-head-main`).boundingBox())!;
+        const rail = (await side.boundingBox())!;
+        const actual = (await panel.boundingBox())!;
+        if (width === "手机预览" || width <= stackedMax) {
+          expect.soft(rail.y, `${tag} 右栏应在页头文字下方`).toBeGreaterThanOrEqual(main.y + main.height);
+          expect.soft(rail.width, `${tag} 右栏宽度`).toBeCloseTo(box.width, 0);
+          // 只测外栏会漏掉按内容宽度收缩的 QSO 样例卡。
+          expect.soft(actual.width, `${tag} 卡片宽度`).toBeCloseTo(box.width, 0);
+          expect.soft(actual.x, `${tag} 卡片左边缘`).toBeCloseTo(box.x, 0);
+        } else {
+          expect(rail.x, tag).toBeGreaterThanOrEqual(main.x + main.width);
+          if (prefix === "chm") {
+            expect(rail.width, tag).toBeCloseTo(320, 0);
+            expect(actual.width, tag).toBeCloseTo(320, 0);
+          } else {
+            expect(rail.width, tag).toBeLessThanOrEqual(380);
+          }
+        }
+        if (prefix === "chm" && (width === 1000 || width === 1001)) {
+          const table = root.locator(".s9-chm-xw2-head");
+          await expect(table, tag).toHaveCSS("display", width === 1000 ? "none" : "grid");
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test("S9 与 PIXEL 设计板：平板页头整宽重绘，测量实验室箭尖对齐线尾", async ({ page }) => {
   test.setTimeout(120_000);
   const problems = collectProblems(page);

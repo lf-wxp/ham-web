@@ -635,6 +635,51 @@
 .s9-au-tags {
     justify-content: flex-start;
   }
+
+.s9-au-oval {
+    display: grid;
+    grid-template-columns: 227px minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'figure legend'
+      'figure kp'
+      'figure kpfoot'
+      'figure note';
+    align-items: start;
+    column-gap: 12px;
+  }
+
+.s9-au-oval-head {
+    grid-area: head;
+  }
+
+.s9-au-oval-figure {
+    grid-area: figure;
+    align-self: center;
+  }
+
+.s9-au-oval-legend {
+    grid-area: legend;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 10px 10px 4px 0;
+  }
+
+.s9-au-kp {
+    grid-area: kp;
+    margin: 0 10px 0 0;
+  }
+
+.s9-au-kp-foot {
+    grid-area: kpfoot;
+    padding: 3px 10px 0 0;
+  }
+
+.s9-au-oval-note {
+    grid-area: note;
+    padding: 5px 10px 9px 0;
+  }
 }
 
 @media (max-width: 720px) {

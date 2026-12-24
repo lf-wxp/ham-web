@@ -845,7 +845,7 @@
   }
 
 .s9-rcv-window {
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-rcv-grid {

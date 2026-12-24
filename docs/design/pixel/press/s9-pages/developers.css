@@ -903,7 +903,7 @@ html[data-reduce='1'] .s9-dev-card:hover {
 
 .s9-dev-head-side {
     width: 100%;
-    max-width: 480px;
+    max-width: none;
   }
 
 .s9-dev-title {

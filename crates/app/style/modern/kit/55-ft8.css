@@ -136,6 +136,7 @@
 
   .md-ft8-wheel-legend {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
@@ -1171,6 +1172,15 @@
       flex: 1 1 100%;
     }
 
+    .md-ft8-wheel-legend {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
     .md-ft8-wheel-note {
       flex: 1 1 100%;
       text-align: left;
@@ -1227,8 +1237,15 @@
     }
 
     .md-ft8-wheel-box {
+      flex-direction: column;
+      align-items: center;
       gap: 8px;
       padding: 8px;
+    }
+
+    .md-ft8-wheel-legend {
+      flex: none;
+      width: 100%;
     }
 
     .md-ft8-wheel {

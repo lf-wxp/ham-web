@@ -1271,7 +1271,7 @@
 
 .s9-atp-head-side {
     width: 100%;
-    max-width: 520px;
+    max-width: none;
   }
 
 .s9-atp-readout {
@@ -1456,7 +1456,7 @@
 
 #board[data-view='mobile'] .s9-atp-head-side {
   width: 100%;
-  max-width: 520px;
+  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-atp-readout {

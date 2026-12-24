@@ -1,11 +1,9 @@
-//! 「按调制方式的可实际占用频率」速查表。
-//!
-//! 逐波段的规划卡片只划到「这一段允许话音」，而 `29.510` 这类
-//! 已扣掉信标保护带、CW / 数字段与专用 FM 段的边界只存在于题库：这张表把它单独列出来。
+//! 题库按调制方式给出的频率窗口。部分边界与下方模式子段不同，不能从卡片反推。
 
 use ham_web_core::bandplan::MODE_WINDOWS;
 use leptos::prelude::*;
 
+use super::windows_intro_text;
 use crate::data;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
@@ -23,6 +21,7 @@ pub(super) fn ModeWindowsTable() -> impl IntoView {
   view! {
     <section class=crate::kit::card_class()>
       <h2 class=crate::kit::card_title_class()>{move || t("knowledge.mode-windows")}</h2>
+      <p class="mb-3 text-sm text-muted-foreground">{windows_intro_text}</p>
       <Table
         aria_label=Signal::derive(move || t("knowledge.mode-windows"))
         class="min-w-[720px]"

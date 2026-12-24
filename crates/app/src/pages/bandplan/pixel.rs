@@ -2,7 +2,6 @@ use ham_web_core::bandplan::BAND_PLANS;
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader, ProvenanceNote};
-use crate::util::set_title;
 
 use super::avoid_ranges_table::AvoidRangesTable;
 use super::band_plan_card::BandPlanCard;
@@ -11,8 +10,7 @@ use crate::data;
 use crate::i18n::t;
 
 #[component]
-pub fn BandPlanPage() -> impl IntoView {
-  set_title("shell.band-plan");
+pub(super) fn PixelBandPlanPage() -> impl IntoView {
   // 子段文案是 `crates/core` 正文（渲染时走 [`data::kt`]）：本页自带页头、没套
   // KnowledgePage 外壳，所以译文得自己确保在拉。
   data::use_knowledge_i18n();

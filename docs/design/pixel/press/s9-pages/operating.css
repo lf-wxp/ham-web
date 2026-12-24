@@ -718,7 +718,7 @@
 
 .s9-op-head-side {
     width: 100%;
-    max-width: 560px;
+    max-width: none;
     flex: 1 1 auto;
   }
 

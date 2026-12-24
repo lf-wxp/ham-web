@@ -800,7 +800,7 @@
 
 .s9-trx-head-side {
     width: 100%;
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-trx-spec-row {

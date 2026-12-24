@@ -162,6 +162,7 @@
 
 .s9-ft8-wheel-legend {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
@@ -1084,6 +1085,15 @@
     justify-content: flex-start;
   }
 
+.s9-ft8-wheel-legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
 .s9-ft8-wheel-box {
     flex: 1 1 100%;
   }
@@ -1164,8 +1174,15 @@
   }
 
 .s9-ft8-wheel-box {
+    flex-direction: column;
+    align-items: center;
     gap: 8px;
     padding: 8px;
+  }
+
+.s9-ft8-wheel-legend {
+    flex: none;
+    width: 100%;
   }
 
 .s9-ft8-wheel {
@@ -1313,8 +1330,21 @@
 
 #board[data-view='mobile'] .s9-ft8-wheel-box {
   flex: 1 1 100%;
+  flex-direction: column;
+  align-items: center;
   gap: 8px;
   padding: 8px;
+}
+
+#board[data-view='mobile'] .s9-ft8-wheel-legend {
+  flex: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  width: 100%;
 }
 
 #board[data-view='mobile'] .s9-ft8-wheel {

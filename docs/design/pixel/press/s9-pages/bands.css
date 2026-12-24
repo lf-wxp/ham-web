@@ -1117,6 +1117,15 @@
     justify-content: flex-start;
   }
 
+.s9-bd-ruler-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+.s9-bd-ruler-hint {
+    grid-column: 1 / -1;
+  }
+
 .s9-bd-alloc {
     grid-template-columns: minmax(168px, .8fr) 72px minmax(0, 1.7fr);
     gap: 3px 10px;
@@ -1465,7 +1474,13 @@
   justify-content: flex-start;
 }
 
+#board[data-view='mobile'] .s9-bd-ruler-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 #board[data-view='mobile'] .s9-bd-ruler-hint {
+  grid-column: 1 / -1;
   display: none;
 }
 

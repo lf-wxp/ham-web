@@ -1,16 +1,16 @@
 /* S9 CONSOLE · s9/src/pages/pg_bandplan.js · 波段规划（/bandplan）页面级板
-   功能基线：crates/app/src/pages/bandplan/{band_plan_page.rs, mode_windows_table.rs,
+   功能基线：crates/app/src/pages/bandplan/{pixel.rs, mode_windows_table.rs,
    avoid_ranges_table.rs, band_plan_card.rs}
    + crates/core/src/bandplan.rs::{BAND_PLANS(15 波段 / 33 子段), MODE_WINDOWS(7),
      AVOID_RANGES(5), SegmentModes(cw / narrow / phone)}
    + routes 外壳追加的「自测 3 题」（/bandplan → 频率）与「相关主题」3 条
    + provenance::for_domain("bandplan")。
    版面：页头（身份 + 15 波段子段构成架 + 4 项读数）
-        → 01 能落在哪（7 条窗口轨）→ 02 要让开哪（5 条避让行）
+        → 01 题库频率窗口（7 条窗口轨）→ 02 要让开哪（5 条避让行）
         → 03 逐波段正册（4 组 × 15 波段 × 33 子段）→ 04 页尾位置
         → 状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考。
 
-   产品能力一条不多：15 个波段的模式子段、7 条按调制方式的可实际占用窗口、
+   产品能力一条不多：15 个波段的模式子段、7 条按调制方式的题库频率窗口、
    5 条应避免占用的区段、1 行溯源，加上外壳的 3 题自测与 3 条相关主题。
    子段范围与说明、窗口、避让原因、波段范围都是 crates/core 的逐字快照；
    构成轨、窗口轨、分组、模式摘要与读数只是呈现派生。
@@ -28,7 +28,7 @@ S9.BP_PLANS = [
   { band: '630m', range: '472–479 kHz', unit: 'kHz', cat: 'MF', segs: [
     ['472–479 kHz', '仅 CW / 窄带数据（MF）', 'cw-narrow'],
   ] },
-  { band: '160m', range: '1.8–2.0 MHz', unit: 'MHz', cat: 'HF', segs: [
+  { band: '160m', range: '1.8–2.0 MHz', unit: 'MHz', cat: 'MF', segs: [
     ['1.800–1.830', 'CW', 'cw'],
     ['1.830–1.840', '窄带数据', 'narrow'],
     ['1.840–2.000', '话音（SSB）', 'phone'],
@@ -87,7 +87,7 @@ S9.BP_PLANS = [
   ] },
 ];
 
-/* 7 条「按调制方式的可实际占用频率」：边界已扣掉 CW / 数字段、信标保护带与专用 FM 段。 */
+/* 题库窗口保留题目给出的边界，不能由正册的模式标志反推。 */
 S9.BP_WINDOWS = [
   { band: '40m', mode: 'LSB', window: '7.030–7.200 MHz', note: '7.030 以下留给 CW 与数字模式' },
   { band: '20m', mode: 'USB', window: '14.100–14.350 MHz', note: '起点让开 14.100 的 IARU 信标频率' },
@@ -109,10 +109,10 @@ S9.BP_AVOIDS = [
 
 /* 只做阅读分组：组内顺序仍是 core 表顺序，不改变任何数据。 */
 S9.BP_GROUPS = [
-  { no: '01', title: 'LF / MF 低频', en: 'LOW FREQUENCY', bands: ['2200m', '630m'] },
-  { no: '02', title: 'HF 低段', en: '160–30m', bands: ['160m', '80m', '40m', '60m', '30m'] },
-  { no: '03', title: 'HF 高段', en: '20–10m', bands: ['20m', '17m', '15m', '12m', '10m'] },
-  { no: '04', title: 'VHF / UHF', en: '6m · 2m · 70cm', bands: ['6m', '2m', '70cm'] },
+  { no: '01', title: 'LF / MF 低频', note: '长波与中波', bands: ['2200m', '630m'] },
+  { no: '02', title: '160m 与 HF 低段', note: '160–30m', bands: ['160m', '80m', '40m', '60m', '30m'] },
+  { no: '03', title: 'HF 高段', note: '20–10m', bands: ['20m', '17m', '15m', '12m', '10m'] },
+  { no: '04', title: 'VHF / UHF', note: '6m · 2m · 70cm', bands: ['6m', '2m', '70cm'] },
 ];
 
 S9.BP_COUNT = {
@@ -195,7 +195,7 @@ S9.bpWindowRow = (w) => {
   const [lo, hi] = S9.bpNums(w.window);
   const guardMatch = String(w.window).match(/除去\s*([\d.]+)[–-]([\d.]+)/);
   const guard = guardMatch ? [Number(guardMatch[1]), Number(guardMatch[2])] : null;
-  const label = `${w.band} ${w.mode} 可实际占用 ${w.window}；波段 ${plan.range}`;
+  const label = `${w.band} ${w.mode} 题库窗口 ${w.window}；波段 ${plan.range}`;
   return `<article class="s9-bp-window">
     <div class="s9-bp-window-id">
       <span class="s9-bp-bandtag s9-mono">${w.band}</span>
@@ -232,10 +232,10 @@ S9.bpBandRow = (plan) => {
     flags.warc ? '<span class="s9-bp-chip" data-tone="gold">WARC</span>' : '',
     `<span class="s9-bp-chip" data-tone="${flags.phone ? 'accent' : 'blue'}">${flags.phone ? '含话务' : '仅 CW / 数据'}</span>`,
   ].join('');
-  return `<article class="s9-bp-band">
+  return `<article class="s9-bp-band" aria-labelledby="s9-bp-band-${plan.band}-title">
     <div class="s9-bp-band-head">
       <div class="s9-bp-band-id">
-        <h4 class="s9-bp-band-name">${plan.band}</h4>
+        <h4 class="s9-bp-band-name" id="s9-bp-band-${plan.band}-title">${plan.band}</h4>
         <span class="s9-bp-band-range s9-mono">${escText(plan.range)}</span>
       </div>
       <span class="s9-bp-band-count s9-mono">${plan.segs.length} 子段</span>
@@ -259,7 +259,7 @@ S9.bpGroup = (g) => {
     <div class="s9-bp-group-head">
       <span class="s9-bp-group-no s9-mono">${g.no}</span>
       <h3 class="s9-bp-group-title">${g.title}</h3>
-      <span class="s9-bp-group-en s9-mono">${g.en}</span>
+      <span class="s9-bp-group-en s9-mono">${g.note}</span>
       <span class="s9-bp-group-meta s9-mono">${plans.length} 波段 · ${segs} 子段</span>
     </div>
     ${plans.map(S9.bpBandRow).join('')}
@@ -285,10 +285,10 @@ S9.B.pg_bandplan = () => {
       <div class="s9-bp-title-row">
         <h2 class="s9-h s9-bp-title">波段规划</h2>
         <span class="s9-bp-title-en s9-mono">BAND PLAN · MODE SEGMENTS</span>
-        <span class="s9-bp-count s9-mono">${C.bands} 波段 · ${C.segs} 模式子段 · ${C.windows} 可占用窗口 · ${C.avoids} 避让段</span>
+        <span class="s9-bp-count s9-mono">${C.bands} 波段 · ${C.segs} 模式子段 · ${C.windows} 题库窗口 · ${C.avoids} 避让段</span>
       </div>
       <p class="s9-bp-sub">IARU 三区 · 各波段模式子段（中国大陆口径）</p>
-      <p class="s9-bp-scope">本页 = ${C.bands} 个业余波段的 ${C.segs} 条模式子段 + ${C.windows} 条按调制方式的可实际占用窗口 + ${C.avoids} 条应避免占用的区段。子段边界与说明逐字来自 core；窗口与避让表回答题库里 29.510 / 431.9–432.24 这类只看规划表推不出的边界。页尾「自测 3 题」与「相关主题」由路由外壳追加。</p>
+      <p class="s9-bp-scope">这里列出 ${C.bands} 个业余波段的 ${C.segs} 条模式子段、${C.windows} 条题库频率窗口和 ${C.avoids} 条避让段。查 10m FM 的起点（29.510 MHz）看窗口，查 70cm 的弱信号优先段（431.9–432.24 MHz）看避让段。</p>
       <div class="s9-bp-tags">${F.tag('静态 · 编译期', { tone: 'accent' })}${F.tag('IARU R3', { tone: 'blue' })}${F.tag('原文照录')}${F.tag('kHz · MHz')}</div>
     </div>
     <div class="s9-bp-head-side">${S9.bpRack()}</div>
@@ -296,16 +296,16 @@ S9.B.pg_bandplan = () => {
   <div class="s9-bp-readouts" ${S9.attrI(2)}>
     ${S9.bpReadout(C.bands, '波段', '135.7 kHz – 440 MHz')}
     ${S9.bpReadout(C.segs, '模式子段', '2200m – 70cm')}
-    ${S9.bpReadout(C.windows, '可占用窗口', '含信标保护带')}
+    ${S9.bpReadout(C.windows, '题库窗口', '15m 已扣除信标保护带')}
     ${S9.bpReadout(C.avoids, '避让段', '卫星 · 弱信号')}
   </div>`;
 
-  /* ---------- 01 能落在哪 ---------- */
+  /* ---------- 01 题库频率窗口 ---------- */
   const windows = `${F.panel('', '', `
-    <p class="s9-bp-intro">规划表只划到「这一段允许话音」；下面 ${C.windows} 条窗口是「实际能落在哪」：已扣掉 CW / 数字段、IARU 信标 ±500 Hz 保护带与波段顶部的专用 FM 段。轨道只把边界画在波段内，窗口原文不改。</p>
+    <p class="s9-bp-intro">这 ${C.windows} 条窗口供答题参考。40m、20m 和 15m 的窗口起点低于正册中的话务段起点。电台护栏和日志体检按正册判断，不能仅凭题库窗口决定在哪个频率发射。</p>
     <div class="s9-bp-window-list">${S9.BP_WINDOWS.map(S9.bpWindowRow).join('')}</div>
-    <div class="s9-bp-panel-foot">${F.note('来源 crates/core/src/bandplan.rs::MODE_WINDOWS；15m 的 21.1495–21.1505 是扣掉的 21.150 信标保护带，轨道上以红色缺口表示。')}</div>
-  `, { className: 's9-bp-windows', attrs: `aria-label="01 能落在哪" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 能落在哪 / MODE WINDOWS', `${C.windows} 条 · 已扣保护带`) })}`;
+    <div class="s9-bp-panel-foot">${F.note('15m 窗口不包含 21.150 MHz 信标两侧各 500 Hz 的保护带（21.1495–21.1505 MHz）。红色缺口标出这段范围。')}</div>
+  `, { className: 's9-bp-windows', attrs: `aria-label="01 题库频率窗口" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 题库频率窗口 / MODE WINDOWS', `${C.windows} 条 · 15m 已扣保护带`) })}`;
 
   /* ---------- 02 要让开哪 ---------- */
   const avoids = `${F.panel('', '', `
@@ -352,7 +352,7 @@ S9.B.pg_bandplan = () => {
     ['多子段波段（2m 5 段）', '轨道按跨度切 5 段；清单 5 行；不在轨内写字', '2m = 5 段'],
     ['极窄子段（160m 1.830–1.840）', '占 200 kHz 的 5%；轨内最小 2px，标签只在清单里出现', '不小于 2px'],
     ['混合模式段（40m 7.000–7.100）', '轨道双色各半；正文「CW / 数据」逐字照录；图例写「混排」', '机读标志位'],
-    ['信标保护带（15m 21.1495–21.1505）', '窗口轨画红色缺口；宽 0.22%，不靠视觉读数，正文写明', '正文为准'],
+    ['信标保护带（15m 21.1495–21.1505）', '约占全波段 0.22%，红色缺口最小显示宽度为 0.4%', '正文为准'],
     ['仅 CW / 数据波段（2200m / 630m / 30m）', '模式摘要写「仅 CW / 数据」；轨道里没有话务色', '由 phone 位判定'],
     ['页尾自测未答', '3 题可点；作答即判分；显示已答 / 答对', '题库驱动'],
     ['页尾自测无候选', '整个「自测 3 题」块不出现；不留空壳', '可为空'],
@@ -391,12 +391,12 @@ S9.B.pg_bandplan = () => {
         [
           [F.mono('15 个波段'), '波段名 / 频段范围（kHz、MHz 原文单位）', 'ham_web_core::bandplan::BAND_PLANS', F.badge('静态数据', 'accent')],
           [F.mono('33 条子段'), '范围 / 正文 / 机读模式位（cw、narrow、phone）', 'BAND_PLANS[].segments', F.badge('静态数据', 'accent')],
-          [F.mono('7 条窗口'), '波段 / 工作模式 / 可实际占用 / 边界说明', 'MODE_WINDOWS', F.badge('静态数据', 'accent')],
+          [F.mono('7 条窗口'), '波段 / 工作模式 / 题库频率范围 / 边界说明', 'MODE_WINDOWS', F.badge('静态数据', 'accent')],
           [F.mono('5 条避让'), '波段 / 应避免占用 / 原因', 'AVOID_RANGES', F.badge('静态数据', 'accent')],
           [F.mono('模式位'), '3 位：cw / narrow / phone；日志体检 phone_out_of_segment 同源', 'SegmentModes', F.badge('只读')],
           [F.mono('构成轨 / 波段架'), '按子段频率跨度等比；只表构成，不是频率轴', '本页由范围字符串派生', F.badge('呈现派生')],
           [F.mono('窗口轨 / 保护带'), '窗口与保护带在所属波段内的百分比位置', 'MODE_WINDOWS + BAND_PLANS 范围', F.badge('呈现派生')],
-          [F.mono('分组'), 'LF / MF、HF 低段、HF 高段、VHF / UHF；组内保持 core 顺序', '本页只做阅读分组', F.badge('呈现派生')],
+          [F.mono('分组'), 'LF / MF、160m 与 HF 低段、HF 高段、VHF / UHF；组内保持 core 顺序', '本页只做阅读分组', F.badge('呈现派生')],
           [F.mono('模式摘要'), '含话务 / 仅 CW · 数据 / WARC / 单位徽标', 'phone 位与正文 WARC 字样', F.badge('派生')],
           [F.mono('溯源'), 'IARU 第三区波段计划（含各区域差异说明）· 2026-10', 'provenance::for_domain("bandplan")', F.badge('静态数据', 'accent')],
           [F.mono('页尾自测'), '/bandplan → 频率，A 类题库抽 3 题', 'topic_quiz::TOPIC_TOPS + TopicQuiz', F.badge('本地题库 · 可为空')],
@@ -419,7 +419,7 @@ S9.B.pg_bandplan = () => {
     <div class="s9-bp-tw" tabindex="0" role="region" aria-label="改版对照表（可横向滚动）">
       ${F.table(['维度', '旧页', '新页'], [
         ['页头', '标题 + 副标题，没有数据总览', '身份 + 15 波段架 + 4 项读数 + 单位 / 口径说明'],
-        ['答案顺序', '两张表在前，但表格观感弱，窗口与原因同权重', '01 窗口轨 → 02 避让行：先给「能占哪 / 别占哪」'],
+        ['答案顺序', '两张表在前，但表格观感弱，窗口与原因同权重', '01 题库窗口轨 → 02 避让行：先给考试边界与避让范围'],
         ['正册', '15 张卡片 3 列纯文字，无分组、无比例', '4 组正册；每波段 = 比例轨 + 子段清单；模式三色'],
         ['单位 / 受限', 'kHz 与 MHz 混排无提示；WARC / e.i.r.p. 藏在正文', '头徽标「LF · kHz」；WARC / 含话务 / 仅 CW·数据摘要'],
         ['窄屏', '表 min-w 720 / 560 横向滚；卡片单列', '行式 ledger；子段行两行；无横向滚'],

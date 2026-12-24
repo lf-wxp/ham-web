@@ -615,6 +615,49 @@
     }
   }
 
+  /* 平板：椭圆示意锁 240:150 居中在左栏，图例 / Kp / 说明占满右栏，不拉伸圆形图元。 */
+  @media (width >= 720px) and (width < 1024px) {
+    .md-au-inst-full {
+      display: grid;
+      grid-template-columns: 227px minmax(0, 1fr);
+      grid-template-areas:
+        "figure legend"
+        "figure kp"
+        "figure kpfoot"
+        "figure note";
+      align-items: start;
+      column-gap: 12px;
+    }
+
+    .md-au-oval {
+      grid-area: figure;
+      align-self: center;
+    }
+
+    .md-au-oval-legend {
+      grid-area: legend;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      padding: 10px 10px 4px 0;
+    }
+
+    .md-au-kp {
+      grid-area: kp;
+      margin: 0 10px 0 0;
+    }
+
+    .md-au-kp-foot {
+      grid-area: kpfoot;
+      padding: 3px 10px 0 0;
+    }
+
+    .md-au-oval-note {
+      grid-area: note;
+      padding: 5px 10px 9px 0;
+    }
+  }
+
   /* ---------- 窄屏：椭圆仪收成三段尺，面板改单列 ---------- */
   @media (width < 720px) {
     .md-au-page .md-au-scope {

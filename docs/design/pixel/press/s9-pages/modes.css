@@ -188,6 +188,8 @@
 .s9-dma-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
 .s9-dma-cover { width: auto; }
+
+.s9-dma-cover-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
@@ -231,6 +233,8 @@
 #board[data-view='mobile'] .s9-dma-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
 #board[data-view='mobile'] .s9-dma-cover { width: auto; }
+
+#board[data-view='mobile'] .s9-dma-cover-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 #board[data-view='mobile'] .s9-dma-title { font-size: 24px; }
 

@@ -1600,7 +1600,7 @@
   }
 
 .s9-amt-pipe {
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-amt-readout {

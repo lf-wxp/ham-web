@@ -356,7 +356,7 @@
 
 .s9-rpt-head-side { width: auto; }
 
-.s9-rpt-path { max-width: 460px; }
+.s9-rpt-path { max-width: none; }
 
 .s9-rpt-horizon-body { grid-template-columns: minmax(0, 1fr) 240px; }
 }

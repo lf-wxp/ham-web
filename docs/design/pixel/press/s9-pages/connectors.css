@@ -178,7 +178,7 @@
 .s9-cn-xs-svg {
   display: block;
   width: 100%;
-  max-width: 320px;
+  max-width: none;
   height: auto;
 }
 
@@ -929,7 +929,7 @@
   }
 
 .s9-cn-xsection {
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-cn-readout {

@@ -635,7 +635,7 @@ html[data-reduce='1'] .s9-lsw-unit:hover {
 
 .s9-lsw-head-side {
     width: 100%;
-    max-width: 480px;
+    max-width: none;
   }
 
 .s9-lsw-readout {

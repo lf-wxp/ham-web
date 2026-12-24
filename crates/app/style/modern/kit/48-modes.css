@@ -581,6 +581,11 @@
     .md-dm-cover {
       width: auto;
     }
+
+    .md-dm-cover-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   /* ---------- 窄屏：模式行单列，轨道与轴整宽；用途索引纵排 ---------- */

@@ -299,13 +299,15 @@
 .s9-chm-segment { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
 }
 
-@media (max-width: 1000px) {
+@media (width < 1024px) {
 .s9-chm-head { flex-direction: column; gap: 14px; }
 
 .s9-chm-head-side { width: 100%; max-width: none; align-items: stretch; }
 
-.s9-chm-band { max-width: 560px; }
+.s9-chm-band { max-width: none; }
+}
 
+@media (max-width: 1000px) {
 .s9-chm-ranges { display: none; }
 
 .s9-chm-xw2-head { display: none; }

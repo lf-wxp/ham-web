@@ -998,6 +998,11 @@
       justify-content: flex-start;
     }
 
+    .md-muf-gate-legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .md-muf-body {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -1000,6 +1000,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           headSideWidth: Math.round(q(".md-ft8-head-side").getBoundingClientRect().width),
           wheelWidth: Math.round(q(".md-ft8-wheel").getBoundingClientRect().width),
           wheelBoxWidth: Math.round(q(".md-ft8-wheel-box").getBoundingClientRect().width),
+          wheelBoxDir: cs(".md-ft8-wheel-box").flexDirection,
+          wheelLegendDir: cs(".md-ft8-wheel-legend").flexDirection,
+          wheelLegendWidth: Math.round(q(".md-ft8-wheel-legend").getBoundingClientRect().width),
           timeCols: cs(".md-ft8-base-body").gridTemplateColumns.split(" ").length,
           utcDir: cs(".md-ft8-utc").flexDirection,
           laneCols: cs(".md-ft8-lane").gridTemplateColumns.split(" "),
@@ -1063,6 +1066,21 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.deckCols, tag).toBe(width >= 1024 ? 2 : 1);
       expect(layout.bandCols, tag).toBe(width >= 720 ? 2 : 1);
       expect(layout.wheelWidth, tag).toBe(width >= 720 ? 116 : 96);
+      if (width >= 1024) {
+        expect(layout.wheelLegendDir, `${tag} 桌面图例纵列`).toBe("column");
+      } else {
+        expect(layout.wheelLegendDir, `${tag} 非桌面图例横排`).toBe("row");
+        if (width < 720) {
+          expect(layout.wheelBoxDir, `${tag} 窄屏盘与图例纵排`).toBe("column");
+          expect(layout.wheelLegendWidth, `${tag} 窄屏图例占满卡片`).toBeGreaterThan(
+            layout.wheelBoxWidth - 20,
+          );
+        } else {
+          expect(layout.wheelLegendWidth, `${tag} 平板图例占满余宽`).toBeGreaterThan(
+            layout.wheelBoxWidth * 0.6,
+          );
+        }
+      }
       if (width >= 1024) {
         expect(layout.headCols, tag).toBe(2);
         expect(layout.actionsRow, tag).toBe("1");

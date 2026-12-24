@@ -605,7 +605,7 @@ html[data-theme='light'] .s9-comm-bay:before {
   }
 
 .s9-comm-bay {
-    max-width: 560px;
+    max-width: none;
   }
 }
 

@@ -170,7 +170,7 @@
 .s9-pol-scope-svg {
   display: block;
   width: 100%;
-  max-width: 320px;
+  max-width: none;
   height: auto;
 }
 
@@ -748,7 +748,7 @@
   }
 
 .s9-pol-scope {
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-pol-type-grid {

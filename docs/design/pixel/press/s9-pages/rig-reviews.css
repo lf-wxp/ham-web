@@ -1228,7 +1228,7 @@ html[data-theme='light'] .s9-rvw-stamp {
 
 .s9-rvw-head-side {
     width: 100%;
-    max-width: 480px;
+    max-width: none;
   }
 
 .s9-rvw-readout-row {

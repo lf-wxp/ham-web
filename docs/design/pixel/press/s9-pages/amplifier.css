@@ -997,7 +997,7 @@
 
 .s9-amp-head-side {
     width: 100%;
-    max-width: 460px;
+    max-width: none;
   }
 }
 

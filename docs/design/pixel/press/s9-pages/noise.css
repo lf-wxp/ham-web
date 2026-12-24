@@ -1146,7 +1146,7 @@
   }
 
 .s9-nse-meter {
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-nse-groups {

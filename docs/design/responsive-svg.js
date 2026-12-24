@@ -294,7 +294,11 @@ window.HAM_RESPONSIVE_SVG = (() => {
       const num = (v) => f(a + b * Number(v));
       if (t === 'path') {
         const d = read('d');
-        if (d) write('d', pathMapX(d, a, b, Boolean(opts.keepArcs)));
+        // 有锚点的符号只跟随锚点平移，不缩放路径本身。
+        const anchor = opts.pathAnchors?.[read('class')];
+        if (d) write('d', anchor === undefined
+          ? pathMapX(d, a, b, Boolean(opts.keepArcs))
+          : pathMapX(d, num(anchor) - anchor, 1));
       } else if (t === 'rect') {
         const w = Number(read('width') || 0);
         const x = Number(read('x') || 0);
@@ -378,6 +382,539 @@ window.HAM_RESPONSIVE_SVG = (() => {
       <text class="aa-svg-label" x="18" y="14">APERTURE</text>
       <text class="aa-svg-label aa-svg-label--hot" x="${f(vw - 50)}" y="27">主瓣</text>
       <text class="aa-svg-label" x="18" y="232">Δφ · PHASE GRADIENT</text>`;
+  };
+
+  // 天线架设剖面：三种支撑 / 安全杆 / 小屋保持原尺寸，只按比例拉开间距；地面排线与标注随宽度重排。
+  const drawAiLattice = () => {
+    const parts = [];
+    for (let y = 168; y >= 56; y -= 14) {
+      const half = 12 - (168 - y) * 0.0345;
+      parts.push(`<path d="M${(240 - half).toFixed(1)} ${y}H${(240 + half).toFixed(1)}"/>`);
+    }
+    for (let y = 168; y > 56; y -= 28) {
+      const h1 = 12 - (168 - y) * 0.0345;
+      const h2 = 12 - (154 - y) * 0.0345;
+      parts.push(`<path d="M${(240 - h1).toFixed(1)} ${y}L${(240 + h2).toFixed(1)} ${y - 14}" opacity=".55"/>`);
+    }
+    return parts.join('');
+  };
+  const drawAiFigure = (vw) => {
+    const extra = Math.max(0, vw - 320);
+    const s1 = 66 + extra * 0.18;
+    const s2 = 156 + extra * 0.45;
+    const s3 = 240 + extra * 0.72;
+    const d1 = s1 - 66;
+    const d2 = s2 - 156;
+    const d3 = s3 - 240;
+    const dR = extra;
+    const hatch = [];
+    for (let x = 14; x <= vw - 18; x += 12) hatch.push(`M${f(x)} 174l-5 7`);
+    const mark = (x, y, text, tone) => `<g class="s9-ai-svg-key" data-tone="${tone}">
+      <circle cx="${f(x)}" cy="${y}" r="9"></circle>
+      <text x="${f(x)}" y="${y + 3.4}" text-anchor="middle">${text}</text>
+    </g>`;
+    return `
+  <g class="s9-ai-svg-ground" aria-hidden="true">
+    <path d="M8 168H${f(vw - 8)}"></path>
+    <path d="${hatch.join('')}"></path>
+  </g>
+  <g class="s9-ai-svg-safety" aria-hidden="true">
+    <path d="M22 168V78"></path>
+    <path d="M12 84H32"></path>
+    <path d="M16 92H28"></path>
+    <path class="s9-ai-svg-bolt" d="M24 38l-8 18h6l-3 14 12-19h-6l4-13z"></path>
+  </g>
+  <g class="s9-ai-svg-s1" aria-hidden="true" transform="translate(${f(d1)} 0)">
+    <path d="M66 168V108"></path>
+    <path d="M66 108V96"></path>
+    <path d="M58 108H74"></path>
+    <path d="M66 150L52 168M66 150L80 168" opacity=".55"></path>
+  </g>
+  <g class="s9-ai-svg-s2" aria-hidden="true" transform="translate(${f(d2)} 0)">
+    <path d="M156 168V66"></path>
+    <path d="M156 66L134 86M156 66L178 86"></path>
+    <path d="M156 74L138 108M134 114L116 160"></path>
+    <path d="M156 74L174 108M178 114L196 160"></path>
+    <circle class="s9-ai-svg-ins" cx="136" cy="111" r="2.2"></circle>
+    <circle class="s9-ai-svg-ins" cx="176" cy="111" r="2.2"></circle>
+  </g>
+  <g class="s9-ai-svg-s3" aria-hidden="true" transform="translate(${f(d3)} 0)">
+    <path d="M228 168L234 52M252 168L246 52"></path>
+    ${drawAiLattice()}
+    <path d="M216 40H264"></path>
+    <path d="M240 52V40"></path>
+    <path d="M222 31V49M240 27V53M256 32V48"></path>
+  </g>
+  <g class="s9-ai-svg-shack" aria-hidden="true" transform="translate(${f(dR)} 0)">
+    <path d="M274 168V152l16-9 16 9v16"></path>
+    <path d="M${f(250 + d3 - dR)} 150L274 158"></path>
+    <circle class="s9-ai-svg-arr" cx="274" cy="158" r="3"></circle>
+    <path d="M290 168v8M283 176H297M286 180H294M289 184H291"></path>
+  </g>
+  <g aria-hidden="true">
+    <path class="s9-ai-svg-hline" d="M${f(96 + d2)} 164V100"></path>
+    <path class="s9-ai-svg-hline" d="M${f(91 + d2)} 106l5-6 5 6"></path>
+    <path class="s9-ai-svg-leader" d="M${f(112 + d2)} 138l10-5"></path>
+    ${mark(96 + d2, 90, 'H', 'accent')}
+    ${mark(108 + d2, 142, 'G', 'blue')}
+    ${mark(294 + dR, 132, 'F', 'green')}
+    ${mark(44, 44, 'S', 'gold')}
+  </g>
+  <text class="s9-ai-svg-tag" x="${f(s1)}" y="190" text-anchor="middle">S1</text>
+  <text class="s9-ai-svg-tag" x="${f(s2)}" y="190" text-anchor="middle">S2</text>
+  <text class="s9-ai-svg-tag" x="${f(s3)}" y="190" text-anchor="middle">S3</text>`;
+  };
+
+  // 天线农场总平面：边界、间距箭头与馈线随宽度展开；塔 / 天线 / 小屋 / 邻居保持原尺寸，左右锚定。
+  const drawAfFigure = (vw) => {
+    const extra = Math.max(0, vw - 320);
+    const right = vw - 16;
+    const x2 = 170 + extra;
+    const mid = (104 + x2) / 2;
+    const key = (x, y, text, tone) => `<g class="s9-af-svg-key" data-tone="${tone}">
+      <circle cx="${f(x)}" cy="${y}" r="8.5"></circle>
+      <text x="${f(x)}" y="${y + 3.2}" text-anchor="middle">${text}</text>
+    </g>`;
+    return `
+  <g class="s9-af-svg-site" aria-hidden="true">
+    <path d="M16 32H${f(right)}V218H16z" stroke-dasharray="5 4"></path>
+    <path d="M16 40v-8h8M${f(right)} 40v-8h-8M16 210v8h8M${f(right)} 210v8h-8"></path>
+  </g>
+  <g class="s9-af-svg-neighbor" aria-hidden="true">
+    <path d="M30 32v-14l15-9 15 9v14"></path>
+    <path d="M38 32v-9h8v9"></path>
+    <g transform="translate(${f(extra)} 0)">
+      <path d="M288 32V6M278 13h20M282 18h12"></path>
+      <path d="M278 12Q264 19 248 15M282 17Q268 24 254 20" stroke-dasharray="3 3"></path>
+    </g>
+  </g>
+  <g class="s9-af-svg-tower" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <path d="M216 212L222 78M240 212L234 78"></path>
+    <path d="M218 190h20M219 168h18M220 146h16M221 124h14M222 102h12"></path>
+    <path d="M218 190l18-22M238 190l-18-22M219 168l16-22M237 168l-16-22M221 124l12-22M233 124l-12-22" opacity=".45"></path>
+  </g>
+  <g class="s9-af-svg-yagi" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <path d="M182 78h86"></path>
+    <path d="M192 66v24M214 62v32M258 70v16"></path>
+    <path d="M228 78v10"></path>
+  </g>
+  <g class="s9-af-svg-vert" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <path d="M198 112v30"></path>
+    <path d="M193 142h10"></path>
+    <circle cx="198" cy="112" r="1.8"></circle>
+  </g>
+  <g class="s9-af-svg-dipole" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <path d="M178 158h100"></path>
+    <path d="M178 153v10M278 153v10"></path>
+    <circle cx="228" cy="158" r="2.2"></circle>
+  </g>
+  <g class="s9-af-svg-dipole-alt" aria-hidden="true">
+    <path d="M96 116v92"></path>
+    <path d="M91 116h10M91 208h10"></path>
+    <circle cx="96" cy="162" r="2.2"></circle>
+  </g>
+  <g class="s9-af-svg-dim" aria-hidden="true">
+    <path d="M104 158H${f(x2)}" stroke-dasharray="4 3"></path>
+    <path d="M104 158l7-3.5v7zM${f(x2)} 158l-7-3.5v7z"></path>
+    <path d="M104 150v16M${f(x2)} 150v16"></path>
+  </g>
+  <g class="s9-af-svg-feed" aria-hidden="true">
+    <path d="M${f(228 + extra)} 158v54l-54 14H86" stroke-dasharray="5 3"></path>
+    <path d="M${f(198 + extra)} 142v70" stroke-dasharray="2 4" opacity=".7"></path>
+    <path d="M74 226h24M78 231h16M82 236h8"></path>
+  </g>
+  <g class="s9-af-svg-control" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <circle cx="228" cy="70" r="4.5"></circle>
+    <path d="M228 74v4"></path>
+    <rect x="242" y="196" width="14" height="11" rx="1"></rect>
+    <path d="M245 199h8M245 203h5"></path>
+  </g>
+  <g class="s9-af-svg-height" aria-hidden="true" transform="translate(${f(extra)} 0)">
+    <path d="M266 176V84"></path>
+    <path d="M262 90l4-6 4 6"></path>
+  </g>
+  <g class="s9-af-svg-marks" aria-hidden="true">
+    ${key(30, 48, 'A1', 'accent')}
+    ${key(166 + extra, 64, 'A2', 'blue')}
+    ${key(mid, 142, 'A3', 'green')}
+    ${key(290 + extra, 130, 'A4', 'gold')}
+    ${key(122, 232, 'A5', 'green')}
+    ${key(274 + extra, 204, 'A6', 'blue')}
+    <text class="s9-af-svg-mark" x="${f(274 + extra)}" y="96" text-anchor="start">HIGH</text>
+    <text class="s9-af-svg-mark" x="${f(274 + extra)}" y="182" text-anchor="start">LOW</text>
+    <text class="s9-af-svg-mark" x="${f(mid)}" y="174" text-anchor="middle">SPACING</text>
+    <text class="s9-af-svg-mark" x="74" y="248" text-anchor="middle">GROUND</text>
+  </g>`;
+  };
+
+  // 图钉（绝对定位 HTML 覆盖层）跟随重绘后的锚点：把 viewBox 坐标换算回外层容器百分比。
+  const syncPins = (svg, selector, targetAt) => {
+    const body = svg.parentElement;
+    if (!body) return;
+    const pins = [...body.querySelectorAll(selector)];
+    if (!pins.length) return;
+    const sr = svg.getBoundingClientRect();
+    const br = body.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    if (!sr.width || !sr.height || !br.width || !br.height || !vb.width || !vb.height) return;
+    const cs = getComputedStyle(body);
+    const bl = parseFloat(cs.borderLeftWidth) || 0;
+    const bt = parseFloat(cs.borderTopWidth) || 0;
+    const bx = parseFloat(cs.borderRightWidth) || 0;
+    const by = parseFloat(cs.borderBottomWidth) || 0;
+    const innerW = br.width - bl - bx;
+    const innerH = br.height - bt - by;
+    const startX = sr.left - br.left - bl;
+    const startY = sr.top - br.top - bt;
+    pins.forEach((pin, i) => {
+      const [x, y] = targetAt(i, vb.width, vb.height);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const left = `${(((startX + (x / vb.width) * sr.width) / innerW) * 100).toFixed(2)}%`;
+      const top = `${(((startY + (y / vb.height) * sr.height) / innerH) * 100).toFixed(2)}%`;
+      if (pin.classList.contains('s9-gnd-pin')) {
+        pin.style.left = left;
+        pin.style.top = top;
+      } else if (pin.classList.contains('s9-mob-pin')) {
+        pin.style.setProperty('--mob-x', left);
+        pin.style.setProperty('--mob-y', top);
+      } else if (pin.classList.contains('s9-por-pin')) {
+        pin.style.setProperty('--por-x', left);
+        pin.style.setProperty('--por-y', top);
+      }
+    });
+  };
+
+  // 接地网总图：桅杆 / 天线 / 同轴避雷器保持原位，电台与 SPD 按两段间距右移，地网居中随宽度移动。
+  const gndAnchors = (vw) => {
+    const extra = Math.max(0, vw - 380);
+    return { cx: 150 + extra * 0.5, radioX: 212 + extra * 0.35, spdX: 288 + extra };
+  };
+  const drawGndMap = (vw) => {
+    const { cx, radioX, spdX } = gndAnchors(vw);
+    const hatch = [];
+    for (let x = 22; x <= vw - 22; x += 24) hatch.push(`M${f(x)} 220l-6 8`);
+    return `
+  <path class="s9-gnd-soil" d="M8 214H${f(vw - 8)}"></path>
+  <path class="s9-gnd-soil-hatch" d="${hatch.join('')}"></path>
+  <path class="s9-gnd-map-grid" d="M${f(cx - 38)} 248h76M${f(cx - 34)} 230l68 18M${f(cx + 38)} 230l-68 18M${f(cx - 38)} 248v8M${f(cx)} 248v14M${f(cx + 38)} 248v8"></path>
+  <path class="s9-gnd-map-rod" d="M${f(cx)} 202v44"></path>
+  <path class="s9-gnd-map-earth" d="M${f(cx - 9)} 250h18M${f(cx - 6)} 256h12M${f(cx - 3)} 262h6"></path>
+  <path class="s9-gnd-map-bus" d="M48 202H${f(vw - 50)}"></path>
+  <path class="s9-gnd-map-bond" d="M60 208H${f(vw - 68)}"></path>
+  <circle class="s9-gnd-map-node" cx="${f(cx)}" cy="202" r="3.6"></circle>
+  <path class="s9-gnd-map-mast" d="M54 202V62M62 202V62M54 82l8 10M62 82l-8 10M54 112l8 10M62 112l-8 10M54 142l8 10M62 142l-8 10M54 172l8 10M62 172l-8 10"></path>
+  <path class="s9-gnd-map-base" d="M42 202h32M54 196l-10 6M62 196l10 6"></path>
+  <path class="s9-gnd-map-terminal" d="M58 62V42"></path>
+  <circle class="s9-gnd-map-tip" cx="58" cy="39" r="2.6"></circle>
+  <path class="s9-gnd-map-bolt" d="M86 14l-9 17h7l-6 15 14-19h-7l5-13z"></path>
+  <path class="s9-gnd-map-down" d="M58 42v160"></path>
+  <path class="s9-gnd-map-boom" d="M62 70h66"></path>
+  <path class="s9-gnd-map-elements" d="M82 60v20M100 56v28M118 62v16"></path>
+  <circle class="s9-gnd-map-antenna-tip" cx="128" cy="70" r="2.2"></circle>
+  <path class="s9-gnd-map-rf" d="M134 56a18 18 0 0 1 0 28M142 50a26 26 0 0 1 0 40"></path>
+  <path class="s9-gnd-map-feed" d="M128 70v42h28"></path>
+  <rect class="s9-gnd-map-box" x="156" y="104" width="30" height="16" rx="2"></rect>
+  <path class="s9-gnd-map-drain" d="M171 120v82"></path>
+  <path class="s9-gnd-map-feed" d="M186 112H${f(radioX)}"></path>
+  <rect class="s9-gnd-map-box" x="${f(radioX)}" y="95" width="58" height="34" rx="3"></rect>
+  <path class="s9-gnd-map-face" d="M${f(radioX + 8)} 103h30M${f(radioX + 8)} 111h20M${f(radioX + 8)} 119h14"></path>
+  <path class="s9-gnd-map-drain" d="M${f(radioX + 29)} 129v73"></path>
+  <path class="s9-gnd-map-power" d="M${f(radioX + 58)} 112H${f(spdX)}"></path>
+  <rect class="s9-gnd-map-box" x="${f(spdX)}" y="104" width="30" height="16" rx="2"></rect>
+  <path class="s9-gnd-map-drain" d="M${f(spdX + 15)} 120v82"></path>
+  <path class="s9-gnd-map-power" d="M${f(vw - 42)} 112h-20"></path>`;
+  };
+  const afterGndPins = (el) => {
+    const { cx, radioX, spdX } = gndAnchors(el.viewBox.baseVal.width);
+    const pins = [
+      [44.8, 40.8],
+      [91.6, 83.4],
+      [164.6, 141.7],
+      [radioX + 27.2, 141.7],
+      [spdX + 14.7, 141.7],
+      [Math.max(70, cx - 130), 202],
+      [cx + 46, 236],
+    ];
+    syncPins(el, '.s9-gnd-pin', i => pins[i]);
+  };
+
+  // 整车安装图：车辆整体按原尺寸居中，公路随宽度延长，图钉跟随车辆平移。
+  const drawMobCar = (vw) => {
+    const dx = (vw - 380) / 2;
+    return `
+  <path class="s9-mob-car-road" d="M6 196H${f(vw - 6)}"></path>
+  <g transform="translate(${f(dx)} 0)">
+    <path class="s9-mob-car-body" d="M24 178V142q0-12 14-14l50-8 44-34q8-7 20-7h84q13 0 22 8l46 33 40 8q14 2 14 14v36"></path>
+    <path class="s9-mob-car-floor" d="M24 178h332"></path>
+    <path class="s9-mob-car-window" d="M148 88h42v28h-78z"></path>
+    <path class="s9-mob-car-window" d="M200 88h36l34 28h-70z"></path>
+    <circle class="s9-mob-car-wheel" cx="94" cy="178" r="17"></circle>
+    <circle class="s9-mob-car-wheel" cx="288" cy="178" r="17"></circle>
+    <path class="s9-mob-car-antenna" d="M206 79V34"></path>
+    <circle class="s9-mob-car-tip" cx="206" cy="31" r="3"></circle>
+    <path class="s9-mob-car-plane" d="M176 79h60"></path>
+    <rect class="s9-mob-car-rig" x="218" y="124" width="30" height="15" rx="2"></rect>
+    <path class="s9-mob-car-feed" d="M218 131h-18v-52h6"></path>
+    <circle class="s9-mob-car-choke" cx="200" cy="112" r="5"></circle>
+    <rect class="s9-mob-car-battery" x="48" y="140" width="26" height="18" rx="2"></rect>
+    <path class="s9-mob-car-fuse" d="M92 149h12"></path>
+    <path class="s9-mob-car-power" d="M61 158v10h172v-29"></path>
+    <path class="s9-mob-car-ground" d="M206 79q-18 17-38 33v38"></path>
+    <path class="s9-mob-car-noise" d="M96 132l4-6 4 6 4-6 4 6"></path>
+    <path class="s9-mob-car-earth" d="M160 150h16M163 154h10M166 158h4"></path>
+  </g>`;
+  };
+  const afterMobPins = (el) => {
+    const base = [
+      [52.3, 128.4],
+      [263, 124.3],
+      [206.7, 26.4],
+      [185.6, 101.8],
+      [152.3, 138.7],
+    ];
+    syncPins(el, '.s9-mob-pin', (i, vw) => {
+      const dx = (vw - 380) / 2;
+      const [x, y] = base[i] || [0, 0];
+      return [x + dx, y];
+    });
+  };
+
+  // 野外设台图：山脊与地面按宽度展开，帐篷 / 电台 / 桅杆居中保持原尺寸，树 / 保护区 / 日落锚在右侧。
+  const drawPorScene = (vw) => {
+    const k = vw / 380;
+    const extra = Math.max(0, vw - 380);
+    const dC = extra / 2;
+    const dR = extra;
+    return `
+  <circle class="s9-por-scene-sun" cx="${f(vw - 68)}" cy="38" r="18"></circle>
+  <path class="s9-por-scene-ridge-back" d="${pathMapX('M2 186l58-70 34 30 46-66 38 54 44-42 34 40 50-38 74 62', 0, k)}"></path>
+  <path class="s9-por-scene-ridge" d="${pathMapX('M2 196l58-72 34 32 46-68 40 58 42-44 36 42 48-40 74 64', 0, k)}"></path>
+  <path class="s9-por-scene-ground" d="M0 196H${f(vw)}V236H0z"></path>
+  <path class="s9-por-scene-trail" d="${pathMapX('M18 224c26-6 38-18 54-30s28-26 40-32 22-6 32-18', 0, k)}"></path>
+  <g transform="translate(${f(dR)} 0)">
+    <path class="s9-por-scene-tree" d="M246 164v20M234 176l12-8 12 8M238 168l8-6 8 6"></path>
+    <path class="s9-por-scene-tree" d="M266 170v18M256 180l10-7 10 7"></path>
+    <path class="s9-por-scene-tree" d="M286 162v22M273 176l13-8 13 8M277 168l9-6 9 6"></path>
+    <path class="s9-por-scene-reserve" d="M312 178v22M306 178h12M316 186h10M321 182v18M326 186h10"></path>
+    <path class="s9-por-scene-flower" d="M330 190v8M330 192l-3-3M330 194l3-3"></path>
+  </g>
+  <g transform="translate(${f(dC)} 0)">
+    <path class="s9-por-scene-tent" d="M144 194l22-30 22 30z"></path>
+    <path class="s9-por-scene-tent-door" d="M166 194l-7-12 7-8 7 8z"></path>
+    <path class="s9-por-scene-table" d="M190 202h34M196 202v-8M218 202v-8"></path>
+    <rect class="s9-por-scene-radio" x="198" y="186" width="20" height="12" rx="2"></rect>
+    <path class="s9-por-scene-radio-face" d="M202 190h5M211 190h3M202 194h12"></path>
+    <path class="s9-por-scene-mast" d="M230 190V132"></path>
+    <path class="s9-por-scene-wire" d="M230 136l-18 10M230 144l18 9M230 152l-14 8"></path>
+    <circle class="s9-por-scene-tip" cx="230" cy="130" r="3"></circle>
+    <path class="s9-por-scene-feed" d="M230 186v-20l-6-6"></path>
+    <rect class="s9-por-scene-battery" x="184" y="196" width="12" height="8" rx="1"></rect>
+    <path class="s9-por-scene-power" d="M196 200h2"></path>
+  </g>`;
+  };
+  const afterPorPins = (el) => {
+    const base = [
+      [118.6, 117.9],
+      [261.4, 161.8],
+      [332.8, 161.8],
+      [213.8, 181.4],
+    ];
+    syncPins(el, '.s9-por-pin', (i, vw) => {
+      const extra = Math.max(0, vw - 380);
+      const [x, y] = base[i] || [0, 0];
+      const dx = i === 0 ? x * (vw / 380) - x : i === 3 ? extra / 2 : extra;
+      return [x + dx, y];
+    });
+  };
+
+  // 射频安全曝露图：塔 / 近场 / 主方向锥保持原尺寸，主方向与远场弧随宽度右移，人员区锚在右侧。
+  const drawSafeMap = (vw) => {
+    const extra = Math.max(0, vw - 380);
+    const beamEnd = 324 + extra;
+    return `
+  <path class="s9-safe-ground" d="M8 206H${f(vw - 8)}"></path>
+  <path class="s9-safe-mast" d="M88 206V54M96 206V54M88 78l8 12M96 78l-8 12M88 108l8 12M96 108l-8 12M88 138l8 12M96 138l-8 12M88 168l8 12M96 168l-8 12"></path>
+  <path class="s9-safe-mast-base" d="M70 206h44M92 198l-18 8M92 198l18 8"></path>
+  <path class="s9-safe-boom" d="M92 54h62"></path>
+  <path class="s9-safe-element" d="M112 44v20M130 40v28M148 46v16"></path>
+  <circle class="s9-safe-tip" cx="158" cy="54" r="2.6"></circle>
+  <circle class="s9-safe-near" cx="158" cy="54" r="44"></circle>
+  <path class="s9-safe-far" d="M222 18a64 64 0 0 1 0 72M248 6a92 92 0 0 1 0 96" transform="translate(${f(extra)} 0)"></path>
+  <path class="s9-safe-beam" d="M168 50L${f(beamEnd)} 22V80Z"></path>
+  <path class="s9-safe-beam-line" d="M168 54H${f(beamEnd)}"></path>
+  <g transform="translate(${f(extra)} 0)">
+    <path class="s9-safe-person-ring" d="M292 186a34 34 0 0 1 68 0"></path>
+    <g class="s9-safe-person">
+      <circle cx="326" cy="136" r="7"></circle>
+      <path d="M326 143v26M314 154h24M326 169l-9 27M326 169l9 27"></path>
+    </g>
+    <path class="s9-safe-check" d="M313 173l8 8 15-18"></path>
+  </g>`;
+  };
+
+  // 史密斯 L 型网络：元件与节点保持原尺寸，负载贴右边，中央连线按比例拉长。
+  const drawSmLane = (vw, original, el) => {
+    if (Math.abs(vw - 320) < 0.01) return original;
+    const lane = el?.closest?.('.s9-sm-topo-lane');
+    const shuntFirst = lane?.dataset.first === '1';
+    const loadX = vw - 52;
+    if (!shuntFirst) {
+      const nodeX = 114 + (loadX - 114) * (76 / 154);
+      return `
+  <text class="s9-sm-fg-label" x="4" y="34">TX</text>
+  <line class="s9-sm-fg-line" x1="30" y1="28" x2="86" y2="28"></line>
+  <rect class="s9-sm-fg-el" x="86" y="20" width="28" height="16"></rect>
+  <text class="s9-sm-fg-label" x="100" y="50" text-anchor="middle">X</text>
+  <line class="s9-sm-fg-line" x1="114" y1="28" x2="${f(nodeX)}" y2="28"></line>
+  <circle class="s9-sm-fg-node" cx="${f(nodeX)}" cy="28" r="2.6"></circle>
+  <line class="s9-sm-fg-line" x1="${f(nodeX)}" y1="28" x2="${f(nodeX)}" y2="44"></line>
+  <rect class="s9-sm-fg-el" x="${f(nodeX - 14)}" y="44" width="28" height="10"></rect>
+  <line class="s9-sm-fg-line" x1="${f(nodeX)}" y1="54" x2="${f(nodeX)}" y2="56"></line>
+  <path class="s9-sm-fg-ground" d="M${f(nodeX - 8)} 56h16 M${f(nodeX - 5)} 60h10 M${f(nodeX - 2)} 64h4"></path>
+  <text class="s9-sm-fg-label" x="${f(nodeX + 24)}" y="52">B</text>
+  <line class="s9-sm-fg-line" x1="${f(nodeX)}" y1="28" x2="${f(loadX)}" y2="28"></line>
+  <rect class="s9-sm-fg-load" x="${f(loadX)}" y="18" width="28" height="20"></rect>
+  <text class="s9-sm-fg-label" x="${f(loadX + 14)}" y="50" text-anchor="middle">Z_L</text>`;
+    }
+    const nodeX = 94;
+    const seriesCenter = 94 + (loadX - 94) * (90 / 174);
+    const seriesX = seriesCenter - 14;
+    return `
+  <text class="s9-sm-fg-label" x="4" y="34">TX</text>
+  <line class="s9-sm-fg-line" x1="30" y1="28" x2="94" y2="28"></line>
+  <circle class="s9-sm-fg-node" cx="94" cy="28" r="2.6"></circle>
+  <line class="s9-sm-fg-line" x1="94" y1="28" x2="94" y2="44"></line>
+  <rect class="s9-sm-fg-el" x="80" y="44" width="28" height="10"></rect>
+  <line class="s9-sm-fg-line" x1="94" y1="54" x2="94" y2="56"></line>
+  <path class="s9-sm-fg-ground" d="M86 56h16 M89 60h10 M92 64h4"></path>
+  <text class="s9-sm-fg-label" x="118" y="52">B</text>
+  <line class="s9-sm-fg-line" x1="94" y1="28" x2="${f(seriesX)}" y2="28"></line>
+  <rect class="s9-sm-fg-el" x="${f(seriesX)}" y="20" width="28" height="16"></rect>
+  <text class="s9-sm-fg-label" x="${f(seriesCenter)}" y="50" text-anchor="middle">X</text>
+  <line class="s9-sm-fg-line" x1="${f(seriesX + 28)}" y1="28" x2="${f(loadX)}" y2="28"></line>
+  <rect class="s9-sm-fg-load" x="${f(loadX)}" y="18" width="28" height="20"></rect>
+  <text class="s9-sm-fg-label" x="${f(loadX + 14)}" y="50" text-anchor="middle">Z_L</text>`;
+  };
+
+  // D1 与页头原稿的飞机原点都在中线左侧 12，不能改用缩放后的图形中心，否则跨原宽会跳动。
+  const drawDxpLine = (vw, original) => {
+    const route = original.includes('s9-dxp-route-plane');
+    const inset = route ? 4 : 2;
+    const y = route ? 20 : 16;
+    const end = f(vw - inset);
+    const control = inset + (vw - 2 * inset) * (route ? 52 / 212 : 36 / 136);
+    const arc = `M${inset} ${y}C${f(control)} 4 ${f(vw - control)} 4 ${end} ${y}`;
+    const planeX = f(vw / 2 - 12);
+    if (route) return `
+  <path class="s9-dxp-route-dash" d="${arc}" stroke-dasharray="3 5"></path>
+  <g class="s9-dxp-route-plane" transform="translate(${planeX} 1) scale(.9)">
+    <path d="M3 10l18-7-5 7 5 7z"></path>
+    <path d="M16 10h5"></path>
+  </g>
+  <circle class="s9-dxp-route-end" cx="${end}" cy="${y}" r="2.6"></circle>`;
+    return `
+  <path d="${arc}" stroke-dasharray="3 4"></path>
+  <g class="s9-dxp-strip-plane" transform="translate(${planeX} 0) scale(.8)">
+    <path d="M3 9l17-6-5 6 5 6z"></path>
+    <path d="M15 9h5"></path>
+  </g>
+  <circle cx="${end}" cy="${y}" r="2.4" class="s9-dxp-strip-end"></circle>`;
+  };
+
+  // 功放压缩曲线 / 互调谱：曲线与柱条保持原尺寸，横轴按容器宽度延伸。
+  const drawAmpComp = (vw, original) => {
+    if (Math.abs(vw - 200) < 0.01) return original;
+    const right = vw - 10;
+    const k = (right - 12) / 178;
+    const x = (v) => 12 + (v - 12) * k;
+    return `
+  <path class="s9-amp-comp-axis" d="M12 82H${f(right)}M12 10V82"></path>
+  <path class="s9-amp-comp-ideal" d="M12 74L${f(right)} 22" stroke-dasharray="4 4"></path>
+  <path class="s9-amp-comp-actual" d="M12 74L${f(x(110))} 45C${f(x(140))} 38 ${f(x(165))} 35 ${f(right)} 38"></path>
+  <circle class="s9-amp-comp-dot" cx="${f(right)}" cy="38" r="2.8"></circle>
+  <path class="s9-amp-comp-gap" d="M${f(x(186))} 24V37"></path>`;
+  };
+  const drawAmpImd = (vw, original) => {
+    if (Math.abs(vw - 200) < 0.01) return original;
+    const right = vw - 10;
+    const k = (right - 12) / 178;
+    const bar = (x0, y, w, h) => {
+      const center = x0 + w / 2;
+      return `<rect x="${f(12 + (center - 12) * k - w / 2)}" y="${y}" width="${w}" height="${h}" rx="1"></rect>`;
+    };
+    const x1 = 12 + (52 - 12) * k;
+    const x2 = 12 + (74 - 12) * k;
+    return `
+  <path class="s9-amp-imd-axis" d="M12 78H${f(right)}"></path>
+  <g class="s9-amp-imd-in">${bar(22, 38, 6, 40)}${bar(36, 46, 6, 32)}</g>
+  <path class="s9-amp-imd-arrow" d="M${f(x1)} 58H${f(x2)}" stroke-linecap="round"></path>
+  <path class="s9-amp-imd-arrowhead" d="M${f(x2 - 2)} 54l6 4-6 4" stroke-linecap="round" stroke-linejoin="round"></path>
+  <g class="s9-amp-imd-out">${bar(104, 30, 6, 48)}${bar(132, 36, 6, 42)}</g>
+  <g class="s9-amp-imd-products">${bar(90, 64, 5, 14)}${bar(118, 60, 5, 18)}${bar(152, 68, 5, 10)}</g>`;
+  };
+
+  // 极化波前平面：圆 / 椭圆 / 圆极化环保持原尺寸居中，只延长横轴；宽容器下薄边距不再留空。
+  const drawPolScope = (vw) => {
+    const cx = vw / 2;
+    const inset = Math.max(24, 78 - (vw - 320) * 0.25);
+    return `
+  <path class="s9-pol-s-axis" d="M${f(inset)} 90h${f(vw - 2 * inset)}M${f(cx)} 14v152"></path>
+  <circle class="s9-pol-s-ring" cx="${f(cx)}" cy="90" r="64"></circle>
+  <ellipse class="s9-pol-s-ellipse" cx="${f(cx)}" cy="90" rx="57" ry="22" transform="rotate(-22 ${f(cx)} 90)"></ellipse>
+  <circle class="s9-pol-s-circle" cx="${f(cx)}" cy="90" r="40"></circle>
+  <path class="s9-pol-s-spin" d="M${f(cx + 30)} 62l7-2-1 7"></path>
+  <path class="s9-pol-s-h" d="M${f(cx - 68)} 90h136"></path>
+  <path class="s9-pol-s-hhead" d="M${f(cx - 68)} 90l8-4M${f(cx - 68)} 90l8 4M${f(cx + 68)} 90l-8-4M${f(cx + 68)} 90l-8 4"></path>
+  <path class="s9-pol-s-v" d="M${f(cx)} 26v128"></path>
+  <path class="s9-pol-s-vhead" d="M${f(cx)} 26l-4 8M${f(cx)} 26l4 8M${f(cx)} 154l-4-8M${f(cx)} 154l4-8"></path>
+  <circle class="s9-pol-s-dot" cx="${f(cx)}" cy="90" r="2.4"></circle>
+  <text class="s9-pol-s-label" x="${f(cx + 76)}" y="94">H</text>
+  <text class="s9-pol-s-label" x="${f(cx + 8)}" y="20">V</text>`;
+  };
+
+  // 原稿磁芯中心在 150 而非 160；两侧连线均分增量，屏蔽层与绕组间仍留 28。
+  const drawBnFigure = (vw) => {
+    const cx = 150 + (vw - 320) / 2;
+    const leftCoil = cx - 4;
+    const rightCoil = cx + 4;
+    const coaxX = leftCoil - 28;
+    const pairX = rightCoil + 42;
+    const loadX = vw - 58;
+    const endX = vw - 20;
+    return `
+  <text class="s9-bn-fg-label" x="20" y="36" text-anchor="start">COAX · 50 Ω</text>
+  <line class="s9-bn-fg-line" x1="20" y1="56" x2="${f(coaxX)}" y2="56"></line>
+  <line class="s9-bn-fg-shield" x1="20" y1="94" x2="${f(coaxX)}" y2="94"></line>
+  <path class="s9-bn-fg-ground" d="M52 94v6 M44 100h16 M47 104h10 M50 108h4"></path>
+  <text class="s9-bn-fg-label" x="20" y="130" text-anchor="start">UNBALANCED</text>
+  <line class="s9-bn-fg-line" x1="${f(coaxX)}" y1="56" x2="${f(leftCoil)}" y2="56"></line>
+  <line class="s9-bn-fg-line" x1="${f(coaxX)}" y1="94" x2="${f(leftCoil)}" y2="94"></line>
+  <path class="s9-bn-fg-coil" d="M${f(leftCoil)} 56a10 9.5 0 0 0 0 19a10 9.5 0 0 0 0 19"></path>
+  <line class="s9-bn-fg-core" x1="${f(leftCoil)}" y1="42" x2="${f(leftCoil)}" y2="108"></line>
+  <line class="s9-bn-fg-core" x1="${f(rightCoil)}" y1="42" x2="${f(rightCoil)}" y2="108"></line>
+  <path class="s9-bn-fg-coil" d="M${f(rightCoil)} 56a10 9.5 0 0 1 0 19a10 9.5 0 0 1 0 19"></path>
+  <line class="s9-bn-fg-line" x1="${f(rightCoil)}" y1="56" x2="${f(pairX)}" y2="56"></line>
+  <line class="s9-bn-fg-line" x1="${f(rightCoil)}" y1="94" x2="${f(pairX)}" y2="94"></line>
+  <line class="s9-bn-fg-line" x1="${f(pairX)}" y1="56" x2="${f(loadX)}" y2="56"></line>
+  <line class="s9-bn-fg-line" x1="${f(pairX)}" y1="94" x2="${f(loadX)}" y2="94"></line>
+  <path class="s9-bn-fg-load" d="M${f(loadX)} 56l30-8 M${f(loadX)} 94l30 8"></path>
+  <text class="s9-bn-fg-ratio" x="${f(cx)}" y="32" text-anchor="middle">N1 : N2</text>
+  <text class="s9-bn-fg-label" x="${f(endX)}" y="130" text-anchor="end">BALANCED</text>`;
+  };
+
+  // 剖面只延长线缆；接头整体右移，防水端面距右边 38，中心针再伸出 2。
+  const drawCnCross = (vw) => {
+    const extend = (v) => f(v + (vw - 340));
+    return `
+  <rect class="s9-cn-xs-jacket" x="10" y="46" width="${extend(196)}" height="58" rx="7"></rect>
+  <rect class="s9-cn-xs-braid" x="18" y="52" width="${extend(188)}" height="9" rx="2"></rect>
+  <rect class="s9-cn-xs-braid" x="18" y="89" width="${extend(188)}" height="9" rx="2"></rect>
+  <rect class="s9-cn-xs-diel" x="18" y="64" width="${extend(200)}" height="22"></rect>
+  <rect class="s9-cn-xs-pin" x="18" y="71" width="${extend(286)}" height="8" rx="4"></rect>
+  <rect class="s9-cn-xs-shell" x="${extend(198)}" y="38" width="104" height="74" rx="8"></rect>
+  <rect class="s9-cn-xs-nut" x="${extend(214)}" y="38" width="18" height="74"></rect>
+  <line class="s9-cn-xs-face" x1="${extend(302)}" y1="30" x2="${extend(302)}" y2="120"></line>
+  <circle class="s9-cn-xs-crimp" cx="${extend(198)}" cy="84" r="4"></circle>`;
   };
 
   // 判定台流向：左 / 中 / 右盒宽不变，中间列居中，只拉开连接线与箭头。
@@ -940,11 +1477,27 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-wf-strip-svg', vw: 300, vh: 116, maxH: 192, draw: drawWfStrip },
     { sel: '.s9-apt-scan-svg', vw: 300, vh: 142, maxH: 235, draw: drawAptScan },
     { sel: '.s9-sat-sky', vw: 280, vh: 154, maxH: 174, draw: drawSatSky },
-    // 以下 20 个页头示意 / 图例 SVG 的登记见 docs/design/modern/s9-console-design-spec.md §3.8
+    // 页头示意 / 图例 SVG 的登记见 docs/design/modern/s9-console-design-spec.md §3.8
     { sel: '.s9-anz-plate-body .s9-anz-chart-svg', vw: 220, vh: 200, maxH: 200, draw: withBase(220, drawAnzMini) },
     { sel: '.s9-aa-aperture-art > svg', vw: 380, vh: 250, maxH: 262, draw: withBase(380, drawAaAperture) },
-    { sel: '.s9-af-svg', vw: 320, vh: 250, maxH: 268, draw: scaleX(320) },
-    { sel: '.s9-ai-svg', vw: 320, vh: 172, maxH: 174, y0: 24, draw: scaleX(320) },
+    { sel: '.s9-af-svg', vw: 320, vh: 250, maxH: 268, draw: withBase(320, drawAfFigure) },
+    { sel: '.s9-ai-svg', vw: 320, vh: 172, maxH: 174, y0: 24, draw: withBase(320, drawAiFigure) },
+    { sel: '.s9-pol-scope-svg', vw: 320, vh: 180, maxH: 180, draw: drawPolScope },
+    {
+      sel: '.s9-fl-gauge-svg', vw: 320, vh: 150, maxH: 150,
+      draw: stretch(320, (vw) => {
+        const b = (vw - 48) / 272;
+        return { a: 28 * (1 - b), b };
+      }, { pathAnchors: { 's9-fl-g-open': 300 } }), // 红段右端，箭尖向内留 4。
+    },
+    { sel: '.s9-bn-figure-svg', vw: 320, vh: 150, maxH: 150, draw: withBase(320, drawBnFigure) },
+    { sel: '.s9-cn-xs-svg', vw: 340, vh: 150, maxH: 150, draw: withBase(340, drawCnCross) },
+    // 天顶盘是自适应高度的页头图，收窄时按原稿等比缩小，不能沿用上次展宽后的比例。
+    // 圆心、刻度、射线与箭头等距平移，四根刻度始终从半径 72 处向外延伸 6。
+    {
+      sel: '.s9-nvis-disc-svg', vw: 300, vh: 176, maxH: 160,
+      draw: stretch(300, (vw) => ({ a: (vw - 300) / 2, b: 1 })),
+    },
     {
       sel: '.s9-at-scope-svg', vw: 360, vh: 240, maxH: 228,
       draw: stretch(360, (vw) => {
@@ -953,11 +1506,11 @@ window.HAM_RESPONSIVE_SVG = (() => {
       }),
     },
     { sel: '.s9-cmpl-deck-svg', vw: 360, vh: 214, maxH: 187, draw: withBase(360, drawCmplDeck) },
-    { sel: '.s9-gnd-map-svg', vw: 380, vh: 268, maxH: 256, draw: scaleX(380) },
+    { sel: '.s9-gnd-map-svg', vw: 380, vh: 268, maxH: 256, draw: drawGndMap, afterDraw: afterGndPins },
     // 原稿箭尖比线尾多出 1 个单位，原宽也按同一锚点绘制。
     { sel: '.s9-mlab-bench-svg', vw: 360, vh: 188, maxH: 187, draw: drawMlabBench },
     { sel: '.s9-mw-link-svg', vw: 320, vh: 150, maxH: 159, draw: withBase(320, drawMwLink) },
-    { sel: '.s9-mob-car', vw: 380, vh: 210, maxH: 201, draw: scaleX(380) },
+    { sel: '.s9-mob-car', vw: 380, vh: 210, maxH: 201, draw: drawMobCar, afterDraw: afterMobPins },
     {
       sel: '.s9-muf-gate-svg', vw: 340, vh: 150, maxH: 144,
       draw: stretch(340, (vw) => {
@@ -972,13 +1525,15 @@ window.HAM_RESPONSIVE_SVG = (() => {
         return { a: 12 * (1 - b), b };
       }, { keepRectWidth: true }),
     },
-    { sel: '.s9-por-scene', vw: 380, vh: 240, maxH: 229, draw: scaleX(380) },
+    { sel: '.s9-por-scene', vw: 380, vh: 240, maxH: 229, draw: drawPorScene, afterDraw: afterPorPins },
     { sel: '.s9-pskr-path-svg', vw: 320, vh: 150, maxH: 144, draw: withBase(320, drawPskrPath) },
-    { sel: '.s9-safe-map-svg', vw: 380, vh: 236, maxH: 225, draw: scaleX(380) },
+    { sel: '.s9-safe-map-svg', vw: 380, vh: 236, maxH: 225, draw: drawSafeMap },
     { sel: '.s9-so-pass-svg', vw: 320, vh: 164, maxH: 176, draw: withBase(320, drawSoPass) },
     { sel: '.s9-vna-bench-svg', vw: 320, vh: 156, maxH: 165, draw: withBase(320, drawVnaBench) },
     { sel: '.s9-vnar-deck-svg', vw: 360, vh: 210, maxH: 198, draw: withBase(360, drawVnarDeck) },
-    { sel: '.s9-sm-topo-lane svg', vw: 320, vh: 64, maxH: 60, draw: scaleX(320) },
+    { sel: '.s9-amp-comp svg', vw: 200, vh: 92, maxH: 92, draw: drawAmpComp },
+    { sel: '.s9-amp-imd svg', vw: 200, vh: 92, maxH: 92, draw: drawAmpImd },
+    { sel: '.s9-sm-topo-lane svg', vw: 320, vh: 64, maxH: 60, draw: drawSmLane },
     { sel: '.s9-wlab-station:nth-child(1) .s9-wlab-mini:nth-of-type(1)', vw: 164, vh: 38, maxH: 41, draw: scaleX(164) },
     { sel: '.s9-wlab-station:nth-child(1) .s9-wlab-mini:nth-of-type(2)', vw: 164, vh: 34, maxH: 36, draw: scaleX(164) },
     { sel: '.s9-wlab-station:nth-child(2) .s9-wlab-mini', vw: 164, vh: 58, maxH: 61, draw: scaleX(164) },
@@ -1027,9 +1582,9 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-ms-trace-svg', vw: 340, vh: 138, fit: 'box', draw: scaleX(340, { keepArcs: true }) },
     { sel: '.s9-pkt-glyph', vw: 260, vh: 60, fit: 'box', draw: scaleX(260, { keepArcs: true }) },
     { sel: '.s9-anz-fig', vw: 120, vh: 72, fit: 'box', draw: scaleX(120, { keepArcs: true }) },
-    { sel: '.s9-nvis-disc-svg', vw: 300, vh: 176, fit: 'box', draw: scaleX(300, { keepArcs: true }) },
     { sel: '.s9-rcv-fig', vw: 220, vh: 88, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
-    { sel: '.s9-dxp-route-line > svg', vw: 220, vh: 28, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
+    { sel: '.s9-dxp-route-line > svg', vw: 220, vh: 28, fit: 'box', draw: withBase(220, drawDxpLine) },
+    { sel: '.s9-dxp-strip-line > svg', vw: 140, vh: 22, fit: 'box', draw: withBase(140, drawDxpLine) },
     { sel: '.s9-bgn-start-wave', vw: 340, vh: 30, fit: 'box', draw: scaleX(340, { keepArcs: true }) },
     { sel: '.s9-hist-span-wave', vw: 340, vh: 30, fit: 'box', draw: scaleX(340, { keepArcs: true }) },
     { sel: '.s9-sl-sun-svg', vw: 240, vh: 150, fit: 'box', draw: scaleX(240, { keepArcs: true }) },
@@ -1038,7 +1593,6 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-am-compare-glyph', vw: 96, vh: 44, fit: 'box', draw: scaleX(96, { keepArcs: true }) },
     { sel: '.s9-anz-chart-svg', vw: 360, vh: 320, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-flt-curve.s9-flt-curve--mini', vw: 220, vh: 96, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
-    { sel: '.s9-dxp-strip-line > svg', vw: 140, vh: 22, fit: 'box', draw: scaleX(140, { keepArcs: true }) },
   ];
 
   const specOf = (el) => specs.find((spec) => el.matches(spec.sel));

@@ -697,6 +697,17 @@ for (const locale of ["zh", "en", "es"] as const) {
           headRow: cs(".md-page-head-actions").gridRowStart,
           coverWidth: Math.round(q(".md-dm-cover").getBoundingClientRect().width),
           actionsWidth: Math.round(q(".md-page-head-actions").getBoundingClientRect().width),
+          coverLegendDisplay: cs(".md-dm-cover-legend").display,
+          coverLegendCols: cs(".md-dm-cover-legend").gridTemplateColumns.split(" ").length,
+          coverLegendWidth: Math.round(q(".md-dm-cover-legend").getBoundingClientRect().width),
+          coverLegendSpan: (() => {
+            const spans = [...document.querySelectorAll(".md-dm-cover-legend > span")].map(
+              (el) => el.getBoundingClientRect(),
+            );
+            return Math.round(
+              Math.max(...spans.map((r) => r.right)) - Math.min(...spans.map((r) => r.left)),
+            );
+          })(),
           modeCols: cs(".md-dm-mode").gridTemplateColumns.split(" ").length,
           readout: cs(".md-dm-mode").gridTemplateColumns.split(" ").at(-1),
           usesCols: cs(".md-dm-uses").gridTemplateColumns.split(" ").length,
@@ -724,6 +735,15 @@ for (const locale of ["zh", "en", "es"] as const) {
       }
       if (locale === "zh") {
         expect(layout.smallHan, `${tag} 中文不小于 12px`).toEqual([]);
+      }
+      if (width < 1024) {
+        expect(layout.coverLegendDisplay, `${tag} 类型分族图例网格`).toBe("grid");
+        expect(layout.coverLegendCols, `${tag} 类型分族图例两列`).toBe(2);
+        expect(layout.coverLegendSpan, `${tag} 类型分族图例铺满卡片`).toBeGreaterThanOrEqual(
+          layout.coverLegendWidth - 1,
+        );
+      } else {
+        expect(layout.coverLegendDisplay, tag).toBe("flex");
       }
       if (width >= 1024) {
         expect(layout.headGaps, `${tag} 左栏行距不受分族面板高度影响`).toEqual([4, 6, 8]);

@@ -651,6 +651,11 @@
 .s9-at-head-side {
     width: 100%;
   }
+
+.s9-at-scope-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1024px) {
@@ -781,6 +786,11 @@
 
 #board[data-view='mobile'] .s9-at-head-side {
   width: 100%;
+}
+
+#board[data-view='mobile'] .s9-at-scope-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 #board[data-view='mobile'] .s9-at-readout {

@@ -508,7 +508,8 @@ html[data-reduce='1'] .pp-s9-embed *::after {
   .s9-weekly-meter i,
   [class*='-chart'] i,
   [class*='-plot'] i,
-  [class*='-bar'] i {
+  /* 波段规划的斜纹表示同一子段允许多类模式，不是装饰渐变。 */
+  [class*='-bar'] i:not(.s9-bp-seg) {
     box-shadow: none !important;
     border-radius: 0 !important;
     background-image: none !important;

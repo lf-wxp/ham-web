@@ -1080,7 +1080,7 @@
 
 .s9-rfi-head-side {
     width: 100%;
-    max-width: 460px;
+    max-width: none;
   }
 
 .s9-rfi-sources--victim {

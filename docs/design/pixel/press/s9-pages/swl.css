@@ -943,11 +943,11 @@
 
 .s9-swl-head-side {
     width: 100%;
-    max-width: 560px;
+    max-width: none;
   }
 
 .s9-swl-drum {
-    max-width: 560px;
+    max-width: none;
   }
 
 .s9-swl-targets[data-group='live'] {

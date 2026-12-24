@@ -271,6 +271,7 @@ test.describe("状态色 token 的对比度", () => {
         };
         // 文字类
         for (const t of ["--md-danger-ink", "--md-warn-ink", "--md-gold-ink"]) onSurfaces(t, 4.5);
+        pair("--md-fg-muted", "--md-bg", 4.5);
         // 图形类（描边、纹章图标）
         for (const t of ["--md-danger", "--md-blue-ink", "--md-violet-ink", "--md-green-ink"]) onSurfaces(t, 3);
         // 实心面上的字
@@ -285,7 +286,7 @@ test.describe("状态色 token 的对比度", () => {
 
       // 解析不到颜色会得到 NaN，而 `NaN < need` 为假：先排除，免得「全是 NaN」也算通过。
       for (const r of result) expect(Number.isFinite(r.min), `${r.name} 解析失败：${r.value}`).toBe(true);
-      expect(result.length, "应量到全部 token").toBeGreaterThanOrEqual(13);
+      expect(result.length, "应量到全部 token").toBeGreaterThanOrEqual(14);
       const bad = result.filter((r) => r.min < r.need).map((r) => `${r.name} = ${r.min.toFixed(2)} < ${r.need}（${r.value}）`);
       expect(bad, bad.join("\n")).toEqual([]);
     });

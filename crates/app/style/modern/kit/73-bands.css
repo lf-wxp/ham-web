@@ -1107,6 +1107,15 @@
       width: 100%;
     }
 
+    .md-bd-ruler-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-bd-ruler-hint {
+      grid-column: 1 / -1;
+    }
+
     .md-bd-alloc {
       grid-template-columns: minmax(168px, .8fr) minmax(72px, max-content) minmax(0, 1.7fr);
       gap: 3px 10px;

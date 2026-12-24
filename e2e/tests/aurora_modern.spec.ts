@@ -720,6 +720,17 @@ for (const locale of ["zh", "en", "es"] as const) {
           headTrack: parseFloat(getComputedStyle(head).gridTemplateColumns),
           headSideWidth: q(".md-au-head-side").getBoundingClientRect().width,
           fullDisplay: cs(".md-au-inst-full").display,
+          fullCols:
+            cs(".md-au-inst-full").display === "none"
+              ? 0
+              : cs(".md-au-inst-full").gridTemplateColumns === "none"
+                ? 1
+                : cs(".md-au-inst-full").gridTemplateColumns.split(" ").length,
+          legendDisplay: cs(".md-au-oval-legend").display,
+          legendCols:
+            cs(".md-au-oval-legend").gridTemplateColumns === "none"
+              ? 1
+              : cs(".md-au-oval-legend").gridTemplateColumns.split(" ").length,
           liteDisplay: cs(".md-au-inst-lite").display,
           liteOverflow: lite.scrollHeight - lite.clientHeight,
           svgWidth: Math.round(svgBox.width),
@@ -797,6 +808,16 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.headSideWidth, tag).toBeCloseTo(340, 0);
       } else {
         expect(layout.headSideWidth, tag).toBeCloseTo(layout.headTrack, 0);
+      }
+      if (width >= 720 && width < 1024) {
+        expect(layout.fullCols, `${tag} 椭圆仪两栏`).toBe(2);
+        expect(layout.legendDisplay, `${tag} 椭圆仪图例网格`).toBe("grid");
+        expect(layout.legendCols, `${tag} 椭圆仪图例两列`).toBe(2);
+      } else if (width >= 1024) {
+        expect(layout.fullCols, tag).toBe(1);
+        expect(layout.legendDisplay, tag).toBe("flex");
+      } else {
+        expect(layout.fullCols, tag).toBe(0);
       }
       if (width < 720) {
         expect(layout.fullDisplay, `${tag} 窄屏收起椭圆仪`).toBe("none");

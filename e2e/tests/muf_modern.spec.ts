@@ -1155,6 +1155,12 @@ for (const locale of ["zh", "en", "es"] as const) {
               return r.width > 0 && (r.left < box.left - 1 || r.right > box.right + 1);
             });
           });
+        // 隐藏图例的 repeat() 不会展开，按空格数列会把两列和四列也读成三列。
+        const legend = q(innerWidth < 720 ? ".md-muf-gate-lite" : ".md-muf-gate-legend");
+        const style = getComputedStyle(legend);
+        const box = legend.getBoundingClientRect();
+        const left = box.left + parseFloat(style.paddingLeft);
+        const right = box.right - parseFloat(style.paddingRight);
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
           titleSize: cs(".md-article-title").fontSize,
@@ -1163,6 +1169,13 @@ for (const locale of ["zh", "en", "es"] as const) {
           headSideWidth: q(".md-muf-head-side").getBoundingClientRect().width,
           gateDisplay: cs(".md-muf-gate").display,
           liteDisplay: cs(".md-muf-gate-lite").display,
+          legendDisplay: style.display,
+          legendWidth: right - left,
+          legendGap: parseFloat(style.columnGap),
+          legendItems: Array.from(legend.querySelectorAll(":scope > span"), (item) => {
+            const rect = item.getBoundingClientRect();
+            return { x: rect.left - left, width: rect.width };
+          }),
           liteOverflow: q(".md-muf-gate-lite").scrollHeight - q(".md-muf-gate-lite").clientHeight,
           svgHeight: svgBox.height,
           svgWidth: svgBox.width,
@@ -1219,6 +1232,18 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.headSideWidth, tag).toBeCloseTo(340, 0);
       } else {
         expect(layout.headSideWidth, tag).toBeCloseTo(layout.headWidth, 0);
+      }
+      if (width < 1024) {
+        expect(layout.legendDisplay, tag).toBe("grid");
+        expect(layout.legendWidth, `${tag} 当前图例可见`).toBeGreaterThan(0);
+        expect(layout.legendItems, tag).toHaveLength(3);
+        const cell = (layout.legendWidth - 2 * layout.legendGap) / 3;
+        for (const [i, item] of layout.legendItems.entries()) {
+          expect(item.width, `${tag} 第 ${i + 1} 项等宽`).toBeCloseTo(cell, 0);
+          expect(item.x, `${tag} 第 ${i + 1} 项位置`).toBeCloseTo(i * (cell + layout.legendGap), 0);
+        }
+      } else {
+        expect(layout.legendDisplay, tag).toBe("flex");
       }
       if (width < 720) {
         expect(layout.gateDisplay, `${tag} 窄屏收起闸门`).toBe("none");

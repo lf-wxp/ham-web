@@ -821,7 +821,12 @@
   }
 
 .s9-ad-figure {
-    max-width: 460px;
+    max-width: none;
+  }
+
+.s9-ad-figure-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
 .s9-ad-readout {
@@ -986,6 +991,11 @@
 
 #board[data-view='mobile'] .s9-ad-figure {
   max-width: 100%;
+}
+
+#board[data-view='mobile'] .s9-ad-figure-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 #board[data-view='mobile'] .s9-ad-readout {
