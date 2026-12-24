@@ -7,7 +7,7 @@ use crate::components::common::{Deferred, PageContainer, PageHeader, ProvenanceN
 use crate::data::kt_tracked;
 use crate::icons::{Icon, IconKind};
 use crate::ui::Stat;
-use crate::util::{document, scroll_to_element, set_title};
+use crate::util::{document, scroll_to_element};
 
 use super::band_card::BandCard;
 use super::band_quiz::BandQuiz;
@@ -16,8 +16,7 @@ use super::{SAT_ICON, footnote_id, table_rows};
 use crate::i18n::t;
 
 #[component]
-pub fn BandsPage() -> impl IntoView {
-  set_title("shell.band-chart-title");
+pub(super) fn PixelBandsPage() -> impl IntoView {
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();
   let active = RwSignal::new(None::<&'static str>);

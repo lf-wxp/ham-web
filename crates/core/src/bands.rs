@@ -49,6 +49,17 @@ impl Usage {
       Self::Secondary => "次要",
     }
   }
+
+  /// 页面 `data-usage` 用的机器标识（与 [`Self::ALL`] 顺序一致）。
+  #[must_use]
+  pub const fn slug(self) -> &'static str {
+    match self {
+      Self::Exclusive => "exclusive",
+      Self::SolePrimary => "sole",
+      Self::Primary => "primary",
+      Self::Secondary => "secondary",
+    }
+  }
 }
 
 /// 备注中的一段：普通文本或脚注编号（见 [`FOOTNOTES`]）。
@@ -133,6 +144,12 @@ impl Band {
         Remark::Notes(n) => Some(n),
       })
       .unwrap_or(&[])
+  }
+
+  /// 本带内带卫星业余业务标记的划分条数（零条表示该带没有卫星业余划分）。
+  #[must_use]
+  pub fn satellite_allocation_count(&self) -> usize {
+    self.allocations.iter().filter(|a| a.is_satellite()).count()
   }
 }
 
@@ -491,6 +508,114 @@ pub fn allocation_count() -> usize {
   BANDS.iter().map(|b| b.allocations.len()).sum()
 }
 
+/// 四档使用状态在全部划分里的条数，顺序与 [`Usage::ALL`] 一致。
+#[must_use]
+pub fn usage_counts() -> [usize; 4] {
+  let mut counts = [0_usize; 4];
+  for band in BANDS {
+    for allocation in band.allocations {
+      let index = match allocation.usage {
+        Usage::Exclusive => 0,
+        Usage::SolePrimary => 1,
+        Usage::Primary => 2,
+        Usage::Secondary => 3,
+      };
+      counts[index] += 1;
+    }
+  }
+  counts
+}
+
+/// 有业余业务划分的带数。
+#[must_use]
+pub fn active_band_count() -> usize {
+  active_bands().count()
+}
+
+/// 有业余业务划分的带（保持 [`BANDS`] 顺序）。
+pub fn active_bands() -> impl Iterator<Item = &'static Band> {
+  BANDS.iter().filter(|b| !b.allocations.is_empty())
+}
+
+/// 没有业余业务划分的带（保持 [`BANDS`] 顺序）。
+pub fn empty_bands() -> impl Iterator<Item = &'static Band> {
+  BANDS.iter().filter(|b| b.allocations.is_empty())
+}
+
+/// 至少有一条卫星业余业务划分的带数。
+#[must_use]
+pub fn satellite_band_count() -> usize {
+  BANDS
+    .iter()
+    .filter(|b| b.allocations.iter().any(Allocation::is_satellite))
+    .count()
+}
+
+/// 微波带的带号范围（首尾带号）。
+#[must_use]
+pub fn microwave_band_span() -> Option<(i8, i8)> {
+  let first = BANDS.iter().find(|b| b.microwave)?.number;
+  let last = BANDS.iter().rev().find(|b| b.microwave)?.number;
+  Some((first, last))
+}
+
+/// 脚注在正册里的首次出现位置。
+///
+/// 带序取 [`BANDS`] 顺序，带内按划分顺序；合并备注按 [`Band::remark_for`] 继承上一行，
+/// 与「同上」单元格读到的编号一致。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FootnoteFirst {
+  /// 在 [`BANDS`] 里的下标。
+  pub band_index: usize,
+  /// 带号（如 `7`）。
+  pub band_number: i8,
+  /// 在该带 `allocations` 里的下标。
+  pub allocation_index: usize,
+  /// 首次引用它的划分范围原文。
+  pub range: &'static str,
+}
+
+/// 某条脚注首次被引用的带与划分。
+#[must_use]
+pub fn footnote_first(code: &str) -> Option<FootnoteFirst> {
+  for (band_index, band) in BANDS.iter().enumerate() {
+    for allocation_index in 0..band.allocations.len() {
+      let hit = band
+        .remark_for(allocation_index)
+        .iter()
+        .any(|note| matches!(note, Note::Ref(c) if *c == code));
+      if hit {
+        return Some(FootnoteFirst {
+          band_index,
+          band_number: band.number,
+          allocation_index,
+          range: band.allocations[allocation_index].range,
+        });
+      }
+    }
+  }
+  None
+}
+
+/// 某条脚注在全部有效备注里被引用的次数（合并备注计入继承它的行）。
+#[must_use]
+pub fn footnote_ref_count(code: &str) -> usize {
+  BANDS
+    .iter()
+    .map(|band| {
+      (0..band.allocations.len())
+        .map(|i| {
+          band
+            .remark_for(i)
+            .iter()
+            .filter(|note| matches!(note, Note::Ref(c) if *c == code))
+            .count()
+        })
+        .sum::<usize>()
+    })
+    .sum()
+}
+
 /// 可供卫星业余业务使用的频段条数。
 #[must_use]
 pub fn satellite_count() -> usize {
@@ -558,6 +683,117 @@ pub fn is_satellite_range(range: &str) -> bool {
       .any(|&s| r.0 < s.1 && s.0 < r.1)
   })
 }
+
+/// 带范围原文拆出的上下限标签（保留原单位，不换算）。
+///
+/// 如 `30-300 kHz` → (`30 kHz`, `300 kHz`)，`30-3000 GHz` → (`30 GHz`, `3000 GHz`)；
+/// 用于页头十进制谱的说明，不是数值计算。
+#[must_use]
+pub fn band_range_labels(range: &str) -> Option<(String, String)> {
+  let (lo, hi) = range.trim().split_once('-')?;
+  let lo = lo.trim();
+  let hi = hi.trim();
+  let digits: String = hi
+    .chars()
+    .take_while(|c| c.is_ascii_digit() || *c == '.')
+    .collect();
+  let unit = hi[digits.len()..].trim();
+  if lo.is_empty() || digits.is_empty() || unit.is_empty() {
+    return None;
+  }
+  Some((format!("{lo} {unit}"), format!("{digits} {unit}")))
+}
+
+/// 解析带范围 / 划分范围原文为 MHz 区间（半开 `[低, 高)`）。
+///
+/// 与 [`parse_range_mhz`] 的区别：接受 `Hz` 与数字、单位之间的空格（带范围原文如
+/// `30-300 kHz`、`0.03-0.3Hz`），供十进制谱与带内位置轨共用。
+#[must_use]
+pub fn parse_band_span_mhz(text: &str) -> Option<(f64, f64)> {
+  let text = text.trim();
+  let (body, scale) = if let Some(s) = text.strip_suffix("GHz") {
+    (s, 1e3)
+  } else if let Some(s) = text.strip_suffix("MHz") {
+    (s, 1.0)
+  } else if let Some(s) = text.strip_suffix("kHz") {
+    (s, 1e-3)
+  } else {
+    (text.strip_suffix("Hz")?, 1e-6)
+  };
+  let (lo, hi) = body.split_once('-')?;
+  let lo = lo.trim().parse::<f64>().ok()? * scale;
+  let hi = hi.trim().parse::<f64>().ok()? * scale;
+  (hi > lo).then_some((lo, hi))
+}
+
+/// 划分在所属带内的对数刻度中点百分比（1–99，只做扫读）。
+///
+/// 带范围与划分范围都先经 [`parse_band_span_mhz`] 统一换算成 MHz 再比较；无法解析时退回 50。
+#[must_use]
+pub fn band_position_pct(band: &Band, range: &str) -> f64 {
+  let Some((blo, bhi)) = parse_band_span_mhz(band.freq_range) else {
+    return 50.0;
+  };
+  let Some((ilo, ihi)) = parse_band_span_mhz(range) else {
+    return 50.0;
+  };
+  if blo <= 0.0 || ilo <= 0.0 {
+    return 50.0;
+  }
+  let lo = blo.log10();
+  let hi = bhi.log10();
+  if hi <= lo {
+    return 50.0;
+  }
+  let mid = (ilo.log10() + ihi.log10()) / 2.0;
+  let pct = (mid - lo) / (hi - lo) * 100.0;
+  pct.clamp(1.0, 99.0)
+}
+
+/// 页头十进制谱的起点频率（Hz）。
+pub const DECADE_RULER_LO_HZ: f64 = 0.03;
+
+/// 页头十进制谱的终点频率（Hz，3 THz）。
+pub const DECADE_RULER_HI_HZ: f64 = 3.0e12;
+
+/// 十进制谱的五个刻度（标签, 频率 Hz），按频率升序。
+pub const DECADE_TICKS: &[(&str, f64)] = &[
+  ("0.03 Hz", DECADE_RULER_LO_HZ),
+  ("1 kHz", 1e3),
+  ("1 MHz", 1e6),
+  ("1 GHz", 1e9),
+  ("3 THz", DECADE_RULER_HI_HZ),
+];
+
+/// 某个频率在页头十进制谱上的百分比位置（对数刻度）。
+#[must_use]
+pub fn decade_tick_pct(hz: f64) -> f64 {
+  if hz <= 0.0 {
+    return 0.0;
+  }
+  let lo = DECADE_RULER_LO_HZ.log10();
+  let hi = DECADE_RULER_HI_HZ.log10();
+  let pct = (hz.log10() - lo) / (hi - lo) * 100.0;
+  pct.clamp(0.0, 100.0)
+}
+
+/// 频率 ↔ 波段换算练习的 12 个常用波段（波段名, 参考频率 MHz）。
+///
+/// 两套皮肤共用：像素风小测与现代风 04 换算台都从这里抽题，避免两处各自维护名单。
+pub const BAND_QUIZ_POOL: &[(&str, f64)] = &[
+  ("160m", 1.8),
+  ("80m", 3.6),
+  ("40m", 7.1),
+  ("30m", 10.1),
+  ("20m", 14.1),
+  ("17m", 18.1),
+  ("15m", 21.1),
+  ("12m", 24.9),
+  ("10m", 28.4),
+  ("6m", 50.1),
+  ("2m", 144.1),
+  ("70cm", 432.0),
+];
 
 /// 微波波段在表格中占用的总行数。
 #[must_use]
@@ -727,5 +963,107 @@ mod tests {
         ranges.push((a.range, lo, hi));
       }
     }
+  }
+
+  #[test]
+  fn derived_page_counts_and_slugs_follow_the_tables() {
+    assert_eq!(usage_counts(), [5, 3, 10, 22]);
+    assert_eq!(
+      Usage::ALL.map(Usage::slug),
+      ["exclusive", "sole", "primary", "secondary"]
+    );
+    assert_eq!(active_band_count(), 7);
+    assert_eq!(satellite_band_count(), 5);
+    assert_eq!(empty_bands().count(), 7);
+    let active: Vec<i8> = active_bands().map(|b| b.number).collect();
+    assert_eq!(active, vec![5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(microwave_band_span(), Some((9, 12)));
+    let vhf = BANDS.iter().find(|b| b.number == 8).unwrap();
+    assert_eq!(vhf.satellite_allocation_count(), 1);
+  }
+
+  #[test]
+  fn footnote_first_and_ref_counts_follow_band_order() {
+    let first = footnote_first("5.64").expect("5.64 应有首次引用");
+    assert_eq!((first.band_number, first.allocation_index), (5, 0));
+    assert_eq!(first.range, "135.7-137.8kHz");
+    let chn42 = footnote_first("CHN42").expect("CHN42 应有首次引用");
+    assert_eq!((chn42.band_number, chn42.allocation_index), (8, 1));
+    assert_eq!(chn42.range, "144-146MHz");
+    // 146–148MHz 的「同上」继承 CHN42，因此引用 2 处。
+    assert_eq!(footnote_ref_count("CHN42"), 2);
+    assert_eq!(footnote_ref_count("CHN4"), 7);
+    assert_eq!(footnote_ref_count("5.64"), 1);
+    let total: usize = FOOTNOTES.iter().map(|f| footnote_ref_count(f.code)).sum();
+    assert_eq!(total, 48);
+    for footnote in FOOTNOTES {
+      assert!(
+        footnote_first(footnote.code).is_some(),
+        "脚注 {} 应至少被引用一次",
+        footnote.code
+      );
+      assert!(footnote_ref_count(footnote.code) >= 1);
+    }
+    assert!(footnote_first("NOPE").is_none());
+    assert_eq!(footnote_ref_count("NOPE"), 0);
+  }
+
+  #[test]
+  fn band_positions_use_log_midpoint_inside_each_band() {
+    let long = BANDS.iter().find(|b| b.number == 5).unwrap();
+    let pct = band_position_pct(long, "135.7-137.8kHz");
+    assert!((pct - 65.88).abs() < 0.02, "{pct}");
+    let vhf = BANDS.iter().find(|b| b.number == 8).unwrap();
+    let pct = band_position_pct(vhf, "50-54MHz");
+    assert!((pct - 23.86).abs() < 0.02, "pct = {pct}");
+    assert!((band_position_pct(long, "30-300kHz") - 50.0).abs() < 0.001);
+    assert_eq!(band_position_pct(long, "bogus"), 50.0);
+    assert_eq!(band_position_pct(long, "135.7-137.8MHz"), 99.0);
+  }
+
+  #[test]
+  fn decade_ruler_ticks_span_the_spectrum() {
+    assert!((decade_tick_pct(0.03)).abs() < 0.001);
+    assert!((decade_tick_pct(3.0e12) - 100.0).abs() < 0.001);
+    assert!((decade_tick_pct(1e6) - 53.734_848).abs() < 0.01);
+    assert!(decade_tick_pct(1e3) < decade_tick_pct(1e6));
+    assert!(decade_tick_pct(1e6) < decade_tick_pct(1e9));
+    assert_eq!(DECADE_TICKS.len(), 5);
+    assert_eq!(decade_tick_pct(0.0), 0.0);
+  }
+
+  #[test]
+  fn band_range_labels_keep_the_source_unit() {
+    assert_eq!(
+      band_range_labels("30-300 kHz"),
+      Some(("30 kHz".to_owned(), "300 kHz".to_owned()))
+    );
+    assert_eq!(
+      band_range_labels("30-3000 GHz"),
+      Some(("30 GHz".to_owned(), "3000 GHz".to_owned()))
+    );
+    assert_eq!(band_range_labels("bogus"), None);
+    assert_eq!(parse_band_span_mhz("0.03-0.3Hz"), Some((0.03e-6, 0.3e-6)));
+    assert_eq!(parse_band_span_mhz("30-300 kHz"), Some((0.03, 0.3)));
+    assert_eq!(parse_band_span_mhz("3-30 MHz"), Some((3.0, 30.0)));
+    assert_eq!(parse_band_span_mhz("bogus"), None);
+  }
+
+  #[test]
+  fn quiz_pool_has_twelve_unique_bands_and_four_choice_picks() {
+    assert_eq!(BAND_QUIZ_POOL.len(), 12);
+    let unique: HashSet<&str> = BAND_QUIZ_POOL.iter().map(|(band, _)| *band).collect();
+    assert_eq!(unique.len(), 12);
+    let mut values = [0.37_f64, 0.11, 0.73, 0.52, 0.29, 0.91, 0.63, 0.05];
+    let mut next = || {
+      let v = values[0];
+      values.rotate_left(1);
+      v
+    };
+    let pick = crate::exam::pick_four_choices(BAND_QUIZ_POOL, |entry| entry.0, &mut next)
+      .expect("12 个常用波段应能抽出 4 选 1");
+    assert!(pick.options.contains(&pick.answer));
+    let picked: HashSet<&str> = pick.options.iter().map(|&i| BAND_QUIZ_POOL[i].0).collect();
+    assert_eq!(picked.len(), 4);
   }
 }

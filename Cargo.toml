@@ -66,8 +66,8 @@ ham-web-hell = { path = "crates/hell" }
 ham-web-wefax = { path = "crates/wefax" }
 ham-web-lrpt = { path = "crates/lrpt" }
 
-serde = { version = "1", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 anyhow = "1.0.105"
 
 # frontend
@@ -82,23 +82,23 @@ send_wrapper = "0.6"
 
 # server
 axum = "0.8"
-chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
 sgp4 = "2"
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "io-util", "sync"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "signal", "io-util", "sync"] }
 tower = "0.5"
 tower-http = { version = "0.7", features = ["fs", "compression-gzip", "compression-br", "set-header", "trace", "timeout"] }
-tracing = "0.1"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
 # tools
-clap = { version = "4.6", features = ["derive", "env"] }
-regex = "1.13"
-ureq = "3.5"
-resvg = "0.50"
-sha2 = "0.11"
-brotli = "9.1"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+regex = "1.13.2"
+ureq = "3.6"
+resvg = "0.51.0"
+sha2 = "0.11.3"
+brotli = "9.1.6"
 flate2 = "1.1"
-walkdir = "2.5"
+walkdir = "3.1.1"
 # 字体子集化 + WOFF2 编码（纯 Rust：不需要 Python / fonttools，也不需要 C++ 工具链）
 fontcull-klippa = "0.1"
 fontcull-skrifa = "0.39"

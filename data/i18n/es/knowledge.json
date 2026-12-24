@@ -2204,5 +2204,82 @@
   "knowledge.wspr-notes-title": "03 NOTAS",
   "knowledge.wspr-notes-meta-tags": "Potencia / Hora / Verificación / Límite",
   "knowledge.wspr-ops-foot": "El punto 4 es un límite de uso, no un paso.",
-  "knowledge.wspr-power-title": "LÍMITE DE POTENCIA"
+  "knowledge.wspr-power-title": "LÍMITE DE POTENCIA",
+  "knowledge.bd-kicker": "ESPECTRO / ITU BAND LEDGER",
+  "knowledge.bd-title-en": "ASIGNACIÓN DEL ESPECTRO",
+  "knowledge.bd-band-count": {
+    "one": "{} banda",
+    "other": "{} bandas"
+  },
+  "knowledge.bd-alloc-total": {
+    "one": "{} asignación amateur",
+    "other": "{} asignaciones amateur"
+  },
+  "knowledge.bd-sat-total": {
+    "one": "{} asignación de satélite",
+    "other": "{} asignaciones de satélite"
+  },
+  "knowledge.bd-note-total": {
+    "one": "{} nota al pie",
+    "other": "{} notas al pie"
+  },
+  "knowledge.bd-scope": "Consulta rápida solo de asignaciones del espectro: enumera longitud de onda, rango de frecuencias, asignaciones amateur y de aficionados por satélite y notas al pie por número de banda UIT; las bandas sin asignación amateur también se listan. Para planes de banda, frecuencias comunes y propagación e ionosfera, consulta /bandplan, /frequencies y /propagation, respectivamente.",
+  "knowledge.bd-ruler-title": "MAPA DE DÉCADAS / DECADE MAP",
+  "knowledge.bd-ruler-meta": {
+    "one": "{} banda × 1 década",
+    "other": "{} bandas × 1 década"
+  },
+  "knowledge.bd-ruler-aria": "Mapa de décadas: {} en total; asignaciones amateur en {} bandas y de aficionados por satélite en {}; solo se muestran los números de banda y su posición por décadas.",
+  "knowledge.bd-ruler-amateur": {
+    "one": "{} banda amateur",
+    "other": "{} bandas amateur"
+  },
+  "knowledge.bd-ruler-sat": {
+    "one": "{} banda de satélite",
+    "other": "{} bandas de satélite"
+  },
+  "knowledge.bd-ruler-hint": "Todas las asignaciones amateur caen en las bandas {}–{} ({}–{})",
+  "knowledge.bd-ruler-mw": "Microondas {}",
+  "knowledge.bd-readout-band-note": "Bandas {}–{}",
+  "knowledge.bd-readout-alloc-note": {
+    "one": "{} banda con asignación",
+    "other": "{} bandas con asignación"
+  },
+  "knowledge.bd-readout-sat-note": {
+    "one": "{} banda con asignaciones de satélite",
+    "other": "{} bandas con asignaciones de satélite"
+  },
+  "knowledge.bd-readout-note-note": "Se muestran en la primera cita",
+  "knowledge.bd-register-title": "01 REGISTRO DE ASIGNACIONES / ALLOCATION REGISTER",
+  "knowledge.bd-register-meta": "{} · {} · incluidas {}",
+  "knowledge.bd-register-foot": "Las asignaciones se ordenan por número de banda; el texto completo de cada nota se abre en su primera referencia y los códigos posteriores vuelven a esa primera nota.",
+  "knowledge.bd-alloc-unit": {
+    "one": "{} asignación",
+    "other": "{} asignaciones"
+  },
+  "knowledge.bd-band-heading": "Banda {} · {}",
+  "knowledge.bd-occ-label": "Posición en la banda",
+  "knowledge.bd-occ-note": "Escala logarítmica · punto medio",
+  "knowledge.bd-empty-title": "02 BANDAS VACÍAS / NO ALLOCATION",
+  "knowledge.bd-empty-intro": "Estas {} bandas no tienen asignación amateur; el número de banda, la longitud de onda y la frecuencia se siguen mostrando en lugar de quedar en blanco, y las bandas de microondas conservan su insignia.",
+  "knowledge.bd-empty-alloc": "Asignación amateur",
+  "knowledge.bd-fn-title": "03 ÍNDICE DE NOTAS / NOTE INDEX",
+  "knowledge.bd-fn-intro": "El texto completo de las {} notas al pie aparece en su primera referencia arriba; este índice muestra cada código, la banda y la asignación donde aparece por primera vez y cuántas veces se cita. Seleccione un código para volver al texto.",
+  "knowledge.bd-fn-where": "Primera en {} · {}",
+  "knowledge.bd-fn-count": {
+    "one": "Citada {} vez",
+    "other": "Citada {} veces"
+  },
+  "knowledge.bd-fn-aria": "Ver nota al pie {}, {}, {}",
+  "knowledge.bd-drill-title": "FRECUENCIA ↔ BANDA / BAND DRILL",
+  "knowledge.bd-drill-meta": "4 opciones · {} bandas comunes",
+  "knowledge.bd-drill-intro": "¿A qué banda pertenece esta frecuencia? Elija una de cuatro bandas para la frecuencia de referencia; la respuesta se corrige al instante y Siguiente extrae otra pregunta. La puntuación solo dura esta sesión y se reinicia al recargar.",
+  "knowledge.bd-drill-label": "¿QUÉ BANDA?",
+  "knowledge.bd-drill-sub": "{} bandas comunes · 4 opciones",
+  "knowledge.bd-options-aria": "Elegir banda",
+  "knowledge.bd-feedback-idle": "Elija una respuesta para ver el resultado",
+  "knowledge.bd-score-aria": "Puntuación de la sesión",
+  "knowledge.bd-no-remark": "Sin nota",
+  "knowledge.bd-same-above": "Igual que arriba",
+  "knowledge.bd-inline-notes-label": "Texto de la nota al pie"
 }

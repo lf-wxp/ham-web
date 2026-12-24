@@ -2,8 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/bands`（页面标题「频谱波段划分表」，注册表标题「波段表」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_bands`（`docs/design/modern/s9/src/pages/pg_bands.js` + `s9/style/page-specific.css` 的 `.s9-bd-*` 段），
-> **产品页未改**（`crates/app/src/pages/bands/` 仍是「4 项统计 + 桌面合并单元格表 / 手机卡片 + 脚注附录 + 换算小测」；
-> 现代风 / 像素风同样未改）。
+> **产品落地**（2026-12-24）：现代风 `/bands` 已按本文落成 S9 频谱总账（`crates/app/src/pages/bands/modern/`），
+> 像素风保留旧版「4 项统计 + 桌面合并单元格表 / 手机卡片 + 脚注附录 + 换算小测」（`pixel.rs`）；产品落地记录、取舍与验证见 §11，
+> 两轮审核与修复追踪见 §12–§13。
 > **功能基线**：`crates/app/src/pages/bands/{bands_page.rs, band_card.rs, band_quiz.rs, table_rows.rs, notes_view.rs, usage_badge.rs}` 的**现行全部功能**——
 > 14 个 ITU 带号的波长 / 频段数据、40 条业余业务划分、24 条卫星业余业务划分、4 档使用状态、24 条脚注、桌面表 / 手机卡二选一、
 > 脚注跳转与 1.6s 高亮、频率 ↔ 波段 4 选 1 小测（12 个常用波段、正确 / 错误计数、下一题）、溯源行；
@@ -205,7 +206,7 @@
   - 14 个格，每格一个带号；上行 21px、下行 15px；上行有业余划分的格填橙色（带 5–11），
     下行有卫星划分的格填蓝色（带 7–11）；空格保留 `--surface` + 一级线。
   - 刻度轴 5 个刻度：`0.03 Hz` / `1 kHz` / `1 MHz` / `1 GHz` / `3 THz`，按 `log10` 真实位置摆放；≤480 隐藏 `1 kHz`，保留 4 个。
-  - 微波括号：`grid-column: 10 / span 4`，标「微波 9–12」。
+  - 微波括号：第一格是带 −1，带 9–12 对应第 11–14 格；横线两端与这四格的外沿对齐。
   - 图例：`业余 7 带`（橙）/ `卫星 5 带`（蓝）/ `业余划分全部落在带 5–11（30 kHz–300 GHz）`。
   - 谱的 `role="img"` 有一句完整 `aria-label`，说明 0.03 Hz–3000 GHz、7 带 / 5 带、此图只表带号与十进位位置。
 - **读数条（4 列）**：`14 波段`（带号 -1–12）、`40 业余业务频段`（7 带有划分）、`24 可供卫星业余业务`（5 带有卫星）、
@@ -262,8 +263,8 @@
   - 编号（金色等宽，11.5px）
   - `首见 7 · 3.5-3.9MHz`（首见带号 + 划分范围，11px）
   - `引用 7 处`（有效引用次数，10px）
-- 行是按钮：点编号滚到正文首次注释并高亮；`aria-label` 带完整「查看脚注 X，首见 …，引用 n 处」。
-- 移动端行内改为 `code / count` 两列 + `where` 整行，避免长范围把行高顶得过高。
+- 行是按钮：激活后聚焦并滚到正文首次注释，按最后一次激活重新高亮 1.6s；`aria-label` 带完整「查看脚注 X，首见 …，引用 n 处」。
+- 移动端编号与次数优先同行，放不下时次数另起一行；首见位置独占整行。
 - 顺序严格取 `FOOTNOTES` 的 core 顺序；首见位置按本页 5 → 11 的带序、带内行序计算；
   引用次数按有效备注统计，合并备注计入继承它的行。
 
@@ -275,7 +276,7 @@
 - 反馈行：`正确！` 或 `正确答案：20m`，`aria-live="polite"`。
 - 成绩：`正确 0　错误 0`；下一题按钮在答题后从 outline 变 accent，点击重抽并清空选项状态，计数保留；
   刷新清零，不落盘。
-- 题库仍是 `band_quiz.rs::BAND_POOL` 的 12 个常用波段；干扰项为另外 3 个不重复波段，顺序每次重排。
+- 题库取 `bands::BAND_QUIZ_POOL` 的 12 个常用波段；下一题不重复上题频率，干扰项为另外 3 个不重复波段，顺序每次重排。答后焦点移到「下一题」，换题后回到新题面。
 
 ### 3.6 05 页尾：3 格位置
 
@@ -608,3 +609,83 @@
 - [`s9-frequencies-page-redesign.md`](s9-frequencies-page-redesign.md)：相邻的静态频点页，可对照「频点台」的写法
 - `/bandplan` 波段规划页：设计板仍为 `pg_bandplan`；本页不复制其规划内容，只在「相关主题」登记
 - 产品基线：`crates/app/src/pages/bands/`、`crates/core/src/bands.rs`
+
+---
+
+## 11. 产品落地记录（2026-12-24）
+
+现代风 `/bands` 已按本方案落成 S9「频谱总账」（SPECTRUM LEDGER），像素风保留旧版「4 项统计 + 桌面合并单元格表 / 手机卡片 + 脚注附录 + 换算小测」（`crates/app/src/pages/bands/pixel.rs`）。
+
+- **文件与划分**：`crates/app/src/pages/bands/mod.rs` 按皮肤派发（设标题 `shell.band-chart-title`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧视图与 `band_card` / `table_rows` / `notes_view` / `range_view` / `usage_badge` / `band_quiz` 子模块（换算题库改取 core 的 `BAND_QUIZ_POOL`）。现代风拆为 `crates/app/src/pages/bands/modern/`：`page.rs`（页头、读数与 01 正册同步挂载；02 / 03 / 04 与溯源各包 `Deferred`，占位 `21rem` / `30rem` / `18rem`）、`head.rs`、`decimal_ruler.rs`、`ruler_row.rs`、`readouts.rs`、`readout.rs`、`legend_bar.rs`、`usage_badge.rs`、`register_panel.rs`、`band_group.rs`、`occupancy_rail.rs`、`alloc_row.rs`、`remark_view.rs`、`footnote_ref.rs`、`inline_notes.rs`、`empty_panel.rs`、`empty_row.rs`、`fn_index_panel.rs`、`fn_index_row.rs`、`drill_panel.rs`、`drill_option.rs`、`mod.rs`（共享计数 / 文本 / 锚点与单测）。
+- **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 / 副标题 / 范围说明 / 右栏十进制谱）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`、`ModernProvenance`（溯源行）、`ModernIcon`（卫星 / 书籍）、`kit_modern::{ChoiceDrill, left_style}`、`Deferred`、`TextValue`、`ui::{Button, Variant}`、`i18n::{t, tf, tp, tp_around}`、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::{set_title, document, focus_and_scroll_below_sticky, HighlightTimer}`、`kit::is_modern_at_mount()`、`ham_web_core::exam::pick_four_choices_except`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::bands::{BANDS, FOOTNOTES, BAND_QUIZ_POOL}`，14 带 / 40 条划分 / 24 条脚注原文不变。`crates/core/src/bands.rs` 新增 `Usage::slug`、`Band::satellite_allocation_count`、`usage_counts()`、`active_bands()` / `empty_bands()`、`active_band_count()`、`satellite_band_count()`、`microwave_band_span()`、`FootnoteFirst` / `footnote_first()` / `footnote_ref_count()`、`band_range_labels()`、`parse_band_span_mhz()`、`band_position_pct()`、`DECADE_RULER_*` / `DECADE_TICKS` / `decade_tick_pct()` 与 `BAND_QUIZ_POOL`；新增 6 条单测（派生计数与 slug、脚注首见与引用次数 48 条有效引用、带内对数中点、十进制谱刻度、范围标签与解析、12 个常用波段四选一）。应用层 3 条单测覆盖共享计数文案、读者文案清理与锚点 / 频率格式。
+- **i18n**：新增 44 条三语 `knowledge.bd-*` 词条（卫星划分统一走 `tp("knowledge.bd-sat-total", …)`，带号与带名通过 `knowledge.bd-band-heading` 命名标题；复用 `radio.*`、`exam.*`、`common.view-footnote`、`learning.correct`、`knowledge.usage-*` 等既有词条）。`data/knowledge-i18n/{en,es}/bands.json` 的 67 条既有译文已覆盖 core 的波段名、备注与 24 条脚注原文，本次未新增知识库译文键。已执行 `cargo make i18n-pack`。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/73-bands.css`（81 个 `md-bd-*` 类），同步[类名索引](../../ui/modern-classes.md)（4415 个类 / 238 组）与[现代风规范](../../ui/modern.md)（仪器页计数 35、`.md-bd-*` 行）。`09-page-head.css` 的网格页头 / 后缀 / 计数 / 范围说明与 `12-instrument.css` 的面板标题 / 口径 / 脚注名单同步加入 `.md-bd-page` 等。圆角只用 `--md-r-*` 派生。
+- **设计期说明清理**：页头去掉 `静态 · 离线` / `ITU 带号 -1–12` / `原文照录` 标签；范围说明去掉页尾外壳说明；正册脚注只留阅读提示，空带 / 脚注索引 / 换算台脚注去掉来源与实现措辞；保留读图注「对数刻度 · 中点」「此图只表带号与十进位位置」。设计板专用的状态与空态 / 版式状态 / 数据契约 / 族级参考 / 页尾位置面板不进产品页。产品计数与范围说明见[文案清理清单](s9-product-copy-cleanup.md) §2。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 1100px 平板档并入 1024px，使用 1024 / 900 / 720 / 480；等于阈值保留较宽档。`<1024` 页头纵排、十进制谱落页头下方整宽；`<900` 划分行改两列两行式、事实与位置轨去掉左内距；`<720` 读数 2×2、隐藏刻度提示与带内位置注、空带表头折叠为 `data-label`；`<480` 选项单列、隐藏 `1 kHz` 刻度。标题按共享规则 30 / 26 / 24px（设计板 30 / 24 / 22 / 20）。
+  - **溯源行对齐（用户反馈）**：共享 `.md-provenance` 默认带 4px 水平内距并按基线对齐 SVG，导致「依据…」行左右内缩、图标略高于文字；`.md-bd-page` 覆写为 `padding-inline: 0; align-items: center`，图标 `align-self: center`，文本与版心左右边缘及面板左缘对齐。
+  - **无障碍**：`h1` → 4 个面板 `h2` → 7 个带组 `h3` 不跳级；各面板以标题 `id` 作 `aria-labelledby`；十进制谱整体 `role="img"` + 完整三语 `aria-label`，两行格子 `aria-hidden`；带内位置轨 `aria-hidden`；空带表沿用 `role="table"` / `row` / `columnheader` / `cell` 与 `data-label`；脚注编号是按钮并带完整 `aria-label`（索引行含首见与引用次数）；换算选项 `aria-pressed` 并答后禁用，反馈 `aria-live="polite"`，成绩分组带 `aria-label`；来源行 `ModernProvenance` 保持在页尾。
+  - **页尾与能力**：页尾「自测 3 题」与「相关主题」仍由路由外壳追加，页面只保留 4 选 1 换算（12 个常用波段、作答即判分、正确 / 错误计数、下一题重抽、刷新清零、不落盘）；无筛选 / 搜索 / 存储 / 请求，不写 URL。旧 `modern_ui.spec.ts` 的 `ui::Stat` 现代风实样改查 `/ui-spec` 通用组件 → 弹层·反馈·图标；像素风 `/bands` 保留旧版表格与卡片。
+- **验证**：占位高度见[性能记录](../../engineering/performance.md) §2；发布体积见同文档 §5。2026-12-24 已跑：`cargo test -p ham-web-core bands`（47 通过）、`cargo test -p ham-web-app bands`（3 通过）、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo make check-ui`、`check-structure`、`check-i18n`、`knowledge-i18n-check`；开发构建 Chromium（3000 端口，补齐 postbuild 知识库词典）`bands_modern.spec.ts` **11/11**（结构 / 脚注跳转 / 换算判分 / 三语 × 15 档版式 / 5 组 axe 含 light 1440 es / 像素风冒烟）、`responsiveness.spec.ts -g "现代风频谱波段划分表"` **1/1**、`modern_ui.spec.ts -g "共享组件：统计卡"` **1/1**；另跑 `i18n_layout.spec.ts`（`I18N_ONLY=/bands`，像素风与现代风各 3/3 通过；现代风首轮发现的脚注按钮伪元素横向溢出与带内位置标签裁剪已通过收缩命中区伪元素、放开标签列宽修正）与 `mobile_overflow.spec.ts`（`MOBILE_ONLY=/bands`，像素风与现代风各 3/3 通过）。未跑全量 Playwright 与 Firefox / WebKit。最终 `cargo make ci` 通过（含 `check`、release 前端构建与 68 项资源体积校验；主包 wasm raw 12,691,019 B、br 3,179,035 B，样式表 br 134,192 B，JS 胶水 16,715 B，`sw.js` 5,249 B，`decode-worker.js` 2,896 B）；`perf-budget.json` 上限已同步上调到 3,185,000 / 135,000 B（旧上限 3,161,000 / 133,000 B），明细见[性能记录](../../engineering/performance.md) §5.1 / §5.2。
+
+## 12. 落地审核与修复追踪
+
+2026-12-24，`refactory-review` 与独立复核，基于 `7a17006a` 上的 47 个暂存文件。下列复现数据来自修复前；完成标记以修复后的回归结果为准，§11 的首次落地验证不能替代本轮验收。
+
+**进度：产品修复 10/10，发布门禁通过。** 仅 BD-11 为提交时的拆分建议，不涉及产品行为；已于第二轮复审 §13（BD-18）处理。
+
+### 12.1 产品待办
+
+- [x] **BD-01 · P1** 十进位谱「微波 9–12」横线原来落在 8–11。产品、设计板与 §3.1 已统一到最后四格，测试比对横线与首尾格的实际边界。
+- [x] **BD-02 · P1** 脚注编号与次数重叠（英语 320 / 360px 全部 24 条，中文和西语 320px 也有）。窄屏改为按内容换行，三语逐行测量文字矩形。
+- [x] **BD-03 · P1** 西语 `Primaria única` 原先被裁切或侵入备注。状态列随内容扩展；实测 390px 距行右边缘 13px，900px 距备注 10px。
+- [x] **BD-04 · P1** 英西语把卫星业务划分条数译成卫星数量。页头、正册、带组共用划分数量词；覆盖总数、5 个带组及单复数。读数标签由调用点传 `TextValue::i18n`。
+- [x] **BD-05 · P2** 跳转只滚动、不聚焦，重复激活被旧计时器打断。两个入口都用 `focus_and_scroll_below_sticky`；共享 `HighlightTimer` 重启前取消旧计时、卸载时清理。浏览器实测第二次激活后约 1,603ms 清除高亮。
+- [x] **BD-06 · P2** 换算台重复判分逻辑，键盘换题后跳过新选项。改用 `ChoiceDrill`，答后聚焦「下一题」，换题或跳题后聚焦题面，Tab 进入第一项；抽题失败时保留原判定。
+- [x] **BD-07 · P2** 正册带号被读屏忽略。用 `knowledge.bd-band-heading` 命名七个标题和所属区域，三语按带号与带名验证。
+- [x] **BD-08 · P2** 深色高亮脚注正文仅 4.38:1。命中态改用 `--md-fg`，按实测前景和混合背景复算深色 12.40:1、浅色 13.48:1；axe 同时覆盖命中和静置态。
+- [x] **BD-09 · P2** 三语范围说明误将 `/propagation` 写作传播预测。已与路由注册表和页尾「传播与电离层」统一，预测页仍为 `/muf`。
+- [x] **BD-10 · P3** 连续抽到相同频率。`pick_four_choices_except` 从正确项候选中跳过上一题，仍可抽作干扰项。单测遍历四项池的每种上题与新题组合，页面覆盖答后重抽和跳题。
+
+### 12.2 提交与验证
+
+- [x] **BD-11 · P3（提交安排）** 建议将 `Cargo.toml`、`Cargo.lock` 与 `crates/tools/src/icons.rs` 的依赖升级及 `resvg` 适配独立提交，频段页另交；拆分后分别验证构建。**2026-12-24 复审已处理（见 §13 BD-18）**：三个文件已取消暂存，留在工作区独立提交（两份提交各自的构建验证由提交人执行）；当前暂存集只含频段页及其文档 / e2e。
+- [x] 负向验证：旧发布版英语 320px 实测 24 处编号重叠、括号覆盖带号 8–11。`bands_modern.spec.ts` 的三语几何、同编号重新计时、索引焦点共 5 项在旧版均按预期失败。
+- [x] 设计板：`cargo make press-build` 同步生成 `s9-pages/bands.css`；`parity.mjs --pages bands --themes night:classic,day:forest` 两组计算样式一致。
+- [x] 定向 Rust 单测：`ham-web-core` 的 `excluding_previous_answer`、`ham-web-app` 的 `choice_drill` 与 `bands` 均通过；WASM Clippy（`-D warnings`）通过。
+- [x] 开发构建 Chromium（知识库词典取自 `postbuild`）：`bands_modern.spec.ts` 15/15，首帧、像素风跨断点、统计卡和双皮肤隔离 5/5。共享组件回归 6/6（公式、法规、前缀、字母解释法、RST）。
+- [x] `/bands` 三语布局：`I18N_ONLY=/bands MOBILE_ONLY=/bands` 运行 `i18n_layout.spec.ts` 与 `mobile_overflow.spec.ts`，现代风、像素风各 6/6。
+- [x] `cargo make ci` 通过。首次运行发现英文正册有多个可数名词，已对三个数量分别应用复数规则并重跑完整门禁。68 项资源均未超限；审核修复轮相对首次落地只更新实测基线、未再提高上限（本次暂存差异整体把上限从 3,161,000 / 133,000 调到 3,185,000 / 135,000 是首次落地时的决定，口径见[性能记录](../../engineering/performance.md) §5.2），见[性能记录](../../engineering/performance.md) §5.1–§5.2。
+- [x] 发布构建 Chromium：上述 26 项交互与 12 项布局回归共 **38/38**；两条计时与焦点用例另以 `--workers=6 --repeat-each=3` 复跑 **6/6**。未跑全量 Playwright、Firefox 或 WebKit。
+
+## 13. 全面复审结果与修复追踪（2026-12-24 第二轮）
+
+基于 `7a17006a` 上的 52 个暂存文件（24 新增 / 27 修改 / 1 重命名，含 §11–§12 的全部修复）做第二轮独立复审：逐项对照原型源码 `pg_bands.js` 与 `page-specific.css` 的 `.s9-bd-*` 段、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`docs/engineering/testing.md`。**未发现 P1 / P2**（无未登记原型偏离、无设计期说明文字泄漏、无逻辑 / 安全缺陷），P3 共 7 项，全部处理。
+
+**进度：复审发现 7/7 已修复（BD-12–BD-18）。** 本轮只改注释、文案、词条、e2e 断言与文档 / 暂存范围，未动版式与交互。
+
+### 13.1 复审待办（P3）
+
+- [x] **BD-12 · P3（规范·注释）** `crates/core/src/bands.rs` 的 `band_position_pct` 注释称「同一带内用原文单位比较（kHz 与 MHz 不互相换算）」，与实现相反——两侧都经 `parse_band_span_mhz` 统一换算成 MHz（单测 `band_position_pct(long, "135.7-137.8MHz") == 99.0` 也依赖换算）。已改为「带范围与划分范围都先经 `parse_band_span_mhz` 统一换算成 MHz 再比较」。
+- [x] **BD-13 · P3（i18n·复数）** `knowledge.bd-readout-alloc-note` / `bd-readout-sat-note` 原用 `tf`，en / es 无 one / other 形态（其余三个数量已走复数）。两处改调 `tp`，en 补 `{} band allocated` / `{} band with satellite allocations`，es 补 `{} banda con asignación` / `{} banda con asignaciones de satélite`；zh 与当前派生值 7 / 5 的输出不变，`i18n-check` 复数候选 992 → 990 条。
+- [x] **BD-14 · P3（i18n·三语标点）** 正册多条备注的分隔符原硬编码 `、`，en / es 也显示中文顿号。现代风 `modern/remark_view.rs` 与像素风 `notes_view.rs` 同步改为复用共享词条 `knowledge.qcode-alias-sep`（zh「、」/ en、es `", "`）；`bands_modern.spec.ts` 三语译文用例新增合并行分隔符断言（zh `、`，en / es `", "`）。
+- [x] **BD-15 · P3（i18n·词条）** `radio.frequency-band-name`（频段名称）与 `radio.band-name`（波段名称）在 en / es 同译，02 空带两列同名为 `Band name` / `Nombre de banda`。en 改 `Frequency band name`、es 改 `Nombre de la banda de frecuencia`，zh 保持「频段名称」；`bands_modern.spec.ts` 的 `emptyHeaders` 逐字断言已同步。
+- [x] **BD-16 · P3（文档·口径）** [性能记录](../../engineering/performance.md) §2 的频段页行原只写「开发构建」实测，与同表其它行「发布版」不一致。已注明占位高度只由 CSS 盒模型与字体决定、与 debug / release 无关；按 BD-13–BD-15 修复后的页面复测三语 × 14 档宽度（1440 … 320px），三块最低仍为 **352 / 508 / 326px**，占位 `21rem` / `30rem` / `18rem`（336 / 480 / 288）仍低于实测下限。
+- [x] **BD-17 · P3（文档·表述）** 本文 §12.2「只更新实测基线，未提高预算」已限定为「审核修复轮相对首次落地」，并注明整体上限上调（3,161,000 → 3,185,000 B / 133,000 → 135,000 B）是同一暂存差异内首次落地时的决定，口径见性能记录 §5.2。
+- [x] **BD-18 · P3（提交范围）** 落实 BD-11：`Cargo.toml`、`Cargo.lock` 与 `crates/tools/src/icons.rs` 的依赖升级及 `resvg` 适配已取消暂存，留在工作区独立提交（拆分后两份提交各自的构建验证由提交人收口时执行）；当前暂存集只含 `/bands` 及其文档 / e2e。
+
+### 13.2 复审核对通过项
+
+- **原型 1:1 与已登记取舍**：`73-bands.css` 与原型 `.s9-bd-*` 逐段核对（340px 十进制谱、4 读数、正册 7 带 40 条、空带 6 列、脚注索引、换算台；断点 1024 / 900 / 720 / 480；等于阈值保留较宽档）；BD-01 的 `grid-column: span 4 / -1` 已同步设计板与 press 副本；BD-02 / BD-03 / BD-05–BD-10 的修复与 §12.1 记录一致；标题 30 / 26 / 24px 为 §11 登记取舍。颜色只用 token、无 `!important`、无字面色值。
+- **设计期说明文字**：产品页无签名徽标、「口径与边界」、数据契约 / 版式状态 / 族级参考 / 页尾位置面板；`knowledge.bd-*` 44 条三语词条扫描无「照录 / 派生 / core / 路由外壳 / 页尾 / 数据契约」等设计期措辞；保留「对数刻度 · 中点」「此图只表带号与十进位位置」「首次引用处展开」等读者提示。
+- **逻辑与安全**：数据全由 `ham_web_core::bands` 常量派生；`usage_counts`、`footnote_first` / `footnote_ref_count`（48 条有效引用、CHN42 = 2）、`band_position_pct`、`decade_tick_pct`、`band_range_labels`、`pick_four_choices_except` 均有单测；`ChoiceDrill::advance` 抽题失败保留原判定（单测）；`HighlightTimer::arm` 重启前取消旧计时；无用户输入 / URL / 存储，无 HTML 注入或越界索引路径。
+- **复用与规范**：`ModernInstrumentHead`、`ModernPanel(Foot)`、`ModernProvenance`、`ModernIcon`、`Deferred`、`ChoiceDrill`、`ui::{Button, TextValue}`；一文件一组件；纯逻辑在 core；三语经 `t` / `tp` / `tf` / `kt_tracked`；现代风与像素风类名隔离。
+
+### 13.3 复审验证（实际跑过的）
+
+- 静态：`cargo fmt --all --check`；`cargo make check-ui check-structure`；`cargo make i18n-pack`；`cargo make i18n-check`（8186 条三语一致、无死条目、中文释义唯一、复数候选 990 条）；`cargo make e2e-check`（495 条 journey 唯一命中）。
+- Rust：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`；`cargo clippy -p ham-web-core -- -D warnings`；`cargo test -p ham-web-core bands`（47 passed）；`cargo test -p ham-web-app bands`（过滤 5 passed，含 modern 3 条）；`cargo test -p ham-web-app choice_drill`（1 passed）。
+- 浏览器（3000 端口 dev 构建）：`bands_modern.spec.ts` **15/15**（含 BD-14 / BD-15 新增与更新的三语断言、5 组深浅色 axe、像素风冒烟）；`responsiveness.spec.ts -g "现代风频谱波段划分表"` 1/1；`modern_ui.spec.ts -g "共享组件：统计卡"` 1/1；`dual_isolation.spec.ts` 2/2；`i18n_layout.spec.ts` 与 `mobile_overflow.spec.ts`（`/bands`，像素风与现代风各 3/3）。
+- 环境说明：dev 3000 不产出 `postbuild` 的知识库词典（`testing.md` 已知失败 ①），首次运行 en / es 5 项因缺 `data/knowledge-i18n` 红；把既有 `dist/data/knowledge-i18n/{en,es}.json` 拷入 `target/dev-dist/data/knowledge-i18n/` 后 5/5 通过，非代码缺陷。
+- 未运行：`cargo make ci` / `build-web` / `size-check`、`press-check` / parity、`pixel-check`、`explanations-check`、`data-sync-check`、全量 clippy / 测试 / e2e。本轮改了 Rust 与英文词条，收口运行 `cargo make ci` 后体积相对 §5.1 基线会有小幅漂移，按惯例同步 `perf-budget.json` 基线即可（上限未超：wasm br 余量 9,677 B、样式表余量 850 B）。

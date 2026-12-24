@@ -1,3 +1,4 @@
+use ham_web_core::bands::BAND_QUIZ_POOL;
 use ham_web_core::exam::shuffle_in_place;
 use leptos::prelude::*;
 
@@ -6,22 +7,6 @@ use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Button, Variant};
 use crate::util::random;
-
-/// 常见业余波段的参考频率（MHz）。
-const BAND_POOL: &[(&str, f64)] = &[
-  ("160m", 1.8),
-  ("80m", 3.6),
-  ("40m", 7.1),
-  ("30m", 10.1),
-  ("20m", 14.1),
-  ("17m", 18.1),
-  ("15m", 21.1),
-  ("12m", 24.9),
-  ("10m", 28.4),
-  ("6m", 50.1),
-  ("2m", 144.1),
-  ("70cm", 432.0),
-];
 
 /// 频率 → 波段换算训练：给一个参考频率，判断它属于哪个波段。
 #[component]
@@ -34,16 +19,16 @@ pub(super) fn BandQuiz() -> impl IntoView {
   let wrong = RwSignal::new(0usize);
 
   let load_next = move || {
-    let ans_idx = (random() * BAND_POOL.len() as f64) as usize;
-    let (band, freq) = BAND_POOL[ans_idx];
+    let ans_idx = (random() * BAND_QUIZ_POOL.len() as f64) as usize;
+    let (band, freq) = BAND_QUIZ_POOL[ans_idx];
     answer.set_value(band.to_owned());
     question.set(format!("{freq} MHz"));
     let mut distractors: Vec<String> = Vec::new();
     let mut guard = 0;
     while distractors.len() < 3 && guard < 200 {
       guard += 1;
-      let di = (random() * BAND_POOL.len() as f64) as usize;
-      let d = BAND_POOL[di];
+      let di = (random() * BAND_QUIZ_POOL.len() as f64) as usize;
+      let d = BAND_QUIZ_POOL[di];
       if di != ans_idx && !distractors.contains(&d.0.to_owned()) {
         distractors.push(d.0.to_owned());
       }

@@ -471,8 +471,10 @@ test("主导航菜单跳转是 SPA：不重载、无启动加载、菜单自动�
 
 test("共享组件：统计卡与页签在现代风下是专属实现（不是桥接）", async ({ page }) => {
   await seed(page, "modern");
-  // 统计卡：/bands 顶部四格
-  await page.goto("/bands");
+  // 统计卡：/bands 已改为频谱总账；现代风 `ui::Stat` 实样在 /ui-spec 的「通用组件 → 弹层·反馈·图标」。
+  await page.goto("/ui-spec");
+  await page.getByRole("tab", { name: "通用组件" }).click();
+  await page.getByRole("tab", { name: "弹层·反馈·图标" }).click();
   await expect(page.locator(".md-stat").first()).toBeVisible();
   await expect(page.locator(".md-stat .md-stat-value").first()).toBeVisible();
   expect(await page.locator("main .pxl-window").count()).toBe(0);

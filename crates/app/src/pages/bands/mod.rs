@@ -1,21 +1,29 @@
-//! 频谱波段划分表：以 HTML 表格展示各波段的波长/频率范围，以及业余业务、卫星业余业务频段划分与脚注。
-//! 桌面端为与原表一致的合并单元格表格，移动端为按波段分组的卡片。
+//! 频谱波段划分表：各波段的波长/频率范围，以及业余业务、卫星业余业务频段划分与脚注。
+//!
+//! 两套皮肤各一份视图：现代风按设计板 `pg_bands` 落成 S9「频谱总账」
+//! （`modern/`：页头十进位谱 → 01 划分正册 7 带 40 条 + 24 条脚注随首次引用 →
+//! 02 空带 7 带 → 03 脚注索引 → 04 频率 ↔ 波段换算）；像素风保留旧版
+//! 「4 项统计 + 桌面合并单元格表 / 手机卡片 + 脚注附录 + 换算小测」（`pixel.rs`）。
+//! 数据口径两套共用 `ham_web_core::bands::{BANDS, FOOTNOTES, BAND_QUIZ_POOL}` 及派生元数据：
+//! 静态编译期常量，不写 URL / 存档 / 网络。
 
 mod band_card;
 mod band_quiz;
-mod bands_page;
+mod modern;
 mod notes_view;
+mod pixel;
 mod range_view;
 mod table_rows;
 mod usage_badge;
 
-pub use bands_page::BandsPage;
+use ham_web_core::bands::Usage;
+use leptos::prelude::*;
+
+use crate::util::set_title;
 
 use notes_view::notes_view;
 use range_view::range_view;
 use table_rows::table_rows;
-
-use ham_web_core::bands::Usage;
 
 const SAT_ICON: &str = "h-3.5 w-3.5 shrink-0 text-gold-text";
 
@@ -35,4 +43,16 @@ fn usage_class(u: Usage) -> &'static str {
 
 fn footnote_id(code: &str) -> String {
   format!("fn-{}", code.replace('.', "-"))
+}
+
+/// 频谱波段划分表页。
+#[component]
+pub fn BandsPage() -> impl IntoView {
+  set_title("shell.band-chart-title");
+  if crate::kit::is_modern_at_mount() {
+    // 现代风页头不经过 KnowledgePage，且页面渲染 crates/core 的中文原文，需要在这里订阅词典。
+    crate::data::use_knowledge_i18n();
+    return view! { <modern::ModernBandsPage /> }.into_any();
+  }
+  view! { <pixel::PixelBandsPage /> }.into_any()
 }

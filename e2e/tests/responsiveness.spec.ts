@@ -622,6 +622,75 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[0], "频道台挂载后不应收缩").toBeLessThanOrEqual(height);
   });
 
+  test("现代风频谱波段划分表：页头、读数与 01 正册首帧可读，02–04 延迟挂载", async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-bd-page .md-page-head",
+        ".md-bd-register .md-bd-note",
+        ".md-bd-empty .md-bd-erow",
+        ".md-bd-fnpanel .md-bd-fnrow",
+        ".md-bd-drill .md-bd-option",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-bd-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/bands";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、正册、空带、脚注索引与换算台都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "正册与页头同步出现").toEqual([batches[0]]);
+    expect(batches[2], "空带不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "脚注索引不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[4], "换算台不得挤进首帧").toBeGreaterThan(batches[0]);
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const empty = document.querySelector(".md-bd-empty") as HTMLElement;
+      const fn = document.querySelector(".md-bd-fnpanel") as HTMLElement;
+      const drill = document.querySelector(".md-bd-drill") as HTMLElement;
+      const prov = document.querySelector(".md-provenance") as HTMLElement;
+      return {
+        empty: empty.offsetHeight,
+        fn: fn.offsetHeight,
+        last: prov.getBoundingClientRect().bottom - drill.getBoundingClientRect().top,
+      };
+    });
+    expect(placeholders).toHaveLength(3);
+    expect(placeholders[0], "空带首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "空带挂载后不应收缩").toBeLessThanOrEqual(heights.empty);
+    expect(placeholders[1], "脚注索引挂载后不应收缩").toBeLessThanOrEqual(heights.fn);
+    expect(placeholders[2], "换算台与溯源挂载后不应收缩").toBeLessThanOrEqual(heights.last);
+  });
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

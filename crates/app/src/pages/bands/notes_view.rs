@@ -4,16 +4,17 @@ use ham_web_core::bands::Note;
 use leptos::prelude::*;
 
 use crate::data::kt_tracked;
-use crate::i18n::tf;
+use crate::i18n::{t, tf};
 use crate::ui::Tooltip;
 
-/// 备注单元格：多条备注之间用「、」分隔（如「5.162A、CHN4、CHN8、6米业余波段」）。
+/// 备注单元格：多条备注之间按语言用共享分隔词条（zh「、」/ en、es ", "）连接。
 pub(super) fn notes_view(notes: &'static [Note], jump: Callback<&'static str>) -> impl IntoView {
   notes
     .iter()
     .enumerate()
     .map(|(i, note)| {
-      let sep = (i > 0).then(|| view! { <span class="text-muted-foreground/60">"、"</span> });
+      let sep = (i > 0)
+        .then(|| view! { <span class="text-muted-foreground/60">{move || t("knowledge.qcode-alias-sep")}</span> });
       let body = match *note {
         Note::Text(t) => view! { <span>{move || kt_tracked(t)}</span> }.into_any(),
         Note::Ref(code) => view! {

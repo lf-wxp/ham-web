@@ -358,20 +358,19 @@ pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Op
   }
 }
 
-/// 页内跳转的 2s 高亮计时器：`arm` 重新计时、`clear` 取消，随组件卸载自动清理。
+/// 页内跳转的高亮计时器：`arm` 重新计时、`clear` 取消，随组件卸载自动清理。
 ///
-/// 前缀页（`.md-pfx-index`）与公式页（`.md-form-index`）共用这一份，页面只提供
-/// 清除 DOM 标记的回调（不触发渲染的就地标记）。
+/// 清除标记的回调既可以直接操作 DOM，也可以捕获页面自己的高亮信号。
 #[derive(Clone, Copy)]
-pub struct HighlightTimer {
+pub struct HighlightTimer<F> {
   handle: StoredValue<Option<TimeoutHandle>>,
-  clear_marks: fn(),
+  clear_marks: F,
   duration_ms: u64,
 }
 
-impl HighlightTimer {
+impl<F: Fn() + Copy + Send + Sync + 'static> HighlightTimer<F> {
   /// 在当前响应式作用域创建；作用域清理时取消未触发的计时。
-  pub fn new(duration_ms: u64, clear_marks: fn()) -> Self {
+  pub fn new(duration_ms: u64, clear_marks: F) -> Self {
     let timer = Self {
       handle: StoredValue::new(None),
       clear_marks,
@@ -391,6 +390,7 @@ impl HighlightTimer {
 
   /// 重新开始计时；`set_timeout` 失败时立即清掉标记，不把旧高亮留在页面上。
   pub fn arm(&self) {
+    self.clear();
     match set_timeout_with_handle(self.clear_marks, Duration::from_millis(self.duration_ms)) {
       Ok(handle) => {
         let _ = self.handle.try_set_value(Some(handle));

@@ -1,4 +1,4 @@
-//! 单选判读的共享状态与焦点编排（现代风：呼号前缀 / 字母解释法 / RST）。
+//! 单选判读的共享状态与焦点编排（现代风：呼号前缀 / 字母解释法 / RST / 波段换算）。
 //!
 //! 各页共用同一套「抽题 → 作答 → 计数 → 下一题」状态机与焦点顺序：答后下一帧把焦点
 //! 移到「下一题」，换题后下一帧把焦点交给调用方指定的目标（前缀页回分区号瓦片，
@@ -92,12 +92,37 @@ where
     });
   }
 
-  /// 换下一题：重抽（`next` 返回 `None` 时保留原题）、清空作答，下一帧执行 `focus_after`。
-  pub fn advance(&self, next: fn() -> Option<Q>, focus_after: impl FnOnce() + 'static) {
-    if let Some(fresh) = next() {
-      let _ = self.question.try_set(Some(fresh));
-    }
+  /// 抽到新题才清空作答并移交焦点；失败时保留原判定，避免同一题重复计分。
+  pub fn advance(&self, next: impl FnOnce() -> Option<Q>, focus_after: impl FnOnce() + 'static) {
+    let Some(fresh) = next() else {
+      return;
+    };
+    let _ = self.question.try_set(Some(fresh));
     let _ = self.outcome.try_set(None);
     request_animation_frame(focus_after);
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn failed_draw_keeps_the_answer_locked() {
+    let owner = Owner::new();
+    owner.with(|| {
+      let drill = ChoiceDrill::new(Some(3));
+      let picked = ChoiceOutcome {
+        chosen: 3,
+        ok: true,
+      };
+      drill.outcome.set(Some(picked));
+      drill.correct.set(1);
+      drill.advance(|| None, || panic!("抽题失败不应转移焦点"));
+      drill.answer(3, true);
+      assert_eq!(drill.question.get_untracked(), Some(3));
+      assert_eq!(drill.outcome.get_untracked(), Some(picked));
+      assert_eq!(drill.correct.get_untracked(), 1);
+    });
   }
 }

@@ -138,8 +138,12 @@ fn pack_ico(sizes: &[u32], pngs: &[Vec<u8>]) -> Vec<u8> {
 
 /// 渲染 `svg` 到 `px×px` 的 PNG 字节。
 fn render_png(svg: &str, px: u32) -> Result<Vec<u8>> {
-  let tree =
-    usvg::Tree::from_data(svg.as_bytes(), &usvg::Options::default()).context("invalid svg")?;
+  let tree = usvg::Tree::from_data(
+    svg.as_bytes(),
+    &usvg::Options::default(),
+    &usvg::Resolvers::default(),
+  )
+  .context("invalid svg")?;
   let size = tree.size();
   let mut pixmap = tiny_skia::Pixmap::new(px, px).ok_or_else(|| anyhow!("invalid size {px}"))?;
   let transform =
@@ -183,7 +187,12 @@ mod tests {
 
   /// 把 `svg` 渲染成 `px×px` 位图。
   fn render(svg: &str, px: u32) -> tiny_skia::Pixmap {
-    let tree = usvg::Tree::from_data(svg.as_bytes(), &usvg::Options::default()).unwrap();
+    let tree = usvg::Tree::from_data(
+      svg.as_bytes(),
+      &usvg::Options::default(),
+      &usvg::Resolvers::default(),
+    )
+    .unwrap();
     let size = tree.size();
     let mut pixmap = tiny_skia::Pixmap::new(px, px).unwrap();
     let t = tiny_skia::Transform::from_scale(px as f32 / size.width(), px as f32 / size.height());

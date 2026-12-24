@@ -2204,5 +2204,82 @@
   "knowledge.wspr-notes-title": "03 NOTES",
   "knowledge.wspr-notes-meta-tags": "Power / Time / Verification / Boundary",
   "knowledge.wspr-ops-foot": "Item 4 is an operating boundary, not a step.",
-  "knowledge.wspr-power-title": "POWER FLOOR"
+  "knowledge.wspr-power-title": "POWER FLOOR",
+  "knowledge.bd-kicker": "SPECTRUM / ITU BAND LEDGER",
+  "knowledge.bd-title-en": "SPECTRUM ALLOCATION",
+  "knowledge.bd-band-count": {
+    "one": "{} band",
+    "other": "{} bands"
+  },
+  "knowledge.bd-alloc-total": {
+    "one": "{} amateur allocation",
+    "other": "{} amateur allocations"
+  },
+  "knowledge.bd-sat-total": {
+    "one": "{} satellite allocation",
+    "other": "{} satellite allocations"
+  },
+  "knowledge.bd-note-total": {
+    "one": "{} footnote",
+    "other": "{} footnotes"
+  },
+  "knowledge.bd-scope": "Quick reference for spectrum allocations only: lists wavelength, frequency range, amateur and amateur-satellite allocations and footnotes by ITU band number; bands without amateur allocations are still listed. For band plans, common frequencies, and propagation and the ionosphere, see /bandplan, /frequencies and /propagation respectively.",
+  "knowledge.bd-ruler-title": "DECADE MAP",
+  "knowledge.bd-ruler-meta": {
+    "one": "{} band × 1 decade",
+    "other": "{} bands × 1 decade"
+  },
+  "knowledge.bd-ruler-aria": "Decade chart: {} in total; amateur allocations on {} bands and amateur-satellite on {}; only band numbers and decade positions are shown.",
+  "knowledge.bd-ruler-amateur": {
+    "one": "{} amateur band",
+    "other": "{} amateur bands"
+  },
+  "knowledge.bd-ruler-sat": {
+    "one": "{} satellite band",
+    "other": "{} satellite bands"
+  },
+  "knowledge.bd-ruler-hint": "All amateur allocations fall within bands {}–{} ({}–{})",
+  "knowledge.bd-ruler-mw": "Microwave {}",
+  "knowledge.bd-readout-band-note": "Bands {}–{}",
+  "knowledge.bd-readout-alloc-note": {
+    "one": "{} band allocated",
+    "other": "{} bands allocated"
+  },
+  "knowledge.bd-readout-sat-note": {
+    "one": "{} band with satellite allocations",
+    "other": "{} bands with satellite allocations"
+  },
+  "knowledge.bd-readout-note-note": "Shown at first reference",
+  "knowledge.bd-register-title": "01 ALLOCATION REGISTER",
+  "knowledge.bd-register-meta": "{} · {} · including {}",
+  "knowledge.bd-register-foot": "Allocations are ordered by band number; a footnote's full text opens at its first reference, and later reference codes jump back to that first note.",
+  "knowledge.bd-alloc-unit": {
+    "one": "{} allocation",
+    "other": "{} allocations"
+  },
+  "knowledge.bd-band-heading": "Band {} · {}",
+  "knowledge.bd-occ-label": "In-band position",
+  "knowledge.bd-occ-note": "Log scale · midpoint",
+  "knowledge.bd-empty-title": "02 NO ALLOCATION",
+  "knowledge.bd-empty-intro": "These {} bands have no amateur allocation; band number, wavelength and frequency fields are still listed rather than left blank, and microwave bands keep their badge.",
+  "knowledge.bd-empty-alloc": "Amateur allocation",
+  "knowledge.bd-fn-title": "03 NOTE INDEX",
+  "knowledge.bd-fn-intro": "The full text of all {} footnotes is shown at its first reference above; this index lists each code, the band and allocation where it first appears, and how many times it is referenced. Select a code to jump back to the text.",
+  "knowledge.bd-fn-where": "First in {} · {}",
+  "knowledge.bd-fn-count": {
+    "one": "Referenced {} time",
+    "other": "Referenced {} times"
+  },
+  "knowledge.bd-fn-aria": "View footnote {}, {}, {}",
+  "knowledge.bd-drill-title": "FREQUENCY ↔ BAND / BAND DRILL",
+  "knowledge.bd-drill-meta": "4 choices · {} common bands",
+  "knowledge.bd-drill-intro": "Which band does this frequency belong to? Pick one of four bands for the reference frequency; answers are judged immediately and Next draws a new question. Scores stay in this session and reset on reload.",
+  "knowledge.bd-drill-label": "WHICH BAND?",
+  "knowledge.bd-drill-sub": "{} common bands · 4 choices",
+  "knowledge.bd-options-aria": "Choose a band",
+  "knowledge.bd-feedback-idle": "Pick an answer to see the result",
+  "knowledge.bd-score-aria": "Session score",
+  "knowledge.bd-no-remark": "No remark",
+  "knowledge.bd-same-above": "Same as above",
+  "knowledge.bd-inline-notes-label": "Footnote text"
 }

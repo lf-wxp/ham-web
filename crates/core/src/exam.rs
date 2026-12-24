@@ -99,11 +99,26 @@ pub fn pick_four_choices<T, K: Eq>(
   key: impl Fn(&T) -> K,
   rng: &mut impl FnMut() -> f64,
 ) -> Option<ChoicePick> {
+  pick_four_choices_except(pool, key, None, rng)
+}
+
+/// 与 [`pick_four_choices`] 相同，但上题的正确项下标只能作为干扰项；越界下标忽略。
+#[must_use]
+pub fn pick_four_choices_except<T, K: Eq>(
+  pool: &[T],
+  key: impl Fn(&T) -> K,
+  previous: Option<usize>,
+  rng: &mut impl FnMut() -> f64,
+) -> Option<ChoicePick> {
   let len = pool.len();
   if len < 4 {
     return None;
   }
-  let answer = ((rng() * len as f64) as usize).min(len - 1);
+  // 在缩短的下标区间均匀抽一次，再跳过上题；无需反复重抽，也不改变选项下标。
+  let previous = previous.filter(|&i| i < len);
+  let available = len - usize::from(previous.is_some());
+  let index = ((rng() * available as f64) as usize).min(available - 1);
+  let answer = index + usize::from(previous.is_some_and(|i| index >= i));
   let answer_key = key(&pool[answer]);
   let mut options = [answer; 4];
   let mut count = 1;
@@ -576,6 +591,24 @@ mod tests {
       unique.sort_unstable();
       unique.dedup();
       assert_eq!(unique.len(), 4);
+    }
+  }
+
+  #[test]
+  fn excluding_previous_answer_keeps_it_available_as_a_distractor() {
+    let pool = ["A", "B", "C", "D"];
+    for previous in 0..pool.len() {
+      for (slot, answer) in (0..pool.len()).filter(|&i| i != previous).enumerate() {
+        let mut draws = [slot as f64 / 3.0, 0.0, 0.25, 0.5, 0.75].into_iter();
+        let pick = pick_four_choices_except(&pool, |s| *s, Some(previous), &mut || {
+          draws.next().unwrap_or(0.0)
+        })
+        .unwrap();
+        assert_eq!(pick.answer, answer);
+        let mut options = pick.options;
+        options.sort_unstable();
+        assert_eq!(options, [0, 1, 2, 3]);
+      }
     }
   }
 

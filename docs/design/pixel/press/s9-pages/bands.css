@@ -216,7 +216,7 @@
 }
 
 .s9-bd-ruler-mw span {
-  grid-column: 10 / span 4;
+  grid-column: span 4 / -1;
   padding-top: 2px;
   border-top: 1px solid var(--line-strong);
   color: var(--muted);
