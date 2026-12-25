@@ -1,8 +1,9 @@
 # S9 · 天线匹配与馈线页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/feedline`（标题「天线匹配与馈线」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/feedline`（标题「天线匹配与馈线」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_feedline`（`docs/design/modern/s9/src/pages/pg_feedline.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-fl-*` 段），
-> **产品页未改**（`crates/app/src/pages/feedline.rs` 仍是无状态三段卡片：常见馈线表 + 匹配器件与概念 + 失配程度与后果；现代风 / 像素风同样未改）。
+> **现代风产品页已按 §11 落地**（`crates/app/src/pages/feedline/modern/`），像素风保留旧版三段卡片
+> （`crates/app/src/pages/feedline/pixel.rs`：常见馈线表 + 匹配器件与概念 + 失配程度与后果）。
 > **功能基线**：`crates/app/src/pages/feedline.rs` 的**现行全部功能**——页头标题「天线匹配与馈线」/ 副标题
 > 「同轴电缆 · 巴伦 · 天调 · 驻波比」；`FEEDLINES` 7 条（型号 / 特性阻抗 / 说明）；
 > `MATCHING` 7 条（术语 / 说明）；`MISMATCH` 5 档（档位 / 后果）；路由外壳追加的「自测 3 题」
@@ -16,8 +17,8 @@
 > 设计板按注册表族 `antennas` 显示 `read`，不新增 `PG_SIG_OVERRIDES`，差异见覆盖矩阵。
 > `S9.pages` 仍为 **198** 张：页面级 +1、骨架 −1（收尾后 186 / 0 / 12）；
 > 板号 **104 / 198**。落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实页面、脚本或数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文 §0–§10 只描述 S9 设计与落板口径；
+> 产品按 token 重写后的映射、取舍与验证见 §11，像素风保留旧版。
 
 ---
 
@@ -41,7 +42,7 @@
    VSWR ↔ 回波损耗 / 回波损耗，公式与三组换算（1.5→14.0 / 2→9.5 / 3→6.0 dB）逐字来自原文。
 5. **03 把 5 档失配排成一条阶梯**。每档给 VSWR、状态词、原文后果、反射功率条（0–30%）、
    回波损耗与失配损耗两组读数；1.0 / 1.5 用绿色、2.0 用金色、3.0 用行动橙、>3 用红色。
-   1.0 档的 0% / 0 dB 与 >3 档的 >25% / <6.0 / >1.25 是端点推得，脚注与数据契约两处标明。
+   端点口径见 §4.5。超过 3:1 时标出反射功率下界，两项损耗只与 3:1 时比较。
 6. **页尾位置不变**。自测 3 题（题库驱动 · 可空）与相关主题 4 条仍由 `main_content.rs` 追加；
    本板只标位置与行为，不复制题目，也不画假按钮。
 7. **能力一条不多**。仍是 7 条馈线 × 3 字段 + 7 条概念 × 2 字段 + 5 档失配 × 2 字段 = **45 段原文**；
@@ -217,12 +218,12 @@
 │ [驻波比] [反射系数] [VSWR ↔ 回波损耗] [回波损耗]                      │
 └───────────────────────────────────────────────────────────────────────┘
 ┌ 03 失配阶梯 / SWR LADDER · 5 档 · 1.0:1 → >3:1 ─────────────────────┐
-│ 反射功率 / 条长 0–30%   回波损耗 / 原文 dB   失配损耗 / 原文 dB       │
+│ 反射功率 / 条长 0–30%   回波损耗和失配损耗 / dB 值或变化方向         │
 │ 01 1.0:1 完全匹配  反射 0%  ▬（空）   回波 —   失配 0 dB             │
 │ 02 1.5:1 可接受    反射 4%  ▬▬        回波 14.0 失配 0.18             │
 │ 03 2.0:1 多数电台  反射 11% ▬▬▬▬      回波 9.5  失配 0.51             │
 │ 04 3.0:1 可能降功率 反射 25% ▬▬▬▬▬▬▬▬  回波 6.0  失配 1.25             │
-│ 05 >3:1 需检查     反射 >25% ▬▬▬▬▬▬▬▬▬▬ 回波 <6.0 失配 >1.25           │
+│ 05 >3:1 需检查     反射 >25% ▬▬▬▬▬▬▬▬▬▬ 回波 更低 失配 更高            │
 └───────────────────────────────────────────────────────────────────────┘
 ┌ 页尾 / AFTER · 路由外壳 · 行为不变 ───────────────────────────────────┐
 │ 01 自测 3 题（题库驱动 · 可空）   02 相关主题（4 条）                 │
@@ -383,7 +384,7 @@
 | 01 | 驻波比 VSWR | 理想 `1:1` | — | 反射波与入射波叠加形成的驻波最大值与最小值之比，理想为 1:1。 |
 | 02 | 反射系数 | 公式 `|Γ| = (VSWR−1)/(VSWR+1)` | — | 反射电压与入射电压之比，|Γ| = (VSWR-1)/(VSWR+1)。 |
 | 03 | VSWR ↔ 回波损耗 | 换算 `RL = 20·lg(1/|Γ|)` | 三行换算：1.5:1 → 14.0 dB；2:1 → 9.5 dB；3:1 → 6.0 dB | 1.5:1 → 14.0 dB；2:1 → 9.5 dB；3:1 → 6.0 dB（RL = 20·lg(1/|Γ|)）。 |
-| 04 | 回波损耗 | 方向 `越大越匹配` | 公式块 `RL = −20·lg|Γ| = 20·lg(1/|Γ|)`；`正值 = 回波损耗 · 负值 = S11` | 入射功率与反射功率之比的分贝数，越大表示匹配越好。惯例取**正值** RL = −20·lg|Γ| = 20·lg(1/|Γ|)；若仪表给出负值，那是 S11（反射系数 dB）。 |
+| 04 | 回波损耗 | 读数方向 `越大越匹配` | 公式块 `RL = −20·lg|Γ| = 20·lg(1/|Γ|)`；`正值 = 回波损耗 · 负值 = S11` | 入射功率与反射功率之比的分贝数，越大表示匹配越好。惯例取**正值** RL = −20·lg|Γ| = 20·lg(1/|Γ|)；若仪表给出负值，那是 S11（反射系数 dB）。 |
 
 - 桌面 3 张器件卡横排、读数 2 × 2；≤900 器件单列；≤640 读数单列。
 - 读数卡的公式与换算都逐字来自第 4–7 条；卡内附加只是把公式 / 换算再排一次，方便扫读。
@@ -398,17 +399,18 @@
 | 02 | 1.5:1 | 可接受 | 约 4% | 14.0 dB | 0.18 dB | 反射约 4%，回波损耗 14.0 dB，失配损耗约 0.18 dB，可接受。 | 绿 |
 | 03 | 2.0:1 | 多数电台 | 约 11% | 9.5 dB | 0.51 dB | 反射约 11%，回波损耗 9.5 dB，失配损耗约 0.51 dB，多数电台可正常工作。 | 金 |
 | 04 | 3.0:1 | 可能降功率 | 约 25% | 6.0 dB | 1.25 dB | 反射约 25%，回波损耗 6.0 dB，失配损耗约 1.25 dB，电台可能自动降功率。 | 行动橙 |
-| 05 | > 3:1 | 需检查 | > 25%（推得） | < 6.0 dB（推得） | > 1.25 dB（推得） | 反射严重，需检查天线或馈线。现代电台会自动降功率保护，不会立即损毁，但效率低下的馈线损耗会被反复反射放大。 | 红 |
+| 05 | > 3:1 | 需检查 | > 25%（推得） | 更低 | 更高 | 反射严重，需检查天线或馈线。现代电台会自动降功率保护，不会立即损毁，但效率低下的馈线损耗会被反复反射放大。 | 红 |
 
 - **行**：桌面 `24px / 1fr / 220px / 180px` 四列；左侧 2px tone 边线形成阶梯；≤1024 变
   `24px / 1fr / 200px`，回波 / 失配读数落到主文下方；≤720 变 `24px / 1fr`，反射条与两组读数都在主文下方。
 - **反射条**：0–30% 线性；1.0 为 0、1.5 为 13.3%、2.0 为 36.7%、3.0 为 83.3%、>3 为满条；
   >3 仍用满条 + `>25%` 文本，不画成“精确等于 30%”。
 - **状态词**：`完全匹配 / 可接受 / 多数电台 / 可能降功率 / 需检查` 只从原文摘出，不是新判据。
-- **图例**：三格 `反射功率 / 条长 0–30%`、`回波损耗 / 原文 dB 值`、`失配损耗 / 原文 dB 值`；
+- **图例**：三格 `反射功率 / 条长 0–30%`、`回波损耗 / dB 值或变化方向`、`失配损耗 / dB 值或变化方向`；
   下方一句 `三个口径并列，不是同一个量；回波损耗与失配损耗不要混读。`
-- **脚注**：`5 档按 core 源顺序；反射 / 回波损耗 / 失配损耗的数字逐字照录；1.0 档的 0% / 0 dB 与 >3 档的
-  >25% / <6.0 / >1.25 由「完全匹配」与相邻档位推得，原文未直接给值。状态词只从原文摘出。`
+- **脚注**：`1:1 时没有反射，失配损耗为 0 dB。驻波比超过 3:1 时，反射功率超过 25%；与 3:1 时相比，回波损耗更低，失配损耗更高。`
+- **比较基准**：3:1 时 `|Γ| = 0.5`，反射功率占比恰为 25%，但回波损耗 `−20·lg|Γ|` 与失配损耗
+  `−10·lg(1−|Γ|²)` 分别约为 6.02060 dB 和 1.24939 dB。第五档比较的是未舍入的值，不能用第四档显示的小数作严格界限。
 
 ### 4.6 页尾（自测 + 相关主题）
 
@@ -576,8 +578,7 @@
 - **匹配分类**：前 3 条是器件 / 条件，后 4 条是读数；只按原文语义分组，顺序不变。
 - **链路位**：5 节点只标 ATU 与巴伦的位置；图注明说「典型链路，实际顺序随设备而定」。
 - **读数卡附加**：三个换算与两条公式逐字来自第 4–7 条；`**正值**` 按强调渲染。
-- **失配阶梯读数**：1.5 / 2.0 / 3.0 的反射 % / 回波 / 失配损耗逐字；1.0 的 0% / 0 dB 与
-  >3 的 >25% / <6.0 / >1.25 由端点推得，脚注与契约两处标明。
+- **失配阶梯读数**：1.5 / 2.0 / 3.0 的反射 % / 回波 / 失配损耗逐字；端点与比较基准见 §4.5。
 - **状态词**：`完全匹配 / 可接受 / 多数电台 / 可能降功率 / 需检查` 从原文摘出。
 - **英文小标**：`FEEDLINE ATLAS` / `MATCHING` / `SWR LADDER` / `READING` 是设计标注，不是产品译文。
 
@@ -665,7 +666,7 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 | 驻波表被当成测量结果 | 页头有刻度与百分比，容易被读成「当前驻波」 | 图注写明「示意，点位取 03 原文」；数据契约标「示意样本」；SVG `aria-hidden`，可见图注承担说明 |
 | 损耗条只覆盖 5 条 | 75Ω / 梯形线没有 14MHz 数值，条不完整 | 显式改显速度因子 / 极低；脚注与契约说明「不由 FEEDLINE_SPECS 补数」 |
 | 链路位被当成安装规范 | `发射机 → 天调 → 馈线 → 巴伦 → 天线` 是典型顺序，实际可能不同 | 链路图注 + 数据契约「示意样本」两处声明；只标 ATU / 巴伦位置 |
-| 端点读数被当成原文 | 1.0 的 0% / 0 dB 与 >3 的 >25% / <6.0 / >1.25 是推得值 | 03 脚注 + 数据契约「端点派生」两处标明；原文三档（1.5 / 2.0 / 3.0）逐字保留 |
+| 端点读数被当成原文 | 3:1 的 dB 值已舍入 | 03 脚注与数据契约说明端点；第五档只标相对 3:1 的损耗方向（§4.5） |
 | `**正值**` 星号 | 产品现行渲染会把 core 的 `**正值**` 显示成字面量星号 | 本板按强调渲染为粗体；建议产品落地时统一按强调处理，属于排版修正，不改文字 |
 | 设计板不是产品 | `s9-fl-*` 类名、`OVR-/feedline`、驻波表 SVG 不进入产品 | 产品落地时按 `docs/ui/*` 与 Kit 重写；本文只提供设计口径 |
 
@@ -696,3 +697,87 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 **类名前缀**：`.s9-fl-page` / `.s9-fl-head` / `.s9-fl-gauge` / `.s9-fl-readout` / `.s9-fl-lines` /
 `.s9-fl-line` / `.s9-fl-chain` / `.s9-fl-device` / `.s9-fl-readcard` / `.s9-fl-step` / `.s9-fl-after` /
 `.s9-fl-layout` / `.s9-fl-contract` / `.s9-fl-family`。所有类名只存在于设计板，不进入产品。
+
+---
+
+## 11. 产品落地记录（2026-12-25）
+
+现代风 `/feedline` 已按本方案落成 S9「匹配链路台」（MATCHING LINE BENCH），像素风保留旧版「页头 + 三段卡片」。审核记录见[审核记录](#review)。
+
+- **文件与划分**：`crates/app/src/pages/feedline/mod.rs` 按皮肤派发（设标题 `shell.matching-feedlines`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `feedline.rs` 拆为 `pixel.rs`（`PixelFeedlinePage`，保留原三段卡片与 `use_knowledge_i18n`）。现代风拆为 `crates/app/src/pages/feedline/modern/` 的 18 个文件：`page.rs`（页头、读数与 01 馈线册同步挂载，02 匹配与读数与 03 失配阶梯各包 `Deferred`）、`head.rs`、`head_side.rs`、`gauge.rs`、`gauge_svg.rs`、`gauge_lite.rs`、`readouts.rs`、`readout.rs`、`lines_panel.rs`、`line_group.rs`、`line_row.rs`、`match_panel.rs`、`chain.rs`、`device_card.rs`、`read_card.rs`、`ladder_panel.rs`、`step_row.rs`、`mod.rs`（词条键表、文案 / 计数 / 格式化助手与 4 条单测）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`ModernPanelFoot`（三个面板脚注）、`Deferred`、`TextValue`、`kit_modern::use_svg_width`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n, core_text_tracked}`、`util::set_title`、`kit::is_modern_at_mount()`。未新增跨页通用组件；页内组件按一文件一组件拆分（驻波表、驻波表 SVG 与窄屏速览分开，馈线组与行分开）。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::feedline::{FEEDLINES, MATCHING, MISMATCH}`（7 条馈线 21 字段 + 7 条概念 14 字段 + 5 档失配 10 字段 = 45 段）。新增 core 呈现派生（均有单测）：
+  - `FeedlineGroup`（`ALL` / `key`）、`FeedlineVelocityRow`、`FeedlineBenchRow`、`FEEDLINE_LOSS_SCALE_DB = 12`、`reference_loss_db`（从说明句解析「14MHz 约 N dB/100m」）、`feedline_bench_row`、`feedline_group_count`、`feedline_loss_pct`（0–12 线性）；75Ω 同轴与梯形线原文没有 14MHz 损耗，`loss_db_per_100m` 为 `None`，不引用 `FEEDLINE_SPECS`。
+  - `MATCHING_CONVERSIONS`（第 6 条原文的三组换算）、`MISMATCH_REFLECT_SCALE_PCT = 30`、`ReflectedPct`、`LossReading`、`MismatchBenchStep`、`MISMATCH_BENCH`、`reflected_bar_pct`（>25% 档按满条 100%）；反射百分比与损耗读数分开建模，端点见 §4.5。
+  - `emphasis_parts`：把说明句的 `**正值**` 拆成加粗片段，译文没有标记时整段普通文本。
+  - `feedline_number`：按语言把读数里的小数点改写成逗号（西语），覆盖 VSWR 比、dB 读数、速度因子与换算对；带单测。
+  - `ham_web_core::page_head_svg::{FL_GAUGE_VIEW_WIDTH, FL_GAUGE_VIEW_HEIGHT, FL_GAUGE_MAX_HEIGHT, FlGaugeGeometry, fl_gauge_geometry}`：与设计板 `responsive-svg.js` 的 `stretch(320, …)` 同口径，横轴按 `x' = a + b·x`（a = 28·(1−b)，b = (vw−48)/272）展开；显示高度封顶 150px，刻度点 r=4、开口箭头 7×8 只随红段右端平移（箭尖距右端 4）；带 3 条单测（含西语逗号小数）。
+- **i18n**：新增 **89** 条三语 `knowledge.fl-*` 词条（初版 87 条，复核后补两条损耗方向词；含页头、驻波表、计数、三组馈线、链路、读数卡和阶梯），计数类词条按 en / es 复数变体提供。复用既有词条：`shell.matching-feedlines`、`knowledge.coax-baluns-atus-swr`、`knowledge.pol-readpath-label`、`knowledge.mdm-concept-count`（`{} 概念`）、`knowledge.wspr-segment-count`（`{} 段文字`）、`exam.formula-item-count`（`{} 条`）、`common.group-count`（`{} 组`）、`tools.nec-line-vf`（速度因子）、`tools.nec-r-loss`（损耗）、`knowledge.aa-label-read`（读法）、`knowledge.formula` / `knowledge.conversion`、`log.antenna`（天线）；`50 Ω / 75 Ω` 与公式不译；读数里的小数点按 `i18n::decimal_comma()` 本地化（西语用逗号：`1,5:1` / `14,0 dB` / `0,66`），core 提供 `feedline_number`。已执行 `cargo make i18n-pack`（三语各 8,514 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/78-feedline.css`（90 个 `md-fl-*` 类，其中 `md-fl-title-en` 走共享页头规则），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板标题名单加入 `.md-fl-*`；`interaction.css` 不把 `.md-fl-page` 加进 `read` 签名排除名单（本页产品签名是 `tools`，该规则不命中）；`instrument_head.rs` 仪器页清单计入本页（40 页）。同步[类名索引](../../ui/modern-classes.md)（4,728 → 4,818 个类、243 组）与[现代风规范](../../ui/modern.md)（网格页头名单、仪器页计数、页头示意 SVG 表、`.md-fl-*` 页面专属类行）。色相只走 token：`--fl-tone` 染线、`--fl-ink` 染文字（浅色下取各色 `-ink` 档达 AA），red 走 `--md-danger` / `--md-danger-ink`。
+- **设计期说明清理**：按[逐页清单](s9-product-copy-cleanup.md)删除页头签名徽标（保留领域标签 `50 Ω / 75 Ω`）、面板 meta 的「原文照录」、面板脚注里的来源 / 派生育法（改为读者提示与口径）、页尾位置与版式状态 / 数据契约 / 族级参考面板；页头计数写作 `7 馈线 · 7 概念 · 5 失配档 · 45 段文字`；读数带第 4 格小注由「外壳追加 · 不复制目标页」改写为实际四条相关主题名；范围说明改为「只做速查…」并只保留损耗计算器边界。页尾自测 3 题与 4 条相关主题仍由路由外壳追加，本页不挂溯源行。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024px` / `900px` / `720px` / `640px` / `480px` 对应产品 `(width < 1024px)` / `< 900px` / `< 720px` / `< 640px` / `< 480px`（1024 / 900 / 720 / 640 / 480 整档保持上一档）；设计板 360 设备档并入 `< 480px`，标题沿用共享仪器页 30 / 26 / 24px。
+  - **窄屏页头顺序**：共享 `ModernInstrumentHead` 的 DOM 为标题 → 副标题 → 驻波表（含领域标签与五档速览）→ 范围说明 / 三档读法索引；`< 1024px` 右栏放 `grid-row: 4`、左栏信息放 `grid-row: 5`（视觉与 DOM 一致；设计板窄屏为左栏信息在前），栏距取设计板 24px（`< 720px` 14px）。
+  - **`**正值**` 强调**：按本方案 §4.4 / §9 建议渲染为粗体「正值」，产品页不再出现字面量星号；英 / 西语译文无标记时按普通文本显示。
+  - **无可见标签控件 / 无控件**：页面没有输入、按钮或链接，因此没有 24px 目标问题；三个面板走 `ModernPanel` 的 `title_id` + `aria_labelledby`，卡片标题用 `h3`（面板 `h2`）避免跳级（设计板为 sr-only `h3` + `h4`）。
+  - **中文小字与长译文**：含汉字的小字走 `--md-text-*`（zh 抬到 12px 起）；驻波表右上轴名走 `--md-text-3xs`（zh 12px，英 / 西语 10px）；纯数字 / 拉丁微标签保持 10–11px；驻波表图例允许在等宽 3 列内换行，容纳西语状态词。
+  - **圆角与边框**：损耗条 / 反射条圆角走 `--md-r-xs`（4px，设计板 3 / 4px 统一到 token 阶梯）；其余面板 `--md-r-md`、卡片 `--md-r-ctl`、行卡 / 标签 `--md-r-xs` / `--md-r-sm` 与设计板一致。
+  - **脚注改写**：01 只留「损耗条按 0–12 dB/100m 线性；75Ω 与梯形线改列速度因子」；02 只留前 3 条 / 后 4 条的分类框架与链路位示意；03 说明两端读数和比较基准（§4.5）；驻波表图注保留「示意……点位对应下方 03 失配阶梯，0% / >25% 为端点推得」。
+  - **标题与范围**：页面计数把设计板「45 段原文」改为「45 段文字」（沿用 WSPR / 极化先例）；范围说明改为「只做速查…」并去掉「静态」与页尾外壳说明。读法键「读数方向」与窄屏速览第五条「> 25%」已同步设计板 `pg_feedline.js`、Pixel Press 快照与像素逐页文档（设计板原为「方向」/「>25%」）。
+  - **西语小数**：读数（换算块、阶梯 VSWR / dB、速度因子、读数小注、图例 / 速览 / 驻波表标签）统一按 `i18n::decimal_comma()` 用逗号小数，与西语知识库译文正文一致；中 / 英文保持点号。
+
+**初次落地时的验证**
+
+- **核心与单测**：`cargo fmt --all --check`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core --lib -- feedline::tests page_head_svg::tests::fl_gauge`（9/9）、`cargo test -p ham-web-app feedline`（4/4）。
+- **静态守卫**（初版记录）：`cargo make i18n-pack i18n-check check-ui check-structure e2e-check` 通过（初版三语各 8,512 条、4818 个 `md-*` 类、78 个分片、495 条 journey；当前三语各 8,514 条）。
+- **开发服（3000，初版记录）**：`feedline_modern.spec.ts` 14/14（页头驻波表与三个面板、驻波表按宽重绘与比例锁定、三语译文与 13 档宽度、5 组 axe 扫描、像素风冒烟）；`responsiveness.spec.ts -g "现代风天线匹配与馈线"` 3/3；`MOBILE_ONLY=/feedline` 与 `I18N_ONLY=/feedline` 的 `mobile_overflow.spec.ts` / `i18n_layout.spec.ts` 现代风、像素风各 3/3。三语验收借助本地补足的 `/data/knowledge-i18n/{en,es}.json`（dev 不跑 postbuild）。
+- **占位复测**：开发构建三语 × 15 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 540 / 480 / 479 / 390 / 360 / 320px）实测，02 匹配与读数最低 853px（中文 1440–1023px；英 996 / 西 1036px），03 失配阶梯最低 567px（中文 1440px；英 612 / 西 656px）；占位取 `52rem`（832px）与 `34rem`（544px），均低于实测下限，首帧不向上收缩。
+- **版面实测**：三语 × 15 档横向溢出均为 0；中文含汉字叶子标签最小字号 12px；驻波表在 ≥ 720px 时高度封顶 150px、viewBox 随宽度展开（桌面 322px 宽、1023px 下 957px 宽），屏幕横纵缩放一致、圆点 r=4；`< 720px` 收起为五行速览。
+- **体积**：主包 wasm raw 12,817,921 → **12,868,173 B**（+50,252 B），br 3,195,743 → **3,208,415 B**（+12,672 B，预算 3,200,000 → 3,225,000 B，余 16,585 B ≈ 0.51%）；样式表 raw 1,570,481 → **1,593,769 B**，br 139,820 → **141,243 B**（+1,423 B，预算 141,000 → 143,000 B，余 1,757 B ≈ 1.23%）；JS 胶水 16,743 → **16,757 B**（+14 B）；`sw.js` 5,252 → **5,248 B**（−4 B）；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 与 [`docs/engineering/performance.md`](../../engineering/performance.md) §5.1 / §5.2 已同步。
+
+<a id="review"></a>
+
+## 12. 产品审核与修复追踪（2026-12-25）
+
+### 初次落地自检
+
+- 页面只复述 core 源数据：损耗条只画说明句写出的 5 个 14 MHz 数值，75Ω 与梯形线显速度因子；失配阶梯 1.0 / >3 的端点值在脚注与 core 注释中均标明推得；状态词只用于扫读。
+- 设计期说明清理见 §11；无签名徽标、无契约 / 版式 / 族级面板、无 `**` 字面量、无页面级标签 / 控件 / 链接。
+- 驻波表 / 速览 / 读法索引 / 读数带 / 链路 / 阶梯图例 / 阶梯列表的 `role` 与 `aria-label` 齐全；SVG `aria-hidden`，图注承担读图说明；面板走 `ModernPanel` 的 `title_id` + `aria_labelledby`；卡片标题不跳级。
+- 三语 × 13 档无横向溢出与内部裁切；中文含汉字叶子 ≥ 12px；5 组 axe（暗 / 亮 × 1440 / 390 zh、亮 1440 es）0 违规。
+- 静态守卫与 `cargo make ci` 通过；像素风保留旧版页头与三段卡片（`feedline_modern.spec.ts` 像素冒烟）。
+
+### `refactory-review` 复核待办
+
+复核范围：相对 `1cd359fc` 的未提交文件（初次复核时 46 个，第二轮为 49 个，见下）。初次自检按语言分别打开页面，未覆盖已挂载组件的语言切换；端点单测也只核对了显示字符串。
+
+- [x] **P2 · 原地切换语言**：中文页面挂载 02、03 后切到英文，速览出现 `Acceptable · 约 4%`，四张卡仍标「读数」。`read_card.rs`、`gauge_lite.rs`、`step_row.rs` 改用响应式闭包。`feedline_modern.spec.ts` 新用例在旧版因四张中文标签未更新而失败；修复后在 390px 下不刷新页面切换中文 → 英文 → 西语 → 中文，读数卡、速览和阶梯均通过。
+- [x] **P3 · 失配阶梯边界**：VSWR = 3.0005 时，回波损耗约 6.01951 dB、失配损耗约 1.24975 dB。`above_three_compares_losses_to_unrounded_values` 用该反例验证 §4.5 的比较基准。已同步三语、S9 和 Pixel Press 快照；浏览器实测两板第五档均为 `> 25% / 更低 / 更高`，图例与脚注一致。
+- [x] **格式与回归**：已清除本文末尾多余空行，`git diff HEAD --check` 通过。复核后的发布版验证见下。
+
+### 修复后验证（2026-12-25）
+
+- `cargo make ci` 通过：含 core 2,380 项、app 274 项单测、三语词典、设计板校验及发布构建。按本次产物更新实测基线后再跑 `cargo make size-check`，68 项资源均在原预算内，见[体积记录](../../engineering/performance.md#51-实测)。
+- 发布版 `/feedline` 的 Playwright 回归 **30/30**：`feedline_modern.spec.ts` 15/15（含原地切换、三语 13 档宽度、5 组 axe、像素风冒烟），`responsiveness.spec.ts` 馈线首帧 3/3；`MOBILE_ONLY=/feedline` 与 `I18N_ONLY=/feedline` 限定的 `mobile_overflow.spec.ts` 和 `i18n_layout.spec.ts` 现代风、像素风各 6/6。
+
+<a id="review-2"></a>
+
+### 第二轮审核与全面修复（2026-12-25）
+
+**审核范围**：相对 `1cd359fc` 的 49 个未提交文件（本轮修复后仍为 49 个），按设计板 / 规范源码逐项对照。审核结论：无 P1 / P2；1:1 版式、设计期说明清理、数据派生、无障碍、首帧占位与像素风回退均通过。5 项 P3 均已修复：
+
+- [x] **P3 · 读法键微文案**：产品 `knowledge.fl-key-direction` 为「读数方向」，设计板原为「方向」；窄屏速览第五条产品为「> 25%」，设计板原为「>25%」。已把设计板 `pg_feedline.js` 与像素逐页文档 / Pixel Press 快照（`press/pages/feedline.js`）同步为「读数方向」「> 25%」，不新增重复中文释义词条。
+- [x] **P3 · 西语小数格式**：西语译文正文用逗号小数，而换算块 / 阶梯 / 速度因子原用点号。core 新增 `feedline_number` 与单测；app 在换算块、阶梯 VSWR / dB、速度因子、读数小注、图例 / 速览 / 驻波表标签统一走 `i18n::decimal_comma()`（`fl_gauge_geometry` 增加 `decimal_comma` 参数并补第 3 条单测）；e2e 更新 es 期望，新增驻波表 SVG 档位标签与原地切换的 VSWR / 换算断言。
+- [x] **P3 · 缺值 / 派生字段**：`line_row.rs` 的 50Ω 行缺 `loss_db_per_100m` 时显示「—」，不再 `unwrap_or(0.0)` 画 0% 条；平衡线行按 `very_low_loss` 决定显示「极低」或「—」。
+- [x] **P3 · `interaction.css` 无效排除**：移除两处 `[data-sig="read"]` 名单中的 `.md-fl-page`（`/feedline` 产品签名是 `tools`，实测 `data-sig="tools"`）。
+- [x] **P3 · 文档计数**：§12 复核范围文件数 46 → 49；§11「初次落地时的验证」已标注为初版记录（当前 15 个用例 / 三语各 8,514 条）。
+
+**核对通过项（本轮实测）**
+
+- 1:1 对照：DOM / CSS 取值与 `pg_feedline.js` / `page-specific.css` `.s9-fl-*` 一致；驻波表 `fl_gauge_geometry` 与 `responsive-svg.js` 的 `stretch(320, …)` 同口径（高度封顶 150px、圆点 r=4、箭头 7×8 只平移）；登记取舍见 §11。
+- 设计期说明清理：无签名徽标 / 版式状态 / 数据契约 / 族级参考 / 页尾位置面板；新文案扫描只命中已登记读图提示与范围说明；zh / en / es 各 89 条 `knowledge.fl-*` 一一对应、无死条目。
+- 三语与本地化：en / es 用当前 `dist/data/knowledge-i18n/{en,es}.json` 在 3000 页面做路由补词典复测，无汉字残留、1440 / 1024 / 720 / 480 / 360 零横向溢出与标签裁切；es 的图例 / 速览 / 驻波表标签 / 换算 / 阶梯 / 速度因子 / 读数小注全为逗号小数，en 保持点号；`feedline_modern.spec.ts` 原地切换用例通过（含 es 逗号断言）。
+- 守卫与单测：`cargo fmt --all --check`、`cargo make i18n-pack i18n-check check-ui check-structure e2e-check readme-check press-check` 通过；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；core `feedline` / `fl_gauge` 12/12、app `feedline` 5/5。
+- 开发服 3000：`feedline_modern.spec.ts` 10 项通过（基础结构、驻波表按宽重绘、原地切换含 es 逗号、zh 译文与 13 档版式、4 组 zh axe、像素风冒烟）；5 个 en / es 用例因 dev 无 `/data/knowledge-i18n/{en,es}.json`（返回 SPA 回退，[`docs/engineering/testing.md`](../../engineering/testing.md) ① 已登记假红）失败，非代码缺陷；`responsiveness.spec.ts -g "现代风天线匹配与馈线"` zh 通过，en / es 2 项同因失败。
+- `cargo make ci` 通过（fmt / clippy / 全量单测 / knowledge-i18n-check / explanations-check / i18n / 设计板与像素风生成物 / 发布构建 / 68 项体积预算）；按本轮实测同步 `perf-budget.json` 与 [`performance.md`](../../engineering/performance.md) §5.1 / §5.2：wasm raw 12,868,531 → 12,870,080 B、br 3,208,624 → 3,209,078 B；样式表 raw −26 B、br 141,243 → 141,283 B；JS 胶水 16,756 B；`sw.js` 5,253 B；`decode-worker.js` 2,896 B 不变；预算上限不变。
+- 未复跑发布版 Playwright（30 项回归）/ `mobile_overflow` / `i18n_layout`：本轮只改读数格式、缺值兜底与文档，DOM 结构与版式未变；上一轮发布版 30/30 与两 spec 各 6/6 记录见上。

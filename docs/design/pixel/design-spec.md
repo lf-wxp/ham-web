@@ -3,7 +3,7 @@
 > **性质**：**Pixel UI 新版设计**。这是新设计，**不沿用旧首页版式与旧版面条款**；
 > 本文是新版版面与信息层级的权威。视觉材质与工程门禁（token、`pxl-*` 类、`check-ui`）仍按
 > [`docs/ui/pixel.md`](../../ui/pixel.md)，但版面条款以本文为准，旧条目在落地时同步改写（§1.4）。
-> 产品代码未改，落地按 §8 的映射逐项拆改动。
+> 产品代码未改，落地按 §8 的映射逐项拆改动；落地后设计版与真实产品页的 UI / 交互变更必须双向同步（[`design/modern/s9-console-design-spec.md`](../modern/s9-console-design-spec.md) §10.2）。
 >
 > **布局基线**：[S9 CONSOLE 首页板](../modern/s9/src/pages/home.js)（`#/home`）与
 > [`s9-console-design-spec.md`](../modern/s9-console-design-spec.md) §3–§8。取的是**布局逻辑与信息层级**

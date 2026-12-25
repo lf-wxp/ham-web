@@ -1,4 +1,4 @@
-//! 天线匹配与馈线速查。
+//! 像素风天线匹配与馈线页：保留旧版页头 + 三段卡片。
 
 use ham_web_core::feedline::{FEEDLINES, MATCHING, MISMATCH};
 use leptos::prelude::*;
@@ -7,11 +7,10 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
+/// 像素风天线匹配与馈线页。
 #[component]
-pub fn FeedlinePage() -> impl IntoView {
-  set_title("shell.matching-feedlines");
+pub fn PixelFeedlinePage() -> impl IntoView {
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();
   view! {

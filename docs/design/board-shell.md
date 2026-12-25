@@ -3,8 +3,9 @@
 > 适用于两个设计板：[S9 CONSOLE](modern/s9-console-design.html) 与 [PIXEL PRESS](pixel/pixel-press.html)。
 > 两者共用同一套外壳结构、导航口径与切换控件；页面内容仍各自独立，不共享类名与 token。
 >
-> 本规范只约束**设计板展示层**，不约束 `crates/app/` 的产品实现；产品落地仍按
-> [`docs/ui/pixel.md`](../ui/pixel.md) 与 [`docs/ui/modern.md`](../ui/modern.md)。
+> 本规范只约束**设计板展示层**的写法与类名 / token，不约束 `crates/app/` 的产品实现；产品落地仍按
+> [`docs/ui/pixel.md`](../ui/pixel.md) 与 [`docs/ui/modern.md`](../ui/modern.md)。设计板与真实产品页的 UI / 交互变更
+> 必须双向同步（[`design/modern/s9-console-design-spec.md`](modern/s9-console-design-spec.md) §10.2）。
 
 ---
 

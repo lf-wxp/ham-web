@@ -3,7 +3,7 @@
 > **性质**：**PIXEL PRESS 设计版**：一个入口设计板，186 个产品页各有页面文件（首页手写 + 185 页逐页设计），设计总版与组件入口按需装载。
 > 共 **186 个产品页 + 1 张设计总版 + 10 个组件 / 规范入口**，左侧与 S9 同为 197 条、7 个分组。
 > 沿用 S9 的页面分区、栅格与模块排布，**替换整套视觉取值**（配色 / 字体 / 图标 / 间距 / 材质）。
-> 产品代码未改。
+> 产品代码未改；后续设计板与真实产品页的 UI / 交互变更必须双向同步（[`design/modern/s9-console-design-spec.md`](../modern/s9-console-design-spec.md) §10.2）。
 >
 > **入口**：[`pixel-press.html`](pixel-press.html)；手写页 `press/pages/{home,spec}.js`；清单 `press/manifest.js`。
 >

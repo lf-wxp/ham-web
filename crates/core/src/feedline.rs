@@ -224,6 +224,291 @@ pub const MISMATCH: &[(&str, &str)] = &[
   ),
 ];
 
+/// 馈线册按特性阻抗分成的三组（顺序即展示顺序）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FeedlineGroup {
+  /// 50 Ω 同轴。
+  Coax50,
+  /// 75 Ω 同轴。
+  Coax75,
+  /// 平衡馈线（平行双线 / 梯形线）。
+  Balanced,
+}
+
+impl FeedlineGroup {
+  /// 三组的展示顺序。
+  pub const ALL: [Self; 3] = [Self::Coax50, Self::Coax75, Self::Balanced];
+
+  /// 稳定的分组键（供页面表与测试对齐）。
+  #[must_use]
+  pub const fn key(self) -> &'static str {
+    match self {
+      Self::Coax50 => "coax50",
+      Self::Coax75 => "coax75",
+      Self::Balanced => "balanced",
+    }
+  }
+}
+
+/// 馈线速度因子的一行（型号 / 介质 + 说明句里的数值）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FeedlineVelocityRow {
+  /// 行标签键：`rg59-solid` / `rg6-foam` / `ladder-450`。
+  pub label: &'static str,
+  /// 说明句里写出的速度因子数值。
+  pub value: &'static str,
+}
+
+const VELOCITY_75: &[FeedlineVelocityRow] = &[
+  FeedlineVelocityRow {
+    label: "rg59-solid",
+    value: "0.66",
+  },
+  FeedlineVelocityRow {
+    label: "rg6-foam",
+    value: "0.82",
+  },
+];
+
+const VELOCITY_LADDER: &[FeedlineVelocityRow] = &[FeedlineVelocityRow {
+  label: "ladder-450",
+  value: "0.88–0.95",
+}];
+
+/// 馈线册一行在呈现层的派生读数。
+///
+/// 这些值只从 `FEEDLINES` 的阻抗与说明句里摘出：`kind` 只取说明句开头的线型词，
+/// `loss_db_per_100m` 只取「14MHz 约 N dB/100m」，`very_low_loss` 只认「损耗极低」。
+/// 75Ω 同轴与梯形线原文没写 14MHz 数值，保持 `None`，不由 `FEEDLINE_SPECS` 补数。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FeedlineBenchRow {
+  /// 所属分组。
+  pub group: FeedlineGroup,
+  /// 线型词键：`thin-coax` / `thick-coax` / `very-thin-coax` /
+  /// `low-loss-thick-coax` / `tv` / `balanced`。
+  pub kind: &'static str,
+  /// 说明句里写出的 14 MHz 参考损耗（dB/100m）。
+  pub loss_db_per_100m: Option<f64>,
+  /// 速度因子行；50Ω 同轴没有。
+  pub velocity_rows: &'static [FeedlineVelocityRow],
+  /// 说明句里是否写明「损耗极低」。
+  pub very_low_loss: bool,
+}
+
+/// 损耗条刻度上限（dB/100m）。
+pub const FEEDLINE_LOSS_SCALE_DB: f64 = 12.0;
+
+/// 从说明句里摘出「14MHz 约 N dB/100m」的 N；未写出时返回 `None`。
+#[must_use]
+pub fn reference_loss_db(desc: &str) -> Option<f64> {
+  let rest = desc.split_once("14MHz 约 ")?.1;
+  rest.split_once(" dB/100m")?.0.trim().parse().ok()
+}
+
+fn feedline_kind(desc: &str) -> Option<&'static str> {
+  if desc.starts_with("低损耗粗同轴") {
+    Some("low-loss-thick-coax")
+  } else if desc.starts_with("极细同轴") {
+    Some("very-thin-coax")
+  } else if desc.starts_with("细同轴") {
+    Some("thin-coax")
+  } else if desc.starts_with("粗同轴") {
+    Some("thick-coax")
+  } else if desc.starts_with("电视用") {
+    Some("tv")
+  } else if desc.starts_with("平衡馈线") {
+    Some("balanced")
+  } else {
+    None
+  }
+}
+
+/// 第 `index` 条馈线的呈现派生（分组 / 线型词 / 损耗 / 速度因子）。
+#[must_use]
+pub fn feedline_bench_row(index: usize) -> Option<FeedlineBenchRow> {
+  let &(_, z0, desc) = FEEDLINES.get(index)?;
+  let group = match z0 {
+    "50 Ω" => FeedlineGroup::Coax50,
+    "75 Ω" => FeedlineGroup::Coax75,
+    "300/450 Ω" => FeedlineGroup::Balanced,
+    _ => return None,
+  };
+  let (velocity_rows, very_low_loss): (&'static [FeedlineVelocityRow], bool) = match group {
+    FeedlineGroup::Coax50 => (&[], false),
+    FeedlineGroup::Coax75 => (VELOCITY_75, false),
+    FeedlineGroup::Balanced => (VELOCITY_LADDER, desc.contains("损耗极低")),
+  };
+  Some(FeedlineBenchRow {
+    group,
+    kind: feedline_kind(desc)?,
+    loss_db_per_100m: reference_loss_db(desc),
+    velocity_rows,
+    very_low_loss,
+  })
+}
+
+/// 一组在 `FEEDLINES` 里的条数（按源顺序计数）。
+#[must_use]
+pub fn feedline_group_count(group: FeedlineGroup) -> usize {
+  (0..FEEDLINES.len())
+    .filter(|&index| feedline_bench_row(index).is_some_and(|row| row.group == group))
+    .count()
+}
+
+/// 损耗条百分比（0–12 dB/100m 线性）。
+#[must_use]
+pub fn feedline_loss_pct(db_per_100m: f64) -> f64 {
+  (db_per_100m / FEEDLINE_LOSS_SCALE_DB * 100.0).clamp(0.0, 100.0)
+}
+
+/// 第 6 条原文里的三组 VSWR → 回波损耗换算（只拆行，不改写数值）。
+pub const MATCHING_CONVERSIONS: &[(&str, &str)] =
+  &[("1.5:1", "14.0 dB"), ("2:1", "9.5 dB"), ("3:1", "6.0 dB")];
+
+/// 反射功率条的刻度上限（%）。
+pub const MISMATCH_REFLECT_SCALE_PCT: f64 = 30.0;
+
+/// 反射功率百分比。只有反射功率在 3:1 处有精确的整数下界。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReflectedPct {
+  Exact(u8),
+  About(u8),
+  GreaterThan(u8),
+}
+
+/// 3:1 的 dB 读数已舍入，超过该档时只能据此标方向，不能拿显示值作严格界限。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LossReading {
+  /// 保留原文的小数位。
+  Db(&'static str),
+  /// 完全匹配时回波损耗趋于无穷，不显示有限读数。
+  Unbounded,
+  LowerThanAtThree,
+  HigherThanAtThree,
+}
+
+/// 失配阶梯一档的呈现派生。
+///
+/// 1.5 / 2.0 / 3.0 三档的百分比、回波损耗与失配损耗逐字取自 `MISMATCH` 说明句；
+/// 1.0 时没有反射，超过 3:1 时反射功率大于 25%，两项损耗与 3:1 的实际值比较。
+/// `state` 与 `tone` 只从说明句语境摘出 / 着色，不新增判据。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MismatchBenchStep {
+  /// 档位文本（`1.0:1`、`> 3:1`）。
+  pub vswr: &'static str,
+  /// 图例与窄屏速览用的短档位（`1.0`、`>3`）。
+  pub short: &'static str,
+  /// 状态词键：`match` / `acceptable` / `most-rigs` / `may-derate` / `check`。
+  pub state: &'static str,
+  /// 色相键：`green` / `gold` / `accent` / `red`。
+  pub tone: &'static str,
+  /// 反射功率。
+  pub reflected_pct: ReflectedPct,
+  /// 回波损耗。
+  pub return_loss: LossReading,
+  /// 失配损耗。
+  pub mismatch_loss: LossReading,
+}
+
+/// 五档失配阶梯（与 `MISMATCH` 同序）。
+pub const MISMATCH_BENCH: &[MismatchBenchStep] = &[
+  MismatchBenchStep {
+    vswr: "1.0:1",
+    short: "1.0",
+    state: "match",
+    tone: "green",
+    reflected_pct: ReflectedPct::Exact(0),
+    return_loss: LossReading::Unbounded,
+    mismatch_loss: LossReading::Db("0"),
+  },
+  MismatchBenchStep {
+    vswr: "1.5:1",
+    short: "1.5",
+    state: "acceptable",
+    tone: "green",
+    reflected_pct: ReflectedPct::About(4),
+    return_loss: LossReading::Db("14.0"),
+    mismatch_loss: LossReading::Db("0.18"),
+  },
+  MismatchBenchStep {
+    vswr: "2.0:1",
+    short: "2.0",
+    state: "most-rigs",
+    tone: "gold",
+    reflected_pct: ReflectedPct::About(11),
+    return_loss: LossReading::Db("9.5"),
+    mismatch_loss: LossReading::Db("0.51"),
+  },
+  MismatchBenchStep {
+    vswr: "3.0:1",
+    short: "3.0",
+    state: "may-derate",
+    tone: "accent",
+    reflected_pct: ReflectedPct::About(25),
+    return_loss: LossReading::Db("6.0"),
+    mismatch_loss: LossReading::Db("1.25"),
+  },
+  MismatchBenchStep {
+    vswr: "> 3:1",
+    short: ">3",
+    state: "check",
+    tone: "red",
+    reflected_pct: ReflectedPct::GreaterThan(25),
+    return_loss: LossReading::LowerThanAtThree,
+    mismatch_loss: LossReading::HigherThanAtThree,
+  },
+];
+
+/// 反射功率条宽度百分比（0–30% 线性，>25% 档按满条画）。
+#[must_use]
+pub fn reflected_bar_pct(step: &MismatchBenchStep) -> f64 {
+  let value = match step.reflected_pct {
+    ReflectedPct::GreaterThan(_) => MISMATCH_REFLECT_SCALE_PCT,
+    ReflectedPct::Exact(value) | ReflectedPct::About(value) => f64::from(value),
+  };
+  (value / MISMATCH_REFLECT_SCALE_PCT * 100.0)
+    .clamp(0.0, 100.0)
+    .round()
+}
+
+/// 把读数里的小数点按语言改写：`decimal_comma` 为真时小数点写成逗号（西语），否则原样返回。
+///
+/// 覆盖源数据里统一以点号书写的读数：VSWR 比（`1.5:1` / `> 3:1`）、dB 读数（`14.0 dB`）、
+/// 速度因子（`0.88–0.95`）与换算对（`1.5:1` / `14.0 dB`）。整数与无小数点文本不受影响。
+#[must_use]
+pub fn feedline_number(text: &str, decimal_comma: bool) -> String {
+  if decimal_comma {
+    text.replace('.', ",")
+  } else {
+    text.to_owned()
+  }
+}
+
+/// 把说明句里的 `**强调**` 拆成（文本, 是否加粗）片段；没有标记时整段为普通文本。
+///
+/// 译文里没有 `**` 时返回单段普通文本；未闭合的 `**` 按普通文本处理。
+#[must_use]
+pub fn emphasis_parts(text: &str) -> Vec<(&str, bool)> {
+  let mut parts = Vec::new();
+  let mut rest = text;
+  let mut bold = false;
+  while let Some(pos) = rest.find("**") {
+    if !bold && rest[pos + 2..].find("**").is_none() {
+      break;
+    }
+    let (before, after) = rest.split_at(pos);
+    if !before.is_empty() {
+      parts.push((before, bold));
+    }
+    rest = &after[2..];
+    bold = !bold;
+  }
+  if !rest.is_empty() {
+    parts.push((rest, bold));
+  }
+  parts
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -238,5 +523,238 @@ mod tests {
       assert!(!z.is_empty());
       assert!(!desc.is_empty());
     }
+  }
+
+  #[test]
+  fn feedline_bench_groups_follow_source() {
+    assert_eq!(FeedlineGroup::ALL.len(), 3);
+    assert_eq!(
+      FeedlineGroup::ALL.map(FeedlineGroup::key),
+      ["coax50", "coax75", "balanced"]
+    );
+    assert_eq!(feedline_group_count(FeedlineGroup::Coax50), 5);
+    assert_eq!(feedline_group_count(FeedlineGroup::Coax75), 1);
+    assert_eq!(feedline_group_count(FeedlineGroup::Balanced), 1);
+
+    let rows: Vec<FeedlineBenchRow> = (0..FEEDLINES.len())
+      .map(|index| feedline_bench_row(index).expect("每个馈线条目都有派生行"))
+      .collect();
+    assert_eq!(rows.len(), FEEDLINES.len());
+    assert_eq!(
+      rows.iter().map(|row| row.kind).collect::<Vec<_>>(),
+      [
+        "thin-coax",
+        "thin-coax",
+        "thick-coax",
+        "very-thin-coax",
+        "low-loss-thick-coax",
+        "tv",
+        "balanced",
+      ]
+    );
+    assert_eq!(
+      rows
+        .iter()
+        .map(|row| row.loss_db_per_100m)
+        .collect::<Vec<_>>(),
+      [
+        Some(6.0),
+        Some(4.0),
+        Some(3.0),
+        Some(11.0),
+        Some(2.0),
+        None,
+        None,
+      ]
+    );
+    assert!(rows[0..5].iter().all(|row| row.velocity_rows.is_empty()));
+    assert_eq!(
+      rows[5].velocity_rows,
+      &[
+        FeedlineVelocityRow {
+          label: "rg59-solid",
+          value: "0.66"
+        },
+        FeedlineVelocityRow {
+          label: "rg6-foam",
+          value: "0.82"
+        },
+      ]
+    );
+    assert_eq!(
+      rows[6].velocity_rows,
+      &[FeedlineVelocityRow {
+        label: "ladder-450",
+        value: "0.88–0.95"
+      }]
+    );
+    assert!(!rows[5].very_low_loss);
+    assert!(rows[6].very_low_loss);
+    for (index, row) in rows.iter().enumerate() {
+      for vf in row.velocity_rows {
+        assert!(
+          FEEDLINES[index].2.contains(vf.value),
+          "第 {} 条说明应含速度因子 {}",
+          index + 1,
+          vf.value
+        );
+      }
+    }
+    assert!(feedline_bench_row(FEEDLINES.len()).is_none());
+  }
+
+  #[test]
+  fn feedline_bench_group_assignment_is_explicit() {
+    let groups: Vec<FeedlineGroup> = (0..FEEDLINES.len())
+      .map(|index| {
+        feedline_bench_row(index)
+          .map(|row| row.group)
+          .expect("派生行")
+      })
+      .collect();
+    assert_eq!(
+      groups,
+      [
+        FeedlineGroup::Coax50,
+        FeedlineGroup::Coax50,
+        FeedlineGroup::Coax50,
+        FeedlineGroup::Coax50,
+        FeedlineGroup::Coax50,
+        FeedlineGroup::Coax75,
+        FeedlineGroup::Balanced,
+      ]
+    );
+  }
+
+  #[test]
+  fn feedline_loss_bar_uses_linear_scale() {
+    assert_eq!(reference_loss_db("x 14MHz 约 6 dB/100m y"), Some(6.0));
+    assert_eq!(reference_loss_db("没有损耗数字"), None);
+    let rows = [6.0, 4.0, 3.0, 11.0, 2.0];
+    let pct: Vec<f64> = rows.iter().map(|&db| feedline_loss_pct(db)).collect();
+    for (got, expected) in pct
+      .iter()
+      .zip([50.0, 100.0 / 3.0, 25.0, 1100.0 / 12.0, 50.0 / 3.0])
+    {
+      assert!((got - expected).abs() < 1e-9, "{got} != {expected}");
+    }
+    assert_eq!(FEEDLINE_LOSS_SCALE_DB, 12.0);
+  }
+
+  #[test]
+  fn matching_conversions_appear_in_source() {
+    for (vswr, rl) in MATCHING_CONVERSIONS {
+      let pair = format!("{vswr} → {rl}");
+      assert!(
+        MATCHING[5].1.contains(&pair),
+        "第 6 条原文应含换算「{pair}」"
+      );
+    }
+  }
+
+  #[test]
+  fn mismatch_bench_matches_source() {
+    assert_eq!(MISMATCH_BENCH.len(), MISMATCH.len());
+    assert_eq!(
+      MISMATCH_BENCH
+        .iter()
+        .map(|step| step.state)
+        .collect::<Vec<_>>(),
+      ["match", "acceptable", "most-rigs", "may-derate", "check"]
+    );
+    assert_eq!(
+      MISMATCH_BENCH
+        .iter()
+        .map(|step| step.short)
+        .collect::<Vec<_>>(),
+      ["1.0", "1.5", "2.0", "3.0", ">3"]
+    );
+    assert_eq!(
+      MISMATCH_BENCH
+        .iter()
+        .map(|step| step.tone)
+        .collect::<Vec<_>>(),
+      ["green", "green", "gold", "accent", "red"]
+    );
+    for (index, step) in MISMATCH_BENCH.iter().enumerate() {
+      assert_eq!(MISMATCH[index].0, format!("VSWR {}", step.vswr));
+    }
+    // 中间三档的数字逐字来自说明句。
+    for (index, (pct, rl, ml)) in [
+      (1usize, (4, "14.0", "0.18")),
+      (2, (11, "9.5", "0.51")),
+      (3, (25, "6.0", "1.25")),
+    ] {
+      let step = MISMATCH_BENCH[index];
+      let source = MISMATCH[index].1;
+      assert_eq!(step.reflected_pct, ReflectedPct::About(pct));
+      assert_eq!(step.return_loss, LossReading::Db(rl));
+      assert_eq!(step.mismatch_loss, LossReading::Db(ml));
+      assert!(source.contains(&format!("约 {pct}%")));
+      assert!(source.contains(&format!("回波损耗 {rl} dB")));
+      assert!(source.contains(&format!("失配损耗约 {ml} dB")));
+    }
+    assert_eq!(MISMATCH[0].1, "完全匹配，功率全部传输。");
+    assert_eq!(MISMATCH_BENCH[0].reflected_pct, ReflectedPct::Exact(0));
+    assert_eq!(MISMATCH_BENCH[0].return_loss, LossReading::Unbounded);
+    assert_eq!(MISMATCH_BENCH[0].mismatch_loss, LossReading::Db("0"));
+    assert!(MISMATCH[4].1.contains("需检查"));
+    assert_eq!(
+      MISMATCH_BENCH
+        .iter()
+        .map(reflected_bar_pct)
+        .collect::<Vec<_>>(),
+      [0.0, 13.0, 37.0, 83.0, 100.0]
+    );
+    assert_eq!(MISMATCH_REFLECT_SCALE_PCT, 30.0);
+  }
+
+  #[test]
+  fn above_three_compares_losses_to_unrounded_values() {
+    use crate::meters::{return_loss_db, rho_of_swr};
+
+    // 刚超过 3:1 时，两项损耗仍分别在 6.0 以上、1.25 以下。
+    let swr = 3.0005;
+    let reflected = |swr| rho_of_swr(swr).powi(2);
+    let mismatch_db = |swr| -10.0 * (1.0 - reflected(swr)).log10();
+    let step = MISMATCH_BENCH[4];
+    assert_eq!(reflected(3.0), 0.25);
+    assert!(reflected(swr) > 0.25);
+    assert_eq!(step.reflected_pct, ReflectedPct::GreaterThan(25));
+    assert!(6.0 < return_loss_db(swr) && return_loss_db(swr) < return_loss_db(3.0));
+    assert_eq!(step.return_loss, LossReading::LowerThanAtThree);
+    assert!(mismatch_db(3.0) < mismatch_db(swr) && mismatch_db(swr) < 1.25);
+    assert_eq!(step.mismatch_loss, LossReading::HigherThanAtThree);
+  }
+
+  #[test]
+  fn feedline_number_localizes_decimal_separator() {
+    assert_eq!(feedline_number("1.5:1", false), "1.5:1");
+    assert_eq!(feedline_number("1.5:1", true), "1,5:1");
+    assert_eq!(feedline_number("14.0 dB", true), "14,0 dB");
+    assert_eq!(feedline_number("0.88–0.95", true), "0,88–0,95");
+    assert_eq!(feedline_number("> 3:1", true), "> 3:1");
+    assert_eq!(feedline_number("0 dB", true), "0 dB");
+    assert_eq!(feedline_number("1:1", true), "1:1");
+  }
+
+  #[test]
+  fn emphasis_parts_splits_bold_markers() {
+    assert_eq!(
+      emphasis_parts("惯例取**正值** RL = −20·lg|Γ|"),
+      [
+        ("惯例取", false),
+        ("正值", true),
+        (" RL = −20·lg|Γ|", false)
+      ]
+    );
+    assert_eq!(emphasis_parts("没有标记"), [("没有标记", false)]);
+    assert_eq!(emphasis_parts("未闭合 **正值"), [("未闭合 **正值", false)]);
+    let text = MATCHING[6].1;
+    assert!(
+      emphasis_parts(text)
+        .iter()
+        .any(|&(part, bold)| part == "正值" && bold)
+    );
   }
 }

@@ -46,7 +46,7 @@
 
 **【必须】本规范不约束**：
 
-- 产品代码 `crates/app/`、`style/modern/`、`kit_modern/`、`components/` 的现行写法 —— 那些以 [`docs/README.md`](../../README.md) 索引下的 `docs/ui/*.md`、`docs/engineering/*.md` 为准（例如 `AGENTS.md` 的硬规则、`docs/ui/motion.md §五` 的弹层口径）。两套适用范围不同，不要互相套用取值。
+- 产品代码 `crates/app/`、`style/modern/`、`kit_modern/`、`components/` 的现行写法 —— 那些以 [`docs/README.md`](../../README.md) 索引下的 `docs/ui/*.md`、`docs/engineering/*.md` 为准（例如 `AGENTS.md` 的硬规则、`docs/ui/motion.md §五` 的弹层口径）。两套适用范围不同，不要互相套用取值；但**设计板与真实产品页的 UI / 交互变更必须双向同步**（§10.2）。
 - `s9-console-ui-prompts.md` 的生图提示词内容 —— 它是面向图像模型的**设计提案**，每条提示词自包含，见 §1.4。
 - 打印输出的分页与纸张参数（`@media print` 的自有规则）。
 
@@ -78,7 +78,7 @@
 | `s9-console-design-spec.md` | 现行开发规范（本文件） | 唯一完整规则表述 |
 | `s9-console-ui-prompts.md` | 生图提示词交付稿 | 只表达视觉意图；取值已过期，见 §1.3 |
 | `docs/README.md` + `docs/ui/*.md` | 产品代码现行规范 | 另一适用范围，见 §1.1 |
-| `AGENTS.md` | 仓库级硬规则入口 | 产品代码约束，不覆盖设计板 |
+| `AGENTS.md` | 仓库级硬规则入口 | 覆盖产品代码与设计板；含设计板 ↔ 产品页 UI / 交互双向同步约束 |
 
 三份设计稿都在 `docs/design/`，与产品代码的现行规范分开归类，理由见 §10.5。
 
@@ -990,8 +990,11 @@ PY
 
 ### 10.2 改动同步矩阵
 
+**【必须】设计板 ↔ 真实产品页的 UI / 交互双向同步**：不论改动发生在设计板（S9 / PIXEL PRESS）还是真实产品页（`crates/app/` 的现代风 / 像素风），只要涉及 UI 或交互 —— 版式、组件、状态、动效、交互行为 —— 都在同一次改动里同步到另一侧，保持两边的 UI 与交互设计统一，不得只改一边留待以后。设计板专用说明块（版式状态 / 数据契约 / 族级参考、`STATIC · SIG` 徽标等）与 `s9-*` / `md-*` 类名仍各归各侧（§1.1、[`docs/ui/modern.md`](../../ui/modern.md) §5.3）。
+
 | 改了什么 | 必须同步 |
 | --- | --- |
+| 改设计板或产品页的 UI / 交互（版式、组件、状态、动效、交互行为） | 另一侧同步：设计板 ↔ 真实产品页，保持两边的 UI 与交互设计统一（见本节开头） |
 | 新增 / 改 token 值 | `:root`、亮色覆盖、`kitall` 09 契约表、本文档 §3、截图基准 |
 | 新增 / 改动画档 | `:root` 或 `S9.motion`、`components` 状态矩阵表、本文档 §3.4 / §6.1 |
 | 新增 / 改浮层 | `--z-*` 取号、`S9.closeAll` / `open*` 的 `CLOSED` 处理、`hidePortals` 清状态、本文档 §4.4 / §6.2 |

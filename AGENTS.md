@@ -30,6 +30,7 @@
 - **窄屏页头右栏与示意图**：`<1024` 页头右栏（监看 / 图例 / 索引卡）落到页头下方铺满整宽，不保留桌面定宽或居中限宽；固定 `viewBox` 的页头示意 / 监看 SVG（包括 `width: 100%` + 固定高度的监看小图）与卡片内示意小图（路径剖面、响应曲线、波形、统计卡火花线等）都按元素尺寸重绘（几何在 `ham-web-core::page_head_svg`、整幅示意图宽度观察走 `kit_modern::use_box_width`、固定高度小图走 `kit_modern::use_svg_width`、宽高随断点或容器变化的小图走 `kit_modern::use_svg_size`、设计板走 `docs/design/responsive-svg.js` 的 `specs`，页内小图用 `fit: 'box'`），页头高度不超过原紧凑上限，不许等比拉高、让图形缩在拉宽的盒子里或 `preserveAspectRatio="none"` 拉伸；月牙 / 卫星 / 圆点 / 条形等正形图元保持原尺寸与比例，不随宽度压扁；图标 / 符号 / 插图 / 地图等固定比例小图不强行横向重绘，按 `viewBox` 比例锁盒居中（`max-width` / `width: auto` + 高度 auto；地图保留 `meet` 等比留白），盒宽不得与 `viewBox` 比例脱节。已落地清单与参照见 [`docs/ui/modern.md`](docs/ui/modern.md) §3 · [`docs/design/modern/s9-console-design-spec.md`](docs/design/modern/s9-console-design-spec.md) §3.8
 - **加 / 删现代风 `md-*` 类名要同步改 [`docs/ui/modern-classes.md`](docs/ui/modern-classes.md)**（`check-structure` 精确双向校验）。
 - **设计板里的说明文字不进产品页**：`STATIC · 编译期` / `SIG · READ` 等签名徽标、面板脚注里的「逐字照录原文 / 呈现派生 / 原文顺序 / 去重 / core」、设计板专用的数据契约 / 版式 / 口径边界面板都是**设计期说明**，落到现代风页面时删除或改写成读者语言；只保留读图提示、范围说明与统计口径。重构 S9 页面前先看 [`docs/ui/modern.md`](docs/ui/modern.md) §5.3 与 [`docs/design/modern/s9-product-copy-cleanup.md`](docs/design/modern/s9-product-copy-cleanup.md)。
+- **设计板与真实产品页的 UI / 交互变更必须双向同步**：不论改的是设计板还是真实产品页，只要涉及版式、组件、状态、动效或交互行为，同一次改动里都要同步到另一侧，保持两边的 UI 与交互设计统一；不得只改一侧留待以后。类名 / token / DOM 结构仍各归各侧，设计板说明块不进产品页（见上一条）。→ [`docs/design/modern/s9-console-design-spec.md`](docs/design/modern/s9-console-design-spec.md) §10.2 · [`docs/README.md`](docs/README.md)「design / 设计稿」
 
 ### 代码与文案
 

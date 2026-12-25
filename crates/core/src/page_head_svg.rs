@@ -1855,6 +1855,127 @@ pub fn pol_wavefront_geometry(display_width: f64) -> PolWavefrontGeometry {
   }
 }
 
+/// 馈线页头驻波表的原始 viewBox 宽高与高度上限。
+pub const FL_GAUGE_VIEW_WIDTH: f64 = 320.0;
+pub const FL_GAUGE_VIEW_HEIGHT: f64 = 150.0;
+pub const FL_GAUGE_MAX_HEIGHT: f64 = 150.0;
+
+/// 馈线页头驻波表的重绘几何（viewBox 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlGaugeGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+fn escape_xml_text(text: &str) -> String {
+  text
+    .replace('&', "&amp;")
+    .replace('<', "&lt;")
+    .replace('>', "&gt;")
+}
+
+/// 天线匹配与馈线页头驻波表：横轴按反射系数 0–0.6 展开，标出五档点位与百分比。
+///
+/// 显示高度封顶 150px；左端固定 x=28、右端固定 x=vw−20，中间三段区间、刻度与
+/// 文字按 `x' = a + b·x`（a = 28·(1−b)，b = (vw−48)/272）横向展开；刻度点半径与
+/// 字号保持原单位，开口箭头 7×8 只跟随红段右端平移（箭尖距右端 4）。
+/// `reflected_label` 是 SVG 右上角的轴名，由调用方按界面语言传入；
+/// `decimal_comma` 为真时 VSWR 档位文字改用逗号小数（西语），百分比为整数不受影响。
+pub fn fl_gauge_geometry(
+  display_width: f64,
+  reflected_label: &str,
+  decimal_comma: bool,
+) -> FlGaugeGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    FL_GAUGE_VIEW_WIDTH,
+    FL_GAUGE_VIEW_HEIGHT,
+    FL_GAUGE_MAX_HEIGHT,
+  );
+  let b = (vw - 48.0) / 272.0;
+  let a = 28.0 * (1.0 - b);
+  let x = |value: f64| a + b * value;
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<line class="md-fl-g-zone md-fl-g-green" x1="28" y1="86" x2="{}" y2="86"></line>"#,
+      r#"<line class="md-fl-g-zone md-fl-g-gold" x1="{}" y1="86" x2="{}" y2="86"></line>"#,
+      r#"<line class="md-fl-g-zone md-fl-g-red" x1="{}" y1="86" x2="{}" y2="86"></line>"#,
+    ),
+    num(x(179.0)),
+    num(x(179.0)),
+    num(x(255.0)),
+    num(x(255.0)),
+    num(x(300.0)),
+  );
+  for tick in [28.0, 119.0, 179.0, 255.0] {
+    let _ = write!(
+      markup,
+      r#"<line class="md-fl-g-tick" x1="{}" y1="78" x2="{}" y2="94"></line>"#,
+      num(x(tick)),
+      num(x(tick)),
+    );
+  }
+  for (tone, value) in [
+    ("green", 28.0),
+    ("green", 119.0),
+    ("gold", 179.0),
+    ("accent", 255.0),
+  ] {
+    let _ = write!(
+      markup,
+      r#"<circle class="md-fl-g-dot" data-tone="{tone}" cx="{}" cy="86" r="4"></circle>"#,
+      num(x(value)),
+    );
+  }
+  let _ = write!(
+    markup,
+    r#"<path class="md-fl-g-open" d="M{} 82l7 4-7 4"></path>"#,
+    num(x(300.0) - 11.0),
+  );
+  for (value, anchor, text) in [
+    (28.0, "start", "1.0"),
+    (119.0, "middle", "1.5"),
+    (179.0, "middle", "2.0"),
+    (255.0, "middle", "3.0"),
+    (300.0, "end", "&gt;3"),
+  ] {
+    let text = crate::feedline::feedline_number(text, decimal_comma);
+    let _ = write!(
+      markup,
+      r#"<text class="md-fl-g-v" x="{}" y="62" text-anchor="{anchor}">{text}</text>"#,
+      num(x(value)),
+    );
+  }
+  for (value, anchor, text) in [
+    (28.0, "start", "0%"),
+    (119.0, "middle", "4%"),
+    (179.0, "middle", "11%"),
+    (255.0, "middle", "25%"),
+    (300.0, "end", "&gt;25%"),
+  ] {
+    let _ = write!(
+      markup,
+      r#"<text class="md-fl-g-p" x="{}" y="114" text-anchor="{anchor}">{text}</text>"#,
+      num(x(value)),
+    );
+  }
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<text class="md-fl-g-axis-label" x="28" y="32" text-anchor="start">VSWR</text>"#,
+      r#"<text class="md-fl-g-axis-label" x="{}" y="32" text-anchor="end">{}</text>"#,
+    ),
+    num(x(300.0)),
+    escape_xml_text(reflected_label),
+  );
+  FlGaugeGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(FL_GAUGE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -2632,5 +2753,121 @@ mod tests {
         .contains(r#"class="md-pol-s-label" x="526" y="94">H</text>"#)
     );
     assert_ne!(wide.markup, pol_wavefront_geometry(320.0).markup);
+  }
+
+  #[test]
+  fn fl_gauge_geometry_keeps_base_layout_at_natural_width() {
+    for width in [0.0, -10.0, f64::NAN, 280.0, 320.0] {
+      assert_eq!(
+        fl_gauge_geometry(width, "反射功率", false).view_box,
+        "0 0 320 150"
+      );
+    }
+    let base = fl_gauge_geometry(320.0, "反射功率", false);
+    assert!(base.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-green" x1="28" y1="86" x2="179" y2="86"></line>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-gold" x1="179" y1="86" x2="255" y2="86"></line>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-red" x1="255" y1="86" x2="300" y2="86"></line>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-fl-g-tick" x1="119" y1="78" x2="119" y2="94"></line>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<circle class="md-fl-g-dot" data-tone="green" cx="28" cy="86" r="4"></circle>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<circle class="md-fl-g-dot" data-tone="accent" cx="255" cy="86" r="4"></circle>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-fl-g-open" d="M289 82l7 4-7 4"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-fl-g-v" x="300" y="62" text-anchor="end">&gt;3</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-fl-g-p" x="300" y="114" text-anchor="end">&gt;25%</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-fl-g-axis-label" x="28" y="32" text-anchor="start">VSWR</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-fl-g-axis-label" x="300" y="32" text-anchor="end">反射功率</text>"#)
+    );
+  }
+
+  #[test]
+  fn fl_gauge_geometry_stretches_zones_and_keeps_marks_round() {
+    let wide = fl_gauge_geometry(900.0, "Reflected power", false);
+    assert_eq!(wide.view_box, "0 0 900 150");
+    let shown_height = 900.0 * 150.0 / 900.0;
+    assert!(shown_height <= FL_GAUGE_MAX_HEIGHT + 1e-2);
+    // 左端固定 28、右端固定 vw−20；中段按 (vw−48)/272 线性拉开。
+    assert!(wide.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-green" x1="28" y1="86" x2="500.99" y2="86"></line>"#
+    ));
+    assert!(wide.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-gold" x1="500.99" y1="86" x2="739.04" y2="86"></line>"#
+    ));
+    assert!(wide.markup.contains(
+      r#"<line class="md-fl-g-zone md-fl-g-red" x1="739.04" y1="86" x2="880" y2="86"></line>"#
+    ));
+    assert!(wide.markup.contains(
+      r#"<circle class="md-fl-g-dot" data-tone="green" cx="313.04" cy="86" r="4"></circle>"#
+    ));
+    // 开口箭头保持 7×8，只跟随红段右端平移（箭尖距右端 4）。
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-fl-g-open" d="M869 82l7 4-7 4"></path>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"class="md-fl-g-axis-label" x="880" y="32" text-anchor="end">Reflected power</text>"#
+    ));
+    assert_ne!(
+      wide.markup,
+      fl_gauge_geometry(320.0, "Reflected power", false).markup
+    );
+    assert_eq!(fl_gauge_geometry(322.0, "x", false).view_box, "0 0 322 150");
+    assert!(
+      fl_gauge_geometry(360.0, "A & B <ok>", false)
+        .markup
+        .contains("A &amp; B &lt;ok&gt;")
+    );
+  }
+
+  #[test]
+  fn fl_gauge_geometry_localizes_vswr_labels_with_decimal_comma() {
+    let es = fl_gauge_geometry(320.0, "Potencia reflejada", true);
+    assert_eq!(es.view_box, "0 0 320 150");
+    for label in ["1,0", "1,5", "2,0", "3,0"] {
+      assert!(
+        es.markup.contains(&format!(">{label}</text>")),
+        "西语档位缺少 {label}：{}",
+        es.markup
+      );
+    }
+    assert!(es.markup.contains(r#""end">&gt;3</text>"#));
+    assert!(es.markup.contains(r#">0%</text>"#));
+    assert!(es.markup.contains(r#">25%</text>"#));
+    assert!(!es.markup.contains(">1.0<"));
+    assert!(!es.markup.contains(">2.0<"));
+    let zh = fl_gauge_geometry(320.0, "反射功率", false);
+    assert!(zh.markup.contains(r#">1.0</text>"#));
   }
 }

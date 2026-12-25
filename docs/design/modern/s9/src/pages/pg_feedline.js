@@ -186,7 +186,7 @@ S9.FL_MATCH = [
     tag: '读数 04',
     term: '回波损耗',
     read: '越大越匹配',
-    keyLabel: '方向',
+    keyLabel: '读数方向',
     text: '入射功率与反射功率之比的分贝数，越大表示匹配越好。惯例取**正值** RL = −20·lg|Γ| = 20·lg(1/|Γ|)；若仪表给出负值，那是 S11（反射系数 dB）。',
     tone: 'blue',
   },
@@ -219,8 +219,8 @@ S9.FL_CHAIN_NOTES = [
 
 /* crates/core/src/feedline.rs::MISMATCH（5 档逐字照录）。
    state / tone / pct / rl / loss 是版式派生：
-   pct 与 rl / loss 只摘原文里的数字；1.0 的 0% / 0 dB 与 >3 的 >25% / <6.0 / >1.25
-   由「完全匹配」与相邻档位推得，脚注与数据契约都标明。 */
+   中间三档摘原文数字。3:1 的 dB 读数已舍入，不能充当严格界限；
+   >3:1 只标反射功率下界和相对 3:1 的损耗变化方向。 */
 S9.FL_MISMATCH = [
   {
     no: '01',
@@ -273,8 +273,8 @@ S9.FL_MISMATCH = [
     tone: 'red',
     pct: '> 25%',
     bar: 30,
-    rl: '< 6.0 dB',
-    loss: '> 1.25 dB',
+    rl: '更低',
+    loss: '更高',
     text: '反射严重，需检查天线或馈线。现代电台会自动降功率保护，不会立即损毁，但效率低下的馈线损耗会被反复反射放大。',
   },
 ];
@@ -337,7 +337,7 @@ S9.flGaugeLite = () => `<div class="s9-fl-gauge-lite" role="list" aria-label="�
   <span role="listitem" data-tone="green"><b class="s9-mono">1.5</b><i>可接受 · 约 4%</i></span>
   <span role="listitem" data-tone="gold"><b class="s9-mono">2.0</b><i>多数电台 · 约 11%</i></span>
   <span role="listitem" data-tone="accent"><b class="s9-mono">3.0</b><i>可能降功率 · 约 25%</i></span>
-  <span role="listitem" data-tone="red"><b class="s9-mono">&gt;3</b><i>需检查 · &gt;25%</i></span>
+  <span role="listitem" data-tone="red"><b class="s9-mono">&gt;3</b><i>需检查 · &gt; 25%</i></span>
 </div>`;
 
 S9.flLineRead = (l) => {
@@ -514,12 +514,12 @@ S9.B.pg_feedline = () => {
     <h3 class="s9-sr-only" id="fl-ladder-h">失配阶梯：5 档</h3>
     <div class="s9-fl-ladder-legend" role="list" aria-label="失配的三个读数">
       <span role="listitem"><b>反射功率</b><i>条长 · 0–30%</i></span>
-      <span role="listitem"><b>回波损耗</b><i>原文 dB 值</i></span>
-      <span role="listitem"><b>失配损耗</b><i>原文 dB 值</i></span>
+      <span role="listitem"><b>回波损耗</b><i>dB 值或变化方向</i></span>
+      <span role="listitem"><b>失配损耗</b><i>dB 值或变化方向</i></span>
     </div>
     <p class="s9-fl-ladder-note">三个口径并列，不是同一个量；回波损耗与失配损耗不要混读。</p>
     <ol class="s9-fl-ladder">${S9.FL_MISMATCH.map(S9.flStep).join('')}</ol>
-    <div class="s9-fl-ladder-foot">${F.note('5 档按 core 源顺序；反射 / 回波损耗 / 失配损耗的数字逐字照录；1.0 档的 0% / 0 dB 与 >3 档的 >25% / <6.0 / >1.25 由「完全匹配」与相邻档位推得，原文未直接给值。状态词「完全匹配 / 可接受 / 多数电台 / 可能降功率 / 需检查」只从原文摘出。')}</div>
+    <div class="s9-fl-ladder-foot">${F.note('1:1 时没有反射，失配损耗为 0 dB。驻波比超过 3:1 时，反射功率超过 25%；与 3:1 时相比，回波损耗更低，失配损耗更高。')}</div>
   `, { className: 's9-fl-ladder-panel', attrs: `aria-labelledby="fl-ladder-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 失配阶梯 / SWR LADDER', `${P.mismatch} 档 · 1.0:1 → >3:1 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
@@ -583,7 +583,7 @@ S9.B.pg_feedline = () => {
           [F.mono('速度因子'), '75Ω：0.66 / 0.82；梯形线：0.88–0.95', 'FEEDLINES 第 6、7 条原文', F.badge('原文摘录')],
           [F.mono('匹配分类'), `${nDevice} 器件 · ${nCondition} 条件 · ${P.readings} 读数`, '设计板派生 · 只按原文语义分组', F.badge('派生')],
           [F.mono('链路位'), '发射机 → 天调 → 馈线 → 巴伦 → 天线', '设计板绘制 · 只标 ATU / 巴伦位置', F.badge('示意样本')],
-          [F.mono('失配阶梯读数'), '反射 % / 回波损耗 / 失配损耗；1.0 与 >3 端点为推得值', 'MISMATCH 原文 + 端点派生', F.badge('派生')],
+          [F.mono('失配阶梯读数'), '中间三档摘原文；1:1 无反射，超过 3:1 标反射功率下界和相对 3:1 的损耗方向', 'MISMATCH 原文 + 端点派生', F.badge('派生')],
           [F.mono('页尾自测'), '/feedline → 天线，A 类题库抽 3 题', 'topic_quiz::TOPIC_TOPS + TopicQuiz', F.badge('本地题库 · 可空')],
           [F.mono('相关主题'), `${P.related} 条：天线型式 · 线材与连接器 · 天线调试 · 测量仪表`, 'core::related::RELATED', F.badge('静态数据', 'accent')],
           [F.mono('站内搜索'), `${P.search} 条知识条目 + 页面入口`, 'core::search', F.badge('外壳能力')],

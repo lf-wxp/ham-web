@@ -22,6 +22,7 @@
 | 没走组件的原生元素（「刻意的例外」） | [`ui/pixel.md`](ui/pixel.md) §10 |
 | 改界面文案 / 译文 | [`data/i18n.md`](data/i18n.md) |
 | 重构现代风页面（别把设计板说明抄进产品页） | [`ui/modern.md`](ui/modern.md) §5.3（规则）· [`design/modern/s9-product-copy-cleanup.md`](design/modern/s9-product-copy-cleanup.md)（自查清单与逐页先例） |
+| 改设计板或产品页的 UI / 交互 | 两侧必须双向同步：[`design/modern/s9-console-design-spec.md`](design/modern/s9-console-design-spec.md) §10.2 |
 | 改完界面怎么验、e2e 红了怎么排障 | [`engineering/testing.md`](engineering/testing.md) |
 | 提交前要跑什么 | [`engineering/code-quality.md`](engineering/code-quality.md) §2 |
 | 新增解码器 / worker 错误码 | [`domain/decode-worker-protocol.md`](domain/decode-worker-protocol.md) |
@@ -40,7 +41,7 @@
 | [`data/`](#data--数据与内容) | 外部数据、题库、解析、文案怎么维护 | 规范 + 流程 |
 | [`reference/`](#reference--速查) | 有哪些路由 / 存储 key / 接口 / 功能 | 速查（多由代码派生，工具对账） |
 | [`domain/`](#domain--领域功能) | 某个领域功能的协议、口径与验收 | 规范 |
-| [`design/`](#design--设计稿) | 独立设计（S9 CONSOLE / Pixel 新版设计）长什么样、怎么改、怎么出图 | 设计板与新版设计规范（**不约束现行产品代码**） |
+| [`design/`](#design--设计稿) | 设计板（S9 CONSOLE / Pixel 新版设计）长什么样、怎么改、怎么出图 | 设计板与新版设计规范（**不约束产品代码的实现写法**；UI / 交互变更须与产品页双向同步） |
 
 ### ui / 界面（两套皮肤）
 
@@ -101,8 +102,10 @@
 ### design / 设计稿
 
 按皮肤分目录：`design/modern/` 是 S9 CONSOLE 与现代风设计稿，`design/pixel/` 是像素风新版设计。
-设计独立于产品代码：约束的是设计本身，**不是** `crates/app/` 的现行写法。像素风新版设计（`design/pixel/`）
-是下一版的版面与信息层级目标，落地前不改变现行产品代码；材质与工程规则仍以 `ui/` 为准。
+设计板不约束产品代码的**实现写法**（类名 / token / 文件结构不互抄）；但**设计板与真实产品页的 UI / 交互变更必须双向同步**：
+任一侧改了版式、组件、状态、动效或交互行为，同一次改动里同步另一侧，保持两边的 UI 与交互设计统一
+（同步矩阵见 [`design/modern/s9-console-design-spec.md`](design/modern/s9-console-design-spec.md) §10.2）。
+像素风新版设计（`design/pixel/`）是下一版的版面与信息层级目标，落地前不改变现行产品代码；材质与工程规则仍以 `ui/` 为准。
 
 | 文档 | 内容 | 何时看 |
 | --- | --- | --- |
@@ -200,7 +203,7 @@
 | [`design/modern/s9-antenna-array-page-redesign.md`](design/modern/s9-antenna-array-page-redesign.md) | **天线阵列与相控阵页重设计方案**：S9 阵列孔径台（页头 6×4 相控阵孔径 + 4 项读数 / 01 四段原理链 / 02 五型「排布 / 波束」双图图谱 / 03 间距门·馈电·移相·倍增梯四张校准卡 / 04 页尾位置）、4 概念 + 5 型式 + 4 条要点逐字照录、图示只复述原文关系、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重建 S9 页面板 `pg_antenna_array`；现代风产品页已按 §10 落地（像素风保留旧版三个区块）** | 评审 `/antenna-array` 重设计 / 查[落地记录](design/modern/s9-antenna-array-page-redesign.md#10-产品落地记录2026-12-24)与[审核修复进度](design/modern/s9-antenna-array-page-redesign.md#review) |
 | [`design/modern/s9-bandplan-page-redesign.md`](design/modern/s9-bandplan-page-redesign.md) | **波段规划页重设计方案**：S9 波段规划台（波段架、题库频率窗口与信标保护带、避让段、模式子段正册）；落地记录见 §11，历次审核见 §12–§13，**提交前修复清单与复验见 §14**（含同批响应式 SVG） | 评审 `/bandplan` 重设计 / 查实现与复验进度 |
 | [`design/modern/s9-polarization-page-redesign.md`](design/modern/s9-polarization-page-redesign.md) | **天线极化页重设计方案**：S9 极化对表台（页头波前仪 + 四形态图例 / 01 四类极化四卡 / 02 正交对表与四条要点 / 03 判断四问 / 页尾自测与相关主题位置）、4 类型 + 4 要点与 12 段原文逐字照录、波前仪·字形·读法键·对表·四问的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已落成 S9 页面板 `pg_polarization`；现代风产品页已按 §11 落地（像素风保留旧版两个区块）** | 评审 `/polarization` 重设计 / 查[落地记录](design/modern/s9-polarization-page-redesign.md#11-产品落地记录2026-12-25)与[审核记录](design/modern/s9-polarization-page-redesign.md#review) |
-| [`design/modern/s9-feedline-page-redesign.md`](design/modern/s9-feedline-page-redesign.md) | **天线匹配与馈线页重设计方案**：S9 匹配链路台（页头驻波表 + 4 项读数 / 01 三组 7 条馈线册与 14MHz 损耗条 / 02 链路位 + 2 器件 / 1 条件 / 4 读数 / 03 五档失配阶梯 / 页尾自测与 4 条相关主题位置）、7+7+5 条与 45 段原文逐字照录、驻波表·损耗条·链路位·读数分类·阶梯端点的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_feedline`，产品页未改** | 评审 `/feedline` 重设计 / 查落板实现 |
+| [`design/modern/s9-feedline-page-redesign.md`](design/modern/s9-feedline-page-redesign.md) | **天线匹配与馈线页重设计方案**：S9 匹配链路台（页头驻波表 + 4 项读数 / 01 三组 7 条馈线册与 14MHz 损耗条 / 02 链路位 + 2 器件 / 1 条件 / 4 读数 / 03 五档失配阶梯 / 页尾自测与 4 条相关主题位置）、7+7+5 条与 45 段原文逐字照录、驻波表·损耗条·链路位·读数分类·阶梯端点的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_feedline`；现代风产品页已按 §11 落地（像素风保留旧版三段卡片）** | 评审 `/feedline` 重设计 / 查[落地记录](design/modern/s9-feedline-page-redesign.md#11-产品落地记录2026-12-25)与[审核记录](design/modern/s9-feedline-page-redesign.md#review) |
 | [`design/modern/s9-balun-page-redesign.md`](design/modern/s9-balun-page-redesign.md) | **巴伦与不平衡变压器页重设计方案**：S9 巴伦选型台（页头平衡 ↔ 不平衡转换示意 + 5 条概念索引 / 4 项读数 / 01 两向卡 + 三实现卡 + 选型结论条 / 02 四组阻抗比与 4:1 Windom vs 折叠偶极易混对照 / 03 材质表 + 原文整句 + 匝数尺 + 功率与优先卡 / 页尾 0 块）、5 概念 + 5 阻抗比 + 4 条要点共 29 段逐字照录、变换读数·分组·材质表·匝数尺·结论条的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_balun`，产品页未改** | 评审 `/balun` 重设计 / 查落板实现 |
 | [`design/modern/s9-connectors-page-redesign.md`](design/modern/s9-connectors-page-redesign.md) | **线材与连接器页重设计方案**：S9 连接工作台（页头接头剖面 + 安装五步速览 / 4 项读数 / 01 三组 9 种接头与 0.3–18 GHz 对数上限条 / 02 三组 7 种电缆与外径条 / 03 工艺台 6 选型 + 5 步安装 / 04 故障台 4 故障 + 排查顺序 / 页尾自测与 3 条相关）、64 段原文逐字照录、阻抗分组·按上限排序·上限条·外径条·工艺键·排查顺序的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_connectors`，产品页未改** | 评审 `/connectors` 重设计 / 查落板实现 |
 | [`design/modern/s9-antenna-diy-page-redesign.md`](design/modern/s9-antenna-diy-page-redesign.md) | **天线 DIY 页重设计方案**：S9 施工单（页头长度关系图 143/71.5 的 2:1 + J / 八木 λ 分数 / 4 项读数 / 01 四张工单 B1–B4 / 02 尺寸同源公式台 / 03 模型交接四步与台账 / 04 页尾自测与 3 条相关）、4 条 × 5 字段共 20 个字符串逐字照录、工单号·λ 标签·2:1·关系图·台账的派生边界、360–1440 零横向溢出、数据契约、与旧页面差异及验收；**已原位重画 S9 页面板 `pg_antenna_diy`，产品页未改** | 评审 `/antenna-diy` 重设计 / 查落板实现 |

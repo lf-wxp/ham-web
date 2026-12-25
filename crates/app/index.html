@@ -420,7 +420,8 @@
            避免「切了 UI 还先看到一帧像素读盘」。颜色取现代令牌（样式表已在 head 里，`var()` 可用），
            回退值与 tokens.css 同值：否则占位是冷灰蓝、挂载后一跳变成暖白 / 近黑。
            加载动画与页面里的 `ModernRadioLoading` 同一形态：天线塔 + 三组扩散电波 +
-           底部逐拍点亮的 CQ 摩斯点划，全部内联 SVG + CSS，不依赖 wasm / 外部样式。 */
+           底部逐拍点亮的 CQ 摩斯点划；首屏再往下接一条波段刻度盘（80m–10m 刻度 + 来回扫频的
+           橙色指针）和一排逐点扫过的 S 表信号点。全部内联 SVG + CSS，不依赖 wasm / 外部样式。 */
         .boot-radio { display: none; width: 128px; height: auto; overflow: visible; }
         html[data-ui-style="modern"] #boot i { display: none; }
         html[data-ui-style="modern"] .boot-radio { display: block; }
@@ -434,6 +435,24 @@
         @keyframes boot-rl-core { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.82); } }
         @keyframes boot-rl-wave { 0% { opacity: 0; transform: scale(.45); } 28% { opacity: .85; } 70% { opacity: 0; } 100% { opacity: 0; transform: scale(1.18); } }
         @keyframes boot-rl-key { 0% { opacity: 1; } 16%, 100% { opacity: .3; } }
+        /* 现代风首屏的无线电波段刻度盘：80m / 40m / 20m / 15m / 10m 五档刻度，橙色指针来回扫频，
+           刻度上的蓝点是预设信标位；下面一排 S 表信号点逐点扫过，像接收机正在搜索信号。 */
+        .boot-dial { display: none; }
+        .boot-signal { display: none; }
+        html[data-ui-style="modern"] .boot-dial { display: block; width: 240px; max-width: calc(100vw - 48px); height: auto; overflow: visible; }
+        html[data-ui-style="modern"] .boot-signal { display: flex; align-items: center; justify-content: center; gap: 6px; height: 8px; }
+        .boot-dial-label { fill: var(--md-fg-muted, #5b6573); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 8px; font-weight: 600; letter-spacing: .04em; }
+        .boot-dial-rule { stroke: var(--md-border-strong, #bcc7d6); stroke-width: 1; }
+        .boot-dial-tick { fill: none; stroke: var(--md-fg-muted, #5b6573); stroke-width: 1; opacity: .45; }
+        .boot-dial-major { fill: none; stroke: var(--md-fg, #141922); stroke-width: 1.2; opacity: .55; }
+        .boot-dial-mark { fill: var(--md-blue, #2f5bd8); opacity: .7; }
+        .boot-dial-needle { transform: translateX(108px); animation: boot-dial-sweep 5.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+        .boot-dial-pointer { stroke: var(--md-accent, #c2410c); stroke-width: 1.4; stroke-linecap: round; }
+        .boot-dial-pointer-ring { fill: none; stroke: var(--md-accent, #c2410c); stroke-width: 1.2; opacity: .4; }
+        .boot-dial-pointer-dot { fill: var(--md-accent, #c2410c); }
+        .boot-signal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--md-blue, #2f5bd8); opacity: .35; animation: boot-signal 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .14s); }
+        @keyframes boot-dial-sweep { from { transform: translateX(0); } to { transform: translateX(216px); } }
+        @keyframes boot-signal { 0%, 100% { opacity: .35; transform: scale(1); } 24% { opacity: 1; transform: scale(1.35); } 48% { opacity: .35; transform: scale(1); } }
         html[data-ui-style="modern"] #boot { font: 14px/1.5 system-ui, -apple-system, "PingFang SC", sans-serif; background: var(--md-bg, #f4f3ee); color: var(--md-fg-muted, #565b66); }
         html[data-ui-style="modern"] #boot b { font: 600 15px/1.4 system-ui, -apple-system, "PingFang SC", sans-serif; color: var(--md-fg, #0a0b0d); text-shadow: none; }
         html[data-ui-style="modern"].dark #boot { background: var(--md-bg, #04050a); color: var(--md-fg-muted, #8a92a6); }
@@ -441,8 +460,8 @@
         /* 动效降级放在**最后**：现代风的 `.boot-radio *`（特异性 1,1,1）比前面的降级规则
            （1,0,2 / 1,1,3 且写在前）更高或更晚，写在前面会被盖掉，系统「减少动态效果」与
            「像素动效：关」就都对现代风首屏失效。 */
-        @media (prefers-reduced-motion: reduce) { html #boot i::after, html[data-ui-style="modern"] #boot .boot-radio * { animation: none; } }
-        html[data-pixel-motion="off"] #boot i::after, html[data-pixel-motion="off"][data-ui-style="modern"] #boot .boot-radio * { animation: none; }
+        @media (prefers-reduced-motion: reduce) { html #boot i::after, html[data-ui-style="modern"] #boot .boot-radio *, html[data-ui-style="modern"] #boot .boot-dial-needle, html[data-ui-style="modern"] #boot .boot-signal-dot { animation: none; } }
+        html[data-pixel-motion="off"] #boot i::after, html[data-pixel-motion="off"][data-ui-style="modern"] #boot .boot-radio *, html[data-pixel-motion="off"][data-ui-style="modern"] #boot .boot-dial-needle, html[data-pixel-motion="off"][data-ui-style="modern"] #boot .boot-signal-dot { animation: none; }
       </style>
       <i aria-hidden="true"></i>
       <svg class="boot-radio" aria-hidden="true" viewBox="0 0 72 48" focusable="false">
@@ -472,8 +491,38 @@
         <circle class="boot-radio-key" style="--i: 6" cx="58.5" cy="41.5" r="1.5"></circle>
         <rect class="boot-radio-key" style="--i: 7" x="63" y="40" width="8" height="3" rx="1.5"></rect>
       </svg>
+      <svg class="boot-dial" aria-hidden="true" viewBox="0 0 240 36" focusable="false">
+        <text class="boot-dial-label" x="12" y="8" text-anchor="middle">80m</text>
+        <text class="boot-dial-label" x="66" y="8" text-anchor="middle">40m</text>
+        <text class="boot-dial-label" x="120" y="8" text-anchor="middle">20m</text>
+        <text class="boot-dial-label" x="174" y="8" text-anchor="middle">15m</text>
+        <text class="boot-dial-label" x="228" y="8" text-anchor="middle">10m</text>
+        <path class="boot-dial-tick" d="M18 21v10 M24 21v10 M30 21v10 M36 21v10 M42 21v10 M48 21v10 M54 21v10 M60 21v10 M72 21v10 M78 21v10 M84 21v10 M90 21v10 M96 21v10 M102 21v10 M108 21v10 M114 21v10 M126 21v10 M132 21v10 M138 21v10 M144 21v10 M150 21v10 M156 21v10 M162 21v10 M168 21v10 M180 21v10 M186 21v10 M192 21v10 M198 21v10 M204 21v10 M210 21v10 M216 21v10 M222 21v10"></path>
+        <path class="boot-dial-major" d="M12 15v16 M66 15v16 M120 15v16 M174 15v16 M228 15v16"></path>
+        <line class="boot-dial-rule" x1="4" y1="31" x2="236" y2="31"></line>
+        <circle class="boot-dial-mark" cx="39" cy="31" r="1.6"></circle>
+        <circle class="boot-dial-mark" cx="93" cy="31" r="1.6"></circle>
+        <circle class="boot-dial-mark" cx="147" cy="31" r="1.6"></circle>
+        <circle class="boot-dial-mark" cx="201" cy="31" r="1.6"></circle>
+        <g class="boot-dial-needle">
+          <line class="boot-dial-pointer" x1="0" y1="13" x2="0" y2="34"></line>
+          <circle class="boot-dial-pointer-ring" cx="0" cy="16" r="4.4"></circle>
+          <circle class="boot-dial-pointer-dot" cx="0" cy="16" r="2.4"></circle>
+        </g>
+      </svg>
       <b id="boot-title">业余无线电</b>
       <span id="boot-msg">正在加载题库与工具…</span>
+      <span class="boot-signal" aria-hidden="true">
+        <span class="boot-signal-dot" style="--i: 0"></span>
+        <span class="boot-signal-dot" style="--i: 1"></span>
+        <span class="boot-signal-dot" style="--i: 2"></span>
+        <span class="boot-signal-dot" style="--i: 3"></span>
+        <span class="boot-signal-dot" style="--i: 4"></span>
+        <span class="boot-signal-dot" style="--i: 5"></span>
+        <span class="boot-signal-dot" style="--i: 6"></span>
+        <span class="boot-signal-dot" style="--i: 7"></span>
+        <span class="boot-signal-dot" style="--i: 8"></span>
+      </span>
     </div>
     <!-- 禁用 JS 时读不到用户保存的语言，只能三语并列，任一种语言的用户都能看懂。 -->
     <noscript>

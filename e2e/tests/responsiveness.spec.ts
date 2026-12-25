@@ -975,6 +975,80 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[1], "判断四问挂载后不应收缩").toBeLessThanOrEqual(heights.chain);
   }
 
+  for (const locale of ["zh", "en", "es"] as const) {
+    test(`现代风天线匹配与馈线：${locale} 页头与 01 首帧可读，02 与 03 分别挂载且不收缩`, async ({ page }) => {
+      await checkFeedlineMount(page, locale);
+    });
+  }
+
+  async function checkFeedlineMount(page: Page, locale: "zh" | "en" | "es") {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.addInitScript((lang) => localStorage.setItem("locale", lang), locale);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale === "zh" ? "zh-CN" : locale);
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-fl-page .md-page-head",
+        "#md-fl-lines .md-fl-line",
+        "#md-fl-match .md-fl-device",
+        "#md-fl-ladder .md-fl-step",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-fl-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/feedline";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、馈线册、匹配与读数、失配阶梯都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "馈线册应与页头同步出现").toEqual([batches[0]]);
+    expect(batches[2], "匹配与读数不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "失配阶梯不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[2], "匹配与读数与失配阶梯不应合并挂载").not.toBe(batches[3]);
+    // 语言包早于知识库译文加载，不能把临时中文的高度当成英、西语的下限。
+    if (locale !== "zh") {
+      await expect(page.locator("#md-fl-lines .md-fl-line p").first()).toHaveText(/^[^\p{Script=Han}]+$/u);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const match = document.querySelector("#md-fl-match") as HTMLElement;
+      const ladder = document.querySelector("#md-fl-ladder") as HTMLElement;
+      return { match: match.offsetHeight, ladder: ladder.offsetHeight };
+    });
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "匹配与读数首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "失配阶梯首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "匹配与读数挂载后不应收缩").toBeLessThanOrEqual(heights.match);
+    expect(placeholders[1], "失配阶梯挂载后不应收缩").toBeLessThanOrEqual(heights.ladder);
+  }
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);
