@@ -1668,6 +1668,115 @@ pub fn wp_globe_geometry(display_width: f64) -> WpGlobeGeometry {
   }
 }
 
+/// 相控阵孔径示意图的原始 viewBox 宽高、高度上限与单元行列数。
+pub const AA_APERTURE_VIEW_WIDTH: f64 = 380.0;
+pub const AA_APERTURE_VIEW_HEIGHT: f64 = 250.0;
+pub const AA_APERTURE_MAX_HEIGHT: f64 = 262.0;
+pub const AA_APERTURE_COLS: usize = 6;
+pub const AA_APERTURE_ROWS: usize = 4;
+
+/// 相控阵孔径示意图的重绘几何（viewBox 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct AaApertureGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 相控阵孔径示意图：按当前显示宽度重算 viewBox 宽度（显示高度封顶 262px），
+/// 6 列 × 4 行单元与移相器保持原尺寸，列距随画幅拉开，主瓣与波前接到右缘。
+pub fn aa_aperture_geometry(display_width: f64) -> AaApertureGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    AA_APERTURE_VIEW_WIDTH,
+    AA_APERTURE_VIEW_HEIGHT,
+    AA_APERTURE_MAX_HEIGHT,
+  );
+  let frame_x = 14.0;
+  let frame_w = vw - 80.0;
+  let frame_right = frame_x + frame_w;
+  let step = (frame_w - 60.0) / 5.0;
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    r#"<rect class="md-aa-frame" x="14" y="20" width="{}" height="190" rx="6"></rect>"#,
+    num(frame_w)
+  );
+  for c in 0..AA_APERTURE_COLS {
+    for r in 0..AA_APERTURE_ROWS {
+      let x = 36.0 + c as f64 * step;
+      let y = 44.0 + r as f64 * 34.0;
+      let _ = write!(
+        markup,
+        r#"<rect class="md-aa-el" x="{}" y="{}" width="16" height="16" rx="2"></rect>"#,
+        num(x),
+        num(y)
+      );
+    }
+  }
+  let _ = write!(
+    markup,
+    r#"<path class="md-aa-feed" d="M18 204H{}"></path>"#,
+    num(frame_right - 14.0)
+  );
+  for c in 0..AA_APERTURE_COLS {
+    let x = 44.0 + c as f64 * step;
+    let _ = write!(
+      markup,
+      concat!(
+        r#"<path class="md-aa-feed" d="M{} 162V204"></path>"#,
+        r#"<rect class="md-aa-ps" x="{}" y="176" width="14" height="14" rx="2"></rect>"#,
+        r#"<text class="md-aa-svg-label" x="{}" y="187">φ</text>"#,
+      ),
+      num(x),
+      num(x - 7.0),
+      num(x - 4.0),
+    );
+  }
+  let bx = frame_x + 162.0 * (frame_w / 300.0);
+  let ex = vw - 28.0;
+  let px = |x: f64| bx + (x - 176.0) * (ex - bx) / 176.0;
+  let _ = write!(
+    markup,
+    r#"<path class="md-aa-beam" d="M{} 128C{} 108 {} 74 {} 36"></path>"#,
+    num(bx),
+    num(px(232.0)),
+    num(px(292.0)),
+    num(ex),
+  );
+  let _ = write!(
+    markup,
+    r#"<path class="md-aa-beam-head" d="M{} 36l-17 2 8 13z"></path>"#,
+    num(ex)
+  );
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<g class="md-aa-wave">"#,
+      r#"<path d="M{} 106Q{} 86 {} 74"></path>"#,
+      r#"<path d="M{} 94Q{} 74 {} 62"></path>"#,
+      r#"<path d="M{} 82Q{} 62 {} 50"></path>"#,
+      "</g>",
+    ),
+    num(px(224.0)),
+    num(px(244.0)),
+    num(px(266.0)),
+    num(px(252.0)),
+    num(px(272.0)),
+    num(px(294.0)),
+    num(px(280.0)),
+    num(px(300.0)),
+    num(px(322.0)),
+  );
+  markup.push_str(concat!(
+    r#"<text class="md-aa-svg-label" x="18" y="14">APERTURE</text>"#,
+    r#"<text class="md-aa-svg-label" x="18" y="232">Δφ · PHASE GRADIENT</text>"#,
+  ));
+  AaApertureGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(AA_APERTURE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -2298,5 +2407,55 @@ mod tests {
     for width in [0.0, -12.0, f64::NAN, 200.0, 322.0] {
       assert_eq!(wp_globe_geometry(width).view_box, "0 0 340 150");
     }
+  }
+
+  #[test]
+  fn aa_aperture_geometry_keeps_base_layout_until_height_caps() {
+    for width in [0.0, -10.0, f64::NAN, 280.0, 380.0, 398.0] {
+      let g = aa_aperture_geometry(width);
+      assert_eq!(g.view_box, "0 0 380 250");
+    }
+    let base = aa_aperture_geometry(398.0);
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-aa-frame" x="14" y="20" width="300" height="190" rx="6""#)
+    );
+    assert_eq!(base.markup.matches(r#"class="md-aa-el""#).count(), 24);
+    assert_eq!(base.markup.matches(r#"class="md-aa-ps""#).count(), 6);
+    assert!(base.markup.contains(r#"d="M18 204H300""#));
+    assert!(
+      base
+        .markup
+        .contains(r#"d="M176 128C232 108 292 74 352 36""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-aa-beam-head" d="M352 36"#)
+    );
+    assert!(base.markup.contains("Δφ · PHASE GRADIENT"));
+  }
+
+  #[test]
+  fn aa_aperture_geometry_spreads_columns_and_caps_height_when_wide() {
+    let wide = aa_aperture_geometry(900.0);
+    // 250 × 900 / 262 = 858.78：显示高度封顶在 262px，宽画幅拉开列距。
+    assert_eq!(wide.view_box, "0 0 858.78 250");
+    let shown_height = 900.0 * 250.0 / 858.78;
+    assert!(shown_height <= AA_APERTURE_MAX_HEIGHT + 1e-2);
+    assert_eq!(wide.markup.matches(r#"class="md-aa-el""#).count(), 24);
+    assert_eq!(wide.markup.matches(r#"class="md-aa-ps""#).count(), 6);
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-aa-frame" x="14" y="20" width="778.78" height="190""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-aa-beam-head" d="M830.78 36"#)
+    );
+    assert_ne!(wide.markup, aa_aperture_geometry(398.0).markup);
   }
 }

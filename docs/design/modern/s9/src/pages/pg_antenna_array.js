@@ -220,9 +220,9 @@ S9.aaAperture = () => {
         <path d="M280 82Q300 62 322 50"></path>
       </g>
       <text class="aa-svg-label" x="18" y="14">APERTURE</text>
-      <text class="aa-svg-label aa-svg-label--hot" x="330" y="27">主瓣</text>
       <text class="aa-svg-label" x="18" y="232">Δφ · PHASE GRADIENT</text>
     </svg>
+    <span class="s9-aa-aperture-lobe" aria-hidden="true">主瓣</span>
   </div>`;
 };
 
@@ -316,21 +316,21 @@ S9.aaBeamArt = (kind) => {
     narrow: `<path class="aa-beam" d="M18 43Q60 18 104 32Q66 43 104 54Q60 68 18 43"></path>
       <path class="aa-lobe" d="M18 43Q6 34 6 43Q6 52 18 43"></path>
       <path class="aa-dash" d="M18 12V74"></path>`,
-    omni: `<circle class="aa-stroke" cx="32" cy="40" r="20"></circle>
-      <path class="aa-beam" d="M32 14V8M32 66V72M6 40H0M58 40H64M14 22l-4-4M50 58l4 4M50 22l4-4M14 58l-4 4"></path>
-      <ellipse class="aa-beam" cx="92" cy="40" rx="12" ry="26"></ellipse>
-      <text class="aa-sym" x="22" y="84">AZ</text>
-      <text class="aa-sym" x="86" y="84">EL</text>`,
+    omni: `<circle class="aa-stroke" cx="30" cy="31" r="18"></circle>
+      <path class="aa-beam" d="M30 8V3M30 54V59M7 31H2M53 31H58M14 15l-4-4M46 47l4 4M46 15l4-4M14 47l-4 4"></path>
+      <ellipse class="aa-beam" cx="89" cy="31" rx="26" ry="10"></ellipse>
+      <text class="aa-sym" x="30" y="70" text-anchor="middle">AZ</text>
+      <text class="aa-sym" x="89" y="70" text-anchor="middle">EL</text>`,
     scan: `<path class="aa-stroke" d="M22 14V68"></path>
       <path class="aa-beam aa-beam--off" d="M26 41L102 18"></path>
       <path class="aa-beam" d="M26 41L106 41"></path>
       <path class="aa-beam aa-beam--off" d="M26 41L102 64"></path>
       <path class="aa-dash" d="M96 12Q118 41 96 70"></path>
       <path class="aa-beam-head" d="M106 41l-9-5v10z"></path>`,
-    broadside: `<path class="aa-stroke" d="M24 68H104"></path>
-      <path class="aa-beam" d="M64 62Q32 38 64 10Q96 38 64 62"></path>
-      <path class="aa-beam" d="M64 62Q36 72 64 80Q92 72 64 62"></path>
-      <path class="aa-dash" d="M20 62H108"></path>`,
+    broadside: `<path class="aa-stroke" d="M20 38H100"></path>
+      <path class="aa-dash" d="M60 4V72"></path>
+      <path class="aa-beam" d="M60 38Q36 22 60 4Q84 22 60 38"></path>
+      <path class="aa-beam" d="M60 38Q36 54 60 72Q84 54 60 38"></path>`,
     endfire: `<path class="aa-stroke" d="M20 41H56"></path>
       <path class="aa-beam" d="M56 41Q78 16 112 41Q78 66 56 41"></path>
       <path class="aa-beam-head" d="M112 41l-10-5v10z"></path>
@@ -358,10 +358,10 @@ S9.aaFeedArt = () => S9.aaArt(`
   <path class="aa-feed" d="M26 45H54"></path>
   <circle class="aa-ps" cx="58" cy="45" r="4"></circle>
   <path class="aa-feed" d="M62 45H102M102 12V78M102 12H132M102 34H132M102 56H132M102 78H132"></path>
-  <rect class="aa-stroke" x="140" y="6" width="10" height="18" rx="2"></rect>
-  <rect class="aa-stroke" x="140" y="28" width="10" height="18" rx="2"></rect>
-  <rect class="aa-stroke" x="140" y="50" width="10" height="18" rx="2"></rect>
-  <rect class="aa-stroke" x="140" y="72" width="10" height="18" rx="2"></rect>
+  <rect class="aa-stroke" x="140" y="4" width="10" height="16" rx="2"></rect>
+  <rect class="aa-stroke" x="140" y="26" width="10" height="16" rx="2"></rect>
+  <rect class="aa-stroke" x="140" y="48" width="10" height="16" rx="2"></rect>
+  <rect class="aa-stroke" x="140" y="70" width="10" height="16" rx="2"></rect>
   <text class="aa-sym" x="112" y="10">=</text>
   <text class="aa-sym" x="112" y="32">=</text>
   <text class="aa-sym" x="112" y="54">=</text>

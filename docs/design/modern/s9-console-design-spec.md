@@ -332,7 +332,7 @@ S9.motion = {
 
 > 两表合计 37 个 `fit: 'box'` 选择器（上表 12 项、本表 25 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
 
-**固定比例小图（14 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
+**固定比例小图（15 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
 | 选择器 | 原 `viewBox` | 锁盒方式 | 所属页面板 |
 | --- | --- | --- | --- |
@@ -342,6 +342,7 @@ S9.motion = {
 | `.s9-pkt-app-glyph` | `0 0 96 56` | `max-width: 85.7px; height: auto; margin-inline: auto` | `pg_packet` |
 | `.s9-lor-glyph-svg` | `0 0 80 48` | `.s9-lor-glyph` 加 flex 居中 + `height: auto` | `pg_lora` |
 | `.s9-an-svg > svg` | `0 0 100 60` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_antennas` |
+| `.s9-aa-art > svg` | 概念与波束 120×76、排布 140×86、馈电 220×90、移相 220×96 | 概念 / 排布 / 波束分别限宽 150 / 142 / 138px，馈电和移相限宽 275px；等比缩小、水平居中 | `pg_antenna_array` |
 | `.s9-el-sym` | `0 0 64 40` | `max-width: 44.8px`（部件 57.6px）；`height: auto; margin-inline: auto` | `pg_electronics` |
 | `.s9-ardf-glyph-svg` | `0 0 92 56` | `width: auto; height: 56px`（窄屏 48px） | `pg_ardf` |
 | `.s9-mlab-standard-glyph svg` | `0 0 52 52` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_measurement_lab` |

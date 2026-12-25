@@ -35072,6 +35072,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-aperture-art {
+  position: relative;
   padding: 4px 10px 2px;
   background-color: var(--screen-bg);
   background-image:
@@ -35094,11 +35095,11 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
 .s9-aa-aperture .aa-el {
   fill: var(--surface-3);
-  stroke: var(--line-strong);
+  stroke: var(--muted);
 }
 
 .s9-aa-aperture .aa-feed {
-  stroke: var(--line-strong);
+  stroke: var(--muted);
   stroke-width: 1.2;
 }
 
@@ -35122,7 +35123,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   stroke: var(--aa-phase);
   stroke-width: 1;
   stroke-dasharray: 3 3;
-  opacity: .72;
 }
 
 .s9-aa-aperture .aa-svg-label {
@@ -35133,8 +35133,16 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   letter-spacing: .06em;
 }
 
-.s9-aa-aperture .aa-svg-label--hot {
-  fill: var(--accent-ink);
+.s9-aa-aperture-lobe {
+  position: absolute;
+  right: min(10%, 40px);
+  bottom: 86%;
+  padding-inline: 2px;
+  background-color: var(--screen-bg);
+  color: var(--accent-ink);
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: .04em;
 }
 
 .s9-aa-aperture-foot {
@@ -35318,9 +35326,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-cart svg {
-  display: block;
-  width: 100%;
-  height: auto;
+  max-width: 150px;
 }
 
 .s9-aa-cdesc {
@@ -35345,12 +35351,16 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
 /* 概念微图：统一线性符号 */
 .s9-aa-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
   color: var(--aa-phase);
 }
 
 .s9-aa-art .aa-stroke,
 .s9-aa-art .aa-dim {
-  stroke: var(--line-strong);
+  stroke: var(--muted);
   stroke-width: 1.4;
 }
 
@@ -35359,7 +35369,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-art .aa-dash {
-  stroke: var(--line-strong);
+  stroke: var(--muted);
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
@@ -35370,7 +35380,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-art .aa-beam--off {
-  opacity: .28;
+  stroke-dasharray: 4 3;
 }
 
 .s9-aa-art .aa-beam-head {
@@ -35385,7 +35395,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-art .aa-feed {
-  stroke: var(--line-strong);
+  stroke: var(--muted);
   stroke-width: 1.4;
 }
 
@@ -35428,7 +35438,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   display: grid;
   grid-template-columns: 154px minmax(0, 1fr) 150px;
   grid-template-areas: 'id main beam';
-  align-items: center;
+  align-items: start;
   gap: 14px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
@@ -35469,10 +35479,17 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-aa-type-no {
   color: var(--aa-c);
   font-size: 10px;
+  line-height: 12px;
   letter-spacing: .08em;
 }
 
+/* 排布与波束两张图例统一高度：桌面 / 平板定高、窄屏同宽等比；
+   图内 SVG 按自身比例居中，不拉伸。 */
 .s9-aa-type-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 96px;
   padding: 3px 5px;
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -35485,6 +35502,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-type-art .s9-aa-art {
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -35492,9 +35510,11 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-type-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
+  max-width: 142px;
+}
+
+.s9-aa-type-beam svg {
+  max-width: 138px;
 }
 
 .s9-aa-type-beam .s9-aa-type-art {
@@ -35543,12 +35563,15 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   margin-top: 7px;
 }
 
+/* 波束列上方留出与左侧「A1 编号行（12px）+ 列内 gap（3px）」等高的空位，
+   让每一行左右两张图例的上边对齐。 */
 .s9-aa-type-beam {
   grid-area: beam;
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+  padding-top: 15px;
 }
 
 /* ---------- 03 设计要点 ---------- */
@@ -35625,9 +35648,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-aa-tip-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
+  max-width: 275px;
 }
 
 .s9-aa-tip-art .aa-sym {
@@ -35654,7 +35675,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-aa-ruler-track {
   position: relative;
   height: 26px;
-  margin: 0 14px;
   border-radius: 2px;
   background: var(--surface-3);
 }
@@ -35675,7 +35695,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--line-strong);
+  background: var(--muted);
 }
 
 .s9-aa-ruler-tick b {
@@ -35689,15 +35709,26 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   transform: translateX(-50%);
 }
 
+.s9-aa-ruler-band + .s9-aa-ruler-tick b {
+  transform: none;
+}
+
+.s9-aa-ruler-tick:last-child,
+.s9-aa-ruler-tick:last-child b {
+  transform: translateX(-100%);
+}
+
 .s9-aa-ruler-notes {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin-top: 19px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .s9-aa-ruler-safe {
@@ -35742,7 +35773,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   max-width: 34px;
   border-radius: 2px 2px 0 0;
   background: linear-gradient(180deg, var(--aa-gain), var(--aa-phase));
-  opacity: .55;
 }
 
 .s9-aa-ladder-n {
@@ -35919,25 +35949,13 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
     display: none;
   }
 
+  /* 1100px 以下仍保留「排布 / 正文 / 波束」三列（收窄两侧列），不把两图改为上下堆叠。 */
   .s9-aa-type {
-    grid-template-columns: 120px minmax(0, 1fr);
-    grid-template-areas:
-      'id main'
-      'beam main';
-    align-items: start;
+    grid-template-columns: 120px minmax(0, 1fr) 120px;
   }
 
-  .s9-aa-type-id {
-    align-self: center;
-  }
-
-  .s9-aa-type-beam {
-    flex-direction: row;
-    align-items: flex-end;
-  }
-
-  .s9-aa-type-beam .s9-aa-type-art {
-    width: 110px;
+  .s9-aa-type-art {
+    height: 78px;
   }
 
   .s9-aa-layouts {
@@ -36033,12 +36051,14 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   .s9-aa-type-beam {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 3px;
   }
 
   .s9-aa-type-id .s9-aa-type-art,
   .s9-aa-type-beam .s9-aa-type-art {
     width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
   }
 
   .s9-aa-tip-art {
@@ -36181,12 +36201,14 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 #board[data-view='mobile'] .s9-aa-type-beam {
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
 }
 
 #board[data-view='mobile'] .s9-aa-type-id .s9-aa-type-art,
 #board[data-view='mobile'] .s9-aa-type-beam .s9-aa-type-art {
   width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
 }
 
 #board[data-view='mobile'] .s9-aa-tip-art {

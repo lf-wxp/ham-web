@@ -823,6 +823,84 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[1], "理论要点挂载后不应收缩").toBeLessThanOrEqual(heights.theory);
   });
 
+  for (const locale of ["zh", "en", "es"] as const) {
+    test(`现代风天线阵列与相控阵：${locale} 原理链首帧可读，图谱与设计要点分别挂载且不收缩`, async ({ page }) => {
+      await checkArrayMount(page, locale);
+    });
+  }
+
+  async function checkArrayMount(page: Page, locale: "zh" | "en" | "es") {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.addInitScript((lang) => localStorage.setItem("locale", lang), locale);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale === "zh" ? "zh-CN" : locale);
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-aa-page .md-page-head",
+        ".md-aa-readouts .md-aa-readout",
+        "#md-aa-primer .md-aa-cstep",
+        "#md-aa-atlas .md-aa-type",
+        "#md-aa-alignment .md-aa-tip",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-aa-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/antenna-array";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、读数、原理链、五型图谱与设计要点都应挂载").not.toContain(0);
+    expect(batches.slice(1, 3), "读数与原理链应与页头同步出现").toEqual([
+      batches[0],
+      batches[0],
+    ]);
+    expect(batches[3], "五型图谱不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[4], "设计要点不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "五型图谱与设计要点不应合并挂载").not.toBe(batches[4]);
+    // 语言包早于知识库译文加载，不能把临时中文的高度当成英、西语的下限。
+    if (locale !== "zh") {
+      await expect(page.locator("#md-aa-atlas .md-aa-type-main p").first()).toHaveText(/^[^\p{Script=Han}]+$/u);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const atlas = document.querySelector("#md-aa-atlas") as HTMLElement;
+      const alignment = document.querySelector("#md-aa-alignment") as HTMLElement;
+      return { atlas: atlas.offsetHeight, alignment: alignment.offsetHeight };
+    });
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "五型图谱首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "设计要点首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "五型图谱挂载后不应收缩").toBeLessThanOrEqual(heights.atlas);
+    expect(placeholders[1], "设计要点挂载后不应收缩").toBeLessThanOrEqual(heights.alignment);
+  }
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

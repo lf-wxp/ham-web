@@ -94,7 +94,8 @@ export function option(page: Page, letter: string) {
  * 挂载完成 ≠ 文案就绪：多数页面要读完 IndexedDB（kv 门面）或一条接口才渲染计数类文案。
  * 以前的写法是固定 `waitForTimeout(150)`，那只是赌这段时间已经够 —— 慢机与 CI 上会扫到
  * 中间态。骨架块（`.skeleton`）与 spinner（`.animate-spin`）是各页面表达「还没好」的
- * 统一方式，等它们消失是一个**可复现**的判据，也天然自适应（快的页面 ~100ms 就过）。
+ * 统一方式，现代风的加载动画（`.md-rl`，`ModernRadioLoading`）同理；
+ * 等它们消失是一个**可复现**的判据，也天然自适应（快的页面 ~100ms 就过）。
  * 分批挂载的内容块（工具页的计算器，见 `tool_mount.rs`）在主体到位前带 `aria-busy="true"`。
  * 按钮的加载态（`ui::Button` 的 `aria-busy`）也算：现代风是转圈，像素风是琥珀指示灯闪（没有 `.animate-spin`），
  * 两套皮肤要等的是同一件事。
@@ -107,6 +108,7 @@ export async function waitSettled(page: Page) {
       () =>
         !document.querySelector("main .skeleton") &&
         !document.querySelector("main .animate-spin") &&
+        !document.querySelector("main .md-rl") &&
         !document.querySelector('main section[aria-busy="true"]') &&
         !document.querySelector('main [data-slot="button"][aria-busy="true"]'),
       undefined,

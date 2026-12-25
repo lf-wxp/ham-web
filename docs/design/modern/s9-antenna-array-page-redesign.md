@@ -2,9 +2,10 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/antenna-array` 在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_antenna_array`（`docs/design/modern/s9/src/pages/pg_antenna_array.js` +
-> `docs/design/modern/s9/style/page-specific.css` 的 `.s9-aa-*` 段）。**产品页未改**：
-> `crates/app/src/pages/antenna_array.rs` 仍是 `KnowledgePage` + 三个区块，现代风与像素风均未改。
-> **功能基线**：`crates/app/src/pages/antenna_array.rs` 的现行全部功能——
+> `docs/design/modern/s9/style/page-specific.css` 的 `.s9-aa-*` 段）。**现代风产品页已落地**（见 §10）：
+> `crates/app/src/pages/antenna_array/` 按皮肤分成 `modern/`（S9 阵列孔径台）与 `pixel.rs`
+> （保留旧版 `KnowledgePage` + 三个区块）。
+> **功能基线**：`crates/app/src/pages/antenna_array/pixel.rs` 的旧版全部功能——
 > 页头「天线阵列与相控阵」/ 副标题「堆叠增益 · 波束成形 · 常见阵列」；「核心概念」4 条；
 > 「常见阵列类型」5 条；「设计要点」4 条；路由外壳追加的「自测 3 题」（`/antenna-array → 天线`）与
 > 「相关主题」3 条（天线型式 / 天线极化 / 天线建模）。逐项对照见 §1.1 与 §4。
@@ -188,8 +189,8 @@
 - 页头两栏：左文自适应，右孔径固定 **420px**；≤1100 纵排，孔径整宽。
 - 读数一行 4 格；≤720 变 2 × 2。
 - 01 四列链；≤1100 两列；≤720 单列（概念卡内部改成「小图 + 正文」两列）。
-- 02 每型三列 `154px / 1fr / 150px`；≤1100 变「排布图 + 正文」两列、波束图落到正文下方；
-  ≤720 变「正文整宽 + 排布 / 波束两图并排」。
+- 02 每型三列 `154px / 1fr / 150px`；≤1100 仍保持三列、两侧列收窄到 `120px`（`≤720` 才变「正文整宽 + 排布 / 波束两图并排」）；
+  两张图例框统一高度（桌面 96px / 平板 78px / ≤720 同宽 `3 / 2` 等比），波束列上内距 15px 让上下两图图例上边对齐。
 - 03 两列卡；≤900 单列。
 - 04 三格；≤900 单列。
 
@@ -199,7 +200,7 @@
 | --- | --- |
 | ≥ 1200px | 页头左文右孔径；读数 4；01 四列；02 三列；03 两列；04 三格 |
 | 1101–1199px | 页头仍两栏；01 四列；02 三列；03 两列 |
-| 721–1100px | 页头纵排；01 两列；02 排布 + 正文两列、波束落到正文下；03 两列；04 三格 |
+| 721–1100px | 页头纵排；01 两列；02 仍三列（两侧列收窄 120px、图例框 78px 等高对齐）；03 两列；04 三格 |
 | ≤ 720px | 读数 2 × 2；01 单列（小图 + 正文）；02 正文 + 两图；03 单列；04 单列 |
 | 360 / 390 / 480 | 保持同一结构；标题 20 / 24 / 24px；读数数字 20 / 22 / 22px；不横向滚 |
 
@@ -288,7 +289,7 @@
 **引言**：5 种型式按 core 顺序排列；左图只画原文点名的排布，右图只画原文点名的波束；
 下方正文逐字照录；「排布 / 波束」是扫读标签，不表示推荐顺序。
 
-**每行三列**（≤1100 两列、≤720 正文整宽 + 两图并排）：
+**每行三列**（≤1100 两侧列收窄到 120px、仍保持三列；≤720 正文整宽 + 两图并排）：
 
 | 型 | 名称 | 原文（逐字） | 排布图 | 波束图 | 派生标签 |
 | --- | --- | --- | --- | --- | --- |
@@ -510,3 +511,81 @@
   - 是否接受移动端内容高度从 1,353px 增到 5,305px（板上实测）；
   - 页尾自测与相关主题仍由 `TopicQuiz` / `RelatedTopics` 外壳追加，板上不复制。
 - 站内搜索、知识库词典与 core 常量不需要改动；22 条 en / es 译文已存在。
+
+---
+
+## 10. 产品落地记录（2026-12-24）
+
+现代风 `/antenna-array` 已按本方案落成 S9「阵列孔径台」（ARRAY BENCH），像素风保留旧版「页头 + 三个区块」。审核发现、进度和发布验证见[审核与复验](#review)。
+
+- **文件与划分**：`crates/app/src/pages/antenna_array/mod.rs` 按皮肤派发（设标题 `shell.antenna-arrays-title`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `antenna_array.rs` 拆分为 `pixel.rs`（`PixelAntennaArrayPage`，沿用 `KnowledgePage` / `ConceptsSection` / `BulletSection`）。现代风拆为 `crates/app/src/pages/antenna_array/modern/`：`page.rs`（页头 / 读数 / 01 原理链同步挂载，02 五型图谱与 03 设计要点各包 `Deferred`）、`head.rs`、`aperture.rs`、`aperture_svg.rs`、`readout.rs`、`readouts.rs`、`concept_chain.rs`、`concept_card.rs`、`art.rs`（`AaArt` + 微图常量）、`atlas_panel.rs`、`type_row.rs`、`alignment_panel.rs`、`tip_card.rs`、`spacing_ruler.rs`、`stack_ladder.rs`、`mod.rs`（词条键表、文案 / 字符串助手与 3 条单测）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`ModernPanelFoot`（三个面板脚注）、`Deferred`、`TextValue`、`kit_modern::{use_svg_width, left_style}`、`i18n::{t, tf, tp, tp_around}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`。页内组件 `AaArt` 由 4 条概念微图、5 种型式的排布 / 波束图、馈电与移相微图共用；`AaReadout` 由 4 项读数共用。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::antenna_array::{ARRAY_CONCEPTS, ARRAY_TYPES, ARRAY_TIPS}`，13 条原文（22 段字段）不变。`stack_gain_db(units)` 按「每倍约 +3 dB」逐级换算 0 / +3 / +6 / +9 dB，`spacing_pct(lambda)` 将 0.5–1λ 映射到 0–1.5λ 尺面的中间三分之一，`split_array_type_name(name)` 拆分中文主名称和拉丁小字。`ham_web_core::page_head_svg::aa_aperture_geometry(display_width)` 只生成图形，译文由 `AaAperture` 渲染成普通文本，不再拼入 SVG。
+- **i18n**：新增 **73** 条三语 `knowledge.aa-*` 词条（页头眉标 / 后缀 / 范围说明 / 结构索引 / 读法三行 / 孔径面板与读屏名 / 读数小注 / 01–03 面板标题·说明·脚注 / 4 概念英文扫读标签与读法 / 5 型式排布与波束扫读标签 / 提示图与频段条 / 倍增梯脚注等；`aa-primer-meta` / `aa-atlas-meta` 带复数变体）。复用既有词条：`shell.antenna-arrays-title`、`knowledge.stacking-gain-beamforming-common`、`knowledge.mdm-concept-count`（`{} 概念`）、`knowledge.an-type-total`（`{} 型式`）、`knowledge.cw-tip-count`（`{} 条要点`）、`knowledge.an-type-count`（`{} 型`）、`exam.formula-item-count`（`{} 条`）、`radio.key-concepts-heading`（核心概念）、`common.design-notes`（设计要点）、`tools.nec-feed`（馈电）、`knowledge.lor-tip-tag-boundary`（边界）、`knowledge.dsp-role-condition`（条件）、`knowledge.band`（频段）、`log.health-detail`（`{} → {}`）、`knowledge.aa-c3-en`（同时作 T4 英文小标）。已执行 `cargo make i18n-pack`（三语各 8,365 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/76-antenna-array.css`（87 个 `md-aa-*` 类），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板头 / 面板口径名单加入 `.md-aa-*`；`instrument_head.rs` 仪器页清单计入本页（38 页）。同步[类名索引](../../ui/modern-classes.md)（4627 个类 / 241 组）与[现代风规范](../../ui/modern.md)（共享页头清单、仪器页计数、页头示意 SVG 表、`.md-aa-*` 页面专属类行）。`tools` 签名没有面板章节编号规则，因此 `interaction.css` 无需加入排除项。色相只走 token：`--aa-phase` 蓝只做相位与波束、`--aa-gain` / `--aa-gain-ink` 绿只做增益与安全区；型式色相 `--aa-c` 染线、`--aa-ink` 染编号与英文小字（浅色下金 / 紫 / 绿文字达 AA）；金色只用于 T 编号 / 宽边阵（直接取 `--md-gold-ink` / `--md-gold`）。
+- **设计期说明清理**：按[逐页清单](s9-product-copy-cleanup.md)保留范围、读图和近似条件，设计板的来源行、内部说明及 04 之后的专用面板不进产品页。页尾自测与 3 条相关主题仍由路由外壳追加，本页不挂溯源行。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1100px` 并入 `<1024px`（页头纵排、01 两列、420px 面板转整宽）；`900 / 720 / 480` 保留原值并用 `<` 档；设计板 360 设备档并入 `<480px`（布局沿用共享仪器页标题 30 / 26 / 24px，读数数字 26 / 22px）；`.md-aa-page` 走共享仪器页竖向 14px 间距。
+  - **02 型式行与图例对齐（评审反馈，设计板与产品同步）**：原设计板 `≤1100px` 把 02 的排布 / 波束两图改为上下两行；实际 1000px 档仍有足够宽度，现改为 `≥720px` 始终保持「排布 / 正文 / 波束」三列（设计板 `≤1100`、产品 `<1024` 两侧列收窄到 120px 且图例框 78px），只有 `<720px` 才换「正文整宽 + 双图并排」。另为波束列加 15px 上内距（= A 编号行高 12px + 列内间距 3px），并统一两张图例框高度（桌面 / 平板定高 96 / 78px，图内 SVG 按自身比例居中；`<720` 两列同宽、图例框 `aspect-ratio: 3 / 2` 等比），让每行左右两张图例在任何宽度下等高且上边对齐。
+  - **窄屏页头顺序**：共享 `ModernInstrumentHead` 的 DOM 为标题 → 副标题 → 孔径面板 → 范围说明 / 结构索引 / 读法三行；`<1024` 孔径面板在 `grid-row: 4`、左栏信息在 `grid-row: 5`，视觉与 DOM 一致（设计板窄屏是左栏信息在前、孔径在后）。桌面仍是左文右孔径。
+  - **设计板同步**：S9 的 `pg_antenna_array.js`、`page-specific.css` 与 `responsive-svg.js` 同步图形及样式。更新 PIXEL PRESS 的 `pages/antenna-array.js` 内嵌图形后，再用 `cargo make press-build` / `press-check` 同步和检查逐页样式。
+  - **孔径示意**：`.md-aa-aperture-art` 内容宽 ≤ 398px（420px 面板常态）时不改 `viewBox`（380 × 250，显示高 261.8px ≤ 262 上限）；`<1024` 面板铺满整宽后按 `use_svg_width` 实测宽度重绘 `viewBox`，显示高度封顶 262px 且 `getScreenCTM()` 横纵缩放一致。`主瓣` 标注随三语切换、右对齐贴主瓣尖端，字号走 `--md-text-3xs`（zh 12 / 英西 10px），避免中文 9px 过小与长译文出界。
+  - **读法三行**：容器改为 `max-content / 1fr` 两列网格（设计板是固定 30px 内联标签），三语标签列自动对齐；`<720` 与设计板一样隐藏。结构索引保留为页内结构提示（不是链接）。
+  - **型式标签与长译文**：`排布 · …` / `波束 · …` 标签对齐设计板 `.s9-tag` / 先例 `.md-pr-tag`（4px 圆角、12px 等宽、`.08em` 字距、大写），长译文在标签内折行（`min-height: 24px`）；间距尺三注各自在区间内折行（「过近 · 耦合强」「推荐 0.5–1λ」「过远 · 栅瓣」，两侧与设计板一致，中段去「原文」）；01 脚注「四张卡按因果关系排列，不代表操作步骤」不依赖 `<1024` 隐藏的箭头；中文界面纯拉丁微标签保持 10 / 10.5px，含汉字小字走 `--md-text-*`。
+  - **读数与占位**：读数去掉来源行后桌面高 88px（设计板含来源行为 108px）；02 五型图谱与 03 设计要点的占位取值见[性能记录](../../engineering/performance.md) §2。
+
+**初次落地时的验证（审核前）**
+
+- **验证（开发服 3000）**：`antenna_array_modern.spec.ts` 10/10（主用例、三语 × 13 档版式与溢出（含 1000px）、5 组 axe、像素风冒烟）、`responsiveness.spec.ts -g "天线阵列与相控阵"` 1/1（首帧占位 800 / 672px，挂载后 806 / 726px）。三语 × 13 档（含 1000px）0 横向溢出、型式行两张图例等高且上边对齐（偏差 0px）、中文界面含汉字小字最小 12px、en / es 无中文残留；`cargo make check-ui check-structure i18n-check e2e-check`、`cargo fmt --all --check`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core --lib -- antenna_array page_head_svg::tests::aa_aperture`、`cargo test -p ham-web-app antenna_array` 通过。`cargo make press-check` 与 `press-parity --pages antenna-array` 通过（设计板与 PIXEL PRESS 产物一致）。
+- **初版构建与体积**：`cargo make ci`（格式 / Clippy / 全量单测 / 结构与文案守卫 / `press-check` / `pixel-check` / `data-sync-check` / release 构建 / 体积检查）在同步预算后通过。实测主包 wasm raw 12,758,936 → **12,803,508 B**，br 3,186,572 → **3,194,785 B**（+8,213 B，预算 3,190,000 → **3,200,000 B**，余 5,215 B ≈ 0.16%）；样式表 raw 1,527,427 → **1,546,704 B**，br 136,580 → **138,026 B**（+1,446 B，预算 137,000 → **139,000 B**，余 974 B ≈ 0.70%）；JS 胶水 16,712 → **16,701 B**（−11 B）；`sw.js` 5,246 → **5,249 B**（+3 B）；`decode-worker.js` 2,896 B 与 Worker 体积不变。`perf-budget.json` 基线与 [性能记录](../../engineering/performance.md) §2 / §5.1 / §5.2 已同步。
+
+<a id="review"></a>
+
+## 11. 产品审核与修复追踪（2026-12-24）
+
+**9/9 已修复并验收**（P1 三项、P2 四项、P3 两项）。`refactory-review` 初审基准：`46454092` 上的 39 个未提交文件。
+下列行号对应初审快照，页面组件位于 `crates/app/src/pages/antenna_array/modern/`，样式位于 `crates/app/style/modern/kit/76-antenna-array.css`。
+复现入口为现代风 `/antenna-array`，尺寸为 CSS 像素；通过对应检查后再勾选。
+
+- [x] **AA-01 · P1 · D2.7 · 波束图**（E3，`art.rs:120–140`、`type_row.rs:83`）：共线阵侧视椭圆原为宽 24 高 52，与垂直压缩相反；`AZ/EL` 和宽边阵下瓣越过画布。侧视改为宽 52 高 20，两标注移入画布，宽边阵上下波束关于轴线对称。16 幅微图的 `getBBox()` 均在 `viewBox` 内。
+- [x] **AA-02 · P1 · F5.4 · 间距注记**（E3，CSS:777）：整项换行使「过远」在中 320 / 英 390 / 西 900 下分别落到尺面 8% / 19% / 24%。改为三列且列内换行，三档复测分别为 84.4% / 84.1% / 83.9%，推荐区间均在 50%。
+- [x] **AA-03 · P1 · D2.9 · 尺端越界**（E3，CSS:765）：末端 `1.5λ` 居中伸出 12px，三语 `i18n_layout.spec.ts` 都报 484 > 472，尚未被外层裁切。两端文字向内对齐，末端刻度线收进轨道。三语 × 13 档 `scrollWidth - clientWidth` 均为 0。
+- [x] **AA-04 · P2 · F4.5 · 图形对比度**（E3，CSS:169、422、458）：信息线使用装饰边框色，浅 / 深色对比度仅 1.45 / 2.14。单元、阵列与馈电线路改用 `--md-fg-muted`，对仪器底分别为 5.02 / 6.62；扫描副束用虚线代替透明度，关键描边均通过 3:1 检查。
+- [x] **AA-05 · P2 · F5.4 · 插图尺寸**（E3，CSS:416）：移相图从 900 到 899 宽时原由 156 高跳至 336。按[设计规格 §3.8](s9-console-design-spec.md)限宽并居中后两档均高 120，逐档检查 16 幅插图比例与显示宽度。
+- [x] **AA-06 · P2 · D2.10 · 主瓣字号**（E3，CSS:210、`antenna_array_modern.spec.ts:982`）：SVG 缩放后中文在 320 / 390 下只有 7.89 / 10.11px。改为箭尖上方独立文本，实测均为 12px，测试同时检查字号、实际高度和箭尖位置。
+- [x] **AA-07 · P2 · D2.13 · 读者文案**（E2，`data/i18n/zh/knowledge.json:1958`）：图谱脚注把「没有新增型号」等设计说明带入产品。按[清理口径](s9-product-copy-cleanup.md)改为读图提示，三语逐项核对，中文单测拦截旧措辞。
+- [x] **AA-08 · P3 · D2.12 · 占位记录**（E3，`docs/ui/modern.md:570`、`page.rs:24`）：图谱占位文档原写成 57rem，实际 50rem。按修复后 39 组实测下限重新校准两块占位，取值统一记录在[性能文档 §2](../../engineering/performance.md#deferred-占位高度)。首帧测试已覆盖中、英、西三语，两个面板分批挂载，均不收缩。
+- [x] **AA-09 · P3 · D2.9 · 等宽字体**（E3，`readout.rs:18`、`aperture.rs:16`、`tip_card.rs:73`）：单位、孔径旗标和要点旗标遗漏等宽样式。复用 `md-mono`，9 处计算字体均与型式编号一致。
+
+### 11.1 验证记录
+
+初版发布产物：页面专项与首帧 11/11，像素风布局 6/6；现代风手机溢出 3/3、桌面三语布局 0/3（AA-03）。开发服缺少 `postbuild` 生成的知识库译文，三语验收使用发布产物。
+
+**负向验证**：在旧发布产物上，新增专项断言抓到侧视图方向、两幅波束图越界、等宽字体缺失、末端刻度越界与低对比度。320px 下换回长注记，三列布局仍为 15.6% / 50% / 84.4%；临时恢复旧换行布局后变为 17.5% / 77.8% / 14.4%。插图限宽和文案精简后，保留旧图谱占位时，新增首帧测试在英文、西语均复现 800 > 799px，中文通过。
+
+**最终发布版（Chromium）**
+
+- [x] `cargo make ci` 通过，含格式、Clippy、全量单测、结构、文案、知识库词典、设计板生成物、发布构建与体积检查。更新实测基线后再跑 `cargo make size-check`，68 项均通过，未进一步放宽上限。余量见[性能文档 §5.1](../../engineering/performance.md#51-实测)。
+- [x] `antenna_array_modern.spec.ts` 15/15、`responsiveness.spec.ts -g "天线阵列与相控阵"` 3/3。包含三语 × 13 档宽度、图元边界与方向、间距尺、等宽字体、5 组明暗主题与语言组合的对比度及 axe、像素风冒烟和三语首帧。
+- [x] `I18N_ONLY=/antenna-array MOBILE_ONLY=/antenna-array` 限定本路由，`i18n_layout.spec.ts` 和 `mobile_overflow.spec.ts` 现代风、像素风各 6/6。
+- [x] `press-check`、`parity.mjs --pages antenna-array --themes night:classic,day:forest` 与 `responsive-svg.mjs` 通过，覆盖 S9 / PIXEL PRESS 页头重绘及逐页样式拆分。
+
+<a id="review-2"></a>
+
+### 11.2 第二轮复审与修复追踪（2026-12-24）
+
+复审范围：43 个暂存文件（含上轮修复），按 `pg_antenna_array.js` / `page-specific.css` / `tokens.css`（`.s9-tag`）与同仓先例核对；代码层无 P1。以下条目全部修复，复验结果见本节末尾。
+
+- [x] **R-01 · P2 · 型式标签对齐设计 `.s9-tag`**（`kit/76-antenna-array.css:641`）：原 `.md-aa-tag` 为 2px 圆角、ZH 外 10px、`.06em`、无大写，与设计板 `.s9-tag`（`tokens.css:460–473`）及同款先例 `.md-pr-tag`（`kit/65-propagation.css:397–414`）不一致。改为 `--md-r-xs` / `--md-text-xs` / `.08em` / `uppercase`，保留 `min-height: 24px` + 折行容纳英西长译文；`antenna_array_modern.spec.ts` 增加圆角 / 字号 / 大小写断言（三语 × 13 档）。
+- [x] **R-02 · P2 · 性能记录与预算 / 产物同步**（`docs/engineering/performance.md:209–211,378`、`perf-budget.json`）：§5.1 / §5.2 与 `perf-budget.json` 基线、`dist/` 实测逐项对齐（最终数值见本节末尾与 §5.1），不再保留上轮构建的旧数值；`page.rs` 占位改动后重新构建并校验。
+- [x] **R-03 · P3 · T1 间距尺侧注恢复原型参数**（`data/i18n/{zh,en,es}/knowledge.json`）：恢复「过近 · 耦合强」「过远 · 栅瓣」（英西对应 `strong coupling` / `grating lobes`），中段保留「推荐 0.5–1λ」去「原文」；e2e 三语逐字断言与三列中心、折行不裁切断言同步。
+- [x] **R-04 · P3 · 复用 `kit_modern::ModernPanelFoot`**（`concept_chain.rs`、`atlas_panel.rs`、`alignment_panel.rs`）：三处面板脚注改走该组件，结构与其他仪器页一致。
+- [x] **R-05 · P3 · 清理死 token `--aa-rule`**（`kit/76-antenna-array.css`）：删除定义与误导性注释；金色只用于 T 编号 / 宽边阵（直接 `--md-gold-ink` / `--md-gold`）。
+- [x] **R-06 · P3 · 01 脚注不依赖窄屏隐藏箭头**（三语 `knowledge.aa-primer-foot`）：改为「四张卡按因果关系排列，不代表操作步骤。」（英西同步），e2e 逐字断言同步。
+- [x] **R-07 · P3 · 追踪与复验记录**（§11.1、§11.2）：AA-08 勾选；本轮修复后重新跑静态守卫、`cargo make ci` 与 release 口径 e2e，并回填结果。
+
+**第二轮复验记录（2026-12-24，release 构建）**
+
+- `cargo make ci` 通过（fmt / clippy / 全量单测 / i18n 与知识库词典 / 结构 / UI / press / pixel / data-sync / release 构建 / 体积 68 项），实测主包 wasm raw **12,805,188 B**、br **3,195,291 B**（预算 3,200,000 B，余量 4,709 B ≈ 0.15%）；样式表 br **138,321 B**（预算 139,000 B，余量 679 B ≈ 0.49%）；JS 胶水 br **16,704 B**；`sw.js` br **5,249 B**；`decode-worker.js` br 2,896 B。`perf-budget.json` 基线与[性能记录](../../engineering/performance.md) §2 / §5.1 / §5.2 已同步最终实测。
+- release 产物（`dist/`）Chromium：`antenna_array_modern.spec.ts` **15/15**（三语译文、三语 × 13 档版式、标签 4px / 12px / uppercase 断言、间距尺三注与尺端、axe 5 组、像素风冒烟）；`responsiveness.spec.ts -g "天线阵列与相控阵"` **3/3**（zh / en / es 首帧占位 784 / 576px 不高于实高）；`I18N_ONLY=/antenna-array` 与 `MOBILE_ONLY=/antenna-array` 现代风 / 像素风各 **3/3**。
+- 第二轮占位复测（三语 × 13 档，等译文与字体就绪）：图谱最低 zh / en / es = 814 / 799 / 799px，设计要点最低 = 604 / 622 / 673px；`49rem`（784px）与 `36rem`（576px）均低于对应面板最低高度。

@@ -380,7 +380,6 @@ window.HAM_RESPONSIVE_SVG = (() => {
         <path d="M${px(280)} 82Q${px(300)} 62 ${px(322)} 50"></path>
       </g>
       <text class="aa-svg-label" x="18" y="14">APERTURE</text>
-      <text class="aa-svg-label aa-svg-label--hot" x="${f(vw - 50)}" y="27">主瓣</text>
       <text class="aa-svg-label" x="18" y="232">Δφ · PHASE GRADIENT</text>`;
   };
 

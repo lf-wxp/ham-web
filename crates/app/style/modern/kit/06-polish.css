@@ -185,6 +185,14 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     padding-top: 28px;
   }
 
+  /* 页头加载状态行：无线电加载动画 + 一句等宽加载文案（`ModernLoading`）。 */
+  .md-skel-status {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    min-height: 36px;
+  }
+
   .md-skel {
     border-radius: var(--md-r-sm);
     background: linear-gradient(
@@ -1013,5 +1021,131 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     font-size: var(--md-text-lg);
     line-height: 1.15;
     letter-spacing: -0.02em;
+  }
+}
+
+/* 无线电加载动画（`kit_modern::ModernRadioLoading`）：天线塔 + 向外扩散的电波 +
+   底部逐拍点亮的摩斯点划。现代风的加载态动画只有这一套，`Loading` 与页面加载骨架
+   都复用它，不再出现与无线电无关的转圈圆弧。
+   基础透明度就是「停播」后的静止形态：系统减少动态效果 / 关闭动效设置时，
+   `tokens.css` 把循环压成一次并回收基础样式，电波与点划仍然看得见。 */
+@layer components {
+  .md-rl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    color: var(--md-blue);
+  }
+
+  .md-rl-art {
+    display: block;
+    width: 72px;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* 紧凑档：页面加载骨架的状态行用，与 36px 等宽文案行同高。 */
+  .md-rl-sm .md-rl-art {
+    width: 54px;
+  }
+
+  .md-rl-ground {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+
+  .md-rl-mast {
+    fill: none;
+    stroke: var(--md-fg);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.82;
+  }
+
+  .md-rl-core {
+    fill: var(--md-accent);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: md-rl-core 1.2s var(--md-ease) infinite;
+  }
+
+  .md-rl-wave {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.45;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: md-rl-wave 1.8s var(--md-ease-out) infinite;
+  }
+
+  /* 三组电波错峰用负相位：首帧就是已经铺开的整段波形，不用等一圈才出现。 */
+  .md-rl-wave:nth-child(2) {
+    opacity: 0.3;
+    animation-delay: -0.6s;
+  }
+
+  .md-rl-wave:nth-child(3) {
+    opacity: 0.16;
+    animation-delay: -1.2s;
+  }
+
+  .md-rl-key {
+    fill: var(--md-blue);
+    opacity: 0.3;
+    animation: md-rl-key 1.8s var(--md-ease) infinite;
+    animation-delay: calc(var(--i) * 0.2s);
+  }
+
+  @keyframes md-rl-core {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.82);
+    }
+  }
+
+  @keyframes md-rl-wave {
+    0% {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+    28% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes md-rl-key {
+    0% {
+      opacity: 1;
+    }
+    16%,
+    100% {
+      opacity: 0.3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-rl-core,
+    .md-rl-wave,
+    .md-rl-key {
+      animation: none;
+    }
   }
 }
