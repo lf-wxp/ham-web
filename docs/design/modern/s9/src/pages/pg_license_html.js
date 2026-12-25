@@ -360,7 +360,7 @@ S9.B.pg_license_html = () => {
   `, { className: 's9-lnd-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · STATIC NOTICE', '站点直链 · 静态文档') })}`;
 
   return `
-  ${F.frame('关于')}
+  ${F.frame()}
   <div class="s9-page s9-lnd-page">
     ${head}
     ${readout}

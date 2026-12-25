@@ -572,7 +572,7 @@ S9.B.eme = () => {
   `, { className: 's9-eme-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 计算型速查 + 计划器') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-eme-page">
     ${head}
     ${plannerPanel}

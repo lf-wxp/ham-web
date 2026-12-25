@@ -687,7 +687,7 @@ S9.B.pg_antenna_analyzer = () => {
   `, { className: 's9-anz-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANALYZER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-anz-page">
     ${head}
     ${readout}

@@ -120,6 +120,48 @@ test.describe("现代风断点", () => {
     expect(cols, "900px 的快速入口应是三列").toBe(3);
   });
 
+  test("顶栏调谐：「更多」当前、悬停与展开都有下划线，只有当前项竖指针", async ({ page }) => {
+    await seed(page, "es");
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await open(page, "/polarization");
+    const more = page.locator(".md-frame-more-trigger");
+    const tools = page.locator('.md-nav-link[href="/tools"]');
+    const rx = page.locator(".md-nav-rx");
+    const pointers = () => page.locator(".md-nav-link").evaluateAll((links) =>
+      links.filter((el) => {
+        const css = getComputedStyle(el, "::after");
+        return css.content !== "none" && css.width === "2px" && css.height === "10px";
+      }).map((el) => el.getAttribute("href") ?? "more"),
+    );
+    await expect(more).toHaveAttribute("data-current", "true");
+    await expect(rx).toBeVisible();
+    await expect(rx.locator(".md-nav-vfo-freq")).toHaveText("14.200.000");
+    await expect(rx.locator(".md-nav-vfo-band")).toHaveText("20m");
+    await expect(rx.locator(".md-nav-vfo-mode")).toHaveText("USB");
+    expect(await pointers()).toEqual(["more"]);
+    const accent = await more.evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
+    expect(accent).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(more).toHaveCSS("border-bottom", `2px solid ${accent}`);
+
+    await tools.click();
+    await expect(tools).toHaveAttribute("aria-current", "page");
+    await expect(rx.locator(".md-nav-vfo-freq")).toHaveText("144.800.000");
+    await expect(rx.locator(".md-nav-vfo-band")).toHaveText("2m");
+    await expect(rx.locator(".md-nav-vfo-mode")).toHaveText("FM");
+    await expect(more).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
+    await more.hover();
+    await expect(more).toHaveCSS("border-bottom", /^2px solid rgb\(/);
+    expect(await pointers()).toEqual(["/tools"]);
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(more).toHaveCSS("border-bottom", `2px solid ${accent}`);
+    expect(await pointers()).toEqual(["/tools"]);
+    await page.keyboard.press("Escape");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await page.setViewportSize({ width: 1023, height: 900 });
+    await expect(rx).toHaveCSS("display", "none");
+  });
+
   // 首页首屏：900–1023 两栏；640–899 窄平板改成单列 + 专用布局（文案拆「主张 + 右侧信息栏」、
   // 传播模拟拆「左场景 + 右纵排滑杆」），避免两栏各只剩约 300px 时挤在一起；<640 手机档单列。
   test("首页首屏：900–1023 两栏，640–899 窄平板专用布局，<640 单列", async ({ page }) => {

@@ -389,7 +389,7 @@ S9.B.pg_regulations = () => {
   `, { className: 's9-reg-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'advanced 族 · 进阶速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-reg-page">
     ${head}
     ${classPanel}

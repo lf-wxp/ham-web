@@ -466,7 +466,7 @@ S9.B.map = () => {
   `, { className: 's9-gl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图卫星族 · 1 张实时图') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-gl-page">
     ${head}
     ${consolePanel}

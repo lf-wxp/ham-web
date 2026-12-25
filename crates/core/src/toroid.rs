@@ -302,7 +302,7 @@ pub fn oldest_verified() -> Option<&'static str> {
 /// 匝数 → 电感（µH）。`al_nh` 与 `turns` 必须为正的有限数。
 #[must_use]
 pub fn inductance_uh(al_nh: f64, turns: f64) -> Option<f64> {
-  (positive(al_nh) && positive(turns)).then(|| al_nh * turns * turns / 1000.0)
+  (positive(al_nh) && positive(turns)).then_some(al_nh * turns * turns / 1000.0)
 }
 
 /// 目标电感（µH）→ 所需匝数（实数，未取整）。

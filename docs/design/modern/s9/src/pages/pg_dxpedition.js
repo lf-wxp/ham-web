@@ -503,7 +503,7 @@ S9.B.pg_dxpedition = () => {
   `, { className: 's9-dxp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EXPEDITION DOSSIER', 'operating 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dxp-page">
     ${head}
     ${readout}

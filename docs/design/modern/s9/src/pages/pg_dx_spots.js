@@ -412,7 +412,7 @@ S9.B.pg_dx_spots = () => {
   `, 9);
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dxs-page">
     ${head}
     ${readout}

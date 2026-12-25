@@ -2178,6 +2178,13 @@ fn check_modern_class_index(root: &Path) -> bool {
     .collect();
   let (missing, dead) = class_index_diff(&declared, &documented);
   if missing.is_empty() && dead.is_empty() {
+    if class_index_total(&doc) != Some(declared.len()) {
+      println!(
+        "✗ 现代风类名索引：docs/ui/modern-classes.md 的总数缺失或过期，应为「共 **{}** 个类」",
+        declared.len()
+      );
+      return false;
+    }
     println!(
       "✓ 现代风类名索引：{} 个 `md-*` 类与索引一一对应",
       declared.len()
@@ -2206,6 +2213,12 @@ fn check_modern_class_index(root: &Path) -> bool {
     "    → 在 docs/ui/modern-classes.md 里登记新类、删掉已不存在的条目；索引是「这个类还有没有人用」的唯一入口"
   );
   false
+}
+
+// 表格可能分组重复登记同一个类，摘要只与去重后的 CSS 类名数比较。
+fn class_index_total(doc: &str) -> Option<usize> {
+  let summary = doc.lines().find_map(|line| line.strip_prefix("共 **"))?;
+  summary.split_once("** 个类")?.0.parse().ok()
 }
 
 /// 索引与 CSS 的差集：(CSS 里有、文档里没有，文档里有、CSS 里没有)。
@@ -2989,6 +3002,14 @@ const FRAME_MS: u64 = 16;
     assert!(md_class_lines_in_pixel_only(&dual).is_empty());
     // 没有任何 `pxl-` 的文件不是像素专用。
     assert!(md_class_lines_in_pixel_only(&["let c = \"md-x\";"]).is_empty());
+  }
+
+  #[test]
+  fn class_index_total_ignores_group_and_rule_counts() {
+    let index = "# 现代风类名索引\n\n共 **2** 个类，分 1 组。\n| `md-a` | `md-a`(3) · `md-b`(4) |";
+    assert_eq!(class_index_total(index), Some(2));
+    assert_eq!(class_index_total("| `md-a` | `md-a`(3) |"), None);
+    assert_eq!(class_index_total("共 **2** 组"), None);
   }
 
   #[test]

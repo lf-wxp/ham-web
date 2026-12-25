@@ -510,7 +510,7 @@ S9.B.pg_open_source = () => {
   `, { className: 's9-osw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · DUAL CATALOG', 'advanced 族 · 静态索引') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-osw-page">
     ${head}
     ${readout}

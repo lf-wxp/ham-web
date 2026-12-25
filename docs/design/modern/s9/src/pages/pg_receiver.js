@@ -624,7 +624,7 @@ S9.B.pg_receiver = () => {
   `, { className: 's9-rcv-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · RX BENCH', 'read 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rcv-page">
     ${head}
     ${readout}

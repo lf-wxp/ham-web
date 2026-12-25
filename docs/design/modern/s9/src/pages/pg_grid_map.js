@@ -1040,7 +1040,7 @@ S9.B.pg_grid_map = () => {
   `, { className: 's9-gm-family', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-gm-page" data-gm-root data-gm-level="field" data-gm-sel-type="field" data-gm-sel="15-12"
     data-gm-query="PM95" data-gm-query-lat="35.5" data-gm-query-lon="139"
     data-gm-grayline="0" data-gm-paths="1" data-gm-view="0 0 720 360"

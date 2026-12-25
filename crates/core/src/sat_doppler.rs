@@ -58,14 +58,14 @@ fn rate_ok(rr: f64) -> bool {
 #[must_use]
 pub fn rx_frequency_hz(downlink_hz: f64, range_rate_km_s: f64) -> Option<f64> {
   (positive(downlink_hz) && rate_ok(range_rate_km_s))
-    .then(|| downlink_hz / (1.0 + range_rate_km_s / C_KM_S))
+    .then_some(downlink_hz / (1.0 + range_rate_km_s / C_KM_S))
 }
 
 /// 地面站该**发射**的频率（Hz）：为了让卫星恰好收到 `uplink_hz`。
 #[must_use]
 pub fn tx_frequency_hz(uplink_hz: f64, range_rate_km_s: f64) -> Option<f64> {
   (positive(uplink_hz) && rate_ok(range_rate_km_s))
-    .then(|| uplink_hz / (1.0 - range_rate_km_s / C_KM_S))
+    .then_some(uplink_hz / (1.0 - range_rate_km_s / C_KM_S))
 }
 
 /// 轨迹上的一个采样（与 `/api/sat-track` 返回的字段一致）。

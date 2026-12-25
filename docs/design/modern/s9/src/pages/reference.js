@@ -114,7 +114,7 @@ S9.B.reference = () => {
     ${F.table(heads, rows, { density: 'compact', ...opt })}`;
 
   return `
-  ${F.frame('')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)}>
       <div><h2 class="s9-h" style="font-size: 26px">考试速查 / QUICK REFERENCE</h2>

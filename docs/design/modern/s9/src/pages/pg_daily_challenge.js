@@ -391,7 +391,7 @@ S9.B.pg_daily_challenge = () => {
   }
 
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page s9-daily">
     ${head}
     ${body}

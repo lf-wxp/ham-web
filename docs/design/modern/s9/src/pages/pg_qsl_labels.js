@@ -801,7 +801,7 @@ S9.B.pg_qsl_labels = () => {
   `, { className: 's9-qll-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'log 族 · 出片与交接') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-qll-page">
     ${head}
     ${index}

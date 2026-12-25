@@ -1171,7 +1171,7 @@ S9.B.aux = () => {
   `, { className: 's9-cl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', '日志与竞赛族 · 快速录入 + 本场记录') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-cl-page">
     ${head}
     ${index}

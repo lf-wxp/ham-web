@@ -398,7 +398,7 @@ S9.B.pg_iota = () => {
   `, { className: 's9-iota-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'operating 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-iota-page">
     ${head}
     ${concepts}

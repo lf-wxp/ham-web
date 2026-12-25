@@ -328,7 +328,7 @@ S9.B.nec = () => {
     </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-nec-page">
     <header class="s9-nec-head">
       <div class="s9-nec-eyebrow"><span>TOOL / NEC</span><span>·</span><span>矩量法 · 本地计算 · 离线可用</span></div>

@@ -2769,7 +2769,38 @@ html[data-reduce='1'] .pr-tool {
   );
   border: 0;
   border-bottom: 2px solid var(--ink);
-  background: var(--panel);
+  background-color: var(--panel);
+  /* 底边像素调谐刻度（每 16px 短刻度 / 每 64px 长刻度）+ 8px 网格纸底纹，硬边条纹叠在纸面上 */
+  background-image:
+    repeating-linear-gradient(90deg, var(--rule) 0 2px, transparent 2px 64px),
+    repeating-linear-gradient(90deg, var(--rule) 0 2px, transparent 2px 16px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 8px);
+  background-position: left bottom, left bottom, 0 0, 0 0;
+  background-repeat: repeat-x, repeat-x, repeat, repeat;
+  background-size: 64px 6px, 16px 3px, 8px 8px, 8px 8px;
+}
+
+/* 背景里的像素电键轨迹：CQ 的摩尔斯通断画成 2px 硬边方波（180px 一个周期），
+   颜色走 --cobalt 低透明度，只作底纹；页头内容抬到它上面。 */
+.pp-site-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--cobalt);
+  opacity: .16;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20180%2064'%20fill%3D'none'%20shape-rendering%3D'crispEdges'%3E%3Cpath%20d%3D'M0%2054V44H20V54H24V44H32V54H36V44H56V54H60V44H68V54H80V44H100V54H104V44H124V54H128V44H136V54H140V44H160V54'%20stroke%3D'%23000'%20stroke-width%3D'2'%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20180%2064'%20fill%3D'none'%20shape-rendering%3D'crispEdges'%3E%3Cpath%20d%3D'M0%2054V44H20V54H24V44H32V54H36V44H56V54H60V44H68V54H80V44H100V54H104V44H124V54H128V44H136V54H140V44H160V54'%20stroke%3D'%23000'%20stroke-width%3D'2'%2F%3E%3C%2Fsvg%3E");
+  mask-position: left bottom;
+  mask-repeat: repeat-x;
+  mask-size: 180px 64px;
+}
+
+.pp-site-head > * {
+  position: relative;
+  z-index: 1;
 }
 
 .pp-site-brand {
@@ -2814,12 +2845,17 @@ html[data-reduce='1'] .pr-tool {
 
 .pp-site-nav {
   display: flex;
+  align-self: stretch;
   gap: 2px;
   margin-left: 8px;
 }
 
+/* 一级入口 = 面板波段键：拉满 64px 页头高度，当前项下划线正好落在页底刻度上 */
 .pp-site-nav a {
-  padding: 6px 8px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
   border-bottom: 2px solid transparent;
   color: var(--ink-2);
   font-size: 12px;
@@ -2828,13 +2864,28 @@ html[data-reduce='1'] .pr-tool {
 }
 
 .pp-site-nav a:hover {
-  background: var(--wash);
+  background: transparent;
+  border-bottom-color: var(--rule);
   color: var(--ink);
 }
 
 .pp-site-nav a[aria-current='page'] {
   border-bottom-color: var(--cobalt);
   color: var(--ink);
+}
+
+/* 当前项下方的像素调谐指针：从刻度线上竖起的一截 4×8 钴蓝块 */
+.pp-site-nav a[aria-current='page']::after,
+.pp-site-more-trigger[data-on='1']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 8px;
+  transform: translateX(-50%);
+  background: var(--cobalt);
+  pointer-events: none;
 }
 
 .pp-site-tools {
@@ -2853,6 +2904,107 @@ html[data-reduce='1'] .pr-tool {
   font-size: 10px;
   letter-spacing: .06em;
   white-space: nowrap;
+}
+
+/* 接收机读数条：像素 S 表（9 格全亮 = S9，薄荷色即设计口径里的「S9 以上」）+ VFO 读数屏
+   （--display-bg / --display-fg 的硬边屏，2px 墨框 + 2px 硬投影）。整组 aria-hidden 只作展示；
+   <1280px 与手机端整条退场，与 S9 页头同一档位。 */
+.pp-site-rx {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.pp-site-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pp-site-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.pp-site-meter i {
+  width: 3px;
+  background: var(--mint);
+}
+
+.pp-site-meter i:nth-child(1) { height: 4px; }
+.pp-site-meter i:nth-child(2) { height: 5px; }
+.pp-site-meter i:nth-child(3) { height: 6px; }
+.pp-site-meter i:nth-child(4) { height: 8px; }
+.pp-site-meter i:nth-child(5) { height: 9px; }
+.pp-site-meter i:nth-child(6) { height: 10px; }
+.pp-site-meter i:nth-child(7) { height: 12px; }
+.pp-site-meter i:nth-child(8) { height: 13px; }
+.pp-site-meter i:nth-child(9) { height: 14px; }
+
+.pp-site-sig-tag {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .06em;
+  color: var(--mint);
+}
+
+.pp-site-vfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  background: var(--display-bg);
+  box-shadow: 2px 2px 0 var(--shadow);
+  color: var(--display-fg);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-site-vfo-lamp {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ink);
+  background: var(--mint);
+}
+
+.pp-site-vfo-band {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .04em;
+}
+
+.pp-site-vfo-freq {
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.pp-site-vfo-freq small {
+  font-size: 10px;
+  opacity: .72;
+}
+
+.pp-site-vfo-mode {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .06em;
+  opacity: .85;
+}
+
+/* 与 S9 页头同一档：<1280px 收起读数条（规则必须排在 .pp-site-rx 基础样式之后才生效） */
+@media (max-width: 1279px) {
+  .pp-site-rx { display: none; }
 }
 
 .pp-site-tool {
@@ -2880,10 +3032,11 @@ html[data-reduce='1'] .pr-tool {
 }
 
 .pp-site-more-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 0 8px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -2896,7 +3049,8 @@ html[data-reduce='1'] .pr-tool {
 }
 
 .pp-site-more-trigger:hover {
-  background: var(--wash);
+  background: transparent;
+  border-bottom-color: var(--rule);
   color: var(--ink);
 }
 

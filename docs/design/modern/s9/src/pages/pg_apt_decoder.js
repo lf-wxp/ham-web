@@ -751,7 +751,7 @@ S9.B.pg_apt_decoder = () => {
   `, { className: 's9-apt-family', attrs: `data-apt-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-apt-page" data-route-board="pg_apt_decoder" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${receive}

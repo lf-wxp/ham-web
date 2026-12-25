@@ -796,7 +796,7 @@ S9.B.morse = () => {
   `, { className: 's9-morse-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · practice 签名') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-morse-page">
     ${head}
     ${consoleStrip}

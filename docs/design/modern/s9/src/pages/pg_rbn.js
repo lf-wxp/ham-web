@@ -424,7 +424,7 @@ S9.B.pg_rbn = () => {
   `, { className: 's9-rbn-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · 实时数据', 'toolLive 族 · 需后端 · 可降级') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rbn-page">
     ${head}
     ${query}

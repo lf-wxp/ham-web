@@ -201,7 +201,7 @@ S9.B.pg_listen = () => {
   </div>`;
 
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page s9-listen-page">
     <div class="s9-listen-head" ${S9.attrI(1)}>
       <div class="s9-listen-head-main">

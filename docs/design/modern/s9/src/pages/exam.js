@@ -3,7 +3,7 @@ S9.B.exam = () => {
   const result = S9.state.examPhase === 'result';
   const time = `${pad(Math.floor(S9.state.examSeconds / 60))}:${pad(S9.state.examSeconds % 60)}`;
   return `
-  ${F.frame('模拟考')}
+  ${F.frame()}
   <div class="s9-page s9-page--tight">
     ${F.panel('', '', `
       <div class="s9-panel-body" style="padding: 10px 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">

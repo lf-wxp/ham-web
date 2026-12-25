@@ -241,7 +241,7 @@ S9.B.pg_exam_comparison = () => {
   `, { className: 's9-ec-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ec-page">
     ${head}
     ${matrix}

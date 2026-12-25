@@ -1,6 +1,6 @@
 /* S9 CONSOLE · s9/src/pages/pg_battle.js · 抗干扰（/battle），数据源题库 + rpg-stars + rpg-bestiary */
 S9.B.pg_battle = () => `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)}>
       <div><h2 class="s9-h" style="font-size: 26px">抗干扰 / BATTLE</h2>

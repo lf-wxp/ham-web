@@ -185,7 +185,7 @@ S9.B.pg_stats = () => {
   const calLegend = [0, 1, 2, 3, 4, 5].map(lv => `<i class="s9-stats-cal-cell" data-lv="${lv}"></i>`).join('');
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-stats-page">
     <div class="s9-stats-head" ${S9.attrI(1)}>
       <div class="s9-stats-head-top">

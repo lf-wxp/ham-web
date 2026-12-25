@@ -588,7 +588,7 @@ S9.B.pg_ardf = () => {
   `, { className: 's9-ardf-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ + F-TOOLS', 'read 族骨架 · tools 型交互') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ardf-page">
     ${head}
     ${chainPanel}

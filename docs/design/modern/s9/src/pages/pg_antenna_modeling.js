@@ -924,7 +924,7 @@ S9.amtFamily = () => `${F.panel('', '', `
 
 /* ---------- 页面板 ---------- */
 S9.B.pg_antenna_modeling = () => `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-amt-page">
     ${S9.amtHead()}
     ${S9.amtReadouts()}

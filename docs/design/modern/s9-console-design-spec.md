@@ -332,7 +332,7 @@ S9.motion = {
 
 > 两表合计 37 个 `fit: 'box'` 选择器（上表 12 项、本表 25 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
 
-**固定比例小图（15 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
+**固定比例小图（16 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
 | 选择器 | 原 `viewBox` | 锁盒方式 | 所属页面板 |
 | --- | --- | --- | --- |
@@ -343,6 +343,7 @@ S9.motion = {
 | `.s9-lor-glyph-svg` | `0 0 80 48` | `.s9-lor-glyph` 加 flex 居中 + `height: auto` | `pg_lora` |
 | `.s9-an-svg > svg` | `0 0 100 60` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_antennas` |
 | `.s9-aa-art > svg` | 概念与波束 120×76、排布 140×86、馈电 220×90、移相 220×96 | 概念 / 排布 / 波束分别限宽 150 / 142 / 138px，馈电和移相限宽 275px；等比缩小、水平居中 | `pg_antenna_array` |
+| `.s9-pol-align-svg` | `0 0 260 140` | 外层 flex 居中 + `width: 100%; max-width: 260px; height: auto` | `pg_polarization` |
 | `.s9-el-sym` | `0 0 64 40` | `max-width: 44.8px`（部件 57.6px）；`height: auto; margin-inline: auto` | `pg_electronics` |
 | `.s9-ardf-glyph-svg` | `0 0 92 56` | `width: auto; height: 56px`（窄屏 48px） | `pg_ardf` |
 | `.s9-mlab-standard-glyph svg` | `0 0 52 52` | 外层 flex 居中 + `width: 100%; height: auto` | `pg_measurement_lab` |
@@ -440,7 +441,7 @@ S9.motion = {
 
 **【必须】**
 
-- 一张板一个函数 `S9.B.<id> = () => \`...\``，返回 `${F.frame('…')}<div class="s9-page">…</div>`；不写板头，页面 header 由 `F.frame` 提供。
+- 一张板一个函数 `S9.B.<id> = () => \`...\``，返回 `${F.frame()}<div class="s9-page">…</div>`；不写板头，页面 header 由 `F.frame` 提供。
 - `S9.render()` 统一装配 `.s9-board-body`（含移动端手机壳），板函数不自己写这层。
 - 每板在 `S9.pages` 注册 `{ id, group, title, route, sig, note }`；`sig` 取已有页面签名，新增路由必须挑一个。
 - 首帧错峰用 `S9.attrI(n)` 生成 `--i`，不手填序号。
@@ -458,7 +459,8 @@ S9.motion = {
 | 契约 | 规则 |
 | --- | --- |
 | 搜索分工 | **【必须】** `F.frame` 的 `.s9-frame-search` 只绑 `data-act="global-search"`（静态内容 / `/`），`⌘K` 键帽只绑 `data-act="palette"`（路由跳转）；`S9.openPalette(mode)` 按 `mode` 调 `S9.globalSearchHtml()` / `S9.paletteHtml()`，两者都只返回 `F.commandDialog({ source })`，`#palette` 的 `data-mode` 与 `aria-label` 同步。结果行统一 `.s9-cmd-row` + `data-act="command-pick"`；路由目录面板里的 ⌘K 入口仍只打开路由调谐台 |
-| 位置 | `F.frameMore()` 挂在 `.s9-frame-nav` 末尾，**只在桌面出现**；`#board[data-view='mobile']` 整条 `.s9-frame-nav` 退场（六个一级入口与「更多」一起隐藏），移动端顶栏只剩品牌 + 搜索 icon + 设置 icon。dock「更多」是移动端唯一的目录入口。桌面顶栏是品牌 + 六入口 + 更多 + ⌘K 键帽（路由跳转）+ 搜索 icon（静态搜索）+ 设置 |
+| 位置 | `F.frameMore(!active)` 挂在 `.s9-frame-nav` 末尾，**只在桌面出现**；`#board[data-view='mobile']` 整条 `.s9-frame-nav` 退场（六个一级入口与「更多」一起隐藏），移动端顶栏只剩品牌 + 搜索 icon + 设置 icon。dock「更多」是移动端唯一的目录入口。桌面顶栏是品牌（台标 + 电码副标）+ 六入口 + 更多 + 接收机读数条（S 表 + VFO 读数屏）+ ⌘K 键帽（路由跳转）+ 搜索 icon（静态搜索）+ 设置 |
+| 页头仪器条 | **【展示元素】** 桌面顶栏（≥1280px）在「更多」与工具区之间保留一条接收机读数：**S 表**（9 格递增信号条全亮 + `S9` 标签，站点代号的来处，`--accent` / `--accent-ink`）与 **VFO 读数屏**（行动色荧光频率 `14.200.000` + 波段 + 模式 + 绿灯；屏幕沿用 `.s9-seven` 的仪器屏口径 `--screen-bg` / `--screen-shadow`，频率 `--accent-ink` + `text-shadow: 0 0 6px var(--wash)`，灯 `--green` + `--green-glow`，波段 / 模式 / `.000` 用 `--muted`）。整组 `aria-hidden="true"`、不响应点击、不承载业务读数；频率 / 波段 / 模式只是按一级入口切换的**示意波段**（[共享路由映射](../board-shell.md#2-导航口径)：首页 7.040 / 40m / CW、练题 14.200 / 20m / USB、模拟考 21.150 / 15m / USB、复习 10.120 / 30m / CW、数据 28.074 / 10m / FT8、工具 144.800 / 2m / FM，未命中回落 20m USB）。台标两行里补电码微标 `-.-. --.- · CQ`（纯英数 10px，`aria-hidden`）；页头底边叠一排调谐刻度（16px 短刻度 / 64px 长刻度，`background-image` 叠在底色上），背景再叠 24px 示波格栅（`--screen-grid` 的横纵 1px 线）与贴着刻度上方的周期载波轨迹（`.s9-frame::before`，192px 周期的正弦 SVG 掩码、`--blue`、透明度 .18、`--z-local-under`；页头内容抬到 `--z-local-base` 压在底纹之上）；一级入口按钮拉满 60px 高度，当前项 2px 行动色下划线正好压在刻度线上，并多一根 10px 高的行动色调谐指针（`::after`）。`<1280px` 整条读数屏退场（品牌 / 导航 / 工具不变）；`#board[data-view='mobile']` 再收电码副标。 |
 | 移动端分工 | **【必须】** `.s9-frame-search`（`data-act="global-search"` + `aria-label="打开全站搜索：术语 / 题库 / 法规 / 页面"` + `aria-keyshortcuts="/"` + `F.icon('search')`）**桌面与移动端都可见**：桌面点击走 `S9.openGlobalSearch()` 打开 `#palette[data-mode="content"]`（静态内容）；移动预览走同一函数的屏内分支打开 `#mobile-search`（术语 / 简语 / 电码 / 公式 / 题库 / 页面法规五组静态内容 + 页面）。dock「更多」打开 186 条路由目录 Sheet。顶栏搜索 icon 与 dock「更多」不共用触发者、不共用弹层 |
 | 数据 | `S9.ROUTES` 是 `crates/core/src/registry.rs::MODULES` 的只读快照（`[path, title, groupKey]`），当前 186 条 / 17 个功能分组 + 5 条直链；分组名与顺序写在 `MORE_GROUPS`，其第 4 列（历史代表板）只作目录展示兼容读取，不参与落板。改注册表必须重生成快照，§9 一键脚本逐条比对路径集合 |
 | 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有页面级板（28 张主路径 + 158 张 `pg_*`），每条都能点，且 `data-board` 必须是已注册板 id |
@@ -467,7 +469,7 @@ S9.motion = {
 | 分区滚动 | **【必须】** 面板是 `display: flex; flex-direction: column; overflow: hidden`：`.s9-frame-more-head`（标题 / 计数 / 筛选框 / ⌘K）与 `.s9-frame-more-foot`（说明 / 按钮）`flex: none` 常驻不滚；只有 `.s9-frame-more-body`（`flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain`）滚动。滚动容器必须**包住** `columns: 4` 的 grid，而不是给 grid 自身限高 —— 分栏一旦被约束高度就会横向长出新列 |
 | 内容 | 18 个分组块（`role="group"`）`columns: 4` 排布，块头是「段名 / 组名 + 条数」；每条路由一行 `path` + `title`（`role="option"`），**186 条一条不少**；头尾各留一个 ⌘K 入口 |
 | 筛选 | `F.input` 的 `data-more-search` 按名称 / 路径 / 分组就地过滤，隐藏行不卸载；整组无命中才隐藏组块，全无命中显示 `NO SIGNAL`；换关键词后把中间区 `scrollTop` 归零，高度变化后重调 `S9.pkPlace()` |
-| 当前项 | 当前设计板 `route` 里的路径对应行 `data-on="1"` + `aria-current="page"` + `aria-selected="true"` + 「当前」文字标签（视觉 / 文字 / ARIA 三通道）；当前板不在六个一级入口时触发器 `data-on="1"` + `aria-current="true"`，沿用主导航的 2px 行动色下边线 |
+| 当前项 | 当前设计板 `route` 里的路径对应行 `data-on="1"` + `aria-current="page"` + `aria-selected="true"` + 「当前」文字标签（视觉 / 文字 / ARIA 三通道）；当前板不在六个一级入口时触发器 `data-on="1"` + `aria-current="true"`，沿用主导航的 2px 行动色下边线与调谐指针（仅展开面板时只换下划线，不多叠指针） |
 | 触发器 | 桌面顶栏 `aria-haspopup` + `aria-expanded` + `aria-controls` 三件套；展开时 chevron 翻 180°、下边线换行动色。dock「更多」是移动端唯一触发器：`aria-haspopup="dialog"` + `aria-expanded`，`S9.moreToggle()` 置位、`S9.pkCloseAll()` 统一落回 `false`；收起时焦点还给 dock 按钮 |
 | 键盘 | 复用 Picker 游标：↑↓ / Home / End 移 `data-active` 并同步 `aria-activedescendant`，Enter / Space 激活，Tab 收起，Esc 由 `S9.closeAll()` 收起；**焦点在筛选框里时方向键 / Enter 归还输入控件**，隐藏行不进游标。`S9.pkMounted()` / `S9.pkPanelFor()` / `S9.pkLayerSweep()` 的挂载点口径必须同时包含 `.s9-pk-layer` 与 `.s9-mobile-shell > .s9-pk-panel`，否则 Esc / 换板会漏掉屏内面板 |
 | 关闭 | 点条目换板、点面板外、Esc、× 关闭键（`data-act="frame-more-close"`）、dock「更多」再次点击都收敛到 `S9.pkCloseAll()`；点面板内不能被当成「点外部」提前收起。屏内 Sheet 展开期带 `role="dialog"` + `aria-modal`，收起后移除模态属性并把焦点还给触发者；关闭态 `pointer-events: none` |
@@ -654,6 +656,7 @@ S9.motion = {
 | --- | --- | --- | --- |
 | 首页氛围层（极光 / 月盘 / 卫星 / EME 去回程 / 环波 / 山峦 / 扫描线） | 品牌视觉语言，对齐 `docs/ui/modern.md` 的 atmosphere 与 `.md-ring-wave` | S9 值机台的「在台」感是站点辨识度，不是随手装饰 | 全部 `pointer-events:none`，不压文字 / 数值；循环层由 `data-offscreen` 在滚出视口时置 `animation-play-state:paused`；`data-reduce=1` / `data-anim='off'` / `prefers-reduced-motion` 归静态终态；打印 `animation:none` |
 | `--violet` 的柔光 | 氛围层专用色 | 只服务上一条品牌光晕 | 覆盖面积 <5%，不承载状态语义，不用于文字 / 控件；状态色仍只有橙 / 蓝 / 绿 / 红 / 金 |
+| 页头仪器条（底边调谐刻度 / 示波格栅与载波轨迹 / S 表 / VFO 读数屏 / 电码副标） | 品牌视觉语言，同上「S9 值机台」 | 页头是全站辨识度的一部分：刻度尺、格栅与载波底纹、S 表与 VFO 读数让每一页的站点顶栏都像电台前面板 | 只作展示：整组 `aria-hidden="true"`、不响应点击（导航 / 工具按钮照常）；背景格栅与载波轨迹在内容层之下（`--z-local-under` < `--z-local-base`）、低透明度、只用 token 掩码换色，不承载信息；不承载业务读数，VFO 只按一级入口切示意波段；`<1280px` 与手机壳内整条读数屏退场，不改变 60px / 46px 高度与版心对齐；只用 token，不新增循环动画 |
 | 图标描边 1.8px / 20px 光学尺寸 | `ICON_PATHS` + `F.iconSvg` | 与 `kit_modern::MIcon` 同源，见 §6.1 | 全站统一；按钮内联图标用 `.s9-ico-inline` 14px，不混用两套尺寸 |
 | `--z-*` 12 档 | `:root` | 设计板要覆盖 FAB 遮罩 / Sheet / Picker / Toast 等叠层 | 取号只在 `:root`，组件不写裸数字 |
 | 密集数据格（热力格 / 日历格 / 色板 / 分页 / 图表柱 / 答题卡） | 触摸目标下限 | 密集格靠紧凑保「一屏可见」，不套 44pt 触控目标 | 桌面与移动端一致：密集格 ≥28–30px（答题卡 28px、热力格 / 日历格 / 色板 30px）；控件高度全局统一、移动端不增高（§3.2） |
@@ -823,7 +826,7 @@ S9.pages.push({ id: 'demo', group: '全局与组件', title: '示例板',
 
 // 2) 板函数：S9.render 负责 F.head(p) 与 .s9-board-body 外壳
 S9.B.demo = () => `
-  ${F.frame('示例')}
+  ${F.frame()}
   <div class="s9-page">
     ${F.panel('读数', '副标题', `
       ${F.readout('中心频率', '14.200', 'MHz')}
@@ -888,6 +891,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 - [ ] `【必须】` 顶栏「更多」（§4.7）：`S9.ROUTES` 与注册表路径集合逐条一致、每条都能落板、筛选 / 清空 / 无命中三态、**滚动时头尾 rect 不动且只有 `.s9-frame-more-body` 的 `scrollTop` 变化、无横向溢出**、焦点在筛选框时方向键不被抢、↑↓ / Enter / Esc / 点面板外。
 - [ ] `【必须】` 移动端「更多」（§4.7）：360 / 390 / 480px 三档下**顶栏没有「更多」**、只有 dock 最右那一个能打开**同一份 186 行**目录；面板挂 `.s9-mobile-shell` 且不进 body 层、单列、头尾固定在滚动时不动、无横向溢出、× / Esc 可收起且焦点归还 dock 按钮；197 张板（含 11 张无 `F.frame` 的规格板）逐一打开无报错、`#frame-more-panel` 在每板恰好一份。
 - [ ] `【必须】` 移动端顶栏搜索 icon（§4.7）：三档下 `.s9-frame-nav` 为 `display:none`、`.s9-frame-search` 可见且有 `aria-label`，点击打开的是屏内 `#mobile-search`（全站搜索：静态内容 + 页面）而不是路由目录；桌面该 icon 隐藏、`⌘K` 键帽保留。
+- [ ] `【必须】` 页头仪器条（§4.7）：≥1280px 桌面显示 S 表（9 格 + `S9`）与 VFO 读数屏（频率 / 波段 / 模式随一级入口切换，整组 `aria-hidden="true"` 不响应点击）；<1280px、`#board[data-view='mobile']` 手机壳与 `<768` 嵌入页只留品牌 + 导航 / 工具，无横向溢出；页头高度仍为 60px（手机壳 46px）；当前项下划线压在底边刻度上并带调谐指针，「更多」仅展开时只换下划线、不叠第二根指针；背景 24px 示波格栅与载波轨迹位于内容之下（导航焦点 / 悬停 / 文字不被遮挡，亮暗主题均可辨）。
 - [ ] `【必须】` 状态与表单：`Field` 的 `for`/`id` 全配对；错误态只由 `aria-invalid` 驱动；Select 选中后清除错误态与 `aria-invalid`；`aria-expanded` 随开合同步。
 - [ ] `【必须】` 双主题：亮色非纯白、暗色近黑；遮罩 / 阴影 / FAB / 数据柱随主题换肤；主题切换不重建 DOM（打标记验证）、过渡 180ms。
 - [ ] `【必须】` 资源与标注：从仓库根起服务时 4 个字体文件（5 条 `@font-face`，Mono 分 400 / 600）全部 200、`document.fonts` 无 `error`；
@@ -995,6 +999,7 @@ PY
 | 新增状态值 | `S9.stateToken` 映射（若来自状态机）、CSS 小写选择器、本文档 §5.2 |
 | 新增页面板 | `S9.pages`、`S9.B.<id>`、页面签名、打印栈（自动）、本文档 §4.6 若规则变化 |
 | 改顶栏「更多」路由目录 | `crates/core/src/registry.rs::MODULES` → `S9.ROUTES` 快照、`MORE_GROUPS`、`F.frameMore*`、`.s9-frame-more*` / `.s9-frame-search` 样式、`S9.pkPlace()` / `S9.pkMount()` / `S9.pkMounted()` 的 `nav` 分支、`S9.moreToggle()`、`.s9-more-portal`、§9 路径集合比对、本文档 §4.7 |
+| 改页头仪器条（刻度 / 背景格栅与载波 / S 表 / VFO） | [共享路由映射](../board-shell.md#2-导航口径)、`.s9-frame`（含 `::before` 掩码）/ `.s9-frame-rx` / `.s9-frame-vfo*` / `.s9-frame-sig*` / `.s9-frame-brand-*` / `.s9-frame-nav` 样式、`responsive.css` 的 `<1280` 收读数条与手机壳 / 嵌页收起规则、本文档 §4.7 / §6.7 / §9、`s9-console-design-structure.md` §3.3 / §4.1；S9 样式有改动时重跑 `node docs/design/pixel/press/tools/press.mjs` 同步 Pixel 生成物 |
 | 改主题 / 视觉语言 | `:root` + 亮色块、本文档 §3.1、`s9-console-ui-prompts.md` 的**意图描述**（不要求同步取值，见 §1.3） |
 | 新增 / 改页头右栏图例或示意 SVG | `docs/design/responsive-svg.js` 的 `specs` + `draw(vw)`、本文档 §3.8、§9 验收；落地产品同步 `crates/core/src/page_head_svg.rs` + `kit_modern::use_box_width` + `docs/ui/modern.md` §3 + 页面 e2e |
 | 改 modern UI 首屏传播模拟 | `F.propLab()` 的 SVG 与读数 / 控制标记、首页首屏两栏与传播模拟顺序排布（对齐 PIXEL PRESS）、`F.slider` 通用滑杆（`.s9-slider`）与 `S9.syncSliderDom` / `S9.dragSlider` / `S9.stepSliderByKey`、`S9.lab*` 公式与预设、`--dur-lab-*`、`s9-lab-flow` / `s9-lab-blink` 关键帧、`.s9-lab-*` 样式、`components` 状态矩阵、本文档 §3.4 / §4.2 / §6.1 / §7 场景 13 |

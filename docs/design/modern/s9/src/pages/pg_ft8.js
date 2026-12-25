@@ -435,7 +435,7 @@ S9.B.pg_ft8 = () => {
   `, { className: 's9-ft8-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ft8-page" data-route-board="pg_ft8" data-sig="read" data-data-source="ham_web_core::ft8 + slot_clock + ft8_practice" data-availability="${escText(contract.availability)}">
     ${head}
     ${base}

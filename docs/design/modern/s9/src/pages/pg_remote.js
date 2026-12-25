@@ -461,7 +461,7 @@ S9.B.pg_remote = () => {
   `, { className: 's9-rmt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查 + 链路台') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rmt-page" data-route-board="pg_remote" data-sig="read">
     ${head}
     ${conceptPanel}

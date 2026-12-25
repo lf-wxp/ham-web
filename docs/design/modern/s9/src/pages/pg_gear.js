@@ -959,7 +959,7 @@ S9.B.pg_gear = () => {
   `, { className: 's9-gear-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 选购对比 + 本地实测') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-gear-page">
     ${head}
     ${readout}

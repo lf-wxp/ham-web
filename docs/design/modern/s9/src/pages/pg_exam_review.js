@@ -250,7 +250,7 @@ S9.B.pg_exam_review = () => {
   const tapeStyle = `--cols-lg:${Math.min(total, 45)};--cols-md:${Math.min(total, 30)};--cols-sm:${Math.min(total, 18)}`;
 
   return `
-  ${F.frame('模拟考')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-review-head" ${S9.attrI(1)}>
       <div class="s9-review-head-main">

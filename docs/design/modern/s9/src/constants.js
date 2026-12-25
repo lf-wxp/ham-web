@@ -1,14 +1,4 @@
 /* S9 CONSOLE · s9/src/constants.js · 逻辑模块见 docs/design/modern/s9-console-design-structure.md */
-/* 顶栏主导航 → 设计板：桌面端点任意一项即可去到对应路由 */
-const NAV_ITEMS = [
-  ['首页', 'home'],
-  ['练题', 'practice'],
-  ['模拟考', 'exam'],
-  ['复习', 'review'],
-  ['数据', 'progress'],
-  ['工具', 'tools'],
-];
-
 /* 顶栏「更多」= 全站路由目录。
    S9.ROUTES 是 crates/core/src/registry.rs::MODULES 的只读快照：每条真实路由逐条在册，不折成 +N。
    路径集合由 spec §9 的一键脚本与注册表比对，注册表改了要同步重生成，设计板不另维护能力清单。 */
@@ -223,7 +213,6 @@ const MORE_GROUPS = [
   ['direct', '站点直链', '站点直链', 'home'],
 ];
 const MORE_GROUP_MAP = Object.fromEntries(MORE_GROUPS.map(([key, label, section, board]) => [key, { label, section, board }]));
-const PRIMARY_BOARDS = new Set(NAV_ITEMS.map(([, board]) => board));
 /* 28 张主路径板沿用既有板 ID；其余路由由 routePageSlug(path) 生成 pg_* ID。
    当前每条路由都已登记在 PROMOTED_PAGE_BOARDS 里（S9.SKELETON_COUNT 为 0）；
    只有新增且尚未落页面级板的路由，才会按骨架模板渲染并带「· 骨架」后缀。 */

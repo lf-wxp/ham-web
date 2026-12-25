@@ -477,7 +477,7 @@ S9.B.pg_most_wanted = () => {
   `, { className: 's9-rare-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · MOST WANTED', 'operating 族 · 远端 + 本地清单') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rare-page">
     ${head}
     ${readout}

@@ -647,7 +647,7 @@ S9.B.pg_zone_map = () => {
   `, { className: 's9-zone-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'propagation 族 · 地图') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-zone-page" data-zone-root data-zone-mode="${mode}" data-zone-selected="${selected}" data-zone-hit="" data-zone-view="0 0 720 360">
     ${head}
     ${consolePanel}

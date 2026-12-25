@@ -770,7 +770,7 @@ S9.B.pg_cheat_sheet = () => {
     </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-cheat-page">
     <div class="s9-cheat-head" ${S9.attrI(1)}>
       <div class="s9-cheat-head-main">

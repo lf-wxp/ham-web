@@ -520,7 +520,7 @@ S9.B.pg_contest = () => {
   `, { className: 's9-ct-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'operating 族 · 静态赛历 + 时钟') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ct-page" data-route-board="pg_contest" data-sig="log" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${live}

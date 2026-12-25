@@ -307,7 +307,7 @@ S9.B.uispec = () => {
     </article>`;
 
   return `
-  ${F.frame('关于')}
+  ${F.frame()}
   <div class="s9-page s9-us-page">
     <header class="s9-us-head" ${S9.attrI(1)}>
       <div class="s9-us-head-main">

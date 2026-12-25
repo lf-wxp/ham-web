@@ -251,7 +251,7 @@ pub fn ground_efficiency(radiation_ohm: f64, ground_loss_ohm: f64) -> Option<f64
   let ok = radiation_ohm.is_finite() && ground_loss_ohm.is_finite();
   let total = radiation_ohm + ground_loss_ohm;
   (ok && radiation_ohm >= 0.0 && ground_loss_ohm >= 0.0 && total > 0.0)
-    .then(|| radiation_ohm / total)
+    .then_some(radiation_ohm / total)
 }
 
 #[cfg(test)]

@@ -71,7 +71,7 @@ S9.B.browse = () => {
     </div>
   `, { attrs: `data-browse-row="1" data-bank="${r.id[0]}" data-cat="${r.cat}"` });
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page">
     ${F.panel('', '', `
       ${F.panelHead('筛选 / FILTER', '搜索 + 题库 + 分类 · 分类带题数平铺')}

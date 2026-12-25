@@ -71,7 +71,7 @@ S9.B.progress = () => {
     </div>`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-stack" ${S9.attrI(1)} style="gap: 6px">
       <div class="s9-row" style="gap: 10px">

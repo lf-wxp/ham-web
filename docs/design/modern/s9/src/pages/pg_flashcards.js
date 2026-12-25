@@ -323,7 +323,7 @@ S9.B.pg_flashcards = () => {
       `, { className: 's9-flash-contract', attrs: `${S9.attrI(10)}`, bodyClassName: '', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page s9-flash-page">
     ${body}
     ${states}

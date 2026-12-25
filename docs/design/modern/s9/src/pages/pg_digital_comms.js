@@ -723,7 +723,7 @@ S9.B.pg_digital_comms = () => {
   `, { className: 's9-dcm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dcm-page">
     ${head}
     ${conceptsPanel}

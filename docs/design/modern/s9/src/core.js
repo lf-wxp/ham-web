@@ -1878,7 +1878,7 @@ S9.routePage = (meta) => {
   ].join(''));
 
   return `
-  ${F.frame(labelText)}
+  ${F.frame()}
   <div class="s9-page s9-page--tight" data-route-board="${idText}" data-sig="${sig}" data-data-source="${sourceText}" data-availability="${availabilityText}" data-api="${contract.api ? '1' : '0'}">
     <div class="s9-panel" ${S9.attrI(1)}>
       <div class="s9-panel-body s9-stack">

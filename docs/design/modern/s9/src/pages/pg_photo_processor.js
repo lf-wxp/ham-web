@@ -43,7 +43,7 @@ S9.B.pg_photo_processor = () => {
   </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-exs-head" ${S9.attrI(1)}>
       <div>

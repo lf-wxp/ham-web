@@ -451,7 +451,7 @@ S9.B.pg_community = () => {
   `, { className: 's9-comm-family', attrs: `data-comm-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态外链索引') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-comm-page" data-route-board="pg_community" data-sig="read" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${scope}

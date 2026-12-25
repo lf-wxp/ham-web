@@ -467,7 +467,7 @@ S9.B.pg_antenna_theory = () => {
   `, { className: 's9-ath-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 公式速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ath-page">
     ${head}
     ${S9.ATH_SECTIONS.map(S9.athSection).join('')}

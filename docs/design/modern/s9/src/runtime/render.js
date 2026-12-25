@@ -281,16 +281,9 @@ S9.render = () => {
   board.dataset.view = S9.state.mobile ? 'mobile' : 'desktop';
   board.dataset.mw = String(S9.state.mobileWidth);
   const body = S9.B[p.id] ? S9.B[p.id]() : '<div class="s9-note">待补设计板</div>';
-  const NAV_ACTIVE = { home: '首页', practice: '练题', exam: '模拟考', review: '复习', progress: '数据', tools: '工具' };
-  const KEY_ACTIVE = {
-    examPractice: '练题', examMock: '模拟考', examReview: '复习', examData: '数据',
-    toolCalc: '工具', toolLog: '数据', toolLive: '数据', toolMap: '数据', toolTrain: '工具',
-    reference: '工具', modes: '工具', propagation: '工具', antennas: '工具', equipment: '工具', operating: '工具', direct: '首页',
-  };
-  const navActive = NAV_ACTIVE[p.id] || KEY_ACTIVE[p.key] || '';
   // 页面本身 = 站点 header + 正文 + 站点 footer；页面函数大多已经自带 F.frame，
   // 只有不带 frame 的规格 / 组件板由这里补一份，避免出现两条站点 header。
-  const inner = body.includes('class="s9-frame"') ? body : `${F.frame(navActive)}${body}`;
+  const inner = body.includes('class="s9-frame"') ? body : `${F.frame()}${body}`;
   // 板头整块搬到外壳面包屑后，这里补回它原先承担的两件事：
   // 1. 一级标题 —— 面包屑标题是 <b>，没有 h1 的话每块板都缺标题层级；
   // 2. 手绘板（非 pg_*）的示意数据声明 —— 读数全是示意值，必须随板可见（见 core.js 的「必须标注」）。
@@ -513,16 +506,18 @@ S9.animateCounts = (root = document) => {
 
 S9.buildPrint = () => {
   S9.pkLayerSweep();
-  // 打印栈一次装 198 张板；全局「更多」面板每板一份，关掉它避免整页出现重复 id。
-  S9.printMode = true;
+  // 每页按自己的路由调谐，省去全局「更多」面板以免重复 id；不改正在浏览的板。
   try {
-    $('#print-stack').innerHTML = S9.pages.map((p, i) => `
-      <section class="s9-print-page">
-        <div class="s9-print-head">S9 CONSOLE · ${pad(i + 1)} / ${pad(S9.pages.length)} · ${p.title} · ${p.route} · SIG ${p.sig} · ${p.note}</div>
-        ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
-      </section>`).join('');
+    $('#print-stack').innerHTML = S9.pages.map((p, i) => {
+      S9.printPage = p;
+      return `
+        <section class="s9-print-page">
+          <div class="s9-print-head">S9 CONSOLE · ${pad(i + 1)} / ${pad(S9.pages.length)} · ${p.title} · ${p.route} · SIG ${p.sig} · ${p.note}</div>
+          ${F.head(p)}<div class="s9-board-body">${S9.B[p.id]()}</div>
+        </section>`;
+    }).join('');
   } finally {
-    S9.printMode = false;
+    S9.printPage = null;
   }
 };
 

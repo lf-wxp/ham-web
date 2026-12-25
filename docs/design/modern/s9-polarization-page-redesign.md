@@ -1,9 +1,9 @@
 # S9 · 天线极化页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/polarization`（标题「天线极化」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_polarization`（`docs/design/modern/s9/src/pages/pg_polarization.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pol-*` 段），
-> **产品页未改**（`crates/app/src/pages/polarization.rs` 仍是 `KnowledgePage` + 两段列表；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/polarization.rs` 的**现行全部功能**——页头标题「天线极化」/ 副标题
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/polarization`（标题「天线极化」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_polarization`（`docs/design/modern/s9/src/pages/pg_polarization.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pol-*` 段）；
+> **现代风产品页已按 §11 落地**（`crates/app/src/pages/polarization/modern/`），像素风保留旧版两段列表（`crates/app/src/pages/polarization/pixel.rs`）。
+> **功能基线**：原 `crates/app/src/pages/polarization.rs` 的**全部功能**——页头标题「天线极化」/ 副标题
 > 「水平 · 垂直 · 圆极化」；`ConceptsSection` 标题「极化类型」与 `crates/core/src/polarization.rs::POLARIZATION_TYPES` 的 4 类；
 > `BulletSection` 标题「选择与匹配要点」与 `POLARIZATION_TIPS` 的 4 条；路由外壳追加的「自测 3 题」
 > （`/polarization → 天线`）与「相关主题」3 条（天线型式 / 匹配与馈线 / 天线阵列 / 相控阵）。逐项对照见 §1.1 与 §4.0。
@@ -307,7 +307,7 @@
   - SVG 260 × 140：水平矢量（accent）+ 垂直矢量（blue）+ 虚线直角弧 + 直角角标；只画「正交」这一种关系；
   - 读数三层：`正交 · 线极化`（12px muted）→ `理论上完全失配`（14px accent-ink）→
     `实际 · 去极化`（12px muted）+ `20dB 以上隔离`（14px accent-ink mono）；
-  - 图注：`示意：只画两条线极化电场方向的直角关系；20dB 以上隔离以右侧原文为准。`；
+  - 图注：`示意：两种线极化的电场方向互相垂直。20dB 以上隔离见第 1 条要点。`；
   - **不是滑块 / 旋钮**：没有可拖控件、没有读数轴、没有 `input`；只是一张印出来的对表图。
 - **右侧四行**：
   | # | 标签 | 原文（逐字） | 读法键 |
@@ -447,7 +447,7 @@
 - 标题、副标题、4 类极化、4 条要点逐字不变；
 - 路由 `/polarization`、`PageSignature::Read`、自测映射 `/polarization → 天线`、相关主题 3 条不变；
 - 不写 URL、不落盘、不发请求；
-- 现代风 / 像素风产品页、`crates/core/src/polarization.rs`、题库、i18n 词典均未改。
+- 设计阶段：现代风 / 像素风产品页、`crates/core/src/polarization.rs`、题库、i18n 词典均未改（产品落地见 §11）。
 
 **新增但不算能力的部分**：
 
@@ -507,7 +507,7 @@
 - 不加外部链接、实时数据 / 刷新 / 在线状态；
 - 不加角度刻度、轴比、极化损耗曲线、隔离度计算器、天线增益或方向图；
 - 不把 `/antennas`、`/feedline`、`/antenna-array`、`/antenna-theory` 的内容搬进本页；
-- 不改产品页 `crates/app/src/pages/polarization.rs`、`crates/core/src/polarization.rs`、路由注册表、题库、i18n 词典或远程同步行为。
+- 设计阶段不改产品页 `crates/app/src/pages/polarization.rs`、`crates/core/src/polarization.rs`、路由注册表、题库、i18n 词典或远程同步行为（产品落地见 §11）。
 
 ---
 
@@ -590,3 +590,78 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 **类名前缀**：`.s9-pol-page` / `.s9-pol-head` / `.s9-pol-scope` / `.s9-pol-type` / `.s9-pol-tip` /
 `.s9-pol-align` / `.s9-pol-chain` / `.s9-pol-step` / `.s9-pol-after` / `.s9-pol-layout` / `.s9-pol-contract` /
 `.s9-pol-family`。所有类名只存在于设计板，不进入产品。
+
+---
+
+## 11. 产品落地记录（2026-12-25）
+
+现代风 `/polarization` 已按本方案落成 S9「极化对表台」（POLARIZATION ALIGNMENT BENCH），像素风保留旧版「页头 + 两段列表」。审核记录见[审核记录](#review)。
+
+- **文件与划分**：`crates/app/src/pages/polarization/mod.rs` 按皮肤派发（设标题 `shell.polarization`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `polarization.rs` 拆为 `pixel.rs`（`PixelPolarizationPage`，沿用 `KnowledgePage` / `ConceptsSection` / `BulletSection`）。现代风拆为 `crates/app/src/pages/polarization/modern/`：`page.rs`（页头与 01 四类极化同步挂载，02 极化匹配与 03 判断四问各包 `Deferred`）、`head.rs`、`head_side.rs`、`wavefront.rs`、`wavefront_svg.rs`、`wave_lite.rs`、`types_panel.rs`、`type_card.rs`、`type_glyph.rs`、`align_panel.rs`、`align_instrument.rs`、`align_svg.rs`、`tip_row.rs`、`chain_panel.rs`、`step_card.rs`、`mod.rs`（词条键表、文案 / 计数助手与 3 条单测）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`ModernPanelFoot`（三个面板脚注）、`Deferred`、`TextValue`、`kit_modern::use_svg_width`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`。未新增跨页通用组件；页内组件按一文件一组件拆分（波前仪与窄屏速览分开，字形与对表示意各自独立）。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::polarization::{POLARIZATION_TYPES, POLARIZATION_TIPS}`（4 类 × 2 字段 + 4 条要点 = 12 段文字）。`ham_web_core::page_head_svg::pol_wavefront_geometry(display_width)` 按 SVG 自身显示宽度重算 viewBox 宽度（显示高度封顶 180px，圆 / 椭圆 / 圆极化环保持原尺寸居中、只延长横轴与虚线），带 2 条单测；对表仪为 260 × 140 固定比例小图（`max-width: 260px; height: auto` 居中，不参与几何重绘）。所有计数由数组长度派生（`4 类型`、`4 条要点`、`12 段文字`、`4 形态`、`4 类极化`、`4 条`、`4 问`）。03 四问由四条要点改写成提问与判据，属呈现派生，不新增角度、损耗数值、距离或频率。
+- **i18n**：新增 **60** 条三语 `knowledge.pol-*` 词条（页头眉标 / 后缀 / 范围说明 / 读法索引 / 标签 / 现场与形态面板 / 01–03 面板标题·说明·脚注 / 4 类英文与读法键 / 四行标签与读法键 / 四问标题·判据·读到·短说明）。复用既有词条：`shell.polarization`、`knowledge.horizontal-vertical-circular-polarisation`、`knowledge.dm-type-count`（`{} 类型`）、`knowledge.cw-tip-count`（`{} 条要点`）、`knowledge.wspr-segment-count`（`{} 段文字`）、`knowledge.atv-form-count`（`{} 形态`，页头 `4 形态`，英 / 西语由 `.md-pol-wave-flag` 转大写显示）、`exam.formula-item-count`（`{} 条`）、`knowledge.an-picker-q-count`（`{} 问`）、`knowledge.band`（频段）、`radio.satellite`（卫星）、`tools.position`（位置）、`tools.rain-pol-c`（圆极化）、`tools.ground-wave-pol-horizontal` / `tools.ground-wave-pol-vertical`（水平 / 垂直）、`knowledge.an-fam-vertical-en`（VERTICAL）；`RHCP / LHCP` 缩写不译。已执行 `cargo make i18n-pack`（三语各 8,425 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/77-polarization.css`（82 个 `md-pol-*` 类 + 共享 `md-pol-title-en`），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板头名单加入 `.md-pol-*`；`interaction.css` 的 `read` 签名章节编号排除名单加入 `.md-pol-page`；`instrument_head.rs` 仪器页清单计入本页（39 页）。同步[类名索引](../../ui/modern-classes.md)与[现代风规范](../../ui/modern.md)（共享页头清单、仪器页计数、页头示意 SVG 表、固定比例小图表、`.md-pol-*` 页面专属类行）。色相只走 token：`--pol-tone` 染线（accent = 水平 / 失配、blue = 垂直 / 频段、green = 圆 / 卫星、gold = 椭圆 / 移动台），`--pol-ink` 染编号与文字（浅色下金 / 蓝 / 绿文字达 AA）；波前与对表的信息线保持不透明度 1，对比度 ≥ 3:1。
+- **设计期说明清理**：按[逐页清单](s9-product-copy-cleanup.md)删除页头签名徽标（保留领域标签 `RHCP / LHCP`）、面板 meta 的「原文照录 / 由四条要点合成 · 不是新数据」、每张四问卡的「要点 01–04」来源片与设计板专用面板；页头计数写作 `4 类型 · 4 条要点 · 12 段文字`；脚注只保留读图与口径提示。页尾自测 3 题与 3 条相关主题仍由路由外壳追加，本页不挂溯源行。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024px` / `720px` / `640px` / `480px` 对应产品 `(width < 1024px)` / `< 720px` / `< 640px` / `< 480px`；设计板 360 设备档并入 `< 480px`，标题沿用共享仪器页 30 / 26 / 24px；波前仪在 `≥ 720px` 显示、`< 720px` 换成 2 × 2 四形态速览，对表仪 `< 1024px` 单列且 `max-width: 460px`。
+  - **窄屏页头顺序**：共享 `ModernInstrumentHead` 的 DOM 为标题 → 副标题 → 波前仪（含领域标签与四形态速览）→ 范围说明 / 四问读法索引；`< 1024px` 右栏放 `grid-row: 4`、左栏信息放 `grid-row: 5`（视觉与 DOM 一致；设计板窄屏为左栏信息在前）。
+  - **03 四问去来源片**：设计板每张检查卡右下角有「要点 01–04」来源片；按清理口径（派生 / 来源说明不进产品页）删除，并在面板脚注保留「完整说明见 02 极化匹配」，让读者仍能对上原文整句。
+  - **信息线对比度**：设计板波前椭圆取 `--gold` 55% 不透明度、对表弧 / 角标 70–100%，浅色下会低于 3:1；产品保持原色相但信息线改为不透明度 1（外环 / 虚线轴 / 圆环是装饰仍按设计淡化），并将 `--pol-ink` 走各色 `-ink` 档，保证深浅色都达标。
+  - **标题与范围**：页头计数把设计板的「12 段原文」改为「12 段文字」（沿用 WSPR 先例）；范围说明改为「只做速查…」并去掉「静态」与「页尾由路由外壳追加」，指向 `/antennas`、`/feedline`、`/antenna-array`。
+  - **波前仪高度**：`pol_wavefront_geometry` 与设计板 `responsive-svg.js` 的 `drawPolScope` 同口径；桌面 340px 右栏内容宽约 322px，viewBox 宽从 320 变为 322、显示高度仍为 180px，宽屏下横向拉长虚线轴而不拉伸圆 / 椭圆。
+  - **四形态图例**：桌面右栏 4 列等宽网格铺满卡片；`< 720px` 与波前仪一起收起（由四形态速览承担同一信息），不把 320px SVG 压进窄屏。
+  - **页头栏距与脚注内边距**：`< 1024px` 页头左右栏间距取设计板 `.s9-pol-head` 的 24px（`--md-space-6`），`< 720px` 取设计板手机预览的 14px（`--md-space-3-5`）；面板脚注下内边距 12px 与设计板 `.s9-pol-types-foot` 一致。
+
+**初次落地时的验证**
+
+- **开发服（3000）**：`polarization_modern.spec.ts` 15/15（页头波前仪与三个面板、图形按宽重绘与比例锁定、深浅主题信息线对比度、三语译文与 13 档宽度、5 组 axe 扫描、像素风冒烟）；三语验收借助本地字典代理补足 `/data/knowledge-i18n/{en,es}.json`（dev 不跑 postbuild）；`responsiveness.spec.ts -g "现代风天线极化"` 3/3；`I18N_ONLY=/polarization` 与 `MOBILE_ONLY=/polarization` 的 `i18n_layout.spec.ts` / `mobile_overflow.spec.ts` 现代风、像素风各 3/3。
+- **发布构建（`dist/` + `ham-web-server` 临时服务）**：同一批再跑一次，`polarization_modern.spec.ts` 15/15、`responsiveness.spec.ts` 3/3、i18n_layout / mobile_overflow 现代风与像素风各 3/3 全部通过。
+- **静态守卫与单测**：`cargo fmt --all --check`、`cargo clippy --all-targets -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core --lib -- page_head_svg::tests::pol_wavefront`（2/2）、`cargo test -p ham-web-app polarization`（3/3）、`cargo make check-ui`、`check-structure`、`e2e-check`、`i18n-check` 通过。CI 期间遇到 rustc 1.101 新 lint 的 6 处既有 `bool::then(|| …)` 与 app 1 处多余借用，已机械改为 `then_some` / 去掉 `&`；随后 `cargo make ci` 仅样式表 br 超原预算 805 B（139,805 > 139,000），已同步 `perf-budget.json`（样式表上限 139,000 → 141,000 B）与 `performance.md` §5.2，`cargo make size-check` 68 项通过并重跑 `cargo make ci`。
+- **体积**：主包 wasm raw 12,805,188 → **12,817,927 B**（+12,739 B），br 3,195,291 → **3,196,132 B**（+841 B，预算 3,200,000 B，余 3,868 B ≈ 0.12%）；样式表 raw 1,549,290 → **1,570,481 B**，br 138,321 → **139,805 B**（+1,484 B，预算 141,000 B，余 1,195 B ≈ 0.85%）；JS 胶水 16,704 → **16,743 B**（+39 B）；`sw.js` 5,249 → **5,243 B**（−6 B）；`decode-worker.js` 2,896 B 不变。
+- **占位复测**：开发构建三语 × 15 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 540 / 480 / 479 / 390 / 360 / 320px）实测，极化匹配最低 418px（中文 1440）／437px（英 / 西 1440），判断四问最低 249px（中文 1440）／289px（英）／329px（西）；占位取 `25rem`（400px）与 `15rem`（240px），均低于实测下限，首帧不向上收缩。
+
+<a id="review"></a>
+
+## 12. 产品审核与修复追踪（2026-12-25）
+
+### 初次落地自检
+
+- 面板标题不被 `read` 签名另加章节编号（`::before` 为 `none`）；页面无链接、无控件、无悬停动作、无溯源行、无 `aria-label` 挂在无 role 的 `div` 上。
+- 波前仪 / 四张字形 / 对表仪 SVG 均 `aria-hidden`，图注与面板脚注承担说明；图例、速览、四问索引分别用 `role="list"` / `role="group"` 与对应 `aria-label`；面板走 `ModernPanel` 的 `title_id` + `aria_labelledby`。
+- 三语 × 13 档宽度无横向溢出与裁切；中文界面下含汉字的叶子标签最小字号 ≥ 12px；深浅色信息线对仪器底对比度 ≥ 3:1；axe 5 组 0 违规。
+- 设计期说明清理见 §11；`cargo make ci` 全绿。
+
+### 独立复审 TODO（refactory-review，5/5 已复验）
+
+初审范围：相对 `HEAD` 的 59 个未提交文件，含极化页、全站现代风顶栏及两套设计板。未发现 P1。开发服缺少知识库词典导致 7 条英西语用例失败；用带词典的发布产物复测，极化页及首帧用例 18/18 通过，未计作缺陷。以下各项以修复后复验为勾选条件。
+
+- [x] **P2-1 · 产品顶栏**：`02-question.css` 的 `button.md-nav-link` 重置底边，旧发布版实测 `0px none`。移除重置，复用 `01-base.css` 的链接底边。`modern_breakpoints.spec.ts` 在西语 1024px 验证「更多」当前、悬停、展开均有 2px 实线，从极化页跳转到工具后只有工具竖指针，1023px 收起读数。
+- [x] **P2-2 · 设计板导航**：旧 S9 极化板同时点亮「工具」和「更多」，读数为 2m FM。两板改用[共享路由映射](../board-shell.md#2-导航口径)，极化页只点亮「更多」，回落到 20m USB。`design_board_a11y.spec.ts` 逐板核对 8 条路由的当前项、指针和读数，覆盖一级、子级和回落路由；Rust 的 `nav_band_follows_the_design_board_mapping` 守住产品映射。
+- [x] **P3-1 · 三语图注**：`<1024px` 时要点移到对表仪下方。`knowledge.pol-align-note` 的中、英、西三语和两套设计板统一指向第 1 条要点。重新打包词典，发布版逐语核对桌面与窄屏图注，设计板核对两处图注。
+- [x] **P3-2 · 测试有效性**：`polarization_modern.spec.ts` 改为比较仪表与内容区左边界（误差 <1px），深浅主题各用独立页面，核对根元素 `color-scheme` 和 `dark` 类后再量对比度。隔离变异验证：1023px 强制居中被检出偏移 240.5px，浅色用例强制深色被检出 `dark ≠ light`。撤销变异后连同顶栏用例并发复跑 3 轮，12/12 通过。
+- [x] **P3-3 · 类名统计**：修正[类名索引](../../ui/modern-classes.md)摘要，§11 不再重复总数。`check-structure` 在双向核对条目后校验摘要与去重的 CSS 类名数，缺失或过期均报错；`cargo test -p ham-web-tools class_index` 2/2 通过。
+
+### 修复后复验（2026-12-25）
+
+- `cargo make ci` 通过；新增守卫另跑 `cargo test -p ham-web-tools`（233/233）、工具库全目标 Clippy 和 `cargo make check-structure`。同步[发布实测基线](../../engineering/performance.md#51-实测)后复跑 `cargo make size-check`，68 项均在原预算内。
+- Chromium 发布版 45/45：`polarization_modern.spec.ts` 16 条、`responsiveness.spec.ts` 极化首帧 3 条、`modern_breakpoints.spec.ts` 20 条、`modern_ui.spec.ts` 和 `modern_interact.spec.ts` 菜单及焦点 6 条。
+- `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`：现代风、像素风各 6/6。两套均测中、英、西三语；`MOBILE_ONLY` 和 `I18N_ONLY` 同取 `/polarization,/tools,/browse,/cards,/exam,/dashboard`，按子串命中 9 个路由。
+- `design_board_a11y.spec.ts` 全部 17/17 通过，含两板导航、移动预览和深浅色 axe 抽样；`node docs/design/pixel/press/tools/press.mjs check` 通过。
+
+### 第二轮复审与全面修复（2026-12-25）
+
+复审范围：相对 `HEAD` 的 74 个已暂存文件（现代风 `/polarization`、全站现代风顶栏仪器带、`crates/core`、两套设计板、i18n、类名索引、perf 预算、e2e）；对照 `pg_polarization.js`、`page-specific.css` 的 `.s9-pol-*` 段、`responsive-svg.js` 的 `drawPolScope`、`site-nav.js`、`press/shell.js`、`s9-product-copy-cleanup.md`、`docs/ui/modern.md` §5.3 与 `docs/engineering/testing.md`。**结论：无 P1 / P2**；设计期说明清理、1:1 还原（几何 / token / 断点 / 三语 / 对比度）与复用 / 性能守卫均通过。以下 P3 已全部修复并复验：
+
+- **P3-1 残留板脚注**：`pg_polarization.js` 类型脚注「右侧读法键」改为「读法键」，同步 `press/pages/polarization.js` 与 `pixel-polarization-page-redesign.md`；`press.mjs check` 通过。
+- **P3-2 `F.frame` 旧实参**：S9 `pages/*.js` 与 `core.js` 共 187 个文件 / 188 处 `F.frame('…')` 改为无参 `F.frame()`（路由取读数，与 `s9-console-design-spec.md` 一致）。
+- **P3-3 页头「4 形态」派生**：删除 `knowledge.pol-scope-flag`（中文释义与 `knowledge.atv-form-count` 重复，被 i18n 唯一性守卫拦下），页头改用 `scope_flag_text()` 走 `tp("knowledge.atv-form-count", …)` 按类型数派生；英 / 西语由 `.md-pol-wave-flag { text-transform: uppercase }` 保持设计板 `4 FORMS` 视觉。单测新增 `scope_flag_text() == "4 形态"` 并固定 4 类 / 4 问与「四类」「四问」文案；`polarization_modern.spec.ts` 的 en / es 预期同步为 `4 forms` / `4 formas`。三语各 8,425 条。
+- **P3-4 微差对齐**：`77-polarization.css` 面板脚注下内边距 13 → 12px；`< 1024px` 页头栏距 16 → 24px、`< 720px` → 14px；`polarization_modern.spec.ts` 宽度循环加 `< 1024` 栏距断言（`< 720` 为 14，其余 24）。
+- **P3-5 读数条断点映射**：`docs/ui/modern.md` §2.1 断点表与 `board-shell.md` §2 互记「设计板 `≥1280px` ↔ 产品桌面档 `≥1024px`」。
+- **P3-6 顶栏路径归一**：`kit_modern/nav.rs` 的 `current()` / `here()` 走 `normalize_path`，`/tools/` 与 `/tools` 一致（与 `nav_band` 同口径）。
+
+**本轮验证（开发服 3000 + 静态守卫）**
+
+- 静态：`cargo fmt --all --check`、`check-ui`、`check-structure`（4728 个 `md-*` 类、77 分片、文档内链）、`check-e2e`（495 journey）、`i18n-pack` + `check-i18n`（三语各 8,425 条、无死条目 / 重复释义）、`press.mjs check` 全部通过。
+- Rust：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core`（2371+3+4+6）、`cargo test -p ham-web-app polarization`（3/3）、`cargo test -p ham-web-tools class_index`（2/2）通过。
+- e2e（`E2E_BASE_URL=http://127.0.0.1:3000`）：`modern_breakpoints.spec.ts` 20/20；`responsiveness.spec.ts -g 现代风天线极化` zh 通过、en / es 2 条因 dev 无知识库词典失败（`testing.md` ①，环境假红）；`polarization_modern.spec.ts` 11 通过（含 zh 13 档宽度与新栏距断言）+ 5 条 en / es 同因失败；`MOBILE_ONLY=/polarization` 与 `I18N_ONLY=/polarization` 各 3/3；`design_board_a11y.spec.ts -g 路由只点亮一个调谐指针` 1/1。全量 `cargo make ci` / `build-web` / `size-check` 本轮未重跑，体积与发布口径引用上文「修复后复验」记录。

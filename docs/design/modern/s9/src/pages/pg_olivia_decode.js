@@ -495,7 +495,7 @@ S9.B.pg_olivia_decode = () => {
   `, { className: 's9-oli-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-oli-page">
     ${head}
     ${submode}

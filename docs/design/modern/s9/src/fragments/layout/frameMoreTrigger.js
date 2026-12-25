@@ -1,6 +1,5 @@
 /* S9 CONSOLE · layout/frameMoreTrigger.js · F.frameMoreTrigger · 模块归属见 docs/design/modern/s9-console-design-structure.md 附录 A */
-F.frameMoreTrigger = () => {
-  const here = !PRIMARY_BOARDS.has(S9.state.board);
+F.frameMoreTrigger = (here) => {
   return `<button class="s9-pk-trigger s9-frame-more-trigger" type="button"
     data-act="pk-toggle" data-target="frame-more-panel" data-on="${here ? 1 : 0}"
     aria-haspopup="true" aria-expanded="false" aria-controls="frame-more-panel"

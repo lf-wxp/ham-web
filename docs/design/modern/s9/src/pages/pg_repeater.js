@@ -702,7 +702,7 @@ S9.B.pg_repeater = () => {
   `, { className: 's9-rpt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REPEATER', 'operating 族 · 静态速查 + 一个远端查询台') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rpt-page">
     ${head}
     ${readout}

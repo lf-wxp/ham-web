@@ -57,7 +57,7 @@ S9.B.pg_backup = () => {
   const guard = (title, text) => `<div><b>${title}</b><span>${text}</span></div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-bk-page">
     <div class="s9-bk-head" ${S9.attrI(1)}>
       <div class="s9-bk-head-main">

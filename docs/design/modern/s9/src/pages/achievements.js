@@ -117,7 +117,7 @@ S9.B.achievements = () => {
     `, { className: 's9-ach-shelf', rawBody: true, attrs: `data-family="${f.code}" ${S9.attrI(index + 2)}`, tag: 'section' })}`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-ach-page">
     <div class="s9-ach-head" ${S9.attrI(1)}>
       <div class="s9-ach-id">

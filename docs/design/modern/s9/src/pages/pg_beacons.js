@@ -327,7 +327,7 @@ S9.B.pg_beacons = () => {
   `, { className: 's9-bc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 实时时钟速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-bc-page">
     ${head}
     ${live}

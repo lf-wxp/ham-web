@@ -445,7 +445,7 @@ S9.B.pg_hell_decode = () => {
   `, { className: 's9-hl-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-hl-page" data-route-board="pg_hell_decode" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${intake}

@@ -318,7 +318,7 @@ S9.B.pg_learning_resources = () => {
   `, { className: 's9-lr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态资源索引') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-lr-page">
     ${head}
     ${order}

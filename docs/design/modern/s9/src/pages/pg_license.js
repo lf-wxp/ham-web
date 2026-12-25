@@ -641,7 +641,7 @@ S9.B.pg_license = () => {
   `, { className: 's9-li-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-ADV', 'advanced 族 · 进阶专题') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-li-page">
     ${head}
     ${flow}

@@ -64,7 +64,7 @@ S9.B.pg_weekly = () => {
   </div>`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-weekly-page">
     <div class="s9-weekly-head" ${S9.attrI(1)}>
       <div class="s9-weekly-head-top">

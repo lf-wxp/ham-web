@@ -114,7 +114,7 @@ S9.B.pg_study_calendar = () => {
   </div>`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-cal-page">
     <div class="s9-cal-head" ${S9.attrI(1)}>
       <div class="s9-cal-head-top">

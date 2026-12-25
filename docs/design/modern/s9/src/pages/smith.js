@@ -868,7 +868,7 @@ S9.B.smith = () => {
   `, { className: 's9-sm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 图与参数联动') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-sm-page">
     ${head}
     ${readout}

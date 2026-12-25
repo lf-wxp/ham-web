@@ -687,7 +687,7 @@ S9.B.pg_contest_calendar = () => {
   `, { className: 's9-cc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'log 族 · 静态赛历 + 本地提醒') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-cc-page" data-route-board="pg_contest_calendar" data-sig="log" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${ledger}

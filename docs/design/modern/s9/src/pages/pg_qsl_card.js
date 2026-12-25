@@ -288,7 +288,7 @@ S9.B.pg_qsl_card = () => {
   `, { className: 's9-qslc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-qslc-page">
     ${head}
     ${index}

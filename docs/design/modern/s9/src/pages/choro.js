@@ -636,7 +636,7 @@ S9.B.choro = () => {
   `, { className: 's9-dxcc-family', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'map 族 · 地图') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dxcc-page" data-dxcc-root data-dxcc-band="" data-dxcc-selected="${selectedId}" data-dxcc-view="0 0 720 360">
     ${head}
     ${consolePanel}

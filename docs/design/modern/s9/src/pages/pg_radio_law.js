@@ -485,7 +485,7 @@ S9.B.pg_radio_law = () => {
   `, { className: 's9-rl-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('复习')}
+  ${F.frame()}
   <div class="s9-page s9-rl-page">
     ${head}
     <div class="s9-rl-body">

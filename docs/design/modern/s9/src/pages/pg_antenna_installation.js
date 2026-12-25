@@ -470,7 +470,7 @@ S9.B.pg_antenna_installation = () => {
   `, { className: 's9-ai-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ai-page">
     ${head}
     ${readout}

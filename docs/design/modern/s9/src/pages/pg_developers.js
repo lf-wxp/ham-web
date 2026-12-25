@@ -710,7 +710,7 @@ S9.B.pg_developers = () => {
   `, { className: 's9-dev-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · API PATCH BAY', 'advanced 族 · 静态契约') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dev-page">
     ${head}
     ${readout}

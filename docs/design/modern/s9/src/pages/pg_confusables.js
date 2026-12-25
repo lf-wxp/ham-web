@@ -337,7 +337,7 @@ S9.B.pg_confusables = () => {
   `, { className: 's9-conf-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-conf-page">
     <div class="s9-conf-head" ${S9.attrI(1)}>
       <div class="s9-conf-head-main">

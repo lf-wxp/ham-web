@@ -463,7 +463,7 @@ S9.B.pg_radiogram = () => {
   `, { className: 's9-rg-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', 'operating 族 · 应急通信速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rg-page">
     ${head}
     ${index}

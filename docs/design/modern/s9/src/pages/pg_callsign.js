@@ -175,7 +175,7 @@ S9.B.pg_callsign = () => {
   ];
 
   return `
-  ${F.frame('通联')}
+  ${F.frame()}
   <div class="s9-page s9-cls">
     <div class="s9-cls-head" ${S9.attrI(1)}>
       <div class="s9-cls-head-main">

@@ -745,7 +745,7 @@ S9.B.pg_solar = () => {
   `, { className: 's9-sl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据台') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-sl-page">
     ${head}
     ${live}

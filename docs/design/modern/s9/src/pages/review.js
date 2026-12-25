@@ -1,6 +1,6 @@
 /* S9 CONSOLE · s9/src/pages/review.js · 逻辑模块见 docs/design/modern/s9-console-design-structure.md */
 S9.B.review = () => `
-  ${F.frame('复习')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)}><div><h2 class="s9-h" style="font-size: 26px">降噪复习 / FILTER ON</h2><div class="s9-note">自适应队列按掌握度排序；一次只锁定一张卡</div></div><span class="s9-tag s9-tag--blue">DECK · QCODE</span></div>
     <div class="s9-chipbar" ${S9.attrI(2)}>

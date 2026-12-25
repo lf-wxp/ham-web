@@ -634,7 +634,7 @@ S9.B.pg_electronics = () => {
   `, { className: 's9-el-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 静态速查 + 页内识别') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-el-page">
     ${head}
     ${readout}

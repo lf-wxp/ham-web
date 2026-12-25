@@ -88,7 +88,7 @@ S9.B.pg_q_code = () => {
   ];
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-qcode">
     <div class="s9-qcode-head" ${S9.attrI(1)}>
       <div class="s9-qcode-head-main">

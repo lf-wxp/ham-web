@@ -449,7 +449,7 @@ S9.B.pg_bandplan = () => {
     `, { className: 's9-bp-family', bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-IDX', 'index 族 · 静态速查表') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-bp-page">
     ${head}
     ${windows}

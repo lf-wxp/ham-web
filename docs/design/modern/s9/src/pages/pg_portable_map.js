@@ -478,7 +478,7 @@ S9.B.pg_portable_map = () => {
   `, { className: 's9-ppm-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 本地日志 + 远端坐标') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ppm-page" data-ppm-root data-ppm-view="0 0 720 360" data-ppm-zoomed="0">
     ${head}
     ${readout}

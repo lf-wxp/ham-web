@@ -321,7 +321,7 @@ S9.B.indexref = () => {
   `, { className: 's9-form-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-form-page">
     <div class="s9-form-head" ${S9.attrI(1)}>
       <div class="s9-form-head-main">

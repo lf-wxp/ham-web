@@ -569,7 +569,7 @@ S9.B.pg_rig_reviews = () => {
   `, { className: 's9-rvw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REVIEW DOSSIER', 'equipment 族 · 静态评测档案') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rvw-page">
     ${head}
     ${readout}

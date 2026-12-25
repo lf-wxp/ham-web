@@ -371,7 +371,7 @@ S9.B.pg_logging_software = () => {
   `, { className: 's9-lsw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SOFTWARE RACK', 'operating 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-lsw-page">
     ${head}
     ${readout}

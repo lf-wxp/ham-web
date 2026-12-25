@@ -580,7 +580,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
   `, { className: 's9-thor-family', attrs: `data-thor-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-thor-page" data-route-board="pg_thor_decode" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${setup}

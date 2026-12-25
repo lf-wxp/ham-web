@@ -206,7 +206,7 @@ S9.polScope = () => `<svg class="s9-pol-scope-svg" viewBox="0 0 320 180" fill="n
 </svg>`;
 
 /* 02 对表仪：正交的两条线极化矢量 + 直角标记。
-   只画「正交」这一种关系；20dB 以上隔离仍由右侧第 1 行原文给出。 */
+   只画「正交」这一种关系；20dB 以上隔离由第 1 条要点给出。 */
 S9.polAlign = () => `<svg class="s9-pol-align-svg" viewBox="0 0 260 140" fill="none" aria-hidden="true">
   <path class="s9-pol-a-axis" d="M58 70h144M130 10v120"></path>
   <circle class="s9-pol-a-ring" cx="130" cy="70" r="52"></circle>
@@ -306,7 +306,7 @@ S9.B.pg_polarization = () => {
   const types = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="pol-t-h">四类极化：4 类</h3>
     <div class="s9-pol-type-grid">${S9.POL_TYPES.map(S9.polTypeCard).join('')}</div>
-    <div class="s9-pol-types-foot">${F.note('四张卡按 core 源顺序：水平 → 垂直 → 圆 → 椭圆；卡面字形只画电场在波前平面上的轨迹，不代表场强、轴比或增益。右侧读法键只摘原文里的词（与地面平行 / 垂直地面 / RHCP / LHCP / 介于线极化与圆极化之间）。')}</div>
+    <div class="s9-pol-types-foot">${F.note('四张卡按 core 源顺序：水平 → 垂直 → 圆 → 椭圆；卡面字形只画电场在波前平面上的轨迹，不代表场强、轴比或增益。读法键只摘原文里的词（与地面平行 / 垂直地面 / RHCP / LHCP / 介于线极化与圆极化之间）。')}</div>
   `, { className: 's9-pol-types', attrs: `aria-labelledby="pol-t-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 四类极化 / TYPES', `${P.types} 类 · 名称 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 极化匹配 ---------- */
@@ -321,7 +321,7 @@ S9.B.pg_polarization = () => {
           <span class="s9-pol-align-fail">理论上完全失配</span>
           <span class="s9-pol-align-keep"><i>实际 · 去极化</i><b class="s9-mono">20dB 以上隔离</b></span>
         </div>
-        <p class="s9-pol-align-note">示意：只画两条线极化电场方向的直角关系；20dB 以上隔离以右侧原文为准。</p>
+        <p class="s9-pol-align-note">示意：两种线极化的电场方向互相垂直。20dB 以上隔离见第 1 条要点。</p>
       </div>
       <ol class="s9-pol-tips">${S9.POL_TIPS.map(S9.polTipRow).join('')}</ol>
     </div>
@@ -428,7 +428,7 @@ S9.B.pg_polarization = () => {
   `, { className: 's9-pol-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-pol-page">
     ${head}
     ${types}

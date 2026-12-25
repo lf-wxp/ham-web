@@ -367,7 +367,7 @@ S9.B.pg_dx = () => {
   `, { className: 's9-dx-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dx-page">
     ${head}
     ${concepts}

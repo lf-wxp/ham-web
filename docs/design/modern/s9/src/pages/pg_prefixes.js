@@ -333,7 +333,7 @@ S9.B.pg_prefixes = () => {
   </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-pfx-page">
     ${head}
     ${index}

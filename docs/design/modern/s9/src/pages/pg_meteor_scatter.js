@@ -378,7 +378,7 @@ S9.B.pg_meteor_scatter = () => {
   `, { className: 's9-ms-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ms-page">
     ${head}
     ${concepts}

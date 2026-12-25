@@ -224,7 +224,7 @@ S9.B.pg_callsign_copy = () => {
   </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-copy-page">
     ${head}
     ${setup}

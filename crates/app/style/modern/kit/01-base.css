@@ -131,9 +131,37 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
        顶栏是一条常驻工具带，不是页面正文的一部分，滚动时文字从实心底上滑过。 */
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface);
+    /* 底边调谐刻度（16px 短刻度 / 64px 长刻度）+ 24px 示波格栅，与设计板 F.frame 同源。 */
+    background-image:
+      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 16px),
+      linear-gradient(to right, var(--md-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--md-grid-line) 1px, transparent 1px);
+    background-position: left bottom, left bottom, 0 0, 0 0;
+    background-repeat: repeat-x, repeat-x, repeat-x, repeat-y;
+    background-size: 64px 8px, 16px 4px, 24px 100%, 100% 24px;
+  }
+
+  /* 贴着刻度上方的周期载波轨迹（设计板 `.s9-frame::before` 同一条 192px 正弦掩码）：
+     只取形状、颜色走 `--md-blue` 供主题换色；占位在内容之下，不抢导航与读数。 */
+  .md-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: var(--md-blue);
+    opacity: 0.18;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
+    mask-position: left center;
+    mask-repeat: repeat-x;
+    mask-size: 192px 60px;
   }
 
   .md-nav-inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 18px;
@@ -167,6 +195,25 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     height: 22px;
   }
 
+  /* 台标两行：站名 + 电码微标（纯英数仪器标签，10px 档；中文语境按产品字号阶梯取 3xs）。 */
+  .md-brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    line-height: 1.1;
+  }
+
+  .md-brand-cw {
+    font-family: var(--md-font-mono);
+    font-weight: 400;
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+
   /* 320–359 的窄屏：品牌文字收掉，只留站标。
      为什么要有这一档：en@320 下顶栏右侧操作区已经贴到内容边界（余量 0），任何一个新入口
      都会立刻溢出；而 320 是 `mobile_overflow` 明确覆盖的宽度。链接的可访问名由
@@ -183,6 +230,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-nav-list {
     display: none;
+    align-self: stretch;
     align-items: center;
     /* 设计板 `s9-frame`：16px 间距的下划线导航。 */
     gap: 16px;
@@ -206,13 +254,16 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
   }
 
-  /* 设计板 `s9-frame`：12px 下划线导航。当前页转正文色 + 底部 2px 品牌色短线。 */
+  /* 设计板 `s9-frame`：12px 下划线导航。当前页转正文色 + 底部 2px 品牌色短线。
+     按钮拉满 60px 顶栏高度，下划线正好落在页底调谐刻度上；当前项再竖一根 10px 调谐指针。 */
   .md-nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     /* 不在固定高度里放可能折行的文字：一旦折行会被裁掉半行。 */
     white-space: nowrap;
-    padding: 0 0 3px;
+    height: 100%;
+    padding: 0;
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;
@@ -227,6 +278,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-nav-link:hover {
     color: var(--md-fg);
+    border-bottom-color: var(--md-border-strong);
   }
 
   .md-nav-link[aria-current="page"],
@@ -236,12 +288,156 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     border-bottom-color: var(--md-accent);
   }
 
+  /* 调谐指针：从当前项下划线中央竖起的一根 2×10 行动色游标（暗色带辉光、亮色不发光）。
+     「更多」只在它是当前分区入口（data-current）时竖指针，仅展开面板时只换下划线。 */
+  .md-nav-link[aria-current="page"]::after,
+  .md-nav-link[data-current="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 2px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+    pointer-events: none;
+  }
+
   .md-nav-actions {
     display: flex;
     align-items: center;
     /* 设计板 `s9-frame`：右端操作区 ⌘K / 搜索 / 设置，8px 间距。 */
     gap: 8px;
     margin-inline-start: auto;
+  }
+
+  /* 接收机读数条（设计板 `.s9-frame-rx`）：S 表（9 格全亮 = S9，站点代号的来处）
+     + VFO 读数屏（行动色荧光频率 + 波段 + 模式 + 绿灯）。整组 aria-hidden 只作展示；
+     ≥1024 显示，<1024 收起（与设计板同一档；产品只使用登记的五档视口断点）。 */
+  .md-nav-rx {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (min-width: 1024px) {
+    .md-nav-rx {
+      display: flex;
+    }
+  }
+
+  .md-nav-sig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .md-nav-meter {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+
+  .md-nav-meter i {
+    width: 3px;
+    border-radius: var(--md-r-xs);
+    background: var(--md-accent);
+  }
+
+  .md-nav-meter i:nth-child(1) {
+    height: 4px;
+  }
+
+  .md-nav-meter i:nth-child(2) {
+    height: 5px;
+  }
+
+  .md-nav-meter i:nth-child(3) {
+    height: 6px;
+  }
+
+  .md-nav-meter i:nth-child(4) {
+    height: 8px;
+  }
+
+  .md-nav-meter i:nth-child(5) {
+    height: 9px;
+  }
+
+  .md-nav-meter i:nth-child(6) {
+    height: 10px;
+  }
+
+  .md-nav-meter i:nth-child(7) {
+    height: 12px;
+  }
+
+  .md-nav-meter i:nth-child(8) {
+    height: 13px;
+  }
+
+  .md-nav-meter i:nth-child(9) {
+    height: 14px;
+  }
+
+  .md-nav-sig-tag {
+    font-family: var(--md-font-mono);
+    font-weight: 600;
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--md-accent-ink);
+  }
+
+  .md-nav-vfo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: var(--md-r-sm);
+    background: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-nav-vfo-lamp {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--md-green);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--md-green) 35%, transparent);
+  }
+
+  .md-nav-vfo-band,
+  .md-nav-vfo-mode {
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--md-fg-muted);
+  }
+
+  .md-nav-vfo-freq {
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--md-accent-ink);
+    text-shadow: 0 0 6px var(--md-accent-wash);
+    white-space: nowrap;
+  }
+
+  .md-nav-vfo-freq small {
+    font-size: var(--md-text-3xs);
+    font-weight: 400;
+    color: var(--md-fg-muted);
+    text-shadow: none;
   }
 
   /* 键帽（⌘K）：等宽小字的按键提示，点击打开调谐台。 */

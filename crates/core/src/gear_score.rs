@@ -432,7 +432,7 @@ pub fn score(gear: &Gear, rx: &RxValues, preset: &Preset) -> Score {
       None => missing.push(axis),
     }
   }
-  let points = (used.len() >= 2 && total > 0.0).then(|| weighted / total * 100.0);
+  let points = (used.len() >= 2 && total > 0.0).then_some(weighted / total * 100.0);
   Score {
     points,
     used,

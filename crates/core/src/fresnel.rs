@@ -33,7 +33,7 @@ pub const FULL_CLEARANCE_RATIO: f64 = 1.0;
 /// 波长（m）；`freq_mhz` 必须 > 0。
 #[must_use]
 pub fn wavelength_m(freq_mhz: f64) -> Option<f64> {
-  positive(freq_mhz).then(|| SPEED_OF_LIGHT_M_S / (freq_mhz * 1.0e6))
+  positive(freq_mhz).then_some(SPEED_OF_LIGHT_M_S / (freq_mhz * 1.0e6))
 }
 
 /// 第 `n` 菲涅尔区在距两端 `d1_km` / `d2_km` 处的半径（m）。`n` 为 0 与任一参数非法时返回 `None`。

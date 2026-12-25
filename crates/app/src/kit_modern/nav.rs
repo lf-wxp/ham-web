@@ -14,6 +14,8 @@ use leptos_router::hooks::use_location;
 use send_wrapper::SendWrapper;
 use wasm_bindgen::JsCast;
 
+use ham_web_core::interaction::{nav_band, normalize_path};
+
 use crate::components::search_dialog::SearchOpen;
 use crate::i18n::t;
 
@@ -56,8 +58,11 @@ pub fn ModernNav() -> impl IntoView {
   });
 
   // Esc 关闭菜单由菜单壳（`Sheet`）的 `use_escape_close` 负责（同一个 `menu_open`），这里不重复挂。
+  // 尾斜杠 / 查询串按 core 的 `normalize_path` 归一，与读数条 `nav_band` 同一口径
+  // （`/tools/` 与 `/tools` 都把「工具」点亮成当前项，而不是落到「更多」）。
   let current = move |href: &'static str| {
-    if location.pathname.get() == href {
+    let path = location.pathname.get();
+    if normalize_path(&path) == href {
       "page"
     } else {
       "false"
@@ -67,11 +72,12 @@ pub fn ModernNav() -> impl IntoView {
   // `/` 也算在内：首页由站标承担，链接行里没有「首页」，不该把「更多」点亮。
   let here = move || {
     let path = location.pathname.get();
-    !matches!(
-      path.as_str(),
-      "/" | "/practice" | "/reference" | "/tools" | "/log"
-    )
+    let path = normalize_path(&path);
+    !matches!(path, "/" | "/practice" | "/reference" | "/tools" | "/log")
   };
+  // 顶栏仪表条的示意波段（与两套设计板的 `site-nav.js` 同一映射）：
+  // 纯展示，只跟当前路由切换；读数整组 `aria-hidden`，不参与无障碍树。
+  let band = move || nav_band(&location.pathname.get());
 
   view! {
     // 阅读进度条：scroll-driven animation，纯 CSS（不支持的浏览器只是不显示）。
@@ -85,7 +91,11 @@ pub fn ModernNav() -> impl IntoView {
           // 站标与设计板 `F.brand` 同一份几何（天线塔 + 塔顶信标与双侧电波）；
           // 顶栏与页脚共用 `BrandMark`，不在两处各抄一份 SVG。
           <BrandMark />
-          <span class="md-brand-text">{move || t("shell.amateur-radio")}</span>
+          // 台标两行：站名 + 电码微标（纯英数仪器标签，不进读屏、不参与翻译）。
+          <span class="md-brand-text">
+            <span>{move || t("shell.amateur-radio")}</span>
+            <span class="md-brand-cw" aria-hidden="true">"-.-. --.- · CQ"</span>
+          </span>
         </a>
 
         <div class="md-nav-list">
@@ -120,6 +130,34 @@ pub fn ModernNav() -> impl IntoView {
             <span>{move || t("shell.tab-more")}</span>
             <ModernIcon kind=MIcon::ChevronDown class="md-frame-more-chevron" />
           </button>
+        </div>
+
+        // 接收机读数条（设计板 `.s9-frame-rx`）：≥1024 显示 S 表（9 格全亮 = S9）+ VFO 读数屏
+        // （绿灯 / 波段 / 频率 / 模式），随当前路由「调谐」到示意波段；<1024 整条收起。
+        <div class="md-nav-rx" aria-hidden="true">
+          <span class="md-nav-sig">
+            <span class="md-nav-meter">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            <span class="md-nav-sig-tag">"S9"</span>
+          </span>
+          <span class="md-nav-vfo">
+            <i class="md-nav-vfo-lamp"></i>
+            <span class="md-nav-vfo-band">{move || band().band}</span>
+            <span class="md-nav-vfo-freq">
+              {move || band().freq}
+              <small>".000"</small>
+            </span>
+            <span class="md-nav-vfo-mode">{move || band().mode}</span>
+          </span>
         </div>
 
         <div class="md-nav-actions">

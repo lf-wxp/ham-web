@@ -639,7 +639,7 @@ S9.B.pg_qsl_designer = () => {
   `, { className: 's9-qd-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', '工具族 · 日志与竞赛') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-qd-page" data-route-board="pg_qsl_designer" data-sig="tools"
     data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}

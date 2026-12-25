@@ -31,7 +31,7 @@ S9.B.quest = () => {
   const barsHtml = (n) => `<span aria-hidden="true">${bars(n)}</span><span class="s9-sr-only">${n} / 3 格信号</span>`;
 
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)}>
       <div>

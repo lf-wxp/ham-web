@@ -678,7 +678,7 @@ S9.B.pg_vna = () => {
   `, { className: 's9-vna-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SWEEP BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-vna-page">
     ${head}
     ${readout}

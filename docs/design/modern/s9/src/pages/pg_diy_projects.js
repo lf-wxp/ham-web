@@ -744,7 +744,7 @@ S9.B.pg_diy_projects = () => {
   `, { className: 's9-diy-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · BUILD FLOOR', 'advanced 族 · 静态数据 + 本机进度') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-diy-page">
     ${head}
     ${readout}

@@ -737,7 +737,7 @@ S9.B.pg_safety = () => {
   `, { className: 's9-safe-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 安全页') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-safe-page">
     ${head}
     ${readout}

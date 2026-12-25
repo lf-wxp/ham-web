@@ -690,7 +690,7 @@ S9.B.pg_events = () => {
   `, { className: 's9-ev-family', attrs: `data-ev-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANNUAL ALMANAC', 'operating 族 · 静态年历 + 本地提醒') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-ev-page" data-route-board="pg_events" data-sig="log" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${rail}

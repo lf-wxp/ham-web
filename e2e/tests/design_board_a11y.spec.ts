@@ -515,6 +515,58 @@ async function openPixelRoute(page: Page, route: string, theme: string) {
   expect(overflow, `页 ${route} 横向溢出`).toEqual({ doc: false });
 }
 
+test("S9 与 PIXEL 设计板：路由只点亮一个调谐指针，波段与产品一致", async ({ page }) => {
+  const cases = [
+    // 知识页原先把「工具」传给 F.frame，而「更多」又按板 id 独立点亮。
+    ["pg_polarization", "/polarization", "更多", "14.200.000", "20m", "USB"],
+    ["tools", "/tools", "工具", "144.800.000", "2m", "FM"],
+    ["exam", "/exam", "模拟考", "21.150.000", "15m", "USB"],
+    ["review", "/cards", "复习", "10.120.000", "30m", "CW"],
+    ["mistakes", "/mistakes", "复习", "10.120.000", "30m", "CW"],
+    ["dashboard", "/dashboard", "数据", "28.074.000", "10m", "FT8"],
+    ["browse", "/browse", "练题", "14.200.000", "20m", "USB"],
+    ["home", "/", "首页", "7.040.000", "40m", "CW"],
+  ] as const;
+  await prepareBoard(page, "dark", []);
+  for (const skin of ["s9-frame", "pp-site"] as const) {
+    const s9 = skin === "s9-frame";
+    const nav = page.locator(`#board .${skin}-nav`);
+    const rx = page.locator(`#board .${skin}-rx`);
+    for (const [board, route, active, freq, band, mode] of cases) {
+      if (s9) await switchBoard(page, board, "dark");
+      else await openPixelRoute(page, route, "night");
+      await expect(page.locator(s9 ? "#crumb-route" : "#path")).toHaveText(route);
+      await expect(rx).toBeVisible();
+      if (route === "/polarization") {
+        await expect(page.locator("#board .s9-pol-align-note")).toContainText("见第 1 条要点");
+      }
+      const keys = nav.locator(s9
+        ? ":scope > button, .s9-frame-more-trigger"
+        : ":scope > a, .pp-site-more-trigger");
+      await expect(keys).toHaveCount(7);
+      const state = await keys.evaluateAll((els) => els.map((el) => {
+        const pointer = getComputedStyle(el, "::after");
+        return {
+          label: el.textContent!.trim(),
+          current: el.hasAttribute("aria-current"),
+          height: pointer.content === "none" ? 0 : parseFloat(pointer.height),
+        };
+      }));
+      const tag = `${skin} ${route}`;
+      expect(state.filter((key) => key.current).map((key) => key.label), tag).toEqual([active]);
+      expect(state.filter((key) => key.height > 0), tag).toEqual([
+        { label: active, current: true, height: s9 ? 10 : 8 },
+      ]);
+      await expect(rx.locator(`.${skin}-vfo-freq`)).toHaveText(freq);
+      await expect(rx.locator(`.${skin}-vfo-band`)).toHaveText(s9 ? band : band.toUpperCase());
+      await expect(rx.locator(`.${skin}-vfo-mode`)).toHaveText(mode);
+    }
+    await page.setViewportSize({ width: 1279, height: 900 });
+    await expect(rx).toHaveCSS("display", "none");
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+});
+
 for (const theme of PIXEL_THEMES) {
   test(`PIXEL PRESS 设计板 axe 抽样 · ${theme} 主题：代表页零违规`, async ({ page }) => {
     test.setTimeout(180_000);

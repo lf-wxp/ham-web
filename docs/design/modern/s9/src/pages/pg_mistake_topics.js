@@ -145,7 +145,7 @@ S9.B.pg_mistake_topics = () => {
   </div>`;
 
   return `
-  ${F.frame('复习')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-atlas-head" ${S9.attrI(1)}>
       <div class="s9-atlas-head-row">

@@ -528,7 +528,7 @@ S9.B.pg_measurement_lab = () => {
   `, { className: 's9-mlab-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ERROR BENCH', 'tools 族 · 本地交互') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-mlab-page">
     ${head}
     ${readout}

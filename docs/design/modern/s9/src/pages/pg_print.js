@@ -816,7 +816,7 @@ S9.B.pg_print = () => {
   `, { className: 's9-prt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PRINT', '训练 · 辅助 / 打印准备') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-prt-page">
     ${head}
     ${index}

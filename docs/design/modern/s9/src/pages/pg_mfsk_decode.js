@@ -533,7 +533,7 @@ MFSK16 测试文本 · 第二行
   `, { className: 's9-mfk-family', attrs: `data-mfk-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-mfk-page" data-route-board="pg_mfsk_decode" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${setup}

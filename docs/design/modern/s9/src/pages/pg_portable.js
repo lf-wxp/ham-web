@@ -699,7 +699,7 @@ S9.B.pg_portable = () => {
   `, { className: 's9-por-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · OPERATING', 'operating 族 · 静态速查 + 单点查询') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-por-page">
     ${head}
     ${readout}

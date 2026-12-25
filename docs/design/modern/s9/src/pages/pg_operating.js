@@ -473,7 +473,7 @@ S9.B.pg_operating = () => {
   `, { className: 's9-op-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'operating 族 · 通联实务') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-op-page" data-route-board="pg_operating" data-sig="read" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${sequence}

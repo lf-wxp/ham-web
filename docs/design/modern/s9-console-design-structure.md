@@ -72,7 +72,7 @@ docs/design/
       print.css                   # @media print
     src/
       core.js                     # S9 / F / helpers / S9.pages / S9.state / motion / SCALE / refreshScale / S9.B
-      constants.js                # ROUTES / MORE_GROUPS / NAV_ITEMS / ICON_PATHS / DOCK_ITEMS / 搜索数据 / 顶层常量
+      constants.js                # ROUTES / MORE_GROUPS / ICON_PATHS / DOCK_ITEMS / 搜索数据 / 顶层常量
       fragments/                  # 一族一文件夹、一文件一组件（124 个 F.* 各占一个文件）
         icons/  containers/  shell/  layout/  controls/  form/
         overlays/  pickers/  navigation/  data-display/  upload/  home-visual/  feedback/
@@ -194,7 +194,7 @@ docs/design/
 | --- | --- | --- | --- | --- | --- |
 | `F.head` | 空函数（兼容旧板） | 板头已移除；标题 / 路由 / 签名由外壳面包屑承担 | — | — | M14 |
 | `F.pageFoot` | 页面内的站点 footer | 品牌 / 三列链接 / 版权底栏；每张板一份 | 链接走 `data-act="go"`；移动端两列 / 单列 | `go` | M03, M14 |
-| `F.frame` | 页面内的站点 header | sticky 60px，吸顶在外壳 header 之下（间隔 12px）；品牌 / 六个一级入口 / ⌘K / 搜索 / 设置；页面直接铺在画布上 | `data-on='1'` 当前项下划线；窄屏隐藏 nav | `go` `palette` `drawer` `frame-more-*` | M07, M09, M14 |
+| `F.frame` | 页面内的电台前面板 header | sticky 60px，吸顶在外壳 header 之下（间隔 12px）；台标（呼号 + 电码副标）/ 六个一级入口（满高，当前项下划线压在页底调谐刻度上并带调谐指针）/ S 表 + VFO 读数屏（`aria-hidden` 展示元素，随一级入口切换示意波段，`<1280` 与手机壳内退场）/ ⌘K / 搜索 / 设置；页面直接铺在画布上 | `data-on='1'` 当前项下划线与指针；窄屏隐藏 nav / 读数条 | `go` `palette` `drawer` `frame-more-*` | M07, M09, M14 |
 | `F.frameMoreTrigger` / `F.frameMorePanel` / `F.frameMoreGroup` / `F.frameMoreItem` / `F.frameMore` | 全站路由目录（Picker 宽版） | 头尾固定、body 滚动、18 分组、186 条路由；四角 `--r3` | `data-open` / `data-active` / `data-on`；筛选三态 | `frame-more-close` `palette-pick` `go` | M05, M06, M07, M09 |
 | `F.mobileDock` / `F.phoneDock` | 移动端底部 dock / 静态展示 | 5 项 grid，20px 图标 + 12px 文字；`bottom: calc(11px + var(--safe-bottom))` | `data-on='1'` + `aria-current` | `dock-nav` `palette` `go` | M01, M07, M14 |
 | `F.panelHead` / `F.sectionHead` | 面板 / 区块标题行 | 标题 + 等宽 meta / 说明 | 无 | 无 | M04 |
@@ -298,7 +298,7 @@ docs/design/
 | --- | --- | --- | --- | --- | --- |
 | `S9.pages`（197 张） | 板注册表 `{ id, group, title, route, sig, note }` | 186 张页面级板（28 张既有路由板 + 158 张提升的 `pg_*`，`group` 取 `MORE_GROUPS.section`）+ 11 张规格 / 组件板 | 15 个页面签名：`system` `landing` `practice` `exam` `browse` `board` `read` `index` `tools` `lab` `map` `log` `portal` `kit` `motion` | 侧栏 / 顶栏 / ⌘K / dock 均可落板 | M02–M13, M15 |
 | `S9.B.<id>` | 一板一函数，返回 frame + page | `--page-max` 版心、18px 区块间距 | `S9.attrI(n)` 生成首帧错峰序号 | 板内 `data-act` | M02–M13 |
-| `S9.ROUTES` / `MORE_GROUPS` / `NAV_ITEMS` | 全站路由快照与分组 | 186 条 / 18 组 / 6 个一级入口；「更多」逐条列出，不折 `+N` | 筛选 / 清空 / 无命中三态 | `palette-pick` `go` `site-search` | M15 |
+| `S9.ROUTES` / `MORE_GROUPS` / `HAM_DESIGN_NAV.items` | 全站路由快照与分组 | 186 条 / 18 组 / 6 个一级入口；「更多」逐条列出，不折 `+N` | 筛选 / 清空 / 无命中三态 | `palette-pick` `go` `site-search` | M15 |
 | `S9.staticData` / `S9.searchRows` / `S9.filtered` | 全站静态搜索 | 同名 → 前缀 → 包含 → 仅正文四档排序 | `SCANNING` / `LOCKED` / `NO SIGNAL` | `search-src` `palette-pick` | M15 |
 | `S9.buildPrint` / 打印栈 | 197 页 A4 横向输出（打印页数等于板数） | 9pt 页头；浮层 / Toast / Picker 隐藏；动画全关 | `@media print` 换一组 token | `print` / `beforeprint` | M15 |
 
@@ -331,7 +331,7 @@ docs/design/
 | 板 | `.s9-board` | `max-width: calc(var(--page-max) + 40px)`，居中；1px `--line`、`--r4` |
 | 板头 | `F.head` | 板号 / 标题 / 说明 / meta Chip 与 Tag |
 | 页面 | `.s9-page` | `width: min(100%, var(--page-max))`，`padding:22px 0 8px`，flex 列 `gap:18px` |
-| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；`--r3` 上圆角；六个一级入口 + 「更多」 |
+| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；底边调谐刻度；台标 + 六个一级入口 + 「更多」+ S 表 / VFO 读数条（`<1280` 收） |
 | 栅格 | `.s9-cols` | 由 `--cols` 变量决定列；页面不写 `max-w-*` / 自造居中容器 |
 | 卡片 | `.s9-panel` / `.s9-card` | 1px `--line`、`--r4`、`--surface`、14px 内边距 |
 | 浮层 | 三类宿主 | Picker 挂 `body`（`--z-popover`）；桌面浮层 `#overlay` + `#palette/#drawer/#modal`；Toast 直挂 `body` |

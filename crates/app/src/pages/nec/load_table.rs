@@ -111,7 +111,7 @@ pub(super) fn LoadTable(
                         loads.with(|rs| {
                           rs.iter()
                             .find(|r| r.id == id)
-                            .map_or_else(String::new, &field)
+                            .map_or_else(String::new, field)
                         })
                       })
                     };

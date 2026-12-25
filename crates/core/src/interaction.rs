@@ -340,6 +340,107 @@ pub fn depth(path: &str) -> usize {
     .count()
 }
 
+/// 顶栏接收机读数条（S 表 + VFO 读数屏）的示意波段。
+///
+/// 与两套设计板共用的 `docs/design/site-nav.js` 同一组映射：
+/// 按当前路由的分区「调谐」到一条业余波段，只作展示，不承载业务读数。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NavBand {
+  /// 频率（MHz，保留三位小数，如 `"14.200"`）。
+  pub freq: &'static str,
+  /// 波段（如 `"20m"`）。
+  pub band: &'static str,
+  /// 模式（如 `"USB"`）。
+  pub mode: &'static str,
+}
+
+/// 当前路由对应的示意波段（纯展示映射）。
+///
+/// 分类口径与设计板一致：首页 → 40m CW、练题（`/practice` `/browse` 等）→ 20m USB、
+/// 模拟考（`/exam*`）→ 15m USB、复习（`/cards` `/mistakes` 等）→ 30m CW、
+/// 数据（`/progress` `/dashboard` `/stats` `/weekly` `/achievements`）→ 10m FT8、
+/// 工具（`/tools` 及子页）→ 2m FM；其余路径回落到 20m USB。
+/// 查询串、锚点与尾斜杠先按 [`normalize_path`] 归一。
+#[must_use]
+pub fn nav_band(path: &str) -> NavBand {
+  const HOME: NavBand = NavBand {
+    freq: "7.040",
+    band: "40m",
+    mode: "CW",
+  };
+  const PRACTICE: NavBand = NavBand {
+    freq: "14.200",
+    band: "20m",
+    mode: "USB",
+  };
+  const EXAM: NavBand = NavBand {
+    freq: "21.150",
+    band: "15m",
+    mode: "USB",
+  };
+  const REVIEW: NavBand = NavBand {
+    freq: "10.120",
+    band: "30m",
+    mode: "CW",
+  };
+  const DATA: NavBand = NavBand {
+    freq: "28.074",
+    band: "10m",
+    mode: "FT8",
+  };
+  const TOOLS: NavBand = NavBand {
+    freq: "144.800",
+    band: "2m",
+    mode: "FM",
+  };
+  const REVIEW_ROOTS: &[&str] = &["/cards", "/mistakes", "/mistake-topics", "/bookmarks"];
+  const DATA_ROOTS: &[&str] = &[
+    "/progress",
+    "/dashboard",
+    "/stats",
+    "/weekly",
+    "/achievements",
+  ];
+  const PRACTICE_ROOTS: &[&str] = &[
+    "/practice",
+    "/browse",
+    "/daily-challenge",
+    "/flashcards",
+    "/listen",
+    "/map",
+    "/battle",
+    "/bestiary",
+  ];
+  let path = normalize_path(path);
+  if path == "/" {
+    return HOME;
+  }
+  if path.starts_with("/exam") {
+    return EXAM;
+  }
+  let under = |roots: &[&str]| {
+    roots.iter().any(|root| {
+      path == *root
+        || path
+          .strip_prefix(*root)
+          .is_some_and(|rest| rest.starts_with('-'))
+    })
+  };
+  if under(REVIEW_ROOTS) {
+    return REVIEW;
+  }
+  if under(DATA_ROOTS) {
+    return DATA;
+  }
+  if path == "/tools" || path.starts_with("/tools/") {
+    return TOOLS;
+  }
+  if under(PRACTICE_ROOTS) {
+    return PRACTICE;
+  }
+  PRACTICE
+}
+
 /// 换页方向：决定路由动画往哪个方向、以什么方式退场。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NavDirection {
@@ -525,5 +626,29 @@ mod tests {
       .map(|sig| sig.paths().len())
       .sum();
     assert_eq!(total, registry::MODULES.len());
+  }
+
+  #[test]
+  fn nav_band_follows_the_design_board_mapping() {
+    let band = |freq, band, mode| NavBand { freq, band, mode };
+    assert_eq!(nav_band("/"), band("7.040", "40m", "CW"));
+    assert_eq!(nav_band("/practice"), band("14.200", "20m", "USB"));
+    assert_eq!(nav_band("/browse"), band("14.200", "20m", "USB"));
+    assert_eq!(nav_band("/exam"), band("21.150", "15m", "USB"));
+    assert_eq!(nav_band("/exam-review"), band("21.150", "15m", "USB"));
+    assert_eq!(nav_band("/cards"), band("10.120", "30m", "CW"));
+    assert_eq!(nav_band("/mistakes"), band("10.120", "30m", "CW"));
+    assert_eq!(nav_band("/progress"), band("28.074", "10m", "FT8"));
+    assert_eq!(nav_band("/dashboard"), band("28.074", "10m", "FT8"));
+    assert_eq!(nav_band("/weekly"), band("28.074", "10m", "FT8"));
+    assert_eq!(nav_band("/tools"), band("144.800", "2m", "FM"));
+    assert_eq!(nav_band("/tools/vna"), band("144.800", "2m", "FM"));
+    // 其余路径（知识库 / 日志等）回落到 20m USB。
+    assert_eq!(nav_band("/polarization"), band("14.200", "20m", "USB"));
+    assert_eq!(nav_band("/reference"), band("14.200", "20m", "USB"));
+    assert_eq!(nav_band("/log"), band("14.200", "20m", "USB"));
+    // 查询串、锚点与尾斜杠不影响调谐结果。
+    assert_eq!(nav_band("/practice?bank=A#q"), nav_band("/practice"));
+    assert_eq!(nav_band("/tools/"), nav_band("/tools"));
   }
 }

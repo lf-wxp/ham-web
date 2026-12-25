@@ -704,7 +704,7 @@ S9.B.satpass = () => {
   `, { className: 's9-sat-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-sat-page" data-route-board="satpass" data-sig="map">
     ${head}
     ${station}

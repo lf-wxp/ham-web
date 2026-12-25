@@ -541,7 +541,7 @@ S9.B.pg_antenna_farm = () => {
   `, { className: 's9-af-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族版式 · tools 签名') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-af-page" data-sig="tools">
     ${head}
     ${readout}

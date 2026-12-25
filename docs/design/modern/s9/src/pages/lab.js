@@ -478,7 +478,7 @@ S9.B.lab = () => {
   `, { className: 's9-swf-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'lab 族 · 本地观测') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-swf-page" data-route-board="lab" data-sig="lab">
     ${head}
     ${consolePanel}

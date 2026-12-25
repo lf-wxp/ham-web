@@ -1730,12 +1730,10 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     }
   }
 
-  /* 顶栏里的「更多」是按钮，要和链接长得一样。
+  /* 顶栏里的「更多」是按钮，底边沿用 .md-nav-link；重置 border 会让各状态只换色却没有线。
      字号不能写 `inherit`：它会把 `.md-nav-link` 的 12px 覆盖成 `.md-nav-inner` 的 16px，
      「更多」比旁边五项大一圈（按钮的 UA 字号不会自己继承导航字号）。 */
   button.md-nav-link {
-    background: transparent;
-    border: 0;
     font-family: inherit;
     font-size: var(--md-text-xs);
     cursor: pointer;

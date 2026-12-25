@@ -508,7 +508,7 @@ S9.B.pg_antennas = () => {
   `, { className: 's9-an-familyref', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查 + 图示') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-an-page" style="--an-zero:${S9.anPct(0).toFixed(2)}%">
     ${head}
     ${register}

@@ -5,6 +5,11 @@
   .s9-bar { gap: 10px; padding: 0 14px; }
   .s9-canvas { --canvas-pad-x: 18px; padding: 18px; }
 }
+/* 页面档 1280：侧栏仍占 260px 时 1024–1279 的主区放不下「导航 + S 表 / VFO 读数条」，
+   读数条整条收起（品牌 / 导航 / 工具不变），1280 起恢复。 */
+@media (width < 1280px) {
+  .s9-frame-rx { display: none; }
+}
 @media (width < 900px) {
   .s9-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px auto minmax(0, 1fr); }
   .s9-brand { flex: none; }
@@ -238,6 +243,9 @@
 #board[data-view='mobile'] .s9-frame-nav { display: none; }
 #board[data-view='mobile'] .s9-frame-tools { display: flex; margin-left: auto; }
 #board[data-view='mobile'] .s9-frame-search { display: grid; }
+/* 手机壳内只留台标 + 搜索 + 设置：读数条与电码副标一起收起，46px 页头不挤成两行 */
+#board[data-view='mobile'] .s9-frame-rx,
+#board[data-view='mobile'] .s9-frame-brand-cw { display: none; }
 
 /* 手机屏内的「更多」：面板不挂 body，而是 absolute 铺满手机屏，
    头尾固定 / 中间单列滚动，盖过 dock。列数必须按容器（手机壳）而不是浏览器窗口算，
@@ -305,6 +313,9 @@ html[data-embed='1'] .s9-shell { display: block; height: auto; min-height: 100vh
 html[data-embed='1'] .s9-main { overflow: visible; }
 html[data-embed='1'] .s9-canvas {
   padding: 0 0 24px;
+  /* 嵌入页由 window 滚动；画布若继续 overflow:auto 会形成一个「不滚动的 scrollport」，
+     position: sticky 的页头会绑在它身上而不是视口，滚动时整条页头被带走（移动端嵌入预览必现）。 */
+  overflow: visible;
   background: var(--bg);
   background-image: none;
 }

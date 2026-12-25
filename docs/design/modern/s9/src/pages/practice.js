@@ -8,7 +8,7 @@ S9.B.practice = () => {
   ];
   const judged = S9.state.judged;
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page s9-page--tight">
     ${F.panel('', '', `
       <div class="s9-panel-body" style="padding: 10px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">

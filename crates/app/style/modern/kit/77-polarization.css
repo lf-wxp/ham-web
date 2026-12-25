@@ -1,0 +1,887 @@
+/* ============================================================
+   天线极化 /polarization（现代风 · POLARIZATION ALIGNMENT BENCH 极化对表台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_polarization.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pol-*` 段，
+   以及 `docs/design/modern/s9-polarization-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `4 类型 · 4 条要点 · 12 段文字` /
+   副标题 / 范围说明 / 四问读法索引 + 340px 波前平面仪）→ 01 四类极化（四张极化板：
+   编号 / 英文 / 波前字形 / 原文 / 读法键）→ 02 极化匹配（正交对表 + 四行要点）→
+   03 判断四问（四张检查卡）。本文件只负责布局、字体与静态状态；页头网格、面板头
+   与脚注共享类走 `09-page-head.css` / `12-instrument.css`。设计板专用的页尾位置 /
+   版式状态 / 数据契约 / 族级参考面板与页头签名徽标不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 640px)` /
+   `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px（设计板 360 设备档并入 480）。
+   色相只走 token：accent = 水平 / 失配、blue = 垂直 / 频段、green = 圆 / 卫星、
+   gold = 椭圆 / 移动台；`--pol-tone` 染线，`--pol-ink` 染编号与文字（浅色下金 / 蓝 /
+   绿文字达 AA），信息线不透明度保持 1 以保证对比度。中文界面下含汉字的小字走
+   `--md-text-*`（zh 抬到 12px 起）；纯拉丁 / 数字微标签（编号、英文小标、Q1、H / V）
+   保持设计字号（10 / 10.5 / 11px）。
+   ============================================================ */
+
+@layer components {
+  .md-pol-page {
+    --pol-tone: var(--md-border-strong);
+    --pol-ink: var(--md-fg-muted);
+  }
+
+  .md-pol-page [data-tone='accent'] {
+    --pol-tone: var(--md-accent);
+    --pol-ink: var(--md-accent-ink);
+  }
+
+  .md-pol-page [data-tone='blue'] {
+    --pol-tone: var(--md-blue);
+    --pol-ink: var(--md-blue-ink);
+  }
+
+  .md-pol-page [data-tone='green'] {
+    --pol-tone: var(--md-green);
+    --pol-ink: var(--md-green-ink);
+  }
+
+  .md-pol-page [data-tone='gold'] {
+    --pol-tone: var(--md-gold);
+    --pol-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-pol-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-pol-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-pol-head-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+    width: 100%;
+  }
+
+  .md-pol-head-main {
+    grid-column: 1;
+    grid-row: 4;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .md-pol-page .md-pol-scope {
+    font-size: 12.5px;
+  }
+
+  .md-pol-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-pol-count > span {
+    white-space: nowrap;
+  }
+
+  .md-pol-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  .md-pol-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1-5);
+  }
+
+  /* 领域标签与设计板 `.s9-tag` / 先例 `.md-pr-tag` 同口径。 */
+  .md-pol-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    max-width: 100%;
+    padding: 2px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* 页头读法索引：只把 03 的四问压成一条顺序带，不新增判据。 */
+  .md-pol-readpath {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-top: auto;
+    padding: 8px 10px;
+    border-top: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-readpath-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-pol-readpath span[role='listitem'] {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-pol-readpath span[role='listitem'] b {
+    color: var(--pol-ink);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 波前平面仪 ---------- */
+  .md-pol-wave {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-wave-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-pol-wave-title {
+    min-width: 0;
+  }
+
+  .md-pol-wave-flag {
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .md-pol-wave-figure {
+    display: flex;
+    justify-content: center;
+    padding: 2px 8px 0;
+  }
+
+  .md-pol-wave-svg {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  .md-pol-s-axis {
+    stroke: var(--md-border-strong);
+    stroke-dasharray: 2 4;
+    stroke-opacity: .35;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-ring {
+    fill: color-mix(in srgb, var(--md-blue) 3%, transparent);
+    stroke: var(--md-border-strong);
+    stroke-opacity: .55;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-ellipse {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-circle {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-spin {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-h {
+    stroke: var(--md-accent);
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-hhead {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-v {
+    stroke: var(--md-blue);
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-vhead {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-s-dot {
+    fill: var(--md-fg);
+  }
+
+  .md-pol-s-label {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-pol-wave-legend {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 10px 0;
+  }
+
+  .md-pol-wave-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-pol-wave-legend i {
+    flex: none;
+    width: 12px;
+    height: 2px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--pol-tone);
+  }
+
+  .md-pol-wave-note {
+    margin: 6px 0 0;
+    padding: 0 10px 9px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* 窄屏把波前仪换成四段读数，不压缩图形。 */
+  .md-pol-wave-lite {
+    display: none;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .md-pol-wave-lite span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-wave-lite b {
+    color: var(--pol-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-pol-wave-lite i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-pol-types,
+  .md-pol-tips-panel,
+  .md-pol-chain-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-pol-panel-foot {
+    margin: 0;
+    padding: 10px var(--md-space-4) 12px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 01 四类极化 ---------- */
+  .md-pol-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px var(--md-space-4) 0;
+  }
+
+  .md-pol-type {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 12px 12px 10px;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--pol-tone);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-type-top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+    min-height: 58px;
+  }
+
+  .md-pol-type-no {
+    color: var(--pol-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-pol-type-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-pol-type-glyph {
+    margin-left: auto;
+    color: var(--pol-tone);
+  }
+
+  .md-pol-g-svg {
+    display: block;
+    width: 58px;
+    height: 58px;
+  }
+
+  .md-pol-g-ring {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-opacity: .5;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-g-axis {
+    stroke: var(--md-border-strong);
+    stroke-dasharray: 2 4;
+    stroke-opacity: .3;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-g-vector {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-g-head {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-type h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .md-pol-type p {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-pol-type-read {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    padding-top: 7px;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-pol-type-read-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-pol-type-read b {
+    color: var(--pol-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  /* ---------- 02 极化匹配 ---------- */
+  .md-pol-tips-body {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 14px var(--md-space-4) 0;
+  }
+
+  .md-pol-align {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-align-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-pol-align-title {
+    min-width: 0;
+  }
+
+  .md-pol-align-flag {
+    flex-shrink: 0;
+  }
+
+  .md-pol-align-figure {
+    display: flex;
+    justify-content: center;
+    padding: 2px 8px 0;
+  }
+
+  .md-pol-align-svg {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+  }
+
+  .md-pol-a-axis {
+    stroke: var(--md-border-strong);
+    stroke-dasharray: 2 4;
+    stroke-opacity: .3;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-ring {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-opacity: .4;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-h {
+    stroke: var(--md-accent);
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-v {
+    stroke: var(--md-blue);
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-head {
+    fill: none;
+    stroke: var(--md-fg-muted);
+    stroke-linecap: round;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-arc {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-dasharray: 3 3;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-corner {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-pol-a-label {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-pol-align-read {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 10px 0;
+  }
+
+  .md-pol-align-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-pol-align-fail {
+    color: var(--md-accent-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-pol-align-keep {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .md-pol-align-keep i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-pol-align-keep b {
+    color: var(--md-accent-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-pol-align-note {
+    margin: 6px 0 0;
+    padding: 0 10px 9px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-pol-tips {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-pol-tip {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-pol-tip-no {
+    color: var(--pol-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-pol-tip-main {
+    min-width: 0;
+  }
+
+  .md-pol-tip-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .md-pol-tip-tag {
+    color: var(--pol-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-pol-tip p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .md-pol-tip-key {
+    align-self: center;
+    max-width: 150px;
+    color: var(--pol-ink);
+    font-size: var(--md-text-xs);
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  /* ---------- 03 判断四问 ---------- */
+  .md-pol-chain {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 14px var(--md-space-4) 0;
+    list-style: none;
+  }
+
+  .md-pol-step {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 12px 10px;
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--pol-tone);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pol-step-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-pol-step-no {
+    color: var(--pol-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-pol-step-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-pol-step h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .md-pol-step-judge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding: 6px 8px;
+    border-radius: var(--md-r-sm);
+    background-color: color-mix(in srgb, var(--pol-tone) 7%, transparent);
+  }
+
+  .md-pol-step-judge-k {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-pol-step-read {
+    color: var(--pol-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .md-pol-step p {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：页头纵排，波前仪铺满整宽；01 两列、02 单列 ------------------ */
+  @media (width < 1024px) {
+    .md-pol-page .md-page-head-actions {
+      grid-row: 4;
+      justify-self: stretch;
+    }
+
+    .md-pol-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-pol-head-stack {
+      align-items: stretch;
+    }
+
+    .md-pol-head-main {
+      grid-row: 5;
+      /* 与设计板 `.s9-pol-head` 的 24px 栏距一致（手机档 14px，见 `<720` 块）。 */
+      margin-top: var(--md-space-6);
+    }
+
+    .md-pol-type-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-pol-tips-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-pol-align {
+      max-width: 460px;
+    }
+
+    .md-pol-chain {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- 窄屏：波前仪收成四形态速览，读法索引 2 × 2 ---------------------- */
+  @media (width < 720px) {
+    .md-pol-head-main {
+      /* 设计板手机预览 `#board[data-view='mobile'] .s9-pol-head` 的 14px 栏距。 */
+      margin-top: var(--md-space-3-5);
+    }
+
+    .md-pol-wave {
+      display: none;
+    }
+
+    .md-pol-wave-lite {
+      display: grid;
+    }
+
+    .md-pol-readpath {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 0;
+    }
+
+    .md-pol-readpath-label {
+      display: none;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-pol-tip {
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+
+    .md-pol-tip-key {
+      grid-column: 2;
+      justify-self: start;
+      max-width: none;
+      text-align: left;
+    }
+
+    .md-pol-type-top {
+      min-height: 52px;
+    }
+
+    .md-pol-g-svg {
+      width: 52px;
+      height: 52px;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-pol-type-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-pol-chain {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-pol-type h3 {
+      font-size: 17px;
+    }
+
+    .md-pol-step h3 {
+      font-size: 14px;
+    }
+
+    .md-pol-align-read {
+      gap: 2px;
+    }
+
+    .md-pol-align-fail {
+      font-size: 13px;
+    }
+  }
+}

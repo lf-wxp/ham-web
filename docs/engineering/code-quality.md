@@ -691,7 +691,7 @@ grep -rn "TODO\|FIXME\|HACK\|todo!()\|unimplemented!()" crates
 | 延迟卸载只有一份 | `crates/app/src` 里只有 `presence.rs` 能定义 `*EXIT_MS` 常量 | 曾在六个文件各写一份 |
 | 状态色字面值 | 红 / 琥珀色相（含橙）的十六进制只能写在 `tokens.css`；例外同行写 `/* color-ok: 理由 */` | 判色相：≤50° 或 ≥340°、饱和 ≥0.35、明度 ≥0.3（深棕墨水字不算）；纯函数，有正反例单测 |
 | 现代风断点 | 只能取 360 / 480 / 640 / 720 / 768 / 900 / 1024；同一值的上下界不能同时含进来（`min-width: 900px` 与 `max-width: 900px` 都含 900，恰好 900px 两档同时命中；上界写 `(width < 900px)` 或范围语法） | 识别小数、`em` / `rem`（按 16px）、范围语法；生产与单测共用一份实现 |
-| 类名索引 | `style/modern/` 下全部 CSS 的 `md-*` 与 `docs/ui/modern-classes.md` **精确双向**一致 | 前缀类名不会被更长的已登记类放过；死条目也报 |
+| 类名索引 | `style/modern/` 下全部 CSS 的 `md-*` 与 `docs/ui/modern-classes.md` **精确双向**一致，摘要总数与去重后的类名数一致 | 前缀类名不会被更长的已登记类放过；死条目、总数缺失或过期也报 |
 | 现代风 kit 分片导入 | `style/modern/kit.css` 的 `@import` 列表与 `style/modern/kit/` 目录里的分片**完全一致** | 只有 `@import` 过的分片才进产物：忘了写 `@import` 时源码里「有」这个样式、读目录的门禁也读得到，产物里却没有 —— 表现为「改了半天没生效」 |
 | 阅读正文 | `--md-text-prose` 必须是 `clamp(…vw…)`、`--md-measure` 必须是 `em`、`.md-article-page` 必须落这两个 token，且文档 §2.3 的 clamp 值与 CSS 逐字一致 | 字号改回固定档、measure 换成 `px` / `ch` 时页面照常能看，只有这里对不上（规矩见 `docs/ui/modern.md` §2.3） |
 | 弹层三件套 | 带 `data-modal-root` 的面板调齐 focus / 滚动锁 / Esc（C7.8） | |

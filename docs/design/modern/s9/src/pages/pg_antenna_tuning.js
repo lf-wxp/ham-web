@@ -433,7 +433,7 @@ S9.B.pg_antenna_tuning = () => {
   `, { className: 's9-at-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TUNING BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-at-page">
     ${head}
     ${readout}

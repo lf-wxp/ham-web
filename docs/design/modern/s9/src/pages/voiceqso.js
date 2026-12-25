@@ -551,7 +551,7 @@ S9.B.voiceqso = () => {
   `, { className: 's9-vq-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · VOICE QSO', 'toolTrain 族 · 本地交互 + 浏览器媒体') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-vq-page">
     ${head}
     ${S9.vqDeck()}

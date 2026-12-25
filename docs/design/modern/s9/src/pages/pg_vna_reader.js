@@ -654,7 +654,7 @@ S9.B.pg_vna_reader = () => {
   `, { className: 's9-vnar-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · S11 READOUT DECK', 'toolCalc 族 · 本地读数工具') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-vnar-page">
     ${head}
     ${readout}

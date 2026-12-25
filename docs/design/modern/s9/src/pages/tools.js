@@ -689,7 +689,7 @@ S9.B.tools = () => {
   const routeTotal = S9.ROUTES.filter((r) => r[2] === 'toolCalc').length;
   const t = S9.tbActive();
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-tb-page" data-cat="${S9.state.tbCat ? 1 : 0}" data-map="${S9.state.tbMap ? 1 : 0}">
     <header class="s9-tb-head" ${S9.attrI(1)}>
       <div class="s9-tb-head-main">

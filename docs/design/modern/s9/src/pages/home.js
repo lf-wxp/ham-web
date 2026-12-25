@@ -212,7 +212,7 @@ S9.labPaint = (root = $('#board .s9-home')) => {
 };
 
 S9.B.home = () => `
-  ${F.frame('首页')}
+  ${F.frame()}
   <div class="s9-page s9-home" data-enter="1" data-offscreen="0">
     <div class="s9-hero s9-home-hero" ${S9.attrI(1)}>
       <div class="s9-home-copy">

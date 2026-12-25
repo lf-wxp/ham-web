@@ -1777,6 +1777,84 @@ pub fn aa_aperture_geometry(display_width: f64) -> AaApertureGeometry {
   }
 }
 
+/// 极化波前仪的原始 viewBox 宽高与高度上限。
+pub const POL_WAVEFRONT_VIEW_WIDTH: f64 = 320.0;
+pub const POL_WAVEFRONT_VIEW_HEIGHT: f64 = 180.0;
+pub const POL_WAVEFRONT_MAX_HEIGHT: f64 = 180.0;
+
+/// 极化波前仪的重绘几何（viewBox 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct PolWavefrontGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 天线极化页头波前仪：四种电场轨迹叠在同一张波前平面上。
+///
+/// 显示高度封顶 180px；圆 / 椭圆 / 圆极化环保持原尺寸居中，只延长横轴虚线，
+/// 水平与垂直矢量随中心平移，不随画幅拉伸。
+pub fn pol_wavefront_geometry(display_width: f64) -> PolWavefrontGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    POL_WAVEFRONT_VIEW_WIDTH,
+    POL_WAVEFRONT_VIEW_HEIGHT,
+    POL_WAVEFRONT_MAX_HEIGHT,
+  );
+  let cx = vw / 2.0;
+  let inset = (78.0 - (vw - 320.0) * 0.25).max(24.0);
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    r#"<path class="md-pol-s-axis" d="M{} 90h{}M{} 14v152"></path>"#,
+    num(inset),
+    num(vw - 2.0 * inset),
+    num(cx),
+  );
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<circle class="md-pol-s-ring" cx="{}" cy="90" r="64"></circle>"#,
+      r#"<ellipse class="md-pol-s-ellipse" cx="{}" cy="90" rx="57" ry="22" transform="rotate(-22 {} 90)"></ellipse>"#,
+      r#"<circle class="md-pol-s-circle" cx="{}" cy="90" r="40"></circle>"#,
+      r#"<path class="md-pol-s-spin" d="M{} 62l7-2-1 7"></path>"#,
+    ),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx + 30.0),
+  );
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<path class="md-pol-s-h" d="M{} 90h136"></path>"#,
+      r#"<path class="md-pol-s-hhead" d="M{} 90l8-4M{} 90l8 4M{} 90l-8-4M{} 90l-8 4"></path>"#,
+      r#"<path class="md-pol-s-v" d="M{} 26v128"></path>"#,
+      r#"<path class="md-pol-s-vhead" d="M{} 26l-4 8M{} 26l4 8M{} 154l-4-8M{} 154l4-8"></path>"#,
+      r#"<circle class="md-pol-s-dot" cx="{}" cy="90" r="2.4"></circle>"#,
+      r#"<text class="md-pol-s-label" x="{}" y="94">H</text>"#,
+      r#"<text class="md-pol-s-label" x="{}" y="20">V</text>"#,
+    ),
+    num(cx - 68.0),
+    num(cx - 68.0),
+    num(cx - 68.0),
+    num(cx + 68.0),
+    num(cx + 68.0),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx),
+    num(cx + 76.0),
+    num(cx + 8.0),
+  );
+  PolWavefrontGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(POL_WAVEFRONT_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -2457,5 +2535,102 @@ mod tests {
         .contains(r#"class="md-aa-beam-head" d="M830.78 36"#)
     );
     assert_ne!(wide.markup, aa_aperture_geometry(398.0).markup);
+  }
+
+  #[test]
+  fn pol_wavefront_geometry_keeps_base_layout_at_natural_width() {
+    for width in [0.0, -10.0, f64::NAN, 280.0, 320.0] {
+      assert_eq!(pol_wavefront_geometry(width).view_box, "0 0 320 180");
+    }
+    let base = pol_wavefront_geometry(320.0);
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-axis" d="M78 90h164M160 14v152""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-ring" cx="160" cy="90" r="64""#)
+    );
+    assert!(base.markup.contains(
+      r#"class="md-pol-s-ellipse" cx="160" cy="90" rx="57" ry="22" transform="rotate(-22 160 90)""#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-circle" cx="160" cy="90" r="40""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-spin" d="M190 62l7-2-1 7""#)
+    );
+    assert!(base.markup.contains(r#"class="md-pol-s-h" d="M92 90h136""#));
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-hhead" d="M92 90l8-4M92 90l8 4M228 90l-8-4M228 90l-8 4""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-v" d="M160 26v128""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-vhead" d="M160 26l-4 8M160 26l4 8M160 154l-4-8M160 154l4-8""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-dot" cx="160" cy="90" r="2.4""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-label" x="236" y="94">H</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-pol-s-label" x="168" y="20">V</text>"#)
+    );
+  }
+
+  #[test]
+  fn pol_wavefront_geometry_widens_axes_and_keeps_shapes_round() {
+    let wide = pol_wavefront_geometry(900.0);
+    // 显示高度封顶 180px：viewBox 宽随显示宽 900，中心移到 450，圆 / 椭圆尺寸不变。
+    assert_eq!(wide.view_box, "0 0 900 180");
+    let shown_height = 900.0 * 180.0 / 900.0;
+    assert!(shown_height <= POL_WAVEFRONT_MAX_HEIGHT + 1e-2);
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-pol-s-axis" d="M24 90h852M450 14v152""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-pol-s-ring" cx="450" cy="90" r="64""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"rx="57" ry="22" transform="rotate(-22 450 90)""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-pol-s-h" d="M382 90h136""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-pol-s-label" x="526" y="94">H</text>"#)
+    );
+    assert_ne!(wide.markup, pol_wavefront_geometry(320.0).markup);
   }
 }

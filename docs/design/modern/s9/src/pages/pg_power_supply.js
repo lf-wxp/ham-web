@@ -444,7 +444,7 @@ S9.B.pg_power_supply = () => {
   `, { className: 's9-pws-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · POWER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-pws-page">
     ${head}
     ${readout}

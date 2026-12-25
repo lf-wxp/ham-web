@@ -28,7 +28,7 @@ S9.B.pg_report = () => {
     </div>`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-report-page">
     <div class="s9-report-head" ${S9.attrI(1)}>
       <div class="s9-report-head-top">

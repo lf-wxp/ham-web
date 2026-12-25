@@ -80,7 +80,7 @@ S9.B.mistakes = () => {
     </div>
   `, { attrs: `data-mst-row="1"` });
   return `
-  ${F.frame('复习')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)} style="flex-wrap: wrap">
       <div><div class="s9-spread" style="gap: 10px"><h2 class="s9-h" style="font-size: 28px">错题本 · 待排查</h2><span class="s9-tag s9-tag--accent">32 条记录</span></div><div class="s9-note">答错自动入本 · SM-2 自适应间隔 · 连对 3–5 次移出；图表只画真实派生数据，点一下即可筛下方列表</div></div>

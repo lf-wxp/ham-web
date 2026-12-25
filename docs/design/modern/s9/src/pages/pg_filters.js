@@ -511,7 +511,7 @@ S9.B.pg_filters = () => {
   `, { className: 's9-flt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FILTER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-flt-page">
     ${head}
     ${readout}

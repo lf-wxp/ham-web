@@ -448,7 +448,7 @@ S9.B.pg_grid = () => {
     `, { className: 's9-gr-family', bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-IDX', 'index 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-gr-page">
     ${head}
     ${code}

@@ -901,7 +901,7 @@ S9.B.pg_spectrum_admin = () => {
   `, { className: 's9-spa-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-spa-page">
     ${head}
     ${readout}

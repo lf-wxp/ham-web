@@ -493,7 +493,7 @@ S9.B.pg_mobile = () => {
   `, { className: 's9-mob-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 静态速查 + 安装页') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-mob-page">
     ${head}
     ${readout}

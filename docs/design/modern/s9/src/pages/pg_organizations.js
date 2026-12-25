@@ -394,7 +394,7 @@ S9.B.pg_organizations = () => {
   `, { className: 's9-org-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-org-page">
     ${head}
     ${register}

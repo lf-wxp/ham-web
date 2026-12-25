@@ -592,7 +592,7 @@ S9.B.pg_lrpt_decode = () => {
   `, { className: 's9-lrpt-family', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'toolCalc 族 · 单文件图像解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-lrpt-page" data-route-board="pg_lrpt_decode" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${brief}

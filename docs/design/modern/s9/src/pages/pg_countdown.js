@@ -85,7 +85,7 @@ S9.B.pg_countdown = () => {
   });
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-cd-page">
     <div class="s9-cd-head" ${S9.attrI(1)}>
       <div class="s9-cd-head-main">

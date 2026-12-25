@@ -409,7 +409,7 @@ S9.B.pg_coordination = () => {
   `, { className: 's9-co-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PROP', 'propagation 族 · 静态知识页') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-co-page" data-route-board="pg_coordination">
     ${head}
     ${concepts}

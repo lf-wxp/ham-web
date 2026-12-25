@@ -131,7 +131,7 @@ S9.B.pg_bestiary = () => {
   );
 
   return `
-  ${F.frame('练题')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-bestiary-head" ${S9.attrI(1)}>
       <div class="s9-bestiary-head-main">

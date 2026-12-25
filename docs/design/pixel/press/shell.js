@@ -154,24 +154,7 @@
     }
   };
 
-  const SITE_NAV = [
-    ['首页', '/'],
-    ['练题', '/practice'],
-    ['模拟考', '/exam'],
-    ['复习', '/cards'],
-    ['数据', '/progress'],
-    ['工具', '/tools'],
-  ];
-
-  const activeNav = (path) => {
-    if (path === '/') return '首页';
-    if (path.startsWith('/exam')) return '模拟考';
-    if (['/cards', '/mistakes', '/mistake-topics', '/bookmarks'].some((p) => path === p || path.startsWith(p + '-'))) return '复习';
-    if (['/progress', '/dashboard', '/stats', '/weekly', '/achievements'].some((p) => path === p || path.startsWith(p + '-'))) return '数据';
-    if (path === '/tools' || path.startsWith('/tools/')) return '工具';
-    if (['/practice', '/browse', '/daily-challenge', '/flashcards', '/listen', '/map', '/battle', '/bestiary'].some((p) => path === p || path.startsWith(p + '-'))) return '练题';
-    return '';
-  };
+  const nav = window.HAM_DESIGN_NAV;
 
   /* 全站路由目录的数据源：manifest 里的 186 条产品路由（不含设计总版 / 组件入口）。
      分组沿用清单里的五个产品分区，顺序与左侧目录一致。 */
@@ -212,19 +195,31 @@
   ];
 
   P.pageHead = (page) => {
-    const active = activeNav(page.path);
+    const { active, freq, band, mode } = nav.current(page.path);
     return `<header class="pp-site-head">
       <a class="pp-site-brand" href="#/" aria-label="HAM EXAM 首页">
         <span class="pp-site-mark" aria-hidden="true">P</span>
         <span><b>HAM EXAM</b><em>业余无线电备考</em></span>
       </a>
       <nav class="pp-site-nav" aria-label="站点主导航">
-        ${SITE_NAV.map(([label, href]) => `<a href="#${href}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+        ${nav.items.map(({ label, path }) => `<a href="#${path}"${label === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
         <button class="pp-site-more-trigger" type="button" data-page-act="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="pp-more-panel"${active ? '' : ' data-on="1" aria-current="true"'}>
           <span>更多</span>
           <svg class="pp-site-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </nav>
+      <div class="pp-site-rx" aria-hidden="true">
+        <span class="pp-site-sig">
+          <span class="pp-site-meter">${'<i></i>'.repeat(9)}</span>
+          <span class="pp-site-sig-tag">S9</span>
+        </span>
+        <span class="pp-site-vfo">
+          <i class="pp-site-vfo-lamp"></i>
+          <span class="pp-site-vfo-band">${band.toUpperCase()}</span>
+          <span class="pp-site-vfo-freq">${freq}<small>.000</small></span>
+          <span class="pp-site-vfo-mode">${mode}</span>
+        </span>
+      </div>
       <div class="pp-site-tools">
         <span class="pp-site-status"><i class="pp-lamp" style="--lamp: var(--mint)"></i>ON AIR · A 类</span>
         <button class="pp-site-tool pp-site-key" type="button" data-page-act="palette" aria-label="打开 ⌘K 调谐台，跳转任意路由" aria-keyshortcuts="Meta+K Control+K">⌘K</button>
@@ -248,7 +243,7 @@
   ];
 
   P.pageDock = (page) => {
-    const active = activeNav(page.path);
+    const { active } = nav.current(page.path);
     const items = DOCK_NAV.map(([label, href, navLabel]) => {
       const on = active === navLabel;
       return `<a class="pp-mobile-dock-item" href="#${href}"${on ? ' data-on="1" aria-current="page"' : ''}>

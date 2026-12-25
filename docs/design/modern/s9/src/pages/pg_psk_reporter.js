@@ -610,7 +610,7 @@ S9.B.pg_psk_reporter = () => {
   `, { className: 's9-pskr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-pskr-page">
     ${head}
     ${query}

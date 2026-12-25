@@ -478,7 +478,7 @@ S9.B.pg_dominoex_decode = () => {
   `, { className: 's9-dom-family', attrs: `data-dom-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-dom-page" data-route-board="pg_dominoex_decode" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${setup}

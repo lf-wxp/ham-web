@@ -85,7 +85,7 @@ S9.B.pg_eqsl = () => {
   ];
 
   return `
-  ${F.frame('通联')}
+  ${F.frame()}
   <div class="s9-page s9-eqsl">
     <div class="s9-eqsl-head" ${S9.attrI(1)}>
       <div class="s9-eqsl-head-main">

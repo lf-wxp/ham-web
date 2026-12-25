@@ -37,7 +37,7 @@ S9.B.log = () => {
   </div>`;
 
   return `
-  ${F.frame('')}
+  ${F.frame()}
   <div class="s9-page">
     <div class="s9-spread" ${S9.attrI(1)} style="flex-wrap: wrap">
       <div>

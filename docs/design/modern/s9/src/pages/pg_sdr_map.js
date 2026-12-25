@@ -578,7 +578,7 @@ S9.B.pg_sdr_map = () => {
   `, { className: 's9-sdrm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图与空间族 · 静态站点 + 地图台') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-sdrm-page" data-route-board="pg_sdr_map" data-sig="map">
     ${head}
     ${mapPanel}

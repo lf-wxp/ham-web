@@ -1221,7 +1221,7 @@ S9.B.toolworkbench = () => {
   `, { className: 's9-wlab-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SIGNAL BENCH', '工具族 · 本地计算 + 多屏曲线') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-wlab-page">
     ${head}
     ${readout}

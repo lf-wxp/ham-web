@@ -745,9 +745,39 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
   transition: var(--tr-base);
 }
 .s9-frame-brand:hover { color: var(--accent-ink); }
-.s9-frame-nav { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+.s9-frame-brand:hover .s9-frame-brand-cw { color: var(--accent-ink); }
+/* 台标两行：呼号 + 电码微标（纯英数仪器微标签，10px 阶梯内） */
+.s9-frame-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1;
+}
+.s9-frame-brand-name { white-space: nowrap; }
+.s9-frame-brand-cw {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: var(--tr-base);
+}
+/* 一级入口 = 面板波段键：按钮拉满页头高度，当前项下划线正好落在页底调谐刻度上 */
+.s9-frame-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
 .s9-frame-nav button {
-  padding: 0 0 3px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -756,8 +786,21 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
   cursor: pointer;
   transition: var(--tr-base);
 }
-.s9-frame-nav button:hover { color: var(--fg); }
-.s9-frame-nav [data-on='1'] { color: var(--fg); border-bottom-color: var(--accent); }
+.s9-frame-nav button:hover { color: var(--fg); border-bottom-color: var(--line-strong); }
+.s9-frame-nav button[data-on='1'] { color: var(--fg); border-bottom-color: var(--accent); }
+/* 当前项下方的调谐指针：从刻度线上竖起的一根橙色游标，换页即「拨到」该段 */
+.s9-frame-nav button[data-on='1']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--accent);
+  box-shadow: var(--glow);
+  pointer-events: none;
+}
 .s9-frame-brand:focus-visible,
 .s9-frame-nav button:focus-visible,
 .s9-frame-gear:focus-visible { outline: 2px dashed var(--blue); outline-offset: 2px; }
@@ -777,6 +820,96 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 .s9-key[data-act] { cursor: pointer; transition: var(--tr-base); }
 .s9-key[data-act]:hover { border-color: var(--accent); color: var(--accent-ink); }
 .s9-frame-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* 接收机读数条：S 表（9 格全亮 = S9，站点代号的来处）+ VFO 读数屏（行动色荧光读数沿用 .s9-seven 的
+   仪器屏口径 --screen-bg / --screen-shadow，频率取 --accent-ink 保证亮色 AA，绿灯为 --green）。
+   纯展示：aria-hidden 在标记上，不响应点击；<1280 与手机壳内整条退场。 */
+.s9-frame-rx {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.s9-frame-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.s9-frame-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.s9-frame-meter i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.s9-frame-meter i:nth-child(1) { height: 4px; }
+.s9-frame-meter i:nth-child(2) { height: 5px; }
+.s9-frame-meter i:nth-child(3) { height: 6px; }
+.s9-frame-meter i:nth-child(4) { height: 8px; }
+.s9-frame-meter i:nth-child(5) { height: 9px; }
+.s9-frame-meter i:nth-child(6) { height: 10px; }
+.s9-frame-meter i:nth-child(7) { height: 12px; }
+.s9-frame-meter i:nth-child(8) { height: 13px; }
+.s9-frame-meter i:nth-child(9) { height: 14px; }
+.s9-frame-sig-tag {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: var(--accent-ink);
+}
+.s9-frame-vfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--r2);
+  background: var(--screen-bg);
+  box-shadow: var(--screen-shadow);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.s9-frame-vfo-band {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.s9-frame-vfo-lamp {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green-glow);
+}
+.s9-frame-vfo-freq {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .06em;
+  color: var(--accent-ink);
+  text-shadow: 0 0 6px var(--wash);
+  white-space: nowrap;
+}
+.s9-frame-vfo-freq small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  text-shadow: none;
+}
+.s9-frame-vfo-mode {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
 /* 顶栏搜索 icon = 全局静态搜索（/ 键），桌面与移动端都可见；
    ⌘K 键帽是另一件事：只做路由跳转，不搜静态内容。两者不合并。 */
 .s9-frame-search {
@@ -811,15 +944,19 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
    186 条路由全部在册，按功能分组排成多列目录；不把同类路径折成 +N 藏起来。 */
 .s9-frame-more.s9-pk-pop {
   position: relative;
+  display: flex;
+  align-self: stretch;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
 .s9-frame-more .s9-pk-trigger {
+  position: relative;
+  justify-content: center;
   width: auto;
-  height: auto;
+  height: 100%;
   gap: 4px;
-  padding: 0 0 3px;
+  padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -830,6 +967,7 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 .s9-frame-more .s9-pk-trigger:hover {
   background: transparent;
   color: var(--fg);
+  border-bottom-color: var(--line-strong);
 }
 /* 当前板不在六个一级入口里时，触发器沿用主导航的当前项下划线；权重高于上面的透明下边框 */
 .s9-frame-nav .s9-frame-more-trigger[data-on='1'] {
@@ -839,6 +977,20 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 .s9-frame-more.s9-pk-pop[data-open='1'] .s9-pk-trigger {
   color: var(--fg);
   border-bottom-color: var(--accent);
+}
+/* 「更多」是当前板所在段（不在六个一级入口里）时与一级入口同一根调谐指针；
+   仅展开面板时只换下划线，不再多竖一根指针，避免和当前一级入口叠成两根。 */
+.s9-frame-nav .s9-frame-more-trigger[data-on='1']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--accent);
+  box-shadow: var(--glow);
+  pointer-events: none;
 }
 /* 全局 .s9-ico--chevron 默认转 -90° 做目录折叠符；顶栏这里要朝下，展开时再翻 180° */
 .s9-frame-more .s9-ico--chevron {
@@ -1104,7 +1256,11 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 }
 
 /* header 现在是页面的一部分：无板卡、无圆角，只留一条页面分隔线。
-   桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。 */
+   桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。
+   底边叠一条调谐刻度尺（每 16px 一根短刻度、每 64px 一根长刻度），只作电台面板的视觉语言；
+   用 background-image 叠在底色上，不抢按钮自己的底边框（当前项下划线正好压在这排刻度上）。
+   背景纹样三层：24px 示波格栅（--screen-grid）+ 贴着刻度上方的周期载波轨迹（::before 掩码，
+   --blue 低透明度；只跑合成层之外的静态装饰，不写入 DOM）。 */
 .s9-frame {
   position: sticky;
   top: 0;
@@ -1119,7 +1275,39 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image:
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px),
+    linear-gradient(to right, var(--screen-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--screen-grid) 1px, transparent 1px);
+  background-position: left bottom, left bottom, 0 0, 0 0;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-y;
+  background-size: 64px 8px, 16px 4px, 24px 100%, 100% 24px;
+}
+/* 载波轨迹：192px 一个周期（4 个正弦波），x 方向平铺；掩码只取形状，颜色走 --blue 供主题换色。
+   波谷贴着刻度尺上方，避开导航文字的主行高。 */
+.s9-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-local-under);
+  pointer-events: none;
+  background-color: var(--blue);
+  opacity: .18;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
+  mask-position: left center;
+  mask-repeat: repeat-x;
+  mask-size: 192px 60px;
+}
+/* 页头内容抬到纹样层之上（::before 占 --z-local-under，内容占 --z-local-base） */
+.s9-frame-brand,
+.s9-frame-nav,
+.s9-frame-rx,
+.s9-frame-tools {
+  position: relative;
+  z-index: var(--z-local-base);
 }
 #board > .s9-frame {
   z-index: calc(var(--z-board) + 1);

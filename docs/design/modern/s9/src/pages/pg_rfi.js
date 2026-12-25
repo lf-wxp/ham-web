@@ -742,7 +742,7 @@ S9.B.pg_rfi = () => {
   `, { className: 's9-rfi-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 干扰页') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-rfi-page">
     ${head}
     ${readout}

@@ -592,7 +592,7 @@ S9.B.pg_signal_id = () => {
   `, { className: 's9-sid-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 听辨 / 路由') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-sid-page" data-route-board="pg_signal_id" data-sig="lab" data-data-source="${escText(contract.source)}" data-availability="${escText(contract.availability)}" data-api="0">
     ${head}
     ${narrow}

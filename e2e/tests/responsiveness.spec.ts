@@ -901,6 +901,80 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[1], "设计要点挂载后不应收缩").toBeLessThanOrEqual(heights.alignment);
   }
 
+  for (const locale of ["zh", "en", "es"] as const) {
+    test(`现代风天线极化：${locale} 页头与 01 首帧可读，02 与 03 分别挂载且不收缩`, async ({ page }) => {
+      await checkPolarizationMount(page, locale);
+    });
+  }
+
+  async function checkPolarizationMount(page: Page, locale: "zh" | "en" | "es") {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.addInitScript((lang) => localStorage.setItem("locale", lang), locale);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale === "zh" ? "zh-CN" : locale);
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-pol-page .md-page-head",
+        "#md-pol-types .md-pol-type",
+        "#md-pol-align .md-pol-tip",
+        "#md-pol-chain .md-pol-step",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-pol-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/polarization";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、四类极化、极化匹配与判断四问都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "四类极化应与页头同步出现").toEqual([batches[0]]);
+    expect(batches[2], "极化匹配不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "判断四问不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[2], "极化匹配与判断四问不应合并挂载").not.toBe(batches[3]);
+    // 语言包早于知识库译文加载，不能把临时中文的高度当成英、西语的下限。
+    if (locale !== "zh") {
+      await expect(page.locator("#md-pol-types .md-pol-type h3").first()).toHaveText(/^[^\p{Script=Han}]+$/u);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const heights = await page.evaluate(() => {
+      const align = document.querySelector("#md-pol-align") as HTMLElement;
+      const chain = document.querySelector("#md-pol-chain") as HTMLElement;
+      return { align: align.offsetHeight, chain: chain.offsetHeight };
+    });
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "极化匹配首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "判断四问首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[0], "极化匹配挂载后不应收缩").toBeLessThanOrEqual(heights.align);
+    expect(placeholders[1], "判断四问挂载后不应收缩").toBeLessThanOrEqual(heights.chain);
+  }
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);

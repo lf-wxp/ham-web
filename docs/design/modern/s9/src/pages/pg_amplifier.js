@@ -547,7 +547,7 @@ S9.B.pg_amplifier = () => {
   `, { className: 's9-amp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FINAL STAGE', 'equipment 族 · 静态速查 + 关系图') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-amp-page">
     ${head}
     ${readout}

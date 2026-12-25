@@ -489,7 +489,7 @@ S9.B.pg_learning_path = () => {
   `, { className: 's9-lp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 学习路线 + 本地回推') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-lp-page">
     ${head}
     ${route}

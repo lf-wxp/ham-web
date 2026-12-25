@@ -336,7 +336,7 @@ S9.B.pg_glossary = () => {
   `, { className: 's9-gloss-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-gloss-page">
     <div class="s9-gloss-head" ${S9.attrI(1)}>
       <div class="s9-gloss-head-main">

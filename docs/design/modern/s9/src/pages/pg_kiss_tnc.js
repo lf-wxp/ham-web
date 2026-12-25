@@ -495,7 +495,7 @@ S9.B.pg_kiss_tnc = () => {
   `, { className: 's9-kiss-family', rawBody: true, attrs: `aria-labelledby="kiss-family-h"`, tag: 'section' })}`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-kiss-page">
     ${head}
     ${link}

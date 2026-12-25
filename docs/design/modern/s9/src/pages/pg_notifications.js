@@ -252,7 +252,7 @@ S9.B.pg_notifications = () => {
   </div>`;
 
   return `
-  ${F.frame('工具')}
+  ${F.frame()}
   <div class="s9-page s9-nt-page" data-route-board="pg_notifications" data-sig="board">
     ${head}
     ${delivery}

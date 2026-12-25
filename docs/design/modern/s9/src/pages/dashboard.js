@@ -517,7 +517,7 @@ S9.B.dashboard = () => {
   </div>`;
 
   return `
-  ${F.frame('数据')}
+  ${F.frame()}
   <div class="s9-page s9-live-page" data-route-contract="OVR-/dashboard">
     ${head}
     ${solar}
