@@ -8,9 +8,8 @@ use leptos::prelude::*;
 use super::bits_ladder::BitsLadder;
 use super::formula_row::FormulaRow;
 use super::formulas_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -29,7 +28,7 @@ pub(super) fn FormulasPanel() -> impl IntoView {
     >
       <div class="md-dsp-formulas">{rows}</div>
       <BitsLadder />
-      <PanelFoot>{move || t("knowledge.dsp-formulas-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dsp-formulas-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

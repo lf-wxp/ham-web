@@ -464,16 +464,6 @@
     text-wrap: pretty;
   }
 
-  .md-fr-watch-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-fr-deck-foot {
-    padding: 10px 16px 12px;
-    border-top: 1px solid var(--md-border);
-  }
-
   /* ---------- 平板：页头纵排、分布两列、频道台单列 ---------- */
   @media (width < 1024px) {
     .md-fr-page .md-page-head-actions {
@@ -592,11 +582,6 @@
       flex-direction: row;
       align-items: baseline;
       gap: 8px;
-    }
-
-    .md-fr-watch-foot,
-    .md-fr-deck-foot {
-      padding: 9px 13px 11px;
     }
   }
 

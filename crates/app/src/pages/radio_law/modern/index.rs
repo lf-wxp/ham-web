@@ -13,7 +13,7 @@ use super::{articles_text, index_jump_aria, index_meta_text, pair, q_tag_text, r
 use crate::after_paint::is_plain_click;
 use crate::components::common::StickyPanel;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -115,7 +115,7 @@ pub(super) fn LawIndex(on_jump: Callback<String>) -> impl IntoView {
             })
             .collect_view()}
         </nav>
-        <div class="md-rl-index-foot">
+        <ModernPanelFoot style=PanelFootStyle::Divided>
           <span class="md-rl-index-foot-label md-mono">
             {move || t("knowledge.rl-anchor-label")}
           </span>
@@ -123,7 +123,7 @@ pub(super) fn LawIndex(on_jump: Callback<String>) -> impl IntoView {
             <code class="md-rl-code md-mono">{anchor_example()}</code>
             {move || t("knowledge.rl-index-anchor-note")}
           </span>
-        </div>
+        </ModernPanelFoot>
       </ModernPanel>
     </StickyPanel>
   }

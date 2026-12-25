@@ -368,10 +368,6 @@
     scroll-margin-top: calc(var(--md-nav-h) + 80px);
   }
 
-  .md-pfx-drill > .md-panel-body {
-    padding: 16px;
-  }
-
   .md-pfx-drill-body {
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
@@ -824,10 +820,6 @@
 
     .md-pfx-entity {
       font-size: 12.5px;
-    }
-
-    .md-pfx-drill > .md-panel-body {
-      padding: 12px;
     }
 
     .md-pfx-drill-body {

@@ -74,8 +74,6 @@
 
 .s9-sv-concept-desc { margin: 8px 0 0; color: var(--fg); font-size: 12.5px; line-height: 1.65; text-wrap: pretty; }
 
-.s9-sv-panel-foot { padding: 0 16px 12px; }
-
 .s9-sv-axis { padding: 8px 16px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 
 .s9-sv-axis-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -264,8 +262,6 @@
 .s9-sv-tip { grid-template-columns: 24px minmax(0, 1fr); grid-template-areas: 'no tag' 'text text' 'key key'; column-gap: 8px; padding: 10px 12px 11px 11px; }
 
 .s9-sv-tip-key { justify-self: start; }
-
-.s9-sv-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-sv-page { --sv-no: 26px; --sv-gap: 10px; }
@@ -325,6 +321,4 @@
 #board[data-view='mobile'] .s9-sv-tip { grid-template-columns: 24px minmax(0, 1fr); grid-template-areas: 'no tag' 'text text' 'key key'; column-gap: 8px; padding: 10px 12px 11px 11px; }
 
 #board[data-view='mobile'] .s9-sv-tip-key { justify-self: start; }
-
-#board[data-view='mobile'] .s9-sv-panel-foot { padding: 0 13px 12px; }
 }

@@ -44,7 +44,7 @@ pub(super) fn TipsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(tips_meta_text))
     >
       <ol class="md-gnu-tips">{tips}</ol>
-      <ModernPanelFoot class="md-gnu-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.gnu-tips-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -19,7 +19,6 @@ pub(super) fn FreqPanel() -> impl IntoView {
     <ModernPanel
       class="md-apr-freq-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.apr-freq-panel")
       meta=TextValue::from(Signal::derive(freq_meta_text))
     >

@@ -24,7 +24,7 @@ pub(super) fn UsesPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(uses_meta_text))
     >
       <div class="md-apr-uses">{cards}</div>
-      <ModernPanelFoot class="md-apr-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.apr-uses-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -5,11 +5,10 @@
 
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::scheme_row::SchemeRow;
 use super::{CountKind, PARAMS, count_text, schemes_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -54,7 +53,7 @@ pub(super) fn SchemesPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-mdt-schemes">{groups}</div>
-      <PanelFoot>{move || t("knowledge.mdt-schemes-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.mdt-schemes-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

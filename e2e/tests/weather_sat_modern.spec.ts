@@ -574,7 +574,7 @@ test("现代风气象卫星：过境序列 5 步与三相位", async ({ page }) 
   await expect(panelTitle).toHaveText(COPY.zh.sequenceTitle);
   await expect(panelTitle).toHaveJSProperty("tagName", "H2");
   await expect(panel.locator(".md-panel-head-meta")).toHaveText(COPY.zh.sequenceMeta);
-  await expect(panel.locator(".md-ws-panel-foot")).toHaveCount(0);
+  await expect(panel.locator(".md-panel-foot")).toHaveCount(0);
 
   const steps = panel.getByRole("list");
   await expect(steps).toHaveJSProperty("tagName", "OL");
@@ -618,7 +618,8 @@ test("现代风气象卫星：过境序列 5 步与三相位", async ({ page }) 
       captureBg: style(cards[4]).backgroundColor,
       prepBg: style(cards[0]).backgroundColor,
       trackCols: style(cards[0]).gridTemplateColumns.split(" ").map(parseFloat),
-      stepsPaddingBottom: style(document.querySelector(".md-ws-steps")!).paddingBottom,
+      stepsBottom: cards[4].closest(".md-panel-body")!.getBoundingClientRect().bottom
+        - cards[4].getBoundingClientRect().bottom,
     };
   });
   expect(geometry.widths.every((w) => Math.abs(w - geometry.widths[0]) <= 1)).toBe(true);
@@ -628,7 +629,7 @@ test("现代风气象卫星：过境序列 5 步与三相位", async ({ page }) 
   expect(geometry.captureNodeBg).toBe(await tokenColor(page, "--md-accent"));
   expect(geometry.captureBg).not.toBe(geometry.prepBg);
   expect(geometry.trackCols).toHaveLength(2);
-  expect(geometry.stepsPaddingBottom, "过境序列下内距对应原型 4 + 脚注 12").toBe("16px");
+  expect(geometry.stepsBottom, "过境序列到底边只留一层面板内距").toBeCloseTo(14, 0);
 });
 
 test("现代风气象卫星：卫星架两频段、频点尺与 6 颗卫星", async ({ page }) => {
@@ -694,9 +695,9 @@ test("现代风气象卫星：卫星架两频段、频点尺与 6 颗卫星", as
   }
 
   await expect(panel.locator(".md-ws-mark--range")).toHaveCount(1);
-  await expect(panel.locator(".md-ws-panel-foot")).toHaveText(COPY.zh.rackFoot);
-  await expect(panel.locator(".md-ws-panel-foot")).not.toContainText("逐字照录");
-  await expect(panel.locator(".md-ws-panel-foot")).not.toContainText("core");
+  await expect(panel.locator(".md-panel-foot")).toHaveText(COPY.zh.rackFoot);
+  await expect(panel.locator(".md-panel-foot")).not.toContainText("逐字照录");
+  await expect(panel.locator(".md-panel-foot")).not.toContainText("core");
 
   // 信号色：APT 橙、LRPT 蓝、HRPT 紫、HRIT 绿；tag 文字走 -ink，NOAA-18 的标记退到线色、名称变次要。
   await expect(rows.nth(0).locator(".md-ws-sat-signal")).toHaveCSS("color", await tokenColor(page, "--md-accent-ink"));
@@ -786,7 +787,7 @@ test("现代风气象卫星：术语 2×2 与接收条件 4 行", async ({ page 
             : "--md-green";
     await expect(glyph).toHaveCSS("color", await tokenColor(page, expectedTone));
   }
-  await expect(terms.locator(".md-ws-panel-foot")).toHaveText(COPY.zh.termsFoot);
+  await expect(terms.locator(".md-panel-foot")).toHaveText(COPY.zh.termsFoot);
 
   const conditions = page.locator(".md-ws-conds");
   await expect(conditions.locator(".md-panel-head-title")).toHaveText(COPY.zh.conditionsTitle);
@@ -802,8 +803,8 @@ test("现代风气象卫星：术语 2×2 与接收条件 4 行", async ({ page 
     await expect(row.locator(".md-ws-cond-key")).toHaveText(COPY.zh.tipKeys[i]);
     await expect(row.locator(".md-ws-cond-body p")).toHaveText(COPY.zh.tips[i]);
   }
-  await expect(conditions.locator(".md-ws-panel-foot")).toHaveText(COPY.zh.conditionsFoot);
-  await expect(conditions.locator(".md-ws-panel-foot")).not.toContainText("勾选");
+  await expect(conditions.locator(".md-panel-foot")).toHaveText(COPY.zh.conditionsFoot);
+  await expect(conditions.locator(".md-panel-foot")).not.toContainText("勾选");
   await expect(conditions.locator("input, [role='checkbox']")).toHaveCount(0);
 
   const geometry = await page.evaluate(() => {
@@ -887,19 +888,19 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-ws-sat-name")).toHaveText([...copy.satNames]);
     await expect(page.locator(".md-ws-sat-note")).toHaveText([...copy.satNotes]);
     await expect(page.locator(".md-ws-sat-flag")).toHaveText(copy.legacy);
-    await expect(page.locator(".md-ws-rack .md-ws-panel-foot")).toHaveText(copy.rackFoot);
+    await expect(page.locator(".md-ws-rack .md-panel-foot")).toHaveText(copy.rackFoot);
     await expect(page.locator(".md-ws-terms .md-panel-head-title")).toHaveText(copy.termsTitle);
     await expect(page.locator(".md-ws-terms .md-panel-head-meta")).toHaveText(copy.termsMeta);
     await expect(page.locator(".md-ws-term-name")).toHaveText([...copy.termNames]);
     await expect(page.locator(".md-ws-term-tag")).toHaveText([...copy.termTags]);
     await expect(page.locator(".md-ws-term-desc")).toHaveText([...copy.termDescs]);
-    await expect(page.locator(".md-ws-terms .md-ws-panel-foot")).toHaveText(copy.termsFoot);
+    await expect(page.locator(".md-ws-terms .md-panel-foot")).toHaveText(copy.termsFoot);
     await expect(page.locator(".md-ws-conds .md-panel-head-title")).toHaveText(copy.conditionsTitle);
     await expect(page.locator(".md-ws-conds .md-panel-head-meta")).toHaveText(copy.conditionsMeta);
     await expect(page.locator(".md-ws-cond-tag")).toHaveText([...copy.tipTags]);
     await expect(page.locator(".md-ws-cond-key")).toHaveText([...copy.tipKeys]);
     await expect(page.locator(".md-ws-cond-body p")).toHaveText([...copy.tips]);
-    await expect(page.locator(".md-ws-conds .md-ws-panel-foot")).toHaveText(copy.conditionsFoot);
+    await expect(page.locator(".md-ws-conds .md-panel-foot")).toHaveText(copy.conditionsFoot);
     await expect(page.locator(".md-ws-page")).not.toContainText("{}");
     if (locale !== "zh") {
       for (const text of await page.locator(".md-ws-page").allInnerTexts()) {
@@ -944,8 +945,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           dockFlag: cs(".md-ws-dock-flag").display,
           dockBtnHeight: Math.round(q(".md-ws-dock-btn").getBoundingClientRect().height),
           stepCols: cs(".md-ws-steps").gridTemplateColumns.split(" ").length,
-          stepsPadBottom: cs(".md-ws-steps").paddingBottom,
-          footPadding: Array.from(document.querySelectorAll(".md-ws-panel-foot"), (el) =>
+          stepsBottom: q(".md-ws-sequence .md-panel-body").getBoundingClientRect().bottom
+            - q(".md-ws-steps .md-ws-step:last-child").getBoundingClientRect().bottom,
+          footPadding: Array.from(document.querySelectorAll(".md-panel-foot"), (el) =>
             getComputedStyle(el).paddingInline,
           ),
           axisWidths,
@@ -962,7 +964,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ],
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-ws-scope, .md-ws-monitor-head span, .md-ws-monitor-note, .md-ws-index-tag, .md-ws-index-name, .md-ws-dock-body p, .md-ws-dock-flag, .md-ws-step-phase, .md-ws-step-desc, .md-ws-step-link, .md-ws-band-tag, .md-ws-band-title p, .md-ws-band-count, .md-ws-sat-signal, .md-ws-sat-flag, .md-ws-sat-freq, .md-ws-sat-note, .md-ws-axis-tick span, .md-ws-term-tag, .md-ws-term-desc, .md-ws-cond-no, .md-ws-cond-tag, .md-ws-cond-key, .md-ws-cond-body p, .md-ws-panel-foot",
+              ".md-ws-scope, .md-ws-monitor-head span, .md-ws-monitor-note, .md-ws-index-tag, .md-ws-index-name, .md-ws-dock-body p, .md-ws-dock-flag, .md-ws-step-phase, .md-ws-step-desc, .md-ws-step-link, .md-ws-band-tag, .md-ws-band-title p, .md-ws-band-count, .md-ws-sat-signal, .md-ws-sat-flag, .md-ws-sat-freq, .md-ws-sat-note, .md-ws-axis-tick span, .md-ws-term-tag, .md-ws-term-desc, .md-ws-cond-no, .md-ws-cond-tag, .md-ws-cond-key, .md-ws-cond-body p, .md-panel-foot",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),
@@ -976,7 +978,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.monitorSvgHeight, `${tag} 过境窗高度不超过紧凑上限`).toBeLessThanOrEqual(166);
       expect(layout.indexGap, `${tag} 范围说明与索引间距`).toBeGreaterThanOrEqual(8);
       expect(layout.indexGap, `${tag} 范围说明与索引间距`).toBeLessThanOrEqual(16);
-      expect(layout.stepsPadBottom, `${tag} 过境序列下内距`).toBe(width < 720 ? "14px" : "16px");
+      expect(layout.stepsBottom, `${tag} 过境序列下内距`).toBeCloseTo(14, 0);
       expect(layout.axisWidths, `${tag} 轴与轨道同宽`).toHaveLength(2);
       expect(layout.trackWidths, `${tag} 轨道`).toHaveLength(6);
       for (const [i, axisWidth] of layout.axisWidths.entries()) {
@@ -1022,7 +1024,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.dockCols, tag).toBe(2);
         expect(layout.dockFlag, tag).toBe("none");
         expect(layout.dockBtnHeight, tag).toBe(40);
-        expect(layout.footPadding, tag).toEqual(["13px", "13px", "13px"]);
+        expect(layout.footPadding, tag).toEqual(["14px", "14px", "14px"]);
         expect(layout.stepCols, tag).toBe(1);
         expect(layout.satColCols, tag).toBe(1);
         expect(layout.deckCols, tag).toBe(1);

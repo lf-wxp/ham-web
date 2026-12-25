@@ -1,12 +1,27 @@
-//! 仪器面板脚注：现代风仪器页共用同一段 `md-<页面>-panel-foot` 排版。
-//!
-//! 样式仍由各页的 `panel-foot` 类名控制（共享 `12-instrument.css` 的脚注规则按类名列表
-//! 给出统一内距与字号），这里只统一「`<p>` 容器 + children」这层结构，避免每个页面
-//! 再各自写一份同义小组件。
+//! 仪器面板的读图提示。由上方内容决定如何衔接，左右与底边始终跟随面板正文。
 
 use leptos::prelude::*;
 
+#[derive(Clone, Copy, Default)]
+pub enum PanelFootStyle {
+  /// 上一块已经留出间距。
+  #[default]
+  Plain,
+  /// 紧接图表或卡片，需要留出段间距。
+  Spaced,
+  /// 全宽列表结束，另起一行并加分隔线。
+  Divided,
+}
+
 #[component]
-pub fn ModernPanelFoot(#[prop(into)] class: String, children: Children) -> impl IntoView {
-  view! { <p class=class>{children()}</p> }
+pub fn ModernPanelFoot(
+  #[prop(optional)] style: PanelFootStyle,
+  children: Children,
+) -> impl IntoView {
+  let join = match style {
+    PanelFootStyle::Plain => None,
+    PanelFootStyle::Spaced => Some("spaced"),
+    PanelFootStyle::Divided => Some("divided"),
+  };
+  view! { <p class="md-panel-foot" data-join=join>{children()}</p> }
 }

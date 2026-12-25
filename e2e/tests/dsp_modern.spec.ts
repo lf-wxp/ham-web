@@ -350,7 +350,7 @@ test("现代风数字信号处理基础：页头、采样监看与四个站由�
       await expect(card.locator(".md-dsp-concept-term i")).toHaveCount(0);
     }
   }
-  await expect(stationsPanel.locator(".md-dsp-panel-foot")).toHaveCount(0);
+  await expect(stationsPanel.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字信号处理基础：公式读数台、位数阶梯、窗与滤波器逐字照录", async ({ page }) => {
@@ -406,7 +406,7 @@ test("现代风数字信号处理基础：公式读数台、位数阶梯、窗�
     await expect(row.locator(".md-dsp-bit-track i")).toHaveAttribute("style", item.width);
   }
   await expect(bits.locator(".md-dsp-bits-note")).toHaveText(COPY.zh.bitsNote);
-  await expect(formulas.locator(".md-dsp-panel-foot")).toHaveText(
+  await expect(formulas.locator(".md-panel-foot")).toHaveText(
     "小图只表达方向与关系（阈值、bin 疏密、满量程与噪声 / 最小值、fs 与 2B 的宽窄），不是实测曲线。",
   );
 
@@ -465,7 +465,7 @@ test("现代风数字信号处理基础：公式读数台、位数阶梯、窗�
   await expect(windows.locator(".md-dsp-tradeoff-note")).toHaveText(
     "选窗就是在这两端之间取舍：窗越平滑旁瓣越低，但主瓣越宽。",
   );
-  await expect(windows.locator(".md-dsp-panel-foot")).toHaveText(
+  await expect(windows.locator(".md-panel-foot")).toHaveText(
     "主瓣格数与旁瓣刻度表示约值，窗形不是窗函数的精确曲线。",
   );
 
@@ -518,7 +518,7 @@ test("现代风数字信号处理基础：公式读数台、位数阶梯、窗�
     await expect(card.locator(".md-dsp-filter-desc .md-dsp-field-label")).toHaveText("说明");
     await expect(card.locator(".md-dsp-filter-desc .md-dsp-field-value")).toHaveText(item.desc);
   }
-  await expect(filters.locator(".md-dsp-panel-foot")).toHaveText(
+  await expect(filters.locator(".md-panel-foot")).toHaveText(
     "相位、相关峰和低通示意图只表示变化趋势，不是实测响应。",
   );
 });
@@ -563,7 +563,7 @@ test("现代风数字信号处理基础：接收链与要点逐字照录", async
   await expect(chain.locator(".md-dsp-chain-legend-note")).toHaveText(
     "交叉引用指向本页的概念、公式与滤波器。",
   );
-  await expect(chain.locator(".md-dsp-panel-foot")).toHaveText(
+  await expect(chain.locator(".md-panel-foot")).toHaveText(
     "六站的迹线只表示信号形态怎么变（放大、搬移、抽样、降率、选频、输出），不是实测波形；步骤编号表示先后顺序，不是器件之间的依赖。",
   );
 
@@ -582,7 +582,7 @@ test("现代风数字信号处理基础：接收链与要点逐字照录", async
     "抽取",
   ]);
   await expect(tipRows.locator(".md-dsp-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-dsp-panel-foot")).toHaveCount(0);
+  await expect(tips.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字信号处理基础：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {
@@ -725,7 +725,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-dsp-count > span")).toHaveText(
       copy.count.split(" · ").map((text, i) => i === 5 ? text : `${text} ·`),
     );
-    const guides = page.locator(".md-dsp-window-legend, .md-dsp-panel-foot");
+    const guides = page.locator(".md-dsp-window-legend, .md-panel-foot");
     await expect(guides).toHaveCount(5);
     expect((await guides.allTextContents()).join(" ")).not.toMatch(/原文|\b(source|fuente)\b/i);
     // 全页守卫：设计期说明措辞与签名徽标不得回流（三语共用一份词表）。

@@ -312,7 +312,7 @@ test("现代风波段规划：页头、波段架、读数、窗口、避让与�
   const windows = page.locator(".md-bp-windows");
   await expect(windows.locator(".md-panel-head-title")).toHaveText(COPY.zh.windowsTitle);
   await expect(windows.locator(".md-panel-head-meta")).toHaveText(COPY.zh.windowsMeta);
-  await expect(windows.locator(".md-bp-panel-foot")).toHaveText(COPY.zh.windowsFoot);
+  await expect(windows.locator(".md-panel-foot")).toHaveText(COPY.zh.windowsFoot);
   await expect(windows.locator(".md-bp-window")).toHaveCount(7);
   await expect(windows.locator(".md-bp-bandtag")).toHaveText(WINDOW_BANDS);
   await expect(windows.locator(".md-bp-mode")).toHaveText(WINDOW_MODES);
@@ -535,7 +535,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-bp-windows .md-panel-head-title")).toHaveText(copy.windowsTitle);
     await expect(page.locator(".md-bp-windows .md-panel-head-meta")).toHaveText(copy.windowsMeta);
     await expect(page.locator(".md-bp-windows .md-bp-intro")).toHaveText(copy.windowsIntro);
-    await expect(page.locator(".md-bp-windows .md-bp-panel-foot")).toHaveText(copy.windowsFoot);
+    await expect(page.locator(".md-bp-windows .md-panel-foot")).toHaveText(copy.windowsFoot);
     await expect(
       page.locator(".md-bp-windows").getByRole("img", { name: copy.guardLabel, exact: true }),
     ).toBeVisible();
@@ -595,7 +595,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const note = q(".md-bp-rack-legend-note").getBoundingClientRect();
         const labels = Array.from(
           document.querySelectorAll(
-            ".md-bp-scope, .md-bp-rack-head span:first-child, .md-bp-rack-legend > span, .md-bp-rack-note, .md-bp-readout .md-label, .md-bp-readout-note, .md-bp-intro, .md-bp-panel-foot, .md-bp-window-note, .md-bp-avoid-note, .md-bp-chip, .md-bp-band-count, .md-bp-group-title, .md-bp-group-en, .md-bp-group-meta, .md-bp-segtext",
+            ".md-bp-scope, .md-bp-rack-head span:first-child, .md-bp-rack-legend > span, .md-bp-rack-note, .md-bp-readout .md-label, .md-bp-readout-note, .md-bp-intro, .md-panel-foot, .md-bp-window-note, .md-bp-avoid-note, .md-bp-chip, .md-bp-band-count, .md-bp-group-title, .md-bp-group-en, .md-bp-group-meta, .md-bp-segtext",
           ),
         );
         return {

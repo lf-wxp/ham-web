@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::apps_meta_text;
 use super::payload_card::PayloadCard;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -24,7 +24,7 @@ pub(super) fn PayloadsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(apps_meta_text))
     >
       <div class="md-pkt-apps">{cards}</div>
-      <ModernPanelFoot class="md-pkt-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pkt-apps-foot")}
       </ModernPanelFoot>
     </ModernPanel>

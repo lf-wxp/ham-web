@@ -8,7 +8,7 @@ use super::tier_row::TierRow;
 use super::{SYSTEM_META, SYSTEMS, TIERS, matrix_meta_text};
 use crate::i18n::t;
 use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
-use crate::ui::TextValue;
+use crate::ui::{ScrollRegion, TextValue};
 
 #[component]
 pub(super) fn MatrixPanel() -> impl IntoView {
@@ -34,11 +34,9 @@ pub(super) fn MatrixPanel() -> impl IntoView {
           {move || t("knowledge.exam-comparison-matrix-note-tag")}
         </span>
       </div>
-      <div
+      <ScrollRegion
         class="md-ec-matrix-scroll"
-        tabindex="0"
-        role="region"
-        aria-label=move || t("knowledge.exam-comparison-matrix-aria")
+        aria_label=TextValue::i18n("knowledge.exam-comparison-matrix-aria")
       >
         <div
           class="md-ec-grid"
@@ -76,7 +74,7 @@ pub(super) fn MatrixPanel() -> impl IntoView {
             })
             .collect_view()}
         </div>
-      </div>
+      </ScrollRegion>
     </ModernPanel>
   }
 }

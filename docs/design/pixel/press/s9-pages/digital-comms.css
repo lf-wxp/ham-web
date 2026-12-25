@@ -55,7 +55,7 @@
 
 .s9-dcm-wave-line { stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 
-.s9-dcm-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 16px; }
+.s9-dcm-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: var(--panel-pad) 0; }
 
 .s9-dcm-pair { min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); }
 
@@ -88,8 +88,6 @@
 .s9-dcm-pair-arrow { display: flex; align-items: center; justify-content: center; color: var(--line-strong); }
 
 .s9-dcm-arrow-ico { width: 18px; height: 18px; }
-
-.s9-dcm-panel-foot { padding: 0 16px 12px; }
 
 .s9-dcm-ladder-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 9px 16px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 12px; }
 
@@ -281,7 +279,7 @@
 
 .s9-dcm-weak-text { margin: 8px 0 0; color: var(--fg); font-size: 13px; line-height: 1.7; text-wrap: pretty; }
 
-.s9-dcm-chain { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+.s9-dcm-chain { display: flex; flex-direction: column; gap: 8px; padding: var(--panel-pad) 0; }
 
 .s9-dcm-chain-row { display: grid; align-items: stretch; gap: 10px; }
 
@@ -315,7 +313,7 @@
 
 .s9-dcm-tips { display: flex; flex-direction: column; }
 
-.s9-dcm-tip { display: grid; grid-template-columns: 40px 64px minmax(0, 1fr); grid-template-areas: 'no tag text'; gap: 8px 14px; padding: 11px 16px 12px; border-top: 1px solid var(--line); }
+.s9-dcm-tip { display: grid; grid-template-columns: 40px 64px minmax(0, 1fr); grid-template-areas: 'no tag text'; gap: 8px 14px; padding: 11px var(--panel-pad) 12px; border-top: 1px solid var(--line); }
 
 .s9-dcm-tip:first-child { border-top: 0; }
 
@@ -365,8 +363,6 @@
 .s9-dcm-head-side { flex-direction: column; align-items: stretch; width: auto; }
 
 .s9-dcm-monitor { display: none; }
-
-.s9-dcm-pairs { padding: 12px 13px; }
 
 .s9-dcm-pair-body { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 
@@ -440,8 +436,6 @@
 
 .s9-dcm-weak-text { font-size: 12.5px; line-height: 1.6; }
 
-.s9-dcm-chain { padding: 12px 13px; }
-
 .s9-dcm-chain-row[data-side='tx'] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .s9-dcm-chain-row[data-side='rx'] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -452,11 +446,9 @@
 
 .s9-dcm-channel { padding-left: 0; }
 
-.s9-dcm-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding: 9px 13px 10px; }
+.s9-dcm-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding-block: 9px 10px; }
 
 .s9-dcm-tip-text { font-size: 12.5px; line-height: 1.65; }
-
-.s9-dcm-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-dcm-head { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -469,7 +461,7 @@
 
 #board[data-view='mobile'] .s9-dcm-monitor { display: none; }
 
-#board[data-view='mobile'] .s9-dcm-pairs { grid-template-columns: minmax(0, 1fr); padding: 12px 13px; }
+#board[data-view='mobile'] .s9-dcm-pairs { grid-template-columns: minmax(0, 1fr); }
 
 #board[data-view='mobile'] .s9-dcm-pair-body { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 
@@ -535,8 +527,6 @@
 
 #board[data-view='mobile'] .s9-dcm-weak-name { font-size: 18px; }
 
-#board[data-view='mobile'] .s9-dcm-chain { padding: 12px 13px; }
-
 #board[data-view='mobile'] .s9-dcm-chain-row[data-side='tx'] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 #board[data-view='mobile'] .s9-dcm-chain-row[data-side='rx'] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -545,7 +535,5 @@
 
 #board[data-view='mobile'] .s9-dcm-channel { padding-left: 0; }
 
-#board[data-view='mobile'] .s9-dcm-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding: 9px 13px 10px; }
-
-#board[data-view='mobile'] .s9-dcm-panel-foot { padding: 0 13px 12px; }
+:where(#board[data-view='mobile']) .s9-dcm-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding-block: 9px 10px; }
 }

@@ -7,8 +7,10 @@
 use ham_web_core::log_stats::{StatsScope, most_worked_square};
 use leptos::prelude::*;
 
-use crate::components::common::EmptyState;
+use crate::components::common::{EmptyState, SectionCard};
 use crate::i18n::{t, tf};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::TextValue;
 
 use super::super::grid_map::GridMap;
 use super::super::stats_scope_select::use_stats_scope;
@@ -38,19 +40,16 @@ pub(super) fn ModernGridPanel() -> impl IntoView {
   });
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.grid-panel")}</h2>
-        <span class="md-card-meta md-label">
-          {move || {
-            tf(
-              "log.grid-map-meta",
-              &[&grids.with(Vec::len).to_string(), &undrawn.get().to_string()],
-            )
-          }}
-        </span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.grid-panel")
+      meta=ViewFn::from(move || {
+        tf(
+          "log.grid-map-meta",
+          &[&grids.with(Vec::len).to_string(), &undrawn.get().to_string()],
+        )
+      })
+    >
+      <ModernPanelBody stack=true>
         {move || {
           if grids.with(Vec::is_empty) {
             return view! {
@@ -80,7 +79,7 @@ pub(super) fn ModernGridPanel() -> impl IntoView {
             <span class="md-label text-end">{move || t("log.grid-hint")}</span>
           </div>
         </Show>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

@@ -201,7 +201,7 @@
 
 .s9-lor-lowrate-why { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; text-wrap: pretty; }
 
-.s9-lor-bands-panel .s9-lor-rail { margin: 14px 16px 0; padding: 10px 12px 9px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface-2); }
+.s9-lor-bands-panel .s9-lor-rail { margin: var(--panel-pad) 0 0; padding: 10px 12px 9px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface-2); }
 
 .s9-lor-rail-row { display: flex; align-items: stretch; gap: 4px; height: 54px; }
 
@@ -245,7 +245,7 @@
 
 .s9-lor-rail-note { margin-left: auto; color: var(--muted); font-size: 12px; }
 
-.s9-lor-bands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 14px; }
+.s9-lor-bands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0 var(--panel-pad); }
 
 .s9-lor-band { --lor-tone: var(--line-strong); --lor-ink: var(--muted); display: flex; flex-direction: column; min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); box-shadow: inset 2px 0 0 var(--lor-tone); }
 
@@ -279,7 +279,7 @@
 
 .s9-lor-tips { display: flex; flex-direction: column; }
 
-.s9-lor-tip { display: grid; grid-template-columns: 40px 64px minmax(0, 1fr); grid-template-areas: 'no tag text'; gap: 8px 14px; padding: 11px 16px 12px; border-top: 1px solid var(--line); }
+.s9-lor-tip { display: grid; grid-template-columns: 40px 64px minmax(0, 1fr); grid-template-areas: 'no tag text'; gap: 8px 14px; padding: 11px var(--panel-pad) 12px; border-top: 1px solid var(--line); }
 
 .s9-lor-tip:first-child { border-top: 0; }
 
@@ -288,8 +288,6 @@
 .s9-lor-tip-tag { grid-area: tag; align-self: start; justify-self: start; padding: 0 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--accent-ink); font-size: 12px; letter-spacing: .03em; line-height: 18px; white-space: nowrap; }
 
 .s9-lor-tip-text { grid-area: text; margin: 0; color: var(--fg); font-size: 13px; line-height: 1.75; text-wrap: pretty; }
-
-.s9-lor-panel-foot { padding: 0 16px 12px; }
 
 @media (max-width: 1100px) {
 .s9-lor-head { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -346,7 +344,7 @@
 
 .s9-lor-lowrate { margin: 0 13px 4px; padding: 9px 11px 10px; }
 
-.s9-lor-bands-panel .s9-lor-rail { margin: 12px 13px 0; padding: 9px 10px 8px; }
+.s9-lor-bands-panel .s9-lor-rail {  padding: 9px 10px 8px; }
 
 .s9-lor-rail-row { flex-wrap: wrap; height: auto; }
 
@@ -356,13 +354,11 @@
 
 .s9-lor-rail-note { margin-left: 0; }
 
-.s9-lor-bands { grid-template-columns: minmax(0, 1fr); padding: 12px 13px; }
+.s9-lor-bands { grid-template-columns: minmax(0, 1fr); }
 
-.s9-lor-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding: 9px 13px 10px; }
+.s9-lor-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding-block: 9px 10px; }
 
 .s9-lor-tip-text { font-size: 12.5px; line-height: 1.65; }
-
-.s9-lor-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-lor-head { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -387,7 +383,7 @@
 
 #board[data-view='mobile'] .s9-lor-lowrate { margin: 0 13px 4px; padding: 9px 11px 10px; }
 
-#board[data-view='mobile'] .s9-lor-bands-panel .s9-lor-rail { margin: 12px 13px 0; padding: 9px 10px 8px; }
+#board[data-view='mobile'] .s9-lor-bands-panel .s9-lor-rail {  padding: 9px 10px 8px; }
 
 #board[data-view='mobile'] .s9-lor-rail-row { flex-wrap: wrap; height: auto; }
 
@@ -397,11 +393,9 @@
 
 #board[data-view='mobile'] .s9-lor-rail-note { margin-left: 0; }
 
-#board[data-view='mobile'] .s9-lor-bands { grid-template-columns: minmax(0, 1fr); padding: 12px 13px; }
+#board[data-view='mobile'] .s9-lor-bands { grid-template-columns: minmax(0, 1fr); }
 
-#board[data-view='mobile'] .s9-lor-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding: 9px 13px 10px; }
+:where(#board[data-view='mobile']) .s9-lor-tip { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'no tag' 'no text'; gap: 4px 10px; padding-block: 9px 10px; }
 
 #board[data-view='mobile'] .s9-lor-tip-text { font-size: 12.5px; line-height: 1.65; }
-
-#board[data-view='mobile'] .s9-lor-panel-foot { padding: 0 13px 12px; }
 }

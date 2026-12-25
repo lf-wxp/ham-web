@@ -420,14 +420,6 @@
     line-height: 1.55;
   }
 
-  .md-lc-panel-foot {
-    padding: 10px 14px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: 12px;
-    line-height: 1.55;
-  }
-
   /* ---------- 波段权限：波段 + A/B/C 圆点 + 原文 ---------- */
   .md-lc-band-scroll {
     overflow-x: auto;
@@ -592,7 +584,7 @@
     grid-template-columns: 40px 56px minmax(0, 1fr);
     align-items: start;
     gap: 10px;
-    padding: 11px 14px;
+    padding: 11px var(--md-panel-pad) 11px;
     border-top: 1px solid var(--md-border);
   }
 
@@ -850,7 +842,7 @@
         "no text"
         "label text";
       gap: 2px 8px;
-      padding: 10px 12px;
+      padding-block: 10px 10px;
     }
 
     .md-lc-note:lang(zh) {

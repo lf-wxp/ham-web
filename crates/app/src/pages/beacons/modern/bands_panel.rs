@@ -42,7 +42,7 @@ pub(super) fn BcBands() -> impl IntoView {
       meta=TextValue::from(Signal::derive(bands_meta_text))
     >
       <ol class="md-bc-band-list">{bands}</ol>
-      <ModernPanelFoot class="md-bc-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.bc-bands-foot")}
       </ModernPanelFoot>
     </ModernPanel>

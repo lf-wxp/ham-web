@@ -10,7 +10,7 @@ use super::flows_meta_text;
 use super::handoff::Handoff;
 use super::lane::Lane;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 /// 三条流程面板标题 id（`aria-labelledby` 指向它）。
@@ -38,7 +38,7 @@ pub(super) fn FlowsPanel() -> impl IntoView {
     >
       <div class="md-co-lanes">{lanes}</div>
       <Handoff />
-      <ModernPanelFoot class="md-co-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.co-flows-foot")}
       </ModernPanelFoot>
     </ModernPanel>

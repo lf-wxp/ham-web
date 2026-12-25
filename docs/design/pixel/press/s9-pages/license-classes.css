@@ -113,10 +113,6 @@
 
 .s9-lc-class-usage p { margin: 4px 0 0; color: var(--fg); font-size: 12px; line-height: 1.55; }
 
-.s9-lc-panel-foot { padding: 10px 14px; border-top: 1px solid var(--line); }
-
-.s9-lc-band-scroll { overflow-x: auto; }
-
 .s9-lc-band { min-width: 720px; }
 
 .s9-lc-band-head { display: grid; grid-template-columns: minmax(0, 1.45fr) 64px 64px 64px minmax(0, 1.35fr); align-items: center; }
@@ -165,7 +161,7 @@
 
 .s9-lc-notes { display: flex; flex-direction: column; }
 
-.s9-lc-note { display: grid; grid-template-columns: 40px 52px minmax(0, 1fr); align-items: start; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line); }
+.s9-lc-note { display: grid; grid-template-columns: 40px 52px minmax(0, 1fr); align-items: start; gap: 10px; padding: 11px var(--panel-pad) 11px; border-top: 1px solid var(--line); }
 
 .s9-lc-note:first-child { border-top: 0; }
 
@@ -248,7 +244,7 @@
 
 .s9-lc-band-src::before { content: '权限原文'; display: block; margin-bottom: 3px; color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; }
 
-.s9-lc-note { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: 'no text' 'label text'; gap: 2px 8px; padding: 10px 12px; }
+.s9-lc-note { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: 'no text' 'label text'; gap: 2px 8px; padding-block: 10px 10px; }
 
 .s9-lc-note-no { grid-area: no; }
 
@@ -319,7 +315,7 @@
 
 #board[data-view='mobile'] .s9-lc-band-src::before { content: '权限原文'; display: block; margin-bottom: 3px; color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; }
 
-#board[data-view='mobile'] .s9-lc-note { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: 'no text' 'label text'; gap: 2px 8px; padding: 10px 12px; }
+:where(#board[data-view='mobile']) .s9-lc-note { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: 'no text' 'label text'; gap: 2px 8px; padding-block: 10px 10px; }
 
 #board[data-view='mobile'] .s9-lc-note-no { grid-area: no; }
 

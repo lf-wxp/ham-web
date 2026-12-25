@@ -10,6 +10,7 @@
 
 use leptos::prelude::*;
 
+use super::ModernPanelBody;
 use crate::cn::cn;
 use crate::ui::TextValue;
 
@@ -56,7 +57,8 @@ pub fn ModernPanel(
   /// 标题是否可被脚本聚焦（完成态把焦点送到标题时传 `"-1"`）。
   #[prop(optional, into)]
   title_tabindex: Option<&'static str>,
-  /// 正文贴边（列表 / 表格自己带内距）：只去掉 `.md-panel-body` 的 14px 内距。
+  /// 正文默认四向等距。仅全宽列表、表格等自带内距的内容用 `flush` 去掉四边留白；
+  /// 它们的读图提示用 `ModernPanelFoot`，不依靠末块或脚注是否存在调整面板。
   #[prop(optional)]
   flush: bool,
   #[prop(optional, into)] class: String,
@@ -101,7 +103,7 @@ pub fn ModernPanel(
             view! { <div class="md-panel-head-actions">{a.run()}</div> }
           })}
       </div>
-      <div class="md-panel-body" data-flush=flush.then_some("true")>{children()}</div>
+      <ModernPanelBody flush=flush children=children />
     </section>
   }
 }

@@ -7,7 +7,7 @@ use super::frame_card::FrameCard;
 use super::proto_card::ProtoCard;
 use super::protocol_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -26,7 +26,7 @@ pub(super) fn ProtocolPanel() -> impl IntoView {
     >
       <div class="md-pkt-proto">{cards}</div>
       <FrameCard />
-      <ModernPanelFoot class="md-pkt-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pkt-protocol-foot")}
       </ModernPanelFoot>
     </ModernPanel>

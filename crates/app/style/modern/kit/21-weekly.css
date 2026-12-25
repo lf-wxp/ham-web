@@ -202,13 +202,9 @@
     justify-self: end;
   }
 
-  .md-weekly-panel-note {
-    /* 列表比面板矮时（例如只有 1 条模拟考）把脚注压到面板底部。 */
+  .md-weekly-col .md-panel-foot {
+    /* 列表较短时，说明仍对齐面板底部。 */
     margin-top: auto;
-    padding: 10px var(--md-space-3-5) 12px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
   }
 
   /* ---------- 分享周报 ---------- */

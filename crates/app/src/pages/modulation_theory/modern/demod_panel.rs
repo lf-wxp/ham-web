@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::demod_meta_text;
 use super::demod_row::DemodRow;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -31,7 +30,7 @@ pub(super) fn DemodPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-mdt-demod">{rows}</div>
-      <PanelFoot>{move || t("knowledge.mdt-demod-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.mdt-demod-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

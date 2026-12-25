@@ -1,7 +1,7 @@
 //! 02 未来 24 小时 / HORIZON：仰角剖面 + 桌面六列 / <900 行卡的时刻表。
 //!
 //! 时刻表来自 `Plan.rows`（从此刻起每隔 1 小时、只列月球在地平线之上）；剖面与窗口
-//! 阴影来自 `eme_plan::profile_shape`。`≤900` 把 6 列折成 2 × 3 行卡（`data-label` 生成
+//! 阴影来自 `eme_plan::profile_shape`。`<900` 把 6 列折成 2 × 3 行卡（`data-label` 生成
 //! 标签），不再把六列挤进窄屏。空态（月球一直在地平线之下）显示原文句，不补示例行。
 
 use ham_web_core::eme_plan::{
@@ -16,7 +16,9 @@ use super::profile_svg::EmeProfileSvg;
 use super::time_axis::TimeAxis;
 use crate::i18n::{t, tf};
 use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
-use crate::ui::TextValue;
+use crate::ui::{
+  Table, TableBody, TableCell, TableHead, TableHeader, TableReflow, TableRow, TextValue,
+};
 
 #[component]
 pub(super) fn HorizonPanel(state: PlannerState) -> impl IntoView {
@@ -67,44 +69,48 @@ pub(super) fn HorizonPanel(state: PlannerState) -> impl IntoView {
             &[&degree_value(p.min_el)],
           );
           let time_label = t("radio.eme-col-time");
-          let az_label = t("radio.eme-col-az");
-          let el_label = t("radio.eme-col-el");
-          let range_label = t("radio.eme-col-range");
-          let loss_label = t("radio.eme-col-loss");
-          let dop_label = t("radio.eme-col-doppler");
-          let table_name = t("radio.eme-table");
+          let labels = [
+            t("radio.eme-col-az"),
+            t("radio.eme-col-el"),
+            t("radio.eme-col-range"),
+            t("radio.eme-col-loss"),
+            t("radio.eme-col-doppler"),
+          ];
           let rows = p
             .rows
             .iter()
             .map(|r| {
               let loss = path_loss_delta_db(r.topo.range_km)
                 .map_or_else(|| "—".to_owned(), |d| signed(d, 2));
+              let time = utc_stamp(r.t);
+              let time_col = time_label.clone();
+              let values = [
+                format!("{:.1}", r.topo.az_deg),
+                format!("{:.1}", r.topo.el_deg),
+                format!("{:.0}", r.topo.range_km),
+                loss,
+                signed(r.doppler_hz, 0),
+              ];
+              let cells = values.into_iter().enumerate().map(|(i, value)| {
+                view! {
+                  <TableCell class="md-mono" label=labels[i].clone() attr:role="cell">
+                    {value}
+                  </TableCell>
+                }
+              }).collect_view();
               view! {
-                <tr>
-                  <th
-                    scope="row"
-                    class="md-eme-t-time md-mono"
-                    data-label=time_label.clone()
-                  >
-                    {utc_stamp(r.t)}
-                  </th>
-                  <td class="md-mono" data-label=az_label.clone()>
-                    {format!("{:.1}", r.topo.az_deg)}
-                  </td>
-                  <td class="md-mono" data-label=el_label.clone()>
-                    {format!("{:.1}", r.topo.el_deg)}
-                  </td>
-                  <td class="md-mono" data-label=range_label.clone()>
-                    {format!("{:.0}", r.topo.range_km)}
-                  </td>
-                  <td class="md-mono" data-label=loss_label.clone()>{loss}</td>
-                  <td class="md-mono" data-label=dop_label.clone()>
-                    {signed(r.doppler_hz, 0)}
-                  </td>
-                </tr>
+                <TableRow attr:role="row">
+                  <TableHeader scope="row" class="md-eme-t-time md-mono" attr:role="rowheader" attr:data-label=time_col>
+                    {time}
+                  </TableHeader>
+                  {cells}
+                </TableRow>
               }
             })
             .collect_view();
+          let headers = std::iter::once(time_label).chain(labels).map(|label| {
+            view! { <TableHeader scope="col" attr:role="columnheader">{label}</TableHeader> }
+          }).collect_view();
           view! {
             <div class="md-eme-profile">
               <div class="md-eme-profile-head">
@@ -129,23 +135,18 @@ pub(super) fn HorizonPanel(state: PlannerState) -> impl IntoView {
               </div>
               <p class="md-eme-profile-note">{t("knowledge.eme-profile-note")}</p>
             </div>
-            <div class="md-eme-tbl-wrap">
-              <table class="md-eme-tbl">
-                <caption class="sr-only">{table_name}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{time_label.clone()}</th>
-                    <th scope="col">{az_label.clone()}</th>
-                    <th scope="col">{el_label.clone()}</th>
-                    <th scope="col">{range_label.clone()}</th>
-                    <th scope="col">{loss_label.clone()}</th>
-                    <th scope="col">{dop_label.clone()}</th>
-                  </tr>
-                </thead>
-                <tbody>{rows}</tbody>
-              </table>
-            </div>
-            <ModernPanelFoot class="md-eme-panel-foot">
+            <Table
+              wrapper_class="md-eme-tbl-wrap"
+              class="md-eme-tbl"
+              aria_label=TextValue::i18n("radio.eme-table")
+              reflow=TableReflow::Pairs
+            >
+              <TableHead attr:role="rowgroup">
+                <TableRow attr:role="row">{headers}</TableRow>
+              </TableHead>
+              <TableBody attr:role="rowgroup">{rows}</TableBody>
+            </Table>
+            <ModernPanelFoot>
               {t("knowledge.eme-horizon-foot")}
             </ModernPanelFoot>
           }

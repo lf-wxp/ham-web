@@ -10,10 +10,9 @@ use ham_web_core::slot_clock::{self, minute_axis_ticks};
 use leptos::prelude::*;
 
 use super::clock_lane::ClockLane;
-use super::panel_foot::PanelFoot;
 use super::{FT8_SLOT_MODES, TICK_MS, time_meta_text};
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ModernPanel, PanelTitleTag, left_style};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag, left_style};
 use crate::ui::TextValue;
 
 fn now_ms() -> f64 {
@@ -72,7 +71,7 @@ pub(super) fn TimeBase() -> impl IntoView {
             <div class="md-ft8-axis" aria-hidden="true">{ticks}</div>
           </div>
         </div>
-        <PanelFoot>{move || t("tools.slot-clock-note")}</PanelFoot>
+        <ModernPanelFoot>{move || t("tools.slot-clock-note")}</ModernPanelFoot>
       </ModernPanel>
     </div>
   }

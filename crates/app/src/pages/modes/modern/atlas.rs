@@ -10,7 +10,7 @@ use super::atlas_meta_text;
 use super::band_axis::BandAxis;
 use super::family::FamilySection;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -30,7 +30,7 @@ pub(super) fn ModeAtlas() -> impl IntoView {
         .into_iter()
         .map(|family| view! { <FamilySection family=family /> })
         .collect_view()}
-      <p class="md-dm-panel-foot">{move || t("knowledge.dm-rack-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.dm-rack-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

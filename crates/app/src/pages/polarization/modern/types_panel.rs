@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::type_card::PolTypeCard;
 use super::types_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +27,7 @@ pub(super) fn PolTypesPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(types_meta_text))
     >
       <div class="md-pol-type-grid">{cards}</div>
-      <ModernPanelFoot class="md-pol-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pol-types-foot")}
       </ModernPanelFoot>
     </ModernPanel>

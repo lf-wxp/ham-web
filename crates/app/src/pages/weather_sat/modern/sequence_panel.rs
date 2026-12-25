@@ -18,7 +18,6 @@ pub(super) fn SequencePanel() -> impl IntoView {
     <ModernPanel
       class="md-ws-sequence"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.ws-sequence-panel")
       meta=TextValue::from(Signal::derive(sequence_meta_text))
     >

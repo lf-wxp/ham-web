@@ -4,9 +4,8 @@ use ham_web_core::lora_knowledge::LoraIdentity;
 use leptos::prelude::*;
 
 use super::identity_card::IdentityCard;
-use super::panel_foot::PanelFoot;
 use super::{identities_foot_text, identities_meta_text};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -26,7 +25,7 @@ pub(super) fn IdentitiesPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-lor-identities">{cards}</div>
-      <PanelFoot>{move || identities_foot_text()}</PanelFoot>
+      <ModernPanelFoot>{move || identities_foot_text()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

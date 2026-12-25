@@ -735,15 +735,10 @@
   overflow-wrap: anywhere;
 }
 
-.s9-bd-panel-foot {
-  padding: 8px 16px 10px;
-  border-top: 1px solid var(--line);
-}
-
 .s9-bd-section-intro {
   max-width: 96ch;
   margin: 0;
-  padding: 11px 16px 0;
+  padding: var(--panel-pad) 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.65;
@@ -755,7 +750,7 @@
 }
 
 .s9-bd-etable {
-  padding: 8px 16px 12px;
+  padding: 8px 0 var(--panel-pad);
 }
 
 .s9-bd-ehead {
@@ -835,7 +830,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
-  margin: 10px 16px 12px;
+  margin: 10px 0 var(--panel-pad);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r2);
@@ -896,7 +891,7 @@
 .s9-bd-drill-body {
   display: grid;
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.55fr);
-  margin: 10px 16px 12px;
+  margin: 10px 0 var(--panel-pad);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r3);
@@ -1259,17 +1254,8 @@
     grid-template-columns: 44px minmax(0, 1fr);
   }
 
-.s9-bd-panel-foot {
-    padding: 8px 13px 10px;
-  }
-
 .s9-bd-section-intro {
-    padding: 9px 13px 0;
     font-size: 11.5px;
-  }
-
-.s9-bd-etable {
-    padding: 6px 13px 10px;
   }
 
 .s9-bd-ehead {
@@ -1321,7 +1307,6 @@
 
 .s9-bd-fnindex {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 8px 13px 10px;
   }
 
 .s9-bd-fnrow {
@@ -1348,7 +1333,6 @@
 
 .s9-bd-drill-body {
     grid-template-columns: minmax(0, 1fr);
-    margin: 8px 13px 10px;
   }
 
 .s9-bd-question {
@@ -1555,24 +1539,15 @@
   grid-template-columns: 44px minmax(0, 1fr);
 }
 
-#board[data-view='mobile'] .s9-bd-panel-foot {
-  padding: 8px 13px 10px;
-}
-
 #board[data-view='mobile'] .s9-bd-section-intro {
-  padding: 9px 13px 0;
   font-size: 11.5px;
-}
-
-#board[data-view='mobile'] .s9-bd-etable {
-  padding: 6px 13px 10px;
 }
 
 #board[data-view='mobile'] .s9-bd-ehead {
   display: none;
 }
 
-#board[data-view='mobile'] .s9-bd-erow {
+:where(#board[data-view='mobile']) .s9-bd-erow {
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 1px 6px;
   padding: 8px 0 9px;
@@ -1616,7 +1591,6 @@
 
 #board[data-view='mobile'] .s9-bd-fnindex {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 8px 13px 10px;
 }
 
 #board[data-view='mobile'] .s9-bd-fnrow {
@@ -1643,7 +1617,6 @@
 
 #board[data-view='mobile'] .s9-bd-drill-body {
   grid-template-columns: minmax(0, 1fr);
-  margin: 8px 13px 10px;
 }
 
 #board[data-view='mobile'] .s9-bd-question {

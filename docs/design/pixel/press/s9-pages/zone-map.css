@@ -1014,6 +1014,7 @@
 }
 
 .s9-zone-tip-row {
+  margin-inline: var(--panel-bleed);
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 7px;
@@ -1039,7 +1040,7 @@
 .s9-zone-caveat {
   display: flex;
   gap: 7px;
-  margin: 9px 12px 12px;
+  margin: 9px 0 var(--panel-pad);
   padding: 9px;
   border: 1px dashed var(--line-strong);
   color: var(--muted);

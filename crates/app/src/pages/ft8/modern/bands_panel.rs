@@ -4,10 +4,9 @@ use ham_web_core::ft8::FT8_FREQS;
 use leptos::prelude::*;
 
 use super::band_row::BandRow;
-use super::panel_foot::PanelFoot;
 use super::{band_split, bands_foot_text, bands_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -42,7 +41,7 @@ pub(super) fn BandsPanel() -> impl IntoView {
         <span class="md-ft8-vhf-mark md-mono">{move || t("knowledge.ft8-vhf-mark")}</span>
         <span>{move || t("knowledge.ft8-band-foot")}</span>
       </div>
-      <PanelFoot>{move || bands_foot_text()}</PanelFoot>
+      <ModernPanelFoot>{move || bands_foot_text()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -58,7 +58,6 @@ pub(super) fn DrillPanel() -> impl IntoView {
     <ModernPanel
       class="md-bd-drill"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-bd-drill-title"
       aria_labelledby="md-bd-drill-title"
       title=TextValue::i18n("knowledge.bd-drill-title")

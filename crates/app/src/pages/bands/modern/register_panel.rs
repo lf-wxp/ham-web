@@ -36,7 +36,7 @@ pub(super) fn RegisterPanel(
     >
       <LegendBar />
       <div class="md-bd-groups">{groups}</div>
-      <ModernPanelFoot class="md-bd-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.bd-register-foot")}
       </ModernPanelFoot>
     </ModernPanel>

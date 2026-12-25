@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::tip_row::TipRow;
 use super::{boundary_nth_text, guard_foot_text, guard_meta_text, translated};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 /// 要点与边界面板标题 id（`aria-labelledby` 指向它）。
@@ -54,7 +54,7 @@ pub(super) fn GuardPanel() -> impl IntoView {
     >
       <ol class="md-co-tips">{tips}</ol>
       {boundary_block}
-      <ModernPanelFoot class="md-co-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || guard_foot_text()}
       </ModernPanelFoot>
     </ModernPanel>

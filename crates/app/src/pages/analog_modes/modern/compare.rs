@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::compare_card::CompareCard;
 use super::{compare_meta_text, is_digital_compare};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -32,7 +32,7 @@ pub(super) fn ComparePanel() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <p class="md-am-panel-foot">{move || t("knowledge.am-compare-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.am-compare-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

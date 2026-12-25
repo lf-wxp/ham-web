@@ -7,7 +7,7 @@ use super::align_instrument::PolAlignInstrument;
 use super::align_meta_text;
 use super::tip_row::PolTipRow;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -31,7 +31,7 @@ pub(super) fn PolAlignPanel() -> impl IntoView {
         <PolAlignInstrument />
         <ol class="md-pol-tips">{rows}</ol>
       </div>
-      <ModernPanelFoot class="md-pol-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pol-tips-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -497,7 +497,7 @@ test("现代风频谱波段划分表：页头、十进制谱、读数与正册",
     COPY.zh.noRemark,
   );
   await expect(register.locator(".md-bd-ref")).toHaveCount(48);
-  await expect(register.locator(".md-bd-panel-foot")).toHaveText(COPY.zh.registerFoot);
+  await expect(register.locator(".md-panel-foot")).toHaveText(COPY.zh.registerFoot);
   await expect(register.locator("#md-bd-note-CHN42")).toHaveCount(1);
   await expect(register.locator("#md-bd-note-CHN42 .md-bd-note-code")).toHaveText("CHN42");
 

@@ -297,10 +297,10 @@ test("现代风数字语音组网：页头两族分列与数字语音网络由�
     await expect(card.locator(".md-dvn-net-desc")).toHaveText(desc);
     expect(await card.evaluate((el) => getComputedStyle(el).cursor)).toBe("auto");
   }
-  await expect(netsPanel.locator(".md-dvn-panel-foot")).toHaveText(
+  await expect(netsPanel.locator(".md-panel-foot")).toHaveText(
     "链路只标「射频进、IP 出」的相对位置，不表示频段或具体设备；「入口」只概括该网络的接入方式。",
   );
-  await expect(netsPanel.locator(".md-dvn-panel-foot")).toHaveJSProperty("tagName", "P");
+  await expect(netsPanel.locator(".md-panel-foot")).toHaveJSProperty("tagName", "P");
 });
 
 test("现代风数字语音组网：DMR 机理的帧条、三条机理与 Tier 竖梯", async ({ page }) => {
@@ -379,7 +379,7 @@ test("现代风数字语音组网：DMR 机理的帧条、三条机理与 Tier �
   expect(dotColors[2]).toBe(dotColors[0]);
   await expect(tiers.nth(1).locator(".md-dvn-tier-tag")).toHaveCSS("color", "rgb(111, 140, 255)");
 
-  await expect(panel.locator(".md-dvn-panel-foot")).toHaveText(
+  await expect(panel.locator(".md-panel-foot")).toHaveText(
     "帧条和色码刻度不代表某台中继的配置。Tier II 的「最常用」不代表推荐。",
   );
 });
@@ -411,7 +411,7 @@ test("现代风数字语音组网：两族接入要点与模拟语音网关", as
     "color",
     "rgb(111, 140, 255)",
   );
-  await expect(digitalTips.locator(".md-dvn-panel-foot")).toHaveText(
+  await expect(digitalTips.locator(".md-panel-foot")).toHaveText(
     "标签仅用于分组，不能筛选要点。",
   );
 
@@ -451,7 +451,7 @@ test("现代风数字语音组网：两族接入要点与模拟语音网关", as
     await expect(card.locator(".md-dvn-gw-foot .md-dvn-field-label")).toHaveText(label);
     await expect(card.locator(".md-dvn-gw-foot .md-dvn-chip")).toHaveText([...chips]);
   }
-  await expect(gwPanel.locator(".md-dvn-panel-foot")).toHaveText(
+  await expect(gwPanel.locator(".md-panel-foot")).toHaveText(
     "这三种方式接入的是模拟语音，不涉及声码器与通话组。节点身份标签不表示在线状态。",
   );
 
@@ -474,7 +474,7 @@ test("现代风数字语音组网：两族接入要点与模拟语音网关", as
     "color",
     "rgb(255, 138, 99)",
   );
-  await expect(analogTips.locator(".md-dvn-panel-foot")).toHaveText(
+  await expect(analogTips.locator(".md-panel-foot")).toHaveText(
     "标签仅用于分组，不能筛选要点。",
   );
 });
@@ -572,7 +572,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-dvn-net .md-dvn-field-label")).toHaveText(
       NETS.map(() => copy.entry),
     );
-    await expect(page.locator(".md-dvn-nets-panel .md-dvn-panel-foot")).toContainText(copy.entry);
+    await expect(page.locator(".md-dvn-nets-panel .md-panel-foot")).toContainText(copy.entry);
     await expect(page.locator(".md-dvn-frame-label")).toHaveText(copy.frame);
     const slots = page.locator('.md-dvn-mech[data-viz="slots"]');
     await expect(slots.locator(".md-dvn-viz-cap")).toHaveText("2 × 30 ms");
@@ -593,7 +593,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     expect(await page.locator(".md-dvn-page").innerText()).not.toMatch(
       /原文|逐字照录|照录|呈现派生|数据契约|版式状态|族级参考|设计板|编译期|不新增数据|\b(?:STATIC|SIG|LOCAL)\s*·|verbatim|data contract|layout states|family reference|compiled-in|contrato de datos/i,
     );
-    const footTexts = await page.locator(".md-dvn-panel-foot").allTextContents();
+    const footTexts = await page.locator(".md-panel-foot").allTextContents();
     expect(footTexts).toHaveLength(5);
     expect(footTexts.join("\n")).not.toMatch(
       /保存勾选|说明里|chips|ticks are saved|written in the|from each description|guardan selecciones|figura en el texto/i,

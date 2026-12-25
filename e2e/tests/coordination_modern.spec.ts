@@ -333,7 +333,7 @@ test("现代风频率协调：页头协调链、概念台、层级梯、区际�
   );
   await expect(concepts.locator(".md-co-concept-term")).toHaveText(CONCEPTS.map(([term]) => term));
   await expect(concepts.locator(".md-co-concept-def")).toHaveText(CONCEPTS.map(([, def]) => def));
-  await expect(concepts.locator(".md-co-panel-foot")).toHaveText(zh("knowledge.co-concepts-foot"));
+  await expect(concepts.locator(".md-panel-foot")).toHaveText(zh("knowledge.co-concepts-foot"));
   expect(
     await concepts
       .locator(".md-co-concepts-grid")
@@ -353,12 +353,14 @@ test("现代风频率协调：页头协调链、概念台、层级梯、区际�
   await expect(tiers.locator(".md-co-tier-scope")).toHaveText(TIER_META.map((m) => m[2]));
   await expect(tiers.locator(".md-co-tier-role")).toHaveText(TIER_META.map((m) => m[3]));
   await expect(tiers.locator(".md-co-tier-body p")).toHaveText(TIERS.map(([, desc]) => desc));
-  await expect(tiers.locator(".md-co-panel-foot")).toHaveText(zh("knowledge.co-tiers-foot"));
+  await expect(tiers.locator(".md-panel-foot")).toHaveText(zh("knowledge.co-tiers-foot"));
 
   // 03 区际矩阵：6 波段 × 3 区 + 读法。
   const matrixPanel = page.locator("#md-co-matrix");
   await expect(matrixPanel.locator(".md-panel-head-meta")).toHaveText(NUMBERS.zh.matrixMeta);
   const matrix = matrixPanel.locator(".md-co-matrix");
+  await expect(matrix).toHaveAttribute("data-slot", "table");
+  await expect(matrix).toHaveAttribute("data-reflow", "grouped");
   await expect(matrix).toHaveAttribute("role", "table");
   await expect(matrix).toHaveAttribute("aria-label", zh("knowledge.co-matrix-panel"));
   await expect(matrix.locator("thead th")).toHaveText(HEADERS);
@@ -400,7 +402,7 @@ test("现代风频率协调：页头协调链、概念台、层级梯、区际�
     zh("knowledge.co-read-6m"),
     zh("knowledge.co-read-2m"),
   ]);
-  await expect(matrixPanel.locator(".md-co-panel-foot")).toHaveText(zh("knowledge.co-matrix-foot"));
+  await expect(matrixPanel.locator(".md-panel-foot")).toHaveText(zh("knowledge.co-matrix-foot"));
 
   // 04 三条流程：A / B / C 泳道 + 交接条。
   const flows = page.locator("#md-co-flows");
@@ -478,7 +480,7 @@ test("现代风频率协调：页头协调链、概念台、层级梯、区际�
   await expect(handoff.locator(".md-co-handoff-arrow")).toHaveText("→");
   await expect(handoff.locator(".md-co-handoff-arrow")).toHaveAttribute("aria-hidden", "true");
   await expect(handoff.locator("p")).toHaveText(fill(zh("knowledge.co-handoff-note"), [5, 6]));
-  await expect(flows.locator(".md-co-panel-foot")).toHaveText(zh("knowledge.co-flows-foot"));
+  await expect(flows.locator(".md-panel-foot")).toHaveText(zh("knowledge.co-flows-foot"));
   expect(
     await flows
       .locator(".md-co-lanes")
@@ -499,7 +501,7 @@ test("现代风频率协调：页头协调链、概念台、层级梯、区际�
   ]);
   await expect(boundary.locator("p")).toHaveText(TIPS[4]);
   await expect(boundary).toHaveCSS("border-left-color", await tokenColor(page, "--md-gold"));
-  await expect(guard.locator(".md-co-panel-foot")).toHaveText(
+  await expect(guard.locator(".md-panel-foot")).toHaveText(
     fill(zh("knowledge.co-guard-foot"), [4, 5]),
   );
 
@@ -636,7 +638,7 @@ for (const locale of LOCALES) {
     await expect(page.locator("#md-co-concepts .md-panel-head-meta")).toHaveText(copy.conceptsMeta);
     await expect(page.locator(".md-co-concept-term")).toHaveText(CONCEPTS.map(([term]) => tr(term)));
     await expect(page.locator(".md-co-concept-def")).toHaveText(CONCEPTS.map(([, def]) => tr(def)));
-    await expect(page.locator("#md-co-concepts .md-co-panel-foot")).toHaveText(expected.conceptsFoot);
+    await expect(page.locator("#md-co-concepts .md-panel-foot")).toHaveText(expected.conceptsFoot);
 
     await expect(page.locator("#md-co-tiers .md-panel-head-meta")).toHaveText(copy.tiersMeta);
     await expect(page.locator(".md-co-tier-head h3")).toHaveText(TIERS.map(([name]) => tr(name)));
@@ -651,7 +653,7 @@ for (const locale of LOCALES) {
         .evaluateAll((els) => els.map((el) => el.textContent || "")),
     ).toEqual(TIER_META.map((m) => tr(m[3])));
     await expect(page.locator(".md-co-tier-body p")).toHaveText(TIERS.map(([, desc]) => tr(desc)));
-    await expect(page.locator("#md-co-tiers .md-co-panel-foot")).toHaveText(expected.tiersFoot);
+    await expect(page.locator("#md-co-tiers .md-panel-foot")).toHaveText(expected.tiersFoot);
 
     await expect(page.locator("#md-co-matrix .md-panel-head-meta")).toHaveText(copy.matrixMeta);
     await expect(page.locator(".md-co-matrix thead th")).toHaveText(HEADERS.map(tr));
@@ -665,7 +667,7 @@ for (const locale of LOCALES) {
     ).toEqual([tr(HEADERS[1]), tr(HEADERS[2])]);
     await expect(page.locator(".md-co-read-label")).toHaveText(expected.readLabel);
     await expect(page.locator(".md-co-read-body p")).toHaveText([expected.read6m, expected.read2m]);
-    await expect(page.locator("#md-co-matrix .md-co-panel-foot")).toHaveText(expected.matrixFoot);
+    await expect(page.locator("#md-co-matrix .md-panel-foot")).toHaveText(expected.matrixFoot);
     expect(expected.read2m).toMatch(/144–146 MHz.*144–148 MHz/);
     expect(`${expected.read2m} ${expected.matrixFoot}`).not.toMatch(
       /窄屏|表头|拆成|narrow screens|splitting into|pantallas estrechas|dividirla/i,
@@ -698,7 +700,7 @@ for (const locale of LOCALES) {
       copy.handoffTo,
     ]);
     await expect(page.locator(".md-co-handoff p")).toHaveText(expected.handoffNote);
-    await expect(page.locator("#md-co-flows .md-co-panel-foot")).toHaveText(expected.flowsFoot);
+    await expect(page.locator("#md-co-flows .md-panel-foot")).toHaveText(expected.flowsFoot);
 
     await expect(page.locator("#md-co-guard .md-panel-head-meta")).toHaveText(copy.guardMeta);
     await expect(page.locator(".md-co-tip p")).toHaveText(TIPS.slice(0, 4).map(tr));
@@ -707,7 +709,7 @@ for (const locale of LOCALES) {
       copy.boundaryNth,
     ]);
     await expect(page.locator(".md-co-boundary p")).toHaveText(tr(TIPS[4]));
-    await expect(page.locator("#md-co-guard .md-co-panel-foot")).toHaveText(expected.guardFoot);
+    await expect(page.locator("#md-co-guard .md-panel-foot")).toHaveText(expected.guardFoot);
 
     await expect(page.locator(".md-co-page")).not.toContainText("{}");
     await expect(page.locator(".md-co-page")).not.toContainText("undefined");
@@ -731,7 +733,7 @@ for (const locale of LOCALES) {
         const thead = q(".md-co-matrix thead");
         const theadStyle = getComputedStyle(thead);
         const matrixPanel = q("#md-co-matrix");
-        const matrixFoot = getComputedStyle(q(".md-co-panel-foot"));
+        const matrixFoot = getComputedStyle(q(".md-panel-foot"));
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
           // 面板会裁切溢出内容，整页 scrollWidth 看不到标签越界。
@@ -762,6 +764,8 @@ for (const locale of LOCALES) {
           conceptCols: cols(".md-co-concepts-grid"),
           lanesCols: cols(".md-co-lanes"),
           matrixDisplay: getComputedStyle(table).display,
+          matrixCellPadding: cs(".md-co-matrix tbody td").padding,
+          matrixRowHeaderPadding: cs(".md-co-matrix tbody th").padding,
           theadPosition: theadStyle.position,
           theadWidth: thead.getBoundingClientRect().width,
           matrixWidth: table.getBoundingClientRect().width,
@@ -772,7 +776,7 @@ for (const locale of LOCALES) {
           handoffLabel: cs(".md-co-handoff-label").display,
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-co-chain-name, .md-co-chain-role, .md-co-chain-note, .md-co-concept-def, .md-co-tier-scope, .md-co-tier-role, .md-co-tier-body p, .md-co-region-text, .md-co-read-label, .md-co-read-body p, .md-co-lane-who, .md-co-lane-stage, .md-co-lane-count, .md-co-step-body p, .md-co-lane-foot, .md-co-handoff p, .md-co-tip p, .md-co-boundary p, .md-co-panel-foot",
+              ".md-co-chain-name, .md-co-chain-role, .md-co-chain-note, .md-co-concept-def, .md-co-tier-scope, .md-co-tier-role, .md-co-tier-body p, .md-co-region-text, .md-co-read-label, .md-co-read-body p, .md-co-lane-who, .md-co-lane-stage, .md-co-lane-count, .md-co-step-body p, .md-co-lane-foot, .md-co-handoff p, .md-co-tip p, .md-co-boundary p, .md-panel-foot",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),
@@ -792,23 +796,26 @@ for (const locale of LOCALES) {
         expect(layout.chainDisplay, tag).toBe("flex");
         expect(layout.conceptCols, tag).toBe(3);
         expect(layout.lanesCols, tag).toBe(3);
-        expect(layout.footPadding, tag).toBe("16px");
+        expect(layout.footPadding, tag).toBe("14px");
       } else if (width >= 720) {
         expect(layout.headSideWidth, tag).toBeGreaterThan(width * 0.5);
         expect(layout.chainDisplay, tag).toBe("grid");
         expect(layout.chainCols, tag).toBe(5);
         expect(layout.conceptCols, tag).toBe(2);
         expect(layout.lanesCols, tag).toBe(1);
-        expect(layout.footPadding, tag).toBe("16px");
+        expect(layout.footPadding, tag).toBe("14px");
       } else {
         expect(layout.chainDisplay, tag).toBe("flex");
         expect(layout.chainRole, tag).toBe("none");
         expect(layout.conceptCols, tag).toBe(width >= 480 ? 2 : 1);
         expect(layout.lanesCols, tag).toBe(1);
-        expect(layout.footPadding, tag).toBe("13px");
+        expect(layout.footPadding, tag).toBe("14px");
       }
       expect(layout.chainRole === "none", `${tag} 协调链职责可见性`).toBe(width < 720);
       expect(layout.matrixDisplay, `${tag} 区际矩阵形态`).toBe(width < 480 ? "block" : "table");
+      expect(layout.matrixCellPadding, `${tag} 矩阵正文内距`).toBe(width < 480 ? "7px 0px 0px" : "11px 16px 12px");
+      expect(layout.matrixRowHeaderPadding, `${tag} 波段标签内距`).toBe(width < 480 ? "0px" : "11px 16px 12px");
+      await expect(page.locator(".md-co-matrix").getByRole("columnheader")).toHaveCount(3);
       if (width < 480) {
         expect(layout.theadPosition, `${tag} 表头视觉隐藏`).toBe("absolute");
         expect(layout.theadWidth, `${tag} 表头视觉隐藏`).toBeLessThanOrEqual(1);

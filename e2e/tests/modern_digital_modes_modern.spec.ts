@@ -265,7 +265,7 @@ test("现代风现代数字模式：页头、用途分流与模式台由真实�
   await expect(axis.locator('.md-mdm-axis-tick[data-major="1"]')).toHaveCount(6);
   await expect(axis.locator('.md-mdm-axis-tick[data-minor="1"]')).toHaveCount(3);
   await expect(axis.locator(".md-mdm-axis-tick span").first()).toHaveCSS("font-style", "normal");
-  await expect(rack.locator(".md-mdm-panel-foot")).toHaveText(
+  await expect(rack.locator(".md-panel-foot")).toHaveText(
     "带宽刻度：单值画一个刻度，双档画两个刻度；读数与说明冲突时以读数为准。",
   );
 
@@ -411,7 +411,7 @@ test("现代风现代数字模式：共用底座与要点由真实数据支撑",
     await expect(card.locator(".md-mdm-found-label")).toHaveText("供给");
     await expect(card.locator(".md-mdm-found-chip")).toHaveText([...foundation.feeds]);
   }
-  await expect(found.locator(".md-mdm-panel-foot")).toHaveText(
+  await expect(found.locator(".md-panel-foot")).toHaveText(
     "FreeDV / M17 共用 Codec2，VARA / ARDOP 依赖 ARQ；JS8Call 基于 FT8 信号结构，不属于这两条底座。",
   );
 
@@ -424,13 +424,13 @@ test("现代风现代数字模式：共用底座与要点由真实数据支撑",
   await expect(rows).toHaveCount(5);
   for (const [index, tip] of TIPS.entries()) {
     const row = rows.nth(index);
-    await expect(row).toHaveAttribute("data-rule", String(index + 1));
+    await expect(row).toHaveAttribute("data-tip", String(index + 1));
     await expect(row.locator(".md-mdm-rule-no")).toHaveText(`0${index + 1}`);
     await expect(row.locator(".md-mdm-rule-no")).toHaveAttribute("aria-hidden", "true");
     await expect(row.locator(".md-mdm-rule-tag")).toHaveText(tip.tag);
     await expect(row.locator(".md-mdm-rule-text")).toHaveText(tip.text);
   }
-  await expect(rules.locator(".md-mdm-panel-foot")).toHaveCount(0);
+  await expect(rules.locator(".md-panel-foot")).toHaveCount(0);
   await expect(page.locator(".md-mdm-page a, .md-mdm-page button, .md-mdm-page input")).toHaveCount(0);
 });
 
@@ -582,7 +582,10 @@ for (const locale of ["zh", "en", "es"] as const) {
             (el) => getComputedStyle(el).display,
           ),
           tickSize: parseFloat(cs(".md-mdm-axis-tick span").fontSize),
-          ruleCols: cs(".md-mdm-rule").gridTemplateColumns.split(" ").length,
+          // 共享要点行在宽屏继承父网格列，浏览器给子行返回的是 subgrid 而非列宽。
+          ruleCols: (cs(".md-mdm-rule").gridTemplateColumns.startsWith("subgrid")
+            ? cs(".md-mdm-rules")
+            : cs(".md-mdm-rule")).gridTemplateColumns.split(" ").length,
           foundCols: cs(".md-mdm-found-grid").gridTemplateColumns.split(" ").length,
           laneCountMarginLeft: cs(".md-mdm-lane-count").marginLeft,
           heads,

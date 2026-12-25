@@ -5,10 +5,9 @@ use leptos::prelude::*;
 
 use super::mode_row::ModeRow;
 use super::modes_meta_text;
-use super::panel_foot::PanelFoot;
 use super::time_axis::TimeAxis;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +26,7 @@ pub(super) fn ModesPanel() -> impl IntoView {
     >
       <TimeAxis />
       <div class="md-sv-modes">{rows}</div>
-      <PanelFoot>{move || t("knowledge.sv-modes-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.sv-modes-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -561,7 +561,7 @@ APT 解码台（唯一实心动作）
 待办与修复回执（勾选表示已核对）：
 
 - [x] WS-10 · P3 · 规范：`.md-ws-sat[data-signal='lrpt' | 'hrpt' | 'hrit'] .md-ws-sat-signal` 与 `.md-ws-cond[data-domain='software' | 'site'] .md-ws-cond-tag` 的文字色改走 `--md-blue-ink` / `--md-violet-ink` / `--md-green-ink`（描边与频点标记仍用基色），对齐 `modern.md` §2.1「文字用 -ink」；同步 e2e 信号 token 断言，并补接收条件四域标签逐项 token 断言。
-- [x] WS-11 · P3 · 未登记偏离：`.md-ws-steps` 下内距桌面 14 → 16px、窄屏 12 → 14px，对应原型 `4 + 12` / `2 + 12`（过境序列脚注按清理口径删除）；e2e 补桌面与 `<720` 下内距断言，本条记为有意取舍。
+- [x] WS-11 · P3 · 过境序列底距：初版曾按删除的设计脚注补出 16 / 14px。现按[共享面板复审](s9-balun-page-redesign.md#review)改为 `ModernPanel` 默认正文，`.md-ws-steps` 不补外沿留白；桌面和窄屏都测末张卡到正文底边的实际距离。
 - [x] WS-12 · P3 · 文档计数：`docs/ui/modern.md` 更新为 22 张 `ModernInstrumentHead` 仪器页与 21 页共享页头列距；`kit_modern/instrument_head.rs` 模块注释改为 22 张并补「慢扫描电视 / 气象卫星接收」。
 - [x] WS-13 · P3 · 文档格式：删除 `docs/engineering/performance.md` §5.2 历史列表中间的多余空行。
 

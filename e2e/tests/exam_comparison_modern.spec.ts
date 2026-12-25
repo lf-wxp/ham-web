@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { AXE_DISABLED_RULES, expect, settleFrames, settleReveal, test, waitSettled } from "./fixtures";
+import { expectScrollRegion } from "./scroll_region";
 
 /**
  * 现代风多国题库对照（`/exam-comparison`，S9 三体系对照台）。
@@ -170,9 +171,7 @@ test("现代风多国题库对照：三体系对照台由真实数据派生，�
   await expect(matrix.locator(".md-ec-matrix-note-tag")).toHaveText("按级别对齐 · 非官方等价");
 
   const scroll = matrix.locator(".md-ec-matrix-scroll");
-  await expect(scroll).toHaveAttribute("tabindex", "0");
-  await expect(scroll).toHaveAttribute("role", "region");
-  await expect(scroll).toHaveAccessibleName("三体系对照矩阵");
+  expect(await expectScrollRegion(scroll)).toBe(false);
 
   const table = matrix.locator(".md-ec-grid");
   await expect(table).toHaveAttribute("role", "table");
@@ -477,9 +476,11 @@ for (const lang of LANGS) {
     const table = page.getByRole("table");
     await page.setViewportSize({ width: 720, height: 1000 });
     await expect(table.locator(".md-ec-grid-head")).toHaveCSS("clip-path", "none");
+    await expectScrollRegion(page.locator(".md-ec-matrix-scroll"));
     for (const width of [719, 640, 480, 390, 320]) {
       await page.setViewportSize({ width, height: 1000 });
       await settleFrames(page);
+      expect(await expectScrollRegion(page.locator(".md-ec-matrix-scroll"))).toBe(false);
       await expect(table.getByRole("columnheader")).toHaveCount(4);
       await expect(table.getByRole("columnheader")).toHaveText([/\S/, /CN/, /US/, /UK/]);
       await expect(table.getByRole("rowheader")).toHaveCount(3);

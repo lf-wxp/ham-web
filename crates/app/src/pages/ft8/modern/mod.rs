@@ -22,7 +22,6 @@ mod head;
 mod mode_plate;
 mod mode_plates;
 mod page;
-mod panel_foot;
 mod practice_bench;
 mod practice_controls;
 mod practice_feedback;

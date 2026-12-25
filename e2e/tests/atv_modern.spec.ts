@@ -228,7 +228,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
     .locator(".md-atv-glyph rect")
     .evaluateAll((els) => els.map((el) => el.getAttribute("fill-opacity")));
   expect(digitalFills.slice(0, 9)).toEqual(["0.18", "0.24", "0.29", "0.35", "0.40", "0.46", "0", "0", "0"]);
-  await expect(forms.locator(".md-atv-panel-foot")).toHaveText(
+  await expect(forms.locator(".md-panel-foot")).toHaveText(
     "屏内示意只表达形态，不表示分辨率、帧率或调制参数。",
   );
 
@@ -265,7 +265,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
   await expect(bw.locator(".md-atv-dim-source")).toContainText(
     "ATV 占用数 MHz 宽带，DATV 用压缩编码大幅降低码率。",
   );
-  await expect(bw.locator(".md-atv-panel-foot")).toHaveText(
+  await expect(bw.locator(".md-panel-foot")).toHaveText(
     "占宽条只表达「宽带 / 话音带宽」的定性差别，不是实测带宽；第三行的三步只表示压缩编码在降码率，不表示带宽读数。",
   );
 
@@ -288,7 +288,7 @@ test("现代风业余电视：三种形态一卡一屏，带宽与频段两把�
   await expect(band.locator(".md-atv-dim-source")).toContainText(
     "常用 UHF（如 430 / 1200MHz）及以上微波频段。",
   );
-  await expect(band.locator(".md-atv-panel-foot")).toHaveText(
+  await expect(band.locator(".md-panel-foot")).toHaveText(
     "频率梯按 UHF / 430 / 1200MHz / 微波及以上排列；430 / 1200 是示例频点，不是全站频率表。",
   );
 
@@ -359,7 +359,7 @@ test("现代风业余电视：开台清单逐字照录 4 条要点", async ({ pa
     await expect(row.locator(".md-atv-check-tag")).toHaveText(tip.tag);
     await expect(row.locator(".md-atv-check-text")).toHaveText(tip.text);
   }
-  await expect(panel.locator(".md-atv-panel-foot")).toHaveText(
+  await expect(panel.locator(".md-panel-foot")).toHaveText(
     "标签只用于分组（合规 / 设备 / 信号 / 接收），不是可点筛选；清单不是待办，不保存勾选状态。",
   );
   await expect(panel.locator("input, [role='checkbox']")).toHaveCount(0);
@@ -422,7 +422,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(tags).toHaveCount(TIPS.length);
     const labels = await tags.allTextContents();
     expect(labels.every((label) => label.trim().length > 0)).toBe(true);
-    expect(await page.locator(".md-atv-checklist-panel .md-atv-panel-foot").innerText()).toContain(
+    expect(await page.locator(".md-atv-checklist-panel .md-panel-foot").innerText()).toContain(
       labels.join(" / "),
     );
 
@@ -512,7 +512,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ],
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-atv-scope, .md-atv-index-tag, .md-atv-form-tag, .md-atv-panel-foot, .md-atv-bw-value, .md-atv-dim-source, .md-atv-dim-label, .md-atv-band-label, .md-atv-band-note, .md-atv-check-tag, .md-atv-check-text, .md-atv-monitor-head span",
+              ".md-atv-scope, .md-atv-index-tag, .md-atv-form-tag, .md-panel-foot, .md-atv-bw-value, .md-atv-dim-source, .md-atv-dim-label, .md-atv-band-label, .md-atv-band-note, .md-atv-check-tag, .md-atv-check-text, .md-atv-monitor-head span",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),

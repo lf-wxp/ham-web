@@ -39,8 +39,6 @@
 
 .s9-ec-matrix-note-tag { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
 
-.s9-ec-matrix-scroll { overflow-x: auto; }
-
 .s9-ec-grid { min-width: 720px; }
 
 .s9-ec-grid-head { display: grid; grid-template-columns: 132px repeat(3, minmax(0, 1fr)); }

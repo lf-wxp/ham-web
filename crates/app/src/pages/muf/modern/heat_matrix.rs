@@ -7,7 +7,7 @@ use ham_web_core::voacap::{HOURS_PER_DAY, reliability_level};
 use leptos::prelude::*;
 
 use super::{HeatState, hour_label, matrix_aria_text, percent};
-use crate::i18n::t;
+use crate::ui::{ScrollRegion, TextValue};
 
 #[component]
 pub(super) fn HeatMatrix(state: HeatState) -> impl IntoView {
@@ -17,11 +17,9 @@ pub(super) fn HeatMatrix(state: HeatState) -> impl IntoView {
 
   view! {
     <div class="md-muf-heat" role="group" aria-label=Signal::derive(matrix_aria_text)>
-      <div
+      <ScrollRegion
         class="md-muf-heat-scroll"
-        role="region"
-        tabindex="0"
-        aria-label=move || t("knowledge.muf-scroll-aria")
+        aria_label=TextValue::i18n("knowledge.muf-scroll-aria")
       >
         <div class="md-muf-heat-grid">
           <div class="md-muf-hhead">
@@ -81,7 +79,7 @@ pub(super) fn HeatMatrix(state: HeatState) -> impl IntoView {
               })
           }}
         </div>
-      </div>
+      </ScrollRegion>
     </div>
   }
 }

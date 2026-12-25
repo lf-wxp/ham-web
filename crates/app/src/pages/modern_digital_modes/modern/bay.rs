@@ -10,7 +10,7 @@ use super::band_axis::BandAxis;
 use super::lane::ModeLane;
 use super::rack_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -26,7 +26,7 @@ pub(super) fn ModeBay() -> impl IntoView {
     >
       <BandAxis />
       {LANE_ORDER.map(|group| view! { <ModeLane group=group /> })}
-      <p class="md-mdm-panel-foot">{move || t("knowledge.mdm-rack-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.mdm-rack-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

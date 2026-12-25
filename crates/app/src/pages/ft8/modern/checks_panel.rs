@@ -5,9 +5,8 @@ use leptos::prelude::*;
 
 use super::check_row::CheckRow;
 use super::checks_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn ChecksPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(checks_meta_text))
     >
       <div class="md-ft8-check-list">{rows}</div>
-      <PanelFoot>{move || t("knowledge.ft8-checks-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.ft8-checks-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

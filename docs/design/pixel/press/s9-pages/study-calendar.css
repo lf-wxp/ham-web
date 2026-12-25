@@ -105,8 +105,6 @@
 
 .s9-cal-bar i { display: block; height: 100%; background: var(--blue); transform-origin: left; animation: s9-cal-grow var(--dur-enter-2) var(--ease) both; }
 
-.s9-cal-note { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
-
 .s9-cal-today { display: flex; flex-direction: column; gap: 10px; }
 
 .s9-cal-today-lead { display: flex; flex-direction: column; gap: 2px; }

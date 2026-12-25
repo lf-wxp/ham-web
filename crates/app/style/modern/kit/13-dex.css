@@ -262,10 +262,6 @@
   }
 
   /* 档案面板：行贴住面板内沿，只在行之间画分隔线。 */
-  .md-dex-entries .md-panel-body {
-    padding: 0;
-  }
-
   .md-dex-list {
     margin: 0;
     padding: 0;

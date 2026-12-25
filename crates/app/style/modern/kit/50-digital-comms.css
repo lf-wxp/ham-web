@@ -150,7 +150,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    padding: 14px 16px;
   }
 
   .md-dcm-pair {
@@ -905,7 +904,6 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 14px 16px;
   }
 
   .md-dcm-chain-row {
@@ -1085,10 +1083,6 @@
       display: none;
     }
 
-    .md-dcm-pairs {
-      padding: 12px 13px;
-    }
-
     .md-dcm-pair-body {
       grid-template-columns: minmax(0, 1fr);
       gap: 6px;
@@ -1242,10 +1236,6 @@
     .md-dcm-weak-text {
       font-size: var(--md-text-xs);
       line-height: 1.6;
-    }
-
-    .md-dcm-chain {
-      padding: 12px 13px;
     }
 
     .md-dcm-chain-row[data-side="tx"],

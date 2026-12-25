@@ -105,7 +105,7 @@ test.describe("干扰图鉴（现代风）", () => {
     await expect(entries).toHaveCount(8);
     await expect(page.locator('.md-dex-row[data-due="true"]')).toHaveCount(4);
     await expect(entries.first().getByText("可以排查了")).toBeVisible();
-    await expect(page.locator(".md-dex-entries .md-panel-head-meta")).toContainText(
+    await expect(page.locator("#dex-entries .md-panel-head-meta")).toContainText(
       "第 1 / 1 页 · 共 8 个",
     );
     // 只有一页时不画分页条。
@@ -153,7 +153,7 @@ test.describe("干扰图鉴（现代风）", () => {
     const total = await page.locator(".md-dex-row").count();
     expect(total).toBeGreaterThan(0);
     expect(total).toBeLessThan(8);
-    await expect(page.locator(".md-dex-entries .md-panel-head-meta")).toContainText(
+    await expect(page.locator("#dex-entries .md-panel-head-meta")).toContainText(
       `共 ${total} 个`,
     );
     const cta = page.locator(".md-dex-toolbar").getByRole("link", { name: /排查到期干扰/ });
@@ -173,7 +173,7 @@ test.describe("干扰图鉴（现代风）", () => {
     await gotoDex(page, { records, bestiary: { defeated: [] } });
 
     const rows = page.locator(".md-dex-row");
-    const meta = page.locator(".md-dex-entries .md-panel-head-meta");
+    const meta = page.locator("#dex-entries .md-panel-head-meta");
     const pager = page.locator('[data-slot="pagination"]');
     await expect(rows).toHaveCount(24);
     await expect(meta).toContainText("第 1 / 2 页 · 共 30 个");
@@ -195,7 +195,7 @@ test.describe("干扰图鉴（现代风）", () => {
       .locator(".md-dex-dock")
       .evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
     const panelTop = await page
-      .locator(".md-dex-entries")
+      .locator("#dex-entries")
       .evaluate((el) => Math.round(el.getBoundingClientRect().top));
     expect(panelTop).toBeGreaterThanOrEqual(toolbarBottom - 2);
     expect(panelTop - toolbarBottom).toBeLessThan(48);
@@ -280,7 +280,7 @@ test.describe("干扰图鉴（现代风）", () => {
       });
       // 活跃 / 可排查都是 1，已消除是 0；第一格就是「1 个」。
       await expect(page.locator(".md-readout-row-unit").first()).toHaveText(unit);
-      await expect(page.locator(".md-dex-entries .md-panel-head-meta")).toContainText(meta);
+      await expect(page.locator("#dex-entries .md-panel-head-meta")).toContainText(meta);
     });
   }
 });

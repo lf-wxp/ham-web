@@ -1016,6 +1016,21 @@ async function revealAll(page: Page) {
   await settleFrames(page);
 }
 
+async function expectInstrumentCopy(page: Page, locale: Locale) {
+  const { readpath, readout } = COPY[locale];
+  const path = page.locator(".md-readpath");
+  await expect(path).toHaveAttribute("aria-label", readpath.aria);
+  await expect(path.locator(".md-readpath-label")).toHaveText(readpath.label);
+  await expect(path.locator("[role='listitem']")).toHaveText([...readpath.items]);
+  await expect(page.locator(".md-domain-tag")).toHaveText(["50 Ω / 75 Ω"]);
+
+  const band = page.locator(".md-readout-band");
+  await expect(band).toHaveAttribute("aria-label", readout.aria);
+  const cells = band.locator("[role='listitem']");
+  await expect(cells.locator("b")).toHaveText(["7", "7", "5", "4"]);
+  await expect(cells.locator("span")).toHaveText([...readout.labels]);
+  await expect(cells.locator("i")).toHaveText([...readout.subs]);
+}
 
 async function expectFeedlineCopy(page: Page, locale: Locale) {
   const copy = COPY[locale];
@@ -1031,18 +1046,17 @@ async function expectFeedlineCopy(page: Page, locale: Locale) {
     await expect(scope).not.toContainText(forbidden);
   }
 
-  const readpath = page.locator(".md-fl-readpath");
+  await expectInstrumentCopy(page, locale);
+  const readpath = page.locator(".md-readpath");
   await expect(readpath).toHaveAttribute("role", "list");
-  await expect(readpath).toHaveAttribute("aria-label", copy.readpath.aria);
-  await expect(readpath.locator(".md-fl-readpath-label")).toHaveText(copy.readpath.label);
-  await expect(readpath.locator("[role='listitem']")).toHaveText([...copy.readpath.items]);
+  await expect(readpath).toHaveAccessibleName(copy.readpath.aria);
+  await expect(readpath.locator(".md-readpath-label")).toHaveAttribute("aria-hidden", "true");
   expect(
     await readpath
-      .locator("[role='listitem']")
+      .getByRole("listitem")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-tone"))),
   ).toEqual(["blue", "accent", "gold"]);
 
-  await expect(page.locator(".md-fl-tag")).toHaveText(["50 Ω / 75 Ω"]);
   const gauge = page.locator(".md-fl-gauge");
   await expect(gauge.locator(".md-fl-gauge-head span")).toHaveText([copy.gauge.title, copy.gauge.flag]);
   const gaugeSvg = gauge.locator(".md-fl-gauge-svg");
@@ -1062,21 +1076,18 @@ async function expectFeedlineCopy(page: Page, locale: Locale) {
   await expect(lite).toHaveAttribute("aria-label", copy.gauge.liteAria);
   await expect(lite.locator("[role='listitem']")).toHaveText([...copy.gauge.lite]);
 
-  const readout = page.locator(".md-fl-readout");
+  const readout = page.locator(".md-readout-band");
   await expect(readout).toHaveAttribute("role", "list");
-  await expect(readout).toHaveAttribute("aria-label", copy.readout.aria);
-  await expect(readout.locator(".md-fl-readout-cell b")).toHaveText(["7", "7", "5", "4"]);
-  await expect(readout.locator(".md-fl-readout-cell span")).toHaveText([...copy.readout.labels]);
-  await expect(readout.locator(".md-fl-readout-cell i")).toHaveText([...copy.readout.subs]);
+  await expect(readout).toHaveAccessibleName(copy.readout.aria);
   expect(
     await readout
-      .locator(".md-fl-readout-cell")
+      .getByRole("listitem")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-tone"))),
   ).toEqual(["blue", "accent", "gold", "green"]);
 
   await expect(page.locator("#md-fl-lines .md-panel-head-title")).toHaveText(copy.lines.title);
   await expect(page.locator("#md-fl-lines .md-panel-head-meta")).toHaveText(copy.lines.meta);
-  await expect(page.locator("#md-fl-lines .md-fl-panel-foot")).toHaveText(copy.lines.foot);
+  await expect(page.locator("#md-fl-lines .md-panel-foot")).toHaveText(copy.lines.foot);
   await expect(page.locator(".md-fl-group-name")).toHaveText(
     copy.lines.groups.map((group) => group.name),
   );
@@ -1160,7 +1171,7 @@ async function expectFeedlineCopy(page: Page, locale: Locale) {
   await revealAll(page);
   await expect(page.locator("#md-fl-match .md-panel-head-title")).toHaveText(copy.match.title);
   await expect(page.locator("#md-fl-match .md-panel-head-meta")).toHaveText(copy.match.meta);
-  await expect(page.locator("#md-fl-match .md-fl-panel-foot")).toHaveText(copy.match.foot);
+  await expect(page.locator("#md-fl-match .md-panel-foot")).toHaveText(copy.match.foot);
   const chain = page.locator(".md-fl-chain");
   await expect(chain).toHaveAttribute("role", "list");
   await expect(chain).toHaveAttribute("aria-label", copy.match.chainAria);
@@ -1211,7 +1222,7 @@ async function expectFeedlineCopy(page: Page, locale: Locale) {
 
   await expect(page.locator("#md-fl-ladder .md-panel-head-title")).toHaveText(copy.ladder.title);
   await expect(page.locator("#md-fl-ladder .md-panel-head-meta")).toHaveText(copy.ladder.meta);
-  await expect(page.locator("#md-fl-ladder .md-fl-panel-foot")).toHaveText(copy.ladder.foot);
+  await expect(page.locator("#md-fl-ladder .md-panel-foot")).toHaveText(copy.ladder.foot);
   const legend = page.locator(".md-fl-ladder-legend");
   await expect(legend).toHaveAttribute("role", "list");
   await expect(legend).toHaveAttribute("aria-label", copy.ladder.legendAria);
@@ -1365,6 +1376,7 @@ test("现代风天线匹配与馈线：原地切换语言时读数卡、速览�
   await expect(page.locator(".md-fl-gauge-lite")).toBeVisible();
   const checkReadings = async (locale: Locale) => {
     const { match, gauge, ladder } = COPY[locale];
+    await expectInstrumentCopy(page, locale);
     await expect(page.locator(".md-fl-readcard-tag")).toHaveText([...match.readingTags]);
     await expect(page.locator(".md-fl-gauge-lite [role='listitem']")).toHaveText([...gauge.lite]);
     await expect(page.locator(".md-fl-step-vswr")).toHaveText([...ladder.vswrs]);
@@ -1375,7 +1387,7 @@ test("现代风天线匹配与馈线：原地切换语言时读数卡、速览�
     ]);
     await expect(page.locator(".md-fl-convert b")).toHaveText(match.convert.map((c) => c[0]));
     await expect(page.locator(".md-fl-convert i")).toHaveText(match.convert.map((c) => c[1]));
-    await expect(page.locator("#md-fl-ladder .md-fl-panel-foot")).toHaveText(ladder.foot);
+    await expect(page.locator("#md-fl-ladder .md-panel-foot")).toHaveText(ladder.foot);
   };
   await checkReadings("zh");
   await page.getByRole("button", { name: "通用设置" }).first().click();
@@ -1407,17 +1419,17 @@ for (const locale of ["zh", "en", "es"] as const) {
         const rect = (sel: string) => q(sel).getBoundingClientRect();
         const leafSelectors = [
           ".md-fl-scope",
-          ".md-fl-readpath-label",
-          ".md-fl-readpath [role='listitem']",
-          ".md-fl-tag",
+          ".md-readpath-label",
+          ".md-readpath [role='listitem']",
+          ".md-domain-tag",
           ".md-fl-gauge-head span",
           ".md-fl-gauge-legend span",
           ".md-fl-gauge-note",
           ".md-fl-gauge-lite b",
           ".md-fl-gauge-lite i",
-          ".md-fl-readout-cell b",
-          ".md-fl-readout-cell span",
-          ".md-fl-readout-cell i",
+          ".md-readout-band b",
+          ".md-readout-band span",
+          ".md-readout-band i",
           ".md-fl-group-name",
           ".md-fl-group-en",
           ".md-fl-group-count",
@@ -1464,7 +1476,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ".md-fl-step-refl-top b",
           ".md-fl-step-read i",
           ".md-fl-step-read b",
-          ".md-fl-panel-foot",
+          ".md-panel-foot",
           ".md-panel-head-title",
         ];
         const leafLabels = Array.from(
@@ -1473,7 +1485,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const hanLabels = leafLabels.filter((el) => /\p{Script=Han}/u.test(el.textContent ?? ""));
         const boxes = Array.from(
           document.querySelectorAll(
-            ".md-fl-readpath [role='listitem'], .md-fl-gauge-legend span, .md-fl-readout-cell, .md-fl-device-tag, .md-fl-card-key, .md-fl-chain-node, .md-fl-vf span, .md-fl-line-read-top, .md-fl-ladder-legend span, .md-fl-step-refl-top, .md-fl-step-read span, .md-fl-convert span",
+            ".md-readpath [role='listitem'], .md-domain-tag, .md-fl-gauge-legend span, .md-readout-band [role='listitem'], .md-fl-device-tag, .md-fl-card-key, .md-fl-chain-node, .md-fl-vf span, .md-fl-line-read-top, .md-fl-ladder-legend span, .md-fl-step-refl-top, .md-fl-step-read span, .md-fl-convert span",
           ),
           (el) => {
             const box = el.getBoundingClientRect();
@@ -1505,10 +1517,14 @@ for (const locale of ["zh", "en", "es"] as const) {
           gaugeDisplay: cs(".md-fl-gauge").display,
           liteDisplay: cs(".md-fl-gauge-lite").display,
           liteRows: document.querySelectorAll(".md-fl-gauge-lite [role='listitem']").length,
-          readpathDisplay: cs(".md-fl-readpath").display,
-          readpathCols: cs(".md-fl-readpath").gridTemplateColumns.split(" ").length,
-          readpathLabel: cs(".md-fl-readpath-label").display,
-          readoutCols: cols(".md-fl-readout"),
+          tagW: rect(".md-domain-tag").width,
+          tagH: rect(".md-domain-tag").height,
+          readpathDisplay: cs(".md-readpath").display,
+          readpathCols: cols(".md-readpath"),
+          readpathLabel: cs(".md-readpath-label").display,
+          readoutCols: cols(".md-readout-band"),
+          readoutSize: cs(".md-readout-band b").fontSize,
+          readoutInline: rect(".md-readout-band span").left >= rect(".md-readout-band b").right,
           lineCols: cols(".md-fl-line"),
           colheadDisplay: cs(".md-fl-colhead").display,
           deviceCols: cols(".md-fl-devices"),
@@ -1542,6 +1558,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.gaugeDisplay, `${tag} 驻波表`).toBe(width >= 720 ? "block" : "none");
       expect(layout.liteDisplay, `${tag} 五档速览`).toBe(width >= 720 ? "none" : "grid");
       expect(layout.liteRows, `${tag} 速览行数`).toBe(5);
+      expect(layout.tagW, `${tag} 领域标签不拉伸`).toBeLessThan(layout.sideW);
+      expect(layout.tagH, `${tag} 领域标签`).toBe(24);
       expect(layout.readpathDisplay, `${tag} 读法索引`).toBe(width >= 720 ? "flex" : "grid");
       if (width < 720) {
         expect(layout.readpathCols, `${tag} 读法索引 3 列`).toBe(3);
@@ -1550,6 +1568,8 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.readpathLabel, `${tag} 读法索引标签`).not.toBe("none");
       }
       expect(layout.readoutCols, `${tag} 读数带`).toBe(width >= 1024 ? 4 : 2);
+      expect(layout.readoutSize, `${tag} 读数带数字`).toBe("26px");
+      expect(layout.readoutInline, `${tag} 标签在数字右侧`).toBe(true);
       expect(layout.lineCols, `${tag} 馈线行`).toBe(width >= 720 ? 2 : 1);
       expect(layout.colheadDisplay, `${tag} 列头`).toBe(width >= 720 ? "grid" : "none");
       expect(layout.deviceCols, `${tag} 器件卡`).toBe(width >= 900 ? 3 : 1);

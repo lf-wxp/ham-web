@@ -29,7 +29,6 @@ pub(super) fn FnIndexPanel(
     <ModernPanel
       class="md-bd-fnpanel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-bd-fn-title"
       aria_labelledby="md-bd-fn-title"
       title=TextValue::i18n("knowledge.bd-fn-title")

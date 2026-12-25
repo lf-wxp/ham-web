@@ -253,16 +253,6 @@
 
   .md-phon-manual {
     min-width: 0;
-    /* 对齐设计板：面板自带 14px 版心，面板头负外边距抵回通栏；两列与行内距各自 14px。 */
-    padding-inline: 14px;
-  }
-
-  .md-phon-manual > .md-panel-head {
-    margin-inline: -14px;
-  }
-
-  .md-phon-manual > .md-panel-body {
-    padding: 0;
   }
 
   .md-phon-manual .md-panel-head-title,
@@ -387,21 +377,11 @@
   /* ---------- 听辨台：状态行 / 78px 播放键 / 计数 / 2×2 字母键 / 判定带 ---------- */
   .md-phon-listen {
     min-width: 0;
-    /* 对齐设计板：面板自带 14px 横向版心，面板头负外边距抵回通栏；正文上下 14px 内距。 */
-    padding-inline: 14px;
-  }
-
-  .md-phon-listen > .md-panel-head {
-    margin-inline: -14px;
   }
 
   .md-phon-listen:focus-visible {
     outline: 2px dashed var(--md-blue);
     outline-offset: 2px;
-  }
-
-  .md-phon-listen > .md-panel-body {
-    padding: 14px 0;
   }
 
   .md-phon-listen-body {
@@ -851,20 +831,6 @@
   @media (width < 480px) {
     .md-phon-page .md-article-title {
       font-size: 24px;
-    }
-
-    /* 对齐设计板 ≤480 的 `.s9-phon-listen > .s9-panel-body { padding: 12px }`：
-       横向 12px 由面板承担、纵向 12px 由正文承担，面板头继续抵回通栏。 */
-    .md-phon-listen {
-      padding-inline: 12px;
-    }
-
-    .md-phon-listen > .md-panel-head {
-      margin-inline: -12px;
-    }
-
-    .md-phon-listen > .md-panel-body {
-      padding: 12px 0;
     }
 
     .md-phon-listen-body {

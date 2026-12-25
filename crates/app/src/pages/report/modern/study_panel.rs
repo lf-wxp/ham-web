@@ -8,7 +8,8 @@ use leptos::prelude::*;
 
 use crate::i18n::t;
 use crate::kit_modern::{
-  ModernPanel, ModernReadoutRow, ModernScaleMeter, ReadoutEmphasis, ReadoutItem,
+  ModernPanel, ModernPanelFoot, ModernReadoutRow, ModernScaleMeter, PanelFootStyle,
+  ReadoutEmphasis, ReadoutItem,
 };
 use crate::share_score::ReportData;
 use crate::ui::TextValue;
@@ -101,7 +102,9 @@ pub(super) fn ReportStudy(report: Memo<ReportData>) -> impl IntoView {
           band=true
           emphasis=ReadoutEmphasis::Secondary
         />
-        <p class="md-report-study-note">{move || t("learning.report-study-note")}</p>
+        <ModernPanelFoot style=PanelFootStyle::Divided>
+          {move || t("learning.report-study-note")}
+        </ModernPanelFoot>
       </div>
     </ModernPanel>
   }

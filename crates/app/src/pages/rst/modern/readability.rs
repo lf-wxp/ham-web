@@ -6,7 +6,9 @@ use leptos::prelude::*;
 use super::{R_ID, R_TITLE_ID, readability_meta_text};
 use crate::data::kt_tracked;
 use crate::i18n::tf;
-use crate::kit_modern::{ModernPanel, ModernStepMeter, PanelTitleTag, StepShape};
+use crate::kit_modern::{
+  ModernPanel, ModernPanelFoot, ModernStepMeter, PanelFootStyle, PanelTitleTag, StepShape,
+};
 use crate::ui::TextValue;
 
 #[component]
@@ -46,7 +48,7 @@ pub(super) fn RstReadability() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-rst-channel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || {
           tf(
             "knowledge.rst-r-foot",
@@ -56,7 +58,7 @@ pub(super) fn RstReadability() -> impl IntoView {
             ],
           )
         }}
-      </div>
+      </ModernPanelFoot>
     </ModernPanel>
   }
 }

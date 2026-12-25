@@ -83,8 +83,6 @@
 
 .s9-cw-meaning { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
 
-.s9-cw-panel-foot { padding: 10px 14px; border-top: 1px solid var(--line); }
-
 @media (max-width: 1023px) {
 .s9-cw-phase { grid-template-columns: 136px minmax(0, 1fr); grid-template-areas: 'head tip' 'head items'; }
 

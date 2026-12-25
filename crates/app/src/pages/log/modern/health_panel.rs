@@ -8,8 +8,10 @@
 use ham_web_core::log_health::{Issue, IssueKind};
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::ui::{Badge, BadgeTone, Button, Size, Variant};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Badge, BadgeTone, Button, Size, TextValue, Variant};
 
 use super::super::log_health_shared::{MAX_ROWS, issue_line, kind_title, use_health_fixes};
 use super::super::use_log_store;
@@ -24,26 +26,21 @@ pub(super) fn ModernHealthPanel() -> impl IntoView {
   let (fix_kind, fix_all) = use_health_fixes(store, report);
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.health-panel-title")}</h2>
-        {move || {
+    <SectionCard
+      title=TextValue::i18n("log.health-panel-title")
+      meta=ViewFn::from(move || {
+        report.with(|r| {
           // 体检通过时在正文里给绿色徽标，标题栏不再重复同一句话。
-          let r = report.get();
-          (!r.is_clean())
-            .then(|| {
-              view! {
-                <span class="md-card-meta md-label">
-                  {tf(
-                    "log.health-summary",
-                    &[&r.issues.len().to_string(), &r.fixable_count().to_string()],
-                  )}
-                </span>
-              }
-            })
-        }}
-      </div>
-      <div class="flex flex-col gap-2.5 p-3.5">
+          (!r.is_clean()).then(|| {
+            tf(
+              "log.health-summary",
+              &[&r.issues.len().to_string(), &r.fixable_count().to_string()],
+            )
+          })
+        })
+      })
+    >
+      <ModernPanelBody stack=true class="gap-2.5">
         {move || {
           // 订阅知识库译文的加载状态：明细里可能带 IARU 子段文案，译文到达后要重算。
           crate::data::track_knowledge();
@@ -114,7 +111,7 @@ pub(super) fn ModernHealthPanel() -> impl IntoView {
           }
           .into_any()
         }}
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

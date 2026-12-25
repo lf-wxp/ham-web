@@ -1,15 +1,14 @@
-//! 巴伦与不平衡变压器速查。
+//! 像素风巴伦与不平衡变压器页：保留旧版页头 + 三段卡片。
 
 use ham_web_core::balun::{BALUN_CONCEPTS, BALUN_RATIOS, BALUN_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
+/// 像素风巴伦与不平衡变压器页。
 #[component]
-pub fn BalunPage() -> impl IntoView {
-  set_title("knowledge.baluns-and-ununs");
+pub fn PixelBalunPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.baluns-and-ununs") subtitle=move || t("knowledge.balanced-to-unbalanced-impedance")>
       <ConceptsSection title="核心概念" items=BALUN_CONCEPTS />

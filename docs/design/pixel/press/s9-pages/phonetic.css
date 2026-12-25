@@ -61,7 +61,7 @@
 
 .s9-phon-manual { min-width: 0; }
 
-.s9-phon-manual-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.s9-phon-manual-body { margin-inline: var(--panel-bleed); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .s9-phon-col { min-width: 0; }
 

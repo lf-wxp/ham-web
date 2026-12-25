@@ -2,31 +2,26 @@
 //!
 //! 面板口径只留可读计数 `4 条`；末条正文自带「灰线不适用于流星散射」的边界。
 
-use ham_web_core::meteor_scatter::MS_TIPS;
+use ham_web_core::meteor_scatter::{MS_TIP_META, MS_TIPS};
 use leptos::prelude::*;
 
-use super::item_count_text;
-use super::tip_row::MsTipRow;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::knowledge_parts::ModernOpsPanel;
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn OpsPanel() -> impl IntoView {
-  let rows = (0..MS_TIPS.len())
-    .map(|index| view! { <MsTipRow index=index /> })
-    .collect_view();
-
   view! {
-    <ModernPanel
+    <ModernOpsPanel
       class="md-ms-ops"
-      title_tag=PanelTitleTag::H2
+      row_class="md-ms-op"
       flush=true
       title_id="md-ms-ops-title"
-      aria_labelledby="md-ms-ops-title"
       title=TextValue::i18n("knowledge.ms-ops-title")
-      meta=TextValue::from(Signal::derive(|| item_count_text(MS_TIPS.len())))
-    >
-      <ol class="md-ms-ops-list">{rows}</ol>
-    </ModernPanel>
+      tips=MS_TIPS
+      number_and_tag=|index| {
+        let meta = MS_TIP_META[index];
+        (meta.no, meta.tag)
+      }
+    />
   }
 }

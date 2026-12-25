@@ -197,24 +197,22 @@ S9.B.pg_confusables = () => {
   const progressLabel = `19 道判断：5 道正确、3 道错误、11 道未答；当前第 8 题已答错`;
 
   const session = `${F.panel('', '', `
-    <div class="s9-conf-session-body">
-      <div class="s9-conf-session-score">
-        <span class="s9-mono">08</span><span class="s9-conf-session-total s9-mono"> / 19</span>
-      </div>
-      <div class="s9-conf-session-counts">
-        <span>正确 <b class="s9-mono">5</b></span>
-        <span>错误 <b class="s9-mono">3</b></span>
-        <span>未答 <b class="s9-mono">11</b></span>
-      </div>
-      <div class="s9-conf-legend" aria-label="进度图例">
-        <span><i data-state="right"></i>正确</span>
-        <span><i data-state="wrong"></i>错误</span>
-        <span><i data-state="now"></i>当前</span>
-        <span><i data-state="todo"></i>未答</span>
-      </div>
-      ${F.note('答错后可回看对应组；本轮不写入存档，刷新清零。')}
+    <div class="s9-conf-session-score">
+      <span class="s9-mono">08</span><span class="s9-conf-session-total s9-mono"> / 19</span>
     </div>
-  `, { className: 's9-conf-session', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('本轮读数 / SESSION', '固定顺序 · 19 题') })}`;
+    <div class="s9-conf-session-counts">
+      <span>正确 <b class="s9-mono">5</b></span>
+      <span>错误 <b class="s9-mono">3</b></span>
+      <span>未答 <b class="s9-mono">11</b></span>
+    </div>
+    <div class="s9-conf-legend" aria-label="进度图例">
+      <span><i data-state="right"></i>正确</span>
+      <span><i data-state="wrong"></i>错误</span>
+      <span><i data-state="now"></i>当前</span>
+      <span><i data-state="todo"></i>未答</span>
+    </div>
+    ${F.note('答错后可回看对应组；本轮不写入存档，刷新清零。')}
+  `, { className: 's9-conf-session', attrs: `${S9.attrI(5)}`, bodyClassName: 's9-conf-session-body', head: F.panelHead('本轮读数 / SESSION', '固定顺序 · 19 题') })}`;
 
   const drill = `${F.panel('', '', `
     <div class="s9-conf-drill-body">

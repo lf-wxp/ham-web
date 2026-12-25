@@ -6,10 +6,9 @@ use leptos::prelude::*;
 use super::dmr_meta_text;
 use super::frame_bar::FrameBar;
 use super::mech_row::MechRow;
-use super::panel_foot::PanelFoot;
 use super::tier_row::TierRow;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -38,7 +37,7 @@ pub(super) fn DmrPanel() -> impl IntoView {
         <span class="md-dvn-tier-band-meta md-mono">"I → II → III"</span>
       </div>
       <div class="md-dvn-tiers">{tier_rows}</div>
-      <PanelFoot>{move || t("knowledge.dvn-dmr-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dvn-dmr-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

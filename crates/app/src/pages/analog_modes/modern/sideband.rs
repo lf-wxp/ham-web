@@ -22,7 +22,6 @@ pub(super) fn SidebandPanel() -> impl IntoView {
     <ModernPanel
       class="md-am-side"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.am-side-panel")
       meta=meta
     >

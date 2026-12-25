@@ -223,7 +223,7 @@ S9.B.pg_license_classes = () => {
       <span>圆点按权限原文派生：<b>${F.iconSvg('check', { className: 's9-ico-inline' })}可用</b> / <b>${F.iconSvg('minus', { className: 's9-ico-inline' })}不可用</b>；原文逐条照录，两者冲突时以原文为准。</span>
       <span class="s9-lc-rule-tag s9-mono">派生呈现 · 原文为准</span>
     </div>
-    <div class="s9-lc-band-scroll" tabindex="0" role="region" aria-label="波段权限矩阵（可横向滚动）">
+    <ham-scroll-region class="s9-lc-band-scroll" data-scroll-label="波段权限矩阵">
       <div class="s9-lc-band" role="table" aria-label="A/B/C 类波段权限速查">
         <div class="s9-lc-band-head" role="row">
           <div class="s9-lc-band-h" role="columnheader">波段 / BAND</div>
@@ -236,7 +236,7 @@ S9.B.pg_license_classes = () => {
         </div>
         ${bandGroups}
       </div>
-    </div>
+    </ham-scroll-region>
     <div class="s9-lc-panel-foot">${F.note('分组「HF · 30MHz 以下 / VHF · UHF · 微波 · 30MHz 以上」为呈现派生；每条仍显示 core 原文。')}</div>
   `, { className: 's9-lc-bands-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('波段权限速查 / BAND PRIVILEGES', `${bands.length} 波段组 · A / B / C`) })}`;
 

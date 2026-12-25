@@ -299,7 +299,7 @@
 | 读法键 | `窗口 / 周期 / 波段 / 余迹` + `数秒到数十秒 / 15 秒 / 50 / 144 MHz / 十几秒` | 只摘原文里的词与数字 |
 
 - 卡片顶部 2px accent 线；读法键在底部，用蓝色 mono；
-- 桌面 2 × 2、≤900 单列；
+- 桌面 2 × 2、<900 单列；
 - 脚注：四条按 core 源顺序：机制 → 模式 → 波段 → 余迹；读法键只摘原文。
 
 ### 4.3 02 流星雨年历（主体）
@@ -338,7 +338,7 @@
 ```
 
 - 桌面三列：编号 30px、标签 40px、正文 1fr；标签 13px accent，正文 13.5px / 1.65；
-- ≤720：编号与标签一行，正文换到下一行整宽；
+- <720：编号与标签一行，正文换到下一行整宽；
 - 标签「时机 / 频点 / 交换 / 几何」按正文语义提炼，不新增步骤；
 - 脚注明确末条「灰线是 HF 天波的概念，不适用于流星散射」。
 
@@ -386,7 +386,8 @@
 | --- | --- | --- |
 | 页标题 | 30 / 24 / 22px | 桌面 / ≤720 / ≤360 |
 | 英文副名 | 11 / 10px mono | 字距 .05–.08em |
-| 概念卡名 / 流星雨名 | 17 / 16 / 15px | 桌面 / ≤480 / ≤360 |
+| 概念卡名 | 17 / 16px | 桌面 / <480 |
+| 流星雨名 | 17 / 16 / 15px | 桌面 / ≤480 / ≤360 |
 | 概念说明 / 台账说明 | 13px / 1.6 | `text-wrap: pretty` |
 | 操作要点正文 | 13.5px / 1.65 | — |
 | 峰值时段 | 11.5px mono | 运行时抬到 ≥12px |
@@ -591,7 +592,7 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 
 现代风 `/meteor-scatter` 已按本方案落成 S9「余迹剖面台」（TRAIL PROFILE），像素风保留旧版「核心概念 + 三列表格 + 要点 + 活动日历卡」（`crates/app/src/pages/meteor_scatter/pixel.rs`）。
 
-- **文件与划分**：`crates/app/src/pages/meteor_scatter/mod.rs` 按皮肤派发（设标题 `knowledge.meteor-scatter`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection` + 活动日历卡。现代风拆为 `crates/app/src/pages/meteor_scatter/modern/`：`page.rs`（页头与 01 概念卡、02 年历同步挂载；03 要点、04 出口各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 余迹剖面仪 + 15 格 burst + 窄屏三段尺）、`trace.rs`（340×138 剖面，`ResponsiveGlyph`）、`concepts_panel.rs` / `concept_card.rs`、`year_panel.rs` / `year_band.rs` / `shower_row.rs`、`ops_panel.rs` / `tip_row.rs`、`exit_panel.rs`、`mod.rs`（共享计数、范围说明、年历口径 / 读图注、出口边界句与 2 条单测）。
+- **文件与划分**：`crates/app/src/pages/meteor_scatter/mod.rs` 按皮肤派发（设标题 `knowledge.meteor-scatter`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection` + 活动日历卡。现代风拆为 `crates/app/src/pages/meteor_scatter/modern/`：`page.rs`（页头与 01 概念卡、02 年历同步挂载；03 要点、04 出口各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 余迹剖面仪 + 15 格 burst + 窄屏三段尺）、`trace.rs`（340×138 剖面，`ResponsiveGlyph`）、`concepts_panel.rs`（共用 `ModernConceptsPanel`）、`year_panel.rs` / `year_band.rs` / `shower_row.rs`、`ops_panel.rs`（共用 `ModernOpsPanel`）、`exit_panel.rs`、`mod.rs`（共享计数、范围说明、年历口径 / 读图注、出口边界句与 2 条单测）。
 - **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 三组派生计数 / 副标题 / 范围说明 / 右栏剖面仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernIcon`（`MIcon::Calendar`，装饰性 `aria-hidden`）、`ResponsiveGlyph` + `fit_svg_geometry`（剖面按自身盒宽高比重绘）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `exam.formula-item-count`、`knowledge.the-main-weak-signal`、`knowledge.meteor-scatter`、`knowledge.the-shower-timetable-on`、`knowledge.open-the-event-calendar`、`knowledge.event-calendar`、`knowledge.mdm-concept-count`、`knowledge.cw-tip-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
 - **数据口径**：两套皮肤共用 `ham_web_core::meteor_scatter`，`MS_CONCEPTS` / `METEOR_SHOWERS` / `MS_TIPS` 原文不变。core 新增 `MsConceptMeta` / `MS_CONCEPT_META`（01–04 编码、英文名、读法键标签与读数）、`MsShowerMeta` / `MS_SHOWER_META`（S1–S6 编码、峰值月份、月份缩写、读法键、英仙座金色窗口）、`MsTipMeta` / `MS_TIP_META`（01–04 编码与行内标签）与 `text_count()`（30 段）；新增 4 条单测，覆盖元数据与源表对齐、读法键取自原文、月份递增且仅英仙座标金、30 段计数。
 - **i18n**：新增 19 条 `knowledge.ms-*` 词条（zh / en / es 三份齐全；计数 / 范围说明 / 年历口径 / 年历读图注 / 出口边界句走复数对象，zh 扁平模板由 `METEOR_SHOWERS.len()` 填入）；`data/knowledge-i18n/{en,es}/meteor_scatter.json` 各补 15 条派生标签译文（读法键标签 / 读数、行内标签；「波段 / 时机 / 交换」与既有词典取值一致），合计 44 条；已执行 `cargo make i18n-pack`。

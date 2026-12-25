@@ -189,11 +189,6 @@
   }
 
   /* ---------- 01 电离层剖面 ---------- */
-  .md-pr-layers-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
   .md-pr-layer-list {
     margin: 0;
     padding: 0;
@@ -305,11 +300,6 @@
   }
 
   /* ---------- 02 传播方式 ---------- */
-  .md-pr-paths-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
   .md-pr-path-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -415,11 +405,6 @@
   }
 
   /* ---------- 03 关键概念 ---------- */
-  .md-pr-concepts-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
   .md-pr-concept-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -495,11 +480,6 @@
   }
 
   /* ---------- 04 低频段 ---------- */
-  .md-pr-low-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
   .md-pr-low-body {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
@@ -729,13 +709,6 @@
 
     .md-pr-low-list {
       padding: 4px 13px 2px;
-    }
-
-    .md-pr-layers-foot,
-    .md-pr-paths-foot,
-    .md-pr-concepts-foot,
-    .md-pr-low-foot {
-      padding: 9px 13px 11px;
     }
   }
 

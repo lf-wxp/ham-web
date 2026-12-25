@@ -26,7 +26,6 @@ pub(super) fn BandsPanel() -> impl IntoView {
     <ModernPanel
       class="md-lor-bands-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.lor-bands-panel")
       meta=meta
     >

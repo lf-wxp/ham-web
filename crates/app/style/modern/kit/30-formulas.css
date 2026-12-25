@@ -228,10 +228,6 @@
     min-width: 0;
   }
 
-  .md-form-bench > .md-panel-body {
-    padding: 0;
-  }
-
   .md-form-chapter {
     padding: 20px 16px 6px;
     scroll-margin-top: calc(var(--md-nav-h) + 96px);

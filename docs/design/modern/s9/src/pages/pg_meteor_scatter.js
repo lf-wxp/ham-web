@@ -190,19 +190,6 @@ S9.msBurst = () => `<div class="s9-ms-burst">
   <div class="s9-ms-burst-foot"><span class="s9-mono">0 s</span><span class="s9-mono">15 s</span></div>
 </div>`;
 
-S9.msConceptCard = (c) => `<article class="s9-ms-concept">
-  <div class="s9-ms-c-top">
-    <span class="s9-ms-c-no s9-mono">${escText(c.no)}</span>
-    <span class="s9-ms-c-en s9-mono">${escText(c.en)}</span>
-  </div>
-  <h4>${escText(c.term)}</h4>
-  <p>${escText(c.text)}</p>
-  <div class="s9-ms-c-read">
-    <span class="s9-ms-c-read-k s9-mono">${escText(c.readLabel)}</span>
-    <b>${escText(c.read)}</b>
-  </div>
-</article>`;
-
 /* 年历：12 个月格 + 6 个峰值落点。落点按峰值时段的月份取中点，
    交替两档高度避免 4 / 5 月两个相邻标号重叠；不表示具体日期与 ZHR 高低。 */
 S9.msYearBand = () => `<div class="s9-ms-year-band" aria-hidden="true">
@@ -229,12 +216,6 @@ S9.msShowerRow = (s) => `<li class="s9-ms-shower"${s.tone ? ` data-tone="${s.ton
     <p class="s9-ms-sh-peak s9-mono">${escText(s.peak)}</p>
     <p class="s9-ms-sh-note">${escText(s.note)}</p>
   </div>
-</li>`;
-
-S9.msTipRow = (t) => `<li class="s9-ms-op">
-  <span class="s9-ms-op-no s9-mono">${escText(t.no)}</span>
-  <span class="s9-ms-op-tag">${escText(t.tag)}</span>
-  <p>${escText(t.text)}</p>
 </li>`;
 
 S9.B.pg_meteor_scatter = () => {
@@ -274,7 +255,7 @@ S9.B.pg_meteor_scatter = () => {
   /* ---------- 01 核心概念 ---------- */
   const concepts = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="ms-c-h">核心概念：4 条</h3>
-    <div class="s9-ms-concept-grid">${S9.MS_CONCEPTS.map(S9.msConceptCard).join('')}</div>
+    <div class="s9-ms-concept-grid">${S9.MS_CONCEPTS.map(c => F.conceptCard('ms', c, { monoLabel: true })).join('')}</div>
     <div class="s9-ms-concepts-foot">${F.note('四条按 core 源顺序：机制 → 模式 → 波段 → 余迹；右侧读法键只摘原文里的数字与词（数秒到数十秒 / 15 秒 / 50 与 144 MHz / 十几秒）。')}</div>
   `, { className: 's9-ms-concepts', attrs: `aria-labelledby="ms-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
@@ -291,7 +272,7 @@ S9.B.pg_meteor_scatter = () => {
   /* ---------- 03 操作要点 ---------- */
   const ops = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="ms-o-h">操作要点：4 条</h3>
-    <ol class="s9-ms-ops-list">${S9.MS_TIPS.map(S9.msTipRow).join('')}</ol>
+    <ol class="s9-ms-ops-list">${S9.MS_TIPS.map(t => F.tipRow('ms', t)).join('')}</ol>
     <div class="s9-ms-ops-foot">${F.note('四条按 core 源顺序；标签「时机 / 频点 / 交换 / 几何」只摘每条正文里的词，不新增步骤。末条已写明 95km 余迹区不适用灰线概念。')}</div>
   `, { className: 's9-ms-ops', attrs: `aria-labelledby="ms-o-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 

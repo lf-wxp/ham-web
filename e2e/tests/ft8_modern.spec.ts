@@ -372,7 +372,7 @@ test("现代风 FT8 / FT4：主时基 60 秒轴、四格 / 八格与实时读数
   await expect(clock.locator(".md-ft8-live")).toHaveText(copy.live);
   await expect(clock.locator(".md-ft8-utc-note")).toHaveText(copy.utcNote);
   await expect(clock.locator(".md-ft8-utc-clock")).toHaveCSS("font-size", "34px");
-  await expect(clock.locator(".md-ft8-panel-foot")).toContainText("时间取自本机系统时钟");
+  await expect(clock.locator(".md-panel-foot")).toContainText("时间取自本机系统时钟");
 
   const lanes = clock.locator(".md-ft8-lane");
   await expect(lanes).toHaveCount(2);
@@ -457,9 +457,9 @@ test("现代风 FT8 / FT4：QSO 序列台三态反馈与判分", async ({ page }
   await expect(bench.locator(".md-panel-head-title")).toHaveText(copy.benchPanel);
   await expect(bench.locator(".md-panel-head-meta")).toHaveText(copy.benchMeta);
   await expect(bench.locator(".md-ft8-bench-intro")).toContainText("这里只练标准序列");
-  await expect(bench.locator(".md-ft8-panel-foot")).toContainText("角色切换会立即开新一轮");
-  await expect(bench.locator(".md-ft8-panel-foot")).toContainText(copy.closing);
-  await expect(bench.locator(".md-ft8-panel-foot")).not.toContainText("逐字");
+  await expect(bench.locator(".md-panel-foot")).toContainText("角色切换会立即开新一轮");
+  await expect(bench.locator(".md-panel-foot")).toContainText(copy.closing);
+  await expect(bench.locator(".md-panel-foot")).not.toContainText("逐字");
 
   // 角色 chip：默认「我回应对方的 CQ」，aria-pressed 表达选中。
   const roles = bench.getByRole("group", { name: copy.rolesLabel });
@@ -599,7 +599,7 @@ test("现代风 FT8 / FT4：QSO 序列台三态反馈与判分", async ({ page }
   await expect(log.locator("[data-practice-entry]")).toHaveCount(0);
   await expect(turn.locator(".md-ft8-heard")).toHaveText("你先呼叫 CQ：选一条或自己输入。");
   await expect(turn.locator(".md-ft8-subhead-meta")).toHaveText("第 1 / 3 次发射");
-  await expect(bench.locator(".md-ft8-panel-foot")).toContainText(copy.closing);
+  await expect(bench.locator(".md-panel-foot")).toContainText(copy.closing);
   await turn.getByRole("button", { name: /^CQ 呼叫/ }).click();
   await turn.getByRole("button", { name: /^报信号报告/ }).click();
   await turn.getByRole("button", { name: /^RRR 收到/ }).click();
@@ -613,7 +613,7 @@ test("现代风 FT8 / FT4：双模式盘与音梳", async ({ page }) => {
   const panel = page.locator(".md-ft8-modes");
   await expect(panel.locator(".md-panel-head-title")).toHaveText(copy.modesPanel);
   await expect(panel.locator(".md-panel-head-meta")).toHaveText(copy.modesMeta);
-  await expect(panel.locator(".md-ft8-panel-foot")).toHaveText(copy.platesFoot);
+  await expect(panel.locator(".md-panel-foot")).toHaveText(copy.platesFoot);
   const plates = panel.locator(".md-ft8-plate");
   await expect(plates).toHaveCount(PLATES.length);
   expect(await plates.evaluateAll((els) => els.map((el) => el.getAttribute("data-mode")))).toEqual(
@@ -708,12 +708,12 @@ test("现代风 FT8 / FT4：频段尺与开台四检", async ({ page }) => {
   await expect(bandRows.nth(10).locator(".md-ft8-band-badge")).toHaveCSS("color", "rgb(169, 123, 255)");
   await expect(bands.locator(".md-ft8-vhf-mark")).toHaveText("VHF");
   await expect(bands.locator(".md-ft8-band-foot")).toContainText(copy.bandFoot);
-  await expect(bands.locator(".md-ft8-panel-foot")).toHaveText(copy.bandsFoot);
+  await expect(bands.locator(".md-panel-foot")).toHaveText(copy.bandsFoot);
 
   const checks = page.locator(".md-ft8-checks");
   await expect(checks.locator(".md-panel-head-title")).toHaveText(copy.checksPanel);
   await expect(checks.locator(".md-panel-head-meta")).toHaveText(copy.checksMeta);
-  await expect(checks.locator(".md-ft8-panel-foot")).toHaveText(copy.checksFoot);
+  await expect(checks.locator(".md-panel-foot")).toHaveText(copy.checksFoot);
   const checkRows = checks.locator(".md-ft8-check");
   await expect(checkRows).toHaveCount(CHECKS.length);
   expect(
@@ -906,7 +906,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-ft8-remain-label").first()).toHaveText(copy.remainLabel);
     await expect(page.locator(".md-ft8-remain i").first()).toHaveText(copy.seconds);
     await expect(page.locator(".md-ft8-start")).toHaveText([/10:00:00 UTC$/, /10:00:07\.5 UTC$/]);
-    await expect(page.locator(".md-ft8-bench .md-ft8-panel-foot")).toContainText(copy.closing);
+    await expect(page.locator(".md-ft8-bench .md-panel-foot")).toContainText(copy.closing);
     await expect(page.locator(".md-ft8-bench .md-panel-head-title")).toHaveText(copy.benchPanel);
     await expect(page.locator(".md-ft8-bench .md-panel-head-meta")).toHaveText(copy.benchMeta);
     await expect(page.locator(".md-ft8-roles")).toHaveAttribute("aria-label", copy.rolesLabel);
@@ -923,7 +923,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-ft8-newbtn")).toHaveText(copy.newRound);
     await expect(page.locator(".md-ft8-modes .md-panel-head-title")).toHaveText(copy.modesPanel);
     await expect(page.locator(".md-ft8-modes .md-panel-head-meta")).toHaveText(copy.modesMeta);
-    await expect(page.locator(".md-ft8-modes .md-ft8-panel-foot")).toHaveText(copy.platesFoot);
+    await expect(page.locator(".md-ft8-modes .md-panel-foot")).toHaveText(copy.platesFoot);
     const plates = page.locator(".md-ft8-plate");
     await expect(plates).toHaveCount(PLATES.length);
     for (const [index, plate] of PLATES.entries()) {
@@ -937,10 +937,10 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-ft8-bands .md-panel-head-meta")).toHaveText(copy.bandsMeta);
     await expect(page.locator(".md-ft8-bands-title")).toHaveText(copy.bandsTitle);
     await expect(page.locator(".md-ft8-band-foot")).toContainText(copy.bandFoot);
-    await expect(page.locator(".md-ft8-bands .md-ft8-panel-foot")).toHaveText(copy.bandsFoot);
+    await expect(page.locator(".md-ft8-bands .md-panel-foot")).toHaveText(copy.bandsFoot);
     await expect(page.locator(".md-ft8-checks .md-panel-head-title")).toHaveText(copy.checksPanel);
     await expect(page.locator(".md-ft8-checks .md-panel-head-meta")).toHaveText(copy.checksMeta);
-    await expect(page.locator(".md-ft8-checks .md-ft8-panel-foot")).toHaveText(copy.checksFoot);
+    await expect(page.locator(".md-ft8-checks .md-panel-foot")).toHaveText(copy.checksFoot);
     await expect(page.locator(".md-ft8-check-domain")).toHaveText(
       CHECKS.map((row) => (locale === "zh" ? row[2] : locale === "en" ? row[5] : row[6])) as unknown as string[],
     );
@@ -955,7 +955,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     expect(await page.locator(".md-ft8-page").innerText()).not.toMatch(
       /原文|逐字照录|照录|呈现派生|数据契约|版式状态|族级参考|设计板|编译期|不新增数据|\b(?:STATIC|SIG|LOCAL)\s*·|verbatim|data contract|layout states|family reference|compiled-in|contrato de datos/i,
     );
-    const footTexts = await page.locator(".md-ft8-panel-foot").allTextContents();
+    const footTexts = await page.locator(".md-panel-foot").allTextContents();
     expect(footTexts).toHaveLength(5);
     expect(footTexts.join("\n")).not.toMatch(/照录|取自 core|\bcore\b|derived|taken from|desprend|tomad/i);
     if (locale !== "zh") {

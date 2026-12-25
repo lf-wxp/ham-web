@@ -10,7 +10,7 @@ use super::note_row::WpNoteRow;
 use super::notes_meta_text;
 use super::power_floor::WpPowerFloor;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -33,7 +33,7 @@ pub(super) fn WpOpsPanel() -> impl IntoView {
         <WpPowerFloor />
         <ol class="md-wp-notes">{rows}</ol>
       </div>
-      <ModernPanelFoot class="md-wp-panel-foot md-wp-ops-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.wspr-ops-foot")}
       </ModernPanelFoot>
     </ModernPanel>

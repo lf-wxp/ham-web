@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::TIMING_ID;
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 const KINDS: [&str; 5] = ["dot", "dash", "intra", "char", "word"];
@@ -42,9 +42,7 @@ pub(super) fn MorseSheetTiming() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-morse-sheet-foot">
-        <span class="md-morse-note">{move || t("morse.timing-foot")}</span>
-      </div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("morse.timing-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

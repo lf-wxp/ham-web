@@ -474,7 +474,7 @@ test("现代风传播与电离层：页头剖面仪、01 剖面、02 路径、03
   await expect(layers.locator(".md-pr-layer-keys span")).toHaveText(
     LAYERS_TOP_DOWN.map((l) => l.note),
   );
-  await expect(layers.locator(".md-pr-layers-foot")).toHaveText(COPY.zh.layersFoot);
+  await expect(layers.locator(".md-panel-foot")).toHaveText(COPY.zh.layersFoot);
 
   // 02 传播方式：2×2 路径卡 + 形态示意 + 频段 / 距离旗标。
   const paths = page.locator(".md-pr-paths");
@@ -524,7 +524,7 @@ test("现代风传播与电离层：页头剖面仪、01 剖面、02 路径、03
     expect(box.vh, "传播形态图 viewBox 高度保持 96").toBe(96);
     expect(box.vw / box.vh, "传播形态图宽高比跟随卡片").toBeCloseTo(box.boxW / box.boxH, 1);
   }
-  await expect(paths.locator(".md-pr-paths-foot")).toHaveText(COPY.zh.pathsFoot);
+  await expect(paths.locator(".md-panel-foot")).toHaveText(COPY.zh.pathsFoot);
 
   // 03 关键概念：两列 10 条，序号 + 分类 + 术语键 + 术语 + 定义。
   const concepts = page.locator(".md-pr-concepts");
@@ -546,7 +546,7 @@ test("现代风传播与电离层：页头剖面仪、01 剖面、02 路径、03
   expect(
     await conceptRows.evaluateAll((els) => els.map((el) => el.getAttribute("data-tone"))),
   ).toEqual(CONCEPTS.map((c) => c.tone));
-  await expect(concepts.locator(".md-pr-concepts-foot")).toHaveText(COPY.zh.conceptsFoot);
+  await expect(concepts.locator(".md-panel-foot")).toHaveText(COPY.zh.conceptsFoot);
 
   // 04 低频段：160 / 80 读数 + 窗口旗标 + 四条编号要点。
   const low = page.locator(".md-pr-low");
@@ -569,7 +569,7 @@ test("现代风传播与电离层：页头剖面仪、01 剖面、02 路径、03
   ).toEqual(["true", "true", "true", "true"]);
   await expect(low.locator(".md-pr-low-tag")).toHaveText(LOW_TIP_TAGS);
   await expect(low.locator(".md-pr-low-main p")).toHaveText(LOW_TIPS);
-  await expect(low.locator(".md-pr-low-foot")).toHaveText(COPY.zh.lowFoot);
+  await expect(low.locator(".md-panel-foot")).toHaveText(COPY.zh.lowFoot);
 
   // 22 条原文各出现一次。
   const pageText = await page.locator(".md-pr-page").innerText();
@@ -661,7 +661,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pr-layer-keys span")).toHaveText(
       LAYERS_TOP_DOWN.map((l) => tr(l.note)),
     );
-    await expect(page.locator(".md-pr-layers-foot")).toHaveText(copy.layersFoot);
+    await expect(page.locator(".md-pr-layers .md-panel-foot")).toHaveText(copy.layersFoot);
 
     await expect(page.locator(".md-pr-paths .md-panel-head-title")).toHaveText(copy.pathsTitle);
     await expect(page.locator(".md-pr-paths .md-panel-head-meta")).toHaveText(copy.pathsMeta);
@@ -672,7 +672,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pr-path-tags .md-pr-tag")).toHaveText(
       MODES.flatMap((m) => [tr(m.reach), tr(m.scan)]),
     );
-    await expect(page.locator(".md-pr-paths-foot")).toHaveText(copy.pathsFoot);
+    await expect(page.locator(".md-pr-paths .md-panel-foot")).toHaveText(copy.pathsFoot);
 
     await expect(page.locator(".md-pr-concepts .md-panel-head-title")).toHaveText(
       copy.conceptsTitle,
@@ -682,7 +682,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pr-concept-key")).toHaveText(CONCEPTS.map((c) => tr(c.key)));
     await expect(page.locator(".md-pr-concept h3")).toHaveText(CONCEPTS.map((c) => tr(c.term)));
     await expect(page.locator(".md-pr-concept p")).toHaveText(CONCEPTS.map((c) => tr(c.desc)));
-    await expect(page.locator(".md-pr-concepts-foot")).toHaveText(copy.conceptsFoot);
+    await expect(page.locator(".md-pr-concepts .md-panel-foot")).toHaveText(copy.conceptsFoot);
 
     await expect(page.locator(".md-pr-low .md-panel-head-title")).toHaveText(copy.lowTitle);
     await expect(page.locator(".md-pr-low .md-panel-head-meta")).toHaveText(copy.lowMeta);
@@ -693,7 +693,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     );
     await expect(page.locator(".md-pr-low-tag")).toHaveText(LOW_TIP_TAGS.map(tr));
     await expect(page.locator(".md-pr-low-main p")).toHaveText(LOW_TIPS.map(tr));
-    await expect(page.locator(".md-pr-low-foot")).toHaveText(copy.lowFoot);
+    await expect(page.locator(".md-pr-low .md-panel-foot")).toHaveText(copy.lowFoot);
 
     await expect(page.locator(".md-pr-page")).not.toContainText("{}");
     await expect(page.locator(".md-pr-page")).not.toContainText("undefined");
@@ -790,7 +790,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           conceptCols: cols(".md-pr-concept-grid"),
           conceptKeyOverflow: Math.max(...conceptKeys),
           lowCols: cols(".md-pr-low-body"),
-          footPadding: cs(".md-pr-layers-foot").paddingLeft,
+          footPadding: cs(".md-pr-layers .md-panel-foot").paddingLeft,
           panelTitles,
           panelMeta,
           minLabel: Math.min(...labels),
@@ -817,7 +817,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.glyphAbove, tag).toBe(true);
         expect(layout.conceptCols, tag).toBe(2);
         expect(layout.lowCols, tag).toBe(2);
-        expect(layout.footPadding, tag).toBe("16px");
+        expect(layout.footPadding, tag).toBe("14px");
       } else {
         expect(layout.layerCols, tag).toBe(1);
         expect(layout.layerCodeSize, tag).toBe("26px");
@@ -832,7 +832,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         }
         expect(layout.conceptCols, tag).toBe(1);
         expect(layout.lowCols, tag).toBe(1);
-        expect(layout.footPadding, tag).toBe("13px");
+        expect(layout.footPadding, tag).toBe("14px");
       }
       expect(layout.layerEn, tag).toBe(width < 480 ? "none" : "block");
       expect(layout.tagOverhang, `${tag} 路径旗标超出卡片`).toBeLessThanOrEqual(1);

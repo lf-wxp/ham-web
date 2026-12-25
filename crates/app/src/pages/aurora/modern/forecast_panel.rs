@@ -50,7 +50,7 @@ pub(super) fn AuForecastPanel() -> impl IntoView {
     >
       <div class="md-au-fc-grid">{cards}</div>
       <ol class="md-au-chain" aria-label=chain_aria_text>{chain}</ol>
-      <ModernPanelFoot class="md-au-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.au-forecast-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -187,8 +187,6 @@
 
 .s9-gloss-more[hidden] { display: none; }
 
-.s9-gloss-list-foot { padding: 4px 16px 14px; }
-
 .s9-gloss-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 52px 20px 44px; text-align: center; }
 
 .s9-gloss-empty[hidden] { display: none; }

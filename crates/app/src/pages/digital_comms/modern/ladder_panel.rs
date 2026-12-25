@@ -8,10 +8,9 @@ use ham_web_core::digital_comms::SCHEME_TIERS;
 use leptos::prelude::*;
 
 use super::ladder_meta_text;
-use super::panel_foot::PanelFoot;
 use super::tier_group::TierGroup;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -41,7 +40,7 @@ pub(super) fn LadderPanel() -> impl IntoView {
         </span>
       </div>
       <div class="md-dcm-tiers">{tiers}</div>
-      <PanelFoot>{move || t("knowledge.dcm-ladder-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dcm-ladder-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

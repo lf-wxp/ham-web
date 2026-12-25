@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::formula_card::FormulaCard;
 use super::formulas_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -29,7 +28,7 @@ pub(super) fn FormulasPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-dcm-formulas">{cards}</div>
-      <PanelFoot>{move || t("knowledge.dcm-formulas-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dcm-formulas-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

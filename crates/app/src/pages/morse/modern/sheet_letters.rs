@@ -8,7 +8,9 @@ use leptos::prelude::*;
 
 use super::{MorseTape, SHEET_ID, use_studio};
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{
+  MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag,
+};
 use crate::ui::TextValue;
 
 const COLUMNS: [(&str, usize, usize); 2] = [("A – M", 0, 13), ("N – Z", 13, 26)];
@@ -88,9 +90,7 @@ pub(super) fn MorseSheetLetters() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-morse-sheet-foot">
-        <span class="md-morse-note">{move || t("morse.letters-foot")}</span>
-      </div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("morse.letters-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

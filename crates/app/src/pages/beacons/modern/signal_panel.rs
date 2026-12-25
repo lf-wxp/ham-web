@@ -38,7 +38,6 @@ pub(super) fn BcSignal() -> impl IntoView {
     <ModernPanel
       class="md-bc-sig"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-bc-sig-title"
       aria_labelledby="md-bc-sig-title"
       title=TextValue::i18n("knowledge.bc-sig-title")

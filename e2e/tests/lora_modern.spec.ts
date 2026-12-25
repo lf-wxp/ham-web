@@ -257,7 +257,7 @@ test("现代风 LoRa 专题：页头、身份梯与身份三读由真实数据�
   await expect(cards.nth(1).locator('.md-lor-glyph-node[data-hub="1"]')).toHaveCount(1);
   await expect(cards.nth(2).locator(".md-lor-glyph-box")).toHaveCount(2);
   await expect(cards.nth(2).locator(".md-lor-glyph-arc")).toHaveCount(1);
-  await expect(identities.locator(".md-lor-panel-foot")).toHaveText(
+  await expect(identities.locator(".md-panel-foot")).toHaveText(
     "三个图标只表示形态（CSS / 网状 / 骨干），不是实测图。",
   );
 });
@@ -361,7 +361,7 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
   await expect(lowrate.locator(".md-lor-lowrate-why")).toHaveText(
     "符号时间太长时，晶振误差会让收发失同步；开启可纠正长时间符号的漂移。",
   );
-  await expect(bench.locator(".md-lor-panel-foot")).toHaveText(
+  await expect(bench.locator(".md-panel-foot")).toHaveText(
     "带宽梯度与编码率格子只表示方向。",
   );
 
@@ -426,7 +426,7 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
     await expect(card.locator(".md-lor-band-power")).toHaveText(`功率 / 适用${band.power}`);
     await expect(card.locator(".md-lor-band-text")).toHaveText(band.desc);
   }
-  await expect(bands.locator(".md-lor-panel-foot")).toHaveCount(0);
+  await expect(bands.locator(".md-panel-foot")).toHaveCount(0);
 
   // 要点：5 行序号 + 派生标签 + 原文。
   const tips = page.locator(".md-lor-tips-panel");
@@ -443,7 +443,7 @@ test("现代风 LoRa 专题：调制台三旋钮、SF 阶梯、频段尺与要�
     "时效",
   ]);
   await expect(tipRows.locator(".md-lor-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-lor-panel-foot")).toHaveCount(0);
+  await expect(tips.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风 LoRa 专题：页尾不追加自测与相关主题，也不新增控件", async ({ page }) => {
@@ -563,7 +563,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           railWrap: cs(".md-lor-rail-row").flexWrap,
           tipsAreas: cs(".md-lor-tip").gridTemplateAreas,
           panelMetaVisible,
-          footPadding: cs(".md-lor-panel-foot").paddingInlineStart,
+          footPadding: cs(".md-panel-foot").paddingInlineStart,
           selectorCount: document.querySelectorAll(
             ".md-lor-page input, .md-lor-page select, .md-lor-page button, .md-lor-page textarea",
           ).length,
@@ -579,7 +579,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       for (const meta of layout.panelMetaVisible) {
         expect(meta.visible, `${tag} ${meta.panel} 口径可见`).toBe(true);
       }
-      expect(layout.footPadding, `${tag} 公共脚注内距`).toBe(width < 720 ? "13px" : "16px");
+      expect(layout.footPadding, `${tag} 公共脚注内距`).toBe("14px");
       const labels = await page.locator(".md-lor-page").evaluate(inspectLadderAndLabels);
       expect(labels.sfGaps, tag).toHaveLength(SF_STEPS.length);
       for (const [i, gap] of labels.sfGaps.entries()) {

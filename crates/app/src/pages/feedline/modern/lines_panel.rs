@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::line_group::FlLineGroup;
 use super::lines_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn FlLinesPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(lines_meta_text))
     >
       <div class="md-fl-groups">{groups}</div>
-      <ModernPanelFoot class="md-fl-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.fl-lines-foot")}
       </ModernPanelFoot>
     </ModernPanel>

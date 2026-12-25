@@ -7,7 +7,9 @@ use leptos::prelude::*;
 use super::phase::CwPhase;
 use super::{PHASES, sequence_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{
+  MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag,
+};
 use crate::ui::TextValue;
 
 #[component]
@@ -41,7 +43,7 @@ pub(super) fn CwSequence() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-cw-panel-foot">{move || t("knowledge.cw-panel-foot")}</div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("knowledge.cw-panel-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

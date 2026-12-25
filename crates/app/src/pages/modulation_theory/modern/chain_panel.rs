@@ -9,10 +9,9 @@ use leptos::prelude::*;
 use super::chain_meta_text;
 use super::chain_node::ChainNode;
 use super::depth_card::DepthCard;
-use super::panel_foot::PanelFoot;
 use super::{CONCEPT_BASEBAND, CONCEPT_CARRIER, CONCEPT_ENVELOPE, CONCEPT_MOD, CONCEPT_SIDEBAND};
 use crate::i18n::t;
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -42,7 +41,7 @@ pub(super) fn ChainPanel() -> impl IntoView {
         <ChainNode index=CONCEPT_ENVELOPE />
         <ChainNode index=CONCEPT_SIDEBAND />
       </div>
-      <PanelFoot>{move || t("knowledge.mdt-chain-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.mdt-chain-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

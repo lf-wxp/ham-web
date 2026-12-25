@@ -52,7 +52,6 @@ pub(super) fn ChainPanel() -> impl IntoView {
     <ModernPanel
       class="md-sdr-chain-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.sdr-chain-panel")
       meta=TextValue::from(Signal::derive(chain_meta_text))
     >

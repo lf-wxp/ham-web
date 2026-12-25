@@ -22,7 +22,6 @@ pub(super) fn RequirementsPanel() -> impl IntoView {
     <ModernPanel
       class="md-eme-reqs"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-eme-reqs-title"
       aria_labelledby="md-eme-reqs-title"
       title=TextValue::i18n("knowledge.eme-reqs-title")

@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 
 import { AXE_DISABLED_RULES, expect, settleFrames, settleReveal, test, waitSettled } from "./fixtures";
+import { expectScrollRegion } from "./scroll_region";
 
 /**
  * 现代风传播预测（`/muf`，S9 传播预测台 FORECAST DESK）。
@@ -455,9 +456,7 @@ test("现代风传播预测：页头闸门与 01 开窗矩阵", async ({ page })
   await expect(heat).toHaveAttribute("role", "group");
   await expect(heat).toHaveAttribute("aria-label", c.matrixAria);
   const scroll = heat.locator(".md-muf-heat-scroll");
-  await expect(scroll).toHaveAttribute("role", "region");
-  await expect(scroll).toHaveAttribute("tabindex", "0");
-  await expect(scroll).toHaveAttribute("aria-label", c.scrollAria);
+  expect(await expectScrollRegion(scroll, c.scrollAria)).toBe(false);
   await expect(page.locator(".md-muf-cell")).toHaveCount(240);
   await expect(page.locator('button[aria-label^="20m · "]')).toHaveCount(24);
   await expect(page.locator('button[aria-label^="10m · "]')).toHaveCount(24);
@@ -581,7 +580,7 @@ test("现代风传播预测：页头闸门与 01 开窗矩阵", async ({ page })
     });
   });
   for (const offset of tickOffsets) expect(offset).toBeLessThanOrEqual(1);
-  await expect(matrix.locator(".md-muf-panel-foot")).toHaveText(c.matrixFoot);
+  await expect(matrix.locator(".md-panel-foot")).toHaveText(c.matrixFoot);
   await expect(page.locator(".md-muf-page")).not.toContainText("{}");
   await expect(page.locator(".md-muf-page")).not.toContainText("undefined");
 });
@@ -821,7 +820,7 @@ test("现代风传播预测：02 点对点按需请求与结果", async ({ page 
   const rx = panel.getByLabel(c.rxGrid, { exact: true });
   const forecast = panel.getByRole("button", { name: c.forecast });
   await expect(forecast).toBeVisible();
-  await expect(panel.locator(".md-muf-panel-foot")).toHaveText(c.p2pFoot);
+  await expect(panel.locator(".md-panel-foot")).toHaveText(c.p2pFoot);
   await expect(panel.locator(".md-muf-p2p-result")).toHaveCount(0);
   // 读者向文案不展示接口路径。
   expect(await page.locator(".md-muf-page").innerText()).not.toContain("/api/");
@@ -983,7 +982,7 @@ test("现代风传播预测：03 核心概念与 04 波段建议", async ({ page
   const owfCard = concepts.locator(".md-muf-concept").nth(2);
   await expect(owfCard.locator(".md-muf-owf")).toHaveAttribute("aria-hidden", "true");
   await expect(owfCard.locator(".md-muf-owf-axis i")).toHaveText(["MUF 100%", "OWF 85%"]);
-  await expect(concepts.locator(".md-muf-panel-foot")).toHaveText(copy("zh").conceptsFoot);
+  await expect(concepts.locator(".md-panel-foot")).toHaveText(copy("zh").conceptsFoot);
 
   const advice = page.locator(".md-muf-advice");
   await expect(advice).toHaveAttribute("aria-labelledby", "md-muf-advice-title");
@@ -1001,7 +1000,7 @@ test("现代风传播预测：03 核心概念与 04 波段建议", async ({ page
     await expect(row.locator(".md-muf-adv-bands b")).toHaveText([...ADVICE[index].bands]);
     await expect(row.locator("p")).toHaveText(ADVICE[index].text);
   }
-  await expect(advice.locator(".md-muf-panel-foot")).toHaveText(copy("zh").adviceFoot);
+  await expect(advice.locator(".md-panel-foot")).toHaveText(copy("zh").adviceFoot);
 });
 
 for (const locale of ["zh", "en", "es"] as const) {
@@ -1060,7 +1059,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-muf-reco .md-muf-bar")).toHaveCount(4);
     await expect(page.locator(".md-muf-curve-head > span")).toHaveText([c.curveLabel, "MHz"]);
     await expect(page.locator(".md-muf-curve-svg")).toHaveAttribute("aria-label", c.curveAria);
-    await expect(matrix.locator(".md-muf-panel-foot")).toHaveText(c.matrixFoot);
+    await expect(matrix.locator(".md-panel-foot")).toHaveText(c.matrixFoot);
 
     // 02 点对点：发一次样本请求把结果区展开，顺带核对译文与 10 条波段。
     const p2p = page.locator(".md-muf-p2p");
@@ -1090,7 +1089,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       c.usable("89"), c.usable("47"), c.usable("61"), c.usable("77"), c.usable("93"),
       c.usable("82"), c.usable("68"), c.usable("44"), c.usable("18"), c.unusable,
     ]);
-    await expect(p2p.locator(".md-muf-panel-foot")).toHaveText(c.p2pFoot);
+    await expect(p2p.locator(".md-panel-foot")).toHaveText(c.p2pFoot);
 
     const concepts = page.locator(".md-muf-concepts");
     await expect(concepts.locator(".md-panel-head-title")).toHaveText(c.conceptsTitle);
@@ -1102,7 +1101,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(concepts.locator(".md-muf-concept-key")).toHaveText(
       CONCEPTS.map((x) => tr(x.key)),
     );
-    await expect(concepts.locator(".md-muf-panel-foot")).toHaveText(c.conceptsFoot);
+    await expect(concepts.locator(".md-panel-foot")).toHaveText(c.conceptsFoot);
 
     const advice = page.locator(".md-muf-advice");
     await expect(advice.locator(".md-panel-head-title")).toHaveText(c.adviceTitle);
@@ -1114,7 +1113,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       );
       await expect(row.locator("p")).toHaveText(tr(ADVICE[index].text));
     }
-    await expect(advice.locator(".md-muf-panel-foot")).toHaveText(c.adviceFoot);
+    await expect(advice.locator(".md-panel-foot")).toHaveText(c.adviceFoot);
 
     await expect(page.locator(".md-muf-page")).not.toContainText("{}");
     await expect(page.locator(".md-muf-page")).not.toContainText("undefined");
@@ -1276,6 +1275,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.advCols, tag).toBe(width < 480 ? 1 : width < 720 ? 2 : 4);
       expect(Math.round(layout.cellH), `${tag} 格高 24`).toBe(24);
       expect(layout.cellW, `${tag} 格宽不小于 24`).toBeGreaterThanOrEqual(23.5);
+      await expectScrollRegion(page.locator(".md-muf-heat-scroll"), c.scrollAria);
       if (width === 1440) {
         expect(layout.matrixScroll, `${tag} 宽屏矩阵不横滑`).toBeLessThanOrEqual(1);
       }

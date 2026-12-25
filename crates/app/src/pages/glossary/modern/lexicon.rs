@@ -11,7 +11,9 @@ use super::super::hits::HitMap;
 use super::entry::GlossaryEntryRow;
 use super::{LEXICON_ID, entries_meta_text, footnote_text, load_more_text};
 use crate::i18n::{t, tp_around};
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{
+  MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag,
+};
 use crate::ui::{Button, Size, TextValue, Variant};
 
 #[component]
@@ -138,7 +140,7 @@ pub(super) fn GlossaryLexicon(
         .into_any()
       }}
 
-      <p class="md-gloss-list-foot">{move || footnote_text()}</p>
+      <ModernPanelFoot style=PanelFootStyle::Spaced>{move || footnote_text()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

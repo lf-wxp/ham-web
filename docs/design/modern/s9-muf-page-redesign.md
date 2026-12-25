@@ -357,7 +357,7 @@
   亮色主题提高混合比例，保证低档在白底上仍可见；顺序仍是「越深越可靠」。
 - **选中**：2px accent 外环，不改变布局；`aria-pressed="true"`。
 - **可访问名**：每格 `aria-label="10m · 10:00 UTC · 89%"`、`title` 同文；容器 `role="group"` +
-  横向滚动区 `role="region"` + `tabindex="0"`。
+  横向滚动区仅在实际溢出时有 `role="region"` + `tabindex="0"`。
 - **横滑**：≤1100 容器 `overflow-x: auto`，内容保持 672px；格不压到 24px 以下。
 - **160m 行**：简化模型里 `LUF_NIGHT_MHZ = 1.8`，160m 参考频率也是 1.8，`freq <= luf` 判为不可用，
   所以整行恒为 0。这是产品现行公式的真实行为，设计板保留空行，不伪造读数（见 §9 风险 2）。
@@ -525,7 +525,7 @@ MUF 最高可用频率
 - 页面是本地计算 + 按需请求 + 静态速查，**不新增动画**；首帧错峰只取 `S9.attrI(1…8)`（页头 / 01–05 / 板专用）；
 - 格 hover 只加 1px 内描边，不位移；选中环用 `box-shadow`，不改变布局；
 - 每个 section 有可访问名（`aria-label`）；页头 `h2`、面板标题可见、卡 / 行 `h3`；
-  矩阵容器 `role="group"`，横向滚动区 `role="region"` + `tabindex="0"`；曲线与闸门 `role="img"` + `aria-label`；
+  矩阵容器 `role="group"`，横向滚动区仅在实际溢出时有 `role="region"` + `tabindex="0"`；曲线与闸门 `role="img"` + `aria-label`；
 - 输入与标签的 `for` / `id` 配对；每格 `aria-label` 与 `aria-pressed`；状态提示用 `role="status"` / `role="alert"`；
 - axe（WCAG 2.1 AA）暗 / 亮 × 1440 / 390 **0 违规**；中文叶子 **0 个 < 12px**。
 
@@ -726,5 +726,5 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
   - **点对点结果**：10 条波段按频率自高到低排列（10m → 160m）与 01 矩阵统一；加载中按钮 `loading`（禁用 + `aria-busy` + 文案「预测中…」）；失败只在结果区以危险色提示、参数保留；无结果时不占位（旧版行为），结果区出现时面板自然增高。最佳时段走 `ui::SimpleSelect`（00–23 + 清空即未指定）；清空后请求不带 `hour`，结果句换成「未指定时刻：按路径日照最佳情况估算」。
   - **点对点默认值**：两端网格与最佳时段默认留空（沿用旧版，不预填、不自动发请求）；设计板里的 OM89 / IO91 / 10:00 UTC 是板内样本态。预测按钮不挂原生 `title`，面板说明只由上方说明句承担，避免读屏重复播报。
   - **读数与格式**：距离 / 方位不加大千分位、十进制点保持 `.`（与相邻现代风页面和既有读数文案一致）；OWF 读数走 `owf_for(muf)`（`0.85 × MUF`）；可靠度条读数列用 `minmax(76px, max-content)`，西 / 英文「Usable · 89%」在 300px 侧栏与 390px 窄屏不越界。
-  - **无障碍**：页头 `h1` → 面板 `h2` → 概念卡 `h3` 不跳级；四块面板以标题 `id` 作 `aria-labelledby`；矩阵外层 `role=group` + 名称，横滑容器 `role=region` + `tabindex=0`，240 格按钮均带 `aria-label` 与 `aria-pressed`；逐时曲线 `role=img` + 名称；闸门 SVG `aria-hidden`，语义由三段图例与读图注承担；窄屏三段尺 `role=group` + 名称；表单 `Field` 的 `r#for` 与控件 `id` 配对，网格解析失败标 `aria-invalid`；空态句 `role=status`；深浅色 × 1440 / 390 中文与亮色 1440 西语 axe 零违规。
+  - **无障碍**：页头 `h1` → 面板 `h2` → 概念卡 `h3` 不跳级；四块面板以标题 `id` 作 `aria-labelledby`；矩阵外层 `role=group` + 名称，横滑容器 `ScrollRegion` 仅在溢出时提供 `role=region` + `tabindex=0`，240 格按钮均带 `aria-label` 与 `aria-pressed`；逐时曲线 `role=img` + 名称；闸门 SVG `aria-hidden`，语义由三段图例与读图注承担；窄屏三段尺 `role=group` + 名称；表单 `Field` 的 `r#for` 与控件 `id` 配对，网格解析失败标 `aria-invalid`；空态句 `role=status`；深浅色 × 1440 / 390 中文与亮色 1440 西语 axe 零违规。
 - **验证**：占位高度与体积见[性能记录](../../engineering/performance.md) §2、§5。三语测试使用含 `postbuild` 知识库词典的发布构建，开发环境差异见[本地排障](../../engineering/testing.md)。

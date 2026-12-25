@@ -125,7 +125,7 @@
 
 .s9-weekly-exam-rate { text-align: right; font-size: 12px; }
 
-.s9-weekly-panel-note { padding: 10px 14px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.s9-weekly-panel-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
 
 .s9-weekly-share-body { display: flex; min-height: 100%; flex-direction: column; gap: 10px; }
 

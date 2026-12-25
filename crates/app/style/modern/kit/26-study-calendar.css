@@ -144,10 +144,6 @@
     min-width: 0;
   }
 
-  .md-scal-roster-panel > .md-panel-body {
-    padding: 0;
-  }
-
   /* 排班表的 meta（日期范围 / 口径）在窄屏也要看得到：允许换行，不跟着面板头收起。 */
   .md-scal-roster-panel > .md-panel-head,
   .md-scal-history-panel > .md-panel-head {
@@ -382,17 +378,6 @@
     background: var(--md-blue);
     transform-origin: left;
     animation: md-scal-grow var(--md-dur-slow) var(--md-ease-out) both;
-  }
-
-  .md-scal-roster-panel .md-note-row {
-    padding: 10px 14px 12px;
-  }
-
-  .md-scal-note-text {
-    margin: 0;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.5;
   }
 
   /* ---------- 今日任务（B） ---------- */

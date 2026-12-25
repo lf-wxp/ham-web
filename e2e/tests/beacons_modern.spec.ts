@@ -413,7 +413,7 @@ test("现代风国际信标网络：页头结构、01 当前时隙与 02–06 �
       els.map((el) => [el.getAttribute("tabindex"), el.getAttribute("role")]),
     ),
   ).toEqual(BEACONS.map(() => [null, null]));
-  await expect(rot.locator(".md-bc-panel-foot")).toHaveText(zh.rotFoot);
+  await expect(rot.locator(".md-panel-foot")).toHaveText(zh.rotFoot);
   // 桌面 3 列 × 6 行：左列 01–06、中列 07–12、右列 13–18。
   const boxes = await items.evaluateAll((els) =>
     els.map((el) => {
@@ -437,7 +437,7 @@ test("现代风国际信标网络：页头结构、01 当前时隙与 02–06 �
   await expect(bands.locator(".md-bc-band-name")).toHaveText(BANDS.map((b) => b[0]));
   await expect(bands.locator(".md-bc-band-freq b")).toHaveText(BANDS.map((b) => b[1]));
   await expect(bands.locator(".md-bc-band-freq i")).toHaveText(BANDS.map(() => "MHz"));
-  await expect(bands.locator(".md-bc-panel-foot")).toHaveText(zh.bandsFoot);
+  await expect(bands.locator(".md-panel-foot")).toHaveText(zh.bandsFoot);
   await expect(bands).toHaveCSS("border-top-width", "2px");
   await expect(bands).toHaveCSS("border-top-color", await tokenColor(page, "--md-gold"));
 
@@ -468,7 +468,7 @@ test("现代风国际信标网络：页头结构、01 当前时隙与 02–06 �
   await expect(sig.locator(".md-bc-sig-note")).toHaveText(zh.sigBarNote);
   await expect(sig.locator(".md-bc-last-kicker")).toHaveText(zh.lastKicker);
   await expect(sig.locator(".md-bc-last p")).toHaveText(zh.lastBody);
-  await expect(sig.locator(".md-bc-panel-foot")).toHaveCount(0);
+  await expect(sig.locator(".md-panel-foot")).toHaveCount(0);
 
   // 05 怎么看：3 步，标签只摘正文里的词。
   const how = page.locator(".md-bc-how");
@@ -605,12 +605,12 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-bc-item[aria-current='true'] .md-bc-item-now")).toHaveText(
       zh.now,
     );
-    await expect(page.locator(".md-bc-rot .md-bc-panel-foot")).toHaveText(zh.rotFoot);
+    await expect(page.locator(".md-bc-rot .md-panel-foot")).toHaveText(zh.rotFoot);
 
     await expect(page.locator(".md-bc-bands .md-panel-head-title")).toHaveText(zh.bandsTitle);
     await expect(page.locator(".md-bc-band-name")).toHaveText(BANDS.map((b) => b[0]));
     await expect(page.locator(".md-bc-band-freq b")).toHaveText(BANDS.map((b) => b[1]));
-    await expect(page.locator(".md-bc-bands .md-bc-panel-foot")).toHaveText(zh.bandsFoot);
+    await expect(page.locator(".md-bc-bands .md-panel-foot")).toHaveText(zh.bandsFoot);
 
     await expect(page.locator(".md-bc-sig .md-panel-head-title")).toHaveText(zh.sigTitle);
     await expect(page.locator(".md-bc-sig-lede")).toHaveText(zh.sigLede);
@@ -713,7 +713,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           sigCols: cols(".md-bc-sig-body"),
           howCols: cols(".md-bc-how-list"),
           accCols: cols(".md-bc-acc"),
-          footPadding: cs(".md-bc-panel-foot").paddingLeft,
+          footPadding: cs(".md-panel-foot").paddingLeft,
           scopeSize: parseFloat(cs(".md-bc-scope").fontSize),
           minHanFont: hanFonts.length ? Math.min(...hanFonts) : 0,
         };
@@ -750,7 +750,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.sigCols, tag).toBe(width >= 720 ? 2 : 1);
       expect(layout.howCols, tag).toBe(width >= 480 ? 3 : 1);
       expect(layout.accCols, tag).toBe(width >= 720 ? 2 : 1);
-      expect(layout.footPadding, tag).toBe(width >= 720 ? "16px" : "13px");
+      expect(layout.footPadding, tag).toBe("14px");
       expect(layout.scopeSize, `${tag} 范围说明字号`).toBeGreaterThanOrEqual(12);
       if (locale === "zh") {
         expect(layout.minHanFont, `${tag} 中文最小字号`).toBeGreaterThanOrEqual(12);

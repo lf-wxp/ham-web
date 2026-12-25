@@ -9,9 +9,8 @@ use leptos::prelude::*;
 
 use super::coding_family::CodingFamilyBlock;
 use super::coding_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -30,7 +29,7 @@ pub(super) fn CodingPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-dcm-code-families">{families}</div>
-      <PanelFoot>{move || t("knowledge.dcm-coding-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dcm-coding-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

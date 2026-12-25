@@ -3,10 +3,9 @@
 use leptos::prelude::*;
 
 use super::band_section::BandSection;
-use super::panel_foot::PanelFoot;
 use super::{BAND_META, rack_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -24,7 +23,7 @@ pub(super) fn RackPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(rack_meta_text))
     >
       <div class="md-ws-bands">{bands}</div>
-      <PanelFoot>{move || t("knowledge.ws-rack-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.ws-rack-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

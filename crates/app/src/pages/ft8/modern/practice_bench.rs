@@ -7,14 +7,13 @@ use leptos::prelude::*;
 
 use super::bench_meta_text;
 use super::bench_scenario::BenchScenario;
-use super::panel_foot::PanelFoot;
 use super::practice_controls::PracticeControls;
 use super::practice_feedback::PracticeFeedback;
 use super::practice_log::PracticeLog;
 use super::practice_turn::PracticeTurn;
 use crate::components::ft8_practice::use_practice;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -40,7 +39,7 @@ pub(super) fn PracticeBench() -> impl IntoView {
           <PracticeTurn session=session finished=finished input=practice.input send=practice.send />
           <PracticeFeedback session=session feedback=practice.feedback finished=finished />
         </div>
-        <PanelFoot>{move || t("knowledge.ft8-practice-foot")}</PanelFoot>
+        <ModernPanelFoot>{move || t("knowledge.ft8-practice-foot")}</ModernPanelFoot>
       </ModernPanel>
     </div>
   }

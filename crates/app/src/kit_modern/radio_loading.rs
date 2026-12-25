@@ -14,7 +14,7 @@ use crate::cn::cn;
 pub fn ModernRadioLoading(#[prop(optional, into)] class: String) -> impl IntoView {
   view! {
     <span class=cn(&["md-rl", &class]) aria-hidden="true">
-      <svg class="md-rl-art" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+      <svg viewBox="0 0 72 48" aria-hidden="true" focusable="false">
         // 电波：以天线顶端 (36, 16) 为圆心的三组左右对称弧线，负相位错开向外扩散。
         <g>
           <g class="md-rl-wave">

@@ -8,8 +8,10 @@ use ham_web_core::log_stats::StatsScope;
 use ham_web_core::qsl_status::tally;
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernStatCard;
+use crate::kit_modern::{ModernPanelBody, ModernStatCard};
+use crate::ui::TextValue;
 
 use super::super::log_helpers::station_title;
 use super::super::stats_scope_select::{StatsScopeSelect, use_stats_scope};
@@ -27,7 +29,7 @@ pub(super) fn ModernLogOverview() -> impl IntoView {
   let confirmed = Memo::new(move |_| scoped.with(|entries| tally(entries).confirmed()));
 
   // 面板 meta：统计范围 · 口径名 · 条数（设计板 `panelHead` 的第二件）。
-  let kicker = Signal::derive(move || {
+  let kicker = ViewFn::from(move || {
     let parsed = StatsScope::from_key(&scope.get());
     let live = store
       .logbook
@@ -44,12 +46,8 @@ pub(super) fn ModernLogOverview() -> impl IntoView {
   });
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.overview-panel")}</h2>
-        <span class="md-card-meta md-label">{move || kicker.get()}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard title=TextValue::i18n("log.overview-panel") meta=kicker>
+      <ModernPanelBody stack=true>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <StatsScopeSelect scope=scope count=Signal::derive(move || scoped.with(Vec::len)) />
           <p class="md-muted md-sm min-w-0">{move || t("log.overview-note")}</p>
@@ -76,7 +74,7 @@ pub(super) fn ModernLogOverview() -> impl IntoView {
             kicker="QSL"
           />
         </div>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

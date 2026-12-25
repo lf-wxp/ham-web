@@ -184,7 +184,7 @@ pub use stat::Stat;
 pub use switch::Switch;
 pub use table::{
   ScrollRegion, SortOrder, Table, TableBody, TableCell, TableDensity, TableEmpty, TableHead,
-  TableHeader, TableRow,
+  TableHeader, TableReflow, TableRow,
 };
 pub use tabs::{Tabs, TabsList, TabsPanel, TabsTrigger};
 pub use textarea::Textarea;

@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use super::tier_row::TierRow;
 use super::tier_unit_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 /// 层级梯面板标题 id（`aria-labelledby` 指向它）。
@@ -34,7 +34,7 @@ pub(super) fn LadderPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(tier_unit_text))
     >
       <ol class="md-co-ladder">{rows}</ol>
-      <ModernPanelFoot class="md-co-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.co-tiers-foot")}
       </ModernPanelFoot>
     </ModernPanel>

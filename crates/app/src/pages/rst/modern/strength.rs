@@ -11,7 +11,8 @@ use super::{S_ID, S_TITLE_ID, strength_foot_text, strength_meta_text};
 use crate::data::kt_tracked;
 use crate::i18n::tf;
 use crate::kit_modern::{
-  MIcon, ModernIcon, ModernPanel, ModernStepMeter, PanelTitleTag, StepShape,
+  MIcon, ModernIcon, ModernPanel, ModernPanelFoot, ModernStepMeter, PanelFootStyle, PanelTitleTag,
+  StepShape,
 };
 use crate::ui::{Button, Size, TextValue, Variant};
 
@@ -66,7 +67,7 @@ pub(super) fn RstStrength() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-rst-channel-foot">{move || foot.get()}</div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || foot.get()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

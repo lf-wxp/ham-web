@@ -425,7 +425,7 @@ test("现代风数字模式：19 条模式图谱沿共用对数尺落位", async
   await expect(data.locator(".md-dm-family-en")).toHaveText("DATA");
   await expect(data.locator(".md-dm-family-count")).toHaveText("14 模式 · 06–19");
   await expect(data.locator(".md-dm-mode")).toHaveCount(14);
-  await expect(atlas.locator(".md-dm-panel-foot")).toHaveText(
+  await expect(atlas.locator(".md-panel-foot")).toHaveText(
     "带宽条数值部分按 5Hz–20kHz 对数轴落刻度，双档画两个刻度；" +
       "「话音带宽内 / 分组信道 / 可变」没有固定数值，只画基线并标「文字读数」。",
   );
@@ -552,7 +552,7 @@ test("现代风数字模式：按用途选模式的 7 张索引卡与派生 chip
   await expect(panelTitle).toHaveText("按用途选模式 / USE INDEX");
   await expect(panelTitle).toHaveJSProperty("tagName", "H2");
   await expect(panel.locator(".md-panel-head-meta")).toHaveText("7 用途");
-  await expect(panel.locator(".md-dm-panel-foot")).toHaveText(
+  await expect(panel.locator(".md-panel-foot")).toHaveText(
     "标题旁的缩写取自说明里的模式名，仅作索引，不可点击。",
   );
 
@@ -625,11 +625,11 @@ for (const locale of ["zh", "en", "es"] as const) {
       await expect(page.locator(".md-dm-mode-name")).toHaveText(MODES.map((m) => m.name));
       await expect(page.locator(".md-dm-use-name")).toHaveText(USAGE.map((u) => u.name));
     } else {
-      await expect(page.locator(".md-dm-uses-panel .md-dm-panel-foot")).toContainText(
+      await expect(page.locator(".md-dm-uses-panel .md-panel-foot")).toContainText(
         locale === "en" ? "in the description" : "en la descripción",
       );
       if (locale === "es") {
-        await expect(page.locator(".md-dm-atlas .md-dm-panel-foot")).toContainText(
+        await expect(page.locator(".md-dm-atlas .md-panel-foot")).toContainText(
           "no tienen valor fijo",
         );
       }

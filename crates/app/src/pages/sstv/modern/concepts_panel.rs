@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::concept_card::ConceptCard;
 use super::concepts_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +27,7 @@ pub(super) fn ConceptsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(concepts_meta_text))
     >
       <div class="md-sv-concepts">{cards}</div>
-      <PanelFoot>{move || t("knowledge.sv-concepts-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.sv-concepts-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

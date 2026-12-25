@@ -7,9 +7,8 @@ use super::DIGITAL_CHAIN;
 use super::chain::Chain;
 use super::net_card::NetCard;
 use super::nets_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +27,7 @@ pub(super) fn NetsPanel() -> impl IntoView {
     >
       <Chain meta=&DIGITAL_CHAIN />
       <div class="md-dvn-net-grid">{cards}</div>
-      <PanelFoot>{move || t("knowledge.dvn-nets-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dvn-nets-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

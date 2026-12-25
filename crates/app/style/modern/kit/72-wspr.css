@@ -374,14 +374,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* 面板脚注走共享 `md-wp-panel-foot`，补设计板 10px 顶距（<720 收成 9px）。 */
-  .md-wp-panel-foot,
-  .md-wp-concepts-foot,
-  .md-wp-path-foot,
-  .md-wp-ops-foot {
-    padding-top: 10px;
-  }
-
   /* ---------- 02 报告链 ---------- */
   .md-wp-path {
     position: relative;
@@ -807,10 +799,6 @@
 
     .md-wp-concept-grid {
       padding: 12px 13px 0;
-    }
-
-    .md-wp-panel-foot {
-      padding: 9px 13px 10px;
     }
 
     .md-wp-step {

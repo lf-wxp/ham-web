@@ -274,7 +274,7 @@ test("现代风调制理论：页头、载波监看与调制链由真实数据�
   await expect(depthCard.locator(".md-mdt-node-term")).toHaveText(CONCEPTS[5][0]);
   await expect(depthCard.locator(".md-mdt-node-term i")).toHaveText("m / β");
   await expect(depthCard.locator(".md-mdt-node-text")).toHaveText(CONCEPTS[5][1]);
-  await expect(chain.locator(".md-mdt-panel-foot")).toHaveText(
+  await expect(chain.locator(".md-panel-foot")).toHaveText(
     "调制链：基带与载波两路输入，经调制得到包络与边带，调制指数是贯穿全程的深度尺度。",
   );
 });
@@ -287,7 +287,7 @@ test("现代风调制理论：调制方式、带宽、FM 效应、检波与要�
   const schemes = page.locator(".md-mdt-schemes-panel");
   await expect(schemes.locator(".md-panel-head-title")).toHaveText(COPY.zh.schemesTitle);
   await expect(schemes.locator(".md-panel-head-meta")).toHaveText(COPY.zh.schemesMeta);
-  await expect(schemes.locator(".md-mdt-panel-foot")).toHaveText(
+  await expect(schemes.locator(".md-panel-foot")).toHaveText(
     "波形与 DSB / SSB 频谱只表示载波参数怎么变，不是实测波形。",
   );
   const groups = schemes.locator(".md-mdt-scheme-group");
@@ -412,7 +412,7 @@ test("现代风调制理论：调制方式、带宽、FM 效应、检波与要�
   await expect(tipRows.locator(".md-mdt-tip-no")).toHaveText(["01", "02", "03", "04"]);
   await expect(tipRows.locator(".md-mdt-tip-tag")).toHaveText(["取舍", "功率", "指数", "判读"]);
   await expect(tipRows.locator(".md-mdt-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-mdt-panel-foot")).toHaveCount(0);
+  await expect(tips.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风调制理论：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {
@@ -473,7 +473,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-mdt-demod-panel .md-panel-head-meta")).toHaveText(
       copy.demodMeta,
     );
-    const foot = page.locator(".md-mdt-demod-panel .md-mdt-panel-foot");
+    const foot = page.locator(".md-mdt-demod-panel .md-panel-foot");
     await expect(foot).toContainText(copy.demodReference);
     await expect(foot).not.toContainText("03");
 
@@ -523,7 +523,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         });
         const labels = Array.from(
           document.querySelectorAll(
-            ".md-mdt-scope, .md-mdt-param-name, .md-mdt-node-role, .md-mdt-node-text, .md-mdt-field-label, .md-mdt-field-value, .md-mdt-group-name, .md-mdt-group-note, .md-mdt-panel-foot, .md-mdt-tip-tag, .md-mdt-tip-text, .md-mdt-fm-note, .md-mdt-use, .md-mdt-bw-legend, .md-mdt-depth-scale",
+            ".md-mdt-scope, .md-mdt-param-name, .md-mdt-node-role, .md-mdt-node-text, .md-mdt-field-label, .md-mdt-field-value, .md-mdt-group-name, .md-mdt-group-note, .md-panel-foot, .md-mdt-tip-tag, .md-mdt-tip-text, .md-mdt-fm-note, .md-mdt-use, .md-mdt-bw-legend, .md-mdt-depth-scale",
           ),
           (el) => parseFloat(getComputedStyle(el).fontSize),
         );

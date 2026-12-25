@@ -87,7 +87,7 @@ test("现代风 CW 操作：通联四拍由真实数据派生，布局与设计�
   );
   await expect(panel.locator(".md-cw-note-tag")).toHaveText("阶段分组");
   await expect(panel.locator(".md-cw-note-row svg")).toHaveCount(1);
-  await expect(panel.locator(".md-cw-panel-foot")).toHaveText(
+  await expect(panel.locator(".md-panel-foot")).toHaveText(
     "QRL? 属于 Q 简语；88 仅用于女士；SK 另有 silent key 含义。",
   );
 

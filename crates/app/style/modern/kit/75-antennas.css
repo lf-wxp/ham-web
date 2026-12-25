@@ -295,11 +295,15 @@
   .md-an-intro {
     max-width: 100ch;
     margin: 0;
-    padding: 10px var(--md-space-4) 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
     text-wrap: pretty;
+  }
+
+  .md-an-register .md-an-intro,
+  .md-an-picker .md-an-intro {
+    padding: var(--md-space-2-5) var(--md-panel-pad) 0;
   }
 
   .md-an-legend {
@@ -307,7 +311,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-1) var(--md-space-3);
-    margin: 10px var(--md-space-4) 4px;
+    margin: 10px var(--md-panel-pad) 4px;
     padding: 7px 0;
     border-top: 1px solid var(--md-border);
     border-bottom: 1px solid var(--md-border);
@@ -338,7 +342,7 @@
   }
 
   .md-an-family {
-    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-panel-pad);
     border-top: 1px solid var(--md-border);
   }
 
@@ -539,11 +543,12 @@
     grid-template-columns: 168px minmax(0, 1fr);
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: 9px var(--md-space-4);
+    padding: 9px var(--md-panel-pad);
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-an-pickrow:last-child {
+    padding-bottom: var(--md-panel-pad);
     border-bottom: 0;
   }
 
@@ -588,7 +593,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
-    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-3);
+    margin-top: var(--md-space-2-5);
   }
 
   .md-an-titem {
@@ -699,16 +704,7 @@
     }
 
     .md-an-intro {
-      padding: 9px 13px 0;
       font-size: var(--md-text-xs);
-    }
-
-    .md-an-legend {
-      margin: 10px 13px 4px;
-    }
-
-    .md-an-family {
-      padding: var(--md-space-3) 13px var(--md-space-3-5);
     }
 
     .md-an-card {
@@ -723,14 +719,6 @@
     .md-an-svg {
       width: 84px;
       height: 58px;
-    }
-
-    .md-an-pickrow {
-      padding: 9px 13px;
-    }
-
-    .md-an-tgrid {
-      padding: var(--md-space-2-5) 13px var(--md-space-3);
     }
   }
 }

@@ -6,9 +6,10 @@
 
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::t;
-use crate::kit_modern::ModernTableBlock;
-use crate::ui::{BarMeter, TableCell, TableEmpty, TableRow};
+use crate::kit_modern::{ModernPanelBody, ModernTableBlock};
+use crate::ui::{BarMeter, TableCell, TableEmpty, TableRow, TextValue};
 
 use super::super::use_log_store;
 
@@ -34,12 +35,11 @@ pub(super) fn ModernDistributionPanel() -> impl IntoView {
   let summary = store.derived.overview;
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.distribution-panel")}</h2>
-        <span class="md-card-meta md-label">{move || t("log.distribution-meta")}</span>
-      </div>
-      <div class="grid gap-3.5 p-3.5 sm:grid-cols-2">
+    <SectionCard
+      title=TextValue::i18n("log.distribution-panel")
+      meta=ViewFn::from(|| t("log.distribution-meta"))
+    >
+      <ModernPanelBody class="grid gap-3.5 sm:grid-cols-2">
         {move || {
           let (modes, bands) = summary.with(|s| (s.modes.clone(), s.bands.clone()));
           let (modes, bands) = (with_share(modes), with_share(bands));
@@ -120,7 +120,7 @@ pub(super) fn ModernDistributionPanel() -> impl IntoView {
             </ModernTableBlock>
           }
         }}
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

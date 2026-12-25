@@ -735,7 +735,6 @@
   .md-bd-section-intro {
     max-width: 96ch;
     margin: 0;
-    padding: 11px 16px 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -748,7 +747,7 @@
   }
 
   .md-bd-etable {
-    padding: 8px 16px 12px;
+    padding: 8px 0 0;
   }
 
   .md-bd-ehead,
@@ -828,7 +827,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
-    margin: 10px 16px 12px;
+    margin: 10px 0 0;
     overflow: hidden;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
@@ -890,7 +889,7 @@
   .md-bd-drill-body {
     display: grid;
     grid-template-columns: minmax(0, .82fr) minmax(0, 1.55fr);
-    margin: 10px 16px 12px;
+    margin: 10px 0 0;
     overflow: hidden;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
@@ -1241,12 +1240,7 @@
     }
 
     .md-bd-section-intro {
-      padding: 9px 13px 0;
       font-size: var(--md-text-xs);
-    }
-
-    .md-bd-etable {
-      padding: 6px 13px 10px;
     }
 
     .md-bd-ehead {
@@ -1292,10 +1286,6 @@
       margin-right: 5px;
     }
 
-    .md-bd-fnindex {
-      margin: 8px 13px 10px;
-    }
-
     /* 先按完整词组换行，避免右对齐的次数挤到编号上。 */
     .md-bd-fnrow {
       display: flex;
@@ -1316,7 +1306,6 @@
 
     .md-bd-drill-body {
       grid-template-columns: minmax(0, 1fr);
-      margin: 8px 13px 10px;
     }
 
     .md-bd-question {

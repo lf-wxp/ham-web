@@ -327,7 +327,7 @@ test("现代风常用频率：页头、频点分布、应急频带与频道台",
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBe(25);
-  await expect(watch.locator(".md-fr-panel-foot")).toHaveText(COPY.zh.watchFoot);
+  await expect(watch.locator(".md-panel-foot")).toHaveText(COPY.zh.watchFoot);
 
   // 02–06 频道台：五层 24 条 + 保护带 + 读法。
   const deck = page.locator(".md-fr-deck");
@@ -415,7 +415,7 @@ test("现代风常用频率：页头、频点分布、应急频带与频道台",
   await expect(read.locator(".md-fr-read-label")).toHaveText(COPY.zh.readLabel);
   await expect(read.locator("p")).toHaveText(COPY.zh.read);
   await expect(tiers.nth(4).locator(".md-fr-read")).toHaveCount(1);
-  await expect(deck.locator(".md-fr-panel-foot")).toHaveText(COPY.zh.deckFoot);
+  await expect(deck.locator(".md-panel-foot")).toHaveText(COPY.zh.deckFoot);
 
   // 28 条用途与保护带原文各出现一次；6 组名与分布短名可能同文（如「遇险与应急」），只查存在。
   const pageText = await page.locator(".md-fr-page").innerText();
@@ -487,7 +487,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-fr-watch-read b")).toHaveText(VALUES.map(([value]) => value));
     await expect(page.locator(".md-fr-watch-read i")).toHaveText(VALUES.map(([, unit]) => unit));
     await expect(page.locator(".md-fr-watch-use")).toHaveText(usages.slice(0, 4));
-    await expect(page.locator(".md-fr-watch .md-fr-panel-foot")).toHaveText(copy.watchFoot);
+    await expect(page.locator(".md-fr-watch .md-panel-foot")).toHaveText(copy.watchFoot);
 
     await expect(page.locator(".md-fr-deck .md-panel-head-title")).toHaveText(copy.deckTitle);
     await expect(page.locator(".md-fr-deck .md-panel-head-meta")).toHaveText(copy.deckMeta);
@@ -512,7 +512,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-fr-guard p")).toHaveText(tr(GUARD_NOTE));
     await expect(page.locator(".md-fr-read-label")).toHaveText(copy.readLabel);
     await expect(page.locator(".md-fr-read p")).toHaveText(copy.read);
-    await expect(page.locator(".md-fr-deck .md-fr-panel-foot")).toHaveText(copy.deckFoot);
+    await expect(page.locator(".md-fr-deck .md-panel-foot")).toHaveText(copy.deckFoot);
 
     await expect(page.locator(".md-fr-page")).not.toContainText("{}");
     await expect(page.locator(".md-fr-page")).not.toContainText("undefined");
@@ -592,11 +592,11 @@ for (const locale of ["zh", "en", "es"] as const) {
           flagOverhang: Math.max(...rows.map((r) => r.flagOverhang)),
           guardCols: cols(".md-fr-guard"),
           readCols: cols(".md-fr-read"),
-          watchFootPadding: cs(".md-fr-watch-foot").paddingLeft,
-          deckFootPadding: cs(".md-fr-deck-foot").paddingLeft,
+          watchFootPadding: cs(".md-fr-watch .md-panel-foot").paddingLeft,
+          deckFootPadding: cs(".md-fr-deck .md-panel-foot").paddingLeft,
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-fr-scope, .md-fr-dist-name, .md-fr-dist-note, .md-fr-dist-head span:first-child, .md-fr-watch-title, .md-fr-watch-count, .md-fr-watch-use, .md-fr-flag, .md-fr-tier-name, .md-fr-tier-count, .md-fr-tier-family, .md-fr-use, .md-fr-guard-label, .md-fr-guard-key span:last-child, .md-fr-guard p, .md-fr-read-label, .md-fr-read p, .md-fr-watch-foot, .md-fr-deck-foot",
+              ".md-fr-scope, .md-fr-dist-name, .md-fr-dist-note, .md-fr-dist-head span:first-child, .md-fr-watch-title, .md-fr-watch-count, .md-fr-watch-use, .md-fr-flag, .md-fr-tier-name, .md-fr-tier-count, .md-fr-tier-family, .md-fr-use, .md-fr-guard-label, .md-fr-guard-key span:last-child, .md-fr-guard p, .md-fr-read-label, .md-fr-read p, .md-fr-watch .md-panel-foot, .md-fr-deck .md-panel-foot",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),
@@ -621,8 +621,8 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.tierFamily, tag).not.toBe("none");
         expect(layout.guardCols, tag).toBe(2);
         expect(layout.readCols, tag).toBe(2);
-        expect(layout.watchFootPadding, tag).toBe("16px");
-        expect(layout.deckFootPadding, tag).toBe("16px");
+        expect(layout.watchFootPadding, tag).toBe("14px");
+        expect(layout.deckFootPadding, tag).toBe("14px");
       } else if (width >= 720) {
         expect(layout.headSideWidth, tag).toBeGreaterThan(width * 0.5);
         expect(layout.distWidth, tag).toBeGreaterThan(width * 0.5);
@@ -635,8 +635,8 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.tierFamily, tag).not.toBe("none");
         expect(layout.guardCols, tag).toBe(2);
         expect(layout.readCols, tag).toBe(2);
-        expect(layout.watchFootPadding, tag).toBe("16px");
-        expect(layout.deckFootPadding, tag).toBe("16px");
+        expect(layout.watchFootPadding, tag).toBe("14px");
+        expect(layout.deckFootPadding, tag).toBe("14px");
       } else {
         expect(layout.distDisplay, tag).toBe("grid");
         expect(layout.distCols, tag).toBe(width >= 480 ? 2 : 1);
@@ -648,8 +648,8 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.tierFamily, tag).toBe("none");
         expect(layout.guardCols, tag).toBe(1);
         expect(layout.readCols, tag).toBe(1);
-        expect(layout.watchFootPadding, tag).toBe("13px");
-        expect(layout.deckFootPadding, tag).toBe("13px");
+        expect(layout.watchFootPadding, tag).toBe("14px");
+        expect(layout.deckFootPadding, tag).toBe("14px");
       }
       expect(layout.bandGap, `${tag} 波段与频率间距`).toBeGreaterThan(2);
       expect.soft(layout.flagGap, `${tag} 单位与旗标间距`).toBeGreaterThanOrEqual(6);

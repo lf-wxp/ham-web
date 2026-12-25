@@ -24,7 +24,6 @@ mod mech_viz;
 mod net_card;
 mod nets_panel;
 mod page;
-mod panel_foot;
 mod tier_row;
 mod tips_panel;
 

@@ -4,10 +4,9 @@ use ham_web_core::ft8::FT8_CONCEPTS;
 use leptos::prelude::*;
 
 use super::mode_plate::ModePlate;
-use super::panel_foot::PanelFoot;
 use super::plates_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn ModePlates() -> impl IntoView {
       meta=TextValue::from(Signal::derive(plates_meta_text))
     >
       <div class="md-ft8-plates">{plates}</div>
-      <PanelFoot>{move || t("knowledge.ft8-plates-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.ft8-plates-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

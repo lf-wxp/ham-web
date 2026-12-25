@@ -18,7 +18,6 @@ mod mode_strip;
 mod monitor;
 mod monitor_trace;
 mod page;
-mod panel_foot;
 mod speed_axis;
 mod tape_panel;
 mod tip_row;

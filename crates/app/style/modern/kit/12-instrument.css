@@ -13,12 +13,16 @@
 
 @layer components {
   /* ---------- 仪器面板：标题行 + 等高正文 ---------- */
+  .md-panel {
+    --md-panel-pad: var(--md-space-3-5);
+  }
+
   .md-panel-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-1-5) var(--md-space-2-5);
-    padding: 10px var(--md-space-3-5);
+    padding: 10px var(--md-panel-pad);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -59,7 +63,7 @@
 
   /* 这些页面在手机上保留面板口径（设计板手机版口径折行），覆盖上方的视觉收起。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page).md-page .md-panel-head-meta {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page).md-page .md-panel-head-meta {
       position: static;
       flex: 0 1 auto;
       width: auto;
@@ -73,11 +77,11 @@
   }
 
   /* 数字通信原理等仪器页的口径和脚注都是正文的一部分，长译文可以换行。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page) .md-panel-head-title {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head-title {
     line-height: 1.55;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page) .md-panel-head-meta {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head-meta {
     min-width: 0;
     max-width: 100%;
     margin-left: auto;
@@ -86,30 +90,18 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-pr-panel-foot, .md-co-panel-foot, .md-bc-panel-foot, .md-sp-panel-foot, .md-au-panel-foot, .md-eme-panel-foot, .md-muf-panel-foot, .md-wp-panel-foot, .md-bd-panel-foot, .md-bp-panel-foot) {
-    margin: 0;
-    padding: 0 var(--md-space-4) var(--md-space-3);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-  }
-
   @media (width < 720px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page) .md-panel-head {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head {
       row-gap: 2px;
     }
 
     /* 换行后口径与标题左对齐，覆盖上方手机档的自动外边距。 */
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page) .md-panel-head-title {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head-title {
       margin-right: 0;
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page) .md-panel-head .md-panel-head-meta {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head .md-panel-head-meta {
       margin-left: 0;
-    }
-
-    :is(.md-am-panel-foot, .md-atv-panel-foot, .md-mdm-panel-foot, .md-dm-panel-foot, .md-mdt-panel-foot, .md-dcm-panel-foot, .md-lor-panel-foot, .md-dsp-panel-foot, .md-dvn-panel-foot, .md-rt-panel-foot, .md-ft8-panel-foot, .md-gnu-panel-foot, .md-apr-panel-foot, .md-sv-panel-foot, .md-ws-panel-foot, .md-pkt-panel-foot, .md-fr-panel-foot, .md-pr-panel-foot, .md-co-panel-foot, .md-bc-panel-foot, .md-sp-panel-foot, .md-au-panel-foot, .md-eme-panel-foot, .md-muf-panel-foot, .md-wp-panel-foot, .md-bd-panel-foot, .md-bp-panel-foot) {
-      padding-inline: 13px;
     }
   }
 
@@ -121,27 +113,56 @@
     flex-shrink: 0;
   }
 
-  .md-panel-body {
-    padding: var(--md-space-3-5);
+  /* 同一档外沿留白只由一层提供：默认正文，或贴边正文里的脚注。 */
+  .md-panel-body,
+  .md-panel-foot {
+    padding: var(--md-panel-pad);
   }
 
-  /* 面板正文贴边（`ModernPanel` 的 `flush`）：列表 / 表格自己带内距。 */
   .md-panel-body[data-flush="true"] {
     padding: 0;
   }
 
+  .md-panel-body[data-stack="true"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-panel-body:not([data-flush]) > .md-panel-foot {
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .md-panel-foot {
+    margin: 0;
+    padding-top: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-panel-foot[data-join] {
+    padding-top: var(--md-space-2-5);
+  }
+
+  .md-panel-foot[data-join="divided"] {
+    border-top: 1px solid var(--md-border);
+  }
+
   /* ---------- 仪器页要点（ModernTipsPanel）：序号 + 派生标签 + 原文 ---------- */
-  :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips) {
+  :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
     display: flex;
     flex-direction: column;
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
+  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
     display: grid;
     grid-template-columns: 40px 64px minmax(0, 1fr);
     grid-template-areas: "no tag text";
     gap: 8px 14px;
-    padding: 11px var(--md-space-4) var(--md-space-3);
+    padding: 11px var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -149,31 +170,31 @@
      Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
   @supports (grid-template-columns: subgrid) {
     @media (width >= 720px) {
-      :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips) {
+      :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
         display: grid;
-        grid-template-columns: calc(var(--md-space-4) + 40px) minmax(64px, max-content) minmax(0, 1fr);
+        grid-template-columns: calc(var(--md-panel-pad) + 40px) minmax(64px, max-content) minmax(0, 1fr);
         column-gap: 14px;
       }
 
-      :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
+      :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
       }
     }
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip):first-child {
+  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):first-child {
     border-top: 0;
   }
 
-  :is(.md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no, .md-dvn-tip-no) {
+  :is(.md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no, .md-dvn-tip-no, .md-mdm-rule-no) {
     grid-area: no;
     padding-top: 1px;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
   }
 
-  :is(.md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag, .md-dvn-tip-tag) {
+  :is(.md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag, .md-dvn-tip-tag, .md-mdm-rule-tag) {
     grid-area: tag;
     align-self: start;
     justify-self: start;
@@ -188,7 +209,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text, .md-dvn-tip-text) {
+  :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text, .md-dvn-tip-text, .md-mdm-rule-text) {
     grid-area: text;
     margin: 0;
     color: var(--md-fg);
@@ -198,13 +219,13 @@
   }
 
   @media (width < 720px) {
-    :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip) {
+    :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
       grid-template-columns: 30px minmax(0, 1fr);
       grid-template-areas:
         "no tag"
         "no text";
       gap: 4px 10px;
-      padding: 9px 13px 10px;
+      padding-block: 9px 10px;
     }
 
     /* 数字语音组网的要点正文在设计板窄屏不降字号（13px / 1.75），不进这两条列表。 */
@@ -215,6 +236,21 @@
     :is(.md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text) {
       font-size: var(--md-text-xs);
     }
+  }
+
+  /* 全宽行保留内部分隔线，只在收尾一行把底距对齐外沿。 */
+  :is(.md-ms-shower, .md-ms-op, .md-lc-note, .md-zn-concept, .md-dsp-station,
+      .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):last-child {
+    padding-bottom: var(--md-panel-pad);
+  }
+
+  /* 内收列表靠正文留出首尾间距，行间距只出现在条目之间。 */
+  :is(.md-au-op, .md-eme-op, .md-eme-req):first-child {
+    padding-top: 0;
+  }
+
+  :is(.md-au-op, .md-eme-op, .md-eme-req, .md-bd-erow):last-child {
+    padding-bottom: 0;
   }
 
   /* ---------- 分区头：A / GEOMETRY 建模 · 几何 ---------- */

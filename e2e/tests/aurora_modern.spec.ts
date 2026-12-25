@@ -274,7 +274,7 @@ async function openAurora(
       .poll(
         () =>
           page
-            .locator(".md-au-concept h3")
+            .locator(".md-au-concepts .md-knowledge-concept h3")
             .first()
             .evaluate((el) => el.textContent || ""),
         { message: `${locale} 概念卡标题译文` },
@@ -425,15 +425,17 @@ test("现代风极光通信：页头椭圆仪与 01 六概念卡", async ({ page
   await expect(conceptsTitle).toHaveText(c.conceptsTitle);
   await expect(conceptsTitle).toHaveJSProperty("tagName", "H2");
   await expect(concepts.locator(".md-panel-head-meta")).toHaveText("6 条");
-  const cards = concepts.locator(".md-au-concept");
+  const cards = concepts.locator(".md-knowledge-grid > article.md-knowledge-concept");
   await expect(cards).toHaveCount(6);
-  await expect(concepts.locator(".md-au-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-  await expect(concepts.locator(".md-au-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-  await expect(concepts.locator(".md-au-concept h3")).toHaveText(CONCEPTS.map((x) => x.term));
-  await expect(concepts.locator(".md-au-concept p")).toHaveText(CONCEPTS.map((x) => x.text));
-  await expect(concepts.locator(".md-au-c-read span")).toHaveText(CONCEPTS.map((x) => x.readLabel));
-  await expect(concepts.locator(".md-au-c-read b")).toHaveText(CONCEPTS.map((x) => x.read));
-  await expect(concepts.locator(".md-au-c-read b").first()).toHaveCSS(
+  await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+  await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+  await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => x.term));
+  await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => x.text));
+  const read = cards.locator(".md-knowledge-read");
+  await expect(read.locator("span")).toHaveText(CONCEPTS.map((x) => x.readLabel));
+  await expect(read.locator("b")).toHaveText(CONCEPTS.map((x) => x.read));
+  await expect(read.first()).toHaveCSS("border-top-style", "dashed");
+  await expect(read.locator("b").first()).toHaveCSS(
     "color",
     await tokenColor(page, "--md-blue"),
   );
@@ -490,7 +492,7 @@ test("现代风极光通信：02 波段台、03 判据与判读链、04 操作�
     "color",
     await tokenColor(page, "--md-fg-muted"),
   );
-  await expect(bands.locator(".md-au-panel-foot")).toHaveText(c.bandsFoot);
+  await expect(bands.locator(".md-panel-foot")).toHaveText(c.bandsFoot);
 
   const forecast = page.locator(".md-au-forecast");
   await expect(forecast).toHaveAttribute("aria-labelledby", "md-au-forecast-title");
@@ -523,7 +525,7 @@ test("现代风极光通信：02 波段台、03 判据与判读链、04 操作�
   await expect(arrows).toHaveCount(3);
   await expect(arrows).toHaveText(["→", "→", "→"]);
   for (const arrow of await arrows.all()) await expect(arrow).toHaveAttribute("aria-hidden", "true");
-  await expect(forecast.locator(".md-au-panel-foot")).toHaveText(c.forecastFoot);
+  await expect(forecast.locator(".md-panel-foot")).toHaveText(c.forecastFoot);
 
   const ops = page.locator(".md-au-ops");
   await expect(ops).toHaveAttribute("aria-labelledby", "md-au-ops-title");
@@ -531,9 +533,15 @@ test("现代风极光通信：02 波段台、03 判据与判读链、04 操作�
   await expect(opsTitle).toHaveText("04 操作要点 / OPERATING");
   await expect(opsTitle).toHaveJSProperty("tagName", "H2");
   await expect(ops.locator(".md-panel-head-meta")).toHaveText("5 条");
-  await expect(ops.locator(".md-au-op")).toHaveCount(5);
-  await expect(ops.locator(".md-au-op-no")).toHaveText(TIPS.map((x) => x.no));
-  await expect(ops.locator(".md-au-op-tag")).toHaveText(TIPS.map((x) => x.tag));
+  const tips = ops.locator("ol.md-knowledge-ops > li.md-au-op");
+  await expect(tips).toHaveCount(5);
+  await expect(tips.first()).toHaveCSS("padding-top", "0px");
+  await expect(tips.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+  await expect(tips.locator(".md-knowledge-op-no").first()).toHaveCSS(
+    "color",
+    await tokenColor(page, "--md-accent-ink"),
+  );
+  await expect(tips.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => x.tag));
   await expect(ops.locator(".md-au-op p")).toHaveText(TIPS.map((x) => x.text));
   await expect(ops.locator(".md-au-op p").nth(3)).toContainText("不要误判为设备或馈线故障");
 
@@ -611,14 +619,15 @@ for (const locale of ["zh", "en", "es"] as const) {
 
     await expect(page.locator(".md-au-concepts .md-panel-head-title")).toHaveText(c.conceptsTitle);
     await expect(page.locator(".md-au-concepts .md-panel-head-meta")).toHaveText(c.conceptsMeta);
-    await expect(page.locator(".md-au-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-    await expect(page.locator(".md-au-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-    await expect(page.locator(".md-au-concept h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
-    await expect(page.locator(".md-au-concept p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
-    await expect(page.locator(".md-au-c-read span")).toHaveText(
+    const cards = page.locator(".md-au-concepts .md-knowledge-concept");
+    await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+    await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+    await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
+    await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
+    await expect(cards.locator(".md-knowledge-read span")).toHaveText(
       CONCEPTS.map((x) => tr(x.readLabel)),
     );
-    await expect(page.locator(".md-au-c-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
+    await expect(cards.locator(".md-knowledge-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
 
     await revealAll(page);
     await expect(page.locator(".md-au-bands .md-panel-head-title")).toHaveText(c.bandsTitle);
@@ -629,7 +638,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-au-band-freq")).toHaveText(BANDS.map((b) => b.freq));
     await expect(page.locator(".md-au-band p")).toHaveText(BANDS.map((b) => tr(b.note)));
     await expect(page.locator(".md-au-band-role")).toHaveText(BANDS.map((b) => tr(b.role)));
-    await expect(page.locator(".md-au-bands .md-au-panel-foot")).toHaveText(c.bandsFoot);
+    await expect(page.locator(".md-au-bands .md-panel-foot")).toHaveText(c.bandsFoot);
 
     await expect(page.locator(".md-au-forecast .md-panel-head-title")).toHaveText(c.forecastTitle);
     await expect(page.locator(".md-au-forecast .md-panel-head-meta")).toHaveText(c.forecastMeta);
@@ -648,12 +657,12 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-au-chain li:not(.md-au-chain-arrow) i")).toHaveText(
       CHAIN.map((n) => tr(n.role)),
     );
-    await expect(page.locator(".md-au-forecast .md-au-panel-foot")).toHaveText(c.forecastFoot);
+    await expect(page.locator(".md-au-forecast .md-panel-foot")).toHaveText(c.forecastFoot);
 
     await expect(page.locator(".md-au-ops .md-panel-head-title")).toHaveText(c.opsTitle);
     await expect(page.locator(".md-au-ops .md-panel-head-meta")).toHaveText(c.opsMeta);
-    await expect(page.locator(".md-au-op-no")).toHaveText(TIPS.map((x) => x.no));
-    await expect(page.locator(".md-au-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
+    await expect(page.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+    await expect(page.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
     await expect(page.locator(".md-au-op p")).toHaveText(TIPS.map((x) => tr(x.text)));
 
     await expect(page.locator(".md-au-page")).not.toContainText("{}");
@@ -699,7 +708,7 @@ for (const locale of ["zh", "en", "es"] as const) {
               });
             }),
           );
-        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-au-concept"));
+        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-concept"));
         const bandRows = Array.from(root.querySelectorAll<HTMLElement>(".md-au-band"));
         const bandNames = Array.from(root.querySelectorAll<HTMLElement>(".md-au-band-name"));
         const chain = q(".md-au-chain");
@@ -711,7 +720,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           (el) => el.children.length === 0 && /\p{Script=Han}/u.test(el.textContent || ""),
         );
         const head = q(".md-page-head");
-        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-au-op-tag"));
+        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-op-tag"));
         const lite = q(".md-au-inst-lite");
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -752,7 +761,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           preserve: svg.getAttribute("preserveAspectRatio"),
           sx: svgCtms ? Math.abs(svgCtms.a) : 0,
           sy: svgCtms ? Math.abs(svgCtms.d) : 0,
-          conceptCols: cols(".md-au-concept-grid"),
+          conceptCols: cols(".md-knowledge-grid"),
           bandCols: cols(".md-au-band"),
           bandNames: bandNames.map((name) => ({
             text: name.textContent,
@@ -779,11 +788,11 @@ for (const locale of ["zh", "en", "es"] as const) {
           forecastHeight: q(".md-au-forecast").offsetHeight,
           opsHeight: q(".md-au-ops").offsetHeight,
           rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-          cardOverhang: overhang(cards, "h3, p, .md-au-c-read > *"),
+          cardOverhang: overhang(cards, "h3, p, .md-knowledge-read > *, .md-knowledge-top > *"),
           bandOverhang: overhang(bandRows, ".md-au-band-id > *, p, .md-au-band-role"),
           fcOverhang: overhang(fcCards, ".md-au-fc-top > *, .md-au-fc-read > *, h3, p"),
-          opOverhang: overhang(ops, ".md-au-op-no, .md-au-op-tag, p"),
-          cardTitle: cs(".md-au-concept h3").fontSize,
+          opOverhang: overhang(ops, ".md-knowledge-op-no, .md-knowledge-op-tag, p"),
+          cardTitle: cs(".md-knowledge-concept h3").fontSize,
           panelTitleMin: Math.min(
             ...Array.from(root.querySelectorAll<HTMLElement>(".md-panel-head-title"), (el) =>
               parseFloat(getComputedStyle(el).fontSize),

@@ -308,11 +308,6 @@
   text-wrap: pretty;
 }
 
-.s9-aa-foot {
-  padding: 10px 16px 13px;
-  border-top: 1px solid var(--line);
-}
-
 .s9-aa-chain {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

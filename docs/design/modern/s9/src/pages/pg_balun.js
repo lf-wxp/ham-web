@@ -313,12 +313,11 @@ S9.B.pg_balun = () => {
       </div>
       <p class="s9-bn-sub">平衡-不平衡转换 · 阻抗变换 · 共模抑制</p>
       <p class="s9-bn-intro">静态速查：先把 ${P.concepts} 条概念分成「转换方向」与「实现方式」，再按阻抗比读 ${P.ratios} 条典型用途，最后用 ${P.tips} 条要点选材质、匝数与功率。页尾没有自测与相关主题 —— /balun 未登记外壳映射；本页不提供选型计算器。</p>
-      <div class="s9-bn-readpath" role="list" aria-label="本页读法顺序">
-        <span class="s9-bn-readpath-label s9-mono" aria-hidden="true">READ PATH</span>
-        <span role="listitem" data-tone="blue"><b class="s9-mono">01</b>认类型</span>
-        <span role="listitem" data-tone="accent"><b class="s9-mono">02</b>配阻抗</span>
-        <span role="listitem" data-tone="green"><b class="s9-mono">03</b>绕扼流圈</span>
-      </div>
+      ${F.readPath('bn', [
+        ['01', '认类型', 'blue'],
+        ['02', '配阻抗', 'accent'],
+        ['03', '绕扼流圈', 'green'],
+      ])}
       <div class="s9-bn-index" role="list" aria-label="5 条概念索引">
         ${S9.BN_CONCEPTS.map(c => `<span role="listitem"><b class="s9-mono">${escText(c.no)}</b>${escText(c.term)}</span>`).join('')}
       </div>
@@ -339,12 +338,12 @@ S9.B.pg_balun = () => {
   </div>`;
 
   /* ---------- 4 项读数 ---------- */
-  const readout = `<div class="s9-bn-readout" role="list" aria-label="本页规模读数" ${S9.attrI(2)}>
-    <div class="s9-bn-readout-cell" data-tone="blue" role="listitem"><b class="s9-mono">${P.concepts}</b><span>条概念</span><i>${P.direction} 转换方向 · ${P.impl} 实现方式</i></div>
-    <div class="s9-bn-readout-cell" data-tone="accent" role="listitem"><b class="s9-mono">${P.ratios}</b><span>条阻抗比</span><i>${P.groups} 个比值 · 含 2 条 4:1</i></div>
-    <div class="s9-bn-readout-cell" data-tone="gold" role="listitem"><b class="s9-mono">${P.tips}</b><span>条要点</span><i>材质 · 匝数 · 功率 · 优先</i></div>
-    <div class="s9-bn-readout-cell" data-tone="green" role="listitem"><b class="s9-mono">${P.segments}</b><span>段原文</span><i>10 + 15 + 4 · 逐字照录</i></div>
-  </div>`;
+  const readout = F.readoutStrip('bn', [
+    [P.concepts, '条概念', `${P.direction} 转换方向 · ${P.impl} 实现方式`, 'blue'],
+    [P.ratios, '条阻抗比', `${P.groups} 个比值 · 含 2 条 4:1`, 'accent'],
+    [P.tips, '条要点', '材质 · 匝数 · 功率 · 优先', 'gold'],
+    [P.segments, '段原文', '10 + 15 + 4 · 逐字照录', 'green'],
+  ], 2);
 
   /* ---------- 01 类型判读 ---------- */
   const identify = `${F.panel('', '', `
@@ -382,11 +381,11 @@ S9.B.pg_balun = () => {
   const build = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="bn-build-h">绕制与选型：4 条要点</h3>
     <div class="s9-bn-subhead"><span class="s9-mono">材质 / CORE MIX</span><span class="s9-mono">按频段选 · 原文 01</span></div>
-    <div class="s9-bn-mix" tabindex="0" role="region" aria-label="磁环材质表（可横向滚动）">${F.table(
+    ${F.table(
       ['型号 / MIX', '原文频段与用法 / FROM TIP 01'],
       S9.BN_MIXES,
-      { density: 'compact' },
-    )}</div>
+      { density: 'compact', scrollClass: 's9-bn-mix', ariaLabel: '磁环材质表' },
+    )}
     <p class="s9-bn-raw"><span class="s9-mono">原文 01</span>${escText(tipText('mix'))}</p>
     <div class="s9-bn-build-cards">
       <article class="s9-bn-build-card" data-tone="green">

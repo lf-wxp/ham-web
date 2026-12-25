@@ -72,7 +72,7 @@ test("现代风考试日程：查证台结构、真实清单与唯一主行动",
   await expect(crac).toHaveAttribute("rel", "noopener noreferrer");
   await expect(crac).toHaveAttribute("title", "在新窗口打开 CRAC 官网");
   await expect(page.locator(".md-exs-ch-none")).toHaveText(["无统一网址", "无统一网址"]);
-  await expect(page.locator(".md-exs-panel .md-note-row .md-exs-note")).toHaveText([
+  await expect(page.locator(".md-exs-panel .md-panel-foot")).toHaveText([
     "只有 CRAC 有统一官网；省级机构与考点各写各的入口，没有统一网址。",
     "这 5 项决定「报了名能不能进考场」；公告里没写的，按报名渠道问清楚。",
   ]);

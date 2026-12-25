@@ -6,7 +6,7 @@ use super::super::PROSIGNS;
 use super::{MorseTape, PROSIGNS_ID, use_studio};
 use crate::data::core_text_tracked;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -61,9 +61,7 @@ pub(super) fn MorseSheetProsigns() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-morse-sheet-foot">
-        <span class="md-morse-note">{move || t("morse.prosigns-foot")}</span>
-      </div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("morse.prosigns-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

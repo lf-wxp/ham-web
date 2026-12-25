@@ -7,7 +7,7 @@ use super::super::windows_intro_text;
 use super::window_row::WindowRow;
 use super::windows_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -29,7 +29,7 @@ pub(super) fn WindowsPanel() -> impl IntoView {
     >
       <p class="md-bp-intro">{windows_intro_text}</p>
       <div class="md-bp-window-list">{rows}</div>
-      <ModernPanelFoot class="md-bp-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.bp-windows-foot")}
       </ModernPanelFoot>
     </ModernPanel>

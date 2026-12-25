@@ -198,14 +198,12 @@ S9.B.pg_coordination = () => {
   `, { className: 's9-co-tiers', rawBody: true, attrs: `aria-labelledby="co-tiers" ${S9.attrI(3)}`, tag: 'section' })}`;
 
   /* ---------- 03 区际矩阵 ---------- */
-  const bandRow = ([band, r1, r23], i) => `<tr role="row">
-    <th scope="row" role="rowheader" data-label="${escText(S9.CO_HEADERS[0])}">
-      <span class="s9-co-band-no s9-mono">0${i + 1}</span>
-      <span class="s9-co-band s9-mono">${escText(band)}</span>
-    </th>
-    <td role="cell" data-label="${escText(S9.CO_HEADERS[1])}"><span class="s9-co-region-text">${escText(r1)}</span></td>
-    <td role="cell" data-label="${escText(S9.CO_HEADERS[2])}"><span class="s9-co-region-text">${escText(r23)}</span></td>
-  </tr>`;
+  const bandRow = ([band, r1, r23], i) => [
+    `<span class="s9-co-band-no s9-mono">0${i + 1}</span>
+     <span class="s9-co-band s9-mono">${escText(band)}</span>`,
+    `<span class="s9-co-region-text">${escText(r1)}</span>`,
+    `<span class="s9-co-region-text">${escText(r23)}</span>`,
+  ];
 
   const matrix = `${F.panel('', '', `
     <div class="s9-co-section-head">
@@ -215,14 +213,10 @@ S9.B.pg_coordination = () => {
       <span class="s9-co-section-count s9-mono">${C.bands} 波段 × ${C.regions} 区 · ${C.regionColumns} 列读数</span>
       <span class="s9-co-section-tail s9-mono">区间照录 · 不做判定</span>
     </div>
-    <div class="s9-co-matrix-wrap">
-      <table class="s9-co-matrix" role="table" aria-label="IARU 三区波段差异">
-        <thead role="rowgroup">
-          <tr role="row">${S9.CO_HEADERS.map(h => `<th scope="col" role="columnheader">${escText(h)}</th>`).join('')}</tr>
-        </thead>
-        <tbody role="rowgroup">${S9.CO_BANDS.map(bandRow).join('')}</tbody>
-      </table>
-    </div>
+    ${F.table(S9.CO_HEADERS, S9.CO_BANDS.map(bandRow), {
+      reflow: 'grouped', className: 's9-co-matrix', scrollClass: 's9-co-matrix-wrap',
+      ariaLabel: 'IARU 三区波段差异', monoFirstCol: false,
+    })}
     <div class="s9-co-matrix-read">
       <span class="s9-co-read-label s9-mono">读法 / READ</span>
       <div class="s9-co-read-body">

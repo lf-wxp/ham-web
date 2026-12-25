@@ -198,7 +198,6 @@
   }
 
   .md-rl-index-panel .md-panel-head {
-    padding: 10px 12px;
     gap: 8px;
     background-color: var(--md-surface-2);
   }
@@ -330,16 +329,11 @@
     color: var(--md-accent-ink);
   }
 
-  .md-rl-index-foot {
+  .md-rl-index-panel .md-panel-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 6px;
-    padding: 8px 12px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
-    line-height: 1.5;
   }
 
   .md-rl-index-foot-label {
@@ -821,10 +815,6 @@
       grid-template-columns: 22px minmax(0, 1fr) 28px 30px;
       gap: 5px;
       padding: 0 4px;
-    }
-
-    .md-rl-index-foot {
-      padding: 8px 12px;
     }
 
     .md-rl-art {

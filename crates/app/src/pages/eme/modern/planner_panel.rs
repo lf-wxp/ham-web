@@ -46,7 +46,6 @@ pub(super) fn PlannerPanel(state: PlannerState) -> impl IntoView {
     <ModernPanel
       class="md-eme-planner"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-eme-planner-title"
       aria_labelledby="md-eme-planner-title"
       title=TextValue::i18n("knowledge.eme-planner-title")

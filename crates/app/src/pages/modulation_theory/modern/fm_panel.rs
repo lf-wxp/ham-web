@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::fm_card::FmCard;
 use super::fm_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -31,7 +30,7 @@ pub(super) fn FmPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-mdt-fm-grid">{cards}</div>
-      <PanelFoot>{move || t("knowledge.mdt-fm-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.mdt-fm-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

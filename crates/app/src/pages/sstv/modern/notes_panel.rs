@@ -4,10 +4,9 @@ use ham_web_core::sstv::SSTV_TIPS;
 use leptos::prelude::*;
 
 use super::notes_meta_text;
-use super::panel_foot::PanelFoot;
 use super::tip_row::TipRow;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn NotesPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(notes_meta_text))
     >
       <div class="md-sv-notes">{rows}</div>
-      <PanelFoot>{move || t("knowledge.sv-notes-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.sv-notes-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

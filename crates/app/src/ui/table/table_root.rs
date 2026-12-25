@@ -5,8 +5,17 @@ use leptos::prelude::*;
 use crate::cn::cn;
 use crate::ui::TextValue;
 
-use super::scroll_overflow::use_scroll_overflow;
+use super::ScrollRegion;
 use super::shared::{TableDensity, table_class};
+
+/// 用卡片取代横滚的现代风表格。列的语义和数据不随断点改变。
+#[derive(Clone, Copy)]
+pub enum TableReflow {
+  /// 每项一行标签、一行数值，两项并排（<900px）。
+  Pairs,
+  /// 行标题在左，同一组多项读数在右（<480px）。
+  Grouped,
+}
 
 /// 表格根：外层 `overflow-x-auto` 滚动容器（移动端列宽保不住的兜底），内层 `<table>`。
 ///
@@ -28,41 +37,48 @@ pub fn Table(
   #[prop(optional, into)] wrapper_class: String,
   #[prop(optional)] tabindex: Option<&'static str>,
   #[prop(optional)] role: Option<&'static str>,
-  /// 密度：默认标准（8/12 内距）；行数 ≥ 15 的表用 [`TableDensity::Compact`]（判据与例外见
+  /// 密度：默认标准；行数 ≥ 15 的表用 [`TableDensity::Compact`]（判据与例外见
   /// `docs/ui/modern.md` §4.3）。
   #[prop(optional)]
   density: TableDensity,
+  /// 卡片表由行布局定义单元格密度，不叠加通用表格或旧工具表的层外内距。
+  #[prop(optional)]
+  reflow: Option<TableReflow>,
   children: Children,
 ) -> impl IntoView {
   let aria_label = aria_label.filter(|v| !v.is_empty());
-  let region_label = aria_label.clone();
-  let container = NodeRef::<leptos::html::Div>::new();
-  // 溢出才可聚焦：检测与观察器的生命周期见 `use_scroll_overflow`。
-  let scrollable = use_scroll_overflow(container);
-
-  let wrapper_role = move || role.or(scrollable.get().then_some("region"));
-  let wrapper_tabindex = move || tabindex.or(scrollable.get().then_some("0"));
-  // `aria-label` 在无 role 的 `div` 上不被支持（axe: aria-prohibited-attr）。
-  // 只有容器确有区域语义（溢出可滚，或调用方明确要 region）时才把名字挂上去，名字跟着 role 走；
-  // 与 `ScrollRegion` 同一口径。不溢出时名字只留给内层 `<table>`。
-  let wrapper_label =
-    move || wrapper_role().and_then(|_| region_label.as_ref().map(TextValue::get));
+  let cards = reflow
+    .filter(|_| crate::kit::is_modern_at_mount())
+    .map(|layout| match layout {
+      TableReflow::Pairs => "pairs",
+      TableReflow::Grouped => "grouped",
+    });
+  let (wrapper, table) = if cards.is_some() {
+    // 仪器卡片表可有外边距，容器用块级自动宽度，不能叠加 w-full。
+    (wrapper_class, cn(&["md-table-reflow", &class]))
+  } else {
+    (
+      cn(&["relative w-full overflow-x-auto", &wrapper_class]),
+      table_class(borderless, density, &class),
+    )
+  };
   view! {
-    <div
-      node_ref=container
-      class=cn(&["relative w-full overflow-x-auto", &wrapper_class])
-      data-slot="table-container"
-      tabindex=wrapper_tabindex
-      role=wrapper_role
-      aria-label=wrapper_label
+    <ScrollRegion
+      class=wrapper
+      attr:data-slot="table-container"
+      tabindex=tabindex
+      role=role
+      aria_label=aria_label.clone().unwrap_or_default()
     >
       <table
         data-slot="table"
+        data-reflow=cards
+        role=cards.map(|_| "table")
         aria-label=move || aria_label.as_ref().map(TextValue::get)
-        class=table_class(borderless, density, &class)
+        class=table
       >
         {children()}
       </table>
-    </div>
+    </ScrollRegion>
   }
 }

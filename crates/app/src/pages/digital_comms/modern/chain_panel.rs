@@ -19,7 +19,6 @@ pub(super) fn ChainPanel() -> impl IntoView {
     <ModernPanel
       class="md-dcm-chain-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.dcm-chain-panel")
       meta=meta
     >

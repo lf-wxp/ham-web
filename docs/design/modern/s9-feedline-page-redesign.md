@@ -241,7 +241,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ≥ 1025 | 1,114 / 1,064（1440 实测） | 左文右 340px 驻波表 | 4 格 | 3 组行，右 236px | 链路横排 + 3 卡 + 2 × 2 | 四列阶梯 | 两格 |
 | 1280（≥1025 同档） | 954 / 904（实测） | 同桌面 | 4 格 | 3 组行，右 236px | 链路横排 + 3 卡 + 2 × 2 | 四列阶梯 | 两格 |
-| 901–1024 | 698 / 648（1024 实测） | 纵排，驻波表整宽（无限宽） | 2 × 2 | 3 组行，右 200px | 链路横排 + 3 卡 + 2 × 2 | 两列（主文 + 读数） | 两格 |
+| 901–1024 | 698 / 648（1024 实测） | 纵排，驻波表整宽（无限宽） | 1024 为 4 格，其余 2 × 2 | 3 组行，右 200px | 链路横排 + 3 卡 + 2 × 2 | 两列（主文 + 读数） | 两格 |
 | 721–900 | 643 / 593（721 实测） | 纵排，驻波表整宽 | 2 × 2 | 3 组行，右 200px | 链路横排 + 器件单列 + 2 × 2 | 两列 | 两格 |
 | 641–720 | 642 / 592（720 实测） | 纵排，驻波表收五段速览 | 2 × 2 | 单列、损耗条整宽 | 链路纵排 + 器件单列 + 2 × 2 | 单列 | 单列 |
 | 481–640 | 562 / 512（640 实测） | 纵排，五段速览 | 2 × 2 | 单列 | 链路纵排 + 器件单列 + 读数单列 | 单列 | 单列 |
@@ -258,7 +258,7 @@
 | 块 | 1440 | 390 | 说明 |
 | --- | --- | --- | --- |
 | 页头 | **324** | **488** | 标题 / 英文 / 计数 / scope / 三档读法 / tag + 驻波表；窄屏驻波表收五段速览 |
-| 4 项读数 | **72** | **180** | 桌面 4 格；≤1024 2 × 2 |
+| 4 项读数 | **72** | **180** | 桌面 4 格；<1024 时 2 × 2 |
 | 01 馈线册 | **882** | **1,524** | 桌面 3 组 7 行；≤720 单列、损耗条整宽 |
 | 02 匹配与读数 | **881** | **2,309** | 桌面链路 + 3 卡 + 2 × 2；≤720 链路纵排、全部单列 |
 | 03 失配阶梯 | **595** | **1,403** | 桌面四列；≤720 单列、反射条整宽 |
@@ -704,8 +704,8 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 
 现代风 `/feedline` 已按本方案落成 S9「匹配链路台」（MATCHING LINE BENCH），像素风保留旧版「页头 + 三段卡片」。审核记录见[审核记录](#review)。
 
-- **文件与划分**：`crates/app/src/pages/feedline/mod.rs` 按皮肤派发（设标题 `shell.matching-feedlines`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `feedline.rs` 拆为 `pixel.rs`（`PixelFeedlinePage`，保留原三段卡片与 `use_knowledge_i18n`）。现代风拆为 `crates/app/src/pages/feedline/modern/` 的 18 个文件：`page.rs`（页头、读数与 01 馈线册同步挂载，02 匹配与读数与 03 失配阶梯各包 `Deferred`）、`head.rs`、`head_side.rs`、`gauge.rs`、`gauge_svg.rs`、`gauge_lite.rs`、`readouts.rs`、`readout.rs`、`lines_panel.rs`、`line_group.rs`、`line_row.rs`、`match_panel.rs`、`chain.rs`、`device_card.rs`、`read_card.rs`、`ladder_panel.rs`、`step_row.rs`、`mod.rs`（词条键表、文案 / 计数 / 格式化助手与 4 条单测）。
-- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`ModernPanelFoot`（三个面板脚注）、`Deferred`、`TextValue`、`kit_modern::use_svg_width`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n, core_text_tracked}`、`util::set_title`、`kit::is_modern_at_mount()`。未新增跨页通用组件；页内组件按一文件一组件拆分（驻波表、驻波表 SVG 与窄屏速览分开，馈线组与行分开）。
+- **文件与划分**：`crates/app/src/pages/feedline/mod.rs` 按皮肤派发（设标题 `shell.matching-feedlines`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `feedline.rs` 拆为 `pixel.rs`（`PixelFeedlinePage`，保留原三段卡片与 `use_knowledge_i18n`）。现代风拆为 `crates/app/src/pages/feedline/modern/` 的 17 个文件：`page.rs`（页头、读数与 01 馈线册同步挂载，02 匹配与读数与 03 失配阶梯各包 `Deferred`）、`head.rs`、`head_side.rs`、`gauge.rs`、`gauge_svg.rs`、`gauge_lite.rs`、`readouts.rs`（共用 `ModernReadoutBand`）、`lines_panel.rs`、`line_group.rs`、`line_row.rs`、`match_panel.rs`、`chain.rs`、`device_card.rs`、`read_card.rs`、`ladder_panel.rs`、`step_row.rs`、`mod.rs`（词条键表、文案 / 计数 / 格式化助手与 4 条单测）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby` + `id`）、`ModernPanelFoot`（三个面板脚注）、`Deferred`、`TextValue`、`kit_modern::use_svg_width`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n, core_text_tracked}`、`util::set_title`、`kit::is_modern_at_mount()`。页头复用 `ModernDomainTag`、`ModernReadPath`；页内组件按一文件一组件拆分（驻波表、驻波表 SVG 与窄屏速览分开，馈线组与行分开）。
 - **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::feedline::{FEEDLINES, MATCHING, MISMATCH}`（7 条馈线 21 字段 + 7 条概念 14 字段 + 5 档失配 10 字段 = 45 段）。新增 core 呈现派生（均有单测）：
   - `FeedlineGroup`（`ALL` / `key`）、`FeedlineVelocityRow`、`FeedlineBenchRow`、`FEEDLINE_LOSS_SCALE_DB = 12`、`reference_loss_db`（从说明句解析「14MHz 约 N dB/100m」）、`feedline_bench_row`、`feedline_group_count`、`feedline_loss_pct`（0–12 线性）；75Ω 同轴与梯形线原文没有 14MHz 损耗，`loss_db_per_100m` 为 `None`，不引用 `FEEDLINE_SPECS`。
   - `MATCHING_CONVERSIONS`（第 6 条原文的三组换算）、`MISMATCH_REFLECT_SCALE_PCT = 30`、`ReflectedPct`、`LossReading`、`MismatchBenchStep`、`MISMATCH_BENCH`、`reflected_bar_pct`（>25% 档按满条 100%）；反射百分比与损耗读数分开建模，端点见 §4.5。

@@ -40,7 +40,6 @@ pub(super) fn FlowPanel() -> impl IntoView {
     <ModernPanel
       class="md-gnu-flow-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.gnu-flow-panel")
       meta=TextValue::from(Signal::derive(flow_meta_text))
     >

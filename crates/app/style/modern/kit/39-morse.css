@@ -1660,15 +1660,6 @@
     text-align: end;
   }
 
-  .md-morse-sheet-foot {
-    padding: 6px 12px 8px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-morse-sheet-foot .md-morse-note {
-    margin: 0;
-  }
-
   /* ---------- 三项听抄 ---------- */
   .md-morse-aux {
     display: flex;
@@ -2317,10 +2308,10 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .md-morse-digits .md-morse-sheet-foot,
-    .md-morse-punct .md-morse-sheet-foot,
-    .md-morse-prosigns .md-morse-sheet-foot,
-    .md-morse-timing .md-morse-sheet-foot {
+    .md-morse-digits .md-panel-foot,
+    .md-morse-punct .md-panel-foot,
+    .md-morse-prosigns .md-panel-foot,
+    .md-morse-timing .md-panel-foot {
       display: none;
     }
 

@@ -9,7 +9,9 @@ use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::{MIcon, ModernIcon, ModernNoteRow, ModernPageHead, ModernPanel};
+use crate::kit_modern::{
+  MIcon, ModernIcon, ModernPageHead, ModernPanel, ModernPanelFoot, PanelFootStyle,
+};
 use crate::ui::{Badge, ButtonLink, Size, TextValue, Variant};
 
 /// 下一步卡的语义图标：由核心清单给出，与站内路径字符串无关。
@@ -191,11 +193,9 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
                 })
                 .collect_view()}
             </ul>
-            <ModernNoteRow bordered=true>
-              <span class="md-exs-note">
-                {move || t("learning.exam-schedule-channels-note")}
-              </span>
-            </ModernNoteRow>
+            <ModernPanelFoot style=PanelFootStyle::Divided>
+              {move || t("learning.exam-schedule-channels-note")}
+            </ModernPanelFoot>
           </ModernPanel>
 
           <ModernPanel
@@ -227,14 +227,12 @@ pub(crate) fn ModernExamSchedule() -> impl IntoView {
                 })
                 .collect_view()}
             </ul>
-            <ModernNoteRow bordered=true>
-              <span class="md-exs-note">
-                {move || {
-                  let n = check_count.to_string();
-                  tp("learning.exam-schedule-checks-note", check_count, &[&n])
-                }}
-              </span>
-            </ModernNoteRow>
+            <ModernPanelFoot style=PanelFootStyle::Divided>
+              {move || {
+                let n = check_count.to_string();
+                tp("learning.exam-schedule-checks-note", check_count, &[&n])
+              }}
+            </ModernPanelFoot>
           </ModernPanel>
 
           <ModernPanel class="md-exs-panel" title=steps_title meta=steps_meta>

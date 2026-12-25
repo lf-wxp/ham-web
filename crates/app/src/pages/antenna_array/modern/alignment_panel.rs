@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::alignment_meta_text;
 use super::tip_card::TipCard;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn AlignmentPanel() -> impl IntoView {
     >
       <p class="md-aa-intro">{move || t("knowledge.aa-alignment-intro")}</p>
       <div class="md-aa-tips">{cards}</div>
-      <ModernPanelFoot class="md-aa-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.aa-alignment-foot")}
       </ModernPanelFoot>
     </ModernPanel>

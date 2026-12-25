@@ -62,14 +62,6 @@
     }
   }
 
-  .md-pol-head-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--md-space-2);
-    width: 100%;
-  }
-
   .md-pol-head-main {
     grid-column: 1;
     grid-row: 4;
@@ -97,64 +89,6 @@
   .md-pol-count i {
     color: var(--md-fg-muted);
     font-style: normal;
-  }
-
-  .md-pol-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--md-space-1-5);
-  }
-
-  /* 领域标签与设计板 `.s9-tag` / 先例 `.md-pr-tag` 同口径。 */
-  .md-pol-tag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 24px;
-    max-width: 100%;
-    padding: 2px 8px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-xs);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.4;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  /* 页头读法索引：只把 03 的四问压成一条顺序带，不新增判据。 */
-  .md-pol-readpath {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    margin-top: auto;
-    padding: 8px 10px;
-    border-top: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
-    background-color: var(--md-surface-2);
-  }
-
-  .md-pol-readpath-label {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .md-pol-readpath span[role='listitem'] {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
-    min-width: 0;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-  }
-
-  .md-pol-readpath span[role='listitem'] b {
-    color: var(--pol-ink);
-    font-size: 10.5px;
-    letter-spacing: .04em;
   }
 
   /* ---------- 波前平面仪 ---------- */
@@ -351,14 +285,6 @@
   .md-pol-chain-panel {
     min-width: 0;
     overflow: hidden;
-  }
-
-  .md-pol-panel-foot {
-    margin: 0;
-    padding: 10px var(--md-space-4) 12px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
   }
 
   /* ---------- 01 四类极化 ---------- */
@@ -784,10 +710,6 @@
       width: 100%;
     }
 
-    .md-pol-head-stack {
-      align-items: stretch;
-    }
-
     .md-pol-head-main {
       grid-row: 5;
       /* 与设计板 `.s9-pol-head` 的 24px 栏距一致（手机档 14px，见 `<720` 块）。 */
@@ -811,7 +733,7 @@
     }
   }
 
-  /* ---------- 窄屏：波前仪收成四形态速览，读法索引 2 × 2 ---------------------- */
+  /* ---------- 窄屏：波前仪收成四形态速览 ---------- */
   @media (width < 720px) {
     .md-pol-head-main {
       /* 设计板手机预览 `#board[data-view='mobile'] .s9-pol-head` 的 14px 栏距。 */
@@ -824,16 +746,6 @@
 
     .md-pol-wave-lite {
       display: grid;
-    }
-
-    .md-pol-readpath {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-top: 0;
-    }
-
-    .md-pol-readpath-label {
-      display: none;
     }
   }
 

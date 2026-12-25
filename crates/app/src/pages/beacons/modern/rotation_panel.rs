@@ -26,7 +26,7 @@ pub(super) fn BcRotation(#[prop(into)] current: Signal<usize>) -> impl IntoView 
       meta=TextValue::from(Signal::derive(rot_meta_text))
     >
       <ol class="md-bc-list">{rows}</ol>
-      <ModernPanelFoot class="md-bc-panel-foot">
+      <ModernPanelFoot>
         {move || rot_foot_text()}
       </ModernPanelFoot>
     </ModernPanel>

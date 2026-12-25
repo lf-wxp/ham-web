@@ -10,7 +10,7 @@ use super::rule_row::RuleRow;
 use super::{BAND_GROUPS, bands_meta_text, group_count_text, group_label};
 use crate::i18n::{t, tf_parts};
 use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
-use crate::ui::TextValue;
+use crate::ui::{ScrollRegion, TextValue};
 
 #[component]
 pub(super) fn BandPanel() -> impl IntoView {
@@ -48,11 +48,9 @@ pub(super) fn BandPanel() -> impl IntoView {
           }
         }}
       </RuleRow>
-      <div
+      <ScrollRegion
         class="md-lc-band-scroll"
-        tabindex="0"
-        role="region"
-        aria-label=move || t("knowledge.lc-band-scroll-aria")
+        aria_label=TextValue::i18n("knowledge.lc-band-scroll-aria")
       >
         <div
           class="md-lc-band"
@@ -114,7 +112,7 @@ pub(super) fn BandPanel() -> impl IntoView {
             })
             .collect_view()}
         </div>
-      </div>
+      </ScrollRegion>
     </ModernPanel>
   }
 }

@@ -12,8 +12,9 @@ use ham_web_core::logbook::MODES;
 use ham_web_core::qsl_status::QslVia;
 
 use crate::components::cat_control::{CatControl, CatReading};
+use crate::components::common::SectionCard;
 use crate::i18n::t;
-use crate::kit_modern::ModernTile;
+use crate::kit_modern::{ModernPanelBody, ModernTile};
 use crate::ui::{
   Badge, BadgeTone, Button, Checkbox, DatePicker, Field, Input, NumberField, SelectOption,
   SimpleSelect, Size, TimePicker, Variant,
@@ -107,15 +108,16 @@ pub(super) fn ModernEntryPanel(
     profiles
   });
 
+  // 把引用透传到卡片根节点，滚动和闪烁都要覆盖标题栏。
   view! {
-    <section class="md-panel md-panel-flush" node_ref=section>
-      <div class="md-section-title">
-        <h2 class="min-w-0">
-          {move || if editing.get().is_some() { t("log.edit-qso") } else { t("log.add-qso") }}
-        </h2>
-        <span class="md-card-meta md-label">{move || t("log.entry-panel-meta")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=Signal::derive(move || {
+        if editing.get().is_some() { t("log.edit-qso") } else { t("log.add-qso") }
+      })
+      meta=ViewFn::from(|| t("log.entry-panel-meta"))
+      {..} node_ref=section
+    >
+      <ModernPanelBody stack=true>
         {move || {
           editing
             .get()
@@ -547,7 +549,7 @@ pub(super) fn ModernEntryPanel(
           </Button>
           <p class="md-muted md-sm min-w-0">{move || t("log.entry-note")}</p>
         </div>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

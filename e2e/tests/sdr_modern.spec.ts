@@ -565,7 +565,7 @@ test("现代风软件定义无线电 SDR：页头监看与概念链由真实数�
   await expect(chain.locator(".md-sdr-chain-legend-note")).toHaveText(
     "节点小图只表示形态示意，不是频谱或实测曲线。",
   );
-  await expect(page.locator(".md-sdr-panel-foot")).toHaveCount(0);
+  await expect(page.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风软件定义无线电 SDR：软件台分组与在线收听三列字段", async ({ page }) => {

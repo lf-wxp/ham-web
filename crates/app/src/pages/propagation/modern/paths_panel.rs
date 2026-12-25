@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::path_card::PathCard;
 use super::paths_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -29,7 +29,7 @@ pub(super) fn PathsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(paths_meta_text))
     >
       <div class="md-pr-path-grid">{cards}</div>
-      <ModernPanelFoot class="md-pr-panel-foot md-pr-paths-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.prp-paths-foot")}
       </ModernPanelFoot>
     </ModernPanel>

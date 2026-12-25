@@ -17,7 +17,6 @@ pub(super) fn ExitPanel() -> impl IntoView {
     <ModernPanel
       class="md-ms-exit"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-ms-exit-title"
       aria_labelledby="md-ms-exit-title"
       title=TextValue::i18n("knowledge.ms-exit-title")

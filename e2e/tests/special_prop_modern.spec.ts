@@ -352,7 +352,7 @@ test("现代风特殊传播方式：页头分层仪与 01 三组六卡", async (
   await expect(pathsTitle).toHaveText("01 六条路径 / SIX PATHS");
   await expect(pathsTitle).toHaveJSProperty("tagName", "H2");
   await expect(paths.locator(".md-panel-head-meta")).toHaveText("6 种方式 · 3 层路径");
-  await expect(paths.locator(".md-sp-paths-foot")).toHaveText(
+  await expect(paths.locator(".md-panel-foot")).toHaveText(
     "按路径所在层分三组：A 地外、B 电离层、C 对流层。剖面只表示信号借哪一层往返的形态，不是高度读数，也不表示频率、距离或链路预算。",
   );
 
@@ -520,7 +520,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       CARDS.map((card) => tr(card.feature)),
     );
     await expect(page.locator(".md-sp-key")).toHaveText(CARDS.flatMap((card) => card.keys.map((k) => tr(k))));
-    await expect(page.locator(".md-sp-paths-foot")).toHaveText(c.pathsFoot);
+    await expect(page.locator(".md-sp-paths .md-panel-foot")).toHaveText(c.pathsFoot);
 
     await expect(page.locator(".md-sp-page")).not.toContainText("{}");
     await expect(page.locator(".md-sp-page")).not.toContainText("undefined");
@@ -639,7 +639,7 @@ for (const locale of ["zh", "en", "es"] as const) {
             Math.round(svg.getBoundingClientRect().height),
           ),
           cardTitleSize: cs(".md-sp-card-title-row h4").fontSize,
-          footPadding: cs(".md-sp-paths-foot").paddingLeft,
+          footPadding: cs(".md-sp-paths .md-panel-foot").paddingLeft,
           overhang: Math.max(...cardClipping.map((x) => x.overhang)),
           cardScroll: Math.max(...cardClipping.map((x) => x.scroll)),
           panelTitles,
@@ -678,7 +678,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       const traceHeight = width < 480 ? 84 : width < 720 ? 96 : 112;
       expect(layout.traceHeights, tag).toEqual(Array(CARDS.length).fill(traceHeight));
       expect(layout.cardTitleSize, tag).toBe(width < 480 ? "17px" : width < 720 ? "18px" : "19px");
-      expect(layout.footPadding, tag).toBe(width < 720 ? "13px" : "16px");
+      expect(layout.footPadding, tag).toBe("14px");
       expect(layout.overhang, `${tag} 卡片内容超出卡片`).toBeLessThanOrEqual(1);
       expect(layout.cardScroll, `${tag} 卡片标签文字溢出`).toBeLessThanOrEqual(1);
       expect(layout.panelTitles, `${tag} 面板标题`).toHaveLength(1);

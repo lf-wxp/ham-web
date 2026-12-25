@@ -208,12 +208,6 @@
     text-wrap: pretty;
   }
 
-  .md-bp-panel-foot {
-    margin: 0;
-    padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-3);
-    border-top: 1px solid var(--md-border);
-  }
-
   /* ---------- 01 窗口 ---------- */
   .md-bp-window-list {
     padding: 0 var(--md-space-3-5);
@@ -731,10 +725,6 @@
 
     .md-bp-group-head {
       padding: var(--md-space-2-5) 13px var(--md-space-2);
-    }
-
-    .md-bp-panel-foot {
-      padding: var(--md-space-2-5) 13px var(--md-space-3);
     }
   }
 }

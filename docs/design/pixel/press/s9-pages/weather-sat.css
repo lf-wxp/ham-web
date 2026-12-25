@@ -79,7 +79,7 @@
 .s9-ws-dock-btn { transition: none; }
 }
 
-.s9-ws-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 4px; }
+.s9-ws-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: var(--panel-pad) 0; }
 
 .s9-ws-step { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'node phase' 'title title' 'desc desc' 'link link'; grid-template-rows: auto auto minmax(0, 1fr) auto; align-content: stretch; gap: 0; min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); }
 
@@ -239,8 +239,6 @@
 
 .s9-ws-cond[data-domain='site'] .s9-ws-cond-tag { color: var(--green); }
 
-.s9-ws-panel-foot { padding: 0 16px 12px; }
-
 @media (max-width: 1199px) {
 .s9-ws-head { flex-direction: column; align-items: stretch; gap: 10px; }
 
@@ -288,8 +286,6 @@
 
 .s9-ws-dock-btn { grid-column: 1 / -1; justify-content: center; width: 100%; height: 40px; }
 
-.s9-ws-steps { padding: 12px 13px 2px; }
-
 .s9-ws-band { padding: 11px 13px 8px; }
 
 .s9-ws-band-head { grid-template-columns: auto minmax(0, 1fr); }
@@ -313,8 +309,6 @@
 .s9-ws-term-tag { margin-left: 0; }
 
 .s9-ws-cond-list { padding: 4px 13px 6px; }
-
-.s9-ws-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-ws-page { --ws-gap: 10px; }
@@ -339,7 +333,7 @@
 
 #board[data-view='mobile'] .s9-ws-dock-btn { grid-column: 1 / -1; justify-content: center; width: 100%; height: 40px; }
 
-#board[data-view='mobile'] .s9-ws-steps { grid-template-columns: minmax(0, 1fr); padding: 12px 13px 2px; }
+#board[data-view='mobile'] .s9-ws-steps { grid-template-columns: minmax(0, 1fr); }
 
 #board[data-view='mobile'] .s9-ws-step { grid-template-columns: var(--ws-node) minmax(0, 1fr); grid-template-areas: 'node phase' 'node title' 'node desc' 'node link'; grid-template-rows: auto auto auto auto; }
 
@@ -372,6 +366,4 @@
 #board[data-view='mobile'] .s9-ws-term-tag { margin-left: 0; }
 
 #board[data-view='mobile'] .s9-ws-cond-list { padding: 4px 13px 6px; }
-
-#board[data-view='mobile'] .s9-ws-panel-foot { padding: 0 13px 12px; }
 }

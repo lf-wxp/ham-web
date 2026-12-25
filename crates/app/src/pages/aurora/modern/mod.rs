@@ -15,7 +15,6 @@
 
 mod band_row;
 mod bands_panel;
-mod concept_card;
 mod concepts_panel;
 mod forecast_card;
 mod forecast_panel;
@@ -24,19 +23,14 @@ mod ops_panel;
 mod oval;
 mod page;
 mod section;
-mod tip_row;
 
 use ham_web_core::aurora::{AU_CHAIN, AU_FORECAST_META, AURORA_BANDS, AURORA_FORECAST, band_span};
 
 use crate::data::kt_tracked;
 use crate::i18n::{tf, tp};
+use crate::kit_modern::knowledge_parts::translated;
 
 pub(crate) use page::ModernAuroraPage;
-
-/// 各卡共用同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
 
 /// 概念计数：`6 概念`（复用既有计数词条，带复数）。
 pub(super) fn concept_count_text(count: usize) -> String {
@@ -60,12 +54,6 @@ pub(super) fn indicator_count_text(count: usize) -> String {
 pub(super) fn tip_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.lc-tip-count", count, &[&n])
-}
-
-/// `6 条`（复用既有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 02 波段台面板口径：`4 个波段 · 50 → 432 MHz`（频率跨度由 `AURORA_BANDS` 派生；
@@ -111,7 +99,6 @@ mod tests {
     assert_eq!(band_count_text(AURORA_BANDS.len()), "4 波段");
     assert_eq!(indicator_count_text(AURORA_FORECAST.len()), "4 指标");
     assert_eq!(tip_count_text(AURORA_TIPS.len()), "5 要点");
-    assert_eq!(item_count_text(6), "6 条");
     assert_eq!(bands_meta_text(), "4 个波段 · 50 → 432 MHz");
     assert_eq!(forecast_meta_text(), "4 条判据");
     assert_eq!(

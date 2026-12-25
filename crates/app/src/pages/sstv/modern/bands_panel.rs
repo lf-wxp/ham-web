@@ -5,9 +5,8 @@ use leptos::prelude::*;
 
 use super::band_row::BandRow;
 use super::bands_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn BandsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(bands_meta_text))
     >
       <div class="md-sv-band-list">{rows}</div>
-      <PanelFoot>{move || t("knowledge.rt-bands-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.rt-bands-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

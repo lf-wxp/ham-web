@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::mode_row::ModeRow;
 use super::{rack_meta_text, tick_placement};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -57,7 +57,7 @@ pub(super) fn ModeRack() -> impl IntoView {
           .map(|(index, mode)| view! { <ModeRow index=index mode=mode /> })
           .collect_view()}
       </div>
-      <p class="md-am-panel-foot">{move || t("knowledge.am-rack-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.am-rack-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

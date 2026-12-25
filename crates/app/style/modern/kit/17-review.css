@@ -525,7 +525,8 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--md-space-2);
-    padding: 10px var(--md-space-4) var(--md-space-3);
+    padding: var(--md-panel-pad);
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 

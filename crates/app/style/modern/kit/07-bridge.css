@@ -47,14 +47,14 @@ html[data-ui-style="modern"] .md-root .bg-muted {
 }
 
 
-/* 计算器里的对照表：像素 `Table` 用的是工具类底色，层内覆盖压不住，这里写在层外。 */
-html[data-ui-style="modern"] .md-panel table:not(.md-table) {
+/* 仅桥接遗留裸表。组件用 data-slot 标识，卡片表虽不带 .md-table，也不能被层外规则接管。 */
+html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"]) {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--md-text-sm);
 }
 
-html[data-ui-style="modern"] .md-panel table:not(.md-table) thead th {
+html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"]) thead th {
   padding: var(--md-space-2) var(--md-space-3);
   background-color: transparent;
   color: var(--md-accent-ink);
@@ -67,8 +67,8 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table) thead th {
   border-bottom: 1px solid var(--md-accent-line);
 }
 
-html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody td,
-html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody th {
+html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"]) tbody td,
+html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"]) tbody th {
   padding: var(--md-space-2) var(--md-space-3);
   text-align: start;
   vertical-align: top;
@@ -77,7 +77,7 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody th {
   background-color: transparent;
 }
 
-html[data-ui-style="modern"] .md-panel table:not(.md-table) tbody tr:last-child td {
+html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"]) tbody tr:last-child td {
   border-bottom: 0;
 }
 

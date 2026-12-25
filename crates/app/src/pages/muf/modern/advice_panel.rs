@@ -7,7 +7,7 @@ use ham_web_core::muf::{BAND_CHOICE, MUF_ADVICE_META};
 use leptos::prelude::*;
 
 use super::{advice_meta_text, translated};
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -47,7 +47,7 @@ pub(super) fn AdvicePanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(advice_meta_text))
     >
       <ol class="md-muf-adv-list">{rows}</ol>
-      <ModernPanelFoot class="md-muf-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || crate::i18n::t("knowledge.muf-advice-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::watch_cell::WatchCell;
 use super::{WATCH_INDEX, freq_count_text, translated};
 use crate::i18n::t;
-use crate::kit_modern::ModernPanelFoot;
+use crate::kit_modern::{ModernPanelFoot, PanelFootStyle};
 
 #[component]
 pub(super) fn WatchPanel() -> impl IntoView {
@@ -33,7 +33,7 @@ pub(super) fn WatchPanel() -> impl IntoView {
         <span class="md-fr-watch-span md-mono">{FREQ_WATCH_SPAN}</span>
       </header>
       <div class="md-fr-watch-grid">{cells}</div>
-      <ModernPanelFoot class="md-fr-panel-foot md-fr-watch-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.frq-watch-foot")}
       </ModernPanelFoot>
     </section>

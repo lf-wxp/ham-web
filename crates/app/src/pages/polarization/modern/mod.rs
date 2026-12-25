@@ -32,6 +32,7 @@ mod wavefront_svg;
 use ham_web_core::polarization::{POLARIZATION_TIPS, POLARIZATION_TYPES};
 
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::instrument_parts::ReadPathItem;
 
 pub(crate) use page::ModernPolarizationPage;
 
@@ -127,8 +128,8 @@ pub(super) const STEP_DETAIL: [&str; 4] = [
   "knowledge.pol-q4-detail",
 ];
 
-/// 页头读法索引的编号与词条键（顺序与 03 的四问一致）。
-pub(super) const READPATH: [(&str, &str, &str); 4] = [
+/// 顺序与 03 的四问一致。
+pub(super) const READPATH: [ReadPathItem; 4] = [
   ("Q1", "knowledge.pol-readpath-q1", "accent"),
   ("Q2", "knowledge.band", "blue"),
   ("Q3", "knowledge.pol-label-sense", "green"),

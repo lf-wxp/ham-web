@@ -283,7 +283,7 @@ test("现代风数字通信原理：页头、星座监看与概念对读由真�
   }
   await expect(pairs.locator(".md-dcm-pair-arrow")).toHaveCount(4);
   await expect(pairs.locator(".md-dcm-pair-arrow").first()).toHaveAttribute("aria-hidden", "true");
-  await expect(pairs.locator(".md-dcm-panel-foot")).toHaveCount(0);
+  await expect(pairs.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐字照录", async ({ page }) => {
@@ -349,7 +349,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
       await expect(glyph.locator(".md-dcm-wave-line")).toHaveCount(scheme.lines!);
     }
   }
-  await expect(ladder.locator(".md-dcm-panel-foot")).toHaveText(
+  await expect(ladder.locator(".md-panel-foot")).toHaveText(
     "星座、幅度波形与双音图只表示符号怎么排，不是实测图。",
   );
 
@@ -390,7 +390,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
   await expect(formulaCards.nth(3).locator(".md-dcm-fig-dash")).toHaveCount(1);
   await expect(formulaCards.nth(4).locator(".md-dcm-fig-line")).toHaveCount(1);
   await expect(formulaCards.nth(4).locator(".md-dcm-fig-dash")).toHaveCount(1);
-  await expect(formulas.locator(".md-dcm-panel-foot")).toHaveText(
+  await expect(formulas.locator(".md-panel-foot")).toHaveText(
     "曲线、柱与节点只表达公式所述的方向（容量随 S/N 上升、比特率随 M 上升、Eb/N0 与带宽无关、Rs ≤ 2B、误码率随 Eb/N0 下降），横纵轴都不标数值。",
   );
 
@@ -428,7 +428,7 @@ test("现代风数字通信原理：调制阶梯、公式尺与编码谱系逐�
     await expect(row.locator(".md-dcm-code-use .md-dcm-field-label")).toHaveText("用途 / 特点");
     await expect(row.locator(".md-dcm-code-use .md-dcm-field-value")).toHaveText(uses);
   }
-  await expect(coding.locator(".md-dcm-panel-foot")).toHaveText(
+  await expect(coding.locator(".md-panel-foot")).toHaveText(
     "左侧编码块只表达「数据 + 校验 / 纠错 / 重排」的关系，不表示真实码长。",
   );
 });
@@ -463,7 +463,7 @@ test("现代风数字通信原理：弱信号、数字链路与要点逐字照�
     await expect(card.locator(".md-dcm-weak-mod")).toHaveText(modulation);
     await expect(card.locator(".md-dcm-weak-text")).toHaveText(desc);
   }
-  await expect(weak.locator(".md-dcm-panel-foot")).toHaveText(
+  await expect(weak.locator(".md-panel-foot")).toHaveText(
     "周期只按原文记录，不作灵敏度换算。",
   );
 
@@ -491,7 +491,7 @@ test("现代风数字通信原理：弱信号、数字链路与要点逐字照�
     await expect(card.locator(".md-dcm-chain-name")).toHaveText(name);
     await expect(card.locator(".md-dcm-chain-text")).toHaveText(desc);
   }
-  await expect(chain.locator(".md-dcm-panel-foot")).toHaveCount(0);
+  await expect(chain.locator(".md-panel-foot")).toHaveCount(0);
 
   // 要点：5 行序号 + 派生标签 + 原文。
   const tips = page.locator(".md-dcm-tips-panel");
@@ -502,7 +502,7 @@ test("现代风数字通信原理：弱信号、数字链路与要点逐字照�
   await expect(tipRows.locator(".md-dcm-tip-no")).toHaveText(["01", "02", "03", "04", "05"]);
   await expect(tipRows.locator(".md-dcm-tip-tag")).toHaveText(["极限", "比较口径", "冗余", "同步", "单位"]);
   await expect(tipRows.locator(".md-dcm-tip-text")).toHaveText([...TIPS]);
-  await expect(tips.locator(".md-dcm-panel-foot")).toHaveCount(0);
+  await expect(tips.locator(".md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风数字通信原理：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {
@@ -574,7 +574,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         });
         const labels = Array.from(
           document.querySelectorAll(
-            ".md-dcm-scope, .md-dcm-monitor-head, .md-dcm-monitor-note, .md-dcm-monitor-rule span, .md-dcm-node-role, .md-dcm-term, .md-dcm-node-text, .md-dcm-pair-link, .md-dcm-pair-no, .md-dcm-tier-bits, .md-dcm-tier-name, .md-dcm-tier-note, .md-dcm-tier-count, .md-dcm-scheme-name, .md-dcm-bits-pill, .md-dcm-field-label, .md-dcm-field-value, .md-dcm-formula-name, .md-dcm-fig-tag, .md-dcm-formula-readout, .md-dcm-eq-node, .md-dcm-code-family-name, .md-dcm-code-family-note, .md-dcm-code-family-count, .md-dcm-code-name, .md-dcm-weak-group-name, .md-dcm-weak-group-note, .md-dcm-weak-group-count, .md-dcm-weak-name, .md-dcm-weak-mod, .md-dcm-weak-text, .md-dcm-chain-no, .md-dcm-chain-side, .md-dcm-chain-name, .md-dcm-chain-text, .md-dcm-channel-name, .md-dcm-tip-no, .md-dcm-tip-tag, .md-dcm-tip-text, .md-dcm-panel-foot",
+            ".md-dcm-scope, .md-dcm-monitor-head, .md-dcm-monitor-note, .md-dcm-monitor-rule span, .md-dcm-node-role, .md-dcm-term, .md-dcm-node-text, .md-dcm-pair-link, .md-dcm-pair-no, .md-dcm-tier-bits, .md-dcm-tier-name, .md-dcm-tier-note, .md-dcm-tier-count, .md-dcm-scheme-name, .md-dcm-bits-pill, .md-dcm-field-label, .md-dcm-field-value, .md-dcm-formula-name, .md-dcm-fig-tag, .md-dcm-formula-readout, .md-dcm-eq-node, .md-dcm-code-family-name, .md-dcm-code-family-note, .md-dcm-code-family-count, .md-dcm-code-name, .md-dcm-weak-group-name, .md-dcm-weak-group-note, .md-dcm-weak-group-count, .md-dcm-weak-name, .md-dcm-weak-mod, .md-dcm-weak-text, .md-dcm-chain-no, .md-dcm-chain-side, .md-dcm-chain-name, .md-dcm-chain-text, .md-dcm-channel-name, .md-dcm-tip-no, .md-dcm-tip-tag, .md-dcm-tip-text, .md-panel-foot",
           ),
           (el) => (/[\u4e00-\u9fff]/.test(el.textContent ?? "") ? parseFloat(getComputedStyle(el).fontSize) : NaN),
         ).filter((size) => !Number.isNaN(size));
@@ -700,7 +700,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     }
     const tips = page.locator(".md-dcm-tips-panel");
     await expect(tips.locator(".md-dcm-tip-tag").nth(1)).toHaveText(copy.comparison);
-    await expect(tips.locator(".md-dcm-panel-foot")).toHaveCount(0);
+    await expect(tips.locator(".md-panel-foot")).toHaveCount(0);
     const pageText = await page.locator(".md-dcm-page").innerText();
     expect(pageText).not.toContain("{}");
     expect(pageText).not.toContain("undefined");

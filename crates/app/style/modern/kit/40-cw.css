@@ -291,14 +291,6 @@
     overflow-wrap: anywhere;
   }
 
-  .md-cw-panel-foot {
-    padding: 10px 14px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: 12px;
-    line-height: 1.55;
-  }
-
   /* ---------- 平板：阶段栏 136px，要点与缩语叠在右侧 ---------- */
   @media (width < 1024px) {
     .md-cw-phase {

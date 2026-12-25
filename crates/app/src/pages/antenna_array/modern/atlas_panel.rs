@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::atlas_meta_text;
 use super::type_row::TypeRow;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn AtlasPanel() -> impl IntoView {
     >
       <p class="md-aa-intro">{move || t("knowledge.aa-atlas-intro")}</p>
       <div class="md-aa-types">{rows}</div>
-      <ModernPanelFoot class="md-aa-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.aa-atlas-foot")}
       </ModernPanelFoot>
     </ModernPanel>

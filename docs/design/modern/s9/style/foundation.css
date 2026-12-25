@@ -196,6 +196,71 @@
 .s9-file-state { width: 58px; text-align: right; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
 .s9-file-row[data-state='error'] .s9-file-state { color: var(--red); }
 
+/* 有滚动条才进 Tab 序。分组卡和成对读数卡都保留列头，手机壳与独立视口共用一套排法。 */
+ham-scroll-region { display: block; min-width: 0; overflow-x: auto; }
+.s9-table-reflow { width: 100%; border-collapse: collapse; }
+.s9-table-reflow tbody tr:last-child > * { border-bottom: 0; }
+.s9-table-reflow[data-cards],
+.s9-table-reflow[data-cards] tbody { display: block; }
+.s9-table-reflow[data-cards] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.s9-table-reflow[data-cards] tbody tr { display: grid; }
+.s9-table-reflow[data-cards] tbody :is(td, th) {
+  width: auto;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+.s9-table-reflow[data-cards] td::before {
+  content: attr(data-label);
+  display: block;
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.s9-table-reflow[data-reflow="pairs"][data-cards] tbody { display: grid; gap: 8px; }
+.s9-table-reflow[data-reflow="pairs"][data-cards] tbody tr {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+}
+.s9-table-reflow[data-reflow="pairs"][data-cards] tbody :is(th, td) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  gap: 2px;
+}
+.s9-table-reflow[data-reflow="pairs"][data-cards] tbody th { font-size: 13px; }
+.s9-table-reflow[data-reflow="pairs"][data-cards] td::before {
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.s9-table-reflow[data-reflow="grouped"][data-cards] tbody tr {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 10px 13px 11px;
+}
+.s9-table-reflow[data-reflow="grouped"][data-cards] tbody tr + tr { border-top: 1px solid var(--rule); }
+.s9-table-reflow[data-reflow="grouped"][data-cards] tbody tr > * { display: block; background: transparent; }
+.s9-table-reflow[data-reflow="grouped"][data-cards] tbody th { grid-row: 1 / span 2; }
+.s9-table-reflow[data-reflow="grouped"][data-cards] tbody td { padding-top: 7px; }
+.s9-table-reflow[data-reflow="grouped"][data-cards] td::before {
+  margin-bottom: 1px;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
 .s9-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
 .s9-tbl th,
 .s9-tbl td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }

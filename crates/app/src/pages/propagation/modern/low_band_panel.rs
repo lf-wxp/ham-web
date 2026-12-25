@@ -9,7 +9,7 @@ use leptos::prelude::*;
 
 use super::{low_meta_text, translated};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -58,7 +58,7 @@ pub(super) fn LowBandPanel() -> impl IntoView {
         </div>
         <ol class="md-pr-low-list">{items}</ol>
       </div>
-      <ModernPanelFoot class="md-pr-panel-foot md-pr-low-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.prp-low-foot")}
       </ModernPanelFoot>
     </ModernPanel>

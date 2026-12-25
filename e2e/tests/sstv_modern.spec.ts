@@ -338,7 +338,7 @@ test("现代风 SSTV：扫描解剖 4 张图示卡与 4 个概念", async ({ pag
   expect(
     await visCells.evaluateAll((els) => els.map((el) => el.getAttribute("fill-opacity"))),
   ).toEqual(["0.55", "0", "0.55", "0.55", "0", "0.55", "0", "0.55"]);
-  await expect(panel.locator(".md-sv-panel-foot")).toHaveText(COPY.zh.conceptsFoot);
+  await expect(panel.locator(".md-panel-foot")).toHaveText(COPY.zh.conceptsFoot);
 
   const accent = await tokenColor(page, "--md-accent");
   await expect(cards.nth(0).locator(".md-sv-glyph")).toHaveCSS("color", accent);
@@ -403,8 +403,8 @@ test("现代风 SSTV：模式尺 0–270 秒时间轴与 8 条模式行", async 
     await expect(row.locator(".md-sv-bar")).toHaveAttribute("style", `width:${width}`);
     await expect(row.locator(".md-sv-desc")).toHaveText(desc);
   }
-  await expect(panel.locator(".md-sv-panel-foot")).toHaveText(COPY.zh.modesFoot);
-  await expect(panel.locator(".md-sv-panel-foot")).not.toContainText("逐字照录");
+  await expect(panel.locator(".md-panel-foot")).toHaveText(COPY.zh.modesFoot);
+  await expect(panel.locator(".md-panel-foot")).not.toContainText("逐字照录");
 
   // 几何：桌面 44 / 1fr / 196；按族四色；Scottie DX 的条几乎满格、行高最大。
   const geometry = await page.evaluate(() => {
@@ -467,7 +467,7 @@ test("现代风 SSTV：波段梯 5 个频率与接收条 4 条要点", async ({ 
     await expect(row.locator(".md-sv-band-freq")).toHaveText(freq);
     await expect(row.locator(".md-sv-band-sb")).toHaveText(chip);
   }
-  await expect(bands.locator(".md-sv-panel-foot")).toHaveText(COPY.zh.bandsFoot);
+  await expect(bands.locator(".md-panel-foot")).toHaveText(COPY.zh.bandsFoot);
 
   const accent = await tokenColor(page, "--md-accent");
   const blue = await tokenColor(page, "--md-blue");
@@ -490,7 +490,7 @@ test("现代风 SSTV：波段梯 5 个频率与接收条 4 条要点", async ({ 
     await expect(row.locator(".md-sv-tip-text")).toHaveText(text);
     await expect(row.locator(".md-sv-tip-key")).toHaveText(key);
   }
-  await expect(notes.locator(".md-sv-panel-foot")).toHaveText(COPY.zh.notesFoot);
+  await expect(notes.locator(".md-panel-foot")).toHaveText(COPY.zh.notesFoot);
   await expect(notes.locator("input, [role='checkbox']")).toHaveCount(0);
 
   // 几何：下半版 1 : 1.08；接收条左边缘 2px 域色（rx 中性 / 蓝 / 紫 / 绿）。
@@ -563,22 +563,22 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-sv-anatomy .md-panel-head-title")).toHaveText(copy.conceptsTitle);
     await expect(page.locator(".md-sv-anatomy .md-panel-head-meta")).toHaveText(copy.conceptsMeta);
     await expect(page.locator(".md-sv-concept-tag")).toHaveText([...copy.tags]);
-    await expect(page.locator(".md-sv-anatomy .md-sv-panel-foot")).toHaveText(copy.conceptsFoot);
+    await expect(page.locator(".md-sv-anatomy .md-panel-foot")).toHaveText(copy.conceptsFoot);
     await expect(page.locator(".md-sv-ruler .md-panel-head-title")).toHaveText(copy.modesTitle);
     await expect(page.locator(".md-sv-ruler .md-panel-head-meta")).toHaveText(copy.modesMeta);
     await expect(page.locator(".md-sv-axis-title")).toHaveText(copy.axisTitle);
     await expect(page.locator(".md-sv-axis-note")).toHaveText(copy.axisNote);
     await expect(page.locator(".md-sv-readout-label").first()).toHaveText(copy.readoutLabel);
     await expect(page.locator(".md-sv-mode-family")).toHaveText([...copy.families]);
-    await expect(page.locator(".md-sv-ruler .md-sv-panel-foot")).toHaveText(copy.modesFoot);
+    await expect(page.locator(".md-sv-ruler .md-panel-foot")).toHaveText(copy.modesFoot);
     await expect(page.locator(".md-sv-bands .md-panel-head-title")).toHaveText(copy.bandsTitle);
     await expect(page.locator(".md-sv-bands .md-panel-head-meta")).toHaveText(copy.bandsMeta);
-    await expect(page.locator(".md-sv-bands .md-sv-panel-foot")).toHaveText(copy.bandsFoot);
+    await expect(page.locator(".md-sv-bands .md-panel-foot")).toHaveText(copy.bandsFoot);
     await expect(page.locator(".md-sv-notes-panel .md-panel-head-title")).toHaveText(copy.notesTitle);
     await expect(page.locator(".md-sv-notes-panel .md-panel-head-meta")).toHaveText(copy.notesMeta);
     await expect(page.locator(".md-sv-tip-tag")).toHaveText([...copy.tipTags]);
     await expect(page.locator(".md-sv-tip-key")).toHaveText([...copy.tipKeys]);
-    await expect(page.locator(".md-sv-notes-panel .md-sv-panel-foot")).toHaveText(copy.notesFoot);
+    await expect(page.locator(".md-sv-notes-panel .md-panel-foot")).toHaveText(copy.notesFoot);
     await expect(page.locator(".md-sv-scope")).not.toContainText("{}");
 
     if (locale === "zh") {
@@ -702,7 +702,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ],
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-sv-scope, .md-sv-monitor-head span, .md-sv-monitor-note, .md-sv-index-no, .md-sv-index-name, .md-sv-concept-no, .md-sv-concept-tag, .md-sv-concept-desc, .md-sv-axis-note, .md-sv-axis-tick span, .md-sv-mode-family, .md-sv-readout-label, .md-sv-desc, .md-sv-panel-foot, .md-sv-band-sb, .md-sv-tip-tag, .md-sv-tip-text, .md-sv-tip-key",
+              ".md-sv-scope, .md-sv-monitor-head span, .md-sv-monitor-note, .md-sv-index-no, .md-sv-index-name, .md-sv-concept-no, .md-sv-concept-tag, .md-sv-concept-desc, .md-sv-axis-note, .md-sv-axis-tick span, .md-sv-mode-family, .md-sv-readout-label, .md-sv-desc, .md-panel-foot, .md-sv-band-sb, .md-sv-tip-tag, .md-sv-tip-text, .md-sv-tip-key",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),

@@ -6,11 +6,10 @@
 use ham_web_core::dsp_basics::WINDOW_TABLE;
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::window_row::WindowRow;
 use super::windows_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -53,7 +52,7 @@ pub(super) fn WindowsPanel() -> impl IntoView {
         </span>
         <p class="md-dsp-tradeoff-note">{move || t("knowledge.dsp-tradeoff-note")}</p>
       </div>
-      <PanelFoot>{move || t("knowledge.dsp-windows-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dsp-windows-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

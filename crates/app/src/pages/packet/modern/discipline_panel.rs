@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::tip_row::TipRow;
 use super::tips_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +27,7 @@ pub(super) fn DisciplinePanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(tips_meta_text))
     >
       <ol class="md-pkt-tips" role="list">{rows}</ol>
-      <ModernPanelFoot class="md-pkt-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pkt-tips-foot")}
       </ModernPanelFoot>
     </ModernPanel>

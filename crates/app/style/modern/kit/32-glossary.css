@@ -763,14 +763,6 @@
     justify-content: center;
   }
 
-  .md-gloss-list-foot {
-    margin: 0;
-    padding: 4px 16px 14px;
-    color: var(--md-fg-muted);
-    font-size: 12px;
-    line-height: 1.55;
-  }
-
   /* 空态：只属于搜索 / 筛选无匹配，不伪造词条。 */
   .md-gloss-empty {
     display: flex;

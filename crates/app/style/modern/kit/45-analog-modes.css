@@ -342,7 +342,6 @@
       "lsb hinge usb"
       "special special special";
     gap: 12px;
-    padding: 14px 16px 0;
   }
 
   .md-am-lane {
@@ -458,7 +457,7 @@
     display: grid;
     grid-template-columns: minmax(22px, auto) minmax(0, 1fr);
     gap: 10px;
-    margin: 12px 16px 14px;
+    margin: 12px 0 0;
     padding-top: 12px;
     border-top: 1px solid var(--md-border);
   }
@@ -623,7 +622,6 @@
         "usb"
         "special";
       gap: 10px;
-      padding: 12px 13px 0;
     }
 
     .md-am-hinge {
@@ -650,10 +648,6 @@
 
     .md-am-lane-flag {
       margin-left: 0;
-    }
-
-    .md-am-side-note {
-      margin: 12px 13px 14px;
     }
 
     .md-am-compare-grid {

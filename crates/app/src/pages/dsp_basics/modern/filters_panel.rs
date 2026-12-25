@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::filter_group::FilterGroupBlock;
 use super::filters_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +27,7 @@ pub(super) fn FiltersPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(filters_meta_text))
     >
       <div class="md-dsp-filters">{groups}</div>
-      <PanelFoot>{move || t("knowledge.dsp-filters-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dsp-filters-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -10,8 +10,10 @@ use ham_web_core::activation_export::{
 };
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::ui::{Button, Chip, ChipGroup, Field, Input, Size, Variant};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Button, Chip, ChipGroup, Field, Input, Size, TextValue, Variant};
 use crate::util::{download_text, unique_id};
 
 use super::super::use_log_store;
@@ -104,12 +106,11 @@ pub(super) fn ModernActivationPanel() -> impl IntoView {
   });
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.activation-panel-title")}</h2>
-        <span class="md-card-meta md-label">{move || t("log.activation-panel-meta")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.activation-panel-title")
+      meta=ViewFn::from(|| t("log.activation-panel-meta"))
+    >
+      <ModernPanelBody stack=true>
         <ChipGroup
           value=platform
           on_change=Callback::new(move |v: String| platform.set(v))
@@ -282,7 +283,7 @@ pub(super) fn ModernActivationPanel() -> impl IntoView {
         }}
 
         <p class="md-muted md-sm">{move || t("log.activation-panel-note")}</p>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

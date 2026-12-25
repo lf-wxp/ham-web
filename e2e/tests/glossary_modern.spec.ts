@@ -183,7 +183,7 @@ test("现代风术语表：页头、检索条、分类索引与连续词条册�
   expect(metrics.en, "英文全称 10.5px").toBe(10.5);
   expect(metrics.no, "编号 11px").toBe(11);
 
-  await expect(page.locator(".md-gloss-list-foot")).toHaveText(
+  await expect(page.locator(".md-panel-foot")).toHaveText(
     "每批显示 60 条词条",
   );
 

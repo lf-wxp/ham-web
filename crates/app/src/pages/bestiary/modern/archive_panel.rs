@@ -123,7 +123,8 @@ pub(super) fn ArchivePanel(state: BestiaryState) -> impl IntoView {
     <ModernPanel
       title=Signal::derive(|| t("rpg.dex-entries"))
       meta=meta
-      class="md-dex-entries"
+      id="dex-entries"
+      flush=true
     >
       {move || {
         if total.get() == 0 {

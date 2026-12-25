@@ -719,7 +719,7 @@ test("现代风天线阵列与相控阵：页头孔径、读数、原理链、�
   await expect(primer.locator(".md-panel-head-title")).toHaveText(copy.primer.title);
   await expect(primer.locator(".md-panel-head-meta")).toHaveText(copy.primer.meta);
   await expect(primer.locator(".md-aa-intro")).toHaveText(copy.primer.intro);
-  await expect(primer.locator(".md-aa-panel-foot")).toHaveText(copy.primer.foot);
+  await expect(primer.locator(".md-panel-foot")).toHaveText(copy.primer.foot);
   await expect(primer.locator(".md-aa-cstep")).toHaveCount(4);
   await expect(primer.locator(".md-aa-cno")).toHaveText(["C1", "C2", "C3", "C4"]);
   await expect(primer.locator(".md-aa-cen")).toHaveText([...copy.primer.ens]);
@@ -744,7 +744,7 @@ test("现代风天线阵列与相控阵：页头孔径、读数、原理链、�
   await expect(atlas.locator(".md-panel-head-title")).toHaveText(copy.atlas.title);
   await expect(atlas.locator(".md-panel-head-meta")).toHaveText(copy.atlas.meta);
   await expect(atlas.locator(".md-aa-intro")).toHaveText(copy.atlas.intro);
-  await expect(atlas.locator(".md-aa-panel-foot")).toHaveText(copy.atlas.foot);
+  await expect(atlas.locator(".md-panel-foot")).toHaveText(copy.atlas.foot);
   await expect(atlas.locator(".md-aa-type")).toHaveCount(5);
   expect(
     await atlas
@@ -807,7 +807,7 @@ test("现代风天线阵列与相控阵：页头孔径、读数、原理链、�
   await expect(alignment.locator(".md-panel-head-title")).toHaveText(copy.alignment.title);
   await expect(alignment.locator(".md-panel-head-meta")).toHaveText(copy.alignment.meta);
   await expect(alignment.locator(".md-aa-intro")).toHaveText(copy.alignment.intro);
-  await expect(alignment.locator(".md-aa-panel-foot")).toHaveText(copy.alignment.foot);
+  await expect(alignment.locator(".md-panel-foot")).toHaveText(copy.alignment.foot);
   await expect(alignment.locator(".md-aa-tip")).toHaveCount(4);
   expect(
     await alignment
@@ -973,7 +973,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       copy.primer.meta,
     );
     await expect(page.locator("#md-aa-primer .md-aa-intro")).toHaveText(copy.primer.intro);
-    await expect(page.locator("#md-aa-primer .md-aa-panel-foot")).toHaveText(copy.primer.foot);
+    await expect(page.locator("#md-aa-primer .md-panel-foot")).toHaveText(copy.primer.foot);
     await expect(page.locator(".md-aa-cdesc")).toHaveText([...copy.primer.descs]);
     await expect(page.locator(".md-aa-cread").first()).toContainText(copy.primer.reads[0]);
 
@@ -983,7 +983,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     );
     await expect(page.locator("#md-aa-atlas .md-panel-head-meta")).toHaveText(copy.atlas.meta);
     await expect(page.locator("#md-aa-atlas .md-aa-intro")).toHaveText(copy.atlas.intro);
-    await expect(page.locator("#md-aa-atlas .md-aa-panel-foot")).toHaveText(copy.atlas.foot);
+    await expect(page.locator("#md-aa-atlas .md-panel-foot")).toHaveText(copy.atlas.foot);
     await expect(page.locator(".md-aa-type-main h3")).toHaveText([...copy.atlas.names]);
     await expect(page.locator(".md-aa-type-main p")).toHaveText([...copy.atlas.descs]);
     await expect(page.locator(".md-aa-tag")).toHaveText([...copy.atlas.tags]);
@@ -997,7 +997,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator("#md-aa-alignment .md-aa-intro")).toHaveText(
       copy.alignment.intro,
     );
-    await expect(page.locator("#md-aa-alignment .md-aa-panel-foot")).toHaveText(copy.alignment.foot);
+    await expect(page.locator("#md-aa-alignment .md-panel-foot")).toHaveText(copy.alignment.foot);
     await expect(page.locator(".md-aa-ruler-notes span")).toHaveText([
       copy.alignment.rulerNear, copy.alignment.rulerSafe, copy.alignment.rulerFar,
     ]);
@@ -1031,7 +1031,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const rect = (sel: string) => q(sel).getBoundingClientRect();
         const leafLabels = Array.from(
           document.querySelectorAll(
-            ".md-aa-scope, .md-aa-map, .md-aa-hero-notes, .md-aa-aperture-title, .md-aa-aperture-flag, .md-aa-afoot .md-label, .md-aa-afoot b, .md-aa-aperture-cap, .md-aa-readout-label, .md-aa-readout-sub, .md-aa-intro, .md-aa-panel-foot, .md-aa-cno, .md-aa-cen, .md-aa-cterm, .md-aa-cdesc, .md-aa-cread, .md-aa-type-no, .md-aa-type-en, .md-aa-artcap, .md-aa-type-main h3, .md-aa-type-main p, .md-aa-tag, .md-aa-tip-no, .md-aa-tip-head h3, .md-aa-tip-en, .md-aa-tip-flag, .md-aa-tip-text, .md-aa-ruler-notes span, .md-aa-ruler-warn, .md-aa-ladder-gain, .md-aa-ladder-n, .md-aa-ladder-foot, .md-aa-freq span",
+            ".md-aa-scope, .md-aa-map, .md-aa-hero-notes, .md-aa-aperture-title, .md-aa-aperture-flag, .md-aa-afoot .md-label, .md-aa-afoot b, .md-aa-aperture-cap, .md-aa-readout-label, .md-aa-readout-sub, .md-aa-intro, .md-panel-foot, .md-aa-cno, .md-aa-cen, .md-aa-cterm, .md-aa-cdesc, .md-aa-cread, .md-aa-type-no, .md-aa-type-en, .md-aa-artcap, .md-aa-type-main h3, .md-aa-type-main p, .md-aa-tag, .md-aa-tip-no, .md-aa-tip-head h3, .md-aa-tip-en, .md-aa-tip-flag, .md-aa-tip-text, .md-aa-ruler-notes span, .md-aa-ruler-warn, .md-aa-ladder-gain, .md-aa-ladder-n, .md-aa-ladder-foot, .md-aa-freq span",
           ),
         ).filter((el) => el.children.length === 0 && !el.closest("svg"));
         const hanLabels = leafLabels.filter((el) => /\p{Script=Han}/u.test(el.textContent ?? ""));

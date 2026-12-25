@@ -8,8 +8,10 @@
 use ham_web_core::logbook::pending_qsl;
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::ui::{Button, Size, Variant};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Button, Size, TextValue, Variant};
 
 use super::super::qsl_badge::via_label;
 use super::super::use_log_store;
@@ -98,17 +100,14 @@ pub(super) fn ModernPendingPanel(show_all: RwSignal<bool>) -> impl IntoView {
   };
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.pending-panel")}</h2>
-        <span class="md-card-meta md-label">
-          {move || {
-            let n = total.get();
-            tp("common.cards-to-chase", n, &[&n.to_string()])
-          }}
-        </span>
-      </div>
-      <div class="flex flex-col gap-2 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.pending-panel")
+      meta=ViewFn::from(move || {
+        let n = total.get();
+        tp("common.cards-to-chase", n, &[&n.to_string()])
+      })
+    >
+      <ModernPanelBody stack=true class="gap-2">
         <Show
           when=move || has_rows.get()
           fallback=|| view! { <p class="md-muted md-sm">{move || t("log.all-sent-qsls-are")}</p> }
@@ -141,7 +140,7 @@ pub(super) fn ModernPendingPanel(show_all: RwSignal<bool>) -> impl IntoView {
             </Button>
           </Show>
         </Show>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

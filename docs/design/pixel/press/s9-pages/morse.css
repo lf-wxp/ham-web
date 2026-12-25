@@ -463,8 +463,6 @@
 
 .s9-morse-time b { color: var(--fg); font-family: var(--font-mono); font-size: 13px; font-weight: 500; text-align: end; }
 
-.s9-morse-sheet-foot { padding: 6px 12px 8px; border-top: 1px solid var(--line); }
-
 .s9-morse-aux { display: flex; flex-direction: column; gap: 10px; }
 
 .s9-morse-aux-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 14px; }

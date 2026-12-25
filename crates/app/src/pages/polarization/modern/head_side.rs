@@ -5,16 +5,13 @@ use leptos::prelude::*;
 use super::POL_RHCP;
 use super::wave_lite::PolWaveLite;
 use super::wavefront::PolWavefront;
+use crate::kit_modern::instrument_parts::ModernDomainTag;
 
 #[component]
 pub(super) fn PolHeadSide() -> impl IntoView {
   view! {
-    <div class="md-pol-head-stack">
-      <div class="md-pol-tags">
-        <span class="md-pol-tag md-mono">{POL_RHCP}</span>
-      </div>
-      <PolWavefront />
-      <PolWaveLite />
-    </div>
+    <ModernDomainTag text=POL_RHCP />
+    <PolWavefront />
+    <PolWaveLite />
   }
 }

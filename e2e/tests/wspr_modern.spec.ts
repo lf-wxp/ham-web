@@ -411,7 +411,7 @@ test("现代风 WSPR：页头链路仪与 01–03 三块面板", async ({ page }
       els.map((el) => getComputedStyle(el, "::before").content !== "none"),
     ),
   ).toEqual([false, true, true]);
-  await expect(concepts.locator(".md-wp-concepts-foot")).toHaveText(
+  await expect(concepts.locator(".md-panel-foot")).toHaveText(
     "连线只表示阅读顺序，不是流程或依赖；字形只表示形态，不代表读数。",
   );
 
@@ -432,7 +432,7 @@ test("现代风 WSPR：页头链路仪与 01–03 三块面板", async ({ page }
   await expect(path.locator(".md-wp-step p")).toHaveText(PATH.map((p) => p.text));
   await expect(path.locator(".md-wp-step-src")).toHaveText(PATH.map((p) => p.src));
   await expect(path.locator(".md-wp-path-svg")).toHaveCount(4);
-  await expect(path.locator(".md-wp-path-foot")).toHaveText(
+  await expect(path.locator(".md-panel-foot")).toHaveText(
     "四站只表示阅读顺序，不表示时间、频率、台站数量或链路预算。",
   );
 
@@ -469,7 +469,7 @@ test("现代风 WSPR：页头链路仪与 01–03 三块面板", async ({ page }
   expect(await notes.nth(0).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
     "rgba(0, 0, 0, 0)",
   );
-  await expect(ops.locator(".md-wp-ops-foot")).toHaveText("第 4 条是使用边界，不是操作步骤。");
+  await expect(ops.locator(".md-panel-foot")).toHaveText("第 4 条是使用边界，不是操作步骤。");
 
   // 10 段原文都在页面里：第 4 站短句与第 3 条概念同名（原文合成），因此按出现至少一次断言。
   const pageText = await page.locator(".md-wp-page").innerText();
@@ -545,14 +545,14 @@ for (const locale of ["zh", "en", "es"] as const) {
       CONCEPTS.map((x) => tr(x.readLabel)),
     );
     await expect(page.locator(".md-wp-c-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
-    await expect(page.locator(".md-wp-concepts-foot")).toHaveText(c.conceptsFoot);
+    await expect(page.locator(".md-wp-concepts .md-panel-foot")).toHaveText(c.conceptsFoot);
 
     await expect(page.locator(".md-wp-path-panel .md-panel-head-title")).toHaveText(c.pathTitle);
     await expect(page.locator(".md-wp-path-panel .md-panel-head-meta")).toHaveText(c.stationCount(4));
     await expect(page.locator(".md-wp-step h3")).toHaveText(PATH.map((x) => tr(x.title)));
     await expect(page.locator(".md-wp-step p")).toHaveText(PATH.map((x) => tr(x.text)));
     await expect(page.locator(".md-wp-step-src")).toHaveText(PATH.map((x) => tr(x.src)));
-    await expect(page.locator(".md-wp-path-foot")).toHaveText(c.pathFoot);
+    await expect(page.locator(".md-wp-path-panel .md-panel-foot")).toHaveText(c.pathFoot);
 
     await expect(page.locator(".md-wp-ops .md-panel-head-title")).toHaveText(c.notesTitle);
     await expect(page.locator(".md-wp-ops .md-panel-head-meta")).toHaveText(c.notesMeta());
@@ -577,7 +577,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-wp-note-tag")).toHaveText(NOTES.map((x) => tr(x.tag)));
     await expect(page.locator(".md-wp-note p")).toHaveText(NOTES.map((x) => tr(x.text)));
     await expect(page.locator(".md-wp-note-key")).toHaveText(NOTES.map((x) => tr(x.key)));
-    await expect(page.locator(".md-wp-ops-foot")).toHaveText(c.opsFoot);
+    await expect(page.locator(".md-wp-ops .md-panel-foot")).toHaveText(c.opsFoot);
 
     await expect(page.locator(".md-wp-page")).not.toContainText("{}");
     await expect(page.locator(".md-wp-page")).not.toContainText("undefined");
@@ -644,7 +644,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ".md-wp-note-tag",
           ".md-wp-note p",
           ".md-wp-note-key",
-          ".md-wp-panel-foot",
+          ".md-panel-foot",
         ].flatMap(fontSizes);
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -673,7 +673,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           noteCols: cols(".md-wp-note"),
           conceptWidth: q(".md-wp-concepts").getBoundingClientRect().width,
           conceptTitleSize: parseFloat(cs(".md-wp-concept h3").fontSize),
-          footPadding: cs(".md-wp-panel-foot").paddingLeft,
+          footPadding: cs(".md-panel-foot").paddingLeft,
           metaVisible: q(".md-panel-head-meta").getBoundingClientRect().width > 0,
           clip,
           minZhLabel: Math.min(...zhLabels),
@@ -712,7 +712,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.noteCols, tag).toBe(width >= 900 ? 3 : 2);
       const titleSize = width >= 480 ? 18 : Math.min(17, Math.max(16, layout.conceptWidth * 0.05));
       expect(layout.conceptTitleSize, tag).toBeCloseTo(titleSize, 1);
-      expect(layout.footPadding, tag).toBe(width < 720 ? "13px" : "16px");
+      expect(layout.footPadding, tag).toBe("14px");
       expect(layout.metaVisible, `${tag} 面板口径保持可见`).toBe(true);
       expect(layout.clip, `${tag} 容器内容溢出`).toBeLessThanOrEqual(1);
       if (locale === "zh") {

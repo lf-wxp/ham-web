@@ -9,7 +9,7 @@ use ham_web_core::study_plan::{DayWindow, day_number, format_day, mock_exam_days
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf, tp_around};
-use crate::kit_modern::{ModernNoteRow, ModernPanel};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle};
 use crate::ui::TextValue;
 use crate::ui::intl::date_iso;
 
@@ -132,9 +132,9 @@ pub(super) fn RosterPanel(
       <ul class="md-scal-roster" aria-label=move || t("learning.next-14-days-review")>
         {rows}
       </ul>
-      <ModernNoteRow bordered=true>
-        <p class="md-scal-note-text">{move || t("learning.roster-note")}</p>
-      </ModernNoteRow>
+      <ModernPanelFoot style=PanelFootStyle::Divided>
+        {move || t("learning.roster-note")}
+      </ModernPanelFoot>
     </ModernPanel>
   }
 }

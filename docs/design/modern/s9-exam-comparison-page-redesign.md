@@ -366,7 +366,7 @@
 ### 5.5 可访问性
 
 - **标题层级**：页面 `h2`「多国题库对照」；表格用 `role="table"`，表头 `role="columnheader"`、序位 `role="rowheader"`、9 格 `role="cell"`；档案卡各一个 `h3`。
-- **列表语义**：矩阵整体带 `aria-label="中国 / 美国 / 英国认证体系结构对照"`；滚动容器 `tabindex="0"` + `role="region"` + 可读标签，键盘可横向滚动。
+- **列表语义**：矩阵整体带 `aria-label="中国 / 美国 / 英国认证体系结构对照"`；滚动容器 `ScrollRegion` 仅溢出时带 `tabindex="0"` + `role="region"` + 可读标签，键盘可横向滚动。
 - **装饰**：三旗刻度 `aria-hidden="true"`；信息 / 书图标 `aria-hidden="true"`；没有任何仅靠颜色表达的状态——收录差异同时用徽标文字（主场 / 仅结构对照）。
 - **链接**：来源链接有可见文本与 focus 环；外链 `rel="noopener noreferrer"`；页尾溯源不是链接。
 - **对比度**：正文 / 次要文字 / 码位在暗色与浅色主题下都使用 S9 token；没有把 `--muted` 用在 18px 等级名上。

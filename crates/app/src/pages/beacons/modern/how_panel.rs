@@ -31,7 +31,6 @@ pub(super) fn BcHow() -> impl IntoView {
     <ModernPanel
       class="md-bc-how"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-bc-how-title"
       aria_labelledby="md-bc-how-title"
       title=TextValue::i18n("knowledge.bc-how-title")

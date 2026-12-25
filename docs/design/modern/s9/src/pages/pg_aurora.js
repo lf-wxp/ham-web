@@ -190,19 +190,6 @@ S9.auKp = () => `<div class="s9-au-kp" role="img" aria-label="Kp 指数 0 到 9�
 </div>
 <div class="s9-au-kp-foot"><span class="s9-mono">0</span><span>Kp ≥ 5 · 地磁暴</span><span class="s9-mono">9</span></div>`;
 
-S9.auConceptCard = (c) => `<article class="s9-au-concept">
-  <div class="s9-au-c-top">
-    <span class="s9-au-c-no s9-mono">${escText(c.no)}</span>
-    <span class="s9-au-c-en s9-mono">${escText(c.en)}</span>
-  </div>
-  <h4>${escText(c.term)}</h4>
-  <p>${escText(c.text)}</p>
-  <div class="s9-au-c-read">
-    <span>${escText(c.readLabel)}</span>
-    <b>${escText(c.read)}</b>
-  </div>
-</article>`;
-
 S9.auBandRow = (b) => `<li class="s9-au-band" data-tone="${b.tone}">
   <div class="s9-au-band-id">
     <span class="s9-au-band-no s9-mono">${escText(b.no)}</span>
@@ -222,12 +209,6 @@ S9.auForecastCard = (f) => `<article class="s9-au-fc" data-tone="${f.tone}">
   <h4>${escText(f.name)}</h4>
   <p>${escText(f.text)}</p>
 </article>`;
-
-S9.auTipRow = (t) => `<li class="s9-au-op">
-  <span class="s9-au-op-no s9-mono">${escText(t.no)}</span>
-  <span class="s9-au-op-tag">${escText(t.tag)}</span>
-  <p>${escText(t.text)}</p>
-</li>`;
 
 S9.B.pg_aurora = () => {
   const P = S9.AU_COUNT;
@@ -268,7 +249,7 @@ S9.B.pg_aurora = () => {
   /* ---------- 01 核心概念 ---------- */
   const concepts = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="au-c-h">核心概念：6 条</h3>
-    <div class="s9-au-concept-grid">${S9.AU_CONCEPTS.map(S9.auConceptCard).join('')}</div>
+    <div class="s9-au-concept-grid">${S9.AU_CONCEPTS.map(c => F.conceptCard('au', c)).join('')}</div>
     <div class="s9-au-concepts-foot">${F.note('六条按 core 源顺序：机制 → 环带 → 阈值 → 音色 → 波段 → 天线；右侧读法键只摘原文里的词与数字（VHF/UHF / 65°–70° / Kp ≥ 5 / 沙哑 · 低语 / 50 与 144 MHz / 极区 · 水平八木）。')}</div>
   `, { className: 's9-au-concepts', attrs: `aria-labelledby="au-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
@@ -299,7 +280,7 @@ S9.B.pg_aurora = () => {
   /* ---------- 04 操作要点 ---------- */
   const ops = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="au-o-h">操作要点：5 条</h3>
-    <ol class="s9-au-ops">${S9.AU_TIPS.map(S9.auTipRow).join('')}</ol>
+    <ol class="s9-au-ops">${S9.AU_TIPS.map(t => F.tipRow('au', t)).join('')}</ol>
     <div class="s9-au-ops-foot">${F.note('五条按 core 源顺序；标签「时机 / 模式 / 指向 / 音色 / 抄收」只摘每条正文里的词，不新增步骤。')}</div>
   `, { className: 's9-au-ops-panel', attrs: `aria-labelledby="au-o-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 

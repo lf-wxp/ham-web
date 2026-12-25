@@ -165,7 +165,7 @@ test("现代风法规原文库：目录、两卷与逐字原文全部由真实�
   await expect(rows.nth(0)).toHaveAttribute("title", "第一章 总则 · 第 1–5 条");
   await expect(rows.nth(0)).toHaveAttribute("href", "#办法-1");
   await expect(rows.nth(14)).toHaveAttribute("href", "#条例-70");
-  const foot = index.locator(".md-rl-index-foot");
+  const foot = index.locator(".md-panel-foot");
   await expect(foot.locator(".md-rl-index-foot-label")).toHaveText("ANCHOR");
   await expect(foot.locator("code")).toHaveText("#办法-30");
   await expect(foot).toContainText("与站内引用同一格式");
@@ -474,10 +474,15 @@ for (const locale of ["zh", "en", "es"] as const) {
             indexCols: cs(".md-rl-index-scroll").gridTemplateColumns.split(" ").length,
             bodyCols: getComputedStyle(body).gridTemplateColumns.split(" ").length,
             artCols: getComputedStyle(art).gridTemplateColumns.split(" ").length,
+            artWidth: art.getBoundingClientRect().width,
+            listWidth: art.parentElement!.clientWidth,
             scrollDisplay: getComputedStyle(scroll).display,
             provenance: getComputedStyle(document.querySelector(".md-provenance")!).display,
           };
         });
+        // 两列网格即使被加载图标的 72px 宽度压扁也仍是两列，需要量条文自身。
+        expect(layout.listWidth, `${width}px 条文容器`).toBeGreaterThan(200);
+        expect(Math.abs(layout.artWidth - layout.listWidth), `${width}px 条文应铺满整行`).toBeLessThan(1);
         if (width >= 1024) {
           expect(layout.indexPos).toBe("sticky");
           expect(layout.bodyCols).toBe(2);

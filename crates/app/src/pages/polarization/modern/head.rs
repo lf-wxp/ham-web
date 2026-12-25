@@ -9,6 +9,7 @@ use leptos::prelude::*;
 use super::head_side::PolHeadSide;
 use super::{READPATH, scope_text, segment_count_text, tip_count_text, type_count_text};
 use crate::i18n::t;
+use crate::kit_modern::instrument_parts::{ModernReadPath, ReadPath};
 use crate::kit_modern::{
   InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
 };
@@ -22,17 +23,6 @@ pub(super) fn PolHead() -> impl IntoView {
     Signal::derive(segment_count_text),
   ];
   let side = ViewFn::from(|| view! { <PolHeadSide /> });
-  let path_items = READPATH
-    .iter()
-    .map(|&(no, key, tone)| {
-      view! {
-        <span role="listitem" data-tone=tone>
-          <b class="md-mono">{no}</b>
-          {move || t(key)}
-        </span>
-      }
-    })
-    .collect_view();
 
   view! {
     <ModernInstrumentHead
@@ -54,16 +44,7 @@ pub(super) fn PolHead() -> impl IntoView {
     >
       <div class="md-pol-head-main">
         <p class="md-pol-scope">{move || scope_text()}</p>
-        <div
-          class="md-pol-readpath"
-          role="list"
-          aria-label=move || t("knowledge.pol-readpath-aria")
-        >
-          <span class="md-pol-readpath-label md-mono" aria-hidden="true">
-            {move || t("knowledge.pol-readpath-label")}
-          </span>
-          {path_items}
-        </div>
+        <ModernReadPath path=ReadPath::Questions(&READPATH) />
       </div>
     </ModernInstrumentHead>
   }

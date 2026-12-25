@@ -7,8 +7,10 @@
 
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tp};
-use crate::ui::{Button, Chip, ChipGroup, Field, Input, Size, Variant};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Button, Chip, ChipGroup, Field, Input, Size, TextValue, Variant};
 
 use super::super::log_helpers::station_title;
 use super::super::station_shared::{station_field_editor, use_station_actions};
@@ -45,12 +47,11 @@ pub(super) fn ModernStationPanel(
   let antenna_id = unique_id("station-antenna");
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.station-panel-title")}</h2>
-        <span class="md-card-meta md-label">{move || t("log.station-panel-meta")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.station-panel-title")
+      meta=ViewFn::from(|| t("log.station-panel-meta"))
+    >
+      <ModernPanelBody stack=true>
         <div class="flex flex-wrap items-center gap-2">
           <ChipGroup
             value=Signal::derive(move || book.with(|b| b.active_id).to_string())
@@ -154,7 +155,7 @@ pub(super) fn ModernStationPanel(
         </div>
 
         <p class="md-muted md-sm">{move || t("log.station-write-note")}</p>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

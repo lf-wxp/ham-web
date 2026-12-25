@@ -11,7 +11,6 @@
 //! 原文整句仍完整显示；所有计数由数组长度派生。设计板专用的版式状态 / 数据契约 /
 //! 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
 
-mod concept_card;
 mod concepts_panel;
 mod head;
 mod horizon_panel;
@@ -24,22 +23,16 @@ mod profile_svg;
 mod requirement_row;
 mod requirements_panel;
 mod time_axis;
-mod tip_row;
 mod window_block;
 mod window_item;
 mod windows_panel;
 
 use ham_web_core::eme::{EME_BANDS_MHZ, EME_INPUT_COUNT};
 
-use crate::data::kt_tracked;
 use crate::i18n::tp;
+use crate::kit_modern::knowledge_parts::translated;
 
 pub(crate) use page::ModernEmePage;
-
-/// 各卡与台账共用同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
 
 /// 概念计数：`5 概念`（复用既有计数词条，带复数）。
 pub(super) fn concept_count_text(count: usize) -> String {
@@ -63,12 +56,6 @@ pub(super) fn tip_count_text(count: usize) -> String {
 pub(super) fn band_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.lor-band-count", count, &[&n])
-}
-
-/// `5 条`（复用既有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 01 计划器面板口径：`8 档频段 · 4 项输入 · 此刻读数`（频段与输入项数由常量派生）。
@@ -108,7 +95,6 @@ mod tests {
     assert_eq!(req_count_text(EME_REQUIREMENTS.len()), "3 要求");
     assert_eq!(tip_count_text(EME_TIPS.len()), "3 要点");
     assert_eq!(band_count_text(EME_BANDS_MHZ.len()), "8 频段");
-    assert_eq!(item_count_text(5), "5 条");
     assert_eq!(planner_meta_text(), "8 档频段 · 4 项输入 · 此刻读数");
     assert_eq!(horizon_meta_text(10), "10 个时刻 · 只列月球在地平线之上");
     assert_eq!(windows_meta_text(1), "本台 1 个窗口 · 1 分钟精度");

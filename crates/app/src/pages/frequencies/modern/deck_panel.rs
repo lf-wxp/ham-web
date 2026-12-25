@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::tier::Tier;
 use super::{DECK_START_INDEX, deck_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +27,7 @@ pub(super) fn DeckPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(deck_meta_text))
     >
       {tiers}
-      <ModernPanelFoot class="md-fr-panel-foot md-fr-deck-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.frq-deck-foot")}
       </ModernPanelFoot>
     </ModernPanel>

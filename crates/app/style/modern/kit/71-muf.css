@@ -710,15 +710,6 @@
     text-align: center;
   }
 
-  .md-muf-panel-foot {
-    margin: 0;
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-  }
-
   /* ---------- 02 点对点 ---------- */
   .md-muf-p2p-form {
     display: grid;
@@ -1113,10 +1104,6 @@
 
     .md-muf-curve {
       padding: 0 13px 8px;
-    }
-
-    .md-muf-panel-foot {
-      padding: 8px 13px 10px;
     }
 
     .md-muf-p2p-form {

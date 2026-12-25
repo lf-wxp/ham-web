@@ -7,11 +7,10 @@
 use ham_web_core::digital_comms::WeakGroup;
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::weak_group::WeakGroupBlock;
 use super::weak_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -30,7 +29,7 @@ pub(super) fn WeakPanel() -> impl IntoView {
       meta=meta
     >
       <div class="md-dcm-weak-groups">{groups}</div>
-      <PanelFoot>{move || t("knowledge.dcm-weak-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dcm-weak-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

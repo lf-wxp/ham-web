@@ -1423,9 +1423,9 @@
     overscroll-behavior-x: contain;
   }
 
-  /* 只服务「没有 `ui::Table` 外壳」的裸表格（知识页的 `TableSection`）。
-     `.md-table` 有自己的边线与密度档，被这里再压一次会让紧凑档失效。 */
-  .md-panel table:not(.md-table) {
+  /* 仅用于知识页等裸表格。与 07-bridge 的层外规则一样排除所有 ui::Table，
+     否则不带 .md-table 的卡片表会被这里的内距、对齐与禁止折行覆盖。 */
+  .md-panel table:not(.md-table, [data-slot="table"]) {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--md-text-sm);
@@ -1433,7 +1433,7 @@
 
   /* 表头下沿是表格里唯一一条「分栏线」，也是唯一能反复出现的横向分隔线：
      用行动色细线标出「数据从这里开始」，比给每张卡加装饰便宜得多。 */
-  .md-panel table:not(.md-table) thead th {
+  .md-panel table:not(.md-table, [data-slot="table"]) thead th {
     padding: var(--md-space-2) var(--md-space-3);
     text-align: start;
     font-weight: 580;
@@ -1441,22 +1441,22 @@
     border-bottom: 1px solid var(--md-accent-line);
   }
 
-  .md-panel table:not(.md-table) tbody th,
-  .md-panel table:not(.md-table) tbody td {
+  .md-panel table:not(.md-table, [data-slot="table"]) tbody th,
+  .md-panel table:not(.md-table, [data-slot="table"]) tbody td {
     padding: var(--md-space-2-5) var(--md-space-3);
     text-align: start;
     vertical-align: top;
     border-bottom: 1px solid var(--md-border);
   }
 
-  .md-panel table:not(.md-table) tbody th {
+  .md-panel table:not(.md-table, [data-slot="table"]) tbody th {
     font-weight: 560;
     color: var(--md-fg);
     white-space: nowrap;
   }
 
-  .md-panel table:not(.md-table) tbody tr:last-child th,
-  .md-panel table:not(.md-table) tbody tr:last-child td {
+  .md-panel table:not(.md-table, [data-slot="table"]) tbody tr:last-child th,
+  .md-panel table:not(.md-table, [data-slot="table"]) tbody tr:last-child td {
     border-bottom: 0;
   }
 }

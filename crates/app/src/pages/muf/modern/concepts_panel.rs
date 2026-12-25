@@ -7,7 +7,7 @@ use leptos::prelude::*;
 
 use super::concept_card::MufConceptCard;
 use super::concepts_meta_text;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +27,7 @@ pub(super) fn ConceptsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(concepts_meta_text))
     >
       <div class="md-muf-concept-grid">{cards}</div>
-      <ModernPanelFoot class="md-muf-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || crate::i18n::t("knowledge.muf-concepts-foot")}
       </ModernPanelFoot>
     </ModernPanel>

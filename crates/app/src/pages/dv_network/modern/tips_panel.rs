@@ -6,10 +6,9 @@
 
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::tips_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernTipsPanel, TipsPanelClasses};
+use crate::kit_modern::{ModernPanelFoot, ModernTipsPanel, TipsPanelClasses};
 use crate::ui::TextValue;
 
 #[component]
@@ -41,7 +40,7 @@ pub(super) fn TipsPanel(
       title=TextValue::i18n(title_key)
       meta=TextValue::from(Signal::derive(move || tips_meta_text(group_key, count)))
     >
-      <PanelFoot>{move || t("knowledge.dvn-tips-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dvn-tips-foot")}</ModernPanelFoot>
     </ModernTipsPanel>
   }
 }

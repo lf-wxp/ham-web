@@ -1976,6 +1976,72 @@ pub fn fl_gauge_geometry(
   }
 }
 
+/// 巴伦页头转换示意的原始 viewBox 宽高与高度上限。
+pub const BN_FIGURE_VIEW_WIDTH: f64 = 320.0;
+pub const BN_FIGURE_VIEW_HEIGHT: f64 = 150.0;
+pub const BN_FIGURE_MAX_HEIGHT: f64 = 150.0;
+
+/// 巴伦页头转换示意的重绘几何（viewBox 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct BnFigureGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 巴伦与不平衡变压器页头转换示意：左侧不平衡同轴（芯线 + 外皮 + 接地），
+/// 中间磁芯与两组绕组，右侧平衡两线。
+///
+/// 显示高度封顶 150px；磁芯与绕组保持原尺寸并居中（`cx = 150 + (vw−320)/2`），
+/// 两侧连线只按新宽度拉长，标签字号不缩放。
+pub fn bn_figure_geometry(display_width: f64) -> BnFigureGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    BN_FIGURE_VIEW_WIDTH,
+    BN_FIGURE_VIEW_HEIGHT,
+    BN_FIGURE_MAX_HEIGHT,
+  );
+  let cx = 150.0 + (vw - 320.0) / 2.0;
+  let left_coil = cx - 4.0;
+  let right_coil = cx + 4.0;
+  let coax_x = left_coil - 28.0;
+  let pair_x = right_coil + 42.0;
+  let load_x = vw - 58.0;
+  let end_x = vw - 20.0;
+  let markup = format!(
+    concat!(
+      r#"<text class="md-bn-fg-label" x="20" y="36" text-anchor="start">COAX · 50 Ω</text>"#,
+      r#"<line class="md-bn-fg-line" x1="20" y1="56" x2="{coax_x}" y2="56"></line>"#,
+      r#"<line class="md-bn-fg-shield" x1="20" y1="94" x2="{coax_x}" y2="94"></line>"#,
+      r#"<path class="md-bn-fg-ground" d="M52 94v6 M44 100h16 M47 104h10 M50 108h4"></path>"#,
+      r#"<text class="md-bn-fg-label" x="20" y="130" text-anchor="start">UNBALANCED</text>"#,
+      r#"<line class="md-bn-fg-line" x1="{coax_x}" y1="56" x2="{left_coil}" y2="56"></line>"#,
+      r#"<line class="md-bn-fg-line" x1="{coax_x}" y1="94" x2="{left_coil}" y2="94"></line>"#,
+      r#"<path class="md-bn-fg-coil" d="M{left_coil} 56a10 9.5 0 0 0 0 19a10 9.5 0 0 0 0 19"></path>"#,
+      r#"<line class="md-bn-fg-core" x1="{left_coil}" y1="42" x2="{left_coil}" y2="108"></line>"#,
+      r#"<line class="md-bn-fg-core" x1="{right_coil}" y1="42" x2="{right_coil}" y2="108"></line>"#,
+      r#"<path class="md-bn-fg-coil" d="M{right_coil} 56a10 9.5 0 0 1 0 19a10 9.5 0 0 1 0 19"></path>"#,
+      r#"<line class="md-bn-fg-line" x1="{right_coil}" y1="56" x2="{pair_x}" y2="56"></line>"#,
+      r#"<line class="md-bn-fg-line" x1="{right_coil}" y1="94" x2="{pair_x}" y2="94"></line>"#,
+      r#"<line class="md-bn-fg-line" x1="{pair_x}" y1="56" x2="{load_x}" y2="56"></line>"#,
+      r#"<line class="md-bn-fg-line" x1="{pair_x}" y1="94" x2="{load_x}" y2="94"></line>"#,
+      r#"<path class="md-bn-fg-load" d="M{load_x} 56l30-8 M{load_x} 94l30 8"></path>"#,
+      r#"<text class="md-bn-fg-ratio" x="{cx}" y="32" text-anchor="middle">N1 : N2</text>"#,
+      r#"<text class="md-bn-fg-label" x="{end_x}" y="130" text-anchor="end">BALANCED</text>"#,
+    ),
+    coax_x = num(coax_x),
+    left_coil = num(left_coil),
+    right_coil = num(right_coil),
+    pair_x = num(pair_x),
+    load_x = num(load_x),
+    cx = num(cx),
+    end_x = num(end_x),
+  );
+  BnFigureGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(BN_FIGURE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -2849,6 +2915,86 @@ mod tests {
         .markup
         .contains("A &amp; B &lt;ok&gt;")
     );
+  }
+
+  #[test]
+  fn bn_figure_geometry_keeps_base_layout_at_natural_width() {
+    for width in [0.0, -10.0, f64::NAN, 280.0, 320.0] {
+      assert_eq!(bn_figure_geometry(width).view_box, "0 0 320 150");
+    }
+    let base = bn_figure_geometry(320.0);
+    assert!(base.markup.contains(
+      r#"<text class="md-bn-fg-label" x="20" y="36" text-anchor="start">COAX · 50 Ω</text>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-bn-fg-line" x1="20" y1="56" x2="118" y2="56"></line>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-bn-fg-shield" x1="20" y1="94" x2="118" y2="94"></line>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-bn-fg-ground" d="M52 94v6 M44 100h16 M47 104h10 M50 108h4"></path>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<path class="md-bn-fg-coil" d="M146 56a10 9.5 0 0 0 0 19a10 9.5 0 0 0 0 19"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-bn-fg-core" x1="154" y1="42" x2="154" y2="108"></line>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-bn-fg-coil" d="M154 56a10 9.5 0 0 1 0 19a10 9.5 0 0 1 0 19"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-bn-fg-load" d="M262 56l30-8 M262 94l30 8"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-bn-fg-ratio" x="150" y="32" text-anchor="middle">N1 : N2</text>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<text class="md-bn-fg-label" x="300" y="130" text-anchor="end">BALANCED</text>"#
+    ));
+  }
+
+  #[test]
+  fn bn_figure_geometry_stretches_leads_and_keeps_core_centered() {
+    let wide = bn_figure_geometry(900.0);
+    assert_eq!(wide.view_box, "0 0 900 150");
+    let shown_height = 900.0 * BN_FIGURE_VIEW_HEIGHT / 900.0;
+    assert!(shown_height <= BN_FIGURE_MAX_HEIGHT + 1e-2);
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-bn-fg-line" x1="20" y1="56" x2="408" y2="56"></line>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<path class="md-bn-fg-coil" d="M436 56a10 9.5 0 0 0 0 19a10 9.5 0 0 0 0 19"></path>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-bn-fg-core" x1="444" y1="42" x2="444" y2="108"></line>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-bn-fg-load" d="M842 56l30-8 M842 94l30 8"></path>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<text class="md-bn-fg-ratio" x="440" y="32" text-anchor="middle">N1 : N2</text>"#
+    ));
+    assert!(wide.markup.contains(
+      r#"<text class="md-bn-fg-label" x="880" y="130" text-anchor="end">BALANCED</text>"#
+    ));
+    assert_ne!(wide.markup, bn_figure_geometry(320.0).markup);
+    assert_eq!(bn_figure_geometry(322.0).view_box, "0 0 322 150");
   }
 
   #[test]

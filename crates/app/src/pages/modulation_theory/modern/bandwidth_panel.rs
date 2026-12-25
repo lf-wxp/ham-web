@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::bandwidth_meta_text;
 use super::bw_row::BwRow;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -48,7 +47,7 @@ pub(super) fn BandwidthPanel() -> impl IntoView {
         </span>
       </div>
       <div class="md-mdt-bw-rows">{rows}</div>
-      <PanelFoot>{move || t("knowledge.mdt-bw-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.mdt-bw-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

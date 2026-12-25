@@ -8,7 +8,7 @@ use super::match_meta_text;
 use super::read_card::FlReadCard;
 use super::{DEVICE_TAGS, READING_KEY_LABELS, devices_subcount_text, readings_subcount_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -44,7 +44,7 @@ pub(super) fn FlMatchPanel() -> impl IntoView {
         <span class="md-fl-subcount md-mono">{move || readings_subcount_text()}</span>
       </div>
       <div class="md-fl-readings">{readings}</div>
-      <ModernPanelFoot class="md-fl-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.fl-match-foot")}
       </ModernPanelFoot>
     </ModernPanel>

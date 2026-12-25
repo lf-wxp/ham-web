@@ -5,8 +5,10 @@
 
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{localized_name, t, tp};
-use crate::ui::Badge;
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Badge, TextValue};
 
 use super::super::use_log_store;
 
@@ -16,17 +18,14 @@ pub(super) fn ModernEntitiesPanel() -> impl IntoView {
   let summary = store.derived.overview;
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.entities-panel")}</h2>
-        <span class="md-card-meta md-label">
-          {move || {
-            let n = summary.with(|s| s.dxcc_counts.len());
-            tp("log.worked-count", n, &[&n.to_string()])
-          }}
-        </span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.entities-panel")
+      meta=ViewFn::from(move || {
+        let n = summary.with(|s| s.dxcc_counts.len());
+        tp("log.worked-count", n, &[&n.to_string()])
+      })
+    >
+      <ModernPanelBody stack=true>
         {move || {
           let rows = summary.with(|s| s.dxcc_counts.clone());
           if rows.is_empty() {
@@ -54,7 +53,7 @@ pub(super) fn ModernEntitiesPanel() -> impl IntoView {
           .into_any()
         }}
         <p class="md-muted md-sm">{move || t("log.entities-note")}</p>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

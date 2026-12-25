@@ -1,0 +1,195 @@
+/* 仪器页只读部件。读法编号与规模数字都使用文字色，不依赖页面私有的色相变量。 */
+@layer components {
+  :is(.md-readpath, .md-readout-band) > [data-tone='blue'] > b {
+    color: var(--md-blue-ink);
+  }
+
+  :is(.md-readpath, .md-readout-band) > [data-tone='accent'] > b {
+    color: var(--md-accent-ink);
+  }
+
+  :is(.md-readpath, .md-readout-band) > [data-tone='gold'] > b {
+    color: var(--md-gold-ink);
+  }
+
+  :is(.md-readpath, .md-readout-band) > [data-tone='green'] > b {
+    color: var(--md-green-ink);
+  }
+
+  /* 领域符号沿用中性 Badge；右栏铺满时只拉宽监看，标签贴左。 */
+  .md-domain-tag {
+    justify-content: center;
+    height: auto;
+    min-height: 24px;
+    max-width: 100%;
+    padding-block: 2px;
+    font-weight: inherit;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  /* 读法索引：三步各自描边，四问共用一块底板。 */
+  .md-readpath {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-3);
+    color: var(--md-fg-muted);
+  }
+
+  .md-readpath-label {
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-readpath > [role='listitem'] {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    font-size: var(--md-text-xs);
+  }
+
+  .md-readpath > [role='listitem'] > b {
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-readpath:not([data-variant='questions']) > [role='listitem'] {
+    padding: 3px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    line-height: 1.4;
+  }
+
+  .md-readpath[data-variant='questions'] {
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-top: auto;
+    padding: 8px 10px;
+    border-top: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  /* 规模读数：四格等宽，行内与堆叠共用分隔线和小注。 */
+  .md-readout-band {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-md);
+    background-color: var(--md-surface);
+  }
+
+  .md-readout-band > [role='listitem'] {
+    min-width: 0;
+    padding: 10px 14px;
+  }
+
+  .md-readout-band > [role='listitem'] + [role='listitem'] {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-readout-band i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .md-readout-band[data-layout='inline'] > [role='listitem'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .md-readout-band[data-layout='inline'] b {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .md-readout-band[data-layout='inline'] span {
+    font-size: var(--md-text-sm);
+  }
+
+  .md-readout-band[data-layout='inline'] i {
+    grid-column: 1 / -1;
+  }
+
+  .md-readout-band[data-layout='stacked'] {
+    background-color: var(--md-surface-2);
+  }
+
+  .md-readout-band[data-layout='stacked'] > [role='listitem'] {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .md-readout-band[data-layout='stacked'] b {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-readout-band[data-layout='stacked'] span {
+    font-size: var(--md-text-xs);
+  }
+
+  .md-readout-band[data-layout='stacked'] i {
+    line-height: 1.45;
+  }
+
+  @media (width < 1024px) {
+    .md-domain-tag {
+      align-self: flex-start;
+    }
+
+    .md-readout-band {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-readout-band > [role='listitem']:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-readout-band > [role='listitem']:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+  }
+
+  @media (width < 720px) {
+    .md-readpath {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-readpath-label {
+      display: none;
+    }
+
+    .md-readpath[data-variant='questions'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 0;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-readpath[data-variant='long-steps'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-readout-band[data-layout='stacked'] > [role='listitem'] {
+      padding: 9px 12px;
+    }
+
+    .md-readout-band[data-layout='stacked'] b {
+      font-size: 21px;
+    }
+  }
+}

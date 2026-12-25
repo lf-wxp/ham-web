@@ -105,7 +105,7 @@ S9.B.pg_exam_comparison = () => {
       <span>三套体系各 3 级，按由低到高的序位横向对齐；序位对齐只为对照阅读，<b>非官方等价认定</b>。</span>
       <span class="s9-ec-matrix-note-tag s9-mono">呈现对齐 · 非等价</span>
     </div>
-    <div class="s9-ec-matrix-scroll" tabindex="0" role="region" aria-label="三体系对照矩阵（可横向滚动）">
+    <ham-scroll-region class="s9-ec-matrix-scroll" data-scroll-label="三体系对照矩阵">
       <div class="s9-ec-grid" role="table" aria-label="中国 / 美国 / 英国认证体系结构对照">
         <div class="s9-ec-grid-head" role="row">
           <div class="s9-ec-tier-head s9-mono" role="columnheader">序位</div>
@@ -131,7 +131,7 @@ S9.B.pg_exam_comparison = () => {
           )
           .join('')}
       </div>
-    </div>
+    </ham-scroll-region>
     <div class="s9-ec-matrix-foot">
       ${F.note('每格三级字段均逐字照录 core：等级名 / 权限摘要 / 考试形式。中国「题数与时长以当地通知为准」是刻意不写数字，不是缺数据。')}
     </div>

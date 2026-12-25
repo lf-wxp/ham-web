@@ -250,8 +250,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
     margin: 0;
-    /* 下内距 16px = 原型 .s9-ws-steps 的 4px + 已删除脚注的 12px 下距。 */
-    padding: 14px 16px 16px;
+    padding: 0;
     list-style: none;
   }
 
@@ -885,11 +884,6 @@
       justify-content: center;
       width: 100%;
       height: 40px;
-    }
-
-    .md-ws-steps {
-      /* 14px = 原型窄屏 2px + 已删除脚注的 12px 下距。 */
-      padding: 12px 13px 14px;
     }
 
     .md-ws-band {

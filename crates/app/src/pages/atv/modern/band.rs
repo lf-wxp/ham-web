@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::{BAND_INDEX, BAND_STOPS, BandLabel};
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -46,7 +46,7 @@ pub(super) fn BandPanel() -> impl IntoView {
         <span class="md-atv-dim-label">{move || t("knowledge.atv-dim-source-label")}</span>
         {move || kt_tracked(source)}
       </p>
-      <p class="md-atv-panel-foot">{move || t("knowledge.atv-band-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.atv-band-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -603,58 +603,6 @@
     line-height: 18px;
   }
 
-  /* ---------- 要点：5 条原文 + 派生标签；不新增可点控件 ---------- */
-  .md-mdm-rules {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .md-mdm-rule {
-    display: grid;
-    grid-template-columns: 40px 72px minmax(0, 1fr);
-    grid-template-areas: "no tag text";
-    gap: 8px 14px;
-    padding: 11px 16px 12px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-mdm-rule:first-child {
-    border-top: 0;
-  }
-
-  .md-mdm-rule-no {
-    grid-area: no;
-    padding-top: 1px;
-    /* 与模式序号同理：装饰序号改用次要文字色保证浅色对比度。 */
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-sm);
-  }
-
-  .md-mdm-rule-tag {
-    grid-area: tag;
-    align-self: start;
-    justify-self: start;
-    max-width: 100%;
-    padding: 0 6px;
-    border: 1px solid var(--md-border);
-    border-radius: calc(var(--md-r-xs) - 2px);
-    color: var(--md-accent-ink);
-    font-size: var(--md-text-3xs);
-    letter-spacing: .04em;
-    line-height: 18px;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .md-mdm-rule-text {
-    grid-area: text;
-    margin: 0;
-    color: var(--md-fg);
-    font-size: var(--md-text-sm);
-    line-height: 1.75;
-    text-wrap: pretty;
-  }
-
   /* ---------- 平板：用途分流移到页头下方并铺满整宽；读数收窄；概念与用途纵排 ---------- */
   @media (width < 1024px) {
     .md-mdm-page {
@@ -762,15 +710,6 @@
     .md-mdm-found-grid {
       grid-template-columns: minmax(0, 1fr);
       padding: 12px 13px;
-    }
-
-    .md-mdm-rule {
-      grid-template-columns: 30px minmax(0, 1fr);
-      grid-template-areas:
-        "no tag"
-        "no text";
-      gap: 4px 10px;
-      padding: 10px 13px 11px;
     }
   }
 }

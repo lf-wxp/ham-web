@@ -69,14 +69,6 @@
     }
   }
 
-  .md-fl-head-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--md-space-2);
-    width: 100%;
-  }
-
   .md-fl-head-main {
     grid-column: 1;
     grid-row: 4;
@@ -100,64 +92,6 @@
   .md-fl-count i {
     color: var(--md-fg-muted);
     font-style: normal;
-  }
-
-  .md-fl-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--md-space-1-5);
-  }
-
-  /* 领域标签与设计板 `.s9-tag` / 先例 `.md-pol-tag` 同口径。 */
-  .md-fl-tag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 24px;
-    max-width: 100%;
-    padding: 2px 8px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-xs);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.4;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  /* 三档读法索引：只把 01 / 02 / 03 压成顺序带，不是可点控件。 */
-  .md-fl-readpath {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--md-space-1-5);
-    margin-top: var(--md-space-3);
-  }
-
-  .md-fl-readpath-label {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .md-fl-readpath span[role='listitem'] {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
-    padding: 3px 8px;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-xs);
-    background-color: var(--md-surface-2);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.4;
-  }
-
-  .md-fl-readpath span[role='listitem'] b {
-    color: var(--fl-ink);
-    font-size: 10.5px;
-    letter-spacing: .04em;
   }
 
   /* ---------- 驻波表 ---------- */
@@ -335,63 +269,12 @@
     font-style: normal;
   }
 
-  /* ---------- 4 项读数 ---------- */
-  .md-fl-readout {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
-    background-color: var(--md-surface);
-    overflow: hidden;
-  }
-
-  .md-fl-readout-cell {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 2px 8px;
-    min-width: 0;
-    padding: 10px 14px;
-    border-left: 1px solid var(--md-border);
-  }
-
-  .md-fl-readout-cell:first-child {
-    border-left: 0;
-  }
-
-  .md-fl-readout-cell b {
-    color: var(--fl-ink);
-    font-size: 26px;
-    line-height: 1;
-  }
-
-  .md-fl-readout-cell span {
-    font-size: var(--md-text-sm);
-  }
-
-  .md-fl-readout-cell i {
-    grid-column: 1 / -1;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    font-style: normal;
-    text-wrap: pretty;
-  }
-
   /* ---------- 面板公共 ---------- */
   .md-fl-lines,
   .md-fl-match,
   .md-fl-ladder-panel {
     min-width: 0;
     overflow: hidden;
-  }
-
-  .md-fl-panel-foot {
-    margin: 0;
-    padding: 10px var(--md-space-4) 12px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-    text-wrap: pretty;
   }
 
   /* ---------- 01 馈线册 ---------- */
@@ -1052,27 +935,10 @@
       width: 100%;
     }
 
-    .md-fl-head-stack {
-      align-items: stretch;
-    }
-
     .md-fl-head-main {
       grid-row: 5;
       /* 与设计板 `.s9-fl-head` 的 24px 栏距一致（手机档 14px，见 `<720` 块）。 */
       margin-top: var(--md-space-6);
-    }
-
-    .md-fl-readout {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-fl-readout-cell:nth-child(3) {
-      border-top: 1px solid var(--md-border);
-      border-left: 0;
-    }
-
-    .md-fl-readout-cell:nth-child(4) {
-      border-top: 1px solid var(--md-border);
     }
 
     .md-fl-colhead,
@@ -1111,15 +977,6 @@
 
     .md-fl-gauge-lite {
       display: grid;
-    }
-
-    .md-fl-readpath {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .md-fl-readpath-label {
-      display: none;
     }
 
     .md-fl-colhead {

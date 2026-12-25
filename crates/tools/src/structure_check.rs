@@ -49,6 +49,8 @@ use anyhow::{Result, bail};
 use regex::Regex;
 use walkdir::WalkDir;
 
+mod shared_views;
+
 /// 每条规则最多打印多少条命中，避免一次刷屏。
 const MAX_REPORT: usize = 10;
 
@@ -2614,6 +2616,9 @@ pub fn check(root: &Path) -> Result<()> {
   println!("\n── 组件结构 ──");
   if !check_one_component_per_file(root) {
     failed.push("一文件一组件".to_owned());
+  }
+  if !shared_views::check(root) {
+    failed.push("现代风共享组件".to_owned());
   }
 
   println!("\n── 设计系统一致性 ──");

@@ -7,12 +7,13 @@
 use ham_web_core::qsl_status::{QslStatus, QslTone};
 use leptos::prelude::*;
 
-use crate::components::common::EmptyState;
+use crate::components::common::{EmptyState, SectionCard};
 use crate::i18n::{t, tf, tp};
 use crate::icons::{Icon, IconKind};
+use crate::kit_modern::ModernPanelBody;
 use crate::ui::{
   Button, Input, InputType, Pagination, SelectOption, SimpleSelect, Size, Table, TableBody,
-  TableCell, TableHead, TableHeader, TableRow, Tooltip, Variant,
+  TableCell, TableHead, TableHeader, TableRow, TextValue, Tooltip, Variant,
 };
 
 use super::super::card_image_mark::CardImageMark;
@@ -37,10 +38,10 @@ pub(super) fn ModernQsoPanel(
   let f = use_qso_filter(store, initial_query);
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.qso-log-panel")}</h2>
-        <span class="md-card-meta md-label flex items-center gap-2">
+    <SectionCard
+      title=TextValue::i18n("log.qso-log-panel")
+      meta=ViewFn::from(move || view! {
+        <span class="flex items-center gap-2">
           {move || {
             tf(
               "log.qso-log-kicker",
@@ -60,8 +61,9 @@ pub(super) fn ModernQsoPanel(
             </Button>
           </Show>
         </span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+      })
+    >
+      <ModernPanelBody stack=true>
         {move || {
           if logbook.with(|l| l.entries.is_empty()) {
             return view! {
@@ -312,7 +314,7 @@ pub(super) fn ModernQsoPanel(
           }
           .into_any()
         }}
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

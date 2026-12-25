@@ -361,7 +361,6 @@
 
   /* ---------- 02 频率台：一把 144.3–145.2 MHz 的尺 + 四张频点卡 ---------- */
   .md-apr-rail {
-    margin: 14px 16px 0;
     padding: 10px 12px 11px;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
@@ -510,7 +509,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    padding: 12px 16px 14px;
+    padding: 12px 0 0;
   }
 
   .md-apr-freq {
@@ -784,7 +783,6 @@
     }
 
     .md-apr-rail {
-      margin: 12px 13px 0;
       padding: 9px 10px 10px;
     }
 
@@ -799,7 +797,6 @@
 
     .md-apr-freqs {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
     }
 
     .md-apr-uses {

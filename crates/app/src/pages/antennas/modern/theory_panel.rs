@@ -18,7 +18,6 @@ pub(super) fn TheoryPanel() -> impl IntoView {
     <ModernPanel
       class="md-an-theory"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-an-theory-title"
       aria_labelledby="md-an-theory-title"
       id="md-an-theory"

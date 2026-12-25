@@ -3,11 +3,10 @@
 use ham_web_core::rtty::RTTY_TIPS;
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::tip_row::TipRow;
 use super::tips_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn TapePanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(tips_meta_text))
     >
       <div class="md-rt-tape">{rows}</div>
-      <PanelFoot>{move || t("knowledge.rt-tips-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.rt-tips-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

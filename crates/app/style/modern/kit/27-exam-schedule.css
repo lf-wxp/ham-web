@@ -125,17 +125,6 @@
     white-space: normal;
   }
 
-  .md-exs-panel .md-note-row {
-    padding: 10px var(--md-space-3-5) 12px;
-  }
-
-  .md-exs-note {
-    margin: 0;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-  }
-
   .md-exs-channels,
   .md-exs-checks,
   .md-exs-steps {
@@ -424,14 +413,6 @@
 
     .md-exs-route-step {
       padding: var(--md-space-2-5) var(--md-space-2);
-    }
-
-    .md-exs-panel > .md-panel-head {
-      padding-inline: var(--md-space-3);
-    }
-
-    .md-exs-panel .md-note-row {
-      padding: 10px var(--md-space-3) var(--md-space-3);
     }
 
     .md-exs-panel .md-panel-head-meta {

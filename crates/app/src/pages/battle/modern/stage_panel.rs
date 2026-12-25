@@ -29,6 +29,7 @@ pub(in crate::pages::battle) fn BattleStagePanel(
   view! {
     <ModernPanel
       class="md-battle-panel"
+      flush=true
       title=Signal::derive(|| t("rpg.battle-stage"))
       meta=meta
     >

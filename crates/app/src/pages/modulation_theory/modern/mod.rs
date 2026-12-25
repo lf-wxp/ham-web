@@ -28,7 +28,6 @@ mod fm_panel;
 mod head;
 mod monitor;
 mod page;
-mod panel_foot;
 mod scheme_glyph;
 mod scheme_row;
 mod schemes_panel;

@@ -355,7 +355,7 @@ function measureAprLayout() {
     ".md-apr-freq",
     ".md-apr-uses",
     ".md-apr-use",
-    ".md-apr-panel-foot",
+    ".md-panel-foot",
     ".md-apr-scope",
   ].flatMap((sel) =>
     Array.from(document.querySelectorAll(sel))
@@ -384,7 +384,7 @@ function measureAprLayout() {
   const stationListStyle = getComputedStyle(stationList);
   const headRect = q(".md-page-head").getBoundingClientRect();
   const nodeLink = q(".md-apr-link");
-  const glyph = q(".md-apr-use-glyph");
+  const glyph = q(".md-apr-use-glyph").getBoundingClientRect();
   return {
     headGaps: head.slice(1).map((box, i) => Math.round(box.top - head[i].bottom)),
     overflow: document.documentElement.scrollWidth - innerWidth,
@@ -419,7 +419,8 @@ function measureAprLayout() {
     linkDisplay: getComputedStyle(nodeLink).display,
     freqCols: cs(".md-apr-freqs").gridTemplateColumns.split(" ").length,
     usesCols: cs(".md-apr-uses").gridTemplateColumns.split(" ").length,
-    glyphHeight: getComputedStyle(glyph).height,
+    glyphHeight: glyph.height,
+    glyphWidth: glyph.width,
     nodeNameSize: cs(".md-apr-node-name").fontSize,
     freqValueSize: cs(".md-apr-freq-value").fontSize,
     markerLabelTops: markerLabels.map((el) => Math.round(el.getBoundingClientRect().top)),
@@ -520,7 +521,7 @@ test("现代风 APRS：页头台站链、报告链、频率台与用法台由真
   await expect(links).toHaveCount(3);
   await expect(links.first()).toHaveAttribute("aria-hidden", "true");
   await expect(links.locator("i")).toHaveCount(3);
-  await expect(chain.locator(".md-apr-panel-foot")).toHaveText(copy.chainFoot);
+  await expect(chain.locator(".md-panel-foot")).toHaveText(copy.chainFoot);
 
   // 频率台：10 根刻度、4 个频点，144.640 用双环点标出中日共用；4 张频点卡保留逐句原文。
   const freq = page.locator(".md-apr-freq-panel");
@@ -610,7 +611,7 @@ test("现代风 APRS：页头台站链、报告链、频率台与用法台由真
     await expect(useCards.nth(i)).toHaveAttribute("aria-labelledby", `md-apr-use-${i + 1}`);
     await expect(useCards.nth(i).locator("svg.md-apr-use-glyph")).toHaveAttribute("aria-hidden", "true");
   }
-  await expect(uses.locator(".md-apr-panel-foot")).toHaveText(copy.usesFoot);
+  await expect(uses.locator(".md-panel-foot")).toHaveText(copy.usesFoot);
 
   // 页面没有新增控件、链接或输入；设计期说明文字与页头签名徽标不得回流。
   expect(
@@ -706,7 +707,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-apr-node-name")).toHaveText([...copy.nodeNames]);
     await expect(page.locator(".md-apr-node-text")).toHaveText([...copy.nodeTexts]);
     await expect(page.locator(".md-apr-node-handoff")).toHaveText([...copy.handoffs]);
-    await expect(page.locator(".md-apr-chain-panel .md-apr-panel-foot")).toHaveText(copy.chainFoot);
+    await expect(page.locator(".md-apr-chain-panel .md-panel-foot")).toHaveText(copy.chainFoot);
     await expect(page.locator(".md-apr-freq-panel .md-panel-head-title")).toHaveText(copy.freqTitle);
     await expect(page.locator(".md-apr-freq-panel .md-panel-head-meta")).toHaveText(copy.freqMeta);
     await expect(page.locator(".md-apr-rail-plot")).toHaveAttribute("aria-label", copy.dialAria);
@@ -723,7 +724,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-apr-uses-panel .md-panel-head-meta")).toHaveText(copy.usesMeta);
     await expect(page.locator(".md-apr-use-name")).toHaveText([...copy.usesNames]);
     await expect(page.locator(".md-apr-use-text")).toHaveText([...copy.usesTexts]);
-    await expect(page.locator(".md-apr-uses-panel .md-apr-panel-foot")).toHaveText(copy.usesFoot);
+    await expect(page.locator(".md-apr-uses-panel .md-panel-foot")).toHaveText(copy.usesFoot);
     if (locale !== "zh") {
       await expect(page.locator(".md-apr-page")).not.toContainText(/\p{Script=Han}/u);
     }
@@ -782,6 +783,9 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.labelCount, `${tag} 中文字号样本`).toBeGreaterThan(0);
         expect(layout.minLabelFont, `${tag} 中文字最小字号`).toBeGreaterThanOrEqual(12);
       }
+      // 图形按 96:56 等比排版，99.4px 宽在 Chromium 中实际高 57.96875px。
+      expect(layout.glyphHeight, tag).toBeCloseTo(width >= 720 ? 58 : 52, 1);
+      expect(layout.glyphHeight, `${tag} 用途图标保持比例`).toBeCloseTo(layout.glyphWidth * 56 / 96, 1);
       if (width >= 1024) {
         expect(layout.headCols, tag).toBe(2);
         expect(layout.actionsRow, tag).toBe("1");
@@ -791,7 +795,6 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.linkDisplay, tag).toBe("flex");
         expect(layout.freqCols, tag).toBe(2);
         expect(layout.usesCols, tag).toBe(4);
-        expect(layout.glyphHeight, tag).toBe("58px");
         expect(layout.nodeNameSize, tag).toBe("17px");
         expect(layout.freqValueSize, tag).toBe("22px");
       } else if (width >= 720) {
@@ -804,7 +807,6 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.linkDisplay, tag).toBe("none");
         expect(layout.freqCols, tag).toBe(2);
         expect(layout.usesCols, tag).toBe(2);
-        expect(layout.glyphHeight, tag).toBe("58px");
         expect(layout.nodeNameSize, tag).toBe("17px");
         expect(layout.freqValueSize, tag).toBe("22px");
       } else if (width >= 480) {
@@ -814,7 +816,6 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.linkDisplay, tag).toBe("none");
         expect(layout.freqCols, tag).toBe(1);
         expect(layout.usesCols, tag).toBe(1);
-        expect(layout.glyphHeight, tag).toBe("52px");
         expect(layout.nodeNameSize, tag).toBe("16px");
         expect(layout.freqValueSize, tag).toBe("22px");
       } else {
@@ -823,7 +824,6 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.chainCols, tag).toBe(1);
         expect(layout.freqCols, tag).toBe(1);
         expect(layout.usesCols, tag).toBe(1);
-        expect(layout.glyphHeight, tag).toBe("52px");
         expect(layout.nodeNameSize, tag).toBe("16px");
         expect(layout.freqValueSize, tag).toBe("20px");
       }

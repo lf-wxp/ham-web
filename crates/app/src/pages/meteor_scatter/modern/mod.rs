@@ -13,7 +13,6 @@
 //! 判分 / 筛选 / 存储 / 请求，也没有页尾自测与相关主题；设计板专用的版式状态 / 数据契约 /
 //! 族级参考面板与页头签名徽标不进产品页。
 
-mod concept_card;
 mod concepts_panel;
 mod exit_panel;
 mod head;
@@ -21,22 +20,16 @@ mod ops_panel;
 mod page;
 mod section;
 mod shower_row;
-mod tip_row;
 mod trace;
 mod year_band;
 mod year_panel;
 
 use ham_web_core::meteor_scatter::METEOR_SHOWERS;
 
-use crate::data::kt_tracked;
 use crate::i18n::tp;
+use crate::kit_modern::knowledge_parts::translated;
 
 pub(crate) use page::ModernMeteorScatterPage;
-
-/// 各卡共用同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
 
 /// 概念计数：`4 概念`（复用既有计数词条，带复数）。
 pub(super) fn concept_count_text(count: usize) -> String {
@@ -54,12 +47,6 @@ pub(super) fn shower_count_text(count: usize) -> String {
 pub(super) fn tip_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.cw-tip-count", count, &[&n])
-}
-
-/// `4 条`（复用既有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 页头范围说明：`{}` 场主要流星雨由 `METEOR_SHOWERS` 长度派生。
@@ -101,7 +88,6 @@ mod tests {
     assert_eq!(concept_count_text(MS_CONCEPTS.len()), "4 概念");
     assert_eq!(shower_count_text(METEOR_SHOWERS.len()), "6 场流星雨");
     assert_eq!(tip_count_text(MS_TIPS.len()), "4 条要点");
-    assert_eq!(item_count_text(4), "4 条");
     assert_eq!(
       scope_text(),
       "只做速查：为什么流星余迹能反射 VHF、用哪个模式与波段、6 场主要流星雨何时峰值、操作上注意什么。近期流星雨见活动日历；传播预测 / 特殊传播 / EME 分别属于 /muf、/special-prop、/eme。"

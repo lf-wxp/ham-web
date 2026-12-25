@@ -29,7 +29,7 @@ pub(super) fn SpPathsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(paths_meta_text))
     >
       <div class="md-sp-groups">{groups}</div>
-      <ModernPanelFoot class="md-sp-panel-foot md-sp-paths-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.sp-paths-foot")}
       </ModernPanelFoot>
     </ModernPanel>

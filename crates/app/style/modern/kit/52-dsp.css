@@ -253,7 +253,7 @@
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
     gap: 14px 18px;
-    padding: 14px 16px;
+    padding: var(--md-panel-pad);
     border-top: 1px solid var(--md-border);
   }
 
@@ -1474,10 +1474,6 @@
 
     .md-dsp-monitor {
       width: auto;
-    }
-
-    .md-dsp-station {
-      padding: 12px 13px;
     }
 
     .md-dsp-concepts {

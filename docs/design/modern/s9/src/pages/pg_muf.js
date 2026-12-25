@@ -382,7 +382,7 @@ S9.B.pg_muf = () => {
   const hourHead = Array.from({ length: 24 }, (_, h) => `<span class="s9-mono">${S9.mufHourLabel(h)}</span>`).join('');
 
   const matrix = `<div class="s9-muf-heat" role="group" aria-label="可靠度矩阵：10 个 HF 波段 × 24 个 UTC 整点（示意样本）">
-    <div class="s9-muf-heat-scroll" tabindex="0" role="region" aria-label="可靠度矩阵（可横向滚动）">
+    <ham-scroll-region class="s9-muf-heat-scroll" data-scroll-label="可靠度矩阵">
       <div class="s9-muf-heat-grid">
         <div class="s9-muf-hhead">
           <span class="s9-muf-hcorner s9-mono">UTC</span>
@@ -390,7 +390,7 @@ S9.B.pg_muf = () => {
         </div>
         ${S.rows.map(S9.mufHeatRow).join('')}
       </div>
-    </div>
+    </ham-scroll-region>
   </div>`;
 
   const hourLabel = `${pad(S.selected.hour)}:00 UTC`;

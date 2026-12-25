@@ -507,10 +507,6 @@
   white-space: nowrap;
 }
 
-.s9-sp-paths-foot {
-  padding: 0 16px 12px;
-}
-
 @media (max-width: 1024px) {
 .s9-sp-head {
     flex-direction: column;
@@ -598,10 +594,6 @@
 
 .s9-sp-card-title-row h4 {
     font-size: 18px;
-  }
-
-.s9-sp-paths-foot {
-    padding: 9px 13px 11px;
   }
 }
 
@@ -718,10 +710,6 @@
 
 #board[data-view='mobile'] .s9-sp-group {
   padding: 12px 13px 14px;
-}
-
-#board[data-view='mobile'] .s9-sp-paths-foot {
-  padding: 9px 13px 11px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-sp-card-peak {

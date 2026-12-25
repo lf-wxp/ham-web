@@ -27,7 +27,6 @@ mod formulas_panel;
 mod head;
 mod monitor;
 mod page;
-mod panel_foot;
 mod stage_trace;
 mod station;
 mod stations_panel;

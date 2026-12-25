@@ -375,7 +375,7 @@ function measureGnuLayout() {
     ".md-gnu-tip",
     ".md-gnu-lane",
     ".md-gnu-patch",
-    ".md-gnu-panel-foot",
+    ".md-panel-foot",
     ".md-gnu-rig-tag",
     ".md-gnu-lane-head",
     ".md-gnu-block-head",
@@ -567,7 +567,7 @@ test("现代风 SDR 硬件与 GNU Radio：页头接线板与选型架由真实�
     await expect(row.locator(".md-gnu-rig-text")).toHaveText(rig.desc);
     if (firstLane) await expect(rigs.nth(index).locator("..")).toHaveAttribute("class", "md-gnu-lane-rows");
   }
-  await expect(page.locator(".md-gnu-rack-panel .md-gnu-panel-foot")).toHaveCount(0);
+  await expect(page.locator(".md-gnu-rack-panel .md-panel-foot")).toHaveCount(0);
 });
 
 test("现代风 SDR 硬件与 GNU Radio：流图台与上手链内容", async ({ page }) => {
@@ -631,7 +631,7 @@ test("现代风 SDR 硬件与 GNU Radio：流图台与上手链内容", async ({
     await expect(card).toHaveAttribute("aria-labelledby", `md-gnu-block-${index + 1}`);
     await expect(card).toHaveAccessibleName(item.name);
   }
-  await expect(flow.locator(".md-gnu-panel-foot")).toHaveCount(0);
+  await expect(flow.locator(".md-panel-foot")).toHaveCount(0);
 
   // 上手链：竖向 4 站（阶段名 + 英文小标 + 要点），没有完成状态与进度存档。
   const tips = page.locator(".md-gnu-tips-panel");
@@ -657,7 +657,7 @@ test("现代风 SDR 硬件与 GNU Radio：流图台与上手链内容", async ({
     await expect(row.locator(".md-gnu-tip-en")).toHaveText(tip.en);
     await expect(row.locator(".md-gnu-tip-text")).toHaveText(tip.text);
   }
-  const foot = tips.locator(".md-gnu-panel-foot");
+  const foot = tips.locator(".md-panel-foot");
   await expect(foot).toHaveCount(1);
   await expect(foot).toHaveText(COPY.zh.tipsFoot);
   await expect(foot).not.toContainText("原文");
@@ -780,7 +780,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-gnu-tips-panel .md-panel-head-meta")).toHaveText(copy.tipsMeta);
     await expect(page.locator(".md-gnu-tip-stage")).toHaveText([...copy.stages]);
     await expect(page.locator(".md-gnu-tip-text")).toHaveText([...copy.tipTexts]);
-    await expect(page.locator(".md-gnu-panel-foot")).toHaveText(copy.tipsFoot);
+    await expect(page.locator(".md-panel-foot")).toHaveText(copy.tipsFoot);
     await expect(page.locator(".md-gnu-node-en")).toHaveText(["SOURCE", "LPF", "DEMOD", "SINK"]);
     await expect(page.locator(".md-gnu-block-en")).toHaveText([
       "FLOWGRAPH",

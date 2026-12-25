@@ -7,7 +7,7 @@ use super::class_card::ClassCard;
 use super::rule_row::RuleRow;
 use super::{ladder_meta_text, power_limits, threshold_text};
 use crate::i18n::{tf, tf_parts};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -47,12 +47,12 @@ pub(super) fn ClassLadder() -> impl IntoView {
           .map(|(index, row)| view! { <ClassCard index=index row=row /> })
           .collect_view()}
       </div>
-      <div class="md-lc-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || {
           let threshold = threshold_text();
           tf("knowledge.lc-ladder-foot", &[&threshold])
         }}
-      </div>
+      </ModernPanelFoot>
     </ModernPanel>
   }
 }

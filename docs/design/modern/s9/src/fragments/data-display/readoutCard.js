@@ -11,6 +11,10 @@ F.readoutCard = (prefix, value, unit, label, sub, tone, opt = {}) => {
   const valueHtml = opt.plainValue
     ? `<b${opt.valueClass ? ` class="${opt.valueClass}"` : ''}>${escText(value)}</b>`
     : `<b class="s9-mono">${escText(value)}</b>`;
+  // 紧凑读数带没有独立单位，三个直接子项可按仪器变体横排或堆叠。
+  if (opt.compact) {
+    return `<div class="${cell}"${toneAttr}${role}>${valueHtml}<span>${escText(label)}</span><i>${escText(sub)}</i></div>`;
+  }
   const labelTag = opt.labelTag || 'span';
   const subTag = opt.subTag || 'i';
   const unitHtml = unit === undefined || unit === null || unit === ''

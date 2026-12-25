@@ -328,8 +328,8 @@ test("现代风 RTTY / PSK31：共用速度尺、五条模式与弱信号轨道"
   ).toEqual(["0", "0", "0", "0", "1", "1", "0", "0", "0", "0", "0", "0"]);
   await expect(weak.locator(".md-rt-frame-label")).toHaveText("FT8 信号结构");
 
-  await expect(panel.locator(".md-rt-panel-foot")).toHaveText(COPY.zh.modesFoot);
-  await expect(panel.locator(".md-rt-panel-foot")).toHaveJSProperty("tagName", "P");
+  await expect(panel.locator(".md-panel-foot")).toHaveText(COPY.zh.modesFoot);
+  await expect(panel.locator(".md-panel-foot")).toHaveJSProperty("tagName", "P");
 });
 
 test("现代风 RTTY / PSK31：波段梯与操作纸条", async ({ page }) => {
@@ -363,7 +363,7 @@ test("现代风 RTTY / PSK31：波段梯与操作纸条", async ({ page }) => {
   );
   expect(dotColors[1]).toBe("rgb(255, 106, 61)");
   expect(dotColors[0]).not.toBe(dotColors[1]);
-  await expect(bands.locator(".md-rt-panel-foot")).toHaveText(COPY.zh.bandsFoot);
+  await expect(bands.locator(".md-panel-foot")).toHaveText(COPY.zh.bandsFoot);
 
   const tips = page.locator(".md-rt-tips");
   await expect(tips.locator(".md-panel-head-title")).toHaveText(COPY.zh.tipsPanel);
@@ -385,7 +385,7 @@ test("现代风 RTTY / PSK31：波段梯与操作纸条", async ({ page }) => {
   await expect(tipRows.nth(1).locator(".md-rt-tip-tag")).toHaveCSS("color", "rgb(111, 140, 255)");
   await expect(tipRows.nth(2).locator(".md-rt-tip-tag")).toHaveCSS("color", "rgb(169, 123, 255)");
   await expect(tipRows.nth(3).locator(".md-rt-tip-tag")).toHaveCSS("color", "rgb(53, 227, 159)");
-  await expect(tips.locator(".md-rt-panel-foot")).toHaveText(COPY.zh.tipsFoot);
+  await expect(tips.locator(".md-panel-foot")).toHaveText(COPY.zh.tipsFoot);
 });
 
 test("现代风 RTTY / PSK31：中文页尾外壳提供三题自测和四条相关主题", async ({ page }) => {
@@ -535,14 +535,14 @@ for (const locale of ["zh", "en", "es"] as const) {
         : ["0", "31.25", "45.45", "62.5", "70"],
     );
     await expect(page.locator(".md-rt-divider-text")).toHaveText(copy.divider);
-    await expect(page.locator(".md-rt-rack .md-rt-panel-foot")).toHaveText(copy.modesFoot);
+    await expect(page.locator(".md-rt-rack .md-panel-foot")).toHaveText(copy.modesFoot);
     await expect(page.locator(".md-rt-bands .md-panel-head-title")).toHaveText(copy.bandsPanel);
     await expect(page.locator(".md-rt-bands .md-panel-head-meta")).toHaveText(copy.bandsMeta);
     await expect(page.locator(".md-rt-band-flag")).toHaveText(copy.china);
-    await expect(page.locator(".md-rt-bands .md-rt-panel-foot")).toHaveText(copy.bandsFoot);
+    await expect(page.locator(".md-rt-bands .md-panel-foot")).toHaveText(copy.bandsFoot);
     await expect(page.locator(".md-rt-tips .md-panel-head-title")).toHaveText(copy.tipsPanel);
     await expect(page.locator(".md-rt-tips .md-panel-head-meta")).toHaveText(copy.tipsMeta);
-    await expect(page.locator(".md-rt-tips .md-rt-panel-foot")).toHaveText(copy.tipsFoot);
+    await expect(page.locator(".md-rt-tips .md-panel-foot")).toHaveText(copy.tipsFoot);
     const select = page.locator('.md-rt-tip[data-domain="select"]');
     await expect(select.locator(".md-rt-tip-tag")).toHaveText(copy.selectTag);
     await expect(select.locator(".md-rt-tip-text")).toHaveText(copy.selectText);
@@ -566,7 +566,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     expect(await page.locator(".md-rt-page").innerText()).not.toMatch(
       /原文|逐字照录|照录|呈现派生|数据契约|版式状态|族级参考|设计板|编译期|不新增数据|\b(?:STATIC|SIG|LOCAL)\s*·|verbatim|data contract|layout states|family reference|compiled-in|contrato de datos/i,
     );
-    const footTexts = await page.locator(".md-rt-panel-foot").allTextContents();
+    const footTexts = await page.locator(".md-panel-foot").allTextContents();
     expect(footTexts).toHaveLength(3);
     expect(footTexts.join("\n")).not.toMatch(/取自|照录|core|derived|taken from|desprend|tomad/i);
     if (locale !== "zh") {

@@ -10,7 +10,7 @@ use super::heat_form::HeatForm;
 use super::solar_status::SolarStatus;
 use super::{HeatState, matrix_foot_text, matrix_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -47,7 +47,7 @@ pub(super) fn MatrixPanel(state: HeatState) -> impl IntoView {
         }
         view! { <HeatBody state=state /> }.into_any()
       }}
-      <ModernPanelFoot class="md-muf-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || matrix_foot_text()}
       </ModernPanelFoot>
     </ModernPanel>

@@ -763,10 +763,6 @@
       order: -1;
     }
 
-    .md-conf-session > .md-panel-body {
-      padding: 10px 14px;
-    }
-
     .md-conf-session-body {
       display: grid;
       grid-template-columns: auto auto minmax(0, 1fr);

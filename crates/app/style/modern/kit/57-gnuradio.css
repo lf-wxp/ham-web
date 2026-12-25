@@ -215,7 +215,7 @@
 
   /* ---------- 01 选型架：类型轨是一条真实的栏，机型行像插在轨上的端口 ---------- */
   .md-gnu-rack {
-    padding: 0 16px 4px;
+    padding: 0 var(--md-panel-pad) var(--md-panel-pad);
   }
 
   .md-gnu-lane {
@@ -375,7 +375,6 @@
     display: grid;
     grid-template-columns: 340px minmax(0, 1fr);
     gap: 16px;
-    padding: 2px 16px 14px;
   }
 
   .md-gnu-canvas {
@@ -709,10 +708,6 @@
 
   /* ---------- 窄屏：机型行变卡片，流图台纵排，上手链阶段名落到原文上方 ---------- */
   @media (width < 720px) {
-    .md-gnu-rack {
-      padding: 0 13px 2px;
-    }
-
     .md-gnu-rig {
       grid-template-columns: 24px minmax(0, 1fr);
       gap: 4px 10px;
@@ -746,7 +741,6 @@
     .md-gnu-flow {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
-      padding: 2px 13px 12px;
     }
 
     .md-gnu-tips {

@@ -5,11 +5,10 @@ use leptos::prelude::*;
 
 use super::mode_row::ModeRow;
 use super::modes_meta_text;
-use super::panel_foot::PanelFoot;
 use super::speed_axis::SpeedAxis;
 use super::weak_divider::WeakDivider;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -39,7 +38,7 @@ pub(super) fn ModeStrip() -> impl IntoView {
     >
       <SpeedAxis />
       <div class="md-rt-modes">{rows}</div>
-      <PanelFoot>{move || t("knowledge.rt-modes-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.rt-modes-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

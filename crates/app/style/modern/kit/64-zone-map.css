@@ -988,7 +988,7 @@
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr);
     gap: 9px;
-    padding: 10px 14px;
+    padding: 10px var(--md-panel-pad) 10px;
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -1064,7 +1064,7 @@
   .md-zn-caveat {
     display: flex;
     gap: 7px;
-    margin: 9px 12px 12px;
+    margin: 9px var(--md-panel-pad) var(--md-panel-pad);
     padding: 9px;
     border: 1px dashed var(--md-border-strong);
     color: var(--md-fg-muted);

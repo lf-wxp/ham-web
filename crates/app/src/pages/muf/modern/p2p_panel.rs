@@ -9,7 +9,7 @@ use super::super::p2p::{Forecast, P2pState, hour_options};
 use super::p2p_meta_text;
 use super::p2p_result::P2pResult;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::{
   Button, Field, Input, InputType, NumberField, SimpleSelect, Size, TextValue, Variant,
 };
@@ -131,7 +131,7 @@ pub(super) fn P2pPanel() -> impl IntoView {
         Forecast::Ready(r) => view! { <P2pResult result=r /> }.into_any(),
         Forecast::Idle | Forecast::Loading => ().into_any(),
       }}
-      <ModernPanelFoot class="md-muf-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.muf-p2p-foot")}
       </ModernPanelFoot>
     </ModernPanel>

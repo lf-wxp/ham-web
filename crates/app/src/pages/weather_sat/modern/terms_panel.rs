@@ -3,11 +3,10 @@
 use ham_web_core::weather_sat::WEATHER_CONCEPTS;
 use leptos::prelude::*;
 
-use super::panel_foot::PanelFoot;
 use super::term_card::TermCard;
 use super::terms_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -25,7 +24,7 @@ pub(super) fn TermsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(terms_meta_text))
     >
       <div class="md-ws-term-grid">{cards}</div>
-      <PanelFoot>{move || t("knowledge.ws-terms-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.ws-terms-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use super::concept_card::WpConceptCard;
 use super::item_count_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn WpConceptsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(|| item_count_text(WSPR_CONCEPTS.len())))
     >
       <div class="md-wp-concept-grid">{cards}</div>
-      <ModernPanelFoot class="md-wp-panel-foot md-wp-concepts-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.wspr-concepts-foot")}
       </ModernPanelFoot>
     </ModernPanel>

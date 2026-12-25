@@ -1049,6 +1049,88 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[1], "失配阶梯挂载后不应收缩").toBeLessThanOrEqual(heights.ladder);
   }
 
+  for (const locale of ["zh", "en", "es"] as const) {
+    test(`现代风巴伦与不平衡变压器：${locale} 页头与 01 首帧可读，02 与 03 分别挂载且不收缩`, async ({ page }) => {
+      await checkBalunMount(page, locale);
+    });
+  }
+
+  async function checkBalunMount(page: Page, locale: "zh" | "en" | "es") {
+    await page.setViewportSize({ width: 1023, height: 1000 });
+    await seedModern(page);
+    await page.addInitScript((lang) => localStorage.setItem("locale", lang), locale);
+    await page.goto("/countdown");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale === "zh" ? "zh-CN" : locale);
+    const { batches, placeholders } = await page.evaluate(() => {
+      const root = document.getElementById("route-content")!;
+      const markers = [
+        ".md-bn-page .md-page-head",
+        "#md-bn-identify .md-bn-dir",
+        "#md-bn-ratios .md-bn-row",
+        "#md-bn-build .md-bn-mix",
+      ];
+      return new Promise<{ batches: number[]; placeholders: number[] }>((resolve) => {
+        const seen = markers.map(() => 0);
+        let placeholders: number[] = [];
+        let batch = 0;
+        const observer = new MutationObserver(() => {
+          batch++;
+          markers.forEach((selector, i) => {
+            if (!seen[i] && root.querySelector(selector)) seen[i] = batch;
+          });
+          if (seen[0] === batch) {
+            placeholders = Array.from(
+              root.querySelectorAll<HTMLElement>(".md-bn-page > [aria-hidden='true']"),
+              (el) => el.offsetHeight,
+            );
+          }
+          if (seen.every(Boolean)) finish();
+        });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve({ batches: seen, placeholders });
+        }
+        const timer = setTimeout(finish, 15_000);
+        observer.observe(root, { childList: true, subtree: true });
+        const link = document.createElement("a");
+        link.href = "/balun";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+    expect(batches, "页头、类型判读、阻抗比与用途、绕制与选型都应挂载").not.toContain(0);
+    expect(batches.slice(1, 2), "类型判读应与页头同步出现").toEqual([batches[0]]);
+    expect(batches[2], "阻抗比与用途不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[3], "绕制与选型不得挤进首帧").toBeGreaterThan(batches[0]);
+    expect(batches[2], "阻抗比与用途与绕制与选型不应合并挂载").not.toBe(batches[3]);
+    // 语言包早于知识库译文加载，不能把临时中文的高度当成英、西语的下限。
+    if (locale !== "zh") {
+      await expect(page.locator(".md-bn-dir p").first()).toHaveText(/^[^\p{Script=Han}]+$/u);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    expect(placeholders).toHaveLength(2);
+    expect(placeholders[0], "阻抗比与用途首帧应有占位").toBeGreaterThan(0);
+    expect(placeholders[1], "绕制与选型首帧应有占位").toBeGreaterThan(0);
+    // 紧凑表格在宽屏折行最少。只量首帧用的 1023px 会漏掉桌面档向上收缩。
+    const widths = [1023, 1440, 1280, 1024, 900, 899, 720, 719, 640, 540, 480, 479, 390, 360, 320];
+    const heights = [];
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await settleFrames(page);
+      const [ratios, build] = await page.evaluate(() => [
+        document.getElementById("md-bn-ratios")!.offsetHeight,
+        document.getElementById("md-bn-build")!.offsetHeight,
+      ]);
+      heights.push({ width, ratios, build });
+      expect(ratios, `${locale} @ ${width} 阻抗比与用途挂载后不应收缩`).toBeGreaterThanOrEqual(placeholders[0]);
+      expect(build, `${locale} @ ${width} 绕制与选型挂载后不应收缩`).toBeGreaterThanOrEqual(placeholders[1]);
+    }
+    test.info().annotations.push({ type: "巴伦面板高度", description: JSON.stringify(heights) });
+  }
+
   test("现代风传播与电离层：页头与 01 剖面首帧可读，02–04 延迟挂载", async ({ page }) => {
     await page.setViewportSize({ width: 1023, height: 1000 });
     await seedModern(page);
@@ -1196,7 +1278,7 @@ test.describe("响应：重活不挡首帧", () => {
       const root = document.getElementById("route-content")!;
       const markers = [
         ".md-ms-page .md-page-head",
-        ".md-ms-concepts .md-ms-concept",
+        ".md-ms-concepts .md-knowledge-concept",
         ".md-ms-year .md-ms-shower",
         ".md-ms-ops .md-ms-op",
         ".md-ms-exit .md-ms-exit-link",
@@ -1268,7 +1350,7 @@ test.describe("响应：重活不挡首帧", () => {
       const root = document.getElementById("route-content")!;
       const markers = [
         ".md-au-page .md-page-head",
-        ".md-au-concepts .md-au-concept",
+        ".md-au-concepts .md-knowledge-concept",
         ".md-au-bands .md-au-band",
         ".md-au-forecast .md-au-fc",
         ".md-au-ops .md-au-op",
@@ -1356,7 +1438,7 @@ test.describe("响应：重活不挡首帧", () => {
         !grid ? ".md-eme-windows .md-eme-empty" : grid === "OM89"
           ? ".md-eme-windows .md-eme-window"
           : ".md-eme-windows .md-eme-window-none",
-        ".md-eme-concepts-panel .md-eme-concept",
+        ".md-eme-concepts-panel .md-knowledge-concept",
         ".md-eme-reqs .md-eme-req",
         ".md-eme-tips-panel .md-eme-op",
       ];

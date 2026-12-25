@@ -8,7 +8,9 @@ use leptos::prelude::*;
 use super::{T_ID, T_TITLE_ID, tone_meta_text};
 use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernStepMeter, PanelTitleTag, StepShape};
+use crate::kit_modern::{
+  ModernPanel, ModernPanelFoot, ModernStepMeter, PanelFootStyle, PanelTitleTag, StepShape,
+};
 use crate::ui::TextValue;
 
 #[component]
@@ -48,7 +50,7 @@ pub(super) fn RstTone() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-rst-channel-foot">{move || t("knowledge.rst-t-foot")}</div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("knowledge.rst-t-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -272,13 +272,12 @@ S9.B.pg_polarization = () => {
       </div>
       <p class="s9-pol-sub">水平 · 垂直 · 圆极化</p>
       <p class="s9-pol-intro">只做静态速查：电场方向怎样分出四种极化、收发极化对不上会怎样，以及四条选择与匹配要点。天线型式、匹配与馈线、天线阵列分别属于 /antennas、/feedline、/antenna-array；页尾「自测 3 题」与「相关主题」由路由外壳追加。</p>
-      <div class="s9-pol-readpath" role="list" aria-label="本页判断四问索引">
-        <span class="s9-pol-readpath-label s9-mono" aria-hidden="true">READ PATH</span>
-        <span role="listitem" data-tone="accent"><b class="s9-mono">Q1</b>极化一致</span>
-        <span role="listitem" data-tone="blue"><b class="s9-mono">Q2</b>频段</span>
-        <span role="listitem" data-tone="green"><b class="s9-mono">Q3</b>旋向</span>
-        <span role="listitem" data-tone="gold"><b class="s9-mono">Q4</b>台型</span>
-      </div>
+      ${F.readPath('pol', [
+        ['Q1', '极化一致', 'accent'],
+        ['Q2', '频段', 'blue'],
+        ['Q3', '旋向', 'green'],
+        ['Q4', '台型', 'gold'],
+      ], '本页判断四问索引')}
     </div>
     <div class="s9-pol-head-side">
       <div class="s9-pol-tags">${F.tag('STATIC · 编译期')}${F.tag('SIG · READ', { tone: 'blue' })}${F.tag('RHCP / LHCP')}</div>

@@ -51,10 +51,10 @@ pub(super) fn WindowsPanel(state: PlannerState) -> impl IntoView {
           view! {
             {window_block(&p.mine, p.now, false)}
             {mutual_block}
-            <ModernPanelFoot class="md-eme-panel-foot">
+            <ModernPanelFoot>
               {move || t("knowledge.eme-windows-foot")}
             </ModernPanelFoot>
-            <p class="md-eme-note">{move || t("radio.eme-note")}</p>
+            <ModernPanelFoot>{move || t("radio.eme-note")}</ModernPanelFoot>
           }
           .into_any()
         }

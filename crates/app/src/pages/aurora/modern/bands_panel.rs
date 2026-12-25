@@ -34,7 +34,7 @@ pub(super) fn AuBandsPanel() -> impl IntoView {
         <span class="md-mono">"UHF"</span>
       </div>
       <ol class="md-au-band-list">{rows}</ol>
-      <ModernPanelFoot class="md-au-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.au-bands-foot")}
       </ModernPanelFoot>
     </ModernPanel>

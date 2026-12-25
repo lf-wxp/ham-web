@@ -8,7 +8,7 @@ use leptos::prelude::*;
 
 use crate::components::common::EmptyState;
 use crate::i18n::t;
-use crate::kit_modern::{MIcon, ModernPanel};
+use crate::kit_modern::{MIcon, ModernPanel, ModernPanelFoot, PanelFootStyle};
 use crate::ui::intl::decimal;
 use crate::ui::{Badge, BadgeTone, TextValue};
 use crate::util::local_day;
@@ -65,7 +65,7 @@ pub(super) fn WeeklyExams(exams: Vec<ExamRecord>) -> impl IntoView {
         }
           .into_any()
       }}
-      <div class="md-weekly-panel-note">{move || t("learning.weekly-exams-note")}</div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || t("learning.weekly-exams-note")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

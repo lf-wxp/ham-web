@@ -181,11 +181,6 @@
     overflow: hidden;
   }
 
-  .md-co-panel-foot {
-    padding: 9px 16px 11px;
-    border-top: 1px solid var(--md-border);
-  }
-
   /* ---------- 01 概念台 ---------- */
   .md-co-concepts-grid {
     display: grid;
@@ -323,8 +318,6 @@
   }
 
   .md-co-matrix {
-    width: 100%;
-    border-collapse: collapse;
     table-layout: fixed;
   }
 
@@ -358,11 +351,6 @@
   .md-co-matrix tbody th {
     width: 148px;
     font-weight: 400;
-  }
-
-  .md-co-matrix tbody tr:last-child th,
-  .md-co-matrix tbody tr:last-child td {
-    border-bottom: 0;
   }
 
   .md-co-matrix tbody tr:nth-child(even) > * {
@@ -744,10 +732,6 @@
       display: none;
     }
 
-    .md-co-panel-foot {
-      padding: 9px 13px 11px;
-    }
-
     .md-co-concepts-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -806,65 +790,8 @@
       overflow-x: visible;
     }
 
-    .md-co-matrix {
-      display: block;
-    }
-
-    .md-co-matrix thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .md-co-matrix tbody {
-      display: block;
-    }
-
-    .md-co-matrix tbody tr {
-      display: grid;
-      grid-template-columns: 64px minmax(0, 1fr);
-      gap: 0 12px;
-      padding: 10px 13px 11px;
-      border-bottom: 1px solid var(--md-rule);
-    }
-
     .md-co-matrix tbody tr:nth-child(even) > * {
       background-color: transparent;
-    }
-
-    .md-co-matrix tbody th,
-    .md-co-matrix tbody td {
-      display: block;
-      width: auto;
-      padding: 0;
-      border: 0;
-      background-color: transparent;
-    }
-
-    .md-co-matrix tbody th {
-      grid-row: span 2;
-    }
-
-    .md-co-matrix tbody td {
-      padding-top: 7px;
-    }
-
-    .md-co-matrix tbody td::before {
-      content: attr(data-label);
-      display: block;
-      margin-bottom: 1px;
-      color: var(--md-fg-muted);
-      font-size: var(--md-text-3xs);
-      letter-spacing: .04em;
-    }
-
-    .md-co-matrix tbody tr:last-child {
-      border-bottom: 0;
     }
 
     .md-co-matrix-read {

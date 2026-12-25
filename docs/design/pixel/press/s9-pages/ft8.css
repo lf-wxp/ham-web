@@ -398,10 +398,6 @@
   transform: translateX(-100%);
 }
 
-.s9-ft8-panel-foot {
-  padding: 0 16px 12px;
-}
-
 .s9-ft8-bench-intro {
   margin: 0;
   padding: 12px 16px 10px;
@@ -1290,10 +1286,6 @@
 .s9-ft8-check-list {
     padding: 4px 13px 8px;
   }
-
-.s9-ft8-panel-foot {
-    padding: 0 13px 12px;
-  }
 }
 
 #board[data-view='mobile'] .s9-ft8-page {
@@ -1489,9 +1481,5 @@
 
 #board[data-view='mobile'] .s9-ft8-check-list {
   padding: 4px 13px 8px;
-}
-
-#board[data-view='mobile'] .s9-ft8-panel-foot {
-  padding: 0 13px 12px;
 }
 }

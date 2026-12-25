@@ -20,7 +20,6 @@ mod freq_track;
 mod head;
 mod monitor;
 mod page;
-mod panel_foot;
 mod rack_panel;
 mod sat_row;
 mod scope_line;

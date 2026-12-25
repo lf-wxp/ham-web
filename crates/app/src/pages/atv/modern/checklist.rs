@@ -10,7 +10,7 @@ use leptos::prelude::*;
 use super::{TIP_TAG_KEYS, check_meta_text, ordinal};
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -43,12 +43,12 @@ pub(super) fn ChecklistPanel() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <p class="md-atv-panel-foot">
+      <ModernPanelFoot>
         {move || {
           let tags = TIP_TAG_KEYS.map(t);
           tf("knowledge.atv-check-foot", &tags.each_ref().map(String::as_str))
         }}
-      </p>
+      </ModernPanelFoot>
     </ModernPanel>
   }
 }

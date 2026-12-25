@@ -492,7 +492,7 @@ test("现代风 Packet Radio：页头、帧预览、协议栈与 AX.25 帧带", 
     await cells.evaluateAll((els) => els.map((el) => [el.getAttribute("data-flag"), el.getAttribute("data-tone")])),
   ).toEqual(FRAME_FIELDS.map((field) => [field.flag, field.tone]));
   await expect(frame.locator(".md-pkt-frame-foot")).toHaveText(COPY.zh.frameFoot);
-  await expect(protocol.locator(".md-pkt-panel-foot")).toHaveText(COPY.zh.protocolFoot);
+  await expect(protocol.locator(".md-panel-foot")).toHaveText(COPY.zh.protocolFoot);
 
   // 设计板专用面板不进产品页；页面没有控件与链接。
   const pageText = await page.locator(".md-pkt-page").innerText();
@@ -567,7 +567,7 @@ test("现代风 Packet Radio：台站链、速率台、应用载荷与操作纪�
       );
     }
   }
-  await expect(station.locator(".md-pkt-panel-foot")).toHaveText(COPY.zh.chainFoot);
+  await expect(station.locator(".md-panel-foot")).toHaveText(COPY.zh.chainFoot);
   await expect(station.locator(".md-pkt-station-name")).toHaveText(["KISS", "TNC", "Digipeater"]);
 
   const rate = page.locator(".md-pkt-rate-panel");
@@ -651,7 +651,7 @@ test("现代风 Packet Radio：台站链、速率台、应用载荷与操作纪�
     "color",
     await tokenColor(page, "--md-gold-ink"),
   );
-  await expect(rate.locator(".md-pkt-panel-foot")).toHaveText(COPY.zh.rateFoot);
+  await expect(rate.locator(".md-panel-foot")).toHaveText(COPY.zh.rateFoot);
 
   const apps = page.locator(".md-pkt-apps-panel");
   await expect(apps.locator(".md-panel-head-title")).toHaveText(COPY.zh.appsTitle);
@@ -674,7 +674,7 @@ test("现代风 Packet Radio：台站链、速率台、应用载荷与操作纪�
     if (i === 1) await expect(glyph.locator(".md-pkt-app-note")).toHaveCount(1);
     if (i === 2) await expect(glyph.locator("circle")).toHaveCount(1);
   }
-  await expect(apps.locator(".md-pkt-panel-foot")).toHaveText(COPY.zh.appsFoot);
+  await expect(apps.locator(".md-panel-foot")).toHaveText(COPY.zh.appsFoot);
 
   const tips = page.locator(".md-pkt-tips-panel");
   await expect(tips.locator(".md-panel-head-title")).toHaveText(COPY.zh.tipsTitle);
@@ -702,7 +702,7 @@ test("现代风 Packet Radio：台站链、速率台、应用载荷与操作纪�
     "color",
     await tokenColor(page, "--md-gold-ink"),
   );
-  await expect(tips.locator(".md-pkt-panel-foot")).toHaveText(COPY.zh.tipsFoot);
+  await expect(tips.locator(".md-panel-foot")).toHaveText(COPY.zh.tipsFoot);
 });
 
 for (const locale of ["zh", "en", "es"] as const) {
@@ -742,14 +742,14 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pkt-frame-role")).toHaveText(copy.frameRole);
     await expect(page.locator(".md-pkt-frame-tag")).toHaveText(copy.frameTag);
     await expect(page.locator(".md-pkt-frame-foot")).toHaveText(copy.frameFoot);
-    await expect(page.locator(".md-pkt-protocol .md-pkt-panel-foot")).toHaveText(copy.protocolFoot);
+    await expect(page.locator(".md-pkt-protocol .md-panel-foot")).toHaveText(copy.protocolFoot);
     await expect(page.locator(".md-pkt-station-panel .md-panel-head-title")).toHaveText(copy.stationTitle);
     await expect(page.locator(".md-pkt-station-panel .md-panel-head-meta")).toHaveText(copy.stationMeta);
     await expect(page.locator(".md-pkt-chain")).toHaveAttribute("aria-label", copy.chainAria);
     await expect(page.locator(".md-pkt-station-role")).toHaveText([...copy.stationRoles]);
     await expect(page.locator(".md-pkt-station-tags .md-pkt-chip")).toHaveText([...copy.stationTags.flat()]);
     await expect(page.locator(".md-pkt-station-readout")).toHaveText([...copy.stationReadouts]);
-    await expect(page.locator(".md-pkt-station-panel .md-pkt-panel-foot")).toHaveText(copy.chainFoot);
+    await expect(page.locator(".md-pkt-station-panel .md-panel-foot")).toHaveText(copy.chainFoot);
     await expect(page.locator(".md-pkt-rate-panel .md-panel-head-title")).toHaveText(copy.rateTitle);
     await expect(page.locator(".md-pkt-rate-panel .md-panel-head-meta")).toHaveText(copy.rateMeta);
     await expect(page.locator(".md-pkt-rate-chips .md-pkt-chip")).toHaveText([...copy.rateChips]);
@@ -764,18 +764,18 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pkt-bit[data-kind='start']")).toHaveText(copy.bitStart);
     await expect(page.locator(".md-pkt-bit[data-kind='stop']")).toHaveText(copy.bitStop);
     await expect(page.locator(".md-pkt-direct-box")).toHaveText([...copy.g3ruhFlow]);
-    await expect(page.locator(".md-pkt-rate-panel .md-pkt-panel-foot")).toHaveText(copy.rateFoot);
+    await expect(page.locator(".md-pkt-rate-panel .md-panel-foot")).toHaveText(copy.rateFoot);
     await expect(page.locator(".md-pkt-apps-panel .md-panel-head-title")).toHaveText(copy.appsTitle);
     await expect(page.locator(".md-pkt-apps-panel .md-panel-head-meta")).toHaveText(copy.appsMeta);
     await expect(page.locator(".md-pkt-app-tag")).toHaveText([...copy.appTags]);
-    await expect(page.locator(".md-pkt-apps-panel .md-pkt-panel-foot")).toHaveText(copy.appsFoot);
+    await expect(page.locator(".md-pkt-apps-panel .md-panel-foot")).toHaveText(copy.appsFoot);
     await expect(page.locator(".md-pkt-tips-panel .md-panel-head-title")).toHaveText(copy.tipsTitle);
     await expect(page.locator(".md-pkt-tips-panel .md-panel-head-meta")).toHaveText(copy.tipsMeta);
     await expect(page.locator(".md-pkt-tip-domain")).toHaveText(
       copy.tipDomains.map((domain, i) => `${domain}${copy.tipEns[i]}`),
     );
     await expect(page.locator(".md-pkt-tip-key")).toHaveText([...copy.tipKeys]);
-    await expect(page.locator(".md-pkt-tips-panel .md-pkt-panel-foot")).toHaveText(copy.tipsFoot);
+    await expect(page.locator(".md-pkt-tips-panel .md-panel-foot")).toHaveText(copy.tipsFoot);
     await expect(page.locator(".md-pkt-page")).not.toContainText("{}");
     await expect(page.locator(".md-pkt-page")).not.toContainText("undefined");
     if (locale !== "zh") {
@@ -835,7 +835,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           tipCols: cs(".md-pkt-tip").gridTemplateColumns.split(" ").length,
           directDir: cs(".md-pkt-direct-flow").flexDirection,
           scopeRowCols: cs(".md-pkt-afsk-row").gridTemplateColumns.split(" ")[0],
-          footPadding: Array.from(document.querySelectorAll(".md-pkt-panel-foot"), (el) =>
+          footPadding: Array.from(document.querySelectorAll(".md-panel-foot"), (el) =>
             getComputedStyle(el).paddingLeft,
           ),
           heads: [
@@ -847,7 +847,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           ],
           labelSizes: Array.from(
             document.querySelectorAll(
-              ".md-pkt-scope, .md-pkt-tape-mini-head span:first-child, .md-pkt-tape-mini-note, .md-pkt-tape-cell i, .md-pkt-proto-role, .md-pkt-proto-readout, .md-pkt-frame-role, .md-pkt-frame-label, .md-pkt-frame-note, .md-pkt-frame-foot, .md-pkt-station-role, .md-pkt-chip, .md-pkt-station-readout, .md-pkt-rate-no, .md-pkt-rate-text, .md-pkt-rung-mode, .md-pkt-ladder-note, .md-pkt-modem-role, .md-pkt-direct-box:not(.md-mono), .md-pkt-app-tag, .md-pkt-tip-domain, .md-pkt-tip-text, .md-pkt-tip-key, .md-pkt-panel-foot",
+              ".md-pkt-scope, .md-pkt-tape-mini-head span:first-child, .md-pkt-tape-mini-note, .md-pkt-tape-cell i, .md-pkt-proto-role, .md-pkt-proto-readout, .md-pkt-frame-role, .md-pkt-frame-label, .md-pkt-frame-note, .md-pkt-frame-foot, .md-pkt-station-role, .md-pkt-chip, .md-pkt-station-readout, .md-pkt-rate-no, .md-pkt-rate-text, .md-pkt-rung-mode, .md-pkt-ladder-note, .md-pkt-modem-role, .md-pkt-direct-box:not(.md-mono), .md-pkt-app-tag, .md-pkt-tip-domain, .md-pkt-tip-text, .md-pkt-tip-key, .md-panel-foot",
             ),
             (el) => parseFloat(getComputedStyle(el).fontSize),
           ),
@@ -909,7 +909,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.modemCols, tag).toBe(1);
         expect(layout.appsCols, tag).toBe(1);
         expect(layout.tipCols, tag).toBe(2);
-        expect(layout.footPadding, tag).toEqual(["13px", "13px", "13px", "13px", "13px"]);
+        expect(layout.footPadding, tag).toEqual(["14px", "14px", "14px", "14px", "14px"]);
       }
       if (width < 480) {
         expect(layout.directDir, tag).toBe("column");

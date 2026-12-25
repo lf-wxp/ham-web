@@ -366,6 +366,15 @@ async function tokenColor(page: Page, token: string): Promise<string> {
   }, token);
 }
 
+async function expectReadPath(page: Page, locale: Locale) {
+  const { readpath } = COPY[locale];
+  const path = page.locator(".md-readpath");
+  await expect(path).toHaveAttribute("aria-label", readpath.aria);
+  await expect(path.locator(".md-readpath-label")).toHaveText(readpath.label);
+  await expect(path.locator("[role='listitem']")).toHaveText([...readpath.items]);
+  await expect(page.locator(".md-domain-tag")).toHaveText(["RHCP / LHCP"]);
+}
+
 test("现代风天线极化：页头波前仪、四类极化、极化匹配与判断四问", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openPolarizationPage(page);
@@ -390,21 +399,20 @@ test("现代风天线极化：页头波前仪、四类极化、极化匹配与�
   }
 
   // 四问读法索引：只作顺序带，不可点。
-  const readpath = page.locator(".md-pol-readpath");
+  await expectReadPath(page, "zh");
+  const readpath = page.locator(".md-readpath");
   await expect(readpath).toHaveAttribute("role", "list");
-  await expect(readpath).toHaveAttribute("aria-label", copy.readpath.aria);
-  await expect(readpath.locator(".md-pol-readpath-label")).toHaveText(copy.readpath.label);
-  await expect(readpath.locator("[role='listitem']")).toHaveText([...copy.readpath.items]);
+  await expect(readpath).toHaveAccessibleName(copy.readpath.aria);
+  await expect(readpath.locator(".md-readpath-label")).toHaveAttribute("aria-hidden", "true");
   expect(
     await readpath
-      .locator("[role='listitem']")
+      .getByRole("listitem")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-tone"))),
   ).toEqual(TYPE_TONES);
 
   // 页头右栏：340px 波前平面仪 + 领域标签 + 四形态图例。
   const headSide = page.locator(".md-pol-head-side");
   expect(Math.round((await headSide.boundingBox())!.width)).toBe(340);
-  await expect(page.locator(".md-pol-tag")).toHaveText(["RHCP / LHCP"]);
   const wave = page.locator(".md-pol-wave");
   await expect(wave.locator(".md-pol-wave-title")).toHaveText(copy.wave.title);
   await expect(wave.locator(".md-pol-wave-flag")).toHaveText(copy.wave.flag);
@@ -451,7 +459,7 @@ test("现代风天线极化：页头波前仪、四类极化、极化匹配与�
   const types = page.locator("#md-pol-types");
   await expect(types.locator(".md-panel-head-title")).toHaveText(copy.types.title);
   await expect(types.locator(".md-panel-head-meta")).toHaveText(copy.types.meta);
-  await expect(types.locator(".md-pol-panel-foot")).toHaveText(copy.types.foot);
+  await expect(types.locator(".md-panel-foot")).toHaveText(copy.types.foot);
   await expect(types.locator(".md-pol-type")).toHaveCount(4);
   expect(
     await types
@@ -510,7 +518,7 @@ test("现代风天线极化：页头波前仪、四类极化、极化匹配与�
   const align = page.locator("#md-pol-align");
   await expect(align.locator(".md-panel-head-title")).toHaveText(copy.align.title);
   await expect(align.locator(".md-panel-head-meta")).toHaveText(copy.align.meta);
-  await expect(align.locator(".md-pol-panel-foot")).toHaveText(copy.align.foot);
+  await expect(align.locator(".md-panel-foot")).toHaveText(copy.align.foot);
   const instrument = align.locator(".md-pol-align");
   await expect(instrument.locator(".md-pol-align-title")).toHaveText(copy.align.head);
   await expect(instrument.locator(".md-pol-align-flag")).toHaveText(copy.align.flag);
@@ -552,7 +560,7 @@ test("现代风天线极化：页头波前仪、四类极化、极化匹配与�
   const chain = page.locator("#md-pol-chain");
   await expect(chain.locator(".md-panel-head-title")).toHaveText(copy.chain.title);
   await expect(chain.locator(".md-panel-head-meta")).toHaveText(copy.chain.meta);
-  await expect(chain.locator(".md-pol-panel-foot")).toHaveText(copy.chain.foot);
+  await expect(chain.locator(".md-panel-foot")).toHaveText(copy.chain.foot);
   await expect(chain.locator(".md-pol-step")).toHaveCount(4);
   await expect(chain.locator(".md-pol-step-no")).toHaveText(["Q1", "Q2", "Q3", "Q4"]);
   await expect(chain.locator(".md-pol-step-en")).toHaveText([...copy.chain.ens]);
@@ -688,6 +696,19 @@ for (const theme of ["dark", "light"] as const) {
   });
 }
 
+test("现代风天线极化：窄屏原地切换语言时四问索引与无障碍名同步更新", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPolarizationPage(page);
+  await expectReadPath(page, "zh");
+  await expect(page.locator(".md-readpath")).toHaveAccessibleName(COPY.zh.readpath.aria);
+  await page.getByRole("button", { name: "通用设置" }).first().click();
+  const settings = page.getByRole("dialog");
+  for (const [locale, language] of [["en", "English"], ["es", "Español"], ["zh", "中文"]] as const) {
+    await settings.getByRole("radio", { name: language, exact: true }).click();
+    await expectReadPath(page, locale);
+  }
+});
+
 for (const locale of ["zh", "en", "es"] as const) {
   test(`现代风天线极化：${locale} 译文`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -700,11 +721,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pol-count")).toHaveText(copy.count);
     await expect(page.locator(".md-lede")).toHaveText(copy.subtitle);
     await expect(page.locator(".md-pol-scope")).toHaveText(copy.scope);
-    await expect(page.locator(".md-pol-readpath-label")).toHaveText(copy.readpath.label);
-    await expect(page.locator(".md-pol-readpath")).toHaveAttribute("aria-label", copy.readpath.aria);
-    await expect(page.locator(".md-pol-readpath [role='listitem']")).toHaveText([
-      ...copy.readpath.items,
-    ]);
+    await expectReadPath(page, locale);
     await expect(page.locator(".md-pol-wave-title")).toHaveText(copy.wave.title);
     await expect(page.locator(".md-pol-wave-flag")).toHaveText(copy.wave.flag);
     await expect(page.locator(".md-pol-wave-legend")).toHaveAttribute("aria-label", copy.wave.legendAria);
@@ -716,7 +733,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pol-wave-lite span")).toHaveText([...copy.wave.lite]);
     await expect(page.locator("#md-pol-types .md-panel-head-title")).toHaveText(copy.types.title);
     await expect(page.locator("#md-pol-types .md-panel-head-meta")).toHaveText(copy.types.meta);
-    await expect(page.locator("#md-pol-types .md-pol-panel-foot")).toHaveText(copy.types.foot);
+    await expect(page.locator("#md-pol-types .md-panel-foot")).toHaveText(copy.types.foot);
     await expect(page.locator(".md-pol-type-en")).toHaveText([...copy.types.ens]);
     await expect(page.locator(".md-pol-type h3")).toHaveText([...copy.types.names]);
     await expect(page.locator(".md-pol-type p")).toHaveText([...copy.types.descs]);
@@ -726,7 +743,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await revealAll(page);
     await expect(page.locator("#md-pol-align .md-panel-head-title")).toHaveText(copy.align.title);
     await expect(page.locator("#md-pol-align .md-panel-head-meta")).toHaveText(copy.align.meta);
-    await expect(page.locator("#md-pol-align .md-pol-panel-foot")).toHaveText(copy.align.foot);
+    await expect(page.locator("#md-pol-align .md-panel-foot")).toHaveText(copy.align.foot);
     await expect(page.locator(".md-pol-align-title")).toHaveText(copy.align.head);
     await expect(page.locator(".md-pol-align-flag")).toHaveText(copy.align.flag);
     await expect(page.locator(".md-pol-align-k")).toHaveText(copy.align.k);
@@ -739,7 +756,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-pol-tip-key")).toHaveText([...copy.align.keys]);
     await expect(page.locator("#md-pol-chain .md-panel-head-title")).toHaveText(copy.chain.title);
     await expect(page.locator("#md-pol-chain .md-panel-head-meta")).toHaveText(copy.chain.meta);
-    await expect(page.locator("#md-pol-chain .md-pol-panel-foot")).toHaveText(copy.chain.foot);
+    await expect(page.locator("#md-pol-chain .md-panel-foot")).toHaveText(copy.chain.foot);
     await expect(page.locator(".md-pol-step-en")).toHaveText([...copy.chain.ens]);
     await expect(page.locator(".md-pol-step h3")).toHaveText([...copy.chain.titles]);
     await expect(page.locator(".md-pol-step-judge-k")).toHaveText([...copy.chain.judges]);
@@ -765,13 +782,13 @@ for (const locale of ["zh", "en", "es"] as const) {
         const rect = (sel: string) => q(sel).getBoundingClientRect();
         const leafLabels = Array.from(
           document.querySelectorAll(
-            ".md-pol-scope, .md-pol-readpath-label, .md-pol-readpath [role='listitem'], .md-pol-tag, .md-pol-wave-title, .md-pol-wave-flag, .md-pol-wave-legend span, .md-pol-wave-note, .md-pol-wave-lite b, .md-pol-wave-lite i, .md-pol-type-no, .md-pol-type-en, .md-pol-type h3, .md-pol-type p, .md-pol-type-read-k, .md-pol-type-read b, .md-pol-panel-foot, .md-pol-align-title, .md-pol-align-flag, .md-pol-align-k, .md-pol-align-fail, .md-pol-align-keep i, .md-pol-align-keep b, .md-pol-align-note, .md-pol-tip-no, .md-pol-tip-tag, .md-pol-tip p, .md-pol-tip-key, .md-pol-step-no, .md-pol-step-en, .md-pol-step h3, .md-pol-step-judge-k, .md-pol-step-read, .md-pol-step p",
+            ".md-pol-scope, .md-readpath-label, .md-readpath [role='listitem'], .md-domain-tag, .md-pol-wave-title, .md-pol-wave-flag, .md-pol-wave-legend span, .md-pol-wave-note, .md-pol-wave-lite b, .md-pol-wave-lite i, .md-pol-type-no, .md-pol-type-en, .md-pol-type h3, .md-pol-type p, .md-pol-type-read-k, .md-pol-type-read b, .md-panel-foot, .md-pol-align-title, .md-pol-align-flag, .md-pol-align-k, .md-pol-align-fail, .md-pol-align-keep i, .md-pol-align-keep b, .md-pol-align-note, .md-pol-tip-no, .md-pol-tip-tag, .md-pol-tip p, .md-pol-tip-key, .md-pol-step-no, .md-pol-step-en, .md-pol-step h3, .md-pol-step-judge-k, .md-pol-step-read, .md-pol-step p",
           ),
         ).filter((el) => el.children.length === 0 && !el.closest("svg"));
         const hanLabels = leafLabels.filter((el) => /\p{Script=Han}/u.test(el.textContent ?? ""));
         const boxes = Array.from(
           document.querySelectorAll(
-            ".md-pol-readpath [role='listitem'], .md-pol-wave-legend span, .md-pol-type-read, .md-pol-tip-key, .md-pol-align-note, .md-pol-align-keep, .md-pol-step-judge",
+            ".md-readpath [role='listitem'], .md-domain-tag, .md-pol-wave-legend span, .md-pol-type-read, .md-pol-tip-key, .md-pol-align-note, .md-pol-align-keep, .md-pol-step-judge",
           ),
           (el) => {
             const box = el.getBoundingClientRect();
@@ -814,9 +831,11 @@ for (const locale of ["zh", "en", "es"] as const) {
           waveDisplay: cs(".md-pol-wave").display,
           liteDisplay: cs(".md-pol-wave-lite").display,
           liteCols: cols(".md-pol-wave-lite"),
-          readpathDisplay: cs(".md-pol-readpath").display,
-          readpathCols: cs(".md-pol-readpath").gridTemplateColumns.split(" ").length,
-          readpathLabel: cs(".md-pol-readpath-label").display,
+          tagW: rect(".md-domain-tag").width,
+          tagH: rect(".md-domain-tag").height,
+          readpathDisplay: cs(".md-readpath").display,
+          readpathCols: cols(".md-readpath"),
+          readpathLabel: cs(".md-readpath-label").display,
           typeCols: cols(".md-pol-type-grid"),
           typeTitleSize: cs(".md-pol-type h3").fontSize,
           stepCols: cols(".md-pol-chain"),
@@ -857,6 +876,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       }
       expect(layout.waveDisplay, `${tag} 波前仪`).toBe(width >= 720 ? "block" : "none");
       expect(layout.liteDisplay, `${tag} 四形态速览`).toBe(width >= 720 ? "none" : "grid");
+      expect(layout.tagW, `${tag} 领域标签不拉伸`).toBeLessThan(layout.sideW);
+      expect(layout.tagH, `${tag} 领域标签`).toBe(24);
       if (width < 720) {
         expect(layout.liteCols, `${tag} 速览 2 × 2`).toBe(2);
         expect(layout.readpathDisplay, `${tag} 读法索引`).toBe("grid");

@@ -33,7 +33,6 @@ mod page;
 mod pair_card;
 mod pair_node;
 mod pairs_panel;
-mod panel_foot;
 mod scheme_glyph;
 mod scheme_row;
 mod tier_group;

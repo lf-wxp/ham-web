@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use super::form_card::FormCard;
 use super::{ATV_FORMS, forms_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -30,7 +30,7 @@ pub(super) fn FormsPanel() -> impl IntoView {
           .map(|(index, form)| view! { <FormCard index=index form=form /> })
           .collect_view()}
       </div>
-      <p class="md-atv-panel-foot">{move || t("knowledge.atv-forms-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.atv-forms-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

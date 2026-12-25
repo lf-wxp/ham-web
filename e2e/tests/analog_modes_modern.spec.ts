@@ -193,7 +193,7 @@ test("现代风模拟模式：页头、带宽谱与模式机架由真实数据�
   ]);
   await expect(axis.locator('.md-am-axis-tick[data-major="1"]')).toHaveCount(4);
   await expect(axis.locator(".md-am-axis-tick span").first()).toHaveCSS("font-style", "normal");
-  await expect(rack.locator(".md-am-panel-foot")).toHaveText(
+  await expect(rack.locator(".md-panel-foot")).toHaveText(
     "带宽条把范围画成横条、典型值画成刻度；读数与说明冲突时以读数为准。",
   );
 
@@ -364,7 +364,7 @@ test("现代风模拟模式：边带惯例与模拟 vs 数字由真实数据支�
   const blue = await tokenColor(page, "--md-blue");
   await expect(cards.nth(0).locator(".md-am-compare-glyph")).toHaveCSS("color", accent);
   await expect(cards.nth(1).locator(".md-am-compare-glyph")).toHaveCSS("color", blue);
-  await expect(compare.locator(".md-am-panel-foot")).toHaveText(
+  await expect(compare.locator(".md-panel-foot")).toHaveText(
     "波形仅用于区分连续波形与离散编码两种形态，不表示具体调制参数。",
   );
 });

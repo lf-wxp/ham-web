@@ -23,7 +23,6 @@ mod modes_panel;
 mod monitor;
 mod notes_panel;
 mod page;
-mod panel_foot;
 mod time_axis;
 mod tip_row;
 

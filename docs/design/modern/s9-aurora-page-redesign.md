@@ -242,7 +242,7 @@
 | ≥ 1025 | 1,114 / 1,064（1440 实测） | 310 | 右栏 340 宽 | 2 × 3，509 宽 | 四行 | 2 × 2 + 链 | 5 行 | 2 格 |
 | 901–1024 | 698 / 648（1024 实测） | 458（纵排） | 整宽两栏（左图 227px / 右栏图例 2 列等宽网格 + Kp + 注） | 2 × 3，301 宽 | 四行 | 2 × 2 + 链 | 5 行 | 2 格 |
 | ≤ 900 | 586 / 536 | 479（纵排） | 整宽两栏（同左图右栏） | 2 × 3，252 宽 | 四行 | 2 × 2 + 链 | 5 行 | 2 格 |
-| ≤ 720 | 642 / 592 | 243 | 54px 三段尺 | 1 列，564 宽 | 行式 | 1 列 + 链 2 列 | 标签与正文上下 | 纵排 |
+| ≤ 720 | 642 / 592 | 243 | 54px 三段尺 | <720 单列，720 两列 | 行式 | 1 列 + 链 2 列 | <720 标签与正文上下 | 纵排 |
 | ≤ 480 | 430 / 380 | 283 | 54px 三段尺 | 1 列，352 宽 | 行式 | 1 列 + 链 2 列 | 标签与正文上下 | 纵排 |
 | 390 | 340 / 290 | 303 | 54px 三段尺 | 1 列，262 宽 | 行式 | 1 列 + 链 2 列 | 标签与正文上下 | 纵排 |
 | 360 | 310 / 260 | 299 | 54px 三段尺 | 1 列，232 宽 | 行式 | 1 列 + 链 2 列 | 标签与正文上下 | 纵排 |
@@ -327,7 +327,7 @@
 | 读法键 | `机制 / 环带 / 阈值 / 音色 / 主用 / 指向` + `VHF / UHF / 65°–70° / Kp ≥ 5 / 沙哑 · 低语 / 50 / 144 MHz / 极区 · 水平八木` | 只摘原文里的词与数字 |
 
 - 卡片顶部 2px accent 线；读法键在底部，用蓝色 12px；
-- 桌面 2 × 3、≤720 单列；
+- 桌面 2 × 3、<720 单列；
 - 脚注：六条按 core 源顺序：机制 → 环带 → 阈值 → 音色 → 波段 → 天线；读法键只摘原文。
 
 ### 4.3 02 常用波段（波段台）
@@ -379,7 +379,7 @@ NOAA SWPC 每 3 小时发布；Kp ≥ 5 时高纬地区极光传播概率明显�
 ```
 
 - 桌面三列：编号 30px、标签 44px、正文 1fr；标签 13px accent，正文 13.5px / 1.65；
-- ≤720：编号与标签一行，正文换到下一行整宽；
+- <720：编号与标签一行，正文换到下一行整宽；
 - 标签「时机 / 模式 / 指向 / 音色 / 抄收」只摘正文里的词，不新增步骤。
 
 ### 4.6 页尾位置（外壳块，不是页面内容）
@@ -417,7 +417,7 @@ NOAA SWPC 每 3 小时发布；Kp ≥ 5 时高纬地区极光传播概率明显�
 | --- | --- | --- |
 | 页标题 | 30 / 24 / 22px | 桌面 / ≤720 / ≤360 |
 | 英文副名 | 11 / 10px mono | 字距 .05–.08em |
-| 概念卡名 | 17 / 16 / 15px | 桌面 / ≤480 / ≤360 |
+| 概念卡名 | 17 / 16px | 桌面 / <480 |
 | 概念说明 / 波段说明 / 判据说明 | 13px / 1.6 | `text-wrap: pretty` |
 | 操作要点正文 | 13.5px / 1.65 | — |
 | 波段名 | 22 / 20px mono | 桌面 / ≤720 |
@@ -623,7 +623,7 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 
 现代风 `/aurora` 已按本方案落成 S9「极光椭圆台」（AURORAL OVAL），像素风保留旧版「核心概念 + 三列表格 + 预测与监测 + 操作要点」（`crates/app/src/pages/aurora/pixel.rs`）。
 
-- **文件与划分**：`crates/app/src/pages/aurora/mod.rs` 按皮肤派发（设标题 `knowledge.aurora-communication`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection`。现代风拆为 `crates/app/src/pages/aurora/modern/`：`page.rs`（页头与 01 概念卡同步挂载；02 波段台、03 判据与判读链、04 要点各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 极光椭圆仪：图例 / Kp 0–9 刻度 / 示意注 + 窄屏三段尺）、`oval.rs`（240×150 固定 `viewBox` 椭圆示意）、`concepts_panel.rs` / `concept_card.rs`、`bands_panel.rs` / `band_row.rs`、`forecast_panel.rs` / `forecast_card.rs`、`ops_panel.rs` / `tip_row.rs`、`mod.rs`（共享计数、波段口径、判读链无障碍名与 2 条单测）。
+- **文件与划分**：`crates/app/src/pages/aurora/mod.rs` 按皮肤派发（设标题 `knowledge.aurora-communication`，仅现代风分支挂 `data::use_knowledge_i18n()`）；`pixel.rs` 保留旧版 `KnowledgePage` + `ConceptsSection` + `TableSection` + `BulletSection`。现代风拆为 `crates/app/src/pages/aurora/modern/`：`page.rs`（页头与 01 概念卡同步挂载；02 波段台、03 判据与判读链、04 要点各包一层 `Deferred`）、`head.rs`、`section.rs`（340px 极光椭圆仪：图例 / Kp 0–9 刻度 / 示意注 + 窄屏三段尺）、`oval.rs`（240×150 固定 `viewBox` 椭圆示意）、`concepts_panel.rs`（共用 `ModernConceptsPanel`）、`bands_panel.rs` / `band_row.rs`、`forecast_panel.rs` / `forecast_card.rs`、`ops_panel.rs`（共用 `ModernOpsPanel`）、`mod.rs`（共享计数、波段口径、判读链无障碍名与 2 条单测）。
 - **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 `6 概念 · 4 波段 · 4 指标 · 5 要点` / 副标题 / 范围说明 / 右栏椭圆仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`（四块脚注统一 `<p>` 宿主）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`（复用 `knowledge.aurora-communication`、`knowledge.polar-region-reflection-on`、`knowledge.mdm-concept-count`、`knowledge.ms-concepts-title`、`knowledge.lc-tip-count`、`exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`util::set_title`、`kit::is_modern_at_mount()`；椭圆用纯静态 `<svg viewBox="0 0 240 150">` + CSS 锁 240:150 居中盒（不走 `ResponsiveGlyph` / `fit_svg_geometry`）。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
 - **数据口径**：两套皮肤共用 `ham_web_core::aurora`，`AURORA_CONCEPTS` / `AURORA_BANDS` / `AURORA_FORECAST` / `AURORA_TIPS` 原文不变。core 新增 `AuTone`、`AuConceptMeta` / `AU_CONCEPT_META`（01–06 编码、英文名、读法键标签与读数）、`AuBandMeta` / `AU_BAND_META`（01–04 编码、角色旗标、语义色）、`AuForecastMeta` / `AU_FORECAST_META`（01–04 编码、首行读数与单位、提示词、判读链短名、语义色）、`AuChainNode` / `AU_CHAIN`（太阳风速度 → Bz → Kp 指数 → 极光预报与节点角色）、`AuTipMeta` / `AU_TIP_META`（01–05 编码与行内标签）、`AU_LITE_READS`（窄屏三段尺三个读数）、`band_span()`（返回 `Option`，频率跨度 50 → 432 MHz；表异常时 UI 退回只给计数）与 `text_count()`（37 段）；新增 4 条单测（本页模块共 5 条），覆盖元数据与源表对齐、读法键 / 角色取自原文、判读链上游顺序与三段尺读数对应、频率跨度与 37 段计数。
 - **i18n**：新增 24 条 `knowledge.au-*` 词条（zh / en / es 三份齐全；波段 / 指标 / 判据计数与波段口径使用复数对象，zh 扁平模板由 `AURORA_BANDS.len()` / `band_span()` 填入；`knowledge.au-concepts-title` 与 `knowledge.ms-concepts-title` 中文释义相同，直接复用后者）；`data/knowledge-i18n/{en,es}/aurora.json` 各补 22 条派生标签译文（读法键标签与读数、波段角色、判据读数 / 提示词、判读链角色、行内标签），合计 50 条；已执行 `cargo make i18n-pack`。

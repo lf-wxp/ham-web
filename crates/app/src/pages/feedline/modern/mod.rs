@@ -29,7 +29,6 @@ mod lines_panel;
 mod match_panel;
 mod page;
 mod read_card;
-mod readout;
 mod readouts;
 mod step_row;
 
@@ -41,14 +40,14 @@ use ham_web_core::related::RELATED;
 
 use crate::data::core_text_tracked;
 use crate::i18n::{decimal_comma, t, tf, tp};
+use crate::kit_modern::instrument_parts::ReadPathItem;
 
 pub(crate) use page::ModernFeedlinePage;
 
 /// 页头领域标签（阻抗范围，不译）。
 pub(super) const FL_IMPEDANCE_TAG: &str = "50 Ω / 75 Ω";
 
-/// 页头三档读法索引（编号 / 词条键 / 色相）。
-pub(super) const READPATH: [(&str, &str, &str); 3] = [
+pub(super) const READPATH: [ReadPathItem; 3] = [
   ("01", "knowledge.fl-readpath-select", "blue"),
   ("02", "knowledge.fl-readpath-place", "accent"),
   ("03", "knowledge.fl-readpath-read", "gold"),

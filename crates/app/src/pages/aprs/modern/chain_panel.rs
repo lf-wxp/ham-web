@@ -41,7 +41,7 @@ pub(super) fn ChainPanel() -> impl IntoView {
     >
       <LeadCard />
       <div class="md-apr-chain">{nodes}</div>
-      <ModernPanelFoot class="md-apr-panel-foot">
+      <ModernPanelFoot>
         {move || t("knowledge.apr-chain-foot")}
       </ModernPanelFoot>
     </ModernPanel>

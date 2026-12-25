@@ -10,7 +10,7 @@ use super::chain_aria_text;
 use super::station_card::StationCard;
 use super::station_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -42,7 +42,7 @@ pub(super) fn StationPanel() -> impl IntoView {
       <div class="md-pkt-chain" role="list" aria-label=chain_aria_text>
         {cards}
       </div>
-      <ModernPanelFoot class="md-pkt-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Spaced>
         {move || t("knowledge.pkt-chain-foot")}
       </ModernPanelFoot>
     </ModernPanel>

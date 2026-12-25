@@ -5,16 +5,13 @@ use leptos::prelude::*;
 use super::FL_IMPEDANCE_TAG;
 use super::gauge::FlGauge;
 use super::gauge_lite::FlGaugeLite;
+use crate::kit_modern::instrument_parts::ModernDomainTag;
 
 #[component]
 pub(super) fn FlHeadSide() -> impl IntoView {
   view! {
-    <div class="md-fl-head-stack">
-      <div class="md-fl-tags">
-        <span class="md-fl-tag md-mono">{FL_IMPEDANCE_TAG}</span>
-      </div>
-      <FlGauge />
-      <FlGaugeLite />
-    </div>
+    <ModernDomainTag text=FL_IMPEDANCE_TAG />
+    <FlGauge />
+    <FlGaugeLite />
   }
 }

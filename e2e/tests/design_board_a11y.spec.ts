@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { AXE_DISABLED_RULES, expect, settleFrames, test } from "./fixtures";
+import { expectScrollRegion } from "./scroll_region";
 
 // S9 设计板独立预览的 axe 抽样：覆盖手绘路由板、pg_* 生成板、亮 / 暗主题与三档移动预览。
 // 设计板不在产品 dist 里（release 服务器只托管站点），默认 e2e / CI 由 playwright.config.ts
@@ -178,8 +179,7 @@ async function ensureBoardScript(page: Page, board: string) {
   }
 }
 
-async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?: number) {
-  await page.emulateMedia({ colorScheme: theme });
+async function renderBoard(page: Page, board: string, theme: Theme, mobileWidth?: number) {
   // 板 id 不存在时 setBoard 会静默留在上一块板，断言照样过 —— 先点名，别让用例空转。
   const known = await page.evaluate(
     (id) => (window as unknown as { S9: { pages: { id: string }[] } }).S9.pages.some((p) => p.id === id),
@@ -206,7 +206,11 @@ async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?
   expect(active).toBe(board);
   await expect(page.locator("#board .s9-page")).toBeVisible();
   await settleFrames(page);
+}
 
+async function switchBoard(page: Page, board: string, theme: Theme, mobileWidth?: number) {
+  await page.emulateMedia({ colorScheme: theme });
+  await renderBoard(page, board, theme, mobileWidth);
   if (board.startsWith("pg_")) {
     // 三个契约属性由 `S9.render()` 统一补齐（见 s9-console-design-spec.md），每个 pg_* 都必须有；
     // 以前只有手写的少数页输出，断言因此被删过一次，这里恢复并改为全量守住。
@@ -742,6 +746,134 @@ test("设计板首页视口预览：900–1023 两栏，640–899 窄平板专�
     expect(Math.abs(mobile.artW - mobile.labW), `${width}px 场景应铺满传播模拟整行`).toBeLessThanOrEqual(1);
     expect(mobile.artH, `${width}px 场景高度应贴合 2:1 画幅`).toBeCloseTo(mobile.artW / 2, 0);
     expect(mobile.overflow, `${width}px 设计板首屏不应横向溢出`).toBeLessThanOrEqual(1);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("S9 与 PIXEL 设计板：巴伦材质表始终具名，仅溢出时提供键盘滚动区", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  for (const skin of ["S9", "PIXEL"]) {
+    if (skin === "PIXEL") await page.goto(`${PIXEL_BOARD}?embed=1#/balun`);
+    for (const width of [390, 479, 480, 1440]) {
+      if (skin === "S9") await switchBoard(page, "pg_balun", "dark", width < 720 ? width : undefined);
+      else await page.setViewportSize({ width, height: 900 });
+      const wrapper = page.locator(".s9-bn-mix");
+      const table = wrapper.getByRole("table", { name: "磁环材质表" });
+      await expect(table).toBeVisible();
+      await settleFrames(page);
+      const tag = `${skin} @ ${width}`;
+      expect(await expectScrollRegion(wrapper, "磁环材质表"), tag).toBe(width < 720);
+      if (width < 720) {
+        const path = page.locator(".s9-bn-readpath");
+        await expect(path.getByRole("listitem")).toHaveCount(3);
+        const columns = await path.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+        expect(columns, `${tag} 读法索引与产品断点一致`).toBe(width < 480 ? 1 : 3);
+        if (skin === "S9") {
+          const cell = page.locator(".s9-bn-readout-cell").first();
+          await expect(cell, tag).toHaveCSS("padding", width < 480 ? "9px 12px" : "10px 14px");
+          await expect(cell.locator("b"), tag).toHaveCSS("font-size", width < 480 ? "21px" : "24px");
+        }
+      }
+      if (skin === "S9") await expect(table.locator("td").first(), tag).toHaveCSS("padding", "4px 10px");
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test("S9 与 PIXEL 设计板：读法索引、读数带、概念卡和要点行在断点处恢复宽档", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  const columns = (el: Element) => {
+    const style = getComputedStyle(el);
+    return style.display === "grid" ? style.gridTemplateColumns.split(" ").length : 0;
+  };
+  const samples = [
+    ["balun", "pg_balun", "bn", "readout", 1024],
+    ["feedline", "pg_feedline", "fl", "readout", 1024],
+    ["polarization", "pg_polarization", "pol", "readpath", 720],
+    ["aurora", "pg_aurora", "au", "concept-grid", 720],
+    ["meteor-scatter", "pg_meteor_scatter", "ms", "concept-grid", 900],
+    ["eme", "eme", "eme", "concept-grid", 900],
+  ] as const;
+  for (const skin of ["S9", "PIXEL"]) {
+    for (const [route, id, prefix, kind, breakpoint] of samples) {
+      if (skin === "S9") await renderBoard(page, id, "dark");
+      else await page.goto(`${PIXEL_BOARD}?embed=1#/${route}`);
+      const grid = page.locator(`.s9-${prefix}-${kind}`);
+      await expect(grid).toBeVisible();
+      const widths = new Set([479, 480, 719, 720, breakpoint - 1, breakpoint]);
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        await settleFrames(page);
+        const tag = `${skin} /${route} @ ${width}`;
+        if (kind === "concept-grid") {
+          expect.soft(await grid.evaluate(columns), tag).toBe(width < breakpoint ? 1 : 2);
+          const row = page.locator(`.s9-${prefix}-op`).first();
+          expect.soft(await row.evaluate(columns), `${tag} 要点`).toBe(width < 720 ? 2 : 3);
+          if (skin === "S9") {
+            const titleSize = await grid.locator("h4").first().evaluate((el) => getComputedStyle(el).fontSize);
+            expect.soft(titleSize, `${tag} 概念标题`).toBe(width < 480 ? "16px" : "17px");
+          }
+          continue;
+        }
+        if (kind === "readout") {
+          expect.soft(await grid.evaluate(columns), tag).toBe(width < breakpoint ? 2 : 4);
+        }
+        // 手机壳只模拟到 480px；在真实视口验证三页的读法索引何时恢复横排。
+        const path = page.locator(`.s9-${prefix}-readpath`);
+        await expect(path, tag).toHaveCSS("display", width < 720 ? "grid" : "flex");
+        if (width < 720) {
+          const expected = prefix === "pol" ? 2 : prefix === "bn" && width < 480 ? 1 : 3;
+          expect.soft(await path.evaluate(columns), `${tag} 读法索引`).toBe(expected);
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test("S9 与 PIXEL 设计板：区际矩阵、时刻表与横滚区域遵循同一套断点和焦点规则", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  const matrices = [
+    ["coordination", "pg_coordination", ".s9-co-matrix-wrap", "grouped"],
+    ["eme", "eme", ".s9-eme-tbl-wrap", "pairs"],
+    ["license-classes", "pg_license_classes", ".s9-lc-band-scroll", null],
+    ["exam-comparison", "pg_exam_comparison", ".s9-ec-matrix-scroll", null],
+    ["muf", "pg_muf", ".s9-muf-heat-scroll", null],
+  ] as const;
+  for (const skin of ["S9", "PIXEL"]) {
+    for (const [route, id, selector, reflow] of matrices) {
+      if (skin === "PIXEL") await page.goto(`${PIXEL_BOARD}?embed=1#/${route}`);
+      for (const width of [1440, 390, 480]) {
+        if (skin === "S9") await renderBoard(page, id, "dark", width <= 480 ? width : undefined);
+        else await page.setViewportSize({ width, height: 900 });
+        const wrapper = page.locator(`ham-scroll-region${selector}`);
+        const tag = `${skin} /${route} @ ${width}`;
+        await expect(wrapper, tag).toBeVisible();
+        await settleFrames(page);
+        const overflow = await expectScrollRegion(wrapper);
+        if (route === "muf") {
+          expect(overflow, tag).toBe(width < 720);
+          continue;
+        }
+        const table = wrapper.getByRole("table");
+        await expect(table, tag).toHaveAccessibleName(/\S/);
+        if (!reflow) continue;
+        const paired = reflow === "pairs";
+        const cards = width < (paired ? 900 : 480);
+        await expect(table, tag).toHaveAttribute("data-reflow", reflow);
+        await expect(table.getByRole("columnheader"), tag).toHaveCount(paired ? 6 : 3);
+        await expect(table, tag).toHaveCSS("display", cards ? "block" : "table");
+        if (skin === "S9") {
+          const cell = table.locator("tbody td").first();
+          const padding = paired ? (cards ? "0px" : "6px 8px") : (cards ? "7px 0px 0px" : "11px 16px 12px");
+          await expect(cell, tag).toHaveCSS("padding", padding);
+          if (paired) await expect(cell, tag).toHaveCSS("text-align", cards ? "left" : "right");
+        }
+      }
+    }
   }
   expect(problems).toEqual([]);
 });

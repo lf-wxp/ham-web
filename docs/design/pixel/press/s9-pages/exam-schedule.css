@@ -33,8 +33,6 @@
 
 .s9-exs-steps { margin: 0; padding: 0; list-style: none; }
 
-.s9-exs-panel-foot { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
-
 .s9-exs-ch { display: grid; grid-template-columns: 52px minmax(0, .92fr) minmax(0, 1.35fr) auto; gap: 18px; align-items: start; padding: 16px 14px; border-top: 1px solid var(--line); }
 
 .s9-exs-ch:first-child { border-top: 0; }

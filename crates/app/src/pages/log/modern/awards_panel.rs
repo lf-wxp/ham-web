@@ -10,9 +10,12 @@ use ham_web_core::award_progress::{
 };
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::ModernTableBlock;
-use crate::ui::{BarMeter, Button, RadioGroup, RadioGroupItem, Size, TableCell, TableRow, Variant};
+use crate::kit_modern::{ModernPanelBody, ModernTableBlock};
+use crate::ui::{
+  BarMeter, Button, RadioGroup, RadioGroupItem, Size, TableCell, TableRow, TextValue, Variant,
+};
 
 use super::super::awards_panel::DxccApplyBody;
 use super::super::use_log_store;
@@ -52,12 +55,13 @@ pub(super) fn ModernAwardsPanel() -> impl IntoView {
   let apply_open = RwSignal::new(false);
 
   view! {
-    <section id="awards" class="md-panel md-panel-flush scroll-mt-24">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.awards-panel-title")}</h2>
-        <span class="md-card-meta md-label">{move || t("log.awards-panel-meta")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      id="awards"
+      class="scroll-mt-24"
+      title=TextValue::i18n("log.awards-panel-title")
+      meta=ViewFn::from(|| t("log.awards-panel-meta"))
+    >
+      <ModernPanelBody stack=true>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <RadioGroup
             value=Signal::derive(move || {
@@ -149,8 +153,8 @@ pub(super) fn ModernAwardsPanel() -> impl IntoView {
             </div>
           }
         }}
-      </div>
-      <DxccApplyBody sheet=dxcc_sheet open=apply_open class="px-3.5 pb-3.5" />
-    </section>
+      </ModernPanelBody>
+      <DxccApplyBody sheet=dxcc_sheet open=apply_open class="md-panel-body pt-0" />
+    </SectionCard>
   }
 }

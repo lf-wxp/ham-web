@@ -234,11 +234,6 @@
   letter-spacing: .02em;
 }
 
-.s9-co-section-foot {
-  padding: 9px 16px 11px;
-  border-top: 1px solid var(--line);
-}
-
 .s9-co-concepts-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -362,13 +357,10 @@
 }
 
 .s9-co-matrix-wrap {
-  overflow-x: auto;
   border-top: 1px solid var(--line);
 }
 
 .s9-co-matrix {
-  width: 100%;
-  border-collapse: collapse;
   table-layout: fixed;
 }
 
@@ -408,14 +400,6 @@
 .s9-co-matrix tbody th {
   width: 148px;
   font-weight: 400;
-}
-
-.s9-co-matrix tbody tr:last-child th {
-  border-bottom: 0;
-}
-
-.s9-co-matrix tbody tr:last-child td {
-  border-bottom: 0;
 }
 
 .s9-co-matrix tbody tr:nth-child(even) > * {
@@ -795,11 +779,6 @@
     margin-left: 0;
   }
 
-.s9-co-section-foot {
-    padding-right: 13px;
-    padding-left: 13px;
-  }
-
 .s9-co-lane-foot {
     padding-right: 13px;
     padding-left: 13px;
@@ -858,78 +837,6 @@
     padding: 11px 13px 12px;
   }
 
-.s9-co-matrix-wrap {
-    overflow-x: visible;
-  }
-
-.s9-co-matrix {
-    display: block;
-  }
-
-.s9-co-matrix thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-.s9-co-matrix tbody {
-    display: block;
-  }
-
-.s9-co-matrix tbody tr {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 0 12px;
-    padding: 10px 13px 11px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-.s9-co-matrix tbody tr:nth-child(even) > * {
-    background: transparent;
-  }
-
-.s9-co-matrix tbody th {
-    display: block;
-    width: auto;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-
-.s9-co-matrix tbody td {
-    display: block;
-    width: auto;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-
-.s9-co-matrix tbody th {
-    grid-row: span 2;
-  }
-
-.s9-co-matrix tbody td {
-    padding-top: 7px;
-  }
-
-.s9-co-matrix tbody td:before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 1px;
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: .04em;
-  }
-
-.s9-co-matrix tbody tr:last-child {
-    border-bottom: 0;
-  }
-
 .s9-co-matrix-read {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
@@ -975,11 +882,6 @@
   margin-left: 0;
 }
 
-#board[data-view='mobile'] .s9-co-section-foot {
-  padding-right: 13px;
-  padding-left: 13px;
-}
-
 #board[data-view='mobile'] .s9-co-lane-foot {
   padding-right: 13px;
   padding-left: 13px;
@@ -1014,79 +916,7 @@
   margin-left: 0;
 }
 
-#board[data-view='mobile'] .s9-co-matrix-wrap {
-  overflow-x: visible;
-}
-
-#board[data-view='mobile'] .s9-co-matrix {
-  display: block;
-}
-
-#board[data-view='mobile'] .s9-co-matrix thead {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody {
-  display: block;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody tr {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 0 12px;
-  padding: 10px 13px 11px;
-  border-bottom: 1px solid var(--rule);
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody tr:nth-child(even) > * {
-  background: transparent;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody th {
-  display: block;
-  width: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody td {
-  display: block;
-  width: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody th {
-  grid-row: span 2;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody td {
-  padding-top: 7px;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody td:before {
-  content: attr(data-label);
-  display: block;
-  margin-bottom: 1px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .04em;
-}
-
-#board[data-view='mobile'] .s9-co-matrix tbody tr:last-child {
-  border-bottom: 0;
-}
-
-#board[data-view='mobile'] .s9-co-matrix-read {
+#board[data-view='mobile']:not([data-mw='480']) .s9-co-matrix-read {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   padding-right: 13px;

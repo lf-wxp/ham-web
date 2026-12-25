@@ -7,9 +7,8 @@ use super::ANALOG_CHAIN;
 use super::chain::Chain;
 use super::gw_card::GwCard;
 use super::gw_meta_text;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +27,7 @@ pub(super) fn GwPanel() -> impl IntoView {
     >
       <Chain meta=&ANALOG_CHAIN />
       <div class="md-dvn-gw-grid">{cards}</div>
-      <PanelFoot>{move || t("knowledge.dvn-gw-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dvn-gw-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

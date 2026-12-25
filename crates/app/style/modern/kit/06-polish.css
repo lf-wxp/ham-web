@@ -1038,7 +1038,8 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     color: var(--md-blue);
   }
 
-  .md-rl-art {
+  /* 尺寸只属于加载图标，不能用法规原文库的条文类名约束宽度。 */
+  .md-rl > svg {
     display: block;
     width: 72px;
     height: auto;
@@ -1046,7 +1047,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   }
 
   /* 紧凑档：页面加载骨架的状态行用，与 36px 等宽文案行同高。 */
-  .md-rl-sm .md-rl-art {
+  .md-rl.md-rl-sm > svg {
     width: 54px;
   }
 

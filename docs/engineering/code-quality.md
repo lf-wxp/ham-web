@@ -680,6 +680,7 @@ grep -rn "TODO\|FIXME\|HACK\|todo!()\|unimplemented!()" crates
 | crate 依赖方向 | 任何 crate 的依赖里不出现 `ham-web-app` / `ham-web-server`（A1.3） | `crates` 目录不存在即失败，不静默放行 |
 | 许可边界 | 非 GPL 的 crate 不得在 `[dependencies]` / `[build-dependencies]` 里依赖 GPL crate（`license = "GPL-…"`） | 判定是纯函数，有六种依赖写法的正例与放行形态的单测；认不出任何 GPL crate 即失败（规则空转）；变异验证过（把 `ham-web-navtex` 加回 `app` 即红）。依据见 `engineering/licensing.md` |
 | 一文件一组件 | 每个 `.rs` 最多一个 `-> impl IntoView / AnyView`（C3.1） | 扫描根不存在、或一个文件都没扫到都算失败 |
+| 现代风共享组件 | `structure_check/shared_views.rs` 检查 `pages/**/modern` 和 S9 页面模板：已收口的表格、横滚停靠点、仪器读法与读数、概念卡、要点、面板正文和日志标题不得再手写 | 仅识别已登记的静态 DOM 特征，不把不同领域组件、设计说明或工厂调用判为重复。带多行标签、误报放行和变异单测。重排、三语、焦点与实际间距由 [现代风规范](../ui/modern.md) §4.3 的浏览器回归补足 |
 | 双设计系统隔离 | `kit_modern/` 与 `style/modern/` 里不出现 `pxl-` | |
 | 反向隔离 | 只在像素风渲染的文件（有 `pxl-`、无 `is_modern` / `kit::`）里不出现 `md-*` | 判定逻辑是纯函数，有正反例单测 |
 | 像素式内嵌块 | 共享页面（引用 `is_modern` / `kit::` / `crate::ui::` / `components::common::` 的文件）里不出现无条件的 `class="… border bg-inset …"`：现代风的内嵌块是 `.md-tile`，`bg-inset` 只能按皮肤派发（用 `kit::tile_class` / `inset_panel_class`，不要各写一份 `if`） | 规范见 `ui/modern.md` §4.3 的 `.md-tile`；变异验证过（写回一处即红）。豁免口径**宁可多扫**：漏判会让规则空转，误判只多扫几行 |

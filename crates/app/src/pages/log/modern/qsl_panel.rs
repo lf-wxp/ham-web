@@ -7,8 +7,10 @@
 use ham_web_core::qsl_status::{QslConfirm, QslStatus, tally};
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::ui::{Button, ButtonLink, Size, Variant};
+use crate::kit_modern::ModernPanelBody;
+use crate::ui::{Button, ButtonLink, Size, TextValue, Variant};
 
 use super::super::{LogEntry, use_log_store};
 
@@ -38,12 +40,11 @@ pub(super) fn ModernQslPanel(on_sync: Callback<()>) -> impl IntoView {
   };
 
   view! {
-    <section class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("log.qsl-panel-title")}</h2>
-        <span class="md-card-meta md-label">{move || t("log.qsl-panel-meta")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=TextValue::i18n("log.qsl-panel-title")
+      meta=ViewFn::from(|| t("log.qsl-panel-meta"))
+    >
+      <ModernPanelBody stack=true>
         <div class="flex flex-col">
           {move || {
             let s = stats.get();
@@ -107,7 +108,7 @@ pub(super) fn ModernQslPanel(on_sync: Callback<()>) -> impl IntoView {
         </div>
 
         <p class="md-muted md-sm">{move || t("log.qsl-report-note")}</p>
-      </div>
-    </section>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

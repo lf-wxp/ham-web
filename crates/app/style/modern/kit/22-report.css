@@ -64,15 +64,6 @@
     border-block-start: 1px solid var(--md-border);
   }
 
-  .md-report-study-note {
-    margin: 0;
-    padding: 10px 14px 12px;
-    border-block-start: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.5;
-  }
-
   .md-report-meter-hint {
     display: block;
     margin-top: 6px;
@@ -191,22 +182,13 @@
     border-block: 0;
   }
 
-  .md-report-note {
-    /* 读数比面板矮时（例如两项读数只有一行）把脚注压到面板底部。 */
+  .md-report-log-body .md-panel-foot {
     margin-top: auto;
-    padding: 10px 14px 12px;
-    border-block-start: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.5;
   }
 
-  .md-report-note p {
-    margin: 0;
-  }
-
-  .md-report-note .md-report-note-extra {
-    margin-top: 4px;
+  .md-report-note-extra {
+    display: block;
+    margin-top: var(--md-space-1);
   }
 
   /* `narrow_cols=2` 的读数带在 <640 收成一列（设计板：<640 两项收两行）。 */

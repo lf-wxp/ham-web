@@ -18,7 +18,6 @@ pub(super) fn PairsPanel() -> impl IntoView {
     <ModernPanel
       class="md-dcm-pairs-panel"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.dcm-pairs-panel")
       meta=meta
     >

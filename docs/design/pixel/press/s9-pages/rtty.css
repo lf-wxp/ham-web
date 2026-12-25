@@ -144,8 +144,6 @@
 
 .s9-rt-divider-text { color: var(--muted); font-size: 10.5px; }
 
-.s9-rt-panel-foot { padding: 0 16px 12px; }
-
 .s9-rt-deck { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 14px; }
 
 .s9-rt-band-list { position: relative; display: flex; flex-direction: column; padding: 6px 16px 10px; }
@@ -248,8 +246,6 @@
 .s9-rt-tape { margin: 12px 13px 14px; }
 
 .s9-rt-tip { grid-template-columns: 20px 46px minmax(0, 1fr); padding: 10px 12px 10px 26px; }
-
-.s9-rt-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-rt-page { --rt-no: 26px; --rt-gap: 10px; }
@@ -295,6 +291,4 @@
 #board[data-view='mobile'] .s9-rt-tape { margin: 12px 13px 14px; }
 
 #board[data-view='mobile'] .s9-rt-tip { grid-template-columns: 20px 46px minmax(0, 1fr); padding: 10px 12px 10px 26px; }
-
-#board[data-view='mobile'] .s9-rt-panel-foot { padding: 0 13px 12px; }
 }

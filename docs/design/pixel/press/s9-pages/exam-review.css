@@ -171,8 +171,6 @@
 
 .s9-review-exp-body { margin-top: 10px; padding: 12px; background: var(--surface-2); border-radius: var(--r2); color: var(--fg); font-size: 13px; line-height: 1.65; }
 
-.s9-review-list-foot { padding: 10px 16px 12px; border-top: 1px solid var(--line); }
-
 .s9-review-state .s9-review-note { min-height: 38px; }
 
 @media (width < 1024px) {
@@ -259,7 +257,7 @@
 
 .s9-review-page-nums { display: flex; align-items: center; gap: 4px; }
 
-.s9-review-list-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+.s9-review-list-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 
 .s9-review-q[hidden] { display: none; }
 

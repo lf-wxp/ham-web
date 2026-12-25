@@ -131,32 +131,14 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
        顶栏是一条常驻工具带，不是页面正文的一部分，滚动时文字从实心底上滑过。 */
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface);
-    /* 底边调谐刻度（16px 短刻度 / 64px 长刻度）+ 24px 示波格栅，与设计板 F.frame 同源。 */
+    /* 底边调谐刻度（16px 短刻度 / 64px 长刻度），与设计板 F.frame 同源。
+       背景只留实心底色与底边刻度，不铺示波格栅与载波轨迹。 */
     background-image:
       repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 64px),
-      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 16px),
-      linear-gradient(to right, var(--md-grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--md-grid-line) 1px, transparent 1px);
-    background-position: left bottom, left bottom, 0 0, 0 0;
-    background-repeat: repeat-x, repeat-x, repeat-x, repeat-y;
-    background-size: 64px 8px, 16px 4px, 24px 100%, 100% 24px;
-  }
-
-  /* 贴着刻度上方的周期载波轨迹（设计板 `.s9-frame::before` 同一条 192px 正弦掩码）：
-     只取形状、颜色走 `--md-blue` 供主题换色；占位在内容之下，不抢导航与读数。 */
-  .md-nav::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-color: var(--md-blue);
-    opacity: 0.18;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
-    mask-position: left center;
-    mask-repeat: repeat-x;
-    mask-size: 192px 60px;
+      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 16px);
+    background-position: left bottom, left bottom;
+    background-repeat: repeat-x, repeat-x;
+    background-size: 64px 8px, 16px 4px;
   }
 
   .md-nav-inner {

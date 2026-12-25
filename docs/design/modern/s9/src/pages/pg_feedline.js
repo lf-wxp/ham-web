@@ -460,12 +460,11 @@ S9.B.pg_feedline = () => {
       </div>
       <p class="s9-fl-sub">同轴电缆 · 巴伦 · 天调 · 驻波比</p>
       <p class="s9-fl-intro">只做静态速查：先按 50 Ω / 75 Ω / 平衡线选馈线，再把巴伦与天调放回链路，最后用驻波比、反射系数与回波损耗读失配。页尾「自测 3 题」与「相关主题 4 条」由路由外壳追加；/tools#feedline-loss 的损耗计算器不在本页。</p>
-      <div class="s9-fl-readpath" role="list" aria-label="本页读法顺序">
-        <span class="s9-fl-readpath-label s9-mono" aria-hidden="true">READ PATH</span>
-        <span role="listitem" data-tone="blue"><b class="s9-mono">01</b>选馈线</span>
-        <span role="listitem" data-tone="accent"><b class="s9-mono">02</b>放器件</span>
-        <span role="listitem" data-tone="gold"><b class="s9-mono">03</b>读失配</span>
-      </div>
+      ${F.readPath('fl', [
+        ['01', '选馈线', 'blue'],
+        ['02', '放器件', 'accent'],
+        ['03', '读失配', 'gold'],
+      ])}
     </div>
     <div class="s9-fl-head-side">
       <div class="s9-fl-tags">${F.tag('STATIC · 编译期')}${F.tag('SIG · READ', { tone: 'blue' })}${F.tag('50 Ω / 75 Ω')}</div>
@@ -484,12 +483,12 @@ S9.B.pg_feedline = () => {
   </div>`;
 
   /* ---------- 4 项读数 ---------- */
-  const readout = `<div class="s9-fl-readout" role="list" aria-label="本页规模读数" ${S9.attrI(2)}>
-    <div class="s9-fl-readout-cell" data-tone="blue" role="listitem"><b class="s9-mono">${P.lines}</b><span>条馈线</span><i>${n50} × 50Ω · ${n75} × 75Ω · ${nBal} 平衡</i></div>
-    <div class="s9-fl-readout-cell" data-tone="accent" role="listitem"><b class="s9-mono">${P.match}</b><span>条概念</span><i>${nDevice} 器件 · ${nCondition} 条件 · ${P.readings} 读数</i></div>
-    <div class="s9-fl-readout-cell" data-tone="gold" role="listitem"><b class="s9-mono">${P.mismatch}</b><span>档失配</span><i>1.0:1 → &gt;3:1</i></div>
-    <div class="s9-fl-readout-cell" data-tone="green" role="listitem"><b class="s9-mono">${P.related}</b><span>条相关</span><i>外壳追加 · 不复制目标页</i></div>
-  </div>`;
+  const readout = F.readoutStrip('fl', [
+    [P.lines, '条馈线', `${n50} × 50Ω · ${n75} × 75Ω · ${nBal} 平衡`, 'blue'],
+    [P.match, '条概念', `${nDevice} 器件 · ${nCondition} 条件 · ${P.readings} 读数`, 'accent'],
+    [P.mismatch, '档失配', '1.0:1 → >3:1', 'gold'],
+    [P.related, '条相关', '外壳追加 · 不复制目标页', 'green'],
+  ], 2);
 
   /* ---------- 01 馈线册 ---------- */
   const lines = `${F.panel('', '', `

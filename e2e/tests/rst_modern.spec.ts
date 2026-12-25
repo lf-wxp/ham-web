@@ -305,7 +305,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
       .count();
     expect(lit, `R${i + 1} 点亮 ${i + 1} 格`).toBe(i + 1);
   }
-  await expect(r.locator(".md-rst-channel-foot")).toHaveText(
+  await expect(r.locator(".md-panel-foot")).toHaveText(
     "R 只描述“听懂多少”；S 与 T 各 9 级，R 只有 5 级。",
   );
 
@@ -331,7 +331,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
     const lit = await s.locator(".md-rst-row").nth(i).locator("[data-on='true']").count();
     expect(lit, `S${i + 1} 点亮 ${i + 1} 柱`).toBe(i + 1);
   }
-  await expect(s.locator(".md-rst-channel-foot")).toHaveText(
+  await expect(s.locator(".md-panel-foot")).toHaveText(
     "点击播放对应强度 · 700 Hz 纯音 · 0.7 s · 音量 5% → 85%",
   );
   for (let i = 0; i < 9; i += 1) {
@@ -364,7 +364,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
   ]);
   await expect(t.locator(".md-step-meter--dot")).toHaveCount(9);
   await expect(t.locator(".md-step-meter--dot i")).toHaveCount(81);
-  await expect(t.locator(".md-rst-channel-foot")).toHaveText(
+  await expect(t.locator(".md-panel-foot")).toHaveText(
     "T 只出现在 CW 报告里；话音报 RS。",
   );
 
@@ -376,7 +376,7 @@ test("现代风 RST：页头、通道索引、报告结构、R/S/T 与判读练�
     "2 项 · 随机抽题 · 成绩只在内存",
   );
   await expect(drills.locator(".md-rst-drill")).toHaveCount(2);
-  await expect(drills.locator(".md-rst-drills-foot")).toHaveText(
+  await expect(drills.locator(".md-panel-foot")).toHaveText(
     "听辨与测验互不影响：听辨随机播放一个 S 档，测验随机抽一个 R/S/T 代码。",
   );
 

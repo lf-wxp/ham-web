@@ -27,7 +27,6 @@ mod identity_glyph;
 mod knob_card;
 mod layer_monitor;
 mod page;
-mod panel_foot;
 mod sf_glyph;
 mod tips_panel;
 

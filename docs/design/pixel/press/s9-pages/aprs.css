@@ -375,7 +375,7 @@
 }
 
 .s9-apr-rail {
-  margin: 14px 16px 0;
+  margin: var(--panel-pad) 0 0;
   padding: 10px 12px 11px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
@@ -543,7 +543,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  padding: 12px 16px 14px;
+  padding: 12px 0 var(--panel-pad);
 }
 
 .s9-apr-freq {
@@ -756,10 +756,6 @@
   text-wrap: pretty;
 }
 
-.s9-apr-panel-foot {
-  padding: 0 16px 12px;
-}
-
 @media (max-width: 1100px) {
 .s9-apr-head {
     flex-direction: column;
@@ -873,7 +869,6 @@
   }
 
 .s9-apr-rail {
-    margin: 12px 13px 0;
     padding: 9px 10px 10px;
   }
 
@@ -889,7 +884,6 @@
 
 .s9-apr-freqs {
     grid-template-columns: minmax(0, 1fr);
-    padding: 12px 13px;
   }
 
 .s9-apr-uses {
@@ -903,10 +897,6 @@
 
 .s9-apr-use-glyph {
     height: 52px;
-  }
-
-.s9-apr-panel-foot {
-    padding: 0 13px 12px;
   }
 }
 
@@ -999,7 +989,6 @@
 }
 
 #board[data-view='mobile'] .s9-apr-rail {
-  margin: 12px 13px 0;
   padding: 9px 10px 10px;
 }
 
@@ -1039,7 +1028,6 @@
 
 #board[data-view='mobile'] .s9-apr-freqs {
   grid-template-columns: minmax(0, 1fr);
-  padding: 12px 13px;
 }
 
 #board[data-view='mobile'] .s9-apr-uses {
@@ -1049,9 +1037,5 @@
 
 #board[data-view='mobile'] .s9-apr-use-glyph {
   height: 52px;
-}
-
-#board[data-view='mobile'] .s9-apr-panel-foot {
-  padding: 0 13px 12px;
 }
 }

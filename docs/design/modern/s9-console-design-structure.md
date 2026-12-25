@@ -22,7 +22,7 @@
 
 | 项 | 数量 | 唯一来源 |
 | --- | --- | --- |
-| 组件工厂 `F.*` | 120 | `S9.frag`，清单见附录 A；规范 `docs/design/modern/s9-console-design-spec.md §4.1` |
+| 组件工厂 `F.*` | 128 | `S9.frag`，清单见附录 A；规范 `docs/design/modern/s9-console-design-spec.md §4.1` |
 | 页面板 | 197 | `S9.pages` + `S9.B.<id>` = 186 张页面级板 + 11 张规格 / 组件板；15 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
 | 全站路由快照 | 186 | `S9.ROUTES`，与 `crates/core/src/registry.rs` 对账 |
 | 顶栏路由分组 | 18 | `MORE_GROUPS`（17 功能分组 + 1 直链） |
@@ -32,7 +32,7 @@
 | 交互动作 `data-act` | 93 | HTML / 工厂模板声明；`S9.onAction` 102 个 `case` 分支覆盖全部 93 个 |
 | 动作分支 `case` | 102 | `S9.onAction` 单一分发 |
 | 响应式规则 | 视口 7 档 + `#board[data-view='mobile']` 99 条 | `responsive.css`（61 条）+ `a11y-and-targets.css`（38 条） |
-| 物理模块文件 | 347 | `docs/design/modern/s9/` 下 17 个 CSS + 330 个 JS（其中 124 个组件文件、197 个板文件、9 个注册表 / 运行时 / 数据文件），装配入口只保留 DOM 骨架与按序 link/script |
+| 物理模块文件 | 352 | `docs/design/modern/s9/` 下 18 个 CSS + 334 个 JS（其中 128 个组件文件、197 个板文件、9 个注册表 / 运行时 / 数据文件）；跨板共享脚本不计入 |
 | 静态全局宿主 | 9 | `#status` `#bar-tools` `#board` `#overlay` `#palette` `#drawer` `#modal` `#print-stack` `#s9-live`；`.s9-pk-layer` 与 Toast 由运行时挂到 `body` |
 
 ### 1.2 拆分原则
@@ -45,17 +45,18 @@
 
 ### 1.3 已落地结构（2026-11-28 完成拆分）
 
-`docs/design/modern/s9-console-design.html` 保留为**唯一运行入口**：只保留 DOM 骨架与按序 link/script（17 个 CSS `<link>` + 330 个 JS `<script src>`），
+`docs/design/modern/s9-console-design.html` 保留为**唯一运行入口**：只保留 DOM 骨架与按序 link/script（模块数见 §1.1），
 样式与逻辑全部搬到 `docs/design/modern/s9/`。CSS 按原层叠顺序**连续区块**切分（切分本身不重排、不改规则），
 JS 按顶层声明**语义分组**（classic script 共享全局词法环境，顶层 `const` 可跨文件引用）。
 同一批次按规范 §6.7 修正了中文 12px 下限、触摸目标与字符图标（改动清单见 `s9-console-design-spec.md` §6.7）。
 
 ```text
-docs/design/
+docs/design/modern/
   s9-console-design.html          # 装配入口：只保留 DOM 骨架与按序 link/script
   s9/
-    style/                        # 17 个 CSS；<link> 顺序 = 拆前 CSS 顺序
+    style/                        # 样式表按 <link> 顺序装配
       tokens.css                  # @font-face / :root / 亮色 / 色阶 / 层级 / 动效 / 安全区 / a11y 注释 / reset
+      schemes.css                 # 配色方案
       shell.css                   # 控制台外壳
       layout.css                  # 站点页面框架 + 顶栏「更多」
       controls.css                # 按钮 / Chip / 输入 / 开关
@@ -71,10 +72,11 @@ docs/design/
       a11y-and-targets.css        # 控件边界 / 字号阶梯 / 触摸目标 / 降级
       feedback.css                # 覆盖度审核 C2 补齐的 6 个常用反馈组件
       print.css                   # @media print
+      print-page.css              # 打印页版式
     src/
       core.js                     # S9 / F / helpers / S9.pages / S9.state / motion / SCALE / refreshScale / S9.B
       constants.js                # ROUTES / MORE_GROUPS / ICON_PATHS / DOCK_ITEMS / 搜索数据 / 顶层常量
-      fragments/                  # 一族一文件夹、一文件一组件（124 个 F.* 各占一个文件）
+      fragments/                  # 一族一文件夹、一文件一组件（工厂清单见附录 A）
         icons/  containers/  shell/  layout/  controls/  form/
         overlays/  pickers/  navigation/  data-display/  upload/  home-visual/  feedback/
         <族>/<工厂名>.js            # 例：controls/btn.js、pickers/pkCalendar.js
@@ -84,7 +86,7 @@ docs/design/
 ```
 
 **加载顺序**（`s9-console-design.html` 末尾，即依赖顺序）：
-`core.js` → `constants.js` → 124 个 `fragments/<族>/<工厂名>.js`（族顺序 + 族内原顺序）→ 197 个 `pages/*` → 5 个 `runtime/*` → `main.js`。
+跨板共享脚本 → `core.js` → `constants.js` → `fragments/<族>/<工厂名>.js`（族顺序 + 族内原顺序）→ `pages/*`（含数据模块）→ 5 个 `runtime/*` → `main.js`。
 常量先于工厂、工厂先于页面板、页面板先于运行时、初始化最后，保证 `MORE_GROUP_MAP` 这类顶层立即求值的表达式拿到已定义的值。
 
 **字体路径**：旧 `@font-face` 写的是 `public/fonts/...`，从 `docs/design/` 解析到不存在的目录
@@ -93,7 +95,7 @@ docs/design/
 （仍 `http://127.0.0.1:8765/docs/design/modern/s9-console-design.html`）。
 
 **粒度说明**：已按「一文件一组件、一族一文件夹」落地（见 [`engineering/code-quality.md`](../../engineering/code-quality.md) 的 C3 规则）：
-124 个 `F.*` 工厂各占一个文件，同族放一个文件夹（13 个族）；`S9.B.<id>` 197 张板一板一文件。
+每个 `F.*` 工厂各占一个文件，同族放一个文件夹（13 个族）；`S9.B.<id>` 197 张板一板一文件。
 `core.js` / `constants.js` / `runtime/*.js` / `main.js` 是运行时契约与数据，不是视图组件，按职责分文件。
 组件文件只声明一个 `F.*`，不内联事件、不直接改 `S9.state`；不要直接把 `s9-*` 类名搬进 `crates/app/`。
 
@@ -105,15 +107,15 @@ docs/design/
 | --- | --- | --- | --- |
 | M01 设计令牌与设计元素 | token、字体、图标路径、色阶、动效时长、层级、安全区 | 0（CSS/数据） | 无 |
 | M02 控制台外壳 | 顶栏、侧栏、状态条、画布、页脚 | 4 | M01, M05, M06, M07, M15 |
-| M03 页面骨架与版心 | 页面 header / footer、顶栏「更多」、底部 dock、手机壳 | 11 | M01, M04, M05, M07, M09, M14, M15 |
-| M04 版式容器与排版标签 | 面板 / 卡片 / 区块 / 栅格 / 标签与等宽值 | 13 | M01 |
+| M03 页面骨架与版心 | 页面 header / footer、顶栏「更多」、底部 dock、手机壳 | 12 | M01, M04, M05, M07, M09, M14, M15 |
+| M04 版式容器与排版标签 | 面板 / 卡片 / 会话条 / 区块 / 栅格 / 标签与等宽值 | 14 | M01 |
 | M05 基础控件 | 按钮、Chip、复选 / 单选、开关、页签、分页、波段键 | 12 | M01, M04, M06, M07 |
 | M06 表单 | 输入 / 文本域 / Select 触发器 / Field / 只读值 / 错误态 | 8 | M01, M05, M07, M09 |
 | M07 图标与语义指示 | inline SVG、指示灯、色板、图标单元 | 6 | M01 |
-| M08 浮层与反馈 | Dialog 家族、命令面板壳、Toast、骨架屏、遮罩与退场，以及 6 个常用反馈组件 | 12 | M01, M05, M06, M07, M15 |
+| M08 浮层与反馈 | Dialog 家族、命令面板壳、Toast、骨架屏、遮罩与退场，以及 7 个常用反馈组件 | 13 | M01, M05, M06, M07, M15 |
 | M09 选择器族 | Select / DatePicker / TimePicker / NumberField / Popover | 18 | M01, M05, M06, M07, M15 |
 | M10 导航 / 目录 / FAB | 侧栏目录、分组折叠、窄屏悬浮入口与 Sheet | 11 | M01, M04, M05, M06, M07, M15 |
-| M11 数据显示与仪器 | 表格、读数、统计、图表、频谱、七段屏、旋钮滑块 | 20 | M01, M04, M07 |
+| M11 数据显示与仪器 | 表格、读数、读法索引、概念卡、操作要点、统计、图表、频谱、七段屏、旋钮滑块 | 25 | M01, M04, M07 |
 | M12 上传与文件 | 拖入区、文件行、进度与结果 | 3 | M01, M05, M07 |
 | M13 首页主视觉 | 传播模拟场景、读数条、三档路径与控制条、首帧编排、联动动画 | 2 | M01, M11, M14, M15 |
 | M14 页面板与注册表 | 197 张板（186 张页面级板 + 11 张规格 / 组件板）、路由快照、分组、搜索索引、打印栈 | 0（页面函数） | M02–M13, M15 |
@@ -164,7 +166,7 @@ docs/design/
 
 > 表中「外观」只写几何与颜色角色；完整色值见规范 `docs/design/modern/s9-console-design-spec.md §3.1`，
 > 完整状态矩阵见 §6.1。「交互」列写 `data-act` 或触发的运行时行为；「依赖」列写模块编号。
-> 同族工厂合并成一行时，行内列出全部成员工厂；附录 A 给出 124 个工厂的逐项归属。
+> 同族工厂合并成一行时，行内列出全部成员工厂；附录 A 给出工厂的逐项归属。
 
 ### 3.1 M01 设计令牌与设计元素
 
@@ -274,8 +276,11 @@ docs/design/
 
 | 组件 | 用途 | 外观 | 状态变化 | 交互 | 依赖 |
 | --- | --- | --- | --- | --- | --- |
-| `F.table` | 表格 | 12px / 无竖线；两档密度 `data-density` = standard(8/12) / compact(5/8) | 排序 `data-sort` 三态 + `aria-sort`；`data-selected='1'` 蓝左条；hover 行高亮 | `kit-sort` `kit-density` `kit-row` | M04, M05 |
+| `F.table` | 数据表格与窄屏卡片表 | 默认、紧凑、宽松三档；按组或成对重排的表格由 `reflow` 决定版式 | 排序 `data-sort` 三态 + `aria-sort`；`data-selected='1'` 蓝左条；`scrollClass` 启用按溢出聚焦的容器，见[组件规则](s9-console-design-spec.md) §4.1 | `kit-sort` `kit-density` `kit-row` | M04, M05 |
 | `F.readout` / `F.tile` / `F.tileButton` / `F.stat` / `F.formula` | 只读读数、Stat 卡、公式 | `--r3` 卡 / `--surface-2` 底 / 等宽墨色（不染行动色） | 只读态不进焦点链 | 部分 `tileButton` 可点朗读 | M04 |
+| `F.readPath` | 页头读法索引 | 巴伦和馈线逐项描边，极化四问共用底色 | `<720px` 馈线三列、极化两列；巴伦 `<480px` 一列、480–719px 三列，手机壳按 `data-mw` 判定 | 只读列表 | M01 |
+| `F.readoutStrip` / `F.readoutCard` | 规模读数带与读数卡 | 紧凑卡由数字、标签、小注组成，馈线并排、巴伦堆叠 | 四格窄屏转 2×2 | 只读列表 | M01 |
+| `F.conceptCard` / `F.tipRow` | 极光、流星散射、EME 的带读法键概念卡与操作要点 | 流星散射用等宽读法键和通栏行，EME 末卡跨列 | 各页保留原网格断点 | 卡片与有序列表，不进焦点链 | M01 |
 | `F.progress` / `F.bars` / `F.waterfall` / `F.spectrum` / `F.scope` / `F.wave` / `F.meter` | 进度、频谱、瀑布、示波、S 表 | 频谱柱 `--bar-top/bottom/edge`；示波屏 `--screen-bg` + `--screen-grid`；热力 11 档 `--scale-*` | `data-state='now'` 闪烁；`data-pick='1'` 橙描边；`data-lv` 色阶；离屏暂停 | `due-pick` `heat-pick` `row-pick` `tool-chart` | M01, M04 |
 | `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；滑块默认 6 档刻度 + 数值气泡，传 `value/min/max/step` 为通用参数滑杆（无刻度气泡，首页传播模拟三根同源）；答题卡 8 列 / 28px（移动 5 列 / 28px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` / `aria-valuetext`；`data-min/max/step` | `tune` `lab-range` `exam-cell` `q-book` | M04, M07 |
 | `F.toolChart` / `F.workbenchChart` | 工具页专属图表 | SVG 320×160，参数与主图联动 | `data-chart` 换型（Smith / 方向图 / 瀑布） | `tool-param` `wb-param` `wb-chart` | M01, M04 |
@@ -453,11 +458,11 @@ docs/design/
 8. **M15** → `runtime/*.js` + `main.js`；`S9.onAction` 仍保留单一分发入口 `runtime/actions.js`。
 
 **第二轮细分**：12 个族级文件按 `^F.<name> =` 边界再拆为 112 个组件文件，一族一文件夹；
-本轮覆盖度修复（C2）新增 `feedback/` 族 6 个组件，现为 13 族 / 118 组件；
+覆盖度修复（C2）新增 `feedback/` 族 6 个组件，当时为 13 族 / 118 组件；
 族首的区块注释归到该族第一个组件文件，切分前后非空行多重集一致（924 行）。
 
 **等价性验证**：CSS 按连续区块切分，拼接可逐行还原原文；JS 两轮切分后非空行多重集与原文一致；
-330 个 JS 文件逐个 `node --check` 通过、124 个组件文件各含恰好一个 `F.*` 定义；浏览器实测 17 CSS / 5 字体全部加载、
+拆分时 JS 文件逐个 `node --check` 通过、组件文件各含恰好一个 `F.*` 定义；浏览器实测 17 CSS / 5 字体全部加载、
 `Object.keys(S9.frag) = 120`、197 板渲染、双主题 axe 零违规、360/390/480 三档零溢出、离屏暂停与打印均等价。
 
 ### 6.2 每个模块的验收口径
@@ -468,7 +473,7 @@ docs/design/
 - **无障碍**：`aria-*` 齐全，图标按钮有 `aria-label`，表单 `for`/`id` 配对，静置态 axe（WCAG 2.1 AA）`violations = 0`。
 - **响应式**：360 / 390 / 480 三档 × 197 板零横向溢出；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；中文文本无 <12px。
 - **降级**：离屏循环动画 `paused`，`data-reduce` / `data-anim='off'` / `@media print` 生效。
-- **回归命令**：`find docs/design/modern/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check`；规范 `docs/design/modern/s9-console-design-spec.md §9` 一键自检（已改为按装配顺序聚合 347 个物理文件：17 CSS + 330 JS）；`cargo make readme-check`、`cargo make check-structure`（完整门禁 `cargo make check`）。
+- **回归命令**：`find docs/design/modern/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check`；规范 `docs/design/modern/s9-console-design-spec.md §9` 一键自检（按装配顺序聚合，数量见 §1.1）；`cargo make readme-check`、`cargo make check-structure`（完整门禁 `cargo make check`）。
 
 ### 6.3 落地到产品代码的边界（**硬规则**）
 
@@ -479,7 +484,7 @@ docs/design/
 - 页面宽度只有 `PageHeader` / `PageContainer` 的 `max-w-5xl`，页面级动效只有 `interaction.css` 的 `#route-content[data-sig="…"]` 分支，新增路由必须在 `PageSignature::paths` 挑签名。
 - 模态焦点与滚动锁走 `crate::focus::use_modal_focus` / `crate::overlay::use_scroll_lock`，弹层退场走 `crate::presence`；不要照搬原型的 `innerHTML` 全量替换。
 - 不依赖浏览器的逻辑放 `ham-web-core` 并带单元测试；文案走 `t("域.词条")` 三语齐全。
-- 本文的模块划分用于**语义对齐**；**124 个 `F.*` 与 197 张板的逐项落点、状态 / ARIA 对齐、取值替换与不落地判定见
+- 本文的模块划分用于**语义对齐**；**全部 `F.*` 与 197 张板的逐项落点、状态 / ARIA 对齐、取值替换与不落地判定见
   [`s9-console-kit-mapping.md`](s9-console-kit-mapping.md)**，取值以 `docs/ui/modern.md §2` 为准。
 
 ### 6.4 已有守卫
@@ -502,20 +507,20 @@ docs/design/
 | 197 张板的 `sig` 签名 | 保留 | 页面级动作按签名分支，新增路由必须挑一个；`pg_*` 板只取 `S9.ROUTE_ARCHETYPES` 已有签名 |
 | 受控例外（氛围装饰、密集数据格、1.8px 图标、`--z-*` 13 档） | 保留并登记 | 见规范 `docs/design/modern/s9-console-design-spec.md §6.7`，改动前先读该节 |
 
-## 附录 A · 工厂 → 模块索引（124 个，全量）
+## 附录 A · 工厂 → 模块索引（128 个，全量）
 
 | 模块 | 工厂 |
 | --- | --- |
 | M02 控制台外壳 | `F.brand` `F.barTools` `F.toolButton` `F.navItem` |
-| M03 页面骨架与版心 | `F.head` `F.frame` `F.frameMore` `F.frameMoreTrigger` `F.frameMorePanel` `F.frameMoreGroup` `F.frameMoreItem` `F.mobileDock` `F.phoneDock` `F.panelHead` `F.sectionHead` |
-| M04 版式容器与排版标签 | `F.panel` `F.card` `F.section` `F.row` `F.stack` `F.cols` `F.spread` `F.rule` `F.label` `F.note` `F.mono` `F.tag` `F.badge` |
+| M03 页面骨架与版心 | `F.head` `F.frame` `F.frameMore` `F.frameMoreTrigger` `F.frameMorePanel` `F.frameMoreGroup` `F.frameMoreItem` `F.pageFoot` `F.mobileDock` `F.phoneDock` `F.panelHead` `F.sectionHead` |
+| M04 版式容器与排版标签 | `F.panel` `F.card` `F.section` `F.sessionBar` `F.row` `F.stack` `F.cols` `F.spread` `F.rule` `F.label` `F.note` `F.mono` `F.tag` `F.badge` |
 | M05 基础控件 | `F.btn` `F.chip` `F.chips` `F.chipClose` `F.choice` `F.choiceBox` `F.pagerBtn` `F.pager` `F.tabs` `F.switchButton` `F.switch` `F.bandChips` |
 | M06 表单 | `F.input` `F.select` `F.textarea` `F.inputAddon` `F.field` `F.valueField` `F.errorState` `F.tableEmpty` |
 | M07 图标与语义指示 | `F.iconSvg` `F.icon` `F.iconCell` `F.led` `F.ledRow` `F.scaleSwatches` |
-| M08 浮层与反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.breadcrumb` `F.contextMenu` |
+| M08 浮层与反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.breadcrumb` `F.contextMenu` |
 | M09 选择器族 | `F.pkPop` `F.pkTrigger` `F.pkPanel` `F.pkGroup` `F.pkOpt` `F.pkOpts` `F.selectPop` `F.pkCalendar` `F.pkCalBar` `F.pkCalGrid` `F.pkYearGrid` `F.pkYearCell` `F.pkCell` `F.pkClock` `F.pkClockItem` `F.pkNavBtn` `F.pkStepBtn` `F.pkStep` |
 | M10 导航 / 目录 / FAB | `F.dirSearch` `F.dirItem` `F.dirSubItem` `F.dirSub` `F.fabIcon` `F.fabToggle` `F.fabClose` `F.fabRow` `F.fabSubItem` `F.fabMask` `F.fabSub` |
-| M11 数据显示与仪器 | `F.table` `F.readout` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` `F.wave` `F.meter` `F.seven` `F.knob` `F.slider` `F.qsl` `F.formula` `F.answerGrid` `F.toolChart` `F.workbenchChart` |
+| M11 数据显示与仪器 | `F.table` `F.readout` `F.readoutCard` `F.readoutStrip` `F.readPath` `F.conceptCard` `F.tipRow` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` `F.wave` `F.meter` `F.seven` `F.knob` `F.slider` `F.qsl` `F.formula` `F.answerGrid` `F.toolChart` `F.workbenchChart` |
 | M12 上传与文件 | `F.dropZone` `F.fileRow` `F.fileList` |
 | M13 首页主视觉 | `F.propLab` `F.tower` |
 

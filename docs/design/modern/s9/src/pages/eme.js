@@ -229,19 +229,6 @@ S9.emProfile = () => {
 </svg>`;
 };
 
-S9.emConceptCard = (c) => `<article class="s9-eme-concept">
-  <div class="s9-eme-c-top">
-    <span class="s9-eme-c-no s9-mono">${escText(c.no)}</span>
-    <span class="s9-eme-c-en s9-mono">${escText(c.en)}</span>
-  </div>
-  <h4>${escText(c.term)}</h4>
-  <p>${escText(c.text)}</p>
-  <div class="s9-eme-c-read">
-    <span>${escText(c.readLabel)}</span>
-    <b>${escText(c.read)}</b>
-  </div>
-</article>`;
-
 S9.emRequirementRow = (r) => `<li class="s9-eme-req"${r.tone ? ` data-tone="${r.tone}"` : ''}>
   <div class="s9-eme-req-id">
     <span class="s9-eme-req-no s9-mono">${escText(r.no)}</span>
@@ -254,22 +241,6 @@ S9.emRequirementRow = (r) => `<li class="s9-eme-req"${r.tone ? ` data-tone="${r.
   </div>
   <span class="s9-eme-req-tag">${escText(r.tag)}</span>
 </li>`;
-
-S9.emTipRow = (t) => `<li class="s9-eme-op">
-  <span class="s9-eme-op-no s9-mono">${escText(t.no)}</span>
-  <span class="s9-eme-op-tag">${escText(t.tag)}</span>
-  <p>${escText(t.text)}</p>
-</li>`;
-
-/* 时刻表的一行：桌面是 6 列表格行，窄屏用 data-label 变成 2×2 读数卡。 */
-S9.emTableRow = (r) => `<tr>
-  <th scope="row" class="s9-eme-t-time s9-mono" data-label="${escText(S9.EM_PLANNER.colTime)}">${escText(r.t)}</th>
-  <td class="s9-mono" data-label="${escText(S9.EM_PLANNER.colAz)}">${escText(r.az)}</td>
-  <td class="s9-mono" data-label="${escText(S9.EM_PLANNER.colEl)}">${escText(r.el)}</td>
-  <td class="s9-mono" data-label="${escText(S9.EM_PLANNER.colRange)}">${escText(r.range)}</td>
-  <td class="s9-mono" data-label="${escText(S9.EM_PLANNER.colLoss)}">${escText(r.loss)}</td>
-  <td class="s9-mono" data-label="${escText(S9.EM_PLANNER.colDoppler)}">${escText(r.dop)}</td>
-</tr>`;
 
 /* 窗口条：24 h 轴上的起止与最高点，旁边是原文整句。 */
 S9.emWindow = (w, kind) => `<li class="s9-eme-window" data-kind="${kind}">
@@ -401,22 +372,12 @@ S9.B.eme = () => {
       </div>
       <p class="s9-eme-profile-note">剖面只连月球在地平线之上的 10 个整点；窗口边界来自 1 分钟采样，见 03。它不表示链路预算。</p>
     </div>
-    <div class="s9-eme-tbl-wrap" role="region" aria-label="${escText(planner.table)}">
-      <table class="s9-eme-tbl">
-        <caption class="s9-sr-only">${escText(planner.table)}</caption>
-        <thead>
-          <tr>
-            <th scope="col">${escText(planner.colTime)}</th>
-            <th scope="col">${escText(planner.colAz)}</th>
-            <th scope="col">${escText(planner.colEl)}</th>
-            <th scope="col">${escText(planner.colRange)}</th>
-            <th scope="col">${escText(planner.colLoss)}</th>
-            <th scope="col">${escText(planner.colDoppler)}</th>
-          </tr>
-        </thead>
-        <tbody>${S9.EM_ROWS.map(S9.emTableRow).join('')}</tbody>
-      </table>
-    </div>
+    ${F.table(
+      [planner.colTime, planner.colAz, planner.colEl, planner.colRange, planner.colLoss, planner.colDoppler],
+      S9.EM_ROWS.map(r => [r.t, r.az, r.el, r.range, r.loss, r.dop].map(escText)),
+      { reflow: 'pairs', className: 's9-eme-tbl', scrollClass: 's9-eme-tbl-wrap',
+        ariaLabel: planner.table, colClasses: ['s9-eme-t-time'], monoCols: [1, 2, 3, 4, 5] },
+    )}
     <div class="s9-eme-horizon-foot">${F.note('表从「此刻」起每隔 1 小时一行，不是钟点整点；只列仰角 ≥ 0° 的时刻。月球一直在地平线之下时显示「未来 24 小时月球一直在地平线之下。」，不补示例行。')}</div>
   `, { className: 's9-eme-horizon', attrs: `aria-labelledby="em-t-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 未来 24 小时 / HORIZON', `${P.rows} 个时刻 · 只列月球在地平线之上`) })}`;
 
@@ -445,7 +406,7 @@ S9.B.eme = () => {
   /* ---------- 04 核心概念 ---------- */
   const concepts = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="em-c-h">核心概念：5 条</h3>
-    <div class="s9-eme-concept-grid">${S9.EM_CONCEPTS.map(S9.emConceptCard).join('')}</div>
+    <div class="s9-eme-concept-grid">${S9.EM_CONCEPTS.map(c => F.conceptCard('eme', c)).join('')}</div>
     <div class="s9-eme-concepts-foot">${F.note('五条按 core 源顺序：机制 → 损耗 → 窗口 → 衰落 → 极化；右侧读法键只摘原文里的词与数字（地球任意两地 / 250dB+ / 月球位置 + 多普勒 / 0.1～数 Hz / 圆极化）。')}</div>
   `, { className: 's9-eme-concepts-panel', attrs: `aria-labelledby="em-c-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
@@ -460,7 +421,7 @@ S9.B.eme = () => {
   /* ---------- 06 操作要点 ---------- */
   const tips = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="em-o-h">操作要点：3 条</h3>
-    <ol class="s9-eme-ops">${S9.EM_TIPS.map(S9.emTipRow).join('')}</ol>
+    <ol class="s9-eme-ops">${S9.EM_TIPS.map(t => F.tipRow('eme', t)).join('')}</ol>
     <div class="s9-eme-ops-foot">${F.note('三条按 core 源顺序；标签「模式 / 波段 / 对准」只摘每条正文里的词，不新增步骤。')}</div>
   `, { className: 's9-eme-tips-panel', attrs: `aria-labelledby="em-o-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('06 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 

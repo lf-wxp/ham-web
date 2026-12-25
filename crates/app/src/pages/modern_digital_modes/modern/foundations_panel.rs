@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::foundation_card::FoundationCard;
 use super::{FOUNDATION_META, found_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -33,7 +33,7 @@ pub(super) fn FoundationsPanel() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <p class="md-mdm-panel-foot">{move || t("knowledge.mdm-found-foot")}</p>
+      <ModernPanelFoot>{move || t("knowledge.mdm-found-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

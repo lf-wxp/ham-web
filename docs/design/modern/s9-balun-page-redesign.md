@@ -1,9 +1,10 @@
 # S9 · 巴伦与不平衡变压器页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/balun`（标题「巴伦与不平衡变压器」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/balun`（标题「巴伦与不平衡变压器」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_balun`（`docs/design/modern/s9/src/pages/pg_balun.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-bn-*` 段），
-> **产品页未改**（`crates/app/src/pages/balun.rs` 仍是无状态三段：核心概念 5 条 + 阻抗比与用途 5 行 + 绕制与选型要点 4 条；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/balun.rs` 的**现行全部功能**——页头标题「巴伦与不平衡变压器」/ 副标题
+> **现代风产品页已按 §11 落地**（`crates/app/src/pages/balun/modern/`），像素风保留旧版三段卡片
+> （`crates/app/src/pages/balun/pixel.rs`：核心概念 5 条 + 阻抗比与用途 5 行 + 绕制与选型要点 4 条）。
+> **功能基线**：原 `crates/app/src/pages/balun.rs` 的**全部功能**——页头标题「巴伦与不平衡变压器」/ 副标题
 > 「平衡-不平衡转换 · 阻抗变换 · 共模抑制」；`BALUN_CONCEPTS` 5 条（术语 / 说明）；`BALUN_RATIOS` 5 条
 > （阻抗比 / 典型用途 / 说明）；`BALUN_TIPS` 4 条（材质 / 绕法 / 功率 / 优先）。路由外壳**没有**追加块：
 > `/balun` 不在 `topic_quiz::TOPIC_TOPS`（`page_top` 返回 `None`），也不在 `related::RELATED`，因此页尾既无「自测 3 题」也无「相关主题」。
@@ -17,8 +18,8 @@
 > `S9.pages` 仍为 **198** 张：本板使页面级 **+1**、骨架 **−1**（撰写时 89 + 97；随后 `/antenna-diy` 并行提升，
 > 运行时为 90 + 96，以 `constants.js` / `S9.PAGE_LEVEL_COUNT` 为准）；规格 / 组件板仍 12 张；板号 **106 / 198**。
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实产品页面、产品脚本或数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。产品映射、设计期说明清理与取舍见 §11；
+> 像素风未改（仍用旧版三段卡片）。
 
 ---
 
@@ -202,12 +203,12 @@
 | 断点 | 重排 |
 | --- | --- |
 | ≥ 1025px | 上述桌面版式 |
-| 721–1024px | 页头纵排、示意图整宽（不再限宽 460px）；读数 2 × 2；01 实现卡 2 列；02 行右侧 176px、序号隐藏；03 双卡单列；版式 2 列 |
+| 721–1024px | 页头纵排、示意图整宽（不再限宽 460px）；读数在 <1024px 排成 2 × 2；01 实现卡 2 列；02 行右侧 176px、序号隐藏；03 双卡单列；版式 2 列 |
 | ≤ 900px | 01 实现卡 1 列；03 双卡 1 列；结论条 2 列（依据移到第二行） |
-| ≤ 720px | 标题 24px；读法 3 列（无标签）；示意图整宽；02 行单列、变换读数整宽、列头隐藏；页尾 1 列 |
+| ≤ 720px | 标题 24px；读法在 <720px 排成 3 列（无标签）；示意图整宽；02 行单列、变换读数整宽、列头隐藏；页尾 1 列 |
 | ≤ 640px | 标题 22px；01 方向卡 1 列；03 材质表可横向滚动；易混对照 1 列；结论条 1 列；版式 1 列 |
-| ≤ 480px | 标题 20px；读法 1 列；读数与卡片内边距收窄；页尾格 12px 内边距 |
-| 手机预览（容器） | `#board[data-view='mobile']` 下镜像 720 / 640 / 480 的关键规则；360 档标题 20px、读数 21px、比值 17px |
+| <480px | 读法 1 列，读数 21px、读数格内距 9px 12px，隐藏分组条数；页尾格 12px 内边距 |
+| 手机预览（容器） | `#board[data-view='mobile']` 按模拟宽度重排；480px 读法 3 列、读数 24px，360 档标题 20px、比值 17px |
 
 ### 3.3 纵向节奏（新板，1440 / 390）
 
@@ -568,3 +569,106 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 主要类名：`s9-bn-page`、`s9-bn-head`、`s9-bn-figure`、`s9-bn-readout`、`s9-bn-identify`、`s9-bn-directions`、
 `s9-bn-impls`、`s9-bn-pick`、`s9-bn-ratios`、`s9-bn-rgroup`、`s9-bn-row`、`s9-bn-trap`、`s9-bn-build`、
 `s9-bn-mix`、`s9-bn-raw`、`s9-bn-turns`、`s9-bn-after`、`s9-bn-layouts`、`s9-bn-contract`、`s9-bn-family`。
+
+---
+
+## 11. 产品落地记录（2026-12-25）
+
+现代风 `/balun` 已按本方案落成 S9「巴伦选型台」（BALUN BENCH），像素风保留旧版「页头 + 三段卡片」。审核记录见[审核记录](#review)。
+
+- **文件与划分**：`crates/app/src/pages/balun/mod.rs` 按皮肤派发（设标题 `knowledge.baluns-and-ununs`，仅现代风分支挂 `data::use_knowledge_i18n()`）；旧 `balun.rs` 拆为 `pixel.rs`（`PixelBalunPage`，保留原三段卡片）。现代风拆为 `crates/app/src/pages/balun/modern/` 的 23 个文件：`page.rs`（页头、读数与 01 类型判读同步挂载，02 阻抗比与用途与 03 绕制与选型各包 `Deferred`）、`head.rs`（三档读法索引 + 5 条概念索引）、`head_side.rs`、`figure.rs`、`figure_svg.rs`、`readouts.rs`（共用 `ModernReadoutBand`）、`identify_panel.rs`、`direction_card.rs`、`ports.rs`、`impl_card.rs`、`pick.rs`、`ratios_panel.rs`、`ratio_group.rs`、`ratio_row.rs`、`trap.rs`、`build_panel.rs`、`mix_table.rs`、`turns_card.rs`、`turns.rs`、`power_card.rs`、`labels.rs`（翻译）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 / 副标题 / 子节点）、`ModernPanel`（`H2`、默认正文四向等距、`title_id` + `aria_labelledby` + `id`）、`ui::Table`（紧凑档）、`Deferred`、`TextValue`、`kit_modern::use_svg_width`、`i18n::{t, tf, tp, decimal_comma}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`。页头复用 `ModernDomainTag`、`ModernReadPath`；页内组件按一文件一组件拆分（转换示意卡与 SVG 分开，方向卡、端口条、实现卡、选型结论条分开，比值组 / 行 / 易混对照分开，材质表 / 匝数尺 / 匝数卡 / 功率卡分开）。
+- **数据口径与 core 派生**：两套皮肤共用 `ham_web_core::balun::{BALUN_CONCEPTS, BALUN_RATIOS, BALUN_TIPS}`（5 条概念 10 字段 + 5 条阻抗比 15 字段 + 4 条要点 4 字段 = 29 段）。新增 core 呈现派生（均有单测）：
+  - `BalunConceptGroup`（`Direction` / `Impl`、`ALL`、`key`）、`balun_concept_group` / `balun_concept_count`（2 转换方向 · 3 实现方式）。
+  - `BalunRatioGroup`（`Ratio1To1` / `Ratio4To1` / `Ratio9To1` / `Ratio49To64`、`ALL`、`key`）、`BalunReading`（原文数字 `Value` 或馈电点 / 同轴 / 长线）、`BalunRatioNote`、`BalunRatioRow`、`BALUN_RATIO_ROWS`（5 条变换读数：分组 / 馈电点 / 匹配到 / 小注；组名与算子由分组提供）、`BALUN_TRAP_ROWS = [1, 2]`、`BALUN_TRAP_COMPARISONS`、`balun_ratio_row`、`balun_ratio_group_rows`、`balun_ratio_group_count`。
+  - `BALUN_MIXES`（`31` / `43` / `61`，与第 1 条要点对应）、`BalunTurnsRange`、`BALUN_TURNS_MAX = 12`、`BALUN_TURNS_RANGES`（磁环 4–8 匝、空心 8–12 匝）、`balun_turns_span`（向下取两位得 33.33% / 33.33% 与 66.66% / 33.34%，与设计板一致）、`BALUN_TURNS_TICKS`、`BALUN_TIP_KINDS`、`BALUN_SEGMENT_COUNTS` / `balun_segment_count`、`balun_number`（西语小数点改写为逗号）。
+  - `ham_web_core::page_head_svg::{BN_FIGURE_VIEW_WIDTH, BN_FIGURE_VIEW_HEIGHT, BN_FIGURE_MAX_HEIGHT, BnFigureGeometry, bn_figure_geometry}`：与设计板 `responsive-svg.js` 的 `withBase(320, drawBnFigure)` 同口径，`cx = 150 + (vw−320)/2`，磁芯与绕组保持原尺寸居中、只拉长两侧连线，标签字号不缩放；带 2 条单测（自然宽度几何、900px 展宽与磁芯居中）。
+- **i18n**：新增 **101** 条三语 `knowledge.bn-*` 词条（含两条 4:1 易混对照短名），计数类词条按 en / es 复数变体提供。复用既有词条：`knowledge.baluns-and-ununs`、`knowledge.balanced-to-unbalanced-impedance`、`knowledge.pol-readpath-label`（读法索引）、`knowledge.fl-readpath-aria`（本页读法顺序）、`knowledge.fl-readout-aria`（本页规模读数）、`knowledge.fl-readout-concepts`（条概念）、`knowledge.mdm-concept-count`（`{} 概念`）、`knowledge.cw-tip-count`（`{} 条要点`）、`knowledge.wspr-segment-count`（`{} 段文字`）、`knowledge.fl-kind-balanced`（平衡）、`exam.formula-item-count`（`{} 条`）、`tools.nec-legend-feed`（馈电点）、`contest.power`（功率）；`1.8–30 MHz`、`N1 : N2`、`BALUN / UNUN` 与转换示意内英文标签不译；西语读数小数按 `i18n::decimal_comma()` 走 core `balun_number`（`2,5–3,2 kΩ`），其余小注已在三语词条里用逗号。已执行 `cargo make i18n-pack`（三语各 8,615 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/79-balun.css`（初版 86 个 `md-bn-*` 类，其中 `md-bn-title-en` / `md-bn-count` / `md-bn-scope` 走共享页头规则），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板标题名单加入 `.md-bn-*`；`interaction.css` 把 `.md-bn-page` 加进 `read` 签名面板标题章号自动编号的排除名单（`/balun` 产品签名是 `read`）；`instrument_head.rs` 仪器页清单计入本页（41 页）。同步[类名索引](../../ui/modern-classes.md)（初版 4,818 → 4,904，合并脚注后 4,851，收拢仪器部件后 4,818 个类）与[现代风规范](../../ui/modern.md)（网格页头名单、仪器页计数、页头示意 SVG 表、`.md-bn-*` 页面专属类行）。色相只走 token：`--bn-tone` 染线、`--bn-ink` 染文字（浅色下取各色 `-ink` 档达 AA）。
+- **设计期说明清理**：按[逐页清单](s9-product-copy-cleanup.md)删除页头签名徽标（`STATIC · 编译期` / `SIG · READ`，保留领域标签 `1.8–30 MHz`）、三块面板的 `原文照录` meta 尾巴与设计脚注（分组 / 源顺序 / 结论条来源 / 算式来源）、页尾 0 块与版式状态 / 数据契约 / 族级参考面板；页头计数写作 `5 概念 · 5 阻抗比 · 4 条要点 · 29 段文字`；读数带第 4 格小注由 `10 + 15 + 4 · 逐字照录` 改写为 `10 + 15 + 4 · 概念 / 阻抗比 / 要点`；02 读数口径与行小注改写为读者语言（去掉「原文给出 / 原文未给 / 原文只写」措辞：`200Ω → 50Ω`、`未给具体阻抗`、`只写匹配到 50Ω`）；材质表列头改 `型号 / MIX` / `频段与用法`；范围说明合并原 intro 与 scope 改写为「只做速查…」单段并去掉静态与页尾外壳说明。页尾自测与相关主题仍由路由外壳决定、本页不画进页面。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024px` / `900px` / `720px` / `640px` / `480px` 对应产品 `(width < 1024px)` / `< 900px` / `< 720px` / `< 640px` / `< 480px`（1024 / 900 / 720 / 640 / 480 整档保持上一档；1024 仍是桌面两列、右栏 320px）；设计板 360 设备档并入 `< 480px`，标题沿用共享仪器页 30 / 26 / 24px。
+  - **窄屏页头顺序**：共享 `ModernInstrumentHead` 的 DOM 为标题 → 副标题 → 转换示意（含领域标签）→ 范围说明 / 读法索引 / 概念索引；`< 1024px` 右栏放 `grid-row: 4`、左栏信息放 `grid-row: 5`（栏距 24px，`< 720px` 14px）。
+  - **4:1 易混条位置**：设计板源码（`pg_balun.js`）把易混条排在四组之后（§4.4 文字写「4:1 组之后、9:1 组之前」）；按「取值以设计板源码为准」落在四组之后，未改设计板。
+  - **标题层级**：面板走 `ModernPanel` 的 `title_id` + `aria_labelledby`（`h2`），卡片标题用 `h3`（设计板为 sr-only `h3` + `h4`），避免跳级。
+  - **无可见标签控件 / 无控件**：页面没有输入、按钮或链接，因此没有 24px 目标问题；材质表使用 `ui::Table` 紧凑档，表格本身始终有三语名称；仅在溢出时滚动区带 `tabindex="0"` + `role="region"` + `aria-label`，展宽后退出 Tab 序。
+  - **中文小字**：含汉字的小字走 `--md-text-*`（zh 抬到 12px 起）；纯数字 / 拉丁微标签保持 10–11px；`rgroup-count`、`read-op`、`trap-tag`、`raw span` 含汉字时用 `--md-text-3xs`。
+  - **面板内距**：三块面板走 `ModernPanel` 默认正文内距（`.md-panel-body` 14px，四向一致，不用 `flush`），内容块只留纵向间距、不再自带左右内距；与设计板和面板标题行 14px 内距对齐、末块与四边留白一致（`balun_modern.spec.ts` 在结构用例与 13 档版式用例里断言四向均为 14px）。
+  - **圆角与边框**：面板 / 卡片 / 标签圆角统一走 `--md-r-xs` / `--md-r-sm` / `--md-r-ctl` / `--md-r-md`；accent / gold wash 走 `color-mix` token（8% / 5%）。
+  - **图示无数据**：转换示意只画「同轴 / 磁芯绕组 / 平衡两线」与 `N1 : N2`，不放比值；`< 1024px` 整宽按自身宽度重绘（高度封顶 150px），`< 320px` 宽度保持原 viewBox 等比缩小。
+
+**初次落地时的验证**
+
+- **核心与单测**：`cargo test -p ham-web-core --lib -- balun::tests page_head_svg::tests::bn_figure`（8/8）；`cargo test -p ham-web-app balun`（4/4）；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`。
+- **占位复测**：开发构建三语 × 15 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 540 / 480 / 479 / 390 / 360 / 320px）实测（en / es 用合并的知识库词典），02 阻抗比与用途最低 1,030px（中文 1440–1023px；英 / 西语更高），03 绕制与选型最低 508px（中文 1440px；1024 / 1023px 527px，英 / 西语更高）；占位取 `63rem`（1,008px）与 `30rem`（480px），均低于实测下限，首帧不向上收缩。
+- **版面实测**：三语 × 15 档横向溢出均为 0；中文含汉字叶子标签最小字号 12px；转换示意在 ≥ 1024px 为 320×150 自然坐标（302×141.6px 显示），1023px 下 957×150 重绘、磁芯与绕组保持原尺寸居中；`responsiveness.spec.ts`「现代风巴伦与不平衡变压器」3/3。
+- **行为验证（开发服 3000）**：`balun_modern.spec.ts` **15/15**（页头转换示意与三个面板、四向内距 14px、示意按宽重绘与比例锁定、原地切换三语、三语译文与 13 档版式、5 组 axe、像素风冒烟）；`responsiveness.spec.ts -g 现代风巴伦` 3/3；`knowledge_concat.spec.ts -g balun` 2/2；`MOBILE_ONLY=/balun` 与 `I18N_ONLY=/balun` 各 3/3（en / es 借助补足到开发产物的 `/data/knowledge-i18n/{en,es}.json`）；共享面板底距改动后复跑 `feedline_modern.spec.ts` 15/15。
+- **静态守卫**：`cargo make fmt-check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check`、`readme-check` 通过（三语各 8,613 条、4,904 个 `md-*` 类）；`cargo make ci` 通过（fmt / clippy / 全量单测 / i18n / 设计板 / 发布构建 / 68 项体积预算）。
+- **体积**：主包 wasm raw 12,870,080 → **12,918,196 B**（+48,116 B），br 3,209,078 → **3,219,236 B**（+10,158 B，余 5,764 B ≈ 0.18%）；样式表 raw 1,593,743 → **1,617,121 B**（+23,378 B），br 141,283 → **142,714 B**（+1,431 B，余 286 B ≈ 0.20%）；JS 胶水 16,756 → **16,749 B**（−7 B）；`sw.js` 5,253 → **5,244 B**（−9 B）；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 与 [`performance.md`](../../engineering/performance.md) §5.1 / §5.2 已同步，预算上限不变。
+
+<a id="review"></a>
+
+## 12. 产品审核与修复追踪（2026-12-25）
+
+### 初次落地自检
+
+- 页面只复述 core 源数据：29 段正文逐字走 `kt_tracked`；分组、端口、变换读数、材质表、匝数尺与结论条全部由 core 常量 / 派生函数摘出；原文没给的阻值保持留空（9:1 显示「高阻长线」「未给具体阻抗」，EFHW 只写「匹配到 50Ω」）。
+- 设计期说明清理见 §11；无签名徽标、无契约 / 版式 / 族级 / 页尾面板、无页面级 foot 注、无 `原文顺序 / 逐字照录` 字样。
+- 读法索引、概念索引、转换示意、读数带、端口条、选型结论、材质表外层、匝数尺有读屏提示（内层表格缺少名称，见复审）；SVG `aria-hidden`，外层 `role="img"` 与可见图注承担说明；面板走 `ModernPanel` 的 `title_id` + `aria_labelledby`；卡片标题不跳级。
+- 三语 × 13 档（另 540 / 479）无横向溢出与标签裁切；中文含汉字叶子 ≥ 12px；5 组 axe（暗 / 亮 × 1440 / 390 zh、亮 1440 es）0 违规。
+- 原地切换语言在 390px 下不刷新页面依次切 en → es → zh，读数小注、概念索引、方向卡 / 实现卡术语与原文、选型结论、阻抗比行与右列读数（含 es 逗号小数）、易混条、材质表、匝数尺 `aria-label`、卡片正文与图注均通过。
+- 像素风保留旧版页头与三段卡片（`balun_modern.spec.ts` 像素冒烟）。
+
+### 修复记录
+
+- **P3 · 页头英文范围说明**：英文 scope 原写 `core mix`，语义易与「core」数据来源混淆；改为 `ferrite mix`，并同步 `data/i18n/en/knowledge.json` 与 e2e 期望。
+- **P3 · 多计数文案**：`i18n-check` 拦住 en 的 01 / 02 meta（`{} items · {} …`）与 en / es 范围说明的「一句话多处数量 + 可数名词」；改写为 `Total {} · ratios {} · …`、`… from the tips ({} available)` 等说法，占位符个数不变，并同步 e2e 期望。
+- **P3 · 圆角与类名守卫**：匝数尺轨道 `border-radius: 5px` 改为 token `var(--md-r-xs)`；`ratios_panel.rs` 去掉无样式的 `md-bn-rgroups` 类名。
+- **面板底部留白（已撤回的方案）**：删除设计脚注后，曾给所有贴边正文加 14px 底距，再按脚注类名负抵消。该方案误伤其他页面，见下方 C2.2-1。
+- **P3 · 面板四向内距统一**：按评审意见「通用 panel 内容区域上下左右间隙一致」，三块面板不再用 `flush=true`，改回 `ModernPanel` 默认正文内距（`padding: 14px`，与标题行 14px 内距对齐），`79-balun.css` 去掉内容块的左右内距与 `<480` 的 12px 侧距、只保留纵向节奏；`balun_modern.spec.ts` 结构用例断言三块面板四向内距与首末块到四边距离均为 14px，13 档版式用例断言 `padding` 恒为 `14px 14px 14px 14px`。
+- **P3 · 转换示意结构测试**：`vector-effect` 是 CSS 规则而非 SVG 属性；e2e 改为读取 `getComputedStyle(...).vectorEffect` 断言 `non-scaling-stroke`，并把 `.md-bn-fg-line` 计数修正为 7。
+
+### 重构复审待办（2026-12-25）
+
+按[代码质量规范](../../engineering/code-quality.md) §1 记录；复审无 P0 / P1。以下位置指修复前版本，勾选表示修复及对应验证均已完成。
+
+- [x] **C2.2-1 · P2 · 共享面板**（E3，`12-instrument.css:132–137`）：自定义脚注未被抵消，术语表底距 14 → 28px、摩尔斯 8 → 22px，天线理论卡组多 14px；月面反射填 `OM89` 后非末尾脚注与说明盒子重叠 14px。已恢复 `flush` 四向 0，普通正文和脚注按[仪器面板规范](../../ui/modern.md) §4.3 共用边距，移除 9 个脚注包装组件。`instrument_panel.spec.ts` 量取末块实际位置与两侧留白。
+- [x] **C8.1-1 / C4.3-1 · P2 · 材质表**（E3，`mix_table.rs:27–41`）：裸表被层外样式覆盖，实测 8/12 而非紧凑档 4/10，读屏只有外层区域名。已改用 `ui::Table` 紧凑档，三语表名常驻，窄屏可用方向键横滚，宽屏不多占一个 Tab 停靠点。两套设计板同步。
+- [x] **A1.2-1 / C3.2-1 · P2 · 数据分层**（E2，`balun/modern/mod.rs:135–337`）：比值重复维护、段数和区间换算留在视图，易混对照按译文箭头拆名。组名、算子、段数和区间派生已归 core，4:1 对照独立翻译；`mod.rs` 只保留声明和重导出。core 8 条、app 6 条单测与三语切换通过。
+- [x] **D2.13-1 · P3 · 方向卡与实现卡**（E3，`79-balun.css:413–425`）：17px 标题和 13px 正文偏离设计板。现为 16px 标题、12.5px 正文、20px 行高；`balun_modern.spec.ts` 按三语与 13 档宽度核验 5 张卡片。
+- [x] **B5.4-1 · P3 · 落地记录**（E1 / E2，§11、`performance.md` §5.2）：已修正 `flush` 说明、样式表前值与增量（原少计 26 B）以及文末空行；68 项预算与 `git diff HEAD --check` 通过。
+
+**跨页验证追加项**
+
+- [x] **C2.2-2 · 无脚注卡组与列表**（E3，`68-meteor-scatter.css`、`69-aurora.css`、`70-eme.css` 等）：正文虽已贴边，内部卡组仍自带 14/16px、12/13px 等不同内距。21 个面板改回默认正文，保留块间距；全宽行保留通栏分隔线，末行底距与侧距同源。现代数字模式改用 `ModernTipsPanel`，不再重复渲染编号、标签和正文。已加入 EME 空态、同页有脚注与无脚注、末行几何回归。
+- [x] **D2.11-1 · 法规原文库**（E3，`06-polish.css:1041`）：加载图与条文共用 `md-rl-art`，导致条文缩到 72px，卷内裁切无法靠整页宽度发现。加载图改用 `.md-rl > svg`，与设计板一样让条文铺满列表；三语宽度与悬停复测通过，回归同时比较条文和父容器宽度。
+- [x] **D2.14-1 · APRS**（E3，`aprs_modern.spec.ts`）：图标宽 99.4px，按 96:56 等比绘制时 Chromium 高度为 57.96875px，不等于字符串 `58px`。改为按实际尺寸检查高度（误差小于 0.05px）和纵横比，三语版式复测通过。
+
+### 复审验证
+
+- **跨页面板**：修复前发布包的天线理论、前缀测验和听辨台均触发新断言；`instrument_panel.spec.ts` 从 13 个场景扩到 26 页、38 个场景，开发版在 1440 / 390px 下通过，相关首帧用例 18/18。覆盖常规正文、贴边列表、原自定义脚注、连续脚注及无脚注面板。开发服逐路由检查 58 页，含异步补测共量到 203 个正文、106 个脚注；战斗、图鉴、考试复盘、易错专题在无记录时不展示实际面板，不能按访问次数计覆盖。
+- **设计板**：S9 桌面与 390px 各检查 148 处脚注，左右和底部均为 14px；`design_board_a11y.spec.ts` 18/18，`press-parity` 185 页通过。
+- **首帧**：紧凑表格使 03 面板最小高度降低 32px，原占位过高；已调小并将防收缩断言扩到三语 × 15 档。数据与当前占位见[性能记录](../../engineering/performance.md) §2。
+- **发布版回归**：46 份跨页规格首轮 548/552，失败为 APRS 三语各 1 项和法规悬停 1 项。修正后完整复跑 `aprs_modern`、`radio_law_modern`、`balun_modern`、`instrument_panel` 共 52/52；巴伦首帧及知识库拼接 5/5。`mobile_overflow` 与 `i18n_layout` 覆盖 64 路由，现代风与像素风各 6/6（三语、320 / 390px 与桌面）。
+- **无脚注面板补查**：修复后发布版跨页面板与 18 份页面规格定向用例 122/122、首帧用例 21/21；受影响的 20 个路由重跑三语布局与手机溢出，现代风与像素风各 6/6。设计板另按两种宽度实测 22 个通栏末行，文字左右和底部均距面板内沿 14px。
+- **门禁**：移除图鉴面板的局部内距规则后，`check-ui` 发现 `md-dex-entries` 已无样式。定位改用 `#dex-entries` 并同步图鉴用例。修复后分步执行 `cargo make check`、`cargo make build-web`、`cargo make size-check` 全部通过。发布体积见[性能记录](../../engineering/performance.md) §5.1–§5.2，预算上限不变。
+
+<a id="shared-views"></a>
+
+## 13. 跨页组件复用专项（2026-12-25）
+
+从巴伦页复审扩展到同类页面。组件选型与变体见[现代风组件目录](../../ui/modern.md) §4.3，设计板见[组件工厂规范](s9-console-design-spec.md) §4.1；本节只跟踪本轮问题与复验。
+
+- [x] **表格与滚动区域**：频率协调和 EME 不再被裸表规则覆盖。多国题库对照、操作证权限和传播预测矩阵的 Tab 停靠点跟随实际溢出；表名、列头和热图按钮不因外层退出 Tab 序而丢失。
+- [x] **预览一致性**：S9 手机壳、独立预览和 PIXEL PRESS 同步；巴伦 390 / 479px 为单列，480px 恢复三列。两板共用 `F.table` 输出的表格契约与滚动区行为。
+- [x] **仪器部件**：巴伦、馈线、极化共用读法索引与领域标签，前两者共用四项读数带；流星散射、极光、EME 共用核心概念卡和操作要点。保留行内 / 堆叠、三步 / 四问、通栏 / 内收的差别。
+- [x] **日志面板**：12 块标题走 `SectionCard`，正文走 `ModernPanelBody`，保留 `#awards`、编辑回跳、条件动作和动态计数。
+- [x] **防回退**：`check-structure` 增加产品和 S9 的手写外壳检查，有应拦与应放两类自测。浏览器回归按实际盒模型、角色、键盘停靠和语言切换验收，不以选择器存在代替布局检查。
+
+### 专项复验
+
+- **表格密度**：只排除 `07-bridge.css` 的层外规则后，三语回归仍测到 `02-question.css` 给两张表套上 `10px 12px`。两处均按 `data-slot="table"` 排除组件表后，频率协调桌面正文恢复 `11px 16px 12px`，EME 恢复 `6px 8px`、数字右对齐。窄屏改为分组卡 / 两列读数卡，列头仍可读。EME 空态、短表和十行表均不需要修改占位。
+- **日志**：12 块正文实测四向均为 14px。英文分布面板的说明也含 overview，语言切换回归改按概览标题末尾的栏目名定位；奖状锚点、编辑回跳和修改后的计数均通过。另在发布版补跑 `modern_ui.spec.ts` 日志相关用例 6/6，覆盖清空二次确认、DXCC 申请表刷新、QSL 弹窗、下拉框和手机「更多字段」。
+- **设计板**：新增临界宽度回归先复现了两板在 720 / 900 / 1024px 提前折列，以及 S9 手机壳在 390px 仍用桌面读数格内距的问题。修正后 `design_board_a11y.spec.ts` 20/20，覆盖断点两侧、材质表、区际矩阵、时刻表与滚动区；`press-parity` 185 页拆分前后计算样式一致。
+- **发布版**：跨页组件、日志和相关知识页等回归 263/263，首帧与响应性 20/20；`mobile_overflow` 与 `i18n_layout` 覆盖 17 个路由，中英西三语在现代风和像素风各 6/6。
+- **门禁**：`cargo make check`、`build-web`、`size-check` 通过。68 项资源均在原预算内，实测与增量见[性能记录](../../engineering/performance.md) §5.1–§5.2。

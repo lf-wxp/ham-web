@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { AXE_DISABLED_RULES, expect, settleFrames, settleReveal, test, waitSettled } from "./fixtures";
+import { expectScrollRegion } from "./scroll_region";
 
 // 最后一列依次是 A / B / C 权限；3 GHz 以上虽在第二组，A 类仍不可用。
 const BANDS = [
@@ -107,6 +108,14 @@ test("现代风操作证：三类阶梯、六行权限与五条要点保留原�
     /手台、车台、中继通联/, /增加短波（HF）/, /适合竞赛与远距离 DX/,
   ]);
   const table = page.getByRole("table", { name: "A/B/C 类波段权限速查" });
+  const region = page.locator(".md-lc-band-scroll");
+  expect(await expectScrollRegion(region)).toBe(false);
+  // 只改变子表宽度，不改变视口，验证长译文引发的溢出也能更新 Tab 序。
+  await table.evaluate((el) => el.style.setProperty("min-width", "150%"));
+  expect(await expectScrollRegion(region)).toBe(true);
+  await table.evaluate((el) => el.style.removeProperty("min-width"));
+  expect(await expectScrollRegion(region)).toBe(false);
+  await expect(table).toHaveAccessibleName("A/B/C 类波段权限速查");
   await expect(table.getByRole("rowheader")).toHaveText(BANDS.map(([band]) => band));
   await expect(table.locator(".md-lc-band-src")).toHaveText(BANDS.map(([, source]) => source));
   const rows = table.locator(".md-lc-band-row");
@@ -194,7 +203,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         if (width < 720) {
           await expect(page.locator(".md-lc-band-head")).toHaveCSS("clip-path", "inset(50%)");
           const matrix = page.locator(".md-lc-band-scroll");
-          expect(await matrix.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+          expect(await expectScrollRegion(matrix)).toBe(false);
           for (const [index, name] of columns.entries()) {
             await expect(headers.nth(index)).toHaveAccessibleName(name);
           }

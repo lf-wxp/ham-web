@@ -156,8 +156,6 @@
 
 .s9-dma-track-note { position: absolute; top: 50%; left: 50%; padding: 0 4px; color: var(--muted); font-size: 12px; font-style: normal; line-height: 1; white-space: nowrap; background: var(--surface); transform: translate(-50%, -50%); }
 
-.s9-dma-panel-foot { padding: 0 16px 12px; }
-
 .s9-dma-uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 16px; }
 
 .s9-dma-use { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); transition: background-color var(--dur-fast) var(--ease); }
@@ -222,8 +220,6 @@
 .s9-dma-use:last-child:nth-child(odd) { grid-column: auto; }
 
 .s9-dma-use-chips { margin-left: 0; }
-
-.s9-dma-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-dma-page { --dma-no: 26px; --dma-gap: 10px; }
@@ -257,6 +253,4 @@
 #board[data-view='mobile'] .s9-dma-use:last-child:nth-child(odd) { grid-column: auto; }
 
 #board[data-view='mobile'] .s9-dma-use-chips { margin-left: 0; }
-
-#board[data-view='mobile'] .s9-dma-panel-foot { padding: 0 13px 12px; }
 }

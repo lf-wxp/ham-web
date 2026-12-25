@@ -8,7 +8,7 @@ use leptos::prelude::*;
 
 use super::usage_card::UsageCard;
 use super::{uses_foot_text, uses_meta_text};
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -32,7 +32,7 @@ pub(super) fn UsagePanel() -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <p class="md-dm-panel-foot">{move || uses_foot_text()}</p>
+      <ModernPanelFoot>{move || uses_foot_text()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

@@ -1,6 +1,6 @@
 # S9 CONSOLE 设计板 → 产品 Kit 落地映射
 
-> **本文回答什么**：设计板里 124 个 `F.*` 组件、15 个模块与 197 张板，落地到 `crates/app/` 时分别对应哪个 Kit 部件、
+> **本文回答什么**：设计板里 128 个 `F.*` 组件、15 个模块与 197 张板，落地到 `crates/app/` 时分别对应哪个 Kit 部件、
 > 状态与 ARIA 怎么对齐、取值怎么换、哪些**不落地**。
 >
 > **性质**：**语义对齐契约**，不是改动清单。本轮未修改任何产品代码；设计板的 `s9-*` 类名、`--s9-*` token、
@@ -157,7 +157,7 @@
 **优先补契约的 5 项**（高频 / 影响面大）：数字模式时隙钟、CAT 频率护栏、设台申请核对清单、
 「现在守哪一段」卡片、话音通联脚本。其余 13 项随页面重构时补齐即可。
 
-## 附录 A · 124 个 `F.*` 全量映射
+## 附录 A · 128 个 `F.*` 全量映射
 
 > 「产品落点」列：`ui::*` = 共享基础控件（内部按皮肤派发）；`kit_modern::*` = 现代风独立实现；
 > `kit::*_class()` = 只换类名的语义槽；`components/common::*` = 页面骨架；`md-*` / `pxl-*` = 样式类。
@@ -194,7 +194,7 @@
 | M04 版式容器与排版标签 | `F.section` | `kit::card_class()` / `flat_card_class()` / `components/common::SectionCard` | ◐ | 容器只换类名，不搬 `s9-panel` |
 | M04 版式容器与排版标签 | `F.spread` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
 | M04 版式容器与排版标签 | `F.stack` | Tailwind 工具类（`kit::*_class()` 语义槽） | ✕ | 纯布局容器，产品无独立组件 |
-| M04 版式容器与排版标签 | `F.tag` | `ui::Badge`（`tag_class` 只转调同一套类名） | ✅ | 与徽标同一皮肤 |
+| M04 版式容器与排版标签 | `F.tag` | `ui::Badge` / `kit_modern::ModernDomainTag` | ✅ | 仪器页头只保留领域标签，不带设计签名 |
 | M05 基础控件 | `F.bandChips` | `components/navigation/group_menu.rs`（`pxl-band-key`，刻意的例外） | ◐ | 业务波段键，非通用控件 |
 | M05 基础控件 | `F.btn` | `ui::Button` / `ButtonKind`（现代 `.md-btn` / 像素 `.pxl-btn`） | ✅ | 变体、禁用、loading 由组件承担 |
 | M05 基础控件 | `F.chip` | `ui::Chip` / `ChipGroup` / `ChipToggle` | ✅ | 关闭键是 Chip 的附属按钮 |
@@ -265,13 +265,16 @@
 | M10 导航 / 目录 / FAB | `F.fabToggle` | `ui::MobileNavDrawer` / `kit_modern::ModernMenuDrawer` | ◐ | 窄屏悬浮入口 → Sheet |
 | M11 数据显示与仪器 | `F.answerGrid` | `kit_modern::ModernAnswerCells`（抽屉 `ModernAnswerCard` 与考试右栏 `ModernExamInspector` 共用）/ `components/exam/answer_card_sheet.rs` | ◐ | 答题卡 |
 | M11 数据显示与仪器 | `F.bars` | `ui::Progress` / `ui::BarMeter` / `kit_modern::ModernDistBars` | ◐ | 图表柱 |
+| M11 数据显示与仪器 | `F.conceptCard` | `kit_modern::ModernConceptsPanel` / `ConceptReadout` | ◐ | 极光、流星散射、EME 共用概念卡，产品按正文条数生成面板 |
 | M11 数据显示与仪器 | `F.formula` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
 | M11 数据显示与仪器 | `F.knob` | `ui::Knob`（现代风渲染同参数 `ui::Slider`） | ✅ | 调谐旋钮 |
 | M11 数据显示与仪器 | `F.meter` | `kit_modern::SMeter` / `ui::Readout` | ◐ | 现代风模拟表盘 / 像素七段读数 |
 | M11 数据显示与仪器 | `F.progress` | `ui::Progress` | ✅ | 分格进度 |
 | M11 数据显示与仪器 | `F.qsl` | — | ✕ | 页面专属 QSL 卡 / 公式块 |
+| M11 数据显示与仪器 | `F.readPath` | `kit_modern::ModernReadPath` / `ReadPath` | ✅ | 馈线三步、巴伦长三步、极化四问，都是只读索引 |
 | M11 数据显示与仪器 | `F.readout` | `ui::Readout` / `ReadoutTone` | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.readoutCard` | `ui::Stat` + `ui::Readout` / `kit::stat_class()` | ◐ | 页头 4 字段读数卡：值 / 单位 / 标签 / 副说明；产品用 Stat 与文本组合 |
+| M11 数据显示与仪器 | `F.readoutStrip` | `kit_modern::ModernReadoutBand` / `ReadoutLayout` | ✅ | 四项规模读数：馈线数字和标签同行，巴伦上下堆叠 |
 | M11 数据显示与仪器 | `F.scope` | — | ✕ | 设计板演示频谱画布，产品不搬 |
 | M11 数据显示与仪器 | `F.seven` | `ui::Readout`（像素）/ `kit_modern::ModernReadout`（尺寸 / 语气档） | ✅ | 七段读数只一层 |
 | M11 数据显示与仪器 | `F.slider` | `ui::Slider` | ✅ | 自绘滑块（默认频点刻度；传 `value/min/max/step` 即通用滑杆，传播模拟三根同源） |
@@ -280,6 +283,7 @@
 | M11 数据显示与仪器 | `F.table` | `ui::Table*` / `TableDensity` / `SortOrder` | ✅ | 两档密度、三态排序、空态 |
 | M11 数据显示与仪器 | `F.tile` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |
 | M11 数据显示与仪器 | `F.tileButton` | `kit::tile_class()` / `components/common::SectionCard` | ◐ | 统计卡与可点卡 |
+| M11 数据显示与仪器 | `F.tipRow` | `kit_modern::ModernOpsPanel` | ◐ | 保留操作要点的领域编号、标签与正文；流星散射用通栏分隔线 |
 | M11 数据显示与仪器 | `F.toolChart` | — | ✕ | 设计板演示图表，产品对应工具页图表但不复制实现 |
 | M11 数据显示与仪器 | `F.waterfall` | `kit_modern::ModernHeatStrip` | ✅ | 列 = 时间、行 = 强度档的矩阵 |
 | M11 数据显示与仪器 | `F.wave` | — | ✕ | 设计板演示波形 |
@@ -288,6 +292,7 @@
 | M12 上传与文件 | `F.fileList` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
 | M12 上传与文件 | `F.fileRow` | `ui::FileInput` + 业务层文件列表 | ✅ | 进度与重试 |
 | M13 首页主视觉 | `F.propLab` | `kit_modern::home::{propagation_lab, lab_readout}`（同语义，不复制 SVG 几何） | ✕ | 传播模拟是品牌视觉与教学示意；控制条复用 `F.chip` / `F.slider` |
+| M13 首页主视觉 | `F.tower` | — | ✕ | 旧窄屏预览的简笔塔，不是产品首屏传播模拟 |
 
 ## 附录 B · 197 张板 → 产品路由 / 页面签名
 

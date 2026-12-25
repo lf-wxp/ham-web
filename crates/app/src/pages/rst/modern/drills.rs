@@ -10,7 +10,7 @@ use super::listen::RstListen;
 use super::quiz::RstQuiz;
 use super::{DRILLS_ID, DRILLS_TITLE_ID};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -33,9 +33,9 @@ pub(super) fn RstDrills() -> impl IntoView {
         <RstListen />
         <RstQuiz />
       </div>
-      <div class="md-rst-drills-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.rst-drills-foot")}
-      </div>
+      </ModernPanelFoot>
     </ModernPanel>
   }
 }

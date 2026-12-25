@@ -7,7 +7,9 @@
 use leptos::prelude::*;
 
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernReadoutRow, ReadoutEmphasis, ReadoutItem};
+use crate::kit_modern::{
+  ModernPanel, ModernPanelFoot, ModernReadoutRow, PanelFootStyle, ReadoutEmphasis, ReadoutItem,
+};
 use crate::pages::log::{LogEntry, StatsScopeSelect, has_scope_choices};
 use crate::share_score::ReportData;
 use crate::ui::TextValue;
@@ -77,13 +79,13 @@ pub(super) fn ReportLogbook(
             emphasis=ReadoutEmphasis::Primary
           />
         </div>
-        <div class="md-report-note">
-          <p>{move || t("learning.report-log-note")}</p>
+        <ModernPanelFoot style=PanelFootStyle::Divided>
+          {move || t("learning.report-log-note")}
           {move || {
             (report.get().log_count == 0)
-              .then(|| view! { <p class="md-report-note-extra">{move || t("learning.report-log-empty")}</p> })
+              .then(|| view! { <span class="md-report-note-extra">{move || t("learning.report-log-empty")}</span> })
           }}
-        </div>
+        </ModernPanelFoot>
       </div>
     </ModernPanel>
   }

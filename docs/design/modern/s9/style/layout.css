@@ -473,6 +473,8 @@
 .s9-stack { display: flex; flex-direction: column; gap: 10px; }
 .s9-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .s9-spread { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.s9-page, .s9-panel, .s9-panel-head, .s9-panel-body { --panel-pad: 14px; }
+.s9-page, .s9-panel { --panel-bleed: 0px; }
 .s9-panel {
   position: relative;
   border: 1px solid var(--line);
@@ -496,18 +498,20 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px var(--panel-pad);
   border-bottom: 1px solid var(--line);
 }
 .s9-panel-title { font-size: 13px; font-weight: 600; }
 .s9-panel-meta { margin-left: auto; }
-.s9-panel-body { padding: 14px; }
+.s9-panel-body { padding: var(--panel-pad); }
 /* 手写面板的兜底版心：用了 `.s9-panel-head` 却把内容直接塞进 `.s9-panel` 的板，
-   文字会贴到边框上（`/dx-spots` 曾整页如此）。这里由面板自身补内距，面板头用负外边距抵回，
-   与 `.s9-panel-body` 同一条 14px 版心；已经用 body 的面板不受影响，
-   自带头部与自管内距的老板（如 `dashboard` / `morse`）也不会被二次加宽。 */
-.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) { padding-inline: 14px; }
-.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) > .s9-panel-head { margin-inline: -14px; }
+   文字会贴到边框上（`/dx-spots` 曾整页如此）。这里由面板自身补内距；
+   面板头与仪器脚注抵回这层内距，让分隔线通栏，文字只缩进一次。 */
+.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) {
+  --panel-bleed: calc(-1 * var(--panel-pad));
+  padding-inline: var(--panel-pad);
+}
+.s9-panel > .s9-panel-head { margin-inline: var(--panel-bleed); }
 .s9-card {
   border: 1px solid var(--line);
   border-radius: var(--r4);
@@ -527,8 +531,7 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
    桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。
    底边叠一条调谐刻度尺（每 16px 一根短刻度、每 64px 一根长刻度），只作电台面板的视觉语言；
    用 background-image 叠在底色上，不抢按钮自己的底边框（当前项下划线正好压在这排刻度上）。
-   背景纹样三层：24px 示波格栅（--screen-grid）+ 贴着刻度上方的周期载波轨迹（::before 掩码，
-   --blue 低透明度；只跑合成层之外的静态装饰，不写入 DOM）。 */
+   背景只留实心底色与底边刻度，不铺示波格栅与载波轨迹。 */
 .s9-frame {
   position: sticky;
   top: 0;
@@ -546,30 +549,12 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   background-color: var(--surface);
   background-image:
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px),
-    linear-gradient(to right, var(--screen-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--screen-grid) 1px, transparent 1px);
-  background-position: left bottom, left bottom, 0 0, 0 0;
-  background-repeat: repeat-x, repeat-x, repeat-x, repeat-y;
-  background-size: 64px 8px, 16px 4px, 24px 100%, 100% 24px;
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px);
+  background-position: left bottom, left bottom;
+  background-repeat: repeat-x, repeat-x;
+  background-size: 64px 8px, 16px 4px;
 }
-/* 载波轨迹：192px 一个周期（4 个正弦波），x 方向平铺；掩码只取形状，颜色走 --blue 供主题换色。
-   波谷贴着刻度尺上方，避开导航文字的主行高。 */
-.s9-frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-local-under);
-  pointer-events: none;
-  background-color: var(--blue);
-  opacity: .18;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%2060'%20fill%3D'none'%3E%3Cpath%20d%3D'M0%2050Q12%2034%2024%2050T48%2050T72%2050T96%2050T120%2050T144%2050T168%2050T192%2050'%20stroke%3D'%23000'%20stroke-width%3D'1.2'%2F%3E%3C%2Fsvg%3E");
-  mask-position: left center;
-  mask-repeat: repeat-x;
-  mask-size: 192px 60px;
-}
-/* 页头内容抬到纹样层之上（::before 占 --z-local-under，内容占 --z-local-base） */
+/* 页头内容自成层叠上下文：内部定位元素（调谐指针 / 焦点环）不被外部图层压住 */
 .s9-frame-brand,
 .s9-frame-nav,
 .s9-frame-rx,

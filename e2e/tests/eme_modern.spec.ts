@@ -584,6 +584,8 @@ test("现代风 EME：02 仰角剖面与时刻表、03 可用窗口", async ({ p
   await expect(profile.locator(".md-eme-profile-note")).toHaveText(c.profileNote);
 
   const table = horizon.getByRole("table", { name: c.tableTitle });
+  await expect(table).toHaveAttribute("data-slot", "table");
+  await expect(table).toHaveAttribute("data-reflow", "pairs");
   await expect(table.locator("thead th")).toHaveText([
     "UTC 月-日 时:分",
     "方位 (°)",
@@ -605,7 +607,7 @@ test("现代风 EME：02 仰角剖面与时刻表、03 可用窗口", async ({ p
   }
   await expect(rows.first().locator("th")).toHaveAttribute("data-label", c.colTime);
   await expect(rows.first().locator("td").first()).toHaveAttribute("data-label", c.colAz);
-  await expect(horizon.locator(".md-eme-panel-foot")).toHaveText(c.horizonFoot);
+  await expect(horizon.locator(".md-panel-foot")).toHaveText(c.horizonFoot);
   // 剖面不把文字塞进 SVG：SVG 里没有 <text>。
   await expect(profileSvg.locator("text")).toHaveCount(0);
 
@@ -658,8 +660,8 @@ test("现代风 EME：02 仰角剖面与时刻表、03 可用窗口", async ({ p
   expect(Math.abs(geometry.ticks[1] - geometry.spanRight)).toBeLessThan(2);
   await expect(windows.locator(".md-eme-win-clip")).toHaveCount(0);
   await expect(windows.locator(".md-eme-window-axis")).toHaveCount(2);
-  await expect(windows.locator(".md-eme-panel-foot")).toHaveText(c.windowsFoot);
-  await expect(windows.locator(".md-eme-note")).toHaveText(c.note);
+  await expect(windows.locator(".md-panel-foot").first()).toHaveText(c.windowsFoot);
+  await expect(windows.locator(".md-panel-foot").last()).toHaveText(c.note);
 
   // 对方网格不合法：只停共同窗口，本台照常。
   const dx = page.locator(".md-eme-fields input").nth(1);
@@ -725,20 +727,21 @@ test("现代风 EME：04 核心概念、05 设备要求与 06 操作要点", asy
   await expect(conceptsTitle).toHaveText("04 核心概念 / CONCEPTS");
   await expect(conceptsTitle).toHaveJSProperty("tagName", "H2");
   await expect(concepts.locator(".md-panel-head-meta")).toHaveText("5 条");
-  await expect(concepts.locator(".md-eme-concept")).toHaveCount(5);
-  await expect(concepts.locator(".md-eme-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-  await expect(concepts.locator(".md-eme-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-  await expect(concepts.locator(".md-eme-concept h3")).toHaveText(CONCEPTS.map((x) => x.term));
-  await expect(concepts.locator(".md-eme-concept p")).toHaveText(CONCEPTS.map((x) => x.text));
-  await expect(concepts.locator(".md-eme-c-read span")).toHaveText(
-    CONCEPTS.map((x) => x.readLabel),
-  );
-  await expect(concepts.locator(".md-eme-c-read b")).toHaveText(CONCEPTS.map((x) => x.read));
-  await expect(concepts.locator(".md-eme-c-read b").first()).toHaveCSS(
+  const cards = concepts.locator(".md-knowledge-grid > article.md-knowledge-concept");
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+  await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+  await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => x.term));
+  await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => x.text));
+  const read = cards.locator(".md-knowledge-read");
+  await expect(read.locator("span")).toHaveText(CONCEPTS.map((x) => x.readLabel));
+  await expect(read.locator("b")).toHaveText(CONCEPTS.map((x) => x.read));
+  await expect(read.first()).toHaveCSS("border-top-style", "dashed");
+  await expect(read.locator("b").first()).toHaveCSS(
     "color",
     await tokenColor(page, "--md-blue"),
   );
-  await expect(concepts.locator(".md-eme-concept").first()).toHaveCSS(
+  await expect(cards.first()).toHaveCSS(
     "border-top-color",
     await tokenColor(page, "--md-accent"),
   );
@@ -774,9 +777,15 @@ test("现代风 EME：04 核心概念、05 设备要求与 06 操作要点", asy
   await expect(opsTitle).toHaveText("06 操作要点 / OPERATING");
   await expect(opsTitle).toHaveJSProperty("tagName", "H2");
   await expect(ops.locator(".md-panel-head-meta")).toHaveText("3 条");
-  await expect(ops.locator(".md-eme-op")).toHaveCount(3);
-  await expect(ops.locator(".md-eme-op-no")).toHaveText(TIPS.map((x) => x.no));
-  await expect(ops.locator(".md-eme-op-tag")).toHaveText(TIPS.map((x) => x.tag));
+  const tips = ops.locator("ol.md-knowledge-ops > li.md-eme-op");
+  await expect(tips).toHaveCount(3);
+  await expect(tips.first()).toHaveCSS("padding-top", "0px");
+  await expect(tips.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+  await expect(tips.locator(".md-knowledge-op-no").first()).toHaveCSS(
+    "color",
+    await tokenColor(page, "--md-accent-ink"),
+  );
+  await expect(tips.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => x.tag));
   await expect(ops.locator(".md-eme-op p")).toHaveText(TIPS.map((x) => x.text));
 
   // 原文整句各只出现一次；设计板专用面板与设计期说明不进产品页。
@@ -897,7 +906,7 @@ for (const locale of ["zh", "en", "es"] as const) {
     );
     await expect(page.locator('.md-eme-profile-legend span[data-tone="window"]')).toContainText("25°");
     await expect(page.locator(".md-eme-profile-note")).toHaveText(c.profileNote);
-    await expect(page.locator(".md-eme-horizon .md-eme-panel-foot")).toHaveText(c.horizonFoot);
+    await expect(page.locator(".md-eme-horizon .md-panel-foot")).toHaveText(c.horizonFoot);
     await expect(page.locator(".md-eme-tbl thead th")).toHaveText([
       c.colTime,
       c.colAz,
@@ -912,17 +921,20 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-eme-windows .md-panel-head-meta")).toHaveText(c.windowsMeta);
     await expect(page.locator(".md-eme-window-head").first()).toContainText(c.windowsMine);
     await expect(page.locator(".md-eme-window-head").nth(1)).toContainText(c.windowsMutual);
-    await expect(page.locator(".md-eme-windows .md-eme-panel-foot")).toHaveText(c.windowsFoot);
-    await expect(page.locator(".md-eme-windows .md-eme-note")).toHaveText(c.note);
+    await expect(page.locator(".md-eme-windows .md-panel-foot").first()).toHaveText(c.windowsFoot);
+    await expect(page.locator(".md-eme-windows .md-panel-foot").last()).toHaveText(c.note);
 
     await expect(page.locator(".md-eme-concepts-panel .md-panel-head-title")).toHaveText(c.conceptsTitle);
     await expect(page.locator(".md-eme-concepts-panel .md-panel-head-meta")).toHaveText(c.conceptsMeta);
-    await expect(page.locator(".md-eme-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-    await expect(page.locator(".md-eme-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-    await expect(page.locator(".md-eme-concept h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
-    await expect(page.locator(".md-eme-concept p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
-    await expect(page.locator(".md-eme-c-read span")).toHaveText(CONCEPTS.map((x) => tr(x.readLabel)));
-    await expect(page.locator(".md-eme-c-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
+    const cards = page.locator(".md-eme-concepts-panel .md-knowledge-concept");
+    await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+    await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+    await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
+    await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
+    await expect(cards.locator(".md-knowledge-read span")).toHaveText(
+      CONCEPTS.map((x) => tr(x.readLabel)),
+    );
+    await expect(cards.locator(".md-knowledge-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
 
     await expect(page.locator(".md-eme-reqs .md-panel-head-title")).toHaveText(c.reqsTitle);
     await expect(page.locator(".md-eme-reqs .md-panel-head-meta")).toHaveText(c.reqsMeta);
@@ -934,8 +946,8 @@ for (const locale of ["zh", "en", "es"] as const) {
 
     await expect(page.locator(".md-eme-tips-panel .md-panel-head-title")).toHaveText(c.opsTitle);
     await expect(page.locator(".md-eme-tips-panel .md-panel-head-meta")).toHaveText(c.opsMeta);
-    await expect(page.locator(".md-eme-op-no")).toHaveText(TIPS.map((x) => x.no));
-    await expect(page.locator(".md-eme-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
+    await expect(page.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+    await expect(page.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
     await expect(page.locator(".md-eme-op p")).toHaveText(TIPS.map((x) => tr(x.text)));
 
     await expect(page.locator(".md-eme-page")).not.toContainText("{}");
@@ -997,9 +1009,9 @@ for (const locale of ["zh", "en", "es"] as const) {
             0,
           );
         })();
-        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-eme-op-tag"));
+        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-op-tag"));
         const ops = Array.from(root.querySelectorAll<HTMLElement>(".md-eme-op"));
-        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-eme-concept"));
+        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-concept"));
         const reqRows = Array.from(root.querySelectorAll<HTMLElement>(".md-eme-req"));
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -1021,6 +1033,8 @@ for (const locale of ["zh", "en", "es"] as const) {
           readsCols: cols(".md-eme-reads"),
           fieldsCols: cols(".md-eme-fields"),
           tblDisplay: cs(".md-eme-tbl").display,
+          tblPadding: cs(".md-eme-tbl tbody td").padding,
+          tblAlign: cs(".md-eme-tbl tbody td").textAlign,
           tblRowDisplay: getComputedStyle(q(".md-eme-tbl tbody tr")).display,
           tblRowCols: cols(".md-eme-tbl tbody tr"),
           brokenValues: Array.from(
@@ -1057,7 +1071,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           profileRatio: profileBox.width / profileBox.height,
           profileSx: profileM ? Math.abs(profileM.a) : 0,
           profileSy: profileM ? Math.abs(profileM.d) : 0,
-          conceptCols: cols(".md-eme-concept-grid"),
+          conceptCols: cols(".md-knowledge-grid"),
+          lastCardWidth: cards.at(-1)!.getBoundingClientRect().width,
+          gridWidth: q(".md-knowledge-grid").getBoundingClientRect().width,
           reqDisplay: cs(".md-eme-req").display,
           reqCols: cols(".md-eme-req"),
           reqHeadDisplay: cs(".md-eme-req-head").display,
@@ -1142,13 +1158,19 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.profileSx, `${tag} 剖面不横向拉伸`).toBeCloseTo(layout.profileSy, 1);
       if (width < 900) {
         expect(layout.tblDisplay, `${tag} 窄屏表变行卡`).toBe("block");
+        expect(layout.tblPadding, `${tag} 读数卡不重复缩进`).toBe("0px");
+        expect(layout.tblAlign, `${tag} 卡片标签与数值同侧`).toBe("left");
         expect(layout.tblRowDisplay, tag).toBe("grid");
         expect(layout.tblRowCols, `${tag} 2 × 3 行卡`).toBe(2);
       } else {
         expect(layout.tblDisplay, `${tag} 桌面仍为表格`).toBe("table");
+        expect(layout.tblPadding, `${tag} 时刻表密度`).toBe("6px 8px");
+        expect(layout.tblAlign, `${tag} 数值右对齐`).toBe("right");
         expect(layout.tblRowDisplay, tag).toBe("table-row");
       }
+      await expect(page.locator(".md-eme-tbl").getByRole("columnheader")).toHaveCount(6);
       expect(layout.conceptCols, tag).toBe(width < 900 ? 1 : 2);
+      expect(layout.lastCardWidth, `${tag} 末张概念卡通栏`).toBeCloseTo(layout.gridWidth, 0);
       expect(layout.reqDisplay, tag).toBe("grid");
       expect(layout.reqCols, tag).toBe(width < 720 ? 2 : 3);
       expect(layout.reqHeadDisplay, tag).toBe(width < 720 ? "none" : "grid");

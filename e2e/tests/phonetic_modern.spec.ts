@@ -433,7 +433,7 @@ test("现代风字母解释法：三语 × 多档宽度版式与不溢出", asyn
           sidePos: cs(".md-phon-side-sticky").position,
           listenBody: cs(".md-phon-listen-body").display,
           listenBodyCols: cs(".md-phon-listen-body").gridTemplateColumns.split(" ").length,
-          listenPadLeft: cs(".md-phon-listen").paddingLeft,
+          listenPadLeft: cs(".md-phon-listen > .md-panel-body").paddingLeft,
           listenBodyPadTop: cs(".md-phon-listen > .md-panel-body").paddingTop,
           usageBodyCols: cs(".md-phon-usage-body").gridTemplateColumns.split(" ").length,
           rowCols: cs(".md-phon-row").gridTemplateColumns.split(" ").length,
@@ -493,8 +493,8 @@ test("现代风字母解释法：三语 × 多档宽度版式与不溢出", asyn
         expect(layout.rowCols, `${code} @ ${width}`).toBe(3);
         expect(layout.rowH, `${code} @ ${width}`).toBeGreaterThanOrEqual(54);
         expect(layout.listenBody, `${code} @ ${width}`).toBe("flex");
-        expect(layout.listenPadLeft, `${code} @ ${width}`).toBe("12px");
-        expect(layout.listenBodyPadTop, `${code} @ ${width}`).toBe("12px");
+        expect(layout.listenPadLeft, `${code} @ ${width}`).toBe("14px");
+        expect(layout.listenBodyPadTop, `${code} @ ${width}`).toBe("14px");
         expect(layout.headActionsDisplay, `${code} @ ${width}`).toBe("none");
         expect(layout.scopeDisplay, `${code} @ ${width}`).toBe("none");
         expect(layout.footDisplay, `${code} @ ${width}`).toBe("none");

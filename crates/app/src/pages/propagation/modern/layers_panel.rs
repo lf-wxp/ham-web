@@ -9,7 +9,7 @@ use leptos::prelude::*;
 
 use super::{layers_meta_text, translated};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -61,7 +61,7 @@ pub(super) fn LayersPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(layers_meta_text))
     >
       <ol class="md-pr-layer-list">{rows}</ol>
-      <ModernPanelFoot class="md-pr-panel-foot md-pr-layers-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.prp-layers-foot")}
       </ModernPanelFoot>
     </ModernPanel>

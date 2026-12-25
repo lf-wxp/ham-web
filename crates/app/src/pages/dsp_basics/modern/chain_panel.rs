@@ -8,9 +8,8 @@ use leptos::prelude::*;
 
 use super::chain_meta_text;
 use super::chain_stage::ChainStage;
-use super::panel_foot::PanelFoot;
 use crate::i18n::t;
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
+use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -48,7 +47,7 @@ pub(super) fn ChainPanel() -> impl IntoView {
           {move || t("knowledge.dsp-chain-legend-note")}
         </span>
       </div>
-      <PanelFoot>{move || t("knowledge.dsp-chain-foot")}</PanelFoot>
+      <ModernPanelFoot>{move || t("knowledge.dsp-chain-foot")}</ModernPanelFoot>
     </ModernPanel>
   }
 }

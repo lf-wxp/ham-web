@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use super::concept_cell::ConceptCell;
 use super::concept_count_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 /// 概念台面板标题 id（`aria-labelledby` 指向它）。
@@ -35,7 +35,7 @@ pub(super) fn ConceptsPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(concept_count_text))
     >
       <div class="md-co-concepts-grid">{cells}</div>
-      <ModernPanelFoot class="md-co-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.co-concepts-foot")}
       </ModernPanelFoot>
     </ModernPanel>

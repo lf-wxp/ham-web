@@ -47,10 +47,6 @@
 
 .s9-report-meter-scale { display: flex; justify-content: space-between; margin-top: 4px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
 
-.s9-report-study-note { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
-
-.s9-report-note { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
-
 .s9-report-lower { align-items: stretch; }
 
 .s9-report-col { display: flex; min-width: 0; flex-direction: column; }

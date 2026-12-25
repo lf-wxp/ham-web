@@ -34,7 +34,7 @@
    144 为默认选中；取值集合与产品 `SimpleSelect` 完全一致，没有新增或删掉档位。
 4. **此刻读数从 155–233px 的散文块变成 6 格读数 + 原文读数句**。方位 / 仰角 / 月距 / 损耗变化 / 多普勒 / 月相
    六个值并排；三条原文读数句（含「按 1/d⁴」「正 = 远离」「受照 …，渐盈」）留在下方，逐字照录。
-5. **六列表不再挤**。桌面保留 6 列（时间 / 方位 / 仰角 / 月距 / 损耗变化 / 多普勒）；≤900 变成 **2 × 3 的读数卡**，
+5. **六列表不再挤**。桌面保留 6 列（时间 / 方位 / 仰角 / 月距 / 损耗变化 / 多普勒）；<900 变成 **2 × 3 的读数卡**，
    每行 1 张卡、6 个字段带标签，页面 **0 横向溢出**。02 上方加一条 **0–90° 仰角剖面**：
    曲线只连月球在地平线之上的整点，5° 门槛虚线、00:28–08:31 的窗口阴影、09:00 后落下的标注。
 6. **窗口从两行散文变成两条 24 小时窗口条**。每条窗口在 24 h 轴上标出起止与两个端点，文字仍是
@@ -421,7 +421,7 @@ Earth-Moon-Earth，利用月球反射电波，实现地球任意两地通联。
 | 读法键 | `通联 / 往返 / 依据 / 衰落 / 对策` + `地球任意两地 / 250dB+ / 月球位置 + 多普勒 / 0.1～数 Hz / 圆极化` | 只摘原文里的词与数字 |
 
 - 卡片顶部 2px accent 线；读法键在底部，用蓝色 mono；
-- 桌面 2 列，第 5 张整行；≤900 单列；
+- 桌面 2 列，第 5 张整行；<900 单列；
 - 脚注：五条按 core 源顺序：机制 → 损耗 → 窗口 → 衰落 → 极化。
 
 ### 4.6 05 设备要求（三行台账）
@@ -448,7 +448,7 @@ Earth-Moon-Earth，利用月球反射电波，实现地球任意两地通联。
 ```
 
 - 桌面三列：编号 30px、标签 44px、正文 1fr；标签 13px accent，正文 13.5px / 1.65；
-- ≤720：编号与标签一行，正文换到下一行整宽；
+- <720：编号与标签一行，正文换到下一行整宽；
 - 标签「模式 / 波段 / 对准」只摘正文里的词，不新增步骤。
 
 ### 4.8 07 页尾（自测 + 相关主题）
@@ -486,7 +486,8 @@ Earth-Moon-Earth，利用月球反射电波，实现地球任意两地通联。
 | --- | --- | --- |
 | 页标题 | 30 / 24 / 22 / 21px | 桌面 / ≤720 / ≤480 / ≤360 |
 | 英文副名 / kicker | 10–11px mono | 字距 .05–.08em |
-| 概念卡名 / 设备项目 | 17px（≤360 16px） | — |
+| 概念卡名 | 17 / 16px | 桌面 / <480 |
+| 设备项目 | 17px（≤360 16px） | — |
 | 设备「要求」 | 15px 600 | accent / 蓝 |
 | 概念说明 / 设备说明 | 13px / 1.6 | `text-wrap: pretty` |
 | 操作要点正文 | 13.5px / 1.65 | — |
@@ -702,7 +703,7 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
 
 现代风 `/eme` 已按本方案落成 S9「地月地链路台」（EARTH–MOON–EARTH LINK），像素风保留旧版「计划器卡 + 核心概念 + 三列设备表 + 要点 + 页尾」（`crates/app/src/pages/eme/pixel/`）。
 
-- **文件与划分**：`crates/app/src/pages/eme/mod.rs` 按皮肤派发（设标题 `shell.eme-moonbounce`，仅现代风分支挂 `data::use_knowledge_i18n()`，共享 `PlannerState` 与 `now_secs()`）；`pixel/` 保留旧版 `KnowledgePage` + `PixelEmePlanner` + `WindowList`。现代风拆为 `crates/app/src/pages/eme/modern/`：`page.rs`（页级创建网格 / 频段 / 最低仰角 / 时刻信号与 `Plan` Memo；页头 + 01 计划器首帧同步挂载；02 时刻表、03 窗口、04 概念、05 要求、06 要点各包一层 `Deferred`）、`head.rs`、`link_section.rs` + `link_svg.rs`（340×152 地月地链路仪与窄屏三段尺）、`planner_panel.rs`（频段 `ChipGroup` + `ui::Field` / `Input` / `Button` + `role=status` 此刻读数）、`horizon_panel.rs` + `profile_svg.rs`（仰角剖面与 6 列 / 行卡时刻表）、`windows_panel.rs` + `window_block.rs` + `window_item.rs`（本台 / 共同窗口条与截断注记）、`time_axis.rs`（02 / 03 共用相对时间轴）、`concepts_panel.rs` + `concept_card.rs`、`requirements_panel.rs` + `requirement_row.rs`、`ops_panel.rs` + `tip_row.rs`、`mod.rs`（共享计数 / 面板口径与 2 条单测）。
+- **文件与划分**：`crates/app/src/pages/eme/mod.rs` 按皮肤派发（设标题 `shell.eme-moonbounce`，仅现代风分支挂 `data::use_knowledge_i18n()`，共享 `PlannerState` 与 `now_secs()`）；`pixel/` 保留旧版 `KnowledgePage` + `PixelEmePlanner` + `WindowList`。现代风拆为 `crates/app/src/pages/eme/modern/`：`page.rs`（页级创建网格 / 频段 / 最低仰角 / 时刻信号与 `Plan` Memo；页头 + 01 计划器首帧同步挂载；02 时刻表、03 窗口、04 概念、05 要求、06 要点各包一层 `Deferred`）、`head.rs`、`link_section.rs` + `link_svg.rs`（340×152 地月地链路仪与窄屏三段尺）、`planner_panel.rs`（频段 `ChipGroup` + `ui::Field` / `Input` / `Button` + `role=status` 此刻读数）、`horizon_panel.rs` + `profile_svg.rs`（仰角剖面与 6 列 / 行卡时刻表）、`windows_panel.rs` + `window_block.rs` + `window_item.rs`（本台 / 共同窗口条与截断注记）、`time_axis.rs`（02 / 03 共用相对时间轴）、`concepts_panel.rs`（共用 `ModernConceptsPanel`）、`requirements_panel.rs` + `requirement_row.rs`、`ops_panel.rs`（共用 `ModernOpsPanel`）、`mod.rs`（共享计数 / 面板口径与 2 条单测）。
 - **复用现有组件 / 工具**：`ModernInstrumentHead`（眉标 / 30px 标题 / 等宽后缀 + `InstrumentCounts::Groups` 四组派生计数 `5 概念 · 3 要求 · 3 要点 · 8 频段` / 副标题 / 范围说明 / 右栏链路仪）、`ModernPanel`（`H2`、`flush=true`、`title_id` + `aria_labelledby`）、`ModernPanelFoot`（02 / 03 脚注统一 `<p>` 宿主）、`ResponsiveGlyph`（链路仪与剖面两张示意小图按 SVG 自身宽高比重绘，几何在 core `fit_svg_geometry`）、`Deferred`、`TextValue`、`ui::{Field, Input, InputType, Button, Chip, ChipGroup, Variant, Size}`（表单控件与频段键全走共享控件，未写原生 `<input>` / `<button>`）、`i18n::{t, tf, tp}`（复用 `shell.eme-moonbounce`、`radio.antenna-arrays-power-weak`、全部 `radio.eme-*` 计划器文案、`log.station-grid`、`knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`exam.formula-item-count`）、`data::kt_tracked` + `data::use_knowledge_i18n()`、`pages::log::use_log_store`、`util::set_title`、`kit::is_modern_at_mount()`。**未新增跨页通用组件**；页内小组件即上述 `modern/` 各文件。
 - **数据口径**：两套皮肤共用 `ham_web_core::eme` / `eme_plan` / `moon` 的原文与计算，`EME_CONCEPTS` / `EME_REQUIREMENTS` / `EME_TIPS` 原文不变。core 新增 `EmeTone`、`EmeConceptMeta` / `EME_CONCEPT_META`（01–05 编码、英文名、读法键标签与读数）、`EmeRequirementMeta` / `EME_REQUIREMENT_META`（01–03 编码、英文名、摘录 chip、语义色；模式项蓝，天线 / 功率中性）、`EmeTipMeta` / `EME_TIP_META`（01–03 编码与行内标签）、`EME_BANDS_MHZ`（8 档）/ `EME_DEFAULT_BAND_MHZ`（144）/ `EME_INPUT_COUNT`（4）/ `EME_LINK_READS`（384 400 / 250 dB+ / Q65）与 `text_count()`（22 段）；`eme_plan` 新增 `profile_x` / `profile_y`、`ProfileShape` / `profile_shape()`（分段窗口阴影、门槛虚线、只连地平线之上连续采样点的曲线、峰值点与底刻线）、`profile_fall_minute()`、`window_bar()`（窗口条百分比定位）、`parse_min_el()` / `degree_value()`（门槛校验与显示）与 `clock_hhmm()`（UTC `HH:MM`）。单测在 core `eme` / `eme_plan` 和 app `modern/mod.rs`，覆盖元数据与源表对齐、读法键 / 摘录 / 标签取自原文、频段默认与 22 段计数、剖面几何与边界（空行 / 满 24 小时 / 夹取）、跨日断点、窗口条百分比与门槛校验。
 - **i18n**：新增 45 条 `knowledge.eme-*` 词条（zh / en / es 三份齐全；频段 / 要求 / 计划器 / 时刻 / 窗口 / 要求面板口径使用复数对象，zh 扁平模板由 `EME_BANDS_MHZ.len()` / `EME_INPUT_COUNT` / 行数 / 窗口数填入）；`data/knowledge-i18n/{en,es}/eme.json` 各补 13 条派生标签译文（读法键、摘录与行内标签，其中「对准」沿用既有 `Alignment` / `Alineación` 避免跨模块译文冲突；频段计数 `{} 频段` 与读数标签「仰角」复用既有 `knowledge.lor-band-count` / `knowledge.elevation` 避免中文释义重复），合计 21 → 34 条；已执行 `cargo make i18n-pack`。
@@ -714,7 +715,7 @@ node -e "const {chromium}=require('playwright');(async()=>{const b=await chromiu
   - **控件复用**：频段键改用 `ui::ChipGroup` + `Chip`（`role="radiogroup"` / `aria-checked`，方向键移动选择）而非设计板的 `role="group"` 静态 chip；本台 / 对方网格与最低仰角走 `ui::Field` + `Input`（最低仰角用 `input-unit` 的 `°` 只读单位块），刷新用 `ui::Button`（次按钮）。本台 / 对方网格非空且非法、最低仰角为空或越界时控件标 `aria-invalid`；门槛支持小数，两套皮肤都保留原始输入，校验失败时由 `role=status` 给出具体原因并停止计算。
   - **空态与状态**：缺网格（`plan` 为 `None`）时 01 此刻读数只显示原因句，02 / 03 面板显示同一原因，不画剖面 / 表格 / 窗口；有效网格但 02 无地平线之上整点时显示「未来 24 小时月球一直在地平线之下。」；03 无窗口显示「24 小时内没有。」；对方网格非法只停共同块；没填对方网格不画共同块。
   - **剖面与窗口条**：剖面 SVG 只画几何（`ProfileShape` 来自 core 单测），轴刻度 / 图例 / 标注都在 HTML；窗口阴影取本台窗口在本刻 24 小时内的并集；峰值点并列最高取最早一个；「`HH:MM` 后月球落到地平线以下」按最后一个地平线之上的整点派生，24 小时均有行时不显示。每个窗口单列带日期的 UTC 图例和各自峰值，跨月落的曲线断开；02 / 03 共用相对查询时刻的 +0h 至 +24h 轴。文字标注不再随图 `aria-hidden`，读屏可读。
-  - **无障碍**：页头 `h1` → 六个面板 `h2` → 概念卡 / 要求项 `h3`；每个面板以标题 `id` 作 `aria-labelledby`；`role=status` 只在 01 此刻读数；链路仪与剖面 SVG、轴线、窗口条 `aria-hidden`；窄屏三段尺 `role="group"` + 三语 `aria-label`；时刻表用 `<caption class="sr-only">` 命名；截断注记、非法提示保留在 DOM。
+  - **无障碍**：页头 `h1` → 六个面板 `h2` → 概念卡 / 要求项 `h3`；每个面板以标题 `id` 作 `aria-labelledby`；`role=status` 只在 01 此刻读数；链路仪与剖面 SVG、轴线、窗口条 `aria-hidden`；窄屏三段尺 `role="group"` + 三语 `aria-label`；时刻表由 `ui::Table` 的 `aria_label` 命名，`TableReflow::Pairs` 在 <900px 时保留可访问的列头并按 2 × 3 重排；截断注记、非法提示保留在 DOM。
   - **设计源偏差**：设计板 `.s9-eme-link-legend` / `.s9-eme-inst-lite` 与需求语调色以设计源码为准（要求 1 / 2 中性灰、模式项蓝；文档表 §4.6 写的「accent / 蓝」按源码落成中性 / 蓝）；设计板「状态与空态」表里列举的 `EMPTY / INVALID` 标签改写为按状态呈现原文句，不再保留设计态标签。
 - **首次落地验证**（2026-12-23；后续整改与复验见 §13–§14）：
   - 静态守卫：`cargo make fmt-check check-ui check-structure i18n-pack i18n-check knowledge-i18n-check` 通过（4170 类 / 235 组与类名索引精确一致、断点白名单、层外门禁、一文件一组件、21 → 34 条 eme 知识库译文无漂移 / 冲突）。

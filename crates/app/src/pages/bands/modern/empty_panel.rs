@@ -22,7 +22,6 @@ pub(super) fn EmptyPanel() -> impl IntoView {
     <ModernPanel
       class="md-bd-empty"
       title_tag=PanelTitleTag::H2
-      flush=true
       title_id="md-bd-empty-title"
       aria_labelledby="md-bd-empty-title"
       title=TextValue::i18n("knowledge.bd-empty-title")

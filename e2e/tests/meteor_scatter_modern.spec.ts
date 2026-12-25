@@ -254,7 +254,7 @@ async function openMeteorScatter(
       .poll(
         () =>
           page
-            .locator(".md-ms-concept h3")
+            .locator(".md-ms-concepts .md-knowledge-concept h3")
             .first()
             .evaluate((el) => el.textContent || ""),
         { message: `${locale} 概念卡标题译文` },
@@ -384,15 +384,18 @@ test("现代风流星散射：页头余迹剖面与 01 四概念卡", async ({ p
   await expect(conceptsTitle).toHaveText("01 核心概念 / CONCEPTS");
   await expect(conceptsTitle).toHaveJSProperty("tagName", "H2");
   await expect(concepts.locator(".md-panel-head-meta")).toHaveText("4 条");
-  const cards = concepts.locator(".md-ms-concept");
+  const cards = concepts.locator(".md-knowledge-grid > article.md-knowledge-concept");
   await expect(cards).toHaveCount(4);
-  await expect(concepts.locator(".md-ms-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-  await expect(concepts.locator(".md-ms-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-  await expect(concepts.locator(".md-ms-concept h3")).toHaveText(CONCEPTS.map((x) => x.term));
-  await expect(concepts.locator(".md-ms-concept p")).toHaveText(CONCEPTS.map((x) => x.text));
-  await expect(concepts.locator(".md-ms-c-read-k")).toHaveText(CONCEPTS.map((x) => x.readLabel));
-  await expect(concepts.locator(".md-ms-c-read b")).toHaveText(CONCEPTS.map((x) => x.read));
-  await expect(concepts.locator(".md-ms-c-read b").first()).toHaveCSS(
+  await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+  await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+  await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => x.term));
+  await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => x.text));
+  const read = cards.locator(".md-knowledge-read");
+  await expect(read.locator("span.md-mono")).toHaveText(CONCEPTS.map((x) => x.readLabel));
+  await expect(read.locator("b")).toHaveText(CONCEPTS.map((x) => x.read));
+  await expect(read.first()).toHaveCSS("border-top-style", "solid");
+  await expect(read.locator("b").first()).toHaveCSS("font-size", "12.5px");
+  await expect(read.locator("b").first()).toHaveCSS(
     "color",
     await tokenColor(page, "--md-blue"),
   );
@@ -478,9 +481,17 @@ test("现代风流星散射：02 年历与 6 行台账、03 要点与 04 出口"
   await expect(opsTitle).toHaveText("03 操作要点 / OPERATING");
   await expect(opsTitle).toHaveJSProperty("tagName", "H2");
   await expect(ops.locator(".md-panel-head-meta")).toHaveText("4 条");
-  await expect(ops.locator(".md-ms-op")).toHaveCount(4);
-  await expect(ops.locator(".md-ms-op-no")).toHaveText(TIPS.map((x) => x.no));
-  await expect(ops.locator(".md-ms-op-tag")).toHaveText(TIPS.map((x) => x.tag));
+  await expect(ops.locator(".md-panel-body")).toHaveCSS("padding", "0px");
+  const tips = ops.locator("ol.md-knowledge-ops > li.md-ms-op");
+  await expect(tips).toHaveCount(4);
+  await expect(tips.last()).toHaveCSS("padding-bottom", "14px");
+  await expect(tips.last()).toHaveCSS("padding-left", "14px");
+  await expect(tips.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+  await expect(tips.locator(".md-knowledge-op-no").first()).toHaveCSS(
+    "color",
+    await tokenColor(page, "--md-fg-muted"),
+  );
+  await expect(tips.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => x.tag));
   await expect(ops.locator(".md-ms-op p")).toHaveText(TIPS.map((x) => x.text));
   await expect(ops.locator(".md-ms-op p").last()).toContainText(
     "灰线是 HF 天波的概念，不适用于流星散射",
@@ -569,14 +580,15 @@ for (const locale of ["zh", "en", "es"] as const) {
 
     await expect(page.locator(".md-ms-concepts .md-panel-head-title")).toHaveText(c.conceptsTitle);
     await expect(page.locator(".md-ms-concepts .md-panel-head-meta")).toHaveText(c.conceptsMeta);
-    await expect(page.locator(".md-ms-c-no")).toHaveText(CONCEPTS.map((x) => x.no));
-    await expect(page.locator(".md-ms-c-en")).toHaveText(CONCEPTS.map((x) => x.en));
-    await expect(page.locator(".md-ms-concept h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
-    await expect(page.locator(".md-ms-concept p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
-    await expect(page.locator(".md-ms-c-read-k")).toHaveText(
+    const cards = page.locator(".md-ms-concepts .md-knowledge-concept");
+    await expect(cards.locator(".md-knowledge-no")).toHaveText(CONCEPTS.map((x) => x.no));
+    await expect(cards.locator(".md-knowledge-en")).toHaveText(CONCEPTS.map((x) => x.en));
+    await expect(cards.locator("h3")).toHaveText(CONCEPTS.map((x) => tr(x.term)));
+    await expect(cards.locator("p")).toHaveText(CONCEPTS.map((x) => tr(x.text)));
+    await expect(cards.locator(".md-knowledge-read span")).toHaveText(
       CONCEPTS.map((x) => tr(x.readLabel)),
     );
-    await expect(page.locator(".md-ms-c-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
+    await expect(cards.locator(".md-knowledge-read b")).toHaveText(CONCEPTS.map((x) => tr(x.read)));
 
     await revealAll(page);
     await expect(page.locator(".md-ms-year .md-panel-head-title")).toHaveText(c.yearTitle);
@@ -597,8 +609,8 @@ for (const locale of ["zh", "en", "es"] as const) {
 
     await expect(page.locator(".md-ms-ops .md-panel-head-title")).toHaveText(c.opsTitle);
     await expect(page.locator(".md-ms-ops .md-panel-head-meta")).toHaveText(c.opsMeta);
-    await expect(page.locator(".md-ms-op-no")).toHaveText(TIPS.map((x) => x.no));
-    await expect(page.locator(".md-ms-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
+    await expect(page.locator(".md-knowledge-op-no")).toHaveText(TIPS.map((x) => x.no));
+    await expect(page.locator(".md-knowledge-op-tag")).toHaveText(TIPS.map((x) => tr(x.tag)));
     await expect(page.locator(".md-ms-op p")).toHaveText(TIPS.map((x) => tr(x.text)));
 
     await expect(page.locator(".md-ms-exit .md-panel-head-title")).toHaveText(c.exitTitle);
@@ -646,7 +658,7 @@ for (const locale of ["zh", "en", "es"] as const) {
             if (ox > 0.5 && oy > 0.5) markOverlap = Math.max(markOverlap, ox);
           }
         }
-        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-ms-concept"));
+        const cards = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-concept"));
         const rows = Array.from(root.querySelectorAll<HTMLElement>(".md-ms-shower"));
         const overhang = (els: HTMLElement[], inner: string) =>
           Math.max(
@@ -672,7 +684,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           (el) => el.children.length === 0 && /\p{Script=Han}/u.test(el.textContent || ""),
         );
         const head = q(".md-page-head");
-        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-ms-op-tag"));
+        const tags = Array.from(root.querySelectorAll<HTMLElement>(".md-knowledge-op-tag"));
         const lite = q(".md-ms-inst-lite");
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -689,7 +701,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           preserve: svg.getAttribute("preserveAspectRatio"),
           sx: svgCtms ? Math.abs(svgCtms.a) : 0,
           sy: svgCtms ? Math.abs(svgCtms.d) : 0,
-          conceptCols: cols(".md-ms-concept-grid"),
+          conceptCols: cols(".md-knowledge-grid"),
           opCols: cols(".md-ms-op"),
           tagLines: tags.map((tag) => {
             const style = getComputedStyle(tag);
@@ -705,10 +717,10 @@ for (const locale of ["zh", "en", "es"] as const) {
           rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
           linkHeight: q(".md-ms-exit-link").getBoundingClientRect().height,
           markOverlap,
-          cardOverhang: overhang(cards, "h3, p, .md-ms-c-read b, .md-ms-c-top > *"),
+          cardOverhang: overhang(cards, "h3, p, .md-knowledge-read > *, .md-knowledge-top > *"),
           rowOverhang: overhang(rows, ".md-ms-sh-top > *, .md-ms-sh-peak, .md-ms-sh-note, .md-ms-sh-rail > *"),
           chipScroll,
-          cardTitle: cs(".md-ms-concept h3").fontSize,
+          cardTitle: cs(".md-knowledge-concept h3").fontSize,
           rowTitle: cs(".md-ms-sh-top h3").fontSize,
           panelTitleMin: Math.min(
             ...Array.from(root.querySelectorAll<HTMLElement>(".md-panel-head-title"), (el) =>

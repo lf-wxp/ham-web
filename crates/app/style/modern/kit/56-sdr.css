@@ -206,7 +206,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
-    padding: 14px 16px 4px;
+    padding: 0 0 4px;
   }
 
   .md-sdr-node {
@@ -413,7 +413,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 12px;
-    padding: 10px 16px 12px;
+    padding: 10px 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -636,7 +636,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 5px 12px;
-    margin: 2px 16px 14px;
+    margin: 2px var(--md-panel-pad) var(--md-panel-pad);
     padding: 9px 12px 10px;
     border: 1px dashed var(--md-border-strong);
     border-radius: var(--md-r-ctl);
@@ -755,7 +755,6 @@
     .md-sdr-chain {
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      padding: 12px 13px 4px;
     }
 
     .md-sdr-node:nth-child(5) {
@@ -802,10 +801,6 @@
       margin-top: 4px;
     }
 
-    .md-sdr-chain-legend {
-      padding: 10px 13px 12px;
-    }
-
     .md-sdr-soft-group-head {
       padding: 8px 13px;
     }
@@ -821,10 +816,6 @@
 
     .md-sdr-web-fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-sdr-xref {
-      margin: 2px 13px 12px;
     }
   }
 

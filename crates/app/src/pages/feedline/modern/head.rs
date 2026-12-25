@@ -11,6 +11,7 @@ use super::{
   READPATH, concept_count_text, line_count_text, scope_text, segment_count_text, step_count_text,
 };
 use crate::i18n::t;
+use crate::kit_modern::instrument_parts::{ModernReadPath, ReadPath};
 use crate::kit_modern::{
   InstrumentCounts, InstrumentHeadClasses, InstrumentSuffix, ModernInstrumentHead,
 };
@@ -25,17 +26,6 @@ pub(super) fn FlHead() -> impl IntoView {
     Signal::derive(segment_count_text),
   ];
   let side = ViewFn::from(|| view! { <FlHeadSide /> });
-  let path_items = READPATH
-    .iter()
-    .map(|&(no, key, tone)| {
-      view! {
-        <span role="listitem" data-tone=tone>
-          <b class="md-mono">{no}</b>
-          {move || t(key)}
-        </span>
-      }
-    })
-    .collect_view();
 
   view! {
     <ModernInstrumentHead
@@ -55,16 +45,7 @@ pub(super) fn FlHead() -> impl IntoView {
     >
       <div class="md-fl-head-main">
         <p class="md-fl-scope">{move || scope_text()}</p>
-        <div
-          class="md-fl-readpath"
-          role="list"
-          aria-label=move || t("knowledge.fl-readpath-aria")
-        >
-          <span class="md-fl-readpath-label md-mono" aria-hidden="true">
-            {move || t("knowledge.pol-readpath-label")}
-          </span>
-          {path_items}
-        </div>
+        <ModernReadPath path=ReadPath::Steps(&READPATH) />
       </div>
     </ModernInstrumentHead>
   }

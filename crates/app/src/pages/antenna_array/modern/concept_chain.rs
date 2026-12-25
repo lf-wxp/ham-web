@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::concept_card::ConceptCard;
 use super::primer_meta_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn ConceptChain() -> impl IntoView {
     >
       <p class="md-aa-intro">{move || t("knowledge.aa-primer-intro")}</p>
       <div class="md-aa-chain">{cards}</div>
-      <ModernPanelFoot class="md-aa-panel-foot">
+      <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || t("knowledge.aa-primer-foot")}
       </ModernPanelFoot>
     </ModernPanel>

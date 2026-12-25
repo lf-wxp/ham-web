@@ -8,10 +8,9 @@ use ham_web_core::lora_knowledge::{LoraKnob, low_rate_param};
 use leptos::prelude::*;
 
 use super::knob_card::KnobCard;
-use super::panel_foot::PanelFoot;
 use super::{bench_foot_text, bench_meta_text};
 use crate::data::kt_tracked;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -39,7 +38,7 @@ pub(super) fn BenchPanel() -> impl IntoView {
         </div>
         <p class="md-lor-lowrate-why">{move || kt_tracked(low_why)}</p>
       </div>
-      <PanelFoot>{move || bench_foot_text()}</PanelFoot>
+      <ModernPanelFoot>{move || bench_foot_text()}</ModernPanelFoot>
     </ModernPanel>
   }
 }

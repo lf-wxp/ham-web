@@ -116,9 +116,7 @@
 
 .s9-am-field--desc .s9-am-field-value { font-size: 14px; line-height: 1.7; }
 
-.s9-am-panel-foot { padding: 0 16px 12px; }
-
-.s9-am-side-grid { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); grid-template-areas: 'lsb hinge usb' 'special special special'; gap: 12px; padding: 14px 16px 0; }
+.s9-am-side-grid { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); grid-template-areas: 'lsb hinge usb' 'special special special'; gap: 12px; padding: var(--panel-pad) 0 0; }
 
 .s9-am-lane { min-width: 0; padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface-2); }
 
@@ -150,7 +148,7 @@
 
 .s9-am-hinge-cap { color: var(--muted); font-size: 10px; white-space: nowrap; }
 
-.s9-am-side-note { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; margin: 12px 16px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.s9-am-side-note { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; margin: 12px 0 var(--panel-pad); padding-top: 12px; border-top: 1px solid var(--line); }
 
 .s9-am-note-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--accent); border-radius: var(--r1); color: var(--accent-ink); font-size: 11px; }
 
@@ -213,7 +211,7 @@
 
 .s9-am-axis-tick span { font-size: 9.5px; }
 
-.s9-am-side-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lsb' 'hinge' 'usb' 'special'; gap: 10px; padding: 12px 13px 0; }
+.s9-am-side-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lsb' 'hinge' 'usb' 'special'; gap: 10px; }
 
 .s9-am-hinge { flex-direction: row; align-items: center; gap: 8px; padding: 0; }
 
@@ -225,15 +223,11 @@
 
 .s9-am-lane-flag { margin-left: 0; }
 
-.s9-am-side-note { margin: 12px 13px 14px; }
-
 .s9-am-compare-grid { grid-template-columns: minmax(0, 1fr); padding: 12px 13px; }
 
 .s9-am-compare-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .s9-am-compare-glyph { height: 36px; }
-
-.s9-am-panel-foot { padding: 0 13px 12px; }
 }
 
 #board[data-view='mobile'] .s9-am-page { --am-no: 26px; --am-gap: 10px; }
@@ -260,7 +254,7 @@
 
 #board[data-view='mobile'] .s9-am-axis-track { margin-right: 0; margin-left: 0; }
 
-#board[data-view='mobile'] .s9-am-side-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lsb' 'hinge' 'usb' 'special'; gap: 10px; padding: 12px 13px 0; }
+#board[data-view='mobile'] .s9-am-side-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lsb' 'hinge' 'usb' 'special'; gap: 10px; }
 
 #board[data-view='mobile'] .s9-am-hinge { flex-direction: row; align-items: center; gap: 8px; padding: 0; }
 
@@ -270,13 +264,9 @@
 
 #board[data-view='mobile'] .s9-am-lane-flag { margin-left: 0; }
 
-#board[data-view='mobile'] .s9-am-side-note { margin: 12px 13px 14px; }
-
 #board[data-view='mobile'] .s9-am-compare-grid { grid-template-columns: minmax(0, 1fr); padding: 12px 13px; }
 
 #board[data-view='mobile'] .s9-am-compare-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 #board[data-view='mobile'] .s9-am-compare-glyph { height: 36px; }
-
-#board[data-view='mobile'] .s9-am-panel-foot { padding: 0 13px 12px; }
 }

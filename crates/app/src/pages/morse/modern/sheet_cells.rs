@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use super::{DIGITS_ID, MorseTape, PUNCT_ID, use_studio};
 use crate::i18n::tf;
-use crate::kit_modern::{ModernPanel, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
 /// 字符格所属的分组。
@@ -88,9 +88,7 @@ pub(super) fn MorseSheetCells(kind: CellKind) -> impl IntoView {
           })
           .collect_view()}
       </div>
-      <div class="md-morse-sheet-foot">
-        <span class="md-morse-note">{move || crate::i18n::t(foot_key)}</span>
-      </div>
+      <ModernPanelFoot style=PanelFootStyle::Divided>{move || crate::i18n::t(foot_key)}</ModernPanelFoot>
     </ModernPanel>
   }
 }

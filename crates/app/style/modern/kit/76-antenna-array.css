@@ -319,15 +319,6 @@
     text-wrap: pretty;
   }
 
-  .md-aa-panel-foot {
-    margin: 0;
-    padding: 10px var(--md-space-4) 13px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-    line-height: 1.55;
-  }
-
   /* ---------- 01 原理链 ---------- */
   .md-aa-chain {
     display: grid;

@@ -5,7 +5,7 @@
 > 标题 / 路由 / 签名由外壳面包屑承担；`F.head` 保留为空函数兼容旧板。
 
 > **性质**：`s9-console-design.html`（197 张设计板 + 外壳）的**现行开发规范**，供改板、扩展、落地实现与评审时直接对照。
-> **事实源**：`docs/design/modern/s9/` 下运行中的模块源码（17 个 CSS + 330 个 JS），由 `s9-console-design.html` 按序装配。
+> **事实源**：`docs/design/modern/s9/` 下运行中的模块源码（18 个 CSS + 334 个 JS），由 `s9-console-design.html` 按序装配。
 > 本文档是规则的可读表述，不替代源码；冲突时以源码为准并立即回写（§1.3）。模块划分见 `s9-console-design-structure.md`。
 > **读者**：改设计板的开发人员、把设计板落成界面代码的开发人员、评审者。
 > **初始版本**：2026-11-17。修订方式见 §10.4。
@@ -74,7 +74,7 @@
 
 | 文件 | 职责 | 关系 |
 | --- | --- | --- |
-| `s9-console-design.html` + `s9/` | 可运行的装配入口 + 17 个 CSS / 330 个 JS 模块（事实源） | 本规范描述它 |
+| `s9-console-design.html` + `s9/` | 可运行的装配入口与模块源码（事实源，数量见文首） | 本规范描述它 |
 | `s9-console-design-spec.md` | 现行开发规范（本文件） | 唯一完整规则表述 |
 | `s9-console-ui-prompts.md` | 生图提示词交付稿 | 只表达视觉意图；取值已过期，见 §1.3 |
 | `docs/README.md` + `docs/ui/*.md` | 产品代码现行规范 | 另一适用范围，见 §1.1 |
@@ -367,12 +367,15 @@ S9.motion = {
 
 ### 4.1 唯一来源
 
-**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 124 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
+**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 128 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
 
 - 完整清单以运行时 `Object.keys(S9.frag)` 为准；设计板 `kitall`「08 页面 → 全局组件接入」表由源码实时扫描 `F.*` 调用生成，改任何板会跟着变。
 - **【推荐】** 新增控件先查 §4.2 是否已有同形态工厂；确需新增时加在工厂区，不要落在页面板里。
 - **【必须】** 面板壳统一走 `F.panel`：页面不写 `<div class="s9-panel …">` + `${F.panelHead(…)}` 两份；页面专属外观用 `className` / `bodyClassName` / `attrs` 传入，打印等特殊场景用 `rawBody` / `tag`。数据契约、状态与空态、版式面板同一套壳。
-- **【必须】** 语义块也走工厂：结果态会话条用 `F.sessionBar`、错误回执行用 `F.receiptRow`、页头读数卡用 `F.readoutCard`；页面只传 `prefix` 与数据，不复制结构与转义。三者的类名仍落在 `s9-<prefix>-*` 上，页面专属布局与响应式规则不用改。
+- 默认正文与仪器脚注的留白遵循[产品面板规范](../../ui/modern.md) §4.3。设计板由 `layout.css` 提供 `--panel-pad`，`page-specific.css` 开头归并同类脚注；`rawBody` 已经有横向内距，通栏分隔线才需要抵回横向内距，不做纵向补偿。
+- `F.table` 传 `ariaLabel` 给表本身命名，传 `scrollClass` 自动包一层 `<ham-scroll-region>`；列头和窄屏标签同源，首列为行标题的卡片表用 `reflow: 'pairs'`（EME）或 `'grouped'`（频率协调）。语义矩阵和热图直接用 `<ham-scroll-region data-scroll-label="…">`，第一个子元素就是被观察的网格。两板共用 `docs/design/scroll-region.js`，表名常驻，只有溢出时外层才有区域名和键盘停靠点；手机壳读取 `data-mw`、独立预览读取视口宽度。对应产品见[表格规范](../../ui/modern.md) §4.3。
+- **【必须】** 语义块也走工厂：结果态会话条用 `F.sessionBar`、错误回执行用 `F.receiptRow`、页头读数卡用 `F.readoutCard`。巴伦 / 馈线 / 极化的读法索引用 `F.readPath`，前两页的四项规模带用 `F.readoutStrip` 组合紧凑读数卡；极光 / 流星散射 / EME 的概念卡与操作要点行用 `F.conceptCard` / `F.tipRow`。页面传 `prefix`、数据与变体，不复制结构与转义；保留 `s9-<prefix>-*` 类名，共用基础样式。
+- 这些共用部件在断点处保留宽档，窄档用 `width < …`。S9 手机壳按 `data-mw` 分档，独立预览与 PIXEL PRESS 按实际视口分档。`design_board_a11y.spec.ts` 同时验证临界值和小 1px 的宽度，避免只在桌面和 390px 对照而漏掉边界差异。
 
 ### 4.2 组件分类索引
 
@@ -388,6 +391,7 @@ S9.motion = {
 | 弹层 / 反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.errorState` `F.tableEmpty` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.breadcrumb` `F.contextMenu` | 模态、Toast、空态、错误块、骨架，以及 Tooltip / 向导 / 提示条 / 复制 / 面包屑 / 右键菜单 |
 | 上传 | `F.dropZone` `F.fileRow` `F.fileList` | 拖入区与文件进度 |
 | 表格 / 数据 | `F.table` `F.readout` `F.readoutCard` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` | 表格、读数、统计、图表容器 |
+| 只读仪器页 | `F.readPath` `F.readoutStrip` `F.conceptCard` `F.tipRow` | 读法索引、规模读数带、带读法键的概念卡、编号与标签并列的操作要点 |
 | 仪器 | `F.knob` `F.slider` `F.meter` `F.wave` `F.scope` `F.spectrum` `F.seven` `F.led` `F.ledRow` `F.bandChips` | 频谱实验室 / 仪表盘专属读数 |
 | 图标 | `F.iconSvg` `F.icon` `F.iconCell` | 语义图标统一出口 |
 | 页面专属 | `F.qsl` `F.answerGrid` `F.propLab`（modern UI 首屏传播模拟：读数条 + 三档路径 + 控制条）`F.tower`（窄屏预览简笔塔）`F.workbenchChart` `F.toolChart` | 单页内容，不属通用控件 |
@@ -460,7 +464,7 @@ S9.motion = {
 | --- | --- |
 | 搜索分工 | **【必须】** `F.frame` 的 `.s9-frame-search` 只绑 `data-act="global-search"`（静态内容 / `/`），`⌘K` 键帽只绑 `data-act="palette"`（路由跳转）；`S9.openPalette(mode)` 按 `mode` 调 `S9.globalSearchHtml()` / `S9.paletteHtml()`，两者都只返回 `F.commandDialog({ source })`，`#palette` 的 `data-mode` 与 `aria-label` 同步。结果行统一 `.s9-cmd-row` + `data-act="command-pick"`；路由目录面板里的 ⌘K 入口仍只打开路由调谐台 |
 | 位置 | `F.frameMore(!active)` 挂在 `.s9-frame-nav` 末尾，**只在桌面出现**；`#board[data-view='mobile']` 整条 `.s9-frame-nav` 退场（六个一级入口与「更多」一起隐藏），移动端顶栏只剩品牌 + 搜索 icon + 设置 icon。dock「更多」是移动端唯一的目录入口。桌面顶栏是品牌（台标 + 电码副标）+ 六入口 + 更多 + 接收机读数条（S 表 + VFO 读数屏）+ ⌘K 键帽（路由跳转）+ 搜索 icon（静态搜索）+ 设置 |
-| 页头仪器条 | **【展示元素】** 桌面顶栏（≥1280px）在「更多」与工具区之间保留一条接收机读数：**S 表**（9 格递增信号条全亮 + `S9` 标签，站点代号的来处，`--accent` / `--accent-ink`）与 **VFO 读数屏**（行动色荧光频率 `14.200.000` + 波段 + 模式 + 绿灯；屏幕沿用 `.s9-seven` 的仪器屏口径 `--screen-bg` / `--screen-shadow`，频率 `--accent-ink` + `text-shadow: 0 0 6px var(--wash)`，灯 `--green` + `--green-glow`，波段 / 模式 / `.000` 用 `--muted`）。整组 `aria-hidden="true"`、不响应点击、不承载业务读数；频率 / 波段 / 模式只是按一级入口切换的**示意波段**（[共享路由映射](../board-shell.md#2-导航口径)：首页 7.040 / 40m / CW、练题 14.200 / 20m / USB、模拟考 21.150 / 15m / USB、复习 10.120 / 30m / CW、数据 28.074 / 10m / FT8、工具 144.800 / 2m / FM，未命中回落 20m USB）。台标两行里补电码微标 `-.-. --.- · CQ`（纯英数 10px，`aria-hidden`）；页头底边叠一排调谐刻度（16px 短刻度 / 64px 长刻度，`background-image` 叠在底色上），背景再叠 24px 示波格栅（`--screen-grid` 的横纵 1px 线）与贴着刻度上方的周期载波轨迹（`.s9-frame::before`，192px 周期的正弦 SVG 掩码、`--blue`、透明度 .18、`--z-local-under`；页头内容抬到 `--z-local-base` 压在底纹之上）；一级入口按钮拉满 60px 高度，当前项 2px 行动色下划线正好压在刻度线上，并多一根 10px 高的行动色调谐指针（`::after`）。`<1280px` 整条读数屏退场（品牌 / 导航 / 工具不变）；`#board[data-view='mobile']` 再收电码副标。 |
+| 页头仪器条 | **【展示元素】** 桌面顶栏（≥1280px）在「更多」与工具区之间保留一条接收机读数：**S 表**（9 格递增信号条全亮 + `S9` 标签，站点代号的来处，`--accent` / `--accent-ink`）与 **VFO 读数屏**（行动色荧光频率 `14.200.000` + 波段 + 模式 + 绿灯；屏幕沿用 `.s9-seven` 的仪器屏口径 `--screen-bg` / `--screen-shadow`，频率 `--accent-ink` + `text-shadow: 0 0 6px var(--wash)`，灯 `--green` + `--green-glow`，波段 / 模式 / `.000` 用 `--muted`）。整组 `aria-hidden="true"`、不响应点击、不承载业务读数；频率 / 波段 / 模式只是按一级入口切换的**示意波段**（[共享路由映射](../board-shell.md#2-导航口径)：首页 7.040 / 40m / CW、练题 14.200 / 20m / USB、模拟考 21.150 / 15m / USB、复习 10.120 / 30m / CW、数据 28.074 / 10m / FT8、工具 144.800 / 2m / FM，未命中回落 20m USB）。台标两行里补电码微标 `-.-. --.- · CQ`（纯英数 10px，`aria-hidden`）；页头底边叠一排调谐刻度（16px 短刻度 / 64px 长刻度，`background-image` 叠在底色上；背景不铺 24px 示波格栅与周期载波轨迹，只留实心底色）；一级入口按钮拉满 60px 高度，当前项 2px 行动色下划线正好压在刻度线上，并多一根 10px 高的行动色调谐指针（`::after`）。`<1280px` 整条读数屏退场（品牌 / 导航 / 工具不变）；`#board[data-view='mobile']` 再收电码副标。 |
 | 移动端分工 | **【必须】** `.s9-frame-search`（`data-act="global-search"` + `aria-label="打开全站搜索：术语 / 题库 / 法规 / 页面"` + `aria-keyshortcuts="/"` + `F.icon('search')`）**桌面与移动端都可见**：桌面点击走 `S9.openGlobalSearch()` 打开 `#palette[data-mode="content"]`（静态内容）；移动预览走同一函数的屏内分支打开 `#mobile-search`（术语 / 简语 / 电码 / 公式 / 题库 / 页面法规五组静态内容 + 页面）。dock「更多」打开 186 条路由目录 Sheet。顶栏搜索 icon 与 dock「更多」不共用触发者、不共用弹层 |
 | 数据 | `S9.ROUTES` 是 `crates/core/src/registry.rs::MODULES` 的只读快照（`[path, title, groupKey]`），当前 186 条 / 17 个功能分组 + 5 条直链；分组名与顺序写在 `MORE_GROUPS`，其第 4 列（历史代表板）只作目录展示兼容读取，不参与落板。改注册表必须重生成快照，§9 一键脚本逐条比对路径集合 |
 | 落板 | `routeBoard()` 只认精确路径：按真实路径在 `S9.pages[].route` 里找板，漏板立即抛错，不按功能分组回退；186 条路由各有页面级板（28 张主路径 + 158 张 `pg_*`），每条都能点，且 `data-board` 必须是已注册板 id |
@@ -656,7 +660,7 @@ S9.motion = {
 | --- | --- | --- | --- |
 | 首页氛围层（极光 / 月盘 / 卫星 / EME 去回程 / 环波 / 山峦 / 扫描线） | 品牌视觉语言，对齐 `docs/ui/modern.md` 的 atmosphere 与 `.md-ring-wave` | S9 值机台的「在台」感是站点辨识度，不是随手装饰 | 全部 `pointer-events:none`，不压文字 / 数值；循环层由 `data-offscreen` 在滚出视口时置 `animation-play-state:paused`；`data-reduce=1` / `data-anim='off'` / `prefers-reduced-motion` 归静态终态；打印 `animation:none` |
 | `--violet` 的柔光 | 氛围层专用色 | 只服务上一条品牌光晕 | 覆盖面积 <5%，不承载状态语义，不用于文字 / 控件；状态色仍只有橙 / 蓝 / 绿 / 红 / 金 |
-| 页头仪器条（底边调谐刻度 / 示波格栅与载波轨迹 / S 表 / VFO 读数屏 / 电码副标） | 品牌视觉语言，同上「S9 值机台」 | 页头是全站辨识度的一部分：刻度尺、格栅与载波底纹、S 表与 VFO 读数让每一页的站点顶栏都像电台前面板 | 只作展示：整组 `aria-hidden="true"`、不响应点击（导航 / 工具按钮照常）；背景格栅与载波轨迹在内容层之下（`--z-local-under` < `--z-local-base`）、低透明度、只用 token 掩码换色，不承载信息；不承载业务读数，VFO 只按一级入口切示意波段；`<1280px` 与手机壳内整条读数屏退场，不改变 60px / 46px 高度与版心对齐；只用 token，不新增循环动画 |
+| 页头仪器条（底边调谐刻度 / S 表 / VFO 读数屏 / 电码副标） | 品牌视觉语言，同上「S9 值机台」 | 页头是全站辨识度的一部分：刻度尺、S 表与 VFO 读数让每一页的站点顶栏都像电台前面板 | 只作展示：整组 `aria-hidden="true"`、不响应点击（导航 / 工具按钮照常）；底边刻度只用 token、不承载信息；不承载业务读数，VFO 只按一级入口切示意波段；`<1280px` 与手机壳内整条读数屏退场，不改变 60px / 46px 高度与版心对齐；只用 token，不新增循环动画 |
 | 图标描边 1.8px / 20px 光学尺寸 | `ICON_PATHS` + `F.iconSvg` | 与 `kit_modern::MIcon` 同源，见 §6.1 | 全站统一；按钮内联图标用 `.s9-ico-inline` 14px，不混用两套尺寸 |
 | `--z-*` 12 档 | `:root` | 设计板要覆盖 FAB 遮罩 / Sheet / Picker / Toast 等叠层 | 取号只在 `:root`，组件不写裸数字 |
 | 密集数据格（热力格 / 日历格 / 色板 / 分页 / 图表柱 / 答题卡） | 触摸目标下限 | 密集格靠紧凑保「一屏可见」，不套 44pt 触控目标 | 桌面与移动端一致：密集格 ≥28–30px（答题卡 28px、热力格 / 日历格 / 色板 30px）；控件高度全局统一、移动端不增高（§3.2） |
@@ -868,7 +872,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 
 **提交前逐项打勾：**
 
-- [ ] `【必须】` 语法：`s9/src/` 下每个 JS 文件 `node --check` 通过；装配入口引用的 17 个 CSS / 330 个 JS 文件都存在。
+- [ ] `【必须】` 语法：`s9/src/` 下每个 JS 文件 `node --check` 通过；装配入口引用的模块与跨板共享脚本都存在。
 
   ```bash
   find docs/design/modern/s9/src -name '*.js' -print0 | xargs -0 -n 1 node --check
@@ -891,7 +895,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 - [ ] `【必须】` 顶栏「更多」（§4.7）：`S9.ROUTES` 与注册表路径集合逐条一致、每条都能落板、筛选 / 清空 / 无命中三态、**滚动时头尾 rect 不动且只有 `.s9-frame-more-body` 的 `scrollTop` 变化、无横向溢出**、焦点在筛选框时方向键不被抢、↑↓ / Enter / Esc / 点面板外。
 - [ ] `【必须】` 移动端「更多」（§4.7）：360 / 390 / 480px 三档下**顶栏没有「更多」**、只有 dock 最右那一个能打开**同一份 186 行**目录；面板挂 `.s9-mobile-shell` 且不进 body 层、单列、头尾固定在滚动时不动、无横向溢出、× / Esc 可收起且焦点归还 dock 按钮；197 张板（含 11 张无 `F.frame` 的规格板）逐一打开无报错、`#frame-more-panel` 在每板恰好一份。
 - [ ] `【必须】` 移动端顶栏搜索 icon（§4.7）：三档下 `.s9-frame-nav` 为 `display:none`、`.s9-frame-search` 可见且有 `aria-label`，点击打开的是屏内 `#mobile-search`（全站搜索：静态内容 + 页面）而不是路由目录；桌面该 icon 隐藏、`⌘K` 键帽保留。
-- [ ] `【必须】` 页头仪器条（§4.7）：≥1280px 桌面显示 S 表（9 格 + `S9`）与 VFO 读数屏（频率 / 波段 / 模式随一级入口切换，整组 `aria-hidden="true"` 不响应点击）；<1280px、`#board[data-view='mobile']` 手机壳与 `<768` 嵌入页只留品牌 + 导航 / 工具，无横向溢出；页头高度仍为 60px（手机壳 46px）；当前项下划线压在底边刻度上并带调谐指针，「更多」仅展开时只换下划线、不叠第二根指针；背景 24px 示波格栅与载波轨迹位于内容之下（导航焦点 / 悬停 / 文字不被遮挡，亮暗主题均可辨）。
+- [ ] `【必须】` 页头仪器条（§4.7）：≥1280px 桌面显示 S 表（9 格 + `S9`）与 VFO 读数屏（频率 / 波段 / 模式随一级入口切换，整组 `aria-hidden="true"` 不响应点击）；<1280px、`#board[data-view='mobile']` 手机壳与 `<768` 嵌入页只留品牌 + 导航 / 工具，无横向溢出；页头高度仍为 60px（手机壳 46px）；当前项下划线压在底边刻度上并带调谐指针，「更多」仅展开时只换下划线、不叠第二根指针；页头背景只有实心底色与底边刻度（不铺示波格栅与载波轨迹，导航焦点 / 悬停 / 文字不被遮挡，亮暗主题均可辨）。
 - [ ] `【必须】` 状态与表单：`Field` 的 `for`/`id` 全配对；错误态只由 `aria-invalid` 驱动；Select 选中后清除错误态与 `aria-invalid`；`aria-expanded` 随开合同步。
 - [ ] `【必须】` 双主题：亮色非纯白、暗色近黑；遮罩 / 阴影 / FAB / 数据柱随主题换肤；主题切换不重建 DOM（打标记验证）、过渡 180ms。
 - [ ] `【必须】` 资源与标注：从仓库根起服务时 4 个字体文件（5 条 `@font-face`，Mono 分 400 / 600）全部 200、`document.fonts` 无 `error`；
@@ -908,11 +912,14 @@ python3 - <<'PY'
 import re
 from pathlib import Path
 
-base = Path('docs/design')
+base = Path('docs/design/modern')
 entry = (base / 's9-console-design.html').read_text(encoding='utf-8')
 links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', entry)
 scripts = re.findall(r'<script src="([^"]+)"></script>', entry)
-assert len(links) == 17 and len(scripts) == 330, (len(links), len(scripts))
+# 跨板共享脚本也要检查路径，但不计入 s9/ 内的模块数。
+modules = [s for s in scripts if s.startswith('s9/src/')]
+assert len(links) == 18 and len(modules) == 334, (len(links), len(modules))
+assert sum(s.startswith('s9/src/fragments/') for s in modules) == 128, '组件工厂数不符'
 for rel in links + scripts:
     assert (base / rel).is_file(), '缺模块文件: ' + rel
 
@@ -963,7 +970,7 @@ snap = js[start:js.index('];', start)]
 html_paths = re.findall(r"\['([^']+)',\s*'[^']*',\s*'[A-Za-z]+'\]", snap)
 assert len(html_paths) == len(set(html_paths)) == len(reg_paths), '路由快照条数 / 去重不一致'
 assert set(html_paths) == reg_paths, '路由快照与注册表不一致：' + ','.join(sorted(reg_paths ^ set(html_paths))[:5])
-print(f'模块自检通过 · CSS {len(links)} / JS {len(scripts)} 个文件 · 路由 {len(html_paths)} 条与 registry.rs 一致')
+print(f'模块自检通过 · CSS {len(links)} / JS {len(modules)} 个文件 · 路由 {len(html_paths)} 条与 registry.rs 一致')
 PY
 ```
 
