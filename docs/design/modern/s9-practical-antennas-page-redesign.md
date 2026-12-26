@@ -1,9 +1,11 @@
 # S9 · 实用天线专题页重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/practical-antennas`（标题「实用天线专题」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_practical_antennas`（`docs/design/modern/s9/src/pages/pg_practical_antennas.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pt-*` 段），
-> **产品页未改**（`crates/app/src/pages/practical_antennas.rs` 仍是「页头 + 核心概念 + 天线对比表 + 制作与使用要点」四段；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/practical_antennas.rs` 的**现行全部功能**——页头标题「实用天线专题」/ 副标题
+> 方案已落成页面级板 `pg_practical_antennas`（`docs/design/modern/s9/src/pages/pg_practical_antennas.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pt-*` 段）；
+> **产品已落地（2026-12-26）**：现代风 `/practical-antennas` 已按本方案落成 S9「天线选型盘」
+> （`crates/app/src/pages/practical_antennas/modern/`），像素风保留旧版「页头 + 核心概念 + 天线对比表 + 要点」（`pixel.rs`）；
+> 落地记录见 §11；未提交变更的审核与修复追踪见 §12。
+> **功能基线**：`crates/app/src/pages/practical_antennas/` 与 `crates/core/src/practical_antennas.rs` 的**现行全部功能**——页头标题「实用天线专题」/ 副标题
 > 「EFHW、磁环小环、接收天线与倒 V 的选型要点」；`PRACTICAL_ANTENNAS_CONCEPTS` 4 条（名称 / 说明）；
 > `PRACTICAL_ANTENNAS_TABLE` 5 行（名称 / 特点 / 适用场景 / `.nec` 模板 id）；`PRACTICAL_ANTENNAS_TIPS` 4 条。
 > 路由外壳**没有**追加块：`/practical-antennas` 不在 `topic_quiz::TOPIC_TOPS`（`page_top` 返回 `None`），
@@ -655,3 +657,67 @@ document.querySelector('.s9-pt-page').scrollWidth
 
 **不进入产品代码**：以上 `s9-pt-*` 类名、`S9.PT_*` 数据与所有 SVG 几何都只属于设计板；
 产品页应继续使用 `crates/app/src/ui/` 的 Kit 与 `crates/app` 的现代风 / 像素风 token。
+
+
+---
+
+<a id="review"></a>
+
+## 11. 产品落地与审核记录（2026-12-26）
+
+现代风 `/practical-antennas` 已按本方案落成 S9「天线选型盘」（THE SHORTLIST），像素风保留旧版「页头 + 核心概念 + 天线对比表 + 要点」。功能维度与设计板一致：只读静态速查，无筛选 / 排序 / 搜索 / 详情 / 收藏 / 导出 / 计算 / 存储；唯一交互是 2 个「在求解器中打开」的一次性交接。页尾自测与相关主题不出现（`page_top` 为 `None`、`RELATED` 无此路由），也不补溯源行。
+
+- **文件与划分**：`crates/app/src/pages/practical_antennas/mod.rs` 按皮肤派发（设标题 `knowledge.practical-antenna-topics`，两套皮肤共用 `data::use_knowledge_i18n()`）；旧 `practical_antennas.rs` 拆为 `pixel.rs`（`PixelPracticalAntennasPage`，保留原 `KnowledgePage` / `ConceptsSection` / `Table` + `NecTemplateLink` / `BulletSection`）。现代风拆为 `crates/app/src/pages/practical_antennas/modern/` 的 26 个文件（`mod.rs`、`labels.rs`、`tests.rs` 与 23 个视图文件）；每个视图文件一个组件：`page.rs`（页头、读数与 01 候选盘同步挂载，02 与 03 各包 `Deferred`，占位 `37rem` / `30rem`）、`head.rs`（`ModernInstrumentHead` + 三档读法索引 + `SCOPE` 范围说明）、`head_side.rs`（领域标签 + 选型盘）、`figure.rs` / `lane.rs` / `pick.rs`、`readouts.rs`（`ModernReadoutBand` 的 `Measured` 版式）、`shortlist_panel.rs` / `shortlist_row.rs` / `model_cell.rs`、`glyph.rs`（5 个 64×44 拓扑图标）、`notes_panel.rs` / `note_card.rs` / `note_key.rs` / `chain.rs` / `loop_figure.rs` / `receive_figure.rs` / `bars.rs`、`chips.rs`（注记与要点共用胶囊行）、`tips_panel.rs` / `tip_group.rs` / `tip_card.rs` / `hv_tiers.rs`、`labels.rs`（计数、面板口径、词条键与模型名）、`tests.rs`（文案回归）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentSuffix` + `InstrumentCounts::Groups` 四组计数）、`ModernReadPath`（`Steps`）、`ModernDomainTag`、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`，读数来源格由 core 派生）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`ModernPanelFoot`、`Deferred`、`TextValue`、`i18n::{t, tf, tp, pair}`、`data::{kt_tracked, core_text_tracked, use_knowledge_i18n}`、`util::{set_title, stash_nec_template}`、`kit::is_modern_at_mount()`；未新增跨页通用组件（`chips.rs` 只在页内复用）。
+- **数据口径与 core 派生**（`crates/core/src/practical_antennas.rs`，均有单测）：原 4 条概念 / 5 行对比 / 4 条要点仍为唯一事实；新增呈现派生 `PracticalRow` / `PRACTICAL_ROWS`（P1–P5 编号、锚点键、色相、拓扑图类型、英文小标，顺序与对比表对齐）、`PracticalLane` / `PRACTICAL_LANES`（4 条车道与候选下标，单测钉住每条候选恰好归入一条车道）、`PracticalNote` / `PRACTICAL_NOTES`（N1–N4，读图类型 `chain` / `loop` / `receive` / `bars`）、`PracticalTip` / `PRACTICAL_TIPS_META`（F1–F4，前两条 `tx`、后两条 `rx`，`figure` 字段显式声明额外读图——仅 F2 为 `hv`（两档电压）、其余空串，不按下标猜；关联候选下标）、`PRACTICAL_RATIO_TAG`、`PRACTICAL_EFHW_CHAIN`、`PRACTICAL_RX_NAMES`、`PRACTICAL_INVV_OHMS` / `PRACTICAL_INVV_BASE_OHM`、`practical_invv_width()`（42 → `57.5%`、50 → `68.5%`、73 → `100%`）、`practical_invv_text()`、`practical_model_count()`（2）、`practical_segment_count()`（27）、`practical_model_name()`（与 `nec_templates` 同源）。单测同时钉住比值 / 阻抗 / 名称都能在概念原文中命中。
+- **i18n**：新增 99 条三语 `knowledge.pt-*` 词条（含 `pt-plan-count` / `pt-model-count` / `pt-lane-count` / `pt-candidate-count` / `pt-figure-count` 的 en / es 复数变体）；复用既有词条：`knowledge.practical-antenna-topics`、`knowledge.how-to-choose-between`、`radio.key-concepts-heading`（核心概念）、`knowledge.key-points-for-building`（制作与使用要点）、`knowledge.antenna-comparison`（矩阵 aria-label）、`knowledge.features`、`knowledge.best-for`、`tools.nec-model-column`、`tools.nec-open-in-solver`、`tools.nec-no-model`、`knowledge.ad-open-aria`、`tools.nec-horizontal-dipole`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.mdm-concept-count`、`knowledge.dm-kind-count`（`{} 种`）、`exam.formula-item-count`、`log.entry`、`knowledge.wspr-segment-count`、`common.pair`；模板 id 与 `Beverage` / `K9AY loop` 专名不翻译。已执行 `cargo make i18n-pack`（en / es 各 8,847 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/85-practical-antennas.css`（85 个 `md-pt-*` 类，其中 `md-pt-title-en` / `md-pt-count` / `md-pt-scope` 接入共享页头规则），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板标题名单加入 `.md-pt-page`；`instrument_head.rs` 仪器页清单计入本页（43 页）。同步[类名索引](../../ui/modern-classes.md)（4,959 → 5,044 个类，252 组）与[现代风规范](../../ui/modern.md)（网格页头名单、仪器页计数、`.md-pt-*` 页面专属类行）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` 签名徽标（保留比值领域标签 `2.5–3.2 kΩ → 50 Ω`，`text-transform: none` 防 `KΩ`）、页头 intro 里的「静态选型速查 / 页尾未登记外壳映射 / 27 段原文」措辞、三块面板的来源 / 派生 / 「原文照录」脚注与「原文顺序」尾巴、设计板专用 04 页尾 / 状态 / 版式 / 数据契约 / 族级参考面板；页头计数写作 `4 概念 · 5 方案 · 2 模型 · 27 段文字`；范围说明改写为「只做速查…」；面板 meta 只留可读计数（`5 种 · 3 字段 + 模型 · 2/5 可加载`、`4 条 · 4 图`、`4 条 · 发射侧 2 + 接收侧 2`、`2 条 · F1–F2`）；保留读图提示（拓扑图标只是示意、不按比例；读图只摘概念里的数字、不同量级用链路、倒 V 不画角度曲线；电压只列两档、不推算中间功率）。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024 / 900 / 720 / 480` 对应产品 `(width < 1024 / 900 / 720 / 480)`；标题沿用共享 30 / 26 / 24px（设计板 24 / 22 / 20 归一）；设计板 360 设备档并入 `<480`。
+  - **页头顺序与右栏**：读法索引在前、范围说明在后；`<1024` 右栏（领域标签 + 选型盘）`grid-row: 5` 铺满整宽、选型盘随栏宽，页头主体（读法 + 范围说明）`grid-row: 4`，栏距取共享 `--md-page-head-gap` 20px（设计板 24px，产品网格页头统一 20px，见 [`modern.md`](../../ui/modern.md) §3）。
+  - **读数带**：共享 `Measured` 版式（中性色 / 非等宽 / 26px），设计板四色等宽 24px 为已登记取舍；`<1024` 2 × 2 在本页补规则。
+  - **面板内距**：三块面板走 `ModernPanel` 默认正文内距（四向 14px，不用 `flush`）；设计板面板内距 14px 一致。
+  - **标题层级**：面板标题为 `h2`（`title_id` + `aria_labelledby`）；注记卡与要点卡标题为 `h3`（设计板 `h4` 提一级避免跳级）。
+  - **无障碍**：选型盘车道 `role="list"` / `listitem`，实心点候选带 `sr-only` 说明（带前导空格，读屏与可见名称分开）；01 矩阵 `role="table"` / `row` / `columnheader` / `cell`，窄屏隐藏表头后每格有可见行内标签；注记卡 `<article aria-labelledby>`；链路 / 小环 / 阻抗条容器 `role="img"` + 三语 aria-label，SVG `aria-hidden`；模型链接 `aria-label` 为「在求解器中打开：{模型名}」，共线 `href="/nec"` + `stash_nec_template`。
+  - **图形**：拓扑图标与磁环示意都是固定比例小图（62×44 屏框 / 56×38 SVG；92×60 线图），按 `viewBox` 锁盒，不做横向重绘；阻抗条为 CSS 条，宽按 core 的线性比例输出（`57.5%` / `68.5%` / `100%`）；柱形标签允许换行（en / es 的 `Horizontal dipole` / `Dipolo horizontal` 不再裁剪）。
+  - **读数来源与章节编号**：本页产品签名 `read`；面板标题自带 `01` / `02` / `03`，须写入 `interaction.css` 的 `read` 签名排除名单（与天线型式 / 天线 DIY 同口径），否则桌面会出现「01 01 候选盘」。求解器入口 `.md-pt-open` 同样排除链接下划线擦出。审核当时漏登，见 §12。
+- **占位实测**：开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典）实测：02 原理注记最低 604px（中文 1440 / 1280 / 1023），英 / 西语 637–679px；03 要点最低 495px（英 / 西语 1440，中文 514px）；占位取 `37rem`（592 ≤ 604）与 `30rem`（480 ≤ 495），首帧不向上收缩。`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）横向溢出 0；中文含汉字标签最小字号 12px；`≥1024` 右栏 340px、选型盘 340px；`<1024` 右栏与页头同宽、选型盘随栏宽并排在范围说明之后；候选行网格 5 列 → `<1024` 2 列台账（模型格三列网格），注记 / 要点 `<900` 单列；面板四向内距 14px。
+- **静态守卫**：`cargo make fmt-check`、`check-ui`、`check-structure`（5,044 个 `md-*` 类与索引一一对应）、`i18n-pack`、`i18n-check`（三语各 8,847 条、中文释义唯一、无死条目）通过；`cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core practical_antennas` 9/9、`cargo test -p ham-web-app practical_antennas` 5/5。
+- **行为验证（release 产物，含知识库词典）**：`practical_antennas_modern.spec.ts` **12/12**（结构、逐项字段与派生读数、一次性 `.nec` 交接与清空 localStorage、三语 × 13 档版式、Deferred 分批与占位、5 组 axe、像素风旧版冒烟）；`table_names.spec.ts -g practical-antennas` 1/1（像素风旧表）；`nec.spec.ts -g "倒 V"` 1/1；`MOBILE_ONLY=/practical-antennas` 与 `I18N_ONLY=/practical-antennas` 在现代风 / 像素风 × 三语均 3/3。开发服（`trunk serve`）没有 `/data/knowledge-i18n/{en,es}.json`（见 [`testing.md`](../../engineering/testing.md)），在该环境 en / es 用例按已知失败处理，只以中文子集与 release 产物为准。
+
+---
+
+<a id="uncommitted-review"></a>
+
+## 12. 未提交变更审核与修复追踪（2026-12-26）
+
+> 对象：相对 `feat/s9` HEAD `3f7c658d` 的工作区变更（47 个文件，+4734 / −59；实用天线专题现代风落地）。
+> 依据：refactory-review（第一轮 P2-1…P3-6；第二轮收口 R-1…R-4 与 V-1）。主路径（选型盘、候选盘、注记、要点、`.nec` 交接、像素风旧页）已走通，两轮问题全部关闭。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | 中 | `interaction.css` `read` 签名；三块面板 `h2` | 桌面 ≥1024px 面板标题被自动编号叠成「01 01 候选盘」；排除名单无 `.md-pt-page`；e2e 的 `toHaveText` 抓不到 `::before`；§11 误写「名单不含本页且无自动编号」 | `.md-pt-page` 写入两处排除名单；e2e 断言三块标题 `::before` 为 `none`；改正 §11。负向验证：临时拿掉排除后 1440px `::before` 回到 counter，用例在该断言失败；还原后通过 | 已修 |
+| P2-2 | 中 | `model_cell.rs` `.md-pt-open`；`interaction.css` 下划线擦出 | 桌面悬停求解器链接叠上阅读页底部擦出；设计板只改描边与洗底；天线 DIY 已排除 `.md-ad-open` | `.md-pt-open` 写入同一排除名单；e2e 悬停后断言 `background-image` 为 `none`。负向验证：临时拿掉排除后悬停 `background-size` 回到 `100% 1px`；还原后为 `none` / `auto` | 已修 |
+| P3-3 | 低 | 本文文首 | 仍写「产品页未改」，并指向已不存在的 `practical_antennas.rs` | 文首改为产品已落地，路径改 `pages/practical_antennas/` | 已修 |
+| P3-4 | 低 | 本文 §11 | 写页头栏距 24px；产品共享 `--md-page-head-gap` 实测 20px | §11 改为 20px，并注明设计板 24px 的共享取舍；e2e 在 ≥1024 断言 `column-gap` 为 `20px` | 已修 |
+| P3-5 | 低 | `data/i18n/zh/knowledge.json` 等 | 相对设计板有未登记文案差：眉标 `ANTENNA / PRACTICAL`（板为 `ANTENNAS / PRACTICAL`）；「只收」「同轴线」「unun 匹配」「接收侧」（板为「接收」「同轴」「匹配」「接收」） | 眉标改回 `ANTENNAS / PRACTICAL`（en 同步，es 作 `ANTENAS / PRÁCTICA`）。其余四条因 `i18n-check` 中文释义唯一不能改回：「接收」已被 `knowledge.atv-tip-tag-4` 占用，「同轴」已被 `knowledge.bn-zout-coax` 占用，「匹配」已被 `morse.match-label` 占用；「接收侧」与分组标题「接收与低波段」对齐。登记为取舍 | 已修 / 已登记 |
+| P3-6 | 低 | `modern/labels.rs` | 未知车道 / 分组 key 静默回退到便携车道或接收组文案 | 改为返回 `Option`；未知 key 不渲染该车道 / 分组；单测钉住已知 key 与未知 key | 已修 |
+| R-1 | 低 | `data/i18n/{en,es}/knowledge.json` | 无关格式化：29 行既有单行复数对象（`bp-*` / `aa-*` / `an-*` / `pol-*` / `fl-*` / `bn-*` / `ad-*`）被拆成多行，共 12 个 hunk，与新增词条混在一起 | 还原 29 个单行对象为原写法；相对 HEAD 只剩 99 条 `pt-*` 新增与末行 `ad-model-yagi` 补逗号 | 已修 |
+| R-2 | 低 | 本文 §11 / §12 | §12 文首文件数 / 行数过期（写 46 个 / +4788 / −110）；§11 的「开发服 3000 12/12（en / es 经合并词典）」与 §12.1 的「dev 3000 无词典、en / es 待复核」口径冲突 | 文首更新为收口后的真实文件数与行数；§11 行为验证改按 release 产物口径，dev 3000 无词典明确按 `testing.md` 已知失败处理 | 已修 |
+| R-3 | 低 | `crates/core/src/practical_antennas.rs`、`modern/{labels,tip_card,note_key,receive_figure}.rs` | `model_name_key` 返回 `""` 哨兵（同文件其它 key helper 已改 `Option`）；`BAR_LABEL_KEYS` 缺长度断言；F2 电压块按 `index == 1`、N3 胶囊硬编码 `NOTE_CHIPS[2]`，数组重排会静默错挂 | core `PracticalTip` 增 `figure` 字段（仅 F2 为 `hv`，其余空串；core 单测钉住唯一 `hv`）；`tip_card` 按 `meta.figure == "hv"` 渲染；N3 胶囊挪回 `PtNoteKey` 统一渲染（`receive_figure` 只管图与专名）；`model_name_key` 改返回 `Option`；补 `assert!(BAR_LABEL_KEYS.len() == PRACTICAL_INVV_OHMS.len())`；同步单测 | 已修 |
+| R-4 | 低 | `modern/tests.rs`、`e2e/tests/practical_antennas_modern.spec.ts` | 设计期文案禁用词只断言中文（单测走默认语言且未覆盖 en / es；e2e 非中文只查无汉字） | 单测改直读 `data/i18n/{en,es}/knowledge.json` 全部 `knowledge.pt-*` 词条（含复数形式），逐条核对中文 / 拉丁禁用词与不含汉字，并核对模型名 en / es 译文；e2e 三语版式用例对 `.md-pt-page` 文本增加 11 个拉丁禁用词。负向验证：en 文案临时植入「derived from core」→ 单测失败，还原后通过 | 已修 |
+| V-1 | 中 | 提交门禁 | 第二轮审核时未跑 `cargo make ci`；dev 3000 缺知识库词典，en / es 用例未在该环境复现 12/12 | 本轮收口已跑 `cargo make ci` 与 release 产物上的三语 e2e 复核，结果见 §12.1 | 已修（见 §12.1） |
+
+### 12.1 修复后验证
+
+> 2026-12-26，数字来自当前工作区实测。第二轮收口（R-1…R-4、V-1 关闭）后的结果如下。
+
+- **静态守卫**：`cargo fmt --all --check`；`cargo make ci` 通过（fmt-check / clippy / test / i18n-pack / i18n-check（三语各 8,847 条、中文释义唯一）/ knowledge-i18n-check / explanations-check / e2e-check（495 条 journey）/ check-ui / check-structure（5,044 个 `md-*` 类）/ readme-check / pixel-check / press-check / data-sync-check / data-staleness + release 前端构建 + size-check）。
+- **体积（`cargo make ci` 的 size-check）**：68 项资源均在预算内。主包 wasm raw 13,034,116 B / br 3,261,429 B（较首版 −311 B，预算 3,270,000 B，余 8,571 B ≈ 0.26%）；JS 胶水 16,807 B；样式表 br 146,683 B（+71 B，预算 148,500 B，余 1,817 B ≈ 1.22%）；`sw.js` br 5,251 B（−3 B）。`perf-budget.json` baseline 与 `docs/engineering/performance.md` §5.1 / §5.2 已同步。
+- **单测**：`cargo test -p ham-web-core practical_antennas` 9/9（含 `PracticalTip.figure` 仅 F2 为 `hv`）；`cargo test -p ham-web-app practical_antennas` 5/5；`reader_copy_has_no_design_notes` 直读 en / es 源词典全部 `knowledge.pt-*` 词条（含复数形式）核对中文 / 拉丁禁用词与不含汉字；负向验证：en 文案临时植入「derived from core」→ 单测失败，还原后通过。
+- **release 产物 e2e**（`DIST_DIR=dist` 起动 release 服务器）：`practical_antennas_modern.spec.ts` **12/12**（页头 / 读数 / 候选盘 / 注记 / 要点、`.nec` 一次性交接、三语 × 13 档版式与三语设计期文案禁用词、Deferred 分批与占位、5 组 axe、像素风旧版冒烟）；`table_names.spec.ts -g practical` 1/1；`nec.spec.ts -g "倒 V"` 1/1；`MOBILE_ONLY=/practical-antennas` 与 `I18N_ONLY=/practical-antennas` 在现代风 / 像素风各 3/3。
+- **开发服 3000**：`trunk serve` 没有 `/data/knowledge-i18n/{en,es}.json`（见 [`testing.md`](../../engineering/testing.md)），中文子集 9/12 通过、en / es 三例停在「候选名译文」前置断言，按已知失败处理；三语结论以 release 产物为准。
+- **浏览器实测（1440 现代风）**：眉标 `ANTENNAS / PRACTICAL`；三块面板标题 `::before` 为 `none`，可见「01 候选盘 / SHORTLIST」；页头 `column-gap` 20px；求解器入口悬停 `background-image: none`，描边与洗底仍在；倒 V 链接进入 `/nec` 后 localStorage 无 nec 残留。像素风仍是旧表，无 `.md-pt-page`。

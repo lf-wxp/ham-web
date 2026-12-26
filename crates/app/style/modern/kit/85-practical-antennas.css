@@ -1,0 +1,1084 @@
+/* ============================================================
+   实用天线专题 /practical-antennas（现代风 · THE SHORTLIST 选型盘）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_practical_antennas.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pt-*` 段，
+   以及 `docs/design/modern/s9-practical-antennas-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `4 概念 · 5 方案 ·
+   2 模型 · 27 段文字` / 副标题 / 三档读法索引 / 带竖线与 `SCOPE` 标签的范围说明 +
+   340px 场景选型盘）→ 4 项读数 → 01 候选盘（5 行矩阵 / 窄屏台账）→
+   02 原理注记（2 × 2 四条 + 数字读图）→ 03 要点（发射侧 2 + 接收侧 2）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的页尾位置 / 版式状态 / 数据契约 / 族级参考面板与页头签名徽标
+   不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px。
+   色相只走 token：`--pt-tone` 染线轨与描边，`--pt-ink` 染文字（各色 `-ink` 档）；
+   色只区分候选 / 注记身份，不表示能力分级。含汉字的小字走 `--md-text-*`
+   （zh 抬到 12px 起）；纯拉丁编号 / 模板 id / 英文小标保持设计字号。
+   ============================================================ */
+
+@layer components {
+  .md-pt-page {
+    --pt-tone: var(--md-border-strong);
+    --pt-ink: var(--md-fg-muted);
+  }
+
+  .md-pt-page [data-tone='accent'] {
+    --pt-tone: var(--md-accent);
+    --pt-ink: var(--md-accent-ink);
+  }
+
+  .md-pt-page [data-tone='blue'] {
+    --pt-tone: var(--md-blue);
+    --pt-ink: var(--md-blue-ink);
+  }
+
+  .md-pt-page [data-tone='green'] {
+    --pt-tone: var(--md-green);
+    --pt-ink: var(--md-green-ink);
+  }
+
+  .md-pt-page [data-tone='gold'] {
+    --pt-tone: var(--md-gold);
+    --pt-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-pt-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-pt-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-pt-head-main {
+    grid-column: 1;
+    grid-row: 4;
+    min-width: 0;
+  }
+
+  /* 范围说明：设计板 `.s9-pt-scope` 的左侧 2px 竖线与等宽 `SCOPE` 标签，排在读法索引之后。 */
+  .md-pt-page .md-pt-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    line-height: 1.5;
+  }
+
+  .md-pt-scope-label {
+    flex: none;
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-pt-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  .md-pt-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-pt-count > span {
+    white-space: nowrap;
+  }
+
+  .md-pt-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* 比值里的 kΩ 不能被领域标签的 uppercase 改写成 KΩ。 */
+  .md-pt-page .md-domain-tag {
+    letter-spacing: .02em;
+    text-transform: none;
+  }
+
+  /* ---------- 选型盘（场景 → 候选） ---------- */
+  .md-pt-figure {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-figure-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-pt-lanes {
+    display: grid;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2) var(--md-space-2) var(--md-space-1);
+  }
+
+  .md-pt-lane {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) 14px minmax(0, .85fr);
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-1) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-pt-lane:first-child {
+    border-top: 0;
+  }
+
+  .md-pt-lane-scene {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .md-pt-lane-scene b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-pt-lane-scene i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  /* 场景到候选的短引线：箭头由伪元素画，读屏忽略。 */
+  .md-pt-lane-link {
+    position: relative;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-pt-lane-link:after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -1px;
+    border-top: 2.5px solid transparent;
+    border-bottom: 2.5px solid transparent;
+    border-left: 4px solid var(--md-border-strong);
+  }
+
+  .md-pt-lane-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-pt-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-height: 22px;
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    line-height: 1.2;
+  }
+
+  .md-pt-pick-dot {
+    width: 5px;
+    height: 5px;
+    border: 1px solid var(--md-fg-muted);
+    border-radius: 50%;
+  }
+
+  .md-pt-pick[data-ready='1'] {
+    border-color: var(--pt-tone);
+  }
+
+  .md-pt-pick[data-ready='1'] .md-pt-pick-dot {
+    border-color: var(--pt-tone);
+    background-color: var(--pt-tone);
+  }
+
+  .md-pt-figure-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-3);
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-pt-figure-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-pt-lg-empty,
+  .md-pt-lg-ready {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .md-pt-lg-empty {
+    border: 1px solid var(--md-fg-muted);
+  }
+
+  .md-pt-lg-ready {
+    background-color: var(--md-accent);
+  }
+
+  .md-pt-figure-note {
+    margin: var(--md-space-1) 0 0;
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-pt-shortlist,
+  .md-pt-notes,
+  .md-pt-tips {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-pt-intro {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-pt-note-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-pt-note-chips span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.25;
+  }
+
+  /* ---------- 01 候选盘 ---------- */
+  .md-pt-matrix {
+    margin-top: var(--md-space-3);
+  }
+
+  .md-pt-mhead,
+  .md-pt-row {
+    display: grid;
+    grid-template-columns: 42px 190px minmax(0, 1.02fr) minmax(0, .98fr) 188px;
+    gap: var(--md-space-3);
+  }
+
+  .md-pt-mhead {
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .md-pt-rows {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--md-border-strong);
+    list-style: none;
+  }
+
+  .md-pt-row {
+    align-items: start;
+    padding: var(--md-space-3) var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-pt-row:last-child {
+    border-bottom: 0;
+  }
+
+  .md-pt-no {
+    padding-top: var(--md-space-0-5);
+  }
+
+  .md-pt-no span {
+    color: var(--pt-ink);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+
+  .md-pt-id {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-pt-glyph {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 62px;
+    height: 44px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--pt-tone);
+  }
+
+  .md-pt-glyph-svg {
+    width: 56px;
+    height: 38px;
+  }
+
+  .md-pt-glyph-line {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-pt-glyph-node {
+    fill: currentColor;
+  }
+
+  .md-pt-glyph-box {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    fill: none;
+  }
+
+  .md-pt-id-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+  }
+
+  .md-pt-id-text b {
+    color: var(--md-fg);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-pt-id-text i {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+
+  .md-pt-cell {
+    min-width: 0;
+  }
+
+  .md-pt-cell p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-pt-cell-label {
+    display: none;
+    margin-bottom: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-pt-cell p.md-pt-scene {
+    margin: 0;
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--pt-tone);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .md-pt-model {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+  }
+
+  .md-pt-model-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.3;
+  }
+
+  .md-pt-model-state i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-pt-model-state[data-state='ready'] {
+    color: var(--md-fg);
+  }
+
+  .md-pt-model-state[data-state='ready'] i {
+    background-color: var(--pt-tone);
+  }
+
+  .md-pt-template {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .02em;
+  }
+
+  .md-pt-open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-height: 26px;
+    margin-top: var(--md-space-0-5);
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .md-pt-open:hover {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-pt-open:focus-visible {
+    outline: 2px solid var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-pt-model-dash {
+    margin-top: -3px;
+    color: var(--md-fg-muted);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* ---------- 02 原理注记 ---------- */
+  .md-pt-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-pt-note {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-note-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    border-left: 2px solid var(--pt-tone);
+  }
+
+  .md-pt-note-no {
+    flex: none;
+    color: var(--pt-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-pt-note-id {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .md-pt-note-id h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-pt-note-en {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .05em;
+  }
+
+  .md-pt-note-tag {
+    flex: none;
+    margin-left: auto;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-pt-note-text {
+    margin: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-pt-key {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    margin-top: auto;
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface);
+  }
+
+  /* EFHW 链路 */
+  .md-pt-chain {
+    display: flex;
+    align-items: stretch;
+    gap: var(--md-space-1);
+  }
+
+  .md-pt-chain-node {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-chain-node[data-emphasis='1'] {
+    border-color: var(--pt-tone);
+  }
+
+  .md-pt-chain-node i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 1.3;
+  }
+
+  .md-pt-chain-node b {
+    color: var(--md-fg);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .md-pt-chain-node[data-emphasis='1'] b {
+    color: var(--pt-ink);
+  }
+
+  .md-pt-chain-arrow {
+    align-self: center;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  /* 磁环示意 */
+  .md-pt-loopfig {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-loop-svg {
+    flex: none;
+    width: 92px;
+    height: 60px;
+  }
+
+  .md-pt-loop-ring {
+    stroke: var(--pt-tone);
+    stroke-width: 1.6;
+  }
+
+  .md-pt-loop-cap {
+    stroke: var(--pt-tone);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .md-pt-loop-feed {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1.2;
+  }
+
+  .md-pt-loop-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-pt-loop-text b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-pt-loop-text i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  /* 接收天线 */
+  .md-pt-rx {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-pt-rx-glyphs {
+    display: flex;
+    gap: var(--md-space-1);
+    color: var(--pt-tone);
+  }
+
+  .md-pt-rx-glyphs span {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 44px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-rx-glyphs .md-pt-glyph-svg {
+    width: 56px;
+    height: 38px;
+  }
+
+  .md-pt-rx-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-pt-rx-name {
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--pt-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--pt-ink);
+    font-size: 10.5px;
+  }
+
+  .md-pt-rx-tag {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* 倒 V 阻抗条：条长按 42 / 50 / 73 Ω 的线性比例 */
+  .md-pt-bars {
+    display: grid;
+    gap: var(--md-space-1);
+  }
+
+  .md-pt-bar {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) 62px;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-pt-bar span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .md-pt-bar i {
+    display: block;
+    height: 9px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-pt-bar i b {
+    display: block;
+    height: 100%;
+    border-radius: var(--md-r-xs);
+    background-color: var(--pt-tone);
+  }
+
+  .md-pt-bar em {
+    color: var(--pt-ink);
+    font-size: 10px;
+    font-style: normal;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-pt-bar[data-muted='1'] i b {
+    background-color: var(--md-border-strong);
+  }
+
+  .md-pt-bar[data-muted='1'] em {
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 03 要点 ---------- */
+  .md-pt-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-pt-fcol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-pt-fgroup-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
+    border-bottom: 1px solid var(--pt-tone);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .md-pt-fgroup-head span:first-child {
+    color: var(--pt-ink);
+  }
+
+  .md-pt-tip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--pt-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-pt-tip-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-pt-tip-no {
+    flex: none;
+    color: var(--pt-ink);
+    font-size: 10px;
+  }
+
+  .md-pt-tip-tag {
+    flex: none;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-pt-tip-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .md-pt-link-chip {
+    overflow: hidden;
+    max-width: 12em;
+    padding: 0 var(--md-space-1);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .md-pt-tip h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-pt-tip-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-pt-hv {
+    display: grid;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-pt-hv-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin-bottom: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-pt-hv-flag {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-pt-hv-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-0-5) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-pt-hv-row span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-pt-hv-row b {
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+    font-weight: 600;
+  }
+
+  .md-pt-hv-row[data-strong='1'] b {
+    color: var(--md-gold-ink);
+  }
+
+  /* 读数带：设计板在 ≤1024 排 2 × 2，其余档沿用共享 Measured 版式的 720 断点。 */
+  @media (width < 1024px) {
+    .md-pt-page .md-readout-band[data-layout='measured'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+  }
+
+  /* ---------- 平板：页头纵排、选型盘整宽；01 改台账 ---------- */
+  @media (width < 1024px) {
+    .md-pt-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-pt-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-pt-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-pt-figure-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-pt-mhead {
+      display: none;
+    }
+
+    .md-pt-row {
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: var(--md-space-2);
+      padding: var(--md-space-3);
+    }
+
+    .md-pt-id {
+      grid-column: 2;
+    }
+
+    .md-pt-cell,
+    .md-pt-model {
+      grid-column: 1 / -1;
+    }
+
+    .md-pt-cell-label {
+      display: block;
+    }
+
+    .md-pt-model {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--md-space-1) var(--md-space-2);
+    }
+
+    .md-pt-model .md-pt-cell-label {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+
+    .md-pt-model-state {
+      grid-column: 1;
+    }
+
+    .md-pt-template {
+      grid-column: 2;
+    }
+
+    .md-pt-model-dash {
+      display: none;
+    }
+
+    .md-pt-open {
+      grid-column: 3;
+      grid-row: 2 / span 2;
+      margin-top: 0;
+    }
+  }
+
+  @media (width < 900px) {
+    .md-pt-notes-grid,
+    .md-pt-field-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (width < 720px) {
+    .md-pt-lane {
+      grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-pt-chain {
+      flex-wrap: wrap;
+    }
+
+    .md-pt-chain-arrow {
+      display: none;
+    }
+
+    .md-pt-chain-node {
+      flex: 1 1 auto;
+    }
+
+    .md-pt-bar {
+      grid-template-columns: 60px minmax(0, 1fr) 56px;
+    }
+
+    .md-pt-row {
+      padding-right: var(--md-space-3);
+      padding-left: var(--md-space-3);
+    }
+  }
+}

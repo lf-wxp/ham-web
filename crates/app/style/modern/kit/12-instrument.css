@@ -63,7 +63,7 @@
 
   /* 这些页面在手机上保留面板口径（设计板手机版口径折行），覆盖上方的视觉收起。 */
   @media (width < 480px) {
-    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page).md-page .md-panel-head-meta {
+    :is(.md-cw-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page).md-page .md-panel-head-meta {
       position: static;
       flex: 0 1 auto;
       width: auto;
@@ -77,11 +77,11 @@
   }
 
   /* 数字通信原理等仪器页的口径和脚注都是正文的一部分，长译文可以换行。 */
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page) .md-panel-head-title {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page) .md-panel-head-title {
     line-height: 1.55;
   }
 
-  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page) .md-panel-head-meta {
+  :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page) .md-panel-head-meta {
     min-width: 0;
     max-width: 100%;
     margin-left: auto;
@@ -91,16 +91,16 @@
   }
 
   @media (width < 720px) {
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page) .md-panel-head {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page) .md-panel-head {
       row-gap: var(--md-space-0-5);
     }
 
     /* 换行后口径与标题左对齐，覆盖上方手机档的自动外边距。 */
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page) .md-panel-head-title {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page) .md-panel-head-title {
       margin-right: 0;
     }
 
-    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page) .md-panel-head .md-panel-head-meta {
+    :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page, .md-ad-page, .md-pt-page) .md-panel-head .md-panel-head-meta {
       margin-left: 0;
     }
   }

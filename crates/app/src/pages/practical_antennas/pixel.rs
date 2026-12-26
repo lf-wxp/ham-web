@@ -1,4 +1,4 @@
-//! 实用天线专题速查：EFHW、磁环小环、接收天线与倒 V。
+//! 像素风旧版实用天线专题页：核心概念 + 天线对比表 + 制作与使用要点。
 
 use ham_web_core::practical_antennas::{
   PRACTICAL_ANTENNAS_CONCEPTS, PRACTICAL_ANTENNAS_TABLE, PRACTICAL_ANTENNAS_TIPS,
@@ -10,11 +10,8 @@ use crate::components::nec_template_link::NecTemplateLink;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
 
-use crate::util::set_title;
-
 #[component]
-pub fn PracticalAntennasPage() -> impl IntoView {
-  set_title("knowledge.practical-antenna-topics");
+pub(super) fn PixelPracticalAntennasPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("knowledge.practical-antenna-topics") subtitle=move || t("knowledge.how-to-choose-between")>
       <ConceptsSection title="核心概念" items=PRACTICAL_ANTENNAS_CONCEPTS />
