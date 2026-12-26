@@ -2216,6 +2216,152 @@ pub fn atp_wedge_geometry(display_width: f64) -> AtpWedgeGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 天线架设：页头架设剖面（三种支撑 + H/G/F/S 位置）
+// ---------------------------------------------------------------------------
+
+/// 天线架设页头剖面原稿 viewBox 宽高与显示高度上限（与 `87-antenna-installation.css` 一致）。
+pub const AI_FIGURE_VIEW_WIDTH: f64 = 320.0;
+/// 原稿 viewBox 高度。
+pub const AI_FIGURE_VIEW_HEIGHT: f64 = 172.0;
+/// viewBox 纵向起点（地面排线画到 y=174..181，留出底部余量）。
+pub const AI_FIGURE_VIEW_Y: f64 = 24.0;
+/// 显示高度上限。
+pub const AI_FIGURE_MAX_HEIGHT: f64 = 174.0;
+
+/// 天线架设页头剖面的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct AiFigureGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+fn ai_translate(dx: f64) -> String {
+  if dx.abs() < 0.005 {
+    return String::new();
+  }
+  format!(r#" transform="translate({} 0)""#, num(dx))
+}
+
+/// 格构塔的横档与交叉斜撑：只按塔自身坐标绘制，不随页宽拉伸。
+fn ai_lattice_markup() -> String {
+  let mut parts = String::new();
+  let mut y = 168.0;
+  while y >= 56.0 - 1e-9 {
+    let half = 12.0 - (168.0 - y) * 0.0345;
+    let _ = write!(
+      parts,
+      r#"<path d="M{:.1} {}H{:.1}"></path>"#,
+      240.0 - half,
+      num(y),
+      240.0 + half
+    );
+    y -= 14.0;
+  }
+  let mut y = 168.0;
+  while y > 56.0 + 1e-9 {
+    let h1 = 12.0 - (168.0 - y) * 0.0345;
+    let h2 = 12.0 - (154.0 - y) * 0.0345;
+    let _ = write!(
+      parts,
+      r#"<path d="M{:.1} {}L{:.1} {}" opacity=".55"></path>"#,
+      240.0 - h1,
+      num(y),
+      240.0 + h2,
+      num(y - 14.0)
+    );
+    y -= 28.0;
+  }
+  parts
+}
+
+fn ai_mark(x: f64, y: f64, mark: &str, tone: &str) -> String {
+  format!(
+    r#"<g class="md-ai-svg-key" data-tone="{tone}"><circle cx="{}" cy="{}" r="9"></circle><text x="{}" y="{}" text-anchor="middle">{mark}</text></g>"#,
+    num(x),
+    num(y),
+    num(x),
+    num(y + 3.4),
+  )
+}
+
+/// 天线架设页头剖面：从左到右是安全电力杆、便携撑杆（S1）、带拉线的桅杆（S2）、
+/// 格构铁塔（S3）、馈线进线与小屋，加 H/G/F/S 四个位置圆标。
+///
+/// 三种支撑、安全杆、小屋与圆标保持原尺寸，只按比例拉开间距；地面排线与
+/// S1–S3 标注随宽度重排。显示高度封顶 174px；不标米数刻度、不画安全区。
+#[must_use]
+pub fn ai_figure_geometry(display_width: f64) -> AiFigureGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    AI_FIGURE_VIEW_WIDTH,
+    AI_FIGURE_VIEW_HEIGHT,
+    AI_FIGURE_MAX_HEIGHT,
+  );
+  let extra = (vw - AI_FIGURE_VIEW_WIDTH).max(0.0);
+  let s1 = 66.0 + extra * 0.18;
+  let s2 = 156.0 + extra * 0.45;
+  let s3 = 240.0 + extra * 0.72;
+  let d1 = s1 - 66.0;
+  let d2 = s2 - 156.0;
+  let d3 = s3 - 240.0;
+  let d_r = extra;
+  let mut hatch = String::new();
+  let mut x = 14.0;
+  while x <= vw - 18.0 {
+    let _ = write!(hatch, "M{} 174l-5 7", num(x));
+    x += 12.0;
+  }
+  let lattice = ai_lattice_markup();
+  let wire_start = num(250.0 + d3 - d_r);
+  let hline = num(96.0 + d2);
+  let arrow = num(91.0 + d2);
+  let leader = num(112.0 + d2);
+  let marks = format!(
+    "{}{}{}{}",
+    ai_mark(96.0 + d2, 90.0, "H", "accent"),
+    ai_mark(108.0 + d2, 142.0, "G", "blue"),
+    ai_mark(294.0 + d_r, 132.0, "F", "green"),
+    ai_mark(44.0, 44.0, "S", "gold"),
+  );
+  let markup = format!(
+    concat!(
+      r#"<g class="md-ai-svg-ground" aria-hidden="true"><path d="M8 168H{ground_right}"></path><path d="{hatch}"></path></g>"#,
+      r#"<g class="md-ai-svg-safety" aria-hidden="true"><path d="M22 168V78"></path><path d="M12 84H32"></path><path d="M16 92H28"></path><path class="md-ai-svg-bolt" d="M24 38l-8 18h6l-3 14 12-19h-6l4-13z"></path></g>"#,
+      r#"<g class="md-ai-svg-s1" aria-hidden="true"{t1}><path d="M66 168V108"></path><path d="M66 108V96"></path><path d="M58 108H74"></path><path d="M66 150L52 168M66 150L80 168" opacity=".55"></path></g>"#,
+      r#"<g class="md-ai-svg-s2" aria-hidden="true"{t2}><path d="M156 168V66"></path><path d="M156 66L134 86M156 66L178 86"></path><path d="M156 74L138 108M134 114L116 160"></path><path d="M156 74L174 108M178 114L196 160"></path><circle class="md-ai-svg-ins" cx="136" cy="111" r="2.2"></circle><circle class="md-ai-svg-ins" cx="176" cy="111" r="2.2"></circle></g>"#,
+      r#"<g class="md-ai-svg-s3" aria-hidden="true"{t3}><path d="M228 168L234 52M252 168L246 52"></path>{lattice}<path d="M216 40H264"></path><path d="M240 52V40"></path><path d="M222 31V49M240 27V53M256 32V48"></path></g>"#,
+      r#"<g class="md-ai-svg-shack" aria-hidden="true"{tr}><path d="M274 168V152l16-9 16 9v16"></path><path d="M{wire_start} 150L274 158"></path><circle class="md-ai-svg-arr" cx="274" cy="158" r="3"></circle><path d="M290 168v8M283 176H297M286 180H294M289 184H291"></path></g>"#,
+      r#"<g aria-hidden="true"><path class="md-ai-svg-hline" d="M{hline} 164V100"></path><path class="md-ai-svg-hline" d="M{arrow} 106l5-6 5 6"></path><path class="md-ai-svg-leader" d="M{leader} 138l10-5"></path>{marks}</g>"#,
+      r#"<text class="md-ai-svg-tag" x="{s1}" y="190" text-anchor="middle">S1</text><text class="md-ai-svg-tag" x="{s2}" y="190" text-anchor="middle">S2</text><text class="md-ai-svg-tag" x="{s3}" y="190" text-anchor="middle">S3</text>"#,
+    ),
+    ground_right = num(vw - 8.0),
+    hatch = hatch,
+    t1 = ai_translate(d1),
+    t2 = ai_translate(d2),
+    t3 = ai_translate(d3),
+    tr = ai_translate(d_r),
+    lattice = lattice,
+    wire_start = wire_start,
+    hline = hline,
+    arrow = arrow,
+    leader = leader,
+    marks = marks,
+    s1 = num(s1),
+    s2 = num(s2),
+    s3 = num(s3),
+  );
+  AiFigureGeometry {
+    view_box: format!(
+      "0 {} {} {}",
+      num(AI_FIGURE_VIEW_Y),
+      num(vw),
+      num(AI_FIGURE_VIEW_HEIGHT)
+    ),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -3305,5 +3451,97 @@ mod tests {
     assert!(wide.markup.contains(&base.markup[first_start..first_end]));
     // 窄于原稿仍按原 viewBox
     assert_eq!(atp_wedge_geometry(300.0).view_box, "0 0 460 270");
+  }
+
+  #[test]
+  fn ai_figure_geometry_keeps_base_layout_at_natural_width() {
+    let base = ai_figure_geometry(320.0);
+    assert_eq!(base.view_box, "0 24 320 172");
+    assert!(!base.markup.contains("transform="));
+    assert!(base.markup.contains(r#"<path d="M8 168H312"></path>"#));
+    assert_eq!(base.markup.matches(" 174l-5 7").count(), 25);
+    // 格构塔首根横档与斜撑按原稿坐标绘制。
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M228.0 168H252.0"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M228.0 168L252.5 154" opacity=".55"></path>"#)
+    );
+    // 四个位置圆标与三个支撑标注。
+    assert!(base.markup.contains(
+      r#"<g class="md-ai-svg-key" data-tone="accent"><circle cx="96" cy="90" r="9"></circle><text x="96" y="93.4" text-anchor="middle">H</text></g>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<g class="md-ai-svg-key" data-tone="blue"><circle cx="108" cy="142" r="9"></circle><text x="108" y="145.4" text-anchor="middle">G</text></g>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<g class="md-ai-svg-key" data-tone="green"><circle cx="294" cy="132" r="9"></circle><text x="294" y="135.4" text-anchor="middle">F</text></g>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<g class="md-ai-svg-key" data-tone="gold"><circle cx="44" cy="44" r="9"></circle><text x="44" y="47.4" text-anchor="middle">S</text></g>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M250 150L274 158"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-ai-svg-tag" x="156" y="190" text-anchor="middle">S2</text>"#)
+    );
+    // 窄于原稿与非法宽度保持原几何。
+    assert_eq!(ai_figure_geometry(200.0), base);
+    assert_eq!(ai_figure_geometry(0.0), base);
+    assert_eq!(ai_figure_geometry(f64::NAN), base);
+  }
+
+  #[test]
+  fn ai_figure_geometry_spreads_supports_and_caps_height_when_wide() {
+    let base = ai_figure_geometry(320.0);
+    let wide = ai_figure_geometry(620.0);
+    let vw = redraw_view_width(620.0, 320.0, 172.0, 174.0);
+    assert_eq!(wide.view_box, format!("0 24 {} 172", num(vw)));
+    approx(620.0 * 172.0 / vw, 174.0);
+    let extra = vw - 320.0;
+    // 三种支撑与小屋按比例拉开间距，图形保持原尺寸（组内坐标不变，只加 translate）。
+    assert!(wide.markup.contains(&format!(
+      r#"<g class="md-ai-svg-s1" aria-hidden="true" transform="translate({} 0)">"#,
+      num(extra * 0.18)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<g class="md-ai-svg-s2" aria-hidden="true" transform="translate({} 0)">"#,
+      num(extra * 0.45)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<g class="md-ai-svg-s3" aria-hidden="true" transform="translate({} 0)">"#,
+      num(extra * 0.72)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<g class="md-ai-svg-shack" aria-hidden="true" transform="translate({} 0)">"#,
+      num(extra)
+    )));
+    assert!(wide.markup.contains(r#"<path d="M66 168V108"></path>"#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path d="M274 168V152l16-9 16 9v16"></path>"#)
+    );
+    // 地面线与排线、馈线入口与 S1–S3 标注随宽度重排。
+    assert!(wide.markup.contains(&format!("M8 168H{}", num(vw - 8.0))));
+    assert!(wide.markup.matches(" 174l-5 7").count() > 25);
+    assert!(wide.markup.contains(&format!(
+      r#"<path d="M{} 150L274 158"></path>"#,
+      num(250.0 + extra * 0.72 - extra)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text class="md-ai-svg-tag" x="{}" y="190" text-anchor="middle">S1</text>"#,
+      num(66.0 + extra * 0.18)
+    )));
+    assert_ne!(wide.markup, base.markup);
   }
 }

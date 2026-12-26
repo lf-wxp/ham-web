@@ -270,6 +270,10 @@
       margin-top: 0;
     }
 
+    .md-readpath[data-variant='two-steps'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .md-readpath[data-variant='four-steps'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

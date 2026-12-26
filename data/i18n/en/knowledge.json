@@ -3080,5 +3080,41 @@
   "knowledge.atp-chip-feedline": "Feedline loss · cable movement",
   "knowledge.atp-chip-pol": "Polarisation mismatch (linear vs circular 3 dB)",
   "knowledge.atp-chip-ground": "Ground reflection · nearby objects",
-  "knowledge.atp-chip-quant": "Reading quantisation"
+  "knowledge.atp-chip-quant": "Reading quantisation",
+  "knowledge.ai-kicker": "ANTENNAS / RIGGING",
+  "knowledge.ai-title-en": "ANTENNA INSTALLATION",
+  "knowledge.ai-support-count": {
+    "one": "{} support",
+    "other": "{} supports"
+  },
+  "knowledge.ai-related-count": {
+    "one": "{} related topic",
+    "other": "{} related topics"
+  },
+  "knowledge.ai-scope": "Quick reference only: pick a support in order S1–S3 (portable mast / mast / tower), then go through the four gates H/G/F/S on the section (height / guys / feedline / work safety). No wind or load checks, construction permits or regulatory rulings; the section is schematic and not to a metre scale.",
+  "knowledge.ai-readpath-support": "Pick support",
+  "knowledge.ai-readpath-gates": "Pass four gates",
+  "knowledge.ai-figure-title": "Erection section / SECTION",
+  "knowledge.ai-figure-scale-note": "Schematic · not to scale",
+  "knowledge.ai-figure-aria": "Erection section schematic: from left to right are a portable mast (a few metres), a guyed mast (10–20 m) and a tower (20 m and up); H marks height, G marks guys, F marks the feedline entry and ground, S marks the power lines and thunderstorm risk. The schematic is not to a metre scale; the source text is in the four gates below.",
+  "knowledge.ai-figure-note": "Schematic, not to scale; H/G/F/S match the four gates below.",
+  "knowledge.ai-readout-records": "Source entries",
+  "knowledge.ai-readout-tips-sub": "Height / Guys / Feedline / Safety",
+  "knowledge.ai-readout-records-sub": "{} + {} · all listed",
+  "knowledge.ai-ladder-title": "01 SUPPORT LADDER",
+  "knowledge.ai-ladder-intro": "The three supports form a ladder from low to high. The bars on the left show only the low-to-high order, not a metre scale; the tags are for scanning only.",
+  "knowledge.ai-ladder-aria": "Three support methods, low to high",
+  "knowledge.ai-tag-portable": "Temporary",
+  "knowledge.ai-tag-mast": "Base",
+  "knowledge.ai-tag-tower": "Large directional",
+  "knowledge.ai-gates-title": "02 FOUR GATES",
+  "knowledge.ai-gates-intro": "The four tips form four gates in the order height → guys → feedline → work safety, matching H/G/F/S on the section above. Gate names, abbreviations and excerpts are for scanning only; the small figures only mark positions, not dimensions, safe distances or quantities.",
+  "knowledge.ai-gates-aria": "Four erection tips",
+  "knowledge.ai-gate-guy": "Guy wires",
+  "knowledge.ai-gate-feedline": "Feedline entry",
+  "knowledge.ai-gate-safety": "Work safety",
+  "knowledge.ai-gate-height-short": "Higher is farther on VHF/UHF · HF by band",
+  "knowledge.ai-gate-guy-short": "Broken up with insulators",
+  "knowledge.ai-gate-feedline-short": "Arrester + nearby ground",
+  "knowledge.ai-gate-safety-short": "Away from power lines · stop in storms"
 }

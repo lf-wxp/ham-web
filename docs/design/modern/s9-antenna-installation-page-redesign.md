@@ -1,9 +1,11 @@
 # S9 · 天线架设页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-installation`（页面标题「天线架设」，注册表标题「天线架设」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_antenna_installation`（`docs/design/modern/s9/src/pages/pg_antenna_installation.js` + `s9/style/page-specific.css` 的 `.s9-ai-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_installation.rs` 仍是「页头 + 一张 3 行表格 + 4 条圆点列表」；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/antenna_installation.rs`、`crates/core/src/antenna_installation.rs::{SUPPORT_TYPES, INSTALL_TIPS}`
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/antenna-installation`（页面标题「天线架设」，注册表标题「天线架设」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_antenna_installation`（`docs/design/modern/s9/src/pages/pg_antenna_installation.js` + `s9/style/page-specific.css` 的 `.s9-ai-*` 段）。
+> **产品已落地（2026-12-26）**：现代风 `/antenna-installation` 已按本方案落成 S9「架设单」
+> （`crates/app/src/pages/antenna_installation/modern/`，13 个文件：页头架设剖面 + 4 项读数 → 01 支撑阶梯 → 02 架设四关）；
+> 像素风保留旧版「页头 + 一张 3 行表格 + 4 条圆点列表」（`pixel.rs`）。落地与审核记录见 §11、§12；未提交变更的审核与修复追踪见 [§12.1](#refactory-review)。
+> **功能基线**：`crates/app/src/pages/antenna_installation/`、`crates/core/src/antenna_installation.rs::{SUPPORT_TYPES, INSTALL_TIPS}`
 > 与路由外壳的**现行全部功能**——
 > 3 种支撑方式（方式 / 规模 / 用途）、4 条架设要点；
 > 页尾「自测 3 题」（`/antenna-installation → 天线`）与「相关主题」**3 条**（射频安全 / 接地与防雷 / 天线型式）。
@@ -13,8 +15,8 @@
 > **设计板位置**：`/antenna-installation` 从 7 行的**路由骨架板**原位重画为页面级板 `pg_antenna_installation`
 > （`key: 'antennas'`、签名 `read`、数据契约 `OVR-/antenna-installation`）。
 > 本次把 `pg_antenna_installation` 加入 `PROMOTED_PAGE_BOARDS`；`S9.pages` 仍为 **198** 张：页面级 **186**、骨架 **0**、规格 / 组件板 **12**。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次只修改设计板（页面板 / constants / core 契约 / page-specific.css）与文档；没有修改 `crates/` 的任何产品代码与数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文原设计阶段只描述 S9 设计；
+> 产品落地方式与取舍见 §11（现代风按 §11 落地，像素风保留旧版三块）。
 
 ---
 
@@ -634,3 +636,72 @@ node --check docs/design/modern/s9/src/core.js
 | C2 | 拉线用绝缘子分段，避免拉线感应电流影响天线方向图。 |
 | C3 | 馈线进入室内前加装避雷器并就近接地。 |
 | C4 | 架设远离电力线，雷雨天气停止操作并断开天线。 |
+
+
+---
+
+## 11. 产品落地记录（2026-12-26）
+
+现代风 `/antenna-installation` 已按本方案落成 S9「架设单」（RIGGING PLAN），像素风保留旧版「页头 + 一张 3 行表格 + 4 条圆点列表」。维度保持与设计板一致（无筛选 / 排序 / 搜索 / 详情 / 收藏 / 导出 / 计算 / 存储），审核与验证见 §12。
+
+- **文件与划分**：`crates/app/src/pages/antenna_installation/mod.rs` 按皮肤派发（设标题 `shell.antenna-installation`，两套皮肤共用 `data::use_knowledge_i18n()`）；旧 `antenna_installation.rs` 拆为 `pixel.rs`（`PixelAntennaInstallationPage`，保留 `KnowledgePage` + `TableSection` + `BulletSection` 与 `min-w-[560px]` 旧表）。现代风拆为 `crates/app/src/pages/antenna_installation/modern/` 的 13 个文件（11 个视图 / 文案文件 + `tests.rs` + `mod.rs`）：`page.rs`（页头、读数与 01 支撑阶梯同步挂载，02 架设要点包 `Deferred`，占位 `26rem`）、`head.rs`（`ModernInstrumentHead` + 两档读法索引 + 带 `SCOPE` 标签的范围说明）、`figure.rs`（架设剖面卡片：头 / SVG 区 / S1–S3 标注 / H/G/F/S 图例 / 读图注）、`figure_svg.rs`（按自身宽度重绘的剖面 SVG）、`readouts.rs`（共用 `ModernReadoutBand` 的 `Measured` 版式）、`ladder_panel.rs`、`ladder_row.rs`（S1–S3 一级）、`gates_panel.rs`、`gate_row.rs`（C1–C4 一关）、`gate_figure.rs`（56×56 位置小图）、`labels.rs`（计数、口径与词条键）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, core_text_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`。共享组件扩展：`kit_modern/instrument_parts/read_path.rs` 新增 `ReadPath::TwoSteps(&'static [ReadPathItem; 2])`（`data-variant="two-steps"`，窄屏两列等宽，`80-instrument-parts.css` 补 `<720` 两列规则），供两档读法的仪器页复用；未新增跨页通用组件。位置小图沿用页内静态 `inner_html` 组件（仿 `practical_antennas/modern/glyph.rs`）。
+- **数据口径与 core 派生**（`crates/core/src/antenna_installation.rs` 与 `page_head_svg.rs`，均有单测）：`SUPPORT_TYPES`（3 行 × 3 字段）与 `INSTALL_TIPS`（4 条）仍为唯一事实；新增 `InstallSupport` / `INSTALL_SUPPORTS`（`no` S1–S3、`key`、`tone`、`level` 1–3）、`InstallGate` / `INSTALL_GATES`（`no` C1–C4、`key`、`mark` H/G/F/S、`tone`）、`install_record_count()`（3 + 4 = 7）与 `install_scale_head()`（在 `，` / `,` 处截取规模首段，`数米` / `10–20m` / `20m+`）；`page_head_svg::ai_figure_geometry()`（原稿 320 × 172、viewBox 起点 y = 24、显示高度上限 174；三种支撑与安全杆 / 小屋 / 圆标保持原尺寸，按 0.18 / 0.45 / 0.72 比例拉开间距，地面排线与 S1–S3 标注重排）。
+- **i18n**：新增 30 条三语 `knowledge.ai-*` 词条（含 `ai-support-count` / `ai-related-count` 的 en / es 复数变体）；复用既有词条：`shell.antenna-installation`、`knowledge.height-guys-masts-towers`、`common.support-methods`、`common.erection-notes`、`common.related-topics`、`common.method` / `common.scale` / `common.uses`、`knowledge.dm-kind-count`（`{} 种`）、`exam.formula-item-count`（`{} 条`）、`knowledge.rst-level-count`（`{} 级`）、`knowledge.cw-tip-count`（`{} 条要点`，避免与 `knowledge.ai-tip-count` 中文重复）、`common.lines`（`{} 行`）、`radio.altitude-label`（关名「高度」，避免与既有中文「高度」重复）、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`。已执行 `cargo make i18n-pack`（en / es 各 9,066 条；`i18n-check`、`knowledge-i18n-check` 通过）；知识库词典仍为原有 13 条正文（未新增原文）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/87-antenna-installation.css`（53 个 `md-ai-*` 类，其中 `md-ai-title-en` / `md-ai-count` / `md-ai-scope` 走共享页头规则），在 `kit.css` 注册；`09-page-head.css`（19 处页面名单 + 后缀 / 计数 / 范围说明）、`12-instrument.css`（6 处页面名单）与 `interaction.css`（`read` 签名面板标题章号自动编号的两处排除名单）加入 `.md-ai-page` 与 `md-ai-*`；`80-instrument-parts.css` 补 `[data-variant='two-steps']` 两列规则；`instrument_head.rs` 仪器页清单计入本页（45 页）；同步[类名索引](../../ui/modern-classes.md)（5,154 → 5,207 个类，253 → 254 组）与[现代风规范](../../ui/modern.md)（网格页头名单、44 → 45 仪器页、`.md-ai-*` 页面专属类行、已落地 SVG 表）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` / `NO CALC · 只读` 签名徽标、页头 intro 里的「3 行与 4 条原文逐字照录 / 页尾自测与相关主题由路由外壳追加」、两块面板的来源 / 派生脚注（`ham_web_core::antenna_installation::{SUPPORT_TYPES, INSTALL_TIPS}` 与「原文整句在每条里，未补做法与数值」）、面板 meta 的「原文照录」尾巴、设计板专用的 03 页尾 / 状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板；页头计数写作 `3 种支撑 · 4 条要点 · 3 条相关主题`；范围说明合并原 intro 与 scope 为「只做速查…」单段；01 说明改写为读图提示（竖条只表示层级、不是米数比例、标签只用于扫读）；02 说明保留四关键读法与「小图只标位置，不表示尺寸、安全距离或数量」；读数小注改写为读者语言（`3 行 + 4 条 · 全部列出`、相关主题列实际名称）；页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024 / 900 / 720 / 640 / 480` 对应产品 `(width < 1024 / 900 / 720 / 480)`；640 / 720 档只影响设计板标题字号，产品沿用共享仪器页 30 / 26 / 24px；设计板 360 设备档并入 `<480`。
+  - **关名「高度」复用既有词条**：`gate_name_key("height")` 复用 `radio.altitude-label`（中文即「高度」；en / es 为 `Altitude` / `Altitud`），避免与既有中文释义重复而破坏 `zh_reverse()` 唯一映射；`knowledge.ai-gate-*` 只登记拉线 / 进线 / 作业安全三条。
+  - **缩略规模文本**：`install_scale_head()` 在已翻译的规模文本上按 `，` / `,` 截取首段（`数米` / `A few metres` / `Pocos metros`），只截取、不改写、不补单位。
+  - **页头顺序与右栏**：读法索引在前、范围说明在后；`<1024` 页头主体（`md-ai-head-main`）`grid-row: 4`、右栏（剖面）`grid-row: 5` 铺满整宽、栏距 24px（同设计板 `.s9-ai-head` 列向顺序），`≥1024` 右栏定宽 340px。
+  - **剖面无障碍**：`role="img"` 与完整三语 `aria-label` 只挂在剖面 SVG 区（`.md-ai-figure-body`）；`.md-ai-figure-head`、S1–S3 标注、H/G/F/S 图例与读图注在其外作为可见文字，读屏可单独读出；内层 SVG `aria-hidden="true"`；四关小图与层叠竖条 `aria-hidden="true"`。
+  - **面板内距**：两块面板走 `ModernPanel` 默认正文内距（四向 14px，不用 `flush`）；设计板 16px 面板内距收口到 14px；最后一行 `padding-bottom: 0`，底距等于面板正文 14px，不靠脚注撑开。
+  - **面板说明行宽**：两块面板的 `.md-ai-intro` 沿用设计板 `.s9-ai-intro-p` 的 `max-width: 96ch`，宽屏长译文按设计换行（三语实测见 §12 占位实测）。
+  - **读数带**：走共享 `ModernReadoutBand` 的 `Measured` 版式（中性色 / 非等宽 / 26px，与设计板四色等宽 24px 的已登记取舍同前页）；设计板在 `≤1024` 排 2 × 2，本页在 `87-antenna-installation.css` 补 `<1024` 的 2 列与上边线规则。
+  - **标题层级与语义**：面板标题 `h2`（`title_id` + `aria_labelledby`），阶梯行名与关名 `h3`（设计板 `h4` 改一级，避免跳级）；`role="list"` / `role="listitem"` 带三语 `aria-label`。
+  - **中文最小字号**：`<480` 规模等宽字保留 `--md-text-xs`（12px），未沿用设计板 11.5px，满足中文含汉字小字 ≥ 12px；纯编号 / 缩写（S1–S3、C1–C4、H/G/F/S）保持 9–11px。
+  - **占位实测**：`02` 架设要点包 `Deferred`，占位 `26rem`（416px）；开发构建三语 × 14 档实测最低 430px（中文 1023 / 900px），英 438px / 西语 473px（1023 / 900px，占位低于实测下限）。
+
+<a id="review"></a>
+
+## 12. 产品审核与验证（2026-12-26）
+
+- **结构复核**：逐项比对设计板 `pg_antenna_installation`（§2.4 结构图 / §3 / §4 / §5）：页头架设剖面（S1–S3 + 安全杆 / 馈线小屋 / H/G/F/S 四圆标 + 规模行 + 四关键图例 + 读图注）、4 项读数、01 支撑阶梯（S1–S3 + 层叠竖条 + 标签 + 规模 / 用途）、02 架设四关（C1–C4 + H/G/F/S 方框 + 关名 / 摘录 / 原文 + 56×56 位置小图）全部落地，数值与原文逐字与设计板 / core 一致；无新增能力（无搜索 / 筛选 / 排序 / 详情 / 收藏 / 导出 / 计算 / 存储），页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **文案复核**：`modern/tests.rs` 的 `reader_copy_has_no_design_notes` 直读 zh / en / es 源词典，覆盖全部 30 条 `knowledge.ai-*` 文案（含 en / es 复数形态），禁止串逐项命中「逐字照录 / 原文顺序 / 原文照录 / 呈现派生 / 取自 core / crates/ / 路由外壳 / 页尾 / 版式状态 / 数据契约 / 族级参考 / STATIC / SIG · / 不写 URL / 外壳追加 / 全量上页」及 en / es 同义串；e2e 在页面上再查一遍 17 个设计说明串与 `{}` / `undefined`。
+- **核心与单测**：`cargo test -p ham-web-core --lib antenna_installation` 5/5（原 `installation_data_populated` + 支撑 / 要点元数据对齐 + 计数 7 + 规模首段截取）；`cargo test -p ham-web-core --lib ai_figure_geometry` 2/2（原稿几何 + 宽幅重绘 / 高度封顶 / 非法宽度回退）；`cargo test -p ham-web-app antenna_installation` 3/3（计数与口径、词条键映射、设计说明清理）。
+- **占位实测**：开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典；`.md-ai-intro` 已按设计板限宽 `96ch`）实测 02 架设要点最低 430px（中文 1023 / 900px），英 438px / 西语 473px（1023 / 900px）；占位取 `26rem`（416px ≤ 430px），首帧不向上收缩。`antenna_installation_modern.spec.ts` 用 `MutationObserver` 守卫页头 + 01 支撑阶梯首帧同步、02 分批挂载、首帧占位不高于实高（并在 9 档宽度复核挂载后高度 ≥ 416px）；`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测横向溢出 0；中文含汉字叶子标签最小字号 12px；纯编号 / 缩写保持 9–11px。`≥1024` 右栏 340px、剖面高 173–174px 且 `getScreenCTM()` 横纵缩放一致（无拉伸）；`<1024` 右栏与页头同宽、剖面随栏宽重绘且高度 ≤ 175px、位于读法 / 范围说明之后；读数 4 列 → `<1024` 2 列；四关 `150 / 1fr / 64` → `<1024` `132 / 1fr / 56` → `<900` 两行式 → `<480` 小图 48px；面板四向内距 14px、面板标题不被 `read` 签名自动编号。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_installation_modern.spec.ts --workers=1` **11/11**（结构、三语 × 13 档版式、剖面重绘与高度上限、Deferred 分批与占位、5 组 axe、像素风冒烟；dev 产物需合并 `data/knowledge-i18n/{en,es}.json`，见 `docs/engineering/testing.md`）；`MOBILE_ONLY=/antenna-installation` 与 `I18N_ONLY=/antenna-installation`（像素风 / 现代风各一遍）各 3/3；`table_names.spec.ts` 54/55（`/antenna-installation` 的「支撑方式」通过；唯一失败是 `/stats` 日历周高，与本页无关，属开发服字体未就绪的环境抖动）。
+- **静态守卫与门禁**：`cargo make ci` 通过（fmt / clippy / 全量单测 / i18n 9,066 条三语一致 / `check-ui` / `check-structure` 5,207 个 `md-*` 类与索引一一对应 / 知识库译文 / 设计板 / press / 数据产物 / release 前端构建 / `size-check` 68 项均在预算内）；`e2e-check`（495 条 journey）通过。release 实测（审核修复后复测）：主包 wasm raw **13,132,919 B**、br **3,273,542 B**（预算 3,290,000 B，余量 16,458 B ≈ 0.50%）；样式表 raw **1,767,538 B**、br **149,281 B**（预算 150,500 B，余量 1,219 B ≈ 0.81%）；JS 胶水 br **16,803 B**、`sw.js` br **5,240 B**、`decode-worker.js` **2,896 B**。预算上限不变，`perf-budget.json` 基线已同步；增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker。
+
+<a id="refactory-review"></a>
+
+## 12.1 未提交变更审核与修复追踪（2026-12-26）
+
+> 对象：相对 `feat/s9` HEAD `12a2a2c7` 的工作区变更（审核开始时 36 个已暂存文件，+2929 / −128；复核时 37 个文件，+2947 / −135；本轮修复 AI-4…AI-9 并还原 en / es 词典格式重排后，最终 37 个文件，+2830 / −77，含 §12、`performance.md` 与 `perf-budget.json`）。
+> 依据：refactory-review。主路径（页头架设剖面、01 支撑阶梯、02 架设四关、像素风旧页）已走通。未发现 P1。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+> 取舍：审核过程中 §12、体积基线与 `perf-budget.json` 曾停在未暂存区；复核时已全部进入暂存区，不另开缺陷。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| AI-1 | 低 | `docs/ui/modern.md` 网格页头名单 | `:is(...)` 选择器名单漏了 `.md-ai-page`，同句正文已写「天线架设共用」，`09-page-head.css` 已加入该类 | 把 `.md-ai-page` 补进文档选择器名单，接在 `.md-atp-page` 之后 | 已修 |
+| AI-2 | 低 | `modern/tests.rs` `reader_copy_has_no_design_notes` | 只通过运行时 `t()` 核中文 26 条词条；en / es 若漏进设计期用语，这条单测抓不到 | 按近页先例直读 `data/i18n/{zh,en,es}/knowledge.json` 的全部 30 条 `knowledge.ai-*`（含复数形态），并核 en / es 不含汉字与拉丁设计期用语 | 已修 |
+| AI-3 | 低 | 本文文首 | 写「未提交变更的审核与复验见 §12.1」，当时 §12 只有落地验证记录，没有 §12.1 | 补本节作为审核与修复追踪，文首与 `docs/README.md` 改指向本节 | 已修 |
+| AI-4 | 低 | `87-antenna-installation.css` `.md-ai-intro` | 未登记偏离原型：面板说明缺设计板 `.s9-ai-intro-p` 的 `max-width: 96ch`（1440 下长译文拉满 1106px，en / es 少折一行） | 补 `max-width: 96ch`；三语 × 14 档复测占位下限（430 / 438 / 473px）并同步 `performance.md` §2 与本文 §11 / §12 | 已修 |
+| AI-5 | 低 | `modern/ladder_row.rs`、`modern/gate_row.rs` | 规范：阶梯行名 / 关名 `h3` 生成 `md-ai-*-name` 的 `id`，但全仓没有 `aria-labelledby` / CSS / e2e 引用，属无效属性 | 删除未引用的 `name_id` 与 `h3` 的 `id` | 已修 |
+| AI-6 | 低 | `e2e/tests/antenna_installation_modern.spec.ts` | 测试：剖面重绘只断言 `viewBox` 宽 `>= 320`，无法区分按宽度重绘与不重绘 + CSS 限高 | 采集 `svgViewBoxW` 与 S1–S3 的 `x` 间距；390–1023px 断言 `viewBox` 宽 `> 320` 且支撑间距 `> 174`，其余档 `>= 320` / `>= 174` | 已修 |
+| AI-7 | 低 | 本文 §12.1 | 文档：审核记录头部写「复核时 37 个文件，+2947 / −135」，与实际暂存 diff（+3043 / −135）不符 | 按本轮最终暂存 diff 更新头部数字 | 已修 |
+| AI-8 | 低 | `data/i18n/en/knowledge.json`、`es/knowledge.json` | 规范：顺带把约 41 条既有复数对象从单行重排为多行（各 +123 行），与本次需求无关 | 从 HEAD 还原既有条目格式，只保留新增 30 条 `knowledge.ai-*`（JSON 语义比对仅 30 条新增） | 已修 |
+| AI-9 | 低 | `data/i18n/{zh,en,es}/knowledge.json` `ai-gates-intro`、e2e `COPY` | 文案：「与页头剖面的 H/G/F/S 同一套键」/ `using the same keys` 带数据契约口吻 | 改写为「一一对应」/ `matching` / `que corresponden a`，同步三语词典与 e2e 逐字断言 | 已修 |
+
+### 12.1.1 修复后验证
+
+> 2026-12-26，数字来自当前工作区实测。AI-1…AI-9 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单）、`cargo make check-structure`（5,207 个 `md-*` 类与索引一一对应；文档内链与 `§N` 引用可解析）、`cargo make i18n-pack`（en / es 各 9,066 条）、`cargo make i18n-check`（三语各 9,066 条一致、中文释义唯一、无死条目、运行时语言包与源词典一致）、`cargo make e2e-check`（495 条 journey）均通过；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 与 `cargo clippy -p ham-web-core -- -D warnings` 零告警。
+- **单测**：`cargo test -p ham-web-app antenna_installation` 3/3（`reader_copy_has_no_design_notes` 直读 zh / en / es 源词典，30 条 `knowledge.ai-*` 含复数形态）；`cargo test -p ham-web-core --lib antenna_installation` 5/5（`ai_figure_geometry` 2/2 未受本轮改动影响，前次已通过）。
+- **开发服 3000**：先把已有 `dist/data/knowledge-i18n/{en,es}.json` 拷进 `target/dev-dist`（trunk 重建会清掉该目录，缺词典时 en / es 会停在「支撑名译文」前置断言，属 `testing.md` 记载的环境问题）。随后 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_installation_modern.spec.ts --workers=1` **11/11**（含新增的 390–1023px 剖面加宽与 S1–S3 间距断言）；`MOBILE_ONLY=/antenna-installation` 与 `I18N_ONLY=/antenna-installation` 在现代风 / 像素风三语各 **3/3**。
+- **Release 与体积**：`cargo make build-web` 通过、`cargo make size-check` **68 项均在预算内**；release 实测主包 wasm raw **13,132,919 B**、br **3,273,542 B**（预算 3,290,000 B，余量 16,458 B ≈ 0.50%）；样式表 raw **1,767,538 B**、br **149,281 B**（预算 150,500 B，余量 1,219 B ≈ 0.81%）；JS 胶水 br **16,803 B**、`sw.js` br **5,240 B**、`decode-worker.js` **2,896 B**。`perf-budget.json` 基线已同步，预算上限不变。三语 × 14 档复测 02 架设要点最低 430 / 438 / 473px，占位 `26rem`（416px）仍低于下限。
+- **未跑**：全量 `cargo make check`（全仓单测与 pixel / press / explanations / data-sync 等未受影响守卫）与全量 e2e。本轮只改天线架设页的说明行宽、两处无效 `id`、一句三语文案、词典格式还原与 e2e 断言，相关守卫与 release 构建已逐项覆盖；未受影响部分沿用前次 `cargo make check` 通过记录。

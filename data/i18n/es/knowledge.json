@@ -3080,5 +3080,41 @@
   "knowledge.atp-chip-feedline": "Pérdida de línea · movimiento del cable",
   "knowledge.atp-chip-pol": "Desacople de polarización (lineal frente a circular 3 dB)",
   "knowledge.atp-chip-ground": "Reflexión en el suelo · objetos cercanos",
-  "knowledge.atp-chip-quant": "Cuantización de la lectura"
+  "knowledge.atp-chip-quant": "Cuantización de la lectura",
+  "knowledge.ai-kicker": "ANTENAS / MONTAJE",
+  "knowledge.ai-title-en": "INSTALACIÓN DE ANTENAS",
+  "knowledge.ai-support-count": {
+    "one": "{} soporte",
+    "other": "{} soportes"
+  },
+  "knowledge.ai-related-count": {
+    "one": "{} tema relacionado",
+    "other": "{} temas relacionados"
+  },
+  "knowledge.ai-scope": "Solo consulta rápida: elige el soporte en orden S1–S3 (mástil portátil / mástil / torre) y luego recorre las cuatro puertas H/G/F/S en la sección (altura / vientos / entrada de línea / seguridad en obra). No incluye comprobaciones de viento o carga, permisos de obra ni dictámenes reglamentarios; la sección es esquemática y no está a escala en metros.",
+  "knowledge.ai-readpath-support": "Elegir soporte",
+  "knowledge.ai-readpath-gates": "Pasar cuatro puertas",
+  "knowledge.ai-figure-title": "Sección de montaje / SECTION",
+  "knowledge.ai-figure-scale-note": "Esquema · no a escala",
+  "knowledge.ai-figure-aria": "Sección de montaje esquemática: de izquierda a derecha hay un mástil portátil (pocos metros), un mástil con vientos (10–20 m) y una torre (más de 20 m); H marca la altura, G los vientos, F la entrada de la línea y la puesta a tierra, S las líneas eléctricas y el riesgo de tormenta. El esquema no está a escala en metros; el texto original está en las cuatro puertas de abajo.",
+  "knowledge.ai-figure-note": "Esquema · no a escala; H/G/F/S corresponden a las cuatro puertas de abajo.",
+  "knowledge.ai-readout-records": "Entradas de origen",
+  "knowledge.ai-readout-tips-sub": "Altura / Vientos / Línea / Seguridad",
+  "knowledge.ai-readout-records-sub": "{} + {} · todo listado",
+  "knowledge.ai-ladder-title": "01 MÉTODOS DE SOPORTE",
+  "knowledge.ai-ladder-intro": "Los tres soportes forman una escalera de menor a mayor altura. Las barras de la izquierda solo indican el orden de menor a mayor, no una escala en metros; las etiquetas son solo para ojear.",
+  "knowledge.ai-ladder-aria": "Tres métodos de soporte, de menor a mayor",
+  "knowledge.ai-tag-portable": "Temporal",
+  "knowledge.ai-tag-mast": "Base",
+  "knowledge.ai-tag-tower": "Gran direccional",
+  "knowledge.ai-gates-title": "02 CUATRO PUERTAS",
+  "knowledge.ai-gates-intro": "Los cuatro puntos forman cuatro puertas en el orden altura → vientos → entrada de línea → seguridad en obra, que corresponden a H/G/F/S de la sección de arriba. Los nombres, abreviaturas y extractos solo sirven para ojear; los iconos solo marcan posiciones, no dimensiones, distancias de seguridad ni cantidades.",
+  "knowledge.ai-gates-aria": "Cuatro puntos de izado",
+  "knowledge.ai-gate-guy": "Vientos",
+  "knowledge.ai-gate-feedline": "Entrada de línea",
+  "knowledge.ai-gate-safety": "Seguridad en obra",
+  "knowledge.ai-gate-height-short": "En VHF/UHF más alto es más lejos · HF según banda",
+  "knowledge.ai-gate-guy-short": "Segmentados con aisladores",
+  "knowledge.ai-gate-feedline-short": "Descargador + toma de tierra cercana",
+  "knowledge.ai-gate-safety-short": "Lejos de líneas eléctricas · parar con tormenta"
 }
