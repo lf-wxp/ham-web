@@ -1,0 +1,546 @@
+/* ============================================================
+   听题模式 /listen（现代风 · S9 听题收信机）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_listen.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-listen-*` 段，
+   以及 `docs/design/modern/s9-listen-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 / 副标题）→ 接收机（题源 + 随机、
+   第 N / M 题与只读进度、四段阶段轨、走带、行为注）→ 题面（共享只读
+   QuestionCard）→ 调谐（语速 / 思考 / 解析）。走带在题面之前；全页唯一
+   实心行动色是播放键，题源选中是蓝色 Chip，阶段轨的当前步用行动色描边 +
+   浅底 + 6px 方点，不用绿色暗示对错。
+   设计板的页头签名标签、状态 / 数据契约面板与示意样本注不进产品页。
+   断点归一化为 `(width < 900px)` / `(width < 720px)` / `(width < 640px)` /
+   `(width < 480px)`；色相只走 token。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头 ---------- */
+  .md-listen-page .md-page-head .md-article-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .md-listen-page .md-page-head .md-lede {
+    max-width: 72ch;
+  }
+
+  .md-listen-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-5);
+  }
+
+  /* ---------- 接收机 ---------- */
+  .md-listen-receiver {
+    overflow: hidden;
+  }
+
+  /* 面板 meta 在窄列里允许折行，长译文不把面板头撑出版心。 */
+  .md-listen-receiver .md-panel-head-meta,
+  .md-listen-tuning .md-panel-head-meta {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .md-listen-alert {
+    padding: var(--md-space-3) var(--md-panel-pad) 0;
+  }
+
+  /* 题源行：题源 Chip + 随机开关（同一行；窄屏折成「标签 + 开关」/「题源」两行）。 */
+  .md-listen-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2) var(--md-space-3-5);
+    padding: var(--md-space-3) var(--md-panel-pad);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-listen-source-label {
+    flex: none;
+  }
+
+  .md-listen-chips {
+    min-width: 0;
+  }
+
+  .md-listen-shuffle {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-left: auto;
+  }
+
+  .md-listen-switch-state {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  /* 状态区：左 4fr 读数、右 6fr 阶段轨；<900 叠成单列。 */
+  .md-listen-status {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: var(--md-space-5);
+    align-items: start;
+    padding: var(--md-space-4) var(--md-panel-pad) var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-listen-now {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  /* 进度大读数：当前题号 44px 等宽，`第` / `/ M` / `题` 13px，数字与单位分开。 */
+  .md-listen-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1;
+  }
+
+  .md-listen-count-no {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-listen-count-empty {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .md-listen-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* 分类码（`P 1.1.1`）：等宽 ASCII，11px 与设计板 `.s9-listen-meta .s9-mono` 一致（§3.3）。 */
+  .md-listen-meta-code {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 只读进度条：3px 高，不可拖、不可聚焦；填充只随 `(index + 1) / total` 增长。
+     首次有题后只播一次 scaleX，之后切题瞬时到位（方案 §3.5）。
+     设计板的 1px 圆角不进产品：现代风圆角只走 `--md-r-*` 阶梯（最小 4px），
+     3px 细条上按直角处理，已登记为 §7.2 差异。 */
+  .md-listen-progress {
+    display: block;
+    width: 100%;
+    height: 3px;
+    margin-top: var(--md-space-0-5);
+    overflow: hidden;
+    background-color: var(--md-surface-3);
+  }
+
+  .md-listen-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--md-accent);
+    transform: scaleX(var(--md-listen-fill, 0));
+    transform-origin: left center;
+  }
+
+  .md-listen-progress[data-grow="1"] .md-listen-progress-fill {
+    animation: md-listen-fill var(--md-dur-slow) var(--md-ease) backwards;
+  }
+
+  @keyframes md-listen-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .md-listen-state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-0-5);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-listen-state-en {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+
+  .md-listen-lamp {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    background-color: var(--md-accent);
+  }
+
+  /* 四段阶段轨：固定顺序、不可点、不进 Tab 链。 */
+  .md-listen-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-listen-step {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-listen-step[data-state="done"] {
+    border-color: var(--md-border-strong);
+    background-color: var(--md-surface);
+  }
+
+  .md-listen-step[data-state="now"] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-listen-step[data-off="1"] {
+    border-style: dashed;
+  }
+
+  .md-listen-step-top {
+    display: flex;
+    min-height: 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-1);
+  }
+
+  .md-listen-step-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    letter-spacing: 0.06em;
+  }
+
+  .md-listen-step[data-state="done"] .md-listen-step-no,
+  .md-listen-step[data-state="now"] .md-listen-step-no {
+    color: var(--md-fg);
+  }
+
+  .md-listen-step-mark {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-fg);
+  }
+
+  .md-listen-check {
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-listen-now-mark {
+    width: 6px;
+    height: 6px;
+    background-color: var(--md-accent);
+  }
+
+  .md-listen-step-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-listen-step[data-off="1"] .md-listen-step-name {
+    color: var(--md-fg-muted);
+  }
+
+  .md-listen-step[data-state="now"] .md-listen-step-name {
+    color: var(--md-accent-ink);
+  }
+
+  .md-listen-step-meta {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  /* 走带：三键 + 位置注（窄屏折两行 / 三行）。 */
+  .md-listen-transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-panel-pad);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-listen-play {
+    min-width: 136px;
+    justify-content: center;
+  }
+
+  .md-listen-save {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-listen-save-ico {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--md-accent-ink);
+  }
+
+  .md-listen-save-ico svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 行为注：顺序 / 随机记位置、暂停重读、设置保存、锁屏提示。 */
+  .md-listen-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-4);
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-listen-notes-tune {
+    padding: var(--md-space-3) 0 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 题面 ---------- */
+  /* 题面面板自带一层描边；内层共享题卡的描边压平，避免双 border（设计板一个面板一层）。 */
+  .md-listen-question {
+    overflow: hidden;
+  }
+
+  .md-listen-question .md-q {
+    border: 0 !important; /* important-ok: 压 02-question.css 的 .md-q 硬覆盖，外层面板已有一层描边 */
+    border-radius: 0 !important; /* important-ok: 同上 */
+    box-shadow: none;
+  }
+
+  .md-listen-question .md-expl {
+    margin: var(--md-space-3-5) var(--md-panel-pad) var(--md-panel-pad);
+  }
+
+  .md-listen-question-state {
+    padding: var(--md-panel-pad);
+  }
+
+  /* ---------- 调谐 ---------- */
+  .md-listen-tuning-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  .md-listen-tune {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    align-items: start;
+  }
+
+  .md-listen-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--md-space-1-5);
+  }
+
+  .md-listen-field-label {
+    display: block;
+  }
+
+  .md-listen-switch-row {
+    display: flex;
+    min-height: var(--md-control-h);
+    align-items: center;
+    gap: var(--md-space-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.5;
+  }
+
+  .md-listen-help {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 断点 ---------- */
+  @media (width < 900px) {
+    .md-listen-status {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-3-5);
+    }
+  }
+
+  @media (width < 720px) {
+    .md-listen-page .md-page-head .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-listen-count-no {
+      font-size: 40px;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-listen-now-label {
+      display: none;
+    }
+
+    .md-listen-meta {
+      display: none;
+    }
+
+    .md-listen-source {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-listen-source-label {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-listen-chips {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .md-listen-shuffle {
+      grid-column: 2;
+      grid-row: 1;
+      margin-left: 0;
+    }
+
+    .md-listen-transport {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+    }
+
+    .md-listen-save {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-left: 0;
+      white-space: normal;
+    }
+
+    .md-listen-tune {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-listen-step-meta {
+      display: none;
+    }
+
+    .md-listen-step[data-state="done"] .md-listen-step-mark {
+      display: none;
+    }
+
+    .md-listen-step-top {
+      justify-content: flex-start;
+      gap: var(--md-space-0-5);
+    }
+
+    .md-listen-count-no {
+      font-size: 36px;
+    }
+
+    .md-listen-transport {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-listen-prev {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-listen-play {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .md-listen-next {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .md-listen-save {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-listen-progress[data-grow="1"] .md-listen-progress-fill {
+      animation: none;
+    }
+
+    .md-listen-step {
+      transition: none;
+    }
+  }
+}

@@ -42,6 +42,9 @@ pub fn ModernPanel(
   /// 以面板标题作为区域名的 `aria-labelledby` 引用（传「标题的 id」）。
   #[prop(optional, into)]
   aria_labelledby: Option<String>,
+  /// 区域名与可见标题不同时传入（听题页题面沿用「当前题目」）。空串不渲染。
+  #[prop(optional, into)]
+  aria_label: Option<TextValue>,
   /// 标题元素的 id（`<nav aria-labelledby="…">` 这类跨元素引用用）。
   #[prop(optional, into)]
   title_id: Option<String>,
@@ -79,12 +82,19 @@ pub fn ModernPanel(
     .into_any(),
   };
 
+  let aria_name = aria_label;
   view! {
     <section
       id=id
       class=cn(&["md-panel md-panel-flush", &class])
       tabindex=tabindex
       aria-labelledby=aria_labelledby
+      aria-label=move || {
+        aria_name.as_ref().and_then(|name| {
+          let text = name.get();
+          (!text.is_empty()).then_some(text)
+        })
+      }
     >
       <div class="md-panel-head">
         {title_node}

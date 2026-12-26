@@ -125,7 +125,7 @@ S9.B.pg_listen = () => {
         <span class="s9-label">解析 / EXPLAIN</span>
         <p>本题是「文件 + 制定机构」双问组合题：A 是条例名称，C 是制定机构；B 名称不规范，D 是执行机构。</p>
       </div>
-    `, { bodyClassName: 's9-listen-q', bodyAttrs: 'data-source="public/questions/A.json" data-contract="QuestionItem"', attrs: `${S9.attrI(3)}`, head: F.panelHead('题面 / CURRENT ITEM', '只读 · 不记作答 · 答案已公布') })}`;
+    `, { tag: 'section', bodyClassName: 's9-listen-q', bodyAttrs: 'data-source="public/questions/A.json" data-contract="QuestionItem"', attrs: `${S9.attrI(3)} aria-label="当前题目"`, head: F.panelHead('题面 / CURRENT ITEM', '只读 · 不记作答 · 答案已公布') })}`;
 
   const tuning = F.panel('调谐 / TUNING', '改动即时保存 · 下一题生效', `
     <div class="s9-listen-tune" data-source="listen-settings" data-contract="Settings">

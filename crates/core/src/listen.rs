@@ -90,6 +90,84 @@ pub enum Phase {
   Explain,
 }
 
+/// 四段阶段轨（题目 → 思考 → 答案 → 解析）上一步的显示状态。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StepState {
+  /// 已经读完。
+  Done,
+  /// 正在读。
+  Now,
+  /// 还没读到。
+  Next,
+  /// 朗读解析已关闭（只可能是第 04 步）。
+  Off,
+}
+
+impl StepState {
+  /// 小写 slug（`data-state` 属性取值）。
+  #[must_use]
+  pub const fn slug(self) -> &'static str {
+    match self {
+      Self::Done => "done",
+      Self::Now => "now",
+      Self::Next => "next",
+      Self::Off => "off",
+    }
+  }
+}
+
+/// 四段阶段轨的状态：题目 / 思考 / 答案 / 解析。
+///
+/// 当前步由 `phase` 命中：之前的步已完成，之后的步待播放；`explain` 关闭时第 04 步标
+/// `Off`。正在朗读解析（本轮脚本已进入 04，关掉开关不打断当前题）时第 04 步仍保持
+/// `Now`，与状态行的「朗读解析」一致。
+#[must_use]
+pub fn rail_states(phase: Option<Phase>, explain: bool) -> [StepState; 4] {
+  let now = phase.map(|p| match p {
+    Phase::Question => 0,
+    Phase::Think => 1,
+    Phase::Answer => 2,
+    Phase::Explain => 3,
+  });
+  let mut states = [StepState::Next; 4];
+  if !explain && now != Some(3) {
+    states[3] = StepState::Off;
+  }
+  if let Some(now) = now {
+    let mut i = 0;
+    while i < 4 {
+      if i < now {
+        states[i] = StepState::Done;
+      } else if i == now {
+        states[i] = StepState::Now;
+      }
+      i += 1;
+    }
+  }
+  states
+}
+
+/// 1 基题号：空题库为 0，其余夹在 `1..=total`。
+#[must_use]
+pub fn position(index: usize, total: usize) -> usize {
+  if total == 0 {
+    0
+  } else {
+    index.min(total - 1) + 1
+  }
+}
+
+/// 只读进度 `(index + 1) / total`（0..=1），空题库为 0。
+#[must_use]
+pub fn progress(index: usize, total: usize) -> f64 {
+  if total == 0 {
+    return 0.0;
+  }
+  #[allow(clippy::cast_precision_loss)]
+  let ratio = position(index, total) as f64 / total as f64;
+  ratio.clamp(0.0, 1.0)
+}
+
 /// 脚本的一步。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
@@ -296,5 +374,55 @@ mod tests {
         format!("\"{}\"", source.as_str())
       );
     }
+  }
+
+  #[test]
+  fn rail_marks_done_now_and_next_along_the_script() {
+    use StepState::{Done, Next, Now, Off};
+    // 暂停：全部待播放；解析关闭时第 04 步标 Off。
+    assert_eq!(rail_states(None, true), [Next, Next, Next, Next],);
+    assert_eq!(rail_states(None, false), [Next, Next, Next, Off]);
+    assert_eq!(
+      rail_states(Some(Phase::Question), true),
+      [Now, Next, Next, Next]
+    );
+    assert_eq!(
+      rail_states(Some(Phase::Think), true),
+      [Done, Now, Next, Next]
+    );
+    assert_eq!(
+      rail_states(Some(Phase::Answer), true),
+      [Done, Done, Now, Next]
+    );
+    assert_eq!(
+      rail_states(Some(Phase::Answer), false),
+      [Done, Done, Now, Off]
+    );
+    assert_eq!(
+      rail_states(Some(Phase::Explain), true),
+      [Done, Done, Done, Now]
+    );
+    // 正在朗读解析时关掉开关：当前题不打断，04 仍保持 Now。
+    assert_eq!(
+      rail_states(Some(Phase::Explain), false),
+      [Done, Done, Done, Now]
+    );
+    assert_eq!(Now.slug(), "now");
+    assert_eq!(Done.slug(), "done");
+    assert_eq!(Next.slug(), "next");
+    assert_eq!(Off.slug(), "off");
+  }
+
+  #[test]
+  fn position_and_progress_are_one_based_and_clamped() {
+    assert_eq!(position(0, 35), 1);
+    assert_eq!(position(11, 35), 12);
+    assert_eq!(position(34, 35), 35);
+    assert_eq!(position(999, 35), 35);
+    assert_eq!(position(0, 0), 0);
+    assert!((progress(11, 35) - 12.0 / 35.0).abs() < 1e-12);
+    assert!((progress(34, 35) - 1.0).abs() < 1e-12);
+    assert!((progress(999, 35) - 1.0).abs() < 1e-12);
+    assert!((progress(0, 0)).abs() < 1e-12);
   }
 }

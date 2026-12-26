@@ -1,10 +1,11 @@
 # S9 · 听题模式页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/listen` 在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落入 `docs/design/modern/s9/src/pages/pg_listen.js` 页面级板与 `s9-listen-*` 页面专属样式（见 §9）。
-> **不修改** `crates/app/` 的真实页面、`crates/core/src/listen.rs` 的脚本与设置定义、任何产品样式或 e2e；
-> 产品页仍是旧版式，落地映射见 §7.2。
-> **功能基线**：`crates/app/src/pages/listen.rs`、`crates/core/src/listen.rs`、`crates/app/src/components/question_card.rs`
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/listen` 在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落入 `docs/design/modern/s9/src/pages/pg_listen.js` 页面级板与 `s9-listen-*` 页面专属样式（见 §9），
+> 现代风产品页已于 2026-12-26 按 §10 落地（`crates/app/src/pages/listen/`、`style/modern/kit/83-listen.css`、§7.2）；
+> 未提交变更的审核与修复追踪见 §12。
+> 像素风产品页保留旧版式（`pixel.rs`）；`crates/core/src/listen.rs` 的脚本与设置定义不变。
+> **功能基线**：`crates/app/src/pages/listen/`（原 `listen.rs`）、`crates/core/src/listen.rs`、`crates/app/src/components/question_card.rs`
 > 的现行全部功能 —— 5 个题源、4 档语速、4 档思考时间、随机顺序、朗读解析、四段播放阶段、
 > 只读题卡与答案 / 解析揭示、上一题 / 开始听题 / 暂停 / 下一题、按题源记位置、
 > 加载 / 空来源 / 语音不可用、锁屏提示；逐项对照见 §4.0。
@@ -14,8 +15,8 @@
 > 取值以源码为准（规范 §1.3）。本文的 `s9-*` 类名与 `--s9-*` token **不进入产品代码**（规范 §1.1）。
 > **设计板位置**：`/listen` 已由路由骨架提升为**页面级板** `pg_listen`
 > （`docs/design/modern/s9/src/pages/pg_listen.js`，签名 `practice`；覆盖口径 51 + 135，见 §9）。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范。本文只描述 S9 设计；产品页是否同步、
-> 像素风是否保留旧版式，由后续产品决策，不在本轮范围内。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（以 `docs/ui/*.md` 为准）。本文描述 S9 设计与产品落地映射；
+> 像素风是否同步按后续产品决策。
 
 ---
 
@@ -821,7 +822,7 @@
 
 ## 7. 落地映射
 
-> 本轮只落设计板；产品页未改。以下映射供后续实现评审。
+> §7.1 为设计板（已落板）；§7.2 为产品侧映射，现代风已按 §10 落地，像素风保留旧版式（`crates/app/src/pages/listen/pixel.rs`）。
 
 ### 7.1 S9 侧（已完成）
 
@@ -849,32 +850,31 @@
 4. `core.js` 加 `S9.ROUTE_DATA_OVERRIDES['/listen']`；同步注释计数。
 5. 覆盖矩阵、数据可落地性、数据收尾清单、结构说明、Kit 映射、`docs/README.md` 的计数与索引同步（§9）。
 
-### 7.2 产品侧映射（未落地）
+### 7.2 产品侧映射（现代风已落地）
 
 | 设计元素 | 产品侧对应 | 约束 |
 | --- | --- | --- |
-| 页头 | `PageHeader`（现状） | 宽度只由 `PageHeader` / `PageContainer` 决定；不写 `max-w-*` |
+| 页头 | 现代风 `ModernPageHead`（眉标 / 30px 标题 / 副标题）；像素风保留 `PageHeader` | 宽度只由 `ModernPageHead` / `PageContainer` 决定；不写 `max-w-*`；设计板的两枚签名标签不进产品页 |
 | 题源 | 现有 `ChipGroup` / `Chip` | 保留 `Source::ALL` 与 `label()`；不新增 count |
-| 随机 / 解析 | 现有 `Checkbox` → `Switch` | 产品已有 `ui::Switch`；`role=switch`；文案不变 |
+| 随机 / 解析 | 现代风 `ui::Switch`；像素风保留 `Checkbox` | `role=switch`；可见状态复用 `settings.on/off`（已开启 / 已关闭） |
 | 语速 / 思考 | 现有 `SimpleSelect` | 选项 / 可访问名不变；不改 `RATE_CHOICES` / `THINK_CHOICES` |
 | 走带 | 现有 `Button`（`Variant::Default` / `Outline`） | 主键唯一实心；`disabled` 条件不变；文案不变 |
-| 进度 | 页面内派生 `(index+1)/total` + 新 `md-listen-progress` | 若抽核心，放 `ham_web_core::listen::View` 并带单测；不新增存储 |
-| 阶段轨 | 新 `md-listen-rail` / `md-listen-step` + 从 `Phase` 派生 | 短名走新词条；完整阶段名沿用现有硬编码文案（后续迁 `t()`） |
-| 题面 | 现有 `QuestionCard`（`read_only` / `reveal_unanswered` / `explanation`） | 不新造题卡；像素风逐题朗读按钮保持 |
-| 降级 | 现有 `LoadingBlock` / `EmptyState` / `role=alert` | 文案不变；不加重试 / 错误页 |
+| 进度 | `ham_web_core::listen::{position, progress}`（带单测）+ `md-listen-progress` | 1 基题号、夹取；只读 3px 条不可拖；不新增存储 |
+| 阶段轨 | `ham_web_core::listen::{StepState, rail_states}`（带单测）+ `md-listen-rail` / `md-listen-step` | 短名走新词条；完整阶段名走既有词条 key（`morse.*` / `learning.read-explanation-aloud`）；`data-state` 只取 done / now / next，关闭的 04 步 `data-state="next"` + `data-off="1"` |
+| 题面 | 现有 `QuestionCard`（`read_only` / `reveal_unanswered` / `explanation`） | 不新造题卡；像素风逐题朗读按钮保持；面板容器 `aria-label` 沿用 `exam.current-question` |
+| 降级 | `LoadingBlock` / `EmptyState` + `ModernCallout`（danger，`role=alert`） | 文案不变；加载中状态行关闭 live 由 `LoadingBlock` 的 `role=status` 播报；不加重试 / 错误页 |
 | 位置注 | 页面文本 | 只读 `settings.positions` / `shuffle`；不新增存储 |
 | 页面签名 | `PageSignature::Practice` | 不新增签名 / 交互分支 |
 | 首帧 | 接收机 + 题面同步渲染 | 页面只有一题，不需要 `Deferred`；题库异步沿用现有 Effect |
-| 样式 | 页面专属 `md-listen-*`（新） | 不把 S9 `--s9-*` / `s9-*` 搬进产品；不新造全局组件 |
+| 样式 | 页面专属 `md-listen-*`（`83-listen.css`，48 个新类） | 不把 S9 `--s9-*` / `s9-*` 搬进产品；不新造全局组件 |
 
-**与设计板的有意差异（落地时必须说明）**：
+**与设计板的有意差异（已落地，见 §10）**：
 
-- 设计板题面用键位行；产品继续复用共用 `QuestionCard` 的禁用单选 / 复选框。若产品要去控件，
-  需改共用题卡并评估所有只读页，不在本方案内。
-- 设计板的阶段轨英文 meta、`BROWSER SPEECH` / `SETTINGS SAVED` 标签是仪器装饰；产品可按现有
-  `PageHeader` / `Label` 取舍，不新增第二层页头。
-- 设计板的状态 / 契约面板是评审用，产品页不渲染。
-- 产品页的移动端首屏高度取决于 `PageHeader`；设计板板内页码不是产品页坐标。
+- 设计板题面用键位行；产品继续复用共用 `QuestionCard` 的禁用单选 / 复选框；题面面板自带一层描边，内层 `.md-q` 的描边在 `83-listen.css` 里压平，避免双 border；解析正文沿用共享 `.md-expl` 卡片。若产品要去控件，需改共用题卡并评估所有只读页，不在本方案内。
+- 设计板的 `BROWSER SPEECH` / `SETTINGS SAVED` 页头标签是设计期仪器装饰，按清理口径不进产品页；设置自动保存由调谐面板注说明。
+- 设计板的状态 / 契约面板与示意样本注是评审用，产品页不渲染。
+- 产品页的移动端首屏高度取决于 `ModernPageHead`；设计板板内页码不是产品页坐标。
+- 设计板进度条带 1px 圆角；现代风圆角只走 `--md-r-*` 阶梯（最小 4px，`check-ui` 守卫），3px 细条按直角处理，不引入像素级圆角。
 
 ### 7.3 文案与 i18n
 
@@ -909,50 +909,50 @@
 
 ### 8.1 功能
 
-- [ ] 5 个题源与现有顺序一致；切题源会停止、重载、顺序恢复位置 / 随机从 0。
-- [ ] 随机开关：开启不写 `positions`；关闭恢复该题源上次位置。
-- [ ] 语速 4 档、思考 4 档、解析开关；选项文案与现有 `RATE_CHOICES` / `THINK_CHOICES` 一致。
-- [ ] 开始 / 暂停 / 上一题 / 下一题行为与旧页面一致；首尾夹住、不循环；播放中切题重播。
-- [ ] 暂停后阶段回「已暂停」、答案 / 解析收起、再开始从本题开头；位置仍保存。
-- [ ] 末题读完停在「已暂停」，不自动回第 1 题，不出现「已播完」。
-- [ ] 阶段轨：题目 / 思考 / 答案 / 解析四步；当前、完成、待播放、关闭（04 OFF）四态正确。
-- [ ] 进度 `第 N / M 题` 与 `(index+1)/total` 一致；不可拖动、不可点击。
-- [ ] 题面只读；答案行只在 Answer / Explain 出现；解析正文只在 Explain 展开。
-- [ ] 加载 / 空 / 语音不可用三态：文案与现有实现一致；播放禁用；题面仍可读。
-- [ ] 不写作答 / 统计 / 错题本 / 收藏；不新增存储 key、不新增网络请求。
-- [ ] 现有 `listen.spec.ts` 的断言全部保持（§5.2）。
+- [x] 5 个题源与现有顺序一致；切题源会停止、重载、顺序恢复位置 / 随机从 0。
+- [x] 随机开关：开启不写 `positions`；关闭恢复该题源上次位置。
+- [x] 语速 4 档、思考 4 档、解析开关；选项文案与现有 `RATE_CHOICES` / `THINK_CHOICES` 一致。
+- [x] 开始 / 暂停 / 上一题 / 下一题行为与旧页面一致；首尾夹住、不循环；播放中切题重播。
+- [x] 暂停后阶段回「已暂停」、答案 / 解析收起、再开始从本题开头；位置仍保存。
+- [x] 末题读完停在「已暂停」，不自动回第 1 题，不出现「已播完」。
+- [x] 阶段轨：题目 / 思考 / 答案 / 解析四步；当前、完成、待播放、关闭（04 OFF）四态正确。
+- [x] 进度 `第 N / M 题` 与 `(index+1)/total` 一致；不可拖动、不可点击。
+- [x] 题面只读；答案行只在 Answer / Explain 出现；解析正文只在 Explain 展开。
+- [x] 加载 / 空 / 语音不可用三态：文案与现有实现一致；播放禁用；题面仍可读。
+- [x] 不写作答 / 统计 / 错题本 / 收藏；不新增存储 key、不新增网络请求。
+- [x] 现有 `listen.spec.ts` 的断言全部保持（§5.2）。
 
 ### 8.2 视觉与状态
 
-- [ ] 接收机在题面之前；走带在接收机内；调谐在题面之后。
-- [ ] 全页唯一实心行动色是播放键；题源选中是蓝色 Chip；当前阶段不是实心橙块。
-- [ ] 正确项有绿色边框 + ✓ + `--fg` 文字 + `sr-only`；没有绿色小字正文。
-- [ ] 阶段轨短名是题目 / 思考 / 答案 / 解析；完整阶段名只在状态行。
-- [ ] 进度大读数 44px / 600 / 等宽；窄屏 36–40px；数字与单位分开。
-- [ ] 无波形 / 扫描线 / 倒计时 / 循环动画；进度条只增长一次。
-- [ ] 亮色非纯白、无橙光；暗色近黑；主题切换不重建 DOM。
-- [ ] 设计板的状态 / 契约面板只在设计板出现，产品页不渲染。
+- [x] 接收机在题面之前；走带在接收机内；调谐在题面之后。
+- [x] 全页唯一实心行动色是播放键；题源选中是蓝色 Chip；当前阶段不是实心橙块。
+- [x] 正确项有绿色边框 + ✓ + `--fg` 文字 + `sr-only`；没有绿色小字正文。
+- [x] 阶段轨短名是题目 / 思考 / 答案 / 解析；完整阶段名只在状态行。
+- [x] 进度大读数 44px / 600 / 等宽；窄屏 36–40px；数字与单位分开。
+- [x] 无波形 / 扫描线 / 倒计时 / 循环动画；进度条只增长一次。
+- [x] 亮色非纯白、无橙光；暗色近黑；主题切换不重建 DOM。
+- [x] 设计板的状态 / 契约面板只在设计板出现，产品页不渲染。
 
 ### 8.3 版式与无障碍
 
-- [ ] 1440 / 1024 / 900 / 720 / 640 / 480 / 390 / 360 / 320 无横向溢出。
-- [ ] 390 / 320：题源两行、阶段轨 4 列、走带两行 / 三行、调谐 1 列；题面不横向滚动。
-- [ ] 题源 Chip、随机 / 解析 Switch、语速 / 思考下拉、走带三键都可 Tab 到达；焦点环可见。
-- [ ] 阶段轨 `aria-current` + `sr-only` 状态；进度条 `aria-hidden`；状态行唯一 `aria-live`。
-- [ ] 不支持语音 `role=alert`；加载 `role=status`；空态不是 alert。
-- [ ] 中文 ≥12px；11px 只给英文仪器字 / P 码 / Q 号；阶段 meta 含中文按 12px，纯英文可 11px；<480 隐藏。
-- [ ] 触控目标 ≥24px（按钮 / 下拉 40px、Chip 32px、Switch 48×26）；阶段轨 / 进度不承担点击。
-- [ ] 正确项 / 阶段 / 进度都不只靠颜色；灰度 / 色弱可读。
-- [ ] REDUCE：无位移 / 淡入 / 进度增长；打印保留读数，隐藏交互提示。
+- [x] 1440 / 1024 / 900 / 720 / 640 / 480 / 390 / 360 / 320 无横向溢出。
+- [x] 390 / 320：题源两行、阶段轨 4 列、走带两行 / 三行、调谐 1 列；题面不横向滚动。
+- [x] 题源 Chip、随机 / 解析 Switch、语速 / 思考下拉、走带三键都可 Tab 到达；焦点环可见。
+- [x] 阶段轨 `aria-current` + `sr-only` 状态；进度条 `aria-hidden`；状态行唯一 `aria-live`。
+- [x] 不支持语音 `role=alert`；加载 `role=status`；空态不是 alert。
+- [x] 中文 ≥12px；11px 只给英文仪器字 / P 码 / Q 号；阶段 meta 含中文按 12px，纯英文可 11px；<480 隐藏。
+- [x] 触控目标 ≥24px（按钮 / 下拉 40px、Chip 32px、Switch 48×26）；阶段轨 / 进度不承担点击。
+- [x] 正确项 / 阶段 / 进度都不只靠颜色；灰度 / 色弱可读。
+- [x] REDUCE：无位移 / 淡入 / 进度增长；打印保留读数，隐藏交互提示。
 
 ### 8.4 数据与性能
 
-- [ ] 不改 `listen-settings` 结构、`script()`、`Phase`、`positions`、`load_gen`。
-- [ ] 不新增存储 key、网络请求、题源计数或统计。
-- [ ] 页面只渲染一题；没有列表 / 分页 / Deferred / 图表 / 循环动画。
-- [ ] 切题源 / 随机的旧请求仍被 `load_gen` 作废。
-- [ ] 设计板读数带 `data-source` / `data-contract` 或同屏「示意样本 · 非业务读数」标注（§4.10 / §9）。
-- [ ] 覆盖矩阵登记 `pg_listen` 页面级板与 `OVR-/listen`；计数 51 + 135 与源码一致。
+- [x] 不改 `listen-settings` 结构、`script()`、`Phase`、`positions`、`load_gen`。
+- [x] 不新增存储 key、网络请求、题源计数或统计。
+- [x] 页面只渲染一题；没有列表 / 分页 / Deferred / 图表 / 循环动画。
+- [x] 切题源 / 随机的旧请求仍被 `load_gen` 作废。
+- [x] 设计板读数带 `data-source` / `data-contract` 或同屏「示意样本 · 非业务读数」标注（§4.10 / §9）。
+- [x] 覆盖矩阵登记 `pg_listen` 页面级板与 `OVR-/listen`；计数 51 + 135 与源码一致。
 
 ---
 
@@ -968,14 +968,14 @@
 - **数据契约**：`/listen` 来源收窄为
   `public/questions/{A,B,C}.json · data::load_bank · print_sheet::load_items（错题集 / 收藏集）· listen-settings（本机 / 账号同步）`；
   不把 `study-stats` / `card-review` 当本页读数；`mistake-book` / `bookmarks` 只作为题源读取，不读其统计字段。
-- **落地范围**：只改 `docs/design/` 下的页面板、样式、覆盖文档与 `docs/README.md` 索引；**产品页、核心脚本、e2e、词条均未改**。
-  3000 端口的 `/listen` 仍是旧版式。
+- **落地范围**：设计板初版只改 `docs/design/` 下的页面板、样式、覆盖文档与 `docs/README.md` 索引；
+  2026-12-26 起现代风产品页、核心派生、e2e 与三语词条已按 §10 落地（像素风保留旧版式）。
 - **板内样本**：A 类题库节选（P 1.1.1 / 多选 / 答案 A, C），固定在第 12 / 35 题、**朗读解析**阶段，
   用于同时展示答案与解析；默认进入实际是「已暂停」。板内状态表列出暂停 / 四阶段 / 不支持 / 加载 / 空。
 
 ### 9.2 查看方式
 
-- 产品页（旧版式，3000 端口热更新，若在运行）：
+- 产品页（现代风已落地，3000 端口热更新，若在运行）：
   `http://127.0.0.1:3000/listen`
 - S9 设计板（仓库根目录）：
 
@@ -996,3 +996,94 @@
 - 本页没有弹层、没有吸顶、没有写操作，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
 - 本文只描述设计，不改变 `script()` / `chunks()` / `Phase` / `settings` / `positions` 的口径；
   语音合成仍由浏览器提供，页面不承诺后台播放或锁屏继续。
+
+
+---
+
+## 10. 产品落地记录（2026-12-26）
+
+现代风 `/listen` 已按本方案落成 S9「听题收信机」，像素风保留旧版式（题源 / 复选 / 下拉 → 题卡 → 三键 → 锁屏提示）。
+
+- **文件与划分**：`crates/app/src/pages/listen.rs` 改为文件夹模块：`mod.rs`（模块说明与导出）、`page.rs`（`ListenPage` 按皮肤派发 + `set_title("shell.listening")`）、`state.rs`（两套皮肤共用的 `ListenState`：设置 / 题库 / 加载代次 / 播放脚本 / 位置记忆 / 走带与调谐动作；`synth()` 先按 JS 值判断 `speechSynthesis` 是否真的存在再转换，避免 `undefined` 被 web-sys 当成对象后在 `.cancel()` 抛错）、`pixel.rs`（旧版式，DOM 与文案保持原样）。现代风拆为 `modern/`：`page.rs`（`ModernListenPage` 组合）、`head.rs`（`ListenHead`）、`receiver.rs`（`ListenReceiver`）、`source_row.rs`（`ListenSourceRow`）、`now.rs`（`ListenNow`）、`rail.rs`（`ListenRail`）、`step.rs`（`ListenStep`）、`transport.rs`（`ListenTransport`）、`question.rs`（`ListenQuestion`）、`tuning.rs`（`ListenTuning`）、`labels.rs`（文案与读数拼接）、`tests.rs`（词条与清理自查）。
+- **组件 / 工具复用**：`ModernPageHead`、`ModernPanel`、`ModernCallout`（danger）、`ModernIcon` / `MIcon`、`QuestionCard`（`read_only` / `reveal_unanswered` / `show_answer` / `show_explanation` / `head_meta` / `explanation`）、`LoadingBlock`、`EmptyState`（`plain` + `description`）、`ui::{Button, Chip, ChipGroup, Switch, SimpleSelect, SelectOption, Size, Variant, TextValue}`、`kit::is_modern_at_mount()`、`i18n::{t, tf, tp, tp_around, bank_class}`、`data::use_knowledge_i18n()`。
+- **core 派生**：`ham_web_core::listen` 新增 `StepState`（`Done / Now / Next / Off` + `slug()`）、`rail_states(phase, explain)`（四段阶段轨状态；解析关闭时第 04 步 `Off`，正在朗读解析时关开关仍保持 `Now`）、`position(index, total)`（1 基、夹取、空集 0）与 `progress(index, total)`（0..=1），带 2 条单测；不改 `script()` / `chunks()` / `Phase` / `Settings` / `positions`。
+- **i18n**：新增 **31** 条 `exam.listen-*` 三语词条（zh / en / es 各 8,693 条，已 `cargo make i18n-pack`）：页头眉标、三块面板标题（接收机 / 题面 / 调谐）与元信息、题源 / NOW PLAYING / 播放阶段 aria、四段短名（题目 / 思考；答案 / 解析复用 `radio.answer` / `exam.explanation`）、阶段轨状态词（进行中 / 未开启；已完成 / 待播放复用既有词条）、英文仪器后缀（PAUSED / READ / THINK / ANSWER / EXPLAIN）、位置注三态与行为注、题面只读 meta 与答案已公布、调谐标签与说明、保存 / 暂停 / 语音不可用 / 空态提示。完整阶段名沿用既有词条 key（`morse.paused` / `morse.reading-the-question` / `morse.thinking` / `morse.revealing-the-answer` / `learning.read-explanation-aloud`），开关状态复用 `settings.on/off`。
+- **样式与类名**：新增 `crates/app/style/modern/kit/83-listen.css`（首轮 47 个、第二轮补 `md-listen-meta-code` 后共 48 个新 `md-listen-*` 类，0 个旧类），在 `kit.css` 末尾注册；同步[类名索引](../../ui/modern-classes.md)（4,843 → 4,891 个类）与[清理清单](s9-product-copy-cleanup.md)。断点归一化为 900 / 720 / 640 / 480；状态色只走 token。
+- **设计期说明清理**：按 §5.3 删除页头 `BROWSER SPEECH` / `SETTINGS SAVED` 签名标签、状态 / 数据契约面板与「板内固定在朗读解析阶段」样本注；面板 meta 只留可读计数（`A 类 · 35 题`）；保留位置 / 随机 / 暂停重读 / 锁屏 / 设置同步等读者行为注。
+- **产品映射与取舍**：
+  - **题面沿用共享 `QuestionCard`**：不复制第二套题头 / 选项；`.md-q` 的 `border` 在外层面板里压平（`!important` 带 `important-ok` 理由），解析沿用共享 `.md-expl`。面板头 meta 随阶段追加「答案已公布」。
+  - **阶段轨 DOM 对齐设计板**：`data-state` 只取 `done / now / next`，解析关闭的 04 步用 `data-state="next"` + `data-off="1"` + 虚线；当前步 `aria-current="step"`，完成 / 待播放 / 未开启以 `sr-only` 文字补足非颜色通道。
+  - **设置项改为通知订阅者**：`set_explain` / `set_rate` / `set_think` 由 `update_untracked` 改为 `update`，开关、下拉与阶段轨 04 步即时更新（原实现不改 DOM 视觉）；这三项不在 `selection` 里，不触发重新载题。
+  - **位置注三态**：顺序模式未播过显示「顺序模式 · 会记住位置」，播过显示「位置已保存 · 顺序模式」，随机显示「随机顺序 · 不记位置」；不新增存储或清除入口。
+  - **语音支持探测**：`synth()` 先读 JS 值判 `undefined` / `null`，不支持时 `supported=false`、播放禁用、告警留在接收机顶部、状态行「语音合成不可用」、题面仍可读。
+  - **加载播报去重**：加载中状态行不挂 `aria-live`，由题面 `LoadingBlock` 的 `role=status` 播报；加载完成后状态行恢复 `aria-live="polite"`。
+  - **无新存储 / 接口 / 计时**：不改 `listen-settings` 结构、`script()`、`positions`、`load_gen`；页面只有一题，无 `Deferred`、无列表、无循环动画。
+
+## 11. 验证与审核记录（2026-12-26）
+
+- **核心与单测**：`cargo test -p ham-web-core listen`（9/9，含新增阶段轨与进度 2 条）；`cargo test -p ham-web-app listen`（2/2：三语读数与清理自查）；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- **静态守卫**：`cargo make check-ui`（现代风类名反向索引通过）、`check-structure`（4,890 个 `md-*` 类、83 个分片、知识库词典挂载、一文件一组件均通过）、`i18n-pack` / `i18n-check`（三语各 8,693 条、中文释义唯一、覆盖率 100%）通过。
+- **开发服（3000 端口热更新）**：新增 `listen_modern.spec.ts` **21/21**（初始页头 / 接收机 / 阶段轨 / 调谐、调谐设置保存与 04 步联动、朗读推进与公布答案 / 解析揭示 / 暂停收起 / 刷新恢复、上一题下一题与播放中切题、随机不记位置与切回恢复、空题源与空题库、语音不可用、加载骨架、三语 × 8 档宽度、原地切语言、深浅色 + 解析态 axe、像素风旧版冒烟）；`listen.spec.ts` 1/1；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 的 `/listen` 切片现代 / 像素 × 三语各 3/3。
+- **体积与预算**：`cargo make ci` 通过（68 项资源均在预算内；主包 wasm br 3,230,341 → **3,237,760 B**，样式表 br 143,629 → **144,416 B**，JS 胶水 16,801 B，`sw.js` br 5,256 B；基线已同步 `perf-budget.json` 与 [`docs/engineering/performance.md`](../../engineering/performance.md) §5.1 / §5.2，上限不变）。
+
+### 11.1 落地审核要点（已闭合）
+
+- [x] **`speechSynthesis` 缺失探测**：web-sys 把 `undefined` 按非空对象返回，原 `synth()` 判 `is_some()` 会误判；改读 JS 值，测试桩（普通对象）仍可用。
+- [x] **设置项不通知**：`update_untracked` 不通知订阅者，开关 / 下拉 / 04 步不刷新；改用 `update`，且不触发重新载题。
+- [x] **阶段轨 `data-state`**：关闭的 04 步统一为 `data-state="next"` + `data-off="1"`，与设计板一致。
+- [x] **播放测试时序**：语音桩分别驻留答案 / 解析段落，避免尾部 1.2 s 的 Answer 阶段被误认成主答案阶段；解析展开窗口足够断言。
+
+---
+
+## 12. 未提交变更审核与修复追踪（2026-12-26）
+
+> 对象：2026-12-26 未提交变更（`pages/listen/` 拆分、`83-listen.css`、core 阶段轨 / 进度派生、i18n、e2e、设计文档）。
+> 依据：refactory-review（未提交工作区，29 个已暂存文件，`+3269 / -456`）。
+> 口径：全面修复；状态 `待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+> 结论：无 P1。审核当时主路径、像素风旧契约与已跑检查站得住；下列项按本轮全面修复关闭。
+> 第二轮读码复核（2026-12-26）见 §12.2 / §12.3：P1 / P2 0 项，P3 5 项（4 项已修、1 项登记为有意差异）。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | 中 | `docs/engineering/performance.md` §5.2、`perf-budget.json` | 审核写「体积文档与预算未更新」。对照当时暂存区：听题落地已把 wasm br 基线写成 3,237,760 B、样式表 br 144,416 B，上限不变 | 审核结论与暂存区不符。本轮修复后重跑 `cargo make ci`，基线改为 wasm br **3,237,083 B**、样式表 br **144,272 B**，上限不变 | 已修 |
+| P3-2 | 低 | `modern/question.rs` | 旧页与像素风题面容器带 `aria-label="当前题目"`；现代风 `ModernPanel` 未挂该名称。方案 §4.6 要求容器沿用该 `aria-label` | `ModernPanel` 增加可选 `aria_label`；题面面板挂 `exam.current-question`；设计板题面面板同步 `aria-label` | 已修 |
+| P3-3 | 低 | `83-listen.css` `.md-listen-lamp`、`now.rs` | 设计板与方案 §4.3 的状态灯始终用行动色；产品暂停时灯为 muted，仅播放中 `data-on=1` 才亮 | 状态灯始终 `--md-accent`，去掉 `data-on` 分支 | 已修 |
+| P3-4 | 低 | `83-listen.css` `.md-listen-progress-fill` | 方案 §3.5 写进度条「首帧只做一次 `scaleX`，之后是静态读数」；产品对填充使用持续 `transition: transform`，切题时会再动画 | 改为首次有题后只播一次 `scaleX` 增长动画；之后切题瞬时到位。`prefers-reduced-motion` 关闭动画 | 已修 |
+| P3-5 | 低 | 本文 §8 | §10 / §11 已写落地与验证，§8 验收项仍全部未勾选 | 按本轮实测勾选 §8 | 已修 |
+| N-6 | 低 | `docs/engineering/testing.md` 覆盖表 | 仍只列 `listen.spec.ts`，未提 `listen_modern.spec.ts` | 覆盖表补上现代风听题 spec | 已修 |
+| N-7 | 低 | `now.rs` 空进度 `"— / —"` | 三语相同，未走词条 | **已登记**：破折号读数三语同形，方案 §4.3 / §4.8 与 e2e 都锁定这一串；闪卡加载态 `CARD — / —` 同一口径 | 已登记 |
+| N-8 | 低 | `labels.rs` `state_text` | 「语音不可用且仍在加载」时优先显示「语音合成不可用」；方案 §4.8 加载态状态行是「加载题目中…」 | 状态行改为加载优先于语音不可用；单测与 e2e 补叠加态 | 已修 |
+| V-1 | 中 | 提交门禁 | 审核当时未跑全量 `cargo make check` / `ci` | 修复后跑 `cargo make ci` | 已修 |
+
+### 12.1 提交前验证
+
+> 2026-12-26 全部关闭。`cargo make ci` 通过（fmt / clippy / 单测 / i18n / structure / release 构建 / 体积预算，68 项资源均在预算内）。
+> `listen_modern.spec.ts` **22/22**（含新增「加载中即使语音不可用，状态行仍显示加载」）；`listen.spec.ts` 1/1；
+> `modern_interact.spec.ts -g "做题页|听题"` 2/2；`mobile_overflow` / `i18n_layout` 的 `/listen` 切片现代 / 像素 × 三语各 3/3。
+> `cargo test -p ham-web-app listen` 2/2；`cargo test -p ham-web-core listen` 9/9。
+> 3000 端口现代风实测：题面 `aria-label="当前题目"`；暂停与播放中状态灯都是 `rgb(194, 65, 12)`（`--md-accent`）；
+> 首次有题后进度条播 `md-listen-fill` 0.32s，切到下一题后填充瞬时到位（`scale` 与 `--md-listen-fill` 一致）；
+> `prefers-reduced-motion: reduce` 下 `animation-name: none`，填充仍显示当前进度。
+> 体积：wasm br **3,237,083 B**（余量 2,917 B），样式表 br **144,272 B**（余量 728 B）；上限不变。
+
+### 12.2 第二轮读码复核与修复（2026-12-26）
+
+> 范围：同一批未提交变更（36 个已暂存文件）；对照设计板 `docs/design/modern/s9/src/pages/pg_listen.js`、`style/page-specific.css` 的 `.s9-listen-*` 段、§4.3 / §4.4、`docs/ui/modern.md` §5.3、`docs/ui/modern-classes.md`、`docs/design/modern/s9-product-copy-cleanup.md`。
+> 结论：P1 0 / P2 0；P3 5 项，全部关闭（4 项已修、1 项登记为有意差异）。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R2-P3-1 | 低 | `modern/labels.rs`、`modern/now.rs`、`83-listen.css` | 读数 meta 与 §4.3 / 设计板不一致：整串单文本 muted、缺 `P ` 前缀、P 码未用等宽 `--md-fg` | `now_meta` 改为分段（题源 / 题型 / `P <分类码>` / 分类名）；`now.rs` 拆 span 渲染、分隔点 `aria-hidden`；新增 `.md-listen-meta-code`（等宽、`--md-fg`、11px、`tabular-nums`）；类名索引 4,890 → 4,891；单测 + e2e 锁 `P 1.1.1` 文案与 11px 等宽 | 已修 |
+| R2-P3-2 | 低 | `83-listen.css` `.md-listen-save` | 设计板桌面 `white-space: nowrap` 未进产品，位置注可能折行 | 基础样式补 `white-space: nowrap`，`<640` 仍 `normal`；e2e 版式循环断言 | 已修 |
+| R2-P3-3 | 低 | `83-listen.css` `.md-listen-progress` | 设计板进度条 1px 圆角未进产品 | **已登记**：现代风圆角只走 `--md-r-*` 阶梯（最小 4px；`check-ui` 守卫），3px 细条按直角处理，§7.2 记入有意差异 | 已登记 |
+| R2-P3-4 | 低 | `e2e/tests/listen_modern.spec.ts` | 思考时间用例选中的是默认值 5 秒，`THINK · 5 秒` 在点击前即成立，抓不住订阅通知回归 | 改选 `8 秒`，断言 `THINK · 8 秒` 与 `listen-settings.think_secs = 8`；样例题补 `P 1.1.1` 覆盖读数 meta | 已修 |
+| R2-P3-5 | 低 | `modern/tests.rs` | 设计说明清理自查只覆盖 14 / 31 条新增词条 | 覆盖全部 31 条 `exam.listen-*` | 已修 |
+
+### 12.3 第二轮验证（2026-12-26）
+
+> 全部修复后复跑；`E2E_BASE_URL=http://127.0.0.1:3000`（trunk dev，现代风）。
+> 静态：`cargo fmt --all --check`、`cargo make check-ui`（现代风圆角阶梯 / 类名反向索引）、`cargo make check-structure`（4,891 个 `md-*` 类、48 个新类、83 分片、一文件一组件、知识库词典挂载）、`cargo make e2e-check`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 全部通过；i18n 本轮无改动（首轮 `i18n-pack` / `i18n-check` 通过）。
+> 单测：`cargo test -p ham-web-app listen` **3/3**（新增 `now_meta_splits_the_p_code_from_the_category_name`）；`cargo test -p ham-web-core listen` 9/9。
+> e2e：`listen_modern.spec.ts` **22/22**（含新增读数 meta 分段 / `P 1.1.1` 样式 / 位置注不折行断言）；`listen.spec.ts` 1/1；`modern_interact.spec.ts -g "做题页|听题"` 2/2；`mobile_overflow` / `i18n_layout` 的 `/listen` 切片现代 / 像素 × 三语各 3/3。
+> 3000 端口实测：读数 meta 文本 `A 类 · 多选 · P 1.1.1 无线电管理法规体系`，`.md-listen-meta-code` 11px 等宽、`rgb(20, 25, 34)`（`--md-fg`）；`.md-listen-save` 桌面 `white-space: nowrap`；进度条 `border-radius: 0px`（已登记）。
+> 体积（`cargo make build-web` + `cargo make size-check`，68 项均在预算内）：wasm raw **12,962,846 B** / br **3,237,132 B**（余量 2,868 B ≈ 0.09%）；样式表 raw **1,690,664 B** / br **144,335 B**（余量 665 B ≈ 0.46%）；JS 胶水 **16,798 B**；`sw.js` br **5,272 B**；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 基线已同步，上限不变。
