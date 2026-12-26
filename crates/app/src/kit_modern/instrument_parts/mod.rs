@@ -6,4 +6,5 @@ mod readout_band;
 
 pub use domain_tag::ModernDomainTag;
 pub use read_path::{ModernReadPath, ReadPath, ReadPathItem};
+pub(crate) use readout_band::count_unit;
 pub use readout_band::{BandReading, ModernReadoutBand, ReadoutLayout};

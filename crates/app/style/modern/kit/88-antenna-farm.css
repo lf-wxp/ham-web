@@ -1,0 +1,625 @@
+/* ============================================================
+   天线农场规划 /antenna-farm（现代风 · SITE PLAN 台站总图）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_antenna_farm.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-af-*` 段，
+   以及 `docs/design/modern/s9-antenna-farm-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 4 组派生计数 `6 条规划要素 · 3 组 ·
+   4 条实践要点 · 自测 3 题 + 3 条相关` / 副标题 / 导语 / 三档读法索引 / 带竖线与
+   `SCOPE` 标签的范围说明 + 360px 台站总图）→ 4 项读数 → 01 规划要素（三段台账：
+   场地与清单 / 落位与隔离 / 布线与切换，每组两条）→ 02 实践要点（2 × 2 四卡 +
+   不写读数的小图 + 对应要素）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的状态 / 版式 / 数据契约 / 族级参考面板与页头签名徽标
+   （`STATIC · 编译期` / `SIG · TOOLS` / `NO CALC · 只读`）不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px。
+   色相只走 token：`--af-tone` 染线、描边与图形，`--af-ink` 染文字（浅色下取各色
+   `-ink` 档）；段号与组编号文字保持前景色，段色只由 3px 色条承担。
+   中文含汉字的小字走 `--md-text-*`（zh 抬到 12px 起）；纯编号 / 缩写 / 英文小标
+   保持设计字号（9–11px）。总图不按比例，不给间距与高度数值。
+   ============================================================ */
+
+@layer components {
+  .md-af-page {
+    --af-tone: var(--md-border-strong);
+    --af-ink: var(--md-fg-muted);
+  }
+
+  .md-af-page [data-tone='accent'] {
+    --af-tone: var(--md-accent);
+    --af-ink: var(--md-accent-ink);
+  }
+
+  .md-af-page [data-tone='blue'] {
+    --af-tone: var(--md-blue);
+    --af-ink: var(--md-blue-ink);
+  }
+
+  .md-af-page [data-tone='green'] {
+    --af-tone: var(--md-green);
+    --af-ink: var(--md-green-ink);
+  }
+
+  .md-af-page [data-tone='gold'] {
+    --af-tone: var(--md-gold);
+    --af-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-af-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-af-head-side {
+      width: 360px;
+    }
+  }
+
+  .md-af-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-af-page .md-af-intro {
+    max-width: 92ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-af-head-main .md-readpath {
+    margin-top: var(--md-space-3);
+  }
+
+  /* 范围说明：沿用设计板 `.s9-af-scope` 的左侧 2px 竖线与等宽 `SCOPE` 标签。 */
+  .md-af-page .md-af-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    max-width: none;
+    margin: var(--md-space-2) 0 0;
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    line-height: 1.5;
+  }
+
+  /* 纯拉丁标签：按设计板保持 10px，不走 `--md-text-3xs`（zh 下该 token 抬到 12px 是给汉字用的）。 */
+  .md-af-scope-label {
+    flex: none;
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-af-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  .md-af-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-af-count > span {
+    white-space: nowrap;
+  }
+
+  .md-af-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 台站总图 ---------- */
+  .md-af-figure {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-af-figure-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  /* 只有总图 SVG 区是 `role="img"`；图例与读图注在它外面，读屏可单独读出。 */
+  .md-af-figure-body {
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
+    background-image: radial-gradient(var(--md-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .md-af-figure-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-af-figure-svg path,
+  .md-af-figure-svg circle,
+  .md-af-figure-svg rect {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-af-svg-site {
+    color: var(--md-border-strong);
+  }
+
+  .md-af-svg-neighbor {
+    color: var(--md-fg-muted);
+  }
+
+  .md-af-svg-tower {
+    color: var(--md-border-strong);
+  }
+
+  .md-af-svg-yagi {
+    color: var(--md-blue);
+  }
+
+  .md-af-svg-vert {
+    color: var(--md-green);
+  }
+
+  .md-af-svg-dipole,
+  .md-af-svg-dipole-alt {
+    color: var(--md-accent);
+  }
+
+  .md-af-svg-dim,
+  .md-af-svg-height {
+    color: var(--md-gold);
+  }
+
+  .md-af-svg-feed {
+    color: var(--md-green);
+  }
+
+  .md-af-svg-control {
+    color: var(--md-violet);
+  }
+
+  /* 锚点圆圈：编号是图形标签，字号随图缩放；中文说明在图例里。 */
+  .md-af-figure-svg .md-af-svg-key circle {
+    fill: var(--md-surface);
+    stroke: var(--af-key-tone);
+  }
+
+  .md-af-figure-svg .md-af-svg-key text {
+    fill: var(--af-key-tone);
+    stroke: none;
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .md-af-svg-key[data-tone='accent'] {
+    --af-key-tone: var(--md-accent-ink);
+  }
+
+  .md-af-svg-key[data-tone='blue'] {
+    --af-key-tone: var(--md-blue-ink);
+  }
+
+  .md-af-svg-key[data-tone='green'] {
+    --af-key-tone: var(--md-green-ink);
+  }
+
+  .md-af-svg-key[data-tone='gold'] {
+    --af-key-tone: var(--md-gold-ink);
+  }
+
+  .md-af-figure-svg .md-af-svg-mark {
+    fill: var(--md-fg-muted);
+    stroke: none;
+    font-family: var(--md-font-mono);
+    font-size: 8.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-af-figure-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-0-5);
+  }
+
+  .md-af-figure-legend span {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+  }
+
+  .md-af-figure-legend b {
+    flex: none;
+    color: var(--af-ink);
+    font-size: 10px;
+  }
+
+  .md-af-figure-note {
+    margin: var(--md-space-0-5) 0 0;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-af-ledger,
+  .md-af-tips-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-af-panel-intro {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 规划要素 ---------- */
+  .md-af-groups {
+    display: grid;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-af-group {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-af-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-3);
+    box-shadow: inset 3px 0 0 var(--af-tone);
+  }
+
+  /* 编号文字走前景色；段色只由左侧色条承担，避免亮色主题下小字对比不足。 */
+  .md-af-group-no {
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-af-group-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-af-group-en {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-af-group-meta {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-af-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-af-item {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-af-item:first-child {
+    border-left: 0;
+  }
+
+  .md-af-item-no {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--md-space-1);
+  }
+
+  .md-af-item-no b {
+    color: var(--af-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-af-anchor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--af-tone);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    color: var(--af-ink);
+    font-size: 9.5px;
+  }
+
+  .md-af-item-main {
+    min-width: 0;
+  }
+
+  .md-af-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+  }
+
+  .md-af-item-head h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .md-af-item-en {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+
+  .md-af-item-text {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-af-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1);
+  }
+
+  .md-af-chips span {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.6;
+  }
+
+  /* ---------- 02 实践要点 ---------- */
+  .md-af-tips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-af-tip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-af-tip-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-af-tip-no {
+    color: var(--af-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-af-tip-glyph {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 40px;
+    padding: var(--md-space-0-5) var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--af-tone);
+  }
+
+  .md-af-glyph-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-af-glyph-svg path,
+  .md-af-glyph-svg rect,
+  .md-af-glyph-svg circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-af-tip h3 {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .md-af-tip-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-af-tip-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-top: auto;
+    padding-top: var(--md-space-1);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-af-tip-links-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-af-link-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-af-link-chip b {
+    color: var(--af-ink);
+    font-size: 9.5px;
+  }
+
+  /* 读数带：设计板在 ≤1024 排 2 × 2，其余档沿用共享 Measured 版式的 720 断点。 */
+  @media (width < 1024px) {
+    .md-af-page .md-readout-band[data-layout='measured'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-af-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-af-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+  }
+
+  /* ---------- 平板：页头纵排、总图整宽 ---------- */
+  @media (width < 1024px) {
+    /* 与设计板 `.s9-af-head` 一致：导语、读法索引与范围说明在前，总图落到它们之后（栏距 24px）。 */
+    .md-af-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-af-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-af-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+  }
+
+  /* ---------- 窄屏：台账组内与要点改单列 ---------- */
+  @media (width < 720px) {
+    .md-af-items {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-af-item {
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+
+    .md-af-item:first-child {
+      border-top: 0;
+    }
+
+    .md-af-tips {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-af-figure-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-af-group-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+}

@@ -38,7 +38,11 @@ impl BandReading {
   }
 }
 
-fn count_unit(key: &str, count: usize) -> String {
+/// 计数词条里量词所在的半段（`{} 项` → `项`、`{} items` → `items`，复数按 `count` 选）。
+///
+/// 读数带内部的 [`BandReading::counted`] 与需要自定义合计数的页面（如天线农场规划的 `3+3`）
+/// 共用这一处拆分，不各自再写一遍 `tp_around(...).1.trim()`。
+pub(crate) fn count_unit(key: &str, count: usize) -> String {
   tp_around(key, count).1.trim().to_owned()
 }
 
@@ -125,6 +129,7 @@ mod tests {
     assert_eq!(count_unit("exam.formula-item-count", 6), "条");
     assert_eq!(count_unit("exam.formula-item-count", 4), "条");
     assert_eq!(count_unit("knowledge.an-type-count", 5), "型");
+    assert_eq!(count_unit("learning.exam-schedule-count-checks", 6), "项");
   }
 
   #[test]

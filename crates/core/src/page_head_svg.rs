@@ -2362,6 +2362,99 @@ pub fn ai_figure_geometry(display_width: f64) -> AiFigureGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 天线农场：页头台站总图（场地边界 + 邻居 / 电力线 + 四类天线 + 间距 + 馈线 + 旋转切换）
+// ---------------------------------------------------------------------------
+
+/// 天线农场页头总图原稿 viewBox 宽高与显示高度上限（与 `88-antenna-farm.css` 一致）。
+pub const AF_FIGURE_VIEW_WIDTH: f64 = 320.0;
+/// 原稿 viewBox 高度。
+pub const AF_FIGURE_VIEW_HEIGHT: f64 = 250.0;
+/// 显示高度上限。
+pub const AF_FIGURE_MAX_HEIGHT: f64 = 268.0;
+
+/// 天线农场页头台站总图的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct AfFigureGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+fn af_translate(dx: f64) -> String {
+  if dx.abs() < 0.005 {
+    return String::new();
+  }
+  format!(r#" transform="translate({} 0)""#, num(dx))
+}
+
+fn af_key(x: f64, y: f64, mark: &str, tone: &str) -> String {
+  format!(
+    r#"<g class="md-af-svg-key" data-tone="{tone}"><circle cx="{}" cy="{}" r="8.5"></circle><text x="{}" y="{}" text-anchor="middle">{mark}</text></g>"#,
+    num(x),
+    num(y),
+    num(x),
+    num(y + 3.2),
+  )
+}
+
+/// 天线农场页头台站总图：虚线方框是场地边界，左上角外是邻居房屋与电力线；场内右侧一座塔，
+/// 从上到下依次是八木、垂直天线与东西向 HF 偶极，左侧另有一副南北向偶极并标出间距；
+/// 馈线沿塔集中走线到左下角地网；塔顶旋转器、塔基切换器；A1–A6 与六条规划要素一一对应。
+///
+/// 宽度超过 320 时，场地边界、间距箭头与馈线横向展开，塔 / 天线 / 电力线与锚点保持原尺寸
+/// 并随塔或右边界锚定；显示高度封顶 268px。不按比例，也不给间距与高度数值。
+#[must_use]
+pub fn af_figure_geometry(display_width: f64) -> AfFigureGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    AF_FIGURE_VIEW_WIDTH,
+    AF_FIGURE_VIEW_HEIGHT,
+    AF_FIGURE_MAX_HEIGHT,
+  );
+  let extra = (vw - AF_FIGURE_VIEW_WIDTH).max(0.0);
+  let right = vw - 16.0;
+  let x2 = 170.0 + extra;
+  let mid = (104.0 + x2) / 2.0;
+  let tx = af_translate(extra);
+  let keys = format!(
+    "{}{}{}{}{}{}",
+    af_key(30.0, 48.0, "A1", "accent"),
+    af_key(166.0 + extra, 64.0, "A2", "blue"),
+    af_key(mid, 142.0, "A3", "green"),
+    af_key(290.0 + extra, 130.0, "A4", "gold"),
+    af_key(122.0, 232.0, "A5", "green"),
+    af_key(274.0 + extra, 204.0, "A6", "blue"),
+  );
+  let markup = format!(
+    concat!(
+      r#"<g class="md-af-svg-site" aria-hidden="true"><path d="M16 32H{right}V218H16z" stroke-dasharray="5 4"></path><path d="M16 40v-8h8M{right} 40v-8h-8M16 210v8h8M{right} 210v8h-8"></path></g>"#,
+      r#"<g class="md-af-svg-neighbor" aria-hidden="true"><path d="M30 32v-14l15-9 15 9v14"></path><path d="M38 32v-9h8v9"></path><g{tx}><path d="M288 32V6M278 13h20M282 18h12"></path><path d="M278 12Q264 19 248 15M282 17Q268 24 254 20" stroke-dasharray="3 3"></path></g></g>"#,
+      r#"<g class="md-af-svg-tower" aria-hidden="true"{tx}><path d="M216 212L222 78M240 212L234 78"></path><path d="M218 190h20M219 168h18M220 146h16M221 124h14M222 102h12"></path><path d="M218 190l18-22M238 190l-18-22M219 168l16-22M237 168l-16-22M221 124l12-22M233 124l-12-22" opacity=".45"></path></g>"#,
+      r#"<g class="md-af-svg-yagi" aria-hidden="true"{tx}><path d="M182 78h86"></path><path d="M192 66v24M214 62v32M258 70v16"></path><path d="M228 78v10"></path></g>"#,
+      r#"<g class="md-af-svg-vert" aria-hidden="true"{tx}><path d="M198 112v30"></path><path d="M193 142h10"></path><circle cx="198" cy="112" r="1.8"></circle></g>"#,
+      r#"<g class="md-af-svg-dipole" aria-hidden="true"{tx}><path d="M178 158h100"></path><path d="M178 153v10M278 153v10"></path><circle cx="228" cy="158" r="2.2"></circle></g>"#,
+      r#"<g class="md-af-svg-dipole-alt" aria-hidden="true"><path d="M96 116v92"></path><path d="M91 116h10M91 208h10"></path><circle cx="96" cy="162" r="2.2"></circle></g>"#,
+      r#"<g class="md-af-svg-dim" aria-hidden="true"><path d="M104 158H{x2}" stroke-dasharray="4 3"></path><path d="M104 158l7-3.5v7zM{x2} 158l-7-3.5v7z"></path><path d="M104 150v16M{x2} 150v16"></path></g>"#,
+      r#"<g class="md-af-svg-feed" aria-hidden="true"><path d="M{feed_x} 158v54l-54 14H86" stroke-dasharray="5 3"></path><path d="M{vert_x} 142v70" stroke-dasharray="2 4" opacity=".7"></path><path d="M74 226h24M78 231h16M82 236h8"></path></g>"#,
+      r#"<g class="md-af-svg-control" aria-hidden="true"{tx}><circle cx="228" cy="70" r="4.5"></circle><path d="M228 74v4"></path><rect x="242" y="196" width="14" height="11" rx="1"></rect><path d="M245 199h8M245 203h5"></path></g>"#,
+      r#"<g class="md-af-svg-height" aria-hidden="true"{tx}><path d="M266 176V84"></path><path d="M262 90l4-6 4 6"></path></g>"#,
+      r#"<g class="md-af-svg-marks" aria-hidden="true">{keys}<text class="md-af-svg-mark" x="{high_x}" y="96" text-anchor="start">HIGH</text><text class="md-af-svg-mark" x="{high_x}" y="182" text-anchor="start">LOW</text><text class="md-af-svg-mark" x="{mid_x}" y="174" text-anchor="middle">SPACING</text><text class="md-af-svg-mark" x="74" y="248" text-anchor="middle">GROUND</text></g>"#,
+    ),
+    right = num(right),
+    tx = tx,
+    x2 = num(x2),
+    feed_x = num(228.0 + extra),
+    vert_x = num(198.0 + extra),
+    keys = keys,
+    high_x = num(274.0 + extra),
+    mid_x = num(mid),
+  );
+  AfFigureGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(AF_FIGURE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -3541,6 +3634,86 @@ mod tests {
     assert!(wide.markup.contains(&format!(
       r#"<text class="md-ai-svg-tag" x="{}" y="190" text-anchor="middle">S1</text>"#,
       num(66.0 + extra * 0.18)
+    )));
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn af_figure_geometry_keeps_base_layout_at_natural_width() {
+    // 360px 页头右栏里的 SVG 约 342px 宽，渲染高度 267.2px 未超过 268 上限，保持原稿几何。
+    let base = af_figure_geometry(342.0);
+    assert_eq!(base.view_box, "0 0 320 250");
+    assert!(!base.markup.contains("transform="));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M16 32H304V218H16z" stroke-dasharray="5 4"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<g class="md-af-svg-key" data-tone="accent"><circle cx="30" cy="48" r="8.5"></circle><text x="30" y="51.2" text-anchor="middle">A1</text></g>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<g class="md-af-svg-key" data-tone="green"><circle cx="137" cy="142" r="8.5"></circle><text x="137" y="145.2" text-anchor="middle">A3</text></g>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M104 158H170" stroke-dasharray="4 3"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M228 158v54l-54 14H86" stroke-dasharray="5 3"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-af-svg-mark" x="137" y="174" text-anchor="middle">SPACING</text>"#
+    ));
+    // 窄于原稿与非法宽度保持原几何。
+    assert_eq!(af_figure_geometry(320.0), base);
+    assert_eq!(af_figure_geometry(200.0), base);
+    assert_eq!(af_figure_geometry(0.0), base);
+    assert_eq!(af_figure_geometry(f64::NAN), base);
+  }
+
+  #[test]
+  fn af_figure_geometry_expands_site_and_feedline_when_wide() {
+    let base = af_figure_geometry(342.0);
+    let wide = af_figure_geometry(900.0);
+    let vw = redraw_view_width(900.0, 320.0, 250.0, 268.0);
+    assert_eq!(wide.view_box, format!("0 0 {} 250", num(vw)));
+    approx(900.0 * 250.0 / vw, 268.0);
+    let extra = vw - 320.0;
+    // 场地边界与间距箭头横向展开；塔 / 天线 / 电力线 / 锚点按 extra 平移，组内坐标不变。
+    assert!(wide.markup.contains(&format!(
+      r#"<path d="M16 32H{}V218H16z" stroke-dasharray="5 4"></path>"#,
+      num(vw - 16.0)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<g class="md-af-svg-tower" aria-hidden="true" transform="translate({} 0)">"#,
+      num(extra)
+    )));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path d="M216 212L222 78M240 212L234 78"></path>"#)
+    );
+    let x2 = 170.0 + extra;
+    let mid = (104.0 + x2) / 2.0;
+    assert!(wide.markup.contains(&format!(
+      r#"<path d="M104 158H{}" stroke-dasharray="4 3"></path>"#,
+      num(x2)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<circle cx="{}" cy="142" r="8.5"></circle>"#,
+      num(mid)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<path d="M{} 158v54l-54 14H86" stroke-dasharray="5 3"></path>"#,
+      num(228.0 + extra)
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text class="md-af-svg-mark" x="{}" y="96" text-anchor="start">HIGH</text>"#,
+      num(274.0 + extra)
     )));
     assert_ne!(wide.markup, base.markup);
   }

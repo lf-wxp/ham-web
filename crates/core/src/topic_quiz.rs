@@ -1,5 +1,8 @@
 //! 知识库专题自测：把专题页路由映射到一级分类，供页面底部「自测 3 题」按分类码选题。
 
+/// 每个专题页抽的题数（`topic_quiz` 视图与各知识页的规模读数共用这一处口径）。
+pub const TOPIC_QUIZ_SIZE: usize = 3;
+
 /// 专题页路由 → 一级分类 key（用于自测选题）。
 pub const TOPIC_TOPS: &[(&str, &str)] = &[
   // 备考速查
@@ -131,5 +134,10 @@ mod tests {
   fn page_top_lookup() {
     assert_eq!(page_top("/regulations"), Some("法规"));
     assert_eq!(page_top("/ohms-law"), None);
+  }
+
+  #[test]
+  fn quiz_size_matches_the_three_question_label() {
+    assert_eq!(TOPIC_QUIZ_SIZE, 3);
   }
 }

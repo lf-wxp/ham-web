@@ -1,8 +1,8 @@
 # S9 · 天线农场规划页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-farm`（标题「天线农场规划」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_antenna_farm`（`docs/design/modern/s9/src/pages/pg_antenna_farm.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-af-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_farm.rs` 仍是「页头 + 规划要素 + 实践要点」三段；现代风 / 像素风同样未改）。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/antenna-farm`（标题「天线农场规划」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_antenna_farm`（`docs/design/modern/s9/src/pages/pg_antenna_farm.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-af-*` 段）；
+> **现代风产品页已按 §9 落地**（`crates/app/src/pages/antenna_farm/modern/`，14 个文件；像素风保留旧版「页头 + 规划要素 + 实践要点」），落地、审核与验证见 §10，未提交变更审核与修复追踪见 [§10.1](#refactory-review)。
 > **功能基线**：`crates/app/src/pages/antenna_farm.rs` 的**现行全部功能**——页头标题「天线农场规划」/ 副标题
 > 「多天线台站的布局 · 隔离 · 馈线管理」；`FARM_FACTORS` 6 条（术语 / 说明，12 段）；`FARM_TIPS` 4 条。
 > 路由外壳**有两块**：`/antenna-farm` 在 `topic_quiz::TOPIC_TOPS`（分类「天线」）里追加「自测 3 题」，
@@ -14,8 +14,8 @@
 > 产品 `PageSignature` 是 `Tools`（`crates/core/src/interaction.rs` 的 `/antenna-farm` 在 `Self::Tools` 分支），
 > 与注册表族 `antennas` 的默认 `read` 不同，因此在 `PG_SIG_OVERRIDES` 里单独登记 `/antenna-farm: 'tools'`。
 > `S9.pages` 仍为 **198** 张：页面级 **186**、骨架 **0**、规格 / 组件板 **12**（本板使页面级 +1、骨架 −1）。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实产品页面、产品脚本或数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。§0–§8 只描述 S9 设计以及设计板落板时的状态（当时没有修改任何真实产品页面、产品脚本或数据）；
+> 现代风产品页的落地方式、取舍与验证由 §9–§10 追加记录，像素风保持不变。
 
 ---
 
@@ -506,3 +506,77 @@ open http://127.0.0.1:4173/docs/design/modern/s9-console-design.html#/pg_antenna
 ```
 
 **未做**：产品构建、产品 e2e、真机、像素风同步、把设计落到 `crates/app`（这些都属于后续产品决策）。
+
+---
+
+## 9. 产品落地记录（2026-12-27）
+
+现代风 `/antenna-farm` 已按本方案落成 S9「台站总图」（SITE PLAN），像素风保留旧版「页头 + 规划要素 + 实践要点」。维度保持与设计板一致（无搜索 / 筛选 / 排序 / 折叠 / 详情 / 收藏 / 导出 / 计算 / 存储），页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面；审核与验证见 §10。
+
+- **文件与划分**：`crates/app/src/pages/antenna_farm/mod.rs` 按皮肤派发（只设标题 `shell.antenna-farms-title`；知识库词典各挂一次：现代风在 `modern/page.rs` 调 `data::use_knowledge_i18n()`，像素风由 `KnowledgePage` 外壳代挂）；旧 `antenna_farm.rs` 拆为 `pixel.rs`（`PixelAntennaFarmPage`，保留 `KnowledgePage` + `ConceptsSection` + `BulletSection`）。现代风拆为 `crates/app/src/pages/antenna_farm/modern/` 的 14 个文件（11 个视图文件 + `labels.rs` + `tests.rs` + `mod.rs`）：`page.rs`（页头、读数与 01 规划要素同步挂载，02 实践要点包 `Deferred`，占位 `24rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + 三档读法索引 + 带 `SCOPE` 标签的范围说明）、`figure.rs`（台站总图卡片：图头 / `role="img"` SVG 区 / A1–A6 锚点图例 / 读图注）、`figure_svg.rs`（按自身宽度重绘的总图 SVG）、`readouts.rs`（共用 `ModernReadoutBand` 的 `Measured` 版式）、`ledger_panel.rs`、`group_block.rs`（01 一个分组：组头 + 两条要素 `ol`）、`factor_item.rs`（F1–F6 一条：编号槽 + 锚点 + 术语 / 英文小标 + 原文 + 摘录胶囊）、`tips_panel.rs`、`tip_card.rs`（T1–T4 一张卡 + 对应要素）、`tip_glyph.rs`（64×46 线框小图）、`labels.rs`（计数、口径与词条键）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`ReadPath::Steps`）、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`Deferred`、`TextValue`、`i18n::{t, tf, tp, tp_around}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`。共享组件扩展：`core::topic_quiz` 新增 `TOPIC_QUIZ_SIZE`（= 3），由 `components/topic_quiz` 的 `truncate` 与本页读数共用，保证「自测 3 题」口径只有一处来源；未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/antenna_farm.rs` 与 `page_head_svg.rs`，均有单测）：`FARM_FACTORS`（6 条 × 术语 / 说明）与 `FARM_TIPS`（4 条）仍为唯一事实；新增 `FarmFactorMeta` / `FARM_FACTOR_META`（`no` F1–F6、`key`、`tone`、`group`、`anchor` A1–A6）、`FarmGroup` / `FARM_GROUPS`（`no` 01–03、`key`、`tone`）、`FarmTipMeta` / `FARM_TIP_META`（`no` T1–T4、`key`、`tone`、`glyph`、`links`）、`farm_group_indices()`（按原顺序切 2 / 2 / 2）与 `farm_factor_index()`（T1–T4 的对应要素回查）；`page_head_svg::af_figure_geometry()`（原稿 320 × 250、显示高度上限 268；场地边界、间距箭头与馈线横向展开，塔 / 四类天线 / 电力线与 A1–A6 锚点保持原尺寸并按 `extra = vw − 320` 平移；A3 锚点落在间距箭头中点）。
+- **i18n**：新增 67 条三语 `knowledge.af-*` 词条（`af-factor-count` / `af-tip-count` 在 en / es 带复数变体）；复用既有词条：`shell.antenna-farms-title`、`knowledge.multi-antenna-layouts-isolation`、`knowledge.ai-figure-scale-note`（示意 · 非比例）、`knowledge.aa-t1-en`（SPACING / ESPACIADO，避免与既有中文释义重复）、`tools.ground-wave-pol-vertical`（「垂直」摘录）、`common.planning-elements`、`common.practical-notes`、`common.group-count`、`exam.formula-item-count`、`learning.exam-schedule-count-checks`（「项」量词）、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`。已执行 `cargo make i18n-pack`（en / es 各 9,133 条；`i18n-check` 通过）；知识库词典仍为原有 16 条正文（未新增原文）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/88-antenna-farm.css`（57 个 `md-af-*` 类，其中 `md-af-title-en` / `md-af-count` / `md-af-scope` 走共享页头规则；3px 小圆角用 `calc(var(--md-r-xs) - 1px)`），在 `kit.css` 注册；`09-page-head.css`（19 处页面名单 + 后缀 / 计数 / 范围说明）与 `12-instrument.css`（6 处页面名单）加入 `.md-af-page` 与 `md-af-*`；`interaction.css` 不把 `.md-af-page` 加进 `read` 签名排除名单（本页产品签名是 `tools`，该规则不命中）；`instrument_head.rs` 仪器页清单计入本页（46 页）；同步[类名索引](../../ui/modern-classes.md)（5,207 → 5,264 个类，254 → 255 组）与[现代风规范](../../ui/modern.md)（网格页头名单、45 → 46 仪器页、`.md-af-*` 页面专属类行、已落地 SVG 表）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `NO CALC · 只读` 签名徽标与导语尾句「6 条与 4 条原文逐字照录，页尾自测与相关主题由路由外壳追加」；两块面板的来源 / 派生脚注（`ham_web_core::antenna_farm::FARM_FACTORS` / `FARM_TIPS`、`antenna_farm_data_populated`、呈现派生说明）与 meta 的「原文照录 / 与要素互为索引」尾巴不进产品；设计板专用的 03 页尾（自测 / 相关 / 无溯源）/ 状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板不进产品页；导语去掉「按 core 原顺序 / 分组只影响排列，不改写原文」措辞；01 面板 meta 写作 `6 条 · 3 组`、02 写作 `4 条`；页头计数与读数小注全部由数组长度与外壳口径派生（`自测 3 题 + 3 条相关`、`自测 3 题 + 相关主题 3 条`）；读图提示（`示意 · 非比例`、图例注、小图只画关系）保留。页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **产品映射与取舍**：
+  - **「段」改写为「组」**：`i18n-check` 要求中文释义唯一，`{} 段` 已被 `tools.nec-line-meta` 占用；本页三个分组统一用既有的 `common.group-count`（`{} 组` / `{} groups` / `{} grupos`），读数与面板口径为 `3 组` / `6 条 · 3 组`，与页面实际渲染的三个分组块一致。
+  - **「页尾两块」改写为「自测与相关」**：页头计数第 4 组写作 `自测 {} 题 + {} 条相关`，读数第 4 格为 `3+3 项` / 标签「自测与相关」/ 小注「自测 3 题 + 相关主题 3 条」，不沿用设计板「页尾两块」的版面措辞。
+  - **断点归一化**：设计板 `max-width: 1024 / 720 / 480` 对应产品 `(width < 1024 / 720 / 480)`，`≥1024` 为桌面档；720 档在设计板已改单列，产品在 719 及以下改单列；480 档图例单列、分组短注换行同样在 479 及以下生效；设计板 360 设备档并入 `<480`。
+  - **页头右栏与顺序**：导语 → 三档读法索引 → 范围说明；`<1024` 页头主体（`md-af-head-main`）`grid-row: 4`、右栏 `grid-row: 5` 铺满整宽、栏距 24px（同设计板 `.s9-af-head` 列向顺序），`≥1024` 右栏定宽 360px；列距沿用全站 `--md-page-head-gap`（20px）。
+  - **总图无障碍**：`role="img"` 与完整三语 `aria-label` 只挂在总图 SVG 区（`.md-af-figure-body`）；图头、A1–A6 图例（`role="list"` + 三语 `aria-label`）与读图注在其外作为可见文字；内层 SVG `aria-hidden="true"`；编号槽里的锚点 `A1`–`A6` 用 `role="img"` +「总图锚点 A1」类 `aria-label`，T1–T4 小图外层 `.md-af-tip-glyph` 同样 `role="img"` + 三语 `aria-label`、内层 SVG `aria-hidden`。锚点与图形标签的色相取各色 `-ink` 档（深浅主题下保持可读）。
+  - **读数带**：走共享 `ModernReadoutBand` 的 `Measured` 版式（中性色 / 非等宽数字 / 26px，与设计板四色等宽 26px 的已登记取舍同前页）；设计板在 `≤1024` 排 2 × 2，本页在 `88-antenna-farm.css` 补 `<1024` 的 2 列与上边线规则。
+  - **标题层级与语义**：面板标题 `h2`（`title_id` + `aria_labelledby`）；要素术语与要点标题 `h3`（设计板 `h4` 改一级，避免 h2→h4 跳级）；分组头用 `span`（与设计板一致），组内用原生 `ol` / `li` + 动态 `aria-label`（如「场地与清单：2 条规划要素」）；要点卡片的 4 张卡为 `article` / `header`（同设计板）。
+  - **中文最小字号**：含汉字小字走 `--md-text-*`（zh 下 3xs / 2xs 抬到 12 / 13px），图例、分组短注、胶囊、对应要素标签在 zh 下 ≥ 12px；纯编号 / 缩写 / 英文小标（F1–F6、A1–A6、T1–T4、SITE 等、示意标注）保持 9–11px；`SCOPE` 标签是纯拉丁缩写，按设计板写 `10px` 字面值（不走 `--md-text-3xs`，zh 下不被抬到 12px）。
+  - **占位实测**：`02` 实践要点包 `Deferred`，占位 `24rem`（384px）；开发构建三语 × 14 档实测最低 391px（中文 1440 / 1280），英 / 西语最低 444px（1440 / 1280 / 1024），占位低于实测下限。
+
+<a id="review"></a>
+
+## 10. 产品审核与验证（2026-12-27）
+
+- **结构复核**：逐项比对设计板 `pg_antenna_farm`（§4.1–§4.5 / §5）：页头台站总图（场地边界 / 邻居房屋与电力线 / 塔上八木 · 垂直 · 东西向偶极 / 左侧南北向偶极与间距箭头 / 馈线沿塔入地网 / 旋转器与切换器 / A1–A6 六个锚点 + 图例 + 读图注）、4 项读数、01 三段规划台账（2 / 2 / 2，F1–F6 与 A1–A6 成对，原文整句 + 摘录胶囊）、02 实践要点（T1–T4 四卡 + 58×40 小图 + 对应要素）；16 段原文与术语逐字与设计板 / core 一致；无新增能力（无搜索 / 筛选 / 排序 / 折叠 / 详情 / 收藏 / 导出 / 计算 / 存储），页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **文案复核**：`modern/tests.rs` 的 `reader_copy_has_no_design_notes` 直读 zh / en / es 源词典，覆盖全部 67 条 `knowledge.af-*` 文案（含 en / es 复数形态），禁止串逐项命中「逐字照录 / 原文顺序 / 原文照录 / 呈现派生 / 取自 core / crates/ / 路由外壳 / 页尾 / 版式状态 / 数据契约 / 族级参考 / STATIC / SIG · / NO CALC / 不写 URL / 外壳追加 / 全量上页」及 en / es 同义串；e2e 在页面上再查一遍设计说明串与 `{}` / `undefined`。
+- **核心与单测**：`cargo test -p ham-web-core --lib antenna_farm` 5/5（原 `antenna_farm_data_populated` + 要素元数据对齐 + 分组 2 / 2 / 2 顺序 + 要点元数据与对应要素 + 编号回查）；`cargo test -p ham-web-core --lib af_figure_geometry` 2/2（原稿几何 + 宽幅重绘 / 高度封顶 / 非法宽度回退）；`cargo test -p ham-web-core --lib quiz_size` 1/1；`cargo test -p ham-web-app antenna_farm` 3/3（计数与口径、词条键映射、设计说明清理）。
+- **占位实测**：开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典）实测 02 实践要点最低 391px（中文 1440 / 1280），英 / 西语最低 444px（1440 / 1280 / 1024）；占位取 `24rem`（384px ≤ 391px），首帧不向上收缩。`antenna_farm_modern.spec.ts` 用 `MutationObserver` 守卫页头 + 01 规划要素首帧同步、02 分批挂载、首帧占位不高于实高（并在 9 档宽度复核挂载后高度 ≥ 384px）；`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测横向溢出 0；中文含汉字叶子标签最小字号 12px；纯编号 / 缩写保持 9–11px。`≥1024` 右栏 360px、总图高 267.2px（`getScreenCTM()` 横纵缩放一致，无拉伸）；`<1024` 右栏与页头同宽、总图随栏宽重绘且高度 ≤ 268px、位于导语 / 读法 / 范围说明之后；479–1023px 之间总图 `viewBox` 加宽且 A3 锚点右移（390px 以下回到原稿 320 × 250 等比缩小）；读数 4 列 → `<1024` 2 列；台账组内与要点卡 2 列 → `<720` 单列；图例 2 列 → `<480` 单列、分组短注换行；面板四向内距 14px、`tools` 签名无面板章节编号。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_farm_modern.spec.ts --workers=1` **11/11**（结构、三语 × 13 档版式、总图重绘与高度上限、Deferred 分批与占位、5 组 axe、像素风冒烟）；`smoke.spec.ts` 的 `/antenna-farm` 深浅两档 **2/2**（dev 构建下无 Leptos 非响应式读告警、axe best-practice 0 违规）；`MOBILE_ONLY=/antenna-farm` 与 `I18N_ONLY=/antenna-farm` 在现代风 / 像素风各 **3/3**（三语 320 / 390px 无整页滚动、无裁剪越界；dev 产物需合并 `data/knowledge-i18n/{en,es}.json`，见 `docs/engineering/testing.md`）。
+- **静态守卫与门禁**：`cargo make ci` 通过（fmt / clippy / 全量单测 / i18n 9,133 条三语一致 / `check-ui` / `check-structure` 5,264 个 `md-*` 类与索引一一对应 / 知识库译文 / 设计板 / press / 数据产物 / release 前端构建 / `size-check` 68 项均在预算内）；`e2e-check`（495 条 journey）通过。release 实测：主包 wasm raw 13,132,919 → **13,161,779 B**，br 3,273,542 → **3,283,737 B（+10,195 B ≈ +10.0 KiB）**；样式表 raw 1,767,538 → **1,779,764 B**，br 149,281 → **149,966 B（+685 B ≈ +0.7 KiB）**；JS 胶水 br **16,806 B**、`sw.js` br **5,245 B**、`decode-worker.js` **2,896 B**。预算上调为 wasm **3,300,000 B**（余量 16,263 B ≈ 0.49%）/ 样式表 **152,000 B**（余量 2,034 B ≈ 1.34%），`perf-budget.json` 基线已同步；增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker。
+
+<a id="refactory-review"></a>
+
+## 10.1 未提交变更审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD `181f6127` 的工作区变更（第一轮审核时 37 个已暂存文件，+3455 / −62；第二轮复核修复后共 39 个文件，+3479 / −63，含 `perf-budget.json` 与本节追踪；AF-5 撤回误加的 `interaction.css` 排除项后，该文件相对 HEAD 无差异）。
+> 依据：refactory-review。主路径（页头台站总图、4 项读数、01 三段台账、02 四张要点卡、像素风旧页）已走通。未发现 P1 / P2，第二轮复核未发现 P1 / P2。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后本节只保留作为落地记录。
+> AF-1…AF-4 是落地过程中拦下并已修的项；AF-5 是第一轮 refactory-review 新开项；AF-6…AF-9 是 2026-12-27 第二轮复核新开项。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| AF-1 | 低 | `data/i18n/{zh,en,es}/knowledge.json` 的 `af-ledger-meta` / `af-ledger-intro` / `af-intro` / `af-readout-after-sub` | `i18n-check` 的「一句话多个可数名词」守卫拦下 6 条 en / es 文案（`tp()` 只吃一个 count）；`af-ledger-meta` 也不是必要的独立词条 | 删除 `knowledge.af-ledger-meta`，改由 `exam.formula-item-count` 与 `common.group-count` 组合出 `6 条 · 3 组`；其余 3 条改写为括号内「in total / en total」写法，三语词条数 68 → 67（9,134 → 9,133） | 已修 |
+| AF-2 | 低 | `crates/app/style/modern/kit/88-antenna-farm.css` | `check-ui` 的现代风圆角阶梯拦下 3 处 `border-radius: 3px` 裸值 | 改为 `calc(var(--md-r-xs) - 1px)`（与既有小圆角写法一致），类名与规则数不变（57 个 `md-af-*`） | 已修 |
+| AF-3 | 低 | `e2e/tests/antenna_farm_modern.spec.ts` | 初稿把 en / es 的 h1 写成自拟译文（实际由 `shell.antenna-farms-title` 给出 `Antenna Farms` / `Granjas de antenas`），并对 3 个 `.md-af-items` 用了严格模式单元素断言 | 改为读真实词条文案；分组 `aria-label` 改为按 3 组逐条断言，`--last-failed` 复跑通过 | 已修 |
+| AF-4 | 低 | `crates/app/src/pages/antenna_farm/modern/page.rs` | 初稿占位 `27rem`（432px）高于中文最低实高（391px），挂载后页面会向上收缩 | 三语 × 14 档实测后改为 `24rem`（384px ≤ 391px），同步 `performance.md` §2、本文 §9–§10 与 e2e 占位断言 | 已修 |
+| AF-5 | 低 | `docs/ui/modern.md` `.md-af-*` 行；本文 §9 / §10；`interaction.css` 两处 `read` 排除名单；`e2e/tests/antenna_farm_modern.spec.ts` | 文档把本页写成「`read` 签名不计章节号」，并把 `.md-af-page` 写进 `read` 排除名单。`/antenna-farm` 在 `interaction.rs` 属于 `Self::Tools`，`read` 章号规则本来就不会作用到本页。页面表现正确，签名口径写错；e2e 只断言面板标题 `::before` 为 `none`，在 `tools` 下也会通过，抓不到签名写错 | 文档改成 `tools` 签名口径；从 `interaction.css` 两处排除名单去掉 `.md-af-page`（同馈线页先例，相对 HEAD 该文件回到无差异）；e2e 补断言 `#route-content` 的 `data-sig="tools"` | 已修 |
+| AF-6 | 低 | `crates/app/style/modern/kit/88-antenna-farm.css` `.md-af-scope-label`；`e2e/tests/antenna_farm_modern.spec.ts` | 未登记偏离原型：设计板 `.s9-af-scope span` 为 10px，产品借用 `--md-text-3xs`，zh 下该 token 为中文最小字号抬到 12px（en / es 仍 10px），与本文「SCOPE 保持 9–11px」的口径不一致 | 纯拉丁缩写改写字面 `10px`（不随汉字最小字号抬升），CSS 注释写明原因；e2e 宽度循环补断言三语 × 13 档 `.md-af-scope-label` 恒为 10px | 已修 |
+| AF-7 | 低 | `crates/app/src/pages/antenna_farm/modern/labels.rs` `readout_after_unit`、`crates/app/src/kit_modern/instrument_parts/readout_band.rs` `count_unit` | 规范：同一量词拆分 `tp_around(...).1.trim()` 两处各写一遍（读数带私有 `count_unit` 与页面 `readout_after_unit`） | `count_unit` 提为 `pub(crate)` 并经 `instrument_parts` 导出，页面改调用它；`readout_band.rs` 单测补 `learning.exam-schedule-count-checks` 断言 | 已修 |
+| AF-8 | 低 | `crates/app/src/pages/antenna_farm/mod.rs`、`modern/page.rs` | 规范：像素风下 `use_knowledge_i18n()` 被挂两次（派发层一次 + `KnowledgePage` 一次；`Inflight` 已去重、无重复请求，但多一个多余的 Effect） | 派发层不再调用：现代风在 `modern/page.rs` 组件体挂一次，像素风交给 `KnowledgePage`；同步 `mod.rs` / `page.rs` 注释与 §9「文件与划分」措辞 | 已修 |
+| AF-9 | 低 | 本文 §10.1 头部 | 文档：审核记录头写「审核时 38 个已暂存文件，+3444 / −64」，与第一轮暂存区实际（37 个文件，+3455 / −62）不符，且同句已说明 AF-5 撤回 `interaction.css` 后该文件无差异，前后矛盾 | 按最终 `git diff HEAD` 改写：第一轮 37 个文件、+3455 / −62；第二轮修复后 39 个文件、+3479 / −63（含本轮新增的 `instrument_parts/{mod,readout_band}.rs`、文档与 AF-6…AF-8 修复） | 已修 |
+
+### 10.1.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测。AF-1…AF-5 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单）、`cargo make check-structure`（5,264 个 `md-*` 类与索引一一对应；文档内链与 `§N` 引用可解析）、`cargo make e2e-check`（495 条 journey）均通过。
+- **开发服 3000**：先把已有 `dist/data/knowledge-i18n/{en,es}.json` 拷进 `target/dev-dist`。随后 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_farm_modern.spec.ts --workers=1` **11/11**（含新增的 `data-sig="tools"` 断言；结构、三语 × 13 档版式、总图重绘与高度上限、Deferred 分批与占位、5 组 axe、像素风冒烟）。
+- **实页**：现代风 1440 / 390 实测 `#route-content[data-sig="tools"]`，两块面板标题 `::before` 均为 `none`，横向溢出 0；像素风仍是旧版「页头 + 规划要素 + 实践要点」，无 `.md-af-page`。
+- **未跑**：全量 `cargo make check` / `cargo make ci`、`smoke.spec.ts`、`MOBILE_ONLY` / `I18N_ONLY`。本轮只改签名口径文档、撤回无效 CSS 排除项并补 e2e 签名断言，相关守卫与受影响 spec 已覆盖。
+
+### 10.1.2 复核修复后验证（2026-12-27 第二轮）
+
+> 2026-12-27，数字来自当前工作区实测。AF-1…AF-9 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单）、`cargo make check-structure`（5,264 个 `md-*` 类与索引一一对应；文档内链与 `§N` 引用可解析）、`cargo make e2e-check`（495 条 journey）均通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app antenna_farm` **3/3**、`cargo test -p ham-web-app readout_band` **2/2**（含新增的 `learning.exam-schedule-count-checks` 量词断言）。本轮未改 `crates/core`，其单测与 clippy 沿用上一轮通过记录。
+- **开发服 3000**：trunk 重建后重拷 `dist/data/knowledge-i18n/{en,es}.json` 进 `target/dev-dist`；`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_farm_modern.spec.ts --workers=1` **11/11**（新增 `.md-af-scope-label` 10px 断言，三语 × 13 档全过；结构、总图重绘与高度上限、Deferred 分批与占位、5 组 axe、像素风冒烟）。
+- **未跑**：全量 `cargo make check` / `cargo make ci` / `cargo make size-check` 与全量 e2e。本轮只改 1 行 CSS 字号、两处内部复用与文档；样式表字节不增（`var(--md-text-3xs)` → `10px`），release 体积沿用上一轮实测（wasm br 3,283,737 B ≤ 3,300,000 B、样式表 br 149,966 B ≤ 152,000 B）；收口以 `cargo make ci` 为准。

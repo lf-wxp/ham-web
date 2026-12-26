@@ -8,7 +8,7 @@ use crate::kit_modern::{ModernNoteRow, ModernPanelBody};
 use crate::ui::{Button, Size, Variant};
 use ham_web_core::categories::sub_codes_of;
 use ham_web_core::exam::shuffle_in_place;
-use ham_web_core::topic_quiz::page_top;
+use ham_web_core::topic_quiz::{TOPIC_QUIZ_SIZE, page_top};
 use ham_web_core::{Bank, QuestionItem};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -52,7 +52,7 @@ pub fn TopicQuiz() -> impl IntoView {
         let mut rng = random;
         shuffle_in_place(&mut matched, &mut rng);
         pool.set_value(matched.clone());
-        matched.truncate(3);
+        matched.truncate(TOPIC_QUIZ_SIZE);
         verdicts.set(vec![None; matched.len()]);
         questions.set(matched);
       }
@@ -67,7 +67,7 @@ pub fn TopicQuiz() -> impl IntoView {
       let mut next = all.clone();
       let mut rng = random;
       shuffle_in_place(&mut next, &mut rng);
-      next.truncate(3);
+      next.truncate(TOPIC_QUIZ_SIZE);
       verdicts.set(vec![None; next.len()]);
       questions.set(next);
     });
