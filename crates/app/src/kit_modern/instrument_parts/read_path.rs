@@ -5,10 +5,12 @@ use crate::i18n::t;
 /// 编号、界面词条键、编号色相。只有文字随语言变化。
 pub type ReadPathItem = (&'static str, &'static str, &'static str);
 
-/// 窄屏排法由内容决定：三步并排、长词三步在手机上逐行、四问两两对读。
+/// 窄屏排法由内容决定：三步并排、四步两两对读、长词三步在手机上逐行、四问两两对读。
 #[derive(Clone, Copy)]
 pub enum ReadPath {
   Steps(&'static [ReadPathItem; 3]),
+  /// 四步同样各自描边，窄屏排成两列两行，避免三列轨道里落单。
+  FourSteps(&'static [ReadPathItem; 4]),
   LongSteps(&'static [ReadPathItem; 3]),
   Questions(&'static [ReadPathItem; 4]),
 }
@@ -18,11 +20,14 @@ pub enum ReadPath {
 pub fn ModernReadPath(path: ReadPath) -> impl IntoView {
   let (variant, items): (_, &[ReadPathItem]) = match path {
     ReadPath::Steps(items) => ("steps", items),
+    ReadPath::FourSteps(items) => ("four-steps", items),
     ReadPath::LongSteps(items) => ("long-steps", items),
     ReadPath::Questions(items) => ("questions", items),
   };
   let aria = move || match path {
-    ReadPath::Steps(_) | ReadPath::LongSteps(_) => t("knowledge.fl-readpath-aria"),
+    ReadPath::Steps(_) | ReadPath::FourSteps(_) | ReadPath::LongSteps(_) => {
+      t("knowledge.fl-readpath-aria")
+    }
     ReadPath::Questions(_) => t("knowledge.pol-readpath-aria"),
   };
   view! {

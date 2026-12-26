@@ -2042,6 +2042,180 @@ pub fn bn_figure_geometry(display_width: f64) -> BnFigureGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 天线补充专题：陷阱谐振曲线与 LPDA 楔形（面板内示意图）
+// ---------------------------------------------------------------------------
+
+/// 陷阱谐振曲线原稿 viewBox 宽高与显示高度上限（与 `86-antenna-topics.css` 一致）。
+pub const ATP_TRAP_VIEW_WIDTH: f64 = 320.0;
+/// 陷阱谐振曲线原稿高度。
+pub const ATP_TRAP_VIEW_HEIGHT: f64 = 150.0;
+/// 陷阱谐振曲线显示高度上限。
+pub const ATP_TRAP_MAX_HEIGHT: f64 = 150.0;
+
+/// 陷阱谐振曲线的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct AtpTrapGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 02 陷阱谐振曲线：横轴 28..(vw−24)，f0 在画幅中线；曲线控制点按横向比例展开，
+/// 文字与描边保持原单位。原稿 320 宽时与设计板坐标一致（f0 = 160）。
+#[must_use]
+pub fn atp_trap_geometry(display_width: f64) -> AtpTrapGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    ATP_TRAP_VIEW_WIDTH,
+    ATP_TRAP_VIEW_HEIGHT,
+    ATP_TRAP_MAX_HEIGHT,
+  );
+  let k = ((vw - 52.0) / 268.0).max(0.0);
+  let mid = vw / 2.0;
+  let axis_right = vw - 24.0;
+  let curve_end = vw - 28.0;
+  let markup = format!(
+    concat!(
+      r#"<line class="md-atp-trap-axis" x1="28" y1="124" x2="{axis_right}" y2="124"></line>"#,
+      r#"<line class="md-atp-trap-axis" x1="28" y1="18" x2="28" y2="124"></line>"#,
+      r#"<line class="md-atp-trap-grid" x1="28" y1="97" x2="{axis_right}" y2="97"></line>"#,
+      r#"<line class="md-atp-trap-grid" x1="28" y1="70" x2="{axis_right}" y2="70"></line>"#,
+      r#"<line class="md-atp-trap-grid" x1="28" y1="43" x2="{axis_right}" y2="43"></line>"#,
+      r#"<line class="md-atp-trap-f0" x1="{mid}" y1="22" x2="{mid}" y2="124"></line>"#,
+      r#"<path class="md-atp-trap-curve" d="M28 116 C {c1} 112, {c2} 30, {mid} 28 C {c3} 26, {c4} 112, {curve_end} 116"></path>"#,
+      r#"<text class="md-atp-trap-label" x="30" y="138">LOW · INDUCTIVE</text>"#,
+      r#"<text class="md-atp-trap-label" x="{mid}" y="16" text-anchor="middle">f0 · HIGH Z</text>"#,
+      r#"<text class="md-atp-trap-label" x="{curve_end}" y="138" text-anchor="end">HIGH · CAPACITIVE</text>"#,
+    ),
+    axis_right = num(axis_right),
+    mid = num(mid),
+    c1 = num(mid - 80.0 * k),
+    c2 = num(mid - 40.0 * k),
+    c3 = num(mid + 40.0 * k),
+    c4 = num(mid + 80.0 * k),
+    curve_end = num(curve_end),
+  );
+  AtpTrapGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(ATP_TRAP_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+/// LPDA 楔形原稿 viewBox 宽高与显示高度上限（与 `86-antenna-topics.css` 一致）。
+pub const ATP_WEDGE_VIEW_WIDTH: f64 = 460.0;
+/// LPDA 楔形原稿高度。
+pub const ATP_WEDGE_VIEW_HEIGHT: f64 = 270.0;
+/// LPDA 楔形显示高度上限。
+pub const ATP_WEDGE_MAX_HEIGHT: f64 = 270.0;
+
+/// LPDA 楔形的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct AtpWedgeGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 03 LPDA 楔形示意：12 根振子按 `τ`、`σ` 排在两条楔形边上；横向随容器展开，
+/// 竖向与字号 / 描边保持原尺寸，活动区与波束位置随振子横向位置移动。
+/// 原稿 460 宽时与设计板几何一致；活动区只是示意，不代入频率。
+#[must_use]
+pub fn atp_wedge_geometry(display_width: f64) -> AtpWedgeGeometry {
+  use crate::antenna_topics::{
+    ATP_LPDA_ACTIVE_END, ATP_LPDA_ACTIVE_START, ATP_LPDA_SIGMA, ATP_LPDA_TAU,
+    ATP_LPDA_WEDGE_ELEMENTS, lpda_wedge_elements,
+  };
+
+  let vw = redraw_view_width(
+    display_width,
+    ATP_WEDGE_VIEW_WIDTH,
+    ATP_WEDGE_VIEW_HEIGHT,
+    ATP_WEDGE_MAX_HEIGHT,
+  );
+  let elements = lpda_wedge_elements(ATP_LPDA_TAU, ATP_LPDA_SIGMA, ATP_LPDA_WEDGE_ELEMENTS);
+  let boom = elements.last().map_or(1.0, |&(position, _)| position);
+  let x0 = 42.0;
+  let span = (vw - 80.0).max(1.0);
+  let y0 = 120.0;
+  // 竖向比例沿用 460 宽原稿的 380 / 臂长：宽度变化时只横向展开，不把振子拉长。
+  let scale_y = 380.0 / boom;
+  let points: Vec<(f64, f64, f64)> = elements
+    .iter()
+    .map(|&(position, length)| {
+      let cx = x0 + position * span / boom;
+      let half = 0.5 * length * scale_y;
+      (cx, y0 - half, y0 + half)
+    })
+    .collect();
+  let mut element_markup = String::new();
+  for (index, &(cx, top, bottom)) in points.iter().enumerate() {
+    let class = if (ATP_LPDA_ACTIVE_START..=ATP_LPDA_ACTIVE_END).contains(&index) {
+      "md-atp-wedge-el md-atp-wedge-el-active"
+    } else {
+      "md-atp-wedge-el"
+    };
+    let _ = write!(
+      element_markup,
+      r#"<line class="{class}" x1="{cx}" y1="{top}" x2="{cx}" y2="{bottom}"></line>"#,
+      cx = num(cx),
+      top = num(top),
+      bottom = num(bottom),
+    );
+  }
+  let top_line = points
+    .iter()
+    .map(|&(cx, top, _)| format!("{},{}", num(cx), num(top)))
+    .collect::<Vec<_>>()
+    .join(" ");
+  let bottom_line = points
+    .iter()
+    .map(|&(cx, _, bottom)| format!("{},{}", num(cx), num(bottom)))
+    .collect::<Vec<_>>()
+    .join(" ");
+  let active_left = points
+    .get(ATP_LPDA_ACTIVE_START.saturating_sub(1))
+    .map_or(x0, |point| point.0);
+  let active_right = points
+    .get(ATP_LPDA_ACTIVE_END + 1)
+    .or_else(|| points.last())
+    .map_or(x0 + span, |point| point.0);
+  let active_mid = (active_left + active_right) / 2.0;
+  let (bo_left, bo_right) = (x0 - 10.0, x0 + span + 14.0);
+  let shortest_x = x0 + span;
+  let beam_start = x0 + span * 150.0 / 380.0;
+  let beam_end = x0 + span * 300.0 / 380.0;
+  let markup = format!(
+    concat!(
+      r#"<rect class="md-atp-wedge-active" x="{active_left}" y="24" width="{active_width}" height="192"></rect>"#,
+      r#"<polyline class="md-atp-wedge-line" points="{top_line}"></polyline>"#,
+      r#"<polyline class="md-atp-wedge-line" points="{bottom_line}"></polyline>"#,
+      r#"<line class="md-atp-wedge-boom" x1="{bo_left}" y1="120" x2="{bo_right}" y2="120"></line>"#,
+      r#"<circle class="md-atp-wedge-feed" cx="42" cy="120" r="3"></circle>"#,
+      "{element_markup}",
+      r#"<text class="md-atp-wedge-label" x="42" y="8">FEED</text>"#,
+      r#"<text class="md-atp-wedge-label" x="{shortest_x}" y="58" text-anchor="end">SHORTEST</text>"#,
+      r#"<text class="md-atp-wedge-label" x="{active_mid}" y="224" text-anchor="middle">ACTIVE ZONE</text>"#,
+      r#"<path class="md-atp-wedge-beam" d="M{beam_start} 242 h{beam_len} M{beam_end} 242 l-8 -4 M{beam_end} 242 l-8 4"></path>"#,
+      r#"<text class="md-atp-wedge-label" x="{beam_start}" y="258">BEAM</text>"#,
+    ),
+    active_left = num(active_left),
+    active_width = num((active_right - active_left).max(0.0)),
+    top_line = top_line,
+    bottom_line = bottom_line,
+    bo_left = num(bo_left),
+    bo_right = num(bo_right),
+    shortest_x = num(shortest_x),
+    element_markup = element_markup,
+    active_mid = num(active_mid),
+    beam_start = num(beam_start),
+    beam_len = num((beam_end - beam_start).max(0.0)),
+    beam_end = num(beam_end),
+  );
+  AtpWedgeGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(ATP_WEDGE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -3015,5 +3189,121 @@ mod tests {
     assert!(!es.markup.contains(">2.0<"));
     let zh = fl_gauge_geometry(320.0, "反射功率", false);
     assert!(zh.markup.contains(r#">1.0</text>"#));
+  }
+
+  #[test]
+  fn atp_trap_geometry_keeps_base_layout_and_stretches_curve() {
+    let base = atp_trap_geometry(320.0);
+    assert_eq!(base.view_box, "0 0 320 150");
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-atp-trap-axis" x1="28" y1="124" x2="296" y2="124"></line>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-atp-trap-f0" x1="160" y1="22" x2="160" y2="124"></line>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-atp-trap-curve" d="M28 116 C 80 112, 120 30, 160 28 C 200 26, 240 112, 292 116"></path>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<text class="md-atp-trap-label" x="160" y="16" text-anchor="middle">f0 · HIGH Z</text>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<text class="md-atp-trap-label" x="292" y="138" text-anchor="end">HIGH · CAPACITIVE</text>"#
+    ));
+
+    let wide = atp_trap_geometry(640.0);
+    assert_eq!(wide.view_box, "0 0 640 150");
+    // 宽幅下高度封顶 150：显示高度 = 640 × 150 ÷ vw 不超过上限
+    let shown_height = 640.0 * ATP_TRAP_VIEW_HEIGHT / 640.0;
+    assert!(shown_height <= ATP_TRAP_MAX_HEIGHT + 1e-2);
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-atp-trap-axis" x1="28" y1="124" x2="616" y2="124"></line>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-atp-trap-f0" x1="320" y1="22" x2="320" y2="124"></line>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<text class="md-atp-trap-label" x="612" y="138" text-anchor="end">HIGH · CAPACITIVE</text>"#
+    ));
+    assert_ne!(wide.markup, base.markup);
+    // 窄于原稿时保持原 viewBox（显示高度随比例缩小）
+    assert_eq!(atp_trap_geometry(240.0).view_box, "0 0 320 150");
+    assert_eq!(atp_trap_geometry(240.0).markup, base.markup);
+  }
+
+  #[test]
+  fn atp_wedge_geometry_draws_twelve_elements_and_stretches_with_width() {
+    let base = atp_wedge_geometry(460.0);
+    assert_eq!(base.view_box, "0 0 460 270");
+    assert_eq!(
+      base
+        .markup
+        .matches(r#"<line class="md-atp-wedge-el"#)
+        .count(),
+      12
+    );
+    assert_eq!(base.markup.matches("md-atp-wedge-el-active").count(), 3);
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-atp-wedge-boom" x1="32" y1="120" x2="436" y2="120"></line>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-atp-wedge-feed" cx="42" cy="120" r="3"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-atp-wedge-label" x="42" y="8">FEED</text>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-atp-wedge-label" x="422" y="58" text-anchor="end">SHORTEST</text>"#
+    ));
+    assert!(base.markup.contains("ACTIVE ZONE</text>"));
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-atp-wedge-label" x="192" y="258">BEAM</text>"#)
+    );
+
+    let wide = atp_wedge_geometry(720.0);
+    assert_eq!(wide.view_box, "0 0 720 270");
+    assert_eq!(
+      wide
+        .markup
+        .matches(r#"<line class="md-atp-wedge-el"#)
+        .count(),
+      12
+    );
+    let shown_height = 720.0 * ATP_WEDGE_VIEW_HEIGHT / 720.0;
+    assert!(shown_height <= ATP_WEDGE_MAX_HEIGHT + 1e-2);
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-atp-wedge-boom" x1="32" y1="120" x2="696" y2="120"></line>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<text class="md-atp-wedge-label" x="682" y="58" text-anchor="end">SHORTEST</text>"#
+    ));
+    assert_ne!(wide.markup, base.markup);
+    // 竖向几何不随宽度拉伸：首根振子（最长）的线段坐标在宽屏保持原稿值
+    let first_start = base
+      .markup
+      .find(r#"<line class="md-atp-wedge-el""#)
+      .unwrap();
+    let first_end = base.markup[first_start..].find("</line>").unwrap() + first_start + 7;
+    assert!(wide.markup.contains(&base.markup[first_start..first_end]));
+    // 窄于原稿仍按原 viewBox
+    assert_eq!(atp_wedge_geometry(300.0).view_box, "0 0 460 270");
   }
 }

@@ -284,8 +284,10 @@ S9.motion = {
 | `.s9-dcm-consts .s9-dcm-const`（固定高度 38px） | 72 × 48 | 38 | 数字通信原理 |
 | `.s9-rt-monitor-trace svg`（固定高度 26px） | 120 × 28 | 26 | RTTY / PSK31 |
 | `.s9-sdr-iq-svg`（固定高度 26px） | 132 × 32 | 26 | SDR 软件定义无线电 |
+| `.s9-atp-trap-svg` | 320 × 150 | 150 | 天线补充专题（面板内谐振曲线，横向展开） |
+| `.s9-atp-wedge-svg` | 460 × 270 | 270 | 天线补充专题（面板内 LPDA 楔形，横向展开） |
 
-> 标有「固定高度」的是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开。其余示意图按 `height: auto` 显示，高度由 `maxH` 封顶。产品侧对应几何在 `crates/core/src/page_head_svg.rs`，已落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
+> 标有「固定高度」的是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开。其余示意图按 `height: auto` 显示，高度由 `maxH` 封顶。产品侧对应几何在 `crates/core/src/page_head_svg.rs`（天线补充专题的面板内示意为 `atp_trap_geometry` / `atp_wedge_geometry`，走 `use_svg_width`），已落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
 
 **页内示意小图（`fit: 'box'`）**：卡片内 / 容器内的示意 SVG 不再用 `preserveAspectRatio="none"` 横向拉伸（圆压成椭圆、月球 / 卫星 / 条形变形）。它们的高度由 CSS 写死或随容器铺满，统一登记为 `{ sel, vw, vh, fit: 'box', draw }`：`redraw` 移除元素的 `preserveAspectRatio` 属性，`viewBox` 高度保持设计高度、宽度按元素盒子的宽高比换算（`vh × 宽 / 高`），`draw(vw, original, el)` 从缓存的原始标记重排路径与正形图元（`vh` 可按元素取，如 `.s9-scope` 读父级 `data-scope-h`）。S9 与内嵌 S9 快照的 Pixel Press 页面共用同一份 `specs`，不必改页面 SVG 标记。
 

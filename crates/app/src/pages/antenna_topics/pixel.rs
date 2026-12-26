@@ -1,4 +1,4 @@
-//! 天线补充专题：垂直天线与地网、陷阱偶极子、对数周期天线、dBi 与 dBd 的增益口径。
+//! 像素风旧版天线补充专题页：页头 + 八个同权区块（概念网格与项目符号交替）。
 
 use ham_web_core::antenna_topics::{
   GAIN_CONCEPTS, GAIN_TIPS, LPDA_CONCEPTS, LPDA_TIPS, TRAP_CONCEPTS, TRAP_TIPS, VERTICAL_CONCEPTS,
@@ -9,11 +9,9 @@ use leptos::prelude::*;
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage};
 use crate::components::nec_template_link::NecTemplateLink;
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn AntennaTopicsPage() -> impl IntoView {
-  set_title("shell.antenna-topics");
+pub(super) fn PixelAntennaTopicsPage() -> impl IntoView {
   view! {
     <KnowledgePage
       title=move || t("shell.antenna-topics")

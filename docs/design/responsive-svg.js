@@ -1490,6 +1490,21 @@ window.HAM_RESPONSIVE_SVG = (() => {
       }, { pathAnchors: { 's9-fl-g-open': 300 } }), // 红段右端，箭尖向内留 4。
     },
     { sel: '.s9-bn-figure-svg', vw: 320, vh: 150, maxH: 150, draw: withBase(320, drawBnFigure) },
+    // 天线补充专题：陷阱谐振曲线与 LPDA 楔形（面板内示意图，按容器宽度横向展开、高度封顶）。
+    {
+      sel: '.s9-atp-trap-svg', vw: 320, vh: 150, maxH: 150,
+      draw: stretch(320, (vw) => {
+        const b = (vw - 52) / 268;
+        return { a: 28 * (1 - b), b };
+      }),
+    },
+    {
+      sel: '.s9-atp-wedge-svg', vw: 460, vh: 270, maxH: 270,
+      draw: stretch(460, (vw) => {
+        const b = (vw - 80) / 380;
+        return { a: 42 * (1 - b), b };
+      }),
+    },
     { sel: '.s9-cn-xs-svg', vw: 340, vh: 150, maxH: 150, draw: withBase(340, drawCnCross) },
     // 天顶盘是自适应高度的页头图，收窄时按原稿等比缩小，不能沿用上次展宽后的比例。
     // 圆心、刻度、射线与箭头等距平移，四根刻度始终从半径 72 处向外延伸 6。

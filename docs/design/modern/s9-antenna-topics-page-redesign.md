@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/antenna-topics`（标题「天线补充专题」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_antenna_topics`（`docs/design/modern/s9/src/pages/pg_antenna_topics.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-atp-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_topics.rs` 仍是 `KnowledgePage` + 4 个 `ConceptsSection` + 4 个 `BulletSection` + 1 个 LPDA 模型链接；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/antenna_topics.rs` 的**现行全部功能**——页头标题「天线补充专题」/ 副标题
+> **产品已落地（2026-12-26）**：现代风 `/antenna-topics` 已按本方案落成 S9「天线现场记录」（`crates/app/src/pages/antenna_topics/modern/`），像素风保留旧版「页头 + 4 个 `ConceptsSection` + 4 个 `BulletSection` + 1 个 LPDA 模型链接」（`pixel.rs`）。落地记录见 §11，实现期审核见 §12，未提交变更的 refactory-review 见 §13。
+> **功能基线**：`crates/app/src/pages/antenna_topics/` 与 `crates/core/src/antenna_topics.rs` 的**现行全部功能**——页头标题「天线补充专题」/ 副标题
 > 「垂直天线与地网 · 天线陷阱 · 对数周期天线 · dBi 与 dBd 的增益口径」；`VERTICAL_CONCEPTS` 8 条 + `VERTICAL_TIPS` 4 条，
 > `TRAP_CONCEPTS` 6 条 + `TRAP_TIPS` 4 条，`LPDA_CONCEPTS` 7 条 + `LPDA_TIPS` 3 条，`GAIN_CONCEPTS` 9 条 + `GAIN_TIPS` 3 条；
 > LPDA 段后的 `NecTemplateLink template="lpda-14-28mhz"`（「在求解器中打开」）；路由外壳追加「自测 3 题」（`topic_quiz` 分类「天线」）
@@ -17,7 +17,7 @@
 > `S9.pages` 仍为 **198** 张：页面级 **186**、骨架 **0**、规格 / 组件板 **12**（本板使页面级 +1、骨架 −1）；
 > 板号 **109 / 198**。落板方式见 §7.3，验收见 §8。
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实产品页面、产品脚本或数据。**
+> 像素风是否同步，由后续产品决策。设计板落板阶段没有修改产品页面；产品落地见 §11。
 
 ---
 
@@ -153,7 +153,9 @@
   放进概念卡里要读三遍。
 - **概念组必须按原文语义分**。30 条概念天然分成 8 / 6 / 7 / 9；再往下分成 2 / 2 / 2 / 3 组：
   垂直分「地网与效率 / 架设与电流」，陷阱分「器件怎么工作 / 代价与替代」，LPDA 分「结构与馈电 / 设计与取舍」，
-  增益分「口径与换算 / 地面与实现 / 测量与误差」。分组只影响排列，不改变 core 源顺序。
+  增益分「口径与换算 / 地面与实现 / 测量与误差」。分组只影响展示排列，不改写 core 源数组。
+  陷阱源顺序是「并联谐振 LC / 双波段偶极子怎么工作 / 代价 / 杂散电容 / 非谐振陷阱 / 替代方案」；
+  「器件怎么工作」取源下标 0 / 1 / 3 / 4，「代价与替代」取 2 / 5，展示编号按组内顺序编 01–06。
 - **KEY 是扫读层，不是第二份说明**。每条概念卡底部的 KEY 只摘原文里的数字 / 公式 / 结论词（如
   `36 + 14 = 50 Ω · 驻波比 1.00 · 效率 72%`），原文整句仍在上方逐字保留；没有 KEY 的条目就不画 KEY。
 - **仪器条中的图形都标「示意」**。效率条、下垂地网、根数尺、谐振曲线、楔形、双刻度、地面反射条
@@ -162,7 +164,7 @@
 ### 2.4 明确不做计算器与第二层详情
 
 本页**不**提供：天线设计器、地网长度 / 根数计算、陷阱 L/C 计算、LPDA 自动综合、增益换算器、
-测量不确定度计算、模型参数编辑、器件参数联网查询。理由：`crates/app/src/pages/antenna_topics.rs` 只读四组常量；
+测量不确定度计算、模型参数编辑、器件参数联网查询。理由：`crates/app/src/pages/antenna_topics/` 只读四组常量；
 LPDA 的算例已由 `lpda_design` 单测锁定，页面只复述；真正的计算在 `/tools` 与 `/nec`，重复实现会造出第二份口径。
 LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时取走并清除；本页不读存档、不改模型。
 
@@ -226,8 +228,8 @@ LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时�
 | 断点 | 重排 |
 | --- | --- |
 | ≥ 1025px | 上述桌面版式 |
-| 721–1024px | 页头纵排、四题索引整宽（不再限宽 520px）；读数 2 × 2；01 仪器改为「效率整宽 + 下垂 / 根数两列」；02 / 03 / 04 仪器单列；03 模型条纵排；方法卡 2 列（第三张跨两列）；版式 2 列 |
-| ≤ 720px | 标题 24px；所有仪器单列；概念卡、要点、替代做法、页尾、版式全部单列；功率口径 1 列；03 算例保持 2 列 |
+| 721–1024px | 页头纵排、四题索引整宽（不再限宽 520px）；读数 2 × 2；01 仪器改为「效率整宽 + 下垂 / 根数两列」；03 LPDA 仪器单列；02 / 04 两栏仪器仍并排；03 模型条纵排；方法卡 2 列（第三张跨两列）；版式 2 列 |
+| ≤ 720px | 标题 24px；所有仪器单列（含 02 / 04 两栏）；概念卡、要点、替代做法、页尾、版式全部单列；功率口径 1 列；03 算例保持 2 列 |
 | ≤ 640px | 标题 22px；03 算例与 LPDA / 八木对照改 1 列 |
 | ≤ 480px | 标题 20px；读数 21px；卡片内边距收窄；四题索引的键读数换到第二行 |
 | 手机预览（容器） | `#board[data-view='mobile']` 下镜像 720 / 640 / 480 的关键规则；360 档标题 20px、读数 21px |
@@ -505,7 +507,7 @@ LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时�
 | 8 格算例 | 原文数字的拆读 | 每个数字都来自 LPDA_CONCEPTS 算例，由 `lpda_design` 单测核对 |
 | 双刻度 / 地面反射条 | 原文换算与区间的图形化 | 刻度只画 0 ↔ 2.15、6 ↔ 8.15；反射条只画原文区间 |
 | 三张测量卡 | 原文方法的拆读 | 每张卡只复述一条原文方法，不新增步骤或阈值 |
-| 概念组头 / KEY | 原文语义分组与摘词 | 不引入新术语、不改变源顺序 |
+| 概念组头 / KEY | 原文语义分组与摘词 | 不引入新术语、不改写 core 源数组；陷阱展示按语义分组重排 |
 | 模型条 | 原文链接的上下文 | 模板 id / 名称 / 对拍口径来自 `nec_templates` 与 LPDA 要点 |
 
 ---
@@ -562,7 +564,7 @@ LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时�
 - 不做天线设计器 / 地网计算 / 陷阱 L/C 计算 / LPDA 自动综合 / 增益换算 / 不确定度计算。
 - 不读存档、不写 URL、不发请求、不做搜索索引。
 - 不新增题库映射、不补相关主题、不复制邻页内容。
-- 不改产品页 `crates/app/src/pages/antenna_topics.rs`，也不改 `crates/core/src/antenna_topics.rs`。
+- 设计板落板阶段不改产品页；产品落地后路径为 `crates/app/src/pages/antenna_topics/`，派生与分组在 `crates/core/src/antenna_topics.rs`（见 §11）。
 
 ---
 
@@ -570,7 +572,7 @@ LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时�
 
 ### 8.1 功能与数据
 
-- [x] 30 条概念 / 14 条要点都在板内，顺序与 core 源顺序一致。
+- [x] 30 条概念 / 14 条要点都在板内。core 源数组顺序不变；陷阱展示按「器件怎么工作 / 代价与替代」重排（杂散电容、非谐振陷阱在代价之前）。
 - [x] core 的 74 段字段（30 条术语 + 30 条说明 + 14 条要点）逐字命中，0 缺失。
 - [x] 8 个区块标题逐字命中：垂直天线与地网 / 垂直天线要点 / 天线陷阱（Trap）/ 陷阱要点 /
       对数周期天线（LPDA）/ 对数周期天线要点 / dBi 与 dBd：增益的口径 / 增益口径要点。
@@ -593,7 +595,7 @@ LPDA 模型只做**一次性交接**：点链接写模板 id，`/nec` 挂载时�
 - [x] `S9.pages.length = 198`；页面级 **186**、骨架 **0**、规格 / 组件板 **12**。
 - [x] `/antenna-topics` 精确落板到 `pg_antenna_topics`：`level: 'page'`、`sig: 'read'`、板头无「· 骨架」。
 - [x] 控制台 0 error / 0 pageerror。
-- [x] 产品页 `crates/app/src/pages/antenna_topics.rs` 与 `crates/core/src/antenna_topics.rs` 未改。
+- [x] 设计板落板当时产品页未改。产品落地后见 §11：现代风 `pages/antenna_topics/modern/`，像素风 `pixel.rs`，core 增补分组与派生。
 
 ### 8.4 复核命令
 
@@ -638,11 +640,99 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 - 注册：`docs/design/modern/s9/src/constants.js`（`PROMOTED_PAGE_BOARDS`）
 - 契约：`docs/design/modern/s9/src/core.js`（`S9.ROUTE_DATA_OVERRIDES['/antenna-topics']`）
 - 覆盖：`docs/design/modern/s9-console-page-coverage.md` §6 `/antenna-topics` 行
-- 数据：`crates/core/src/antenna_topics.rs`（未改）
-- 产品页：`crates/app/src/pages/antenna_topics.rs`（未改）
+- 数据：`crates/core/src/antenna_topics.rs`（源数组未改序；产品落地后增补分组下标与派生）
+- 产品页：`crates/app/src/pages/antenna_topics/`（现代风 `modern/` 已按本方案落地，像素风 `pixel.rs` 保留旧八块）
 
 主要类名：`s9-atp-page`、`s9-atp-head`、`s9-atp-index`、`s9-atp-readout`、`s9-atp-sec`、`s9-atp-rig`、
 `s9-atp-eff`、`s9-atp-droop`、`s9-atp-radial`、`s9-atp-trapfig`、`s9-atp-choices`、`s9-atp-wedge`、
 `s9-atp-lpda-read`、`s9-atp-model`、`s9-atp-vs`、`s9-atp-gain`、`s9-atp-refl`、`s9-atp-methods`、
 `s9-atp-reg`、`s9-atp-concept`、`s9-atp-key`、`s9-atp-tips`、`s9-atp-after`、`s9-atp-states`、
 `s9-atp-layouts-panel`、`s9-atp-contract`、`s9-atp-changed`、`s9-atp-family`。
+
+---
+
+<a id="review"></a>
+
+## 11. 产品落地记录（2026-12-26）
+
+现代风 `/antenna-topics` 已按本方案落成 S9「天线现场记录」（ANTENNA FIELD NOTES），像素风保留旧版八块（`KnowledgePage` + 4 个 `ConceptsSection` + 4 个 `BulletSection` + `NecTemplateLink`）。页面维度与设计板一致：只读静态专题，无输入 / 筛选 / 排序 / 收藏 / 详情 / 存储 / 请求；唯一动作是 LPDA 模型条的一次性交接（写模板 id → `/nec` 取走并清除）。页尾自测 3 题（`topic_quiz` 分类「天线」）与相关主题 4 条由路由外壳追加，不画进页面，也不补溯源行。
+
+- **文件与划分**：`crates/app/src/pages/antenna_topics/mod.rs` 按皮肤派发（设标题 `shell.antenna-topics`，两套皮肤共用 `data::use_knowledge_i18n()`）；旧 `antenna_topics.rs` 拆为 `pixel.rs`（`PixelAntennaTopicsPage`，保留原八个区块与 `NecTemplateLink`）。现代风拆为 `crates/app/src/pages/antenna_topics/modern/` 的 31 个文件（`mod.rs`、`labels.rs`、`tests.rs` 与 28 个视图文件；每个视图文件一个组件）：`page.rs`（页头、读数与 01 垂直天线与地网同步挂载，02 / 03 / 04 各包 `Deferred`，占位 `68rem` / `100rem` / `97rem`）、`head.rs`（`ModernInstrumentHead` + 四档读法索引 + `SCOPE` 范围说明）、`head_side.rs` / `index.rs` / `index_row.rs`（360px 四题索引）、`readouts.rs`（`ModernReadoutBand` 的 `Measured` 版式）、`vertical_panel.rs` / `eff_figure.rs` / `droop_figure.rs` / `radial_figure.rs`、`trap_panel.rs` / `trap_curve.rs` / `trap_choices.rs` / `trap_choice_card.rs`、`lpda_panel.rs` / `wedge.rs` / `lpda_read.rs` / `lpda_vs.rs` / `model_bar.rs`、`gain_panel.rs` / `gain_ruler.rs` / `power_cell.rs` / `reflection.rs` / `methods.rs` / `method_card.rs`、`register.rs` / `concept_group.rs` / `concept_card.rs`（四块专题共用：A / B / C 分组概念卡 + KEY 摘录 + 要点）、`labels.rs`（计数、口径、KEY 词条键与数值格式）、`tests.rs`（文案与派生回归）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentSuffix` + `InstrumentCounts::Groups` 四组计数）、`ModernReadPath`（新增 `ReadPath::FourSteps` 四步变体，`<720` 两列两行；共享组件 `80-instrument-parts.css` 补该档规则）、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`，`<1024` 2 × 2）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`ModernPanelFoot`、`ModernNumberedTips`（四块专题的要点列表 01–04 编号）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::{set_title, stash_nec_template}`、`kit_modern::use_svg_width`、`kit::is_modern_at_mount()`；未新增跨页通用组件（`register.rs` / `concept_card.rs` 只在本页四块专题间复用）。
+- **数据口径与 core 派生**（`crates/core/src/antenna_topics.rs`，均有单测）：30 概念 / 14 要点原常量仍为唯一事实；新增 `AtpConceptGroup` / `AtpTopic` / `ATP_TOPICS`（四题编号、色相、概念分组 `indices`；单测钉住引用原数组、每条概念恰好入一组、陷阱展示顺序为源下标 0/1/3/4 与 2/5，共 30 条、9 组），`atp_topic_count()` 4 / `atp_concept_count()` 30 / `atp_tip_count()` 14 / `atp_segment_count()` 74 / `atp_group_count()` 9 / `atp_section_concept_counts()` / `atp_section_tip_counts()` / `atp_group_concepts()`；01 效率双读数 `ATP_EFFICIENCY_ROWS`（36 + 36 Ω → 50%、36 + 14 Ω → 72%，由 `ground_efficiency` 派生百分比与 `atp_efficiency_db`）、下垂地网 `ATP_DROOP_ROWS`（23 / 43 / 53 / 60 Ω 按 0–60 Ω 归一，`atp_droop_width()` 返回 `38.3%` / `71.7%` / `88.3%` / `100%`）、根数尺 `ATP_RADIAL_GOOD` 90 / `ATP_RADIAL_BEST` 120 / `atp_radial_mark_pct()` 75%；02 替代做法 `ATP_TRAP_CHOICES`；03 `atp_lpda_readout()` / `atp_lpda_small_readout()`（由 `lpda_design(0.9, σ, 14, 28)` 派生 cot α / α / B_ar / B_s / N / 最长振子 / 臂长）、`lpda_wedge_elements()`（12 根振子位置与等比长度）、`ATP_MODEL_TEMPLATE` / `atp_model_name()`（与 `nec_templates` 同源）/ `atp_model_wire_count()` 12 / `atp_model_line_count()` 11（直接数模板文本里的 `GW` / `TL` 段）；04 `ATP_GAIN_OFFSET_DB` 2.15、`ATP_GAIN_MARKS`（0 ↔ 2.15、6 ↔ 8.15，18% / 78%）、`atp_gain_fill()`、`ATP_GAIN_POWER`（6.5× / 4.0×，单测核对 `10^(dB/10)`）、`ATP_REFLECTION_ROWS`（理想 +4.8–6.9 dB / 平均 +3.2–5.6 dB，按 0–7 dB 归一，`atp_reflection_bar()` 返回 `68.6%` / `30%` 与 `45.7%` / `34.3%`）。面板内两张 SVG（陷阱谐振曲线 320 × 150 封顶 150、LPDA 楔形 460 × 270 封顶 270）的重绘几何在 `crates/core/src/page_head_svg.rs`：`atp_trap_geometry()` / `atp_wedge_geometry()`（原稿宽保持设计坐标；宽屏横向展开、竖向与字号不缩放；单测锁定 `viewBox`、12 根振子 / 3 根活动区与高度上限）。
+- **i18n**：新增 189 条三语 `knowledge.atp-*` 词条（含 `atp-topic-count` / `atp-choice-count` / `atp-panel-meta` / `atp-lpda-meta` 的 en / es 复数变体；`atp-lpda-meta` 的英 / 西语模型计数写作 `models: {}` / `modelos: {}` 避免单复数混用）；复用既有词条：`shell.antenna-topics`、`knowledge.antenna-topics-subtitle`、四个 `knowledge.antenna-topics-*-tips`、`knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`knowledge.wspr-segment-count`、`exam.formula-item-count`、`log.entry`、`radio.key-concepts-heading`、`radio.operating-tips`、`knowledge.ad-readout-models`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`tools.nec-open-in-solver`、`knowledge.ad-open-aria`、`tools.nec-ground-free`；模板 id 与公式符号不翻译。已执行 `cargo make i18n-pack`（en / es 各 9,036 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/86-antenna-topics.css`（110 个 `md-atp-*` 类，其中 `md-atp-title-en` / `md-atp-count` / `md-atp-scope` 接入共享页头规则），在 `kit.css` 注册；`09-page-head.css` / `12-instrument.css` / `interaction.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板标题名单加入 `.md-atp-page`，`interaction.css` 的 `read` 签名 `h2` 排除名单加入 `.md-atp-page`、链接下划线擦出排除名单加入 `.md-atp-open`；`instrument_head.rs` 仪器页清单计入本页（44 页）。同步[类名索引](../../ui/modern-classes.md)（5,044 → 5,154 个类，253 组）与[现代风规范](../../ui/modern.md)（网格页头名单、仪器页计数、`.md-atp-*` 页面专属类行）。面板内 SVG 在 `docs/design/responsive-svg.js` 登记 `.s9-atp-trap-svg` / `.s9-atp-wedge-svg`（`maxH` 150 / 270，`stretch` 横向展开），同步 `s9-console-design-spec.md` §3.8 与设计板 SVG 类名。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` / `necpp · 14.2 MHz 核对` 签名徽标、intro 里的「原文逐字照录……页尾由路由外壳追加」、四块面板的来源 / 派生 / 逐字照录脚注与面板 meta 的「原文」尾巴、设计板专用状态 / 版式 / 数据契约 / 改版 / 族级面板；页头计数写作 `4 专题 · 30 概念 · 14 要点 · 74 段文字`；范围说明改为「只读速查 · 不含天线设计 / 计算 / 测量……；唯一的动作是把现成 LPDA 模型交给求解器。」；面板 meta 只留可读计数（`8 概念 · 4 要点 · 2 组` / `6 概念 · 4 要点 · 2 组` / `7 概念 · 3 要点 · 1 个模型` / `9 概念 · 3 要点 · 3 组`）；读数标签复用既有词条（核心概念 / 操作要点 / 可载入模型），第三格为 `74 段文字 / 文字总量 / 60 概念字段 + 14 要点`；保留读图提示（效率条、下垂条与根数尺只复述概念数字不是实测；谐振曲线只画三段走势；楔形等比绘制、活动区只作示意、不代入频率；双刻度只画两组换算、反射条不画逐点曲线；四种做法 TUNER 卡改写为「只列为替代方向，没有展开 / 不补损耗或带宽结论」）。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024 / 720 / 640 / 480` 对应产品 `(width < 1024 / 720 / 640 / 480)`；标题沿用共享仪器页 30 / 26 / 24px；设计板 360 设备档并入 `<480`。
+  - **页头顺序与右栏**：导语 → 四档读法索引 → `SCOPE` 范围说明（范围内联在 `SCOPE` 标签后，不单独换行）；桌面右栏 360px 四题索引，`<1024` 落到范围说明之后铺满整宽；页面网格页头列距取共享 `--md-page-head-gap` 20px（设计板 24px）。
+  - **读法索引**：四步沿用共享 `ModernReadPath` 的描边 chip 样式，新增 `FourSteps` 变体在 `<720` 排 2 × 2（设计板为自然换行）；`aria-label` 复用 `knowledge.fl-readpath-aria`（本页读法顺序）。
+  - **读数带**：共享 `Measured` 版式（中性色 / 非等宽 / 26px），设计板四色等宽 24px 为已登记取舍；`<1024` 2 × 2 在本页补规则。
+  - **面板内距与标题层级**：四块面板走 `ModernPanel` 默认正文内距（四向 14px，不用 `flush`）；面板标题为 `h2`（`title_id` + `aria_labelledby`），概念卡 / 四种做法 / 要点 / 测量卡标题为 `h3`（设计板 `h4` 提一级避免跳级）。
+  - **SVG 重绘**：陷阱曲线与楔形按两处规则落成「高度封顶 + 按容器宽横向重绘」：`use_svg_width` 观察 SVG 自身宽度，几何在 core（单测锁定原稿与重绘）；宽屏横向展开、高度不超过 150 / 270px，窄屏等比缩小、不拉伸；楔形图内微标签 `<720` 隐藏（馈电 / 活动区 / 波束由 legend 与图注继续说明）；图例与图注在 `role="img"` 外层，SVG 本身 `aria-hidden`。
+  - **中文标签列**：下垂地网标签列 56px → 96px（中文「0° · 水平」与英 / 西语「0° · horizontal」在 `i18n_layout` 审计中曾裁剪 4–6px；加宽后三语不裁剪）。
+  - **模型交接**：模型条头 `MODEL / lpda-14-28mhz`、`12 根 · 11 条交叉线`（从模板文本数出）、求解器侧名称与 `nec_templates` 同源；链接 `href="/nec"` + `stash_nec_template` 一次性交接，`aria-label` 为「在求解器中打开：{模型名}」，悬停铺 `--md-accent-wash`（排除阅读签名下划线擦出）。
+  - **页尾**：自测 3 题与相关主题 4 条由外壳追加，不画进页面，也不补溯源行。
+- **占位实测**：开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典）实测：02 陷阱最低 1099px（中文 1440 / 1280；英 1310–3691px、西 1370–3837px）、03 LPDA 最低 1603px（中文 1440 / 1280；英 1798–4820px、西 1877–5099px）、04 增益最低 1564px（中文 1440 / 1280；英 1824–5027px、西 1884–5416px）。占位取 `68rem`（1088）/ `100rem`（1600）/ `97rem`（1552），首帧不向上收缩；`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）横向溢出 0；中文含汉字标签最小字号 12px；`mobile_overflow` 与 `i18n_layout` 在 `/antenna-topics` 的现代风 / 像素风 × 三语全部通过；axe（WCAG 2.1 AA）暗 / 亮 × 1440 / 390 与 light 1440 es 共 5 组零违规。
+
+---
+
+<a id="review-record"></a>
+
+## 12. 审核与验证记录（2026-12-26）
+
+> 对象：`pages/antenna_topics/` 拆分与现代风落地、`86-antenna-topics.css`、core 派生与几何、i18n、e2e、文档与设计板同步。
+> 方式：实现期间按改动范围逐项复核并在开发服 3000 复跑；下列为已关闭的问题与最终验证结果。
+
+| 项 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- |
+| R-1 | 词条 `knowledge.atp-lpda-meta` / `atp-refl-free` / `atp-readout-*` 等 | 初稿新增 196 条时 7 组中文释义与既有词条重复、`atp-lpda-meta` 键重名，`i18n-check` 拦截 | 同义中文复用既有词条（`radio.key-concepts-heading` / `radio.operating-tips` / `knowledge.ad-readout-models` / `tools.nec-ground-free` / `knowledge.wspr-segment-count` 等 7 条）；LPDA 算例区间拆为 `atp-lpda-range`；删除多余词条并重跑 `i18n-pack`，中文释义唯一（9,036 条） | 已修 |
+| R-2 | `data/i18n/{en,es}/knowledge.json` | `atp-readout-segments-sub` / `atp-model-tag` 一句话两处「数量 + 可数名词」被 `i18n-check` 拦截；`atp-lpda-meta` 英 / 西语出现 `1 models` / `1 modelos` | 改写为「Concept fields {} + notes {}」「{} elements · crossed lines {}」等单计数句式；LPDA 模型计数写作 `models: {}` / `modelos: {}` | 已修 |
+| R-3 | `gain_ruler.rs` | 文件内 `power_cell` 闭包返回 `AnyView`，`check-structure` 判为「一文件两组件」 | 抽出 `power_cell.rs`（`AtpPowerCell`），`gain_ruler.rs` 只留 `AtpGainRuler` | 已修 |
+| R-4 | `86-antenna-topics.css` | 12 处裸 `border-radius`（3 / 4 / 1px）被 `check-ui` 拦截；`md-atp-radial` / `md-atp-radial-90` 未在 CSS / 索引登记被类名反向索引拦截 | 圆角改走 `--md-r-xs`；补 `.md-atp-radial { min-width: 0; }` 并移除语义冗余的 `md-atp-radial-90` 类（位置用内联 `left:75%`）；类名索引更新为 5,154 个类 / 253 组、109 → 110 个 `md-atp-*` 类 | 已修 |
+| R-5 | 下垂地网标签列 | `i18n_layout` 现代风审计：`0° · 水平` / `0° · horizontal` 在 56px 标签列内裁剪（scrollW 60/90 vs clientW 56/84） | 标签列改为 96px，三语在 320–1440px 不再裁剪；`i18n_layout` 6/6（现代风 / 像素风 × 三语）通过 | 已修 |
+| R-6 | 面板内两张 SVG | 设计板原为 `width: 100%; height: auto` 固定 viewBox，宽屏会等比放大超出紧凑高度 | core 新增 `atp_trap_geometry` / `atp_wedge_geometry`（封顶 150 / 270px、横向重绘），产品走 `use_svg_width`，设计板 `responsive-svg.js` 登记 `.s9-atp-trap-svg` / `.s9-atp-wedge-svg`；e2e 在三语 × 13 档核对 `viewBox` 高度、显示高度上限、`getScreenCTM()` 横纵比与无 `preserveAspectRatio` | 已修 |
+| R-7 | `e2e/tests/antenna_topics_modern.spec.ts` 交接与 SVG 断言 | 初版交接用例断言了现代风 `/nec` 不存在的「共 11 段传输线。」文案；`viewBox.baseVal` 在 `page.evaluate` 里序列化为空 | 交接改为核对 `已加载方案库模板：对数周期偶极阵`、11 条 `特性阻抗 Z0` 输入均 `-150` 与 localStorage 无 `nec` 残留；viewBox 改读属性字符串；12/12 通过 | 已修 |
+| R-8 | `docs/README.md`、`modern.md`、`modern-classes.md`、`performance.md`、`s9-product-copy-cleanup.md`、`s9-console-design-spec.md` | 文档仍写「产品页未改」、类名 / 占位 / 清理口径缺失 | 同步落地记录、`.md-atp-*` 行、仪器页 44 / 类名 5,154、占位 `68rem` / `100rem` / `97rem`、清理清单与 §3.8 SVG 登记 | 已修 |
+
+**验证结果（开发服 3000，热更新已加载本页；en / es 用合并进开发产物的知识库词典）**：
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（5,154 个 `md-*` 类与索引一一对应）、`i18n-pack`、`i18n-check`（三语各 9,036 条、中文释义唯一）、`e2e-check` 通过；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警。
+- 单测：`cargo test -p ham-web-core --lib antenna_topics` 16/16、`page_head_svg` 35/35；`cargo test -p ham-web-app antenna_topics` 6/6（文案、计数、KEY / 分组 / 模型名与派生格式；`reader_copy_has_no_design_notes` 直读 zh / en / es 源词典核对禁用词与不含汉字）。
+- 行为验证：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_topics_modern.spec.ts --workers=1` **12/12**（结构 / 派生读数 / `.nec` 一次性交接 / 三语 × 13 档版式与 SVG 重绘 / Deferred 分批与占位 / 5 组 axe / 像素风旧版冒烟）；既有 `antenna_topics.spec.ts` 4/4；`MOBILE_ONLY=/antenna-topics` 与 `I18N_ONLY=/antenna-topics` 在现代风 / 像素风 × 三语各 3/3。
+- 最终门禁：`cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check（三语各 9,036 条）/ knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure（5,154 个 `md-*` 类）/ readme-check / pixel-check / press-check / data-sync-check + release 前端构建 + size-check）。68 项资源均在预算内；主包 wasm raw 13,107,576 B / br **3,269,724 B**（较上页 +8,295 B，预算上调到 3,290,000 B，余量 20,276 B ≈ 0.62%）；样式表 raw 1,755,561 B / br **148,474 B**（+1,791 B，预算上调到 150,500 B，余量 2,026 B ≈ 1.35%）；JS 胶水 **16,844 B**（+37 B）；`sw.js` br **5,250 B**（−1 B）；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 与 `docs/engineering/performance.md` §5.1 / §5.2 已同步；增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker。
+
+---
+
+<a id="refactory-review"></a>
+
+## 13. 未提交变更审核与修复追踪（2026-12-26）
+
+> 对象：相对 `feat/s9` HEAD `6cb3ba49` 的工作区变更（57 个文件，+6968 / −74；天线补充专题现代风落地，含 ATP-1…ATP-11 两轮审核修复）。
+> 依据：refactory-review。主路径（页头索引、四块现场记录、`.nec` 交接、像素风旧页）已走通。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+> 取舍：陷阱分组跟设计板语义（「器件怎么工作」含杂散电容 / 非谐振陷阱，「代价与替代」含代价 / 替代方案）；core 源数组不改序，展示用下标列表重排。KEY 仍按源下标绑定。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| ATP-1 | 高 | `labels.rs` `KEY_READS`；`knowledge.atp-key-trap-03/04/05` | 产品按 `TRAP_CONCEPTS` 源顺序取 KEY，词条却按设计板重排后的 03–05 编写。「代价」卡挂着杂散电容摘录 | 三语 KEY 改回源顺序：03 代价、04 杂散电容、05 非谐振陷阱。展示重排后 KEY 仍按源下标取 | 已修 |
+| ATP-2 | 高 | `antenna_topics.rs` 陷阱分组；`concept_group.rs` | 连续切片把「代价」放进「器件怎么工作」，「非谐振陷阱」放进「代价与替代」 | `AtpConceptGroup` 改为 `indices`；陷阱 A=`[0,1,3,4]`、B=`[2,5]`；卡片编号按展示顺序。设计板分组保持不变 | 已修 |
+| ATP-3 | 中 | `modern/tests.rs`；`antenna_topics_modern.spec.ts` | 只断言卡数、编号与组名，ATP-1 / ATP-2 错配时仍绿 | 单测钉住术语 ↔ KEY（含 en / es）与陷阱组内术语；e2e 断言组内术语、展示顺序与 KEY 全文 | 已修 |
+| ATP-4 | 中 | `86-antenna-topics.css` `.md-atp-open:focus-visible` | 焦点环写成 `2px solid --md-accent`，偏离全站 2px 虚线 `--md-blue` | 改为 `2px dashed var(--md-blue)` + `outline-offset: 2px`；e2e 聚焦后核对 outline | 已修 |
+| ATP-5 | 低 | 本文 §2.4 / §7.4 / §8.3 / §10 | 仍写产品页与 core 未改，或指向已拆走的 `antenna_topics.rs` | 路径改到 `pages/antenna_topics/`；§7.4 / §8.3 / §10 区分设计板落板与产品落地 | 已修 |
+| ATP-6 | 低 | 本文 §3.2 | 写 721–1024 时 02 / 03 / 04 仪器单列；设计板与产品都是 `<1024` 只把 LPDA 改单列，两栏仪器到 `<720` 才单列 | §3.2 改与 `.s9-atp-rig--two` / `.md-atp-rig--two` 实际断点对齐 | 已修 |
+| ATP-7 | 低 | 设计板 `ATP_INDEX`；本文 §0 | 索引第一行设计板写「垂直天线与地网」，产品与方案 §0 写「垂直与地网」 | 设计板索引短名改为「垂直与地网」 | 已修 |
+| ATP-8 | 中 | `knowledge.atp-intro`（三语）；`head.rs` | 导语第二句「页内只做分组、读图与算式复述，完整定义与要点逐条保留」是设计期呈现派生说明（en / es 同义），清理行未登记保留 | 三语删去该句，只留阅读顺序；e2e `COPY.intro`、`ZH_FORBIDDEN` / `LATIN_FORBIDDEN` 与单测 `reader_copy_has_no_design_notes` 增补「分组、读图 / 逐条保留 / 算式复述 / restates arithmetic」等禁用词；清理清单行同步 | 已修 |
+| ATP-9 | 低 | `knowledge.atp-foot-lpda`（三语） | 脚注「算例数字与概念正文一致。」是数据一致性说明，不是读图提示 | 三语删去该句，脚注只留「楔形等比绘制、活动区只作示意」 | 已修 |
+| ATP-10 | 低 | `modern/concept_card.rs` | KEY 词条缺失时 `return ().into_any()` 连术语与正文一起隐藏，与设计「没有 KEY 的条目就不画 KEY」不符 | `key_read_key` 改 `Option` 映射，缺 KEY 只省略 `.md-atp-key` 行，术语与正文照常渲染 | 已修 |
+| ATP-11 | 中 | 门禁 | ATP-1…7 修复后未复跑 `cargo make ci` 的 release 构建与 size-check，`perf-budget.json` 基线来自修复前 | 补跑 `cargo make ci` 通过（68 项资源均在预算内），`perf-budget.json` 与 `performance.md` §5.1 / §5.2 按复测值同步 | 已修 |
+
+### 13.1 修复后验证
+
+> 2026-12-26，数字来自当前工作区实测。ATP-1…ATP-11 全部关闭。
+
+- **静态守卫**：`cargo make check` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check（三语各 9,036 条、中文释义唯一）/ knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure（5,154 个 `md-*` 类）/ readme-check / pixel-check / press-check / data-sync-check）。
+- **单测**：`cargo test -p ham-web-core --lib antenna_topics` 16/16（含陷阱分组下标与源数组不改序）；`cargo test -p ham-web-app antenna_topics` 8/8（新增术语 ↔ KEY 与陷阱展示顺序）。
+- **开发服 3000**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_topics_modern.spec.ts --workers=1` **12/12**。en / es 档先把已有 `dist/data/knowledge-i18n/{en,es}.json` 拷进 `target/dev-dist`，否则开发服没有知识库词典。
+- **浏览器**：现代风陷阱 A 组为「并联谐振 LC / 双波段偶极子怎么工作 / 杂散电容 / 非谐振陷阱」，B 组为「代价 / 替代方案」，KEY 与术语成对；键盘聚焦「在求解器中打开」为 `2px dashed` 蓝环；点击后 `/nec` 加载 `lpda-14-28mhz`（11 条交叉线 Z0 = −150）。像素风仍是旧版八块。
+- **第二轮（ATP-8…ATP-11 修复后复测）**：`cargo fmt --all --check`、`cargo make i18n-pack`、`i18n-check`、`e2e-check`、`check-ui`、`check-structure` 通过；`cargo clippy -p ham-web-core -- -D warnings` 与 `-p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；core `antenna_topics` 16/16、`page_head_svg` 35/35，app `antenna_topics` 8/8；3000 开发服上 `antenna_topics_modern.spec.ts` 12/12 与 `antenna_topics.spec.ts` 4/4（en / es 假红仅因 trunk 重建清空 `target/dev-dist/data/knowledge-i18n`，按上条拷入词典后 `--last-failed` 5/5 通过）。**`cargo make ci` 通过**：68 项资源均在预算内；主包 wasm raw 13,107,965 B / br **3,268,447 B**（预算 3,290,000 B，余量 21,553 B ≈ 0.66%）；样式表 raw 1,755,560 B / br **148,564 B**（预算 150,500 B，余量 1,936 B ≈ 1.29%）；JS 胶水 16,844 B；`sw.js` br 5,245 B；`perf-budget.json` 基线已同步为复测值。

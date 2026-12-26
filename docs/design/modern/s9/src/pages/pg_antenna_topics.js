@@ -401,7 +401,7 @@ S9.ATP_TEXT = {
 };
 
 S9.ATP_INDEX = [
-  { no: '01', tone: 'blue', name: '垂直天线与地网', hint: '镜像 · 地网 · 地损', key: '36.0 Ω / 5.15 dBi' },
+  { no: '01', tone: 'blue', name: '垂直与地网', hint: '镜像 · 地网 · 地损', key: '36.0 Ω / 5.15 dBi' },
   { no: '02', tone: 'gold', name: '天线陷阱', hint: '并联谐振 · 外段', key: 'f₀ = 1 ÷ (2π√(LC))' },
   { no: '03', tone: 'green', name: '对数周期天线', hint: '算例 14–28 MHz', key: 'α 8.9° · 12 根' },
   { no: '04', tone: 'accent', name: '增益口径', hint: '参照 · 实现增益', key: 'dBi = dBd + 2.15' },
@@ -527,7 +527,7 @@ S9.atpVerticalRig = () => `<div class="s9-atp-rig s9-atp-rig--three">
 S9.atpTrapCurve = () => `<div class="s9-atp-trapfig">
   <div class="s9-atp-rig-head"><span>阻抗 / REACTANCE</span><span class="s9-mono">f₀ = 1 ÷ (2π√(LC))</span></div>
   <div role="img" aria-label="并联谐振陷阱的阻抗示意：低于 f0 呈感性，在 f0 处阻抗很高，高于 f0 呈容性；曲线是示意，不是元件实测">
-    <svg viewBox="0 0 320 150" aria-hidden="true">
+    <svg class="s9-atp-trap-svg" viewBox="0 0 320 150" aria-hidden="true">
       <line class="s9-atp-trapaxis" x1="28" y1="124" x2="296" y2="124"></line>
       <line class="s9-atp-trapaxis" x1="28" y1="18" x2="28" y2="124"></line>
       <line class="s9-atp-trapgrid" x1="28" y1="97" x2="296" y2="97"></line>
@@ -629,7 +629,7 @@ S9.atpWedge = () => {
   return `<div class="s9-atp-wedge">
     <div class="s9-atp-wedge-head"><span>楔形 / GEOMETRY</span><span class="s9-mono">τ 0.90 · σ 0.16 · 12 根</span></div>
     <div role="img" aria-label="LPDA 楔形示意：12 根振子按 τ = 0.90、σ = 0.16 等比缩放，活动区在振子 6–8 附近，波束指向最短振子一端；几何是示意，活动区位置不代入频率">
-      <svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <svg class="s9-atp-wedge-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       <rect class="s9-atp-wedge-active" x="${activeLeft.toFixed(1)}" y="${(y0 - 96).toFixed(1)}" width="${(activeRight - activeLeft).toFixed(1)}" height="192"></rect>
       <polyline class="s9-atp-wedge-line" points="${topLine}"></polyline>
       <polyline class="s9-atp-wedge-line" points="${bottomLine}"></polyline>
