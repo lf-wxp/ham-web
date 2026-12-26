@@ -384,7 +384,7 @@ S9.B.pg_wefax_decode = () => {
       </div>
     </div>
     <div class="s9-wf-panel-foot">${F.note('格式、行速率、IOC 与解调选项逐字照录页面与工具词典；默认值是 真实传真 / 120 LPM / IOC 576 / 自动判断。本页不猜录音的参数，也不自动尝试多组 LPM。')}</div>
-  `, { className: 's9-wf-setup', attrs: `aria-labelledby="wf-setup-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 参数台 / SETUP', `${C.formats} 种格式 · 传真 ${C.lpm} + ${C.ioc} · 简化 ${C.mods} 种解调`) })}`;
+  `, { className: 's9-wf-setup', attrs: `aria-labelledby="wf-setup-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 参数台 / SETUP', `${C.formats} 种格式 · 传真 ${C.lpm} + ${C.ioc} · 简化 ${C.mods} 种解调`) })}`;
 
   /* ---------- 02 收件口 ---------- */
   const mini = (state, body) => `<div class="s9-wf-mini" data-kind="${state.key}">
@@ -452,7 +452,7 @@ S9.B.pg_wefax_decode = () => {
       </div>
     </div>
     <div class="s9-wf-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消；取消后回到空闲。')}</div>
-  `, { className: 's9-wf-intake', attrs: `aria-labelledby="wf-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '1 个拖放区 · 读取 / 解码 / 错误') })}`;
+  `, { className: 's9-wf-intake', attrs: `aria-labelledby="wf-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '1 个拖放区 · 读取 / 解码 / 错误') })}`;
 
   /* ---------- 03 结果 ---------- */
   const usedLine = `<span>按真实传真格式解调：实测行速率 <b class="s9-mono">120.22</b> LPM，黑电平 <b class="s9-mono">1747</b> Hz、白电平 <b class="s9-mono">2051</b> Hz（<b>取自相位线</b>）。</span>`;
@@ -522,7 +522,7 @@ S9.B.pg_wefax_decode = () => {
       </div>
     </div>
     <div class="s9-wf-panel-foot">${F.note('结果与无相位线分支在板上并置，产品每次只显示一种。文件名、尺寸与读数来自 Worker；板内的 fax-120lpm.wav、120.22 LPM、1747 / 2051 Hz 与 35 条相位线只是示意样本，不写入产品。没有下载 / 复制 / 分享 / 重新解码按钮；要改参数请「解码其他文件」。')}</div>
-  `, { className: 's9-wf-result', attrs: `aria-labelledby="wf-result-h"`, rawBody: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区') })}`;
+  `, { className: 's9-wf-result', attrs: `aria-labelledby="wf-result-h"`, flush: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区') })}`;
 
   /* ---------- 04 回执 ---------- */
   const receipt = (e, i) => F.receiptRow('wf', e, { index: i });
@@ -549,7 +549,7 @@ S9.B.pg_wefax_decode = () => {
       <div class="s9-wf-receipts-local">${F.tag('Web Worker')}${F.tag('音频不上传', { tone: 'green' })}${F.tag(`${C.limit} 上限`)}${F.tag('300 s 超时')}</div>
     </div>
     <div class="s9-wf-panel-foot">${F.note('回执是设计板并置的参考，产品每次只显示当前错误的一条。页面回执逐字来自 tools.json；解码回执由 ham_web_wefax::Error::code() 映射；会话回执来自 DecodeSession 与 radio.json。文件过大在读取前拦截，其余共用同一个错误位；页面不提供重试按钮，重新选择文件即可。')}</div>
-  `, { className: 's9-wf-receipts', attrs: `aria-labelledby="wf-receipts-h"`, rawBody: true, head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
+  `, { className: 's9-wf-receipts', attrs: `aria-labelledby="wf-receipts-h"`, flush: true, head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
 
   const deck = `<div class="s9-wf-deck" ${S9.attrI(4)}>${result}${receipts}</div>`;
 
@@ -573,7 +573,7 @@ S9.B.pg_wefax_decode = () => {
       </div>
     </div>
     <div class="s9-wf-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-wf-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-wf-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const stateRows = S9.WF_STATES.map((s) => [F.mono(s.label), s.text, F.badge(s.tag, s.tag === '默认' ? 'accent' : '')]);
@@ -603,7 +603,7 @@ S9.B.pg_wefax_decode = () => {
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是并列分支；无相位线与简化模型是结果分支。产品每次只显示一种。', 'states')}
     </div>
     <div class="s9-wf-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机、参数分支与版式重排。')}</div>
-  `, { className: 's9-wf-layouts-panel', attrs: `data-wf-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-wf-layouts-panel', attrs: `data-wf-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -634,7 +634,7 @@ S9.B.pg_wefax_decode = () => {
     ${F.note(contract.note)}
     ${F.note('格式卡、参数架、电平来源、纸面图与对齐条都是版式层：核心提供的是格式 / LPM / IOC / 解调选项与 Worker 返回的图与读数；不新增自动识别 LPM、彩色传真、LSB 反转或站表。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-wf-contract', attrs: `data-wf-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-wf-contract', attrs: `data-wf-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -659,7 +659,7 @@ S9.B.pg_wefax_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-wefax-decoder-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-wf-changed', attrs: `data-wf-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
+  `, { className: 's9-wf-changed', attrs: `data-wf-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -677,7 +677,7 @@ S9.B.pg_wefax_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-wf-family', attrs: `data-wf-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-wf-family', attrs: `data-wf-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

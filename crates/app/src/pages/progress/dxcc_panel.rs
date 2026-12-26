@@ -6,6 +6,7 @@ use leptos::prelude::*;
 use super::model::Summary;
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
+use crate::kit_modern::ModernPanelBody;
 use crate::ui::{ButtonLink, Progress, Size, Variant};
 
 /// DXCC 面板。
@@ -21,7 +22,7 @@ pub(super) fn DxccPanel(summary: Summary) -> impl IntoView {
       title=Signal::derive(move || t("learning.dxcc-rarity-progress"))
       meta=ViewFn::from(move || t("progress.dxcc-kicker"))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="md-muted md-sm">{move || t("learning.worked-incl-auto-detected")}</span>
           <span class="md-mono md-sm">{format!("{} / {}", summary.dxcc_done, summary.dxcc_total)}</span>
@@ -58,7 +59,7 @@ pub(super) fn DxccPanel(summary: Summary) -> impl IntoView {
             {move || t("learning.dxcc-waz-wac-vucc")}
           </ButtonLink>
         </div>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

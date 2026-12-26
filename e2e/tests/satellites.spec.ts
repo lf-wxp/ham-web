@@ -1,4 +1,5 @@
 import { expect, stubApi, test } from "./fixtures";
+import { expectScrollRegion, expectVerticalScroll } from "./scroll_region";
 
 const NOW = new Date("2026-10-14T10:00:00+08:00");
 const T0 = Math.floor(NOW.getTime() / 1000);
@@ -61,12 +62,39 @@ test("业余卫星：ISS 实时位置、过境查询带参数、收藏与只看�
   expect(stored).toContain("25544");
 });
 
+for (const skin of ["pixel", "modern"] as const) {
+  test(`业余卫星 ${skin}：过境长表仅纵向溢出时能用键盘滚动，筛短后退出 Tab 序`, async ({ page }) => {
+    await page.addInitScript(style => localStorage.setItem("ui:uiStyle", style), skin);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(NOW);
+    const passes = Array.from({ length: 24 }, (_, i) => {
+      const aos = T0 + (i + 1) * 1800;
+      return { ...PASSES.passes[0], name: `SAT-${i}`, norad: 30000 + i, aos, los: aos + 600, max_elev_time: aos + 300 };
+    });
+    await stubApi(page, { "/api/passes": { passes } });
+    await page.goto("/satellites");
+    await page.getByRole("button", { name: "查询过境" }).click();
+    const table = page.getByRole("table", { name: "过境预报", exact: true });
+    await expect(table.getByRole("row")).toHaveCount(passes.length + 1);
+    const filter = page.getByRole("checkbox", { name: /只看收藏/ });
+    const box = table.locator("..");
+    await expectVerticalScroll(box, filter, "过境预报");
+    await table.getByRole("button", { name: "收藏 SAT-0", exact: true }).click();
+    await filter.click();
+    await expect(table.getByRole("row")).toHaveCount(2);
+    expect(await expectScrollRegion(box)).toBe(false);
+    await expect(table).toHaveAccessibleName("过境预报");
+  });
+}
+
 test("业余卫星：过境与 ISS 接口失败时分别降级", async ({ page }) => {
   await stubApi(page, {});
   await page.goto("/satellites");
   await expect(page.getByText("ISS 数据暂不可用（可能因网络受限）。")).toBeVisible();
   await page.getByRole("button", { name: "查询过境" }).click();
   await expect(page.getByText("过境数据暂不可用（可能因网络受限），请稍后重试。")).toBeVisible();
-  // 静态的频率表不受影响。
-  await expect(page.getByRole("region", { name: "卫星频率表" })).toBeVisible();
+  // 接口降级时仍保留静态表与数据；外层只有实际溢出时才是 region。
+  const table = page.getByRole("table", { name: "卫星频率表", exact: true });
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr").first()).toBeVisible();
 });

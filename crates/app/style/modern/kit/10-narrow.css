@@ -178,7 +178,7 @@
   @media (pointer: coarse) {
     /* 换行时上下两行命中区各向外补 7px，行距至少 14px 才不互相压住（否则上行下沿点到的是下行控件）。 */
     .md-home-picker-controls {
-      row-gap: 14px;
+      row-gap: var(--md-space-3-5);
     }
 
     .md-home-picker .md-chip,
@@ -227,7 +227,7 @@ html[data-ui-style="modern"] .animate-spin {
      与 `--md-control-h` 同一套描边与圆角，只缩高度与字号。 */
   .md-input-sm {
     height: 32px;
-    padding-inline: 10px;
+    padding-inline: var(--md-space-2-5);
     font-size: var(--md-text-xs);
   }
 }
@@ -237,7 +237,7 @@ html[data-ui-style="modern"] .animate-spin {
   .md-check-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     cursor: pointer;
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
@@ -301,7 +301,7 @@ html[data-ui-style="modern"] .animate-spin {
   .md-field-error {
     display: flex;
     align-items: flex-start;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-field-error::before {
@@ -311,7 +311,7 @@ html[data-ui-style="modern"] .animate-spin {
     flex-shrink: 0;
     width: 13px;
     height: 13px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     border-radius: var(--md-r-pill);
     background-color: var(--md-danger-face);
     color: var(--md-danger-face-fg);

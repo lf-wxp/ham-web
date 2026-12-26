@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession, MAX_UPLOAD_BYTES};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{Button, ButtonLink, FileDropZone, Size, Variant};
@@ -27,15 +27,9 @@ pub fn HellDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-generic"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   // Feld Hell 无参数：页面侧发 `null`。
   let on_file = Callback::new(move |file: File| {
@@ -66,55 +60,14 @@ pub fn HellDecoderPage() -> impl IntoView {
         </section>
 
         <section class="border bg-card p-4">
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept=".wav,audio/wav,audio/x-wav,audio/*"
-                    title=Signal::derive(move || t("tools.choose-a-hell-recording"))
-                    icon=IconKind::Waves
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div role="status" class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline on_click=cancel>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+          <DecodeIntake state=session>
+            <FileDropZone
+              on_file=on_file
+              accept=".wav,audio/wav,audio/x-wav,audio/*"
+              title=Signal::derive(move || t("tools.choose-a-hell-recording"))
+              icon=IconKind::Waves
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|p| {

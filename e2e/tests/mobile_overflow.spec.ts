@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, waitSettled } from "./fixtures";
+import { expect, layoutLanguage, test, waitSettled } from "./fixtures";
 
 // 路由表以 main_content.rs 为准，与 smoke.spec.ts / i18n_layout.spec.ts 保持同一来源
 const source = readFileSync(join(__dirname, "../../crates/app/src/app/main_content.rs"), "utf8");
@@ -122,15 +122,8 @@ for (const lang of LANGS) {
         // 语言没生效的话，这三条用例量的是同一份中文排版 —— 扫描本身就失去意义，所以也当问题报。
         // 判定要等一会儿：语言包是启动后异步加载的（`i18n::provide_locale`），
         // 而 `main` 挂载与 `<html lang>` 落定之间有一个很短的窗口，直接读会偶发抓到 zh-CN。
-        const applied = await page
-          .waitForFunction((l) => document.documentElement.lang === l, lang.htmlLang, {
-            timeout: 5_000,
-            polling: 50,
-          })
-          .then(() => true)
-          .catch(() => false);
-        if (!applied) {
-          const attr = await page.getAttribute("html", "lang");
+        const attr = await layoutLanguage(page, lang.htmlLang);
+        if (attr !== lang.htmlLang) {
           findings.push({
             sel: `${route} :: <html lang>`,
             detail: `实为 ${attr}，期望 ${lang.htmlLang}`,

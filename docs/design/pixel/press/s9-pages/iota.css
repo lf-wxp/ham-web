@@ -43,8 +43,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 5px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-iota-title {
@@ -88,8 +88,8 @@
 .s9-iota-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-iota-dossier {
@@ -149,7 +149,7 @@
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   width: 112px;
 }
 
@@ -244,7 +244,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -271,7 +271,7 @@
 }
 
 .s9-iota-dossier-note {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -315,7 +315,7 @@
 
 .s9-iota-def {
   max-width: 34ch;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--fg);
   font-size: 13px;
   line-height: 1.7;
@@ -324,9 +324,9 @@
 .s9-iota-issuer {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 11px;
+  padding-top: 12px;
   border-top: 1px dashed var(--rule);
 }
 
@@ -334,7 +334,7 @@
   display: inline-grid;
   place-items: center;
   min-width: 52px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   color: var(--gold-ink);
@@ -378,14 +378,14 @@
 .s9-iota-code-anatomy {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  margin-top: 3px;
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .s9-iota-code-part {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-iota-code-part b {
@@ -435,8 +435,8 @@
 .s9-iota-code-example {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
+  gap: 2px;
+  padding: 8px 8px;
 }
 
 .s9-iota-code-example + .s9-iota-code-example {
@@ -484,8 +484,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 15px 18px;
+  gap: 8px;
+  padding: 14px 18px;
   overflow: hidden;
 }
 
@@ -535,7 +535,7 @@
 .s9-iota-role-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   margin-top: auto;
   padding-top: 2px;
 }
@@ -545,7 +545,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 15px 18px;
+  padding: 14px 18px;
   border-top: 1px solid var(--line);
   border-left: 2px solid var(--gold);
   background: linear-gradient(90deg, var(--wash), transparent 58%);
@@ -587,7 +587,7 @@
 }
 
 .s9-iota-award-main h4 {
-  margin: 2px 0 3px;
+  margin: 2px 0 2px;
   color: var(--fg);
   font-size: 19px;
   line-height: 1.2;
@@ -630,8 +630,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  padding: 9px 18px;
+  gap: 4px 8px;
+  padding: 8px 18px;
   border-top: 1px dashed var(--rule);
   color: var(--muted);
   font-size: 12px;
@@ -665,12 +665,12 @@
 }
 
 .s9-iota-concepts-foot {
-  padding: 9px 18px 11px;
+  padding: 8px 18px 12px;
   border-top: 1px solid var(--line);
 }
 
 .s9-iota-notes-foot {
-  padding: 9px 18px 11px;
+  padding: 8px 18px 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -683,8 +683,8 @@
 .s9-iota-note {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  gap: 10px;
-  padding: 13px 18px;
+  gap: 8px;
+  padding: 12px 18px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -693,7 +693,7 @@
 }
 
 .s9-iota-note-no {
-  padding-top: 1px;
+  padding-top: 0px;
   color: var(--accent-ink);
   font-size: 11px;
   letter-spacing: .04em;
@@ -705,13 +705,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .s9-iota-note-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   color: var(--fg);
   font-size: 12px;
   font-weight: 600;
@@ -769,7 +769,7 @@
 
 .s9-iota-award-read {
     grid-column: 1 / -1;
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px dashed var(--rule);
   }
 }
@@ -781,7 +781,7 @@
 
 .s9-iota-dossier-top {
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-iota-stamp-wrap {
@@ -798,7 +798,7 @@
   }
 
 .s9-iota-readout-cell {
-    padding: 7px 8px;
+    padding: 8px 8px;
   }
 
 .s9-iota-readout-value {
@@ -829,7 +829,7 @@
 
 .s9-iota-award {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-iota-award-seal {
@@ -912,13 +912,9 @@
   border-left: 0;
 }
 
-#board[data-view='mobile'] .s9-iota-award {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
 #board[data-view='mobile'] .s9-iota-award-read {
   grid-column: 1 / -1;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed var(--rule);
 }
 
@@ -945,7 +941,7 @@
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-iota-readout-cell {
-  padding: 7px 8px;
+  padding: 8px 8px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-iota-readout-value {

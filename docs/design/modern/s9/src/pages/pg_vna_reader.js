@@ -398,7 +398,7 @@ S9.B.pg_vna_reader = () => {
       <span role="listitem" data-tone="accent"><b class="s9-mono">S11 · 50 Ω</b>同一份读数</span>
     </div>
     <div class="s9-vnar-foot">${F.note('两条入口、固定 101 点、64 MiB 读取上限、5 s 空闲超时与 SOL 校准提示逐字照录 vna_reader_page.rs 与 tools.json；读数台、入口徽标与汇合条只重排数据流，不新增仪器、校准步骤或测量值。')}</div>
-  `, { className: 's9-vnar-inlets-panel', attrs: `aria-labelledby="vnar-inlets-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.inlets, `两条入口 · 同一份 Sweep · ${C.points} 点协议`) })}`;
+  `, { className: 's9-vnar-inlets-panel', attrs: `aria-labelledby="vnar-inlets-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.inlets, `两条入口 · 同一份 Sweep · ${C.points} 点协议`) })}`;
 
   /* ---------- 02 读数带 ---------- */
   const strip = `${F.panel('', '', `
@@ -435,7 +435,7 @@ S9.B.pg_vna_reader = () => {
       </div>
     </div>
     <div class="s9-vnar-foot">${F.note('空态句、最低驻波、该点阻抗与 ≤ 2 频段三段文案逐字照录 tools.vna-{empty,min-swr,impedance,band,band-none,band-edge-note}；读数带里的数字由本板合成扫频（R = 52.5 Ω、Q = 27、f₀ = 7.150 MHz、11 点）按 core 同式现算，只用于画版式，不是测量结果。')}</div>
-  `, { className: 's9-vnar-strip', attrs: `aria-labelledby="vnar-strip-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.strip, '空态 → 载入后 · 读数句逐字') })}`;
+  `, { className: 's9-vnar-strip', attrs: `aria-labelledby="vnar-strip-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.strip, '空态 → 载入后 · 读数句逐字') })}`;
 
   /* ---------- 03 读数面 ---------- */
   const surfaces = `${F.panel('', '', `
@@ -483,7 +483,7 @@ S9.B.pg_vna_reader = () => {
       </div>
     </div>
     <div class="s9-vnar-foot">${F.note('Smith 图例、SWR 参考线与 TDR 门限逐字对应 tools.vna-{locus,swr-curve,tdr-title,tdr-curve,tdr-resolution,tdr-peak-item,tdr-no-peaks,tdr-err-*}；帧图与门限虚线只服务扫读，数值来自合成扫频，不是测量结果。')}</div>
-  `, { className: 's9-vnar-surfaces', attrs: `aria-labelledby="vnar-surfaces-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.surfaces, 'Smith · SWR · TDR · 共用同一份 Sweep') })}`;
+  `, { className: 's9-vnar-surfaces', attrs: `aria-labelledby="vnar-surfaces-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.surfaces, 'Smith · SWR · TDR · 共用同一份 Sweep') })}`;
 
   /* ---------- 04 出口 ---------- */
   const egress = `${F.panel('', '', `
@@ -511,7 +511,7 @@ S9.B.pg_vna_reader = () => {
       </div>
     </div>
     <div class="s9-vnar-foot">${F.note('导出文件名 s11.s1p、RI 格式与 50 Ω 参考阻抗照录 vna_reader_page.rs::export 与 touchstone::to_s1p；文件头「! exported by ham-exam-web」是 to_s1p 的原文。导出是唯一写动作：浏览器下载，不落盘、不写 URL、不发请求。')}</div>
-  `, { className: 's9-vnar-egress', attrs: `aria-labelledby="vnar-egress-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.egress, '导出 .s1p · 去 /smith · 不传读数') })}`;
+  `, { className: 's9-vnar-egress', attrs: `aria-labelledby="vnar-egress-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.egress, '导出 .s1p · 去 /smith · 不传读数') })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -523,7 +523,7 @@ S9.B.pg_vna_reader = () => {
       ${S9.vnarAfterCell('04', '未收录', '0', '条', '站内搜索', '/vna-reader 未进入 core::search 索引；搜索是外壳能力，本页不画搜索框。')}
     </div>
     <div class="s9-vnar-after-foot">${F.note('四格都是缺席说明：自测与相关主题未在 core 登记，页面也未挂 ProvenanceNote，站内搜索没有本页条目；不补假按钮、假题目或假链接。')}</div>
-  `, { className: 's9-vnar-after', attrs: `aria-labelledby="vnar-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.after, '路由外壳 · 4 格缺席说明') })}`;
+  `, { className: 's9-vnar-after', attrs: `aria-labelledby="vnar-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNAR_TEXT.after, '路由外壳 · 4 格缺席说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -575,7 +575,7 @@ S9.B.pg_vna_reader = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 45 条文案；长句换行不截断，读数台、Smith 盘、SWR 与 TDR 图按容器缩放，不横向滚。')}
     </div>
     <div class="s9-vnar-layouts-foot">${F.note('本页只有两条入口、三张图与两个出口，没有筛选、排序、收藏、历史或详情；「状态」只有默认、载入、错误、重排与页尾 0 块。')}</div>
-  `, { className: 's9-vnar-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页头读数台') })}`;
+  `, { className: 's9-vnar-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页头读数台') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -612,7 +612,7 @@ S9.B.pg_vna_reader = () => {
     ${F.note(contract.note)}
     ${F.note('两条入口落成同一份 Sweep，三个读数面与两个出口都只读它；读数台、入口徽标、空态屏、三张图与句子行是版式层，不改写任何产品文案。')}
     ${F.note('页尾自测 / 相关主题未登记，路由外壳不追加块；本页不请求题库、不读存档、不进入站内搜索索引。')}
-  `, { className: 's9-vnar-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-vnar-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -633,7 +633,7 @@ S9.B.pg_vna_reader = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('逐项功能对照与旧页实测见 docs/design/modern/s9-vna-reader-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-vnar-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-vnar-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -651,7 +651,7 @@ S9.B.pg_vna_reader = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-vnar-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · S11 READOUT DECK', 'toolCalc 族 · 本地读数工具') })}`;
+  `, { className: 's9-vnar-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · S11 READOUT DECK', 'toolCalc 族 · 本地读数工具') })}`;
 
   return `
   ${F.frame()}

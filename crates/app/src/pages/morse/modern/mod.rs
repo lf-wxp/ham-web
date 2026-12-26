@@ -2,7 +2,7 @@
 //!
 //! 版式：页头（眉标 / 30px 标题 / 派生计数 / 副标题 / 范围说明 / 静态标签与页内跳转）
 //! → 台面（音调 / 音量 / 试听 / 播放回执 / 一行字符统计）
-//! → 训练台（左侧四路信道 + 右侧单舞台，四个训练器常驻隐藏切换、各自保留输入与统计）
+//! → 训练台（左侧四路信道 + 右侧单舞台，训练器首次选中才挂载，之后保留输入与统计）
 //! → 码表（字母两列连续行 + 数字 / 标点 / 专用符号 / 时值）
 //! → 三项听抄（缩语速答 + 单词抄收并排，麦克风解码通栏）。
 //!
@@ -54,14 +54,6 @@ pub(super) const DIGITS_ID: &str = "morse-digits";
 pub(super) const PUNCT_ID: &str = "morse-punct";
 pub(super) const PROSIGNS_ID: &str = "morse-prosigns";
 pub(super) const TIMING_ID: &str = "morse-timing";
-
-/// 训练台四路信道的面板 id（`aria-controls` 与面板节点共用）。
-pub(super) const STAGE_IDS: [&str; 4] = [
-  "morse-stage-koch",
-  "morse-stage-callsign",
-  "morse-stage-decode",
-  "morse-stage-send",
-];
 
 /// 四路训练与三项听抄的固定路数（页头计数由它派生）。
 pub(super) const CHANNEL_COUNT: usize = 4;

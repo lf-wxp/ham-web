@@ -163,7 +163,7 @@ S9.B.pg_flashcards = () => {
         ${face === 'back' ? answer : think}
         ${actions}
       </div>
-    `, { className: 's9-flash-card', rawBody: true, attrs: `data-face="${face}" ${S9.attrI(3)}
+    `, { className: 's9-flash-card', flush: true, attrs: `data-face="${face}" ${S9.attrI(3)}
       aria-labelledby="flash-stem"`, tag: 'article' })}`;
 
   const deck = `
@@ -262,7 +262,7 @@ S9.B.pg_flashcards = () => {
             ${F.note('正在加载题目…')}
           </div>
         </div>
-      `, { className: 's9-flash-card', rawBody: true, attrs: `data-face="front" aria-busy="true"`, tag: 'section' })}
+      `, { className: 's9-flash-card', flush: true, attrs: `data-face="front" aria-busy="true"`, tag: 'section' })}
       <aside class="s9-flash-rail">${rulesPanel()}</aside>
     </div>`;
 
@@ -283,7 +283,7 @@ S9.B.pg_flashcards = () => {
             <p class="s9-note">换一个题库，或稍后重新加载；本页不预置题目。</p>
           </div>
         </div>
-      `, { className: 's9-flash-card', rawBody: true, attrs: `data-face="front"`, tag: 'section' })}
+      `, { className: 's9-flash-card', flush: true, attrs: `data-face="front"`, tag: 'section' })}
       <aside class="s9-flash-rail">${rulesPanel()}</aside>
     </div>`;
 

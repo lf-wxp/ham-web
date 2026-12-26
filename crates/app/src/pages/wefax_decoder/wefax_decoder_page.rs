@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, ErrorState, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{
@@ -57,12 +57,7 @@ pub fn WefaxDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-generic"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
 
   // 格式：真实传真是默认；简化模型是本站最初自拟的口径，只解合成录音。
@@ -99,7 +94,6 @@ pub fn WefaxDecoderPage() -> impl IntoView {
     SelectOption::new("am", Signal::derive(move || t("tools.wefax-modulation-am"))),
   ];
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| {
     shift.set(0.0);
@@ -154,145 +148,107 @@ pub fn WefaxDecoderPage() -> impl IntoView {
         </section>
 
         <section class="border bg-card p-4">
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
+          <DecodeIntake state=session>
+            <div class="space-y-4">
+              {{
                 let format_id = crate::util::unique_id("wefax-format");
                 let format_for = format_id.clone();
+                let format_options = format_options.clone();
+                view! {
+                  <Field
+                    label=Signal::derive(move || t("tools.radiogram-format"))
+                    r#for=format_for
+                  >
+                    <SimpleSelect
+                      id=format_id
+                      value=Signal::derive(move || format.get())
+                      on_change=Callback::new(move |v: String| format.set(v))
+                      options=format_options
+                    />
+                    <span class="text-xs text-muted-foreground">
+                      {move || t("tools.wefax-format-hint")}
+                    </span>
+                  </Field>
+                }
+              }}
+              {{
+                let lpm_options = lpm_options.clone();
+                let ioc_options = ioc_options.clone();
+                let modulation_options = modulation_options.clone();
+                // id 生成一次即可：格式切换只换分支，重复生成会让 label/for 与控件 id 每次抖动。
                 let lpm_id = crate::util::unique_id("wefax-lpm");
                 let lpm_for = lpm_id.clone();
                 let ioc_id = crate::util::unique_id("wefax-ioc");
                 let ioc_for = ioc_id.clone();
                 let modulation_id = crate::util::unique_id("wefax-modulation");
                 let modulation_for = modulation_id.clone();
-                let format_options = format_options.clone();
-                let lpm_options = lpm_options.clone();
-                let ioc_options = ioc_options.clone();
-                let modulation_options = modulation_options.clone();
-                view! {
-                  <div class="space-y-4">
-                    <Field
-                      label=Signal::derive(move || t("tools.radiogram-format"))
-                      r#for=format_for
-                    >
-                      <SimpleSelect
-                        id=format_id
-                        value=Signal::derive(move || format.get())
-                        on_change=Callback::new(move |v: String| format.set(v))
-                        options=format_options
-                      />
-                      <span class="text-xs text-muted-foreground">
-                        {move || t("tools.wefax-format-hint")}
-                      </span>
-                    </Field>
-                    {move || {
-                      if format.get() == "fax" {
-                        let (lpm_for, lpm_id, ioc_for, ioc_id) = (
-                          lpm_for.clone(),
-                          lpm_id.clone(),
-                          ioc_for.clone(),
-                          ioc_id.clone(),
-                        );
-                        let (lpm_options, ioc_options) = (lpm_options.clone(), ioc_options.clone());
-                        view! {
-                          <div class="grid gap-4 sm:grid-cols-2">
-                            <Field
-                              label=Signal::derive(move || t("tools.wefax-lpm"))
-                              r#for=lpm_for
-                            >
-                              <SimpleSelect
-                                id=lpm_id
-                                value=Signal::derive(move || lpm.get())
-                                on_change=Callback::new(move |v: String| lpm.set(v))
-                                options=lpm_options
-                              />
-                            </Field>
-                            <Field
-                              label=Signal::derive(move || t("tools.wefax-ioc"))
-                              r#for=ioc_for
-                            >
-                              <SimpleSelect
-                                id=ioc_id
-                                value=Signal::derive(move || ioc.get())
-                                on_change=Callback::new(move |v: String| ioc.set(v))
-                                options=ioc_options
-                              />
-                            </Field>
-                            <span class="text-xs text-muted-foreground sm:col-span-2">
-                              {move || t("tools.wefax-fax-hint")}
-                            </span>
-                          </div>
-                        }
-                          .into_any()
-                      } else {
-                        let (modulation_for, modulation_id) =
-                          (modulation_for.clone(), modulation_id.clone());
-                        let modulation_options = modulation_options.clone();
-                        view! {
-                          <Field
-                            label=Signal::derive(move || t("tools.wefax-modulation"))
-                            r#for=modulation_for
-                          >
-                            <SimpleSelect
-                              id=modulation_id
-                              value=Signal::derive(move || modulation.get())
-                              on_change=Callback::new(move |v: String| modulation.set(v))
-                              options=modulation_options
-                            />
-                            <span class="text-xs text-muted-foreground">
-                              {move || t("tools.wefax-modulation-hint")}
-                            </span>
-                          </Field>
-                        }
-                          .into_any()
-                      }
-                    }}
-                    <FileDropZone
-                      on_file=on_file
-                      accept=".wav,audio/wav,audio/x-wav,audio/*"
-                      title=Signal::derive(move || t("tools.choose-a-wefax-recording"))
-                      icon=IconKind::Waves
-                    />
-                  </div>
+                move || {
+                  if format.get() == "fax" {
+                    let (lpm_id, lpm_for) = (lpm_id.clone(), lpm_for.clone());
+                    let (ioc_id, ioc_for) = (ioc_id.clone(), ioc_for.clone());
+                    let (lpm_options, ioc_options) = (lpm_options.clone(), ioc_options.clone());
+                    view! {
+                      <div class="grid gap-4 sm:grid-cols-2">
+                        <Field
+                          label=Signal::derive(move || t("tools.wefax-lpm"))
+                          r#for=lpm_for
+                        >
+                          <SimpleSelect
+                            id=lpm_id
+                            value=Signal::derive(move || lpm.get())
+                            on_change=Callback::new(move |v: String| lpm.set(v))
+                            options=lpm_options
+                          />
+                        </Field>
+                        <Field
+                          label=Signal::derive(move || t("tools.wefax-ioc"))
+                          r#for=ioc_for
+                        >
+                          <SimpleSelect
+                            id=ioc_id
+                            value=Signal::derive(move || ioc.get())
+                            on_change=Callback::new(move |v: String| ioc.set(v))
+                            options=ioc_options
+                          />
+                        </Field>
+                        <span class="text-xs text-muted-foreground sm:col-span-2">
+                          {move || t("tools.wefax-fax-hint")}
+                        </span>
+                      </div>
+                    }
+                      .into_any()
+                  } else {
+                    let (modulation_id, modulation_for) =
+                      (modulation_id.clone(), modulation_for.clone());
+                    let modulation_options = modulation_options.clone();
+                    view! {
+                      <Field
+                        label=Signal::derive(move || t("tools.wefax-modulation"))
+                        r#for=modulation_for
+                      >
+                        <SimpleSelect
+                          id=modulation_id
+                          value=Signal::derive(move || modulation.get())
+                          on_change=Callback::new(move |v: String| modulation.set(v))
+                          options=modulation_options
+                        />
+                        <span class="text-xs text-muted-foreground">
+                          {move || t("tools.wefax-modulation-hint")}
+                        </span>
+                      </Field>
+                    }
+                      .into_any()
+                  }
                 }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div role="status" class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline on_click=cancel>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+              }}
+              <FileDropZone
+                on_file=on_file
+                accept=".wav,audio/wav,audio/x-wav,audio/*"
+                title=Signal::derive(move || t("tools.choose-a-wefax-recording"))
+                icon=IconKind::Waves
+              />
+            </div>
+          </DecodeIntake>
 
           {move || {
             image
@@ -312,7 +268,7 @@ pub fn WefaxDecoderPage() -> impl IntoView {
                   Err(e) => {
                     view! {
                       <div class="space-y-4">
-                        <crate::components::common::ErrorState
+                        <ErrorState
                           title=Signal::derive(move || t("radio.decoding-failed"))
                           detail=e
                         />

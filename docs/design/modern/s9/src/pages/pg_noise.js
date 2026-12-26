@@ -660,7 +660,7 @@ S9.B.pg_noise = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.concepts} × 2 + ${C.sources} × 3 + ${C.tips} = ${C.segments}；${C.unique} 个唯一字符串。A/B/C 分组、编号、来源域、作用范围、S 表刻度、城市 / 乡村条与降噪路径都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题是产品页字面量（未走 t()），设计板的英文小标（NOISE CODES / NOISE SOURCES / MITIGATION PATH）只是设计标注。')}
-  `, { className: 's9-nse-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-nse-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -682,7 +682,7 @@ S9.B.pg_noise = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-noise-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-nse-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-nse-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -700,7 +700,7 @@ S9.B.pg_noise = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-nse-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
+  `, { className: 's9-nse-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

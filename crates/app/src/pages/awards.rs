@@ -24,7 +24,11 @@ pub fn AwardsPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("log.major-international-awards")}</h2>
-          <Table class="min-w-[720px]" density=crate::ui::TableDensity::Compact>
+          <Table
+            aria_label=crate::ui::TextValue::i18n("log.major-international-awards")
+            class="min-w-[720px]"
+            density=crate::ui::TableDensity::Compact
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.abbreviation")}</TableHeader>

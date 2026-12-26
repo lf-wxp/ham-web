@@ -23,7 +23,7 @@
   .md-task-row {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr) auto;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: center;
     min-height: 56px;
     border-top: 1px solid var(--md-border);
@@ -57,7 +57,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
   }
 
   .md-task-title {

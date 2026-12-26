@@ -551,7 +551,7 @@ S9.B.pg_rfi = () => {
       </div>`).join('')}
     </div>
     <div class="s9-rfi-foot">${F.note(`${C.sources} 条术语与说明逐字照录 ham_web_core::rfi::RFI_SOURCES；4 + 2 分组、${C.out} / ${C.inbound} / ${C.unstated} 方向读数与摘词是呈现派生。音响原句没有方向词，也没有同名手段 / 要点，保持「未写明」，不补出站或入站结论。`)}</div>
-  `, { className: 's9-rfi-sources-panel', attrs: `aria-labelledby="rfi-sources-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RFI_TEXT.sources, `常见干扰源 · ${C.sources} 个 · 原文照录`) })}`;
+  `, { className: 's9-rfi-sources-panel', attrs: `aria-labelledby="rfi-sources-h" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.RFI_TEXT.sources, `常见干扰源 · ${C.sources} 个 · 原文照录`) })}`;
 
   /* ---------- 02 抑制手段链 ---------- */
   const chain = `<div class="s9-rfi-chain" role="list" aria-label="四站作用位置：发射端、馈线与接地、设备与线缆、接收端">
@@ -581,7 +581,7 @@ S9.B.pg_rfi = () => {
     </div>
     ${chain}
     <div class="s9-rfi-foot">${F.note(`${C.methods} 条名称与说明逐字照录 ham_web_core::rfi::RFI_SOLUTIONS；M1 判断门、四站站位、编号与摘词是呈现派生。原句没有给出器材参数、接线图、施工顺序或抑制效果读数。`)}</div>
-  `, { className: 's9-rfi-methods-panel', attrs: `aria-labelledby="rfi-methods-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RFI_TEXT.methods, `排查与抑制手段 · ${C.methods} 条 · 原文照录`) })}`;
+  `, { className: 's9-rfi-methods-panel', attrs: `aria-labelledby="rfi-methods-h" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.RFI_TEXT.methods, `排查与抑制手段 · ${C.methods} 条 · 原文照录`) })}`;
 
   /* ---------- 03 现场要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -591,7 +591,7 @@ S9.B.pg_rfi = () => {
       ${S9.RFI_TIPS.map(S9.rfiTip).join('')}
     </div>
     <div class="s9-rfi-foot">${F.note(`${C.tips} 条逐字照录 ham_web_core::rfi::RFI_TIPS；S1–S6 编号、tag、en 与 keyline 是摘词。S5 的三格只拆原句的「型号 + 频段」，不引入未渲染的 FERRITE_MIXES 说明，也不补其它型号。`)}</div>
-  `, { className: 's9-rfi-tips-panel', attrs: `aria-labelledby="rfi-tips-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RFI_TEXT.tips, `处理要点 · ${C.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-rfi-tips-panel', attrs: `aria-labelledby="rfi-tips-h" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.RFI_TEXT.tips, `处理要点 · ${C.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -618,7 +618,7 @@ S9.B.pg_rfi = () => {
       </div>
     </div>
     <div class="s9-rfi-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-rfi-after', attrs: `aria-labelledby="rfi-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RFI_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rfi-after', attrs: `aria-labelledby="rfi-after-h" ${S9.attrI(6)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.RFI_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -667,7 +667,7 @@ S9.B.pg_rfi = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 34 段原文；追踪图与节点按容器缩放，方向读数三格单列，页面无横向滚动。')}
     </div>
     <div class="s9-rfi-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-rfi-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rfi-layouts-panel', bodyClassName: '', head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -700,7 +700,7 @@ S9.B.pg_rfi = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.sources} × 2 + ${C.methods} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。方向标签、4 + 2 分组、四站站位、磁材条与摘词都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（SOURCES / METHOD CHAIN / FIELD NOTES）是设计标注，不是产品译文。面板标题里的「常见干扰源 / 排查与抑制手段 / 处理要点」是产品区块标题，保留原词。')}
-  `, { className: 's9-rfi-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rfi-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -721,7 +721,7 @@ S9.B.pg_rfi = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-rfi-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-rfi-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', `旧页 → 新页 · ${changed.length} 条`) })}`;
+  `, { className: 's9-rfi-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', `旧页 → 新页 · ${changed.length} 条`) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -739,7 +739,7 @@ S9.B.pg_rfi = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rfi-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 干扰页') })}`;
+  `, { className: 's9-rfi-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 干扰页') })}`;
 
   return `
   ${F.frame()}

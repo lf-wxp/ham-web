@@ -507,7 +507,7 @@ S9.B.pg_sat_operation = () => {
       ${S9.SO_STEPS.map(S9.soStep).join('')}
     </div>
     <div class="s9-so-foot">${F.note('6 组标题与说明逐字照录 ham_web_core::sat_operation::FM_STEPS；序号取自 core 标题的 1.–6.，标题正文只保留名称；相位（进场 / 捕获 / 通联 / 收尾）与英文微标签是呈现派生，不表示真实时刻。')}</div>
-  `, { className: 's9-so-steps', attrs: `aria-labelledby="so-steps-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.steps} / QSO SIX BEATS`, `${C.steps} 步 × 2 字段 · 进场 → AOS → 通联 → LOS · 原文照录`) })}`;
+  `, { className: 's9-so-steps', attrs: `aria-labelledby="so-steps-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.steps} / QSO SIX BEATS`, `${C.steps} 步 × 2 字段 · 进场 → AOS → 通联 → LOS · 原文照录`) })}`;
 
   /* ---------- 02 倒置 ---------- */
   const modes = S9.SO_INVERT.filter(r => r.group === 'mode');
@@ -528,7 +528,7 @@ S9.B.pg_sat_operation = () => {
     <div class="s9-so-mode-grid">${modes.map(S9.soMode).join('')}</div>
     <div class="s9-so-rule-grid">${rules.map(S9.soRule).join('')}</div>
     <div class="s9-so-foot">${F.note('5 组术语与说明逐字照录 ham_web_core::sat_operation::INVERT_RULES；VHF / UHF 与 USB / LSB 只按原文落位；镜像条与三枚字形只画关系，不补频率、卫星编号或调谐读数。')}</div>
-  `, { className: 's9-so-invert', attrs: `aria-labelledby="so-invert-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.invert} / INVERTING TRANSPONDER`, `${C.invert} 条 × 2 字段 · V/u · U/v · 边带 / 频率倒置 · 原文照录`) })}`;
+  `, { className: 's9-so-invert', attrs: `aria-labelledby="so-invert-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.invert} / INVERTING TRANSPONDER`, `${C.invert} 条 × 2 字段 · V/u · U/v · 边带 / 频率倒置 · 原文照录`) })}`;
 
   /* ---------- 03 多普勒 ---------- */
   const doppler = `${F.panel('', '', `
@@ -543,7 +543,7 @@ S9.B.pg_sat_operation = () => {
       <div class="s9-so-dop-list" role="list" aria-label="多普勒补偿四条">${S9.SO_DOPPLER.map(S9.soDop).join('')}</div>
     </div>
     <div class="s9-so-foot">${F.note('4 条逐字照录 ham_web_core::sat_operation::DOPPLER_TIPS；AOS / TCA / LOS、+3～5 kHz 与 ±3～5 kHz 均取自原文；曲线与三站标签只服务扫读。')}</div>
-  `, { className: 's9-so-doppler', attrs: `aria-labelledby="so-doppler-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.doppler} / DOPPLER TRACK`, `${C.doppler} 条 · AOS / TCA / LOS + 方向 · 原文照录`) })}`;
+  `, { className: 's9-so-doppler', attrs: `aria-labelledby="so-doppler-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.doppler} / DOPPLER TRACK`, `${C.doppler} 条 · AOS / TCA / LOS + 方向 · 原文照录`) })}`;
 
   /* ---------- 04 礼仪 ---------- */
   const etiquette = `${F.panel('', '', `
@@ -551,7 +551,7 @@ S9.B.pg_sat_operation = () => {
     <p class="s9-so-intro-p">四条纪律分别管内容、优先级、双工与天线：只报三样、让弱台先行、尽量全双工、八木指向卫星并匹配极化。</p>
     <div class="s9-so-eti-grid" role="list" aria-label="通联格式与礼仪四条">${S9.SO_ETIQUETTE.map(S9.soEti).join('')}</div>
     <div class="s9-so-foot">${F.note('4 条逐字照录 ham_web_core::sat_operation::SAT_ETIQUETTE；标题、英文微标签与 chips 只从原句摘词，不补新的规则、时长或设备型号。')}</div>
-  `, { className: 's9-so-etiquette', attrs: `aria-labelledby="so-eti-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.etiquette} / OPERATING DISCIPLINE`, `${C.etiquette} 条 · 只报三样 / 让弱台 / 全双工 / 指向极化 · 原文照录`) })}`;
+  `, { className: 's9-so-etiquette', attrs: `aria-labelledby="so-eti-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(`${S9.SO_TEXT.etiquette} / OPERATING DISCIPLINE`, `${C.etiquette} 条 · 只报三样 / 让弱台 / 全双工 / 指向极化 · 原文照录`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -577,7 +577,7 @@ S9.B.pg_sat_operation = () => {
       </div>
     </div>
     <div class="s9-so-after-foot">${F.note('页尾块由 main_content.rs 追加；本页没有可追加的块。设计板只标位置与原因，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-so-after', attrs: `aria-labelledby="so-after-h" ${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SO_TEXT.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-so-after', attrs: `aria-labelledby="so-after-h" ${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead(S9.SO_TEXT.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -619,7 +619,7 @@ S9.B.pg_sat_operation = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 30 段原文、5 项读数与 6 拍；图按容器缩放，长句换行不截断，不横向滚。')}
     </div>
     <div class="s9-so-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-so-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-so-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -654,7 +654,7 @@ S9.B.pg_sat_operation = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.steps} × 2 + ${C.invert} × 2 + ${C.doppler} + ${C.etiquette}；${C.unique} 个唯一字符串。过境窗、镜像条、方向屏与 chips 都是版式层，不改写任何原文。`)}
     ${F.note('页尾 0 块由路由外壳决定：未登记 TOPIC_TOPS / RELATED，本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-so-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-so-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -675,7 +675,7 @@ S9.B.pg_sat_operation = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-sat-operation-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-so-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-so-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -693,7 +693,7 @@ S9.B.pg_sat_operation = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-so-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · PASS QSO', 'operating 族 · 静态速查') })}`;
+  `, { className: 's9-so-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · PASS QSO', 'operating 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

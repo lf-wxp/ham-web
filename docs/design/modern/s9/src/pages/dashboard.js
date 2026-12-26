@@ -179,7 +179,7 @@ S9.B.dashboard = () => {
         </div>
       </div>
     </div>
-  `, { className: 's9-live-solar', attrs: `data-contract="OVR-/dashboard" data-source="/api/solar · /api/solar/history · /api/alerts" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 太阳与空间天气 / SOLAR &amp; SPACE WEATHER', '通量 600 s · 此刻 / 警报 60 s') })}`;
+  `, { className: 's9-live-solar', attrs: `data-contract="OVR-/dashboard" data-source="/api/solar · /api/solar/history · /api/alerts" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 太阳与空间天气 / SOLAR &amp; SPACE WEATHER', '通量 600 s · 此刻 / 警报 60 s') })}`;
 
   const spotRows = [
     ['JA1ABC', '14.025 MHz', '599', '12:34'],
@@ -213,7 +213,7 @@ S9.B.dashboard = () => {
         </div>
         ${exit('/dx-spots')}
       </div>
-    `, { className: 's9-live-spots', attrs: `data-contract="OVR-/dashboard" data-source="/api/spots"`, rawBody: true, tag: 'section', head: F.panelHead('02a DX 热点 / DX SPOTS', '前 5 条 · 60 s') })}
+    `, { className: 's9-live-spots', attrs: `data-contract="OVR-/dashboard" data-source="/api/spots"`, flush: true, tag: 'section', head: F.panelHead('02a DX 热点 / DX SPOTS', '前 5 条 · 60 s') })}
 
     ${F.panel('', '', `
       <div class="s9-live-panel-body">
@@ -245,7 +245,7 @@ S9.B.dashboard = () => {
         <div class="s9-live-trend-foot"><span>空态 / 失败：暂不可用</span></div>
         ${exit('/satellites')}
       </div>
-    `, { className: 's9-live-iss', attrs: `data-contract="OVR-/dashboard" data-source="/api/iss"`, rawBody: true, tag: 'section', head: F.panelHead('02b ISS 位置 / SPACE STATION', '纬度 / 经度 · 60 s') })}
+    `, { className: 's9-live-iss', attrs: `data-contract="OVR-/dashboard" data-source="/api/iss"`, flush: true, tag: 'section', head: F.panelHead('02b ISS 位置 / SPACE STATION', '纬度 / 经度 · 60 s') })}
   </div>`;
 
   const windowRow = ([band, power, modes, coord, rel]) => `<li class="s9-live-wrow" data-window="${band}" data-reliability="${rel === null ? '' : rel}">
@@ -333,7 +333,7 @@ S9.B.dashboard = () => {
       </div>
     </div>
     <div class="s9-live-panel-foot">${F.note('功率上限按操作证类别与 ITU 脚注取较小者：C 类 HF 1000 W、60 m 15 W、VHF 25 W；类别 A 只有 6 m / 2 m / 70 cm。窗口、灰线与可靠度都由 ham_web_core::watch_windows 串联现有规划与预测，不另造模型。')}</div>
-  `, { className: 's9-live-watch', attrs: `data-contract="watch_windows · voacap" data-source="cat-settings.class · station-info · /api/solar" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 现在守哪一段 / WATCH WINDOWS', 'UTC 16:19 · 时钟 30 s · 太阳 60 s') })}`;
+  `, { className: 's9-live-watch', attrs: `data-contract="watch_windows · voacap" data-source="cat-settings.class · station-info · /api/solar" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 现在守哪一段 / WATCH WINDOWS', 'UTC 16:19 · 时钟 30 s · 太阳 60 s') })}`;
 
   const wanted = [
     [1, 246], [2, 24], [3, 1], [4, 3], [5, 7],
@@ -376,7 +376,7 @@ S9.B.dashboard = () => {
         </div>
         ${exit('/psk-reporter')}
       </div>
-    `, { className: 's9-live-pskr', attrs: `data-contract="OVR-/dashboard" data-source="/api/psk-reporter · station-info"`, rawBody: true, tag: 'section', head: F.panelHead('04a PSKR 覆盖率 / COVERAGE', '8 扇区 · 进入时一次') })}
+    `, { className: 's9-live-pskr', attrs: `data-contract="OVR-/dashboard" data-source="/api/psk-reporter · station-info"`, flush: true, tag: 'section', head: F.panelHead('04a PSKR 覆盖率 / COVERAGE', '8 扇区 · 进入时一次') })}
 
     ${F.panel('', '', `
       <div class="s9-live-panel-body">
@@ -394,7 +394,7 @@ S9.B.dashboard = () => {
         <p class="s9-live-hint">ADIF 编号不映射实体名；空列表 / 失败显示「暂不可用」。</p>
         ${exit('/most-wanted')}
       </div>
-    `, { className: 's9-live-wanted', attrs: `data-contract="OVR-/dashboard" data-source="/api/most-wanted"`, rawBody: true, tag: 'section', head: F.panelHead('04b 最想要 / MOST WANTED', '前 5 · 60 s') })}
+    `, { className: 's9-live-wanted', attrs: `data-contract="OVR-/dashboard" data-source="/api/most-wanted"`, flush: true, tag: 'section', head: F.panelHead('04b 最想要 / MOST WANTED', '前 5 · 60 s') })}
   </div>`;
 
   const stateCard = (no, code, title, tone, visual, rows) => `<article class="s9-live-state" data-tone="${tone}">
@@ -446,7 +446,7 @@ S9.B.dashboard = () => {
       </div>
       <div class="s9-live-panel-foot">${F.note('每张卡各自请求、各自轮询：/api/solar、/api/alerts、/api/spots、/api/iss、/api/most-wanted 每 60 s，/api/solar/history 每 600 s，/api/psk-reporter 只在进入时一次；UTC 时钟每 30 s。没有手动刷新，也没有整页失败态。')}</div>
     </div>
-  `, { className: 's9-live-states', attrs: `${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 状态 / STATES', '设计板专用 · 产品不渲染') })}`;
+  `, { className: 's9-live-states', attrs: `${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 状态 / STATES', '设计板专用 · 产品不渲染') })}`;
 
   const wires = [
     ['页头', ['HEAD 1fr', 'BUS 360']],
@@ -473,7 +473,7 @@ S9.B.dashboard = () => {
         <div><b>&lt; 480 · 手机预览</b><span>全部单列；手机预览 390 容器内无横向滚动，表格区域独立滚动。</span></div>
       </div>
     </div>
-  `, { className: 's9-live-layout', attrs: `${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('06a 版式 / LAYOUT', '桌面 12 栏 · 1024 / 900 / 720 / 640 / 480') })}`;
+  `, { className: 's9-live-layout', attrs: `${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('06a 版式 / LAYOUT', '桌面 12 栏 · 1024 / 900 / 720 / 640 / 480') })}`;
 
   const contractRows = contract.rows.map((r) => {
     // 「主要数据」的状态原本是整段可得性说明，放进徽标会把一格撑成三行；这里只留摘要，
@@ -494,7 +494,7 @@ S9.B.dashboard = () => {
       ${F.alert(contract.note, { tone: 'warn' })}
       ${F.note(`来源：${dashEsc(contract.source)}`)}
     </div>
-  `, { className: 's9-live-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('06b 数据契约 / DATA CONTRACT', '/dashboard · 需后端 · 可降级') })}`;
+  `, { className: 's9-live-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('06b 数据契约 / DATA CONTRACT', '/dashboard · 需后端 · 可降级') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-live-panel-body">
@@ -509,7 +509,7 @@ S9.B.dashboard = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作页面覆盖口径：本板不代替各详情页的数据形态，也不请求 /api/rbn 或 /api/passes。')}
     </div>
-  `, { className: 's9-live-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('06c 族级参考 / FAMILY REFERENCE · F-LIVE', '实时数据族 · 5 条') })}`;
+  `, { className: 's9-live-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('06c 族级参考 / FAMILY REFERENCE · F-LIVE', '实时数据族 · 5 条') })}`;
 
   const after = `<div class="s9-live-after" ${S9.attrI(10)}>
     <span class="s9-live-after-label s9-mono">AFTER / 页尾</span>

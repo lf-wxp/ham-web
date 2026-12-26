@@ -24,7 +24,7 @@
   .md-dvn-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-dvn-count > span {
@@ -53,7 +53,7 @@
 
   .md-dvn-families {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -63,8 +63,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -74,7 +74,7 @@
   .md-dvn-split {
     display: flex;
     height: 5px;
-    margin: 8px 0 7px;
+    margin: var(--md-space-2) 0 var(--md-space-1-5);
     overflow: hidden;
     border-radius: calc(var(--md-r-xs) - 3px);
     background-color: var(--md-surface);
@@ -98,8 +98,8 @@
     display: grid;
     grid-template-columns: 8px auto auto minmax(0, 1fr);
     align-items: baseline;
-    column-gap: 7px;
-    padding: 4px 0 5px;
+    column-gap: var(--md-space-1-5);
+    padding: var(--md-space-1) 0 var(--md-space-1);
   }
 
   .md-dvn-family-dot {
@@ -135,8 +135,8 @@
   }
 
   .md-dvn-families-foot {
-    margin-top: 3px;
-    padding-top: 7px;
+    margin-top: var(--md-space-0-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -154,8 +154,8 @@
 
   /* ---------- 链路条：4 跳 + 3 个连接；跳上编号保留顺序，连接上标射频 / IP ---------- */
   .md-dvn-chain {
-    margin: 12px 16px 0;
-    padding: 9px 10px 8px;
+    margin: var(--md-space-3) var(--md-panel-pad) 0;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -171,9 +171,9 @@
     flex: 1 1 0;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-width: 0;
-    padding: 6px 8px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface);
@@ -207,7 +207,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-dvn-con em {
@@ -239,9 +239,9 @@
   .md-dvn-chain-foot {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    margin-top: 7px;
-    padding-top: 6px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -269,13 +269,13 @@
   .md-dvn-net-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 16px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) 0;
   }
 
   .md-dvn-net {
     min-width: 0;
-    padding: 11px 13px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -285,7 +285,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-dvn-no {
@@ -304,7 +304,7 @@
 
   .md-dvn-vendor {
     margin-left: auto;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -327,8 +327,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-2);
   }
 
   .md-dvn-field-label {
@@ -338,7 +338,7 @@
   }
 
   .md-dvn-chip {
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg);
@@ -347,7 +347,7 @@
   }
 
   .md-dvn-net-desc {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -356,8 +356,8 @@
 
   /* ---------- 60 ms 帧条：两格等宽，各代表一个 30 ms 时隙 ---------- */
   .md-dvn-frame {
-    margin: 12px 16px 0;
-    padding: 9px 11px 10px;
+    margin: var(--md-space-3) var(--md-panel-pad) 0;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -372,8 +372,8 @@
 
   .md-dvn-frame-body {
     display: flex;
-    gap: 3px;
-    margin-top: 7px;
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-dvn-slot {
@@ -397,8 +397,8 @@
   .md-dvn-frame-foot {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    margin-top: 6px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
   }
@@ -407,20 +407,20 @@
   .md-dvn-mechs {
     display: flex;
     flex-direction: column;
-    margin-top: 12px;
+    margin-top: var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
   .md-dvn-mech {
     display: grid;
     grid-template-columns: 26px minmax(0, 208px) minmax(0, 1fr);
-    column-gap: 14px;
-    padding: 11px 16px 12px;
+    column-gap: var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-dvn-mech-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
   }
@@ -438,7 +438,7 @@
   }
 
   .md-dvn-mech-text {
-    margin: 1px 0 0;
+    margin: 0 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.75;
@@ -448,13 +448,13 @@
   .md-dvn-viz {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-top: 8px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
   }
 
   .md-dvn-viz-slots {
     display: flex;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-dvn-viz-slots i {
@@ -470,7 +470,7 @@
 
   .md-dvn-viz-cc {
     display: flex;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-dvn-viz-cc i {
@@ -493,11 +493,11 @@
 
   .md-dvn-viz-tg {
     display: flex;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-dvn-viz-tg i {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border-strong);
     border-radius: calc(var(--md-r-xs) - 3px);
     color: var(--md-fg-muted);
@@ -511,9 +511,9 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 12px;
-    padding: 7px 16px;
+    gap: var(--md-space-2-5);
+    margin-top: var(--md-space-3);
+    padding: var(--md-space-1-5) var(--md-panel-pad);
     border-top: 1px solid var(--md-border);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
@@ -539,8 +539,8 @@
   .md-dvn-tier {
     display: grid;
     grid-template-columns: 20px 104px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 10px 16px 11px;
+    column-gap: var(--md-space-3);
+    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -591,7 +591,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-dvn-tier-name {
@@ -601,7 +601,7 @@
 
   .md-dvn-tier-tag {
     max-width: 100%;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -639,15 +639,15 @@
   .md-dvn-gw-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 16px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) 0;
   }
 
   .md-dvn-gw {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 11px 13px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -657,7 +657,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-dvn-gw-name {
@@ -670,7 +670,7 @@
 
   .md-dvn-kind {
     margin-left: auto;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -690,7 +690,7 @@
   }
 
   .md-dvn-gw-desc {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -701,9 +701,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: var(--md-space-2-5);
   }
 
   /* ---------- 平板：两族分列移到页头下方并铺满整宽；机理术语列收窄 ---------- */
@@ -749,13 +749,13 @@
     }
 
     .md-dvn-chain {
-      margin: 10px 13px 0;
+      margin: var(--md-space-2-5) var(--md-panel-pad) 0;
     }
 
     .md-dvn-chain-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-dvn-con {
@@ -768,11 +768,11 @@
 
     .md-dvn-net-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 13px 0;
+      padding: var(--md-space-2-5) var(--md-space-3) 0;
     }
 
     .md-dvn-frame {
-      margin: 10px 13px 0;
+      margin: var(--md-space-2-5) var(--md-panel-pad) 0;
     }
 
     .md-dvn-mech {
@@ -780,8 +780,8 @@
       grid-template-areas:
         "no id"
         "no text";
-      row-gap: 6px;
-      padding: 10px 13px 11px;
+      row-gap: var(--md-space-1-5);
+      padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-dvn-mech-no {
@@ -799,7 +799,7 @@
     .md-dvn-viz {
       flex-direction: row;
       align-items: center;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-dvn-viz-slots,
@@ -808,7 +808,7 @@
     }
 
     .md-dvn-tier-band {
-      padding: 7px 13px;
+      padding: var(--md-space-1-5) var(--md-panel-pad);
     }
 
     .md-dvn-tier {
@@ -816,8 +816,8 @@
       grid-template-areas:
         "rail id"
         "rail text";
-      row-gap: 4px;
-      padding: 10px 13px 11px;
+      row-gap: var(--md-space-1);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-dvn-tier-rail {
@@ -834,7 +834,7 @@
 
     .md-dvn-gw-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 13px 0;
+      padding: var(--md-space-2-5) var(--md-space-3) 0;
     }
   }
 }

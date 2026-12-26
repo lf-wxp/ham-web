@@ -13,7 +13,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::SMeter;
+use crate::kit_modern::{ModernPanelBody, SMeter};
 use crate::ui::intl::decimal;
 use crate::ui::{Chip, ChipGroup};
 
@@ -48,7 +48,7 @@ pub(super) fn ReadinessPanel(history: Arc<Vec<ExamRecord>>, default_bank: Bank) 
       title=Signal::derive(move || t("home.readiness-panel"))
       meta=ViewFn::from(move || t("home.readiness-kicker"))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         <ChipGroup
           value=Signal::derive(move || bank.get().as_str().to_owned())
           on_change=Callback::new(move |v: String| {
@@ -76,7 +76,7 @@ pub(super) fn ReadinessPanel(history: Arc<Vec<ExamRecord>>, default_bank: Bank) 
         />
         <p class="md-smeter-note">{gap}</p>
         <p class="md-muted md-sm">{note}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

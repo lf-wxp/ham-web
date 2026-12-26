@@ -74,8 +74,6 @@ S9.B.browse = () => {
   ${F.frame()}
   <div class="s9-page">
     ${F.panel('', '', `
-      ${F.panelHead('筛选 / FILTER', '搜索 + 题库 + 分类 · 分类带题数平铺')}
-      <div class="s9-panel-body s9-stack">
         <div class="s9-row" style="flex-wrap: wrap">
           ${F.input({ placeholder: '按题号 / 关键词 / 分类搜索…', ariaLabel: '题库搜索', extra: 'style="flex: 1; min-width: 220px"' })}
           ${F.chips(['A', 'B', 'C'].map(b => ({ text: `BANK ${b}`, data: { band: b }, on: S9.state.band === b })), { act: 'band' })}
@@ -88,12 +86,9 @@ S9.B.browse = () => {
           ], { act: 'browse-cat', sm: true })}
         </div>
         ${F.note('题库条数按当前题库集合长度 · 支持题号 / 关键词 / 分类筛选')}
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(1)}` })}
+      `, { head: F.panelHead('筛选 / FILTER', '搜索 + 题库 + 分类 · 分类带题数平铺'), bodyClassName: 's9-stack', attrs: `${S9.attrI(1)}` })}
 
     ${F.panel('', '', `
-      ${F.panelHead('题库概览 / OVERVIEW', '由题库集合、分类与题型派生 · 示意样本 · 非业务读数')}
-      <div class="s9-panel-body s9-stack">
         <div class="s9-cols" style="--cols: repeat(4, 1fr)">
           ${F.stat(String(rows.length), '总题数 / 题', 'QUESTIONS')}
           ${F.stat('3', '覆盖题库 / 库', 'A·B·C')}
@@ -102,41 +97,28 @@ S9.B.browse = () => {
         </div>
         <div class="s9-cols" style="--cols: 1fr 1fr">
           ${F.panel('', '', `
-            ${F.panelHead('分类分布', '每类题数 · 单位：题')}
-            <div class="s9-panel-body s9-stack">
               ${cats.map((c) => `<div class="s9-row" style="flex-wrap: nowrap; gap: 8px"><span class="s9-label" style="width: 72px; flex: none">${c}</span><div style="flex: 1; height: 8px; border: 1px solid var(--line); background: var(--surface-2)"><div style="height: 100%; width: ${Math.round(catCount(c) / maxCat * 100)}%; background: var(--accent)"></div></div><span class="s9-mono" style="font-size: 11px">${catCount(c)}</span></div>`).join('')}
-            </div>
-          `, { rawBody: true })}
+            `, { head: F.panelHead('分类分布', '每类题数 · 单位：题'), bodyClassName: 's9-stack' })}
           ${F.panel('', '', `
-            ${F.panelHead('题型分布', '单选 / 多选 · 单位：题')}
-            <div class="s9-panel-body s9-stack">
               ${F.bars([singleCount(), multiCount()].map(n => Math.round(n / maxType * 100)))}
               <div class="s9-row" style="justify-content: space-between">${F.label(`单选 · ${singleCount()}`)}${F.label(`多选 · ${multiCount()}`)}</div>
-            </div>
-          `, { rawBody: true })}
-      `, { rawBody: true, attrs: `${S9.attrI(2)}` })}
-      </div>
-    </div>
+            `, { head: F.panelHead('题型分布', '单选 / 多选 · 单位：题'), bodyClassName: 's9-stack' })}
+        </div>
+      `, { head: F.panelHead('题库概览 / OVERVIEW', '由题库集合、分类与题型派生 · 示意样本 · 非业务读数'), bodyClassName: 's9-stack', attrs: `${S9.attrI(2)}` })}
 
     ${F.panel('', '', `
-      ${F.panelHead('题库浏览 / LIST', `SORT · 题号 ↑ · <span id="browse-count">${rows.length} / ${rows.length}</span> 条示例 · 示意样本 · 非业务读数`)}
-      <div class="s9-panel-body s9-stack" style="gap: 10px">
         ${rows.map(card).join('')}
         ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}
         <div class="s9-row" style="justify-content: space-between">${F.label('已显示 5')}${F.label('共 — · 每批 40 条，不显示页码')}</div>
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(3)}` })}
+      `, { head: F.panelHead('题库浏览 / LIST', `SORT · 题号 ↑ · <span id="browse-count">${rows.length} / ${rows.length}</span> 条示例 · 示意样本 · 非业务读数`), bodyClassName: 's9-stack', bodyAttrs: 'style="gap: 10px"', attrs: `${S9.attrI(3)}` })}
 
     ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '筛选条 → 概览图表 → 题目卡列表 → 空态'], ['组件规范', 'F.stat · F.bars · F.chip · F.btn · F.input'], ['差异清单', '题目卡与 `/bookmarks` 同形态；本页无分组 / 笔记。'], ['覆盖路由', '2 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact' })}
         ${F.note(`说明：本矩阵只是组件契约参考，不作为页面覆盖口径；${S9.PAGE_LEVEL_COUNT} 张页面级 + ${S9.SKELETON_COUNT} 张路由骨架，见 s9-console-page-coverage.md §6。`)}
       `, { className: 's9-family-matrix', attrs: `${S9.attrI(9)}`, bodyClassName: 's9-stack', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', '速查索引族 · 速查/题库浏览') })}
     ${F.panel('', '', `
-      ${F.panelHead('参数态 / PARAMETER STATES', '状态矩阵 · 输入输出同一视图')}
-      <div class="s9-panel-body s9-stack">
         ${F.table(['参数', '控件 / 入口', '联动状态'], [['bank', 'A/B/C', '分类筛选条吸附'],['q', '题内搜索', '命中高亮'],['?multi=1', '只列多选', '计数与空态']], { density: 'compact' })}
         ${F.note('参数态写在所属板的状态矩阵中；不影响每条路由有板文件')}
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(10)}` })}
+      `, { head: F.panelHead('参数态 / PARAMETER STATES', '状态矩阵 · 输入输出同一视图'), bodyClassName: 's9-stack', attrs: `${S9.attrI(10)}` })}
   </div>`;
 };

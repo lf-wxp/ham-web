@@ -95,6 +95,7 @@ pub(super) fn ModernDistributionPanel() -> impl IntoView {
             <ModernTableBlock
               label=Signal::derive(move || t("log.by-mode-panel"))
               middle=true
+              inset=true
               headers=vec!["log.mode", "log.col-count", "log.col-share"]
             >
               {(mode_empty)
@@ -108,6 +109,7 @@ pub(super) fn ModernDistributionPanel() -> impl IntoView {
             <ModernTableBlock
               label=Signal::derive(move || t("log.by-band-panel"))
               middle=true
+              inset=true
               headers=vec!["radio.band", "log.col-count", "log.col-share"]
             >
               {(band_empty)

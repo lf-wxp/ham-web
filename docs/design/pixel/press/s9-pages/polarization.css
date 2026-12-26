@@ -10,15 +10,15 @@
   flex-direction: column;
 }
 
-@media (max-width: 480px) {
+@media (width < 480px) {
 .s9-pol-title { font-size: 22px; }
 }
 
 .s9-pol-readpath {
   align-items: baseline;
-  gap: 6px 16px;
+  gap: 4px 16px;
   margin-top: auto;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -172,13 +172,13 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  padding: 4px 10px 0;
+  padding: 4px 8px 0;
 }
 
 .s9-pol-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   color: var(--muted);
   font-size: 12px;
@@ -194,8 +194,8 @@
 }
 
 .s9-pol-scope-note {
-  margin: 6px 0 0;
-  padding: 0 10px 9px;
+  margin: 4px 0 0;
+  padding: 0 8px 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
@@ -206,7 +206,7 @@
   display: none;
   width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-pol-scope-lite span {
@@ -214,7 +214,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -236,15 +236,15 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  padding: 14px 16px 0;
+  padding: 0;
 }
 
 .s9-pol-type {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 12px 10px;
+  padding: 12px 12px 8px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--pol-tone);
   border-radius: var(--r3);
@@ -332,8 +332,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
-  padding-top: 7px;
+  gap: 2px 4px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -353,7 +353,7 @@
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 14px;
   align-items: start;
-  padding: 14px 16px 0;
+  padding: 0;
 }
 
 .s9-pol-align {
@@ -368,7 +368,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -452,8 +452,8 @@
 .s9-pol-align-read {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 6px 10px 0;
+  gap: 0px;
+  padding: 4px 8px 0;
 }
 
 .s9-pol-align-k {
@@ -470,7 +470,7 @@
 .s9-pol-align-keep {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
 }
 
 .s9-pol-align-keep i {
@@ -486,8 +486,8 @@
 }
 
 .s9-pol-align-note {
-  margin: 6px 0 0;
-  padding: 0 10px 9px;
+  margin: 4px 0 0;
+  padding: 0 8px 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
@@ -507,9 +507,9 @@
 .s9-pol-tip {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
-  gap: 10px;
+  gap: 8px;
   align-items: start;
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -526,7 +526,7 @@
 .s9-pol-tip-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-bottom: 2px;
 }
 
@@ -558,16 +558,16 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
-  padding: 14px 16px 0;
+  padding: 0;
   list-style: none;
 }
 
 .s9-pol-step {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  padding: 12px 12px 10px;
+  padding: 12px 12px 8px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--pol-tone);
   border-radius: var(--r3);
@@ -605,7 +605,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border-radius: var(--r2);
   background: color-mix(in srgb, var(--pol-tone) 7%, transparent);
 }
@@ -637,7 +637,7 @@
   letter-spacing: .04em;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-pol-scope {
     max-width: none;
   }
@@ -659,7 +659,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (width < 720px) {
 .s9-pol-scope {
     display: none;
   }
@@ -669,7 +669,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (width < 640px) {
 .s9-pol-tip {
     grid-template-columns: 24px minmax(0, 1fr);
   }
@@ -691,7 +691,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (width < 480px) {
 .s9-pol-type-grid {
     grid-template-columns: minmax(0, 1fr);
   }

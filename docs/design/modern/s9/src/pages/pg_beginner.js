@@ -312,7 +312,7 @@ S9.B.pg_beginner = () => {
     <p class="s9-bgn-intro-p">六步按顺序读：01–02 是准备，03–05 是上线，06 是留痕。03 与 02 设备类型对应，05 与 03 首次通联要点对应；阶段颜色只标分组，不表示难度或完成度。</p>
     <ol class="s9-bgn-rail">${S9.BGN_STEPS.map(S9.bgnStep).join('')}</ol>
     <div class="s9-bgn-foot">${F.note('6 条标题与说明逐字照录 ham_web_core::beginner::BEGINNER_STEPS；EXAM / LICENCE / RIG / LISTEN / QSO / LOG 与「关联」是读法标注，原文整句仍在每条里。本页不记录进度、不打勾、不写存储。')}</div>
-  `, { className: 's9-bgn-rail-panel', attrs: `aria-labelledby="bgn-rail-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.rail, `${C.steps} 阶段 · 原序 · 准备 01–02 / 上线 03–05 / 留痕 06`) })}`;
+  `, { className: 's9-bgn-rail-panel', attrs: `aria-labelledby="bgn-rail-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.rail, `${C.steps} 阶段 · 原序 · 准备 01–02 / 上线 03–05 / 留痕 06`) })}`;
 
   /* ---------- 02 设备类型 ---------- */
   const rigs = `${F.panel('', '', `
@@ -326,7 +326,7 @@ S9.B.pg_beginner = () => {
       <span class="s9-bgn-legend-note">颜色只标频段覆盖，不表示功率、等级或性能。</span>
     </div>
     <div class="s9-bgn-foot">${F.note('4 类 × 3 字段逐字照录 ham_web_core::beginner::RIG_TYPES；机型剪影、频段覆盖条与图例是呈现派生，不标价格、增益、等级或实际功率；原文没有写明的字段不补。')}</div>
-  `, { className: 's9-bgn-rig-panel', attrs: `aria-labelledby="bgn-rigs-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.rigs, `${C.rigs} 类机型 · ${C.bands} 种频段组合 · 类型 / 频段 / 说明`) })}`;
+  `, { className: 's9-bgn-rig-panel', attrs: `aria-labelledby="bgn-rigs-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.rigs, `${C.rigs} 类机型 · ${C.bands} 种频段组合 · 类型 / 频段 / 说明`) })}`;
 
   /* ---------- 03 首次通联要点 ---------- */
   const qso = `${F.panel('', '', `
@@ -347,7 +347,7 @@ S9.B.pg_beginner = () => {
       </aside>
     </div>
     <div class="s9-bgn-foot">${F.note('4 条要点逐字照录 ham_web_core::beginner::FIRST_QSO_TIPS；TX / RX、三拍标题与 59 / 599、73 摘词是呈现派生，原文整句仍在每条里。本页不提供计时器、发射按钮、录音或示例音频。')}</div>
-  `, { className: 's9-bgn-qso-panel', attrs: `aria-labelledby="bgn-qso-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.qso, `${C.tips} 条 · 原序 · TX 三拍 + RX 守听`) })}`;
+  `, { className: 's9-bgn-qso-panel', attrs: `aria-labelledby="bgn-qso-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.qso, `${C.tips} 条 · 原序 · TX 三拍 + RX 守听`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -358,7 +358,7 @@ S9.B.pg_beginner = () => {
       ${S9.bgnAfterCell('03', '未挂载', '—', '无', '溯源', '<p class="s9-note">BeginnerPage 未挂 ProvenanceNote；本页不画「依据 / 核对日期」。</p>', 'violet')}
     </div>
     <div class="s9-bgn-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-bgn-after', attrs: `aria-labelledby="bgn-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-bgn-after', attrs: `aria-labelledby="bgn-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -398,7 +398,7 @@ S9.B.pg_beginner = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 6 步、4 类机型与 4 条要点；剪影与频段条按容器缩放，长句换行不截断，不横向滚。')}
     </div>
     <div class="s9-bgn-layouts-foot">${F.note('本页无输入、判分、筛选、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-bgn-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-bgn-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -430,7 +430,7 @@ S9.B.pg_beginner = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.fields} 段 = ${C.steps} × 2 + ${C.rigs} × 3 + ${C.tips}；${C.unique} 个唯一字符串（VHF/UHF 出现两次、HF/VHF/UHF 与 HF 各一次）。阶段码、分组、剪影、频段条、TX / RX 与摘词都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-bgn-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-bgn-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -450,7 +450,7 @@ S9.B.pg_beginner = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-beginner-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-bgn-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
+  `, { className: 's9-bgn-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -468,7 +468,7 @@ S9.B.pg_beginner = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-bgn-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ONBOARDING', 'advanced 族 · 静态速查') })}`;
+  `, { className: 's9-bgn-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ONBOARDING', 'advanced 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

@@ -341,7 +341,7 @@ S9.B.pg_wspr_decode = () => {
       </div>
     </div>
     <div class="s9-wsprd-panel-foot">${F.note('基准频率输入为空、0 或负数会在发给 Worker 前拦下；大于等于采样率一半由 Worker 拒绝。1400–1600 Hz 与默认 1500 来自页面提示文案，不是解码器硬限制。')}</div>
-  `, { className: 's9-wsprd-tune', attrs: `aria-labelledby="wsprd-tune-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 调谐 / TUNE', `基准频率 1 个输入 · 窗口 1400–1600 Hz · 条件 ${C.conditions} 项`) })}`;
+  `, { className: 's9-wsprd-tune', attrs: `aria-labelledby="wsprd-tune-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 调谐 / TUNE', `基准频率 1 个输入 · 窗口 1400–1600 Hz · 条件 ${C.conditions} 项`) })}`;
 
   /* ---------- 02 投递：拖放区 + 读取 / 解码 / 错误三态 ---------- */
   const mini = (state, body) => `<div class="s9-wsprd-mini" data-kind="${state.key}">
@@ -401,7 +401,7 @@ S9.B.pg_wspr_decode = () => {
       </div>
     </div>
     <div class="s9-wsprd-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消，取消后回到空闲。')}</div>
-  `, { className: 's9-wsprd-intake', attrs: `aria-labelledby="wsprd-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 投递 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-wsprd-intake', attrs: `aria-labelledby="wsprd-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 投递 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* ---------- 03 抄收单：单条报文 + 三字段 + 功率档位 ---------- */
   const fieldRow = (no, k, en, val, bits, copy) => `<div class="s9-wsprd-field" role="listitem">
@@ -450,7 +450,7 @@ S9.B.pg_wspr_decode = () => {
       <p class="s9-wsprd-note">录音不足 110.6 s、不是 WSPR，或基准频率与信号不一致时都落到这一条；产品显示错误而不是空结果。</p>
     </div>
     <div class="s9-wsprd-panel-foot">${F.note('文件名、基准频率、报文与三个字段都来自页面状态与 Worker；示例报文 AA0NT EM18 20 取自 crates/wspr 的音频回环单测，文件名是示意。单条结果没有清单、排序、筛选、复制或导出；「解码其他文件」是产品既有重置。')}</div>
-  `, { className: 's9-wsprd-result', attrs: `aria-labelledby="wsprd-result-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 抄收单 / COPY', '结果态 · 一节一条 · 替换上传区') })}`;
+  `, { className: 's9-wsprd-result', attrs: `aria-labelledby="wsprd-result-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 抄收单 / COPY', '结果态 · 一节一条 · 替换上传区') })}`;
 
   /* ---------- 04 回执：九类十三条 ---------- */
   const receipt = (e, i) => F.receiptRow('wsprd', e, { index: i });
@@ -462,7 +462,7 @@ S9.B.pg_wspr_decode = () => {
       <div class="s9-wsprd-local">${F.tag('Web Worker')}${F.tag('音频不上传', { tone: 'green' })}${F.tag(`${C.limit} 上限`)}${F.tag('300 s 超时', { tone: 'blue' })}</div>
     </div>
     <div class="s9-wsprd-panel-foot">${F.note('错误文案逐字来自界面词典与会话实现；文件过大在读取前拦截，基准频率与 WAV 解析在 Worker 回信，超时与失败来自会话。页面不提供重试按钮，重新选择文件即可。')}</div>
-  `, { className: 's9-wsprd-receipts', attrs: `aria-labelledby="wsprd-receipts-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.errors} 类 · ${C.lines} 条 · 逐字照录`) })}`;
+  `, { className: 's9-wsprd-receipts', attrs: `aria-labelledby="wsprd-receipts-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.errors} 类 · ${C.lines} 条 · 逐字照录`) })}`;
 
   /* ---------- 05 页尾：路由外壳没有追加任何块 ---------- */
   const after = `${F.panel('', '', `
@@ -484,7 +484,7 @@ S9.B.pg_wspr_decode = () => {
       </div>
     </div>
     <div class="s9-wsprd-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-wsprd-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-wsprd-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const states = [
@@ -530,7 +530,7 @@ S9.B.pg_wspr_decode = () => {
       ${layoutCard('状态', 'gold', '14 条', '空闲 → 读取 → 解码 → 结果；取消回到空闲；错误 / 未识别 / 超时 / Worker 是并列分支。产品每次只显示一种。', 'states')}
     </div>
     <div class="s9-wsprd-layouts-foot">${F.note('本页没有搜索、筛选、排序、详情抽屉、历史、收藏、复制或导出；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-wsprd-layouts-panel', attrs: `data-wsprd-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 5 态 + 错误分支') })}`;
+  `, { className: 's9-wsprd-layouts-panel', attrs: `data-wsprd-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 5 态 + 错误分支') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -564,7 +564,7 @@ S9.B.pg_wspr_decode = () => {
     ${F.note(contract.note)}
     ${F.note('单节刻度按 162 符号 / 110.592 s 等距分段，只表示形态；四音调梳与功率梯来自协议常量，不改写 Worker 返回的 callsign / locator / power / text。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-wsprd-contract', attrs: `data-wsprd-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-wsprd-contract', attrs: `data-wsprd-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -590,7 +590,7 @@ S9.B.pg_wspr_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页实测与逐项对照见 docs/design/modern/s9-wspr-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-wsprd-changed', attrs: `data-wsprd-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 15 条') })}`;
+  `, { className: 's9-wsprd-changed', attrs: `data-wsprd-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 15 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -608,7 +608,7 @@ S9.B.pg_wspr_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-wsprd-family', attrs: `data-wsprd-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-DEC', 'tools 族 · 单文件解码 · 单条结果') })}`;
+  `, { className: 's9-wsprd-family', attrs: `data-wsprd-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-DEC', 'tools 族 · 单文件解码 · 单条结果') })}`;
 
   return `
   ${F.frame()}

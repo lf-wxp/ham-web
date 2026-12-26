@@ -5,6 +5,7 @@ use leptos::prelude::*;
 use super::model::Coverage;
 use crate::components::common::{ErrorState, SectionCard};
 use crate::i18n::{t, tf};
+use crate::kit_modern::ModernPanelBody;
 use crate::ui::{ButtonLink, Progress, Size, Variant};
 
 /// 题库覆盖率面板。题库各自并行加载：先到的先显示，失败的给提示和重试，不会一直停在「加载中」。
@@ -15,7 +16,7 @@ pub(super) fn CoveragePanel(coverage: Coverage) -> impl IntoView {
       title=Signal::derive(move || t("learning.bank-coverage"))
       meta=ViewFn::from(move || t("progress.coverage-kicker"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody stack=true>
         {move || {
           if coverage.with(|s| s.is_loading()) {
             return view! {
@@ -75,7 +76,7 @@ pub(super) fn CoveragePanel(coverage: Coverage) -> impl IntoView {
             .into_any()
         }}
         <p class="md-muted md-sm">{move || t("learning.counts-questions-done-in")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

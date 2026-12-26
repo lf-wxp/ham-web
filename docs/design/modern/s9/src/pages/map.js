@@ -373,7 +373,7 @@ S9.B.map = () => {
     </div>
     ${legendBlock}
     ${read}
-  `, { className: 's9-gl-console', rawBody: true, attrs: `aria-label="01 灰线台" ${S9.attrI(2)}`, tag: 'section' })}`;
+  `, { className: 's9-gl-console', flush: true, attrs: `aria-label="01 灰线台" ${S9.attrI(2)}`, tag: 'section' })}`;
 
   const after = `<div class="s9-gl-after" ${S9.attrI(3)}>
     <span class="s9-gl-after-k s9-mono">页尾 / TAIL</span>
@@ -417,7 +417,7 @@ S9.B.map = () => {
       ${layoutCard('窄屏', 'blue', '≤ 720px', '页头纵排；地图整宽，轴留 5 刻度；时刻台单列；图例 2×2；读法两行；无横向滚动。', 'mobile')}
     </div>
     <div class="s9-gl-layouts-foot">${F.note('地图固定 2:1（720×360 viewBox）；桌面约 802×401，390px 预览约 342×171。文字标注全部走 HTML 叠层，字号 8–10px 不随 viewBox 缩到 3–4px。')}</div>
-  `, { className: 's9-gl-layouts', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
+  `, { className: 's9-gl-layouts', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -445,7 +445,7 @@ S9.B.map = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('设计板用固定 12-14 16:00 UTC 示意，读数按 core 同式算出；产品按当前时间 + 偏移现算。夜半球、太阳直射点与反日点是 overlay 既有绘制，图例与读法只是把它们写出来，不新增数据源。')}
-  `, { className: 's9-gl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -463,7 +463,7 @@ S9.B.map = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；地图底图、时间与几何的数据来源见上方数据契约面板。')}
-  `, { className: 's9-gl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图卫星族 · 1 张实时图') })}`;
+  `, { className: 's9-gl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图卫星族 · 1 张实时图') })}`;
 
   return `
   ${F.frame()}

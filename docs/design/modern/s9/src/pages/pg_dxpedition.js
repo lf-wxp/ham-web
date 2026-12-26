@@ -344,7 +344,7 @@ S9.B.pg_dxpedition = () => {
     <p class="s9-dxp-intro-p">五张档案卡按「是什么 → 为什么追 → 谁在做 → 谁出钱 → 怎么确认」排列。每张卡保留一条原文整句；编号、英文代号、摘词与图形只服务扫读。颜色只标档案分区，不表示稀有度或先后。</p>
     <div class="s9-dxp-grid">${S9.DXP_CONCEPTS.map(S9.dxpCard).join('')}</div>
     <div class="s9-dxp-foot">${F.note('5 条术语与说明逐字照录 ham_web_core::dxpedition::DXPED_CONCEPTS；D1–D5 分区、英文代号、摘词与五张关系图是呈现派生，原文整句仍在每张卡里。页面不写呼号、日期、频率、远征队名或实时状态。')}</div>
-  `, { className: 's9-dxp-dossier', attrs: `aria-labelledby="dxp-dossier-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.dossier, `${C.concepts} 张 · D1 宽卡 + D2–D5 2×2 · 原文照录`) })}`;
+  `, { className: 's9-dxp-dossier', attrs: `aria-labelledby="dxp-dossier-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.dossier, `${C.concepts} 张 · D1 宽卡 + D2–D5 2×2 · 原文照录`) })}`;
 
   /* ---------- 02 追台规程 ---------- */
   const protocol = `${F.panel('', '', `
@@ -355,7 +355,7 @@ S9.B.pg_dxpedition = () => {
       ${S9.dxpSplit()}
     </div>
     <div class="s9-dxp-foot">${F.note('5 条要点逐字照录 ham_web_core::dxpedition::DXPED_TIPS；阶段（出发前 / 呼叫时 / 轮候 / 收尾 / 全程）、短名、摘词与 chips 都从原句截词，不改写原句。split 图是示意，不标频率、偏移或模式。')}</div>
-  `, { className: 's9-dxp-protocol-panel', attrs: `aria-labelledby="dxp-protocol-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.protocol, `${C.tips} 步 · 原文照录 · 阶段为摘词`) })}`;
+  `, { className: 's9-dxp-protocol-panel', attrs: `aria-labelledby="dxp-protocol-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.protocol, `${C.tips} 步 · 原文照录 · 阶段为摘词`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -382,7 +382,7 @@ S9.B.pg_dxpedition = () => {
       </div>
     </div>
     <div class="s9-dxp-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-dxp-after', attrs: `aria-labelledby="dxp-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-dxp-after', attrs: `aria-labelledby="dxp-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -427,7 +427,7 @@ S9.B.pg_dxpedition = () => {
       ${layoutCard('手机预览', 'green', '360 / 390 / 480', '保持 5 张档案卡与 5 步规程；远征条、路线、稀有度尺与 split 图按容器缩放，页面无横向滚动。')}
     </div>
     <div class="s9-dxp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dxp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dxp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -459,7 +459,7 @@ S9.B.pg_dxpedition = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。远征条、D1–D5 分区、五张关系图与 split 示意都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-dxp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dxp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -482,7 +482,7 @@ S9.B.pg_dxpedition = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-dxpedition-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-dxp-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-dxp-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -500,7 +500,7 @@ S9.B.pg_dxpedition = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dxp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EXPEDITION DOSSIER', 'operating 族 · 静态速查') })}`;
+  `, { className: 's9-dxp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EXPEDITION DOSSIER', 'operating 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

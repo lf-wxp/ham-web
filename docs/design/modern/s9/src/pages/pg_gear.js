@@ -618,7 +618,7 @@ S9.gearTable = (models, preset) => {
     { label: '特点', key: 'highlight' },
     { label: '点评', key: 'note' },
   ];
-  return `<table class="s9-tbl s9-gear-table">
+  return `<table class="s9-tbl s9-gear-table" aria-label="参数对比表">
     <thead><tr><th scope="col">参数</th>${models.map((m, i) => `<th scope="col"><span class="s9-gear-th">${S9.gearDot(i)}<span><b>${escText(m.brand)}</b><i>${escText(m.model)}</i></span></span></th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => S9.gearTableRow(models, r, preset)).join('')}</tbody>
   </table>`;
@@ -694,7 +694,7 @@ S9.B.pg_gear = () => {
     <p class="s9-gear-intro-p">从用途出发的 8 个起点：每条只重复 core 的三字段（用途 / 推荐机型 / 理由），不参与下面的加权得分，也不替代并排对比。机型串按 " / " 拆成 chip 只服务扫读，原文整句仍在「理由」里。</p>
     <div class="s9-gear-picks-grid">${S9.GEAR_PICKS.map(S9.gearPick).join('')}</div>
     <div class="s9-gear-foot">${F.note('8 × 3 = 24 段原文来自 gear::GEAR_PICKS；编号 P1–P8 照 core 行序，只作定位，不是评分或排序。')}</div>
-  `, { className: 's9-gear-picks', attrs: `aria-labelledby="gear-picks-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.picks, `${C.picks} 条 · 用途 → 机型 → 理由`) })}`;
+  `, { className: 's9-gear-picks', attrs: `aria-labelledby="gear-picks-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.picks, `${C.picks} 条 · 用途 → 机型 → 理由`) })}`;
 
   /* ---------- 02 选机台 ---------- */
   const selectedTray = `<div class="s9-gear-tray" role="list" aria-label="已选机型（对比顺序）">
@@ -721,7 +721,7 @@ S9.B.pg_gear = () => {
       ${S9.gearWeights(defaultPreset)}
     </div>
     <div class="s9-gear-foot">${F.note('类别与机型来自 gear::{GEAR, GEAR_CATEGORIES}；权重来自 gear_score::PRESETS（DX .35/.35/.10/.10/.05/.05 等）。「最短/优先」短句是设计标注，不是产品字段。')}</div>
-  `, { className: 's9-gear-select', attrs: `aria-labelledby="gear-select-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.select, `${C.categories} 类 · 最多 ${C.max} 台 · ${C.presets} 个用途预设`) })}`;
+  `, { className: 's9-gear-select', attrs: `aria-labelledby="gear-select-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.select, `${C.categories} 类 · 最多 ${C.max} 台 · ${C.presets} 个用途预设`) })}`;
 
   /* ---------- 03 对比台 ---------- */
   const legend = `<ul class="s9-gear-legend" aria-label="雷达图图例">
@@ -764,9 +764,9 @@ S9.B.pg_gear = () => {
         </div>
       </div>
     </div>
-    <div class="s9-gear-tablewrap" tabindex="0" role="region" aria-label="参数对比表（可横向滚动，首列固定）">
+    <ham-scroll-region class="s9-gear-tablewrap" data-scroll-label="参数对比表">
       ${S9.gearTable(defaultModels, defaultPreset)}
-    </div>
+    </ham-scroll-region>
     <p class="s9-gear-tablehint"><span class="s9-mono">SWIPE</span>窄屏时表格在自身框内横向滚动；首列固定，三台逐列对照。</p>
     <div class="s9-gear-tablenotes">
       <p>${escText('本表为客观规格与共识点评整理，不构成购买建议，也未收录具体售价；购买前请以厂商与经销商的最新资料为准。')}</p>
@@ -774,7 +774,7 @@ S9.B.pg_gear = () => {
       <p><span class="s9-gear-label">SOURCE</span>高亮 = 该行最好。 ${escText(S9.GEAR_SOURCE.line)} <a href="${S9.GEAR_SOURCE.url}" target="_blank" rel="noopener noreferrer">${S9.GEAR_SOURCE.url}</a></p>
     </div>
     <div class="s9-gear-foot">${F.note('品牌 / 价格档 / 频段 / 功率 / 模式 / 特点 / 点评是库字段；窄间隔 / 宽间隔 / 噪声底 / 实测时间是 gear_rx 原表；得分与「最好」由 gear_score 现场计算。分组行只排列顺序，不改写任何原文。')}</div>
-  `, { className: 's9-gear-compare', attrs: `aria-labelledby="gear-compare-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.compare, `${defaultModels.length} 台 · ${defaultPreset.name} · 实线 = 库 / 原表`) })}`;
+  `, { className: 's9-gear-compare', attrs: `aria-labelledby="gear-compare-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.compare, `${defaultModels.length} 台 · ${defaultPreset.name} · 实线 = 库 / 原表`) })}`;
 
   /* ---------- 04 实测台 ---------- */
   const conditions = `<div class="s9-gear-conditions">
@@ -814,7 +814,7 @@ S9.B.pg_gear = () => {
       </ul>
     </div>
     <div class="s9-gear-foot">${F.note('字段顺序照 gear_user::UserField::ALL；只有噪声底与 RMDR 有可比基准（has_baseline = true），另两项只作个人记录。输入区间：电流 0.1–40 A、噪声底 −150…−80 dBm、RMDR 40–130 dB、相位噪声 −160…−80 dBc/Hz。')}</div>
-  `, { className: 's9-gear-measure', attrs: `aria-labelledby="gear-measure-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.measure, `${C.fields} 项 × ${defaultModels.length} 台 · 只存本机`) })}`;
+  `, { className: 's9-gear-measure', attrs: `aria-labelledby="gear-measure-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.measure, `${C.fields} 项 × ${defaultModels.length} 台 · 只存本机`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const tips = `<div class="s9-gear-tips" role="list" aria-label="选购要点">
@@ -843,7 +843,7 @@ S9.B.pg_gear = () => {
       </div>
     </div>
     <div class="s9-gear-foot">${F.note('6 条要点来自 gear::GEAR_TIPS；4 条相关主题来自 core::related::RELATED。页尾块由路由外壳追加，不属于本页数据契约；本板只标位置，不复制题库题目。')}</div>
-  `, { className: 's9-gear-after', attrs: `aria-labelledby="gear-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.after, `${C.tips} 条要点 · ${C.related} 条相关 · 自测未挂载`) })}`;
+  `, { className: 's9-gear-after', attrs: `aria-labelledby="gear-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.GEAR_TEXT.after, `${C.tips} 条要点 · ${C.related} 条相关 · 自测未挂载`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -863,14 +863,12 @@ S9.B.pg_gear = () => {
   ];
   const stateRows = states.map(([k, v, n]) => [F.mono(k), v, F.badge(n, n === '产品状态' || n === '必须保持' ? 'accent' : '')]);
   const statePanel = F.panel('', '', `
-    <div class="s9-panel-body s9-stack">
       ${F.alert('库、推荐、要点与 8 台 RX 实测都是编译期常量，页面不发请求；唯一可空的是本地实测值与用户当前选择。', { tone: 'info' })}
       <div class="s9-gear-tw" tabindex="0" role="region" aria-label="状态与空态表（可横向滚动）">
         ${F.table(['触发', '页面表现', '口径'], stateRows, { density: 'compact' })}
       </div>
       ${F.note('空态只来自用户选择与本地存储：未选机型、无本地实测、越界输入；库与推荐恒非空，无 RX 的机型在表里显示「未收录」。')}
-    </div>
-  `, { className: 's9-gear-states-panel', rawBody: true, head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 静态库 + 本地录入`) });
+    `, { bodyClassName: 's9-stack', className: 's9-gear-states-panel', head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 静态库 + 本地录入`) });
 
   /* ---------- 版式 ---------- */
   const layoutCard = (label, tone, title, note) => `<div class="s9-gear-layout" data-tone="${tone}">
@@ -886,7 +884,7 @@ S9.B.pg_gear = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 23 台 / 8 条推荐 / 6 条要点；雷达、矩阵与表按容器缩放，表格只在自身框内横向滚动，页面无横向滚动。')}
     </div>
     <div class="s9-gear-layouts-foot">${F.note('本页有输入与本地存储，但没有加载 / 错误态；「状态」只有选择、得分依据、输入校验与版式重排。')}</div>
-  `, { className: 's9-gear-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个表格滚动') })}`;
+  `, { className: 's9-gear-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个表格滚动') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -917,7 +915,7 @@ S9.B.pg_gear = () => {
     ${F.note(contract.note)}
     ${F.note(`本板默认值：HF 三机（IC-7300 / FT-891 / FT-710）+ 追稀有台；雷达半径与得分由本文件按 gear_score 公式计算（71 / 53 / 74），不是手写读数。用户实测默认留空。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块英文小标（MODEL MATRIX / USE-CASE BRIEFS 等）是设计标注，不是产品译文。')}
-  `, { className: 's9-gear-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gear-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -938,7 +936,7 @@ S9.B.pg_gear = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-gear-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-gear-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-gear-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -956,7 +954,7 @@ S9.B.pg_gear = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-gear-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 选购对比 + 本地实测') })}`;
+  `, { className: 's9-gear-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 选购对比 + 本地实测') })}`;
 
   return `
   ${F.frame()}

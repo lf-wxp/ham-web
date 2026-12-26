@@ -1,5 +1,9 @@
 /* S9 CONSOLE · data-display/table.js · F.table · 模块归属见 docs/design/modern/s9-console-design-structure.md 附录 A */
 F.table = (heads, rows, opt = {}) => {
+  // 滚动容器在溢出时复用表名，不能只给外层写一个常驻的区域名。
+  if (opt.scrollClass && !opt.ariaLabel?.trim()) {
+    throw new Error('F.table：可滚动表格必须提供 ariaLabel');
+  }
   // 卡片表保留原生表格结构。改成网格后显式角色保住读屏语义，标签仍由同一份列头生成。
   const cards = opt.reflow === 'pairs' || opt.reflow === 'grouped';
   const cls = [cards ? 's9-table-reflow' : 's9-tbl', opt.className || ''].filter(Boolean).join(' ');
@@ -41,7 +45,7 @@ F.table = (heads, rows, opt = {}) => {
     }).join('')}</tr>`;
   }).join('')}</tbody>
 </table>`;
-  return opt.scrollClass ? `<ham-scroll-region class="${opt.scrollClass}">${table}</ham-scroll-region>` : table;
+  return opt.scrollClass ? `<ham-scroll-region class="${escText(opt.scrollClass)}">${table}</ham-scroll-region>` : table;
 };
 /* 工具图表：参数变化驱动动点/曲线，不引第三方图表库 */
 /* 工作台主图：方向图 / 频谱 / Smith 轨迹 / 瀑布，均由参数信号驱动 */

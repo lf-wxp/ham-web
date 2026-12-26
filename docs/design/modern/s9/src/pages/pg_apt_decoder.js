@@ -376,7 +376,7 @@ S9.B.pg_apt_decoder = () => {
       </div>
     </div>
     <div class="s9-apt-panel-foot">${F.note('信号、解码、时机与本机四段全部来自页面说明的原文，只按分句拆开；2400 Hz / 2 行 / s / 909 px 取自 ham_web_apt 常量，96 MiB 是页面 MAX_BYTES。本页没有参数选择，也不自动识别录音。')}</div>
-  `, { className: 's9-apt-recv', attrs: `aria-labelledby="apt-recv-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 接收台 / RECEIVE', `${C.receive} 项口径 · 3 步核对 · 0 个用户参数`) })}`;
+  `, { className: 's9-apt-recv', attrs: `aria-labelledby="apt-recv-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 接收台 / RECEIVE', `${C.receive} 项口径 · 3 步核对 · 0 个用户参数`) })}`;
 
   /* ---------- 02 收件口 ---------- */
   const mini = (key, body) => {
@@ -448,7 +448,7 @@ S9.B.pg_apt_decoder = () => {
       </div>
     </div>
     <div class="s9-apt-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消；取消后回到空闲。')}</div>
-  `, { className: 's9-apt-intake', attrs: `aria-labelledby="apt-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '1 个拖放区 · 读取 / 解码 / 错误') })}`;
+  `, { className: 's9-apt-intake', attrs: `aria-labelledby="apt-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '1 个拖放区 · 读取 / 解码 / 错误') })}`;
 
   /* ---------- 03 结果 ---------- */
   const modeButton = (on, label, en) => `<button class="s9-apt-mode" type="button" data-on="${on ? '1' : '0'}" aria-pressed="${on ? 'true' : 'false'}">
@@ -580,7 +580,7 @@ S9.B.pg_apt_decoder = () => {
       </div>
     </div>
     <div class="s9-apt-panel-foot">${F.note('灰度与假彩色在板上并置，产品每次只显示一种；切换只改显示，不重新解码。文件名、尺寸、行数、采样率与时长来自 Worker；板内的 noaa19-apt-137100.wav、909 × 640、20800 Hz 与 320.0 s 只是示意样本。没有全选下载、播放、复制或分享按钮。')}</div>
-  `, { className: 's9-apt-result', attrs: `aria-labelledby="apt-result-h"`, rawBody: true, tag: 'section', head: F.panelHead('03 结果 / RESULT', `结果态 · 替换输入区 · ${C.channels} 通道 + 假彩色`) })}`;
+  `, { className: 's9-apt-result', attrs: `aria-labelledby="apt-result-h"`, flush: true, tag: 'section', head: F.panelHead('03 结果 / RESULT', `结果态 · 替换输入区 · ${C.channels} 通道 + 假彩色`) })}`;
 
   /* ---------- 04 回执 ---------- */
   const receipt = (e, i) => F.receiptRow('apt', e, { index: i });
@@ -608,7 +608,7 @@ S9.B.pg_apt_decoder = () => {
     </div>
     <div class="s9-apt-panel-foot">${F.note('回执是设计板并置的参考，产品每次只显示当前错误的一条。页面回执逐字来自 tools.json；解码回执由 ham_web_apt::Error::code() 映射；会话回执来自 DecodeSession 与 radio.json / tools.json。文件过大在读取前拦截，其余共用同一个错误位；页面不提供重试按钮，重新选择文件即可。')}
     ${F.note('「文件过大」词条里的「8–16 kHz」是共享文案，与本页推荐的 11025 / 20800 Hz 两个口径并存；本次只照录，不改文案，产品落地时可合并为 APT 专用提示。')}</div>
-  `, { className: 's9-apt-receipts', attrs: `aria-labelledby="apt-receipts-h"`, rawBody: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
+  `, { className: 's9-apt-receipts', attrs: `aria-labelledby="apt-receipts-h"`, flush: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
 
   /* ---------- 05 页尾：自测 3 + 相关 3 + 溯源 0 ---------- */
   const after = `${F.panel('', '', `
@@ -647,7 +647,7 @@ S9.B.pg_apt_decoder = () => {
       </div>
     </div>
     <div class="s9-apt-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-apt-after', attrs: `aria-labelledby="apt-after-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 3 题 + 3 条 · 溯源 0') })}`;
+  `, { className: 's9-apt-after', attrs: `aria-labelledby="apt-after-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 3 题 + 3 条 · 溯源 0') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const stateRows = S9.APT_STATES.map((s) => [F.mono(s.label), s.text, F.badge(s.tag, s.tag === '默认' ? 'accent' : '')]);
@@ -677,7 +677,7 @@ S9.B.pg_apt_decoder = () => {
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是并列分支；无相位线没有，假彩色与灰度是结果分支。产品每次只显示一种。', 'states')}
     </div>
     <div class="s9-apt-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机、显示分支与版式重排。')}</div>
-  `, { className: 's9-apt-layouts-panel', attrs: `data-apt-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-apt-layouts-panel', attrs: `data-apt-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -705,7 +705,7 @@ S9.B.pg_apt_decoder = () => {
     ${F.note(contract.note)}
     ${F.note('接收口径、扫描带、录前核对、通道语义、合成公式与读数分组都是版式层：核心提供的是 1 个拖放区、2400 Hz / 4160 字/s / 2 行/s / 909 px 的固定解码链、Worker 返回的像素与元信息；不新增自动过境、播放、剪辑、批量或站表。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-apt-contract', attrs: `data-apt-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-apt-contract', attrs: `data-apt-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -730,7 +730,7 @@ S9.B.pg_apt_decoder = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页结构与逐项对照见 docs/design/modern/s9-apt-decoder-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-apt-changed', attrs: `data-apt-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
+  `, { className: 's9-apt-changed', attrs: `data-apt-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -748,7 +748,7 @@ S9.B.pg_apt_decoder = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-apt-family', attrs: `data-apt-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-apt-family', attrs: `data-apt-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

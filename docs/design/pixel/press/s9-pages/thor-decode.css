@@ -62,8 +62,8 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-thor-title {
@@ -90,7 +90,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-count i {
-  margin: 0 6px;
+  margin: 0 4px;
   color: var(--line-strong);
   font-style: normal;
 }
@@ -132,12 +132,12 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 
 .s9-thor-tags {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-thor-rx {
   width: 100%;
-  padding: 9px 10px 8px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -148,7 +148,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 10px;
@@ -160,7 +160,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  padding: 7px 0 2px;
+  padding: 8px 0 2px;
 }
 
 .s9-thor-rx-label {
@@ -199,13 +199,13 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-comb-wrap {
-  padding: 7px 0 3px;
+  padding: 8px 0 2px;
 }
 
 .s9-thor-comb {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
   height: 28px;
 }
 
@@ -222,7 +222,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 
 .s9-thor-comb-label {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 9px;
   letter-spacing: .03em;
@@ -232,7 +232,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  margin: 6px 0 5px;
+  margin: 4px 0 4px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -240,9 +240,9 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-tracks-mini div {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
-  padding: 5px 6px;
+  padding: 4px 4px;
 }
 
 .s9-thor-tracks-mini div + div {
@@ -265,15 +265,15 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-rx-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding-top: 6px;
+  gap: 4px;
+  padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 
 .s9-thor-rx-grid div {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -315,7 +315,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 4px 8px;
 }
 
 .s9-thor-k-row--gap {
@@ -339,7 +339,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   align-items: center;
   gap: 8px;
   height: var(--ctl-h);
-  margin-top: 9px;
+  margin-top: 8px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
@@ -363,7 +363,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 4px 8px;
   margin-top: 14px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
@@ -389,17 +389,17 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-rack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 7px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-thor-mode {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) auto 78px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -432,12 +432,12 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-mode-flags {
   display: flex;
   justify-content: flex-end;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .s9-thor-mode-flag {
-  padding: 1px 4px;
+  padding: 0px 4px;
   border: 1px solid var(--accent);
   border-radius: 1px;
   color: var(--accent-ink);
@@ -447,7 +447,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-mode-pic {
-  padding: 1px 4px;
+  padding: 0px 4px;
   border: 1px solid var(--line-strong);
   border-radius: 1px;
   color: var(--muted);
@@ -457,7 +457,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-hint {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -466,7 +466,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 
 .s9-thor-note {
   display: block;
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
@@ -478,7 +478,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   align-items: center;
   gap: 8px;
   height: var(--ctl-h);
-  margin-top: 9px;
+  margin-top: 8px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
@@ -500,12 +500,12 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-center-states {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 7px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-thor-chip-mini {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--line);
   border-radius: 1px;
   color: var(--muted);
@@ -517,8 +517,8 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-side-states {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-thor-side {
@@ -526,7 +526,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   grid-template-columns: 18px minmax(0, 1fr);
   align-items: flex-start;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -542,7 +542,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   place-items: center;
   width: 16px;
   height: 16px;
-  margin-top: 1px;
+  margin-top: 0px;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   background: var(--surface-2);
@@ -588,8 +588,8 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   display: grid;
   grid-template-columns: auto repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 10px;
-  padding: 8px 9px;
+  margin-top: 8px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -605,7 +605,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-lock div {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -641,7 +641,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   min-height: 168px;
   padding: 18px 14px;
   border: 1px dashed var(--line-strong);
@@ -676,7 +676,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-drop-meta {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 9.5px;
   letter-spacing: .03em;
@@ -685,12 +685,12 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-drop-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 8px;
 }
 
 .s9-thor-intake-copy {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -701,9 +701,9 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  margin-top: 10px;
-  padding-top: 9px;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -712,7 +712,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 2px 4px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface-2);
@@ -746,7 +746,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-mini {
-  padding: 9px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -755,8 +755,8 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 .s9-thor-mini-head {
   display: flex;
   align-items: baseline;
-  gap: 7px;
-  padding-bottom: 6px;
+  gap: 8px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -776,7 +776,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
 }
 
 .s9-thor-mini-note {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 10.5px;
   line-height: 1.5;
@@ -800,7 +800,7 @@ html[data-theme='light'] .s9-thor-page .s9-thor-side-copy p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 8px;
 }
 
@@ -839,8 +839,8 @@ html[data-anim='off'] .s9-thor-spin {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -863,7 +863,7 @@ html[data-anim='off'] .s9-thor-spin {
 .s9-thor-session-file {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -883,7 +883,7 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 .s9-thor-session-chip {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--green);
   border-radius: 1px;
   color: var(--green);
@@ -900,7 +900,7 @@ html[data-anim='off'] .s9-thor-spin {
 
 .s9-thor-tape {
   position: relative;
-  padding: 11px 14px 12px 27px;
+  padding: 12px 14px 12px 24px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface-2);
@@ -923,8 +923,8 @@ html[data-anim='off'] .s9-thor-spin {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 10px;
-  padding-bottom: 7px;
+  gap: 4px 8px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 9.5px;
@@ -938,7 +938,7 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 .s9-thor-tape pre {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -957,7 +957,7 @@ html[data-anim='off'] .s9-thor-spin {
 
 .s9-thor-readout {
   min-width: 0;
-  padding: 9px 11px;
+  padding: 8px 12px;
 }
 
 .s9-thor-readout + .s9-thor-readout {
@@ -991,7 +991,7 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 .s9-thor-readout p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--fg);
   font-size: 11px;
   line-height: 1.45;
@@ -1000,7 +1000,7 @@ html[data-anim='off'] .s9-thor-spin {
 
 .s9-thor-readout-note {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 10px;
   line-height: 1.45;
@@ -1010,12 +1010,12 @@ html[data-anim='off'] .s9-thor-spin {
 .s9-thor-tracks {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .s9-thor-track {
   min-width: 0;
-  padding: 10px 11px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -1034,8 +1034,8 @@ html[data-anim='off'] .s9-thor-spin {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 3px 8px;
-  padding-bottom: 7px;
+  gap: 2px 8px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 9.5px;
@@ -1053,7 +1053,7 @@ html[data-anim='off'] .s9-thor-spin {
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   align-items: end;
   gap: 4px 16px;
-  margin-top: 9px;
+  margin-top: 8px;
 }
 
 .s9-thor-id-main {
@@ -1087,15 +1087,15 @@ html[data-anim='off'] .s9-thor-spin {
 .s9-thor-pic {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .s9-thor-pic-frame {
   flex: none;
   display: block;
   width: 92px;
-  padding: 5px;
+  padding: 4px;
   border: 1px dashed var(--line-strong);
   border-radius: 2px;
   background: var(--screen-bg);
@@ -1113,7 +1113,7 @@ html[data-anim='off'] .s9-thor-spin {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -1130,7 +1130,7 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 .s9-thor-skip {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding-left: 8px;
   border-left: 2px solid var(--gold);
   color: var(--muted);
@@ -1156,7 +1156,7 @@ html[data-anim='off'] .s9-thor-spin {
 
 .s9-thor-layer {
   min-width: 0;
-  padding: 10px 11px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--surface);
@@ -1174,8 +1174,8 @@ html[data-anim='off'] .s9-thor-spin {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
-  padding-bottom: 6px;
+  gap: 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1197,7 +1197,7 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 .s9-thor-layer-note {
-  margin: 6px 0 2px;
+  margin: 4px 0 2px;
   color: var(--muted);
   font-size: 10px;
   line-height: 1.45;
@@ -1211,8 +1211,8 @@ html[data-anim='off'] .s9-thor-spin {
 .s9-thor-err {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
-  gap: 6px;
-  padding: 7px 0;
+  gap: 4px;
+  padding: 8px 0;
 }
 
 .s9-thor-err + .s9-thor-err {
@@ -1233,7 +1233,7 @@ html[data-anim='off'] .s9-thor-spin {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 7px;
+  gap: 2px 8px;
 }
 
 .s9-thor-err-head b {
@@ -1253,6 +1253,48 @@ html[data-anim='off'] .s9-thor-spin {
   font-size: 10.5px;
   line-height: 1.5;
   text-wrap: pretty;
+}
+
+.s9-thor-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.s9-thor-after-cell {
+  min-width: 0;
+  padding: 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.s9-thor-after-cell > span {
+  display: block;
+  color: var(--muted);
+  font-size: 8.5px;
+  letter-spacing: .08em;
+}
+
+.s9-thor-after-cell b {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.s9-thor-after-cell p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.s9-thor-table-wrap {
+  padding: 14px 16px;
+  overflow-x: auto;
 }
 
 @media (max-width: 1199px) {
@@ -1278,7 +1320,7 @@ html[data-anim='off'] .s9-thor-spin {
 .s9-thor-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-thor-head-side {
@@ -1323,16 +1365,16 @@ html[data-anim='off'] .s9-thor-spin {
   }
 
 .s9-thor-submode {
-    padding: 12px 13px;
+    padding: 12px 12px;
   }
 
 .s9-thor-tune {
-    padding: 12px 13px;
+    padding: 12px 12px;
   }
 
 .s9-thor-intake-body {
-    gap: 10px;
-    padding: 12px 13px;
+    gap: 8px;
+    padding: 12px 12px;
   }
 
 .s9-thor-readouts {
@@ -1349,7 +1391,7 @@ html[data-anim='off'] .s9-thor-spin {
   }
 
 .s9-thor-session {
-    padding: 10px 13px;
+    padding: 8px 12px;
   }
 
 .s9-thor-session-mark {
@@ -1361,15 +1403,15 @@ html[data-anim='off'] .s9-thor-spin {
   }
 
 .s9-thor-result-body {
-    padding: 12px 13px;
+    padding: 12px 12px;
   }
 
 .s9-thor-receipts-body {
-    padding: 12px 13px;
+    padding: 12px 12px;
   }
 
 .s9-thor-tape {
-    padding: 10px 10px 11px 24px;
+    padding: 8px 8px 12px 24px;
   }
 
 .s9-thor-tape:before {
@@ -1380,8 +1422,17 @@ html[data-anim='off'] .s9-thor-spin {
     font-size: 12px;
   }
 
+.s9-thor-after-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 12px;
+  }
+
+.s9-thor-table-wrap {
+    padding: 12px 12px;
+  }
+
 .s9-thor-panel-foot {
-    padding: 0 13px 12px;
+    padding: 0 12px 12px;
   }
 }
 
@@ -1396,7 +1447,7 @@ html[data-anim='off'] .s9-thor-spin {
 
 .s9-thor-lock {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 4px;
   }
 
 .s9-thor-lock-k {
@@ -1458,23 +1509,23 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 #board[data-view='mobile'] .s9-thor-submode {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-tune {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-intake-body {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-result-body {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-receipts-body {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-rack {
@@ -1499,14 +1550,23 @@ html[data-anim='off'] .s9-thor-spin {
 }
 
 #board[data-view='mobile'] .s9-thor-session {
-  padding: 10px 13px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-thor-session-mark {
   width: 66px;
 }
 
+#board[data-view='mobile'] .s9-thor-after-body {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 12px;
+}
+
+#board[data-view='mobile'] .s9-thor-table-wrap {
+  padding: 12px 12px;
+}
+
 #board[data-view='mobile'] .s9-thor-panel-foot {
-  padding: 0 13px 12px;
+  padding: 0 12px 12px;
 }
 }

@@ -128,7 +128,7 @@ export const AUDIT = () => {
     if (el.children.length > 0) continue;
     // 测验选项是题库原文：`0.0000035×N（千瓦小时）` 就是那道题的选项，不是格式化丢失。
     // 而且测验每次加载随机抽题，不排除它会让这条断言随机失败。
-    if (el.closest(".md-quiz-opt")) continue;
+    if (el.closest('.md-quiz-opt, [data-slot="option-text"], .md-opt label')) continue;
     const m = (el.textContent || "").trim().match(/\d+\.\d{6,}/);
     if (m) longDecimals.push(`${describe(el)} → ${m[0]}`);
   }

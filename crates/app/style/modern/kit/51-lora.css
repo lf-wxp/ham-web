@@ -37,7 +37,7 @@
   /* ---------- 页头身份梯：AREDN → Meshtastic → LoRa，只做总览 ---------- */
   .md-lor-monitor {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -47,8 +47,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -62,9 +62,9 @@
   .md-lor-stack {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin: 7px 0 0 4px;
-    padding-left: 9px;
+    gap: var(--md-space-1);
+    margin: var(--md-space-1-5) 0 0 var(--md-space-1);
+    padding-left: var(--md-space-2);
     border-left: 1px dashed var(--md-border-strong);
   }
 
@@ -74,9 +74,9 @@
     display: grid;
     grid-template-columns: 22px 8px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
     min-width: 0;
-    padding: 5px 6px;
+    padding: var(--md-space-1) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -142,7 +142,7 @@
   }
 
   .md-lor-monitor-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -153,8 +153,8 @@
   .md-lor-identities {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-lor-identity {
@@ -163,7 +163,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -189,7 +189,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 7px;
+    gap: var(--md-space-1) var(--md-space-1-5);
   }
 
   .md-lor-identity-no {
@@ -198,7 +198,7 @@
   }
 
   .md-lor-identity-role {
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -215,8 +215,8 @@
   .md-lor-identity-main {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    margin-top: 10px;
+    gap: var(--md-space-2-5);
+    margin-top: var(--md-space-2-5);
   }
 
   .md-lor-glyph {
@@ -226,7 +226,7 @@
     justify-content: center;
     width: 84px;
     height: 58px;
-    padding: 3px;
+    padding: var(--md-space-0-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -301,7 +301,7 @@
 
   .md-lor-identity-name i {
     display: block;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 10px;
     font-style: normal;
@@ -311,7 +311,7 @@
   }
 
   .md-lor-identity-text p {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -321,13 +321,13 @@
   .md-lor-identity-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--md-space-1);
     margin-top: auto;
-    padding-top: 9px;
+    padding-top: var(--md-space-2);
   }
 
   .md-lor-identity-facts span {
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -339,8 +339,8 @@
   .md-lor-bench {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px 12px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4) var(--md-space-3);
   }
 
   .md-lor-knob {
@@ -349,7 +349,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -369,7 +369,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 7px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-lor-knob-no {
@@ -387,7 +387,7 @@
 
   /* ModernTermName 在 <i> 前已输出一个空格（约 4px），再补 2px 对齐设计板的 6px 间隔。 */
   .md-lor-knob-name i {
-    margin-left: 2px;
+    margin-left: var(--md-space-0-5);
     color: var(--lor-ink);
     font-size: var(--md-text-xs);
     font-style: normal;
@@ -407,9 +407,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    margin-top: 8px;
-    padding: 5px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -427,7 +427,7 @@
   }
 
   .md-lor-knob-text {
-    margin-top: 8px;
+    margin-top: var(--md-space-2);
   }
 
   .md-lor-field-label {
@@ -438,7 +438,7 @@
   }
 
   .md-lor-field-value {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -446,8 +446,8 @@
   }
 
   .md-lor-sf {
-    margin-top: 10px;
-    padding: 8px 10px 9px;
+    margin-top: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -456,7 +456,7 @@
   .md-lor-sf-head {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -466,7 +466,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-lor-sf-ends {
@@ -482,8 +482,8 @@
   .md-lor-sf-plot {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
-    margin-top: 7px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-lor-sf-step {
@@ -525,8 +525,8 @@
   }
 
   .md-lor-bw {
-    margin-top: 8px;
-    padding: 8px 10px 9px;
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -550,8 +550,8 @@
   .md-lor-bw-scale {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    margin-top: 4px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-1);
     /* 原型两语言都是 12px；`--md-text-3xs` 只在中文抬到 12，英 / 西语会掉到 10px。 */
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -560,8 +560,8 @@
   .md-lor-bw-dir {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-0-5);
     color: var(--md-green);
     font-size: var(--md-text-xs);
   }
@@ -569,9 +569,9 @@
   .md-lor-bw-ends {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 8px;
-    margin-top: 6px;
-    padding-top: 6px;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-top: var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -586,8 +586,8 @@
   }
 
   .md-lor-cr {
-    margin-top: 8px;
-    padding: 8px 10px 9px;
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -597,7 +597,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -606,8 +606,8 @@
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr) 88px;
     align-items: center;
-    gap: 6px;
-    margin-top: 4px;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-1);
   }
 
   .md-lor-cr-rate {
@@ -617,7 +617,7 @@
 
   .md-lor-cr-cells {
     display: flex;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -644,8 +644,8 @@
   }
 
   .md-lor-lowrate {
-    margin: 0 16px 4px;
-    padding: 10px 12px 11px;
+    margin: 0 var(--md-panel-pad) var(--md-space-1);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid color-mix(in srgb, var(--md-gold) 45%, var(--md-border));
     border-radius: var(--md-r-ctl);
     background-color: color-mix(in srgb, var(--md-gold) 6%, var(--md-surface-2));
@@ -655,11 +655,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
   }
 
   .md-lor-lowrate-badge {
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--md-gold) 55%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-gold-ink);
@@ -675,7 +675,7 @@
   }
 
   .md-lor-lowrate-why {
-    margin: 5px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -684,7 +684,7 @@
 
   /* ---------- 频段与法律身份：频段尺先给关系，四张卡再给完整条文 ---------- */
   .md-lor-bands-panel .md-lor-rail {
-    padding: 10px 12px 9px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -693,7 +693,7 @@
   .md-lor-rail-row {
     display: flex;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--md-space-1);
     height: 54px;
   }
 
@@ -702,9 +702,9 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding: 4px 8px 4px 10px;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-1) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface);
@@ -766,8 +766,8 @@
   .md-lor-rail-caption {
     display: flex;
     align-items: flex-start;
-    gap: 6px;
-    margin-top: 8px;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -778,7 +778,7 @@
     flex: none;
     width: 6px;
     height: 6px;
-    margin-top: 4px;
+    margin-top: var(--md-space-1);
     border-radius: 50%;
     background-color: var(--md-green);
   }
@@ -787,9 +787,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
-    margin-top: 7px;
-    padding-top: 6px;
+    gap: var(--md-space-1) var(--md-space-3);
+    margin-top: var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -798,7 +798,7 @@
   .md-lor-rail-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-lor-rail-legend i {
@@ -828,8 +828,8 @@
   .md-lor-bands {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 12px 0 0;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) 0 0;
   }
 
   .md-lor-band {
@@ -838,7 +838,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -865,7 +865,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
   }
 
   .md-lor-band-no {
@@ -884,7 +884,7 @@
   }
 
   .md-lor-band-range i {
-    margin-left: 5px;
+    margin-left: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: 10px;
     font-style: normal;
@@ -892,7 +892,7 @@
 
   .md-lor-band-license {
     margin-left: auto;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--lor-tone) 55%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--lor-ink);
@@ -904,8 +904,8 @@
   .md-lor-band-meta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    margin-top: 6px;
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-lor-band-identity {
@@ -921,14 +921,14 @@
   }
 
   .md-lor-band-power i {
-    margin-right: 6px;
+    margin-right: var(--md-space-1-5);
     /* 设计板取 --line-strong；浅色下对卡面不足 4.5:1（axe 报对比度），文字标签改走次要前景色。 */
     color: var(--md-fg-muted);
     font-style: normal;
   }
 
   .md-lor-band-text {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -964,7 +964,7 @@
     }
 
     .md-lor-identity-facts {
-      margin-top: 10px;
+      margin-top: var(--md-space-2-5);
     }
 
     .md-lor-bench {
@@ -997,7 +997,7 @@
     }
 
     .md-lor-identities {
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-lor-identity-main {
@@ -1020,7 +1020,7 @@
 
     .md-lor-bench {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-lor-knob[data-key='SF'] {
@@ -1028,11 +1028,11 @@
     }
 
     .md-lor-knob {
-      padding: 10px 11px 11px;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-lor-sf-plot {
-      gap: 3px;
+      gap: var(--md-space-0-5);
     }
 
     .md-lor-cr-row {
@@ -1044,12 +1044,12 @@
     }
 
     .md-lor-lowrate {
-      margin: 0 13px 4px;
-      padding: 9px 11px 10px;
+      margin: 0 var(--md-panel-pad) var(--md-space-1);
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-lor-bands-panel .md-lor-rail {
-      padding: 9px 10px 8px;
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     }
 
     .md-lor-rail-row {

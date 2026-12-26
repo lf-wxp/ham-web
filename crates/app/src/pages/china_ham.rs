@@ -21,7 +21,7 @@ pub fn ChinaHamPage() -> impl IntoView {
 
       <section class=crate::kit::card_class()>
         <h2 class=crate::kit::card_title_class()>{move || t("knowledge.china-ham-xw2")}</h2>
-        <Table aria_label=Signal::derive(move || t("knowledge.china-ham-xw2")) class="min-w-[640px]">
+        <Table aria_label=crate::ui::TextValue::i18n("knowledge.china-ham-xw2") class="min-w-[640px]">
           <TableHead>
             <TableRow>
               <TableHeader>{move || t("radio.satellite")}</TableHeader>

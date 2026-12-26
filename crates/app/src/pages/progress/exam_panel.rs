@@ -7,6 +7,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
+use crate::kit_modern::ModernPanelBody;
 use crate::ui::intl::decimal;
 use crate::ui::{Badge, BadgeTone};
 use crate::util::local_day;
@@ -44,7 +45,7 @@ pub(super) fn ExamPanel(records: Arc<Vec<ExamRecord>>, summary: ExamSummary) -> 
       title=Signal::derive(move || t("progress.exams-panel"))
       meta=ViewFn::from(move || tf("progress.exams-kicker", &[&SHOWN.to_string()]))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         {if empty {
           view! {
             <p class="md-muted md-sm">
@@ -94,7 +95,7 @@ pub(super) fn ExamPanel(records: Arc<Vec<ExamRecord>>, summary: ExamSummary) -> 
           }
             .into_any()
         }}
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

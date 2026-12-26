@@ -203,8 +203,9 @@ pub(super) fn DesignSection(
               <div data-slot="nec-design">
                 <Table
                   density=TableDensity::Compact
+                  wrapper_class="md-table-edge"
                   class="min-w-[480px]"
-                  aria_label=Signal::derive(|| t("tools.nec-design-title"))
+                  aria_label=TextValue::i18n("tools.nec-design-title")
                 >
                   <TableHead>
                     <TableRow>

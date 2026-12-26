@@ -6,14 +6,14 @@
 //! 根元素是 `<span>`。
 //!
 //! 传了 `on_select` 时它还是**筛选胶囊**（设计板 `F.chip` 的 `close` 变体，收藏集的分组过滤）：
-//! 文字区变成一枚 `aria-pressed` 按钮、右侧仍是独立的删除按钮；选中态写在根节点上
-//! （边框与底色属于整枚胶囊，而可点区域只有文字那一段）。像素风的收藏集筛选走页面自己的
-//! 按钮，这三个参数只影响现代风。
+//! 文字区变成一枚 `aria-pressed` 按钮、右侧仍是独立的删除按钮。现代风整枚胶囊上色；
+//! 像素风直接复用波段键，删除键不跟着按下。
 
 use leptos::prelude::*;
 
 use crate::icons::{Icon, IconKind};
 
+use super::ChipToggle;
 use crate::ui::control::TextValue;
 
 /// 可关闭标签。
@@ -41,9 +41,25 @@ pub fn ChipTag(
 ) -> impl IntoView {
   let modern = crate::kit::is_modern_at_mount();
   let remove_label = remove_label.unwrap_or_else(|| TextValue::i18n("common.remove"));
-  let count = count.map(|count| view! { <span class="md-chip-count">{move || count.get()}</span> });
+  let class = match (modern, on_select.is_some()) {
+    (true, _) => "md-chip md-chip-tag",
+    (false, true) => "pxl-chip-filter",
+    (false, false) => "pxl-chip pxl-chip-tag",
+  };
+  let count = count.map(|count| {
+    view! {
+      <span class=if modern { "md-chip-count" } else { "tabular-nums" }>{move || count.get()}</span>
+    }
+  });
   // 文字区：可选时是按钮（`aria-pressed`），否则是普通子节点。
   let body = match on_select {
+    Some(cb) if !modern => view! {
+      <ChipToggle active=selected on_change=Callback::new(move |_| cb.run(()))>
+        <span class="pxl-chip-label">{children()}</span>
+        {count}
+      </ChipToggle>
+    }
+    .into_any(),
     Some(cb) => view! {
       <button
         type="button"
@@ -60,7 +76,7 @@ pub fn ChipTag(
   };
   view! {
     <span
-      class=if modern { "md-chip md-chip-tag" } else { "pxl-chip pxl-chip-tag" }
+      class=class
       data-on=move || (modern && selected.get()).then_some("true")
     >
       {move || {

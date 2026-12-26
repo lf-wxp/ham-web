@@ -88,10 +88,8 @@ S9.B.pg_photo_processor = () => {
         ${F.alert('处理完成！请右键或长按保存下方处理后的图片。', { tone: 'success' })}
         <div class="s9-cols" style="--cols: minmax(0, 5fr) minmax(0, 7fr); margin-top: 12px">
           ${F.panel('', '', `
-            <div class="s9-panel-body" style="min-height: 180px; display: grid; place-items: center">
               <span class="s9-label">PREVIEW · file:photo.png</span>
-            </div>
-          `, { className: 's9-panel--inset', rawBody: true })}
+          `, { className: 's9-panel--inset', bodyClassName: '', bodyAttrs: 'style="min-height: 180px; display: grid; place-items: center"' })}
           <div>
             ${resultReadouts}
             <div class="s9-btn-group" style="margin-top: 12px">

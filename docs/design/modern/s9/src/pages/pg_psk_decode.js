@@ -23,11 +23,11 @@ S9.PSK_PROTOCOL = [
 ];
 
 /* 产品只有四种页面状态：空闲 / 解码 / 错误 / 结果。
-   读取与解码共用 processing 一位；错误态与结果态都替换输入区。 */
+   读取与解码共用 processing 一位；只有处理时和已有结果时才收起输入区。 */
 S9.PSK_STATES = [
   { key: 'idle', label: '空闲', en: 'IDLE', text: '载波输入与拖放区可操作；无结果、无错误。' },
   { key: 'decoding', label: '解码', en: 'DECODING', text: '「正在解码，请稍候…」；输入区隐藏，没有取消、用时或进度百分比。' },
-  { key: 'error', label: '错误', en: 'ERROR', text: '「解码失败」+ 具体原因；输入区隐藏，本设计保留「重新选择录音」出口。' },
+  { key: 'error', label: '错误', en: 'ERROR', text: '「解码失败」+ 具体原因；保留载波值，可调整频率并直接重选录音。' },
   { key: 'result', label: '结果', en: 'RESULT', text: '替换输入区：文件名、正文与「重新选择」。' },
 ];
 
@@ -242,7 +242,7 @@ S9.B.pg_psk_decode = () => {
       </div>
     </div>
     <div class="s9-psk-panel-foot">${F.note('唯一可改的是载波频率；其余四项来自 crates/core/src/psk31.rs 的固定常量。范围尺只表示可调区间，不是实测频谱。')}</div>
-  `, { className: 's9-psk-setup', attrs: `aria-labelledby="psk-setup-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.params} 个参数 · ${C.protocol} 项固定协议 · 默认 1000 Hz`) })}`;
+  `, { className: 's9-psk-setup', attrs: `aria-labelledby="psk-setup-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.params} 个参数 · ${C.protocol} 项固定协议 · 默认 1000 Hz`) })}`;
 
   /* ---------- 02 收件口：拖放区 + 空闲 / 解码 / 错误三态 ---------- */
   const mini = (state, body) => `<div class="s9-psk-mini" data-kind="${state.key}">
@@ -265,14 +265,14 @@ S9.B.pg_psk_decode = () => {
 
   const decoding = mini(S9.PSK_STATES[1], `<div class="s9-psk-line">
     <i class="s9-psk-spin" aria-hidden="true"></i>
-    <span>正在解码，请稍候…</span>
+    <span role="status">正在解码，请稍候…</span>
     <b class="s9-mono">主线程</b>
   </div>
   <div class="s9-psk-mini-actions">${F.note('无取消 · 无用时 · 无进度百分比', { style: 'display: block' })}</div>`);
 
-  const error = mini(S9.PSK_STATES[2], `<div class="s9-psk-mini-err-title">解码失败</div>
-  ${F.alert('未解出文本，请确认是 PSK31 音频（BPSK），或调整载波频率。', { tone: 'error' })}
-  <div class="s9-psk-mini-actions">${F.btn('重新选择录音', { variant: 'outline', small: true, noArrow: true })}</div>`);
+  const error = mini(S9.PSK_STATES[2], `<div class="s9-psk-mini-actions">${F.btn('选择录音', { variant: 'outline', small: true, noArrow: true })}</div>
+  <div class="s9-psk-mini-err-title">解码失败</div>
+  ${F.alert('未解出文本，请确认是 PSK31 音频（BPSK），或调整载波频率。', { tone: 'error' })}`);
 
   const intake = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="psk-intake-h">录音上传与解码、错误状态</h3>
@@ -302,8 +302,8 @@ S9.B.pg_psk_decode = () => {
         ${error}
       </div>
     </div>
-    <div class="s9-psk-panel-foot">${F.note('空闲态是唯一可操作区；解码 / 错误是同一区域的静态快照，产品每次只显示一种。错误态旧页会替换输入区且没有出口；本设计保留「重新选择录音」，复用同一个拖放区与 reset，不新增解码能力。')}</div>
-  `, { className: 's9-psk-intake', attrs: `aria-labelledby="psk-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 解码 · 错误') })}`;
+    <div class="s9-psk-panel-foot">${F.note('三态是同一区域的静态快照。空闲和错误共用一个拖放区；重新选择录音后清除旧错误，无需先重置。')}</div>
+  `, { className: 's9-psk-intake', attrs: `aria-labelledby="psk-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 解码 · 错误') })}`;
 
   /* ---------- 03 结果：会话条 + 相位纸带 + 三项读法 + 解码链 ---------- */
   const chainSteps = [
@@ -367,7 +367,7 @@ PSE K</pre>
       ${chain}
     </div>
     <div class="s9-psk-panel-foot">${F.note('旧页结果行只有「已解码 · 文件名」；本设计不新增载波快照（页面没有保存解码时的载波值）。示例文件名与示例文本只画版式，不是产品预置数据；没有复制 / 下载 / 分享按钮。')}</div>
-  `, { className: 's9-psk-result', attrs: `aria-labelledby="psk-result-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区') })}`;
+  `, { className: 's9-psk-result', attrs: `aria-labelledby="psk-result-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区') })}`;
 
   /* ---------- 04 回执：三类 + 同一错误位 ---------- */
   const receipt = (e, i) => F.receiptRow('psk', e, { index: i });
@@ -390,7 +390,7 @@ PSE K</pre>
       </div>
     </div>
     <div class="s9-psk-panel-foot">${F.note('三类回执共用同一个错误位：页面每次只显示当前的一条；本板并置全部文案。本页不走 Web Worker，所以没有模块加载失败、运行失败、超时或会话取消回执。')}</div>
-  `, { className: 's9-psk-receipts', attrs: `aria-labelledby="psk-receipts-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.receipts} 类 · 同一错误位`) })}`;
+  `, { className: 's9-psk-receipts', attrs: `aria-labelledby="psk-receipts-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 回执 / RECEIPTS', `${C.receipts} 类 · 同一错误位`) })}`;
 
   /* ---------- 05 页尾：自测 0 / 相关 3 / 溯源 0 ---------- */
   const relatedChips = S9.PSK_RELATED.map((r) => `<a class="s9-psk-rel-chip" href="${r.href}" data-act="go" data-board="${r.board}">${r.label}</a>`).join('');
@@ -419,25 +419,25 @@ PSE K</pre>
       <p class="s9-psk-note">按 related::RELATED 的原文；由路由外壳追加，不属于页面组件。产品页尾只有这一块，没有自测与溯源。</p>
     </div>
     <div class="s9-psk-panel-foot">${F.note('产品页在这里没有题库、也不画假链接；本板只把「为什么是 0 / 3 / 0」写清楚。')}</div>
-  `, { className: 's9-psk-after', attrs: `aria-labelledby="psk-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `自测 ${S9.PSK_SHELL.quiz} · 相关 ${S9.PSK_SHELL.related} · 溯源 ${S9.PSK_SHELL.provenance}`) })}`;
+  `, { className: 's9-psk-after', attrs: `aria-labelledby="psk-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `自测 ${S9.PSK_SHELL.quiz} · 相关 ${S9.PSK_SHELL.related} · 溯源 ${S9.PSK_SHELL.provenance}`) })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const states = [
     ['空闲', '载波输入与拖放区可操作；无结果、无错误', '默认'],
     ['解码', '「正在解码，请稍候…」；输入区隐藏；无取消 / 用时 / 进度', '子阶段'],
-    ['错误', '「解码失败」+ 三类原因之一；输入区隐藏；本设计保留「重新选择录音」', '错误分支'],
+    ['错误', '「解码失败」+ 三类原因之一；载波输入与拖放区可直接使用', '错误分支'],
     ['结果', '文件名 +「重新选择」+ 正文；输入区隐藏', '替换输入区'],
     ['读取失败', '文件读取被拒绝；详情为浏览器原文', '页面回执'],
     ['不是 WAV', 'WAV 解析失败；四类解析错误合并成一句', '页面回执'],
     ['未解出文本', '解码器返回空串；不显示空结果', '页面回执'],
-    ['重新选择', '清空文件名 / 结果 / 错误；载波值保留', '操作'],
+    ['结果页重新选择', '清空文件名 / 结果 / 错误；载波值保留', '操作'],
     ['空结果', '不存在：空文本一律转为「未解出文本」错误', '必须保持'],
     ['取消 / 超时', '不存在：本页不走 Worker，也没有取消 / 超时', '不适用'],
     ['相关主题', '3 条由路由外壳追加；自测与溯源不出现', '外壳'],
   ];
   const stateRows = states.map(([k, v, n]) => [F.mono(k), v, F.badge(n, n === '默认' ? 'accent' : '')]);
   const statePanel = `${F.panel('', '', `
-      ${F.alert('未选文件不预置文本；读取 / WAV 解析 / 空文本都显示错误而不是空结果。错误态旧页没有出口，本设计用同一个 reset 回到空闲；载波值在重置后保留。', { tone: 'info' })}
+      ${F.alert('未选文件不预置文本；读取 / WAV 解析 / 空文本都显示错误而不是空结果。失败后可直接重选录音，成功后用「重新选择」回到空闲；两种情况都保留载波值。', { tone: 'info' })}
       <div class="s9-psk-table-wrap" tabindex="0" role="region" aria-label="状态与空态表（可横向滚动）">
         ${F.table(['触发', '页面表现', '口径'], stateRows, { density: 'compact' })}
       </div>
@@ -462,7 +462,7 @@ PSE K</pre>
       ${layoutCard('状态', 'gold', '4 种', '空闲 → 解码 → 结果；错误是并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-psk-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有 processing / error / result 与版式重排。')}</div>
-  `, { className: 's9-psk-layouts-panel', attrs: `data-psk-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 4 种状态') })}`;
+  `, { className: 's9-psk-layouts-panel', attrs: `data-psk-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 4 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -493,7 +493,7 @@ PSE K</pre>
     ${F.note(contract.note)}
     ${F.note('相位星座、Varicode 条、载波范围尺、三态快照、纸带、解码链与回执分组都是版式层：核心提供的是载波输入、固定协议常量与 decode_psk31 返回的 text；不新增波特率、频偏、带宽、自动识别或频谱。')}
     ${F.note('页尾相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-psk-contract', attrs: `data-psk-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-psk-contract', attrs: `data-psk-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -503,7 +503,7 @@ PSE K</pre>
     ['固定协议', '只出现在副标题里的「BPSK 31.25 波特 Varicode」', '**4 行固定协议架**：调制 / 波特 / 编码 / 内部采样，全部标「固定」'],
     ['上传', '122 / 148px 虚线框 + 两行字', '**收件口**：波形图标、WAV / PCM·FLOAT / 单文件、本机解码与主线程标签、原文说明'],
     ['解码', '一行 spinner「正在解码，请稍候…」', '**解码态卡**：明确主线程、无取消 / 无用时 / 无进度；输入区隐藏'],
-    ['错误', '一条红色 ErrorState，错误后没有出口', '**错误态卡** + **3 类回执** + 同一错误位 + 「重新选择录音」出口'],
+    ['错误', '一条红色 ErrorState，错误后没有出口', '**错误态卡** + **3 类回执** + 同一错误位；保留载波输入与拖放区'],
     ['结果', '文件名 + 一行重置 + 一块 pre 文本', '**会话条**（文件 + 主线程）+ **相位纸带** + FILE / TEXT / EMPTY 读法 + 六步解码链'],
     ['空文本', '只显示「未解出文本」的原因', '**独立读法**：明确空文本不显示结果框，一律转为错误'],
     ['页尾', '只有外壳追加的相关主题，没有自测 / 溯源说明', '**05 页尾**：自测 0 / 相关 3 / 溯源 0，并画出 3 条相关主题 chip'],
@@ -516,7 +516,7 @@ PSE K</pre>
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-psk31-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-psk-changed', attrs: `data-psk-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-psk-changed', attrs: `data-psk-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -534,7 +534,7 @@ PSE K</pre>
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-psk-family', attrs: `data-psk-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-psk-family', attrs: `data-psk-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

@@ -300,7 +300,7 @@ S9.B.pg_lrpt_decode = () => {
       </blockquote>
     </div>
     <div class="s9-lrpt-panel-foot">${F.note('读取前先检查体积，Worker 里再检查 WAV / 采样率 / 声道；不合格直接给出原因，不进入解码。')}</div>
-  `, { className: 's9-lrpt-brief', attrs: `aria-labelledby="lrpt-brief-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 任务简报 / BRIEF', '原文 1 段 · 4 条硬约束') })}`;
+  `, { className: 's9-lrpt-brief', attrs: `aria-labelledby="lrpt-brief-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 任务简报 / BRIEF', '原文 1 段 · 4 条硬约束') })}`;
 
   /* ---------- 02 输入 / 03 成像 ---------- */
   const accept = [
@@ -348,7 +348,7 @@ S9.B.pg_lrpt_decode = () => {
       </div>
     </div>
     <div class="s9-lrpt-panel-foot">${F.note('上传口只取第一个文件；读取完成后的 ArrayBuffer 直接转移给 Worker，主线程不留副本。结果出来后输入区不显示上传口。')}</div>
-  `, { className: 's9-lrpt-intake', attrs: `aria-labelledby="lrpt-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 输入 / INTAKE', '1 个 WAV · 只读本机') })}`;
+  `, { className: 's9-lrpt-intake', attrs: `aria-labelledby="lrpt-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 输入 / INTAKE', '1 个 WAV · 只读本机') })}`;
 
   const image = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="lrpt-image-h">成像结果：三通道合成图与导出</h3>
@@ -379,7 +379,7 @@ S9.B.pg_lrpt_decode = () => {
       <p class="s9-lrpt-image-note">三通道在 Worker 内合成为 RGB；页面只收到 width / height / rgb。图像按返回尺寸显示，不拉伸、不裁切；示例为一张完整帧。</p>
     </div>
     <div class="s9-lrpt-panel-foot">${F.note('下载是浏览器对 PNG data URL 的下载动作；图像只在内存里生成，不写本地存储。示例帧、文件名、尺寸与体积都是设计板示意样本。')}</div>
-  `, { className: 's9-lrpt-image', attrs: `aria-labelledby="lrpt-image-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 成像 / IMAGE', 'RGB → PNG · 示意帧') })}`;
+  `, { className: 's9-lrpt-image', attrs: `aria-labelledby="lrpt-image-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 成像 / IMAGE', 'RGB → PNG · 示意帧') })}`;
 
   const deck = `<div class="s9-lrpt-deck">${intake}${image}</div>`;
 
@@ -399,7 +399,7 @@ S9.B.pg_lrpt_decode = () => {
     <h3 class="s9-sr-only" id="lrpt-pipeline-h">解码链：解调、Viterbi、RS、JPEG 与图像</h3>
     <ol class="s9-lrpt-stages">${stages.map(stage).join('')}</ol>
     <div class="s9-lrpt-panel-foot">${F.note('整条链路在 Web Worker 里一次算完；协议没有中间进度，页面只显示「已用时」，不画百分比。')}</div>
-  `, { className: 's9-lrpt-pipeline', attrs: `aria-labelledby="lrpt-pipeline-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 解码链 / PIPELINE', '4 段 + 输出 · 一次 Worker 调用') })}`;
+  `, { className: 's9-lrpt-pipeline', attrs: `aria-labelledby="lrpt-pipeline-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 解码链 / PIPELINE', '4 段 + 输出 · 一次 Worker 调用') })}`;
 
   /* ---------- 05 实验告示 ---------- */
   const lab = `${F.panel('', '', `
@@ -413,7 +413,7 @@ S9.B.pg_lrpt_decode = () => {
       <p class="s9-lrpt-lab-copy">实验性功能：Meteor-M2 的 QPSK 过境录音已在一段公开的真实基带（187.5 kHz）上验证出图（定时与载波环路跟踪、逐帧解相位模糊、跳过 RS 无法纠正的帧）；M2-3 / M2-4 的 OQPSK 目前只在 lrpt-encoder 合成的 288 kHz 信号上验证过。仍是硬判决译码，弱信号录音可能只得到不完整的图像。</p>
     </div>
     <div class="s9-lrpt-panel-foot">${F.note('整段原文照录 tools.lrpt-experimental-note；三个标签只摘原文里的验证条件，不改写结论。')}</div>
-  `, { className: 's9-lrpt-lab', attrs: `aria-labelledby="lrpt-lab-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 实验告示 / LAB NOTE', 'QPSK 已验证 · OQPSK 仅合成 · 硬判决') })}`;
+  `, { className: 's9-lrpt-lab', attrs: `aria-labelledby="lrpt-lab-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 实验告示 / LAB NOTE', 'QPSK 已验证 · OQPSK 仅合成 · 硬判决') })}`;
 
   /* ---------- 06 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -436,7 +436,7 @@ S9.B.pg_lrpt_decode = () => {
       </div>
     </div>
     <div class="s9-lrpt-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-lrpt-after', attrs: `aria-labelledby="lrpt-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('06 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-lrpt-after', attrs: `aria-labelledby="lrpt-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('06 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态矩阵 ---------- */
   const stateBody = (key) => {
@@ -500,7 +500,7 @@ S9.B.pg_lrpt_decode = () => {
       </div>
     </div>
     ${F.note('读取 / 解码两态共用同一条状态区；错误态保留输入区；结果态替换输入区。设计板把五种状态并置，产品每次只显示一种。')}
-  `, { className: 's9-lrpt-states', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '5 种会话状态 · 1 组错误分支') })}`;
+  `, { className: 's9-lrpt-states', attrs: `data-lrpt-board-only="1"`, flush: true, head: F.panelHead('状态矩阵 / STATES', '5 种会话状态 · 1 组错误分支') })}`;
 
   /* ---------- 设计板专用：版式 ---------- */
   const wire = (kind) => `<div class="s9-lrpt-wire" data-layout="${kind}" aria-hidden="true">
@@ -520,7 +520,7 @@ S9.B.pg_lrpt_decode = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '文件名可换行；成像帧不裁切；按钮整宽 40px；0 横向滚。', 'states')}
     </div>
     <div class="s9-lrpt-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史或收藏；「版式状态」只描述重排与五种会话状态，不新增可操作能力。')}</div>
-  `, { className: 's9-lrpt-layouts-panel', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 2 栏工作台') })}`;
+  `, { className: 's9-lrpt-layouts-panel', attrs: `data-lrpt-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 2 栏工作台') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -550,7 +550,7 @@ S9.B.pg_lrpt_decode = () => {
     ${F.note(contract.note)}
     ${F.note('约束条、监视器、解码链与状态快照都是版式层：产品只有 width / height / rgb、已用时与错误文案；不新增通道预览、参数、进度百分比或历史。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-lrpt-contract', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lrpt-contract', attrs: `data-lrpt-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -571,7 +571,7 @@ S9.B.pg_lrpt_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-lrpt-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-lrpt-changed', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-lrpt-changed', attrs: `data-lrpt-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -589,7 +589,7 @@ S9.B.pg_lrpt_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-lrpt-family', attrs: `data-lrpt-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'toolCalc 族 · 单文件图像解码') })}`;
+  `, { className: 's9-lrpt-family', attrs: `data-lrpt-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'toolCalc 族 · 单文件图像解码') })}`;
 
   return `
   ${F.frame()}

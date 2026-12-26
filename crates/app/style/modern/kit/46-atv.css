@@ -40,7 +40,7 @@
   /* ---------- 页头监视器：静态测试卡，只做身份与总览 ---------- */
   .md-atv-monitor {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -50,8 +50,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -60,7 +60,7 @@
 
   .md-atv-screen {
     position: relative;
-    margin-top: 7px;
+    margin-top: var(--md-space-1-5);
     overflow: hidden;
     border: 1px solid var(--md-border-strong);
     /* 设计板 2px 圆角：现代风圆角阶梯最小 4px，减 2px 换算。 */
@@ -82,9 +82,9 @@
     grid-row: 5;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px 12px;
-    margin-top: 14px;
-    padding-top: 10px;
+    gap: var(--md-space-1-5) var(--md-space-3);
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -92,7 +92,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
@@ -135,8 +135,8 @@
   .md-atv-forms-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-atv-form {
@@ -174,13 +174,13 @@
   }
 
   .md-atv-form-body {
-    padding: 11px 13px 13px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
   }
 
   .md-atv-form-top {
     display: flex;
     align-items: baseline;
-    gap: 6px 8px;
+    gap: var(--md-space-1-5) var(--md-space-2);
   }
 
   .md-atv-form-no {
@@ -197,7 +197,7 @@
 
   .md-atv-form-tag {
     margin-left: auto;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -222,7 +222,7 @@
   }
 
   .md-atv-form-desc {
-    margin: 9px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -233,14 +233,14 @@
   .md-atv-dims {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-atv-bw-list {
     display: flex;
     flex-direction: column;
-    gap: 11px;
-    padding: 14px 16px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3-5) var(--md-panel-pad) 0;
   }
 
   .md-atv-bw-row {
@@ -248,7 +248,7 @@
     /* 三步各 9px，加两道 2px 间距；说明先换行，不能把图挤成细线。 */
     grid-template-columns: 42px minmax(31px, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-atv-bw-id {
@@ -290,7 +290,7 @@
   .md-atv-bw-row[data-kind="code"] .md-atv-bw-track {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 12px;
     background-color: transparent;
     box-shadow: none;
@@ -324,8 +324,8 @@
   }
 
   .md-atv-dim-source {
-    margin: 13px 16px 0;
-    padding-top: 10px;
+    margin: var(--md-space-3) var(--md-panel-pad) 0;
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -333,7 +333,7 @@
   }
 
   .md-atv-dim-label {
-    margin-right: 6px;
+    margin-right: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     letter-spacing: .04em;
@@ -345,9 +345,9 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 6px;
-    margin: 18px 16px 0;
-    padding-top: 12px;
+    gap: var(--md-space-1-5);
+    margin: var(--md-space-4) var(--md-panel-pad) 0;
+    padding-top: var(--md-space-3);
   }
 
   .md-atv-band-ladder::before {
@@ -365,7 +365,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -373,7 +373,7 @@
     content: '';
     width: 7px;
     height: 7px;
-    margin-bottom: 6px;
+    margin-bottom: var(--md-space-1-5);
     border-radius: var(--md-r-pill);
     background-color: var(--md-surface);
     box-shadow: 0 0 0 1px var(--md-border-strong);
@@ -408,66 +408,10 @@
     white-space: nowrap;
   }
 
-  /* ---------- 开台清单：序号 + 派生标签 + 原文；没有勾选框，也不保存状态 ---------- */
-  .md-atv-check {
-    display: grid;
-    grid-template-columns: 40px 64px minmax(0, 1fr);
-    grid-template-areas: "no tag text";
-    gap: 8px 14px;
-    padding: 11px 16px 12px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  /* 共用最长标签的列宽；首列还要容纳行内距，分隔线才仍贴满面板。
-     Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
-  @supports (grid-template-columns: subgrid) {
-    @media (width >= 720px) {
-      .md-atv-checklist {
-        display: grid;
-        grid-template-columns: calc(16px + 40px) minmax(64px, max-content) minmax(0, 1fr);
-        column-gap: 14px;
-      }
-
-      .md-atv-check {
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-      }
-    }
-  }
-
-  .md-atv-check:first-child {
-    border-top: 0;
-  }
-
-  .md-atv-check-no {
-    grid-area: no;
-    padding-top: 1px;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-sm);
-  }
-
+  /* 清单与其他仪器共用要点行，只保留电视台的小标字阶。 */
   .md-atv-check-tag {
-    grid-area: tag;
-    align-self: start;
-    justify-self: start;
-    max-width: 100%;
-    padding: 0 6px;
-    border: 1px solid var(--md-border);
-    border-radius: calc(var(--md-r-xs) - 2px);
-    color: var(--md-accent-ink);
     font-size: var(--md-text-3xs);
     letter-spacing: .04em;
-    line-height: 18px;
-    overflow-wrap: anywhere;
-  }
-
-  .md-atv-check-text {
-    grid-area: text;
-    margin: 0;
-    color: var(--md-fg);
-    font-size: var(--md-text-sm);
-    line-height: 1.75;
-    text-wrap: pretty;
   }
 
   /* ---------- 平板：监视器收起（三形态卡自带示意）；三形态改横排；两把尺纵排 ---------- */
@@ -501,11 +445,11 @@
     }
   }
 
-  /* ---------- 窄屏：三形态纵排；频率梯转纵向；清单两行 ---------- */
+  /* ---------- 窄屏：三形态纵排；频率梯转纵向 ---------- */
   @media (width < 720px) {
     .md-atv-forms-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-atv-form {
@@ -518,20 +462,20 @@
     }
 
     .md-atv-bw-list {
-      padding: 12px 13px 0;
+      padding: var(--md-space-3) var(--md-panel-pad) 0;
     }
 
     .md-atv-dim-source {
-      margin: 12px 13px 0;
+      margin: var(--md-space-3) var(--md-panel-pad) 0;
     }
 
     .md-atv-band-ladder {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
-      margin: 12px 13px 0;
+      gap: var(--md-space-2);
+      margin: var(--md-space-3) var(--md-panel-pad) 0;
       padding-top: 0;
-      padding-left: 14px;
+      padding-left: var(--md-space-3-5);
     }
 
     .md-atv-band-ladder::before {
@@ -546,21 +490,12 @@
     .md-atv-band-stop {
       flex-direction: row;
       align-items: baseline;
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-atv-band-stop::before {
       flex: none;
       margin-bottom: 0;
-    }
-
-    .md-atv-check {
-      grid-template-columns: 30px minmax(0, 1fr);
-      grid-template-areas:
-        "no tag"
-        "no text";
-      gap: 4px 10px;
-      padding: 10px 13px 11px;
     }
   }
 }

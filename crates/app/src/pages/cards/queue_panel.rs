@@ -9,8 +9,9 @@ use leptos::prelude::*;
 
 use ham_web_core::card_review::S_LEVELS;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::{DistBar, LedKind, ModernDistBars, ModernLed};
+use crate::kit_modern::{DistBar, LedKind, ModernDistBars, ModernLed, ModernPanelBody};
 use crate::ui::Switch;
 
 use super::DeckStats;
@@ -65,12 +66,11 @@ pub(super) fn QueuePanel(
   });
 
   view! {
-    <div class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("exam.queue-panel")}</h2>
-        <span class="md-card-meta md-label">{move || t("exam.queue-panel-kicker")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=Signal::derive(move || t("exam.queue-panel"))
+      meta=ViewFn::from(move || t("exam.queue-panel-kicker"))
+    >
+      <ModernPanelBody stack=true>
         <div class="flex flex-wrap items-center gap-2.5">
           <Switch
             id=switch_id
@@ -102,7 +102,7 @@ pub(super) fn QueuePanel(
             }}
           </ModernLed>
         </div>
-      </div>
-    </div>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

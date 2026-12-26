@@ -108,7 +108,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    padding: 7px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -118,7 +118,7 @@
   .md-fl-gauge-figure {
     display: flex;
     justify-content: center;
-    padding: 2px 8px 0;
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
   }
 
   .md-fl-gauge-svg {
@@ -196,14 +196,14 @@
   .md-fl-gauge-legend {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 4px 10px 0;
+    gap: var(--md-space-1);
+    padding: var(--md-space-1) var(--md-space-2-5) 0;
   }
 
   .md-fl-gauge-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-width: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -225,8 +225,8 @@
   }
 
   .md-fl-gauge-note {
-    margin: 6px 0 0;
-    padding: 0 10px 9px;
+    margin: var(--md-space-1-5) 0 0;
+    padding: 0 var(--md-space-2-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -250,7 +250,7 @@
     grid-template-columns: 38px minmax(0, 1fr);
     gap: var(--md-space-2);
     align-items: baseline;
-    padding: 6px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -279,12 +279,12 @@
 
   /* ---------- 01 馈线册 ---------- */
   .md-fl-groups {
-    padding: 14px var(--md-space-4) 0;
+    padding: var(--md-space-3-5) var(--md-panel-pad) 0;
   }
 
   .md-fl-group + .md-fl-group {
-    margin-top: 14px;
-    padding-top: 14px;
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -292,7 +292,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px var(--md-space-2);
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-fl-group-name {
@@ -316,8 +316,8 @@
   .md-fl-colhead {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 236px;
-    gap: 18px;
-    padding: 6px 0 4px;
+    gap: var(--md-space-4);
+    padding: var(--md-space-1-5) 0 var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -338,9 +338,9 @@
   .md-fl-line {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 236px;
-    gap: 18px;
+    gap: var(--md-space-4);
     align-items: start;
-    padding: 11px 0;
+    padding: var(--md-space-2-5) 0;
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -356,8 +356,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px var(--md-space-2);
-    margin-bottom: 3px;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-bottom: var(--md-space-0-5);
   }
 
   .md-fl-line-no {
@@ -372,7 +372,7 @@
   }
 
   .md-fl-line-z {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--fl-ink);
@@ -395,7 +395,7 @@
 
   .md-fl-line-read {
     min-width: 0;
-    padding-top: 1px;
+    padding-top: 0;
   }
 
   .md-fl-line-read-top {
@@ -425,7 +425,7 @@
   .md-fl-rail {
     position: relative;
     height: 6px;
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--fl-tone) 10%, var(--md-surface-3));
     overflow: hidden;
@@ -441,7 +441,7 @@
   .md-fl-rail-scale {
     display: flex;
     justify-content: space-between;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 10px;
   }
@@ -449,9 +449,9 @@
   .md-fl-vf {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin-top: 5px;
-    padding-top: 5px;
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-1);
+    padding-top: var(--md-space-1);
     border-top: 1px dashed var(--md-border);
   }
 
@@ -478,7 +478,7 @@
 
   /* ---------- 02 匹配与读数 ---------- */
   .md-fl-match-top {
-    padding: 14px var(--md-space-4) 0;
+    padding: var(--md-space-3-5) var(--md-panel-pad) 0;
   }
 
   .md-fl-chain {
@@ -491,9 +491,9 @@
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
-    padding: 7px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--fl-tone);
     border-radius: var(--md-r-sm);
@@ -541,13 +541,13 @@
   .md-fl-chain-notes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
     margin-top: var(--md-space-2);
   }
 
   .md-fl-chain-notes span {
     display: flex;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -561,7 +561,7 @@
   }
 
   .md-fl-chain-note {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -573,7 +573,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    margin: 14px var(--md-space-4) 0;
+    margin: var(--md-space-3-5) var(--md-panel-pad) 0;
     padding-top: var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
@@ -594,15 +594,15 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--md-space-3);
-    padding: 10px var(--md-space-4) 0;
+    padding: var(--md-space-2-5) var(--md-space-4) 0;
   }
 
   .md-fl-device {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 11px 12px 10px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--fl-tone);
     border-radius: var(--md-r-ctl);
@@ -647,8 +647,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 6px;
-    padding-top: 7px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -668,15 +668,15 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-3);
-    padding: 10px var(--md-space-4) 0;
+    padding: var(--md-space-2-5) var(--md-space-4) 0;
   }
 
   .md-fl-readcard {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 11px 12px 10px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--md-blue);
     border-radius: var(--md-r-ctl);
@@ -720,8 +720,8 @@
   .md-fl-convert {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 7px 9px;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-3);
   }
@@ -747,8 +747,8 @@
   .md-fl-rl {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 7px 9px;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-radius: var(--md-r-sm);
     background-color: color-mix(in srgb, var(--md-blue) 7%, transparent);
   }
@@ -775,9 +775,9 @@
   .md-fl-ladder-legend span {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
-    padding: 7px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -795,8 +795,8 @@
   }
 
   .md-fl-ladder-note {
-    margin: 7px 0 0;
-    padding: 0 var(--md-space-4);
+    margin: var(--md-space-1-5) 0 0;
+    padding: 0 var(--md-panel-pad);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -806,7 +806,7 @@
   .md-fl-ladder {
     display: flex;
     flex-direction: column;
-    margin: 10px 0 0;
+    margin: var(--md-space-2-5) 0 0;
     padding: 0 var(--md-space-4);
     list-style: none;
   }
@@ -814,9 +814,9 @@
   .md-fl-step {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr) 220px 180px;
-    gap: 4px var(--md-space-4);
+    gap: var(--md-space-1) var(--md-space-4);
     align-items: start;
-    padding: 11px 0 11px var(--md-space-3);
+    padding: var(--md-space-2-5) 0 var(--md-space-2-5) var(--md-space-3);
     border-top: 1px solid var(--md-border);
     border-left: 2px solid var(--fl-tone);
   }
@@ -835,8 +835,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px var(--md-space-2);
-    margin-bottom: 2px;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    margin-bottom: var(--md-space-0-5);
   }
 
   .md-fl-step-vswr {
@@ -860,7 +860,7 @@
 
   .md-fl-step-refl {
     min-width: 0;
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
   }
 
   .md-fl-step-refl-top {
@@ -881,7 +881,7 @@
 
   .md-fl-step-track {
     height: 8px;
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--fl-tone) 10%, var(--md-surface-3));
     overflow: hidden;
@@ -897,8 +897,8 @@
   .md-fl-step-read {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding-top: 2px;
+    gap: var(--md-space-0-5);
+    padding-top: var(--md-space-0-5);
   }
 
   .md-fl-step-read span {
@@ -954,7 +954,7 @@
       grid-column: 2 / -1;
       flex-direction: row;
       flex-wrap: wrap;
-      gap: 4px 18px;
+      gap: var(--md-space-1) var(--md-space-4);
     }
   }
 
@@ -1006,7 +1006,7 @@
       align-self: flex-start;
       width: 1px;
       height: 12px;
-      margin-left: 18px;
+      margin-left: var(--md-space-4);
       background-color: var(--md-border-strong);
     }
 

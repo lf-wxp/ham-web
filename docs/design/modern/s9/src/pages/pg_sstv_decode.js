@@ -426,7 +426,7 @@ S9.B.pg_sstv_decode = () => {
       </div>
     </div>
     <div class="s9-sd-panel-foot">${F.note('模式名、VIS 码、分辨率与行时间取自 crates/sstv/src/modes.rs；帧时长取 core 的「约 N 秒」。2 / 5 的验证状态逐字来自拖放区提示：Martin M1、Robot 36 已用真实录音验证，其余按规格实现。')}</div>
-  `, { className: 's9-sd-setup', attrs: `aria-labelledby="sd-setup-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 模式表 / VIS RACK', `${C.modes} 模式 · ${C.modes} 个 VIS · 自动识别，不可选`) })}`;
+  `, { className: 's9-sd-setup', attrs: `aria-labelledby="sd-setup-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 模式表 / VIS RACK', `${C.modes} 模式 · ${C.modes} 个 VIS · 自动识别，不可选`) })}`;
 
   /* ---------- 01 收件口 ---------- */
   const mini = (state, body) => `<div class="s9-sd-mini" data-kind="${state.key}">
@@ -496,7 +496,7 @@ S9.B.pg_sstv_decode = () => {
       </div>
     </div>
     <div class="s9-sd-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消；取消后回到空闲。')}</div>
-  `, { className: 's9-sd-intake', attrs: `aria-labelledby="sd-intake-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 收件口 / INTAKE', `1 个拖放区 · ${C.limit} · 读取 / 解码 / 错误`) })}`;
+  `, { className: 's9-sd-intake', attrs: `aria-labelledby="sd-intake-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 收件口 / INTAKE', `1 个拖放区 · ${C.limit} · 读取 / 解码 / 错误`) })}`;
 
   /* ---------- 02 结果 ---------- */
   const readoutRow = (k, v) => `<div class="s9-sd-readout-row">
@@ -579,7 +579,7 @@ S9.B.pg_sstv_decode = () => {
       </div>
     </div>
     <div class="s9-sd-panel-foot">${F.note('结果与三态在板上并置，产品每次只显示一种。文件名、尺寸、采样率、时长与模式来自 Worker；板内的 robot36_wikipedia_fr.wav、38.3 s、8000 Hz 与测试帧只是示意样本，不写入产品。')}</div>
-  `, { className: 's9-sd-result', attrs: `aria-labelledby="sd-result-h" ${S9.attrI(3)}`, rawBody: true, head: F.panelHead('02 结果 / FRAME', '结果态 · 替换输入区') })}`;
+  `, { className: 's9-sd-result', attrs: `aria-labelledby="sd-result-h" ${S9.attrI(3)}`, flush: true, head: F.panelHead('02 结果 / FRAME', '结果态 · 替换输入区') })}`;
 
   /* ---------- 04 回执 ---------- */
   const receipt = (e, i) => F.receiptRow('sd', e, { index: i });
@@ -606,7 +606,7 @@ S9.B.pg_sstv_decode = () => {
       <div class="s9-sd-receipts-local">${F.tag('Web Worker')}${F.tag('音频不上传', { tone: 'green' })}${F.tag(`${C.limit} 上限`)}${F.tag('300 s 超时')}</div>
     </div>
     <div class="s9-sd-panel-foot">${F.note('回执是设计板并置的参考，产品每次只显示当前错误的一条。页面回执逐字来自 tools.json；解码回执由 ham_web_sstv::Error::code() 映射；会话回执来自 DecodeSession 与 radio.json。文件过大在读取前拦截，其余共用同一个错误位；页面不提供重试按钮，重新选择文件即可。')}</div>
-  `, { className: 's9-sd-receipts', attrs: `aria-labelledby="sd-receipts-h" ${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
+  `, { className: 's9-sd-receipts', attrs: `aria-labelledby="sd-receipts-h" ${S9.attrI(5)}`, flush: true, head: F.panelHead('04 回执 / RECEIPTS', `${C.pageErrors} 页面 · ${C.decodeErrors} 解码 · ${C.sessionErrors} 会话`) })}`;
 
   /* ---------- 05 页尾：路由外壳没有追加任何块 ---------- */
   const after = `${F.panel('', '', `
@@ -628,7 +628,7 @@ S9.B.pg_sstv_decode = () => {
       </div>
     </div>
     <div class="s9-sd-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-sd-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-sd-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const stateRows = S9.SD_STATES.map((s) => [F.mono(s.label), s.text, F.badge(s.tag, s.tag === '默认' ? 'accent' : '')]);
@@ -658,7 +658,7 @@ S9.B.pg_sstv_decode = () => {
       ${layoutCard('状态', 'gold', '7 种', '空闲 → 读取 → 解码 → 结果；错误是并列分支；取消回到空闲；出图失败回到错误态。产品每次只显示一种。', 'states')}
     </div>
     <div class="s9-sd-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-sd-layouts-panel', attrs: `data-sd-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 7 种状态') })}`;
+  `, { className: 's9-sd-layouts-panel', attrs: `data-sd-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 7 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -689,7 +689,7 @@ S9.B.pg_sstv_decode = () => {
     ${F.note(contract.note)}
     ${F.note('VIS 带、模式架、1× 帧、读数块与回执分组都是版式层：核心提供的是 7 个 VIS / 模式参数与 Worker 返回的图与元信息；不新增自动重试、手动指定模式、彩色传真或站表。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-sd-contract', attrs: `data-sd-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sd-contract', attrs: `data-sd-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -714,7 +714,7 @@ S9.B.pg_sstv_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-sstv-decoder-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-sd-changed', attrs: `data-sd-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
+  `, { className: 's9-sd-changed', attrs: `data-sd-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const familyPanel = `${F.panel('', '', `
@@ -732,7 +732,7 @@ S9.B.pg_sstv_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sd-family-ref', attrs: `data-sd-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-sd-family-ref', attrs: `data-sd-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

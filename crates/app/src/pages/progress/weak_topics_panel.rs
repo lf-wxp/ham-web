@@ -7,6 +7,7 @@ use leptos::prelude::*;
 use super::rate_tone;
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
+use crate::kit_modern::ModernPanelBody;
 use crate::ui::intl::decimal;
 use crate::ui::{BarMeter, ButtonLink, Chip, ChipGroup, Size, Variant};
 
@@ -25,7 +26,7 @@ pub(super) fn WeakTopicsPanel(
       title=Signal::derive(move || t("learning.weak-area-analysis"))
       meta=ViewFn::from(move || t("progress.weak-topics-kicker"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody stack=true>
         <div class="flex flex-wrap items-center gap-2">
           <ChipGroup
             value=Signal::derive(move || {
@@ -139,7 +140,7 @@ pub(super) fn WeakTopicsPanel(
             .into_any()
         }}
         <p class="md-muted md-sm">{move || t("learning.sorted-by-accuracy-ascending")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

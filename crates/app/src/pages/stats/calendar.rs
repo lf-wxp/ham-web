@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use super::heatmap::heat_level;
 use crate::i18n::{t, tp};
-use crate::ui::Tooltip;
+use crate::ui::{ScrollRegion, TextValue, Tooltip};
 use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 
@@ -85,7 +85,7 @@ pub(super) fn CalendarHeatmap(counts: BTreeMap<String, u32>) -> impl IntoView {
             .collect_view()}
           <span class="md-muted md-sm">{move || t("learning.more")}</span>
         </div>
-        <div class="md-cal-scroll">
+        <ScrollRegion class="md-cal-scroll" aria_label=TextValue::i18n("learning.qso-calendar-heatmap")>
           <div class="md-cal-grid">
             {weeks
               .into_iter()
@@ -116,7 +116,7 @@ pub(super) fn CalendarHeatmap(counts: BTreeMap<String, u32>) -> impl IntoView {
               })
               .collect_view()}
           </div>
-        </div>
+        </ScrollRegion>
       </div>
     }
     .into_any();
@@ -133,7 +133,7 @@ pub(super) fn CalendarHeatmap(counts: BTreeMap<String, u32>) -> impl IntoView {
         <span class="h-3 w-3 bg-win"></span>
         <span>{move || t("learning.more")}</span>
       </div>
-      <div class="overflow-x-auto">
+      <ScrollRegion class="overflow-x-auto" aria_label=TextValue::i18n("learning.qso-calendar-heatmap")>
         <div class="flex gap-[3px]">
           {grid
             .into_iter()
@@ -172,7 +172,7 @@ pub(super) fn CalendarHeatmap(counts: BTreeMap<String, u32>) -> impl IntoView {
             })
             .collect_view()}
         </div>
-      </div>
+      </ScrollRegion>
     </div>
   }
   .into_any()

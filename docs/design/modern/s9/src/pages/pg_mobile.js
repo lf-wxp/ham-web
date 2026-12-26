@@ -331,7 +331,7 @@ S9.B.pg_mobile = () => {
     <p class="s9-mob-intro-p">四个词分别落在车里的一段：车台是主机，直连电瓶在车头，点火噪声来自发动机舱，射频接地落在天线座与车身。C1–C4 与页头安装图上的标记一一对应；落点只服务扫读，概念本身只有「术语 + 说明」两段原文。</p>
     <div class="s9-mob-concepts">${S9.MOB_CONCEPTS.map(S9.mobConcept).join('')}</div>
     <div class="s9-mob-foot">${F.note('4 条术语与说明逐字照录 ham_web_core::mobile::MOBILE_CONCEPTS；落点（车内 / 电瓶 / 点火系统 / 车身）与关键行是呈现派生，不新增器件、线径或测量值。本页不展开电路图，也不给保险丝安培数。')}</div>
-  `, { className: 's9-mob-concepts-panel', attrs: `aria-labelledby="mob-concept-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.concept, `${C.concepts} 个 · C1–C4 车上的位置 · 原文照录`) })}`;
+  `, { className: 's9-mob-concepts-panel', attrs: `aria-labelledby="mob-concept-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.concept, `${C.concepts} 个 · C1–C4 车上的位置 · 原文照录`) })}`;
 
   /* ---------- 02 安装要点 ---------- */
   const install = `${F.panel('', '', `
@@ -339,7 +339,7 @@ S9.B.pg_mobile = () => {
     <p class="s9-mob-intro-p">四条安装要点就是四个工位：电源从电瓶直接取电，天线尽量落在车顶中央，降噪同时处理点火系统与馈线共模电流，接地把天线座与车身金属可靠连起来。P1–P4 与页头安装图一一对应；工位名、关键行与 chips 只做摘词，完整做法仍以每条原句为准。</p>
     <div class="s9-mob-bays">${S9.MOB_INSTALL.map(S9.mobBay).join('')}</div>
     <div class="s9-mob-foot">${F.note('4 条安装要点逐字照录 ham_web_core::mobile::MOBILE_INSTALL；工位名（车头电瓶舱 / 车顶中央 / 点火与馈线 / 天线座与车身）、关键行与 chips 是呈现派生，不改写原句。本页不标线径、保险丝安培数、功率、频率或机型。')}</div>
-  `, { className: 's9-mob-install-panel', attrs: `aria-labelledby="mob-install-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.install, `${C.install} 条 · P1–P4 四工位 · 原文照录`) })}`;
+  `, { className: 's9-mob-install-panel', attrs: `aria-labelledby="mob-install-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.install, `${C.install} 条 · P1–P4 四工位 · 原文照录`) })}`;
 
   /* ---------- 03 操作要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -347,7 +347,7 @@ S9.B.pg_mobile = () => {
     <p class="s9-mob-intro-p">四条操作要点覆盖行驶、移动、停车与呼号四个场合：行驶中先保证驾驶安全，移动中的起伏是传播现象，停车时远离危险区域，呼号用 /M 与 /MM 标明移动状态。短名与场合只做摘词，规则本身仍是每条原句。</p>
     <div class="s9-mob-tips">${S9.MOB_TIPS.map(S9.mobTip).join('')}</div>
     <div class="s9-mob-foot">${F.note('4 条操作要点逐字照录 ham_web_core::mobile::MOBILE_TIPS；短名（驾驶 / 起伏 / 禁区 / 后缀）与场合标签是摘词，不改写原句。本页不提供法规条文、路线建议或通联计划。')}</div>
-  `, { className: 's9-mob-tips-panel', attrs: `aria-labelledby="mob-tips-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.tips, `${C.tips} 条 · 行车 / 传播 / 安全 / 呼号 · 原文照录`) })}`;
+  `, { className: 's9-mob-tips-panel', attrs: `aria-labelledby="mob-tips-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.tips, `${C.tips} 条 · 行车 / 传播 / 安全 / 呼号 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -374,7 +374,7 @@ S9.B.pg_mobile = () => {
       </div>
     </div>
     <div class="s9-mob-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-mob-after', attrs: `aria-labelledby="mob-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-mob-after', attrs: `aria-labelledby="mob-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.MOB_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -420,7 +420,7 @@ S9.B.pg_mobile = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 20 段原文；安装图与标记按容器缩放，图例 2×2，页面无横向滚动。')}
     </div>
     <div class="s9-mob-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-mob-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-mob-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -451,7 +451,7 @@ S9.B.pg_mobile = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} × 2 + ${C.install} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。整车安装图、P/C 标记、工位标签、短名与关键行都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（CONCEPTS / INSTALL / OPERATING）是设计标注，不是产品译文。')}
-  `, { className: 's9-mob-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mob-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -472,7 +472,7 @@ S9.B.pg_mobile = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-mobile-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-mob-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-mob-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -490,7 +490,7 @@ S9.B.pg_mobile = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mob-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 静态速查 + 安装页') })}`;
+  `, { className: 's9-mob-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 静态速查 + 安装页') })}`;
 
   return `
   ${F.frame()}

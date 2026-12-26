@@ -204,7 +204,7 @@ S9.B.pg_glossary = () => {
           <p class="s9-note">分类只筛选当前词条，不改变搜索词。</p>
         </div>
       </div>
-    `, { rawBody: true, head: F.panelHead('分类 / CATEGORIES', '筛选') })}
+    `, { flush: true, head: F.panelHead('分类 / CATEGORIES', '筛选') })}
   </aside>`;
 
   const chips = `<div class="s9-gloss-cat-chips">
@@ -246,7 +246,7 @@ S9.B.pg_glossary = () => {
       })}
     </div>
     <div class="s9-gloss-list-foot">${F.note('静态词条 · 每批 60 条 · 题库题数在首帧后分批统计；不写 URL / 存储。')}</div>
-  `, { className: 's9-gloss-list-panel', rawBody: true, head: F.panelHead('词条 / ENTRIES', `${total} 条 · ${S9.GLOSSARY_CATS.length} 类 · 相关度优先`) })}`;
+  `, { className: 's9-gloss-list-panel', flush: true, head: F.panelHead('词条 / ENTRIES', `${total} 条 · ${S9.GLOSSARY_CATS.length} 类 · 相关度优先`) })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-gloss-states">
@@ -276,7 +276,7 @@ S9.B.pg_glossary = () => {
       </div>
     </div>
     <div class="s9-gloss-states-foot">${F.note('状态矩阵是设计板示意；产品保留 300ms 防抖与首帧后分批统计题库题数，三种词数状态（统计中 / 暂无题目 / A 类 61）都来自现有实现。')}</div>
-  `, { className: 's9-gloss-states-panel', rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 搜索 · 只看缩写 · 无匹配') })}`;
+  `, { className: 's9-gloss-states-panel', flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 搜索 · 只看缩写 · 无匹配') })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-gloss-after-body">
@@ -292,7 +292,7 @@ S9.B.pg_glossary = () => {
       </div>
     </div>
     <div class="s9-gloss-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-gloss-after', rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-gloss-after', flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-gloss-contract-body">
@@ -319,7 +319,7 @@ S9.B.pg_glossary = () => {
       ${F.note('静态词条没有数据空态；空态只属于搜索 / 分类无匹配。题库题数是首帧后分批统计，未算完时显示「统计中…」，全零显示「题库中暂无题目」。')}
       ${F.note('短 ASCII 术语（如 K / 73）不参与子串统计，避免误匹配；这些词条属于 /q-code，不在本页 9 类中。')}
     </div>
-  `, { className: 's9-gloss-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gloss-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-gloss-family-body">
@@ -333,7 +333,7 @@ S9.B.pg_glossary = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-gloss-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-gloss-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}
@@ -379,7 +379,7 @@ S9.B.pg_glossary = () => {
         <span class="s9-gloss-query-note s9-note">输入即筛 · 本地静态数据</span>
       </div>
       ${chips}
-    `, { className: 's9-gloss-query', rawBody: true, attrs: `${S9.attrI(2)}` })}
+    `, { className: 's9-gloss-query', flush: true, attrs: `${S9.attrI(2)}` })}
 
     <div class="s9-gloss-grid" ${S9.attrI(3)}>
       ${rail}

@@ -341,7 +341,7 @@ S9.B.pg_measurement_lab = () => {
       </div>
     </div>
     <div class="s9-mlab-foot">${F.note('演示 A 的滑杆范围、默认值、固定读句与方向性说明逐字照录 measurement.{line-loss, meter-vs-true, swr-demo-hint, directivity-note}；曲线、刻度注记、实验台与方向性尺只服务扫读，数学仍由 ham_web_core::meters::swr_at_antenna 计算。')}</div>
-  `, { className: 's9-mlab-mask', attrs: `aria-labelledby="mlab-mask-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.mask, `交互演示 A · 表头 3:1 · 损耗 0.2–3.0 dB`) })}`;
+  `, { className: 's9-mlab-mask', attrs: `aria-labelledby="mlab-mask-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.mask, `交互演示 A · 表头 3:1 · 损耗 0.2–3.0 dB`) })}`;
 
   /* ---------- 02 校准台 ---------- */
   const solt = `${F.panel('', '', `
@@ -367,7 +367,7 @@ S9.B.pg_measurement_lab = () => {
       </div>
     </div>
     <div class="s9-mlab-foot">${F.note('SOLT 四步的标题与说明逐字照录 ham_web_core::meters::SOLT_STEPS；字母、字形、step 号与读法键只重排原文里的词。设计板静态展示第 01 步，产品页每次只显示当前步的整段说明，点「下一步」循环。')}</div>
-  `, { className: 's9-mlab-solt', attrs: `aria-labelledby="mlab-solt-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.solt, `交互演示 B · 4 件套 · 当前 01 / 04`) })}`;
+  `, { className: 's9-mlab-solt', attrs: `aria-labelledby="mlab-solt-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.solt, `交互演示 B · 4 件套 · 当前 01 / 04`) })}`;
 
   /* ---------- 03 陷阱手册 ---------- */
   const guide = `${F.panel('', '', `
@@ -376,7 +376,7 @@ S9.B.pg_measurement_lab = () => {
     <div class="s9-mlab-guide-head" aria-hidden="true"><span class="s9-mono">No.</span><span>读数症状</span><span>为什么会这样</span></div>
     <ol class="s9-mlab-traps" aria-label="读数陷阱 5 条">${S9.MLAB_PITFALLS.map(S9.mlabPitfall).join('')}</ol>
     <div class="s9-mlab-foot">${F.note('5 条标题与说明逐字照录 ham_web_core::meters::SWR_PITFALLS；说明里的 **匹配** 是 core 原文的强调标记，这里按粗体渲染，数据不改；分类词（匹配 / 馈线 / 方向性 / 功率 / 场强）只摘原文里的词。')}</div>
-  `, { className: 's9-mlab-guide', attrs: `aria-labelledby="mlab-guide-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.guide, `${C.pitfalls} 条 · 原文照录`) })}`;
+  `, { className: 's9-mlab-guide', attrs: `aria-labelledby="mlab-guide-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.guide, `${C.pitfalls} 条 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -408,7 +408,7 @@ S9.B.pg_measurement_lab = () => {
       </div>
     </div>
     <div class="s9-mlab-after-foot">${F.note('页尾前三格是缺席说明：自测与相关主题未在 core 登记，页面也未挂 ProvenanceNote；第四格是外壳的正向索引：标题与 5 条陷阱已进入 core::search。不补假按钮、假题目或假链接。')}</div>
-  `, { className: 's9-mlab-after', attrs: `aria-labelledby="mlab-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.after, '路由外壳 · 3 块缺席 + 1 条索引') })}`;
+  `, { className: 's9-mlab-after', attrs: `aria-labelledby="mlab-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.MLAB_TEXT.after, '路由外壳 · 3 块缺席 + 1 条索引') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -450,7 +450,7 @@ S9.B.pg_measurement_lab = () => {
       ${layoutCard('手机预览', 'violet', '360 / 390 / 480', '保持同一信息结构与 18 段原文；长句换行不截断，实验台、掩盖曲线与方向性尺按容器缩放，不横向滚。')}
     </div>
     <div class="s9-mlab-layouts-foot">${F.note('本页只有两段本地交互（损耗滑块、SOLT 步进），没有筛选、详情、排序、收藏或存储；「状态」只有初值、边界、重排与页尾 0 块。')}</div>
-  `, { className: 's9-mlab-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 2 段交互') })}`;
+  `, { className: 's9-mlab-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 2 段交互') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -486,7 +486,7 @@ S9.B.pg_measurement_lab = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.standards} × 2 + ${C.pitfalls} × 2；加上 15 条界面文案。实验台、曲线、刻度注记、方向性尺、SOLT 字形与陷阱分类都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题未登记，路由外壳不追加块；站内搜索是另一条数据链，已收录 6 条，不从本页发请求。')}
-  `, { className: 's9-mlab-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mlab-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -507,7 +507,7 @@ S9.B.pg_measurement_lab = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-measurement-lab-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据、交互边界与外壳行为。')}
-  `, { className: 's9-mlab-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-mlab-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -525,7 +525,7 @@ S9.B.pg_measurement_lab = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mlab-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ERROR BENCH', 'tools 族 · 本地交互') })}`;
+  `, { className: 's9-mlab-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ERROR BENCH', 'tools 族 · 本地交互') })}`;
 
   return `
   ${F.frame()}

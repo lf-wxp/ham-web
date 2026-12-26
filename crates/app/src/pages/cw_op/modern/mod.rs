@@ -19,6 +19,7 @@ mod sequence;
 use ham_web_core::cw_op::{CW_ABBREVIATIONS, CW_TIPS};
 
 use crate::i18n::{pair, tf, tp};
+use crate::kit_modern::knowledge_parts::tip_count_text;
 
 pub(crate) use page::ModernCwOpPage;
 
@@ -74,12 +75,6 @@ pub(super) static PHASES: [CwPhaseDef; 4] = [
 pub(super) fn abbr_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.cw-abbr-count", count, &[&n])
-}
-
-/// 「N 条要点」复数文案。
-fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
 }
 
 /// 「N 个阶段」复数文案。

@@ -45,7 +45,7 @@ S9.B.navmenu = () => {
         <div class="s9-row" style="gap: 6px">${F.label('当前')}${F.chip('频率划分', { tag: 'span', sm: true, on: true, extra: 'data-fab-current' })}</div>
         ${F.panel('', '', `${F.label('题目列表 / 128 条')}
           ${['业余业务频段内的发射权限', 'SSB 信号占用带宽', '同轴电缆损耗与频率关系'].map((x, i) => `<div class="s9-list-row" data-row="1" style="padding: 7px 0; font-size: 11px"><span class="s9-mono" style="color: var(--accent-ink)">${pad(120 + i * 4)}</span><span style="flex: 1">${x}</span></div>`).join('')}
-        `, { className: 's9-panel--inset', rawBody: true, attrs: `style="padding: 8px"` })}
+        `, { className: 's9-panel--inset', flush: true, attrs: `style="padding: 8px"` })}
         <div class="s9-note" style="margin-top: auto; padding-right: 44px">窄屏侧栏整块隐藏，导航交给右下悬浮按钮；不退回横滚胶囊。</div>
       </div>
       ${F.phoneDock()}

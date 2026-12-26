@@ -5,11 +5,11 @@
 
 .s9-bestiary-head-main { min-width: 0; }
 
-.s9-bestiary-title { margin: 4px 0 6px; font-size: 30px; line-height: 1.15; }
+.s9-bestiary-title { margin: 4px 0 4px; font-size: 30px; line-height: 1.15; }
 
 .s9-bestiary-sub { display: block; max-width: 64ch; }
 
-.s9-bestiary-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 10px; }
+.s9-bestiary-head-side { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 8px; }
 
 .s9-bestiary-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px; align-items: start; }
 
@@ -31,7 +31,7 @@
 
 .s9-bestiary-toolbar { position: sticky; top: 0; z-index: var(--z-local-dock); background: var(--surface); }
 
-.s9-bestiary-toolbar-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.s9-bestiary-toolbar-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 
 .s9-bestiary-toolbar-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 
@@ -49,7 +49,7 @@
 
 .s9-bestiary-row:hover { background: var(--blue-wash); }
 
-.s9-bestiary-sig { display: grid; flex: none; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; width: 64px; height: 64px; padding: 3px; border-radius: var(--r3); background: var(--screen-bg); box-shadow: var(--screen-shadow); }
+.s9-bestiary-sig { display: grid; flex: none; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; width: 64px; height: 64px; padding: 2px; border-radius: var(--r3); background: var(--screen-bg); box-shadow: var(--screen-shadow); }
 
 .s9-bestiary-sig-col { display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 2px; min-height: 0; }
 
@@ -67,9 +67,9 @@
 
 .s9-bestiary-sig-cell[data-level='6'] { background: var(--scale-7); }
 
-.s9-bestiary-row-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.s9-bestiary-row-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
-.s9-bestiary-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-size: 12px; }
+.s9-bestiary-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 12px; }
 
 .s9-bestiary-code { color: var(--accent-ink); }
 
@@ -95,7 +95,21 @@
 
 .s9-bestiary-more { display: flex; justify-content: center; padding: 14px 16px; border-top: 1px solid var(--line); }
 
+.s9-bestiary-states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+.s9-bestiary-state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border-radius: var(--r3); background: var(--surface-2); }
+
 .s9-bestiary-state .s9-bestiary-sig { width: 56px; height: 56px; opacity: .55; }
+
+.s9-bestiary-state h3 { margin: 0; font-size: 15px; }
+
+.s9-bestiary-state-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
+
+.s9-bestiary-state-icon--check { color: var(--green); }
+
+.s9-bestiary-state-icon--scan { color: var(--muted); }
+
+.s9-bestiary-contract-table { overflow-x: auto; }
 
 @media (max-width: 1023px) {
 .s9-bestiary-head { flex-direction: column; align-items: stretch; }
@@ -106,7 +120,7 @@
 
 .s9-bestiary-topic-rows { display: none; }
 
-.s9-bestiary-topic-chips { display: flex; flex-wrap: nowrap; gap: 6px; padding-bottom: 2px; overflow-x: auto; }
+.s9-bestiary-topic-chips { display: flex; flex-wrap: nowrap; gap: 4px; padding-bottom: 2px; overflow-x: auto; }
 }
 
 @media (max-width: 719px) {
@@ -114,19 +128,21 @@
 
 .s9-bestiary-toolbar { position: static; }
 
-.s9-bestiary-row { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: start; }
+.s9-bestiary-row { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; align-items: start; }
 
 .s9-bestiary-row-action { grid-column: 1 / -1; }
 
 .s9-bestiary-sig { width: 56px; height: 56px; }
+
+.s9-bestiary-states { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 639px) {
 .s9-bestiary-row { grid-template-columns: 48px minmax(0, 1fr); padding: 12px; }
 
-.s9-bestiary-sig { width: 48px; height: 48px; padding: 2px; gap: 1px; }
+.s9-bestiary-sig { width: 48px; height: 48px; padding: 2px; gap: 0px; }
 
-.s9-bestiary-sig-col { gap: 1px; }
+.s9-bestiary-sig-col { gap: 0px; }
 
 .s9-bestiary-sig-cell { height: 3px; }
 
@@ -134,7 +150,7 @@
 }
 
 @media (max-width: 479px) {
-.s9-bestiary-readouts { gap: 6px; }
+.s9-bestiary-readouts { gap: 4px; }
 
 .s9-bestiary-head-side { flex-direction: column; align-items: stretch; }
 
@@ -151,21 +167,23 @@
 
 #board[data-view='mobile'] .s9-bestiary-topic-rows { display: none; }
 
-#board[data-view='mobile'] .s9-bestiary-topic-chips { display: flex; flex-wrap: nowrap; gap: 6px; padding-bottom: 2px; overflow-x: auto; }
+#board[data-view='mobile'] .s9-bestiary-topic-chips { display: flex; flex-wrap: nowrap; gap: 4px; padding-bottom: 2px; overflow-x: auto; }
 
 #board[data-view='mobile'] .s9-bestiary-toolbar { position: static; }
 
 #board[data-view='mobile'] .s9-bestiary-toolbar-body { flex-direction: column; align-items: stretch; }
 
-#board[data-view='mobile'] .s9-bestiary-row { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; }
+#board[data-view='mobile'] .s9-bestiary-row { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; align-items: start; padding: 12px; }
 
 #board[data-view='mobile'] .s9-bestiary-row-action { grid-column: 1 / -1; }
 
-#board[data-view='mobile'] .s9-bestiary-sig { width: 48px; height: 48px; padding: 2px; gap: 1px; }
+#board[data-view='mobile'] .s9-bestiary-sig { width: 48px; height: 48px; padding: 2px; gap: 0px; }
 
-#board[data-view='mobile'] .s9-bestiary-sig-col { gap: 1px; }
+#board[data-view='mobile'] .s9-bestiary-sig-col { gap: 0px; }
 
 #board[data-view='mobile'] .s9-bestiary-sig-cell { height: 3px; }
 
 #board[data-view='mobile'] .s9-bestiary-hp { width: 100%; max-width: 160px; }
+
+#board[data-view='mobile'] .s9-bestiary-states { grid-template-columns: minmax(0, 1fr); }
 }

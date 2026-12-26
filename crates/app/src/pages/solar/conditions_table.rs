@@ -30,7 +30,7 @@ pub(super) fn ConditionsTable(conditions: Vec<BandCond>) -> impl IntoView {
     .collect();
 
   view! {
-    <Table class="min-w-[320px] text-sm">
+    <Table aria_label=crate::ui::TextValue::i18n("radio.band-conditions") class="min-w-[320px] text-sm">
       <TableHead>
         <TableRow>
           <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.band")}</TableHeader>

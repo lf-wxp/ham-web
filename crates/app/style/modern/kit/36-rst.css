@@ -18,7 +18,7 @@
   .md-rst-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
     font-size: 15px;
     line-height: 1.55;
@@ -45,7 +45,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    column-gap: 20px;
+    column-gap: var(--md-space-5);
     row-gap: 0;
   }
 
@@ -69,8 +69,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   .md-rst-page .md-article-title {
@@ -107,7 +107,7 @@
   .md-rst-scope {
     grid-column: 1;
     grid-row: 4;
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -126,14 +126,14 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-rst-head-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
@@ -152,10 +152,10 @@
   .md-rst-index {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
     max-width: 100%;
-    padding: 6px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -173,18 +173,18 @@
     display: flex;
     flex: 1 1 auto;
     align-items: stretch;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
   }
 
   .md-rst-index-jump {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding-left: 10px;
+    gap: var(--md-space-1);
+    padding-left: var(--md-space-2-5);
     border-left: 1px solid var(--md-border);
     color: var(--md-accent-ink);
     font-size: 13px;
@@ -196,9 +196,9 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-height: 32px;
-    padding: 5px 9px;
+    padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid transparent;
     border-bottom: 2px solid transparent;
     border-radius: var(--md-r-sm);
@@ -268,9 +268,9 @@
   .md-rst-report {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
-    padding: 18px;
+    padding: var(--md-panel-pad);
     border-right: 1px solid var(--md-border);
   }
 
@@ -278,7 +278,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-rst-report-kicker {
@@ -291,15 +291,15 @@
   .md-rst-report-digits {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-rst-digit {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding: 12px 12px 10px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -339,7 +339,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
+    gap: var(--md-space-2) var(--md-space-3);
   }
 
   .md-rst-report-actions .md-btn {
@@ -366,16 +366,16 @@
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    padding: 8px 18px;
+    padding: var(--md-space-2) var(--md-space-4);
   }
 
   .md-rst-form {
     display: grid;
     grid-template-columns: 78px minmax(0, 1fr) auto;
-    gap: 12px;
+    gap: var(--md-space-3);
     align-items: baseline;
     min-width: 0;
-    padding: 11px 0;
+    padding: var(--md-space-2-5) 0;
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -396,7 +396,7 @@
   .md-rst-form-main {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -429,7 +429,7 @@
 
   .md-rst-r-cell {
     min-width: 0;
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border-left: 1px solid var(--md-border);
   }
 
@@ -447,7 +447,7 @@
 
   .md-rst-r-meaning {
     min-height: 38px;
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg);
     font-size: 13px;
     line-height: 1.5;
@@ -458,7 +458,7 @@
   .md-rst-st-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: start;
   }
 
@@ -470,10 +470,10 @@
   .md-rst-row {
     display: grid;
     grid-template-columns: 28px 34px 74px minmax(0, 1fr);
-    gap: 9px;
+    gap: var(--md-space-2);
     align-items: center;
     min-height: 40px;
-    padding: 0 14px;
+    padding: 0 var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -506,7 +506,7 @@
     flex: none;
     width: 15px;
     height: 15px;
-    margin-left: 1px;
+    margin-left: 0;
   }
 
   .md-rst-code {
@@ -533,7 +533,7 @@
 
   .md-rst-drill {
     min-width: 0;
-    padding: 14px 16px 12px;
+    padding: var(--md-space-3-5) var(--md-panel-pad) var(--md-space-3);
   }
 
   .md-rst-drill + .md-rst-drill {
@@ -544,7 +544,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-rst-drill-head h3 {
@@ -564,7 +564,7 @@
   }
 
   .md-rst-drill-hint {
-    margin: 4px 0 10px;
+    margin: var(--md-space-1) 0 var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.55;
@@ -574,7 +574,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: var(--md-space-2) var(--md-space-2-5);
     min-height: 34px;
   }
 
@@ -602,8 +602,8 @@
   .md-rst-skeys {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 4px;
-    margin: 10px 0;
+    gap: var(--md-space-1);
+    margin: var(--md-space-2-5) 0;
   }
 
   /* 答后禁用只是锁定选择，正确与错选的颜色仍需可辨。 */
@@ -624,10 +624,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 4px;
+    gap: var(--md-space-1);
     height: auto;
     min-height: 44px;
-    padding: 6px 0 5px;
+    padding: var(--md-space-1-5) 0 var(--md-space-1);
     border: 1px solid var(--md-border-control);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -673,9 +673,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px 12px;
+    gap: var(--md-space-2) var(--md-space-3);
     min-height: 92px;
-    padding: 12px 14px;
+    padding: var(--md-space-3) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -699,7 +699,7 @@
   .md-rst-quiz-channel {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     color: var(--md-fg);
     font-size: 12px;
     font-weight: 600;
@@ -729,8 +729,8 @@
   .md-rst-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 10px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2-5);
   }
 
   .md-rst-option {
@@ -738,10 +738,10 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     height: auto;
     min-height: 40px;
-    padding: 7px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border-control);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -785,7 +785,7 @@
   .md-rst-option-flag {
     flex: none;
     margin-left: auto;
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -830,7 +830,7 @@
       grid-row: 5;
       align-self: auto;
       justify-self: stretch;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
 
     .md-rst-head-side {
@@ -856,13 +856,13 @@
     }
 
     .md-rst-report {
-      padding: 14px;
+      padding: var(--md-space-3-5);
       border-right: 0;
       border-bottom: 1px solid var(--md-border);
     }
 
     .md-rst-forms {
-      padding: 8px 14px;
+      padding: var(--md-space-2) var(--md-space-3-5);
     }
 
     .md-rst-r-grid {
@@ -870,7 +870,7 @@
     }
 
     .md-rst-r-cell {
-      padding: 11px 14px;
+      padding: var(--md-space-2-5) var(--md-space-3-5);
       border-top: 1px solid var(--md-border);
       border-left: 1px solid var(--md-border);
     }
@@ -926,8 +926,8 @@
   /* ---------- 手机：索引收紧、听辨 9 键改 3×3（<640） ---------- */
   @media (width < 640px) {
     .md-rst-index {
-      gap: 6px;
-      padding: 6px 8px;
+      gap: var(--md-space-1-5);
+      padding: var(--md-space-1-5) var(--md-space-2);
     }
 
     .md-rst-index-label {
@@ -935,7 +935,7 @@
     }
 
     .md-rst-index-jump {
-      padding-left: 6px;
+      padding-left: var(--md-space-1-5);
       font-size: 12px;
     }
 
@@ -955,11 +955,11 @@
     }
 
     .md-rst-report {
-      padding: 12px;
+      padding: var(--md-space-3);
     }
 
     .md-rst-digit {
-      padding: 10px 10px 8px;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2);
     }
 
     .md-rst-digit-no {
@@ -972,8 +972,8 @@
 
     .md-rst-form {
       grid-template-columns: 64px minmax(0, 1fr) auto;
-      gap: 8px;
-      padding: 10px 0;
+      gap: var(--md-space-2);
+      padding: var(--md-space-2-5) 0;
     }
 
     .md-rst-form-token {
@@ -989,13 +989,13 @@
     }
 
     .md-rst-r-cell {
-      padding: 10px 12px;
+      padding: var(--md-space-2-5) var(--md-space-3);
     }
 
     .md-rst-row {
       grid-template-columns: 28px 32px 64px minmax(0, 1fr);
-      gap: 7px;
-      padding: 0 12px;
+      gap: var(--md-space-1-5);
+      padding: 0 var(--md-space-3);
     }
 
     .md-rst-row--t {
@@ -1015,7 +1015,7 @@
     }
 
     .md-rst-drill {
-      padding: 12px;
+      padding: var(--md-space-3);
     }
 
     .md-rst-quiz-code {
@@ -1025,7 +1025,7 @@
     /* 通用现代风在 <480 视觉收起面板头 meta；设计板手机版把口径 meta 折到第二行并保持可见。 */
     .md-rst-page .md-panel-head {
       flex-wrap: wrap;
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     .md-rst-page .md-panel-head-meta {

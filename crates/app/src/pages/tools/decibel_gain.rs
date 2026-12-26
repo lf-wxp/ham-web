@@ -70,7 +70,10 @@ pub(super) fn DecibelGain() -> impl IntoView {
         <div class="mb-1.5 text-xs text-muted-foreground">
           {move || t("tools.common-db-ratios")}
         </div>
-        <Table density=crate::ui::TableDensity::Compact>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("tools.common-db-ratios")
+          density=crate::ui::TableDensity::Compact
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.db")}</TableHeader>

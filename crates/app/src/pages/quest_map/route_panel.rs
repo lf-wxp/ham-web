@@ -9,6 +9,7 @@ use leptos::prelude::*;
 use super::model::station_name;
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::ModernPanelBody;
 
 /// 路线提示面板。`now` 是当前停在的站，`next` 是通关后解锁的站；全部通关时 `now` 为 `None`。
 #[component]
@@ -18,7 +19,7 @@ pub(super) fn RoutePanel(now: Option<Stage>, next: Option<Stage>, total: usize) 
       title=Signal::derive(|| t("rpg.route-hints"))
       meta=ViewFn::from(|| t("rpg.route-order"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody stack=true>
         // 全部通关时没有「当前停在」，整个第一段不出（空 `<p>` 会白占一段 12px 间距）。
         {now
           .map(|now| {
@@ -47,7 +48,7 @@ pub(super) fn RoutePanel(now: Option<Stage>, next: Option<Stage>, total: usize) 
             {move || t("rpg.route-verdict-text")}
           </span>
         </div>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

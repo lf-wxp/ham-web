@@ -35,7 +35,7 @@
   .md-sdr-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-sdr-count > span {
@@ -57,7 +57,7 @@
   /* ---------- 页头监看：频谱柱 + 瀑布条纹 + 载波竖带 + I/Q 正交环 ---------- */
   .md-sdr-monitor {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -67,8 +67,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -78,7 +78,7 @@
   .md-sdr-screen {
     position: relative;
     height: 92px;
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     overflow: hidden;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
@@ -93,7 +93,7 @@
     left: 6px;
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 34px;
   }
 
@@ -148,9 +148,9 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 7px;
-    padding-top: 6px;
+    gap: var(--md-space-2-5);
+    margin-top: var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -163,7 +163,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
   }
@@ -172,7 +172,7 @@
     display: block;
     width: 100%;
     height: 26px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
   }
 
   .md-sdr-iq-axis {
@@ -195,7 +195,7 @@
 
   .md-sdr-monitor-note {
     flex: none;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
     white-space: nowrap;
@@ -205,8 +205,8 @@
   .md-sdr-chain {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-    padding: 0 0 4px;
+    gap: var(--md-space-3);
+    padding: 0 0 var(--md-space-1);
   }
 
   .md-sdr-node {
@@ -215,7 +215,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 10px 12px 11px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -267,7 +267,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
+    gap: var(--md-space-1) var(--md-space-1-5);
   }
 
   .md-sdr-node-no {
@@ -284,7 +284,7 @@
   }
 
   .md-sdr-node-role {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -300,7 +300,7 @@
   }
 
   .md-sdr-node-term {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: 15px;
     font-weight: 600;
@@ -308,7 +308,7 @@
   }
 
   .md-sdr-node-term i {
-    margin-left: 4px;
+    margin-left: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
     font-style: normal;
@@ -317,8 +317,8 @@
   }
 
   .md-sdr-node-figure {
-    margin-top: 7px;
-    padding: 3px 6px;
+    margin-top: var(--md-space-1-5);
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -401,7 +401,7 @@
   }
 
   .md-sdr-node-text {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.65;
@@ -412,8 +412,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 12px;
-    padding: 10px 0 0;
+    gap: var(--md-space-1) var(--md-space-3);
+    padding: var(--md-space-2-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -423,7 +423,7 @@
   }
 
   .md-sdr-chain-legend-item i {
-    margin: 0 4px;
+    margin: 0 var(--md-space-1);
     color: var(--md-border-strong);
     font-style: normal;
   }
@@ -451,8 +451,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
     background-color: var(--md-surface-2);
   }
 
@@ -476,8 +476,8 @@
   .md-sdr-soft-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 16px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3-5);
   }
 
   .md-sdr-soft-group[data-group='digital'] .md-sdr-soft-grid {
@@ -486,7 +486,7 @@
 
   .md-sdr-soft {
     min-width: 0;
-    padding: 10px 12px 11px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -496,7 +496,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-sdr-soft-no {
@@ -514,7 +514,7 @@
   }
 
   .md-sdr-soft-kind {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -530,12 +530,12 @@
   .md-sdr-soft-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-sdr-soft-chips span {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -544,7 +544,7 @@
   }
 
   .md-sdr-soft-text {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -561,8 +561,8 @@
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) minmax(280px, 400px);
     align-items: start;
-    gap: 6px 14px;
-    padding: 12px 16px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
+    padding: var(--md-space-3) var(--md-panel-pad);
     border-top: 1px solid var(--md-border);
   }
 
@@ -571,7 +571,7 @@
   }
 
   .md-sdr-web-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -589,7 +589,7 @@
   }
 
   .md-sdr-web-text {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -599,9 +599,9 @@
   .md-sdr-web-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
-    padding: 6px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -620,7 +620,7 @@
 
   .md-sdr-web-value {
     display: block;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     color: var(--md-fg);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -635,9 +635,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px 12px;
-    margin: 2px var(--md-panel-pad) var(--md-panel-pad);
-    padding: 9px 12px 10px;
+    gap: var(--md-space-1) var(--md-space-3);
+    margin: var(--md-space-0-5) var(--md-panel-pad) var(--md-panel-pad);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-2-5);
     border: 1px dashed var(--md-border-strong);
     border-radius: var(--md-r-ctl);
   }
@@ -651,7 +651,7 @@
   .md-sdr-xref-item {
     display: inline-flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     color: var(--md-fg);
     font-size: var(--md-text-xs);
   }
@@ -736,7 +736,7 @@
 
     .md-sdr-web-fields {
       grid-area: fields;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
   }
 
@@ -754,7 +754,7 @@
 
     .md-sdr-chain {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-sdr-node:nth-child(5) {
@@ -771,8 +771,8 @@
         'text figure'
         'seg figure';
       align-items: start;
-      column-gap: 12px;
-      padding: 9px 11px 10px;
+      column-gap: var(--md-space-3);
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-sdr-node-head {
@@ -798,20 +798,20 @@
 
     .md-sdr-node-seg {
       grid-area: seg;
-      margin-top: 4px;
+      margin-top: var(--md-space-1);
     }
 
     .md-sdr-soft-group-head {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-panel-pad);
     }
 
     .md-sdr-soft-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3-5);
     }
 
     .md-sdr-web-row {
-      padding: 10px 13px 11px;
+      padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-sdr-web-fields {
@@ -838,7 +838,7 @@
 
     .md-sdr-node-figure {
       max-width: 100%;
-      margin-top: 7px;
+      margin-top: var(--md-space-1-5);
     }
 
     .md-sdr-node-seg {

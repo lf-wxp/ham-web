@@ -16,7 +16,7 @@
   .md-form-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     line-height: 1.55;
   }
 
@@ -27,7 +27,7 @@
   /* ---------- 页头：左文右读数（对齐设计板 `.s9-form-head`） ---------- */
   .md-form-page .md-page-head-row {
     align-items: flex-start;
-    gap: 20px;
+    gap: var(--md-space-5);
   }
 
   .md-form-page .md-page-head-copy {
@@ -44,8 +44,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   .md-form-page .md-article-title {
@@ -87,13 +87,13 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-form-readout {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: 11px;
     letter-spacing: .04em;
@@ -112,7 +112,7 @@
   .md-form-index {
     min-width: 0;
     max-width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -123,8 +123,8 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 2px 12px;
-    padding: 0 2px 7px;
+    gap: var(--md-space-0-5) var(--md-space-3);
+    padding: 0 var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-form-index-kicker {
@@ -136,7 +136,7 @@
   .md-form-index-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
+    gap: var(--md-space-0-5) var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
@@ -157,19 +157,19 @@
   .md-form-index-list {
     display: flex;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-width: 0;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
   }
 
   .md-form-index-row {
     display: flex;
     flex: 0 0 auto;
     align-items: baseline;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     min-height: 32px;
-    padding: 5px 10px;
+    padding: var(--md-space-1) var(--md-space-2-5);
     border: 1px solid transparent;
     border-bottom: 2px solid transparent;
     border-radius: var(--md-r-sm);
@@ -215,7 +215,7 @@
     align-self: center;
     width: 1px;
     height: 20px;
-    margin: 0 4px;
+    margin: 0 var(--md-space-1);
     background-color: var(--md-border);
   }
 
@@ -229,12 +229,12 @@
   }
 
   .md-form-chapter {
-    padding: 20px 16px 6px;
+    padding: var(--md-space-5) var(--md-space-4) var(--md-space-1-5);
     scroll-margin-top: calc(var(--md-nav-h) + 96px);
   }
 
   .md-form-chapter:first-child {
-    padding-top: 14px;
+    padding-top: var(--md-space-3-5);
   }
 
   .md-form-chapter + .md-form-chapter {
@@ -244,8 +244,8 @@
   .md-form-chapter-head {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 0 4px 10px;
+    gap: var(--md-space-2-5);
+    padding: 0 var(--md-space-1) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -291,7 +291,7 @@
   .md-form-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 20px;
+    column-gap: var(--md-space-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -302,10 +302,10 @@
   .md-form-row {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr);
-    gap: 0 8px;
+    gap: 0 var(--md-space-2);
     min-width: 0;
     margin: 0;
-    padding: 12px 8px 12px 4px;
+    padding: var(--md-space-3) var(--md-space-2) var(--md-space-3) var(--md-space-1);
     color: inherit;
     text-decoration: none;
   }
@@ -331,7 +331,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
   }
 
   .md-form-row-name {
@@ -358,7 +358,7 @@
   }
 
   .md-form-expr {
-    margin-top: 4px;
+    margin-top: var(--md-space-1);
     color: var(--md-fg);
     font-family: var(--md-font-mono);
     font-size: 18px;
@@ -378,7 +378,7 @@
   }
 
   .md-form-desc {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.62;
@@ -386,7 +386,7 @@
   }
 
   .md-form-example {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -394,7 +394,7 @@
   }
 
   .md-form-example b {
-    margin-right: 5px;
+    margin-right: var(--md-space-1);
     color: var(--md-accent-ink);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
@@ -408,14 +408,14 @@
   }
 
   .md-form-row[data-units="1"] .md-form-expr {
-    margin-top: 4px;
+    margin-top: var(--md-space-1);
   }
 
   .md-form-unit-groups {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-top: 12px;
+    gap: var(--md-space-4);
+    padding-top: var(--md-space-3);
   }
 
   .md-form-unit {
@@ -425,8 +425,8 @@
   .md-form-unit-head {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    padding: 0 4px 4px;
+    gap: var(--md-space-2);
+    padding: 0 var(--md-space-1) var(--md-space-1);
   }
 
   .md-form-unit-name {
@@ -451,8 +451,8 @@
   }
 
   .md-form-chapter-note {
-    margin: 10px 4px 4px;
-    padding-left: 10px;
+    margin: var(--md-space-2-5) var(--md-space-1) var(--md-space-1);
+    padding-left: var(--md-space-2-5);
     border-left: 2px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: 11.5px;
@@ -462,8 +462,8 @@
   .md-form-end {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 18px 16px 20px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-4) var(--md-space-4) var(--md-space-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
@@ -482,7 +482,7 @@
   /* ---------- 平板：章节条收紧，静态注收起（<1024） ---------- */
   @media (width < 1024px) {
     .md-form-index {
-      padding: 7px 8px 8px;
+      padding: var(--md-space-1-5) var(--md-space-2) var(--md-space-2);
     }
 
     .md-form-index-note {
@@ -495,7 +495,7 @@
     .md-form-page .md-page-head-row {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-form-page .md-page-head-copy {
@@ -545,7 +545,7 @@
 
     .md-form-row {
       border-top: 1px solid var(--md-border);
-      padding: 11px 6px;
+      padding: var(--md-space-2-5) var(--md-space-1-5);
     }
 
     .md-form-pair:first-child .md-form-row:first-child {
@@ -561,24 +561,24 @@
     }
 
     .md-form-expr {
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
       font-size: 16px;
     }
 
     .md-form-row[data-units="1"] .md-form-expr {
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
 
     .md-form-chapter {
-      padding: 16px 12px 4px;
+      padding: var(--md-space-4) var(--md-space-3) var(--md-space-1);
     }
 
     .md-form-chapter-head {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: baseline;
-      column-gap: 8px;
-      row-gap: 2px;
+      column-gap: var(--md-space-2);
+      row-gap: var(--md-space-0-5);
     }
 
     .md-form-chapter-no {
@@ -599,7 +599,7 @@
     }
 
     .md-form-end {
-      padding: 14px 12px 16px;
+      padding: var(--md-space-3-5) var(--md-space-3) var(--md-space-4);
     }
   }
 
@@ -618,11 +618,11 @@
     }
 
     .md-form-chapter {
-      padding: 14px 10px 2px;
+      padding: var(--md-space-3-5) var(--md-space-2-5) var(--md-space-0-5);
     }
 
     .md-form-chapter-head {
-      gap: 2px 8px;
+      gap: var(--md-space-0-5) var(--md-space-2);
     }
 
     .md-form-chapter-no {
@@ -630,7 +630,7 @@
     }
 
     .md-form-row {
-      padding: 10px 4px;
+      padding: var(--md-space-2-5) var(--md-space-1);
     }
 
     .md-form-desc,

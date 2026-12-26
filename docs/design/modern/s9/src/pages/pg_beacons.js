@@ -183,7 +183,7 @@ S9.B.pg_beacons = () => {
       </div>
     </div>
     <div class="s9-bc-live-foot">${F.note(`设计板冻结在 ${S9.BC_SNAPSHOT.clock} UTC（第 ${no(slotIdx + 1)} 时隙第 ${into} 秒）；产品页每秒刷新本机 UTC 时钟与时隙高亮。呼号、位置与洲逐字取 BEACONS，时隙由 beacon_slot 取模；秒级精度见 06。`)}</div>
-  `, { className: 's9-bc-live', rawBody: true, tag: 'section', attrs: `aria-labelledby="bc-live-h" ${S9.attrI(2)}` });
+  `, { className: 's9-bc-live', flush: true, tag: 'section', attrs: `aria-labelledby="bc-live-h" ${S9.attrI(2)}` });
 
   /* ---------- 02 轮询表 ---------- */
   const roster = `${F.panel('', '', `
@@ -201,7 +201,7 @@ S9.B.pg_beacons = () => {
       }).join('')}
     </ol>
     <div class="s9-bc-rot-foot">${F.note('序号 01 → 18 就是 10 秒时隙顺序：每列自上而下，再右移一列；按洲分组会打乱收听顺序，所以一台一行。当前行由 beacon_slot 命中，不是按位置排序。')}</div>
-  `, { className: 's9-bc-rot', attrs: `aria-labelledby="bc-rot-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 轮询表 / ROTATION', `${P.beacons} 台 · 序号即时隙顺序 · 每台 ${S9.BC_SLOT_SECS} 秒`) })}`;
+  `, { className: 's9-bc-rot', attrs: `aria-labelledby="bc-rot-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 轮询表 / ROTATION', `${P.beacons} 台 · 序号即时隙顺序 · 每台 ${S9.BC_SLOT_SECS} 秒`) })}`;
 
   /* ---------- 03 波段与频率 ---------- */
   const bands = `${F.panel('', '', `
@@ -214,7 +214,7 @@ S9.B.pg_beacons = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-bc-bands-foot">${F.note('频率取 BEACON_BANDS，保留 core 的 3 位小数；顺序即原文顺序（20m → 10m）。本页不判定当前所在波段，实际以现场收讯为准。')}</div>
-  `, { className: 's9-bc-bands', attrs: `aria-labelledby="bc-band-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 波段与频率 / BANDS', `${P.bands} 个频率 · 20m → 10m · 原文照录`) })}`;
+  `, { className: 's9-bc-bands', attrs: `aria-labelledby="bc-band-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 波段与频率 / BANDS', `${P.bands} 个频率 · 20m → 10m · 原文照录`) })}`;
 
   /* ---------- 04 信号格式 ---------- */
   const widths = ['100%', '76%', '52%', '28%'];
@@ -238,7 +238,7 @@ S9.B.pg_beacons = () => {
       </div>
     </div>
     <div class="s9-bc-sig-foot">${F.note('本段与末划判读逐字取产品文案；功率阶梯只把 4 级读数按 −10 dB 的顺序摆开，不新增功率、距离或信噪比读数。')}</div>
-  `, { className: 's9-bc-sig', attrs: `aria-labelledby="bc-sig-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 信号格式 / SIGNAL FORMAT', `每台 ${S9.BC_SLOT_SECS} 秒 · 4 个约 1 秒长划 · 每级 −10 dB`) })}`;
+  `, { className: 's9-bc-sig', attrs: `aria-labelledby="bc-sig-h" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead('04 信号格式 / SIGNAL FORMAT', `每台 ${S9.BC_SLOT_SECS} 秒 · 4 个约 1 秒长划 · 每级 −10 dB`) })}`;
 
   /* ---------- 05 怎么看 ---------- */
   const how = `${F.panel('', '', `
@@ -251,7 +251,7 @@ S9.B.pg_beacons = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-bc-how-foot">${F.note('三条正文逐字取产品文案；「调谐 / 判读 / 时机」只摘正文里的词，不是新步骤，也不改变收听顺序。')}</div>
-  `, { className: 's9-bc-how', attrs: `aria-labelledby="bc-how-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 怎么看 / HOW TO LISTEN', `${P.how} 条 · 原文照录`) })}`;
+  `, { className: 's9-bc-how', attrs: `aria-labelledby="bc-how-h" ${S9.attrI(6)}`, bodyClassName: '', tag: 'section', head: F.panelHead('05 怎么看 / HOW TO LISTEN', `${P.how} 条 · 原文照录`) })}`;
 
   /* ---------- 06 精度说明 ---------- */
   const accuracy = F.panel('', '', `
@@ -260,7 +260,7 @@ S9.B.pg_beacons = () => {
       <h3 class="s9-bc-acc-title" id="bc-acc-h">精度说明</h3>
     </div>
     <p class="s9-bc-acc-text">时隙按本地时钟估算并向下取整，实际相位可能存在秒级偏差；信标实际是否在线以现场收讯为准。</p>
-  `, { rawBody: true, tag: 'section', className: 's9-bc-acc', attrs: `aria-labelledby="bc-acc-h" ${S9.attrI(7)}` });
+  `, { flush: true, tag: 'section', className: 's9-bc-acc', attrs: `aria-labelledby="bc-acc-h" ${S9.attrI(7)}` });
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-bc-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
@@ -278,7 +278,7 @@ S9.B.pg_beacons = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '本路由未登记 topic_quiz::TOPIC_TOPS 与 related::RELATED：页尾既没有「自测 3 题」，也没有「相关主题」，板内不画假按钮。', 'after')}
     </div>
     <div class="s9-bc-layouts-foot">${F.note('本页只有 UTC 时钟一个实时输入；设计板用静态快照，产品页每秒刷新。没有加载 / 错误 / 空态，也没有筛选、详情、收藏或本地存储 —— 「状态」只剩版式重排与当前时隙高亮。')}</div>
-  `, { className: 's9-bc-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个无页尾状态') })}`;
+  `, { className: 's9-bc-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个无页尾状态') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -306,7 +306,7 @@ S9.B.pg_beacons = () => {
     ${F.note(contract.note)}
     ${F.note('轮转盘、时隙进度条、序号、结构读数与功率阶梯都是版式层：core 只有 18 + 5 + 4 条原文与两个时长常量；派生层不改写任何读数。')}
     ${F.note('本路由不在 topic_quiz::TOPIC_TOPS / related::RELATED 中，页尾不追加外壳块；板内不画搜索框、筛选、详情或假按钮。')}
-  `, { className: 's9-bc-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-bc-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -324,7 +324,7 @@ S9.B.pg_beacons = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-bc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 实时时钟速查') })}`;
+  `, { className: 's9-bc-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 实时时钟速查') })}`;
 
   return `
   ${F.frame()}

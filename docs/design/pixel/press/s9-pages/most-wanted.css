@@ -60,8 +60,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-rare-title {
@@ -84,7 +84,7 @@
 }
 
 .s9-rare-sub {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--fg);
   font-size: 13.5px;
   line-height: 1.6;
@@ -103,7 +103,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -116,8 +116,8 @@
 .s9-rare-readpath span[role='listitem'] {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 4px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--fg);
@@ -132,12 +132,12 @@
 .s9-rare-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-rare-bound {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.6;
@@ -187,8 +187,8 @@
 .s9-rare-ladder {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-rare-ladder-band {
@@ -196,7 +196,7 @@
   grid-template-columns: 34px minmax(0, 1fr) auto 76px;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--rare-tone);
   border-radius: var(--r2);
@@ -231,8 +231,8 @@
 .s9-rare-specimen-ticks {
   display: grid;
   grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 3px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 8px;
 }
 
 .s9-rare-specimen-ticks i {
@@ -245,7 +245,7 @@
 }
 
 .s9-rare-specimen-note {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
@@ -256,7 +256,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 9px;
+  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px dashed var(--rule);
   color: var(--muted);
@@ -307,9 +307,9 @@
 .s9-rare-readout-cell {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-left: 1px solid var(--line);
 }
 
@@ -320,7 +320,7 @@
 .s9-rare-readout-value {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
   color: var(--rare-ink);
 }
 
@@ -351,7 +351,7 @@
 
 .s9-rare-intro-p {
   max-width: 96ch;
-  margin: 10px 16px 0;
+  margin: 8px 16px 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.65;
@@ -361,17 +361,17 @@
 .s9-rare-foot {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 16px 14px;
+  gap: 2px;
+  padding: 8px 16px 14px;
 }
 
 .s9-rare-live-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin: 10px 16px 0;
-  padding: 7px 10px;
+  gap: 4px 8px;
+  margin: 8px 16px 0;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -410,7 +410,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  margin: 9px 16px 0;
+  margin: 8px 16px 0;
   color: var(--muted);
   font-size: 9px;
   letter-spacing: .04em;
@@ -438,7 +438,7 @@
   align-items: center;
   gap: 8px;
   min-height: 29px;
-  padding: 3px 6px;
+  padding: 2px 4px;
   border-bottom: 1px dashed var(--rule);
 }
 
@@ -509,8 +509,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 14px;
-  margin: 10px 16px 0;
-  padding: 11px 12px;
+  margin: 8px 16px 0;
+  padding: 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -548,7 +548,7 @@
 .s9-rare-progress {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -556,7 +556,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 8px;
+  gap: 2px 8px;
   color: var(--muted);
   font-size: 11px;
 }
@@ -577,7 +577,7 @@
 .s9-rare-progress-sub {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 10px;
+  gap: 2px 8px;
   color: var(--muted);
   font-size: 10px;
 }
@@ -590,11 +590,11 @@
 .s9-rare-groups {
   display: flex;
   flex-direction: column;
-  margin: 6px 16px 0;
+  margin: 4px 16px 0;
 }
 
 .s9-rare-group {
-  padding: 8px 0 6px;
+  padding: 8px 0 4px;
   border-top: 1px solid var(--line);
 }
 
@@ -607,7 +607,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  padding: 0 2px 6px;
+  padding: 0 2px 4px;
 }
 
 .s9-rare-group-head h4 {
@@ -647,7 +647,7 @@
 .s9-rare-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
   min-height: 34px;
   padding: 4px 8px;
@@ -706,7 +706,7 @@
 .s9-rare-notes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 10px 16px 0;
+  margin: 8px 16px 0;
 }
 
 .s9-rare-note-col {
@@ -725,7 +725,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 8px;
-  padding-bottom: 7px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -803,6 +803,138 @@
   line-height: 1.6;
 }
 
+.s9-rare-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.s9-rare-after-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-left: 1px solid var(--line);
+}
+
+.s9-rare-after-cell:first-child {
+  border-left: 0;
+}
+
+.s9-rare-after-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: .05em;
+}
+
+.s9-rare-after-no {
+  color: var(--muted);
+}
+
+.s9-rare-after-flag {
+  color: var(--accent-ink);
+}
+
+.s9-rare-after-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--accent-ink);
+}
+
+.s9-rare-after-num {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.s9-rare-after-unit {
+  font-size: 10px;
+}
+
+.s9-rare-after-cell h4 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.s9-rare-after-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+.s9-rare-after-foot {
+  padding: 8px 16px 14px;
+}
+
+.s9-rare-demos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.s9-rare-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--rare-tone);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+}
+
+.s9-rare-demo-label {
+  color: var(--rare-ink);
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.s9-rare-demo p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.s9-rare-demo-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s9-rare-demo-skel i {
+  height: 7px;
+  border-radius: 1px;
+  background: var(--surface-3);
+}
+
+.s9-rare-demo-skel i:nth-child(2) {
+  width: 82%;
+}
+
+.s9-rare-demo-skel i:nth-child(3) {
+  width: 62%;
+}
+
+.s9-rare-demo-link {
+  color: var(--blue);
+  font-size: 9.5px;
+  letter-spacing: .03em;
+}
+
+.s9-rare-tw {
+  margin: 12px 16px 0;
+  overflow-x: auto;
+}
+
 @media (max-width: 1200px) {
 .s9-rare-head-side {
     width: 330px;
@@ -834,6 +966,10 @@
 }
 
 @media (max-width: 900px) {
+.s9-rare-demos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
 .s9-rare-notes-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -845,6 +981,15 @@
 .s9-rare-note-col + .s9-rare-note-col {
     margin-top: 14px;
     padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+.s9-rare-after-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+.s9-rare-after-cell + .s9-rare-after-cell {
     border-top: 1px solid var(--line);
     border-left: 0;
   }
@@ -893,7 +1038,7 @@
   }
 
 .s9-rare-intro-p {
-    margin: 9px 12px 0;
+    margin: 8px 12px 0;
   }
 
 .s9-rare-live-status {
@@ -926,6 +1071,11 @@
     margin-left: 12px;
   }
 
+.s9-rare-tw {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
 .s9-rare-foot {
     padding-right: 12px;
     padding-left: 12px;
@@ -938,7 +1088,7 @@
   }
 
 .s9-rare-readout-cell {
-    padding: 9px 10px;
+    padding: 8px 8px;
   }
 
 .s9-rare-readout-value b {
@@ -950,8 +1100,8 @@
   }
 
 .s9-rare-live-status {
-    gap: 4px 6px;
-    padding: 6px 8px;
+    gap: 4px 4px;
+    padding: 4px 8px;
   }
 
 .s9-rare-live-count {
@@ -969,7 +1119,7 @@
 .s9-rare-live-row {
     grid-template-columns: 22px minmax(0, 1fr);
     gap: 4px;
-    padding: 3px 2px;
+    padding: 2px 2px;
   }
 
 .s9-rare-live-adif {
@@ -1001,6 +1151,10 @@
 .s9-rare-logflag {
     min-width: 28px;
     font-size: 8px;
+  }
+
+.s9-rare-after-num {
+    font-size: 26px;
   }
 }
 
@@ -1048,7 +1202,7 @@
 #board[data-view='mobile'] .s9-rare-live-row {
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 4px;
-  padding: 3px 2px;
+  padding: 2px 2px;
 }
 
 #board[data-view='mobile'] .s9-rare-live-adif {
@@ -1097,6 +1251,19 @@
   visibility: visible;
 }
 
+#board[data-view='mobile'] .s9-rare-after-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-rare-after-cell + .s9-rare-after-cell {
+  border-top: 1px solid var(--line);
+  border-left: 0;
+}
+
+#board[data-view='mobile'] .s9-rare-demos {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 #board[data-view='mobile'] .s9-rare-intro-p {
   margin-right: 12px;
   margin-left: 12px;
@@ -1127,6 +1294,11 @@
   margin-left: 12px;
 }
 
+#board[data-view='mobile'] .s9-rare-tw {
+  margin-right: 12px;
+  margin-left: 12px;
+}
+
 #board[data-view='mobile'] .s9-rare-foot {
   padding-right: 12px;
   padding-left: 12px;
@@ -1137,7 +1309,7 @@
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-rare-readout-cell {
-  padding: 9px 10px;
+  padding: 8px 8px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-rare-readout-value b {
@@ -1147,7 +1319,7 @@
 #board[data-view='mobile'][data-mw='360'] .s9-rare-live-row {
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 4px;
-  padding: 3px 2px;
+  padding: 2px 2px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-rare-live-adif {
@@ -1160,5 +1332,9 @@
 
 #board[data-view='mobile'][data-mw='360'] .s9-rare-name {
   font-size: 11.5px;
+}
+
+#board[data-view='mobile'][data-mw='360'] .s9-rare-after-num {
+  font-size: 26px;
 }
 }

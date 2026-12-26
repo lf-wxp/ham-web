@@ -61,8 +61,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-diy-title {
@@ -106,7 +106,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -119,8 +119,8 @@
 .s9-diy-readpath span[role='listitem'] {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 4px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -137,8 +137,8 @@
 .s9-diy-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-diy-bound {
@@ -146,7 +146,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding-left: 8px;
   border-left: 2px solid var(--line-strong);
   color: var(--muted);
@@ -172,7 +172,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -195,7 +195,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 7px 10px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -234,8 +234,8 @@
 .s9-diy-roster-foot {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px 10px 9px;
+  gap: 4px;
+  padding: 8px 8px 8px;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -292,9 +292,9 @@
 .s9-diy-readout-cell {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
-  padding: 9px 12px 10px;
+  padding: 8px 12px 8px;
   border-top: 2px solid var(--diy-tone);
   border-left: 1px solid var(--line);
 }
@@ -346,15 +346,15 @@
 .s9-diy-filters {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .s9-diy-filter {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  padding: 9px 10px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -365,7 +365,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 6px;
+  gap: 2px 4px;
 }
 
 .s9-diy-filter-label {
@@ -383,7 +383,7 @@
 .s9-diy-filter-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-diy-filter-result {
@@ -392,7 +392,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -400,7 +400,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 9px;
+  gap: 4px 8px;
   min-width: 0;
 }
 
@@ -424,7 +424,7 @@
 .s9-diy-note-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 16px;
+  gap: 2px 16px;
 }
 
 .s9-diy-foot {
@@ -435,7 +435,7 @@
   display: grid;
   place-items: center;
   gap: 4px;
-  padding: 22px 12px;
+  padding: 20px 12px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -493,8 +493,8 @@
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
   align-items: start;
-  gap: 5px 10px;
-  padding: 11px 14px 10px;
+  gap: 4px 8px;
+  padding: 12px 14px 8px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
@@ -541,7 +541,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   grid-column: 2;
   min-width: 0;
 }
@@ -550,7 +550,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r1);
   color: var(--muted);
@@ -571,7 +571,7 @@
 .s9-diy-order-flag {
   display: none;
   align-items: center;
-  padding: 1px 5px;
+  padding: 0px 4px;
   border: 1px solid var(--green);
   border-radius: var(--r1);
   color: var(--green);
@@ -610,7 +610,7 @@
 .s9-diy-order-side {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   padding-left: 16px;
 }
@@ -621,7 +621,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 8px;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .s9-diy-block-head h4 {
@@ -661,7 +661,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
+  gap: 2px 4px;
   min-width: 0;
 }
 
@@ -690,7 +690,7 @@
   display: grid;
   grid-template-columns: 78px minmax(0, 1fr);
   gap: 8px;
-  padding: 5px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -717,8 +717,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  margin: 1px 4px 1px 0;
-  padding: 0 5px;
+  margin: 0px 4px 0px 0;
+  padding: 0 4px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--surface);
@@ -734,13 +734,13 @@
 .s9-diy-links {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-diy-link {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   color: var(--accent-ink);
   font-size: 12.5px;
   line-height: 1.45;
@@ -754,7 +754,7 @@
 
 .s9-diy-ext {
   flex: none;
-  padding: 0 3px;
+  padding: 0 2px;
   border: 1px solid currentColor;
   border-radius: 2px;
   font-size: 8.5px;
@@ -764,7 +764,7 @@
 
 .s9-diy-site {
   flex: none;
-  padding: 0 3px;
+  padding: 0 2px;
   border: 1px solid currentColor;
   border-radius: 2px;
   font-size: 8.5px;
@@ -781,7 +781,7 @@
 }
 
 .s9-diy-test-list li {
-  margin: 3px 0;
+  margin: 2px 0;
   padding-left: 2px;
   overflow-wrap: anywhere;
 }
@@ -801,8 +801,8 @@
 
 .s9-diy-pitfall-list li {
   display: flex;
-  gap: 6px;
-  margin: 3px 0;
+  gap: 4px;
+  margin: 2px 0;
 }
 
 .s9-diy-pitfall-list li:before {
@@ -821,7 +821,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 9px 14px 10px;
+  padding: 8px 14px 8px;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -830,7 +830,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 8px;
+  gap: 4px 8px;
   min-width: 0;
 }
 
@@ -871,9 +871,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding: 9px 10px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--diy-tone);
   border-radius: var(--r2);
@@ -911,9 +911,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 8px;
+  gap: 2px 8px;
   min-width: 0;
-  padding: 9px 10px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--red);
   border-radius: var(--r2);
@@ -946,6 +946,10 @@
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
+}
+
+.s9-diy-tw {
+  overflow-x: auto;
 }
 
 .s9-diy-flow-panel .s9-foot {
@@ -994,13 +998,13 @@
 
 .s9-diy-bom {
     padding-right: 0;
-    padding-bottom: 11px;
+    padding-bottom: 12px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
 .s9-diy-order-side {
-    padding-top: 11px;
+    padding-top: 12px;
     padding-left: 0;
   }
 }
@@ -1019,7 +1023,7 @@
   }
 
 .s9-diy-readout-cell {
-    padding: 8px 10px 9px;
+    padding: 8px 8px 8px;
   }
 
 .s9-diy-readout-value b {
@@ -1032,7 +1036,7 @@
 
 .s9-diy-order-head {
     grid-template-columns: 36px minmax(0, 1fr);
-    padding: 10px 11px 9px;
+    padding: 8px 12px 8px;
   }
 
 .s9-diy-order-no {
@@ -1047,7 +1051,7 @@
 
 .s9-diy-order-meta {
     grid-column: 1 / -1;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 
 .s9-diy-order-state {
@@ -1055,11 +1059,11 @@
   }
 
 .s9-diy-order-body {
-    padding: 10px 11px;
+    padding: 8px 12px;
   }
 
 .s9-diy-order-foot {
-    padding: 8px 11px 9px;
+    padding: 8px 12px 8px;
   }
 
 .s9-diy-rail {
@@ -1103,13 +1107,13 @@
 
 #board[data-view='mobile'] .s9-diy-bom {
   padding-right: 0;
-  padding-bottom: 11px;
+  padding-bottom: 12px;
   border-right: 0;
   border-bottom: 1px solid var(--line);
 }
 
 #board[data-view='mobile'] .s9-diy-order-side {
-  padding-top: 11px;
+  padding-top: 12px;
   padding-left: 0;
 }
 

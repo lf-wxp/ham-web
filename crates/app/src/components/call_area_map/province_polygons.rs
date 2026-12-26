@@ -12,7 +12,10 @@ use crate::i18n::tf;
 ///
 /// 悬停提示是省名 + 分区号，省名走知识库译文，切语言后跟着变。点击回传它所属的分区号
 /// （选不选由调用方决定，便于再点一次取消）。
-pub(super) fn province_polygons(d: &Drawn<'_>, on_select: Callback<String>) -> impl IntoView {
+pub(super) fn province_polygons(
+  d: &Drawn<'_>,
+  on_select: Callback<String>,
+) -> impl IntoView + use<> {
   let area = d.province.area;
   let name = d.province.name;
   let fill = call_area_color(area);

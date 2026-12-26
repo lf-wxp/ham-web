@@ -184,11 +184,9 @@ pub(super) fn DirectionTable(result: Memo<Option<NecResult>>) -> impl IntoView {
                   <div data-slot="nec-direction">
                     <Table
                       density=TableDensity::Compact
-                      wrapper_class="max-h-[28rem]"
+                      wrapper_class="max-h-[28rem] md-table-edge"
                       class="min-w-[560px]"
-                      aria_label=Signal::derive(|| t("tools.nec-direction-title"))
-                      tabindex="0"
-                      role="region"
+                      aria_label=crate::ui::TextValue::i18n("tools.nec-direction-title")
                     >
                       <TableHead>
                         <TableRow>
@@ -338,16 +336,13 @@ pub(super) fn DirectionTable(result: Memo<Option<NecResult>>) -> impl IntoView {
                 })
                 .collect_view();
               // 限高写在 `Table` 的 `wrapper_class` 上，而不是外面再包一层 `overflow-auto`：
-              // 嵌套两层滚动容器会让横向滚动条落在 250 行表格的最底部，且外层不可聚焦，
-              // 键盘用户滚不动。`tabindex` + `role="region"` + 名称让它可聚焦、可读出。
+              // 嵌套两层会让横向滚动条落在 250 行表格的最底部，键盘焦点也会停错层。
               view! {
                 <Table
                   class="min-w-[560px]"
                   wrapper_class="max-h-[28rem]"
                   density=crate::ui::TableDensity::Compact
-                  aria_label=Signal::derive(|| t("tools.nec-direction-title"))
-                  tabindex="0"
-                  role="region"
+                  aria_label=crate::ui::TextValue::i18n("tools.nec-direction-title")
                 >
                   <TableHead>
                     <TableRow>

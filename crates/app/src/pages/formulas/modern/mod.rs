@@ -22,6 +22,7 @@ use ham_web_core::text::format_ordinal as chapter_no;
 use ham_web_core::unit_conversions::UNIT_CONVERSION_GROUPS;
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 use crate::util::{self, document};
 
 pub(super) use page::ModernFormulas;
@@ -119,8 +120,7 @@ pub(super) fn chapter_name(entry: &IndexEntry) -> String {
 
 /// 「N 条」的复数文案（公式页专用；不与首页 / DX 的裸数字读数共用键）。
 pub(super) fn rows_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(count)
 }
 
 /// 「N 项」的复数文案（单位换算条目）。

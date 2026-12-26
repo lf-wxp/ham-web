@@ -86,7 +86,7 @@
   .md-co-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-co-count > span {
@@ -111,7 +111,7 @@
   /* 协调链：只表层级顺序与职责，不是导航 */
   .md-co-chain {
     width: 100%;
-    padding: 9px 10px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -121,8 +121,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -136,8 +136,8 @@
   .md-co-chain-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin: 6px 0 0;
+    gap: var(--md-space-0-5);
+    margin: var(--md-space-1-5) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -146,8 +146,8 @@
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 6px;
-    padding: 3px 0;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-0-5) 0;
   }
 
   .md-co-chain-no {
@@ -169,7 +169,7 @@
   }
 
   .md-co-chain-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -185,20 +185,20 @@
   .md-co-concepts-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
+    gap: 0;
     background-color: var(--md-border);
   }
 
   .md-co-concept {
     min-width: 0;
-    padding: 12px 14px 13px;
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-3);
     background-color: var(--md-surface);
   }
 
   .md-co-concept-head {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-co-concept-no {
@@ -216,7 +216,7 @@
   }
 
   .md-co-concept-def {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.6;
@@ -227,7 +227,7 @@
   .md-co-ladder {
     position: relative;
     margin: 0;
-    padding: 8px 16px 4px;
+    padding: var(--md-space-2) var(--md-space-4) var(--md-space-1);
     list-style: none;
   }
 
@@ -244,8 +244,8 @@
   .md-co-tier {
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr);
-    gap: 12px;
-    padding: 8px 0 10px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-2) 0 var(--md-space-2-5);
   }
 
   .md-co-tier-no {
@@ -255,7 +255,7 @@
     justify-content: center;
     width: 32px;
     height: 24px;
-    margin-top: 1px;
+    margin-top: 0;
     border: 1px solid color-mix(in srgb, var(--co-scope) 45%, var(--md-border));
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface);
@@ -273,7 +273,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-co-tier-head h3 {
@@ -284,7 +284,7 @@
   }
 
   .md-co-tier-scope {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--co-scope) 10%, transparent);
     color: var(--co-scope-ink);
@@ -295,7 +295,7 @@
   .md-co-tier-role {
     margin-left: auto;
     max-width: 100%;
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -305,7 +305,7 @@
   }
 
   .md-co-tier-body p {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.6;
@@ -323,15 +323,15 @@
 
   .md-co-matrix th,
   .md-co-matrix td {
-    padding: 11px 16px 12px;
+    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-3);
     border-bottom: 1px solid var(--md-rule);
     text-align: left;
     vertical-align: top;
   }
 
   .md-co-matrix thead th {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: var(--md-space-2);
+    padding-bottom: var(--md-space-2);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -353,6 +353,21 @@
     font-weight: 400;
   }
 
+  /* 表格贴面板内沿：首 / 末列单元格保留 14px，表格模式（≥480）才生效。 */
+  @media (width >= 480px) {
+    .md-co-matrix thead th:first-child,
+    .md-co-matrix tbody th:first-child,
+    .md-co-matrix tbody td:first-child {
+      padding-left: var(--md-panel-pad);
+    }
+
+    .md-co-matrix thead th:last-child,
+    .md-co-matrix tbody th:last-child,
+    .md-co-matrix tbody td:last-child {
+      padding-right: var(--md-panel-pad);
+    }
+  }
+
   .md-co-matrix tbody tr:nth-child(even) > * {
     background-color: color-mix(in srgb, var(--md-surface-2) 62%, transparent);
   }
@@ -366,7 +381,7 @@
 
   .md-co-band {
     display: block;
-    margin-top: 1px;
+    margin-top: 0;
     color: var(--md-fg);
     font-size: 17px;
     font-weight: 400;
@@ -385,14 +400,14 @@
   .md-co-matrix-read {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);
-    gap: 10px;
-    padding: 11px 16px 12px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
   }
 
   .md-co-read-label {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-accent-ink);
     font-size: var(--md-text-3xs);
     letter-spacing: .04em;
@@ -401,7 +416,7 @@
   .md-co-read-body {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-co-read-body p {
@@ -416,8 +431,8 @@
   .md-co-lanes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px 12px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4) var(--md-space-3);
   }
 
   .md-co-lane {
@@ -434,8 +449,8 @@
   .md-co-lane-head {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 10px 12px 9px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--co-wash);
   }
@@ -468,7 +483,7 @@
 
   .md-co-lane-en {
     display: block;
-    margin-top: 1px;
+    margin-top: 0;
     color: var(--md-fg-muted);
     font-size: 9px;
     letter-spacing: .05em;
@@ -484,13 +499,13 @@
   .md-co-lane-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-1-5) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-co-lane-who {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--co-tone) 10%, transparent);
     color: var(--co-ink);
@@ -506,15 +521,15 @@
   .md-co-steps {
     flex: 1 1 auto;
     margin: 0;
-    padding: 3px 12px 0;
+    padding: var(--md-space-0-5) var(--md-space-3) 0;
     list-style: none;
   }
 
   .md-co-step {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr);
-    gap: 7px;
-    padding: 8px 0;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-2) 0;
     border-bottom: 1px solid var(--md-rule);
   }
 
@@ -523,7 +538,7 @@
   }
 
   .md-co-step-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--co-ink);
     font-size: 9.5px;
     letter-spacing: .03em;
@@ -537,7 +552,7 @@
   }
 
   .md-co-step-body p {
-    margin: 2px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -545,8 +560,8 @@
   }
 
   .md-co-step--handoff {
-    margin: 0 -12px;
-    padding: 8px 12px;
+    margin: 0 calc(-1 * var(--md-space-3));
+    padding: var(--md-space-2) var(--md-space-3);
     border-top: 1px solid color-mix(in srgb, var(--md-gold) 28%, var(--md-border));
     border-bottom: 0;
     background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
@@ -558,7 +573,7 @@
 
   .md-co-lane-foot {
     margin: auto 0 0;
-    padding: 8px 12px 10px;
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     background-color: var(--md-surface);
     color: var(--md-fg-muted);
@@ -570,9 +585,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px 8px;
-    margin: 0 16px 12px;
-    padding: 9px 11px;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin: 0 var(--md-panel-pad) var(--md-space-3);
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid color-mix(in srgb, var(--md-gold) 32%, var(--md-border));
     border-radius: var(--md-r-sm);
     background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
@@ -585,7 +600,7 @@
   }
 
   .md-co-handoff-chip {
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--co-tone) 35%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--co-ink);
@@ -600,7 +615,7 @@
 
   .md-co-handoff p {
     flex-basis: 100%;
-    margin: 2px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -608,31 +623,21 @@
 
   /* ---------- 05 要点与边界 ---------- */
   .md-co-tips {
-    margin: 0;
-    padding: 3px 16px 2px;
-    list-style: none;
+    padding: var(--md-space-0-5) var(--md-panel-pad) var(--md-space-0-5);
   }
 
   .md-co-tip {
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr);
-    gap: 8px;
-    padding: 9px 0;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) 0;
     border-bottom: 1px solid var(--md-rule);
   }
 
-  .md-co-tip:last-child {
-    border-bottom: 0;
-  }
-
   .md-co-tip-no {
-    padding-top: 3px;
-    color: var(--md-accent-ink);
+    padding-top: var(--md-space-0-5);
     font-size: 9.5px;
   }
 
   .md-co-tip p {
-    margin: 0;
     color: var(--md-fg);
     font-size: 13px;
     line-height: 1.6;
@@ -642,9 +647,9 @@
   .md-co-boundary {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);
-    gap: 12px;
-    margin: 4px 16px 12px;
-    padding: 10px 12px;
+    gap: var(--md-space-3);
+    margin: var(--md-space-1) var(--md-panel-pad) var(--md-space-3);
+    padding: var(--md-space-2-5) var(--md-space-3);
     border-left: 3px solid var(--md-gold);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
@@ -653,7 +658,7 @@
   .md-co-boundary-key {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-co-boundary-key span:first-child {
@@ -691,12 +696,12 @@
     .md-co-chain-list {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-co-chain-row {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2px;
+      gap: var(--md-space-0-5);
     }
 
     /* 平板 5 列时列宽只有约 100px，西语长职责在列内折行，不撑出页面。 */
@@ -719,13 +724,13 @@
       display: flex;
       flex-direction: row;
       flex-wrap: wrap;
-      gap: 4px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
     }
 
     .md-co-chain-row {
       display: flex;
       align-items: baseline;
-      gap: 4px;
+      gap: var(--md-space-1);
     }
 
     .md-co-chain-role {
@@ -737,7 +742,7 @@
     }
 
     .md-co-ladder {
-      padding: 8px 13px 4px;
+      padding: var(--md-space-2) var(--md-space-3) var(--md-space-1);
     }
 
     .md-co-ladder::before {
@@ -746,7 +751,7 @@
 
     .md-co-tier {
       grid-template-columns: 30px minmax(0, 1fr);
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     .md-co-tier-no {
@@ -758,21 +763,21 @@
     }
 
     .md-co-lanes {
-      padding: 12px 13px 10px;
+      padding: var(--md-space-3) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-co-handoff {
-      margin: 0 13px 11px;
+      margin: 0 var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-co-tips {
-      padding: 3px 13px 2px;
+      padding: var(--md-space-0-5) var(--md-panel-pad) var(--md-space-0-5);
     }
 
     .md-co-boundary {
       grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
-      margin: 4px 13px 11px;
+      gap: var(--md-space-1);
+      margin: var(--md-space-1) var(--md-panel-pad) var(--md-space-2-5);
     }
   }
 
@@ -783,7 +788,7 @@
     }
 
     .md-co-concept {
-      padding: 11px 13px 12px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-co-matrix-wrap {
@@ -796,7 +801,7 @@
 
     .md-co-matrix-read {
       grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
+      gap: var(--md-space-1);
     }
   }
 }

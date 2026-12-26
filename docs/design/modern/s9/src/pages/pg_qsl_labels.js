@@ -205,7 +205,7 @@ S9.qlLabelHtml = (label, layout, from) => {
       <span class="s9-qll-label-to"><i>To Radio</i> <b>${escText(label.call)}</b></span>
       <span class="s9-qll-label-conf">Confirming QSO</span>
     </div>
-    <table class="s9-qll-label-table">
+    <table class="s9-qll-label-table" aria-label="${escText(label.call)} 通联明细${label.parts > 1 ? `（${label.part}/${label.parts}）` : ''}">
       <thead><tr><th>Date</th><th>UTC</th><th>MHz</th><th>Mode</th><th>RST</th></tr></thead>
       <tbody>${label.rows.map((e) => `<tr>
         <td>${escText(e.date)}</td><td>${escText(e.time)}</td>
@@ -310,9 +310,9 @@ S9.qlIndexHtml = (q) => {
       `<button class="s9-qll-loc" data-act="qll-jump" data-ql-target="${l.id}" aria-label="定位到第 ${l.id.slice(1)} 张标签 ${escText(l.call)}">${F.iconSvg('arrow', { className: 's9-ico-inline' })}</button>`,
     ];
   });
-  return `<div class="s9-qll-table-wrap" tabindex="0" role="region" aria-label="标签索引表（可横向滚动）">
-    ${F.table(['#', '呼号', '通联', '日期', '页·位', '定位'], rows, { density: 'compact', monoFirstCol: false })}
-  </div>`;
+  return F.table(['#', '呼号', '通联', '日期', '页·位', '定位'], rows, {
+    scrollClass: 's9-qll-table-wrap', ariaLabel: '标签索引表', density: 'compact', monoFirstCol: false,
+  });
 };
 
 S9.qlHandoffHtml = (q) => {
@@ -627,7 +627,7 @@ S9.B.pg_qsl_labels = () => {
         <span class="s9-qll-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-qll-index', rawBody: true, attrs: `aria-label="QSL 标签打印页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-qll-index', flush: true, attrs: `aria-label="QSL 标签打印页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const job = `${F.panel('', '', `
     <div class="s9-qll-job-body">
@@ -668,7 +668,7 @@ S9.B.pg_qsl_labels = () => {
       </div>
       <div class="s9-qll-station" id="ql-station">${S9.qlStationHtml()}</div>
     </div>
-  `, { className: 's9-qll-job', attrs: `id="qll-job" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('01 · 出片单 / JOB', 'logbook · 本地') })}`;
+  `, { className: 's9-qll-job', attrs: `id="qll-job" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('01 · 出片单 / JOB', 'logbook · 本地') })}`;
 
   const stock = `${F.panel('', '', `
     <div class="s9-qll-stock-body">
@@ -677,7 +677,7 @@ S9.B.pg_qsl_labels = () => {
       </div>
       <p class="s9-qll-stock-foot">版式决定每张容量与每页张数；换版式会重新分页，跳过张数按新每页上限收口。</p>
     </div>
-  `, { className: 's9-qll-stock-panel', attrs: `id="qll-stock" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('02 · 版式 / STOCK', `${S9.QL_LAYOUTS.length} 种 Avery 标签纸`) })}`;
+  `, { className: 's9-qll-stock-panel', attrs: `id="qll-stock" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('02 · 版式 / STOCK', `${S9.QL_LAYOUTS.length} 种 Avery 标签纸`) })}`;
 
   const setup = `<div class="s9-qll-setup" ${S9.attrI(3)}>${job}${stock}</div>`;
 
@@ -692,18 +692,18 @@ S9.B.pg_qsl_labels = () => {
       </span>
     </div>
     <div class="s9-qll-sheets" id="ql-sheets">${S9.qlSheetsHtml(q, from)}</div>
-  `, { className: 's9-qll-sheets-panel', attrs: `id="qll-sheets" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('03 · 拼版台 / IMPOSITION', `<span id="ql-sheet-meta">${l.name} · ${l.paper} · ${l.cols}×${l.rows} · 每页 ${q.perPage} 张</span>`) })}`;
+  `, { className: 's9-qll-sheets-panel', attrs: `id="qll-sheets" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('03 · 拼版台 / IMPOSITION', `<span id="ql-sheet-meta">${l.name} · ${l.paper} · ${l.cols}×${l.rows} · 每页 ${q.perPage} 张</span>`) })}`;
 
   const handoff = `${F.panel('', '', `
     <div class="s9-qll-handoff-panel" id="ql-handoff">${S9.qlHandoffHtml(q)}</div>
-  `, { className: 's9-qll-handoff', attrs: `id="qll-handoff" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('04 · 寄出登记 / HANDOFF', '写 QSL_SENT · 本地') })}`;
+  `, { className: 's9-qll-handoff', attrs: `id="qll-handoff" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('04 · 寄出登记 / HANDOFF', '写 QSL_SENT · 本地') })}`;
 
   const labels = `${F.panel('', '', `
     <div class="s9-qll-labels-body">
       <div id="ql-index-body">${S9.qlIndexHtml(q)}</div>
       <p class="s9-qll-labels-foot" id="ql-merge-note">同一呼号按时间排序后每 ${l.per} 条一张；标签按最早通联排序。「定位」跳到对应标签并描边 2 秒。</p>
     </div>
-  `, { className: 's9-qll-labels', attrs: `id="qll-labels" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('05 · 标签索引 / LABELS', `<span id="ql-index-meta">${q.labels.length} 张 · 按最早通联排序</span>`) })}`;
+  `, { className: 's9-qll-labels', attrs: `id="qll-labels" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('05 · 标签索引 / LABELS', `<span id="ql-index-meta">${q.labels.length} 张 · 按最早通联排序</span>`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-qll-after-body">
@@ -718,7 +718,7 @@ S9.B.pg_qsl_labels = () => {
         ${F.badge('溯源 0 行', '')}
       </div>
     </div>
-  `, { className: 's9-qll-after', attrs: `id="qll-after" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('06 · 页尾 / AFTER', '路由外壳 · 0 块') })}`;
+  `, { className: 's9-qll-after', attrs: `id="qll-after" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('06 · 页尾 / AFTER', '路由外壳 · 0 块') })}`;
 
   const stateChips = [
     ['normal', '正常'],
@@ -755,7 +755,7 @@ S9.B.pg_qsl_labels = () => {
       </div>
     </div>
     <div class="s9-qll-states-foot">${F.note('没有加载 / 错误态：日志与版式都在本机；两处写入是版式偏好 qsl-label-layout 与「标记为已寄出」的 logbook，不写 URL、不发请求。')}</div>
-  `, { className: 's9-qll-states', rawBody: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '3 档重排 · 5 种状态') })}`;
+  `, { className: 's9-qll-states', flush: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '3 档重排 · 5 种状态') })}`;
 
   const contractRows = [
     [F.mono('页面元数据'), '/qsl-labels · QSL 标签打印 / 日志 · 竞赛 · toolLog · PageSignature::Log', 'registry.rs · interaction.rs', F.badge('已登记', 'accent')],
@@ -783,7 +783,7 @@ S9.B.pg_qsl_labels = () => {
       ${F.note('板内日志 12 条 / 6 个呼号、WSPR 与 FT8 的 RST 只用于读法演示；产品取 logbook 的实际记录。标签内容是印刷内容，英文固定不译。')}
       ${F.note('页尾 0 块是未登记，不是空态错误；本页只写版式偏好与 QSL_SENT，不新增搜索 / 导出 / 编辑日志。')}
     </div>
-  `, { className: 's9-qll-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-qll-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-qll-family-body">
@@ -798,7 +798,7 @@ S9.B.pg_qsl_labels = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-qll-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'log 族 · 出片与交接') })}`;
+  `, { className: 's9-qll-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'log 族 · 出片与交接') })}`;
 
   return `
   ${F.frame()}

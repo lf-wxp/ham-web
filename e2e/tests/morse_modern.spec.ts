@@ -28,8 +28,9 @@ async function openMorse(page: Page, style: "modern" | "pixel" = "modern") {
 }
 
 async function switchChannel(page: Page, index: number) {
-  await page.locator(".md-morse-channel").nth(index).click();
-  await expect(page.locator(".md-morse-channel").nth(index)).toHaveAttribute("aria-selected", "true");
+  const tab = page.getByRole("tablist", { name: "训练器" }).getByRole("tab").nth(index);
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await settleFrames(page);
 }
 
@@ -80,6 +81,8 @@ test("现代风莫尔斯：页头、台面、四路信道、码表与三项听�
   // 四块外壳常驻，未打开的训练器不能只靠 hidden 藏起来。
   const tabs = page.getByRole("tablist", { name: "训练器" });
   const channels = tabs.getByRole("tab");
+  await expect(tabs).toHaveAttribute("aria-orientation", "vertical");
+  await expect(tabs).toHaveAttribute("data-slot", "tabs-list");
   await expect(channels).toHaveCount(4);
   await expect(channels.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(channels.nth(0)).toContainText("01");
@@ -91,15 +94,18 @@ test("现代风莫尔斯：页头、台面、四路信道、码表与三项听�
   await expect(channels.nth(2)).toContainText("正确率 0% · 0 题");
   await expect(channels.nth(3)).toContainText("发报练习");
   await expect(channels.nth(3)).toContainText("正确率 0% · 连对 0");
-  for (const i of [0, 1, 2, 3]) {
-    await expect(channels.nth(i)).toHaveAttribute("aria-controls", `morse-stage-${["koch", "callsign", "decode", "send"][i]}`);
-  }
   const stages = page.locator(".md-morse-stage");
   await expect(stages).toHaveCount(4);
-  for (const [i, id] of ["morse-stage-koch", "morse-stage-callsign", "morse-stage-decode", "morse-stage-send"].entries()) {
-    await expect(stages.nth(i)).toHaveAttribute("id", id);
-    await expect(stages.nth(i)).toHaveAttribute("role", "tabpanel");
+  for (const [i, slug] of ["koch", "callsign", "decode", "send"].entries()) {
+    const tab = channels.nth(i);
+    const stage = stages.nth(i);
+    await expect(tab).toHaveAttribute("id", new RegExp(`-tab-${slug}$`));
+    await expect(stage).toHaveAttribute("id", new RegExp(`-panel-${slug}$`));
+    await expect(tab).toHaveAttribute("aria-controls", (await stage.getAttribute("id"))!);
+    await expect(stage).toHaveAttribute("aria-labelledby", (await tab.getAttribute("id"))!);
+    await expect(stage).toHaveAttribute("role", "tabpanel");
   }
+  await expect(page.locator(".md-morse-channel-foot .md-mono")).toHaveText("700 Hz · 20 WPM");
   await expect(stages.nth(0)).toBeVisible();
   await expect(stages.nth(1)).toBeHidden();
   await expect(stages.nth(2)).toBeHidden();
@@ -152,30 +158,44 @@ test("现代风莫尔斯：页头、台面、四路信道、码表与三项听�
 });
 
 test("现代风莫尔斯：信道方向键 / Home / End 切换且四路各自保留输入", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await openMorse(page);
-  const tabs = page.locator(".md-morse-channel");
+  const list = page.getByRole("tablist", { name: "训练器" });
+  const tabs = list.getByRole("tab");
+  const stages = page.locator(".md-morse-stage");
+  await expect(list).toHaveAttribute("aria-orientation", "vertical");
   await tabs.nth(0).focus();
   await page.keyboard.press("ArrowDown");
   await expect(tabs.nth(1)).toBeFocused();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.nth(1)).toHaveAttribute("tabindex", "0");
   await expect(tabs.nth(0)).toHaveAttribute("tabindex", "-1");
-  await expect(page.locator("#morse-stage-callsign")).toBeVisible();
-  await expect(page.locator("#morse-stage-koch")).toBeHidden();
+  await expect(page.getByRole("tabpanel", { name: /呼号抄收/ })).toBeVisible();
+  await expect(stages.nth(0)).toHaveAttribute("hidden");
 
   // 在 Koch 输入后切走再切回，输入不丢。
   await page.keyboard.press("Home");
   await expect(tabs.nth(0)).toBeFocused();
-  const kochInput = page.locator("#morse-stage-koch input[type=text]");
+  const kochInput = stages.nth(0).getByRole("textbox", { name: "抄到的文本" });
   await kochInput.fill("KEEP");
   await switchChannel(page, 2);
-  await expect(page.locator("#morse-stage-decode form")).toHaveCount(1);
+  await expect(stages.nth(2).locator("form")).toHaveCount(1);
   await page.keyboard.press("End");
   await expect(tabs.nth(3)).toBeFocused();
   await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
-  await switchChannel(page, 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(list).toHaveAttribute("aria-orientation", "horizontal");
+  await expect(tabs.nth(3)).toBeFocused();
+  await expect(tabs.nth(3)).toHaveAttribute("data-state", "active");
+  await expect(list).toHaveCSS("grid-template-columns", /^\S+ \S+ \S+ \S+$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(0)).toBeFocused();
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(kochInput).toHaveValue("KEEP");
-  await expect(page.locator("#morse-stage-decode form")).toHaveCount(1);
+  await expect(stages.nth(2).locator("form")).toHaveCount(1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(list).toHaveAttribute("aria-orientation", "vertical");
+  await expect(kochInput).toHaveValue("KEEP");
 });
 
 test("现代风莫尔斯：台面试听与码表播放给回执并按时间线高亮", async ({ page }) => {
@@ -212,18 +232,19 @@ test("现代风莫尔斯：台面试听与码表播放给回执并按时间线�
   await expect(page.locator(".md-morse-page [data-playing='1']")).toHaveCount(0);
 });
 
-test("现代风莫尔斯：悬停不能覆盖电键和码表的播放色", async ({ page }) => {
+test("现代风莫尔斯：悬停不能覆盖信道选择色、电键和码表的播放色", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openMorse(page);
   for (const [selector, property, token] of [
-    ["#morse-stage-koch .md-morse-key", "borderTopColor", "--md-blue"],
+    ['.md-morse-channel[aria-selected="true"]', "backgroundColor", "--md-accent-wash"],
+    ['.md-morse-stage[data-state="active"] .md-morse-key', "borderTopColor", "--md-blue"],
     [".md-morse-digits .md-morse-cell", "backgroundColor", "--md-blue-wash"],
   ] as const) {
     const target = page.locator(selector).first();
     await target.click();
     await target.hover();
     await expect.poll(() => target.evaluate((el, { property, token }) => {
-      if (!el.matches(':hover[data-playing="1"]')) return false;
+      if (!el.matches(':hover:is([aria-selected="true"], [data-playing="1"])')) return false;
       // token 可能是 color-mix，交给同一主题下的浏览器解析后比较。
       const probe = document.createElement("span");
       probe.style.color = `var(${token})`;
@@ -237,7 +258,7 @@ test("现代风莫尔斯：悬停不能覆盖电键和码表的播放色", async
 
 test("现代风莫尔斯：Koch 提交判错、下一轮与级别重置写入存档", async ({ page }) => {
   await openMorse(page);
-  const koch = page.locator("#morse-stage-koch");
+  const koch = page.getByRole("tabpanel", { name: /Koch/ });
   const input = koch.getByRole("textbox", { name: "抄到的文本" });
   await input.fill("ZZZZZZZZZZ");
   await input.press("Enter");
@@ -276,7 +297,7 @@ test("现代风莫尔斯：Koch 提交判错、下一轮与级别重置写入存
 test("现代风莫尔斯：呼号抄收开始、Enter 跳字段、记录与结束本轮", async ({ page }) => {
   await openMorse(page);
   await switchChannel(page, 1);
-  const stage = page.locator("#morse-stage-callsign");
+  const stage = page.getByRole("tabpanel", { name: /呼号/ });
   await stage.getByRole("button", { name: "开始一轮（10 个通联）" }).click();
   const call = stage.getByRole("textbox", { name: "抄到的呼号" });
   const serial = stage.getByRole("textbox", { name: "抄到的序号" });
@@ -311,7 +332,7 @@ test("现代风莫尔斯：呼号抄收开始、Enter 跳字段、记录与结�
 test("现代风莫尔斯：解码选择判分、看码预览、看答案不计入统计与快捷键", async ({ page }) => {
   await openMorse(page);
   await switchChannel(page, 2);
-  const stage = page.locator("#morse-stage-decode");
+  const stage = page.getByRole("tabpanel", { name: /解码/ });
   await expect(stage.locator("form.md-morse-input-row")).toHaveCount(1);
   await expect(stage.locator(".md-morse-read-preview")).toHaveCount(0);
 
@@ -345,7 +366,14 @@ test("现代风莫尔斯：解码选择判分、看码预览、看答案不计�
   await expect(stage.locator(".md-morse-verdict")).toContainText("看答案不计入统计");
   expect(await attempts()).toBe(before);
 
-  // 窗口 → 下一题（仅当前信道生效）。
+  // 解码练习的面板常驻；切到别的信道时，窗口快捷键不能把它偷偷换题。
+  await switchChannel(page, 3);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("ArrowRight");
+  await switchChannel(page, 2);
+  await expect(stage.locator(".md-morse-verdict")).toContainText("看答案不计入统计");
+
+  // 回到解码信道后恢复快捷键。
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("ArrowRight");
   await expect(stage.locator(".md-morse-verdict")).toContainText("等待播放");
@@ -354,15 +382,18 @@ test("现代风莫尔斯：解码选择判分、看码预览、看答案不计�
 test("现代风莫尔斯：发报按住电键写点划、判定与重拍", async ({ page }) => {
   await openMorse(page);
   await switchChannel(page, 3);
-  const stage = page.locator("#morse-stage-send");
+  const stage = page.getByRole("tabpanel", { name: /发报/ });
   const marks = stage.locator('[data-testid="send-marks"]');
   await expect(marks).toContainText("— 按住电键开始");
   const key = stage.locator(".md-morse-key--send");
+  // 判速只统计 0–200ms 之间的点。用两次实际事件和固定时钟，避免繁忙时 60ms 等待变成长划。
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.setFixedTime(start);
   await key.dispatchEvent("pointerdown");
-  await page.waitForTimeout(60);
+  await page.clock.setFixedTime(start + 60);
   await key.dispatchEvent("pointerup");
   await expect(marks.locator(".md-morse-tape i")).toHaveCount(1);
-  await expect(stage.locator(".md-morse-send-readout-row")).toContainText("≈");
+  await expect(stage.locator(".md-morse-send-readout-row")).toContainText(/≈\s*20\s*WPM/);
   await expect(stage.locator(".md-morse-send-readout-row")).toContainText("节奏");
   await stage.getByRole("button", { name: "判定", exact: true }).click();
   await expect(stage.getByRole("button", { name: "判定", exact: true })).toBeDisabled();
@@ -388,7 +419,7 @@ test("现代风莫尔斯：缩语速答与单词抄收判分、下一题与重�
   await opts.first().click();
   await expect(opts.first()).toBeDisabled();
   await expect(abbrev.locator(".md-morse-verdict")).toHaveAttribute("data-tone", /right|wrong/);
-  const counts = await abbrev.locator(".md-morse-score b").allTextContents();
+  const counts = await abbrev.locator(".md-judge-score b").allTextContents();
   expect(counts.sort()).toEqual(["0", "1"]);
   await expect.poll(async () => opts.first().isEnabled(), { timeout: 2500 }).toBe(true);
 
@@ -399,8 +430,10 @@ test("现代风莫尔斯：缩语速答与单词抄收判分、下一题与重�
   await wInput.press("Enter");
   await expect(word.locator(".md-morse-verdict")).toHaveAttribute("data-tone", "wrong");
   await expect(word.locator(".md-morse-verdict")).toContainText("正确答案");
+  await expect(word.locator(".md-judge-score b")).toHaveText(["0", "1"]);
   await word.getByRole("button", { name: "下一题" }).click();
   await expect(wInput).toHaveValue("");
+  await expect(word.locator(".md-judge-score b")).toHaveText(["0", "1"]);
   await expect(word.locator(".md-morse-verdict")).toContainText("播放后输入");
   await word.getByRole("button", { name: "播放单词" }).click();
   await expect(page.locator(".md-morse-playback")).toContainText("播放中 · 单词抄收");
@@ -478,7 +511,7 @@ test("现代风莫尔斯：Koch 恢复与调速遵守字符速度上限，解码
     }));
   });
   await openMorse(page);
-  const koch = page.locator("#morse-stage-koch");
+  const koch = page.getByRole("tabpanel", { name: /Koch/ });
   const effective = koch.getByRole("slider", { name: "有效速度" });
   const speed = koch.getByRole("slider", { name: "字符速度" });
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("morse-koch")!).effective_wpm);
@@ -493,7 +526,7 @@ test("现代风莫尔斯：Koch 恢复与调速遵守字符速度上限，解码
   await page.reload();
   await expect(effective).toHaveValue("12");
   await switchChannel(page, 2);
-  const stats = page.locator("#morse-stage-decode .md-morse-stat");
+  const stats = page.getByRole("tabpanel", { name: /解码/ }).locator(".md-morse-stat");
   await expect(stats.nth(3).locator("b")).toHaveText("0");
   await expect(stats.nth(3)).toContainText("最佳连对 9");
   await expect(stats.nth(5).locator("b")).toHaveText("24");
@@ -503,7 +536,7 @@ test("现代风莫尔斯：320px 整句看码按字符换行，抢播熄灭旧�
   await page.setViewportSize({ width: 320, height: 800 });
   await openMorse(page);
   await switchChannel(page, 2);
-  const stage = page.locator("#morse-stage-decode");
+  const stage = page.getByRole("tabpanel", { name: /解码/ });
   await stage.getByRole("radio", { name: "看码", exact: true }).click();
   await stage.getByRole("radio", { name: "单词", exact: true }).click();
   await expect(stage.locator(".md-morse-copy-head")).toContainText("最多输入 6 个字符");
@@ -542,7 +575,7 @@ test("现代风莫尔斯：记录后立即结束，延迟任务不会重播", as
   await page.clock.install();
   await openMorse(page);
   await switchChannel(page, 1);
-  const stage = page.locator("#morse-stage-callsign");
+  const stage = page.getByRole("tabpanel", { name: /呼号/ });
   await stage.getByRole("button", { name: /开始一轮/ }).click();
   const playback = page.locator(".md-morse-playback");
   await expect(playback).toHaveAttribute("data-tone", "playing");
@@ -564,7 +597,7 @@ test.describe("莫尔斯触屏开关", () => {
   test("点击文字和轨道外沿都切换一次，空格仍可操作", async ({ page }) => {
     await openMorse(page);
     await switchChannel(page, 2);
-    const row = page.locator("#morse-stage-decode .md-switch-row");
+    const row = page.getByRole("tabpanel", { name: /解码/ }).locator(".md-switch-row");
     const toggle = row.getByRole("switch", { name: "自适应速度" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await row.locator(".md-switch-row-label").tap();

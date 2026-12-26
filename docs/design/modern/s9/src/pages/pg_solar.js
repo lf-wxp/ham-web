@@ -424,25 +424,25 @@ S9.B.pg_solar = () => {
       </aside>
     </div>
     <div class="s9-sl-foot">${F.note('实时读数来自 /api/solar 与 /api/xray；/api/solar 失败时直连 NOAA SWPC 取 Kp 与 SFI / SSN，仍失败则显示 — 与「实时数据暂不可用」原文提示。K / SFI / SSN / A 的读数与结论绑定同一份样本，只用于版式。')}</div>
-  `, { className: 's9-sl-live', attrs: `aria-labelledby="sl-live-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 实时读数 / LIVE TELEMETRY', '4 路接口 · 示意样本') })}`;
+  `, { className: 's9-sl-live', attrs: `aria-labelledby="sl-live-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 实时读数 / LIVE TELEMETRY', '4 路接口 · 示意样本') })}`;
 
   /* ---------- 02 Kp 三日预报 ---------- */
   const kpCell = (slot) => {
     if (!slot) {
-      return '<div class="s9-sl-kp-cell" data-empty="1"><span class="s9-sl-kp-val s9-mono">—</span></div>';
+      return '<div class="s9-sl-kp-cell" role="cell" data-empty="1"><span class="s9-sl-kp-val s9-mono">—</span></div>';
     }
     const g = S9.slG(slot.kp);
     const level = S9.slKpLevel(slot.kp);
     const pct = (slot.kp / 9 * 100).toFixed(1);
-    return `<div class="s9-sl-kp-cell" data-kind="${slot.kind}" data-level="${level}"${g ? ` data-g="${g}"` : ''}>
+    return `<div class="s9-sl-kp-cell" role="cell" data-kind="${slot.kind}" data-level="${level}"${g ? ` data-g="${g}"` : ''}>
       <span class="s9-sl-kp-val s9-mono">${slot.kp.toFixed(2)}</span>
       ${g ? `<span class="s9-sl-kp-g s9-mono">G${g}</span>` : ''}
       <span class="s9-sl-kp-rail" aria-hidden="true"><i style="--v:${pct}%"></i></span>
     </div>`;
   };
 
-  const kpRows = S9.SL_SLOTS.map((label, i) => `<div class="s9-sl-kp-row">
-    <span class="s9-sl-kp-slot s9-mono">${label}</span>
+  const kpRows = S9.SL_SLOTS.map((label, i) => `<div class="s9-sl-kp-row" role="row">
+    <span class="s9-sl-kp-slot s9-mono" role="rowheader">${label}</span>
     ${S9.SL_KP_DAYS.map(d => kpCell(d.slots[i])).join('')}
   </div>`).join('');
 
@@ -452,15 +452,15 @@ S9.B.pg_solar = () => {
       <span class="s9-sl-kp-peak s9-mono">Kp 4.67</span>
       <p>预报期内最高 Kp 4.67（12-14 03–06 UTC），达到 G1 级（轻微）。</p>
     </div>
-    <div class="s9-sl-kp-scroll" tabindex="0" role="region" aria-label="Kp 三日预报表（可横向滚动）">
-      <div class="s9-sl-kp-grid">
-        <div class="s9-sl-kp-row s9-sl-kp-row--head">
-          <span class="s9-sl-kp-slot s9-mono">UTC</span>
-          ${S9.SL_KP_DAYS.map(d => `<span class="s9-sl-kp-day s9-mono">${escText(d.date)}</span>`).join('')}
+    <ham-scroll-region class="s9-sl-kp-scroll" data-scroll-label="Kp 三日预报表">
+      <div class="s9-sl-kp-grid" role="table" aria-label="Kp 三日预报表">
+        <div class="s9-sl-kp-row s9-sl-kp-row--head" role="row">
+          <span class="s9-sl-kp-slot s9-mono" role="columnheader">UTC</span>
+          ${S9.SL_KP_DAYS.map(d => `<span class="s9-sl-kp-day s9-mono" role="columnheader">${escText(d.date)}</span>`).join('')}
         </div>
         ${kpRows}
       </div>
-    </div>
+    </ham-scroll-region>
     <div class="s9-sl-kp-legend">
       <span data-kind="observed"><i></i>实线格 = 实测</span>
       <span data-kind="estimated"><i></i>斜体 = 估计</span>
@@ -470,7 +470,7 @@ S9.B.pg_solar = () => {
     </div>
     <div class="s9-sl-foot">${F.note('数据来自 NOAA SWPC。Kp 是行星地磁活动指数，数值越高，地磁扰动越强；这是 NOAA 的预报，不是保证，预报与实际常有出入。时间均为 UTC。')}</div>
     <div class="s9-sl-foot">${F.note('Kp 更新于 2026-12-13 12:00 UTC。进入页面每 600 秒自动重取；页头「刷新」也会触发一次。')}</div>
-  `, { className: 's9-sl-kp-panel', attrs: `aria-labelledby="sl-kp-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 Kp 三日预报 / KP OUTLOOK', 'NOAA SWPC · 8 时段 × 4 日 · 示意样本') })}`;
+  `, { className: 's9-sl-kp-panel', attrs: `aria-labelledby="sl-kp-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 Kp 三日预报 / KP OUTLOOK', 'NOAA SWPC · 8 时段 × 4 日 · 示意样本') })}`;
 
   /* ---------- 03 空间天气警报 ---------- */
   const alert = (a) => `<li class="s9-sl-alert" data-tone="${a.tone}">
@@ -489,7 +489,7 @@ S9.B.pg_solar = () => {
     <h3 class="s9-sr-only" id="sl-alert-h">空间天气警报</h3>
     <ol class="s9-sl-alert-list">${S9.SL_ALERTS.map(alert).join('')}</ol>
     <div class="s9-sl-foot">${F.note('最多显示 10 条；正文超过 140 字截断并补 …；级别为空时不画级别块，只留产品号与时间。加载失败与无警报共用同一句空态。')}</div>
-  `, { className: 's9-sl-alerts', attrs: `aria-labelledby="sl-alert-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 空间天气警报 / ALERTS', 'NOAA SWPC · 最多 10 条 · 示意样本') })}`;
+  `, { className: 's9-sl-alerts', attrs: `aria-labelledby="sl-alert-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 空间天气警报 / ALERTS', 'NOAA SWPC · 最多 10 条 · 示意样本') })}`;
 
   /* ---------- 04 各波段传播条件 ---------- */
   const cond = (when, value) => {
@@ -512,7 +512,7 @@ S9.B.pg_solar = () => {
       <div class="s9-sl-band-conds">${cond('白天', b.day)}${cond('夜间', b.night)}</div>
     </li>`).join('')}</ol>
     <div class="s9-sl-foot">${F.note('Good / Fair / Poor 逐字来自 HamQSL；中文「良好 / 一般 / 差」复用 core::solar::condition_label_key 的既有映射，原值以小号 mono 保留。不认识的取值显示 —，不猜等级。')}</div>
-  `, { className: 's9-sl-bands', attrs: `aria-labelledby="sl-band-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 各波段传播条件 / BANDS', 'HamQSL · 4 组 × 昼 / 夜 · 示意样本') })}`;
+  `, { className: 's9-sl-bands', attrs: `aria-labelledby="sl-band-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 各波段传播条件 / BANDS', 'HamQSL · 4 组 × 昼 / 夜 · 示意样本') })}`;
 
   /* ---------- 05 X 射线通量 ---------- */
   const lastXray = S9.SL_XRAY[S9.SL_XRAY.length - 1];
@@ -540,7 +540,7 @@ S9.B.pg_solar = () => {
       </div>
     </div>
     <div class="s9-sl-foot">${F.note('曲线取 /api/xray 的 series（近 6 小时）；series 少于 2 点整块不出现。纵轴 log10 通量 −8…−4，虚线为 A/B/C/M/X 级边界；产品在标题右侧显示当前等级与通量。')}</div>
-  `, { className: 's9-sl-xray', attrs: `aria-labelledby="sl-xray-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 X 射线通量 / X-RAY', 'GOES · 近 6 小时 · 对数纵轴 · 示意样本') })}`;
+  `, { className: 's9-sl-xray', attrs: `aria-labelledby="sl-xray-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 X 射线通量 / X-RAY', 'GOES · 近 6 小时 · 对数纵轴 · 示意样本') })}`;
 
   /* ---------- 06 太阳通量趋势 ---------- */
   const maxTrend = Math.max(...S9.SL_TREND.map(t => t.value));
@@ -554,7 +554,7 @@ S9.B.pg_solar = () => {
       </span>`).join('')}
     </div>
     <div class="s9-sl-foot">${F.note('柱高按当月 SFI 线性归一；每根柱可聚焦（tabindex=0）并显示「月份：数值」提示。少于 2 个月整块不出现。')}</div>
-  `, { className: 's9-sl-trend', attrs: `aria-labelledby="sl-trend-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('06 太阳通量趋势 / SFI TREND', 'NOAA SWPC · 近 12 个月 · 示意样本') })}`;
+  `, { className: 's9-sl-trend', attrs: `aria-labelledby="sl-trend-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('06 太阳通量趋势 / SFI TREND', 'NOAA SWPC · 近 12 个月 · 示意样本') })}`;
 
   /* ---------- 07 指数手册 ---------- */
   const idxRail = (r) => {
@@ -582,7 +582,7 @@ S9.B.pg_solar = () => {
       </div>
     </article>`).join('')}</div>
     <div class="s9-sl-foot">${F.note('名称 / 范围 / 含义逐字照录 core；范围尺只把原文里的数字画成刻度，方向键只摘「数值越高 / 越低」的判读方向，不表示实时读数。')}</div>
-  `, { className: 's9-sl-manual', attrs: `aria-labelledby="sl-manual-h" ${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead('07 太阳活动指数 / INDEX MANUAL', `${P.indices} 条 · 名称 / 范围 / 含义 · 原文照录`) })}`;
+  `, { className: 's9-sl-manual', attrs: `aria-labelledby="sl-manual-h" ${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead('07 太阳活动指数 / INDEX MANUAL', `${P.indices} 条 · 名称 / 范围 / 含义 · 原文照录`) })}`;
 
   /* ---------- 08 传播条件分级 ---------- */
   const scale = `${F.panel('', '', `
@@ -596,7 +596,7 @@ S9.B.pg_solar = () => {
       </div>
     </li>`).join('')}</ol>
     <div class="s9-sl-foot">${F.note('四档按 core 源顺序；当前等级见 01，本块不重复标「当前」。')}</div>
-  `, { className: 's9-sl-scale', attrs: `aria-labelledby="sl-scale-h" ${S9.attrI(9)}`, rawBody: true, tag: 'section', head: F.panelHead('08 传播条件分级 / SCALE', `${P.conditions} 档 · 优秀 → 差 · 原文照录`) })}`;
+  `, { className: 's9-sl-scale', attrs: `aria-labelledby="sl-scale-h" ${S9.attrI(9)}`, flush: true, tag: 'section', head: F.panelHead('08 传播条件分级 / SCALE', `${P.conditions} 档 · 优秀 → 差 · 原文照录`) })}`;
 
   /* ---------- 09 太阳活动周期 ---------- */
   const cycle = `${F.panel('', '', `
@@ -618,7 +618,7 @@ S9.B.pg_solar = () => {
       <p>${escText(c.text)}</p>
     </li>`).join('')}</ol>
     <div class="s9-sl-foot">${F.note('三条按 core 源顺序；峰值 / 低谷 / 地磁暴标签只摘每条正文里的词。')}</div>
-  `, { className: 's9-sl-cycle', attrs: `aria-labelledby="sl-cycle-h" ${S9.attrI(10)}`, rawBody: true, tag: 'section', head: F.panelHead('09 太阳活动周期 / SOLAR CYCLE', `约 11 年 · ${P.cycle} 条要点 · 原文照录`) })}`;
+  `, { className: 's9-sl-cycle', attrs: `aria-labelledby="sl-cycle-h" ${S9.attrI(10)}`, flush: true, tag: 'section', head: F.panelHead('09 太阳活动周期 / SOLAR CYCLE', `约 11 年 · ${P.cycle} 条要点 · 原文照录`) })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -641,7 +641,7 @@ S9.B.pg_solar = () => {
       </div>
     </div>
     <div class="s9-sl-foot">${F.note('真实页尾直接接站点页脚；本板不画假按钮、不复制题目，也不把别的页面的相关主题搬过来。')}</div>
-  `, { className: 's9-sl-after', attrs: `${S9.attrI(11)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '本页无外壳追加块') })}`;
+  `, { className: 's9-sl-after', attrs: `${S9.attrI(11)}`, flush: true, head: F.panelHead('页尾 / AFTER', '本页无外壳追加块') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -693,7 +693,7 @@ S9.B.pg_solar = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '/solar 未登记自测与相关主题；页尾直接接站点页脚。', 'after')}
     </div>
     <div class="s9-sl-layouts-foot">${F.note('本页无输入、筛选、排序、收藏或本地存储；「状态」只有四路接口的加载 / 失败 / 空态与版式重排。')}</div>
-  `, { className: 's9-sl-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-sl-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -724,7 +724,7 @@ S9.B.pg_solar = () => {
     ${F.note(contract.note)}
     ${F.note('太阳盘、指数范围尺、Kp 档色、波段条件色与周期曲线都是版式层：core 只有 5 条指数、4 档条件、3 条周期要点；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-sl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -742,7 +742,7 @@ S9.B.pg_solar = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据台') })}`;
+  `, { className: 's9-sl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据台') })}`;
 
   return `
   ${F.frame()}

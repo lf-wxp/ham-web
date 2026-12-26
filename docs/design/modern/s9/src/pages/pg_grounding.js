@@ -632,7 +632,7 @@ S9.B.pg_grounding = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.types} × 2 + ${C.practice} × 2 + ${C.devices} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。分层、T1–T5 / P1–P4 / D1–D3 / S1–S5、规格读数、进户链、拓扑对照与字形都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题以中文原文作为键，en / es 词典未登记时回退中文，设计板的英文小标（GROUND TYPES / PRACTICE / SURGE DEVICES / OPERATING）只是设计标注。')}
-  `, { className: 's9-gnd-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gnd-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -655,7 +655,7 @@ S9.B.pg_grounding = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-grounding-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-gnd-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-gnd-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -673,7 +673,7 @@ S9.B.pg_grounding = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-gnd-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 安全页') })}`;
+  `, { className: 's9-gnd-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 安全页') })}`;
 
   return `
   ${F.frame()}

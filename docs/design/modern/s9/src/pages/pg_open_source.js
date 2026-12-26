@@ -359,7 +359,7 @@ S9.B.pg_open_source = () => {
     <p class="s9-osw-intro-p">六层按 core 的分类顺序排列，层内项目照原序；不按流行度、评分或推荐排序。每张卡给出编号、名称、说明与来源域名——域名只复述链接落点，不代表项目质量或活跃度。</p>
     <div class="s9-osw-shelf">${S9.OSW_CATEGORIES.map(S9.oswLayer).join('')}</div>
     <div class="s9-osw-foot">${F.note('24 条项目与 6 个分类逐字照录 ham_web_core::open_source::{OSS_CATEGORIES, OSS_PROJECTS}；层号、项目编号、来源域名与 EXT 标签是呈现派生。颜色只区分用途层，不表示难度、排名或推荐。')}</div>
-  `, { className: 's9-osw-shelf-panel', attrs: `aria-labelledby="osw-shelf-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.shelf, `${C.projects} 个项目 · ${C.categories} 层 · 官网或代码仓库`) })}`;
+  `, { className: 's9-osw-shelf-panel', attrs: `aria-labelledby="osw-shelf-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.shelf, `${C.projects} 个项目 · ${C.categories} 层 · 官网或代码仓库`) })}`;
 
   /* ---------- 02 站内工位 ---------- */
   const bench = `${F.panel('', '', `
@@ -367,7 +367,7 @@ S9.B.pg_open_source = () => {
     <p class="s9-osw-intro-p">十二条教程照 core 原序排列；编号只表示顺序，不是学习先后要求。每条右侧给出站内路由，点击后在本站内打开。</p>
     <div class="s9-osw-orders">${S9.OSW_GUIDES.map(S9.oswOrder).join('')}</div>
     <div class="s9-osw-foot">${F.note('12 条教程（名称 + 说明 + 路由）逐字照录 DIY_GUIDES；工位编号与 SITE 标签是呈现派生。路由都是站内页面，本板只画位置与顺序，不复制各页内容。')}</div>
-  `, { className: 's9-osw-bench-panel', attrs: `aria-labelledby="osw-bench-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.bench, `${C.guides} 条 · core 原序 · 站内路由`) })}`;
+  `, { className: 's9-osw-bench-panel', attrs: `aria-labelledby="osw-bench-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.bench, `${C.guides} 条 · core 原序 · 站内路由`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -394,7 +394,7 @@ S9.B.pg_open_source = () => {
       </div>
     </div>
     <div class="s9-osw-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-osw-after', attrs: `aria-labelledby="osw-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 0 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-osw-after', attrs: `aria-labelledby="osw-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 0 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -439,7 +439,7 @@ S9.B.pg_open_source = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 24 个项目、6 类与 12 条教程；名称、域名与长句换行不截断，页面与卡片内都不横向滚。')}
     </div>
     <div class="s9-osw-layouts-foot">${F.note('本页无输入、筛选、排序、收藏、详情、下载、评分或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-osw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
+  `, { className: 's9-osw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -469,7 +469,7 @@ S9.B.pg_open_source = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.projects} × 2 + ${C.guides} × 2 + ${C.categories}；其中 ${C.translated} 段有 en / es 译文，24 个项目名按原文显示。层号、项目编号、来源域名、工位编号、EXT / SITE 标签与目录柱长都是版式层，不改写任何原文。`)}
     ${F.note('页尾相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL，也不检查外链是否可用。')}
-  `, { className: 's9-osw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-osw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -489,7 +489,7 @@ S9.B.pg_open_source = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页尺寸与逐项对照见 docs/design/modern/s9-open-source-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-osw-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
+  `, { className: 's9-osw-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -507,7 +507,7 @@ S9.B.pg_open_source = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-osw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · DUAL CATALOG', 'advanced 族 · 静态索引') })}`;
+  `, { className: 's9-osw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · DUAL CATALOG', 'advanced 族 · 静态索引') })}`;
 
   return `
   ${F.frame()}

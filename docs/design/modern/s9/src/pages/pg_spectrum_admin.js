@@ -858,7 +858,7 @@ S9.B.pg_spectrum_admin = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.steps} × 2 + ${C.rr} × 2 + ${C.sharing} × 2 + ${C.assign} × 2 = ${C.segments}；${C.unique} 个唯一字符串。三阶段、编号、条号 chip、频段 / 期限摘词、双通道与页头索引都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，溯源由页面自身追加，都不属于本页正文数据契约；区块标题是产品页字面量（经 t 反查命中界面词典），设计板的英文小标（ENFORCEMENT CHAIN / RR STRUCTURE / SHARING CONDITIONS / LICENCE & ASSIGNMENT）只是设计标注。')}
-  `, { className: 's9-spa-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-spa-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -880,7 +880,7 @@ S9.B.pg_spectrum_admin = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-spectrum-admin-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-spa-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-spa-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -898,7 +898,7 @@ S9.B.pg_spectrum_admin = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-spa-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
+  `, { className: 's9-spa-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

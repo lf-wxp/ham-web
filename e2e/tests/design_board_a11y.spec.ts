@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { AXE_DISABLED_RULES, expect, settleFrames, test } from "./fixtures";
-import { expectScrollRegion } from "./scroll_region";
+import { expectScrollRegion, expectVerticalScroll } from "./scroll_region";
+import { boundaries, changedColumns, gridColumns, gridSelector, phoneGrids } from "./board_layout";
 
 // S9 设计板独立预览的 axe 抽样：覆盖手绘路由板、pg_* 生成板、亮 / 暗主题与三档移动预览。
 // 设计板不在产品 dist 里（release 服务器只托管站点），默认 e2e / CI 由 playwright.config.ts
@@ -771,11 +772,11 @@ test("S9 与 PIXEL 设计板：巴伦材质表始终具名，仅溢出时提供�
         expect(columns, `${tag} 读法索引与产品断点一致`).toBe(width < 480 ? 1 : 3);
         if (skin === "S9") {
           const cell = page.locator(".s9-bn-readout-cell").first();
-          await expect(cell, tag).toHaveCSS("padding", width < 480 ? "9px 12px" : "10px 14px");
+          await expect(cell, tag).toHaveCSS("padding", width < 480 ? "8px 12px" : "8px 14px");
           await expect(cell.locator("b"), tag).toHaveCSS("font-size", width < 480 ? "21px" : "24px");
         }
       }
-      if (skin === "S9") await expect(table.locator("td").first(), tag).toHaveCSS("padding", "4px 10px");
+      if (skin === "S9") await expect(table.locator("td").first(), tag).toHaveCSS("padding", "4px 8px 4px 14px");
     }
   }
   expect(problems).toEqual([]);
@@ -791,6 +792,8 @@ test("S9 与 PIXEL 设计板：读法索引、读数带、概念卡和要点行�
   const samples = [
     ["balun", "pg_balun", "bn", "readout", 1024],
     ["feedline", "pg_feedline", "fl", "readout", 1024],
+    ["antennas", "pg_antennas", "an", "readouts", 720],
+    ["antenna-array", "pg_antenna_array", "aa", "readouts", 720],
     ["polarization", "pg_polarization", "pol", "readpath", 720],
     ["aurora", "pg_aurora", "au", "concept-grid", 720],
     ["meteor-scatter", "pg_meteor_scatter", "ms", "concept-grid", 900],
@@ -807,6 +810,26 @@ test("S9 与 PIXEL 设计板：读法索引、读数带、概念卡和要点行�
         await page.setViewportSize({ width, height: 900 });
         await settleFrames(page);
         const tag = `${skin} /${route} @ ${width}`;
+        if (kind === "readouts") {
+          // 嵌入版没有 S9 的中文字号兜底，不能只测末格的数字增益范围。
+          const notes = grid.locator(`.s9-${prefix}-readout-sub`);
+          const metrics = await notes.evaluateAll((els) => els.map((el) => {
+            const style = getComputedStyle(el);
+            return {
+              padding: getComputedStyle(el.parentElement!).padding,
+              size: style.fontSize,
+              chinese: /[\u4e00-\u9fa5]/.test(el.textContent ?? ""),
+              leading: parseFloat(style.lineHeight) / parseFloat(style.fontSize),
+            };
+          }));
+          expect(metrics, tag).toHaveLength(4);
+          for (const note of metrics) {
+            expect.soft(note.padding, tag).toBe("8px 14px 12px");
+            expect.soft(note.size, tag).toBe(note.chinese ? "12px" : "10.5px");
+            if (prefix === "aa") expect.soft(note.leading, tag).toBeCloseTo(1.4);
+          }
+          continue;
+        }
         if (kind === "concept-grid") {
           expect.soft(await grid.evaluate(columns), tag).toBe(width < breakpoint ? 1 : 2);
           const row = page.locator(`.s9-${prefix}-op`).first();
@@ -860,7 +883,13 @@ test("S9 与 PIXEL 设计板：区际矩阵、时刻表与横滚区域遵循同�
         }
         const table = wrapper.getByRole("table");
         await expect(table, tag).toHaveAccessibleName(/\S/);
-        if (!reflow) continue;
+        if (!reflow) {
+          const head = route === "license-classes" ? ".s9-lc-band-head" : ".s9-ec-grid-head";
+          await expect(table.locator(head).getByRole("columnheader"), tag).toHaveCount(
+            route === "license-classes" ? 5 : 4,
+          );
+          continue;
+        }
         const paired = reflow === "pairs";
         const cards = width < (paired ? 900 : 480);
         await expect(table, tag).toHaveAttribute("data-reflow", reflow);
@@ -868,7 +897,7 @@ test("S9 与 PIXEL 设计板：区际矩阵、时刻表与横滚区域遵循同�
         await expect(table, tag).toHaveCSS("display", cards ? "block" : "table");
         if (skin === "S9") {
           const cell = table.locator("tbody td").first();
-          const padding = paired ? (cards ? "0px" : "6px 8px") : (cards ? "7px 0px 0px" : "11px 16px 12px");
+          const padding = paired ? (cards ? "0px" : "4px 8px") : (cards ? "8px 0px 0px" : "12px 16px");
           await expect(cell, tag).toHaveCSS("padding", padding);
           if (paired) await expect(cell, tag).toHaveCSS("text-align", cards ? "left" : "right");
         }
@@ -876,6 +905,292 @@ test("S9 与 PIXEL 设计板：区际矩阵、时刻表与横滚区域遵循同�
     }
   }
   expect(problems).toEqual([]);
+});
+
+test("两套设计板：卫星过境表按实际高度停靠，窄屏保留六个列头", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  for (const skin of ["S9", "PIXEL"]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (skin === "S9") await renderBoard(page, "satpass", "dark");
+    else await page.goto(`${PIXEL_BOARD}?embed=1#/satellites`);
+    const box = page.locator("ham-scroll-region.s9-sat-pass-scroll");
+    const table = box.getByRole("table", { name: /^过境列表/ });
+    const filter = page.locator(".s9-sat-pass-tools").getByRole("checkbox");
+    await expect(table.getByRole("columnheader")).toHaveCount(6);
+    // 固定样本只有五行。只增加表内容，验证限高和键盘滚动确实在同一层。
+    await table.evaluate(el => {
+      const row = el.querySelector(".s9-sat-pass-row")!;
+      for (let i = 0; i < 12; i++) el.append(row.cloneNode(true));
+    });
+    await settleFrames(page);
+    await expectVerticalScroll(box, filter, "过境列表");
+    await table.evaluate(el => el.querySelectorAll(".s9-sat-pass-row").forEach((row, i) => {
+      if (i > 0) row.remove();
+    }));
+    await settleFrames(page);
+    expect(await expectScrollRegion(box)).toBe(false);
+    await expect(table).toHaveAccessibleName(/^过境列表/);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await settleFrames(page);
+    const columns = await table.getByRole("row").evaluateAll(rows =>
+      rows.map(row => getComputedStyle(row).gridTemplateColumns),
+    );
+    expect(columns).toHaveLength(2);
+    expect(columns[0].split(" ")).toHaveLength(6);
+    expect(columns[0]).toBe(columns[1]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (skin === "S9") await renderBoard(page, "satpass", "dark", 390);
+    else await page.setViewportSize({ width: 390, height: 900 });
+    await expect(box).toHaveCSS("max-height", "none");
+    await expect(table.getByRole("columnheader")).toHaveCount(6);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("设计板：测验判定与计数各自独立，呼号模式由方向键选中", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  for (const [id, key, choice] of [
+    ["pg_prefixes", "pfx", "pfx-option"],
+    ["pg_phonetic", "phon", "phon-answer"],
+    ["pg_rst", "rst-quiz", "rst-quiz-option"],
+  ]) {
+    await renderBoard(page, id, "dark");
+    const feedback = page.locator(`[data-${key}-feedback]`);
+    const counter = page.locator(`[data-${key}-right], [data-${key}-wrong]`);
+    const option = page.locator(`[data-act="${choice}"]`).first();
+    const next = feedback.getByRole("button", { name: /下一题/ });
+    await expect(counter).toHaveText(["0", "0"]);
+    const gap = key === "phon" ? "4px 8px" : "8px";
+    await expect(feedback).toHaveCSS("gap", gap);
+    await expect(feedback.getByRole("status")).toHaveCSS("gap", gap);
+    await expect(feedback.getByRole("status").getByRole("button")).toHaveCount(0);
+    await option.click();
+    await expect(next).toBeFocused();
+    await expect(feedback.getByRole("status")).toContainText(/回答正确|回答错误/);
+    const score = await counter.allTextContents();
+    expect([...score].sort()).toEqual(["0", "1"]);
+    await next.click();
+    await expect(feedback).toHaveAttribute("data-tone", "idle");
+    await expect(option).toBeEnabled();
+    await expect(counter).toHaveText(score);
+  }
+  await renderBoard(page, "pg_callsign_copy", "dark");
+  for (const skin of ["S9", "PIXEL"]) {
+    if (skin === "PIXEL") await page.goto(`${PIXEL_BOARD}?embed=1#/callsign-copy`);
+    const radios = page.locator(".s9-copy-sources").getByRole("radio");
+    await expect(radios).toHaveCount(2);
+    await expect(radios.first()).toBeChecked();
+    await radios.first().press("ArrowRight");
+    await expect(radios.last()).toBeFocused();
+    await expect(radios.last()).toBeChecked();
+    await expect(radios.first()).not.toBeChecked();
+  }
+  expect(problems).toEqual([]);
+});
+
+test("两套设计板：收藏筛选和删除可分别操作，删掉当前组回到全部", async ({ page }) => {
+  const problems = collectProblems(page);
+  await prepareBoard(page, "dark", problems);
+  await renderBoard(page, "pg_bookmarks", "dark");
+  for (const skin of ["S9", "PIXEL"]) {
+    if (skin === "PIXEL") await page.goto(`${PIXEL_BOARD}?embed=1#/bookmarks`);
+    const group = page.getByRole("group", { name: "分组", exact: true });
+    const all = group.getByRole("button", { name: "全部", exact: true });
+    const filter = group.getByRole("button", { name: /^必考/ });
+    const remove = group.getByRole("button", { name: "删除分组 必考" });
+    await expect(group.getByRole("button", { pressed: true })).toHaveText("全部");
+    await filter.press("Enter");
+    await expect(filter).toHaveAttribute("aria-pressed", "true");
+    await expect(all).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator('[data-bm-row][data-g="必考"]:visible').first()).toBeVisible();
+    await expect(page.locator('[data-bm-row]:not([data-g="必考"]):visible')).toHaveCount(0);
+    await page.keyboard.press("Tab");
+    await expect(remove).toBeFocused();
+    await remove.press("Enter");
+    await expect(filter).toHaveCount(0);
+    await expect(group.getByRole("button", { pressed: true })).toHaveText("全部");
+    await expect(all).toBeFocused();
+    await expect(page.locator('[data-bm-row][data-g="必考"]')).toHaveCount(0);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("设计板与产品：断点两侧及临界像素的可见网格一致", async ({ page, context }) => {
+  test.setTimeout(360_000);
+  await prepareBoard(page, "dark", []);
+  const app = await context.newPage();
+  const press = await context.newPage();
+  await app.addInitScript(() => localStorage.setItem("ui:uiStyle", "modern"));
+  const boards = await page.evaluate(() => Object.fromEntries(
+    (window as unknown as { S9: { pages: { route: string; id: string }[] } }).S9.pages.map(
+      ({ route, id }) => [route, id],
+    ),
+  ));
+  const differences: string[] = [];
+  for (const [slug, specs] of Object.entries(boundaries)) {
+    const route = `/${slug}`;
+    await Promise.all([
+      app.goto(route),
+      renderBoard(page, boards[route], "dark"),
+      press.goto(`${PIXEL_BOARD}?embed=1#${route}`),
+    ]);
+    const first = Object.values(specs)[0].split(" ")[0];
+    await expect(app.locator(gridSelector(first, true)).first()).toBeVisible();
+    await expect(press.locator(gridSelector(first, false)).first()).toBeVisible();
+    for (const [edge, keys] of Object.entries(specs)) {
+      const names = keys.split(" ");
+      for (const width of [+edge - 1, +edge, +edge + 1]) {
+        const [actual, design, pixel] = await Promise.all([
+          gridColumns(app, width, names, true),
+          gridColumns(page, width, names),
+          gridColumns(press, width, names),
+        ]);
+        for (const key of names) {
+          if (actual[key] !== design[key] || actual[key] !== pixel[key]) {
+            differences.push(`${route} ${width} ${key} 产品/S9/Press ${actual[key]}/${design[key]}/${pixel[key]}`);
+          }
+        }
+      }
+    }
+  }
+  expect(differences).toEqual([]);
+});
+
+test("设计板网格判据：检测实际折列，排除跨格和设计说明", async ({ page }) => {
+  await page.setContent(`
+    <div id="board"><div class="s9-page">
+      <div class="s9-check-grid" style="display:grid;grid-template-columns:1fr 1fr">
+        <span>甲</span><span>乙</span><span hidden>丙</span>
+      </div>
+      <div class="s9-check-contract">
+        <div class="s9-check-sample" style="display:grid"><span>甲</span><span>乙</span></div>
+      </div>
+    </div></div>`);
+  const sample = async () => (await page.evaluate(phoneGrids)).grids;
+  const original = await sample();
+  expect(original).toEqual({ "s9-check-grid": [2, 2, 2] });
+  const read = original["s9-check-grid"];
+  expect(changedColumns(read, [2, 4, 2])).toBe(false);
+  expect(changedColumns(read, [3, 1, 1])).toBe(false);
+  await page.locator(".s9-check-grid").evaluate(el => el.style.gridTemplateColumns = "1fr");
+  expect(changedColumns(read, (await sample())["s9-check-grid"])).toBe(true);
+});
+
+test("设计板全路由：390px 实宽与手机壳同列、标题引用有效且无横向越界", async ({ page }) => {
+  test.setTimeout(240_000);
+  await prepareBoard(page, "dark", []);
+  // 测量终态几何；逐页等待数百次入场动效既拖慢回归，也会把位移当成横向越界。
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  const routes = await page.evaluate(() =>
+    (window as unknown as { S9: { pages: { route: string; id: string }[] } }).S9.pages
+      .filter(p => p.route.startsWith("/")).map(({ route, id }) => ({ route, id })),
+  );
+  expect(routes.length).toBeGreaterThanOrEqual(186);
+  const full = new Map<string, ReturnType<typeof phoneGrids>["grids"]>();
+  const errors: string[] = [];
+  for (const shell of [false, true]) {
+    await page.setViewportSize({ width: shell ? 1440 : 390, height: 960 });
+    for (const { route, id } of routes) {
+      await renderBoard(page, id, "dark", shell ? 390 : undefined);
+      const { grids, overflow } = await page.evaluate(phoneGrids);
+      const tag = `${route} ${shell ? "手机壳" : "实宽"}`;
+      if (overflow > 1) errors.push(`${tag} 越界 ${overflow}px`);
+      const missing = await page.locator("#board .s9-page [aria-labelledby]").evaluateAll(
+        nodes => nodes.flatMap(e => e.getAttribute("aria-labelledby")!.split(/\s+/))
+          .filter(id => !document.getElementById(id)),
+      );
+      if (missing.length) errors.push(`${tag} 标题缺失 ${missing.join(" ")}`);
+      if (!shell) {
+        full.set(route, grids);
+        continue;
+      }
+      for (const [key, layout] of Object.entries(grids)) {
+        const ref = full.get(route)![key];
+        if (ref && changedColumns(ref, layout)) {
+          errors.push(`${route} ${key} 实宽/壳 ${ref[1]}/${layout[1]}`);
+        }
+      }
+    }
+  }
+  expect.soft(full.get("/bandplan")?.["s9-bp-rack-rows"]?.[1]).toBe(1);
+  expect.soft(full.get("/log")?.["s9-log-stats"]?.[1]).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test("PIXEL PRESS 全路由：390px 实宽与手机壳同列、标题引用有效且无横向越界", async ({ page }) => {
+  test.setTimeout(480_000);
+  await page.addInitScript(() => {
+    const style = document.createElement("style");
+    style.textContent = "*, *::before, *::after { animation: none !important; transition: none !important; }";
+    document.documentElement.append(style);
+  });
+  await page.goto(`${PIXEL_BOARD}?embed=1#/`, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => !!(window as unknown as { PRESS?: { manifest?: unknown[] } }).PRESS?.manifest,
+    undefined,
+    { timeout: 30_000 },
+  );
+  const routes = await page.evaluate(() =>
+    (window as unknown as { PRESS: { manifest: { path: string; master?: boolean }[] } }).PRESS.manifest
+      .filter((entry) => entry.path.startsWith("/") && !entry.master && !entry.path.startsWith("/_"))
+      .map((entry) => entry.path),
+  );
+  expect(routes.length).toBeGreaterThanOrEqual(186);
+  const full = new Map<string, ReturnType<typeof phoneGrids>["grids"]>();
+  const errors: string[] = [];
+
+  for (const shell of [false, true]) {
+    await page.setViewportSize({ width: shell ? 1440 : 390, height: 960 });
+    for (const route of routes) {
+      if (shell) {
+        await page.goto(`${PIXEL_BOARD}?w=390#${route}`, { timeout: 30_000 });
+        await page.waitForSelector(".pr-preview-iframe", { timeout: 15_000 });
+        const frame = page.frames().find((item) => item.url().includes("embed=1"));
+        expect(frame, `${route} 手机壳 iframe`).toBeTruthy();
+        await frame!.waitForSelector("#board", { timeout: 15_000 });
+        await settleFrames(page);
+        const overflow = await frame!.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        const tag = `${route} 手机壳`;
+        if (overflow > 1) errors.push(`${tag} 越界 ${overflow}px`);
+        const hasS9 = await frame!.locator("#board .s9-page").count();
+        if (hasS9) {
+          const { grids } = await frame!.evaluate(phoneGrids);
+          const missing = await frame!.locator("#board .s9-page [aria-labelledby]").evaluateAll((nodes) =>
+            nodes.flatMap((e) => e.getAttribute("aria-labelledby")!.split(/\s+/))
+              .filter((id) => !document.getElementById(id)),
+          );
+          if (missing.length) errors.push(`${tag} 标题缺失 ${missing.join(" ")}`);
+          for (const [key, layout] of Object.entries(grids)) {
+            const ref = full.get(route)?.[key];
+            if (ref && changedColumns(ref, layout)) {
+              errors.push(`${route} ${key} 实宽/壳 ${ref[1]}/${layout[1]}`);
+            }
+          }
+        }
+        continue;
+      }
+      await page.goto(`${PIXEL_BOARD}?embed=1#${route}`, { timeout: 30_000 });
+      await page.waitForSelector("#board", { timeout: 15_000 });
+      await settleFrames(page);
+      const tag = `${route} 实宽`;
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 1) errors.push(`${tag} 越界 ${overflow}px`);
+      if (await page.locator("#board .s9-page").count()) {
+        const { grids } = await page.evaluate(phoneGrids);
+        const missing = await page.locator("#board .s9-page [aria-labelledby]").evaluateAll((nodes) =>
+          nodes.flatMap((e) => e.getAttribute("aria-labelledby")!.split(/\s+/))
+            .filter((id) => !document.getElementById(id)),
+        );
+        if (missing.length) errors.push(`${tag} 标题缺失 ${missing.join(" ")}`);
+        full.set(route, grids);
+      } else {
+        full.set(route, {});
+      }
+    }
+  }
+  expect(errors).toEqual([]);
 });
 
 test("S9 与 PIXEL 设计板：波段架、正册构成轨和子段色条一致", async ({ page }) => {

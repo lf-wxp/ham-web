@@ -331,7 +331,7 @@ S9.B.pg_remote = () => {
       ${S9.RMT_CONCEPTS.map(S9.rmtConceptCard).join('')}
     </div>
     <div class="s9-rmt-foot">${F.note('C1–C3 编号与「动机 / 机制 / 方案」角色只服务扫读，不表示先后操作；每条原文整句保留，摘词只从原文取词。')}</div>
-  `, { className: 's9-rmt-concepts', attrs: `aria-labelledby="rmt-concepts-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 远程链路 / LINK', `${C.concepts} 概念 · 动机 → 机制 → 方案`) })}`;
+  `, { className: 's9-rmt-concepts', attrs: `aria-labelledby="rmt-concepts-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 远程链路 / LINK', `${C.concepts} 概念 · 动机 → 机制 → 方案`) })}`;
 
   /* ---------- 02 开工四则 ---------- */
   const first = S9.RMT_TIPS.filter((t) => t.wide);
@@ -342,7 +342,7 @@ S9.B.pg_remote = () => {
     <div class="s9-rmt-tip-wide" role="list" aria-label="第一条搭建要点">${first.map(S9.rmtTipCard).join('')}</div>
     <div class="s9-rmt-tip-grid" role="list" aria-label="其余三条搭建要点">${rest.map(S9.rmtTipCard).join('')}</div>
     <div class="s9-rmt-foot">${F.note('S1–S4 编号与「失联 / 接入 / 执照 / 时延」看点只从原文摘词，不表示优先级、执行顺序或勾选状态；本页没有清单、打卡、提醒或存储。')}</div>
-  `, { className: 's9-rmt-tips', attrs: `aria-labelledby="rmt-tips-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 开工四则 / PRE-FLIGHT', `${C.tips} 条 · S1 通栏 + S2–S4`) })}`;
+  `, { className: 's9-rmt-tips', attrs: `aria-labelledby="rmt-tips-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 开工四则 / PRE-FLIGHT', `${C.tips} 条 · S1 通栏 + S2–S4`) })}`;
 
   /* ---------- 03 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -370,7 +370,7 @@ S9.B.pg_remote = () => {
       </div>
     </div>
     <div class="s9-rmt-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-rmt-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('03 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rmt-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('03 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-rmt-wire" data-layout="${kind}" aria-hidden="true">
@@ -390,7 +390,7 @@ S9.B.pg_remote = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现，相关主题恒为 4 条。', 'after')}
     </div>
     <div class="s9-rmt-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-rmt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rmt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -419,7 +419,7 @@ S9.B.pg_remote = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.concepts} 个术语 + ${C.concepts} 段说明 + ${C.tips} 条要点；${C.trans} 个译键覆盖全部 10 段，没有不译的专名。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。`)}
     ${F.note('区块英文小标（LINK / PRE-FLIGHT）是设计标注，不是产品译文。')}
-  `, { className: 's9-rmt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rmt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -440,7 +440,7 @@ S9.B.pg_remote = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-remote-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-rmt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-rmt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -458,7 +458,7 @@ S9.B.pg_remote = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rmt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查 + 链路台') })}`;
+  `, { className: 's9-rmt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查 + 链路台') })}`;
 
   return `
   ${F.frame()}

@@ -30,6 +30,8 @@ use ham_web_core::license_classes::{
 use ham_web_core::reference::LICENSE_CLASSES;
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
+use crate::kit_modern::knowledge_parts::short_tip_count_text as tip_count_text;
 
 pub(crate) use page::ModernLicenseClassesPage;
 
@@ -82,12 +84,6 @@ pub(super) fn band_count_text(count: usize) -> String {
   tp("knowledge.lc-band-count", count, &[&n])
 }
 
-/// 「N 要点」复数文案。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
-}
-
 /// 页头计数：`3 类别 · 6 波段组 · 5 要点`。
 pub(super) fn summary_text() -> String {
   pair(
@@ -117,9 +113,7 @@ pub(super) fn bands_meta_text() -> String {
 
 /// 备考要点面板头口径：`5 条`。
 pub(super) fn notes_meta_text() -> String {
-  let count = CLASS_TIPS.len();
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(CLASS_TIPS.len())
 }
 
 /// 30MHz 门槛的展示串（`30MHz` / `30 MHz`）。
@@ -154,8 +148,7 @@ pub(super) fn group_label(group: &BandGroupDef) -> String {
 
 /// 波段分组计数：`短波 · 2 条`（复用公式页的通用「条」词条，不重复新增中文释义）。
 pub(super) fn group_count_text(note: &str, count: usize) -> String {
-  let n = count.to_string();
-  pair(note, &tp("exam.formula-item-count", count, &[&n]))
+  pair(note, &knowledge_parts::item_count_text(count))
 }
 
 /// 权限圆点的读屏文案：`A 类可用` / `A 类不可用`。

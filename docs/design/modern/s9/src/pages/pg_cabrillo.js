@@ -425,7 +425,7 @@ S9.B.pg_cabrillo = () => {
         <span class="s9-cb-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-cb-index', rawBody: true, attrs: `aria-label="竞赛 Cabrillo 日志页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-cb-index', flush: true, attrs: `aria-label="竞赛 Cabrillo 日志页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   /* ---------- 生成器：表单 + 输出 ---------- */
   const fields = `<div class="s9-cb-fields">
@@ -520,7 +520,7 @@ S9.B.pg_cabrillo = () => {
       </div>
     </div>
     <div class="s9-cb-gen-foot">${F.note('生成读取本机通联日志；不请求后端、不上传。文件名取 CONTEST 值，内容是 text/plain。')}</div>
-  `, { className: 's9-cb-gen', attrs: `id="cb-generate" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('生成器 / SUBMIT DESK', '读取本地日志 · 生成 .cbr · 不上传') })}`;
+  `, { className: 's9-cb-gen', attrs: `id="cb-generate" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('生成器 / SUBMIT DESK', '读取本地日志 · 生成 .cbr · 不上传') })}`;
 
   /* ---------- 文件剖面：4 概念 + 头信息 + QSO 行 + 记分 ---------- */
   const concepts = `<div class="s9-cb-concepts" role="list" aria-label="${totalConcepts} 条格式概念">
@@ -603,7 +603,7 @@ S9.B.pg_cabrillo = () => {
       ${score}
     </div>
     <div class="s9-cb-anatomy-foot">${F.note('概念、头信息字段顺序与 QSO 列序照录 core；样例行、样例分数与行号用于读法演示，不是 logbook 实测。')}</div>
-  `, { className: 's9-cb-anatomy', attrs: `id="cb-anatomy" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('文件剖面 / FILE ANATOMY', `${totalConcepts} 条概念 · ${totalHeader} 行头信息 · ${totalCols} 列 QSO 行`) })}`;
+  `, { className: 's9-cb-anatomy', attrs: `id="cb-anatomy" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('文件剖面 / FILE ANATOMY', `${totalConcepts} 条概念 · ${totalHeader} 行头信息 · ${totalCols} 列 QSO 行`) })}`;
 
   /* ---------- 提交动线：4 条要点 ---------- */
   const flow = `${F.panel('', '', `
@@ -624,7 +624,7 @@ S9.B.pg_cabrillo = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-cb-submit-foot">${F.note('第 2–4 步在站外完成；本页只提供 .cbr 与核对清单。')}</div>
-  `, { className: 's9-cb-submit', attrs: `id="cb-submit" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('提交动线 / SUBMISSION FLOW', `${totalTips} 步 · 只有第 1 步在页内`) })}`;
+  `, { className: 's9-cb-submit', attrs: `id="cb-submit" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('提交动线 / SUBMISSION FLOW', `${totalTips} 步 · 只有第 1 步在页内`) })}`;
 
   /* ---------- 页尾外壳 ---------- */
   const after = `${F.panel('', '', `
@@ -647,7 +647,7 @@ S9.B.pg_cabrillo = () => {
       </div>
     </div>
     <div class="s9-cb-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-cb-after', attrs: `id="cb-after" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('页尾外壳 / AFTER', '路由外壳追加 · 行为不变') })}`;
+  `, { className: 's9-cb-after', attrs: `id="cb-after" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('页尾外壳 / AFTER', '路由外壳追加 · 行为不变') })}`;
 
   /* ---------- 版式与状态（设计板专用） ---------- */
   const states = `${F.panel('', '', `
@@ -671,7 +671,7 @@ S9.B.pg_cabrillo = () => {
       </div>
     </div>
     <div class="s9-cb-states-foot">${F.note('本页没有加载 / 错误态：生成在本机同步完成，不请求后端；唯一失败分支是生成前点下载，按钮本身即禁用。')}</div>
-  `, { className: 's9-cb-states', rawBody: true, head: F.panelHead('版式与输出状态 / LAYOUT & STATES', '3 档重排 · 4 种输出状态') })}`;
+  `, { className: 's9-cb-states', flush: true, head: F.panelHead('版式与输出状态 / LAYOUT & STATES', '3 档重排 · 4 种输出状态') })}`;
 
   /* ---------- 数据契约（设计板专用） ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -699,7 +699,7 @@ S9.B.pg_cabrillo = () => {
       ${F.note('样例台站 BG4ABC / PM01、4 条 CQ WW CW 通联与 12 分只用于读法演示；产品取 logbook 的实际记录与 score() 的实际结果。')}
       ${F.note('页尾自测 / 相关主题由 路由外壳追加，不属于本页数据契约；本页不读题库、不写存档。')}
     </div>
-  `, { className: 's9-cb-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-cb-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考（设计板专用） ---------- */
   const family = `${F.panel('', '', `
@@ -715,7 +715,7 @@ S9.B.pg_cabrillo = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-cb-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', 'operating 族 · 竞赛提交速查') })}`;
+  `, { className: 's9-cb-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', 'operating 族 · 竞赛提交速查') })}`;
 
   return `
   ${F.frame()}

@@ -181,7 +181,7 @@ S9.B.pg_rtty = () => {
       ${modes.map((m, i) => `${i === 3 ? divider : ''}${modeRow(m, i)}`).join('')}
     </div>
     <div class="s9-rt-panel-foot">${F.note('速度尺按 31.25 / 45.45 / 62.5 波特定位；JT65 / JS8Call 的「1 分钟周期」「FT8 结构」只做定性轨道，不是波特读数。族标签、信号条与读数列都是说明里的关键词摘要，原文整句仍在每条下方。')}</div>
-  `, { className: 's9-rt-rack', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('模式带 / MODE STRIP', `${modes.length} 模式 · 3 字段 · 键盘流 3 + 弱信号 2`) })}`;
+  `, { className: 's9-rt-rack', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('模式带 / MODE STRIP', `${modes.length} 模式 · 3 字段 · 键盘流 3 + 弱信号 2`) })}`;
 
   const bandRow = ([freq, usage], i) => {
     const band = (usage.match(/^(\d+m)/) || [])[1] || '';
@@ -200,22 +200,13 @@ S9.B.pg_rtty = () => {
   const bands = `${F.panel('', '', `
     <div class="s9-rt-band-list">${freqs.map(bandRow).join('')}</div>
     <div class="s9-rt-panel-foot">${F.note('频率与用途逐字照录 core；波段徽标取自用途前缀，40m 的「中国」标注来自原文括注。行序即 core 顺序，不是频谱实测。')}</div>
-  `, { className: 's9-rt-bands', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('波段梯 / BAND STACK', `${freqs.length} 个波段 · 3.580 → 28.080 MHz`) })}`;
-
-  const tipRow = (text, i) => {
-    const meta = S9.RTTY_TIP_META[i];
-    return `<article class="s9-rt-tip" data-domain="${meta.domain}">
-      <span class="s9-rt-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-      <span class="s9-rt-tip-tag">${meta.label}</span>
-      <p class="s9-rt-tip-text">${escText(text)}</p>
-      <span class="s9-rt-tip-key s9-mono">${escText(meta.key)}</span>
-    </article>`;
-  };
+  `, { className: 's9-rt-bands', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('波段梯 / BAND STACK', `${freqs.length} 个波段 · 3.580 → 28.080 MHz`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-rt-tape">${tips.map(tipRow).join('')}</div>
+    <div class="s9-rt-tape">${tips.map((text, i) =>
+      F.tipRow('rt', { text, ...S9.RTTY_TIP_META[i] }, { index: i })).join('')}</div>
     <div class="s9-rt-panel-foot">${F.note('操作域标签与关键词 chip 取自条文原文，仅用于扫读；四条条文逐字照录 core。')}</div>
-  `, { className: 's9-rt-tips', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('操作纸条 / OPERATING TAPE', `${tips.length} 条 · 4 个操作域`) })}`;
+  `, { className: 's9-rt-tips', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('操作纸条 / OPERATING TAPE', `${tips.length} 条 · 4 个操作域`) })}`;
 
   const deck = `<div class="s9-rt-deck">${bands}${tipsPanel}</div>`;
 
@@ -241,7 +232,7 @@ S9.B.pg_rtty = () => {
       </div>
     </div>
     <div class="s9-rt-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-rt-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rt-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-rt-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -262,7 +253,7 @@ S9.B.pg_rtty = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-rt-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-rt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-rt-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -286,7 +277,7 @@ S9.B.pg_rtty = () => {
     ${F.note(contract.note)}
     ${F.note('速度尺、族标签、信号条、波段徽标、操作域与关键词 chip 都是版式层：core 只有模式 / 频率 / 要点三组原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-rt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-rt-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -303,7 +294,7 @@ S9.B.pg_rtty = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-rt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

@@ -175,7 +175,7 @@
     /* 局部层叠：只压住同一绘图区里的柱与窗口底色，不参与外壳的固定层阶梯。 */
     z-index: 1;
     max-width: min(18rem, 90%);
-    padding: 4px var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface);

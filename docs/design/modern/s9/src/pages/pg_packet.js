@@ -325,13 +325,6 @@ S9.pktApp = (a) => `<article class="s9-pkt-app" data-tone="${a.tone}">
   <p class="s9-pkt-app-text">${escText(a.text)}</p>
 </article>`;
 
-S9.pktTip = (t, i) => `<li class="s9-pkt-tip" data-tone="${t.tone || ''}">
-  <span class="s9-pkt-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-  <span class="s9-pkt-tip-domain">${t.domain}<i class="s9-mono">${t.en}</i></span>
-  <span class="s9-pkt-tip-text">${escText(t.text)}</span>
-  <span class="s9-pkt-tip-key s9-mono">${escText(t.key)}</span>
-</li>`;
-
 S9.B.pg_packet = () => {
   const protocol = S9.PKT_PROTOCOL;
   const frame = S9.PKT_FRAME;
@@ -382,14 +375,14 @@ S9.B.pg_packet = () => {
       <div class="s9-pkt-frame-foot s9-mono">NRZI 编码 · 比特填充 · 0x7E 首尾定界</div>
     </div>
     <div class="s9-pkt-panel-foot">${F.note('协议栈把 01–03 按「数据包 → 链路协议 → 帧结构」顺序展开；帧字段只把 AX.25 帧原文里的字段名按序摊开，等宽排版不代表实际字节长度。三条原文整句仍是唯一事实。')}</div>
-  `, { className: 's9-pkt-protocol', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('协议栈 / PROTOCOL STACK', `核心概念 01–03 · Packet → AX.25 → 帧`) })}`;
+  `, { className: 's9-pkt-protocol', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('协议栈 / PROTOCOL STACK', `核心概念 01–03 · Packet → AX.25 → 帧`) })}`;
 
   const stationPanel = `${F.panel('', '', `
     <div class="s9-pkt-chain" role="list" aria-label="台站链：KISS 串行封装、TNC 终端节点控制器、数字中继。">
       ${stations.map(S9.pktStation).join('')}
     </div>
     <div class="s9-pkt-chain-foot">${F.note('KISS 是主机与 TNC 之间的串行封装，TNC 在数据流与电台音频之间转换，数字中继按呼号路径逐跳转发分组。箭头只表示接口关系，不代表实际拓扑，也不表示每个分组都必须经过数字中继。')}</div>
-  `, { className: 's9-pkt-station-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('台站链 / STATION CHAIN', `核心概念 04–06 · 主机 → TNC → 空中`) })}`;
+  `, { className: 's9-pkt-station-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('台站链 / STATION CHAIN', `核心概念 04–06 · 主机 → TNC → 空中`) })}`;
 
   const ratePanel = `${F.panel('', '', `
     <div class="s9-pkt-rate-lead">
@@ -411,17 +404,17 @@ S9.B.pg_packet = () => {
     <div class="s9-pkt-ladder-note s9-mono">档位示意 · 非线性轴 · 不是同一把等距刻度</div>
     <div class="s9-pkt-modems">${modems.map(S9.pktModem).join('')}</div>
     <div class="s9-pkt-panel-foot">${F.note('300 / 1200 / 9600 baud 三档取自「速率」原文；AFSK 双音、1+8+1 位帧与直接 FSK 方波只是调制形态示意，不表示实测频谱、电平或带宽。')}</div>
-  `, { className: 's9-pkt-rate-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('速率台 / RATE DECK', `核心概念 07–09 · 300 / 1200 / 9600 baud`) })}`;
+  `, { className: 's9-pkt-rate-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('速率台 / RATE DECK', `核心概念 07–09 · 300 / 1200 / 9600 baud`) })}`;
 
   const appsPanel = `${F.panel('', '', `
     <div class="s9-pkt-apps">${apps.map(S9.pktApp).join('')}</div>
     <div class="s9-pkt-panel-foot">${F.note('三张载荷卡按 core 原文顺序排列；位置 / 公告板 / 邮件三种图标只表示应用形态，不是报文格式、设备界面或服务入口。')}</div>
-  `, { className: 's9-pkt-apps-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('应用载荷 / PAYLOADS', `典型应用 · ${apps.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-pkt-apps-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('应用载荷 / PAYLOADS', `典型应用 · ${apps.length} 条 · 原文顺序`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <ol class="s9-pkt-tips">${tips.map(S9.pktTip).join('')}</ol>
+    <ol class="s9-pkt-tips">${tips.map((t, index) => F.tipRow('pkt', t, { layout: 'domain', index })).join('')}</ol>
     <div class="s9-pkt-panel-foot">${F.note('四条要点逐字照录 core，顺序不变；操作域与右侧关键词只从条文摘取，用于扫读，不新增设备或协议事实。')}</div>
-  `, { className: 's9-pkt-tips-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('操作纪律 / OPERATING NOTES', `操作要点 · ${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-pkt-tips-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('操作纪律 / OPERATING NOTES', `操作要点 · ${tips.length} 条 · 原文顺序`) })}`;
 
   const afterPanel = `${F.panel('', '', `
     <div class="s9-pkt-after-body">
@@ -442,7 +435,7 @@ S9.B.pg_packet = () => {
       </div>
     </div>
     <div class="s9-pkt-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题目、不画假选项。')}</div>
-  `, { className: 's9-pkt-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '外壳块 · 行为不变') })}`;
+  `, { className: 's9-pkt-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '外壳块 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-pkt-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -463,7 +456,7 @@ S9.B.pg_packet = () => {
       ${layoutCard('页尾', 'gold', '题库驱动 + 3 条相关', '自测与相关主题由路由外壳追加；自测候选不足按实际条数，无候选整块不出现；站点页脚由外壳承担。', 'after')}
     </div>
     <div class="s9-pkt-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-pkt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-pkt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-pkt-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -493,7 +486,7 @@ S9.B.pg_packet = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-pkt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pkt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-pkt-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -510,7 +503,7 @@ S9.B.pg_packet = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pkt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-pkt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

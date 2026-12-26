@@ -97,11 +97,10 @@ pub(crate) fn DxccApplyBody(
                   </Button>
                 </div>
                 <Table
+                  wrapper_class="md-table-edge"
                   class="min-w-[640px]"
                   density=crate::ui::TableDensity::Compact
-                  aria_label=Signal::derive(|| t("log.apply-sheet-table"))
-                  tabindex="0"
-                  role="region"
+                  aria_label=crate::ui::TextValue::i18n("log.apply-sheet-table")
                 >
                   <TableHead>
                     <TableRow>

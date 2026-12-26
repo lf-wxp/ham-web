@@ -121,7 +121,7 @@ S9.B.progress = () => {
             ${F.chips(['A 类', 'B 类', 'C 类'], { sm: true, active: 0 })}
             ${F.tag('距考试 24 天', { accent: true })}
           </div>
-          ${F.table(['今日任务', '进度', '说明'], planTasks, { density: 'compact' })}
+          ${F.table(['今日任务', '进度', '说明'], planTasks, { ariaLabel: '今日任务', density: 'compact' })}
           <div class="s9-row">
             ${F.btn('去练', { act: 'go', board: 'practice', small: true, variant: 'outline', noArrow: true })}
             ${F.btn('去复习', { act: 'go', board: 'review', small: true, variant: 'outline', noArrow: true })}
@@ -254,7 +254,7 @@ S9.B.progress = () => {
         ['薄弱知识点分析', '薄弱分类 TOP 3 + 薄弱知识点下钻'],
         ['成就墙', '成就墙 3×2 + 全部 22 项入口'],
         ['DXCC 稀有度', 'DXCC 稀有度进度'],
-      ], { density: 'compact' }))}
+      ], { ariaLabel: '能力对照', density: 'compact' }))}
 
       ${F.panel('数据契约 / DATA CONTRACT', '本地存档 · 无需联网', `${F.table(['模块', '读数 / 能力', '工程来源'], [
         ['学习读数', '作答 / 正确率 / 连续打卡 / 模拟考', 'study-stats · daily-checkin · exam-history'],

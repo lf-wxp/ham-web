@@ -251,14 +251,21 @@ S9.tbRead = (t) => {
     return `<div class="s9-tb-read">
       <div class="s9-tb-bank-head"><span>读数 / READOUT</span><span class="s9-mono">UTC</span></div>
       <div class="s9-tb-gauge"><span class="s9-tb-gauge-label">UTC / Zulu</span><b class="s9-mono" data-tb-utc>${S9.tbUtcTime(0)}</b><span class="s9-tb-gauge-unit">UTC</span></div>
-      <div class="s9-tb-tablewrap" tabindex="0" role="region" aria-label="常用时区对照表">
-        ${F.table(['时区', '偏移', '当前时间'], rows, { density: 'compact', monoFirstCol: false, monoCols: [1, 2], numCols: [1, 2] })}
-      </div>
+      ${F.table(['时区', '偏移', '当前时间'], rows, {
+        scrollClass: 's9-tb-tablewrap', ariaLabel: '常用时区对照表',
+        density: 'compact', monoFirstCol: false, monoCols: [1, 2], numCols: [1, 2],
+      })}
       <p class="s9-tb-tablenote">设计板列前 4 个时区；完整表由计算器主体渲染。</p>
       <p class="s9-tb-line">通联日志、竞赛与卫星过境统一用 UTC 记录；跨日期变更线时注意日期 ±1 天。</p>
     </div>`;
   }
   const sample = t.live ? S9.tbSample(t) : null;
+  const cols = t.table?.heads.map((_, i) => i);
+  const table = t.table ? `${F.table(t.table.heads, t.table.rows, {
+    scrollClass: 's9-tb-tablewrap', ariaLabel: `${t.title}${sample ? '常用对照表' : '数据表'}`,
+    density: 'compact', monoFirstCol: false, monoCols: cols, numCols: cols,
+  })}
+    <p class="s9-tb-tablenote">设计板列前 4 行；完整表由计算器主体渲染。</p>` : '';
   if (sample) {
     const bars = sample.bars.map(([label, value, unit], i) => `<div class="s9-tb-readbar">
       <span class="s9-tb-readbar-label">${escText(label)}</span>
@@ -279,10 +286,7 @@ S9.tbRead = (t) => {
       ${chart}
       <p class="s9-tb-line" data-tb-out="line">${escText(sample.line)}</p>
       ${F.formula(sample.formula)}
-      ${t.table ? `<div class="s9-tb-tablewrap" tabindex="0" role="region" aria-label="${escText(t.title)}常用对照表">
-        ${F.table(t.table.heads, t.table.rows, { density: 'compact', monoFirstCol: false, monoCols: t.table.heads.map((_, i) => i), numCols: t.table.heads.map((_, i) => i) })}
-      </div>
-      <p class="s9-tb-tablenote">设计板列前 4 行；完整表由计算器主体渲染。</p>` : ''}
+      ${table}
     </div>`;
   }
   // 产品把多条读数拼成一段长文本；按全角竖线拆成可扫描的读数行（不改原句、不补数据）。
@@ -299,10 +303,7 @@ S9.tbRead = (t) => {
     <div class="s9-tb-bank-head"><span>读数 / READOUT</span><span class="s9-mono">${t.tier}</span></div>
     <div class="s9-tb-readlist">${lines}</div>
     ${chart}
-    ${t.table ? `<div class="s9-tb-tablewrap" tabindex="0" role="region" aria-label="${escText(t.title)}数据表">
-      ${F.table(t.table.heads, t.table.rows, { density: 'compact', monoFirstCol: false, monoCols: t.table.heads.map((_, i) => i), numCols: t.table.heads.map((_, i) => i) })}
-    </div>
-    <p class="s9-tb-tablenote">设计板列前 4 行；完整表由计算器主体渲染。</p>` : ''}
+    ${table}
   </div>`;
 };
 
@@ -442,7 +443,7 @@ S9.tbLayouts = () => {
       ${card('手机', 'gold', '≤ 720 / 390', '工位优先：工作区一列，参数在上；目录放抽屉；全图 2 格；rigs 单列；不横向滚。')}
     </div>
     <div class="s9-tb-layoutfoot">${F.note('目录在桌面吸顶且自身滚动（max-height: min(520px, calc(100svh - 24px))）；窄屏取消吸顶，避免和底部 dock 抢高度。')}</div>
-  `, { className: 's9-tb-layouts', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档 · 目录 + 工位只有一种主从关系') })}`;
+  `, { className: 's9-tb-layouts', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档 · 目录 + 工位只有一种主从关系') })}`;
 };
 
 S9.tbContract = () => {
@@ -725,7 +726,7 @@ S9.B.tools = () => {
         <div id="tb-deck" class="s9-tb-deckwrap">${S9.tbDeck()}</div>
         ${S9.tbWork()}
       </div>
-    `, { className: 's9-tb-bench', attrs: `aria-label="台面" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('台面 / BENCH', `DECK ${total} · 单工位工作区 · BAY ${pad(t.index)} / ${total}`) })}
+    `, { className: 's9-tb-bench', attrs: `aria-label="台面" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('台面 / BENCH', `DECK ${total} · 单工位工作区 · BAY ${pad(t.index)} / ${total}`) })}
 
     ${S9.tbMap()}
     ${S9.tbTiers()}

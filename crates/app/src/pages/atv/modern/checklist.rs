@@ -7,48 +7,36 @@
 use ham_web_core::atv::ATV_TIPS;
 use leptos::prelude::*;
 
-use super::{TIP_TAG_KEYS, check_meta_text, ordinal};
-use crate::data::kt_tracked;
+use super::{TIP_TAG_KEYS, check_meta_text};
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use crate::kit_modern::{ModernPanelFoot, ModernTipsPanel, TipsPanelClasses};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn ChecklistPanel() -> impl IntoView {
-  let meta = TextValue::from(Signal::derive(check_meta_text));
+  let classes = TipsPanelClasses {
+    panel: "md-atv-checklist-panel",
+    list: "md-atv-checklist",
+    row: "md-atv-check",
+    number: "md-atv-check-no md-mono",
+    tag: "md-atv-check-tag",
+    text: "md-atv-check-text",
+  };
 
   view! {
-    <ModernPanel
-      class="md-atv-checklist-panel"
-      title_tag=PanelTitleTag::H2
-      flush=true
+    <ModernTipsPanel
+      classes=classes
+      tips=ATV_TIPS
+      tag_keys=&TIP_TAG_KEYS
       title=TextValue::i18n("knowledge.atv-check-panel")
-      meta=meta
+      meta=Signal::derive(check_meta_text)
     >
-      <div class="md-atv-checklist">
-        {ATV_TIPS
-          .iter()
-          .enumerate()
-          .map(|(index, tip)| {
-            let tag_key = TIP_TAG_KEYS[index];
-            view! {
-              <div class="md-atv-check">
-                <span class="md-atv-check-no md-mono" aria-hidden="true">
-                  {ordinal(index)}
-                </span>
-                <span class="md-atv-check-tag">{move || t(tag_key)}</span>
-                <p class="md-atv-check-text">{move || kt_tracked(tip)}</p>
-              </div>
-            }
-          })
-          .collect_view()}
-      </div>
       <ModernPanelFoot>
         {move || {
           let tags = TIP_TAG_KEYS.map(t);
           tf("knowledge.atv-check-foot", &tags.each_ref().map(String::as_str))
         }}
       </ModernPanelFoot>
-    </ModernPanel>
+    </ModernTipsPanel>
   }
 }

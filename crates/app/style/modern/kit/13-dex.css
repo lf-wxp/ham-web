@@ -83,7 +83,7 @@
   .md-seg-meter {
     display: inline-flex;
     flex: none;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     width: 120px;
     height: 8px;
   }
@@ -103,7 +103,7 @@
   .md-filter-rows {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-filter-row {
@@ -218,7 +218,7 @@
      分组容器本身就是滚动容器（`ChipGroup` 的 `class` 直接挂这个类）。 */
   .md-dex-topic-chips {
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
   }
 
   .md-dex-topic-chips .md-chip {
@@ -237,7 +237,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--md-space-3);
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
   }
 
   .md-dex-toolbar-main {
@@ -294,7 +294,7 @@
   .md-dex-row-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 

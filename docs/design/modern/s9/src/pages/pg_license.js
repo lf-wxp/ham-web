@@ -454,7 +454,7 @@ S9.B.pg_license = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-li-panel-foot">${F.note('四步是流程说明，不记录办理进度；本页只记录下方清单的勾选。')}</div>
-  `, { className: 's9-li-flow', attrs: `${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('申办流程 / APPLICATION FLOW', `${steps.length} 步 · 顺序固定`) })}`;
+  `, { className: 's9-li-flow', attrs: `${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('申办流程 / APPLICATION FLOW', `${steps.length} 步 · 顺序固定`) })}`;
 
   const checklist = F.panel('', '', `
     <header class="s9-li-check-head">
@@ -504,7 +504,7 @@ S9.B.pg_license = () => {
       }).join('')}
     </div>
     <div class="s9-li-check-foot">${F.iconSvg('info', { className: 's9-ico-inline' })}<span>勾选只存本机（<span class="s9-mono">ui:license-checklist</span>），不同步；清单项改版后旧 id 自动丢弃。</span></div>
-  `, { className: 's9-li-check', rawBody: true, tag: 'section', attrs: `id="li-checklist" aria-labelledby="li-check-title"` });
+  `, { className: 's9-li-check', flush: true, tag: 'section', attrs: `id="li-checklist" aria-labelledby="li-check-title"` });
 
   const expiry = `${F.panel('', '', `
       ${F.note('填写发照日期，自动按 5 年有效期计算到期日，并加入倒计时提醒（届满前请提前办理更换）。')}
@@ -548,7 +548,7 @@ S9.B.pg_license = () => {
       <span aria-hidden="true">·</span>
       <a href="#/pg_compliance" data-act="go" data-board="pg_compliance">频率功率合规</a>
     </div>
-  `, { className: 's9-li-classes', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('操作能力类别与权限 / CLASSES', `${S9.LI_CLASSES.length} 类 · A / B / C`) })}`;
+  `, { className: 's9-li-classes', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('操作能力类别与权限 / CLASSES', `${S9.LI_CLASSES.length} 类 · A / B / C`) })}`;
 
   const notes = `${F.panel('', '', `
     <div class="s9-li-notes-body">
@@ -558,7 +558,7 @@ S9.B.pg_license = () => {
         <p>${escText(note.text)}</p>
       </div>`).join('')}
     </div>
-  `, { className: 's9-li-notes', attrs: `${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('关键须知 / NOTES', `${S9.LI_NOTES.length} 条 · 原文`) })}`;
+  `, { className: 's9-li-notes', attrs: `${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('关键须知 / NOTES', `${S9.LI_NOTES.length} 条 · 原文`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-li-after-body">
@@ -578,7 +578,7 @@ S9.B.pg_license = () => {
       </div>
     </div>
     <div class="s9-li-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；页面未挂 ProvenanceNote。')}</div>
-  `, { className: 's9-li-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-li-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-li-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
 
@@ -597,7 +597,7 @@ S9.B.pg_license = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-li-layouts-foot">${F.note('本页有输入与两类本地写入，因此画了空态（未勾选 / 未填日期）、选中态与成功态；没有加载 / 错误态。')}</div>
-  `, { className: 's9-li-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-li-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractRows = [
     [F.mono('申办流程'), `${steps.length} 步：报名验证 / 参加考试 / 申请设台 / 核发执照与呼号`, 'common.json（页面 title / desc 词条）', F.badge('静态数据', 'accent')],
@@ -621,7 +621,7 @@ S9.B.pg_license = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；设计板不写真实存储。')}
-  `, { className: 's9-li-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-li-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-li-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -638,7 +638,7 @@ S9.B.pg_license = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-li-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-ADV', 'advanced 族 · 进阶专题') })}`;
+  `, { className: 's9-li-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-ADV', 'advanced 族 · 进阶专题') })}`;
 
   return `
   ${F.frame()}

@@ -76,7 +76,10 @@ pub(super) fn WireGauge() -> impl IntoView {
 
       <div>
         <div class="mb-1.5 text-xs text-muted-foreground">{move || t("tools.common-awg-wire-gauges")}</div>
-        <Table density=crate::ui::TableDensity::Compact>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("tools.common-awg-wire-gauges")
+          density=crate::ui::TableDensity::Compact
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("common.awg")}</TableHeader>

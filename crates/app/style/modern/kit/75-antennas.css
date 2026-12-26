@@ -107,12 +107,12 @@
   .md-an-rrow {
     display: grid;
     grid-template-columns: 70px minmax(0, 1fr) 24px;
-    column-gap: 6px;
+    column-gap: var(--md-space-1-5);
   }
 
   .md-an-ruler {
     width: 100%;
-    padding: 10px 12px 9px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -129,7 +129,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    padding-bottom: 7px;
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -138,8 +138,8 @@
 
   .md-an-ruler-rows {
     display: grid;
-    gap: 2px;
-    padding-top: 7px;
+    gap: var(--md-space-0-5);
+    padding-top: var(--md-space-1-5);
   }
 
   .md-an-rrow {
@@ -205,7 +205,7 @@
     position: relative;
     grid-column: 2;
     height: 14px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
   }
 
   .md-an-tick {
@@ -240,55 +240,10 @@
   }
 
   .md-an-ruler-foot {
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
     line-height: 1.45;
-  }
-
-  /* ---------- 4 项读数 ---------- */
-  .md-an-readouts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface);
-  }
-
-  .md-an-readout {
-    padding: 10px 14px 11px;
-    border-left: 1px solid var(--md-border);
-  }
-
-  .md-an-readout:first-child {
-    border-left: 0;
-  }
-
-  .md-an-readout-value {
-    display: flex;
-    align-items: baseline;
-    gap: 3px;
-  }
-
-  .md-an-readout-value b {
-    font-size: var(--md-text-stat);
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .md-an-readout-value span {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-2xs);
-  }
-
-  .md-an-readout-label {
-    margin-top: 2px;
-    font-size: var(--md-text-xs);
-  }
-
-  .md-an-readout-sub {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
   }
 
   /* ---------- 01 型式册 ---------- */
@@ -311,8 +266,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-1) var(--md-space-3);
-    margin: 10px var(--md-panel-pad) 4px;
-    padding: 7px 0;
+    margin: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-1);
+    padding: var(--md-space-1-5) 0;
     border-top: 1px solid var(--md-border);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
@@ -322,7 +277,7 @@
   .md-an-legitem {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-an-legitem i {
@@ -354,7 +309,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px 9px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-an-fno {
@@ -387,7 +342,7 @@
   }
 
   .md-an-fnote {
-    margin: 3px 0 var(--md-space-2-5);
+    margin: var(--md-space-0-5) 0 var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -410,7 +365,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--md-space-2);
-    padding: var(--md-space-3) 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -437,7 +392,7 @@
     justify-content: center;
     width: 96px;
     height: 64px;
-    padding: 3px;
+    padding: var(--md-space-0-5);
     border: 1px solid var(--md-border-strong);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-screen-bg);
@@ -467,7 +422,7 @@
   }
 
   .md-an-abbr {
-    margin-top: 1px;
+    margin-top: 0;
     color: var(--md-fg-muted);
     font-size: 10.5px;
     letter-spacing: .04em;
@@ -481,7 +436,7 @@
   }
 
   .md-an-use .md-label {
-    margin-right: 5px;
+    margin-right: var(--md-space-1);
   }
 
   .md-an-gain {
@@ -492,7 +447,7 @@
   .md-an-gain-head {
     display: flex;
     align-items: baseline;
-    gap: 7px;
+    gap: var(--md-space-1-5);
   }
 
   .md-an-gain-head .md-label {
@@ -519,7 +474,7 @@
   }
 
   .md-an-relrow {
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
   }
@@ -543,7 +498,7 @@
     grid-template-columns: 168px minmax(0, 1fr);
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: 9px var(--md-panel-pad);
+    padding: var(--md-space-2) var(--md-panel-pad);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -600,14 +555,14 @@
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
     gap: var(--md-space-2);
-    padding: 9px 11px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
   }
 
   .md-an-tno {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-gold-ink);
     font-size: 10px;
   }
@@ -622,7 +577,7 @@
   }
 
   .md-an-formula {
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     /* 公式在中文界面含汉字（如「增益 = 方向性 × 效率」），走 3xs 随 zh 抬到 12px。 */
@@ -663,24 +618,12 @@
   @media (width < 900px) {
     .md-an-pickrow {
       grid-template-columns: minmax(0, 1fr);
-      gap: 5px;
+      gap: var(--md-space-1);
     }
   }
 
   /* ---------- 窄屏 ---------- */
   @media (width < 720px) {
-    .md-an-readouts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-an-readout:nth-child(3) {
-      border-left: 0;
-    }
-
-    .md-an-readout:nth-child(n + 3) {
-      border-top: 1px solid var(--md-border);
-    }
-
     .md-an-grid,
     .md-an-tgrid {
       grid-template-columns: minmax(0, 1fr);
@@ -699,16 +642,12 @@
 
   /* ---------- 手机 ---------- */
   @media (width < 480px) {
-    .md-an-readout-value b {
-      font-size: 22px;
-    }
-
     .md-an-intro {
       font-size: var(--md-text-xs);
     }
 
     .md-an-card {
-      padding: var(--md-space-2-5) 11px 11px;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-an-card-top {

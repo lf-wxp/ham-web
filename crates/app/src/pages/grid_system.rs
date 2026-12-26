@@ -24,7 +24,7 @@ pub fn GridSystemPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("radio.grid-levels")}</h2>
-          <Table class="min-w-[560px] text-sm">
+          <Table aria_label=crate::ui::TextValue::i18n("radio.grid-levels") class="min-w-[560px] text-sm">
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.digits")}</TableHeader>

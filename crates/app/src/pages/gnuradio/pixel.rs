@@ -23,7 +23,7 @@ pub(super) fn PixelGnuradioPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("knowledge.hardware-selection")}</h2>
-          <Table class="min-w-[520px] text-sm">
+          <Table aria_label=crate::ui::TextValue::i18n("knowledge.hardware-selection") class="min-w-[520px] text-sm">
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("knowledge.hardware")}</TableHeader>

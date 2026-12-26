@@ -1,5 +1,5 @@
 use crate::i18n::tp;
-use crate::ui::Tooltip;
+use crate::ui::{ScrollRegion, TextValue, Tooltip};
 use leptos::prelude::*;
 
 /// 根据计数值与最大值返回色阶类名（完整字面量，供 Tailwind 扫描）。
@@ -56,7 +56,7 @@ pub(super) fn Heatmap(rows: Vec<(String, [u32; 24])>) -> impl IntoView {
   if crate::kit::is_modern_at_mount() {
     let max = max_cell(&rows);
     return view! {
-      <div class="md-heat">
+      <ScrollRegion class="md-heat" aria_label=TextValue::i18n("radio.hour-band-heatmap")>
         <div class="md-heat-head">
           <span class="md-heat-rowlabel">"UTC"</span>
           <div class="md-heat-cells">
@@ -105,7 +105,7 @@ pub(super) fn Heatmap(rows: Vec<(String, [u32; 24])>) -> impl IntoView {
             }
           })
           .collect_view()}
-      </div>
+      </ScrollRegion>
     }
     .into_any();
   }

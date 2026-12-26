@@ -240,7 +240,7 @@ S9.B.pg_hell_decode = () => {
       </div>
     </div>
     <div class="s9-hl-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取与解码都显示已用时与取消，取消后回到空闲；错误态保留输入区。')}</div>
-  `, { className: 's9-hl-intake', attrs: `aria-labelledby="hl-intake-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-hl-intake', attrs: `aria-labelledby="hl-intake-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* ---------- 02 结果：会话条 + 解码纸带 ---------- */
   const result = `${F.panel('', '', `
@@ -263,7 +263,7 @@ S9.B.pg_hell_decode = () => {
       </div>
     </div>
     <div class="s9-hl-panel-foot">${F.note('文件名、正文与「已解码」状态都来自 Worker 与页面；hell-sample.wav 与示例文本只用于画版式。没有复制 / 下载 / 分享按钮。')}</div>
-  `, { className: 's9-hl-result', attrs: `aria-labelledby="hl-result-h"`, rawBody: true, head: F.panelHead('02 结果 / RESULT', '结果态 · 替换输入区') })}`;
+  `, { className: 's9-hl-result', attrs: `aria-labelledby="hl-result-h"`, flush: true, head: F.panelHead('02 结果 / RESULT', '结果态 · 替换输入区') })}`;
 
   /* ---------- 03 读法：7×7 字形窗 + 三条前提 ---------- */
   const premiseRow = (key, label, text) => `<div class="s9-hl-premise-row">
@@ -293,7 +293,7 @@ S9.B.pg_hell_decode = () => {
       ${F.alert('标准 Hell 字库的真实录音可能解不出来；换字库与列相位搜索不在本页范围。', { tone: 'warn' })}
     </div>
     <div class="s9-hl-panel-foot">${F.note('字形窗是呈现示意，不是解码中间结果；? 与无信号门限来自解码器规则，不改写正文。')}</div>
-  `, { className: 's9-hl-read', attrs: `aria-labelledby="hl-read-h"`, rawBody: true, head: F.panelHead('03 读法 / HOW IT READS', '5×7 字库 · 7×7 网格') })}`;
+  `, { className: 's9-hl-read', attrs: `aria-labelledby="hl-read-h"`, flush: true, head: F.panelHead('03 读法 / HOW IT READS', '5×7 字库 · 7×7 网格') })}`;
 
   const deck = `<div class="s9-hl-deck" ${S9.attrI(3)}>${result}${read}</div>`;
 
@@ -317,7 +317,7 @@ S9.B.pg_hell_decode = () => {
       </div>
     </div>
     <div class="s9-hl-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-hl-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-hl-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与回执 ---------- */
   const states = [
@@ -353,7 +353,7 @@ S9.B.pg_hell_decode = () => {
       </div>
       ${F.note('五态来自 DecodeSession 的真实分支；7 类回执分别来自页面、会话与 Worker。设计板并置快照，产品每次只显示一种；{} 是产品的占位符，不写死示例值。')}
     </div>
-  `, { className: 's9-hl-states', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('状态与回执 / STATES', `${C.states} 种状态 · ${C.receipts} 类回执`) })}`;
+  `, { className: 's9-hl-states', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('状态与回执 / STATES', `${C.states} 种状态 · ${C.receipts} 类回执`) })}`;
 
   /* ---------- 设计板专用：版式状态 ---------- */
   const wire = (kind) => `<div class="s9-hl-wire" data-layout="${kind}" aria-hidden="true">
@@ -373,7 +373,7 @@ S9.B.pg_hell_decode = () => {
       ${layoutCard('状态', 'gold', `${C.states} 种`, '空闲 → 读取 → 解码 → 结果；错误是读取 / 解码 / 结果之外的并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-hl-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-hl-layouts-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-hl-layouts-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -401,7 +401,7 @@ S9.B.pg_hell_decode = () => {
     ${F.note(contract.note)}
     ${F.note('字形窗、信号口径卡与三态快照都是版式层：核心提供的是 DecodeSession 的状态与 Worker 返回的 text；不新增频率、增益、阈值、自动识别或图像输出。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-hl-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-hl-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -424,7 +424,7 @@ S9.B.pg_hell_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-hell-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-hl-changed', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-hl-changed', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -442,7 +442,7 @@ S9.B.pg_hell_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-hl-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-hl-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

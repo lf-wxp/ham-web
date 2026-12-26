@@ -72,7 +72,7 @@
 }
 
 .md-spectrum {
-  margin-block: 10px 4px;
+  margin-block: var(--md-space-2-5) var(--md-space-1);
 }
 
 .md-panel {
@@ -182,7 +182,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-4);
-    padding-top: 28px;
+    padding-top: var(--md-space-6);
   }
 
   /* 页头加载状态行：无线电加载动画 + 一句等宽加载文案（`ModernLoading`）。 */
@@ -209,7 +209,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-3-5);
-    padding: 22px;
+    padding: var(--md-space-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background: var(--md-surface);
@@ -239,7 +239,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-2);
-    padding-block: 2px;
+    padding-block: var(--md-space-0-5);
   }
 
   .md-skel-block .md-skel-line {
@@ -397,7 +397,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   /* 一块 = 地图上的一个分区：点一下选中该区（`aria-pressed`），再点一次由调用方取消。 */
   .md-area-cell {
     display: grid;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
     padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid color-mix(in srgb, var(--area-color, var(--md-border)) 45%, var(--md-border));
@@ -483,12 +483,21 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     }
   }
 
-  /* 面板内的表格块（`kit_modern::ModernTableBlock`）：小标题行 10/12/6，表格自己贴边。 */
+  /* 面板内的表格块（`kit_modern::ModernTableBlock`）：小标题行沿用面板左右 14px 内距，
+     表格自己贴边。并排双表 / 卡片内小表传 `inset`：留在正文内距里，块头不再叠第二份内距。 */
   .md-table-block-head {
     display: flex;
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-1-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-1-5);
+  }
+
+  .md-panel-body:not([data-flush="true"]) > .md-table-block:not([data-inset="true"]) {
+    margin-inline: calc(-1 * var(--md-panel-pad));
+  }
+
+  .md-panel-body:not([data-flush="true"]) > .md-table-block[data-inset="true"] > .md-table-block-head {
+    padding-inline: 0;
   }
 
   /* 同一张面板里的第二张表：与上一块之间一条分隔线（设计板 `border-top: 1px`）。
@@ -521,7 +530,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: var(--md-space-2) var(--md-space-3);
+    padding: var(--md-space-2) var(--md-panel-pad);
   }
 
   .md-note-row[data-bordered="true"] {
@@ -575,7 +584,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   }
 
   .md-input-wrap .md-input {
-    padding-inline-end: 34px;
+    padding-inline-end: var(--md-space-8);
   }
 
   /* `type="search"` 的原生装饰（Chrome / Safari 的 ✕、结果角标）会和自绘的
@@ -741,7 +750,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
 
   .md-empty {
     text-align: center;
-    padding: 40px 20px;
+    padding: var(--md-space-8) var(--md-space-5);
   }
 
   /* 原生下拉（`.md-select`）：与 `.md-input` 同高同圆角同描边，箭头用两条斜线拼。
@@ -750,7 +759,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
      的弹层引擎负责。 */
   .md-select {
     height: var(--md-control-h);
-    padding-inline: var(--md-space-3) 30px;
+    padding-inline: var(--md-space-3) var(--md-space-8);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-control-r);
     background-color: var(--md-surface-2);
@@ -773,7 +782,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
 
   .md-select-sm {
     height: var(--md-control-h-sm);
-    padding-inline: var(--md-space-2-5) 24px;
+    padding-inline: var(--md-space-2-5) var(--md-space-6);
     font-size: var(--md-text-xs);
     background-position:
       calc(100% - 12px) 13px,
@@ -788,7 +797,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   .md-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-field-head {
@@ -818,7 +827,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   }
 
   .md-field-required {
-    margin-inline-start: 3px;
+    margin-inline-start: var(--md-space-0-5);
     color: var(--md-accent-ink);
   }
 
@@ -857,7 +866,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
   }
 
   .md-input-wrap[data-adorn-left] .md-input {
-    padding-inline-start: 30px;
+    padding-inline-start: var(--md-space-8);
   }
 
   .md-input-wrap[data-adorn-right] .md-input {
@@ -918,7 +927,7 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     box-shadow: none;
     /* 设计板 `s9-pk-step input`：等宽、16px（a11y 层把输入字号统一抬到 16），
        内距 10 —— 比普通输入窄 2px，给右侧步进条留位置。 */
-    padding-inline: 10px;
+    padding-inline: var(--md-space-2-5);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-control);
   }

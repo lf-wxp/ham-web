@@ -284,7 +284,7 @@ S9.B.pg_ft8_decode = () => {
       </div>
     </div>
     <div class="s9-ft8d-panel-foot">${F.note('协议与录音条件四项必须对齐；12 kHz 与 8 MiB 来自解码器与上传上限，默认值与选择框一致。')}</div>
-  `, { className: 's9-ft8d-setup', attrs: `aria-labelledby="ft8d-setup-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 协议 / PROTOCOL', `${C.protocols} 选 1 · 默认 FT8 · 录音条件 ${C.conditions} 项`) })}`;
+  `, { className: 's9-ft8d-setup', attrs: `aria-labelledby="ft8d-setup-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 协议 / PROTOCOL', `${C.protocols} 选 1 · 默认 FT8 · 录音条件 ${C.conditions} 项`) })}`;
 
   /* ---------- 02 投递：拖放区 + 读取 / 解码 / 错误三态 ---------- */
   const mini = (state, body) => `<div class="s9-ft8d-mini" data-kind="${state.key}">
@@ -344,7 +344,7 @@ S9.B.pg_ft8_decode = () => {
       </div>
     </div>
     <div class="s9-ft8d-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消，取消后回到空闲。')}</div>
-  `, { className: 's9-ft8d-intake', attrs: `aria-labelledby="ft8d-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 投递 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-ft8d-intake', attrs: `aria-labelledby="ft8d-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 投递 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* ---------- 03 抄收清单 / 回执 ---------- */
   const copyRow = (r, i) => `<li class="s9-ft8d-copy-row">
@@ -402,7 +402,7 @@ S9.B.pg_ft8_decode = () => {
       </div>
     </div>
     <div class="s9-ft8d-panel-foot">${F.note('文件名、协议、条数、时隙数、消息与同步强度都来自 Worker；单时隙时不显示「N 时隙」。清单示例的 10 条是节选：第一时隙取自真实 20m 样本，第二时隙为拼接形态示意。同步强度不是 SNR，产品原文写「同步强度」。没有复制 / 下载音频 / 导出 / 分享；「解码其他文件」是产品既有重置。')}</div>
-  `, { className: 's9-ft8d-result', attrs: `aria-labelledby="ft8d-result-h"`, rawBody: true, head: F.panelHead('03 抄收清单 / COPY', '结果态 · 替换上传区') })}`;
+  `, { className: 's9-ft8d-result', attrs: `aria-labelledby="ft8d-result-h"`, flush: true, head: F.panelHead('03 抄收清单 / COPY', '结果态 · 替换上传区') })}`;
 
   const receipt = (e, i) => F.receiptRow('ft8d', { ...e, linesInMain: true }, { index: i });
 
@@ -413,7 +413,7 @@ S9.B.pg_ft8_decode = () => {
       <div class="s9-ft8d-local">${F.tag('Web Worker')}${F.tag('音频不上传', { tone: 'green' })}${F.tag(`${C.limit} 上限`)}${F.tag('12 kHz', { tone: 'blue' })}</div>
     </div>
     <div class="s9-ft8d-panel-foot">${F.note('错误文案逐字来自界面词典与会话实现；文件过大在读取前拦截，采样率与 WAV 解析在 Worker 回信，超时与失败来自会话。页面不提供重试按钮，重新选择文件即可。')}</div>
-  `, { className: 's9-ft8d-receipts', attrs: `aria-labelledby="ft8d-receipts-h"`, rawBody: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 类 · ${C.lines} 条 · 逐字照录`) })}`;
+  `, { className: 's9-ft8d-receipts', attrs: `aria-labelledby="ft8d-receipts-h"`, flush: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 类 · ${C.lines} 条 · 逐字照录`) })}`;
 
   const deck = `<div class="s9-ft8d-deck" ${S9.attrI(4)}>${result}${receipts}</div>`;
 
@@ -437,7 +437,7 @@ S9.B.pg_ft8_decode = () => {
       </div>
     </div>
     <div class="s9-ft8d-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-ft8d-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-ft8d-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const states = [
@@ -484,7 +484,7 @@ S9.B.pg_ft8_decode = () => {
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误与空结果是并列分支。产品每次只显示一种。', 'states')}
     </div>
     <div class="s9-ft8d-layouts-foot">${F.note('本页没有搜索、筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-ft8d-layouts-panel', attrs: `data-ft8d-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-ft8d-layouts-panel', attrs: `data-ft8d-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -516,7 +516,7 @@ S9.B.pg_ft8_decode = () => {
     ${F.note(contract.note)}
     ${F.note('时隙分组按 floor(time_sec / 节长) 与 Worker 的切片口径一致，只是呈现层；协议卡、条件表与回执卡不新增参数、不自动识别协议、不重采样。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-ft8d-contract', attrs: `data-ft8d-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ft8d-contract', attrs: `data-ft8d-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -541,7 +541,7 @@ S9.B.pg_ft8_decode = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页实测与逐项对照见 docs/design/modern/s9-ft8-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-ft8d-changed', attrs: `data-ft8d-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
+  `, { className: 's9-ft8d-changed', attrs: `data-ft8d-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -559,7 +559,7 @@ S9.B.pg_ft8_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ft8d-family', attrs: `data-ft8d-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-ft8d-family', attrs: `data-ft8d-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

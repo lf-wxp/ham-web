@@ -691,7 +691,7 @@ pub fn GearPage() -> impl IntoView {
                 let rows = rows.get();
                 view! {
                   <Table
-                    aria_label=Signal::derive(move || t("knowledge.specs"))
+                    aria_label=crate::ui::TextValue::i18n("knowledge.specs")
                     class="min-w-[640px]"
                   >
                     <TableHead>

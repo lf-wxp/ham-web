@@ -143,7 +143,14 @@ pub(super) fn IntermodCalculator() -> impl IntoView {
                   .into_any()
               } else {
                 view! {
-                  <Table class="min-w-[480px]" wrapper_class="max-h-[28rem] border" density=crate::ui::TableDensity::Compact>
+                  <Table
+                    aria_label=Signal::derive(|| {
+                      format!("{} · {}", t("tools.intermod-kind-harmonic"), t("tools.intermod-kind-intermod"))
+                    })
+                    class="min-w-[480px]"
+                    wrapper_class="max-h-[28rem] border"
+                    density=crate::ui::TableDensity::Compact
+                  >
                       <TableHead>
                         <TableRow>
                           <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.type")}</TableHeader>

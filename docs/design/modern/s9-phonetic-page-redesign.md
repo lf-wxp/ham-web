@@ -647,7 +647,7 @@ CSS 无裸 `z-index`、无裸毫秒、无 `!important`、无大写 `data-state`�
 - **设计板评审区不进产品页**：状态矩阵、数据契约、族级参考、`页尾 / AFTER` 示意不渲染；页尾「自测 3 题」与「相关主题」
   仍由路由外壳追加。
 - **与设计板实际渲染的取值对齐（以运行中源码为准）**：
-  1. 拼读册面板仍是 `F.panel(..., { rawBody: true })`，没有 `.s9-panel-body`，由 `.s9-panel` 兜底给 14px 横向内距、
+  1. 拼读册面板仍是 `F.panel(..., { flush: true })`，共享 `.s9-panel-body`（`flush` 四边 0，内容自带内距）、
      上下无内距，面板头用负外边距抵回通栏；产品拼读册同款 `padding-inline: 14px` + 面板头 `margin-inline: -14px`。
      听辨台面板改用真实 `.s9-panel-body`（`bodyClassName: ''`），设计板 `.s9-phon-listen > .s9-panel-body` 给
      14px 四向内距（`≤480 / 手机壳` 改为 12px）；产品对应：面板 `padding-inline: 14px` + 面板头
@@ -687,7 +687,7 @@ CSS 无裸 `z-index`、无裸毫秒、无 `!important`、无大写 `data-state`�
 | R1 | 中 | `pixel/page.rs`、`morse.in-the-pronunciation-guide`（zh / en / es） | 像素风仍展示「大写部分为重读音节」，与 §6.2 / 数据不符；现代风已改正 | 三语文案改为「按音节分段展示，不标重音」；e2e 像素冒烟断言新文案且不含「重读音节」 | 已修 |
 | R2 | 中（UI 1:1） | `33-phonetic.css` `<480` 标题、`phonetic_modern.spec.ts` | 产品标题 20px；设计板页级 / 手机壳 `.s9-phon-title` 均为 24px（§10 曾误写成对齐通用 `.s9-h` 20px） | `<480` 标题改 24px；e2e 同步；§3.3 / §10 口径改正 | 已修 |
 | R3 | 低（UI 1:1） | `33-phonetic.css` `.md-phon-pron` `<480` | `clamp(8.5px, 2.7vw, 10px)` 可到 8.5px，低于设计板固定 10px 与英文微标签下限 | 去掉 clamp，固定 10px；溢出靠 `nowrap` + 列宽 | 已修 |
-| R4 | 低 | `.md-phon-answer` 12.5px | 审核建议改 13px 以对齐 §5.2「判定」 | **已登记**：设计板 `.s9-phon-answer` 即为 12.5px；§5.2「判定」指 `.s9-phon-verdict`（产品已是 13px）。产品与板一致，不改 | 已登记 |
+| R4 | 低 | `.md-judge-answer` 12.5px | 审核建议改 13px 以对齐 §5.2「判定」 | **已登记**：设计板 `.s9-phon-answer` 即为 12.5px；§5.2「判定」指 `.s9-phon-verdict`（产品已是 13px）。产品与板一致，不改 | 已登记 |
 | R5 | 低（文档） | 本文 §3.3 | 写用法条 ≤720 改单列；设计板与产品均为 ≤900 / `<900` | §3.2 写明 ≤900 改单列；§3.3 改为引用，避免后续对照误判 | 已修 |
 | R6 | 高（UI） | `33-phonetic.css` 页头锚点、`e2e/tests/phonetic_modern.spec.ts` | 副标题与窄屏「听辨台」锚点重叠：`padding-inline-end: 88px` 不够 en（`Listening bench`）/ es（`Mesa de escucha`）的锚点宽度；实测 en 360/320、es 390/360/320 均压字 | 锚点独占页头第 2 列、副标题只占第 1 列，去掉 88px 魔法数；`<900` 标题行 / 范围说明跨两列、标签区第 5 行整行；e2e 三语八档加 `ledeJumpOverlap` 断言 | 已修 |
 | R7 | 中（UI 文案） | `data/i18n/zh/morse.json` `morse.phonetic-usage-rule`、e2e | 产品写「话音通联拼写呼号」，原型与像素风旧词条是「拼读呼号」 | 中文改回「拼读呼号」；e2e 断言同步 | 已修 |

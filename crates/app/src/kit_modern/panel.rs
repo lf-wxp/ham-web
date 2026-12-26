@@ -12,20 +12,14 @@ use leptos::prelude::*;
 
 use super::ModernPanelBody;
 use crate::cn::cn;
+use crate::components::common::HeadingTag;
 use crate::ui::TextValue;
 
-/// 面板标题用的标签。
+/// 面板标题用的标签（兼容别名，定义在 [`HeadingTag`]）。
 ///
 /// 默认 `H3`；本页顶级分区（判断台 / 完成态）用 `H2`；标题会排在章 / 组 `h2` **之前**时用 `P`，
 /// 避免目录 / 索引把大纲跳级。
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub enum PanelTitleTag {
-  H2,
-  #[default]
-  H3,
-  /// 同款样式，不进文档大纲。
-  P,
-}
+pub type PanelTitleTag = HeadingTag;
 
 /// 仪器面板：标题 + 右侧 meta + 可选动作 + 正文。
 #[component]

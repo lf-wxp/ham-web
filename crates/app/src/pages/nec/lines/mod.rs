@@ -168,7 +168,7 @@ pub(super) fn LinesSection(
                 <Table
                   density=TableDensity::Compact
                   class="min-w-[760px]"
-                  aria_label=Signal::derive(|| t("tools.nec-lines"))
+                  aria_label=crate::ui::TextValue::i18n("tools.nec-lines")
                 >
                   <TableHead>
                     <TableRow>

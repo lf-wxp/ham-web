@@ -4,10 +4,10 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession};
-use crate::icons::{Icon, IconKind};
-use crate::ui::{Button, ButtonLink, FileDropZone, Size, Variant};
+use crate::icons::IconKind;
+use crate::ui::{ButtonLink, FileDropZone, Size, Variant};
 use crate::util::set_title;
 
 use super::apt_result_view::{AptRender, AptResultView};
@@ -40,7 +40,6 @@ fn parse_and_render(raw: &JsValue) -> Result<AptRender, String> {
 pub fn AptDecoderPage() -> impl IntoView {
   set_title("radio.noaa-apt-decoder");
 
-  // 会话状态机（代际 / 超时 / 取消 / 卸载清理）与其余七个解码页共用 `DecodeSession`。
   let session = DecodeSession::new(DecodeConfig {
     codec: "apt",
     max_bytes: MAX_BYTES,
@@ -51,15 +50,9 @@ pub fn AptDecoderPage() -> impl IntoView {
     failed: || t("radio.decoding-failed-make-sure"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| session.start(file, || Ok(JsValue::NULL)));
 
@@ -89,65 +82,16 @@ pub fn AptDecoderPage() -> impl IntoView {
         </section>
 
         <section class="border bg-card p-4">
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept=".wav,audio/wav,audio/x-wav,audio/*"
-                    title=Signal::derive(move || t("tools.choose-an-apt-recording"))
-                    icon=IconKind::Satellite
-                    hint=Signal::derive(move || t("tools.recommended-record-with-rtl"))
-                    disabled=processing
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="size-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    {move || {
-                      (!file_name.get_untracked().is_empty())
-                        .then(|| {
-                          view! {
-                            <span class="max-w-full truncate text-xs text-muted-foreground">{file_name.get_untracked()}</span>
-                          }
-                        })
-                    }}
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline on_click=cancel>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+          <DecodeIntake state=session note=file_name>
+            <FileDropZone
+              on_file=on_file
+              accept=".wav,audio/wav,audio/x-wav,audio/*"
+              title=Signal::derive(move || t("tools.choose-an-apt-recording"))
+              icon=IconKind::Satellite
+              hint=Signal::derive(move || t("tools.recommended-record-with-rtl"))
+              disabled=session.processing
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|r| {

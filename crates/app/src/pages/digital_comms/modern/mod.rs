@@ -49,6 +49,7 @@ use ham_web_core::digital_comms::{
 };
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernDigitalCommsPage;
 
@@ -179,19 +180,18 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Scheme => tp("knowledge.mdt-scheme-count", count, &[&n]),
-    CountKind::Formula => tp("knowledge.dcm-formula-count", count, &[&n]),
-    CountKind::Coding => tp("knowledge.dcm-coding-count", count, &[&n]),
-    CountKind::WeakSignal => tp("knowledge.dcm-weak-count", count, &[&n]),
-    CountKind::Protocol => tp("knowledge.dcm-protocol-count", count, &[&n]),
-    CountKind::Chain => tp("knowledge.dcm-chain-count", count, &[&n]),
-    CountKind::Step => tp("knowledge.dcm-step-count", count, &[&n]),
-    CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
-    CountKind::Item => tp("exam.formula-item-count", count, &[&n]),
-    CountKind::PairGroup => tp("common.group-count", count, &[&n]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Scheme => tp("knowledge.mdt-scheme-count", count, &[&count.to_string()]),
+    CountKind::Formula => tp("knowledge.dcm-formula-count", count, &[&count.to_string()]),
+    CountKind::Coding => tp("knowledge.dcm-coding-count", count, &[&count.to_string()]),
+    CountKind::WeakSignal => tp("knowledge.dcm-weak-count", count, &[&count.to_string()]),
+    CountKind::Protocol => tp("knowledge.dcm-protocol-count", count, &[&count.to_string()]),
+    CountKind::Chain => tp("knowledge.dcm-chain-count", count, &[&count.to_string()]),
+    CountKind::Step => tp("knowledge.dcm-step-count", count, &[&count.to_string()]),
+    CountKind::Tip => knowledge_parts::short_tip_count_text(count),
+    CountKind::Item => knowledge_parts::item_count_text(count),
+    CountKind::PairGroup => tp("common.group-count", count, &[&count.to_string()]),
   }
 }
 

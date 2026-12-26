@@ -10,8 +10,10 @@ use leptos::prelude::*;
 use super::drill_option::DrillOption;
 use super::{drill_meta_text, drill_sub_text, freq_text};
 use crate::i18n::t;
-use crate::kit_modern::{ChoiceDrill, ModernPanel, PanelTitleTag};
-use crate::ui::{Button, TextValue, Variant};
+use crate::kit_modern::{
+  ChoiceDrill, JudgeTone, ModernJudgeNext, ModernJudgeScores, ModernPanel, PanelTitleTag,
+};
+use crate::ui::{Size, TextValue, Variant};
 
 fn draw(previous: Option<usize>) -> Option<ChoicePick> {
   pick_four_choices_except(
@@ -91,12 +93,10 @@ pub(super) fn DrillPanel() -> impl IntoView {
           <div class="md-bd-drill-foot">
             <p
               class="md-bd-feedback"
-              data-tone=move || match outcome.get() {
-                None => "idle",
-                Some(pick) if pick.ok => "right",
-                Some(_) => "wrong",
-              }
+              data-tone=move || JudgeTone::from(outcome.get()).attr()
+              role="status"
               aria-live="polite"
+              aria-atomic="true"
             >
               {move || match outcome.get() {
                 None => view! { {t("knowledge.bd-feedback-idle")} }.into_any(),
@@ -111,24 +111,19 @@ pub(super) fn DrillPanel() -> impl IntoView {
                 }
               }}
             </p>
-            <div class="md-bd-score" role="group" aria-label=move || t("knowledge.bd-score-aria")>
-              <span>
-                <i>{move || t("exam.correct-label")}</i>
-                <b class="md-mono">{move || drill.correct.get()}</b>
-              </span>
-              <span>
-                <i>{move || t("exam.wrong-label")}</i>
-                <b class="md-mono">{move || drill.wrong.get()}</b>
-              </span>
-            </div>
-            {move || {
-              let variant = if outcome.get().is_some() { Variant::Default } else { Variant::Outline };
-              view! {
-                <Button node_ref=drill.next_ref variant=variant on_click=next>
-                  {move || t("exam.next")}
-                </Button>
-              }
-            }}
+            <ModernJudgeScores
+              correct=drill.correct
+              wrong=drill.wrong
+              attr:role="group"
+              attr:aria-label=move || t("knowledge.bd-score-aria")
+            />
+            <ModernJudgeNext
+              answered=Signal::derive(move || outcome.get().is_some())
+              node_ref=drill.next_ref
+              idle_variant=Variant::Outline
+              size=Size::Default
+              on_click=next
+            />
           </div>
         </div>
       </div>

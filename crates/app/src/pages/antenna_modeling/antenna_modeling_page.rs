@@ -86,7 +86,7 @@ pub fn AntennaModelingPage() -> impl IntoView {
 
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("radio.common-software")}</h2>
-          <Table class="min-w-[520px] text-sm">
+          <Table aria_label=crate::ui::TextValue::i18n("radio.common-software") class="min-w-[520px] text-sm">
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("align-top")>{move || t("radio.software")}</TableHeader>

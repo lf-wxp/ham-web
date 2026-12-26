@@ -5,35 +5,33 @@
 use ham_web_core::bands::{BANDS, FOOTNOTES, allocation_count, satellite_count};
 use leptos::prelude::*;
 
-use super::readout::BdReadout;
 use super::{readout_alloc_note, readout_band_note, readout_sat_note};
-use crate::i18n::t;
+use crate::kit_modern::instrument_parts::{BandReading, ModernReadoutBand, ReadoutLayout};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn BdReadouts() -> impl IntoView {
-  view! {
-    <div class="md-bd-readouts">
-      <BdReadout
-        value=BANDS.len()
-        label=TextValue::i18n("radio.band")
-        note=Signal::derive(readout_band_note)
-      />
-      <BdReadout
-        value=allocation_count()
-        label=TextValue::i18n("knowledge.amateur-bands")
-        note=Signal::derive(readout_alloc_note)
-      />
-      <BdReadout
-        value=satellite_count()
-        label=TextValue::i18n("knowledge.also-available-to-the")
-        note=Signal::derive(readout_sat_note)
-      />
-      <BdReadout
-        value=FOOTNOTES.len()
-        label=TextValue::i18n("radio.footnote")
-        note=Signal::derive(|| t("knowledge.bd-readout-note-note"))
-      />
-    </div>
-  }
+  let readings = [
+    BandReading::new(
+      BANDS.len(),
+      TextValue::i18n("radio.band"),
+      Signal::derive(readout_band_note),
+    ),
+    BandReading::new(
+      allocation_count(),
+      TextValue::i18n("knowledge.amateur-bands"),
+      Signal::derive(readout_alloc_note),
+    ),
+    BandReading::new(
+      satellite_count(),
+      TextValue::i18n("knowledge.also-available-to-the"),
+      Signal::derive(readout_sat_note),
+    ),
+    BandReading::new(
+      FOOTNOTES.len(),
+      TextValue::i18n("radio.footnote"),
+      TextValue::i18n("knowledge.bd-readout-note-note"),
+    ),
+  ];
+  view! { <ModernReadoutBand layout=ReadoutLayout::Large readings=readings /> }
 }

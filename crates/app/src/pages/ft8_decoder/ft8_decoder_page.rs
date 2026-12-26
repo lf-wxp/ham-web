@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession, MAX_UPLOAD_BYTES};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{
@@ -31,19 +31,13 @@ pub fn Ft8DecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-generic"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
   // 协议选择：FT8 / FT4。
   let protocol = RwSignal::new("ft8".to_owned());
   // 本次解码实际使用的协议：结果区显示快照，避免解码后再改下拉时显示没参与解码的值。
   let decoded_protocol = RwSignal::new("FT8".to_owned());
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| {
     session.start(file, move || {
@@ -107,56 +101,15 @@ pub fn Ft8DecoderPage() -> impl IntoView {
             }
           }}
 
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept=".wav,audio/wav,audio/x-wav"
-                    title=Signal::derive(move || t("tools.choose-an-ft8-recording"))
-                    icon=IconKind::Waves
-                    id="ft8-file"
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div role="status" class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline on_click=cancel>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+          <DecodeIntake state=session>
+            <FileDropZone
+              on_file=on_file
+              accept=".wav,audio/wav,audio/x-wav"
+              title=Signal::derive(move || t("tools.choose-an-ft8-recording"))
+              icon=IconKind::Waves
+              id="ft8-file"
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|p| {

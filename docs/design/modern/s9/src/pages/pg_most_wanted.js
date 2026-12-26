@@ -275,7 +275,7 @@ S9.B.pg_most_wanted = () => {
       ${F.note('数据来自 Club Log，编号为 ADIF DXCC 实体编号（可对照 DXCC 实体表）。')}
       ${F.note(`服务端缓存 6 小时，最多返回 ${C.liveMax} 条；标题与计数取返回条数，不再写死「Top 15」。设计板用示意样本，真实页面以 /api/most-wanted 的 entries 为准。`)}
     </div>
-  `, { className: 's9-rare-live-panel', attrs: `aria-labelledby="rare-live-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.live, `Club Log · 最多 ${C.liveMax} 条 · 服务端缓存 6 小时`) })}`;
+  `, { className: 's9-rare-live-panel', attrs: `aria-labelledby="rare-live-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.live, `Club Log · 最多 ${C.liveMax} 条 · 服务端缓存 6 小时`) })}`;
 
   /* ---------- 02 猎取清单 ---------- */
   const watch = `${F.panel('', '', `
@@ -316,7 +316,7 @@ S9.B.pg_most_wanted = () => {
       ${F.note('勾选写入 dxcc_wanted_done（前缀数组）；日志识别按呼号 → DXCC 编号 → 这 20 个前缀匹配，命中的行带「日志」标签。日志来源不会因取消勾选而消失：取消只清手动记录。')}
       ${F.note(`搜索按前缀与实体名做不区分大小写的包含匹配；无命中时显示空态，进度与勾选不受影响。清单 ${C.entities} 条与 core 原序逐字照录；三档合计 5 + 11 + 4。`)}
     </div>
-  `, { className: 's9-rare-watch', attrs: `aria-labelledby="rare-watch-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.watch, `${C.entities} 个内置实体 · 手动勾选 + 日志识别 · 本地存储`) })}`;
+  `, { className: 's9-rare-watch', attrs: `aria-labelledby="rare-watch-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.watch, `${C.entities} 个内置实体 · 手动勾选 + 日志识别 · 本地存储`) })}`;
 
   /* ---------- 03 读法与策略 ---------- */
   const notes = `${F.panel('', '', `
@@ -332,7 +332,7 @@ S9.B.pg_most_wanted = () => {
       </div>
     </div>
     <div class="s9-rare-foot">${F.note('4 条概念与 4 条策略逐字照录 ham_web_core::most_wanted；中文经知识库词典翻译（34 组键）。编号只表示阅读顺序，不表示优先级。')}</div>
-  `, { className: 's9-rare-notes', attrs: `aria-labelledby="rare-notes-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.notes, `${C.concepts} 条概念 · ${C.tips} 条策略 · 原文照录`) })}`;
+  `, { className: 's9-rare-notes', attrs: `aria-labelledby="rare-notes-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.notes, `${C.concepts} 条概念 · ${C.tips} 条策略 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -347,7 +347,7 @@ S9.B.pg_most_wanted = () => {
         'MostWantedPage 未挂 ProvenanceNote；本页不画「依据 / 核对日期」。实时榜的来源与缓存口径写在上方 01 面板里。')}
     </div>
     <div class="s9-rare-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-rare-after', attrs: `aria-labelledby="rare-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-rare-after', attrs: `aria-labelledby="rare-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -404,7 +404,7 @@ S9.B.pg_most_wanted = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 30 条实时榜、20 条清单、4 条概念与 4 条策略；长实体名换行，名次条按容器缩放，不横向滚。')}
     </div>
     <div class="s9-rare-layouts-foot">${F.note('本页无日期、无图表坐标轴、无详情抽屉；「状态」只覆盖实时榜的远端三态、搜索两态、日志识别与版式重排。')}</div>
-  `, { className: 's9-rare-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rare-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -435,7 +435,7 @@ S9.B.pg_most_wanted = () => {
     ${F.note(contract.note)}
     ${F.note('实时榜与内置清单是两份独立数据：名次是 Club Log 的全球需求序，清单是 core 的 20 条常追前缀；本页不把两者按编号或名次对齐。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-rare-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rare-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -456,7 +456,7 @@ S9.B.pg_most_wanted = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-most-wanted-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-rare-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-rare-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -474,7 +474,7 @@ S9.B.pg_most_wanted = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rare-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · MOST WANTED', 'operating 族 · 远端 + 本地清单') })}`;
+  `, { className: 's9-rare-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · MOST WANTED', 'operating 族 · 远端 + 本地清单') })}`;
 
   return `
   ${F.frame()}

@@ -2,8 +2,6 @@
 //!
 //! 计数只在内存、刷新清零；0 时圆点退回次要色（`data-zero="1"`），不画总数 / 进度轨 ——
 //! 判读练习没有固定题数。计数不做 `aria-live`，避免与判定带重复播报。
-//!
-//! 目前用于 RST 听辨与 RST 测验；呼号前缀 / 字母解释法仍用各自的计分行实现，尚未迁移。
 
 use leptos::prelude::*;
 
@@ -20,8 +18,8 @@ pub fn ModernJudgeScores(
   #[prop(into)]
   wrong: Signal<usize>,
   /// 右侧口径注（「播放次数不限 · 刷新清零」）。
-  #[prop(into)]
-  note: TextValue,
+  #[prop(optional, into)]
+  note: Option<TextValue>,
 ) -> impl IntoView {
   view! {
     <div class="md-judge-scores">
@@ -32,7 +30,7 @@ pub fn ModernJudgeScores(
       >
         <i aria-hidden="true"></i>
         {move || t("exam.correct-label")}
-        <b>{move || correct.get()}</b>
+        <b class="md-mono">{move || correct.get()}</b>
       </span>
       <span
         class="md-judge-score"
@@ -41,9 +39,11 @@ pub fn ModernJudgeScores(
       >
         <i aria-hidden="true"></i>
         {move || t("exam.wrong-label")}
-        <b>{move || wrong.get()}</b>
+        <b class="md-mono">{move || wrong.get()}</b>
       </span>
-      <span class="md-judge-score-note">{move || note.get()}</span>
+      {note.map(|note| view! {
+        <span class="md-judge-score-note">{move || note.get()}</span>
+      })}
     </div>
   }
 }

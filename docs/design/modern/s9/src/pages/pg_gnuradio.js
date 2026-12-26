@@ -161,7 +161,7 @@ S9.B.pg_gnuradio = () => {
       }).join('')}
     </div>
     <div class="s9-gnu-panel-foot">${F.note('6 款机型、名称、类型与说明逐字照录 core。类型分栏沿用原文「类型」列（接收 3 / 收发 2 / 收发一体 1）；「覆盖」与右侧标签只摘原文用词，USRP 原文未给覆盖范围，保持 —。')}</div>
-  `, { className: 's9-gnu-rack-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('选型架 / RIG RACK', `${hardware.length} 机型 · 接收 3 · 收发 2 · 收发一体 1`) })}`;
+  `, { className: 's9-gnu-rack-panel', attrs: `${S9.attrI(2)}`, bodyClassName: '', head: F.panelHead('选型架 / RIG RACK', `${hardware.length} 机型 · 接收 3 · 收发 2 · 收发一体 1`) })}`;
 
   const flowNode = (n, i) => `<div class="s9-gnu-node" data-kind="${n.kind}">
     <span class="s9-gnu-node-port" aria-hidden="true"></span>
@@ -193,7 +193,7 @@ S9.B.pg_gnuradio = () => {
       <div class="s9-gnu-blocks">${concepts.map(blockCard).join('')}</div>
     </div>
     <div class="s9-gnu-panel-foot">${F.note('5 个概念与说明逐字照录 core。左侧示例流图的 4 个节点取自「上手要点」第 1 条原文；角色（结构 / 端点 / 工具 / 约束 / 产物）与英文缩写是呈现派生，不改写概念本身。')}</div>
-  `, { className: 's9-gnu-flow-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('流图台 / FLOWGRAPH', `${concepts.length} 概念 · 从画布到产物`) })}`;
+  `, { className: 's9-gnu-flow-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('流图台 / FLOWGRAPH', `${concepts.length} 概念 · 从画布到产物`) })}`;
 
   const tipRow = (tip, i) => {
     const meta = S9.GNU_TIP_META[i];
@@ -210,7 +210,7 @@ S9.B.pg_gnuradio = () => {
   const tipsPanel = `${F.panel('', '', `
     <ol class="s9-gnu-tips">${tips.map(tipRow).join('')}</ol>
     <div class="s9-gnu-panel-foot">${F.note('4 条要点逐字照录 core；阶段名（装第一张图 / 换模式 / 稳采样 / 接硬件）只从原文动作里摘出，原文整句仍是右侧文字。四步没有完成状态、没有进度存档，也不检查本地是否已装驱动。')}</div>
-  `, { className: 's9-gnu-tips-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('上手链 / FIRST RUN', `${tips.length} 步 · 从 GRC 到接口`) })}`;
+  `, { className: 's9-gnu-tips-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('上手链 / FIRST RUN', `${tips.length} 步 · 从 GRC 到接口`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-gnu-after-body">
@@ -228,7 +228,7 @@ S9.B.pg_gnuradio = () => {
       </div>
     </div>
     <div class="s9-gnu-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题库题目。相关主题的显示名取自 core::related::RELATED。')}</div>
-  `, { className: 's9-gnu-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
+  `, { className: 's9-gnu-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
 
   const rackSketch = `<div class="s9-gnu-sketch" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -250,7 +250,7 @@ S9.B.pg_gnuradio = () => {
       ${layoutCard('页尾', 'accent', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现，相关主题恒为 3 条。')}
     </div>
     <div class="s9-gnu-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-gnu-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-gnu-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-gnu-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -275,7 +275,7 @@ S9.B.pg_gnuradio = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-gnu-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gnu-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-gnu-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -292,7 +292,7 @@ S9.B.pg_gnuradio = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-gnu-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-gnu-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf, weekday_short};
-use crate::kit_modern::{DistBar, ModernDistBars};
+use crate::kit_modern::{DistBar, ModernDistBars, ModernPanelBody};
 use crate::ui::TextValue;
 use crate::ui::intl::decimal;
 
@@ -62,14 +62,14 @@ pub(super) fn WeekPanel(days: Vec<(String, u32)>) -> impl IntoView {
       title=Signal::derive(move || t("progress.week-panel"))
       meta=ViewFn::from(move || t("progress.week-kicker"))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         {if total == 0 {
           view! { <p class="md-muted md-sm">{move || t("progress.week-empty")}</p> }.into_any()
         } else {
           view! { <ModernDistBars bars=bars mean=Signal::derive(move || mean_pct) /> }.into_any()
         }}
         {(total > 0).then(|| view! { <p class="md-muted md-sm">{note}</p> })}
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

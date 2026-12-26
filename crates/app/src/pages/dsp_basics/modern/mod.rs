@@ -43,6 +43,7 @@ use ham_web_core::dsp_basics::{
 use ham_web_core::text::format_ordinal;
 
 use crate::i18n::{tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernDspPage;
 
@@ -225,14 +226,13 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Formula => tp("knowledge.dcm-formula-count", count, &[&n]),
-    CountKind::Window => tp("knowledge.dsp-window-count", count, &[&n]),
-    CountKind::Filter => tp("knowledge.dsp-filter-count", count, &[&n]),
-    CountKind::Chain => tp("knowledge.dcm-chain-count", count, &[&n]),
-    CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Formula => tp("knowledge.dcm-formula-count", count, &[&count.to_string()]),
+    CountKind::Window => tp("knowledge.dsp-window-count", count, &[&count.to_string()]),
+    CountKind::Filter => tp("knowledge.dsp-filter-count", count, &[&count.to_string()]),
+    CountKind::Chain => tp("knowledge.dcm-chain-count", count, &[&count.to_string()]),
+    CountKind::Tip => knowledge_parts::short_tip_count_text(count),
   }
 }
 

@@ -465,7 +465,7 @@ S9.B.pg_practical_antennas = () => {
       <ol class="s9-pt-rows" role="rowgroup">${S9.PT_ROWS.map(S9.ptRow).join('')}</ol>
     </div>
     <div class="s9-pt-foot">${F.note('5 条来自 ham_web_core::practical_antennas::PRACTICAL_ANTENNAS_TABLE；2 个模板 id 指向真实 nec_templates（单测 table_models_point_at_real_templates 钉住）；空串是「暂无可用模型」，产品用 — 与 tooltip 表达。拓扑图标只是示意，不按比例、不改写方案。')}</div>
-  `, { className: 's9-pt-shortlist', attrs: `aria-labelledby="pt-shortlist-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.shortlist, `${P.rows} 种 · 3 字段 + 模型 · ${P.models}/${P.rows} 可加载`) })}`;
+  `, { className: 's9-pt-shortlist', attrs: `aria-labelledby="pt-shortlist-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.shortlist, `${P.rows} 种 · 3 字段 + 模型 · ${P.models}/${P.rows} 可加载`) })}`;
 
   /* ---------- 02 原理注记 ---------- */
   const notes = `${F.panel('', '', `
@@ -473,7 +473,7 @@ S9.B.pg_practical_antennas = () => {
     <p class="s9-pt-intro-p">四条概念不是同权卡片：EFHW 讲端馈阻抗与 unun，磁环讲高压调谐，接收天线讲低噪声，倒 V 讲角度与阻抗。右侧只把原文里的数字画出来；整段原文仍在左侧，逐字保留。</p>
     <div class="s9-pt-notes-grid">${S9.PT_NOTES.map(S9.ptNote).join('')}</div>
     <div class="s9-pt-foot">${F.note('N1 / N3 / N4 的读数逐字来自概念原文；N2 的「高压」来自概念，kV 数字在 03 的 F2。倒 V 三条只做 42 / 50 / 73 Ω 的线性对照，不画角度曲线；EFHW 的 2.5–3.2 kΩ 与 50 Ω 不同量级，用链路表达而不画同尺长条。')}</div>
-  `, { className: 's9-pt-notes', attrs: `aria-labelledby="pt-notes-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.notes, `${P.concepts} 条 · 27 段原文中的 8 段 · 数字只摘录`) })}`;
+  `, { className: 's9-pt-notes', attrs: `aria-labelledby="pt-notes-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.notes, `${P.concepts} 条 · 27 段原文中的 8 段 · 数字只摘录`) })}`;
 
   /* ---------- 03 要点 ---------- */
   const field = `${F.panel('', '', `
@@ -484,7 +484,7 @@ S9.B.pg_practical_antennas = () => {
       ${S9.ptTipGroup('rx', '接收与低波段 / RX SIDE', '2 条 · 原文 F3–F4', 'green')}
     </div>
     <div class="s9-pt-foot">${F.note('分组是呈现派生：F1 讲 unun 与远端，F2 讲 100W 时 kV 量级的电容电压；F3 / F4 的主语都是接收。F2 两档电压逐字来自原文，本页不画连续曲线、不推算中间功率。')}</div>
-  `, { className: 's9-pt-field', attrs: `aria-labelledby="pt-field-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.field, `${P.tips} 条 · 发射侧 2 + 接收侧 2 · 原文照录`) })}`;
+  `, { className: 's9-pt-field', attrs: `aria-labelledby="pt-field-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.field, `${P.tips} 条 · 发射侧 2 + 接收侧 2 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -508,7 +508,7 @@ S9.B.pg_practical_antennas = () => {
       </div>
     </div>
     <div class="s9-pt-foot">${F.note('页尾由 main_content.rs 追加；本页三块都不出现，不补假按钮、不为对齐邻页加块。')}</div>
-  `, { className: 's9-pt-after', attrs: `aria-labelledby="pt-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.after, '路由外壳 · 0 块 · 无溯源') })}`;
+  `, { className: 's9-pt-after', attrs: `aria-labelledby="pt-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.PT_TEXT.after, '路由外壳 · 0 块 · 无溯源') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -546,7 +546,7 @@ S9.B.pg_practical_antennas = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：4 条注记、5 个候选、4 条要点、0 块页尾；长原文换行不截断，不横向滚。')}
     </div>
     <div class="s9-pt-layouts-foot">${F.note('旧页只有一张 820px 宽的表格，手机端必须横向滚；新页仍只有一套信息结构（场景 → 候选 → 原理 → 要点），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-pt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-pt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -579,7 +579,7 @@ S9.B.pg_practical_antennas = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('4 条概念、5 行对比与 4 条要点是 core 的编译期表；场景车道、编号、拓扑图标与阻抗条是呈现派生，不改写任何读数。')}
-  `, { className: 's9-pt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -599,7 +599,7 @@ S9.B.pg_practical_antennas = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-practical-antennas-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-pt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
+  `, { className: 's9-pt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -617,7 +617,7 @@ S9.B.pg_practical_antennas = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-pt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

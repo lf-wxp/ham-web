@@ -147,7 +147,7 @@ S9.B.pg_weekly = () => {
         ${F.panel('', '', `
           <div class="s9-weekly-exams">${exams.map(examRow).join('')}</div>
           <div class="s9-weekly-panel-note">判定按各题库合格线；薄弱项组卷不计入。</div>
-        `, { className: 's9-weekly-exams-panel', rawBody: true, head: F.panelHead('最近模拟考 / MOCK EXAMS', '常规卷 · 最近 5 次 · 不含薄弱组卷') })}
+        `, { className: 's9-weekly-exams-panel', flush: true, head: F.panelHead('最近模拟考 / MOCK EXAMS', '常规卷 · 最近 5 次 · 不含薄弱组卷') })}
       </div>
 
       <div class="s9-weekly-panel-col" ${S9.attrI(6)}>

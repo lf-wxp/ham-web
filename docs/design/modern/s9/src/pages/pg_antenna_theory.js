@@ -329,7 +329,7 @@ S9.athSection = (s, i) => `${F.panel('', '', `
     <ol class="s9-ath-rows">${s.rows.map(S9.athRow).join('')}</ol>
   </div>
   <div class="s9-ath-foot">${F.note(`本块 ${s.rows.length} 条与本页小节「${s.title}」逐字照录 core；右侧读法键只摘本块正文里的词与数字。`)}</div>
-`, { className: 's9-ath-sec', attrs: `data-tone="${s.tone}" aria-labelledby="ath-h-${s.key}" ${S9.attrI(i + 1)}`, rawBody: true, tag: 'section', head: F.panelHead(
+`, { className: 's9-ath-sec', attrs: `data-tone="${s.tone}" aria-labelledby="ath-h-${s.key}" ${S9.attrI(i + 1)}`, flush: true, tag: 'section', head: F.panelHead(
     `${s.no} ${s.title} / ${s.en}`,
     `${s.rows.length} 条 · ${s.rows.filter(r => r.kind === 'example').length ? '含实例' : '公式'} · 原文照录`,
   ) })}`;
@@ -398,7 +398,7 @@ S9.B.pg_antenna_theory = () => {
       </div>
     </div>
     <div class="s9-ath-after-foot">${F.note('页尾两块由 main_content.rs 追加，不属于本页数据契约；本板不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-ath-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-ath-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-ath-wire" data-layout="${kind}" aria-hidden="true">
@@ -418,7 +418,7 @@ S9.B.pg_antenna_theory = () => {
       ${layoutCard('页尾', 'gold', '外壳追加', '相关主题 4 条出现；自测块不出现（本路由不在 TOPIC_TOPS）。', 'after')}
     </div>
     <div class="s9-ath-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-ath-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ath-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -446,7 +446,7 @@ S9.B.pg_antenna_theory = () => {
     ${F.note(contract.note)}
     ${F.note(`四台仪器、读法键与四步读法都是版式层：core 只有 ${C.sections} 节 ${C.rows} 条公式；派生层不改写任何读数，TeX 源与 Unicode 表达式是同一公式的两种写法。`)}
     ${F.note('页尾相关主题 / 自测由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块的英文小标（NEAR–FAR / Q & BANDWIDTH / NOISE & G/T / MUTUAL COUPLING）是设计标注，不是产品译文。')}
-  `, { className: 's9-ath-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ath-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -464,7 +464,7 @@ S9.B.pg_antenna_theory = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ath-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 公式速查') })}`;
+  `, { className: 's9-ath-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 公式速查') })}`;
 
   return `
   ${F.frame()}

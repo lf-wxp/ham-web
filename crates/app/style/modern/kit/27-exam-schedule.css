@@ -49,7 +49,7 @@
   .md-exs {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--md-space-4);
     line-height: 1.55;
   }
 
@@ -86,7 +86,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     padding: var(--md-space-4) var(--md-space-3-5);
     border-left: 1px solid var(--md-border);
   }
@@ -112,7 +112,7 @@
 
   /* ---------- 面板（ModernPanel）与列表公用 ---------- */
   .md-exs-panel > .md-panel-head {
-    row-gap: 2px;
+    row-gap: var(--md-space-0-5);
   }
 
   /* 面板 meta 是「口径说明」长句（西语可到 500px 宽）：允许随面板头折行，
@@ -137,7 +137,7 @@
   .md-exs-ch {
     display: grid;
     grid-template-columns: 52px minmax(0, 0.92fr) minmax(0, 1.35fr) auto;
-    gap: 18px;
+    gap: var(--md-space-4);
     align-items: start;
     padding: var(--md-space-4) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
@@ -151,7 +151,7 @@
   /* 三个编号（CH-01 / 01–05 / 01–03）是纯 ASCII：按设计板 11px；
      中文档的 `--md-text-2xs` 会抬到 13px，不用它。 */
   .md-exs-ch-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -187,7 +187,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     padding-left: var(--md-space-3);
     border-left: 1px solid var(--md-border-strong);
   }
@@ -244,7 +244,7 @@
   }
 
   .md-exs-check-title {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     font-size: 14px;
     font-weight: 600;
   }
@@ -302,7 +302,7 @@
   }
 
   .md-exs-step-title {
-    margin: 2px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     font-size: 15px;
     font-weight: 600;
   }

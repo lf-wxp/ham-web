@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use super::super::drills::{WORD_COPY_WPM, WordCopyDrill, use_word_copy};
 use super::use_studio;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{MIcon, ModernIcon, ModernPanel};
+use crate::kit_modern::{JudgeTone, MIcon, ModernIcon, ModernJudgeScores, ModernPanel};
 use crate::ui::{Button, ButtonKind, Input, Size, TextValue, Variant};
 
 #[component]
@@ -87,11 +87,7 @@ pub(super) fn MorseWordCopy() -> impl IntoView {
         </form>
         <div
           class="md-morse-verdict"
-          data-tone=move || match feedback.get() {
-            None => "idle",
-            Some(true) => "right",
-            Some(false) => "wrong",
-          }
+          data-tone=move || JudgeTone::from(feedback.get()).attr()
           role="status"
           aria-live="polite"
         >
@@ -105,16 +101,7 @@ pub(super) fn MorseWordCopy() -> impl IntoView {
           }}
         </div>
         <div class="md-morse-drill-foot">
-          <span class="md-morse-score" data-tone="right">
-            <i aria-hidden="true"></i>
-            {move || t("exam.correct-label")}
-            <b class="md-mono">{move || correct.get()}</b>
-          </span>
-          <span class="md-morse-score" data-tone="wrong">
-            <i aria-hidden="true"></i>
-            {move || t("exam.wrong-label")}
-            <b class="md-mono">{move || wrong.get()}</b>
-          </span>
+          <ModernJudgeScores correct=correct wrong=wrong />
           <Button variant=Variant::Ghost size=Size::Sm on_click=drill.next>
             {move || t("exam.next")}
           </Button>

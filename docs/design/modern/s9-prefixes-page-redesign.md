@@ -256,7 +256,7 @@
 | 题面 | `这个分区号对应的地区是？`，12px `--muted`；与分区号同处瓦片 | 现有 `radio.which-region-does-this` 文案 |
 | 选项区 | 右侧 2×2：4 枚 `F.btn` 形态的选项，`min-height: 32px`（实测 34.2px 高；板上 `.s9-btn` 的最小盒规则压过 40px）、左对齐、A–D 11px 等宽索引 + 地区 13px；列间 / 行间 8px | 4 选 1；答前四枚等权；答后按状态着色 |
 | 选项状态 | 默认：`--surface` + 1px 控件描边（`--line-control`，产品 `--md-border-control`）；hover：`--blue` 边框 + `--blue-wash`；focus：2px 虚线 `--blue`；正确：`--green` 边框 + 8% 洗底 +「正确答案 / 你的选择 · 正确」文字旗标；错选：`--red` 边框 + 8% 洗底 +「你的选择」文字旗标；其余：`--muted` 文字 + `--line` 边框 | 颜色 + 可见文字标签（判定带另有 `check` / `close` 图标）；选项内不带图标（与设计板 `stateOption` 一致）；不靠 `opacity` 整体压暗 |
-| 判定带 | 选项下方 1px `--line` 分隔；左侧 `✓ 回答正确` / `✗ 回答错误` + `05 区 → 浙江 · 江西 · 福建`（答错为 `正确答案：05 区 → …`）；右侧「下一题」 | 13px 判定 + 12.5px 映射；左侧判定 + 映射（`.md-pfx-feedback-live`，不含「下一题」）是 `role="status"` + `aria-live="polite"` |
+| 判定带 | 选项下方 1px `--line` 分隔；左侧 `✓ 回答正确` / `✗ 回答错误` + `05 区 → 浙江 · 江西 · 福建`（答错为 `正确答案：05 区 → …`）；右侧「下一题」 | 13px 判定 + 12.5px 映射；左侧判定 + 映射（`.md-judge-live`，不含「下一题」）是 `role="status"` + `aria-live="polite"` |
 | 未答 | 判定带显示 `—`（`--muted`），保持 40px 高度不跳动；未答的 `—` 对读屏隐藏，答后再进 live region | 不写「暂无」；不预告答案 |
 | 下一题 | 答前：幽灵态但保留控件描边（`--line-control`）、字重 400、箭头盒 14px / 40px，允许跳过；答后：唯一实心 `--accent` 按钮（700） | 文案仍是「下一题」；点击重抽、清空反馈、计数保留 |
 | 计数 | 瓦片底部：`正确 0` / `错误 0`，12px 等宽；0 时圆点 `--muted`，非 0 时正确 `--green` / 错误 `--red` | 无总数、无进度轨；不单独 `aria-live`，由判定带播报结果 |
@@ -474,7 +474,7 @@
 - **选项**：右侧 2×2（窄屏 1 列）；每枚 `min-height: 32px`（实测 34.2px 高）、`--surface` 底、1px 控件描边（`--line-control`，产品 `--md-border-control`）、`--r3`；左侧 A–D（11px 等宽 muted，
   `aria-hidden`），右侧地区 13px。答前四枚等权；答后进入 §4.5 的状态矩阵。
 - **判定带**：选项下方 1px `--line` + 10px 上边距；左侧图标 + 判定 + 映射；右侧「下一题」。
-  未答时显示 `—`（muted），保持 40px 高；答对 / 答错文案见 §4.5。左侧判定 + 映射（`.md-pfx-feedback-live`）是 `role="status"` + `aria-live="polite"`；「下一题」在 live region 外，避免读屏把按钮文案一并播报。
+  未答时显示 `—`（muted），保持 40px 高；答对 / 答错文案见 §4.5。左侧判定 + 映射（`.md-judge-live`）是 `role="status"` + `aria-live="polite"`；「下一题」在 live region 外，避免读屏把按钮文案一并播报。
 - **下一题**：答前 `ghost` 但保留控件描边（`--line-control`）、字重 400、箭头盒 14px（可跳过，保持现有行为）；答后 `accent`（唯一实心橙，700）。点击后重抽、清空反馈、计数保留；
   焦点移到读数瓦片，读屏播报新的分区号。
 - **口径注**：`4 选 1 · 未答可跳过 · 本轮只在内存，刷新清零。` 12px muted；不写「共 10 题」，因为题目会随机重复。
@@ -644,7 +644,7 @@
 | 登记册 | 每组 `<dl aria-labelledby="…">`；`dt` 前缀、`dd` 实体；组号 `aria-hidden`；行不点击 |
 | 测验 | `section aria-labelledby`；题面 `id`；选项组 `role="group" aria-labelledby`；A–D `aria-hidden` |
 | 读数 | 分区号 `aria-label="分区号 5"`；视觉补零 `05` 不被读成「零五」 |
-| 判定 | 判定 + 映射（`.md-pfx-feedback-live`，不含「下一题」）是 `role="status"` + `aria-live="polite"`；答后播报判定 + 完整映射；计数不单独播报；未答的 `—` 对读屏隐藏 |
+| 判定 | 判定 + 映射（`.md-judge-live`，不含「下一题」）是 `role="status"` + `aria-live="polite"`；答后播报判定 + 完整映射；计数不单独播报；未答的 `—` 对读屏隐藏 |
 | 选项状态 | 答后 `disabled`；「你的选择 / 正确答案」是按钮内可见文字标签，图标只在判定带；不只靠颜色 |
 | 焦点 | 选项 / 索引 / 下一题 2px 虚线 `--blue`；答后选项禁用重建，焦点自动移到「下一题」；下一题后焦点移到读数瓦片，读屏播报新分区号 |
 | 对比度 | 正文 / 卡面 ≥ 4.5:1；前缀 `--accent-ink` / 卡面 ≥ 4.5:1；muted 只用于次要标签；焦点环 2px |
@@ -715,7 +715,7 @@
 | 登记册 | 现有 `md-panel md-panel-flush` + `md-section-title` / `md-mono` / `md-label`；`dl` 行 | 不新增卡片外壳；83 条静态行不需要 `Deferred` / 虚拟化 |
 | 分区号读数 | `md-tile` + `font-mono` / `text-5xl` ~ `text-6xl` 级读数 | 不新增颜色 token；沿用现有 `md-tile` 底 |
 | 选项 | `QuizOption` + `Button` 语义；需要增加 `state`（正确 / 错选 / 其余）或等价类名 | 不新画第三套选项控件；颜色映射到现有 win / hp 语义色 |
-| 判定 | `div.md-pfx-feedback-live` + `role="status"` + `aria-live="polite"`（只包判定 + 映射；「下一题」在外） | 不单独播报计数，避免重复 |
+| 判定 | `div.md-judge-live` + `role="status"` + `aria-live="polite"`（只包判定 + 映射；「下一题」在外） | 不单独播报计数，避免重复 |
 | 下一题 | `Button`：答前 `Ghost` / 答后 `Default`（实心） | 行为不变：答前可跳过 |
 | 页尾 | 现有 `TopicQuiz` / `RelatedTopics` | 不改标题、题目、判分、链接 |
 | 文案 | 现有 `t()` / `tf()` / `data::kt_tracked`；新增计数 / 口径文案补 zh / en / es | 跑 `cargo make i18n-pack`；中文原文在 `crates/core` |
@@ -873,7 +873,7 @@
 | R10 | 高 | `31-prefixes.css` ↔ `08-motion.css` | 审核发现「未 1:1」的主因：全局层外规则 `#route-content .md-page > section:not(.md-closing)` 命中了直接挂在 `.md-page` 下的登记册 / 测验两块 `<section class=md-panel>`，追加 64px（窄屏 32px）章间距、24px（16px）上内距、编号 `01`/`02`、角标、刻度线与 inset 阴影，面板整体错位且多出评测区装饰 | `31-prefixes.css` 末尾层外用更高选择器 `html[data-ui-style="modern"] #route-content .md-pfx-page > section.md-panel` 复位 `counter-increment / margin-block-start / padding-block-start / box-shadow / background-image` 并隐藏 `::before` | 已修 |
 | R11 | 中 | `31-prefixes.css` `.md-pfx-page .md-page-head*`、`head.rs` | 页头沿用通用页头上内距 20px、眉标行高 1.2（板为 0 / 23.25px 行盒），标题整体低 10px；右侧只有一签、缺蓝调 `SIG · INDEX`、标签列 gap 14 与 `padding-left: 6px` 使主列 / 范围说明行宽偏 22px；`<720` 仍保留两列网格 | `padding-block: 0`、眉标 `line-height: 23.25px`、`column-gap: 20px`、去 actions `padding-left`；`BadgeTone::Blue` 复用 `knowledge.qcode-tag-index` 补 `SIG · INDEX`（两签一行 10px，窄屏 `flex: 0 1 auto` + 标签 `flex-wrap` 防 320 英 / 西溢出）；`<720` 改单列网格 | 已修 |
 | R12 | 中 | `31-prefixes.css` 登记册 / 面板头 / 册尾 / `<480` | 登记册缺板上 14px 版心（面板头不通栏、组头 / 行内缩 14px）；面板标题行高 1.35（板 1.55，41.1 vs 39.6px）；册尾文字 11px（板 12px，51.6 vs 50px）；`<480` 通用规则把面板 meta 视觉收起（板折到第二行右对齐）；手机首组头多 16px 上内距 | 登记册 `padding-inline:14px` + 头部 `margin-inline:-14px`；面板头标题 `line-height:1.55`；`.md-pfx-end span { font-size:12px }`；`<480` 面板头 `flex-wrap:wrap; row-gap:2px` 且 meta 恢复为静态可折行右对齐（`flex:0 1 auto; max-width:100%`）；首组头 `padding-top:0` | 已修 |
-| R13 | 中 | `31-prefixes.css` 选项 / 下一题、`tokens.css`、`docs/ui/modern.md` | 选项 40px 高（板 34.2px，`.s9-btn` 的 `min-height:32px` 压过 40px）；选项与答前下一题描边用 `--md-border`（板控件描边 `--line-control` #5b6680）；答前下一题无描边、字重 600、箭头盒 20px（板有描边、400、14px，宽 101 vs 95） | 新增 `--md-border-control`（浅 `#7a86a8` / 深 `#5b6680`，同板 `--line-control` ≥3:1）并登记 `docs/ui/modern.md` §2.1；选项 `min-height:32px` + 新描边；答前 `.md-pfx-next-wrap .md-btn-ghost` 补 `border-color / font-weight:400`、箭头盒 14px；e2e 断言选项高 34、册尾高 52、下一题宽 95 / 字重 400 / 描边同选项 | 已修 |
+| R13 | 中 | `31-prefixes.css` 选项 / 下一题、`tokens.css`、`docs/ui/modern.md` | 选项 40px 高（板 34.2px，`.s9-btn` 的 `min-height:32px` 压过 40px）；选项与答前下一题描边用 `--md-border`（板控件描边 `--line-control` #5b6680）；答前下一题无描边、字重 600、箭头盒 20px（板有描边、400、14px，宽 101 vs 95） | 新增 `--md-border-control`（浅 `#7a86a8` / 深 `#5b6680`，同板 `--line-control` ≥3:1）并登记 `docs/ui/modern.md` §2.1；选项 `min-height:32px` + 新描边；答前 `.md-judge-next .md-btn-ghost` 补 `border-color / font-weight:400`、箭头盒 14px；e2e 断言选项高 34、册尾高 52、下一题宽 95 / 字重 400 / 描边同选项 | 已修 |
 | R14 | 低 | `31-prefixes.css` `<480` 标题 | 设计板手机壳由 `#board[data-view='mobile'] .s9-h` 渲染 20px 标题（覆盖页级 24px），产品按文档 24px 比板大 | 产品 `<480` 标题改 20px（480–719 仍 26、≥720 30），同步 e2e 三语 × 宽度断言与本文 §2.7 / §4.1 / §5.2 | 已修 |
 | R15 | 中 | 设计板 / 产品页头入口 | 页头区也有「分区测验 ↓」，而吸顶索引右侧已有同入口；板与产品保留两个重复入口 | 保留审核期间的合并修复：`pg_prefixes.js` / `page-specific.css` / 像素 press 稿 / `head.rs` / `interaction.css` 去掉页头入口，入口只留索引右侧；同步文档 / e2e / `modern-classes.md` | 已修 |
 | R16 | 低 | 本文 §2–§5 / §8.2 / §9 | 文档多处口径与实际渲染不一致（640 vs 720 断点、选项 40 vs 34.2、索引序号 / 眉标 / 册尾字号、16/16/20 vs 14 间距、窄屏「测验 ↓」缩词、选项内图标、`aria-current` 说法、文案来源） | 以设计板实际渲染与产品实现为准同步全文，并写明 `width < 720px` 与 `max-width: 720px` 的 1px 边界 | 已修 |
@@ -918,9 +918,9 @@
 | ID | 级别 | 位置 | 问题 | 处理 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | R18 | 高 | `interaction.css` 索引 hover ↔ `31-prefixes.css` `[data-on="1"]` | hover 规则带 `#route-content[data-sig="index"]`，优先级 `(1,3,0)` 高于高亮规则 `.md-pfx-index-row[data-on="1"]` 的 `(0,2,0)`；点击后指针仍停在索引项上，2s 高亮（`--md-accent` 底边 + `--md-accent-wash` 洗底）被蓝色 hover 覆盖。设计板 `:hover` 与 `[data-on='1']` 同优先级且激活态后写，激活态胜出；本文 §2.3 / §4.2 明确「激活态 2s 内不参与 hover」 | hover 收窄为 `.md-pfx-index-row:not([data-on="1"]):hover`；e2e 读 `--md-accent` / `--md-blue` 实际颜色，断言普通项 hover 为 blue、点击后高亮态保持 accent | 已修 |
-| R19 | 中高 | `modern/drill.rs` 选项重建 / 判定带 | `outcome` 变化重建 4 个选项与「下一题」按钮，被点选项移除后焦点掉回 `body`，键盘用户作答后要重新 Tab；`role="status"` 的判定带包含「下一题」按钮，live region 不应含交互控件 | 判分后下一帧把焦点移到「下一题」（`NodeRef<html::Button>`，与 qcode 练习面板同一约定）；判定 + 映射包进 `.md-pfx-feedback-live` 作为 `role="status"` + `aria-live="polite"`，下一题移到 live region 外；同步 CSS、`modern-classes.md`（1532 类）、e2e（答后焦点、键盘 Enter 下一题、live region 不含按钮）与本文 §4.4 / §5.6 / §5.7 / §8 | 已修 |
+| R19 | 中高 | `modern/drill.rs` 选项重建 / 判定带 | `outcome` 变化重建 4 个选项与「下一题」按钮，被点选项移除后焦点掉回 `body`，键盘用户作答后要重新 Tab；`role="status"` 的判定带包含「下一题」按钮，live region 不应含交互控件 | 判分后下一帧把焦点移到「下一题」（`NodeRef<html::Button>`，与 qcode 练习面板同一约定）；判定 + 映射包进 `.md-judge-live` 作为 `role="status"` + `aria-live="polite"`，下一题移到 live region 外；同步 CSS、`modern-classes.md`（1532 类）、e2e（答后焦点、键盘 Enter 下一题、live region 不含按钮）与本文 §4.4 / §5.6 / §5.7 / §8 | 已修 |
 | R20 | 中 | `prefixes/modern/page.rs` ↔ `formulas/modern/index.rs` | 2s 高亮计时器 `StoredValue<Option<TimeoutHandle>>` + `clear/arm` + `on_cleanup` 在公式页与呼号前缀页近乎逐行重复；R3 只抽了 DOM 工具 | `util.rs` 新增 `HighlightTimer`（`new / clear / arm`，内含 `on_cleanup` 与超时失败兜底），公式页与呼号前缀页共用同一实现 | 已修 |
-| R21 | 低 | `31-prefixes.css` `md-pfx-rise` / `interaction.css` | 判定带进场 `@keyframes md-pfx-rise` 与动画规则写在 kit.css，违背「逐页动作写在 `interaction.css` 的 `[data-sig=…]` 分支」；位移用 `transform` 与 `interaction.md` 硬约束 2（位移只用 `translate` / `scale`）冲突 | 迁到 `interaction.css` 的 `#route-content[data-sig="index"] .md-pfx-feedback[data-tone=…]` 分支；位移改 `translate: 0 4px → 0 0` | 已修 |
+| R21 | 低 | `31-prefixes.css` `md-pfx-rise` / `interaction.css` | 判定带进场 `@keyframes md-pfx-rise` 与动画规则写在 kit.css，违背「逐页动作写在 `interaction.css` 的 `[data-sig=…]` 分支」；位移用 `transform` 与 `interaction.md` 硬约束 2（位移只用 `translate` / `scale`）冲突 | 迁到 `interaction.css` 的 `#route-content[data-sig="index"] .md-pfx-drill .md-judge-band` 分支；位移改 `translate: 0 4px → 0 0` | 已修 |
 | R22 | 低 | `31-prefixes.css` `.md-pfx-region-head` | 设计板组头有 `transition: box-shadow var(--dur) var(--ease)`，产品缺失；2s 高亮清除时左侧 2px 行动色轨瞬断（本文 §5.5 要求 180ms 淡出） | 补 `transition: box-shadow var(--md-dur) var(--md-ease)`；e2e 轮询左轨 `box-shadow` 淡出与底色归零 | 已修 |
 | R23 | 低 | `e2e/tests/prefixes_modern.spec.ts` | 用 `waitForTimeout(200/2200/150)` 判跳转与 2s 清除，慢机 / 并发下易抖动，违背 `docs/engineering/testing.md`「成对过渡要轮询」 | 全部改为 `expect` / `expect.poll` 自动重试断言（属性、焦点、几何间距、计算样式） | 已修 |
 | R24 | 低 | `modern/drill.rs` / `modern/mod.rs` | `"pfx-drill-title"` / `"pfx-prompt"` 字面量散落多处，与 `DRILL_ID` 常量不同待遇，改名会静默断 e2e | 新增 `DRILL_TITLE_ID` / `PROMPT_ID` 常量并替换 | 已修 |
@@ -942,4 +942,4 @@
 - **负向验证**（确认新断言有牙，验证后均已还原并复跑全绿）：
   - 临时把索引 hover 选择器恢复成不带 `:not([data-on="1"])`：`索引跳转` 用例在 accent 断言失败（实际收到 `rgb(111, 140, 255)` 蓝色）。
   - 临时移除判分后的下一帧聚焦：「分区测验答错」用例在 `toBeFocused` 失败。
-- **未重跑**：`cargo make ci`（release 构建与 `size-check`）。本轮 CSS 新增 `.md-pfx-feedback-live`（2 条规则）、`.md-pfx-region-head` 过渡并迁移 `md-pfx-rise` 到 `interaction.css`，样式表 br 会相对基线 80,296 B 有百字节级变化（预算 81,500 B，余量 1,204 B，预计仍在预算内）；正式提交前按 AGENTS 跑 `cargo make ci` 并以实测值同步 `perf-budget.json` / `docs/engineering/performance.md` §5.1–§5.2。
+- **未重跑**：`cargo make ci`（release 构建与 `size-check`）。本轮 CSS 新增 `.md-judge-live`（2 条规则）、`.md-pfx-region-head` 过渡并迁移 `md-pfx-rise` 到 `interaction.css`，样式表 br 会相对基线 80,296 B 有百字节级变化（预算 81,500 B，余量 1,204 B，预计仍在预算内）；正式提交前按 AGENTS 跑 `cargo make ci` 并以实测值同步 `perf-budget.json` / `docs/engineering/performance.md` §5.1–§5.2。

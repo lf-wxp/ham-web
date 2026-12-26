@@ -977,14 +977,14 @@ S9.B.pg_grid_map = () => {
     <div class="s9-gm-legend" data-gm-legend></div>
     <div class="s9-gm-hunt" data-gm-hunt></div>
     <p class="s9-gm-foot" data-gm-foot></p>
-  `, { className: 's9-gm-console', rawBody: true, attrs: `${S9.attrI(2)}` })}`;
+  `, { className: 's9-gm-console', flush: true, attrs: `${S9.attrI(2)}` })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-gm-after-body">
       <p>${F.iconSvg('info', { className: 's9-ico-inline' })} <span>网格地图未登记 <span class="s9-mono">topic_quiz::TOPIC_TOPS</span>，也没有 <span class="s9-mono">related::RELATED</span> 条目：产品页尾没有自测，也没有相关主题。</span></p>
       <p class="s9-gm-after-note">这不是省略：本页的能力全部集中在网格台里，页尾不复制知识条目。相邻专题见「网格定位」（/grid）与「通联日志」（/log），由用户从站内导航进入，不在本页强行追加。</p>
     </div>
-  `, { className: 's9-gm-after', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 本页 0 块') })}`;
+  `, { className: 's9-gm-after', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 本页 0 块') })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-gm-states-body">
@@ -1005,7 +1005,7 @@ S9.B.pg_grid_map = () => {
       )}
       ${F.note('状态矩阵是设计板示意；产品由 logbook / station-info / LoadState 进入对应状态，不伪造读数。板上预填 PM95 与 PM field 选中只用于展示，产品首次进入为未选。')}
     </div>
-  `, { className: 's9-gm-states-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 查询 · 选中 · 反查 · 空日志 · 无本台网格 · 筛选为空') })}`;
+  `, { className: 's9-gm-states-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 查询 · 选中 · 反查 · 空日志 · 无本台网格 · 筛选为空') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-gm-contract-body">
@@ -1025,7 +1025,7 @@ S9.B.pg_grid_map = () => {
       ${F.note(contract.note)}
       ${F.note(`板上 ${d.fields} 个 field / ${d.squares} 个 square / ${d.dxcc} 个 DXCC / ${d.qsl} 条 QSL 已确认全部由 ${d.qso} 条快照派生；查询地名与晨昏线在图内另标「示例地名」/「按当前时刻近似」。`)}
     </div>
-  `, { className: 's9-gm-contract', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-gm-contract', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-gm-family-body">
@@ -1037,7 +1037,7 @@ S9.B.pg_grid_map = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-gm-family', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
+  `, { className: 's9-gm-family', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
 
   return `
   ${F.frame()}

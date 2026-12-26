@@ -224,9 +224,7 @@ pub fn SpotCoverage(
                     })}
                   <Table
                     class="min-w-[420px] text-sm"
-                    aria_label=Signal::derive(|| t("coverage.title"))
-                    tabindex="0"
-                    role="region"
+                    aria_label=crate::ui::TextValue::i18n("coverage.title")
                   >
                     <TableHead>
                       <TableRow>

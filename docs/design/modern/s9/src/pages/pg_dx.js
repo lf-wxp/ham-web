@@ -246,7 +246,7 @@ S9.B.pg_dx = () => {
     <h3 class="s9-sr-only" id="dx-c-h">核心概念：4 条</h3>
     <div class="s9-dx-concept-grid">${S9.DX_CONCEPTS.map(S9.dxConceptCard).join('')}</div>
     <div class="s9-dx-foot">${F.note('四条按 core 源顺序：split → up → 窗口 → pileup；读法键只摘原文里的词与数字（A 听 · B 发 / UP 1–10 kHz / 14.190–14.200 / 同时呼叫 · 耐心守听）。')}</div>
-  `, { className: 's9-dx-concepts', attrs: `aria-labelledby="dx-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-dx-concepts', attrs: `aria-labelledby="dx-c-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 追台四拍 ---------- */
   const callers = `<div class="s9-dx-stack" role="img" aria-label="Pileup 堆叠示意：多台同时呼叫，被点到的一台发射，其余守听">
@@ -273,7 +273,7 @@ S9.B.pg_dx = () => {
       <ol class="s9-dx-steps">${S9.DX_TIPS.map(S9.dxStepRow).join('')}</ol>
     </div>
     <div class="s9-dx-foot">${F.note('四条逐字照录 core；要做 / 边界只摘每条原文的动作与禁止句（04 原文没有禁止句，取「按分区/前缀点名」这一条件）；堆叠图只表达「多台同时呼叫、被点到才发射」，不表示实时呼叫或概率。')}</div>
-  `, { className: 's9-dx-sequence', attrs: `aria-labelledby="dx-s-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 追台四拍 / PILEUP SEQUENCE', `${P.tips} 条 · 原文照录 · 动作 + 边界`) })}`;
+  `, { className: 's9-dx-sequence', attrs: `aria-labelledby="dx-s-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 追台四拍 / PILEUP SEQUENCE', `${P.tips} 条 · 原文照录 · 动作 + 边界`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -299,7 +299,7 @@ S9.B.pg_dx = () => {
       </div>
     </div>
     <div class="s9-dx-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-dx-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-dx-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-dx-wire" data-layout="${kind}" aria-hidden="true">
@@ -319,7 +319,7 @@ S9.B.pg_dx = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-dx-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dx-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dx-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -346,7 +346,7 @@ S9.B.pg_dx = () => {
     ${F.note(contract.note)}
     ${F.note('分裂台、窗口条、呼叫堆、四拍动作 / 边界都是版式层：core 只有 4 + 4 条原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-dx-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dx-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -364,7 +364,7 @@ S9.B.pg_dx = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dx-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-dx-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

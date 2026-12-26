@@ -26,27 +26,20 @@ mod matrix_row;
 mod page;
 mod step_row;
 mod tier_row;
-mod tip_row;
 
 use ham_web_core::coordination::{
   COORDINATION_LANES, COORDINATION_TIPS, band_count, concept_count, coordination_handoff,
   flow_step_count, region_count, tier_count, tip_split,
 };
 
-use crate::data::kt_tracked;
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::knowledge_parts::{self, translated};
 
 pub(crate) use page::ModernCoordinationPage;
 
-/// 各条共用的同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
-
 /// 页头概念计数（`9 概念`，复用现代数字模式的计数词条）。
 pub(super) fn concept_count_text() -> String {
-  let count = concept_count();
-  tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
+  knowledge_parts::concept_count_text(concept_count())
 }
 
 /// 页头层级计数（`5 层级`）。
@@ -82,8 +75,7 @@ pub(super) fn flow_count_text() -> String {
 
 /// 页头要点计数（`5 条要点`，复用 CW 操作的要点计数词条）。
 pub(super) fn tip_count_text() -> String {
-  let count = COORDINATION_TIPS.len();
-  tp("knowledge.cw-tip-count", count, &[&count.to_string()])
+  knowledge_parts::tip_count_text(COORDINATION_TIPS.len())
 }
 
 /// 三条流程面板口径（`13 步 · A 4 / B 5 / C 4`，各泳道步数由步骤表派生）。

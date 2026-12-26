@@ -270,7 +270,7 @@ S9.B.pg_olivia_decode = () => {
       </div>
     </div>
     <div class="s9-oli-panel-foot">${F.note('四档逐字取自 ham_web_olivia::SUBMODES；默认 32/1000@1500。字符 / 块 = log2(音调数)，文本速率 = 字符 / 块 ÷ 2.048 s，是推算读法，不是解码读数。')}</div>
-  `, { className: 's9-oli-modes', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('01 子模式台 / SUBMODE', '4 档 · 必须与录音一致') })}`;
+  `, { className: 's9-oli-modes', attrs: `${S9.attrI(2)}`, bodyClassName: '', head: F.panelHead('01 子模式台 / SUBMODE', '4 档 · 必须与录音一致') })}`;
 
   /* 02 解码口：空闲态是真实拖放区；读取 / 解码 / 错误三态是同区的静态快照。 */
   const mini = (state, body, note) => `<div class="s9-oli-mini" data-kind="${state.key}" ${S9.attrI(4)}>
@@ -336,7 +336,7 @@ S9.B.pg_olivia_decode = () => {
       </div>
     </div>
     <div class="s9-oli-panel-foot">${F.note('空闲态是唯一可操作控件；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。错误态保留拖放区，取消后回到空闲。')}</div>
-  `, { className: 's9-oli-intake', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('02 解码口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-oli-intake', attrs: `${S9.attrI(3)}`, bodyClassName: '', head: F.panelHead('02 解码口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* 03 结果：会话条 + 文本带。字符数 / 行数由正文派生，标「推算」。 */
   const tapeLine = (line, i) => `<div class="s9-oli-tape-line">
@@ -365,7 +365,7 @@ S9.B.pg_olivia_decode = () => {
       ${sample.map(tapeLine).join('')}
     </div>
     <div class="s9-oli-panel-foot">${F.note('文件名与正文来自本次解码；字符数 / 行数由正文数出，是推算读数。示例文本与文件名是设计板示意样本，不是产品预置数据；本页不提供复制 / 导出 / 分享。')}</div>
-  `, { className: 's9-oli-result', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('03 结果 / TEXT', '成功态 · 文本是唯一结果字段') })}`;
+  `, { className: 's9-oli-result', attrs: `${S9.attrI(4)}`, bodyClassName: '', head: F.panelHead('03 结果 / TEXT', '成功态 · 文本是唯一结果字段') })}`;
 
   /* 04 解码链：只解释结果从哪来，不新增控件。 */
   const stage = (s) => `<div class="s9-oli-stage" data-tone="${s.tone}">
@@ -403,7 +403,7 @@ S9.B.pg_olivia_decode = () => {
       </div>
     </div>
     <div class="s9-oli-panel-foot">${F.note('解码链、门限 24 与「无前导要连续 3 块」取自 crates/olivia 的模块文档与常量；页面不暴露这些参数，只解释为什么可能解不出文本。')}</div>
-  `, { className: 's9-oli-chain', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 解码链 / SIGNAL PATH', 'WAV → 音调判决 → WHT → 文本') })}`;
+  `, { className: 's9-oli-chain', attrs: `${S9.attrI(5)}`, bodyClassName: '', head: F.panelHead('04 解码链 / SIGNAL PATH', 'WAV → 音调判决 → WHT → 文本') })}`;
 
   /* 05 页尾：路由外壳没有追加任何块；本板只标「没有」，不补题库或假链接。 */
   const after = `${F.panel('', '', `
@@ -425,7 +425,7 @@ S9.B.pg_olivia_decode = () => {
       </div>
     </div>
     <div class="s9-oli-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-oli-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-oli-after', attrs: `${S9.attrI(6)}`, bodyClassName: '', head: F.panelHead('05 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* 设计板专用：版式状态 / 数据契约 / 族级参考。 */
   const wire = (kind) => `<div class="s9-oli-wire" data-layout="${kind}" aria-hidden="true">
@@ -447,7 +447,7 @@ S9.B.pg_olivia_decode = () => {
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是读取 / 解码 / 结果之外的并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-oli-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、复制或导出；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-oli-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 5 种状态') })}`;
+  `, { className: 's9-oli-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 5 种状态') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-oli-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -475,7 +475,7 @@ S9.B.pg_olivia_decode = () => {
     ${F.note(contract.note)}
     ${F.note('音梳 / 块条、字符数 / 行数、文本速率、解码链与状态快照都是版式层：Worker 只返回 text，本页不改写它，也不补第二组读数。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-oli-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-oli-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-oli-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -492,7 +492,7 @@ S9.B.pg_olivia_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-oli-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-oli-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

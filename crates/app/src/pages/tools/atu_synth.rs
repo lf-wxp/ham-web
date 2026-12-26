@@ -152,7 +152,7 @@ pub(super) fn AtuSynth() -> impl IntoView {
             // 手机宽度。让 `Table` 自己的滚动容器当网格子项（`overflow-x-auto` 使其最小宽度为 0），
             // 跨列写进 `wrapper_class`。
             <Table
-              aria_label=Signal::derive(move || t("tools.atu-synth-band-table"))
+              aria_label=crate::ui::TextValue::i18n("tools.atu-synth-band-table")
               class="min-w-[420px]"
               wrapper_class="border sm:col-span-2"
               density=TableDensity::Compact

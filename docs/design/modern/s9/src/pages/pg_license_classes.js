@@ -188,7 +188,7 @@ S9.B.pg_license_classes = () => {
     </div>
     <div class="s9-lc-classes">${rows.map(classCard).join('')}</div>
     <div class="s9-lc-panel-foot">${F.note('A 类「30MHz 以下不可用」由频率范围派生；B / C 的功率值按 core 原文以「；」分段呈现，原文另在数据契约登记。')}</div>
-  `, { className: 's9-lc-ladder', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('操作证阶梯 / CLASS LADDER', `${rows.length} 类别 · 频率 / 功率 / 场景`) })}`;
+  `, { className: 's9-lc-ladder', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('操作证阶梯 / CLASS LADDER', `${rows.length} 类别 · 频率 / 功率 / 场景`) })}`;
 
   const permCell = (cls, on) => `<div class="s9-lc-perm" role="cell" data-class="${cls}" data-on="${on ? 1 : 0}">
     <span class="s9-lc-perm-label s9-mono">${cls}</span>
@@ -238,7 +238,7 @@ S9.B.pg_license_classes = () => {
       </div>
     </ham-scroll-region>
     <div class="s9-lc-panel-foot">${F.note('分组「HF · 30MHz 以下 / VHF · UHF · 微波 · 30MHz 以上」为呈现派生；每条仍显示 core 原文。')}</div>
-  `, { className: 's9-lc-bands-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('波段权限速查 / BAND PRIVILEGES', `${bands.length} 波段组 · A / B / C`) })}`;
+  `, { className: 's9-lc-bands-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('波段权限速查 / BAND PRIVILEGES', `${bands.length} 波段组 · A / B / C`) })}`;
 
   const notes = `${F.panel('', '', `
     <div class="s9-lc-notes" role="list">
@@ -253,7 +253,7 @@ S9.B.pg_license_classes = () => {
         .join('')}
     </div>
     <div class="s9-lc-panel-foot">${F.note('编号与左侧 2 字标签是呈现派生；右侧正文逐字照录 CLASS_TIPS。')}</div>
-  `, { className: 's9-lc-notes-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('备考要点 / EXAM NOTES', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-lc-notes-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('备考要点 / EXAM NOTES', `${tips.length} 条 · 原文顺序`) })}`;
 
   const provenance = `<div class="s9-lc-provenance" ${S9.attrI(5)}>
     ${F.iconSvg('book', { className: 's9-ico-inline' })}
@@ -276,7 +276,7 @@ S9.B.pg_license_classes = () => {
       </div>
     </div>
     <div class="s9-lc-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-lc-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-lc-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-lc-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -297,7 +297,7 @@ S9.B.pg_license_classes = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-lc-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-lc-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-lc-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-lc-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -321,7 +321,7 @@ S9.B.pg_license_classes = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('30MHz 与 3000MHz 是 license_classes 的单一事实来源；本板不另写数字。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约。')}
-  `, { className: 's9-lc-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lc-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-lc-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -338,7 +338,7 @@ S9.B.pg_license_classes = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-lc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-lc-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

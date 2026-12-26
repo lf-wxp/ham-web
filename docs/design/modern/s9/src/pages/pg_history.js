@@ -381,7 +381,7 @@ S9.B.pg_history = () => {
     <p class="s9-hist-lead">四段时代按原序排列，节点不按年份等距：年份就是原文写法，最后一段是「1990s–」。每条的年份与事件逐字照录，右侧时代码、节点编号与专名标签只服务扫读。</p>
     <div class="s9-hist-eras">${S9.HIST_ERAS.map(S9.histEraBlock).join('')}</div>
     <div class="s9-hist-log-foot">${F.note('8 条年份与事件逐字照录 ham_web_core::history::HISTORY_TIMELINE；I–IV 时代、等距刻度、节点编号与专名标签是呈现派生，原文整句仍在每条里。时间尺按节点数分段，不代表真实年代比例；1957 年原文未给卫星名称，不补。')}</div>
-  `, { className: 's9-hist-log', attrs: `aria-labelledby="hist-log-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.log, `${pad(C.nodes)} 节点 · ${pad(C.eras)} 段时代 · 原序 · 不排序`) })}`;
+  `, { className: 's9-hist-log', attrs: `aria-labelledby="hist-log-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.log, `${pad(C.nodes)} 节点 · ${pad(C.eras)} 段时代 · 原序 · 不排序`) })}`;
 
   /* ---------- 02 名录 ---------- */
   const cast = `${F.panel('', '', `
@@ -389,7 +389,7 @@ S9.B.pg_history = () => {
     <p class="s9-hist-lead">只收原文出现过的专名：2 位人物、2 个组织、2 项系统与技术。1957 年的人造卫星原文没有给出名称，故不立条目；生卒年、国籍、机构规模、功率与技术参数原文本就没有，不补。</p>
     <div class="s9-hist-casts">${S9.HIST_GROUPS.map(S9.histCastGroup).join('')}</div>
     <div class="s9-hist-cast-foot">${F.note('名录是索引，不是第二份时间线：只给专名、年份与节点号，原句只在 01 出现一次。1957 年的人造卫星原文未具名，不立条目。')}</div>
-  `, { className: 's9-hist-cast', attrs: `aria-labelledby="hist-cast-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.cast, `${pad(C.names)} 项 · 人物 / 组织 / 系统与技术 · 只摘原文`) })}`;
+  `, { className: 's9-hist-cast', attrs: `aria-labelledby="hist-cast-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.cast, `${pad(C.names)} 项 · 人物 / 组织 / 系统与技术 · 只摘原文`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -400,7 +400,7 @@ S9.B.pg_history = () => {
       ${S9.histAfterCell('03', '未挂载', '—', '无', '溯源', '<p class="s9-note">HistoryPage 未挂 ProvenanceNote；本页不画「依据 / 核对日期」。</p>', 'violet')}
     </div>
     <div class="s9-hist-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题干与选项，也不画假按钮。')}</div>
-  `, { className: 's9-hist-after', attrs: `aria-labelledby="hist-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-hist-after', attrs: `aria-labelledby="hist-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -444,7 +444,7 @@ S9.B.pg_history = () => {
       ${layoutCard('手机预览', 'green', '360 / 390 / 480', '保持 8 节点、4 段时代与 6 项专名；年代与长句换行不截断，跨度卡与节点卡不横向滚。', 'after')}
     </div>
     <div class="s9-hist-layouts-foot">${F.note('本页无输入、判分、筛选、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-hist-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-hist-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -475,7 +475,7 @@ S9.B.pg_history = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.fields} 段 = ${C.nodes} × 2；${C.unique} 个唯一字符串。时代分组、等距跨度卡、节点编号、专名标签与名录都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-hist-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-hist-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -494,7 +494,7 @@ S9.B.pg_history = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-history-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-hist-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-hist-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -512,7 +512,7 @@ S9.B.pg_history = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-hist-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', '进阶 · 关于族 · 静态速查') })}`;
+  `, { className: 's9-hist-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', '进阶 · 关于族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

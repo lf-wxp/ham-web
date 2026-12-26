@@ -140,12 +140,14 @@
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 16px;
+  --sp-0-5: 2px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
+  --page-gap: 18px;
   --ctl-h: 40px;
   --ctl-h-sm: 30px;
   /* 数据柱配色收进 token：暗色保持亮蓝渐层，亮色由主题块覆盖为降饱和蓝灰 */
@@ -460,7 +462,7 @@ a { color: inherit; text-decoration: none; }
 .s9-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 24px;
   padding: 0 8px;
   border: 1px solid var(--line);
@@ -485,7 +487,7 @@ a { color: inherit; text-decoration: none; }
   justify-content: center;
   min-width: 22px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 4px;
   border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
   border-radius: var(--r1);

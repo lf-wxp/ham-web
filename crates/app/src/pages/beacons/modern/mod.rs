@@ -27,6 +27,7 @@ use ham_web_core::text::format_ordinal;
 
 use crate::data::kt_tracked;
 use crate::i18n::{tf, tp};
+use crate::kit_modern::knowledge_parts::item_count_text;
 
 pub(crate) use page::ModernBeaconsPage;
 
@@ -40,11 +41,6 @@ pub(super) const HOW_TO_TEXT_KEYS: [&str; 3] = [
 /// 共用文本闭包：原文标签经 `kt_tracked` 走知识库词典；词典到达后仍由视图重新取译文。
 pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
   move || kt_tracked(text)
-}
-
-/// `3 条`（复用现有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  tp("exam.formula-item-count", count, &[&count.to_string()])
 }
 
 /// 结构面板注：`18 × 10 秒 = 180 秒一轮`。三数分别取信标数、单台时隙与一轮时长。

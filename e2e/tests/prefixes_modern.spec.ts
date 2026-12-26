@@ -163,25 +163,26 @@ test("现代风呼号前缀：页头、索引、连续登记册与分区测验�
   await expect(page.locator(".md-pfx-zone-label")).toHaveText("分区号 / ZONE");
   await expect(page.locator(".md-pfx-zone-unit")).toHaveText("区");
   await expect(page.locator(".md-pfx-prompt")).toHaveText("这个分区号对应的地区是？");
-  await expect(page.locator(".md-pfx-score-item").nth(0)).toContainText("正确");
-  await expect(page.locator(".md-pfx-score-item").nth(1)).toContainText("错误");
-  await expect(page.locator(".md-pfx-score-item b")).toHaveText(["0", "0"]);
+  const scores = zone.locator(".md-judge-score");
+  await expect(scores).toContainText(["正确", "错误"]);
+  await expect(scores.locator("b")).toHaveText(["0", "0"]);
   const options = page.locator(".md-pfx-option");
   await expect(options).toHaveCount(4);
   await expect(options.locator(".md-pfx-option-letter")).toHaveText(["A", "B", "C", "D"]);
   for (const option of await options.all()) {
     await expect(option).toBeEnabled();
   }
-  const feedback = page.locator(".md-pfx-feedback");
-  const live = page.locator(".md-pfx-feedback-live");
+  const feedback = page.locator(".md-pfx-drill .md-judge-band");
+  const live = feedback.locator(".md-judge-live");
   await expect(live).toHaveAttribute("role", "status");
   await expect(live).toHaveAttribute("aria-live", "polite");
+  await expect(live).toHaveAttribute("aria-atomic", "true");
   await expect(feedback.locator('[role="status"]')).toHaveCount(1);
   await expect(live.locator("button")).toHaveCount(0);
   await expect(feedback).toHaveAttribute("data-tone", "idle");
-  await expect(page.locator(".md-pfx-verdict")).toHaveText("—");
-  await expect(page.locator(".md-pfx-answer")).toHaveText("");
-  await expect(page.locator(".md-pfx-next-wrap .md-btn")).toHaveClass(/md-btn-ghost/);
+  await expect(live.locator('.md-judge-verdict b[aria-hidden="true"]')).toHaveText("—");
+  await expect(live.locator(".md-judge-answer")).toHaveText("");
+  await expect(feedback.getByRole("button", { name: "下一题" })).toHaveClass(/md-btn-ghost/);
   await expect(page.locator(".md-pfx-footnote")).toHaveText(
     "4 选 1 · 未答可跳过 · 刷新后清零。",
   );
@@ -216,10 +217,10 @@ test("现代风呼号前缀：页头、索引、连续登记册与分区测验�
       optionBorder: cs(".md-pfx-option").borderTopColor,
       panelBorder: cs(".md-pfx-register").borderTopColor,
       endH: Math.round(box(".md-pfx-end").height),
-      nextBorder: cs(".md-pfx-next-wrap .md-btn").borderTopColor,
-      nextWeight: cs(".md-pfx-next-wrap .md-btn").fontWeight,
-      nextW: Math.round(box(".md-pfx-next-wrap .md-btn").width),
-      feedbackMinH: cs(".md-pfx-feedback").minHeight,
+      nextBorder: cs(".md-judge-next .md-btn").borderTopColor,
+      nextWeight: cs(".md-judge-next .md-btn").fontWeight,
+      nextW: Math.round(box(".md-judge-next .md-btn").width),
+      feedbackMinH: cs(".md-judge-band").minHeight,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
     };
   });
@@ -424,12 +425,15 @@ test("现代风呼号前缀：分区测验答错 / 答对三态、计数与下�
   const wrongIndex = answerIndex === 0 ? 1 : 0;
 
   // 答错：所选项红 +「你的选择」，正确项绿 +「正确答案」，其余 muted；判定带给完整映射。
-  const nextBtn = page.locator(".md-pfx-next-wrap .md-btn");
+  const feedback = page.locator(".md-pfx-drill .md-judge-band");
+  const nextBtn = feedback.getByRole("button", { name: "下一题" });
+  const scores = page.locator(".md-pfx-zone .md-judge-score");
   await options.nth(wrongIndex).click();
-  await expect(page.locator(".md-pfx-feedback")).toHaveAttribute("data-tone", "wrong");
-  await expect(page.locator(".md-pfx-verdict")).toHaveText("回答错误");
-  await expect(page.locator(".md-pfx-verdict .md-pfx-verdict-icon svg")).toHaveCount(1);
-  await expect(page.locator(".md-pfx-answer")).toHaveText(
+  await expect(feedback).toHaveAttribute("data-tone", "wrong");
+  await expect(feedback.locator(".md-judge-verdict")).toHaveText("回答错误");
+  await expect(feedback.locator('[data-icon="wrong"] svg')).toBeVisible();
+  await expect(feedback.locator('[data-icon="right"] svg')).toBeHidden();
+  await expect(feedback.locator(".md-judge-answer")).toHaveText(
     `正确答案：${first.padded} 区 → ${first.answer}`,
   );
   await expect(nextBtn).toHaveClass(/md-btn-accent/);
@@ -456,19 +460,19 @@ test("现代风呼号前缀：分区测验答错 / 答对三态、计数与下�
       expect(wrongStates[i].cls).toContain("md-pfx-option--muted");
     }
   }
-  await expect(page.locator(".md-pfx-score-item").nth(0)).toHaveAttribute("data-zero", "1");
-  await expect(page.locator(".md-pfx-score-item").nth(1)).not.toHaveAttribute("data-zero");
-  await expect(page.locator(".md-pfx-score-item b")).toHaveText(["0", "1"]);
-  const scoreDots = await page
-    .locator(".md-pfx-score-item i")
+  await expect(scores.nth(0)).toHaveAttribute("data-zero", "1");
+  await expect(scores.nth(1)).not.toHaveAttribute("data-zero");
+  await expect(scores.locator("b")).toHaveText(["0", "1"]);
+  const scoreDots = await scores
+    .locator("i")
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
   expect(scoreDots[1]).not.toBe(scoreDots[0]);
 
   // 下一题：键盘 Enter 触发（焦点已在「下一题」上）；状态清空、计数保留、焦点回到读数瓦片。
   await page.keyboard.press("Enter");
-  await expect(page.locator(".md-pfx-feedback")).toHaveAttribute("data-tone", "idle");
-  await expect(page.locator(".md-pfx-verdict")).toHaveText("—");
-  await expect(page.locator(".md-pfx-answer")).toHaveText("");
+  await expect(feedback).toHaveAttribute("data-tone", "idle");
+  await expect(feedback.locator(".md-judge-verdict")).toHaveText("—");
+  await expect(feedback.locator(".md-judge-answer")).toHaveText("");
   await expect(nextBtn).toHaveClass(/md-btn-ghost/);
   await expect(page.locator(".md-pfx-option")).toHaveCount(4);
   for (const option of await page.locator(".md-pfx-option").all()) {
@@ -479,7 +483,7 @@ test("现代风呼号前缀：分区测验答错 / 答对三态、计数与下�
       els.map((el) => el.className),
     ),
   ).toEqual(["md-btn md-btn-line md-pfx-option", "md-btn md-btn-line md-pfx-option", "md-btn md-btn-line md-pfx-option", "md-btn md-btn-line md-pfx-option"]);
-  await expect(page.locator(".md-pfx-score-item b")).toHaveText(["0", "1"]);
+  await expect(scores.locator("b")).toHaveText(["0", "1"]);
   await expect(page.locator(".md-pfx-zone")).toBeFocused();
 
   // 答对（键盘操作）：所选项绿 +「你的选择 · 正确」，判定带仍给完整映射，正确计数 +1。
@@ -489,9 +493,11 @@ test("现代风呼号前缀：分区测验答错 / 答对三态、计数与下�
   expect(rightIndex).toBeGreaterThanOrEqual(0);
   await page.locator(".md-pfx-option").nth(rightIndex).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".md-pfx-feedback")).toHaveAttribute("data-tone", "right");
-  await expect(page.locator(".md-pfx-verdict")).toHaveText("回答正确");
-  await expect(page.locator(".md-pfx-answer")).toHaveText(`${second.padded} 区 → ${second.answer}`);
+  await expect(feedback).toHaveAttribute("data-tone", "right");
+  await expect(feedback.locator(".md-judge-verdict")).toHaveText("回答正确");
+  await expect(feedback.locator('[data-icon="right"] svg')).toBeVisible();
+  await expect(feedback.locator('[data-icon="wrong"] svg')).toBeHidden();
+  await expect(feedback.locator(".md-judge-answer")).toHaveText(`${second.padded} 区 → ${second.answer}`);
   await expect(nextBtn).toBeFocused();
   const rightState = await page
     .locator(".md-pfx-option")
@@ -504,16 +510,16 @@ test("现代风呼号前缀：分区测验答错 / 答对三态、计数与下�
       expect(rightState[i].text).not.toContain("正确答案");
     }
   }
-  await expect(page.locator(".md-pfx-score-item").first()).not.toHaveAttribute("data-zero");
-  await expect(page.locator(".md-pfx-score-item").nth(1)).not.toHaveAttribute("data-zero");
-  await expect(page.locator(".md-pfx-score-item b")).toHaveText(["1", "1"]);
+  await expect(scores.first()).not.toHaveAttribute("data-zero");
+  await expect(scores.nth(1)).not.toHaveAttribute("data-zero");
+  await expect(scores.locator("b")).toHaveText(["1", "1"]);
   await expect(nextBtn).toHaveClass(/md-btn-accent/);
 
   // 刷新清零：计数留在内存，不落盘。
   await page.reload();
   await page.waitForSelector(".md-pfx-drill");
-  await expect(page.locator(".md-pfx-score-item b")).toHaveText(["0", "0"]);
-  await expect(page.locator(".md-pfx-score-item").first()).toHaveAttribute("data-zero", "1");
+  await expect(scores.locator("b")).toHaveText(["0", "0"]);
+  await expect(scores.first()).toHaveAttribute("data-zero", "1");
 });
 
 test("现代风呼号前缀：三语 × 窄屏布局与吸顶索引不横向溢出", async ({ page }) => {
@@ -638,7 +644,7 @@ test("现代风呼号前缀：深浅色静置与作答后零 axe 违规", async 
     expect(idleSummary, `${theme} idle`).toBe("");
 
     await page.locator(".md-pfx-option").first().click();
-    await expect(page.locator(".md-pfx-feedback")).not.toHaveAttribute("data-tone", "idle");
+    await expect(page.locator(".md-pfx-drill .md-judge-band")).toHaveAttribute("data-tone", /right|wrong/);
     await settleFrames(page);
     const answered = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

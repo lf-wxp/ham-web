@@ -363,7 +363,7 @@ S9.B.pg_transceiver = () => {
     <p class="s9-trx-intro-p">六项指标是接收侧的速查表：每项只回答「看什么（含义）」与「由什么决定（影响）」。动态范围与三阶截点的原句自带两端关系，各自配一张关系图；关系图只画方向，不标量程、读数或测试条件。</p>
     <div class="s9-trx-spec-list">${S9.TRX_METRICS.map(S9.trxMetric).join('')}</div>
     <div class="s9-trx-foot">${F.note('6 行 × 3 字段逐字照录 ham_web_core::receiver::RECEIVER_METRICS；编号照 core 行序。两张关系图只复述原句里的「两端」与「1 dB : 3 dB」，不补数值、量程、测试条件或仪器读数。')}</div>
-  `, { className: 's9-trx-spec', attrs: `aria-labelledby="trx-spec-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.spec, `${C.metrics} 项 · 含义 / 影响 · 原文照录`) })}`;
+  `, { className: 's9-trx-spec', attrs: `aria-labelledby="trx-spec-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.spec, `${C.metrics} 项 · 含义 / 影响 · 原文照录`) })}`;
 
   /* ---------- 02 概念落点 ---------- */
   const path = `${F.panel('', '', `
@@ -371,7 +371,7 @@ S9.B.pg_transceiver = () => {
     <p class="s9-trx-intro-p">四个概念分属两条链：接收侧的超外差与镜像频率落在混频与中频附近，发射侧的末级功放与驻波保护落在末级与天线口。C1–C4 与页头双链仪的标记一一对应；落点只服务扫读，概念本身只有「术语 + 说明」两段原文。</p>
     <div class="s9-trx-concepts">${S9.TRX_CONCEPTS.map(S9.trxConcept).join('')}</div>
     <div class="s9-trx-foot">${F.note('4 条术语与说明逐字照录 ham_web_core::transceiver::TRANSCEIVER_CONCEPTS；RX / TX、站名与关键行是呈现派生，不新增架构、器件或指标。概念卡不展开电路图，也不给元件值。')}</div>
-  `, { className: 's9-trx-path', attrs: `aria-labelledby="trx-path-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.path, `${C.concepts} 个 · RX C1–C2 / TX C3–C4 · 原文照录`) })}`;
+  `, { className: 's9-trx-path', attrs: `aria-labelledby="trx-path-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.path, `${C.concepts} 个 · RX C1–C2 / TX C3–C4 · 原文照录`) })}`;
 
   /* ---------- 03 选购 ---------- */
   const buy = `${F.panel('', '', `
@@ -379,7 +379,7 @@ S9.B.pg_transceiver = () => {
     <p class="s9-trx-intro-p">四条要点按「先定用途，再看接收，然后留扩展，最后保天线」排列。卡上的短名与关键行只做摘词，完整意思仍以每张卡的原文为准；不补型号、价格、功率档或推荐清单。</p>
     <div class="s9-trx-buy-grid">${S9.TRX_TIPS.map(S9.trxTip).join('')}</div>
     <div class="s9-trx-foot">${F.note('4 条要点逐字照录 ham_web_core::transceiver::BUYING_TIPS；短名（用途 / 指标 / 扩展 / 预算）与 chips 是摘词，不改写原句。本页不列具体机型、价格、功率或购买渠道。')}</div>
-  `, { className: 's9-trx-buy', attrs: `aria-labelledby="trx-buy-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.buy, `${C.tips} 条 · 按用途 → 指标 → 扩展 → 预算`) })}`;
+  `, { className: 's9-trx-buy', attrs: `aria-labelledby="trx-buy-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.buy, `${C.tips} 条 · 按用途 → 指标 → 扩展 → 预算`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -406,7 +406,7 @@ S9.B.pg_transceiver = () => {
       </div>
     </div>
     <div class="s9-trx-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-trx-after', attrs: `aria-labelledby="trx-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-trx-after', attrs: `aria-labelledby="trx-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.TRX_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -452,7 +452,7 @@ S9.B.pg_transceiver = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 30 段原文；双链仪按容器缩放，节点只换行不截断，页面无横向滚动。')}
     </div>
     <div class="s9-trx-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-trx-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-trx-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -484,7 +484,7 @@ S9.B.pg_transceiver = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.metrics} × 3 + ${C.concepts} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。双链仪、C1–C4 落点、两张关系图、决策短名与关键行都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（RX SPECS / CONCEPTS / BUYING）是设计标注，不是产品译文。')}
-  `, { className: 's9-trx-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-trx-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -505,7 +505,7 @@ S9.B.pg_transceiver = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-transceiver-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-trx-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-trx-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -523,7 +523,7 @@ S9.B.pg_transceiver = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-trx-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 静态速查 + 读法页') })}`;
+  `, { className: 's9-trx-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · EQUIPMENT', 'equipment 族 · 静态速查 + 读法页') })}`;
 
   return `
   ${F.frame()}

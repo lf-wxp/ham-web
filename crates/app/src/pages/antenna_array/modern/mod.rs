@@ -20,7 +20,6 @@ mod concept_card;
 mod concept_chain;
 mod head;
 mod page;
-mod readout;
 mod readouts;
 mod spacing_ruler;
 mod stack_ladder;
@@ -33,7 +32,9 @@ use ham_web_core::antenna_array::{
 };
 
 use crate::data::kt_tracked;
-use crate::i18n::{t, tf, tp, tp_around};
+use crate::i18n::{t, tf, tp};
+use crate::kit_modern::knowledge_parts;
+use crate::kit_modern::knowledge_parts::{concept_count_text, tip_count_text};
 
 pub(crate) use page::ModernAntennaArrayPage;
 
@@ -111,27 +112,10 @@ const _: () = assert!(TIP_EN.len() == ARRAY_TIPS.len());
 const _: () = assert!(TIP_FLAG.len() == ARRAY_TIPS.len());
 const _: () = assert!(TIP_KEYS.len() == ARRAY_TIPS.len());
 
-/// 4 条概念计数（页头）：`4 概念`。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
 /// 5 种型式计数（页头）：`5 型式`。
 pub(super) fn type_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.an-type-total", count, &[&n])
-}
-
-/// 4 条要点计数（页头）：`4 条要点`。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
-}
-
-/// 从「{} 量词」词条里取占位符后的单位词（`条` / `型` 及英西语复数）。
-pub(super) fn count_unit(key: &str, count: usize) -> String {
-  tp_around(key, count).1.trim().to_owned()
 }
 
 /// 01 面板口径：`4 条概念`。
@@ -150,9 +134,7 @@ pub(super) fn atlas_meta_text() -> String {
 
 /// 03 面板口径：`4 条`（复用公式页的通用「条」词条）。
 pub(super) fn alignment_meta_text() -> String {
-  let count = ARRAY_TIPS.len();
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(ARRAY_TIPS.len())
 }
 
 /// 页头范围说明：范围 + 三个计数 + 相邻专题指向（设计期说明已清理）。
@@ -185,7 +167,7 @@ pub(super) fn readout_types_sub() -> String {
 
 /// 读数 4 的值：`+3`（每倍增益，取自 core 的 `ARRAY_STACK_GAIN_DB`）。
 pub(super) fn per_double_value() -> String {
-  format!("+{}", ARRAY_STACK_GAIN_DB as u32)
+  format!("{ARRAY_STACK_GAIN_DB:+}")
 }
 
 /// 倍增梯每一格的增益标签：`0 dB` / `+3 dB` / `+6 dB` / `+9 dB`。
@@ -252,8 +234,6 @@ mod tests {
     assert_eq!(primer_meta_text(), "4 条概念");
     assert_eq!(atlas_meta_text(), "5 种型式");
     assert_eq!(alignment_meta_text(), "4 条");
-    assert_eq!(count_unit("exam.formula-item-count", 4), "条");
-    assert_eq!(count_unit("knowledge.an-type-count", 5), "型");
     assert_eq!(per_double_value(), "+3");
     assert_eq!(stack_gain_text(1), "0 dB");
     assert_eq!(stack_gain_text(2), "+3 dB");

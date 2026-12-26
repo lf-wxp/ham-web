@@ -109,7 +109,7 @@ S9.B.pg_cw_operating = () => {
       ${S9.CW_PHASES.map(phase).join('')}
     </div>
     <div class="s9-cw-panel-foot">${F.note('QRL? 属于 Q 简语；88 仅用于女士；SK 另有 silent key 含义 —— 三处括注均按 core 原文保留。')}</div>
-  `, { className: 's9-cw-sequence', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('通联四拍 / QSO FOUR BEATS', `${totalPhases} 个阶段 · ${totalAbbr} 条缩语 · ${totalTips} 条要点`) })}`;
+  `, { className: 's9-cw-sequence', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('通联四拍 / QSO FOUR BEATS', `${totalPhases} 个阶段 · ${totalAbbr} 条缩语 · ${totalTips} 条要点`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-cw-after-body">
@@ -125,7 +125,7 @@ S9.B.pg_cw_operating = () => {
       </div>
     </div>
     <div class="s9-cw-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-cw-after', rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-cw-after', flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-cw-wire" data-layout="${kind}" aria-hidden="true">
     <span class="s9-cw-wire-rail"></span>
@@ -148,7 +148,7 @@ S9.B.pg_cw_operating = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '<p class="s9-cw-layout-copy">题库有候选才渲染 3 题；空题库整块不出现。它属于外壳，不是本页状态。</p>', '自测与相关主题都不改变本页数据；本板只标位置。')}
     </div>
     <div class="s9-cw-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-cw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个外壳块') })}`;
+  `, { className: 's9-cw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个外壳块') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-cw-contract-body">
@@ -172,7 +172,7 @@ S9.B.pg_cw_operating = () => {
       ${F.note('阶段分组是版式层：core 只有 code 与 meaning；把 QRL? 放发前、把 K/BK/R/RST 放交替，是为了让 4 条要点各自落在对应阶段，不改变条目内容。')}
       ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
     </div>
-  `, { className: 's9-cw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-cw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-cw-family-body">
@@ -187,7 +187,7 @@ S9.B.pg_cw_operating = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-cw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-cw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

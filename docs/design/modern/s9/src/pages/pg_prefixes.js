@@ -158,7 +158,7 @@ S9.B.pg_prefixes = () => {
     <span class="s9-pfx-index-label s9-mono">大洲 / REGIONS</span>
     <nav class="s9-pfx-index-list" aria-label="大洲索引">${groups.map(indexRow).join('')}</nav>
     <a class="s9-pfx-index-jump" href="#pfx-drill" data-act="pfx-jump" data-target="pfx-drill">分区测验 ${F.iconSvg('chevron', { className: 's9-ico-inline' })}</a>
-  `, { className: 's9-pfx-index', rawBody: true, attrs: `${S9.attrI(2)}` })}`;
+  `, { className: 's9-pfx-index', flush: true, attrs: `${S9.attrI(2)}` })}`;
 
   const region = (group, i) => {
     const id = `pfx-region-${pad(i + 1)}`;
@@ -181,7 +181,7 @@ S9.B.pg_prefixes = () => {
       ${groups.map(region).join('')}
       <div class="s9-pfx-end" aria-hidden="true"><span>登记册完 · ${groups.length} 大洲 · ${total} 条</span></div>
     </div>
-  `, { className: 's9-pfx-register', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('前缀登记册 / PREFIX REGISTER', `${groups.length} 大洲 · ${total} 条 · ITU 分配`) })}`;
+  `, { className: 's9-pfx-register', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('前缀登记册 / PREFIX REGISTER', `${groups.length} 大洲 · ${total} 条 · ITU 分配`) })}`;
 
   const option = (text, i) => F.btn(
     `<span class="s9-pfx-option-letter s9-mono" aria-hidden="true">${letters[i]}</span><span class="s9-pfx-option-text">${escText(text)}</span><span class="s9-pfx-option-flag" data-flag hidden></span>`,
@@ -195,24 +195,13 @@ S9.B.pg_prefixes = () => {
           <span class="s9-pfx-zone-no s9-mono">${pad(sample.zone)}</span><span class="s9-pfx-zone-unit s9-mono">区</span>
         </div>
         <p class="s9-pfx-prompt" id="pfx-prompt">这个分区号对应的地区是？</p>
-        <div class="s9-pfx-score">
-          <span class="s9-pfx-score-item" data-tone="right" data-zero="1"><i></i>正确 <b class="s9-mono" data-pfx-right>0</b></span>
-          <span class="s9-pfx-score-item" data-tone="wrong" data-zero="1"><i></i>错误 <b class="s9-mono" data-pfx-wrong>0</b></span>
-        </div>
+        ${F.drillScore('pfx')}
       </div>
       <div class="s9-pfx-drill-main">
         <div class="s9-pfx-options" role="group" aria-labelledby="pfx-prompt">
           ${sample.options.map(option).join('')}
         </div>
-        <div class="s9-pfx-feedback" data-pfx-feedback data-tone="idle" role="status" aria-live="polite">
-          <span class="s9-pfx-verdict">
-            <span class="s9-pfx-verdict-icon" data-icon="right" aria-hidden="true">${F.iconSvg('check', { className: 's9-ico-inline' })}</span>
-            <span class="s9-pfx-verdict-icon" data-icon="wrong" aria-hidden="true">${F.iconSvg('close', { className: 's9-ico-inline' })}</span>
-            <b data-pfx-verdict>—</b>
-          </span>
-          <span class="s9-pfx-answer" data-pfx-answer-text></span>
-          <span class="s9-pfx-next-wrap">${F.btn(`下一题 ${F.iconSvg('arrow', { className: 's9-ico-inline' })}`, { variant: 'ghost', act: 'pfx-next', noArrow: true })}</span>
-        </div>
+        ${F.judgeFeedback('pfx', '', { arrow: true })}
         <p class="s9-pfx-footnote">4 选 1 · 未答可跳过 · 本轮只在内存，刷新清零。</p>
       </div>
   `, {
@@ -237,7 +226,7 @@ S9.B.pg_prefixes = () => {
       </div>
     </div>
     <div class="s9-pfx-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-pfx-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-pfx-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const stateOption = (text, i, state, flag = '') => `<span class="s9-pfx-option" data-state="${state}" data-demo="1">
     <span class="s9-pfx-option-letter s9-mono" aria-hidden="true">${letters[i]}</span>
@@ -278,7 +267,7 @@ S9.B.pg_prefixes = () => {
       ${stateCard('skip', '跳过', '未答下一题', '计数不变；产品随机抽下一题。', blank, '—', 'ghost')}
     </div>
     <div class="s9-pfx-states-foot">${F.note('状态矩阵是设计板示意；产品按 choice / answered / correct / wrong 进入对应状态。')}</div>
-  `, { className: 's9-pfx-states-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '未答 · 答对 · 答错 · 跳过') })}`;
+  `, { className: 's9-pfx-states-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '未答 · 答对 · 答错 · 跳过') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-pfx-contract-body">
@@ -301,7 +290,7 @@ S9.B.pg_prefixes = () => {
       ${F.note('6 组 83 条来自 crates/core/src/prefixes.rs；10 个分区号来自 reference.rs 的 CALL_AREAS。')}
       ${F.note('测验随机、可跳过、刷新清零；计数只在内存。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约。')}
     </div>
-  `, { className: 's9-pfx-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pfx-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-pfx-family-body">
@@ -313,7 +302,7 @@ S9.B.pg_prefixes = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-pfx-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-pfx-family', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   const head = `<div class="s9-pfx-head" ${S9.attrI(1)}>
     <div class="s9-pfx-head-main">

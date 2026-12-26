@@ -7,7 +7,8 @@ use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::{MorseTape, SHEET_ID, use_studio};
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{t, tf};
+use crate::kit_modern::knowledge_parts;
 use crate::kit_modern::{
   MIcon, ModernIcon, ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag,
 };
@@ -42,7 +43,7 @@ pub(super) fn MorseSheetLetters() -> impl IntoView {
                 <div class="md-morse-letter-head">
                   <span class="md-mono">{range}</span>
                   <span class="md-mono">
-                    {tp("exam.formula-item-count", to - from, &[&(to - from).to_string()])}
+                    {knowledge_parts::item_count_text(to - from)}
                   </span>
                 </div>
                 <ol

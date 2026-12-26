@@ -436,9 +436,9 @@ test("现代风频谱波段划分表：页头、十进制谱、读数与正册",
   ]);
 
   // 4 项读数。
-  await expect(page.locator(".md-bd-readout b")).toHaveText(["14", "40", "24", "24"]);
-  await expect(page.locator(".md-bd-readout span")).toHaveText([...COPY.zh.readoutLabels]);
-  await expect(page.locator(".md-bd-readout i")).toHaveText([...COPY.zh.readoutNotes]);
+  await expect(page.locator(".md-readout-band b:first-child")).toHaveText(["14", "40", "24", "24"]);
+  await expect(page.locator(".md-readout-band-label")).toHaveText([...COPY.zh.readoutLabels]);
+  await expect(page.locator(".md-readout-band i")).toHaveText([...COPY.zh.readoutNotes]);
 
   // 01 划分正册：7 带 40 条 + 图例 + 组头 + 脚注。
   const register = page.locator(".md-bd-register");
@@ -546,13 +546,13 @@ test("现代风频谱波段划分表：页头、十进制谱、读数与正册",
   await expect(drill.locator(".md-bd-q-read i")).toHaveText("MHz");
   await expect(drill.locator(".md-bd-option")).toHaveCount(4);
   await expect(drill.locator(".md-bd-options")).toHaveAttribute("aria-label", "选择波段");
-  await expect(drill.locator(".md-bd-feedback")).toHaveText(COPY.zh.feedbackIdle);
-  await expect(drill.locator(".md-bd-score")).toHaveAttribute("aria-label", COPY.zh.scoreAria);
-  await expect(drill.locator(".md-bd-score i")).toHaveText([
+  await expect(drill.getByRole("status")).toHaveText(COPY.zh.feedbackIdle);
+  const scores = drill.getByRole("group", { name: COPY.zh.scoreAria });
+  await expect(scores.locator(".md-judge-score")).toContainText([
     COPY.zh.correctLabel,
     COPY.zh.wrongLabel,
   ]);
-  await expect(drill.locator(".md-bd-score b")).toHaveText(["0", "0"]);
+  await expect(scores.locator("b")).toHaveText(["0", "0"]);
   await expect(drill.locator(".md-bd-drill-foot .md-btn")).toHaveText(COPY.zh.next);
 
   // 溯源行：来源与日期，左边缘与版心对齐、图标与文字垂直居中。
@@ -719,7 +719,7 @@ test("现代风频谱波段划分表：脚注跳转与换算判分", async ({ pa
   );
   await expect(optionButtons.nth(wrongIndex)).toHaveAttribute("aria-pressed", "true");
   await expect(optionButtons.nth(wrongIndex)).toBeDisabled();
-  await expect(drill.locator(".md-bd-score b")).toHaveText(["0", "1"]);
+  await expect(drill.locator(".md-judge-score b")).toHaveText(["0", "1"]);
   await expect(drill.locator(".md-bd-drill-foot .md-btn")).toHaveClass(/md-btn-accent/);
 
   const next = drill.getByRole("button", { name: COPY.zh.next });
@@ -732,7 +732,7 @@ test("现代风频谱波段划分表：脚注跳转与换算判分", async ({ pa
   await expect(drill.locator(".md-bd-feedback")).toHaveText(COPY.zh.feedbackIdle);
   await expect(drill.locator(".md-bd-option[data-state='']")).toHaveCount(4);
   await expect(drill.locator(".md-bd-option:enabled")).toHaveCount(4);
-  await expect(drill.locator(".md-bd-score b")).toHaveText(["0", "1"]);
+  await expect(drill.locator(".md-judge-score b")).toHaveText(["0", "1"]);
   await expect(drill.locator(".md-bd-drill-foot .md-btn")).toHaveClass(/md-btn-line/);
   const nextFreq = (await drill.locator(".md-bd-q-read b").innerText()).trim();
   expect(nextFreq).not.toBe(freq);
@@ -750,7 +750,7 @@ test("现代风频谱波段划分表：脚注跳转与换算判分", async ({ pa
   await expect(drill.locator(".md-bd-option[data-state='right'] .md-bd-opt-flag")).toHaveText(
     COPY.zh.choiceRight,
   );
-  await expect(drill.locator(".md-bd-score b")).toHaveText(["1", "1"]);
+  await expect(drill.locator(".md-judge-score b")).toHaveText(["1", "1"]);
   await expect(next).toBeFocused();
   await next.press("Enter");
   await expect(prompt).toBeFocused();
@@ -758,7 +758,7 @@ test("现代风频谱波段划分表：脚注跳转与换算判分", async ({ pa
   await next.press("Enter");
   await expect(prompt).toBeFocused();
   expect(await prompt.locator("b").innerText()).not.toBe(skipped);
-  await expect(drill.locator(".md-bd-score b")).toHaveText(["1", "1"]);
+  await expect(drill.locator(".md-judge-score b")).toHaveText(["1", "1"]);
   await expect(drill.locator(".md-bd-option:enabled")).toHaveCount(4);
 });
 
@@ -786,8 +786,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       copy.rulerHint,
     ]);
     await expect(page.locator(".md-bd-ruler-mw span")).toHaveText(copy.rulerMw);
-    await expect(page.locator(".md-bd-readout span")).toHaveText([...copy.readoutLabels]);
-    await expect(page.locator(".md-bd-readout i")).toHaveText([...copy.readoutNotes]);
+    await expect(page.locator(".md-readout-band-label")).toHaveText([...copy.readoutLabels]);
+    await expect(page.locator(".md-readout-band i")).toHaveText([...copy.readoutNotes]);
     await expect(page.locator(".md-bd-register .md-panel-head-title")).toHaveText(copy.registerTitle);
     await expect(page.locator(".md-bd-register .md-panel-head-meta")).toHaveText(copy.registerMeta);
     await expect(page.locator(".md-bd-legend-sat")).toContainText(copy.legendSat);
@@ -877,7 +877,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const ticks = Array.from(document.querySelectorAll(".md-bd-ruler-tick"));
         const labelEls = Array.from(
           document.querySelectorAll(
-            ".md-bd-scope, .md-bd-ruler-head span:first-child, .md-bd-readout span, .md-bd-readout i, .md-bd-legend, .md-bd-usage, .md-bd-group-en, .md-bd-facts i, .md-bd-group-count span, .md-bd-occ-label, .md-bd-remark, .md-bd-note p, .md-bd-section-intro, .md-bd-fnwhere, .md-bd-fncount, .md-bd-mw, .md-bd-ealloc, .md-bd-feedback, .md-bd-score i, .md-bd-opt-letter, .md-bd-opt-flag",
+            ".md-bd-scope, .md-bd-ruler-head span:first-child, .md-readout-band-label, .md-readout-band i, .md-bd-legend, .md-bd-usage, .md-bd-group-en, .md-bd-facts i, .md-bd-group-count span, .md-bd-occ-label, .md-bd-remark, .md-bd-note p, .md-bd-section-intro, .md-bd-fnwhere, .md-bd-fncount, .md-bd-mw, .md-bd-ealloc, .md-bd-feedback, .md-bd-drill .md-judge-score, .md-bd-opt-letter, .md-bd-opt-flag",
           ),
         );
         return {
@@ -886,7 +886,8 @@ for (const locale of ["zh", "en", "es"] as const) {
           headCols: cs(".md-page-head").gridTemplateColumns.split(" ").length,
           headSideWidth: q(".md-bd-head-side").getBoundingClientRect().width,
           rulerWidth: q(".md-bd-ruler").getBoundingClientRect().width,
-          readoutCols: cols(".md-bd-readouts"),
+          readoutCols: cols(".md-readout-band"),
+          readoutSize: cs(".md-readout-band b").fontSize,
           registerCols: cols(".md-bd-group-head"),
           allocCols: cols(".md-bd-alloc"),
           factsPadding: cs(".md-bd-facts").paddingLeft,
@@ -926,6 +927,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.rulerWidth, tag).toBeGreaterThan(width * 0.5);
       }
       expect(layout.readoutCols, tag).toBe(width >= 720 ? 4 : 2);
+      expect(layout.readoutSize, tag).toBe(width >= 720 ? "28px" : width < 480 ? "22px" : "24px");
       expect(layout.registerCols, tag).toBe(2);
       expect(layout.allocCols, tag).toBe(width >= 900 ? 3 : 2);
       expect(layout.factsPadding, tag).toBe(width >= 900 ? "48px" : "0px");

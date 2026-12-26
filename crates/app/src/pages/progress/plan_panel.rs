@@ -10,7 +10,7 @@ use leptos::prelude::*;
 use super::model::{Coverage, Loaded};
 use crate::components::common::{ErrorState, SectionCard};
 use crate::i18n::{t, tf};
-use crate::kit_modern::{DistBar, ModernDistBars};
+use crate::kit_modern::{DistBar, ModernDistBars, ModernPanelBody};
 use crate::ui::{
   Badge, BadgeTone, ButtonLink, Chip, ChipGroup, ControlSize, DatePicker, Field, Size, Table,
   TableBody, TableCell, TableDensity, TableHead, TableHeader, TableRow, TimePicker, Variant,
@@ -197,7 +197,7 @@ pub(super) fn PlanPanel(loaded: Loaded, coverage: Coverage, today: String) -> im
     }
     let table = view! {
       <Table
-        aria_label=Signal::derive(move || t("progress.plan-col-task"))
+        aria_label=crate::ui::TextValue::i18n("progress.plan-col-task")
         density=TableDensity::Compact
       >
         <TableHead>
@@ -260,7 +260,7 @@ pub(super) fn PlanPanel(loaded: Loaded, coverage: Coverage, today: String) -> im
       title=Signal::derive(move || t("progress.plan-panel"))
       meta=ViewFn::from(move || t("progress.plan-kicker"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody stack=true>
         {setup}
         {move || {
           if has_plan() {
@@ -289,7 +289,7 @@ pub(super) fn PlanPanel(loaded: Loaded, coverage: Coverage, today: String) -> im
           }}
         </div>
         <p class="md-muted md-sm">{move || t("progress.plan-note")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

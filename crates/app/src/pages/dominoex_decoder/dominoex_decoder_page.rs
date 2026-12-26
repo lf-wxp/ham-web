@@ -4,9 +4,9 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession, MAX_UPLOAD_BYTES};
-use crate::icons::{Icon, IconKind};
+use crate::icons::IconKind;
 use crate::ui::{Button, ButtonLink, Checkbox, Field, FileDropZone, SimpleSelect, Size, Variant};
 use crate::util::set_title;
 
@@ -27,18 +27,12 @@ pub fn DominoexDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-generic"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
   let mode = RwSignal::new("8".to_owned());
   // FEC 不改变调制，只改变 nibble 的含义：发送端开没开 FEC 听不出来，只能由用户选。
   let fec = RwSignal::new(false);
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| {
     session.start(file, move || {
@@ -117,56 +111,14 @@ pub fn DominoexDecoderPage() -> impl IntoView {
             }
           }}
 
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept="audio/wav,.wav"
-                    title=Signal::derive(move || t("tools.choose-a-dominoex-recording"))
-                    icon=IconKind::Waves
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            (reading.get() || processing.get()).then(|| {
-              view! {
-                <div
-                  role="status"
-                  class="flex items-center gap-3 py-8 text-sm text-muted-foreground"
-                >
-                  <Icon kind=IconKind::Loader2 class="size-6 animate-spin text-primary" />
-                  {move || {
-                    if reading.get() {
-                      t("tools.reading-file")
-                    } else {
-                      t("radio.decoding-in-the-background")
-                    }
-                  }}
-                  <DecodeElapsed ms=session.elapsed_ms />
-                  <Button variant=Variant::Outline on_click=cancel>
-                    {move || t("exam.cancel")}
-                  </Button>
-                </div>
-              }
-            })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <div
-                  role="alert"
-                  class="border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-hp-text"
-                >
-                  {e}
-                </div>
-              }
-            })
-          }}
+          <DecodeIntake state=session inline=true>
+            <FileDropZone
+              on_file=on_file
+              accept="audio/wav,.wav"
+              title=Signal::derive(move || t("tools.choose-a-dominoex-recording"))
+              icon=IconKind::Waves
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|p| {

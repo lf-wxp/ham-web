@@ -34,7 +34,6 @@ mod rate_lead;
 mod rate_panel;
 mod station_card;
 mod station_panel;
-mod tip_row;
 
 use ham_web_core::packet::{
   PACKET_APPS, PACKET_FRAME, PACKET_MODEMS, PACKET_PROTOCOL, PACKET_STATIONS, PACKET_TIP_META,
@@ -43,6 +42,9 @@ use ham_web_core::packet::{
 
 use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts::{
+  concept_count_text, item_count_text, short_tip_count_text as tip_count_text,
+};
 
 pub(crate) use page::ModernPacketPage;
 
@@ -66,28 +68,10 @@ fn translated(text: &'static str) -> impl Fn() -> String {
   move || tag_text(text)
 }
 
-/// 概念条数的复数文案（`9 概念`）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
 /// 应用条数的复数文案（`3 应用`）。
 pub(super) fn app_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.pkt-app-count", count, &[&n])
-}
-
-/// 要点条数的紧凑复数文案（`4 要点`；复用操作证权限页的「{} 要点」）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
-}
-
-/// 条目数的复数文案（面板头口径用，`4 条`）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 协议栈面板头口径：`3 概念 · Packet → AX.25 → 帧`（2 卡 + 帧卡由常量长度派生）。

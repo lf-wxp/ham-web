@@ -260,7 +260,7 @@ S9.B.pg_iota = () => {
     ${awardBlock}
     ${chain}
     <div class="s9-iota-concepts-foot">${F.note(`${C.concepts} 条概念逐字取 crates/core；编号拆读、角色关键词、奖状门槛 / 结果与关系链只服务扫读，不新增门槛数字、积分规则或官方流程。`)}</div>
-  `, { className: 's9-iota-concepts', attrs: `aria-labelledby="iota-concepts-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CORE CONCEPTS', `${C.concepts} 条 · 01–05 · 原文照录`) })}`;
+  `, { className: 's9-iota-concepts', attrs: `aria-labelledby="iota-concepts-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CORE CONCEPTS', `${C.concepts} 条 · 01–05 · 原文照录`) })}`;
 
   /* ---------- 02 参与要点 ---------- */
   const notes = `${F.panel('', '', `
@@ -278,7 +278,7 @@ S9.B.pg_iota = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-iota-notes-foot">${F.note('四条正文逐字取 crates/core；左侧标签与右侧标记只从原文摘词（/P · /MM、≠ DXCC、PILE-UP、日志），不新增操作步骤或改变原文顺序。')}</div>
-  `, { className: 's9-iota-notes', attrs: `aria-labelledby="iota-notes-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 参与要点 / FIELD NOTES', `${C.tips} 条 · 原文顺序 · 原文照录`) })}`;
+  `, { className: 's9-iota-notes', attrs: `aria-labelledby="iota-notes-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 参与要点 / FIELD NOTES', `${C.tips} 条 · 原文顺序 · 原文照录`) })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -308,7 +308,7 @@ S9.B.pg_iota = () => {
       </div>
     </div>
     <div class="s9-iota-after-foot">${F.note('两个页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源脚注，站点页脚由外壳承担，板内都不画。')}</div>
-  `, { className: 's9-iota-after', attrs: `aria-labelledby="iota-after-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变') })}`;
+  `, { className: 's9-iota-after', attrs: `aria-labelledby="iota-after-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-iota-wire" data-layout="${kind}" aria-hidden="true">
@@ -328,7 +328,7 @@ S9.B.pg_iota = () => {
       ${layoutCard('页尾', 'gold', '外壳追加', '自测 3 题与相关主题由路由外壳追加；无候选时自测整块不出现，相关主题保持 3 条。', 'after')}
     </div>
     <div class="s9-iota-layouts-foot">${F.note('本页是静态速查，没有输入、筛选、详情、排序或本地存储；「状态」只剩版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-iota-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-iota-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -357,7 +357,7 @@ S9.B.pg_iota = () => {
     ${F.note(contract.note)}
     ${F.note('编号拆读、角色关键词、奖状门槛 / 结果、关系链、读数与印记都是呈现层：core 只有 5 条概念与 4 条要点原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不显示个人奖状进度。')}
-  `, { className: 's9-iota-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', '编译期静态 · 本地题库') })}`;
+  `, { className: 's9-iota-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', '编译期静态 · 本地题库') })}`;
 
   /* ---------- 改版对照 ---------- */
   const changedPanel = `${F.panel('', '', `
@@ -377,7 +377,7 @@ S9.B.pg_iota = () => {
       )}
     </div>
     ${F.note('改版只动呈现，不动数据：概念与要点仍逐字照录，页尾仍由路由外壳追加，不新增搜索、筛选、收藏、进度或详情。')}
-  `, { className: 's9-iota-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 7 条') })}`;
+  `, { className: 's9-iota-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 7 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -395,7 +395,7 @@ S9.B.pg_iota = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-iota-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'operating 族 · 静态速查') })}`;
+  `, { className: 's9-iota-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'operating 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

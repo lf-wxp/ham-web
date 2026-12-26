@@ -436,7 +436,7 @@ S9.B.pg_compliance = () => {
       ${S9.cmplChainStep('05', '协调 / 法条', '无需 · 第30条', 'accent')}
     </div>
     <div class="s9-cmpl-foot">${F.note('类别与频率的控件形态照录页面的 RadioGroup + NumberField；设计板固定演示 A 类 · 145.0 MHz，输入框为只读快照。判定链只把 02 的结果拆成五步，不是新的计算。')}</div>
-  `, { className: 's9-cmpl-setup', attrs: `aria-labelledby="cmpl-setup-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.setup, `${C.inputs} 项输入 · 判定随输入实时重算`) })}`;
+  `, { className: 's9-cmpl-setup', attrs: `aria-labelledby="cmpl-setup-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.setup, `${C.inputs} 项输入 · 判定随输入实时重算`) })}`;
 
   /* ---------- 02 判定台 ---------- */
   const verdict = `${F.panel('', '', `
@@ -477,7 +477,7 @@ S9.B.pg_compliance = () => {
     </div>
     <div class="s9-cmpl-branches">${branches.map((c) => S9.cmplReceipt(c)).join('')}</div>
     <div class="s9-cmpl-foot">${F.note('主态与分支的每一行读数都照录 radio.compliance-* 模板填空后的原文；「不在频段」「输入无效」是卡片标签，产品正文分别是下方整句与 role="alert" 的固定错误句。分支卡只画四种回执，不新增查询按钮、历史记录或收藏。')}</div>
-  `, { className: 's9-cmpl-verdict', attrs: `aria-labelledby="cmpl-verdict-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.verdict, `主态 + ${branches.length} 张分支回执 · 四种结论`) })}`;
+  `, { className: 's9-cmpl-verdict', attrs: `aria-labelledby="cmpl-verdict-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.verdict, `主态 + ${branches.length} 张分支回执 · 四种结论`) })}`;
 
   /* ---------- 03 判定口径 ---------- */
   const classRows = S9.CMPL_CLASSES.map((c) => [
@@ -498,16 +498,16 @@ S9.B.pg_compliance = () => {
     <div class="s9-cmpl-basis-body">
       <div class="s9-cmpl-basis-block">
         <div class="s9-cmpl-basis-head"><span>类别上限 / CLASS LIMITS</span><span class="s9-mono">3 类 · 30MHz 分界</span></div>
-        <div class="s9-cmpl-tw s9-cmpl-tw--limits" tabindex="0" role="region" aria-label="类别上限表（可横向滚动）">
-          ${F.table(['类别', '频率范围', '< 30 MHz', '≥ 30 MHz', '备注'], classRows, { density: 'compact', monoFirstCol: false })}
-        </div>
+        ${F.table(['类别', '频率范围', '< 30 MHz', '≥ 30 MHz', '备注'], classRows, {
+          scrollClass: 's9-cmpl-tw s9-cmpl-tw--limits', ariaLabel: '类别上限表', density: 'compact', monoFirstCol: false,
+        })}
         <p class="s9-cmpl-note">A 类的 30–3000 MHz 两端都含；B / C 类不受类别频率限制，但仍须先命中业余划分。表格里的「不可用」只指类别权限，不代表频率不在业余频段内。</p>
       </div>
       <div class="s9-cmpl-basis-block">
         <div class="s9-cmpl-basis-head"><span>使用状态 → 协调 / 法条</span><span class="s9-mono">${C.usage} 种 · 第 30 / 15 / 32 条</span></div>
-        <div class="s9-cmpl-tw s9-cmpl-tw--usage" tabindex="0" role="region" aria-label="使用状态与协调表（可横向滚动）">
-          ${F.table(['使用状态', '协调', '引用法条'], usageRows, { density: 'compact', monoFirstCol: false })}
-        </div>
+        ${F.table(['使用状态', '协调', '引用法条'], usageRows, {
+          scrollClass: 's9-cmpl-tw s9-cmpl-tw--usage', ariaLabel: '使用状态与协调表', density: 'compact', monoFirstCol: false,
+        })}
         <p class="s9-cmpl-note">「主要」指与其他业务共同划分为主要业务；「次要」另受第 32 条约束，不得干扰主要业务。专用与唯一主要只引第 30 条。</p>
       </div>
       <div class="s9-cmpl-basis-block">
@@ -524,7 +524,7 @@ S9.B.pg_compliance = () => {
       </div>
     </div>
     <div class="s9-cmpl-foot">${F.note('类别上限逐字对应 license_classes::{CLASS_A_MAX_W, CLASS_B_HF_MAX_W, CLASS_C_HF_MAX_W, VHF_THRESHOLD_MHZ, CLASS_A_UPPER_MHZ}；使用状态与法条对应 license_compliance::{REFS_CLASS, REFS_COORD, REFS_SECONDARY}；脚注两条对应 ITU_EIRP_CAPS。本板只重排这些常量，不改判定。')}</div>
-  `, { className: 's9-cmpl-basis', attrs: `aria-labelledby="cmpl-basis-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.basis, '3 组常量 · 不复制法规原文') })}`;
+  `, { className: 's9-cmpl-basis', attrs: `aria-labelledby="cmpl-basis-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.basis, '3 组常量 · 不复制法规原文') })}`;
 
   /* ---------- 04 法条出口 ---------- */
   const laws = `${F.panel('', '', `
@@ -532,7 +532,7 @@ S9.B.pg_compliance = () => {
     <p class="s9-cmpl-intro-p">本页只引用三条法条，链接到 <code>/radio-law</code> 的原文锚点。书名保持法规原文（不译），条号走界面词典；本页不摘录条文，也不把法条改写成结论。</p>
     <div class="s9-cmpl-laws-body">${S9.CMPL_LAWS.map(S9.cmplLawCard).join('')}</div>
     <div class="s9-cmpl-foot">${F.note('链接文字是 law(ref)?.title + knowledge.radio-law-article-n 拼出的原文，如「《业余无线电台管理办法》第30条」；产品 href 指向 /radio-law#办法-30。设计板转到 pg_radio_law，锚点值保留在 data-law-anchor 上。')}</div>
-  `, { className: 's9-cmpl-laws', attrs: `aria-labelledby="cmpl-laws-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.laws, `${C.laws} 条 · /radio-law 原文锚点`) })}`;
+  `, { className: 's9-cmpl-laws', attrs: `aria-labelledby="cmpl-laws-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.laws, `${C.laws} 条 · /radio-law 原文锚点`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -544,7 +544,7 @@ S9.B.pg_compliance = () => {
       ${S9.cmplAfterCell('04', '已收录', '1', '条', '站内搜索', 'core::search 只收录注册表的页面入口（路径 + 标题），不含判定结果或规则条目。', 'blue')}
     </div>
     <div class="s9-cmpl-after-foot">${F.note('四格按路由外壳的真实登记状态：自测与相关主题不出现，溯源未挂载，站内搜索只有页面入口；不补假题目、假链接或假依据。设计板不复制题库、目标页内容或搜索索引。')}</div>
-  `, { className: 's9-cmpl-after', attrs: `aria-labelledby="cmpl-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.after, '路由外壳 · 4 格真实状态') })}`;
+  `, { className: 's9-cmpl-after', attrs: `aria-labelledby="cmpl-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.CMPL_TEXT.after, '路由外壳 · 4 格真实状态') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -586,7 +586,7 @@ S9.B.pg_compliance = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 12 条合规文案；长句换行不截断，判定台、回执、表格与法条卡按容器缩放，不横向滚。')}
     </div>
     <div class="s9-cmpl-layouts-foot">${F.note('本页只有两个输入、四种结论与三条法条，没有筛选、排序、收藏、历史或批量；「状态」只有输入校验、频段、类别、脚注、重排与页尾登记状态。')}</div>
-  `, { className: 's9-cmpl-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页头判定台') })}`;
+  `, { className: 's9-cmpl-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页头判定台') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -618,7 +618,7 @@ S9.B.pg_compliance = () => {
     ${F.note(contract.note)}
     ${F.note('判定只读两组 core 常量与一张频率划分表；类别、频率、回执与法条链接是版式层，不改写任何产品文案。设计板固定演示 A 类 · 145.0 MHz，并把其余四支排成并列回执。')}
     ${F.note('本页没有加载态、网络错误态与本地存档；站内搜索只收录页面入口，不收录判定结果或规则条目。')}
-  `, { className: 's9-cmpl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-cmpl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -639,7 +639,7 @@ S9.B.pg_compliance = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact', monoFirstCol: false })}
     </div>
     ${F.note('逐项功能对照与旧页实测见 docs/design/modern/s9-compliance-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-cmpl-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-cmpl-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -657,7 +657,7 @@ S9.B.pg_compliance = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-cmpl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · CLEARANCE BENCH', 'toolCalc 族 · 本地判定工具') })}`;
+  `, { className: 's9-cmpl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · CLEARANCE BENCH', 'toolCalc 族 · 本地判定工具') })}`;
 
   return `
   ${F.frame()}

@@ -520,10 +520,10 @@ test("现代风天线型式：页头、量级尺、读数、型式册、用途�
   await expect(ruler.locator(".md-an-zero").first()).toHaveAttribute("aria-hidden", "true");
 
   // 4 项读数。
-  await expect(page.locator(".md-an-readout-value b")).toHaveText([...COPY.zh.readoutValues]);
-  await expect(page.locator(".md-an-readout-value span")).toHaveText([...COPY.zh.readoutUnits]);
-  await expect(page.locator(".md-an-readout-label")).toHaveText([...COPY.zh.readoutLabels]);
-  await expect(page.locator(".md-an-readout-sub")).toHaveText([...COPY.zh.readoutSubs]);
+  await expect(page.locator(".md-readout-band-value b")).toHaveText([...COPY.zh.readoutValues]);
+  await expect(page.locator(".md-readout-band-value span")).toHaveText([...COPY.zh.readoutUnits]);
+  await expect(page.locator(".md-readout-band-label")).toHaveText([...COPY.zh.readoutLabels]);
+  await expect(page.locator(".md-readout-band i")).toHaveText([...COPY.zh.readoutSubs]);
 
   // read 签名的自动章节编号必须排除本页：面板标题自带 01/02/03。
   const panelBefore = await page
@@ -764,10 +764,10 @@ for (const locale of ["zh", "en", "es"] as const) {
     ]);
     await expect(page.locator(".md-an-rlabel")).toHaveText([...copy.familyShorts]);
     await expect(page.locator(".md-an-ruler-foot")).toHaveText(copy.rulerFoot);
-    await expect(page.locator(".md-an-readout-value b")).toHaveText([...copy.readoutValues]);
-    await expect(page.locator(".md-an-readout-value span")).toHaveText([...copy.readoutUnits]);
-    await expect(page.locator(".md-an-readout-label")).toHaveText([...copy.readoutLabels]);
-    await expect(page.locator(".md-an-readout-sub")).toHaveText([...copy.readoutSubs]);
+    await expect(page.locator(".md-readout-band-value b")).toHaveText([...copy.readoutValues]);
+    await expect(page.locator(".md-readout-band-value span")).toHaveText([...copy.readoutUnits]);
+    await expect(page.locator(".md-readout-band-label")).toHaveText([...copy.readoutLabels]);
+    await expect(page.locator(".md-readout-band i")).toHaveText([...copy.readoutSubs]);
     await expect(page.locator("#md-an-register .md-panel-head-title")).toHaveText(
       copy.registerTitle,
     );
@@ -827,7 +827,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const cols = (sel: string) => cs(sel).gridTemplateColumns.split(" ").length;
         const labels = Array.from(
           document.querySelectorAll(
-            ".md-an-scope, .md-an-count, .md-an-ruler-head span, .md-an-rlabel, .md-an-ruler-foot, .md-an-readout-label, .md-an-readout-sub, .md-an-intro, .md-an-legend, .md-an-legitem, .md-an-legnote, .md-an-fname, .md-an-fen, .md-an-fmeta, .md-an-fnote, .md-an-name, .md-an-abbr, .md-an-use, .md-an-gain-text, .md-an-relrow, .md-an-desc, .md-an-pickq h3, .md-an-pickq span, .md-an-formula, .md-an-tbody h3, .md-an-tbody p",
+            ".md-an-scope, .md-an-count, .md-an-ruler-head span, .md-an-rlabel, .md-an-ruler-foot, .md-readout-band-label, .md-readout-band i, .md-an-intro, .md-an-legend, .md-an-legitem, .md-an-legnote, .md-an-fname, .md-an-fen, .md-an-fmeta, .md-an-fnote, .md-an-name, .md-an-abbr, .md-an-use, .md-an-gain-text, .md-an-relrow, .md-an-desc, .md-an-pickq h3, .md-an-pickq span, .md-an-formula, .md-an-tbody h3, .md-an-tbody p",
           ),
         );
         // 中文界面只要求含汉字的小字抬到 12px；纯拉丁 / 数字微标签保持设计字号。
@@ -882,8 +882,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           rulerW: q(".md-an-ruler").getBoundingClientRect().width,
           rulerAboveScope: headSide.top < scope.top,
           gridCols: cols(".md-an-grid"),
-          readoutCols: cols(".md-an-readouts"),
-          readoutSize: cs(".md-an-readout-value b").fontSize,
+          readoutCols: cols(".md-readout-band"),
+          readoutSize: cs(".md-readout-band-value b").fontSize,
+          readoutPadding: cs(".md-readout-band > div").padding,
           pickCols: cols(".md-an-pickrow"),
           tgridCols: cols(".md-an-tgrid"),
           cardTopCols: cols(".md-an-card-top"),
@@ -931,11 +932,12 @@ for (const locale of ["zh", "en", "es"] as const) {
       }
       expect(layout.gridCols, tag).toBe(width >= 1024 ? 3 : width >= 720 ? 2 : 1);
       expect(layout.readoutCols, tag).toBe(width >= 720 ? 4 : 2);
+      expect(layout.readoutSize, tag).toBe(width < 480 ? "22px" : "26px");
+      expect(layout.readoutPadding, tag).toBe("10px 14px");
       expect(layout.pickCols, tag).toBe(width >= 900 ? 2 : 1);
       expect(layout.tgridCols, tag).toBe(width >= 720 ? 2 : 1);
       expect(layout.cardTopCols, tag).toBe(2);
       expect(layout.svgW, tag).toBeCloseTo(width < 480 ? 84 : 96, 0);
-      if (width < 480) expect(layout.readoutSize, tag).toBe("22px");
       expect(layout.latinSizes, `${tag} 纯拉丁微标签保持设计字号`).toEqual({
         fno: "10px",
         fen: "10px",

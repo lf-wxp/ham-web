@@ -50,7 +50,6 @@ pub(super) fn TimeBase() -> impl IntoView {
       <ModernPanel
         class="md-ft8-time"
         title_tag=PanelTitleTag::H2
-        flush=true
         title=TextValue::i18n("knowledge.ft8-time-panel")
         meta=TextValue::from(Signal::derive(time_meta_text))
       >

@@ -4,7 +4,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::t;
-use crate::kit_modern::{MeterRow, ModernMeterRows};
+use crate::kit_modern::{MeterRow, ModernMeterRows, ModernPanelBody};
 
 /// 薄弱分类面板。
 #[component]
@@ -15,7 +15,7 @@ pub(super) fn WeakPanel(#[prop(into)] rows: Signal<Vec<MeterRow>>) -> impl IntoV
       title=Signal::derive(move || t("progress.weak-top"))
       meta=ViewFn::from(move || t("progress.weak-top-kicker"))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         {move || {
           if empty.get() {
             view! {
@@ -27,7 +27,7 @@ pub(super) fn WeakPanel(#[prop(into)] rows: Signal<Vec<MeterRow>>) -> impl IntoV
           }
         }}
         <p class="md-muted md-sm">{move || t("learning.sorted-by-accuracy-ascending")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

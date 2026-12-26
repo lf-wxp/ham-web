@@ -17,7 +17,7 @@
   .md-morse-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
     font-size: 15px;
     line-height: 1.55;
@@ -28,7 +28,7 @@
   .md-morse-body {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-morse-page > .md-page-head {
@@ -66,7 +66,7 @@
   .md-morse-scope {
     grid-column: 1;
     grid-row: 4;
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -82,14 +82,14 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-head-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
@@ -103,14 +103,14 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
   }
 
   .md-morse-jump {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-width: 0;
     color: var(--md-accent-ink);
     font-size: 13px;
@@ -132,7 +132,7 @@
   .md-morse-jumps .md-morse-jump {
     justify-content: center;
     min-height: 32px;
-    padding: 0 10px;
+    padding: 0 var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -152,8 +152,8 @@
   .md-morse-console-controls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 18px;
-    padding: 14px;
+    gap: var(--md-space-1-5) var(--md-space-4);
+    padding: var(--md-space-3-5);
   }
 
   .md-morse-console-actions {
@@ -161,7 +161,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 12px;
+    gap: var(--md-space-2-5) var(--md-space-3);
   }
 
   .md-morse-btn-icon {
@@ -171,14 +171,14 @@
   }
 
   .md-morse-preview.md-btn {
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-morse-playback {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     min-height: 20px;
     color: var(--md-fg-muted);
     font-size: 12px;
@@ -215,15 +215,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 16px;
-    padding: 8px 14px 10px;
+    gap: var(--md-space-1) var(--md-space-4);
+    padding: var(--md-space-2) var(--md-space-3-5) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
   .md-morse-statsline-item {
     display: inline-flex;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-statsline-item b {
@@ -252,7 +252,7 @@
   .md-morse-tape {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-height: 9px;
     color: currentColor;
   }
@@ -282,7 +282,7 @@
 
   .md-morse-tape--lg {
     flex-wrap: wrap;
-    gap: 8px 11px;
+    gap: var(--md-space-2) var(--md-space-2-5);
     max-width: 100%;
     min-width: 0;
     min-height: 14px;
@@ -291,11 +291,11 @@
   .md-morse-tape--lg > [data-char] {
     display: inline-flex;
     flex: none;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-tape--lg > [data-word] {
-    margin-inline-start: 12px;
+    margin-inline-start: var(--md-space-3);
   }
 
   .md-morse-tape--lg i {
@@ -312,7 +312,7 @@
   }
 
   .md-morse-tape--inline {
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   /* ---------- 训练台：四路信道列 + 单舞台 ---------- */
@@ -334,24 +334,35 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    border-right: 1px solid var(--md-border);
+    /* 右分隔线用 inset 阴影画，不占元素 border：左 / 上 / 下三侧无自身 border，
+       背景才能与面板内沿贴边而不叠双 border（与设计板 s9-morse-channels 同步）。 */
+    box-shadow: inset -1px 0 0 var(--md-border);
     background: var(--md-surface-2);
+  }
+
+  .md-morse-channels .md-tablist {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 0;
   }
 
   .md-morse-channel {
     display: grid;
     grid-template-columns: 26px minmax(0, 1fr) 8px;
     align-items: center;
-    gap: 9px;
+    gap: var(--md-space-2);
     width: 100%;
+    height: auto;
     min-height: 62px;
-    padding: 9px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
     border: 0;
+    border-radius: 0;
     border-bottom: 1px solid var(--md-border);
     border-left: 2px solid transparent;
     background: transparent;
     color: var(--md-fg);
     font: inherit;
+    letter-spacing: normal;
     text-align: start;
     cursor: pointer;
   }
@@ -365,9 +376,18 @@
     outline-offset: -3px;
   }
 
-  .md-morse-channel[data-on="1"] {
+  /* 信道用左侧指示条和灯表示选择，悬停时也不切回默认页签的蓝底。 */
+  .md-morse-channel:hover:not(:disabled) {
+    border-color: var(--md-border);
+    border-left-color: transparent;
+  }
+
+  .md-morse-channels .md-morse-channel[data-state="active"] {
+    border-color: var(--md-border);
     border-left-color: var(--md-accent);
     background: var(--md-accent-wash);
+    color: var(--md-fg);
+    font-weight: inherit;
   }
 
   .md-morse-channel-no {
@@ -376,14 +396,14 @@
     letter-spacing: 0.06em;
   }
 
-  .md-morse-channel[data-on="1"] .md-morse-channel-no {
+  .md-morse-channel[data-state="active"] .md-morse-channel-no {
     color: var(--md-accent-ink);
   }
 
   .md-morse-channel-main {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -412,7 +432,7 @@
     background: var(--md-border-strong);
   }
 
-  .md-morse-channel[data-on="1"] .md-morse-channel-lamp {
+  .md-morse-channel[data-state="active"] .md-morse-channel-lamp {
     background: var(--md-accent);
     box-shadow: 0 0 0 3px var(--md-accent-wash);
   }
@@ -424,9 +444,9 @@
   .md-morse-channel-foot {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     margin-top: auto;
-    padding: 12px;
+    padding: var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -446,8 +466,8 @@
   .md-morse-stage {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 14px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5);
   }
 
   .md-morse-stage[hidden] {
@@ -459,7 +479,7 @@
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px 12px;
+    gap: var(--md-space-2) var(--md-space-3);
   }
 
   .md-morse-stage-head h3 {
@@ -471,7 +491,7 @@
   }
 
   .md-morse-stage-head p {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.5;
@@ -480,33 +500,33 @@
   .md-morse-stage-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   /* ---------- Koch 抄收 ---------- */
   .md-morse-config {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-morse-config-ranges {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 18px;
+    gap: var(--md-space-1-5) var(--md-space-4);
   }
 
   .md-morse-learned {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
   }
 
   .md-morse-learned-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-char {
@@ -515,7 +535,7 @@
     justify-content: center;
     min-width: 24px;
     height: 22px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background: var(--md-surface-2);
@@ -543,8 +563,8 @@
   .md-morse-play {
     display: grid;
     grid-template-columns: 180px minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px;
+    gap: var(--md-space-3-5);
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background: var(--md-surface-2);
@@ -555,7 +575,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
   }
 
@@ -565,7 +585,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     width: 76px;
     height: 76px;
     padding: 0;
@@ -657,7 +677,7 @@
   .md-morse-copy {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
   }
 
@@ -666,21 +686,21 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
   }
 
   .md-morse-input-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-input {
     height: 40px;
     min-width: 0;
     flex: 1 1 180px;
-    padding: 0 10px;
+    padding: 0 var(--md-space-2-5);
     font-size: 14px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -716,26 +736,26 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
-    padding-top: 8px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
   .md-morse-mark-groups {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--md-space-2);
     font-family: var(--md-font-mono);
     font-size: 15px;
   }
 
   .md-morse-mark-groups span {
     display: inline-flex;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-morse-mark-groups b {
-    padding: 1px 2px;
+    padding: 0 var(--md-space-0-5);
     color: var(--md-green-ink);
     font-weight: 500;
   }
@@ -758,7 +778,7 @@
   .md-morse-meter {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-meter-head {
@@ -766,7 +786,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: 11px;
   }
@@ -798,20 +818,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
   }
 
   .md-morse-error-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-error {
     display: inline-flex;
     align-items: baseline;
-    gap: 5px;
-    padding: 2px 6px;
+    gap: var(--md-space-1);
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background: var(--md-surface-2);
@@ -844,20 +864,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 18px;
+    gap: var(--md-space-2) var(--md-space-4);
   }
 
   .md-morse-switches {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: var(--md-space-1-5) var(--md-space-3);
   }
 
   .md-morse-session {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 14px;
+    gap: var(--md-space-1) var(--md-space-3-5);
     color: var(--md-fg-muted);
     font-size: 12px;
   }
@@ -877,15 +897,15 @@
   .md-morse-session-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     margin-left: auto;
   }
 
   .md-morse-runner-main {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background: var(--md-surface-2);
@@ -895,7 +915,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 8px 12px;
+    gap: var(--md-space-2) var(--md-space-3);
   }
 
   .md-morse-runner-fields .md-field {
@@ -924,7 +944,7 @@
   .md-morse-log {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-log-table {
@@ -933,7 +953,7 @@
 
   .md-morse-log .md-morse-log-table th,
   .md-morse-log .md-morse-log-table td {
-    padding: 4px 8px;
+    padding: var(--md-space-1) var(--md-space-2);
   }
 
   .md-morse-log-wrong {
@@ -944,7 +964,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--md-space-2);
     font-size: 13px;
   }
 
@@ -952,7 +972,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
     color: var(--md-fg-muted);
     font-size: 12px;
   }
@@ -961,7 +981,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
+    gap: var(--md-space-1) var(--md-space-1-5);
   }
 
   .md-morse-miss {
@@ -970,7 +990,7 @@
     justify-content: center;
     min-width: 22px;
     height: 20px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background: var(--md-surface-2);
@@ -983,24 +1003,24 @@
   .md-morse-decode-config {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-decode-opts {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: var(--md-space-1-5) var(--md-space-4);
   }
 
   .md-morse-opts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-opt-label {
-    margin-right: 2px;
+    margin-right: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 12px;
     white-space: nowrap;
@@ -1010,7 +1030,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 18px;
+    gap: var(--md-space-1-5) var(--md-space-4);
   }
 
   .md-morse-decode-ranges .md-range-row {
@@ -1020,8 +1040,8 @@
   .md-morse-decode-main {
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px;
+    gap: var(--md-space-3-5);
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background: var(--md-surface-2);
@@ -1032,20 +1052,20 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-decode-input {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
   }
 
   .md-morse-choice {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-morse-choice-key {
@@ -1055,9 +1075,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-height: 52px;
-    padding: 6px 4px;
+    padding: var(--md-space-1-5) var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background: var(--md-surface-2);
@@ -1106,21 +1126,21 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
-    padding-top: 8px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
   .md-morse-decode-stats {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 210px;
-    gap: 12px;
+    gap: var(--md-space-3);
   }
 
   .md-morse-stat-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
+    gap: 0;
     border: 1px solid var(--md-border);
     background: var(--md-border);
   }
@@ -1129,9 +1149,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 5px;
+    gap: 0 var(--md-space-1);
     min-width: 0;
-    padding: 8px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     background: var(--md-surface);
   }
 
@@ -1156,13 +1176,13 @@
   .md-morse-week-wrap {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-morse-week {
     display: flex;
     align-items: flex-end;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-height: 58px;
   }
 
@@ -1176,7 +1196,7 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -1205,7 +1225,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   /* ---------- 发报练习 ---------- */
@@ -1214,15 +1234,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px 14px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
   }
 
   .md-morse-send-display {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 24px;
-    padding: 12px 14px;
+    gap: var(--md-space-2-5) var(--md-space-6);
+    padding: var(--md-space-3) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background: var(--md-surface-2);
@@ -1231,7 +1251,7 @@
   .md-morse-send-target {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-send-target b {
@@ -1245,7 +1265,7 @@
   .md-morse-send-marks {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
   }
 
@@ -1253,7 +1273,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 12px;
   }
@@ -1271,19 +1291,19 @@
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     align-items: center;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-morse-send-readout {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-morse-send-readout-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: var(--md-space-1-5) var(--md-space-4);
     color: var(--md-fg);
     font-size: 13px;
   }
@@ -1292,13 +1312,13 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
   }
 
   .md-morse-score {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: 11px;
     white-space: nowrap;
@@ -1331,8 +1351,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
-    padding: 8px 12px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
+    padding: var(--md-space-2) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background: var(--md-surface-2);
@@ -1348,7 +1368,7 @@
   .md-morse-sheet-index-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--md-space-1) var(--md-space-3);
   }
 
   .md-morse-sheet-index .md-morse-note {
@@ -1363,7 +1383,7 @@
   .md-morse-sheet-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: start;
   }
 
@@ -1376,7 +1396,7 @@
   .md-morse-sheet-side {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-morse-sheet {
@@ -1405,8 +1425,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding: 6px 12px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
     background: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -1424,10 +1444,10 @@
     display: grid;
     grid-template-columns: 22px 24px 64px minmax(0, 1fr) 18px;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     width: 100%;
     min-height: 40px;
-    padding: 2px 12px;
+    padding: var(--md-space-0-5) var(--md-space-3);
     border: 0;
     border-bottom: 1px solid var(--md-border);
     background: transparent;
@@ -1491,7 +1511,7 @@
 
   .md-morse-cell-grid {
     display: grid;
-    gap: 1px;
+    gap: 0;
     background: var(--md-border);
   }
 
@@ -1508,9 +1528,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-height: 48px;
-    padding: 6px 4px;
+    padding: var(--md-space-1-5) var(--md-space-1);
     border: 0;
     background: var(--md-surface);
     color: var(--md-fg);
@@ -1546,7 +1566,7 @@
   .md-morse-prosign-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
+    gap: 0;
     background: var(--md-border);
   }
 
@@ -1554,9 +1574,9 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-height: 58px;
-    padding: 8px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 0;
     background: var(--md-surface);
     color: var(--md-fg);
@@ -1578,7 +1598,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-morse-prosign-top b {
@@ -1606,9 +1626,9 @@
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr) 22px;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-height: 34px;
-    padding: 4px 12px;
+    padding: var(--md-space-1) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -1664,7 +1684,7 @@
   .md-morse-aux {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-morse-aux:focus-visible {
@@ -1678,7 +1698,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 6px 14px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
   }
 
   .md-morse-aux .md-accent-label {
@@ -1726,7 +1746,7 @@
   .md-morse-aux-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: start;
   }
 
@@ -1738,14 +1758,14 @@
   .md-morse-drill {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3-5);
   }
 
   .md-morse-drill-q {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-morse-drill-q b {
@@ -1759,15 +1779,15 @@
   .md-morse-drill-opts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-morse-drill-opt {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-height: 40px;
-    padding: 6px 8px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background: var(--md-surface-2);
@@ -1820,9 +1840,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
-    padding-top: 8px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
+  }
+
+  .md-morse-drill-foot .md-judge-scores {
+    gap: var(--md-space-1-5) var(--md-space-3-5);
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 11px;
+  }
+
+  .md-morse-drill-foot .md-judge-score b {
+    font-size: 13px;
+    font-weight: 500;
   }
 
   .md-morse-drill-foot .md-btn {
@@ -1834,7 +1867,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-morse-word-top .md-morse-note {
@@ -1847,8 +1880,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 14px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -1856,7 +1889,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: 12px;
   }
@@ -1902,7 +1935,7 @@
 
   .md-morse-decoder-error {
     margin: 0;
-    padding: 8px 14px;
+    padding: var(--md-space-2) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-danger-ink);
     font-size: 12px;
@@ -1917,18 +1950,18 @@
   .md-morse-decoder-log {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border-right: 1px solid var(--md-border);
   }
 
   .md-morse-decoder-log-box {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-height: 112px;
-    padding: 10px;
+    padding: var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background: var(--md-surface-2);
@@ -1950,22 +1983,22 @@
   .md-morse-decoder-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-morse-decoder-side {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
-    padding: 14px;
+    padding: var(--md-space-3-5);
   }
 
   .md-morse-decoder-readouts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     font-size: 11px;
   }
 
@@ -1997,7 +2030,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-morse-decoder-match .md-bar-track {
@@ -2056,7 +2089,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
+      gap: var(--md-space-1-5) var(--md-space-2-5);
       min-width: 0;
       width: 100%;
     }
@@ -2070,10 +2103,14 @@
     }
 
     .md-morse-channels {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       border-right: 0;
       border-bottom: 1px solid var(--md-border);
+      box-shadow: none;
+    }
+
+    .md-morse-channels .md-tablist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .md-morse-channel {
@@ -2150,13 +2187,13 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
       margin-left: 0;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-morse-jumps .md-morse-jump {
       justify-content: center;
       min-height: 32px;
-      padding: 4px 8px;
+      padding: var(--md-space-1) var(--md-space-2);
       font-size: 13px;
       line-height: 1.3;
       text-align: center;
@@ -2167,13 +2204,13 @@
     .md-morse-console-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 12px;
+      gap: var(--md-space-2-5);
+      padding: var(--md-space-3);
     }
 
     .md-morse-statsline {
-      padding: 6px 10px 8px;
-      gap: 4px 10px;
+      padding: var(--md-space-1-5) var(--md-space-2-5) var(--md-space-2);
+      gap: var(--md-space-1) var(--md-space-2-5);
     }
 
     .md-morse-statsline-item b {
@@ -2184,15 +2221,15 @@
       display: none;
     }
 
-    .md-morse-channels {
+    .md-morse-channels .md-tablist {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .md-morse-channel {
       grid-template-columns: 14px minmax(0, 1fr);
       min-height: 54px;
-      padding: 6px 5px;
-      gap: 3px;
+      padding: var(--md-space-1-5) var(--md-space-1);
+      gap: var(--md-space-0-5);
       border-right: 1px solid var(--md-border);
       border-bottom: 0;
     }
@@ -2256,8 +2293,8 @@
     .md-morse-sheet-index {
       flex-wrap: nowrap;
       overflow-x: auto;
-      padding: 6px 8px;
-      gap: 4px 8px;
+      padding: var(--md-space-1-5) var(--md-space-2);
+      gap: var(--md-space-1) var(--md-space-2);
     }
 
     .md-morse-sheet-index-label,
@@ -2283,8 +2320,8 @@
     }
 
     .md-morse-drill {
-      padding: 10px;
-      gap: 8px;
+      padding: var(--md-space-2-5);
+      gap: var(--md-space-2);
     }
 
     .md-morse-decoder-log-box {
@@ -2293,7 +2330,7 @@
 
     .md-morse-decoder-log,
     .md-morse-decoder-side {
-      padding: 12px;
+      padding: var(--md-space-3);
     }
 
     .md-morse-letter-row {
@@ -2320,8 +2357,8 @@
     }
 
     .md-morse-send-display {
-      gap: 6px 12px;
-      padding: 10px;
+      gap: var(--md-space-1-5) var(--md-space-3);
+      padding: var(--md-space-2-5);
     }
 
     .md-morse-send-target b {
@@ -2352,9 +2389,9 @@
         "no ch tape play"
         "no word word play";
       grid-template-rows: auto auto;
-      row-gap: 1px;
+      row-gap: 0;
       min-height: 44px;
-      padding: 3px 7px;
+      padding: var(--md-space-0-5) var(--md-space-1-5);
     }
 
     .md-morse-letter-no {
@@ -2380,7 +2417,7 @@
     }
 
     .md-morse-stage {
-      padding: 12px;
+      padding: var(--md-space-3);
     }
 
     .md-morse-stage-head h3 {
@@ -2388,7 +2425,7 @@
     }
 
     .md-morse-play {
-      padding: 12px;
+      padding: var(--md-space-3);
     }
 
     .md-morse-key,
@@ -2417,7 +2454,7 @@
     }
 
     .md-morse-cell .md-morse-tape {
-      gap: 2px;
+      gap: var(--md-space-0-5);
     }
 
     .md-morse-cell .md-morse-tape i {
@@ -2434,8 +2471,8 @@
 
     .md-morse-time {
       grid-template-columns: 96px minmax(0, 1fr) 18px;
-      gap: 6px;
-      padding: 4px 8px;
+      gap: var(--md-space-1-5);
+      padding: var(--md-space-1) var(--md-space-2);
     }
 
     .md-morse-drill-opts {

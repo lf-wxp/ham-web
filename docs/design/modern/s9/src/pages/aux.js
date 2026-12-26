@@ -480,15 +480,13 @@ S9.clAnalysisBodyHtml = () => {
   return `<div class="s9-cl-analysis-sec">
     <div class="s9-cl-sec-head"><span class="s9-cl-sec-no s9-mono">01</span><h3>每小时速率（UTC）</h3><span class="s9-cl-sec-note">样例分析 · 不随板内录入重算</span></div>
     <p class="s9-cl-analysis-line">任意连续 60 分钟内最多 ${S9.CL_ANALYSIS.best.qsos} 条（起于 ${S9.CL_ANALYSIS.best.start} UTC）</p>
-    <div class="s9-cl-table-wrap" tabindex="0" role="region" aria-label="每小时速率表（可横向滚动）">
-      ${F.table(['小时', '通联', '点数', '新乘数', '速率条'], S9.CL_ANALYSIS.hours.map(([hour, qsos, points, mults]) => [
-        hour,
-        String(qsos),
-        String(points),
-        String(mults),
-        `<span class="s9-cl-bar" aria-hidden="true"><i style="width: ${(qsos / max * 100).toFixed(0)}%"></i></span>`,
-      ]), { density: 'compact', numBodyCols: [1, 2, 3] })}
-    </div>
+    ${F.table(['小时', '通联', '点数', '新乘数', '速率条'], S9.CL_ANALYSIS.hours.map(([hour, qsos, points, mults]) => [
+      hour,
+      String(qsos),
+      String(points),
+      String(mults),
+      `<span class="s9-cl-bar" aria-hidden="true"><i style="width: ${(qsos / max * 100).toFixed(0)}%"></i></span>`,
+    ]), { scrollClass: 's9-cl-table-wrap', ariaLabel: '每小时速率表', density: 'compact', numBodyCols: [1, 2, 3] })}
   </div>
   <div class="s9-cl-analysis-sec">
     <div class="s9-cl-sec-head"><span class="s9-cl-sec-no s9-mono">02</span><h3>空闲时段</h3><span class="s9-cl-sec-note">相邻两条通联的间隔</span></div>
@@ -832,7 +830,7 @@ S9.B.aux = () => {
         <span class="s9-cl-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-cl-index', rawBody: true, attrs: `aria-label="竞赛录入页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-cl-index', flush: true, attrs: `aria-label="竞赛录入页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   /* ---------- 场次 ---------- */
   const session = `${F.panel('', '', `
@@ -926,7 +924,7 @@ S9.B.aux = () => {
       </div>
       </div>
     </div>
-  `, { className: 's9-cl-session', attrs: `id="cl-session" tabindex="-1" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('场次 / SESSION', 'contest-session · 本机存档') })}`;
+  `, { className: 's9-cl-session', attrs: `id="cl-session" tabindex="-1" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('场次 / SESSION', 'contest-session · 本机存档') })}`;
 
   /* ---------- 录入台 ---------- */
   const entry = `${F.panel('', '', `
@@ -995,18 +993,13 @@ S9.B.aux = () => {
         <div class="s9-cl-side-foot">重复与 SCP 提示来自本机日志；不预置呼号或成绩。</div>
       </aside>
     </div>
-  `, { className: 's9-cl-run', attrs: `id="cl-run" tabindex="-1" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('录入台 / RUN', '键盘流 · ↵ 提交 · Esc 清空') })}`;
+  `, { className: 's9-cl-run', attrs: `id="cl-run" tabindex="-1" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('录入台 / RUN', '键盘流 · ↵ 提交 · Esc 清空') })}`;
 
   /* ---------- 本场记录 ---------- */
   const log = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title">本场记录 / RUN LOG</span>
-      <span class="s9-panel-meta s9-label" id="cl-log-meta">${S9.clLogMeta()}</span>
-    </div>
-    <div class="s9-cl-log-body">
       <div class="s9-cl-bandstrip"><span class="s9-label">BAND</span><div class="s9-cl-band-row">${S9.clBandsHtml()}</div></div>
-      <div class="s9-cl-table-wrap" tabindex="0" role="region" aria-label="本场通联表（可横向滚动）">
-        <table class="s9-tbl" data-density="compact">
+      <ham-scroll-region class="s9-cl-table-wrap">
+        <table class="s9-tbl" aria-label="本场通联表" data-density="compact">
           <thead><tr>
             <th scope="col">时间</th>
             <th scope="col">频率</th>
@@ -1018,11 +1011,10 @@ S9.B.aux = () => {
           </tr></thead>
           <tbody id="cl-log-body">${S9.clLogHtml()}</tbody>
         </table>
-      </div>
+      </ham-scroll-region>
       <div class="s9-cl-cards" id="cl-log-cards">${S9.clLogCardsHtml()}</div>
       <p class="s9-cl-log-foot">最多显示最近 50 条；删除只影响本机日志。板内只列最近 8 条。</p>
-    </div>
-  `, { className: 's9-cl-log', rawBody: true, attrs: `id="cl-log" tabindex="-1" data-empty="${S9.clState.entries.length ? '0' : '1'}" ${S9.attrI(5)}`, tag: 'section' })}`;
+  `, { head: F.panelHead(`本场记录 / RUN LOG`, `${S9.clLogMeta()}`, { metaAttrs: 'id="cl-log-meta"' }), bodyClassName: 's9-cl-log-body', className: 's9-cl-log', attrs: `id="cl-log" tabindex="-1" data-empty="${S9.clState.entries.length ? '0' : '1'}" ${S9.attrI(5)}`, tag: 'section' })}`;
 
   /* ---------- 导入回执 ---------- */
   const imp = S9.CL_IMPORT;
@@ -1053,7 +1045,7 @@ S9.B.aux = () => {
         <p class="s9-cl-import-limits">只认「每边一个交换字段」的格式。模式只有 CW / 话音 / FM / RTTY / 数字几类，原日志里的 FT8、USB 等细分读不回来；多发射机编号不保留。单文件上限 8 MB。</p>
       </div>
     </div>
-  `, { className: 's9-cl-import', attrs: `id="cl-import" tabindex="-1" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('导入回执 / IMPORT REPORT', '最近一次 Cabrillo 导入 · 常驻显示') })}`;
+  `, { className: 's9-cl-import', attrs: `id="cl-import" tabindex="-1" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('导入回执 / IMPORT REPORT', '最近一次 Cabrillo 导入 · 常驻显示') })}`;
 
   /* ---------- 配速 ---------- */
   const pace = `${F.panel('', '', `
@@ -1084,13 +1076,13 @@ S9.B.aux = () => {
       </div>
       <div id="cl-pace-body">${S9.clPaceBodyHtml()}</div>
     </div>
-  `, { className: 's9-cl-pace', attrs: `id="cl-pace" tabindex="-1" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('配速 / PACE', '线性进度 · 赛前目标') })}`;
+  `, { className: 's9-cl-pace', attrs: `id="cl-pace" tabindex="-1" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('配速 / PACE', '线性进度 · 赛前目标') })}`;
 
   /* ---------- 赛后分析 ---------- */
   const analysis = `${F.panel('', '', `
     <div class="s9-cl-analysis-body" id="cl-analysis-body">${S9.clAnalysisBodyHtml()}</div>
     <div class="s9-cl-analysis-foot">${F.note('分析为赛后样例，不随板内演示录入重算；产品按 contest_analysis::analyze 现算。')}</div>
-  `, { className: 's9-cl-analysis', attrs: `id="cl-analysis" tabindex="-1" ${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead('赛后分析 / AFTER ACTION', '按本场记录派生 · 与自报分数同源') })}`;
+  `, { className: 's9-cl-analysis', attrs: `id="cl-analysis" tabindex="-1" ${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead('赛后分析 / AFTER ACTION', '按本场记录派生 · 与自报分数同源') })}`;
 
   /* ---------- 页尾说明 ---------- */
   const foot = `<p class="s9-cl-footnote" ${S9.attrI(9)}>竞赛通联同时保存在通联日志中（带 CONTEST_ID 与交换信息，ADIF 导出时一并写出）。
@@ -1120,7 +1112,7 @@ S9.B.aux = () => {
       </div>
     </div>
     <div class="s9-cl-states-foot">${F.note('本页没有加载 / 错误态：录入、查重、记分与配速都在本机同步完成；唯一失败分支是历史场次不能并入当前场次，产品会提示先开始新一场。')}</div>
-  `, { className: 's9-cl-states', rawBody: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '3 档重排 · 8 种状态') })}`;
+  `, { className: 's9-cl-states', flush: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '3 档重排 · 8 种状态') })}`;
 
   /* ---------- 数据契约（设计板专用） ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -1152,7 +1144,7 @@ S9.B.aux = () => {
       ${F.note('样例台站 BG4ABC / PM01、15 条 CQ WW CW 通联、320 分、配速与分析只用于读法演示；产品取 logbook 的实际记录与 contest / contest_pace 的实际结果。')}
       ${F.note('页尾没有自测与相关主题：/contest-log 未登记 topic_quiz::TOPIC_TOPS / related::RELATED；本页不读题库、不写其它存档。')}
     </div>
-  `, { className: 's9-cl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-cl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考（设计板专用） ---------- */
   const family = `${F.panel('', '', `
@@ -1168,7 +1160,7 @@ S9.B.aux = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-cl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', '日志与竞赛族 · 快速录入 + 本场记录') })}`;
+  `, { className: 's9-cl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', '日志与竞赛族 · 快速录入 + 本场记录') })}`;
 
   return `
   ${F.frame()}

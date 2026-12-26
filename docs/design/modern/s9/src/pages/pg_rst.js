@@ -194,7 +194,7 @@ S9.B.pg_rst = () => {
       </a>`).join('')}
     </div>
     <a class="s9-rst-index-jump" href="#rst-drills" data-act="rst-jump" data-target="rst-drills">判读练习 ${F.iconSvg('chevron', { className: 's9-ico-inline' })}</a>
-  `, { className: 's9-rst-index', rawBody: true, attrs: `aria-label="RST 页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-rst-index', flush: true, attrs: `aria-label="RST 页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const digit = (level, name, range, target) => `<a class="s9-rst-digit" href="#${target}" data-act="rst-jump" data-target="${target}">
     <span class="s9-rst-digit-no s9-mono">${level}</span>
@@ -235,7 +235,7 @@ S9.B.pg_rst = () => {
         <p class="s9-rst-forms-foot">T 只用于 CW；话音报告不报 T。示例取自 core::rst::RST_EXAMPLES。</p>
       </div>
     </div>
-  `, { className: 's9-rst-anatomy', attrs: `id="rst-anatomy" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('报告结构 / REPORT ANATOMY', `示例 599 · ${S9.RST_EXAMPLES.length} 条常用报告`) })}`;
+  `, { className: 's9-rst-anatomy', attrs: `id="rst-anatomy" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('报告结构 / REPORT ANATOMY', `示例 599 · ${S9.RST_EXAMPLES.length} 条常用报告`) })}`;
 
   const rPanel = `${F.panel('', '', `
     <div class="s9-rst-r-grid">
@@ -246,7 +246,7 @@ S9.B.pg_rst = () => {
       </div>`).join('')}
     </div>
     <div class="s9-rst-channel-foot">R 只描述“听懂多少”；S 与 T 各 9 级，R 只有 5 级。</div>
-  `, { className: 's9-rst-r', attrs: `id="rst-r" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('R · 可懂度 / READABILITY', `${S9.RST_R.length} 级 · 1–5`) })}`;
+  `, { className: 's9-rst-r', attrs: `id="rst-r" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('R · 可懂度 / READABILITY', `${S9.RST_R.length} 级 · 1–5`) })}`;
 
   const sRows = S9.RST_S.map(([code, meaning], i) => `<div class="s9-rst-row s9-rst-row--s">
     <button type="button" class="s9-rst-play" data-act="rst-play" data-level="${i + 1}" aria-label="试听 ${code}">
@@ -260,7 +260,7 @@ S9.B.pg_rst = () => {
   const sPanel = `${F.panel('', '', `
     <div class="s9-rst-rows">${sRows}</div>
     <div class="s9-rst-channel-foot">点击播放对应强度 · 700 Hz 纯音 · 0.7 s · 音量 5% → 85%</div>
-  `, { className: 's9-rst-channel s9-rst-s', attrs: `id="rst-s" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('S · 信号强度 / STRENGTH', `${S9.RST_S.length} 级 · 可试听`) })}`;
+  `, { className: 's9-rst-channel s9-rst-s', attrs: `id="rst-s" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('S · 信号强度 / STRENGTH', `${S9.RST_S.length} 级 · 可试听`) })}`;
 
   const tRows = S9.RST_T.map(([code, meaning], i) => `<div class="s9-rst-row s9-rst-row--t">
     <span class="s9-rst-code s9-mono">${code}</span>
@@ -271,7 +271,7 @@ S9.B.pg_rst = () => {
   const tPanel = `${F.panel('', '', `
     <div class="s9-rst-rows">${tRows}</div>
     <div class="s9-rst-channel-foot">T 只出现在 CW 报告里；话音报 RS。</div>
-  `, { className: 's9-rst-channel s9-rst-t', attrs: `id="rst-t" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('T · 音调 / TONE', `${S9.RST_T.length} 级 · 仅 CW`) })}`;
+  `, { className: 's9-rst-channel s9-rst-t', attrs: `id="rst-t" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('T · 音调 / TONE', `${S9.RST_T.length} 级 · 仅 CW`) })}`;
 
   const sKeys = S9.RST_S.map(([code], i) => `<button type="button" class="s9-rst-skey" data-act="rst-listen-guess" data-level="${i + 1}" data-state="" data-live="0" aria-label="判断为 ${code}">
     <span class="s9-rst-skey-bar" aria-hidden="true"></span>
@@ -289,16 +289,8 @@ S9.B.pg_rst = () => {
       <span class="s9-rst-audio-status" data-rst-listen-status data-tone="idle" role="status" aria-live="polite">点击播放一段信号</span>
     </div>
     <div class="s9-rst-skeys" role="group" aria-label="选择信号强度 S1 至 S9">${sKeys}</div>
-    <div class="s9-rst-feedback" data-rst-listen-feedback data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
-      <span class="s9-rst-verdict"><span class="s9-rst-verdict-icon" data-icon="right">${F.iconSvg('check', { className: 's9-ico-inline' })}</span><span class="s9-rst-verdict-icon" data-icon="wrong">${F.iconSvg('close', { className: 's9-ico-inline' })}</span><span data-rst-listen-verdict>—</span></span>
-      <span class="s9-rst-answer" data-rst-listen-answer>播放后凭响度判断信号强度</span>
-      <span class="s9-rst-next-wrap">${F.btn('下一题', { variant: 'ghost', small: true, act: 'rst-listen-next', noArrow: true, extra: 'data-rst-listen-next' })}</span>
-    </div>
-    <div class="s9-rst-scores">
-      <span class="s9-rst-score" data-tone="right"><i aria-hidden="true"></i>正确 <b data-rst-listen-right>0</b></span>
-      <span class="s9-rst-score" data-tone="wrong"><i aria-hidden="true"></i>错误 <b data-rst-listen-wrong>0</b></span>
-      <span class="s9-rst-score-note">播放次数不限 · 刷新清零</span>
-    </div>
+    ${F.judgeFeedback('rst', '播放后凭响度判断信号强度', { drill: 'listen' })}
+    ${F.drillScore('rst', '播放次数不限 · 刷新清零', { drill: 'listen' })}
   </div>`;
 
   const quizOptions = S9.rstQuizOptions();
@@ -315,16 +307,8 @@ S9.B.pg_rst = () => {
       <span class="s9-rst-quiz-hint" data-rst-quiz-hint>${quizChannel.hint}</span>
     </div>
     <div class="s9-rst-options" data-rst-quiz-options>${quizOptions}</div>
-    <div class="s9-rst-feedback" data-rst-quiz-feedback data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
-      <span class="s9-rst-verdict"><span class="s9-rst-verdict-icon" data-icon="right">${F.iconSvg('check', { className: 's9-ico-inline' })}</span><span class="s9-rst-verdict-icon" data-icon="wrong">${F.iconSvg('close', { className: 's9-ico-inline' })}</span><span data-rst-quiz-verdict>—</span></span>
-      <span class="s9-rst-answer" data-rst-quiz-answer>选择一个含义后判分</span>
-      <span class="s9-rst-next-wrap">${F.btn('下一题', { variant: 'ghost', small: true, act: 'rst-quiz-next', noArrow: true, extra: 'data-rst-quiz-next' })}</span>
-    </div>
-    <div class="s9-rst-scores">
-      <span class="s9-rst-score" data-tone="right"><i aria-hidden="true"></i>正确 <b data-rst-quiz-right>0</b></span>
-      <span class="s9-rst-score" data-tone="wrong"><i aria-hidden="true"></i>错误 <b data-rst-quiz-wrong>0</b></span>
-      <span class="s9-rst-score-note">判分后显示正确项 · 刷新清零</span>
-    </div>
+    ${F.judgeFeedback('rst', '选择一个含义后判分', { drill: 'quiz' })}
+    ${F.drillScore('rst', '判分后显示正确项 · 刷新清零', { drill: 'quiz' })}
   </div>`;
 
   const drills = `${F.panel('', '', `
@@ -333,7 +317,7 @@ S9.B.pg_rst = () => {
       ${quizPanel}
     </div>
     <div class="s9-rst-drills-foot">听辨与测验互不影响：听辨随机播放一个 S 档，测验随机抽一个 R/S/T 代码；两者都不写 URL / 存储。</div>
-  `, { className: 's9-rst-drills', attrs: `id="rst-drills" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('判读练习 / DRILLS', '2 项 · 随机抽题 · 成绩只在内存') })}`;
+  `, { className: 's9-rst-drills', attrs: `id="rst-drills" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('判读练习 / DRILLS', '2 项 · 随机抽题 · 成绩只在内存') })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-rst-after-body">
@@ -349,7 +333,7 @@ S9.B.pg_rst = () => {
       </div>
     </div>
     <div class="s9-rst-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-rst-after', rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rst-after', flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const stateCard = (tag, tone, title, note, meter, feedback) => `<div class="s9-rst-state" data-tone="${tone}">
     ${F.tag(tag, { tone })}
@@ -406,7 +390,7 @@ S9.B.pg_rst = () => {
       ${quizStates}
     </div>
     <div class="s9-rst-states-foot">${F.note('状态矩阵是设计板示意；产品保留「播放次数不限」「答后禁用选项」「本轮只在内存，刷新清零」的现有行为；试听是 700 Hz 纯音，不新增播放进度或波形。')}</div>
-  `, { className: 's9-rst-states-panel', rawBody: true, head: F.panelHead('状态矩阵 / STATES', '未播放 · 已播放 · 答对 · 答错') })}`;
+  `, { className: 's9-rst-states-panel', flush: true, head: F.panelHead('状态矩阵 / STATES', '未播放 · 已播放 · 答对 · 答错') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-rst-contract-body">
@@ -436,7 +420,7 @@ S9.B.pg_rst = () => {
       ${F.note('静态常量恒非空（测试断言 R 5 / S 9 / T 9 / 示例非空）；本页没有可诚实呈现的加载 / 空 / 错误态，方案不画骨架屏。')}
       ${F.note('音调试听只在点击时合成，不加载音频文件；页面不显示播放进度、波形或波形图。')}
     </div>
-  `, { className: 's9-rst-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rst-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-rst-family-body">
@@ -450,7 +434,7 @@ S9.B.pg_rst = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-rst-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-rst-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

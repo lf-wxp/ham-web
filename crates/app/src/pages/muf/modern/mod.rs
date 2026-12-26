@@ -13,7 +13,6 @@
 
 mod advice_panel;
 mod cell_block;
-mod concept_card;
 mod concepts_panel;
 mod curve_block;
 mod gate_section;
@@ -25,6 +24,7 @@ mod heat_matrix;
 mod heat_side;
 mod matrix_panel;
 mod muf_bar;
+mod owf_scale;
 mod p2p_panel;
 mod p2p_result;
 mod page;
@@ -33,20 +33,15 @@ mod reco_block;
 mod solar_status;
 mod time_bar;
 
+use ham_web_core::muf::BAND_CHOICE;
 use ham_web_core::muf::forecast::grid_unparseable;
-use ham_web_core::muf::{BAND_CHOICE, MUF_CONCEPTS};
 use ham_web_core::voacap::{HF_BANDS, HOURS_PER_DAY};
 
 use super::heat::{HeatState, hour_label};
-use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tp};
+use crate::kit_modern::knowledge_parts::{concept_count_text, item_count_text, translated};
 
 pub(crate) use page::ModernMufPage;
-
-/// 各卡共用同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
 
 /// 可靠度百分比（四舍五入到整数）。
 pub(super) fn percent(reliability: f64) -> String {
@@ -65,22 +60,10 @@ pub(super) fn hour_count_text(count: usize) -> String {
   tp("knowledge.muf-hour-count", count, &[&n])
 }
 
-/// 概念计数：`4 概念`（复用既有计数词条）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
 /// 建议计数：`4 条建议`。
 pub(super) fn advice_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.muf-advice-count", count, &[&n])
-}
-
-/// `N 条`（复用既有计数词条）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 页头与 01 面板共用：`10 波段 × 24 时刻`。
@@ -100,11 +83,6 @@ pub(super) fn matrix_meta_text() -> String {
 /// 02 面板口径：`按需联网`。
 pub(super) fn p2p_meta_text() -> String {
   t("knowledge.muf-p2p-meta")
-}
-
-/// 03 面板口径：`4 条`。
-pub(super) fn concepts_meta_text() -> String {
-  item_count_text(MUF_CONCEPTS.len())
 }
 
 /// 04 面板口径：`4 条 · 条件 → 波段`。
@@ -143,6 +121,7 @@ pub(super) fn p2p_bands_aria_text(count: usize) -> String {
 mod tests {
   use super::*;
   use crate::i18n::t;
+  use ham_web_core::muf::MUF_CONCEPTS;
 
   #[test]
   fn counts_and_meta_derive_from_the_core_tables() {
@@ -151,10 +130,9 @@ mod tests {
     assert_eq!(band_hour_count_text(), "10 波段 × 24 时刻");
     assert_eq!(concept_count_text(MUF_CONCEPTS.len()), "4 概念");
     assert_eq!(advice_count_text(BAND_CHOICE.len()), "4 条建议");
-    assert_eq!(item_count_text(4), "4 条");
+    assert_eq!(item_count_text(MUF_CONCEPTS.len()), "4 条");
     assert_eq!(matrix_meta_text(), "10 波段 × 24 时刻 · 本机计算");
     assert_eq!(p2p_meta_text(), "按需联网");
-    assert_eq!(concepts_meta_text(), "4 条");
     assert_eq!(advice_meta_text(), "4 条 · 条件 → 波段");
     assert_eq!(
       gate_note_text(),

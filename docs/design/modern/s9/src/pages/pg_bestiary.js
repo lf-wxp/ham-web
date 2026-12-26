@@ -173,7 +173,6 @@ S9.B.pg_bestiary = () => {
 
       <div class="s9-bestiary-archive">
         ${F.panel('', '', `
-          <div class="s9-panel-body s9-bestiary-toolbar-body">
             <div class="s9-bestiary-toolbar-main">
               ${F.label('当前专题')}
               ${F.mono('全部专题')}
@@ -181,15 +180,14 @@ S9.B.pg_bestiary = () => {
               <span class="s9-bestiary-due-first">到期优先</span>
             </div>
             ${F.btn('排查到期干扰', { act: 'go', board: 'pg_battle', variant: 'accent' })}
-          </div>
-        `, { className: 's9-bestiary-toolbar', rawBody: true, attrs: `${S9.attrI(5)}` })}
+          `, { bodyClassName: 's9-bestiary-toolbar-body', className: 's9-bestiary-toolbar', attrs: `${S9.attrI(5)}` })}
         <div class="s9-bestiary-archive-panel" ${S9.attrI(6)}>
           ${F.panel('干扰档案 / ENTRIES', `${total} / ${total} 个 · 到期优先`, `
             <ul class="s9-bestiary-list">${records.map(recordRow).join('')}</ul>
             <div class="s9-bestiary-more">
               ${F.note(`已显示全部 ${total} 个干扰`)}
             </div>
-          `, { stack: false })}
+          `, { flush: true, bodyClassName: 's9-stack' })}
         </div>
       </div>
     </div>

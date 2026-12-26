@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::ladder_meta_text;
 use super::step_row::FlStepRow;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -46,7 +46,7 @@ pub(super) fn FlLadderPanel() -> impl IntoView {
       </div>
       <p class="md-fl-ladder-note">{move || t("knowledge.fl-ladder-note")}</p>
       <ol class="md-fl-ladder">{steps}</ol>
-      <ModernPanelFoot style=PanelFootStyle::Spaced>
+      <ModernPanelFoot>
         {move || t("knowledge.fl-ladder-foot")}
       </ModernPanelFoot>
     </ModernPanel>

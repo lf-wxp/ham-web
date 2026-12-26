@@ -30,8 +30,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-sid-title {
@@ -58,7 +58,7 @@
 }
 
 .s9-sid-countline i {
-  margin: 0 6px;
+  margin: 0 4px;
   color: var(--line-strong);
   font-style: normal;
 }
@@ -86,8 +86,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  margin-top: 9px;
-  padding: 7px 10px;
+  margin-top: 8px;
+  padding: 8px 8px;
   border-left: 2px solid var(--accent);
   border-radius: 0 var(--r2) var(--r2) 0;
   background: var(--wash);
@@ -97,7 +97,7 @@
 }
 
 .s9-sid-premise b {
-  margin-right: 3px;
+  margin-right: 2px;
   color: var(--accent-ink);
   font-size: 9px;
   font-weight: 400;
@@ -123,7 +123,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-sid-head-side > .s9-sid-note {
@@ -136,7 +136,7 @@
 
 .s9-sid-key {
   width: 100%;
-  padding: 9px 10px 8px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -147,7 +147,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 10px;
@@ -157,17 +157,17 @@
 .s9-sid-key-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  padding: 7px 0 5px;
+  gap: 4px;
+  padding: 8px 0 4px;
 }
 
 .s9-sid-key-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  padding: 5px 3px 4px;
+  padding: 4px 2px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface);
@@ -200,7 +200,7 @@
 
 .s9-sid-group {
   display: block;
-  padding: 10px 14px 11px;
+  padding: 8px 14px 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -212,9 +212,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 9px;
+  gap: 2px 8px;
   min-width: 0;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 
 .s9-sid-group-no {
@@ -256,7 +256,7 @@
 .s9-sid-opts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -264,10 +264,10 @@
   display: flex;
   flex: 1 1 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
   min-height: 46px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface);
@@ -327,7 +327,7 @@
 .s9-sid-opt-copy {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -374,7 +374,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px 4px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 .s9-sid-bw-axis i {
@@ -411,9 +411,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 10px;
+  gap: 4px 8px;
   margin: 0 14px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -428,7 +428,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface);
@@ -457,8 +457,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 11px 14px 10px;
+  gap: 8px 16px;
+  padding: 12px 14px 8px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -491,7 +491,7 @@
 .s9-sid-meter {
   display: inline-flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
   height: 18px;
 }
 
@@ -522,7 +522,7 @@
 .s9-sid-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   padding: 12px 14px 4px;
 }
 
@@ -576,8 +576,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 7px;
-  padding: 9px 11px 0;
+  gap: 4px 8px;
+  padding: 8px 12px 0;
 }
 
 .s9-sid-card-no {
@@ -595,7 +595,7 @@
 }
 
 .s9-sid-card-code {
-  padding: 1px 4px;
+  padding: 0px 4px;
   border: 1px solid var(--line);
   border-radius: 2px;
   color: var(--accent-ink);
@@ -615,8 +615,8 @@
 .s9-sid-card-body {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
-  gap: 10px;
-  padding: 7px 11px 9px;
+  gap: 8px;
+  padding: 8px 12px 8px;
 }
 
 .s9-sid-sig {
@@ -624,7 +624,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -635,7 +635,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-sid-sig-sound {
@@ -662,7 +662,7 @@
 .s9-sid-sig-codes {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
   color: var(--muted);
   font-size: 7.5px;
@@ -693,8 +693,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 7px;
-  margin-top: 6px;
+  gap: 4px 8px;
+  margin-top: 4px;
 }
 
 .s9-sid-gauge {
@@ -752,7 +752,7 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: auto;
-  padding: 6px 11px;
+  padding: 4px 12px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -760,7 +760,7 @@
 .s9-sid-open {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   color: var(--accent-ink);
   font-size: 10.5px;
@@ -797,7 +797,7 @@
 .s9-sid-read-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 14px;
 }
 
@@ -805,16 +805,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 4px 8px;
 }
 
 .s9-sid-order-node {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0px;
   min-width: 58px;
-  padding: 4px 9px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -852,8 +852,8 @@
 .s9-sid-read-row {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
-  gap: 6px;
-  padding-left: 9px;
+  gap: 4px;
+  padding-left: 8px;
   border-left: 1px solid var(--line);
 }
 
@@ -872,7 +872,7 @@
 }
 
 .s9-sid-read-row p {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
   font-size: 10.5px;
   line-height: 1.55;
@@ -880,7 +880,7 @@
 
 .s9-sid-handoff {
   margin: 0;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-left: 2px solid var(--accent);
   background: var(--wash);
   color: var(--fg);
@@ -888,19 +888,175 @@
   line-height: 1.55;
 }
 
+.s9-sid-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 2px 14px 12px;
+}
+
+.s9-sid-after-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-left: 1px solid var(--line);
+}
+
+.s9-sid-after-cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.s9-sid-after-cell span {
+  color: var(--muted);
+  font-size: 8.5px;
+  letter-spacing: .03em;
+}
+
+.s9-sid-after-cell b {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.s9-sid-after-cell p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
 .s9-sid-panel-foot {
   padding: 0 14px 12px;
 }
 
 .s9-sid-current + .s9-sid-panel-foot {
-  padding-top: 10px;
+  padding-top: 8px;
+}
+
+.s9-sid-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.s9-sid-state {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+}
+
+.s9-sid-state[data-tone='blue'] {
+  border-top-color: var(--blue);
+}
+
+.s9-sid-state[data-tone='green'] {
+  border-top-color: var(--green);
+}
+
+.s9-sid-state[data-tone='gold'] {
+  border-top-color: var(--gold);
+}
+
+.s9-sid-state[data-tone='red'] {
+  border-top-color: var(--red);
+}
+
+.s9-sid-state h3 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.s9-sid-state-conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.s9-sid-state-cond {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.s9-sid-state-cond i {
+  color: var(--muted);
+  font-size: 8px;
+  font-style: normal;
+}
+
+.s9-sid-state-cond b {
+  color: var(--fg);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.s9-sid-state-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 0px;
+}
+
+.s9-sid-state-count b {
+  color: var(--accent-ink);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.s9-sid-state-count span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.s9-sid-state-count i {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-style: normal;
+}
+
+.s9-sid-state-names {
+  overflow: hidden;
+  margin: 0;
+  color: var(--fg);
+  font-size: 9px;
+  letter-spacing: .02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s9-sid-state-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.s9-sid-states-foot {
+  padding: 0 14px 12px;
 }
 
 @media (max-width: 1024px) {
 .s9-sid-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-sid-head-side {
@@ -921,11 +1077,11 @@
   }
 
 .s9-sid-group {
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
 
 .s9-sid-opts {
-    gap: 5px;
+    gap: 4px;
   }
 
 .s9-sid-opt {
@@ -968,7 +1124,7 @@
   }
 
 .s9-sid-group {
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
 
 .s9-sid-opt {
@@ -986,15 +1142,39 @@
   }
 
 .s9-sid-readout {
-    padding: 10px 12px 9px;
+    padding: 8px 12px 8px;
   }
 
 .s9-sid-list {
-    padding: 10px 12px 4px;
+    padding: 8px 12px 4px;
   }
 
 .s9-sid-read-body {
-    padding: 10px 12px;
+    padding: 8px 12px;
+  }
+
+.s9-sid-after-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px 8px;
+  }
+
+.s9-sid-after-cell {
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+.s9-sid-after-cell:first-child {
+    border-top: 0;
+  }
+
+.s9-sid-states {
+    padding: 8px 12px;
+  }
+
+.s9-sid-states-foot {
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
 .s9-sid-panel-foot {
@@ -1014,7 +1194,7 @@
 
 .s9-sid-card-body {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 4px;
   }
 
 .s9-sid-sig {
@@ -1038,7 +1218,7 @@
   }
 
 .s9-sid-card-head {
-    gap: 3px 6px;
+    gap: 2px 4px;
   }
 
 .s9-sid-meter-label {
@@ -1082,7 +1262,7 @@
 }
 
 #board[data-view='mobile'] .s9-sid-group {
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-sid-opt {
@@ -1101,7 +1281,7 @@
 
 #board[data-view='mobile'] .s9-sid-readout {
   align-items: flex-start;
-  padding: 10px 12px 9px;
+  padding: 8px 12px 8px;
 }
 
 #board[data-view='mobile'] .s9-sid-meter-wrap {
@@ -1110,12 +1290,12 @@
 
 #board[data-view='mobile'] .s9-sid-list {
   grid-template-columns: minmax(0, 1fr);
-  padding: 10px 12px 4px;
+  padding: 8px 12px 4px;
 }
 
 #board[data-view='mobile'] .s9-sid-card-body {
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 
 #board[data-view='mobile'] .s9-sid-sig {
@@ -1135,11 +1315,36 @@
 }
 
 #board[data-view='mobile'] .s9-sid-read-body {
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-sid-read-rows {
   grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-sid-after-body {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 12px 8px;
+}
+
+#board[data-view='mobile'] .s9-sid-after-cell {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+}
+
+#board[data-view='mobile'] .s9-sid-after-cell:first-child {
+  border-top: 0;
+}
+
+#board[data-view='mobile'] .s9-sid-states {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 12px;
+}
+
+#board[data-view='mobile'] .s9-sid-states-foot {
+  padding-right: 12px;
+  padding-left: 12px;
 }
 
 #board[data-view='mobile'] .s9-sid-panel-foot {

@@ -109,12 +109,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     width: 100%;
     max-width: var(--md-page-max);
     margin-inline: auto;
-    padding: 0 var(--md-page-pad) 40px;
+    padding: 0 var(--md-page-pad) var(--md-space-8);
   }
 
   @media (min-width: 1024px) {
     .md-page {
-      padding-block: 0 64px;
+      padding-block: 0 var(--md-space-16);
     }
   }
 
@@ -146,7 +146,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: var(--md-space-4);
     max-width: var(--md-page-max);
     margin-inline: auto;
     padding-inline: var(--md-page-pad);
@@ -158,7 +158,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: inline-flex;
     align-items: center;
     /* 设计板 `s9-frame`：品牌 14/900，与导航同一条基线。 */
-    gap: 8px;
+    gap: var(--md-space-2);
     font-family: var(--md-font-display);
     font-size: 14px;
     font-weight: 900;
@@ -182,7 +182,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     line-height: 1.1;
   }
 
@@ -215,7 +215,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     align-self: stretch;
     align-items: center;
     /* 设计板 `s9-frame`：16px 间距的下划线导航。 */
-    gap: 16px;
+    gap: var(--md-space-4);
   }
 
   /* 导航从 768 起回到顶栏：平板竖屏（768×1024）用底部 dock 是「把手机界面放大」，
@@ -290,7 +290,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     /* 设计板 `s9-frame`：右端操作区 ⌘K / 搜索 / 设置，8px 间距。 */
-    gap: 8px;
+    gap: var(--md-space-2);
     margin-inline-start: auto;
   }
 
@@ -301,7 +301,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: none;
     flex: none;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   @media (min-width: 1024px) {
@@ -314,13 +314,13 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-nav-meter {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 14px;
   }
 
@@ -378,9 +378,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-nav-vfo {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     height: 30px;
-    padding: 0 9px;
+    padding: 0 var(--md-space-2);
     border-radius: var(--md-r-sm);
     background: var(--md-screen-bg);
     box-shadow: var(--md-screen-shadow);
@@ -429,7 +429,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     justify-content: center;
     min-width: 24px;
     height: 24px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border-strong);
     border-bottom-width: 2px;
     border-radius: var(--md-r-xs);
@@ -506,7 +506,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-frame-more-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-frame-more-chevron {
@@ -725,7 +725,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-btn-lg {
     height: 48px;
-    padding-inline: 22px;
+    padding-inline: var(--md-space-5);
     font-size: var(--md-text-md);
   }
 
@@ -860,9 +860,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
      横向成片的数字区 —— 用主题色框住它，视线才会先落在数字上而不是标题上。 */
   .md-strip {
     display: grid;
-    gap: 24px 32px;
+    gap: var(--md-space-6) var(--md-space-8);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 32px 0 8px;
+    padding: var(--md-space-8) 0 var(--md-space-2);
     border-top: 2px solid var(--md-accent-line);
   }
 
@@ -883,7 +883,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   @media (min-width: 720px) {
     .md-strip-item + .md-strip-item {
       border-inline-start: 1px solid var(--md-rule);
-      padding-inline-start: 28px;
+      padding-inline-start: var(--md-space-6);
     }
   }
 
@@ -942,11 +942,11 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   /* ---------- 学习记录：最近 7 天信号瀑布 ---------- */
   .md-wf-wrap {
-    margin-block-start: 28px;
+    margin-block-start: var(--md-space-6);
   }
 
   .md-wf-empty {
-    margin-block-end: 10px;
+    margin-block-end: var(--md-space-2-5);
     font-size: var(--md-text-sm);
     color: var(--md-fg-muted);
   }
@@ -1151,20 +1151,20 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     align-items: center;
     justify-content: space-between;
     gap: var(--md-space-3);
-    padding: 20px 20px 12px;
+    padding: var(--md-space-5) var(--md-space-5) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-sheet-body {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4px 20px 20px;
+    padding: var(--md-space-1) var(--md-space-5) var(--md-space-5);
   }
 
   /* 面板 / 抽屉里的分组小标题：等宽大写已经是「标签」的语气，再用行动色当分隔层
      —— 一屏里出现两三次，读者就知道「这一段属于哪个组」，不靠字号硬撑层级。 */
   .md-group-title {
-    padding: 14px 8px 6px;
+    padding: var(--md-space-3-5) var(--md-space-2) var(--md-space-1-5);
     font-size: var(--md-text-xs);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -1237,15 +1237,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 @layer components {
   /* 设置抽屉：设计板 `.s9-drawer` 的分组 + 行式布局。 */
   .md-settings-body {
-    padding: 20px;
+    padding: var(--md-space-5);
   }
 
   .md-settings-group {
-    margin-bottom: 22px;
+    margin-bottom: var(--md-space-5);
   }
 
   .md-settings-group .md-group-title {
-    padding: 0 0 10px;
+    padding: 0 0 var(--md-space-2-5);
   }
 
   /* 分段 Chip 直接挂在分组标签下方（设计板 `.s9-drawer-group > .s9-row`）：
@@ -1254,16 +1254,16 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    padding-block: 2px 4px;
+    gap: var(--md-space-2);
+    padding-block: var(--md-space-0-5) var(--md-space-1);
   }
 
   .md-settings-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
+    gap: var(--md-space-3);
+    padding: var(--md-space-2) 0;
     border-bottom: 1px solid var(--md-border);
     font-size: var(--md-text-sm);
   }
@@ -1315,8 +1315,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-page {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding-block: 18px 40px;
+    gap: var(--md-space-4);
+    padding-block: var(--md-space-4) var(--md-space-8);
     line-height: 1.55;
   }
 
@@ -1353,7 +1353,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-hero-grid {
     display: grid;
     grid-template-columns: 1.02fr 1fr;
-    gap: 28px;
+    gap: var(--md-space-6);
     align-items: stretch;
     min-height: 210px;
   }
@@ -1364,7 +1364,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     min-width: 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--md-space-4);
     padding: 0;
   }
 
@@ -1378,7 +1378,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-kicker {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-home-kicker::before {
@@ -1398,10 +1398,10 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     width: 100%;
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -1409,7 +1409,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     width: 100%;
   }
 
@@ -1418,7 +1418,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     align-items: center;
     min-width: 0;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-home-picker-controls > * {
@@ -1440,8 +1440,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-picker button[role="combobox"] {
     height: 30px;
     min-height: 30px;
-    gap: 6px;
-    padding: 0 8px 0 10px;
+    gap: var(--md-space-1-5);
+    padding: 0 var(--md-space-2) 0 var(--md-space-2-5);
     border-color: var(--md-border-strong);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
@@ -1480,7 +1480,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-picker-loading {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     font-size: var(--md-text-sm);
     color: var(--md-fg-muted);
   }
@@ -1528,7 +1528,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   /* 回车键帽：与设计板 `.s9-key` 同一形态（20px 高、1px 描边 + 2px 底边）。 */
@@ -1538,7 +1538,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     justify-content: center;
     min-width: 24px;
     height: 24px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border-strong);
     border-bottom-width: 2px;
     border-radius: var(--md-r-xs);
@@ -1553,7 +1553,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: var(--md-space-4);
   }
 
   /* 操作员行：等级 + 16 格经验条 + 本级进度 + 今日已答 / 连续天数。
@@ -1562,9 +1562,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: var(--md-space-2) var(--md-space-2-5);
     width: 100%;
-    padding-top: 8px;
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
@@ -1575,7 +1575,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-xp {
     display: flex;
     flex: 1;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 120px;
     max-width: 180px;
   }
@@ -1596,7 +1596,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
+    gap: var(--md-space-1-5) var(--md-space-3-5);
     width: 100%;
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
@@ -1605,7 +1605,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-home-legend i {
@@ -1633,7 +1633,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-led-row {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--md-space-1-5);
   }
 
   .md-led-dot {
@@ -1714,7 +1714,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   /* 首屏底部那条橙线：1px + 一点辉光，是首屏与正文之间唯一的分隔。 */
   .md-home-rule {
     height: 1px;
-    margin-block-start: 18px;
+    margin-block-start: var(--md-space-4);
     background-color: var(--md-orange);
     box-shadow: 0 0 8px color-mix(in srgb, var(--md-orange) 32%, transparent);
   }
@@ -1722,7 +1722,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   /* ---------- 面板栅格 ---------- */
   .md-home-panels {
     display: grid;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-home-panels-top {
@@ -1734,7 +1734,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   .md-home-panel-body {
-    padding: 14px;
+    padding: var(--md-space-3-5);
   }
 
   /* 面板顶沿的 1px 内高光（设计板 `.s9-panel::before`）：贴在描边内侧，不占高度。
@@ -1757,7 +1757,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-smeter {
@@ -1818,8 +1818,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 8px;
-    margin-block-start: -4px;
+    gap: var(--md-space-2);
+    margin-block-start: calc(-1 * var(--md-space-1));
   }
 
   .md-smeter-value {
@@ -1844,10 +1844,10 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-ks {
     display: flex;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
     height: 108px;
     margin: 0;
-    padding: 8px 0 0;
+    padding: var(--md-space-2) 0 0;
     list-style: none;
   }
 
@@ -1864,7 +1864,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     height: 100%;
   }
@@ -1911,9 +1911,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-block-start: 4px;
-    padding-block-start: 6px;
+    gap: var(--md-space-2-5);
+    margin-block-start: var(--md-space-1);
+    padding-block-start: var(--md-space-1-5);
     border-top: 1px solid color-mix(in srgb, var(--md-orange) 35%, transparent);
   }
 
@@ -1924,7 +1924,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   .md-ks-actions {
     display: flex;
-    margin-block-start: 10px;
+    margin-block-start: var(--md-space-2-5);
   }
 
   /* ---------- 今日开台 ---------- */
@@ -1946,9 +1946,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-onair-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-height: 0;
-    padding: 9px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
     border-top: 0;
     border-bottom: 1px solid var(--md-border);
     font-size: var(--md-text-sm);
@@ -2004,8 +2004,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-counts {
     display: flex;
     flex-wrap: wrap;
-    gap: 22px;
-    margin-block-end: 10px;
+    gap: var(--md-space-5);
+    margin-block-end: var(--md-space-2-5);
   }
 
   .md-home-count-item {
@@ -2033,8 +2033,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-wf-legend {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-block-start: 6px;
+    gap: var(--md-space-1-5);
+    margin-block-start: var(--md-space-1-5);
   }
 
   .md-wf-legend i {
@@ -2073,12 +2073,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-heat-strip {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-heat-strip-row {
     display: flex;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-heat-strip-cell {
@@ -2115,14 +2115,14 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-home-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-home-sect-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
   }
 
   /* 设计板 `.s9-section-head .s9-h`：展示字 17px / 900 / -0.02em。 */
@@ -2144,7 +2144,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-metric-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   /* 读数卡：整卡是链接，悬停只提亮描边（设计板的读数卡不可点，没有位移）。
@@ -2157,7 +2157,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
@@ -2206,12 +2206,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   /* 数值与上下各隔 6px（`.s9-num` 的 `margin: 6px 0`），行高沿用首页的 1.55。 */
   .md-metric-card-value {
-    margin-block: 6px;
+    margin-block: var(--md-space-1-5);
     font-family: var(--md-font-mono);
     font-size: 20px;
     font-weight: 600;
@@ -2227,7 +2227,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-metric-card-bars {
     display: flex;
     align-items: flex-end;
-    gap: 5px;
+    gap: var(--md-space-1);
     height: 96px;
   }
 
@@ -2263,7 +2263,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-bento {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   @media (min-width: 900px) {
@@ -2277,9 +2277,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-quick-cell {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-height: 92px;
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -2345,9 +2345,9 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     margin-block-start: 0;
-    padding: 16px 0 0;
+    padding: var(--md-space-4) 0 0;
     border: 0;
     border-top: 1px solid var(--md-border);
     border-radius: 0;
@@ -2380,7 +2380,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
      手机档（<640）沿用单列（传播模拟满宽）。 */
   @media (width < 1024px) {
     .md-home-hero-grid {
-      gap: 20px;
+      gap: var(--md-space-5);
     }
 
     /* 操作员行在窄桌面 / 平板 / 手机拆成确定的两行，占位与真身同高：
@@ -2398,7 +2398,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 10px;
+      gap: var(--md-space-2) var(--md-space-2-5);
     }
 
     .md-home-operator-row .md-home-xp {
@@ -2425,8 +2425,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
       --md-home-operator-slot: 2.85rem;
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      column-gap: 24px;
-      row-gap: 12px;
+      column-gap: var(--md-space-6);
+      row-gap: var(--md-space-3);
       align-items: start;
     }
 
@@ -2462,8 +2462,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
       min-width: 0;
       flex-direction: column;
       justify-content: center;
-      gap: 12px;
-      padding-left: 20px;
+      gap: var(--md-space-3);
+      padding-left: var(--md-space-5);
       border-left: 1px solid var(--md-border);
     }
 
@@ -2476,7 +2476,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     .md-home-band {
       grid-column: 1 / -1;
       grid-row: 6;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
   }
 
@@ -2491,23 +2491,23 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
 
     .md-home-rule {
-      margin-block-start: 10px;
+      margin-block-start: var(--md-space-2-5);
     }
 
     .md-home-page {
-      gap: 12px;
-      padding-block-start: 12px;
+      gap: var(--md-space-3);
+      padding-block-start: var(--md-space-3);
     }
 
     .md-home-panels {
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     /* 设计板 `.s9-cols` 在 900 以下整体收成单列（读数卡也是），列距同面板栅格。 */
     .md-metric-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
   }
 
@@ -2515,13 +2515,13 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     /* 设计板移动档：面板与读数卡的内距 14 → 10。 */
     .md-home-panel-body,
     .md-metric-card {
-      padding: 10px;
+      padding: var(--md-space-2-5);
     }
 
     /* 页尾与页脚分隔线之间的留白：桌面 40 + 64 两层叠起来还合适，
        手机上会空出近 100px。页面这一层收 40 → 24，页脚的外边距在组件里收档。 */
     .md-home-page {
-      padding-block-end: 24px;
+      padding-block-end: var(--md-space-6);
     }
 
     .md-home-sect-note {
@@ -2530,11 +2530,11 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
 
     .md-home-hero-grid {
-      gap: 12px;
+      gap: var(--md-space-3);
     }
 
     .md-home-copy {
-      gap: 12px;
+      gap: var(--md-space-3);
       padding: 0;
     }
 
@@ -2543,7 +2543,7 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     }
 
     .md-home-cta {
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     .md-home-key {
@@ -2609,7 +2609,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-readout-chip {
     display: inline-flex;
     align-items: center;
-    padding: 8px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
     border-radius: var(--md-r-sm);
     /* 读数屏取设计板 `--screen-bg`（比内凹层再深一档）+ 柔和内凹：
        叠在仪器面板（surface-2）上时，屏面与面板不会糊成一片。 */
@@ -2633,7 +2633,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   /* 七段倒计时档（设计板 `.s9-seven` 的 24px 读数）：考试页 `TX WINDOW` 细条用。
      与通用档同一块屏面，只抬字号 —— 不再复制一份内凹屏。 */
   .md-readout-chip-lg {
-    padding: 8px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
   }
 
   .md-readout-chip-lg .md-readout-chip-value {
@@ -2662,7 +2662,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-sigbars {
     display: inline-flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 14px;
     vertical-align: -2px;
   }
@@ -3049,7 +3049,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-topic-heat-cells {
     display: grid;
     flex: 1;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -3475,7 +3475,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     margin: 0 auto;
     align-self: start;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-lab-info,
@@ -3483,7 +3483,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-lab-scene {
@@ -3667,8 +3667,8 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     min-width: 0;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    padding-bottom: 8px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding-bottom: var(--md-space-2);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -3687,7 +3687,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     min-width: 0;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
     margin-left: auto;
     font-family: var(--md-font-mono);
     font-size: var(--md-text-sm);
@@ -3724,18 +3724,18 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   /* 「方式」与「昼夜」是两组互斥选择：两端分布，组内保持 6px。 */
   .md-lab-chips > [data-slot="chip-group"] {
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-lab-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--md-space-3);
   }
 
   .md-lab-control {
@@ -3749,14 +3749,14 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   @media (width < 1024px) {
     .md-lab-control-head {
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
+      gap: var(--md-space-0-5);
     }
   }
 
@@ -3770,14 +3770,14 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   .md-lab-readouts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px 20px;
+    gap: var(--md-space-2) var(--md-space-5);
   }
 
   .md-lab-readout {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-lab-readouts .md-label {
@@ -3802,15 +3802,15 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
   @media (width < 900px) {
     .md-lab-readouts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 12px;
+      gap: var(--md-space-2) var(--md-space-3);
     }
 
     .md-lab-chips {
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-lab-controls {
-      gap: 8px;
+      gap: var(--md-space-2);
     }
   }
 
@@ -3835,8 +3835,8 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
         "art chips"
         "art controls"
         "note note";
-      column-gap: 20px;
-      row-gap: 8px;
+      column-gap: var(--md-space-5);
+      row-gap: var(--md-space-2);
       max-width: none;
       margin: 0;
       align-self: stretch;
@@ -3854,7 +3854,7 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     .md-lab-readouts {
       grid-area: readouts;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px 12px;
+      gap: var(--md-space-2) var(--md-space-3);
     }
 
     .md-home-art {
@@ -3869,14 +3869,14 @@ html[data-ui-style="modern"] .md-home-picker-refresh svg {
     .md-lab-controls {
       grid-area: controls;
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-lab-control-head {
       flex-direction: row;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-lab-note {

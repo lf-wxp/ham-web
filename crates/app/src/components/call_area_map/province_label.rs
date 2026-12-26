@@ -9,7 +9,7 @@ use super::shared::Drawn;
 
 /// 省名用中文短名而不走译文：地图形制里汉字两三个字，宽度稳定，标签才不会随语言
 /// 改成「Inner Mongolia」就顶出省界；译文放在悬停提示（多边形的 `<title>`）里。
-pub(super) fn province_label(d: &Drawn<'_>) -> impl IntoView {
+pub(super) fn province_label(d: &Drawn<'_>) -> impl IntoView + use<> {
   let anchor = label_anchor(d.shape);
   let (x, y) = project_cn(anchor.at.0, anchor.at.1);
   let active = d.layer.is_active();

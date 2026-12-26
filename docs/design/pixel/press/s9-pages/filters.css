@@ -56,8 +56,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-flt-title {
@@ -101,7 +101,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -114,8 +114,8 @@
 .s9-flt-readpath span[role='listitem'] {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 4px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -132,8 +132,8 @@
 .s9-flt-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-flt-bound {
@@ -141,7 +141,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding-left: 8px;
   border-left: 2px solid var(--line-strong);
   color: var(--muted);
@@ -172,7 +172,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -187,9 +187,9 @@
 .s9-flt-mx {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
-  padding: 6px 8px 7px;
+  padding: 4px 8px 8px;
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
   background: var(--screen-bg);
@@ -230,7 +230,7 @@
 
 .s9-flt-matrix-note {
   margin: 0;
-  padding: 7px 10px 8px;
+  padding: 8px 8px 8px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -300,9 +300,9 @@
 .s9-flt-readout-cell {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-left: 1px solid var(--line);
 }
 
@@ -313,7 +313,7 @@
 .s9-flt-readout-value {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-flt-readout-value b {
@@ -352,20 +352,20 @@
 }
 
 .s9-flt-foot {
-  padding: 10px 16px 14px;
+  padding: 8px 16px 14px;
 }
 
 .s9-flt-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 9px 16px 0;
+  gap: 4px 16px;
+  padding: 8px 16px 0;
 }
 
 .s9-flt-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -409,8 +409,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  padding: 0 0 7px;
+  gap: 4px 8px;
+  padding: 0 0 8px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -443,8 +443,8 @@
 .s9-flt-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .s9-flt-type {
@@ -452,7 +452,7 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 11px 12px 12px;
+  padding: 12px 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -462,7 +462,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 8px;
+  gap: 2px 8px;
   min-width: 0;
 }
 
@@ -488,7 +488,7 @@
 
 .s9-flt-type-fig {
   position: relative;
-  padding: 4px 6px 2px;
+  padding: 4px 4px 2px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--screen-bg);
@@ -498,7 +498,7 @@
   position: absolute;
   top: 6px;
   right: 8px;
-  padding: 1px 5px;
+  padding: 0px 4px;
   border: 1px solid var(--flt-tone);
   border-radius: var(--r1);
   background: var(--screen-bg);
@@ -540,7 +540,7 @@
 }
 
 .s9-flt-type-chips span {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--surface-3);
@@ -551,7 +551,7 @@
 
 .s9-flt-cover {
   margin: 12px 16px 0;
-  padding: 10px 12px 11px;
+  padding: 8px 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -597,16 +597,16 @@
 .s9-flt-cover-chips {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
   margin-top: 8px;
 }
 
 .s9-flt-cover-chips span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 2px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
@@ -637,7 +637,7 @@
 }
 
 .s9-flt-cover-foot {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
@@ -647,16 +647,16 @@
 .s9-flt-select-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px 16px 0;
+  gap: 8px;
+  padding: 8px 16px 0;
 }
 
 .s9-flt-sel {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 13px 13px;
+  padding: 12px 12px 12px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--flt-tone);
   border-radius: var(--r2);
@@ -667,7 +667,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 9px;
+  gap: 2px 8px;
 }
 
 .s9-flt-sel-no {
@@ -684,7 +684,7 @@
 }
 
 .s9-flt-sel-device {
-  padding: 1px 7px;
+  padding: 0px 8px;
   border: 1px solid var(--flt-tone);
   border-radius: var(--r1);
   color: var(--flt-ink);
@@ -724,18 +724,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding-top: 7px;
+  padding-top: 8px;
   border-top: 1px dashed var(--line);
 }
 
 .s9-flt-sel-keys span {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--surface-3);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
+}
+
+.s9-flt-tw {
+  margin: 12px 16px 0;
+  overflow-x: auto;
 }
 
 @media (max-width: 1024px) {
@@ -833,7 +838,7 @@
   }
 
 .s9-flt-readout-cell {
-    padding: 8px 10px;
+    padding: 8px 8px;
   }
 
 .s9-flt-readout-value b {
@@ -891,7 +896,7 @@
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-flt-readout-cell {
-  padding: 8px 10px;
+  padding: 8px 8px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-flt-readout-value b {
@@ -934,7 +939,7 @@
       "fig foot";
     align-items: start;
     gap: 4px 12px;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
 
 .s9-flt-type-top {
@@ -952,7 +957,7 @@
 
 .s9-flt-type-foot {
     grid-area: foot;
-    padding-top: 6px;
+    padding-top: 4px;
   }
 }
 
@@ -961,7 +966,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 11px 12px 12px;
+    padding: 12px 12px 12px;
   }
 
 .s9-flt-type-fig {

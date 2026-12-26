@@ -254,7 +254,7 @@ S9.B.pg_aprs = () => {
       ${chain.map((n, i) => `${node(n, i)}${i < chain.length - 1 ? '<span class="s9-apr-link" aria-hidden="true"><i></i></span>' : ''}`).join('')}
     </div>
     <div class="s9-apr-panel-foot">${F.note('报告链把五条概念按「系统 → 采集 → 发射 → 转发 → 汇入」重排；APRS 作面板导语，其余四条各出现一次。箭头只表示信息流向，不代表每个分组都必须经过数字中继与 IGate；原文整句仍是唯一事实。')}</div>
-  `, { className: 's9-apr-chain-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('报告链 / CORE CONCEPTS', `核心概念 · ${chain.length + 1} 条 · APRS 作导语`) })}`;
+  `, { className: 's9-apr-chain-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('报告链 / CORE CONCEPTS', `核心概念 · ${chain.length + 1} 条 · APRS 作导语`) })}`;
 
   const freqCard = (f) => `<article class="s9-apr-freq" data-tone="${f.tone}">
     <header class="s9-apr-freq-head">
@@ -272,12 +272,12 @@ S9.B.pg_aprs = () => {
     ${S9.aprRail()}
     <div class="s9-apr-freqs">${freqs.map(freqCard).join('')}</div>
     <div class="s9-apr-panel-foot">${F.note('频率、区域与用途逐字照录 core；同频分组、区域名与频率尺位置是呈现派生。144.640 MHz 在 core 出现两次（中国 / 日本），本设计合成一个频点、两个区域，文案不改写；频率尺按 144.300–145.200 MHz 等比，只示意位置。')}</div>
-  `, { className: 's9-apr-freq-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('频率台 / COMMON FREQUENCIES', `常用频率 · ${regionCount} 区域 / ${freqs.length} 个频率值`) })}`;
+  `, { className: 's9-apr-freq-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('频率台 / COMMON FREQUENCIES', `常用频率 · ${regionCount} 区域 / ${freqs.length} 个频率值`) })}`;
 
   const usesPanel = `${F.panel('', '', `
     <div class="s9-apr-uses">${uses.map(S9.aprUse).join('')}</div>
     <div class="s9-apr-panel-foot">${F.note('四个图标只表示用法形态（轨迹 / 气象 / 文本 / 应急），不是 APRS 报文格式、符号码或设备界面；4 条说明逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-apr-uses-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('用法台 / MAIN USES', `主要应用 · ${uses.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-apr-uses-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('用法台 / MAIN USES', `主要应用 · ${uses.length} 条 · 原文顺序`) })}`;
 
   const afterPanel = `${F.panel('', '', `
     <div class="s9-apr-after-body">
@@ -298,7 +298,7 @@ S9.B.pg_aprs = () => {
       </div>
     </div>
     <div class="s9-apr-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题目、不画假选项。')}</div>
-  `, { className: 's9-apr-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '外壳块 · 行为不变') })}`;
+  `, { className: 's9-apr-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '外壳块 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-apr-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -319,7 +319,7 @@ S9.B.pg_aprs = () => {
       ${layoutCard('页尾', 'gold', '题库驱动 + 3 条相关', '自测与相关主题由路由外壳追加；自测候选不足按实际条数，无候选整块不出现；站点页脚由外壳承担。', 'after')}
     </div>
     <div class="s9-apr-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-apr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-apr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-apr-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -345,7 +345,7 @@ S9.B.pg_aprs = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-apr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-apr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-apr-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -362,7 +362,7 @@ S9.B.pg_aprs = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-apr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-apr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

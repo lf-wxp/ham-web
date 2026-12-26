@@ -16,7 +16,6 @@ mod ruler;
 mod ruler_cell;
 mod ruler_grid;
 mod state;
-mod tip_row;
 mod tips_panel;
 mod tools;
 
@@ -26,15 +25,10 @@ use ham_web_core::zone::{
   occupied_zone_count,
 };
 
-use crate::data::kt_tracked;
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::knowledge_parts::translated;
 
 pub(crate) use page::ModernZoneMapPage;
-
-/// 各条共用的同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
 
 /// 制式短名（`CQ` / `ITU`）。
 pub(super) fn mode_short(is_cq: bool) -> String {

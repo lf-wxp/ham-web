@@ -503,7 +503,7 @@ S9.B.pg_safety = () => {
       ${S9.SAFE_CONCEPTS.map(S9.safeConcept).join('')}
     </div>
     <div class="s9-safe-foot">${F.note(`${C.concepts} 条术语与说明逐字照录 ham_web_core::safety::SAR_CONCEPTS；role、key 与平均时间条是呈现派生。平均时间只画原文给出的 6 / 6 / 30 分钟，不补 GB 与 FCC 的其它时间窗。`)}</div>
-  `, { className: 's9-safe-concepts-panel', attrs: `aria-labelledby="safe-concepts-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.concept, `${C.concepts} 个 · A1–A5 一条评估链 · 原文照录`) })}`;
+  `, { className: 's9-safe-concepts-panel', attrs: `aria-labelledby="safe-concepts-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.concept, `${C.concepts} 个 · A1–A5 一条评估链 · 原文照录`) })}`;
 
   /* ---------- 02 曝露限值 ---------- */
   const field = `<article class="s9-safe-field" data-tone="blue" id="safe-limit-field">
@@ -549,7 +549,7 @@ S9.B.pg_safety = () => {
     </div>
     ${gap}
     <div class="s9-safe-foot">${F.note(`L1–L4 逐字照录 ham_web_core::safety::EXPOSURE_LIMITS；SAR 重排为 L2 公众全身 → L4 职业全身 → L3 公众局部，只改阅读顺序。标尺、条形长度与 5× / 7× / 25× 对照均由图注或 S3 原文摘出，不新增限值。`)}</div>
-  `, { className: 's9-safe-limits-panel', attrs: `aria-labelledby="safe-limits-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.limits, `${C.limits} 条 · GB 8702-2014 · 原文照录`) })}`;
+  `, { className: 's9-safe-limits-panel', attrs: `aria-labelledby="safe-limits-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.limits, `${C.limits} 条 · GB 8702-2014 · 原文照录`) })}`;
 
   /* ---------- 03 安全距离 ---------- */
   const distances = `${F.panel('', '', `
@@ -563,7 +563,7 @@ S9.B.pg_safety = () => {
       <em>功率递增 · 控制方式从距离升级到位置与架高</em>
     </div>
     <div class="s9-safe-foot">${F.note('三条逐字照录 ham_web_core::safety::SAFETY_DISTANCE；D1–D3、大号摘词、功率轨道与 after 行是呈现派生。30cm 是原文的保守建议，不等同于任何标准限值；本页不把车外与架高换算成米数。')}</div>
-  `, { className: 's9-safe-distance-panel', attrs: `aria-labelledby="safe-distance-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.distance, `${C.distances} 档 · 手持 → 车载 → 基地 · 原文照录`) })}`;
+  `, { className: 's9-safe-distance-panel', attrs: `aria-labelledby="safe-distance-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.distance, `${C.distances} 档 · 手持 → 车载 → 基地 · 原文照录`) })}`;
 
   /* ---------- 04 操作要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -573,7 +573,7 @@ S9.B.pg_safety = () => {
       ${S9.SAFE_TIPS.map(S9.safeTip).join('')}
     </div>
     <div class="s9-safe-foot">${F.note(`${C.tips} 条逐字照录 ham_web_core::safety::SAFETY_TIPS；tag、en 与 keyline 是摘词，不改写原句。S1–S8 是版式编号，不是执行顺序；本页不给操作步骤、检查表或合规判定。`)}</div>
-  `, { className: 's9-safe-tips-panel', attrs: `aria-labelledby="safe-tips-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.tips, `${C.tips} 条 · S1–S8 · 原文照录`) })}`;
+  `, { className: 's9-safe-tips-panel', attrs: `aria-labelledby="safe-tips-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.tips, `${C.tips} 条 · S1–S8 · 原文照录`) })}`;
 
   /* ---------- 05 架设安全 ---------- */
   const rigging = `${F.panel('', '', `
@@ -583,7 +583,7 @@ S9.B.pg_safety = () => {
       ${S9.SAFE_RIGGING.map(S9.safeRig).join('')}
     </div>
     <div class="s9-safe-foot">${F.note(`${C.rigging} 条逐字照录 ham_web_core::safety::ANTENNA_SAFETY；字形、tag 与 keyline 是摘词。本页不画施工图，也不给电力线安全距离、塔桅高度或作业资质要求。`)}</div>
-  `, { className: 's9-safe-rigging-panel', attrs: `aria-labelledby="safe-rigging-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.rigging, `${C.rigging} 条 · R1–R4 · 原文照录`) })}`;
+  `, { className: 's9-safe-rigging-panel', attrs: `aria-labelledby="safe-rigging-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.rigging, `${C.rigging} 条 · R1–R4 · 原文照录`) })}`;
 
   /* ---------- 06 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -610,7 +610,7 @@ S9.B.pg_safety = () => {
       </div>
     </div>
     <div class="s9-safe-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-safe-after', attrs: `aria-labelledby="safe-after-h" ${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-safe-after', attrs: `aria-labelledby="safe-after-h" ${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead(S9.SAFE_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -659,7 +659,7 @@ S9.B.pg_safety = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 36 段原文；分区图与标记按容器缩放，图例三格，页面无横向滚动。')}
     </div>
     <div class="s9-safe-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-safe-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-safe-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -693,7 +693,7 @@ S9.B.pg_safety = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} × 2 + ${C.limits} × 2 + ${C.distances} × 2 + ${C.tips} + ${C.rigging} = ${C.strings}；${C.unique} 个唯一字符串（含 L1 标签与说明）。分区图、H/M/B 图例、限值标尺、条形长度与摘词都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（CONCEPTS / EXPOSURE LIMITS / DISTANCE / OPERATING / RIGGING）是设计标注，不是产品译文。')}
-  `, { className: 's9-safe-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-safe-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -716,7 +716,7 @@ S9.B.pg_safety = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-safety-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-safe-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-safe-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -734,7 +734,7 @@ S9.B.pg_safety = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-safe-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 安全页') })}`;
+  `, { className: 's9-safe-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查 + 安全页') })}`;
 
   return `
   ${F.frame()}

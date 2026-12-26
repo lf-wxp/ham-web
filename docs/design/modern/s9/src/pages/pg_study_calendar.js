@@ -156,7 +156,7 @@ S9.B.pg_study_calendar = () => {
           </div>
           <ul class="s9-cal-roster" aria-label="未来 14 天复习日历">${days.map(rosterRow).join('')}</ul>
           <div class="s9-cal-note">${F.note('「待复习」为当天到期（含已逾期）的全部题库错题；「建议模拟考」出现在考试前 7 天内，题库刷完时今日任务另建议。')}</div>
-        `, { className: 's9-cal-roster-panel', attrs: `${S9.attrI(3)}`, bodyClassName: '', head: F.panelHead('未来 14 天复习日历 / 14-DAY ROSTER', '2026/12/12 → 2026/12/25 · 含今天 · 全部题库') })}
+        `, { className: 's9-cal-roster-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('未来 14 天复习日历 / 14-DAY ROSTER', '2026/12/12 → 2026/12/25 · 含今天 · 全部题库') })}
 
       <div class="s9-cal-side">
         ${F.panel('今日任务 / TODAY', 'A 类', `

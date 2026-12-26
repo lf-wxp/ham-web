@@ -700,7 +700,7 @@ test.describe("响应：重活不挡首帧", () => {
       const root = document.getElementById("route-content")!;
       const markers = [
         ".md-bp-page .md-page-head",
-        ".md-bp-readouts .md-bp-readout",
+        ".md-bp-page .md-readout-band[data-layout='label-first'] > div",
         "#md-bp-windows .md-bp-window",
         "#md-bp-avoids .md-bp-avoid",
         "#md-bp-register .md-bp-band",
@@ -769,7 +769,7 @@ test.describe("响应：重活不挡首帧", () => {
       const root = document.getElementById("route-content")!;
       const markers = [
         ".md-an-page .md-page-head",
-        ".md-an-readouts .md-an-readout",
+        ".md-an-page .md-readout-band[data-layout='measured'] > div",
         "#md-an-register .md-an-card",
         "#md-an-picker .md-an-pickrow",
         "#md-an-theory .md-an-titem",
@@ -840,7 +840,7 @@ test.describe("响应：重活不挡首帧", () => {
       const root = document.getElementById("route-content")!;
       const markers = [
         ".md-aa-page .md-page-head",
-        ".md-aa-readouts .md-aa-readout",
+        ".md-aa-page .md-readout-band[data-layout='measured'] > div",
         "#md-aa-primer .md-aa-cstep",
         "#md-aa-atlas .md-aa-type",
         "#md-aa-alignment .md-aa-tip",

@@ -294,7 +294,7 @@ S9.B.pg_power = () => {
     <div class="s9-pw-groups">${S9.PW_BATTERY_GROUPS.map(S9.pwCellGroup).join('')}</div>
     <div class="s9-pw-foot">${F.note(`${P.batteries} 种按电压口径分成 ${P.groupsB} 组：12V 级成组 ${P.pack} 种、单节电芯 ${P.cell} 种；组内保持 core 源顺序。
       卡片大字与 0–4V 电压尺只取原文里的单格 / 单节读数，完整电压串仍照录在「原文电压」行；备注句逐字照录 core。`)}</div>
-  `, { className: 's9-pw-rack', attrs: `aria-labelledby="pw-rack-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 电池柜 / CELL RACK', `${P.batteries} 种 · ${P.groupsB} 组 · 原文照录`) })}`;
+  `, { className: 's9-pw-rack', attrs: `aria-labelledby="pw-rack-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 电池柜 / CELL RACK', `${P.batteries} 种 · ${P.groupsB} 组 · 原文照录`) })}`;
 
   /* ---------- 02 母线台 ---------- */
   const bus = `${F.panel('', '', `
@@ -308,14 +308,14 @@ S9.B.pg_power = () => {
     </div>
     <ol class="s9-pw-rules">${S9.PW_BUS_RULES.map(S9.pwRule).join('')}</ol>
     <div class="s9-pw-foot">${F.note('三节点与两段母线只表达 tip 1–2 的供电关系：13.8V 稳压电源 / 12V 铅酸浮充、足够粗的电源线与可靠接头、按 13.8V 设计的电台；不画熔断、极性与线径数值，这些只出现在 04 应急段。本板不提供电流、压降或线径计算。')}</div>
-  `, { className: 's9-pw-bus', attrs: `aria-labelledby="pw-bus-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 母线台 / 13.8V BUS', '三节点单线图 · 2 条口径 · 原文照录') })}`;
+  `, { className: 's9-pw-bus', attrs: `aria-labelledby="pw-bus-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 母线台 / 13.8V BUS', '三节点单线图 · 2 条口径 · 原文照录') })}`;
 
   /* ---------- 03 安全红线 ---------- */
   const safety = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="pw-safety-h">安全红线：短路与锂电池充电 2 条</h3>
     <ol class="s9-pw-lines">${S9.PW_SAFETY.map(S9.pwSafety).join('')}</ol>
     <div class="s9-pw-foot">${F.note('两条红线的「严禁 / 必须」是原文语气的摘要，整句仍逐字保留在卡片里；本页不给保护板型号、充电电流、电压阈值或熔断规格。')}</div>
-  `, { className: 's9-pw-safety', attrs: `aria-labelledby="pw-safety-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 安全红线 / RED LINES', `${P.safety} 条 · 原文照录 · 不折算阈值`) })}`;
+  `, { className: 's9-pw-safety', attrs: `aria-labelledby="pw-safety-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 安全红线 / RED LINES', `${P.safety} 条 · 原文照录 · 不折算阈值`) })}`;
 
   /* ---------- 04 应急与存放 ---------- */
   const kit = `${F.panel('', '', `
@@ -336,7 +336,7 @@ S9.B.pg_power = () => {
       </div>
     </div>
     <div class="s9-pw-foot">${F.note('四件套与三条要求都是 tip 5–6 的名词摘录：不补电池容量、太阳能板功率、控制器型号或存放百分比；「可选择」表示应急电源的一种组合，不是唯一接法。')}</div>
-  `, { className: 's9-pw-kit', attrs: `aria-labelledby="pw-kit-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 应急与存放 / EMERGENCY &amp; STORAGE', `${P.kit} 件套 · ${P.storage} 条存放要求`) })}`;
+  `, { className: 's9-pw-kit', attrs: `aria-labelledby="pw-kit-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 应急与存放 / EMERGENCY &amp; STORAGE', `${P.kit} 件套 · ${P.storage} 条存放要求`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -362,7 +362,7 @@ S9.B.pg_power = () => {
       </div>
     </div>
     <div class="s9-pw-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-pw-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-pw-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-pw-wiremap" data-layout="${kind}" aria-hidden="true">
@@ -382,7 +382,7 @@ S9.B.pg_power = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题 3 条由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-pw-layouts-foot">${F.note('本页没有筛选、排序、详情、输入或本地存储；电池柜、母线图、安全线与应急链只重排章节，不改变数据。版式只重排，不改变 01 → 04 的读法顺序。')}</div>
-  `, { className: 's9-pw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-pw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -414,7 +414,7 @@ S9.B.pg_power = () => {
     ${F.note(contract.note)}
     ${F.note(`分组、电压尺、母线单线图、红线语气摘要与应急四件套都是版式层：core 只有 ${P.batteries} 种电池（${P.batteries * 3} 段）与 ${P.tips} 条要点（${P.tips} 段），共 ${P.segments} 段原文；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（CELL RACK / 13.8V BUS / RED LINES / EMERGENCY & STORAGE）是设计标注，不是产品译文。')}
-  `, { className: 's9-pw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -432,7 +432,7 @@ S9.B.pg_power = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 静态速查 · 无输入') })}`;
+  `, { className: 's9-pw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 静态速查 · 无输入') })}`;
 
   return `
   ${F.frame()}

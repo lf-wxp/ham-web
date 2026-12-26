@@ -247,7 +247,7 @@ S9.B.pg_nvis = () => {
       </div>
     </div>
     <div class="s9-nvis-foot">${F.note('NVIS 的定义与原理逐字取 crates/core；“0–500 km 盲区补位”“正上方 · 近乎垂直反射”只是把原文里的词提到可扫读的位置。')}</div>
-  `, { className: 's9-nvis-path', attrs: `aria-label="01 垂直路径" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 垂直路径 / VERTICAL PATH', `核心概念 ${pathConcepts[0].no}–${pathConcepts[1].no} · 原文照录`) })}`;
+  `, { className: 's9-nvis-path', attrs: `aria-label="01 垂直路径" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 垂直路径 / VERTICAL PATH', `核心概念 ${pathConcepts[0].no}–${pathConcepts[1].no} · 原文照录`) })}`;
 
   /* ---------- 02 频率窗口 ---------- */
   const freq = `${F.panel('', '', `
@@ -273,7 +273,7 @@ S9.B.pg_nvis = () => {
       </div>
     </div>
     <div class="s9-nvis-foot">${F.note('1.8–7.5 MHz 与昼夜波段逐字取 crates/core；窗口行只把原文里的四个波段名提到可扫读的位置，不新增波段边界或时刻表。')}</div>
-  `, { className: 's9-nvis-freq', attrs: `aria-label="02 频率窗口" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 频率窗口 / FREQUENCY WINDOW', `核心概念 ${freqConcepts[0].no}–${freqConcepts[1].no} · 1 个 MHz 读数`) })}`;
+  `, { className: 's9-nvis-freq', attrs: `aria-label="02 频率窗口" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 频率窗口 / FREQUENCY WINDOW', `核心概念 ${freqConcepts[0].no}–${freqConcepts[1].no} · 1 个 MHz 读数`) })}`;
 
   /* ---------- 03 低架天线 ---------- */
   const form = (kind, label) => `<div class="s9-nvis-form" data-form="${kind}">
@@ -299,7 +299,7 @@ S9.B.pg_nvis = () => {
         <p class="s9-nvis-low-note">三种形态只是原文列举；本页不提供振子长度、馈电或匹配计算。</p>
       </div>
     </div>
-  `, { className: 's9-nvis-low', attrs: `aria-label="03 低架天线" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 低架天线 / LOW WIRE', `核心概念 ${antennaConcept.no} · 3 种形态`) })}`;
+  `, { className: 's9-nvis-low', attrs: `aria-label="03 低架天线" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 低架天线 / LOW WIRE', `核心概念 ${antennaConcept.no} · 3 种形态`) })}`;
 
   /* ---------- 04 应用与要点 ---------- */
   const tip = (t) => `<li class="s9-nvis-note" data-tone="${t.tone}">
@@ -329,7 +329,7 @@ S9.B.pg_nvis = () => {
       <ol class="s9-nvis-note-list">${S9.NVIS_TIPS.map(tip).join('')}</ol>
     </div>
     <div class="s9-nvis-foot">${F.note('四条要点逐字取 crates/core；应急 / 取舍 / 增强 / 选段四枚旗标只取原文里的词。本页不提供场强预测、天线计算或频率协调。')}</div>
-  `, { className: 's9-nvis-notes', attrs: `aria-label="04 应用与要点" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 应用与要点 / FIELD NOTES', `${P.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-nvis-notes', attrs: `aria-label="04 应用与要点" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 应用与要点 / FIELD NOTES', `${P.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -355,7 +355,7 @@ S9.B.pg_nvis = () => {
       </div>
     </div>
     <div class="s9-nvis-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-nvis-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-nvis-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-nvis-wire" data-layout="${kind}" aria-hidden="true">
@@ -377,7 +377,7 @@ S9.B.pg_nvis = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-nvis-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-nvis-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-nvis-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -404,7 +404,7 @@ S9.B.pg_nvis = () => {
     ${F.note(contract.note)}
     ${F.note('覆盖盘、路径剖面、昼夜波段窗、低架形态与取舍条都是版式层：core 只有 5 + 4 条原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-nvis-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-nvis-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -422,7 +422,7 @@ S9.B.pg_nvis = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-nvis-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-nvis-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

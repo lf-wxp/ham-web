@@ -93,7 +93,11 @@ pub(super) fn ContestAnalysis(
                     {tp("contest.analysis-best-hour", b.qsos, &[&b.qsos.to_string(), &clock(b.start)])}
                   </p>
                 })}
-                <Table class="text-sm" wrapper_class="max-h-96 border">
+                <Table
+                  aria_label=crate::ui::TextValue::i18n("contest.analysis-hourly")
+                  class="text-sm"
+                  wrapper_class="max-h-96 border"
+                >
                   <TableHead class="sticky top-0 z-10 bg-card text-xs text-muted-foreground">
                     <TableRow class="border-b">
                       <TableHeader class="whitespace-nowrap px-3 py-2 font-normal">{move || t("contest.analysis-hour")}</TableHeader>

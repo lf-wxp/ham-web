@@ -420,7 +420,7 @@ S9.B.pg_ardf = () => {
       <span class="s9-ardf-out-note">${F.tag('≥ 2 条方位线')}${F.tag('到 03 交汇定位')}</span>
     </div>
     <div class="s9-ardf-foot">${F.note('4 条概念逐字照录 core；编号 01–04 与「信号源 → 传感器 → 定位方法 → 交汇点」的顺序是呈现派生：ARDF 独立作定义，其余三条按信号链排列，不表示操作步骤。')}</div>
-  `, { className: 's9-ardf-chain', attrs: `aria-labelledby="ardf-chain-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 测向链路 / DF CHAIN', `${C.concepts} 条概念 · 原文照录`) })}`;
+  `, { className: 's9-ardf-chain', attrs: `aria-labelledby="ardf-chain-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 测向链路 / DF CHAIN', `${C.concepts} 条概念 · 原文照录`) })}`;
 
   /* ---------- 02 竞赛频段 ---------- */
   const bandsPanel = `${F.panel('', '', `
@@ -441,7 +441,7 @@ S9.B.pg_ardf = () => {
       </article>`).join('')}
     </div>
     <div class="s9-ardf-foot">${F.note('「2m / 144 MHz」与「80m / 3.5 MHz」是把 core 原文的括注拆成两枚读数，整串仍保留在每张卡底部；环形字形只表达「较小 / 较大」的尺寸差异，不按波长比例，也不表示增益或方向图。')}</div>
-  `, { className: 's9-ardf-bands', attrs: `aria-labelledby="ardf-bands-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 竞赛频段 / CONTEST BANDS', `${C.bands} 个频段 · 原文照录`) })}`;
+  `, { className: 's9-ardf-bands', attrs: `aria-labelledby="ardf-bands-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 竞赛频段 / CONTEST BANDS', `${C.bands} 个频段 · 原文照录`) })}`;
 
   /* ---------- 03 交汇定位 ---------- */
   const fixPanel = `${F.panel('', '', `
@@ -476,7 +476,7 @@ S9.B.pg_ardf = () => {
       ${S9.ardfResult()}
     </div>
     <div class="s9-ardf-foot">${F.note('结果全部来自 crates/core::df_fix 的局部切平面最小二乘与 95% 椭圆；本板样本 354 m × 344 m 是按三行样本预先算出的核对值。产品页默认全空，首屏只给「至少填两条方位线才能交汇。」；椭圆长半轴超过 50 km 时提示别把交点当真，方位线落在测向点身后时提示核对 180°。')}</div>
-  `, { className: 's9-ardf-fix', attrs: `id="ardf-fix" aria-labelledby="ardf-fix-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 交汇定位 / CROSS FIX', `${C.rows} 条方位线 · ≥2 条可解 · 本地计算`) })}`;
+  `, { className: 's9-ardf-fix', attrs: `id="ardf-fix" aria-labelledby="ardf-fix-h" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead('03 交汇定位 / CROSS FIX', `${C.rows} 条方位线 · ≥2 条可解 · 本地计算`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -504,7 +504,7 @@ S9.B.pg_ardf = () => {
       </div>
     </div>
     <div class="s9-ardf-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-ardf-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-ardf-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 结果状态（设计板专用） ---------- */
   const statesPanel = `${F.panel('', '', `
@@ -518,7 +518,7 @@ S9.B.pg_ardf = () => {
       </article>`).join('')}
     </div>
     <div class="s9-ardf-foot">${F.note('六态来自现有代码：待输入 / 非法输入 / 平行 / 有解 / 椭圆过大 / 身后。FIX 态没有独立句子，展示 03 的四行读数；BEHIND 显示 1 条方位线的样本实例，产品文案用复数占位 {}。结果区统一挂 aria-live="polite"，误差字段越界时 aria-invalid="true"。')}</div>
-  `, { className: 's9-ardf-states-panel', rawBody: true, head: F.panelHead('结果状态 / RESULT STATES', '6 态 · 文案逐字 · 设计板专用') })}`;
+  `, { className: 's9-ardf-states-panel', flush: true, head: F.panelHead('结果状态 / RESULT STATES', '6 态 · 文案逐字 · 设计板专用') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-ardf-wire" data-layout="${kind}" aria-hidden="true">
@@ -538,7 +538,7 @@ S9.B.pg_ardf = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-ardf-layouts-foot">${F.note('本页有 16 个输入框与一块 aria-live 结果区，因此除版式外还要画空态 / 错误 / 平行 / 有解 / 告警五种结果状态；输入本身不写 URL、不落盘、不发请求。')}</div>
-  `, { className: 's9-ardf-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ardf-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -567,7 +567,7 @@ S9.B.pg_ardf = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = 4 个概念名 + 4 段说明 + 2 个频段名 + 2 段说明；${C.trans} 个译键不含 ARDF 缩写。信号链编号、信号源 / 传感器 / 定位方法标签、两枚频段读数、环形字形、方位盘与几何示意都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本板不请求题库、不读存档。区块英文小标（DF CHAIN / CONTEST BANDS / CROSS FIX）是设计标注，不是产品译文。')}
-  `, { className: 's9-ardf-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ardf-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -585,7 +585,7 @@ S9.B.pg_ardf = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ardf-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ + F-TOOLS', 'read 族骨架 · tools 型交互') })}`;
+  `, { className: 's9-ardf-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ + F-TOOLS', 'read 族骨架 · tools 型交互') })}`;
 
   return `
   ${F.frame()}

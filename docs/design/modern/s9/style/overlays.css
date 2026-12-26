@@ -49,7 +49,7 @@
 .s9-palette-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 14px 16px;
   position: relative;
 }
@@ -71,7 +71,7 @@
   grid-template-columns: 54px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 9px 16px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
   cursor: pointer;
@@ -85,14 +85,14 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--muted);
 }
-.s9-palette-empty { padding: 34px 16px; text-align: center; font-family: var(--font-mono); letter-spacing: .16em; color: var(--muted); }
+.s9-palette-empty { padding: 32px 16px; text-align: center; font-family: var(--font-mono); letter-spacing: .16em; color: var(--muted); }
 .s9-drawer {
   position: fixed;
   z-index: var(--z-panel);
@@ -106,9 +106,9 @@
   overflow: auto;
   animation: s9-slide var(--dur) var(--ease) both;
 }
-.s9-drawer-group { margin-bottom: 22px; }
-.s9-drawer-group > .s9-label { display: block; margin-bottom: 10px; }
-.s9-drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.s9-drawer-group { margin-bottom: 20px; }
+.s9-drawer-group > .s9-label { display: block; margin-bottom: 8px; }
+.s9-drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .s9-modal {
   position: fixed;
   z-index: var(--z-modal);
@@ -121,7 +121,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r5);
   background: var(--surface);
-  padding: 22px;
+  padding: 20px;
   box-shadow: var(--shadow-pop);
   animation: s9-pop var(--dur) var(--ease) both;
 }
@@ -131,7 +131,7 @@
   right: 18px;
   bottom: 18px;
   max-width: min(320px, calc(100vw - 36px));
-  padding: 9px 16px;
+  padding: 8px 16px;
   border: 1px solid var(--accent);
   border-radius: var(--r2);
   background: var(--surface);
@@ -216,7 +216,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 16px;
+  padding: 8px 16px;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
@@ -239,12 +239,12 @@
   white-space: nowrap;
 }
 .s9-cmd-title mark,
-.s9-cmd-sub mark { padding: 0 1px; border-radius: 1px; background: var(--blue-mark); color: var(--fg); }
+.s9-cmd-sub mark { padding: 0 0px; border-radius: 1px; background: var(--blue-mark); color: var(--fg); }
 .s9-cmd-bars { display: flex; gap: 2px; width: 54px; flex: none; }
 .s9-cmd-bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--line-strong); }
 .s9-cmd-bars i[data-on='1'] { background: var(--accent); }
 .s9-cmd-group {
-  padding: 10px 16px 4px;
+  padding: 8px 16px 4px;
   border-bottom: 1px solid var(--rule);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -254,7 +254,7 @@
 .s9-cmd-empty { padding: 24px 16px; color: var(--muted); font-family: var(--font-mono); font-size: var(--text-xs); text-align: center; }
 .s9-cmd-detail {
   margin: 8px 16px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--blue);
   border-radius: var(--r2);
   background: var(--blue-wash);
@@ -263,5 +263,5 @@
 }
 .s9-cmd-detail[hidden] { display: none; }
 .s9-cmd-detail b { color: var(--fg); }
-.s9-dlg-results .s9-cmd-row { padding: 7px 12px; }
+.s9-dlg-results .s9-cmd-row { padding: 8px 12px; }
 .s9-dlg-stage > .s9-cmd { height: 100%; }

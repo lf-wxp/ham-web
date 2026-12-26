@@ -31,7 +31,7 @@
 ## 1. 三条底线
 
 1. **页面里不写原生表单元素**，也不写类名工厂（`input_class` 已删除；`button_class` 只允许
-   `Button` / `ButtonLink` 内部与 §10 清单里的几处例外使用），更不新增本地 `const INPUT` / `CHIP_ON`。
+   `ui/` 内部与 §10.2 登记的两处动态变体使用），更不新增本地 `const INPUT` / `CHIP_ON`。
    外观规则见 §2。
 2. **标签关联、无障碍名、多语言文案**是组件与调用点**共同**的责任，缺一样都算没写完
    （e2e 也靠它们定位，见 §6）。
@@ -748,9 +748,9 @@ Tailwind 的 `sm` / `md` / `lg` / `xl` 之外，只多两档：`xs`（400px）�
 - **横向滚动**只出现在宽表格：`Table` 自带 `overflow-x-auto` + 调用点给 `min-w-[…px]`；
   不要在页面里再包一层 `overflow-x-auto`，也不要为了「不横滚」把列删掉（`mobile_overflow`
   守的是**整页**不横滚，表格内部横滚是预期行为）。
-  容器**溢出时自动**变成 `tabindex="0"` + `role="region"`（配 `aria_label` 命名）：
-  键盘用户否则没有任何手段横向滚动宽表（WCAG 2.1.1）。不溢出的短表不进 Tab 序，
-  不需要调用方传参。滚动容器内的焦点环改成内缩（`outline-offset: -3px`），
+  容器**横向或纵向溢出时自动**变成 `tabindex="0"` + `role="region"`（配 `aria_label` 命名）。
+  限高长表也能用键盘滚动（WCAG 2.1.1）；筛选后内容放得下就退出 Tab 序。
+  不要在页面固定停靠点。滚动容器内的焦点环改成内缩（`outline-offset: -3px`），
   否则行内按钮的 2px 虚线 + 3px 偏移会被容器裁掉上下两条边。
   **三列以上、或有整句说明列的表必须给 `min-w-[…]`**（按列数与最长一列取，常见 `40rem`–`48rem`）。
   不给的话窄屏不会横滚，而是把列均分剩余宽度：`/rig-reviews` 的「测法」列在 320px 下
@@ -844,18 +844,18 @@ live region。队尾入队不会重置当前消息计时，只有队首身份变
 `var(--page-max)`（= 75rem / 1200px，定义在 `style/input.css`）。现代风的 `--md-page-max`
 也取同一个变量，所以两套皮肤的版心同宽 —— 改宽度只改 `--page-max` 一行。
 
-自检见 §11 的 ⑧（输出是一份**很短的封闭清单**，当前 **10 行 / 9 个文件**，逐条对得上即可；
+自检见 §11 的 ⑧（输出是一份**很短的封闭清单**，当前 **9 行 / 8 个文件**，逐条对得上即可；
 出现新行就说明又手抄了一份容器）。
 
 这份清单现在是**机械守着**的（`cargo make check-ui`）：清单外出现 `max-w-*` / `container` 会红，
-清单内的**数量漂移**（期望 10 处 / 9 文件）也会红 —— 合法新增要同时改上面这张表与
+清单内的**数量漂移**（期望 9 处 / 8 文件）也会红 —— 合法新增要同时改上面这张表与
 `crates/tools/src/ui_check.rs` 里的 `WIDTH_ALLOWED`：
 
 | 位置 | 为什么允许 |
 |---|---|
 | `components/common/page_header.rs` | 页头宽度就在这里定义（`page_container.rs` 用 `cn(&[…])` 拼类名，不出现在这条 grep 里） |
 | `app/pixel_footer.rs`、`components/common/bottom_bar.rs` | 外壳与正文左边缘对齐（页脚按风格拆成两份，现代版走 `md-*`，不受这条约束） |
-| `pages/mistakes/mistakes_page.rs`、`pages/bookmarks/bookmarks_page.rs`、`pages/qsl_labels/qsl_labels_page.rs`（2 处：筛选工具条 + 未设置呼号提示行）、`pages/daily_challenge.rs`（吸顶计时条） | `PageHeader` 的 children 行，与标题行对齐 |
+| `pages/mistakes/mistakes_page.rs`、`pages/qsl_labels/qsl_labels_page.rs`（2 处：筛选工具条 + 未设置呼号提示行）、`pages/daily_challenge.rs`（吸顶计时条） | `PageHeader` 的 children 行，与标题行对齐 |
 | `components/navigation/nav_bar.rs`（1 处 `max-w-5xl`） | 顶栏与正文同版心（`px-4` 也一致），理由见上 |
 | `app/storage_warning.rs` | 全站横幅，复刻页头行的宽度 |
 
@@ -1029,11 +1029,11 @@ live region。队尾入队不会重置当前消息计时，只有队首身份变
 ## 10. 例外清单：刻意保留的原生元素
 
 规范之外**有意留下**的地方都在这里。每一处都在代码里写了 `刻意的例外` 注释，
-`grep -rn "刻意的例外" crates/app/src` 可列全（当前 **13 条注释 / 13 个文件**；
+`grep -rn "刻意的例外" crates/app/src` 可列全（以实际调用点为准；
 `pagination.rs` 那条只是解释「为什么不收录」，不是例外本身）。
-大多数走 `button_class` + 原生元素，另有几处用
+其中两处走 `button_class` + 原生元素，另有几处用
 `cn` / 原生类名（`dx_spots.rs` 的表格行按钮）、共用吸顶骨架常量
-（`page_header.rs`、`print_page.rs`）或保留整表原生 `<table>`（`bands_page.rs`）—— 各有理由见下表；
+（`page_header.rs`、`print_page.rs`）或保留整表原生 `<table>`（`bands/pixel.rs`）—— 各有理由见下表；
 **新写界面不要模仿它们**，它们各自的理由如下。
 
 确认类弹窗不在例外之列：破坏性操作的二次确认已全部收口到 `ui::confirm`（全局 `ConfirmRoot`），
@@ -1055,18 +1055,17 @@ label 的 `has-[:focus-visible]:ring-2` 显示。**页面里不要再手写拖�
 | 位置 | 为什么保留原生元素 |
 | --- | --- |
 | `components/navigation/group_menu.rs` | 「考试中心」「知识库」「工具」三个下拉开关（三个菜单共用一个组件，同一条注释，渲染出 3 个 `<button>`）：它们是电台面板的波段键（`.pxl-band-key`，不用 `button_class`），当前分组要随路由动态打 `data-active`，`Button` 的类名是静态的；面板是分组侧栏 + 条目区，见文件头 |
-| `pages/callsign_copy.rs` | 两个模式按钮：选中态切 `variant` |
 | `components/exam/answer_card_sheet.rs` | 答题卡筛选按钮：当前筛选切 `variant` |
 | `pages/home/cards_card.rs` | 「今日待复习」入口：有待复习时切 `variant` |
 | `pages/dx_spots.rs` | 热点表格行内的紧凑内容按钮（呼号 + 国家两行）：像素按钮的高度与内边距会把行高撑开、破坏表格密度 |
 | `components/common/page_header.rs` | 吸顶骨架 `PAGE_HEADER_BAR` 常量：全站页头只有这一份骨架类名，打印页等「纸宽坐标系」的页头也复用它，吸顶偏移只在这一处改；窄屏折叠区的类名常量（`FOLD` / `FOLD_BODY` / `FOLD_BODY_ACTIONS`）也在同一个文件里（见 §4「窄屏折叠页头」） |
 | `pages/print_sheet/print_page.rs` | 打印页量的是纸宽（`max-w-[210mm]`），不套 `PageHeader`；吸顶骨架与全站共用 `PAGE_HEADER_BAR`，偏移保持单一来源 |
-| `pages/bands/bands_page.rs` | 波段表的 tbody 有大量动态 `rowspan` / `colspan`（按波段跨行合并单元格），`TableCell` 的静态 `colspan: u32` 表达不了，整表保留原生 `<table>` |
+| `pages/bands/pixel.rs` | 波段表的 tbody 有大量动态 `rowspan` / `colspan`（按波段跨行合并单元格），`TableCell` 的静态 `colspan: u32` 表达不了；保留原生 `<table>`，外层仍用 `ScrollRegion` |
 | `ui/pagination.rs` | 页码按钮的「当前页高亮」靠 `aria-current` 属性动态切换，`Button` 的 `class` 是静态串、也没有 `aria_current` 通道；分页条住在 `ui/` 里，样式与 `Button` 同源（`button_class`） |
 | `components/question_card.rs` | 现代风的朗读按钮是原生 `<button class="md-icon-btn">`：`ui::Button` 只产出像素类名，现代控件在 `kit_modern/`（见 `docs/ui/decisions.md` §5）。对齐点：`type="button"`、必有 `aria-label`、不拦截键盘事件 |
 
-它们连同 `Button` / `ButtonLink` 内部都继续用 `button_class` —— **`ui::button_class` 是这套
-组件的底座，不要删**。
+`ui/` 外只有答题卡筛选、首页待复习入口直接调用 `button_class`，其余文件由 `check-ui`
+拦截。互斥模式用 `ChipGroup` + `Chip`，切换整块视图用 `Tabs`，不靠切换按钮外观表示选中。
 
 ### 10.2b 现代风的原生输入框（仅两处）
 
@@ -1093,7 +1092,6 @@ label 的 `has-[:focus-visible]:ring-2` 显示。**页面里不要再手写拖�
 | morse 大圆键 | `pages/morse/morse_key.rs` 的 `MorseKey`（`koch_trainer` / `morse_trainer` 的试听键、`send_trainer` 的长按发报键共用） | 要 `pointerdown` / `pointerup` / `pointerleave` 一组事件，`Button` 没有这条通道。外观是 `pxl-btn pxl-btn-primary`，「播放中 / 按住中」由 `data-state="active"` 驱动按下态，不做缩放（原先的 `animate-ping` 扩散圈也是缩放，已换成内框逐帧闪烁） |
 | 二级子分类项 | `pages/browse/browse_page.rs` 的 `ml-4` 缩进项 | 刻意更轻的选中态（`bg-accent`，不是主色填充），与一级项的重量分级 |
 | 导航胶囊 / 快捷入口 | `pages/tools/tools_page.rs` 的工具条、`mistakes` 的薄弱分类 | 是「跳到某处」，没有选中态 |
-| chip 旁带第二个按钮 | `pages/bookmarks/bookmarks_page.rs` 的分组筛选（每个 chip 带「×」删除） | `Chip` 内不能嵌套按钮 |
 | 句内文字链接按钮 | `pages/practice/view.rs` 空态的「练习全部题目」 | 是句内下划线样式，不是按钮 |
 | 药丸操作按钮 | `pages/morse/pill_button.rs`（「重播 / 跳过 / 结束本轮 / 显示答案」四处） | 扁平药丸（透明底 + 1px 边框，无 `pxl-btn` 的凸起描边与硬投影）：这几个是练习页里的次要动作，凸起按钮会抢走中央大圆键的注意力。四处逐字相同，已由该业务组件收敛 |
 
@@ -1124,8 +1122,8 @@ cd crates/app/src
 grep -rn --include='*.rs' --exclude-dir=ui -E '^const (INPUT|TEXTAREA): ' .
 # ② 原生表单元素：应为 0（拖放区在 ui::FileDropZone 里，见 §10.1；check-ui 已拦）
 grep -rn --include='*.rs' --exclude-dir=ui -E '<input|<select|<textarea' .
-# ③ 类名工厂：input_class 应为 0（工厂已删；check-ui 已拦）
-grep -rn --include='*.rs' --exclude-dir=ui -c 'input_class(' . | grep -v ':0$'
+# ③ 类名工厂：input_class 应为 0；button_class 仅 §10.2 两个文件（check-ui 已拦）
+grep -rnE --include='*.rs' --exclude-dir=ui '(input|button)_class[[:space:]]*\(' .
 # ④ 手写 chip 的样式常量：应为 0（check-ui 已拦）
 grep -rln --include='*.rs' --exclude-dir=ui 'CHIP_ON' .
 # ⑤ 已失效的圆角类：应为 0（卡片皮肤改用 `pxl-card` 标记，见 §2；check-ui 已拦）

@@ -140,9 +140,7 @@ test.describe("简语速查：现代风", () => {
 
     await expect(feedback).toHaveText(/^\s*(正确！|正确答案：)/);
     // 同一个节点原地换字（实时区域常驻），不是卸了再建。
-    expect(await feedback.elementHandle().then((h) => h!.evaluate((a, b) => a === b, live))).toBe(
-      true,
-    );
+    expect(await feedback.evaluate((node, before) => node === before, live)).toBe(true);
     for (let i = 0; i < 4; i++) await expect(options.nth(i)).toBeDisabled();
     await expect(drill.getByRole("button", { name: "下一题" })).toBeFocused();
     // 答对项一定带「正确」文字，不只靠颜色。
@@ -152,10 +150,14 @@ test.describe("简语速查：现代风", () => {
       "aria-hidden",
       "true",
     );
-    await expect(drill.locator(".md-drill-head .md-drill-score")).toHaveText(/对 [01] · 错 [01]/);
+    const score = drill.locator(".md-drill-head .md-drill-score");
+    await expect(score).toHaveText(/^(对 1 · 错 0|对 0 · 错 1)$/);
+    const afterAnswer = await score.innerText();
 
     await drill.getByRole("button", { name: "下一题" }).click();
     await expect(feedback).toContainText("选择后立即判分");
+    expect(await feedback.evaluate((node, before) => node === before, live)).toBe(true);
+    await expect(score).toHaveText(afterAnswer);
     for (let i = 0; i < 4; i++) await expect(options.nth(i)).toBeEnabled();
   });
 
@@ -168,7 +170,7 @@ test.describe("简语速查：现代风", () => {
     for (let i = 0; i < 4; i++) await expect(options.nth(i)).toHaveText(/^Q[A-Z]{2}$/);
     await options.first().click();
     await expect(reverse.locator(".md-drill-feedback")).toHaveText(/^\s*(正确！|正确答案：)/);
-    await expect(reverse.locator(".md-drill-head .md-drill-score")).toHaveText(/对 [01] · 错 [01]/);
+    await expect(reverse.locator(".md-drill-head .md-drill-score")).toHaveText(/^(对 1 · 错 0|对 0 · 错 1)$/);
     await expect(forward.locator(".md-drill-head .md-drill-score")).toHaveText("对 0 · 错 0");
   });
 

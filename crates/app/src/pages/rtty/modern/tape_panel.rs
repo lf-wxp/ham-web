@@ -3,28 +3,30 @@
 use ham_web_core::rtty::RTTY_TIPS;
 use leptos::prelude::*;
 
-use super::tip_row::TipRow;
-use super::tips_meta_text;
-use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use super::TIP_META;
+use crate::kit_modern::TipsPanelClasses;
+use crate::kit_modern::knowledge_parts::ModernDomainTipsPanel;
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn TapePanel() -> impl IntoView {
-  let rows = (0..RTTY_TIPS.len())
-    .map(|index| view! { <TipRow index=index /> })
-    .collect_view();
+  let classes = TipsPanelClasses {
+    panel: "md-rt-tips",
+    list: "md-rt-tape",
+    row: "md-rt-tip",
+    number: "md-rt-tip-no md-mono",
+    tag: "md-rt-tip-tag",
+    text: "md-rt-tip-text",
+  };
 
   view! {
-    <ModernPanel
-      class="md-rt-tips"
-      title_tag=PanelTitleTag::H2
-      flush=true
+    <ModernDomainTipsPanel
+      classes=classes
+      key_class="md-rt-tip-key md-mono"
       title=TextValue::i18n("knowledge.rt-tips-panel")
-      meta=TextValue::from(Signal::derive(tips_meta_text))
-    >
-      <div class="md-rt-tape">{rows}</div>
-      <ModernPanelFoot>{move || t("knowledge.rt-tips-foot")}</ModernPanelFoot>
-    </ModernPanel>
+      tips=RTTY_TIPS
+      domains=&TIP_META
+      foot=TextValue::i18n("knowledge.rt-tips-foot")
+    />
   }
 }

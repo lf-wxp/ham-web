@@ -390,7 +390,7 @@ S9.B.pg_antenna_farm = () => {
     <p class="s9-af-intro-p">六条要素按 core 原顺序切成三段，每段两条：先量场地、再列天线清单，然后排间距与高度，最后决定馈线怎么走、天线怎么切。F1–F6 与总图的 A1–A6 一一对应；分组只影响排列，不改写原文。</p>
     <div class="s9-af-groups">${S9.AF_GROUPS.map(S9.afGroup).join('')}</div>
     <div class="s9-af-foot">${F.note('6 条来自 ham_web_core::antenna_farm::FARM_FACTORS（术语 + 说明，共 12 段）；antenna_farm_data_populated 断言至少 5 条且要点非空。F1–F6、A1–A6、三段名与英文小标都是呈现派生，原文整句仍在每条里。')}</div>
-  `, { className: 's9-af-plan', attrs: `aria-labelledby="af-plan-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.plan, `${C.factors} 条 · ${C.groups} 段 · 原文照录`) })}`;
+  `, { className: 's9-af-plan', attrs: `aria-labelledby="af-plan-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.plan, `${C.factors} 条 · ${C.groups} 段 · 原文照录`) })}`;
 
   /* ---------- 02 实践要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -398,7 +398,7 @@ S9.B.pg_antenna_farm = () => {
     <p class="s9-af-intro-p">四条要点各补一类规划要素没覆盖的动作：正交布置减少互耦、带通滤波器隔离多机、记录谐振点与驻波比、塔与天线统一接地。每条右下只标「对应要素」编号，方便回到 01 与总图。</p>
     <div class="s9-af-tips">${S9.AF_TIPS.map(S9.afTip).join('')}</div>
     <div class="s9-af-foot">${F.note('4 条来自 ham_web_core::antenna_farm::FARM_TIPS。T1–T4、标题与四个小图只服务扫读：小图不写频率、间距、驻波比或接地电阻，也不表示施工顺序。')}</div>
-  `, { className: 's9-af-tips-panel', attrs: `aria-labelledby="af-tips-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.tips, `${C.tips} 条 · 原文照录 · 与要素互为索引`) })}`;
+  `, { className: 's9-af-tips-panel', attrs: `aria-labelledby="af-tips-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.tips, `${C.tips} 条 · 原文照录 · 与要素互为索引`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const quizCells = [1, 2, 3]
@@ -429,7 +429,7 @@ S9.B.pg_antenna_farm = () => {
         <p class="s9-note">AntennaFarmPage 只挂 KnowledgePage / ConceptsSection / BulletSection，未使用 ProvenanceNote；${C.segments} 段数据为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-af-after', attrs: `aria-labelledby="af-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
+  `, { className: 's9-af-after', attrs: `aria-labelledby="af-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.AF_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -472,7 +472,7 @@ S9.B.pg_antenna_farm = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：6 条要素、4 条要点、3 题 + 3 条；总图与长原文换行不截断，不横向滚。')}
     </div>
     <div class="s9-af-layouts-foot">${F.note('旧页没有图，只有两列定义网格与四条项目符号；新页仍只有一套信息结构（总图 → 六条要素 → 四条要点 → 页尾），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-af-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-af-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -501,7 +501,7 @@ S9.B.pg_antenna_farm = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('6 条要素、4 条要点是 core 的编译期表；分组、编号、锚点与总图是呈现派生，不改写任何读数，也不新增工程数值。')}
-  `, { className: 's9-af-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-af-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -520,7 +520,7 @@ S9.B.pg_antenna_farm = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-farm-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-af-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-af-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -538,7 +538,7 @@ S9.B.pg_antenna_farm = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-af-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族版式 · tools 签名') })}`;
+  `, { className: 's9-af-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族版式 · tools 签名') })}`;
 
   return `
   ${F.frame()}

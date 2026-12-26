@@ -47,7 +47,7 @@
   /* ---------- 页头用途分流：只做索引，不复制模式卡正文 ---------- */
   .md-mdm-routes {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -57,8 +57,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -68,7 +68,7 @@
   .md-mdm-split {
     display: flex;
     height: 5px;
-    margin: 8px 0 7px;
+    margin: var(--md-space-2) 0 var(--md-space-1-5);
     overflow: hidden;
     /* 设计板 1px 圆角：现代风圆角阶梯最小 4px，减 3px 换算。 */
     border-radius: calc(var(--md-r-xs) - 3px);
@@ -93,8 +93,8 @@
     display: grid;
     grid-template-columns: 8px minmax(0, 1fr) auto;
     align-items: baseline;
-    column-gap: 7px;
-    padding: 4px 0 5px;
+    column-gap: var(--md-space-1-5);
+    padding: var(--md-space-1) 0 var(--md-space-1);
   }
 
   .md-mdm-route-row + .md-mdm-route-row {
@@ -139,9 +139,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
-    margin-top: 3px;
-    padding-top: 7px;
+    gap: var(--md-space-1) var(--md-space-1-5);
+    margin-top: var(--md-space-0-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -170,7 +170,7 @@
 
   /* ---------- 带宽轴：与模式行共用同一组左右边界 ---------- */
   .md-mdm-axis {
-    padding: 8px 16px 10px;
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     background-color: var(--md-surface-2);
   }
 
@@ -178,7 +178,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-mdm-axis-title {
@@ -196,7 +196,7 @@
   .md-mdm-axis-track {
     position: relative;
     height: 24px;
-    margin: 8px 0 0 calc(var(--md-mdm-no) + var(--md-mdm-gap));
+    margin: var(--md-space-2) 0 0 calc(var(--md-mdm-no) + var(--md-mdm-gap));
     border-top: 1px solid var(--md-border-strong);
   }
 
@@ -248,8 +248,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
     background-color: var(--md-surface-2);
   }
 
@@ -306,13 +306,13 @@
       "no bar bar"
       "no text text";
     column-gap: var(--md-mdm-gap);
-    padding: 12px 16px 13px;
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
   .md-mdm-mode-no {
     grid-area: no;
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
     /* 设计板 --line-strong 在浅色下对卡面仅 1.6:1；序号是可见文字，改用次要文字色保证 AA。 */
     color: var(--md-fg-muted);
     font-size: 16px;
@@ -324,7 +324,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
   }
 
@@ -340,7 +340,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     font-size: var(--md-text-3xs);
@@ -370,7 +370,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     font-size: var(--md-text-3xs);
@@ -400,7 +400,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 1px;
+    gap: 0;
     justify-self: end;
   }
 
@@ -427,7 +427,7 @@
 
   .md-mdm-bar {
     grid-area: bar;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
   }
 
   .md-mdm-track {
@@ -476,8 +476,8 @@
     grid-area: text;
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 6px 20px;
-    margin-top: 10px;
+    gap: var(--md-space-1-5) var(--md-space-5);
+    margin-top: var(--md-space-2-5);
   }
 
   .md-mdm-field {
@@ -492,7 +492,7 @@
   }
 
   .md-mdm-field-value {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -508,13 +508,13 @@
   .md-mdm-found-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-mdm-found {
     min-width: 0;
-    padding: 12px 14px;
+    padding: var(--md-space-3) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -532,7 +532,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-mdm-found-name {
@@ -546,7 +546,7 @@
     display: inline-flex;
     align-items: center;
     height: 19px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     font-size: var(--md-text-3xs);
@@ -571,7 +571,7 @@
   }
 
   .md-mdm-found-desc {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.75;
@@ -582,9 +582,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    padding-top: 9px;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-2-5);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
@@ -595,7 +595,7 @@
   }
 
   .md-mdm-found-chip {
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -668,14 +668,14 @@
         "no readout"
         "bar bar"
         "text text";
-      padding: 12px 13px 13px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-mdm-readout {
       align-items: flex-start;
       justify-self: start;
       max-width: none;
-      margin-top: 5px;
+      margin-top: var(--md-space-1);
     }
 
     .md-mdm-readout-value {
@@ -683,7 +683,7 @@
     }
 
     .md-mdm-axis {
-      padding: 8px 13px 10px;
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-mdm-axis-track {
@@ -700,7 +700,7 @@
     }
 
     .md-mdm-lane-head {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-panel-pad);
     }
 
     .md-mdm-lane-count {
@@ -709,7 +709,7 @@
 
     .md-mdm-found-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
   }
 }

@@ -71,7 +71,7 @@
   /* ---------- 接收屏：一帧静止图像被逐行扫出 ---------- */
   .md-sv-monitor {
     width: 100%;
-    padding: 8px 10px 7px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -81,8 +81,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -90,7 +90,7 @@
   }
 
   .md-sv-screen {
-    margin-top: 7px;
+    margin-top: var(--md-space-1-5);
     overflow: hidden;
     border: 1px solid var(--md-border-strong);
     /* 设计板 2px 圆角：现代风圆角阶梯最小 4px，减 2px 换算。 */
@@ -109,14 +109,14 @@
   .md-sv-ribbon {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface);
   }
 
   .md-sv-ribbon-cell {
-    padding: 3px 0;
+    padding: var(--md-space-0-5) 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
     letter-spacing: .06em;
@@ -133,16 +133,16 @@
     grid-row: 5;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px 12px;
-    margin-top: 14px;
-    padding-top: 10px;
+    gap: var(--md-space-1-5) var(--md-space-3);
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
   .md-sv-index-item {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
@@ -172,8 +172,8 @@
   .md-sv-concepts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-sv-concept {
@@ -200,14 +200,14 @@
   }
 
   .md-sv-concept-body {
-    padding: 10px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
   }
 
   .md-sv-concept-top {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-sv-concept-no {
@@ -225,7 +225,7 @@
 
   .md-sv-concept-tag {
     margin-left: auto;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -235,7 +235,7 @@
   }
 
   .md-sv-concept-desc {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: 12.5px;
     line-height: 1.65;
@@ -244,7 +244,7 @@
 
   /* ---------- 模式尺：轴与 8 条模式共用 sstv_time_pct 一个位置函数 ---------- */
   .md-sv-axis {
-    padding: 8px 16px 10px;
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
   }
@@ -253,7 +253,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-sv-axis-title {
@@ -271,7 +271,7 @@
   .md-sv-axis-track {
     position: relative;
     height: 22px;
-    margin: 8px 0 0 calc(var(--md-sv-no) + var(--md-sv-gap));
+    margin: var(--md-space-2) 0 0 calc(var(--md-sv-no) + var(--md-sv-gap));
     border-top: 1px solid var(--md-border-strong);
   }
 
@@ -320,7 +320,7 @@
       'no bar bar'
       'no text text';
     column-gap: var(--md-sv-gap);
-    padding: 12px 16px 13px;
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -330,7 +330,7 @@
 
   .md-sv-mode-no {
     grid-area: no;
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-base);
     font-weight: 600;
@@ -341,7 +341,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
   }
 
@@ -357,7 +357,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-accent-ink);
@@ -388,7 +388,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 1px;
+    gap: 0;
     justify-self: end;
     min-width: 0;
   }
@@ -410,12 +410,12 @@
 
   .md-sv-mode-bar {
     grid-area: bar;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
   }
 
   .md-sv-mode-text {
     grid-area: text;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
   }
 
   .md-sv-desc {
@@ -482,7 +482,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 6px 16px 10px;
+    padding: var(--md-space-1-5) var(--md-space-4) var(--md-space-2-5);
   }
 
   .md-sv-band-list::before {
@@ -500,8 +500,8 @@
     display: grid;
     grid-template-columns: 24px 46px minmax(0, 1fr);
     align-items: start;
-    column-gap: 10px;
-    padding: 11px 0;
+    column-gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) 0;
     border-top: 1px dashed var(--md-border);
   }
 
@@ -513,7 +513,7 @@
     justify-self: center;
     width: 7px;
     height: 7px;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-pill);
     background-color: var(--md-surface);
@@ -536,7 +536,7 @@
     align-items: center;
     justify-content: center;
     height: 22px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg);
@@ -548,7 +548,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     min-width: 0;
   }
 
@@ -559,7 +559,7 @@
   }
 
   .md-sv-band-sb {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-accent);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-accent-ink);
@@ -573,43 +573,13 @@
   }
 
   /* ---------- 接收条：每条一个操作域与原文关键词；没有勾选框，也不保存状态 ---------- */
-  .md-sv-notes {
-    margin: 12px 16px 14px;
-    overflow: hidden;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface-2);
-  }
-
   .md-sv-tip {
-    display: grid;
     grid-template-columns: 24px 52px minmax(0, 1fr) 96px;
     grid-template-areas: 'no tag text key';
-    column-gap: 10px;
-    row-gap: 3px;
-    padding: 11px 12px 11px 13px;
-    border-top: 1px dashed var(--md-border);
+    column-gap: var(--md-space-2-5);
+    row-gap: var(--md-space-0-5);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5) var(--md-space-3);
     border-left: 2px solid var(--md-border-strong);
-  }
-
-  .md-sv-tip:first-child {
-    border-top: 0;
-  }
-
-  .md-sv-tip-no {
-    grid-area: no;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-  }
-
-  .md-sv-tip-tag {
-    grid-area: tag;
-    align-self: start;
-    color: var(--md-accent-ink);
-    font-size: var(--md-text-3xs);
-    letter-spacing: .04em;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
   }
 
   .md-sv-tip[data-domain='audio'] {
@@ -637,25 +607,15 @@
   }
 
   .md-sv-tip-text {
-    grid-area: text;
-    margin: 0;
-    color: var(--md-fg);
     font-size: 12.5px;
-    line-height: 1.65;
   }
 
   /* 英 / 西语关键词比中文长：在 96px 列内折行，不撑破网格也不裁剪。 */
   .md-sv-tip-key {
-    grid-area: key;
     justify-self: end;
     align-self: start;
     max-width: 100%;
-    margin-top: 1px;
-    padding: 0 5px;
-    border: 1px solid var(--md-border);
-    border-radius: calc(var(--md-r-xs) - 2px);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
+    margin-top: 0;
     line-height: 16px;
     text-align: right;
     white-space: normal;
@@ -715,7 +675,7 @@
 
     .md-sv-concepts {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-sv-concept {
@@ -731,7 +691,7 @@
     }
 
     .md-sv-concept-body {
-      padding: 10px 11px 11px;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-sv-concept-tag {
@@ -745,13 +705,13 @@
         'no readout'
         'bar bar'
         'text text';
-      padding: 12px 13px 13px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-sv-mode-readout {
       align-items: flex-start;
       justify-self: start;
-      margin-top: 5px;
+      margin-top: var(--md-space-1);
     }
 
     .md-sv-readout-label,
@@ -760,7 +720,7 @@
     }
 
     .md-sv-axis {
-      padding: 8px 13px 10px;
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-sv-axis-track {
@@ -773,7 +733,7 @@
     }
 
     .md-sv-band-list {
-      padding: 6px 13px 10px;
+      padding: var(--md-space-1-5) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-sv-band-list::before {
@@ -782,15 +742,11 @@
 
     .md-sv-band {
       grid-template-columns: 22px 44px minmax(0, 1fr);
-      column-gap: 9px;
+      column-gap: var(--md-space-2);
     }
 
     .md-sv-band-sb {
       display: none;
-    }
-
-    .md-sv-notes {
-      margin: 12px 13px 14px;
     }
 
     .md-sv-tip {
@@ -799,8 +755,8 @@
         'no tag'
         'text text'
         'key key';
-      column-gap: 8px;
-      padding: 10px 12px 11px 11px;
+      column-gap: var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-sv-tip-key {

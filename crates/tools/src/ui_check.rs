@@ -96,6 +96,18 @@ const RULES: &[Rule] = &[
     advice: "表单控件已全部走 ui/，不要再造「让未迁移输入框长得一样」的类名工厂",
   },
   Rule {
+    name: "封装外直接调用 `button_class`",
+    roots: &["crates/app/src"],
+    // §10.2 只有这两处仍需动态切换外观；互斥模式不能只靠颜色表示选中状态。
+    skip: &[
+      "/ui/",
+      "/components/exam/answer_card_sheet.rs",
+      "/pages/home/cards_card.rs",
+    ],
+    hits: has_button_factory,
+    advice: "普通操作用 Button，跳转用 ButtonLink，互斥模式用 ChipGroup + Chip",
+  },
+  Rule {
     name: "手写 chip 样式常量（`CHIP_ON` 等）",
     roots: &["crates/app/src"],
     skip: &["/ui/"],
@@ -744,10 +756,6 @@ const WIDTH_ALLOWED: &[(&str, &str)] = &[
     "顶栏与正文同版心",
   ),
   (
-    "crates/app/src/pages/bookmarks/bookmarks_page.rs",
-    "多行页头工具条（§4 表里登记的对齐行）",
-  ),
-  (
     "crates/app/src/pages/daily_challenge.rs",
     "多行页头吸顶计时条（§4 表里登记的对齐行）",
   ),
@@ -761,9 +769,9 @@ const WIDTH_ALLOWED: &[(&str, &str)] = &[
   ),
 ];
 
-/// 清单内的命中数 / 文件数（复核日期 2026-11-07）。漂移了就要人看一眼。
-const WIDTH_EXPECT_HITS: usize = 10;
-const WIDTH_EXPECT_FILES: usize = 9;
+/// 清单内的命中数 / 文件数（复核日期 2026-12-25）。漂移了就要人看一眼。
+const WIDTH_EXPECT_HITS: usize = 9;
+const WIDTH_EXPECT_FILES: usize = WIDTH_ALLOWED.len();
 
 /// §11 ⑧：页面里写页面级宽度容器（`max-w-2xl…6xl`，或类名开头的 `container`）。
 ///
@@ -804,6 +812,13 @@ fn class_literal_values(line: &str) -> Vec<String> {
     from = end;
   }
   out
+}
+
+fn has_button_factory(line: &str) -> bool {
+  line.match_indices("button_class").any(|(i, name)| {
+    !line[..i].ends_with(|c: char| c.is_alphanumeric() || c == '_')
+      && line[i + name.len()..].trim_start().starts_with('(')
+  })
 }
 
 /// 剥掉行注释，得到「参与判定的代码部分」。
@@ -1463,6 +1478,19 @@ mod tests {
   }
 
   use super::*;
+
+  #[test]
+  fn mode_buttons_cannot_reintroduce_the_class_factory() {
+    assert!(has_button_factory(
+      "if cw.get() { button_class(Variant::Default, size, extra) }"
+    ));
+    assert!(has_button_factory(
+      "class=ui::button_class (variant, size, extra)"
+    ));
+    assert!(!has_button_factory("class=other_button_class()"));
+    assert!(!has_button_factory(code_part("// button_class(…)")));
+    assert!(!has_button_factory("<Button on_click=action />"));
+  }
 
   #[test]
   fn rounded_class_only_matches_inside_string_literals() {

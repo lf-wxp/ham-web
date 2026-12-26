@@ -33,7 +33,7 @@
   .md-gnu-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-gnu-count > span {
@@ -90,7 +90,7 @@
   /* ---------- 页头接线板：三档计数（选型 → 积木 → 跑通）+ 四个无名方块 ---------- */
   .md-gnu-patch {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -100,8 +100,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -118,14 +118,14 @@
   .md-gnu-patch-stages {
     display: flex;
     align-items: stretch;
-    margin-top: 8px;
+    margin-top: var(--md-space-2);
   }
 
   .md-gnu-patch-stage {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -160,8 +160,8 @@
   .md-gnu-patch-flow {
     display: flex;
     align-items: center;
-    margin-top: 9px;
-    padding-top: 8px;
+    margin-top: var(--md-space-2);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
@@ -178,7 +178,7 @@
     display: block;
     width: 3px;
     height: 3px;
-    margin: 6px 0 0 5px;
+    margin: var(--md-space-1-5) 0 0 var(--md-space-1);
     border-radius: 50%;
     background-color: var(--md-fg-muted);
   }
@@ -188,7 +188,7 @@
   }
 
   .md-gnu-patch-block[data-kind='sink'] i {
-    margin-right: 5px;
+    margin-right: var(--md-space-1);
     margin-left: auto;
     background-color: var(--md-green);
   }
@@ -202,7 +202,7 @@
 
   .md-gnu-patch-note {
     display: block;
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
     text-align: right;
@@ -231,8 +231,8 @@
   .md-gnu-lane-head {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 13px 12px 12px 0;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3) 0;
     border-right: 1px solid color-mix(in srgb, var(--gnu-tone) 42%, var(--md-border));
     background-color: color-mix(in srgb, var(--gnu-tone) 5%, transparent);
   }
@@ -244,7 +244,7 @@
   }
 
   .md-gnu-lane-name {
-    margin: 1px 0 0;
+    margin: 0 0 0;
     font-size: 15px;
     font-weight: 600;
     line-height: 1.2;
@@ -261,9 +261,9 @@
     display: grid;
     /* 西语 USRP 标签约 155px；各行共用列宽下限，避免覆盖栏随标签长度错位。 */
     grid-template-columns: 26px minmax(168px, .9fr) minmax(0, 1.1fr) minmax(0, 2.2fr);
-    gap: 12px;
+    gap: var(--md-space-3);
     align-items: center;
-    padding: 10px 0 10px 14px;
+    padding: var(--md-space-2-5) 0 var(--md-space-2-5) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -321,12 +321,12 @@
   .md-gnu-rig-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
-    margin-top: 3px;
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-0-5);
   }
 
   .md-gnu-rig-tag {
-    padding: 0 4px;
+    padding: 0 var(--md-space-1);
     border: 1px solid color-mix(in srgb, var(--gnu-tone) 34%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -338,9 +338,9 @@
   .md-gnu-rig-cover {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding-left: 9px;
+    padding-left: var(--md-space-2);
     border-left: 2px solid color-mix(in srgb, var(--gnu-tone) 45%, var(--md-border));
   }
 
@@ -374,14 +374,14 @@
   .md-gnu-flow {
     display: grid;
     grid-template-columns: 340px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--md-space-4);
   }
 
   .md-gnu-canvas {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 9px 10px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-screen-bg);
@@ -392,8 +392,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -404,9 +404,9 @@
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 14px;
-    margin: 14px 0 12px;
-    padding: 10px 8px;
+    gap: var(--md-space-3-5);
+    margin: var(--md-space-3-5) 0 var(--md-space-3);
+    padding: var(--md-space-2-5) var(--md-space-2);
     background-image: radial-gradient(
       color-mix(in srgb, var(--md-border-strong) 55%, transparent) 1px,
       transparent 1px
@@ -420,9 +420,9 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
-    padding: 7px 2px 6px;
+    padding: var(--md-space-1-5) var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--md-blue) 45%, var(--md-border-strong));
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface);
@@ -435,7 +435,7 @@
     top: 50%;
     width: 4px;
     height: 4px;
-    margin-top: -2px;
+    margin-top: calc(-1 * var(--md-space-0-5));
     border: 1px solid var(--md-border-strong);
     background-color: var(--md-surface-2);
   }
@@ -469,7 +469,7 @@
     left: 100%;
     width: 11px;
     height: 1px;
-    margin-left: 2px;
+    margin-left: var(--md-space-0-5);
     background-color: var(--md-border-strong);
   }
 
@@ -503,7 +503,7 @@
 
   .md-gnu-canvas-foot {
     margin: 0;
-    padding-top: 7px;
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -514,7 +514,7 @@
   .md-gnu-blocks {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-content: start;
   }
 
@@ -522,7 +522,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 9px 11px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -532,7 +532,7 @@
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: 132px minmax(0, 1fr);
-    column-gap: 12px;
+    column-gap: var(--md-space-3);
     align-items: start;
   }
 
@@ -547,7 +547,7 @@
   .md-gnu-block-head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-gnu-block-no {
@@ -556,7 +556,7 @@
   }
 
   .md-gnu-block-role {
-    padding: 0 4px;
+    padding: 0 var(--md-space-1);
     border: 1px solid color-mix(in srgb, var(--gnu-tone) 40%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--gnu-tone);
@@ -572,7 +572,7 @@
   }
 
   .md-gnu-block-name {
-    margin: 5px 0 2px;
+    margin: var(--md-space-1) 0 var(--md-space-0-5);
     font-size: 13.5px;
     font-weight: 600;
     line-height: 1.3;
@@ -590,7 +590,7 @@
   .md-gnu-tips {
     position: relative;
     margin: 0;
-    padding: 2px 16px 12px;
+    padding: var(--md-space-0-5) var(--md-space-4) var(--md-space-3);
     list-style: none;
   }
 
@@ -609,8 +609,8 @@
     display: grid;
     grid-template-columns: 28px 132px minmax(0, 1fr);
     align-items: start;
-    gap: 12px;
-    padding: 10px 0;
+    gap: var(--md-space-3);
+    padding: var(--md-space-2-5) 0;
     border-top: 1px solid var(--md-border);
   }
 
@@ -632,7 +632,7 @@
 
   .md-gnu-tip-id {
     min-width: 0;
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
   }
 
   .md-gnu-tip-stage {
@@ -644,7 +644,7 @@
 
   .md-gnu-tip-en {
     display: block;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 10px;
     letter-spacing: .04em;
@@ -652,7 +652,7 @@
 
   .md-gnu-tip-text {
     margin: 0;
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.6;
@@ -680,8 +680,8 @@
     .md-gnu-lane-head {
       flex-direction: row;
       align-items: baseline;
-      gap: 8px;
-      padding: 9px 0 8px;
+      gap: var(--md-space-2);
+      padding: var(--md-space-2) 0 var(--md-space-2);
       border-right: 0;
       border-bottom: 1px solid color-mix(in srgb, var(--gnu-tone) 34%, var(--md-border));
       background-color: transparent;
@@ -693,7 +693,7 @@
 
     .md-gnu-flow {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 14px;
+      gap: var(--md-space-3-5);
     }
 
     .md-gnu-blocks {
@@ -710,14 +710,14 @@
   @media (width < 720px) {
     .md-gnu-rig {
       grid-template-columns: 24px minmax(0, 1fr);
-      gap: 4px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
       align-items: start;
-      padding: 11px 0 12px 8px;
+      padding: var(--md-space-2-5) 0 var(--md-space-3) var(--md-space-2);
     }
 
     .md-gnu-rig-port {
       grid-row: 1 / span 3;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
 
     .md-gnu-rig-port::after {
@@ -733,18 +733,18 @@
     .md-gnu-rig-cover {
       flex-direction: row;
       align-items: baseline;
-      gap: 7px;
+      gap: var(--md-space-1-5);
       padding-left: 0;
       border-left: 0;
     }
 
     .md-gnu-flow {
       grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
+      gap: var(--md-space-3);
     }
 
     .md-gnu-tips {
-      padding: 2px 13px 10px;
+      padding: var(--md-space-0-5) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-gnu-tips::before {
@@ -753,7 +753,7 @@
 
     .md-gnu-tip {
       grid-template-columns: 26px minmax(0, 1fr);
-      gap: 4px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
     }
 
     .md-gnu-tip-no {
@@ -767,7 +767,7 @@
 
     .md-gnu-tip-en {
       display: inline;
-      margin-left: 6px;
+      margin-left: var(--md-space-1-5);
     }
   }
 
@@ -778,20 +778,20 @@
     }
 
     .md-gnu-rig {
-      padding-left: 4px;
+      padding-left: var(--md-space-1);
     }
 
     .md-gnu-canvas {
-      padding: 8px;
+      padding: var(--md-space-2);
     }
 
     .md-gnu-canvas-body {
-      gap: 6px;
-      padding: 8px 6px;
+      gap: var(--md-space-1-5);
+      padding: var(--md-space-2) var(--md-space-1-5);
     }
 
     .md-gnu-node {
-      padding: 6px 2px;
+      padding: var(--md-space-1-5) var(--md-space-0-5);
     }
 
     .md-gnu-node-en {
@@ -800,7 +800,7 @@
 
     .md-gnu-node-out {
       width: 7px;
-      margin-left: 2px;
+      margin-left: var(--md-space-0-5);
     }
 
     .md-gnu-node-out::after,

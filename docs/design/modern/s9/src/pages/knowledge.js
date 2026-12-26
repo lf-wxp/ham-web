@@ -314,7 +314,7 @@ S9.B.knowledge = () => {
     ${family('voice', '语音', 'VOICE', '类型原文含「数字语音」', voice)}
     ${family('data', '数据', 'DATA', '其余类型原文以「数据」开头', dataModes)}
     <div class="s9-dma-panel-foot">${F.note('带宽条按 core 带宽原文派生：数值部分按 5Hz–20kHz 对数轴落刻度，双档画两个刻度；「话音带宽内 / 分组信道 / 可变」没有固定数值，只画基线并标「文字读数」。读数与原文逐字一致，冲突时以读数为准。分族按类型原文是否含「数字语音」派生，两族内顺序与原文一致。')}</div>
-  `, { className: 's9-dma-atlas', attrs: S9.attrI(2), rawBody: true, head: F.panelHead('模式图谱 / MODE ATLAS', `${modes.length} 模式 · ${voice.length} 语音 / ${dataModes.length} 数据 · 共用对数尺`) })}`;
+  `, { className: 's9-dma-atlas', attrs: S9.attrI(2), flush: true, head: F.panelHead('模式图谱 / MODE ATLAS', `${modes.length} 模式 · ${voice.length} 语音 / ${dataModes.length} 数据 · 共用对数尺`) })}`;
 
   const useCard = ([name, text], i) => `<article class="s9-dma-use" data-use="${i + 1}">
     <span class="s9-dma-use-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
@@ -330,7 +330,7 @@ S9.B.knowledge = () => {
   const usagePanel = `${F.panel('', '', `
     <div class="s9-dma-uses">${usage.map(useCard).join('')}</div>
     <div class="s9-dma-panel-foot">${F.note('用途与说明 7 组逐字照录 core；标题旁的缩写 chips 由说明「——」之前的模式名派生，只做索引、不可点击；整句原文仍完整保留。')}</div>
-  `, { className: 's9-dma-uses-panel', attrs: S9.attrI(3), rawBody: true, head: F.panelHead('按用途选模式 / USE INDEX', `${usage.length} 用途 · 原文顺序`) })}`;
+  `, { className: 's9-dma-uses-panel', attrs: S9.attrI(3), flush: true, head: F.panelHead('按用途选模式 / USE INDEX', `${usage.length} 用途 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-dma-after-body">
@@ -346,7 +346,7 @@ S9.B.knowledge = () => {
       </div>
     </div>
     <div class="s9-dma-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。站点页脚由外壳承担，本页没有溯源行。')}</div>
-  `, { className: 's9-dma-after', attrs: S9.attrI(4), rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-dma-after', attrs: S9.attrI(4), flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-dma-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -367,7 +367,7 @@ S9.B.knowledge = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-dma-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dma-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dma-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-dma-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -391,7 +391,7 @@ S9.B.knowledge = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-dma-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dma-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const familyPanel = `${F.panel('', '', `
     <div class="s9-dma-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -408,7 +408,7 @@ S9.B.knowledge = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dma-family-panel', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-dma-family-panel', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

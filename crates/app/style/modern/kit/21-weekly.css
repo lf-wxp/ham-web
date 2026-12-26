@@ -64,25 +64,49 @@
   /* ---------- 读数带 ---------- */
   .md-weekly-lead {
     color: var(--md-fg);
-    font-size: var(--md-text-sm);
+    font-size: 14px;
     line-height: 1.6;
   }
 
   .md-weekly-lead b {
     font-family: var(--md-font-mono);
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
   .md-weekly-lead + .md-readout-row {
-    margin-top: var(--md-space-3);
+    margin-top: var(--md-space-2);
+  }
+
+  /* 读数带按设计板 `.s9-weekly-kpi` 通栏到面板内沿：上下分隔线与格间竖线贴住面板，
+     整条铺 `--md-surface-2` 底色（设计板 `.s9-ds-readout` 的默认底色），每格保留 14px
+     内距，文字仍与面板正文对齐；窄屏下竖线 / 横线同样通栏。 */
+  .md-weekly .md-readout-row[data-band="true"] {
+    margin-inline: calc(-1 * var(--md-panel-pad));
+    background-color: var(--md-surface-2);
+  }
+
+  .md-weekly .md-readout-row[data-band="true"] > .md-readout-row-cell,
+  .md-weekly .md-readout-row[data-band="true"] > .md-readout-row-cell:first-child,
+  .md-weekly .md-readout-row[data-band="true"] > .md-readout-row-cell:last-child {
+    padding: var(--md-space-2) var(--md-panel-pad);
+  }
+
+  /* 设计板 `F.readout(..., { size: 32 })`：五格读数统一 32px，窄屏不降档；
+     单位与标签同为 12px（`--md-text-2xs` 在中文下会抬到 13px）。 */
+  .md-weekly .md-readout-row[data-band="true"] .md-readout-row-value {
+    font-size: 32px;
+  }
+
+  .md-weekly .md-readout-row[data-band="true"] .md-readout-row-unit {
+    font-size: var(--md-text-xs);
   }
 
   .md-weekly-kpi-note {
     margin-top: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   /* ---------- 趋势面板 ---------- */
@@ -95,7 +119,7 @@
   .md-weekly-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px var(--md-space-4);
+    gap: var(--md-space-1-5) var(--md-space-4);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -251,8 +275,8 @@
         'bank date tag'
         'score score rate';
       grid-template-columns: 32px minmax(0, 1fr) auto;
-      padding: 8px var(--md-space-3-5);
-      row-gap: 2px;
+      padding: var(--md-space-2) var(--md-space-3-5);
+      row-gap: var(--md-space-0-5);
     }
 
     .md-weekly-exam-bank {

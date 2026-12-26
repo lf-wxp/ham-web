@@ -101,7 +101,7 @@
   .md-muf-tag {
     display: inline-flex;
     align-items: center;
-    padding: 2px 7px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--muf-tone) 40%, var(--md-border));
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--muf-tone) 10%, transparent);
@@ -128,8 +128,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px 7px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -141,7 +141,7 @@
   }
 
   .md-muf-gate-figure {
-    padding: 4px 6px 0;
+    padding: var(--md-space-1) var(--md-space-1-5) 0;
   }
 
   .md-muf-gate-svg {
@@ -239,8 +239,8 @@
   .md-muf-gate-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px 12px;
-    padding: 2px 10px 0;
+    gap: var(--md-space-0-5) var(--md-space-3);
+    padding: var(--md-space-0-5) var(--md-space-2-5) 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -248,7 +248,7 @@
   .md-muf-gate-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-muf-gate-legend i {
@@ -260,7 +260,7 @@
 
   .md-muf-gate-note {
     margin: 0;
-    padding: 6px 10px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2-5) var(--md-space-2);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -275,7 +275,7 @@
   .md-muf-intro {
     max-width: 110ch;
     margin: 0;
-    padding: 10px 16px 0;
+    padding: var(--md-space-2-5) var(--md-panel-pad) 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -286,8 +286,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 10px;
-    padding: 8px 16px 0;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-panel-pad) 0;
   }
 
   .md-muf-solar-line,
@@ -309,8 +309,8 @@
   .md-muf-form {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    padding: 10px 16px 12px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
   }
 
   .md-muf-form .md-field {
@@ -319,7 +319,7 @@
 
   .md-muf-empty {
     margin: 0;
-    padding: 0 16px 14px;
+    padding: 0 var(--md-space-4) var(--md-space-3-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.6;
@@ -328,8 +328,8 @@
   .md-muf-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 14px;
-    padding: 0 16px 12px;
+    gap: var(--md-space-3-5);
+    padding: 0 var(--md-space-4) var(--md-space-3);
   }
 
   .md-muf-main {
@@ -342,14 +342,14 @@
 
   .md-muf-heat-scroll {
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
     outline-offset: 3px;
   }
 
   .md-muf-heat-grid {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 672px;
   }
 
@@ -357,7 +357,7 @@
   .md-muf-hrow {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);
-    gap: 6px;
+    gap: var(--md-space-1-5);
     align-items: center;
   }
 
@@ -375,7 +375,7 @@
   .md-muf-hcells {
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-muf-hhead .md-muf-hcells span {
@@ -452,8 +452,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px 12px;
-    padding: 10px 0 0;
+    gap: var(--md-space-2-5) var(--md-space-3);
+    padding: var(--md-space-2-5) 0 0;
   }
 
   .md-muf-time-label {
@@ -462,7 +462,7 @@
   }
 
   .md-muf-time-label b {
-    margin-left: 4px;
+    margin-left: var(--md-space-1);
     color: var(--md-fg);
     font-size: var(--md-text-xs);
   }
@@ -478,13 +478,13 @@
   .md-muf-side {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
   .md-muf-side-block {
     min-width: 0;
-    padding: 9px 11px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -494,9 +494,9 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
-    margin-bottom: 7px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
+    margin-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -516,14 +516,14 @@
   .md-muf-path-reads {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
   }
 
   .md-muf-path-read {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-width: 0;
   }
 
@@ -552,7 +552,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-muf-cellread-main b {
@@ -571,7 +571,7 @@
 
   .md-muf-cellread-rel {
     margin-left: auto;
-    padding: 2px 7px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--md-green) 45%, var(--md-border));
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--md-green) 10%, transparent);
@@ -584,20 +584,20 @@
   .md-muf-cellread-kv {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 10px;
-    margin-top: 5px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin-top: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: 11px;
   }
 
   .md-muf-cellread-kv span {
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px dashed var(--md-border);
     border-radius: var(--md-r-xs);
   }
 
   .md-muf-cellread-note {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -610,13 +610,13 @@
   .md-muf-reco-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-muf-bar {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) minmax(76px, max-content);
-    gap: 7px;
+    gap: var(--md-space-1-5);
     align-items: center;
     min-width: 0;
   }
@@ -655,14 +655,14 @@
 
   /* 逐时曲线 */
   .md-muf-curve {
-    padding: 0 16px 10px;
+    padding: 0 var(--md-panel-pad) var(--md-space-2-5);
   }
 
   .md-muf-curve-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -675,7 +675,7 @@
     display: block;
     width: 100%;
     height: 132px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
   }
 
   .md-muf-curve-muf {
@@ -714,9 +714,9 @@
   .md-muf-p2p-form {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: end;
-    padding: 10px 16px 12px;
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
   }
 
   .md-muf-p2p-form .md-field {
@@ -724,12 +724,12 @@
   }
 
   .md-muf-p2p-action {
-    padding-bottom: 1px;
+    padding-bottom: 0;
   }
 
   .md-muf-p2p-result {
-    margin: 0 16px 12px;
-    padding: 12px 13px 13px;
+    margin: 0 var(--md-space-4) var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -738,13 +738,13 @@
   .md-muf-p2p-reads {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-muf-p2p-read {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -769,7 +769,7 @@
   }
 
   .md-muf-p2p-local {
-    margin: 8px 0 10px;
+    margin: var(--md-space-2) 0 var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -778,7 +778,7 @@
   .md-muf-p2p-bands {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--md-space-1);
   }
 
   .md-muf-p2p-error {
@@ -790,63 +790,44 @@
 
   /* ---------- 03 核心概念 ---------- */
   .md-muf-concept-grid {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 16px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
   }
 
   .md-muf-concept {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    padding: 11px 12px 12px;
-    border: 1px solid var(--md-border);
-    border-top: 2px solid var(--muf-tone);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface-2);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
+    border-top-color: var(--muf-tone);
   }
 
   .md-muf-concept-top {
-    display: flex;
-    align-items: center;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
   .md-muf-concept-no {
     color: var(--muf-ink);
-    font-size: 11px;
-    font-weight: 600;
   }
 
   .md-muf-concept-en {
     min-width: 0;
     overflow: hidden;
-    color: var(--md-fg-muted);
-    font-size: 10px;
-    letter-spacing: .05em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .md-muf-concept h3 {
-    margin: 0;
     font-size: 16px;
     line-height: 1.4;
   }
 
   .md-muf-concept p {
-    margin: 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.6;
-    text-wrap: pretty;
   }
 
   .md-muf-concept-key {
-    margin-top: auto;
     color: var(--muf-ink);
     font-size: var(--md-text-xs);
     letter-spacing: .03em;
@@ -855,8 +836,8 @@
   .md-muf-owf {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 2px 0 1px;
+    gap: var(--md-space-1);
+    margin: var(--md-space-0-5) 0 0;
   }
 
   .md-muf-owf-rail {
@@ -909,9 +890,9 @@
   .md-muf-adv {
     display: grid;
     grid-template-columns: 26px 190px 150px minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--md-space-3);
     align-items: center;
-    padding: 11px 16px 12px;
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
     background: linear-gradient(90deg, var(--muf-wash), transparent 46%);
   }
@@ -928,7 +909,7 @@
   .md-muf-adv-main {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -947,11 +928,11 @@
   .md-muf-adv-bands {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-muf-adv-bands b {
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--muf-tone) 40%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--muf-ink);
@@ -1038,16 +1019,16 @@
     .md-muf-gate-lite {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      gap: var(--md-space-1-5);
       width: 100%;
     }
 
     .md-muf-gate-lite span {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 0;
       min-width: 0;
-      padding: 6px 8px;
+      padding: var(--md-space-1-5) var(--md-space-2);
       border: 1px solid var(--md-border);
       border-radius: var(--md-r-sm);
       background-color: var(--md-surface-2);
@@ -1067,23 +1048,23 @@
     }
 
     .md-muf-intro {
-      padding: 9px 13px 0;
+      padding: var(--md-space-2) var(--md-panel-pad) 0;
     }
 
     .md-muf-solar {
-      padding: 8px 13px 0;
+      padding: var(--md-space-2) var(--md-panel-pad) 0;
     }
 
     .md-muf-form {
-      padding: 10px 13px 12px;
+      padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-muf-empty {
-      padding: 0 13px 12px;
+      padding: 0 var(--md-space-3) var(--md-space-3);
     }
 
     .md-muf-body {
-      padding: 0 13px 12px;
+      padding: 0 var(--md-space-3) var(--md-space-3);
     }
 
     .md-muf-side {
@@ -1091,7 +1072,7 @@
     }
 
     .md-muf-time {
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-muf-time .md-btn {
@@ -1103,12 +1084,12 @@
     }
 
     .md-muf-curve {
-      padding: 0 13px 8px;
+      padding: 0 var(--md-panel-pad) var(--md-space-2);
     }
 
     .md-muf-p2p-form {
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 13px 12px;
+      padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-muf-p2p-action {
@@ -1120,7 +1101,7 @@
     }
 
     .md-muf-p2p-result {
-      margin: 0 13px 11px;
+      margin: 0 var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-muf-p2p-reads {
@@ -1129,13 +1110,13 @@
 
     .md-muf-concept-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 13px 12px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-muf-adv {
       grid-template-columns: 24px minmax(0, 1fr);
-      gap: 2px 8px;
-      padding: 10px 13px 11px;
+      gap: var(--md-space-0-5) var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-muf-adv-no {

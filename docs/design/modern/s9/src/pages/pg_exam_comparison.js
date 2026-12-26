@@ -135,7 +135,7 @@ S9.B.pg_exam_comparison = () => {
     <div class="s9-ec-matrix-foot">
       ${F.note('每格三级字段均逐字照录 core：等级名 / 权限摘要 / 考试形式。中国「题数与时长以当地通知为准」是刻意不写数字，不是缺数据。')}
     </div>
-  `, { className: 's9-ec-matrix', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('三体系对照矩阵 / TIER MATRIX', `${systems.length} 体系 · ${tiers.length} 序位 · ${levelCount} 级别`) })}`;
+  `, { className: 's9-ec-matrix', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('三体系对照矩阵 / TIER MATRIX', `${systems.length} 体系 · ${tiers.length} 序位 · ${levelCount} 级别`) })}`;
 
   const sourceLink = (s) => {
     const [label, href] = s.source;
@@ -167,7 +167,7 @@ S9.B.pg_exam_comparison = () => {
         )
         .join('')}
     </div>
-  `, { className: 's9-ec-dossiers', rawBody: true, head: F.panelHead('体系档案 / AUTHORITY & COVERAGE', `${systems.length} 套官方来源 · 收录状态`) })}`;
+  `, { className: 's9-ec-dossiers', flush: true, head: F.panelHead('体系档案 / AUTHORITY & COVERAGE', `${systems.length} 套官方来源 · 收录状态`) })}`;
 
   const discipline = `${F.panel('', '', `
     <div class="s9-ec-discipline-grid">
@@ -176,7 +176,7 @@ S9.B.pg_exam_comparison = () => {
       <div class="s9-ec-rule"><span class="s9-ec-rule-code s9-mono">UK</span><p>数字逐字转录 RSGB 考纲（2024 v1.6b）：Full 是 <b>58 题</b>（网传 62 为误传）。</p></div>
     </div>
     ${F.note('以上口径来自 crates/core/src/exam_comparison.rs 的模块注释与单元测试；矩阵单元格仍只显示 core 原文。')}
-  `, { className: 's9-ec-discipline', rawBody: true, head: F.panelHead('数字口径 / NUMBER DISCIPLINE', '注释 · 派生说明，不新增数据') })}`;
+  `, { className: 's9-ec-discipline', flush: true, head: F.panelHead('数字口径 / NUMBER DISCIPLINE', '注释 · 派生说明，不新增数据') })}`;
 
   const provenance = `<div class="s9-ec-provenance">
     ${F.iconSvg('book', { className: 's9-ico-inline' })}
@@ -200,7 +200,7 @@ S9.B.pg_exam_comparison = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '本页既不在 topic_quiz::TOPIC_TOPS 也不在 related::RELATED，外壳不追加自测 / 相关主题。', '')}
     </div>
     <div class="s9-ec-layouts-foot">${F.note('本页无输入 / 判分 / 筛选 / 详情 / 排序 / 存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排。')}</div>
-  `, { className: 's9-ec-layouts', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 无外壳页尾块') })}`;
+  `, { className: 's9-ec-layouts', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 无外壳页尾块') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-ec-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -221,7 +221,7 @@ S9.B.pg_exam_comparison = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('路由外壳对本页不挂 TopicQuiz / RelatedTopics；两份映射表都没有 /exam-comparison，本板不画对应块。')}
-  `, { className: 's9-ec-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ec-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-ec-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -238,7 +238,7 @@ S9.B.pg_exam_comparison = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ec-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-ec-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

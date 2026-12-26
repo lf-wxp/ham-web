@@ -24,7 +24,10 @@ pub fn PracticalAntennasPage() -> impl IntoView {
         <h2 class=crate::kit::card_title_class()>
           {move || t("knowledge.antenna-comparison")}
         </h2>
-        <Table class="min-w-[820px] text-sm">
+        <Table
+          aria_label=crate::ui::TextValue::i18n("knowledge.antenna-comparison")
+          class="min-w-[820px] text-sm"
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.antenna")}</TableHeader>

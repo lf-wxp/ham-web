@@ -11,9 +11,19 @@ F.readoutCard = (prefix, value, unit, label, sub, tone, opt = {}) => {
   const valueHtml = opt.plainValue
     ? `<b${opt.valueClass ? ` class="${opt.valueClass}"` : ''}>${escText(value)}</b>`
     : `<b class="s9-mono">${escText(value)}</b>`;
+  // 标签优先的卡片按阅读顺序输出，避免视觉和读屏顺序相反。
+  if (opt.labelFirst) {
+    return `<div class="${cell}"${toneAttr}${role}>
+  <span class="s9-label">${escText(label)}</span>
+  ${valueHtml}
+  <span class="s9-note">${escText(sub)}</span>
+</div>`;
+  }
   // 紧凑读数带没有独立单位，三个直接子项可按仪器变体横排或堆叠。
   if (opt.compact) {
-    return `<div class="${cell}"${toneAttr}${role}>${valueHtml}<span>${escText(label)}</span><i>${escText(sub)}</i></div>`;
+    const parts = [valueHtml, `<span>${escText(label)}</span>`, `<i>${escText(sub)}</i>`];
+    const content = role ? parts.join('') : `\n  ${parts.join('\n  ')}\n`;
+    return `<div class="${cell}"${toneAttr}${role}>${content}</div>`;
   }
   const labelTag = opt.labelTag || 'span';
   const subTag = opt.subTag || 'i';

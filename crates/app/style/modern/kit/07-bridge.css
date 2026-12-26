@@ -99,7 +99,7 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"])
     display: flex;
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -274,7 +274,7 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"])
 
   .md-ref-badge {
     flex-shrink: 0;
-    padding: 0 7px;
+    padding: 0 var(--md-space-1-5);
     border-radius: var(--md-r-pill);
     background-color: var(--md-surface-2);
     font-size: var(--md-text-xs);
@@ -289,7 +289,7 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"])
     flex-direction: column;
     align-items: center;
     gap: var(--md-space-2);
-    padding: 44px 20px;
+    padding: var(--md-space-12) var(--md-space-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
@@ -339,7 +339,7 @@ html[data-ui-style="modern"] .md-panel table:not(.md-table, [data-slot="table"])
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    margin-top: 1px;
+    margin-top: 0;
   }
 
   .md-error-body {

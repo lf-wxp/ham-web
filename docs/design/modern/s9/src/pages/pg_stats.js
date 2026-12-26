@@ -219,15 +219,10 @@ S9.B.pg_stats = () => {
       <div class="s9-stats-readout-note">
         ${F.note('统计范围 = 全部；QSO / DXCC / 缺口 / 分布 / 趋势 / 两张热力图都按同一份过滤后的日志现算。')}
       </div>
-    `, { className: 's9-stats-readout', rawBody: true, attrs: `${S9.attrI(2)}` })}
+    `, { className: 's9-stats-readout', flush: true, attrs: `${S9.attrI(2)}` })}
 
     <div class="s9-cols s9-stats-award-cols" ${S9.attrI(3)}>
       ${F.panel('', '', `
-        <div class="s9-panel-head">
-          <span class="s9-panel-title">01 / DXCC 进度 / DXCC · 目标 100</span>
-          <span class="s9-panel-meta">${F.tag(`还差 ${need} 个`, { tone: 'accent' })}</span>
-        </div>
-        <div class="s9-panel-body s9-stats-award-body">
           <div class="s9-stats-award-hero">
             <span class="s9-stats-award-num s9-mono">${dxcc}<i>/ 100</i></span>
             <span class="s9-stats-award-caption">已通联实体 · 目标 100 · 已确认 ${confirmed} 条（QSL）</span>
@@ -248,15 +243,9 @@ S9.B.pg_stats = () => {
             ${qslRow('已寄出（待确认）', sent, total, 'gold')}
             ${F.note('分母是通联条数，不是实体数；一条 QSO 可以既已寄出又已确认，两行不互斥。')}
           </div>
-        </div>
-      `, { className: 's9-stats-award', rawBody: true, attrs: `data-hero="1"` })}
+        `, { head: F.panelHead(`01 / DXCC 进度 / DXCC · 目标 100`, `${F.tag(`还差 ${need} 个`, { tone: 'accent' })}`), bodyClassName: 's9-stats-award-body', className: 's9-stats-award', attrs: `data-hero="1"` })}
 
       ${F.panel('', '', `
-        <div class="s9-panel-head">
-          <span class="s9-panel-title">其他奖状 / AWARDS</span>
-          <span class="s9-panel-meta s9-label">6 项 + VUCC</span>
-        </div>
-        <div class="s9-panel-body s9-stack">
           ${awards}
           <div class="s9-stats-award-plain">
             <span class="s9-stats-track-label">DXCC Challenge</span>
@@ -268,33 +257,21 @@ S9.B.pg_stats = () => {
             <div class="s9-stats-vucc-tags">${vucc}</div>
           </div>
           ${F.note('VUCC 只显示日志里出现过的波段；目标按波段取；没有 VUCC 记录时整行不渲染。')}
-        </div>
-      `, { className: 's9-stats-other', rawBody: true })}
+        `, { head: F.panelHead(`其他奖状 / AWARDS`, `6 项 + VUCC`), bodyClassName: 's9-stack', className: 's9-stats-other' })}
     </div>
 
     ${F.panel('', '', `
-      <div class="s9-panel-head s9-stats-gap-head">
-        <span class="s9-panel-title">02 / 缺口册 / GAP LIST</span>
-        <span class="s9-panel-meta s9-stats-gap-meta">
-          <span class="s9-label">未通联 <b class="s9-mono">${missing}</b></span>
-          ${F.tag(`距 100 还差 ${need} 个`, { tone: 'gold' })}
-        </span>
-      </div>
-      <div class="s9-panel-body s9-stats-gap-body">
         <div class="s9-stats-gap-sums" role="list" aria-label="按大洲的缺口数">${gapSummary}</div>
         <div class="s9-stats-gap-scroll" tabindex="0" role="region" aria-label="DXCC 缺口册，未通联 ${missing} 个实体">
           ${gapList}
         </div>
         ${F.note('示意样本：每洲只列 3 个；真实页面在最多 367px 高的视窗内滚动查看全部实体，不截断。实体名按当前语言本地化。')}
-      </div>
-    `, { className: 's9-stats-gap', rawBody: true, attrs: `${S9.attrI(4)}` })}
+      `, { head: F.panelHead(`02 / 缺口册 / GAP LIST`, `
+          <span class="s9-label">未通联 <b class="s9-mono">${missing}</b></span>
+          ${F.tag(`距 100 还差 ${need} 个`, { tone: 'gold' })}
+        `, { headClass: 's9-stats-gap-head', metaClass: 's9-stats-gap-meta' }), bodyClassName: 's9-stats-gap-body', className: 's9-stats-gap', attrs: `${S9.attrI(4)}` })}
 
     ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">03 / 分布 / DISTRIBUTION</span>
-        <span class="s9-panel-meta s9-label">三列共用一把读数尺 · 各列按本列最大值归一</span>
-      </div>
-      <div class="s9-panel-body s9-stats-dist-body">
         <div class="s9-stats-dist-col">
           <div class="s9-stats-dist-head">
             <span class="s9-label">DXCC 实体 Top 10</span>
@@ -316,45 +293,27 @@ S9.B.pg_stats = () => {
           </div>
           ${distRows(modeTop, modeTop[0][1])}
         </div>
-      </div>
-    `, { className: 's9-stats-dist', rawBody: true, attrs: `${S9.attrI(5)}` })}
+      `, { head: F.panelHead(`03 / 分布 / DISTRIBUTION`, `三列共用一把读数尺 · 各列按本列最大值归一`), flush: true, bodyClassName: 's9-stats-dist-body', className: 's9-stats-dist', attrs: `${S9.attrI(5)}` })}
 
     ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">04 / 月度趋势 / MONTHLY QSO</span>
-        <span class="s9-panel-meta s9-label">单位：条 · 柱高按本时间轴最大值归一</span>
-      </div>
-      <div class="s9-panel-body">
         <div class="s9-stats-months" role="group" aria-label="月度 QSO 趋势，最高 ${monthMax} 条">${monthBars}</div>
         <div class="s9-spread s9-stats-month-foot">
           ${F.note('悬停 / 聚焦读「YYYY-MM：N 条」；没有数据的月份不补 0 柱。')}
           ${F.label('2026-01 → 2026-12')}
         </div>
-      </div>
-    `, { className: 's9-stats-month-panel', rawBody: true, attrs: `${S9.attrI(6)}` })}
+      `, { head: F.panelHead(`04 / 月度趋势 / MONTHLY QSO`, `单位：条 · 柱高按本时间轴最大值归一`), bodyClassName: '', className: 's9-stats-month-panel', attrs: `${S9.attrI(6)}` })}
 
     <div class="s9-cols s9-stats-time-cols" ${S9.attrI(7)}>
       ${F.panel('', '', `
-        <div class="s9-panel-head">
-          <span class="s9-panel-title">05 / 时段 × 波段 / UTC × BAND</span>
-          <span class="s9-panel-meta s9-label">蓝越深越密 · 行尾为波段总数</span>
-        </div>
-        <div class="s9-panel-body s9-stats-heat-body">
           ${heatHead}
           ${heatBody}
           <div class="s9-spread s9-stats-heat-foot">
             ${F.note('横轴 UTC 小时，纵轴波段；可据此判断各波段的开通窗口。')}
             <span class="s9-stats-heat-legend">${F.label('少')}${[0, 1, 2, 3, 4, 5].map(lv => `<i data-lv="${lv}"></i>`).join('')}${F.label('多')}</span>
           </div>
-        </div>
-      `, { className: 's9-stats-heat', rawBody: true })}
+        `, { head: F.panelHead(`05 / 时段 × 波段 / UTC × BAND`, `蓝越深越密 · 行尾为波段总数`), bodyClassName: 's9-stats-heat-body', className: 's9-stats-heat' })}
 
       ${F.panel('', '', `
-        <div class="s9-panel-head">
-          <span class="s9-panel-title">06 / 通联日历 / CALENDAR</span>
-          <span class="s9-panel-meta s9-label">最近 26 周 · 周日 → 周六</span>
-        </div>
-        <div class="s9-panel-body s9-stats-cal-body">
           <div class="s9-stats-cal-weeks" role="img" aria-label="最近 26 周每日通联热力图，示意样本">${calWeeks}</div>
           <div class="s9-spread s9-stats-cal-foot">
             <span class="s9-stats-cal-legend">${F.label('少')}${calLegend}${F.label('多')}</span>
@@ -363,8 +322,7 @@ S9.B.pg_stats = () => {
           <div class="s9-stats-cal-axis s9-mono" aria-hidden="true">
             <span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
           </div>
-        </div>
-      `, { className: 's9-stats-cal', rawBody: true })}
+        `, { head: F.panelHead(`06 / 通联日历 / CALENDAR`, `最近 26 周 · 周日 → 周六`), bodyClassName: 's9-stats-cal-body', className: 's9-stats-cal' })}
     </div>
 
     ${F.panel('零值 / 空态 / EMPTY STATES', '没有日志 · 已全部通联 · 没有活跃数据', `

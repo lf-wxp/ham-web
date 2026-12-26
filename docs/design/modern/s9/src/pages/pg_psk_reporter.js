@@ -383,7 +383,7 @@ S9.B.pg_psk_reporter = () => {
       ${S9.pskrState('EMPTY', '无报告', '最近没有查询到该呼号的接收报告（默认仅返回近期数字模式记录）。', 'gold')}
     </div>
     <div class="s9-pskr-query-foot">${F.note('查询是页面唯一动作：没有自动刷新、历史记录、收藏、导出或第二个请求。离线快照与全局数据状态条由路由外壳追加，不在本页板内。')}</div>
-  `, { className: 's9-pskr-query', attrs: `aria-labelledby="pskr-q-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.query, '查询接收报告 · 4 种状态') })}`;
+  `, { className: 's9-pskr-query', attrs: `aria-labelledby="pskr-q-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.query, '查询接收报告 · 4 种状态') })}`;
 
   /* ---------- 02 覆盖摘要 ---------- */
   const coverage = `${F.panel('', '', `
@@ -415,7 +415,7 @@ S9.B.pg_psk_reporter = () => {
       <div class="s9-pskr-variant" data-tone="muted"><span class="s9-mono">NO LOCATOR</span><p>这批报告里没有可用的接收台网格。</p></div>
     </div>
     <div class="s9-pskr-cover-foot">${F.note('两个空态在三处同文案：方位覆盖率、接收方向分布与接收台图；产品不拿 0 条报告冒充「无覆盖」。')}</div>
-  `, { className: 's9-pskr-coverage', attrs: `aria-labelledby="pskr-c-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.coverage, `方位覆盖率 · ${C.sectors} 扇区口径`) })}`;
+  `, { className: 's9-pskr-coverage', attrs: `aria-labelledby="pskr-c-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.coverage, `方位覆盖率 · ${C.sectors} 扇区口径`) })}`;
 
   /* ---------- 03 方向与时段 ---------- */
   const bandChips = [`<button type="button" class="s9-pskr-chip" data-on="1" aria-pressed="true">全部波段（合计）<i class="s9-mono">${DS.total}</i></button>`]
@@ -445,13 +445,13 @@ S9.B.pg_psk_reporter = () => {
           <span>扇区表 / SECTORS</span>
           <span class="s9-mono">参与统计 ${DS.total} 条（网格无效的已跳过）</span>
         </div>
-        <div class="s9-pskr-sector-scroll" role="region" aria-label="方向分布表（可横向滚动）" tabindex="0">
+        <ham-scroll-region class="s9-pskr-sector-scroll">
           <table class="s9-pskr-sector-table">
             <caption class="s9-sr-only">接收方向分布：8 个 45° 扇区的报告数、平均 SNR 与相对分布</caption>
             <thead><tr><th scope="col">方向</th><th scope="col" data-num="1">报告数</th><th scope="col" data-num="1">平均 SNR</th><th scope="col">分布</th></tr></thead>
             <tbody>${sectorRows}</tbody>
           </table>
-        </div>
+        </ham-scroll-region>
         <div class="s9-pskr-sector-foot">
           <span>分布条相对本表峰值（${peak} 条），不是百分比。</span>
           <span class="s9-mono">dB 算术平均 · 非平均功率</span>
@@ -460,7 +460,7 @@ S9.B.pg_psk_reporter = () => {
     </div>
     ${S9.pskrHourly(DS)}
     <div class="s9-pskr-bearing-foot">${F.note('波段筛选只重算本卡的扇区表与时段分布；摘要、地图与台账不受影响。选中的波段在刷新后消失时，产品回落到「全部波段（合计）」——不显示空表。')}</div>
-  `, { className: 's9-pskr-bearing', attrs: `aria-labelledby="pskr-b-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.bearing, '接收方向分布 · 波段筛选仅本卡') })}`;
+  `, { className: 's9-pskr-bearing', attrs: `aria-labelledby="pskr-b-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.bearing, '接收方向分布 · 波段筛选仅本卡') })}`;
 
   /* ---------- 04 接收台图 ---------- */
   const map = `${F.panel('', '', `
@@ -489,7 +489,7 @@ S9.B.pg_psk_reporter = () => {
       </div>
     </div>
     <div class="s9-pskr-map-foot">${F.note('同一接收台在不同时间 / 频点重复上报时只落一个点；表格仍逐条保留。没有网格的报告不参与地图与方位统计，但仍计入台账。')}</div>
-  `, { className: 's9-pskr-map-panel', attrs: `aria-labelledby="pskr-m-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.map, '接收台分布 · 去重网格 · 无强度') })}`;
+  `, { className: 's9-pskr-map-panel', attrs: `aria-labelledby="pskr-m-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.map, '接收台分布 · 去重网格 · 无强度') })}`;
 
   /* ---------- 05 回执台账 ---------- */
   const logRows = S9.PSKR_REPORTS.slice(0, 12).map(S9.pskrLogRow).join('');
@@ -504,18 +504,18 @@ S9.B.pg_psk_reporter = () => {
         <span class="s9-mono">UTC</span><span class="s9-mono">kHz</span><span class="s9-mono">dB</span>
       </div>
     </div>
-    <div class="s9-pskr-log-wrap">
+    <ham-scroll-region class="s9-pskr-log-wrap">
       <table class="s9-pskr-log-table">
         <caption class="s9-sr-only">接收报告：时间、接收台、频率、波段、模式与 SNR</caption>
         <thead><tr><th scope="col">时间</th><th scope="col">接收台</th><th scope="col" data-num="1">频率</th><th scope="col">波段</th><th scope="col">模式</th><th scope="col" data-num="1">SNR</th></tr></thead>
         <tbody>${logRows}</tbody>
       </table>
-    </div>
+    </ham-scroll-region>
     <div class="s9-pskr-log-foot">
       <span>时间按 UTC 显示；频率单位 kHz，保留 1 位小数；SNR ≥ 0 用绿色，负值用灰。</span>
       <span class="s9-mono">板内 12 / ${DS.total} 行</span>
     </div>
-  `, { className: 's9-pskr-log-panel', attrs: `aria-labelledby="pskr-l-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.log, '接收报告 · 最新在前 · 不超过 100 条') })}`;
+  `, { className: 's9-pskr-log-panel', attrs: `aria-labelledby="pskr-l-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.PSKR_TEXT.log, '接收报告 · 最新在前 · 不超过 100 条') })}`;
 
   /* ---------- 06 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -541,7 +541,7 @@ S9.B.pg_psk_reporter = () => {
         <p class="s9-note">本页未挂 <span class="s9-mono">ProvenanceNote</span>；来源只由上方一句 pskreporter.info 说明承担。</p>
       </div>
     </div>
-  `, { className: 's9-pskr-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead(S9.PSKR_TEXT.after, '来源说明 + 外壳三项') })}`;
+  `, { className: 's9-pskr-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead(S9.PSKR_TEXT.after, '来源说明 + 外壳三项') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-pskr-wire" data-layout="${kind}" aria-hidden="true">
@@ -560,7 +560,7 @@ S9.B.pg_psk_reporter = () => {
       ${layoutCard('窄屏', 'blue', '≤ 720px', '全部单列；状态卡纵排；摘要 2 + 1；波段筛选换行；24 小时条压到 320px；台账每行改成两层堆叠，不横向滚。', 'mobile')}
     </div>
     <div class="s9-pskr-layouts-foot">${F.note('本页有 4 种查询状态、2 种空态与 1 种筛选回落；没有悬停详情、展开行、分页或抽屉，因此版式只画重排，不画未实现的交互层。')}</div>
-  `, { className: 's9-pskr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 台账不横向滚') })}`;
+  `, { className: 's9-pskr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 台账不横向滚') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -589,7 +589,7 @@ S9.B.pg_psk_reporter = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('样本口径：26 条报告 / 24 个唯一网格 / 7 个有报告扇区 / 平均 -13.4 dB / 峰值 14:00 UTC，全部由板内样本现算；不是实时查询结果。')}
-  `, { className: 's9-pskr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pskr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -607,7 +607,7 @@ S9.B.pg_psk_reporter = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pskr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据') })}`;
+  `, { className: 's9-pskr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-BOARD', 'board 族 · 实时数据') })}`;
 
   return `
   ${F.frame()}

@@ -181,7 +181,7 @@ S9.B.pg_sdr = () => {
       <span class="s9-sdr-chain-legend-note">链序与分段只重排 core 的 5 条概念；术语与说明逐字照录，各出现一次。节点小图只表达原文所述形态，不是频谱或实测曲线。</span>
     </div>
     <div class="s9-sdr-panel-foot">${F.note('5 条概念按「定义 → 采样方法 → 采样架构 → 设备 → 显示」排成一条从空中到屏幕的线；角色、分段与节点图形是呈现派生，不新增事实。')}</div>
-  `, { className: 's9-sdr-chain-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('概念链 / SIGNAL PATH', `${concepts.length} 概念 · 从定义到显示 · 原文顺序`) })}`;
+  `, { className: 's9-sdr-chain-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('概念链 / SIGNAL PATH', `${concepts.length} 概念 · 从定义到显示 · 原文顺序`) })}`;
 
   const softCard = ([name, desc], i) => {
     const meta = S9.SDR_SOFT_META[name];
@@ -219,7 +219,7 @@ S9.B.pg_sdr = () => {
       </section>
     </div>
     <div class="s9-sdr-panel-foot">${F.note('软件名称与说明逐字照录 core。接收 4 条与数字模式 1 条按「用途」分组，平台标签只摘原文用词（SDR# / HDSDR = Windows，Gqrx = Linux/macOS，SDR++ = 跨平台 · 开源）；原文没写平台的两条不补平台。')}</div>
-  `, { className: 's9-sdr-software-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('软件台 / SOFTWARE', `${software.length} 软件 · 接收 ${rx.length} + 数字模式 ${digital.length}`) })}`;
+  `, { className: 's9-sdr-software-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('软件台 / SOFTWARE', `${software.length} 软件 · 接收 ${rx.length} + 数字模式 ${digital.length}`) })}`;
 
   const webField = (label, value) => `<div class="s9-sdr-web-field">
     <span class="s9-sdr-web-label">${label}</span>
@@ -251,7 +251,7 @@ S9.B.pg_sdr = () => {
       <span class="s9-sdr-xref-note">本页只列入口名称与原文说明：core 没有站点 URL 与实时状态，板上不画「打开」按钮。</span>
     </div>
     <div class="s9-sdr-panel-foot">${F.note('在线平台名称与说明逐字照录 core。右侧三列只重排原文：站点 / 运营、覆盖 / 能力、方式；原文没有的字段保持 —（KFS 未给方式、GlobalTuners 未给站点），不补数、不猜覆盖范围。')}</div>
-  `, { className: 's9-sdr-web-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('在线收听 / WEB SDR', `${web.length} 在线 · 无需本地硬件`) })}`;
+  `, { className: 's9-sdr-web-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('在线收听 / WEB SDR', `${web.length} 在线 · 无需本地硬件`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-sdr-after-body">
@@ -269,7 +269,7 @@ S9.B.pg_sdr = () => {
       </div>
     </div>
     <div class="s9-sdr-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题库题目。相关主题的显示名取自 core::related::RELATED。')}</div>
-  `, { className: 's9-sdr-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
+  `, { className: 's9-sdr-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
 
   const wire = (kind) => `<div class="s9-sdr-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -290,7 +290,7 @@ S9.B.pg_sdr = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现，相关主题恒为 4 条。', 'after')}
     </div>
     <div class="s9-sdr-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-sdr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-sdr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-sdr-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -316,7 +316,7 @@ S9.B.pg_sdr = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-sdr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sdr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-sdr-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -333,7 +333,7 @@ S9.B.pg_sdr = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sdr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-sdr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

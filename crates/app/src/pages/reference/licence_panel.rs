@@ -28,7 +28,7 @@ pub(super) fn LicencePanel() -> impl IntoView {
       <Table
         density=TableDensity::Compact
         wrapper_class="md-table-fit"
-        aria_label=Signal::derive(move || t("exam.reference-licence-panel"))
+        aria_label=crate::ui::TextValue::i18n("exam.reference-licence-panel")
       >
         <TableHead>
           <TableRow>

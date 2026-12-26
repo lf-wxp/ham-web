@@ -35,7 +35,7 @@
 }
 
 .md-table thead th {
-  padding: 8px 12px;
+  padding: var(--md-space-2) var(--md-space-3);
   /* 表头 = 仪表的刻度行：等宽大写小字 + 表面 2 档灰底，线用普通描边，
      不与「主行动橙」抢注意力（设计板 `s9-tbl`）。 */
   background-color: var(--md-surface-2);
@@ -50,7 +50,7 @@
 
 .md-table tbody td,
 .md-table tbody th {
-  padding: 9px 12px;
+  padding: var(--md-space-2) var(--md-space-3);
 }
 
 .md-table tbody th {
@@ -80,7 +80,7 @@
 /* 排序三角：`aria-sort` 由组件输出，这里只画标记（升 / 降 / 可排序）。 */
 .md-table-sort {
   display: inline-block;
-  margin-inline-start: 6px;
+  margin-inline-start: var(--md-space-1-5);
   width: 0;
   height: 0;
   border-inline: 4px solid transparent;
@@ -114,19 +114,19 @@
 
 /* 紧凑档：行多、每行字段少的列表（日志、竞赛记录、奖项、时区） */
 .md-table-compact thead th {
-  padding: 4px 10px;
+  padding: var(--md-space-1) var(--md-space-2-5);
   font-size: var(--md-text-xs);
 }
 
 .md-table-compact tbody td,
 .md-table-compact tbody th {
-  padding: 4px 10px;
+  padding: var(--md-space-1) var(--md-space-2-5);
   font-size: var(--md-text-xs);
 }
 .md-table-loose thead th,
 .md-table-loose tbody td,
 .md-table-loose tbody th {
-  padding: 13px 14px;
+  padding: var(--md-space-3) var(--md-space-3-5);
 }
 
 @layer components {
@@ -163,8 +163,8 @@
     .md-table-reflow[data-reflow="pairs"] tbody tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
-      padding: 9px 11px;
+      gap: var(--md-space-1-5) var(--md-space-3);
+      padding: var(--md-space-2) var(--md-space-2-5);
       border: 1px solid var(--md-border);
       border-radius: var(--md-r-sm);
       background-color: var(--md-surface-2);
@@ -174,7 +174,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-content: end;
-      gap: 2px;
+      gap: var(--md-space-0-5);
       padding: 0;
       border: 0;
       text-align: left;
@@ -210,8 +210,8 @@
     .md-table-reflow[data-reflow="grouped"] tbody tr {
       display: grid;
       grid-template-columns: 64px minmax(0, 1fr);
-      gap: 0 12px;
-      padding: 10px 13px 11px;
+      gap: 0 var(--md-space-3);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
       border-bottom: 1px solid var(--md-rule);
     }
 
@@ -231,13 +231,13 @@
     }
 
     .md-table-reflow[data-reflow="grouped"] tbody td {
-      padding-top: 7px;
+      padding-top: var(--md-space-1-5);
     }
 
     .md-table-reflow[data-reflow="grouped"] td[data-label]::before {
       content: attr(data-label);
       display: block;
-      margin-bottom: 1px;
+      margin-bottom: 0;
       color: var(--md-fg-muted);
       font-size: var(--md-text-3xs);
       letter-spacing: .04em;
@@ -271,8 +271,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 10px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2-5);
     border: 0;
     border-radius: var(--md-r-sm);
     background: transparent;
@@ -331,7 +331,7 @@
   /* 选中项：行动色文字 + 右端 ✓（设计板 `s9-pk-opt`），不铺底色、不画左轨。 */
   .md-option[data-state="checked"],
   .md-option[aria-selected="true"] {
-    padding-inline-end: 30px;
+    padding-inline-end: var(--md-space-8);
     color: var(--md-accent-ink);
     font-weight: 600;
   }
@@ -395,7 +395,7 @@
 
   /* 分组标题（`optgroup` 语义） */
   .md-option-group {
-    padding: 8px 12px 4px;
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-1);
     font-size: var(--md-text-xs);
     font-weight: 560;
     letter-spacing: 0.02em;
@@ -410,7 +410,7 @@
     /* 要盖过对话框（`.md-dialog-veil`，70）：在弹层里悬停出来的气泡不能被弹层压在下面。 */
     z-index: var(--md-z-top);
     max-width: 20rem;
-    padding: 6px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-sm);
     background-color: color-mix(in srgb, var(--md-surface-2) 92%, var(--md-surface));
@@ -554,7 +554,7 @@
     color: var(--md-fg);
     width: 100%;
     max-width: min(480px, calc(100% - 32px));
-    padding: 16px;
+    padding: var(--md-space-4);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-md);
     background-color: var(--md-surface);
@@ -568,16 +568,16 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
+    gap: var(--md-space-0-5);
+    margin-bottom: var(--md-space-3-5);
+    padding-bottom: var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
     text-align: start;
   }
 
   .md-dialog-desc {
-    margin-top: 4px;
-    padding-inline-end: 40px;
+    margin-top: var(--md-space-1);
+    padding-inline-end: var(--md-space-8);
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
   }
@@ -588,8 +588,8 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--md-space-2);
-    margin-top: 14px;
-    padding-top: 10px;
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     flex-shrink: 0;
   }
@@ -691,7 +691,7 @@
   /* ---------- 页头：删掉手机上按不出来的一行，内距收一档 ---------- */
   .md-practice-head {
     gap: var(--md-space-2-5);
-    padding: 0 0 12px;
+    padding: 0 0 var(--md-space-3);
   }
 
   /* ---------- 题卡外壳：三层内距各收一档，清掉卡头与卡内容之间的 24px ---------- */
@@ -796,7 +796,7 @@
 @media (width < 640px) {
   .md-exam .md-practice-head {
     gap: var(--md-space-2);
-    padding: 10px 0 8px;
+    padding: var(--md-space-2-5) 0 var(--md-space-2);
   }
 
   /* 考试元信息：三项并一行，字号取阶梯最小正文档；行高 1.35（不是 1.6）。 */
@@ -826,7 +826,7 @@
      胶囊组压到 127px，三枚「A 类」胶囊被迫逐枚竖排。 */
   .md-practice-bar {
     gap: var(--md-space-2);
-    padding: 8px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
   }
 
   .md-practice-bar [data-slot="chip-group"] {

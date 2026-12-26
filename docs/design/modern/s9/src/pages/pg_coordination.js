@@ -167,7 +167,7 @@ S9.B.pg_coordination = () => {
     </div>
     <div class="s9-co-concepts-grid">${S9.CO_CONCEPTS.map(conceptCard).join('')}</div>
     <div class="s9-co-section-foot">${F.note('C01–C09 是呈现编号，不是官方分类；9 条定义按 core 原顺序展开，未合并、未改写。页头协调链里的职责标签只是扫读层，完整定义仍在每张概念卡里。')}</div>
-  `, { className: 's9-co-concepts', rawBody: true, attrs: `aria-labelledby="co-concepts" ${S9.attrI(2)}`, tag: 'section' })}`;
+  `, { className: 's9-co-concepts', flush: true, attrs: `aria-labelledby="co-concepts" ${S9.attrI(2)}`, tag: 'section' })}`;
 
   /* ---------- 02 层级梯 ---------- */
   const tierRow = ([name, desc], i) => {
@@ -195,7 +195,7 @@ S9.B.pg_coordination = () => {
     </div>
     <ol class="s9-co-ladder">${S9.CO_TIERS.map(tierRow).join('')}</ol>
     <div class="s9-co-section-foot">${F.note('层级是「规则来源 → 执行末端」的阅读顺序，不是审批先后；申请流程见 04。scope（国际 / 国家 / 地方）与右侧职责标签都取原文里的词，不新增管辖关系。')}</div>
-  `, { className: 's9-co-tiers', rawBody: true, attrs: `aria-labelledby="co-tiers" ${S9.attrI(3)}`, tag: 'section' })}`;
+  `, { className: 's9-co-tiers', flush: true, attrs: `aria-labelledby="co-tiers" ${S9.attrI(3)}`, tag: 'section' })}`;
 
   /* ---------- 03 区际矩阵 ---------- */
   const bandRow = ([band, r1, r23], i) => [
@@ -225,7 +225,7 @@ S9.B.pg_coordination = () => {
       </div>
     </div>
     <div class="s9-co-section-foot">${F.note('表只给区间，不给功率、执照或「能不能用」的判定；一区与二 / 三区的写法保持原文，不把「二区 …；三区 …」拆成两个独立字段。窄屏下表格转成按波段堆叠的卡片，表头隐藏、标签在行内显示。')}</div>
-  `, { className: 's9-co-matrix-panel', rawBody: true, attrs: `aria-labelledby="co-matrix" ${S9.attrI(4)}`, tag: 'section' })}`;
+  `, { className: 's9-co-matrix-panel', flush: true, attrs: `aria-labelledby="co-matrix" ${S9.attrI(4)}`, tag: 'section' })}`;
 
   /* ---------- 04 三条流程 ---------- */
   const lane = (l) => `<article class="s9-co-lane" data-tone="${l.tone}" aria-labelledby="co-lane-${l.id.toLowerCase()}">
@@ -274,14 +274,9 @@ S9.B.pg_coordination = () => {
       <p>受扰流程第 5 步与查处流程第 1 步是同一次交接；查处是主管部门视角，不是爱好者流程的第 6 步。</p>
     </div>
     <div class="s9-co-section-foot">${F.note('三条流程各自从 01 起编号，不共用一套序号；A / B / C 与「设台方 / 受扰方 / 主管部门」是本板为并排对照加的定位标签，原节名、步骤名与说明逐字照录 core。')}</div>
-  `, { className: 's9-co-flows', rawBody: true, attrs: `aria-labelledby="co-flows" ${S9.attrI(5)}`, tag: 'section' })}`;
+  `, { className: 's9-co-flows', flush: true, attrs: `aria-labelledby="co-flows" ${S9.attrI(5)}`, tag: 'section' })}`;
 
   /* ---------- 05 要点与边界 ---------- */
-  const tipRow = (text, i) => `<li class="s9-co-tip">
-    <span class="s9-co-tip-no s9-mono">${String(i + 1).padStart(2, '0')}</span>
-    <p>${escText(text)}</p>
-  </li>`;
-
   const guard = `${F.panel('', '', `
     <div class="s9-co-section-head">
       <span class="s9-co-section-no s9-mono">05</span>
@@ -290,7 +285,8 @@ S9.B.pg_coordination = () => {
       <span class="s9-co-section-count s9-mono">4 条操作 · 1 条边界</span>
       <span class="s9-co-section-tail s9-mono">发前 / 申诉前</span>
     </div>
-    <ol class="s9-co-tips">${S9.CO_TIPS.slice(0, 4).map(tipRow).join('')}</ol>
+    <ol class="s9-co-tips">${S9.CO_TIPS.slice(0, 4).map((text, index) =>
+      F.tipRow('co', { text }, { layout: 'numbered', index })).join('')}</ol>
     <div class="s9-co-boundary">
       <div class="s9-co-boundary-key">
         <span class="s9-mono">边界 / SCOPE</span>
@@ -299,7 +295,7 @@ S9.B.pg_coordination = () => {
       <p>${escText(S9.CO_TIPS[4])}</p>
     </div>
     <div class="s9-co-section-foot">${F.note('前 4 条是操作提醒，第 5 条是页面边界；本板把第 5 条从同一串项目符号里分出来，文字不变。要点不是法规条文，也不替代主管部门的答复。')}</div>
-  `, { className: 's9-co-guard', rawBody: true, attrs: `aria-labelledby="co-guard" ${S9.attrI(6)}`, tag: 'section' })}`;
+  `, { className: 's9-co-guard', flush: true, attrs: `aria-labelledby="co-guard" ${S9.attrI(6)}`, tag: 'section' })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -331,7 +327,7 @@ S9.B.pg_coordination = () => {
       </div>
     </div>
     <div class="s9-co-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有自测，与 /frequencies 不同。')}</div>
-  `, { className: 's9-co-after', rawBody: true, attrs: `aria-labelledby="co-after" ${S9.attrI(7)}`, tag: 'section' })}`;
+  `, { className: 's9-co-after', flush: true, attrs: `aria-labelledby="co-after" ${S9.attrI(7)}`, tag: 'section' })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-co-wire" data-layout="${kind}" aria-hidden="true">
@@ -353,7 +349,7 @@ S9.B.pg_coordination = () => {
       ${layoutCard('页尾', 'gold', '相关主题 · 无自测', '产品页尾只有相关主题 5 条；/coordination 不在 topic_quiz::TOPIC_TOPS 中，因此不出现自测块。本板右格「0 题」是缺席板注，不是产品模块。', 'after')}
     </div>
     <div class="s9-co-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-co-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-co-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -382,7 +378,7 @@ S9.B.pg_coordination = () => {
     ${F.note(contract.note)}
     ${F.note('L0–L4、C01–C09、A / B / C、scope 与职责标签都是版式层：core 只有 9 / 5 / 6 / 4 / 5 / 4 / 5 条原文；派生层不改写任何定义、区间或步骤。')}
     ${F.note('页尾相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档，也不复制目标页内容。')}
-  `, { className: 's9-co-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-co-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -400,7 +396,7 @@ S9.B.pg_coordination = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-co-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PROP', 'propagation 族 · 静态知识页') })}`;
+  `, { className: 's9-co-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PROP', 'propagation 族 · 静态知识页') })}`;
 
   return `
   ${F.frame()}

@@ -620,7 +620,6 @@ S9.wlabPowerStrip = (data) => {
 S9.wlabWaveBay = (data) => {
   const power = data.power;
   return `${F.panel('', '', `
-    ${F.panelHead(S9.WLAB_TEXT.wave, '5 种调制 · 2 个滑块 · 2 张图')}
     <h3 class="s9-sr-only" id="wlab-wave-h">波形台：调制波形、频谱与功率分配</h3>
     <p class="s9-wlab-intro-p">横轴单位为调制周期（1 个周期 = 调制信号跑完一周），纵轴为归一化幅度；频谱横轴单位为「偏离载波多少个 fm」。全部由浏览器本地计算，波形与频谱即时联动。</p>
     <div class="s9-wlab-bay-body">
@@ -667,7 +666,7 @@ S9.wlabWaveBay = (data) => {
         </div>
       </div>
     </div>
-  `, { className: 's9-wlab-bay s9-wlab-bay--wave', rawBody: true, attrs: `id="wave" aria-labelledby="wlab-wave-h" ${S9.attrI(3)}`, tag: 'section' })}`;
+  `, { className: 's9-wlab-bay s9-wlab-bay--wave', flush: true, head: F.panelHead(S9.WLAB_TEXT.wave, '5 种调制 · 2 个滑块 · 2 张图'), attrs: `id="wave" aria-labelledby="wlab-wave-h" ${S9.attrI(3)}`, tag: 'section' })}`;
 };
 
 /* ---------- 02 符号台 ---------- */
@@ -721,7 +720,6 @@ S9.wlabSymbolBay = (data) => {
   const ebn0 = S9.WLAB_DEFAULT.snr - 10 * Math.log10(scheme.bits);
   const h = S9.wlabRaisedCosine(0.5, S9.WLAB_DEFAULT.beta);
   return `${F.panel('', '', `
-    ${F.panelHead(S9.WLAB_TEXT.symbols, '3 种星座 · 2 个滑块 · 2 张图')}
     <h3 class="s9-sr-only" id="wlab-symbols-h">符号台：星座图、噪声点云与眼图</h3>
     <p class="s9-wlab-intro-p">星座图看的是「噪声把判决点推多远」：Es/N0 越低，点云越散，判决越容易出错。眼图看的是「码间干扰」：升余弦成形的滚降系数 β 越小，占用的带宽越窄，但波形尾巴越长、定时误差的代价越大。</p>
     <div class="s9-wlab-sym-top">
@@ -779,7 +777,7 @@ S9.wlabSymbolBay = (data) => {
       </div>
       ${S9.wlabEyeScreen(data)}
     </div>
-  `, { className: 's9-wlab-bay s9-wlab-bay--symbols', rawBody: true, attrs: `id="symbols" aria-labelledby="wlab-symbols-h" ${S9.attrI(4)}`, tag: 'section' })}`;
+  `, { className: 's9-wlab-bay s9-wlab-bay--symbols', flush: true, head: F.panelHead(S9.WLAB_TEXT.symbols, '3 种星座 · 2 个滑块 · 2 张图'), attrs: `id="symbols" aria-labelledby="wlab-symbols-h" ${S9.attrI(4)}`, tag: 'section' })}`;
 };
 
 /* ---------- 03 滤波台 ---------- */
@@ -916,7 +914,6 @@ S9.wlabFilterScreens = (data) => {
 };
 
 S9.wlabFilterBay = (data) => `${F.panel('', '', `
-  ${F.panelHead(S9.WLAB_TEXT.filter, '4 类型 · 5 阶 · 4 原型 · 3 张图')}
   <h3 class="s9-sr-only" id="wlab-filter-h">滤波台：滤波类型、阶数、原型与幅频 / 相频 / 群延迟</h3>
   <p class="s9-wlab-intro-p">三种原型（Butterworth / Chebyshev I / Chebyshev II）都按极点与零点位置解析求值，不是查表拟合，因此幅频、相频、群延迟三条曲线严格出自同一个传递函数。同阶数下 Chebyshev 的过渡带更陡，代价是通带或阻带出现等幅波纹、相位非线性更强 —— 这就是「选择性」与「波形保真」的取舍。</p>
   ${S9.wlabFilterRack()}
@@ -930,7 +927,7 @@ S9.wlabFilterBay = (data) => `${F.panel('', '', `
     </div>
     <p class="s9-wlab-body-note">群延迟描述「不同频率的包络到达时间差」：它在通带内越平坦，宽带信号（SSB 话音、数字模式）的波形失真越小。平坦幅度（Butterworth）的代价正是相位非线性，而 Chebyshev 用等幅波纹换来更陡的过渡带 —— 带阻在陷波中心处群延迟必然出现尖峰。</p>
   </div>
-`, { className: 's9-wlab-bay s9-wlab-bay--filter', rawBody: true, attrs: `id="filter" aria-labelledby="wlab-filter-h" ${S9.attrI(5)}`, tag: 'section' })}`;
+`, { className: 's9-wlab-bay s9-wlab-bay--filter', flush: true, head: F.panelHead(S9.WLAB_TEXT.filter, '4 类型 · 5 阶 · 4 原型 · 3 张图'), attrs: `id="filter" aria-labelledby="wlab-filter-h" ${S9.attrI(5)}`, tag: 'section' })}`;
 
 /* ---------- 04 容量台 ---------- */
 S9.wlabShannonRuler = (data) => {
@@ -992,7 +989,6 @@ S9.wlabShannonScreen = (data) => {
 };
 
 S9.wlabShannonBay = (data) => `${F.panel('', '', `
-  ${F.panelHead(S9.WLAB_TEXT.shannon, '2 个滑块 · 1 张图 · 3 项读数')}
   <h3 class="s9-sr-only" id="wlab-shannon-h">容量台：带宽、信噪比与香农容量</h3>
   <p class="s9-wlab-intro-p">香农公式 C = B·log₂(1 + S/N) 给出了带宽 B、信噪比 S/N 与无差错可达速率 C 的硬上限。它解释了业余无线电里的两个常识：提高功率（涨 S/N）能换速率，但收益是对数的；而 CW 能在极低信噪比下工作，是因为它把速率压到极低。</p>
   <div class="s9-wlab-bay-body">
@@ -1029,7 +1025,7 @@ S9.wlabShannonBay = (data) => `${F.panel('', '', `
       <p class="s9-wlab-body-note">香农极限是 Eb/N0 = −1.59 dB：频谱效率再低也跨不过这条线，这正是「深空通信能极低速通联」的理论依据。把带宽翻倍可以换来 3 dB 的等效信噪比改善 —— 这就是扩频与 FT8 这类窄带弱信号模式用时间换功率的原因。</p>
     </div>
   </div>
-`, { className: 's9-wlab-bay s9-wlab-bay--shannon', rawBody: true, attrs: `id="shannon" aria-labelledby="wlab-shannon-h" ${S9.attrI(6)}`, tag: 'section' })}`;
+`, { className: 's9-wlab-bay s9-wlab-bay--shannon', flush: true, head: F.panelHead(S9.WLAB_TEXT.shannon, '2 个滑块 · 1 张图 · 3 项读数'), attrs: `id="shannon" aria-labelledby="wlab-shannon-h" ${S9.attrI(6)}`, tag: 'section' })}`;
 
 /* ---------- 05 页尾 ---------- */
 S9.wlabAfter = () => `${F.panel('', '', `
@@ -1061,7 +1057,7 @@ S9.wlabAfter = () => `${F.panel('', '', `
     </div>
   </div>
   <div class="s9-wlab-after-foot">${F.note('页尾前三格是缺席说明：自测与相关主题未在 core 登记，页面也未挂 ProvenanceNote；第四格是正向索引：路由目录有条目，但静态搜索不收录本页。不补假按钮、假题目或假链接。')}</div>
-`, { className: 's9-wlab-after', attrs: `aria-labelledby="wlab-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.WLAB_TEXT.after, '路由外壳 · 3 块缺席 + 1 条目录') })}`;
+`, { className: 's9-wlab-after', attrs: `aria-labelledby="wlab-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.WLAB_TEXT.after, '路由外壳 · 3 块缺席 + 1 条目录') })}`;
 
 /* ---------- 页面板 ---------- */
 S9.B.toolworkbench = () => {
@@ -1143,7 +1139,7 @@ S9.B.toolworkbench = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与全部读数；四站机架 2×2；结果条 2×2；长句换行不截断；曲线按容器缩放，0 横向溢出。')}
     </div>
     <div class="s9-wlab-layouts-foot">${F.note('本页只有参数控件与曲线重算，没有筛选、排序、详情、收藏、导出或打印；版式只改控制台、屏幕与结果条的排列。')}</div>
-  `, { className: 's9-wlab-layouts-panel', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 4 座台位') })}`;
+  `, { className: 's9-wlab-layouts-panel', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 4 座台位') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-wlab-tw" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -1180,7 +1176,7 @@ S9.B.toolworkbench = () => {
     </div>
     ${F.note('全部读数由 ham_web_core::waveform_lab 的纯函数在浏览器本地计算；设计板按同一组公式现算默认态。曲线、刻度、图例、原型族示意与极限尺是呈现派生，不改写任何读数或原文。')}
     ${F.note('页尾自测 / 相关主题未登记，路由外壳不追加块；站内静态搜索未收录本页，路由目录有条目。')}
-  `, { className: 's9-wlab-contract', attrs: `${S9.attrI(10)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', 'LOCAL · 纯函数 · 无后端') })}`;
+  `, { className: 's9-wlab-contract', attrs: `${S9.attrI(10)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', 'LOCAL · 纯函数 · 无后端') })}`;
 
   const changed = [
     ['第一屏', '标题 + 副标题 + 四张等权卡的第一块', '页头 + **四站机架** + 4 项读数 + 四步读法；先看到四张缩略图与默认读数'],
@@ -1201,7 +1197,7 @@ S9.B.toolworkbench = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-waveform-lab-page-redesign.md §1.2、§7；本页只改呈现，不改任何计算、交互边界与外壳行为。')}
-  `, { className: 's9-wlab-changed', attrs: `${S9.attrI(11)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-wlab-changed', attrs: `${S9.attrI(11)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-wlab-tw" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -1218,7 +1214,7 @@ S9.B.toolworkbench = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-wlab-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SIGNAL BENCH', '工具族 · 本地计算 + 多屏曲线') })}`;
+  `, { className: 's9-wlab-family', attrs: `${S9.attrI(12)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SIGNAL BENCH', '工具族 · 本地计算 + 多屏曲线') })}`;
 
   return `
   ${F.frame()}

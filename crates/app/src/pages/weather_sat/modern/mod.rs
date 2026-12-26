@@ -29,13 +29,14 @@ mod term_card;
 mod term_glyph;
 mod terms_panel;
 
-use ham_web_core::text::format_ordinal;
+use ham_web_core::text::format_ordinal as ordinal;
 use ham_web_core::weather_sat::{
   APT_GUIDE, WEATHER_CONCEPTS, WEATHER_SATS, WEATHER_TIPS, WeatherSatBand, weather_pass_window,
   weather_sat_band,
 };
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts::{concept_count_text, item_count_text, tip_count_text};
 
 pub(crate) use page::ModernWeatherSatPage;
 
@@ -166,24 +167,6 @@ pub(super) fn step_count_text(count: usize) -> String {
   tp("knowledge.ws-step-count", count, &[&n])
 }
 
-/// 概念条数的复数文案。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
-/// 要点条数的复数文案。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
-}
-
-/// 条目数的复数文案（面板头口径用）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
-}
-
 /// 卫星颗数的紧凑复数文案（频段段头与卫星架面板头用）。
 pub(super) fn sat_unit_text(count: usize) -> String {
   let n = count.to_string();
@@ -257,11 +240,6 @@ pub(super) fn band_indexes(band: WeatherSatBand) -> Vec<usize> {
     .filter(|(_, sat)| weather_sat_band(sat.freq) == band)
     .map(|(index, _)| index)
     .collect()
-}
-
-/// 两位序号（`01`–`04`）。
-pub(super) fn ordinal(index: usize) -> String {
-  format_ordinal(index)
 }
 
 #[cfg(test)]

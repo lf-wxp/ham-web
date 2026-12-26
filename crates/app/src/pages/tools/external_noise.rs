@@ -91,7 +91,7 @@ pub(super) fn ExternalNoise() -> impl IntoView {
           view! {
             // 不要给 `Table` 再套一层 `div.sm:col-span-2`（见 `atu_synth.rs` 的同一条注释）。
             <Table
-              aria_label=Signal::derive(move || t("tools.external-noise-table"))
+              aria_label=crate::ui::TextValue::i18n("tools.external-noise-table")
               class="min-w-[560px]"
               wrapper_class="border sm:col-span-2"
               density=TableDensity::Compact

@@ -1,14 +1,14 @@
 //! 仪器页要点：标签只作分组，正文按知识库原序呈现。
 
-use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
+use super::knowledge_parts::{ModernTipFields, item_count_text};
 use super::{ModernPanel, PanelTitleTag};
-use crate::data::kt_tracked;
-use crate::i18n::{t, tp};
+use crate::i18n::t;
 use crate::ui::TextValue;
 
 /// 保留各页的样式和定位契约，避免逐行拼接类名。
+#[derive(Clone, Copy)]
 pub struct TipsPanelClasses {
   pub panel: &'static str,
   pub list: &'static str,
@@ -16,10 +16,6 @@ pub struct TipsPanelClasses {
   pub number: &'static str,
   pub tag: &'static str,
   pub text: &'static str,
-}
-
-fn tips_meta(count: usize) -> String {
-  tp("exam.formula-item-count", count, &[&count.to_string()])
 }
 
 #[component]
@@ -38,8 +34,9 @@ pub fn ModernTipsPanel(
   #[prop(optional)]
   children: Option<Children>,
 ) -> impl IntoView {
-  // 条数与标签数不等时不能静默截断（`zip` 会悄悄丢掉多出来的要点），运行期就报错。
-  assert_eq!(
+  // 调用方用 `[&str; TIPS.len()]` 的数组类型或编译期断言保证等长；渲染路径不再 panic。
+  // 若未来失配，仍保留全部要点，缺少标签的条目退化为空标签（debug 断言与单测兜底）。
+  debug_assert_eq!(
     tips.len(),
     tag_keys.len(),
     "tips and tag_keys must have the same length: tips={} tag_keys={}",
@@ -48,21 +45,20 @@ pub fn ModernTipsPanel(
   );
   let rows = tips
     .iter()
-    .zip(tag_keys)
     .enumerate()
-    .map(|(index, (&tip, &tag_key))| {
+    .map(|(index, &tip)| {
+      let tag_key = tag_keys.get(index).copied().unwrap_or_default();
       view! {
         <article class=classes.row data-tip=(index + 1).to_string()>
-          <span class=classes.number aria-hidden="true">{format_ordinal(index)}</span>
-          <span class=classes.tag>{move || t(tag_key)}</span>
-          <p class=classes.text>{move || kt_tracked(tip)}</p>
+          <ModernTipFields classes=classes index=index text=tip tag=tag_key label_text=t />
         </article>
       }
     })
     .collect_view();
   let count = tips.len();
   let title = title.unwrap_or_else(|| TextValue::i18n("knowledge.mdm-rules-panel"));
-  let meta = meta.unwrap_or_else(|| TextValue::from(Signal::derive(move || tips_meta(count))));
+  let meta =
+    meta.unwrap_or_else(|| TextValue::from(Signal::derive(move || item_count_text(count))));
 
   view! {
     <ModernPanel
@@ -75,16 +71,5 @@ pub fn ModernTipsPanel(
       <div class=classes.list>{rows}</div>
       {children.map(|children| children())}
     </ModernPanel>
-  }
-}
-
-#[cfg(test)]
-mod tests {
-  use super::*;
-
-  #[test]
-  fn tips_meta_uses_the_number_of_rows() {
-    assert_eq!(tips_meta(4), "4 条");
-    assert_eq!(tips_meta(5), "5 条");
   }
 }

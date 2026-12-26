@@ -364,7 +364,7 @@ S9.B.pg_balun = () => {
       </div>
     </div>
     <div class="s9-bn-identify-foot">${F.note('分组只按原文语义：01–02 讲两端类型，03–05 讲实现方式；顺序仍是 core 源顺序。结论条的三句都来自 03 / 04 / 05 与 04 号要点，没有新增判据。')}</div>
-  `, { className: 's9-bn-identify', attrs: `aria-labelledby="bn-identify-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 类型判读 / IDENTIFY', `${P.concepts} 条 · ${P.direction} 转换方向 + ${P.impl} 实现方式 · 原文照录`) })}`;
+  `, { className: 's9-bn-identify', attrs: `aria-labelledby="bn-identify-h" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead('01 类型判读 / IDENTIFY', `${P.concepts} 条 · ${P.direction} 转换方向 + ${P.impl} 实现方式 · 原文照录`) })}`;
 
   /* ---------- 02 阻抗比与用途 ---------- */
   const ratios = `${F.panel('', '', `
@@ -375,7 +375,7 @@ S9.B.pg_balun = () => {
     <div class="s9-bn-rgroups">${S9.BN_RATIO_GROUPS.map(S9.bnRatioGroup).join('')}</div>
     ${S9.bnTrap()}
     <div class="s9-bn-ratios-foot">${F.note('5 条按 core 源顺序，分 4 组：1:1 一条、4:1 两条、9:1 一条、49:1 / 64:1 一条。馈电点与「匹配到」取原文数字；÷4 / ÷9 / ÷49 / ÷64 只是原文比值的算式，不推算原文没给的每档结果（9:1 的「高阻」与 EFHW 的每档阻值保持原文口径）。')}</div>
-  `, { className: 's9-bn-ratios', attrs: `aria-labelledby="bn-ratios-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 阻抗比与用途 / RATIO', `${P.ratios} 条 · ${P.groups} 个比值 · 1 条易混对照 · 原文照录`) })}`;
+  `, { className: 's9-bn-ratios', attrs: `aria-labelledby="bn-ratios-h" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead('02 阻抗比与用途 / RATIO', `${P.ratios} 条 · ${P.groups} 个比值 · 1 条易混对照 · 原文照录`) })}`;
 
   /* ---------- 03 绕制与选型 ---------- */
   const build = `${F.panel('', '', `
@@ -405,7 +405,7 @@ S9.B.pg_balun = () => {
       </article>
     </div>
     <div class="s9-bn-build-foot">${F.note('材质表把 01 的同一句原文按型号拆成三行，表下仍保留原文整句；匝数尺只画 4–8 与 8–12 两档，「自谐振」警告以原文 02 为准，不是推荐匝数。')}</div>
-  `, { className: 's9-bn-build', attrs: `aria-labelledby="bn-build-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 绕制与选型 / BUILD', `${P.tips} 条 · 材质 ${P.mixes} 档 · 匝数 2 档 · 原文照录`) })}`;
+  `, { className: 's9-bn-build', attrs: `aria-labelledby="bn-build-h" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead('03 绕制与选型 / BUILD', `${P.tips} 条 · 材质 ${P.mixes} 档 · 匝数 2 档 · 原文照录`) })}`;
 
   /* ---------- 页尾（0 块） ---------- */
   const after = `${F.panel('', '', `
@@ -422,7 +422,7 @@ S9.B.pg_balun = () => {
       </div>
     </div>
     <div class="s9-bn-after-foot">${F.note('页尾由 main_content.rs 追加；本页两块的可见性都由现有映射表决定，不新增题库映射、不补假按钮。')}</div>
-  `, { className: 's9-bn-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 0 块') })}`;
+  `, { className: 's9-bn-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 0 块') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-bn-wire" data-layout="${kind}" aria-hidden="true">
@@ -442,7 +442,7 @@ S9.B.pg_balun = () => {
       ${layoutCard('页尾', 'gold', '0 块', '自测与相关主题都未登记，页尾不渲染；不因邻页有而补画。', 'after')}
     </div>
     <div class="s9-bn-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态；「状态」只有版式重排与页尾块的可见性。')}</div>
-  `, { className: 's9-bn-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
+  `, { className: 's9-bn-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -473,7 +473,7 @@ S9.B.pg_balun = () => {
     ${F.note(contract.note)}
     ${F.note(`转换示意、分组、端口条、变换读数、材质表、匝数尺与选型结论都是版式层：core 只有 ${P.concepts} 条概念 + ${P.ratios} 条阻抗比 + ${P.tips} 条要点（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾两块由路由外壳按映射表决定；/balun 当前两处都未登记，本板如实画 0 块，不复制邻页内容。区块标题的英文小标（IDENTIFY / RATIO / BUILD）是设计标注，不是产品译文。')}
-  `, { className: 's9-bn-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-bn-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -491,7 +491,7 @@ S9.B.pg_balun = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-bn-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-bn-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

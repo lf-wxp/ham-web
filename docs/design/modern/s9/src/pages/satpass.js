@@ -281,6 +281,7 @@ S9.B.satpass = () => {
           ${F.choice(`只看收藏（共 ${passes.length} 次过境）`, { state: 'off', act: 'sat-filter' })}
           <span class="s9-sat-sample s9-mono">示意样本 · 非业务读数</span>
         </div>
+        <ham-scroll-region class="s9-sat-pass-scroll" data-scroll-label="过境列表">
         <div class="s9-sat-passes" role="table" aria-label="过境列表（示意样本，非业务读数）">
           <div class="s9-sat-pass-head" role="row">
             <span role="columnheader" aria-label="收藏"></span>
@@ -301,6 +302,7 @@ S9.B.satpass = () => {
             <span class="s9-sat-pass-num s9-sat-pass-dur s9-mono" role="cell"><span class="s9-sat-pass-k">时长</span>${p.dur} 分钟</span>
           </div>`).join('')}
         </div>
+        </ham-scroll-region>
         <p class="s9-sat-pass-foot">过境来自 /api/passes（Celestrak TLE + SGP4），按最小仰角过滤；表内时间 / 仰角 / 方位 / 时长是评审用样本。查询前不展示旧结果；加载中与失败各有固定文案。</p>
       </div>
 
@@ -320,7 +322,7 @@ S9.B.satpass = () => {
       </aside>
     </div>
     <div class="s9-sat-panel-foot">${F.note('站址、提醒与收藏是真实的本地设置（sat-watch）；过境查询是页面唯一的取数动作。设计板冻结在「已查询 · 5 条样本」态；未查询 / 计算中 / 失败 / 仅收藏为空见状态矩阵。')}</div>
-  `, { className: 's9-sat-station', attrs: `aria-labelledby="sat-station-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 站址与过境台 / STATION & PASSES', 'SGP4 · 未来 24 h · 本地时间') })}`;
+  `, { className: 's9-sat-station', attrs: `aria-labelledby="sat-station-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 站址与过境台 / STATION & PASSES', 'SGP4 · 未来 24 h · 本地时间') })}`;
 
   /* ---------- 02 多普勒台 ---------- */
   const modeButton = (mode, label, on) => `<button type="button" class="s9-sat-seg" data-act="sat-mode" data-mode="${mode}" data-on="${on ? '1' : '0'}" aria-pressed="${on}">${label}</button>`;
@@ -468,7 +470,7 @@ S9.B.satpass = () => {
       </aside>
     </div>
     <div class="s9-sat-panel-foot">${F.note('固定 / 线性两种频点块可切换（板上唯一交互）；其余读数为样本。安全口径不变：连接只读、写 RX 需手动勾选、写 TX 与转天线各自独立且默认关闭，任何手动操作都会停。')}</div>
-  `, { className: 's9-sat-doppler', attrs: `aria-labelledby="sat-dop-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 多普勒台 / DOPPLER BAY', '卫星坐标系 → 地面修正 → 电台 / 旋转器') })}`;
+  `, { className: 's9-sat-doppler', attrs: `aria-labelledby="sat-dop-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 多普勒台 / DOPPLER BAY', '卫星坐标系 → 地面修正 → 电台 / 旋转器') })}`;
 
   /* ---------- ISS 实时条 ---------- */
   const iss = `<section class="s9-sat-iss" aria-labelledby="sat-iss-h" ${S9.attrI(4)}>
@@ -527,7 +529,7 @@ S9.B.satpass = () => {
     <h3 class="s9-sr-only" id="sat-rack-h">卫星频率架：FM 中继 5 颗、线性转发器 4 颗</h3>
     <div class="s9-sat-groups">${groups.map(groupBlock).join('')}</div>
     <div class="s9-sat-panel-foot">${F.note('名称 / 呼号 / 类型 / 上行 / 下行 / 说明逐字照录 core；两个分组按类型里的「线性」二字排列，频段徽标只从频率文字里取 V / U。窄屏不再横向拖表，说明整句保持完整。')}</div>
-  `, { className: 's9-sat-rack', attrs: `aria-labelledby="sat-rack-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('卫星架 / SAT RACK', `${sats.length} 颗 · 5 FM 中继 + 4 线性转发器`) })}`;
+  `, { className: 's9-sat-rack', attrs: `aria-labelledby="sat-rack-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('卫星架 / SAT RACK', `${sats.length} 颗 · 5 FM 中继 + 4 线性转发器`) })}`;
 
   /* ---------- 操作要点 / 软件 ---------- */
   const tipRow = (t, i) => `<article class="s9-sat-tip" data-tone="${t.tone}">
@@ -540,7 +542,7 @@ S9.B.satpass = () => {
   const tips = `${F.panel('', '', `
     <div class="s9-sat-tip-list">${S9.SAT_TIPS.map(tipRow).join('')}</div>
     <div class="s9-sat-panel-foot">${F.note('五条条文逐字照录；域标签与关键词取自条文原文，只用于扫读。要点不是待办，不保存勾选状态。')}</div>
-  `, { className: 's9-sat-tips', rawBody: true, head: F.panelHead('操作要点 / OPERATING TIPS', `${S9.SAT_TIPS.length} 条 · 时机 / 多普勒 / 模式 / 设备 / 纪律`) })}`;
+  `, { className: 's9-sat-tips', flush: true, head: F.panelHead('操作要点 / OPERATING TIPS', `${S9.SAT_TIPS.length} 条 · 时机 / 多普勒 / 模式 / 设备 / 纪律`) })}`;
 
   const softRow = (s) => `<article class="s9-sat-soft">
     <div class="s9-sat-soft-id"><h4>${escText(s.name)}</h4><span class="s9-sat-soft-kind s9-mono">${s.kind}</span></div>
@@ -549,7 +551,7 @@ S9.B.satpass = () => {
   const software = `${F.panel('', '', `
     <div class="s9-sat-soft-list">${S9.SAT_SOFTWARE.map(softRow).join('')}</div>
     <div class="s9-sat-panel-foot">${F.note('四款软件的名称与说明逐字照录；平台标签只摘原文里的「跨平台 / Windows / 在线 / App」，原文没写的平台不补。')}</div>
-  `, { className: 's9-sat-soft-panel', rawBody: true, head: F.panelHead('追踪与预报软件 / TRACKING SOFTWARE', `${S9.SAT_SOFTWARE.length} 款 · 桌面 / 在线 / 手机`) })}`;
+  `, { className: 's9-sat-soft-panel', flush: true, head: F.panelHead('追踪与预报软件 / TRACKING SOFTWARE', `${S9.SAT_SOFTWARE.length} 款 · 桌面 / 在线 / 手机`) })}`;
 
   const refs = `<div class="s9-sat-refs" ${S9.attrI(6)}>${tips}${software}</div>`;
 
@@ -577,7 +579,7 @@ S9.B.satpass = () => {
       </div>
     </div>
     <div class="s9-sat-panel-foot">${F.note('页尾块由 main_content.rs 追加（自测 / 相关主题），溯源由页面自己挂 ProvenanceNote；本板只标位置与行为，不复制题目，也不画假按钮。')}</div>
-  `, { className: 's9-sat-after', attrs: `aria-labelledby="sat-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '自测 0 · 相关 0 · 溯源 1') })}`;
+  `, { className: 's9-sat-after', attrs: `aria-labelledby="sat-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '自测 0 · 相关 0 · 溯源 1') })}`;
 
   /* ---------- 状态矩阵 ---------- */
   const stateRows = [
@@ -612,7 +614,7 @@ S9.B.satpass = () => {
       ${F.table(['状态', '触发', '画面', '固定文案'], stateRows.map(([s, t, ui, copy]) => [F.mono(s), t, ui, copy === '—' ? '—' : `「${copy}」`]), { density: 'compact', monoFirstCol: true })}
     </div>
     <div class="s9-sat-panel-foot">${F.note('这些状态不是装饰：每个错误态都有固定文案，硬件写频率 / 转天线默认关闭；手动改频与卡住都会立刻停。设计板不画真实错误截图，也不伪造成功。')}</div>
-  `, { className: 's9-sat-states', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', `${stateRows.length} 态 · 固定文案逐字照录`) })}`;
+  `, { className: 's9-sat-states', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', `${stateRows.length} 态 · 固定文案逐字照录`) })}`;
 
   /* ---------- 版式 ---------- */
   const wire = (kind) => `<div class="s9-sat-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>`;
@@ -630,7 +632,7 @@ S9.B.satpass = () => {
       ${layoutCard('页尾', 'gold', '外壳 / 页面', '自测 0、相关 0 由路由外壳决定；溯源 1 由页面挂 ProvenanceNote。', 'after')}
     </div>
     <div class="s9-sat-layouts-foot">${F.note('断点 1199 / 720 与相邻页面一致；1024 板宽只有 698px，所以过境侧栏与硬件两列从 1199 就开始收。')}</div>
-  `, { className: 's9-sat-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾') })}`;
+  `, { className: 's9-sat-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -663,7 +665,7 @@ S9.B.satpass = () => {
     ${F.note(contract.note)}
     ${F.note('样本口径：过境表 5 行、多普勒 RX/TX、ISS 四项与两处写入计数都是评审用样本；板内每块都有「示意样本」标注。实际页面从不预置这些读数。')}
     ${F.note('页尾自测 / 相关主题为 0 是未登记，不是空态错误；溯源 1 由页面自己挂载，不属于外壳块。')}
-  `, { className: 's9-sat-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sat-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -683,7 +685,7 @@ S9.B.satpass = () => {
       ${F.table(['维度', '旧页', '新页'], changed.map(([k, o, n]) => [F.mono(k), o, n.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')]), { density: 'compact' })}
     </div>
     ${F.note('旧页尺寸与逐项对照见 docs/design/modern/s9-satellites-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据、接口与安全规则。')}
-  `, { className: 's9-sat-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-sat-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级 ---------- */
   const family = `${F.panel('', '', `
@@ -701,7 +703,7 @@ S9.B.satpass = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sat-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
+  `, { className: 's9-sat-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 地图与空间') })}`;
 
   return `
   ${F.frame()}

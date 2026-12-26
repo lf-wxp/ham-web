@@ -5,44 +5,38 @@
 use ham_web_core::antenna_array::{ARRAY_CONCEPTS, ARRAY_TIPS, ARRAY_TYPES};
 use leptos::prelude::*;
 
-use super::readout::AaReadout;
-use super::{count_unit, per_double_value, readout_types_sub};
+use super::{per_double_value, readout_types_sub};
+use crate::kit_modern::instrument_parts::{BandReading, ModernReadoutBand, ReadoutLayout};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn AaReadouts() -> impl IntoView {
-  view! {
-    <div class="md-aa-readouts">
-      <AaReadout
-        value=TextValue::from(ARRAY_CONCEPTS.len().to_string())
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("exam.formula-item-count", ARRAY_CONCEPTS.len())
-        }))
-        label=TextValue::i18n("radio.key-concepts-heading")
-        sub=TextValue::i18n("knowledge.aa-readout-concepts-sub")
-      />
-      <AaReadout
-        value=TextValue::from(ARRAY_TYPES.len().to_string())
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("knowledge.an-type-count", ARRAY_TYPES.len())
-        }))
-        label=TextValue::i18n("knowledge.aa-readout-types")
-        sub=TextValue::from(Signal::derive(readout_types_sub))
-      />
-      <AaReadout
-        value=TextValue::from(ARRAY_TIPS.len().to_string())
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("exam.formula-item-count", ARRAY_TIPS.len())
-        }))
-        label=TextValue::i18n("common.design-notes")
-        sub=TextValue::i18n("knowledge.aa-readout-tips-sub")
-      />
-      <AaReadout
-        value=TextValue::from(per_double_value())
-        unit=TextValue::from(String::from("dB"))
-        label=TextValue::i18n("knowledge.aa-readout-per-double")
-        sub=TextValue::i18n("knowledge.aa-readout-per-double-sub")
-      />
-    </div>
-  }
+  let readings = [
+    BandReading::counted(
+      ARRAY_CONCEPTS.len(),
+      "exam.formula-item-count",
+      TextValue::i18n("radio.key-concepts-heading"),
+      TextValue::i18n("knowledge.aa-readout-concepts-sub"),
+    ),
+    BandReading::counted(
+      ARRAY_TYPES.len(),
+      "knowledge.an-type-count",
+      TextValue::i18n("knowledge.aa-readout-types"),
+      Signal::derive(readout_types_sub),
+    ),
+    BandReading::counted(
+      ARRAY_TIPS.len(),
+      "exam.formula-item-count",
+      TextValue::i18n("common.design-notes"),
+      TextValue::i18n("knowledge.aa-readout-tips-sub"),
+    ),
+    BandReading::new(
+      per_double_value(),
+      TextValue::i18n("knowledge.aa-readout-per-double"),
+      TextValue::i18n("knowledge.aa-readout-per-double-sub"),
+    )
+    .with_unit("dB"),
+  ];
+  let layout = ReadoutLayout::Measured { compact: true };
+  view! { <ModernReadoutBand layout=layout readings=readings /> }
 }

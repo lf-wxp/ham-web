@@ -303,7 +303,7 @@ S9.B.pg_dv_network = () => {
     ${S9.dvnChain(S9.DVN_CHAINS.digital)}
     <div class="s9-dvn-net-grid">${nets.map(netCard).join('')}</div>
     <div class="s9-dvn-foot">${F.note('4 条说明逐字照录 DV_NETWORKS；「入口」是从各自说明取出的呈现标签（反射器 / 时隙与通话组 / 房间与节点 / 多协议桥接），厂商徽标只区分专有、多厂商与开源，不新增数据。链路条只标「射频进、IP 出」的相对位置，不表示频段或具体设备。')}</div>
-  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(2)}`, rawBody: true, head: F.panelHead('数字语音网络 / DIGITAL VOICE', `${nets.length} 网络 · 声码器 + 通话组`) })}`;
+  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(2)}`, flush: true, head: F.panelHead('数字语音网络 / DIGITAL VOICE', `${nets.length} 网络 · 声码器 + 通话组`) })}`;
 
   const mechRow = (m) => `<div class="s9-dvn-mech" data-viz="${m.viz}">
     <span class="s9-dvn-mech-no s9-mono" aria-hidden="true">${pad(m.no)}</span>
@@ -332,18 +332,13 @@ S9.B.pg_dv_network = () => {
     </div>
     <div class="s9-dvn-tiers">${tiers.map(tierRow).join('')}</div>
     <div class="s9-dvn-foot">${F.note('6 条概念逐字照录 DMR_BASICS：前 3 条是机理行，后 3 条是 Tier 梯；「最常用」取自 Tier II 正文，不表示推荐。帧条只画 60 ms / 两个 30 ms 时隙 / 12.5 kHz，色码刻度只画 0–15 共 16 格，不表示某台中继的配置。')}</div>
-  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(3)}`, rawBody: true, head: F.panelHead('DMR 机理：时隙 / 色码 / Tier', `${concepts} 概念 · 一帧两时隙 → 三级 Tier`) })}`;
-
-  const tipRow = (text, i, tags, tone) => `<div class="s9-dvn-tip" data-tone="${tone}">
-    <span class="s9-dvn-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-dvn-tip-tag">${escText(tags[i])}</span>
-    <p class="s9-dvn-tip-text">${escText(text)}</p>
-  </div>`;
+  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(3)}`, flush: true, head: F.panelHead('DMR 机理：时隙 / 色码 / Tier', `${concepts} 概念 · 一帧两时隙 → 三级 Tier`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-dvn-tips">${tips.map((t, i) => tipRow(t, i, S9.DVN_TIP_TAGS, 'blue')).join('')}</div>
+    <div class="s9-dvn-tips">${tips.map((text, i) =>
+      F.tipRow('dvn', { text, tag: S9.DVN_TIP_TAGS[i] }, { index: i, tone: 'blue' })).join('')}</div>
     <div class="s9-dvn-foot">${F.note('标签（参数 / 模块 / 房间 / 礼仪）是呈现分组，不是可点筛选，也不新增数据；4 条正文顺序与原文一致。')}</div>
-  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(4)}`, rawBody: true, head: F.panelHead('接入要点 / DIGITAL ACCESS', `数字族 · ${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-dvn-panel', attrs: `data-tone="blue" ${S9.attrI(4)}`, flush: true, head: F.panelHead('接入要点 / DIGITAL ACCESS', `数字族 · ${tips.length} 条 · 原文顺序`) })}`;
 
   const gwCard = (g) => `<article class="s9-dvn-gw" data-gw="${g.key}">
     <div class="s9-dvn-gw-top">
@@ -362,12 +357,13 @@ S9.B.pg_dv_network = () => {
     ${S9.dvnChain(S9.DVN_CHAINS.analog)}
     <div class="s9-dvn-gw-grid">${gateways.map(gwCard).join('')}</div>
     <div class="s9-dvn-foot">${F.note('3 条说明逐字照录 ANALOG_LINKS；节点身份 chips 取自说明里的 -L / -R / -E、DTMF 指令与 Asterisk，不新增字段。与上三块分列：这三套走模拟语音，不涉及声码器与通话组（单测断言两侧条目不重叠）。')}</div>
-  `, { className: 's9-dvn-panel', attrs: `data-tone="accent" ${S9.attrI(5)}`, rawBody: true, head: F.panelHead('模拟中继联网（语音网关）', `${gateways.length} 网关 · 不涉及声码器与通话组`) })}`;
+  `, { className: 's9-dvn-panel', attrs: `data-tone="accent" ${S9.attrI(5)}`, flush: true, head: F.panelHead('模拟中继联网（语音网关）', `${gateways.length} 网关 · 不涉及声码器与通话组`) })}`;
 
   const linkPanel = `${F.panel('', '', `
-    <div class="s9-dvn-tips">${linkTips.map((t, i) => tipRow(t, i, S9.DVN_LINK_TAGS, 'accent')).join('')}</div>
+    <div class="s9-dvn-tips">${linkTips.map((text, i) =>
+      F.tipRow('dvn', { text, tag: S9.DVN_LINK_TAGS[i] }, { index: i, tone: 'accent' })).join('')}</div>
     <div class="s9-dvn-foot">${F.note('标签（频率 / 验证 / 指令 / 质量 / 跨境）是呈现分组；5 条正文顺序与原文一致。两句都指向同一件事：网关不改变本地频率的占用规则。')}</div>
-  `, { className: 's9-dvn-panel', attrs: `data-tone="accent" ${S9.attrI(6)}`, rawBody: true, head: F.panelHead('联网接入要点 / LINK ETIQUETTE', `模拟族 · ${linkTips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-dvn-panel', attrs: `data-tone="accent" ${S9.attrI(6)}`, flush: true, head: F.panelHead('联网接入要点 / LINK ETIQUETTE', `模拟族 · ${linkTips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-dvn-after-body">
@@ -383,7 +379,7 @@ S9.B.pg_dv_network = () => {
       </div>
     </div>
     <div class="s9-dvn-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-dvn-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-dvn-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-dvn-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -404,7 +400,7 @@ S9.B.pg_dv_network = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-dvn-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dvn-layouts-panel', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dvn-layouts-panel', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-dvn-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -431,7 +427,7 @@ S9.B.pg_dv_network = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-dvn-contract', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dvn-contract', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-dvn-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -448,7 +444,7 @@ S9.B.pg_dv_network = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dvn-family', attrs: `${S9.attrI(10)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-dvn-family', attrs: `${S9.attrI(10)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

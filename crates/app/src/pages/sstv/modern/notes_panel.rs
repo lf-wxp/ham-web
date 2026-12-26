@@ -3,28 +3,30 @@
 use ham_web_core::sstv::SSTV_TIPS;
 use leptos::prelude::*;
 
-use super::notes_meta_text;
-use super::tip_row::TipRow;
-use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
+use super::TIP_META;
+use crate::kit_modern::TipsPanelClasses;
+use crate::kit_modern::knowledge_parts::ModernDomainTipsPanel;
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn NotesPanel() -> impl IntoView {
-  let rows = (0..SSTV_TIPS.len())
-    .map(|index| view! { <TipRow index=index /> })
-    .collect_view();
+  let classes = TipsPanelClasses {
+    panel: "md-sv-notes-panel",
+    list: "md-sv-notes",
+    row: "md-sv-tip",
+    number: "md-sv-tip-no md-mono",
+    tag: "md-sv-tip-tag",
+    text: "md-sv-tip-text",
+  };
 
   view! {
-    <ModernPanel
-      class="md-sv-notes-panel"
-      title_tag=PanelTitleTag::H2
-      flush=true
+    <ModernDomainTipsPanel
+      classes=classes
+      key_class="md-sv-tip-key md-mono"
       title=TextValue::i18n("knowledge.sv-notes-panel")
-      meta=TextValue::from(Signal::derive(notes_meta_text))
-    >
-      <div class="md-sv-notes">{rows}</div>
-      <ModernPanelFoot>{move || t("knowledge.sv-notes-foot")}</ModernPanelFoot>
-    </ModernPanel>
+      tips=SSTV_TIPS
+      domains=&TIP_META
+      foot=TextValue::i18n("knowledge.sv-notes-foot")
+    />
   }
 }

@@ -437,7 +437,7 @@ S9.B.pg_qsl_designer = () => {
         <span class="s9-qd-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-qd-index', rawBody: true, attrs: `aria-label="QSL 卡片设计页内目录" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-qd-index', flush: true, attrs: `aria-label="QSL 卡片设计页内目录" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const plates = `${F.panel('', '', `
     <div class="s9-qd-panel-body">
@@ -446,7 +446,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       <div class="s9-qd-panel-foot">${F.note('版式只改文字位置与主色，不改字段内容；选择写入本机 qsl-card-template。')}</div>
     </div>
-  `, { className: 's9-qd-plate-panel', attrs: `id="qd-plate" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('02 · 版式 / PLATE', '3 种 · 记住上次选择') })}`;
+  `, { className: 's9-qd-plate-panel', attrs: `id="qd-plate" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('02 · 版式 / PLATE', '3 种 · 记住上次选择') })}`;
 
   const options = S9.QD_QSOS.map((q) => ({ text: q.label, selected: q.label === s.qso }));
   const pull = `${F.panel('', '', `
@@ -467,7 +467,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       <div class="s9-qd-panel-foot">${F.note('带入对方呼号 / 网格 / 日期 / 时间 / 频率 / 模式 / RST；RST 取发出的报告，空则借用收到的；手改字段不回写日志。')}</div>
     </div>
-  `, { className: 's9-qd-pull', attrs: `id="qd-pull" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('03 · 带入 / PULL FROM LOG', '最近 50 条 · 本地日志') })}`;
+  `, { className: 's9-qd-pull', attrs: `id="qd-pull" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('03 · 带入 / PULL FROM LOG', '最近 50 条 · 本地日志') })}`;
 
   const groups = S9.QD_GROUPS.map((g) => `<div class="s9-qd-group">
     <div class="s9-qd-group-head">
@@ -486,7 +486,7 @@ S9.B.pg_qsl_designer = () => {
       <div class="s9-qd-groups">${groups}</div>
       <div class="s9-qd-panel-foot">${F.note('首帧只在本台呼号 / 网格 / 操作员为空时从活动台站档案带入；字段本身不持久化。')}</div>
     </div>
-  `, { className: 's9-qd-copy', attrs: `id="qd-copy" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('04 · 卡片信息 / CARD COPY', `${total} 字段 · 台站预填`) })}`;
+  `, { className: 's9-qd-copy', attrs: `id="qd-copy" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('04 · 卡片信息 / CARD COPY', `${total} 字段 · 台站预填`) })}`;
 
   const ticks = Array.from({ length: 29 }, (_, i) => `<i${i % 5 === 0 ? ' data-major="1"' : ''}></i>`).join('');
   const cards = S9.QD_TEMPLATES.map((t) => `<div class="s9-qd-card" data-template="${t.id}">${S9.qdCardSvg(t.id)}</div>`).join('');
@@ -518,7 +518,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       <div class="s9-qd-proof-note">${F.note('空字段不印：固定栏位标题与 73 落款保留，其余位置留白。')}</div>
     </div>
-  `, { className: 's9-qd-proof', attrs: `id="qd-proof" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('01 · 卡面预览 / PROOF', '140 × 89 mm · 实时') })}`;
+  `, { className: 's9-qd-proof', attrs: `id="qd-proof" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('01 · 卡面预览 / PROOF', '140 × 89 mm · 实时') })}`;
 
   const output = `${F.panel('', '', `
     <div class="s9-qd-output-body">
@@ -543,7 +543,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       <div class="s9-qd-output-foot">${F.note('打印为 140 × 89 mm 标准卡；在打印对话框里选「另存为 PDF」即可导出 PDF。')}</div>
     </div>
-  `, { className: 's9-qd-output', attrs: `id="qd-output" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('05 · 输出 / OUTPUT', 'PNG · A4') })}`;
+  `, { className: 's9-qd-output', attrs: `id="qd-output" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('05 · 输出 / OUTPUT', 'PNG · A4') })}`;
 
   const specCells = [
     ['CARD', '卡面', '140 × 89', 'MM', '3.5 × 5.5 IN'],
@@ -562,7 +562,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       ${F.note('全部在浏览器本机完成：不写 URL、不上传、不发业务请求；导出是浏览器下载，打印走浏览器对话框。')}
     </div>
-  `, { className: 's9-qd-spec', attrs: `id="qd-spec" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('06 · 输出规格 / SPECS', '3 项规格 · 本地输出') })}`;
+  `, { className: 's9-qd-spec', attrs: `id="qd-spec" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('06 · 输出规格 / SPECS', '3 项规格 · 本地输出') })}`;
 
   // 状态矩阵是设计板附页，不进产品页的六个读点；产品行为以数据契约与 §4.7 为准。
   const states = `${F.panel('', '', `
@@ -582,7 +582,7 @@ S9.B.pg_qsl_designer = () => {
       </div>
       ${F.note('状态矩阵只用于评审与落地核对，不作为产品页面的一块内容。')}
     </div>
-  `, { className: 's9-qd-states-panel', rawBody: true, head: F.panelHead('状态矩阵 / STATES', '9 种 · 设计板附页') })}`;
+  `, { className: 's9-qd-states-panel', flush: true, head: F.panelHead('状态矩阵 / STATES', '9 种 · 设计板附页') })}`;
 
   const wire = (tag, title, note, kind) => `<div class="s9-qd-wire" data-kind="${kind}">
     <div class="s9-qd-wire-head"><span class="s9-mono">${tag}</span><b>${title}</b></div>
@@ -604,7 +604,7 @@ S9.B.pg_qsl_designer = () => {
       ${wire('< 720', '手机印制台', '卡面 → 版式 → 字段 → 输出；版式单列，字段 2 列；目录 2 行。', 'mobile')}
     </div>
     <div class="s9-qd-layouts-foot">${F.note('两档单栏都先给卡面，再改内容，最后输出；手机档仅重排，不隐藏任何字段或按钮。')}</div>
-  `, { className: 's9-qd-layouts-panel', rawBody: true, head: F.panelHead('版式矩阵 / LAYOUTS', '桌面 · 720 · 390') })}`;
+  `, { className: 's9-qd-layouts-panel', flush: true, head: F.panelHead('版式矩阵 / LAYOUTS', '桌面 · 720 · 390') })}`;
 
   const contractRows = [
     ['页面元数据', '路径 / 标题 / 分组 / 签名', 'crates/core/src/registry.rs · PageSignature::Tools', F.badge('已登记', 'accent')],
@@ -624,7 +624,7 @@ S9.B.pg_qsl_designer = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('本页没有加载态：数据全在本地；空态、渲染失败与刷新边界见状态矩阵附页。')}
-  `, { className: 's9-qd-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-qd-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-qd-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -636,7 +636,7 @@ S9.B.pg_qsl_designer = () => {
       ], { density: 'compact' })}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-qd-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', '工具族 · 日志与竞赛') })}`;
+  `, { className: 's9-qd-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', '工具族 · 日志与竞赛') })}`;
 
   return `
   ${F.frame()}

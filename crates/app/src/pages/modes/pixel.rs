@@ -17,7 +17,12 @@ pub(super) fn PixelModesPage() -> impl IntoView {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader title=move || t("shell.digital-modes") subtitle=move || t("knowledge.digital-voice-and-data") />
       <PageContainer>
-        <Table class="min-w-[720px]" wrapper_class=crate::kit::card_class() density=crate::ui::TableDensity::Compact>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("shell.digital-modes")
+          class="min-w-[720px]"
+          wrapper_class=crate::kit::card_class()
+          density=crate::ui::TableDensity::Compact
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.mode")}</TableHeader>

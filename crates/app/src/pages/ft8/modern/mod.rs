@@ -37,6 +37,8 @@ use ham_web_core::ft8_practice::{KINDS, MY_TURNS, SCRIPT_STEPS};
 use ham_web_core::slot_clock::{self, SlotSpec, minute_cells, period_label};
 
 use crate::i18n::{decimal_comma, mode_count_text, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
+use crate::kit_modern::knowledge_parts::{concept_count_text, tip_count_text};
 
 pub(crate) use page::ModernFt8Page;
 
@@ -136,19 +138,9 @@ pub(super) fn tip_meta(domain: Ft8TipDomain) -> TipMeta {
   }
 }
 
-/// 概念计数（复用现代数字模式页的 `{} 概念`）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
-}
-
 /// 频点计数（中性词条，与常用频率页共用）。
 pub(super) fn freq_count_text(count: usize) -> String {
   tp("knowledge.freq-count", count, &[&count.to_string()])
-}
-
-/// 操作要点计数（复用 CW 操作页的 `{} 条要点`）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  tp("knowledge.cw-tip-count", count, &[&count.to_string()])
 }
 
 /// 工具计数。
@@ -216,7 +208,7 @@ pub(super) fn bench_meta_text() -> String {
 
 /// 通联记录计数（复用 `{} 条`）。
 pub(super) fn log_count_text(count: usize) -> String {
-  tp("exam.formula-item-count", count, &[&count.to_string()])
+  knowledge_parts::item_count_text(count)
 }
 
 /// 候选报文种类计数：`7 种报文`。

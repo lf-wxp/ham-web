@@ -46,8 +46,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-ms-title {
@@ -99,7 +99,7 @@
 .s9-ms-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-ms-inst {
@@ -115,7 +115,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -191,7 +191,7 @@
 }
 
 .s9-ms-burst {
-  padding: 7px 10px 9px;
+  padding: 8px 8px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -212,7 +212,7 @@
   display: grid;
   grid-template-columns: repeat(15, minmax(0, 1fr));
   gap: 2px;
-  margin: 5px 0 3px;
+  margin: 4px 0 2px;
 }
 
 .s9-ms-burst-track i {
@@ -234,7 +234,7 @@
 
 .s9-ms-inst-note {
   margin: 0;
-  padding: 0 10px 9px;
+  padding: 0 8px 8px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.5;
@@ -249,8 +249,8 @@
 .s9-ms-inst-lite span {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 6px 8px;
+  gap: 0px;
+  padding: 4px 8px;
   border-left: 1px solid var(--line);
 }
 
@@ -271,7 +271,7 @@
 }
 
 .s9-ms-c-read {
-  padding-top: 7px;
+  padding-top: 8px;
   border-top-style: solid;
 }
 
@@ -291,8 +291,8 @@
 
 .s9-ms-op {
   grid-template-columns: 30px 40px minmax(0, 1fr);
-  gap: 4px 10px;
-  padding: 11px var(--panel-pad) 12px;
+  gap: 4px 8px;
+  padding: 12px var(--panel-pad) 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -308,7 +308,7 @@
 
 .s9-ms-op-tag {
   align-self: start;
-  padding: 1px 0;
+  padding: 0px 0;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -394,7 +394,7 @@
 .s9-ms-year-months {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  padding-top: 3px;
+  padding-top: 2px;
 }
 
 .s9-ms-year-months span {
@@ -405,7 +405,7 @@
 
 .s9-ms-year-caption {
   margin: 0;
-  padding: 7px 0 11px;
+  padding: 8px 0 12px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.5;
@@ -414,8 +414,8 @@
 .s9-ms-sh-head {
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr);
-  gap: 10px;
-  padding: 0 0 6px;
+  gap: 8px;
+  padding: 0 0 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
@@ -431,8 +431,8 @@
 .s9-ms-shower {
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr);
-  gap: 4px 10px;
-  padding: 12px var(--panel-pad) 13px;
+  gap: 4px 8px;
+  padding: 12px var(--panel-pad) 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -444,7 +444,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 1px;
+  padding-top: 0px;
 }
 
 .s9-ms-sh-code {
@@ -487,7 +487,7 @@
 
 .s9-ms-sh-key {
   margin-left: auto;
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--ms-tone);
   border-radius: var(--r1);
   color: var(--ms-ink);
@@ -497,7 +497,7 @@
 }
 
 .s9-ms-sh-peak {
-  margin: 2px 0 3px;
+  margin: 2px 0 2px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.45;
@@ -547,7 +547,7 @@
 }
 
 .s9-ms-exit-note {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
@@ -556,7 +556,7 @@
 .s9-ms-exit-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 44px;
   margin-top: 4px;
   padding: 0 14px;
@@ -576,8 +576,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 1px;
-  padding-top: 3px;
+  gap: 0px;
+  padding-top: 2px;
   color: var(--muted);
   font-size: 10.5px;
   letter-spacing: .03em;
@@ -589,7 +589,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 1024px) {
+@media (width < 1024px) {
 .s9-ms-head {
     flex-direction: column;
     gap: 12px;
@@ -605,13 +605,13 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (width < 900px) {
 .s9-ms-trace-svg {
     height: 104px;
   }
 }
 
-@media (max-width: 720px) {
+@media (width < 720px) {
 .s9-ms-inst-head {
     display: none;
   }
@@ -647,7 +647,7 @@
 
 .s9-ms-exit-body {
     grid-template-columns: 38px minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-ms-exit-ico {
@@ -662,7 +662,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (width < 480px) {
 .s9-ms-sh-top h4 {
     font-size: 16px;
   }
@@ -696,7 +696,7 @@
 
 #board[data-view='mobile'] .s9-ms-head {
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-ms-head-side {
@@ -751,7 +751,7 @@
 
 #board[data-view='mobile'] .s9-ms-exit-body {
   grid-template-columns: 38px minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-ms-exit-ico {

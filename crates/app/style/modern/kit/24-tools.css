@@ -42,7 +42,7 @@
   .md-ruler-track {
     display: flex;
     align-items: flex-end;
-    gap: 1px;
+    gap: 0;
     height: 10px;
     margin-top: var(--md-space-1);
   }
@@ -70,7 +70,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     align-items: end;
-    gap: 6px 24px;
+    gap: var(--md-space-1-5) var(--md-space-6);
     padding-block-end: var(--md-space-4);
   }
 
@@ -103,7 +103,7 @@
   .md-tools-page .md-page-head-title-row {
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--md-space-1) var(--md-space-3);
     width: 100%;
   }
 
@@ -118,7 +118,7 @@
     flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 12px;
+    gap: var(--md-space-1) var(--md-space-3);
     min-width: 0;
   }
 
@@ -194,7 +194,7 @@
   .md-tools-plate-grid > div {
     display: flex;
     align-items: baseline;
-    gap: 4px;
+    gap: var(--md-space-1);
     min-width: 0;
     padding-left: var(--md-space-2);
     border-left: 2px solid var(--md-border);
@@ -267,7 +267,7 @@
     display: flex;
     align-items: baseline;
     gap: var(--md-space-2);
-    padding: 0 2px;
+    padding: 0 var(--md-space-0-5);
   }
 
   .md-tools-deck-title {
@@ -295,7 +295,7 @@
 
   .md-tools-search .md-input {
     height: 32px;
-    padding-inline-start: 30px;
+    padding-inline-start: var(--md-space-8);
     font-size: var(--md-text-xs);
   }
 
@@ -317,7 +317,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 2px;
+    padding-right: var(--md-space-0-5);
     scrollbar-gutter: stable;
   }
 
@@ -336,7 +336,7 @@
     display: flex;
     align-items: baseline;
     gap: var(--md-space-1-5);
-    padding: 6px 4px 4px;
+    padding: var(--md-space-1-5) var(--md-space-1) var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface);
   }
@@ -365,8 +365,8 @@
   .md-tools-group-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    padding-top: 3px;
+    gap: 0;
+    padding-top: var(--md-space-0-5);
   }
 
   .md-tools-item {
@@ -376,7 +376,7 @@
     gap: var(--md-space-1-5);
     width: 100%;
     min-height: 27px;
-    padding: 3px 5px 3px 4px;
+    padding: var(--md-space-0-5) var(--md-space-1) var(--md-space-0-5) var(--md-space-1);
     border: 1px solid transparent;
     border-radius: var(--md-r-xs);
     background: transparent;
@@ -453,14 +453,14 @@
 
   .md-tools-group--c2 {
     margin-top: var(--md-space-2-5);
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     border-top: 1px solid var(--md-border);
   }
 
   .md-tools-c2 {
     display: grid;
-    gap: 2px;
-    padding: 7px 6px;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-1-5) var(--md-space-1-5);
     border: 1px solid transparent;
     border-radius: var(--md-r-sm);
     color: var(--md-fg-muted);
@@ -497,7 +497,7 @@
   .md-tools-c2-go {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
@@ -512,8 +512,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px var(--md-space-2);
-    padding: 7px 2px 0;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-0-5) 0;
     border-top: 1px solid var(--md-border);
   }
 
@@ -529,7 +529,7 @@
   }
 
   .md-tools-empty {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     padding: var(--md-space-2-5);
     border: 1px dashed var(--md-border-strong);
     border-radius: var(--md-r-sm);
@@ -543,7 +543,7 @@
   }
 
   .md-tools-empty .md-tools-clear {
-    margin-left: 4px;
+    margin-left: var(--md-space-1);
   }
 
   .md-tools-clear {
@@ -583,8 +583,8 @@
   .md-tools-work-head {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: var(--md-space-3) var(--md-space-3-5) 11px;
+    gap: var(--md-space-1);
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -592,7 +592,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px var(--md-space-2);
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-tools-crumb {
@@ -619,7 +619,7 @@
     display: inline-flex;
     align-items: center;
     height: 18px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -656,7 +656,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
+    gap: var(--md-space-1) var(--md-space-2-5);
   }
 
   .md-tools-work-title {
@@ -725,7 +725,7 @@
   .md-tools-rail-row {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -796,8 +796,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 10px;
-    padding: 9px var(--md-space-3-5) 11px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-3-5) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -812,14 +812,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-tools-sib {
     display: inline-flex;
     align-items: baseline;
-    gap: 4px;
-    padding: 3px 7px;
+    gap: var(--md-space-1);
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-pill);
     background: transparent;
@@ -863,10 +863,10 @@
   .md-tools-map-toggle {
     display: none;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     align-self: flex-start;
     min-height: 30px;
-    padding: 0 9px;
+    padding: 0 var(--md-space-2);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -901,7 +901,7 @@
   .md-tools-mapgroup {
     display: grid;
     gap: var(--md-space-1-5);
-    padding: var(--md-space-2) 9px 9px;
+    padding: var(--md-space-2) var(--md-space-2) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
     background-color: var(--md-surface-2);
@@ -940,16 +940,16 @@
   .md-tools-mapgrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-tools-cell {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr) 16px;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-height: 30px;
-    padding: 3px 6px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface);
@@ -1021,7 +1021,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 10px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
     padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
@@ -1056,8 +1056,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
-    gap: 2px 6px;
-    padding: 9px var(--md-space-2-5);
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
     background-color: var(--md-surface-2);
@@ -1141,7 +1141,7 @@
       'no note'
       'no route';
     align-items: baseline;
-    gap: 2px var(--md-space-2);
+    gap: var(--md-space-0-5) var(--md-space-2);
     padding: var(--md-space-2-5) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
@@ -1188,8 +1188,8 @@
     grid-area: route;
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-top: 4px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
@@ -1210,7 +1210,7 @@
   .md-tools-drawer-c2 {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--md-space-1);
     padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
@@ -1225,7 +1225,7 @@
 
 /* 计算器结果区并入计算台读数语言（仍是同一份计算结果，只统一外观）。 */
 html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .bg-inset {
-  padding: 9px var(--md-space-3) 9px var(--md-space-2-5);
+  padding: var(--md-space-2) var(--md-space-3) var(--md-space-2) var(--md-space-2-5);
   border-inline-start: 2px solid var(--md-accent);
   border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
   background-color: var(--md-surface-2);
@@ -1254,7 +1254,7 @@ html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .md-readout {
   @media (width < 1024px) {
     .md-tools-page > .md-page-head {
       grid-template-columns: minmax(0, 1fr) 280px;
-      gap: 6px 16px;
+      gap: var(--md-space-1-5) var(--md-space-4);
     }
 
     .md-tools-bench-grid {
@@ -1339,9 +1339,9 @@ html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .md-readout {
     .md-tools-catbtn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: var(--md-space-1);
       min-height: 30px;
-      padding: 0 9px;
+      padding: 0 var(--md-space-2);
       border: 1px solid var(--md-border-strong);
       border-radius: var(--md-r-ctl);
       background-color: var(--md-surface);
@@ -1367,7 +1367,7 @@ html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .md-readout {
       display: flex;
       flex: 1 1 auto;
       align-items: baseline;
-      gap: 5px;
+      gap: var(--md-space-1);
       min-width: 0;
       overflow: hidden;
       color: var(--md-fg-muted);
@@ -1508,7 +1508,7 @@ html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .md-readout {
     }
 
     .md-tools-work-top {
-      gap: 4px 6px;
+      gap: var(--md-space-1) var(--md-space-1-5);
     }
 
     .md-tools-crumb::after {
@@ -1533,7 +1533,7 @@ html[data-ui-style="modern"] [data-tools-page] .md-tools-calc .md-readout {
     }
 
     .md-tools-mapgroup {
-      padding: 7px;
+      padding: var(--md-space-1-5);
     }
 
     .md-tools-sib {

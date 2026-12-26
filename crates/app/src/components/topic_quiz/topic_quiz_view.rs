@@ -2,10 +2,9 @@
 //!
 //! 它是**全站通用**的页面底部块（`main_content` 在每条路由后挂一次）：当前路由能映射到
 //! 一级分类（见 `ham_web_core::topic_quiz`）就抽 3 题，映射不到就什么都不渲染。
-//! 因此外壳只用通用面板语言 —— 现代风 `md-panel md-panel-flush` + `md-section-title` +
-//! `md-note-row`，与页面上任何一块面板同头同脚，不给自己单开一条强调条或大一号的标题。
+//! 与相关主题共用 `SectionCard`。现代风每道题自带内距和分隔线，正文贴边。
 
-use crate::kit_modern::ModernNoteRow;
+use crate::kit_modern::{ModernNoteRow, ModernPanelBody};
 use crate::ui::{Button, Size, Variant};
 use ham_web_core::categories::sub_codes_of;
 use ham_web_core::exam::shuffle_in_place;
@@ -15,7 +14,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_location;
 
-use crate::components::common::PageContainer;
+use crate::components::common::{PageContainer, SectionCard};
 use crate::data;
 use crate::i18n::{t, tp};
 use crate::util::random;
@@ -84,102 +83,83 @@ pub fn TopicQuiz() -> impl IntoView {
       let done = move || verdicts.with(|v| v.iter().filter(|x| x.is_some()).count());
       let right = move || verdicts.with(|v| v.iter().filter(|x| **x == Some(true)).count());
       let all_done = move || total > 0 && done() == total;
-      if crate::kit::is_modern() {
+      let modern = crate::kit::is_modern();
+      let title = Signal::derive(move || t("common.quick-3-question-test"));
+      let items = qs
+        .into_iter()
+        .enumerate()
+        .map(|(i, q)| {
+          let question = view! {
+            <QuizQuestion
+              q=q
+              index=i + 1
+              on_verdict=Callback::new(move |ok: bool| {
+                verdicts.update(|v| {
+                  if let Some(slot) = v.get_mut(i) {
+                    *slot = Some(ok);
+                  }
+                });
+              })
+            />
+          };
+          if modern {
+            view! { <li class="md-quiz-item">{question}</li> }.into_any()
+          } else {
+            question.into_any()
+          }
+        })
+        .collect_view();
+      if modern {
         return view! {
           <div class="md-page md-related print-hide">
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("common.quick-3-question-test")}</h2>
-                // 题数读实际抽到的条数：候选池不足 3 道时 `truncate(3)` 只会更少，
-                // 写死「3 题」会和下面的计数行对不上。
-                <span class="md-card-meta md-label">
-                  {move || tp("common.quiz-meta", total, &[&total.to_string()])}
-                </span>
-              </div>
-              <ol class="md-quiz-list">
-                {qs
-                  .into_iter()
-                  .enumerate()
-                  .map(|(i, q)| {
+            <SectionCard
+              title=title
+              // 候选池不足 3 道时，题数与下方计数行都按实际抽到的条数显示。
+              meta=ViewFn::from(move || tp("common.quiz-meta", total, &[&total.to_string()]))
+            >
+              <ModernPanelBody flush=true>
+                <ol class="md-quiz-list">{items}</ol>
+                <ModernNoteRow
+                  bordered=true
+                  aside=ViewFn::from(move || {
                     view! {
-                      <li class="md-quiz-item">
-                        <QuizQuestion
-                          q=q
-                          index=i + 1
-                          on_verdict=Callback::new(move |ok: bool| {
-                            verdicts.update(|v| {
-                              if let Some(slot) = v.get_mut(i) {
-                                *slot = Some(ok);
-                              }
-                            });
-                          })
-                        />
-                      </li>
+                      <Button
+                        variant=Variant::Outline
+                        size=Size::Sm
+                        on_click=Callback::new(move |_| reshuffle.run(()))
+                      >
+                        {move || t("common.quiz-retry")}
+                      </Button>
                     }
                   })
-                  .collect_view()}
-              </ol>
-              <ModernNoteRow
-                bordered=true
-                aside=ViewFn::from(move || {
-                  view! {
-                    <Button
-                      variant=Variant::Outline
-                      size=Size::Sm
-                      on_click=Callback::new(move |_| reshuffle.run(()))
-                    >
-                      {move || t("common.quiz-retry")}
-                    </Button>
-                  }
-                })
-              >
-                <span class="md-quiz-score" aria-live="polite">
-                  <span class="md-label">{move || t("exam.answered-summary")}</span>
-                  <span class="md-mono">{move || format!("{}/{}", done(), total)}</span>
-                  <span class="md-label">{move || t("exam.correct-summary")}</span>
-                  <span class="md-mono">{move || right().to_string()}</span>
-                  {move || {
-                    all_done()
-                      .then(|| {
-                        view! {
-                          <span class="md-quiz-summary" data-all=move || (right() == total).to_string()>
-                            {move || t("common.quiz-summary")}
-                          </span>
-                        }
-                      })
-                  }}
-                </span>
-              </ModernNoteRow>
-            </section>
+                >
+                  <span class="md-quiz-score" aria-live="polite">
+                    <span class="md-label">{move || t("exam.answered-summary")}</span>
+                    <span class="md-mono">{move || format!("{}/{}", done(), total)}</span>
+                    <span class="md-label">{move || t("exam.correct-summary")}</span>
+                    <span class="md-mono">{move || right().to_string()}</span>
+                    {move || {
+                      all_done()
+                        .then(|| {
+                          view! {
+                            <span class="md-quiz-summary" data-all=move || (right() == total).to_string()>
+                              {move || t("common.quiz-summary")}
+                            </span>
+                          }
+                        })
+                    }}
+                  </span>
+                </ModernNoteRow>
+              </ModernPanelBody>
+            </SectionCard>
           </div>
         }
         .into_any();
       }
       view! {
         <PageContainer class="pt-0 pb-10">
-          <section class=crate::kit::card_class()>
-            <h2 class=crate::kit::card_title_class()>{move || t("common.quick-3-question-test")}</h2>
-            <div class="space-y-4 p-4">
-              {qs
-                .into_iter()
-                .enumerate()
-                .map(|(i, q)| {
-                  view! {
-                    <QuizQuestion
-                      q=q
-                      index=i + 1
-                      on_verdict=Callback::new(move |ok: bool| {
-                        verdicts.update(|v| {
-                          if let Some(slot) = v.get_mut(i) {
-                            *slot = Some(ok);
-                          }
-                        });
-                      })
-                    />
-                  }
-                })
-                .collect_view()}
-            </div>
+          <SectionCard title=title>
+            <div class="space-y-4 p-4">{items}</div>
             <div class="flex flex-wrap items-center gap-3 border-t px-4 py-3">
               <span class="text-xs text-muted-foreground">
                 {move || t("exam.answered-summary")} " " {move || format!("{}/{}", done(), total)}
@@ -194,7 +174,7 @@ pub fn TopicQuiz() -> impl IntoView {
                 {move || t("common.quiz-retry")}
               </Button>
             </div>
-          </section>
+          </SectionCard>
         </PageContainer>
       }
       .into_any()

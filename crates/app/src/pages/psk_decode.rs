@@ -6,8 +6,8 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use web_sys::File;
 
-use crate::components::common::{PageContainer, PageHeader};
-use crate::icons::{Icon, IconKind};
+use crate::components::common::{DecodeIntake, DecodeIntakeState, PageContainer, PageHeader};
+use crate::icons::IconKind;
 use crate::ui::{Button, FileDropZone, NumberField, Size, Variant};
 use crate::util::set_title;
 
@@ -18,26 +18,34 @@ pub fn PskDecodePage() -> impl IntoView {
   set_title("radio.psk31-decoder");
 
   let processing = RwSignal::new(false);
-  let result = RwSignal::new(String::new());
+  let result = RwSignal::new(None::<String>);
   let error = RwSignal::new(None::<String>);
   let file_name = RwSignal::new(String::new());
   let center = RwSignal::new(1000.0f64);
 
-  let decode = move |file: File| {
+  let on_file = Callback::new(move |file: File| {
+    if processing.get_untracked() {
+      return;
+    }
     processing.set(true);
     error.set(None);
-    result.set(String::new());
+    result.set(None);
     file_name.set(file.name());
     let c = center.get_untracked();
     spawn_local(async move {
-      match crate::decode_worker::read_file_bytes(&file).await {
+      let bytes = crate::decode_worker::read_file_bytes(&file).await;
+      // 读取期间可能已经离页，此时既不必在主线程解码，也不能再写页面信号。
+      if processing.is_disposed() {
+        return;
+      }
+      match bytes {
         Ok(bytes) => match ham_web_apt::parse_wav(&bytes) {
           Ok((samples, rate)) => {
             let text = ham_web_core::psk31::decode_psk31(&samples, rate, c as f32);
             if text.is_empty() {
               error.set(Some(t("radio.no-text-decoded-make")));
             } else {
-              result.set(text);
+              result.set(Some(text));
             }
           }
           Err(_) => error.set(Some(t("radio.not-a-valid-wav"))),
@@ -46,16 +54,10 @@ pub fn PskDecodePage() -> impl IntoView {
       }
       processing.set(false);
     });
-  };
-
-  let submit = move |file: File| {
-    if !processing.get_untracked() {
-      decode(file);
-    }
-  };
+  });
 
   let reset = move |_| {
-    result.set(String::new());
+    result.set(None);
     error.set(None);
     file_name.set(String::new());
   };
@@ -87,73 +89,45 @@ pub fn PskDecodePage() -> impl IntoView {
         </section>
 
         <section class=crate::kit::card_pad_class()>
-          {move || {
-            (result.with(String::is_empty) && error.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <div class="space-y-3">
-                    <FileDropZone
-                      on_file=Callback::new(move |file: File| submit(file))
-                      accept=".wav,audio/wav,audio/x-wav,audio/*"
-                      title=Signal::derive(move || t("radio.select-psk31-recording-wav"))
-                      icon=IconKind::AudioLines
-                      disabled=processing
-                      id="psk-file"
-                    />
-                    <label class="flex items-center gap-2 text-sm">
-                      <span class="text-xs text-muted-foreground">{t("radio.carrier-frequency-hz")}</span>
-                      <NumberField
-                        value=Signal::derive(move || center.get().to_string())
-                        on_change=Callback::new(move |v: String| {
-                          if let Ok(v) = v.trim().parse::<f64>() {
-                            center.set(v);
-                          }
-                        })
-                        step=10.0
-                        min=200.0
-                        max=3000.0
-                        class="w-28"
-                        controls=false
-                      />
-                    </label>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            processing.get().then(|| {
-              view! {
-                <div class="flex flex-col items-center justify-center gap-3 py-8">
-                  <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                  <span class="text-sm text-muted-foreground">{t("radio.decoding-please-wait")}</span>
-                </div>
-              }
-            })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
+          <DecodeIntake state=DecodeIntakeState::local(processing, result, error)>
+            <div class="space-y-3">
+              <FileDropZone
+                on_file=on_file
+                accept=".wav,audio/wav,audio/x-wav,audio/*"
+                title=Signal::derive(move || t("radio.select-psk31-recording-wav"))
+                icon=IconKind::AudioLines
+                disabled=processing
+                id="psk-file"
+              />
+              <label class="flex items-center gap-2 text-sm">
+                <span class="text-xs text-muted-foreground">{move || t("radio.carrier-frequency-hz")}</span>
+                <NumberField
+                  value=Signal::derive(move || center.get().to_string())
+                  on_change=Callback::new(move |v: String| {
+                    if let Ok(v) = v.trim().parse::<f64>() {
+                      center.set(v);
+                    }
+                  })
+                  step=10.0
+                  min=200.0
+                  max=3000.0
+                  class="w-28"
+                  controls=false
                 />
-              }
-            })
-          }}
+              </label>
+            </div>
+          </DecodeIntake>
 
           {move || {
-            let text = result.get();
-            (!text.is_empty()).then(|| {
+            result.get().map(|text| {
               view! {
                 <div class="space-y-3">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm text-muted-foreground">{tf("radio.decoded", &[&file_name.get().to_string()])}</span>
+                    <span class="text-sm text-muted-foreground">{tf("radio.decoded", &[&file_name.get()])}</span>
                     <Button
                       variant=Variant::Outline
                       size=Size::Sm
-                      on_click=Callback::new(move |_| reset(()))
+                      on_click=reset
                     >
                       {t("radio.choose-another")}
                     </Button>

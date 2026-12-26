@@ -253,7 +253,7 @@ S9.B.pg_china_ham = () => {
       ${segment('B', '地面段', 'GROUND', 'green', groundCards)}
     </div>
     <div class="s9-chm-foot">${F.note('4 条术语与说明逐字照录 core；A / B 分段是呈现分组（前两条属卫星，后两条属地面），不改变原文顺序。')}</div>
-  `, { className: 's9-chm-panel', rawBody: true, attrs: `aria-labelledby="chm-concepts" ${S9.attrI(2)}`, tag: 'section' })}`;
+  `, { className: 's9-chm-panel', flush: true, attrs: `aria-labelledby="chm-concepts" ${S9.attrI(2)}`, tag: 'section' })}`;
 
   /* ---------- 02 六星转发器台 ---------- */
   const modeChips = ['U/V 模式', '反相', '20 kHz 带宽', 'SSB / CW 同时', 'CW 信标']
@@ -307,7 +307,7 @@ S9.B.pg_china_ham = () => {
       <ol class="s9-chm-xw2-list">${xw2.map(xw2Row).join('')}</ol>
     </div>
     <div class="s9-chm-foot">${F.note('卫星名、下行、上行与 CW 信标逐字照录 core；上下行范围、信标 −15 kHz 与反相方向是表内读数与概念原文的呈现派生。频率为发射设计值，是否在轨以 AMSAT 现状为准。')}</div>
-  `, { className: 's9-chm-panel', rawBody: true, attrs: `aria-labelledby="chm-xw2" ${S9.attrI(3)}`, tag: 'section' })}`;
+  `, { className: 's9-chm-panel', flush: true, attrs: `aria-labelledby="chm-xw2" ${S9.attrI(3)}`, tag: 'section' })}`;
 
   /* ---------- 03 双身份证 ---------- */
   const channelCells = Array.from({ length: 20 }, (_, i) => `<i${i === 0 || i === 19 ? ' data-edge="1"' : ''}></i>`).join('');
@@ -363,7 +363,7 @@ S9.B.pg_china_ham = () => {
     <div class="s9-chm-cmp-head" aria-hidden="true"><span>维度</span><span>公众对讲机（409 MHz）</span><span>业余手台（UHF）</span></div>
     <dl class="s9-chm-cmp">${pmr.map(cmpRow).join('')}</dl>
     <div class="s9-chm-foot">${F.note('6 维 × 2 列共 12 段原文逐字照录 core；两卡的信道格、业余段条、免执照 / 需执照标签只做身份摘要。设备限制行是两种设备互不替代的边界，原文仍在行内。')}</div>
-  `, { className: 's9-chm-panel', rawBody: true, attrs: `aria-labelledby="chm-pair" ${S9.attrI(4)}`, tag: 'section' })}`;
+  `, { className: 's9-chm-panel', flush: true, attrs: `aria-labelledby="chm-pair" ${S9.attrI(4)}`, tag: 'section' })}`;
 
   /* ---------- 04 操作底线 ---------- */
   const tipRow = (text, i) => `<article class="s9-chm-tip" data-tip="${i + 1}">
@@ -376,7 +376,7 @@ S9.B.pg_china_ham = () => {
     ${S9.chmPanelHead('04', '要点', 'KEY POINTS', '4 条 · 原文顺序', 'chm-tips')}
     <div class="s9-chm-tips">${tips.map(tipRow).join('')}</div>
     <div class="s9-chm-foot">${F.note('标签（时效 / 越界 / 不可互替 / 干扰）是呈现派生；4 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-chm-panel', rawBody: true, attrs: `aria-labelledby="chm-tips" ${S9.attrI(5)}`, tag: 'section' })}`;
+  `, { className: 's9-chm-panel', flush: true, attrs: `aria-labelledby="chm-tips" ${S9.attrI(5)}`, tag: 'section' })}`;
 
   /* ---------- 页尾 ---------- */
   const afterCell = (no, title, state, text) => `<div class="s9-chm-after-cell">
@@ -394,7 +394,7 @@ S9.B.pg_china_ham = () => {
       ${afterCell('04', '站点页脚', '外壳承担', '页面未调用 use_no_site_footer，页脚由站点外壳承担；设计板不画页脚。')}
     </div>
     <div class="s9-chm-foot">${F.note('本页页尾没有自测、相关主题与溯源；这里只标「不出现」，不为设计板补假块。')}</div>
-  `, { className: 's9-chm-panel', rawBody: true, attrs: `aria-labelledby="chm-after" ${S9.attrI(6)}`, tag: 'section' })}`;
+  `, { className: 's9-chm-panel', flush: true, attrs: `aria-labelledby="chm-after" ${S9.attrI(6)}`, tag: 'section' })}`;
 
   /* ---------- 版式 / 契约 / 族级 ---------- */
   const wire = (kind) => `<div class="s9-chm-wire" data-layout="${kind}" aria-hidden="true">
@@ -416,7 +416,7 @@ S9.B.pg_china_ham = () => {
       ${layoutCard('页尾', 'gold', '0 外壳块', '自测 / 相关主题 / 溯源均未出现；站点页脚由外壳承担，设计板不画。', 'after')}
     </div>
     <div class="s9-chm-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾块的可见性。')}</div>
-  `, { className: 's9-chm-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-chm-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-chm-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -443,7 +443,7 @@ S9.B.pg_china_ham = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-chm-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-chm-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-chm-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -460,7 +460,7 @@ S9.B.pg_china_ham = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-chm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OP', 'operating 族 · 通联专题') })}`;
+  `, { className: 's9-chm-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OP', 'operating 族 · 通联专题') })}`;
 
   return `
   ${F.frame()}

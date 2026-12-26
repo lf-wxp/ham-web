@@ -25,7 +25,10 @@ pub fn AntennaDiyPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("knowledge.classic-home-built-antennas")}</h2>
-          <Table class="min-w-[820px] text-sm">
+          <Table
+            aria_label=crate::ui::TextValue::i18n("knowledge.classic-home-built-antennas")
+            class="min-w-[820px] text-sm"
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.antenna")}</TableHeader>

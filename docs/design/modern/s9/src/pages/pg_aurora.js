@@ -251,7 +251,7 @@ S9.B.pg_aurora = () => {
     <h3 class="s9-sr-only" id="au-c-h">核心概念：6 条</h3>
     <div class="s9-au-concept-grid">${S9.AU_CONCEPTS.map(c => F.conceptCard('au', c)).join('')}</div>
     <div class="s9-au-concepts-foot">${F.note('六条按 core 源顺序：机制 → 环带 → 阈值 → 音色 → 波段 → 天线；右侧读法键只摘原文里的词与数字（VHF/UHF / 65°–70° / Kp ≥ 5 / 沙哑 · 低语 / 50 与 144 MHz / 极区 · 水平八木）。')}</div>
-  `, { className: 's9-au-concepts', attrs: `aria-labelledby="au-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-au-concepts', attrs: `aria-labelledby="au-c-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 常用波段 ---------- */
   const bands = `${F.panel('', '', `
@@ -259,7 +259,7 @@ S9.B.pg_aurora = () => {
     <h3 class="s9-sr-only" id="au-b-h">常用波段：4 个</h3>
     <ol class="s9-au-band-list">${S9.AU_BANDS.map(S9.auBandRow).join('')}</ol>
     <div class="s9-au-bands-foot">${F.note('波段、频率与说明逐字照录 core；「最常用 / 次常用 / 强暴偶开 / 北美可用」只摘各行说明里的词，不构成推荐排序。70cm 排在 1.25m 之前，是 core 源顺序。')}</div>
-  `, { className: 's9-au-bands-panel', attrs: `aria-labelledby="au-b-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 常用波段 / BANDS', `${P.bands} 个波段 · 50 → 432 MHz · 原文照录`) })}`;
+  `, { className: 's9-au-bands-panel', attrs: `aria-labelledby="au-b-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 常用波段 / BANDS', `${P.bands} 个波段 · 50 → 432 MHz · 原文照录`) })}`;
 
   /* ---------- 03 预测与监测 ---------- */
   const forecast = `${F.panel('', '', `
@@ -275,14 +275,14 @@ S9.B.pg_aurora = () => {
       <li><b>极光预报</b><i>范围 · 概率</i></li>
     </ol>
     <div class="s9-au-forecast-foot">${F.note('四张判据卡按 core 源顺序（Kp → 太阳风 → Bz → 预报）；判读链按原文的上下游关系重排（上游驱动 → 关键先兆 → 地磁暴判据 → 范围与概率），只服务扫读，不是预报模型。')}</div>
-  `, { className: 's9-au-forecast', attrs: `aria-labelledby="au-f-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 预测与监测 / MONITOR', `${P.forecast} 条判据 · 阈值 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-au-forecast', attrs: `aria-labelledby="au-f-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 预测与监测 / MONITOR', `${P.forecast} 条判据 · 阈值 + 说明 · 原文照录`) })}`;
 
   /* ---------- 04 操作要点 ---------- */
   const ops = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="au-o-h">操作要点：5 条</h3>
     <ol class="s9-au-ops">${S9.AU_TIPS.map(t => F.tipRow('au', t)).join('')}</ol>
     <div class="s9-au-ops-foot">${F.note('五条按 core 源顺序；标签「时机 / 模式 / 指向 / 音色 / 抄收」只摘每条正文里的词，不新增步骤。')}</div>
-  `, { className: 's9-au-ops-panel', attrs: `aria-labelledby="au-o-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-au-ops-panel', attrs: `aria-labelledby="au-o-h" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead('04 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -307,7 +307,7 @@ S9.B.pg_aurora = () => {
       </div>
     </div>
     <div class="s9-au-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-au-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-au-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-au-wire" data-layout="${kind}" aria-hidden="true">
@@ -327,7 +327,7 @@ S9.B.pg_aurora = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-au-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-au-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-au-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -356,7 +356,7 @@ S9.B.pg_aurora = () => {
     ${F.note(contract.note)}
     ${F.note('椭圆仪、Kp 刻度、波段角色、读法键与判读链都是版式层：core 只有 6 + 4 + 4 + 5 条原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-au-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-au-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -374,7 +374,7 @@ S9.B.pg_aurora = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-au-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-au-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

@@ -24,6 +24,7 @@ use ham_web_core::special_prop::{SP_GROUPS, SPECIAL_MODES};
 
 use crate::data::kt_tracked;
 use crate::i18n::{pair, tf, tp};
+use crate::kit_modern::knowledge_parts::item_count_text;
 
 pub(crate) use page::ModernSpecialPropPage;
 
@@ -42,12 +43,6 @@ pub(super) fn mode_count_text(count: usize) -> String {
 pub(super) fn layer_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.sp-layer-count", count, &[&n])
-}
-
-/// `2 条`（复用既有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 01 六条路径的面板口径：`6 种方式 · 3 层路径`。

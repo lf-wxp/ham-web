@@ -272,7 +272,7 @@ S9.B.pg_thor_decode = () => {
       </div>
     </div>
     <div class="s9-thor-panel-foot">${F.note('两项设置都必须与发送端一致；中心频率留空是默认路径，手填时在参数构建阶段按采样率校验范围。本页不猜子模式与边带，也不自动逐个尝试。')}</div>
-  `, { className: 's9-thor-setup', attrs: `aria-labelledby="thor-setup-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.modes} 子模式 · 中心频率可留空 · 边带 2 态`) })}`;
+  `, { className: 's9-thor-setup', attrs: `aria-labelledby="thor-setup-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.modes} 子模式 · 中心频率可留空 · 边带 2 态`) })}`;
 
   /* ---------- 02 收件口：空闲拖放区 + 读取 / 解码 / 错误三态 ---------- */
   const mini = (state, body) => `<div class="s9-thor-mini" data-kind="${state.key}">
@@ -333,7 +333,7 @@ S9.B.pg_thor_decode = () => {
       </div>
     </div>
     <div class="s9-thor-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消，取消后回到空闲。')}</div>
-  `, { className: 's9-thor-intake', attrs: `aria-labelledby="thor-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-thor-intake', attrs: `aria-labelledby="thor-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* ---------- 03 结果：会话条 + 正文纸带 + 三格读数 + ID / 图片 ---------- */
   const result = `${F.panel('', '', `
@@ -409,7 +409,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       </div>
     </div>
     <div class="s9-thor-panel-foot">${F.note('文件名、正文、中心频率、时钟 / 频漂、ID 与图片都来自 Worker；recording.wav、示例文本、示例读数、示例 ID 与示例图只画版式，不是产品预置数据，同屏带「示例」标注。没有复制 / 下载音频 / 分享按钮；图片的「下载 PNG」是产品既有能力。')}</div>
-  `, { className: 's9-thor-result', attrs: `aria-labelledby="thor-result-h"`, rawBody: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区 · 正文 / ID / 图片 三路') })}`;
+  `, { className: 's9-thor-result', attrs: `aria-labelledby="thor-result-h"`, flush: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换输入区 · 正文 / ID / 图片 三路') })}`;
 
   /* ---------- 回执：按来源分三层 ---------- */
   const errRow = (e, i) => F.receiptRow('thor', e, { index: i });
@@ -431,7 +431,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       <p class="s9-thor-note">信号层的「未识别出信号」由 Worker 回码，{} 里是 codec 名（THOR）；中心频率越界里的 {} 是输入原文。页面不提供重试按钮，重新选择文件即可。</p>
     </div>
     <div class="s9-thor-panel-foot">${F.note('三层按「谁能修」分开：会话层换文件 / 重试 / 刷新页面，参数层改子模式或中心频率，信号层换录音或采样率。文件过大在读取前拦截，中心频率在参数构建阶段校验。')}</div>
-  `, { className: 's9-thor-receipts', attrs: `aria-labelledby="thor-receipts-h"`, rawBody: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 种错误 · 三层 · 逐字照录`) })}`;
+  `, { className: 's9-thor-receipts', attrs: `aria-labelledby="thor-receipts-h"`, flush: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 种错误 · 三层 · 逐字照录`) })}`;
 
   const deck = `<div class="s9-thor-deck" ${S9.attrI(4)}>${result}${receipts}</div>`;
 
@@ -455,7 +455,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       </div>
     </div>
     <div class="s9-thor-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-thor-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-thor-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const states = [
@@ -501,7 +501,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-thor-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏或复制；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-thor-layouts-panel', attrs: `data-thor-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-thor-layouts-panel', attrs: `data-thor-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -533,7 +533,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
     ${F.note(contract.note)}
     ${F.note('K 分组、PIC 旗标与 18 音调梳都是版式层：核心提供的是 THOR_MODES 的 15 个值、THOR_PICTURE_MODES 的 7 个值与 Worker 返回的正文 / ID / 中心频率 / 跟踪 / 图片；不新增波特、带宽、频率或自动识别。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-thor-contract', attrs: `data-thor-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-thor-contract', attrs: `data-thor-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -559,7 +559,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-thor-decoder-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-thor-changed', attrs: `data-thor-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 15 条') })}`;
+  `, { className: 's9-thor-changed', attrs: `data-thor-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 15 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -577,7 +577,7 @@ THE QUICK BROWN FOX JUMPS OVER 1234567890</pre>
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-thor-family', attrs: `data-thor-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-thor-family', attrs: `data-thor-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

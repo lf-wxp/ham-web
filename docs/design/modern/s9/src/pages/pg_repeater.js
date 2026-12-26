@@ -306,12 +306,12 @@ S9.rptResultTable = (rows) => {
       <td class="s9-rpt-actcell">${act}</td>
     </tr>`;
   }).join('');
-  return `<div class="s9-rpt-tablewrap" tabindex="0" role="region" aria-label="查询结果（示例 6 条，可横向滚动）">
-    <table class="s9-tbl s9-rpt-table" data-density="compact">
+  return `<ham-scroll-region class="s9-rpt-tablewrap">
+    <table class="s9-tbl s9-rpt-table" aria-label="中继台查询结果" data-density="compact">
       <thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
       <tbody>${body}</tbody>
     </table>
-  </div>`;
+  </ham-scroll-region>`;
 };
 
 /* 结果条目（窄屏 ≤ 900px）：同一组字段改两行，不再横向滚动。 */
@@ -434,7 +434,7 @@ S9.B.pg_repeater = () => {
     <p class="s9-rpt-intro">先读这 4 条：结果表里的「频率 / 频差 / 亚音」三列说的就是同一件事，「回波」用来确认是否真的打开了中继。</p>
     <div class="s9-rpt-basics">${concepts.map(baseCard).join('')}</div>
     <div class="s9-rpt-foot">${F.note('4 条概念逐字照录 REPEATER_CONCEPTS。形状只表达语义：双向转发、两段频差、亚音闸门、回传；频差上的 0.6 MHz / 5 MHz 取自原文，其余不标具体台站参数。')}</div>
-  `, { className: 's9-rpt-panel', attrs: `aria-labelledby="rpt-basics-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 中继原理 / REPEATER BASICS', `${concepts.length} 条概念 · 结果表 4 列的读法`) })}`;
+  `, { className: 's9-rpt-panel', attrs: `aria-labelledby="rpt-basics-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 中继原理 / REPEATER BASICS', `${concepts.length} 条概念 · 结果表 4 列的读法`) })}`;
 
   /* ---------- 02 数字中继与网关 ---------- */
   const netCard = (n) => `<article class="s9-rpt-net" data-net="${n.key}">
@@ -455,7 +455,7 @@ S9.B.pg_repeater = () => {
     ${S9.rptChain(S9.RPT_CHAIN)}
     <div class="s9-rpt-net-grid">${digital.map(netCard).join('')}</div>
     <div class="s9-rpt-foot">${F.note('4 条说明逐字照录 DIGITAL_GATEWAYS；「接入」chips 取自各自说明（互联网网关 / 全球互联 / 双时隙 · 色码 · 通话组 / 兼容模拟 FM / 无需本地中继），不新增字段。链路只表示「射频进、IP 出」的相对位置：D-STAR / DMR / C4FM 走本地中继，Hotspot 把第 2 跳换成本机热点。')}</div>
-  `, { className: 's9-rpt-panel', attrs: `data-tone="blue" aria-labelledby="rpt-digital-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 数字中继与网关 / DIGITAL & HOTSPOT', `${digital.length} 种 · 3 协议 + 1 热点`) })}`;
+  `, { className: 's9-rpt-panel', attrs: `data-tone="blue" aria-labelledby="rpt-digital-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 数字中继与网关 / DIGITAL & HOTSPOT', `${digital.length} 种 · 3 协议 + 1 热点`) })}`;
 
   /* ---------- 03 查询台 ---------- */
   const stepRow = (s) => `<span class="s9-rpt-step" role="listitem" data-tone="${s.tone}">
@@ -512,7 +512,7 @@ S9.B.pg_repeater = () => {
       ${F.note('数据来自 RepeaterBook 公开接口；中国的业余中继数据较少，可切换到其他国家 / 地区查看。')}
       ${F.note('查询：进页不发请求，点「查询」才请求 /api/repeaters?country=…；服务端缓存 7 天、单次最多 500 条。筛选是本地包含匹配（呼号 / 城市，不区分大小写）；导出用当前筛选结果；地平线只读坐标 + 你填的高度（0 < h ≤ 9000 m），半径由核心按 K = 4/3 计算。')}
     </div>
-  `, { className: 's9-rpt-panel s9-rpt-desk', attrs: `data-tone="accent" aria-labelledby="rpt-desk-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 中继台数据库查询 / LOOKUP DESK', `示例状态 · 6 条 · 唯一可交互块`) })}`;
+  `, { className: 's9-rpt-panel s9-rpt-desk', attrs: `data-tone="accent" aria-labelledby="rpt-desk-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 中继台数据库查询 / LOOKUP DESK', `示例状态 · 6 条 · 唯一可交互块`) })}`;
 
   /* ---------- 04 互联网语音网关 ---------- */
   const voipCard = (g) => `<article class="s9-rpt-gw" data-gw="${g.key}">
@@ -532,7 +532,7 @@ S9.B.pg_repeater = () => {
     <p class="s9-rpt-intro">02 讲「中继台侧用什么协议说话」，这块讲「怎么把语音带进互联网」：三套网关都落在语音链路的外侧，不改变本地中继的频率与礼仪。</p>
     <div class="s9-rpt-gw-grid">${voip.map(voipCard).join('')}</div>
     <div class="s9-rpt-foot">${F.note('3 条说明逐字照录 INTERNET_GATEWAYS；身份 chips 取自说明（电脑 / 手机接入、远地中继或会议、先听再发、开源 Asterisk、自建节点、链路互联），不新增字段。')}</div>
-  `, { className: 's9-rpt-panel', attrs: `data-tone="green" aria-labelledby="rpt-voip-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 互联网语音网关 / VOIP GATEWAYS', `${voip.length} 套 · 与 02 不是同类`) })}`;
+  `, { className: 's9-rpt-panel', attrs: `data-tone="green" aria-labelledby="rpt-voip-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 互联网语音网关 / VOIP GATEWAYS', `${voip.length} 套 · 与 02 不是同类`) })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -556,7 +556,7 @@ S9.B.pg_repeater = () => {
       </div>
     </div>
     <div class="s9-rpt-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-rpt-after', attrs: `aria-labelledby="rpt-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rpt-after', attrs: `aria-labelledby="rpt-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -596,17 +596,15 @@ S9.B.pg_repeater = () => {
       <p>「天线高度要填一个大于 0、不超过 9000 的数（米）。」</p>
     </div>
   </div>`;
-  const statePanel = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="rpt-states-h">查询台的状态与空态</h3>
-    <div class="s9-panel-body s9-stack">
+  const statePanel = `${F.panel('', '', `<h3 class="s9-sr-only" id="rpt-states-h">查询台的状态与空态</h3>
+    
       ${F.alert('查询台是唯一远端块；4 条概念、4 种数字中继与 3 套网关是编译期常量。失败时保留页面其余内容，不把整页画成不可用。', { tone: 'info' })}
       ${stateDemos}
       <div class="s9-rpt-tw" tabindex="0" role="region" aria-label="状态与空态表（可横向滚动）">
         ${F.table(['触发', '页面表现', '口径'], stateRows, { density: 'compact' })}
       </div>
       ${F.note('空态只覆盖查询台与搜索结果；静态三块不补 0、不补示例读数。结果行的坐标缺失显示「没有坐标」，不把 0 / 0 画到几内亚湾。')}
-    </div>
-  `, { className: 's9-rpt-states', attrs: `aria-labelledby="rpt-states-h"`, rawBody: true, tag: 'section', head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 只有查询台有加载 / 错误态`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-rpt-states', attrs: `aria-labelledby="rpt-states-h"`, tag: 'section', head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 只有查询台有加载 / 错误态`) })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-rpt-wire" data-layout="${kind}" aria-hidden="true">
@@ -626,7 +624,7 @@ S9.B.pg_repeater = () => {
       ${layoutCard('手机', 'green', '360 / 390 / 480', '查询条各占一行；步骤条两行；地平线面板单列，地图 200px；网关与页尾单列；全程无横向滚动。', 'phone')}
     </div>
     <div class="s9-rpt-layouts-foot">${F.note('视口断点沿用 S9 五档；查询台在 900 以下换条目卡片，是因为 8 列在 900 内容宽下已压到 11px 字号。设计板在 1024 视口只有 698px 内容宽，产品 1024 内容宽约 992px，按桌面规则即可。')}</div>
-  `, { className: 's9-rpt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rpt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -659,7 +657,7 @@ S9.B.pg_repeater = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('查询台的能力边界：没有分页、排序、收藏、已读、详情抽屉、复制、分享、第二个题库；「示例 6 条」是本板样本，产品页不写死条数。')}
-  `, { className: 's9-rpt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rpt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -681,7 +679,7 @@ S9.B.pg_repeater = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-repeater-page-redesign.md §1.2、§3.4；本页只改呈现，不改查询、筛选、导出与地平线的任何行为。')}
-  `, { className: 's9-rpt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-rpt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -699,7 +697,7 @@ S9.B.pg_repeater = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rpt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REPEATER', 'operating 族 · 静态速查 + 一个远端查询台') })}`;
+  `, { className: 's9-rpt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REPEATER', 'operating 族 · 静态速查 + 一个远端查询台') })}`;
 
   return `
   ${F.frame()}

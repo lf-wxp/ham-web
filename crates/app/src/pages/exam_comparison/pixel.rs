@@ -32,7 +32,12 @@ pub(super) fn PixelExamComparison() -> impl IntoView {
                     {move || data::kt_tracked(s.title)}
                   </span>
                 </h2>
-                <Table class="min-w-[560px] text-sm">
+                <Table
+                  aria_label=Signal::derive(move || {
+                    format!("{} · {}", data::kt_tracked(s.country), data::kt_tracked(s.title))
+                  })
+                  class="min-w-[560px] text-sm"
+                >
                   <TableHead>
                     <TableRow>
                       <TableHeader class=crate::kit::table_cell_class("align-top")>

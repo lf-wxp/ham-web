@@ -523,6 +523,11 @@
       }
       if (ctl.matches('.s9-knob, .s9-slider')) return;
       const act = ctl.dataset.act || '';
+      if (act === 'bm-filter' || act === 'bm-del-group') {
+        event.preventDefault();
+        window.HAM_BOOKMARK_GROUPS.activate(ctl, setOn, toast);
+        return;
+      }
       if (act === 'pk-toggle') {
         event.preventDefault();
         togglePick(ctl);

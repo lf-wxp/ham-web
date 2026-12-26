@@ -5,7 +5,7 @@
 > 标题 / 路由 / 签名由外壳面包屑承担；`F.head` 保留为空函数兼容旧板。
 
 > **性质**：`s9-console-design.html`（197 张设计板 + 外壳）的**现行开发规范**，供改板、扩展、落地实现与评审时直接对照。
-> **事实源**：`docs/design/modern/s9/` 下运行中的模块源码（18 个 CSS + 334 个 JS），由 `s9-console-design.html` 按序装配。
+> **事实源**：`docs/design/modern/s9/` 下运行中的模块源码（18 个 CSS + 336 个 JS），由 `s9-console-design.html` 按序装配。
 > 本文档是规则的可读表述，不替代源码；冲突时以源码为准并立即回写（§1.3）。模块划分见 `s9-console-design-structure.md`。
 > **读者**：改设计板的开发人员、把设计板落成界面代码的开发人员、评审者。
 > **初始版本**：2026-11-17。修订方式见 §10.4。
@@ -367,15 +367,38 @@ S9.motion = {
 
 ### 4.1 唯一来源
 
-**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 128 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
+**【必须】** 所有界面控件由 `F.*`（`S9.frag`，共 130 个工厂）生成。页面里不写原生 `<input>` / `<select>` / `<textarea>`，不新增本地 `const INPUT` / `CHIP_ON` 之类的类名工厂，不直接拼控件类名。
 
 - 完整清单以运行时 `Object.keys(S9.frag)` 为准；设计板 `kitall`「08 页面 → 全局组件接入」表由源码实时扫描 `F.*` 调用生成，改任何板会跟着变。
 - **【推荐】** 新增控件先查 §4.2 是否已有同形态工厂；确需新增时加在工厂区，不要落在页面板里。
-- **【必须】** 面板壳统一走 `F.panel`：页面不写 `<div class="s9-panel …">` + `${F.panelHead(…)}` 两份；页面专属外观用 `className` / `bodyClassName` / `attrs` 传入，打印等特殊场景用 `rawBody` / `tag`。数据契约、状态与空态、版式面板同一套壳。
-- 默认正文与仪器脚注的留白遵循[产品面板规范](../../ui/modern.md) §4.3。设计板由 `layout.css` 提供 `--panel-pad`，`page-specific.css` 开头归并同类脚注；`rawBody` 已经有横向内距，通栏分隔线才需要抵回横向内距，不做纵向补偿。
-- `F.table` 传 `ariaLabel` 给表本身命名，传 `scrollClass` 自动包一层 `<ham-scroll-region>`；列头和窄屏标签同源，首列为行标题的卡片表用 `reflow: 'pairs'`（EME）或 `'grouped'`（频率协调）。语义矩阵和热图直接用 `<ham-scroll-region data-scroll-label="…">`，第一个子元素就是被观察的网格。两板共用 `docs/design/scroll-region.js`，表名常驻，只有溢出时外层才有区域名和键盘停靠点；手机壳读取 `data-mw`、独立预览读取视口宽度。对应产品见[表格规范](../../ui/modern.md) §4.3。
-- **【必须】** 语义块也走工厂：结果态会话条用 `F.sessionBar`、错误回执行用 `F.receiptRow`、页头读数卡用 `F.readoutCard`。巴伦 / 馈线 / 极化的读法索引用 `F.readPath`，前两页的四项规模带用 `F.readoutStrip` 组合紧凑读数卡；极光 / 流星散射 / EME 的概念卡与操作要点行用 `F.conceptCard` / `F.tipRow`。页面传 `prefix`、数据与变体，不复制结构与转义；保留 `s9-<prefix>-*` 类名，共用基础样式。
-- 这些共用部件在断点处保留宽档，窄档用 `width < …`。S9 手机壳按 `data-mw` 分档，独立预览与 PIXEL PRESS 按实际视口分档。`design_board_a11y.spec.ts` 同时验证临界值和小 1px 的宽度，避免只在桌面和 390px 对照而漏掉边界差异。
+- **【必须】** 面板壳统一走 `F.panel`：页面不写 `<div class="s9-panel …">` + `${F.panelHead(…)}` 两份，也不手写 `.s9-panel-head` / `.s9-panel-body`；面板头走 `head: F.panelHead(…)`，页面专属外观用 `className` / `bodyClassName` / `bodyAttrs` / `attrs` 传入，全宽内容用 `flush`（同产品 `ModernPanel flush=true`），打印等特殊场景用 `tag`。数据契约、状态与空态、版式面板同一套壳。
+- 正文与仪器脚注的留白遵循[产品面板规范](../../ui/modern.md) §4.3 与本文 §4.1.1：`F.panel` 永远输出共享正文壳 `.s9-panel-body`，页面外层包裹与脚注不再叠加左右 / 底部内距，也不再用 `rawBody`（旧名等价于 `flush`）。默认 `flush` 与普通正文同样按 §4.1.1 的 14px 规则处理。
+- `F.table` 传 `ariaLabel` 给表本身命名，传 `scrollClass` 自动包一层 `<ham-scroll-region>`；列头和窄屏标签同源，首列为行标题的卡片表用 `reflow: 'pairs'`（EME）或 `'grouped'`（频率协调）。语义矩阵和热图直接用 `<ham-scroll-region data-scroll-label="…">`，第一个子元素就是被观察的网格。两板共用 `docs/design/scroll-region.js`，表名常驻，限高和滚动都设在外层，横向或纵向实际溢出时才有区域名和键盘停靠点；手机壳读取 `data-mw`、独立预览读取视口宽度。对应产品见[表格规范](../../ui/modern.md) §4.3。
+- **【必须】** 语义块也走工厂：结果态会话条用 `F.sessionBar`、错误回执行用 `F.receiptRow`、页头读数卡用 `F.readoutCard`。巴伦 / 馈线 / 极化的读法索引用 `F.readPath`，四项规模带用 `F.readoutStrip` 组合 `F.readoutCard`（紧凑、标签优先及带单位）；概念卡与操作要点行用 `F.conceptCard` / `F.tipRow`，测验判定与计分用 `F.judgeFeedback` / `F.drillScore`。页面传 `prefix`、数据与变体，不复制结构与转义；保留 `s9-<prefix>-*` 类名，共用基础样式。
+- 这些共用部件在断点处保留宽档，窄档用 `width < …`。S9 手机壳按 `data-mw` 分档，独立预览与 PIXEL PRESS 按实际视口分档。`design_board_a11y.spec.ts` 对照产品和两板的[登记网格](../../../e2e/tests/board_layout.ts)，同时验证临界值及其前后 1px 的宽度，并分别检查 390px 实宽与手机壳，避免只在桌面和 390px 对照而漏掉边界差异。
+
+#### 4.1.1 Panel 内距与贴边（14px 规则）
+
+面板正文只有 `.s9-panel-body` 一层版心：`.s9-panel-body` 四边 `padding: var(--panel-pad)`（14px），面板自身 `padding` 归零；页面不覆盖 `.s9-panel-body` 的四边内距，也不让外层包裹叠加第二份间距。按内容形态分三类：
+
+| 情况 | 规则 | 落点 / 例子 |
+| --- | --- | --- |
+| 普通内容（无背景文本条、无带背景表头的表格） | 内容区域相对面板边框上下左右统一 14px；外层包裹、说明条、控件行、分栏列、脚注的重复外层 padding / margin 收回，不出现双份间距 | `layout.css` `.s9-panel-body`；`page-specific.css` 末尾归一化段。例：`pg_ft8` 的 `s9-ft8-bench-intro` / `controls` / `log` / `turn` |
+| 有全宽背景文本条（提示行、分组头、场景条、session 条等） | 该背景文本条贴到面板内沿：左右 0；位于正文首 / 末块时上下也为 0；条内文字保留左右 14px，其余内容仍距边框 14px。分栏里的背景组头各自贴到面板外沿（如 SDR 软件台「接收软件 / 数字模式」两条分组头通栏贴边，卡片网格 `padding: 12px 14px 14px`，脚注 `padding: 0 14px 14px`） | 归一化段用负外边距（`calc(-1 * var(--panel-pad))` 同档）贴边。例：`s9-cw-note-row`、`s9-ardf-chain-lead`、`s9-ft8-scenario`、`s9-sdr-soft-group-head`（`pg_sdr` 软件台） |
+| 带背景表头的表格（`thead th` 有底色，`foundation.css` `.s9-tbl th { background: var(--surface-2) }`） | 表格主体贴到面板左右内沿：直接表格用 `width: calc(100% + 28px)` + 左右 `-14px`；带边框 / 滚动包裹层去掉外层 `padding`、边框与圆角后同步外扩，避免被裁切；位于正文首 / 末块时上下也贴边；表格首列左内距 / 末列右内距 14px（保证表格贴边时单元格内容不贴边），其余单元格保持表格自身密度内距，其他内容仍保持 14px | `page-specific.css` 末尾按 `#board[data-board="<页面 id>"]` 精确作用域生成；`render.js` 在每次渲染写入 `#board.dataset.board = p.id`。例：`pg_balun` 族级参考、`pg_rbn` 数据契约；并排双表 / 卡片内嵌小表（如 `log` 分布双表、`pg_compliance` 卡内对照表）不按面板主表外扩；表格在横向滚动容器（`ham-scroll-region` 等）内时，滚动容器与正文一起通栏（正文 `padding: 0`），表格用 `width: 100%` 并取消负外边距 / 负上距，避免滚动容器裁掉表头（如 `reference` 的「操作证权限 / LICENSE CLASSES」），首末列 14px 不变 |
+
+**有背景元素的贴边判据**：面板内容里带背景（背景色 / 背景图）的块——文本条、网格、工具栏、提示屏、卡片容器等，**不含 1px 分隔线、数据条、控件内部轨道与表内单元格**——按其与面板边框的关系处理：
+
+- **无自身 border 且与面板边框之间没有其他元素**：必须贴边。左右贴到面板内沿；位于正文首 / 末块时上下也贴边（**首块上方同样不留 14px，直接贴到面板头顶线；末块底边贴到面板底内沿**）。例：`/coordination` 概念网格、`/morse` 字符网格与操作台网格、`/q-code` 题面屏、`/bandplan` 等页的工具栏 / 格网；设计板 `s9-co-concepts-grid`、`s9-morse-cell-grid`、`s9-qcode-prompt`、`s9-zone-tools` 等同步贴边。分栏背景块之间、侧栏与主区之间的内部竖 / 横分隔线改用 `inset` 阴影（如 `s9-iota-program`、`s9-iota-role + .s9-iota-role`、`s9-iota-after-cell + .s9-iota-after-cell`，以及侧栏 `s9-morse-channels` / `s9-prop-low-figure` / `s9-wp-power`），让外缘可贴边而不带自身 border；`pg_iota` 的「01 核心概念」`s9-iota-concepts-body`（含 `s9-iota-roles`）与「页尾」`s9-iota-after-body` 即按此贴到面板上 / 左 / 右内沿，带边线的 `s9-iota-award` 保持 14px。面板读数行 / 卡片网格的首行与末行同样贴边：`s9-ds-readout`（`s9-nec-readouts`）、`s9-bestiary-states` / `s9-weekly-empty-grid` / `s9-stats-empty-grid` / `s9-report-empty-grid`、`s9-live-state-grid`、`s9-rare-live-col` 等；首块背景条 / 显示屏（如 `s9-pkt-rate-lead`、`s9-qcode-prompt`、`s9-iota-concepts-body`）贴顶时不保留 14px 上距。
+- **贴边方向带自身 border**（左右贴边看左右 border，上下贴边看上下 border，四周边框视为不能贴边）：不得贴边，保持面板 14px 内距，避免与面板边框叠成双 border。例：带四周边框的卡片 / 文件行、带左侧行动色轨的提示块 / 读数格、带边框的 `s9-lrpt-file` / `s9-dom-id` / `s9-fr-guard` 等；产品与设计板都已收回到 14px。首 / 末块贴边方向带 border 时也要回到 14px（如 `s9-lrpt-file`、`s9-lrpt-frame`、`s9-lrpt-after-body` 的顶部、`s9-chm-cmp-row` 窄屏卡片左右）。
+- 被卡片、内层容器或控件隔开的子元素不适用本条；`s9-wlab-filter-rack` 这类只有上下分隔线的通栏条带可按无左右 border 处理横向贴边。
+- **窄屏与手机预览同口径**：断点折叠成单列、隐藏脚注 / 表头或切换 `data-view='mobile'` 后，成为面板正文首 / 末块或左右外缘的背景块仍按上述判据贴边（设计板由 `page-specific.css` 末尾的媒体 / 容器查询规则兜底：`s9-cl-stamp`、`s9-live-watch-setup`、`s9-live-solar` 卡片、`s9-dxcc-map-panel` / `s9-dxcc-rail`、`s9-zone-rail`、`s9-gl-rail`、`s9-wf-align`、`s9-lp-layer-head`、`s9-tb-mobilebar` / `s9-tb-params`、`s9-phon-usage-example`、`s9-ct-start` 与摩尔斯字格末块）；产品侧同名规则必须同步。
+
+- **列表 / 网格型条目集合（条目或格子之间用 border / 分隔线，不是独立卡片）**：只要分隔 border 与面板边框之间没有其他元素，集合整体就贴到面板左右内沿——列表项的上 / 下分隔线贯通面板宽度（条目外扩 `-14px` + 自身左右内距 14px，或面板正文 `padding: 0`），KPI / 读数 / 读数带 / 网格单元用行间横线或列间竖线分隔时，整组格子（含外层分隔线）同样贴到面板左右内沿并保留 14px 格内边距；组内分隔线可以保留（内部线不与面板边框重合），但集合外缘若有自身 border（如彩色左轨）则该侧保持 14px 不贴边（或改用 `inset` 阴影再贴边）。条目上方的摘要 / 范围条（`border-bottom`）与末尾脚注 / 分页条（`border-top`）同样贴边、内容 14px；展开的子块随条目外扩贴边但内容保持 14px。例：考后复盘「逐题判读 / QUESTIONS」（`s9-review-list` / `s9-review-q` / `s9-review-listbar` / `s9-review-list-foot`，错误 / 未作答行的红 / 黄竖向色轨在面板左缘、文字距 14px）、备考日历「未来 14 天复习日历 / 14-DAY ROSTER」（`s9-cal-roster` / `s9-cal-row`，蓝色 `建议模拟考` 轨与日期文字间距 14px）、干扰图鉴「干扰档案 / ENTRIES」（`s9-bestiary-list` / `s9-bestiary-row` / `s9-bestiary-more`，图例与橙色到期轨不重叠）、考试日程「01 去哪里查 / 02 看到公告后核对」（`s9-exs-channels` / `s9-exs-checks` 列表行 + `s9-exs-panel-foot`）、学习报告「01 学习读数 / 02 通联统计」（`s9-report-kpi-grid` / `s9-report-log-grid` 以横线分行、竖线分列的读数格，`s9-report-study-note` / `s9-report-note` 脚注线贴边）以及各页「页尾 / AFTER」的多格网格（`s9-*-after-body`）。卡片网格（带四周 border + 圆角 + 自身 padding，如考试日程 `s9-exs-steps` 的三张入口卡）不按列表项处理：卡片保留自身 14px 内距，通用「首项 `padding-top` 归零」不得削掉卡片顶部内距。集合的左右内距由条目 / 格子自身 `padding-inline: var(--panel-pad)` 提供，不再依赖正文 padding，也不能把条目左右内距归零；窄屏折叠为单列后仍按同口径处理，切换为独立描边卡片时（如中国火腿 XW-2 行）退回卡片自身内距。
+
+相邻元素之间不出现双边距：任意两个相邻块 / 组件的间距只保留一个来源——优先用容器 `gap`；没有 `gap` 时只保留上方元素的 `margin-bottom` 或下方元素的 `margin-top`（或面板正文的单一 14px `padding`），禁止上方 `padding-bottom` / `margin-bottom` 与下方 `padding-top` / `margin-top` 同时叠加，也禁止在已有间距的块上再补一层内距。面板脚注 / 说明 `.s9-note` 与上方内容的顶部间距只给 8px 一次，上方内容不再另加底距；表格、背景文本条贴边后与相邻块之间同样只由单侧提供一个定义间距。
+
+间距取值统一遵循 [`s9-console-design-structure.md`](s9-console-design-structure.md) §4.2：只允许 `0 / 2 / 4 / 8 / 12 / 14 / 16 / 18 / 20 / 24px` 与 `28px` 以上的 4px 倍数（`--sp-0-5`、`--sp-1..6`、`--panel-pad`、`--page-gap`）；禁止 1 / 3 / 5 / 6 / 7 / 9 / 10 / 11 / 13 / 15 / 17 等未登记值与双份内距。新增页面若出现全宽背景条或带背景表头的表格，由同一套归一化规则处理，不在页面里另写内距或再给表格 / 背景条加一层 14px。
 
 ### 4.2 组件分类索引
 
@@ -388,7 +411,7 @@ S9.motion = {
 | 选择器 / 日历 / 时钟 | `F.pkPop` `F.pkTrigger` `F.pkPanel` `F.pkGroup` `F.pkOpt` `F.pkOpts` `F.selectPop` `F.pkCalendar` `F.pkCalBar` `F.pkCalGrid` `F.pkYearGrid` `F.pkCell` `F.pkClock` `F.pkClockItem` `F.pkStep` | 弹层式下拉、DatePicker、TimePicker、步进输入 |
 | 导航 / 目录 | `F.dirSearch` `F.dirItem` `F.dirSubItem` `F.dirSub` | 侧栏目录、分组折叠 |
 | FAB / 抽屉 | `F.fabIcon` `F.fabToggle` `F.fabClose` `F.fabRow` `F.fabSubItem` `F.fabMask` `F.fabSub` | 窄屏悬浮入口 |
-| 弹层 / 反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.errorState` `F.tableEmpty` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.breadcrumb` `F.contextMenu` | 模态、Toast、空态、错误块、骨架，以及 Tooltip / 向导 / 提示条 / 复制 / 面包屑 / 右键菜单 |
+| 弹层 / 反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.errorState` `F.tableEmpty` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.judgeFeedback` `F.drillScore` `F.breadcrumb` `F.contextMenu` | 模态、Toast、空态、错误块、骨架，以及 Tooltip / 向导 / 提示条 / 复制 / 面包屑 / 右键菜单 |
 | 上传 | `F.dropZone` `F.fileRow` `F.fileList` | 拖入区与文件进度 |
 | 表格 / 数据 | `F.table` `F.readout` `F.readoutCard` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` | 表格、读数、统计、图表容器 |
 | 只读仪器页 | `F.readPath` `F.readoutStrip` `F.conceptCard` `F.tipRow` | 读法索引、规模读数带、带读法键的概念卡、编号与标签并列的操作要点 |
@@ -918,8 +941,8 @@ links = re.findall(r'<link rel="stylesheet" href="([^"]+)">', entry)
 scripts = re.findall(r'<script src="([^"]+)"></script>', entry)
 # 跨板共享脚本也要检查路径，但不计入 s9/ 内的模块数。
 modules = [s for s in scripts if s.startswith('s9/src/')]
-assert len(links) == 18 and len(modules) == 334, (len(links), len(modules))
-assert sum(s.startswith('s9/src/fragments/') for s in modules) == 128, '组件工厂数不符'
+assert len(links) == 18 and len(modules) == 336, (len(links), len(modules))
+assert sum(s.startswith('s9/src/fragments/') for s in modules) == 130, '组件工厂数不符'
 for rel in links + scripts:
     assert (base / rel).is_file(), '缺模块文件: ' + rel
 

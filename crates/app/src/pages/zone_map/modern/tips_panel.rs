@@ -4,8 +4,7 @@ use ham_web_core::zone::ZONE_TIPS;
 use leptos::prelude::*;
 
 use super::caveat_text;
-use super::tip_row::ZnTipRow;
-use crate::i18n::{t, tp};
+use crate::kit_modern::knowledge_parts::{ModernNumberedTips, tip_count_text};
 use crate::kit_modern::{MIcon, ModernIcon, ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -14,14 +13,6 @@ pub(super) const TIPS_TITLE_ID: &str = "md-zn-tips-title";
 
 #[component]
 pub(super) fn ZnTips() -> impl IntoView {
-  let rows = (0..ZONE_TIPS.len())
-    .map(|index| view! { <ZnTipRow index=index /> })
-    .collect_view();
-  let count = ZONE_TIPS.len();
-  let meta = TextValue::from(Signal::derive(move || {
-    tp("knowledge.cw-tip-count", count, &[&count.to_string()])
-  }));
-
   view! {
     <ModernPanel
       class="md-zn-panel md-zn-tips"
@@ -30,10 +21,16 @@ pub(super) fn ZnTips() -> impl IntoView {
       title_id=TIPS_TITLE_ID
       id=TIPS_ID
       aria_labelledby=TIPS_TITLE_ID
-      title=Signal::derive(move || t("knowledge.zn-tips-panel"))
-      meta=meta
+      title=TextValue::i18n("knowledge.zn-tips-panel")
+      meta=Signal::derive(|| tip_count_text(ZONE_TIPS.len()))
     >
-      <ol class="md-zn-tips-body">{rows}</ol>
+      <ModernNumberedTips
+        class="md-zn-tips-body"
+        row_class="md-zn-tip-row"
+        number_class="md-zn-tip-no md-mono"
+        tips=ZONE_TIPS
+        decorative_number=true
+      />
       <div class="md-zn-caveat">
         <span class="md-zn-caveat-mark" aria-hidden="true">
           <ModernIcon kind=MIcon::Info />

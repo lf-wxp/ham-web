@@ -34,7 +34,7 @@
   .md-apr-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-apr-count > span {
@@ -103,7 +103,7 @@
   /* ---------- 页头台站链：五个节点共用一条竖轨，只示意流向 ---------- */
   .md-apr-station {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -113,8 +113,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -128,7 +128,7 @@
   .md-apr-station-list {
     display: flex;
     flex-direction: column;
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
   }
 
   .md-apr-station-node {
@@ -138,9 +138,9 @@
     display: grid;
     grid-template-columns: 10px 36px minmax(0, 1fr);
     align-items: center;
-    gap: 0 6px;
+    gap: 0 var(--md-space-1-5);
     min-width: 0;
-    padding: 3px 0 3px 2px;
+    padding: var(--md-space-0-5) 0 var(--md-space-0-5) var(--md-space-0-5);
   }
 
   .md-apr-station-node::before {
@@ -190,7 +190,7 @@
   }
 
   .md-apr-station-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 11.5px;
     line-height: 1.55;
@@ -199,8 +199,8 @@
 
   /* ---------- 01 报告链：APRS 导语 + 四个链路节点 ---------- */
   .md-apr-lead {
-    margin: 12px 16px 0;
-    padding: 11px 13px 12px;
+    margin: var(--md-space-3) var(--md-panel-pad) 0;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid color-mix(in srgb, var(--md-accent) 38%, var(--md-border));
     border-radius: var(--md-r-ctl);
     background-color: color-mix(in srgb, var(--md-accent) 5%, var(--md-surface-2));
@@ -211,7 +211,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
   }
 
   .md-apr-lead-no {
@@ -228,7 +228,7 @@
   }
 
   .md-apr-lead-role {
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--md-accent) 44%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-accent-ink);
@@ -245,7 +245,7 @@
   }
 
   .md-apr-lead-text {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -258,7 +258,7 @@
       minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr) 22px
       minmax(0, 1fr);
     align-items: stretch;
-    padding: 12px 16px 14px;
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
   }
 
   .md-apr-node {
@@ -267,7 +267,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -278,7 +278,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-apr-node-no {
@@ -287,7 +287,7 @@
   }
 
   .md-apr-node-role {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid color-mix(in srgb, var(--apr-tone) 42%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--apr-ink);
@@ -305,7 +305,7 @@
   }
 
   .md-apr-node-name {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: 17px;
     font-weight: 600;
@@ -322,12 +322,12 @@
   }
 
   .md-apr-node-text {
-    margin: 5px 0 0;
+    margin: var(--md-space-1) 0 0;
   }
 
   .md-apr-node-handoff {
     margin-top: auto;
-    padding-top: 9px;
+    padding-top: var(--md-space-2);
     color: var(--apr-ink);
     font-size: 11px;
     line-height: 1.45;
@@ -338,7 +338,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 3px;
+    padding: 0 var(--md-space-0-5);
   }
 
   .md-apr-link i {
@@ -361,7 +361,7 @@
 
   /* ---------- 02 频率台：一把 144.3–145.2 MHz 的尺 + 四张频点卡 ---------- */
   .md-apr-rail {
-    padding: 10px 12px 11px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -372,7 +372,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -384,7 +384,7 @@
   .md-apr-rail-plot {
     position: relative;
     height: 92px;
-    margin: 6px 10px 0;
+    margin: var(--md-space-1-5) var(--md-space-2-5) 0;
   }
 
   .md-apr-rail-line {
@@ -498,7 +498,7 @@
   }
 
   .md-apr-rail-foot {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 11.5px;
     line-height: 1.55;
@@ -508,15 +508,15 @@
   .md-apr-freqs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 12px 0 0;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) 0 0;
   }
 
   .md-apr-freq {
     --apr-tone: var(--md-border-strong);
     --apr-ink: var(--md-fg-muted);
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -527,7 +527,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-apr-freq-value {
@@ -546,7 +546,7 @@
 
   .md-apr-freq-count {
     margin-left: auto;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--apr-tone) 48%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--apr-ink);
@@ -556,11 +556,11 @@
   }
 
   .md-apr-freq-rows {
-    margin-top: 7px;
+    margin-top: var(--md-space-1-5);
   }
 
   .md-apr-freq-row {
-    padding-top: 7px;
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -573,14 +573,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.45;
   }
 
   .md-apr-freq-region i {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -590,15 +590,15 @@
   }
 
   .md-apr-freq-text {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
   }
 
   /* ---------- 03 用法台：四种用法各一张卡，图标只表示形态 ---------- */
   .md-apr-uses {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-apr-use {
@@ -606,7 +606,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 12px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -616,7 +616,7 @@
   .md-apr-use-head {
     display: flex;
     align-items: baseline;
-    gap: 7px;
+    gap: var(--md-space-1-5);
   }
 
   .md-apr-use-no {
@@ -633,8 +633,8 @@
   }
 
   .md-apr-use-glyph-box {
-    margin-top: 10px;
-    padding: 4px;
+    margin-top: var(--md-space-2-5);
+    padding: var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -677,7 +677,7 @@
   }
 
   .md-apr-use-text {
-    margin: 9px 0 0;
+    margin: var(--md-space-2) 0 0;
   }
 
   /* ---------- 平板：台站链落到页头下方五列横排；报告链 2×2、用法 2×2 ---------- */
@@ -697,7 +697,7 @@
     .md-apr-station-list {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-apr-station-node {
@@ -706,8 +706,8 @@
         'dot body';
       grid-template-columns: 9px minmax(0, 1fr);
       align-items: start;
-      gap: 0 4px;
-      padding: 2px 0;
+      gap: 0 var(--md-space-1);
+      padding: var(--md-space-0-5) 0;
     }
 
     .md-apr-station-node::before {
@@ -716,7 +716,7 @@
 
     .md-apr-station-dot {
       grid-area: dot;
-      margin-top: 5px;
+      margin-top: var(--md-space-1);
     }
 
     .md-apr-station-key {
@@ -735,7 +735,7 @@
 
     .md-apr-chain {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: var(--md-space-3);
     }
 
     .md-apr-link {
@@ -759,18 +759,18 @@
     }
 
     .md-apr-lead {
-      margin: 12px 13px 0;
-      padding: 10px 11px 11px;
+      margin: var(--md-space-3) var(--md-panel-pad) 0;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-apr-chain {
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-      padding: 12px 13px;
+      gap: var(--md-space-2-5);
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-apr-node {
-      padding: 10px 11px 11px;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-apr-node-name {
@@ -783,12 +783,12 @@
     }
 
     .md-apr-rail {
-      padding: 9px 10px 10px;
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-apr-rail-plot {
-      margin-right: 2px;
-      margin-left: 2px;
+      margin-right: var(--md-space-0-5);
+      margin-left: var(--md-space-0-5);
     }
 
     .md-apr-rail-foot {
@@ -801,11 +801,11 @@
 
     .md-apr-uses {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-apr-use {
-      padding: 11px 12px 12px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-apr-use-glyph {

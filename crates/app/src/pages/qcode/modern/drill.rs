@@ -10,12 +10,12 @@ use ham_web_core::glossary::GlossaryEntry;
 use ham_web_core::qcode::{
   ChoiceQuestion, common_qcode_pool, qcode_question, qcode_reverse_question,
 };
-use leptos::html;
 use leptos::prelude::*;
 
 use crate::i18n::{t, tf};
 use crate::kit_modern::{
-  DrillState, MIcon, ModernDrillOption, ModernDrillPanel, ModernDrillPrompt, ModernIcon,
+  ChoiceDrill, DrillState, MIcon, ModernDrillOption, ModernDrillPanel, ModernDrillPrompt,
+  ModernIcon,
 };
 use crate::ui::{Button, Size, Variant};
 use crate::util::random;
@@ -33,54 +33,28 @@ pub(super) enum DrillKind {
 #[component]
 pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl IntoView {
   let forward = kind == DrillKind::QToMeaning;
-  // `None`：池不足 4 条或凑不齐 4 个不同选项（口径在 `ham_web_core::qcode`）。
-  // 此时渲染一条空态并把「下一题」置灰，而不是留一块没有题面的空面板。
-  let question = RwSignal::new(None::<ChoiceQuestion>);
-  let feedback = RwSignal::new(None::<bool>);
-  let picked = RwSignal::new(None::<String>);
-  let correct = RwSignal::new(0usize);
-  let wrong = RwSignal::new(0usize);
-  let next_btn = NodeRef::<html::Button>::new();
-
-  let load_next = move || {
-    let pool = common_qcode_pool(entries);
-    let mut rng = random;
-    let next = match kind {
-      DrillKind::QToMeaning => qcode_question(&pool, &mut rng),
-      DrillKind::MeaningToQ => qcode_reverse_question(&pool, &mut rng),
-    };
-    question.set(next);
-    feedback.set(None);
-    picked.set(None);
+  let pool = StoredValue::new(common_qcode_pool(entries));
+  let draw = move || {
+    pool.with_value(|pool| match kind {
+      DrillKind::QToMeaning => qcode_question(pool, &mut random),
+      DrillKind::MeaningToQ => qcode_reverse_question(pool, &mut random),
+    })
   };
-  load_next();
-
-  let judge = Callback::new(move |chosen: String| {
-    // 选项的 `disabled` 下一帧才生效：这里再守一道，快速连点不会重复计分。
-    if feedback.with_untracked(Option::is_some) {
-      return;
-    }
-    let Some(answer) = question.with_untracked(|q| q.as_ref().map(|q| q.answer.clone())) else {
-      return;
-    };
-    let ok = answer == chosen;
-    if ok {
-      correct.update(|v| *v += 1);
-    } else {
-      wrong.update(|v| *v += 1);
-    }
-    picked.set(Some(chosen));
-    feedback.set(Some(ok));
-    // 判分后所有选项都禁用，焦点会掉回 `body`：移到「下一题」，键盘用户可以直接继续。
-    if let Some(btn) = next_btn.get_untracked() {
-      let _ = btn.focus();
-    }
-  });
+  // 选项已去重；记下标就能判定错选项，无须复制释义，也不受译文相同的影响。
+  let drill = ChoiceDrill::<ChoiceQuestion, usize>::new(draw());
+  let question = drill.question;
+  let outcome = drill.outcome;
+  let feedback = move || outcome.get().map(|pick| pick.ok);
+  // 换题时保留实时区域，仅题池不可用时才替换为整块空态。
+  let unavailable = Memo::new(move |_| question.with(Option::is_none));
 
   let score = Signal::derive(move || {
     tf(
       "knowledge.qcode-score",
-      &[&correct.get().to_string(), &wrong.get().to_string()],
+      &[
+        &drill.correct.get().to_string(),
+        &drill.wrong.get().to_string(),
+      ],
     )
   });
   let label = Signal::derive(move || match kind {
@@ -97,7 +71,7 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
 
       {move || {
         // 出题失败：空态替掉题面 / 选项 / 反馈三块，底部「下一题」按 `question` 置灰。
-        if question.with(Option::is_none) {
+        if unavailable.get() {
           return view! {
             <p class="md-drill-feedback" role="status" aria-live="polite">
               {move || t("knowledge.qcode-drill-unavailable")}
@@ -139,24 +113,18 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
               };
               current
                 .options
-                .iter()
+                .into_iter()
                 .enumerate()
-                .map(|(i, opt)| {
-                  let state_opt = opt.clone();
-                  let answer = current.answer.clone();
-                  let state = Signal::derive(move || match feedback.get() {
-                    None => DrillState::Idle,
-                    Some(_) if state_opt == answer => DrillState::Right,
-                    Some(_) if picked.with(|p| p.as_deref() == Some(state_opt.as_str())) => {
-                      DrillState::Wrong
-                    }
-                    Some(_) => DrillState::Idle,
+                .map(|(i, text)| {
+                  let is_answer = text == current.answer;
+                  let state = Signal::derive(move || match outcome.get() {
+                    Some(_) if is_answer => DrillState::Right,
+                    Some(pick) if pick.chosen == i => DrillState::Wrong,
+                    _ => DrillState::Idle,
                   });
-                  let click_opt = opt.clone();
-                  let text_opt = opt.clone();
-                  let disabled = Signal::derive(move || feedback.get().is_some());
+                  let disabled = Signal::derive(move || outcome.get().is_some());
                   let verdict = Signal::derive(move || t("exam.correct-label"));
-                  let on_click = Callback::new(move |()| judge.run(click_opt.clone()));
+                  let on_click = Callback::new(move |()| drill.answer(i, is_answer));
                   if forward {
                     view! {
                       <ModernDrillOption
@@ -166,7 +134,7 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
                         verdict=verdict
                         on_click=on_click
                       >
-                        {move || crate::data::kt_tracked(&text_opt)}
+                        {move || crate::data::kt_tracked(&text)}
                       </ModernDrillOption>
                     }
                       .into_any()
@@ -179,7 +147,7 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
                         verdict=verdict
                         on_click=on_click
                       >
-                        {move || crate::data::kt_tracked(&text_opt)}
+                        {move || crate::data::kt_tracked(&text)}
                       </ModernDrillOption>
                     }
                       .into_any()
@@ -196,13 +164,13 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
             class="md-drill-feedback"
             role="status"
             aria-live="polite"
-            data-state=move || match feedback.get() {
+            data-state=move || match feedback() {
               Some(true) => Some("right"),
               Some(false) => Some("wrong"),
               None => None,
             }
           >
-            {move || match feedback.get() {
+            {move || match feedback() {
               None => view! { {move || t("knowledge.qcode-feedback-idle")} }.into_any(),
               Some(true) => {
                 view! {
@@ -245,9 +213,9 @@ pub(super) fn Drill(entries: &'static [GlossaryEntry], kind: DrillKind) -> impl 
         <Button
           variant=Variant::Outline
           size=Size::Sm
-          node_ref=next_btn
-          disabled=Signal::derive(move || question.with(Option::is_none))
-          on_click=Callback::new(move |_| load_next())
+          node_ref=drill.next_ref
+          disabled=unavailable
+          on_click=Callback::new(move |_| drill.advance(draw, || {}))
         >
           {move || t("exam.next")}
         </Button>

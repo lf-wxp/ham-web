@@ -37,7 +37,7 @@ pub(super) fn PixelReferencePage() -> impl IntoView {
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("exam.operator-licence-classes-and")}</h2>
           <Table
-            aria_label=Signal::derive(move || t("exam.operator-licence-classes-and"))
+            aria_label=crate::ui::TextValue::i18n("exam.operator-licence-classes-and")
             class="min-w-[560px]"
           >
             <TableHead>
@@ -171,7 +171,7 @@ pub(super) fn PixelReferencePage() -> impl IntoView {
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("exam.emission-designators")}</h2>
           <Table
-            aria_label=Signal::derive(move || t("exam.emission-designators"))
+            aria_label=crate::ui::TextValue::i18n("exam.emission-designators")
             class="min-w-[480px]"
           >
             <TableHead>

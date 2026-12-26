@@ -509,7 +509,7 @@ S9.B.pg_antenna_analyzer = () => {
     <div class="s9-anz-tool-grid">${S9.ANZ_TOOLS.map(S9.anzToolCard).join('')}</div>
     <div class="s9-anz-tool-guide"><span class="s9-mono" aria-hidden="true">SELECT</span>看阻抗与圆图 → NanoVNA；只扫驻波与谐振 → 天分仪；在线监视匹配 → 驻波表。<i>呈现派生 · 只摘原文用途</i></div>
     <div class="s9-anz-foot">${F.note('3 行 × 3 字段逐字照录 ham_web_core::antenna_analyzer::ANALYZER_TOOLS；VNA / ANALYZER / SWR METER、「原文读数」与「选型」是呈现派生，不补型号、价格或测量精度。')}</div>
-  `, { className: 's9-anz-tools-panel', attrs: `aria-labelledby="anz-tools-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.tools, `${C.tools} 类 · 三种测量位置 · 原文照录`) })}`;
+  `, { className: 's9-anz-tools-panel', attrs: `aria-labelledby="anz-tools-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.tools, `${C.tools} 类 · 三种测量位置 · 原文照录`) })}`;
 
   /* ---------- 02 史密斯圆图 ---------- */
   const chart = `${F.panel('', '', `
@@ -527,7 +527,7 @@ S9.B.pg_antenna_analyzer = () => {
       <ol class="s9-anz-concepts" aria-label="四条史密斯圆图概念">${S9.ANZ_CONCEPTS.map(S9.anzConcept).join('')}</ol>
     </div>
     <div class="s9-anz-foot">${F.note('4 条术语与说明逐字照录 ham_web_core::antenna_analyzer::SMITH_CONCEPTS；等电阻圆、等电抗弧与等驻波圆只是 Γ 平面几何，01–04 标记、短语与读法顺序是呈现派生，不新增阻抗点或驻波数值。')}</div>
-  `, { className: 's9-anz-chart-panel', attrs: `aria-labelledby="anz-chart-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.chart, `${C.concepts} 条概念 · Γ 平面几何示意 · 原文照录`) })}`;
+  `, { className: 's9-anz-chart-panel', attrs: `aria-labelledby="anz-chart-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.chart, `${C.concepts} 条概念 · Γ 平面几何示意 · 原文照录`) })}`;
 
   /* ---------- 03 测量应用 ---------- */
   const uses = `${F.panel('', '', `
@@ -538,7 +538,7 @@ S9.B.pg_antenna_analyzer = () => {
       <ol class="s9-anz-use-list" aria-label="四条测量应用">${S9.ANZ_USES.map(S9.anzUse).join('')}</ol>
     </div>
     <div class="s9-anz-foot">${F.note('4 条名称与说明逐字照录 ham_web_core::antenna_analyzer::ANALYZER_USES；「扫描 → 最低点」「≤ 2:1 的范围」「偏感 / 偏容 → 补偿」「已知负载 → 损耗 / 电气长度」只摘原文动作，不补扫频参数、补偿元件值或馈线型号。')}</div>
-  `, { className: 's9-anz-uses-panel', attrs: `aria-labelledby="anz-uses-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.uses, `${C.uses} 条 · 扫频与单点测量 · 原文照录`) })}`;
+  `, { className: 's9-anz-uses-panel', attrs: `aria-labelledby="anz-uses-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.uses, `${C.uses} 条 · 扫频与单点测量 · 原文照录`) })}`;
 
   /* ---------- 04 使用要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -546,7 +546,7 @@ S9.B.pg_antenna_analyzer = () => {
     <p class="s9-anz-intro-p">四条都是让读数可信的条件：先做 SOL 校准，天线远离金属与人，动过振子就复扫，VNA 输出低时选合适带宽。短标签从原文摘出，整句在行内。</p>
     <ol class="s9-anz-tips" aria-label="四条使用要点">${S9.ANZ_TIPS.map(S9.anzTip).join('')}</ol>
     <div class="s9-anz-foot">${F.note('4 条逐字照录 ham_web_core::antenna_analyzer::ANALYZER_TIPS；01–04、四条短标签与四张小图是呈现派生，不补校准步骤、剪切长度或仪器参数。')}</div>
-  `, { className: 's9-anz-tips-panel', attrs: `aria-labelledby="anz-tips-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.tips, `${C.tips} 条 · 测量条件 · 原文照录`) })}`;
+  `, { className: 's9-anz-tips-panel', attrs: `aria-labelledby="anz-tips-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.tips, `${C.tips} 条 · 测量条件 · 原文照录`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -569,7 +569,7 @@ S9.B.pg_antenna_analyzer = () => {
       </div>
     </div>
     <div class="s9-anz-after-foot">${F.note('页尾两块由路由外壳追加，不属于本页数据契约；AntennaAnalyzerPage 未挂 ProvenanceNote，本页没有溯源行。设计不补一条没有来源戳的「依据」，也不复制题库题目。')}</div>
-  `, { className: 's9-anz-after', attrs: `aria-labelledby="anz-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.after, '路由外壳 · 2 块 · 页面无溯源行') })}`;
+  `, { className: 's9-anz-after', attrs: `aria-labelledby="anz-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.ANZ_TEXT.after, '路由外壳 · 2 块 · 页面无溯源行') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -611,7 +611,7 @@ S9.B.pg_antenna_analyzer = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 29 段原文；长句换行不截断，圆图与扫频图按容器缩放，不横向滚。')}
     </div>
     <div class="s9-anz-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-anz-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-anz-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -645,7 +645,7 @@ S9.B.pg_antenna_analyzer = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = 3 行 × 3 字段 + 4 概念 × 2 + 4 应用 × 2 + 4 条要点；搜索 ${C.search} 条 = 3 + 4 + 4 + 4。圆图、仪器卡、选型条、扫频图与四张小图都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（INSTRUMENTS / SMITH CHART / MEASUREMENT / FIELD NOTES）是设计标注，不是产品译文。')}
-  `, { className: 's9-anz-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-anz-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -666,7 +666,7 @@ S9.B.pg_antenna_analyzer = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-analyzer-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-anz-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-anz-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -684,7 +684,7 @@ S9.B.pg_antenna_analyzer = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-anz-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANALYZER BENCH', 'tools 族 · 静态速查') })}`;
+  `, { className: 's9-anz-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANALYZER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

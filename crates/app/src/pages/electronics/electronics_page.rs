@@ -26,7 +26,10 @@ pub fn ElectronicsPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("knowledge.common-electronic-components")}</h2>
-          <Table class="min-w-[640px] text-sm">
+          <Table
+            aria_label=crate::ui::TextValue::i18n("knowledge.common-electronic-components")
+            class="min-w-[640px] text-sm"
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("align-top")>{move || t("knowledge.component")}</TableHeader>

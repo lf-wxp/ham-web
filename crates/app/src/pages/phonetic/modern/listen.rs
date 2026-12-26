@@ -12,21 +12,12 @@ use leptos::prelude::*;
 use super::{LISTEN_ID, LISTEN_TITLE_ID, listen_meta_text};
 use crate::i18n::{t, tf};
 use crate::kit_modern::{
-  ChoiceDrill, ChoiceOutcome, MIcon, ModernIcon, ModernPanel, PanelTitleTag,
+  ChoiceDrill, JudgeTone, MIcon, ModernIcon, ModernJudgeFeedback, ModernJudgeNext,
+  ModernJudgeScores, ModernPanel, PanelTitleTag,
 };
 use crate::speech::speak_en;
-use crate::ui::{Button, TextValue, Variant};
+use crate::ui::{Button, Size, TextValue, Variant};
 use crate::util::random;
-
-/// 听辨状态语义（待播放 / 已播放 / 回答正确 / 回答错误）。
-fn tone_of(outcome: Option<ChoiceOutcome<&'static str>>, plays: usize) -> &'static str {
-  match outcome {
-    None if plays > 0 => "played",
-    None => "idle",
-    Some(outcome) if outcome.ok => "right",
-    Some(_) => "wrong",
-  }
-}
 
 /// 抽一道 4 选 1 听辨题（注入浏览器 RNG，组件与 `advance` 共用）。
 fn draw_question() -> Option<PhoneticQuestion> {
@@ -39,19 +30,24 @@ pub(super) fn PhoneticListen() -> impl IntoView {
   let drill = ChoiceDrill::<PhoneticQuestion, &'static str>::new(draw_question());
   let question = drill.question;
   let outcome = drill.outcome;
-  let correct = drill.correct;
-  let wrong = drill.wrong;
-  let next_ref = drill.next_ref;
   let plays = RwSignal::new(0usize);
   let audio_ref = NodeRef::<html::Button>::new();
 
   let meta = TextValue::from(Signal::derive(listen_meta_text));
 
-  let status_text = move || match outcome.get() {
-    None if plays.get() > 0 => t("morse.phonetic-status-played"),
-    None => t("morse.phonetic-status-idle"),
-    Some(outcome) if outcome.ok => t("exam.prefixes-correct"),
-    Some(_) => t("exam.prefixes-wrong"),
+  let tone = Signal::derive(move || JudgeTone::from(outcome.get()));
+  let status_tone = move || match tone.get() {
+    JudgeTone::Idle if plays.get() > 0 => "played",
+    other => other.attr(),
+  };
+  let status_text = move || {
+    tone.get().verdict().unwrap_or_else(|| {
+      if plays.get() > 0 {
+        t("morse.phonetic-status-played")
+      } else {
+        t("morse.phonetic-status-idle")
+      }
+    })
   };
 
   let status_note = move || match outcome.get() {
@@ -63,6 +59,20 @@ pub(super) fn PhoneticListen() -> impl IntoView {
     Some(outcome) if outcome.ok => t("morse.phonetic-status-correct-note"),
     Some(_) => t("morse.phonetic-status-wrong-note"),
   };
+
+  let detail = Signal::derive(move || {
+    let Some(current) = question.get() else {
+      return String::new();
+    };
+    match outcome.get() {
+      None => t("morse.phonetic-feedback-idle"),
+      Some(pick) if pick.ok => tf("morse.phonetic-mapping", &[current.word, current.answer]),
+      Some(pick) => tf(
+        "morse.phonetic-feedback-wrong-detail",
+        &[pick.chosen, current.answer, current.word],
+      ),
+    }
+  });
 
   let play = move || {
     if let Some(q) = question.get_untracked() {
@@ -102,7 +112,7 @@ pub(super) fn PhoneticListen() -> impl IntoView {
     >
       <div class="md-phon-listen-body">
         <div class="md-phon-listen-main">
-          <div class="md-phon-status" data-tone=move || tone_of(outcome.get(), plays.get())>
+          <div class="md-phon-status" data-tone=status_tone>
             <span class="md-phon-status-lamp" aria-hidden="true"></span>
             <span class="md-phon-status-label md-label">
               {move || t("radio.status-column")}
@@ -130,27 +140,11 @@ pub(super) fn PhoneticListen() -> impl IntoView {
             <span class="md-phon-audio-sub">{move || t("morse.phonetic-play-sub")}</span>
           </Button>
 
-          <div class="md-phon-score">
-            <span
-              class="md-phon-score-item"
-              data-tone="right"
-              data-zero=move || (correct.get() == 0).then_some("1")
-            >
-              <i aria-hidden="true"></i>
-              {move || t("exam.correct-label")}
-              <b class="md-mono">{move || correct.get()}</b>
-            </span>
-            <span
-              class="md-phon-score-item"
-              data-tone="wrong"
-              data-zero=move || (wrong.get() == 0).then_some("1")
-            >
-              <i aria-hidden="true"></i>
-              {move || t("exam.wrong-label")}
-              <b class="md-mono">{move || wrong.get()}</b>
-            </span>
-            <span class="md-phon-score-note">{move || t("morse.phonetic-score-note")}</span>
-          </div>
+          <ModernJudgeScores
+            correct=drill.correct
+            wrong=drill.wrong
+            note=TextValue::i18n("morse.phonetic-score-note")
+          />
         </div>
 
         <div class="md-phon-listen-answer">
@@ -198,62 +192,14 @@ pub(super) fn PhoneticListen() -> impl IntoView {
             }}
           </div>
 
-          <div
-            class="md-phon-feedback"
-            data-tone=move || match outcome.get() {
-              None => "idle",
-              Some(outcome) if outcome.ok => "right",
-              Some(_) => "wrong",
-            }
-          >
-            <div class="md-phon-feedback-live" role="status" aria-live="polite">
-              {move || {
-                let Some(outcome) = outcome.get() else {
-                  return ().into_any();
-                };
-                let verdict_key = if outcome.ok {
-                  "exam.prefixes-correct"
-                } else {
-                  "exam.prefixes-wrong"
-                };
-                view! { <span class="md-phon-verdict">{move || t(verdict_key)}</span> }
-                  .into_any()
-              }}
-              <span class="md-phon-answer">
-                {move || {
-                  let Some(current) = question.get() else {
-                    return String::new();
-                  };
-                  match outcome.get() {
-                    None => t("morse.phonetic-feedback-idle"),
-                    Some(outcome) if outcome.ok => {
-                      tf("morse.phonetic-mapping", &[current.word, current.answer])
-                    }
-                    Some(outcome) => {
-                      tf(
-                        "morse.phonetic-feedback-wrong-detail",
-                        &[outcome.chosen, current.answer, current.word],
-                      )
-                    }
-                  }
-                }}
-              </span>
-            </div>
-            <span class="md-phon-next-wrap">
-              {move || {
-                let variant = if outcome.get().is_some() {
-                  Variant::Default
-                } else {
-                  Variant::Ghost
-                };
-                view! {
-                  <Button node_ref=next_ref variant=variant on_click=next>
-                    {move || t("exam.next")}
-                  </Button>
-                }
-              }}
-            </span>
-          </div>
+          <ModernJudgeFeedback tone=tone detail=detail>
+            <ModernJudgeNext
+              answered=Signal::derive(move || outcome.get().is_some())
+              node_ref=drill.next_ref
+              size=Size::Default
+              on_click=next
+            />
+          </ModernJudgeFeedback>
 
           <p class="md-phon-listen-note">{move || t("morse.phonetic-listen-note")}</p>
         </div>

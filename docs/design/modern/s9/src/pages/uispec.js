@@ -617,7 +617,7 @@ S9.B.uispec = () => {
             </div>
           `)}
           ${block('ARIA / 属性对照', '8 行 · 错误态只认 aria-invalid', `
-            ${F.table(['状态', '选择器 / 属性'], ariaRows.map(([state, attr]) => [F.mono(state), F.mono(attr)]), { density: 'compact' })}
+            ${F.table(['状态', '选择器 / 属性'], ariaRows.map(([state, attr]) => [F.mono(state), F.mono(attr)]), { ariaLabel: 'ARIA 属性对照', density: 'compact' })}
           `)}
         </section>
       </div>

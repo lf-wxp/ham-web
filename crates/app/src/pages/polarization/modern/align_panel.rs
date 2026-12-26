@@ -1,19 +1,42 @@
 //! 02 极化匹配面板：左侧正交对表仪 + 右侧四行要点 + 脚注。
 
 use ham_web_core::polarization::POLARIZATION_TIPS;
+use ham_web_core::text::format_ordinal;
 use leptos::prelude::*;
 
 use super::align_instrument::PolAlignInstrument;
-use super::align_meta_text;
-use super::tip_row::PolTipRow;
+use super::{TIP_KEY, TIP_TAG, TIP_TONES, align_meta_text};
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
+use crate::kit_modern::knowledge_parts::{KeyedTipClasses, ModernKeyedTip};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn PolAlignPanel() -> impl IntoView {
-  let rows = (0..POLARIZATION_TIPS.len())
-    .map(|index| view! { <PolTipRow index=index /> })
+  let classes = KeyedTipClasses {
+    row: "md-pol-tip",
+    number: "md-pol-tip-no md-mono",
+    main: "md-pol-tip-main",
+    top: "md-pol-tip-top",
+    tag: "md-pol-tip-tag",
+    key: "md-pol-tip-key md-mono",
+  };
+  let rows = POLARIZATION_TIPS
+    .iter()
+    .enumerate()
+    .map(|(index, &text)| {
+      view! {
+        <ModernKeyedTip
+          classes=classes
+          no=format_ordinal(index)
+          tone=TIP_TONES[index]
+          text=text
+          tag=TIP_TAG[index]
+          read=TIP_KEY[index]
+          label_text=t
+        />
+      }
+    })
     .collect_view();
 
   view! {
@@ -31,7 +54,7 @@ pub(super) fn PolAlignPanel() -> impl IntoView {
         <PolAlignInstrument />
         <ol class="md-pol-tips">{rows}</ol>
       </div>
-      <ModernPanelFoot style=PanelFootStyle::Spaced>
+      <ModernPanelFoot>
         {move || t("knowledge.pol-tips-foot")}
       </ModernPanelFoot>
     </ModernPanel>

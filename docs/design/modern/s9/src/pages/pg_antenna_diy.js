@@ -304,7 +304,7 @@ S9.B.pg_antenna_diy = () => {
     <p class="s9-ad-intro-p">每张工单把「天线 / 材料 / 尺寸估算 / 说明 / 求解器模型」放回同一张纸：名称与尺寸用 mono，材料与说明用正文；工单号 B1–B4、λ 标签与色标是呈现派生。原文逐字照录，未补频率、未补米数。</p>
     <div class="s9-ad-grid">${S9.AD_BUILDS.map(S9.adCard).join('')}</div>
     <div class="s9-ad-foot">${F.note('4 条来自 ham_web_core::antenna_diy::DIY_ANTENNAS；antenna_diy_data_populated 断言四个字段非空、模板 id 指向真实 nec_templates。λ 标签只摘名称或尺寸原文里的分数；「最易制作 / 无需地网 / 定向高增益 / 与 143/f 同源」也都摘自说明或尺寸原文。')}</div>
-  `, { className: 's9-ad-register', attrs: `aria-labelledby="ad-register-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.register, `${C.builds} 种 · 5 字段 · ${C.models}/${C.builds} 挂模型`) })}`;
+  `, { className: 's9-ad-register', attrs: `aria-labelledby="ad-register-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.register, `${C.builds} 种 · 5 字段 · ${C.models}/${C.builds} 挂模型`) })}`;
 
   /* ---------- 02 尺寸同源 ---------- */
   const origin = `${F.panel('', '', `
@@ -312,7 +312,7 @@ S9.B.pg_antenna_diy = () => {
     <p class="s9-ad-intro-p">四条尺寸估算有两种写法：偶极与 GP 给频率除数，J 型与八木给 λ 分数。前者不是两个公式——143 与 71.5 是 2:1；后者不代入频率，本页也不补算。</p>
     ${S9.adOrigin()}
     <div class="s9-ad-foot">${F.note('2:1 由 143 ÷ 71.5 得出；「同源」是 GP 原文的措辞。J 型与八木的分数逐字来自原文；本页不给出 2m / 70cm 的具体米数，也不把 143/f 换算成 λ 系数。')}</div>
-  `, { className: 's9-ad-origin', attrs: `aria-labelledby="ad-origin-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.origin, '2 个公式 · 4 种尺寸 · 原文照录') })}`;
+  `, { className: 's9-ad-origin', attrs: `aria-labelledby="ad-origin-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.origin, '2 个公式 · 4 种尺寸 · 原文照录') })}`;
 
   /* ---------- 03 模型交接 ---------- */
   const handoff = `${F.panel('', '', `
@@ -321,7 +321,7 @@ S9.B.pg_antenna_diy = () => {
     ${S9.adFlow()}
     ${S9.adModels()}
     <div class="s9-ad-foot">${F.note('交接走存入 / 取走：点链接时先写入模板 id，跳到 /nec 后由挂载逻辑取走并清除，因此刷新或再次进入不会重复加载。模板 id 不进站内搜索文本（quints 只索引前四列）；四个 id 都已在 nec_templates 中存在。')}</div>
-  `, { className: 's9-ad-handoff', attrs: `aria-labelledby="ad-handoff-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.handoff, `${C.models} 个模板 · 一次性交接 · 不写 URL`) })}`;
+  `, { className: 's9-ad-handoff', attrs: `aria-labelledby="ad-handoff-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.handoff, `${C.models} 个模板 · 一次性交接 · 不写 URL`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -349,7 +349,7 @@ S9.B.pg_antenna_diy = () => {
         <p class="s9-note">AntennaDiyPage 只挂 PageHeader / 卡片 / 表格，未使用 ProvenanceNote；四条数据为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-ad-after', attrs: `aria-labelledby="ad-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
+  `, { className: 's9-ad-after', attrs: `aria-labelledby="ad-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.AD_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -387,7 +387,7 @@ S9.B.pg_antenna_diy = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：4 张工单、2 个公式台、2 张 λ 卡、4 步交接、4 行台账；长尺寸文本换行不截断，不横向滚。')}
     </div>
     <div class="s9-ad-layouts-foot">${F.note('旧页只有一张 820px 宽的表格，手机端必须横向滚；新页仍只有一套信息结构（4 张工单 → 同源公式 → 交接），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-ad-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ad-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -417,7 +417,7 @@ S9.B.pg_antenna_diy = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('4 条字段是 core 的编译期表；工单号、λ 标签、2:1 同源、关系图与模型台账是呈现派生，不改写任何读数。')}
-  `, { className: 's9-ad-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ad-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -436,7 +436,7 @@ S9.B.pg_antenna_diy = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-diy-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-ad-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-ad-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -454,7 +454,7 @@ S9.B.pg_antenna_diy = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ad-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-ad-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

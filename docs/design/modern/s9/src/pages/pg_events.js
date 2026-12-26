@@ -393,7 +393,7 @@ S9.B.pg_events = () => {
       <span class="s9-ev-rail-legend-note">短名只服务轨道；全名、简介与地点见 02。</span>
     </div>
     <div class="s9-ev-rail-foot">${F.note(`月份取每场下一届开始时间；轨道是「从快照月起未来 12 个月」的滚动窗，不是日历年。${C.blankMonths} 个空月保留：12 月现在没有活动，2 / 3 / 9 / 11 月也没有。十场都在窗内各出现一次。`)}</div>
-  `, { className: 's9-ev-rail-panel', attrs: `aria-labelledby="ev-rail-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 年度轨道 / YEAR RAIL', `未来 12 个月 · ${C.months} 个月有活动 · ${C.blankMonths} 个空月`) })}`;
+  `, { className: 's9-ev-rail-panel', attrs: `aria-labelledby="ev-rail-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 年度轨道 / YEAR RAIL', `未来 12 个月 · ${C.months} 个月有活动 · ${C.blankMonths} 个空月`) })}`;
 
   /* ---------- 02 活动账本 ---------- */
   const eventEntry = (e) => {
@@ -451,7 +451,7 @@ S9.B.pg_events = () => {
       ${F.note('日期为每年常见安排（多在周末，逐年浮动），以主办方公告为准；「加入提醒」会把开始时间写入倒计时，到期通过浏览器通知提醒。')}
       ${F.note(`季度只按「下一届所在月」分组（Q1 1–3 / Q2 4–6 / Q3 7–9 / Q4 10–12）；组内仍按日期升序。十场在快照日全部落到 ${next.next.year} 年，是「下一届」口径，不是把 2026 年已过场次删掉。`)}
     </div>
-  `, { className: 's9-ev-ledger', attrs: `aria-labelledby="ev-ledger-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 活动账本 / EVENT LEDGER', `${C.events} 场 · 按下一届开始时间 · 官网 ${C.sources} · 加入提醒 ${C.events}`) })}`;
+  `, { className: 's9-ev-ledger', attrs: `aria-labelledby="ev-ledger-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 活动账本 / EVENT LEDGER', `${C.events} 场 · 按下一届开始时间 · 官网 ${C.sources} · 加入提醒 ${C.events}`) })}`;
 
   /* ---------- 03 流星窗口 ---------- */
   const skyMarkers = S9.EV_METEORS.filter(m => !m.passed)
@@ -520,7 +520,7 @@ S9.B.pg_events = () => {
       ${F.note('峰值日只对 2026 年精确（峰值由太阳黄经决定，换年会差一天上下）；ZHR 是近年观测的典型值，「可变」表示历史上偶有爆发。数据来源：International Meteor Organization（IMO）– www.imo.net。')}
       ${F.note('窗口规则：正在活动的场次无论峰值远近都列出；其余只列峰值在 30 天内的场次。ZHR 条只按 IMO 数值线性缩放（满格 = 本窗最大的 150），不表示观测条件、天气或可见数量。')}
     </div>
-  `, { className: 's9-ev-meteor-panel', attrs: `aria-labelledby="ev-meteor-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 流星窗口 / METEOR WINDOW', `${C.meteors} 场 · 30 天窗口 · 数据：IMO Meteor Shower Calendar 2026`) })}`;
+  `, { className: 's9-ev-meteor-panel', attrs: `aria-labelledby="ev-meteor-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 流星窗口 / METEOR WINDOW', `${C.meteors} 场 · 30 天窗口 · 数据：IMO Meteor Shower Calendar 2026`) })}`;
 
   /* ---------- 04 追踪 DX 远征与竞赛 ---------- */
   const followCard = (x, i) => `<a class="s9-ev-follow" href="#/${escText(x.board)}" data-act="go" data-board="${escText(x.board)}" aria-label="打开${escText(x.name)}">
@@ -537,7 +537,7 @@ S9.B.pg_events = () => {
     <p class="s9-ev-follow-intro">旧页的六个追踪入口原样保留：竞赛日历、DX 远征、DX 实时热点、IOTA 海岛通联、SOTA / POTA 与 DXCC 稀有度榜单。每个入口是一张编号卡，名称与说明逐字照录。</p>
     <div class="s9-ev-follow-grid">${S9.EV_FOLLOW.map(followCard).join('')}</div>
     <div class="s9-ev-follow-foot">${F.note('6 条来自页面常量 TRACKING_LINKS，顺序即原页顺序；本板只标入口与说明，不复制各页内容，也不新增第 7 个入口。')}</div>
-  `, { className: 's9-ev-follow-panel', attrs: `aria-labelledby="ev-follow-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 追踪 DX 远征与竞赛 / FOLLOW-UP', `${C.follow} 个入口 · 静态登记 · 跳转离开本页`) })}`;
+  `, { className: 's9-ev-follow-panel', attrs: `aria-labelledby="ev-follow-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 追踪 DX 远征与竞赛 / FOLLOW-UP', `${C.follow} 个入口 · 静态登记 · 跳转离开本页`) })}`;
 
   /* ---------- 05 页尾：外壳追加 ---------- */
   const after = `${F.panel('', '', `
@@ -564,7 +564,7 @@ S9.B.pg_events = () => {
       </div>
     </div>
     <div class="s9-ev-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-ev-after', attrs: `aria-labelledby="ev-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `路由外壳 · 自测 ${C.quiz} · 相关 ${C.related} · 无溯源`) })}`;
+  `, { className: 's9-ev-after', attrs: `aria-labelledby="ev-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `路由外壳 · 自测 ${C.quiz} · 相关 ${C.related} · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -614,7 +614,7 @@ S9.B.pg_events = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持十场与七场全部展开；月轨 2 列（360）或 3 列；长名称换行不截断，不横向滚。', 'after')}
     </div>
     <div class="s9-ev-layouts-foot">${F.note('本页没有输入、筛选、排序控件或详情页；「版式状态」只描述重排，不新增可操作能力。十场在窄屏也不折叠、不换页。')}</div>
-  `, { className: 's9-ev-layouts-panel', attrs: `data-ev-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ev-layouts-panel', attrs: `data-ev-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -648,7 +648,7 @@ S9.B.pg_events = () => {
     ${F.note(contract.note)}
     ${F.note('年度轨道、下一场闸门、季度分组、流星窗口标尺、ZHR 条与页面读数都是版式派生：数据仍只有十场 × 八字段、流星 7 行与 6 个入口；派生不改写任何原文。')}
     ${F.note('页尾相关主题由路由外壳追加，不属于本页数据契约；/events 没有自测块，本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-ev-contract', attrs: `data-ev-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ev-contract', attrs: `data-ev-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -669,7 +669,7 @@ S9.B.pg_events = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-events-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-ev-changed', attrs: `data-ev-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-ev-changed', attrs: `data-ev-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -687,7 +687,7 @@ S9.B.pg_events = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ev-family', attrs: `data-ev-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANNUAL ALMANAC', 'operating 族 · 静态年历 + 本地提醒') })}`;
+  `, { className: 's9-ev-family', attrs: `data-ev-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ANNUAL ALMANAC', 'operating 族 · 静态年历 + 本地提醒') })}`;
 
   return `
   ${F.frame()}

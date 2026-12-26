@@ -7,46 +7,38 @@ use ham_web_core::antennas::{
 };
 use leptos::prelude::*;
 
-use super::readout::AnReadout;
-use super::{count_unit, domain_range, readout_families_sub, readout_types_sub};
-use crate::i18n::t;
+use super::{domain_range, readout_families_sub, readout_types_sub};
+use crate::kit_modern::instrument_parts::{BandReading, ModernReadoutBand, ReadoutLayout};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn AnReadouts() -> impl IntoView {
-  let span = (GAIN_DOMAIN_HI - GAIN_DOMAIN_LO).round() as usize;
-  view! {
-    <div class="md-an-readouts">
-      <AnReadout
-        value=ANTENNAS.len()
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("knowledge.an-type-count", ANTENNAS.len())
-        }))
-        label=TextValue::i18n("shell.antenna-types")
-        note=Signal::derive(readout_types_sub)
-      />
-      <AnReadout
-        value=ANTENNA_FAMILIES.len()
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("knowledge.an-family-count", ANTENNA_FAMILIES.len())
-        }))
-        label=TextValue::i18n("knowledge.an-readout-family")
-        note=Signal::derive(readout_families_sub)
-      />
-      <AnReadout
-        value=ANTENNA_THEORY.len()
-        unit=TextValue::from(Signal::derive(|| {
-          count_unit("exam.formula-item-count", ANTENNA_THEORY.len())
-        }))
-        label=TextValue::i18n("knowledge.an-readout-theory")
-        note=Signal::derive(|| t("knowledge.an-readout-theory-sub"))
-      />
-      <AnReadout
-        value=span
-        unit=TextValue::from(String::from("dB"))
-        label=TextValue::i18n("knowledge.an-readout-span")
-        note=Signal::derive(domain_range)
-      />
-    </div>
-  }
+  let readings = [
+    BandReading::counted(
+      ANTENNAS.len(),
+      "knowledge.an-type-count",
+      TextValue::i18n("shell.antenna-types"),
+      Signal::derive(readout_types_sub),
+    ),
+    BandReading::counted(
+      ANTENNA_FAMILIES.len(),
+      "knowledge.an-family-count",
+      TextValue::i18n("knowledge.an-readout-family"),
+      Signal::derive(readout_families_sub),
+    ),
+    BandReading::counted(
+      ANTENNA_THEORY.len(),
+      "exam.formula-item-count",
+      TextValue::i18n("knowledge.an-readout-theory"),
+      TextValue::i18n("knowledge.an-readout-theory-sub"),
+    ),
+    BandReading::new(
+      GAIN_DOMAIN_HI - GAIN_DOMAIN_LO,
+      TextValue::i18n("knowledge.an-readout-span"),
+      Signal::derive(domain_range),
+    )
+    .with_unit("dB"),
+  ];
+  let layout = ReadoutLayout::Measured { compact: false };
+  view! { <ModernReadoutBand layout=layout readings=readings /> }
 }

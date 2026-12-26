@@ -8,6 +8,7 @@ use super::province_label::province_label;
 use super::province_polygons::province_polygons;
 use super::shared::{Drawn, Layer};
 use crate::i18n::t;
+use crate::ui::{ScrollRegion, TextValue};
 
 /// 两遍绘制，每遍都是「先多边形、后标签」。
 ///
@@ -51,7 +52,7 @@ pub(super) fn map_view(
   // 手机上 320px 宽会把 6.8px 的字缩到 4px，省名等于看不清：给图一个下限宽度，
   // 窄屏就在自己的容器里横向滚（与 min-w 表格同一套做法）。
   view! {
-    <div class="overflow-x-auto">
+    <ScrollRegion class="overflow-x-auto" aria_label=TextValue::i18n("exam.call-area-map")>
       <svg
         viewBox=format!("0 0 {CN_MAP_WIDTH:.0} {CN_MAP_HEIGHT:.0}")
         class="block w-full min-w-[30rem] select-none"
@@ -61,7 +62,7 @@ pub(super) fn map_view(
         {below}
         {above}
       </svg>
-    </div>
+    </ScrollRegion>
   }
   .into_any()
 }

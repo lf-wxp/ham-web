@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernDayHeatmap;
+use crate::kit_modern::{ModernDayHeatmap, ModernPanelBody};
 
 /// 值机记录面板。`days` 是 [`HEATMAP_WEEKS`] 周 × 7 天（周日 → 周六）的连续日期与作答量，
 /// `today` 用来把本周还没到的日子画成留白。
@@ -23,7 +23,7 @@ pub(super) fn ActivityPanel(
       title=Signal::derive(move || tf("progress.activity-panel", &[&weeks_title]))
       meta=ViewFn::from(move || t("progress.activity-kicker"))
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         {(total == 0)
           .then(|| view! { <p class="md-wf-empty">{move || t("home.waterfall-empty")}</p> })}
         <ModernDayHeatmap
@@ -48,7 +48,7 @@ pub(super) fn ActivityPanel(
           </span>
         </div>
         <p class="md-muted md-sm">{move || t("progress.activity-note")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

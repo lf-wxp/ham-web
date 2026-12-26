@@ -306,12 +306,6 @@ S9.bdRuler = () => {
   </div>`;
 };
 
-S9.bdReadout = (value, label, note) => `<div class="s9-bd-readout">
-  <b class="s9-mono">${escText(String(value))}</b>
-  <span>${escText(label)}</span>
-  <i>${escText(note)}</i>
-</div>`;
-
 /* ---------- 01 划分正册 ---------- */
 S9.bdOcc = (band) => {
   const ticks = band.alloc.map((a) => {
@@ -450,12 +444,12 @@ S9.B.pg_bands = () => {
       ${S9.bdRuler()}
     </div>
   </div>
-  <div class="s9-bd-readouts" ${S9.attrI(2)}>
-    ${S9.bdReadout(S9.BD_BANDS.length, S9.BD_TEXT.band, '带号 -1–12')}
-    ${S9.bdReadout(allocCount, S9.BD_TEXT.amateurBands, `${active} 带有划分`)}
-    ${S9.bdReadout(satCount, S9.BD_TEXT.satelliteBands, '5 带有卫星')}
-    ${S9.bdReadout(fnCount, S9.BD_TEXT.footnote, '原文照录')}
-  </div>`;
+  ${F.readoutStrip('bd', [
+    [S9.BD_BANDS.length, S9.BD_TEXT.band, '带号 -1–12'],
+    [allocCount, S9.BD_TEXT.amateurBands, `${active} 带有划分`],
+    [satCount, S9.BD_TEXT.satelliteBands, '5 带有卫星'],
+    [fnCount, S9.BD_TEXT.footnote, '原文照录'],
+  ], 2, 'large')}`;
 
   const legend = `<div class="s9-bd-legend">
     <span class="s9-bd-legend-sat">${F.iconSvg('satellite', { className: 's9-ico-inline' })}${escText(S9.BD_TEXT.satelliteLegend)}</span>
@@ -466,7 +460,7 @@ S9.B.pg_bands = () => {
     ${legend}
     <div class="s9-bd-groups">${S9.BD_ACTIVE.map(S9.bdGroup).join('')}</div>
     <div class="s9-bd-panel-foot">${F.note('划分按带号 5 → 11 排列；每条划分的范围、使用状态、备注与脚注编号逐字照录 core。脚注原文只在首次引用处展开，后续引用点编号跳回首次注释。')}</div>
-  `, { className: 's9-bd-register', attrs: `aria-label="01 划分正册" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 划分正册 / ALLOCATION REGISTER', `${active} 带 · ${allocCount} 条 · 卫星 ${satCount} 条`) })}`;
+  `, { className: 's9-bd-register', attrs: `aria-label="01 划分正册" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 划分正册 / ALLOCATION REGISTER', `${active} 带 · ${allocCount} 条 · 卫星 ${satCount} 条`) })}`;
 
   const emptyPanel = `${F.panel('', '', `
     <p class="s9-bd-section-intro">这 ${empty} 个带没有业余业务频段划分。带号、波长与频段数据照录原文，不以空白代替；带 12 仍属微波。</p>
@@ -482,19 +476,19 @@ S9.B.pg_bands = () => {
       ${S9.BD_EMPTY.map(S9.bdEmptyRow).join('')}
     </div>
     <div class="s9-bd-panel-foot">${F.note('空带不是加载失败：core 的 7 个空带 allocations 长度为 0；本页保留其全部带级字段，划分列写「无业余业务频段划分」。')}</div>
-  `, { className: 's9-bd-empty', attrs: `aria-label="02 空带" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 空带 / NO ALLOCATION', `${empty} 带 · 带 -1–4 与 12`) })}`;
+  `, { className: 's9-bd-empty', attrs: `aria-label="02 空带" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead('02 空带 / NO ALLOCATION', `${empty} 带 · 带 -1–4 与 12`) })}`;
 
   const fnPanel = `${F.panel('', '', `
     <p class="s9-bd-section-intro">完整原文已在上方首次引用处展开；本索引按 core 表顺序列出 ${fnCount} 条编号、首次出现的带与划分、被引用的次数，点编号跳回原文。</p>
     <div class="s9-bd-fnindex">${S9.BD_FOOTNOTES.map(S9.bdFnRow).join('')}</div>
     <div class="s9-bd-panel-foot">${F.note('首次引用按本页 5 → 11 的带序取第一条；引用次数按有效备注统计，合并备注计入继承它的行。24 条脚注全部在正文出现，没有未上页的编号。')}</div>
-  `, { className: 's9-bd-fnpanel', attrs: `aria-label="03 脚注索引" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 脚注索引 / NOTE INDEX', `${fnCount} 条 · 原文随首次引用`) })}`;
+  `, { className: 's9-bd-fnpanel', attrs: `aria-label="03 脚注索引" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead('03 脚注索引 / NOTE INDEX', `${fnCount} 条 · 原文随首次引用`) })}`;
 
   const drill = `${F.panel('', '', `
     <p class="s9-bd-section-intro">${escText(S9.BD_TEXT.drillSub)}。给一个参考频率，从 4 个波段里选出它所属的波段；作答即判分，下一题重新抽取。成绩只保留在本次会话，刷新清零。</p>
     ${S9.bdQuiz()}
     <div class="s9-bd-panel-foot">${F.note('题库取 band_quiz.rs::BAND_POOL 的 12 个常用波段；干扰项为另外 3 个不重复波段，选项顺序每次重排。产品页不写 URL、不落盘。')}</div>
-  `, { className: 's9-bd-drill', attrs: `aria-label="04 频率与波段换算" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.BD_TEXT.drillTitle + ' / BAND DRILL', '4 选 1 · 12 个常用波段') })}`;
+  `, { className: 's9-bd-drill', attrs: `aria-label="04 频率与波段换算" ${S9.attrI(6)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.BD_TEXT.drillTitle + ' / BAND DRILL', '4 选 1 · 12 个常用波段') })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-bd-after-body">
@@ -517,7 +511,7 @@ S9.B.pg_bands = () => {
         <p class="s9-note">溯源行属于本页；上方两块由路由外壳追加。页脚不复制条文，也不画假按钮。</p>
       </div>
     </div>
-  `, { className: 's9-bd-after', attrs: `aria-label="05 页尾" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-bd-after', attrs: `aria-label="05 页尾" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -555,7 +549,7 @@ S9.B.pg_bands = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：14 格谱、40 条划分、24 条索引、4 个选项；不折行、不横向滚，长频段串用等宽字换行。')}
     </div>
     <div class="s9-bd-layouts-foot">${F.note('本页只有一套版式：带级总账 + 划分正册 + 脚注索引；窄屏不另写一套卡片，避免旧页桌面表格与手机卡片两套结构各说一套。')}</div>
-  `, { className: 's9-bd-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-bd-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -584,7 +578,7 @@ S9.B.pg_bands = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('带号、波长、频段与划分是 core 的编译期表；十进位谱、带内位置轨、首次引用与计数是呈现派生，不改写任何读数。')}
-  `, { className: 's9-bd-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-bd-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -602,7 +596,7 @@ S9.B.pg_bands = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-bd-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-INDEX', 'index 族 · 静态速查表 + 4 选 1 练习') })}`;
+  `, { className: 's9-bd-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-INDEX', 'index 族 · 静态速查表 + 4 选 1 练习') })}`;
 
   return `
   ${F.frame()}

@@ -273,7 +273,7 @@ S9.B.pg_daily_challenge = () => {
           <div class="s9-daily-explain-body" id="daily-explain-${n}" ${s.dailyOpenExplain[n] ? '' : 'hidden'}>${q.e}</div>
         </div>` : ''}
       </div>
-    `, { className: 's9-daily-q', rawBody: true, attrs: `id="daily-q-${n}" data-answered="${sel.length ? 1 : 0}" data-verdict="${review ? v : ''}" ${S9.attrI(3 + i)}`, tag: 'article' })}`;
+    `, { className: 's9-daily-q', flush: true, attrs: `id="daily-q-${n}" data-answered="${sel.length ? 1 : 0}" data-verdict="${review ? v : ''}" ${S9.attrI(3 + i)}`, tag: 'article' })}`;
   };
 
   const sheet = `
@@ -306,7 +306,7 @@ S9.B.pg_daily_challenge = () => {
       ${F.tag(`${bank} 类`)}
       ${F.btn('交卷', { act: 'daily-submit', variant: 'accent' })}
       <span class="s9-daily-warning" data-daily-warning ${s.dailySeconds <= 60 ? '' : 'hidden'}>${s.dailySeconds <= 60 ? `只剩 ${mmss}，到点将自动交卷` : ''}</span>
-    `, { className: 's9-daily-session', rawBody: true, attrs: `data-daily-danger="${s.dailySeconds <= 60 ? 1 : 0}" ${S9.attrI(2)}` })}`;
+    `, { className: 's9-daily-session', flush: true, attrs: `data-daily-danger="${s.dailySeconds <= 60 ? 1 : 0}" ${S9.attrI(2)}` })}`;
 
   const running = `
     ${session}
@@ -356,7 +356,7 @@ S9.B.pg_daily_challenge = () => {
       ${verdictStrip(true)}
       ${F.btn('再挑战一次', { act: 'daily-retry', variant: 'accent' })}
       <div class="s9-daily-review-note">逐题回顾 · 正确答案与解析 · 只读</div>
-    `, { className: 's9-daily-review-head', rawBody: true, attrs: `${S9.attrI(2)}` })}
+    `, { className: 's9-daily-review-head', flush: true, attrs: `${S9.attrI(2)}` })}
     <div class="s9-daily-review-list">${qs.map(card).join('')}</div>
     ${F.note('示意样本 · 解析来自题目节选，已截断；真实页面展示完整解析。')}`;
 

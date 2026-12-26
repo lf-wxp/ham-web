@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use super::path_step::WpPathStep;
 use super::station_count_text;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -28,7 +28,7 @@ pub(super) fn WpPathPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(|| station_count_text(WP_PATH.len())))
     >
       <ol class="md-wp-path">{steps}</ol>
-      <ModernPanelFoot style=PanelFootStyle::Spaced>
+      <ModernPanelFoot>
         {move || t("knowledge.wspr-path-foot")}
       </ModernPanelFoot>
     </ModernPanel>

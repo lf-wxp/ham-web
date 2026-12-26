@@ -242,6 +242,7 @@ S9.render = () => {
   const viewChanged = S9.renderedView !== viewKey;
   const resetScroll = enter || viewChanged;
   const board = $('#board');
+  board.dataset.board = p.id;
   const canvas = $('.s9-canvas');
   // 嵌入预览已装载时只更新外壳 / 工具栏并给 iframe 发同步消息：
   // 换板、切主题 / 配色都不重载 341 个脚本，宽度拖拽只改外壳 CSS 宽度。

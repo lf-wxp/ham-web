@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use super::chain_meta_text;
 use super::step_card::PolStepCard;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
@@ -27,7 +27,7 @@ pub(super) fn PolChainPanel() -> impl IntoView {
       meta=TextValue::from(Signal::derive(chain_meta_text))
     >
       <ol class="md-pol-chain">{steps}</ol>
-      <ModernPanelFoot style=PanelFootStyle::Spaced>
+      <ModernPanelFoot>
         {move || t("knowledge.pol-chain-foot")}
       </ModernPanelFoot>
     </ModernPanel>

@@ -10,7 +10,7 @@
   .md-switch-row {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     min-height: 24px;
     cursor: pointer;
@@ -28,7 +28,7 @@
     .md-switch-row {
       min-width: 44px;
       min-height: 44px;
-      padding-inline: 8px;
+      padding-inline: var(--md-space-2);
     }
   }
 

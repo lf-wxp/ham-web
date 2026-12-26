@@ -1,44 +1,62 @@
-/* 知识页面板：概念卡按读法键对齐；操作要点的编号、标签和正文各占一列。 */
+/* 知识页面板：共用的字段与行骨架，领域色、栅格断点与专属图形仍归页面。 */
 @layer components {
-  .md-knowledge-grid {
+  :is(.md-knowledge-grid, .md-muf-concept-grid, .md-wp-concept-grid, .md-pol-type-grid) {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
   }
 
-  .md-knowledge-concept {
+  .md-knowledge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+  }
+
+  /* 用低优先级给基础卡片定形，让各页的顶边色、内距与断点覆盖默认值。 */
+  :where(.md-knowledge-concept, .md-muf-concept, .md-wp-concept, .md-pol-type) {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--md-accent);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
   }
 
-  .md-knowledge-top {
+  :where(.md-knowledge-top, .md-muf-concept-top, .md-wp-c-top, .md-pol-type-top) {
     display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-knowledge-top {
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
   }
 
   .md-knowledge-no {
     color: var(--md-accent-ink);
     font-size: var(--md-text-xs);
+  }
+
+  :is(.md-knowledge-no, .md-muf-concept-no, .md-wp-c-no) {
     font-weight: 600;
   }
 
-  .md-knowledge-en {
+  :is(.md-muf-concept-no, .md-wp-c-no, .md-pol-type-no) {
+    font-size: 11px;
+  }
+
+  :where(.md-knowledge-en, .md-muf-concept-en, .md-wp-c-en, .md-pol-type-en) {
     color: var(--md-fg-muted);
     font-size: 10px;
     letter-spacing: .05em;
   }
 
-  .md-knowledge-concept h3 {
+  :is(.md-knowledge-concept, .md-muf-concept, .md-wp-concept, .md-pol-type) h3 {
     margin: 0;
+  }
+
+  .md-knowledge-concept h3 {
     color: var(--md-fg);
     font-size: 17px;
     font-weight: 700;
@@ -46,35 +64,53 @@
     overflow-wrap: break-word;
   }
 
-  .md-knowledge-concept p,
+  :is(.md-knowledge-concept, .md-muf-concept, .md-wp-concept, .md-pol-type) p,
   .md-knowledge-ops p {
     margin: 0;
+    text-wrap: pretty;
+  }
+
+  .md-knowledge-concept p,
+  .md-knowledge-ops p {
     color: var(--md-fg);
     font-size: 13px;
     line-height: 1.6;
-    text-wrap: pretty;
     overflow-wrap: break-word;
   }
 
-  .md-knowledge-read {
+  :is(.md-knowledge-read, .md-wp-c-read, .md-pol-type-read) {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 6px;
+  }
+
+  :is(.md-knowledge-read, .md-pol-type-read) {
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  :is(.md-knowledge-read, .md-wp-c-read, .md-muf-concept-key) {
     margin-top: auto;
-    padding-top: 6px;
+  }
+
+  .md-knowledge-read {
+    padding-top: var(--md-space-1-5);
     border-top: 1px dashed var(--md-border);
   }
 
-  .md-knowledge-read span {
+  .md-knowledge-read span,
+  .md-wp-c-read-k,
+  .md-pol-type-read-k {
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
 
-  .md-knowledge-read b {
-    color: var(--md-blue);
+  :is(.md-knowledge-read, .md-wp-c-read, .md-pol-type-read) b {
     font-size: var(--md-text-xs);
     font-weight: 600;
+  }
+
+  .md-knowledge-read b {
+    color: var(--md-blue);
     overflow-wrap: anywhere;
   }
 
@@ -88,9 +124,9 @@
   :where(.md-knowledge-ops) > li {
     display: grid;
     grid-template-columns: 30px 44px minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: baseline;
-    padding: 11px 0;
+    padding: var(--md-space-2-5) 0;
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -113,6 +149,118 @@
     line-height: 1.65;
   }
 
+  /* 操作域：冲孔纸带与接收条的关键词位置、左侧装饰不同。 */
+  :is(.md-rt-tape, .md-sv-notes) {
+    margin: var(--md-space-3) var(--md-panel-pad) var(--md-space-3-5);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  :is(.md-rt-tip, .md-sv-tip) {
+    display: grid;
+    border-top: 1px dashed var(--md-border);
+  }
+
+  :is(.md-rt-tip, .md-sv-tip):first-child {
+    border-top: 0;
+  }
+
+  :is(.md-rt-tip-no, .md-sv-tip-no) {
+    grid-area: no;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  :is(.md-rt-tip-tag, .md-sv-tip-tag) {
+    grid-area: tag;
+    align-self: start;
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.md-rt-tip-text, .md-sv-tip-text) {
+    grid-area: text;
+  }
+
+  :is(.md-rt-tip-text, .md-sv-tip-text, .md-pkt-tip-text) {
+    margin: 0;
+    color: var(--md-fg);
+    line-height: 1.65;
+  }
+
+  :is(.md-rt-tip-key, .md-sv-tip-key) {
+    grid-area: key;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  /* 两列的编号提醒与三列的要点台账均保留有序列表语义。 */
+  :is(.md-zn-tips-body, .md-co-tips, .md-wp-notes, .md-pol-tips) {
+    margin: 0;
+    list-style: none;
+  }
+
+  :is(.md-zn-tip-row, .md-co-tip) {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  :is(.md-zn-tip-row, .md-co-tip):last-child {
+    border-bottom: 0;
+  }
+
+  :is(.md-zn-tip-no, .md-co-tip-no) {
+    color: var(--md-accent-ink);
+  }
+
+  :is(.md-zn-tip-row, .md-co-tip) p {
+    margin: 0;
+  }
+
+  :is(.md-wp-notes, .md-pol-tips) {
+    padding: 0;
+  }
+
+  :is(.md-wp-note, .md-pol-tip) {
+    display: grid;
+    align-items: start;
+  }
+
+  :is(.md-wp-note-no, .md-pol-tip-no) {
+    font-size: 11px;
+  }
+
+  :is(.md-wp-note-main, .md-pol-tip-main) {
+    min-width: 0;
+  }
+
+  :is(.md-wp-note-top, .md-pol-tip-top) {
+    display: flex;
+  }
+
+  :is(.md-wp-note-tag, .md-pol-tip-tag) {
+    font-weight: 600;
+  }
+
+  :is(.md-wp-note, .md-pol-tip) p {
+    font-size: 13.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  :where(.md-wp-note-key, .md-pol-tip-key) {
+    font-size: var(--md-text-xs);
+    text-align: right;
+  }
+
   @media (width < 900px) {
     .md-knowledge-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -128,10 +276,14 @@
   }
 
   @media (width < 720px) {
+    :is(.md-rt-tape, .md-sv-notes) {
+      margin: var(--md-space-3) var(--md-panel-pad) var(--md-space-3-5);
+    }
+
     :where(.md-knowledge-ops) > li {
       grid-template-columns: 26px minmax(0, 1fr);
-      gap: 2px 8px;
-      padding-block: 10px 11px;
+      gap: var(--md-space-0-5) var(--md-space-2);
+      padding-block: var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-knowledge-ops p {

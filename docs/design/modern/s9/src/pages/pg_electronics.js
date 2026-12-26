@@ -498,7 +498,7 @@ S9.B.pg_electronics = () => {
     <h3 class="s9-sr-only" id="el-parts-h">元件册：10 种，分 3 组</h3>
     <div class="s9-el-groups">${S9.EL_PART_GROUPS.map(S9.elPartGroup).join('')}</div>
     <div class="s9-el-foot">${F.note(`${P.parts} 种按原文用途分成 3 组：无源 ${P.passive}、半导体 ${P.semi}、磁与保护 ${P.mag}；编号是本板顺序，与 core 源序号一致。符号是通用画法，只表达接线与极性，不标型号、阻容值或封装；单位串与作用句逐字照录 core。`)}</div>
-  `, { className: 's9-el-parts-panel', attrs: `aria-labelledby="el-parts-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 元件册 / COMPONENT BOX', `${P.parts} 件 · ${P.groupsP} 组 · 原文照录`) })}`;
+  `, { className: 's9-el-parts-panel', attrs: `aria-labelledby="el-parts-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 元件册 / COMPONENT BOX', `${P.parts} 件 · ${P.groupsP} 组 · 原文照录`) })}`;
 
   /* ---------- 02 识别台 ---------- */
   const quiz = `${F.panel('', '', `
@@ -522,21 +522,21 @@ S9.B.pg_electronics = () => {
       </aside>
     </div>
     <div class="s9-el-foot">${F.note('识别台是页内唯一可交互模块；题干、正确项与三个干扰项都来自同一张 COMPONENTS 表，没有第二套题库。主卡只画未作答态，右侧三态说明答对 / 答错的变化；真实页的四项在作答前都可选，作答后一起锁定，计数器从 0 / 0 开始，只服务本次浏览。示意样本 · 非业务读数。')}</div>
-  `, { className: 's9-el-quiz-panel', attrs: `aria-labelledby="el-quiz-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 识别台 / IDENTIFY BENCH', '四选一 · 作答即判分 · 只在本页内存') })}`;
+  `, { className: 's9-el-quiz-panel', attrs: `aria-labelledby="el-quiz-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 识别台 / IDENTIFY BENCH', '四选一 · 作答即判分 · 只在本页内存') })}`;
 
   /* ---------- 03 电路册 ---------- */
   const circuits = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="el-circuits-h">电路册：8 个单元，分 4 条泳道</h3>
     <div class="s9-el-lanes">${S9.EL_LANES.map(S9.elLane).join('')}</div>
     <div class="s9-el-foot">${F.note(`${P.circuits} 个单元按原文描述归成 ${P.lanes} 条泳道：连接 2、选频 1、整流与滤波 3、放大与振荡 2；组内保持 core 源顺序。泳道名与提示只说明读法，不新增电路；每条原文整句仍在卡片里。`)}</div>
-  `, { className: 's9-el-circuits-panel', attrs: `aria-labelledby="el-circuits-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 电路册 / CIRCUIT LANES', `${P.circuits} 单元 · ${P.lanes} 条泳道 · 原文照录`) })}`;
+  `, { className: 's9-el-circuits-panel', attrs: `aria-labelledby="el-circuits-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 电路册 / CIRCUIT LANES', `${P.circuits} 单元 · ${P.lanes} 条泳道 · 原文照录`) })}`;
 
   /* ---------- 04 公式台 ---------- */
   const formulas = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="el-formulas-h">公式台：8 条关键公式</h3>
     <ol class="s9-el-formulas">${S9.EL_FORMULAS.map(S9.elFormula).join('')}</ol>
     <div class="s9-el-foot">${F.note('8 条公式按 core 源顺序；主行的表达式与单位说明都从原文拆出，整句仍保留在「原文」行。本板不提供输入框、不代算、不做单位换算；需要计算时去 /tools 的对应工具。')}</div>
-  `, { className: 's9-el-formulas-panel', attrs: `aria-labelledby="el-formulas-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 公式台 / FORMULA DESK', `${P.formulas} 条 · 原文照录 · 不含计算器`) })}`;
+  `, { className: 's9-el-formulas-panel', attrs: `aria-labelledby="el-formulas-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 公式台 / FORMULA DESK', `${P.formulas} 条 · 原文照录 · 不含计算器`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -562,7 +562,7 @@ S9.B.pg_electronics = () => {
       </div>
     </div>
     <div class="s9-el-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-el-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-el-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-el-wire" data-layout="${kind}" aria-hidden="true">
@@ -582,7 +582,7 @@ S9.B.pg_electronics = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题 3 条由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-el-layouts-foot">${F.note('本页除识别台外没有输入、判分以外的筛选、详情、排序或本地存储；识别台的计数只在内存，因此没有加载 / 错误 / 空态可画。版式只重排，不改变章节顺序。')}</div>
-  `, { className: 's9-el-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-el-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -613,7 +613,7 @@ S9.B.pg_electronics = () => {
     ${F.note(contract.note)}
     ${F.note(`符号墙、分族、泳道、公式主行与识别台三态都是版式层：core 只有 ${P.parts} 种元件 + ${P.circuits} 个电路单元 + ${P.formulas} 条公式（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（COMPONENT BOX / IDENTIFY BENCH / CIRCUIT LANES / FORMULA DESK）是设计标注，不是产品译文。')}
-  `, { className: 's9-el-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-el-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -631,7 +631,7 @@ S9.B.pg_electronics = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-el-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 静态速查 + 页内识别') })}`;
+  `, { className: 's9-el-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 静态速查 + 页内识别') })}`;
 
   return `
   ${F.frame()}

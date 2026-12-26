@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, waitSettled } from "./fixtures";
+import { expect, layoutLanguage, test, waitSettled } from "./fixtures";
 import { AUDIT } from "./layout_audit";
 
 // 路由表以 main_content.rs 为准，与 smoke.spec.ts 保持一致
@@ -62,15 +62,8 @@ for (const lang of LANGS) {
 
         // 同 `mobile_overflow`：语言包异步加载，`<html lang>` 比 `main` 挂载稍晚落定，
         // 直接读会偶发抓到模板里的 zh-CN。等一会儿再判（等不到才算问题）。
-        const applied = await page
-          .waitForFunction((l) => document.documentElement.lang === l, lang.htmlLang, {
-            timeout: 5_000,
-            polling: 50,
-          })
-          .then(() => true)
-          .catch(() => false);
-        if (!applied) {
-          const attr = await page.getAttribute("html", "lang");
+        const attr = await layoutLanguage(page, lang.htmlLang);
+        if (attr !== lang.htmlLang) {
           findings.push({
             sel: `${route} :: <html lang>`,
             detail: `实为 ${attr}，期望 ${lang.htmlLang}`,

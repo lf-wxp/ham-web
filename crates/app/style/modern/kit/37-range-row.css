@@ -11,7 +11,7 @@
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr) 80px;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
@@ -40,7 +40,7 @@
   @media (width < 480px) {
     .md-range-row {
       grid-template-columns: 64px minmax(0, 1fr) 64px;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
   }
 }

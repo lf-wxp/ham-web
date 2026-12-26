@@ -31,25 +31,16 @@ use ham_web_core::eme::{EME_BANDS_MHZ, EME_INPUT_COUNT};
 
 use crate::i18n::tp;
 use crate::kit_modern::knowledge_parts::translated;
+use crate::kit_modern::knowledge_parts::{
+  concept_count_text, short_tip_count_text as tip_count_text,
+};
 
 pub(crate) use page::ModernEmePage;
-
-/// 概念计数：`5 概念`（复用既有计数词条，带复数）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
 
 /// 要求计数：`3 要求`（带复数）。
 pub(super) fn req_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.eme-req-count", count, &[&n])
-}
-
-/// 要点计数：`3 要点`（复用既有计数词条，带复数）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
 }
 
 /// 频段计数：`8 频段`（带复数）。

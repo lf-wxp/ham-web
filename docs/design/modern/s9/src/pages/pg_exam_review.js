@@ -227,7 +227,7 @@ S9.B.pg_exam_review = () => {
       tag: 'span',
       sm: true,
       dot: true,
-      extra: `style="color:${miss > 0 ? 'var(--red)' : 'var(--green)'}"`,
+      extra: `role="listitem" style="color:${miss > 0 ? 'var(--red)' : 'var(--green)'}"`,
     });
   };
 
@@ -292,7 +292,9 @@ S9.B.pg_exam_review = () => {
       </div>
       <div class="s9-review-score-cats">
         <span class="s9-label">分类诊断 / BY CATEGORY</span>
-        <div class="s9-review-score-chips">${cats.map(catChip).join('')}</div>
+        <ham-scroll-region class="s9-review-score-scroll" data-scroll-label="分类诊断">
+          <div class="s9-review-score-chips" role="list" aria-label="分类诊断">${cats.map(catChip).join('')}</div>
+        </ham-scroll-region>
       </div>
       <div class="s9-review-sample">${F.note('示意样本 · 非业务读数；真实 A / B / C 卷为 40 / 60 / 90 题，读数由 exam:last-review 派生。')}</div>
     `, { attrs: S9.attrI(2) })}
@@ -316,7 +318,7 @@ S9.B.pg_exam_review = () => {
             ${pager(1, '逐题判读分页（底部）')}
             ${F.note('第 06 题（第 1 页）展示解析展开态；其余默认收起。题序与快照一致，分页只是切片，不筛选、不排序。')}
           </div>
-        `, { stack: false })}
+        `, { flush: true, bodyClassName: 's9-stack' })}
       </div>
     </div>
 

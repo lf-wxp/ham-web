@@ -23,7 +23,7 @@ pub(super) fn ModeWindowsTable() -> impl IntoView {
       <h2 class=crate::kit::card_title_class()>{move || t("knowledge.mode-windows")}</h2>
       <p class="mb-3 text-sm text-muted-foreground">{windows_intro_text}</p>
       <Table
-        aria_label=Signal::derive(move || t("knowledge.mode-windows"))
+        aria_label=crate::ui::TextValue::i18n("knowledge.mode-windows")
         class="min-w-[720px]"
       >
         <TableHead>

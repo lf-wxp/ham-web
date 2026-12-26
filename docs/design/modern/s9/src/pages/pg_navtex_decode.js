@@ -162,7 +162,7 @@ S9.B.pg_navtex_decode = () => {
       </div>
     </div>
     <div class="s9-nv-panel-foot">${F.note('空闲态是唯一可操作控件；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。取消后回到空闲，错误态保留输入区。')}</div>
-  `, { className: 's9-nv-intake', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('01 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-nv-intake', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('01 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* 02 结果：会话条 + 每条报文一张电传纸条；报头三字段由结果里的
      transmitter / category / serial 拆开显示，条数与统计逐字来自结果。 */
@@ -216,7 +216,7 @@ S9.B.pg_navtex_decode = () => {
     })}
     <div class="s9-nv-msgs">${msgs.map(msgCard).join('')}</div>
     <div class="s9-nv-panel-foot">${F.note('文件名、条数、通过 / 未通过与每条统计来自解码结果；正文里的 ■ 是 Worker 给出的未纠正字符占位。示例报文只用于画版式，不写入产品。')}</div>
-  `, { className: 's9-nv-result', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('02 结果 / MESSAGES', `${msgs.length} 条报文 · ${accepted} 通过 / ${rejected} 未通过`) })}`;
+  `, { className: 's9-nv-result', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('02 结果 / MESSAGES', `${msgs.length} 条报文 · ${accepted} 通过 / ${rejected} 未通过`) })}`;
 
   /* 03 报文读法：只解释结果字段，不新增读数；门限条与错误率是呈现派生。 */
   const fieldRow = (f) => `<div class="s9-nv-lg-row">
@@ -256,7 +256,7 @@ S9.B.pg_navtex_decode = () => {
       </div>
     </div>
     <div class="s9-nv-panel-foot">${F.note('字段名逐字来自 tools.navtex-{station,kind,serial}；门限条与 ■ 解释来自解码器规则，不新增数据、不改写 accepted。')}</div>
-  `, { className: 's9-nv-legend', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('03 报文读法 / HOW TO READ', '只解释结果字段') })}`;
+  `, { className: 's9-nv-legend', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('03 报文读法 / HOW TO READ', '只解释结果字段') })}`;
 
   const deck = `<div class="s9-nv-deck">${result}${legend}</div>`;
 
@@ -280,7 +280,7 @@ S9.B.pg_navtex_decode = () => {
       </div>
     </div>
     <div class="s9-nv-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-nv-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-nv-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* 设计板专用：版式状态 / 数据契约 / 族级参考。 */
   const wire = (kind) => `<div class="s9-nv-wire" data-layout="${kind}" aria-hidden="true">
@@ -302,7 +302,7 @@ S9.B.pg_navtex_decode = () => {
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是读取 / 解码 / 结果之外的并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-nv-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏或导出；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-nv-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-nv-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-nv-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -328,7 +328,7 @@ S9.B.pg_navtex_decode = () => {
     ${F.note(contract.note)}
     ${F.note('报头拆分、错误率与门限条都是版式层：核心返回的是 transmitter / category / serial / chars / corrected / errors / accepted；B1 / B2 / B3B4 是同一组字段的读法，不是新解码。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-nv-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-nv-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-nv-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -345,7 +345,7 @@ S9.B.pg_navtex_decode = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-nv-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-nv-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

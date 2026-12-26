@@ -7,7 +7,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernSignalBars;
+use crate::kit_modern::{ModernPanelBody, ModernPanelFoot, ModernSignalBars};
 use crate::ui::{
   Table, TableBody, TableCell, TableDensity, TableHead, TableHeader, TableRow, TextValue,
 };
@@ -20,9 +20,10 @@ pub(super) fn StarsPanel() -> impl IntoView {
       title=Signal::derive(|| t("rpg.stars-rules"))
       meta=ViewFn::from(|| t("rpg.stars-rules-meta"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody flush=true>
         <Table
-          aria_label=Signal::derive(|| t("rpg.stars-rules"))
+          wrapper_class="md-table-edge"
+          aria_label=TextValue::i18n("rpg.stars-rules")
           density=TableDensity::Compact
         >
           <TableHead>
@@ -74,8 +75,8 @@ pub(super) fn StarsPanel() -> impl IntoView {
             </TableRow>
           </TableBody>
         </Table>
-        <p class="md-muted md-sm">{move || t("rpg.stars-note")}</p>
-      </div>
+        <ModernPanelFoot>{move || t("rpg.stars-note")}</ModernPanelFoot>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

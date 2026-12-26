@@ -15,7 +15,7 @@ use crate::kit_modern::{
   CalloutTone, ModernCallout, ModernChartStage, ModernPanel, ModernReadoutRow, ReadoutItem,
 };
 use crate::ui::intl::decimal;
-use crate::ui::{ControlSize, Field, Input};
+use crate::ui::{ControlSize, Field, Input, ScrollRegion, TextValue};
 use crate::util::unique_id;
 
 const W: f64 = 560.0;
@@ -292,7 +292,7 @@ pub(super) fn NvisSection(result: Memo<Option<NecResult>>) -> impl IntoView {
             .into_any();
         };
         let lo = peak.gain_dbi - FLOOR_DB;
-        let x = |d: f64| PAD_L + (d / max).clamp(0.0, 1.0) * (W - PAD_L - PAD_R);
+        let x = move |d: f64| PAD_L + (d / max).clamp(0.0, 1.0) * (W - PAD_L - PAD_R);
         let y = |g: f64| {
           PAD_T + ((peak.gain_dbi - g) / FLOOR_DB).clamp(0.0, 1.0) * (H - PAD_T - PAD_B)
         };
@@ -318,7 +318,7 @@ pub(super) fn NvisSection(result: Memo<Option<NecResult>>) -> impl IntoView {
         let low_lobe = peak_elev < 45.0;
         let tick = |v: f64| format!("{v:.0}");
         view! {
-          <div class="overflow-x-auto">
+          <ScrollRegion class="overflow-x-auto" aria_label=TextValue::i18n("tools.nec-nvis")>
             <svg
               viewBox=format!("0 0 {W} {H}")
               class="w-full min-w-[420px]"
@@ -396,7 +396,7 @@ pub(super) fn NvisSection(result: Memo<Option<NecResult>>) -> impl IntoView {
                 {format!("{} km", tick(max))}
               </text>
             </svg>
-          </div>
+          </ScrollRegion>
           <p class="text-xs text-muted-foreground">
             {move || {
               crate::i18n::tf(

@@ -22,7 +22,6 @@ mod page;
 mod pick_button;
 mod pick_panel;
 mod pick_row;
-mod readout;
 mod readouts;
 mod register_panel;
 mod theory_item;
@@ -33,7 +32,8 @@ use ham_web_core::antennas::{
   antenna_pick_count, family_gain_span, format_gain_span, gain_pct,
 };
 
-use crate::i18n::{pair, t, tf, tp, tp_around};
+use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 use crate::util::{document, focus_and_scroll_centered};
 
 pub(crate) use page::ModernAntennasPage;
@@ -178,13 +178,7 @@ pub(super) fn theory_count_text(count: usize) -> String {
 
 /// 要点计数（03 面板 meta）：`6 条`（复用公式页的通用「条」词条）。
 pub(super) fn theory_meta_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
-}
-
-/// 从「{} 量词」词条里取占位符后的单位词（`型` / `族` / `条` 及英西语复数）。
-pub(super) fn count_unit(key: &str, count: usize) -> String {
-  tp_around(key, count).1.trim().to_owned()
+  knowledge_parts::item_count_text(count)
 }
 
 /// 页头范围说明：范围 + 族与刻度读法 + 相邻专题指向（设计期说明已清理）。
@@ -344,9 +338,6 @@ mod tests {
     assert_eq!(family_count_text(ANTENNA_FAMILIES.len()), "6 族");
     assert_eq!(theory_count_text(ANTENNA_THEORY.len()), "6 条理论要点");
     assert_eq!(theory_meta_text(ANTENNA_THEORY.len()), "6 条");
-    assert_eq!(count_unit("knowledge.an-type-count", 21), "型");
-    assert_eq!(count_unit("knowledge.an-family-count", 6), "族");
-    assert_eq!(count_unit("exam.formula-item-count", 6), "条");
     assert_eq!(register_meta_text(), "6 族 · 21 型 · 全部示意简图");
     assert_eq!(family_meta_text(0), "型 · 增益 2–2.15 dBi");
     assert_eq!(family_meta_text(5), "型 · 增益 0 dBi");

@@ -803,6 +803,44 @@
     background-color: var(--accent);
   }
 
+  /* 筛选标签的删除键与波段键各自聚焦；长分组名只在文字区换行，不挤掉计数和删除键。 */
+  .pxl-chip-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .pxl-chip-filter > .pxl-chip {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .pxl-chip-filter .pxl-chip-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 灯色与内阴影消失时仍能分辨选中项。 */
+  .pxl-chip-filter > [aria-pressed="true"] > .pxl-chip-label {
+    text-decoration: underline 2px;
+    text-underline-offset: 2px;
+  }
+
+  .pxl-chip-filter > .pxl-chip-x {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+
+  @media (pointer: coarse) {
+    .pxl-chip-filter > .pxl-chip-x {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
   /* ---------- 页内视图切换（Tabs） ----------
      标签坐在同一条墨色基线上（标签栏的下边框），选中项抬起成卡片色 —— 与 chip 的区别
      一眼可见：chip 选中是**按进去、顶上亮灯条**（那是「我挑了这个值」），tab 选中是

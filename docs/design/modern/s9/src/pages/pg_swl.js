@@ -493,7 +493,7 @@ S9.B.pg_swl = () => {
     <p class="s9-swl-intro-p">6 类目标按「怎么接收」分三组：A 组用耳朵，B 组用眼睛看图文，C 组把信号交给软件。组内保持 core 原序，分组不改变原文。</p>
     <div class="s9-swl-groups">${S9.SWL_GROUPS.map(S9.swlGroup).join('')}</div>
     <div class="s9-swl-foot">${F.note('6 条名称 / 类别 / 说明逐字照录 ham_web_core::swl::SWL_TARGETS；T1–T6、A/B/C 分组、英文小标与摘词是呈现派生，原文整句仍在每张卡里。本页不新增台站、频率、时间表或设备型号。')}</div>
-  `, { className: 's9-swl-targets-panel', attrs: `aria-labelledby="swl-targets-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.targets, `${C.targets} 类 · A 直接收听 3 / B 看图文 2 / C 交给软件 1`) })}`;
+  `, { className: 's9-swl-targets-panel', attrs: `aria-labelledby="swl-targets-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.targets, `${C.targets} 类 · A 直接收听 3 / B 看图文 2 / C 交给软件 1`) })}`;
 
   const bands = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="swl-bands-h">常用短波广播频段：低段四段、中段三段、高段两段</h3>
@@ -509,7 +509,7 @@ S9.B.pg_swl = () => {
     </div>
     <div class="s9-swl-band-groups">${S9.SWL_BAND_GROUPS.map(S9.swlBandGroup).join('')}</div>
     <div class="s9-swl-foot">${F.note('9 条米波段与 9 条频率范围逐字照录 ham_web_core::swl::SWL_BANDS；低 / 中 / 高分组、B1–B9 与昼夜读法只复述原文，不新增波段边界、发射时间表或可收性判断。')}</div>
-  `, { className: 's9-swl-bands-panel', attrs: `aria-labelledby="swl-bands-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.bands, `${C.bands} 段 · 2300–21850 kHz · 低 ${C.low} / 中 ${C.mid} / 高 ${C.high}`) })}`;
+  `, { className: 's9-swl-bands-panel', attrs: `aria-labelledby="swl-bands-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.bands, `${C.bands} 段 · 2300–21850 kHz · 低 ${C.low} / 中 ${C.mid} / 高 ${C.high}`) })}`;
 
   const startup = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="swl-startup-h">开机顺序：设备、天线、传播、日志四步，以及只收不发的发射红线</h3>
@@ -517,7 +517,7 @@ S9.B.pg_swl = () => {
     <div class="s9-swl-steps" role="list" aria-label="开机四步">${S9.SWL_STEPS.map(s => `<div role="listitem" class="s9-swl-step-slot">${S9.swlStep(s)}</div>`).join('')}</div>
     ${S9.swlBoundary()}
     <div class="s9-swl-foot">${F.note('5 条要点逐字照录 ham_web_core::swl::SWL_TIPS；01–04 的步骤名、摘词与 05 红线分栏是呈现派生，原文整句仍在每条里。本页不提供发射按钮、设备控制或计时器。')}</div>
-  `, { className: 's9-swl-startup-panel', attrs: `aria-labelledby="swl-startup-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.startup, `${C.steps} 步 + 1 条红线 · 原序 · 不记录进度`) })}`;
+  `, { className: 's9-swl-startup-panel', attrs: `aria-labelledby="swl-startup-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.startup, `${C.steps} 步 + 1 条红线 · 原序 · 不记录进度`) })}`;
 
   const after = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="swl-after-h">页尾：自测三题、相关主题三条与溯源缺席</h3>
@@ -526,7 +526,7 @@ S9.B.pg_swl = () => {
       <aside class="s9-swl-after-side">${S9.swlRelated()}${S9.swlProvenance()}</aside>
     </div>
     <div class="s9-swl-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与形态，不复制题库全部题目，也不画假跳转。')}</div>
-  `, { className: 's9-swl-after', attrs: `aria-labelledby="swl-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-swl-after', attrs: `aria-labelledby="swl-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -566,7 +566,7 @@ S9.B.pg_swl = () => {
       ${layoutCard('手机预览', 'green', '360 / 390 / 480', '保持 6 类目标、9 个米波段与 5 条要点；长句换行不截断；表格只在契约面板内横向滚动，正文不横向滚。')}
     </div>
     <div class="s9-swl-foot">${F.note('本页无输入、判分、筛选、排序、计算或本地存储；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-swl-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-swl-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -599,7 +599,7 @@ S9.B.pg_swl = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.targets} × 3 + ${C.bands} × 2 + ${C.tips}；${C.unique} 个唯一字符串。A/B/C 分组、T1–T6、B1–B9、低中高段、开机四步、摘词与米波段鼓都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-swl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-swl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -618,7 +618,7 @@ S9.B.pg_swl = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-swl-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-swl-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-swl-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -636,7 +636,7 @@ S9.B.pg_swl = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-swl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
+  `, { className: 's9-swl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · ADVANCED', 'advanced 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

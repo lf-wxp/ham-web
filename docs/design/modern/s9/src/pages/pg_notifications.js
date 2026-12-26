@@ -108,7 +108,7 @@ S9.B.pg_notifications = () => {
   const delivery = `${F.panel('', '', `
     <div class="s9-nt-lanes">${pageLane}${pushLane}</div>
     <div class="s9-nt-delivery-note">${F.note('两条通道互不替代：浏览器通知只在页面打开时生效；后台推送只覆盖每日学习提醒。')}</div>
-  `, { className: 's9-nt-delivery', attrs: `${S9.attrI(2)} aria-label="投递通道"`, rawBody: true, tag: 'section', head: F.panelHead('01 投递通道 / DELIVERY', '页面打开 · 页面关闭') })}`;
+  `, { className: 's9-nt-delivery', attrs: `${S9.attrI(2)} aria-label="投递通道"`, flush: true, tag: 'section', head: F.panelHead('01 投递通道 / DELIVERY', '页面打开 · 页面关闭') })}`;
 
   const dxRow = `<li class="s9-nt-row" data-nt-row="dx">
     <div class="s9-nt-row-src">
@@ -174,7 +174,7 @@ S9.B.pg_notifications = () => {
       ${countdownRow}
     </ul>
     <div class="s9-nt-routes-note">${F.note('四个开关即时写入本机；未授权时不会弹出系统通知。开关只决定「要不要提醒」，不改变来源页的数据与设置。')}</div>
-  `, { className: 's9-nt-routes', attrs: `${S9.attrI(3)} aria-label="提醒路由"`, rawBody: true, tag: 'section', head: F.panelHead('02 提醒路由 / ROUTES', `3 源 · 4 开关 / <b class="s9-mono" data-nt-switch-count>${onCount}</b> 开`) })}`;
+  `, { className: 's9-nt-routes', attrs: `${S9.attrI(3)} aria-label="提醒路由"`, flush: true, tag: 'section', head: F.panelHead('02 提醒路由 / ROUTES', `3 源 · 4 开关 / <b class="s9-mono" data-nt-switch-count>${onCount}</b> 开`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-nt-after-body">
@@ -198,7 +198,7 @@ S9.B.pg_notifications = () => {
       </div>
     </div>
     <div class="s9-nt-after-foot">${F.note('页尾块由 main_content.rs 追加；本页没有可显示的自测、相关主题或溯源。')}</div>
-  `, { className: 's9-nt-after', attrs: `${S9.attrI(4)} aria-label="页尾位置"`, rawBody: true, tag: 'section', head: F.panelHead('03 页尾 / AFTER', '自测 0 · 相关 0 · 溯源 0') })}`;
+  `, { className: 's9-nt-after', attrs: `${S9.attrI(4)} aria-label="页尾位置"`, flush: true, tag: 'section', head: F.panelHead('03 页尾 / AFTER', '自测 0 · 相关 0 · 溯源 0') })}`;
 
   const states = `<div class="s9-nt-states">
     ${stateCard('权限', '未请求', 'warn', '未请求', '请求按钮可见；点击后由浏览器弹出授权框。')}
@@ -216,7 +216,7 @@ S9.B.pg_notifications = () => {
 
   const statesPanel = `${F.panel('', '', `
     <div class="s9-nt-state-body">${states}</div>
-  `, { className: 's9-nt-state-panel', attrs: `${S9.attrI(5)} aria-label="状态矩阵"`, rawBody: true, tag: 'section', head: F.panelHead('状态矩阵 / STATES', '权限 4 态 · 推送 6 态') })}`;
+  `, { className: 's9-nt-state-panel', attrs: `${S9.attrI(5)} aria-label="状态矩阵"`, flush: true, tag: 'section', head: F.panelHead('状态矩阵 / STATES', '权限 4 态 · 推送 6 态') })}`;
 
   const contractTable = F.table(
     ['契约项', '内容', '来源 / 判定', '状态'],
@@ -244,7 +244,7 @@ S9.B.pg_notifications = () => {
       ${F.note(contract.note)}
       ${F.note('设计板不写 localStorage、不发请求；权限 / 开关 / 订阅只改板内状态。')}
     </div>
-  `, { className: 's9-nt-contract-panel', attrs: `${S9.attrI(6)} aria-label="数据契约"`, rawBody: true, tag: 'section', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-nt-contract-panel', attrs: `${S9.attrI(6)} aria-label="数据契约"`, flush: true, tag: 'section', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const foot = `<div class="s9-nt-foot">
     ${F.note('本页不保存通知历史；状态只来自浏览器权限、本地设置与订阅记录。')}

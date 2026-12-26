@@ -145,7 +145,7 @@ S9.vqStation = () => {
         <span class="s9-vq-cell-hint">重置计时、自评与文字，并丢掉这次录音</span>
       </div>
     </div>
-  `, { className: 's9-vq-station', attrs: `aria-labelledby="vq-station-h" ${S9.attrI(1)}`, rawBody: true, tag: 'section', head: F.panelHead('会话设置 / SESSION', '本台呼号 · 脚本语言 · 换对手') })}`;
+  `, { className: 's9-vq-station', attrs: `aria-labelledby="vq-station-h" ${S9.attrI(1)}`, flush: true, tag: 'section', head: F.panelHead('会话设置 / SESSION', '本台呼号 · 脚本语言 · 换对手') })}`;
 };
 
 /* ---------- 常驻收发条：一档的完整内容 ---------- */
@@ -260,7 +260,7 @@ S9.vqRx = () => {
       ${script('en')}
       <p class="s9-vq-transcript-foot">结束后自动亮出原文，便于对照；在此之前由你决定看不看。</p>
     </div>
-  `, { className: 's9-vq-rx', attrs: `aria-labelledby="vq-rx-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('01 对方来电 / RECEIVE', 'RX · 可重放 · 文字可隐藏') })}`;
+  `, { className: 's9-vq-rx', attrs: `aria-labelledby="vq-rx-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('01 对方来电 / RECEIVE', 'RX · 可重放 · 文字可隐藏') })}`;
 };
 
 /* ---------- 02 七项报话单 ---------- */
@@ -279,7 +279,7 @@ S9.vqSheet = () => {
       <ol class="s9-vq-list">${rows}</ol>
       <p class="s9-vq-sheet-foot">顺序即建议的说话顺序；结束后补勾或取消，03 的完整度与漏项行会跟着变。</p>
     </div>
-  `, { className: 's9-vq-sheet', attrs: `aria-labelledby="vq-sheet-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('02 七项报话单 / SCRIPT', '01–07 · 顺序即建议的说话顺序') })}`;
+  `, { className: 's9-vq-sheet', attrs: `aria-labelledby="vq-sheet-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('02 七项报话单 / SCRIPT', '01–07 · 顺序即建议的说话顺序') })}`;
 };
 
 /* ---------- 03 评判 ---------- */
@@ -333,7 +333,7 @@ S9.vqDebrief = () => {
         <p class="s9-vq-audio-note">本机录音 · 不识别、不上传；换对手即丢弃。</p>
       </div>
     </div>
-  `, { className: 's9-vq-debrief', attrs: `aria-labelledby="vq-debrief-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('03 评判 / DEBRIEF', '结束后出现 · 漏项 / 超时 / 参考答案') })}`;
+  `, { className: 's9-vq-debrief', attrs: `aria-labelledby="vq-debrief-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('03 评判 / DEBRIEF', '结束后出现 · 漏项 / 超时 / 参考答案') })}`;
 };
 
 /* ---------- 状态样本 / 版式卡 ---------- */
@@ -464,7 +464,7 @@ S9.B.voiceqso = () => {
       ${F.table(['触发', '页面表现', '口径'], stateRows, { density: 'compact' })}
     </div>
     ${layouts}
-  `, { className: 's9-vq-states-panel', attrs: `aria-labelledby="vq-states-h" ${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead('04 状态与边界 / STATES & SCOPE', `${states.length} 条状态 · 4 档版式`) })}`;
+  `, { className: 's9-vq-states-panel', attrs: `aria-labelledby="vq-states-h" ${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead('04 状态与边界 / STATES & SCOPE', `${states.length} 条状态 · 4 档版式`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -476,7 +476,7 @@ S9.B.voiceqso = () => {
       <div><span class="s9-mono">相关主题 · 0 条</span><p>related::RELATED 未登记 /voice-qso；导航里出现本页只是其它页面的相关项。</p></div>
       <div><span class="s9-mono">溯源 · 未挂载</span><p>页面未挂 ProvenanceNote；数据与录音口径写在台站条、常驻条与 03 评判。</p></div>
     </div>
-  `, { className: 's9-vq-after', attrs: `aria-labelledby="vq-after-h" ${S9.attrI(9)}`, rawBody: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 溯源 ${C.provenance}`) })}`;
+  `, { className: 's9-vq-after', attrs: `aria-labelledby="vq-after-h" ${S9.attrI(9)}`, flush: true, tag: 'section', head: F.panelHead('05 页尾 / AFTER', `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 溯源 ${C.provenance}`) })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -508,7 +508,7 @@ S9.B.voiceqso = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('板内呼号、剧本、录音与评判都是示意样本；真实取值只来自上表登记的数据源，缺数据保持空态。')}
-  `, { className: 's9-vq-contract', attrs: `${S9.attrI(10)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-vq-contract', attrs: `${S9.attrI(10)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -530,7 +530,7 @@ S9.B.voiceqso = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('逐项口径见 docs/design/modern/s9-voice-qso-page-redesign.md §3、§7；本页只改呈现，不改计时、录音与评判行为。')}
-  `, { className: 's9-vq-changed', attrs: `${S9.attrI(11)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-vq-changed', attrs: `${S9.attrI(11)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -548,7 +548,7 @@ S9.B.voiceqso = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-vq-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · VOICE QSO', 'toolTrain 族 · 本地交互 + 浏览器媒体') })}`;
+  `, { className: 's9-vq-family', attrs: `${S9.attrI(12)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · VOICE QSO', 'toolTrain 族 · 本地交互 + 浏览器媒体') })}`;
 
   return `
   ${F.frame()}

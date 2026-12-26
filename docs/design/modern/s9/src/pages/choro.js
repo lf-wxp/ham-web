@@ -579,7 +579,7 @@ S9.B.choro = () => {
     ${toolbar}
     ${readout}
     <div class="s9-dxcc-work">${banddeck}${map}${rail}</div>
-  `, { className: 's9-dxcc-console', rawBody: true, attrs: `${S9.attrI(2)}` })}`;
+  `, { className: 's9-dxcc-console', flush: true, attrs: `${S9.attrI(2)}` })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-dxcc-states-body">
@@ -598,7 +598,7 @@ S9.B.choro = () => {
       )}
       ${F.note('状态矩阵是设计板示意；产品由 LoadState 与 AwardProgress 进入对应状态，不伪造读数。设计板地图用按钮缩放、放大后拖拽；产品仍保留滚轮 / 双指缩放与反子午线环绕。')}
     </div>
-  `, { className: 's9-dxcc-states-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 悬停 · 已选 · 未通联 · 波段 · 空日志 · 加载失败') })}`;
+  `, { className: 's9-dxcc-states-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 悬停 · 已选 · 未通联 · 波段 · 空日志 · 加载失败') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-dxcc-contract-body">
@@ -621,7 +621,7 @@ S9.B.choro = () => {
       ${F.note(`实体表 ${snap.total} 条来自 crates/core/src/dxcc.rs；边界 ${snap.shapes} 个来自 public/dxcc-entities.bin，其余 ${snap.total - snap.shapes} 个只有中心点。着色与计数只由本地 logbook 的 AwardProgress 派生，不发请求。`)}
       ${F.note('设计板示例快照：已通联 ' + counts.worked + ' / 已确认 ' + counts.confirmed + ' / 未通联 ' + counts.unworked + '，由固定哈希与 9 个重点实体生成；产品读数来自真实日志，不预置。')}
     </div>
-  `, { className: 's9-dxcc-contract', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dxcc-contract', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-dxcc-family-body">
@@ -633,7 +633,7 @@ S9.B.choro = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-dxcc-family', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'map 族 · 地图') })}`;
+  `, { className: 's9-dxcc-family', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'map 族 · 地图') })}`;
 
   return `
   ${F.frame()}

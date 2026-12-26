@@ -9,18 +9,16 @@ S9.B.review = () => `
     <div class="s9-cols" style="--cols: 7fr 5fr" ${S9.attrI(3)}>
       <div class="s9-stack">
         ${F.panel('', '', `
-          <div class="s9-panel-body s9-stack" style="gap: 16px; align-items: center; justify-content: center; min-height: 180px">
             <span class="s9-label">${S9.state.reviewFlip ? '背面 / 释义' : '正面 / 信号'}</span>
             <div class="s9-display" style="font-size: ${S9.state.reviewFlip ? '22px' : '44px'}; text-align: center">${S9.state.reviewFlip ? '「信号报告：可读性 / 强度 / 音调」' : 'QTH?'}</div>
             <div class="s9-note">${S9.state.reviewFlip ? 'RST 三段读数：R 可读性 1–5 / S 强度 1–9 / T 音调 1–9' : '点击翻卡查看释义'}</div>
             ${F.btn(S9.state.reviewFlip ? '收起释义' : '翻卡查看释义', { act: 'flip', variant: 'outline' })}
-          </div>
-        `, { inset: true, attrs: `style="min-height: 250px"`, rawBody: true, head: F.panelHead('闪卡 / FLIP', `CARD ${pad(6)} / 24`) })}
-        ${F.panel('', '', `<div class="s9-panel-body s9-row" style="justify-content: space-between">
+          `, { bodyClassName: 's9-stack', bodyAttrs: 'style="gap: 16px; align-items: center; justify-content: center; min-height: 180px"', inset: true, attrs: `style="min-height: 250px"`, head: F.panelHead('闪卡 / FLIP', `CARD ${pad(6)} / 24`) })}
+        ${F.panel('', '', `
           ${F.btn('再来一次 · QRM', { act: 'review-grade', data: { grade: 'again' }, small: true })}
           ${F.btn('模糊 · S5', { act: 'review-grade', data: { grade: 'hard' }, small: true })}
           ${F.btn('已掌握 · LOCK', { act: 'review-grade', data: { grade: 'good' }, variant: 'accent', small: true, tx: 1 })}
-        </div>`, { rawBody: true })}
+        `, { bodyClassName: 's9-row', bodyAttrs: 'style="justify-content: space-between"' })}
       </div>
       <div class="s9-stack">
         ${F.panel('', '', `

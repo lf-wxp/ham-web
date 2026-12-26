@@ -453,7 +453,7 @@ S9.B.pg_vna = () => {
       </div>
     </div>
     <div class="s9-vna-foot">${F.note('VNA / S11 / S21 / 回波损耗四条逐字照录 ham_web_core::vna::VNA_CONCEPTS；「扫频 · S 参数 · 复阻抗」「端口匹配 · 回波损耗」「增益 / 插损」「越大匹配越好」只摘原文里的词；回波损耗整句逐字保留，公式以行内粗体强调。')}</div>
-  `, { className: 's9-vna-param', attrs: `aria-labelledby="vna-param-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.params, `核心概念 01–04 · ${C.params} 项 S 参数 · 原文照录`) })}`;
+  `, { className: 's9-vna-param', attrs: `aria-labelledby="vna-param-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.params, `核心概念 01–04 · ${C.params} 项 S 参数 · 原文照录`) })}`;
 
   /* ---------- 02 校准门 ---------- */
   const solt = [
@@ -505,7 +505,7 @@ S9.B.pg_vna = () => {
       </div>
     </div>
     <div class="s9-vna-foot">${F.note('校准定义（核心概念 05）与流程 01 逐字照录；SOLT 四件套、「或电子校准」「消除系统误差」「准确测量的前提」与三条触发只重排原文里的词，不补校准步骤、标准件型号或误差模型。')}</div>
-  `, { className: 's9-vna-cal', attrs: `aria-labelledby="vna-cal-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.cal, `核心概念 05 + 流程 01 · SOLT 四件套`) })}`;
+  `, { className: 's9-vna-cal', attrs: `aria-labelledby="vna-cal-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.cal, `核心概念 05 + 流程 01 · SOLT 四件套`) })}`;
 
   /* ---------- 03 测量四法 ---------- */
   const proc = `${F.panel('', '', `
@@ -513,7 +513,7 @@ S9.B.pg_vna = () => {
     <p class="s9-vna-intro-p">校准完成后按对象接线：天线看 S11 的谐振与带宽，滤波器看 S21 的通带与带外，馈线看 S11 / TDR 的断点，最后在三个读数面上收口。四张图只画关系，不标读数。</p>
     <div class="s9-vna-step-grid">${procSteps.map(S9.vnaStep).join('')}</div>
     <div class="s9-vna-foot">${F.note('四步逐字照录 ham_web_core::vna::VNA_STEPS 的 02–05；四张图只画「谐振点最低 / 通带有无 / 断点回波 / 三个读数面」的关系，不标频率、插损、阻抗或距离。')}</div>
-  `, { className: 's9-vna-proc-panel', attrs: `aria-labelledby="vna-proc-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.proc, `流程 02–05 · 4 张示意图 · 原文照录`) })}`;
+  `, { className: 's9-vna-proc-panel', attrs: `aria-labelledby="vna-proc-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.proc, `流程 02–05 · 4 张示意图 · 原文照录`) })}`;
 
   /* ---------- 04 对象册 ---------- */
   const dutKey = [
@@ -531,7 +531,7 @@ S9.B.pg_vna = () => {
     <div class="s9-vna-dut-head" aria-hidden="true"><span>对象</span><span>主要看</span><span>意义</span></div>
     <ol class="s9-vna-duts" aria-label="常见测量对象">${S9.VNA_USES.map(S9.vnaDut).join('')}</ol>
     <div class="s9-vna-foot">${F.note('5 行 × 3 字段逐字照录 ham_web_core::vna::VNA_USES；「主要看」按 / 拆成 chip，顺序与用词照原文，颜色只区分参数 / 读数 / 模式；不补仪器型号、测量值或端口功率。')}</div>
-  `, { className: 's9-vna-duts-panel', attrs: `aria-labelledby="vna-duts-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.duts, `${C.uses} 行 × 3 字段 · 原文照录`) })}`;
+  `, { className: 's9-vna-duts-panel', attrs: `aria-labelledby="vna-duts-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.duts, `${C.uses} 行 × 3 字段 · 原文照录`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -557,7 +557,7 @@ S9.B.pg_vna = () => {
       </div>
     </div>
     <div class="s9-vna-after-foot">${F.note('页尾三格是缺席说明：自测与相关主题未在 core 登记，VnaPage 也未挂 ProvenanceNote；不补假按钮、假题目或假链接。')}</div>
-  `, { className: 's9-vna-after', attrs: `aria-labelledby="vna-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.after, '路由外壳 · 0 块 · 缺席说明') })}`;
+  `, { className: 's9-vna-after', attrs: `aria-labelledby="vna-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.VNA_TEXT.after, '路由外壳 · 0 块 · 缺席说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -601,7 +601,7 @@ S9.B.pg_vna = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 35 段原文；长句换行不截断，双端口台、S 参数屏与四张小图按容器缩放，不横向滚。')}
     </div>
     <div class="s9-vna-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾 0 块。')}</div>
-  `, { className: 's9-vna-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-vna-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -636,7 +636,7 @@ S9.B.pg_vna = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} × 2 + ${C.steps} × 2 + ${C.uses} × 3；${C.unique} 个唯一字符串。双端口、参数屏、SOLT 门、四张流程小图与对象通道分类都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题未登记，路由外壳不追加块；本页不请求题库、不读存档、不进入站内搜索索引。')}
-  `, { className: 's9-vna-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-vna-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -657,7 +657,7 @@ S9.B.pg_vna = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-vna-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-vna-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-vna-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -675,7 +675,7 @@ S9.B.pg_vna = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-vna-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SWEEP BENCH', 'tools 族 · 静态速查') })}`;
+  `, { className: 's9-vna-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · SWEEP BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

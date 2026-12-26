@@ -49,7 +49,12 @@ pub(super) fn UtcClock() -> impl IntoView {
         <div class="text-sm text-muted-foreground">"UTC / Zulu"</div>
       </div>
 
-      <Table class="min-w-[480px]" wrapper_class="border" density=crate::ui::TableDensity::Compact>
+      <Table
+        aria_label=Signal::derive(|| format!("{} · {}", t("tools.time-zone"), t("radio.current-time")))
+        class="min-w-[480px]"
+        wrapper_class="border"
+        density=crate::ui::TableDensity::Compact
+      >
         <TableHead>
           <TableRow>
             <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.time-zone")}</TableHeader>

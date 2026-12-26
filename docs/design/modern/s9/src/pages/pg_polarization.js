@@ -220,29 +220,6 @@ S9.polAlign = () => `<svg class="s9-pol-align-svg" viewBox="0 0 260 140" fill="n
   <text class="s9-pol-a-label" x="138" y="20">V</text>
 </svg>`;
 
-S9.polTypeCard = (t) => `<article class="s9-pol-type" data-tone="${t.tone}" data-key="${t.key}">
-  <div class="s9-pol-type-top">
-    <span class="s9-pol-type-no s9-mono">${escText(t.no)}</span>
-    <span class="s9-pol-type-en s9-mono">${escText(t.en)}</span>
-    <span class="s9-pol-type-glyph">${S9.polGlyph(t.key)}</span>
-  </div>
-  <h4>${escText(t.term)}</h4>
-  <p>${escText(t.text)}</p>
-  <div class="s9-pol-type-read">
-    <span class="s9-pol-type-read-k">${escText(t.readLabel)}</span>
-    <b class="s9-mono">${escText(t.read)}</b>
-  </div>
-</article>`;
-
-S9.polTipRow = (n) => `<li class="s9-pol-tip" data-tone="${n.tone}">
-  <span class="s9-pol-tip-no s9-mono">${escText(n.no)}</span>
-  <div class="s9-pol-tip-main">
-    <div class="s9-pol-tip-top"><span class="s9-pol-tip-tag">${escText(n.tag)}</span></div>
-    <p>${escText(n.text)}</p>
-  </div>
-  <span class="s9-pol-tip-key s9-mono">${escText(n.key)}</span>
-</li>`;
-
 S9.polStep = (s) => `<li class="s9-pol-step" data-tone="${s.tone}">
   <div class="s9-pol-step-top">
     <span class="s9-pol-step-no s9-mono">${escText(s.no)}</span>
@@ -304,9 +281,11 @@ S9.B.pg_polarization = () => {
   /* ---------- 01 四类极化 ---------- */
   const types = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="pol-t-h">四类极化：4 类</h3>
-    <div class="s9-pol-type-grid">${S9.POL_TYPES.map(S9.polTypeCard).join('')}</div>
+    <div class="s9-pol-type-grid">${S9.POL_TYPES.map(t => F.conceptCard('pol', t, {
+      kind: 'type', glyph: S9.polGlyph(t.key), dataKey: true, monoRead: true,
+    })).join('')}</div>
     <div class="s9-pol-types-foot">${F.note('四张卡按 core 源顺序：水平 → 垂直 → 圆 → 椭圆；卡面字形只画电场在波前平面上的轨迹，不代表场强、轴比或增益。读法键只摘原文里的词（与地面平行 / 垂直地面 / RHCP / LHCP / 介于线极化与圆极化之间）。')}</div>
-  `, { className: 's9-pol-types', attrs: `aria-labelledby="pol-t-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 四类极化 / TYPES', `${P.types} 类 · 名称 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-pol-types', attrs: `aria-labelledby="pol-t-h" ${S9.attrI(2)}`, bodyClassName: '', tag: 'section', head: F.panelHead('01 四类极化 / TYPES', `${P.types} 类 · 名称 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 极化匹配 ---------- */
   const tips = `${F.panel('', '', `
@@ -322,17 +301,17 @@ S9.B.pg_polarization = () => {
         </div>
         <p class="s9-pol-align-note">示意：两种线极化的电场方向互相垂直。20dB 以上隔离见第 1 条要点。</p>
       </div>
-      <ol class="s9-pol-tips">${S9.POL_TIPS.map(S9.polTipRow).join('')}</ol>
+      <ol class="s9-pol-tips">${S9.POL_TIPS.map(t => F.tipRow('pol', t, { layout: 'keyed' })).join('')}</ol>
     </div>
     <div class="s9-pol-tips-foot">${F.note('四条按 core 源顺序；标签「失配 / 频段 / 卫星 / 移动台」与读法键只摘正文里的词与数字，不新增步骤。第 1 条同时给出「理论完全失配」与「实际 20dB 以上隔离」两个口径，对表仪只画前者，后者仍以原文为准。')}</div>
-  `, { className: 's9-pol-tips-panel', attrs: `aria-labelledby="pol-a-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 极化匹配 / ALIGNMENT', `${P.tips} 条 · 失配 / 频段 / 卫星 / 移动台 · 原文照录`) })}`;
+  `, { className: 's9-pol-tips-panel', attrs: `aria-labelledby="pol-a-h" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead('02 极化匹配 / ALIGNMENT', `${P.tips} 条 · 失配 / 频段 / 卫星 / 移动台 · 原文照录`) })}`;
 
   /* ---------- 03 判断四问 ---------- */
   const chain = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="pol-q-h">判断四问：4 问</h3>
     <ol class="s9-pol-chain">${S9.POL_CHAIN.map(S9.polStep).join('')}</ol>
     <div class="s9-pol-chain-foot">${F.note('四问按「极化一致 → 频段 → 旋向 → 台型」排列，只把 02 的四条要点改写成提问与判据；不新增角度、损耗数值、距离或频率。原文整句仍在 02 里。')}</div>
-  `, { className: 's9-pol-chain-panel', attrs: `aria-labelledby="pol-q-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 判断四问 / FIELD CHECK', `${P.chain} 问 · 由四条要点合成 · 不是新数据`) })}`;
+  `, { className: 's9-pol-chain-panel', attrs: `aria-labelledby="pol-q-h" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead('03 判断四问 / FIELD CHECK', `${P.chain} 问 · 由四条要点合成 · 不是新数据`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -357,7 +336,7 @@ S9.B.pg_polarization = () => {
       </div>
     </div>
     <div class="s9-pol-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-pol-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-pol-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-pol-wire" data-layout="${kind}" aria-hidden="true">
@@ -377,7 +356,7 @@ S9.B.pg_polarization = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-pol-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-pol-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-pol-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -406,7 +385,7 @@ S9.B.pg_polarization = () => {
     ${F.note(contract.note)}
     ${F.note(`波前仪、卡面字形、读法键、对表图与判断四问都是版式层：core 只有 ${P.types} 条类型 + ${P.tips} 条要点（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（TYPES / ALIGNMENT / FIELD CHECK）是设计标注，不是产品译文。')}
-  `, { className: 's9-pol-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pol-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -424,7 +403,7 @@ S9.B.pg_polarization = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pol-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-pol-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

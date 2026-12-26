@@ -105,7 +105,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    padding: 7px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -124,7 +124,7 @@
   .md-pol-wave-figure {
     display: flex;
     justify-content: center;
-    padding: 2px 8px 0;
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
   }
 
   .md-pol-wave-svg {
@@ -217,14 +217,14 @@
   .md-pol-wave-legend {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 4px 10px 0;
+    gap: var(--md-space-1);
+    padding: var(--md-space-1) var(--md-space-2-5) 0;
   }
 
   .md-pol-wave-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-width: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -240,8 +240,8 @@
   }
 
   .md-pol-wave-note {
-    margin: 6px 0 0;
-    padding: 0 10px 9px;
+    margin: var(--md-space-1-5) 0 0;
+    padding: 0 var(--md-space-2-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -253,15 +253,15 @@
     display: none;
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-pol-wave-lite span {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding: 8px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -289,26 +289,18 @@
 
   /* ---------- 01 四类极化 ---------- */
   .md-pol-type-grid {
-    display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px var(--md-space-4) 0;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4) 0;
   }
 
   .md-pol-type {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-    padding: 12px 12px 10px;
-    border: 1px solid var(--md-border);
-    border-top: 2px solid var(--pol-tone);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface-2);
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-2-5);
+    border-top-color: var(--pol-tone);
   }
 
   .md-pol-type-top {
-    display: flex;
     align-items: flex-start;
     gap: var(--md-space-2);
     min-height: 58px;
@@ -316,13 +308,10 @@
 
   .md-pol-type-no {
     color: var(--pol-ink);
-    font-size: 11px;
     letter-spacing: .06em;
   }
 
   .md-pol-type-en {
-    color: var(--md-fg-muted);
-    font-size: 10px;
     letter-spacing: .08em;
   }
 
@@ -370,47 +359,33 @@
   }
 
   .md-pol-type h3 {
-    margin: 0;
     font-size: 18px;
     line-height: 1.25;
   }
 
   .md-pol-type p {
     flex: 1 1 auto;
-    margin: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
-    text-wrap: pretty;
   }
 
   .md-pol-type-read {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 6px;
-    padding-top: 7px;
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
-  }
-
-  .md-pol-type-read-k {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
   }
 
   .md-pol-type-read b {
     color: var(--pol-ink);
-    font-size: var(--md-text-xs);
-    font-weight: 600;
   }
 
   /* ---------- 02 极化匹配 ---------- */
   .md-pol-tips-body {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: start;
-    padding: 14px var(--md-space-4) 0;
+    padding: var(--md-space-3-5) var(--md-space-4) 0;
   }
 
   .md-pol-align {
@@ -425,7 +400,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    padding: 7px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -443,7 +418,7 @@
   .md-pol-align-figure {
     display: flex;
     justify-content: center;
-    padding: 2px 8px 0;
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
   }
 
   .md-pol-align-svg {
@@ -516,8 +491,8 @@
   .md-pol-align-read {
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    padding: 6px 10px 0;
+    gap: 0;
+    padding: var(--md-space-1-5) var(--md-space-2-5) 0;
   }
 
   .md-pol-align-k {
@@ -534,7 +509,7 @@
   .md-pol-align-keep {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
   }
 
   .md-pol-align-keep i {
@@ -550,8 +525,8 @@
   }
 
   .md-pol-align-note {
-    margin: 6px 0 0;
-    padding: 0 10px 9px;
+    margin: var(--md-space-1-5) 0 0;
+    padding: 0 var(--md-space-2-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -562,58 +537,41 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
     border-top: 1px solid var(--md-border);
   }
 
   .md-pol-tip {
-    display: grid;
     grid-template-columns: 26px minmax(0, 1fr) auto;
-    gap: 10px;
-    align-items: start;
-    padding: 10px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) 0;
     border-bottom: 1px solid var(--md-border);
   }
 
   .md-pol-tip-no {
     color: var(--pol-ink);
-    font-size: 11px;
     letter-spacing: .06em;
   }
 
-  .md-pol-tip-main {
-    min-width: 0;
-  }
-
   .md-pol-tip-top {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 2px;
+    gap: var(--md-space-1-5);
+    margin-bottom: var(--md-space-0-5);
   }
 
   .md-pol-tip-tag {
     color: var(--pol-ink);
     font-size: var(--md-text-xs);
-    font-weight: 600;
   }
 
   .md-pol-tip p {
     margin: 0;
     color: var(--md-fg-muted);
-    font-size: 13.5px;
-    line-height: 1.65;
-    text-wrap: pretty;
   }
 
   .md-pol-tip-key {
     align-self: center;
     max-width: 150px;
     color: var(--pol-ink);
-    font-size: var(--md-text-xs);
-    text-align: right;
     text-wrap: balance;
   }
 
@@ -621,18 +579,18 @@
   .md-pol-chain {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--md-space-3);
     margin: 0;
-    padding: 14px var(--md-space-4) 0;
+    padding: var(--md-space-3-5) var(--md-space-4) 0;
     list-style: none;
   }
 
   .md-pol-step {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 12px 12px 10px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-left: 2px solid var(--pol-tone);
     border-radius: var(--md-r-ctl);
@@ -669,8 +627,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
-    padding: 6px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-radius: var(--md-r-sm);
     background-color: color-mix(in srgb, var(--pol-tone) 7%, transparent);
   }
@@ -789,7 +747,7 @@
     }
 
     .md-pol-align-read {
-      gap: 2px;
+      gap: var(--md-space-0-5);
     }
 
     .md-pol-align-fail {

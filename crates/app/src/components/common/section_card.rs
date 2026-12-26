@@ -3,6 +3,8 @@ use leptos::prelude::*;
 use crate::cn::cn;
 use crate::ui::TextValue;
 
+use super::HeadingTag;
+
 /// 内容卡片（L1 平卡）：2px 墨框 + 像素标题栏（`pxl-section-title`），正文由 `children` 提供。
 ///
 /// 全站内容卡片的唯一外壳。首页下半部分原先有三种外壳（窗口级 `card_class`、平卡
@@ -10,18 +12,24 @@ use crate::ui::TextValue;
 /// 标题栏、边框、间距只有一份定义。
 ///
 /// - `meta`：标题栏右侧的小字（待复习数、连续天数、「查看详情 →」这类元信息）。
-///   它放在标题 `h2` **外面**，标题的无障碍名因此只有标题本身。
+///   它放在标题**外面**，标题的无障碍名因此只有标题本身。
 /// - `href`：整卡可点。标题成为铺满整张卡的链接（stretched link），卡片带 `motion-lift`
 ///   悬停反馈（上抬 2px + 硬投影 + 淡强调底）和整卡的虚线焦点环（见 `controls.css` 的
 ///   `.pxl-card-link`）。**悬停有反馈 = 整卡可点**，不可点的卡片不要加。卡片里还有
 ///   别的按钮 / 链接时，给它们 `relative z-10` 浮到铺满的链接之上，否则点不到。
-/// - 正文自己带内边距（`p-4`），表格 / `divide-y` 列表可以贴边。
+/// - 正文自己带内边距（像素风 `p-4`，现代风 `ModernPanelBody`），表格 / 分隔列表可以贴边。
 #[component]
 pub fn SectionCard(
   #[prop(into)] title: TextValue,
-  /// 标题栏右侧的元信息。
+  /// 默认是页内分区 `h2`，嵌套图表用 `h3`，不改变标题栏样式。
+  #[prop(optional, default = HeadingTag::H2)]
+  title_tag: HeadingTag,
+  /// 标题栏右侧的小字，内容放在 `span` 里。
   #[prop(optional, into)]
   meta: Option<ViewFn>,
+  /// 直接放在标题旁的控件或状态行，不包 `span`，可容纳 `ResultCount` 的 `p`。
+  #[prop(optional, into)]
+  actions: Option<ViewFn>,
   /// 整卡可点的目标地址。
   #[prop(optional, into)]
   href: Option<String>,
@@ -59,10 +67,15 @@ pub fn SectionCard(
     .into_any(),
     None => view! { {move || title.get()} }.into_any(),
   };
+  let heading = match title_tag {
+    HeadingTag::H2 => view! { <h2 class="min-w-0">{heading}</h2> }.into_any(),
+    HeadingTag::H3 => view! { <h3 class="min-w-0">{heading}</h3> }.into_any(),
+    HeadingTag::P => view! { <p class="min-w-0">{heading}</p> }.into_any(),
+  };
   view! {
     <section id=id class=root>
       <div class=crate::kit::card_title_class()>
-        <h2 class="min-w-0">{heading}</h2>
+        {heading}
         {meta
           .map(|m| {
             view! {
@@ -71,6 +84,7 @@ pub fn SectionCard(
               <span class=meta_class>{move || m.run()}</span>
             }
           })}
+        {actions.map(|a| move || a.run())}
       </div>
       {children()}
     </section>

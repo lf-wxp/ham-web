@@ -31,6 +31,7 @@ mod sf_glyph;
 mod tips_panel;
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 use ham_web_core::lora_knowledge::{
   BAND_ABROAD, BAND_AMATEUR, BAND_ISM, BAND_METERING, ISM_SUBBAND_LEFT_PCT, ISM_SUBBAND_WIDTH_PCT,
   LORA_COMPLIANCE, LORA_CONCEPTS, LORA_PARAMS, LORA_TIPS, LoraIdentity, LoraKnob, LoraLicense,
@@ -187,12 +188,11 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Param => tp("knowledge.lor-param-count", count, &[&n]),
-    CountKind::Band => tp("knowledge.lor-band-count", count, &[&n]),
-    CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Param => tp("knowledge.lor-param-count", count, &[&count.to_string()]),
+    CountKind::Band => tp("knowledge.lor-band-count", count, &[&count.to_string()]),
+    CountKind::Tip => knowledge_parts::short_tip_count_text(count),
   }
 }
 

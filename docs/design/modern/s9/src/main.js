@@ -388,13 +388,13 @@ document.addEventListener('keydown', (ev) => {
       }
       return;
     }
-    // 信号听辨的三组单选：方向键在同一组内移动并选中，与产品 ChipGroup 的
+    // 信号听辨、呼号抄收的单选：方向键在同一组内移动并选中，与产品 ChipGroup 的
     // 「选中随焦点」一致；所有选项仍留在 Tab 序里，不做 roving tabindex。
-    const sidOpt = ev.target.closest('[data-act="sid-filter"]');
-    if (sidOpt && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) {
-      const group = sidOpt.closest('[data-sid-group]');
-      const opts = group ? $$('[data-act="sid-filter"]', group) : [];
-      const i = opts.indexOf(sidOpt);
+    const chip = ev.target.closest('[data-act="sid-filter"], [data-act="copy-mode"]');
+    if (chip && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) {
+      const group = chip.closest('[role="radiogroup"]');
+      const opts = group ? $$('[role="radio"]:not(:disabled)', group) : [];
+      const i = opts.indexOf(chip);
       if (i >= 0 && opts.length) {
         const next = ev.key === 'Home' ? 0
           : ev.key === 'End' ? opts.length - 1
@@ -606,8 +606,8 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
-    // 焦点在滑杆上时方向键归滑杆（灰线台 ±0.5 h 步进、按键盘换板二选一），不能同时换板。
-    if (ae.getAttribute('role') === 'slider' || ae.closest('[data-gl-scrub]')) return;
+    // 保留横滚区的原生方向键滚动，滑杆步进也不能触发换板。
+    if (ae.getAttribute('role') === 'slider' || ae.closest('[data-gl-scrub], ham-scroll-region[tabindex="0"]')) return;
     if (embed) return;
     ev.preventDefault();
     const i = S9.pages.findIndex(p => p.id === s.board);

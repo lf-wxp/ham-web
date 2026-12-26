@@ -383,7 +383,7 @@ S9.B.pg_amplifier = () => {
     <p class="s9-amp-intro-p">五个概念按「放大链 → 线性度」两段读：01–02 是末级与增益（放大什么、放大多少），03–05 是 1dB 压缩点、IMD 与工作类别（线性到哪、效率多高）。每张卡只保留一条原文整句与一句摘词；图只画关系，不标读数。</p>
     <div class="s9-amp-groups">${S9.AMP_GROUPS.map(S9.ampGroup).join('')}</div>
     <div class="s9-amp-foot">${F.note('5 条术语与说明逐字照录 ham_web_core::amplifier::PA_CONCEPTS；A / B 两组按「放大链 / 线性度与类别」分组，组内顺序照 core。末级功放台、5 张概念图、2 + 3 分组与摘词是呈现派生，原文整句仍在各条里。core 另有 PA_CLASSES（5 类 × 3 字段），产品页未渲染，本板不引入，也不标效率百分比。')}</div>
-  `, { className: 's9-amp-concepts-panel', attrs: `aria-labelledby="amp-concepts-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.concepts, `${C.concepts} 条 · ${C.chain} + ${C.linear} 分组 · 原文照录`) })}`;
+  `, { className: 's9-amp-concepts-panel', attrs: `aria-labelledby="amp-concepts-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.concepts, `${C.concepts} 条 · ${C.chain} + ${C.linear} 分组 · 原文照录`) })}`;
 
   /* ---------- 02 使用要点 ---------- */
   const guardrail = `<div class="s9-amp-guardrail" role="list" aria-label="四条使用要点的边界顺序">
@@ -399,7 +399,7 @@ S9.B.pg_amplifier = () => {
     ${guardrail}
     <div class="s9-amp-tips">${S9.AMP_TIPS.map(S9.ampTipCard).join('')}</div>
     <div class="s9-amp-foot">${F.note('4 条逐字照录 ham_web_core::amplifier::PA_TIPS；短名（模式 / 驻波 / 推动 / 散热）、边界标签与 chips 都从原句截词，不改写原句。本页不列具体机型、功率、价格或散热方案。')}</div>
-  `, { className: 's9-amp-tips-panel', attrs: `aria-labelledby="amp-tips-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.tips, `${C.tips} 条 · 模式 → 驻波 → 推动 → 散热 · 原文照录`) })}`;
+  `, { className: 's9-amp-tips-panel', attrs: `aria-labelledby="amp-tips-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.tips, `${C.tips} 条 · 模式 → 驻波 → 推动 → 散热 · 原文照录`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -426,7 +426,7 @@ S9.B.pg_amplifier = () => {
       </div>
     </div>
     <div class="s9-amp-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-amp-after', attrs: `aria-labelledby="amp-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-amp-after', attrs: `aria-labelledby="amp-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.AMP_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -472,7 +472,7 @@ S9.B.pg_amplifier = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 14 段原文；末级台、压缩 / IMD 图与类别尺按容器缩放，页面无横向滚动。')}
     </div>
     <div class="s9-amp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-amp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-amp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -504,7 +504,7 @@ S9.B.pg_amplifier = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} × 2 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串。末级功放台、5 张概念图、2 + 3 分组、四道边界与摘词都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（CONCEPTS / OPERATING LIMITS）是设计标注，不是产品译文。')}
-  `, { className: 's9-amp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-amp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -526,7 +526,7 @@ S9.B.pg_amplifier = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-amplifier-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-amp-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-amp-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -544,7 +544,7 @@ S9.B.pg_amplifier = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-amp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FINAL STAGE', 'equipment 族 · 静态速查 + 关系图') })}`;
+  `, { className: 's9-amp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FINAL STAGE', 'equipment 族 · 静态速查 + 关系图') })}`;
 
   return `
   ${F.frame()}

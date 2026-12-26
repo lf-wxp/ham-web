@@ -353,7 +353,7 @@ S9.B.eme = () => {
       </div>
     </div>
     <div class="s9-eme-planner-foot">${F.note('本板读数是 OM89 / QF56 / 144 MHz / 5° / 2026-11-10 00:00 UTC 的示意样本；真实值由 core::eme_plan::plan 与 core::moon 现算，缺网格不硬算。')}</div>
-  `, { className: 's9-eme-planner', attrs: `aria-labelledby="em-p-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 计划器 / PLANNER', `${P.bands} 档频段 · 4 项输入 · 此刻读数`) })}`;
+  `, { className: 's9-eme-planner', attrs: `aria-labelledby="em-p-h" ${S9.attrI(2)}`, bodyClassName: '', tag: 'section', head: F.panelHead('01 计划器 / PLANNER', `${P.bands} 档频段 · 4 项输入 · 此刻读数`) })}`;
 
   /* ---------- 02 未来 24 小时 ---------- */
   const tablePanel = `${F.panel('', '', `
@@ -379,7 +379,7 @@ S9.B.eme = () => {
         ariaLabel: planner.table, colClasses: ['s9-eme-t-time'], monoCols: [1, 2, 3, 4, 5] },
     )}
     <div class="s9-eme-horizon-foot">${F.note('表从「此刻」起每隔 1 小时一行，不是钟点整点；只列仰角 ≥ 0° 的时刻。月球一直在地平线之下时显示「未来 24 小时月球一直在地平线之下。」，不补示例行。')}</div>
-  `, { className: 's9-eme-horizon', attrs: `aria-labelledby="em-t-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 未来 24 小时 / HORIZON', `${P.rows} 个时刻 · 只列月球在地平线之上`) })}`;
+  `, { className: 's9-eme-horizon', attrs: `aria-labelledby="em-t-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 未来 24 小时 / HORIZON', `${P.rows} 个时刻 · 只列月球在地平线之上`) })}`;
 
   /* ---------- 03 可用窗口 ---------- */
   const windowsPanel = `${F.panel('', '', `
@@ -401,14 +401,14 @@ S9.B.eme = () => {
     </div>
     <div class="s9-eme-windows-foot">${F.note('窗口列表不截断：24 小时扫描里一端最多两三个窗口，静默丢条目比多显示一行更糟。起点 / 终点被查询边界截断时，行内保留原文注记。')}</div>
     <p class="s9-eme-note">${escText(planner.note)}</p>
-  `, { className: 's9-eme-windows', attrs: `aria-labelledby="em-w-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 可用窗口 / WINDOWS', `本台 + 共同 · 1 分钟精度 · ${P.windows} 个窗口`) })}`;
+  `, { className: 's9-eme-windows', attrs: `aria-labelledby="em-w-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 可用窗口 / WINDOWS', `本台 + 共同 · 1 分钟精度 · ${P.windows} 个窗口`) })}`;
 
   /* ---------- 04 核心概念 ---------- */
   const concepts = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="em-c-h">核心概念：5 条</h3>
     <div class="s9-eme-concept-grid">${S9.EM_CONCEPTS.map(c => F.conceptCard('eme', c)).join('')}</div>
     <div class="s9-eme-concepts-foot">${F.note('五条按 core 源顺序：机制 → 损耗 → 窗口 → 衰落 → 极化；右侧读法键只摘原文里的词与数字（地球任意两地 / 250dB+ / 月球位置 + 多普勒 / 0.1～数 Hz / 圆极化）。')}</div>
-  `, { className: 's9-eme-concepts-panel', attrs: `aria-labelledby="em-c-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-eme-concepts-panel', attrs: `aria-labelledby="em-c-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 05 设备要求 ---------- */
   const requirements = `${F.panel('', '', `
@@ -416,14 +416,14 @@ S9.B.eme = () => {
     <div class="s9-eme-req-head s9-mono" aria-hidden="true"><span>#</span><span>项目 / 要求 / 说明</span><span>摘录</span></div>
     <ol class="s9-eme-req-list">${S9.EM_REQUIREMENTS.map(S9.emRequirementRow).join('')}</ol>
     <div class="s9-eme-reqs-foot">${F.note('三项按 core 源顺序；要求列是原文的整段短语，说明逐字照录。模式一项保留「JT65 已淘汰，两者是互不兼容的两种协议」这句边界。')}</div>
-  `, { className: 's9-eme-reqs', attrs: `aria-labelledby="em-r-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 设备要求 / REQUIREMENTS', `${P.requirements} 项 · 项目 / 要求 / 说明 · 原文照录`) })}`;
+  `, { className: 's9-eme-reqs', attrs: `aria-labelledby="em-r-h" ${S9.attrI(6)}`, bodyClassName: '', tag: 'section', head: F.panelHead('05 设备要求 / REQUIREMENTS', `${P.requirements} 项 · 项目 / 要求 / 说明 · 原文照录`) })}`;
 
   /* ---------- 06 操作要点 ---------- */
   const tips = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="em-o-h">操作要点：3 条</h3>
     <ol class="s9-eme-ops">${S9.EM_TIPS.map(t => F.tipRow('eme', t)).join('')}</ol>
     <div class="s9-eme-ops-foot">${F.note('三条按 core 源顺序；标签「模式 / 波段 / 对准」只摘每条正文里的词，不新增步骤。')}</div>
-  `, { className: 's9-eme-tips-panel', attrs: `aria-labelledby="em-o-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('06 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-eme-tips-panel', attrs: `aria-labelledby="em-o-h" ${S9.attrI(7)}`, bodyClassName: '', tag: 'section', head: F.panelHead('06 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 07 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -448,7 +448,7 @@ S9.B.eme = () => {
       </div>
     </div>
     <div class="s9-eme-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-eme-after', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('07 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-eme-after', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('07 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = `${F.panel('', '', `
@@ -460,7 +460,7 @@ S9.B.eme = () => {
       )}
     </div>
     ${F.note('计算是同步的：没有加载态、错误态或网络降级；「按此刻刷新」只重取时钟。缺网格 / 对方非法 / 无窗口都不补示例读数。')}
-  `, { className: 's9-eme-states', rawBody: true, head: F.panelHead('状态与空态 / STATES', `${S9.EM_STATES.length} 种 · 全部来自输入边界`) })}`;
+  `, { className: 's9-eme-states', flush: true, head: F.panelHead('状态与空态 / STATES', `${S9.EM_STATES.length} 种 · 全部来自输入边界`) })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-eme-wire" data-layout="${kind}" aria-hidden="true">
@@ -480,7 +480,7 @@ S9.B.eme = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-eme-layouts-foot">${F.note('本页有输入与同步计算，因此状态比静态速查页多：见上方「状态与空态」。版式只重排，不增删功能。')}</div>
-  `, { className: 's9-eme-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-eme-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -512,7 +512,7 @@ S9.B.eme = () => {
     ${F.note(contract.note)}
     ${F.note('链路仪、频段键、仰角剖面、窗口条与读法键都是版式层：core 只有 5 + 3 + 3 条原文与 plan() 的读数；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档（除当前台站网格）。')}
-  `, { className: 's9-eme-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-eme-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -530,7 +530,7 @@ S9.B.eme = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-eme-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 计算型速查 + 计划器') })}`;
+  `, { className: 's9-eme-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 计算型速查 + 计划器') })}`;
 
   return `
   ${F.frame()}

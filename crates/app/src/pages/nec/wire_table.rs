@@ -106,15 +106,16 @@ pub(super) fn WireTable(
           <div data-slot="nec-wires">
             <Table
               density=TableDensity::Compact
+              wrapper_class="md-table-edge"
               class="md-table-plain md-table-wires md-table-cards min-w-0 table-fixed sm:min-w-[600px]"
-              aria_label=Signal::derive(|| t("tools.nec-wire-geometry"))
+              aria_label=TextValue::i18n("tools.nec-wire-geometry")
             >
               <colgroup>
                 <col style="width:56px" />
                 <col span="6" style="width:68px" />
                 <col style="width:64px" />
                 <col style="width:48px" />
-                <col style="width:36px" />
+                <col style="width:48px" />
               </colgroup>
             <TableHead>
               <TableRow>

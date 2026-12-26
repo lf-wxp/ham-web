@@ -7,6 +7,7 @@ use ham_web_core::balun::{
 };
 
 use crate::i18n::{decimal_comma, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 /// 同一型号的两个词条必须成对，行数跟随 core 的材质清单。
 pub(super) const MIX_LABELS: [(&str, &str); BALUN_MIXES.len()] = [
@@ -16,8 +17,7 @@ pub(super) const MIX_LABELS: [(&str, &str); BALUN_MIXES.len()] = [
 ];
 
 pub(super) fn concept_count_text() -> String {
-  let count = BALUN_CONCEPTS.len();
-  tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
+  knowledge_parts::concept_count_text(BALUN_CONCEPTS.len())
 }
 
 pub(super) fn ratio_count_text() -> String {
@@ -26,8 +26,7 @@ pub(super) fn ratio_count_text() -> String {
 }
 
 pub(super) fn tip_count_text() -> String {
-  let count = BALUN_TIPS.len();
-  tp("knowledge.cw-tip-count", count, &[&count.to_string()])
+  knowledge_parts::tip_count_text(BALUN_TIPS.len())
 }
 
 pub(super) fn segment_count_text() -> String {

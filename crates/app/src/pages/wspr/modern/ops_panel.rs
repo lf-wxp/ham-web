@@ -3,20 +3,48 @@
 //! 面板口径 = 可读计数 + 分组（`4 条 · 功率 / 时间 / 核验 / 边界`）；四条正文逐字，
 //! 第 4 行是使用边界，单独用浅金底标出。
 
-use ham_web_core::wspr::WSPR_NOTES;
+use ham_web_core::wspr::{WP_NOTE_META, WSPR_NOTES};
 use leptos::prelude::*;
 
-use super::note_row::WpNoteRow;
 use super::notes_meta_text;
 use super::power_floor::WpPowerFloor;
+use crate::data::kt_tracked;
 use crate::i18n::t;
-use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
+use crate::kit_modern::knowledge_parts::{KeyedTipClasses, ModernKeyedTip};
+use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelTitleTag};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn WpOpsPanel() -> impl IntoView {
-  let rows = (0..WSPR_NOTES.len())
-    .map(|index| view! { <WpNoteRow index=index /> })
+  let classes = KeyedTipClasses {
+    row: "md-wp-note",
+    number: "md-wp-note-no md-mono",
+    main: "md-wp-note-main",
+    top: "md-wp-note-top",
+    tag: "md-wp-note-tag",
+    key: "md-wp-note-key md-mono",
+  };
+  let rows = WSPR_NOTES
+    .iter()
+    .enumerate()
+    .map(|(index, &text)| {
+      let meta = &WP_NOTE_META[index];
+      let boundary = meta
+        .boundary
+        .then(|| view! { <span class="md-wp-note-flag md-mono">"BOUNDARY"</span> }.into_any());
+      view! {
+        <ModernKeyedTip
+          classes=classes
+          no=meta.no
+          tone=meta.tone.as_str()
+          text=text
+          tag=meta.tag
+          read=meta.key
+          label_text=kt_tracked
+          boundary=boundary
+        />
+      }
+    })
     .collect_view();
 
   view! {
@@ -33,7 +61,7 @@ pub(super) fn WpOpsPanel() -> impl IntoView {
         <WpPowerFloor />
         <ol class="md-wp-notes">{rows}</ol>
       </div>
-      <ModernPanelFoot style=PanelFootStyle::Spaced>
+      <ModernPanelFoot>
         {move || t("knowledge.wspr-ops-foot")}
       </ModernPanelFoot>
     </ModernPanel>

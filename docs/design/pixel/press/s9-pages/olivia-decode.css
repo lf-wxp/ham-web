@@ -23,8 +23,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 10px;
-  margin-top: 6px;
+  gap: 8px 8px;
+  margin-top: 4px;
 }
 
 .s9-oli-title {
@@ -55,7 +55,7 @@
 }
 
 .s9-oli-count i {
-  padding: 0 5px;
+  padding: 0 4px;
   color: var(--line-strong);
   font-style: normal;
 }
@@ -72,7 +72,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 9px;
+  gap: 4px 8px;
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
@@ -96,7 +96,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -118,7 +118,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 8px;
+  gap: 4px 8px;
 }
 
 .s9-oli-head-tools-note {
@@ -140,7 +140,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 9px;
@@ -150,7 +150,7 @@
 .s9-oli-monitor-screen {
   position: relative;
   overflow: hidden;
-  padding: 10px 12px 8px;
+  padding: 8px 12px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--blue);
 }
@@ -188,7 +188,7 @@
 }
 
 .s9-oli-monitor-block {
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -215,8 +215,8 @@
 .s9-oli-blockstrip {
   display: grid;
   grid-template-columns: repeat(64, minmax(0, 1fr));
-  gap: 1px;
-  margin: 6px 0;
+  gap: 0px;
+  margin: 4px 0;
 }
 
 .s9-oli-blockstrip i {
@@ -237,7 +237,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-right: 1px solid var(--line);
 }
 
@@ -257,7 +257,7 @@
 }
 
 .s9-oli-panel-foot {
-  margin-top: 10px;
+  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
@@ -272,15 +272,15 @@
 .s9-oli-modes-pick {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .s9-oli-modes-eq {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 9px 10px;
+  gap: 2px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -301,7 +301,7 @@
 .s9-oli-modes-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-oli-modes-rack {
@@ -319,7 +319,7 @@
   grid-template-columns: 12px 106px 100px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -383,7 +383,7 @@
 .s9-oli-mode-cells span {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -417,7 +417,7 @@
 .s9-oli-drop-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-oli-intake-copy {
@@ -431,7 +431,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-left: 2px solid var(--line-strong);
   background: var(--surface-2);
   color: var(--muted);
@@ -448,8 +448,8 @@
 .s9-oli-mini {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 9px 10px;
+  gap: 4px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -458,7 +458,7 @@
 .s9-oli-mini-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-oli-mini-lamp {
@@ -481,14 +481,14 @@
 .s9-oli-mini-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .s9-oli-mini-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   color: var(--fg);
   font-size: 11px;
@@ -509,7 +509,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-oli-mini-note {
@@ -533,8 +533,8 @@
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 9px;
+  gap: 8px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -555,7 +555,7 @@
 .s9-oli-session-file {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -570,7 +570,7 @@
 .s9-oli-session-count {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   text-align: right;
 }
 
@@ -586,7 +586,7 @@
 }
 
 .s9-oli-tape {
-  margin-top: 10px;
+  margin-top: 8px;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--r3);
@@ -599,7 +599,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-bottom: 1px dashed var(--line-strong);
   color: var(--muted);
   font-size: 9px;
@@ -611,7 +611,7 @@
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 8px;
   align-items: baseline;
-  padding: 5px 12px;
+  padding: 4px 12px;
 }
 
 .s9-oli-tape-line:nth-child(even) {
@@ -637,13 +637,9 @@
   display: inline-block;
   width: 6px;
   height: 13px;
-  margin-left: 3px;
+  margin-left: 2px;
   background: var(--accent);
   vertical-align: -2px;
-}
-
-.s9-oli-result > .s9-oli-panel-foot {
-  margin-top: 9px;
 }
 
 .s9-oli-chain-body {
@@ -714,8 +710,8 @@
 }
 
 .s9-oli-stage p {
-  margin: 3px 0 0;
-  padding-right: 10px;
+  margin: 2px 0 0;
+  padding-right: 8px;
   color: var(--muted);
   font-size: 10.5px;
   line-height: 1.55;
@@ -732,7 +728,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -756,7 +752,7 @@
 .s9-oli-gate-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 8px;
 }
 
@@ -771,7 +767,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 9px;
@@ -788,7 +784,7 @@
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);
   gap: 8px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -806,6 +802,44 @@
   color: var(--muted);
   font-size: 10.5px;
   line-height: 1.5;
+}
+
+.s9-oli-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+}
+
+.s9-oli-after-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-right: 1px solid var(--line);
+}
+
+.s9-oli-after-cell:last-child {
+  border-right: 0;
+}
+
+.s9-oli-after-cell > span {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.s9-oli-after-cell b {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.s9-oli-after-cell p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
 }
 
 html[data-reduce='1'] .s9-oli-monitor-scan {
@@ -863,7 +897,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
   }
 
 .s9-oli-stage {
-    padding: 0 0 12px 22px;
+    padding: 0 0 12px 20px;
     border-right: 0;
     border-left: 1px solid var(--line);
   }
@@ -902,7 +936,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 .s9-oli-mode {
     grid-template-columns: 12px minmax(0, 1fr) 84px;
-    row-gap: 5px;
+    row-gap: 4px;
   }
 
 .s9-oli-mode-id {
@@ -934,7 +968,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 .s9-oli-tape-line {
     grid-template-columns: 26px minmax(0, 1fr);
-    padding: 4px 10px;
+    padding: 4px 8px;
   }
 
 .s9-oli-tape-line code {
@@ -943,7 +977,20 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 .s9-oli-why li {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1px;
+    gap: 0px;
+  }
+
+.s9-oli-after-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+.s9-oli-after-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+.s9-oli-after-cell:last-child {
+    border-bottom: 0;
   }
 }
 
@@ -984,7 +1031,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 #board[data-view='mobile'] .s9-oli-mode {
   grid-template-columns: 12px minmax(0, 1fr) 84px;
-  row-gap: 5px;
+  row-gap: 4px;
 }
 
 #board[data-view='mobile'] .s9-oli-mode-id {
@@ -1020,7 +1067,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 #board[data-view='mobile'] .s9-oli-tape-line {
   grid-template-columns: 26px minmax(0, 1fr);
-  padding: 4px 10px;
+  padding: 4px 8px;
 }
 
 #board[data-view='mobile'] .s9-oli-tape-line code {
@@ -1033,7 +1080,7 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 }
 
 #board[data-view='mobile'] .s9-oli-stage {
-  padding: 0 0 12px 22px;
+  padding: 0 0 12px 20px;
   border-right: 0;
   border-left: 1px solid var(--line);
 }
@@ -1058,7 +1105,20 @@ html[data-reduce='1'] .s9-oli-monitor-scan {
 
 #board[data-view='mobile'] .s9-oli-why li {
   grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
+  gap: 0px;
+}
+
+#board[data-view='mobile'] .s9-oli-after-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-oli-after-cell {
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#board[data-view='mobile'] .s9-oli-after-cell:last-child {
+  border-bottom: 0;
 }
 
 #board[data-view='mobile'] .s9-oli-monitor-grid {

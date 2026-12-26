@@ -1,5 +1,33 @@
 import { correctLetters, expect, option, test, wrongLetter } from "./fixtures";
 
+test("呼号抄收：模式可用方向键切换，回到摩尔斯后保留速度和输入", async ({ page }) => {
+  await page.goto("/callsign-copy");
+  const modes = page.getByRole("radiogroup", { name: "模式", exact: true });
+  const spelling = modes.getByRole("radio", { name: "字母解释法" });
+  const cw = modes.getByRole("radio", { name: "摩尔斯电码" });
+  const speed = page.getByRole("spinbutton", { name: "摩尔斯速度 WPM" });
+  const input = page.getByRole("textbox", { name: "呼号输入" });
+  await expect(modes.getByRole("radio")).toHaveCount(2);
+  await expect(spelling).toBeChecked();
+  await expect(cw).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "播放拼读" })).toBeVisible();
+  await input.fill("BG1");
+  await spelling.press("ArrowRight");
+  await expect(cw).toBeFocused();
+  await expect(cw).toBeChecked();
+  await expect(spelling).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "播放摩尔斯" })).toBeVisible();
+  await expect(speed).toHaveValue("15");
+  await speed.fill("24");
+  await cw.press("ArrowLeft");
+  await expect(spelling).toBeFocused();
+  await expect(spelling).toBeChecked();
+  await expect(speed).toHaveCount(0);
+  await cw.click();
+  await expect(speed).toHaveValue("24");
+  await expect(input).toHaveValue("BG1");
+});
+
 test("呼号抄收：输入判定后进入下一题", async ({ page }) => {
   await page.goto("/callsign-copy");
   await expect(page.getByRole("heading", { level: 1, name: "呼号抄收训练" })).toBeVisible();

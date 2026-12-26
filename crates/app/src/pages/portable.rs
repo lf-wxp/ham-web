@@ -25,7 +25,7 @@ pub fn PortablePage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("radio.main-programmes")}</h2>
-          <Table class="min-w-[640px] text-sm">
+          <Table aria_label=crate::ui::TextValue::i18n("radio.main-programmes") class="min-w-[640px] text-sm">
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.item")}</TableHeader>

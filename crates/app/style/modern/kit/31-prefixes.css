@@ -17,7 +17,7 @@
   .md-pfx-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     line-height: 1.55;
   }
 
@@ -30,7 +30,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    column-gap: 20px;
+    column-gap: var(--md-space-5);
     row-gap: 0;
   }
 
@@ -54,8 +54,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   .md-pfx-page .md-article-title {
@@ -91,7 +91,7 @@
   .md-pfx-scope {
     grid-column: 1;
     grid-row: 4;
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -114,7 +114,7 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   /* 设计板页头右侧的两枚标签同处一行（间隔 10px）：STATIC · 编译期 + 蓝调 SIG · INDEX。 */
@@ -122,7 +122,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
@@ -130,10 +130,10 @@
   .md-pfx-index {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
     max-width: 100%;
-    padding: 6px 10px;
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -151,19 +151,19 @@
     display: flex;
     flex: 1 1 auto;
     align-items: stretch;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
   }
 
   .md-pfx-index-row {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-height: 32px;
-    padding: 5px 9px;
+    padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid transparent;
     border-bottom: 2px solid transparent;
     border-radius: var(--md-r-sm);
@@ -203,8 +203,8 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding-left: 10px;
+    gap: var(--md-space-1);
+    padding-left: var(--md-space-2-5);
     border-left: 1px solid var(--md-border);
     color: var(--md-accent-ink);
     font-size: 13px;
@@ -223,11 +223,11 @@
     min-width: 0;
     /* 对齐设计板：登记册不带 panel body，面板自身给 14px 版心，面板头负外边距抵回通栏；
        组头与行的内边距再各自 16px。 */
-    padding-inline: 14px;
+    padding-inline: var(--md-space-3-5);
   }
 
   .md-pfx-register > .md-panel-head {
-    margin-inline: -14px;
+    margin-inline: calc(-1 * var(--md-space-3-5));
   }
 
   .md-pfx-register .md-panel-head-meta,
@@ -247,7 +247,7 @@
   }
 
   .md-pfx-region + .md-pfx-region {
-    margin-top: 24px;
+    margin-top: var(--md-space-6);
   }
 
   .md-pfx-region[data-on="1"] {
@@ -261,14 +261,14 @@
   .md-pfx-region-head {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 0 16px 10px;
+    gap: var(--md-space-2-5);
+    padding: 0 var(--md-space-4) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     transition: box-shadow var(--md-dur) var(--md-ease);
   }
 
   .md-pfx-region:first-child .md-pfx-region-head {
-    padding-top: 16px;
+    padding-top: var(--md-space-4);
   }
 
   .md-pfx-region[data-on="1"] .md-pfx-region-head {
@@ -304,18 +304,18 @@
   .md-pfx-rows {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: var(--md-space-6);
     margin: 0;
-    padding: 0 16px 12px;
+    padding: 0 var(--md-space-4) var(--md-space-3);
   }
 
   .md-pfx-row {
     display: grid;
     grid-template-columns: 136px minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: baseline;
     min-width: 0;
-    padding: 7px 0;
+    padding: var(--md-space-1-5) 0;
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -340,8 +340,8 @@
   .md-pfx-end {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-4);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
@@ -371,16 +371,16 @@
   .md-pfx-drill-body {
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--md-space-4);
     align-items: stretch;
   }
 
   .md-pfx-zone {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-height: 158px;
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -395,7 +395,7 @@
   .md-pfx-zone-readout {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-pfx-zone-no {
@@ -420,67 +420,34 @@
     line-height: 1.6;
   }
 
-  .md-pfx-score {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .md-pfx-zone .md-judge-scores {
     margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--md-border);
-    color: var(--md-fg-muted);
+    padding-top: var(--md-space-2-5);
     font-size: 12px;
-  }
-
-  .md-pfx-score-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-
-  .md-pfx-score-item i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--md-fg-muted);
-  }
-
-  .md-pfx-score-item[data-tone="right"]:not([data-zero="1"]) i {
-    background-color: var(--md-green);
-  }
-
-  .md-pfx-score-item[data-tone="wrong"]:not([data-zero="1"]) i {
-    background-color: var(--md-danger);
-  }
-
-  .md-pfx-score-item b {
-    color: var(--md-fg);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
   }
 
   .md-pfx-drill-main {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
   .md-pfx-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-pfx-option {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--md-space-2);
     width: 100%;
     height: auto;
     min-height: 32px;
-    padding: 7px 12px;
+    padding: var(--md-space-1-5) var(--md-space-3);
     border: 1px solid var(--md-border-control);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -533,7 +500,7 @@
   .md-pfx-option-flag {
     flex: none;
     margin-left: auto;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -552,79 +519,16 @@
     color: var(--md-danger-ink);
   }
 
-  .md-pfx-feedback {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    min-height: 40px;
-    padding-top: 10px;
-    border-top: 1px solid var(--md-border);
-  }
-
-  /* 判定 + 映射是 live region；「下一题」留在它外面，避免读屏把按钮文案一并播报。 */
-  .md-pfx-feedback-live {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .md-pfx-verdict {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--md-fg-muted);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .md-pfx-verdict-icon {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .md-pfx-verdict-icon svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-  }
-
-  .md-pfx-feedback[data-tone="right"] .md-pfx-verdict {
-    color: var(--md-green-ink);
-  }
-
-  .md-pfx-feedback[data-tone="wrong"] .md-pfx-verdict {
-    color: var(--md-danger-ink);
-  }
-
-  .md-pfx-answer {
-    color: var(--md-fg-muted);
-    font-size: 12.5px;
-    line-height: 1.5;
-  }
-
-  .md-pfx-next-wrap {
-    display: inline-flex;
-    margin-left: auto;
-  }
-
-  .md-pfx-next-wrap .md-btn {
-    white-space: nowrap;
-  }
-
   /* 对齐设计板：答前的幽灵下一题保留控件描边（`--line-control`），与选项同档字重 400；
      答后切回唯一实心主行动（`Default`，700）。 */
-  .md-pfx-next-wrap .md-btn-ghost {
+  .md-pfx-drill .md-judge-next .md-btn-ghost {
     border-color: var(--md-border-control);
     color: var(--md-fg);
     font-weight: 400;
   }
 
   /* 设计板按钮里的箭头盒是 14px（产品默认 20px，会把按钮撑宽 6px）。 */
-  .md-pfx-next-wrap .md-btn[data-arrow]::after {
+  .md-pfx-drill .md-judge-next .md-btn[data-arrow]::after {
     width: 14px;
     height: 14px;
   }
@@ -678,7 +582,7 @@
       grid-row: 5;
       align-self: auto;
       justify-self: stretch;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
       padding-left: 0;
     }
 
@@ -701,7 +605,7 @@
 
     .md-pfx-row {
       grid-template-columns: 118px minmax(0, 1fr);
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-pfx-drill-body {
@@ -711,8 +615,8 @@
     .md-pfx-zone {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 10px;
-      row-gap: 4px;
+      column-gap: var(--md-space-2-5);
+      row-gap: var(--md-space-1);
       min-height: 0;
       align-items: baseline;
     }
@@ -730,9 +634,9 @@
       grid-column: 2;
     }
 
-    .md-pfx-score {
+    .md-pfx-zone .md-judge-scores {
       grid-column: 1 / -1;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
 
     .md-pfx-zone-no {
@@ -743,25 +647,25 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .md-pfx-feedback {
+    .md-pfx-drill .md-judge-band {
       align-items: flex-start;
     }
 
-    .md-pfx-feedback-live {
+    .md-pfx-drill .md-judge-live {
       flex: 1 1 100%;
       align-items: flex-start;
     }
 
-    .md-pfx-answer {
+    .md-pfx-drill .md-judge-answer:not(:empty) {
       flex: 1 1 100%;
     }
 
-    .md-pfx-next-wrap {
+    .md-pfx-drill .md-judge-next {
       width: 100%;
       margin-left: 0;
     }
 
-    .md-pfx-next-wrap .md-btn {
+    .md-pfx-drill .md-judge-next .md-btn {
       width: 100%;
       justify-content: center;
     }
@@ -778,8 +682,8 @@
     }
 
     .md-pfx-index {
-      gap: 6px;
-      padding: 6px 8px;
+      gap: var(--md-space-1-5);
+      padding: var(--md-space-1-5) var(--md-space-2);
     }
 
     .md-pfx-index-label {
@@ -787,12 +691,12 @@
     }
 
     .md-pfx-index-jump {
-      padding-left: 6px;
+      padding-left: var(--md-space-1-5);
       font-size: 12px;
     }
 
     .md-pfx-region-head {
-      padding: 0 12px 8px;
+      padding: 0 var(--md-space-3) var(--md-space-2);
     }
 
     /* 设计板手机版首组头不带 16px 上内距（`#board[data-view='mobile'] .s9-pfx-region-head` 压过首组规则）。 */
@@ -805,13 +709,13 @@
     }
 
     .md-pfx-rows {
-      padding: 0 12px 10px;
+      padding: 0 var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-pfx-row {
       grid-template-columns: 112px minmax(0, 1fr);
-      gap: 8px;
-      padding: 6px 0;
+      gap: var(--md-space-2);
+      padding: var(--md-space-1-5) 0;
     }
 
     .md-pfx-prefix {
@@ -823,14 +727,14 @@
     }
 
     .md-pfx-drill-body {
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     /* 设计板手机版：面板头允许换行、口径 meta 折到第二行并右对齐（通用现代风 <480
        会把 meta 视觉收起）；行高/间距按板上移动壳的 `flex-wrap + row-gap: 2px`。 */
     .md-pfx-page .md-panel-head {
       flex-wrap: wrap;
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     .md-pfx-page .md-panel-head-meta {

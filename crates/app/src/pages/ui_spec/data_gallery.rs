@@ -96,7 +96,7 @@ pub fn DataGallery() -> impl IntoView {
               let mode_sort = sort(2);
               view! {
               <Table
-                aria_label=Signal::derive(move || t("design.comp-table-title"))
+                aria_label=crate::ui::TextValue::i18n("design.comp-table-title")
                 class=cls
               >
                 <TableHead>
@@ -173,7 +173,7 @@ pub fn DataGallery() -> impl IntoView {
               {if modern { "TableDensity::Compact" } else { "TableEmpty" }}
             </code>
             <Table
-              aria_label=Signal::derive(move || t("design.comp-table-compact"))
+              aria_label=crate::ui::TextValue::i18n("design.comp-table-compact")
               density=TableDensity::Compact
               class="min-w-[640px]"
             >

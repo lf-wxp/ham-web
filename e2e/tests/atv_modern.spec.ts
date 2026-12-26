@@ -473,6 +473,7 @@ for (const locale of ["zh", "en", "es"] as const) {
           const label = tag.getBoundingClientRect();
           const text = row.querySelector(".md-atv-check-text")!.getBoundingClientRect();
           return {
+            inset: [getComputedStyle(row).paddingLeft, getComputedStyle(row).paddingRight],
             textLeft: text.left,
             wraps: tag.clientHeight > parseFloat(getComputedStyle(tag).lineHeight),
             sameLine: text.top < label.bottom,
@@ -523,6 +524,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.checks, tag).toHaveLength(TIPS.length);
       for (const [i, row] of layout.checks.entries()) {
         const id = `${tag} 清单第 ${i + 1} 行`;
+        expect.soft(row.inset, `${id} 对齐仪器面板内沿`).toEqual(["14px", "14px"]);
         if (layout.subgrid) expect.soft(row.wraps, `${id} 长标签完整展示`).toBe(false);
         expect.soft(row.sameLine, id).toBe(width >= 720);
         expect.soft(row.gap, `${id} 标签与正文间距`).toBeGreaterThanOrEqual(width >= 720 ? 14 : 4);

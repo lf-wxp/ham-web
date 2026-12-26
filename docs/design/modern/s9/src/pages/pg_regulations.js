@@ -214,7 +214,7 @@ S9.B.pg_regulations = () => {
     </div>
     <div class="s9-reg-classes">${levels.map(classCard).join('')}</div>
     <div class="s9-reg-panel-foot">${F.note('类别标签与「关键差异」为呈现派生；每张卡下方的原文逐字照录 LICENSE_LEVELS，数字与标点不改。')}</div>
-  `, { className: 's9-reg-classes-panel', attrs: `aria-labelledby="reg-classes-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 / 操作证等级', `CLASS · ${tot.levels} 类 · 原文照录`) })}`;
+  `, { className: 's9-reg-classes-panel', attrs: `aria-labelledby="reg-classes-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 / 操作证等级', `CLASS · ${tot.levels} 类 · 原文照录`, { id: 'reg-classes-h' }) })}`;
 
   /* ── 02 管理要点：两栏规程 + 例外通栏 ── */
   const ruleCard = (rule) => `<article class="s9-reg-rule" data-tone="${rule.tone}">
@@ -263,7 +263,7 @@ S9.B.pg_regulations = () => {
     </div>
     ${exceptionHtml}
     <div class="s9-reg-panel-foot">${F.note('三阶段分组与 2 字阶段标签（设台 / 识别 / 使用 / 通联 / 禁则 / 例外）为呈现派生；组内保持 REGULATIONS 原序，正文逐字照录。')}</div>
-  `, { className: 's9-reg-rules-panel', attrs: `aria-labelledby="reg-rules-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 / 管理要点', `RULES · ${tot.rules} 条 · 三个阶段`) })}`;
+  `, { className: 's9-reg-rules-panel', attrs: `aria-labelledby="reg-rules-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 / 管理要点', `RULES · ${tot.rules} 条 · 三个阶段`, { id: 'reg-rules-h' }) })}`;
 
   /* ── 03 合规要点：开台前四条，静态清单 ── */
   const checkCard = (tip, i) => `<article class="s9-reg-check" data-key="${i === 0 ? 1 : 0}">
@@ -277,7 +277,7 @@ S9.B.pg_regulations = () => {
   const tipsPanel = `${F.panel('', '', `
     <div class="s9-reg-checks">${tips.map(checkCard).join('')}</div>
     <div class="s9-reg-panel-foot">${F.note('左侧 2 字标签为呈现派生；右侧逐字照录 REG_TIPS。此处不是勾选控件，没有已读 / 完成状态。')}</div>
-  `, { className: 's9-reg-tips-panel', attrs: `aria-labelledby="reg-tips-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 / 合规要点', `PRE-FLIGHT · ${tot.tips} 条 · 只读清单`) })}`;
+  `, { className: 's9-reg-tips-panel', attrs: `aria-labelledby="reg-tips-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 / 合规要点', `PRE-FLIGHT · ${tot.tips} 条 · 只读清单`, { id: 'reg-tips-h' }) })}`;
 
   /* ── 溯源 ── */
   const provenance = `<div class="s9-reg-provenance" ${S9.attrI(5)}>
@@ -322,7 +322,7 @@ S9.B.pg_regulations = () => {
       </div>
     </div>
     <div class="s9-reg-after-foot">${F.note('两个页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题干与选项。')}</div>
-  `, { className: 's9-reg-after', attrs: `aria-labelledby="reg-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变') })}`;
+  `, { className: 's9-reg-after', attrs: `aria-labelledby="reg-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变', { id: 'reg-after-h' }) })}`;
 
   /* ── 设计板专用：版式 / 契约 / 族级 ── */
   const wire = (kind) => `<div class="s9-reg-wire" data-layout="${kind}" aria-hidden="true">
@@ -344,7 +344,7 @@ S9.B.pg_regulations = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；无候选时自测整块不出现，相关主题保持 3 条。', 'after')}
     </div>
     <div class="s9-reg-layouts-foot">${F.note('本页没有输入、筛选、排序、详情、存储或请求，因此没有加载 / 错误 / 空态可画；唯一可空的是页尾题库自测。')}</div>
-  `, { className: 's9-reg-layouts-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-reg-layouts-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-reg-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -369,7 +369,7 @@ S9.B.pg_regulations = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('本页是编译期常量，3 + 6 + 4 条恒非空（regulations_data_populated 断言）；页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约。')}
-  `, { className: 's9-reg-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-reg-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-reg-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -386,7 +386,7 @@ S9.B.pg_regulations = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-reg-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'advanced 族 · 进阶速查') })}`;
+  `, { className: 's9-reg-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'advanced 族 · 进阶速查') })}`;
 
   return `
   ${F.frame()}

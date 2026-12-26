@@ -435,7 +435,7 @@ S9.B.pg_muf = () => {
       <div class="s9-muf-curve-axis s9-mono" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
     </div>
     <div class="s9-muf-matrix-foot">${F.note(`矩阵取 OM89 → IO91 / 10 月 / SSN 100 的示意样本（按 core 同款简化公式生成）；格内五档为可靠度 0 / <25 / <50 / <75 / ≥75%。产品在浏览器本地逐时计算，不请求后端。最佳时刻 ${String(S.bestHour).padStart(2, '0')}:00 UTC 由 24 个时刻的可用波段可靠度之和取最大、并列取较早者；推荐取该时刻可靠度前 4，少于 4 条按实际条数显示。`)}</div>
-  `, { className: 's9-muf-matrix', attrs: `aria-label="01 24 小时开通窗口" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 24 小时开通窗口 / OPENING MATRIX', `${bands} 波段 × 24 时刻 · 本地计算`) })}`;
+  `, { className: 's9-muf-matrix', attrs: `aria-label="01 24 小时开通窗口" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 24 小时开通窗口 / OPENING MATRIX', `${bands} 波段 × 24 时刻 · 本地计算`) })}`;
 
   /* ---------- 02 点对点 ---------- */
   const p2pBands = S.rows.map(row => S9.mufBar(row.band, S9.mufPct(row.cells[10]), row.cells[10] <= 0)).join('');
@@ -460,24 +460,17 @@ S9.B.pg_muf = () => {
       <div class="s9-muf-p2p-bands" role="group" aria-label="10 个 HF 波段的可用性与可靠度">${p2pBands}</div>
     </div>
     <div class="s9-muf-matrix-foot">${F.note('结果为示意样本；真实值来自 /api/voacap。指定时刻后按路径中点日照修正，未指定时按最佳时段估算；接口不可用时只在结果区显示原文提示，参数与矩阵不受影响。')}</div>
-  `, { className: 's9-muf-p2p', attrs: `aria-label="02 点对点传播预测" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 点对点传播预测 / POINT-TO-POINT', '按需 · /api/voacap') })}`;
+  `, { className: 's9-muf-p2p', attrs: `aria-label="02 点对点传播预测" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 点对点传播预测 / POINT-TO-POINT', '按需 · /api/voacap') })}`;
 
   /* ---------- 03 核心概念 ---------- */
-  const concept = (x) => `<article class="s9-muf-concept" data-tone="${x.tone}">
-    <div class="s9-muf-concept-top">
-      <span class="s9-muf-concept-no s9-mono">${escText(x.no)}</span>
-      <span class="s9-muf-concept-en s9-mono">${escText(x.en)}</span>
-    </div>
-    <h3>${escText(x.term)}</h3>
-    <p>${escText(x.text)}</p>
-    ${x.no === '03' ? `<div class="s9-muf-owf" aria-hidden="true"><span class="s9-muf-owf-rail"><i style="--pct:85%"></i></span><span class="s9-muf-owf-axis s9-mono"><i>MUF 100%</i><i>OWF 85%</i></span></div>` : ''}
-    <div class="s9-muf-concept-key s9-mono">${escText(x.key)}</div>
-  </article>`;
+  const owf = `<div class="s9-muf-owf" aria-hidden="true"><span class="s9-muf-owf-rail"><i style="--pct:85%"></i></span><span class="s9-muf-owf-axis s9-mono"><i>MUF 100%</i><i>OWF 85%</i></span></div>`;
 
   const concepts = `${F.panel('', '', `
-    <div class="s9-muf-concept-grid">${S9.MUF_CONCEPTS.map(concept).join('')}</div>
+    <div class="s9-muf-concept-grid">${S9.MUF_CONCEPTS.map(c => F.conceptCard('muf', c, {
+      keyOnly: true, figure: c.no === '03' ? owf : '',
+    })).join('')}</div>
     <div class="s9-muf-matrix-foot">${F.note('四条按 core 源顺序：MUF → LUF → OWF → VOACAP；摘录键只取原文里的词与数字，85% 刻度只表 OWF 与 MUF 的比例。')}</div>
-  `, { className: 's9-muf-concepts', attrs: `aria-label="03 核心概念" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 核心概念 / CONCEPTS', `${c} 条 · 原文照录`) })}`;
+  `, { className: 's9-muf-concepts', attrs: `aria-label="03 核心概念" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 核心概念 / CONCEPTS', `${c} 条 · 原文照录`) })}`;
 
   /* ---------- 04 波段建议 ---------- */
   const advice = (x) => `<li class="s9-muf-adv" data-tone="${x.tone}">
@@ -493,7 +486,7 @@ S9.B.pg_muf = () => {
   const advices = `${F.panel('', '', `
     <ol class="s9-muf-adv-list">${S9.MUF_ADVICE.map(advice).join('')}</ol>
     <div class="s9-muf-matrix-foot">${F.note('四条按 core 源顺序；条件、波段与建议句只摘原文。时段色标只做扫读，不表示本页预测结果。')}</div>
-  `, { className: 's9-muf-advice', attrs: `aria-label="04 波段选择建议" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 波段选择建议 / BAND ADVICE', `${a} 条 · 条件 → 波段`) })}`;
+  `, { className: 's9-muf-advice', attrs: `aria-label="04 波段选择建议" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 波段选择建议 / BAND ADVICE', `${a} 条 · 条件 → 波段`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -512,7 +505,7 @@ S9.B.pg_muf = () => {
       </div>
     </div>
     <div class="s9-muf-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-muf-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-muf-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('05 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -556,7 +549,7 @@ S9.B.pg_muf = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-muf-layouts-foot">${F.note('矩阵是 24 个时刻 × 10 波段的连续读数，窄屏只横滑、不折行；每格保持 24×24，避免旧页 390 下 19.3px 的点击目标。')}</div>
-  `, { className: 's9-muf-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-muf-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -588,7 +581,7 @@ S9.B.pg_muf = () => {
     ${F.note(contract.note)}
     ${F.note('闸门尺、矩阵五档、选中环、推荐条与时段色标都是版式层：core 只有 10 个波段、24 个时刻的可靠度、4 条概念与 4 条建议；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-muf-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-muf-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -606,7 +599,7 @@ S9.B.pg_muf = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-muf-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 预测台 + 静态速查') })}`;
+  `, { className: 's9-muf-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 预测台 + 静态速查') })}`;
 
   return `
   ${F.frame()}

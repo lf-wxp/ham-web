@@ -212,7 +212,7 @@ S9.B.pg_sstv = () => {
   const anatomy = `${F.panel('', '', `
     <div class="s9-sv-concepts">${concepts.map(conceptCard).join('')}</div>
     <div class="s9-sv-panel-foot">${F.note('四张卡按 core 顺序排列，编号只是索引；概念标签（整帧 / 像素 / 每行 / 模式）取自各自说明，图示只表达概念形态，不表示真实频率、比特值或帧结构。')}</div>
-  `, { className: 's9-sv-anatomy', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('扫描解剖 / SCAN ANATOMY', `${concepts.length} 概念 · 术语与说明逐字照录`) })}`;
+  `, { className: 's9-sv-anatomy', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('扫描解剖 / SCAN ANATOMY', `${concepts.length} 概念 · 术语与说明逐字照录`) })}`;
 
   const modeRow = ([name, res, desc], i) => {
     const meta = S9.SSTV_MODE_META[i];
@@ -246,7 +246,7 @@ S9.B.pg_sstv = () => {
     </div>
     <div class="s9-sv-modes">${modes.map(modeRow).join('')}</div>
     <div class="s9-sv-panel-foot">${F.note('时间尺按秒线性排布，条长是「约 N 秒」的比例呈现，不是扫描波形；分辨率与时长逐字取自读数列，说明整句照录。行序即 core 顺序（按族排列），不是按时长排序。')}</div>
-  `, { className: 's9-sv-ruler', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('模式尺 / MODE RULER', `${modes.length} 模式 · 3 字段 · 0–270 秒`) })}`;
+  `, { className: 's9-sv-ruler', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('模式尺 / MODE RULER', `${modes.length} 模式 · 3 字段 · 0–270 秒`) })}`;
 
   const splitFreq = (raw) => {
     const hit = raw.match(/^(.+?)（(LSB|USB)）$/);
@@ -268,22 +268,13 @@ S9.B.pg_sstv = () => {
   const bands = `${F.panel('', '', `
     <div class="s9-sv-band-list">${freqs.map(bandRow).join('')}</div>
     <div class="s9-sv-panel-foot">${F.note('频率与括号里的边带逐字照录 core；桌面右侧 chip 只是同一段文字的扫读重复（窄屏隐藏，括号已含边带），不新增频点。波段徽标取自第一列；行序即 core 顺序，不是频谱实测；不新增频道间隔。')}</div>
-  `, { className: 's9-sv-bands', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('波段梯 / BAND STACK', `${freqs.length} 个波段 · 3.845 → 28.680 MHz`) })}`;
-
-  const tipRow = (text, i) => {
-    const meta = S9.SSTV_TIP_META[i];
-    return `<article class="s9-sv-tip" data-domain="${meta.domain}">
-      <span class="s9-sv-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-      <span class="s9-sv-tip-tag">${meta.label}</span>
-      <p class="s9-sv-tip-text">${escText(text)}</p>
-      <span class="s9-sv-tip-key s9-mono">${escText(meta.key)}</span>
-    </article>`;
-  };
+  `, { className: 's9-sv-bands', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('波段梯 / BAND STACK', `${freqs.length} 个波段 · 3.845 → 28.680 MHz`) })}`;
 
   const notes = `${F.panel('', '', `
-    <div class="s9-sv-notes">${tips.map(tipRow).join('')}</div>
+    <div class="s9-sv-notes">${tips.map((text, i) =>
+      F.tipRow('sv', { text, ...S9.SSTV_TIP_META[i] }, { index: i })).join('')}</div>
     <div class="s9-sv-panel-foot">${F.note('操作域标签与关键词 chip 取自条文原文，仅用于扫读；四条条文逐字照录 core。接收条不是待办，不保存勾选状态。')}</div>
-  `, { className: 's9-sv-notes-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('接收条 / RX NOTES', `${tips.length} 条 · ${S9.SSTV_TIP_META.length} 个操作域`) })}`;
+  `, { className: 's9-sv-notes-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('接收条 / RX NOTES', `${tips.length} 条 · ${S9.SSTV_TIP_META.length} 个操作域`) })}`;
 
   const deck = `<div class="s9-sv-deck">${bands}${notes}</div>`;
 
@@ -309,7 +300,7 @@ S9.B.pg_sstv = () => {
       </div>
     </div>
     <div class="s9-sv-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-sv-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-sv-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-sv-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -330,7 +321,7 @@ S9.B.pg_sstv = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-sv-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-sv-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-sv-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-sv-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -355,7 +346,7 @@ S9.B.pg_sstv = () => {
     ${F.note(contract.note)}
     ${F.note('时间尺、族标签、概念图示、波段徽标、侧带 chip、操作域与关键词 chip 都是版式层：core 只有概念 / 频率 / 模式 / 要点四组原文；派生层不改写任何读数。core 另有 SSTV_TONES（5 条音频约定），现行页面未渲染，本板不引入。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-sv-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sv-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-sv-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -372,7 +363,7 @@ S9.B.pg_sstv = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sv-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-sv-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

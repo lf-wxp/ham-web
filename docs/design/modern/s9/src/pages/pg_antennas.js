@@ -261,14 +261,6 @@ S9.anRuler = () => {
   </div>`;
 };
 
-S9.anReadout = (value, unit, label, sub) => F.readoutCard('an', value, unit, label, sub, null, {
-  className: 's9-an-readout',
-  plainValue: true,
-  labelTag: 'div',
-  subTag: 'div',
-  role: false,
-});
-
 /* ---------- 渲染：01 型式册 ---------- */
 
 S9.anCard = (t) => `<article class="s9-an-card" id="${S9.anSlug(t.abbr)}" data-an-card="${escText(t.abbr)}" data-fam="${t.fam}" tabindex="-1" aria-labelledby="${S9.anSlug(t.abbr)}-name">
@@ -345,12 +337,12 @@ S9.B.pg_antennas = () => {
     </div>
     <div class="s9-an-head-side">${S9.anRuler()}</div>
   </div>
-  <div class="s9-an-readouts" ${S9.attrI(2)}>
-    ${S9.anReadout(count, '型', '天线型式', `${famCount} 族 · 全表`)}
-    ${S9.anReadout(famCount, '族', '族', '基础偶极 → 参考基准')}
-    ${S9.anReadout(theoryCount, '条', '理论要点', '读表口径')}
-    ${S9.anReadout(spanHi - spanLo, 'dB', '增益跨度', `${spanLo}…+${spanHi} dBi`)}
-  </div>`;
+  ${F.readoutStrip('an', [
+    [count, '型', '天线型式', `${famCount} 族 · 全表`],
+    [famCount, '族', '族', '基础偶极 → 参考基准'],
+    [theoryCount, '条', '理论要点', '读表口径'],
+    [spanHi - spanLo, 'dB', '增益跨度', `${spanLo}…+${spanHi} dBi`],
+  ], 2, 'measured')}`;
 
   const legend = `<div class="s9-an-legend">
     ${S9.AN_FAMILIES.map((f) => `<span class="s9-an-legitem" data-fam="${f.key}"><i></i>${escText(f.name)}<b class="s9-mono">${S9.anFamilyTypes(f.key).length}</b></span>`).join('')}
@@ -362,13 +354,13 @@ S9.B.pg_antennas = () => {
     ${legend}
     <div class="s9-an-families">${S9.AN_FAMILIES.map(S9.anFamily).join('')}</div>
     <div class="s9-an-foot">${F.note('21 型全部来自 ham_web_core::antennas::ANTENNAS；单测 antennas_have_svg_and_meta 保证每条简图、增益、适用、简述非空，antennas_cover_every_common_type 钉住 21 个缩写不缺不重。')}</div>
-  `, { className: 's9-an-register', attrs: `aria-label="01 型式册" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.register, `${famCount} 族 · ${count} 型 · 全部示意简图`) })}`;
+  `, { className: 's9-an-register', attrs: `aria-label="01 型式册" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.AN_TEXT.register, `${famCount} 族 · ${count} 型 · 全部示意简图`) })}`;
 
   const picker = `${F.panel('', '', `
     <p class="s9-an-intro">四个常问的取舍各给一组已有型式，点名称跳到上面的卡片。归类只依据每条的「适用」原文，不表示推荐顺序，也不是新的筛选能力。</p>
     <div class="s9-an-picks">${S9.AN_PICK.map(S9.anPickRow).join('')}</div>
     <div class="s9-an-foot">${F.note('例如「空间受限」取磁环的「空间受限 / 阳台」、半波垂直偶极的「场地受限」、J 型的「不用地网」与鞭状的「手台 / 车台」；「只想接收」取 K9AY、贝伐列奇与环形的「接收 / 测向」。原文仍在各自卡片上。')}</div>
-  `, { className: 's9-an-picker', attrs: `aria-label="02 用途索引" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.picker, `${S9.AN_PICK.length} 问 · ${jumpCount} 个跳转入口`) })}`;
+  `, { className: 's9-an-picker', attrs: `aria-label="02 用途索引" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.AN_TEXT.picker, `${S9.AN_PICK.length} 问 · ${jumpCount} 个跳转入口`) })}`;
 
   const theory = `${F.panel('', '', `
     <p class="s9-an-intro">这 ${theoryCount} 条不是按型式分组的选型建议，而是读上面那张表的口径：为什么增益不能直接当作效果比较、为什么小天线必然窄带、接收灵敏度还取决于噪声。公式片段从原文中抽出，正文逐字保留。</p>
@@ -380,7 +372,7 @@ S9.B.pg_antennas = () => {
       </div>
     </div>`).join('')}</div>
     <div class="s9-an-foot">${F.note('6 条要点来自 ham_web_core::antennas::ANTENNA_THEORY，顺序照录；与型式没有一一对应关系，本页不新增关联表。')}</div>
-  `, { className: 's9-an-theory', attrs: `aria-label="03 理论要点" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.theoryTitle, `${theoryCount} 条 · 原文照录`) })}`;
+  `, { className: 's9-an-theory', attrs: `aria-label="03 理论要点" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead(S9.AN_TEXT.theoryTitle, `${theoryCount} 条 · 原文照录`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-an-after-body">
@@ -403,7 +395,7 @@ S9.B.pg_antennas = () => {
         <p class="s9-note">产品页 AntennasPage 只挂 PageHeader / 卡片网格 / ConceptsSection，未使用 ProvenanceNote；型式与要点均为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-an-after', attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.after, '路由外壳 · 页面内无溯源行') })}`;
+  `, { className: 's9-an-after', attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.AN_TEXT.after, '路由外壳 · 页面内无溯源行') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -441,7 +433,7 @@ S9.B.pg_antennas = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：6 行尺、21 张卡、6 条要点、4 个用途行；不折成第二套卡片，不横向滚。')}
     </div>
     <div class="s9-an-layouts-foot">${F.note('旧页只有一套三列卡片，没有族分组；新页仍只有一套信息结构（族 → 型式），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-an-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-an-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -468,7 +460,7 @@ S9.B.pg_antennas = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('21 条字段是 core 的编译期表；族、增益区间与用途索引是呈现派生，不改写任何读数。')}
-  `, { className: 's9-an-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-an-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -487,7 +479,7 @@ S9.B.pg_antennas = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antennas-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-an-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-an-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -505,7 +497,7 @@ S9.B.pg_antennas = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-an-familyref', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查 + 图示') })}`;
+  `, { className: 's9-an-familyref', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查 + 图示') })}`;
 
   return `
   ${F.frame()}

@@ -213,7 +213,7 @@ S9.B.indexref = () => {
       ${chapters.map(chapter).join('')}
       <div class="s9-form-end"><span>公式台完 · ${totalRows} 条</span></div>
     </div>
-  `, { className: 's9-form-bench', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('公式台 / BENCH', `${FORMULA_DATA.length} 组公式 + ${UNIT_DATA.length} 组换算 · ${totalRows} 条`) })}`;
+  `, { className: 's9-form-bench', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('公式台 / BENCH', `${FORMULA_DATA.length} 组公式 + ${UNIT_DATA.length} 组换算 · ${totalRows} 条`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-form-after-body">
@@ -229,7 +229,7 @@ S9.B.indexref = () => {
       </div>
     </div>
     <div class="s9-form-after-foot">${F.note('这两块不属于本页数据契约；顺序与行为保持不变，设计不改它们。')}</div>
-  `, { className: 's9-form-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳追加 · 行为不变') })}`;
+  `, { className: 's9-form-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳追加 · 行为不变') })}`;
 
   const demoRow = (opt = {}) => `<div class="s9-form-row">
     <span class="s9-form-row-no s9-mono" aria-hidden="true">01</span>
@@ -282,7 +282,7 @@ S9.B.indexref = () => {
       </div>
     </div>
     ${F.note('长公式（如「波形有效值」）整行换行、不裁切；KaTeX 可用时按 data-tex 排版，否则回退 Unicode 表达式。')}
-  `, { className: 's9-form-states-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 悬停聚焦 · 仅展示 · 章节定位') })}`;
+  `, { className: 's9-form-states-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 悬停聚焦 · 仅展示 · 章节定位') })}`;
 
   const contract = `${F.panel('', '', `
     <div class="s9-form-contract-body">
@@ -305,7 +305,7 @@ S9.B.indexref = () => {
       ${F.note('计数全部由 FORMULA_DATA / UNIT_DATA 长度与 tool 派生；改内容不用改读数。')}
       ${F.note('设计板用 Unicode 表达式展示；产品启用 KaTeX 时渲染 data-tex，两者是同一公式的两种排版。')}
     </div>
-  `, { className: 's9-form-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', '静态 · 编译期') })}`;
+  `, { className: 's9-form-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', '静态 · 编译期') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-form-family-body">
@@ -318,7 +318,7 @@ S9.B.indexref = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-form-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-form-family', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

@@ -5,7 +5,8 @@ use leptos::prelude::*;
 
 use super::line_row::FlLineRow;
 use super::{group_meta, group_rows};
-use crate::i18n::{t, tp};
+use crate::i18n::t;
+use crate::kit_modern::knowledge_parts;
 
 #[component]
 pub(super) fn FlLineGroup(group: FeedlineGroup) -> impl IntoView {
@@ -22,7 +23,7 @@ pub(super) fn FlLineGroup(group: FeedlineGroup) -> impl IntoView {
         <span class="md-fl-group-name">{move || t(meta.name)}</span>
         <span class="md-fl-group-en md-mono">{move || t(meta.en)}</span>
         <span class="md-fl-group-count md-mono">
-          {move || tp("exam.formula-item-count", count, &[&count.to_string()])}
+          {move || knowledge_parts::item_count_text(count)}
         </span>
       </div>
       <div class="md-fl-colhead">

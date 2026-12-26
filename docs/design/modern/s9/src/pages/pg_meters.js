@@ -458,7 +458,7 @@ S9.B.pg_meters = () => {
     ${legend}
     <div class="s9-mtr-bays">${S9.MTR_FAMILIES.map(S9.mtrBay).join('')}</div>
     <div class="s9-mtr-foot">${F.note('9 行 × 3 字段逐字照录 ham_web_core::meters::METERS；编号照 core 行序，三族按「测量对象」列归族、不新增字段；「驻波表（SWR 表）」的括注保留在卡名里，仪表台短名只去掉括注。九张表面只画控件布局，不标量程、读数、频率、型号或端口功率。')}</div>
-  `, { className: 's9-mtr-bench-panel', attrs: `aria-labelledby="mtr-bench-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.bench, `${C.units} 台 · 3 族 · 2 / 4 / 3 · 原文照录`) })}`;
+  `, { className: 's9-mtr-bench-panel', attrs: `aria-labelledby="mtr-bench-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.bench, `${C.units} 台 · 3 族 · 2 / 4 / 3 · 原文照录`) })}`;
 
   /* ---------- 02 选表盘 ---------- */
   const select = `${F.panel('', '', `
@@ -466,7 +466,7 @@ S9.B.pg_meters = () => {
     <p class="s9-mtr-intro-p">把九行的「测量对象」拆成 ${C.quantities} 项，反向按「量什么 → 用哪台」排：每一项都指向它那一行的仪表，不合并同义词，也不补量程。驻波比（驻波表）与驻波（天线分析仪）按原文分列。</p>
     <div class="s9-mtr-selector">${S9.MTR_FAMILIES.map(S9.mtrSelectColumn).join('')}</div>
     <div class="s9-mtr-foot">${F.note('17 项 = 9 行「测量对象」按 / 拆分；仪表名取自同一行的「仪表」列，顺序照 core；不新增可测范围、量程、精度或推荐。')}</div>
-  `, { className: 's9-mtr-select-panel', attrs: `aria-labelledby="mtr-select-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.select, `${C.quantities} 项 · 量 → 表 · 按 / 拆分`) })}`;
+  `, { className: 's9-mtr-select-panel', attrs: `aria-labelledby="mtr-select-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.select, `${C.quantities} 项 · 量 → 表 · 按 / 拆分`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -493,7 +493,7 @@ S9.B.pg_meters = () => {
       </div>
     </div>
     <div class="s9-mtr-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-mtr-after', attrs: `aria-labelledby="mtr-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-mtr-after', attrs: `aria-labelledby="mtr-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.MTR_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -538,7 +538,7 @@ S9.B.pg_meters = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 27 段原文；仪表台、九张表面与选表盘按容器缩放，页面无横向滚动。')}
     </div>
     <div class="s9-mtr-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-mtr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-mtr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -569,7 +569,7 @@ S9.B.pg_meters = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.units} × 3；${C.unique} 个唯一字符串。仪表台、三族分组、17 项拆分、九张表面与选表顺序都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（INSTRUMENT BENCH / SELECTOR）是设计标注，不是产品译文。')}
-  `, { className: 's9-mtr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mtr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -590,7 +590,7 @@ S9.B.pg_meters = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-meters-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-mtr-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-mtr-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -608,7 +608,7 @@ S9.B.pg_meters = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mtr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · INSTRUMENT BENCH', 'equipment 族 · 静态速查') })}`;
+  `, { className: 's9-mtr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · INSTRUMENT BENCH', 'equipment 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

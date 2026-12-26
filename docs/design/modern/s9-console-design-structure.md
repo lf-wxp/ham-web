@@ -22,7 +22,7 @@
 
 | 项 | 数量 | 唯一来源 |
 | --- | --- | --- |
-| 组件工厂 `F.*` | 128 | `S9.frag`，清单见附录 A；规范 `docs/design/modern/s9-console-design-spec.md §4.1` |
+| 组件工厂 `F.*` | 130 | `S9.frag`，清单见附录 A；规范 `docs/design/modern/s9-console-design-spec.md §4.1` |
 | 页面板 | 197 | `S9.pages` + `S9.B.<id>` = 186 张页面级板 + 11 张规格 / 组件板；15 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
 | 全站路由快照 | 186 | `S9.ROUTES`，与 `crates/core/src/registry.rs` 对账 |
 | 顶栏路由分组 | 18 | `MORE_GROUPS`（17 功能分组 + 1 直链） |
@@ -32,7 +32,7 @@
 | 交互动作 `data-act` | 93 | HTML / 工厂模板声明；`S9.onAction` 102 个 `case` 分支覆盖全部 93 个 |
 | 动作分支 `case` | 102 | `S9.onAction` 单一分发 |
 | 响应式规则 | 视口 7 档 + `#board[data-view='mobile']` 99 条 | `responsive.css`（61 条）+ `a11y-and-targets.css`（38 条） |
-| 物理模块文件 | 352 | `docs/design/modern/s9/` 下 18 个 CSS + 334 个 JS（其中 128 个组件文件、197 个板文件、9 个注册表 / 运行时 / 数据文件）；跨板共享脚本不计入 |
+| 物理模块文件 | 354 | `docs/design/modern/s9/` 下 18 个 CSS + 336 个 JS（其中 130 个组件文件、197 个板文件、9 个注册表 / 运行时 / 数据文件）；跨板共享脚本不计入 |
 | 静态全局宿主 | 9 | `#status` `#bar-tools` `#board` `#overlay` `#palette` `#drawer` `#modal` `#print-stack` `#s9-live`；`.s9-pk-layer` 与 Toast 由运行时挂到 `body` |
 
 ### 1.2 拆分原则
@@ -112,7 +112,7 @@ docs/design/modern/
 | M05 基础控件 | 按钮、Chip、复选 / 单选、开关、页签、分页、波段键 | 12 | M01, M04, M06, M07 |
 | M06 表单 | 输入 / 文本域 / Select 触发器 / Field / 只读值 / 错误态 | 8 | M01, M05, M07, M09 |
 | M07 图标与语义指示 | inline SVG、指示灯、色板、图标单元 | 6 | M01 |
-| M08 浮层与反馈 | Dialog 家族、命令面板壳、Toast、骨架屏、遮罩与退场，以及 7 个常用反馈组件 | 13 | M01, M05, M06, M07, M15 |
+| M08 浮层与反馈 | Dialog 家族、命令面板壳、Toast、骨架屏、遮罩与退场、测验判定与计分等反馈组件 | 15 | M01, M05, M06, M07, M15 |
 | M09 选择器族 | Select / DatePicker / TimePicker / NumberField / Popover | 18 | M01, M05, M06, M07, M15 |
 | M10 导航 / 目录 / FAB | 侧栏目录、分组折叠、窄屏悬浮入口与 Sheet | 11 | M01, M04, M05, M06, M07, M15 |
 | M11 数据显示与仪器 | 表格、读数、读法索引、概念卡、操作要点、统计、图表、频谱、七段屏、旋钮滑块 | 25 | M01, M04, M07 |
@@ -252,6 +252,8 @@ docs/design/modern/
 | `F.wizard` | 多步向导 | `<ol>` 步骤 + 20px 序号圆 + `--r3` 容器 | `data-state` = done / now / todo | `aria-current="step"` | M01, M04 |
 | `F.alert` | 持久提示条 | 左 3px 语义色条 + `--r2` | `data-tone` = info / success / warn / error；四态 | error 用 `role=alert`，其余 `role=status` | M07 |
 | `F.copyButton` | 复制反馈 | 30px 按钮 + 14px SVG | `data-state` = idle / done（≤50ms 切勾 + `--green`） | `data-act="copy"` → Toast + 自动复位 | M05, M07, M15 |
+| `F.judgeFeedback` / `F.drillScore` | 测验判定、解释与本轮计分 | 判定区沿用外层间距，下一题与计分独立 | `data-tone` = idle / right / wrong；同页多组分别计数 | `role=status` 只播报判定与解释，答后焦点移到下一题 | M05, M07, M15 |
+| `F.receiptRow` | 错误回执 | 编号、标题与多行说明 | 错误内容由调用页传入 | 不额外进入焦点链 | M01 |
 | `F.breadcrumb` | 层级导航 | `<nav>` + `<ol>` + `/` 分隔符 | 末项 `data-state='current'` | `aria-current="page"`；非末项 `go` | M04 |
 | `F.contextMenu` | 更多操作菜单 | 160px `--r3` 面板 + `--shadow-pop-sm` | `data-state` = open / closed（关闭态 `pointer-events:none`） | `role=menu` / `menuitem` | M07, M15 |
 
@@ -279,8 +281,8 @@ docs/design/modern/
 | `F.table` | 数据表格与窄屏卡片表 | 默认、紧凑、宽松三档；按组或成对重排的表格由 `reflow` 决定版式 | 排序 `data-sort` 三态 + `aria-sort`；`data-selected='1'` 蓝左条；`scrollClass` 启用按溢出聚焦的容器，见[组件规则](s9-console-design-spec.md) §4.1 | `kit-sort` `kit-density` `kit-row` | M04, M05 |
 | `F.readout` / `F.tile` / `F.tileButton` / `F.stat` / `F.formula` | 只读读数、Stat 卡、公式 | `--r3` 卡 / `--surface-2` 底 / 等宽墨色（不染行动色） | 只读态不进焦点链 | 部分 `tileButton` 可点朗读 | M04 |
 | `F.readPath` | 页头读法索引 | 巴伦和馈线逐项描边，极化四问共用底色 | `<720px` 馈线三列、极化两列；巴伦 `<480px` 一列、480–719px 三列，手机壳按 `data-mw` 判定 | 只读列表 | M01 |
-| `F.readoutStrip` / `F.readoutCard` | 规模读数带与读数卡 | 紧凑卡由数字、标签、小注组成，馈线并排、巴伦堆叠 | 四格窄屏转 2×2 | 只读列表 | M01 |
-| `F.conceptCard` / `F.tipRow` | 极光、流星散射、EME 的带读法键概念卡与操作要点 | 流星散射用等宽读法键和通栏行，EME 末卡跨列 | 各页保留原网格断点 | 卡片与有序列表，不进焦点链 | M01 |
+| `F.readoutStrip` / `F.readoutCard` | 规模读数带与读数卡 | 馈线并排、巴伦堆叠，天线及阵列带单位，波段大号、频段计划标签优先 | 四格窄屏转 2×2 | 只读列表 | M01 |
+| `F.conceptCard` / `F.tipRow` | 带读法键、可选字形或比例尺的概念卡与操作要点 | 流星散射用等宽读法键和通栏行，EME 末卡跨列 | 各页保留原网格断点 | 卡片与有序列表，不进焦点链 | M01 |
 | `F.progress` / `F.bars` / `F.waterfall` / `F.spectrum` / `F.scope` / `F.wave` / `F.meter` | 进度、频谱、瀑布、示波、S 表 | 频谱柱 `--bar-top/bottom/edge`；示波屏 `--screen-bg` + `--screen-grid`；热力 11 档 `--scale-*` | `data-state='now'` 闪烁；`data-pick='1'` 橙描边；`data-lv` 色阶；离屏暂停 | `due-pick` `heat-pick` `row-pick` `tool-chart` | M01, M04 |
 | `F.seven` / `F.knob` / `F.slider` / `F.qsl` / `F.answerGrid` | 七段屏、旋钮、滑块、QSL 卡、答题卡 | 七段屏只一层 `.s9-seven-value`；旋钮 88px 拉丝盘 24 格；滑块默认 6 档刻度 + 数值气泡，传 `value/min/max/step` 为通用参数滑杆（无刻度气泡，首页传播模拟三根同源）；答题卡 8 列 / 28px（移动 5 列 / 28px） | `data-state` = done / now / flag；`role=slider` + `aria-valuenow` / `aria-valuetext`；`data-min/max/step` | `tune` `lab-range` `exam-cell` `q-book` | M04, M07 |
 | `F.toolChart` / `F.workbenchChart` | 工具页专属图表 | SVG 320×160，参数与主图联动 | `data-chart` 换型（Smith / 方向图 / 瀑布） | `tool-param` `wb-param` `wb-chart` | M01, M04 |
@@ -345,7 +347,7 @@ docs/design/modern/
 
 ### 4.2 间距与几何
 
-- 间距阶梯：`--sp-1..6` = **4 / 8 / 12 / 16 / 20 / 24px**，所有间距取 4px 倍数；卡片内边距 14px、画布 24px、区块 `gap:18px`。
+- 间距阶梯：页面间距只允许 **0 / 2（`--sp-0-5` 微间距）/ 4 / 8 / 12 / 14（卡片·面板内距 `--panel-pad`）/ 16 / 18（页面区块 `gap: var(--page-gap)`）/ 20 / 24px**，以及 28px 以上的 4px 倍数；`--sp-1..6` = 4 / 8 / 12 / 16 / 20 / 24px。禁止 1 / 3 / 5 / 6 / 7 / 9 / 10 / 11 / 13 / 15 / 17 等未登记间距；也不能出现双份间距：正文与内层包裹不叠加内距（面板正文四边统一 14px，其余外层内距归零），相邻元素之间只保留单一间距来源（优先容器 `gap`，否则只给上方 `margin-bottom` 或下方 `margin-top` / 单一 `padding` 一侧，不同时叠加上方底距与下方顶距，说明 `.s9-note` 顶部 8px 只给一次）。画布 24px。Panel 的普通内容 / 全宽背景文本条 / 带背景表头表格 / 带背景元素贴边四类留白与贴边规则见 [`s9-console-design-spec.md`](s9-console-design-spec.md) §4.1.1。带背景元素贴边判据：与面板边框之间没有其他元素且无自身 border 时必须贴边（左右贴内沿；正文首块上方不留 14px、直接贴头顶线，末块贴底内沿），贴边方向带自身 border 时保持 14px；内部竖 / 横分隔线用 `inset` 阴影实现，窄屏折叠与手机预览同口径——产品页同源规则见 [`docs/ui/modern.md`](../../ui/modern.md) §4.3。列表 / 网格型条目集合（条目用上下 border 分隔，或 KPI / 读数 / 页尾多格用行间横线、列间竖线分隔，如逐题判读 / 复习日历 / 干扰档案 / 考试日程 01–02 / 学习报告 01–02 读数格 / 页尾 AFTER 多格）只要分隔 border 与面板边框之间没有其他元素，集合就横向贴到面板左右内沿、集合内条目 / 格子保留左右 14px 内距，条目左侧竖向色轨在面板边缘且与文字相隔 14px（外缘带自身 border 时保持 14px 或改 `inset` 阴影）；集合上方摘要 / 末尾脚注的边线同步贴边；独立卡片网格保留自身 14px 内距，不按条目集合处理。
 - 圆角阶梯：`--r1..5` = **4 / 6 / 8 / 10 / 14px**；弹层四角 `--r3`、卡片 `--r4`、手机壳 26px、七段屏 `--r2`。
 - 控件高：`--ctl-h:40px`（输入 / 按钮 / 触发器）、`--ctl-h-sm:30px`（Chip / 工具钮 / 分页）；`.s9-btn--xs` 32px。
 - 命中区：主要控件 ≥32px（下限 24px），桌面与移动端一致（控件高度全局统一、移动端不增高，见 `docs/design/modern/s9-console-design-spec.md §3.2`）；密集数据格按规范 `docs/design/modern/s9-console-design-spec.md §6.7` 登记例外 ≥30px。
@@ -507,7 +509,7 @@ docs/design/modern/
 | 197 张板的 `sig` 签名 | 保留 | 页面级动作按签名分支，新增路由必须挑一个；`pg_*` 板只取 `S9.ROUTE_ARCHETYPES` 已有签名 |
 | 受控例外（氛围装饰、密集数据格、1.8px 图标、`--z-*` 13 档） | 保留并登记 | 见规范 `docs/design/modern/s9-console-design-spec.md §6.7`，改动前先读该节 |
 
-## 附录 A · 工厂 → 模块索引（128 个，全量）
+## 附录 A · 工厂 → 模块索引（130 个，全量）
 
 | 模块 | 工厂 |
 | --- | --- |
@@ -517,7 +519,7 @@ docs/design/modern/
 | M05 基础控件 | `F.btn` `F.chip` `F.chips` `F.chipClose` `F.choice` `F.choiceBox` `F.pagerBtn` `F.pager` `F.tabs` `F.switchButton` `F.switch` `F.bandChips` |
 | M06 表单 | `F.input` `F.select` `F.textarea` `F.inputAddon` `F.field` `F.valueField` `F.errorState` `F.tableEmpty` |
 | M07 图标与语义指示 | `F.iconSvg` `F.icon` `F.iconCell` `F.led` `F.ledRow` `F.scaleSwatches` |
-| M08 浮层与反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.breadcrumb` `F.contextMenu` |
+| M08 浮层与反馈 | `F.dialog` `F.dialogLayer` `F.dialogSurface` `F.toast` `F.skeleton` `F.commandDialog` `F.tooltip` `F.wizard` `F.alert` `F.copyButton` `F.receiptRow` `F.judgeFeedback` `F.drillScore` `F.breadcrumb` `F.contextMenu` |
 | M09 选择器族 | `F.pkPop` `F.pkTrigger` `F.pkPanel` `F.pkGroup` `F.pkOpt` `F.pkOpts` `F.selectPop` `F.pkCalendar` `F.pkCalBar` `F.pkCalGrid` `F.pkYearGrid` `F.pkYearCell` `F.pkCell` `F.pkClock` `F.pkClockItem` `F.pkNavBtn` `F.pkStepBtn` `F.pkStep` |
 | M10 导航 / 目录 / FAB | `F.dirSearch` `F.dirItem` `F.dirSubItem` `F.dirSub` `F.fabIcon` `F.fabToggle` `F.fabClose` `F.fabRow` `F.fabSubItem` `F.fabMask` `F.fabSub` |
 | M11 数据显示与仪器 | `F.table` `F.readout` `F.readoutCard` `F.readoutStrip` `F.readPath` `F.conceptCard` `F.tipRow` `F.tile` `F.tileButton` `F.stat` `F.progress` `F.bars` `F.waterfall` `F.spectrum` `F.scope` `F.wave` `F.meter` `F.seven` `F.knob` `F.slider` `F.qsl` `F.formula` `F.answerGrid` `F.toolChart` `F.workbenchChart` |

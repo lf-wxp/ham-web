@@ -28,7 +28,7 @@
     min-width: 140px;
     height: 30px;
     margin: 0;
-    padding: 0 10px;
+    padding: 0 var(--md-space-2-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -80,7 +80,7 @@
   .md-menu-body {
     flex: 1;
     min-height: 0;
-    padding: 4px 0;
+    padding: var(--md-space-1) 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     /* 滚动线索用**滚动条本身**，不再用 `background-attachment: local` 画上下渐隐：
@@ -97,7 +97,7 @@
 
   .md-menu-section + .md-menu-section {
     margin-top: 0;
-    padding-top: 8px;
+    padding-top: var(--md-space-2);
     border-top: 0;
   }
 
@@ -107,9 +107,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin: 0 0 4px;
-    padding: 0 0 6px;
+    gap: var(--md-space-1-5);
+    margin: 0 0 var(--md-space-1);
+    padding: 0 0 var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-2xs);
@@ -120,7 +120,7 @@
   }
 
   .md-menu-count {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--md-space-2);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
     /* 11px 小字需 ≥4.5:1：`--md-fg-muted` + 70% 不透明度只有 3.59 */
@@ -130,7 +130,7 @@
   /* 两列密排：170+ 页面用单列会滚很久。 */
   .md-menu-grid {
     display: grid;
-    gap: 2px 12px;
+    gap: var(--md-space-0-5) var(--md-space-3);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -208,8 +208,8 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
     flex: none;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px 10px;
-    padding: 10px 14px;
+    gap: var(--md-space-2) var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -239,8 +239,8 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -255,10 +255,10 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
   .md-menu-item {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     width: 100%;
-    padding: 3px 6px;
-    margin-inline: -4px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
+    margin-inline: calc(-1 * var(--md-space-1));
     border: 1px solid transparent;
     border-radius: var(--md-r-sm);
     color: var(--md-fg-muted);
@@ -326,12 +326,12 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
     .md-menu-panel .md-menu-cols {
       columns: 4;
       column-gap: 0;
-      padding: 4px 0;
+      padding: var(--md-space-1) 0;
     }
 
     .md-menu-panel .md-menu-section {
       break-inside: avoid;
-      padding: 8px 12px 12px;
+      padding: var(--md-space-2) var(--md-space-3) var(--md-space-3);
       border-left: 1px solid var(--md-border);
       border-bottom: 0;
     }
@@ -345,7 +345,7 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
     }
 
     .md-menu-panel .md-menu-foot {
-      padding: 10px 14px;
+      padding: var(--md-space-2-5) var(--md-space-3-5);
     }
   }
 
@@ -379,7 +379,7 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
     }
 
     .md-menu-panel .md-menu-head {
-      padding: 16px 16px 12px;
+      padding: var(--md-space-4) var(--md-space-4) var(--md-space-3);
     }
 
     /* 头行两排：标题 / 计数 / 关闭在第一排，筛选框独占第二排。
@@ -406,21 +406,21 @@ html[data-ui-style="modern"]:not(.dark) .md-aurora {
       order: 1;
       flex: 1 1 100%;
       height: 36px;
-      margin: 4px 0 0;
+      margin: var(--md-space-1) 0 0;
     }
 
     .md-menu-panel .md-menu-body {
-      padding: 4px 16px 16px;
+      padding: var(--md-space-1) var(--md-space-4) var(--md-space-4);
     }
 
     .md-menu-panel .md-menu-section {
-      padding: 12px 0 4px;
+      padding: var(--md-space-3) 0 var(--md-space-1);
       border-bottom: 0;
     }
 
     .md-menu-panel .md-menu-item {
       min-height: 36px;
-      padding: 6px;
+      padding: var(--md-space-1-5);
     }
 
     /* 屏内 Sheet 的页脚只留说明（设计板 §4.7）。 */

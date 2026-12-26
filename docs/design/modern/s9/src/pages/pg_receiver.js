@@ -453,7 +453,7 @@ S9.B.pg_receiver = () => {
     </div>
     <div class="s9-rcv-groups">${S9.RCV_GROUPS.map(S9.rcvGroup).join('')}</div>
     <div class="s9-rcv-foot">${F.note('6 行 × 3 字段逐字照录 ham_web_core::receiver::RECEIVER_METRICS；编号照 core 行序。A / B 只按「第一条要点点名的三项 / 其余三项」归组，不改写指标含义。六张小图只复述原文里的相对关系（门限、通带、两端之差、1 dB : 3 dB、强邻道、镜像），不补数值、量程、测试条件或仪器读数。')}</div>
-  `, { className: 's9-rcv-specs', attrs: `aria-labelledby="rcv-specs-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.spec, `${C.metrics} 项 · ${C.core} 核心 + ${C.spur} 失真与假响应 · 原文照录`) })}`;
+  `, { className: 's9-rcv-specs', attrs: `aria-labelledby="rcv-specs-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.spec, `${C.metrics} 项 · ${C.core} 核心 + ${C.spur} 失真与假响应 · 原文照录`) })}`;
 
   /* ---------- 02 噪声链 ---------- */
   const noise = `${F.panel('', '', `
@@ -461,7 +461,7 @@ S9.B.pg_receiver = () => {
     <p class="s9-rcv-intro-p">七条基础按「从物理极限到整机级联」的顺序排成一条链：先有 −174 dBm/Hz 的热噪声底线，再叠加接收机自己的噪声系数，才得到最小可辨信号 MDS；带宽、典型值与噪声温度是三种换算口径，最后用 Friis 公式把多级串起来。链上的分组与标签只服务读法，原文仍是唯一事实。</p>
     <ol class="s9-rcv-chain" role="list" aria-label="七条噪声与灵敏度基础，按原文顺序">${S9.RCV_NOISE.map(S9.rcvNoise).join('')}</ol>
     <div class="s9-rcv-foot">${F.note('7 条术语与说明逐字照录 ham_web_core::receiver::NOISE_BASICS；链序照 core 顺序，不从原文之外补推导。N3 / N6 / N7 带 ƒ 标记，表示原文自带公式；公式里的 **噪声底** 保留字面星号，不转 Markdown、不改写原句。')}</div>
-  `, { className: 's9-rcv-noise', attrs: `aria-labelledby="rcv-noise-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.noise, `${C.noise} 条 · 物理极限 → 器件 → 门限 → 带宽 → 典型值 → 等效 → 级联 · 原文照录`) })}`;
+  `, { className: 's9-rcv-noise', attrs: `aria-labelledby="rcv-noise-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.noise, `${C.noise} 条 · 物理极限 → 器件 → 门限 → 带宽 → 典型值 → 等效 → 级联 · 原文照录`) })}`;
 
   /* ---------- 03 接收调整 ---------- */
   const adjust = `${F.panel('', '', `
@@ -472,7 +472,7 @@ S9.B.pg_receiver = () => {
     </div>
     <div class="s9-rcv-tips">${S9.RCV_TIPS.map(S9.rcvTip).join('')}</div>
     <div class="s9-rcv-foot">${F.note('4 条要点逐字照录 ham_web_core::receiver::RECEIVER_TIPS；场景（常态 / 弱信号 / CW / 数据 / 本地强干扰）、动作与「代价 / 目的」都从原句摘出，不补原文没有的推荐顺序或设备型号。')}</div>
-  `, { className: 's9-rcv-adjust', attrs: `aria-labelledby="rcv-adjust-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.adjust, `${C.tips} 条 · 常态 → 弱信号 → CW / 数据 → 本地强干扰 · 原文照录`) })}`;
+  `, { className: 's9-rcv-adjust', attrs: `aria-labelledby="rcv-adjust-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.adjust, `${C.tips} 条 · 常态 → 弱信号 → CW / 数据 → 本地强干扰 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -499,7 +499,7 @@ S9.B.pg_receiver = () => {
       </div>
     </div>
     <div class="s9-rcv-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-rcv-after', attrs: `aria-labelledby="rcv-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rcv-after', attrs: `aria-labelledby="rcv-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.RCV_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -547,7 +547,7 @@ S9.B.pg_receiver = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 36 段原文；窗口、指标牌与调整卡按容器缩放，页面无横向滚动。')}
     </div>
     <div class="s9-rcv-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-rcv-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rcv-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -582,7 +582,7 @@ S9.B.pg_receiver = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.metrics} × 3 + ${C.noise} × 2 + ${C.tips} = ${C.segments}；${C.unique} 个唯一字符串。信号窗口、A / B 分组、噪声链、场景、动作与关系小图都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（METRIC PLATES / NOISE CHAIN / RX ADJUST）是设计标注，不是产品译文。')}
-  `, { className: 's9-rcv-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rcv-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -603,7 +603,7 @@ S9.B.pg_receiver = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-receiver-specs-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-rcv-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-rcv-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -621,7 +621,7 @@ S9.B.pg_receiver = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rcv-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · RX BENCH', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-rcv-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · RX BENCH', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

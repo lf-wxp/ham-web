@@ -95,13 +95,13 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .s9-frame-sig {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .s9-frame-meter {
   display: flex;
@@ -134,9 +134,9 @@
 .s9-frame-vfo {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 30px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: var(--r2);
   background: var(--screen-bg);
   box-shadow: var(--screen-shadow);
@@ -297,8 +297,8 @@
   flex: none;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 10px;
-  padding: 10px 14px;
+  gap: 8px 8px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--line);
 }
 /* 中间层单独滚；包住 multicol 而不是给它限高，否则分栏会横向溢出长出新列 */
@@ -342,7 +342,7 @@
   flex: 1;
   min-width: 120px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
   background: var(--surface);
@@ -365,9 +365,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   margin-bottom: 4px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -378,9 +378,9 @@
 .s9-frame-more-route {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
-  padding: 3px 6px;
+  padding: 2px 4px;
   border: 1px solid transparent;
   border-radius: var(--r2);
   background: transparent;
@@ -438,8 +438,8 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 .s9-frame-more-foot .s9-note { flex: 1; }
@@ -461,20 +461,23 @@
   padding: 0 0 8px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--page-gap);
 }
 .s9-page--tight { gap: 12px; }
 
-.s9-section { display: flex; flex-direction: column; gap: 10px; }
-.s9-section-head { display: flex; align-items: baseline; gap: 10px; }
+.s9-section { display: flex; flex-direction: column; gap: 8px; }
+.s9-section-head { display: flex; align-items: baseline; gap: 8px; }
 .s9-section-head .s9-h { font-size: 17px; }
 .s9-section-head .s9-note { margin-left: auto; }
 .s9-cols { display: grid; gap: 14px; grid-template-columns: var(--cols, 1fr 1fr); }
-.s9-stack { display: flex; flex-direction: column; gap: 10px; }
-.s9-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.s9-spread { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.s9-stack { display: flex; flex-direction: column; gap: 8px; }
+.s9-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 判定与解释共用一个播报区，不能因多这一层而丢失判定带的行距与对齐。 */
+.s9-judge-live { flex: 1 1 auto; min-width: 0; align-items: inherit; gap: inherit; }
+.s9-spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .s9-page, .s9-panel, .s9-panel-head, .s9-panel-body { --panel-pad: 14px; }
 .s9-page, .s9-panel { --panel-bleed: 0px; }
+.s9-panel { --panel-foot-side: var(--panel-pad); --panel-foot-bottom: var(--panel-pad); }
 .s9-panel {
   position: relative;
   border: 1px solid var(--line);
@@ -497,21 +500,28 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 .s9-panel-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px var(--panel-pad);
+  gap: 8px;
+  padding: 8px var(--panel-pad);
   border-bottom: 1px solid var(--line);
 }
 .s9-panel-title { font-size: 13px; font-weight: 600; }
 .s9-panel-meta { margin-left: auto; }
-.s9-panel-body { padding: var(--panel-pad); }
-/* 手写面板的兜底版心：用了 `.s9-panel-head` 却把内容直接塞进 `.s9-panel` 的板，
-   文字会贴到边框上（`/dx-spots` 曾整页如此）。这里由面板自身补内距；
-   面板头与仪器脚注抵回这层内距，让分隔线通栏，文字只缩进一次。 */
-.s9-panel:has(> .s9-panel-head):not(:has(> .s9-panel-body)) {
-  --panel-bleed: calc(-1 * var(--panel-pad));
-  padding-inline: var(--panel-pad);
+.s9-panel-meta:empty { display: none; }
+/* 共享正文壳是内容与面板边框之间唯一的 14px 版心来源（默认与 flush 同档），
+   面板自身 padding 与页面外层包裹的内距由正文归一化规则统一收回正文 14px。
+   全宽背景文本条由 page-specific.css 末尾规则负外边距贴边，其余内容仍保持四边 14px。 */
+.s9-panel:has(> .s9-panel-body) { padding: 0; }
+.s9-panel-body { padding: var(--panel-pad); --panel-foot-side: 0px; --panel-foot-bottom: 0px; }
+.s9-page .s9-panel > .s9-panel-body { padding: var(--panel-pad); }
+.s9-panel-body--flush { padding: var(--panel-pad); }
+.s9-page .s9-panel > .s9-panel-body.s9-panel-body--flush { padding: var(--panel-pad); }
+/* 正文里直接放的说明条：折成块；底距由正文 14px 统一提供。 */
+.s9-panel-body--flush > .s9-note {
+  display: block;
+  padding: 8px 0 0;
+  text-wrap: pretty;
 }
-.s9-panel > .s9-panel-head { margin-inline: var(--panel-bleed); }
+.s9-panel > .s9-panel-body.s9-panel-body--flush > .s9-note:last-child { padding-bottom: 0; }
 .s9-card {
   border: 1px solid var(--line);
   border-radius: var(--r4);
@@ -601,7 +611,7 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 .s9-page-foot-brand {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 .s9-page-foot-name {
@@ -623,7 +633,7 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-page-foot-col .s9-label { margin-bottom: 2px; }
@@ -643,7 +653,7 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
 .s9-page-foot-base {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 4px 18px;
   padding: 12px 0 18px;
   border-top: 1px solid var(--line);
   color: var(--muted);

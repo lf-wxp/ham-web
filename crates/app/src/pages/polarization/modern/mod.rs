@@ -21,8 +21,6 @@ mod head;
 mod head_side;
 mod page;
 mod step_card;
-mod tip_row;
-mod type_card;
 mod type_glyph;
 mod types_panel;
 mod wave_lite;
@@ -33,6 +31,7 @@ use ham_web_core::polarization::{POLARIZATION_TIPS, POLARIZATION_TYPES};
 
 use crate::i18n::{t, tf, tp};
 use crate::kit_modern::instrument_parts::ReadPathItem;
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernPolarizationPage;
 
@@ -178,9 +177,7 @@ pub(super) fn type_count_text() -> String {
 
 /// 4 条要点的计数（页头）：`4 条要点`。
 pub(super) fn tip_count_text() -> String {
-  let count = POLARIZATION_TIPS.len();
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
+  knowledge_parts::tip_count_text(POLARIZATION_TIPS.len())
 }
 
 /// 原文段数：每条类型两个字段（名称 + 说明）加每条要点。
@@ -212,9 +209,7 @@ pub(super) fn types_meta_text() -> String {
 
 /// 02 面板口径：`4 条`（复用公式页的通用「条」词条）。
 pub(super) fn align_meta_text() -> String {
-  let count = POLARIZATION_TIPS.len();
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(POLARIZATION_TIPS.len())
 }
 
 /// 03 面板口径：`4 问`（复用天线型式用途索引的「问」词条）。

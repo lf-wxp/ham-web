@@ -135,7 +135,7 @@ pub(super) fn PixelEmePlanner() -> impl IntoView {
                   view! { <p class="text-sm text-muted-foreground">{move || t("radio.eme-no-rows")}</p> }.into_any()
                 } else {
                   view! {
-                    <Table aria_label=Signal::derive(move || t("radio.eme-table")) density=TableDensity::Compact>
+                    <Table aria_label=crate::ui::TextValue::i18n("radio.eme-table") density=TableDensity::Compact>
                       <TableHead class="text-xs text-muted-foreground">
                         <TableRow>
                           <TableHeader scope="col" class="px-2 py-1.5 font-normal">{move || t("radio.eme-col-time")}</TableHeader>

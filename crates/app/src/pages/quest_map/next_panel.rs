@@ -11,7 +11,7 @@ use leptos::prelude::*;
 use super::model::station_name;
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{EmblemTone, MIcon, ModernEmblem, ModernMonster};
+use crate::kit_modern::{EmblemTone, MIcon, ModernEmblem, ModernMonster, ModernPanelBody};
 use crate::pages::bank_href;
 use crate::rpg::monster_sprite;
 use crate::ui::{Badge, BadgeTone, ButtonLink, Variant};
@@ -33,7 +33,7 @@ pub(super) fn NextPanel(
         title=Signal::derive(|| t("rpg.next-panel"))
         meta=ViewFn::from(|| t("rpg.all-cleared-meta"))
       >
-        <div class="md-next-panel p-3.5">
+        <ModernPanelBody class="md-next-panel">
           <div class="md-next-cleared">
             <ModernEmblem
               icon=MIcon::Trophy
@@ -55,7 +55,7 @@ pub(super) fn NextPanel(
               {move || t("rpg.to-boss")}
             </ButtonLink>
           </div>
-        </div>
+        </ModernPanelBody>
       </SectionCard>
     }
     .into_any();
@@ -84,7 +84,7 @@ pub(super) fn NextPanel(
         )
       })
     >
-      <div class="md-next-panel p-3.5">
+      <ModernPanelBody class="md-next-panel">
         <div class="md-next-panel-main">
           <ModernMonster sprite=monster_sprite(stage.key) size=64 />
           <div class="md-next-panel-body">
@@ -116,7 +116,7 @@ pub(super) fn NextPanel(
           </ButtonLink>
         </div>
         <p class="md-muted md-sm">{move || t("rpg.next-note")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
   .into_any()

@@ -6,9 +6,10 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::components::common::{
-  EmptyState, ErrorState, LoadMore, PageContainer, PageHeader, ResultCount, Skeleton,
+  EmptyState, ErrorState, LoadMore, PageContainer, PageHeader, ResultCount, SectionCard, Skeleton,
 };
 use crate::data;
+use crate::kit_modern::{ModernPanelBody, PanelTitleTag};
 use crate::pages::browse::PAGE;
 use crate::store;
 use crate::ui::{Badge, BadgeTone, Button, ButtonLink, ChipTag, Input, Size, Variant};
@@ -187,17 +188,58 @@ pub fn BookmarksPage() -> impl IntoView {
     crate::debounced::set_if_changed(visible, PAGE);
   });
 
-  let filter_tab = |on: bool| {
-    if on {
-      "border bg-primary px-3 py-1 text-xs text-primary-foreground"
-    } else {
-      "border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent"
-    }
+  let modern = crate::kit::is_modern_at_mount();
+  let total_count = Memo::new(move |_| questions.with(Vec::len));
+  // 两套皮肤共用筛选与删除语义；只有分组或题数变化才重建标签，切换筛选保留按钮焦点。
+  let group_filters = view! {
+    <div
+      role="group"
+      aria-label=move || t("exam.group")
+      class=if modern { "md-chip-row" } else { "flex min-w-0 flex-wrap items-center gap-1.5" }
+    >
+      <ChipTag
+        selected=Signal::derive(move || group_filter.with(|f| matches!(f, Filter::All)))
+        on_select=Callback::new(move |_| group_filter.set(Filter::All))
+      >
+        {move || t("exam.all")}
+      </ChipTag>
+      <ChipTag
+        selected=Signal::derive(move || group_filter.with(|f| matches!(f, Filter::Ungrouped)))
+        on_select=Callback::new(move |_| group_filter.set(Filter::Ungrouped))
+      >
+        {move || t("exam.ungrouped")}
+      </ChipTag>
+      {move || {
+        groups.with(|gs| {
+          gs.groups
+            .iter()
+            .map(|g| {
+              // 回调只需组名，不克隆整组的题号列表。
+              let name = StoredValue::new(g.name.clone());
+              view! {
+                <ChipTag
+                  selected=Signal::derive(move || group_filter.with(|f| {
+                    matches!(f, Filter::Group(n) if name.with_value(|s| s == n))
+                  }))
+                  on_select=Callback::new(move |_| group_filter.set(Filter::Group(name.get_value())))
+                  count=Signal::stored(g.ids.len())
+                  on_remove=Callback::new(move |_| delete_group(name.get_value()))
+                  remove_label=Signal::derive(move || {
+                    name.with_value(|s| format!("{} · {s}", t("exam.delete-this-group")))
+                  })
+                >
+                  {name.get_value()}
+                </ChipTag>
+              }
+            })
+            .collect_view()
+        })
+      }}
+    </div>
   };
 
-  if crate::kit::is_modern_at_mount() {
+  if modern {
     // 概览读数：全部由收藏集合与分组派生，图表与列表共用同一份数据。
-    let total_count = Memo::new(move |_| questions.with(Vec::len));
     let group_count = Memo::new(move |_| groups.with(|gs| gs.groups.len()));
     let loose_count = Memo::new(move |_| {
       questions.with(|qs| {
@@ -274,11 +316,11 @@ pub fn BookmarksPage() -> impl IntoView {
               .map(|_| {
                 view! {
                   <div class="md-panel md-panel-flush">
-                    <div class="flex flex-col gap-2.5 p-3.5">
+                    <ModernPanelBody stack=true class="gap-2.5">
                       <span class="md-skel" style="height: 12px; width: 140px"></span>
                       <span class="md-skel" style="height: 16px; width: 78%"></span>
                       <span class="md-skel" style="height: 16px; width: 46%"></span>
-                    </div>
+                    </ModernPanelBody>
                   </div>
                 }
               })
@@ -348,14 +390,11 @@ pub fn BookmarksPage() -> impl IntoView {
           />
           <div class="flex flex-col gap-4">
             // ---------- 收藏概览 / OVERVIEW ----------
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.bookmarks-overview-panel")}</h2>
-                <span class="md-card-meta md-label">
-                  {move || t("exam.bookmarks-overview-kicker")}
-                </span>
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+            <SectionCard
+              title=Signal::derive(move || t("exam.bookmarks-overview-panel"))
+              meta=ViewFn::from(move || t("exam.bookmarks-overview-kicker"))
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 <div class="md-stat-grid">
                   <crate::kit_modern::ModernStatCard
                     value=Signal::derive(move || Some(total_count.get()))
@@ -380,14 +419,12 @@ pub fn BookmarksPage() -> impl IntoView {
                   />
                 </div>
                 <div class="md-chart-pair">
-                  <div class="md-panel md-panel-flush">
-                    <div class="md-section-title">
-                      <h3 class="min-w-0">{move || t("exam.bookmarks-group-dist")}</h3>
-                      <span class="md-card-meta md-label">
-                        {move || t("exam.bookmarks-group-dist-kicker")}
-                      </span>
-                    </div>
-                    <div class="flex flex-col gap-2.5 p-3.5">
+                  <SectionCard
+                    title=Signal::derive(move || t("exam.bookmarks-group-dist"))
+                    title_tag=PanelTitleTag::H3
+                    meta=ViewFn::from(move || t("exam.bookmarks-group-dist-kicker"))
+                  >
+                    <ModernPanelBody stack=true class="gap-2.5">
                       <crate::kit_modern::ModernDistRows rows=group_rows />
                       <p class="md-muted md-sm">{move || {
                           tf(
@@ -395,32 +432,27 @@ pub fn BookmarksPage() -> impl IntoView {
                             &[&loose_count.get().to_string()],
                           )
                       }}</p>
-                    </div>
-                  </div>
-                  <div class="md-panel md-panel-flush">
-                    <div class="md-section-title">
-                      <h3 class="min-w-0">{move || t("exam.bookmarks-bank-dist")}</h3>
-                      <span class="md-card-meta md-label">
-                        {move || t("exam.bookmarks-bank-dist-kicker")}
-                      </span>
-                    </div>
-                    <div class="p-3.5">
+                    </ModernPanelBody>
+                  </SectionCard>
+                  <SectionCard
+                    title=Signal::derive(move || t("exam.bookmarks-bank-dist"))
+                    title_tag=PanelTitleTag::H3
+                    meta=ViewFn::from(move || t("exam.bookmarks-bank-dist-kicker"))
+                  >
+                    <ModernPanelBody>
                       <crate::kit_modern::ModernDistBars bars=bank_bars />
-                    </div>
-                  </div>
+                    </ModernPanelBody>
+                  </SectionCard>
                 </div>
-              </div>
-            </section>
+              </ModernPanelBody>
+            </SectionCard>
 
             // ---------- 分组管理 / GROUPS ----------
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.bookmarks-groups-panel")}</h2>
-                <span class="md-card-meta md-label">
-                  {move || t("exam.bookmarks-groups-kicker")}
-                </span>
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+            <SectionCard
+              title=Signal::derive(move || t("exam.bookmarks-groups-panel"))
+              meta=ViewFn::from(move || t("exam.bookmarks-groups-kicker"))
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <div class="flex min-w-60 flex-1 items-center gap-2.5">
                     <crate::kit_modern::ModernInput
@@ -442,71 +474,20 @@ pub fn BookmarksPage() -> impl IntoView {
                     {move || t("learning.print")}
                   </ButtonLink>
                 </div>
-                // 筛选胶囊：全部 / 未分组 / 各分组（带计数与删除 ×，设计板的可关闭 chip）。
-                <div class="md-chip-row">
-                  <ChipTag
-                    selected=Signal::derive(move || matches!(group_filter.get(), Filter::All))
-                    on_select=Callback::new(move |_| group_filter.set(Filter::All))
-                  >
-                    {move || t("exam.all")}
-                  </ChipTag>
-                  <ChipTag
-                    selected=Signal::derive(move || {
-                        matches!(group_filter.get(), Filter::Ungrouped)
-                    })
-                    on_select=Callback::new(move |_| group_filter.set(Filter::Ungrouped))
-                  >
-                    {move || t("exam.ungrouped")}
-                  </ChipTag>
-                  {move || {
-                    // 只借 name 与题数：`.get()` 会把所有分组的 id 向量整体克隆一遍，
-                    // 分组一变（增删 / 改归属）就整组重算，几百道收藏时是几千次 String 克隆。
-                    groups
-                      .with(|gs| {
-                        gs.groups
-                          .iter()
-                          .map(|g| (g.name.clone(), g.ids.len()))
-                          .collect::<Vec<_>>()
-                      })
-                      .into_iter()
-                      .map(|(name, count)| {
-                        let filter_name = name.clone();
-                        let select_name = name.clone();
-                        let del_name = name.clone();
-                        view! {
-                          <ChipTag
-                            selected=Signal::derive(move || {
-                                matches!(group_filter.get(), Filter::Group(n) if n == filter_name)
-                            })
-                            on_select=Callback::new(move |_| {
-                                group_filter.set(Filter::Group(select_name.clone()))
-                            })
-                            count=Signal::stored(count)
-                            on_remove=Callback::new(move |_| delete_group(del_name.clone()))
-                            remove_label=Signal::derive(move || t("exam.delete-this-group"))
-                          >
-                            {name}
-                          </ChipTag>
-                        }
-                      })
-                      .collect_view()
-                  }}
-                </div>
-              </div>
-            </section>
+                {group_filters}
+              </ModernPanelBody>
+            </SectionCard>
 
             // ---------- 收藏列表 / LIST ----------
-            <section class="md-panel md-panel-flush md-panel-inset">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.bookmarks-list-panel")}</h2>
-                <ResultCount
-                  count=Signal::derive(move || total.get())
-                  pending=loading
-                  class="md-card-meta md-label"
-                />
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">{modern_list}</div>
-            </section>
+            <SectionCard
+              title=Signal::derive(move || t("exam.bookmarks-list-panel"))
+              class="md-panel-inset"
+              actions=ViewFn::from(move || {
+                view! { <ResultCount count=total pending=loading class="md-card-meta md-label" /> }
+              })
+            >
+              <ModernPanelBody stack=true class="gap-2.5">{modern_list}</ModernPanelBody>
+            </SectionCard>
           </div>
         </div>
       </div>
@@ -522,7 +503,7 @@ pub fn BookmarksPage() -> impl IntoView {
         actions=ViewFn::from(move || {
           view! {
             <span class="border px-3 py-1 text-xs text-muted-foreground">
-              {move || tp("common.questions-total", questions.get().len(), &[&(questions.get().len()).to_string()])}
+              {move || tp("common.questions-total", total_count.get(), &[&total_count.get().to_string()])}
             </span>
             <ButtonLink
               href="/print?src=bookmarks"
@@ -532,11 +513,12 @@ pub fn BookmarksPage() -> impl IntoView {
           }
         })
       >
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 pb-3">
+        <PageContainer class="flex flex-wrap items-center gap-2 space-y-0 pt-0 pb-3">
           <Input
             value=new_group
             on_change=Callback::new(move |v: String| new_group.set(v))
             placeholder=Signal::derive(move || t("exam.new-group-name"))
+            aria_label=Signal::derive(move || t("exam.new-group-name"))
             class="w-40"
           />
           <Button
@@ -546,47 +528,8 @@ pub fn BookmarksPage() -> impl IntoView {
           >
             {move || t("exam.new-group")}
           </Button>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" class=move || filter_tab(group_filter.get() == Filter::All) on:click=move |_| group_filter.set(Filter::All)>
-              {move || t("exam.all")}
-            </button>
-            <button type="button" class=move || filter_tab(group_filter.get() == Filter::Ungrouped) on:click=move |_| group_filter.set(Filter::Ungrouped)>
-              {move || t("exam.ungrouped")}
-            </button>
-            {move || {
-              // 与现代风同一条理由：只借 name 与题数，不整体克隆 id 向量。
-              groups.with(|gs| {
-                gs.groups
-                  .iter()
-                  .map(|g| (g.name.clone(), g.ids.len()))
-                  .collect::<Vec<_>>()
-              }).into_iter().map(|(label_name, count)| {
-                let class_name = label_name.clone();
-                let click_name = label_name.clone();
-                let del_name = label_name.clone();
-                view! {
-                  <span class="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      class=move || filter_tab(group_filter.get() == Filter::Group(class_name.clone()))
-                      on:click=move |_| group_filter.set(Filter::Group(click_name.clone()))
-                    >
-                      {label_name.clone()} " " <span class="tabular-nums">{count}</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="text-muted-foreground/60 transition-colors hover:text-hp-text"
-                      aria-label=move || t("exam.delete-this-group")
-                      on:click=move |_| delete_group(del_name.clone())
-                    >
-                      "×"
-                    </button>
-                  </span>
-                }
-              }).collect_view()
-            }}
-          </div>
-        </div>
+          {group_filters}
+        </PageContainer>
       </PageHeader>
 
       <PageContainer class="space-y-4">

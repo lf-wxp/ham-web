@@ -383,7 +383,7 @@ S9.B.pg_winlink = () => {
       ${S9.wlkConcept(S9.WLK_GATEWAY)}
     </div>
     <div class="s9-wlk-foot">${F.note('链路条把要点 2 的「客户端 / 声卡（或 TNC）」与概念 1、2 的「RMS 网关 / 互联网」按投递方向排成四段；箭头只表示方向，不表示每种接入都必经同一组节点（Packet / Telnet 走本地 RMS）。原文整句仍是唯一事实。')}</div>
-  `, { className: 's9-wlk-system', attrs: `aria-labelledby="wlk-system-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 系统与网关 / SYSTEM & GATEWAY', `2 条概念 · ${C.chain} 个链路节点 · 原文照录`) })}`;
+  `, { className: 's9-wlk-system', attrs: `aria-labelledby="wlk-system-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 系统与网关 / SYSTEM & GATEWAY', `2 条概念 · ${C.chain} 个链路节点 · 原文照录`) })}`;
 
   /* ---------- 02 调制方式 ---------- */
   const modemIntro = `<div class="s9-wlk-modem-intro">${S9.WLK_MODEM_CONCEPTS.map((c) => S9.wlkConcept(c)).join('')}</div>`;
@@ -414,7 +414,7 @@ S9.B.pg_winlink = () => {
     ${transport}
     ${modeGroups}
     <div class="s9-wlk-foot">${F.note('六行的方式 / 类型 / 说明逐字照录 core，顺序不变；A / B / C 三组只按「类型」列归组，组内保持原序。介质条只收原文明确写到的 HF、VHF / UHF 与 Telnet；ARDOP 与 PACTOR 1–3 未注明介质，留空不补。右侧摘词只从说明取词，不是参数表、速率表或选购建议。')}</div>
-  `, { className: 's9-wlk-modes', attrs: `aria-labelledby="wlk-modes-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 调制方式 / MODEM RACK', `2 条概念 · ${C.modes} 种调制 · ${C.groups} 组`) })}`;
+  `, { className: 's9-wlk-modes', attrs: `aria-labelledby="wlk-modes-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 调制方式 / MODEM RACK', `2 条概念 · ${C.modes} 种调制 · ${C.groups} 组`) })}`;
 
   /* ---------- 03 可靠性 ---------- */
   const relPanel = `${F.panel('', '', `
@@ -422,7 +422,7 @@ S9.B.pg_winlink = () => {
     <p class="s9-wlk-lead">两条机制管的是同一件事：数据在坏信道上怎么到达。ARQ 靠收方发现错误、请求重发；FEC 靠发送端预加冗余、收端自行纠错。原文把两条放在相邻两条概念里，实际系统常把它们结合使用。</p>
     <div class="s9-wlk-rel-grid">${S9.WLK_RELIABILITY.map(S9.wlkRelCard).join('')}</div>
     <div class="s9-wlk-foot">${F.note('两张图只表示「校验出错 → 重发」与「加冗余 → 纠错」的方向：红块是校验失败的示意，不是实测误码；双向尺只表示弱传播降速、好传播提速，不写 kbps、档位或阈值；FEC 的「常与 ARQ 结合」来自原文。')}</div>
-  `, { className: 's9-wlk-rel', attrs: `aria-labelledby="wlk-rel-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 可靠性与速率 / RELIABILITY', '2 条概念 · ARQ / FEC · 原文照录') })}`;
+  `, { className: 's9-wlk-rel', attrs: `aria-labelledby="wlk-rel-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 可靠性与速率 / RELIABILITY', '2 条概念 · ARQ / FEC · 原文照录') })}`;
 
   /* ---------- 04 应急要点 ---------- */
   const notesPanel = `${F.panel('', '', `
@@ -430,7 +430,7 @@ S9.B.pg_winlink = () => {
     <div class="s9-wlk-note-lead">${S9.wlkNote(leadNote)}</div>
     <div class="s9-wlk-note-grid">${restNotes.map(S9.wlkNote).join('')}</div>
     <div class="s9-wlk-foot">${F.note('四条按 core 源顺序；第 1 条是灾害场景（金色主条），02–04 是装备 / 选频 / 演练三个操作域，不表示先后步骤。页面不含网关清单、频点、时间表或账户数据。')}</div>
-  `, { className: 's9-wlk-notes', attrs: `aria-labelledby="wlk-notes-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 应急用法与要点 / FIELD NOTES', `${C.tips} 条 · 原文顺序`) })}`;
+  `, { className: 's9-wlk-notes', attrs: `aria-labelledby="wlk-notes-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 应急用法与要点 / FIELD NOTES', `${C.tips} 条 · 原文顺序`) })}`;
 
   /* ---------- 页尾 0 块 ---------- */
   const after = `${F.panel('', '', `
@@ -455,7 +455,7 @@ S9.B.pg_winlink = () => {
       </div>
     </div>
     <div class="s9-wlk-after-foot">${F.note('与相邻专题不同，本页页尾没有自测与相关主题；这是现行真实行为，不补假入口。若后续把 /winlink 登记进两张表，按外壳现成组件追加，不在本次设计新增。')}</div>
-  `, { className: 's9-wlk-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 本页 0 块') })}`;
+  `, { className: 's9-wlk-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 本页 0 块') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-wlk-wire" data-layout="${kind}" aria-hidden="true">
@@ -475,7 +475,7 @@ S9.B.pg_winlink = () => {
       ${layoutCard('页尾', 'gold', '本页 0 块', '自测与相关主题未登记，整块不出现；站点页脚由外壳承担；本页没有溯源行。', 'after')}
     </div>
     <div class="s9-wlk-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾两块缺席。')}</div>
-  `, { className: 's9-wlk-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-wlk-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -506,7 +506,7 @@ S9.B.pg_winlink = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.concepts} 条概念 × 2 + ${C.modes} 条调制 × 3 + ${C.tips} 条要点；其中「声卡（付费注册，有试用版）」出现两次，故唯一原文 33 段。25 个译键不含 Winlink / VARA HF / VARA FM / ARDOP / PACTOR / PACTOR 4 / PACTOR 1–3 / Packet / Telnet 八个专名；词典另有 4 条 WINLINK_FREQ_NOTES 译文，产品页未渲染。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，但本路由未登记，实际不出现；本页不请求题库、不读存档。分发单、链路条、介质条、摘词与两张示意图都是版式层，不改写任何原文。')}
-  `, { className: 's9-wlk-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-wlk-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -524,7 +524,7 @@ S9.B.pg_winlink = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-wlk-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-wlk-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

@@ -62,18 +62,16 @@ S9.B.pg_q_code = () => {
       </div>
       <dl class="s9-qcode-list">${entries.map(entryRow).join('')}</dl>
       <div class="s9-qcode-more">板内节选 ${entries.length} / ${total} · 真实页面展示全部 ${total} 条</div>
-    `, { rawBody: true })}
+    `, { flush: true })}
   </section>`;
 
   const drill = (label, meta, body) => `${F.panel('', '', `
-    <div class="s9-panel-body s9-stack">
       <div class="s9-qcode-drill-head">
         <span class="s9-label">${label}</span>
         <span class="s9-qcode-score">${meta}</span>
       </div>
       ${body}
-    </div>
-  `, { className: 's9-qcode-drill', rawBody: true })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-qcode-drill' })}`;
 
   const option = (key, text, state = '') => `<button type="button" class="s9-option" data-state="${state}" aria-pressed="${state === 'right'}">
     <span class="s9-option-key">${key}</span><span>${text}</span>

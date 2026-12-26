@@ -4,7 +4,8 @@ use ham_web_core::balun::{BalunRatioGroup, balun_ratio_group_rows};
 use leptos::prelude::*;
 
 use super::ratio_row::BnRatioRow;
-use crate::i18n::{t, tp};
+use crate::i18n::t;
+use crate::kit_modern::knowledge_parts;
 
 #[component]
 pub(super) fn BnRatioGroup(group: BalunRatioGroup) -> impl IntoView {
@@ -42,7 +43,7 @@ pub(super) fn BnRatioGroup(group: BalunRatioGroup) -> impl IntoView {
         <span class="md-bn-rgroup-en md-mono">{move || t(en_key)}</span>
         <span class="md-bn-rgroup-hint">{move || t(hint_key)}</span>
         <span class="md-bn-rgroup-count md-mono">
-          {move || tp("exam.formula-item-count", count, &[&count.to_string()])}
+          {move || knowledge_parts::item_count_text(count)}
         </span>
       </div>
       <div class="md-bn-colhead" aria-hidden="true">

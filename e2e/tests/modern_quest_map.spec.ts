@@ -52,6 +52,52 @@ test.describe("现代风：通联路线", () => {
     await expect(page.getByText("信号格 0 / 30")).toBeVisible();
   });
 
+  test("信号格规则面板：规则表贴在面板内沿，首末列保留 14px 内距", async ({ page }) => {
+    await seed(page, {});
+    await page.goto("/map");
+    const panel = page.locator("section.md-panel", {
+      has: page.getByRole("heading", { name: "信号格规则 / STARS", exact: true }),
+    });
+    const body = panel.locator('> .md-section-title + .md-panel-body[data-flush="true"]');
+    const table = body.locator('[data-slot="table-container"] table');
+    await expect(table).toBeVisible();
+
+    const geometry = await table.evaluate((el) => {
+      const panel = el.closest("section.md-panel")!;
+      const body = el.closest(".md-panel-body")!;
+      const wrap = el.closest('[data-slot="table-container"]')!;
+      const foot = body.querySelector(".md-panel-foot")!;
+      const pr = panel.getBoundingClientRect();
+      const tr = el.getBoundingClientRect();
+      const wr = wrap.getBoundingClientRect();
+      const br = body.getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(panel).borderLeftWidth);
+      const cs = getComputedStyle;
+      return {
+        tableLeft: Math.round(tr.left - (pr.left + border)),
+        tableRight: Math.round(pr.right - border - tr.right),
+        tableTop: Math.round(tr.top - br.top),
+        wrapLeft: Math.round(wr.left - (pr.left + border)),
+        wrapRight: Math.round(pr.right - border - wr.right),
+        firstPad: cs(el.querySelector("th:first-child")!).paddingLeft,
+        lastPad: cs(el.querySelector("th:last-child")!).paddingRight,
+        bodyPad: cs(body).padding,
+        footPad: cs(foot).padding,
+      };
+    });
+    expect(geometry).toEqual({
+      tableLeft: 0,
+      tableRight: 0,
+      tableTop: 0,
+      wrapLeft: 0,
+      wrapRight: 0,
+      firstPad: "14px",
+      lastPad: "14px",
+      bodyPad: "0px",
+      footPad: "8px 14px 14px",
+    });
+  });
+
   test("通关两站：已通关站带读屏格数、页头与面板读数来自同一份汇总", async ({ page }) => {
     await seed(page, { "A:法规": 3, "A:频率": 1 });
     await page.goto("/map");

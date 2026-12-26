@@ -24,7 +24,10 @@ pub fn PowerPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("tools.common-battery-types")}</h2>
-          <Table class="min-w-[560px] text-sm">
+          <Table
+            aria_label=crate::ui::TextValue::i18n("tools.common-battery-types")
+            class="min-w-[560px] text-sm"
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.type")}</TableHeader>

@@ -55,6 +55,11 @@
     text-align: center;
   }
 
+  /* 题面屏是正文里的无边框背景块：左右贴到面板内沿；带 border 的卡片才保持 14px 内距。 */
+  .md-drill-body > .md-drill-prompt {
+    margin-inline: calc(-1 * var(--md-panel-pad));
+  }
+
   .md-drill-prompt[data-layout="start"] {
     align-items: flex-start;
     text-align: start;
@@ -194,7 +199,7 @@
   }
 
   .md-qcode-search .md-input {
-    padding-inline-start: 36px;
+    padding-inline-start: var(--md-space-8);
     font-family: var(--md-font-mono);
   }
 
@@ -246,7 +251,7 @@
 
   .md-qcode-query-bottom > .md-label {
     flex: none;
-    margin-inline-end: 2px;
+    margin-inline-end: var(--md-space-0-5);
     white-space: nowrap;
   }
 
@@ -297,7 +302,7 @@
   }
 
   .md-qcode-group-index {
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-2xs);
@@ -316,7 +321,7 @@
   }
 
   .md-qcode-group-title p {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.45;
@@ -370,7 +375,7 @@
   .md-qcode-term {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -511,7 +516,7 @@
     .md-qcode-query-bottom {
       flex-wrap: nowrap;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: var(--md-space-0-5);
     }
 
     .md-qcode-query-bottom .md-chip {

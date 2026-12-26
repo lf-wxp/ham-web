@@ -47,8 +47,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 5px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-org-title {
@@ -92,8 +92,8 @@
 .s9-org-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-org-card {
@@ -197,7 +197,7 @@
 }
 
 .s9-org-readout-cell {
-  padding: 8px 10px;
+  padding: 8px 8px;
 }
 
 .s9-org-readout-cell:nth-child(even) {
@@ -226,9 +226,9 @@
 .s9-org-card-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 8px;
   margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed var(--rule);
   color: var(--muted);
   font-size: 12px;
@@ -250,8 +250,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  padding: 9px 16px;
+  gap: 4px 8px;
+  padding: 8px 16px;
   background: var(--surface-2);
 }
 
@@ -291,7 +291,7 @@
 }
 
 .s9-org-no {
-  padding-top: 3px;
+  padding-top: 2px;
   color: var(--org-ink);
   font-size: 10px;
   letter-spacing: .1em;
@@ -330,7 +330,7 @@
 }
 
 .s9-org-role {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.65;
@@ -348,7 +348,7 @@
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
@@ -365,7 +365,7 @@
 
 .s9-org-register-foot {
   display: block;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -380,7 +380,7 @@
 .s9-org-system {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 14px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--org-tone);
@@ -394,7 +394,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 10px;
+  gap: 4px 8px;
 }
 
 .s9-org-system-no {
@@ -425,7 +425,7 @@
 .s9-org-system-count {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
 }
 
@@ -456,8 +456,8 @@
 
 .s9-org-tally {
   display: grid;
-  gap: 3px;
-  padding: 10px;
+  gap: 2px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -491,7 +491,7 @@
 .s9-org-cn {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px 20px;
+  gap: 8px 20px;
   align-items: start;
   margin: 14px;
   padding: 14px 16px;
@@ -507,7 +507,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 4px 8px;
   grid-column: 1 / -1;
 }
 
@@ -525,7 +525,7 @@
 .s9-org-cn-title {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
 }
 
 .s9-org-cn-kicker {
@@ -543,7 +543,7 @@
 
 .s9-org-cn-flag {
   margin-left: auto;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 1px solid var(--gold);
   border-radius: var(--r1);
   color: var(--gold-ink);
@@ -566,8 +566,8 @@
 .s9-org-cn-read-cell {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 7px 11px;
+  gap: 4px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface);
@@ -679,7 +679,7 @@
 .s9-org-card-top {
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-org-readout {
@@ -692,7 +692,7 @@
 
 .s9-org-row {
     grid-template-columns: 26px 46px minmax(0, 1fr);
-    gap: 8px 10px;
+    gap: 8px 8px;
     padding: 12px 14px;
   }
 
@@ -728,7 +728,7 @@
   }
 
 .s9-org-card {
-    padding: 10px;
+    padding: 8px;
   }
 
 .s9-org-globe-wrap {
@@ -744,7 +744,7 @@
   }
 
 .s9-org-readout-cell {
-    padding: 7px 8px;
+    padding: 8px 8px;
   }
 
 .s9-org-readout-value {
@@ -811,11 +811,11 @@
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-org-card {
-  padding: 10px;
+  padding: 8px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-org-readout-cell {
-  padding: 7px 8px;
+  padding: 8px 8px;
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-org-readout-value {

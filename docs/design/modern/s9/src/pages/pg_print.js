@@ -604,7 +604,7 @@ S9.B.pg_print = () => {
         <span class="s9-prt-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-prt-index', rawBody: true, attrs: `aria-label="打印版页内索引"`, tag: 'nav' })}`;
+  `, { className: 's9-prt-index', flush: true, attrs: `aria-label="打印版页内索引"`, tag: 'nav' })}`;
 
   const job = `${F.panel('', '', `
     <div class="s9-prt-job-body">
@@ -647,7 +647,7 @@ S9.B.pg_print = () => {
       </div>
       <div class="s9-prt-summary" id="prt-job-summary" aria-live="polite">${S9.prtJobSummaryHtml(q)}</div>
     </div>
-  `, { className: 's9-prt-job', attrs: `id="prt-job" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('01 · 出片单 / JOB', '本机题库 + 集合') })}`;
+  `, { className: 's9-prt-job', attrs: `id="prt-job" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('01 · 出片单 / JOB', '本机题库 + 集合') })}`;
 
   const proof = `${F.panel('', '', `
     <div class="s9-prt-proofbar">
@@ -664,7 +664,7 @@ S9.B.pg_print = () => {
       <div id="prt-sheet-body">${S9.prtSheetHtml(q)}</div>
     </div>
     <p class="s9-prt-sheetfoot" id="prt-sheetfoot">${S9.prtSheetFootHtml(q)}</p>
-  `, { className: 's9-prt-proof', attrs: `id="prt-sheet" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('02 · 卷面校样 / PROOF', `<span id="prt-proof-meta">${S9.prtProofMetaHtml(q)}</span>`) })}`;
+  `, { className: 's9-prt-proof', attrs: `id="prt-sheet" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('02 · 卷面校样 / PROOF', `<span id="prt-proof-meta">${S9.prtProofMetaHtml(q)}</span>`) })}`;
 
   const check = `${F.panel('', '', `
     <div class="s9-prt-check-body" id="prt-check-body">${S9.prtCheckRowsHtml(q)}</div>
@@ -672,7 +672,7 @@ S9.B.pg_print = () => {
       ${F.btn('打印 / 存为 PDF', { variant: 'accent', act: 'prt-print', noArrow: true, disabled: q.items.length === 0, extra: 'id="prt-print" aria-disabled="' + (q.items.length === 0) + '"' })}
       <p class="s9-note">浏览器打印对话框 · 实际大小 100% · 关闭页眉页脚</p>
     </div>
-  `, { className: 's9-prt-check', attrs: `id="prt-check" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('04 · 印前核对 / CHECK', '5 项 · 1 动作') })}`;
+  `, { className: 's9-prt-check', attrs: `id="prt-check" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('04 · 印前核对 / CHECK', '5 项 · 1 动作') })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-prt-after-body">
@@ -687,7 +687,7 @@ S9.B.pg_print = () => {
         ${F.badge('溯源 0 行', '')}
       </div>
     </div>
-  `, { className: 's9-prt-after', attrs: `id="prt-after" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('05 · 页尾 / AFTER', '路由外壳 · 0 块') })}`;
+  `, { className: 's9-prt-after', attrs: `id="prt-after" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('05 · 页尾 / AFTER', '路由外壳 · 0 块') })}`;
 
   const desk = `<div class="s9-prt-desk">
     <div class="s9-prt-rail">
@@ -750,7 +750,7 @@ S9.B.pg_print = () => {
       </div>
     </div>
     <div class="s9-prt-states-foot">${F.note('没有错误态：题库读取失败按空集处理，错题 / 收藏都在本机；两处查询参数 src 与 bank 只读，刷新回到默认，不写 URL、不写存储。')}</div>
-  `, { className: 's9-prt-states', rawBody: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '7 种演示 · 11 条状态') })}`;
+  `, { className: 's9-prt-states', flush: true, head: F.panelHead('版式与状态 / LAYOUT & STATES', '7 种演示 · 11 条状态') })}`;
 
   const contractRows = [
     [F.mono('页面元数据'), '/print · 打印版 / 训练 · 辅助 · PageSignature::Read', 'registry.rs · interaction.rs', F.badge('已登记', 'accent')],
@@ -777,7 +777,7 @@ S9.B.pg_print = () => {
     ${F.note(contract.note)}
     ${F.note('板内 6 道题（A-1 / A-3 / A-462 / B-91 / C-31 / C-227）取自 public/questions，只作读法样本；答错次数、收藏成员与日期是板内演示，不是产品预置数据。')}
     ${F.note('产品只在用户点打印时调用 window.print()；不写 URL、不写业务存储、不发额外的业务请求（题库 JSON 按需读取并缓存）。页尾 0 块是未登记，不是空态错误。')}
-  `, { className: 's9-prt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-prt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const changed = [
     ['第一屏', '一条页头工具栏 + 一张纸：标题、Chip、下拉、复选、打印按钮挤在同一行，打印按钮折到标题下方', '页头身份 + 读数 + 微样张 → 印前目录 → 01 出片单 / 04 核对单 + 02 卷面同排'],
@@ -800,7 +800,7 @@ S9.B.pg_print = () => {
       ${F.table(['维度', '旧页', '新页'], changed.map(([k, o, n]) => [F.mono(k), o, n]), { density: 'compact' })}
     </div>
     ${F.note('逐项口径见 docs/design/modern/s9-print-page-redesign.md §1.2、§6；本页只改呈现，不改题库、错题本、收藏或打印调用。')}
-  `, { className: 's9-prt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 13 条') })}`;
+  `, { className: 's9-prt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 13 条') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-prt-tw" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -813,7 +813,7 @@ S9.B.pg_print = () => {
       ], { density: 'compact' })}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-prt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PRINT', '训练 · 辅助 / 打印准备') })}`;
+  `, { className: 's9-prt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-PRINT', '训练 · 辅助 / 打印准备') })}`;
 
   return `
   ${F.frame()}

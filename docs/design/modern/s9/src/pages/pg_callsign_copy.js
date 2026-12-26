@@ -30,18 +30,11 @@ S9.B.pg_callsign_copy = () => {
 
   const setup = `${F.panel('', '', `
     <div class="s9-copy-setup-body">
-      <div class="s9-copy-sources" role="group" aria-label="选择播放音源">
-        ${F.btn('字母解释法', {
-          act: 'copy-mode',
-          className: 's9-copy-mode',
-          extra: 'data-mode="phonetic" data-on="1" aria-pressed="true"',
-        })}
-        ${F.btn('摩尔斯电码', {
-          act: 'copy-mode',
-          variant: 'outline',
-          className: 's9-copy-mode',
-          extra: 'data-mode="cw" data-on="0" aria-pressed="false"',
-        })}
+      <div class="s9-copy-sources" role="radiogroup" aria-label="选择播放音源">
+        ${[['phonetic', '字母解释法'], ['cw', '摩尔斯电码']].map(([mode, label]) => F.chip(label, {
+          act: 'copy-mode', className: 's9-copy-mode', data: { mode },
+          radio: true, on: mode === 'phonetic', extra: 'type="button"',
+        })).join('')}
       </div>
       <div class="s9-copy-wpm">
         <span class="s9-label">速度 / WPM</span>
@@ -54,7 +47,7 @@ S9.B.pg_callsign_copy = () => {
       </div>
       <p class="s9-copy-setup-note">呼号由本地随机生成：B + 字母 + 分区数字 + 2–3 位后缀；本板固定为样本，不写 URL / 存储。</p>
     </div>
-  `, { className: 's9-copy-setup', attrs: `${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 音源与参数 / SOURCE', '字母解释法 · 摩尔斯电码 · 5–40 WPM') })}`;
+  `, { className: 's9-copy-setup', attrs: `${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 音源与参数 / SOURCE', '字母解释法 · 摩尔斯电码 · 5–40 WPM') })}`;
 
   const drill = `${F.panel('', '', `
     <div class="s9-copy-drill-body" data-copy-drill data-copy-mode="phonetic" data-copy-target="${sample.call}" data-copy-spelled="${escText(sample.spelled)}" data-copy-morse="${sample.morse}" data-copy-answered="0" data-copy-plays="0">
@@ -99,7 +92,7 @@ S9.B.pg_callsign_copy = () => {
         <span class="s9-copy-feedback-line" data-copy-answer>核对后显示正确答案</span>
       </div>
     </div>
-  `, { className: 's9-copy-drill', attrs: `id="copy-drill" tabindex="-1" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 抄收台 / COPY DESK', '听音 → 抄写 → 核对 → 下一题') })}`;
+  `, { className: 's9-copy-drill', attrs: `id="copy-drill" tabindex="-1" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 抄收台 / COPY DESK', '听音 → 抄写 → 核对 → 下一题') })}`;
 
   const progress = `${F.panel('', '', `
     <div class="s9-copy-progress-body">
@@ -108,7 +101,7 @@ S9.B.pg_callsign_copy = () => {
       <div class="s9-copy-stat" data-tone="streak" data-zero="1"><span>连对</span><b class="s9-mono" data-copy-streak>0</b></div>
     </div>
     <div class="s9-copy-progress-foot">${F.note('正确率与连对只在本轮内存累加；本板固定样本，产品每次下一题随机换呼号。')}</div>
-  `, { className: 's9-copy-progress', attrs: `${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('本机计数 / SESSION', '内存态 · 刷新清零') })}`;
+  `, { className: 's9-copy-progress', attrs: `${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('本机计数 / SESSION', '内存态 · 刷新清零') })}`;
 
   const reveal = `${F.panel('', '', `
     <div class="s9-copy-reveal-head">
@@ -126,7 +119,7 @@ S9.B.pg_callsign_copy = () => {
       </div>
     </div>
     <div class="s9-copy-reveal-foot">${F.note('本区是教学反馈提案：产品当前核对后只显示「正确 / 答案是」，不展示拼读串与点划带。')}</div>
-  `, { className: 's9-copy-reveal', rawBody: true, attrs: `aria-label="核对后的拼读与码带对照"`, tag: 'section' })}`;
+  `, { className: 's9-copy-reveal', flush: true, attrs: `aria-label="核对后的拼读与码带对照"`, tag: 'section' })}`;
 
   const reference = `${F.panel('', '', `
     <div class="s9-copy-reference-body">
@@ -145,7 +138,7 @@ S9.B.pg_callsign_copy = () => {
       </div>
     </div>
     <div class="s9-copy-reference-foot">${F.note('数据快照来自 crates/core/src/phonetic.rs 与 callsign_copy.rs::read_char；产品不翻译代表单词，9 读 Niner。')}</div>
-  `, { className: 's9-copy-reference', attrs: `${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 拼读速查 / REFERENCE', `${entries.length} 字母 + ${digits.length} 数字 · 与 /phonetic 同源`) })}`;
+  `, { className: 's9-copy-reference', attrs: `${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 拼读速查 / REFERENCE', `${entries.length} 字母 + ${digits.length} 数字 · 与 /phonetic 同源`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-copy-after-body">
@@ -153,7 +146,7 @@ S9.B.pg_callsign_copy = () => {
       <div class="s9-copy-after-cell"><span class="s9-mono">相关 0 条</span><p class="s9-note">/callsign-copy 不在 related::RELATED，路由外壳不追加内链。</p></div>
       <div class="s9-copy-after-cell"><span class="s9-mono">溯源 0 块</span><p class="s9-note">没有 ProvenanceNote；读音与码表来自编译期常量，不显示来源卡。</p></div>
     </div>
-  `, { className: 's9-copy-after', attrs: `${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '本路由未登记自测与相关主题') })}`;
+  `, { className: 's9-copy-after', attrs: `${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '本路由未登记自测与相关主题') })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-copy-states-grid">
@@ -163,7 +156,7 @@ S9.B.pg_callsign_copy = () => {
       <div class="s9-copy-state" data-tone="wrong">${F.tag('错误', { tone: 'red' })}<h3>核对错误</h3><p>连对归零；输入框标记 aria-invalid，判定带写出你抄的与正确答案。</p></div>
     </div>
     <div class="s9-copy-states-foot">${F.note('语音合成没有英文语音包时仍有文字回执；Web Audio 被浏览器拒绝时状态保持「待播放」，不伪造播放成功。')}</div>
-  `, { className: 's9-copy-states', attrs: `${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('状态矩阵 / STATES', '待播放 · 已播放 · 核对正确 · 核对错误') })}`;
+  `, { className: 's9-copy-states', attrs: `${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('状态矩阵 / STATES', '待播放 · 已播放 · 核对正确 · 核对错误') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-copy-contract-body">
@@ -188,21 +181,21 @@ S9.B.pg_callsign_copy = () => {
       ${F.note(contract.note)}
       ${F.note('设计板不写 URL、不读 storage、不发请求；音效失败只给文字回执。产品页同样不写存档。')}
     </div>
-  `, { className: 's9-copy-contract', attrs: `${S9.attrI(8)}`, rawBody: true, tag: 'section', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-copy-contract', attrs: `${S9.attrI(8)}`, flush: true, tag: 'section', head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-copy-family-body">
       <div class="s9-copy-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
       ${F.table(['维度', '内容'], [
         ['共享骨架', '页头 → 参数条 → 主操作台 + 侧栏 → 速查 → 页尾位置 → 状态 / 契约'],
-        ['组件规范', 'F.panelHead · F.btn · F.field · F.input · F.tag · F.table · F.iconSvg'],
+        ['组件规范', 'F.panelHead · F.chip · F.btn · F.field · F.input · F.tag · F.table · F.iconSvg'],
         ['差异清单', '本页 = 两种音源听抄 + 判定式核对；不查归属、不做竞赛交换、不写存档。'],
         ['覆盖路由', '/callsign-copy · 见 s9-console-page-coverage.md §6'],
       ], { density: 'compact' })}
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-copy-family', attrs: `${S9.attrI(9)}`, rawBody: true, tag: 'section', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'toolTrain 族 · 训练与辅助') })}`;
+  `, { className: 's9-copy-family', attrs: `${S9.attrI(9)}`, flush: true, tag: 'section', head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'toolTrain 族 · 训练与辅助') })}`;
 
   const head = `<div class="s9-copy-head" ${S9.attrI(1)}>
     <div class="s9-copy-head-main">

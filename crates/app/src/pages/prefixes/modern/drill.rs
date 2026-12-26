@@ -12,8 +12,11 @@ use super::{DRILL_ID, DRILL_TITLE_ID, PROMPT_ID, drill_meta_text, padded_zone};
 use crate::cn::cn;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf};
-use crate::kit_modern::{ChoiceDrill, MIcon, ModernIcon, ModernPanel, PanelTitleTag};
-use crate::ui::{Button, TextValue, Variant};
+use crate::kit_modern::{
+  ChoiceDrill, JudgeTone, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores, ModernPanel,
+  PanelTitleTag,
+};
+use crate::ui::{Button, Size, TextValue, Variant};
 use crate::util::random;
 
 /// 选项字母（A–D）；超出范围时退化为空串（目前固定 4 项）。
@@ -30,9 +33,6 @@ pub(super) fn ZoneDrill() -> impl IntoView {
   let drill = ChoiceDrill::<CallAreaQuestion, usize>::new(draw_question());
   let question = drill.question;
   let outcome = drill.outcome;
-  let correct = drill.correct;
-  let wrong = drill.wrong;
-  let next_ref = drill.next_ref;
   let zone_ref = NodeRef::<html::Div>::new();
 
   let judge = move |chosen: usize, region: &'static str| {
@@ -52,6 +52,19 @@ pub(super) fn ZoneDrill() -> impl IntoView {
   });
 
   let meta = TextValue::from(Signal::derive(drill_meta_text));
+  let detail = Signal::derive(move || {
+    let (Some(pick), Some(current)) = (outcome.get(), question.get()) else {
+      return String::new();
+    };
+    let zone = tf("common.zone", &[&padded_zone(current.digit)]);
+    let region = kt_tracked(current.answer);
+    let mapped = format!("{zone} → {region}");
+    if pick.ok {
+      mapped
+    } else {
+      tf("exam.prefixes-answer-wrong", &[&mapped])
+    }
+  });
 
   view! {
     <ModernPanel
@@ -90,26 +103,7 @@ pub(super) fn ZoneDrill() -> impl IntoView {
           <p class="md-pfx-prompt" id=PROMPT_ID>
             {move || t("radio.which-region-does-this")}
           </p>
-          <div class="md-pfx-score">
-            <span
-              class="md-pfx-score-item"
-              data-tone="right"
-              data-zero=move || (correct.get() == 0).then_some("1")
-            >
-              <i aria-hidden="true"></i>
-              {move || t("exam.correct-label")}
-              <b class="md-mono">{move || correct.get()}</b>
-            </span>
-            <span
-              class="md-pfx-score-item"
-              data-tone="wrong"
-              data-zero=move || (wrong.get() == 0).then_some("1")
-            >
-              <i aria-hidden="true"></i>
-              {move || t("exam.wrong-label")}
-              <b class="md-mono">{move || wrong.get()}</b>
-            </span>
-          </div>
+          <ModernJudgeScores correct=drill.correct wrong=drill.wrong />
         </div>
 
         <div class="md-pfx-drill-main">
@@ -169,78 +163,15 @@ pub(super) fn ZoneDrill() -> impl IntoView {
             }}
           </div>
 
-          <div
-            class="md-pfx-feedback"
-            data-tone=move || match outcome.get() {
-              None => "idle",
-              Some(outcome) if outcome.ok => "right",
-              Some(_) => "wrong",
-            }
-          >
-            <div class="md-pfx-feedback-live" role="status" aria-live="polite">
-              <span class="md-pfx-verdict">
-                {move || match outcome.get() {
-                  // 未答时视觉保留「—」，但对读屏隐藏，避免 status 常驻播无意义内容。
-                  None => view! { <b aria-hidden="true">"—"</b> }.into_any(),
-                  Some(outcome) if outcome.ok => {
-                    view! {
-                      <span class="md-pfx-verdict-icon" aria-hidden="true">
-                        <ModernIcon kind=MIcon::Check />
-                      </span>
-                      <b>{move || t("exam.prefixes-correct")}</b>
-                    }
-                      .into_any()
-                  }
-                  Some(_) => {
-                    view! {
-                      <span class="md-pfx-verdict-icon" aria-hidden="true">
-                        <ModernIcon kind=MIcon::Close />
-                      </span>
-                      <b>{move || t("exam.prefixes-wrong")}</b>
-                    }
-                      .into_any()
-                  }
-                }}
-              </span>
-              <span class="md-pfx-answer">
-                {move || {
-                  let Some(outcome) = outcome.get() else {
-                    return String::new();
-                  };
-                  let Some(current) = question.get() else {
-                    return String::new();
-                  };
-                  let zone = tf("common.zone", &[&padded_zone(current.digit)]);
-                  let region = kt_tracked(current.answer);
-                  let mapped = format!("{zone} → {region}");
-                  if outcome.ok {
-                    mapped
-                  } else {
-                    tf("exam.prefixes-answer-wrong", &[&mapped])
-                  }
-                }}
-              </span>
-            </div>
-            <span class="md-pfx-next-wrap">
-              {move || {
-                let variant = if outcome.get().is_some() {
-                  Variant::Default
-                } else {
-                  Variant::Ghost
-                };
-                view! {
-                  <Button
-                    node_ref=next_ref
-                    variant=variant
-                    arrow=true
-                    on_click=next
-                  >
-                    {move || t("exam.next")}
-                  </Button>
-                }
-              }}
-            </span>
-          </div>
+          <ModernJudgeFeedback tone=Signal::derive(move || JudgeTone::from(outcome.get())) detail=detail>
+            <ModernJudgeNext
+              answered=Signal::derive(move || outcome.get().is_some())
+              node_ref=drill.next_ref
+              size=Size::Default
+              arrow=true
+              on_click=next
+            />
+          </ModernJudgeFeedback>
 
           <p class="md-pfx-footnote">
             {move || t("exam.prefixes-footnote")}

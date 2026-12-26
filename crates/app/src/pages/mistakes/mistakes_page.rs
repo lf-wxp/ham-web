@@ -10,10 +10,11 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_query_map;
 
 use crate::components::common::{
-  EmptyState, ExplanationCard, LoadMore, NoteEditor, PageContainer, PageHeader,
+  EmptyState, ExplanationCard, LoadMore, NoteEditor, PageContainer, PageHeader, SectionCard,
 };
 use crate::components::question_card::QuestionCard;
 use crate::data;
+use crate::kit_modern::{ModernPanelBody, PanelTitleTag};
 use crate::pages::browse::PAGE;
 use crate::store;
 use crate::study;
@@ -1119,12 +1120,11 @@ pub fn MistakesPage() -> impl IntoView {
     }
     view! {
       // ---------- 筛选 / FILTER ----------
-      <section class="md-panel md-panel-flush">
-        <div class="md-section-title">
-          <h2 class="min-w-0">{move || t("exam.browse-filter-panel")}</h2>
-          <span class="md-card-meta md-label">{move || t("exam.mistakes-filter-kicker")}</span>
-        </div>
-        <div class="flex flex-col gap-2.5 p-3.5">
+      <SectionCard
+        title=Signal::derive(move || t("exam.browse-filter-panel"))
+        meta=ViewFn::from(move || t("exam.mistakes-filter-kicker"))
+      >
+        <ModernPanelBody stack=true class="gap-2.5">
           <div class="flex flex-wrap items-center gap-2.5">
             {cat_chips()}
             <span class="md-label">{move || t("exam.bank")}</span>
@@ -1153,18 +1153,16 @@ pub fn MistakesPage() -> impl IntoView {
             }}</span>
             <span class="md-muted md-sm">{move || t("exam.mistakes-filter-hint")}</span>
           </div>
-        </div>
-      </section>
+        </ModernPanelBody>
+      </SectionCard>
 
       // ---------- 复习前瞻 / 未来 7 天待复习 ----------
-      <section class="md-panel md-panel-flush md-panel-inset">
-        <div class="md-section-title">
-          <h2 class="min-w-0">{move || t("exam.mistakes-forecast-panel")}</h2>
-          <span class="md-card-meta md-label">
-            {move || t("exam.mistakes-forecast-kicker")}
-          </span>
-        </div>
-        <div class="flex flex-col gap-2.5 p-3.5">
+      <SectionCard
+        title=Signal::derive(move || t("exam.mistakes-forecast-panel"))
+        meta=ViewFn::from(move || t("exam.mistakes-forecast-kicker"))
+        class="md-panel-inset"
+      >
+        <ModernPanelBody stack=true class="gap-2.5">
           <div class="md-due">
             {(0..7)
               .map(|i| {
@@ -1232,17 +1230,17 @@ pub fn MistakesPage() -> impl IntoView {
             }}</span>
             <span class="md-label">{move || t("exam.mistakes-forecast-hint")}</span>
           </div>
-        </div>
-      </section>
+        </ModernPanelBody>
+      </SectionCard>
 
       // ---------- 诊断两栏：薄弱分类 / 归因热力 ----------
       <div class="md-chart-pair">
-        <div class="md-panel md-panel-flush">
-          <div class="md-section-title">
-            <h3 class="min-w-0">{move || t("exam.mistakes-weak-panel")}</h3>
-            <span class="md-card-meta md-label">{move || t("exam.mistakes-weak-kicker")}</span>
-          </div>
-          <div class="flex flex-col gap-2.5 p-3.5">
+        <SectionCard
+          title=Signal::derive(move || t("exam.mistakes-weak-panel"))
+          title_tag=PanelTitleTag::H3
+          meta=ViewFn::from(move || t("exam.mistakes-weak-kicker"))
+        >
+          <ModernPanelBody stack=true class="gap-2.5">
             <crate::kit_modern::ModernDistRows rows=weak_rows on_select=on_weak_select />
             <div class="mt-1 border-t pt-2.5">
               <h3 class="mb-2 text-sm">{move || t("learning.memory-consolidation")}</h3>
@@ -1286,14 +1284,14 @@ pub fn MistakesPage() -> impl IntoView {
               }}
             </div>
             <p class="md-muted md-sm">{move || t("exam.mistakes-weak-note")}</p>
-          </div>
-        </div>
-        <div class="md-panel md-panel-flush">
-          <div class="md-section-title">
-            <h3 class="min-w-0">{move || t("exam.mistakes-heat-panel")}</h3>
-            <span class="md-card-meta md-label">{move || t("exam.mistakes-heat-kicker")}</span>
-          </div>
-          <div class="flex flex-col gap-2.5 p-3.5">
+          </ModernPanelBody>
+        </SectionCard>
+        <SectionCard
+          title=Signal::derive(move || t("exam.mistakes-heat-panel"))
+          title_tag=PanelTitleTag::H3
+          meta=ViewFn::from(move || t("exam.mistakes-heat-kicker"))
+        >
+          <ModernPanelBody stack=true class="gap-2.5">
             <div class="md-topic-heat-rows">
               {move || {
                 let (cols, rows) = heat.get();
@@ -1384,17 +1382,16 @@ pub fn MistakesPage() -> impl IntoView {
                 .collect_view()}
               <span class="md-label">{move || t("learning.more")}</span>
             </div>
-          </div>
-        </div>
+          </ModernPanelBody>
+        </SectionCard>
       </div>
 
       // ---------- 待排查题目 / LIST ----------
-      <section class="md-panel md-panel-flush">
-        <div class="md-section-title">
-          <h2 class="min-w-0">{move || t("exam.mistakes-list-panel")}</h2>
-          <span class="md-card-meta md-label">{move || t("exam.mistakes-list-kicker")}</span>
-        </div>
-        <div class="flex flex-col gap-2.5 p-3.5">
+      <SectionCard
+        title=Signal::derive(move || t("exam.mistakes-list-panel"))
+        meta=ViewFn::from(move || t("exam.mistakes-list-kicker"))
+      >
+        <ModernPanelBody stack=true class="gap-2.5">
           <div class="flex flex-col gap-2.5">
             {filtered_empty}
             <For
@@ -1416,8 +1413,8 @@ pub fn MistakesPage() -> impl IntoView {
             />
           </div>
           <LoadMore visible=visible total=list_total step=PAGE />
-        </div>
-      </section>
+        </ModernPanelBody>
+      </SectionCard>
     }
     .into_any()
   };

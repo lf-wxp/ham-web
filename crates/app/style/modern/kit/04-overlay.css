@@ -51,8 +51,8 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 16px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3-5) var(--md-space-4);
     color: var(--md-fg-muted);
   }
 
@@ -156,9 +156,9 @@
   .md-palette-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--md-space-3);
     width: 100%;
-    padding: 9px 16px;
+    padding: var(--md-space-2) var(--md-space-4);
     border: 0;
     border-bottom: 1px solid var(--md-border);
     border-radius: 0;
@@ -189,7 +189,7 @@
   /* 白话别名（见 `docs/ui/modern.md` §4.4）：游戏化页面的功能名，贴在标题右侧，比路由更早被看到。 */
   .md-palette-alias {
     flex-shrink: 0;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-pill);
     color: var(--md-fg-muted);
@@ -211,7 +211,7 @@
   /* 分组标题：全站搜索按来源分段时的段头（设计板 `.s9-cmd-group`）——
      等宽小字、行动色、下沿一条细线；调谐台不分组，不会出现。 */
   .md-palette-group {
-    padding: 10px 16px 4px;
+    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-1);
     border-bottom: 1px solid var(--md-rule);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
@@ -232,7 +232,7 @@
   }
 
   .md-palette-empty {
-    padding: 24px 16px;
+    padding: var(--md-space-6) var(--md-space-4);
     text-align: center;
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
@@ -384,7 +384,7 @@
   .md-palette-bars {
     display: flex;
     flex: none;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     width: 54px;
     align-items: center;
   }
@@ -404,7 +404,7 @@
     display: grid;
     flex: 1;
     min-width: 0;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-palette-main .md-palette-title {
@@ -434,7 +434,7 @@
 
   .md-palette-sub mark,
   .md-palette-title mark {
-    padding: 0 1px;
+    padding: 0 0;
     border-radius: var(--md-r-xs);
     background-color: color-mix(in srgb, var(--md-blue) 26%, transparent);
     color: var(--md-fg);
@@ -445,7 +445,7 @@
     align-items: center;
     flex: none;
     height: 24px;
-    padding: 0 8px;
+    padding: 0 var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     font-family: var(--md-font-mono);
@@ -461,7 +461,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--md-space-3);
-    padding: 10px 16px;
+    padding: var(--md-space-2-5) var(--md-space-4);
     border-top: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);

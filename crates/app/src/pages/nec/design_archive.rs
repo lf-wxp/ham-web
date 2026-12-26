@@ -428,8 +428,9 @@ pub(super) fn DesignArchiveSection(
                           })}
                         <Table
                           density=TableDensity::Compact
+                          wrapper_class="md-table-edge"
                           class="min-w-[520px]"
-                          aria_label=Signal::derive(|| t("tools.nec-compare-metric"))
+                          aria_label=crate::ui::TextValue::i18n("tools.nec-compare-metric")
                         >
                           <TableHead>
                             <TableRow>
@@ -665,9 +666,12 @@ pub(super) fn DesignArchiveSection(
                 let a_head = view.a_name.clone();
                 let b_head = view.b_name.clone();
                 let mismatch = !view.comparable;
+                let title = Signal::derive(move || {
+                  tf("tools.nec-compare-title", &[&view.a_name, &view.b_name])
+                });
                 view! {
                   <div class="space-y-2">
-                    <p class=NOTE>{tf("tools.nec-compare-title", &[&view.a_name, &view.b_name])}</p>
+                    <p class=NOTE>{move || title.get()}</p>
                     {mismatch
                       .then(|| {
                         view! {
@@ -676,7 +680,7 @@ pub(super) fn DesignArchiveSection(
                           </p>
                         }
                       })}
-                    <Table class="min-w-[520px] text-sm">
+                    <Table aria_label=title class="min-w-[520px] text-sm">
                       <TableHead>
                         <TableRow>
                           <TableHeader class=crate::kit::table_cell_class("")>

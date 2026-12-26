@@ -29,8 +29,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-copy-title {
@@ -52,7 +52,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px 14px;
+  gap: 4px 14px;
 }
 
 .s9-copy-sub {
@@ -119,13 +119,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 4px 8px;
 }
 
 .s9-copy-wpm-ctl {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-copy-step {
@@ -250,7 +250,7 @@
   gap: 2px;
   min-width: 0;
   min-height: 88px;
-  padding: 10px 6px;
+  padding: 8px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--screen-bg);
@@ -303,9 +303,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 8px;
   min-height: 42px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -353,7 +353,7 @@
   align-items: center;
   gap: 2px;
   min-width: 0;
-  padding: 10px 4px;
+  padding: 8px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -389,11 +389,15 @@
   padding: 0 14px 14px;
 }
 
+.s9-copy-states-foot {
+  padding: 0 14px 14px;
+}
+
 .s9-copy-reveal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 14px 8px;
 }
 
@@ -407,7 +411,7 @@
 .s9-copy-reveal-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 0 14px 12px;
 }
 
@@ -416,7 +420,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--screen-bg);
@@ -461,7 +465,7 @@
 .s9-copy-ref-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-copy-ref-cell {
@@ -470,7 +474,7 @@
   align-items: baseline;
   gap: 2px 8px;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -501,16 +505,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 12px;
+  gap: 4px 12px;
   margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
 .s9-copy-digits-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 12px;
 }
 
 .s9-copy-digit {
@@ -528,9 +532,66 @@
   font-weight: 600;
 }
 
+.s9-copy-states-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px;
+}
+
+.s9-copy-state {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+}
+
+.s9-copy-state[data-tone='played'] {
+  border-left-color: var(--blue);
+}
+
+.s9-copy-state[data-tone='right'] {
+  border-left-color: var(--green);
+}
+
+.s9-copy-state[data-tone='wrong'] {
+  border-left-color: var(--red);
+}
+
+.s9-copy-state h3 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.s9-copy-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+@media (width < 720px) {
+.s9-copy-head { flex-direction: column; gap: 8px; }
+
+.s9-copy-head-side { align-items: flex-start; }
+
+.s9-copy-grid { grid-template-columns: minmax(0, 1fr); }
+
+.s9-copy-states-grid { grid-template-columns: minmax(0, 1fr); }
+
+.s9-copy-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 #board[data-view='mobile'] .s9-copy-head {
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-copy-head-side {
@@ -543,5 +604,9 @@
 
 #board[data-view='mobile'] .s9-copy-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#board[data-view='mobile'] .s9-copy-states-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 }

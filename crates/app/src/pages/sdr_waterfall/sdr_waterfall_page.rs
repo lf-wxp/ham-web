@@ -657,9 +657,7 @@ pub fn SdrWaterfallPage() -> impl IntoView {
               view! {
                 <Table
                   class="min-w-[520px] text-sm"
-                  aria_label=Signal::derive(|| t("tools.noise-floor"))
-                  tabindex="0"
-                  role="region"
+                  aria_label=crate::ui::TextValue::i18n("tools.noise-floor")
                 >
                   <TableHead>
                     <TableRow>

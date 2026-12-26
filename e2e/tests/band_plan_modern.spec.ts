@@ -304,9 +304,11 @@ test("现代风波段规划：页头、波段架、读数、窗口、避让与�
   ]);
 
   // 4 项读数。
-  await expect(page.locator(".md-bp-readout b")).toHaveText([...COPY.zh.readoutValues]);
-  await expect(page.locator(".md-bp-readout .md-label")).toHaveText([...COPY.zh.readoutLabels]);
-  await expect(page.locator(".md-bp-readout-note")).toHaveText([...COPY.zh.readoutNotes]);
+  await expect(page.locator(".md-readout-band b")).toHaveText([...COPY.zh.readoutValues]);
+  await expect(page.locator(".md-readout-band .md-label:first-child")).toHaveText([
+    ...COPY.zh.readoutLabels,
+  ]);
+  await expect(page.locator(".md-readout-band i")).toHaveText([...COPY.zh.readoutNotes]);
 
   // 01 窗口：7 条、左标 92px、轨道进度与 15m 保护带缺口。
   const windows = page.locator(".md-bp-windows");
@@ -530,8 +532,8 @@ for (const locale of ["zh", "en", "es"] as const) {
     await expect(page.locator(".md-bp-rack-head span")).toHaveText([copy.rackTitle, copy.rackMeta]);
     await expect(page.locator(".md-bp-rack-legend > span")).toHaveText([...copy.rackLegend]);
     await expect(page.locator(".md-bp-rack-note")).toHaveText(copy.rackNote);
-    await expect(page.locator(".md-bp-readout .md-label")).toHaveText([...copy.readoutLabels]);
-    await expect(page.locator(".md-bp-readout-note")).toHaveText([...copy.readoutNotes]);
+    await expect(page.locator(".md-readout-band .md-label")).toHaveText([...copy.readoutLabels]);
+    await expect(page.locator(".md-readout-band i")).toHaveText([...copy.readoutNotes]);
     await expect(page.locator(".md-bp-windows .md-panel-head-title")).toHaveText(copy.windowsTitle);
     await expect(page.locator(".md-bp-windows .md-panel-head-meta")).toHaveText(copy.windowsMeta);
     await expect(page.locator(".md-bp-windows .md-bp-intro")).toHaveText(copy.windowsIntro);
@@ -595,7 +597,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const note = q(".md-bp-rack-legend-note").getBoundingClientRect();
         const labels = Array.from(
           document.querySelectorAll(
-            ".md-bp-scope, .md-bp-rack-head span:first-child, .md-bp-rack-legend > span, .md-bp-rack-note, .md-bp-readout .md-label, .md-bp-readout-note, .md-bp-intro, .md-panel-foot, .md-bp-window-note, .md-bp-avoid-note, .md-bp-chip, .md-bp-band-count, .md-bp-group-title, .md-bp-group-en, .md-bp-group-meta, .md-bp-segtext",
+            ".md-bp-scope, .md-bp-rack-head span:first-child, .md-bp-rack-legend > span, .md-bp-rack-note, .md-readout-band .md-label, .md-readout-band i, .md-bp-intro, .md-panel-foot, .md-bp-window-note, .md-bp-avoid-note, .md-bp-chip, .md-bp-band-count, .md-bp-group-title, .md-bp-group-en, .md-bp-group-meta, .md-bp-segtext",
           ),
         );
         return {
@@ -611,7 +613,8 @@ for (const locale of ["zh", "en", "es"] as const) {
           keyWidths: keys.map((key) => key.width),
           noteWidth: note.width,
           noteBelowKeys: keys.every((key) => note.top >= key.bottom),
-          readoutCols: cols(".md-bp-readouts"),
+          readoutCols: cols(".md-readout-band"),
+          readoutSize: cs(".md-readout-band b").fontSize,
           windowCols: cols(".md-bp-window"),
           avoidCols: cols(".md-bp-avoid"),
           bandHeadCols: cols(".md-bp-band-head"),
@@ -641,6 +644,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       }
       expect(layout.rackCols, tag).toBe(width >= 1024 || width < 720 ? 1 : 2);
       expect(layout.readoutCols, tag).toBe(width >= 900 ? 4 : 2);
+      expect(layout.readoutSize, tag).toBe(width < 480 ? "20px" : "24px");
       expect(layout.windowCols, tag).toBe(width >= 720 ? 2 : 1);
       expect(layout.avoidCols, tag).toBe(width >= 720 ? 3 : 2);
       expect(layout.bandHeadCols, tag).toBe(width >= 720 ? 3 : 2);

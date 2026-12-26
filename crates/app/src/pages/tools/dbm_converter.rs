@@ -95,7 +95,10 @@ pub(super) fn DbmConverter() -> impl IntoView {
 
       <div>
         <div class="mb-1.5 text-xs text-muted-foreground">{move || t("tools.dbm-mw-reference")}</div>
-        <Table density=crate::ui::TableDensity::Compact>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("tools.dbm-mw-reference")
+          density=crate::ui::TableDensity::Compact
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.dbm")}</TableHeader>

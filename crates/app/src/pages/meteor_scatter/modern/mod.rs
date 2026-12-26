@@ -28,25 +28,14 @@ use ham_web_core::meteor_scatter::METEOR_SHOWERS;
 
 use crate::i18n::tp;
 use crate::kit_modern::knowledge_parts::translated;
+use crate::kit_modern::knowledge_parts::{concept_count_text, tip_count_text};
 
 pub(crate) use page::ModernMeteorScatterPage;
-
-/// 概念计数：`4 概念`（复用既有计数词条，带复数）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
 
 /// 流星雨计数：`6 场流星雨`（带复数）。
 pub(super) fn shower_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.ms-shower-count", count, &[&n])
-}
-
-/// 要点计数：`4 条要点`（复用既有计数词条，带复数）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
 }
 
 /// 页头范围说明：`{}` 场主要流星雨由 `METEOR_SHOWERS` 长度派生。

@@ -1,5 +1,5 @@
 /* 两套设计板共用：与产品 Table 一样，表名常驻，只有实际溢出的容器才进入 Tab 序。
-   预览宽度和表格列宽都可能独立变化，换板时随节点释放观察器。 */
+   预览宽度、表格列宽和限高表的内容高度都可能独立变化，换板时随节点释放观察器。 */
 customElements.define('ham-scroll-region', class extends HTMLElement {
   connectedCallback() {
     // 首个子元素也可以是 role=table 的矩阵或带按钮的热图。
@@ -13,7 +13,7 @@ customElements.define('ham-scroll-region', class extends HTMLElement {
         const width = preview ? Number(preview.dataset.mw) : window.innerWidth;
         content.toggleAttribute('data-cards', width < threshold);
       }
-      if (this.scrollWidth > this.clientWidth) {
+      if (this.scrollWidth > this.clientWidth || this.scrollHeight > this.clientHeight) {
         const label = this.dataset.scrollLabel || content.getAttribute('aria-label')
           || content.querySelector('caption')?.textContent.trim();
         if (label) {

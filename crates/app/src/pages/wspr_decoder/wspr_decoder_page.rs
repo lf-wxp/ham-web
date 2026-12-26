@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession};
 use crate::icons::{Icon, IconKind};
 use crate::util::set_title;
@@ -30,19 +30,13 @@ pub fn WsprDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-wspr"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
   // 输入框的原文：用 `NumberKind::Decimal` 保留敲到一半的内容，不做 f64 往返；解码时才解析校验。
   let base_hz_text = RwSignal::new("1500".to_owned());
   // 本次解码实际使用的中心频率：结果区显示的是快照，而不是解码后再改输入框的值。
   let decoded_base_hz = RwSignal::new(1500.0);
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| {
     session.start(file, move || {
@@ -114,55 +108,14 @@ pub fn WsprDecoderPage() -> impl IntoView {
             }
           }}
 
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept=".wav,audio/wav,audio/x-wav,audio/*"
-                    title=Signal::derive(move || t("tools.choose-a-wspr-recording"))
-                    icon=IconKind::Waves
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline size=Size::Sm on_click=move |_| cancel(())>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+          <DecodeIntake state=session cancel_size=Size::Sm>
+            <FileDropZone
+              on_file=on_file
+              accept=".wav,audio/wav,audio/x-wav,audio/*"
+              title=Signal::derive(move || t("tools.choose-a-wspr-recording"))
+              icon=IconKind::Waves
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|p| {

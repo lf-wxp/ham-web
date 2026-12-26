@@ -198,7 +198,7 @@ html[data-ui-style="modern"] .ui-slider::-webkit-slider-runnable-track {
 html[data-ui-style="modern"] .ui-slider::-webkit-slider-thumb {
   width: 14px;
   height: 15px;
-  margin-top: -6.5px;
+  margin-top: calc(-1 * var(--md-space-1-5));
   border: 1px solid var(--md-accent);
   border-radius: 0;
   background: var(--md-surface-3);
@@ -274,7 +274,7 @@ html[data-ui-style="modern"] .md-slider .md-slider-ticks {
 html[data-ui-style="modern"] .md-slider .md-slider-ticks span {
   position: absolute;
   top: 0;
-  padding-top: 10px;
+  padding-top: var(--md-space-2-5);
   line-height: 1;
   white-space: nowrap;
   transform: translateX(-50%);
@@ -310,7 +310,7 @@ html[data-ui-style="modern"] .md-slider .md-slider-bubble {
   position: absolute;
   top: -6px;
   left: clamp(14px, var(--slider-fill, 0%), calc(100% - 14px));
-  padding: 1px 6px;
+  padding: 0 var(--md-space-1-5);
   border: 1px solid var(--md-accent);
   border-radius: var(--md-r-xs);
   background-color: var(--md-surface-2);
@@ -381,12 +381,12 @@ html[data-ui-style="modern"] .route-sweep {
    ============================================================ */
 html[data-ui-style="modern"] main .max-w-5xl.space-y-6 {
   /* 顶部不加内边距：页头自己带 24/40 的顶部留白，再加一层会与迁移页错开。 */
-  padding-block: 0 24px;
+  padding-block: 0 var(--md-space-6);
 }
 
 @media (min-width: 1024px) {
   html[data-ui-style="modern"] main .max-w-5xl.space-y-6 {
-    padding-block: 0 40px;
+    padding-block: 0 var(--md-space-8);
   }
 }
 
@@ -515,7 +515,7 @@ html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-moz-ran
 html[data-ui-style="modern"] .md-range-row .md-range-slider .ui-slider::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
-  margin-top: -5.5px;
+  margin-top: calc(-1 * var(--md-space-1-5));
   border: 1px solid var(--md-border-control);
   border-radius: 50%;
   background: var(--md-surface);

@@ -31,6 +31,7 @@ use ham_web_core::modern_digital_modes::{
 use ham_web_core::text::format_ordinal as ordinal;
 
 use crate::i18n::{mode_count_text, pair, t, tp};
+use crate::kit_modern::knowledge_parts::{concept_count_text, tip_count_text};
 use crate::kit_modern::{MIcon, flag_attr, left_style};
 
 pub(crate) use page::ModernDigitalModesPage;
@@ -94,17 +95,9 @@ pub(super) const RULE_TAG_KEYS: [&str; 5] = [
   "knowledge.mdm-tag-peer",
 ];
 
-/// 「N 概念」复数文案。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
-/// 「N 条要点」复数文案（复用 CW 操作页的通用要点计数词条）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
-}
+/// 要点正文与派生标签必须等长，在编译期拦住漂移（面板渲染路径不再 panic）。
+const _: () =
+  assert!(ham_web_core::modern_digital_modes::MODERN_DIGITAL_TIPS.len() == RULE_TAG_KEYS.len());
 
 /// 「N 路」复数文案。
 fn lane_count_text(count: usize) -> String {

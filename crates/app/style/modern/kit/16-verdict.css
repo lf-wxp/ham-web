@@ -94,7 +94,7 @@
     /* 每格最多 26px（设计板取值）：题少时不把方块拉成大格子；
      容器是 border-box，内距要计入，否则格子会被内距挤小。 */
     max-width: calc(var(--tape-cols-lg, 12) * 28px - 2px + 2 * var(--md-space-2-5));
-    gap: 2px;
+    gap: var(--md-space-0-5);
     padding: var(--md-space-2-5);
     border-radius: var(--md-r-md);
     background-color: var(--md-screen-bg);
@@ -158,7 +158,7 @@
 @layer components {
   .md-rail {
     display: flex;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     width: 100%;
   }
 
@@ -189,7 +189,7 @@
 
   @media (width < 480px) {
     .md-rail {
-      gap: 2px;
+      gap: var(--md-space-0-5);
     }
   }
 }

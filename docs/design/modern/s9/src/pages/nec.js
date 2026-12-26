@@ -103,14 +103,7 @@ S9.B.nec = () => {
   });
   const actionBtn = (text, opt = {}) => F.btn(text, { xs: true, noArrow: true, ...opt });
   const panelAction = (title, meta, action, body, attrs = '') => `
-    ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">${title}</span>
-        <span class="s9-panel-meta s9-label">${meta}</span>
-        ${action}
-      </div>
-      <div class="s9-panel-body s9-stack">${body}</div>
-    `, { rawBody: true, attrs: `${attrs ? ` ${attrs}` : ''}` })}`;
+    ${F.panel('', '', `${body}`, { head: F.panelHead(`${title}`, `${meta}`, { extra: `${action}` }), bodyClassName: 's9-stack', attrs: `${attrs ? ` ${attrs}` : ''}` })}`;
   const sampleTag = '<span class="s9-nec-sample">示意样本 · 非业务读数</span>';
   const glance = (label, value, unit) => `
     <div class="s9-nec-glance-cell">
@@ -380,8 +373,8 @@ S9.B.nec = () => {
           <p class="s9-note">画布只是快捷方式：精确数值在下面的导线表里改。拖动端点改两个坐标，拖动线身整根平移；拖动期间只动图形（虚线表示还没提交），松手才重算一次。拖拽无法用键盘操作，无障碍入口是导线表。</p>
         `)}
         ${panelAction('导线几何', '3 根 · 60 段', actionBtn('添加导线'), `
-          <div class="s9-nec-table-wrap s9-nec-table-wrap--wires">
-            <table class="s9-nec-table s9-nec-table--wires">
+          <ham-scroll-region class="s9-nec-table-wrap s9-nec-table-wrap--wires">
+            <table class="s9-nec-table s9-nec-table--wires" aria-label="导线几何">
               <colgroup>
                 <col style="width: 56px">
                 <col span="6" style="width: 64px">
@@ -406,7 +399,7 @@ S9.B.nec = () => {
                 ${wireRow(3, false, ['2.108', '-4.656', '0.000'], ['2.108', '4.656', '0.000'])}
               </tbody>
             </table>
-          </div>
+          </ham-scroll-region>
           <p class="s9-note">序号从 1 起；馈电点在 W2 的中点（相对位置 0.5）。表格与画布共用同一份状态，改一格画布立刻跟着动。</p>
         `)}
       </section>
@@ -511,8 +504,8 @@ S9.B.nec = () => {
             <span class="s9-nec-ok">已加载到导线表</span>
             ${sampleTag}
           </div>
-          <div class="s9-nec-table-wrap">
-            <table class="s9-nec-table s9-nec-table--design">
+          <ham-scroll-region class="s9-nec-table-wrap">
+            <table class="s9-nec-table s9-nec-table--design" aria-label="八木天线单元尺寸">
               <thead><tr><th scope="col">#</th><th scope="col">单元</th><th scope="col">长度 m (λ)</th><th scope="col">与前一个间距 m (λ)</th></tr></thead>
               <tbody>
                 <tr><td>1</td><td>反射器</td><td>10.574 (0.497λ)</td><td>—</td></tr>
@@ -520,7 +513,7 @@ S9.B.nec = () => {
                 <tr><td>3</td><td>引向器 1</td><td>9.312 (0.438λ)</td><td>2.108 (0.099λ)</td></tr>
               </tbody>
             </table>
-          </div>
+          </ham-scroll-region>
           <div class="s9-nec-readouts s9-nec-readouts--4" data-source="core::nec · YagiDesign">
             ${F.readout('增益', '9.80', 'dBi')}
             ${F.readout('前后比', '18.4', 'dB')}
@@ -579,8 +572,8 @@ S9.B.nec = () => {
           ${chipRow('取值口径', ['最佳仰角', '水平面切面'], 0)}
         </div>
         <p class="s9-note">只算天线本身（含当前地面模型与效率）；未计传播、噪声、功率与对方天线。方位按模型的摆位换算（+X 指东、+Y 指北）。</p>
-        <div class="s9-nec-table-wrap s9-nec-table-wrap--scroll" tabindex="0" role="region" aria-label="方向增益表">
-          <table class="s9-nec-table s9-nec-table--dir">
+        <ham-scroll-region class="s9-nec-table-wrap s9-nec-table-wrap--scroll">
+          <table class="s9-nec-table s9-nec-table--dir" aria-label="方向增益表">
             <thead><tr><th scope="col">实体</th><th scope="col">指向方位</th><th scope="col">大圆距离</th><th scope="col">该方向增益</th><th scope="col">相对峰值</th></tr></thead>
             <tbody>
               ${[
@@ -595,7 +588,7 @@ S9.B.nec = () => {
               ].map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 ? '' : 's9-nec-num'}">${c}</td>`).join('')}</tr>`).join('')}
             </tbody>
           </table>
-        </div>
+        </ham-scroll-region>
       `, 'id="nec-direction"')}
     </section>
 
@@ -635,8 +628,8 @@ S9.B.nec = () => {
         </ul>
         <p class="s9-note">选两份存档即可并排比较；两份都在本地重新求解，换选择会各重算一次。</p>
         <div class="s9-nec-alert s9-nec-alert--gold"><strong>模型不一致</strong><span>两份设计的地面模型不同，增益与前后比不能直接比较。</span></div>
-        <div class="s9-nec-table-wrap" tabindex="0" role="region" aria-label="设计对比表">
-          <table class="s9-nec-table s9-nec-table--compare">
+        <ham-scroll-region class="s9-nec-table-wrap">
+          <table class="s9-nec-table s9-nec-table--compare" aria-label="设计对比表">
             <thead><tr><th scope="col">对比项</th><th scope="col">20m 三单元八木</th><th scope="col">20m 水平偶极</th><th scope="col">差值（B − A）</th></tr></thead>
             <tbody>
               <tr><td>设计频率</td><td class="s9-nec-num">14.100 MHz</td><td class="s9-nec-num">14.100 MHz</td><td class="s9-nec-num s9-nec-muted">—</td></tr>
@@ -648,7 +641,7 @@ S9.B.nec = () => {
               <tr><td>最大增益仰角</td><td class="s9-nec-num">22°</td><td class="s9-nec-num">32°</td><td class="s9-nec-num s9-nec-delta">−10</td></tr>
             </tbody>
           </table>
-        </div>
+        </ham-scroll-region>
       `, 'id="nec-direction"')}
     </section>
 

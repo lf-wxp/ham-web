@@ -22,7 +22,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-1-5) var(--md-space-2-5);
-    padding: 10px var(--md-panel-pad);
+    padding: var(--md-space-2-5) var(--md-panel-pad);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -92,7 +92,7 @@
 
   @media (width < 720px) {
     :is(.md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-panel-head {
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     /* 换行后口径与标题左对齐，覆盖上方手机档的自动外边距。 */
@@ -134,35 +134,34 @@
     padding-bottom: 0;
   }
 
+  /* 脚注自己给 8px 顶距（与设计板脚注同档），不依赖上方内容是否留白。 */
   .md-panel-foot {
     margin: 0;
-    padding-top: 0;
+    padding-top: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
     text-wrap: pretty;
   }
 
-  .md-panel-foot[data-join] {
-    padding-top: var(--md-space-2-5);
-  }
-
+  /* 分隔线款：分隔线上方 8px、下方 8px（padding-top 仍由上一档给）。 */
   .md-panel-foot[data-join="divided"] {
+    margin-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
   /* ---------- 仪器页要点（ModernTipsPanel）：序号 + 派生标签 + 原文 ---------- */
-  :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
+  :is(.md-atv-checklist, .md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
     display: flex;
     flex-direction: column;
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
+  :is(.md-atv-check, .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
     display: grid;
     grid-template-columns: 40px 64px minmax(0, 1fr);
     grid-template-areas: "no tag text";
-    gap: 8px 14px;
-    padding: 11px var(--md-panel-pad) var(--md-space-3);
+    gap: var(--md-space-2) var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -170,36 +169,36 @@
      Chrome 111–116 没有子网格，保留等宽列并允许长标签在列内折行。 */
   @supports (grid-template-columns: subgrid) {
     @media (width >= 720px) {
-      :is(.md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
+      :is(.md-atv-checklist, .md-mdt-tips, .md-dcm-tips, .md-lor-tips, .md-dsp-tips, .md-dvn-tips, .md-mdm-rules) {
         display: grid;
         grid-template-columns: calc(var(--md-panel-pad) + 40px) minmax(64px, max-content) minmax(0, 1fr);
-        column-gap: 14px;
+        column-gap: var(--md-space-3-5);
       }
 
-      :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
+      :is(.md-atv-check, .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
       }
     }
   }
 
-  :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):first-child {
+  :is(.md-atv-check, .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):first-child {
     border-top: 0;
   }
 
-  :is(.md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no, .md-dvn-tip-no, .md-mdm-rule-no) {
+  :is(.md-atv-check-no, .md-mdt-tip-no, .md-dcm-tip-no, .md-lor-tip-no, .md-dsp-tip-no, .md-dvn-tip-no, .md-mdm-rule-no) {
     grid-area: no;
-    padding-top: 1px;
+    padding-top: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
   }
 
-  :is(.md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag, .md-dvn-tip-tag, .md-mdm-rule-tag) {
+  :is(.md-atv-check-tag, .md-mdt-tip-tag, .md-dcm-tip-tag, .md-lor-tip-tag, .md-dsp-tip-tag, .md-dvn-tip-tag, .md-mdm-rule-tag) {
     grid-area: tag;
     align-self: start;
     justify-self: start;
     max-width: 100%;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-accent-ink);
@@ -209,7 +208,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text, .md-dvn-tip-text, .md-mdm-rule-text) {
+  :is(.md-atv-check-text, .md-mdt-tip-text, .md-dcm-tip-text, .md-lor-tip-text, .md-dsp-tip-text, .md-dvn-tip-text, .md-mdm-rule-text) {
     grid-area: text;
     margin: 0;
     color: var(--md-fg);
@@ -219,13 +218,13 @@
   }
 
   @media (width < 720px) {
-    :is(.md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
+    :is(.md-atv-check, .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule) {
       grid-template-columns: 30px minmax(0, 1fr);
       grid-template-areas:
         "no tag"
         "no text";
-      gap: 4px 10px;
-      padding-block: 9px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
+      padding-block: var(--md-space-2) var(--md-space-2-5);
     }
 
     /* 数字语音组网的要点正文在设计板窄屏不降字号（13px / 1.75），不进这两条列表。 */
@@ -240,7 +239,7 @@
 
   /* 全宽行保留内部分隔线，只在收尾一行把底距对齐外沿。 */
   :is(.md-ms-shower, .md-ms-op, .md-lc-note, .md-zn-concept, .md-dsp-station,
-      .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):last-child {
+      .md-atv-check, .md-mdt-tip, .md-dcm-tip, .md-lor-tip, .md-dsp-tip, .md-dvn-tip, .md-mdm-rule):last-child {
     padding-bottom: var(--md-panel-pad);
   }
 
@@ -326,7 +325,7 @@
   .md-readout-row-cell {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
     padding-inline-start: var(--md-space-2);
     border-inline-start: 1px solid var(--md-border);
@@ -348,7 +347,7 @@
   .md-readout-row-main {
     display: flex;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-width: 0;
   }
 
@@ -391,7 +390,7 @@
   /* 面板读数（设计板 `.s9-ds-readout`）：每格 2px 行动色左轨 + 内凹底色。
      与求解条的「细竖线、无底色」区分开；方向图下的角度读数用 `plain`。 */
   .md-readout-row[data-plate="true"] .md-readout-row-cell {
-    padding: 6px var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-inline-start: 2px solid var(--md-accent);
     background-color: var(--md-surface-2);
   }
@@ -400,6 +399,13 @@
     > .md-readout-row-cell:last-child:nth-child(odd) {
     border-inline-start: 2px solid var(--md-accent);
     padding-inline-start: var(--md-space-2);
+  }
+
+  /* 末行独占整行的读数格：底边无 border，贴到面板底内沿；左侧强调轨仍保持 14px 内距。 */
+  .md-panel-body:not([data-flush="true"])
+    > .md-readout-row[data-plate="true"]:last-child
+    > .md-readout-row-cell:last-child:nth-child(odd) {
+    margin-bottom: calc(-1 * var(--md-panel-pad));
   }
 
   /* 密集档：求解条的 6 个读数在 390px 上排 3 列，`69.3 − j42.4` 必须连单位一起放进
@@ -570,7 +576,7 @@
   .md-callout {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     padding: var(--md-space-2) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-inline-start: 3px solid var(--md-blue);
@@ -620,7 +626,7 @@
     align-items: center;
     gap: var(--md-space-2);
     min-height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     font-family: var(--md-font-mono);
@@ -680,16 +686,14 @@
 /* ============================================================
    /nec 工作台三栏网格
    ------------------------------------------------------------
-   DOM 顺序是 建模（A）→ 结果（B）→ 环境（C），窄屏按这个顺序单列堆叠；
-   ≥1024 时 C 回到左栏第二行，B 跨两行。跨行元素的超高部分落在第二行，
-   所以 C 仍然紧接在 A 下面，不会被 B 推走。
+   宽屏两列各自顶对齐；单列切回拉伸，避免宽表按固有宽度撑大建模面板，
+   横向滚动必须发生在表格容器内。
    ============================================================ */
 @layer components {
   .md-nec-bench {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--md-space-3-5);
-    align-items: start;
   }
 
   /* 两列各自是一条独立的栈：建模 + 环境在左、结果在右。左右列高度互不影响，
@@ -705,6 +709,7 @@
   @media (min-width: 1024px) {
     .md-nec-bench {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
     }
   }
 
@@ -816,23 +821,23 @@
    选择器带上 `.md-table` 提高权重：`11-tables.css` 的 `.md-table tbody td`
    是层外规则，且权重高于单个 `.md-table-wires`。 */
 .md-table.md-table-wires :is(th, td) {
-  padding: 4px;
+  padding: var(--md-space-1);
 }
 
 .md-table.md-table-wires .md-input {
-  padding-inline: 6px;
+  padding-inline: var(--md-space-1-5);
 }
 
 /* 小号输入 + 单位块：输入是 32px 时单位块必须同高，否则整组会高低不齐。 */
 .md-input-group-sm > .md-input-addon {
   height: 32px;
-  padding-inline: 8px;
+  padding-inline: var(--md-space-2);
   font-size: var(--md-text-2xs);
 }
 
 .md-input-group-sm > .md-input {
   height: 32px;
-  padding-inline: 10px;
+  padding-inline: var(--md-space-2-5);
   font-size: var(--md-text-xs);
 }
 
@@ -893,7 +898,7 @@
     grid-template-columns: 76px minmax(0, 1fr);
     gap: var(--md-space-2);
     align-items: center;
-    padding: 2px 0;
+    padding: var(--md-space-0-5) 0;
     border: 0;
   }
 
@@ -967,7 +972,7 @@
 
   .md-readout-row[data-band="true"] > .md-readout-row-cell {
     gap: var(--md-space-1);
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-inline-start: 1px solid var(--md-border);
   }
 
@@ -1036,8 +1041,8 @@
   .md-scale-meter {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-top: 10px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2-5);
   }
 
   /* 设计板的轨道是 1px 圆角；现代风的圆角阶梯没有 1px 档，取最小档（4px）。 */
@@ -1060,7 +1065,7 @@
   }
 
   .md-readout-row[data-band="true"][data-emphasis="primary"] > .md-readout-row-cell {
-    padding: 16px 14px 14px;
+    padding: var(--md-space-4) var(--md-space-3-5) var(--md-space-3-5);
   }
 
   .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
@@ -1069,7 +1074,7 @@
   }
 
   .md-readout-row[data-band="true"][data-emphasis="secondary"] > .md-readout-row-cell {
-    padding: 14px;
+    padding: var(--md-space-3-5);
   }
 
   .md-readout-row[data-band="true"][data-emphasis="secondary"] .md-readout-row-value {
@@ -1084,7 +1089,7 @@
 
   @media (width < 720px) {
     .md-readout-row[data-band="true"][data-emphasis="primary"] > .md-readout-row-cell {
-      padding: 12px 14px;
+      padding: var(--md-space-3) var(--md-space-3-5);
     }
 
     .md-readout-row[data-band="true"][data-emphasis="primary"] .md-readout-row-value {
@@ -1092,7 +1097,7 @@
     }
 
     .md-readout-row[data-band="true"][data-emphasis="secondary"] > .md-readout-row-cell {
-      padding: 10px 14px;
+      padding: var(--md-space-2-5) var(--md-space-3-5);
     }
 
     .md-readout-row[data-band="true"][data-emphasis="secondary"] .md-readout-row-value {
@@ -1117,8 +1122,8 @@
   .md-takeaway {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 10px 12px 10px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5) var(--md-space-3-5);
     border-left: 2px solid var(--md-accent);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: var(--md-accent-wash);
@@ -1141,4 +1146,153 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
+}
+
+/* ============================================================
+   面板内表格贴边与单元格内距（现代风）
+   ------------------------------------------------------------
+   面板正文里的主表格（带背景表头）贴到面板内沿：
+   - `.md-table-edge` 包在滚动容器上：正文有 14px 内距时用负外边距外扩 14px，
+     正文 `flush` 时左右外边距归零；滚动容器自身不再叠加内距 / 描边 / 圆角。
+   - 首 / 末列单元格保留 14px 的左右内距（表格贴边后内容仍有 14px 留白），其余单元格
+     沿用表格自己的密度内距（`md-table` / `md-table-compact` / `md-table-wires`）。
+   - 卡片表 `md-table-cards` 在 <640 拆成整行卡片，不是面板主表，退出贴边与外沿内距。
+   - 带 `data-inset="true"` 的 `md-table-block`（并排双表 / 卡内小表）留在正文内距里，不外扩。
+   规则必须在层外：`11-tables.css` 的 `.md-table` 单元格规则写在层外。
+   ============================================================ */
+html[data-ui-style="modern"] .md-panel .md-table thead th:first-child,
+html[data-ui-style="modern"] .md-panel .md-table tbody th:first-child,
+html[data-ui-style="modern"] .md-panel .md-table tbody td:first-child {
+  padding-left: var(--md-panel-pad);
+}
+
+html[data-ui-style="modern"] .md-panel .md-table thead th:last-child,
+html[data-ui-style="modern"] .md-panel .md-table tbody th:last-child,
+html[data-ui-style="modern"] .md-panel .md-table tbody td:last-child {
+  padding-right: var(--md-panel-pad);
+}
+
+html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"]) .md-table-edge {
+  width: auto;
+  max-width: none;
+  margin-inline: calc(-1 * var(--md-panel-pad));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-ui-style="modern"] .md-panel-body[data-flush="true"] .md-table-edge {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* 窄屏卡片表（NEC 导线表）不贴边：卡片要保留正文的 14px 外沿。 */
+@media (width < 640px) {
+  html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"]) [data-slot="nec-wires"] .md-table-edge {
+    width: auto;
+    margin-inline: 0;
+  }
+
+  html[data-ui-style="modern"] .md-panel .md-table-cards tbody td:first-child {
+    padding-left: 0;
+  }
+
+  html[data-ui-style="modern"] .md-panel .md-table-cards tbody td:last-child {
+    padding-right: 0;
+  }
+}
+
+/* ============================================================
+   面板脚注衔接：上方内容不再留尾距（现代风）
+   ------------------------------------------------------------
+   脚注 `.md-panel-foot` 自己给 8px 顶距（分隔线款上下各 8px）。上面这些内容块
+   原先靠自身的 margin-bottom / padding-bottom 撑脚注前间距，统一收回，避免与
+   脚注顶距叠成双间距。仅收「面板内」的实例；`.md-fr-tier` 只收最后一层
+   （层与层之间仍保留间距）。`.md-empty-plain` 与 `.md-daily-*` 等组件的
+   内部留白不在此列。
+   ============================================================ */
+html[data-ui-style="modern"] .md-panel :is(
+  .md-co-boundary,
+  .md-co-handoff,
+  .md-dsp-bits,
+  .md-dsp-tradeoff,
+  .md-lor-lowrate,
+  .md-rt-tape,
+  .md-sv-notes
+) {
+  margin-bottom: 0;
+}
+
+html[data-ui-style="modern"] .md-panel :is(
+  .md-aa-chain,
+  .md-aa-tips,
+  .md-am-compare-grid,
+  .md-apr-chain,
+  .md-apr-uses,
+  .md-atv-forms-grid,
+  .md-bc-band-list,
+  .md-bc-list,
+  .md-co-ladder,
+  .md-dcm-formulas,
+  .md-dm-uses,
+  .md-dsp-chain-legend,
+  .md-fr-watch-grid,
+  .md-ft8-band-foot,
+  .md-ft8-base-body,
+  .md-ft8-check-list,
+  .md-ft8-plates,
+  .md-gloss-more,
+  .md-gnu-tips,
+  .md-lor-identities,
+  .md-mdm-found-grid,
+  .md-mdt-fm-grid,
+  .md-muf-concept-grid,
+  .md-muf-curve,
+  .md-muf-p2p-form,
+  .md-pkt-apps,
+  .md-pkt-tips,
+  .md-pr-concept-grid,
+  .md-pr-path-grid,
+  .md-rl-index-scroll,
+  .md-rt-band-list,
+  .md-sv-band-list,
+  .md-sv-concepts,
+  .md-ws-cond-list,
+  .md-ws-term-grid
+) {
+  padding-bottom: 0;
+}
+
+html[data-ui-style="modern"] .md-panel .md-fr-tier:last-of-type {
+  padding-bottom: 0;
+}
+
+/* ============================================================
+   面板读数行的首行贴顶 / 末行贴底（现代风）
+   ------------------------------------------------------------
+   读数格每格自带 2px 行动色左轨，左右方向按「有自身 border」保持 14px 内距；
+   上下方向没有 border，作为面板正文首 / 末块时贴到面板内沿（与设计板
+   `s9-ds-readout` 同步）：两列读数行首行两格贴顶，末行两格（偶数格时）或
+   独占整行的一格（奇数格时）贴底。末行独占整行的既有规则保留在上面层内。
+   ============================================================ */
+html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"])
+  > .md-readout-row[data-plate="true"][data-cols="2"]:first-child
+  > .md-readout-row-cell:nth-child(1),
+html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"])
+  > .md-readout-row[data-plate="true"][data-cols="2"]:first-child
+  > .md-readout-row-cell:nth-child(2) {
+  margin-top: calc(-1 * var(--md-panel-pad));
+}
+
+html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"])
+  > .md-readout-row[data-plate="true"][data-cols="2"]:last-child
+  > .md-readout-row-cell:last-child,
+html[data-ui-style="modern"] .md-panel-body:not([data-flush="true"])
+  > .md-readout-row[data-plate="true"][data-cols="2"]:last-child
+  > .md-readout-row-cell:nth-last-child(2):nth-child(odd) {
+  margin-bottom: calc(-1 * var(--md-panel-pad));
 }

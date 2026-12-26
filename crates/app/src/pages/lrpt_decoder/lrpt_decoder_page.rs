@@ -6,9 +6,9 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 use web_sys::{File, HtmlCanvasElement, ImageData};
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession};
-use crate::icons::{Icon, IconKind};
+use crate::icons::IconKind;
 use crate::ui::{Button, ButtonLink, FileDropZone, Size, Variant};
 use crate::util::{document, js_error_message, set_title};
 
@@ -81,15 +81,9 @@ pub fn LrptDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-generic"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| session.start(file, || Ok(JsValue::UNDEFINED)));
 
@@ -118,57 +112,18 @@ pub fn LrptDecoderPage() -> impl IntoView {
         </section>
 
         <section class="border bg-card p-4">
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept="audio/wav,.wav"
-                    title=Signal::derive(move || t("tools.choose-an-lrpt-recording"))
-                    icon=IconKind::RadioTower
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            (reading.get() || processing.get()).then(|| {
-              view! {
-                <div
-                  role="status"
-                  class="flex flex-wrap items-center gap-3 py-8 text-sm text-muted-foreground"
-                >
-                  <Icon kind=IconKind::Loader2 class="size-6 animate-spin text-primary" />
-                  {move || {
-                    if reading.get() {
-                      t("tools.reading-file")
-                    } else {
-                      t("radio.decoding-in-the-background")
-                    }
-                  }}
-                  <span class="text-xs">{move || t("tools.lrpt-takes-a-while")}</span>
-                  <DecodeElapsed ms=session.elapsed_ms />
-                  <Button variant=Variant::Outline on_click=cancel>
-                    {move || t("exam.cancel")}
-                  </Button>
-                </div>
-              }
-            })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <div
-                  role="alert"
-                  class="border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-hp-text"
-                >
-                  {e}
-                </div>
-              }
-            })
-          }}
+          <DecodeIntake
+            state=session
+            inline=true
+            note=Signal::derive(move || t("tools.lrpt-takes-a-while"))
+          >
+            <FileDropZone
+              on_file=on_file
+              accept="audio/wav,.wav"
+              title=Signal::derive(move || t("tools.choose-an-lrpt-recording"))
+              icon=IconKind::RadioTower
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|p| {

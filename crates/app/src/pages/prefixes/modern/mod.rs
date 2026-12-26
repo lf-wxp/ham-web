@@ -19,6 +19,7 @@ use ham_web_core::text::format_ordinal as region_no;
 
 use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 use crate::util::{self, document};
 
 pub(super) use page::ModernPrefixes;
@@ -77,8 +78,7 @@ pub(super) fn zones_text(count: usize) -> String {
 
 /// 裸条目计数（`12 条`）：复用公式页的通用「条」词条（中文释义已占用，不重复新增）。
 pub(super) fn items_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(count)
 }
 
 /// 页头计数：`6 大洲 · 83 条前缀 · 10 个分区号`。

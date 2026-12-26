@@ -391,7 +391,7 @@ S9.B.pg_modulation = () => {
       ${node('边带 Sideband', 'output')}
     </div>
     <div class="s9-mdt-panel-foot">${F.note('调制链是按概念原文归纳的呈现结构：基带与载波两路输入，经调制得到包络与边带，调制指数是贯穿全程的深度尺度。六张卡片的术语与说明逐字照录 core；调制指数不写具体数值。')}</div>
-  `, { className: 's9-mdt-chain', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('调制链 / SIGNAL CHAIN', `${concepts.length} 概念 · 2 输入 → 1 调制 → 2 输出 + 1 尺度`) })}`;
+  `, { className: 's9-mdt-chain', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('调制链 / SIGNAL CHAIN', `${concepts.length} 概念 · 2 输入 → 1 调制 → 2 输出 + 1 尺度`) })}`;
 
   const schemeRow = (s, i) => {
     const p = params.find((x) => x.id === s.param);
@@ -426,7 +426,7 @@ S9.B.pg_modulation = () => {
   const schemePanel = `${F.panel('', '', `
     <div class="s9-mdt-schemes">${params.map(schemeGroup).join('')}</div>
     <div class="s9-mdt-panel-foot">${F.note('参数分组是呈现派生：幅度组 2 条、频率组 1 条、相位组 1 条；三条速记都取自方式说明的原词。波形与 DSB / SSB 频谱只表示载波参数怎么变，不是实测波形；「关键参数」与「说明」逐字照录。')}</div>
-  `, { className: 's9-mdt-schemes-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('调制方式 / MODULATION MODES', `${schemes.length} 方式 · 按被改变的载波参数分 ${params.length} 组`) })}`;
+  `, { className: 's9-mdt-schemes-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('调制方式 / MODULATION MODES', `${schemes.length} 方式 · 按被改变的载波参数分 ${params.length} 组`) })}`;
 
   const bwRow = (b, i) => `<article class="s9-mdt-bw-row" data-kind="${b.kind}">
     <span class="s9-mdt-bw-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
@@ -450,7 +450,7 @@ S9.B.pg_modulation = () => {
     </div>
     <div class="s9-mdt-bw-rows">${bandwidth.map(bwRow).join('')}</div>
     <div class="s9-mdt-panel-foot">${F.note('四条带宽公式与说明逐字照录 core。频谱示意由公式与说明派生：AM 画两个边带、SSB 画一个边带、FM 画多对边带、窄带 FM 画一对窄边带；除原文的「约 6 kHz」「约 2.4–2.7 kHz」外不标具体 Hz。')}</div>
-  `, { className: 's9-mdt-bw-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('带宽与频谱 / BANDWIDTH', `${bandwidth.length} 条公式 · 频谱布局示意 · 非同一频率轴`) })}`;
+  `, { className: 's9-mdt-bw-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('带宽与频谱 / BANDWIDTH', `${bandwidth.length} 条公式 · 频谱布局示意 · 非同一频率轴`) })}`;
 
   const fmCard = ([term, text], i) => {
     const [cn, en] = splitTerm(term);
@@ -467,7 +467,7 @@ S9.B.pg_modulation = () => {
   const fmPanel = `${F.panel('', '', `
     <div class="s9-mdt-fm-grid">${fmEffects.map(fmCard).join('')}</div>
     <div class="s9-mdt-panel-foot">${F.note('四张图只表达原文所述的方向与关系：强信号压制弱信号、门限约 10 dB、改善约 3β²、75 µs / 50 µs 预加重与去加重；不是实测曲线，纵轴与横轴都不标数值。')}</div>
-  `, { className: 's9-mdt-fm-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('FM 的四个关键效应 / FM EFFECTS', `${fmEffects.length} 条 · 捕获 / 门限 / 信噪比 / 预加重`) })}`;
+  `, { className: 's9-mdt-fm-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('FM 的四个关键效应 / FM EFFECTS', `${fmEffects.length} 条 · 捕获 / 门限 / 信噪比 / 预加重`) })}`;
 
   const demodRow = (d, i) => `<article class="s9-mdt-demod-row" data-demod="${d.glyph}">
     <span class="s9-mdt-demod-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
@@ -485,18 +485,13 @@ S9.B.pg_modulation = () => {
   const demodPanel = `${F.panel('', '', `
     <div class="s9-mdt-demod">${demod.map(demodRow).join('')}</div>
     <div class="s9-mdt-panel-foot">${F.note('四条方式的名称、适用与原理逐字照录 core；图标只表达检波动作，不是电路图。方式与调制不是一一对应：FM 也可用 PLL 锁相解调（见 03 原理原文），SSB 依靠稳定的 BFO。')}</div>
-  `, { className: 's9-mdt-demod-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('解调（检波）方式 / DEMODULATION', `${demod.length} 方式 · AM / DSB·SSB / FM / PSK·QAM`) })}`;
-
-  const tipRow = (text, i) => `<article class="s9-mdt-tip" data-tip="${i + 1}">
-    <span class="s9-mdt-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-mdt-tip-tag">${escText(S9.MDT_TIP_TAGS[i])}</span>
-    <p class="s9-mdt-tip-text">${escText(text)}</p>
-  </article>`;
+  `, { className: 's9-mdt-demod-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('解调（检波）方式 / DEMODULATION', `${demod.length} 方式 · AM / DSB·SSB / FM / PSK·QAM`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-mdt-tips">${tips.map(tipRow).join('')}</div>
+    <div class="s9-mdt-tips">${tips.map((text, i) =>
+      F.tipRow('mdt', { text, tag: S9.MDT_TIP_TAGS[i] }, { index: i })).join('')}</div>
     <div class="s9-mdt-panel-foot">${F.note('标签（取舍 / 功率 / 指数 / 判读）是呈现派生；4 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-mdt-tips-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-mdt-tips-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-mdt-after-body">
@@ -514,7 +509,7 @@ S9.B.pg_modulation = () => {
       </div>
     </div>
     <div class="s9-mdt-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题库题目。')}</div>
-  `, { className: 's9-mdt-after', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
+  `, { className: 's9-mdt-after', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
 
   const wire = (kind) => `<div class="s9-mdt-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -535,7 +530,7 @@ S9.B.pg_modulation = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-mdt-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-mdt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-mdt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-mdt-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -561,7 +556,7 @@ S9.B.pg_modulation = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-mdt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mdt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-mdt-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -578,7 +573,7 @@ S9.B.pg_modulation = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mdt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-mdt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

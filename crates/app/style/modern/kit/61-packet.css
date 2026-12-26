@@ -46,7 +46,7 @@
 
   .md-pkt-tape-mini {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -56,8 +56,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -69,7 +69,7 @@
   }
 
   .md-pkt-tape-mini-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 9.5px;
     letter-spacing: .03em;
@@ -79,7 +79,7 @@
   .md-pkt-tape {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-pkt-tape-cell {
@@ -87,10 +87,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
     min-height: 42px;
-    padding: 4px 1px 3px;
+    padding: var(--md-space-1) 0 var(--md-space-0-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-3);
@@ -177,15 +177,15 @@
   .md-pkt-proto {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 14px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-3-5) 0;
   }
 
   .md-pkt-proto-card {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--pkt-tone);
     border-radius: var(--md-r-ctl);
@@ -197,7 +197,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-pkt-proto-no,
@@ -214,7 +214,7 @@
     align-items: center;
     max-width: 100%;
     min-height: 20px;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--pkt-tone) 42%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--pkt-ink);
@@ -232,7 +232,7 @@
   }
 
   .md-pkt-proto-name {
-    margin: 7px 0 4px;
+    margin: var(--md-space-1-5) 0 var(--md-space-1);
     color: var(--md-fg);
     font-size: 18px;
     font-weight: 600;
@@ -252,7 +252,7 @@
     align-items: center;
     justify-content: center;
     height: 58px;
-    margin-top: 10px;
+    margin-top: var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-screen-bg);
@@ -296,7 +296,7 @@
 
   .md-pkt-proto-readout,
   .md-pkt-station-readout {
-    margin-top: 8px;
+    margin-top: var(--md-space-2);
     color: var(--pkt-ink);
     font-size: var(--md-text-3xs);
     letter-spacing: .02em;
@@ -304,8 +304,8 @@
 
   /* AX.25 帧卡：7 格字段带 */
   .md-pkt-frame {
-    margin: 10px 14px 0;
-    padding: 12px 13px 13px;
+    margin: var(--md-space-2-5) var(--md-space-3-5) 0;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-ctl);
     background: linear-gradient(180deg, var(--md-surface-2), var(--md-surface));
@@ -315,7 +315,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-pkt-frame-no {
@@ -352,8 +352,8 @@
   .md-pkt-frame-band {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
-    margin-top: 10px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2-5);
   }
 
   .md-pkt-frame-cell {
@@ -363,7 +363,7 @@
     flex-direction: column;
     min-width: 0;
     min-height: 86px;
-    padding: 6px 7px 7px;
+    padding: var(--md-space-1-5) var(--md-space-1-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-3);
@@ -400,7 +400,7 @@
 
   .md-pkt-frame-key {
     min-width: 0;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     color: var(--pkt-ink);
     font-size: 11px;
     font-weight: 600;
@@ -410,7 +410,7 @@
 
   .md-pkt-frame-label {
     min-width: 0;
-    margin-top: 1px;
+    margin-top: 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.3;
@@ -427,7 +427,7 @@
   }
 
   .md-pkt-frame-text {
-    margin: 10px 0 0;
+    margin: var(--md-space-2-5) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -435,8 +435,8 @@
   }
 
   .md-pkt-frame-foot {
-    margin-top: 8px;
-    padding-top: 7px;
+    margin-top: var(--md-space-2);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -447,7 +447,7 @@
   .md-pkt-chain {
     display: flex;
     align-items: stretch;
-    padding: 12px 14px 0;
+    padding: var(--md-space-3) var(--md-space-3-5) 0;
   }
 
   .md-pkt-station {
@@ -455,7 +455,7 @@
     flex: 1 1 0;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--pkt-tone);
     border-radius: var(--md-r-ctl);
@@ -463,7 +463,7 @@
   }
 
   .md-pkt-station-name {
-    margin: 7px 0 4px;
+    margin: var(--md-space-1-5) 0 var(--md-space-1);
     color: var(--md-fg);
     font-size: 18px;
     font-weight: 600;
@@ -482,8 +482,8 @@
   .md-pkt-modem-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 9px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
   }
 
   .md-pkt-chip {
@@ -491,7 +491,7 @@
     align-items: center;
     max-width: 100%;
     min-height: 22px;
-    padding: 2px 6px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -507,7 +507,7 @@
 
   .md-pkt-station-readout {
     margin-top: auto;
-    padding-top: 9px;
+    padding-top: var(--md-space-2);
   }
 
   .md-pkt-link {
@@ -551,9 +551,10 @@
   .md-pkt-rate-lead {
     display: flex;
     align-items: flex-start;
-    gap: 11px;
-    margin: 12px 14px 0;
-    padding: 10px 12px 11px;
+    gap: var(--md-space-2-5);
+    /* 面板正文首块背景条：顶边无 border，贴到面板头顶线，左右保持 14px 内距。 */
+    margin: 0 var(--md-space-3-5) 0;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border-left: 3px solid var(--md-accent);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: var(--md-accent-wash);
@@ -561,7 +562,7 @@
 
   .md-pkt-rate-no {
     flex: none;
-    padding-top: 1px;
+    padding-top: 0;
     color: var(--md-accent-ink);
     font-size: var(--md-text-sm);
     font-weight: 600;
@@ -573,7 +574,7 @@
   }
 
   .md-pkt-rate-name {
-    margin: 0 0 3px;
+    margin: 0 0 var(--md-space-0-5);
     color: var(--md-fg);
     font-size: 17px;
     font-weight: 600;
@@ -592,7 +593,7 @@
     flex: none;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 5px;
+    gap: var(--md-space-1);
     max-width: 250px;
   }
 
@@ -604,7 +605,7 @@
   .md-pkt-ladder {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 10px 14px 0;
+    margin: var(--md-space-2-5) var(--md-space-3-5) 0;
     overflow: hidden;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
@@ -618,9 +619,9 @@
     grid-template-areas:
       'band band band'
       'value unit mode';
-    column-gap: 6px;
+    column-gap: var(--md-space-1-5);
     align-items: baseline;
-    padding: 11px 12px 10px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     border-left: 1px solid var(--md-border);
   }
 
@@ -670,7 +671,7 @@
   }
 
   .md-pkt-ladder-note {
-    padding: 6px 14px 0;
+    padding: var(--md-space-1-5) var(--md-space-3-5) 0;
     color: var(--md-fg-muted);
     font-size: 9.5px;
     letter-spacing: .03em;
@@ -679,15 +680,15 @@
   .md-pkt-modems {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 14px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-3-5) 0;
   }
 
   .md-pkt-modem {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--pkt-tone);
     border-radius: var(--md-r-ctl);
@@ -698,7 +699,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 7px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-pkt-modem-no {
@@ -731,9 +732,9 @@
   .md-pkt-afsk {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-top: 10px;
-    padding: 8px 9px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-screen-bg);
@@ -744,7 +745,7 @@
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-pkt-afsk-label {
@@ -776,8 +777,8 @@
   .md-pkt-bitframe {
     display: grid;
     grid-template-columns: minmax(max-content, 2fr) repeat(8, minmax(0, 1fr)) minmax(max-content, 2fr);
-    gap: 2px;
-    margin-top: 7px;
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-pkt-bit {
@@ -786,7 +787,7 @@
     justify-content: center;
     min-width: 0;
     min-height: 22px;
-    padding: 1px;
+    padding: 0;
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface-3);
@@ -815,8 +816,8 @@
 
   /* G3RUH：不经过音频 AFSK，数据直接进 9600 接口。 */
   .md-pkt-direct {
-    margin-top: 10px;
-    padding: 8px 9px 7px;
+    margin-top: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-2) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-screen-bg);
@@ -827,7 +828,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-pkt-direct-box {
@@ -835,7 +836,7 @@
     align-items: center;
     max-width: 100%;
     min-height: 22px;
-    padding: 2px 6px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg);
@@ -870,7 +871,7 @@
   .md-pkt-direct-wave {
     width: 100%;
     height: 32px;
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
     color: var(--md-blue);
   }
 
@@ -881,7 +882,7 @@
   }
 
   .md-pkt-modem-text {
-    margin: 10px 0 0;
+    margin: var(--md-space-2-5) 0 0;
     color: var(--md-fg);
     font-size: 12.5px;
     line-height: 1.7;
@@ -890,22 +891,22 @@
 
   .md-pkt-modem-tags {
     margin-top: auto;
-    padding-top: 9px;
+    padding-top: var(--md-space-2);
   }
 
   /* ---------- 04 应用载荷：3 张 1:1 卡 ---------- */
   .md-pkt-apps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-3-5);
   }
 
   .md-pkt-app {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 13px 13px;
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--pkt-tone);
     border-radius: var(--md-r-ctl);
@@ -917,7 +918,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-pkt-app-no {
@@ -936,7 +937,7 @@
     align-items: center;
     justify-content: center;
     height: 58px;
-    margin-top: 10px;
+    margin-top: var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-screen-bg);
@@ -976,7 +977,7 @@
   }
 
   .md-pkt-app-name {
-    margin: 10px 0 4px;
+    margin: var(--md-space-2-5) 0 var(--md-space-1);
     color: var(--md-fg);
     font-size: 18px;
     font-weight: 600;
@@ -994,16 +995,16 @@
   /* ---------- 05 操作纪律：4 行（第 4 条金色强调） ---------- */
   .md-pkt-tips {
     margin: 0;
-    padding: 2px 14px 4px;
+    padding: var(--md-space-0-5) var(--md-space-3-5) var(--md-space-1);
     list-style: none;
   }
 
   .md-pkt-tip {
     display: grid;
     grid-template-columns: 30px 92px minmax(0, 1fr) auto;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: baseline;
-    padding: 10px 0 11px;
+    padding: var(--md-space-2-5) 0 var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -1026,7 +1027,7 @@
 
   .md-pkt-tip-domain i {
     display: block;
-    margin-top: 1px;
+    margin-top: 0;
     color: var(--md-fg-muted);
     font-size: 9.5px;
     font-style: normal;
@@ -1039,9 +1040,7 @@
   }
 
   .md-pkt-tip-text {
-    color: var(--md-fg);
     font-size: var(--md-text-sm);
-    line-height: 1.65;
     text-wrap: pretty;
   }
 
@@ -1079,7 +1078,7 @@
       grid-template-areas:
         'no body'
         'no chips';
-      row-gap: 7px;
+      row-gap: var(--md-space-1-5);
     }
 
     .md-pkt-rate-no {
@@ -1108,7 +1107,7 @@
 
     .md-pkt-chain {
       flex-direction: column;
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     .md-pkt-link {
@@ -1123,7 +1122,7 @@
       grid-template-columns: 84px 72px 34px minmax(0, 1fr);
       grid-template-areas: 'band value unit mode';
       align-items: center;
-      padding: 9px 12px;
+      padding: var(--md-space-2) var(--md-space-3);
       border-top: 1px solid var(--md-border);
       border-left: 0;
     }
@@ -1155,7 +1154,7 @@
 
     .md-pkt-tip {
       grid-template-columns: 26px 80px minmax(0, 1fr);
-      gap: 3px 8px;
+      gap: var(--md-space-0-5) var(--md-space-2);
     }
 
     .md-pkt-tip-key {
@@ -1189,12 +1188,12 @@
 
     .md-pkt-proto {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px 0;
+      padding: var(--md-space-3) var(--md-space-3) 0;
     }
 
     .md-pkt-frame {
-      margin: 10px 13px 0;
-      padding: 11px 12px 12px;
+      margin: var(--md-space-2-5) var(--md-space-3) 0;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-pkt-frame-name {
@@ -1202,12 +1201,12 @@
     }
 
     .md-pkt-frame-band {
-      gap: 3px;
+      gap: var(--md-space-0-5);
     }
 
     .md-pkt-frame-cell {
       min-height: 82px;
-      padding: 6px 6px 7px;
+      padding: var(--md-space-1-5) var(--md-space-1-5) var(--md-space-1-5);
     }
 
     .md-pkt-frame-text {
@@ -1215,39 +1214,39 @@
     }
 
     .md-pkt-chain {
-      padding: 12px 13px 0;
+      padding: var(--md-space-3) var(--md-space-3) 0;
     }
 
     .md-pkt-rate-lead {
-      margin: 12px 13px 0;
-      padding: 10px 11px 11px;
+      margin: 0 var(--md-space-3) 0;
+      padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-pkt-ladder {
-      margin: 10px 13px 0;
+      margin: var(--md-space-2-5) var(--md-space-3) 0;
     }
 
     .md-pkt-ladder-note {
-      padding: 6px 13px 0;
+      padding: var(--md-space-1-5) var(--md-space-3) 0;
     }
 
     .md-pkt-modems {
-      padding: 12px 13px 0;
+      padding: var(--md-space-3) var(--md-space-3) 0;
     }
 
     .md-pkt-apps {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-pkt-tips {
-      padding: 2px 13px 4px;
+      padding: var(--md-space-0-5) var(--md-space-3) var(--md-space-1);
     }
 
     .md-pkt-tip {
       grid-template-columns: 26px minmax(0, 1fr);
-      row-gap: 3px;
-      padding: 10px 0 11px;
+      row-gap: var(--md-space-0-5);
+      padding: var(--md-space-2-5) 0 var(--md-space-2-5);
     }
 
     .md-pkt-tip-no {
@@ -1258,7 +1257,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 3px 6px;
+      gap: var(--md-space-0-5) var(--md-space-1-5);
       grid-column: 2;
     }
 
@@ -1301,7 +1300,7 @@
 
     .md-pkt-rung {
       grid-template-columns: 72px 58px 30px minmax(0, 1fr);
-      padding: 8px 10px;
+      padding: var(--md-space-2) var(--md-space-2-5);
     }
 
     .md-pkt-rung-value {
@@ -1310,7 +1309,7 @@
 
     .md-pkt-afsk-row {
       grid-template-columns: 88px minmax(0, 1fr);
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-pkt-afsk-label {
@@ -1329,7 +1328,7 @@
     .md-pkt-direct-flow {
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: var(--md-space-1);
     }
 
     .md-pkt-direct-box {
@@ -1338,7 +1337,7 @@
 
     .md-pkt-direct-arrow {
       width: 10px;
-      margin-left: 12px;
+      margin-left: var(--md-space-3);
       transform: rotate(90deg);
     }
 

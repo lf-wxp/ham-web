@@ -213,7 +213,7 @@ S9.B.pg_frequencies = () => {
     <div class="s9-fr-watch-foot">
       ${F.note('本组 4 条都写明遇险 / 应急用途，是页面里唯一的遇险频点集合；其余 5 组分别是信标、呼叫与数据。速查不代替频段规划与当地规定。')}
     </div>
-  `, { className: 's9-fr-watch', rawBody: true, attrs: `data-tone="red" aria-labelledby="fr-watch" ${S9.attrI(2)}`, tag: 'section' })}`;
+  `, { className: 's9-fr-watch', flush: true, attrs: `data-tone="red" aria-labelledby="fr-watch" ${S9.attrI(2)}`, tag: 'section' })}`;
 
   /* ---------- 02–06 频道台 ---------- */
   const row = (freq, use, rowMeta) => {
@@ -262,7 +262,7 @@ S9.B.pg_frequencies = () => {
   const deck = `${F.panel('', '', `
     ${rest.map(tier).join('')}
     <div class="s9-fr-deck-foot">${F.note('波段徽标与用途旗标只是扫读层：波段取用途前缀，APRS 两行与应急组按频率量级补齐；组跨度只描述本组列出的频点，不是波段边界；用途整句逐字照录 core，未被改写。')}</div>
-  `, { className: 's9-fr-deck', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('频道台 / CHANNEL DECK', `02–06 · ${rest.length} 组 ${restCount} 频点 · 保持原顺序`) })}`;
+  `, { className: 's9-fr-deck', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('频道台 / CHANNEL DECK', `02–06 · ${rest.length} 组 ${restCount} 频点 · 保持原顺序`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -287,7 +287,7 @@ S9.B.pg_frequencies = () => {
       </div>
     </div>
     <div class="s9-fr-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-fr-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-fr-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-fr-wire" data-layout="${kind}" aria-hidden="true">
@@ -309,7 +309,7 @@ S9.B.pg_frequencies = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-fr-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-fr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-fr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -335,7 +335,7 @@ S9.B.pg_frequencies = () => {
     ${F.note(contract.note)}
     ${F.note('组跨度、频段徽标、用途旗标、分布条与「读法」都是版式层：core 只有 6 组（频率, 用途）与 1 条脚注；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-fr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-fr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -353,7 +353,7 @@ S9.B.pg_frequencies = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-fr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-IDX', 'index 族 · 静态速查') })}`;
+  `, { className: 's9-fr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-IDX', 'index 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

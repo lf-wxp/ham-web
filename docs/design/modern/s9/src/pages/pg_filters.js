@@ -359,7 +359,7 @@ S9.B.pg_filters = () => {
     </div>
     <div class="s9-flt-groups">${S9.FLT_GROUPS.map(S9.fltGroup).join('')}</div>
     <div class="s9-flt-foot">${F.note('6 种器件 × 3 字段逐字照录 ham_web_core::filters::FILTER_TYPES；A / B 两组按「频率门 / 专用器件」分组，组内顺序照 core。曲线按原文描述画通阻关系，不标频率、带宽、衰减或元件值；「原文摘词」只截取原句里出现的词，整句仍在上方。core 另有 FILTER_METRICS / FILTER_RESPONSES，产品页未渲染，本板不引入。')}</div>
-  `, { className: 's9-flt-atlas', attrs: `aria-labelledby="flt-atlas-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 器件类型 / FILTER ATLAS', `${C.types} 种 · ${C.gates} 频率门 + ${C.special} 专用 · 原文照录`) })}`;
+  `, { className: 's9-flt-atlas', attrs: `aria-labelledby="flt-atlas-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 器件类型 / FILTER ATLAS', `${C.types} 种 · ${C.gates} 频率门 + ${C.special} 专用 · 原文照录`) })}`;
 
   /* ---------- 02 选用要点 ---------- */
   const selection = `${F.panel('', '', `
@@ -368,7 +368,7 @@ S9.B.pg_filters = () => {
     ${S9.fltCoverage()}
     <div class="s9-flt-select-grid">${S9.FLT_SELECT.map(S9.fltSelectCard).join('')}</div>
     <div class="s9-flt-foot">${F.note('4 条逐字照录 ham_web_core::filters::FILTER_TIPS；场景（发射 / 多机竞赛台 / 中继台 / 接收端）、器件与「要防」都从原句摘出，不补原文没有的推荐或顺序。4 / 6 覆盖读数按器件名在四条原句里是否出现计算，不手写结论。')}</div>
-  `, { className: 's9-flt-select', attrs: `aria-labelledby="flt-select-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 选用要点 / SELECTION', `${C.tips} 条 · 场景 → 器件 → 防什么 · 原文照录`) })}`;
+  `, { className: 's9-flt-select', attrs: `aria-labelledby="flt-select-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 选用要点 / SELECTION', `${C.tips} 条 · 场景 → 器件 → 防什么 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -389,7 +389,7 @@ S9.B.pg_filters = () => {
       </div>
     </div>
     <div class="s9-flt-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-flt-after', attrs: `aria-labelledby="flt-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-flt-after', attrs: `aria-labelledby="flt-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -436,7 +436,7 @@ S9.B.pg_filters = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 22 段原文；矩阵、曲线卡与场景卡按容器缩放，页面无横向滚动。')}
     </div>
     <div class="s9-flt-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-flt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-flt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -469,7 +469,7 @@ S9.B.pg_filters = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.types} × 3 + ${C.tips}；${C.unique} 个唯一字符串。六格矩阵、响应曲线、3 + 3 分组、场景映射与覆盖读数都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（FILTER ATLAS / SELECTION）是设计标注，不是产品译文。')}
-  `, { className: 's9-flt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-flt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -490,7 +490,7 @@ S9.B.pg_filters = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-filters-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-flt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-flt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -508,7 +508,7 @@ S9.B.pg_filters = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-flt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FILTER BENCH', 'tools 族 · 静态速查') })}`;
+  `, { className: 's9-flt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · FILTER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

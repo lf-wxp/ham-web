@@ -11,19 +11,16 @@ S9.B.practice = () => {
   ${F.frame()}
   <div class="s9-page s9-page--tight">
     ${F.panel('', '', `
-      <div class="s9-panel-body" style="padding: 10px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
         ${F.bandChips()}
         ${F.seven(`Q ${pad(S9.state.question)}/040`, { small: true, style: 'margin-left: 8px' })}
         <div style="flex: 1; min-width: 180px">${F.progress(23, S9.state.question - 1)}</div>
         <span class="s9-mono" style="font-size: 12px">28:36</span>
         <span class="s9-key">${F.iconSvg('star', { className: 's9-ico-inline' })}</span>
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(1)} style="border-radius: var(--r2)"` })}
+      `, { bodyClassName: '', bodyAttrs: 'style=" display: flex; align-items: center; gap: 14px; flex-wrap: wrap"', attrs: `${S9.attrI(1)} style="border-radius: var(--r2)"` })}
 
     <div class="s9-cols" style="--cols: 8fr 4fr" ${S9.attrI(2)}>
       <div class="s9-stack">
         ${F.panel('', '', `
-          <div class="s9-panel-body">
             <div class="s9-spread"><span class="s9-label">CH.03 频率划分 / Q ${pad(S9.state.question)}</span>${F.label('A 类 · 单选')}</div>
             ${F.rule({ style: 'margin: 10px 0 14px' })}
             <p class="s9-question">关于在 14.200 MHz 附近进行业余无线电通信，下列说法正确的是？</p>
@@ -43,19 +40,17 @@ S9.B.practice = () => {
               <div class="s9-spread"><span class="s9-label">${judged === 'right' ? '判对 / 信号清晰' : '判错 / 干扰信号'}</span><span class="s9-tag">${judged === 'right' ? 'aria-live: 正确' : 'aria-invalid: true'}</span></div>
               <p class="s9-note" style="margin-top: 8px">14.100–14.350 MHz 属 20 m 业余业务频段；发射须遵守频率划分与执照等级，且不得对其他业务造成有害干扰。${judged === 'wrong' ? '该题已写入错题本，等待 FILTER ON 复习。' : ''}</p>
             </div>` : ''}
-          </div>
-        `, { rawBody: true })}
+          `, { bodyClassName: '' })}
         ${F.panel('', '', `
           <div class="s9-spread" style="flex-wrap: wrap; gap: 8px">
             <div class="s9-row">${F.btn(F.iconSvg('arrowLeft', { className: 's9-ico-inline' }) + '上一题', { act: 'prev-q', variant: 'ghost', small: true, noArrow: true })}${F.btn('下一题', { act: 'next-q', variant: 'ghost', small: true })}</div>
             <div class="s9-row"><span class="s9-key">1</span><span class="s9-key">2</span><span class="s9-key">3</span><span class="s9-key">4</span>${F.note('数字键选项')}</div>
             ${F.btn(S9.t('submit'), { act: 'submit', variant: 'accent', tx: 1 })}
           </div>
-        `, { className: 's9-panel--inset', rawBody: true, attrs: `style="padding: 12px 14px"` })}
+        `, { className: 's9-panel--inset', flush: true, attrs: `style="padding: 12px 14px"` })}
       </div>
 
       ${F.panel('', '', `
-        <div class="s9-panel-body s9-stack" style="gap: 14px">
           <div class="s9-spread">${F.label('当前分类读数')}${F.seven('FRQ 03', { small: true })}</div>
           ${F.knob()}
           ${F.slider()}
@@ -65,8 +60,7 @@ S9.B.practice = () => {
           ${F.spectrum({ lock: 3 })}
           ${F.note('示意样本 · 非业务读数；计时与本次正确率见 /practice 数据契约')}
           ${F.btn('SCAN · 重新搜索', { act: 'scan', variant: 'outline', small: true })}
-        </div>
-      `, { inset: true, rawBody: true, head: F.panelHead('PRACTICE RIG / 仪器面板', '读数 · 单位') })}
+        `, { bodyClassName: 's9-stack', bodyAttrs: 'style="gap: 14px"', inset: true, head: F.panelHead('PRACTICE RIG / 仪器面板', '读数 · 单位') })}
     </div>
 
     ${F.panel('', '', `

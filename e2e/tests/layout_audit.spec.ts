@@ -136,4 +136,17 @@ test.describe("布局审计：未取整的浮点数", () => {
     );
     expect(r.longDecimals).toHaveLength(1);
   });
+
+  test("题卡单选和多选保留原题精度，同一行的计算读数仍须格式化", async ({ page }) => {
+    const r = await audit(page, `
+      <div class="md-opt">
+        <label><span class="md-opt-key">A</span><span>0.0000035×N（千瓦小时）</span></label>
+        <output>0.12345678</output>
+      </div>
+      <div data-slot="option-group"><span data-slot="option-text">0.0000035×N</span></div>
+      <label>读数 0.87654321</label>`);
+    expect(r.longDecimals).toHaveLength(2);
+    expect(r.longDecimals[0]).toContain("0.12345678");
+    expect(r.longDecimals[1]).toContain("0.87654321");
+  });
 });

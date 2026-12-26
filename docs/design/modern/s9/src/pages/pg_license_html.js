@@ -192,10 +192,10 @@ S9.B.pg_license_html = () => {
     <h3 class="s9-sr-only" id="lnd-gates-h">组件许可：MIT 基础与 GPL-3.0-only 例外</h3>
     <div class="s9-lnd-gate-grid">${gateCards}</div>
     <div class="s9-lnd-gate-footnote">${F.note('两段许可文字逐字照录；编号、色轨与「基础 / 例外」标签只服务扫读，不改变条款效力。')}</div>
-  `, { className: 's9-lnd-gates', attrs: `aria-labelledby="lnd-gates-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 许可闸门 / LICENSE GATES', `${C.gates} 条款并列 · 不能用 MIT 概括整个发布物`) })}
+  `, { className: 's9-lnd-gates', attrs: `aria-labelledby="lnd-gates-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 许可闸门 / LICENSE GATES', `${C.gates} 条款并列 · 不能用 MIT 概括整个发布物`) })}
   ${F.panel('', '', `
     <div class="s9-lnd-file-grid">${docCards}</div>
-  `, { className: 's9-lnd-files', attrs: `${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('许可全文与声明 / LICENSE FILES', `${C.docs} 个链接 · 2 全文 + 4 第三方声明`) })}`;
+  `, { className: 's9-lnd-files', attrs: `${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('许可全文与声明 / LICENSE FILES', `${C.docs} 个链接 · 2 全文 + 4 第三方声明`) })}`;
 
   /* ---------- 02 对应源码 ---------- */
   const partChips = S9.LND_SOURCE.parts.map(part => `<span class="s9-lnd-part">${part}</span>`).join('');
@@ -219,7 +219,7 @@ S9.B.pg_license_html = () => {
         <p class="s9-lnd-repo-note">仓库地址逐字照录；是否可用由外部站点决定。</p>
       </div>
     </div>
-  `, { className: 's9-lnd-handoff', attrs: `aria-labelledby="lnd-source-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('02 对应源码 / SOURCE HANDOFF', `${C.parts} 类材料 · 版本必须一致`) })}`;
+  `, { className: 's9-lnd-handoff', attrs: `aria-labelledby="lnd-source-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('02 对应源码 / SOURCE HANDOFF', `${C.parts} 类材料 · 版本必须一致`) })}`;
 
   /* ---------- 03 组件来源 ---------- */
   const sourceRows = S9.LND_SOURCES.map((item) => {
@@ -250,7 +250,7 @@ S9.B.pg_license_html = () => {
       </div>
       <span class="s9-lnd-src-nolink">原文无单一路径</span>
     </div>
-  `, { className: 's9-lnd-provenance', attrs: `aria-labelledby="lnd-prov-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('03 组件来源 / PROVENANCE', '6 条带上游名与仓库路径 + 1 条附则') })}`;
+  `, { className: 's9-lnd-provenance', attrs: `aria-labelledby="lnd-prov-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('03 组件来源 / PROVENANCE', '6 条带上游名与仓库路径 + 1 条附则') })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `
@@ -262,7 +262,7 @@ S9.B.pg_license_html = () => {
       <div class="s9-lnd-after-cell"><span class="s9-lnd-after-no s9-mono">03</span><b>—</b><h4>溯源</h4><p>未挂 ProvenanceNote；正文的「组件来源」不属于外壳溯源块。</p></div>
       <div class="s9-lnd-after-cell" data-tone="accent"><span class="s9-lnd-after-no s9-mono">04</span><b>1</b><h4>返回首页</h4><a class="s9-lnd-home-link" href="/">首页</a><p>页面底部唯一的 ButtonLink。</p></div>
     </div>
-  `, { className: 's9-lnd-after', attrs: `aria-labelledby="lnd-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('04 页尾 / ROUTE FOOTER', '自测 0 · 相关 0 · 溯源未挂 · 返回首页 1') })}`;
+  `, { className: 's9-lnd-after', attrs: `aria-labelledby="lnd-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('04 页尾 / ROUTE FOOTER', '自测 0 · 相关 0 · 溯源未挂 · 返回首页 1') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -284,7 +284,7 @@ S9.B.pg_license_html = () => {
       ${F.table(['触发', '页面表现', '口径'], states.map(([k, v, n]) => [F.mono(k), v, F.badge(n, n.includes('派生') || n.includes('缺席') ? '' : 'accent')]), { density: 'compact' })}
     </div>
     ${F.note('本页没有加载 / 错误 / 空态；唯一的用户动作是点击声明文件、GitHub 仓库与返回首页链接，点开后的在线状态不由本页承担。')}
-  `, { className: 's9-lnd-states', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('状态与边界 / STATES', `${states.length} 条 · 静态文档只有这些分支`) })}`;
+  `, { className: 's9-lnd-states', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('状态与边界 / STATES', `${states.length} 条 · 静态文档只有这些分支`) })}`;
 
   /* ---------- 版式状态 ---------- */
   const layouts = `
@@ -295,7 +295,7 @@ S9.B.pg_license_html = () => {
       <div data-tone="gold"><b>窄屏 ≤ 720px</b><p>全部面板单列；闸门、文件、源码与页尾单列；来源行的长路径换行不截断。</p></div>
       <div data-tone="green"><b>手机预览 360 / 390 / 480</b><p>保持 37 处原文与 6 + 1 条来源；文件卡与来源路径不横向滚，中文叶子不小于 12px。</p></div>
     </div>
-  `, { className: 's9-lnd-layouts', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
+  `, { className: 's9-lnd-layouts', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractRows = [
@@ -318,7 +318,7 @@ S9.B.pg_license_html = () => {
       ${F.table(['契约项', '内容', '来源 / 判定', '状态'], contractRows, { density: 'compact' })}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-lnd-contract', attrs: `${S9.attrI(10)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lnd-contract', attrs: `${S9.attrI(10)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -338,7 +338,7 @@ S9.B.pg_license_html = () => {
       ${F.table(['维度', '旧板', '新板'], changed.map(([k, o, n]) => [F.mono(k), o, n]), { density: 'compact' })}
     </div>
     ${F.note('旧板错配的设台清单已按 docs/design/modern/s9-console-data-readiness.md C10 移回 /license；本板只描述 /license.html 的真实内容。')}
-  `, { className: 's9-lnd-changed', attrs: `${S9.attrI(11)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧板 → 新板 · 9 条') })}`;
+  `, { className: 's9-lnd-changed', attrs: `${S9.attrI(11)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧板 → 新板 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `
@@ -357,7 +357,7 @@ S9.B.pg_license_html = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面数据口径；真实文本以 license_notice.rs 与 shell.json 为准。')}
-  `, { className: 's9-lnd-family', attrs: `${S9.attrI(12)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · STATIC NOTICE', '站点直链 · 静态文档') })}`;
+  `, { className: 's9-lnd-family', attrs: `${S9.attrI(12)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · STATIC NOTICE', '站点直链 · 静态文档') })}`;
 
   return `
   ${F.frame()}

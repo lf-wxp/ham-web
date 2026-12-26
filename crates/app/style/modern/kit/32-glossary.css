@@ -17,7 +17,7 @@
   .md-gloss-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     line-height: 1.55;
   }
 
@@ -67,7 +67,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    column-gap: 20px;
+    column-gap: var(--md-space-5);
     row-gap: 0;
   }
 
@@ -91,8 +91,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   .md-gloss-page .md-article-title {
@@ -129,7 +129,7 @@
     grid-column: 1;
     grid-row: 4;
     max-width: 80ch;
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -148,22 +148,22 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   /* ---------- 检索条：唯一的主输入，不是页头配件 ---------- */
   .md-gloss-query {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2-5) var(--md-space-3);
   }
 
   .md-gloss-query-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: var(--md-space-2) var(--md-space-2-5);
   }
 
   /* 44px 搜索框：外层是设计板的盒（描边 / 圆角 / 内凹底），内层输入去掉自己的边。 */
@@ -172,10 +172,10 @@
     display: flex;
     flex: 1 1 420px;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
     height: 44px;
-    padding: 0 8px 0 12px;
+    padding: 0 var(--md-space-2) 0 var(--md-space-3);
     border: 1px solid var(--md-border-control);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -195,7 +195,7 @@
     min-width: 0;
     height: 100%;
     padding-block: 0;
-    padding-inline: 26px 36px;
+    padding-inline: var(--md-space-6) var(--md-space-8);
     border: 0;
     border-radius: 0;
     outline: 0;
@@ -247,10 +247,10 @@
     position: relative;
     display: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
     overflow: hidden;
-    padding: 2px 0 4px;
+    padding: var(--md-space-0-5) 0 var(--md-space-1);
   }
 
   .md-gloss-cat-chips::after {
@@ -270,10 +270,10 @@
     flex: 1 1 auto;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--md-space-0-5);
     scrollbar-width: thin;
   }
 
@@ -321,7 +321,7 @@
   .md-gloss-grid {
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: start;
   }
 
@@ -341,7 +341,7 @@
   }
 
   .md-gloss-rail-panel .md-panel-head {
-    padding: 9px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
   }
 
   .md-gloss-rail-panel .md-panel-head-meta {
@@ -349,22 +349,22 @@
   }
 
   .md-gloss-rail-body {
-    padding: 8px;
+    padding: var(--md-space-2);
   }
 
   .md-gloss-cat-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
   }
 
   .md-gloss-cat-row {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     min-height: 34px;
-    padding: 5px 7px;
+    padding: var(--md-space-1) var(--md-space-1-5);
     border: 1px solid transparent;
     border-left: 2px solid transparent;
     border-radius: var(--md-r-sm);
@@ -403,7 +403,7 @@
   .md-gloss-cat-name {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     font-size: 12.5px;
     line-height: 1.35;
@@ -436,9 +436,9 @@
   .md-gloss-rail-foot {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-top: 8px;
-    padding: 10px 7px 4px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2-5) var(--md-space-1-5) var(--md-space-1);
     border-top: 1px solid var(--md-border);
   }
 
@@ -446,7 +446,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: 12px;
   }
@@ -457,7 +457,7 @@
   }
 
   .md-gloss-note {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.5;
@@ -470,7 +470,7 @@
 
   /* 设计板面板标题行高 1.55（与通用仪器面板的 1.35 不同）。 */
   .md-gloss-page .md-panel-head {
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-gloss-page .md-panel-head-title {
@@ -486,8 +486,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
-    padding: 8px 14px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -530,7 +530,7 @@
     align-items: center;
     height: 22px;
     max-width: 24ch;
-    padding: 0 7px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg);
@@ -557,8 +557,8 @@
   .md-gloss-entry {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) 172px;
-    column-gap: 12px;
-    padding: 12px 16px;
+    column-gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-panel-pad);
     border-bottom: 1px solid var(--md-border);
     transition: background-color var(--md-dur-fast) var(--md-ease);
   }
@@ -571,8 +571,8 @@
   .md-gloss-skel-row {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) 172px;
-    column-gap: 12px;
-    padding: 12px 16px;
+    column-gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-4);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -591,7 +591,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-gloss-term {
@@ -615,7 +615,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-accent-ink);
@@ -626,14 +626,14 @@
   .md-gloss-cat {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.4;
   }
 
   .md-gloss-en {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: 10.5px;
@@ -644,7 +644,7 @@
   }
 
   .md-gloss-desc {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg);
     font-size: 13.5px;
     line-height: 1.65;
@@ -655,8 +655,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 14px;
-    margin-top: 5px;
+    gap: var(--md-space-1) var(--md-space-3-5);
+    margin-top: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.55;
@@ -671,7 +671,7 @@
   .md-gloss-jump {
     display: inline-flex;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     padding: 0;
     border: 0;
     background-color: transparent;
@@ -695,9 +695,9 @@
   .md-gloss-hits {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding-left: 12px;
+    padding-left: var(--md-space-3);
     border-left: 1px solid var(--md-border);
   }
 
@@ -711,14 +711,14 @@
   .md-gloss-hit-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-gloss-hit {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1px;
+    gap: 0;
     padding: 0;
     border: 0;
     background-color: transparent;
@@ -755,7 +755,7 @@
   .md-gloss-more {
     display: flex;
     justify-content: center;
-    padding: 14px 16px 6px;
+    padding: var(--md-space-3-5) var(--md-space-4) var(--md-space-1-5);
   }
 
   .md-gloss-more .md-btn {
@@ -768,8 +768,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 52px 20px 44px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-12) var(--md-space-5) var(--md-space-12);
     text-align: center;
   }
 
@@ -791,7 +791,7 @@
   }
 
   .md-gloss-empty h3 {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg);
     font-size: 16px;
     font-weight: 600;
@@ -843,7 +843,7 @@
     .md-gloss-entry {
       grid-template-columns: 30px minmax(0, 1fr);
       row-gap: 0;
-      padding: 12px 12px 12px 10px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-gloss-no {
@@ -858,9 +858,9 @@
       grid-column: 2;
       flex-direction: row;
       align-items: center;
-      gap: 8px 12px;
-      margin-top: 8px;
-      padding: 8px 0 0;
+      gap: var(--md-space-2) var(--md-space-3);
+      margin-top: var(--md-space-2);
+      padding: var(--md-space-2) 0 0;
       border-top: 1px dashed var(--md-border);
       border-left: 0;
     }
@@ -868,13 +868,13 @@
     .md-gloss-hit-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 14px;
+      gap: var(--md-space-1) var(--md-space-3-5);
     }
 
     .md-gloss-hit {
       flex-direction: row;
       align-items: baseline;
-      gap: 4px;
+      gap: var(--md-space-1);
     }
 
     .md-gloss-hits-empty {
@@ -905,7 +905,7 @@
     }
 
     .md-gloss-query {
-      padding: 8px 10px;
+      padding: var(--md-space-2) var(--md-space-2-5);
     }
 
     .md-gloss-search {
@@ -914,11 +914,11 @@
     }
 
     .md-gloss-result {
-      padding: 8px 12px;
+      padding: var(--md-space-2) var(--md-space-3);
     }
 
     .md-gloss-entry {
-      padding-left: 8px;
+      padding-left: var(--md-space-2);
     }
 
     .md-gloss-term {
@@ -960,7 +960,7 @@
 
     .md-gloss-page .md-panel-head {
       flex-wrap: wrap;
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     /* 覆盖通用 <480 的视觉收起：设计板手机版把口径 meta 折到第二行右对齐。 */
@@ -986,7 +986,7 @@
    `@layer components` 里的 `nowrap` / `gap: 6px`；横滑条必须不折行且保持设计板 6px 间距。 */
 html[data-ui-style="modern"] .md-gloss-cat-chips-scroll {
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: var(--md-space-1-5);
 }
 
 /* 触屏命中区：词条行内的「参见」与题库读数是行内文字控件，视觉高度不变，

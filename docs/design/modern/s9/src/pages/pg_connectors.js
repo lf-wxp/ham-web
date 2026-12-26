@@ -615,14 +615,14 @@ S9.B.pg_connectors = () => {
     <h3 class="s9-sr-only" id="cn-conn-h">接头册：9 种，分 3 组</h3>
     <div class="s9-cn-groups">${S9.CN_CONN_GROUPS.map(S9.cnConnGroup).join('')}</div>
     <div class="s9-cn-foot">${F.note('9 种按阻抗分 3 组：50Ω 射频 7、75Ω 视频 1、非射频 1；组内按原文频率上限升序，编号是本板顺序，不是 core 源序号。上限条按 0.3–18 GHz 对数展开，只复述原文写出的上限；RCA 是反例条目，不画上限条。')}</div>
-  `, { className: 's9-cn-connectors', attrs: `aria-labelledby="cn-conn-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 接头册 / CONNECTOR ATLAS', `${P.connectors} 种 · ${P.groupsC} 组 · 原文照录`) })}`;
+  `, { className: 's9-cn-connectors', attrs: `aria-labelledby="cn-conn-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 接头册 / CONNECTOR ATLAS', `${P.connectors} 种 · ${P.groupsC} 组 · 原文照录`) })}`;
 
   /* ---------- 02 电缆册 ---------- */
   const cables = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="cn-cable-h">电缆册：7 种，分 3 组</h3>
     <div class="s9-cn-groups">${S9.CN_CABLE_GROUPS.map(S9.cnCableGroup).join('')}</div>
     <div class="s9-cn-foot">${F.note('7 种按阻抗分 3 组：50Ω 同轴 5、75Ω 视频 1、平衡 1；50Ω 组由型号归组，原文未逐行写阻抗。右侧外径条只复述原文写出的 5 个外径（5 / 6 / 10 / 2.5 / 10 mm），按 0–10 mm 线性；75Ω 与平衡线原文未给外径，改显屏蔽 / 介质。损耗与速度因子数值在 /feedline，本页不补数。')}</div>
-  `, { className: 's9-cn-cables', attrs: `aria-labelledby="cn-cable-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 电缆册 / CABLE REEL', `${P.cables} 种 · ${P.groupsCab} 组 · 原文照录`) })}`;
+  `, { className: 's9-cn-cables', attrs: `aria-labelledby="cn-cable-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 电缆册 / CABLE REEL', `${P.cables} 种 · ${P.groupsCab} 组 · 原文照录`) })}`;
 
   /* ---------- 03 工艺台 ---------- */
   const work = `${F.panel('', '', `
@@ -632,7 +632,7 @@ S9.B.pg_connectors = () => {
     <div class="s9-cn-subhead"><span class="s9-mono">B · 安装五步 / INSTALL</span><span class="s9-mono">${P.install} 步 · 从焊接到复测</span></div>
     <ol class="s9-cn-install">${S9.CN_INSTALL.map(S9.cnStep).join('')}</ol>
     <div class="s9-cn-foot">${F.note('选型六问与安装五步都按 core 源顺序；六个键（频率 / 位置 / 阻抗 / 转接 / 功率与尺寸 / 1/4 波长）与五个词（焊接 / 屏蔽 / 防水 / 弯曲 / 复测）只从原文摘出，整句仍逐字保留。屏蔽一步的 360° 环接与防水一步的自融胶带 + 热缩管是原文强调的两处工艺，未新增规范。')}</div>
-  `, { className: 's9-cn-work', attrs: `aria-labelledby="cn-work-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 工艺台 / WORKMANSHIP', `${P.select} 条选型 + ${P.install} 步安装 · 原文照录`) })}`;
+  `, { className: 's9-cn-work', attrs: `aria-labelledby="cn-work-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 工艺台 / WORKMANSHIP', `${P.select} 条选型 + ${P.install} 步安装 · 原文照录`) })}`;
 
   /* ---------- 04 故障台 ---------- */
   const faults = `${F.panel('', '', `
@@ -640,7 +640,7 @@ S9.B.pg_connectors = () => {
     <div class="s9-cn-fault-grid">${S9.CN_FAULTS.slice(0, 4).map(S9.cnFaultCard).join('')}</div>
     ${S9.cnOrder()}
     <div class="s9-cn-foot">${F.note('4 条故障与 1 条排查顺序按 core 源顺序；症状词（受潮进水 / 屏蔽破损或氧化 / 接头松动、中心针缩回 / 50 Ω 与 75 Ω 混用）与「表现」只从原文摘出。排查顺序的四站（外观 → 万用表 → 驻波表或天线分析仪 → 逐段定位）由第 5 条原文的先后顺序拆出，不是新增流程。')}</div>
-  `, { className: 's9-cn-faults', attrs: `aria-labelledby="cn-fault-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 故障台 / FAULT DESK', `${P.faults - 1} 故障 + 1 排查顺序 · 原文照录`) })}`;
+  `, { className: 's9-cn-faults', attrs: `aria-labelledby="cn-fault-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 故障台 / FAULT DESK', `${P.faults - 1} 故障 + 1 排查顺序 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -666,7 +666,7 @@ S9.B.pg_connectors = () => {
       </div>
     </div>
     <div class="s9-cn-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-cn-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-cn-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-cn-wire" data-layout="${kind}" aria-hidden="true">
@@ -686,7 +686,7 @@ S9.B.pg_connectors = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题 3 条由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-cn-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-cn-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-cn-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -719,7 +719,7 @@ S9.B.pg_connectors = () => {
     ${F.note(contract.note)}
     ${F.note(`接头剖面、阻抗分组、按上限排序、上限条、外径条、工艺键与排查顺序都是版式层：core 只有 ${P.connectors} 种接头 + ${P.cables} 种电缆 + ${P.tips} 条要点（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（CONNECTOR ATLAS / CABLE REEL / WORKMANSHIP / FAULT DESK）是设计标注，不是产品译文。')}
-  `, { className: 's9-cn-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-cn-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -737,7 +737,7 @@ S9.B.pg_connectors = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-cn-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-cn-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

@@ -21,7 +21,11 @@ pub(super) fn PixelAnalogModesPage() -> impl IntoView {
       />
 
       <PageContainer>
-        <Table class="min-w-[720px] text-sm" wrapper_class=crate::kit::card_class()>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("shell.analog-modes")
+          class="min-w-[720px] text-sm"
+          wrapper_class=crate::kit::card_class()
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.mode")}</TableHeader>

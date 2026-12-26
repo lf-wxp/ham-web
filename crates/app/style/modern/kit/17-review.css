@@ -74,7 +74,7 @@
   .md-review-score-main {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   /* 数值与百分号分开：窄屏只会在两者之间换行，不会把「73」与「/ 90」拆开。 */
@@ -89,7 +89,7 @@
   }
 
   .md-review-score-value span {
-    margin-inline-start: 2px;
+    margin-inline-start: var(--md-space-0-5);
     font-size: var(--md-text-lg);
     color: var(--md-fg-muted);
   }
@@ -141,7 +141,7 @@
   .md-review-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px var(--md-space-4);
+    gap: var(--md-space-1-5) var(--md-space-4);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -149,7 +149,7 @@
   .md-review-legend span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   /* 图例点与判读带同一套形状语言：实心 = 答对、中心镂空点 = 答错、空心环 = 未作答。 */
@@ -186,14 +186,14 @@
   .md-review-score-cats {
     display: none;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     margin-block-start: var(--md-space-2);
   }
 
   .md-review-score-chips {
     display: flex;
-    gap: 6px;
-    padding-bottom: 2px;
+    gap: var(--md-space-1-5);
+    padding-bottom: var(--md-space-0-5);
     overflow-x: auto;
     overscroll-behavior: contain;
   }
@@ -202,7 +202,7 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-height: 28px;
     padding-inline: var(--md-space-2);
     border: 1px solid var(--md-border);
@@ -279,8 +279,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px var(--md-space-2-5);
-    padding: 10px var(--md-space-3);
+    gap: var(--md-space-1-5) var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -320,7 +320,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px var(--md-space-2);
+    gap: var(--md-space-1-5) var(--md-space-2);
   }
 
   .md-review-q-index {
@@ -364,7 +364,7 @@
   .md-review-opts-inline {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.6;
@@ -373,7 +373,7 @@
   .md-review-opt-inline {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -401,7 +401,7 @@
   .md-review-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--md-space-1-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -412,7 +412,7 @@
     align-items: flex-start;
     gap: var(--md-space-2);
     min-width: 0;
-    padding: 7px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-inline-start: 2px solid transparent;
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
@@ -489,7 +489,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px var(--md-space-3);
+    gap: var(--md-space-1) var(--md-space-3);
     margin-block-start: var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -612,8 +612,8 @@
      虚线框。它只会在 `inline` 档出现，直接按类名命中即可。 */
   .md-empty-note-inline {
     margin-inline-start: auto;
-    gap: 6px;
-    padding: 6px var(--md-space-2-5);
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 0;
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
@@ -658,7 +658,7 @@
   }
 
   .md-review-readouts .md-tile {
-    padding: 6px var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-2);
   }
 
   .md-review-q {
@@ -679,7 +679,7 @@
   }
 
   .md-review-q-head {
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-review-listbar {

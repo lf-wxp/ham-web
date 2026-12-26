@@ -21,7 +21,7 @@ pub(super) fn BnMixTable() -> impl IntoView {
 
   view! {
     <Table
-      wrapper_class="md-bn-mix"
+      wrapper_class="md-bn-mix md-table-edge"
       class="md-bn-mix-tbl"
       density=TableDensity::Compact
       aria_label=TextValue::i18n("knowledge.bn-mix-aria")

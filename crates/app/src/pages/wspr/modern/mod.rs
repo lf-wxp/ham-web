@@ -11,13 +11,11 @@
 //! 显示；所有计数由数组长度派生。页面无输入 / 判分 / 筛选 / 存储 / 请求；设计板专用的
 //! 版式状态 / 数据契约 / 族级参考 / 页尾位置面板与页头签名徽标不进产品页。
 
-mod concept_card;
 mod concept_glyph;
 mod concepts_panel;
 mod globe_svg;
 mod head;
 mod link_section;
-mod note_row;
 mod ops_panel;
 mod page;
 mod path_panel;
@@ -27,27 +25,12 @@ mod step_glyph;
 
 use ham_web_core::wspr::WSPR_NOTES;
 
-use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tp};
+use crate::kit_modern::knowledge_parts::{
+  concept_count_text, item_count_text, short_tip_count_text as note_count_text, translated,
+};
 
 pub(crate) use page::ModernWsprPage;
-
-/// 各卡共用同一种文本闭包，减少视图泛型实例；词典到达后仍由视图重新取译文。
-pub(super) fn translated(text: &'static str) -> impl Fn() -> String {
-  move || kt_tracked(text)
-}
-
-/// 概念计数：`3 概念`（复用既有计数词条，带复数）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
-/// 要点计数：`4 要点`（复用既有计数词条，带复数）。
-pub(super) fn note_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
-}
 
 /// 原文段计数：`10 段文字`（带复数）。
 pub(super) fn segment_count_text(count: usize) -> String {
@@ -59,12 +42,6 @@ pub(super) fn segment_count_text(count: usize) -> String {
 pub(super) fn station_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("rpg.unit-stations", count, &[&n])
-}
-
-/// `N 条`（复用既有计数词条，带复数）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// 03 使用要点面板口径：`4 条 · 功率 / 时间 / 核验 / 边界`。

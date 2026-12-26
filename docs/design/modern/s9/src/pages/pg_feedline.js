@@ -495,7 +495,7 @@ S9.B.pg_feedline = () => {
     <h3 class="s9-sr-only" id="fl-lines-h">馈线册：7 条，分 3 组</h3>
     <div class="s9-fl-groups">${S9.FL_GROUPS.map(S9.flGroup).join('')}</div>
     <div class="s9-fl-lines-foot">${F.note('7 条按 core 源顺序，分 3 组：50Ω 同轴 5、75Ω 同轴 1、平衡馈线 1。损耗条只复述原文给出的 14MHz 数值（6 / 4 / 3 / 11 / 2 dB/100m），条长按 0–12 线性；75Ω 与梯形线原文未给 14MHz 损耗：75Ω 行显速度因子，梯形线行显「极低」+ 速度因子；不由 FEEDLINE_SPECS 补数。')}</div>
-  `, { className: 's9-fl-lines', attrs: `aria-labelledby="fl-lines-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 馈线册 / FEEDLINE ATLAS', `${P.lines} 条 · ${P.groups} 组 · 原文照录`) })}`;
+  `, { className: 's9-fl-lines', attrs: `aria-labelledby="fl-lines-h" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead('01 馈线册 / FEEDLINE ATLAS', `${P.lines} 条 · ${P.groups} 组 · 原文照录`) })}`;
 
   /* ---------- 02 匹配与读数 ---------- */
   const match = `${F.panel('', '', `
@@ -506,7 +506,7 @@ S9.B.pg_feedline = () => {
     <div class="s9-fl-match-sub"><span class="s9-fl-subhead s9-mono">READINGS</span><span class="s9-fl-subcount s9-mono">4 条 · 再读失配</span></div>
     <div class="s9-fl-readings">${S9.FL_READINGS.map(S9.flReadCard).join('')}</div>
     <div class="s9-fl-match-foot">${F.note('前 3 条是链路里的器件与条件，后 4 条是读失配的四个量；分组只按原文语义，顺序仍按 core。链路位只标 ATU 与巴伦在典型链路中的位置，实际安装顺序随设备而定。四张读数卡里的公式与换算都逐字来自第 4–7 条。')}</div>
-  `, { className: 's9-fl-match', attrs: `aria-labelledby="fl-match-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 匹配与读数 / MATCHING', `${P.match} 条 · ${nDevice} 器件 · ${nCondition} 条件 · ${P.readings} 读数 · 原文照录`) })}`;
+  `, { className: 's9-fl-match', attrs: `aria-labelledby="fl-match-h" ${S9.attrI(4)}`, bodyClassName: '', tag: 'section', head: F.panelHead('02 匹配与读数 / MATCHING', `${P.match} 条 · ${nDevice} 器件 · ${nCondition} 条件 · ${P.readings} 读数 · 原文照录`) })}`;
 
   /* ---------- 03 失配阶梯 ---------- */
   const ladder = `${F.panel('', '', `
@@ -519,7 +519,7 @@ S9.B.pg_feedline = () => {
     <p class="s9-fl-ladder-note">三个口径并列，不是同一个量；回波损耗与失配损耗不要混读。</p>
     <ol class="s9-fl-ladder">${S9.FL_MISMATCH.map(S9.flStep).join('')}</ol>
     <div class="s9-fl-ladder-foot">${F.note('1:1 时没有反射，失配损耗为 0 dB。驻波比超过 3:1 时，反射功率超过 25%；与 3:1 时相比，回波损耗更低，失配损耗更高。')}</div>
-  `, { className: 's9-fl-ladder-panel', attrs: `aria-labelledby="fl-ladder-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 失配阶梯 / SWR LADDER', `${P.mismatch} 档 · 1.0:1 → >3:1 · 原文照录`) })}`;
+  `, { className: 's9-fl-ladder-panel', attrs: `aria-labelledby="fl-ladder-h" ${S9.attrI(5)}`, bodyClassName: '', tag: 'section', head: F.panelHead('03 失配阶梯 / SWR LADDER', `${P.mismatch} 档 · 1.0:1 → >3:1 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -544,7 +544,7 @@ S9.B.pg_feedline = () => {
       </div>
     </div>
     <div class="s9-fl-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-fl-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-fl-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-fl-wire" data-layout="${kind}" aria-hidden="true">
@@ -564,7 +564,7 @@ S9.B.pg_feedline = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题 4 条由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-fl-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-fl-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-fl-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -597,7 +597,7 @@ S9.B.pg_feedline = () => {
     ${F.note(contract.note)}
     ${F.note(`驻波表、分组、损耗条、链路位、读数分类与失配阶梯读数都是版式层：core 只有 ${P.lines} 条馈线 + ${P.match} 条概念 + ${P.mismatch} 档失配（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（FEEDLINE ATLAS / MATCHING / SWR LADDER）是设计标注，不是产品译文。')}
-  `, { className: 's9-fl-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-fl-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -615,7 +615,7 @@ S9.B.pg_feedline = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-fl-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-fl-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

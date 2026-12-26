@@ -117,6 +117,19 @@ export async function waitSettled(page: Page) {
     .catch(() => undefined);
 }
 
+/** 两个全站布局扫描共用：语言可能在轮询超时与读属性之间生效，判定和报告必须用同一次读取。 */
+export async function layoutLanguage(page: Page, expected: string) {
+  try {
+    await page.waitForFunction(lang => document.documentElement.lang === lang, expected, {
+      timeout: 5_000,
+      polling: 50,
+    });
+  } catch (e) {
+    if (!(e instanceof Error) || e.name !== "TimeoutError") throw e;
+  }
+  return page.getAttribute("html", "lang");
+}
+
 /**
  * 数字模式（`/modes`）四条文字读数的轨道基线：横向 `6px 1px` 虚线、垂直居中。
  *

@@ -146,13 +146,15 @@ pub fn RbnPage() -> impl IntoView {
           if list.is_empty() {
             return view! { <div></div> }.into_any();
           }
+          let count = list.len();
+          let title = Signal::derive(move || {
+            format!("{}{count}{}", t("radio.beacon-reports"), t("radio.entry"))
+          });
           view! {
             <SpotCoverage home=home_grid spots=spot_list show_hourly=false coarse=true />
             <section class=crate::kit::card_class()>
-              <h2 class=crate::kit::card_title_class()>
-                {t("radio.beacon-reports")} {list.len()} {t("radio.entry")}
-              </h2>
-              <Table class="min-w-[560px]" density=crate::ui::TableDensity::Compact>
+              <h2 class=crate::kit::card_title_class()>{move || title.get()}</h2>
+              <Table aria_label=title class="min-w-[560px]" density=crate::ui::TableDensity::Compact>
                 <TableHead>
                   <TableRow>
                     <TableHeader class=crate::kit::table_cell_class("")>{move || t("radio.skimmers")}</TableHeader>

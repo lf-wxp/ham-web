@@ -416,14 +416,12 @@ S9.B.pg_rig_reviews = () => {
   </div>`;
 
   /* ---------- 00 索引 ---------- */
-  const index = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="rvw-index-h">评测索引</h3>
-    <div class="s9-panel-body s9-rvw-index-body">
+  const index = `${F.panel('', '', `<h3 class="s9-sr-only" id="rvw-index-h">评测索引</h3>
+    
       <p class="s9-rvw-intro-p">先按型号、档位与实测状态扫一遍；每行右侧「定位」只跳到本页对应档案，不筛选、不排序、不做比较。</p>
       <div class="s9-rvw-idx" role="list">${S9.RVW_REVIEWS.map(S9.rvwIndexRow).join('')}</div>
       <div class="s9-rvw-foot">${F.note('索引摘要只取每篇已有的结论与实测状态；「定位」是页内锚点，不新增路由、不写 URL、不改变顺序。')}</div>
-    </div>
-  `, { className: 's9-rvw-index', attrs: `aria-labelledby="rvw-index-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RVW_TEXT.index, `${C.reviews} 篇 · ${C.measured} 实测 / ${C.unmeasured} 未收录`) })}`;
+    `, { bodyClassName: 's9-rvw-index-body', className: 's9-rvw-index', attrs: `aria-labelledby="rvw-index-h" ${S9.attrI(3)}`, tag: 'section', head: F.panelHead(S9.RVW_TEXT.index, `${C.reviews} 篇 · ${C.measured} 实测 / ${C.unmeasured} 未收录`) })}`;
 
   /* ---------- 01 档案 ---------- */
   const dossiers = `<section class="s9-rvw-band" aria-labelledby="rvw-dossiers-h" ${S9.attrI(4)}>
@@ -437,14 +435,12 @@ S9.B.pg_rig_reviews = () => {
   </section>`;
 
   /* ---------- 02 名词表 ---------- */
-  const glossary = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="rvw-gloss-h">指标名词表</h3>
-    <div class="s9-panel-body s9-rvw-gloss-body">
+  const glossary = `${F.panel('', '', `<h3 class="s9-sr-only" id="rvw-gloss-h">指标名词表</h3>
+    
       <p class="s9-rvw-intro-p">三条名词都被「指标实测」的行引用；这里只解释指标含义与家里怎么量，不新增量程、门槛或推荐阈值。</p>
       <div class="s9-rvw-gloss-grid">${S9.RVW_METRICS.map(S9.rvwGlossCard).join('')}</div>
       <div class="s9-rvw-foot">${F.note('名词名与「指标实测」行名共用同一份 REVIEW_GLOSSARY；id 仍是 glossary-0 / 1 / 2，产品页的 #glossary-N 互链不变。')}</div>
-    </div>
-  `, { className: 's9-rvw-gloss', attrs: `aria-labelledby="rvw-gloss-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.RVW_TEXT.glossary, `${C.glossary} 条 · 指标名互链到这里`) })}`;
+    `, { bodyClassName: 's9-rvw-gloss-body', className: 's9-rvw-gloss', attrs: `aria-labelledby="rvw-gloss-h" ${S9.attrI(5)}`, tag: 'section', head: F.panelHead(S9.RVW_TEXT.glossary, `${C.glossary} 条 · 指标名互链到这里`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -491,7 +487,7 @@ S9.B.pg_rig_reviews = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持五篇 × 五段模板与全部原文；读数、条件、指标与判定按容器缩放，页面与卡片内都不横向滚。')}
     </div>
     <div class="s9-rvw-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、评分、比较、存储或第二题库；「状态」只有版式重排、索引锚点与 UV-5R 的未收录格。')}</div>
-  `, { className: 's9-rvw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
+  `, { className: 's9-rvw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -525,7 +521,7 @@ S9.B.pg_rig_reviews = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段上页 = 5 篇 ×（4 条件 + ${C.metrics} 指标名 + ${C.metrics} 怎么量 + 2–3 主观 + 2 判定）+ ${C.metrics} 名词 × 3；${C.unique} 个唯一正文串。索引、覆盖盘、读数格、文件脊与锚点都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳按登记决定；本页未登记，所以不出现。设计板不画产品页没有的外壳块，也不把「未收录」画成错误态。')}
-  `, { className: 's9-rvw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rvw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -548,7 +544,7 @@ S9.B.pg_rig_reviews = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度、结构与逐项对照见 docs/design/modern/s9-rig-reviews-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-rvw-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-rvw-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -566,7 +562,7 @@ S9.B.pg_rig_reviews = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rvw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REVIEW DOSSIER', 'equipment 族 · 静态评测档案') })}`;
+  `, { className: 's9-rvw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · REVIEW DOSSIER', 'equipment 族 · 静态评测档案') })}`;
 
   return `
   ${F.frame()}

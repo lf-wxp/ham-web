@@ -28,8 +28,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-ct-title {
@@ -64,8 +64,8 @@
 .s9-ct-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-ct-head-side {
@@ -85,7 +85,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -102,7 +102,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
@@ -132,7 +132,7 @@
 
 .s9-ct-struct-note {
   margin: 0;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
@@ -144,7 +144,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -178,7 +178,7 @@
 .s9-ct-clock {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-ct-clock b {
@@ -218,7 +218,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 8px;
   margin: 4px 0 2px;
 }
 
@@ -239,7 +239,7 @@
 }
 
 .s9-ct-next-copy {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--fg);
   font-size: 15px;
   line-height: 1.5;
@@ -254,7 +254,7 @@
 
 .s9-ct-next-desc {
   max-width: 52ch;
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.65;
@@ -263,20 +263,20 @@
 .s9-ct-next-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-ct-next-note {
   max-width: 58ch;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
 }
 
 .s9-ct-next-foot {
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -321,7 +321,7 @@
 }
 
 .s9-ct-gate-date {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
@@ -331,7 +331,7 @@
   display: flex;
   align-items: baseline;
   gap: 4px;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -357,7 +357,7 @@
 .s9-ct-gate-track {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 3px;
+  gap: 2px;
   margin-top: 12px;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .s9-ct-gate-note {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
@@ -396,7 +396,7 @@
   position: relative;
   min-width: 0;
   min-height: 138px;
-  padding: 12px 8px 10px;
+  padding: 12px 8px 8px;
   border-left: 1px solid var(--line);
   background: var(--surface);
 }
@@ -446,7 +446,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 5px;
+  gap: 2px 4px;
 }
 
 .s9-ct-month-no {
@@ -477,8 +477,8 @@
 .s9-ct-month-events {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 8px;
 }
 
 .s9-ct-rail-chip {
@@ -509,8 +509,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding: 10px 14px;
+  gap: 4px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
@@ -519,7 +519,7 @@
 .s9-ct-rail-legend > span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-ct-rail-legend-note {
@@ -545,7 +545,7 @@
 }
 
 .s9-ct-rail-foot {
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -553,14 +553,14 @@
   display: grid;
   grid-template-columns: 36px 96px minmax(0, 1fr) 128px 84px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .s9-ct-start {
   display: grid;
   grid-template-columns: 36px 96px minmax(0, 1fr) 128px 84px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .s9-ct-list-head {
@@ -580,7 +580,7 @@
 
 .s9-ct-start {
   position: relative;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -627,7 +627,7 @@
 }
 
 .s9-ct-start-date em {
-  margin-left: 3px;
+  margin-left: 2px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 9px;
@@ -638,7 +638,7 @@
 .s9-ct-start-flag {
   display: none;
   margin-left: 4px;
-  padding: 0 3px;
+  padding: 0 2px;
   border: 1px solid var(--accent);
   border-radius: var(--r1);
   color: var(--accent-ink);
@@ -650,7 +650,7 @@
 .s9-ct-start-main {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -671,7 +671,7 @@
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
-  gap: 3px;
+  gap: 2px;
   color: var(--accent-ink);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -704,7 +704,7 @@
 }
 
 .s9-ct-list-foot {
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -717,7 +717,7 @@
 
 .s9-ct-quarter {
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 8px;
   border-left: 1px solid var(--line);
 }
 
@@ -730,7 +730,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 6px;
+  gap: 4px 4px;
   margin-bottom: 8px;
 }
 
@@ -766,7 +766,7 @@
 .s9-ct-card {
   position: relative;
   overflow: hidden;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -792,7 +792,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 6px;
+  gap: 2px 4px;
 }
 
 .s9-ct-card-no {
@@ -822,7 +822,7 @@
 }
 
 .s9-ct-card-name {
-  margin: 6px 0 2px;
+  margin: 4px 0 2px;
   color: var(--fg);
   font-family: var(--font-display);
   font-size: 15px;
@@ -838,7 +838,7 @@
 }
 
 .s9-ct-card-desc {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -848,8 +848,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
-  margin-top: 9px;
+  gap: 4px 4px;
+  margin-top: 8px;
 }
 
 .s9-ct-card-starts {
@@ -890,7 +890,7 @@
 }
 
 .s9-ct-roster-foot {
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -949,7 +949,7 @@
 }
 
 .s9-ct-notes-foot {
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -1060,7 +1060,7 @@
       'no main read';
     align-items: center;
     row-gap: 2px;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
 
 .s9-ct-start-no {
@@ -1224,7 +1224,7 @@
     'no main read';
   align-items: center;
   row-gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-ct-start-no {

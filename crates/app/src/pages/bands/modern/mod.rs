@@ -27,7 +27,6 @@ mod inline_notes;
 mod legend_bar;
 mod occupancy_rail;
 mod page;
-mod readout;
 mod readouts;
 mod register_panel;
 mod remark_view;

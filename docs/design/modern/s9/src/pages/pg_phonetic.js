@@ -84,7 +84,7 @@ S9.B.pg_phonetic = () => {
       ${column(0, 12, 'A – M', 0)}
       ${column(13, 25, 'N – Z', 13)}
     </div>
-  `, { className: 's9-phon-manual', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('字母表 / ALPHABET', `${total} 个拼读词 · 点击任意行朗读`) })}`;
+  `, { className: 's9-phon-manual', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('字母表 / ALPHABET', `${total} 个拼读词 · 点击任意行朗读`) })}`;
 
   const usage = `${F.panel('', '', `
     <div class="s9-phon-usage-body">
@@ -102,7 +102,7 @@ S9.B.pg_phonetic = () => {
       </div>
     </div>
     <div class="s9-phon-usage-foot">${F.note('读音按音节分段（AL · FAH）；数字仍直接读数字，本页只收 A–Z。点击字母行即可朗读。')}</div>
-  `, { className: 's9-phon-usage', rawBody: true, attrs: `${S9.attrI(2)}` })}`;
+  `, { className: 's9-phon-usage', flush: true, attrs: `${S9.attrI(2)}` })}`;
 
   const key = (letter) => F.btn(
     `<span class="s9-phon-key-letter s9-mono">${escText(letter)}</span>`,
@@ -136,21 +136,13 @@ S9.B.pg_phonetic = () => {
             className: 's9-phon-audio',
           },
         )}
-        <div class="s9-phon-score">
-          <span class="s9-phon-score-item" data-tone="right" data-zero="1"><i aria-hidden="true"></i>正确 <b class="s9-mono" data-phon-right>0</b></span>
-          <span class="s9-phon-score-item" data-tone="wrong" data-zero="1"><i aria-hidden="true"></i>错误 <b class="s9-mono" data-phon-wrong>0</b></span>
-          <span class="s9-phon-score-note">本轮只在内存 · 刷新清零</span>
-        </div>
+        ${F.drillScore('phon', '本轮只在内存 · 刷新清零')}
       </div>
       <div class="s9-phon-listen-answer">
         <div class="s9-phon-options" role="group" aria-label="选择字母">
           ${sample.options.map(key).join('')}
         </div>
-        <div class="s9-phon-feedback" data-phon-feedback data-tone="idle" role="status" aria-live="polite">
-          <span class="s9-phon-verdict" data-phon-verdict>—</span>
-          <span class="s9-phon-answer" data-phon-answer-text>听不清可以重播；选择后立即判分。</span>
-          <span class="s9-phon-next-wrap">${F.btn('下一题', { variant: 'ghost', act: 'phon-next', noArrow: true })}</span>
-        </div>
+        ${F.judgeFeedback('phon', '听不清可以重播；选择后立即判分。', { plain: true })}
         <p class="s9-phon-listen-note">朗读依赖浏览器语音合成；无语音包时只有文字回执。</p>
       </div>
     </div>
@@ -170,7 +162,7 @@ S9.B.pg_phonetic = () => {
       </div>
     </div>
     <div class="s9-phon-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-phon-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-phon-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const stateKey = (letter, state = '') => `<span class="s9-phon-state-key"${state ? ` data-state="${state}"` : ''}>${letter}</span>`;
 
@@ -199,7 +191,7 @@ S9.B.pg_phonetic = () => {
       ], '你的选择 K · 正确答案 B · Bravo', '选中键标红、正确键标绿；其余退为次要色。')}
     </div>
     <div class="s9-phon-states-foot">${F.note('状态矩阵是设计板示意；产品只维护答案 / 选项 / 已选 / 正确 / 错误，刷新或换页清零。浏览器无语音包时朗读无声音，板内仍只显示文字回执，不伪造播放成功。')}</div>
-  `, { className: 's9-phon-states-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '待播放 · 已播放 · 答对 · 答错') })}`;
+  `, { className: 's9-phon-states-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '待播放 · 已播放 · 答对 · 答错') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-phon-contract-body">
@@ -230,7 +222,7 @@ S9.B.pg_phonetic = () => {
       ${F.note('读音提示数据全部为大写字母（如 AL FAH），并不标记重读音节；新设计改为按音节展示（AL · FAH），不再声称「大写为重读」。')}
       ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
     </div>
-  `, { className: 's9-phon-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-phon-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-phon-family-body">
@@ -244,7 +236,7 @@ S9.B.pg_phonetic = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-phon-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-phon-family', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   const head = `<div class="s9-phon-head" ${S9.attrI(1)}>
     <div class="s9-phon-head-main">

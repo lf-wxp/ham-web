@@ -1,17 +1,34 @@
 /* S9 CONSOLE · s9/src/runtime/actions.js · 逻辑模块见 docs/design/modern/s9-console-design-structure.md */
-/* 收藏集列表的唯一渲染口径：「加载更多」只放开 extra 行，分组筛选只管分组，两者叠加；
-   计数永远是「当前可见 / 现存总数」，筛选、加载、移出都走这一处，不各算各的。 */
-const bmRender = () => {
-  const on = $('#board [data-act="bm-filter"][data-on="1"]');
-  const k = on ? on.dataset.g : 'all';
-  const rows = $$('#board [data-bm-row]');
-  rows.forEach(row => {
-    const pending = row.dataset.extra === '1' && row.dataset.loaded !== '1';
-    row.hidden = pending || (k !== 'all' && row.dataset.g !== k);
-  });
-  const count = $('#board #bm-count');
-  if (count) count.textContent = `${rows.filter(r => !r.hidden).length} / ${rows.length} 条示例`;
+/* 作答会禁用当前选项，焦点统一移交下一题；空判定只复位，不清本轮计数。 */
+const updateJudge = (drill, key, ok = null, detail = '') => {
+  const idle = ok === null;
+  const tone = idle ? 'idle' : (ok ? 'right' : 'wrong');
+  const feedback = $(`[data-${key}-feedback]`, drill);
+  if (feedback) {
+    feedback.dataset.tone = tone;
+    const verdict = $(`[data-${key}-verdict]`, feedback);
+    const answer = $(`[data-${key}-answer], [data-${key}-answer-text]`, feedback);
+    if (verdict) {
+      verdict.setAttribute('aria-hidden', String(idle));
+      verdict.textContent = idle ? '—' : (ok ? '回答正确' : '回答错误');
+    }
+    if (answer) answer.textContent = idle ? answer.dataset.hint : detail;
+  }
+  if (!idle) {
+    const counter = $(`[data-${key}-${tone}]`, drill);
+    if (counter) {
+      counter.textContent = String(Number(counter.textContent) + 1);
+      const item = counter.closest('[data-zero]');
+      if (item) item.dataset.zero = '0';
+    }
+  }
+  const next = $(`[data-act="${key}-next"]`, drill);
+  next?.classList.toggle('s9-btn--ghost', idle);
+  next?.classList.toggle('s9-btn--accent', !idle);
+  if (!idle) next?.focus({ preventScroll: true });
 };
+
+const bmRender = () => window.HAM_BOOKMARK_GROUPS.render($('#board'));
 /* 每日挑战：状态切换后回到板首，避免在底部状态矩阵点完仍停在底部。 */
 const dailyToTop = () => {
   const c = $('#board .s9-mobile-screen') || $('.s9-canvas');
@@ -1383,30 +1400,8 @@ S9.onAction = (act, el, ev) => {
           flag.hidden = true;
         }
       });
-      const feedback = $('[data-pfx-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = ok ? 'right' : 'wrong';
-        const verdict = $('[data-pfx-verdict]', feedback);
-        if (verdict) verdict.textContent = ok ? '回答正确' : '回答错误';
-        const answerEl = $('[data-pfx-answer-text]', feedback);
-        if (answerEl) {
-          const zone = String(drill.dataset.pfxZone).padStart(2, '0');
-          const region = drill.dataset.pfxRegion;
-          answerEl.textContent = ok ? `${zone} 区 → ${region}` : `正确答案 ${zone} 区 → ${region}`;
-        }
-      }
-      const key = ok ? 'right' : 'wrong';
-      const counter = $(`[data-pfx-${key}]`, drill);
-      if (counter) {
-        counter.textContent = String(Number(counter.textContent) + 1);
-        const item = counter.closest('.s9-pfx-score-item');
-        if (item) item.dataset.zero = '0';
-      }
-      const next = $('[data-act="pfx-next"]', drill);
-      if (next) {
-        next.classList.remove('s9-btn--ghost');
-        next.classList.add('s9-btn--accent');
-      }
+      const zone = pad(drill.dataset.pfxZone);
+      updateJudge(drill, 'pfx', ok, `${ok ? '' : '正确答案 '}${zone} 区 → ${drill.dataset.pfxRegion}`);
       break;
     }
     // 呼号前缀：下一题只演示「清空状态 + 计数保留」；产品随机抽下一个分区号。
@@ -1423,16 +1418,7 @@ S9.onAction = (act, el, ev) => {
           flag.hidden = true;
         }
       });
-      const feedback = $('[data-pfx-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = 'idle';
-        const verdict = $('[data-pfx-verdict]', feedback);
-        if (verdict) verdict.textContent = '—';
-        const answerEl = $('[data-pfx-answer-text]', feedback);
-        if (answerEl) answerEl.textContent = '';
-      }
-      el.classList.remove('s9-btn--accent');
-      el.classList.add('s9-btn--ghost');
+      updateJudge(drill, 'pfx');
       const zone = $('.s9-pfx-zone', drill);
       if (zone) zone.focus({ preventScroll: true });
       S9.toast('下一题 · 设计板演示：产品随机抽下一个分区号');
@@ -1787,31 +1773,12 @@ S9.onAction = (act, el, ev) => {
           key.setAttribute('aria-label', `S${level} · ${S9.RST_S[level - 1][1]}`);
         }
       });
-      const feedback = $('[data-rst-listen-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = ok ? 'right' : 'wrong';
-        const verdict = $('[data-rst-listen-verdict]', feedback);
-        if (verdict) verdict.textContent = ok ? '回答正确' : '回答错误';
-        const answer = $('[data-rst-listen-answer]', feedback);
-        if (answer) {
-          answer.textContent = ok
-            ? `S${target} · ${targetMeaning}`
-            : `正确答案 S${target} · ${targetMeaning}`;
-        }
-      }
       const status = $('[data-rst-listen-status]', drill);
       if (status) {
         status.dataset.tone = 'idle';
         status.textContent = ok ? '已作答 · 正确' : '已作答 · 错误';
       }
-      const counter = $(ok ? '[data-rst-listen-right]' : '[data-rst-listen-wrong]', drill);
-      if (counter) counter.textContent = String(Number(counter.textContent) + 1);
-      const next = $('[data-rst-listen-next]', drill);
-      if (next) {
-        next.classList.remove('s9-btn--ghost');
-        next.classList.add('s9-btn--accent');
-        next.focus({ preventScroll: true });
-      }
+      updateJudge(drill, 'rst-listen', ok, `${ok ? '' : '正确答案 '}S${target} · ${targetMeaning}`);
       break;
     }
     case 'rst-listen-next': {
@@ -1826,21 +1793,12 @@ S9.onAction = (act, el, ev) => {
         key.dataset.live = '0';
         key.setAttribute('aria-label', `判断为 S${level}`);
       });
-      const feedback = $('[data-rst-listen-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = 'idle';
-        const verdict = $('[data-rst-listen-verdict]', feedback);
-        if (verdict) verdict.textContent = '—';
-        const answer = $('[data-rst-listen-answer]', feedback);
-        if (answer) answer.textContent = '播放后凭响度判断信号强度';
-      }
+      updateJudge(drill, 'rst-listen');
       const status = $('[data-rst-listen-status]', drill);
       if (status) {
         status.dataset.tone = 'idle';
         status.textContent = '点击播放一段信号';
       }
-      el.classList.remove('s9-btn--accent');
-      el.classList.add('s9-btn--ghost');
       const play = $('.s9-rst-audio .s9-btn', drill);
       if (play) play.focus({ preventScroll: true });
       S9.toast('下一题 · 设计板演示：产品随机播放下一个 S 档');
@@ -1875,24 +1833,7 @@ S9.onAction = (act, el, ev) => {
           if (flag) flag.hidden = true;
         }
       });
-      const feedback = $('[data-rst-quiz-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = ok ? 'right' : 'wrong';
-        const verdict = $('[data-rst-quiz-verdict]', feedback);
-        if (verdict) verdict.textContent = ok ? '回答正确' : '回答错误';
-        const answerEl = $('[data-rst-quiz-answer]', feedback);
-        if (answerEl) {
-          answerEl.textContent = `${ok ? '' : '正确答案 '}${answer.code} · ${answer.meaning}`;
-        }
-      }
-      const counter = $(ok ? '[data-rst-quiz-right]' : '[data-rst-quiz-wrong]', drill);
-      if (counter) counter.textContent = String(Number(counter.textContent) + 1);
-      const next = $('[data-rst-quiz-next]', drill);
-      if (next) {
-        next.classList.remove('s9-btn--ghost');
-        next.classList.add('s9-btn--accent');
-        next.focus({ preventScroll: true });
-      }
+      updateJudge(drill, 'rst-quiz', ok, `${ok ? '' : '正确答案 '}${answer.code} · ${answer.meaning}`);
       break;
     }
     case 'rst-quiz-next': {
@@ -1915,16 +1856,7 @@ S9.onAction = (act, el, ev) => {
       if (hint) hint.textContent = channel.hint;
       const options = $('[data-rst-quiz-options]', drill);
       if (options) options.innerHTML = S9.rstQuizOptions();
-      const feedback = $('[data-rst-quiz-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = 'idle';
-        const verdict = $('[data-rst-quiz-verdict]', feedback);
-        if (verdict) verdict.textContent = '—';
-        const answerEl = $('[data-rst-quiz-answer]', feedback);
-        if (answerEl) answerEl.textContent = '选择一个含义后判分';
-      }
-      el.classList.remove('s9-btn--accent');
-      el.classList.add('s9-btn--ghost');
+      updateJudge(drill, 'rst-quiz');
       const q = $('.s9-rst-quiz-q', drill);
       if (q) q.focus({ preventScroll: true });
       S9.toast('下一题 · 设计板演示：产品随机抽下一个 R/S/T 代码');
@@ -1976,31 +1908,11 @@ S9.onAction = (act, el, ev) => {
       if (statusText) statusText.textContent = ok ? '回答正确' : '回答错误';
       const statusNote = $('[data-phon-status-note]', drill);
       if (statusNote) statusNote.textContent = ok ? '继续下一题，或再听一次' : '正确答案已标绿，可再听一次';
-      const feedback = $('[data-phon-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = ok ? 'right' : 'wrong';
-        const verdict = $('[data-phon-verdict]', feedback);
-        if (verdict) verdict.textContent = ok ? '回答正确' : '回答错误';
-        const answerEl = $('[data-phon-answer-text]', feedback);
-        if (answerEl) {
-          answerEl.textContent = ok
-            ? `${word} 代表 ${answer}`
-            : `你的选择 ${chosen} · 正确答案 ${answer} · ${word}`;
-        }
-      }
-      const counter = $(`[data-phon-${ok ? 'right' : 'wrong'}]`, drill);
-      if (counter) {
-        counter.textContent = String(Number(counter.textContent) + 1);
-        const item = counter.closest('.s9-phon-score-item');
-        if (item) item.dataset.zero = '0';
-      }
+      updateJudge(drill, 'phon', ok, ok
+        ? `${word} 代表 ${answer}`
+        : `你的选择 ${chosen} · 正确答案 ${answer} · ${word}`);
       const audioLabel = $('[data-phon-audio-label]', drill);
       if (audioLabel) audioLabel.textContent = '再听一次';
-      const next = $('[data-act="phon-next"]', drill);
-      if (next) {
-        next.classList.remove('s9-btn--ghost');
-        next.classList.add('s9-btn--accent');
-      }
       break;
     }
     case 'phon-next': {
@@ -2018,18 +1930,9 @@ S9.onAction = (act, el, ev) => {
       if (statusText) statusText.textContent = '待播放';
       const statusNote = $('[data-phon-status-note]', drill);
       if (statusNote) statusNote.textContent = '点击下方播放一个拼读词';
-      const feedback = $('[data-phon-feedback]', drill);
-      if (feedback) {
-        feedback.dataset.tone = 'idle';
-        const verdict = $('[data-phon-verdict]', feedback);
-        if (verdict) verdict.textContent = '—';
-        const answerEl = $('[data-phon-answer-text]', feedback);
-        if (answerEl) answerEl.textContent = '听不清可以重播；选择后立即判分。';
-      }
+      updateJudge(drill, 'phon');
       const audioLabel = $('[data-phon-audio-label]', drill);
       if (audioLabel) audioLabel.textContent = '播放拼读单词';
-      el.classList.remove('s9-btn--accent');
-      el.classList.add('s9-btn--ghost');
       const audio = $('[data-act="phon-play"]', drill);
       if (audio) audio.focus({ preventScroll: true });
       S9.toast('下一题 · 设计板固定样本；产品随机抽下一个拼读词');
@@ -2045,18 +1948,15 @@ S9.onAction = (act, el, ev) => {
       break;
     }
     case 'copy-mode': {
-      const drill = $('[data-copy-drill]');
+      const page = el.closest('.s9-copy-page');
+      if (!page || el.getAttribute('aria-checked') === 'true') break;
+      const drill = $('[data-copy-drill]', page);
       const mode = el.dataset.mode === 'cw' ? 'cw' : 'phonetic';
       if (drill) drill.dataset.copyMode = mode;
-      $$('[data-act="copy-mode"]').forEach((btn) => {
-        const on = btn.dataset.mode === mode;
-        btn.dataset.on = on ? '1' : '0';
-        btn.setAttribute('aria-pressed', String(on));
-        btn.classList.toggle('s9-btn--outline', !on);
-      });
-      const label = $('[data-copy-audio-label]');
+      $$('[data-act="copy-mode"]', page).forEach(btn => S9.setOn(btn, btn === el));
+      const label = $('[data-copy-audio-label]', page);
       if (label) label.textContent = mode === 'cw' ? '播放摩尔斯' : '播放拼读';
-      const note = $('[data-copy-status-note]');
+      const note = $('[data-copy-status-note]', page);
       if (note) note.textContent = `已切换音源：${mode === 'cw' ? '摩尔斯电码' : '字母解释法'}；输入与判定保留。`;
       break;
     }
@@ -3074,22 +2974,9 @@ S9.onAction = (act, el, ev) => {
       break;
     }
     // 收藏集：分组筛选 / 分组删除 / 笔记展开 / 取消收藏都只改就地状态，不重挂载整板。
-    case 'bm-filter': {
-      $$('[data-act="bm-filter"]').forEach(x => { x.dataset.on = x === el ? '1' : '0'; });
-      bmRender();
-      break;
-    }
+    case 'bm-filter':
     case 'bm-del-group': {
-      // 删除键是 chip 的内嵌 ×：通用带 close 的 chip（tag=div，避免按钮套按钮），
-      // 组名从 chip 自己的 data-g 读，删除即整枚 chip 消失。
-      const chip = el.closest('.s9-chip');
-      const g = chip ? chip.dataset.g : el.dataset.g;
-      if (chip && chip.dataset.on === '1') {
-        const all = $('#board [data-act="bm-filter"][data-g="all"]');
-        if (all) all.click();
-      }
-      if (chip) chip.remove();
-      S9.toast(`分组「${g}」已删除 · 成员回到未分组（演示）`);
+      window.HAM_BOOKMARK_GROUPS.activate(el, S9.setOn, S9.toast);
       break;
     }
     // 题目卡折叠块（知识考点 / 笔记）：收藏集与题库浏览共用，就地切换不重挂整板。

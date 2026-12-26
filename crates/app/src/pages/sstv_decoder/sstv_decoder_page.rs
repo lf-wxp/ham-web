@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::File;
 
-use crate::components::common::{DecodeElapsed, PageContainer, PageHeader};
+use crate::components::common::{DecodeIntake, PageContainer, PageHeader};
 use crate::decode_session::{DecodeConfig, DecodeSession};
 use crate::icons::{Icon, IconKind};
 use crate::ui::{Button, ButtonLink, FileDropZone, Size, Variant};
@@ -56,15 +56,9 @@ pub fn SstvDecoderPage() -> impl IntoView {
     failed: || t("tools.decoding-failed-make-sure"),
   });
   let DecodeSession {
-    processing,
-    result,
-    error,
-    file_name,
-    reading,
-    ..
+    result, file_name, ..
   } = session;
 
-  let cancel = move |_| session.cancel();
   let reset = move |_| session.reset();
   let on_file = Callback::new(move |file: File| session.start(file, || Ok(JsValue::NULL)));
 
@@ -92,56 +86,15 @@ pub fn SstvDecoderPage() -> impl IntoView {
         </section>
 
         <section class="border bg-card p-4">
-          {move || {
-            (result.with(Option::is_none) && !processing.get())
-              .then(|| {
-                view! {
-                  <FileDropZone
-                    on_file=on_file
-                    accept=".wav,audio/wav,audio/x-wav,audio/*"
-                    title=Signal::derive(move || t("tools.choose-an-sstv-recording"))
-                    icon=IconKind::Camera
-                    hint=Signal::derive(move || t("tools.supports-martin-m1-m2"))
-                  />
-                }
-              })
-          }}
-
-          {move || {
-            processing
-              .get()
-              .then(|| {
-                view! {
-                  <div class="flex flex-col items-center justify-center gap-3 py-8">
-                    <Icon kind=IconKind::Loader2 class="h-8 w-8 animate-spin text-primary" />
-                    <span class="text-sm text-muted-foreground">
-                      {move || {
-                        if reading.get() {
-                          t("tools.reading-file")
-                        } else {
-                          t("radio.decoding-in-the-background")
-                        }
-                      }}
-                    </span>
-                    <DecodeElapsed ms=session.elapsed_ms />
-                    <Button variant=Variant::Outline size=Size::Sm on_click=move |_| cancel(())>
-                      {move || t("exam.cancel")}
-                    </Button>
-                  </div>
-                }
-              })
-          }}
-
-          {move || {
-            error.get().map(|e| {
-              view! {
-                <crate::components::common::ErrorState
-                  title=Signal::derive(move || t("radio.decoding-failed"))
-                  detail=e
-                />
-              }
-            })
-          }}
+          <DecodeIntake state=session cancel_size=Size::Sm>
+            <FileDropZone
+              on_file=on_file
+              accept=".wav,audio/wav,audio/x-wav,audio/*"
+              title=Signal::derive(move || t("tools.choose-an-sstv-recording"))
+              icon=IconKind::Camera
+              hint=Signal::derive(move || t("tools.supports-martin-m1-m2"))
+            />
+          </DecodeIntake>
 
           {move || {
             result.get().map(|r| {

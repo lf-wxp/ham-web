@@ -27,7 +27,6 @@ pub(super) fn PracticeBench() -> impl IntoView {
       <ModernPanel
         class="md-ft8-bench"
         title_tag=PanelTitleTag::H2
-        flush=true
         title=TextValue::i18n("knowledge.ft8-bench-panel")
         meta=TextValue::from(Signal::derive(bench_meta_text))
       >

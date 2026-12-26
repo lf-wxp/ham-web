@@ -24,9 +24,11 @@ use super::readiness_panel::ReadinessPanel;
 use super::weak_panel::WeakPanel;
 use super::weak_topics_panel::WeakTopicsPanel;
 use super::week_panel::WeekPanel;
-use crate::components::common::Deferred;
+use crate::components::common::{Deferred, SectionCard};
 use crate::i18n::{t, tf};
-use crate::kit_modern::{MeterRow, ModernExamTrend, ModernPageHead, ModernStatCard};
+use crate::kit_modern::{
+  MeterRow, ModernExamTrend, ModernPageHead, ModernPanelBody, ModernStatCard,
+};
 use crate::ui::intl::decimal;
 use crate::ui::{Chip, ChipGroup};
 use crate::util::local_today;
@@ -152,16 +154,14 @@ pub(super) fn ModernProgressPage() -> impl IntoView {
           </Deferred>
 
           <Deferred min_height="18rem">
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("progress.trend-panel")}</h2>
-                <span class="md-card-meta md-label">
-                  {move || {
-                    tf("progress.trend-kicker", &[&ham_web_core::exam_history::RECENT.to_string()])
-                  }}
-                </span>
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+            <SectionCard
+              clone:trend_history
+              title=Signal::derive(move || t("progress.trend-panel"))
+              meta=ViewFn::from(move || {
+                tf("progress.trend-kicker", &[&ham_web_core::exam_history::RECENT.to_string()])
+              })
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 <ChipGroup
                   value=Signal::derive(move || trend_bank.get().as_str().to_owned())
                   on_change=Callback::new(move |v: String| {
@@ -183,11 +183,11 @@ pub(super) fn ModernProgressPage() -> impl IntoView {
                     .collect_view()}
                 </ChipGroup>
                 <ModernExamTrend
-                  history=Arc::clone(&trend_history)
+                  history=trend_history
                   bank=Signal::derive(move || trend_bank.get())
                 />
-              </div>
-            </section>
+              </ModernPanelBody>
+            </SectionCard>
           </Deferred>
 
           <Deferred min_height="14rem">

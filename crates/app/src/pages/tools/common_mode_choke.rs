@@ -131,7 +131,7 @@ pub(super) fn CommonModeChoke() -> impl IntoView {
         report.get().map(|(_, rows)| {
           view! {
             <div class="sm:col-span-2">
-              <Table aria_label=Signal::derive(move || t("tools.cmc-table")) density=TableDensity::Compact>
+              <Table aria_label=crate::ui::TextValue::i18n("tools.cmc-table") density=TableDensity::Compact>
                 <TableHead class="text-xs text-muted-foreground">
                   <TableRow>
                     <TableHeader scope="col" class="px-2 py-1.5 font-normal">{move || t("radio.band")}</TableHeader>

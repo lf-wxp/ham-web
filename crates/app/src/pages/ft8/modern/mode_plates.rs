@@ -19,7 +19,6 @@ pub(super) fn ModePlates() -> impl IntoView {
     <ModernPanel
       class="md-ft8-modes"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.ft8-modes-panel")
       meta=TextValue::from(Signal::derive(plates_meta_text))
     >

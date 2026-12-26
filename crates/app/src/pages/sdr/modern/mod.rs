@@ -31,6 +31,7 @@ use ham_web_core::sdr::{
 };
 
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernSdrPage;
 
@@ -44,11 +45,10 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Software => tp("knowledge.sdr-software-count", count, &[&n]),
-    CountKind::Online => tf("knowledge.sdr-online-count", &[&n]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Software => tp("knowledge.sdr-software-count", count, &[&count.to_string()]),
+    CountKind::Online => tf("knowledge.sdr-online-count", &[&count.to_string()]),
   }
 }
 

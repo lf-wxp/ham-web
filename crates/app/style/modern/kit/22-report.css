@@ -22,7 +22,7 @@
   .md-report-masthead {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   /* 设计板的导语是 14px（比界面正文小一档、比 12px 注大两档），数字单走等宽加粗。 */
@@ -41,7 +41,7 @@
 
   .md-report-lead-empty,
   .md-report-lead-scope {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -66,7 +66,7 @@
 
   .md-report-meter-hint {
     display: block;
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.4;
@@ -93,7 +93,7 @@
       flex-flow: row wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 4px 12px;
+      gap: var(--md-space-1) var(--md-space-3);
     }
 
     .md-report-study
@@ -112,7 +112,7 @@
     }
 
     .md-report-study [data-kpi="accuracy"] .md-scale-meter {
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
   }
 
@@ -234,7 +234,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-3);
-    padding: 8px 0;
+    padding: var(--md-space-2) 0;
     border-block-end: 1px solid var(--md-border);
   }
 

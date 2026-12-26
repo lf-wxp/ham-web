@@ -22,7 +22,7 @@
     height: auto;
     min-height: 24px;
     max-width: 100%;
-    padding-block: 2px;
+    padding-block: var(--md-space-0-5);
     font-weight: inherit;
     line-height: 1.4;
     white-space: normal;
@@ -47,7 +47,7 @@
   .md-readpath > [role='listitem'] {
     display: inline-flex;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--md-space-1);
     min-width: 0;
     font-size: var(--md-text-xs);
   }
@@ -58,7 +58,7 @@
   }
 
   .md-readpath:not([data-variant='questions']) > [role='listitem'] {
-    padding: 3px 8px;
+    padding: var(--md-space-0-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
@@ -67,45 +67,79 @@
 
   .md-readpath[data-variant='questions'] {
     align-items: baseline;
-    gap: 6px 16px;
+    gap: var(--md-space-1-5) var(--md-space-4);
     margin-top: auto;
-    padding: 8px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
   }
 
-  /* 规模读数：四格等宽，行内与堆叠共用分隔线和小注。 */
+  /* 规模读数：四格等宽，只有标签在前的独立卡片不共用外框。 */
   .md-readout-band {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow: hidden;
+  }
+
+  .md-readout-band:not([data-layout='label-first']) {
     border: 1px solid var(--md-border);
-    border-radius: var(--md-r-md);
+    border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
   }
 
-  .md-readout-band > [role='listitem'] {
+  .md-readout-band > div {
     min-width: 0;
-    padding: 10px 14px;
   }
 
-  .md-readout-band > [role='listitem'] + [role='listitem'] {
+  .md-readout-band:not([data-layout='label-first']) > div + div {
     border-left: 1px solid var(--md-border);
+  }
+
+  .md-readout-band:not([data-layout='inline']) > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-readout-band:not([data-layout='inline']) b {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-readout-band-label {
+    font-size: var(--md-text-xs);
   }
 
   .md-readout-band i {
     color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
+    font-size: var(--md-text-3xs);
     font-style: normal;
+  }
+
+  .md-readout-band:is([data-layout='large'], [data-layout='label-first'], [data-compact]) i {
+    line-height: 1.4;
+  }
+
+  /* 彩色列表：行内与堆叠在平板上都要为小注留出足够的行宽。 */
+  .md-readout-band[role='list'] {
+    overflow: hidden;
+    border-radius: var(--md-r-md);
+  }
+
+  .md-readout-band > [role='listitem'] {
+    padding: var(--md-space-2-5) var(--md-space-3-5);
+  }
+
+  .md-readout-band[role='list'] i {
+    font-size: var(--md-text-xs);
     text-wrap: pretty;
   }
 
-  .md-readout-band[data-layout='inline'] > [role='listitem'] {
+  .md-readout-band[data-layout='inline'] > div {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
   }
 
   .md-readout-band[data-layout='inline'] b {
@@ -113,7 +147,7 @@
     line-height: 1;
   }
 
-  .md-readout-band[data-layout='inline'] span {
+  .md-readout-band[data-layout='inline'] .md-readout-band-label {
     font-size: var(--md-text-sm);
   }
 
@@ -125,24 +159,76 @@
     background-color: var(--md-surface-2);
   }
 
-  .md-readout-band[data-layout='stacked'] > [role='listitem'] {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .md-readout-band[data-layout='stacked'] b {
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .md-readout-band[data-layout='stacked'] span {
-    font-size: var(--md-text-xs);
+  .md-readout-band:is([data-layout='stacked'], [data-layout='large']) > div {
+    gap: 0;
   }
 
   .md-readout-band[data-layout='stacked'] i {
     line-height: 1.45;
+  }
+
+  /* 大号数字：长标签与小注都允许换行。 */
+  .md-readout-band[data-layout='large'] {
+    overflow: hidden;
+    color: var(--md-fg);
+  }
+
+  .md-readout-band[data-layout='large'] > div {
+    padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-3);
+  }
+
+  .md-readout-band[data-layout='large'] b {
+    font-size: 28px;
+    letter-spacing: -.01em;
+  }
+
+  .md-readout-band[data-layout='large'] .md-readout-band-label {
+    line-height: 1.4;
+  }
+
+  /* 带单位的读数：单位和数字基线对齐，长单位折行时标签仍在下方。 */
+  .md-readout-band[data-layout='measured'] > div {
+    padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-2-5);
+  }
+
+  .md-readout-band-value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-readout-band[data-layout='measured'] b {
+    font-size: var(--md-text-stat);
+  }
+
+  .md-readout-band-value span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-readout-band[data-layout='measured'] .md-readout-band-label {
+    margin-top: var(--md-space-0-5);
+  }
+
+  .md-readout-band[data-layout='label-first'] {
+    gap: var(--md-space-2-5);
+  }
+
+  .md-readout-band[data-layout='label-first'] > div {
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-readout-band .md-label {
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-readout-band[data-layout='label-first'] b {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg);
   }
 
   @media (width < 1024px) {
@@ -150,16 +236,22 @@
       align-self: flex-start;
     }
 
-    .md-readout-band {
+    .md-readout-band[role='list'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-readout-band > [role='listitem']:nth-child(3) {
+    .md-readout-band[role='list'] > div:nth-child(3) {
       border-left: 0;
     }
 
-    .md-readout-band > [role='listitem']:nth-child(n + 3) {
+    .md-readout-band[role='list'] > div:nth-child(n + 3) {
       border-top: 1px solid var(--md-border);
+    }
+  }
+
+  @media (width < 900px) {
+    .md-readout-band[data-layout='label-first'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -177,6 +269,22 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: 0;
     }
+
+    .md-readout-band:is([data-layout='large'], [data-layout='measured']) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-readout-band[data-layout='large'] b {
+      font-size: 24px;
+    }
   }
 
   @media (width < 480px) {
@@ -184,12 +292,24 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .md-readout-band[data-layout='stacked'] > [role='listitem'] {
-      padding: 9px 12px;
+    .md-readout-band[data-layout='stacked'] > div {
+      padding: var(--md-space-2) var(--md-space-3);
     }
 
     .md-readout-band[data-layout='stacked'] b {
       font-size: 21px;
+    }
+
+    .md-readout-band[data-layout='large'] > div {
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
+    }
+
+    .md-readout-band:is([data-layout='large'], [data-layout='measured']) b {
+      font-size: 22px;
+    }
+
+    .md-readout-band[data-layout='label-first'] b {
+      font-size: 20px;
     }
   }
 }

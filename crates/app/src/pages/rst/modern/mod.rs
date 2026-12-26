@@ -27,7 +27,7 @@ mod tone;
 use ham_web_core::rst::{READABILITY, RST_EXAMPLES, SIGNAL_STRENGTH, TONE, volume_percent};
 
 use crate::i18n::{pair, t, tf, tp};
-use crate::kit_modern::JudgeTone;
+use crate::kit_modern::knowledge_parts;
 use crate::util::{self, document};
 
 pub(crate) use page::ModernRstPage;
@@ -51,24 +51,6 @@ pub(super) const HIGHLIGHT_MS: u64 = 2000;
 
 /// 判读练习的仪器数（听辨 + 测验），索引 / 面板头计数用。
 pub(super) const DRILL_COUNT: usize = 2;
-
-/// 判读结果的判定语气：未答 / 答对 / 答错。
-pub(super) fn outcome_tone(ok: Option<bool>) -> JudgeTone {
-  match ok {
-    None => JudgeTone::Idle,
-    Some(true) => JudgeTone::Right,
-    Some(false) => JudgeTone::Wrong,
-  }
-}
-
-/// 判读结果的判定词：未答返回空串（判定带显示破折号），答后返回「回答正确 / 回答错误」。
-pub(super) fn outcome_verdict(ok: Option<bool>) -> String {
-  match ok {
-    None => String::new(),
-    Some(true) => t("exam.prefixes-correct"),
-    Some(false) => t("exam.prefixes-wrong"),
-  }
-}
 
 /// 「N 级」复数文案。
 pub(super) fn level_count_text(count: usize) -> String {
@@ -97,8 +79,7 @@ pub(super) fn items_text(count: usize) -> String {
 
 /// 「N 条」短计数：复用已有「{} 条」词条（同上，中文释义唯一；英 / 西语为 item / entrada）。
 pub(super) fn example_items_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
+  knowledge_parts::item_count_text(count)
 }
 
 /// 级数范围（`1–5` / `1–9`）。

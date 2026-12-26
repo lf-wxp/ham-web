@@ -277,7 +277,7 @@ S9.B.pg_grid = () => {
     <div class="s9-gr-chars-foot">
       ${F.note('6 位示例逐字来自 core 的「子网格（Subsquare），如 OM89EW」；8 位只写「扩展精度」，原文没有示例，也没有细分规则，板上不补。')}
     </div>
-  `, { className: 's9-gr-chars', attrs: `aria-label="01 字位拆解" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 字位拆解 / CHARACTERS', 'OM89EW · 6 位示例 + 2 位扩展') })}`;
+  `, { className: 's9-gr-chars', attrs: `aria-label="01 字位拆解" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 字位拆解 / CHARACTERS', 'OM89EW · 6 位示例 + 2 位扩展') })}`;
 
   /* ---------- 02 精度阶梯 ---------- */
   const zoom = `<div class="s9-gr-zoom" aria-label="相对上一级的细分示意">
@@ -297,7 +297,7 @@ S9.B.pg_grid = () => {
     <div class="s9-gr-ladder-foot">
       ${F.note('精度整句逐字照录 core；10×10 / 24×24 由「经度 20° × 纬度 10°」「经度 2° × 纬度 1°」「经度 5′ × 纬度 2.5′」三条原文换算，只做缩放示意。8 位原文没有数值精度，不折算成公里。')}
     </div>
-  `, { className: 's9-gr-ladder', attrs: `aria-label="02 精度阶梯" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 精度阶梯 / PRECISION LADDER', `${levels.length} 级 · ${numeric} 级有数值 · ${unknown} 级原文未给数值`) })}`;
+  `, { className: 's9-gr-ladder', attrs: `aria-label="02 精度阶梯" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 精度阶梯 / PRECISION LADDER', `${levels.length} 级 · ${numeric} 级有数值 · ${unknown} 级原文未给数值`) })}`;
 
   /* ---------- 03 三条读法 ---------- */
   const noteCell = (note, i) => `<article class="s9-gr-note" data-tone="${note.tone}">
@@ -320,7 +320,7 @@ S9.B.pg_grid = () => {
     <div class="s9-gr-notes-foot">
       ${F.note('第 3 条原文提到的「小工具 · Maidenhead 网格定位」；板内入口按现有路由指向 /grid-map 与 /tools。落地时是否改写原文，由产品文案决策。')}
     </div>
-  `, { className: 's9-gr-notes', attrs: `aria-label="03 三条读法" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 三条读法 / NOTES', `${notes.length} 条 · 逐字照录`) })}`;
+  `, { className: 's9-gr-notes', attrs: `aria-label="03 三条读法" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 三条读法 / NOTES', `${notes.length} 条 · 逐字照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const relatedTags = related
@@ -350,7 +350,7 @@ S9.B.pg_grid = () => {
       </div>
     </div>
     <div class="s9-gr-after-foot">${F.note('页尾两块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-gr-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-gr-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -388,7 +388,7 @@ S9.B.pg_grid = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：4 级、3 条说明、8 位虚线 +2 都在；不横向滚。')}
     </div>
     <div class="s9-gr-layouts-foot">${F.note('本页无输入、筛选、排序、详情、判分或本地存储；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-gr-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-gr-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractRows = [

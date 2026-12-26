@@ -286,7 +286,7 @@ S9.B.pg_antenna_tuning = () => {
     <p class="s9-at-loop-return"><span class="s9-mono" aria-hidden="true">↺</span>修剪 / 加长之后回到 01 复扫，直到 04 的驻波与带宽满足需要。</p>
     <ol class="s9-at-steps" aria-label="四条调试步骤">${S9.AT_STEPS.map(S9.atStep).join('')}</ol>
     <div class="s9-at-foot">${F.note('4 个步骤词名（序号提为 01–04）与 4 段说明来自 ham_web_core::antenna_tuning::TUNING_STEPS；SWEEP / JUDGE / TRIM / VERIFY 是呈现派生，未改写原文。02 的「偏高 / 偏低」方向与 04 的 1.5 / 2.0 阈值都逐字取自对应句子。')}</div>
-  `, { className: 's9-at-loop-panel', attrs: `aria-labelledby="at-loop-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.loop, `${C.steps} 步 · 一圈闭环 · 原文照录`) })}`;
+  `, { className: 's9-at-loop-panel', attrs: `aria-labelledby="at-loop-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.loop, `${C.steps} 步 · 一圈闭环 · 原文照录`) })}`;
 
   /* ---------- 02 调试要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -294,7 +294,7 @@ S9.B.pg_antenna_tuning = () => {
     <p class="s9-at-intro-p">四条都是让读数可信的条件：修剪留余量、天线在原位、尽量测天线端、边测边记。短标签从原文摘出，整句在卡内。</p>
     <ul class="s9-at-tips" aria-label="四条调试要点">${S9.AT_TIPS.map(S9.atTip).join('')}</ul>
     <div class="s9-at-foot">${F.note('4 条来自 ham_web_core::antenna_tuning::TUNING_TIPS；T1–T4 与四条短标签是呈现派生，不补做法、数值或新的测量步骤。')}</div>
-  `, { className: 's9-at-tips-panel', attrs: `aria-labelledby="at-tips-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.tips, `${C.tips} 条 · 测量条件 · 原文照录`) })}`;
+  `, { className: 's9-at-tips-panel', attrs: `aria-labelledby="at-tips-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.tips, `${C.tips} 条 · 测量条件 · 原文照录`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -322,7 +322,7 @@ S9.B.pg_antenna_tuning = () => {
         <p class="s9-note">AntennaTuningPage 只挂 KnowledgePage / StepsSection / BulletSection，未使用 ProvenanceNote；4 步 + 4 条为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-at-after', attrs: `aria-labelledby="at-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
+  `, { className: 's9-at-after', attrs: `aria-labelledby="at-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.AT_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -361,7 +361,7 @@ S9.B.pg_antenna_tuning = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 12 段原文；长句换行不截断，扫频图与小图按容器缩放，不横向滚。')}
     </div>
     <div class="s9-at-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-at-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-at-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -391,7 +391,7 @@ S9.B.pg_antenna_tuning = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = 4 个步骤词名 + 4 段说明 + 4 条要点；搜索 ${C.search} 条 = 4 个步骤对 + 4 条要点。扫频图、四张小图、编号与短标签都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（TUNING LOOP / FIELD NOTES）是设计标注，不是产品译文。')}
-  `, { className: 's9-at-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-at-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -412,7 +412,7 @@ S9.B.pg_antenna_tuning = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-tuning-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-at-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-at-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -430,7 +430,7 @@ S9.B.pg_antenna_tuning = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-at-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TUNING BENCH', 'tools 族 · 静态速查') })}`;
+  `, { className: 's9-at-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TUNING BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

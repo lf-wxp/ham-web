@@ -489,7 +489,7 @@ S9.B.pg_digital_comms = () => {
   const conceptsPanel = `${F.panel('', '', `
     <div class="s9-dcm-pairs">${pairs.map(pairCard).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('配对与连接语是呈现派生：比特 ↔ 符号、波特率 ↔ 比特率、Eb/N0 ↔ 星座、ISI ↔ 香农；八条术语与说明逐字照录 core，术语按原文顺序每对出现一次。')}</div>
-  `, { className: 's9-dcm-pairs-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('概念对读 / CONCEPT PAIRS', `${concepts.length} 概念 · ${pairs.length} 组 · 逐字照录`) })}`;
+  `, { className: 's9-dcm-pairs-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('概念对读 / CONCEPT PAIRS', `${concepts.length} 概念 · ${pairs.length} 组 · 逐字照录`) })}`;
 
   const schemeRow = (s, i) => `<article class="s9-dcm-scheme" data-bits="${s.bits}">
     <span class="s9-dcm-scheme-no s9-mono" aria-hidden="true">${pad(schemeOrder.indexOf(i) + 1)}</span>
@@ -522,7 +522,7 @@ S9.B.pg_digital_comms = () => {
     </div>
     <div class="s9-dcm-tiers">${tiers.map(tierGroup).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('按「每符号比特」分组是呈现派生（1 / 2 / 3 / 4 bit）；组内保持原文顺序，方式名、每符号比特与说明逐字照录 core。星座、幅度波形与双音图只表示符号怎么排，不是实测图。')}</div>
-  `, { className: 's9-dcm-schemes-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('调制阶梯 / MODULATION LADDER', `${schemes.length} 方式 · 每符号 1 → 4 bit · 按原文分组`) })}`;
+  `, { className: 's9-dcm-schemes-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('调制阶梯 / MODULATION LADDER', `${schemes.length} 方式 · 每符号 1 → 4 bit · 按原文分组`) })}`;
 
   const formulaCard = (f, i) => {
     const wide = f.kind === 'shannon';
@@ -544,7 +544,7 @@ S9.B.pg_digital_comms = () => {
   const formulasPanel = `${F.panel('', '', `
     <div class="s9-dcm-formulas">${formulas.map(formulaCard).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('公式与含义逐字照录 core。曲线、柱与节点只表达公式所述的方向（容量随 S/N 上升、比特率随 M 上升、Eb/N0 与带宽无关、Rs ≤ 2B、误码率随 Eb/N0 下降），横纵轴都不标数值。')}</div>
-  `, { className: 's9-dcm-formulas-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('公式尺 / FORMULA BENCH', `${formulas.length} 条 · 香农通栏 · 其余 2×2`) })}`;
+  `, { className: 's9-dcm-formulas-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('公式尺 / FORMULA BENCH', `${formulas.length} 条 · 香农通栏 · 其余 2×2`) })}`;
 
   const codeRow = (code, globalIndex) => `<article class="s9-dcm-code" data-family="${code.family}">
     <span class="s9-dcm-code-no s9-mono" aria-hidden="true">${pad(globalIndex + 1)}</span>
@@ -575,7 +575,7 @@ S9.B.pg_digital_comms = () => {
   const codingPanel = `${F.panel('', '', `
     <div class="s9-dcm-code-families">${families.map(codeFamily).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('家族分组是呈现派生，且按原文顺序连续切分；编码名、原理与用途 / 特点逐字照录 core。左侧编码块只表达「数据 + 校验 / 纠错 / 重排」的关系，不表示真实码长。')}</div>
-  `, { className: 's9-dcm-coding-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('信道编码与差错控制 / CHANNEL CODING', `${coding.length} 条 · 检错 2 · 纠错 4 · 抗突发 1`) })}`;
+  `, { className: 's9-dcm-coding-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('信道编码与差错控制 / CHANNEL CODING', `${coding.length} 条 · 检错 2 · 纠错 4 · 抗突发 1`) })}`;
 
   const weakCard = (p, i) => `<article class="s9-dcm-weak-card" data-group="${p.group}">
     <header class="s9-dcm-weak-head">
@@ -599,7 +599,7 @@ S9.B.pg_digital_comms = () => {
   const weakPanel = `${F.panel('', '', `
     <div class="s9-dcm-weak-groups">${weakGroups.map(weakGroup).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('短帧 / 长积分分组与组名是呈现派生，分组依据是原文「调制与周期」列的周期；协议名、调制与周期、机理逐字照录 core。周期只按原文抄录，不作灵敏度换算。')}</div>
-  `, { className: 's9-dcm-weak-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('弱信号协议 / WEAK SIGNAL', `${weak.length} 协议 · 短帧 3 · 长积分 2`) })}`;
+  `, { className: 's9-dcm-weak-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('弱信号协议 / WEAK SIGNAL', `${weak.length} 协议 · 短帧 3 · 长积分 2`) })}`;
 
   const chainCard = ([name, desc], i) => {
     const tx = i < 4;
@@ -626,18 +626,13 @@ S9.B.pg_digital_comms = () => {
       </div>
     </div>
     <div class="s9-dcm-panel-foot">${F.note('发端 / 收端与「无线信道」的位置是呈现派生：原文前四步从信源走到天线，后两步从接收与同步走到译码还原；六个步骤名与说明逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-dcm-chain-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数字通信链路 / LINK', `${steps.length} 步 · 发端 4 → 无线信道 → 收端 2`) })}`;
-
-  const tipRow = (text, i) => `<article class="s9-dcm-tip" data-tip="${i + 1}">
-    <span class="s9-dcm-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-dcm-tip-tag">${escText(S9.DCM_TIP_TAGS[i])}</span>
-    <p class="s9-dcm-tip-text">${escText(text)}</p>
-  </article>`;
+  `, { className: 's9-dcm-chain-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数字通信链路 / LINK', `${steps.length} 步 · 发端 4 → 无线信道 → 收端 2`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-dcm-tips">${tips.map(tipRow).join('')}</div>
+    <div class="s9-dcm-tips">${tips.map((text, i) =>
+      F.tipRow('dcm', { text, tag: S9.DCM_TIP_TAGS[i] }, { index: i })).join('')}</div>
     <div class="s9-dcm-panel-foot">${F.note('标签（极限 / 口径 / 冗余 / 同步 / 单位）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-dcm-tips-panel', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-dcm-tips-panel', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-dcm-after-body">
@@ -655,7 +650,7 @@ S9.B.pg_digital_comms = () => {
       </div>
     </div>
     <div class="s9-dcm-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题库题目。')}</div>
-  `, { className: 's9-dcm-after', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
+  `, { className: 's9-dcm-after', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
 
   const wire = (kind) => `<div class="s9-dcm-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span>
@@ -676,7 +671,7 @@ S9.B.pg_digital_comms = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-dcm-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dcm-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dcm-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-dcm-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -703,7 +698,7 @@ S9.B.pg_digital_comms = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-dcm-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dcm-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-dcm-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -720,7 +715,7 @@ S9.B.pg_digital_comms = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dcm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-dcm-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

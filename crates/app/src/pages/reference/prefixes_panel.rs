@@ -23,7 +23,7 @@ pub(super) fn PrefixesPanel() -> impl IntoView {
       <Table
         density=TableDensity::Compact
         wrapper_class="md-table-fit"
-        aria_label=Signal::derive(move || t("exam.reference-prefixes-panel"))
+        aria_label=crate::ui::TextValue::i18n("exam.reference-prefixes-panel")
       >
         <TableHead>
           <TableRow>

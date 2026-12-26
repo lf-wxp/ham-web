@@ -344,7 +344,7 @@ S9.B.pg_propagation = () => {
   const layers = `${F.panel('', '', `
     <ol class="s9-prop-layer-list">${topDown.map(layer).join('')}</ol>
     <div class="s9-prop-layers-foot">${F.note('高度轴按层界标注，条带高度非等比例；四层名称、高度与说明逐字取 crates/core。原文顺序为 D → E → F1 → F2（自下而上），本板按高度自上而下重排，内容未改写。')}</div>
-  `, { className: 's9-prop-layers', attrs: `aria-label="01 电离层剖面" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 电离层剖面 / LAYER PROFILE', `${P.layers} 层 · 自高到低 · 原文照录`) })}`;
+  `, { className: 's9-prop-layers', attrs: `aria-label="01 电离层剖面" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 电离层剖面 / LAYER PROFILE', `${P.layers} 层 · 自高到低 · 原文照录`) })}`;
 
   /* ---------- 02 传播方式 ---------- */
   const mode = (m) => `<article class="s9-prop-path" data-mode="${m.key}" data-tone="${m.tone}">
@@ -362,7 +362,7 @@ S9.B.pg_propagation = () => {
   const paths = `${F.panel('', '', `
     <div class="s9-prop-path-grid">${S9.PROP_MODES.map(mode).join('')}</div>
     <div class="s9-prop-paths-foot">${F.note('示意图只表达「沿地 / 反射 / 视距 / 散射」四种路径形态，不表示频率、距离、仰角或链路预算；频段与距离旗标只摘各条说明原文。')}</div>
-  `, { className: 's9-prop-paths', attrs: `aria-label="02 传播方式" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 传播方式 / PATHS', `${P.modes} 种 · 频段与距离`) })}`;
+  `, { className: 's9-prop-paths', attrs: `aria-label="02 传播方式" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 传播方式 / PATHS', `${P.modes} 种 · 频段与距离`) })}`;
 
   /* ---------- 03 关键概念 ---------- */
   const concept = (c) => `<article class="s9-prop-concept" data-tone="${c.tone}">
@@ -380,7 +380,7 @@ S9.B.pg_propagation = () => {
   const concepts = `${F.panel('', '', `
     <div class="s9-prop-concept-grid">${S9.PROP_CONCEPTS.map(concept).join('')}</div>
     <div class="s9-prop-concepts-foot">${F.note('分类与术语键只是呈现层：前三条回答「能不能反射」，中三条回答「落到哪里、稳不稳」，后四条回答「为什么变化、哪里有例外」。原文整句仍是判据。')}</div>
-  `, { className: 's9-prop-concepts', attrs: `aria-label="03 关键概念" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 关键概念 / CONCEPT INDEX', `${P.concepts} 条 · 原文照录`) })}`;
+  `, { className: 's9-prop-concepts', attrs: `aria-label="03 关键概念" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 关键概念 / CONCEPT INDEX', `${P.concepts} 条 · 原文照录`) })}`;
 
   /* ---------- 04 低频段 ---------- */
   const tip = (t, i) => `<li class="s9-prop-low-item">
@@ -402,7 +402,7 @@ S9.B.pg_propagation = () => {
       <ol class="s9-prop-low-list">${S9.PROP_LOW_TIPS.map(tip).join('')}</ol>
     </div>
     <div class="s9-prop-low-foot">${F.note('四条要点逐字取 crates/core；旗标只取原文里的词。本页不提供噪声模型、传播预测或天线建议。')}</div>
-  `, { className: 's9-prop-low', attrs: `aria-label="04 低频段 DX 要点" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 低频段 / LOW BAND', '160m / 80m · 4 条 DX 要点') })}`;
+  `, { className: 's9-prop-low', attrs: `aria-label="04 低频段 DX 要点" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 低频段 / LOW BAND', '160m / 80m · 4 条 DX 要点') })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -427,7 +427,7 @@ S9.B.pg_propagation = () => {
       </div>
     </div>
     <div class="s9-prop-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-prop-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-prop-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-prop-wire" data-layout="${kind}" aria-hidden="true">
@@ -449,7 +449,7 @@ S9.B.pg_propagation = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-prop-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-prop-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-prop-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -477,7 +477,7 @@ S9.B.pg_propagation = () => {
     ${F.note(contract.note)}
     ${F.note('层号、昼夜旗标、术语键、概念分类、低频段旗标与路径示意图都是版式层：core 只有 4 + 4 + 10 + 4 条原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-prop-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-prop-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -495,7 +495,7 @@ S9.B.pg_propagation = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-prop-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-prop-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

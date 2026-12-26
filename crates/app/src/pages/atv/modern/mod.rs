@@ -24,9 +24,10 @@ mod monitor;
 mod page;
 
 use ham_web_core::atv::{ATV_CONCEPTS, ATV_TIPS};
-use ham_web_core::text::format_ordinal;
+use ham_web_core::text::format_ordinal as ordinal;
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts::{item_count_text, tip_count_text};
 
 pub(crate) use page::ModernAtvPage;
 
@@ -109,6 +110,9 @@ pub(super) const TIP_TAG_KEYS: [&str; 4] = [
   "knowledge.atv-tip-tag-4",
 ];
 
+/// 要点正文与派生标签必须等长，在编译期拦住漂移（面板渲染路径不再 panic）。
+const _: () = assert!(ham_web_core::atv::ATV_TIPS.len() == TIP_TAG_KEYS.len());
+
 /// 「N 形态」复数文案。
 ///
 /// 计数词条保留字面量 key 直接调 `tp()`：`check-i18n` 靠源码里的字面量识别复数变体。
@@ -121,18 +125,6 @@ pub(super) fn form_count_text(count: usize) -> String {
 fn dimension_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.atv-dim-count", count, &[&n])
-}
-
-/// 「N 条」复数文案（复用通用的条目计数词条，清单面板头口径用）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
-}
-
-/// 「N 条要点」复数文案（复用 CW 操作页的通用要点计数词条）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
 }
 
 /// 「N 条操作要点」复数文案（范围说明里用）。
@@ -165,7 +157,7 @@ pub(super) fn forms_meta_text() -> String {
   )
 }
 
-/// 开台清单面板头口径：`4 条 · 原文顺序`。
+/// 开台清单面板头口径：`4 条 · 逐条核对`。
 pub(super) fn check_meta_text() -> String {
   pair(
     &item_count_text(ATV_TIPS.len()),
@@ -177,11 +169,6 @@ pub(super) fn check_meta_text() -> String {
 pub(super) fn scope_text() -> String {
   let tips = op_tip_count_text(ATV_TIPS.len());
   tf("knowledge.atv-scope", &[&tips])
-}
-
-/// 两位序号（`01`–`04` / `01`–`03`）。
-pub(super) fn ordinal(index: usize) -> String {
-  format_ordinal(index)
 }
 
 #[cfg(test)]

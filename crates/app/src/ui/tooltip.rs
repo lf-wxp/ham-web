@@ -242,6 +242,10 @@ pub fn Tooltip(
   let root = NodeRef::<html::Span>::new();
   let id = unique_id("tooltip");
   let description = id.clone();
+  // 目标元素可能在 Tooltip 卸载后仍留在 DOM：记住它，卸载时只清理当前实例写入的描述。
+  let bound_target = SendWrapper::new(Rc::new(RefCell::new(None::<web_sys::Element>)));
+  let keep = bound_target.clone();
+  let current = description.clone();
   root.on_load(move |el| {
     let target = el
       .query_selector("button, a, input, [tabindex], [role]:not([role='tooltip'])")
@@ -249,10 +253,39 @@ pub fn Tooltip(
       .flatten()
       .or_else(|| el.first_element_child());
     if let Some(target) = target {
+      // 同一行的 DOM 可能被下一次渲染复用。只替换此触发器先前的提示，
+      // 保留 Field 等调用方提供的说明；不能按 tooltip 前缀删除外部 ID。
+      let previous = target.get_attribute("data-tip-description");
       let existing = target.get_attribute("aria-describedby").unwrap_or_default();
-      let value = format!("{existing} {description}");
-      let _ = target.set_attribute("aria-describedby", value.trim());
+      let mut ids = existing
+        .split_ascii_whitespace()
+        .filter(|&id| Some(id) != previous.as_deref() && id != current)
+        .collect::<Vec<_>>();
+      ids.push(&current);
+      let _ = target.set_attribute("aria-describedby", &ids.join(" "));
+      let _ = target.set_attribute("data-tip-description", &current);
+      *keep.borrow_mut() = Some(target);
     }
+  });
+  on_cleanup(move || {
+    let Some(target) = bound_target.borrow_mut().take() else {
+      return;
+    };
+    // 目标若已被下一次渲染交给别的 Tooltip，不再动它的描述属性。
+    if target.get_attribute("data-tip-description").as_deref() != Some(description.as_str()) {
+      return;
+    }
+    let existing = target.get_attribute("aria-describedby").unwrap_or_default();
+    let ids = existing
+      .split_ascii_whitespace()
+      .filter(|&id| id != description)
+      .collect::<Vec<_>>();
+    if ids.is_empty() {
+      let _ = target.remove_attribute("aria-describedby");
+    } else {
+      let _ = target.set_attribute("aria-describedby", &ids.join(" "));
+    }
+    let _ = target.remove_attribute("data-tip-description");
   });
   view! {
     // `data-tip` 是**纯钩子**（事件代理用它找触发器），与皮肤无关 ——

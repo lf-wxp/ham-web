@@ -126,7 +126,11 @@ pub(super) fn EntryList(
               class="w-32"
             />
           </div>
-          <Table class="min-w-[880px]" density=crate::ui::TableDensity::Compact>
+          <Table
+            aria_label=crate::ui::TextValue::i18n("log.records-heading")
+            class="min-w-[880px]"
+            density=crate::ui::TableDensity::Compact
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("align-top")>{move || t("log.date")}</TableHeader>

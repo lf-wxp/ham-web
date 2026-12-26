@@ -153,7 +153,12 @@ pub(super) fn FilterDesign() -> impl IntoView {
         }}
       </div>
 
-      <Table class="min-w-[480px]" wrapper_class="border" density=crate::ui::TableDensity::Compact>
+      <Table
+        aria_label=crate::ui::TextValue::i18n("tools.filter-design")
+        class="min-w-[480px]"
+        wrapper_class="border"
+        density=crate::ui::TableDensity::Compact
+      >
         <TableHead>
           <TableRow>
             <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.stage")}</TableHeader>

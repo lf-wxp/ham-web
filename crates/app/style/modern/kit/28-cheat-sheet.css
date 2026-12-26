@@ -28,8 +28,8 @@
   .md-cheat .md-page-head-title-row {
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   .md-cheat .md-article-title {
@@ -49,14 +49,14 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-cheat-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
+    gap: var(--md-space-1);
+    padding: var(--md-space-0-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -85,16 +85,16 @@
 
   /* ---------- 空态 ---------- */
   .md-cheat-empty {
-    margin-block-start: 12px;
+    margin-block-start: var(--md-space-3);
   }
 
   /* ---------- 主体栅格：264px 目录 + 手册 ---------- */
   .md-cheat-grid {
     display: grid;
     grid-template-columns: 264px minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--md-space-6);
     align-items: start;
-    margin-block-start: 12px;
+    margin-block-start: var(--md-space-3);
   }
 
   .md-cheat-index {
@@ -114,16 +114,16 @@
   .md-cheat-toc {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-cheat-toc-row {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) auto;
-    gap: 8px;
+    gap: var(--md-space-2);
     align-items: center;
     min-height: 34px;
-    padding: 6px 8px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-radius: var(--md-r-ctl);
     color: var(--md-fg);
     font-size: 13px;
@@ -154,9 +154,9 @@
   .md-cheat-manual-meta {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-top: 14px;
-    padding-top: 12px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -172,7 +172,7 @@
   }
 
   .md-cheat-chapter {
-    padding-top: 32px;
+    padding-top: var(--md-space-8);
     scroll-margin-top: calc(var(--md-nav-h) + 16px);
   }
 
@@ -183,8 +183,8 @@
   .md-cheat-chapter-head {
     display: flex;
     align-items: baseline;
-    gap: 12px;
-    padding-bottom: 10px;
+    gap: var(--md-space-3);
+    padding-bottom: var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -217,14 +217,14 @@
   .md-cheat-items {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 24px;
+    gap: 0 var(--md-space-6);
     align-items: start;
     margin: 0;
   }
 
   .md-cheat-item {
     min-width: 0;
-    padding: 12px 0;
+    padding: var(--md-space-3) 0;
     border-top: 1px solid var(--md-border);
   }
 
@@ -236,7 +236,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     margin: 0;
   }
 
@@ -255,7 +255,7 @@
   }
 
   .md-cheat-item-note {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -264,8 +264,8 @@
   .md-cheat-end {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-top: 40px;
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-8);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: 10px;
@@ -284,15 +284,15 @@
   @media (width < 1024px) {
     .md-cheat-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      gap: var(--md-space-3-5);
     }
 
     .md-cheat-toc {
       flex-direction: row;
-      gap: 6px;
+      gap: var(--md-space-1-5);
       align-items: center;
       overflow-x: auto;
-      padding: 2px 2px 6px;
+      padding: var(--md-space-0-5) var(--md-space-0-5) var(--md-space-1-5);
     }
 
     .md-cheat-toc-row {
@@ -300,8 +300,8 @@
       flex: 0 0 auto;
       width: auto;
       min-height: 30px;
-      gap: 6px;
-      padding: 5px 10px;
+      gap: var(--md-space-1-5);
+      padding: var(--md-space-1) var(--md-space-2-5);
       border: 1px solid var(--md-border);
       border-radius: var(--md-r-pill);
     }
@@ -314,8 +314,8 @@
     .md-cheat-manual-meta {
       flex-direction: row;
       align-items: baseline;
-      gap: 10px;
-      margin-top: 10px;
+      gap: var(--md-space-2-5);
+      margin-top: var(--md-space-2-5);
     }
   }
 
@@ -324,7 +324,7 @@
     .md-cheat .md-page-head-row {
       flex-direction: column;
       align-items: stretch;
-      gap: 10px;
+      gap: var(--md-space-2-5);
     }
 
     .md-cheat .md-page-head-copy {

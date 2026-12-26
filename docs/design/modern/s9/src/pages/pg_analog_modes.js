@@ -187,7 +187,7 @@ S9.B.pg_analog_modes = () => {
     </div>
     <div class="s9-am-modes">${modes.map(modeRow).join('')}</div>
     <div class="s9-am-panel-foot">${F.note('带宽条按 core 带宽字符串派生：范围画成横条、典型值画成刻度；右侧读数与原文逐字照录，两者冲突时以读数为准。')}</div>
-  `, { className: 's9-am-rack', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('模式机架 / MODE RACK', `${modes.length} 模式 · 7 字段 · 同一把对数尺`) })}`;
+  `, { className: 's9-am-rack', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('模式机架 / MODE RACK', `${modes.length} 模式 · 7 字段 · 同一把对数尺`) })}`;
 
   const lane = (l, i) => `<article class="s9-am-lane" data-lane="${l.id}">
     <header class="s9-am-lane-head">
@@ -225,7 +225,7 @@ S9.B.pg_analog_modes = () => {
         <p class="s9-am-note-text">${escText(rules[3])}</p>
       </div>
     </div>
-  `, { className: 's9-am-side', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('边带惯例 / SIDEBAND', `${rules.length} 条 · 按 10MHz 分界`) })}`;
+  `, { className: 's9-am-side', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('边带惯例 / SIDEBAND', `${rules.length} 条 · 按 10MHz 分界`) })}`;
 
   const glyph = (kind) => (kind === 'analog'
     ? '<svg class="s9-am-compare-glyph" viewBox="0 0 96 44" fill="none" aria-hidden="true"><path d="M2 22C10 6 18 6 26 22S42 38 50 22S66 6 74 22S86 30 94 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>'
@@ -242,7 +242,7 @@ S9.B.pg_analog_modes = () => {
       </article>`).join('')}
     </div>
     <div class="s9-am-panel-foot">${F.note('波形示意是呈现派生：连续波形 / 离散编码，仅用于区分两类模式，不表示具体调制参数。')}</div>
-  `, { className: 's9-am-compare', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('模拟 vs 数字 / ANALOG vs DIGITAL', `${compare.length} 组 · 一句话对比`) })}`;
+  `, { className: 's9-am-compare', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('模拟 vs 数字 / ANALOG vs DIGITAL', `${compare.length} 组 · 一句话对比`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-am-after-body">
@@ -258,7 +258,7 @@ S9.B.pg_analog_modes = () => {
       </div>
     </div>
     <div class="s9-am-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-am-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-am-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-am-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -279,7 +279,7 @@ S9.B.pg_analog_modes = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-am-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-am-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-am-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-am-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -301,7 +301,7 @@ S9.B.pg_analog_modes = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-am-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-am-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-am-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -318,7 +318,7 @@ S9.B.pg_analog_modes = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-am-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-am-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

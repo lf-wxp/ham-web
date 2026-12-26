@@ -105,8 +105,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px 7px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -120,9 +120,9 @@
   .md-pr-snd-list {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     margin: 0;
-    padding: 7px 9px 8px;
+    padding: var(--md-space-1-5) var(--md-space-2) var(--md-space-2);
     list-style: none;
   }
 
@@ -130,9 +130,9 @@
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-height: var(--band, 26px);
-    padding: 2px 7px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border-left: 3px solid var(--pr-tone);
     border-radius: 0 var(--md-r-xs) var(--md-r-xs) 0;
     background: linear-gradient(90deg, var(--pr-wash), transparent 78%);
@@ -149,7 +149,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
   }
 
@@ -181,7 +181,7 @@
 
   .md-pr-snd-note {
     margin: 0;
-    padding: 7px 10px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2-5) var(--md-space-2);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -198,8 +198,8 @@
   .md-pr-layer {
     display: grid;
     grid-template-columns: 154px minmax(0, 1fr);
-    gap: 16px;
-    padding: 13px 16px 14px;
+    gap: var(--md-space-4);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
     background: linear-gradient(90deg, var(--pr-wash), transparent 46%);
   }
@@ -211,9 +211,9 @@
   .md-pr-layer-key {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding-left: 12px;
+    padding-left: var(--md-space-3);
     border-left: 3px solid var(--pr-tone);
   }
 
@@ -238,7 +238,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-pr-layer-head h3 {
@@ -259,7 +259,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 20px;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--pr-tone) 26%, transparent);
     border-radius: var(--md-r-xs);
     background-color: var(--pr-wash);
@@ -276,7 +276,7 @@
   }
 
   .md-pr-layer-main > p {
-    margin: 5px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -286,12 +286,12 @@
   .md-pr-layer-keys {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 7px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-pr-layer-keys span {
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px dashed color-mix(in srgb, var(--pr-tone) 34%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -303,16 +303,16 @@
   .md-pr-path-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 12px 16px 14px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
   }
 
   .md-pr-path {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--pr-tone);
     border-radius: var(--md-r-ctl);
@@ -322,7 +322,7 @@
   .md-pr-path-top {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
@@ -346,7 +346,7 @@
 
   .md-pr-path-band {
     flex: none;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--pr-tone) 40%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--pr-ink);
@@ -380,7 +380,7 @@
   .md-pr-path-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--md-space-1);
     margin-top: auto;
   }
 
@@ -390,7 +390,7 @@
     justify-content: center;
     min-height: 24px;
     max-width: 100%;
-    padding: 2px 8px;
+    padding: var(--md-space-0-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -408,16 +408,16 @@
   .md-pr-concept-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
-    padding: 4px 16px 8px;
+    column-gap: var(--md-space-6);
+    padding: var(--md-space-1) var(--md-panel-pad) var(--md-space-2);
   }
 
   .md-pr-concept {
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--md-space-2);
     min-width: 0;
-    padding: 11px 0 12px;
+    padding: var(--md-space-2-5) 0 var(--md-space-3);
     border-top: 1px solid var(--md-rule);
   }
 
@@ -426,7 +426,7 @@
   }
 
   .md-pr-concept-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--pr-ink);
     font-size: var(--md-text-xs);
     font-weight: 600;
@@ -439,13 +439,13 @@
   .md-pr-concept-top {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
   .md-pr-concept-cat {
     flex: none;
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid color-mix(in srgb, var(--pr-tone) 26%, transparent);
     border-radius: var(--md-r-xs);
     background-color: var(--pr-wash);
@@ -465,7 +465,7 @@
   }
 
   .md-pr-concept h3 {
-    margin: 3px 0 3px;
+    margin: var(--md-space-0-5) 0 var(--md-space-0-5);
     font-size: 14.5px;
     font-weight: 700;
     line-height: 1.4;
@@ -489,9 +489,10 @@
   .md-pr-low-figure {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 16px;
-    border-right: 1px solid var(--md-border);
+    gap: var(--md-space-1-5);
+    padding: var(--md-panel-pad);
+    /* 右分隔线用 inset 阴影，避免左侧贴边时自身 border 与面板边框叠线。 */
+    box-shadow: inset -1px 0 0 var(--md-border);
     background: linear-gradient(160deg, var(--md-accent-wash), transparent 72%);
   }
 
@@ -504,7 +505,7 @@
   .md-pr-low-read {
     display: flex;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     font-family: var(--md-font-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -525,7 +526,7 @@
   }
 
   .md-pr-low-read b {
-    margin: 0 4px;
+    margin: 0 var(--md-space-1);
     color: var(--md-border-strong);
     font-size: 22px;
     font-weight: 400;
@@ -541,21 +542,21 @@
   .md-pr-low-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 4px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1);
   }
 
   .md-pr-low-list {
     margin: 0;
-    padding: 4px 16px 2px;
+    padding: var(--md-space-1) var(--md-space-4) var(--md-space-0-5);
     list-style: none;
   }
 
   .md-pr-low-item {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
-    gap: 8px;
-    padding: 9px 0 10px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) 0 var(--md-space-2-5);
     border-top: 1px solid var(--md-rule);
   }
 
@@ -564,7 +565,7 @@
   }
 
   .md-pr-low-no {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-accent-ink);
     font-size: var(--md-text-xs);
     font-weight: 600;
@@ -577,7 +578,7 @@
   .md-pr-low-tag {
     display: inline-flex;
     align-items: center;
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -586,7 +587,7 @@
   }
 
   .md-pr-low-main p {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.62;
@@ -623,20 +624,20 @@
     }
 
     .md-pr-snd-list {
-      padding: 7px 10px 8px;
+      padding: var(--md-space-1-5) var(--md-space-2-5) var(--md-space-2);
     }
 
     .md-pr-layer {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-      padding: 12px 13px 13px;
+      gap: var(--md-space-2);
+      padding: var(--md-space-3) var(--md-space-3) var(--md-space-3);
     }
 
     .md-pr-layer-key {
       flex-direction: row;
       align-items: baseline;
-      gap: 8px;
-      padding-left: 10px;
+      gap: var(--md-space-2);
+      padding-left: var(--md-space-2-5);
     }
 
     .md-pr-layer-code {
@@ -646,7 +647,7 @@
     .md-pr-path-grid {
       container: pr-paths / inline-size;
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 13px 12px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     /* 窄屏把路径图移到左侧：四张卡从纵向大图变成「左图右文」，整段省一半高度。 */
@@ -655,8 +656,8 @@
       grid-template-columns: 120px minmax(0, 1fr);
       grid-template-rows: auto auto auto auto;
       align-items: start;
-      column-gap: 10px;
-      row-gap: 3px;
+      column-gap: var(--md-space-2-5);
+      row-gap: var(--md-space-0-5);
     }
 
     .md-pr-path-top {
@@ -685,12 +686,12 @@
     .md-pr-path-tags {
       grid-row: 4;
       grid-column: 2;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
 
     .md-pr-concept-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 4px 13px 8px;
+      padding: var(--md-space-1) var(--md-panel-pad) var(--md-space-2);
     }
 
     .md-pr-concept:nth-child(2) {
@@ -704,11 +705,12 @@
     .md-pr-low-figure {
       border-right: 0;
       border-bottom: 1px solid var(--md-border);
-      padding: 14px 13px;
+      box-shadow: none;
+      padding: var(--md-space-3-5) var(--md-panel-pad);
     }
 
     .md-pr-low-list {
-      padding: 4px 13px 2px;
+      padding: var(--md-space-1) var(--md-space-3) var(--md-space-0-5);
     }
   }
 
@@ -743,7 +745,7 @@
     }
 
     .md-pr-concept {
-      padding: 9px 0 10px;
+      padding: var(--md-space-2) 0 var(--md-space-2-5);
     }
 
     .md-pr-concept-top {
@@ -762,7 +764,7 @@
     .md-pr-path {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: var(--md-space-1-5);
     }
 
     .md-pr-glyph {

@@ -21,7 +21,7 @@
   z-index: var(--z-popover);
   min-width: 140px;
   max-width: 240px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -38,9 +38,9 @@
 .s9-tip[data-demo='hover'] .s9-tip-bubble,
 .s9-tip[data-demo='focus'] .s9-tip-bubble { opacity: 1; transform: translate(-50%, 0); }
 
-.s9-wizard { border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); padding: 10px 12px; }
+.s9-wizard { border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); padding: 8px 12px; }
 .s9-wizard-steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.s9-wizard-step { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--muted); }
+.s9-wizard-step { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
 .s9-wizard-index { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--font-mono); }
 .s9-wizard-step[data-state='done'] { color: var(--fg); }
 .s9-wizard-step[data-state='done'] .s9-wizard-index { border-color: var(--green); color: var(--green); }
@@ -70,9 +70,9 @@
 .s9-copy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -100,14 +100,14 @@
   display: inline-flex;
   flex-direction: column;
   min-width: 160px;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r3);
   background: var(--surface-2);
   box-shadow: var(--shadow-pop-sm);
 }
 .s9-ctx[data-state='closed'] { opacity: 0; pointer-events: none; }
-.s9-ctx-item { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: var(--r2); background: transparent; color: var(--fg); font-size: var(--text-xs); text-align: left; cursor: pointer; }
+.s9-ctx-item { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--r2); background: transparent; color: var(--fg); font-size: var(--text-xs); text-align: left; cursor: pointer; }
 .s9-ctx-item:hover:not(:disabled) { background: var(--blue-wash); color: var(--accent-ink); }
 .s9-ctx-item:focus-visible { outline: 2px dashed var(--blue); outline-offset: -2px; }
 .s9-ctx-item:disabled { opacity: .45; cursor: not-allowed; }

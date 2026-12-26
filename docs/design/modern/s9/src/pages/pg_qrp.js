@@ -304,7 +304,7 @@ S9.B.pg_qrp = () => {
     <div class="s9-qrp-ladder" role="list" aria-label="四档功率口径">${S9.QP_TIERS.map(S9.qrpTier).join('')}</div>
     <div class="s9-qrp-rows">${power.map(S9.qrpPowerRow).join('')}</div>
     <div class="s9-qrp-foot">${F.note('四档只把 QRP / QRPp 原文括注里的 5W / 10W / 1W 与设备建议第 1 条的 20W 机型说明提成限值牌；不是线性刻度、不是实测功率，也不表示推荐发射功率。')}</div>
-  `, { className: 's9-qrp-power', attrs: `aria-labelledby="qrp-power-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 功率与姿态 / POWER & SPIRIT', `${C.tiers} 档口径 · ${power.length} 条概念 · 原文照录`) })}`;
+  `, { className: 's9-qrp-power', attrs: `aria-labelledby="qrp-power-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 功率与姿态 / POWER & SPIRIT', `${C.tiers} 档口径 · ${power.length} 条概念 · 原文照录`) })}`;
 
   /* ---------- 02 传播与频率 ---------- */
   const propPanel = `${F.panel('', '', `
@@ -312,14 +312,14 @@ S9.B.pg_qrp = () => {
     <p class="s9-qrp-lead">QRP 的射程不靠瓦数：一条路是让弱信号模式把信息压到噪声里，另一条路是去各波段低端的 QRP 聚集区找人。两条原文都收在下面。</p>
     <div class="s9-qrp-props">${prop.map(S9.qrpPropCard).join('')}</div>
     <div class="s9-qrp-foot">${F.note('FT8 / WSPR / JS8 与 40m 7.030 / 20m 14.060 都直接从原文摘出；频点牌只复述原文，不是波段规划或实时传播预测，完整划分归 /bandplan。')}</div>
-  `, { className: 's9-qrp-prop', attrs: `aria-labelledby="qrp-prop-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 传播与频率 / BANDS & MODES', `${prop.length} 条概念 · 模式举例 + 聚集频点`) })}`;
+  `, { className: 's9-qrp-prop', attrs: `aria-labelledby="qrp-prop-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 传播与频率 / BANDS & MODES', `${prop.length} 条概念 · 模式举例 + 聚集频点`) })}`;
 
   /* ---------- 03 装台四件 ---------- */
   const kitPanel = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="qrp-kit-h">装台四件：QRP 收发信机、DIY 套件、天线、电源</h3>
     <div class="s9-qrp-kit-list" role="list" aria-label="QRP 装台四件">${S9.QP_RIGS.map((r) => `<div role="listitem">${S9.qrpKitRow(r)}</div>`).join('')}</div>
     <div class="s9-qrp-foot">${F.note('四件按 core 源顺序；右侧摘词（内置电池、可降功率、低成本、焊接入门、谐振、全尺寸、轻便、放电好）只从原文取词，不是必买清单或器材排名。')}</div>
-  `, { className: 's9-qrp-kit', attrs: `aria-labelledby="qrp-kit-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 装台四件 / STATION KIT', `${C.rigs} 件 · 收发信机 / 套件 / 天线 / 电源`) })}`;
+  `, { className: 's9-qrp-kit', attrs: `aria-labelledby="qrp-kit-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 装台四件 / STATION KIT', `${C.rigs} 件 · 收发信机 / 套件 / 天线 / 电源`) })}`;
 
   /* ---------- 04 上台四条 ---------- */
   const opsPanel = `${F.panel('', '', `
@@ -334,7 +334,7 @@ S9.B.pg_qrp = () => {
     </div>
     <div class="s9-qrp-rules">${restTips.map(S9.qrpRule).join('')}</div>
     <div class="s9-qrp-foot">${F.note('四条按 core 源顺序；第 1 条是同时提到「传播时间」与「波段」的总则，02–04 平行，不表示先后步骤。')}</div>
-  `, { className: 's9-qrp-ops', attrs: `aria-labelledby="qrp-ops-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 上台四条 / ON AIR', `${C.tips} 条 · 传播 / 模式 / 报功率 / 赛事`) })}`;
+  `, { className: 's9-qrp-ops', attrs: `aria-labelledby="qrp-ops-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 上台四条 / ON AIR', `${C.tips} 条 · 传播 / 模式 / 报功率 / 赛事`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -362,7 +362,7 @@ S9.B.pg_qrp = () => {
       </div>
     </div>
     <div class="s9-qrp-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-qrp-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-qrp-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-qrp-wire" data-layout="${kind}" aria-hidden="true">
@@ -382,7 +382,7 @@ S9.B.pg_qrp = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-qrp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-qrp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-qrp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -411,7 +411,7 @@ S9.B.pg_qrp = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = 5 个概念名 + 5 段说明 + 4 个设备名 + 4 段说明 + 4 条要点；${C.trans} 个译键不含 QRP / QRPp 两个缩写。四档、频点牌、摘词与编号都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块英文小标（POWER & SPIRIT / BANDS & MODES / STATION KIT / ON AIR）是设计标注，不是产品译文。')}
-  `, { className: 's9-qrp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-qrp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -429,7 +429,7 @@ S9.B.pg_qrp = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-qrp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-qrp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

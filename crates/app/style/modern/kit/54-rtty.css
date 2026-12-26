@@ -27,7 +27,7 @@
   .md-rt-count {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-rt-count > span {
@@ -64,7 +64,7 @@
   /* 双通道监看：RTTY 双音方波 / PSK31 相移正弦，波形只是形态示意。 */
   .md-rt-monitor {
     width: 100%;
-    padding: 8px 10px 7px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -74,8 +74,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -86,8 +86,8 @@
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) 86px;
     align-items: center;
-    gap: 8px;
-    padding: 6px 0;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1-5) 0;
   }
 
   .md-rt-monitor-row + .md-rt-monitor-row {
@@ -123,7 +123,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -144,7 +144,7 @@
 
   /* ---------- 速度尺：轴与条共用 rt_speed_pct 一个位置函数 ---------- */
   .md-rt-axis {
-    padding: 8px 16px 10px;
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
   }
@@ -153,7 +153,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-rt-axis-title {
@@ -171,7 +171,7 @@
   .md-rt-axis-track {
     position: relative;
     height: 22px;
-    margin: 8px 0 0 calc(var(--md-rt-no) + var(--md-rt-gap));
+    margin: var(--md-space-2) 0 0 calc(var(--md-rt-no) + var(--md-rt-gap));
     border-top: 1px solid var(--md-border-strong);
   }
 
@@ -227,7 +227,7 @@
       'no bar bar'
       'no text text';
     column-gap: var(--md-rt-gap);
-    padding: 12px 16px 13px;
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -237,7 +237,7 @@
 
   .md-rt-mode-no {
     grid-area: no;
-    padding-top: 3px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-base);
     font-weight: 600;
@@ -248,7 +248,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
   }
 
@@ -269,7 +269,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-accent-ink);
@@ -294,7 +294,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
   }
 
@@ -321,12 +321,12 @@
 
   .md-rt-mode-bar {
     grid-area: bar;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
   }
 
   .md-rt-mode-text {
     grid-area: text;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
   }
 
   .md-rt-desc {
@@ -377,7 +377,7 @@
   .md-rt-cycle {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     height: 10px;
   }
 
@@ -406,14 +406,14 @@
   .md-rt-frame-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-height: 12px;
   }
 
   .md-rt-frame {
     display: flex;
     flex: 1 1 auto;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 12px;
   }
 
@@ -442,8 +442,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-panel-pad);
     border-top: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
   }
@@ -471,7 +471,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 6px 16px 10px;
+    padding: var(--md-space-1-5) var(--md-space-4) var(--md-space-2-5);
   }
 
   .md-rt-band-list::before {
@@ -491,9 +491,9 @@
     grid-template-areas:
       'dot badge head'
       'dot badge text';
-    column-gap: 10px;
+    column-gap: var(--md-space-2-5);
     align-items: start;
-    padding: 10px 0;
+    padding: var(--md-space-2-5) 0;
     border-top: 1px dashed var(--md-border);
   }
 
@@ -506,7 +506,7 @@
     justify-self: center;
     width: 7px;
     height: 7px;
-    margin-top: 8px;
+    margin-top: var(--md-space-2);
     border: 1px solid var(--md-border-strong);
     border-radius: 50%;
     background-color: var(--md-surface);
@@ -524,7 +524,7 @@
     align-items: center;
     justify-content: center;
     height: 22px;
-    margin-top: 2px;
+    margin-top: var(--md-space-0-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg);
@@ -537,7 +537,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
     min-width: 0;
   }
 
@@ -548,7 +548,7 @@
   }
 
   .md-rt-band-flag {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-accent);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-accent-ink);
@@ -559,7 +559,7 @@
 
   .md-rt-band-text {
     grid-area: text;
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;
@@ -567,11 +567,6 @@
 
   .md-rt-tape {
     position: relative;
-    margin: 12px 16px 14px;
-    overflow: hidden;
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface-2);
   }
 
   .md-rt-tape::before {
@@ -588,35 +583,13 @@
   }
 
   .md-rt-tip {
-    display: grid;
     grid-template-columns: 22px 54px minmax(0, 1fr);
     grid-template-areas:
       'no tag text'
       'no tag key';
-    column-gap: 8px;
-    row-gap: 2px;
-    padding: 11px 12px 11px 28px;
-    border-top: 1px dashed var(--md-border);
-  }
-
-  .md-rt-tip:first-child {
-    border-top: 0;
-  }
-
-  .md-rt-tip-no {
-    grid-area: no;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
-  }
-
-  .md-rt-tip-tag {
-    grid-area: tag;
-    align-self: start;
-    color: var(--md-accent-ink);
-    font-size: var(--md-text-3xs);
-    letter-spacing: .04em;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    column-gap: var(--md-space-2);
+    row-gap: var(--md-space-0-5);
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5) var(--md-space-6);
   }
 
   .md-rt-tip[data-domain='level'] .md-rt-tip-tag {
@@ -632,22 +605,12 @@
   }
 
   .md-rt-tip-text {
-    grid-area: text;
-    margin: 0;
-    color: var(--md-fg);
     font-size: var(--md-text-sm);
-    line-height: 1.65;
   }
 
   .md-rt-tip-key {
-    grid-area: key;
     justify-self: start;
-    margin-top: 4px;
-    padding: 0 5px;
-    border: 1px solid var(--md-border);
-    border-radius: calc(var(--md-r-xs) - 2px);
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
+    margin-top: var(--md-space-1);
     line-height: 17px;
   }
 
@@ -703,7 +666,7 @@
     }
 
     .md-rt-axis {
-      padding: 8px 13px 10px;
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-rt-axis-track {
@@ -722,12 +685,12 @@
         'no readout'
         'bar bar'
         'text text';
-      padding: 12px 13px 13px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-rt-mode-readout {
       align-items: flex-start;
-      margin-top: 5px;
+      margin-top: var(--md-space-1);
     }
 
     .md-rt-readout-sub {
@@ -735,11 +698,11 @@
     }
 
     .md-rt-divider {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-panel-pad);
     }
 
     .md-rt-band-list {
-      padding: 6px 13px 10px;
+      padding: var(--md-space-1-5) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-rt-band-list::before {
@@ -748,16 +711,12 @@
 
     .md-rt-band {
       grid-template-columns: 22px 44px minmax(0, 1fr);
-      column-gap: 9px;
-    }
-
-    .md-rt-tape {
-      margin: 12px 13px 14px;
+      column-gap: var(--md-space-2);
     }
 
     .md-rt-tip {
       grid-template-columns: 20px 46px minmax(0, 1fr);
-      padding: 10px 12px 10px 26px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5) var(--md-space-6);
     }
   }
 }

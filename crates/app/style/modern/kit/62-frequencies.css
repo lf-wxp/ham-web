@@ -90,7 +90,7 @@
   /* 频点分布：条形只表条数，不是频率轴 */
   .md-fr-dist {
     width: 100%;
-    padding: 9px 10px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -100,8 +100,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -115,8 +115,8 @@
   .md-fr-dist-list {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    margin: 7px 0 0;
+    gap: var(--md-space-0-5);
+    margin: var(--md-space-1-5) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -125,7 +125,7 @@
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) 58px 14px;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-fr-dist-no {
@@ -161,7 +161,7 @@
   }
 
   .md-fr-dist-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -176,8 +176,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    padding: 12px 16px 11px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--fr-wash);
   }
@@ -219,16 +219,16 @@
   .md-fr-watch-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 16px 14px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3-5);
   }
 
   .md-fr-watch-cell {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-top: 2px solid var(--fr-tone);
     border-radius: var(--md-r-ctl);
@@ -239,14 +239,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-fr-watch-read {
     container-type: inline-size;
     display: flex;
     align-items: baseline;
-    gap: 4px;
+    gap: var(--md-space-1);
     font-family: var(--md-font-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -280,7 +280,7 @@
     align-items: center;
     justify-content: center;
     min-width: 42px;
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid color-mix(in srgb, var(--fr-tone) 40%, var(--md-border));
     border-radius: var(--md-r-xs);
     color: var(--fr-ink);
@@ -294,7 +294,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 20px;
-    padding: 1px 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--fr-tone) 26%, transparent);
     border-radius: var(--md-r-xs);
     background-color: var(--fr-wash);
@@ -307,7 +307,7 @@
 
   /* ---------- 02–06 频道台 ---------- */
   .md-fr-tier {
-    padding: 13px 16px 14px;
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -319,7 +319,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 9px;
+    gap: var(--md-space-0-5) var(--md-space-2);
   }
 
   .md-fr-tier-no {
@@ -353,17 +353,17 @@
   .md-fr-rows {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 28px;
-    margin-top: 8px;
+    column-gap: var(--md-space-6);
+    margin-top: var(--md-space-2);
   }
 
   .md-fr-row {
     display: grid;
     grid-template-columns: 44px 112px minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--md-space-2);
     min-height: 34px;
-    padding: 6px 0;
+    padding: var(--md-space-1-5) 0;
     border-top: 1px solid var(--md-rule);
   }
 
@@ -374,7 +374,7 @@
   .md-fr-freq {
     display: flex;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     font-family: var(--md-font-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -403,9 +403,9 @@
   .md-fr-guard {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);
-    gap: 10px;
-    margin-top: 10px;
-    padding: 9px 11px;
+    gap: var(--md-space-2-5);
+    margin-top: var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-2-5);
     border-left: 3px solid var(--md-gold);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: color-mix(in srgb, var(--md-gold) 7%, transparent);
@@ -414,7 +414,7 @@
   .md-fr-guard-key {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
   }
 
   .md-fr-guard-key .md-mono {
@@ -441,16 +441,16 @@
   .md-fr-read {
     display: grid;
     grid-template-columns: 104px minmax(0, 1fr);
-    gap: 10px;
-    margin-top: 9px;
-    padding: 8px 11px;
+    gap: var(--md-space-2-5);
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-2-5);
     border-left: 2px solid color-mix(in srgb, var(--fr-tone) 55%, var(--md-border));
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: color-mix(in srgb, var(--fr-tone) 5%, transparent);
   }
 
   .md-fr-read-label {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--fr-ink);
     font-size: var(--md-text-xs);
     letter-spacing: .04em;
@@ -481,7 +481,7 @@
     .md-fr-dist-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 16px;
+      column-gap: var(--md-space-4);
     }
 
     .md-fr-watch-grid {
@@ -518,19 +518,19 @@
     }
 
     .md-fr-watch-head {
-      padding: 11px 13px 10px;
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2-5);
     }
 
     .md-fr-watch-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      padding: 10px 13px 12px;
+      gap: var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-fr-watch-cell {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 2px 10px;
+      gap: var(--md-space-0-5) var(--md-space-2-5);
       align-items: center;
     }
 
@@ -541,14 +541,14 @@
     }
 
     .md-fr-tier {
-      padding: 12px 13px 13px;
+      padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     }
 
     .md-fr-row {
       /* 频率列只按读数定宽，避免跨列的用途长句把旗标挤到行外。 */
       grid-template-columns: 42px max-content minmax(0, 1fr);
-      gap: 4px 8px;
-      padding: 7px 0;
+      gap: var(--md-space-1) var(--md-space-2);
+      padding: var(--md-space-1-5) 0;
     }
 
     .md-fr-band {
@@ -575,13 +575,13 @@
     .md-fr-guard,
     .md-fr-read {
       grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
+      gap: var(--md-space-1);
     }
 
     .md-fr-guard-key {
       flex-direction: row;
       align-items: baseline;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
   }
 

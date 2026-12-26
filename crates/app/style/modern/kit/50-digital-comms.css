@@ -40,7 +40,7 @@
   /* ---------- 页头星座监看：BPSK / QPSK / 16QAM，只做总览 ---------- */
   .md-dcm-monitor {
     width: 100%;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -50,8 +50,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 5px;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-1);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -61,17 +61,17 @@
   .md-dcm-consts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 7px;
+    gap: var(--md-space-1-5);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-dcm-const-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     min-width: 0;
-    padding: 5px 3px 4px;
+    padding: var(--md-space-1) var(--md-space-0-5) var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -105,7 +105,7 @@
   }
 
   .md-dcm-monitor-note {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -117,9 +117,9 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 8px;
-    margin-top: 6px;
-    padding-top: 6px;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-top: var(--md-space-1-5);
+    padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -149,12 +149,12 @@
   .md-dcm-pairs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--md-space-3);
   }
 
   .md-dcm-pair {
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -180,7 +180,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
+    gap: var(--md-space-1) var(--md-space-2);
   }
 
   .md-dcm-pair-no {
@@ -198,13 +198,13 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
     align-items: stretch;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
   }
 
   .md-dcm-pair-node {
     min-width: 0;
-    padding: 9px 10px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -214,7 +214,7 @@
     display: inline-flex;
     align-items: center;
     height: 19px;
-    padding: 0 6px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -223,7 +223,7 @@
   }
 
   .md-dcm-term {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg);
     font-size: 15px;
     font-weight: 600;
@@ -232,7 +232,7 @@
 
   .md-dcm-term i {
     /* ModernTermName 在 <i> 前已输出一个空格（约 4px），再加 2px 对齐设计板的 6px 间隔。 */
-    margin-left: 2px;
+    margin-left: var(--md-space-0-5);
     color: var(--md-fg-muted);
     /* 纯拉丁术语后缀：保持设计板 10px 微标签。 */
     font-size: 10px;
@@ -242,7 +242,7 @@
   }
 
   .md-dcm-node-text {
-    margin: 5px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.65;
@@ -266,8 +266,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px 12px;
-    padding: 9px 16px 10px;
+    gap: var(--md-space-1) var(--md-space-3);
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -325,8 +325,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
     background-color: var(--md-surface-2);
     box-shadow: inset 2px 0 0 var(--dcm-tone);
   }
@@ -368,15 +368,15 @@
     grid-template-columns: 30px 170px 120px minmax(0, 1fr);
     grid-template-areas: "no id glyph text";
     align-items: center;
-    gap: 8px 14px;
-    padding: 12px 16px 13px;
+    gap: var(--md-space-2) var(--md-space-3-5);
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
   .md-dcm-scheme-no {
     grid-area: no;
     align-self: start;
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 16px;
     font-weight: 600;
@@ -391,7 +391,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 7px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
     margin: 0;
     color: var(--md-fg);
     font-size: 17px;
@@ -413,10 +413,10 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     min-height: 20px;
-    margin-top: 4px;
-    padding: 1px 6px;
+    margin-top: var(--md-space-1);
+    padding: 0 var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--dcm-tone) 55%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -438,7 +438,7 @@
     align-items: center;
     min-width: 0;
     height: 54px;
-    padding: 2px 6px;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -475,7 +475,7 @@
   }
 
   .md-dcm-field-value {
-    margin: 3px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -486,15 +486,15 @@
   .md-dcm-formulas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-dcm-formula {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px 14px 13px;
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -509,13 +509,13 @@
       "readout figure"
       "text figure";
     align-items: center;
-    gap: 2px 18px;
+    gap: var(--md-space-0-5) var(--md-space-4);
   }
 
   .md-dcm-formula-head {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-dcm-formula[data-wide="1"] .md-dcm-formula-head {
@@ -538,7 +538,7 @@
 
   .md-dcm-fig-tag {
     margin-left: auto;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -548,7 +548,7 @@
   }
 
   .md-dcm-formula-readout {
-    margin-top: 7px;
+    margin-top: var(--md-space-1-5);
     color: var(--md-blue);
     font-size: 17px;
     line-height: 1.4;
@@ -557,7 +557,7 @@
 
   .md-dcm-formula[data-wide="1"] .md-dcm-formula-readout {
     grid-area: readout;
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
     font-size: 20px;
   }
 
@@ -566,8 +566,8 @@
     align-items: center;
     justify-content: center;
     height: 64px;
-    margin-top: 8px;
-    padding: 4px 8px;
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -580,13 +580,13 @@
   }
 
   .md-dcm-formula-text {
-    margin-top: 8px;
+    margin-top: var(--md-space-2);
   }
 
   .md-dcm-formula[data-wide="1"] .md-dcm-formula-text {
     grid-area: text;
     align-self: start;
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
   }
 
   .md-dcm-fig {
@@ -626,13 +626,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     width: 100%;
     height: 100%;
   }
 
   .md-dcm-eq-node {
-    padding: 6px 8px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface-2);
@@ -681,8 +681,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-4);
     background-color: var(--md-surface-2);
     box-shadow: inset 2px 0 0 var(--dcm-tone);
   }
@@ -714,7 +714,7 @@
   .md-dcm-code-glyph {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 14px;
   }
 
@@ -748,14 +748,14 @@
     grid-template-columns: 30px 190px 240px minmax(0, 1fr);
     grid-template-areas: "no id how use";
     align-items: start;
-    gap: 8px 14px;
-    padding: 11px 16px 12px;
+    gap: var(--md-space-2) var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
   .md-dcm-code-no {
     grid-area: no;
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 15px;
     font-weight: 600;
@@ -811,8 +811,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    padding: 8px 16px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
     background-color: var(--md-surface-2);
     box-shadow: inset 2px 0 0 var(--dcm-tone);
   }
@@ -844,14 +844,14 @@
   .md-dcm-weak-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) var(--md-space-4);
   }
 
   .md-dcm-weak-card {
     grid-column: span 2;
     min-width: 0;
-    padding: 11px 12px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -864,7 +864,7 @@
   .md-dcm-weak-head {
     display: flex;
     align-items: baseline;
-    gap: 7px;
+    gap: var(--md-space-1-5);
   }
 
   .md-dcm-weak-no {
@@ -882,8 +882,8 @@
 
   .md-dcm-weak-mod {
     display: inline-flex;
-    margin-top: 5px;
-    padding: 2px 6px;
+    margin-top: var(--md-space-1);
+    padding: var(--md-space-0-5) var(--md-space-1-5);
     border: 1px solid color-mix(in srgb, var(--dcm-tone) 45%, var(--md-border));
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-fg-muted);
@@ -892,7 +892,7 @@
   }
 
   .md-dcm-weak-text {
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg);
     font-size: var(--md-text-sm);
     line-height: 1.7;
@@ -903,13 +903,13 @@
   .md-dcm-chain {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-dcm-chain-row {
     display: grid;
     align-items: stretch;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-dcm-chain-row[data-side="tx"] {
@@ -933,7 +933,7 @@
 
   .md-dcm-chain-card {
     min-width: 0;
-    padding: 10px 11px 11px;
+    padding: var(--md-space-2-5) var(--md-space-2-5) var(--md-space-2-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -951,7 +951,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-dcm-chain-no {
@@ -965,7 +965,7 @@
   }
 
   .md-dcm-chain-name {
-    margin: 6px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     color: var(--md-fg);
     font-size: 15px;
     font-weight: 600;
@@ -973,7 +973,7 @@
   }
 
   .md-dcm-chain-text {
-    margin: 5px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-sm);
     line-height: 1.6;
@@ -983,8 +983,8 @@
   .md-dcm-channel {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-left: 38px;
+    gap: var(--md-space-2-5);
+    padding-left: var(--md-space-8);
     color: var(--md-fg-muted);
   }
 
@@ -1029,7 +1029,7 @@
       grid-template-areas:
         "no id glyph glyph"
         "no text text text";
-      gap: 6px 12px;
+      gap: var(--md-space-1-5) var(--md-space-3);
     }
 
     .md-dcm-code {
@@ -1037,7 +1037,7 @@
       grid-template-areas:
         "no id how"
         "no id use";
-      gap: 4px 12px;
+      gap: var(--md-space-1) var(--md-space-3);
     }
 
     .md-dcm-weak-grid {
@@ -1085,7 +1085,7 @@
 
     .md-dcm-pair-body {
       grid-template-columns: minmax(0, 1fr);
-      gap: 6px;
+      gap: var(--md-space-1-5);
     }
 
     .md-dcm-pair-arrow {
@@ -1094,7 +1094,7 @@
     }
 
     .md-dcm-pair-node {
-      padding: 8px 10px 9px;
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     }
 
     .md-dcm-node-text {
@@ -1103,7 +1103,7 @@
     }
 
     .md-dcm-ladder-legend {
-      padding: 8px 13px 9px;
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2);
     }
 
     .md-dcm-ladder-note {
@@ -1112,7 +1112,7 @@
     }
 
     .md-dcm-tier-head {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-panel-pad);
     }
 
     .md-dcm-tier-count {
@@ -1131,8 +1131,8 @@
         "no id"
         "no glyph"
         "no text";
-      gap: 5px 10px;
-      padding: 9px 13px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-dcm-scheme-name {
@@ -1156,7 +1156,7 @@
 
     .md-dcm-formulas {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-dcm-formula[data-wide="1"] {
@@ -1171,17 +1171,17 @@
     }
 
     .md-dcm-formula[data-wide="1"] .md-dcm-formula-readout {
-      margin-top: 7px;
+      margin-top: var(--md-space-1-5);
       font-size: 18px;
     }
 
     .md-dcm-formula[data-wide="1"] .md-dcm-formula-figure {
       height: 72px;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
 
     .md-dcm-formula[data-wide="1"] .md-dcm-formula-text {
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
 
     .md-dcm-formula-name {
@@ -1193,7 +1193,7 @@
     }
 
     .md-dcm-code-family-head {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-space-3);
     }
 
     .md-dcm-code-family-count {
@@ -1206,12 +1206,12 @@
         "no id"
         "no how"
         "no use";
-      gap: 5px 10px;
-      padding: 9px 13px 10px;
+      gap: var(--md-space-1) var(--md-space-2-5);
+      padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2-5);
     }
 
     .md-dcm-weak-group-head {
-      padding: 8px 13px;
+      padding: var(--md-space-2) var(--md-panel-pad);
     }
 
     .md-dcm-weak-group-count {
@@ -1220,7 +1220,7 @@
 
     .md-dcm-weak-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px 13px;
+      padding: var(--md-space-3) var(--md-space-3);
     }
 
     .md-dcm-weak-card,
@@ -1241,7 +1241,7 @@
     .md-dcm-chain-row[data-side="tx"],
     .md-dcm-chain-row[data-side="rx"] {
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-dcm-chain-row-label {

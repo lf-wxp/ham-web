@@ -266,12 +266,6 @@ S9.bpGroup = (g) => {
   </section>`;
 };
 
-S9.bpReadout = (value, label, note) => `<div class="s9-bp-readout">
-  <span class="s9-label">${label}</span>
-  <b>${value}</b>
-  <span class="s9-note">${note}</span>
-</div>`;
-
 /* ---------- 页面 ---------- */
 
 S9.B.pg_bandplan = () => {
@@ -293,33 +287,33 @@ S9.B.pg_bandplan = () => {
     </div>
     <div class="s9-bp-head-side">${S9.bpRack()}</div>
   </div>
-  <div class="s9-bp-readouts" ${S9.attrI(2)}>
-    ${S9.bpReadout(C.bands, '波段', '135.7 kHz – 440 MHz')}
-    ${S9.bpReadout(C.segs, '模式子段', '2200m – 70cm')}
-    ${S9.bpReadout(C.windows, '题库窗口', '15m 已扣除信标保护带')}
-    ${S9.bpReadout(C.avoids, '避让段', '卫星 · 弱信号')}
-  </div>`;
+  ${F.readoutStrip('bp', [
+    [C.bands, '波段', '135.7 kHz – 440 MHz'],
+    [C.segs, '模式子段', '2200m – 70cm'],
+    [C.windows, '题库窗口', '15m 已扣除信标保护带'],
+    [C.avoids, '避让段', '卫星 · 弱信号'],
+  ], 2, 'label-first')}`;
 
   /* ---------- 01 题库频率窗口 ---------- */
   const windows = `${F.panel('', '', `
     <p class="s9-bp-intro">这 ${C.windows} 条窗口供答题参考。40m、20m 和 15m 的窗口起点低于正册中的话务段起点。电台护栏和日志体检按正册判断，不能仅凭题库窗口决定在哪个频率发射。</p>
     <div class="s9-bp-window-list">${S9.BP_WINDOWS.map(S9.bpWindowRow).join('')}</div>
     <div class="s9-bp-panel-foot">${F.note('15m 窗口不包含 21.150 MHz 信标两侧各 500 Hz 的保护带（21.1495–21.1505 MHz）。红色缺口标出这段范围。')}</div>
-  `, { className: 's9-bp-windows', attrs: `aria-label="01 题库频率窗口" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 题库频率窗口 / MODE WINDOWS', `${C.windows} 条 · 15m 已扣保护带`) })}`;
+  `, { className: 's9-bp-windows', attrs: `aria-label="01 题库频率窗口" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 题库频率窗口 / MODE WINDOWS', `${C.windows} 条 · 15m 已扣保护带`) })}`;
 
   /* ---------- 02 要让开哪 ---------- */
   const avoids = `${F.panel('', '', `
     <p class="s9-bp-intro">与 01 相反：这些区段留给卫星业余业务或弱信号优先使用，话音与其他通信应主动避让。10m 的 29.3–29.51 正好解释了 01 里 SSB 上限 29.300 与 FM 下限 29.510 之间的空档。</p>
     <div class="s9-bp-avoid-list">${S9.BP_AVOIDS.map(S9.bpAvoidRow).join('')}</div>
     <div class="s9-bp-panel-foot">${F.note('来源 AVOID_RANGES；卫星专用段（题库 LK1031–LK1033）与本地避让段（LK0171–LK0172）分开登记，同一波段有几段就列几行。')}</div>
-  `, { className: 's9-bp-avoids', attrs: `aria-label="02 要让开哪" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 要让开哪 / AVOID RANGES', `${C.avoids} 条 · 卫星 / 弱信号`) })}`;
+  `, { className: 's9-bp-avoids', attrs: `aria-label="02 要让开哪" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 要让开哪 / AVOID RANGES', `${C.avoids} 条 · 卫星 / 弱信号`) })}`;
 
   /* ---------- 03 逐波段正册 ---------- */
   const register = `${F.panel('', '', `
     <p class="s9-bp-intro">${C.bands} 个波段按频率分成 4 组；组内保持 core 表顺序。每行是一条子段：左侧色条是机读模式类别，正文逐字照录；轨道按子段频率跨度等比，窄段不在轨内写字。</p>
     ${S9.BP_GROUPS.map(S9.bpGroup).join('')}
     <div class="s9-bp-panel-foot">${F.note('子段文案是知识库正文（中文原文为 key），页面用 kt_tracked 订阅词典；色条与轨道宽度只做扫读，不替代原文。')}</div>
-  `, { className: 's9-bp-register', attrs: `aria-label="03 逐波段正册" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 逐波段正册 / SEGMENT REGISTER', `${C.bands} 波段 · ${C.segs} 子段 · 按频率分组`) })}`;
+  `, { className: 's9-bp-register', attrs: `aria-label="03 逐波段正册" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 逐波段正册 / SEGMENT REGISTER', `${C.bands} 波段 · ${C.segs} 子段 · 按频率分组`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -343,7 +337,7 @@ S9.B.pg_bandplan = () => {
         <p class="s9-note">溯源行属于本页；上方两块由路由外壳追加。页脚不复制条文，也不画假按钮。</p>
       </div>
     </div>
-  `, { className: 's9-bp-after', attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-bp-after', attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -381,7 +375,7 @@ S9.B.pg_bandplan = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：15 波段、33 子段、7 窗口、5 避让都在；轨道保留，列表换行，不横向滚。')}
     </div>
     <div class="s9-bp-layouts-foot">${F.note('本页无输入、筛选、排序、详情、判分或本地存储；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-bp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-bp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `

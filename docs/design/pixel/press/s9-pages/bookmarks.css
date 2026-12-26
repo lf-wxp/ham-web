@@ -5,5 +5,5 @@
 
 .s9-bm-toolbar { justify-content: space-between; }
 
-.s9-bm-new { display: flex; gap: 6px; flex: 1 1 240px; min-width: 240px; align-items: center; }
+.s9-bm-new { display: flex; gap: 4px; flex: 1 1 240px; min-width: 240px; align-items: center; }
 }

@@ -41,13 +41,10 @@ pub fn SatellitesPage() -> impl IntoView {
           <div class="p-4"><RotorControl aim=aim /></div>
         </section>
 
-        // 横向可滚区域必须可聚焦，否则键盘用户滚不动它（axe: scrollable-region-focusable）
         <Table
           class="min-w-[680px] text-sm"
           wrapper_class=crate::kit::card_class()
-          tabindex="0"
-          role="region"
-          aria_label=Signal::derive(move || t("radio.satellite-frequency-table"))
+          aria_label=crate::ui::TextValue::i18n("radio.satellite-frequency-table")
         >
           <TableHead>
             <TableRow>

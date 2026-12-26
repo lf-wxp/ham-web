@@ -208,7 +208,7 @@ S9.B.morse = () => {
       <span class="s9-morse-statsline-item" role="listitem"><b class="s9-mono">${total}</b><span>字符总计</span></span>
       <span class="s9-morse-statsline-note">${F.note('音调 300–1200 Hz · 音量 0–100% · Web Audio 合成，不加载音频文件。')}</span>
     </div>
-  `, { className: 's9-morse-console', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('台面 / BENCH CONTROLS', '音调 · 音量 · 试听 · 全场共用') })}`;
+  `, { className: 's9-morse-console', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('台面 / BENCH CONTROLS', '音调 · 音量 · 试听 · 全场共用') })}`;
 
   /* ---- 训练台：四路信道 ---- */
   const channel = (key, no, name, short, meta, on = false) => `<button type="button" class="s9-morse-channel" role="tab" data-act="morse-channel" data-k="${key}" data-on="${on ? 1 : 0}" aria-selected="${on}" tabindex="${on ? 0 : -1}">
@@ -360,7 +360,7 @@ S9.B.morse = () => {
           ['3', 'BG4XYZ 5NN 023', 'BG4XYZ 023', '30', '0', '3'],
           ['4', 'KP4AB 5NN 031', 'KP4AB 031', '30', '0', '3'],
         ],
-        { density: 'compact' },
+        { density: 'compact', scrollClass: 's9-morse-log-scroll', ariaLabel: '本轮日志（示意样本）' },
       )}
     </div>
     <div class="s9-morse-stage-foot"><span class="s9-note">3 轮 · 30 QSO · 呼号正确率 87% · 常错 <b class="s9-mono">M R</b> · 成绩写入 localStorage 的 morse-runner；10 个 QSO 结束后显示得分与「再来一轮」。</span></div>
@@ -502,7 +502,7 @@ S9.B.morse = () => {
       </div>
     </div>
     <div class="s9-morse-bench-foot">${F.note('同一时刻只显示一路训练；音调 / 音量在台面常驻。产品当前用 Tabs 承载，本设计改成左侧信道列。')}</div>
-  `, { className: 's9-morse-bench', attrs: `id="morse-bench" tabindex="-1" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('训练台 / TRAINER', '4 路 · 各自保留进度 · 切换不丢输入') })}`;
+  `, { className: 's9-morse-bench', attrs: `id="morse-bench" tabindex="-1" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('训练台 / TRAINER', '4 路 · 各自保留进度 · 切换不丢输入') })}`;
 
   /* ---- 码表 ---- */
   const letterRow = (entry, i) => {
@@ -536,17 +536,17 @@ S9.B.morse = () => {
       ${letterColumn(13, 25, 'N – Z', 13)}
     </div>
     <div class="s9-morse-sheet-foot">${F.note('读音只用于速查；语音字母的完整拼读见 /phonetic。')}</div>
-  `, { className: 's9-morse-sheet s9-morse-letters', attrs: `id="morse-sheet" tabindex="-1"`, rawBody: true, head: F.panelHead('字母 / LETTERS', `${letters.length} 条 · 点击试听 · 附 ITU 语音字母`) })}`;
+  `, { className: 's9-morse-sheet s9-morse-letters', attrs: `id="morse-sheet" tabindex="-1"`, flush: true, head: F.panelHead('字母 / LETTERS', `${letters.length} 条 · 点击试听 · 附 ITU 语音字母`) })}`;
 
   const digitsPanel = F.panel('', '', `
     <div class="s9-morse-cell-grid s9-morse-cell-grid--digits">${digits.map((entry) => charCell(entry)).join('')}</div>
     <div class="s9-morse-sheet-foot">${F.note('0 = 5 划，1–5 递增点，6–9 递减点。')}</div>
-  `, { className: 's9-morse-sheet s9-morse-digits', rawBody: true, head: F.panelHead('数字 / DIGITS', `${digits.length} 条 · 5 点 / 5 划`) });
+  `, { className: 's9-morse-sheet s9-morse-digits', flush: true, head: F.panelHead('数字 / DIGITS', `${digits.length} 条 · 5 点 / 5 划`) });
 
   const punctPanel = `${F.panel('', '', `
     <div class="s9-morse-cell-grid s9-morse-cell-grid--punct">${punct.map((entry) => charCell(entry, 'punct')).join('')}</div>
     <div class="s9-morse-sheet-foot">${F.note('标点与专用符号不同：AR / SK 等整组拍发，标点仍是单个字符。')}</div>
-  `, { className: 's9-morse-sheet s9-morse-punct', rawBody: true, head: F.panelHead('标点 / PUNCTUATION', `${punct.length} 条 · 点击试听`) })}`;
+  `, { className: 's9-morse-sheet s9-morse-punct', flush: true, head: F.panelHead('标点 / PUNCTUATION', `${punct.length} 条 · 点击试听`) })}`;
 
   const prosignPanel = `${F.panel('', '', `
     <div class="s9-morse-prosign-grid">
@@ -556,7 +556,7 @@ S9.B.morse = () => {
       </button>`).join('')}
     </div>
     <div class="s9-morse-sheet-foot">${F.note('专用符号整体拍发，字符间无间隔；点击按合并码播放。')}</div>
-  `, { className: 's9-morse-sheet s9-morse-prosigns', rawBody: true, head: F.panelHead('CW 专用符号 / PROSIGNS', `${prosigns.length} 个 · 整组拍发`) })}`;
+  `, { className: 's9-morse-sheet s9-morse-prosigns', flush: true, head: F.panelHead('CW 专用符号 / PROSIGNS', `${prosigns.length} 个 · 整组拍发`) })}`;
 
   const timingPanel = `${F.panel('', '', `
     <div class="s9-morse-time-list">
@@ -567,7 +567,7 @@ S9.B.morse = () => {
       </div>`).join('')}
     </div>
     <div class="s9-morse-sheet-foot">${F.note('1 点 = 1 单位；划 = 3；字符内间隔 = 1；字符间隔 = 3；词间隔 = 7。')}</div>
-  `, { className: 's9-morse-sheet s9-morse-timing', rawBody: true, head: F.panelHead('信号时值 / TIMING', '以 1 个点为基准') })}`;
+  `, { className: 's9-morse-sheet s9-morse-timing', flush: true, head: F.panelHead('信号时值 / TIMING', '以 1 个点为基准') })}`;
 
   const sheet = `<div class="s9-morse-sheet-index" ${S9.attrI(4)}>
     <span class="s9-morse-sheet-index-label s9-mono">码表 / CODE SHEET</span>
@@ -615,7 +615,7 @@ S9.B.morse = () => {
       </div>
     </div>
     <div class="s9-morse-aux-foot">${F.note('固定样本 DE；产品从 10 条随机抽 1 条，答后 900 ms 自动换题。')}</div>
-  `, { className: 's9-morse-aux-panel s9-morse-abbrev', rawBody: true, head: F.panelHead('缩语速答', `${abbrev.length} 条 · 4 选 1`) })}`;
+  `, { className: 's9-morse-aux-panel s9-morse-abbrev', flush: true, head: F.panelHead('缩语速答', `${abbrev.length} 条 · 4 选 1`) })}`;
 
   const wordPanel = `${F.panel('', '', `
     <div class="s9-morse-drill" data-morse-word data-answered="0">
@@ -642,7 +642,7 @@ S9.B.morse = () => {
       </div>
     </div>
     <div class="s9-morse-aux-foot">${F.note('单词池为 29 个 CW 常用词 / 缩语；产品随机抽词，答对后可下一题。')}</div>
-  `, { className: 's9-morse-aux-panel s9-morse-word', rawBody: true, head: F.panelHead('单词抄收', `${words.length} 词 · 18 WPM`) })}`;
+  `, { className: 's9-morse-aux-panel s9-morse-word', flush: true, head: F.panelHead('单词抄收', `${words.length} 词 · 18 WPM`) })}`;
 
   const decoderPanel = `${F.panel('', '', `
     <div class="s9-morse-decoder-head">
@@ -676,7 +676,7 @@ S9.B.morse = () => {
       </div>
     </div>
     <div class="s9-morse-aux-foot">${F.note('浏览器不提供媒体设备时显示「此浏览器无法访问麦克风」；用户拒绝授权时显示可重试的错误回执。设计板不采集麦克风。')}</div>
-  `, { className: 's9-morse-aux-panel s9-morse-decoder', attrs: `data-morse-decoder data-state="idle"`, rawBody: true, head: F.panelHead('麦克风解码 / CW DECODER', '麦克风 · 带通 · 包络 · 还原文字') })}`;
+  `, { className: 's9-morse-aux-panel s9-morse-decoder', attrs: `data-morse-decoder data-state="idle"`, flush: true, head: F.panelHead('麦克风解码 / CW DECODER', '麦克风 · 带通 · 包络 · 还原文字') })}`;
 
   const aux = `<section class="s9-morse-aux" ${S9.attrI(5)}>
     <div class="s9-morse-aux-head">
@@ -705,7 +705,7 @@ S9.B.morse = () => {
       </div>
     </div>
     <div class="s9-morse-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-morse-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-morse-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---- 状态矩阵 ---- */
   const stateCard = (tag, tone, title, body, note) => `<div class="s9-morse-state" data-tone="${tone}">
@@ -746,7 +746,7 @@ S9.B.morse = () => {
       ${stateCard('MIC', 'red', '麦克风三态', micStates, '权限失败是错误回执而不是整页失败；没有媒体设备时只禁用开始监听。')}
     </div>
     <div class="s9-morse-states-foot">${F.note('状态矩阵是设计板示意；产品真实状态由 morse_trainer / koch / cw_decoder 的信号驱动，刷新后统计保留、会话态清零。')}</div>
-  `, { className: 's9-morse-states', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '电键 · 抄收 · 发报 · 麦克风') })}`;
+  `, { className: 's9-morse-states', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '电键 · 抄收 · 发报 · 麦克风') })}`;
 
   /* ---- 数据契约 ---- */
   const contractPanel = `${F.panel('', '', `
@@ -779,7 +779,7 @@ S9.B.morse = () => {
       ${F.note('页头与面板里的 82% / 24 分 / 8 / 10 等具体读数是示意样本，不是业务读数；产品数值由本地存档与实时练习派生。')}
       ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不写 URL，只挂一次知识库词典拉取。')}
     </div>
-  `, { className: 's9-morse-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-morse-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-morse-family-body">
@@ -793,7 +793,7 @@ S9.B.morse = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-morse-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · practice 签名') })}`;
+  `, { className: 's9-morse-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · practice 签名') })}`;
 
   return `
   ${F.frame()}

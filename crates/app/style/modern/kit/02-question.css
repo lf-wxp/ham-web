@@ -32,13 +32,19 @@
   }
 
   .md-q [data-slot="card-header"] {
-    padding: 14px 18px;
+    padding: var(--md-space-3-5) var(--md-space-4);
     background-color: transparent;
     border-bottom: 1px solid var(--md-border);
   }
 
+  /* 听题页外层是 flush 壳（无 md-panel-body）：内层题卡带边框，不能贴到外层面板边框，
+     左右保持面板内距，避免双 border。 */
+  .md-panel.md-panel-flush > .space-y-3 > .md-panel.md-q {
+    margin-inline: var(--md-panel-pad);
+  }
+
   .md-q [data-slot="card-content"] {
-    padding: 18px;
+    padding: var(--md-space-4);
     font-size: var(--md-text-md);
   }
 
@@ -136,7 +142,7 @@
     flex-direction: column;
     gap: var(--md-space-3-5);
     /* 顶部留白由外层 `PageContainer` 按 `--md-page-top` 统一给，这里只留下方节奏。 */
-    padding: 0 0 16px;
+    padding: 0 0 var(--md-space-4);
   }
 
   .md-chip-row {
@@ -225,7 +231,7 @@
   }
 
   .md-chip-count {
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);
@@ -371,14 +377,14 @@
     width: 100%;
     max-width: var(--md-page-max);
     margin-inline: auto;
-    padding: 12px var(--md-page-pad);
+    padding: var(--md-space-3) var(--md-page-pad);
   }
 
   .md-bar-stats {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
   }
@@ -490,7 +496,7 @@
     align-items: center;
     justify-content: flex-start;
     gap: var(--md-space-1-5);
-    padding: 2px 0;
+    padding: var(--md-space-0-5) 0;
     border: 0;
     background: transparent;
     color: inherit;
@@ -551,7 +557,7 @@
   }
 
   .md-x-body {
-    padding: 0 16px 16px;
+    padding: 0 var(--md-space-4) var(--md-space-4);
     border-top: 1px solid var(--md-border);
     padding-top: var(--md-space-3-5);
     font-size: var(--md-text-base);
@@ -561,7 +567,7 @@
   }
 
   .md-x-body-plain {
-    padding: 0 16px 16px;
+    padding: 0 var(--md-space-4) var(--md-space-4);
   }
 
   /* 正文里的行内链接用行动色（阶梯第 2 级），不用蓝：
@@ -659,7 +665,7 @@
   }
 
   .md-weak-tag {
-    padding: 1px 8px;
+    padding: 0 var(--md-space-2);
     border-radius: var(--md-r-pill);
     border: 1px solid var(--md-orange);
     color: var(--md-accent-ink);
@@ -725,7 +731,7 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     /* 设计板 `F.answerGrid` 的格距是 4px（不是面板间 8px 的块距）。 */
     gap: var(--md-space-1);
-    margin-block: 6px 2px;
+    margin-block: var(--md-space-1-5) var(--md-space-0-5);
   }
 
   @media (min-width: 480px) {
@@ -820,7 +826,7 @@
   .md-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: var(--md-space-1-5) var(--md-space-4);
     padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
@@ -888,7 +894,7 @@
   .md-stat-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
     overflow: hidden;
@@ -997,7 +1003,7 @@
   /* 下拉 / 日期 / 时间的触发器：设计板 `.s9-pk-pop` 是「40px 外框 + 38px 内 trigger」，
      外框底色是 surface（不是输入框的 surface-2），文字 13px；整行悬停浅蓝洗底。 */
   .md-input[aria-haspopup] {
-    padding-inline: 12px;
+    padding-inline: var(--md-space-3);
     background-color: var(--md-surface);
     font-size: var(--md-text-sm);
   }
@@ -1034,7 +1040,7 @@
     display: inline-flex;
     align-items: center;
     height: var(--md-control-h);
-    padding-inline: 10px;
+    padding-inline: var(--md-space-2-5);
     border: 1px solid var(--md-border-strong);
     /* 单位和输入之间保留一条分隔线（设计板的单位块是独立一段）。 */
     border-inline-start: 1px solid var(--md-border-strong);
@@ -1104,7 +1110,7 @@
      底色比输入框浅一档（掺 60%），字族与输入框同为等宽（读数对位），但文字用正文色而非
      占位灰 —— 三处差异叠加，扫一眼就能分辨。 */
   .md-readout {
-    padding: 9px var(--md-space-3) 9px var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-2) var(--md-space-2-5);
     border-inline-start: 2px solid var(--md-accent-line);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: color-mix(in srgb, var(--md-surface-2) 60%, transparent);
@@ -1128,7 +1134,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--md-space-1-5);
-    padding: 18px;
+    padding: var(--md-space-4);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background:
@@ -1160,7 +1166,7 @@
   .md-delta-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
     overflow: hidden;
@@ -1256,7 +1262,7 @@
   .md-article {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: var(--md-space-5);
   }
 
   /* 文章内的内容块：一张安静的卡，标题在正文流里而不是色带标题栏。
@@ -1294,7 +1300,7 @@
     align-items: center;
     gap: var(--md-space-2-5);
     margin: 0;
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
     font-family: var(--md-font);
     font-size: var(--md-text-sm);
@@ -1313,7 +1319,7 @@
      表面明度承担；三角角标会盖住 10px 圆角，属于上一版的装饰语言。 */
 
   .md-panel-title {
-    margin: 0 0 16px;
+    margin: 0 0 var(--md-space-4);
     font-family: var(--md-font-display);
     font-size: 24px;
     font-weight: 720;
@@ -1341,7 +1347,7 @@
     flex-shrink: 0;
     width: 6px;
     height: 6px;
-    margin-top: 9px;
+    margin-top: var(--md-space-2);
     border-radius: var(--md-r-pill);
     background-color: var(--md-orange);
   }
@@ -1475,7 +1481,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-1);
-    margin-inline-start: 8px;
+    margin-inline-start: var(--md-space-2);
     font-size: var(--md-text-base);
     font-weight: 560;
   }
@@ -1502,7 +1508,7 @@
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-pill);
     box-shadow: none;
-    padding: 2px 9px;
+    padding: var(--md-space-0-5) var(--md-space-2);
     font-size: var(--md-text-xs);
     color: var(--md-fg-muted);
   }
@@ -1588,7 +1594,7 @@
 
   .md-search-key {
     flex-shrink: 0;
-    padding: 1px 7px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-pill);
     font-family: var(--md-font-mono);
@@ -1650,7 +1656,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     display: none;
     align-items: stretch;
     gap: var(--md-space-1);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    padding: var(--md-space-1-5) var(--md-space-2) calc(var(--md-space-1-5) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--md-border);
     background-color: color-mix(in srgb, var(--md-bg) 88%, transparent);
     -webkit-backdrop-filter: blur(16px);
@@ -1662,7 +1668,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     flex: 1;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     /* 324px 宽 (`320 − 左右 8`) 分成五格后每格约 60px：
        西语的 `Conocimiento` / `Herramientas` 必然放不下一行。给 `hyphens: auto`
        走「音节断 + 连字符」，比现在的硬断（`Conoci / miento`）好读，
@@ -1670,7 +1676,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     hyphens: auto;
     text-wrap: balance;
     line-height: 1.2;
-    padding: 7px 4px;
+    padding: var(--md-space-1-5) var(--md-space-1);
     border: 0;
     border-radius: var(--md-r-md);
     background: transparent;
@@ -1752,7 +1758,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-2-5);
-    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    padding: var(--md-space-3-5) var(--md-space-4) calc(var(--md-space-3-5) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--md-border);
     background-color: var(--md-surface);
   }
@@ -1775,7 +1781,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-3-5);
-    padding: 10px 14px;
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface);
@@ -1797,7 +1803,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     font-size: var(--md-text-xs);
     font-weight: 400;
     color: var(--md-fg-muted);
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     flex: none;
   }
 }
@@ -1841,7 +1847,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-2-5);
-    padding: 10px 14px;
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -1858,7 +1864,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     display: flex;
     flex-direction: column;
     gap: var(--md-space-3-5);
-    padding: 14px;
+    padding: var(--md-space-3-5);
   }
 
   .md-practice-rig-spread {
@@ -2026,7 +2032,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
 @layer components {
   /* 底栏：设计板内凹面板（`.s9-panel--inset`，padding 12px 14px）。 */
   .md-practice-foot {
-    padding: 12px 14px;
+    padding: var(--md-space-3) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface-2);
@@ -2066,7 +2072,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     border-color: var(--md-blue);
     background-color: color-mix(in srgb, var(--md-blue) 8%, var(--md-surface-2));
     border-top: 2px solid var(--md-accent);
-    padding-top: 11px;
+    padding-top: var(--md-space-2-5);
   }
 
   /* 判对：只换绿描边 + 柔和绿光晕（设计板不改底色）。 */
@@ -2130,7 +2136,7 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
    ============================================================ */
 @layer components {
   .md-expl {
-    padding: 14px;
+    padding: var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
@@ -2253,7 +2259,7 @@ html[data-ui-style="modern"] :is(.md-practice, .md-exam) > .max-w-5xl {
 
 html[data-ui-style="modern"] .md-q [data-slot="card-header"] {
   position: relative;
-  padding: 14px 14px 10px;
+  padding: var(--md-space-3-5) var(--md-space-3-5) var(--md-space-2-5);
   border-bottom: 0;
   /* CARD_HEADER 是「标题 + 动作」两行网格（`grid-rows-[auto_auto]` + gap）；设计板卡头
      只有一行，现代风也不渲染朗读动作 —— 收成一行的同时去掉行距。 */
@@ -2271,7 +2277,7 @@ html[data-ui-style="modern"] .md-q [data-slot="card-header"]::after {
 }
 
 html[data-ui-style="modern"] .md-q [data-slot="card-content"] {
-  padding: 14px;
+  padding: var(--md-space-3-5);
 }
 
 html[data-ui-style="modern"] .md-q [data-slot="question-stem"] {
@@ -2352,7 +2358,7 @@ html[data-ui-style="modern"] .md-rig-tuner .md-rig-slider .md-slider-bubble {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-4);
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
   }
 
   .md-exam-head-label {
@@ -2473,7 +2479,7 @@ html[data-ui-style="modern"] .md-rig-tuner .md-rig-slider .md-slider-bubble {
     display: flex;
     align-items: center;
     gap: var(--md-space-3);
-    padding-block: 10px;
+    padding-block: var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     font-size: var(--md-text-sm);
   }

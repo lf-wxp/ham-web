@@ -222,7 +222,7 @@ S9.B.pg_rbn = () => {
       </div>
     </div>
     <div class="s9-rbn-query-foot">${F.note('呼号输入与「查询」是唯一的用户动作；没有筛选、排序或分页。板上冻结在已查询态，按钮「监听中…」与失败 / 空态见「状态」块。')}</div>
-  `, { className: 's9-rbn-query', attrs: `aria-labelledby="rbn-query-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 查询台 / LISTEN', '一次查询 = 一次实时监听') })}`;
+  `, { className: 's9-rbn-query', attrs: `aria-labelledby="rbn-query-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 查询台 / LISTEN', '一次查询 = 一次实时监听') })}`;
 
   /* ---------- 02 方位覆盖 ---------- */
   const rows = agg.sectors.map((stat, i) => {
@@ -251,19 +251,19 @@ S9.B.pg_rbn = () => {
         </div>
         <div class="s9-rbn-cover-side">
           <p class="s9-rbn-total">参与统计 <b class="s9-mono">${agg.total}</b> 条（网格无效的已跳过）</p>
-          <div class="s9-rbn-tw" tabindex="0" role="region" aria-label="扇区统计表（可横向滚动）">
+          <ham-scroll-region class="s9-rbn-tw">
             <table class="s9-tbl s9-rbn-tbl" data-density="compact">
               <caption class="s9-sr-only">8 个扇区的报告数、平均 SNR 与分布</caption>
               <thead><tr><th scope="col">方向</th><th scope="col" data-num="1">报告数</th><th scope="col" data-num="1">平均 SNR</th><th scope="col">分布</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
-          </div>
+          </ham-scroll-region>
           <p class="s9-rbn-hint">这批数据只有接收台呼号：方位由 DXCC 实体中心换算成 4 位网格得到，属粗定位，不能当真实站点方位。</p>
         </div>
       </div>
     </div>
     <div class="s9-rbn-cover-foot">${F.note('波段胶囊只在结果里出现 2 个以上波段时显示（产品同款条件）；选中波段在新结果里消失时回落「全部」。平均 SNR 是 dB 的算术平均，只作相对强弱参考。RBN 报告无时间戳：本页不画时段分布，也不把报告堆到 0 点。')}</div>
-  `, { className: 's9-rbn-cover', attrs: `aria-labelledby="rbn-cover-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 方位覆盖 / SECTOR SCOPE', '8 × 45° · 全部波段 · 粗方位') })}`;
+  `, { className: 's9-rbn-cover', attrs: `aria-labelledby="rbn-cover-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 方位覆盖 / SECTOR SCOPE', '8 × 45° · 全部波段 · 粗方位') })}`;
 
   /* ---------- 03 信标报告 ---------- */
   const reports = `${F.panel('', '', `
@@ -272,7 +272,7 @@ S9.B.pg_rbn = () => {
         <h3 class="s9-rbn-h" id="rbn-reports-h">信标报告（${P.spots} 条）</h3>
         <span class="s9-rbn-reports-meta s9-mono">${P.modes} 种模式 · ${P.bands} 个波段</span>
       </div>
-      <div class="s9-rbn-tw s9-rbn-reports-desktop" tabindex="0" role="region" aria-label="信标报告表（可横向滚动）">
+      <ham-scroll-region class="s9-rbn-tw s9-rbn-reports-desktop">
         <table class="s9-tbl s9-rbn-tbl s9-rbn-reports-tbl" data-density="compact">
           <caption class="s9-sr-only">信标报告：到达序号、信标台、频率、波段、模式、SNR 与 WPM</caption>
           <thead><tr>
@@ -291,7 +291,7 @@ S9.B.pg_rbn = () => {
             </tr>`).join('')}
           </tbody>
         </table>
-      </div>
+      </ham-scroll-region>
       <ol class="s9-rbn-report-list" aria-label="信标报告 ${P.spots} 条">
         ${S9.RBN_SPOTS.map((s, i) => `<li class="s9-rbn-report">
           <span class="s9-rbn-report-top">
@@ -309,7 +309,7 @@ S9.B.pg_rbn = () => {
       </ol>
     </div>
     <div class="s9-rbn-reports-foot">${F.note('01–12 是 telnet 到达顺序，不是时间戳、不是排名；同一信标台重复上报时照实保留（一条 = 一次报告），不做去重。表格 / 列表都不排序、不分页，也没有详情层。')}</div>
-  `, { className: 's9-rbn-reports', attrs: `aria-labelledby="rbn-reports-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 信标报告 / REPORTS', `${P.spots} 条 · 按到达顺序 · 最多 ${P.max} 条`) })}`;
+  `, { className: 's9-rbn-reports', attrs: `aria-labelledby="rbn-reports-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 信标报告 / REPORTS', `${P.spots} 条 · 按到达顺序 · 最多 ${P.max} 条`) })}`;
 
   /* ---------- 04 口径与来源 ---------- */
   const notes = [
@@ -337,7 +337,7 @@ S9.B.pg_rbn = () => {
       <span class="s9-rbn-after-key s9-mono">页尾 / AFTER</span>
       <p>本路由未登记 <b class="s9-mono">topic_quiz::TOPIC_TOPS</b> 与 <b class="s9-mono">related::RELATED</b>：页尾既没有「自测 3 题」也没有「相关主题」。PSK Reporter 把 RBN 列为相关，反向不成立。</p>
     </div>
-  `, { className: 's9-rbn-notes', attrs: `aria-labelledby="rbn-notes-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 口径与来源 / NOTES', '4 条口径 · 1 个端点') })}`;
+  `, { className: 's9-rbn-notes', attrs: `aria-labelledby="rbn-notes-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 口径与来源 / NOTES', '4 条口径 · 1 个端点') })}`;
 
   /* ---------- 状态矩阵 ---------- */
   const stateRows = [
@@ -359,7 +359,7 @@ S9.B.pg_rbn = () => {
       )}
     </div>
     <div class="s9-rbn-panel-foot">${F.note('本页没有本地存储、没有历史、没有第二次请求；「监听中」不清空旧结果，是产品现状，本方案保留。')}</div>
-  `, { className: 's9-rbn-states', rawBody: true, head: F.panelHead('状态矩阵 / STATES', '8 态 · 文案逐字照录') })}`;
+  `, { className: 's9-rbn-states', flush: true, head: F.panelHead('状态矩阵 / STATES', '8 态 · 文案逐字照录') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-rbn-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
@@ -377,7 +377,7 @@ S9.B.pg_rbn = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '本路由不在 TOPIC_TOPS / RELATED 的键里：页尾只有来源条与口径，不画自测与相关主题，也不画假按钮。', 'after')}
     </div>
     <div class="s9-rbn-layouts-foot">${F.note('本页只有两种版式输入：呼号与结果。没有加载骨架、没有详情抽屉、没有收藏 / 分享 / 导出 / 打印；状态只剩上表 8 态与三档重排。')}</div>
-  `, { className: 's9-rbn-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个无外壳页尾') })}`;
+  `, { className: 's9-rbn-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个无外壳页尾') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractRows = [
@@ -403,7 +403,7 @@ S9.B.pg_rbn = () => {
       ${F.note(contract.note)}
       ${F.note('方位盘、序号、分布条、覆盖扇区读数与「本次查询」读数都是版式层：core 只有 8 扇区计数 / 均值与总条数；派生层不改写任何报告字段。')}
     </div>
-  `, { className: 's9-rbn-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rbn-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -421,7 +421,7 @@ S9.B.pg_rbn = () => {
       )}
     </div>
     <div class="s9-rbn-panel-foot">${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}</div>
-  `, { className: 's9-rbn-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · 实时数据', 'toolLive 族 · 需后端 · 可降级') })}`;
+  `, { className: 's9-rbn-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · 实时数据', 'toolLive 族 · 需后端 · 可降级') })}`;
 
   return `
   ${F.frame()}

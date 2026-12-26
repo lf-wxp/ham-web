@@ -29,14 +29,11 @@ use ham_web_core::aurora::{AU_CHAIN, AU_FORECAST_META, AURORA_BANDS, AURORA_FORE
 use crate::data::kt_tracked;
 use crate::i18n::{tf, tp};
 use crate::kit_modern::knowledge_parts::translated;
+use crate::kit_modern::knowledge_parts::{
+  concept_count_text, short_tip_count_text as tip_count_text,
+};
 
 pub(crate) use page::ModernAuroraPage;
-
-/// 概念计数：`6 概念`（复用既有计数词条，带复数）。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
 
 /// 波段计数：`4 波段`（带复数）。
 pub(super) fn band_count_text(count: usize) -> String {
@@ -48,12 +45,6 @@ pub(super) fn band_count_text(count: usize) -> String {
 pub(super) fn indicator_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.au-indicator-count", count, &[&n])
-}
-
-/// 要点计数：`5 要点`（复用既有计数词条，带复数）。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
 }
 
 /// 02 波段台面板口径：`4 个波段 · 50 → 432 MHz`（频率跨度由 `AURORA_BANDS` 派生；

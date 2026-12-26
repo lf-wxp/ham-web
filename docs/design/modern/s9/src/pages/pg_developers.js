@@ -529,7 +529,7 @@ S9.B.pg_developers = () => {
     <p class="s9-dev-intro-p">「接入约定」六条按产品原序排成两列；右侧是「配额与鉴权」的两档配额与缓存读数。条款与两段配额原文一句不改，表头、条号与配额条长只服务扫读。</p>
     <div class="s9-dev-connect">${terms}${quota}</div>
     <div class="s9-dev-foot">${F.note(`约定 12 段与配额 2 段逐字照录 crates/app/src/pages/developers.rs 的 CONVENTIONS 与两段配额文案；${Q.anon} / ${Q.keyed} / ${Q.cache} 三个数值来自 api_v1 的三个常量。C1–C6、×${ratio}、${Math.round(Q.anon / Q.keyed * 100)}% / 100% 条长与 ANON / KEY 标签是呈现派生，不构成额外承诺。`)}</div>
-  `, { className: 's9-dev-connect-panel', attrs: `aria-labelledby="dev-connect-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.connect, `${C.conventions} 条约定 · 2 档配额 · 1 份 OpenAPI · ${Q.cache}s 缓存`) })}`;
+  `, { className: 's9-dev-connect-panel', attrs: `aria-labelledby="dev-connect-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.connect, `${C.conventions} 条约定 · 2 档配额 · 1 份 OpenAPI · ${Q.cache}s 缓存`) })}`;
 
   /* ---------- 02 端点柜 ---------- */
   const bay = `${F.panel('', '', `
@@ -537,7 +537,7 @@ S9.B.pg_developers = () => {
     <p class="s9-dev-intro-p">「接口清单」的十二个端点按 core 的展示顺序挂进五类标签；标签内顺序仍是原序。每张端口卡给出编号、路径、一句话说明、查询参数与示例地址；参数行保留类型与必填 / 可选，示例地址就是产品页上的可点击链接。</p>
     <div class="s9-dev-bay">${S9.DEV_TAGS.map(S9.devTagRack).join('')}</div>
     <div class="s9-dev-foot">${F.note(`${C.endpoints} 个端点（路径 / 标签 / 说明 / 参数 / 示例）与 ${C.params} 个参数（名称 / 类型 / 必填 / 说明）逐字照录 api_v1::ENDPOINTS；标签 / 说明 / 参数说明经知识库词典翻译（${C.translated} 个译键，枚举串 lowpass / highpass / bandpass / bandstop 不译）。E01–E12、T1–T5 与 NO QUERY 是呈现派生。`)}</div>
-  `, { className: 's9-dev-bay-panel', attrs: `aria-labelledby="dev-bay-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.bay, `${C.endpoints} 个端点 · ${C.tags} 类标签 · ${C.params} 个参数 · 全部 GET`) })}`;
+  `, { className: 's9-dev-bay-panel', attrs: `aria-labelledby="dev-bay-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.bay, `${C.endpoints} 个端点 · ${C.tags} 类标签 · ${C.params} 个参数 · 全部 GET`) })}`;
 
   /* ---------- 03 错误码 ---------- */
   const faults = `${F.panel('', '', `
@@ -545,7 +545,7 @@ S9.B.pg_developers = () => {
     <p class="s9-dev-intro-p">四条错误码照录契约表；HTTP 状态与 code 并排，说明句不改写。灯色只区分类别，不表示严重级别。</p>
     <div class="s9-dev-faults" role="list" aria-label="四个错误码">${S9.DEV_ERRORS.map(S9.devFault).join('')}</div>
     <div class="s9-dev-foot">${F.note('4 个错误码（HTTP / code / 说明）逐字照录 api_v1::ERROR_CODES；PARAM / PATH / QUOTA / SERVICE 摘词与灯色是呈现派生。错误响应形（{ "error": { "code", "message" } }）已在 C3 约定里，不在此重复。')}</div>
-  `, { className: 's9-dev-faults-panel', attrs: `aria-labelledby="dev-faults-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.faults, `${C.errors} 个错误码 · 400 → 500 · 429 带 Retry-After`) })}`;
+  `, { className: 's9-dev-faults-panel', attrs: `aria-labelledby="dev-faults-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.faults, `${C.errors} 个错误码 · 400 → 500 · 429 带 Retry-After`) })}`;
 
   /* ---------- 04 适用边界 ---------- */
   const scope = `${F.panel('', '', `
@@ -553,7 +553,7 @@ S9.B.pg_developers = () => {
     <p class="s9-dev-intro-p">四条说明照录产品页；左侧编号与摘词只帮助扫读。最后一条是静态托管的边界：文档可读，接口不可用。</p>
     <div class="s9-dev-scope" role="list" aria-label="四条说明">${S9.DEV_NOTES.map(S9.devScopeNote).join('')}</div>
     <div class="s9-dev-foot">${F.note('4 条说明逐字照录 developers.rs::NOTES；N1–N4 与「首批范围 / 上线节奏 / 模型口径 / 静态托管」是从同一句摘出的标签，不是新增结论，也不承诺上线时间。')}</div>
-  `, { className: 's9-dev-scope-panel', attrs: `aria-labelledby="dev-scope-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.scope, `${C.notes} 条说明 · 1 条静态托管边界`) })}`;
+  `, { className: 's9-dev-scope-panel', attrs: `aria-labelledby="dev-scope-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(T.scope, `${C.notes} 条说明 · 1 条静态托管边界`) })}`;
 
   /* ---------- 05 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -580,7 +580,7 @@ S9.B.pg_developers = () => {
       </div>
     </div>
     <div class="s9-dev-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-dev-after', attrs: `aria-labelledby="dev-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 0 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-dev-after', attrs: `aria-labelledby="dev-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 0 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -632,7 +632,7 @@ S9.B.pg_developers = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 12 个端点、5 类标签与 28 个参数；路径、示例与长句换行不截断，页面与卡片内都不横向滚。')}
     </div>
     <div class="s9-dev-layouts-foot">${F.note('本页没有输入、筛选、排序、搜索、收藏、详情、下载（除 OpenAPI 链接）、评分或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dev-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
+  `, { className: 's9-dev-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -667,7 +667,7 @@ S9.B.pg_developers = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.tags} 标签 + ${C.endpoints} 端点说明 + ${C.params} 参数说明 + ${C.errors} 错误说明；其中 ${C.translated} 段有 en / es 译文，枚举串 lowpass / highpass / bandpass / bandstop 不译。${Q.anon} / ${Q.keyed} / ${Q.cache} 与 ${ratio}× 只复述常量，不换算成功率、流量或时长承诺。`)}
     ${F.note('页尾相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL，也不检查示例地址是否在线。')}
-  `, { className: 's9-dev-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dev-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -689,7 +689,7 @@ S9.B.pg_developers = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页尺寸与逐项对照见 docs/design/modern/s9-open-api-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-dev-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-dev-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -707,7 +707,7 @@ S9.B.pg_developers = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dev-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · API PATCH BAY', 'advanced 族 · 静态契约') })}`;
+  `, { className: 's9-dev-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · API PATCH BAY', 'advanced 族 · 静态契约') })}`;
 
   return `
   ${F.frame()}

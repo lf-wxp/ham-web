@@ -355,7 +355,7 @@ S9.B.pg_portable_map = () => {
     <h3 class="s9-sr-only" id="ppm-console-h">激活图台：世界地图、图例、口径与按编号排列的本机台账</h3>
     <p class="s9-ppm-intro">读数、地图与台账共用同一份日志快照：先把日志里的本台编号去重，再逐个换成坐标。地图只画已经取到坐标的点；失败留在台账，不把「取不到」写成「没有」。</p>
     <div class="s9-ppm-work">${map}${rail}</div>
-  `, { className: 's9-ppm-console', attrs: `aria-labelledby="ppm-console-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.console, `${S9.ppmPad(C.mapped)} 标记 · ${S9.ppmPad(C.failed)} 未定位 · ${S9.ppmPad(C.refs)} 编号`) })}`;
+  `, { className: 's9-ppm-console', attrs: `aria-labelledby="ppm-console-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.console, `${S9.ppmPad(C.mapped)} 标记 · ${S9.ppmPad(C.failed)} 未定位 · ${S9.ppmPad(C.refs)} 编号`) })}`;
 
   const stateCard = (label, tone, title, body, extra) => `<div class="s9-ppm-demo" data-tone="${tone}">
     <span class="s9-ppm-demo-label s9-mono">${label}</span>
@@ -401,7 +401,7 @@ S9.B.pg_portable_map = () => {
       ${layoutCard('平板', 'violet', '≤ 900px', '页头与图台纵排；台账移到地图下方，内部滚动取消。')}
       ${layoutCard('手机', 'gold', '360 / 390 / 480', '读数 2×2；台账行折成两段，坐标换行；页面级零横向溢出。')}
     </div>
-  `, { className: 's9-ppm-states', attrs: `aria-labelledby="ppm-states-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.states, `${states.length} 条状态 · ${C.layouts} 档版式`) })}`;
+  `, { className: 's9-ppm-states', attrs: `aria-labelledby="ppm-states-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.states, `${states.length} 条状态 · ${C.layouts} 档版式`) })}`;
 
   const after = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="ppm-after-h">页尾：来源原文与未登记外壳块</h3>
@@ -411,7 +411,7 @@ S9.B.pg_portable_map = () => {
       <div><span class="s9-mono">相关主题 · 0 条</span><p>related::RELATED 未登记 /portable-map，导航里出现本页只是其它页面的相关项。</p></div>
       <div><span class="s9-mono">溯源 · 未挂载</span><p>页面未挂 ProvenanceNote；来源与后端口径写在图台页脚与数据契约面板。</p></div>
     </div>
-  `, { className: 's9-ppm-after', attrs: `aria-labelledby="ppm-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-ppm-after', attrs: `aria-labelledby="ppm-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-ppm-scroll" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -437,7 +437,7 @@ S9.B.pg_portable_map = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('板内 10 条日志 / 8 个编号 / 6 个定位 / 2 个未定位是示意样本；真实条数来自本机 logbook，页面不补足、不排序、不改写上游字段。')}
-  `, { className: 's9-ppm-contract', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ppm-contract', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const changed = [
     ['第一屏', '标题 + 副标题 + 「已激活 N 个」，直接是一张 1132×566 地图', '判读头 + 坐标闸门 + 4 项读数 + 地图与台账同屏'],
@@ -458,7 +458,7 @@ S9.B.pg_portable_map = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('逐项口径见 docs/design/modern/s9-portable-map-page-redesign.md §1.1、§6；本页只改呈现，不改日志、接口、地图或外壳行为。')}
-  `, { className: 's9-ppm-changed', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-ppm-changed', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-ppm-scroll" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -475,7 +475,7 @@ S9.B.pg_portable_map = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ppm-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 本地日志 + 远端坐标') })}`;
+  `, { className: 's9-ppm-family', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'toolMap 族 · 本地日志 + 远端坐标') })}`;
 
   return `
   ${F.frame()}

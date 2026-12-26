@@ -239,7 +239,7 @@ S9.B.pg_mfsk_decode = () => {
       </div>
     </div>
     <div class="s9-mfk-panel-foot">${F.note('子模式、中心频率与边带三项共同决定能否解出可读文本；中心频率留空是默认路径，手填时在参数构建阶段校验范围。')}</div>
-  `, { className: 's9-mfk-setup', attrs: `aria-labelledby="mfk-setup-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.modes} 子模式 · 中心频率可留空 · 边带 2 态`) })}`;
+  `, { className: 's9-mfk-setup', attrs: `aria-labelledby="mfk-setup-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 调谐 / SETUP', `${C.modes} 子模式 · 中心频率可留空 · 边带 2 态`) })}`;
 
   /* ---------- 02 收件口：空闲拖放区 + 读取 / 解码 / 错误三态 ---------- */
   const mini = (state, body) => `<div class="s9-mfk-mini" data-kind="${state.key}">
@@ -299,7 +299,7 @@ S9.B.pg_mfsk_decode = () => {
       </div>
     </div>
     <div class="s9-mfk-panel-foot">${F.note('空闲态是唯一可操作区；读取 / 解码 / 错误三态是同一区域的静态快照，产品每次只显示一种。读取和解码都显示已用时与取消，取消后回到空闲。')}</div>
-  `, { className: 's9-mfk-intake', attrs: `aria-labelledby="mfk-intake-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
+  `, { className: 's9-mfk-intake', attrs: `aria-labelledby="mfk-intake-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 收件口 / INTAKE', '空闲 · 读取 · 解码 · 错误') })}`;
 
   /* ---------- 03 结果与回执 ---------- */
   const result = `${F.panel('', '', `
@@ -376,7 +376,7 @@ MFSK16 测试文本 · 第二行
       </div>
     </div>
     <div class="s9-mfk-panel-foot">${F.note('文件名、正文、中心频率、交织深度、跟踪修正与图片都来自 Worker；recording.wav、示例文本、示例读数与示例图片只画版式，不是产品预置数据。没有复制 / 下载音频 / 分享按钮；图片的「下载 PNG」是产品既有能力。')}</div>
-  `, { className: 's9-mfk-result', attrs: `aria-labelledby="mfk-result-h"`, rawBody: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换上传区') })}`;
+  `, { className: 's9-mfk-result', attrs: `aria-labelledby="mfk-result-h"`, flush: true, head: F.panelHead('03 结果 / RESULT', '结果态 · 替换上传区') })}`;
 
   const receipt = (e, i) => F.receiptRow('mfk', { ...e, src: e.source }, { index: i });
 
@@ -387,7 +387,7 @@ MFSK16 测试文本 · 第二行
       <div class="s9-mfk-local">${F.tag('Web Worker')}${F.tag('音频不上传', { tone: 'green' })}${F.tag(`${C.limit} 上限`)}</div>
     </div>
     <div class="s9-mfk-panel-foot">${F.note('错误文案逐字来自界面词典与会话实现；文件过大在读取前拦截，中心频率在参数构建时校验，超时与失败来自会话。页面不提供重试按钮，重新选择文件即可。')}</div>
-  `, { className: 's9-mfk-receipts', attrs: `aria-labelledby="mfk-receipts-h"`, rawBody: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 种错误 · 逐字照录`) })}`;
+  `, { className: 's9-mfk-receipts', attrs: `aria-labelledby="mfk-receipts-h"`, flush: true, head: F.panelHead('回执 / RECEIPTS', `${C.errors} 种错误 · 逐字照录`) })}`;
 
   const deck = `<div class="s9-mfk-deck" ${S9.attrI(4)}>${result}${receipts}</div>`;
 
@@ -411,7 +411,7 @@ MFSK16 测试文本 · 第二行
       </div>
     </div>
     <div class="s9-mfk-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-mfk-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-mfk-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态与空态 ---------- */
   const states = [
@@ -455,7 +455,7 @@ MFSK16 测试文本 · 第二行
       ${layoutCard('状态', 'gold', '5 种', '空闲 → 读取 → 解码 → 结果；错误是并列分支。产品每次只显示一种，设计板并置快照。', 'states')}
     </div>
     <div class="s9-mfk-layouts-foot">${F.note('本页没有筛选、排序、详情抽屉、历史、收藏、导出或复制；「状态」只有会话状态机与版式重排。')}</div>
-  `, { className: 's9-mfk-layouts-panel', attrs: `data-mfk-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
+  `, { className: 's9-mfk-layouts-panel', attrs: `data-mfk-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -487,7 +487,7 @@ MFSK16 测试文本 · 第二行
     ${F.note(contract.note)}
     ${F.note('子模式短写、收信条件卡、五态快照、遥测与图片块都是版式层：核心提供的是 MFSK_MODES 的 11 个值与 Worker 返回的 text / centerHz / depth / clockPpm / driftHzPerS / pictures；不新增波特、带宽、频率或自动识别。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-mfk-contract', attrs: `data-mfk-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mfk-contract', attrs: `data-mfk-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -512,7 +512,7 @@ MFSK16 测试文本 · 第二行
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-mfsk-decoder-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-mfk-changed', attrs: `data-mfk-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
+  `, { className: 's9-mfk-changed', attrs: `data-mfk-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 14 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -530,7 +530,7 @@ MFSK16 测试文本 · 第二行
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mfk-family', attrs: `data-mfk-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
+  `, { className: 's9-mfk-family', attrs: `data-mfk-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 单文件解码') })}`;
 
   return `
   ${F.frame()}

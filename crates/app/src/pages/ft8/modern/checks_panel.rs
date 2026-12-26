@@ -19,7 +19,6 @@ pub(super) fn ChecksPanel() -> impl IntoView {
     <ModernPanel
       class="md-ft8-checks"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.ft8-checks-panel")
       meta=TextValue::from(Signal::derive(checks_meta_text))
     >

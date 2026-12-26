@@ -244,12 +244,7 @@ S9.B.pg_kiss_tnc = () => {
     </aside>
   </div>`;
 
-  const link = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-link-h">链路 / LINK</span>
-      <span class="s9-panel-meta s9-label">01 · Web Serial · 连接 TNC / Direwolf</span>
-    </div>
-    <div class="s9-kiss-link-body">
+  const link = `${F.panel('', '', `<div class="s9-kiss-link-body">
       <div class="s9-kiss-link-cell">
         <span class="s9-kiss-cell-label s9-label">INTERFACE / 接口</span>
         <strong class="s9-kiss-cell-main">Web Serial</strong>
@@ -277,15 +272,9 @@ S9.B.pg_kiss_tnc = () => {
         <span class="s9-kiss-cell-note">主动断开不报丢失</span>
       </div>
     </div>
-    <div class="s9-kiss-link-foot">${F.note('接口、波特率、状态与动作四格同屏；连接按钮打开浏览器端口选择框，取消选择不报错。浏览器不支持 Web Serial 时只保留说明，不渲染连接按钮。')}</div>
-  `, { className: 's9-kiss-link', rawBody: true, attrs: `aria-labelledby="kiss-link-h" ${S9.attrI(2)}`, tag: 'section' })}`;
+    <div class="s9-kiss-link-foot">${F.note('接口、波特率、状态与动作四格同屏；连接按钮打开浏览器端口选择框，取消选择不报错。浏览器不支持 Web Serial 时只保留说明，不渲染连接按钮。')}</div>`, { head: F.panelHead(`链路 / LINK`, `01 · Web Serial · 连接 TNC / Direwolf`, { id: 'kiss-link-h' }), flush: true, className: 's9-kiss-link', attrs: `aria-labelledby="kiss-link-h" ${S9.attrI(2)}`, tag: 'section' })}`;
 
-  const rxPanel = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-rx-h">收信 / RX CONSOLE</span>
-      <span class="s9-panel-meta s9-label">02 · 最多 50 帧 · 最新在上</span>
-    </div>
-    <div class="s9-kiss-rx-bar">
+  const rxPanel = `${F.panel('', '', `<div class="s9-kiss-rx-bar">
       <span class="s9-kiss-live"><i aria-hidden="true"></i>LISTENING</span>
       <span class="s9-mono">${rx.length} / 50 FRAME</span>
       <span class="s9-kiss-legend"><b>UI</b> 已解析 <b>RAW</b> 原始载荷</span>
@@ -293,15 +282,9 @@ S9.B.pg_kiss_tnc = () => {
     <ol class="s9-kiss-log" aria-label="收到的帧，最新在上">
       ${rx.map(S9.kissFrameRow).join('')}
     </ol>
-    <div class="s9-kiss-rx-foot">${F.note('每行给出 KISS 字节数、UI / RAW 归类与完整字节；hex 不再只藏在悬停提示里。列表最多保留 50 帧，断开后保留；本轮为示意样本。')}</div>
-  `, { className: 's9-kiss-rx', rawBody: true, attrs: `aria-labelledby="kiss-rx-h" ${S9.attrI(3)}`, tag: 'section' })}`;
+    <div class="s9-kiss-rx-foot">${F.note('每行给出 KISS 字节数、UI / RAW 归类与完整字节；hex 不再只藏在悬停提示里。列表最多保留 50 帧，断开后保留；本轮为示意样本。')}</div>`, { head: F.panelHead(`收信 / RX CONSOLE`, `02 · 最多 50 帧 · 最新在上`, { id: 'kiss-rx-h' }), flush: true, className: 's9-kiss-rx', attrs: `aria-labelledby="kiss-rx-h" ${S9.attrI(3)}`, tag: 'section' })}`;
 
-  const txPanel = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-tx-h">发信 / TX COMPOSER</span>
-      <span class="s9-panel-meta s9-label">03 · AX.25 UI · KISS 0xC0</span>
-    </div>
-    <div class="s9-kiss-tx-form">
+  const txPanel = `${F.panel('', '', `<div class="s9-kiss-tx-form">
       ${F.field({
         id: 'kiss-tx-src',
         label: '源呼号',
@@ -355,15 +338,9 @@ S9.B.pg_kiss_tnc = () => {
       <span class="s9-kiss-tx-hint">离线可预览；发送需要串口</span>
       ${F.btn('发送', { variant: 'accent', noArrow: true, extra: 'data-kiss-act="send"' })}
     </div>
-    <div class="s9-kiss-tx-foot">${F.note('预览与发送共用同一份 KISS 字节；呼号非法或信息域超过 2032 字节时预览为空、发送不可用，原因就地显示，不再只把按钮置灰。')}</div>
-  `, { className: 's9-kiss-tx', rawBody: true, attrs: `aria-labelledby="kiss-tx-h" ${S9.attrI(4)}`, tag: 'section' })}`;
+    <div class="s9-kiss-tx-foot">${F.note('预览与发送共用同一份 KISS 字节；呼号非法或信息域超过 2032 字节时预览为空、发送不可用，原因就地显示，不再只把按钮置灰。')}</div>`, { head: F.panelHead(`发信 / TX COMPOSER`, `03 · AX.25 UI · KISS 0xC0`, { id: 'kiss-tx-h' }), flush: true, className: 's9-kiss-tx', attrs: `aria-labelledby="kiss-tx-h" ${S9.attrI(4)}`, tag: 'section' })}`;
 
-  const stationPanel = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-station-h">台站 / STATION PLOT</span>
-      <span class="s9-panel-meta s9-label">04 · APRS 未压缩位置 · 只解 ! = / @</span>
-    </div>
-    <div class="s9-kiss-tally" role="list" aria-label="APRS 位置分类计数">
+  const stationPanel = `${F.panel('', '', `<div class="s9-kiss-tally" role="list" aria-label="APRS 位置分类计数">
       ${tally.map(S9.kissTallyCell).join('')}
     </div>
     <div class="s9-kiss-station-body">
@@ -383,15 +360,9 @@ S9.B.pg_kiss_tnc = () => {
         </div>
       </div>
     </div>
-    <div class="s9-kiss-station-foot">${F.note('只解未压缩位置。压缩位置与 Mic-E 没有解码器，只计数、不猜坐标；位置带模糊空格或数值越界的算「格式不合」。同一呼号的不同 SSID 按不同台站处理，每个台站只画最近一次位置。')}</div>
-  `, { className: 's9-kiss-stations', rawBody: true, attrs: `aria-labelledby="kiss-station-h" ${S9.attrI(5)}`, tag: 'section' })}`;
+    <div class="s9-kiss-station-foot">${F.note('只解未压缩位置。压缩位置与 Mic-E 没有解码器，只计数、不猜坐标；位置带模糊空格或数值越界的算「格式不合」。同一呼号的不同 SSID 按不同台站处理，每个台站只画最近一次位置。')}</div>`, { head: F.panelHead(`台站 / STATION PLOT`, `04 · APRS 未压缩位置 · 只解 ! = / @`, { id: 'kiss-station-h' }), flush: true, className: 's9-kiss-stations', attrs: `aria-labelledby="kiss-station-h" ${S9.attrI(5)}`, tag: 'section' })}`;
 
-  const after = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-after-h">页尾 / AFTER</span>
-      <span class="s9-panel-meta s9-label">外壳块 · 本页无自测 / 无相关主题</span>
-    </div>
-    <div class="s9-kiss-after-body">
+  const after = `${F.panel('', '', `<div class="s9-kiss-after-body">
       <div class="s9-kiss-after-cell">
         <span class="s9-kiss-after-no s9-mono">01</span>
         <div class="s9-kiss-after-main"><h3>自测 3 题</h3><span class="s9-kiss-after-state">不出现</span></div>
@@ -408,8 +379,7 @@ S9.B.pg_kiss_tnc = () => {
         <p class="s9-note">页面未调用 use_no_site_footer，页脚由站点外壳承担；本页没有溯源行，设计板不画页脚。</p>
       </div>
     </div>
-    <div class="s9-kiss-after-foot">${F.note('页尾块由 main_content.rs 追加；本页两个外壳块都因路由未登记而不出现，设计板只标位置，不复制题目、不画假入口。')}</div>
-  `, { className: 's9-kiss-after', rawBody: true, attrs: `aria-labelledby="kiss-after-h" ${S9.attrI(6)}`, tag: 'section' })}`;
+    <div class="s9-kiss-after-foot">${F.note('页尾块由 main_content.rs 追加；本页两个外壳块都因路由未登记而不出现，设计板只标位置，不复制题目、不画假入口。')}</div>`, { head: F.panelHead(`页尾 / AFTER`, `外壳块 · 本页无自测 / 无相关主题`, { id: 'kiss-after-h' }), flush: true, className: 's9-kiss-after', attrs: `aria-labelledby="kiss-after-h" ${S9.attrI(6)}`, tag: 'section' })}`;
 
   const states = [
     ['浏览器无 Web Serial', '接口格显示「当前浏览器不支持 Web Serial」；灯灰；不渲染连接按钮', 'role=status'],
@@ -423,12 +393,7 @@ S9.B.pg_kiss_tnc = () => {
     ['预览空态', '不显示 hex；发送 disabled；就地给出呼号非法 / 信息过长的既有文案', 'aria-invalid=true'],
   ];
 
-  const layouts = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-layout-h">版式与状态 / LAYOUT &amp; STATES</span>
-      <span class="s9-panel-meta s9-label">3 档重排 · 9 个真实状态</span>
-    </div>
-    <div class="s9-kiss-layout-grid">
+  const layouts = `${F.panel('', '', `<div class="s9-kiss-layout-grid">
       ${S9.kissLayoutCard('桌面', '', '≥ 1100px', '页头左文右状态卡；链路四格横排；收信 7 / 发信 5 并排；台站地图 7 / 台站簿 5。', 'desktop')}
       ${S9.kissLayoutCard('平板', 'blue', '721–1099px', '页头纵排；链路 2×2；收信与发信单列；台站地图在上、台站簿在下。', 'tablet')}
       ${S9.kissLayoutCard('窄屏', 'blue', '≤ 720px', '全部单列；链路四格纵排；收信日志固定高度可滚；地图 2:1 通栏；台站行两行网格。', 'mobile')}
@@ -437,15 +402,9 @@ S9.B.pg_kiss_tnc = () => {
     <div class="s9-kiss-states-table">
       ${F.table(['状态', '画面与文字', 'ARIA'], states, { density: 'compact' })}
     </div>
-    <div class="s9-kiss-layout-foot">${F.note('本页状态全部来自真实分支（Web Serial 可用性、opening、connected、error、RxRow 空、StationBook 空、preview 空）；设计板只画版式重排，不画假加载。')}</div>
-  `, { className: 's9-kiss-layouts', rawBody: true, attrs: `aria-labelledby="kiss-layout-h"`, tag: 'section' })}`;
+    <div class="s9-kiss-layout-foot">${F.note('本页状态全部来自真实分支（Web Serial 可用性、opening、connected、error、RxRow 空、StationBook 空、preview 空）；设计板只画版式重排，不画假加载。')}</div>`, { head: F.panelHead(`版式与状态 / LAYOUT &amp; STATES`, `3 档重排 · 9 个真实状态`, { id: 'kiss-layout-h' }), flush: true, className: 's9-kiss-layouts', attrs: `aria-labelledby="kiss-layout-h"`, tag: 'section' })}`;
 
-  const contractPanel = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-contract-h">数据契约 / DATA CONTRACT</span>
-      <span class="s9-panel-meta s9-label">${contract.availability}</span>
-    </div>
-    <div class="s9-kiss-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
+  const contractPanel = `${F.panel('', '', `<div class="s9-kiss-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
       ${F.table(
         ['契约项', '内容', '来源 / 判定', '状态'],
         [
@@ -470,15 +429,9 @@ S9.B.pg_kiss_tnc = () => {
         { density: 'compact' },
       )}
     </div>
-    ${F.note(contract.note)}
-  `, { className: 's9-kiss-contract', rawBody: true, attrs: `aria-labelledby="kiss-contract-h"`, tag: 'section' })}`;
+    ${F.note(contract.note)}`, { head: F.panelHead(`数据契约 / DATA CONTRACT`, `${contract.availability}`, { id: 'kiss-contract-h' }), flush: true, className: 's9-kiss-contract', attrs: `aria-labelledby="kiss-contract-h"`, tag: 'section' })}`;
 
-  const family = `${F.panel('', '', `
-    <div class="s9-panel-head">
-      <span class="s9-panel-title" id="kiss-family-h">族级参考 / FAMILY REFERENCE · toolCalc</span>
-      <span class="s9-panel-meta s9-label">计算与解码族 · 工具工作台</span>
-    </div>
-    <div class="s9-kiss-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
+  const family = `${F.panel('', '', `<div class="s9-kiss-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
       ${F.table(
         ['维度', '内容'],
         [
@@ -491,8 +444,7 @@ S9.B.pg_kiss_tnc = () => {
         { density: 'compact' },
       )}
     </div>
-    ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-kiss-family', rawBody: true, attrs: `aria-labelledby="kiss-family-h"`, tag: 'section' })}`;
+    ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}`, { head: F.panelHead(`族级参考 / FAMILY REFERENCE · toolCalc`, `计算与解码族 · 工具工作台`, { id: 'kiss-family-h' }), flush: true, className: 's9-kiss-family', attrs: `aria-labelledby="kiss-family-h"`, tag: 'section' })}`;
 
   return `
   ${F.frame()}

@@ -8,7 +8,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernDataReadout;
+use crate::kit_modern::{ModernDataReadout, ModernPanelBody};
 use crate::ui::{Progress, TextValue};
 
 /// 关卡状态面板。读数口径都来自 `RouteSummary`，面板里不再自己算百分比 / 满分格数。
@@ -27,7 +27,7 @@ pub(super) fn SavePanel(summary: RouteSummary) -> impl IntoView {
       title=Signal::derive(|| t("rpg.save-panel"))
       meta=ViewFn::from(|| t("rpg.save-meta"))
     >
-      <div class="flex flex-col gap-3 p-3.5">
+      <ModernPanelBody stack=true>
         <div class="flex items-baseline justify-between gap-3">
           <span class="md-label">{move || t("rpg.route-progress")}</span>
           <span class="md-mono md-sm">{format!("{cleared} / {total}")}</span>
@@ -54,7 +54,7 @@ pub(super) fn SavePanel(summary: RouteSummary) -> impl IntoView {
           />
         </div>
         <p class="md-muted md-sm">{move || t("rpg.save-note")}</p>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

@@ -68,7 +68,7 @@
   /* ---------- 波段架 ---------- */
   .md-bp-rack {
     width: 100%;
-    padding: var(--md-space-2-5) var(--md-space-3) 9px;
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -79,7 +79,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2);
-    padding-bottom: 7px;
+    padding-bottom: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -90,7 +90,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 3px 9px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     padding: var(--md-space-1-5) 0 var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -114,7 +114,7 @@
 
   .md-bp-rack-rows {
     display: grid;
-    gap: 1px;
+    gap: 0;
   }
 
   .md-bp-rack-row {
@@ -152,7 +152,7 @@
   }
 
   .md-bp-rack-note {
-    margin: 7px 0 0;
+    margin: var(--md-space-1-5) 0 0;
     padding-top: var(--md-space-1-5);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
@@ -160,48 +160,11 @@
     line-height: 1.5;
   }
 
-  /* ---------- 4 项读数 ---------- */
-  .md-bp-readouts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--md-space-2-5);
-  }
-
-  .md-bp-readout {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 9px 11px var(--md-space-2);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-r-sm);
-    background-color: var(--md-surface);
-  }
-
-  .md-bp-readout .md-label {
-    font-size: var(--md-text-3xs);
-    letter-spacing: .04em;
-  }
-
-  .md-bp-readout b {
-    display: block;
-    margin: var(--md-space-0-5) 0 1px;
-    color: var(--md-fg);
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .md-bp-readout-note {
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-3xs);
-    line-height: 1.4;
-  }
-
   /* ---------- 面板通用 ---------- */
   .md-bp-intro {
     max-width: 96ch;
     margin: 0;
-    padding: 11px var(--md-space-3-5) var(--md-space-0-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-0-5);
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -217,7 +180,7 @@
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);
     gap: var(--md-space-3-5);
-    padding: 13px 0;
+    padding: var(--md-space-3) 0;
     border-top: 1px solid var(--md-border);
   }
 
@@ -229,7 +192,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+    gap: var(--md-space-1);
     padding-top: var(--md-space-0-5);
   }
 
@@ -250,7 +213,7 @@
     display: inline-flex;
     align-items: center;
     height: 18px;
-    padding: 0 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -348,7 +311,7 @@
   .md-bp-avoid {
     display: grid;
     grid-template-columns: 64px 170px minmax(0, 1fr);
-    gap: 3px var(--md-space-3);
+    gap: var(--md-space-0-5) var(--md-space-3);
     padding: var(--md-space-3) 0;
     border-top: 1px solid var(--md-border);
   }
@@ -387,7 +350,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--md-space-1) 9px;
+    gap: var(--md-space-1) var(--md-space-2);
     margin: 0 calc(-1 * var(--md-space-3-5));
     padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-2);
     border-top: 1px solid var(--md-border-strong);
@@ -442,7 +405,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 9px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
   }
 
@@ -504,7 +467,7 @@
   .md-bp-bar {
     display: flex;
     height: 9px;
-    margin: 9px 0 var(--md-space-0-5);
+    margin: var(--md-space-2) 0 var(--md-space-0-5);
     overflow: hidden;
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface-3);
@@ -542,7 +505,7 @@
   .md-bp-segdot {
     width: 4px;
     height: 14px;
-    margin-top: 3px;
+    margin-top: var(--md-space-0-5);
     border-radius: calc(var(--md-r-xs) - 3px);
   }
 
@@ -629,14 +592,7 @@
 
     .md-bp-rack-rows {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 22px;
-    }
-  }
-
-  /* ---------- 小屏平板 ---------- */
-  @media (width < 900px) {
-    .md-bp-readouts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--md-space-5);
     }
   }
 
@@ -701,10 +657,6 @@
 
   /* ---------- 手机 ---------- */
   @media (width < 480px) {
-    .md-bp-readout b {
-      font-size: 20px;
-    }
-
     .md-bp-band-name {
       font-size: var(--md-text-md);
     }
@@ -714,17 +666,17 @@
     }
 
     .md-bp-intro {
-      padding: 9px 13px 0;
+      padding: var(--md-space-2) var(--md-space-3) 0;
       font-size: var(--md-text-xs);
     }
 
     .md-bp-window-list,
     .md-bp-avoid-list {
-      padding: 0 13px;
+      padding: 0 var(--md-space-3);
     }
 
     .md-bp-group-head {
-      padding: var(--md-space-2-5) 13px var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-2);
     }
   }
 }

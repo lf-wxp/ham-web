@@ -259,7 +259,7 @@ S9.B.pg_special_prop = () => {
   const paths = `${F.panel('', '', `
     <div class="s9-sp-groups">${S9.SP_GROUPS.map(S9.spGroup).join('')}</div>
     <div class="s9-sp-paths-foot">${F.note('按路径所在层重排：A 地外（EME / 卫星转发）、B 电离层（流星余迹 / 极光）、C 对流层（对流层散射 / 波导）。原文顺序为 EME → 流星余迹 → 极光 → 对流层散射 → 波导 → 卫星转发，内容逐字照录。分层、编码、峰值标签与剖面是呈现派生，不是高度、频率或链路预算读数。')}</div>
-  `, { className: 's9-sp-paths', attrs: `aria-label="01 六条路径" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 六条路径 / SIX PATHS', `${P.modes} 方式 · ${P.groups} 层 · 原文照录`) })}`;
+  `, { className: 's9-sp-paths', attrs: `aria-label="01 六条路径" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 六条路径 / SIX PATHS', `${P.modes} 方式 · ${P.groups} 层 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -284,7 +284,7 @@ S9.B.pg_special_prop = () => {
       </div>
     </div>
     <div class="s9-sp-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-sp-after', attrs: `aria-label="页尾位置" ${S9.attrI(3)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-sp-after', attrs: `aria-label="页尾位置" ${S9.attrI(3)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-sp-wire" data-layout="${kind}" aria-hidden="true">
@@ -306,7 +306,7 @@ S9.B.pg_special_prop = () => {
       ${layoutCard('页尾', 'blue', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-sp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-sp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-sp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -331,7 +331,7 @@ S9.B.pg_special_prop = () => {
     ${F.note(contract.note)}
     ${F.note('分层、编码、峰值标签、路径剖面与读法键都是版式层：core 只有 6 条原文（18 段字符串）；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-sp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -349,7 +349,7 @@ S9.B.pg_special_prop = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-sp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

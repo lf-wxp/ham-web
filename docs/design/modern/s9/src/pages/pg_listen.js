@@ -111,10 +111,9 @@ S9.B.pg_listen = () => {
     </div>
     ${transport}
     ${behaviorNotes}
-  `, { className: 's9-listen-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('接收机 / LISTEN RECEIVER', 'A 类 · 35 题 · 板内固定在「朗读解析」阶段') })}`;
+  `, { className: 's9-listen-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('接收机 / LISTEN RECEIVER', 'A 类 · 35 题 · 板内固定在「朗读解析」阶段') })}`;
 
   const question = `${F.panel('', '', `
-    <div class="s9-panel-body s9-listen-q" data-source="public/questions/A.json" data-contract="QuestionItem">
       <div class="s9-listen-q-head">
         <span class="s9-listen-q-lead"><span class="s9-mono">P 1.1.1</span> 无线电管理法规体系 <span aria-hidden="true">/</span> <span class="s9-mono">Q 12</span></span>
         <span class="s9-listen-q-meta s9-mono">A 类 · 多选</span>
@@ -126,8 +125,7 @@ S9.B.pg_listen = () => {
         <span class="s9-label">解析 / EXPLAIN</span>
         <p>本题是「文件 + 制定机构」双问组合题：A 是条例名称，C 是制定机构；B 名称不规范，D 是执行机构。</p>
       </div>
-    </div>
-  `, { attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('题面 / CURRENT ITEM', '只读 · 不记作答 · 答案已公布') })}`;
+    `, { bodyClassName: 's9-listen-q', bodyAttrs: 'data-source="public/questions/A.json" data-contract="QuestionItem"', attrs: `${S9.attrI(3)}`, head: F.panelHead('题面 / CURRENT ITEM', '只读 · 不记作答 · 答案已公布') })}`;
 
   const tuning = F.panel('调谐 / TUNING', '改动即时保存 · 下一题生效', `
     <div class="s9-listen-tune" data-source="listen-settings" data-contract="Settings">
@@ -176,8 +174,7 @@ S9.B.pg_listen = () => {
   `, { attrs: S9.attrI(4) });
 
   const states = F.panel('状态 / STATES', '默认进入已暂停 · 暂停后从本题开头重读', `
-    <div class="s9-listen-states">
-      ${F.table(['状态', '阶段轨', '题面', '主按钮', '说明'], [
+    ${F.table(['状态', '阶段轨', '题面', '主按钮', '说明'], [
         ['已暂停（初始）', '—', '答案隐藏', '开始听题', '位置已保存；再次开始从本题开头重读'],
         ['朗读题目', '01 进行中', '答案隐藏', '暂停', '题干与选项逐段朗读'],
         ['思考中', '02 进行中', '答案隐藏', '暂停', '静默 3 / 5 / 8 / 12 秒；页面不显示剩余秒数'],
@@ -186,8 +183,7 @@ S9.B.pg_listen = () => {
         ['语音不可用', '—', '题面仍可读', '开始听题（禁用）', '保留现有告警；不朗读、不自动跳题'],
         ['加载中', '—', '加载题目中…', '禁用', '首次进入或切换题源'],
         ['题源为空', '—', '这里还没有题目。', '禁用', '换一个题源；不补示例题'],
-      ], { density: 'compact', monoFirstCol: false, monoCols: [1] })}
-    </div>
+    ], { scrollClass: 's9-listen-states', ariaLabel: '听题状态', density: 'compact', monoFirstCol: false, monoCols: [1] })}
     ${F.note('阶段轨是播放状态，不是可拖动进度；暂停后不保留阶段位置。')}
   `, { attrs: S9.attrI(5) });
 

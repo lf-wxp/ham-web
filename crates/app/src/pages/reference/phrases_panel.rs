@@ -24,7 +24,7 @@ pub(super) fn PhrasesPanel() -> impl IntoView {
       <Table
         density=TableDensity::Compact
         wrapper_class="md-table-fit"
-        aria_label=Signal::derive(move || t("exam.reference-phrases-panel"))
+        aria_label=crate::ui::TextValue::i18n("exam.reference-phrases-panel")
       >
         <TableHead>
           <TableRow>

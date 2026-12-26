@@ -23,7 +23,7 @@ pub(super) fn AvoidRangesTable() -> impl IntoView {
     <section class=crate::kit::card_class()>
       <h2 class=crate::kit::card_title_class()>{move || t("knowledge.avoid-ranges")}</h2>
       <Table
-        aria_label=Signal::derive(move || t("knowledge.avoid-ranges"))
+        aria_label=crate::ui::TextValue::i18n("knowledge.avoid-ranges")
         class="min-w-[560px]"
       >
         <TableHead>

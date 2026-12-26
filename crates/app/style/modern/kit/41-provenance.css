@@ -12,8 +12,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 8px;
-    padding: 2px 4px;
+    gap: var(--md-space-1-5) var(--md-space-2);
+    padding: var(--md-space-0-5) var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.55;

@@ -23,7 +23,7 @@ pub(super) fn SourcesPanel() -> impl IntoView {
       <Table
         density=TableDensity::Compact
         wrapper_class="md-table-fit"
-        aria_label=Signal::derive(move || t("exam.reference-sources-panel"))
+        aria_label=crate::ui::TextValue::i18n("exam.reference-sources-panel")
       >
         <TableHead>
           <TableRow>

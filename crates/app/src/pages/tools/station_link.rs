@@ -421,7 +421,7 @@ pub(super) fn StationLink() -> impl IntoView {
             // 不要给 `Table` 再套一层 `div.sm:col-span-2`（会把整页撑出手机宽度，见
             // `atu_synth.rs` 的同一条注释）：跨列写进 `wrapper_class`。
             <Table
-              aria_label=Signal::derive(move || t("tools.station-link-table"))
+              aria_label=crate::ui::TextValue::i18n("tools.station-link-table")
               class="min-w-[320px]"
               wrapper_class="border sm:col-span-2"
               density=TableDensity::Compact

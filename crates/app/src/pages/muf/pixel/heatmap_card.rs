@@ -11,8 +11,8 @@ use crate::cn::cn;
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf, tp};
 use crate::ui::{
-  BarMeter, BarSize, Button, ControlSize, Input, InputType, NumberField, ProgressTone, Size,
-  Slider, Tooltip, Variant,
+  BarMeter, BarSize, Button, ControlSize, Input, InputType, NumberField, ProgressTone,
+  ScrollRegion, Size, Slider, TextValue, Tooltip, Variant,
 };
 
 const NOTE: &str = "text-xs text-muted-foreground";
@@ -238,7 +238,7 @@ pub(super) fn HeatmapCard() -> impl IntoView {
         let rows = StoredValue::new(m.rows);
         view! {
           <div class="space-y-3 px-4 pb-4">
-            <div class="overflow-x-auto">
+            <ScrollRegion class="overflow-x-auto" aria_label=TextValue::i18n("knowledge.muf-scroll-aria")>
               <div class="min-w-[560px] space-y-0.5">
                 <div class="flex items-center gap-0.5">
                   <div class="w-12 shrink-0"></div>
@@ -308,7 +308,7 @@ pub(super) fn HeatmapCard() -> impl IntoView {
                   .collect_view()
                   })}
               </div>
-            </div>
+            </ScrollRegion>
 
             <div class="flex flex-wrap items-center gap-3">
               <Button

@@ -145,9 +145,10 @@ pub(super) fn ModernQsoPanel(
             </div>
 
             <Table
+              wrapper_class="md-table-edge"
               class="md-table-middle min-w-[860px]"
               density=crate::ui::TableDensity::Compact
-              aria_label=Signal::derive(move || t("log.qso-log-panel"))
+              aria_label=TextValue::i18n("log.qso-log-panel")
             >
               <TableHead>
                 <TableRow>

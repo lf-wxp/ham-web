@@ -257,7 +257,7 @@ S9.B.pg_meteor_scatter = () => {
     <h3 class="s9-sr-only" id="ms-c-h">核心概念：4 条</h3>
     <div class="s9-ms-concept-grid">${S9.MS_CONCEPTS.map(c => F.conceptCard('ms', c, { monoLabel: true })).join('')}</div>
     <div class="s9-ms-concepts-foot">${F.note('四条按 core 源顺序：机制 → 模式 → 波段 → 余迹；右侧读法键只摘原文里的数字与词（数秒到数十秒 / 15 秒 / 50 与 144 MHz / 十几秒）。')}</div>
-  `, { className: 's9-ms-concepts', attrs: `aria-labelledby="ms-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-ms-concepts', attrs: `aria-labelledby="ms-c-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 流星雨年历 ---------- */
   const year = `${F.panel('', '', `
@@ -267,14 +267,14 @@ S9.B.pg_meteor_scatter = () => {
     <div class="s9-ms-sh-head s9-mono" aria-hidden="true"><span>S</span><span>流星雨 / 峰值时段 / 说明</span></div>
     <ol class="s9-ms-showers">${S9.MS_SHOWERS.map(S9.msShowerRow).join('')}</ol>
     <div class="s9-ms-year-foot">${F.note('源顺序即月份顺序（1 → 12 月）；「峰值时段」与「说明」逐字照录 core，S1–S6 与读法键只摘原文里的编码、ZHR 与短语。')}</div>
-  `, { className: 's9-ms-year', attrs: `aria-labelledby="ms-y-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 流星雨年历 / SHOWER YEAR', `主要流星雨 · ${P.showers} 场 · 按峰值月份`) })}`;
+  `, { className: 's9-ms-year', attrs: `aria-labelledby="ms-y-h" ${S9.attrI(3)}`, bodyClassName: '', tag: 'section', head: F.panelHead('02 流星雨年历 / SHOWER YEAR', `主要流星雨 · ${P.showers} 场 · 按峰值月份`) })}`;
 
   /* ---------- 03 操作要点 ---------- */
   const ops = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="ms-o-h">操作要点：4 条</h3>
     <ol class="s9-ms-ops-list">${S9.MS_TIPS.map(t => F.tipRow('ms', t)).join('')}</ol>
     <div class="s9-ms-ops-foot">${F.note('四条按 core 源顺序；标签「时机 / 频点 / 交换 / 几何」只摘每条正文里的词，不新增步骤。末条已写明 95km 余迹区不适用灰线概念。')}</div>
-  `, { className: 's9-ms-ops', attrs: `aria-labelledby="ms-o-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-ms-ops', attrs: `aria-labelledby="ms-o-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 操作要点 / OPERATING', `${P.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 04 活动日历出口 ---------- */
   const exit = `${F.panel('', '', `
@@ -289,7 +289,7 @@ S9.B.pg_meteor_scatter = () => {
       <div class="s9-ms-exit-route s9-mono"><b>${escText(S9.MS_EXIT.route)}</b><span>活动日历</span></div>
     </div>
     <div class="s9-ms-exit-foot">${F.note('出口是产品页现有的唯一操作（一个指向 /events 的站内链接）；本板把它呈现为 44px 高的跳转，不新增第二个入口。')}</div>
-  `, { className: 's9-ms-exit', attrs: `aria-labelledby="ms-x-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(`04 ${S9.MS_EXIT.title} / NEXT PEAKS`, '活动日历 · 站内跳转') })}`;
+  `, { className: 's9-ms-exit', attrs: `aria-labelledby="ms-x-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(`04 ${S9.MS_EXIT.title} / NEXT PEAKS`, '活动日历 · 站内跳转') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-ms-wire" data-layout="${kind}" aria-hidden="true">
@@ -311,7 +311,7 @@ S9.B.pg_meteor_scatter = () => {
       ${layoutCard('页尾', 'blue', '无外壳块', '本路由未登记 TOPIC_TOPS / RELATED；页尾只有 04 活动日历出口，不画自测与相关主题。', 'after')}
     </div>
     <div class="s9-ms-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与年历标尺的显隐。')}</div>
-  `, { className: 's9-ms-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾出口') })}`;
+  `, { className: 's9-ms-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾出口') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -338,7 +338,7 @@ S9.B.pg_meteor_scatter = () => {
     ${F.note(contract.note)}
     ${F.note(`年历落点、S1–S6 编码、剖面与读法键都是版式层：core 只有 4 条概念、6 场流星雨与 4 条要点（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题未登记，因此本页不追加外壳块；活动日历出口属于本页原有内容，不是外壳能力。')}
-  `, { className: 's9-ms-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ms-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -356,7 +356,7 @@ S9.B.pg_meteor_scatter = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ms-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-ms-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

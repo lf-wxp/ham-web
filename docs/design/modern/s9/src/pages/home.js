@@ -270,11 +270,10 @@ S9.B.home = () => `
 
     <div class="s9-cols" style="--cols: 1fr 1fr" ${S9.attrI(4)} data-home-reveal="1" data-reveal-key="rec">
       ${F.panel('', '', `
-        <div class="s9-panel-body" style="padding: 0">
           <div class="s9-task-row">${F.led('rx', '已完成')}<span>分类练题 20 题</span>${F.note('12 min')}<span class="s9-task-arrow">${F.iconSvg('chevronRight', { className: 's9-ico-inline' })}</span></div>
           <div class="s9-task-row">${F.led('tx', '待发射')}<span>今日挑战</span>${F.note('10 题')}<span class="s9-task-arrow">${F.iconSvg('chevronRight', { className: 's9-ico-inline' })}</span></div>
           <div class="s9-task-row">${F.led('info', '随时可做')}<span>错题排查</span>${F.note('32 条')}<span class="s9-task-arrow">${F.iconSvg('chevronRight', { className: 's9-ico-inline' })}</span></div>
-        </div>`, { rawBody: true, head: F.panelHead('今日开台 / 三件事', 'DAILY CHECKLIST') })}
+        `, { flush: true, head: F.panelHead('今日开台 / 三件事', 'DAILY CHECKLIST') })}
       ${F.panel('', '', `
           <div class="s9-row" style="gap: 22px"><div>${F.label('已答题数')}<div class="s9-num" style="font-size: 22px" data-count="1 284">1 284</div></div><div>${F.label('连续天数')}<div class="s9-num" style="font-size: 22px"><span data-count="18">18</span> d</div></div></div>
           ${F.waterfall(5, 28, 2)}

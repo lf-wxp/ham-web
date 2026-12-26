@@ -24,7 +24,10 @@ pub fn OrganizationsPage() -> impl IntoView {
       <PageContainer>
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("knowledge.main-organisations")}</h2>
-          <Table class="min-w-[640px] text-sm">
+          <Table
+            aria_label=crate::ui::TextValue::i18n("knowledge.main-organisations")
+            class="min-w-[640px] text-sm"
+          >
             <TableHead>
               <TableRow>
                 <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.abbreviation")}</TableHeader>

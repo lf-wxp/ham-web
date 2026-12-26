@@ -60,8 +60,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-nvis-title {
@@ -116,7 +116,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 2px 4px;
-  padding: 8px 10px;
+  padding: 8px 8px;
 }
 
 .s9-nvis-fact + .s9-nvis-fact {
@@ -153,7 +153,7 @@
 .s9-nvis-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-nvis-disc {
@@ -169,7 +169,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px 7px;
+  padding: 8px 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -177,7 +177,7 @@
 }
 
 .s9-nvis-disc-body {
-  padding: 6px 12px 0;
+  padding: 4px 12px 0;
 }
 
 .s9-nvis-disc-svg {
@@ -237,7 +237,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 2px 6px;
+  margin: 0 2px 4px;
   color: var(--muted);
   font-size: 10.5px;
 }
@@ -278,8 +278,8 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 2px 6px;
-  padding: 6px 10px 7px;
+  gap: 2px 4px;
+  padding: 4px 8px 8px;
 }
 
 .s9-nvis-disc-cell + .s9-nvis-disc-cell {
@@ -304,7 +304,7 @@
 
 .s9-nvis-disc-note {
   margin: 0;
-  padding: 0 10px 9px;
+  padding: 0 8px 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -405,7 +405,7 @@
 .s9-nvis-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 12px;
   margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -414,7 +414,7 @@
 .s9-nvis-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-nvis-legend i {
@@ -438,7 +438,7 @@
 }
 
 .s9-nvis-figure-note {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -506,7 +506,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  margin: 6px 0 4px;
+  margin: 4px 0 4px;
   font-size: 15px;
   line-height: 1.35;
 }
@@ -534,7 +534,7 @@
 
 .s9-nvis-flow-kicker {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   color: var(--muted);
   font-size: 10px;
   letter-spacing: .1em;
@@ -543,7 +543,7 @@
 .s9-nvis-flow ol {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -618,7 +618,7 @@
 }
 
 .s9-nvis-freq-caption {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -627,14 +627,14 @@
 .s9-nvis-freq-window {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-nvis-freq-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface);
@@ -656,7 +656,7 @@
 }
 
 .s9-nvis-freq-row b {
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--surface-2);
@@ -690,7 +690,7 @@
   display: flex;
   align-items: baseline;
   gap: 4px;
-  margin: 4px 0 6px;
+  margin: 4px 0 4px;
   font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: -.02em;
@@ -729,7 +729,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 6px 7px;
+  padding: 8px 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -814,7 +814,7 @@
 }
 
 .s9-nvis-trade-caption {
-  margin: 2px 0 10px;
+  margin: 2px 0 8px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -822,7 +822,7 @@
 .s9-nvis-trade-rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-nvis-trade-rows div {
@@ -830,7 +830,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--surface);
@@ -865,8 +865,8 @@
 .s9-nvis-note {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
-  gap: 10px;
-  padding: 11px 0;
+  gap: 8px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -889,7 +889,7 @@
 }
 
 .s9-nvis-note-tag {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--nvis-tone);
   border-radius: var(--r1);
   color: var(--nvis-ink);
@@ -904,21 +904,21 @@
 }
 
 .s9-nvis-note p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.65;
   text-wrap: pretty;
 }
 
 .s9-nvis-foot {
-  padding: 9px 14px 11px;
+  padding: 8px 14px 12px;
   border-top: 1px solid var(--line);
 }
 
 .s9-nvis-wire {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
+  gap: 2px;
   height: 44px;
   padding: 4px;
   border: 1px dashed var(--line-strong);
@@ -990,22 +990,22 @@
 
 .s9-nvis-path-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 13px;
+    padding: 12px;
   }
 
 .s9-nvis-freq-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 13px;
+    padding: 12px;
   }
 
 .s9-nvis-low-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 13px;
+    padding: 12px;
   }
 
 .s9-nvis-notes-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 13px;
+    padding: 12px;
   }
 
 .s9-nvis-freq-read span {
@@ -1021,7 +1021,7 @@
   }
 
 .s9-nvis-foot {
-    padding: 9px 13px 11px;
+    padding: 8px 12px 12px;
   }
 }
 
@@ -1049,7 +1049,7 @@
   }
 
 .s9-nvis-concept {
-    padding: 11px 12px 11px 14px;
+    padding: 12px 12px 12px 14px;
   }
 
 .s9-nvis-concept-top {
@@ -1061,7 +1061,7 @@
   }
 
 .s9-nvis-forms {
-    gap: 6px;
+    gap: 4px;
   }
 }
 
@@ -1118,22 +1118,22 @@
 
 #board[data-view='mobile'] .s9-nvis-path-body {
   grid-template-columns: minmax(0, 1fr);
-  padding: 13px;
+  padding: 12px;
 }
 
 #board[data-view='mobile'] .s9-nvis-freq-body {
   grid-template-columns: minmax(0, 1fr);
-  padding: 13px;
+  padding: 12px;
 }
 
 #board[data-view='mobile'] .s9-nvis-low-body {
   grid-template-columns: minmax(0, 1fr);
-  padding: 13px;
+  padding: 12px;
 }
 
 #board[data-view='mobile'] .s9-nvis-notes-body {
   grid-template-columns: minmax(0, 1fr);
-  padding: 13px;
+  padding: 12px;
 }
 
 #board[data-view='mobile'] .s9-nvis-freq-read span {

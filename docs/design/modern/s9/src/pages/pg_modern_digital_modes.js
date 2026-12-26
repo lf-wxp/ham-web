@@ -263,7 +263,7 @@ S9.B.pg_modern_digital_modes = () => {
     </div>
     ${lanes.map(lane).join('')}
     <div class="s9-mdm-panel-foot">${F.note('模式卡把旧页的「核心概念」与「模式对比」合成一处：概念原文在左栏，类型与带宽在读数行，开源与用途在右栏；5 条模式与 5 行对比的字符串一一对应，整句照录，不删不并句。带宽条按字符串派生：单值画刻度、双档画两个刻度；右侧读数与原文逐字一致，冲突时以读数为准。')}</div>
-  `, { className: 's9-mdm-rack', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('模式台 / MODE BAYS', `${modes.length} 模式 · ${lanes.length} 路 · 同一把对数尺`) })}`;
+  `, { className: 's9-mdm-rack', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('模式台 / MODE BAYS', `${modes.length} 模式 · ${lanes.length} 路 · 同一把对数尺`) })}`;
 
   const foundation = (f) => `<article class="s9-mdm-found" data-tone="${f.key === 'codec2' ? 'accent' : 'blue'}">
     <header class="s9-mdm-found-head">
@@ -281,18 +281,13 @@ S9.B.pg_modern_digital_modes = () => {
   const found = `${F.panel('', '', `
     <div class="s9-mdm-found-grid">${foundations.map(foundation).join('')}</div>
     <div class="s9-mdm-panel-foot">${F.note('底座关系取自概念原文：FreeDV / M17 共用 Codec2，VARA / ARDOP 依赖 ARQ；JS8Call 基于 FT8 信号结构（见 01 概念原文），不属于这两条底座，因此底座面板只连 4 个模式。')}</div>
-  `, { className: 's9-mdm-found-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('共用底座 / FOUNDATIONS', `${foundations.length} 概念 · ${fedCount} 模式共用`) })}`;
-
-  const rule = (text, i) => `<article class="s9-mdm-rule" data-rule="${i + 1}">
-    <span class="s9-mdm-rule-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-mdm-rule-tag">${escText(S9.MDM_RULE_TAGS[i])}</span>
-    <p class="s9-mdm-rule-text">${escText(text)}</p>
-  </article>`;
+  `, { className: 's9-mdm-found-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('共用底座 / FOUNDATIONS', `${foundations.length} 概念 · ${fedCount} 模式共用`) })}`;
 
   const rules = `${F.panel('', '', `
-    <div class="s9-mdm-rules">${tips.map(rule).join('')}</div>
+    <div class="s9-mdm-rules">${tips.map((text, i) =>
+      F.tipRow('mdm', { text, tag: S9.MDM_RULE_TAGS[i] }, { index: i, kind: 'rule' })).join('')}</div>
     <div class="s9-mdm-panel-foot">${F.note('标签（互通 / 许可 / 应急 / 频段 / 对端）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-mdm-rules-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-mdm-rules-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-mdm-after-body">
@@ -304,7 +299,7 @@ S9.B.pg_modern_digital_modes = () => {
         </div>
       </div>
     </div>
-  `, { className: 's9-mdm-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '本路由无外壳块') })}`;
+  `, { className: 's9-mdm-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '本路由无外壳块') })}`;
 
   const wire = (kind) => `<div class="s9-mdm-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -325,7 +320,7 @@ S9.B.pg_modern_digital_modes = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '本路由未登记自测与相关主题，页尾只留一块说明；站点页脚由外壳承担。', 'after')}
     </div>
     <div class="s9-mdm-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-mdm-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾说明') })}`;
+  `, { className: 's9-mdm-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾说明') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-mdm-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -349,7 +344,7 @@ S9.B.pg_modern_digital_modes = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-mdm-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mdm-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-mdm-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -366,7 +361,7 @@ S9.B.pg_modern_digital_modes = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mdm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-mdm-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

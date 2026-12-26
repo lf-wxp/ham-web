@@ -66,8 +66,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-prop-title {
@@ -119,7 +119,7 @@
 .s9-prop-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-prop-snd {
@@ -135,7 +135,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px 7px;
+  padding: 8px 8px 8px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -145,9 +145,9 @@
 .s9-prop-snd-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   margin: 0;
-  padding: 7px 9px 8px;
+  padding: 8px 8px 8px;
   list-style: none;
 }
 
@@ -157,7 +157,7 @@
   align-items: center;
   gap: 8px;
   min-height: var(--band, 26px);
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-left: 3px solid var(--prop-tone);
   border-radius: 0 var(--r1) var(--r1) 0;
   background: linear-gradient(90deg, var(--prop-wash), transparent 78%);
@@ -206,7 +206,7 @@
 
 .s9-prop-snd-note {
   margin: 0;
-  padding: 7px 10px 9px;
+  padding: 8px 8px 8px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -223,7 +223,7 @@
   display: grid;
   grid-template-columns: 154px minmax(0, 1fr);
   gap: 16px;
-  padding: 13px 16px 14px;
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--line);
   background: linear-gradient(90deg, var(--prop-wash), transparent 46%);
 }
@@ -235,7 +235,7 @@
 .s9-prop-layer-key {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   padding-left: 12px;
   border-left: 3px solid var(--prop-tone);
@@ -277,7 +277,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 20px;
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid color-mix(in srgb, var(--prop-tone) 26%, transparent);
   border-radius: var(--r1);
   background: var(--prop-wash);
@@ -291,7 +291,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 20px;
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid color-mix(in srgb, var(--prop-tone) 26%, transparent);
   border-radius: var(--r1);
   background: var(--prop-wash);
@@ -308,7 +308,7 @@
 }
 
 .s9-prop-layer-main > p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.65;
@@ -318,12 +318,12 @@
 .s9-prop-layer-keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 7px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-prop-layer-keys span {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px dashed color-mix(in srgb, var(--prop-tone) 34%, var(--line));
   border-radius: var(--r1);
   color: var(--muted);
@@ -341,9 +341,9 @@
 .s9-prop-path {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  padding: 11px 12px 12px;
+  padding: 12px 12px 12px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--prop-tone);
   border-radius: var(--r3);
@@ -353,7 +353,7 @@
 .s9-prop-path-top {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -376,7 +376,7 @@
 
 .s9-prop-path-band {
   flex: none;
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid color-mix(in srgb, var(--prop-tone) 40%, var(--line));
   border-radius: var(--r1);
   color: var(--prop-ink);
@@ -410,7 +410,7 @@
 .s9-prop-path-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: auto;
 }
 
@@ -426,7 +426,7 @@
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
-  padding: 11px 0 12px;
+  padding: 12px 0 12px;
   border-top: 1px solid var(--rule);
 }
 
@@ -448,13 +448,13 @@
 .s9-prop-concept-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .s9-prop-concept-cat {
   flex: none;
-  padding: 1px 5px;
+  padding: 0px 4px;
   border: 1px solid color-mix(in srgb, var(--prop-tone) 26%, transparent);
   border-radius: var(--r1);
   background: var(--prop-wash);
@@ -474,7 +474,7 @@
 }
 
 .s9-prop-concept h3 {
-  margin: 3px 0 3px;
+  margin: 2px 0 2px;
   font-size: 14.5px;
   line-height: 1.4;
 }
@@ -496,7 +496,7 @@
 .s9-prop-low-figure {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding: 16px;
   border-right: 1px solid var(--line);
   background: linear-gradient(160deg, var(--wash), transparent 72%);
@@ -511,7 +511,7 @@
 .s9-prop-low-read {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -548,7 +548,7 @@
 .s9-prop-low-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 4px;
 }
 
@@ -562,7 +562,7 @@
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 8px;
-  padding: 9px 0 10px;
+  padding: 8px 0 8px;
   border-top: 1px solid var(--rule);
 }
 
@@ -584,7 +584,7 @@
 .s9-prop-low-tag {
   display: inline-flex;
   align-items: center;
-  padding: 1px 5px;
+  padding: 0px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
@@ -634,20 +634,20 @@
   }
 
 .s9-prop-snd-list {
-    padding: 7px 10px 8px;
+    padding: 8px 8px 8px;
   }
 
 .s9-prop-layer {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    padding: 12px 13px 13px;
+    padding: 12px 12px 12px;
   }
 
 .s9-prop-layer-key {
     flex-direction: row;
     align-items: baseline;
     gap: 8px;
-    padding-left: 10px;
+    padding-left: 8px;
   }
 
 .s9-prop-layer-code {
@@ -660,7 +660,7 @@
 
 .s9-prop-path-grid {
     grid-template-columns: minmax(0, 1fr);
-    padding: 10px 13px 12px;
+    padding: 8px 12px 12px;
   }
 
 .s9-prop-path {
@@ -668,8 +668,8 @@
     grid-template-columns: 120px minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     align-items: start;
-    column-gap: 10px;
-    row-gap: 3px;
+    column-gap: 8px;
+    row-gap: 2px;
   }
 
 .s9-prop-path-top {
@@ -703,7 +703,7 @@
 
 .s9-prop-concept-grid {
     grid-template-columns: minmax(0, 1fr);
-    padding: 4px 13px 8px;
+    padding: 4px 12px 8px;
   }
 
 .s9-prop-concept:nth-child(2) {
@@ -717,11 +717,11 @@
 .s9-prop-low-figure {
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    padding: 14px 13px;
+    padding: 14px 12px;
   }
 
 .s9-prop-low-list {
-    padding: 4px 13px 2px;
+    padding: 4px 12px 2px;
   }
 }
 
@@ -755,7 +755,7 @@
   }
 
 .s9-prop-concept {
-    padding: 9px 0 10px;
+    padding: 8px 0 8px;
   }
 
 .s9-prop-concept-top {
@@ -775,7 +775,7 @@
 
 #board[data-view='mobile'] .s9-prop-head {
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-prop-head-side {
@@ -800,7 +800,7 @@
 }
 
 #board[data-view='mobile'] .s9-prop-snd-list {
-  padding: 7px 10px 8px;
+  padding: 8px 8px 8px;
 }
 
 #board[data-view='mobile'] .s9-prop-snd-row {
@@ -814,14 +814,14 @@
 #board[data-view='mobile'] .s9-prop-layer {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  padding: 12px 13px 13px;
+  padding: 12px 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-prop-layer-key {
   flex-direction: row;
   align-items: baseline;
   gap: 8px;
-  padding-left: 10px;
+  padding-left: 8px;
 }
 
 #board[data-view='mobile'] .s9-prop-layer-code {
@@ -838,7 +838,7 @@
 
 #board[data-view='mobile'] .s9-prop-path-grid {
   grid-template-columns: minmax(0, 1fr);
-  padding: 10px 13px 12px;
+  padding: 8px 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-prop-path {
@@ -846,8 +846,8 @@
   grid-template-columns: 96px minmax(0, 1fr);
   grid-template-rows: auto auto auto auto;
   align-items: start;
-  column-gap: 10px;
-  row-gap: 3px;
+  column-gap: 8px;
+  row-gap: 2px;
 }
 
 #board[data-view='mobile'] .s9-prop-path-top {
@@ -881,7 +881,7 @@
 
 #board[data-view='mobile'] .s9-prop-concept-grid {
   grid-template-columns: minmax(0, 1fr);
-  padding: 4px 13px 8px;
+  padding: 4px 12px 8px;
 }
 
 #board[data-view='mobile'] .s9-prop-concept:nth-child(2) {
@@ -889,7 +889,7 @@
 }
 
 #board[data-view='mobile'] .s9-prop-concept {
-  padding: 9px 0 10px;
+  padding: 8px 0 8px;
 }
 
 #board[data-view='mobile'] .s9-prop-concept-top {
@@ -909,11 +909,11 @@
 #board[data-view='mobile'] .s9-prop-low-figure {
   border-right: 0;
   border-bottom: 1px solid var(--line);
-  padding: 14px 13px;
+  padding: 14px 12px;
 }
 
 #board[data-view='mobile'] .s9-prop-low-list {
-  padding: 4px 13px 2px;
+  padding: 4px 12px 2px;
 }
 
 @media (max-width: 360px) {

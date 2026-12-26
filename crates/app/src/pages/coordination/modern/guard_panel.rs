@@ -6,9 +6,9 @@
 use ham_web_core::coordination::{COORDINATION_TIPS, tip_split};
 use leptos::prelude::*;
 
-use super::tip_row::TipRow;
 use super::{boundary_nth_text, guard_foot_text, guard_meta_text, translated};
 use crate::i18n::t;
+use crate::kit_modern::knowledge_parts::ModernNumberedTips;
 use crate::kit_modern::{ModernPanel, ModernPanelFoot, PanelFootStyle, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -21,9 +21,7 @@ pub(super) const GUARD_ID: &str = "md-co-guard";
 #[component]
 pub(super) fn GuardPanel() -> impl IntoView {
   let (ops, boundary) = tip_split();
-  let tips = (0..ops)
-    .map(|index| view! { <TipRow index=index /> })
-    .collect_view();
+  let tips = &COORDINATION_TIPS[..ops];
   let boundary_index = COORDINATION_TIPS.len().saturating_sub(1);
   let boundary_block = COORDINATION_TIPS
     .get(boundary_index)
@@ -52,7 +50,12 @@ pub(super) fn GuardPanel() -> impl IntoView {
       title=Signal::derive(|| format!("05 {}", t("knowledge.co-guard-panel")))
       meta=TextValue::from(Signal::derive(guard_meta_text))
     >
-      <ol class="md-co-tips">{tips}</ol>
+      <ModernNumberedTips
+        class="md-co-tips"
+        row_class="md-co-tip"
+        number_class="md-co-tip-no md-mono"
+        tips=tips
+      />
       {boundary_block}
       <ModernPanelFoot style=PanelFootStyle::Divided>
         {move || guard_foot_text()}

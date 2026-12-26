@@ -8,11 +8,12 @@ use leptos::html;
 use leptos::prelude::*;
 
 use super::super::{audio::SignalPlayer, draw_signal};
-use super::{listen_meta_text, outcome_tone, outcome_verdict};
+use super::listen_meta_text;
 use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tf};
 use crate::kit_modern::{
-  ChoiceDrill, MIcon, ModernIcon, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores,
+  ChoiceDrill, JudgeTone, MIcon, ModernIcon, ModernJudgeFeedback, ModernJudgeNext,
+  ModernJudgeScores,
 };
 use crate::ui::{Button, Size, TextValue, Variant};
 
@@ -21,9 +22,6 @@ pub(super) fn RstListen() -> impl IntoView {
   let drill = ChoiceDrill::<usize, usize>::new(Some(draw_signal()));
   let question = drill.question;
   let outcome = drill.outcome;
-  let correct = drill.correct;
-  let wrong = drill.wrong;
-  let next_ref = drill.next_ref;
   let audio_ref = NodeRef::<html::Button>::new();
   let player = SignalPlayer::new();
   let played = player.played;
@@ -67,10 +65,6 @@ pub(super) fn RstListen() -> impl IntoView {
       "idle"
     }
   };
-
-  let feedback_tone = Signal::derive(move || outcome_tone(outcome.get().map(|outcome| outcome.ok)));
-
-  let verdict = Signal::derive(move || outcome_verdict(outcome.get().map(|outcome| outcome.ok)));
 
   let detail = Signal::derive(move || {
     let Some(target) = question.get() else {
@@ -169,17 +163,17 @@ pub(super) fn RstListen() -> impl IntoView {
           .collect_view()}
       </div>
 
-      <ModernJudgeFeedback tone=feedback_tone verdict=verdict detail=detail>
+      <ModernJudgeFeedback tone=Signal::derive(move || JudgeTone::from(outcome.get())) detail=detail>
         <ModernJudgeNext
           answered=Signal::derive(move || outcome.get().is_some())
-          node_ref=next_ref
+          node_ref=drill.next_ref
           on_click=next
         />
       </ModernJudgeFeedback>
 
       <ModernJudgeScores
-        correct=Signal::derive(move || correct.get())
-        wrong=Signal::derive(move || wrong.get())
+        correct=drill.correct
+        wrong=drill.wrong
         note=TextValue::i18n("knowledge.rst-listen-score-note")
       />
     </div>

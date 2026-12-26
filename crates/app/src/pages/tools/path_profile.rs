@@ -271,7 +271,12 @@ pub(super) fn PathProfile() -> impl IntoView {
                 })}
               <PathProfileChart report=r />
               <p class="text-xs text-muted-foreground">{move || t("tools.profile-chart-note")}</p>
-              <Table class="min-w-[560px]" wrapper_class="border" density=crate::ui::TableDensity::Compact>
+              <Table
+                aria_label=crate::ui::TextValue::i18n("tools.path-profile")
+                class="min-w-[560px]"
+                wrapper_class="border"
+                density=crate::ui::TableDensity::Compact
+              >
                 <TableHead>
                   <TableRow>
                       <TableHeader class=crate::kit::table_cell_class("")>{move || t("tools.distance-km")}</TableHeader>

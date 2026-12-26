@@ -143,7 +143,7 @@ S9.B.pg_qsl_card = () => {
         <span class="s9-qslc-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-qslc-index', rawBody: true, attrs: `aria-label="QSL 卡片设计速查页内目录" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-qslc-index', flush: true, attrs: `aria-label="QSL 卡片设计速查页内目录" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const ticks = Array.from({ length: 21 }, (_, i) => `<i${i % 5 === 0 ? ' data-major="1"' : ''}></i>`).join('');
   const zoneHtml = required.map((_, i) => S9.qslcZone(zones[i], i)).join('');
@@ -170,7 +170,7 @@ S9.B.pg_qsl_card = () => {
       </div>
     </div>
     <div class="s9-qslc-card-foot">${F.note('本页只标位置，不定配色与实际尺寸；卡面是实物，纸色不跟界面主题反转。')}</div>
-  `, { className: 's9-qslc-card', attrs: `id="qslc-card" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('01 · 卡面剖面 / CARD FACE', '横版示意 · 非实际尺寸') })}`;
+  `, { className: 's9-qslc-card', attrs: `id="qslc-card" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('01 · 卡面剖面 / CARD FACE', '横版示意 · 非实际尺寸') })}`;
 
   const where = ['TOP', 'MID-L', 'MID-R', 'BOTTOM'];
   const reqRows = required.map(([term, desc], i) => `<div class="s9-qslc-req" data-zone="${zones[i].id}">
@@ -188,7 +188,7 @@ S9.B.pg_qsl_card = () => {
   const requiredPanel = `${F.panel('', '', `
     <div class="s9-qslc-req-list">${reqRows}</div>
     <div class="s9-qslc-req-foot">${F.note('四项都是印刷内容，不是页内操作；指针悬停时卡面对应区会描边呼应。')}</div>
-  `, { className: 's9-qslc-required', attrs: `id="qslc-required" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('02 · 必备信息 / REQUIRED', `${required.length} 项 · 逐条照录`) })}`;
+  `, { className: 's9-qslc-required', attrs: `id="qslc-required" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('02 · 必备信息 / REQUIRED', `${required.length} 项 · 逐条照录`) })}`;
 
   const map = `<div class="s9-qslc-map" ${S9.attrI(3)}>
     ${card}
@@ -215,7 +215,7 @@ S9.B.pg_qsl_card = () => {
       </div>
     </div>
     <div class="s9-qslc-passes-foot">${F.note('四条建议按读 → 画 → 写 → 印排列；标签只服务扫读，原句逐字照录。')}</div>
-  `, { className: 's9-qslc-passes', attrs: `id="qslc-passes" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('03 · 设计四关 / FOUR PASSES', `${S9.qslcNo(required.length)}–${S9.qslcNo(total - 1)} · ${tips.length} 条建议`) })}`;
+  `, { className: 's9-qslc-passes', attrs: `id="qslc-passes" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('03 · 设计四关 / FOUR PASSES', `${S9.qslcNo(required.length)}–${S9.qslcNo(total - 1)} · ${tips.length} 条建议`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-qslc-after-body">
@@ -231,7 +231,7 @@ S9.B.pg_qsl_card = () => {
       </div>
     </div>
     <div class="s9-qslc-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-qslc-after', attrs: `id="qslc-after" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('04 · 页尾位置 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-qslc-after', attrs: `id="qslc-after" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('04 · 页尾位置 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (tag, title, note, kind) => `<div class="s9-qslc-wire" data-kind="${kind}">
     <div class="s9-qslc-wire-head"><span class="s9-mono">${tag}</span><b>${title}</b></div>
@@ -254,7 +254,7 @@ S9.B.pg_qsl_card = () => {
       ${wire('<720', '手机校样', '卡面保持横版、只留四区名称；字段行隐藏，详情交给必备清单；目录 4 列。', 'mobile')}
     </div>
     <div class="s9-qslc-layouts-foot">${F.note('三档都保持「先卡面、后清单、再过四关」的阅读顺序；390 档卡面保持横版并隐藏字段行，用必备清单承担细节，避免中文标签小于 12px。')}</div>
-  `, { className: 's9-qslc-layouts', rawBody: true, head: F.panelHead('版式矩阵 / LAYOUTS', '桌面 · 720 · 390') })}`;
+  `, { className: 's9-qslc-layouts', flush: true, head: F.panelHead('版式矩阵 / LAYOUTS', '桌面 · 720 · 390') })}`;
 
   const contractRows = [
     ['页面元数据', '路径 / 标题 / 分组 / 签名', 'crates/core/src/registry.rs · S9.ROUTES', F.badge('已登记', 'accent')],
@@ -273,7 +273,7 @@ S9.B.pg_qsl_card = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('4 条必备与 4 条建议恒非空（qsl_card_data_populated 断言）；本页没有可诚实呈现的加载 / 空 / 错误态，方案不画骨架屏。')}
-  `, { className: 's9-qslc-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-qslc-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-qslc-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -285,7 +285,7 @@ S9.B.pg_qsl_card = () => {
       ], { density: 'compact' })}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-qslc-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-qslc-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

@@ -15,7 +15,7 @@
   .md-scal {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--md-space-4);
   }
 
   .md-scal-plan {
@@ -26,7 +26,7 @@
   .md-scal-plan-grid {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    gap: 24px;
+    gap: var(--md-space-6);
     align-items: start;
   }
 
@@ -37,7 +37,7 @@
   .md-scal-count {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-scal-count-label {
@@ -48,7 +48,7 @@
   .md-scal-count-line {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-scal-count-value {
@@ -68,8 +68,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2-5);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
@@ -82,7 +82,7 @@
   .md-scal-fields {
     display: grid;
     grid-template-columns: 176px 180px 128px;
-    gap: 12px;
+    gap: var(--md-space-3);
     align-items: start;
   }
 
@@ -95,7 +95,7 @@
     min-height: 40px;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-scal-empty-title {
@@ -114,7 +114,7 @@
   .md-scal-main {
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: 14px;
+    gap: var(--md-space-3-5);
     align-items: stretch;
   }
 
@@ -122,7 +122,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-scal-side > .md-panel {
@@ -161,8 +161,8 @@
   .md-scal-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    padding: 10px 14px;
+    gap: var(--md-space-1) var(--md-space-4);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -190,10 +190,10 @@
     position: relative;
     display: grid;
     grid-template-columns: 132px minmax(0, 1fr) 168px;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     align-items: center;
     min-height: 46px;
-    padding: 6px 14px;
+    padding: var(--md-space-1-5) var(--md-space-3-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -243,7 +243,7 @@
   .md-scal-date {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
     white-space: nowrap;
   }
@@ -265,7 +265,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: var(--md-space-1-5) var(--md-space-2-5);
     min-width: 0;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -278,7 +278,7 @@
   .md-scal-checked {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
     color: var(--md-green);
     font-size: var(--md-text-xs);
   }
@@ -291,9 +291,9 @@
   .md-scal-mock {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     height: 24px;
-    padding: 0 8px;
+    padding: 0 var(--md-space-2);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xs);
     color: var(--md-fg);
@@ -313,7 +313,7 @@
     display: inline-flex;
     align-items: center;
     height: 24px;
-    padding: 0 8px;
+    padding: 0 var(--md-space-2);
     border: 1px solid var(--md-accent);
     border-radius: var(--md-r-xs);
     background: var(--md-accent-wash);
@@ -331,7 +331,7 @@
     min-width: 0;
     flex-direction: column;
     align-items: flex-end;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-scal-due-line {
@@ -339,7 +339,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: baseline;
-    gap: 2px 6px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
     max-width: 100%;
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -384,13 +384,13 @@
   .md-scal-today {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-scal-today-lead {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-scal-today-headline {
@@ -408,7 +408,7 @@
     flex: 1;
     min-height: 0;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-scal-history-range {
@@ -421,7 +421,7 @@
     flex: 1;
     min-height: 64px;
     grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: 4px;
+    gap: var(--md-space-1);
     align-items: end;
     border-bottom: 1px solid var(--md-border-strong);
   }
@@ -431,7 +431,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: var(--md-space-1);
   }
 
   .md-scal-bars-empty-title {
@@ -510,7 +510,7 @@
 
     .md-scal-plan-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      gap: var(--md-space-3-5);
     }
   }
 
@@ -565,7 +565,7 @@
     .md-scal-exam {
       height: auto;
       min-height: 24px;
-      padding: 2px 6px;
+      padding: var(--md-space-0-5) var(--md-space-1-5);
       line-height: 1.4;
     }
   }

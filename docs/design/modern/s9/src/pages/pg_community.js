@@ -255,7 +255,7 @@ S9.B.pg_community = () => {
       </div>
     </div>
     <div class="s9-comm-scope-foot">${F.note('三条边界只从原文一段里拆出，不新增承诺：本站不自建论坛、外链直达各站点、个人数据留在本机。本页不写访问记录，也不写访问计数。')}</div>
-  `, { className: 's9-comm-scope', attrs: `aria-labelledby="comm-scope-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 范围 / SCOPE', '原文一段 · 3 条边界 · 本页不自建论坛') })}`;
+  `, { className: 's9-comm-scope', attrs: `aria-labelledby="comm-scope-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 范围 / SCOPE', '原文一段 · 3 条边界 · 本页不自建论坛') })}`;
 
   /* ---------- 02 频道索引 ---------- */
   const channel = (cat, index) => {
@@ -291,7 +291,7 @@ S9.B.pg_community = () => {
       ${F.note('顺序即 core 数组顺序：中文社区 2 → 国际论坛 4 → 问答与评测 1；类别内照录，不按人气、字母或推荐重排。')}
       ${F.note('全部外链在新窗口打开（target=_blank + rel=noopener noreferrer）；本站不镜像内容、不代注册、不统计点击。')}
     </div>
-  `, { className: 's9-comm-index', attrs: `aria-labelledby="comm-index-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 频道索引 / CHANNEL INDEX', `${C.links} 个入口 · ${C.categories} 个频道 · 全部外链`) })}`;
+  `, { className: 's9-comm-index', attrs: `aria-labelledby="comm-index-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 频道索引 / CHANNEL INDEX', `${C.links} 个入口 · ${C.categories} 个频道 · 全部外链`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -329,7 +329,7 @@ S9.B.pg_community = () => {
       </div>
     </div>
     <div class="s9-comm-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-comm-after', attrs: `aria-labelledby="comm-after-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 页尾 / AFTER', `路由外壳 · 自测 ${C.quiz} · 相关 ${C.related} · 无溯源`) })}`;
+  `, { className: 's9-comm-after', attrs: `aria-labelledby="comm-after-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 页尾 / AFTER', `路由外壳 · 自测 ${C.quiz} · 相关 ${C.related} · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -377,7 +377,7 @@ S9.B.pg_community = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '7 条全部展开；配线盘 7 格改 4 + 3；长名称换行不截断；0 横向滚。', 'after')}
     </div>
     <div class="s9-comm-layouts-foot">${F.note('本页没有输入、筛选、排序控件或站内详情；「版式状态」只描述重排，不新增可操作能力。7 条外链在窄屏也不折叠、不换页。')}</div>
-  `, { className: 's9-comm-layouts-panel', attrs: `data-comm-board-only="1"`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-comm-layouts-panel', attrs: `data-comm-board-only="1"`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -409,7 +409,7 @@ S9.B.pg_community = () => {
     ${F.note(contract.note)}
     ${F.note('配线盘、连续编号、域名、短名、频道色与计数都是呈现层：core 只有 7 条外链与 3 个类别；派生层不改写任何原文。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不显示浏览记录或点击统计。')}
-  `, { className: 's9-comm-contract', attrs: `data-comm-board-only="1"`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-comm-contract', attrs: `data-comm-board-only="1"`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -430,7 +430,7 @@ S9.B.pg_community = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-community-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-comm-changed', attrs: `data-comm-board-only="1"`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-comm-changed', attrs: `data-comm-board-only="1"`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -448,7 +448,7 @@ S9.B.pg_community = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-comm-family', attrs: `data-comm-board-only="1"`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态外链索引') })}`;
+  `, { className: 's9-comm-family', attrs: `data-comm-board-only="1"`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态外链索引') })}`;
 
   return `
   ${F.frame()}

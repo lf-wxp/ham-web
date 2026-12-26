@@ -1,60 +1,135 @@
+use leptos::either::EitherOf3;
 use leptos::prelude::*;
 
-use crate::i18n::t;
+use crate::i18n::{t, tp_around};
 use crate::ui::TextValue;
 
-/// 规模读数的条数取自静态表；标签和小注独立响应语言与词典加载。
+/// 读数保留增益等量值的符号和小数；单位、标签和小注独立响应语言与词典加载。
 pub struct BandReading {
-  count: usize,
+  value: String,
+  unit: Option<TextValue>,
   label: TextValue,
   note: TextValue,
 }
 
 impl BandReading {
-  pub fn new(count: usize, label: TextValue, note: impl Into<TextValue>) -> Self {
+  pub fn new(value: impl ToString, label: TextValue, note: impl Into<TextValue>) -> Self {
     Self {
-      count,
+      value: value.to_string(),
+      unit: None,
       label,
       note: note.into(),
     }
   }
+
+  /// 数字单独排版，量词仍按同一计数词条选取单复数。
+  pub fn counted(
+    count: usize,
+    unit_key: &'static str,
+    label: TextValue,
+    note: impl Into<TextValue>,
+  ) -> Self {
+    Self::new(count, label, note).with_unit(Signal::derive(move || count_unit(unit_key, count)))
+  }
+
+  pub fn with_unit(mut self, unit: impl Into<TextValue>) -> Self {
+    self.unit = Some(unit.into());
+    self
+  }
 }
 
-/// 数字和标签同行或上下堆叠；小注始终独占一行。
+fn count_unit(key: &str, count: usize) -> String {
+  tp_around(key, count).1.trim().to_owned()
+}
+
+/// 同行、堆叠两种彩色列表，以及大号数字、带单位量值、标签在前的中性读数。
 #[derive(Clone, Copy)]
 pub enum ReadoutLayout {
   Inline,
   Stacked,
+  Large,
+  /// 紧凑排印用等宽单位，收紧多行小注的行距，不改变格内距。
+  Measured {
+    compact: bool,
+  },
+  LabelFirst,
 }
 
-/// 与 `ModernReadoutRow` 的「标签 / 数值 / 单位」不同，规模带以数字开头，四项同权。
+/// 四项等权的规模读数；标签优先时同步调整朗读顺序，不能只用 CSS 换行序。
 #[component]
 pub fn ModernReadoutBand(layout: ReadoutLayout, readings: [BandReading; 4]) -> impl IntoView {
-  let layout = match layout {
+  let variant = match layout {
     ReadoutLayout::Inline => "inline",
     ReadoutLayout::Stacked => "stacked",
+    ReadoutLayout::Large => "large",
+    ReadoutLayout::Measured { .. } => "measured",
+    ReadoutLayout::LabelFirst => "label-first",
+  };
+  let list = matches!(layout, ReadoutLayout::Inline | ReadoutLayout::Stacked);
+  let mono_value = !matches!(layout, ReadoutLayout::Measured { .. });
+  let compact = matches!(layout, ReadoutLayout::Measured { compact: true });
+  let label_class = match layout {
+    ReadoutLayout::LabelFirst => "md-label",
+    _ => "md-readout-band-label",
   };
   view! {
     <div
       class="md-readout-band"
-      data-layout=layout
-      role="list"
-      aria-label=move || t("knowledge.fl-readout-aria")
+      data-layout=variant
+      data-compact=compact.then_some("")
+      role=list.then_some("list")
+      aria-label=move || list.then(|| t("knowledge.fl-readout-aria"))
     >
       {readings
         .into_iter()
         .zip(["blue", "accent", "gold", "green"])
         .map(|(reading, tone)| {
-          let BandReading { count, label, note } = reading;
+          let BandReading { value, unit, label, note } = reading;
+          let number = view! { <b class=mono_value.then_some("md-mono")>{value}</b> };
+          let label = view! { <span class=label_class>{move || label.get()}</span> };
+          let main = match layout {
+            ReadoutLayout::LabelFirst => EitherOf3::A((label, number)),
+            ReadoutLayout::Measured { .. } => {
+              let value = view! {
+                <div class="md-readout-band-value">
+                  {number}
+                  {unit.map(|unit| view! {
+                    <span class=compact.then_some("md-mono")>{move || unit.get()}</span>
+                  })}
+                </div>
+              };
+              EitherOf3::B((value, label))
+            }
+            _ => EitherOf3::C((number, label)),
+          };
           view! {
-            <div role="listitem" data-tone=tone>
-              <b class="md-mono">{count}</b>
-              <span>{move || label.get()}</span>
+            <div role=list.then_some("listitem") data-tone=list.then_some(tone)>
+              {main}
               <i>{move || note.get()}</i>
             </div>
           }
         })
         .collect_view()}
     </div>
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn units_follow_count_phrases() {
+    assert_eq!(count_unit("knowledge.an-type-count", 21), "型");
+    assert_eq!(count_unit("knowledge.an-family-count", 6), "族");
+    assert_eq!(count_unit("exam.formula-item-count", 6), "条");
+    assert_eq!(count_unit("exam.formula-item-count", 4), "条");
+    assert_eq!(count_unit("knowledge.an-type-count", 5), "型");
+  }
+
+  #[test]
+  fn values_keep_sign_and_fraction() {
+    let reading = BandReading::new("+2.5", TextValue::default(), "").with_unit("dB");
+    assert_eq!(reading.value, "+2.5");
   }
 }

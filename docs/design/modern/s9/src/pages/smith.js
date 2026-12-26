@@ -678,7 +678,7 @@ S9.B.smith = () => {
         </div>
       </div>
     </div>
-  `, { className: 's9-sm-load', attrs: `aria-labelledby="sm-load-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 负载落点 / LOAD', '拖动圆点或滑杆 · 双向同步 · Z0 = 50 Ω') })}`;
+  `, { className: 's9-sm-load', attrs: `aria-labelledby="sm-load-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 负载落点 / LOAD', '拖动圆点或滑杆 · 双向同步 · Z0 = 50 Ω') })}`;
 
   /* ---------- 02 L 型匹配 ---------- */
   const match = `${F.panel('', '', `
@@ -757,7 +757,7 @@ S9.B.smith = () => {
         </div>
       </div>
     </div>
-  `, { className: 's9-sm-match', attrs: `aria-labelledby="sm-match-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 L 型匹配 / MATCH', '2 组拓扑 · 2 颗元件 · 自动解 / 清零') })}`;
+  `, { className: 's9-sm-match', attrs: `aria-labelledby="sm-match-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 L 型匹配 / MATCH', '2 组拓扑 · 2 颗元件 · 自动解 / 清零') })}`;
 
   /* ---------- 03 相关工具 + 页尾 0 块 ---------- */
   const next = `${F.panel('', '', `
@@ -777,7 +777,7 @@ S9.B.smith = () => {
       <div class="s9-sm-after-head"><span class="s9-mono">页尾 / AFTER</span><span class="s9-mono">路由外壳 · 0 块</span></div>
       <p>/smith 不在 <span class="s9-mono">topic_quiz::TOPIC_TOPS</span>，也不在 <span class="s9-mono">related::RELATED</span>：路由外壳不追加自测与相关主题；本页只有上面 4 个工具出口。页面不写 URL、不落盘、不发请求。</p>
     </div>
-  `, { className: 's9-sm-next', attrs: `aria-labelledby="sm-next-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 相关工具 / NEXT', '4 个出口 · 只跳转 · 不传当前读数') })}`;
+  `, { className: 's9-sm-next', attrs: `aria-labelledby="sm-next-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 相关工具 / NEXT', '4 个出口 · 只跳转 · 不传当前读数') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-sm-wire" data-layout="${kind}" aria-hidden="true">
@@ -797,7 +797,7 @@ S9.B.smith = () => {
       ${layoutCard('页尾', 'gold', '0 块', '自测与相关主题都未登记，页尾不渲染；不因邻页有而补画。', 'after')}
     </div>
     <div class="s9-sm-layouts-foot">${F.note('本页有输入与本地计算，但没有加载 / 错误 / 空态：无解与未达标都是结果态，分别写在 02 的自动提示与带宽块里。')}</div>
-  `, { className: 's9-sm-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
+  `, { className: 's9-sm-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 页尾 0 块') })}`;
 
   /* ---------- 状态矩阵 ---------- */
   const states = `${F.panel('', '', `
@@ -816,7 +816,7 @@ S9.B.smith = () => {
       )}
     </div>
     ${F.note('「无解」与「带宽不可读」都不是错误弹层：本页没有网络与存档，失败只可能来自当前输入，所以留在原位用文字说明。')}
-  `, { className: 's9-sm-states', rawBody: true, head: F.panelHead('状态矩阵 / STATE MATRIX', '拖动 · 已匹配 · 仍需调整 · 无解 · 带宽不可读') })}`;
+  `, { className: 's9-sm-states', flush: true, head: F.panelHead('状态矩阵 / STATE MATRIX', '拖动 · 已匹配 · 仍需调整 · 无解 · 带宽不可读') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -847,7 +847,7 @@ S9.B.smith = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('板上初始态为自动匹配后的示例（负载 100 − j50 Ω、7.1 MHz）；点「清零元件」回到产品默认的未匹配态。R / X 滑杆与圆图拖动共用同一取值域（R 1 Ω–5 kΩ、X ±500 Ω），避免滑杆到头而圆点仍在域外。')}
-  `, { className: 's9-sm-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sm-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -865,7 +865,7 @@ S9.B.smith = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 图与参数联动') })}`;
+  `, { className: 's9-sm-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TOOLS', 'tools 族 · 图与参数联动') })}`;
 
   return `
   ${F.frame()}

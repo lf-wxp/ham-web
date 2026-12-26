@@ -27,7 +27,7 @@
   .md-footer-brand {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-footer-name {

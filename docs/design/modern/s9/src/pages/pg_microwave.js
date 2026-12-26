@@ -341,7 +341,7 @@ S9.B.pg_microwave = () => {
     ${S9.mwAxis()}
     <div class="s9-mw-band-list">${S9.MW_BANDS.map(S9.mwBand).join('')}</div>
     <div class="s9-mw-foot">${F.note('3 行 × 3 字段逐字照录 ham_web_core::microwave::MICROWAVE_BANDS；频率尺按原文范围的中心频率落位，刻度是示意，不按带宽比例画宽度；chips 只截原句里出现的词，整句仍在行内。')}</div>
-  `, { className: 's9-mw-bands', attrs: `aria-labelledby="mw-bands-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.bands, `微波频段 · ${C.bands} 段 · 波长 → 频率 → 用法 · 原文照录`) })}`;
+  `, { className: 's9-mw-bands', attrs: `aria-labelledby="mw-bands-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.bands, `微波频段 · ${C.bands} 段 · 波长 → 频率 → 用法 · 原文照录`) })}`;
 
   /* ---------- 02 抛物面链 ---------- */
   const chain = `${F.panel('', '', `
@@ -361,7 +361,7 @@ S9.B.pg_microwave = () => {
       <div class="s9-mw-chain-cards">${S9.MW_CONCEPTS.map(S9.mwConcept).join('')}</div>
     </div>
     <div class="s9-mw-foot">${F.note('3 条概念逐字照录 ham_web_core::microwave::MICROWAVE_CONCEPTS；「高增益 · 窄波束」「损耗大 · 代替同轴电缆」「信标 · 功率计」只摘原文里的词。链路剖面是呈现派生，不补口径、增益、功率、距离或频点读数。')}</div>
-  `, { className: 's9-mw-chain', attrs: `aria-labelledby="mw-chain-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.chain, `核心概念 · ${C.concepts} 条 · 抛物面 → 波导 → 对准 · 原文照录`) })}`;
+  `, { className: 's9-mw-chain', attrs: `aria-labelledby="mw-chain-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.chain, `核心概念 · ${C.concepts} 条 · 抛物面 → 波导 → 对准 · 原文照录`) })}`;
 
   /* ---------- 03 开台三则 ---------- */
   const tips = `${F.panel('', '', `
@@ -369,7 +369,7 @@ S9.B.pg_microwave = () => {
     <p class="s9-mw-intro-p">三条要点各自独立：第一条是开台顺序，第二条按距离选口径，第三条划出使用场景与安全边界。标题只摘原句里的词，正文整句照录。</p>
     <div class="s9-mw-tip-grid">${S9.MW_TIPS.map(S9.mwTip).join('')}</div>
     <div class="s9-mw-foot">${F.note('3 条逐字照录 ham_web_core::microwave::MICROWAVE_TIPS；标题与 chips 只从原句摘词，不补推荐口径、功率上限或作用距离。')}</div>
-  `, { className: 's9-mw-tips-panel', attrs: `aria-labelledby="mw-tips-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.tips, `操作要点 · ${C.tips} 条 · 顺序 / 口径 / 边界 · 原文照录`) })}`;
+  `, { className: 's9-mw-tips-panel', attrs: `aria-labelledby="mw-tips-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.tips, `操作要点 · ${C.tips} 条 · 顺序 / 口径 / 边界 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -396,7 +396,7 @@ S9.B.pg_microwave = () => {
       </div>
     </div>
     <div class="s9-mw-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-mw-after', attrs: `aria-labelledby="mw-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-mw-after', attrs: `aria-labelledby="mw-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.MW_TEXT.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -439,7 +439,7 @@ S9.B.pg_microwave = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 18 段原文与页尾 3 + 3；频率尺与剖面按容器缩放，长句换行不截断，不横向滚。')}
     </div>
     <div class="s9-mw-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-mw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-mw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -472,7 +472,7 @@ S9.B.pg_microwave = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.bands} × 3 + ${C.concepts} × 2 + ${C.tips}；${C.unique} 个唯一字符串。频率尺、剖面与三枚字形都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-mw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-mw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -492,7 +492,7 @@ S9.B.pg_microwave = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-microwave-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-mw-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
+  `, { className: 's9-mw-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -510,7 +510,7 @@ S9.B.pg_microwave = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-mw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · LINK BENCH', 'equipment 族 · 静态速查') })}`;
+  `, { className: 's9-mw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · LINK BENCH', 'equipment 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

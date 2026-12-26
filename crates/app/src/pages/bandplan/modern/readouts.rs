@@ -3,35 +3,33 @@
 use ham_web_core::bandplan::{AVOID_RANGES, BAND_PLANS, MODE_WINDOWS, segment_count};
 use leptos::prelude::*;
 
-use super::readout::BpReadout;
 use super::{readout_band_note, readout_seg_note};
-use crate::i18n::t;
+use crate::kit_modern::instrument_parts::{BandReading, ModernReadoutBand, ReadoutLayout};
 use crate::ui::TextValue;
 
 #[component]
 pub(super) fn BpReadouts() -> impl IntoView {
-  view! {
-    <div class="md-bp-readouts">
-      <BpReadout
-        value=BAND_PLANS.len()
-        label=TextValue::i18n("radio.band")
-        note=Signal::derive(readout_band_note)
-      />
-      <BpReadout
-        value=segment_count()
-        label=TextValue::i18n("knowledge.bp-readout-seg")
-        note=Signal::derive(readout_seg_note)
-      />
-      <BpReadout
-        value=MODE_WINDOWS.len()
-        label=TextValue::i18n("knowledge.bp-readout-window")
-        note=Signal::derive(|| t("knowledge.bp-readout-windows-note"))
-      />
-      <BpReadout
-        value=AVOID_RANGES.len()
-        label=TextValue::i18n("knowledge.bp-readout-avoid")
-        note=Signal::derive(|| t("knowledge.bp-readout-avoids-note"))
-      />
-    </div>
-  }
+  let readings = [
+    BandReading::new(
+      BAND_PLANS.len(),
+      TextValue::i18n("radio.band"),
+      Signal::derive(readout_band_note),
+    ),
+    BandReading::new(
+      segment_count(),
+      TextValue::i18n("knowledge.bp-readout-seg"),
+      Signal::derive(readout_seg_note),
+    ),
+    BandReading::new(
+      MODE_WINDOWS.len(),
+      TextValue::i18n("knowledge.bp-readout-window"),
+      TextValue::i18n("knowledge.bp-readout-windows-note"),
+    ),
+    BandReading::new(
+      AVOID_RANGES.len(),
+      TextValue::i18n("knowledge.bp-readout-avoid"),
+      TextValue::i18n("knowledge.bp-readout-avoids-note"),
+    ),
+  ];
+  view! { <ModernReadoutBand layout=ReadoutLayout::LabelFirst readings=readings /> }
 }

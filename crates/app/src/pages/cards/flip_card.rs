@@ -6,6 +6,7 @@
 use leptos::prelude::*;
 
 use crate::i18n::t;
+use crate::kit_modern::ModernPanelBody;
 use crate::morse_audio::play_morse;
 use crate::speech::speak_en;
 use crate::ui::{Button, Size, Variant};
@@ -52,7 +53,7 @@ pub(super) fn FlipCard(
   let size = front_size(card.front.chars().count());
 
   view! {
-    <div class="flex min-h-[180px] flex-col items-center justify-center gap-4 p-3.5">
+    <ModernPanelBody stack=true class="min-h-[180px] items-center justify-center gap-4">
       <button
         type="button"
         node_ref=face
@@ -138,6 +139,6 @@ pub(super) fn FlipCard(
             }
           })}
       </div>
-    </div>
+    </ModernPanelBody>
   }
 }

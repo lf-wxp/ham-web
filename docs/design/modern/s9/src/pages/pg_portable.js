@@ -498,7 +498,7 @@ S9.B.pg_portable = () => {
     <p class="s9-por-intro-p">三个项目就是三种设台场地：SOTA 在山峰，POTA 在公园，WWFF 在保护区。A1–A3 与页头设台图上的标记一一对应；场地、玩法与关键行只从全称和说明里摘词，项目的能力边界仍以三条原文为准。</p>
     <div class="s9-por-programs">${S9.POR_PROGRAMS.map(S9.porProgram).join('')}</div>
     <div class="s9-por-foot">${F.note('3 条项目的项目名、全称与说明逐字照录 ham_web_core::portable::PORTABLE_PROGRAMS；场地（山峰 / 公园 / 保护区）、玩法（激活 + 追逐 / 更易参与 / 国际版 POTA）与关键行是呈现派生，不新增规则、积分表或编号段位。')}</div>
-  `, { className: 's9-por-programs-panel', attrs: `aria-labelledby="por-programs-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.programs, `${C.programs} 项 · A1–A3 · 原文照录`) })}`;
+  `, { className: 's9-por-programs-panel', attrs: `aria-labelledby="por-programs-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.programs, `${C.programs} 项 · A1–A3 · 原文照录`) })}`;
 
   /* ---------- 02 编号查询 ---------- */
   const lookup = `${F.panel('', '', `
@@ -517,16 +517,14 @@ S9.B.pg_portable = () => {
       ${S9.porResult('idle')}
     </div>
     <p class="s9-por-source">数据来自 SOTA（api2.sota.org.uk）与 POTA（api.pota.app）公开接口；在通联日志「更多字段」里可填写「我的 SOTA 山峰 / 我的 POTA 公园」。</p>
-    <div class="s9-por-fields-wrap" tabindex="0" role="region" aria-label="查询结果字段表（可横向滚动）">
-      ${F.table(['字段', 'SOTA 山峰', 'POTA 公园', '页面上怎么显示'], S9.POR_LOOKUP_FIELDS.map(f => [
-        F.mono(f.label),
-        F.mono(f.sota),
-        F.mono(f.pota),
-        f.shown,
-      ]), { density: 'compact' })}
-    </div>
+    ${F.table(['字段', 'SOTA 山峰', 'POTA 公园', '页面上怎么显示'], S9.POR_LOOKUP_FIELDS.map(f => [
+      F.mono(f.label),
+      F.mono(f.sota),
+      F.mono(f.pota),
+      f.shown,
+    ]), { scrollClass: 's9-por-fields-wrap', ariaLabel: '查询结果字段表', density: 'compact' })}
     <div class="s9-por-foot">${F.note(`SOTA 返回 ${C.sotaFields} 个字段（reference / name / region / altitude_m / points / latitude / longitude），POTA 返回 ${C.potaFields} 个字段（reference / name / entity / grid / latitude / longitude）；坐标两值显示为一行。结果卡里的名称、海拔、积分、网格与坐标都是示意样本，不写真实业务读数。`)}</div>
-  `, { className: 's9-por-lookup-panel', attrs: `aria-labelledby="por-lookup-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.lookup, 'REFERENCE LOOKUP · 1 个查询台 · 2 种编号 · 需后端') })}`;
+  `, { className: 's9-por-lookup-panel', attrs: `aria-labelledby="por-lookup-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.lookup, 'REFERENCE LOOKUP · 1 个查询台 · 2 种编号 · 需后端') })}`;
 
   /* ---------- 03 便携要点 ---------- */
   const tips = `${F.panel('', '', `
@@ -541,7 +539,7 @@ S9.B.pg_portable = () => {
       <p class="s9-por-pack-note">只把 B1「便携电台 + 便携天线 + 电池」与 B4「充足电源与饮水」「防雨」摘成物件；没有新增器材、容量、型号或重量。</p>
     </div>
     <div class="s9-por-foot">${F.note('4 条便携要点逐字照录 ham_web_core::portable::PORTABLE_TIPS；短名（轻装 / 频段 / 公告 / 安全）、场合标签、关键行与 chips 是摘词，不改写原句。本页不给频点、功率、装备型号或路线建议。')}</div>
-  `, { className: 's9-por-tips-panel', attrs: `aria-labelledby="por-tips-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.tips, `${C.tips} 条 · B1–B4 · 原文照录`) })}`;
+  `, { className: 's9-por-tips-panel', attrs: `aria-labelledby="por-tips-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.tips, `${C.tips} 条 · B1–B4 · 原文照录`) })}`;
 
   /* ---------- 04 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -568,7 +566,7 @@ S9.B.pg_portable = () => {
       </div>
     </div>
     <div class="s9-por-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-por-after', attrs: `aria-labelledby="por-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.after, '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-por-after', attrs: `aria-labelledby="por-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.POR_TEXT.after, '路由外壳 · 行为不变') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const stateRail = `<div class="s9-por-rail" role="list" aria-label="编号查询的六种状态">
@@ -623,7 +621,7 @@ S9.B.pg_portable = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构与 13 段原文；设台图与标记按容器缩放，图例 2×2，页面无横向滚动。')}
     </div>
     <div class="s9-por-layouts-foot">${F.note('查询台在窄屏把模式、输入与按钮纵向堆叠；结果卡单列；字段表放进可横向滚动的容器，不压缩列宽。页面没有加载 / 错误 / 空态之外的版式分支。')}</div>
-  `, { className: 's9-por-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-por-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -657,7 +655,7 @@ S9.B.pg_portable = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = ${C.programs} × 3 + ${C.tips} = ${C.strings}；${C.unique} 个唯一字符串；站内搜索 ${C.search} 条 = ${C.programs} + ${C.tips}。野外设台图、A/B 编号、场地 / 玩法摘词、结果示意与装包带都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（PROGRAMMES / REFERENCE LOOKUP / PORTABLE NOTES）是设计标注，不是产品译文。')}
-  `, { className: 's9-por-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-por-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -678,7 +676,7 @@ S9.B.pg_portable = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-portable-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-por-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-por-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -696,7 +694,7 @@ S9.B.pg_portable = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-por-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · OPERATING', 'operating 族 · 静态速查 + 单点查询') })}`;
+  `, { className: 's9-por-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · OPERATING', 'operating 族 · 静态速查 + 单点查询') })}`;
 
   return `
   ${F.frame()}

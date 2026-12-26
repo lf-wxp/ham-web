@@ -323,7 +323,11 @@ pub fn QslSyncDialog(open: RwSignal<bool>) -> impl IntoView {
                 {(!d.records.is_empty())
                   .then(|| {
                     view! {
-                      <Table wrapper_class="max-h-80 border" density=crate::ui::TableDensity::Compact>
+                      <Table
+                        aria_label=crate::ui::TextValue::i18n("log.sync-qsl-confirmations")
+                        wrapper_class="max-h-80 border"
+                        density=crate::ui::TableDensity::Compact
+                      >
                         <TableHead>
                           <TableRow>
                             <TableHeader class=TH>{move || t("log.callsign")}</TableHeader>

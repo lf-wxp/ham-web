@@ -303,7 +303,7 @@ S9.B.pg_emcomm = () => {
     <p class="s9-ew-lead">ARES / RACES 是美国的两个组织，EmComm 是这类通信保障的统称。三条并列，不表示隶属关系。</p>
     <div class="s9-ew-org-list" role="list" aria-label="三条组织与概念">${S9.EW_ORGS.map(S9.ewOrgCard).join('')}</div>
     <div class="s9-ew-foot">${F.note('三条按 core 源顺序；右侧「美国 · 应急服务」「美国 · 民间应急」「通用术语」三枚标签只从原文摘词，不表示组织规模、层级或隶属。')}</div>
-  `, { className: 's9-ew-orgs', attrs: `aria-labelledby="ew-orgs-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 组织与概念 / WHO IS WHO', `${C.orgs} 条 · 两家美国组织 + 一个通用术语`) })}`;
+  `, { className: 's9-ew-orgs', attrs: `aria-labelledby="ew-orgs-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 组织与概念 / WHO IS WHO', `${C.orgs} 条 · 两家美国组织 + 一个通用术语`) })}`;
 
   /* ---------- 02 现场节点与报文 ---------- */
   const fieldPanel = `${F.panel('', '', `
@@ -341,7 +341,7 @@ S9.B.pg_emcomm = () => {
       </div>
     </article>
     <div class="s9-ew-foot">${F.note('台站与中继的摘词（灾害现场 ↔ 指挥中心、电池供电、便携架设、大范围覆盖、现场指挥关键）只从原文取词；NTS 的八段报头 + 地址 / 正文 / 署名也只拆自第 4 条原文，格式细节与生成器不搬进本页。')}</div>
-  `, { className: 's9-ew-field', attrs: `aria-labelledby="ew-field-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 现场节点与报文 / FIELD & TRAFFIC', `${C.nodes} 个节点 + ${C.nts} 种报文 · 原文角色`) })}`;
+  `, { className: 's9-ew-field', attrs: `aria-labelledby="ew-field-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 现场节点与报文 / FIELD & TRAFFIC', `${C.nodes} 个节点 + ${C.nts} 种报文 · 原文角色`) })}`;
 
   /* ---------- 03 应急频率 ---------- */
   const freqPanel = `${F.panel('', '', `
@@ -367,7 +367,7 @@ S9.B.pg_emcomm = () => {
       </section>`).join('')}
     </div>
     <div class="s9-ew-foot">${F.note(`VHF / UHF 原文只写「应急呼叫常用」，未给模式；HF 原文写明 LSB。7.050 / 7.060 共用一条原文，所以是 ${C.freqs} 条频率、${C.freqValues} 个频值；原文给的是常用频点，具体以主管部门公布为准，完整划分归 /bandplan。`)}</div>
-  `, { className: 's9-ew-freq', attrs: `aria-labelledby="ew-freq-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 应急频率 / FREQUENCY BOARD', `${C.freqs} 条 · ${C.bands} 个波段 · 中国口径`) })}`;
+  `, { className: 's9-ew-freq', attrs: `aria-labelledby="ew-freq-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 应急频率 / FREQUENCY BOARD', `${C.freqs} 条 · ${C.bands} 个波段 · 中国口径`) })}`;
 
   /* ---------- 04 值班五律 ---------- */
   const rulesPanel = `${F.panel('', '', `
@@ -390,7 +390,7 @@ S9.B.pg_emcomm = () => {
     </div>
     <div class="s9-ew-rule-grid">${restRules.map(S9.ewRuleCard).join('')}</div>
     <div class="s9-ew-foot">${F.note('五条按 core 源顺序；第 1 条是同时提到「统一指挥」与「先听后发」的总则，02–05 平行，不表示执行步骤，也不表示现场优先级排序。')}</div>
-  `, { className: 's9-ew-rules', attrs: `aria-labelledby="ew-rules-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 值班五律 / WATCH RULES', `${C.rules} 条 · 首条总则 + 四条纪律`) })}`;
+  `, { className: 's9-ew-rules', attrs: `aria-labelledby="ew-rules-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 值班五律 / WATCH RULES', `${C.rules} 条 · 首条总则 + 四条纪律`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -418,7 +418,7 @@ S9.B.pg_emcomm = () => {
       </div>
     </div>
     <div class="s9-ew-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-ew-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-ew-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-ew-wire" data-layout="${kind}" aria-hidden="true">
@@ -438,7 +438,7 @@ S9.B.pg_emcomm = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-ew-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-ew-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ew-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -467,7 +467,7 @@ S9.B.pg_emcomm = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.concepts} 个概念名 + ${C.concepts} 段说明 + ${C.freqs} 个频点名 + ${C.freqs} 段说明 + ${C.rules} 条要点；${C.trans} 个译键不含不译的缩写与频点名，HF 两条共用一条说明。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块英文小标（WHO IS WHO / FIELD & TRAFFIC / FREQUENCY BOARD / WATCH RULES）是设计标注，不是产品译文。')}
-  `, { className: 's9-ew-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ew-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -485,7 +485,7 @@ S9.B.pg_emcomm = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ew-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-ew-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

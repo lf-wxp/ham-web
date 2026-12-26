@@ -56,7 +56,11 @@ pub(super) fn PixelSstvPage() -> impl IntoView {
           </div>
         </section>
 
-        <Table class="min-w-[520px] text-sm" wrapper_class=crate::kit::card_class()>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("tools.sstv-picture-mode")
+          class="min-w-[520px] text-sm"
+          wrapper_class=crate::kit::card_class()
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.mode")}</TableHeader>

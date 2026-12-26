@@ -413,7 +413,7 @@ S9.B.pg_sdr_map = () => {
     </div>
     <div class="s9-sdrm-stations" role="list" aria-label="公开接收站">${S9.SDRM_SITES.map(S9.sdrmStation).join('')}</div>
     <div class="s9-sdrm-foot">${F.note('站点坐标与覆盖范围是编译期常量；地图只表示地理位置，不表示在线状态、信号强度或实时频谱。设计板的「全球 · 1×」是视图读数，不是业务读数。')}</div>
-  `, { className: 's9-sdrm-map-panel', attrs: `aria-labelledby="sdrm-map-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 监听图 / LISTENING MAP', `${C.sites} 站 · 拖动 / 滚轮 / 双击复位`) })}`;
+  `, { className: 's9-sdrm-map-panel', attrs: `aria-labelledby="sdrm-map-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 监听图 / LISTENING MAP', `${C.sites} 站 · 拖动 / 滚轮 / 双击复位`) })}`;
 
   /* ---------- 02 目录架 ---------- */
   const dirPanel = `${F.panel('', '', `
@@ -440,7 +440,7 @@ S9.B.pg_sdr_map = () => {
       </div>
     </div>
     <div class="s9-sdrm-foot">${F.note('分组与编号只服务扫读，不表示推荐顺序；六条都是外链，本页不内嵌、不代理、不检测在线状态。')}</div>
-  `, { className: 's9-sdrm-dirs', attrs: `aria-labelledby="sdrm-dirs-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 接收机目录与自建平台 / DIRECTORY', `${C.dirs} 条 · ${C.kinds} 类`) })}`;
+  `, { className: 's9-sdrm-dirs', attrs: `aria-labelledby="sdrm-dirs-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 接收机目录与自建平台 / DIRECTORY', `${C.dirs} 条 · ${C.kinds} 类`) })}`;
 
   /* ---------- 03 使用提示 ---------- */
   const wide = S9.SDRM_TIPS.filter((t) => t.wide);
@@ -456,7 +456,7 @@ S9.B.pg_sdr_map = () => {
       ${S9.sdrmTip(wide[1])}
     </div>
     <div class="s9-sdrm-foot">${F.note('提示是原文整句，摘词只从原句取词；本页没有勾选、打卡、提醒、进度，也不判断哪条更重要。')}</div>
-  `, { className: 's9-sdrm-tips', attrs: `aria-labelledby="sdrm-tips-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 使用提示 / NOTES', `${C.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-sdrm-tips', attrs: `aria-labelledby="sdrm-tips-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 使用提示 / NOTES', `${C.tips} 条 · 原文照录`) })}`;
 
   /* ---------- 04 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -484,7 +484,7 @@ S9.B.pg_sdr_map = () => {
       </div>
     </div>
     <div class="s9-sdrm-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-sdrm-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-sdrm-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-sdrm-wire" data-layout="${kind}" aria-hidden="true">
@@ -504,7 +504,7 @@ S9.B.pg_sdr_map = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现，相关主题恒为 3 条。', 'after')}
     </div>
     <div class="s9-sdrm-layouts-foot">${F.note('本页没有表单输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退、地图的视图状态与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-sdrm-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-sdrm-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -536,7 +536,7 @@ S9.B.pg_sdr_map = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.visible} 段可见原文 = 站点 9（2 名称 + 1 类型 + 2 位置 + 2 覆盖 + 2 说明）+ 目录 15（6 名称 + 3 类型 + 6 说明）+ 提示 ${C.tips}；8 条 URL 只作 href，不显示为正文。${C.trans} 个译键覆盖全部可见原文；专名（WebSDR.org、Receiverbook、rx-tx.info、GlobalTuners、OpenWebRX、KFS WebSDR 等）保持原名，不计入译键。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约。`)}
     ${F.note('区块英文小标（LISTENING MAP / DIRECTORY / NOTES）是设计标注，不是产品译文。')}
-  `, { className: 's9-sdrm-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sdrm-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -557,7 +557,7 @@ S9.B.pg_sdr_map = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-sdr-map-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-sdrm-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-sdrm-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -575,7 +575,7 @@ S9.B.pg_sdr_map = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sdrm-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图与空间族 · 静态站点 + 地图台') })}`;
+  `, { className: 's9-sdrm-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', '地图与空间族 · 静态站点 + 地图台') })}`;
 
   return `
   ${F.frame()}

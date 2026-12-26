@@ -309,7 +309,7 @@ S9.B.pg_lora = () => {
   const identitiesPanel = `${F.panel('', '', `
     <div class="s9-lor-identities">${identities.map(identityCard).join('')}</div>
     <div class="s9-lor-panel-foot">${F.note('三条技术条目与说明逐字照录 core；角色（调制 / 组网 / 骨干）与身份标签是呈现派生；三个图标只表示形态（CSS / 网状 / 骨干），不是实测图。SF / BW / CR 三条概念不在此重复，移到下一块的三个旋钮，与取值、取舍同屏。')}</div>
-  `, { className: 's9-lor-identities-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('身份三读 / THREE IDENTITIES', '3 技术 · 6 概念去重') })}`;
+  `, { className: 's9-lor-identities-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('身份三读 / THREE IDENTITIES', '3 技术 · 6 概念去重') })}`;
 
   const knobCard = (k, i) => `<article class="s9-lor-knob" data-key="${k.key}">
     <header class="s9-lor-knob-head">
@@ -341,7 +341,7 @@ S9.B.pg_lora = () => {
       <p class="s9-lor-lowrate-why">${escText(S9.LOR_LOW_RATE.why)}</p>
     </div>
     <div class="s9-lor-panel-foot">${F.note('SF 阶梯按每符号 2^SF 个码片计算，符号速率以 SF7 为基准；带宽梯度与编码率格子只表示方向；四行参数的取值与取舍逐字照录 core。')}</div>
-  `, { className: 's9-lor-bench-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('调制台 / MODULATION BENCH', '3 旋钮 + SF 阶梯 · 4 参数') })}`;
+  `, { className: 's9-lor-bench-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('调制台 / MODULATION BENCH', '3 旋钮 + SF 阶梯 · 4 参数') })}`;
 
   const bandCard = (b, i) => `<article class="s9-lor-band" data-tone="${b.tone}">
     <header class="s9-lor-band-head">
@@ -360,18 +360,13 @@ S9.B.pg_lora = () => {
     ${S9.lorBandRail()}
     <div class="s9-lor-bands">${bands.map(bandCard).join('')}</div>
     <div class="s9-lor-panel-foot">${F.note('频段、法律身份、执照与功率、用途逐字照录 core；频谱尺只示意相对位置与嵌套关系，不按 430→915 等比；430–440 内的 ISM 子段按 433.05–434.79 在 430–440 中的位置等比放置。同段并存的法律身份见要点 04。')}</div>
-  `, { className: 's9-lor-bands-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('频段与法律身份 / BAND & LICENSE', '4 频段 · 需执照 1 · 免执照 2 · 境外 1') })}`;
-
-  const tipRow = (text, i) => `<article class="s9-lor-tip" data-tip="${i + 1}">
-    <span class="s9-lor-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-lor-tip-tag">${S9.LOR_TIP_TAGS[i]}</span>
-    <p class="s9-lor-tip-text">${escText(text)}</p>
-  </article>`;
+  `, { className: 's9-lor-bands-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('频段与法律身份 / BAND & LICENSE', '4 频段 · 需执照 1 · 免执照 2 · 境外 1') })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-lor-tips">${tips.map(tipRow).join('')}</div>
+    <div class="s9-lor-tips">${tips.map((text, i) =>
+      F.tipRow('lor', { text, tag: S9.LOR_TIP_TAGS[i] }, { index: i })).join('')}</div>
     <div class="s9-lor-panel-foot">${F.note('标签（用途 / 边界 / 网络角色 / 并存 / 时效）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-lor-tips-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('操作底线 / KEY POINTS', '5 条 · 原文顺序') })}`;
+  `, { className: 's9-lor-tips-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('操作底线 / KEY POINTS', '5 条 · 原文顺序') })}`;
 
   const afterPanel = `${F.panel('', '', `
     <div class="s9-lor-after-body">
@@ -392,7 +387,7 @@ S9.B.pg_lora = () => {
       </div>
     </div>
     <div class="s9-lor-panel-foot">${F.note('本页页尾没有自测与相关主题；这里只标「不出现」，不为设计板补假块。')}</div>
-  `, { className: 's9-lor-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '0 外壳块 · 站点页脚') })}`;
+  `, { className: 's9-lor-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '0 外壳块 · 站点页脚') })}`;
 
   const wire = (kind) => `<div class="s9-lor-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -413,7 +408,7 @@ S9.B.pg_lora = () => {
       ${layoutCard('页尾', 'gold', '0 外壳块', '自测与相关主题未登记；站点页脚由外壳承担，设计板不画。', 'after')}
     </div>
     <div class="s9-lor-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-lor-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-lor-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-lor-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -437,7 +432,7 @@ S9.B.pg_lora = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-lor-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lor-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-lor-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -454,7 +449,7 @@ S9.B.pg_lora = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-lor-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-lor-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

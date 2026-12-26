@@ -184,7 +184,7 @@ S9.B.pg_radiogram = () => {
         <span class="s9-rg-index-count s9-mono">${count}</span>
       </a>`).join('')}
     </div>
-  `, { className: 's9-rg-index', rawBody: true, attrs: `aria-label="NTS Radiogram / ICS-213 页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-rg-index', flush: true, attrs: `aria-label="NTS Radiogram / ICS-213 页内索引" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const formatCard = (kind, no, tag, title, desc, structure, useTo, target, linkLabel) => `<article class="s9-rg-format" data-kind="${kind}">
     <div class="s9-rg-format-top">
@@ -211,7 +211,7 @@ S9.B.pg_radiogram = () => {
       ${formatCard('ics', '02', 'FEMA · ICS', 'ICS-213', S9.rgConcept('ICS-213'), '事件 → 收发 → 主题 → 日期 → 正文 → 批准 → 回复', '现场指挥单元之间的书面往来', 'rg-ics', '读字段表')}
     </div>
     <div class="s9-rg-formats-foot">${F.note(escText(S9.RG_TIPS[3]))}</div>
-  `, { className: 's9-rg-formats', attrs: `id="rg-formats" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('两种格式 / TWO FORMATS', `${totalFormats} 种 · 一套网络转发，一套现场书面`) })}`;
+  `, { className: 's9-rg-formats', attrs: `id="rg-formats" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('两种格式 / TWO FORMATS', `${totalFormats} 种 · 一套网络转发，一套现场书面`) })}`;
 
   const preSlot = (label, en, value, status, i) => `<div class="s9-rg-slot" data-status="${statusKind(status)}">
     <div class="s9-rg-slot-top">
@@ -314,7 +314,7 @@ S9.B.pg_radiogram = () => {
       </div>
     </div>
     <div class="s9-rg-nts-foot">${F.note('报头槽位 01–08 按字段顺序排列；03 处理指令与 07 时间是可以整段省略的可选字段。')}</div>
-  `, { className: 's9-rg-nts', attrs: `id="rg-nts" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('NTS 报文结构 / MESSAGE ANATOMY', `4 段 · 样例 ${totalGroups} 组`) })}`;
+  `, { className: 's9-rg-nts', attrs: `id="rg-nts" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('NTS 报文结构 / MESSAGE ANATOMY', `4 段 · 样例 ${totalGroups} 组`) })}`;
 
   const fieldCell = ([name, desc, status], i) => `<article class="s9-rg-field" data-status="${statusKind(status)}">
     <div class="s9-rg-field-top">
@@ -336,7 +336,7 @@ S9.B.pg_radiogram = () => {
       <div class="s9-rg-pre-grid">${S9.RG_PREAMBLE.map(fieldCell).join('')}</div>
     </div>
     <div class="s9-rg-pre-foot">${F.note('「检查」不是手工填的：正文写好后点数，把结果填进报头；它仍属于必填字段。')}</div>
-  `, { className: 's9-rg-pre', attrs: `id="rg-preamble" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('报头字段 / PREAMBLE FIELDS', `${totalPre} 个字段 · ${required} 必填（含 1 自动） · ${optional} 可选`) })}`;
+  `, { className: 's9-rg-pre', attrs: `id="rg-preamble" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('报头字段 / PREAMBLE FIELDS', `${totalPre} 个字段 · ${required} 必填（含 1 自动） · ${optional} 可选`) })}`;
 
   const prioRow = ([code, name, desc, tone], i) => `<div class="s9-rg-prio-row" data-tone="${tone}">
     <span class="s9-rg-prio-code s9-mono">${code}</span>
@@ -354,7 +354,7 @@ S9.B.pg_radiogram = () => {
       <div class="s9-rg-prio-rows">${S9.RG_PRECEDENCE.map(prioRow).join('')}</div>
     </div>
     <div class="s9-rg-prio-foot">${F.note(escText(S9.RG_TIPS[2]))}</div>
-  `, { className: 's9-rg-prio', attrs: `id="rg-precedence" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('优先级 / PRECEDENCE', `${totalPrio} 档 · 紧急必须写全称`) })}`;
+  `, { className: 's9-rg-prio', attrs: `id="rg-precedence" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('优先级 / PRECEDENCE', `${totalPrio} 档 · 紧急必须写全称`) })}`;
 
   const hxCard = ([code, desc]) => `<article class="s9-rg-hx" data-code="${code}">
     <span class="s9-rg-hx-code s9-mono">${code}</span>
@@ -367,7 +367,7 @@ S9.B.pg_radiogram = () => {
       <div class="s9-rg-hx-strip">${S9.RG_HX.map(hxCard).join('')}</div>
     </div>
     <div class="s9-rg-hx-foot">${F.note('HX 是报头里的可选字段；7 条按 HXA–HXG 顺序排列，数据顺序照录。')}</div>
-  `, { className: 's9-rg-hx-panel', attrs: `id="rg-hx" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('处理指令 HX / HANDLING', `${totalHx} 条 · 可选 · 写在优先级与台站之间`) })}`;
+  `, { className: 's9-rg-hx-panel', attrs: `id="rg-hx" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('处理指令 HX / HANDLING', `${totalHx} 条 · 可选 · 写在优先级与台站之间`) })}`;
 
   const icsCell = ([name, desc, en, span, tall, opt]) => `<article class="s9-rg-ics-cell"${span === 2 ? ' data-span="2"' : ''}${tall ? ' data-tall="1"' : ''}${opt ? ' data-opt="1"' : ''}>
     <div class="s9-rg-ics-label">
@@ -396,7 +396,7 @@ S9.B.pg_radiogram = () => {
       ${F.note(escText(S9.RG_TIPS[3]))}
       <p class="s9-rg-ics-exit"><a href="#/tools" data-act="go" data-board="tools">打开报文生成器 ${F.iconSvg('arrow', { className: 's9-ico-inline' })}</a><span class="s9-note">/tools#radiogram · 生成 / 校验 / 复制都在那一页</span></p>
     </div>
-  `, { className: 's9-rg-ics', attrs: `id="rg-ics" tabindex="-1"`, rawBody: true, tag: 'section', head: F.panelHead('ICS-213 字段 / ICS FORM', `${totalIcs} 个字段 · 事件名称可选`) })}`;
+  `, { className: 's9-rg-ics', attrs: `id="rg-ics" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('ICS-213 字段 / ICS FORM', `${totalIcs} 个字段 · 事件名称可选`) })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-rg-states-body">
@@ -416,7 +416,7 @@ S9.B.pg_radiogram = () => {
       </div>
     </div>
     <div class="s9-rg-states-foot">${F.note('本页没有加载 / 空 / 错误态：6 组常量恒非空，没有输入、筛选、判分、存储或请求；状态只剩版式重排与字段三态。')}</div>
-  `, { className: 's9-rg-states-panel', rawBody: true, head: F.panelHead('版式与字段状态 / LAYOUT & STATES', '3 档重排 · 3 种字段状态') })}`;
+  `, { className: 's9-rg-states-panel', flush: true, head: F.panelHead('版式与字段状态 / LAYOUT & STATES', '3 档重排 · 3 种字段状态') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-rg-contract-body">
@@ -445,7 +445,7 @@ S9.B.pg_radiogram = () => {
       ${F.note('样例报头 / 正文 / 地址 / 签名只用于读法演示，不是业务读数；core 没有提供样例正文，正文取 5 词 + X + 73。')}
       ${F.note('页尾自测 / 相关主题未登记；本页不请求题库、不读存档。生成器是 /tools 的现有工具，不属于本页数据契约。')}
     </div>
-  `, { className: 's9-rg-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rg-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-rg-family-body">
@@ -460,7 +460,7 @@ S9.B.pg_radiogram = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-rg-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', 'operating 族 · 应急通信速查') })}`;
+  `, { className: 's9-rg-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-OPS', 'operating 族 · 应急通信速查') })}`;
 
   return `
   ${F.frame()}

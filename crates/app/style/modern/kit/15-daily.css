@@ -100,8 +100,8 @@
   .md-daily-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px var(--md-space-5);
-    padding-block: 2px;
+    gap: var(--md-space-1) var(--md-space-5);
+    padding-block: var(--md-space-0-5);
   }
 
   /* 数值与单位分离：数字 44px 等宽，单位回到 `.md-label` 的小字。 */
@@ -145,7 +145,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--md-space-2-5);
-    padding-block: 7px;
+    padding-block: var(--md-space-1-5);
     border-bottom: 1px dashed var(--md-border);
   }
 
@@ -193,7 +193,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--md-space-2-5) var(--md-space-3-5);
-    padding: 10px var(--md-space-3-5);
+    padding: var(--md-space-2-5) var(--md-space-3-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-md);
     /* 吸顶条底色必须不透明：内容从下面滚过，半透明会让题卡透上来。 */
@@ -228,7 +228,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 3px;
+    gap: var(--md-space-0-5);
     flex: 1;
     min-width: 100px;
   }
@@ -437,7 +437,7 @@
 @media (width < 640px) {
   .md-daily-metrics {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    gap: var(--md-space-0-5);
   }
 
   .md-daily-metric b {

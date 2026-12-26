@@ -171,11 +171,11 @@ S9.B.pg_confusables = () => {
         <span class="s9-conf-index-note">静态数据 · 顺序固定</span>
       </div>
     </div>
-  `, { className: 's9-conf-index', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('索引 / INDEX', `${groups.length} 组`) })}`;
+  `, { className: 's9-conf-index', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('索引 / INDEX', `${groups.length} 组`) })}`;
 
   const manual = `${F.panel('', '', `
     <div class="s9-conf-manual-body">${groups.map(entry).join('')}</div>
-  `, { className: 's9-conf-manual', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('辨析条目 / ENTRIES', `${totalConcepts} 个概念 · 固定顺序`) })}`;
+  `, { className: 's9-conf-manual', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('辨析条目 / ENTRIES', `${totalConcepts} 个概念 · 固定顺序`) })}`;
 
   const reference = `<div class="s9-conf-reference" data-conf-pane="reference" role="tabpanel" id="conf-pane-reference" aria-labelledby="conf-tab-reference">
     <div class="s9-conf-grid">
@@ -246,7 +246,7 @@ S9.B.pg_confusables = () => {
         </div>
       </div>
     </div>
-  `, { className: 's9-conf-drill', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('判断训练 / RECALL DRILL', '第 8 / 19 题') })}`;
+  `, { className: 's9-conf-drill', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('判断训练 / RECALL DRILL', '第 8 / 19 题') })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-conf-states">
@@ -279,7 +279,7 @@ S9.B.pg_confusables = () => {
       </div>
     </div>
     ${F.note('状态矩阵是设计板示意；产品按 index / answered / history 进入对应状态，不新增第四种状态。')}
-  `, { className: 's9-conf-states-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '未答 · 答对 · 答错 · 完成') })}`;
+  `, { className: 's9-conf-states-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '未答 · 答对 · 答错 · 完成') })}`;
 
   const reviewFlow = `<div class="s9-conf-review-flow" ${S9.attrI(7)}>
     ${F.label('回看链路 / REVIEW')}
@@ -320,7 +320,7 @@ S9.B.pg_confusables = () => {
       ${F.note('板内 10 组 / 35 个概念 / 19 道判断为 crates/core 内容快照；计数由数组长度派生。')}
       ${F.note('练习进度为状态示例；产品只保留在内存，切换模式保留本轮，刷新清零。')}
     </div>
-  `, { className: 's9-conf-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-conf-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-conf-family-body">
@@ -332,7 +332,7 @@ S9.B.pg_confusables = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-conf-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-conf-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

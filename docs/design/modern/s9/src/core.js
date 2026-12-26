@@ -1875,19 +1875,17 @@ S9.routePage = (meta) => {
     contractTable,
     F.alert(noteText, { tone: contract.api ? 'warn' : 'info' }),
     F.note(`来源：${sourceText}`),
-  ].join(''));
+  ].join(''), { attrs: `${S9.attrI(2)}` });
 
   return `
   ${F.frame()}
   <div class="s9-page s9-page--tight" data-route-board="${idText}" data-sig="${sig}" data-data-source="${sourceText}" data-availability="${availabilityText}" data-api="${contract.api ? '1' : '0'}">
-    <div class="s9-panel" ${S9.attrI(1)}>
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.spread(`${F.label('ROUTE / 路由骨架板')}${F.tag(`${sig.toUpperCase()} · ${archetype.name}`, { accent: true })}`)}
         ${F.row(`${F.mono(routeText)}${F.label(`${groupText} / ${labelText}`)}`)}
         <h2 class="s9-h" style="font-size: 26px">${titleText}</h2>
         ${F.note(`本页按 ${archetype.name} 版式渲染路由骨架；页面级设计见 ${S9.PAGE_LEVEL_COUNT} 张页面级板，数据形态、可得状态与空态策略由 ${F.mono('S9.routeDataContract')} 解析，不使用路径哈希生成业务读数。`)}
-      </div>
-    </div>
+    `, { bodyClassName: 's9-stack', attrs: `${S9.attrI(1)}` })}
 
     ${F.cols(`
       <div class="s9-stack">
@@ -1904,11 +1902,9 @@ S9.routePage = (meta) => {
       </div>
     `, { cols: '8fr 4fr' })}
 
-    <div class="s9-panel" ${S9.attrI(2)}>${dataPanel}</div>
+    ${dataPanel}
 
-    <div class="s9-panel" ${S9.attrI(3)}>
-      ${F.panelHead('板判定 / ROUTE BOARD', `${routeText} → ${idText}`)}
-      <div class="s9-panel-body s9-stack">
+    ${F.panel('', '', `
         ${F.table(['判定项', '本页结论', '落点'], [
           ['路由', routeText, 'crates/core/src/registry.rs'],
           ['视觉稿', `${idText}.js`, 'docs/design/modern/s9/src/pages'],
@@ -1917,7 +1913,6 @@ S9.routePage = (meta) => {
           ['覆盖', '独立板 · 不按分组兜底', 's9-console-page-coverage.md §6'],
         ], { density: 'compact' })}
         ${F.note('族级矩阵只保留为组件契约参考；' + S9.PAGE_LEVEL_COUNT + ' 张页面级 + ' + S9.SKELETON_COUNT + ' 张路由骨架，routeBoard() 只认精确路径，所有新读数必须有工程数据源。')}
-      </div>
-    </div>
+    `, { head: F.panelHead('板判定 / ROUTE BOARD', `${routeText} → ${idText}`), bodyClassName: 's9-stack', attrs: `${S9.attrI(3)}` })}
   </div>`;
 };

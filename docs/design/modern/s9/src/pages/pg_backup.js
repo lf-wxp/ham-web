@@ -110,8 +110,9 @@ S9.B.pg_backup = () => {
             ${F.label('前 10 组 · 降序')}
           </div>
           <div class="s9-bk-cap-tables">
-            ${[capacity.groups.slice(0, 5), capacity.groups.slice(5)].map((rows) => `<div class="s9-bk-cap-table">
+            ${[capacity.groups.slice(0, 5), capacity.groups.slice(5)].map((rows, i) => `<div class="s9-bk-cap-table">
               ${F.table(['分组 / GROUP', '占用 / SIZE'], rows.map(([name, size]) => [name, F.mono(size)]), {
+                ariaLabel: `分组占用（第 ${i * 5 + 1}–${i * 5 + rows.length} 位）`,
                 density: 'compact',
                 monoFirstCol: false,
                 numCols: [1],
@@ -121,7 +122,7 @@ S9.B.pg_backup = () => {
           ${F.note('按 key 的中文说明归组后求和；与容量合计一样取前 10 组，其余仍计入总量。')}
         </div>
       </div>
-    `, { className: 's9-bk-cap', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('01 本地容量 / LOCAL CAPACITY', 'localStorage · 配额 5.0 M 字符 · 前 10 组') })}
+    `, { className: 's9-bk-cap', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('01 本地容量 / LOCAL CAPACITY', 'localStorage · 配额 5.0 M 字符 · 前 10 组') })}
 
     ${F.panel('', '', `
       <div class="s9-bk-lanes">
@@ -231,7 +232,7 @@ S9.B.pg_backup = () => {
         </div>
       </div>
       <div class="s9-bk-pair-note">${F.note('两条通道共用同一个自动同步状态机：绿色状态行只出现在正在跑的那条通道下面，另一条不显示，避免把「账号冲突」读成「远端冲突」。')}</div>
-    `, { className: 's9-bk-pair', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('02 备份口 / PATCHBAY', '2 个出口 · 手动或自动 · 自动同一时间只跑一条') })}
+    `, { className: 's9-bk-pair', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('02 备份口 / PATCHBAY', '2 个出口 · 手动或自动 · 自动同一时间只跑一条') })}
 
     ${F.panel('', '', `
       <div class="s9-bk-custom-head">
@@ -323,7 +324,7 @@ S9.B.pg_backup = () => {
           ${F.note('示例地址与令牌仅用于版式评审，不是真实接口。')}
         </div>
       </div>
-    `, { className: 's9-bk-custom', rawBody: true, attrs: `${S9.attrI(4)}` })}
+    `, { className: 's9-bk-custom', flush: true, attrs: `${S9.attrI(4)}` })}
 
     ${F.panel('', '', `
       <div class="s9-bk-after-body">
@@ -332,7 +333,7 @@ S9.B.pg_backup = () => {
         ${cell('00', '0', '行', '溯源', 'BackupPage 未挂 ProvenanceNote，不画「依据 / 核对日期」。')}
       </div>
       <div class="s9-bk-after-foot">${F.note('页尾是板内说明，不属于产品正文；备份页没有任何知识型内容，因此三块都缺席。')}</div>
-    `, { className: 's9-bk-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('04 页尾 / AFTER', '产品页以容量条结束 · 本块只标位置') })}
+    `, { className: 's9-bk-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('04 页尾 / AFTER', '产品页以容量条结束 · 本块只标位置') })}
 
     ${F.panel('', '', `
       <div class="s9-bk-state-body">
@@ -419,7 +420,7 @@ S9.B.pg_backup = () => {
           </div>
         </div>
       </div>
-    `, { attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('05 状态矩阵 / STATES', '4 个账号态 · 10 个同步态 · 4 条守卫') })}
+    `, { attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('05 状态矩阵 / STATES', '4 个账号态 · 10 个同步态 · 4 条守卫') })}
 
     ${F.panel('', '', `
       <div class="s9-bk-contract-body">
@@ -444,7 +445,7 @@ S9.B.pg_backup = () => {
         ${F.note(contract.note)}
         ${F.note('本页会写 localStorage 与远端接口，但不写 URL、不读日志内容；板内容量 / 云端摘要 / 账号名都是示意，不写本机、不发请求。')}
       </div>
-    `, { attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('06 数据契约 / DATA CONTRACT', contract.availability) })}
+    `, { attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('06 数据契约 / DATA CONTRACT', contract.availability) })}
 
     <div class="s9-bk-foot">
       ${F.note('备份口径：本机 localStorage 是唯一事实源；账号 / 自定义远端都只是副本，配置与界面偏好不进备份。')}

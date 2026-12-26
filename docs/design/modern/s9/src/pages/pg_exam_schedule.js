@@ -148,12 +148,12 @@ S9.B.pg_exam_schedule = () => {
     ${F.panel('', '', `
         <ul class="s9-exs-channels" aria-label="查询渠道">${channels.map(channelRow).join('')}</ul>
         <div class="s9-exs-panel-foot">${F.note('只有 CRAC 有统一官网；省级机构与考点各写各的入口，没有统一网址，入口一栏写成可以照做的句子。')}</div>
-      `, { attrs: `${S9.attrI(3)}`, bodyClassName: 's9-exs-flush', head: F.panelHead('01 去哪里查 / WHERE TO LOOK', '渠道 · 3 个 · 先全国后本省再考点') })}
+      `, { attrs: `${S9.attrI(3)}`, flush: true, bodyClassName: 's9-exs-flush', head: F.panelHead('01 去哪里查 / WHERE TO LOOK', '渠道 · 3 个 · 先全国后本省再考点') })}
 
     ${F.panel('', '', `
         <ul class="s9-exs-checks" aria-label="看到公告后核对的五项">${checks.map(checkRow).join('')}</ul>
         <div class="s9-exs-panel-foot">${F.note('这五项决定「报了名能不能进考场」；公告里没写的，按报名渠道问清楚。')}</div>
-      `, { attrs: `${S9.attrI(4)}`, bodyClassName: 's9-exs-flush', head: F.panelHead('02 看到公告后核对 / CHECK THESE', '核对项 · 5 项 · 按公告逐条对照') })}
+      `, { attrs: `${S9.attrI(4)}`, flush: true, bodyClassName: 's9-exs-flush', head: F.panelHead('02 看到公告后核对 / CHECK THESE', '核对项 · 5 项 · 按公告逐条对照') })}
 
     ${F.panel('', '', `
         <ul class="s9-exs-steps" aria-label="查到日期之后可以去的站内页面">${steps.map(stepCard).join('')}</ul>

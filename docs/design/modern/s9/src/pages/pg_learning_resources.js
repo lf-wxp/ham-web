@@ -167,7 +167,7 @@ S9.B.pg_learning_resources = () => {
       </div>
       <span class="s9-lr-order-note s9-note">依据「自学建议」02 / 03</span>
     </div>
-  `, { className: 's9-lr-order', rawBody: true, attrs: `aria-label="取用顺序" ${S9.attrI(2)}`, tag: 'nav' })}`;
+  `, { className: 's9-lr-order', flush: true, attrs: `aria-label="取用顺序" ${S9.attrI(2)}`, tag: 'nav' })}`;
 
   const ledger = `${F.panel('', '', `
     ${S9.lrBand('lr-video', '视频资源', 'VIDEO', `${C.video} 个来源`, '平台 · 内容 · 建议', 'accent')}
@@ -177,7 +177,7 @@ S9.B.pg_learning_resources = () => {
     ${S9.lrBand('lr-notes', '自学建议', 'STUDY NOTES', `${C.tips} 条建议`, '原文照录 · 不改写', 'gold')}
     ${tips.map((tip, i) => S9.lrTip(tip, C.video + C.docs + i)).join('')}
     <div class="s9-lr-ledger-foot">${F.note('静态索引 · 3 个视频来源 + 4 份技术文档 + 3 条自学建议；不托管内容、不加外链、不评分。')}</div>
-  `, { className: 's9-lr-ledger', attrs: `aria-label="学习资源台账" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('资源台账 / RESOURCES', `${C.entries} 条记录 · 3 段 · 逐字照录`) })}`;
+  `, { className: 's9-lr-ledger', attrs: `aria-label="学习资源台账" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('资源台账 / RESOURCES', `${C.entries} 条记录 · 3 段 · 逐字照录`) })}`;
 
   const scope = `${F.panel('', '', `
     <h3 class="s9-lr-scope-title" id="lr-scope-title">这份索引管什么，不管什么</h3>
@@ -199,7 +199,7 @@ S9.B.pg_learning_resources = () => {
       </div>
     </div>
     <div class="s9-lr-scope-foot">${F.note('外部内容在 core 里没有 URL 字段，旧页也没有外链与下载；本页不补链接、不补评分、不补进度。')}</div>
-  `, { className: 's9-lr-scope', attrs: `id="lr-scope" tabindex="-1" aria-labelledby="lr-scope-title" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('索引边界 / SCOPE', '静态索引 · 只读') })}`;
+  `, { className: 's9-lr-scope', attrs: `id="lr-scope" tabindex="-1" aria-labelledby="lr-scope-title" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('索引边界 / SCOPE', '静态索引 · 只读') })}`;
 
   const end = `${F.panel('', '', `
     <h3 class="s9-lr-end-title" id="lr-end-title">END OF ROUTE</h3>
@@ -216,7 +216,7 @@ S9.B.pg_learning_resources = () => {
       </div>
     </div>
     <div class="s9-lr-end-foot">${F.note('页尾块由 main_content.rs 追加；本路由两者都未登记，真实页面到「索引边界」结束。')}</div>
-  `, { className: 's9-lr-end', attrs: `id="lr-end" tabindex="-1" aria-labelledby="lr-end-title" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾位置 / AFTER', '路由外壳 · 两块都缺席') })}`;
+  `, { className: 's9-lr-end', attrs: `id="lr-end" tabindex="-1" aria-labelledby="lr-end-title" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('页尾位置 / AFTER', '路由外壳 · 两块都缺席') })}`;
 
   const states = [
     ['默认', '10 条全列', '三段连续台账；首屏看到页头、取用顺序与视频段前两条。', 'STATIC · 10 / 10', ''],
@@ -234,7 +234,7 @@ S9.B.pg_learning_resources = () => {
       </div>`).join('')}
     </div>
     <div class="s9-lr-states-foot">${F.note('静态索引没有加载 / 空 / 错误分支；本页唯一的交互分支是段间跳转。')}</div>
-  `, { className: 's9-lr-states', rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 定位 · 窄屏 · 不适用') })}`;
+  `, { className: 's9-lr-states', flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 定位 · 窄屏 · 不适用') })}`;
 
   const wire = (kind) => `<div class="s9-lr-wire" data-layout="${kind}" aria-hidden="true">
     <i></i><i></i><i></i><i></i><i></i><i></i>
@@ -253,7 +253,7 @@ S9.B.pg_learning_resources = () => {
       ${layoutCard('页尾', 'gold', '外壳未登记', '没有自测与相关主题；页面到「索引边界」结束，END OF ROUTE 只标位置。', 'after')}
     </div>
     <div class="s9-lr-layouts-foot">${F.note('三档都保持「先看顺序、再读台账、最后看边界」的阅读顺序；360 / 390 / 480 无横向滚动。')}</div>
-  `, { className: 's9-lr-layouts', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-lr-layouts', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractRows = [
     [F.mono('页面身份'), '学习资源 / 视频课程、技术文档与自学建议', 'knowledge.learning-resources · knowledge.video-courses-technical-documentation', F.badge('界面词典', 'accent')],
@@ -278,7 +278,7 @@ S9.B.pg_learning_resources = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.video} × 3 + ${C.docs} × 3 + ${C.tips} = ${C.video * 3 + C.docs * 3 + C.tips} 段正文；取用顺序、编号、图标与「内容 / 建议 / 用途」标签都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加；本路由两者都未登记，因此真实页面没有这两个块。')}
-  `, { className: 's9-lr-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lr-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const changed = [
     ['页头', '标题 26px + 12px 副标题，两行文字', '**身份 + 总量 + 范围说明 + 两枚标签**：7 个来源 / 3 条建议'],
@@ -302,7 +302,7 @@ S9.B.pg_learning_resources = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页实测与逐项对照见 docs/design/modern/s9-learning-resources-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-lr-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-lr-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-lr-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -315,7 +315,7 @@ S9.B.pg_learning_resources = () => {
       ], { density: 'compact' })}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-lr-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态资源索引') })}`;
+  `, { className: 's9-lr-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态资源索引') })}`;
 
   return `
   ${F.frame()}

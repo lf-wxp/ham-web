@@ -303,7 +303,12 @@ pub(super) fn PassPredictor() -> impl IntoView {
                 }.into_any()
               } else {
                 view! {
-                  <Table class="min-w-[560px]" wrapper_class="max-h-[32rem]" density=crate::ui::TableDensity::Compact>
+                  <Table
+                    aria_label=crate::ui::TextValue::i18n("radio.pass-predictions")
+                    class="min-w-[560px]"
+                    wrapper_class="max-h-[32rem]"
+                    density=crate::ui::TableDensity::Compact
+                  >
                     <TableHead class="sticky top-0 z-10 bg-muted text-xs">
                       <TableRow>
                         <TableHeader class=crate::kit::table_cell_class("")><span class="sr-only">{move || t("exam.bookmark")}</span></TableHeader>

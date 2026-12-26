@@ -169,7 +169,7 @@
   .md-bar-cells {
     display: grid;
     grid-template-columns: repeat(40, 1fr);
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 10px;
   }
 
@@ -253,7 +253,7 @@
   .md-heat-cells {
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-heat-tick {
@@ -311,13 +311,14 @@
 
   .md-cal-grid {
     display: flex;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
-  .md-cal-week {
+  /* 热图按周分列，七个日格共同决定列高，与日期选择器的星期标题无关。 */
+  .md-cal-grid > .md-cal-week {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--md-space-0-5);
   }
 
   .md-cal-cell {
@@ -343,8 +344,8 @@
   .md-toast {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-inline-start: 3px solid var(--md-blue);
     border-radius: var(--md-r-ctl);
@@ -389,7 +390,7 @@
 
   /* 合并次数：跟在正文后，常显（停留时长在悬停 / 触屏上会让位给关闭键，不能带着它一起隐藏）。 */
   .md-toast-count {
-    margin-inline-start: 6px;
+    margin-inline-start: var(--md-space-1-5);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
     font-variant-numeric: tabular-nums;
@@ -506,7 +507,7 @@
   }
 
   .md-award-done {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--md-space-2);
     color: var(--md-green);
     font-weight: 560;
   }
@@ -582,7 +583,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     flex-shrink: 0;
     min-width: 24px;
     height: 22px;
-    padding-inline: 5px;
+    padding-inline: var(--md-space-1);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface-2);
     font-family: var(--md-font-mono);
@@ -605,8 +606,8 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   /* 「多选」：描边小标签（`md-label` 字形），不是实心药丸。 */
   .md-quiz-tag {
     flex-shrink: 0;
-    margin-top: 2px;
-    padding: 1px 6px;
+    margin-top: var(--md-space-0-5);
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     font-family: var(--md-font-mono);
@@ -944,7 +945,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     flex-direction: column;
     align-items: center;
     gap: var(--md-space-2);
-    padding: 18px 14px 16px;
+    padding: var(--md-space-4) var(--md-space-3-5) var(--md-space-4);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-lg);
     background-color: var(--md-surface);
@@ -975,7 +976,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
   .md-ach-state {
     margin-top: auto;
-    padding: 1px 9px;
+    padding: 0 var(--md-space-2);
     border-radius: var(--md-r-pill);
     background-color: var(--md-surface-2);
     font-size: var(--md-text-xs);
@@ -1216,7 +1217,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   .md-combo {
-    padding: 1px 8px;
+    padding: 0 var(--md-space-2);
     border-radius: var(--md-r-pill);
     background-color: color-mix(in srgb, var(--md-orange) 18%, var(--md-surface));
     font-size: var(--md-text-xs);
@@ -1225,7 +1226,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   .md-combo-crit {
-    padding: 1px 8px;
+    padding: 0 var(--md-space-2);
     border-radius: var(--md-r-pill);
     background-color: color-mix(in srgb, var(--md-gold) 20%, var(--md-surface));
     font-size: var(--md-text-xs);
@@ -1539,7 +1540,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 
   .md-btn-lg {
     height: 48px;
-    padding-inline: 22px;
+    padding-inline: var(--md-space-5);
     font-size: var(--md-text-base);
   }
 
@@ -1804,7 +1805,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   /* 多行输入：与 `.md-input` 同一套描边 / 圆角 / 字族 / 聚焦环（高度由 rows 决定） */
   .md-textarea {
     width: 100%;
-    padding: 10px var(--md-control-pad);
+    padding: var(--md-space-2-5) var(--md-control-pad);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-control-r);
     background-color: var(--md-surface-2);
@@ -2048,7 +2049,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     font-weight: 900;
     line-height: 1.35;
     letter-spacing: 0;
-    padding-inline-end: 40px;
+    padding-inline-end: var(--md-space-8);
   }
 
   .md-picker-title {
@@ -2142,7 +2143,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   /* 星期行：等宽大写小字（中文回落到系统黑体，但字号与色阶一致）。 */
-  .md-cal-week {
+  [data-slot="date-picker"] .md-cal-week {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2157,7 +2158,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 @layer components {
   /* 区块标题（卡片 / 章节里的 h2）：比面板标题小一档，与正文同一字族 */
   .md-section-title {
-    margin: 0 0 12px;
+    margin: 0 0 var(--md-space-3);
     font-family: var(--md-font-display);
     font-size: var(--md-text-md);
     font-weight: 640;
@@ -2221,14 +2222,14 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   .md-dir-body {
-    padding: 6px;
+    padding: var(--md-space-1-5);
     max-height: 296px;
     overflow: auto;
   }
 
   .md-dir-group-label {
-    margin-top: 6px;
-    padding: 8px 10px 4px;
+    margin-top: var(--md-space-1-5);
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-xs);
     font-weight: 500;
@@ -2253,9 +2254,9 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   .md-dir-sub-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--md-space-2);
     width: 100%;
-    padding: 8px 10px;
+    padding: var(--md-space-2) var(--md-space-2-5);
     border: 0;
     border-radius: var(--md-r-sm);
     background: transparent;
@@ -2311,8 +2312,8 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
   }
 
   .md-dir-sub {
-    margin: 2px 0 6px 16px;
-    padding-inline-start: 10px;
+    margin: var(--md-space-0-5) 0 var(--md-space-1-5) var(--md-space-4);
+    padding-inline-start: var(--md-space-2-5);
     border-inline-start: 1px solid var(--md-border);
     /* 展开才挂载，所以入场只播一次。收起是卸载，不播退场，否则下面的行要先抖再归位。 */
     animation: md-float-in var(--md-dur) var(--md-ease-out);
@@ -2323,7 +2324,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
 @layer components {
   /* 公式块：等宽墨色，不抢行动色。 */
   .md-formula-block {
-    padding: 10px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -2403,7 +2404,7 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--md-space-0-5);
-    padding: 3px;
+    padding: var(--md-space-0-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface-2);
@@ -2476,8 +2477,8 @@ html[data-ui-style="modern"] body[data-page-mode="quiz"] .motion-page {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 10px;
-    margin: 4px 0 6px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
   }
 
   :is(.md-cw-page, .md-morse-page, .md-ec-page, .md-lc-page, .md-rl-page, .md-am-page, .md-atv-page, .md-mdm-page, .md-dm-page, .md-mdt-page, .md-dcm-page, .md-lor-page, .md-dsp-page, .md-sdr-page, .md-dvn-page, .md-rt-page, .md-ft8-page, .md-gnu-page, .md-apr-page, .md-sv-page, .md-ws-page, .md-pkt-page, .md-fr-page, .md-pr-page, .md-co-page, .md-zn-page, .md-bc-page, .md-sp-page, .md-ms-page, .md-au-page, .md-eme-page, .md-muf-page, .md-wp-page, .md-bd-page, .md-bp-page, .md-an-page, .md-aa-page, .md-pol-page, .md-fl-page, .md-bn-page) .md-article-title {

@@ -9,10 +9,12 @@ use leptos::html;
 use leptos::prelude::*;
 
 use super::super::draw_question;
-use super::{channel_max, channel_name_key, outcome_tone, outcome_verdict, quiz_meta_text};
+use super::{channel_max, channel_name_key, quiz_meta_text};
 use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tf};
-use crate::kit_modern::{ChoiceDrill, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores};
+use crate::kit_modern::{
+  ChoiceDrill, JudgeTone, ModernJudgeFeedback, ModernJudgeNext, ModernJudgeScores,
+};
 use crate::ui::{Button, TextValue, Variant};
 
 /// 选项字母（A–D）；超出范围时退化为空串（目前固定 4 项）。
@@ -23,9 +25,6 @@ pub(super) fn RstQuiz() -> impl IntoView {
   let drill = ChoiceDrill::<rst::RstQuestion, usize>::new(draw_question());
   let question = drill.question;
   let outcome = drill.outcome;
-  let correct = drill.correct;
-  let wrong = drill.wrong;
-  let next_ref = drill.next_ref;
   let question_ref = NodeRef::<html::Div>::new();
 
   let judge = Callback::new(move |chosen: usize| {
@@ -44,10 +43,6 @@ pub(super) fn RstQuiz() -> impl IntoView {
 
   let channel = move || question.with(|q| q.as_ref().map(|q| q.channel));
   let channel_of = move || channel().map(|ch| ch.to_string());
-
-  let feedback_tone = Signal::derive(move || outcome_tone(outcome.get().map(|outcome| outcome.ok)));
-
-  let verdict = Signal::derive(move || outcome_verdict(outcome.get().map(|outcome| outcome.ok)));
 
   let detail = Signal::derive(move || {
     let Some(result) = outcome.get() else {
@@ -144,17 +139,17 @@ pub(super) fn RstQuiz() -> impl IntoView {
         }}
       </div>
 
-      <ModernJudgeFeedback tone=feedback_tone verdict=verdict detail=detail>
+      <ModernJudgeFeedback tone=Signal::derive(move || JudgeTone::from(outcome.get())) detail=detail>
         <ModernJudgeNext
           answered=Signal::derive(move || outcome.get().is_some())
-          node_ref=next_ref
+          node_ref=drill.next_ref
           on_click=next
         />
       </ModernJudgeFeedback>
 
       <ModernJudgeScores
-        correct=Signal::derive(move || correct.get())
-        wrong=Signal::derive(move || wrong.get())
+        correct=drill.correct
+        wrong=drill.wrong
         note=TextValue::i18n("knowledge.rst-quiz-score-note")
       />
     </div>

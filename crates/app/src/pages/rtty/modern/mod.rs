@@ -20,7 +20,6 @@ mod monitor_trace;
 mod page;
 mod speed_axis;
 mod tape_panel;
-mod tip_row;
 mod weak_divider;
 
 use ham_web_core::rtty::{
@@ -28,6 +27,7 @@ use ham_web_core::rtty::{
 };
 
 use crate::i18n::{decimal_comma, mode_count_text, pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts::{TipMeta, tip_count_text};
 
 pub(crate) use page::ModernRttyPage;
 
@@ -85,15 +85,6 @@ pub(super) fn family_key(family: RttyFamily) -> &'static str {
   }
 }
 
-/// 一条操作要点的呈现派生：操作域色相标识与标签 / 关键词词条键。
-///
-/// 标签与关键词都从条文原文摘出，只用于扫读，不是额外参数。
-pub(super) struct TipMeta {
-  pub domain: &'static str,
-  pub label_key: &'static str,
-  pub key_key: &'static str,
-}
-
 /// 与 `RTTY_TIPS` 同序：竞赛 → 电平 → 选通 → 功率。
 pub(super) const TIP_META: [TipMeta; RTTY_TIPS.len()] = [
   TipMeta {
@@ -124,12 +115,6 @@ pub(super) fn freq_count_text(count: usize) -> String {
   tp("knowledge.rt-freq-count", count, &[&n])
 }
 
-/// 操作要点条数的复数文案。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
-}
-
 /// 模式带面板头口径：`5 模式 · 键盘流 3 + 弱信号 2`（键盘 / 弱信号条数从元数据派生）。
 pub(super) fn modes_meta_text() -> String {
   let keyboard = RTTY_MODE_META
@@ -158,18 +143,6 @@ pub(super) fn bands_meta_text() -> String {
   )
 }
 
-/// 操作纸条面板头口径：`4 条 · 4 个操作域`。
-pub(super) fn tips_meta_text() -> String {
-  let count = RTTY_TIPS.len();
-  let domains = TIP_META.len();
-  let n = count.to_string();
-  let d = domains.to_string();
-  pair(
-    &tp("exam.formula-item-count", count, &[&n]),
-    &tp("knowledge.rt-domain-count", domains, &[&d]),
-  )
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -181,7 +154,6 @@ mod tests {
     assert_eq!(tip_count_text(RTTY_TIPS.len()), "4 条要点");
     assert_eq!(modes_meta_text(), "5 模式 · 键盘流 3 + 弱信号 2");
     assert_eq!(bands_meta_text(), "5 个波段 · 3.580 → 28.080 MHz");
-    assert_eq!(tips_meta_text(), "4 条 · 4 个操作域");
   }
 
   #[test]

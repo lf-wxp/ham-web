@@ -518,7 +518,7 @@ S9.B.pg_dsp = () => {
   const stationsPanel = `${F.panel('', '', `
     <div class="s9-dsp-stations">${stations.map(station).join('')}</div>
     <div class="s9-dsp-panel-foot">${F.note('四个站与角色标签是呈现派生：离散化 4 条、频域 2 条、运算 2 条、系统 2 条；站内顺序与术语说明逐字照录 core，十条概念各出现一次。站名与速记只取原文用词，不新增事实。')}</div>
-  `, { className: 's9-dsp-stations-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('DSP 的四个站 / FOUR STATIONS', `${concepts.length} 概念 · 按信号形态分组 · 原文照录`) })}`;
+  `, { className: 's9-dsp-stations-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('DSP 的四个站 / FOUR STATIONS', `${concepts.length} 概念 · 按信号形态分组 · 原文照录`) })}`;
 
   const formulaViz = (f) => {
     if (f.viz === 'guard') {
@@ -584,7 +584,7 @@ S9.B.pg_dsp = () => {
     <div class="s9-dsp-formulas">${formulas.map(formulaRow).join('')}</div>
     ${bits}
     <div class="s9-dsp-panel-foot">${F.note('五条公式与说明逐字照录 core。四处小图只表达方向与关系（阈值、bin 疏密、满量程与噪声 / 最小值、fs 与 2B 的宽窄），不是实测曲线；位数阶梯的三个读数取自要点 02，没有按公式另算一套数。')}</div>
-  `, { className: 's9-dsp-formulas-panel', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('采样与量化 / SAMPLING & BITS', `${formulas.length} 条公式 · 读数与阈值原文`) })}`;
+  `, { className: 's9-dsp-formulas-panel', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('采样与量化 / SAMPLING & BITS', `${formulas.length} 条公式 · 读数与阈值原文`) })}`;
 
   const windowRow = (w, i) => {
     const cells = Array.from({ length: 4 }, (_, k) => `<i${k < w.cells ? ' data-on="1"' : ''}${w.key === 'flattop' && k === 3 ? ' data-open="1"' : ''}></i>`).join('');
@@ -629,7 +629,7 @@ S9.B.pg_dsp = () => {
       <p class="s9-dsp-tradeoff-note">选窗就是在这两端之间取舍（原文：窗越平滑旁瓣越低，但主瓣越宽）。</p>
     </div>
     <div class="s9-dsp-panel-foot">${F.note('窗名、主瓣宽、旁瓣与适用说明逐字照录 core；主瓣格数、旁瓣刻度与窗形是按原文的呈现派生（矩形 1 格 / Hann·Hamming 2 格 / Blackman 3 格 / Flat-top 很宽），窗形不是窗函数精确曲线，旁瓣刻度不替代原文的约值。')}</div>
-  `, { className: 's9-dsp-windows-panel', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('窗函数 / WINDOWS', `${windows.length} 窗 · 主瓣宽 × 最高旁瓣`) })}`;
+  `, { className: 's9-dsp-windows-panel', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('窗函数 / WINDOWS', `${windows.length} 窗 · 主瓣宽 × 最高旁瓣`) })}`;
 
   const filterCard = (f, i) => {
     const [code, cn] = S9.DSP_FILTER_SPLIT(f.name);
@@ -661,7 +661,7 @@ S9.B.pg_dsp = () => {
       ${filterGroup('special', '专用滤波器', 'SPECIAL', '按任务选择')}
     </div>
     <div class="s9-dsp-panel-foot">${F.note('四类滤波器的类型、特点与说明逐字照录 core。卡片里的四格读数是说明原文的取值重排（如「可做严格线性相位」读作相位一栏），相位 / 相关峰 / 低通小图只表达原文所述方向，不是实测响应。')}</div>
-  `, { className: 's9-dsp-filters-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('滤波器 / FILTERS', `${filters.length} 类 · 2 通用 + 2 专用`) })}`;
+  `, { className: 's9-dsp-filters-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('滤波器 / FILTERS', `${filters.length} 类 · 2 通用 + 2 专用`) })}`;
 
   const stage = (s) => `<article class="s9-dsp-stage" data-stage="${s.trace}" data-refs="${s.refs.length ? 1 : 0}">
     <header class="s9-dsp-stage-head">
@@ -683,18 +683,13 @@ S9.B.pg_dsp = () => {
       <span class="s9-dsp-chain-legend-note">域标签取自每一步说明；交叉引用只指向本页概念 / 公式 / 滤波器，不新增事实。</span>
     </div>
     <div class="s9-dsp-panel-foot">${F.note('六步名称与说明逐字照录 core。六站的迹线只表示信号形态怎么变（放大、搬移、抽样、降率、选频、输出），不是实测波形；步骤编号是原文顺序，不是器件先后依赖。')}</div>
-  `, { className: 's9-dsp-chain-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('典型 SDR 接收链 / RECEIVE CHAIN', `${steps.length} 站 · 天线 → 输出`) })}`;
-
-  const tipRow = (text, i) => `<article class="s9-dsp-tip" data-tip="${i + 1}">
-    <span class="s9-dsp-tip-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-dsp-tip-tag">${escText(S9.DSP_TIP_TAGS[i])}</span>
-    <p class="s9-dsp-tip-text">${escText(text)}</p>
-  </article>`;
+  `, { className: 's9-dsp-chain-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('典型 SDR 接收链 / RECEIVE CHAIN', `${steps.length} 站 · 天线 → 输出`) })}`;
 
   const tipsPanel = `${F.panel('', '', `
-    <div class="s9-dsp-tips">${tips.map(tipRow).join('')}</div>
+    <div class="s9-dsp-tips">${tips.map((text, i) =>
+      F.tipRow('dsp', { text, tag: S9.DSP_TIP_TAGS[i] }, { index: i })).join('')}</div>
     <div class="s9-dsp-panel-foot">${F.note('标签（混叠 / 位数 / 加窗 / 数字滤波 / 抽取）是呈现派生；5 条正文逐字照录 core，顺序不变。')}</div>
-  `, { className: 's9-dsp-tips-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-dsp-tips-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('要点 / KEY POINTS', `${tips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-dsp-after-body">
@@ -712,7 +707,7 @@ S9.B.pg_dsp = () => {
       </div>
     </div>
     <div class="s9-dsp-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置与行为，不复制题库题目。')}</div>
-  `, { className: 's9-dsp-after', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
+  `, { className: 's9-dsp-after', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块') })}`;
 
   const wire = (kind) => `<div class="s9-dsp-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -733,7 +728,7 @@ S9.B.pg_dsp = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-dsp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-dsp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-dsp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-dsp-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -761,7 +756,7 @@ S9.B.pg_dsp = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-dsp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-dsp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-dsp-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -778,7 +773,7 @@ S9.B.pg_dsp = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-dsp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-dsp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

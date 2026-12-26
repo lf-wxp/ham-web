@@ -233,20 +233,6 @@ S9.wpGlobe = () => `<svg class="s9-wp-globe-svg" viewBox="0 0 340 150" aria-hidd
   <text class="s9-wp-globe-t" x="300" y="61" text-anchor="middle">WSPRnet</text>
 </svg>`;
 
-S9.wpConceptCard = (c) => `<article class="s9-wp-concept" data-tone="${c.tone}" data-key="${c.key}">
-  <div class="s9-wp-c-top">
-    <span class="s9-wp-c-no s9-mono">${escText(c.no)}</span>
-    <span class="s9-wp-c-en s9-mono">${escText(c.en)}</span>
-    <span class="s9-wp-c-glyph">${S9.wpGlyph(c.glyph)}</span>
-  </div>
-  <h4>${escText(c.term)}</h4>
-  <p>${escText(c.text)}</p>
-  <div class="s9-wp-c-read">
-    <span class="s9-wp-c-read-k">${escText(c.readLabel)}</span>
-    <b class="s9-mono">${escText(c.read)}</b>
-  </div>
-</article>`;
-
 S9.wpPathStep = (p) => `<li class="s9-wp-step" data-tone="${p.tone}">
   <div class="s9-wp-step-top">
     <span class="s9-wp-step-no s9-mono">${escText(p.no)}</span>
@@ -256,18 +242,6 @@ S9.wpPathStep = (p) => `<li class="s9-wp-step" data-tone="${p.tone}">
   <h4>${escText(p.title)}</h4>
   <p>${escText(p.text)}</p>
   <span class="s9-wp-step-src s9-mono">${escText(p.src)}</span>
-</li>`;
-
-S9.wpNoteRow = (n) => `<li class="s9-wp-note" data-tone="${n.tone}"${n.boundary ? ' data-boundary="1"' : ''}>
-  <span class="s9-wp-note-no s9-mono">${escText(n.no)}</span>
-  <div class="s9-wp-note-main">
-    <div class="s9-wp-note-top">
-      <span class="s9-wp-note-tag">${escText(n.tag)}</span>
-      ${n.boundary ? '<span class="s9-wp-note-flag s9-mono">BOUNDARY</span>' : ''}
-    </div>
-    <p>${escText(n.text)}</p>
-  </div>
-  <span class="s9-wp-note-key s9-mono">${escText(n.key)}</span>
 </li>`;
 
 S9.B.pg_wspr = () => {
@@ -309,16 +283,18 @@ S9.B.pg_wspr = () => {
   /* ---------- 01 核心概念 ---------- */
   const concepts = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="wp-c-h">核心概念：3 条</h3>
-    <div class="s9-wp-concept-grid">${S9.WP_CONCEPTS.map(S9.wpConceptCard).join('')}</div>
+    <div class="s9-wp-concept-grid">${S9.WP_CONCEPTS.map(c => F.conceptCard('wp', c, {
+      glyph: S9.wpGlyph(c.glyph), dataKey: true, monoRead: true,
+    })).join('')}</div>
     <div class="s9-wp-concepts-foot">${F.note('三张卡按 core 源顺序：模式 → 信标 → 研究；连线只表读法，不是流程或依赖。右上角字形只表达「功率 / 信标 / 传播图」三种形态，不代表读数。右侧读法键只摘原文里的词与数字（mW 级 / 呼号 · 网格 · 功率 / 全球 · 分波段）。')}</div>
-  `, { className: 's9-wp-concepts', attrs: `aria-labelledby="wp-c-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
+  `, { className: 's9-wp-concepts', attrs: `aria-labelledby="wp-c-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 报告链 ---------- */
   const path = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="wp-p-h">报告链：4 站</h3>
     <ol class="s9-wp-path">${S9.WP_PATH.map(S9.wpPathStep).join('')}</ol>
     <div class="s9-wp-path-foot">${F.note('四站只把 01 的三条概念与 03 的第 3 条要点按「发射 → 解码 → 查看 → 读图」连起来；不新增时间、频率、台站数量或链路预算，原文整句仍在 01 / 03 里。')}</div>
-  `, { className: 's9-wp-path-panel', attrs: `aria-labelledby="wp-p-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 报告链 / REPORT PATH', `${P.path} 站 · 原文合成 · 不是新数据`) })}`;
+  `, { className: 's9-wp-path-panel', attrs: `aria-labelledby="wp-p-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 报告链 / REPORT PATH', `${P.path} 站 · 原文合成 · 不是新数据`) })}`;
 
   /* ---------- 03 使用要点 ---------- */
   const ops = `${F.panel('', '', `
@@ -334,10 +310,10 @@ S9.B.pg_wspr = () => {
         <div class="s9-wp-power-foot"><span>编码下限</span><span>可低至 mW 级</span></div>
         <p class="s9-wp-power-note">传播良好时即可被全球接收站解码。</p>
       </div>
-      <ol class="s9-wp-notes">${S9.WP_NOTES.map(S9.wpNoteRow).join('')}</ol>
+      <ol class="s9-wp-notes">${S9.WP_NOTES.map(n => F.tipRow('wp', n, { layout: 'keyed', kind: 'note' })).join('')}</ol>
     </div>
     <div class="s9-wp-ops-foot">${F.note('四条按 core 源顺序；标签「功率 / 时间 / 核验 / 边界」与读法键只摘正文里的词，不新增步骤。第四条是使用边界，不是操作步骤 —— 它把「信标模式」与「不占话音频率」单独标出。')}</div>
-  `, { className: 's9-wp-ops', attrs: `aria-labelledby="wp-o-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 使用要点 / NOTES', `${P.notes} 条 · 功率 / 时间 / 核验 / 边界 · 原文照录`) })}`;
+  `, { className: 's9-wp-ops', attrs: `aria-labelledby="wp-o-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 使用要点 / NOTES', `${P.notes} 条 · 功率 / 时间 / 核验 / 边界 · 原文照录`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -362,7 +338,7 @@ S9.B.pg_wspr = () => {
       </div>
     </div>
     <div class="s9-wp-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-wp-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-wp-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-wp-wire" data-layout="${kind}" aria-hidden="true">
@@ -382,7 +358,7 @@ S9.B.pg_wspr = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-wp-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-wp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-wp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -411,7 +387,7 @@ S9.B.pg_wspr = () => {
     ${F.note(contract.note)}
     ${F.note(`链路仪、读法键、报告链与功率下限刻度都是版式层：core 只有 ${P.concepts} 条概念 + ${P.notes} 条要点（${P.segments} 段原文）；派生层不改写任何读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（CONCEPTS / REPORT PATH / NOTES）是设计标注，不是产品译文。')}
-  `, { className: 's9-wp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-wp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -429,7 +405,7 @@ S9.B.pg_wspr = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-wp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-wp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

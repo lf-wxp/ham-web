@@ -321,7 +321,7 @@ S9.B.pg_repeater_build = () => {
       <div class="s9-rpb-rows" role="list" aria-label="五项建设要素">${S9.RPB_BUILD.map(S9.rpbRow).join('')}</div>
     </div>
     <div class="s9-rpb-foot">${F.note('剖面、B1–B5、英文标签与「台站 / 射频 / 供电 / 频差」分组只服务扫读：位置不按真实比例，不是接线图或施工图；摘词只从原文取词，原文整句仍是唯一事实。')}</div>
-  `, { className: 's9-rpb-site', attrs: `aria-labelledby="rpb-site-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 台站剖面与五要素 / SITE SECTION', `${C.build} 项 · B1–B5 · 原文照录`) })}`;
+  `, { className: 's9-rpb-site', attrs: `aria-labelledby="rpb-site-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 台站剖面与五要素 / SITE SECTION', `${C.build} 项 · B1–B5 · 原文照录`) })}`;
 
   /* ---------- 02 维护四则 ---------- */
   const maintPanel = `${F.panel('', '', `
@@ -329,7 +329,7 @@ S9.B.pg_repeater_build = () => {
     <p class="s9-rpb-lead">四条并列。原文只在 M1 写「定期」、在 M3 写「雷雨季节前」，M2 / M4 没有周期词 —— 不补排期、不补检查表状态。</p>
     <div class="s9-rpb-maint-grid" role="list" aria-label="四条维护要点">${S9.RPB_MAINT.map(S9.rpbMaintCard).join('')}</div>
     <div class="s9-rpb-foot">${F.note('四条按 core 源顺序；卡片标签（检测 / 记录 / 防雷 / 合规）、对象摘词与小图只从原文取词，不表示优先级、执行顺序、周期或负责人。本页没有勾选、打卡、提醒或记录功能。')}</div>
-  `, { className: 's9-rpb-maint-panel', attrs: `aria-labelledby="rpb-maint-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 维护四则 / MAINTENANCE', `${C.maint} 条 · 检测 / 记录 / 防雷 / 合规`) })}`;
+  `, { className: 's9-rpb-maint-panel', attrs: `aria-labelledby="rpb-maint-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 维护四则 / MAINTENANCE', `${C.maint} 条 · 检测 / 记录 / 防雷 / 合规`) })}`;
 
   /* ---------- 03 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -357,7 +357,7 @@ S9.B.pg_repeater_build = () => {
       </div>
     </div>
     <div class="s9-rpb-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源行，本板不补一条没有来源戳的「依据」。')}</div>
-  `, { className: 's9-rpb-after', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('03 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-rpb-after', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('03 页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-rpb-wire" data-layout="${kind}" aria-hidden="true">
@@ -377,7 +377,7 @@ S9.B.pg_repeater_build = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-rpb-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-rpb-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-rpb-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -405,7 +405,7 @@ S9.B.pg_repeater_build = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.build} 个术语 + ${C.build} 段说明 + ${C.maint} 条要点；${C.trans} 个译键覆盖全部 14 段，没有不译的专名。页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。`)}
     ${F.note('区块英文小标（SITE SECTION / MAINTENANCE）是设计标注，不是产品译文。')}
-  `, { className: 's9-rpb-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rpb-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -423,7 +423,7 @@ S9.B.pg_repeater_build = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rpb-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-rpb-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

@@ -376,8 +376,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-nv-title {
@@ -436,12 +436,12 @@
 
 .s9-nv-tags {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-nv-rx {
   width: 100%;
-  padding: 9px 10px 8px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -452,7 +452,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 10px;
@@ -463,8 +463,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  padding: 7px 0 3px;
+  gap: 4px 8px;
+  padding: 8px 0 2px;
 }
 
 .s9-nv-rx-band {
@@ -503,7 +503,7 @@
 }
 
 .s9-nv-rx-wave {
-  padding: 5px 0 4px;
+  padding: 4px 0 4px;
   color: var(--accent);
 }
 
@@ -524,15 +524,15 @@
 .s9-nv-rx-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding-top: 6px;
+  gap: 4px;
+  padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 
 .s9-nv-rx-grid div {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -559,14 +559,14 @@
 .s9-nv-drop {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .s9-nv-drop-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-nv-intake-copy {
@@ -579,7 +579,7 @@
 .s9-nv-minis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -589,7 +589,7 @@
 
 .s9-nv-mini {
   min-width: 0;
-  padding: 10px 12px 11px;
+  padding: 8px 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -631,11 +631,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 
 .s9-nv-mini-note {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 10.5px;
   line-height: 1.5;
@@ -645,7 +645,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 4px 8px;
   color: var(--fg);
   font-size: 12px;
 }
@@ -725,7 +725,7 @@ html[data-anim='off'] .s9-nv-spin {
   display: flex;
   flex: 1 1 140px;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -748,7 +748,7 @@ html[data-anim='off'] .s9-nv-spin {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
 }
 
 .s9-nv-session-count b {
@@ -770,8 +770,8 @@ html[data-anim='off'] .s9-nv-spin {
 .s9-nv-msg {
   display: grid;
   grid-template-columns: var(--nv-no) minmax(0, 1fr);
-  gap: 10px;
-  padding: 14px 16px 15px;
+  gap: 8px;
+  padding: 14px 16px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -794,7 +794,7 @@ html[data-anim='off'] .s9-nv-spin {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
 }
 
 .s9-nv-msg-title {
@@ -811,7 +811,7 @@ html[data-anim='off'] .s9-nv-spin {
   grid-column: 1 / -1;
   grid-row: 2;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 10px;
+  gap: 4px 8px;
   min-width: 0;
   margin-top: 2px;
 }
@@ -846,7 +846,7 @@ html[data-anim='off'] .s9-nv-spin {
   align-items: center;
   justify-self: end;
   height: 21px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 1px solid var(--green);
   border-radius: 2px;
   color: var(--green);
@@ -865,7 +865,7 @@ html[data-anim='off'] .s9-nv-spin {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 
 .s9-nv-msg-stats {
@@ -895,8 +895,8 @@ html[data-anim='off'] .s9-nv-spin {
 
 .s9-nv-tape {
   position: relative;
-  margin-top: 9px;
-  padding: 11px 13px 11px 27px;
+  margin-top: 8px;
+  padding: 12px 12px 12px 24px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r3);
@@ -947,8 +947,8 @@ html[data-anim='off'] .s9-nv-spin {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -975,8 +975,8 @@ html[data-anim='off'] .s9-nv-spin {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 6px 8px;
-  padding: 7px 0;
+  gap: 4px 8px;
+  padding: 8px 0;
   border-top: 1px dashed var(--line);
 }
 
@@ -1001,7 +1001,7 @@ html[data-anim='off'] .s9-nv-spin {
 }
 
 .s9-nv-lg-gate {
-  padding: 9px 10px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -1081,7 +1081,7 @@ html[data-anim='off'] .s9-nv-spin {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -1109,7 +1109,43 @@ html[data-anim='off'] .s9-nv-spin {
 .s9-nv-lg-local {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+}
+
+.s9-nv-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.s9-nv-after-cell {
+  min-width: 0;
+  padding: 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface-2);
+}
+
+.s9-nv-after-cell span {
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: .05em;
+}
+
+.s9-nv-after-cell b {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.s9-nv-after-cell p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.55;
 }
 
 @media (max-width: 1199px) {
@@ -1126,7 +1162,7 @@ html[data-anim='off'] .s9-nv-spin {
 .s9-nv-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-nv-head-side {
@@ -1169,8 +1205,8 @@ html[data-anim='off'] .s9-nv-spin {
   }
 
 .s9-nv-intake-body {
-    gap: 10px;
-    padding: 12px 13px;
+    gap: 8px;
+    padding: 12px 12px;
   }
 
 .s9-nv-minis {
@@ -1183,7 +1219,7 @@ html[data-anim='off'] .s9-nv-spin {
   }
 
 .s9-nv-session {
-    padding: 10px 13px;
+    padding: 8px 12px;
   }
 
 .s9-nv-session-mark {
@@ -1197,7 +1233,7 @@ html[data-anim='off'] .s9-nv-spin {
 .s9-nv-msg {
     --nv-no: 28px;
     gap: 8px;
-    padding: 12px 13px 13px;
+    padding: 12px 12px 12px;
   }
 
 .s9-nv-msg-no {
@@ -1234,7 +1270,7 @@ html[data-anim='off'] .s9-nv-spin {
   }
 
 .s9-nv-tape {
-    padding: 10px 10px 10px 24px;
+    padding: 8px 8px 8px 24px;
   }
 
 .s9-nv-tape:before {
@@ -1246,7 +1282,7 @@ html[data-anim='off'] .s9-nv-spin {
   }
 
 .s9-nv-lg-body {
-    padding: 12px 13px;
+    padding: 12px 12px;
   }
 
 .s9-nv-lg-row {
@@ -1257,8 +1293,13 @@ html[data-anim='off'] .s9-nv-spin {
     font-size: 14px;
   }
 
+.s9-nv-after-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 12px;
+  }
+
 .s9-nv-panel-foot {
-    padding: 0 13px 12px;
+    padding: 0 12px 12px;
   }
 }
 
@@ -1318,8 +1359,8 @@ html[data-anim='off'] .s9-nv-spin {
 
 #board[data-view='mobile'] .s9-nv-intake-body {
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  padding: 12px 13px;
+  gap: 8px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-nv-minis {
@@ -1336,7 +1377,7 @@ html[data-anim='off'] .s9-nv-spin {
 }
 
 #board[data-view='mobile'] .s9-nv-session {
-  padding: 10px 13px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-nv-session-mark {
@@ -1350,7 +1391,7 @@ html[data-anim='off'] .s9-nv-spin {
 #board[data-view='mobile'] .s9-nv-msg {
   --nv-no: 28px;
   gap: 8px;
-  padding: 12px 13px 13px;
+  padding: 12px 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-nv-msg-no {
@@ -1388,7 +1429,7 @@ html[data-anim='off'] .s9-nv-spin {
 }
 
 #board[data-view='mobile'] .s9-nv-tape {
-  padding: 10px 10px 10px 24px;
+  padding: 8px 8px 8px 24px;
 }
 
 #board[data-view='mobile'] .s9-nv-tape:before {
@@ -1400,15 +1441,20 @@ html[data-anim='off'] .s9-nv-spin {
 }
 
 #board[data-view='mobile'] .s9-nv-lg-body {
-  padding: 12px 13px;
+  padding: 12px 12px;
 }
 
 #board[data-view='mobile'] .s9-nv-lg-row {
   grid-template-columns: 38px minmax(0, 1fr) auto;
 }
 
+#board[data-view='mobile'] .s9-nv-after-body {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 12px;
+}
+
 #board[data-view='mobile'] .s9-nv-panel-foot {
-  padding: 0 13px 12px;
+  padding: 0 12px 12px;
 }
 
 @media (max-width: 640px) {

@@ -5,20 +5,18 @@ S9.B.command = () => `
     <div class="s9-cols" style="--cols: 7fr 5fr" ${S9.attrI(2)}>
       ${F.panel('', '', `
         ${F.label('PORTAL A / F.commandDialog · source=routes · 同一壳')}
-        ${F.panel('', '', F.commandDialog({ source: 'routes', query: '频段', readonly: true, state: 'scanning', inputId: 'cmd-demo-routes', resultsId: 'cmd-demo-routes-results', detailId: 'cmd-demo-routes-detail', countId: 'cmd-demo-routes-count', stateId: 'cmd-demo-routes-state' }), { attrs: 'style="margin-top: 10px"', rawBody: true })}
-      `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', rawBody: true })}
+        ${F.panel('', '', F.commandDialog({ source: 'routes', query: '频段', readonly: true, state: 'scanning', inputId: 'cmd-demo-routes', resultsId: 'cmd-demo-routes-results', detailId: 'cmd-demo-routes-detail', countId: 'cmd-demo-routes-count', stateId: 'cmd-demo-routes-state' }), { attrs: 'style="margin-top: 10px"', flush: true })}
+      `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', flush: true })}
       ${F.panel('', '', `
         ${F.label('PORTAL B / 设置抽屉 · 420px')}
         ${F.panel('', '', `
-          <div class="s9-panel-body s9-stack">
             <div>${F.label('界面风格')}<div class="s9-row" style="margin-top: 6px">${F.chip('像素 PXL', { on: 0 })}${F.chip('现代 MODERN', { on: 1 })}</div></div>
             <div>${F.label('语言')}<div class="s9-row" style="margin-top: 6px">${F.chips(['zh', 'en', 'es'].map(l => ({ text: l.toUpperCase(), data: { lang: l }, on: S9.state.lang === l })), { act: 'lang' })}</div></div>
             <div class="s9-spread">${F.label('明暗 / RX · TX')}${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
             <div>${F.label('数据色阶 / 11 档')}${F.scaleSwatches({ style: 'margin-top: 6px' })}</div>
             ${F.btn('数据备份', { act: 'print', small: true })}
-          </div>
-        `, { attrs: 'style="margin-top: 10px"', rawBody: true })}
-      `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', rawBody: true })}
+        `, { attrs: 'style="margin-top: 10px"', bodyClassName: 's9-stack' })}
+      `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', flush: true })}
     </div>
     <div class="s9-cols" style="--cols: repeat(3, 1fr)" ${S9.attrI(3)}>
       ${[['① SCANNING', '橙色 1px 扫描线自左向右扫过频谱与结果区，命中柱体依次亮起，结果按信号强度降序出现', '560ms'], ['② LOCKED', '↑↓ 游标落在目标行：蓝底 + 橙顶线 + 左端游标，回车锁定后扫描线收束成一行橙细线', '320ms'], ['③ NO SIGNAL', '无结果：屏内显示底噪 -118 dBm 与引导文案；Esc 时扫描线反向收束', '120ms']].map(([a, b, c]) => `<div class="s9-card"><div class="s9-spread"><span class="s9-label">${a}</span><span class="s9-mono" style="font-size: 10px; color: var(--accent-ink)">${c}</span></div><p class="s9-note" style="margin-top: 8px">${b}</p></div>`).join('')}

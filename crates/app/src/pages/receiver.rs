@@ -22,7 +22,11 @@ pub fn ReceiverPage() -> impl IntoView {
       />
 
       <PageContainer>
-        <Table class="min-w-[640px] text-sm" wrapper_class=crate::kit::card_class()>
+        <Table
+          aria_label=crate::ui::TextValue::i18n("shell.receiver-specs")
+          class="min-w-[640px] text-sm"
+          wrapper_class=crate::kit::card_class()
+        >
           <TableHead>
             <TableRow>
               <TableHeader class=crate::kit::table_cell_class("")>{move || t("knowledge.metrics")}</TableHeader>

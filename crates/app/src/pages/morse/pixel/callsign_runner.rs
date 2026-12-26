@@ -282,7 +282,7 @@ pub(super) fn CallsignRunner() -> impl IntoView {
                     <span class="ml-2 text-win-text">{move || t("morse.new-record")}</span>
                   })}
                 </div>
-                <Table borderless=true class="text-xs">
+                <Table aria_label=crate::ui::TextValue::i18n("morse.round-log") borderless=true class="text-xs">
                   <TableHead class="text-muted-foreground">
                     <TableRow>
                       <TableHeader class="py-1 pr-3 font-normal">"#"</TableHeader>

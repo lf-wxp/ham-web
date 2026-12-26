@@ -305,7 +305,7 @@ S9.B.pg_power_supply = () => {
     </div>
     <div class="s9-pws-type-grid">${S9.PWS_TYPES.map(S9.pwsTypeCard).join('')}</div>
     <div class="s9-pws-foot">${F.note('3 类 × 3 字段逐字照录 ham_web_core::power_supply::SUPPLY_TYPES；级联链只按原文的「+」「/」拆分，不补第四段、不标注元件型号与参数。得到 / 代价的分色不改字序，去掉分色标记后与 core 原句逐字相同。')}</div>
-  `, { className: 's9-pws-types-panel', attrs: `aria-labelledby="pws-types-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 电源三型 / TOPOLOGY', `${P.types} 类 · ${P.types} × 3 字段 · 原文照录`) })}`;
+  `, { className: 's9-pws-types-panel', attrs: `aria-labelledby="pws-types-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 电源三型 / TOPOLOGY', `${P.types} 类 · ${P.types} × 3 字段 · 原文照录`) })}`;
 
   /* ---------- 02 直流母线 ---------- */
   const rail = `${F.panel('', '', `
@@ -320,7 +320,7 @@ S9.B.pg_power_supply = () => {
       <ol class="s9-pws-stations">${S9.PWS_CONCEPTS.map(S9.pwsStation).join('')}</ol>
     </div>
     <div class="s9-pws-foot">${F.note('4 条术语与说明逐字照录 SUPPLY_CONCEPTS；S1–S4 是本板站序，与 core 源顺序一致。母线、电压箭头、纹波波形与断路器符号都是示意：纹波只画「小 / 大」的相对关系，压降只标 ΔU，不写实测值、频率或元件值。')}</div>
-  `, { className: 's9-pws-rail-panel', attrs: `aria-labelledby="pws-rail-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 直流母线 / 13.8V RAIL', `${P.concepts} 站 · 8 段原文 · 图形为示意`) })}`;
+  `, { className: 's9-pws-rail-panel', attrs: `aria-labelledby="pws-rail-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 直流母线 / 13.8V RAIL', `${P.concepts} 站 · 8 段原文 · 图形为示意`) })}`;
 
   /* ---------- 03 选用四查 ---------- */
   const checks = `${F.panel('', '', `
@@ -328,7 +328,7 @@ S9.B.pg_power_supply = () => {
     <p class="s9-pws-intro-p">四条要点各对应一项检查：先看用在哪，再看会不会干扰接收，随后核对电流余量，最后检查电源线与接头。查项与摘词只从原句提取，不新增推荐顺序或数值。</p>
     <div class="s9-pws-check-grid">${S9.PWS_CHECKS.map(S9.pwsCheck).join('')}</div>
     <div class="s9-pws-foot">${F.note('4 条逐字照录 ham_web_core::power_supply::SUPPLY_TIPS；C1–C4 顺序照 core。「场景 / 干扰 / 余量 / 接线」是本板查项，摘词都是原句里出现的词；20% 余量只在 C3 原句里出现，本页不代算具体电流。')}</div>
-  `, { className: 's9-pws-checks-panel', attrs: `aria-labelledby="pws-checks-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 选用四查 / CHECKS', `${P.checks} 条 · 查项 + 原句 + 摘词`) })}`;
+  `, { className: 's9-pws-checks-panel', attrs: `aria-labelledby="pws-checks-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 选用四查 / CHECKS', `${P.checks} 条 · 查项 + 原句 + 摘词`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -349,7 +349,7 @@ S9.B.pg_power_supply = () => {
       </div>
     </div>
     <div class="s9-pws-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-pws-after', attrs: `aria-labelledby="pws-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-pws-after', attrs: `aria-labelledby="pws-after-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-pws-wire" data-layout="${kind}" aria-hidden="true">
@@ -369,7 +369,7 @@ S9.B.pg_power_supply = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题 3 条由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-pws-layouts-foot">${F.note('本页没有输入、判分、筛选、详情、排序或本地存储：三型与四站都是编译期常量，四查是只读清单；因此没有加载 / 错误 / 空态可画，状态只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-pws-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-pws-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -402,7 +402,7 @@ S9.B.pg_power_supply = () => {
     ${F.note(contract.note)}
     ${F.note(`${P.segments} 段 = ${P.types} × 3 + ${P.concepts} × 2 + ${P.checks}；${P.unique} 个唯一字符串。母线示意、级联链、得到 / 代价、四站图示与四查摘词都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；区块标题的英文小标（TOPOLOGY / 13.8V RAIL / CHECKS）是设计标注，不是产品译文。')}
-  `, { className: 's9-pws-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-pws-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -423,7 +423,7 @@ S9.B.pg_power_supply = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-power-supply-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-pws-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-pws-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -441,7 +441,7 @@ S9.B.pg_power_supply = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-pws-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · POWER BENCH', 'tools 族 · 静态速查') })}`;
+  `, { className: 's9-pws-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · POWER BENCH', 'tools 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

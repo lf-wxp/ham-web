@@ -412,7 +412,7 @@ S9.B.pg_signal_id = () => {
       <span class="s9-sid-current-note">只选你确定的那一项；不确定就用「不限」，不要猜。</span>
     </div>
     <div class="s9-sid-panel-foot">${F.note('三组条件各自单选，「不限」是默认值；选择即刷新候选，没有「查询」按钮。听感 / 节奏 / 带宽的顺序按现场最容易判断的先后排列。')}</div>
-  `, { className: 's9-sid-narrow', attrs: `aria-labelledby="sid-narrow-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 收窄台 / NARROW', '3 组条件 · 各自可「不限」· 听感 → 节奏 → 带宽') })}`;
+  `, { className: 's9-sid-narrow', attrs: `aria-labelledby="sid-narrow-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 收窄台 / NARROW', '3 组条件 · 各自可「不限」· 听感 → 节奏 → 带宽') })}`;
 
   /* ---------- 02 候选池：计数 + 刻度 + 卡片 / 空态 ---------- */
   const candidates = `${F.panel('', '', `
@@ -426,7 +426,7 @@ S9.B.pg_signal_id = () => {
     </div>
     <div class="s9-sid-list" data-sid-list data-empty="${list.length ? '0' : '1'}">${list.length ? list.map((p, i) => S9.sidCard(p, i)).join('') : S9.sidEmpty(st)}</div>
     <div class="s9-sid-panel-foot">${F.note('候选按 PROFILES 顺序并列，不排序、不分页、不给唯一答案；每张卡都指向对应的模式页或解码器。带宽四格按闭区间交集点亮，边界点算重叠。')}</div>
-  `, { className: 's9-sid-candidates', attrs: `aria-labelledby="sid-cand-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 候选池 / CANDIDATES', '按特征表取交集 · 顺序从窄带到宽带 / 图像') })}`;
+  `, { className: 's9-sid-candidates', attrs: `aria-labelledby="sid-cand-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 候选池 / CANDIDATES', '按特征表取交集 · 顺序从窄带到宽带 / 图像') })}`;
 
   /* ---------- 03 读法：三条排除法说明 ---------- */
   const readRow = (no, title, text) => `<div class="s9-sid-read-row">
@@ -451,7 +451,7 @@ S9.B.pg_signal_id = () => {
       </div>
       <p class="s9-sid-handoff">本页只到「可能是谁」；能不能解，交给每个模式页与对应解码器。</p>
     </div>
-  `, { className: 's9-sid-read', attrs: `aria-labelledby="sid-read-h"`, rawBody: true, tag: 'section', head: F.panelHead('03 读法 / FIELD NOTES', '排除法 · 不是识别器') })}`;
+  `, { className: 's9-sid-read', attrs: `aria-labelledby="sid-read-h"`, flush: true, tag: 'section', head: F.panelHead('03 读法 / FIELD NOTES', '排除法 · 不是识别器') })}`;
 
   /* ---------- 04 页尾：路由外壳没有追加任何块 ---------- */
   const after = `${F.panel('', '', `
@@ -474,7 +474,7 @@ S9.B.pg_signal_id = () => {
       </div>
     </div>
     <div class="s9-sid-panel-foot">${F.note('产品页在这里没有内容；本板不补题库、不画假链接。')}</div>
-  `, { className: 's9-sid-after', attrs: `aria-labelledby="sid-after-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
+  `, { className: 's9-sid-after', attrs: `aria-labelledby="sid-after-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('04 页尾 / AFTER', '0 块 · 未登记外壳') })}`;
 
   /* ---------- 设计板专用：状态矩阵 ---------- */
   const stateCard = (label, tone, title, state, note) => {
@@ -499,7 +499,7 @@ S9.B.pg_signal_id = () => {
       ${stateCard('空态', 'red', '人声 + 周期突发 + 窄带', { sound: 'speech', rhythm: 'burst', bandwidth: 'narrow' }, '条件互相矛盾；显示固定空态句，不显示「最接近」。')}
     </div>
     <div class="s9-sid-states-foot">${F.note('本页没有加载 / 错误 / 后端状态；五张卡是条件组合带来的候选数变化。产品每次只显示当前一组条件；设计板并置快照，计数由 narrow() 的同一套规则现算。')}</div>
-  `, { className: 's9-sid-states-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '初始 · 单项 · 双项 · 边界 · 空态') })}`;
+  `, { className: 's9-sid-states-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '初始 · 单项 · 双项 · 边界 · 空态') })}`;
 
   /* ---------- 设计板专用：版式 ---------- */
   const wire = (kind) => `<div class="s9-sid-wire" data-layout="${kind}" aria-hidden="true">
@@ -519,7 +519,7 @@ S9.B.pg_signal_id = () => {
       ${layoutCard('空态', 'gold', '0 个候选', '候选列表整块换成空态卡：条件 + 0 + 固定空态句 + 矛盾例；收窄台与读法仍在。', 'states')}
     </div>
     <div class="s9-sid-layouts-foot">${F.note('本页没有搜索、排序、详情抽屉、历史、收藏、导出或音频播放；「状态」只有条件组合与空态。')}</div>
-  `, { className: 's9-sid-layouts-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种候选状态') })}`;
+  `, { className: 's9-sid-layouts-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 5 种候选状态') })}`;
 
   /* ---------- 设计板专用：数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -548,7 +548,7 @@ S9.B.pg_signal_id = () => {
     ${F.note(contract.note)}
     ${F.note('候选刻度、听感 / 节奏记号、带宽四格与条件摘要都是版式层；核心提供的是 PROFILES、Sound / Rhythm / Bandwidth 与 narrow() 的结果。本页不播放音频、不运行解码器。')}
     ${F.note('页尾自测 / 相关主题 / 溯源行未登记，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-sid-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-sid-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 设计板专用：改版对照 ---------- */
   const changed = [
@@ -571,7 +571,7 @@ S9.B.pg_signal_id = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-signal-id-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-sid-changed', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
+  `, { className: 's9-sid-changed', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 12 条') })}`;
 
   /* ---------- 设计板专用：族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -589,7 +589,7 @@ S9.B.pg_signal_id = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-sid-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 听辨 / 路由') })}`;
+  `, { className: 's9-sid-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-TL', 'tools 族 · 听辨 / 路由') })}`;
 
   return `
   ${F.frame()}

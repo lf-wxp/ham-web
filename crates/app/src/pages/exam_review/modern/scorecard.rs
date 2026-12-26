@@ -9,7 +9,7 @@ use leptos::prelude::*;
 
 use crate::i18n::{t, tf, tp};
 use crate::kit_modern::{ModernAnswerTape, ModernPanel, ModernTile, Verdict};
-use crate::ui::TextValue;
+use crate::ui::{ScrollRegion, TextValue};
 
 /// 题量达到这个数才画判读带：几个格子的「分布」没有意义，只保留读数与图例文字。
 const TAPE_MIN_TOTAL: usize = 20;
@@ -114,13 +114,11 @@ pub(super) fn ReviewScorecard(
       </div>
       <div class="md-review-score-cats">
         <span class="md-label">{move || t("exam.review-categories")}</span>
-        // 窄屏左栏隐藏后，这一行是分类读数的唯一通道；横滚容器必须可聚焦，键盘用户
-        // 才能用方向键滚到被裁掉的分类（与 `ui::Table` / `ScrollRegion` 同一约定）。
-        <div
+        // 窄屏左栏隐藏后，保留分类列表语义，只在读数被裁掉时增加键盘停靠点。
+        <ScrollRegion
           class="md-review-score-chips"
-          role="list"
-          tabindex="0"
-          aria-label=move || t("exam.review-categories")
+          role=Some("list")
+          aria_label=TextValue::i18n("exam.review-categories")
         >
           {cats
             .into_iter()
@@ -142,7 +140,7 @@ pub(super) fn ReviewScorecard(
               }
             })
             .collect_view()}
-        </div>
+        </ScrollRegion>
       </div>
     </ModernPanel>
   }

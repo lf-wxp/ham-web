@@ -124,7 +124,7 @@ S9.B.pg_countdown = () => {
         </div>
         <p class="s9-cd-next-note">按目标时间升序 · 每秒刷新 · 到期通知每条一次</p>
       </div>
-    `, { className: 's9-cd-next', rawBody: true, attrs: `${S9.attrI(2)}` })}
+    `, { className: 's9-cd-next', flush: true, attrs: `${S9.attrI(2)}` })}
 
     <div class="s9-cd-main">
       ${F.panel('', '', `
@@ -138,7 +138,7 @@ S9.B.pg_countdown = () => {
           <div class="s9-cd-ledger-note">
             ${F.note('到期后条目仍留在列表，直到手动删除；「最近一场」取目标时间晚于当前时间的第一条。')}
           </div>
-        `, { className: 's9-cd-ledger', attrs: `${S9.attrI(3)}`, bodyClassName: 's9-cd-ledger-body', head: F.panelHead('条目 / ENTRIES', `${total} 条 · 按目标时间升序`) })}
+        `, { className: 's9-cd-ledger', attrs: `${S9.attrI(3)}`, flush: true, bodyClassName: 's9-cd-ledger-body', head: F.panelHead('条目 / ENTRIES', `${total} 条 · 按目标时间升序`) })}
 
       <div class="s9-cd-side">
         ${F.panel('新增 / NEW', '写入本机', `

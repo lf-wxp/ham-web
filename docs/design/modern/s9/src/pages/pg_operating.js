@@ -279,7 +279,7 @@ S9.B.pg_operating = () => {
     <p class="s9-op-lead">按一次通联的顺序读：先报呼号发起，再应答确认并给出信号报告，简短交换信息，最后致 73 转入守听。四拍按顺序读，步与步之间不标时长。</p>
     <ol class="s9-op-seq-list" aria-label="标准通联流程四拍">${S9.OP_STEPS.map(S9.opStep).join('')}</ol>
     <div class="s9-op-foot">${F.note('4 个步骤名与 4 段说明逐字来自 ham_web_core::operating::CONTACT_STEPS；CALL / REPLY / EXCHANGE / CLOSE 与 TX 标签是呈现派生，不表示时间或时长。')}</div>
-  `, { className: 's9-op-seq', attrs: `aria-labelledby="op-seq-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.sequence, `${C.steps} 拍 · 一条完整通联 · 原文照录`) })}`;
+  `, { className: 's9-op-seq', attrs: `aria-labelledby="op-seq-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.sequence, `${C.steps} 拍 · 一条完整通联 · 原文照录`) })}`;
 
   /* ---------- 02 通联日志 ---------- */
   const logbook = `${F.panel('', '', `
@@ -290,7 +290,7 @@ S9.B.pg_operating = () => {
       <ol class="s9-op-log-list" aria-label="通联日志的七个字段">${S9.OP_LOG.map(S9.opLogRow).join('')}</ol>
     </div>
     <div class="s9-op-foot">${F.note('7 个字段名与 7 段说明逐字来自 ham_web_core::operating::LOG_FIELDS；01–07 序号与分格线是呈现派生，UTC 提示来自原文括注。')}</div>
-  `, { className: 's9-op-log', attrs: `aria-labelledby="op-log-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.logbook, `${C.log} 个字段 · 字段表`) })}`;
+  `, { className: 's9-op-log', attrs: `aria-labelledby="op-log-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.logbook, `${C.log} 个字段 · 字段表`) })}`;
 
   /* ---------- 03 QSL 卡片 ---------- */
   const qsl = `${F.panel('', '', `
@@ -305,7 +305,7 @@ S9.B.pg_operating = () => {
       <div class="s9-op-qslcard-foot"><span class="s9-op-qslcard-rule" aria-hidden="true"></span><span class="s9-mono">${C.qsl} BLOCKS</span></div>
     </div>
     <div class="s9-op-foot">${F.note('4 个区块名与 4 段说明逐字来自 ham_web_core::operating::QSL_FIELDS；卡面、邮票形与分格线是呈现派生，不填示例呼号、日期或信号报告。')}</div>
-  `, { className: 's9-op-qsl', attrs: `aria-labelledby="op-qsl-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.qsl, `${C.qsl} 个区块 · 一张卡面`) })}`;
+  `, { className: 's9-op-qsl', attrs: `aria-labelledby="op-qsl-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.qsl, `${C.qsl} 个区块 · 一张卡面`) })}`;
 
   /* ---------- 04 中继台 ---------- */
   const repeater = `${F.panel('', '', `
@@ -319,7 +319,7 @@ S9.B.pg_operating = () => {
       <ol class="s9-op-rpt-list" aria-label="中继台的四个使用要点">${S9.OP_REPEATER.map(S9.opRepeaterItem).join('')}</ol>
     </div>
     <div class="s9-op-foot">${F.note('4 条要点逐字来自 ham_web_core::operating::REPEATER_TIPS；上下行示意图只复述第 1 条与第 2 条的关系，短标签异频 / 亚音 / 先报呼号 / 频差从原文摘词。')}</div>
-  `, { className: 's9-op-rpt', attrs: `aria-labelledby="op-rpt-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.repeater, `${C.repeater} 条 · 异频 · 亚音 · 秩序 · 频差`) })}`;
+  `, { className: 's9-op-rpt', attrs: `aria-labelledby="op-rpt-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.repeater, `${C.repeater} 条 · 异频 · 亚音 · 秩序 · 频差`) })}`;
 
   /* ---------- 05 接地与防雷 ---------- */
   const grounding = `${F.panel('', '', `
@@ -327,7 +327,7 @@ S9.B.pg_operating = () => {
     <p class="s9-op-lead">四条合起来是接地、进线、雷电与电力线四道检查；雷电这条用红色标出，提醒它是停机条件，不是可选项。</p>
     <ol class="s9-op-gnd-list" aria-label="接地与防雷的四条要点">${S9.OP_GROUND.map(S9.opGroundItem).join('')}</ol>
     <div class="s9-op-foot">${F.note('4 条逐字来自 ham_web_core::operating::GROUNDING_TIPS；01–04 序号、短名与语气色是呈现派生，未改写原文，也未新增施工规范。')}</div>
-  `, { className: 's9-op-gnd', attrs: `aria-labelledby="op-gnd-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.grounding, `${C.ground} 条 · 电台安全基线`) })}`;
+  `, { className: 's9-op-gnd', attrs: `aria-labelledby="op-gnd-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.grounding, `${C.ground} 条 · 电台安全基线`) })}`;
 
   /* ---------- 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -356,7 +356,7 @@ S9.B.pg_operating = () => {
       </div>
     </div>
     <div class="s9-op-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-op-after', attrs: `aria-labelledby="op-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.after, '路由外壳 · 3 格') })}`;
+  `, { className: 's9-op-after', attrs: `aria-labelledby="op-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.OP_TEXT.after, '路由外壳 · 3 格') })}`;
 
   /* ---------- 版式状态 ---------- */
   const layoutCard = (label, tone, title, note) => `<div class="s9-op-layout" data-tone="${tone}">
@@ -372,7 +372,7 @@ S9.B.pg_operating = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '同一信息结构与 38 段原文；QSL 卡面在 ≤ 480 收 1 列，长句换行不截断，页面无横向滚动。')}
     </div>
     <div class="s9-op-layouts-foot">${F.note('本页无输入、筛选、排序、详情、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排、译文回退与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-op-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-op-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -398,7 +398,7 @@ S9.B.pg_operating = () => {
       </div>
       ${F.note('空态只可能来自外壳：题库不足 3 题或相关主题未登记；页面主体不补 0、不补示例读数。')}
     </div>
-  `, { className: 's9-op-states', rawBody: true, head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 静态页只有这些分支`) })}`;
+  `, { className: 's9-op-states', flush: true, head: F.panelHead('状态与空态 / STATES', `${states.length} 条 · 静态页只有这些分支`) })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -431,7 +431,7 @@ S9.B.pg_operating = () => {
     ${F.note(`${C.strings} 段 = 4 个步骤名 + 4 段说明 + 7 个字段名 + 7 段记录内容 + 4 个 QSL 区块名 + 4 段说明 + 4 条中继 + 4 条接地；${C.trans} 个译键不含英文 CQ 句。工序单、四拍标签、日志序号、卡面与示意都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块标题的英文小标（QSO SEQUENCE / LOGBOOK / QSL CARD）是设计标注，不是产品译文。')}
     </div>
-  `, { className: 's9-op-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-op-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -454,7 +454,7 @@ S9.B.pg_operating = () => {
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-operating-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
     </div>
-  `, { className: 's9-op-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-op-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -470,7 +470,7 @@ S9.B.pg_operating = () => {
       </div>
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-op-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'operating 族 · 通联实务') })}`;
+  `, { className: 's9-op-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'operating 族 · 通联实务') })}`;
 
   return `
   ${F.frame()}

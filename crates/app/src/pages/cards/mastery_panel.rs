@@ -6,8 +6,9 @@
 
 use leptos::prelude::*;
 
+use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::SMeter;
+use crate::kit_modern::{ModernPanelBody, SMeter};
 use crate::ui::Progress;
 
 use super::DeckStats;
@@ -36,12 +37,11 @@ pub(super) fn MasteryPanel(#[prop(into)] stats: Signal<DeckStats>) -> impl IntoV
     Signal::derive(move || stats.with(|s| tf("exam.queue-count", &[&s.queue.to_string()])));
 
   view! {
-    <div class="md-panel md-panel-flush">
-      <div class="md-section-title">
-        <h2 class="min-w-0">{move || t("exam.mastery-panel")}</h2>
-        <span class="md-card-meta md-label">{move || t("exam.mastery-kicker")}</span>
-      </div>
-      <div class="flex flex-col gap-3 p-3.5">
+    <SectionCard
+      title=Signal::derive(move || t("exam.mastery-panel"))
+      meta=ViewFn::from(move || t("exam.mastery-kicker"))
+    >
+      <ModernPanelBody stack=true>
         <div class="flex flex-col items-center gap-2">
           // 表盘自己的 aria-label 已经带「当前卡组」，这行视觉标签对读屏隐藏。
           <span class="md-label" aria-hidden="true">
@@ -61,7 +61,7 @@ pub(super) fn MasteryPanel(#[prop(into)] stats: Signal<DeckStats>) -> impl IntoV
             <span class="md-label">{move || queue_label.get()}</span>
           </div>
         </div>
-      </div>
-    </div>
+      </ModernPanelBody>
+    </SectionCard>
   }
 }

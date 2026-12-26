@@ -104,17 +104,17 @@ S9.B.achievements = () => {
     </article>`;
 
   const shelf = (f, index) => `
-    ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">
-          <span class="s9-ach-shelf-dot" aria-hidden="true"></span>
-          ${String(index + 1).padStart(2, '0')} / ${f.code} · ${f.name}
-          <span class="s9-ach-shelf-en">${f.en}</span>
-        </span>
-        <span class="s9-panel-meta s9-ach-shelf-count">${f.items.length} 枚 · ${unlockedIn(f)} 已解锁</span>
-      </div>
-      <div class="s9-panel-body s9-ach-wall">${f.items.map(plaque).join('')}</div>
-    `, { className: 's9-ach-shelf', rawBody: true, attrs: `data-family="${f.code}" ${S9.attrI(index + 2)}`, tag: 'section' })}`;
+    ${F.panel('', '', `${f.items.map(plaque).join('')}`, {
+      head: F.panelHead(
+        `<span class="s9-ach-shelf-dot" aria-hidden="true"></span>${String(index + 1).padStart(2, '0')} / ${f.code} · ${f.name}<span class="s9-ach-shelf-en">${f.en}</span>`,
+        `${f.items.length} 枚 · ${unlockedIn(f)} 已解锁`,
+        { metaClass: 's9-ach-shelf-count' },
+      ),
+      className: 's9-ach-shelf',
+      bodyClassName: 's9-ach-wall',
+      attrs: `data-family="${f.code}" ${S9.attrI(index + 2)}`,
+      tag: 'section',
+    })}`;
 
   return `
   ${F.frame()}
@@ -162,15 +162,13 @@ S9.B.achievements = () => {
             <span class="s9-ach-toast-x">${F.iconSvg('close', { className: 's9-ico-inline' })}</span>
           </div>
         </div>
-        <div class="s9-ach-state-table">
-          ${F.table(['状态', '视觉', '文本 / ARIA'], [
-            ['已解锁 · 有记录', '金环实底 · 金色「已解锁」', '解锁于 2026-12-08'],
-            ['已解锁 · 无记录', '同上，日期位为 —', '解锁于 —'],
-            ['未解锁', '虚线卡 · 灰环 · 无高亮', '未解锁 · 日期 —'],
-            ['新解锁提示', '右下角浮层 · 逐条队列', 'role=status · aria-live=polite · 3.5 s'],
-            ['0 / 22', '灯带全暗 · 22 枚全虚线', '不隐藏任何一格'],
-          ], { density: 'compact', monoFirstCol: false })}
-        </div>
+        ${F.table(['状态', '视觉', '文本 / ARIA'], [
+          ['已解锁 · 有记录', '金环实底 · 金色「已解锁」', '解锁于 2026-12-08'],
+          ['已解锁 · 无记录', '同上，日期位为 —', '解锁于 —'],
+          ['未解锁', '虚线卡 · 灰环 · 无高亮', '未解锁 · 日期 —'],
+          ['新解锁提示', '右下角浮层 · 逐条队列', 'role=status · aria-live=polite · 3.5 s'],
+          ['0 / 22', '灯带全暗 · 22 枚全虚线', '不隐藏任何一格'],
+        ], { scrollClass: 's9-ach-state-table', ariaLabel: '成就解锁状态', density: 'compact', monoFirstCol: false })}
       </div>
     `, { attrs: S9.attrI(6) })}
 

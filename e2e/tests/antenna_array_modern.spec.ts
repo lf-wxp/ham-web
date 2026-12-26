@@ -703,10 +703,10 @@ test("现代风天线阵列与相控阵：页头孔径、读数、原理链、�
   await expect(aperture.locator(".md-aa-aperture-cap")).toHaveText(copy.aperture.cap);
 
   // 4 项读数。
-  await expect(page.locator(".md-aa-readout-value b")).toHaveText([...copy.readouts.values]);
-  await expect(page.locator(".md-aa-readout-value span")).toHaveText([...copy.readouts.units]);
-  await expect(page.locator(".md-aa-readout-label")).toHaveText([...copy.readouts.labels]);
-  await expect(page.locator(".md-aa-readout-sub")).toHaveText([...copy.readouts.subs]);
+  await expect(page.locator(".md-readout-band-value b")).toHaveText([...copy.readouts.values]);
+  await expect(page.locator(".md-readout-band-value span")).toHaveText([...copy.readouts.units]);
+  await expect(page.locator(".md-readout-band-label")).toHaveText([...copy.readouts.labels]);
+  await expect(page.locator(".md-readout-band i")).toHaveText([...copy.readouts.subs]);
 
   // 面板标题自带 01/02/03，不被其他签名加章节编号。
   const panelBefore = await page
@@ -932,7 +932,7 @@ test("现代风天线阵列与相控阵：波束方向、画布边界与仪器�
   expect.soft(clipped, "微图需完整落在画布内").toEqual([]);
   const mono = await page.locator(".md-aa-type-no").first()
     .evaluate((el) => getComputedStyle(el).fontFamily);
-  const labels = page.locator(".md-aa-readout-value span, .md-aa-aperture-flag, .md-aa-tip-flag");
+  const labels = page.locator(".md-readout-band-value span, .md-aa-aperture-flag, .md-aa-tip-flag");
   await expect(labels).toHaveCount(9);
   const fonts = await labels.evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFamily));
   expect(new Set(fonts)).toEqual(new Set([mono]));
@@ -962,10 +962,10 @@ for (const locale of ["zh", "en", "es"] as const) {
       copy.aperture.scanValue,
     ]);
     await expect(page.locator(".md-aa-aperture-cap")).toHaveText(copy.aperture.cap);
-    await expect(page.locator(".md-aa-readout-value b")).toHaveText([...copy.readouts.values]);
-    await expect(page.locator(".md-aa-readout-value span")).toHaveText([...copy.readouts.units]);
-    await expect(page.locator(".md-aa-readout-label")).toHaveText([...copy.readouts.labels]);
-    await expect(page.locator(".md-aa-readout-sub")).toHaveText([...copy.readouts.subs]);
+    await expect(page.locator(".md-readout-band-value b")).toHaveText([...copy.readouts.values]);
+    await expect(page.locator(".md-readout-band-value span")).toHaveText([...copy.readouts.units]);
+    await expect(page.locator(".md-readout-band-label")).toHaveText([...copy.readouts.labels]);
+    await expect(page.locator(".md-readout-band i")).toHaveText([...copy.readouts.subs]);
     await expect(page.locator("#md-aa-primer .md-panel-head-title")).toHaveText(
       copy.primer.title,
     );
@@ -1031,7 +1031,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         const rect = (sel: string) => q(sel).getBoundingClientRect();
         const leafLabels = Array.from(
           document.querySelectorAll(
-            ".md-aa-scope, .md-aa-map, .md-aa-hero-notes, .md-aa-aperture-title, .md-aa-aperture-flag, .md-aa-afoot .md-label, .md-aa-afoot b, .md-aa-aperture-cap, .md-aa-readout-label, .md-aa-readout-sub, .md-aa-intro, .md-panel-foot, .md-aa-cno, .md-aa-cen, .md-aa-cterm, .md-aa-cdesc, .md-aa-cread, .md-aa-type-no, .md-aa-type-en, .md-aa-artcap, .md-aa-type-main h3, .md-aa-type-main p, .md-aa-tag, .md-aa-tip-no, .md-aa-tip-head h3, .md-aa-tip-en, .md-aa-tip-flag, .md-aa-tip-text, .md-aa-ruler-notes span, .md-aa-ruler-warn, .md-aa-ladder-gain, .md-aa-ladder-n, .md-aa-ladder-foot, .md-aa-freq span",
+            ".md-aa-scope, .md-aa-map, .md-aa-hero-notes, .md-aa-aperture-title, .md-aa-aperture-flag, .md-aa-afoot .md-label, .md-aa-afoot b, .md-aa-aperture-cap, .md-readout-band-label, .md-readout-band i, .md-aa-intro, .md-panel-foot, .md-aa-cno, .md-aa-cen, .md-aa-cterm, .md-aa-cdesc, .md-aa-cread, .md-aa-type-no, .md-aa-type-en, .md-aa-artcap, .md-aa-type-main h3, .md-aa-type-main p, .md-aa-tag, .md-aa-tip-no, .md-aa-tip-head h3, .md-aa-tip-en, .md-aa-tip-flag, .md-aa-tip-text, .md-aa-ruler-notes span, .md-aa-ruler-warn, .md-aa-ladder-gain, .md-aa-ladder-n, .md-aa-ladder-foot, .md-aa-freq span",
           ),
         ).filter((el) => el.children.length === 0 && !el.closest("svg"));
         const hanLabels = leafLabels.filter((el) => /\p{Script=Han}/u.test(el.textContent ?? ""));
@@ -1112,8 +1112,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           headW: rect(".md-page-head").width,
           sideW: rect(".md-aa-head-side").width,
           heroShown: cs(".md-aa-hero-notes").display !== "none",
-          readoutCols: cols(".md-aa-readouts"),
-          readoutSize: cs(".md-aa-readout-value b").fontSize,
+          readoutCols: cols(".md-readout-band"),
+          readoutSize: cs(".md-readout-band-value b").fontSize,
+          readoutPadding: cs(".md-readout-band > div").padding,
           chainCols: cols(".md-aa-chain"),
           typeCols: cols(".md-aa-type"),
           typeAreas: cs(".md-aa-type").gridTemplateAreas,
@@ -1180,7 +1181,8 @@ for (const locale of ["zh", "en", "es"] as const) {
       }
       expect(layout.heroShown, `${tag} 读法三行`).toBe(width >= 720);
       expect(layout.readoutCols, tag).toBe(width >= 720 ? 4 : 2);
-      if (width < 480) expect(layout.readoutSize, tag).toBe("22px");
+      expect(layout.readoutSize, tag).toBe(width < 480 ? "22px" : "26px");
+      expect(layout.readoutPadding, tag).toBe("10px 14px");
       expect(layout.chainCols, tag).toBe(width >= 1024 ? 4 : width >= 720 ? 2 : 1);
       expect(layout.typeCols, tag).toBe(width >= 720 ? 3 : 2);
       if (width < 720) {

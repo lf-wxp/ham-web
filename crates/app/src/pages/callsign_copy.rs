@@ -9,7 +9,9 @@ use crate::i18n::{t, tf};
 use crate::icons::{Icon, IconKind};
 use crate::morse_audio::play_morse;
 use crate::speech::speak_en;
-use crate::ui::{Button, ControlSize, Input, NumberField, Size, Variant, button_class};
+use crate::ui::{
+  Button, Chip, ChipGroup, ControlSize, Input, NumberField, Size, TextValue, Variant,
+};
 use crate::util::{random, set_title};
 
 /// 单个字符的拼读（字母用 ITU 单词，数字用英文读法，9 读作 Niner）。
@@ -72,8 +74,8 @@ pub fn CallsignCopyPage() -> impl IntoView {
   let total = RwSignal::new(0usize);
   let correct = RwSignal::new(0usize);
   let streak = RwSignal::new(0usize);
-  // false = 字母解释法（语音拼读），true = 摩尔斯电码
-  let cw = RwSignal::new(false);
+  let mode = RwSignal::new("phonetic".to_owned());
+  let cw = Signal::derive(move || mode.with(|value| value == "cw"));
   let wpm = RwSignal::new(15u32);
 
   let spelled = move || {
@@ -125,27 +127,15 @@ pub fn CallsignCopyPage() -> impl IntoView {
             <span>{move || t("morse.streak-count")} <span class="text-foreground">{move || streak.get()}</span> {move || t("exam.questions")}</span>
           </div>
 
-          // 刻意的例外：这两个模式按钮靠切换 `variant` 表示当前选中，而 `Button` 的
-          // `variant` 是静态 prop（见 `docs/ui/pixel.md` 的「常见坑」第 4 条）。
           <div class="mb-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              class=move || {
-                if !cw.get() { button_class(Variant::Default, Size::Sm, "") } else { button_class(Variant::Outline, Size::Sm, "") }
-              }
-              on:click=move |_| cw.set(false)
+            <ChipGroup
+              aria_label=TextValue::i18n("log.mode")
+              value=mode
+              on_change=Callback::new(move |value| mode.set(value))
             >
-              {move || t("shell.phonetic-alphabet")}
-            </button>
-            <button
-              type="button"
-              class=move || {
-                if cw.get() { button_class(Variant::Default, Size::Sm, "") } else { button_class(Variant::Outline, Size::Sm, "") }
-              }
-              on:click=move |_| cw.set(true)
-            >
-              {move || t("morse.morse-code")}
-            </button>
+              <Chip value="phonetic">{move || t("shell.phonetic-alphabet")}</Chip>
+              <Chip value="cw">{move || t("morse.morse-code")}</Chip>
+            </ChipGroup>
             {move || cw.get().then(|| view! {
               <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
                 {move || t("radio.speed")}

@@ -302,7 +302,7 @@ S9.B.pg_awards = () => {
     <p class="s9-aw-intro-p">每一张奖状是一份证书：左侧是简称、全称与基本规则，右侧读数只摘原句里的计数对象与门槛。颜色与钢印只标颁发机构；DXCC、WAS、VUCC 同属 ARRL，WAZ、WPX 同属 CQ 杂志。</p>
     <div class="s9-aw-wall">${S9.AW_AWARDS.map(S9.awCard).join('')}${S9.awPlacard()}</div>
     <div class="s9-aw-foot">${F.note(`${C.awards} 张奖状 × 4 字段逐字照录 ham_web_core::awards::AWARDS；钢印、机构颜色、计数对象与门槛是呈现派生，原文整句仍在每张卡里。「规定数量」不补具体数字，不同对象的门槛不可直接比大小。`)}</div>
-  `, { className: 's9-aw-wall-panel', attrs: `aria-labelledby="aw-wall-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.wall, `${C.awards} 张 · ${C.issuers} 家机构 · core 原序 · 原文照录`) })}`;
+  `, { className: 's9-aw-wall-panel', attrs: `aria-labelledby="aw-wall-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(T.wall, `${C.awards} 张 · ${C.issuers} 家机构 · core 原序 · 原文照录`) })}`;
 
   /* ---------- 02 计数对象索引 ---------- */
   const glyphs = ['entity', 'zone', 'state', 'continent', 'island', 'grid', 'prefix'];
@@ -311,7 +311,7 @@ S9.B.pg_awards = () => {
     <p class="s9-aw-intro-p">七张奖状各数一种对象：DXCC 数实体、WAZ 数 CQ 分区、WAS 数美国州、WAC 数大洲、IOTA 数海岛组、VUCC 数网格方块、WPX 数呼号前缀。对象不同，门槛不可直接比大小；「规定数量」按机构规定，本页不补数字。</p>
     <div class="s9-aw-index">${S9.AW_AWARDS.map((a, i) => S9.awObject(a, glyphs[i])).join('')}</div>
     <div class="s9-aw-foot">${F.note('对象名与门槛只从 core 原文摘词：实体 / 分区 / 州 / 大洲 / 海岛组 / 网格定位方块 / 呼号前缀；5 张写明数字（100 / 40 / 50 / 6 / 100，DXCC 为 100 个以上），IOTA 与 WPX 原文为「规定数量」。索引不新增可追踪进度、筛选或收藏。')}</div>
-  `, { className: 's9-aw-index-panel', attrs: `aria-labelledby="aw-index-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.index, `${C.objects} 类对象 · ${C.numeric} 张写明数字 · ${C.quota} 张按机构规定`) })}`;
+  `, { className: 's9-aw-index-panel', attrs: `aria-labelledby="aw-index-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(T.index, `${C.objects} 类对象 · ${C.numeric} 张写明数字 · ${C.quota} 张按机构规定`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -338,7 +338,7 @@ S9.B.pg_awards = () => {
       </div>
     </div>
     <div class="s9-aw-after-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-aw-after', attrs: `aria-labelledby="aw-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+  `, { className: 's9-aw-after', attrs: `aria-labelledby="aw-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(T.after, `路由外壳 · 自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -381,7 +381,7 @@ S9.B.pg_awards = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 7 张证书与 7 类对象；钢印与样本按容器缩放，长句换行不截断，不横向滚。')}
     </div>
     <div class="s9-aw-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序、计算或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-aw-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-aw-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -413,7 +413,7 @@ S9.B.pg_awards = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.segments} 段 = ${C.awards} × 4；${C.unique} 个唯一字符串（ARRL ×3、CQ 杂志 ×2）。钢印、机构色、对象 / 门槛摘词、计数索引与证书样本都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不写 URL。')}
-  `, { className: 's9-aw-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-aw-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -433,7 +433,7 @@ S9.B.pg_awards = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-awards-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-aw-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
+  `, { className: 's9-aw-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 9 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -451,7 +451,7 @@ S9.B.pg_awards = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-aw-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · AWARD REGISTRY', 'operating 族 · 静态速查') })}`;
+  `, { className: 's9-aw-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · AWARD REGISTRY', 'operating 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

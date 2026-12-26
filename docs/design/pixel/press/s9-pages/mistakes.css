@@ -6,7 +6,7 @@
 .s9-mistake-foot {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
@@ -38,7 +38,7 @@
 
 .s9-mistake-stats [data-due='true'] { color: var(--accent-ink); font-weight: 600; }
 
-.s9-mistake-cause { gap: 6px; }
+.s9-mistake-cause { gap: 4px; }
 
 .s9-mistake-remove { margin-left: auto; }
 }

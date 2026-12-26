@@ -31,8 +31,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-rbn-title {
@@ -77,12 +77,12 @@
 .s9-rbn-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-rbn-profile {
   width: 100%;
-  padding: 9px 10px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -93,7 +93,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -103,8 +103,8 @@
 .s9-rbn-profile-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin-top: 7px;
+  gap: 0px;
+  margin-top: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r1);
@@ -115,7 +115,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 7px 8px;
+  padding: 8px 8px;
   background: var(--surface);
 }
 
@@ -131,7 +131,7 @@
 }
 
 .s9-rbn-profile-note {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -148,7 +148,7 @@
 }
 
 .s9-rbn-form {
-  padding: 14px 16px 15px;
+  padding: 14px 16px 14px;
   border-right: 1px solid var(--line);
 }
 
@@ -161,7 +161,7 @@
 
 .s9-rbn-label {
   display: block;
-  margin: 10px 0 5px;
+  margin: 8px 0 4px;
   color: var(--muted);
   font-size: 12px;
   letter-spacing: .04em;
@@ -177,7 +177,7 @@
   flex: 1 1 auto;
   min-width: 0;
   height: 40px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid var(--line-control);
   border-radius: var(--r2);
   background: var(--surface);
@@ -226,9 +226,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 4px 8px;
   margin-top: 12px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -242,7 +242,7 @@
 
 .s9-rbn-window-cells {
   display: inline-flex;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-rbn-window-cells i {
@@ -278,7 +278,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 14px 16px 15px;
+  padding: 14px 16px 14px;
   background: var(--surface-2);
 }
 
@@ -299,7 +299,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-rbn-last-state {
@@ -322,8 +322,8 @@
 .s9-rbn-last-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin-top: 6px;
+  gap: 0px;
+  margin-top: 4px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r1);
@@ -333,8 +333,8 @@
 .s9-rbn-last-grid > div {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 8px 10px;
+  gap: 0px;
+  padding: 8px 8px;
   background: var(--surface);
 }
 
@@ -366,7 +366,7 @@
 
 .s9-rbn-lede {
   max-width: 96ch;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.6;
@@ -376,15 +376,15 @@
 .s9-rbn-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-rbn-chip {
   display: inline-flex;
   align-items: center;
   height: 26px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
@@ -403,7 +403,7 @@
   grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .s9-rbn-scope {
@@ -495,8 +495,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  margin: 6px 0 0;
+  gap: 4px 8px;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -536,11 +536,11 @@
 }
 
 .s9-rbn-tbl th {
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 
 .s9-rbn-tbl td {
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 
 .s9-rbn-tbl th {
@@ -603,7 +603,7 @@
 }
 
 .s9-rbn-reports .s9-rbn-tw {
-  margin-top: 10px;
+  margin-top: 8px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface);
@@ -625,7 +625,7 @@
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 4px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r1);
   color: var(--fg);
@@ -649,7 +649,7 @@
 
 .s9-rbn-report-list {
   display: none;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -661,8 +661,8 @@
 .s9-rbn-report {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 9px 10px;
+  gap: 4px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -700,7 +700,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
   padding-left: 20px;
   color: var(--muted);
   font-size: 12px;
@@ -725,12 +725,12 @@
 .s9-rbn-notes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .s9-rbn-note {
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-left: 2px solid var(--rbn-scope);
   border-radius: var(--r3);
@@ -745,7 +745,7 @@
 }
 
 .s9-rbn-note p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--fg);
   font-size: 12.5px;
   line-height: 1.65;
@@ -754,7 +754,7 @@
 
 .s9-rbn-source {
   margin-top: 12px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -772,7 +772,7 @@
 }
 
 .s9-rbn-source p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--fg);
   font-size: 12.5px;
   line-height: 1.65;
@@ -789,7 +789,7 @@
   align-items: flex-start;
   gap: 12px;
   margin-top: 12px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -816,6 +816,13 @@
 
 html[data-theme='light'] .s9-rbn-after-key {
   color: color-mix(in srgb, var(--gold) 60%, var(--fg));
+}
+
+.s9-rbn-panel-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 16px 12px;
 }
 
 .s9-rbn-states .s9-rbn-tw {
@@ -862,7 +869,7 @@ html[data-theme='light'] .s9-rbn-after-key {
 
 .s9-rbn-cover-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
 .s9-rbn-rose-svg {
@@ -934,11 +941,11 @@ html[data-theme='light'] .s9-rbn-after-key {
   }
 
 .s9-rbn-tbl th {
-    padding: 6px;
+    padding: 4px;
   }
 
 .s9-rbn-tbl td {
-    padding: 6px;
+    padding: 4px;
   }
 
 .s9-rbn-reports-desktop {
@@ -964,20 +971,25 @@ html[data-theme='light'] .s9-rbn-after-key {
     padding-left: 12px;
   }
 
+.s9-rbn-panel-foot {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
 .s9-rbn-states .s9-rbn-tw {
-    margin: 10px 12px 0;
+    margin: 8px 12px 0;
   }
 
 .s9-rbn-contract .s9-rbn-tw {
-    margin: 10px 12px 0;
+    margin: 8px 12px 0;
   }
 
 .s9-rbn-family .s9-rbn-tw {
-    margin: 10px 12px 0;
+    margin: 8px 12px 0;
   }
 
 .s9-rbn-after {
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
 }
 
@@ -1001,7 +1013,7 @@ html[data-theme='light'] .s9-rbn-after-key {
 
 #board[data-view='mobile'] .s9-rbn-head {
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-rbn-head-side {
@@ -1065,7 +1077,7 @@ html[data-theme='light'] .s9-rbn-after-key {
 
 #board[data-view='mobile'] .s9-rbn-cover-grid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 #board[data-view='mobile'] .s9-rbn-rose-svg {
@@ -1077,11 +1089,11 @@ html[data-theme='light'] .s9-rbn-after-key {
 }
 
 #board[data-view='mobile'] .s9-rbn-tbl th {
-  padding: 6px;
+  padding: 4px;
 }
 
 #board[data-view='mobile'] .s9-rbn-tbl td {
-  padding: 6px;
+  padding: 4px;
 }
 
 #board[data-view='mobile'] .s9-rbn-reports-desktop {
@@ -1107,22 +1119,27 @@ html[data-theme='light'] .s9-rbn-after-key {
   padding-left: 12px;
 }
 
+#board[data-view='mobile'] .s9-rbn-panel-foot {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
 #board[data-view='mobile'] .s9-rbn-states .s9-rbn-tw {
-  margin: 10px 12px 0;
+  margin: 8px 12px 0;
 }
 
 #board[data-view='mobile'] .s9-rbn-contract .s9-rbn-tw {
-  margin: 10px 12px 0;
+  margin: 8px 12px 0;
 }
 
 #board[data-view='mobile'] .s9-rbn-family .s9-rbn-tw {
-  margin: 10px 12px 0;
+  margin: 8px 12px 0;
 }
 
 #board[data-view='mobile'] .s9-rbn-after {
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 #board[data-view='mobile'] .s9-rbn-window {

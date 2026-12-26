@@ -90,8 +90,6 @@ S9.B.pg_bookmarks = () => {
     </div>
 
     ${F.panel('', '', `
-      ${F.panelHead('收藏概览 / OVERVIEW', '由 bookmarks / bookmark-groups 派生 · 示意样本 · 非业务读数')}
-      <div class="s9-panel-body s9-stack">
         <div class="s9-cols" style="--cols: repeat(4, 1fr)">
           ${F.stat(String(rows.length), '总收藏 / 题', 'BOOKMARKS')}
           ${F.stat(String(groups.length), '分组 / 个', 'GROUPS')}
@@ -100,26 +98,17 @@ S9.B.pg_bookmarks = () => {
         </div>
         <div class="s9-cols" style="--cols: 1fr 1fr">
           ${F.panel('', '', `
-            ${F.panelHead('分组分布', '每组收藏题数 · 单位：题')}
-            <div class="s9-panel-body s9-stack">
               ${groups.map((g) => `<div class="s9-row" style="flex-wrap: nowrap; gap: 8px"><span class="s9-label" style="width: 44px; flex: none">${g}</span><div style="flex: 1; height: 8px; border: 1px solid var(--line); background: var(--surface-2)"><div style="height: 100%; width: ${Math.round(groupCount(g) / maxGroup * 100)}%; background: var(--accent)"></div></div><span class="s9-mono" style="font-size: 11px">${groupCount(g)}</span></div>`).join('')}
               ${F.note(`未分组 ${looseCount()} 题 · 不挂任何分组`) }
-            </div>
-          `, { rawBody: true })}
+            `, { head: F.panelHead('分组分布', '每组收藏题数 · 单位：题'), bodyClassName: 's9-stack' })}
           ${F.panel('', '', `
-            ${F.panelHead('题库分布', '按题号前缀 A / B / C · 单位：题')}
-            <div class="s9-panel-body s9-stack">
               ${F.bars([bankCount('A'), bankCount('B'), bankCount('C')].map(n => Math.round(n / maxBank * 100)))}
               <div class="s9-row" style="justify-content: space-between">${F.label(`A · ${bankCount('A')}`)}${F.label(`B · ${bankCount('B')}`)}${F.label(`C · ${bankCount('C')}`)}</div>
-            </div>
-          `, { rawBody: true })}
-      `, { rawBody: true, attrs: `${S9.attrI(2)}` })}
-      </div>
-    </div>
+            `, { head: F.panelHead('题库分布', '按题号前缀 A / B / C · 单位：题'), bodyClassName: 's9-stack' })}
+        </div>
+      `, { head: F.panelHead('收藏概览 / OVERVIEW', '由 bookmarks / bookmark-groups 派生 · 示意样本 · 非业务读数'), bodyClassName: 's9-stack', attrs: `${S9.attrI(2)}` })}
 
     ${F.panel('', '', `
-      ${F.panelHead('分组管理 / GROUPS', 'bookmark-groups · 本地存储')}
-      <div class="s9-panel-body s9-stack">
         <div class="s9-row s9-bm-toolbar">
           <div class="s9-bm-new">
             ${F.input({ id: 'bm-new-group', placeholder: '新分组名…', ariaLabel: '新分组名称' })}
@@ -127,35 +116,30 @@ S9.B.pg_bookmarks = () => {
           </div>
           ${F.btn('打印', { act: 'print', small: true, noArrow: true })}
         </div>
-        <div class="s9-row" style="gap: 6px">
+        <div class="s9-row" style="gap: 6px" role="group" aria-label="分组">
           ${F.chips([
             { text: '全部', data: { g: 'all' }, on: true },
             { text: '未分组', data: { g: 'none' }, on: false },
-          ], { act: 'bm-filter', sm: true })}
-          ${groups.map((g, i) => F.chip(g, {
-            tag: 'div',
+          ], { act: 'bm-filter', sm: true, pressed: true })}
+          ${groups.map(g => F.chip(g, {
+            pressed: true,
             act: 'bm-filter',
             data: { g },
             count: groupCount(g),
-            on: i === 0,
+            on: false,
             close: true,
             closeAct: 'bm-del-group',
             closeLabel: `删除分组 ${g}`,
           })).join('')}
         </div>
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(3)}` })}
+      `, { head: F.panelHead('分组管理 / GROUPS', 'bookmark-groups · 本地存储'), bodyClassName: 's9-stack', attrs: `${S9.attrI(3)}` })}
 
     ${F.panel('', '', `
-      <div class="s9-panel-body s9-stack" style="gap: 10px">
         ${rows.map(card).join('')}
         ${F.btn('加载更多（演示）', { act: 'bm-load', small: true })}
-      </div>
-    `, { inset: true, attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('收藏列表 / LIST', `本地数据 · <span id="bm-count">${rows.filter(r => !r.extra).length} / ${rows.length} 条示例</span>`) })}
+      `, { bodyClassName: 's9-stack', bodyAttrs: 'style="gap: 10px"', inset: true, attrs: `${S9.attrI(4)}`, head: F.panelHead('收藏列表 / LIST', `本地数据 · <span id="bm-count">${rows.filter(r => !r.extra).length} / ${rows.length} 条示例</span>`) })}
 
     ${F.panel('', '', `
-      ${F.panelHead('数据契约 / DATA CONTRACT', '/bookmarks · DC-examReview')}
-      <div class="s9-panel-body s9-stack">
         ${F.table(['契约项', '内容', '来源 / 判定', '状态'], [
           [F.mono('页面元数据'), '收藏集 / 分组筛选', 'crates/core/src/registry.rs', F.badge('已登记', 'accent')],
           [F.mono('主要数据'), '收藏题号 / 分组关系 / 题干选项答案解析', 'bookmarks · bookmark-groups · public/questions/*.json', F.badge('本地数据', 'info')],
@@ -163,8 +147,7 @@ S9.B.pg_bookmarks = () => {
           [F.mono('图形与读数'), '示意样本 · 非业务读数', '无预置业务数据', F.badge('必须可见标注', '')],
         ], { density: 'compact' })}
         ${F.note('条目标注「示意样本 · 非业务读数」；具体取值只来自上表登记的数据源。')}
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(5)}` })}
+      `, { head: F.panelHead('数据契约 / DATA CONTRACT', '/bookmarks · DC-examReview'), bodyClassName: 's9-stack', attrs: `${S9.attrI(5)}` })}
 
     ${F.panel('', '', `
         ${F.table(['维度', '内容'], [

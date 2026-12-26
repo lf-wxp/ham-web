@@ -175,7 +175,7 @@ S9.B.pg_atv = () => {
   const formsBlock = `${F.panel('', '', `
     <div class="s9-atv-forms-grid">${forms.map(formCard).join('')}</div>
     <div class="s9-atv-panel-foot">${F.note('三张卡的说明逐字照录 ATV_CONCEPTS 前 3 条；编号与「运动 / 静止 / 数字」是从说明取出的呈现标签，不新增字段；屏内示意只表达形态，不表示分辨率、帧率或调制参数。')}</div>
-  `, { className: 's9-atv-forms', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('三种形态 / THREE FORMS', `${forms.length} 形态 · 术语与说明逐字照录`) })}`;
+  `, { className: 's9-atv-forms', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('三种形态 / THREE FORMS', `${forms.length} 形态 · 术语与说明逐字照录`) })}`;
 
   const bwRows = `<div class="s9-atv-bw-list">
     <div class="s9-atv-bw-row" data-kind="width">
@@ -203,7 +203,7 @@ S9.B.pg_atv = () => {
     ${bwRows}
     <p class="s9-atv-dim-source"><span class="s9-atv-dim-label">原文 / SOURCE</span>${escText(bandwidth)}</p>
     <div class="s9-atv-panel-foot">${F.note('占宽条只表达「宽带 / 话音带宽」的定性差别，条长是版面比例，不是实测带宽；第三行的三步只表示压缩编码在降码率，不表示带宽读数。')}</div>
-  `, { className: 's9-atv-dim s9-atv-bw', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('带宽 / 码率', '定性占宽 · 不给实测值') })}`;
+  `, { className: 's9-atv-dim s9-atv-bw', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('带宽 / 码率', '定性占宽 · 不给实测值') })}`;
 
   const bandStops = S9.ATV_BAND_STOPS.map((s) => `<div class="s9-atv-band-stop" data-kind="${s.kind}">
     <span class="s9-atv-band-label s9-mono">${s.label}</span>
@@ -215,20 +215,15 @@ S9.B.pg_atv = () => {
     <div class="s9-atv-band-ladder" aria-hidden="true">${bandStops}</div>
     <p class="s9-atv-dim-source"><span class="s9-atv-dim-label">原文 / SOURCE</span>${escText(band)}</p>
     <div class="s9-atv-panel-foot">${F.note('频率梯只把说明里的 UHF / 430 / 1200MHz / 微波及以上按顺序排开；430 / 1200 是原文给出的示例频点，不是全站频率表。')}</div>
-  `, { className: 's9-atv-dim s9-atv-band', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('频段 / BAND', 'UHF → 微波') })}`;
+  `, { className: 's9-atv-dim s9-atv-band', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('频段 / BAND', 'UHF → 微波') })}`;
 
   const dims = `<div class="s9-atv-dims">${bwPanel}${bandPanel}</div>`;
 
-  const checkRow = (text, i) => `<div class="s9-atv-check">
-    <span class="s9-atv-check-no s9-mono" aria-hidden="true">${pad(i + 1)}</span>
-    <span class="s9-atv-check-tag">${S9.ATV_TIP_TAGS[i]}</span>
-    <p class="s9-atv-check-text">${escText(text)}</p>
-  </div>`;
-
   const checklist = `${F.panel('', '', `
-    <div class="s9-atv-checklist">${tips.map(checkRow).join('')}</div>
+    <div class="s9-atv-checklist">${tips.map((text, i) =>
+      F.tipRow('atv', { text, tag: S9.ATV_TIP_TAGS[i] }, { index: i, kind: 'check' })).join('')}</div>
     <div class="s9-atv-panel-foot">${F.note('标签是呈现分组（合规 / 设备 / 信号 / 接收），不是可点筛选，也不新增数据；清单不是待办，不保存勾选状态。')}</div>
-  `, { className: 's9-atv-checklist-panel', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('开台清单 / PRE-FLIGHT', `${tips.length} 条 · 原文顺序`) })}`;
+  `, { className: 's9-atv-checklist-panel', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('开台清单 / PRE-FLIGHT', `${tips.length} 条 · 原文顺序`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-atv-after-body">
@@ -244,7 +239,7 @@ S9.B.pg_atv = () => {
       </div>
     </div>
     <div class="s9-atv-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置。')}</div>
-  `, { className: 's9-atv-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-atv-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-atv-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
@@ -265,7 +260,7 @@ S9.B.pg_atv = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-atv-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-atv-layouts-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-atv-layouts-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-atv-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -288,7 +283,7 @@ S9.B.pg_atv = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-atv-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-atv-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-atv-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -305,7 +300,7 @@ S9.B.pg_atv = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-atv-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-atv-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

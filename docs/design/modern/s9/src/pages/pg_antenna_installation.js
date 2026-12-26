@@ -327,7 +327,7 @@ S9.B.pg_antenna_installation = () => {
     <p class="s9-ai-intro-p">三种支撑按由低到高的顺序排成阶梯。左侧三条竖条只表示「临时 → 基地 → 大型」的层级，不是米数比例；规模与用途逐字照录，标签摘自用途原文。</p>
     <div class="s9-ai-rungs" role="list" aria-label="三种支撑方式，由低到高">${S9.AI_SUPPORTS.map(S9.aiRung).join('')}</div>
     <div class="s9-ai-foot">${F.note('3 行来自 ham_web_core::antenna_installation::SUPPORT_TYPES；S1–S3 与「临时 / 基地 / 大型定向」是呈现派生，原文仍在规模与用途里。')}</div>
-  `, { className: 's9-ai-ladder', attrs: `aria-labelledby="ai-ladder-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.ladder, `${C.supports} 级 · 方式 / 规模 / 用途`) })}`;
+  `, { className: 's9-ai-ladder', attrs: `aria-labelledby="ai-ladder-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.ladder, `${C.supports} 级 · 方式 / 规模 / 用途`) })}`;
 
   /* ---------- 02 架设四关 ---------- */
   const gates = `${F.panel('', '', `
@@ -335,7 +335,7 @@ S9.B.pg_antenna_installation = () => {
     <p class="s9-ai-intro-p">四条要点按「高度 → 拉线 → 进线 → 作业安全」排成四关，与页头剖面的 H/G/F/S 同一套键。关名、缩写与摘录只服务扫读；原文整句在每条里，未补做法与数值。</p>
     <div class="s9-ai-gate-list" role="list" aria-label="四条架设要点">${S9.AI_GATES.map(S9.aiGate).join('')}</div>
     <div class="s9-ai-foot">${F.note('4 条来自 ham_web_core::antenna_installation::INSTALL_TIPS。H/G/F/S 与四个小图只标出要点涉及的位置（高度 / 拉线 / 进线 / 作业），不替代原文，也不给安全距离、接地电阻或绝缘子数量。')}</div>
-  `, { className: 's9-ai-gates-panel', attrs: `aria-labelledby="ai-gates-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.gates, `${C.tips} 条 · 原文照录 · H/G/F/S`) })}`;
+  `, { className: 's9-ai-gates-panel', attrs: `aria-labelledby="ai-gates-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.gates, `${C.tips} 条 · 原文照录 · H/G/F/S`) })}`;
 
   /* ---------- 03 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -363,7 +363,7 @@ S9.B.pg_antenna_installation = () => {
         <p class="s9-note">AntennaInstallationPage 只挂 KnowledgePage / TableSection / BulletSection，未使用 ProvenanceNote；3 行 + 4 条为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-ai-after', attrs: `aria-labelledby="ai-after-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
+  `, { className: 's9-ai-after', attrs: `aria-labelledby="ai-after-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.AI_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -401,7 +401,7 @@ S9.B.pg_antenna_installation = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：3 级阶梯、4 关与 4 个 H/G/F/S 键；长规模文本换行不截断，不横向滚。')}
     </div>
     <div class="s9-ai-layouts-foot">${F.note('旧页表格最小 560px，手机端在卡内横向滚；新页仍只有一套信息结构（阶梯 → 四关 → 页尾），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-ai-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ai-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -430,7 +430,7 @@ S9.B.pg_antenna_installation = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('3 行与 4 条是 core 的编译期表；S1–S3、H/G/F/S、剖面与摘录标签是呈现派生，不改写任何读数。')}
-  `, { className: 's9-ai-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ai-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -449,7 +449,7 @@ S9.B.pg_antenna_installation = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-installation-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-ai-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-ai-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -467,7 +467,7 @@ S9.B.pg_antenna_installation = () => {
   )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ai-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-ai-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

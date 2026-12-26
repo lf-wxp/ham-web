@@ -4,7 +4,8 @@ use ham_web_core::zone::ZONE_CONCEPTS;
 use leptos::prelude::*;
 
 use super::concept_row::ZnConceptRow;
-use crate::i18n::{t, tp};
+use crate::i18n::t;
+use crate::kit_modern::knowledge_parts;
 use crate::kit_modern::{ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -18,7 +19,7 @@ pub(super) fn ZnConcepts() -> impl IntoView {
     .collect_view();
   let count = ZONE_CONCEPTS.len();
   let meta = TextValue::from(Signal::derive(move || {
-    tp("exam.formula-item-count", count, &[&count.to_string()])
+    knowledge_parts::item_count_text(count)
   }));
 
   view! {

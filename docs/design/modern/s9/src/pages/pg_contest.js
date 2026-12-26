@@ -281,7 +281,7 @@ S9.B.pg_contest = () => {
       </div>
     </div>
     <div class="s9-ct-next-foot">${F.note('旧页把「下一个竞赛」（按月）与「未来赛事倒计时」（按日）分成两张卡；新页并排保留两个口径：左卡回答「这个月算哪一站」，右卡回答「最近哪天开赛」。两套读数不互相改写。')}</div>
-  `, { className: 's9-ct-next', rawBody: true, tag: 'section', attrs: `aria-labelledby="ct-next-h" ${S9.attrI(2)}` });
+  `, { className: 's9-ct-next', flush: true, tag: 'section', attrs: `aria-labelledby="ct-next-h" ${S9.attrI(2)}` });
 
   /* 02 赛季轨道：12 个月，开赛月挂短名；本月与下一站各自有标记。 */
   const rail = `${F.panel('', '', `
@@ -316,7 +316,7 @@ S9.B.pg_contest = () => {
       <span class="s9-ct-rail-legend-note">短名是呈现标签，全名见 04；${P.blankMonths} 个月没有开赛，保留空档。</span>
     </div>
     <div class="s9-ct-rail-foot">${F.note(`月份刻度取 CONTESTS 的 start：CQ WW 与 CQ WPX 各两个场次，其余每站一个，共 ${P.startMonths} 个开赛月、${P.eventMonths} 个有赛月份。轨道只表达「哪个月有赛」，不表达日期、时长、报名或成绩。`)}</div>
-  `, { className: 's9-ct-rail-panel', attrs: `aria-labelledby="ct-rail-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 赛季轨道 / SEASON RAIL', `${P.months} 个月 · ${P.eventMonths} 个月有赛事 · ${P.startMonths} 个开赛月`) })}`;
+  `, { className: 's9-ct-rail-panel', attrs: `aria-labelledby="ct-rail-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 赛季轨道 / SEASON RAIL', `${P.months} 个月 · ${P.eventMonths} 个月有赛事 · ${P.startMonths} 个开赛月`) })}`;
 
   /* 03 发令表：10 个 UTC 开赛日，按原顺序；最近开赛日高亮。 */
   const startList = `${F.panel('', '', `
@@ -349,7 +349,7 @@ S9.B.pg_contest = () => {
       }).join('')}
     </ol>
     <div class="s9-ct-list-foot">${F.note('日期按 2026 赛季常见规则推算（UTC 为准），具体以主办方公告为准。')}</div>
-  `, { className: 's9-ct-list', attrs: `aria-labelledby="ct-list-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('03 发令表 / START LIST (UTC)', `${P.starts} 个开赛日 · 本机 UTC 时钟 · 每分钟刷新`) })}`;
+  `, { className: 's9-ct-list', attrs: `aria-labelledby="ct-list-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('03 发令表 / START LIST (UTC)', `${P.starts} 个开赛日 · 本机 UTC 时钟 · 每分钟刷新`) })}`;
 
   /* 04 全年竞赛：按下一届所在季度分成四列；季度是呈现分组。 */
   const roster = `${F.panel('', '', `
@@ -383,7 +383,7 @@ S9.B.pg_contest = () => {
       </div>`).join('')}
     </div>
     <div class="s9-ct-roster-foot">${F.note('季度只按「下一届所在月」分组：Q1 1–3 月、Q2 4–6 月、Q3 7–9 月、Q4 10–12 月。站序仍按 (wait, month) 稳定排序，与旧页「全年竞赛日历」一致；卡片底部的 12 格只标 start 月份，橙色格 = 全站下一站的开赛月，蓝色格 = 该站其余开赛月，不表示持续时间。')}</div>
-  `, { className: 's9-ct-roster-panel', attrs: `aria-labelledby="ct-roster-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('04 全年竞赛 / SEASON ROSTER', `${P.contests} 站 · 按下一届所在季度 · 稳定排序`) })}`;
+  `, { className: 's9-ct-roster-panel', attrs: `aria-labelledby="ct-roster-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('04 全年竞赛 / SEASON ROSTER', `${P.contests} 站 · 按下一届所在季度 · 稳定排序`) })}`;
 
   /* 05 参赛要点：5 条原文 + 摘词 tag。 */
   const notes = `${F.panel('', '', `
@@ -396,7 +396,7 @@ S9.B.pg_contest = () => {
       </li>`).join('')}
     </ol>
     <div class="s9-ct-notes-foot">${F.note('五条正文逐字取产品文案；TEST / UP 5 / CABRILLO / EXCHANGE / B4 / WKD 都是从正文里摘出的词，不是新步骤、术语表或检查项。')}</div>
-  `, { className: 's9-ct-notes', attrs: `aria-labelledby="ct-notes-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 参赛要点 / FIELD NOTES', `${P.tips} 条 · 原文照录 · 摘词只作索引`) })}`;
+  `, { className: 's9-ct-notes', attrs: `aria-labelledby="ct-notes-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 参赛要点 / FIELD NOTES', `${P.tips} 条 · 原文照录 · 摘词只作索引`) })}`;
 
   /* 页尾：外壳追加，不属于本页数据契约。 */
   const after = `${F.panel('', '', `
@@ -418,7 +418,7 @@ S9.B.pg_contest = () => {
       </div>
     </div>
     <div class="s9-ct-after-foot">${F.note('自测与相关主题由路由外壳追加：/contest 已登记 topic_quiz::TOPIC_TOPS（操作）与 related::RELATED（3 条）。本页正文不读题库、不写存储、不发请求。')}</div>
-  `, { className: 's9-ct-after', attrs: `aria-labelledby="ct-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳追加 · 不属于本页数据契约') })}`;
+  `, { className: 's9-ct-after', attrs: `aria-labelledby="ct-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳追加 · 不属于本页数据契约') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-ct-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
@@ -450,7 +450,7 @@ S9.B.pg_contest = () => {
       </div>
     </div>
     <div class="s9-ct-layouts-foot">${F.note('本页只有两类时间输入：本机月份（决定「下一站」）与 UTC 时钟（决定「最近开赛日」）。设计板冻结在 2026-01-05 08:00 UTC；产品页读实时值。没有加载 / 错误 / 空态，也没有筛选、详情、收藏、录入或本地存储。')}</div>
-  `, { className: 's9-ct-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾状态') })}`;
+  `, { className: 's9-ct-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾状态') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -480,7 +480,7 @@ S9.B.pg_contest = () => {
     ${F.note(contract.note)}
     ${F.note('赛季轨道、季度分组、倒计时条、12 格 start 条与摘词 tag 都是版式层：数据只有 7 站 × 3 字段 + start[]、10 个开赛日与 5 条要点；派生层不改写任何读数。')}
     ${F.note('本页不引用 crates/core/src/contest.rs 的记分模板、乘数或场次存档：那是 /contest-log 的竞赛录入，不属于本页。')}
-  `, { className: 's9-ct-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ct-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = `${F.panel('', '', `
@@ -499,7 +499,7 @@ S9.B.pg_contest = () => {
       )}
     </div>
     ${F.note('旧页四张等权卡片像四段并列的说明；新页把「时间」提成主轴：先回答下一站，再把 12 个月、10 个开赛日与 7 站季度摊开，最后给现场便条。')}
-  `, { className: 's9-ct-changed', rawBody: true, head: F.panelHead('改版对照 / CHANGED', '功能一条不加，只重排阅读顺序') })}`;
+  `, { className: 's9-ct-changed', flush: true, head: F.panelHead('改版对照 / CHANGED', '功能一条不加，只重排阅读顺序') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -517,7 +517,7 @@ S9.B.pg_contest = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ct-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'operating 族 · 静态赛历 + 时钟') })}`;
+  `, { className: 's9-ct-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LOG', 'operating 族 · 静态赛历 + 时钟') })}`;
 
   return `
   ${F.frame()}

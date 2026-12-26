@@ -28,8 +28,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-op-title {
@@ -73,13 +73,13 @@
 .s9-op-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-op-bound {
   max-width: 84ch;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
@@ -102,7 +102,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -169,8 +169,8 @@
 .s9-op-run-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 9px 12px;
+  gap: 4px 8px;
+  padding: 8px 12px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -190,7 +190,7 @@
 .s9-op-seq-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin: 12px 0 0;
   padding: 0 14px 14px;
   list-style: none;
@@ -257,7 +257,7 @@
 }
 
 .s9-op-step-text {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.6;
@@ -266,7 +266,7 @@
 
 .s9-op-tx {
   margin: 8px 0 0;
-  padding: 8px 9px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--screen-bg);
@@ -275,7 +275,7 @@
 
 .s9-op-tx-label {
   display: inline-block;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   color: var(--accent-ink);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -315,7 +315,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -335,9 +335,9 @@
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   grid-template-rows: auto auto;
-  gap: 2px 7px;
+  gap: 2px 8px;
   min-width: 0;
-  padding: 9px 11px;
+  padding: 8px 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -356,7 +356,7 @@
 
 .s9-op-log-no {
   grid-row: 1 / span 2;
-  padding-top: 1px;
+  padding-top: 0px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -371,7 +371,7 @@
 }
 
 .s9-op-log-text {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
@@ -392,7 +392,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
@@ -435,7 +435,7 @@
 
 .s9-op-qslcell {
   min-width: 0;
-  padding: 10px 8px;
+  padding: 8px 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -569,7 +569,7 @@
 
 .s9-op-duplex-cap {
   margin: 0;
-  padding: 4px 2px 5px;
+  padding: 4px 2px 4px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -581,14 +581,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .s9-op-rpt-item {
   min-width: 0;
-  padding: 9px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -597,7 +597,7 @@
 .s9-op-rpt-top {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
 }
 
 .s9-op-rpt-no {
@@ -614,7 +614,7 @@
 }
 
 .s9-op-rpt-item p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -633,7 +633,7 @@
 .s9-op-gnd-item {
   position: relative;
   min-width: 0;
-  padding: 10px 11px 10px 14px;
+  padding: 8px 12px 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -669,7 +669,7 @@
 .s9-op-gnd-top {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
 }
 
 .s9-op-gnd-no {
@@ -699,7 +699,7 @@
 }
 
 .s9-op-gnd-item p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -708,6 +708,17 @@
 
 .s9-op-gnd-item[data-tone='red'] p {
   color: var(--fg);
+}
+
+.s9-op-states-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+.s9-op-tw {
+  overflow-x: auto;
 }
 
 @media (max-width: 1024px) {
@@ -778,7 +789,7 @@
 
 @media (max-width: 480px) {
 .s9-op-qslcard {
-    padding: 10px;
+    padding: 8px;
   }
 
 .s9-op-qslcard-grid {
@@ -786,7 +797,7 @@
   }
 
 .s9-op-qslcell {
-    padding: 9px 7px;
+    padding: 8px 8px;
   }
 
 .s9-op-qslcell:nth-child(odd) {

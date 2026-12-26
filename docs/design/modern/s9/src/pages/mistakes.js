@@ -117,11 +117,9 @@ S9.B.mistakes = () => {
     </div>
 
     ${F.panel('', '', `
-      <div class="s9-panel-body s9-stack" style="gap: 10px">
         ${records.map(card).join('')}
         ${F.btn('加载更多', { act: 'kit-page', variant: 'outline', small: true })}
-      </div>
-    `, { attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('待排查题目卡 / MistakeRecord', '3 条示例 · 与收藏 / 浏览同题目卡，追加我的选择与复习进度 · 示意样本') })}
+      `, { bodyClassName: 's9-stack', bodyAttrs: 'style="gap: 10px"', attrs: `${S9.attrI(5)}`, head: F.panelHead('待排查题目卡 / MistakeRecord', '3 条示例 · 与收藏 / 浏览同题目卡，追加我的选择与复习进度 · 示意样本') })}
     <div class="s9-note" ${S9.attrI(6)}>字段口径：我的答案 = record.my_answer、错次 = wrong_count、连对 = streak / target_streak、难度由 ease 分档、间隔 = interval_days、到期日来自 due_ms、考点正确率由 study-stats 派生、错因自评 = cause（WRONG_CAUSES 四选一）。真实站点错题本无波形/噪尖（波形属 lab 签名），也没有「按题号分布」与「按周热力」；原示波屏的横轴是像素 x、纵轴是像素 y，已移除。</div>
 
     ${F.panel('', '', `

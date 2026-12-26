@@ -32,6 +32,7 @@ use ham_web_core::aprs::{
 
 use crate::data::kt_tracked;
 use crate::i18n::{t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernAprsPage;
 
@@ -42,8 +43,7 @@ fn translated(text: &'static str) -> impl Fn() -> String {
 
 /// 报告链面板头口径：`5 概念`（概念条数由常量长度派生）。
 pub(super) fn chain_meta_text() -> String {
-  let count = APRS_CONCEPTS.len();
-  tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
+  knowledge_parts::concept_count_text(APRS_CONCEPTS.len())
 }
 
 fn region_count_text(count: usize) -> String {

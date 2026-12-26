@@ -27,7 +27,7 @@ S9.B.log = () => {
     return `<span style="display:flex;align-items:center;gap:8px"><span class="s9-cat-track" style="display:block;flex:1;min-width:120px"><i class="s9-cat-fill" style="width:${pct}%"></i></span><span class="s9-mono s9-note" style="min-width:32px;text-align:right">${pct}%</span></span>`;
   };
   const awardBar = (n, target) => `<span class="s9-cat-track" style="display: block; min-width: 120px"><i class="s9-cat-fill" style="width: ${Math.round(n / target * 100)}%"></i></span>`;
-  const pendingRow = (call, detail, channel) => `<li style="display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line)">
+  const pendingRow = (call, detail, channel) => `<li style="display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; margin: 0 -14px; padding: 5px 14px; border-bottom: 1px solid var(--line)">
     <span class="s9-mono">${call}</span>
     <span class="s9-note">${detail}</span>
     ${F.label(channel)}
@@ -79,14 +79,6 @@ S9.B.log = () => {
       `, { attrs: `${S9.attrI(3)}`, bodyClassName: 's9-stack', head: F.panelHead('概览 / OVERVIEW', '统计范围 · 全部台站 · 128 条') })}
 
     ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">QSO LOG / 通联记录</span>
-        <span class="s9-panel-meta s9-label" style="display: flex; align-items: center; gap: 8px">
-          按 UTC 倒序 · 第 1 / 3 页
-          ${F.btn('清空', { xs: true, variant: 'ghost', noArrow: true })}
-        </span>
-      </div>
-      <div class="s9-panel-body s9-stack">
         <div class="s9-row" style="gap: 6px; flex-wrap: wrap">
           <div style="flex: 1 1 260px; min-width: 220px">${F.input({ id: 'log-q', placeholder: '搜索呼号 / 姓名 / QTH / 网格 / 备注', ariaLabel: '搜索通联' })}</div>
           ${F.select({ id: 'log-band-f', label: '波段筛选', value: '全部波段', options: ['全部波段', '20m', '40m', '15m', '10m', '80m'] })}
@@ -102,14 +94,16 @@ S9.B.log = () => {
           { text: '备注', attrs: `style="white-space: nowrap"` },
           { text: 'QSL', attrs: `style="width: 124px; white-space: nowrap"` },
           { text: '操作', attrs: `style="width: 112px; white-space: nowrap"` },
-        ], rows, { density: 'compact', monoCols: [2, 4] })}
+        ], rows, { scrollClass: 's9-log-table-scroll', ariaLabel: '通联记录', density: 'compact', monoCols: [2, 4] })}
         <div class="s9-spread">
           <span class="s9-mono s9-note">共 128 条 · 第 1 / 3 页 · 每页 50 行</span>
           ${F.pager(1, 3)}
         </div>
         ${F.note('示意样本 · 非业务读数；QSL 四色 = 未寄出 / 已寄出 / 电子确认 / 纸质已收；窄屏表格可左右滑动。')}
-      </div>
-    `, { rawBody: true, attrs: `${S9.attrI(4)}` })}
+      `, { head: F.panelHead(`QSO LOG / 通联记录`, `
+          按 UTC 倒序 · 第 1 / 3 页
+          ${F.btn('清空', { xs: true, variant: 'ghost', noArrow: true })}
+        `, { metaAttrs: 'style="display: flex; align-items: center; gap: 8px"' }), bodyClassName: 's9-stack', attrs: `${S9.attrI(4)}` })}
 
     <div class="s9-cols" style="--cols: repeat(3, 1fr)" ${S9.attrI(5)}>
       ${F.panel('', '', `
@@ -239,11 +233,11 @@ S9.B.log = () => {
           <div class="s9-cols" style="--cols: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
             <div class="s9-stack" style="gap: 6px">
               ${F.label('按模式 / MODE')}
-              ${F.table(['模式', '条数', '占比'], [['SSB', '42', bar('42', 124)], ['FT8', '31', bar('31', 124)], ['CW', '28', bar('28', 124)], ['FM', '15', bar('15', 124)], ['RTTY', '8', bar('8', 124)]], { density: 'compact', numCols: [1] })}
+              ${F.table(['模式', '条数', '占比'], [['SSB', '42', bar('42', 124)], ['FT8', '31', bar('31', 124)], ['CW', '28', bar('28', 124)], ['FM', '15', bar('15', 124)], ['RTTY', '8', bar('8', 124)]], { ariaLabel: '按模式分布', density: 'compact', numCols: [1] })}
             </div>
             <div class="s9-stack" style="gap: 6px">
               ${F.label('按波段 / BAND')}
-              ${F.table(['波段', '条数', '占比'], [['20m', '38', bar('38', 120)], ['40m', '30', bar('30', 120)], ['15m', '22', bar('22', 120)], ['10m', '18', bar('18', 120)], ['80m', '12', bar('12', 120)]], { density: 'compact', numCols: [1] })}
+              ${F.table(['波段', '条数', '占比'], [['20m', '38', bar('38', 120)], ['40m', '30', bar('30', 120)], ['15m', '22', bar('22', 120)], ['10m', '18', bar('18', 120)], ['80m', '12', bar('12', 120)]], { ariaLabel: '按波段分布', density: 'compact', numCols: [1] })}
             </div>
           </div>
         `, { bodyClassName: '', head: F.panelHead('分布 / DISTRIBUTION', '按模式 · 按波段 · 与概览同口径') })}
@@ -267,7 +261,7 @@ S9.B.log = () => {
           </div>
           ${F.label('口径跟随统计范围')}
         </div>
-        ${F.table(['奖状', '进度', '通联 / 目标'], [['DXCC', awardBar(42, 100), '42 / 100'], ['WAZ', awardBar(26, 40), '26 / 40'], ['WAC', awardBar(5, 6), '5 / 6'], ['VUCC 6m', awardBar(64, 100), '64 / 100'], ['WPX', awardBar(158, 400), '158 / 400'], ['WAS', awardBar(31, 50), '31 / 50'], ['IOTA', awardBar(12, 100), '12 / 100']], { density: 'compact', numCols: [2] })}
+        ${F.table(['奖状', '进度', '通联 / 目标'], [['DXCC', awardBar(42, 100), '42 / 100'], ['WAZ', awardBar(26, 40), '26 / 40'], ['WAC', awardBar(5, 6), '5 / 6'], ['VUCC 6m', awardBar(64, 100), '64 / 100'], ['WPX', awardBar(158, 400), '158 / 400'], ['WAS', awardBar(31, 50), '31 / 50'], ['IOTA', awardBar(12, 100), '12 / 100']], { ariaLabel: '奖状进度', density: 'compact', numCols: [2] })}
         <div class="s9-ds-tile">
           ${F.label('冲刺建议')}
           <div>距 DXCC 还差 <b class="s9-mono">58</b> 个实体 · 20m 上还有 31 个未通联 · WAZ 还差 14 区；越靠前越接近达标，优先冲刺。</div>
@@ -278,7 +272,7 @@ S9.B.log = () => {
         </div>
         <div id="log-apply" hidden>
           <div class="s9-stack" style="gap: 8px">
-            ${F.table(['实体', '代表通联', '确认'], [['日本', 'JA1ABC · 2026-12-07 · 20m', 'LoTW'], ['美国', 'K3XYZ · 2026-12-07 · 15m', '尚未确认'], ['德国', 'DL9HQ · 2026-12-07 · 40m', 'eQSL']], { density: 'compact' })}
+            ${F.table(['实体', '代表通联', '确认'], [['日本', 'JA1ABC · 2026-12-07 · 20m', 'LoTW'], ['美国', 'K3XYZ · 2026-12-07 · 15m', '尚未确认'], ['德国', 'DL9HQ · 2026-12-07 · 40m', 'eQSL']], { ariaLabel: 'DXCC 申请记录表', density: 'compact' })}
             ${F.note('每个实体取一条代表通联（已确认优先）；ARRL 在线申请没有公开的上传格式，本站不编造。')}
           </div>
         </div>

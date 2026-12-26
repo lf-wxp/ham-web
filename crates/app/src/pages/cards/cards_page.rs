@@ -10,10 +10,10 @@ use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
 use wasm_bindgen::JsCast;
 
-use crate::components::common::{EmptyState, PageContainer, PageHeader, Skeleton};
+use crate::components::common::{EmptyState, PageContainer, PageHeader, SectionCard, Skeleton};
 use crate::gesture::{Swipe, swipe_handlers};
 use crate::i18n::{t, tf, tp};
-use crate::kit_modern::ModernPageHead;
+use crate::kit_modern::{ModernPageHead, ModernPanelBody};
 use crate::morse_audio::play_morse;
 use crate::ui::{Badge, BadgeTone, Button, Chip, ChipGroup, ChipToggle, Size, Tooltip, Variant};
 use crate::util::{local_today, now_ms, set_title};
@@ -270,29 +270,29 @@ pub fn CardsPage() -> impl IntoView {
       }
     });
 
-    let position = move || {
-      if current.with(Option::is_some) {
-        tf(
+    // 队列为空时连同读数的外壳一起撤下，避免标题旁留下占位和间距。
+    let position = ViewFn::from(move || {
+      current.with(Option::is_some).then(|| {
+        let text = tf(
           "common.card",
           &[
             &(pos.get() + 1).to_string(),
             &queue.with(Vec::len).to_string(),
           ],
-        )
-      } else {
-        String::new()
-      }
-    };
+        );
+        view! { <span class="md-card-meta md-label">{text}</span> }
+      })
+    });
 
     let card_body = move || {
       if cards.with(Option::is_none) {
         return view! {
-          <div class="flex min-h-[180px] flex-col items-center justify-center gap-4 p-3.5">
+          <ModernPanelBody stack=true class="min-h-[180px] items-center justify-center gap-4">
             <span class="sr-only" role="status">{move || t("exam.loading-cards")}</span>
             <Skeleton class="h-3 w-20" />
             <Skeleton class="h-8 w-2/3" />
             <Skeleton class="h-3 w-1/3" />
-          </div>
+          </ModernPanelBody>
         }
         .into_any();
       }
@@ -343,10 +343,10 @@ pub fn CardsPage() -> impl IntoView {
           view! { <EmptyState plain=true title=title description=description /> }.into_any()
         };
         return view! {
-          <div class="flex min-h-[180px] flex-col justify-center gap-3 p-3.5">
+          <ModernPanelBody stack=true class="min-h-[180px] justify-center">
             {empty}
             <div class="flex flex-wrap justify-center gap-2">{actions}</div>
-          </div>
+          </ModernPanelBody>
         }
         .into_any();
       };
@@ -407,15 +407,15 @@ pub fn CardsPage() -> impl IntoView {
                 on:touchstart=swipe_start
                 on:touchend=swipe_end
               >
-                <div class="md-panel md-panel-flush md-panel-inset min-h-[250px]">
-                  <div class="md-section-title">
-                    <h2 class="min-w-0">{move || t("exam.card-panel")}</h2>
-                    <span class="md-card-meta md-label">{position}</span>
-                  </div>
+                <SectionCard
+                  title=Signal::derive(move || t("exam.card-panel"))
+                  actions=position
+                  class="md-panel-inset min-h-[250px]"
+                >
                   {card_body}
-                </div>
+                </SectionCard>
                 <div class="md-panel md-panel-flush">
-                  <div class="flex flex-col gap-2 p-3.5">
+                  <ModernPanelBody stack=true class="gap-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <Button
                         variant=Variant::Outline
@@ -447,7 +447,7 @@ pub fn CardsPage() -> impl IntoView {
                       </Button>
                     </div>
                     <p class="md-muted text-xs" role="status">{status}</p>
-                  </div>
+                  </ModernPanelBody>
                 </div>
               </div>
               <div class="flex min-w-0 flex-col gap-2.5">

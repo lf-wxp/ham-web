@@ -7,15 +7,10 @@ use ham_web_core::modern_digital_modes::MODERN_DIGITAL_TIPS;
 use leptos::prelude::*;
 
 use super::RULE_TAG_KEYS;
-use crate::i18n::{pair, t, tp};
+use crate::i18n::{pair, t};
+use crate::kit_modern::knowledge_parts::item_count_text;
 use crate::kit_modern::{ModernTipsPanel, TipsPanelClasses};
 use crate::ui::TextValue;
-
-/// 「N 条」复数文案（复用速查清单的通用条目计数词条）。
-fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
-}
 
 #[component]
 pub(super) fn RulesPanel() -> impl IntoView {

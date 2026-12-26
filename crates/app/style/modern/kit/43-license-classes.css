@@ -18,7 +18,7 @@
   .md-lc-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     /* 对齐设计板 `.s9-page` 的 15px / 1.55 行盒（面板头与脚注行高）。 */
     font-size: 15px;
     line-height: 1.55;
@@ -77,7 +77,7 @@
     grid-column: 1;
     grid-row: 4;
     max-width: 84ch;
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.6;
@@ -102,14 +102,14 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-lc-head-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
     min-width: 0;
   }
 
@@ -117,7 +117,7 @@
   .md-lc-cover {
     width: max-content;
     min-width: 210px;
-    padding: 8px 10px 9px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -127,8 +127,8 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: var(--md-space-1-5);
+    margin-bottom: var(--md-space-1-5);
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
@@ -152,7 +152,7 @@
     display: grid;
     grid-template-columns: 12px minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
     height: 14px;
   }
 
@@ -178,7 +178,7 @@
   }
 
   .md-lc-cover-foot {
-    margin-top: 5px;
+    margin-top: var(--md-space-1);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
   }
@@ -187,8 +187,8 @@
   .md-lc-rule-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3-5);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
     color: var(--md-fg-muted);
@@ -212,7 +212,7 @@
     display: inline-block;
     width: 14px;
     height: 14px;
-    margin-right: 3px;
+    margin-right: var(--md-space-0-5);
     vertical-align: -2px;
   }
 
@@ -240,9 +240,9 @@
   .md-lc-class {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--md-space-3);
     min-width: 0;
-    padding: 16px;
+    padding: var(--md-panel-pad);
     border-left: 1px solid var(--md-border);
   }
 
@@ -253,7 +253,7 @@
   .md-lc-class-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--md-space-2-5);
   }
 
   .md-lc-class-no {
@@ -307,8 +307,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 6px;
-    margin: 5px 0 0;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+    margin: var(--md-space-1) 0 0;
   }
 
   .md-lc-freq-value {
@@ -331,7 +331,7 @@
 
   .md-lc-gates {
     display: grid;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-lc-gate {
@@ -339,9 +339,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 8px;
+    gap: var(--md-space-0-5) var(--md-space-2);
     min-height: 40px;
-    padding: 7px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -404,17 +404,17 @@
   }
 
   .md-lc-class-note .md-lc-label {
-    margin-bottom: 3px;
+    margin-bottom: var(--md-space-0-5);
   }
 
   .md-lc-class-usage {
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
   .md-lc-class-usage p {
-    margin: 4px 0 0;
+    margin: var(--md-space-1) 0 0;
     color: var(--md-fg);
     font-size: 12px;
     line-height: 1.55;
@@ -444,7 +444,7 @@
 
   .md-lc-band-head > * {
     min-width: 0;
-    padding: 9px 12px;
+    padding: var(--md-space-2) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -456,7 +456,7 @@
   }
 
   .md-lc-class-h {
-    padding-inline: 2px;
+    padding-inline: var(--md-space-0-5);
     border-left: 1px solid var(--md-border);
     color: var(--md-fg);
     font-family: var(--md-font-mono);
@@ -486,7 +486,7 @@
   }
 
   .md-lc-band-group-head {
-    padding: 6px 12px;
+    padding: var(--md-space-1-5) var(--md-space-3);
     background-color: var(--md-surface-2);
   }
 
@@ -498,7 +498,7 @@
   }
 
   .md-lc-band-group-head em {
-    margin-left: 8px;
+    margin-left: var(--md-space-2);
     color: var(--md-fg-muted);
     font-style: normal;
     font-size: var(--md-text-3xs);
@@ -510,7 +510,7 @@
 
   .md-lc-band-name {
     min-width: 0;
-    padding: 11px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3);
     color: var(--md-fg);
     font-size: 12.5px;
     line-height: 1.45;
@@ -560,7 +560,7 @@
 
   .md-lc-band-src {
     min-width: 0;
-    padding: 11px 12px;
+    padding: var(--md-space-2-5) var(--md-space-3);
     border-left: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -583,8 +583,8 @@
     display: grid;
     grid-template-columns: 40px 56px minmax(0, 1fr);
     align-items: start;
-    gap: 10px;
-    padding: 11px var(--md-panel-pad) 11px;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2-5) var(--md-panel-pad) var(--md-space-2-5);
     border-top: 1px solid var(--md-border);
   }
 
@@ -601,7 +601,7 @@
   }
 
   .md-lc-note-label {
-    padding-top: 1px;
+    padding-top: 0;
     color: var(--md-fg-muted);
     font-family: var(--md-font-mono);
     font-size: var(--md-text-3xs);
@@ -617,8 +617,8 @@
 
   /* ---------- 溯源行：三行版式只属于操作证页 ---------- */
   .md-lc-page .md-provenance {
-    gap: 7px;
-    padding: 2px 2px 0;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-0-5) var(--md-space-0-5) 0;
     line-height: 1.6;
   }
 
@@ -641,8 +641,8 @@
         "head gates"
         "head note"
         "head usage";
-      gap: 10px 16px;
-      padding: 14px 16px;
+      gap: var(--md-space-2-5) var(--md-space-4);
+      padding: var(--md-space-3-5) var(--md-panel-pad);
       border-left: 0;
       border-top: 1px solid var(--md-border);
     }
@@ -655,7 +655,7 @@
       grid-area: head;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: var(--md-space-2);
     }
 
     .md-lc-class-freq {
@@ -699,7 +699,7 @@
       grid-row: 5;
       align-self: auto;
       justify-self: start;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
     }
 
     .md-lc-head-side {
@@ -725,7 +725,7 @@
 
     .md-lc-page .md-panel-head {
       flex-wrap: wrap;
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     .md-lc-rule-row {
@@ -744,8 +744,8 @@
         "gates"
         "note"
         "usage";
-      gap: 10px;
-      padding: 14px;
+      gap: var(--md-space-2-5);
+      padding: var(--md-space-3-5);
     }
 
     .md-lc-class-head {
@@ -784,25 +784,25 @@
     .md-lc-band-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px 14px;
+      padding: var(--md-space-2-5) var(--md-space-3-5);
     }
 
     .md-lc-band-name {
-      padding: 0 0 8px;
+      padding: 0 0 var(--md-space-2);
     }
 
     .md-lc-perms {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 0 0 8px;
+      gap: var(--md-space-3);
+      padding: 0 0 var(--md-space-2);
     }
 
     .md-lc-perm {
       display: inline-flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 5px;
+      gap: var(--md-space-1);
       border-left: 0;
     }
 
@@ -822,14 +822,14 @@
     }
 
     .md-lc-band-src {
-      padding: 6px 0 0;
+      padding: var(--md-space-1-5) 0 0;
       border-top: 1px solid var(--md-border);
       border-left: 0;
     }
 
     .md-lc-band-src::before {
       display: block;
-      margin-bottom: 3px;
+      margin-bottom: var(--md-space-0-5);
       color: var(--md-fg-muted);
       font-family: var(--md-font-mono);
       font-size: var(--md-text-3xs);
@@ -841,8 +841,8 @@
       grid-template-areas:
         "no text"
         "label text";
-      gap: 2px 8px;
-      padding-block: 10px 10px;
+      gap: var(--md-space-0-5) var(--md-space-2);
+      padding-block: var(--md-space-2-5) var(--md-space-2-5);
     }
 
     .md-lc-note:lang(zh) {
@@ -866,13 +866,13 @@
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: start;
-      gap: 2px 7px;
+      gap: var(--md-space-0-5) var(--md-space-1-5);
     }
 
     .md-lc-page .md-provenance-ico {
       grid-row: 1 / span 3;
       align-self: start;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
   }
 }

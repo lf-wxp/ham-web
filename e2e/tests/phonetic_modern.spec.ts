@@ -194,10 +194,10 @@ test("现代风字母解释法：页头、用法条、连续拼读册与听辨�
   expect(Math.round((await audio.boundingBox())!.height), "播放键高度由内容与 12px 内距撑起（设计板桌面 64px）").toBe(64);
   await expect(audio.locator(".md-phon-audio-label")).toHaveText("播放拼读单词");
   await expect(audio.locator(".md-phon-audio-sub")).toHaveText("点击后从 4 个字母中选出它代表的字母");
-  await expect(page.locator(".md-phon-score-item").nth(0)).toContainText("正确");
-  await expect(page.locator(".md-phon-score-item").nth(1)).toContainText("错误");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["0", "0"]);
-  await expect(page.locator(".md-phon-score-note")).toHaveText("本轮只在内存 · 刷新清零");
+  const scores = listen.locator(".md-judge-scores");
+  await expect(scores.locator(".md-judge-score")).toContainText(["正确", "错误"]);
+  await expect(scores.locator("b")).toHaveText(["0", "0"]);
+  await expect(scores.locator(".md-judge-score-note")).toHaveText("本轮只在内存 · 刷新清零");
 
   const options = page.locator(".md-phon-key");
   await expect(options).toHaveCount(4);
@@ -215,14 +215,15 @@ test("现代风字母解释法：页头、用法条、连续拼读册与听辨�
   });
   expect(optionsBox, "字母键 2×2").toBe(2);
 
-  const feedback = page.locator(".md-phon-feedback");
+  const feedback = listen.locator(".md-judge-band");
   await expect(feedback).toHaveAttribute("data-tone", "idle");
   await expect(feedback).not.toHaveAttribute("role");
-  const live = feedback.locator(".md-phon-feedback-live");
+  const live = feedback.locator(".md-judge-live");
   await expect(live).toHaveAttribute("role", "status");
   await expect(live).toHaveAttribute("aria-live", "polite");
-  await expect(live.locator(".md-phon-verdict")).toHaveCount(0);
-  await expect(live.locator(".md-phon-answer")).toHaveText("听不清可以重播；选择后立即判分。");
+  await expect(live).toHaveAttribute("aria-atomic", "true");
+  await expect(live.locator('.md-judge-verdict b[aria-hidden="true"]')).toHaveText("—");
+  await expect(live.locator(".md-judge-answer")).toHaveText("听不清可以重播；选择后立即判分。");
   const nextBtn = feedback.getByRole("button", { name: "下一题" });
   await expect(nextBtn).toBeVisible();
   expect(await nextBtn.getAttribute("class")).toContain("md-btn-ghost");
@@ -247,8 +248,9 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
 
   const audio = page.locator(".md-phon-audio");
   const status = page.locator(".md-phon-status");
-  const feedback = page.locator(".md-phon-feedback");
-  const live = feedback.locator(".md-phon-feedback-live");
+  const feedback = page.locator(".md-phon-listen .md-judge-band");
+  const live = feedback.locator(".md-judge-live");
+  const scores = page.locator(".md-phon-listen .md-judge-score b");
   const options = page.locator(".md-phon-key");
   const nextBtn = feedback.getByRole("button", { name: "下一题" });
 
@@ -273,7 +275,7 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
   await expect(status.locator(".md-phon-status-text")).toHaveText("已播放 · 等待选择");
   await expect(status.locator(".md-phon-status-note")).toHaveText("第 1 次播放");
   await expect(audio.locator(".md-phon-audio-label")).toHaveText("播放拼读单词");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["0", "0"]);
+  await expect(scores).toHaveText(["0", "0"]);
 
   // 再播一次：计数文案变「第 2 次播放」；答对。
   await audio.click();
@@ -284,8 +286,8 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
   await expect(status.locator(".md-phon-status-text")).toHaveText("回答正确");
   await expect(status.locator(".md-phon-status-note")).toHaveText("继续下一题，或再听一次");
   await expect(feedback).toHaveAttribute("data-tone", "right");
-  await expect(live.locator(".md-phon-verdict")).toHaveText("回答正确");
-  await expect(live.locator(".md-phon-answer")).toHaveText(
+  await expect(live.locator(".md-judge-verdict")).toHaveText("回答正确");
+  await expect(live.locator(".md-judge-answer")).toHaveText(
     `${first.word} 代表 ${first.letter}`,
   );
   for (const key of await options.all()) {
@@ -298,7 +300,7 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
     const key = page.getByRole("button", { name: `选择字母 ${letter}` });
     expect(await key.getAttribute("class")).toContain("md-phon-key--muted");
   }
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["1", "0"]);
+  await expect(scores).toHaveText(["1", "0"]);
   expect(await nextBtn.getAttribute("class")).toContain("md-btn-accent");
   await expect(nextBtn).toBeFocused();
   await expect(audio.locator(".md-phon-audio-label")).toHaveText("再听一次");
@@ -309,9 +311,9 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
   await expect(status.locator(".md-phon-status-text")).toHaveText("待播放");
   await expect(status.locator(".md-phon-status-note")).toHaveText("点击下方播放一个拼读词");
   await expect(feedback).toHaveAttribute("data-tone", "idle");
-  await expect(live.locator(".md-phon-verdict")).toHaveCount(0);
-  await expect(live.locator(".md-phon-answer")).toHaveText("听不清可以重播；选择后立即判分。");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["1", "0"]);
+  await expect(live.locator('.md-judge-verdict b[aria-hidden="true"]')).toHaveText("—");
+  await expect(live.locator(".md-judge-answer")).toHaveText("听不清可以重播；选择后立即判分。");
+  await expect(scores).toHaveText(["1", "0"]);
   await expect(audio.locator(".md-phon-audio-label")).toHaveText("播放拼读单词");
   await expect(audio).toBeFocused();
   expect(await nextBtn.getAttribute("class")).toContain("md-btn-ghost");
@@ -334,15 +336,15 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
   await expect(status.locator(".md-phon-status-text")).toHaveText("回答错误");
   await expect(status.locator(".md-phon-status-note")).toHaveText("正确答案已标绿，可再听一次");
   await expect(feedback).toHaveAttribute("data-tone", "wrong");
-  await expect(live.locator(".md-phon-verdict")).toHaveText("回答错误");
-  await expect(live.locator(".md-phon-answer")).toHaveText(
+  await expect(live.locator(".md-judge-verdict")).toHaveText("回答错误");
+  await expect(live.locator(".md-judge-answer")).toHaveText(
     `你的选择 ${chosen} · 正确答案 ${second.letter} · ${second.word}`,
   );
   const chosenKey = page.getByRole("button", { name: `选择字母 ${chosen}` });
   const correctKey = page.getByRole("button", { name: `选择字母 ${second.letter}` });
   expect(await chosenKey.getAttribute("class")).toContain("md-phon-key--wrong");
   expect(await correctKey.getAttribute("class")).toContain("md-phon-key--right");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["1", "1"]);
+  await expect(scores).toHaveText(["1", "1"]);
   expect(await nextBtn.getAttribute("class")).toContain("md-btn-accent");
   await expect(nextBtn).toBeFocused();
 
@@ -350,12 +352,12 @@ test("现代风字母解释法：听辨台朗读代表单词、判分三态、�
   await page.keyboard.press("Enter");
   await expect(audio).toBeFocused();
   await expect(status).toHaveAttribute("data-tone", "idle");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["1", "1"]);
+  await expect(scores).toHaveText(["1", "1"]);
 
   // 刷新清零（本轮只在内存）。
   await page.reload();
   await page.waitForSelector(".md-phon-page");
-  await expect(page.locator(".md-phon-score-item b")).toHaveText(["0", "0"]);
+  await expect(scores).toHaveText(["0", "0"]);
   await expect(page.locator(".md-phon-status")).toHaveAttribute("data-tone", "idle");
 });
 
@@ -533,7 +535,7 @@ test("现代风字母解释法：深浅色静置与作答后零 axe 违规", asy
     expect(idleSummary, `${theme} idle`).toBe("");
 
     await page.locator(".md-phon-key").first().click();
-    await expect(page.locator(".md-phon-feedback")).not.toHaveAttribute("data-tone", "idle");
+    await expect(page.locator(".md-phon-listen .md-judge-band")).toHaveAttribute("data-tone", /right|wrong/);
     await settleFrames(page);
     const answered = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

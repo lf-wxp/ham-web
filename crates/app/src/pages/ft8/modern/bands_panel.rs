@@ -23,7 +23,6 @@ pub(super) fn BandsPanel() -> impl IntoView {
     <ModernPanel
       class="md-ft8-bands"
       title_tag=PanelTitleTag::H2
-      flush=true
       title=TextValue::i18n("knowledge.ft8-bands-panel")
       meta=TextValue::from(Signal::derive(bands_meta_text))
     >

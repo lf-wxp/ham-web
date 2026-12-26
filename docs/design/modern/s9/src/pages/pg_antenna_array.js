@@ -176,15 +176,6 @@ S9.AA_TEXT = {
 
 S9.aaHead = (title, meta) => F.panelHead(title, meta);
 
-S9.aaReadout = (value, unit, label, sub, source) => F.readoutCard('aa', value, unit, label, sub, null, {
-  className: 's9-aa-readout',
-  plainValue: true,
-  labelTag: 'div',
-  subTag: 'div',
-  role: false,
-  extra: `<div class="s9-aa-readout-src s9-mono">${escText(source)}</div>`,
-});
-
 S9.aaArt = (inner, label, box = '0 0 120 76') => `<div class="s9-aa-art" role="img" aria-label="${escText(label)}">
   <svg viewBox="${box}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>
 </div>`;
@@ -502,36 +493,32 @@ S9.B.pg_antenna_array = () => {
       </div>
     </div>
   </div>
-  <div class="s9-aa-readouts" ${S9.attrI(2)}>
-    ${S9.aaReadout(conceptCount, '条', '核心概念', '排列 → 叠加 → 增益 → 控相', 'ARRAY_CONCEPTS')}
-    ${S9.aaReadout(typeCount, '型', '常见阵列', '八木堆叠 → 端射阵', 'ARRAY_TYPES')}
-    ${S9.aaReadout(tipCount, '条', '设计要点', '间距 / 馈电 / 移相 / 堆叠', 'ARRAY_TIPS')}
-    ${S9.aaReadout('+3', 'dB', '每倍增益', '单元数每翻一倍 · 需满足间距与同相馈电', '原文复述')}
-  </div>`;
+  ${F.readoutStrip('aa', [
+    [conceptCount, '条', '核心概念', '排列 → 叠加 → 增益 → 控相', 'ARRAY_CONCEPTS'],
+    [typeCount, '型', '常见阵列', '八木堆叠 → 端射阵', 'ARRAY_TYPES'],
+    [tipCount, '条', '设计要点', '间距 / 馈电 / 移相 / 堆叠', 'ARRAY_TIPS'],
+    ['+3', 'dB', '每倍增益', '单元数每翻一倍 · 需满足间距与同相馈电', '原文复述'],
+  ], 2, 'measured')}`;
 
   const primer = `${F.panel('', '', `
-    ${S9.aaHead(S9.AA_TEXT.primer, S9.AA_TEXT.primerMeta)}
     <p class="s9-aa-intro">${escText(S9.AA_TEXT.primerIntro)}</p>
     <div class="s9-aa-chain">${S9.AA_CONCEPTS.map(S9.aaConcept).join('')}</div>
     <div class="s9-aa-foot">${F.note('4 条全部来自 ham_web_core::antenna_array::ARRAY_CONCEPTS，顺序照录；「排列 / 叠加 / 增益 / 控相」只是扫读标签，不新增操作步骤。')}</div>
-  `, { className: 's9-aa-primer', rawBody: true, attrs: `aria-label="01 原理链" ${S9.attrI(3)}`, tag: 'section' })}`;
+  `, { className: 's9-aa-primer', bodyClassName: '', attrs: `aria-label="01 原理链" ${S9.attrI(3)}`, tag: 'section', head: S9.aaHead(S9.AA_TEXT.primer, S9.AA_TEXT.primerMeta) })}`;
 
   const atlas = `${F.panel('', '', `
-    ${S9.aaHead(S9.AA_TEXT.atlas, S9.AA_TEXT.atlasMeta)}
     <p class="s9-aa-intro">${escText(S9.AA_TEXT.atlasIntro)}</p>
     <div class="s9-aa-types">${S9.AA_TYPES.map(S9.aaType).join('')}</div>
     <div class="s9-aa-foot">${F.note('5 条名称与说明来自 ham_web_core::antenna_array::ARRAY_TYPES，顺序照录。示意图只画原文点名的「上下 / 左右并列、垂直串联、电控相位、单元并排、轴向排列」与对应波束；没有新增型号、增益数字或适用场景。')}</div>
-  `, { className: 's9-aa-atlas', rawBody: true, attrs: `aria-label="02 五型图谱" ${S9.attrI(4)}`, tag: 'section' })}`;
+  `, { className: 's9-aa-atlas', bodyClassName: '', attrs: `aria-label="02 五型图谱" ${S9.attrI(4)}`, tag: 'section', head: S9.aaHead(S9.AA_TEXT.atlas, S9.AA_TEXT.atlasMeta) })}`;
 
   const alignment = `${F.panel('', '', `
-    ${S9.aaHead(S9.AA_TEXT.alignment, S9.AA_TEXT.alignmentMeta)}
     <p class="s9-aa-intro">${escText(S9.AA_TEXT.alignmentIntro)}</p>
     <div class="s9-aa-tips">${S9.AA_TIPS.map(S9.aaTip).join('')}</div>
     <div class="s9-aa-foot">${F.note('4 条全部来自 ham_web_core::antenna_array::ARRAY_TIPS，顺序照录。间距门、倍增梯与频段条是按原文复述的示意；具体设计值要以建模或实测为准，本页不提供计算。')}</div>
-  `, { className: 's9-aa-alignment', rawBody: true, attrs: `aria-label="03 设计要点" ${S9.attrI(5)}`, tag: 'section' })}`;
+  `, { className: 's9-aa-alignment', bodyClassName: '', attrs: `aria-label="03 设计要点" ${S9.attrI(5)}`, tag: 'section', head: S9.aaHead(S9.AA_TEXT.alignment, S9.AA_TEXT.alignmentMeta) })}`;
 
   const after = `${F.panel('', '', `
-    ${S9.aaHead(S9.AA_TEXT.after, S9.AA_TEXT.afterMeta)}
     <div class="s9-aa-after-body">
       <div class="s9-aa-after-cell">
         <div class="s9-aa-after-head"><span class="s9-aa-after-no s9-mono">01</span><span class="s9-aa-after-flag s9-mono">题库驱动 · 可空</span></div>
@@ -552,7 +539,7 @@ S9.B.pg_antenna_array = () => {
         <p class="s9-note">KnowledgePage 只挂页头与三个区块，未使用 ProvenanceNote；概念、型式与要点均为编译期常量。设计不补一条没有来源戳的「依据」。</p>
       </div>
     </div>
-  `, { className: 's9-aa-after', rawBody: true, attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, tag: 'section' })}`;
+  `, { className: 's9-aa-after', flush: true, attrs: `aria-label="04 页尾" ${S9.attrI(6)}`, tag: 'section', head: S9.aaHead(S9.AA_TEXT.after, S9.AA_TEXT.afterMeta) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -592,7 +579,7 @@ S9.B.pg_antenna_array = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：4 张概念卡、5 型图谱、4 张要点卡与 3 格页尾；不折成第二套卡片，不横向滚。')}
     </div>
     <div class="s9-aa-layouts-foot">${F.note('旧页是三块等权文本，没有页头读数、图示与型式对照；新页仍只有一套信息结构（概念 → 型式 → 要点），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-aa-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-aa-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -619,7 +606,7 @@ S9.B.pg_antenna_array = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('13 条原文（4 + 5 + 4，共 22 段字段）逐字来自 crates/core；孔径、微图、图谱与校准卡是呈现派生，不改写任何正文。')}
-  `, { className: 's9-aa-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-aa-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -638,7 +625,7 @@ S9.B.pg_antenna_array = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-array-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-aa-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-aa-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -656,7 +643,7 @@ S9.B.pg_antenna_array = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；产品签名 tools 只影响页面级过渡，不改变本页的静态阅读属性。')}
-  `, { className: 's9-aa-familyref', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TOOLS-SIG', '天线知识 · 静态速查 + 图示') })}`;
+  `, { className: 's9-aa-familyref', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TOOLS-SIG', '天线知识 · 静态速查 + 图示') })}`;
 
   return `
   ${F.frame()}

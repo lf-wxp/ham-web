@@ -19,7 +19,6 @@ mod band_rail;
 mod band_row;
 mod head;
 mod page;
-mod readout;
 mod readouts;
 mod register_panel;
 mod window_row;

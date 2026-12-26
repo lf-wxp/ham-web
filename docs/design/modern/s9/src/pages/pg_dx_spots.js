@@ -216,9 +216,8 @@ S9.B.pg_dx_spots = () => {
   </div>`;
 
   /* ---------- 01 筛选与提醒台 ---------- */
-  const controls = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="dxs-controls-h">波段、模式、日志与提醒筛选，以及仅在 6 m 时出现的方位汇总</h3>
-    <div class="s9-panel-body s9-stack">
+  const controls = `${F.panel('', '', `<h3 class="s9-sr-only" id="dxs-controls-h">波段、模式、日志与提醒筛选，以及仅在 6 m 时出现的方位汇总</h3>
+    
       <p class="s9-dxs-intro-p">四行开关都来自旧页：波段与模式只过滤列表，不改变读数；「只看需要的」只在日志非空时出现；提醒展开后才显示两个开关与关注呼号。chip 的选中态同时由文字、底色与 data-on 表达。</p>
       <div class="s9-dxs-control-row">
         <span class="s9-dxs-control-label">波段</span>
@@ -258,13 +257,11 @@ S9.B.pg_dx_spots = () => {
         <div class="s9-dxs-six-sectors" role="list" aria-label="6 m 八方位计数示例">${sectors}</div>
         <p class="s9-dxs-six-note">方位按 DXCC 实体中心算，属粗定位，大国内部的误差可达上千公里；备注里恰好有一个网格时才改用它，有两个以上或没有就不猜。这里只列已经出现的 spot，不是突发 E 层预报。</p>
       </div>
-    </div>
-  `, { className: 's9-dxs-controls', attrs: `aria-labelledby="dxs-controls-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 筛选与提醒台 / CONTROLS', '波段 · 模式 · 日志 · 提醒 · 6 m 条件块') })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-dxs-controls', attrs: `aria-labelledby="dxs-controls-h" ${S9.attrI(3)}`, tag: 'section', head: F.panelHead('01 筛选与提醒台 / CONTROLS', '波段 · 模式 · 日志 · 提醒 · 6 m 条件块') })}`;
 
   /* ---------- 02 实时热点流 ---------- */
-  const stream = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="dxs-stream-h">实时 DX 报告列表：呼号、频率、波段、模式、需要度、时间、报告者与备注</h3>
-    <div class="s9-panel-body s9-stack">
+  const stream = `${F.panel('', '', `<h3 class="s9-sr-only" id="dxs-stream-h">实时 DX 报告列表：呼号、频率、波段、模式、需要度、时间、报告者与备注</h3>
+    
       <div class="s9-dxs-stream-bar">
         <span class="s9-dxs-lamp" data-on="1" aria-hidden="true"></span>
         <span class="s9-dxs-stream-state s9-mono">READY · 示意样本</span>
@@ -284,8 +281,7 @@ S9.B.pg_dx_spots = () => {
         ${F.note('点击呼号记入日志：频率未知时留空待补，不写 0 MHz；模式无法识别时按 SSB 写入；成功走全局 Toast。')}
         ${F.note('国家为空时按呼号前缀从内置 DXCC 表补齐；0 频率显示破折号且不画波段徽标；备注里的实体由服务端单层解码后按原文显示。')}
       </div>
-    </div>
-  `, { className: 's9-dxs-stream', attrs: `aria-labelledby="dxs-stream-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.stream, `最多 ${C.max} 条 · 示意样本 · 非实时`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-dxs-stream', attrs: `aria-labelledby="dxs-stream-h" ${S9.attrI(4)}`, tag: 'section', head: F.panelHead(T.stream, `最多 ${C.max} 条 · 示意样本 · 非实时`) })}`;
 
   /* ---------- 03 状态与边界 ---------- */
   const states = [
@@ -317,30 +313,26 @@ S9.B.pg_dx_spots = () => {
       ${S9.dxsLayoutCard('手机预览', 'gold', '360 / 390 / 480', '控件高度不变，仅重排；50 行示例完整保留；页面级零横向溢出。')}
     </div>
   </div>`;
-  const statePanel = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="dxs-states-h">状态、空态、通知口径与版式档位</h3>
-    <div class="s9-panel-body s9-stack">
+  const statePanel = `${F.panel('', '', `<h3 class="s9-sr-only" id="dxs-states-h">状态、空态、通知口径与版式档位</h3>
+    
       ${F.alert('远端 spot 与本地日志是两份数据：需要度、关注与已联都是本地叠加；开启提醒才会每 60 秒轮询。', { tone: 'info' })}
       ${stateDemos}
       <div class="s9-dxs-tw" tabindex="0" role="region" aria-label="状态与空态表（可横向滚动）">
         ${F.table(['触发', '页面表现', '口径'], stateRows, { density: 'compact' })}
       </div>
       ${layouts}
-    </div>
-  `, { className: 's9-dxs-states', attrs: `aria-labelledby="dxs-states-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.states, `${states.length} 条状态 · 4 档版式`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-dxs-states', attrs: `aria-labelledby="dxs-states-h" ${S9.attrI(5)}`, tag: 'section', head: F.panelHead(T.states, `${states.length} 条状态 · 4 档版式`) })}`;
 
   /* ---------- 04 页尾 ---------- */
-  const after = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="dxs-after-h">页尾：来源原文与未登记外壳块</h3>
-    <div class="s9-panel-body s9-stack">
+  const after = `${F.panel('', '', `<h3 class="s9-sr-only" id="dxs-after-h">页尾：来源原文与未登记外壳块</h3>
+    
       <p class="s9-dxs-source">数据来自 DXWatch 全球 DX Cluster，反映当前正在被报告的电台、频率与时间，供追 DX / 守听参考。</p>
       <div class="s9-dxs-after-grid">
         <div><span class="s9-mono">自测 · 0 题</span><p>topic_quiz::TOPIC_TOPS 未登记 /dx-spots，外壳不追加题目；本板不画假按钮。</p></div>
         <div><span class="s9-mono">相关主题 · 0 条</span><p>related::RELATED 未登记 /dx-spots，导航里出现本页只是其它页面的相关项。</p></div>
         <div><span class="s9-mono">溯源 · 未挂载</span><p>页面未挂 ProvenanceNote；来源与缓存口径写在 02 状态栏与数据契约面板。</p></div>
       </div>
-    </div>
-  `, { className: 's9-dxs-after', attrs: `aria-labelledby="dxs-after-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.after, `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-dxs-after', attrs: `aria-labelledby="dxs-after-h" ${S9.attrI(6)}`, tag: 'section', head: F.panelHead(T.after, `自测 ${C.quiz} 题 · 相关 ${C.related} 条 · 无溯源`) })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = S9.dxsDataPanel('s9-dxs-contract', '数据契约 / DATA CONTRACT', contract.availability, `

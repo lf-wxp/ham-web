@@ -6,7 +6,7 @@ use leptos::prelude::*;
 use crate::components::common::{Deferred, PageContainer, PageHeader, ProvenanceNote};
 use crate::data::kt_tracked;
 use crate::icons::{Icon, IconKind};
-use crate::ui::Stat;
+use crate::ui::{ScrollRegion, Stat, TextValue};
 use crate::util::{document, scroll_to_element};
 
 use super::band_card::BandCard;
@@ -99,8 +99,14 @@ pub(super) fn PixelBandsPage() -> impl IntoView {
             // （`table_rows.rs` 按波段跨行合并单元格），`TableCell` 的静态 `colspan: u32`
             // 表达不了，整表保留原生 `<table>`。
             view! {
-              <div class=crate::kit::card_class_with("hidden overflow-x-auto md:block")>
-                <table class="w-full min-w-[960px] border-collapse border-hidden text-sm">
+              <ScrollRegion
+                class=crate::kit::card_class_with("hidden overflow-x-auto md:block")
+                aria_label=TextValue::i18n("shell.band-chart-title")
+              >
+                <table
+                  class="w-full min-w-[960px] border-collapse border-hidden text-sm"
+                  aria-label=move || t("shell.band-chart-title")
+                >
                   <thead class="bg-inset text-xs">
                     <tr>
                       <th class=crate::kit::table_cell_class("")>{move || t("radio.reference")}</th>
@@ -115,7 +121,7 @@ pub(super) fn PixelBandsPage() -> impl IntoView {
                   </thead>
                   <tbody>{table_rows(jump)}</tbody>
                 </table>
-              </div>
+              </ScrollRegion>
             }
             .into_any()
           } else {

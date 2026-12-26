@@ -403,7 +403,7 @@ html[data-ui-style="modern"] .max-w-5xl {
 #route-content .md-page > section:not(.md-closing):not(.md-panel)::before {
   content: counter(md-sect, decimal-leading-zero);
   display: block;
-  margin-block-end: 14px;
+  margin-block-end: var(--md-space-3-5);
   padding-inline-start: var(--md-space-4);
   background-image: linear-gradient(to bottom right, var(--md-accent) 50%, transparent 50%);
   background-position: 0 3px;
@@ -426,11 +426,11 @@ html[data-ui-style="modern"] .max-w-5xl {
      章节间距从 48 收到 32（仍是 4px 阶里的一档），桌面不变。 */
   #route-content .md-page > section:not(.md-closing):not(.md-panel) {
     padding-block-start: var(--md-space-4);
-    margin-block-start: 32px;
+    margin-block-start: var(--md-space-8);
   }
 
   #route-content .md-page > section:not(.md-closing):not(.md-panel)::before {
-    margin-block-end: 8px;
+    margin-block-end: var(--md-space-2);
   }
 }
 
@@ -459,7 +459,7 @@ html[data-ui-style="modern"] .max-w-5xl {
 
   /* 数据条在手机上压紧两行：它是「读数」，不需要桌面那份行距。 */
   .md-strip {
-    gap: 12px 24px;
+    gap: var(--md-space-3) var(--md-space-6);
     padding-block-start: var(--md-space-4);
   }
 }

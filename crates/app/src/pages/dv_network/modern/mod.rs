@@ -32,6 +32,7 @@ use ham_web_core::dv_network::{
 };
 
 use crate::i18n::{t, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernDvNetworkPage;
 
@@ -247,12 +248,11 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Network => tp("knowledge.dvn-net-count", count, &[&n]),
-    CountKind::Mechanism => tp("knowledge.dvn-mech-count", count, &[&n]),
-    CountKind::Gateway => tp("knowledge.dvn-gateway-count", count, &[&n]),
-    CountKind::Tip => tp("knowledge.cw-tip-count", count, &[&n]),
+    CountKind::Network => tp("knowledge.dvn-net-count", count, &[&count.to_string()]),
+    CountKind::Mechanism => tp("knowledge.dvn-mech-count", count, &[&count.to_string()]),
+    CountKind::Gateway => tp("knowledge.dvn-gateway-count", count, &[&count.to_string()]),
+    CountKind::Tip => knowledge_parts::tip_count_text(count),
   }
 }
 
@@ -281,7 +281,7 @@ pub(super) fn dmr_meta_text() -> String {
   let count = DMR_BASICS.len();
   format!(
     "{} · {}",
-    tp("knowledge.mdm-concept-count", count, &[&count.to_string()]),
+    knowledge_parts::concept_count_text(count),
     t("knowledge.dvn-dmr-meta-tail")
   )
 }
@@ -300,7 +300,7 @@ pub(super) fn tips_meta_text(group_key: &'static str, count: usize) -> String {
   format!(
     "{} · {}",
     t(group_key),
-    tp("exam.formula-item-count", count, &[&count.to_string()])
+    knowledge_parts::item_count_text(count)
   )
 }
 

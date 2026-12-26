@@ -8,11 +8,12 @@ use leptos::task::spawn_local;
 use leptos_router::hooks::use_query_map;
 
 use crate::components::common::{
-  EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, Skeleton, StickyPanel,
+  EmptyState, LoadMore, PageContainer, PageHeader, ResultCount, SectionCard, Skeleton, StickyPanel,
 };
 use crate::components::question_row::QuestionRow;
 use crate::data::{self, Questions};
 use crate::icons::{Icon, IconKind};
+use crate::kit_modern::{ModernPanelBody, PanelTitleTag};
 use crate::store;
 use crate::tone;
 use crate::ui::{
@@ -356,11 +357,11 @@ pub fn BrowsePage() -> impl IntoView {
                 // 骨架外壳不用 `.md-qcard`：类是「真实题卡」的定位契约，
                 // 骨架若挂同一个类，首帧统计 / 记号会落在马上被替换掉的占位块上。
                 <div class="md-panel md-panel-flush">
-                  <div class="flex flex-col gap-2.5 p-3.5">
+                  <ModernPanelBody stack=true class="gap-2.5">
                     <span class="md-skel" style="height: 12px; width: 140px"></span>
                     <span class="md-skel" style="height: 16px; width: 78%"></span>
                     <span class="md-skel" style="height: 16px; width: 46%"></span>
-                  </div>
+                  </ModernPanelBody>
                 </div>
               }
             })
@@ -550,12 +551,11 @@ pub fn BrowsePage() -> impl IntoView {
           />
           <div class="flex flex-col gap-4">
             // ---------- 筛选 / FILTER ----------
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.browse-filter-panel")}</h2>
-                <span class="md-card-meta md-label">{move || t("exam.browse-filter-kicker")}</span>
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+            <SectionCard
+              title=Signal::derive(move || t("exam.browse-filter-panel"))
+              meta=ViewFn::from(move || t("exam.browse-filter-kicker"))
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <crate::kit_modern::ModernInput
                     value=kw
@@ -628,16 +628,15 @@ pub fn BrowsePage() -> impl IntoView {
                   }}
                 </div>
                 <p class="md-muted md-sm">{move || t("exam.browse-filter-hint")}</p>
-              </div>
-            </section>
+              </ModernPanelBody>
+            </SectionCard>
 
             // ---------- 题库概览 / OVERVIEW ----------
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.browse-overview-panel")}</h2>
-                <span class="md-card-meta md-label">{move || t("exam.browse-overview-kicker")}</span>
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+            <SectionCard
+              title=Signal::derive(move || t("exam.browse-overview-panel"))
+              meta=ViewFn::from(move || t("exam.browse-overview-kicker"))
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 <div class="md-stat-grid">
                   <crate::kit_modern::ModernStatCard
                     value=Signal::derive(move || Some(bank_questions.with(Vec::len)))
@@ -661,42 +660,43 @@ pub fn BrowsePage() -> impl IntoView {
                   />
                 </div>
                 <div class="md-chart-pair">
-                  <div class="md-panel md-panel-flush">
-                    <div class="md-section-title">
-                      <h3 class="min-w-0">{move || t("exam.category-distribution")}</h3>
-                      <span class="md-card-meta md-label">
-                        {move || t("exam.category-dist-kicker")}
-                      </span>
-                    </div>
-                    <div class="p-3.5">
+                  <SectionCard
+                    title=Signal::derive(move || t("exam.category-distribution"))
+                    title_tag=PanelTitleTag::H3
+                    meta=ViewFn::from(move || t("exam.category-dist-kicker"))
+                  >
+                    <ModernPanelBody>
                       <crate::kit_modern::ModernDistRows rows=cat_rows />
-                    </div>
-                  </div>
-                  <div class="md-panel md-panel-flush">
-                    <div class="md-section-title">
-                      <h3 class="min-w-0">{move || t("exam.type-distribution")}</h3>
-                      <span class="md-card-meta md-label">{move || t("exam.type-dist-kicker")}</span>
-                    </div>
-                    <div class="p-3.5">
+                    </ModernPanelBody>
+                  </SectionCard>
+                  <SectionCard
+                    title=Signal::derive(move || t("exam.type-distribution"))
+                    title_tag=PanelTitleTag::H3
+                    meta=ViewFn::from(move || t("exam.type-dist-kicker"))
+                  >
+                    <ModernPanelBody>
                       <crate::kit_modern::ModernDistBars bars=type_bars />
-                    </div>
-                  </div>
+                    </ModernPanelBody>
+                  </SectionCard>
                 </div>
-              </div>
-            </section>
+              </ModernPanelBody>
+            </SectionCard>
 
             // ---------- 题库浏览 / LIST ----------
-            <section class="md-panel md-panel-flush">
-              <div class="md-section-title">
-                <h2 class="min-w-0">{move || t("exam.browse-list-panel")}</h2>
+            <SectionCard
+              title=Signal::derive(move || t("exam.browse-list-panel"))
+              actions=ViewFn::from(move || {
                 // 结果数是列表上方的唯一「现在有几条」，同时是读屏播报的 `role="status"`。
-                <ResultCount
-                  count=Signal::derive(move || filtered.with(Vec::len))
-                  pending=loading
-                  class="md-card-meta md-label"
-                />
-              </div>
-              <div class="flex flex-col gap-2.5 p-3.5">
+                view! {
+                  <ResultCount
+                    count=Signal::derive(move || filtered.with(Vec::len))
+                    pending=loading
+                    class="md-card-meta md-label"
+                  />
+                }
+              })
+            >
+              <ModernPanelBody stack=true class="gap-2.5">
                 {modern_list}
                 // 分页读数与设计板一致：显示了几条、共几条、每批多少（没有页码）。
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -710,8 +710,8 @@ pub fn BrowsePage() -> impl IntoView {
                       )
                   }}</span>
                 </div>
-              </div>
-            </section>
+              </ModernPanelBody>
+            </SectionCard>
 
             // `<768`：同一个分类树收进抽屉，按钮在右下角。
             <crate::kit_modern::ModernMenuDrawer

@@ -854,7 +854,7 @@ S9.B.pg_antenna_topics = () => {
     ${S9.atpVerticalRig()}
     ${S9.atpRegister(vertical)}
     <div class="s9-atp-foot">${F.note(vertical.foot)}</div>
-  `, { className: 's9-atp-sec', attrs: `data-topic="vertical" aria-labelledby="atp-vertical-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.vertical, vertical.meta) })}`;
+  `, { className: 's9-atp-sec', attrs: `data-topic="vertical" aria-labelledby="atp-vertical-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.vertical, vertical.meta) })}`;
 
   /* ---------- 02 天线陷阱 ---------- */
   const trapSec = `${F.panel('', '', `
@@ -863,7 +863,7 @@ S9.B.pg_antenna_topics = () => {
     ${S9.atpTrapRig()}
     ${S9.atpRegister(trap)}
     <div class="s9-atp-foot">${F.note(trap.foot)}</div>
-  `, { className: 's9-atp-sec', attrs: `data-topic="trap" aria-labelledby="atp-trap-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.trap, trap.meta) })}`;
+  `, { className: 's9-atp-sec', attrs: `data-topic="trap" aria-labelledby="atp-trap-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.trap, trap.meta) })}`;
 
   /* ---------- 03 对数周期天线 ---------- */
   const lpdaSec = `${F.panel('', '', `
@@ -872,7 +872,7 @@ S9.B.pg_antenna_topics = () => {
     ${S9.atpLpdaRig()}
     ${S9.atpRegister(lpda)}
     <div class="s9-atp-foot">${F.note(lpda.foot)}</div>
-  `, { className: 's9-atp-sec', attrs: `data-topic="lpda" aria-labelledby="atp-lpda-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.lpda, lpda.meta) })}`;
+  `, { className: 's9-atp-sec', attrs: `data-topic="lpda" aria-labelledby="atp-lpda-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.lpda, lpda.meta) })}`;
 
   /* ---------- 04 增益口径 ---------- */
   const gainSec = `${F.panel('', '', `
@@ -881,7 +881,7 @@ S9.B.pg_antenna_topics = () => {
     ${S9.atpGainRig()}
     ${S9.atpRegister(gain)}
     <div class="s9-atp-foot">${F.note(gain.foot)}</div>
-  `, { className: 's9-atp-sec', attrs: `data-topic="gain" aria-labelledby="atp-gain-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.gain, gain.meta) })}`;
+  `, { className: 's9-atp-sec', attrs: `data-topic="gain" aria-labelledby="atp-gain-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.gain, gain.meta) })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -909,7 +909,7 @@ S9.B.pg_antenna_topics = () => {
         <p class="s9-note">AntennaTopicsPage 只挂 KnowledgePage 与 8 个 Section；未使用 ProvenanceNote。设计不补一条没有来源戳的「依据」；核心数字的出处写在每节脚注里。</p>
       </div>
     </div>
-  `, { className: 's9-atp-after', attrs: `aria-labelledby="atp-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
+  `, { className: 's9-atp-after', attrs: `aria-labelledby="atp-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead(S9.ATP_TEXT.after, '路由外壳 · 2 块 + 1 条说明') })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -947,7 +947,7 @@ S9.B.pg_antenna_topics = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持同一信息结构：4 个专题、30 张概念卡、14 条要点、1 个模型条与 4 条相关主题；不折成第二套卡片，不横向滚。')}
     </div>
     <div class="s9-atp-layouts-foot">${F.note('旧页是一串同权的两列概念与项目符号；新页仍只有一套信息结构（专题 → 概念组 → 条目），窄屏只换列数，不换语义。')}</div>
-  `, { className: 's9-atp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-atp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -983,7 +983,7 @@ S9.B.pg_antenna_topics = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note(`30 条概念、14 条要点是 core 的编译期表；分组、读数、楔形、曲线与刻度是呈现派生，不改写任何读数。`)}
-  `, { className: 's9-atp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-atp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -1002,7 +1002,7 @@ S9.B.pg_antenna_topics = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-topics-page-redesign.md §1.2、§8；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-atp-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-atp-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -1020,7 +1020,7 @@ S9.B.pg_antenna_topics = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-atp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
+  `, { className: 's9-atp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'read 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

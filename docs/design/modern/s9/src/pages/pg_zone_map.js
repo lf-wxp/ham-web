@@ -556,7 +556,7 @@ S9.B.pg_zone_map = () => {
     ${tools}
     <div class="s9-zone-work">${map}${rail}</div>
     ${ruler}
-  `, { className: 's9-zone-console', rawBody: true, attrs: `${S9.attrI(2)}` })}`;
+  `, { className: 's9-zone-console', flush: true, attrs: `${S9.attrI(2)}` })}`;
 
   const concepts = `${F.panel('', '', `
     <div class="s9-zone-concepts-body">
@@ -568,20 +568,18 @@ S9.B.pg_zone_map = () => {
         </div>
       </div>`).join('')}
     </div>
-  `, { className: 's9-zone-concepts', attrs: `${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('分区常识 / CONCEPTS', `${C.concepts} 条 · 来自 core`) })}`;
+  `, { className: 's9-zone-concepts', attrs: `${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('分区常识 / CONCEPTS', `${C.concepts} 条 · 来自 core`) })}`;
 
   const tips = `${F.panel('', '', `
     <div class="s9-zone-tips-body">
-      ${S9.ZONE_TIPS.map((text, i) => `<div class="s9-zone-tip-row">
-        <span class="s9-zone-tip-no s9-mono">${S9.zonePad(i + 1)}</span>
-        <p>${text}</p>
-      </div>`).join('')}
+      ${S9.ZONE_TIPS.map((text, index) =>
+        F.tipRow('zone', { text }, { layout: 'numbered', index, block: true })).join('')}
       <div class="s9-zone-caveat">
         <span class="s9-zone-caveat-mark" aria-hidden="true">${F.iconSvg('info', { className: 's9-ico-inline' })}</span>
         <p>空分区不是错误：CQ ${C.cqEmpty} 个、ITU ${C.ituEmpty} 个分区在 ${C.entities} 个实体里没有样本；标尺照样列出，读数写 0。计数由实体表派生，不预置。</p>
       </div>
     </div>
-  `, { className: 's9-zone-tips', attrs: `${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('使用要点 / FIELD NOTES', `${C.tips} 条 · 操作口径`) })}`;
+  `, { className: 's9-zone-tips', attrs: `${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('使用要点 / FIELD NOTES', `${C.tips} 条 · 操作口径`) })}`;
 
   const after = `${F.panel('', '', `
     <div class="s9-zone-after-body">
@@ -592,7 +590,7 @@ S9.B.pg_zone_map = () => {
       </a>`).join('')}
     </div>
     <div class="s9-zone-after-foot">${F.note('页尾只有「相关主题」：/zone-map 未登记进 topic_quiz::TOPIC_TOPS，没有自测 3 题；本板只标位置。')}</div>
-  `, { className: 's9-zone-after', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-zone-after', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const states = `${F.panel('', '', `
     <div class="s9-zone-states-body">
@@ -609,7 +607,7 @@ S9.B.pg_zone_map = () => {
       )}
       ${F.note('状态矩阵是设计板示意；产品由 LoadState / dxcc::lookup 返回进入对应状态，不伪造读数。')}
     </div>
-  `, { className: 's9-zone-states-panel', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 定位 · 空分区 · 未找到 · 加载失败') })}`;
+  `, { className: 's9-zone-states-panel', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('状态矩阵 / STATES', '默认 · 定位 · 空分区 · 未找到 · 加载失败') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-zone-contract-body">
@@ -632,7 +630,7 @@ S9.B.pg_zone_map = () => {
       ${F.note(`实体表 ${C.entities} 条来自 crates/core/src/dxcc.rs；边界 ${C.shapes} 个来自 public/dxcc-entities.bin（0.65° 简化），其余 ${C.dots} 个只有中心点。`)}
       ${F.note(`空分区是数据：CQ ${S9.ZONE_EMPTY.cq.map(S9.zonePad).join(' / ')}；ITU ${C.ituEmpty} 个。标尺照样列出，不补实体。`)}
     </div>
-  `, { className: 's9-zone-contract', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-zone-contract', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-zone-family-body">
@@ -644,7 +642,7 @@ S9.B.pg_zone_map = () => {
       ], { density: 'compact' })}
       ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
     </div>
-  `, { className: 's9-zone-family', attrs: `${S9.attrI(9)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'propagation 族 · 地图') })}`;
+  `, { className: 's9-zone-family', attrs: `${S9.attrI(9)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MAP', 'propagation 族 · 地图') })}`;
 
   return `
   ${F.frame()}

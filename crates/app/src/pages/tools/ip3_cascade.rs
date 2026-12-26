@@ -215,7 +215,7 @@ pub(super) fn Ip3Cascade() -> impl IntoView {
         outcome.get().ok().map(|c| {
           view! {
             <div class="sm:col-span-2">
-              <Table aria_label=Signal::derive(move || t("tools.ip3-table")) density=crate::ui::TableDensity::Compact>
+              <Table aria_label=crate::ui::TextValue::i18n("tools.ip3-table") density=crate::ui::TableDensity::Compact>
                 <TableHead class="text-xs text-muted-foreground">
                   <TableRow>
                     <TableHeader scope="col" class="px-2 py-1.5 font-normal">{move || t("tools.stage")}</TableHeader>

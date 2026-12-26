@@ -276,14 +276,14 @@ S9.B.pg_learning_path = () => {
       <span class="s9-lp-through-span s9-mono">覆盖 01–04</span>
     </div>
     <div class="s9-lp-panel-foot">${F.note('01–04 的标题与说明、05 的「贯穿始终 · 实战」与说明逐字取 core；站点编号、门徽与贯穿线只重排原文，不新增学习顺序。')}</div>
-  `, { className: 's9-lp-route', attrs: `aria-labelledby="lp-route-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 学习航线 / LEARNING ROUTE', `${C.stages} 个阶段 + 1 条贯穿线 · 原文照录`) })}`;
+  `, { className: 's9-lp-route', attrs: `aria-labelledby="lp-route-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 学习航线 / LEARNING ROUTE', `${C.stages} 个阶段 + 1 条贯穿线 · 原文照录`) })}`;
 
   /* ---------- 02 各级别重点 ---------- */
   const levels = `${F.panel('', '', `
     <h3 class="s9-sr-only" id="lp-levels-h">各级别重点：A 类、B 类与 C 类的重点与对应页面</h3>
     <div class="s9-lp-level-grid">${S9.LP_LEVELS.map(S9.lpLevel).join('')}</div>
     <div class="s9-lp-panel-foot">${F.note('三个级别的「级别 / 重点 / 对应页面」逐字取 core；A/B/C 印章、航线位置与页面名分片是呈现派生，「对应页面」只列名称，不是链接。')}</div>
-  `, { className: 's9-lp-levels', attrs: `aria-labelledby="lp-levels-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 各级别重点 / LEVEL BRIEF', `${C.levels} 个级别 · 每级 3 个页面名 · 原文照录`) })}`;
+  `, { className: 's9-lp-levels', attrs: `aria-labelledby="lp-levels-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 各级别重点 / LEVEL BRIEF', `${C.levels} 个级别 · 每级 3 个页面名 · 原文照录`) })}`;
 
   /* ---------- 03 专题依赖图 ---------- */
   const graph = `${F.panel('', '', `
@@ -296,7 +296,7 @@ S9.B.pg_learning_path = () => {
       </div>
       <div class="s9-lp-layers">${S9.LP_DEPTHS.map(S9.lpLayer).join('')}</div>
       <div class="s9-lp-panel-foot">${F.note('15 个专题名与前置关系逐字取 core；层号、编号与前置名标签是呈现派生。旧页把 15 个胶囊串成一条带箭头的线性链，会让人误读为「新手入门 → 操作证」；本页按真实前置分层，前置永远在更靠前的层。')}</div>
-    `, { className: 's9-lp-graph', attrs: `aria-labelledby="lp-graph-h" ${S9.attrI(4)}`, bodyClassName: 's9-stack', tag: 'section', head: F.panelHead('03 专题依赖图 / TOPIC GRAPH', `${C.topics} 节点 · ${C.edges} 条前置 · ${C.depths} 层`) })}`;
+    `, { className: 's9-lp-graph', attrs: `aria-labelledby="lp-graph-h" ${S9.attrI(4)}`, flush: true, bodyClassName: 's9-stack', tag: 'section', head: F.panelHead('03 专题依赖图 / TOPIC GRAPH', `${C.topics} 节点 · ${C.edges} 条前置 · ${C.depths} 层`) })}`;
 
   /* ---------- 04 错题回推 ---------- */
   const pipe = ['错题本', '知识点码', '专题节点', '前置闭包'].map((name, i) => `<div class="s9-lp-pipe-cell" role="listitem">
@@ -340,7 +340,7 @@ S9.B.pg_learning_path = () => {
         </div>
       </div>
       <div class="s9-lp-panel-foot">${F.note('真实页面按 reviews.is_empty() 二选一：空态也覆盖「有错题但未命中专题码」；示例取自 core 单测 3.4.3 的传递闭包，本板并置两态供评审，不读本地错题本。')}</div>
-    `, { className: 's9-lp-review', attrs: `aria-labelledby="lp-review-h" ${S9.attrI(5)}`, bodyClassName: 's9-stack', tag: 'section', head: F.panelHead('04 错题回推 / REVIEW BEFORE', '本地错题本 · 空态 / 有记录两态') })}`;
+    `, { className: 's9-lp-review', attrs: `aria-labelledby="lp-review-h" ${S9.attrI(5)}`, flush: true, bodyClassName: 's9-stack', tag: 'section', head: F.panelHead('04 错题回推 / REVIEW BEFORE', '本地错题本 · 空态 / 有记录两态') })}`;
 
   /* ---------- 05 备考建议 ---------- */
   const tips = `${F.panel('', '', `
@@ -358,7 +358,7 @@ S9.B.pg_learning_path = () => {
       }).join('')}
     </div>
     <div class="s9-lp-panel-foot">${F.note('3 条逐字取 core；编号与标签只摘原文引号里的页面名，不新增学习任务或打卡要求。')}</div>
-  `, { className: 's9-lp-tips', attrs: `aria-labelledby="lp-tips-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('05 备考建议 / STUDY NOTES', `${C.tips} 条 · 原文照录`) })}`;
+  `, { className: 's9-lp-tips', attrs: `aria-labelledby="lp-tips-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('05 备考建议 / STUDY NOTES', `${C.tips} 条 · 原文照录`) })}`;
 
   const end = `<div class="s9-lp-end" aria-hidden="true">
     <span class="s9-lp-end-dot"></span>
@@ -416,7 +416,7 @@ S9.B.pg_learning_path = () => {
       ${layoutCard('页尾', 'gold', '外壳追加', '本路由不在 TOPIC_TOPS / RELATED：真实页面没有自测与相关主题，页尾只到 05 备考建议；本板用 END OF ROUTE 标出终点。', 'after')}
     </div>
     <div class="s9-lp-layouts-foot">${F.note('本页没有输入、筛选、详情、排序或存储；「状态」只有版式重排、错题回推两态与页尾外壳块的缺席。')}</div>
-  `, { className: 's9-lp-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-lp-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -447,7 +447,7 @@ S9.B.pg_learning_path = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段正文 = ${C.steps} × 2 + ${C.levels} × 3 + ${C.topics} + ${C.tips}；${C.edges} 条前置关系另计。站点编号、门徽、层号、前置名、页面名分片与两态并置都是版式层，不改写任何原文。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加；本路由两者都未登记，因此真实页面没有这两个块。设计板的「示例 3.4.3」只用于展示有记录时的布局。')}
-  `, { className: 's9-lp-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-lp-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -468,7 +468,7 @@ S9.B.pg_learning_path = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-learning-path-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-lp-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-lp-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -486,7 +486,7 @@ S9.B.pg_learning_path = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-lp-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 学习路线 + 本地回推') })}`;
+  `, { className: 's9-lp-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 学习路线 + 本地回推') })}`;
 
   return `
   ${F.frame()}

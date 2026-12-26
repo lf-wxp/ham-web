@@ -441,7 +441,7 @@ S9.B.pg_radio_law = () => {
       ${layoutCard('页尾', 'gold', '无外壳块', '本页没有自测 3 题与相关主题；页面以溯源行结束。', 'after')}
     </div>
     <div class="s9-rl-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与目录跳转高亮。')}</div>
-  `, { className: 's9-rl-layouts-panel', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 无页尾外壳块') })}`;
+  `, { className: 's9-rl-layouts-panel', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 无页尾外壳块') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-rl-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -465,7 +465,7 @@ S9.B.pg_radio_law = () => {
     </div>
     ${F.note(contract.note)}
     ${F.note('条文逐字照录，不改写标点与数字；目录、章头计数、条号沟槽与卷头题目索引都是呈现派生，原文仍在数据契约登记。')}
-  `, { className: 's9-rl-contract', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-rl-contract', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-rl-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -482,7 +482,7 @@ S9.B.pg_radio_law = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-rl-family', attrs: `${S9.attrI(8)}`, rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
+  `, { className: 's9-rl-family', attrs: `${S9.attrI(8)}`, flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-REF', 'reference 族 · 备考速查') })}`;
 
   return `
   ${F.frame()}

@@ -228,7 +228,7 @@ S9.B.pg_organizations = () => {
     <h3 class="s9-sr-only" id="org-register-h">组织名录：ITU、IARU、ARRL、JARL、RSGB、CRAC</h3>
     <div class="s9-org-groups">${groups}</div>
     <div class="s9-org-register-foot">${F.note(`${C.orgs} 条的缩写 / 全称 / 职责逐字取 crates/core；编号、两组归级与关键词只从原文摘词，不新增职能、隶属关系或优先级。`)}</div>
-  `, { className: 's9-org-register', attrs: `aria-labelledby="org-register-h" ${S9.attrI(2)}`, rawBody: true, tag: 'section', head: F.panelHead('01 组织名录 / ORGANISATION REGISTER', `${C.orgs} 条 · 2 组 · 原文照录`) })}`;
+  `, { className: 's9-org-register', attrs: `aria-labelledby="org-register-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 组织名录 / ORGANISATION REGISTER', `${C.orgs} 条 · 2 组 · 原文照录`) })}`;
 
   /* ---------- 02 分区簿 ---------- */
   const systems = S9.ORG_ZONES.map(z => `<article class="s9-org-system" data-tone="${z.tone}">
@@ -270,7 +270,7 @@ S9.B.pg_organizations = () => {
     <div class="s9-org-systems">${systems}</div>
     ${china}
     <div class="s9-org-zones-foot">${F.note(`${C.zones} 条分区概念逐字取 crates/core；40 / 90 两个计数取自原文数字，一区一格只表达数量；中国条只照录原文范围，不展开省份、不画地图、不给分区边界。`)}</div>
-  `, { className: 's9-org-zones', attrs: `aria-labelledby="org-zones-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('02 分区簿 / ZONE LEDGER', `${C.systems} 个体系 · ${C.zones} 条 · 原文照录`) })}`;
+  `, { className: 's9-org-zones', attrs: `aria-labelledby="org-zones-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 分区簿 / ZONE LEDGER', `${C.systems} 个体系 · ${C.zones} 条 · 原文照录`) })}`;
 
   /* ---------- 页尾 ---------- */
   const after = `${F.panel('', '', `
@@ -302,7 +302,7 @@ S9.B.pg_organizations = () => {
       </div>
     </div>
     <div class="s9-org-after-foot">${F.note('两个页尾块由 main_content.rs 追加，不属于本页数据契约；本页没有溯源脚注，站点页脚由外壳承担，板内都不画。')}</div>
-  `, { className: 's9-org-after', attrs: `aria-labelledby="org-after-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变') })}`;
+  `, { className: 's9-org-after', attrs: `aria-labelledby="org-after-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '外壳追加 · 行为不变') })}`;
 
   /* ---------- 版式状态 ---------- */
   const wire = (kind) => `<div class="s9-org-wire" data-layout="${kind}" aria-hidden="true">
@@ -322,7 +322,7 @@ S9.B.pg_organizations = () => {
       ${layoutCard('页尾', 'gold', '外壳追加', '自测 3 题与相关主题由路由外壳追加；无候选时自测整块不出现，相关主题保持 4 条。', 'after')}
     </div>
     <div class="s9-org-layouts-foot">${F.note('本页是静态速查，没有输入、筛选、详情、排序或本地存储；「状态」只剩版式重排与页尾外壳块的可见性。')}</div>
-  `, { className: 's9-org-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-org-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -352,7 +352,7 @@ S9.B.pg_organizations = () => {
     ${F.note(contract.note)}
     ${F.note('两组归级、关键词、40 / 90 方格、中国条读数与登记卡读数都是呈现层：core 只有 6 条组织与 3 条分区原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档、不显示个人通联或奖状进度。')}
-  `, { className: 's9-org-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', '编译期静态 · 本地题库') })}`;
+  `, { className: 's9-org-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', '编译期静态 · 本地题库') })}`;
 
   /* ---------- 改版对照 ---------- */
   const changedPanel = `${F.panel('', '', `
@@ -373,7 +373,7 @@ S9.B.pg_organizations = () => {
       )}
     </div>
     ${F.note('改版只动呈现，不动数据：6 条组织与 3 条分区仍逐字照录，页尾仍由路由外壳追加，不新增搜索、筛选、收藏、进度或详情。')}
-  `, { className: 's9-org-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
+  `, { className: 's9-org-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 8 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -391,7 +391,7 @@ S9.B.pg_organizations = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-org-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查') })}`;
+  `, { className: 's9-org-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-READ', 'advanced 族 · 静态速查') })}`;
 
   return `
   ${F.frame()}

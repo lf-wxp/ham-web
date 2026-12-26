@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use super::fn_index_row::FnIndexRow;
 use super::fn_intro_text;
-use crate::i18n::tp;
+use crate::kit_modern::knowledge_parts;
 use crate::kit_modern::{ModernPanel, PanelTitleTag};
 use crate::ui::TextValue;
 
@@ -20,10 +20,7 @@ pub(super) fn FnIndexPanel(
       view! { <FnIndexRow code=footnote.code active=active jump=jump /> }
     })
     .collect_view();
-  let meta = move || {
-    let n = FOOTNOTES.len().to_string();
-    tp("exam.formula-item-count", FOOTNOTES.len(), &[&n])
-  };
+  let meta = move || knowledge_parts::item_count_text(FOOTNOTES.len());
 
   view! {
     <ModernPanel

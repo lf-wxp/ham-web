@@ -196,7 +196,7 @@ S9.B.pg_ft8 = () => {
       ${F.note('时间取自本机系统时钟，请先对时（NTP）：FT8 / FT4 / WSPR 都要求时钟误差在 1 秒左右以内。播放导出的 WAV 时，在时隙起点按下播放。CQ 的一方通常在偶数时隙发，回呼的一方在奇数时隙发，两边错开才能互相听见。')}
       ${F.note('本板是 12:20:08 UTC 的静态快照；产品页每 100 ms 刷新，剩余时间显示到 0.1 秒。FT8 的 4 格 / FT4 的 8 格共用同一条 60 秒轴。')}
     </div>
-  `, { className: 's9-ft8-base', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('主时基 / TIME BASE', '2 模式 · 100 ms 刷新 · UTC 对齐') })}`;
+  `, { className: 's9-ft8-base', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('主时基 / TIME BASE', '2 模式 · 100 ms 刷新 · UTC 对齐') })}`;
 
   /* QSO 序列台：角色 / 场景 / 记录 / 当前回合 / 7 种候选 / 自输入 / 三态反馈。 */
   const sc = S9.FT8_SCENARIO;
@@ -271,7 +271,7 @@ S9.B.pg_ft8 = () => {
       ${F.note('角色切换立即开新一轮；报文进入即转大写，回车与「发送」等价。判错停在原步并累计答错次数，答对才追加记录并推进。7 种候选都由当前场景生成，只是「我发给对方」的完整形式；收尾一步 RR73 与 RRR 都接受。')}
       ${F.note('序列台里的三块是本页的三种反馈状态（正确 / 判错 / 结算），不是同时出现；产品里只显示当前那一条。')}
     </div>
-  `, { className: 's9-ft8-bench', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('QSO 序列台 / QSO BENCH', '6 步剧本 · 7 种报文 · 3 次发射') })}`;
+  `, { className: 's9-ft8-bench', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('QSO 序列台 / QSO BENCH', '6 步剧本 · 7 种报文 · 3 次发射') })}`;
 
   /* 双模式盘：FT8 / FT4 两张模式盘 + 时间同步 / 软件两张前置卡。 */
   const plate = ([name, desc], i) => {
@@ -302,7 +302,7 @@ S9.B.pg_ft8 = () => {
   const modes = `${F.panel('', '', `
     <div class="s9-ft8-plates">${concepts.map(plate).join('')}</div>
     <div class="s9-ft8-panel-foot">${F.note('四条概念逐字照录 core；周期、音数、关键词 chip 是从原文摘出的扫读标记，原文整句仍在每张盘下方。FT4 的 7.5 秒周期与时隙钟的 FT4 规格一致。')}</div>
-  `, { className: 's9-ft8-modes', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('双模式盘 / MODE PLATES', '2 模式 + 2 个前置条件') })}`;
+  `, { className: 's9-ft8-modes', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('双模式盘 / MODE PLATES', '2 模式 + 2 个前置条件') })}`;
 
   /* 频段尺：11 个频点按 core 顺序竖排两列，160m→10m 为 HF，6m / 2m 标 VHF。 */
   const bandRow = ([freq, usage], i) => {
@@ -333,7 +333,7 @@ S9.B.pg_ft8 = () => {
       <span>6m / 2m 两个频点仍按 core 顺序排在 HF 之后；波段徽标取自用途前缀。</span>
     </div>
     <div class="s9-ft8-panel-foot">${F.note('频率与用途逐字照录 core；11 个频点按 1.840 → 144.174 MHz 升序，左列读完再读右列。USB 来自本页标题，不是额外参数。')}</div>
-  `, { className: 's9-ft8-bands', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('频段尺 / BAND LADDER', `${freqs.length} 个频点 · USB · 1.840 → 144.174 MHz`) })}`;
+  `, { className: 's9-ft8-bands', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('频段尺 / BAND LADDER', `${freqs.length} 个频点 · USB · 1.840 → 144.174 MHz`) })}`;
 
   /* 开台四检：4 条要点各给一个操作域与关键词，条文逐字照录。 */
   const checkRow = (text, i) => {
@@ -349,7 +349,7 @@ S9.B.pg_ft8 = () => {
   const checks = `${F.panel('', '', `
     <div class="s9-ft8-check-list">${tips.map(checkRow).join('')}</div>
     <div class="s9-ft8-panel-foot">${F.note('四条要点逐字照录 core；操作域与关键词 chip 只用于扫读，不是新参数。第 3 条对应上方 QSO 序列台的标准序列。')}</div>
-  `, { className: 's9-ft8-checks', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('开台四检 / PRE-FLIGHT', `${tips.length} 项 · 模式 / 电平 / 序列 / 日志`) })}`;
+  `, { className: 's9-ft8-checks', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('开台四检 / PRE-FLIGHT', `${tips.length} 项 · 模式 / 电平 / 序列 / 日志`) })}`;
 
   const deck = `<div class="s9-ft8-deck">${bands}${checks}</div>`;
 
@@ -370,7 +370,7 @@ S9.B.pg_ft8 = () => {
       </div>
     </div>
     <div class="s9-ft8-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-ft8-after', attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-ft8-after', attrs: `${S9.attrI(7)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-ft8-wire" data-layout="${kind}" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
 
@@ -389,7 +389,7 @@ S9.B.pg_ft8 = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-ft8-layouts-foot">${F.note('本页有输入与判分，但没有筛选、排序、详情或本地存储；状态只有「进行中 / 正确 / 判错 / 结算」四处，已在上方 QSO 序列台画全。')}</div>
-  `, { className: 's9-ft8-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ft8-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-ft8-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -415,7 +415,7 @@ S9.B.pg_ft8 = () => {
     ${F.note(contract.note)}
     ${F.note('时隙盘、磁带、音梳、波段徽标、操作域与关键词 chip 都是版式层：core 只有概念 / 频率 / 要点三组原文，练习剧本由场景生成；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档以外的状态。')}
-  `, { className: 's9-ft8-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ft8-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-ft8-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -432,7 +432,7 @@ S9.B.pg_ft8 = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ft8-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-ft8-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

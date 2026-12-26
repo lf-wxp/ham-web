@@ -27,6 +27,9 @@ use ham_web_core::propagation::{CONCEPTS, LAYERS, LOW_BAND_TIPS, PROPAGATION_MOD
 
 use crate::data::kt_tracked;
 use crate::i18n::{pair, t, tp};
+use crate::kit_modern::knowledge_parts::{
+  concept_count_text, item_count_text, short_tip_count_text as tip_count_text,
+};
 
 pub(crate) use page::ModernPropagationPage;
 
@@ -45,24 +48,6 @@ pub(super) fn layer_count_text(count: usize) -> String {
 pub(super) fn mode_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.prp-mode-count", count, &[&n])
-}
-
-/// `10 概念`。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
-/// `4 要点`。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.lc-tip-count", count, &[&n])
-}
-
-/// 面板口径用的条目数（`10 条` / `22 条`）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
 }
 
 /// `4 条 DX 要点`。

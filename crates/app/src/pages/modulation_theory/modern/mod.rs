@@ -40,6 +40,7 @@ use ham_web_core::modulation_theory::{
 };
 
 use crate::i18n::{pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernModulationTheoryPage;
 
@@ -216,17 +217,24 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Scheme => tp("knowledge.mdt-scheme-count", count, &[&n]),
-    CountKind::Bandwidth => tp("knowledge.mdt-bandwidth-count", count, &[&n]),
-    CountKind::Effect => tp("knowledge.mdt-effect-count", count, &[&n]),
-    CountKind::Demod => tp("knowledge.mdt-demod-count", count, &[&n]),
-    CountKind::Formula => tp("knowledge.mdt-bw-formula-count", count, &[&n]),
-    CountKind::Item => tp("exam.formula-item-count", count, &[&n]),
-    CountKind::Tip => tp("knowledge.lc-tip-count", count, &[&n]),
-    CountKind::DemodMeta => tp("knowledge.mdt-demod-meta", count, &[&n]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Scheme => tp("knowledge.mdt-scheme-count", count, &[&count.to_string()]),
+    CountKind::Bandwidth => tp(
+      "knowledge.mdt-bandwidth-count",
+      count,
+      &[&count.to_string()],
+    ),
+    CountKind::Effect => tp("knowledge.mdt-effect-count", count, &[&count.to_string()]),
+    CountKind::Demod => tp("knowledge.mdt-demod-count", count, &[&count.to_string()]),
+    CountKind::Formula => tp(
+      "knowledge.mdt-bw-formula-count",
+      count,
+      &[&count.to_string()],
+    ),
+    CountKind::Item => knowledge_parts::item_count_text(count),
+    CountKind::Tip => knowledge_parts::short_tip_count_text(count),
+    CountKind::DemodMeta => tp("knowledge.mdt-demod-meta", count, &[&count.to_string()]),
   }
 }
 

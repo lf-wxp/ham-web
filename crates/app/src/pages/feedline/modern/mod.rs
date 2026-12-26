@@ -41,6 +41,7 @@ use ham_web_core::related::RELATED;
 use crate::data::core_text_tracked;
 use crate::i18n::{decimal_comma, t, tf, tp};
 use crate::kit_modern::instrument_parts::ReadPathItem;
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernFeedlinePage;
 
@@ -196,8 +197,7 @@ pub(super) fn line_count_text() -> String {
 
 /// 页头概念数：`7 概念`。
 pub(super) fn concept_count_text() -> String {
-  let count = MATCHING.len();
-  tp("knowledge.mdm-concept-count", count, &[&count.to_string()])
+  knowledge_parts::concept_count_text(MATCHING.len())
 }
 
 /// 页头失配档数：`5 失配档`。
@@ -242,7 +242,7 @@ pub(super) fn lines_meta_text() -> String {
   let groups = FeedlineGroup::ALL.len();
   format!(
     "{} · {}",
-    tp("exam.formula-item-count", lines, &[&lines.to_string()]),
+    knowledge_parts::item_count_text(lines),
     tp("common.group-count", groups, &[&groups.to_string()]),
   )
 }
@@ -271,7 +271,7 @@ pub(super) fn match_meta_text() -> String {
   let count = MATCHING.len();
   format!(
     "{} · {} · {} · {}",
-    tp("exam.formula-item-count", count, &[&count.to_string()]),
+    knowledge_parts::item_count_text(count),
     devices_count_text(),
     conditions_count_text(),
     readings_count_text(),

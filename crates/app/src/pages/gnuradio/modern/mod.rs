@@ -29,6 +29,7 @@ use ham_web_core::gnuradio::{
 
 use crate::data::kt_tracked;
 use crate::i18n::{tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernGnuradioPage;
 
@@ -42,11 +43,10 @@ pub(super) enum CountKind {
 
 /// 按当前语言选复数词形并填入唯一的 `{}`。
 pub(super) fn count_text(kind: CountKind, count: usize) -> String {
-  let n = count.to_string();
   match kind {
-    CountKind::Rig => tp("knowledge.gnu-rig-count", count, &[&n]),
-    CountKind::Concept => tp("knowledge.mdm-concept-count", count, &[&n]),
-    CountKind::Step => tp("knowledge.dcm-step-count", count, &[&n]),
+    CountKind::Rig => tp("knowledge.gnu-rig-count", count, &[&count.to_string()]),
+    CountKind::Concept => knowledge_parts::concept_count_text(count),
+    CountKind::Step => tp("knowledge.dcm-step-count", count, &[&count.to_string()]),
   }
 }
 

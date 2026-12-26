@@ -39,9 +39,9 @@ S9.B.spec = () => {
             <li><b>单一组件语法</b>：控件 40 / 30px，圆角 4/6/8/10/14px，120/180/320ms，2px 断开虚线焦点环</li>
             <li><b>直观性</b>：旋钮旁必有读数与单位，灯旁必有文字；颜色永不单独承载状态</li>
           </ul>
-        `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', rawBody: true })}
+        `, { className: 's9-panel--inset', attrs: 'style="padding: 14px"', flush: true })}
       </div>
-    `, { rawBody: true, attrs: 'style="padding: 18px"' })}
+    `, { flush: true, attrs: 'style="padding: 18px"' })}
 
     <div class="s9-cols" style="--cols: 1fr 1fr 1fr" ${S9.attrI(2)}>
       ${F.panel('', '', `
@@ -75,7 +75,7 @@ S9.B.spec = () => {
           ${mapping.map(([a, b]) => `<div class="s9-tr"><span>${a}</span><span class="s9-mono" style="font-size: 11px">${b}</span></div>`).join('')}
         </div>`, { bodyClassName: '', head: F.panelHead('功能 → 电台语义', 'METAPHOR') })}
       ${F.panel('', '', `
-        <ul class="s9-panel-body s9-spec-list">
+        <ul class="s9-spec-list">
           <li><b>按钮</b>：40/30px · 8px 圆角 · 左端 3px 发射刻度条 · 右端单线箭头 · 主 CTA 带 TX 灯</li>
           <li><b>旋钮</b>：88px 拉丝铝盘 · 24 格刻度 · 橙指针 · 中心 RX 蓝灯 · 拖动阻尼 / 松手 180ms 回弹</li>
           <li><b>滑块</b>：1px 频率刻度尺 · 14px 六边形缺口游标 · 等宽数值气泡 · LOCK 橙细框</li>
@@ -86,7 +86,7 @@ S9.B.spec = () => {
           <li><b>导航与目录</b>：桌面吸顶侧栏 / 分类树 / 目录项 8 态 / 落点蓝环 · 窄屏可拖动 40px 悬浮 FAB 与右侧 Sheet · 768 互斥档与 z 55/56/60/70/80</li>
           <li><b>真实库存对账</b>：按 ${F.mono('crates/app/src/ui/')} 的 40+ 导出与 ${F.mono('docs/ui/modern.md')} §4 逐类补齐 —— 选择器 / 只读展示 / 弹层反馈 / 图标外壳，各板首屏附「真实取值 → S9 形态」对照表</li>
         </ul>
-      `, { rawBody: true, head: F.panelHead('关键组件形态', 'COMPONENT KIT') })}
+      `, { bodyClassName: 's9-spec-list-body', head: F.panelHead('关键组件形态', 'COMPONENT KIT') })}
     </div>
 
     ${F.panel('', '', `

@@ -65,8 +65,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  margin: 4px 0 6px;
+  gap: 4px 8px;
+  margin: 4px 0 4px;
 }
 
 .s9-ev-title {
@@ -86,7 +86,7 @@
   flex: 1 0 100%;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
+  gap: 2px 4px;
   color: var(--muted);
   font-size: 11px;
   letter-spacing: .03em;
@@ -97,13 +97,13 @@
 }
 
 .s9-ev-head-count i {
-  margin-left: 3px;
+  margin-left: 2px;
   color: var(--line-strong);
   font-style: normal;
 }
 
 .s9-ev-sub {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--fg);
   font-size: 13.5px;
   line-height: 1.6;
@@ -122,7 +122,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -135,8 +135,8 @@
 .s9-ev-readpath span[role='listitem'] {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 4px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--fg);
@@ -152,21 +152,21 @@
 .s9-ev-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .s9-ev-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   margin-top: 12px;
 }
 
 .s9-ev-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 30px;
   padding: 0 12px;
   border: 1px solid var(--line-control);
@@ -190,7 +190,7 @@
 }
 
 .s9-ev-bound {
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -199,7 +199,7 @@
 .s9-ev-gate {
   position: relative;
   width: 100%;
-  padding: 12px 14px 11px;
+  padding: 12px 14px 12px;
   border: 1px solid var(--line);
   border-top: 2px solid var(--accent);
   border-radius: var(--r4);
@@ -242,7 +242,7 @@
 }
 
 .s9-ev-gate-year {
-  margin-top: 9px;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 10px;
   letter-spacing: .05em;
@@ -251,7 +251,7 @@
 .s9-ev-gate-date {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
   margin-top: -2px;
   color: var(--fg);
 }
@@ -270,7 +270,7 @@
 }
 
 .s9-ev-gate-name {
-  margin: 2px 0 6px;
+  margin: 2px 0 4px;
   font-size: 17px;
   line-height: 1.35;
   text-wrap: pretty;
@@ -280,13 +280,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 8px;
+  gap: 4px 8px;
   color: var(--muted);
   font-size: 11px;
 }
 
 .s9-ev-gate-kind {
-  padding: 1px 7px;
+  padding: 0px 8px;
   border: 1px solid var(--ev-tone);
   border-radius: 999px;
   color: var(--ev-ink);
@@ -325,8 +325,8 @@
 }
 
 .s9-ev-gate-note {
-  margin-top: 7px;
-  padding-top: 7px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 11px;
@@ -339,19 +339,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px 10px;
+  padding: 12px 14px 8px;
 }
 
 .s9-ev-kindbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 12px;
 }
 
 .s9-ev-kindbar span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -377,7 +377,7 @@
 .s9-ev-rail {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0 14px 12px;
   list-style: none;
@@ -386,9 +386,9 @@
 .s9-ev-month {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-height: 108px;
-  padding: 8px 8px 7px;
+  padding: 8px 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -411,7 +411,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px;
+  gap: 2px;
 }
 
 .s9-ev-month-no {
@@ -434,7 +434,7 @@
 .s9-ev-month-chips {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-height: 30px;
 }
 
@@ -442,8 +442,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 3px;
-  padding: 3px 5px;
+  gap: 2px;
+  padding: 2px 4px;
   border-left: 2px solid var(--ev-tone);
   border-radius: 2px;
   background: var(--surface-3);
@@ -478,8 +478,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding: 0 14px 10px;
+  gap: 4px 14px;
+  padding: 0 14px 8px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -487,7 +487,7 @@
 .s9-ev-rail-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-ev-legend-swatch {
@@ -508,7 +508,7 @@
 }
 
 .s9-ev-ledger-head {
-  padding: 12px 14px 10px;
+  padding: 12px 14px 8px;
 }
 
 .s9-ev-ledger-kicker {
@@ -519,7 +519,7 @@
 
 .s9-ev-ledger-intro {
   max-width: 78ch;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.6;
@@ -564,7 +564,7 @@
 .s9-ev-entry {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr) 116px;
-  gap: 6px 14px;
+  gap: 4px 14px;
   align-items: start;
   padding: 12px 14px;
   border-top: 1px solid var(--line);
@@ -581,7 +581,7 @@
 .s9-ev-date {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
   min-width: 0;
 }
 
@@ -622,8 +622,8 @@
 
 .s9-ev-date-flag {
   align-self: flex-start;
-  margin-top: 3px;
-  padding: 1px 6px;
+  margin-top: 2px;
+  padding: 0px 4px;
   border: 1px solid var(--gold);
   border-radius: 999px;
   color: var(--gold-ink);
@@ -638,7 +638,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 5px 8px;
+  gap: 4px 8px;
 }
 
 .s9-ev-entry-title h4 {
@@ -647,7 +647,7 @@
 }
 
 .s9-ev-kind {
-  padding: 1px 7px;
+  padding: 0px 8px;
   border: 1px solid var(--ev-tone);
   border-radius: 999px;
   color: var(--ev-ink);
@@ -657,7 +657,7 @@
 }
 
 .s9-ev-nextflag {
-  padding: 1px 7px;
+  padding: 0px 8px;
   border-radius: 999px;
   background: var(--gold);
   color: var(--on-accent);
@@ -677,7 +677,7 @@
 .s9-ev-entry-meta span {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-ev-entry-meta b {
@@ -689,7 +689,7 @@
 
 .s9-ev-entry-desc {
   max-width: 76ch;
-  margin-top: 5px;
+  margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -699,7 +699,7 @@
 .s9-ev-entry-actions {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   align-items: stretch;
 }
 
@@ -709,7 +709,7 @@
   justify-content: center;
   gap: 4px;
   min-height: 30px;
-  padding: 0 9px;
+  padding: 0 8px;
   border: 1px solid var(--line-control);
   border-radius: var(--r2);
   background: var(--surface-2);
@@ -749,12 +749,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 14px 12px;
+  padding: 8px 14px 12px;
   border-top: 1px solid var(--line);
 }
 
 .s9-ev-meteor-head {
-  padding: 12px 14px 10px;
+  padding: 12px 14px 8px;
 }
 
 .s9-ev-meteor-kicker {
@@ -765,7 +765,7 @@
 
 .s9-ev-meteor-intro {
   max-width: 82ch;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.6;
@@ -773,7 +773,7 @@
 
 .s9-ev-sky {
   margin: 0 14px 12px;
-  padding: 11px 12px 12px;
+  padding: 12px 12px 12px;
   border: 1px solid var(--blue-grid);
   border-radius: var(--r3);
   background: var(--screen-bg);
@@ -784,7 +784,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 4px 8px;
   color: var(--blue);
   font-size: 9px;
   letter-spacing: .05em;
@@ -864,7 +864,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 5px;
+  gap: 2px 4px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
@@ -886,9 +886,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 10px;
-  margin-top: 9px;
-  padding: 7px 9px;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 8px 8px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--r2);
 }
@@ -908,7 +908,7 @@
 .s9-ev-passed-item {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -921,8 +921,8 @@
 .s9-ev-meteor-cols {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 132px 150px;
-  gap: 10px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
@@ -940,9 +940,9 @@
 .s9-ev-meteor {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 132px 150px;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -959,7 +959,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 7px;
+  gap: 2px 8px;
   min-width: 0;
 }
 
@@ -974,7 +974,7 @@
 }
 
 .s9-ev-meteor-active {
-  padding: 1px 6px;
+  padding: 0px 4px;
   border: 1px solid var(--green);
   border-radius: 999px;
   color: var(--green);
@@ -985,7 +985,7 @@
 .s9-ev-meteor-peak {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0px;
 }
 
 .s9-ev-meteor-peak b {
@@ -1011,7 +1011,7 @@
 .s9-ev-meteor-zhr-head {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 
 .s9-ev-meteor-zhr-head i {
@@ -1049,13 +1049,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 14px 12px;
+  padding: 8px 14px 12px;
   border-top: 1px solid var(--line);
 }
 
 .s9-ev-follow-intro {
   max-width: 82ch;
-  padding: 12px 14px 10px;
+  padding: 12px 14px 8px;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.6;
@@ -1073,7 +1073,7 @@
   grid-template-columns: 24px minmax(0, 1fr) 16px;
   gap: 8px;
   align-items: start;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--r3);
   background: var(--surface-2);
@@ -1125,6 +1125,124 @@
   padding: 0 14px 12px;
 }
 
+.s9-ev-after-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.s9-ev-after-cell {
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.s9-ev-after-cell + .s9-ev-after-cell {
+  border-left: 1px solid var(--line);
+}
+
+.s9-ev-after-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s9-ev-after-no {
+  color: var(--accent-ink);
+  font-size: 9px;
+}
+
+.s9-ev-after-flag {
+  padding: 0px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.s9-ev-after-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+
+.s9-ev-after-num {
+  color: var(--fg);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.s9-ev-after-unit {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.s9-ev-after-cell h4 {
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+
+.s9-ev-after-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 4px;
+}
+
+.s9-ev-topic {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.s9-ev-topic:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.s9-ev-topic:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.s9-ev-after-foot {
+  padding: 0 14px 12px;
+}
+
+.s9-ev-empty {
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface-2);
+}
+
+.s9-ev-empty-tag {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 8.5px;
+  letter-spacing: .05em;
+}
+
+.s9-ev-empty p {
+  color: var(--fg);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.s9-ev-tw {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 @media (max-width: 1100px) {
 .s9-ev-head {
     flex-direction: column;
@@ -1174,7 +1292,7 @@
     grid-template-areas:
       'no name peak'
       'no zhr zhr';
-    gap: 3px 10px;
+    gap: 2px 8px;
   }
 
 .s9-ev-meteor-no {
@@ -1202,6 +1320,15 @@
 
 .s9-ev-sky-legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+.s9-ev-after-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+.s9-ev-after-cell + .s9-ev-after-cell {
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 }
 
@@ -1232,7 +1359,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 3px 5px;
+    gap: 2px 4px;
   }
 
 .s9-ev-date-year {
@@ -1262,7 +1389,7 @@
 .s9-ev-meteor-peak {
     flex-direction: row;
     align-items: baseline;
-    gap: 6px;
+    gap: 4px;
   }
 
 .s9-ev-follow-grid {
@@ -1389,7 +1516,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 5px;
+  gap: 2px 4px;
 }
 
 #board[data-view='mobile'] .s9-ev-date-year {
@@ -1420,7 +1547,7 @@
     'no name'
     'no peak'
     'no zhr';
-  gap: 3px 8px;
+  gap: 2px 8px;
 }
 
 #board[data-view='mobile'] .s9-ev-meteor-no {
@@ -1435,7 +1562,7 @@
   grid-area: peak;
   flex-direction: row;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
 }
 
 #board[data-view='mobile'] .s9-ev-meteor-zhr {
@@ -1451,6 +1578,15 @@
 
 #board[data-view='mobile'] .s9-ev-sky-legend {
   grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-ev-after-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-ev-after-cell + .s9-ev-after-cell {
+  border-top: 1px solid var(--line);
+  border-left: 0;
 }
 
 #board[data-view='mobile'] .s9-ev-follow-grid {

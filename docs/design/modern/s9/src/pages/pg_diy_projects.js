@@ -557,9 +557,8 @@ S9.B.pg_diy_projects = () => {
     ${F.readoutCard('diy', String(C.pitfalls).padStart(2, '0'), '个', '常见问题', '前人踩过的坑', 'gold')}
   </div>`;
 
-  const filters = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="diy-filter-h">筛选台：按难度、成本、波段与所需仪表筛选工单</h3>
-    <div class="s9-panel-body s9-stack">
+  const filters = `${F.panel('', '', `<h3 class="s9-sr-only" id="diy-filter-h">筛选台：按难度、成本、波段与所需仪表筛选工单</h3>
+    
       <p class="s9-diy-intro-p">四项条件按 AND 叠加；每个选项后的数字是满足该条件的工单数，不是推荐度。成本只给档位，BOM 是典型配置。</p>
       <div class="s9-diy-filters" role="group" aria-label="按四项条件筛选工单">
         ${S9.DIY_FILTERS.map(S9.diyFilterGroup).join('')}
@@ -576,12 +575,10 @@ S9.B.pg_diy_projects = () => {
         ${F.note('成本为按常见零售价估算的档位（2026-10 核对），价格随市场变动。')}
         ${F.note('进度与采购勾选只存本机。')}
       </div>
-    </div>
-  `, { className: 's9-diy-filter-panel', attrs: `aria-labelledby="diy-filter-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead(T.filter, `4 轴 · AND · <span id="diy-panel-count">${String(C.projects).padStart(2, '0')} / ${String(C.projects).padStart(2, '0')}</span>`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-diy-filter-panel', attrs: `aria-labelledby="diy-filter-h" ${S9.attrI(3)}`, tag: 'section', head: F.panelHead(T.filter, `4 轴 · AND · <span id="diy-panel-count">${String(C.projects).padStart(2, '0')} / ${String(C.projects).padStart(2, '0')}</span>`) })}`;
 
-  const orders = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="diy-orders-h">工单册：六张 DIY 实战项目工单</h3>
-    <div class="s9-panel-body s9-stack">
+  const orders = `${F.panel('', '', `<h3 class="s9-sr-only" id="diy-orders-h">工单册：六张 DIY 实战项目工单</h3>
+    
       <p class="s9-diy-intro-p">六张工单照 core 原序排列；编号只表示顺序，不表示难度或先后。每张工单四件事：备料、施工、验收、记录。</p>
       <div class="s9-diy-empty" id="diy-empty" role="status" hidden>
         <span class="s9-diy-empty-no s9-mono">NO RESULT</span>
@@ -591,12 +588,10 @@ S9.B.pg_diy_projects = () => {
       </div>
       <div class="s9-diy-orders" id="diy-orders">${S9.DIY_PROJECTS.map(S9.diyOrder).join('')}</div>
       <div class="s9-diy-foot">${F.note('6 张工单的名称 / 要点 / 难度 / 成本 / 工时 / 波段 / 仪表，24 行 BOM，6 条资料，12 道验收与 17 个常见问题逐字照录 ham_web_core::diy_projects::DIY_PROJECTS；工位号、筛选计数、进度格与短键是呈现派生。')}</div>
-    </div>
-  `, { className: 's9-diy-orders-panel', attrs: `aria-labelledby="diy-orders-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead(T.orders, `${C.projects} 张 · core 原序 · 编号只表示顺序`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-diy-orders-panel', attrs: `aria-labelledby="diy-orders-h" ${S9.attrI(4)}`, tag: 'section', head: F.panelHead(T.orders, `${C.projects} 张 · core 原序 · 编号只表示顺序`) })}`;
 
-  const flow = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="diy-flow-h">通用制作流程五步</h3>
-    <div class="s9-panel-body s9-stack">
+  const flow = `${F.panel('', '', `<h3 class="s9-sr-only" id="diy-flow-h">通用制作流程五步</h3>
+    
       <p class="s9-diy-intro-p">五步是通用流程；每张工单的测试步骤与常见问题才是该项目的验收口径。</p>
       <ol class="s9-diy-flow">
         ${S9.DIY_STEPS.map(([name, desc], i) => `<li class="s9-diy-flow-step" data-tone="${['accent', 'blue', 'green', 'gold', 'violet'][i]}">
@@ -606,12 +601,10 @@ S9.B.pg_diy_projects = () => {
         </li>`).join('')}
       </ol>
       <div class="s9-diy-foot">${F.note('5 步名称与说明逐字照录 ham_web_core::diy_projects::DIY_STEPS；站内计算器属于 /tools 等页面，本页只写流程，不代算。')}</div>
-    </div>
-  `, { className: 's9-diy-flow-panel', attrs: `aria-labelledby="diy-flow-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead(T.flow, `${C.steps} 步 · 通用流程 · 原文照录`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-diy-flow-panel', attrs: `aria-labelledby="diy-flow-h" ${S9.attrI(5)}`, tag: 'section', head: F.panelHead(T.flow, `${C.steps} 步 · 通用流程 · 原文照录`) })}`;
 
-  const safety = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="diy-safety-h">制作安全提醒四条</h3>
-    <div class="s9-panel-body s9-stack">
+  const safety = `${F.panel('', '', `<h3 class="s9-sr-only" id="diy-safety-h">制作安全提醒四条</h3>
+    
       <div class="s9-diy-safety" role="list">
         ${S9.DIY_SAFETY.map((s, i) => `<div class="s9-diy-safety-item" role="listitem">
           <span class="s9-diy-safety-no s9-mono" aria-hidden="true">S${i + 1}</span>
@@ -621,8 +614,7 @@ S9.B.pg_diy_projects = () => {
         </div>`).join('')}
       </div>
       ${F.alert('安全提醒照原文逐条排列，不替代当地法规、设备手册与现场判断；高处、发射、高压三类操作没有把握时先停下来问人。', { tone: 'warn' })}
-    </div>
-  `, { className: 's9-diy-safety-panel', attrs: `aria-labelledby="diy-safety-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead(T.safety, `${C.safety} 条 · 原文照录 · 先读再动手`) })}`;
+    `, { bodyClassName: 's9-stack', className: 's9-diy-safety-panel', attrs: `aria-labelledby="diy-safety-h" ${S9.attrI(6)}`, tag: 'section', head: F.panelHead(T.safety, `${C.safety} 条 · 原文照录 · 先读再动手`) })}`;
 
   /* ---------- 状态与空态 ---------- */
   const states = [
@@ -667,7 +659,7 @@ S9.B.pg_diy_projects = () => {
       ${layoutCard('手机预览', 'gold', '360 / 390 / 480', '保持 6 张工单、24 行 BOM、12 道验收与 17 个坑；长句换行不截断，页面与卡片内都不横向滚。')}
     </div>
     <div class="s9-diy-layouts-foot">${F.note('本页有筛选与本机进度两处交互，没有搜索、排序、详情、收藏、导出、打印或第二个题库；「状态」只画筛选结果、进度与版式重排。')}</div>
-  `, { className: 's9-diy-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
+  `, { className: 's9-diy-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 一条阅读顺序') })}`;
 
   /* ---------- 数据契约 ---------- */
   const contractPanel = `${F.panel('', '', `
@@ -701,7 +693,7 @@ S9.B.pg_diy_projects = () => {
     ${F.note(contract.note)}
     ${F.note(`${C.strings} 段 = 6 × 3 + 24 × 2 + 6 + 12 + 17 + 5 × 2 + 4 = ${C.strings}；其中 ${C.unique} 段唯一。工位号、筛选计数、进度格、COMPLETE 旗与短键都是版式层，不改写任何原文。`)}
     ${F.note('本页不请求题库、不读日志、不检查外链可用性；页尾自测与相关主题由路由外壳追加，本路由未登记，因此不出现。')}
-  `, { className: 's9-diy-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-diy-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   /* ---------- 改版对照 ---------- */
   const changed = [
@@ -723,7 +715,7 @@ S9.B.pg_diy_projects = () => {
       ${F.table(['维度', '旧页', '新页'], changedRows, { density: 'compact' })}
     </div>
     ${F.note('旧页尺寸与逐项对照见 docs/design/modern/s9-diy-projects-page-redesign.md §1.2、§7；本页只改呈现，不改任何数据与外壳行为。')}
-  `, { className: 's9-diy-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
+  `, { className: 's9-diy-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 11 条') })}`;
 
   /* ---------- 族级参考 ---------- */
   const family = `${F.panel('', '', `
@@ -741,7 +733,7 @@ S9.B.pg_diy_projects = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-diy-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · BUILD FLOOR', 'advanced 族 · 静态数据 + 本机进度') })}`;
+  `, { className: 's9-diy-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · BUILD FLOOR', 'advanced 族 · 静态数据 + 本机进度') })}`;
 
   return `
   ${F.frame()}

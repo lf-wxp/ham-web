@@ -17,7 +17,7 @@
   .md-rl-page {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     font-size: 15px;
     line-height: 1.55;
   }
@@ -60,14 +60,14 @@
     grid-column: 1;
     grid-row: 4;
     max-width: 86ch;
-    margin: 8px 0 0;
+    margin: var(--md-space-2) 0 0;
     color: var(--md-fg-muted);
     font-size: 12px;
     line-height: 1.65;
   }
 
   .md-rl-code {
-    padding: 1px 4px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-border);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-surface-2);
@@ -80,14 +80,14 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
   }
 
   .md-rl-head-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     min-width: 0;
   }
 
@@ -95,7 +95,7 @@
   .md-rl-spines {
     width: 248px;
     max-width: 100%;
-    padding: 8px 10px 7px;
+    padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-sm);
     background-color: var(--md-surface-2);
@@ -104,8 +104,8 @@
   .md-rl-spine {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr);
-    gap: 8px;
-    padding: 4px 0;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) 0;
   }
 
   .md-rl-spine + .md-rl-spine {
@@ -128,7 +128,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
+    gap: var(--md-space-1-5);
   }
 
   .md-rl-spine-name {
@@ -146,9 +146,9 @@
 
   .md-rl-spine-bars {
     display: flex;
-    gap: 2px;
+    gap: var(--md-space-0-5);
     height: 7px;
-    margin: 5px 0 3px;
+    margin: var(--md-space-1) 0 var(--md-space-0-5);
   }
 
   .md-rl-spine-bar {
@@ -170,8 +170,8 @@
   }
 
   .md-rl-spines-foot {
-    margin-top: 5px;
-    padding-top: 5px;
+    margin-top: var(--md-space-1);
+    padding-top: var(--md-space-1);
     border-top: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-3xs);
@@ -182,7 +182,7 @@
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
     align-items: start;
-    gap: 14px;
+    gap: var(--md-space-3-5);
   }
 
   .md-rl-index {
@@ -198,7 +198,7 @@
   }
 
   .md-rl-index-panel .md-panel-head {
-    gap: 8px;
+    gap: var(--md-space-2);
     background-color: var(--md-surface-2);
   }
 
@@ -228,7 +228,7 @@
   .md-rl-index-scroll {
     flex: 1 1 auto;
     min-height: 0;
-    padding: 4px 0 6px;
+    padding: var(--md-space-1) 0 var(--md-space-1-5);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -241,8 +241,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
-    padding: 8px 12px 4px;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-1);
   }
 
   .md-rl-index-vol-key {
@@ -267,10 +267,10 @@
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr) 30px 30px;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     width: 100%;
     height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--md-space-2-5);
     color: inherit;
     text-align: left;
     text-decoration: none;
@@ -333,7 +333,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 6px;
+    gap: var(--md-space-1) var(--md-space-1-5);
   }
 
   .md-rl-index-foot-label {
@@ -346,7 +346,7 @@
   .md-rl-volumes {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--md-space-3-5);
     min-width: 0;
   }
 
@@ -367,8 +367,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 10px 14px;
-    padding: 16px;
+    gap: var(--md-space-2-5) var(--md-space-3-5);
+    padding: var(--md-space-4);
     border-bottom: 1px solid var(--md-border);
   }
 
@@ -398,7 +398,7 @@
   }
 
   .md-rl-vol-title {
-    margin: 4px 0 6px;
+    margin: var(--md-space-1) 0 var(--md-space-1-5);
     color: var(--md-fg);
     font-family: var(--md-font-display);
     font-size: 22px;
@@ -410,7 +410,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 6px;
+    gap: var(--md-space-1) var(--md-space-1-5);
     margin: 0;
     color: var(--md-fg-muted);
     font-size: min(var(--md-text-xs), var(--md-text-2xs));
@@ -426,7 +426,7 @@
     flex: none;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: var(--md-space-2);
     margin-left: auto;
   }
 
@@ -434,7 +434,7 @@
      强描边；共用 `ui::Badge` 的 24 / 12 / 弱描边留给页头静态标签。 */
   .md-rl-vol-side .md-badge {
     height: 22px;
-    padding: 0 7px;
+    padding: 0 var(--md-space-1-5);
     border-color: var(--md-border-strong);
     font-size: var(--md-text-3xs);
   }
@@ -442,7 +442,7 @@
   .md-rl-source {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--md-space-1);
     color: var(--md-accent-ink);
     font-size: min(var(--md-text-xs), var(--md-text-2xs));
     line-height: 1.55;
@@ -457,7 +457,7 @@
   }
 
   .md-rl-vol-cited {
-    padding: 10px 16px 12px;
+    padding: var(--md-space-2-5) var(--md-space-4) var(--md-space-3);
     border-bottom: 1px solid var(--md-border);
     background-color: var(--md-surface-2);
   }
@@ -466,7 +466,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 8px;
+    gap: var(--md-space-1-5) var(--md-space-2);
   }
 
   .md-rl-cited-label {
@@ -490,16 +490,16 @@
   .md-rl-cited-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 7px;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1-5);
   }
 
   .md-rl-cited-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--md-space-1);
     height: 25px;
-    padding: 0 7px;
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     background-color: var(--md-surface);
@@ -514,7 +514,7 @@
     place-items: center;
     min-width: 16px;
     height: 16px;
-    padding: 0 3px;
+    padding: 0 var(--md-space-0-5);
     border-radius: calc(var(--md-r-xs) - 2px);
     background-color: var(--md-accent-wash);
     color: var(--md-accent-ink);
@@ -536,8 +536,8 @@
     display: grid;
     grid-template-columns: 56px minmax(0, 1fr) auto auto;
     align-items: baseline;
-    gap: 4px 10px;
-    padding: 9px 16px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding: var(--md-space-2) var(--md-space-4);
     background-color: var(--md-surface-2);
   }
 
@@ -591,8 +591,8 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 2px;
-    padding: 13px 12px 13px 0;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-3) var(--md-space-3) var(--md-space-3) 0;
     border-right: 1px solid var(--md-border);
     text-align: right;
   }
@@ -620,8 +620,8 @@
   }
 
   .md-rl-art-flag {
-    margin-top: 3px;
-    padding: 0 4px;
+    margin-top: var(--md-space-0-5);
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--md-accent);
     border-radius: calc(var(--md-r-xs) - 2px);
     color: var(--md-accent-ink);
@@ -632,7 +632,7 @@
 
   .md-rl-art-main {
     min-width: 0;
-    padding: 13px 16px;
+    padding: var(--md-space-3) var(--md-space-4);
   }
 
   .md-rl-art-text {
@@ -646,8 +646,8 @@
 
   /* ---------- 引用题目：题号 + 知识点 + 完整题干 + 专项练习 ---------- */
   .md-rl-cites {
-    margin-top: 12px;
-    padding: 9px 12px 4px;
+    margin-top: var(--md-space-3);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-1);
     border-left: 2px solid var(--md-accent);
     border-radius: 0 var(--md-r-sm) var(--md-r-sm) 0;
     background-color: var(--md-surface-2);
@@ -657,8 +657,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    padding-bottom: 7px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-bottom: var(--md-space-1-5);
   }
 
   .md-rl-cites-title {
@@ -689,8 +689,8 @@
   .md-rl-cite {
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
-    gap: 10px;
-    padding: 8px 0;
+    gap: var(--md-space-2-5);
+    padding: var(--md-space-2) 0;
     border-top: 1px solid var(--md-border);
   }
 
@@ -715,8 +715,8 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 10px;
-    margin-top: 4px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    margin-top: var(--md-space-1);
   }
 
   .md-rl-cite-sub {
@@ -733,7 +733,7 @@
   .md-rl-cite-go {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--md-space-0-5);
     color: var(--md-accent-ink);
     font-size: min(var(--md-text-xs), var(--md-text-2xs));
     line-height: 1.55;
@@ -749,8 +749,8 @@
 
   /* ---------- 溯源：一行读完；页尾没有外壳块 ---------- */
   .md-rl-page .md-provenance {
-    gap: 7px;
-    padding: 2px 2px 0;
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-0-5) var(--md-space-0-5) 0;
     line-height: 1.6;
   }
 
@@ -770,7 +770,7 @@
       grid-row: 5;
       align-self: auto;
       justify-self: stretch;
-      margin-top: 8px;
+      margin-top: var(--md-space-2);
       padding-left: 0;
     }
 
@@ -779,7 +779,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
+      gap: var(--md-space-2) var(--md-space-3);
       width: 100%;
     }
 
@@ -798,8 +798,8 @@
     .md-rl-index-scroll {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 10px;
-      padding: 4px 8px 8px;
+      gap: 0 var(--md-space-2-5);
+      padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
       overflow: visible;
     }
 
@@ -808,13 +808,13 @@
     }
 
     .md-rl-index-vol-head {
-      padding: 8px 4px 4px;
+      padding: var(--md-space-2) var(--md-space-1) var(--md-space-1);
     }
 
     .md-rl-ch-row {
       grid-template-columns: 22px minmax(0, 1fr) 28px 30px;
-      gap: 5px;
-      padding: 0 4px;
+      gap: var(--md-space-1);
+      padding: 0 var(--md-space-1);
     }
 
     .md-rl-art {
@@ -834,12 +834,12 @@
 
     .md-rl-index-scroll {
       grid-template-columns: minmax(0, 1fr);
-      padding: 4px 8px 6px;
+      padding: var(--md-space-1) var(--md-space-2) var(--md-space-1-5);
     }
 
     .md-rl-vol-head {
-      gap: 10px;
-      padding: 13px;
+      gap: var(--md-space-2-5);
+      padding: var(--md-space-3);
     }
 
     .md-rl-vol-no {
@@ -860,7 +860,7 @@
     }
 
     .md-rl-vol-cited {
-      padding: 10px 13px;
+      padding: var(--md-space-2-5) var(--md-space-3);
     }
 
     .md-rl-cited-note {
@@ -870,8 +870,8 @@
 
     .md-rl-ch-head {
       grid-template-columns: 44px minmax(0, 1fr);
-      gap: 2px 8px;
-      padding: 8px 13px;
+      gap: var(--md-space-0-5) var(--md-space-2);
+      padding: var(--md-space-2) var(--md-space-3);
     }
 
     .md-rl-ch-head .md-rl-ch-range,
@@ -890,8 +890,8 @@
       flex-direction: row;
       align-items: baseline;
       justify-content: flex-start;
-      gap: 8px;
-      padding: 10px 12px 0;
+      gap: var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-space-3) 0;
       border-right: 0;
       text-align: left;
     }
@@ -905,7 +905,7 @@
     }
 
     .md-rl-art-main {
-      padding: 5px 12px 12px;
+      padding: var(--md-space-1) var(--md-space-3) var(--md-space-3);
     }
 
     .md-rl-art-text {
@@ -914,13 +914,13 @@
     }
 
     .md-rl-cites {
-      padding: 9px 10px 4px;
+      padding: var(--md-space-2) var(--md-space-2-5) var(--md-space-1);
     }
 
     .md-rl-cite {
       grid-template-columns: minmax(0, 1fr);
-      gap: 3px;
-      padding: 8px 0;
+      gap: var(--md-space-0-5);
+      padding: var(--md-space-2) 0;
     }
 
     .md-rl-cite-meta {
@@ -931,13 +931,13 @@
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: start;
-      gap: 2px 7px;
+      gap: var(--md-space-0-5) var(--md-space-1-5);
     }
 
     .md-rl-page .md-provenance-ico {
       grid-row: 1 / span 3;
       align-self: start;
-      margin-top: 2px;
+      margin-top: var(--md-space-0-5);
     }
   }
 }

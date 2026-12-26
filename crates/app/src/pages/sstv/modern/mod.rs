@@ -24,15 +24,15 @@ mod monitor;
 mod notes_panel;
 mod page;
 mod time_axis;
-mod tip_row;
 
 use ham_web_core::sstv::{
   SSTV_CONCEPTS, SSTV_FREQS, SSTV_MODES, SSTV_TIME_MAX, SSTV_TIPS, SstvFamily, sstv_freq_mhz,
 };
-use ham_web_core::text::format_ordinal;
+use ham_web_core::text::format_ordinal as ordinal;
 
 use crate::data::kt_tracked;
 use crate::i18n::{mode_count_text, pair, tf, tp};
+use crate::kit_modern::knowledge_parts::{TipMeta, concept_count_text, tip_count_text};
 
 pub(crate) use page::ModernSstvPage;
 
@@ -72,14 +72,6 @@ pub(super) fn family_key(family: SstvFamily) -> &'static str {
   }
 }
 
-/// 一条操作要点的呈现派生：操作域色相标识与标签 / 关键词词条键。
-/// 标签与关键词都从条文原文摘出，只用于扫读，不是额外参数。
-pub(super) struct TipMeta {
-  pub domain: &'static str,
-  pub label_key: &'static str,
-  pub key_key: &'static str,
-}
-
 /// 与 `SSTV_TIPS` 同序：接收 → 接口 → 空间 → 礼仪。
 pub(super) const TIP_META: [TipMeta; SSTV_TIPS.len()] = [
   TipMeta {
@@ -104,40 +96,16 @@ pub(super) const TIP_META: [TipMeta; SSTV_TIPS.len()] = [
   },
 ];
 
-/// 概念条数的复数文案。
-pub(super) fn concept_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.mdm-concept-count", count, &[&n])
-}
-
 /// 频率条数的复数文案。
 pub(super) fn freq_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.rt-freq-count", count, &[&n])
 }
 
-/// 操作要点条数的复数文案。
-pub(super) fn tip_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.cw-tip-count", count, &[&n])
-}
-
-/// 条目数的复数文案（接收条面板头口径用）。
-pub(super) fn item_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("exam.formula-item-count", count, &[&n])
-}
-
 /// 波段数的复数文案。
 pub(super) fn band_count_text(count: usize) -> String {
   let n = count.to_string();
   tp("knowledge.rt-band-count", count, &[&n])
-}
-
-/// 操作域数的复数文案。
-pub(super) fn domain_count_text(count: usize) -> String {
-  let n = count.to_string();
-  tp("knowledge.rt-domain-count", count, &[&n])
 }
 
 /// 页头读数：`4 概念 · 8 模式 · 5 频率 · 4 条要点`（与设计板同序）。
@@ -192,19 +160,6 @@ pub(super) fn bands_meta_text() -> String {
   )
 }
 
-/// 接收条面板头口径：`4 条 · 4 个操作域`。
-pub(super) fn notes_meta_text() -> String {
-  pair(
-    &item_count_text(SSTV_TIPS.len()),
-    &domain_count_text(TIP_META.len()),
-  )
-}
-
-/// 两位序号（`01`–`08` / `01`–`04`）。
-pub(super) fn ordinal(index: usize) -> String {
-  format_ordinal(index)
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -223,7 +178,6 @@ mod tests {
     assert!(t("knowledge.sv-axis-note").contains("{}"));
     assert_eq!(modes_meta_text(), "8 模式 · 0–270 秒");
     assert_eq!(bands_meta_text(), "5 个波段 · 3.845 → 28.680 MHz");
-    assert_eq!(notes_meta_text(), "4 条 · 4 个操作域");
   }
 
   #[test]

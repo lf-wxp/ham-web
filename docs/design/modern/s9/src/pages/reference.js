@@ -111,7 +111,7 @@ S9.B.reference = () => {
     <div class="s9-row" style="padding: 10px 12px 6px; gap: 8px">
       ${F.label(label)}<span class="s9-note" style="margin-left: auto">${meta}</span>
     </div>
-    ${F.table(heads, rows, { density: 'compact', ...opt })}`;
+    ${F.table(heads, rows, { ariaLabel: label, density: 'compact', ...opt })}`;
 
   return `
   ${F.frame()}
@@ -128,16 +128,16 @@ S9.B.reference = () => {
     </div>
 
     ${F.panel('', '', `
-      <div class="s9-panel-body" style="padding: 0; overflow-x: auto">
+      <ham-scroll-region data-scroll-label="操作证权限" style="overflow-x: auto">
         <div style="min-width: 480px">
-          ${F.table(['类别', '可用频段', '功率上限', '说明'], licence, { density: 'compact' })}
-          <div class="s9-row" style="padding: 8px 12px; border-top: 1px solid var(--line)">
+          ${F.table(['类别', '可用频段', '功率上限', '说明'], licence, { ariaLabel: '操作证权限', density: 'compact' })}
+          <div class="s9-row" style="padding: 8px 14px; border-top: 1px solid var(--line)">
             ${F.note('来自 core::reference::LICENSE_CLASSES：功率上限按 30 MHz 上下两侧分别给值，B / C 两类的差别只在短波段。')}
             <span class="s9-row" style="margin-left: auto; gap: 6px">${F.badge('静态数据', 'info')}</span>
           </div>
         </div>
-      </div>
-    `, { attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('操作证权限 / LICENSE CLASSES', 'A / B / C · 3 条') })}
+      </ham-scroll-region>
+    `, { attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('操作证权限 / LICENSE CLASSES', 'A / B / C · 3 条') })}
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(4)}>
       ${F.panel('', '', `
@@ -155,66 +155,64 @@ S9.B.reference = () => {
             ${F.tile('S · 强度', '1–9', 'Strength', { attrs: `style="flex: 1 1 0"` })}
             ${F.tile('T · 音调', '1–9', 'Tone', { attrs: `style="flex: 1 1 0"` })}
           </div>
-          <div class="s9-panel-body" style="padding: 0">${F.table(['段', '级', '含义'], rst, { density: 'compact' })}</div>
+          ${F.table(['段', '级', '含义'], rst, { ariaLabel: 'RST 信号报告', density: 'compact' })}
           ${F.note('话音常用 RS；CW 用 RST。分级来自 core::reference::RST_SCALES（R 5 级 / S 9 级 / T 9 级，页面逐级全列）。')}
         `, { bodyClassName: 's9-stack', head: F.panelHead('RST 信号报告 / RST', 'R 1–5 · S 1–9 · T 1–9') })}
     </div>
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(5)}>
       ${F.panel('', '', `
-        <div class="s9-panel-body" style="padding: 0">
+        <div>
           ${tableBlock('换算 / CONVERSION', '8 条 · 全表', ['换算', '公式', '说明'], levels, { monoFirstCol: false, monoCols: [1] })}
         </div>
-        <div class="s9-panel-body" style="padding: 0; border-top: 1px solid var(--line)">
+        <div style="border-top: 1px solid var(--line)">
           ${tableBlock('功率 / POWER', '11 行 · 含操作证上限', ['功率', '电平', '说明'], power)}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('换算表是全表（8 条）；功率表完整 11 行见 core::reference::POWER_DBM_TABLE。107 与 113 是 50Ω 下的取整偏移。')}
         </div>
-      `, { rawBody: true, head: F.panelHead('电平 / LEVELS', '50 Ω · dBm / dBμV / 电动势') })}
+      `, { bodyClassName: '', head: F.panelHead('电平 / LEVELS', '50 Ω · dBm / dBμV / 电动势') })}
 
       ${F.panel('', '', `
-        <div class="s9-panel-body" style="padding: 0">
-          ${F.table(['标识', '名称', '说明'], emission, { density: 'compact' })}
+        <div>
+          ${F.table(['标识', '名称', '说明'], emission, { ariaLabel: '发射类别', density: 'compact' })}
         </div>
-        <div class="s9-panel-body" style="padding: 0; border-top: 1px solid var(--line)">
+        <div style="border-top: 1px solid var(--line)">
           ${tableBlock('标识的构成 / DESIGNATION', '必要带宽 + 3 位类别 + 附加特性', ['组成', '含义 / 示例'], designation, { monoFirstCol: false })}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('表中 6 项是常见类别，完整 18 项见 core::reference::EMISSION_TYPES；构成取自 EMISSION_DESIGNATION。')}
         </div>
-      `, { rawBody: true, head: F.panelHead('发射类别 / EMISSION', 'ITU 标识 · 18 项') })}
+      `, { bodyClassName: '', head: F.panelHead('发射类别 / EMISSION', 'ITU 标识 · 18 项') })}
     </div>
 
     <div class="s9-cols" style="--cols: 7fr 5fr; align-items: start" ${S9.attrI(6)}>
       ${F.panel('', '', `
-        <div class="s9-panel-body" style="padding: 0">
-          ${F.table(['场景', '短句', '中文'], phrases, { density: 'compact', monoFirstCol: false, monoCols: [1] })}
+        <div>
+          ${F.table(['场景', '短句', '中文'], phrases, { ariaLabel: '通联英语短句', density: 'compact', monoFirstCol: false, monoCols: [1] })}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('来自 core::reference::PHRASES；短句保留英文原文，中文只作释义，不替换朗读文本。')}
         </div>
-      `, { rawBody: true, head: F.panelHead('通联英语短句 / PHRASES', '场景 / 短句 / 中文 · 7 条') })}
+      `, { bodyClassName: '', head: F.panelHead('通联英语短句 / PHRASES', '场景 / 短句 / 中文 · 7 条') })}
 
       ${F.panel('', '', `
-        <div class="s9-panel-body" style="padding: 0">
-          ${F.table(['前缀', '倍数', '示例'], prefixes, { density: 'compact' })}
+        <div>
+          ${F.table(['前缀', '倍数', '示例'], prefixes, { ariaLabel: '单位前缀', density: 'compact' })}
         </div>
         <div class="s9-row" style="padding: 8px 12px">
           ${F.note('来自 core::reference::UNIT_PREFIXES；示例专挑容易算错的换算（mW / MW、kHz / MHz）。')}
         </div>
-      `, { rawBody: true, head: F.panelHead('单位前缀 / PREFIXES', 'SI · 10⁻¹² – 10⁹') })}
+      `, { bodyClassName: '', head: F.panelHead('单位前缀 / PREFIXES', 'SI · 10⁻¹² – 10⁹') })}
     </div>
 
     ${F.panel('', '', `
-      <div class="s9-panel-body" style="padding: 0">
-        ${F.table(['领域', '来源', '说明'], sources, { density: 'compact', monoFirstCol: false })}
+        ${F.table(['领域', '来源', '说明'], sources, { ariaLabel: '依据与核对', density: 'compact', monoFirstCol: false })}
         <div class="s9-row" style="padding: 8px 12px; border-top: 1px solid var(--line)">
           ${F.note('全部条目来自 ham_web_core::reference 的编译期常量；页面不写第二份表。核对日期由 core::provenance 提供（YYYY-MM）。')}
           <span class="s9-row" style="margin-left: auto; gap: 6px">${F.badge('静态数据', 'info')}${F.badge('无需后端', 'green')}</span>
         </div>
-      </div>
-    `, { attrs: `${S9.attrI(7)}`, rawBody: true, head: F.panelHead('依据与核对 / SOURCE', '静态常量 · 无需后端') })}
+      `, { flush: true, attrs: `${S9.attrI(7)}`, head: F.panelHead('依据与核对 / SOURCE', '静态常量 · 无需后端') })}
 
     ${F.panel('', '', `
         ${F.table(['维度', '内容'], [['共享骨架', '分组胶囊 → 紧凑对照表 → 依据与核对'], ['组件规范', 'F.table · F.chip · F.tile · F.badge'], ['差异清单', '操作证 / 分区 / RST / 发射类别 / 电平 / 前缀 / 短语 / 来源八块；分区与地图交互只在本页。'], ['覆盖路由', '14 条 · 逐项见 s9-console-page-coverage.md §6']], { density: 'compact', monoFirstCol: false })}

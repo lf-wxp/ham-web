@@ -587,7 +587,7 @@ S9.amtScope = () => {
       <p>极坐标图展示归一化辐射方向。方位角图：偶极子 E 面呈「8」字形（最大辐射垂直于振子）、H 面水平全向，三单元 Yagi 前向主瓣、后瓣显著被抑制，方形 / 三角环水平面近似全向（方向性很弱）。仰角图：垂直天线低仰角（适合 DX）、水平环高仰角（适合 NVIS 近距通信）；选「偶极子（架高可调）」可拖动架高滑块，观察主瓣随架高变化——低架朝上、高架压低仰角。</p>
     </div>
     <div class="s9-amt-foot">${F.note('11 型名称逐字照录 PatternKind::label()；曲线按 core 的 gain() / dipole_elevation() 公式采样并归一化，环 0.25–1.00 是线性归一化增益。读法格只摘原文与 core 注释里的词与数字；不是仿真结果，没有阻抗 / 增益读数。')}</div>
-  `, { className: 's9-amt-scope-panel', attrs: `aria-labelledby="amt-scope-h" ${S9.attrI(3)}`, rawBody: true, tag: 'section', head: F.panelHead('01 方向图 / PATTERN SCOPE', `${S9.AMT_COUNT.patterns} 型 · 7 方位 + ${S9.AMT_COUNT.elevation} 仰角 · 归一化`) })}`;
+  `, { className: 's9-amt-scope-panel', attrs: `aria-labelledby="amt-scope-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('01 方向图 / PATTERN SCOPE', `${S9.AMT_COUNT.patterns} 型 · 7 方位 + ${S9.AMT_COUNT.elevation} 仰角 · 归一化`) })}`;
 };
 
 /* ---------- 02 三联尺寸估算 ---------- */
@@ -701,7 +701,7 @@ S9.amtEstimate = () => {
       <span role="listitem"><b>引向器</b> 0–5 · 0 时只剩反射器 + 激励</span>
     </div>
     <div class="s9-amt-foot">${F.note('读数按 antenna_design 的 yagi_dims / vertical_dims 与旧页偶极公式在默认输入下计算（两位小数）；不补 0、不四舍五入成整米。三个估算器互不联动，与旧页一致。')}</div>
-  `, { className: 's9-amt-est-panel', attrs: `aria-labelledby="amt-est-h" ${S9.attrI(4)}`, rawBody: true, tag: 'section', head: F.panelHead('02 尺寸估算 / DIMENSION WORKBENCH', '3 个估算器 · 本地公式 · 随输入即时') })}`;
+  `, { className: 's9-amt-est-panel', attrs: `aria-labelledby="amt-est-h" ${S9.attrI(4)}`, flush: true, tag: 'section', head: F.panelHead('02 尺寸估算 / DIMENSION WORKBENCH', '3 个估算器 · 本地公式 · 随输入即时') })}`;
 };
 
 /* ---------- 03 软件与流程 ---------- */
@@ -744,7 +744,7 @@ S9.amtSoftwarePanel = () => `${F.panel('', '', `
     </div>
   </div>
   <div class="s9-amt-foot">${F.note('4 款软件与 4 步流程逐字照录 core；软件台账的序号、流程的 words 与右侧回路箭头是呈现派生，不改写原文。')}</div>
-`, { className: 's9-amt-sw-panel', attrs: `aria-labelledby="amt-sw-h" ${S9.attrI(5)}`, rawBody: true, tag: 'section', head: F.panelHead('03 软件与流程 / SOFTWARE &amp; WORKFLOW', `${S9.AMT_COUNT.software} 款软件 · ${S9.AMT_COUNT.steps} 步流程 · 原文照录`) })}`;
+`, { className: 's9-amt-sw-panel', attrs: `aria-labelledby="amt-sw-h" ${S9.attrI(5)}`, flush: true, tag: 'section', head: F.panelHead('03 软件与流程 / SOFTWARE &amp; WORKFLOW', `${S9.AMT_COUNT.software} 款软件 · ${S9.AMT_COUNT.steps} 步流程 · 原文照录`) })}`;
 
 /* ---------- 04 要点与工具 ---------- */
 S9.amtNotes = () => `${F.panel('', '', `
@@ -772,7 +772,7 @@ S9.amtNotes = () => `${F.panel('', '', `
     </div>
   </div>
   <div class="s9-amt-foot">${F.note('4 条要点逐字照录 MODELING_TIPS；T1–T4、短标签与关联工具台账是呈现派生，不补做法、数值或新的工具。')}</div>
-`, { className: 's9-amt-notes-panel', attrs: `aria-labelledby="amt-notes-h" ${S9.attrI(6)}`, rawBody: true, tag: 'section', head: F.panelHead('04 要点与工具 / NOTES &amp; TOOLS', `${S9.AMT_COUNT.tips} 条原文 · ${S9.AMT_COUNT.tools} 个关联计算器`) })}`;
+`, { className: 's9-amt-notes-panel', attrs: `aria-labelledby="amt-notes-h" ${S9.attrI(6)}`, flush: true, tag: 'section', head: F.panelHead('04 要点与工具 / NOTES &amp; TOOLS', `${S9.AMT_COUNT.tips} 条原文 · ${S9.AMT_COUNT.tools} 个关联计算器`) })}`;
 
 /* ---------- 页尾 ---------- */
 S9.amtAfter = () => `${F.panel('', '', `
@@ -800,7 +800,7 @@ S9.amtAfter = () => `${F.panel('', '', `
       <p class="s9-note">AntennaModelingPage 只挂 PageHeader / PageContainer 与各内容区块，未使用 ProvenanceNote；软件、流程与要点均为编译期常量。设计不补一条没有来源戳的「依据」。</p>
     </div>
   </div>
-`, { className: 's9-amt-after', attrs: `aria-labelledby="amt-after-h" ${S9.attrI(7)}`, rawBody: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块 + 1 条说明') })}`;
+`, { className: 's9-amt-after', attrs: `aria-labelledby="amt-after-h" ${S9.attrI(7)}`, flush: true, tag: 'section', head: F.panelHead('页尾 / AFTER', '路由外壳 · 2 块 + 1 条说明') })}`;
 
 /* ---------- 状态 / 版式 / 契约 / 改版 / 族级（板专用） ---------- */
 S9.amtStates = () => {
@@ -843,7 +843,7 @@ S9.amtLayouts = () => {
       ${card('窄屏 / 手机', 'gold', '≤ 720px', '页头、读数、方向图、估算、软件、流程、要点全部单列；轨道 2 列 chips；图 ≤ 320；页尾单列；中文不截断，0 横向溢出。')}
     </div>
     <div class="s9-amt-layouts-foot">${F.note('方向图台在 720 以下仍保留 11 型轨道（2 列 chips），不把 11 个型式收进下拉；切换用原生 radio + label，键盘 Tab / 方向键可用。')}</div>
-  `, { className: 's9-amt-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-amt-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 };
 
 S9.amtContract = () => {
@@ -880,7 +880,7 @@ S9.amtContract = () => {
     ${F.note(contract.note)}
     ${F.note(`${S9.AMT_COUNT.entries} 个条目位 = 4 软件名 + 4 类型位 + 4 软件说明 + 4 步骤名 + 4 步骤说明 + 4 条要点；知识库词典 ${S9.AMT_COUNT.i18n} 组键（「免费」等重复）。11 型方向图名称逐字照录 core；曲线、三态小图、读法格与几何草图都是版式层，不改写任何原文或读数。`)}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。区块英文小标（MODEL PIPELINE / PATTERN SCOPE / DIMENSION WORKBENCH）是设计标注，不是产品译文。')}
-  `, { className: 's9-amt-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-amt-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 };
 
 S9.amtChanged = () => {
@@ -902,7 +902,7 @@ S9.amtChanged = () => {
       ${F.table(['维度', '旧页', '新页'], rows, { density: 'compact' })}
     </div>
     ${F.note('旧页高度与逐项对照见 docs/design/modern/s9-antenna-modeling-page-redesign.md §1.2、§6；本页只改呈现，不改任何数据、公式与外壳行为。')}
-  `, { className: 's9-amt-changed', rawBody: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
+  `, { className: 's9-amt-changed', flush: true, head: F.panelHead('改版对照 / WHAT CHANGED', '旧页 → 新页 · 10 条') })}`;
 };
 
 S9.amtFamily = () => `${F.panel('', '', `
@@ -920,7 +920,7 @@ S9.amtFamily = () => `${F.panel('', '', `
     )}
   </div>
   ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-`, { className: 's9-amt-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TOOLS-SIG', '天线知识 · 静态速查 + 本地公式') })}`;
+`, { className: 's9-amt-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · TOOLS-SIG', '天线知识 · 静态速查 + 本地公式') })}`;
 
 /* ---------- 页面板 ---------- */
 S9.B.pg_antenna_modeling = () => `

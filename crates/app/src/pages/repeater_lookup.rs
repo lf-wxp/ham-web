@@ -272,7 +272,11 @@ pub fn RepeaterLookup() -> impl IntoView {
                 &[&(c).to_string(), &(list.len()).to_string()],
               )}
             </div>
-            <Table class="min-w-[720px]" density=crate::ui::TableDensity::Compact>
+            <Table
+              aria_label=crate::ui::TextValue::i18n("radio.repeater-database-lookup")
+              class="min-w-[720px]"
+              density=crate::ui::TableDensity::Compact
+            >
               <TableHead>
                 <TableRow>
                   <TableHeader class=crate::kit::table_cell_class("")>{move || t("log.callsign")}</TableHeader>

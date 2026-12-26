@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use super::super::drills::use_abbrev;
 use crate::data::core_text_tracked;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernPanel;
+use crate::kit_modern::{JudgeTone, ModernJudgeScores, ModernPanel};
 use crate::ui::{Button, Size, TextValue, Variant};
 
 const LETTERS: [&str; 4] = ["A", "B", "C", "D"];
@@ -85,11 +85,7 @@ pub(super) fn MorseAbbrev() -> impl IntoView {
         </div>
         <div
           class="md-morse-verdict"
-          data-tone=move || match feedback.get() {
-            None => "idle",
-            Some(true) => "right",
-            Some(false) => "wrong",
-          }
+          data-tone=move || JudgeTone::from(feedback.get()).attr()
           role="status"
           aria-live="polite"
         >
@@ -113,16 +109,10 @@ pub(super) fn MorseAbbrev() -> impl IntoView {
           })}
         </div>
         <div class="md-morse-drill-foot">
-          <span class="md-morse-score" data-tone="right">
-            <i aria-hidden="true"></i>
-            {move || t("exam.correct-label")}
-            <b class="md-mono">{move || quiz.with(|q| q.correct)}</b>
-          </span>
-          <span class="md-morse-score" data-tone="wrong">
-            <i aria-hidden="true"></i>
-            {move || t("exam.wrong-label")}
-            <b class="md-mono">{move || quiz.with(|q| q.wrong)}</b>
-          </span>
+          <ModernJudgeScores
+            correct=Signal::derive(move || quiz.with(|q| q.correct))
+            wrong=Signal::derive(move || quiz.with(|q| q.wrong))
+          />
           <Button variant=Variant::Ghost size=Size::Sm on_click=drill.next>
             {move || t("exam.next")}
           </Button>

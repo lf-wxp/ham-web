@@ -222,7 +222,7 @@ S9.B.pg_weather_sat = () => {
   const sequence = `${F.panel('', '', `
     <div class="s9-ws-steps">${guide.map(stepCard).join('')}</div>
     <div class="s9-ws-panel-foot">${F.note('节点序号取自 core 标题的 ①–⑤，标题正文只保留名称；描述与链接逐条照录（只有 ③ / ④ / ⑤ 带原字段的 /sdr、/satellites、/apt-decoder）。相位标签（准备 / 守听 / 录制）是呈现分组，不新增步骤，也不给无链接的步骤补按钮。')}</div>
-  `, { className: 's9-ws-sequence', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('过境序列 / PASS SEQUENCE', `${guide.length} 步 · 1 个 10–15 分钟窗口`) })}`;
+  `, { className: 's9-ws-sequence', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('过境序列 / PASS SEQUENCE', `${guide.length} 步 · 1 个 10–15 分钟窗口`) })}`;
 
   const mark = ([from, to], meta) => (to > from
     ? `<i class="s9-ws-mark s9-ws-mark--range" style="left:${from}%;width:${(to - from).toFixed(2)}%"></i>`
@@ -268,7 +268,7 @@ S9.B.pg_weather_sat = () => {
   const rack = `${F.panel('', '', `
     <div class="s9-ws-bands">${bands.map(bandBlock).join('')}</div>
     <div class="s9-ws-panel-foot">${F.note('名称 / 信号 / 频点 / 说明逐字照录 core；分组只按 137 MHz 与 1.7 GHz 两个频段排列。频点尺按数值线性换算（137.000–138.000 / 1690–1710 MHz），区间条目画成条；位置不代表带宽、占用、信号强度或可用性。「历史参考」取自 NOAA-18 说明原文。')}</div>
-  `, { className: 's9-ws-rack', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('卫星架 / SAT RACK', `${sats.length} 颗 · 2 个频段`) })}`;
+  `, { className: 's9-ws-rack', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('卫星架 / SAT RACK', `${sats.length} 颗 · 2 个频段`) })}`;
 
   const termCard = (c) => `<article class="s9-ws-term" data-tone="${c.tone}">
     <div class="s9-ws-term-glyph" aria-hidden="true">${S9.wsGlyph(c.glyph)}</div>
@@ -284,7 +284,7 @@ S9.B.pg_weather_sat = () => {
   const terms = `${F.panel('', '', `
     <div class="s9-ws-term-grid">${concepts.map(termCard).join('')}</div>
     <div class="s9-ws-panel-foot">${F.note('术语标签（模拟 / 数字 / 短波 / 天线）取自各自说明；图示只表达概念形态，不表示真实带宽、速率或天线尺寸。')}</div>
-  `, { className: 's9-ws-terms', rawBody: true, head: F.panelHead('术语 / TERMS', `${concepts.length} 概念 · 术语与说明逐字照录`) })}`;
+  `, { className: 's9-ws-terms', flush: true, head: F.panelHead('术语 / TERMS', `${concepts.length} 概念 · 术语与说明逐字照录`) })}`;
 
   const condRow = (text, i) => {
     const meta = S9.WS_TIP_META[i];
@@ -303,7 +303,7 @@ S9.B.pg_weather_sat = () => {
   const conditions = `${F.panel('', '', `
     <div class="s9-ws-cond-list">${tips.map(condRow).join('')}</div>
     <div class="s9-ws-panel-foot">${F.note('四条条文逐字照录；域标签与关键词取自条文原文，仅用于扫读。接收条件不是待办，不保存勾选状态。')}</div>
-  `, { className: 's9-ws-conds', rawBody: true, head: F.panelHead('接收条件 / RX CONDITIONS', `${tips.length} 条 · 设备 / 软件 / 时机 / 场地`) })}`;
+  `, { className: 's9-ws-conds', flush: true, head: F.panelHead('接收条件 / RX CONDITIONS', `${tips.length} 条 · 设备 / 软件 / 时机 / 场地`) })}`;
 
   const deck = `<div class="s9-ws-deck">${terms}${conditions}</div>`;
 
@@ -329,7 +329,7 @@ S9.B.pg_weather_sat = () => {
       </div>
     </div>
     <div class="s9-ws-panel-foot">${F.note('页尾块由 main_content.rs 追加，不属于本页数据契约；本板只标位置，不复制题库题目，也不画假按钮。')}</div>
-  `, { className: 's9-ws-after', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
+  `, { className: 's9-ws-after', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('页尾 / AFTER', '路由外壳 · 行为不变') })}`;
 
   const wire = (kind) => `<div class="s9-ws-wire" data-layout="${kind}" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span>
@@ -350,7 +350,7 @@ S9.B.pg_weather_sat = () => {
       ${layoutCard('页尾', 'gold', '题库驱动', '自测 3 题与相关主题由路由外壳追加；题库无候选时自测整块不出现。', 'after')}
     </div>
     <div class="s9-ws-layouts-foot">${F.note('本页无输入、判分、筛选、详情、排序或本地存储，因此没有加载 / 错误 / 空态可画；「状态」只有版式重排与页尾外壳块的可见性。页内唯一动作是跳转链接与 APT 解码入口。')}</div>
-  `, { className: 's9-ws-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-ws-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '3 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-ws-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -377,7 +377,7 @@ S9.B.pg_weather_sat = () => {
     ${F.note(contract.note)}
     ${F.note('频段分组、频点尺、相位标签、术语标签 / 图示、接收条件的域与关键词、过境窗图形都是版式层：core 只有卫星 / 概念 / 要点 / 步骤四组原文；派生层不改写任何读数。')}
     ${F.note('页尾自测 / 相关主题由路由外壳追加，不属于本页数据契约；本页不请求题库、不读存档。')}
-  `, { className: 's9-ws-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-ws-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-ws-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -394,7 +394,7 @@ S9.B.pg_weather_sat = () => {
       )}
     </div>
     ${F.note('族级矩阵只作组件契约参考，不作为页面覆盖口径；数据来源见上方数据契约面板。')}
-  `, { className: 's9-ws-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
+  `, { className: 's9-ws-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-MD', 'modes 族 · 模式知识') })}`;
 
   return `
   ${F.frame()}

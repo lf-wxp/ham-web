@@ -166,7 +166,7 @@ S9.B.pg_mistake_topics = () => {
         <div class="s9-atlas-domains">${domains.map(domainBlock).join('')}</div>
         <div class="s9-atlas-sample">示意样本 · 非业务读数；热度按 heat_level / heat_percent 口径展示，正确率取 study-stats 累计值。</div>
       </div>
-    `, { className: 's9-atlas-panel', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('域 × 知识点 / ERROR ATLAS', '按错题数从多到少') })}
+    `, { className: 's9-atlas-panel', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('域 × 知识点 / ERROR ATLAS', '按错题数从多到少') })}
 
     ${F.panel('', '', `
       <div class="s9-atlas-empty-body">
@@ -176,7 +176,7 @@ S9.B.pg_mistake_topics = () => {
         <span class="s9-note">去「练习」「模拟考试」或「闪卡」作答后，答错的题目会自动收进这里。</span>
         <span class="s9-note">只有带分类码的错题会参与归因；其余错题见「全部错题」。</span>
       </div>
-    `, { attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('空态 / EMPTY STATE', '无归因错题时') })}
+    `, { attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('空态 / EMPTY STATE', '无归因错题时') })}
 
     ${F.panel('', '', `
         <div class="s9-atlas-contract-table" tabindex="0" role="region" aria-label="数据契约表">

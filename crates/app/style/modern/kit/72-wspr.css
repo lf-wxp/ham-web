@@ -101,8 +101,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1-5) var(--md-space-2-5);
     border-bottom: 1px solid var(--md-border);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
@@ -110,7 +110,7 @@
   }
 
   .md-wp-link-figure {
-    padding: 2px 8px 0;
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
   }
 
   /* SVG 由 `WpGlobeSvg` 按自身宽度重绘：宽度铺满、高度随 `viewBox` 封顶 150px。 */
@@ -218,9 +218,9 @@
   .md-wp-link-read span {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0;
     min-width: 0;
-    padding: 6px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2);
     border-left: 1px solid var(--md-border);
   }
 
@@ -252,7 +252,7 @@
 
   .md-wp-link-note {
     margin: 0;
-    padding: 7px 10px 9px;
+    padding: var(--md-space-1-5) var(--md-space-2-5) var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     line-height: 1.5;
@@ -260,23 +260,14 @@
 
   /* ---------- 01 核心概念 ---------- */
   .md-wp-concept-grid {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 26px;
-    padding: 14px 16px 0;
+    gap: var(--md-space-6);
+    padding: var(--md-space-3-5) var(--md-space-4) 0;
   }
 
   .md-wp-concept {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    padding: 12px 13px 13px;
-    border: 1px solid var(--md-border);
-    border-top: 2px solid var(--wp-tone);
-    border-radius: var(--md-r-ctl);
-    background-color: var(--md-surface-2);
+    border-top-color: var(--wp-tone);
   }
 
   /* 连线只表读法顺序，不是流程或依赖；画在后一张卡左侧，像设计板一样落在 26px 卡缝里，
@@ -303,22 +294,8 @@
     transform: rotate(45deg);
   }
 
-  .md-wp-c-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
   .md-wp-c-no {
     color: var(--wp-ink);
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  .md-wp-c-en {
-    color: var(--md-fg-muted);
-    font-size: 10px;
-    letter-spacing: .05em;
   }
 
   .md-wp-c-glyph {
@@ -333,42 +310,32 @@
   }
 
   .md-wp-concept h3 {
-    margin: 0;
     color: var(--md-fg);
     font-size: 18px;
     line-height: 1.3;
   }
 
   .md-wp-concept p {
-    margin: 0;
     color: var(--md-fg);
     font-size: 13px;
     line-height: 1.65;
-    text-wrap: pretty;
     overflow-wrap: break-word;
   }
 
   .md-wp-c-read {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 8px;
+    gap: var(--md-space-1-5);
+    padding-top: var(--md-space-2);
     border-top: 1px solid var(--md-border);
   }
 
   .md-wp-c-read-k {
     flex: none;
-    color: var(--md-fg-muted);
-    font-size: var(--md-text-xs);
   }
 
   .md-wp-c-read b {
     min-width: 0;
     margin-left: auto;
     color: var(--wp-ink);
-    font-size: var(--md-text-xs);
-    font-weight: 600;
     line-height: 1.4;
     text-align: right;
     overflow-wrap: anywhere;
@@ -380,7 +347,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
-    padding: 16px 16px 0;
+    padding: var(--md-space-4) var(--md-panel-pad) 0;
     list-style: none;
   }
 
@@ -397,7 +364,7 @@
   .md-wp-step {
     position: relative;
     min-width: 0;
-    padding: 0 12px 13px;
+    padding: 0 var(--md-space-3) var(--md-space-3);
     border-left: 1px solid var(--md-border);
   }
 
@@ -416,7 +383,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--md-space-1-5);
     height: 34px;
   }
 
@@ -449,7 +416,7 @@
   }
 
   .md-wp-step h3 {
-    margin: 6px 0 3px;
+    margin: var(--md-space-1-5) 0 var(--md-space-0-5);
     color: var(--md-fg);
     font-size: 16px;
     line-height: 1.3;
@@ -467,8 +434,8 @@
   .md-wp-step-src {
     display: inline-block;
     max-width: 100%;
-    margin-top: 7px;
-    padding: 1px 6px;
+    margin-top: var(--md-space-1-5);
+    padding: 0 var(--md-space-1-5);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
     color: var(--md-fg-muted);
@@ -486,9 +453,10 @@
   .md-wp-power {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 14px 16px;
-    border-right: 1px solid var(--md-border);
+    gap: var(--md-space-1-5);
+    padding: var(--md-space-3-5) var(--md-panel-pad);
+    /* 右分隔线用 inset 阴影，避免左侧贴边时自身 border 与面板边框叠线。 */
+    box-shadow: inset -1px 0 0 var(--md-border);
     background-color: var(--md-surface-2);
   }
 
@@ -496,7 +464,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
     letter-spacing: .04em;
@@ -505,8 +473,8 @@
   .md-wp-power-read {
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    margin-top: 2px;
+    gap: 0;
+    margin-top: var(--md-space-0-5);
   }
 
   .md-wp-power-zero {
@@ -532,7 +500,7 @@
   .md-wp-power-scale {
     position: relative;
     height: 30px;
-    margin-top: 6px;
+    margin-top: var(--md-space-1-5);
     border-bottom: 1px solid var(--md-border-strong);
   }
 
@@ -562,32 +530,24 @@
   .md-wp-power-foot {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--md-space-2);
     color: var(--md-fg-muted);
     font-size: var(--md-text-xs);
   }
 
   .md-wp-power-note {
     margin: auto 0 0;
-    padding-top: 10px;
+    padding-top: var(--md-space-2-5);
     color: var(--md-fg);
     font-size: var(--md-text-xs);
     line-height: 1.55;
     text-wrap: pretty;
   }
 
-  .md-wp-notes {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .md-wp-note {
-    display: grid;
     grid-template-columns: 28px minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 4px 10px;
-    padding: 12px 16px 13px;
+    gap: var(--md-space-1) var(--md-space-2-5);
+    padding: var(--md-space-3) var(--md-space-4) var(--md-space-3);
     border-top: 1px solid var(--md-border);
   }
 
@@ -597,30 +557,23 @@
 
   .md-wp-note-no {
     color: var(--md-fg-muted);
-    font-size: 11px;
     line-height: 1.7;
   }
 
-  .md-wp-note-main {
-    min-width: 0;
-  }
-
   .md-wp-note-top {
-    display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 7px;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
   }
 
   .md-wp-note-tag {
     color: var(--wp-ink);
     font-size: var(--md-text-sm);
-    font-weight: 600;
     line-height: 1.5;
   }
 
   .md-wp-note-flag {
-    padding: 1px 5px;
+    padding: 0 var(--md-space-1);
     border: 1px solid var(--wp-tone);
     border-radius: var(--md-r-xs);
     color: var(--wp-ink);
@@ -629,20 +582,15 @@
   }
 
   .md-wp-note p {
-    margin: 2px 0 0;
+    margin: var(--md-space-0-5) 0 0;
     color: var(--md-fg);
-    font-size: 13.5px;
-    line-height: 1.65;
-    text-wrap: pretty;
     overflow-wrap: break-word;
   }
 
   .md-wp-note-key {
-    padding-top: 2px;
+    padding-top: var(--md-space-0-5);
     color: var(--wp-ink);
-    font-size: var(--md-text-xs);
     line-height: 1.6;
-    text-align: right;
     white-space: nowrap;
   }
 
@@ -670,7 +618,7 @@
 
     .md-wp-concept-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 22px;
+      gap: var(--md-space-5);
     }
 
     .md-wp-concept + .md-wp-concept::before {
@@ -691,7 +639,7 @@
     /* 分隔线由网格间隙露出底色，换列时不依赖站号的奇偶。 */
     .md-wp-path {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1px;
+      gap: 0;
       padding: 0;
       background-color: var(--md-border);
     }
@@ -701,7 +649,7 @@
     }
 
     .md-wp-step {
-      padding: 12px 16px;
+      padding: var(--md-space-3) var(--md-space-4);
       border-left: 0;
       background-color: var(--md-surface);
     }
@@ -721,10 +669,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: end;
-      gap: 2px 10px;
-      padding: 10px 13px;
+      gap: var(--md-space-0-5) var(--md-space-2-5);
+      padding: var(--md-space-2-5) var(--md-panel-pad);
       border-right: 0;
       border-bottom: 1px solid var(--md-border);
+      box-shadow: none;
     }
 
     .md-wp-power-head {
@@ -734,7 +683,7 @@
     .md-wp-power-read {
       flex-direction: row;
       align-items: baseline;
-      gap: 8px;
+      gap: var(--md-space-2);
       margin: 0;
     }
 
@@ -757,13 +706,13 @@
 
     .md-wp-note {
       grid-template-columns: 24px minmax(0, 1fr);
-      gap: 3px 8px;
-      padding: 11px 13px 12px;
+      gap: var(--md-space-0-5) var(--md-space-2);
+      padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
     }
 
     .md-wp-note-key {
       grid-column: 2;
-      padding-top: 3px;
+      padding-top: var(--md-space-0-5);
       text-align: left;
       white-space: normal;
     }
@@ -782,7 +731,7 @@
     }
 
     .md-wp-link-read span {
-      padding-inline: 8px;
+      padding-inline: var(--md-space-2);
     }
 
     .md-wp-link-read b {
@@ -798,11 +747,11 @@
     }
 
     .md-wp-concept-grid {
-      padding: 12px 13px 0;
+      padding: var(--md-space-3) var(--md-space-3) 0;
     }
 
     .md-wp-step {
-      padding-inline: 13px;
+      padding-inline: var(--md-space-3);
     }
   }
 
@@ -824,7 +773,7 @@
     /* 面板口径折到标题下一行，不藏起来。 */
     .md-wp-page .md-panel-head {
       flex-wrap: wrap;
-      row-gap: 2px;
+      row-gap: var(--md-space-0-5);
     }
 
     /* 高于共享规则 `.md-wp-page.md-page .md-panel-head-meta` 的 `flex: 0 1 auto`，口径折到下一行。 */

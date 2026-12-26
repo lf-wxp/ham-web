@@ -27,13 +27,16 @@ pub fn ModernTableBlock(
   /// 单元格垂直居中：读数 / 进度类表格（每一格都是单行）传 `true`；带长备注的表格保持默认顶对齐。
   #[prop(optional)]
   middle: bool,
+  /// 并排双表 / 卡片内小表：留在正文内距里，不按面板主表贴到左右内沿。
+  #[prop(optional)]
+  inset: bool,
   /// `<tbody>` 里的行。
   children: Children,
 ) -> impl IntoView {
   // 标题同时要进表格的无障碍名，复制一份 `Signal`（`Signal` 是 Copy）。
   let table_name = label;
   view! {
-    <div class="md-table-block">
+    <div class="md-table-block" data-inset=inset.then_some("true")>
       <div class="md-table-block-head">
         <span class="md-label">{move || label.get()}</span>
         {meta.map(|m| view! { <span class="md-label md-card-meta">{move || m.get()}</span> })}

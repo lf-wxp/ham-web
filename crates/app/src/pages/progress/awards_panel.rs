@@ -5,7 +5,7 @@ use leptos::prelude::*;
 
 use crate::components::common::SectionCard;
 use crate::i18n::{t, tf};
-use crate::kit_modern::ModernQslCard;
+use crate::kit_modern::{ModernPanelBody, ModernQslCard};
 use crate::ui::{ButtonLink, Size, Variant};
 use crate::util::local_day;
 
@@ -28,7 +28,7 @@ pub(super) fn AwardsPanel(#[prop(into)] unlocked: Signal<Vec<&'static str>>) -> 
         )
       })
     >
-      <div class="flex flex-col gap-2.5 p-3.5">
+      <ModernPanelBody stack=true class="gap-2.5">
         <div class="md-qsl-grid">
           {move || {
             let ids = unlocked.get();
@@ -68,7 +68,7 @@ pub(super) fn AwardsPanel(#[prop(into)] unlocked: Signal<Vec<&'static str>>) -> 
             {move || tf("progress.awards-all", &[&total.to_string()])}
           </ButtonLink>
         </div>
-      </div>
+      </ModernPanelBody>
     </SectionCard>
   }
 }

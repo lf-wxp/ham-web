@@ -44,12 +44,7 @@ S9.B.pg_report = () => {
       <p class="s9-report-lead">累计作答 <b class="s9-mono">${answered}</b> 题，正确率 <b class="s9-mono">${accuracy}%</b>，连续打卡 <b class="s9-mono">${streak}</b> 天；通联记录 <b class="s9-mono">${qsos}</b> 条，DXCC 实体 <b class="s9-mono">${dxcc}</b> 个。</p>
     </div>
 
-    ${F.panel('', '', `
-      <div class="s9-panel-head">
-        <span class="s9-panel-title">01 / 学习读数 / STUDY READINGS</span>
-        <span class="s9-panel-meta s9-label">累计口径 · 不受通联口径影响</span>
-      </div>
-      <div class="s9-report-kpi-grid" data-primary="1">
+    ${F.panel('', '', `<div class="s9-report-kpi-grid" data-primary="1">
         ${kpi('累计作答', answered, '题', 'study-stats', 'StudyStats.total.answered')}
         <div class="s9-report-kpi s9-report-kpi--accuracy" data-primary="1" data-source="study-stats" data-contract="correct / answered">
           <span class="s9-report-kpi-label s9-label">正确率</span>
@@ -71,25 +66,11 @@ S9.B.pg_report = () => {
       </div>
       <div class="s9-report-study-note">
         ${F.note('累计口径；正确率 = 答对 ÷ 作答；连续打卡来自每日一题打卡，不是有作答的天数；当前错题 / 收藏 / 成就为当前累计。')}
-      </div>
-    `, { className: 's9-report-study', rawBody: true, attrs: `${S9.attrI(2)}` })}
+      </div>`, { head: F.panelHead(`01 / 学习读数 / STUDY READINGS`, `累计口径 · 不受通联口径影响`), bodyClassName: '', className: 's9-report-study', attrs: `${S9.attrI(2)}` })}
 
     <div class="s9-cols s9-report-lower" style="--cols: minmax(0, 7fr) minmax(0, 5fr)">
       <div class="s9-report-col" ${S9.attrI(3)}>
         ${F.panel('', '', `
-          <div class="s9-panel-head">
-            <span class="s9-panel-title">02 / 通联统计 / LOGBOOK</span>
-            <div class="s9-report-scope">
-              ${F.label('统计口径')}
-              ${F.select({
-                id: 'report-scope',
-                label: '统计口径',
-                value: '全部',
-                options: ['全部', '台站 · 固定台', '台站 · 野外台', '操作员 · BG4XXX'],
-              })}
-            </div>
-          </div>
-          <div class="s9-panel-body s9-report-log-body">
             <div class="s9-report-log-grid">
               ${kpi('通联记录', qsos, '', 'logbook · log-stats-scope', 'scoped_log_entries(scope).len()')}
               ${kpi('DXCC 实体', dxcc, '', 'logbook · log-stats-scope', 'AwardProgress.dxcc.worked.len()')}
@@ -97,17 +78,19 @@ S9.B.pg_report = () => {
             <div class="s9-report-note">
               ${F.note('学习读数不受口径影响；通联两项与日志页 / 统计页 / DXCC 地图共用同一口径。')}
             </div>
-          </div>
-        `, { className: 's9-report-log s9-has-pop', rawBody: true })}
+          `, { head: F.panelHead(`02 / 通联统计 / LOGBOOK`, '', { extra: `<div class="s9-report-scope">
+              ${F.label('统计口径')}
+              ${F.select({
+                id: 'report-scope',
+                label: '统计口径',
+                value: '全部',
+                options: ['全部', '台站 · 固定台', '台站 · 野外台', '操作员 · BG4XXX'],
+              })}
+            </div>` }), flush: true, bodyClassName: 's9-report-log-body', className: 's9-report-log s9-has-pop' })}
       </div>
 
       <div class="s9-report-col" ${S9.attrI(4)}>
         ${F.panel('', '', `
-          <div class="s9-panel-head">
-            <span class="s9-panel-title">03 / 签发 / ISSUE</span>
-            <span class="s9-panel-meta s9-label">PNG · 本地生成</span>
-          </div>
-          <div class="s9-panel-body s9-report-issue-body">
             <dl class="s9-report-spec">
               <div><dt>卡片内容</dt><dd>6 项学习 + 2 项通联</dd></div>
               <div><dt>范围</dt><dd>累计至今</dd></div>
@@ -118,8 +101,7 @@ S9.B.pg_report = () => {
               ${F.note('通联两项按当前统计口径导出。')}
               ${F.note('报告基于本地数据生成，仅保存在浏览器中，不上传任何信息。')}
             </div>
-          </div>
-        `, { className: 's9-report-issue', rawBody: true })}
+          `, { head: F.panelHead(`03 / 签发 / ISSUE`, `PNG · 本地生成`), bodyClassName: 's9-report-issue-body', className: 's9-report-issue' })}
       </div>
     </div>
 

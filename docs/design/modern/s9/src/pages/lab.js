@@ -210,7 +210,7 @@ S9.B.lab = () => {
       </div>
     </div>
     <div class="s9-swf-panel-foot">${F.note('FFT 由浏览器原生 AnalyserNode 完成（2048 点 → 1024 bins，20 fps）；纵轴只画显示窗口 −100 – 0 dB 的相对幅度，不换算 dBm。')}</div>
-  `, { className: 's9-swf-console', attrs: `${S9.attrI(2)}`, rawBody: true, head: F.panelHead('观测台 / OBSERVATION', '实时 · 本地 · 20 fps') })}`;
+  `, { className: 's9-swf-console', attrs: `${S9.attrI(2)}`, flush: true, head: F.panelHead('观测台 / OBSERVATION', '实时 · 本地 · 20 fps') })}`;
 
   const floorRows = [
     ['2026-12-13 09:42', '20m 夜', '−62.4 dB', '18%'],
@@ -247,13 +247,14 @@ S9.B.lab = () => {
       </div>
       <div class="s9-swf-noise-side">
         <div class="s9-swf-table-head"><span>记录 / HISTORY</span><span class="s9-swf-sample-tag">示意样本</span></div>
-        <div class="s9-swf-table-wrap" tabindex="0" role="region" aria-label="噪声本底记录（示意样本，可横向滚动）">
-          ${F.table(
-            ['记录时间（UTC）', '记录标签', '本底', '占用率'],
-            floorRows.map(row => row.map(cell => escText(cell))),
-            { density: 'compact', monoFirstCol: false, monoCols: [0, 2, 3], numCols: [2, 3] },
-          )}
-        </div>
+        ${F.table(
+          ['记录时间（UTC）', '记录标签', '本底', '占用率'],
+          floorRows.map(row => row.map(cell => escText(cell))),
+          {
+            scrollClass: 's9-swf-table-wrap', ariaLabel: '噪声本底记录（示意样本）',
+            density: 'compact', monoFirstCol: false, monoCols: [0, 2, 3], numCols: [2, 3],
+          },
+        )}
         <span class="s9-swf-scroll-hint s9-mono">横向滑动 →</span>
         <div class="s9-swf-empty">
           <span class="s9-swf-empty-label s9-mono">产品初始态</span>
@@ -263,7 +264,7 @@ S9.B.lab = () => {
       </div>
     </div>
     <div class="s9-swf-panel-foot">${F.note('本底与占用率由 noise_floor::estimate 从当前帧频谱计算；差值按同标签相邻两条用 last_delta 计算。板上读数与表格为示意样本，产品初始态为空。')}</div>
-  `, { className: 's9-swf-noise', attrs: `${S9.attrI(3)}`, rawBody: true, head: F.panelHead('噪声本底 / NOISE FLOOR', '10% 分位 · 最多 100 条 · 本地存储') })}`;
+  `, { className: 's9-swf-noise', attrs: `${S9.attrI(3)}`, flush: true, head: F.panelHead('噪声本底 / NOISE FLOOR', '10% 分位 · 最多 100 条 · 本地存储') })}`;
 
   const miniBars = [18, 22, 16, 20, 26, 30, 24, 18, 22, 28, 34, 30, 24, 20, 26, 32, 38, 34, 28, 22, 24, 30, 26, 20, 18, 22, 28, 24, 20, 16, 20, 24];
 
@@ -319,7 +320,7 @@ S9.B.lab = () => {
       </div>
     </div>
     <div class="s9-swf-panel-foot">${F.note('读取 → 解码 → FFT → 出图四步都在浏览器本地完成；文件上限 32 MB，音频至少约 0.05 秒。产品在分析中隐藏上传区、完成后显示结果与下载 / 重置两个动作。')}</div>
-  `, { className: 's9-swf-offline', attrs: `${S9.attrI(4)}`, rawBody: true, head: F.panelHead('离线分析 / WAV ANALYSIS', '上传 WAV → 频谱 + 瀑布 → PNG') })}`;
+  `, { className: 's9-swf-offline', attrs: `${S9.attrI(4)}`, flush: true, head: F.panelHead('离线分析 / WAV ANALYSIS', '上传 WAV → 频谱 + 瀑布 → PNG') })}`;
 
   const stateCard = (no, code, title, tone, screen, rows) => `<article class="s9-swf-state" data-tone="${tone}">
     <header class="s9-swf-state-head">
@@ -388,7 +389,7 @@ S9.B.lab = () => {
       )}
     </div>
     <div class="s9-swf-panel-foot">${F.note('状态与按钮行为逐条对应 sdr_waterfall_page.rs / file_waterfall.rs；页面不持久化监听状态，刷新后回到 IDLE。')}</div>
-  `, { className: 's9-swf-states', attrs: `${S9.attrI(5)}`, rawBody: true, head: F.panelHead('运行状态 / STATES', '设计板专用 · 产品不渲染') })}`;
+  `, { className: 's9-swf-states', attrs: `${S9.attrI(5)}`, flush: true, head: F.panelHead('运行状态 / STATES', '设计板专用 · 产品不渲染') })}`;
 
   const facts = [
     ['01', '只在本地', '麦克风音频、WAV 与频谱都留在浏览器里，不发请求、不上传。'],
@@ -409,7 +410,7 @@ S9.B.lab = () => {
       </div>`).join('')}
     </div>
     <div class="s9-swf-panel-foot">${F.note('以上八条都来自页面常量与文案：−100 / 0 dB、2048 / 1024、160 / 256、20 fps、120 s、32 MB、0.05 s、1024 × 512 / 160、100 条。')}</div>
-  `, { className: 's9-swf-readme', attrs: `${S9.attrI(6)}`, rawBody: true, head: F.panelHead('读法 / READ ME', '设计板专用 · 产品不渲染') })}`;
+  `, { className: 's9-swf-readme', attrs: `${S9.attrI(6)}`, flush: true, head: F.panelHead('读法 / READ ME', '设计板专用 · 产品不渲染') })}`;
 
   const after = `<div class="s9-swf-after" ${S9.attrI(7)}>
     <span class="s9-swf-after-label s9-mono">AFTER / 页尾</span>
@@ -435,7 +436,7 @@ S9.B.lab = () => {
       ${layoutCard('页尾', 'blue', '0 块', '未登记自测与相关主题，产品外壳不追加；设计板只标位置，不画假题、不画假链接。', 'after')}
     </div>
     <div class="s9-swf-layouts-foot">${F.note('断点沿用设计板既有的 1100 / 1023 / 720 / 480 四档，不新增视口断点。手机预览另有一份容器规则；板上 04–09 为设计板专用，产品只渲染页头与 01–03。')}</div>
-  `, { className: 's9-swf-layouts-panel', rawBody: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
+  `, { className: 's9-swf-layouts-panel', flush: true, head: F.panelHead('版式状态 / LAYOUT', '4 档重排 · 1 个页尾位置') })}`;
 
   const contractPanel = `${F.panel('', '', `
     <div class="s9-swf-table-wrap" tabindex="0" role="region" aria-label="数据契约表（可横向滚动）">
@@ -458,7 +459,7 @@ S9.B.lab = () => {
       )}
     </div>
     ${F.note(contract.note)}
-  `, { className: 's9-swf-contract', rawBody: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
+  `, { className: 's9-swf-contract', flush: true, head: F.panelHead('数据契约 / DATA CONTRACT', contract.availability) })}`;
 
   const family = `${F.panel('', '', `
     <div class="s9-swf-table-wrap" tabindex="0" role="region" aria-label="族级参考表（可横向滚动）">
@@ -475,7 +476,7 @@ S9.B.lab = () => {
       )}
     </div>
     ${F.note('本页原为频谱实验室族级板；13 个解码器已有各自页面级板，/sdr-waterfall 是唯一落板路由，因此原位重画为页面级板。')}
-  `, { className: 's9-swf-family', rawBody: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'lab 族 · 本地观测') })}`;
+  `, { className: 's9-swf-family', flush: true, head: F.panelHead('族级参考 / FAMILY REFERENCE · F-LAB', 'lab 族 · 本地观测') })}`;
 
   return `
   ${F.frame()}

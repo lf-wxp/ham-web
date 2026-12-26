@@ -26,6 +26,7 @@ use leptos::prelude::GetUntracked;
 use wasm_bindgen::JsCast;
 
 use crate::i18n::{Locale, pair, t, tf, tp};
+use crate::kit_modern::knowledge_parts;
 
 pub(crate) use page::ModernRadioLawPage;
 
@@ -55,7 +56,7 @@ pub(super) fn chapters_text(count: usize) -> String {
 pub(super) fn articles_text(count: usize) -> String {
   let n = count.to_string();
   if crate::i18n::locale().get_untracked() == Locale::Zh {
-    tp("exam.formula-item-count", count, &[&n])
+    knowledge_parts::item_count_text(count)
   } else {
     tp("knowledge.rl-count-articles", count, &[&n])
   }
