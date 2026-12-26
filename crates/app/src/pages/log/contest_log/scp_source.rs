@@ -50,7 +50,7 @@ pub(super) fn ScpSource(
       let msg = if parsed.skipped > 0 {
         let k = parsed.skipped;
         tf(
-          "contest.scp-loaded-with-skipped",
+          "common.semicolon-join",
           &[
             &loaded,
             &tp("contest.scp-skipped-lines", k, &[&k.to_string()]),

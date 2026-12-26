@@ -235,7 +235,6 @@
     "one": "{} line that does not look like a callsign was skipped",
     "other": "{} lines that do not look like callsigns were skipped"
   },
-  "contest.scp-loaded-with-skipped": "{}; {}",
   "contest.scp-save-failed": "Could not save it to browser storage: it works for now, but you will need to load it again after a refresh.",
   "contest.scp-cleared": "The loaded SCP file was cleared",
   "contest.scp-source-heading": "Callsign completion data",

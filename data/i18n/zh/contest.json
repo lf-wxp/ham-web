@@ -193,7 +193,6 @@
   "contest.scp-more": "…还有 {} 个",
   "contest.scp-loaded": "已载入 {} 个呼号（版本 {}）",
   "contest.scp-skipped-lines": "{} 行不像呼号，已跳过",
-  "contest.scp-loaded-with-skipped": "{}；{}",
   "contest.scp-save-failed": "没能存进浏览器存储：这次可以用，刷新页面后需要重新载入。",
   "contest.scp-cleared": "已清除载入的 SCP 文件",
   "contest.scp-source-heading": "呼号补全数据",

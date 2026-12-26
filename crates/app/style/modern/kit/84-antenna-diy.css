@@ -1,0 +1,841 @@
+/* ============================================================
+   天线 DIY /antenna-diy（现代风 · BUILD SHEET 施工单）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_antenna_diy.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ad-*` 段，
+   以及 `docs/design/modern/s9-antenna-diy-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `4 种 · 4 模板 ·
+   16 段文字` / 副标题 / 三档读法索引 / 带竖线与 `SCOPE` 标签的范围说明 +
+   340px 长度关系图）→ 4 项读数 → 01 工单册（2 × 2 四张工单）→
+   02 尺寸同源（143 ÷ 2 = 71.5 公式台 + 两张 λ 卡）→ 03 模型交接（四步流程 +
+   4 行模型台账）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的页尾位置 / 版式状态 / 数据契约 / 族级参考面板与页头签名徽标
+   不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px。
+   色相只走 token：`--ad-tone` 染线轨，`--ad-ink` 染文字（浅色下取各色 `-ink` 档）；
+   色只区分工单身份，不表示能力分级。中文含汉字的小字走 `--md-text-*`
+   （zh 抬到 12px 起）；纯公式 / 编号 / 模板 id 保持设计字号（9.5–11px）。
+   ============================================================ */
+
+@layer components {
+  .md-ad-page {
+    --ad-tone: var(--md-border-strong);
+    --ad-ink: var(--md-fg-muted);
+  }
+
+  .md-ad-page [data-tone='accent'] {
+    --ad-tone: var(--md-accent);
+    --ad-ink: var(--md-accent-ink);
+  }
+
+  .md-ad-page [data-tone='blue'] {
+    --ad-tone: var(--md-blue);
+    --ad-ink: var(--md-blue-ink);
+  }
+
+  .md-ad-page [data-tone='green'] {
+    --ad-tone: var(--md-green);
+    --ad-ink: var(--md-green-ink);
+  }
+
+  .md-ad-page [data-tone='gold'] {
+    --ad-tone: var(--md-gold);
+    --ad-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-ad-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-ad-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-ad-head-main {
+    grid-column: 1;
+    grid-row: 4;
+    min-width: 0;
+  }
+
+  /* 范围说明：沿用设计板 `.s9-ad-scope` 的左侧 2px 竖线与等宽 `SCOPE` 标签，排在读法索引之后。 */
+  .md-ad-page .md-ad-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    line-height: 1.5;
+  }
+
+  .md-ad-scope-label {
+    flex: none;
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-ad-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  .md-ad-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-ad-count > span {
+    white-space: nowrap;
+  }
+
+  .md-ad-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* 公式里的 f 是频率，不能被领域标签的大写转成 F（同设计板 `.s9-ad-formula-tag`）。 */
+  .md-ad-page .md-domain-tag {
+    letter-spacing: .02em;
+    text-transform: none;
+  }
+
+  /* ---------- 长度关系图 ---------- */
+  .md-ad-figure {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  /* 只有图题与四条关系是 `role="img"`；图例与读图注在它外面，读屏可单独读出。 */
+  .md-ad-figure-plot {
+    min-width: 0;
+  }
+
+  .md-ad-figure-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ad-figure-rows {
+    display: grid;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2) var(--md-space-2) var(--md-space-1);
+  }
+
+  .md-ad-lrow {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--md-space-1);
+  }
+
+  .md-ad-lname {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .md-ad-ltrack {
+    position: relative;
+    height: 10px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-ad-lbar {
+    display: block;
+    height: 100%;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ad-tone);
+  }
+
+  .md-ad-lmark {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background-color: var(--md-fg);
+    opacity: .6;
+  }
+
+  .md-ad-ldot {
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 10px;
+    margin: -5px 0 0 -1px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ad-tone);
+  }
+
+  .md-ad-lval {
+    color: var(--ad-ink);
+    font-size: 9.5px;
+    letter-spacing: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-ad-figure-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ad-figure-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-ad-figure-legend b {
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .md-ad-figure-legend i {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 4px;
+    border-radius: var(--md-r-xs);
+  }
+
+  .md-ad-lg-ratio {
+    background: linear-gradient(90deg, var(--md-accent) 50%, var(--md-blue) 50%);
+  }
+
+  .md-ad-lg-lambda {
+    background-color: var(--md-green);
+  }
+
+  .md-ad-figure-note {
+    margin: var(--md-space-1) 0 0;
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-ad-register,
+  .md-ad-origin,
+  .md-ad-handoff {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-ad-intro {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 工单册 ---------- */
+  .md-ad-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ad-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ad-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--ad-tone);
+  }
+
+  .md-ad-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-2) var(--md-space-4);
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface);
+  }
+
+  .md-ad-no {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--ad-ink);
+    font-size: 11px;
+    letter-spacing: .02em;
+  }
+
+  .md-ad-card-id {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-ad-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+  }
+
+  .md-ad-name {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .md-ad-lambda {
+    color: var(--ad-ink);
+    font-size: 10.5px;
+  }
+
+  .md-ad-tag {
+    display: inline-block;
+    margin-top: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ad-fields {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: var(--md-space-0-5) var(--md-space-4) 0;
+  }
+
+  .md-ad-field {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) 0;
+    border-bottom: 1px dashed var(--md-border);
+  }
+
+  .md-ad-field:last-child {
+    border-bottom: 0;
+  }
+
+  .md-ad-field dt {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ad-field dd {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-ad-field--size dd {
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ad-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--md-space-2) var(--md-space-3);
+    margin-top: auto;
+    padding: var(--md-space-2) var(--md-space-4);
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface);
+  }
+
+  .md-ad-model {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .md-ad-model-tag {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+  }
+
+  /* 工单卡底部的求解器侧名称（台账行用 `.md-ad-model-name`，两者不可共用一个选择器）。 */
+  .md-ad-card-model-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .md-ad-open {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-ad-open:hover {
+    background-color: var(--md-accent-wash);
+  }
+
+  /* ---------- 02 尺寸同源 ---------- */
+  .md-ad-origin-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ad-eq {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ad-eq-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ad-eq-main {
+    padding: var(--md-space-3-5) var(--md-space-3) var(--md-space-1);
+    color: var(--md-fg);
+    font-size: 28px;
+    letter-spacing: .02em;
+    line-height: 1.1;
+  }
+
+  .md-ad-eq-main span {
+    margin: 0 var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: 18px;
+  }
+
+  .md-ad-eq-rows {
+    display: grid;
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) var(--md-space-3) 0;
+  }
+
+  .md-ad-eq-row {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-ad-eq-row > span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ad-eq-track {
+    position: relative;
+    height: 10px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-ad-eq-track b {
+    display: block;
+    height: 100%;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ad-tone);
+  }
+
+  .md-ad-eq-val {
+    color: var(--ad-ink);
+    font-size: 10px;
+    text-align: right;
+  }
+
+  .md-ad-eq p {
+    margin: var(--md-space-2) 0 0;
+    padding: 0 var(--md-space-3) var(--md-space-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-ad-lambdas {
+    display: grid;
+    gap: var(--md-space-2);
+    align-content: start;
+  }
+
+  .md-ad-lcard {
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ad-lcard-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-ad-lcard-head span {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-ad-lcard-head b {
+    color: var(--ad-ink);
+    font-size: 10.5px;
+  }
+
+  .md-ad-lcard-track {
+    position: relative;
+    height: 10px;
+    margin: var(--md-space-2) 0 var(--md-space-1);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-ad-lcard-bar {
+    display: block;
+    height: 100%;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ad-tone);
+  }
+
+  .md-ad-lcard-track em {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background-color: var(--md-fg);
+    opacity: .6;
+  }
+
+  .md-ad-lcard p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 03 模型交接 ---------- */
+  .md-ad-flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ad-flow-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ad-flow-no {
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-ad-flow-step b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-ad-flow-step i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 1.45;
+  }
+
+  .md-ad-flow-arrow {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--md-space-2));
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  .md-ad-models {
+    margin-top: var(--md-space-3);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ad-models-head,
+  .md-ad-model-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1.05fr) minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+  }
+
+  .md-ad-models-head {
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ad-model-row + .md-ad-model-row {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ad-model-no {
+    color: var(--ad-ink);
+    font-size: 11px;
+  }
+
+  .md-ad-model-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-ad-model-main b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ad-model-main i {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  .md-ad-model-name {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.45;
+  }
+
+  .md-ad-model-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--md-space-1);
+    color: var(--md-green-ink);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-ad-model-state i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  /* 读数带：设计板在 ≤1024 排 2 × 2，其余档沿用共享 Measured 版式的 720 断点。 */
+  @media (width < 1024px) {
+    .md-ad-page .md-readout-band[data-layout='measured'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ad-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
+      border-left: 0;
+    }
+
+    .md-ad-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+  }
+
+  /* ---------- 平板：页头纵排、关系图整宽；02 / 03 纵排；流程 2 × 2 ---------- */
+  @media (width < 1024px) {
+    /* 与设计板 `.s9-ad-head` 一致：读法索引与范围说明在前，关系图落到它们之后（栏距 24px）。 */
+    .md-ad-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-ad-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-ad-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-ad-figure-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ad-flow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ad-flow-step:nth-child(2) .md-ad-flow-arrow {
+      display: none;
+    }
+  }
+
+  @media (width < 900px) {
+    .md-ad-grid,
+    .md-ad-origin-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：工单与流程单列，模型台账两行式 ---------- */
+  @media (width < 720px) {
+    .md-ad-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-ad-flow-arrow {
+      display: none;
+    }
+
+    .md-ad-models-head {
+      display: none;
+    }
+
+    .md-ad-model-row {
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+    }
+
+    .md-ad-model-name {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .md-ad-model-state {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-ad-card-head {
+      padding: var(--md-space-2) var(--md-space-3) var(--md-space-2) var(--md-space-3-5);
+    }
+
+    .md-ad-fields {
+      padding: var(--md-space-0-5) var(--md-space-3) 0 var(--md-space-3-5);
+    }
+
+    .md-ad-card-foot {
+      padding: var(--md-space-2) var(--md-space-3) var(--md-space-2) var(--md-space-3-5);
+    }
+
+    .md-ad-field {
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: var(--md-space-2);
+    }
+
+    .md-ad-lrow {
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+    }
+
+    .md-ad-lval {
+      font-size: 9px;
+    }
+
+    .md-ad-eq-main {
+      font-size: 22px;
+    }
+
+    .md-ad-eq-row {
+      grid-template-columns: 84px minmax(0, 1fr) 48px;
+    }
+  }
+}

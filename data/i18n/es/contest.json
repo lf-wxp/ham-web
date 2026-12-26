@@ -235,7 +235,6 @@
     "one": "se omitió {} línea que no parece un indicativo",
     "other": "se omitieron {} líneas que no parecen indicativos"
   },
-  "contest.scp-loaded-with-skipped": "{}; {}",
   "contest.scp-save-failed": "No se pudo guardar en el almacenamiento del navegador: funciona por ahora, pero tendrás que cargarlo de nuevo tras recargar la página.",
   "contest.scp-cleared": "Se borró el archivo SCP cargado",
   "contest.scp-source-heading": "Datos para completar indicativos",

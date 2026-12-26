@@ -271,32 +271,23 @@
   }
 
   /* ---------- 题卡状态轨与卡头状态 ---------- */
-  .md-daily-q {
-    position: relative;
+  /* 左缘 3px 状态轨就是题卡自己的左边框，跟着 `--md-r-lg` 圆角走。
+     `.md-q` 用 `border` 简写 + `!important` 压像素卡片类，普通 `border-left` 会被整圈盖掉。
+     包装层 `::before` 是直条，对不齐题卡圆角描边。 */
+  .md-daily-q .md-q {
+    border-left: 3px solid var(--md-border-strong) !important; /* important-ok: 压 .md-q 的 border !important */
   }
 
-  /* 左缘 3px 状态轨：盖在题卡自身的 1px 描边上（圆角取同一档，不另加一层描边）。 */
-  .md-daily-q::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 3px;
-    border-start-start-radius: var(--md-r-lg);
-    border-end-start-radius: var(--md-r-lg);
-    background-color: var(--md-border-strong);
+  .md-daily-q[data-state="done"] .md-q {
+    border-left-color: var(--md-blue) !important; /* important-ok: 压 .md-q 的 border !important */
   }
 
-  .md-daily-q[data-state="done"]::before {
-    background-color: var(--md-blue);
+  .md-daily-q[data-state="right"] .md-q {
+    border-left-color: var(--md-green) !important; /* important-ok: 压 .md-q 的 border !important */
   }
 
-  .md-daily-q[data-state="right"]::before {
-    background-color: var(--md-green);
-  }
-
-  .md-daily-q[data-state="wrong"]::before {
-    background-color: var(--md-danger);
+  .md-daily-q[data-state="wrong"] .md-q {
+    border-left-color: var(--md-danger) !important; /* important-ok: 压 .md-q 的 border !important */
   }
 
   /* 卡头第三件：状态词跟在「A 类 · 单选」后面，色调由题卡外层 `data-state` 决定。 */

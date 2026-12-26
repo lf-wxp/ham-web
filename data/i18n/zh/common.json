@@ -376,5 +376,6 @@
   "common.failed-short": "已失败",
   "common.view-questions-containing-in-count": "查看 {} 类题库中包含「{}」的 {} 道题",
   "common.provenance-based-on": "依据",
-  "common.provenance-checked-on": "{} 核对"
+  "common.provenance-checked-on": "{} 核对",
+  "common.semicolon-join": "{}；{}"
 }

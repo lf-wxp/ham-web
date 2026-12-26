@@ -505,5 +505,6 @@
   "common.failed-short": "FALLÓ",
   "common.view-questions-containing-in-count": "Ver las preguntas del banco de Clase {} que contienen {} ({} en total)",
   "common.provenance-based-on": "Basado en",
-  "common.provenance-checked-on": "verificado {}"
+  "common.provenance-checked-on": "verificado {}",
+  "common.semicolon-join": "{}; {}"
 }

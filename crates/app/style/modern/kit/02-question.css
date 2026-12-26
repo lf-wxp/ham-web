@@ -2120,11 +2120,11 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
   }
 
   .md-opt-flag-right {
-    color: var(--md-green);
+    color: var(--md-green-ink);
   }
 
   .md-opt-flag-wrong {
-    color: var(--md-danger);
+    color: var(--md-danger-ink);
   }
 }
 

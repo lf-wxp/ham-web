@@ -140,7 +140,7 @@ S9.adFigure = () => {
       <span><i class="s9-ad-lg-ratio"></i>143 / 71.5 = 2 : 1</span>
       <span><i class="s9-ad-lg-lambda"></i>λ 分数取自 J 型与八木原文</span>
     </div>
-    <p class="s9-ad-figure-note">八木三点从左到右 = 反射器 0.52λ / 振子 0.47λ / 引向器 0.44λ；条长不表示实际米数。</p>
+    <p class="s9-ad-figure-note">八木三点从左到右 = 引向器 0.44λ / 振子 0.47λ / 反射器 0.52λ；条长不表示实际米数。</p>
   </div>`;
 };
 

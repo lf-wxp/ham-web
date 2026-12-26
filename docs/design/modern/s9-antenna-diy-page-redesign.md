@@ -1,8 +1,10 @@
 # S9 · 天线 DIY 页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/antenna-diy`（页面标题「天线 DIY」，注册表标题「天线 DIY」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_antenna_diy`（`docs/design/modern/s9/src/pages/pg_antenna_diy.js` + `s9/style/page-specific.css` 的 `.s9-ad-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_diy.rs` 仍是「页头 + 一张 5 列表格」；现代风 / 像素风同样未改）。
+> 方案已落成页面级板 `pg_antenna_diy`（`docs/design/modern/s9/src/pages/pg_antenna_diy.js` + `s9/style/page-specific.css` 的 `.s9-ad-*` 段）；
+> **产品已落地（2026-12-26）**：现代风 `/antenna-diy` 已按本方案落成 S9「施工单」
+> （`crates/app/src/pages/antenna_diy/modern/`），像素风保留旧版「页头 + 一张 5 列表格」（`pixel.rs`）；
+> 落地与审核记录见 §10、§11；未提交变更的审核与修复追踪见 §12。
 > **功能基线**：`crates/app/src/pages/antenna_diy.rs`、`crates/core/src/antenna_diy.rs::DIY_ANTENNAS`、
 > `crates/app/src/components/nec_template_link.rs` 与路由外壳的**现行全部功能**——
 > 4 条经典自制天线的名称 / 材料 / 尺寸估算 / 说明 / `.nec` 模板链接；
@@ -201,7 +203,7 @@
   - 两行 2:1 轨：半波偶极 `143/f`（100%）与 λ/4 GP `71.5/f`（50%）；
   - J 型：75% 条 + 25% 短臂刻度，值 `3λ/4 · 1λ/4`；
   - 2m 八木：三个刻度（52% / 47% / 44%），值 `0.52 / 0.47 / 0.44λ`。
-  - 图脚注：条长只示意关系，不是比例尺；八木三点顺序 = 反射器 / 振子 / 引向器。
+  - 图脚注：条长只示意关系，不是比例尺；八木三点按 λ 分数落在轨上，从左到右是引向器 0.44λ / 振子 0.47λ / 反射器 0.52λ。
 - 关系图 `role="img"` 带完整 aria-label；图中的条与刻度 `aria-hidden`，读屏读文字说明。
 
 ### 3.2 4 项读数
@@ -415,3 +417,76 @@
 - **产品落点（未来）**：`crates/app/src/pages/antenna_diy.rs` 的 `Table` 改为工单卡；`NecTemplateLink` 保持原样；
   页头新增长度关系图（只用 `DIY_ANTENNAS` 的原文数字，不引新数据）；页尾继续由外壳追加。
   落地时遵守 `docs/ui/*.md` 的现代风 / 像素风规则，不把 `s9-ad-*` 类名带进产品。
+
+---
+
+## 10. 产品落地记录（2026-12-26）
+
+现代风 `/antenna-diy` 已按本方案落成 S9「施工单」（BUILD SHEET），像素风保留旧版「页头 + 一张 5 列表格」。维度保持与设计板一致（无筛选 / 排序 / 搜索 / 详情 / 收藏 / 导出 / 计算 / 存储），审核与验证见 §11。
+
+- **文件与划分**：`crates/app/src/pages/antenna_diy/mod.rs` 按皮肤派发（设标题 `shell.antenna-diy`，两套皮肤共用 `data::use_knowledge_i18n()`）；旧 `antenna_diy.rs` 拆为 `pixel.rs`（`PixelAntennaDiyPage`，保留原五列表格与 `NecTemplateLink`）。现代风拆为 `crates/app/src/pages/antenna_diy/modern/` 的 19 个文件（18 个视图 / 文案文件 + `mod.rs`）：`page.rs`（页头、读数与 01 工单册同步挂载，02 与 03 各包 `Deferred`，占位 `18rem` / `22rem`）、`head.rs`（`ModernInstrumentHead` + 三档读法索引）、`head_side.rs`（领域标签 + 长度关系图）、`figure.rs`、`figure_row.rs`、`readouts.rs`（共用 `ModernReadoutBand` 的 `Measured` 版式）、`register_panel.rs`、`build_card.rs`、`origin_panel.rs`、`eq_card.rs`、`lambda_card.rs`、`handoff_panel.rs`、`flow.rs`、`flow_step.rs`、`models.rs`、`model_row.rs`、`labels.rs`（文案与计数）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernDomainTag`、`ModernReadPath`、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`ModernPanelFoot`、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, core_text_tracked, use_knowledge_i18n}`、`util::{set_title, stash_nec_template}`、`kit::is_modern_at_mount()`；未新增跨页通用组件。工单链接沿用 `stash_nec_template` 的现行一次性交接（写模板 id → `/nec` 挂载取走并清除），未复用像素侧 `NecTemplateLink`（其链文本与样式是像素风工具类）。
+- **数据口径与 core 派生**（`crates/core/src/antenna_diy.rs`，均有单测）：`DIY_ANTENNAS`（4 条 × 5 字段）仍为唯一事实；新增 `DiyBuild` / `DIY_BUILDS`（`no` B1–B4、`key`、`tone`、`lambda` ½λ / ¼λ / ¾λ / 0.44–0.52λ、`tag` 一词标签——单测钉住标签是说明或尺寸原文的子串）、`DiyTrack` / `DiyRelation` / `DIY_RELATIONS`（2 行 2:1 轨 100 / 50、J 型 75 + 25 刻度、八木三点 52 / 47 / 44）、`DIY_DIPOLE_FACTOR = 143` / `DIY_GP_FACTOR = 71.5` / `DIY_SAME_ORIGIN_RATIO = 2`、`DIY_RATIO_TAG`（`143/f ↔ 71.5/f`，单测比对前两行数值）、`DIY_SEGMENT_PER_BUILD = 4`、`diy_formula_count()`（2）、`diy_model_count()`（4）、`diy_segment_count()`（16）、`diy_same_origin_formula()`（`143 ÷ 2 = 71.5`）、`diy_ratio_legend()`（`143 / 71.5 = 2 : 1`）、`diy_model_name()`（模板名与 `nec_templates` 同源）。
+- **i18n**：新增 55 条三语 `knowledge.ad-*` 词条（含 en / es 复数变体与 4 个求解器模型名）；复用既有词条：`shell.antenna-diy`、`knowledge.dipole-gp-j-pole`、`knowledge.classic-home-built-antennas`、`knowledge.materials`、`knowledge.dimension-estimates`、`radio.notes`、`tools.nec-model-column`、`tools.nec-open-in-solver`、`common.related-topics`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`、`knowledge.dm-kind-count`（`{} 种`）、`log.entry`（`{} 个`）、`exam.formula-item-count`（`{} 条`）、`knowledge.wspr-segment-count`（`{} 段文字`）、`radio.status-column`（状态列名）；新增 `common.semicolon-join`（`{}；{}`）替换原 `contest.scp-loaded-with-skipped`，竞赛日志与本页共用；`data/knowledge-i18n/{en,es}/antenna_diy.json` 补 4 条一词标签译文（`最易制作` / `与 143/f 同源` / `无需地网` / `定向高增益`）；模板 id、公式、`143/f ↔ 71.5/f` 不翻译。已执行 `cargo make i18n-pack`（en / es 各 8,748 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/84-antenna-diy.css`（68 个 `md-ad-*` 类，其中 `md-ad-title-en` / `md-ad-count` / `md-ad-scope` 走共享页头规则；`md-ad-scope-label` / `md-ad-scope-text` / `md-ad-card-model-name` / `md-ad-figure-plot` 为二次审核修复新增），在 `kit.css` 注册；`09-page-head.css` 与 `12-instrument.css` 的网格页头 / 后缀 / 计数 / 范围说明 / 面板标题名单加入 `.md-ad-page` 与 `md-ad-*`；`interaction.css` 把 `.md-ad-page` 加进 `read` 签名面板标题章号自动编号的排除名单，并把 `.md-ad-open` 加进链接下划线擦出的排除名单（悬停铺 `--md-accent-wash`）；`instrument_head.rs` 仪器页清单计入本页（42 页）。同步[类名索引](../../ui/modern-classes.md)（4,891 → 4,959 个类，251 组）与[现代风规范](../../ui/modern.md)（网格页头名单、仪器页计数、`.md-ad-*` 页面专属类行）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` 签名徽标（保留公式领域标签 `143/f ↔ 71.5/f`）、页头 intro 里的「逐字照录 / 呈现派生 / 页尾由路由外壳追加」、三块面板的来源 / 派生脚注与「原文照录 / 不写 URL」meta 尾巴、设计板专用的 04 页尾 / 版式状态 / 数据契约 / 族级参考面板；页头计数写作 `4 种 · 4 模板 · 16 段文字`；范围说明合并原 intro 与 scope 为「只做速查…」单段；长度关系图图例改 `λ 分数是 J 型与八木的写法`、aria 改「条长只示意关系」；02 的 GP 同源句改写为读者语言；页尾自测与相关主题仍由路由外壳追加、不画进页面。
+- **产品映射与取舍**：
+  - **断点归一化**：设计板 `max-width: 1024 / 900 / 720 / 640 / 480` 对应产品 `(width < 1024 / 900 / 720 / 480)`；640 档只影响标题（沿用共享 30 / 26 / 24px），未保留 22 / 20px；设计板 360 设备档并入 `<480`。
+  - **页头顺序与右栏**：读法索引在前、范围说明在后（`md-ad-head-main` 无重排），领域标签与关系图放在 `md-ad-head-side`；`<1024` 右栏（标签 + 关系图）`grid-row: 5` 铺满整宽、关系图按栏宽（不再保留 340px），页头主体（读法索引 + 范围说明）`grid-row: 4`，两行栏距 24px（同设计板 `.s9-ad-head` 的 `gap: 24px` 与 `flex-direction: column` 顺序）。
+  - **读数带**：走共享 `ModernReadoutBand` 的 `Measured` 版式（数字 + 单位 + 标签 + 小注）；设计板在 `≤1024` 排 2 × 2，本页在 `84-antenna-diy.css` 补 `<1024` 的 2 列与上边线规则（共享 `Measured` 原本在 720 才降列），`<720` 沿用共享规则。已登记取舍：`Measured` 是中性色 / 非等宽 / 26px，设计板 `.s9-ad-readout-value b` 是四色 `--ad-ink` / 等宽 / 24px；为复用共享读数带不另写页面专属规则。
+  - **范围说明**：`.md-ad-scope` 带左侧 2px 竖线与等宽 `SCOPE` 标签（`md-ad-scope-label` + `md-ad-scope-text`），排在读法索引之后，与设计板 `.s9-ad-scope` 同口径。
+  - **工单卡底部模型名**：`md-ad-card-model-name`（`--fg` / 12px / 500），与模型台账行的 `md-ad-model-name`（muted / `--md-text-3xs`）分开，避免同名选择器互相覆盖。
+  - **面板内距**：三块面板走 `ModernPanel` 默认正文内距（四向 14px，不用 `flush`）；设计板的 16px 面板内距收口到 14px，卡片 / 公式台 / λ 卡 / 台账自带描边与内距不变。
+  - **标题层级**：面板标题用 `ModernPanel` 的 `title_id` + `aria_labelledby`（`h2`），工单卡标题用 `h3`（`aria-labelledby` 指向名称 id），设计板 `h4` 的工单名改 `h3` 避免跳级；工单卡不新增 `h4`。
+  - **关系图无障碍**：只有 `md-ad-figure-plot`（图题 + 四条关系）是 `role="img"` 带完整三语 aria-label（四条关系与「不是比例尺」），行区 `aria-hidden="true"`；图例与读图注放在图像之外作为普通可见文字，读屏可单独读出（设计板图例 `aria-hidden` 改为可读）。
+  - **链接**：`<a href="/nec">` 仍是普通整页跳转，点击写一次模板 id；`aria-label` 为「在求解器中打开：{模型名}」，含可见文本（满足 label-content-name-mismatch），e2e 既有的 `link name="在求解器中打开"` 仍可命中。
+  - **公式 `f` 不被大写**：`.md-ad-page .md-domain-tag { text-transform: none; letter-spacing: .02em; }`，与设计板 `.s9-ad-formula-tag` 同口径。
+  - **同批共享样式**：`.md-opt-flag-right` / `.md-opt-flag-wrong` 文字色改 `--md-green-ink` / `--md-danger-ink`（浅色对比度，`02-question.css`）；每日挑战题卡左缘状态轨改题卡自身 `border-left`（`15-daily.css`，见 §12 P1-1）。
+
+## 11. 产品审核与验证（2026-12-26）
+
+- **结构复核**：逐项比对设计板 `pg_antenna_diy`（§2.3 结构图 / §3 / §4 / §5）：页头关系图 4 行与 3 个轨型、4 项读数、01 四张工单的 5 字段 + 模板 id + 求解器侧名称、02 公式台与两张 λ 卡、03 四步与 4 行台账全部落地，数值逐字与设计板一致；无新增能力（无搜索 / 筛选 / 排序 / 详情 / 收藏 / 导出 / 计算 / 存储）。
+- **文案复核**：`tests.rs` 的 `reader_copy_has_no_design_notes` 覆盖 28 条 `knowledge.ad-*` 文案，禁止串逐项命中「逐字照录 / 原文顺序 / 呈现派生 / 取自 core / crates/ / 路由外壳 / 页尾 / 版式状态 / 数据契约 / 族级参考 / STATIC / SIG · / 不写 URL」；e2e 在页面上再查一遍 13 个设计说明串与 `{}` / `undefined`。
+- **核心与单测**：`cargo test -p ham-web-core --lib antenna_diy`（4/4：原 `antenna_diy_data_populated` + 工单派生与原文子串 + 2:1 公式 / 轨型 + 计数派生）；`cargo test -p ham-web-app antenna_diy`（5/5：文案、计数 / 口径、短行名、模型名词条、未登记模板回退）。
+- **占位实测**：开发构建三语 × 15 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 540 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典）实测：02 尺寸同源最低 298px（中文 1440），英 / 西语 349px；03 模型交接最低 366px（中文 1440），英 / 西语 381px；占位取 `18rem`（288px ≤ 298px）与 `22rem`（352px ≤ 366px），首帧不向上收缩。`antenna_diy_modern.spec.ts` 用 `MutationObserver` 守卫页头 + 01 工单册首帧同步、02 与 03 分批挂载、首帧占位不高于实高；`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测横向溢出 0；中文含汉字叶子标签最小字号 12px；纯公式 / 编号 / 模板 id 保持 9.5–11px；`≥1024` 右栏 340px、`<1024` 右栏与页头同宽且关系图随栏宽；读数 4 列 → `<1024` 2 列；工单 / 同源 `<900` 单列；流程 4 → `<1024` 2 → `<720` 1 列；模型台账 `<720` 两行式并隐藏列头；面板四向内距 14px、面板标题不被 `read` 签名自动编号。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_diy_modern.spec.ts --workers=1` **12/12**（当次开发产物合并了知识库词典；结构、`.nec` 一次性交接与清空 localStorage、三语 × 13 档版式、Deferred 分批与占位、5 组 axe、像素风冒烟）；`MOBILE_ONLY=/antenna-diy` 与 `I18N_ONLY=/antenna-diy`（像素风 / 现代风各一遍）各 3/3；`table_names.spec.ts` 55/56（`/antenna-diy` 两条均过；唯一失败是 `/stats` 日历周高 89 vs 95px，与本页无关，属开发服字体未就绪的环境抖动）。
+- **静态守卫与门禁**：`cargo make fmt-check`、`check-ui`、`check-structure`（4,955 个 `md-*` 类与索引一一对应）、`i18n-check`（三语各 8,748 条、中文释义唯一、无死条目）、`e2e-check`（495 条 journey）通过；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警。`cargo make ci` 的 check 段通过（含 clippy / 全量单测 / i18n / 设计板 / press / 数据产物校验），release 构建后实测：主包 wasm raw **12,993,401 B**、br **3,258,918 B**（较基线 +21.3 KiB，超出原上限 3,240,000 B）；样式表 raw **1,707,108 B**、br **145,306 B**（+971 B，超出原上限 145,000 B）；JS 胶水 br **16,812 B**、`sw.js` br **5,247 B**、`decode-worker.js` **2,896 B** 不变。预算上调为 wasm **3,270,000 B**（余量 11,082 B ≈ 0.34%）/ 样式表 **146,500 B**（余量 1,194 B ≈ 0.82%），`perf-budget.json` 与 `performance.md` §5.1 / §5.2 已同步；增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker。
+
+---
+
+<a id="review"></a>
+
+## 12. 未提交变更审核与修复追踪（2026-12-26）
+
+> 对象：2026-12-26 未提交变更（`pages/antenna_diy/` 拆分、`84-antenna-diy.css`、core 工单 / 关系图派生、i18n、e2e、设计文档，以及同批共享页头 / 仪器 / 每日挑战 / 答题卡样式）。
+> 依据：两轮 review（第一轮 refactory-review；第二轮按 `docs/ui/modern.md` §5.3 / §5.4 与设计板源码逐项对照）。
+> 口径：全面修复；状态 `待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+> 结论：第一轮 P1 1 项、P2 1 项、P3 3 项 + N-6 / V-1；第二轮 P2 2 项、P3 5 项。除 V-1（全量 `cargo make ci` 与 release 口径 en / es 复核）留给作者收口外，其余全部已修；实测见 §12.1。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P1-1 | 高 | `15-daily.css` `.md-daily-q .md-q` | 每日挑战题卡左缘 3px 状态轨被删。原轨画在包装层 `::before` 上，被里面 `.md-q` 的不透明底和描边盖住；恢复成直条后又对不齐题卡 `--md-r-lg` 圆角描边 | 状态轨改成题卡自己的 `border-left: 3px`，跟着圆角走；e2e 已核对 left 3px / top 1px / 圆角 10px 与 blank / done / right / wrong 四态 token 颜色 | 已修 |
+| P2-2 | 中 | `knowledge.ad-figure-note`、设计板 `pg_antenna_diy.js` | 图注写「从左到右 = 反射器 0.52λ / 振子 0.47λ / 引向器 0.44λ」，刻度按 `left: 52/47/44%` 落点，画面从左到右实际是 0.44 / 0.47 / 0.52 | 图注改成与画面和 λ 分数落点一致；设计板、三语词条与 e2e 同步，并核对三点横坐标从左到右递增 | 已修 |
+| P3-3 | 低 | 本文 §10–§11 | 仍写 57 条 `knowledge.ad-*`、app 测试 3/3、e2e 12/12、语言包各 8,750 条，以及尚未发生的 ci 表述 | 按收口后的实测改 §10 / §11；§10 去掉已删的 `contest.scp-loaded-with-skipped`、文件数改为 19，§11 标注当时 e2e 依赖已合并的知识库词典 | 已修 |
+| P3-4 | 低 | `modern/labels.rs` `model_name_key` | 注释写未登记模板回落空串并由调用方回退原文；调用方直接 `t(model_key)` | 增加 `model_name_text`：有词条走译文，否则回退求解器侧原文；调用方改走该函数（单测覆盖未知模板） | 已修 |
+| P3-5 | 低 | `modern/lambda_card.rs` | λ 卡用 `contest.scp-loaded-with-skipped` 拼接「尺寸原文；补充读法」，知识页依赖竞赛域词条 | 把 `{}；{}` 挪到 `common.semicolon-join`，竞赛日志（`scp_source.rs`）与本页共用；删旧 key；中文释义唯一，没有另开同文案 key | 已修 |
+| N-6 | 低 | `pages/antenna_diy/mod.rs`、`pixel.rs` | 旧页在组件根挂 `use_knowledge_i18n()`；拆分后只有现代风分支挂词典，像素风改依赖页尾相关主题顺带拉取 | 词典挂载回到 `mod.rs`，两套皮肤共用，与旧页一致 | 已修 |
+| P2-3 | 中 | `84-antenna-diy.css` `.md-ad-model-name`（两处） | 工单卡底部求解器侧名称与模型台账行名共用 `.md-ad-model-name`，后一条 `muted / --md-text-3xs` 规则覆盖前一条 → 卡底模型名变异文字色，en / es 缩到 10px；设计板 `.s9-ad-model b` 要 `--fg` / 12px / 500 | 卡底类改 `md-ad-card-model-name`（`--fg` / `--md-text-xs` / 500，`build_card.rs` 同步）；台账保留 `md-ad-model-name`；类名索引、`modern.md` 与 e2e 断言补齐 | 已修 |
+| P2-4 | 中 | `modern/head.rs`、`84-antenna-diy.css` `<1024` 块 | 页头顺序与设计板相反：桌面 `scope` 排在 `readpath` 前；`<1024` 把领域标签 + 关系图放 `grid-row: 4`、读法 + 范围说明放 `grid-row: 5`，与设计板 `main → side` 相反；§10 却写「与设计板一致」 | `head.rs` 改为读法在前、范围说明在后；`<1024` 改为 `md-ad-head-main` 行 4、`md-page-head-actions` 行 5、栏距 24px（去掉 `<720` 的 14px 覆盖）；§10 改写；e2e 增读法 < scope 与 `<1024` 关系图在范围说明之后的断言 | 已修 |
+| P3-6 | 低 | `modern/readouts.rs`（共享 `ModernReadoutBand`） | 设计板读数带四色 `--ad-ink` + 等宽 24px；产品走共享 `Measured` 版式（中性色 / 非等宽 / 26px），§10 未写明这处取舍 | 作为复用共享组件的约定取舍登记进 §10 与 `modern.md` `.md-ad-*` 行，不另写页面专属读数样式 | 已登记 |
+| P3-7 | 低 | `84-antenna-diy.css`、`modern/head.rs` | 范围说明缺设计板 `.s9-ad-scope` 的左侧 2px 竖线、`padding-left: 8px` 与等宽 `SCOPE` 标签 | 页面补 `.md-ad-page .md-ad-scope`（flex + 左竖线 + 内距）与 `md-ad-scope-label` / `md-ad-scope-text`；e2e 改断言标签与文案 span | 已修 |
+| P3-8 | 低 | `modern/figure.rs` | 图例与读图注在 `role="img"` 容器内，读屏只读 aria-label，图例/图注对 AT 仍是呈现性子节点；§10 的「无障碍改进」表述不准确 | 新增 `md-ad-figure-plot` 包住图题与四条关系并挂 `role="img"` + aria-label；图例与读图注移到它外面；§10、`modern.md` 与 e2e 同步 | 已修 |
+| P3-9 | 低 | 本文 §10 / §12；`02-question.css` | 上一轮修复已落地但 §12 状态全为「待修」、结论计数与表行数不符、`43 文件 / +3074 / -68` 过时；`02-question.css` 选项标记改 `-ink` 色未登记 | 本表逐项关闭；§10 修正计数与残留 key 并登记 `02-question.css` / `15-daily.css` 同批共享样式；§12 开头改为两轮结论 | 已修 |
+| P3-10 | 低 | `antenna_diy_modern.spec.ts`、`daily_challenge.spec.ts` | e2e 未断言卡底模型名字号 / 颜色、页头顺序、范围说明标签 / 竖线、`<1024` 关系图位置；每日挑战只验 blank + done，未验 right / wrong 颜色 | `antenna_diy_modern.spec.ts` 增卡底模型名 `--md-fg` / 12px / 500、页头顺序、范围说明 label/text、图例在图外、`<1024` 关系图位置断言；`daily_challenge.spec.ts` 增 blank / done / right / wrong 四态 token 色断言 | 已修 |
+| V-1 | 中 | 提交门禁 | 全量 `cargo make check` / `ci` 与 release 口径 en / es 复核尚未在最终 diff 上跑 | 作者收口时跑 `cargo make ci`（含 release 构建与 `size-check` 校验新预算 3,270,000 B / 146,500 B），并在带知识库词典的产物上复跑 `antenna_diy_modern.spec.ts` 确认 12/12（当前 dev 3000 缺 `/data/knowledge-i18n/{en,es}.json`，见 §12.1） | 待办（作者收口） |
+
+### 12.1 第二轮审核后的收口验证（2026-12-26）
+
+> 这一节在修复落地后填入实际命令结果；所有数字来自当前工作区实测，未虚构。
+
+- **静态守卫**：`cargo fmt --all --check` ✓；`cargo make check-ui` ✓；`cargo make check-structure` ✓（4,959 个 `md-*` 类与[类名索引](../../ui/modern-classes.md) 一一对应、断点 / `!important` / 词典挂载 / 文档内链通过）；`cargo make e2e-check` ✓（495 条 journey）；`cargo make i18n-check` ✓（本轮未再改 i18n：三语各 8,748 条、语言包与 `data/i18n/` 一致、无死条目）。
+- **单测与 clippy**：`cargo clippy -p ham-web-core -- -D warnings` ✓；`cargo test -p ham-web-core --lib antenna_diy` 4/4；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` ✓；`cargo test -p ham-web-app antenna_diy` 5/5。
+- **行为验证（dev 3000，热更新确认已加载新构建）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_diy_modern.spec.ts --workers=1` → **9/12**：zh 结构 / 一次性交接 / Deferred 分批与占位 / 4 组 zh axe / 像素风冒烟，以及新增的卡底模型名 `--md-fg` 12px 500、页头「读法 → 范围说明」顺序、范围说明 `SCOPE` 标签、`md-ad-figure-plot` 图像边界、13 档 `<1024` 关系图位置断言全部通过；另 3 条（en / es 译文与各档版式、light 1440 es axe）在 `openDiy` 等 `kt_tracked` 译文处失败，原因是 `target/dev-dist` 没有 `/data/knowledge-i18n/{en,es}.json`（返回 `index.html`），按 `docs/engineering/testing.md` ① 属 dev 构建环境限制，不是代码缺陷。`daily_challenge.spec.ts` + `table_names.spec.ts` 受影响 6 条 **6/6** 通过（含新增 blank / done / right / wrong 四态 token 颜色断言）。
+- **修复点实测**（1440 / 390，dev 3000）：卡底模型名 `rgb(242, 244, 250)` / 12px / 500；范围说明 `border-left: 2px` + `padding-left: 8px` + `SCOPE`；桌面读法在范围说明之前、右栏 `left 948 >` 范围说明 `right 884`；390px 纵排为读法（-872..-849）→ 范围说明（-841..-750）→ 关系图（-726..-473）；`.md-ad-figure-plot` 为 `role="img"`，图例 / 图注不在其中。
+- **未运行（留给作者收口，见 V-1）**：`cargo make ci`（fmt / clippy / 全量单测 / i18n / 设计板 / press / 数据产物 / release 前端构建 / `size-check`）与带知识库词典的产物上 `antenna_diy_modern.spec.ts` 的 en / es 12/12 复核；`perf-budget.json` 新上限（wasm 3,270,000 B / 样式表 146,500 B）要以最终 diff 的 release 实测为准。

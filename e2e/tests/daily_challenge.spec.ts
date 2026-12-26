@@ -8,6 +8,17 @@ import { confirmDialog, expect, settleFrames, test, wrongLetter } from "./fixtur
 
 const KEY = "daily-challenge";
 
+async function tokenColor(page: Page, token: string): Promise<string> {
+  return page.evaluate((name) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}
+
 async function open(
   page: Page,
   seed?: Record<string, unknown>,
@@ -306,6 +317,25 @@ test.describe("每日挑战：现代风", () => {
       await expect(page.locator(`#daily-q-${n}`)).toHaveAttribute("data-state", "done");
       await expect(page.locator(`#daily-q-${n} .md-q-state`)).toHaveText("已答");
     }
+    const blankRail = await page.locator(".md-daily-q[data-state='blank'] .md-q").first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        leftWidth: style.borderLeftWidth,
+        topWidth: style.borderTopWidth,
+        radius: style.borderTopLeftRadius,
+        leftColor: style.borderLeftColor,
+      };
+    });
+    expect(blankRail.leftWidth, "未答题卡左缘状态轨是题卡自己的 3px 左边框").toBe("3px");
+    expect(blankRail.topWidth, "其余三边仍是 1px 描边").toBe("1px");
+    expect(blankRail.radius, "状态轨跟着题卡圆角走").toBe("10px");
+    expect(blankRail.leftColor, "未答状态轨走中性描边 token").toBe(
+      await tokenColor(page, "--md-border-strong"),
+    );
+    const doneRail = await page.locator(`#daily-q-${right} .md-q`).evaluate((el) => {
+      return getComputedStyle(el).borderLeftColor;
+    });
+    expect(doneRail, "已答状态轨走蓝色 token").toBe(await tokenColor(page, "--md-blue"));
     await expect(page.locator(".md-daily-meter i[data-on='true']")).toHaveCount(2);
     await expect(page.locator(".md-daily-sheet-grid .md-cell-answered")).toHaveCount(2);
     await expectClean(page);
@@ -339,6 +369,17 @@ test.describe("每日挑战：现代风", () => {
     await expect(page.locator(".md-daily-q[data-state='blank']")).toHaveCount(8);
     await expect(page.locator(`#daily-q-${right} .md-q-state`)).toHaveText("✓ 答对");
     await expect(page.locator(`#daily-q-${wrong} .md-q-state`)).toHaveText("✗ 答错");
+    const railColor = (state: string) =>
+      page
+        .locator(`.md-daily-q[data-state='${state}'] .md-q`)
+        .first()
+        .evaluate((el) => getComputedStyle(el).borderLeftColor);
+    expect(await railColor("right"), "答对状态轨走绿色 token").toBe(
+      await tokenColor(page, "--md-green"),
+    );
+    expect(await railColor("wrong"), "答错状态轨走危险色 token").toBe(
+      await tokenColor(page, "--md-danger"),
+    );
     const index = page.locator(".md-daily-review-head .md-verdict-cell");
     await expect(index.nth(right - 1)).toHaveAttribute("data-state", "right");
     await expect(index.nth(wrong - 1)).toHaveAttribute("data-state", "wrong");

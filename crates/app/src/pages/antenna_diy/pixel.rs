@@ -1,4 +1,4 @@
-//! 天线 DIY 制作速查。
+//! 像素风天线 DIY 页：保留旧版页头 + 「经典自制天线」五列表格。
 
 use ham_web_core::antenna_diy::DIY_ANTENNAS;
 use leptos::prelude::*;
@@ -8,13 +8,10 @@ use crate::components::nec_template_link::NecTemplateLink;
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
+/// 像素风天线 DIY 页。
 #[component]
-pub fn AntennaDiyPage() -> impl IntoView {
-  set_title("shell.antenna-diy");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub fn PixelAntennaDiyPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

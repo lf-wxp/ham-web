@@ -4,7 +4,6 @@ import { expectScrollRegion, expectVerticalScroll } from "./scroll_region";
 
 // 明列预期表名：按现有 region 或 [aria-label] 统计会把整个缺失的滚动区漏掉。
 const shared = {
-  "/antenna-diy": ["经典自制天线"],
   "/practical-antennas": ["天线对比"],
   "/antenna-modeling": ["常用软件"],
   "/electronics": ["常见电子元件"],
@@ -23,6 +22,7 @@ const shared = {
 };
 
 const pixelOnly = {
+  "/antenna-diy": ["经典自制天线"],
   "/tools": ["滤波器设计", "路径剖面", "谐波 · 互调", "时区 · 当前时间"],
   "/modes": ["数字模式"],
   "/cw-operating": ["常用 CW 缩语"],
@@ -164,8 +164,8 @@ for (const [locale, name] of [
   });
 }
 
-test("现代风：切换语言时表名和横滚区名称同步更新，宽屏只保留表名", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("ui:uiStyle", "modern"));
+test("像素风：切换语言时表名和横滚区名称同步更新，宽屏只保留表名", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ui:uiStyle", "pixel"));
   await page.goto("/antenna-diy");
   const table = page.locator('main table[data-slot="table"]');
   const box = table.locator("..");
