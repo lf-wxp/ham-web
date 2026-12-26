@@ -1,9 +1,9 @@
 # S9 · 闪卡刷题页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/flashcards` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入设计板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/flashcards` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落入设计板
 > [`pg_flashcards`](s9-console-design.html#/pg_flashcards)（`docs/design/modern/s9/src/pages/pg_flashcards.js`），
-> **产品页未改**（现代风 `crates/app/src/pages/flashcards.rs` 仍是旧版式；像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/flashcards.rs` 与 `crates/app/src/study.rs` 的 `record_self_assess` 现行全部功能——
+> **现代风产品页已按方案落地**（`crates/app/src/pages/flashcards/modern/`，见 §10）；像素风保留旧版单列。
+> **功能基线**：`crates/app/src/pages/flashcards/` 与 `crates/app/src/study.rs` 的 `record_self_assess` 现行全部功能——
 > 题库 A/B/C 切换、整库洗牌、看题先想、揭晓答案与解析、会 / 不会两态自评、跳过、本轮计数、本轮完成、再来一轮、加载态；
 > 逐项对照见 §4.0。**本页没有**版本选择、题内搜索、只练多选、三态自评或间隔重算（见 §1.1）。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
@@ -63,7 +63,7 @@
 
 > **基线纠错**：`s9-console-page-coverage.md` 旧版把 `/flashcards` 写成 `version` `bank` `multi=1` `q` 与
 > 「忘了 / 模糊 / 记得」三态自评、间隔重算。这是把 `/cards`（知识卡片）的行为误写到了本页；
-> 现行 `flashcards.rs` 没有这些参数与状态。本方案以代码为准，并在覆盖矩阵 §5.2 / §6 同步修正（见 §9.4）。
+> 现行 `pages/flashcards/` 没有这些参数与状态。本方案以代码为准，并在覆盖矩阵 §5.2 / §6 同步修正（见 §9.4）。
 
 ### 1.2 旧页面的结构问题（实测）
 
@@ -100,7 +100,7 @@
 - **不加答题卡 / 逐题地图 / 题号跳转**：现有页面不记录逐题对错，也没有题序列表；画一张地图等于伪造逐题状态。
 - **不改成一次显示多题 / 不加「下一题」**：一次一卡是现有行为；「下一题」只在自评或跳过后等价发生。
 - **不加三态自评 / 间隔重算**：那是 `/cards` 的 SM-2 行为；本页只有会 / 不会两态，跳过不计。
-- **不加版本选择、题内搜索、只练多选**：`flashcards.rs` 没有这些入口与参数；不把 `practice` 的参数态搬过来。
+- **不加版本选择、题内搜索、只练多选**：`pages/flashcards/` 没有这些入口与参数；不把 `practice` 的参数态搬过来。
 - **不加暂停 / 续答 / 进度恢复**：现有页面刷新即重新洗牌；新增持久化需要新的存储与恢复语义。
 - **不加计时器 / 限时 / 倒计时**：本页没有时间压力；不要借用每日挑战的计时条。
 - **不加历史 / 正确率趋势 / 连击 / 排行榜**：本轮计数不是历史统计；不能把 `/progress` 或 `/weekly` 的读数搬进来。
@@ -380,7 +380,8 @@
 
 ### 3.4 进度与分段编码
 
-- **进度轨**：位置 = `current / total`；填充宽度用 `transform: scaleX(rate)`，过渡 180ms；末端 2px 橙色游标标出当前位置。
+- **进度轨**：位置 = `position / total`（`position = current + 1`，1 基；第 1 题即有游标，结算态满格）；
+  填充宽度用 `transform: scaleX(rate)`，过渡 180ms；末端 2px 橙色游标标出当前位置。
   1.8% 时填充只有几像素，游标保证仍然可读；不把总题库画成 40 格（40 格会被误读成 40 题）。
 - **分段条**：只表示**本轮已处理**的会 / 不会 / 跳过构成，不是正确率；分段条下方永远有「会 x · 不会 y · 跳过 z」文字。
   三种颜色在灰度下的明度差不足时，文字仍然完整。
@@ -454,8 +455,8 @@
 ### 4.2 会话带（SESSION）
 
 - 主读数「第 N / M 题」与现有 e2e 文本一致；`M` 是当前题库总题数。
-- 进度轨 `role="progressbar"`，`aria-valuemin=1`、`aria-valuemax=total`、`aria-valuenow=current+1`；
-  视觉填充是 `current / total`。**不把进度轨做成可拖动 / 可点击**。
+- 进度轨 `role="progressbar"`，`aria-valuemin=1`、`aria-valuemax=total`、`aria-valuenow=position`（`current + 1`）；
+  视觉填充是 `position / total`（与 `aria-valuenow` 同口径，1 基）。**不把进度轨做成可拖动 / 可点击**。
 - 三计数是纯文本，不做可点筛选；会 / 不会 / 跳过不是筛选条件，点它们没有行为。
 - 状态标签与卡面状态同步；加载 / 空题库时，会话带整条不出现（没有可显示的进度），避免伪造 0 / 0。
 - 计数更新不抢焦点；读屏通过一个 `role="status"` 的单行播报（产品落地时建议），设计板不额外造 live region。
@@ -560,7 +561,7 @@
 | 题面 / 选项 / 答案 / 解析 | `public/questions/{A,B,C}.json`，经 `data::load_bank(None, bank, false)` | 原样展示；解析可空 | 题库为空 → 空态；解析空 → 不渲染正文 |
 | 总题数 `M` | 加载后的 `questions.len()` | 整库题量；A 683 / B 1143 / C 1282 | 空题库 → 0，不进入会话带 |
 | 当前题号 `N` | 会话 `current` | 展示 `current + 1`；1 基 | 无 |
-| 进度 | `current / total` | 会话带进度轨 | 空题库不渲染 |
+| 进度 | `position / total`（1 基；`position = current + 1`，结算 1，空题库 0） | 会话带进度轨 | 空题库不渲染 |
 | 会 `known` | 会话计数 | 每次自评「会」+1 | 初始 0 |
 | 不会 `unknown` | 会话计数 | 每次自评「不会」+1 | 初始 0 |
 | 跳过 `skipped` | 会话计数 | 每次跳过 +1；不写统计 | 初始 0 |
@@ -643,7 +644,7 @@
   `exam.flashcards-back`（已揭晓）、`exam.flashcards-think`（先想答案）、`exam.flashcards-switch-reset`
   （切换题库会重新洗牌，本轮计数清零）、`exam.flashcards-rules`（自评口径）、`exam.flashcards-known-rule`、
   `exam.flashcards-unknown-rule`、`exam.flashcards-skip-rule`、`exam.flashcards-empty`、`exam.flashcards-empty-hint`。
-- 这些词条**本轮未写入** `data/i18n/*`（产品页未改）；落地时必须 zh / en / es 三份齐全并跑 `cargo make i18n-pack`。
+- 这些词条已随产品落地写入 `data/i18n/{zh,en,es}/exam.json`（46 条 `exam.flashcards-*`，含落地时补充的骨架 / 空态 / 动作注），已执行 `cargo make i18n-pack`；实际键名与复用关系见 §10。
 
 ---
 
@@ -697,7 +698,7 @@
 
 ---
 
-## 7. 落地映射（若后续实现）
+## 7. 落地映射
 
 ### 7.1 S9 侧（已完成）
 
@@ -711,24 +712,23 @@
 - **验证**：`node --check` 全量通过；规范 §9 一键自检通过（17 CSS / 327 JS / 159 个 `pg_*` / 186 条路由）；
   明暗与五态截图目检；360 / 390 / 480 无横向溢出；axe 0 violations；控制台 0 error。
 
-### 7.2 产品侧映射（未落地，现代风）
+### 7.2 产品侧映射（现代风已落地）
 
 | 设计模块 | 产品落点 | 约束 |
 | --- | --- | --- |
-| 页头 | `PageHeader`（标题 / 副标题 / actions `ChipGroup`） | 文案走 `t()`；不新写页宽容器 |
-| 会话带 | 页面专属 `md-flash-session` 组件（`pages/flashcards/modern/`） | 不用 `StickyPanel`（本页没有第二根吸顶）；不声明 `data-page-mode=quiz` |
-| 卡面 | 现有 `QuestionCard`（`show_answer` / `hide_options` / `explanation` / `read_only`） | 不复制第二套题卡；揭晓不重建卡面；卡头沿用产品卡头 |
+| 页头 | `ModernPageHead`（眉标 / 标题 / 副标题）+ `FlashScope` 的 `ChipGroup` | 文案走 `t()`；不新写页宽容器 |
+| 会话带 | `FlashSession`（`md-flash-session`，`pages/flashcards/modern/`） | 不用 `StickyPanel`（本页没有第二根吸顶）；不声明 `data-page-mode=quiz` |
+| 卡面 | 现有 `QuestionCard`（`show_answer` / `hide_options` / `explanation` / `read_only` / `collapsible_explanation`） | 不复制第二套题卡；揭晓不重建卡面；卡头沿用产品卡头 |
 | 答案区 | `QuestionCard` 的选项 / 结果卡 / 答案行 | 不改判分语义；选项只读 |
 | 自评 / 跳过 | `Button`（Default / Outline / Danger） | 沿用 `record_self_assess`；不新增记录 |
-| 卡组 | 页面专属 `md-flash-deck` 读数块 | 题量读 `qs.len()`；不新增接口 |
-| 右栏 | 页面专属 `md-flash-rail` | 不引入 S9 token；用 `--md-*` |
-| 结算 | 现有 `card_class` 面板 + `Button` | 文案沿用现有词条；不新增复盘入口 |
-| 加载 / 空态 | `LoadingBlock` / 页面空态块 | 空态不假装有题；不加重试按钮（现有无重试语义） |
+| 卡组 | `FlashDeck`（`md-flash-deck`） | 题量读 `qs.len()`；不新增接口 |
+| 右栏 | `FlashReadout` / `FlashRules`（`md-flash-rail`） | 不引入 S9 token；用 `--md-*` |
+| 结算 | `FlashFinish`（`md-panel` + `Button`） | 文案沿用现有词条；不新增复盘入口 |
+| 加载 / 空态 | `FlashLoading` / `FlashEmpty` | 空态不假装有题；不加重试按钮（现有无重试语义） |
 | 图标 | `kit_modern::MIcon` | 不用 S9 的 `F.*` |
 
-- 样式文件建议：`crates/app/style/modern/kit/` 下新增页面专属 CSS（如 `18-flashcards.css`），或沿用现有页面专属位置；
-  不把 S9 的 `--r*` / `--z-*` / `s9-*` 类名搬进产品。
-- 不新增组件库依赖；不改变两套皮肤的分叉规则。
+- 样式文件：`crates/app/style/modern/kit/82-flashcards.css`；不把 S9 的 `--r*` / `--z-*` / `s9-*` 类名搬进产品。
+- 不新增组件库依赖；不改变两套皮肤的分叉规则。像素风仍走 `pages/flashcards/pixel.rs` 的旧版单列。
 
 ### 7.3 新增 / 调整词条
 
@@ -805,15 +805,15 @@
   （`docs/design/modern/s9/src/pages/pg_flashcards.js`，签名 `practice`）。覆盖矩阵登记为「页面级板」，
   数据契约 `OVR-/flashcards`。
 - **页面级计数**：51 张页面级 = 28 张主路径 + 23 张提升的 `pg_*`；135 张路由骨架；总板数 198 不变。
-- **落地范围**：只改 `docs/design/` 下的页面板、样式、`core.js` / `actions.js` / `constants.js`、覆盖 / 结构 / 数据文档与
-  `docs/README.md` 索引；**产品页、核心脚本、e2e、词条均未改**。3000 端口的 `/flashcards` 仍是旧版式。
+- **落地范围**：初版只改 `docs/design/` 下的页面板、样式、`core.js` / `actions.js` / `constants.js`、覆盖 / 结构 / 数据文档与
+  `docs/README.md` 索引；2026-12-26 起现代风产品页、核心派生、e2e 与三语词条已按 §10 落地（像素风页未改）。
 - **板内样本**：A 类题库节选（2.1.2 / 单选 / 答案 A），固定在第 12 / 683 题；计数 7 / 3 / 1 与会话带 / 右栏一致；
   结算样本按当前题库整库读完（A 类为 410 / 198 / 75）。切题库会改变题量与结算样本，但题面仍是 A 类样本，
   卡头以「样本题 · A 类」标注；契约面板有「示意样本 · 非业务读数」。
 
 ### 9.2 查看方式
 
-- 产品页（旧版式，3000 端口热更新，若在运行）：`http://127.0.0.1:3000/flashcards`
+- 产品页（现代风已落地，3000 端口热更新，若在运行）：`http://127.0.0.1:3000/flashcards`
 - S9 设计板（仓库根目录）：
 
   ```bash
@@ -827,7 +827,7 @@
 ### 9.3 与现有规范的关系
 
 - 本文的 `s9-flash-*` 类名与取值只服务 S9 设计板，不进入 `crates/app/` 的现代风 / 像素风（规范 §1.1）；
-  产品侧对应的是 `md-*` 页面专属样式与现有 `PageHeader` / `ChipGroup` / `QuestionCard` / `Button` / `LoadingBlock`。
+  产品侧对应的是 `md-*` 页面专属样式与现有 `ModernPageHead` / `ChipGroup` / `QuestionCard` / `Button`。
 - 页面宽度、页头、文案 `t()`、三语词条、e2e 规则按 `AGENTS.md` 与 `docs/ui/*.md`；S9 的 `--z-*` / `--r*` 没有搬进产品 CSS。
 - 本页没有弹层、第二根吸顶栏与写操作入口，因此不涉及 `use_modal_focus` / `use_scroll_lock` / `StickyPanel`。
 - 本文只描述设计，不改变 `load_bank` / `shuffled` / `record_self_assess` 的口径；错题本、统计、成就仍由核心层负责。
@@ -835,12 +835,85 @@
 ### 9.4 基线纠错与已知边界
 
 - **三态自评 / 间隔重算**：覆盖矩阵旧版把 `/cards` 的「忘了 / 模糊 / 记得」与 SM-2 间隔写到了 `/flashcards`；
-  现行 `flashcards.rs` 只有会 / 不会两态 + 跳过。本轮已修正 `s9-console-page-coverage.md` 的 §5.2 与 §6 行。
+  现行 `pages/flashcards/` 只有会 / 不会两态 + 跳过。本轮已修正 `s9-console-page-coverage.md` 的 §5.2 与 §6 行。
 - **参数态**：本页不读 `version` / `q` / `multi` / `bank` URL 参数；题库 A/B/C 只在页内切换，刷新回到 A 类。
 - **复盘**：本页不保存本轮作答与题序，因此没有「查看题目 / 复盘」；不要借用每日挑战的复盘卡。
 - **错误态**：`load_bank` 失败与空题库在产品里都表现为「没有题目」；本设计只定义空态，不新增错误码与重试。
 - **移动端背面**：展示全部选项与解析入口时卡面会超过一屏；自评按钮在答案区末尾，与旧页面一样需要滚动。
   不新增浮动操作条，保留底部 dock 与现有滑动手势。
+
+---
+
+
+---
+
+## 10. 产品落地记录（2026-12-26）
+
+现代风 `/flashcards` 已按本方案落成 S9「闪卡过题台」，像素风保留旧版单列（页头 + 进度小字 + 题卡 + 两粒按钮）。设计板分段条的分母同步改为「本轮已处理三计数之和」（原按题库总量，见 §3.4 口径）。
+
+- **文件与划分**：`crates/app/src/pages/flashcards.rs` 改为文件夹模块：`mod.rs`（模块说明与导出）、`page.rs`（`FlashcardsPage` 按皮肤派发 + `set_title("shell.flashcards")`）、`state.rs`（两套皮肤共用的 `FlashState`：题库 / 题序 / 计数 / 加载代次 / `reload` / `switch_bank` / `reveal` / `mark` / `skip`；加载时清空旧题避免失败残留）、`pixel.rs`（旧版单列，DOM 与文案保持原样）。现代风拆为 `crates/app/src/pages/flashcards/modern/` 的 18 个文件（一文件一组件）：`page.rs`（阶段分支）、`head.rs`（`ModernPageHead` + 眉标）、`scope.rs`（题库 `ChipGroup` + 切换提示）、`session.rs`（会话带）、`stage.rs`（共享题卡 + 手势）、`think.rs`（正面提示，走题卡 `foot`）、`actions.rs`（操作条）、`deck.rs`（卡组）、`readout.rs`（本轮读数）、`trio.rs`（三计数格）、`rules.rs`（自评口径）、`finish.rs`（结算卡）、`loading.rs`（加载骨架卡）、`empty.rs`（空题库卡）、`labels.rs`（读数 / 文案拼接）、`focus.rs`（揭晓 / 换题焦点移交）、`tests.rs`（词条与清理自查）。
+- **组件 / 工具复用**：`ModernPageHead`、`ModernPanel`、`ModernTile`、`ModernSplitBar`、`QuestionCard`（`hide_options` / `read_only` / `reveal_unanswered` / `explanation` / `foot`）、`ModernQuestionExplain`、`ui::{Button, Chip, ChipGroup, Badge, TextValue, push_info}`、`kit::is_modern_at_mount()`、`i18n::{t, tf, bank_class}`、`util::{focus_without_scroll, set_title, random}`、`gesture::swipe_handlers`、`Deferred` 未使用（首帧只渲染一题，按 §7.5 不包）。页面无自制 `md-*` 基础控件，页内小组件只服务本页并留在 `modern/`。
+- **共享组件扩展**（后页可复用）：
+  - `kit_modern::ModernQuestionExplain` 新增 `collapsible`（默认 `false`）：为真时标题行渲染为 `<button class="md-expl-toggle" aria-expanded aria-controls>` + `ChevronRight`，正文 `<p class="md-expl-note" hidden>` 默认折叠，点开才显示；`QuestionCard` 新增 `collapsible_explanation` 透传。其余做题页不传则逐字节保持原样（练习 / 对战 / 每日挑战 / 考试 / 听题 / 错题重练）。
+  - `kit_modern::SplitTone` 新增 `Muted`（`--md-border-strong`）与 `.md-split-part[data-tone="muted"]`：三项构成条的「跳过 / 未参与」中性段，闪卡右栏 / 结算使用。
+- **core 派生**：新增 `ham_web_core::flashcards`（带 4 条单测）——`Phase`（`Front / Back / Finished / Loading / Empty` + `slug` / `is_back`）、`phase(loading, total, finished, revealed)`（优先级 加载 → 空 → 结算 → 背面 → 正面）、`position(current, total)`（1 基、夹取、空题库 0）、`processed`（`current` / 结算 `total`）、`remaining`（`total - (current + 1)` / 结算 0）、`progress`（`position / total`，结算 1，空题库 0，与设计板 `flashIndex / total` 同口径）。分段条分母由 `ModernSplitBar` 对传入三计数求和得到（相对本轮已处理构成）。
+- **i18n**：新增 **47** 条 `exam.flashcards-*` 三语词条（zh / en / es 各 8,662 条，已 `cargo make i18n-pack`）：页头眉标 / 切换说明 / 切换 Toast、会话带标题 / 范围注 / 进度 aria / 计数 aria、五种阶段标签（前 / 背 / 完成）、THINK FIRST / 提示 / 手势、三计数后果、卡组四项（含 `出题顺序` / `整库` / `每轮重排` / `不落盘` / `刷新重来`）与卡组注、右栏标题（复用 `exam.confusables-session-panel`）/ 已过 / 剩余 / 仅内存注、自评口径标题 / meta / 三条规则 / 注、操作条前后说明、重试说明、结算标题、加载 / 等待题库、空题库标题 / 提示 / 标签；`exam.flashcards-finish-total` 为复数词条（en / es `one` / `other`，结算总题数段）。复用既有词条：`shell.flashcards`、`exam.quick-review-self-rate`、`exam.bank` / `exam.bank-class`、`exam.no` / `exam.questions`、`common.questions`（`tp`，已过 / 剩余与题号分母的单复数）、`exam.know` / `exam.don-t-know` / `exam.skipped`、`exam.total`、`learning.{know, don-t-know, know-it, don-t-know-mark, show-answer, explanation}`、`exam.skip`、`exam.round-complete`、`exam.another-round`、`rpg.local-data`（本地存档）、`learning.daily-metric-count`（题量）。
+- **样式与类名**：新增 `crates/app/style/modern/kit/82-flashcards.css`（54 个新 `md-flash-*` 类，0 个旧类），在 `kit.css` 末尾注册；`02-question.css` 追加 `.md-expl-toggle` / `.md-expl-chev`；`12-instrument.css` 追加 `.md-split-part[data-tone="muted"]`；同步[类名索引](../../ui/modern-classes.md)（4,789 → 4,843 个类）与[现代风规范](../../ui/modern.md)（`.md-flash-*` 页面专属行、`.md-split` / `.md-q` / `.md-expl` 条目）。断点归一化为 `(width < 900px)` 单栏、`(width < 640px)` 会话带三行 / 标题 26px / 按钮等宽 / 说明收起、`(width < 480px)` 会话主读数 17px 与卡体内距 8px；色相只走 token（文字 `--md-green-ink` / `--md-danger-ink` / `--md-blue-ink`，图形 `--md-green` / `--md-danger` / `--md-border-strong`）。
+- **设计期说明清理**：按[逐页清单](s9-product-copy-cleanup.md)删除页头 `LOCAL SAVE` / `不写 URL` / `SIG · PRACTICE` 签名徽标、板内预览与数据契约面板、`样本题` 标注、右栏「示意样本 · 非业务读数」、空态「本页不预置题目」与说明性出处；结算 `LOCAL SAVE` 改写为本地化「本地存档」；保留 THINK / 手势读图提示、自评口径、切换题库提示、仅内存 / 不落盘说明与范围注。设计板上的 `CARD 012 / 683` 卡头读数、卡头右侧揭晓状态、答案头的 `ANSWER / 正确答案` 与「✓ 正确答案」字样由全站共享题卡承担（见取舍）。
+- **产品映射与取舍**：
+  - **卡面沿用共享 `QuestionCard`**（§7.2）：`.md-q` 的双件卡头、选项行、`正确答案：A` 答案行与 `.md-expl` 结果卡不复制第二套；因此卡面状态改由会话带阶段 `Badge` + `.md-q` 3px 左状态条表达，题量 / 题号仍在会话带。揭晓后焦点交给 `.md-expl`（无解析时退回主操作），自评 / 跳过 / 再来一轮后焦点回到 `.md-btn-accent`。
+  - **解析折叠**：`ModernQuestionExplain` 的 `collapsible` 让标题行变成开关、正文默认 `hidden`，下一题随题卡重建恢复折叠；与产品既有 `.md-expl` 位置 / 块距（12px）和 `modern_interact.spec.ts` 契约兼容。选项只读期悬停不染蓝（页面覆写回中性描边；正确项保持绿描边）。
+  - **操作条位置**：设计板的操作条在卡面内；产品受共享题卡结构约束放在题卡 / 解析卡下方（`margin-top: 12px`，结算卡内保留分隔线），按钮尺寸、主次与移动端等宽与设计板一致。
+  - **分段条分母**：设计板原 `share()` 按题库总量，与 §3.4 的口径冲突；已修正设计板 `pg_flashcards.js` 为三计数之和，产品同口径（`ModernSplitBar` 按传入值占比）。
+  - **切题库提示**：现代风切题库保留无确认直接切换，同时弹 `push_info("重新洗牌 · 本轮计数清零")`；像素风不弹（保持旧交互）。
+  - **会话主读数**：`position_text` 用既有 `exam.no` / `exam.questions` 拼接，`第 1 / 683 题` 与旧 e2e 文本一致；`aria-valuenow` 与进度填充取 1 基位置（第 1 题即有游标，结算满格），与设计板 `flashIndex / total` 一致。
+  - **无新存储 / 接口 / 计时**：`state.rs` 只保留既有 `note_question_start` 与 `record_self_assess` 写入口径；`reload` 清空旧题使失败 / 空题库落到诚实空态；不新增重试按钮。
+
+**验证**
+
+- **核心与单测**：`cargo test -p ham-web-core flashcards`（4/4）；`cargo test -p ham-web-app flashcards`（词条与清理自查 2/2）；`cargo fmt --all --check`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- **静态守卫**：`cargo make check-ui`、`check-structure`（4,843 个 `md-*` 类、82 个分片、一文件一组件与文档内链均通过）、`i18n-pack`、`i18n-check`（三语各 8,661 条、中文释义唯一、覆盖率 100%）通过。
+- **开发服（3000 端口热更新）**：新增 `flashcards_modern.spec.ts` **16/16**（页头 / 会话带 / 卡组 / 右栏口径 / 正面无选项 / 揭晓不重建 + 折叠解析 + 焦点 + 自评 / 跳过 / 切题库 Toast 与真实题量 683 / 1143 / 1282 / 加载骨架 / 空题库 / 结算卡与再来一轮 / 三语 × 8 档宽度 / 原地切语言 / 6 组 axe / 像素风旧版冒烟）；`modern_interact.spec.ts -g "闪卡|做题页"` 3/3；`study_modes.spec.ts -g "闪卡"` 3/3、`swipe.spec.ts -g "闪卡"` 1/1；`mistake_topics_modern.spec.ts` 5/5；`E2E_UI_STYLE=modern MOBILE_ONLY=/flashcards mobile_overflow.spec.ts` 3/3、`I18N_ONLY=/flashcards i18n_layout.spec.ts` 3/3。
+- **体积与预算**：见 [`docs/engineering/performance.md`](../../engineering/performance.md) §5.1 / §5.2（现代风闪卡页条目）；`perf-budget.json` 基线已同步，wasm 预算 3,225,000 → 3,240,000 B、样式表预算 143,000 → 145,000 B。
+
+---
+
+## 11. 落地审核与修复追踪
+
+> 对象：2026-12-26 未提交变更（`pages/flashcards/` 拆分、`82-flashcards.css`、共享题卡 / 解析 / 构成条、i18n、e2e、设计板分段条口径）。
+> 依据：refactory-review（未提交工作区）。主路径（揭晓、自评、跳过、切库、结算、空态）当时已走通。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。全部关闭后，本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | 中 | `82-flashcards.css` ↔ `02-question.css` `.md-q` | 题卡 3px 左状态条被 `.md-q { border: 1px solid … !important }` 盖掉；3000 端口正 / 背面 computed `border-left` 都是 1px 中性边 | 闪卡选择器给 `border-left` 补 `!important`，同行写 `important-ok`；e2e 断言正面 3px 行动色、背面 3px 揭晓蓝 | 已修 |
+| P2-2 | 中 | `82-flashcards.css` `.md-flash-tape-fill` | 过渡引用不存在的 `--md-dur-base`，computed `transition` 回落成 `all` | 改成已有的 `--md-dur`（180ms）；e2e 断言 `transition-property` 含 `transform`、时长 0.18s | 已修 |
+| P3-3 | 低 | 本文头部 / §1.1 / §2 / §7.2 / §9.2 / §9.3 / §9.4 | 仍写已删除的 `flashcards.rs`、§7.2「未落地」、§9.2「旧版式」 | 路径改 `pages/flashcards/`；§7.2 回写为已落地映射（`ModernPageHead`、`82-flashcards.css`） | 已修 |
+| P3-4 | 低 | `data/i18n/zh/exam.json` `exam.flashcards-seen` | 中文读作「已过题目 / 0 题」，设计板是「已过 / 11 题」 | **已登记**：`learning.passed` 已占用中文「已过」，`check-i18n` 要求释义唯一；复用会让 en / es 变成 Passed / Pasado，跳过也被算进「已过」。保留「已过题目」，英 / 西仍是 Seen / Vistas | 已登记 |
+| V1 | 中 | 提交门禁 | 审核当时未跑 `cargo make ci`（含 release 构建与体积预算） | 修复后跑 `cargo make ci` | 已修 |
+| V2 | 中 | 像素风回归 | 审核当时未复跑默认像素档 `study_modes.spec.ts` / `swipe.spec.ts` | 复跑闪卡相关用例 | 已修 |
+| V3 | 低 | 横向排版 | 审核当时未单独跑 `mobile_overflow` / `i18n_layout` 的 `/flashcards` 切片；新 spec 已覆盖 360–1440 与三语溢出 | 现代风与像素风各跑 `/flashcards` 切片 | 已修 |
+
+### 11.1 提交前验证
+
+> 2026-12-26 全部关闭。验证：`cargo make ci` 通过（含 fmt / clippy / 单测 / i18n / structure / release 构建 / 体积预算，68 项资源均在预算内）；
+> `flashcards_modern.spec.ts` 16/16；像素档 `study_modes.spec.ts -g "闪卡"` 3/3、`swipe.spec.ts -g "闪卡"` 1/1；
+> `MOBILE_ONLY=/flashcards mobile_overflow.spec.ts` 与 `I18N_ONLY=/flashcards i18n_layout.spec.ts` 现代风与像素风 × 三语均 3/3。
+> 3000 端口实测：正面左边条 3px `rgb(255, 106, 61)`，揭晓后 3px `rgb(111, 140, 255)`；进度轨 `transition: transform 0.18s`。
+
+### 11.2 第二轮审核与全面修复（2026-12-26）
+
+**审核范围**：2026-12-26 未提交变更（43 个文件，含暂存区；`pages/flashcards/` 拆分、`82-flashcards.css`、共享题卡 / 解析 / 构成条、i18n、e2e、设计板分段条口径），对照 `pg_flashcards.js` / `page-specific.css` `.s9-flash-*` / §5.3 清理口径逐项复核。结论：无 P1，1 项 P2 + 2 项 P3 已全部修复。
+
+- [x] **P2 · 英文 / 西语复数词形**：`labels.rs` 的 `count_text` / `position_text` / `finish_counts_text` 原用 `t("exam.questions")` / `t("exam.questions-know")` 拼接，en / es 在数量为 1 时显示 `1 questions` / `1 preguntas`（3000 端口 2 题桩实测正面即出现，西语结算 `Total 1 preguntas`）。`count_text`、`position_text` 改用既有复数词条 `common.questions`（`tp`），结算总题数段新增复数词条 `exam.flashcards-finish-total`（zh `共 {} 题 · 会 `，en / es `one` / `other`）；三语各 8,662 条。`tests.rs` 补 1 计数断言，`flashcards_modern.spec.ts` 在三语用例中断言 `1 question` / `1 pregunta` 与结算整行。修复后实测：en `No. 1 / 1 question`、`Total 1 question · Know 1 · Don't know 0 · Skipped 0`；es `N.º 1 / 1 pregunta`、`Total 1 pregunta · Sé 1 · No sé 0 · Omitidas 0`。
+- [x] **P3 · e2e 首屏断言范围**：`flashcards_modern.spec.ts` 原只在 `width >= 900` 校验操作条在首屏内，且视口高固定 1000，窄屏（设计口径 390×844）未守住。循环改为 `<640` 用 844 高、其余 1000 高，并对所有宽度断言 `actionBottom < viewportH`。
+- [x] **P3 · 文档口径漂移**：§3.4 / §4.2 / §4.11 / 附录 B 的进度公式统一为 1 基 `position / total`（`position = current + 1`，结算 1，空题库 0），与设计板 `flashIndex / total` 及 `ham_web_core::flashcards::progress` 一致；§10 文件数 17 → 18、i18n 条目 46 → 47 / 三语各 8,662 条。
+
+**修复后验证（2026-12-26，3000 端口热更新开发服）**
+
+- `cargo fmt --all --check`、`cargo make i18n-pack i18n-check`（三语各 8,662 条、中文释义唯一）、`cargo make check-structure`（4,843 个 `md-*` 类、82 个分片）、`cargo make e2e-check`（495 条 journey）通过；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core --lib flashcards` 4/4、`cargo test -p ham-web-app flashcards` 2/2。
+- `flashcards_modern.spec.ts` 16/16（三语含 1 计数单数断言与 390 / 360 × 844 首屏断言）；`modern_interact.spec.ts -g "闪卡|做题页"` 3/3、`study_modes.spec.ts -g "闪卡"` 3/3、`swipe.spec.ts -g "闪卡"` 1/1。
+- 未复跑：`cargo make build-web` / `size-check` / 全量 `ci` 与全量 e2e（本轮只改文案拼接、e2e 断言与文档；发布产物与体积基线由作者收口时统一跑一次 `cargo make ci` 复核）。
 
 ---
 
@@ -862,7 +935,7 @@
 | 当前题号 | `current + 1` | 12 |
 | 已过 | `current`（结算态 `total`） | 11 |
 | 剩余 | `total - current - 1`（结算态 0） | 671 |
-| 进度 | `current / total` | 1.8% |
+| 进度 | `position / total`（`(current + 1) / total`，结算态 1） | 1.8% |
 | 会 / 不会 / 跳过 | 会话计数 | 7 / 3 / 1 |
 | 结算总计 | `known + unknown + skipped` | 683 |
 | 结算样本 | 整库读完的三计数 | 410 / 198 / 75 |

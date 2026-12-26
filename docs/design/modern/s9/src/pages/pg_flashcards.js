@@ -41,7 +41,9 @@ S9.B.pg_flashcards = () => {
   const processed = finished ? total : Math.max(0, Math.min(index - 1, total));
   const remaining = finished ? 0 : Math.max(0, total - index);
   const rate = finished ? 1 : total ? Math.min(1, index / total) : 0;
-  const share = (n) => (total ? Math.round(n * 1000 / total) / 10 : 0);
+  // 分段条只表示本轮已处理（会 / 不会 / 跳过）的相对构成，分母取三计数之和，不是题库总量。
+  const done = s.flashKnown + s.flashUnknown + s.flashSkipped;
+  const share = (n) => (done ? Math.round(n * 1000 / done) / 10 : 0);
   const phaseLabel = {
     front: '待揭晓 · FRONT',
     back: '已揭晓 · REVEALED',

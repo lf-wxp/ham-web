@@ -2164,6 +2164,41 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     line-height: 1.7;
     color: var(--md-fg-muted);
   }
+
+  /* 折叠式解析（闪卡）：标题行是 `aria-expanded` 开关，chevron 展开时转 90°，
+     正文用 `hidden` 切换，不写高度动画（`docs/design/modern/s9-flashcards-page-redesign.md` §3.5）。 */
+  .md-expl-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--md-blue-ink);
+    font: inherit;
+    font-size: var(--md-text-xs);
+    cursor: pointer;
+  }
+
+  .md-expl-toggle:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-expl-chev {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    transition: transform var(--md-dur-fast) var(--md-ease);
+  }
+
+  .md-expl-toggle[aria-expanded="true"] .md-expl-chev {
+    transform: rotate(90deg);
+  }
+
+  .md-expl-note[hidden] {
+    display: none;
+  }
 }
 
 @keyframes md-expl-rise {

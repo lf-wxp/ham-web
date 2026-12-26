@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 总数按 CSS 类名去重校验；第一列的组名只是分组标签，组数和近似规则数不参与比对。
 
-共 **4789** 个类，分 248 组。
+共 **4843** 个类，分 249 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -71,6 +71,7 @@
 | `md-formula` | `md-formula`(1) |
 | `md-formula-block` | `md-formula-block`(1) |
 | `md-footnote` | `md-footnote`(2) |
+| `md-flash` | `md-flash-actions`(4) · `md-flash-actions-note`(2) · `md-flash-body`(1) · `md-flash-card`(1) · `md-flash-card-body`(3) · `md-flash-card-cat`(1) · `md-flash-card-head`(2) · `md-flash-card-lead`(1) · `md-flash-card-meta`(1) · `md-flash-card-no`(1) · `md-flash-cardzone`(2) · `md-flash-counts`(6) · `md-flash-deck`(2) · `md-flash-deck-body`(1) · `md-flash-deck-grid`(1) · `md-flash-empty`(2) · `md-flash-empty-mark`(1) · `md-flash-finish`(2) · `md-flash-finish-body`(1) · `md-flash-finish-counts`(1) · `md-flash-finish-top`(1) · `md-flash-finish-total`(2) · `md-flash-finish-total-line`(1) · `md-flash-grid`(3) · `md-flash-loading`(1) · `md-flash-note`(1) · `md-flash-page`(3) · `md-flash-rail`(1) · `md-flash-rail-body`(1) · `md-flash-rail-line`(3) · `md-flash-rule`(3) · `md-flash-rule-mark`(4) · `md-flash-rules`(1) · `md-flash-scope`(1) · `md-flash-scope-note`(2) · `md-flash-session`(3) · `md-flash-session-count`(4) · `md-flash-session-main`(3) · `md-flash-session-note`(2) · `md-flash-session-state`(2) · `md-flash-skel`(1) · `md-flash-split`(1) · `md-flash-stage`(1) · `md-flash-tape`(3) · `md-flash-tape-fill`(2) · `md-flash-tape-head`(1) · `md-flash-think`(2) · `md-flash-think-copy`(1) · `md-flash-think-gesture`(2) · `md-flash-think-mark`(1) · `md-flash-trio`(1) · `md-flash-trio-item`(7) |
 | `md-footer` | `md-footer`(1) · `md-footer-base`(1) · `md-footer-brand`(1) · `md-footer-col`(1) · `md-footer-cols`(2) · `md-footer-link`(3) · `md-footer-name`(1) · `md-footer-tagline`(1) · `md-footer-top`(2) |
 | `md-filter` | `md-filter-row`(4) · `md-filter-row-count`(1) · `md-filter-row-name`(1) · `md-filter-row-track`(2) · `md-filter-rows`(1) |
 | `md-flip` | `md-flip`(1) |
@@ -117,7 +118,7 @@
 | `md-next-panel` | `md-next-cleared`(1) · `md-next-panel`(1) · `md-next-panel-actions`(1) · `md-next-panel-body`(1) · `md-next-panel-main`(1) · `md-next-panel-tags`(1) · `md-next-panel-title`(1) |
 | `md-onair` | `md-onair`(4) · `md-onair-go`(2) · `md-onair-meta`(2) · `md-onair-row`(8) · `md-onair-title`(1) |
 | `md-opt` | `md-opt`(8) · `md-opt-flag`(1) · `md-opt-flag-right`(1) · `md-opt-flag-wrong`(1) · `md-opt-input`(1) · `md-opt-key`(4) · `md-opt-right`(3) · `md-opt-lock`(2) · `md-opt-sel`(3) · `md-opt-wrong`(3) |
-| `md-expl` | `md-expl`(1) · `md-expl-head`(1) · `md-expl-note`(1) · `md-expl-right`(1) · `md-expl-wrong`(1) |
+| `md-expl` | `md-expl`(3) · `md-expl-head`(1) · `md-expl-note`(2) · `md-expl-right`(1) · `md-expl-wrong`(1) · `md-expl-toggle`(3) · `md-expl-chev`(2) |
 | `md-option` | `md-option`(11) · `md-option-group`(1) · `md-time-opt`(6) |
 | `md-page` | `md-page`(20) · `md-page-btn`(5) · `md-page-gap`(1) · `md-page-head`(6) · `md-page-head-actions`(1) · `md-page-head-badge`(1) · `md-page-head-copy`(1) · `md-page-head-kicker`(1) · `md-page-head-note`(1) · `md-page-head-row`(2) · `md-page-head-title-row`(1) |
 | `md-pagination` | `md-pagination`(1) · `md-pagination-compact`(1) · `md-pagination-now`(1) |

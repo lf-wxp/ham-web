@@ -1,0 +1,660 @@
+/* ============================================================
+   闪卡刷题 /flashcards（现代风 · S9 闪卡过题台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_flashcards.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-flash-*` 段，
+   以及 `docs/design/modern/s9-flashcards-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 / 副标题 / 题库范围行）→ 会话带（第 N / M 题、
+   进度轨、三计数、阶段标签）→ 8 / 4 双栏（左：现有题卡 + 操作条 + 卡组；
+   右：本轮读数 + 自评口径）；结算、加载与空题库共用同一块板。
+   题卡本身沿用全站共享的 `QuestionCard`（`.md-q` / `.md-expl`），这里只补
+   卡面状态边条与折叠式解析；不复制第二套题头 / 选项。
+   设计板专用的页头签名徽标、契约 / 预览面板与示意样本注不进产品页。
+   断点归一化为 `(width < 900px)` / `(width < 640px)` / `(width < 480px)`；
+   色相只走 token：known 绿 / unknown 危险红 / skip 次要灰，文字取 `-ink` 档。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头 ---------- */
+  .md-flash-page .md-page-head .md-article-title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .md-flash-page .md-page-head .md-lede {
+    max-width: 64ch;
+  }
+
+  .md-flash-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-scope-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flash-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+  }
+
+  /* ---------- 会话带 ---------- */
+  .md-flash-session {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-4);
+    padding: var(--md-space-3) var(--md-space-4);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-flash-session-main {
+    min-width: 0;
+  }
+
+  .md-flash-session-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-0-5);
+  }
+
+  .md-flash-session-count b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .md-flash-session-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flash-tape {
+    position: relative;
+    flex: 1;
+    min-width: 80px;
+    height: 6px;
+    border: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flash-tape-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--md-blue);
+    transform: scaleX(var(--md-flash-fill, 0));
+    transform-origin: left center;
+    transition: transform var(--md-dur) var(--md-ease);
+  }
+
+  .md-flash-tape-head {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: calc(var(--md-flash-fill, 0) * 100%);
+    width: 2px;
+    background-color: var(--md-accent);
+    transform: translateX(-1px);
+  }
+
+  .md-flash-counts {
+    display: block;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    white-space: nowrap;
+  }
+
+  .md-flash-counts b {
+    font-family: var(--md-font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-flash-counts b[data-tone="known"] {
+    color: var(--md-green-ink);
+  }
+
+  .md-flash-counts b[data-tone="unknown"] {
+    color: var(--md-danger-ink);
+  }
+
+  .md-flash-counts b[data-tone="skip"] {
+    color: var(--md-fg-muted);
+  }
+
+  .md-flash-session-state {
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* ---------- 8 / 4 双栏 ---------- */
+  .md-flash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--md-space-5);
+    align-items: start;
+  }
+
+  .md-flash-grid > * {
+    min-width: 0;
+  }
+
+  .md-flash-stage,
+  .md-flash-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+
+  /* 卡面状态边条：正面行动色、背面揭晓蓝（只作第二通道，不单独承载语义）。
+     `.md-q` 用 `border` 简写 + `!important` 压像素卡片类，普通 `border-left` 会被整圈盖掉。 */
+  .md-flash-cardzone[data-face="front"] .md-q {
+    border-left: 3px solid var(--md-accent) !important; /* important-ok: 压 .md-q 的 border !important */
+  }
+
+  .md-flash-cardzone[data-face="back"] .md-q {
+    border-left: 3px solid var(--md-blue) !important; /* important-ok: 压 .md-q 的 border !important */
+  }
+
+  /* 揭晓后的选项只读：悬停不再染蓝（共享题卡的 `.md-opt:hover` 面向可点的练习选项）。 */
+  .md-flash-cardzone .md-q .md-opt:hover {
+    border-color: var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flash-cardzone .md-q .md-opt-right:hover {
+    border-color: var(--md-green);
+    background-color: var(--md-surface-2);
+  }
+
+  /* ---------- 思考提示（正面卡内） ---------- */
+  .md-flash-think {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-flash-think-mark {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .md-flash-think-gesture {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+  }
+
+  /* ---------- 操作条 ---------- */
+  .md-flash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-flash-actions .md-btn {
+    min-width: 112px;
+    justify-content: center;
+  }
+
+  .md-flash-actions-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 卡组 ---------- */
+  .md-flash-deck-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-deck-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-deck .md-tile {
+    padding: var(--md-space-2);
+    border-radius: var(--md-r-ctl);
+  }
+
+  .md-flash-deck .md-tile-value {
+    font-size: 15px;
+  }
+
+  /* ---------- 读数：三计数 + 分段条 + 已过 / 剩余 ---------- */
+  .md-flash-rail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+  }
+
+  /* 右栏窄列里的长译文口径注（英 / 西语）允许折行，不把面板头撑出版心。 */
+  .md-flash-rail .md-panel-head-meta {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+    text-align: right;
+  }
+
+  .md-flash-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-trio-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flash-trio-item b {
+    font-family: var(--md-font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-flash-trio-item > span:last-child {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-flash-trio-item[data-tone="known"] b {
+    color: var(--md-green-ink);
+  }
+
+  .md-flash-trio-item[data-tone="unknown"] b {
+    color: var(--md-danger-ink);
+  }
+
+  .md-flash-trio-item[data-tone="skip"] b {
+    color: var(--md-fg-muted);
+  }
+
+  .md-flash-split {
+    height: 8px;
+    border: 1px solid var(--md-border);
+    border-radius: 0;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flash-rail-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) 0;
+    border-bottom: 1px dashed var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flash-rail-line:last-of-type {
+    border-bottom: 0;
+  }
+
+  .md-flash-rail-line b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-flash-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 自评口径 ---------- */
+  .md-flash-rules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-rule {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    align-items: start;
+  }
+
+  .md-flash-rule-mark {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-pill);
+    color: var(--md-fg-muted);
+  }
+
+  .md-flash-rule-mark svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .md-flash-rule-mark[data-tone="known"] {
+    border-color: var(--md-green);
+    color: var(--md-green-ink);
+  }
+
+  .md-flash-rule-mark[data-tone="unknown"] {
+    border-color: var(--md-danger);
+    color: var(--md-danger-ink);
+  }
+
+  .md-flash-rule b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flash-rule p {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 结算卡 ---------- */
+  .md-flash-finish {
+    border-left: 3px solid var(--md-green);
+  }
+
+  .md-flash-finish-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-flash-finish-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+  }
+
+  .md-flash-finish-total-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-finish-total {
+    font-family: var(--md-font-mono);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-flash-finish-counts {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-flash-finish .md-flash-actions {
+    margin-top: 0;
+    padding-top: var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 加载 / 空题库卡 ---------- */
+  .md-flash-card {
+    border-left: 3px solid var(--md-accent);
+  }
+
+  .md-flash-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-flash-card-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-flash-card-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+
+  .md-flash-card-cat {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flash-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-flash-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3-5);
+    padding: var(--md-space-4);
+  }
+
+  .md-flash-loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) 0;
+  }
+
+  .md-flash-skel {
+    height: 12px;
+    border-radius: var(--md-r-sm);
+  }
+
+  .md-flash-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-8) var(--md-space-3);
+    text-align: center;
+  }
+
+  .md-flash-empty-mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-pill);
+    color: var(--md-fg-muted);
+  }
+
+  .md-flash-empty b {
+    font-size: var(--md-text-base);
+    font-weight: 600;
+    color: var(--md-fg);
+  }
+
+  /* ---------- 断点：<900 单栏、<640 会话带三行、<480 收紧 ---------- */
+  @media (width < 900px) {
+    .md-flash-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-3);
+    }
+
+    .md-flash-session {
+      flex-wrap: wrap;
+      gap: var(--md-space-2) var(--md-space-3-5);
+    }
+
+    .md-flash-tape {
+      flex-basis: 100%;
+      order: 3;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-flash-page .md-page-head .md-article-title {
+      font-size: 26px;
+    }
+
+    .md-flash-scope-note {
+      display: none;
+    }
+
+    .md-flash-session {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--md-space-1) var(--md-space-2);
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-flash-session-main {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-flash-session-main > .md-label,
+    .md-flash-session-note {
+      display: none;
+    }
+
+    .md-flash-session-count b {
+      font-size: 18px;
+    }
+
+    .md-flash-counts {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      white-space: normal;
+    }
+
+    .md-flash-session-state {
+      grid-column: 2;
+      grid-row: 1;
+      margin-left: 0;
+    }
+
+    .md-flash-tape {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      flex-basis: auto;
+    }
+
+    .md-flash-think-copy {
+      display: none;
+    }
+
+    .md-flash-actions-note {
+      display: none;
+    }
+
+    .md-flash-card-head {
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-flash-card-body {
+      padding: var(--md-space-3);
+    }
+
+    .md-flash-think {
+      padding: var(--md-space-2);
+    }
+
+    .md-flash-think-gesture {
+      margin-left: 0;
+    }
+
+    .md-flash-actions .md-btn {
+      flex: 1 1 calc(50% - var(--md-space-1));
+      min-width: 0;
+    }
+
+    .md-flash-trio-item b {
+      font-size: 24px;
+    }
+
+    .md-flash-finish-total {
+      font-size: 44px;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-flash-session-count b {
+      font-size: 17px;
+    }
+
+    .md-flash-card-body {
+      padding: var(--md-space-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-flash-tape-fill {
+      transition: none;
+    }
+  }
+}

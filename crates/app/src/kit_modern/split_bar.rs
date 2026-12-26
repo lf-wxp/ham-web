@@ -19,6 +19,8 @@ pub enum SplitTone {
   Green,
   /// 未得分 / 错误。
   Danger,
+  /// 跳过 / 未参与这类中性段（用强描边色，不抢红绿两段）。
+  Muted,
 }
 
 impl SplitTone {
@@ -26,6 +28,7 @@ impl SplitTone {
     match self {
       Self::Green => "green",
       Self::Danger => "danger",
+      Self::Muted => "muted",
     }
   }
 }

@@ -954,6 +954,10 @@
   .md-split-part[data-tone="danger"] {
     background-color: var(--md-danger);
   }
+
+  .md-split-part[data-tone="muted"] {
+    background-color: var(--md-border-strong);
+  }
 }
 
 /* ============================================================

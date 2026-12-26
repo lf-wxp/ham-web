@@ -121,6 +121,10 @@ pub fn QuestionCard(
   /// 解析正文是否展开（默认展示）；判分标题行不受它影响。
   #[prop(optional_no_strip)]
   show_explanation: Option<Signal<bool>>,
+  /// 现代风：解析卡标题行改成 `aria-expanded` 开关、正文默认折叠（闪卡「先想后揭晓」用）。
+  /// 像素风不读（像素闪卡本来就用折叠的 `ExplanationCard`）。
+  #[prop(optional)]
+  collapsible_explanation: bool,
   /// 未判分前不渲染选项（闪卡 / 错题闪卡的「先想答案再揭晓」）；两套皮肤都生效。
   #[prop(optional)]
   hide_options: bool,
@@ -705,6 +709,7 @@ pub fn QuestionCard(
           verdict=verdict
           explanation=explanation
           show_body=show_explanation
+          collapsible=collapsible_explanation
         />
       }
         .into_any()

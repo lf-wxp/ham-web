@@ -121,6 +121,7 @@ pub mod fft;
 pub mod filter_design;
 pub mod filters;
 pub mod fingerprint;
+pub mod flashcards;
 pub mod formulas;
 pub mod frequencies;
 pub mod fresnel;

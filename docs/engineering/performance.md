@@ -209,9 +209,9 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 主包 wasm（raw） | **12.29 MiB**（12,890,092 B，2026-12-25 全仓组件整改后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
-| 主包 wasm（br） | **3.07 MiB**（3,220,049 B，2026-12-25；预算 3,225,000 B，余量 4,951 B ≈ 0.15%） | postbuild 预压缩，线上实际传输 |
-| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 138.8 KiB（JS 16,784 B / 样式表 142,135 B，2026-12-25；样式表余量 865 B ≈ 0.60%） | 样式表预算 143,000 B（放宽历程见 §5.2） |
+| 主包 wasm（raw） | **12.33 MiB**（12,930,638 B，2026-12-26 闪卡页落地后） | `trunk build --release`，与 `dist/` 里的产物逐字节一致 |
+| 主包 wasm（br） | **3.08 MiB**（3,230,341 B，2026-12-26；预算 3,240,000 B，余量 9,659 B ≈ 0.30%） | postbuild 预压缩，线上实际传输 |
+| 主包 JS 胶水（br） / 样式表（br） | 16.4 KiB / 140.3 KiB（JS 16,813 B / 样式表 143,629 B，2026-12-26；样式表余量 1,371 B ≈ 0.94%） | 样式表预算 145,000 B（放宽历程见 §5.2） |
 | 单个解码 Worker wasm（br） | MFSK / THOR 各约 48 KiB，其余 12–37 KiB；预算每个 64 KiB | 解码内核都在 Worker 里，不进主包 |
 | 首访字体（现代风 / 中文） | 6 个文件 / 234 KB | `performance.getEntriesByType("resource")` 实测 |
 | 首访字体（现代风 / 英西） | 5 个文件 / 133 KB | 中文展示字按语言预载后省掉 101 KB |
@@ -395,6 +395,8 @@
 - **2026-12-25 [跨页组件复用](../design/modern/s9-balun-page-redesign.md#shared-views)**：表格与横滚、仪器部件、知识卡及日志面板改用共享实现。相对无脚注面板补查，主包 wasm raw −6,814 B、br +77 B；样式表 raw 1,605,925 → **1,599,339 B**（−6,586 B）、br −2 B；JS 胶水 br +9 B，`sw.js` br −6 B 至 5,240 B。仅同步实测基线，预算上限不变。
 
 - **2026-12-25 [全仓组件整改](../design/modern/s9-component-audit.md)**：统一输入与解码状态、表格命名、面板、读数和判题，并修复窄屏布局、日历样式与滚动区键盘停靠。纯词条的表格名称复用 `TextValue::i18n`，含型号、计数等动态名称仍使用派生信号。相对前一轮，主包 wasm raw −20,858 B、br −853 B；样式表 raw −6,297 B 至 **1,593,042 B**、br +258 B；JS 胶水 br +24 B，`sw.js` br +17 B 至 5,257 B。压缩参数和预算上限不变。
+
+- **2026-12-26 现代风闪卡刷题页（wasm 预算 3,225,000 → 3,240,000 B；样式表预算 143,000 → 145,000 B）**：`/flashcards` 现代风按 S9 闪卡过题台落地（新分片 `kit/82-flashcards.css` 的会话带 / 进度轨 / 卡组 / 三计数与 8px 构成条 / 自评口径 / 结算卡 / 加载与空题库卡，54 个 `md-flash-*` 类；`02-question.css` 追加折叠解析 `.md-expl-toggle` / `.md-expl-chev`，`12-instrument.css` 追加构成条 `Muted` 段；`ModernQuestionExplain` 新增可选 `collapsible`、`QuestionCard` 新增 `collapsible_explanation`、`SplitTone` 新增 `Muted`；core 新增 `ham_web_core::flashcards` 派生与 4 条单测；新增 46 条三语 `exam.flashcards-*` 词条）。增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker；旧 `flashcards.rs` 拆为页面文件夹后像素风视图保持原样（共享一套会话状态）。实测主包 wasm raw **12,930,638 B**，br 3,220,049 → **3,230,341 B**（+10,292 B，超出原上限 5,341 B，上调到 3,240,000 B）；样式表 raw **1,680,373 B**，br 142,135 → **143,629 B**（+1,494 B，超出原上限 629 B，上调到 145,000 B）；JS 胶水 16,784 → **16,813 B**（+29 B）；`sw.js` br 5,257 → **5,249 B**（−8 B）；`decode-worker.js` 2,896 B 不变。`perf-budget.json` 基线同步为本次实测；实现、取舍与回归见[闪卡页落地记录](../design/modern/s9-flashcards-page-redesign.md#10-产品落地记录2026-12-26)。
 
 ### 5.3 路由分包：三条路与裁定
 
