@@ -5,25 +5,25 @@
     {
       "name": "主包 wasm",
       "pattern": "ham-web-app-*_bg.wasm",
-      "baseline": 3335184,
+      "baseline": 3338704,
       "max": 3340000
     },
     {
       "name": "主包 JS 胶水",
       "pattern": "ham-web-app-*.js",
-      "baseline": 16816,
+      "baseline": 16813,
       "max": 20000
     },
     {
       "name": "样式表",
       "pattern": "input-*.css",
-      "baseline": 155821,
+      "baseline": 157067,
       "max": 158000
     },
     {
       "name": "Service Worker",
       "pattern": "sw.js",
-      "baseline": 5256,
+      "baseline": 5248,
       "max": 8000
     },
     {
@@ -35,13 +35,13 @@
     {
       "name": "单个解码 Worker wasm",
       "pattern": "*-worker/*_bg.wasm",
-      "baseline": 37299,
+      "baseline": 53906,
       "max": 65536
     },
     {
       "name": "单个解码 Worker 胶水",
       "pattern": "*-worker/*_worker.js",
-      "baseline": 3247,
+      "baseline": 4390,
       "max": 6000
     },
     {

@@ -306,7 +306,7 @@ S9.motion = {
 | `.s9-swl-scope-wave` | `0 0 240 48` | CSS 46px | 短波收听 |
 | `.s9-scope[data-scope] > svg` | `0 0 480 h` | 父级 `data-scope-h` | 示波波形卡（复习 / 组件板）；Pixel Press 同源重采样 |
 
-**页内重绘小图扩容（25 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。除远征的两条航线外，均用 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
+**页内重绘小图扩容（26 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。除远征的两条航线外，均用 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
 
 | 选择器 | 原 `viewBox` | 所属页面板 |
 | --- | --- | --- |
@@ -323,6 +323,7 @@ S9.motion = {
 | `.s9-ms-trace-svg` | `0 0 340 138` | `pg_meteor_scatter` |
 | `.s9-pkt-glyph` | `0 0 260 60` | `pg_packet` |
 | `.s9-anz-fig`、`.s9-anz-chart-svg` | `0 0 120 72` / `0 0 360 320` | `pg_antenna_analyzer`（`.s9-anz-plate-body` 小盘仍走既有规格） |
+| `.s9-anz-sweep-svg` | `0 0 360 220` | `pg_antenna_analyzer` |
 | `.s9-rcv-fig` | `0 0 220 88` | `pg_receiver` |
 | `.s9-dxp-route-line > svg`、`.s9-dxp-strip-line > svg` | `0 0 220 28` / `0 0 140 22` | `pg_dxpedition`（D1 / 页头共用 `drawDxpLine`，只伸缩航线；飞机原点在中线左侧 12，保留 `scale(.9)` / `scale(.8)`；终点圆心距右缘 4 / 2，半径 2.6 / 2.4） |
 | `.s9-bgn-start-wave` | `0 0 340 30` | `pg_beginner` |
@@ -332,7 +333,7 @@ S9.motion = {
 | `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
 | `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
 
-> 两表合计 37 个 `fit: 'box'` 选择器（上表 12 项、本表 25 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
+> 两表合计 38 个 `fit: 'box'` 选择器（上表 12 项、本表 26 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`、`.s9-anz-fig`、`.s9-anz-chart-svg`、`.s9-anz-sweep-svg`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
 
 **固定比例小图（16 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 

@@ -52569,6 +52569,12 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   height: auto;
 }
 
+/* 大圆图按 viewBox 比例锁盒（高度 ≤ 460px 对应宽 517px），窄屏整宽时不拉高也不裁切；小盘仍整宽。 */
+.s9-anz-chart-svg[data-kind='full'] {
+  max-width: 517px;
+  margin-inline: auto;
+}
+
 .s9-anz-chart-frame circle {
   fill: none;
   stroke: var(--line-strong);
@@ -52784,7 +52790,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-anz-fig {
   display: block;
   width: 100%;
-  max-height: 72px;
+  height: 72px;
   color: var(--line-strong);
 }
 

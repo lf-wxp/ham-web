@@ -1,10 +1,10 @@
 # S9 · 天线分析仪与史密斯圆图页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-analyzer`（页面标题「天线分析仪与史密斯圆图」，注册表标题「天线分析仪」，副标题
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/antenna-analyzer`（页面标题「天线分析仪与史密斯圆图」，注册表标题「天线分析仪」，副标题
 > 「NanoVNA · 阻抗测量 · 驻波比判断」）在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板 `pg_antenna_analyzer`
 > （`docs/design/modern/s9/src/pages/pg_antenna_analyzer.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-anz-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_analyzer.rs` 仍是 23 行的 `KnowledgePage`：3 行工具表 + 4 条圆图概念 + 4 条测量应用 +
-> 4 条要点；现代风 / 像素风同样未改）。
+> 现代风产品页已按 §10 落成 S9「分析仪测量台」（`crates/app/src/pages/antenna_analyzer/`），像素风保留旧版 `KnowledgePage`
+> （`pixel.rs`：3 行工具表 + 4 条圆图概念 + 4 条测量应用 + 4 条要点）。产品审核与验证见 §11。
 > **功能基线**：`crates/app/src/pages/antenna_analyzer.rs`、`crates/core/src/antenna_analyzer.rs::{ANALYZER_TOOLS, SMITH_CONCEPTS,
 > ANALYZER_USES, ANALYZER_TIPS}` 与路由外壳的**现行全部功能**——
 > 3 行测量工具（名称 / 类型 / 说明）、4 条史密斯圆图概念（术语 / 说明）、4 条测量应用（名称 / 说明）、4 条使用要点；
@@ -17,9 +17,8 @@
 > （`crates/core/src/interaction.rs` 的 `/antenna-analyzer` 在 `Self::Tools` 分支），与注册表族 `equipment` 的默认签名一致，
 > 因此**不需要** `PG_SIG_OVERRIDES`。
 > 本次把 `pg_antenna_analyzer` 加入 `PROMOTED_PAGE_BOARDS`；本页落板后页面级 **186** / 骨架 **0**。撰写后同一工作区有 `/vna` 并行提升，当前运行时为页面级 **186** / 骨架 **0**（`S9.pages` 仍 **198**，规格 / 组件板 12）；计数以 `constants.js` 与运行时为准。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次只修改设计板（页面板 / constants / core 契约 / page-specific.css）与文档；
-> 没有修改 `crates/` 的任何产品代码与数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）；产品规范以 [`docs/ui/modern.md`](../../ui/modern.md) 为准。
+> 产品落地记录与验证见 §10 / §11。
 
 ---
 
@@ -550,3 +549,78 @@ S9.B.pg_antenna_analyzer = () => `
 3. **多语言**：四个区块标题已有 zh / en / es 词条；新增卡片短标签若上产品，需要补 `t()` 词条与 `cargo make i18n-pack`。
 4. **两套皮肤**：现代风可用 `md-panel` + `md-concepts`；像素风可用现有 `pxl-card` + 两列网格。两套皮肤都不共享 `s9-*` 类名与 token。
 5. **验收**：按 `AGENTS.md` 跑 `cargo make check`；改横向排版时补 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`（现代风 / 像素风各一档）。
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-27）
+
+现代风 `/antenna-analyzer` 已按本方案落成 S9「分析仪测量台」（ANALYZER BENCH）：页头（史密斯盘 + 四档读法索引）→ 4 项读数 → 01 测量工具 → 02 史密斯圆图 → 03 测量应用 → 04 使用要点。像素风保留旧版「工具表 + 圆图概念 + 测量应用 + 使用要点」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」由路由外壳追加，本页不画。审核与验证见 §11。
+
+- **文件与划分**：`crates/app/src/pages/antenna_analyzer/mod.rs` 按皮肤派发（`set_title("shell.antenna-analyzers-title")`；现代风派发前调一次 `data::use_knowledge_i18n()`，两套皮肤共用同一组 core 常量）；旧 `crates/app/src/pages/antenna_analyzer.rs` 拆为 `pixel.rs`（`PixelAntennaAnalyzerPage`，旧 `KnowledgePage` + 工具表 + 三段速查不变）。现代风拆为 `crates/app/src/pages/antenna_analyzer/modern/` 的 21 个文件（18 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs`）：`page.rs`（页头、读数与 01 同步挂载；02 / 03 / 04 各包 `Deferred`，占位 `38rem` / `28rem` / `30rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::FourSteps` + 带 `SCOPE` 竖线的范围说明）、`plate.rs` / `plate_svg.rs`（史密斯盘卡片与小盘）、`readouts.rs`（`ModernReadoutBand` `Inline` + 自定义色序 `tones`）、`tools_panel.rs` / `tool_card.rs`（01 三张仪表卡 + 选型条）、`fig.rs`（7 张 120×72 小图，`ResponsiveGlyph`）、`chart_panel.rs` / `chart_card.rs` / `chart_svg.rs` / `concept_row.rs`（02 大圆图 + 四条概念）、`uses_panel.rs` / `sweep_card.rs` / `sweep_svg.rs` / `use_row.rs`（03 扫频示意 + 四条应用）、`tips_panel.rs` / `tip_row.rs`（04 四行测量条件 + 四张小图）、`labels.rs`（摘词 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`FourSteps`）、`ModernReadoutBand`（`Inline` + `tones`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，四块面板均走默认 14px 正文内距）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`、`kit_modern::ResponsiveGlyph`（新增可选 `aria_label`：语义图渲染 `role="img"` + `aria-label`，不传保持 `aria-hidden="true"`，供大圆图 / 扫频示意复用）、`ham_web_core::text::format_ordinal`。未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/antenna_analyzer.rs`，均有单测）：`ANALYZER_TOOLS` / `SMITH_CONCEPTS` / `ANALYZER_USES` / `ANALYZER_TIPS` 仍是唯一事实；新增 `ANALYZER_TOOL_META`（`key` / `tone` / `en` / `abbr` / `short` / `read` / `use_hint`）、`ANALYZER_CONCEPT_META`（`key` / `tone` / `word` / `short`）、`ANALYZER_USE_META`（`key` / `tone` / `word` / `read`）、`ANALYZER_TIP_META`（`key` / `tone` / `name` / `tag`）、`analyzer_segment_count()`（29）；站内搜索 15 条由 `crates/core/src/search.rs` 直接读四张表，不在本模块重复计数；短名 / 读数 / 选型提示 / 读法均只摘原文，不补型号、价格、精度、校准步骤或匹配计算。`crates/core/src/page_head_svg.rs` 新增 `ANZ_MINI_VIEW_WIDTH`（220）/ `ANZ_MINI_VIEW_HEIGHT`（200）/ `ANZ_MINI_MAX_HEIGHT`（200）、`AnzMiniGeometry` 与 `anz_mini_geometry()`（宽度超过 220 时按 200px 高度上限横向展开，圆心居中，圆 / 标记 / 文字保持原尺寸，只把水平实轴向两侧延长到 14 / vw−14；单测锁自然宽度与 600px 重绘）。
+- **i18n**：新增 70 条三语 `knowledge.anz-*` 词条（`i18n-pack` 重跑，en / es 各 9,650 条），复用 21 条既有词条（`knowledge.mdm-concept-count`、`knowledge.lc-tip-count`、`knowledge.wspr-segment-count`、`knowledge.at-sweep-title` / `-flag` / `-legend-curve` / `-legend-aria`、`knowledge.amt-tips-aria`、`knowledge.cn-advice-tag`、`diy.instrument-swr`、`tools.position` / `-bandwidth`、`knowledge.at-fig-resonance`、`knowledge.fl-chain-feedline`、`knowledge.fl-readout-concepts`、`knowledge.bn-readout-tips`、`knowledge.fl-readpath-aria`、`knowledge.pol-readpath-label`、`knowledge.fl-readout-aria`、`shell.antenna-analyzers-title`、`knowledge.nanovna-impedance-measurement-swr`）；`knowledge.anz-count-tools` / `-count-uses` / `-tools-meta` / `-chart-meta` / `-uses-meta` / `-tips-meta` 在 en / es 配 `one / other`；核心 28 段原文仍走 `kt_tracked` 挂知识库词典（`NanoVNA` 不译）；计数与读数带小注全由四张 core 表长度与短词派生。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/94-antenna-analyzer.css`（88 个 `md-anz-*` 类，`md-anz-page` 38 处声明），在 `kit.css` 注册；`09-page-head.css` 的 19 处网格页头页面名单 + 后缀名单 + 2 处计数名单加入 `.md-anz-page` / `.md-anz-title-en` / `.md-anz-count`；`12-instrument.css` 6 处页面名单与 `interaction.css` 2 处签名排除名单加入 `.md-anz-page`；`instrument_head.rs` 仪器页清单 51 → 52（列表加「天线分析仪与史密斯圆图」）；同步 `docs/ui/modern-classes.md`（5,711 → 5,799 个类，260 → 261 组）、`docs/ui/modern.md`（网格页头名单、52 张仪器页、页头 / 页内 SVG 三行、`.md-anz-*` 页面专属类行、`ResponsiveGlyph` 的 `aria_label` 说明）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`（设计板 `max-width: 1024` 的 1025 边界并入 1024）；标题沿用共享仪器页 30 / 26 / 24px；`<720` 读法索引沿用共享 `four-steps` 两列并收起标签。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `NO INPUT · 只读` 签名徽标、01–04 面板的来源 / 派生 / 逐字照录脚注与设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考）；面板 meta 只留可读计数（`3 类工具 · 三种测量位置`、`4 条概念 · Γ 平面几何示意`、`4 条 · 扫频与单点测量`、`4 条 · 测量条件`）；导语与范围说明合并去页尾外壳句；仪器卡标签 `原文读数` → `读数`、去掉选型条 `呈现派生 · 只摘原文用途`；读图注只留示意 / 不标读数提示（`对应右侧四条原文` → `四条说明`）；保留四步读法索引、概念短键、应用读法 chip、要点短标签与选型条。面板不设脚注（设计板脚注全为来源说明）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 5 组派生计数 `3 工具 · 4 概念 · 4 个应用 · 4 要点 · 29 段文字` / 副标题；导语、四档读法索引与带 `SCOPE` 标签的范围说明放 `children` 的 `.md-anz-head-main`；右栏 360px 为史密斯盘卡片（`<1024` 依次为读法 / 范围（第 4 行）→ 史密斯盘（第 5 行，栏距 24px / `<720` 14px）铺满整宽、盘正文单列、`<640` 图例单列）。小盘 SVG 走 `use_svg_width` + `anz_mini_geometry`、`width: 100%; height: auto` 封顶 200px，与设计板 `responsive-svg.js` 的 `drawAnzMini` 同口径；`role="img"` + `aria-label`。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式（26px 数字、`<1024` 2 × 2、`<480` 22px 与 8px 内距），`tones` 指定 `蓝 → 行动橙 → 绿 → 金`；`Inline` 版式没有独立单位槽，量词并进标签词条（`类工具` / `条概念` / `条应用` / `条要点`，与同族 `connectors` 的 `种接头` 写法一致），中文读作 `3 类工具 / 4 条概念 / 4 条应用 / 4 条要点`；小注按四张 core 表的短词以 ` / ` 连接。
+  - **01 / 02 / 03 / 04 面板**：四块都走 `ModernPanel` 默认四向 14px 正文内距（设计板 16px 内距 → 产品共用面板规则；卡片 / 图表 / 列表各自带边框与内距，不另叠面板内距，也不靠脚注撑开留白）。01 仪表卡三列（`<900` 单列）底部「读数 / 选型」行用 `margin-top: auto` 对齐；02 左圆图卡 + 右四概念（`<1024` 单列、概念 2 × 2、`<720` 单列），大圆图按 `viewBox` 比例锁盒居中（`max-width: 517px`，高度 ≤ 460px；设计板 ≤1024 的 `max-height: 460px` 只是裁切，已同步给设计板 `.s9-anz-chart-svg[data-kind='full']` 锁盒）；03 左扫频卡 + 右四应用（`<1024` 单列、应用 2 × 2、`<720` 单列）；04 四行条件（34px 编号圆 / 主文 / 140px 小图，`<900` 小图落到主文下方、`<720` 限宽 220px）。
+  - **小图**：7 张 120×72 小图统一走 `ResponsiveGlyph`，CSS 固定设计高度 72px（设计板 `max-height: 72px` 在宽 → 窄断点切换时会让 `fit: 'box'` 把旧比例锁住、高度缩到 25.9px；固定高度后高度恒为 72px、`viewBox` 随宽度重绘且圆 / 文字保持原尺寸），全部 `aria-hidden`；设计板 `.s9-anz-fig` 已同步为 `height: 72px`（见 §12）。
+  - **设计板同步**：`docs/design/responsive-svg.js` 的 `specs` 补登记 `.s9-anz-sweep-svg`（`fit: 'box'`，360×220）；`page-specific.css` 给大圆图加 `max-width: 517px` 锁盒、给 `.s9-anz-fig` 改 `height: 72px`（与产品同步，宽 → 窄切换不再缩高）；`s9-console-design-spec.md` §3.8 的 `fit: 'box'` 计数 25 → 26 / 合计 37 → 38，并把 `.s9-anz-fig` / `.s9-anz-chart-svg` / `.s9-anz-sweep-svg` 标为已落地；`node docs/design/pixel/press/tools/press.mjs build` 重生成 `docs/design/pixel/press/s9-pages/antenna-analyzer.css`（`press.mjs check` 通过）。
+  - **中文小字号**：设计板 9.5–11px 的含汉字标签（`读数`、`选型`、概念读法键、应用读法 chip、要点标签、面板头等）走 `--md-text-3xs`（zh 抬到 12px 起）；纯编号 / 英文小标 / SVG 图内文字保持设计字号 7.5–11px。
+  - **占位实测**：02 史密斯圆图 `38rem`（608 ≤ 612.1px）、03 测量应用 `28rem`（448 ≤ 458.6px）、04 使用要点 `30rem`（480 ≤ 487.8px）；2026-12-27 开发构建三语 × 13 档实测记录于 [performance.md](../../engineering/performance.md) §2；`antenna_analyzer_modern.spec.ts` 用 `MutationObserver` 守首帧挂页头 / 读数 / 01、02–04 晚于首帧与首帧占位 `[608, 448, 480]`。
+  - **页尾边界**：`TopicQuiz`（3 题）与 `RelatedTopics`（3 条）仍由路由外壳追加，不画进页面；本页无页面级动作 / 循环动画。
+  - **对齐与共享取舍**：标题后缀沿用共享仪器页 11px（设计板 10.5px）；面板标题走 `ModernPanel` 13px；面板正文内距 14px 对设计板 16px 是共用面板规则取舍；图表网格底纹用 `--md-grid` 与 16px 点阵；色相 `--anz-tone` 染线、`--anz-ink` 染文字（浅色取 `-ink` 档）。
+
+---
+
+<a id="review"></a>
+
+## 11. 产品审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD 的工作区变更（天线分析仪与史密斯圆图现代风落地）。自审一轮：产品文案、core 派生、i18n、无障碍、组件复用通过；两处 P2 与一处 P3 已修并登记。状态：`已修` / `已登记`。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P2-1 | 中 | `94-antenna-analyzer.css` `.md-anz-fig`、`e2e/tests/antenna_analyzer_modern.spec.ts` | `.md-anz-fig` 用 `max-height: 72px` + `ResponsiveGlyph`（`fit: 'box'`）时，从宽屏切到窄屏后盒比例沿用上一次的 `viewBox` 比例，高度从 72px 缩到 60.5px / 25.9px（圆图小图与文字随之缩小） | CSS 改为固定设计高度 `height: 72px`（`ResponsiveGlyph` 按盒子宽高比换算 `viewBox`，宽高比恒等于 72 / 宽）；`modern.md` 页内小图表同步改「72（固定高度）」；e2e 在 1440 / 1023 / 390 与三语 13 档断言 `height ≈ 72px` 且 `viewBox` 比例随宽度一致 | 已修 |
+| P2-2 | 中 | `docs/design/modern/s9/style/page-specific.css`、`docs/design/responsive-svg.js`、`s9-console-design-spec.md` §3.8 | 设计板 `.s9-anz-sweep-svg` 未登记 `fit: 'box'`；≤1024 大圆图只靠 `.s9-anz-chart-body { max-height: 460px }` 裁切（宽度 > 517px 时图表底部超出） | 设计板同步：`responsive-svg.js` 增加 `.s9-anz-sweep-svg` 登记；`page-specific.css` 给 `.s9-anz-chart-svg[data-kind='full']` 加 `max-width: 517px; margin-inline: auto` 锁盒；设计规范 §3.8 更新 25 → 26 项与 37 → 38 合计并把三张 anz 图列入已落地 | 已修 |
+| P3-3 | 低 | `data/i18n/{zh,en,es}/knowledge.json`、`modern/labels.rs` | 新增词条与原词典重复中文释义（`{} 概念`、`{} 应用`、`{} 要点`、`{} 类`、`扫频示意图例`、`扫频曲线`、`四条使用要点`）会被 `i18n-check` 判重 | 复用既有词条（`knowledge.mdm-concept-count` / `lc-tip-count` / `at-sweep-legend-curve` / `at-sweep-legend-aria` / `amt-tips-aria` 等）；`{} 个应用` 与 `{} 类工具 · 三种测量位置` 用新键避开 `pkt-app-count` / `learning.class` 的释义与英文语序；i18n 68 条三语齐全并通过 `i18n-check` | 已修 |
+| P3-4 | 低 | `docs/ui/modern.md` §4.3 `.md-anz-*` 行 | 行内误写「检查壳 `md-anz-page`」 | 改为「页面壳 `md-anz-page`」 | 已修 |
+
+### 11.1 验证与终检
+
+（终检结果见下，数字来自当前工作区实测。）
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风圆角阶梯、类名反向索引）、`cargo make check-structure`（一文件一组件、共享视图、94 个 kit 分片、5,799 个 `md-*` 类与索引一一对应、断点白名单、文档内链）、`cargo make i18n-check`（三语各 9,650 条、中文释义唯一、无死条目、占位符与复数合法）、`cargo make e2e-check`（495 条 journey）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core --lib antenna_analyzer::` 6/6、`page_head_svg::tests::anz_mini_geometry_*` 2/2、`cargo test -p ham-web-core --lib` 全量通过；`cargo test -p ham-web-app antenna_analyzer` 6/6。
+- **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 的口径把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_analyzer_modern.spec.ts --workers=1` **13/13**（页头 / 读数 / 01–04 结构与三语文案、史密斯盘按宽度重绘、大圆图 / 扫频 / 小图比例锁定、三语 × 13 档版式与零溢出、Deferred 占位 `[608, 448, 480]`、5 组 axe、原地切语言与像素风冒烟）；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 用 `MOBILE_ONLY=/antenna-analyzer I18N_ONLY=/antenna-analyzer` 在现代风（`E2E_UI_STYLE=modern`）与像素风各 **6/6**，三语 320 / 390px 无整页横向滚动、无文本裁剪。
+- **终检与体积**：`cargo make ci` **通过**（`check` 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。主包 wasm raw 13,380,096 → **13,421,753 B**、br 3,335,184 → **3,338,704 B（+3,520 B ≈ +3.4 KiB）**；样式表 raw 1,875,710 → **1,892,763 B**、br 155,821 → **157,067 B（+1,246 B ≈ +1.2 KiB）**；JS 胶水 br 16,816 → **16,813 B**；`sw.js` br 5,256 → **5,248 B**；`decode-worker.js` br 2,896 B 不变；解码 Worker 重建后单项最大为 mfsk-worker wasm br 53,906 B、thor-worker 胶水 br 4,390 B（均低于上限）。预算上限不变（wasm 3,340,000 B 余 1,296 B ≈ 0.04%；样式表 158,000 B 余 933 B ≈ 0.59%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步。
+
+---
+
+<a id="review-2"></a>
+
+## 12. 第二轮审核（独立 review）与全面修复（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD 的 47 个已暂存文件（现代风天线分析仪与史密斯圆图落地）。结论：无 P1；三项 P2 与四项 P3 均已修复（见下表）。状态：`已修` / `已登记`。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 判定依据 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R2-1 | 中 | 未登记偏离原型 / 规范（双向同步） | `docs/design/modern/s9/style/page-specific.css` `.s9-anz-fig`（`max-height: 72px`）、press 快照 | 产品已把 `.md-anz-fig` 改为固定 `height: 72px`（§11 P2-1），设计板未同步：`.s9-anz-fig` 仍 `width: 100%; max-height: 72px`，宽 → 窄断点切换后 `fit: 'box'` 同样会把高度缩到 <72px | AGENTS.md「设计板与真实产品页的 UI / 交互变更必须双向同步」、`docs/ui/modern.md` §5.4 | `.s9-anz-fig` 改 `height: 72px`；`cargo make press-build` 重生成 `docs/design/pixel/press/s9-pages/antenna-analyzer.css`（`press.mjs check` 通过） | 已修 |
+| R2-2 | 中 | 未登记偏离原型 | `pages/antenna_analyzer/modern/readouts.rs`、`data/i18n/{zh,en,es}/knowledge.json` | 4 项读数带用 `BandReading::new`（`Inline` 版式无独立单位槽），设计板每格是「数字 + 单位 + 标签」，产品缺量词（中文读作「3 测量工具」）且 e2e 锁定了缺量词文案 | 设计板 `pg_antenna_analyzer.js:499-502` `F.readoutCard(..., '类'/'条', ...)`；本方案 §0 与 §3.3（「大号 mono 数字 + 单位 + 标签 + 一行具体名」） | 量词并入标签词条（`类工具` / `条概念` / `条应用` / `条要点`；`条概念` 复用 `knowledge.fl-readout-concepts`、`条要点` 复用 `knowledge.bn-readout-tips`，新增 `knowledge.anz-readout-tools` / `knowledge.anz-readout-uses` 并删 `knowledge.anz-readout-concepts`，与同族 `connectors` 的 `种接头` 写法一致）；新增单测 `readout_labels_fold_the_measure_word`；e2e 改断言四格标签 | 已修 |
+| R2-3 | 中 | 规范 / 无障碍 | `modern/{tool_card,concept_row,use_row,tip_row}.rs`、`e2e/tests/antenna_analyzer_modern.spec.ts` | 面板标题为 `h2`，面板内条目标题为 `h4`，`h1 → h2 → h4` 跳级（设计板 `h4` 对应产品已被删的 sr-only `h3`） | `docs/engineering/code-quality.md` F4.2「每页一个 `h1`，层级不跳」；同族 `antenna-diy` / `antenna-farm` / `antenna-topics` 等均把设计板 `h4` 提为 `h3` | 4 处改 `<h3>`；e2e 选择器改 `h3` 并新增 `.md-anz-page h4=0`、`h3=15` 断言 | 已修 |
+| R2-4 | 低 | 无障碍 | `modern/chart_panel.rs`、`data/i18n/*/knowledge.json` | 02 圆图概念 `ol` 与页头图例共用 `knowledge.anz-concepts-aria`（均为「史密斯圆图四概念」），两个列表同名 | 设计板 `pg_antenna_analyzer.js:283`（「史密斯圆图四概念」）与 `:527`（「四条史密斯圆图概念」）分列 | 新增 `knowledge.anz-chart-concepts-aria`（en / es 同步），`chart_panel.rs` 的 `ol` 改用该键；e2e 断言 `ol.md-anz-concepts` 的 `aria-label` | 已修 |
+| R2-5 | 低 | 测试 / 同步 | `docs/design/pixel/press/tools/responsive-svg.mjs:424` | 设计板 `responsive-svg.js` 新登记 `.s9-anz-sweep-svg`，验收脚本的 `antenna-analyzer` selectors 仍只有 `.s9-anz-fig`、`.s9-anz-chart-svg` | 设计板 §3.8 的 `fit: 'box'` 登记与 `responsive-svg.mjs` 验收清单应一致 | `inlineCases` 加入 `.s9-anz-sweep-svg` | 已修 |
+| R2-6 | 低 | 文档一致性 | `docs/ui/modern.md:364` | 仍写「设计板 §3.8 共登记 27 项」，与 `s9-console-design-spec.md` 的「页内重绘小图扩容（26 项）」不一致（该句本次改过） | `s9-console-design-spec.md:309/336`（26 项 / 合计 38 个） | 改为「共登记 26 项」 | 已修 |
+| R2-7 | 低 | 规范（死代码 / 计数来源） | `crates/core/src/antenna_analyzer.rs`（`analyzer_search_count`）、`modern/labels.rs` | `analyzer_search_count()` 除自身单测外无调用方（`search.rs` 直接读四表）；`use_count_text` / `tip_count_text` / `uses_meta_text` / `tips_meta_text` 取 `*_META.len()` 而非源表长度（与工具 / 概念计数来源不一致） | 单测 `meta_tables_match_the_source_rows` 已钉等长，死 API 无消费者 | 删除 `analyzer_search_count()` 与对应断言，§10 改为「站内搜索 15 条由 `search.rs` 直接读四张表」；四处计数改 `ANALYZER_USES.len()` / `ANALYZER_TIPS.len()`；同步 `performance.md` §5.2（去掉 `analyzer_search_count`，68 → 70 条新词条、复用 22 → 21 条） | 已修 |
+
+### 12.1 修复后验证（2026-12-27）
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（5,799 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 语言包各 9,650 条）、`cargo make i18n-check`（三语各 9,650 条、中文释义唯一、无死条目）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 185 份页面样式一致）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`ham-web-core` `antenna_analyzer::` 6/6、`anz_mini_geometry` 2/2；`ham-web-app` `antenna_analyzer` 7/7（新增 `readout_labels_fold_the_measure_word`）。
+- **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 合并 `knowledge-i18n` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_analyzer_modern.spec.ts --workers=1` **13/13**；live DOM 复核：读数带标签 `类工具 / 条概念 / 条应用 / 条要点`，标题 `H1×1 / H2×4 / H3×15`、无 `h4`，`ol.md-anz-concepts` 的 `aria-label` 为「四条史密斯圆图概念」。
+- **设计板验收**：`node docs/design/pixel/press/tools/responsive-svg.mjs` 全量脚本当前在无关页面 `pixel polarization @720`（「速览宽度：0 ≠ 632」）失败，早于 `antenna-analyzer` 用例；对该页做定向复核（S9 与 Pixel Press × 720 / 390）：7 张 `.s9-anz-fig` 高度均为 72px、`viewBox` 宽高比与盒子一致，`.s9-anz-chart-svg` 与新增登记的 `.s9-anz-sweep-svg` 宽高比与 `viewBox` 一致。
+- **未复跑**：`cargo make ci` / `build-web` / `size-check` 未在本轮修复后重跑；体积数字与 `perf-budget.json` 基线仍来自 §11.1 的 `cargo make ci` 实测（本次只增删静态词条与少量标记，无新依赖 / 新类 / 新样式文件）。提交前由作者统一跑 `cargo make ci` 收口。

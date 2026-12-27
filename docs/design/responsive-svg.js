@@ -1606,6 +1606,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-eme-profile-svg', vw: 1000, vh: 132, fit: 'box', draw: scaleX(1000, { keepArcs: true }) },
     { sel: '.s9-am-compare-glyph', vw: 96, vh: 44, fit: 'box', draw: scaleX(96, { keepArcs: true }) },
     { sel: '.s9-anz-chart-svg', vw: 360, vh: 320, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
+    { sel: '.s9-anz-sweep-svg', vw: 360, vh: 220, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-flt-curve.s9-flt-curve--mini', vw: 220, vh: 96, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
   ];
 

@@ -2680,6 +2680,89 @@ pub fn cn_cross_geometry(display_width: f64) -> CnCrossGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 天线分析仪与史密斯圆图：页头史密斯盘小图
+// ---------------------------------------------------------------------------
+
+/// 页头史密斯盘小图的原始 viewBox 宽高（与设计板 / `94-antenna-analyzer.css` 一致）。
+pub const ANZ_MINI_VIEW_WIDTH: f64 = 220.0;
+/// 原稿 viewBox 高度。
+pub const ANZ_MINI_VIEW_HEIGHT: f64 = 200.0;
+/// 显示高度上限（圆图保持正圆，不随宽度拉高）。
+pub const ANZ_MINI_MAX_HEIGHT: f64 = 200.0;
+
+/// 史密斯圆图小盘的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct AnzMiniGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 天线分析仪页头史密斯盘（220×200）：外圈 Γ 平面、水平实轴、r=1 等电阻圆、
+/// x=±1 等电抗弧、2 圈等驻波圆与 01–04 标记。
+///
+/// 宽度超过 220 时 viewBox 保持 200 高度上限横向展开：圆心居中，圆、标记与文字保持
+/// 原尺寸，只把水平实轴向两侧延长（左右各留 14）。只画 Γ 平面几何，不标测量阻抗、
+/// 驻波数值或仪器型号；图内文字只用 `+jX` / `-jX` / `Γ` / `50 Ω · 1:1`，中文由 HTML
+/// 图例承载。
+#[must_use]
+pub fn anz_mini_geometry(display_width: f64) -> AnzMiniGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    ANZ_MINI_VIEW_WIDTH,
+    ANZ_MINI_VIEW_HEIGHT,
+    ANZ_MINI_MAX_HEIGHT,
+  );
+  let dx = (vw - ANZ_MINI_VIEW_WIDTH) / 2.0;
+  let cx = 110.0 + dx;
+  let mark = |x: f64, y: f64, no: &str| {
+    format!(
+      concat!(
+        r#"<g transform="translate({x} {y})"><circle r="8"></circle>"#,
+        r#"<text class="md-anz-mark-text" text-anchor="middle" dominant-baseline="central">{no}</text></g>"#,
+      ),
+      x = num(x + dx),
+      y = num(y),
+      no = no,
+    )
+  };
+  let markup = format!(
+    concat!(
+      r#"<g class="md-anz-chart-frame" aria-hidden="true"><circle cx="{cx}" cy="100" r="82"></circle>"#,
+      r#"<line x1="14" y1="100" x2="{line_right}" y2="100"></line></g>"#,
+      r#"<g class="md-anz-chart-grid" aria-hidden="true"><circle cx="{grid_cx}" cy="100" r="41"></circle>"#,
+      r#"<path d="M{arc_x} 100A82 82 0 0 1 {cx} 18"></path>"#,
+      r#"<path d="M{arc_x} 100A82 82 0 0 0 {cx} 182"></path></g>"#,
+      r#"<g class="md-anz-chart-swr" aria-hidden="true"><circle cx="{cx}" cy="100" r="41"></circle>"#,
+      r#"<circle cx="{cx}" cy="100" r="27"></circle></g>"#,
+      r#"<g class="md-anz-chart-marks" aria-hidden="true">"#,
+      r#"<path class="md-anz-chart-leader" d="M{lead1_x1} 38L{lead1_x2} 52"></path>"#,
+      r#"<path class="md-anz-chart-leader" d="M{lead2_x1} 32L{lead2_x2} 42"></path>"#,
+      "{m1}{m2}{m3}{m4}</g>",
+      r#"<text class="md-anz-chart-cap" x="{cx}" y="10" text-anchor="middle">+jX</text>"#,
+      r#"<text class="md-anz-chart-cap" x="{cx}" y="196" text-anchor="middle">-jX</text>"#,
+      r#"<text class="md-anz-chart-cap" x="14" y="94">Γ</text>"#,
+      r#"<text class="md-anz-chart-center" x="{cx}" y="128" text-anchor="middle">50 Ω · 1:1</text>"#,
+    ),
+    cx = num(cx),
+    line_right = num(vw - 14.0),
+    grid_cx = num(151.0 + dx),
+    arc_x = num(192.0 + dx),
+    lead1_x1 = num(44.0 + dx),
+    lead1_x2 = num(58.0 + dx),
+    lead2_x1 = num(176.0 + dx),
+    lead2_x2 = num(168.0 + dx),
+    m1 = mark(38.0, 30.0, "01"),
+    m2 = mark(110.0, 100.0, "02"),
+    m3 = mark(139.0, 71.0, "03"),
+    m4 = mark(184.0, 24.0, "04"),
+  );
+  AnzMiniGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(ANZ_MINI_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -4197,6 +4280,96 @@ mod tests {
         .contains(r#"<circle class="md-cn-xs-crimp" cx="458" cy="84" r="4"></circle>"#)
     );
     assert_eq!(wide.markup.matches("md-cn-xs-braid").count(), 2);
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn anz_mini_geometry_keeps_base_layout_at_natural_width() {
+    let base = anz_mini_geometry(220.0);
+    assert_eq!(base.view_box, "0 0 220 200");
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle cx="110" cy="100" r="82"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<line x1="14" y1="100" x2="206" y2="100"></line>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle cx="151" cy="100" r="41"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M192 100A82 82 0 0 1 110 18"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle cx="110" cy="100" r="27"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-anz-chart-leader" d="M44 38L58 52"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<g transform="translate(38 30)"><circle r="8"></circle>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-anz-chart-center" x="110" y="128" text-anchor="middle">50 Ω · 1:1</text>"#
+    ));
+    assert_eq!(base.markup.matches("md-anz-mark-text").count(), 4);
+    assert_eq!(base.markup, anz_mini_geometry(200.0).markup);
+    assert_eq!(anz_mini_geometry(0.0), base);
+    assert_eq!(anz_mini_geometry(f64::NAN), base);
+  }
+
+  #[test]
+  fn anz_mini_geometry_centres_the_chart_and_extends_the_axis_when_wide() {
+    let base = anz_mini_geometry(220.0);
+    let wide = anz_mini_geometry(600.0);
+    assert_eq!(wide.view_box, "0 0 600 200");
+    // 圆心居中（110 → 300），圆半径 / 标记 / 文字尺寸不变，只延长水平实轴。
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle cx="300" cy="100" r="82"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line x1="14" y1="100" x2="586" y2="100"></line>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle cx="341" cy="100" r="41"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path d="M382 100A82 82 0 0 1 300 18"></path>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<g transform="translate(228 30)"><circle r="8"></circle>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<text class="md-anz-chart-center" x="300" y="128" text-anchor="middle">50 Ω · 1:1</text>"#
+    ));
+    assert!(wide.markup.contains(r#"x="300" y="10""#));
+    assert!(wide.markup.contains(r#"x="300" y="196""#));
+    assert!(wide.markup.contains(r#"x="14" y="94">Γ</text>"#));
+    assert_eq!(wide.markup.matches(r#"r="82""#).count(), 1);
+    assert_eq!(wide.markup.matches(r#"r="41""#).count(), 2);
     assert_ne!(wide.markup, base.markup);
   }
 }
