@@ -2284,10 +2284,22 @@
   "knowledge.bd-inline-notes-label": "Footnote text",
   "knowledge.bp-kicker": "IARU REGION 3 / SEGMENT REGISTER",
   "knowledge.bp-title-en": "BAND PLAN · MODE SEGMENTS",
-  "knowledge.bp-seg-count": {"one": "{} mode segment", "other": "{} mode segments"},
-  "knowledge.bp-window-count": {"one": "{} exam range", "other": "{} exam ranges"},
-  "knowledge.bp-avoid-count": {"one": "{} avoid range", "other": "{} avoid ranges"},
-  "knowledge.bp-seg-unit": {"one": "{} segment", "other": "{} segments"},
+  "knowledge.bp-seg-count": {
+    "one": "{} mode segment",
+    "other": "{} mode segments"
+  },
+  "knowledge.bp-window-count": {
+    "one": "{} exam range",
+    "other": "{} exam ranges"
+  },
+  "knowledge.bp-avoid-count": {
+    "one": "{} avoid range",
+    "other": "{} avoid ranges"
+  },
+  "knowledge.bp-seg-unit": {
+    "one": "{} segment",
+    "other": "{} segments"
+  },
   "knowledge.bp-scope": "Compare mode segments across {} amateur bands ({} in total). Exam ranges: {}. Ranges to avoid: {}. Look up the start of 10m FM (29.510 MHz) in the first list and the 70cm weak-signal segment (431.9–432.24 MHz) in the second.",
   "knowledge.bp-rack-title": "BAND RACK",
   "knowledge.bp-legend-cw": "CW",
@@ -2302,12 +2314,18 @@
   "knowledge.bp-readout-windows-note": "15m beacon guard band excluded",
   "knowledge.bp-readout-avoids-note": "Satellite · weak signal",
   "knowledge.bp-windows-title": "01 EXAM FREQUENCY RANGES",
-  "knowledge.bp-windows-meta": {"one": "{} range · 15m guard band excluded", "other": "{} ranges · 15m guard band excluded"},
+  "knowledge.bp-windows-meta": {
+    "one": "{} range · 15m guard band excluded",
+    "other": "{} ranges · 15m guard band excluded"
+  },
   "knowledge.bp-windows-intro": "Use these {} ranges for exam practice. On 40m, 20m and 15m they start below the phone segments in the register. The radio and logbook checks use the register. Do not rely on exam ranges alone to choose a transmit frequency.",
   "knowledge.bp-windows-foot": "The red notch marks the guard band excluded from the 15m range: 500 Hz on either side of the 21.150 MHz beacon (21.1495–21.1505 MHz).",
   "knowledge.bp-window-aria": "Exam range for {} {}: {}; full band {}",
   "knowledge.bp-avoids-title": "02 WHAT TO AVOID / AVOID RANGES",
-  "knowledge.bp-avoids-meta": {"one": "{} item · satellite / weak signal", "other": "{} items · satellite / weak signal"},
+  "knowledge.bp-avoids-meta": {
+    "one": "{} item · satellite / weak signal",
+    "other": "{} items · satellite / weak signal"
+  },
   "knowledge.bp-avoids-intro": "The reverse of 01: these ranges are reserved for the amateur-satellite service or for weak-signal work, so phone and other communication should keep clear. On 10m, 29.3–29.51 explains the gap between the SSB upper edge 29.300 and the FM lower edge 29.510 in 01.",
   "knowledge.bp-avoid-aria": "{} avoid {}; reason: {}",
   "knowledge.bp-register-title": "03 SEGMENT REGISTER",
@@ -2345,7 +2363,10 @@
   "knowledge.aa-readout-per-double": "Gain per doubling",
   "knowledge.aa-readout-per-double-sub": "Each time the element count doubles · with spacing and in-phase feed met",
   "knowledge.aa-primer-title": "01 PRINCIPLE CHAIN",
-  "knowledge.aa-primer-meta": {"one": "{} concept", "other": "{} concepts"},
+  "knowledge.aa-primer-meta": {
+    "one": "{} concept",
+    "other": "{} concepts"
+  },
   "knowledge.aa-primer-intro": "Signals from the elements add as vectors to form a directional beam. With suitable spacing and in-phase feeding, doubling the element count increases theoretical gain by about 3 dB. Adjusting the phase differences between elements steers the main lobe.",
   "knowledge.aa-primer-foot": "The four cards are arranged by cause and effect, not as a sequence of operating steps.",
   "knowledge.aa-c1-en": "GEOMETRY",
@@ -2358,7 +2379,10 @@
   "knowledge.aa-c4-read": "Phase difference → main-lobe direction",
   "knowledge.aa-art-aria": "{} diagram",
   "knowledge.aa-atlas-title": "02 ARRAY ATLAS",
-  "knowledge.aa-atlas-meta": {"one": "{} type", "other": "{} types"},
+  "knowledge.aa-atlas-meta": {
+    "one": "{} type",
+    "other": "{} types"
+  },
   "knowledge.aa-atlas-intro": "Compare the five arrays by looking at the element layout on the left and the beam shape and direction on the right.",
   "knowledge.aa-atlas-foot": "The beam diagrams are sketches, not measured radiation patterns. The order of the arrays does not indicate preference.",
   "knowledge.aa-a1-layout": "Stacked vertically or side by side",
@@ -2395,14 +2419,38 @@
   "knowledge.an-kicker": "ANTENNA / TYPE ATLAS",
   "knowledge.an-title-en": "ANTENNA TYPES",
   "knowledge.an-scope": "Quick reference only: sketches, gain reference, typical use and short descriptions for {} common amateur antenna types, plus theory notes: {}. The types are arranged in groups: {} in total, split {}; each gain is quoted as written, and the ranges on the ruler simply place the figures from that text on one {} dBi scale. Polarization, feedlines, arrays and antenna theory live on /polarization, /feedline, /antenna-array and /antenna-theory respectively.",
-  "knowledge.an-type-total": {"one": "{} type", "other": "{} types"},
-  "knowledge.an-type-count": {"one": "{} type", "other": "{} types"},
-  "knowledge.an-family-count": {"one": "{} family", "other": "{} families"},
-  "knowledge.an-theory-count": {"one": "{} theory note", "other": "{} theory notes"},
-  "knowledge.an-fam-meta": {"one": "type · gain {}", "other": "types · gain {}"},
-  "knowledge.an-picker-q-count": {"one": "{} question", "other": "{} questions"},
-  "knowledge.an-picker-jump-count": {"one": "{} shortcut", "other": "{} shortcuts"},
-  "knowledge.an-ruler-aria-fam": {"one": "{}: {} type, about {}", "other": "{}: {} types, about {}"},
+  "knowledge.an-type-total": {
+    "one": "{} type",
+    "other": "{} types"
+  },
+  "knowledge.an-type-count": {
+    "one": "{} type",
+    "other": "{} types"
+  },
+  "knowledge.an-family-count": {
+    "one": "{} family",
+    "other": "{} families"
+  },
+  "knowledge.an-theory-count": {
+    "one": "{} theory note",
+    "other": "{} theory notes"
+  },
+  "knowledge.an-fam-meta": {
+    "one": "type · gain {}",
+    "other": "types · gain {}"
+  },
+  "knowledge.an-picker-q-count": {
+    "one": "{} question",
+    "other": "{} questions"
+  },
+  "knowledge.an-picker-jump-count": {
+    "one": "{} shortcut",
+    "other": "{} shortcuts"
+  },
+  "knowledge.an-ruler-aria-fam": {
+    "one": "{}: {} type, about {}",
+    "other": "{}: {} types, about {}"
+  },
   "knowledge.an-ruler-title": "GAIN MAGNITUDE",
   "knowledge.an-ruler-foot": "Bar = gain range · dot = single value · the array's +3 dB is a relative increment, not on the scale",
   "knowledge.an-ruler-aria": "Gain magnitude ruler: horizontal axis -25 to +30 dBi. {}; {}; {}; {}; {}; {}. Ranges indicate magnitude only; each quoted gain appears on the card below. The antenna array's +3 dB is a relative increment and is not drawn on the scale.",
@@ -2478,7 +2526,10 @@
   "knowledge.pol-lite-aria": "Polarisation quick view",
   "knowledge.pol-lite-elliptical": "Between linear and circular",
   "knowledge.pol-types-title": "01 FOUR TYPES",
-  "knowledge.pol-types-meta": {"one": "{} polarisation type", "other": "{} polarisation types"},
+  "knowledge.pol-types-meta": {
+    "one": "{} polarisation type",
+    "other": "{} polarisation types"
+  },
   "knowledge.pol-types-foot": "The card glyphs only show the field trace on the wavefront plane; they are not field strength, axial ratio or gain.",
   "knowledge.pol-type-1-en": "HORIZONTAL",
   "knowledge.pol-type-3-en": "CIRCULAR",
@@ -2538,12 +2589,30 @@
   "knowledge.fl-state-most-rigs": "Most rigs",
   "knowledge.fl-state-may-derate": "May reduce power",
   "knowledge.fl-state-check": "Check",
-  "knowledge.fl-count-lines": {"one": "{} feedline", "other": "{} feedlines"},
-  "knowledge.fl-count-steps": {"one": "{} mismatch step", "other": "{} mismatch steps"},
-  "knowledge.fl-step-count": {"one": "{} step", "other": "{} steps"},
-  "knowledge.fl-count-devices": {"one": "{} device", "other": "{} devices"},
-  "knowledge.fl-count-conditions": {"one": "{} condition", "other": "{} conditions"},
-  "knowledge.fl-count-readings": {"one": "{} reading", "other": "{} readings"},
+  "knowledge.fl-count-lines": {
+    "one": "{} feedline",
+    "other": "{} feedlines"
+  },
+  "knowledge.fl-count-steps": {
+    "one": "{} mismatch step",
+    "other": "{} mismatch steps"
+  },
+  "knowledge.fl-step-count": {
+    "one": "{} step",
+    "other": "{} steps"
+  },
+  "knowledge.fl-count-devices": {
+    "one": "{} device",
+    "other": "{} devices"
+  },
+  "knowledge.fl-count-conditions": {
+    "one": "{} condition",
+    "other": "{} conditions"
+  },
+  "knowledge.fl-count-readings": {
+    "one": "{} reading",
+    "other": "{} readings"
+  },
   "knowledge.fl-readout-lines": "feedlines",
   "knowledge.fl-readout-concepts": "concepts",
   "knowledge.fl-readout-steps": "mismatch steps",
@@ -2612,12 +2681,18 @@
   "knowledge.fl-ladder-note": "Three side-by-side measures, not the same quantity; do not confuse return loss with mismatch loss.",
   "knowledge.bn-kicker": "ANTENNAS / BALUN",
   "knowledge.bn-title-en": "BALUN & UNUN",
-  "knowledge.bn-ratio-count": { "one": "{} impedance ratio", "other": "{} impedance ratios" },
+  "knowledge.bn-ratio-count": {
+    "one": "{} impedance ratio",
+    "other": "{} impedance ratios"
+  },
   "knowledge.bn-scope": "Quick reference: split the {} concepts into conversion direction and implementation, then read the {} typical uses by impedance ratio, and finally pick the ferrite mix, turns and power from the tips ({} available). It offers no selection, turns or impedance calculator, and fetches no device data online.",
   "knowledge.bn-readpath-type": "Identify type",
   "knowledge.bn-readpath-ratio": "Match impedance",
   "knowledge.bn-readpath-choke": "Wind the choke",
-  "knowledge.bn-index-aria": { "one": "Index of {} concept", "other": "Index of {} concepts" },
+  "knowledge.bn-index-aria": {
+    "one": "Index of {} concept",
+    "other": "Index of {} concepts"
+  },
   "knowledge.bn-figure-title": "Conversion diagram / BALANCE",
   "knowledge.bn-figure-aria": "Conversion diagram: unbalanced coax on the left, a core with two windings in the middle, and balanced two-wire line on the right",
   "knowledge.bn-fig-legend-aria": "Two conversion types",
@@ -2713,7 +2788,10 @@
   "knowledge.bn-mix-col-model": "MIX",
   "knowledge.ad-kicker": "ANTENNA / BUILD SHEET",
   "knowledge.ad-title-en": "DIY ANTENNAS",
-  "knowledge.ad-template-count": {"one": "{} template", "other": "{} templates"},
+  "knowledge.ad-template-count": {
+    "one": "{} template",
+    "other": "{} templates"
+  },
   "knowledge.ad-scope": "Quick reference only: first check the 2:1 relation between 143/f and 71.5/f and the λ fractions, then read the four home-built antenna cards (materials / dimension estimates / notes / solver models) in order B1–B4, and finally see how each model is handed to the solver. No automatic calculation, shopping list or construction steps, and no online device data.",
   "knowledge.ad-readpath-work": "Read cards",
   "knowledge.ad-readpath-formula": "Check formulas",
@@ -2726,7 +2804,10 @@
   "knowledge.ad-fig-gp": "λ/4 GP",
   "knowledge.ad-fig-jpole": "J-pole",
   "knowledge.ad-fig-yagi": "2 m Yagi",
-  "knowledge.ad-readout-builds-sub": {"one": "{} card · all listed", "other": "{} cards · all listed"},
+  "knowledge.ad-readout-builds-sub": {
+    "one": "{} card · all listed",
+    "other": "{} cards · all listed"
+  },
   "knowledge.ad-readout-models": "Loadable models",
   "knowledge.ad-readout-models-sub": "{} with a .nec template",
   "knowledge.ad-readout-origin": "Same-origin formula",
@@ -2737,8 +2818,14 @@
   "knowledge.ad-register-note": "In the size line, f is frequency (MHz); B1–B4 and the colour rails only locate a card, not a rating.",
   "knowledge.ad-open-aria": "Open in the solver: {}",
   "knowledge.ad-origin-title": "02 ONE ORIGIN",
-  "knowledge.ad-formula-count": {"one": "{} formula", "other": "{} formulas"},
-  "knowledge.ad-size-count": {"one": "{} size", "other": "{} sizes"},
+  "knowledge.ad-formula-count": {
+    "one": "{} formula",
+    "other": "{} formulas"
+  },
+  "knowledge.ad-size-count": {
+    "one": "{} size",
+    "other": "{} sizes"
+  },
   "knowledge.ad-origin-intro": "The four dimension estimates use two notations: the dipole and GP give a frequency divisor, while the J-pole and Yagi give λ fractions. The first pair is not two separate formulas — 143 and 71.5 are 2:1; the second is not substituted with a frequency, and this page does not work it out.",
   "knowledge.ad-eq-title": "Same source / SAME SOURCE",
   "knowledge.ad-eq-dipole": "Half-wave dipole · total",
@@ -3194,7 +3281,10 @@
   "knowledge.at-title-en": "ANTENNA TUNING",
   "knowledge.at-intro": "The four steps form one loop: sweep to find the resonant point, judge whether the element is too long or too short from which way resonance leans, trim a little at a time and re-sweep, then verify with SWR and bandwidth; the four notes are the measurement conditions that make readings trustworthy.",
   "knowledge.at-scope": "Read-only quick reference · no analyser models, sweep parameters or trim-length calculations; the sweep diagram is schematic, not a measurement result.",
-  "knowledge.at-quiz-count": {"one": "{} quiz question", "other": "{} quiz questions"},
+  "knowledge.at-quiz-count": {
+    "one": "{} quiz question",
+    "other": "{} quiz questions"
+  },
   "knowledge.at-sweep-title": "Sweep / SWEEP",
   "knowledge.at-sweep-flag": "Schematic · not a measurement",
   "knowledge.at-sweep-aria": "Sweep diagram: frequency on the horizontal axis and SWR on the vertical axis; resonance is lowest at the target frequency. Resonance too low means the antenna is too long, too high means too short; 1.5 and 2.0 are the SWR reference lines from step 04. The diagram marks no frequency or SWR readings and is not a measurement result.",
@@ -3245,8 +3335,14 @@
   "knowledge.ath-kicker": "ANTENNAS / ANTENNA THEORY",
   "knowledge.ath-title-en": "ANTENNA THEORY",
   "knowledge.ath-intro": "Quick reference only: one formula and one line for each of the four quantities — where to measure (far-field boundary r = 2D²/λ), how wide (BW ≈ f₀/Q), how weak a signal can be received (G/T) and how far apart (d ≥ λ/2). Antenna types, matching and feedlines, antenna modelling and the measurement lab live on /antennas, /feedline, /antenna-modeling and /measurement-lab.",
-  "knowledge.ath-count-sections": {"one": "{} section", "other": "{} sections"},
-  "knowledge.ath-count-examples": {"one": "{} example", "other": "{} examples"},
+  "knowledge.ath-count-sections": {
+    "one": "{} section",
+    "other": "{} sections"
+  },
+  "knowledge.ath-count-examples": {
+    "one": "{} example",
+    "other": "{} examples"
+  },
   "knowledge.ath-read-range": "Where to measure",
   "knowledge.ath-read-q": "How wide",
   "knowledge.ath-read-noise": "How weak",
@@ -3301,5 +3397,164 @@
   "knowledge.ath-cmp-example-loop-1-val": "BW ≈ 1%",
   "knowledge.ath-cmp-example-loop-2-band": "Small loop",
   "knowledge.ath-cmp-example-loop-2-meta": "Retuned when changing bands",
-  "knowledge.ath-cmp-example-loop-2-val": "Tens of kHz"
+  "knowledge.ath-cmp-example-loop-2-val": "Tens of kHz",
+  "knowledge.amt-calc-dipole-tag": "Half-wave",
+  "knowledge.amt-calc-dipole-title": "Dipole / DIPOLE",
+  "knowledge.amt-calc-vertical-tag": "1/4 λ + radials",
+  "knowledge.amt-calc-vertical-title": "Vertical / VERTICAL",
+  "knowledge.amt-calc-yagi-tag": "Reflector + driven + directors",
+  "knowledge.amt-calc-yagi-title": "Yagi / YAGI",
+  "knowledge.amt-dipole-formula": "L ≈ 150/f × k · each leg = L/2 · height ≈ 150/f",
+  "knowledge.amt-directors-label": "Number of directors",
+  "knowledge.amt-est-foot": "Readings keep two decimals; the three estimators are independent.",
+  "knowledge.amt-est-intro": "The three estimators are independent and default to 14.200 MHz; readings are calculated locally from formulas. The sketches mark only dimension relationships — the numbers are in the readout cells.",
+  "knowledge.amt-est-meta": "{} · local formulas · live input",
+  "knowledge.amt-est-title": "02 DIMENSION WORKBENCH",
+  "knowledge.amt-fact-peak": "Max direction",
+  "knowledge.amt-fact-shape": "Shape",
+  "knowledge.amt-fact-use": "Use",
+  "knowledge.amt-flow-loop": "Change dimensions → recompute → check SWR and gain, iterating until satisfied (step 04).",
+  "knowledge.amt-freq-hint": "Default 14.200",
+  "knowledge.amt-guard-aria": "Estimator input range",
+  "knowledge.amt-guard-directors": "Directors 0–5 · at 0 only reflector + driven remain",
+  "knowledge.amt-guard-freq": "Dipole / Yagi: f ≤ 0 → “Enter a positive frequency”",
+  "knowledge.amt-guard-head": "Input range",
+  "knowledge.amt-guard-k": "Dipole k is clamped to 0.50–1.00",
+  "knowledge.amt-guard-vertical": "Vertical: f ≤ 0 or k out of range → “Enter a valid frequency and velocity factor”",
+  "knowledge.amt-height-about-145": "About 14.5°",
+  "knowledge.amt-height-about-30": "About 30°",
+  "knowledge.amt-height-head": "Height / HEIGHT",
+  "knowledge.amt-height-note": "Low mounting points the main lobe up; higher mounting lowers the take-off angle. Shown for this type only.",
+  "knowledge.amt-height-states-aria": "Three height states",
+  "knowledge.amt-height-zenith": "Zenith",
+  "knowledge.amt-howto-angle-label": "Angles",
+  "knowledge.amt-howto-head": "How to read / HOW TO READ",
+  "knowledge.amt-howto-radial-label": "Radial",
+  "knowledge.amt-howto-radial-text": "Normalised gain 0–1",
+  "knowledge.amt-howto-ring-label": "Rings",
+  "knowledge.amt-intro": "Estimate dimensions first, then read the pattern: the dipole / Yagi / vertical estimators answer “how big”, the 11 normalised patterns answer “what shape”, and the software and workflow answer “how to compute it”. The estimators calculate locally from formulas only; the patterns are schematic curves, not simulation results.",
+  "knowledge.amt-k-label": "Velocity factor k",
+  "knowledge.amt-kicker": "ANTENNAS / ANTENNA MODELING",
+  "knowledge.amt-legend-angle": "Azimuth 0–360° · elevation 0–90°",
+  "knowledge.amt-legend-aria": "Pattern legend",
+  "knowledge.amt-legend-curve": "Normalised curve",
+  "knowledge.amt-legend-ring": "Rings 0.25 / 0.50 / 0.75 / 1.00",
+  "knowledge.amt-notes-head": "Reading notes / NOTES",
+  "knowledge.amt-notes-title": "04 NOTES & TOOLS",
+  "knowledge.amt-p-delta-note": "Nearly omnidirectional in the horizontal plane, with very little directivity.",
+  "knowledge.amt-p-delta-peak": "Three directions",
+  "knowledge.amt-p-delta-shape": "Nearly omnidirectional · slightly stronger in 3 directions",
+  "knowledge.amt-p-dipole-e-note": "Maximum radiation is broadside to the element; zero along its axis.",
+  "knowledge.amt-p-dipole-e-peak": "90° / 270°",
+  "knowledge.amt-p-dipole-e-shape": "Figure eight",
+  "knowledge.amt-p-dipole-e-use": "Bidirectional · DX",
+  "knowledge.amt-p-dipole-el-note": "Low mounting points the lobe up; higher mounting lowers the take-off angle.",
+  "knowledge.amt-p-dipole-el-peak": "0.25λ zenith · 0.50λ about 30° · 1.00λ about 14.5°",
+  "knowledge.amt-p-dipole-el-shape": "Main lobe moves with height",
+  "knowledge.amt-p-dipole-el-use": "NVIS ↔ DX",
+  "knowledge.amt-p-dipole-h-note": "Omnidirectional in the horizontal plane; only a vertically mounted dipole has the H-plane as its horizontal pattern.",
+  "knowledge.amt-p-dipole-h-peak": "0–360° omnidirectional",
+  "knowledge.amt-p-dipole-h-shape": "Omnidirectional circle",
+  "knowledge.amt-p-dipole-h-use": "Omnidirectional",
+  "knowledge.amt-p-loop-note": "1λ horizontal loop with its strongest lobe at high angles.",
+  "knowledge.amt-p-loop-peak": "90° zenith",
+  "knowledge.amt-p-loop-shape": "High-angle main lobe",
+  "knowledge.amt-p-loop-use": "NVIS short range",
+  "knowledge.amt-p-square-note": "Nearly omnidirectional in the horizontal plane, with about 2 dB of ripple.",
+  "knowledge.amt-p-square-peak": "Edge-midpoint directions",
+  "knowledge.amt-p-square-shape": "Nearly omnidirectional · slightly stronger in 4 directions",
+  "knowledge.amt-p-square-use": "Multi-directional",
+  "knowledge.amt-p-vertical-gp-note": "Radials reduce ground loss; the main lobe sits lower than a plain vertical's.",
+  "knowledge.amt-p-vertical-gp-shape": "Lower, more concentrated low-angle main lobe",
+  "knowledge.amt-p-vertical-note": "1/4λ above ground, low-angle main lobe.",
+  "knowledge.amt-p-vertical-peak": "0° horizon",
+  "knowledge.amt-p-vertical-shape": "Low-angle main lobe",
+  "knowledge.amt-p-vertical-use": "DX",
+  "knowledge.amt-p-yagi2-note": "Reflector + driven element; the rear lobe is larger than a three-element Yagi's.",
+  "knowledge.amt-p-yagi2-shape": "Forward main lobe · rear lobe about −10 dB",
+  "knowledge.amt-p-yagi2-use": "Entry-level directional",
+  "knowledge.amt-p-yagi3-note": "Forward main lobe with the rear lobe strongly suppressed.",
+  "knowledge.amt-p-yagi3-peak": "0° forward",
+  "knowledge.amt-p-yagi3-shape": "Forward main lobe · rear lobe about −20 dB",
+  "knowledge.amt-p-yagi3-use": "DX · directional",
+  "knowledge.amt-p-yagi4-note": "Sharper main lobe and smaller rear lobe.",
+  "knowledge.amt-p-yagi4-shape": "Narrow forward main lobe · rear lobe about −22 dB",
+  "knowledge.amt-p-yagi4-use": "Long-distance DX",
+  "knowledge.amt-phrase-calculators": {
+    "one": "{} estimator",
+    "other": "{} estimators"
+  },
+  "knowledge.amt-phrase-patterns": {
+    "one": "{} radiation pattern",
+    "other": "{} radiation patterns"
+  },
+  "knowledge.amt-phrase-software": {
+    "one": "{} software package",
+    "other": "{} software packages"
+  },
+  "knowledge.amt-phrase-steps": {
+    "one": "{} workflow step",
+    "other": "{} workflow steps"
+  },
+  "knowledge.amt-pipe-aria": "Four modelling steps",
+  "knowledge.amt-pipe-note": "Schematic: the four steps are the common workflow of modelling software, not a running state of this page; this page does not run a solver.",
+  "knowledge.amt-pipe-title": "Model pipeline / PIPELINE",
+  "knowledge.amt-plane-az": "Azimuth · 0–360°",
+  "knowledge.amt-plane-el": "Elevation · 0–90°",
+  "knowledge.amt-plot-aria": "Normalised antenna pattern; the selected type's name, shape and use are in the readout",
+  "knowledge.amt-rail-az": "Azimuth / AZIMUTH",
+  "knowledge.amt-rail-el": "Elevation / ELEVATION",
+  "knowledge.amt-read-arm": "Each leg",
+  "knowledge.amt-read-dir-spacing": "Director spacing",
+  "knowledge.amt-read-driven": "Driven element",
+  "knowledge.amt-read-height": "Suggested height",
+  "knowledge.amt-read-quarter": "1/4 wavelength",
+  "knowledge.amt-read-radial": "Each radial",
+  "knowledge.amt-read-radiator": "Radiator",
+  "knowledge.amt-read-refl-spacing": "Reflector–driven",
+  "knowledge.amt-read-total": "Half-wave length",
+  "knowledge.amt-readout-calculators": "Dimension estimators",
+  "knowledge.amt-readout-calculators-sub": "Dipole / Yagi / vertical · local formulas",
+  "knowledge.amt-readout-patterns": "Normalised patterns",
+  "knowledge.amt-readout-patterns-sub": "{} azimuth + {} elevation · schematic only",
+  "knowledge.amt-readout-tips-sub": "Environment / wire diameter / segments / free tools",
+  "knowledge.amt-readpath-size": "Estimate size",
+  "knowledge.amt-readpath-software": "Pick software",
+  "knowledge.amt-scope": "Quick reference and estimation only: 11 normalised patterns + 3 dimension estimators + 4 software packages and a 4-step workflow; no solver connection, no model upload and no saved designs.",
+  "knowledge.amt-scope-aria": "Pattern type",
+  "knowledge.amt-scope-foot": "The normalised curve only shows shape; it is not a simulation result and gives no impedance or gain readings.",
+  "knowledge.amt-scope-meta": "{} · {} azimuth + {} elevation · normalised",
+  "knowledge.amt-scope-title": "01 PATTERN SCOPE",
+  "knowledge.amt-stage-flag": "Schematic · not a simulation",
+  "knowledge.amt-stage-title": "Normalised pattern / PATTERN",
+  "knowledge.amt-step-band-words": "Frequency range · ground · height",
+  "knowledge.amt-step-model-words": "Coordinates · wire diameter · material",
+  "knowledge.amt-step-solve-words": "Impedance · SWR · pattern",
+  "knowledge.amt-step-tune-words": "Dimensions · SWR · gain",
+  "knowledge.amt-sw-col-notes": "Notes / NOTES",
+  "knowledge.amt-sw-col-software": "Software / SOFTWARE",
+  "knowledge.amt-sw-intro": "The left answers “which to use”, the right answers “how to go”. The four steps are a common order, not a one-off checklist.",
+  "knowledge.amt-sw-table-aria": "Common antenna modelling software",
+  "knowledge.amt-sw-title": "03 SOFTWARE & WORKFLOW",
+  "knowledge.amt-switch-head": "SELECT / SWITCH",
+  "knowledge.amt-switch-text": "{} azimuth · {} elevation; Tab into the rail and use the arrow keys to switch.",
+  "knowledge.amt-tip-environment-name": "Environment changes results",
+  "knowledge.amt-tip-environment-short": "Fine-tune after installation",
+  "knowledge.amt-tip-free-tools-name": "Free tools suffice",
+  "knowledge.amt-tip-free-tools-short": "Free tools are enough",
+  "knowledge.amt-tip-model-first-name": "Model first, then build",
+  "knowledge.amt-tip-model-first-short": "Calculate before cutting",
+  "knowledge.amt-tip-wire-segments-name": "Wire diameter and segments",
+  "knowledge.amt-tip-wire-segments-short": "Too few segments lose accuracy",
+  "knowledge.amt-tips-aria": "Four usage notes",
+  "knowledge.amt-title-en": "ANTENNA MODELING",
+  "knowledge.amt-tools-aria": "Five related calculators",
+  "knowledge.amt-tools-meta": {
+    "one": "{} related calculator",
+    "other": "{} related calculators"
+  },
+  "knowledge.amt-tools-note": "{} links jump to the matching anchors on /tools.",
+  "knowledge.amt-unit-software": "{}",
+  "knowledge.amt-vertical-formula": "Radiator 0.25λ × k · radials 0.25λ × 1.05",
+  "knowledge.amt-yagi-formula": "λ = 300/f · reflector 0.525λ · driven 0.475λ · directors from 0.450λ"
 }

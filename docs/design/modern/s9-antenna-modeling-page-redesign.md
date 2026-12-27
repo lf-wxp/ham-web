@@ -1,8 +1,8 @@
 # S9 · 天线建模软件页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-modeling`（页面标题「天线建模软件」、注册表标题「天线建模」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/antenna-modeling`（页面标题「天线建模软件」、注册表标题「天线建模」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_antenna_modeling`（`docs/design/modern/s9/src/pages/pg_antenna_modeling.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-amt-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_modeling/` 仍是方向图卡 + 三个尺寸卡 + 软件表 + 流程 + 要点；现代风 / 像素风同样未改）。
+> **现代风产品页已按 §11 落地**（`crates/app/src/pages/antenna_modeling/modern/`）；像素风保留旧版页头 + 方向图卡 + 三个尺寸卡 + 软件表 + 流程 + 要点（`crates/app/src/pages/antenna_modeling/pixel/`）。
 > **功能基线**：`crates/app/src/pages/antenna_modeling/` 的**现行全部功能**——页头标题「天线建模软件」/ 副标题「EZNEC · MMANA-GAL · 4NEC2」；
 > 11 种归一化方向图（7 方位 + 4 仰角，`PatternKind::label()` 逐字）；「偶极子（架高可调）」的 0.10–1.00 λ 架高滑杆；
 > 偶极 / Yagi / 垂直三个尺寸估算器（频率、缩短系数 k、引向器数量与各自读数）；5 个 `/tools` 关联计算器；
@@ -15,8 +15,7 @@
 > `antennas` 的默认签名 `read` 不同，因此 `PG_SIG_OVERRIDES` 增 `/antenna-modeling: 'tools'`。
 > `S9.pages` 仍为 **198** 张：当前页面级 **186**、骨架 **0**、规格 / 组件板 12 张（本页 +1；同期 `/nvis` 亦提升为页面级，计数以 `constants.js` 为准）；
 > 落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。
+> **产品落地与规范**：本文 §1–§10 是 S9 设计与设计板记录；现代风产品页的落地、有意取舍、验证与文档同步见 §11–§12，未提交变更审核与修复追踪见 [§12.4](#refactory-review)。产品规范以 [`docs/ui/modern.md`](../../ui/modern.md) 为准。
 
 ---
 
@@ -671,3 +670,105 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 `.s9-amt-calc` / `.s9-amt-sw` / `.s9-amt-flow` / `.s9-amt-tips` / `.s9-amt-tool` / `.s9-amt-after` /
 `.s9-amt-states` / `.s9-amt-layouts` / `.s9-amt-contract` / `.s9-amt-changed` / `.s9-amt-family`。
 所有类名只存在于设计板，不进入产品。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-27）
+
+现代风 `/antenna-modeling` 已按本方案落成 S9「建模工作台」（MODELING BENCH），像素风保留旧版「页头 + 方向图卡 + 三个尺寸卡 + 软件表 + 流程 + 要点」（`pixel/`）。维度保持与设计板一致（页内不做搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 存储 / 请求；方向图型式与架高只写本组件信号；三个估算器只在本地按原公式计算）；页尾「自测 3 题」与「相关主题 3 条」由路由外壳追加，不画进页面。审核与验证见 §12。
+
+- **文件与划分**：`crates/app/src/pages/antenna_modeling/mod.rs` 按皮肤派发（设标题 `shell.antenna-modeling-title`，按 `kit::is_modern_at_mount()` 选 `ModernAntennaModelingPage` / `PixelAntennaModelingPage`）；旧页面拆为 `pixel/page.rs`（原 `antenna_modeling_page.rs`）与 `pixel/{pattern_plot,dipole_calculator,yagi_calculator,vertical_calculator}.rs`（原样保留，由 `pixel/mod.rs` 汇总，知识库词典在 `pixel/page.rs` 挂一次）。现代风拆为 `crates/app/src/pages/antenna_modeling/modern/` 的 25 个文件（每个视图文件只放一个返回视图的组件，`labels.rs` 纯文案、`tests.rs` 文案回归、`mod.rs` 声明与重导出）：
+  - `page.rs`（根 `.md-root > .md-page.md-amt-page`；页头 / 读数 / 01 同步挂载，02–04 各包 `Deferred`）；`head.rs`（`ModernInstrumentHead` + 导语 + 四步读法索引 + `SCOPE` 范围说明）；`pipeline.rs` + `pipeline_glyph.rs`（360px 建模链路：头行 `建模链路 / MODEL PIPELINE` + `4 步`、四行微字形 / `01`–`04` / 步骤名 / 动作词、读图注）；`readouts.rs`（`ModernReadoutBand` 的 `Measured` 版式）。
+  - `scope_panel.rs`（`ModernPanel` H2 + 口径 + 左轨道 `RadioGroup` 与三栏 `.md-amt-bench` + 图下读图说明 + `ModernPanelFoot`）；`pattern_rail.rs`（方位 7 / 仰角 4 两组 11 项）、`pattern_mini.rs`（22×22 轨道 mini 字形）；`pattern_stage.rs`（头行 + 360×360 极坐标 SVG + 三项图例）；`pattern_read.rs`（当前型式读数卡：名称 `h3` / 英文小标 / 平面徽标 / 三格读法 / 说明 / 切换 / 读图说明 + 条件挂载架高卡）；`height_control.rs` + `height_mini.rs`（真实 `Slider` 0.10–1.00 λ + 两端刻度 + 说明 + 三幅 80×80 三态小图）。
+  - `estimate_panel.rs`（说明 + 三卡 + 输入范围条 `role="list"` + 读数口径脚注）；`dipole_calc.rs` / `yagi_calc.rs` / `vertical_calc.rs`（各自本地信号与 `Field` / `NumberField` / `dl` 读数或提示句 / 原文说明 / 公式行）；`calc_sketch.rs`（160×84 固定比例草图）。
+  - `software_panel.rs`（说明 + 7fr / 5fr 两栏）；`software_ledger.rs`（`role="table"` 台账 + `Badge` 类型徽标）；`flow_list.rs`（`ol` 四步链路）；`notes_panel.rs`（2×2 要点卡 + 5 个 `/tools#…` 链接台账 + 链接说明）；`tip_card.rs`。
+  - 页面专属类统一前缀 `md-amt-*`（共享类只复用 `md-page` / `md-root` / `md-panel*` / `md-readout-band*` / `md-readpath` / `md-field*` / `md-mono` 等），`s9-*` 与设计板 token 不进产品。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentHeadClasses` / `InstrumentSuffix` / `InstrumentCounts::Groups`）、`ModernReadPath`（`ReadPath::FourSteps`）、`ModernReadoutBand`（`BandReading::counted`、`ReadoutLayout::Measured { compact: false }`）、`ModernPanel`（`PanelTitleTag::H2`、`title_id` / `aria_labelledby` / `id`、默认正文内距四向 14px）与 `ModernPanelFoot`、`Deferred`、`ui::RadioGroup` + `ui::RadioGroupItem`、`ui::Slider`（共享现代风外观）、`ui::Field` + `ui::NumberField`（`md-input-sm` 32px 等宽输入，`r#for` / `id` 配对，`hint` / `head_extra` 复用 Field 自带槽位）、`ui::Badge`（类型徽标）、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`kit::is_modern_at_mount()`、`util::{set_title, unique_id}`。**未新增跨页通用组件**；对共享组件只补了一处通用交互：`ui::RadioGroupItem` 增加方向键移动选择（`ArrowUp` / `ArrowLeft` 上一条、`ArrowDown` / `ArrowRight` 下一条，循环取模并跳过禁用项，`focus()` 后交给该项的 `click()`，与 `ui::Chip` 的 `move_focus` 同口径；不改变任何 DOM 与样式）。
+- **数据口径与 core 派生**（`crates/core/src/antenna_modeling.rs`，均有单测）：
+  - 保留原文唯一事实 `MODELING_SOFTWARE`（4 款）/ `MODELING_STEPS`（4 步）/ `MODELING_TIPS`（4 条），方向图与估算函数继续用 `antenna_pattern::{PatternKind::all, pattern, elevation_pattern}` 与 `antenna_design::{yagi_dims, vertical_dims}`。
+  - 新增呈现元数据：`ModelingStepMeta` / `MODELING_STEP_META`（`no` 01–04、`key` model / band / solve / tune、`tone` blue / accent / green / gold）、`ModelingTipMeta` / `MODELING_TIP_META`（`T1`–`T4`，键 model-first / environment / wire-segments / free-tools，`tone` accent / blue / gold / green）、`ModelingPatternMeta` / `MODELING_PATTERN_META`（11 项：`kind: PatternKind` + 稳定 `key`（dipole-e / dipole-h / yagi3 / yagi2 / yagi4 / square / delta / vertical / vertical-gp / dipole-el / loop）+ 英文小标 `en`；`kind` 序列与 `PatternKind::all()` 完全一致）、`ModelingCalcMeta` / `MODELING_CALC_META`（D1–D3，dipole / yagi / vertical，accent / blue / green）、`ModelingTool` / `MODELING_TOOLS`（5 项 `label_key` + 真实 `path` `/tools#…`，标签复用 `tools.antenna-length` / `knowledge.coil-yagi-elements` / `knowledge.swr-conversion` / `tools.feedline-loss` / `tools.gain-conversion`（`MODELING_TOOLS` 在 core 里只存词条键与路径，不重复存中文标签））。
+  - 新增 `pattern_path(kind, height_wl, cx, cy, radius, steps) -> String`：`DipoleEl` 取 `elevation_pattern(height_wl, steps)`、其余取 `pattern(kind, steps)`，增益夹到 0–1 后映射为极坐标一位小数闭合路径（`M x y L x y … Z`，与旧页及设计板同采样口径）。纯字符串逻辑放 core 并配单测（起止点、峰值点、72 段采样、架高只影响可调偶极）。
+  - 计数全部由 core 数组长度派生：4 款 / 4 步 / 11 型（方位 7、仰角 4 由 `kind.is_elevation()` 过滤派生）/ 3 个估算器 / 4 条要点。估算公式仍由视图闭包调用原公式（`150/f × k` 总长与 `75/f × k`、夹取的 k 在 0.50–1.00；Yagi 走 `yagi_dims`；垂直走 `vertical_dims`），`f ≤ 0` 或 k 越界时读数位换成原有提示词条（`tools.enter-a-positive-frequency` / `knowledge.enter-a-valid-frequency`），不保留上一个结果。
+- **i18n**：新增 **144** 条三语 `knowledge.amt-*` 词条（含 `amt-phrase-*` / `amt-unit-software` / `amt-tools-meta` 等计数词条在 en / es 带复数变体；11 型的读法格 `amt-p-<key>-{shape,peak,use,note}` 按稳定键命名，其中完全相同的读法格共享同一条词条以满足 `check-i18n` 的中文释义唯一：三档 Yagi 的「0° 前向」共用 `yagi3-peak`、两档垂直的「0° 地平线」共用 `vertical-peak` 与「DX」共用 `vertical-use`、方环与三角环的「多方向」共用 `square-use`，共省去 5 条重复条目；另有 4 个动作词与 4 组要点名称、短标签）。复用既有词条避免重复中文释义（`check-i18n` 反向索引唯一）：标题 `shell.antenna-modeling-title`、副标题固定 `EZNEC · MMANA-GAL · 4NEC2`、读法第 1 / 4 项 `tools.nec-jump-pattern` / `knowledge.af-readpath-tips`、读法索引标签与 aria `knowledge.pol-readpath-label` / `knowledge.fl-readpath-aria`、常用软件与使用要点与软件类型列头 `radio.common-software` / `radio.usage-notes` / `radio.type`、频率标签与滑杆 aria `log.frequency-mhz` / `knowledge.height-wavelengths`、4 项读数量词中的「型」「条」「个」用 `knowledge.an-type-count` / `exam.formula-item-count` / `log.entry`、反射器与引向器量词 `tools.nec-design-reflector` / `tools.nec-design-director`、三条估算原文说明与整段极坐标说明 `radio.estimate-the-size-before` / `knowledge.the-reflector-is-slightly` / `knowledge.quarter-wave-vertical-radials` / `radio.polar-plots-show-the`、输入提示 `tools.enter-a-positive-frequency` / `knowledge.enter-a-valid-frequency`。已执行 `cargo make i18n-pack`（en / es 各 9,394 条，较基线 9,245 增加 144）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/91-antenna-modeling.css`（**136** 个 `md-amt-*` 类，含 `md-amt-title-en` / `md-amt-count` 与共享规则叠加），在 `kit.css` 末尾注册；`09-page-head.css`（19 处页面名单 + 后缀 / 计数 / 范围说明名单）与 `12-instrument.css`（6 处面板名单）加入 `.md-amt-page` 与 `md-amt-*`；本路由 `PageSignature` 是 `Tools`，不存在 `read` 的章节尺自动编号，因此 `interaction.css` 不需要新增排除名单（e2e 仍断言 `h2::before` 的 `content` 为 `none`）；`instrument_head.rs` 仪器页清单计入本页（**48 → 49 页**）；同步[类名索引](../../ui/modern-classes.md)（5,397 → **5,533** 个类，257 → **258** 组）与[现代风规范](../../ui/modern.md)（网格页头名单、48 → 49 仪器页、固定比例小图表新增本页草图与三态小图行、页面专属类表新增 `.md-amt-*` 行）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：
+  - 删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `LOCAL · 本地公式` 签名徽标与 tags 行；删除 01–04 各面板的来源 / 派生 / 逐字照录脚注（保留两条真正属于读者的脚注：01 的「归一化曲线只表示形状，不是仿真结果，也不给阻抗或增益读数」与 02 的「读数保留两位小数；三个估算器互不联动」）；设计板专用的页尾 / 状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板与 03 页尾三块预览不画进产品；页尾自测与相关主题由外壳追加。
+  - 面板 meta 只留可读计数与口径：`11 型 · 7 方位 + 4 仰角 · 归一化`、`3 个估算器 · 本地公式 · 随输入即时`、`4 款软件 · 4 步流程`、`4 条 · 5 个关联计算器`；去掉 meta 里的「原文照录」「原文」尾巴与 04 的「4 条原文」字样。
+  - 措辞改写为读者语言：导语把「core 采样出来的示意曲线」改为「示意曲线」（保留「估算器只在本地按公式计算」）；03 导语去掉「软件表保留原顺序，不排序、不筛选」，保留「流程四步是通用顺序，不是一次性的清单」；图下长段说明头从 `NOTES / 原文读法` 改为「读图说明 / NOTES」（正文 `radio.polar-plots-show-the` 原文保留）；02 说明去掉「刷新即回默认，不读存档、不发请求」，改为「三个估算器各自独立，默认 14.200 MHz；读数在本地按公式计算。几何草图只标尺寸关系，数值在读数格里」；02 底部 `GUARD / 输入边界` 改为「输入范围」（无英文设计词），四条内容改写为面向读者的输入边界说明，并与三个估算器的实际提示逐字对齐（审核修正，见 §12.4）。
+  - 保留读图与交互提示：`示意 · 非仿真` 图头旗标、`SELECT / 切换` 与 `Tab` / 方向键说明、`读图 / HOW TO READ` 三行读图键、架高卡说明「低架主瓣朝上，高架压低仰角；只在这一型出现。」、三态小图标签（`0.25 λ` 天顶 / `0.50 λ` 约 30° / `1.00 λ` 约 14.5°）、5 个链接跳到 `/tools` 锚点的说明。软件台账去掉「原文照录」表头，`#` / `软件 / SOFTWARE` / `类型` / `说明 / NOTES` 作普通列头。
+- **产品映射与有意取舍**：
+  - **11 型切换用 `RadioGroup` + `RadioGroupItem` 配 `<label>`**：项目硬规则禁止在 `ui/` 外写原生 `<input>`，因此不能照搬设计板的 11 个裸 `<input type="radio">` 与兄弟 `:checked` 选择器。实现为每项一枚 `RadioGroupItem`（`class="md-amt-tab-radio"` 视觉隐藏、保留 `role="radio"` / `aria-checked` 语义与焦点）+ 相邻 `<label>`（22×22 mini 字形 + `PatternKind::label()` 译名），选中态由 `[aria-checked='true'] + .md-amt-tab` 切到 `accent` 实底 + `--md-accent-fg` 字，焦点环 `:focus-visible` 画在 label 上（2px `--md-blue`）。为保证「Tab 进入轨道、方向键换型」与原设计一致，给共享 `RadioGroupItem` 补了方向键移动选择（复用 `Chip` 的做法）。
+  - **方向图与读数按选中信号渲染，不预渲染 11 份隐藏曲线**：`selected: RwSignal<PatternKind>` 与 `height_wl: RwSignal<f64>` 收在 `scope_panel.rs`；轴组（方位 4 环 + 十字轴 + 0/90/180/270°，仰角 4 个 1/4 弧 + 地平线 / 天顶 + 0/45/90°）与曲线 `<path>` 随 `selected` 切换，`pattern_path` 结果挂 `Memo`；右侧只渲染当前型式读数卡，架高卡只在 `DipoleEl` 时挂载。因此把 `.md-amt-rail` 作为 `RadioGroup` 根（`role="radiogroup"`，aria-label「方向图型式」），方向图与读数区不属于 radio 内容，读屏关系更清楚。视觉与键盘行为与设计板的纯 CSS 三栏等价。
+  - **滑杆复用共享 `ui::Slider` 的原生现代风外观**：设计板的架高卡画的是 20px 高蓝色圆钮滑杆；产品 `ui::Slider` 是 42px 高、橙色填充与六边形滑钮的标准现代风控件（`.md-slider` 样式在层外 `legacy-utilities.css`）。为保持全站控件一致、不重复造滑杆，直接复用共享外观，并在下方保留设计板的 `0.10 λ / 1.00 λ` 两端刻度行与三态小图；功能口径（0.10–1.00、步长 0.05、aria 名与 `aria-valuetext` `0.50 λ` 格式）不变。
+  - **估算输入走 `Field` + `NumberField`**：标签复用 `log.frequency-mhz` 等既有词条，k 标签改统一的 `缩短系数 k` + `head_extra` `0.50–1.00`（设计板的 headExtra 对应 `Field` 自带槽位，不加第二套标签样式），频率 `hint` 显示 `默认 14.200`；输入框 32px 高（`md-input-sm`）。`NumberField` 聚焦期间冻结显示（共享 `Input` 行为），失焦后才回写夹取后的值：Yagi 引向器手输 `9` 时读数立即按 5 计算、输入框失焦后显示 `5`（e2e 先 `blur()` 再断言值）。输入无效时读数 `<dl>` 替换为提示句 `<p class="md-amt-calc-warn">`（不加 `role="alert"`，避免把实时校验当紧急告警念）。卡片标题用 `h3` 而非设计板的 `h4`，保证 `h1` → `h2` → `h3` 大纲不跳级。
+  - **04 链接不另设 `aria-label`**：设计板链接带 `aria-label="打开 /tools 的锚点 …"`，不含可见标签文字，会触发 axe `label-content-name-mismatch`；产品链接的无障碍名取自可见内容（序号 + 标签 + 路径），箭头 `→` `aria-hidden`，`<a href="/tools#…">` 保留真实路径（与旧页一致跳转到 `/tools` 对应锚点）。软件台账用 `role="table"` / `role="row"` / `role="columnheader"` / `role="cell"` 保留语义，`/antenna-modeling` 因此从 `table_names.spec.ts` 的 `shared` 移到 `pixelOnly`（像素风保留 `ui::Table` 与可横滚表格「常用软件」，现代风不再渲染宽表滚动区）。
+  - **断点与间距归一化**：设计板 `max-width: 1024 / 900 / 720 / 640 / 480px` 对应产品 `(width < 1024 / 900 / 720 / 480)`（900 以下读法轨道改 2 列 chips、方向图台改单列且图卡铺满容器宽（去掉设计板 `<900` 的 460px 居中限宽，与产品移动预览一致，设计板对应 CSS 已同步）、估算卡单列、03 / 04 分栏转单列；1024 以下右栏落到导语 / 读法 / 范围说明之后整宽 `grid-row: 5`、读数 2×2、方向图台 `220px + 1fr` 且读数跨整行、估算卡 2 列且第三张跨整行）。标题沿用共享仪器页 30 / 26 / 24px（`<720` / `<480`），面板四向内距沿用 `ModernPanel` 默认 14px（不用设计板的 14 / 16 混排），`md-panel-foot` 由共享规则衔接，不手补底距；`<480` 沿用共享面板 meta 保留可见的规则（把 `.md-amt-page` 加进 `12-instrument.css` 名单）。设计板 `<640` 只动 hstates 间距与 hstate padding 的两条微调并入既有 4px / 2px 档，不单立 `640` 规则。方向图台的 `.md-amt-bench` 与页头范围说明 `.md-amt-scope` 分开命名，避免与共享 `md-*-scope` 规则冲突。
+  - **固定比例小图不重绘、不拉伸**：160×84 几何草图与 80×80 架高三态小图都是固定比例示意图（无文字依赖宽度重排，草图文字为固定符号），按 AGENTS 的固定比例小图口径锁盒等比缩放：草图 `width: 100%; max-width: 200px; height: auto; margin: 0 auto`，三态小图 `max-width: 64px`，不加 `preserveAspectRatio="none"`；页头建模链路的 4 枚 40×24 微字形与轨道 22×22 mini 字形是固定图标尺寸（`width: 22px; height: 22px`），也不按屏宽拉伸。图例三项 `justify-content: space-between` 铺满图卡内宽（不换行时首尾贴齐两端，不留右侧空白；与设计板 `.s9-amt-plot-legend` 同步）；大方向图 360×360 只有一套 `viewBox`，宽度自适应盒宽但保持 `max-width: 360px` 等比（`height: auto`），缩放横纵一致。
+  - **色相与中文最小字号**：沿用仪器页两段式变量 `--amt-tone`（染线、描边、图形，取 `--md-accent` / `--md-blue` / `--md-green` / `--md-gold` / 中性 `--md-border-strong`）与 `--amt-ink`（染文字，取各色 `-ink` 档），不写字面色值，圆角只取 `--md-r-*` 阶梯；中文含汉字的小字走 `--md-text-*`（zh 抬到 12px 起），纯编号（`01`–`04`、`D1`–`D3`、`T1`–`T4`）、`#` / `SCOPE` 英文标签、英文小标、SVG 图内文字与 `m` 单位保持设计字号（8.5–11px）；中文读数卡标题 `16px`。
+- **Deferred 与占位**：页头、4 项读数与 01 方向图台同步挂载；02 三联尺寸估算、03 软件与流程、04 要点与工具各包一层 `Deferred`。开发构建三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测最低高度分别为 **679 / 379 / 313px**，首帧占位取 `42rem`（672px）/ `23rem`（368px）/ `19rem`（304px），均低于实测下限（672 ≤ 679、368 ≤ 379、304 ≤ 313），已登记到 [performance.md](../../engineering/performance.md#deferred-占位高度)。
+- **页尾边界**：`TopicQuiz`（「天线」题库自测 3 题，`topic_quiz::TOPIC_TOPS` 已含本路由）与 `RelatedTopics`（3 条）由路由外壳追加，产品页不画自测卡、相关卡或假按钮。
+
+<a id="review"></a>
+
+## 12. 产品审核与验证（2026-12-27）
+
+### 12.1 静态守卫与单测
+
+- 静态守卫（按阶段逐个跑，`cargo make` 每次只执行第一个任务，因此分开执行）：`cargo make fmt-check`、`cargo make check-ui`、`cargo make check-structure`、`cargo make i18n-pack`（en / es 各 **9,389** 条，`knowledge.amt-*` 共 **144** 条）、`cargo make i18n-check`（三语各 9,389 条、无死条目、中文释义唯一、源码 key 字面量均存在、无多计数文案）与 `cargo make e2e-check`（495 条 journey 全部唯一命中）均通过。
+- 因同步设计板 `page-specific.css` 的两处改动（`.s9-amt-plot-legend` 加 `space-between`、`.s9-amt-stage` 在 `<900` 去掉 460px 限宽铺满容器）跑了 `cargo make press-build`（只更新 `docs/design/pixel/press/s9-pages/antenna-modeling.css`），`cargo make press-check` 通过（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）。可选的 `cargo make press-parity` 中本页 `antenna-modeling` 通过（无差异）；`swl` 页报 2 个 `<span>` 宽度差（99.2969 vs 105.141px），本页 diff 仅 `.s9-amt-*` 三行且 `antenna-modeling` 单页 parity 通过，`swl` 不引用 `.s9-amt-*` 类，属与本次无关的既有差异。
+- 编译与单测：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 与 `cargo clippy -p ham-web-core -- -D warnings` 均零告警；`cargo test -p ham-web-core` 通过（lib **2,439** 项 + 集成测试 3 / 4 / 6 项，含 `antenna_modeling` 新增 6 项）；`cargo test -p ham-web-app` 全量 **322** 项通过（含 `antenna_modeling::modern` 的 3 项：计数与口径、词条解析与共享映射、144 条三语词条存在且无设计期说明）。
+- 落地过程中的审核修正：
+  - **图例铺满卡宽**：用户反馈 01 图例在部分页宽下右侧留白（`.md-amt-plot-legend` 左对齐，三项只占约 420px）。改为 `justify-content: space-between`（不换行时首尾贴齐内边距两端，窄屏折行），产品与设计板 `.s9-amt-plot-legend` 同步修改；e2e 新增断言 `justify-content: space-between`、首项贴左 1px 内、同一行时末项贴右 1px 内。
+  - **窄屏图卡铺满容器**：用户反馈 830px 时「归一化方向图 / PATTERN」图卡未占满容器。原因是本页 CSS 沿用了设计板 `<900` 的 `max-width: 460px; justify-self: center`。改为 `<900` 图卡 `width: 100%; max-width: none; justify-self: stretch`（设计板对应规则同步修改；内部 360×360 极坐标图仍按 `viewBox` 上限 360px 等比居中），830px 实测 bench / stage / legend 宽度为 752 / 752 / 750px；e2e 断言 `<900` 时 `stageW == benchW`。
+  - **词条静态可扫描与中文唯一**：`pattern_fact_key` 用字面量 `match` 返回 `&'static str`（不用 `format!` 拼 key），完全同值读法格合并分支共享词条（去掉 5 条重复中文 key，149 → 144）；`software_ledger.rs` 的「免费」徽标判定走 core 的 `MODELING_FREE_KIND`（不在页面代码里写中文判断字面量，也不依赖首行数据）；`amt-unit-software` 的 en / es 用纯字符串 `"{}"` 消掉「有复数变体但无 `tp()`」提示；`amt-tools-meta` 西语复数末词改名词 `calculadoras`（避免复数名词词表把形容词 `relacionadas` 当名词而误报 `af-after-count` 多计数）并同步 e2e 期望。
+  - **页头右栏 `<1024` 排布**：补上与天线调试一致的 `.md-amt-page .md-page-head-actions { grid-row: 5; justify-self: stretch; margin-top: 24px }`（否则 actions 容器 `justify-self: start` 会让右栏只有内容宽 ~438px 而非整宽），三语版式断言 `<1024` 右栏与页头同宽。
+
+### 12.2 行为验证（3000 端口热更新开发构建）
+
+- `e2e/tests/antenna_modeling_modern.spec.ts` 在 `E2E_BASE_URL=http://127.0.0.1:3000` 的开发服上 **12 / 12 通过**（`--workers=1`，单轮连续跑完）：
+  - 结构与派生计数（页头 / 建模链路 / 四步读法 / SCOPE / 4 项读数 / 01 图台 / 三估算卡 / 软件台账 / 四步链路 / T1–T4 与 5 个 `/tools#…` 链接、色相 token、`h1` 1 / `h2` 4 / `h3` 12）与设计期说明零残留；
+  - 交互：点击 `<label>` 切到「偶极子（架高可调）」→ 仰角图 + 架高卡出现，拖 `Slider` 到 1.00 λ 曲线与 `aria-valuetext` 同步变化，切走卸载架高卡；聚焦首项单选按 `ArrowDown` / `ArrowUp` 移动选择与焦点；D1 `f=0` 提示正频率、28.4 MHz 与 k=0.2 夹取读数，D2 引向器 `0` 剩 4 格、`9` 夹取为 5 得 9 格、`f=0` 提示，D3 `k=0.2` 提示有效频率与缩短系数；
+  - 三语 `zh` / `en` / `es` × 13 档宽度（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）零横向溢出、版式分档断言（含窄屏图卡铺满容器、图例铺满、轨道 `<900` 两列 chips、`SCOPE` 10px、面板 14px 内距、无 `::before` 自动编号、中文标签字号 ≥12px）、en / es 无残留汉字；
+  - `Deferred` 分批挂载：页头与 01 同批首帧挂载，02 / 03 / 04 均晚于首帧批次，首帧占位实测恰为 `672 / 368 / 304px` 且三语各档挂载后实高不低于占位；
+  - axe（WCAG 2 / 2.1 A & AA）：dark 1440 zh、light 1440 zh、dark 390 zh、light 390 zh、light 1440 es 共 **5 组零违规**；
+  - 像素风旧页冒烟通过。
+- dev 词典环境处理：按 [`docs/engineering/testing.md`](../../engineering/testing.md) 的已知 dev 构建说明，`trunk serve` 不跑 `postbuild`，知识库词典 `/data/knowledge-i18n/{en,es}.json` 在 dev-dist 里是 HTML 回退页（en / es 会停在中文）。在每次 trunk 重建 dev-dist 之后、跑 e2e 之前把 `dist/data/knowledge-i18n/{en,es}.json` 拷入 `target/dev-dist/data/knowledge-i18n/` 再执行上述 e2e（未改业务代码迁就）。
+- 关联回归：
+  - `e2e/tests/table_names.spec.ts`：把 `/antenna-modeling` 从 `shared` 移入 `pixelOnly`（现代风软件台账是 `role="table"` 网格而非可横滚宽表）。`-g "antenna-modeling"` 像素风 390px 宽表用例通过；整套跑过一次 54 项为 **53 通过 / 1 失败**，唯一失败是无关的「现代风 › 通联统计：窄屏日历可横滚，日期格仍可聚焦」（断言 `.md-cal-week` 高 `95px`，实测 `89px`），单独复跑该用例同样失败，与本页改动无关，未改代码迁就。
+  - 共享 `ui::RadioGroupItem` 增加方向键移动选择后，抽跑用到 `RadioGroup` 的 `license_compliance.spec.ts` 与 `satellite_doppler.spec.ts`：**26 / 26 通过**。
+
+### 12.3 全量门禁与体积预算
+
+- 预算变化：本页新增整套现代风视图与 136 个 `md-amt-*` 类，`ci` 的 `check` 全部通过后，`size-check` 报原上限不足（wasm 上限 3,300,000 B、样式表上限 152,000 B 余量仅 4,086 / 404 B）。按 §5.2「拆不进 Worker 的上调」先例同步预算与基线：wasm 上限 **3,300,000 → 3,340,000 B**、样式表上限 **152,000 → 155,000 B**，其余上限不变（依据与逐项增量见 [performance.md](../../engineering/performance.md#52-已落地的预算与预载)）。ROADMAP 未改（沿用近几页农场 / 天线农场规划 / 实用天线专题的预算同步口径）。
+- 过程环境记录：第一轮 `cargo make ci` 在 `press-check` 拦下未重生成的设计板样式生成物（已用 `cargo make press-build` 解决）；第二轮 `ci` 的 `check` 与 `trunk build --release` 均通过，在 `postbuild` 的 `precompress` 阶段报过一次 `No such file or directory`（当轮预缓存清单 320 条含残留旧文件，遍历期间消失；随后重新生成干净 `dist` 单独跑 `postbuild` 通过，预缓存清单为 145 条）。
+- **最终 `cargo make ci` 终检通过**（`CI_EXIT=0`，含全量 `check`：fmt、clippy、全量单测、`i18n-pack` / `i18n-check`、`check-ui` / `check-structure`、`check-readme`、`pixel-check` / `press-check`、`data-sync-check`，加 `trunk build --release` + `postbuild` + `size-check`）：**68 项资源均在预算内**。终检产物实测：主包 wasm raw **13,290,051 B**、br **3,315,732 B**（预算 3,340,000 B，余量 **24,268 B ≈ 0.73%**）；样式表 raw **1,836,439 B**、br **153,295 B**（预算 155,000 B，余量 **1,705 B ≈ 1.10%**）；JS 胶水 br **16,810 B**；`sw.js` br **5,246 B**；`decode-worker.js` br **2,896 B**。`perf-budget.json` 的 baseline 与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步到这份终检产物。预算定稿后未再改 Rust / CSS，只同步预算 JSON 与本节文档，并复跑 `size-check` / `check-structure` 确认。
+
+<a id="refactory-review"></a>
+
+## 12.4 未提交变更审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD `2114460a` 的工作区变更（首轮审核 52 个已暂存文件；修复后 53 个，新增 `press-build` 同步的 `docs/design/pixel/press/s9-pages/antenna-modeling.css` 与本文更新）。
+> 依据：refactory-review（只读审核 + 全面修复轮）。主路径（页头建模链路、4 项读数、01 方向图台与架高卡、02 三联尺寸估算、03 软件与流程、04 要点与工具、像素风旧页）已走通。首轮发现 P1 × 1（AMT-1）、P2 × 1（AMT-2）与 P3 × 6（AMT-3…AMT-8）；AMT-1、AMT-2 已由落地轮处理（预算与 §12.1–§12.3），AMT-3…AMT-8 在修复轮关闭，全部关闭。
+> 状态：`待修` → `已修`；全部关闭后本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| AMT-1 | 高（P1） | `perf-budget.json`、`docs/engineering/performance.md` §5.1 / §5.2、`crates/app/style/modern/kit/91-antenna-modeling.css` | 新增 1,373 行页面 CSS（单文件 brotli 4,672 B）与薄视图层未同步体积预算：首轮 `cargo make ci` 在 `size-check` 失败（主包 wasm br 3,314,738 B / 上限 3,300,000 B，超 14,738 B；样式表 br 153,319 B / 上限 152,000 B，超 1,319 B） | 落地轮把主包预算 3,300,000 → **3,340,000 B**、样式表 152,000 → **155,000 B**，`perf-budget.json` 基线与 §5.1 / §5.2 同步（纯 CSS 单页版式 + 薄视图层 + core 纯函数，无重计算、拆不进 Worker）；修复轮改动后的终检与余量见 §12.3 / §12.4.1 | 已修 |
+| AMT-2 | 中（P2） | `docs/design/modern/s9-antenna-modeling-page-redesign.md` §12、`docs/README.md` | §12「产品审核与验证」只有三个 `<!-- AMT_VERIFY_* -->` 占位注释，没有验证与审核记录；`docs/README.md` 文首 / 索引行也没有修复追踪链接 | 落地轮补 §12.1 静态守卫与单测、§12.2 行为验证、§12.3 全量门禁与体积实测；修复轮新增本节 `#refactory-review` 与 §12.4.1，并在文首与 `docs/README.md` 索引行加修复追踪链接 | 已修 |
+| AMT-3 | 低（P3） | `data/i18n/{zh,en,es}/knowledge.json`、`crates/app/src/pages/antenna_modeling/modern/estimate_panel.rs`、`e2e/tests/antenna_modeling_modern.spec.ts` | 「输入范围」四条与实际提示不一致：`amt-guard-vertical` 写「垂直 k 越界 →『请输入有效频率』」，实际三个估算器的垂直卡在 f ≤ 0 或 k 越界都渲染 `knowledge.enter-a-valid-frequency`（「请输入有效频率与缩短系数」）；`amt-guard-freq` 写「f ≤ 0 →『请输入正频率』」，只适用于偶极 / Yagi，垂直不适用 | 三语词条改为「偶极 / Yagi：f ≤ 0 →『请输入正频率』」与「垂直：f ≤ 0 或 k 越界 →『请输入有效频率与缩短系数』」（en / es 同步引号与译文），e2e `guardItems` 三语逐字断言同步；§11 与 copy-cleanup 行说明同步 | 已修 |
+| AMT-4 | 低（P3） | `crates/app/src/ui/radio/radio_group_item.rs` | 共享 `RadioGroupItem` 的方向键循环不跳过禁用项：目标项 `disabled` 时 `focus()` / `click()` 都无操作，焦点停在原地、无法移到后续可用项（原生 radio 组会跳过） | `move_focus` 从当前项沿方向最多看 `len - 1` 个候选、按 `has_attribute("disabled")` 跳过禁用项，全部禁用时保持焦点不动；注释与 §11 说明同步；本页 11 项均可用，行为不变 | 已修 |
+| AMT-5 | 低（P3） | `crates/core/src/antenna_modeling.rs`、`crates/app/src/pages/antenna_modeling/modern/software_ledger.rs` | 软件台账类型徽标色用 `kind == MODELING_SOFTWARE[0].1` 判定「免费」，隐式依赖首行数据恰好是「免费」，与注释语义脱节 | core 新增 `pub const MODELING_FREE_KIND: &str = "免费"`，`MODELING_SOFTWARE` 前三行与 `software_ledger.rs` 共用；core 单测断言 3 款免费 + 1 款非免费；页面代码仍不写中文判断字面量 | 已修 |
+| AMT-6 | 低（P3） | `crates/app/style/modern/kit/91-antenna-modeling.css`（`.md-amt-pipe-dot` / `.md-amt-plot-center` / `.md-amt-sk-feed`） | `stroke: 0` 不是合法 CSS 值（沿用设计板写法），仓库其它分片统一用 `stroke: none`；当前靠默认值无视觉影响 | 三处改 `stroke: none` | 已修 |
+| AMT-7 | 低（P3） | `data/i18n/{zh,en,es}/knowledge.json`、`crates/app/src/pages/antenna_modeling/modern/tests.rs`、`e2e/tests/antenna_modeling_modern.spec.ts` | 04 链接说明 `amt-tools-note` 带「本页不复制计算器内容」，属设计期口径边界措辞（§5.3「拿不准就改写」） | 三语改为只留读者需要的「{} 个链接跳到 /tools 的对应锚点。」（en / es 同步），单测与 e2e `toolsNote` 同步，§11 与 copy-cleanup 行同步 | 已修 |
+| AMT-8 | 低（P3） | `docs/ui/modern.md`（`.md-amt-*` 行）、`docs/design/modern/s9-antenna-modeling-page-redesign.md` §11 | 文档与事实小出入：`modern.md` 写「三块面板用 `ModernPanel`」，实际 01–04 共 4 块；设计文档 §11 写「en / es 各 9,394 条」，实际 `i18n-pack` 为 9,389 条（9,245 + 144） | `modern.md` 改「四块面板」；9,389 已在落地轮修正；§11 同步 `stroke: none`、`MODELING_FREE_KIND` 与输入范围措辞对齐说明 | 已修 |
+
+### 12.4.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测（修复轮终检）。AMT-1…AMT-8 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`；`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风类名反向索引）；`cargo make check-structure`（含文档内链与 `§N` 引用解析）；`cargo make i18n-pack`（en / es 各 9,389 条）；`cargo make i18n-check`（三语 9,389 条一致、无死条目、中文释义唯一、源码 key 字面量均存在）；`cargo make e2e-check`（495 条 journey）均通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core antenna_modeling` **6 / 6**（含 `MODELING_FREE_KIND` 断言 3 免费 + 1 非免费）；`cargo test -p ham-web-app antenna_modeling` **3 / 3**（`tools_note_text()` 逐字断言同步）。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_modeling_modern.spec.ts` **12 / 12 通过**（结构、交互与输入边界、三语 × 13 档版式与溢出、`Deferred` 分批与占位、5 组 axe、像素风旧页冒烟；en / es `guardItems` 与 `toolsNote` 新文案逐字断言通过）。dev 环境按 §12.2 / [`testing.md`](../../engineering/testing.md) 已知口径处理：trunk 重建后 `target/dev-dist` 缺 `/data/knowledge-i18n/{en,es}.json` 且 `data/i18n/{en,es}.json` 为旧包，把 `dist/data/knowledge-i18n/` 与 `public/data/i18n/` 拷入 `target/dev-dist/`（仅构建产物，未改受控文件）后复跑。
+- **全量门禁与体积**：`cargo make ci` 终检通过（`CI_EXIT=0`，7 分 47 秒；全量 `check` + `trunk build --release` + `postbuild` + `size-check`），**68 项资源均在预算内**：主包 wasm raw **13,290,051 B** / br **3,315,732 B**（预算 3,340,000 B，余量 24,268 B ≈ 0.73%）；样式表 raw **1,836,439 B** / br **153,295 B**（预算 155,000 B，余量 1,705 B ≈ 1.10%）；JS 胶水 br **16,810 B**；`sw.js` br **5,246 B**；`decode-worker.js` br **2,896 B**。`perf-budget.json` baseline 与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步；预算定稿后未改 Rust / CSS，仅改文档并复跑 `size-check` / `check-structure` / `readme-check` 确认。

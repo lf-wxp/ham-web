@@ -4,7 +4,6 @@ use leptos::prelude::*;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 use super::dipole_calculator::DipoleCalculator;
 use super::pattern_plot::PatternPlot;
@@ -14,8 +13,7 @@ use crate::data;
 use crate::i18n::t;
 
 #[component]
-pub fn AntennaModelingPage() -> impl IntoView {
-  set_title("shell.antenna-modeling-title");
+pub(crate) fn PixelAntennaModelingPage() -> impl IntoView {
   // 本页渲染 `crates/core` 的中文原文（`kt_tracked`），译文词典要自己挂一次拉取，
   // 否则以英文 / 西语直接打开本页时词典永远不来、这些文案停在中文。
   data::use_knowledge_i18n();

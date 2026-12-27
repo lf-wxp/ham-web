@@ -48227,6 +48227,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 .s9-amt-plot-legend {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   gap: 4px 12px;
   padding: 2px 8px 8px;
   color: var(--muted);
@@ -49325,8 +49326,8 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
   .s9-amt-stage {
     width: 100%;
-    max-width: 460px;
-    justify-self: center;
+    max-width: none;
+    justify-self: stretch;
   }
 
   .s9-amt-read {
