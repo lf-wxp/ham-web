@@ -2763,6 +2763,112 @@ pub fn anz_mini_geometry(display_width: f64) -> AnzMiniGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// VNA 矢量网络分析仪：页头双端口测试台
+// ---------------------------------------------------------------------------
+
+/// 页头双端口台的原始 viewBox 宽高（与设计板 / `95-vna.css` 一致）。
+pub const VNA_BENCH_VIEW_WIDTH: f64 = 320.0;
+/// 原稿 viewBox 高度。
+pub const VNA_BENCH_VIEW_HEIGHT: f64 = 156.0;
+/// 显示高度上限（窄屏页头右栏铺满时按该高度封顶横向展开）。
+pub const VNA_BENCH_MAX_HEIGHT: f64 = 165.0;
+
+/// 双端口测试台的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct VnaBenchGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// VNA 页头双端口台（320×156）：`P1 → DUT → P2` 与蓝色 `S11` 反射、绿色 `S21`
+/// 正向传输两条路径。
+///
+/// 宽度超过 320 时 viewBox 保持 165 高度上限横向展开：P1 锚左、P2 锚右、DUT 居中，
+/// 方框、箭头与文字保持原尺寸，只拉伸三条路径线与 S11 / S21 标签的中点。只画端口与
+/// 两条路径，不标频率、功率或测量读数；图内文字只用 `P1` / `P2` / `DUT` / `S11` / `S21`。
+#[must_use]
+pub fn vna_bench_geometry(display_width: f64) -> VnaBenchGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    VNA_BENCH_VIEW_WIDTH,
+    VNA_BENCH_VIEW_HEIGHT,
+    VNA_BENCH_MAX_HEIGHT,
+  );
+  let p2_x = vw - 66.0;
+  let dut_x = vw / 2.0 - 32.0;
+  let dut_left = dut_x - 8.0;
+  let dut_right = dut_x + 64.0;
+  let markup = format!(
+    concat!(
+      r#"<g class="md-vna-bench-port" aria-hidden="true">"#,
+      r#"<rect x="8" y="54" width="58" height="44" rx="4"></rect>"#,
+      r#"<text x="37" y="80" text-anchor="middle">P1</text></g>"#,
+      r#"<g class="md-vna-bench-port" aria-hidden="true">"#,
+      r#"<rect x="{p2_x}" y="54" width="58" height="44" rx="4"></rect>"#,
+      r#"<text x="{p2_text}" y="80" text-anchor="middle">P2</text></g>"#,
+      r#"<g class="md-vna-bench-dut" aria-hidden="true">"#,
+      r#"<rect x="{dut_x}" y="42" width="64" height="68" rx="4"></rect>"#,
+      r#"<text x="{dut_text}" y="80" text-anchor="middle">DUT</text></g>"#,
+      r#"<path class="md-vna-bench-in" d="M66 82H{dut_left}" aria-hidden="true"></path>"#,
+      r#"<path class="md-vna-bench-in-head" d="M{in_head} 77l8 5-8 5z" aria-hidden="true"></path>"#,
+      r#"<path class="md-vna-bench-s11" d="M{dut_left} 66H76" aria-hidden="true"></path>"#,
+      r#"<path class="md-vna-bench-s11-head" d="M82 61l-8 5 8 5z" aria-hidden="true"></path>"#,
+      r#"<path class="md-vna-bench-s21" d="M{dut_right} 76H{s21_end}" aria-hidden="true"></path>"#,
+      r#"<path class="md-vna-bench-s21-head" d="M{s21_head} 71l8 5-8 5z" aria-hidden="true"></path>"#,
+      r#"<text class="md-vna-bench-lab md-vna-bench-lab--s11" x="{s11_lab}" y="56" text-anchor="middle">S11</text>"#,
+      r#"<text class="md-vna-bench-lab md-vna-bench-lab--s21" x="{s21_lab}" y="64" text-anchor="middle">S21</text>"#,
+    ),
+    p2_x = num(p2_x),
+    p2_text = num(p2_x + 29.0),
+    dut_x = num(dut_x),
+    dut_text = num(dut_x + 32.0),
+    dut_left = num(dut_left),
+    in_head = num(dut_left - 6.0),
+    dut_right = num(dut_right),
+    s21_end = num(p2_x - 6.0),
+    s21_head = num(p2_x - 12.0),
+    s11_lab = num((dut_x + 68.0) / 2.0),
+    s21_lab = num((dut_x + 58.0 + p2_x) / 2.0),
+  );
+  VnaBenchGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(VNA_BENCH_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// VNA 矢量网络分析仪：01 参数屏扫频屏
+// ---------------------------------------------------------------------------
+
+/// 扫频屏原始 viewBox 宽高（与设计板 / `95-vna.css` 一致）。
+pub const VNA_SCREEN_VIEW_WIDTH: f64 = 440.0;
+/// 原稿 viewBox 高度。
+pub const VNA_SCREEN_VIEW_HEIGHT: f64 = 250.0;
+/// 显示高度上限：容器更宽时按该高度封顶横向展开（对应 CSS `max-height: 300px`）。
+pub const VNA_SCREEN_MAX_HEIGHT: f64 = 300.0;
+
+/// 扫频屏（440×250）按 SVG 自身宽度重绘：宽度未超过 528px（`250 × 528 / 440 = 300px`）时
+/// 保持原 `viewBox` 等比缩放；超过后显示高度锁在 300px，`viewBox` 宽度随宽度增长并按 x
+/// 展开网格、曲线与标签位置，圆半径 / 字号 / 描边保持原单位不变。
+#[must_use]
+pub fn vna_screen_geometry(display_width: f64, markup: &str) -> SvgFitGeometry {
+  let vw = if display_width.is_finite() && display_width > 0.0 {
+    (VNA_SCREEN_VIEW_HEIGHT * display_width / VNA_SCREEN_MAX_HEIGHT).max(VNA_SCREEN_VIEW_WIDTH)
+  } else {
+    VNA_SCREEN_VIEW_WIDTH
+  };
+  let k = vw / VNA_SCREEN_VIEW_WIDTH;
+  SvgFitGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(VNA_SCREEN_VIEW_HEIGHT)),
+    markup: if (k - 1.0).abs() < 0.001 {
+      markup.to_owned()
+    } else {
+      scale_svg_markup_x(markup, k)
+    },
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -4371,5 +4477,111 @@ mod tests {
     assert_eq!(wide.markup.matches(r#"r="82""#).count(), 1);
     assert_eq!(wide.markup.matches(r#"r="41""#).count(), 2);
     assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn vna_bench_redraw_keeps_natural_geometry() {
+    let base = vna_bench_geometry(320.0);
+    assert_eq!(base.view_box, "0 0 320 156");
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect x="254" y="54" width="58" height="44" rx="4"></rect>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect x="128" y="42" width="64" height="68" rx="4"></rect>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-vna-bench-in" d="M66 82H120" aria-hidden="true"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-vna-bench-in-head" d="M114 77l8 5-8 5z" aria-hidden="true"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-vna-bench-s11" d="M120 66H76" aria-hidden="true"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-vna-bench-s21" d="M192 76H248" aria-hidden="true"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-vna-bench-lab md-vna-bench-lab--s11" x="98" y="56" text-anchor="middle">S11</text>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<text class="md-vna-bench-lab md-vna-bench-lab--s21" x="220" y="64" text-anchor="middle">S21</text>"#
+    ));
+    assert_eq!(base, vna_bench_geometry(300.0));
+    assert_eq!(base, vna_bench_geometry(0.0));
+    assert_eq!(base, vna_bench_geometry(f64::NAN));
+    // 338.46px 显示宽以内仍是原 320 宽坐标系（高度随宽度自然增长，不超过 165）。
+    assert_eq!(vna_bench_geometry(338.0).view_box, "0 0 320 156");
+  }
+
+  #[test]
+  fn vna_bench_redraw_stretches_paths_when_wide() {
+    let wide = vna_bench_geometry(720.0);
+    approx(720.0 * 156.0 / 680.7272727272727, 165.0);
+    assert_eq!(wide.view_box, "0 0 680.73 156");
+    // P1 锚左不变，P2 锚右（vw − 66），DUT 居中（vw / 2 − 32）。
+    assert!(
+      wide
+        .markup
+        .contains(r#"<rect x="614.73" y="54" width="58" height="44" rx="4"></rect>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<rect x="308.36" y="42" width="64" height="68" rx="4"></rect>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-vna-bench-in" d="M66 82H300.36" aria-hidden="true"></path>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<path class="md-vna-bench-s21" d="M372.36 76H608.73" aria-hidden="true"></path>"#
+    ));
+    // 箭头与文字尺寸不随宽度缩放：箭头仍是 8 × 5 的三角形。
+    assert!(wide.markup.matches("l8 5-8 5z").count() == 2);
+    assert!(wide.markup.matches("l-8 5 8 5z").count() == 1);
+    assert_eq!(wide.markup.matches(">P1</text>").count(), 1);
+    assert_eq!(wide.markup.matches(">DUT</text>").count(), 1);
+    assert_ne!(wide.markup, vna_bench_geometry(320.0).markup);
+  }
+
+  #[test]
+  fn vna_screen_keeps_natural_geometry_until_height_cap() {
+    let markup = r#"<path class="md-vna-screen-grid" d="M44 24H420"></path><circle class="md-vna-screen-min-ring" cx="230" cy="196" r="7"></circle><text class="md-vna-screen-lab md-vna-screen-lab--s11" x="56" y="80">S11</text>"#;
+    let base = vna_screen_geometry(440.0, markup);
+    assert_eq!(base.view_box, "0 0 440 250");
+    assert_eq!(base.markup, markup);
+    assert_eq!(vna_screen_geometry(0.0, markup), base);
+    assert_eq!(vna_screen_geometry(f64::NAN, markup), base);
+    // 528px 以内自然等比缩放（高度 ≤ 300px），仍保持原 440 宽坐标系。
+    assert_eq!(vna_screen_geometry(528.0, markup).view_box, "0 0 440 250");
+    assert_eq!(vna_screen_geometry(300.0, markup), base);
+  }
+
+  #[test]
+  fn vna_screen_redraw_keeps_height_cap_when_wide() {
+    let markup = r#"<path class="md-vna-screen-grid" d="M44 24H420"></path><circle class="md-vna-screen-min-ring" cx="230" cy="196" r="7"></circle><text class="md-vna-screen-lab md-vna-screen-lab--s11" x="56" y="80">S11</text>"#;
+    let wide = vna_screen_geometry(800.0, markup);
+    assert_eq!(wide.view_box, "0 0 666.67 250");
+    // 800px 宽时显示高度 300px：x 整体放大 666.67 / 440，字体 / 圆半径保持原单位。
+    assert!(wide.markup.contains(r#"d="M66.67 24H636.36""#));
+    assert!(wide.markup.contains(r#"cx="348.48" cy="196" r="7""#));
+    assert!(wide.markup.contains(r#"x="84.85" y="80">S11</text>"#));
+    assert_eq!(wide.markup.matches(r#"r="7""#).count(), 1);
+    let wider = vna_screen_geometry(920.0, markup);
+    assert_eq!(wider.view_box, "0 0 766.67 250");
+    assert!((920.0 * 250.0 / 766.67 - VNA_SCREEN_MAX_HEIGHT).abs() < 0.01);
+    assert_ne!(wider.markup, wide.markup);
   }
 }

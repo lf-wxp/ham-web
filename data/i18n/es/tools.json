@@ -598,7 +598,7 @@
   "tools.stub-match-z0": "Impedancia característica Z0 (Ω)",
   "tools.stub-match-open": "Abierto",
   "tools.stub-match-kind": "Tipo de stub",
-  "tools.stub-match-short": "En corto",
+  "tools.stub-match-short": "Cortocircuito",
   "tools.stub-match-result": "Stub a {}λ ({}) de la carga · longitud del stub {}λ ({})",
   "tools.stub-match-already": "La carga ya está adaptada; no hace falta ningún stub.",
   "tools.stub-match-unmatchable": "Una carga puramente reactiva no se puede adaptar con un stub sin pérdidas.",

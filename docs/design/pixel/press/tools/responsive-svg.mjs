@@ -422,6 +422,7 @@ const inlineCases = [
   { route: 'history', selectors: ['.s9-hist-span-wave'] },
   { route: 'dxpedition', selectors: ['.s9-dxp-route-line > svg', '.s9-dxp-strip-line > svg'] },
   { route: 'antenna-analyzer', selectors: ['.s9-anz-fig', '.s9-anz-chart-svg', '.s9-anz-sweep-svg'] },
+  { route: 'vna', selectors: ['.s9-vna-screen-svg'] },
   { route: 'electronics', selectors: ['.s9-el-sym'] },
   { route: 'ardf', selectors: ['.s9-ardf-glyph-svg'] },
   { route: 'measurement-lab', selectors: ['.s9-mlab-glyph-svg'] },

@@ -51,8 +51,16 @@ pub fn ModernConceptCard(
   #[prop(optional_no_strip)] read_label_class: Option<&'static str>,
   #[prop(optional)] kind: Option<&'static str>,
   #[prop(optional)] i18n_labels: bool,
+  /// 读法键走界面词典（`t`）而不是知识库词典：术语与说明仍走知识库，只有读法键是页面派生词条。
+  #[prop(optional)]
+  read_i18n: bool,
 ) -> impl IntoView {
   let label_text: fn(&str) -> String = if i18n_labels { t } else { kt_tracked };
+  let read_text: fn(&str) -> String = if i18n_labels || read_i18n {
+    t
+  } else {
+    kt_tracked
+  };
   let en = if i18n_labels {
     (move || t(data.en)).into_any()
   } else {
@@ -62,10 +70,10 @@ pub fn ModernConceptCard(
   let key = match data.read_label {
     Some(label) => view! {
       <span class=read_label_class>{move || label_text(label)}</span>
-      <b class=classes.read_value>{move || label_text(read)}</b>
+      <b class=classes.read_value>{move || read_text(read)}</b>
     }
     .into_any(),
-    None => (move || label_text(read)).into_any(),
+    None => (move || read_text(read)).into_any(),
   };
 
   view! {

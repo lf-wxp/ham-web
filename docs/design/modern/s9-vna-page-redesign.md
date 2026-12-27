@@ -1,9 +1,9 @@
 # S9 · VNA 矢量网络分析仪页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/vna` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_vna`（`docs/design/modern/s9/src/pages/pg_vna.js` + `s9/style/page-specific.css` 的 `.s9-vna-*` 段），
-> **产品页未改**（`crates/app/src/pages/vna.rs` 仍是「页头 + 核心概念 + 测量流程 + 常见测量对象」三张卡；
-> 像素风与现代风同样未改）。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/vna` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_vna`（`docs/design/modern/s9/src/pages/pg_vna.js` + `s9/style/page-specific.css` 的 `.s9-vna-*` 段）。
+> 2026-12-27 已按 §10 落成现代风产品页（`crates/app/src/pages/vna/modern/`），像素风保留旧版三张卡（`pages/vna/pixel.rs`）；
+> 下面「产品页未改 / 页头 + 核心概念 + 测量流程 + 常见测量对象三张卡」是提案时的基线记录。
 > **功能基线**：`crates/app/src/pages/vna.rs` 的**现行全部功能**——页头标题「VNA 矢量网络分析仪」/ 副标题
 > 「校准方法与天线 / 滤波器 / 馈线测量」；`crates/core/src/vna.rs::VNA_CONCEPTS` 的 5 条核心概念、
 > `VNA_STEPS` 的 5 步测量流程、`VNA_USES` 的 5 行 × 3 字段常见测量对象。`/vna` **没有**页尾自测与相关主题
@@ -211,7 +211,7 @@
 - 右栏：VNA 概念卡（整宽）→ S11 / S21 两卡并排 → 回波损耗条。
   RL 条只显示一句：`RL = -20·lg|Γ|，越大匹配越好。` 公式以行内粗体强调；
   窄屏时公式与逗号留在第一行，后半句整体换行（`word-break: keep-all`）。
-- ≤1024px 屏与卡纵排，屏最大宽 560px；≤720px 屏整宽、S11 / S21 两卡单列。
+- ≤1024px 屏与卡纵排，屏铺满整栏（不再限宽 560px）；≤720px S11 / S21 两卡单列。
 
 ### 3.3 02 校准门
 
@@ -244,9 +244,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1440 | 1,114 × 5,461 / 2,806 | 335 | 589 | 468 | 517 | 504 | 221 | 页头左右；01 左右；02 左右；03 2×2；04 三列；05 三格 |
 | 1200 | 874 × 5,786 / 2,836 | 335 | 533 | 491 | 540 | 527 | 221 | 同上，01 屏略窄 |
-| 1024 | 698 × 7,149 / 3,886 | 681 | 924 | 714 | 588 | 527 | 263 | 页头纵排；01 纵排；02 纵排；03 2×2；04 三列；05 三格 |
-| 900 | 586 × 8,013 / 4,629 | 702 | 952 | 732 | 910 | 650 | 477 | 03 单列；04 两列行；05 单列 |
-| 720 | 642 × 8,838 / 5,455 | 746 | 1,064 | 732 | 1,359 | 819 | 477 | 读数 2×2；01 / 02 / 03 / 04 / 05 单列 |
+| 1024 | 698 × 7,149 / 3,886 | 681 | 924 | 714 | 588 | 527 | 263 | 页头纵排；读数 2×2；01 纵排；02 纵排；03 2×2；04 三列；05 三格 |
+| 900 | 586 × 8,013 / 4,629 | 702 | 952 | 732 | 910 | 650 | 477 | 读数 2×2；03 单列；04 两列行；05 单列 |
+| 720 | 642 × 8,838 / 5,455 | 746 | 1,064 | 732 | 1,359 | 819 | 477 | 读法 2 列收标签；读数 2×2；01 / 02 / 03 / 04 / 05 单列 |
 | 640 | 562 × 9,133 / 5,521 | 721 | 1,037 | 850 | 1,359 | 819 | 477 | S11 / S21 单列；SOLT 2×2；版式卡单列 |
 | 480 | 430 × 9,627 / 5,784 | 716 | 1,046 | 911 | 1,443 | 906 | 498 | 同上，字号收一档 |
 | 390 | 340 × 10,377 / 6,305 | 748 | 1,116 | 1,063 | 1,541 | 996 | 577 | 单列；对象册逐行堆叠 |
@@ -256,6 +256,8 @@
 
 > 页面高度取自设计板实测；`正文段` = 页头 + 4 项读数 + 01–05 + 6 个 14px 间距。板专用面板（状态 / 版式 / 契约 / 改版 / 族级）
 > 不计入正文段，它们只在设计板出现，不是产品页内容。
+> 2026-12-27 审核后设计板补同步读数带 `<1024` 2×2（`@media (width < 1024px)`）与读法索引 `<720` 两列收标签（`@media (width < 720px)`），
+> 1024 / 900 与 ≤720 各档的页面 / 正文段与分块高度因此高于本表（本表为对齐前实测）；其余档位不受影响。
 
 ---
 
@@ -512,7 +514,7 @@
   比留白更诚实。
 - **不画的东西**：不画 S12 / S22、不画 dB 读数、不画频率、不画功率、不画标准件型号、不画匹配网络；
   这些要么不在 core 数据里，要么属于 `/vna-reader` / `/smith` / `/tools`。
-- **不动产品页**：本轮只改设计板；`crates/app/src/pages/vna.rs` 与两套皮肤均未改。
+- **不动产品页**（提案轮）：提案初始轮只改设计板；产品落地见 §10。
 
 ---
 
@@ -527,4 +529,61 @@
 6. **不补读数**：不写频率、插损、阻抗、回波损耗 dB、功率或距离；示意图只画形态。
 7. **不补页尾**：不造假自测、假相关主题或假溯源；0 块就是 0 块。
 8. **不改搜索**：不把 `/vna` 加进 `core::search`；搜索索引是另一条数据链，需单独评估。
-9. **不改产品页**：`crates/app` 的现代风 / 像素风与 `crates/core` 均未改；本文只是设计提案与设计板落地。
+9. **不改产品页（提案轮）**：提案初始轮只落设计板；现代风产品页随后按 §10 落地，`crates/core` 的 35 段原文数据表不变。
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-27）
+
+现代风 `/vna` 已按本方案落成 S9「扫频台」（SWEEP BENCH）：页头（双端口测试台 + 四步读法索引）→ 4 项读数 → 01 参数屏 → 02 校准门 → 03 测量四法 → 04 对象册。像素风保留旧版「核心概念 + 测量流程 + 常见测量对象」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求；路由外壳不追加自测与相关主题，设计板的 05 页尾缺席说明不进页面。
+
+- **文件与划分**：`crates/app/src/pages/vna/mod.rs` 按皮肤派发（`set_title("knowledge.vna-vector-network-analyzer")`；现代风派发前调一次 `data::use_knowledge_i18n()`，两套皮肤共用同一组 core 常量）；旧 `crates/app/src/pages/vna.rs` 拆为 `pixel.rs`（`PixelVnaPage`，旧 `KnowledgePage` + 三张速查卡不变）。现代风拆为 `crates/app/src/pages/vna/modern/` 的 22 个文件（19 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs`）：`page.rs`（页头、读数与 01 同步挂载；02 / 03 / 04 各包 `Deferred`，占位 `22rem` / `28rem` / `27rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::FourSteps` + 带 `SCOPE` 竖线的范围说明）、`bench.rs` / `bench_svg.rs`（双端口测试台卡片与重绘小图）、`readouts.rs`（`ModernReadoutBand` `Inline` + 自定义色序 `tones`）、`param_panel.rs`（01 参数屏）、`sweep_screen.rs` / `sweep_svg.rs`（扫频屏卡片与 440×250 静态示意）、`concept_card.rs`（概念卡 01–03 / 05 复用）、`return_loss.rs`（回波损耗公式条）、`cal_panel.rs` / `cal_step_card.rs` / `cal_gate.rs`（02 校准门：定义 + `STEP 01` + SOLT 门）、`proc_panel.rs` / `step_card.rs` / `step_fig.rs`（03 测量四法 + 四张 180×120 小图）、`duts_panel.rs` / `dut_row.rs` / `dut_glyph.rs`（04 对象册）、`labels.rs`（摘词 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`FourSteps`）、`ModernReadoutBand`（`Inline` + `tones`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，四块面板均走默认 14px 正文内距）、`Deferred`、`ui::Badge`（`BadgeTone::Warn` 作为校准门三枚金标）、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`、`ham_web_core::text::format_ordinal`。未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/vna.rs`，均有单测）：`VNA_CONCEPTS` / `VNA_STEPS` / `VNA_USES` 仍是唯一事实（35 段原文 / 33 个唯一串）；新增 `VNA_CONCEPT_META`（`slot` / `tone` / `en` / `short`）、`VNA_STEP_META`（`slot` / `tone` / `en` / `tag` / `short` / `word`）、`VNA_USE_META`（`key` / `tone` / `en`）、`VNA_SOLT`（四件套：字母 / 键 / 英文 / 中文名）、`VNA_RECAL`（三条复校触发）、`VnaLookKind` + `vna_look_chips` / `vna_look_kind`（「主要看」按 ` / ` 拆 chip 并分区）、`VNA_RL_FORMULA` + `split_vna_return_loss`（整句拆「公式 + 紧随标点（含译文空格）」与后半句，两段拼回原句）、`vna_concept_index` / `vna_step_index` / `vna_procedure_indices` / `vna_cal_item_count` / `vna_param_count` / `vna_segment_count` / `vna_unique_string_count`。`crates/core/src/page_head_svg.rs` 新增 `VNA_BENCH_VIEW_WIDTH`（320）/ `VNA_BENCH_VIEW_HEIGHT`（156）/ `VNA_BENCH_MAX_HEIGHT`（165）、`VnaBenchGeometry` 与 `vna_bench_geometry()`（宽度超过 320 时按 165px 高度上限横向展开：P1 锚左、P2 锚右、DUT 居中，方框 / 箭头 / 文字保持原尺寸，只拉伸三条路径线与 S11 / S21 标签中点；与设计板 `responsive-svg.js` 的 `drawVnaBench` 同口径），以及 `VNA_SCREEN_VIEW_WIDTH`（440）/ `VNA_SCREEN_VIEW_HEIGHT`（250）/ `VNA_SCREEN_MAX_HEIGHT`（300）与 `vna_screen_geometry(display_width, markup)`（宽度超过 528px 后显示高度封顶 300px，`viewBox` 宽度随宽度增长并按 x 展开网格、曲线与标签位置，字号 / 描边 / MIN 环半径保持原单位；设计板 `responsive-svg.js` 按 `maxH: 300` 的 `scaleX(440, { keepArcs: true })` 同口径）。
+- **i18n**：新增 74 条三语 `knowledge.vna-*` 词条（`i18n-pack` 重跑，en / es 各 9,724 条），复用 19 条既有词条（`knowledge.mdm-concept-count`、`knowledge.wspr-segment-count`、`knowledge.anz-scope-label`、`knowledge.anz-tip-cal`、`knowledge.anz-read-label`、`knowledge.at-sweep-flag`、`knowledge.fl-chain-feedline`、`knowledge.fl-chain-balun`、`knowledge.target` / `main-indicator` / `significance` / `common-measurement-targets`、`log.antenna`、`tools.stub-match-short` / `tools.stub-match-open` 等）；`knowledge.vna-count-steps` / `-count-uses` / `-params-meta` / `-cal-meta` / `-proc-meta` / `-duts-meta` 在 en / es 配 `one / other`；核心 35 段原文仍走 `kt_tracked` 挂知识库词典（`data/knowledge-i18n/{en,es}/vna.json` 28 条不变，`S11` / `S21` / `VNA` 等参数名不译）；计数与读数带小注全由 core 元数据与源表长度派生，名称类小注走界面词条以便切换语言同步刷新。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/95-vna.css`（113 个 `md-vna-*` 类，`md-vna-page` 47 处声明），在 `kit.css` 注册；`09-page-head.css` 的 19 处网格页头页面名单 + 后缀名单 + 2 处计数名单、`12-instrument.css` 的 6 处页面名单加入 `.md-vna-page` / `.md-vna-title-en` / `.md-vna-count`（`/vna` 签名为 `tools`，`interaction.css` 的 `read` 签名排除名单不命中，未加入）；新增 `.md-vna-count` 的 flex 计数词块（组内 `nowrap`、只在两组之间换行，与同族仪器页一致）；`instrument_head.rs` 仪器页清单 52 → 53（列表加「VNA 矢量网络分析仪」）；同步 `docs/ui/modern-classes.md`（5,799 → 5,914 个类，261 → 262 组）、`docs/ui/modern.md`（网格页头名单、53 张仪器页、页头 SVG 新增 `.md-vna-bench-svg` 行、`.md-vna-*` 页面专属类行）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px；`<720` 读法索引沿用共享 `four-steps` 两列并收起标签。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `NO INPUT · 只读` 签名徽标、01–04 面板的来源 / 派生 / 逐字照录脚注与设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 族级参考 / 改版对照）；**05 页尾三格整块不画进页面**（三格说明全是 `TOPIC_TOPS` / `RELATED` / `ProvenanceNote` / 路由外壳口径，路由外壳也不追加自测与相关主题，与天线阵列、实用天线、天线补充专题等页的缺席说明先例一致）；面板 meta 只留可读计数（`4 条概念 · 2 项 S 参数`、`2 条 · SOLT 四件套`、`4 步 · 4 张示意图`、`5 行 × 3 字段`）；导语去掉「页尾没有自测与相关主题」、范围说明改为读者向；校准门去掉「四件套由原文展开 / 整句仍在左侧」派生注；卡片标签 `SCHEMATIC · 示意` 改沿用 `示意 · 非测量`；读图注只留示意 / 不标读数提示；保留四步读法、概念短键、SOLT 四件套、三条复校触发、四法读法键与对象通道图例。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 4 组派生计数 `5 概念 · 5 流程 · 5 对象 · 35 段文字` / 副标题；导语、四步读法索引与带 `SCOPE` 标签的范围说明放 `children` 的 `.md-vna-head-main`；右栏 360px 为双端口测试台卡片（`<1024` 依次为读法 / 范围（第 4 行）→ 双端口台（第 5 行，栏距 24px / `<720` 14px）铺满整宽）。小图走 `use_svg_width` + `vna_bench_geometry`、`width: 100%; height: auto` 封顶 165px，`role="img"` + `aria-label`。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式（26px 数字、`<1024` 2 × 2、`<480` 22px 与 8px 内距），`tones` 指定 `蓝 → 金 → 绿 → 紫`；量词并进标签词条（`项 S 参数` / `件校准件` / `步测量流程` / `类测量对象`）；小注依次为 `S11 反射 / S21 传输`、`短路/开路/负载/直通`、`校准 → 天线 → 滤波器 → 馈线 → 读数`、`天线 / 滤波器 / 馈线 / 放大器 / 巴伦`。
+  - **01 / 02 / 03 / 04 面板**：四块都走 `ModernPanel` 默认四向 14px 正文内距（面板类分别是 `md-vna-param` / `md-vna-cal` / `md-vna-proc-panel` / `md-vna-duts-panel`，与 02 步骤卡 `md-vna-proc`、04 列表 `md-vna-duts` 分开）；01 参数屏左扫频屏（440×250 按自身宽度重绘、高度封顶 300px，`<1024` 单列时铺满整栏不再限宽 560px）+ 右 VNA 卡 / S11 · S21 并排（`<720` 单列）/ 回波损耗条（公式 `RL = -20·lg|Γ|，` 21px 紫色等宽粗体、后半句正文，`word-break: keep-all`）；02 校准门左右各一栏（`<1024` 单列），SOLT 四件套 `<640` 改 2 × 2，三枚金标走 `ui::Badge` 并允许长译文折行（`.md-vna-gate-flag .md-badge`，修掉 en / es 在 320–360px 的溢出）；03 测量四法 2 × 2（`<900` 单列），卡内小图 172px（`<720` 落正文下方、限宽 260px）；04 对象册列宽 `200px / 1fr / 1.5fr`（`<900` 隐藏列头、行改两列且意义跨两行、`<720` 单列）。对象名字号 ≤ 11px 的含汉字标签（列头、键、标签等）走 `--md-text-xs` / `--md-text-3xs`（zh 抬到 12px 起）。
+  - **图元**：扫频屏按自身宽度重绘（`use_svg_width` + `vna_screen_geometry`，高度封顶 300px，宽容器下 `viewBox` 宽高比跟随盒子）；四张小图与对象字形是固定比例静态 SVG（`width: 100%; height: auto` / CSS 固定 26×24），无 `preserveAspectRatio="none"`；双端口台是 165px 高度封顶的页头重绘 SVG。e2e 在三语 × 13 档断言三者 `viewBox` 比例跟随盒子、`getScreenCTM()` 横纵缩放一致、扫频屏高度 ≤ 300px。
+  - **设计板同步**：骨架、断点、读数带与读法索引、面板与图元与 `pg_vna` 一致（2026-12-27 审核后补同步：设计板读数带 `@media (width < 1024px)` 2×2、读法索引 `@media (width < 720px)` 两列收标签、删除 `≤480` 的 9.5px 后缀，并把设计板旧的 `max-width: 1024px` 参数屏 / 校准门规则并入 `width < 1024px` 以对齐 1024 边界）；文案清理（签名徽标 / 派生注 / 05 页尾 / 面板 meta）按 §5.3 口径只落在产品页，设计板保留评审用说明。**扫频屏与图例随容器铺满并按宽度重绘**：两侧同时去掉 `<1024` 的 `.md-vna-screen` / `.s9-vna-screen` `max-width: 560px`（单列时扫频屏卡片铺满整栏，800px 下不再留白）；扫频屏 SVG 高度封顶 300px、按自身宽度重绘（产品 `vna_screen_geometry` + `use_svg_width`，设计板 `responsive-svg.js` 按 `maxH` 规格登记 `.s9-vna-screen-svg` `vw: 440, vh: 250, maxH: 300, draw: scaleX(440, { keepArcs: true })`）；三项图例改 3 列等宽网格铺满卡片（`grid-template-columns: repeat(3, minmax(0, 1fr))`；`<480` 色条在上、文字居中换行，长译文不拆词，设计板手机预览同步）；`press.mjs build` 重生成 `docs/design/pixel/press/s9-pages/vna.css`，`responsive-svg.mjs` 的 `inlineCases` 登记 `vna`。`vna_modern.spec.ts` 在 13 档宽度 × 三语断言：`<1024` 扫频屏卡片宽等于参数屏内容宽、800px 下屏幕宽 > 600px 且高度 ≤ 300px、`viewBox` 高 250 且宽 ≥ 440 并随盒子宽高比变化、图例三列等宽且三项宽度和加列距等于卡片内容宽、无裁切、`<480` 纵向居中。`.s9-vna-bench-svg` 已在 `responsive-svg.js` 登记（`vw: 320, vh: 156, maxH: 165`），与 `vna_bench_geometry` 同口径；`.s9-vna-fig-svg` / `.s9-vna-glyph-svg` 本来就在设计板上等比缩放，无需新增 `fit: 'box'` 规格。
+  - **占位实测**：02 校准门 `22rem`（352 ≤ 357px）、03 测量四法 `28rem`（448 ≤ 471.6px；审核修复面板内距后复测，原 `30rem` 高于实高）、04 对象册 `27rem`（432 ≤ 436.6px）；2026-12-27 开发构建三语 × 14 档实测记录于 [performance.md](../../engineering/performance.md) §2；`vna_modern.spec.ts` 用 `MutationObserver` 守首帧挂页头 / 读数 / 01、02–04 晚于首帧与首帧占位 `[352, 448, 432]`。
+  - **页尾边界**：`/vna` 未登记 `topic_quiz::TOPIC_TOPS` 与 `related::RELATED`，`VnaPage` 也未挂 `ProvenanceNote`，路由外壳不追加任何块；页面在本页 04 之后自然结束。本页无页面级动作 / 循环动画。
+  - **对齐与共享取舍**：标题后缀沿用共享仪器页 11px（设计板 10.5px）；面板标题走 `ModernPanel` 13px；面板正文内距 14px 对设计板 16px 是共用面板规则取舍；读法索引 / 读数带的列距沿用共享规则；图表网格底纹用 `--md-grid` 与 16px 点阵；色相 `--vna-tone` 染线、`--vna-ink` 染文字（浅色取 `-ink` 档）、`--vna-ch` 只染对象通道 chip 与图例点。
+- **验证结果（2026-12-27）**：
+  - **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（现代风圆角阶梯、类名反向索引）、`cargo make check-structure`（一文件一组件、共享组件、5,914 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 各 9,724 条）、`cargo make i18n-check`（三语各 9,724 条、中文释义唯一、无死条目、占位符与复数合法）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（185 份页面样式一致）通过。
+  - **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core --lib vna::` 8/8、`page_head_svg::tests::vna` 4/4（`vna_bench` 2 + `vna_screen` 2）；`cargo test -p ham-web-app vna` 7/7。
+  - **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 的口径把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/vna_modern.spec.ts --workers=1` **13/13**（页头双端口台 / 4 项读数 / 01–04 结构与三语文案、双端口台按宽度重绘、800px 下扫频屏卡片铺满整栏且屏幕宽 > 600px 高 ≤ 300px、扫频屏 / 小图 / 字形比例锁定、三语 × 13 档版式与零溢出、扫频屏图例三列等宽铺满卡片且 `<480` 纵向居中、Deferred 占位 `[352, 448, 432]`、5 组 axe、原地切语言与像素风冒烟）。另在三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测零横向溢出、中文叶子无 < 12px。
+  - **终检与体积**：`cargo make ci` **通过**（`check` 全绿 + release 前端构建 + `size-check` 全部在预算内）。主包 wasm raw 13,421,753 → **13,469,174 B**（审核修复后终检）、br 3,338,704 → **3,351,250 B（+12,546 B ≈ +12.3 KiB）**；样式表 raw 1,892,763 → **1,915,810 B**、br 157,067 → **158,263 B（+1,196 B ≈ +1.17 KiB）**；JS 胶水 br 16,813 → **16,811 B**；`sw.js` br 5,248 B 不变；`decode-worker.js` br 2,896 B 不变。预算放宽为 wasm **3,360,000 B**（余量 8,750 B ≈ 0.26%）/ 样式表 **160,000 B**（余量 1,737 B ≈ 1.09%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步；占位实测见 §2。
+
+---
+
+<a id="refactory-review"></a>
+
+## 11. 审核与修复追踪（2026-12-27）
+
+> 对象：相对 HEAD 的已暂存 VNA 变更（现代风 `/vna` 落地）。独立审核一轮：文案清理、core 派生、三语 i18n、无障碍、组件复用通过；1 项 P1、1 项 P2、7 项 P3 已修，见下表。状态：`已修` / `已登记`。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 判定依据 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| VNA-R1 | 高 | 未登记偏离原型 / 类名冲突 | `crates/app/src/pages/vna/modern/proc_panel.rs:24`、`cal_step_card.rs:27`、`95-vna.css` `min-width` 名单、`docs/ui/modern-classes.md` | 03 测量四法面板与 02 的 `STEP 01` 卡共用 `md-vna-proc`，面板套上卡片样式（开发服实测 `#md-vna-proc`：`display:flex; padding:8px 12px; border-left:2px rgb(58,68,96); border-radius:6px; background:rgb(18,21,31)`，其余三块面板为 `block / 0px / 1px / 10px / rgb(11,13,19)`），卡面与面板同底失去层次 | 设计板 `pg_vna` 的 `s9-vna-proc-panel`（面板）+ `.s9-vna-step`（卡）；`docs/ui/modern.md` `.md-vna-*` 行「四块面板都走 ModernPanel 默认正文内距」 | 03 面板改 `md-vna-proc-panel`（并入 `95-vna.css` `min-width: 0` 名单、`modern-classes.md` 5,912 → 5,914）；03 面板实高 490.3 → 471.6px，占位 `30rem` → `28rem`（448 ≤ 471.6，见 performance.md §2）；`vna_modern.spec.ts` 新增「四块面板 computed style 一致」与面板类名断言 | 已修 |
+| VNA-R2 | 中 | 未登记偏离原型 / 双向同步 | `docs/design/modern/s9/style/page-specific.css` `.s9-vna-readout` / `.s9-vna-readpath` / `.s9-vna-title-en`、press 快照、本方案 §3.2 / §3.7 / §10 | 产品 `<1024` 读数带 2×2、`<720` 读法两列收标签、`.md-vna-title-en` 恒 11px；设计板读数只在 `max-width: 720` 改 2 列、读法无响应式、`≤480` 后缀 9.5px；§10 却写「骨架、断点、读数带…与 `pg_vna` 一致」 | AGENTS.md「设计板与真实产品页的 UI / 交互变更必须双向同步」 | 设计板补 `@media (width < 1024px)` 读数带 2×2，并把旧的 `max-width: 1024px` 参数屏 / 校准门规则并入同一块（对齐 1024 边界）；补 `@media (width < 720px)` 读法两列 + 隐藏标签与移动预览同款规则；删除 `≤480` 的 9.5px 后缀；`cargo make press-build` 重生成 `press/s9-pages/vna.css`；§3.2 去掉 560px、§3.7 标注对齐前实测与新的重排 | 已修 |
+| VNA-R3 | 低 | 规范 / 类名语义 | `pages/vna/modern/duts_panel.rs:43,65`、`95-vna.css` | 04 面板与 `<ol>` 同名 `md-vna-duts`，列表规则同时命中面板 | 设计板 `s9-vna-duts-panel` / `s9-vna-duts` 分离 | 面板改 `md-vna-duts-panel`（`min-width: 0` 名单与索引同步）；e2e 锁定面板类名 | 已修 |
+| VNA-R4 | 低 | 测试 / 死代码 | `e2e/tests/vna_modern.spec.ts` | `ZH_KEY` 与 `fromZh()` 无调用方 | 无引用的测试辅助函数 | 删除两个死定义 | 已修 |
+| VNA-R5 | 低 | 规范（无效规则） | `crates/app/style/modern/interaction.css:108,113` | 把 `.md-vna-page` 加进 `[data-sig="read"]` 章节编号排除名单，但 `/vna` 的签名是 `PageSignature::Tools`（`crates/core/src/interaction.rs:151`），规则永不命中 | `PageSignature::attr()` / `signature_for()` | 从两处 `:is()` 名单移除 `.md-vna-page`，§10 同步说明 | 已修 |
+| VNA-R6 | 低 | 版式细节 | `95-vna.css` `.md-vna-count` | 计数没有同族仪器页的 `flex-wrap + >span{nowrap}`；320px 下 en / es 第 4 组 `35 text blocks` / `35 bloques de texto` 在组内折行 | 同族 `.md-anz-count` / `.md-dsp-count` 等规则 | 新增 `.md-vna-count` flex 计数词块、`> span{white-space: nowrap}` 与 `i` 颜色；e2e 在 13 档 × 三语断言 `display:flex`、`flex-wrap:wrap`、4 组单行 | 已修 |
+| VNA-R7 | 低 | i18n | `data/i18n/en/tools.json`、`data/i18n/es/tools.json` | SOLT 复用的 `tools.stub-match-short` 在 en 为 `Shorted`、es 为 `En corto`，与同格 `SHORT` 以及 `Load` / `Thru` 对不上；新键受「中文释义唯一」限制不能重复写「短路」 | `i18n-check` 中文释义唯一；设计板 SOLT pip 文字 | 同源修正：en `Shorted → Short`、es `En corto → Cortocircuito`（`tools` 端「短截线类型」单选同步受益）；`cargo make i18n-pack` 重生成运行时语言包（三语仍各 9,724 条） | 已修 |
+| VNA-R8 | 低 | 内容口径 | `crates/core/src/vna.rs`、`modern/labels.rs`、`modern/tests.rs`、e2e、`s9-product-copy-cleanup.md` | 01 面板 meta 写「5 条概念 · 2 项 S 参数」，但 01 只放 01–04 四条（05 校准在 02） | 设计板 01 meta 为 `核心概念 01–04 · 2 项 S 参数` | 新增 core `vna_screen_concept_count()`（4）与单测，`params_meta_text` 改用它（`4 条概念 · 2 项 S 参数`）；应用单测、e2e 与清理清单同步 | 已修 |
+| VNA-R9 | 低 | 文档 / 追踪 | 本方案 §3.2 / §3.7 / §10、`s9-product-copy-cleanup.md`、`docs/README.md`、`docs/engineering/performance.md` | §3.2 仍写「≤1024 屏最大宽 560px」；§3.7 的 1024 / 900 数据为对齐前实测；缺审核 / 修复追踪小节 | 文档与实际 CSS 一致性 | 已更新 §3.2 / §3.7；本小节记录审核与修复；`docs/README.md` 与 `performance.md` 链接到 `#refactory-review`；§10 占位 / 类数 / 面板 meta 口径随修复更新 | 已修 |
+
+### 11.1 修复后验证（2026-12-27）
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（5,914 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 各 9,724 条）、`cargo make i18n-check`（三语各 9,724 条、中文释义唯一、无死条目）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 185 份页面样式一致）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core --lib vna` 8/8（含新增 `vna_screen_concept_count` 断言）+ `page_head_svg::tests::vna` 4/4；`cargo test -p ham-web-app vna` 7/7。
+- **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/vna_modern.spec.ts --workers=1` **13/13**（含新增的四面板样式一致、面板类名、计数词块单行断言与 01 meta `4 条概念 · 2 项 S 参数`）；live DOM：`#md-vna-proc` 为 `md-panel md-panel-flush md-vna-proc-panel`、`#md-vna-duts` 为 `md-panel md-panel-flush md-vna-duts-panel`，四块面板 computed style 相同（`block|0px|1px|10px|rgb(11, 13, 19)`），`.md-vna-count` 为 `flex`。
+- **占位复测**：三语 × 14 档实测 02 最低 357px、03 最低 471.6px（zh 1440 / 1024）、04 最低 436.6px；占位 `[352, 448, 432]` 不高于实高。
+- **终检与体积**：`cargo make ci` **通过**（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。审核修复后终检：主包 wasm raw **13,469,174 B** / br **3,351,250 B**（预算 3,360,000 B，余 8,750 B ≈ 0.26%）；样式表 raw **1,915,810 B** / br **158,263 B**（预算 160,000 B，余 1,737 B ≈ 1.09%）；JS 胶水 br **16,811 B**；`sw.js` br **5,248 B**；`decode-worker.js` br **2,896 B** 不变；解码 Worker 单项最大 mfsk-worker wasm br 53,906 B、thor-worker 胶水 br 4,390 B 不变。`perf-budget.json` 基线（wasm 3,351,250 / JS 16,811 / 样式表 158,263 / sw.js 5,248）与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步。

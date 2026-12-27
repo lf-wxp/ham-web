@@ -1,0 +1,1205 @@
+/* ============================================================
+   VNA 矢量网络分析仪 /vna（现代风 · SWEEP BENCH 扫频台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_vna.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-vna-*` 段，
+   以及 `docs/design/modern/s9-vna-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `5 概念 · 5 流程 · 5 对象 ·
+   35 段文字` / 副标题 / 导语 / 四步读法索引 / 带竖线与 `SCOPE` 标签的范围说明 +
+   360px 双端口测试台）→ 4 项读数 → 01 参数屏（扫频屏 + VNA / S11 / S21 卡 +
+   回波损耗条）→ 02 校准门（校准定义 + 流程 01 + SOLT 四件套 + 三条复校触发）→
+   03 测量四法（2×2 卡 + 四张关系小图）→ 04 对象册（5 行：字形 + 通道 chip + 意义）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注共享类走
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的状态 / 版式 / 数据契约 / 族级参考面板、页头签名徽标与 05 页尾
+   缺席说明不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页
+   30 / 26 / 24px。色相只走 token：`--vna-tone` 染线，`--vna-ink` 染文字（浅色下取各色
+   `-ink` 档），`--vna-ch` 只染对象通道 chip 与图例点。中文含汉字的小字走
+   `--md-text-3xs`（zh 抬到 12px 起）或 `--md-text-xs`；纯编号 / 英文小标 / SVG 图内
+   文字按设计字号。双端口台、扫频屏、四张小图与对象字形都是示意，不是测量结果。
+   ============================================================ */
+
+@layer components {
+  .md-vna-page {
+    --vna-tone: var(--md-border-strong);
+    --vna-ink: var(--md-fg-muted);
+    --vna-ch: var(--md-border-strong);
+  }
+
+  .md-vna-page [data-tone='accent'] {
+    --vna-tone: var(--md-accent);
+    --vna-ink: var(--md-accent-ink);
+  }
+
+  .md-vna-page [data-tone='blue'] {
+    --vna-tone: var(--md-blue);
+    --vna-ink: var(--md-blue-ink);
+  }
+
+  .md-vna-page [data-tone='green'] {
+    --vna-tone: var(--md-green);
+    --vna-ink: var(--md-green-ink);
+  }
+
+  .md-vna-page [data-tone='gold'] {
+    --vna-tone: var(--md-gold);
+    --vna-ink: var(--md-gold-ink);
+  }
+
+  .md-vna-page [data-tone='violet'] {
+    --vna-tone: var(--md-violet);
+    --vna-ink: var(--md-violet-ink);
+  }
+
+  /* 对象通道 chip 只有一套色：S11 蓝 / S21 绿 / 读数紫 / 模式金 / 平衡度行动色 */
+  .md-vna-page [data-kind='s11'] {
+    --vna-ch: var(--md-blue);
+  }
+
+  .md-vna-page [data-kind='s21'] {
+    --vna-ch: var(--md-green);
+  }
+
+  .md-vna-page [data-kind='read'] {
+    --vna-ch: var(--md-violet);
+  }
+
+  .md-vna-page [data-kind='mode'] {
+    --vna-ch: var(--md-gold-ink);
+  }
+
+  .md-vna-page [data-kind='balance'] {
+    --vna-ch: var(--md-accent-ink);
+  }
+
+  .md-vna-page [data-kind='other'] {
+    --vna-ch: var(--md-border-strong);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-vna-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-vna-head-side {
+      width: 360px;
+    }
+  }
+
+  .md-vna-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-vna-page .md-vna-intro {
+    max-width: 92ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-vna-head-main .md-vna-intro {
+    margin-top: var(--md-space-2);
+  }
+
+  .md-vna-head-main .md-readpath {
+    margin-top: var(--md-space-3);
+  }
+
+  /* 范围说明：沿用设计板左侧 2px 竖线与等宽 `SCOPE` 标签。 */
+  .md-vna-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    max-width: none;
+    margin: var(--md-space-2) 0 0;
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* 纯拉丁标签：按设计板保持 10px，不随中文小字抬档。 */
+  .md-vna-scope-label {
+    flex: none;
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-vna-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 读法与读数带第四格走紫色（共享规则只覆盖蓝 / 行动橙 / 金 / 绿）。 */
+  .md-vna-page .md-readpath > [data-tone='violet'] > b {
+    color: var(--md-violet-ink);
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行（与同族仪器页的计数条一致）。 */
+  .md-vna-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-vna-count > span {
+    white-space: nowrap;
+  }
+
+  .md-vna-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 双端口测试台 ---------- */
+  .md-vna-bench {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-bench-head,
+  .md-vna-screen-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-vna-bench-body {
+    padding: var(--md-space-2) var(--md-space-2) 0;
+    background-image: radial-gradient(var(--md-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .md-vna-bench-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-vna-bench-port rect {
+    fill: var(--md-surface);
+    stroke: var(--md-border-strong);
+    stroke-width: 1.1;
+  }
+
+  .md-vna-bench-port text {
+    fill: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+
+  .md-vna-bench-dut rect {
+    fill: var(--md-surface);
+    stroke: var(--md-accent);
+    stroke-width: 1.2;
+  }
+
+  .md-vna-bench-dut text {
+    fill: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-vna-bench-in {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+
+  .md-vna-bench-in-head {
+    fill: var(--md-border-strong);
+  }
+
+  .md-vna-bench-s11 {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.8;
+  }
+
+  .md-vna-bench-s11-head {
+    fill: var(--md-blue);
+  }
+
+  .md-vna-bench-s21 {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.8;
+  }
+
+  .md-vna-bench-s21-head {
+    fill: var(--md-green);
+  }
+
+  .md-vna-bench-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-vna-bench-lab--s11 {
+    fill: var(--md-blue);
+  }
+
+  .md-vna-bench-lab--s21 {
+    fill: var(--md-green);
+  }
+
+  .md-vna-bench-read {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-vna-bench-read div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--md-space-2);
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-vna-bench-read div:first-child {
+    border-left: 0;
+  }
+
+  .md-vna-bench-read span {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-vna-bench-read b {
+    color: var(--md-fg);
+    font-size: 14px;
+  }
+
+  .md-vna-bench-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    line-height: 1.45;
+  }
+
+  .md-vna-bench-note {
+    margin: var(--md-space-1) 0 0;
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 4 项读数 ---------- */
+  .md-vna-page .md-readout-band[data-layout='inline'] > [role='listitem'] {
+    padding: var(--md-space-2) var(--md-space-3-5);
+  }
+
+  .md-vna-page .md-readout-band[data-layout='inline'] > [data-tone='violet'] > b {
+    color: var(--md-violet-ink);
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-vna-param,
+  .md-vna-cal,
+  .md-vna-proc-panel,
+  .md-vna-duts-panel,
+  .md-vna-proc,
+  .md-vna-duts {
+    min-width: 0;
+  }
+
+  .md-vna-panel-intro {
+    max-width: 96ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-vna-figure-note {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 参数屏 ---------- */
+  .md-vna-param-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+    margin-top: var(--md-space-3-5);
+  }
+
+  .md-vna-screen {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-screen-body {
+    padding: var(--md-space-2) var(--md-space-2) 0;
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  /* 高度封顶 300px：容器更宽时按盒子宽高比重绘（viewBox 宽度放宽），不把屏幕等比拉高。 */
+  .md-vna-screen-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 300px;
+  }
+
+  .md-vna-screen-grid path {
+    fill: none;
+    stroke: var(--md-grid-line);
+    stroke-width: 1;
+  }
+
+  .md-vna-screen-axis {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-vna-screen-s11 {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 2;
+  }
+
+  .md-vna-screen-s21 {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 2;
+  }
+
+  .md-vna-screen-min {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .md-vna-screen-min-ring {
+    fill: var(--md-surface-2);
+    stroke: var(--md-gold);
+    stroke-width: 1.4;
+  }
+
+  .md-vna-screen-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-vna-screen-lab--s11 {
+    fill: var(--md-blue);
+  }
+
+  .md-vna-screen-lab--s21 {
+    fill: var(--md-green);
+  }
+
+  /* 三项图例等宽三列铺满卡片：不按内容宽度聚在左侧（docs/ui/modern.md §3）。 */
+  .md-vna-screen-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-3);
+    padding: var(--md-space-2) var(--md-space-2) 0;
+  }
+
+  .md-vna-screen-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-vna-screen-legend i {
+    flex: none;
+    width: 12px;
+    height: 2px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--vna-tone);
+  }
+
+  .md-vna-screen .md-vna-figure-note {
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+  }
+
+  .md-vna-param-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-vna-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-vna-concept {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--vna-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-concept-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-vna-concept-no {
+    color: var(--vna-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-concept-en {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+    text-align: right;
+  }
+
+  .md-vna-concept h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .md-vna-concept[data-kind='instrument'] h3 {
+    font-size: 18px;
+  }
+
+  .md-vna-concept p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-vna-concept-key {
+    margin-top: auto;
+    color: var(--vna-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-vna-rl {
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--vna-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-rl-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+  }
+
+  .md-vna-rl-no {
+    color: var(--vna-tone);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-rl-term {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-vna-rl-en {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+  }
+
+  .md-vna-rl-line {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  .md-vna-rl-line b {
+    color: var(--vna-tone);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  /* ---------- 02 校准门 ---------- */
+  .md-vna-cal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--md-space-3-5);
+    margin-top: var(--md-space-3-5);
+  }
+
+  .md-vna-cal-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-vna-proc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--vna-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-proc-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-vna-proc-no {
+    color: var(--vna-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-proc-en {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+  }
+
+  .md-vna-proc h3 {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .md-vna-proc p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-vna-proc-key {
+    margin-top: auto;
+    color: var(--vna-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-vna-gate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-gate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-vna-solt {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-1);
+  }
+
+  .md-vna-solt-pip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+  }
+
+  .md-vna-solt-letter {
+    color: var(--md-gold-ink);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-vna-solt-pip b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+  }
+
+  .md-vna-solt-pip i {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-gate-flag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  /* 徽标默认不换行；门上的三枚金标在窄屏 / 长译文里要能折行，不能撑出视口。 */
+  .md-vna-gate-flag .md-badge {
+    height: auto;
+    min-height: 24px;
+    max-width: 100%;
+    padding-block: var(--md-space-0-5);
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .md-vna-triggers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding-top: var(--md-space-1);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-vna-triggers-head {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-vna-trigger {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    padding: var(--md-space-0-5) 0;
+  }
+
+  .md-vna-trigger span {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+  }
+
+  .md-vna-trigger b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+  }
+
+  .md-vna-trigger i {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  /* ---------- 03 测量四法 ---------- */
+  .md-vna-step-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3-5);
+  }
+
+  .md-vna-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--vna-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-vna-step-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1);
+  }
+
+  .md-vna-step-no {
+    color: var(--vna-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-step-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-vna-step-en {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+  }
+
+  .md-vna-step-tag {
+    margin-left: auto;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--vna-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .md-vna-step-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 172px;
+    gap: var(--md-space-2);
+    align-items: center;
+  }
+
+  .md-vna-step-main p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-vna-step-key {
+    margin-top: var(--md-space-1);
+    color: var(--vna-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-vna-step-fig {
+    padding: var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+  }
+
+  .md-vna-fig-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-vna-fig-grid path {
+    fill: none;
+    stroke: var(--md-border);
+    stroke-width: .8;
+    opacity: .8;
+  }
+
+  .md-vna-fig-axis {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-vna-fig-s11 {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.8;
+  }
+
+  .md-vna-fig-s21 {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.8;
+  }
+
+  .md-vna-fig-min {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .md-vna-fig-ring {
+    fill: var(--md-surface-2);
+    stroke: var(--md-gold);
+    stroke-width: 1.2;
+  }
+
+  .md-vna-fig-band {
+    fill: var(--md-green);
+    opacity: .08;
+  }
+
+  .md-vna-fig-edge {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .md-vna-fig-coax path {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+  }
+
+  .md-vna-fig-coax circle {
+    fill: var(--md-surface-2);
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+  }
+
+  .md-vna-fig-tdr {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1.8;
+  }
+
+  .md-vna-fig-frame {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+  }
+
+  .md-vna-fig-swr {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    opacity: .75;
+  }
+
+  .md-vna-fig-phase {
+    fill: none;
+    stroke: var(--md-violet);
+    stroke-width: 1.6;
+  }
+
+  .md-vna-fig-dot {
+    fill: var(--md-violet);
+  }
+
+  .md-vna-fig-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 04 对象册 ---------- */
+  .md-vna-dut-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-vna-dut-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-vna-dut-key i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--vna-ch);
+  }
+
+  .md-vna-dut-head,
+  .md-vna-dut {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--md-space-3);
+    align-items: center;
+  }
+
+  .md-vna-dut-head {
+    margin: var(--md-space-2) 0 0;
+    padding: 0 0 var(--md-space-1);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .md-vna-duts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-vna-dut {
+    padding: var(--md-space-2) 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-vna-dut:last-child {
+    border-bottom: 0;
+  }
+
+  .md-vna-dut-id {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-vna-dut-no {
+    flex: none;
+    width: 16px;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+  }
+
+  .md-vna-dut-glyph {
+    display: inline-grid;
+    flex: none;
+    width: 30px;
+    height: 28px;
+    place-items: center;
+    color: var(--vna-tone);
+  }
+
+  .md-vna-glyph-svg {
+    display: block;
+    width: 26px;
+    height: 24px;
+  }
+
+  .md-vna-dut-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    font-weight: 400;
+  }
+
+  .md-vna-dut-name span {
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .md-vna-dut-name i {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+
+  .md-vna-dut-look {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-vna-ch {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--vna-ch);
+    border-radius: var(--md-r-xs);
+    color: var(--vna-ch);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-vna-dut-why {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：页头纵排（双端口台落到读法与范围之后铺满整宽），01 / 02 单列 ---------- */
+  @media (width < 1024px) {
+    .md-vna-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-vna-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-vna-head-side {
+      width: 100%;
+    }
+
+    .md-vna-param-body,
+    .md-vna-cal-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+  }
+
+  /* ---------- 窄平板：四法单列；对象册隐藏列头，行改两列（意义跨两列） ---------- */
+  @media (width < 900px) {
+    .md-vna-step-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-vna-dut-head {
+      display: none;
+    }
+
+    .md-vna-dut {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .md-vna-dut-why {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- 窄屏：S11 / S21 单列；四法卡小图落到正文下方；对象行逐行堆叠 ---------- */
+  @media (width < 720px) {
+    .md-vna-page .md-page-head-actions {
+      margin-top: var(--md-space-3-5);
+    }
+
+    .md-vna-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-vna-dut {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-vna-dut-why {
+      grid-column: auto;
+    }
+
+    .md-vna-step-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-vna-step-fig {
+      max-width: 260px;
+    }
+  }
+
+  @media (width < 640px) {
+    .md-vna-solt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 480px) {
+    .md-vna-page .md-readout-band[data-layout='inline'] > [role='listitem'] {
+      padding: var(--md-space-2);
+    }
+
+    .md-vna-page .md-readout-band[data-layout='inline'] b {
+      font-size: 22px;
+    }
+
+    /* 三列变窄：色条在上、文字居中换行，长译文不拆词，三列网格仍铺满卡片。 */
+    .md-vna-screen-legend {
+      gap: var(--md-space-1);
+    }
+
+    .md-vna-screen-legend span {
+      flex-direction: column;
+      align-items: center;
+      gap: var(--md-space-0-5);
+      text-align: center;
+      line-height: 1.35;
+    }
+  }
+}

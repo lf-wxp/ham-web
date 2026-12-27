@@ -598,7 +598,7 @@
   "tools.stub-match-z0": "Characteristic impedance Z0 (Ω)",
   "tools.stub-match-open": "Open",
   "tools.stub-match-kind": "Stub type",
-  "tools.stub-match-short": "Shorted",
+  "tools.stub-match-short": "Short",
   "tools.stub-match-result": "Stub at {}λ ({}) from the load · stub length {}λ ({})",
   "tools.stub-match-already": "The load is already matched; no stub is needed.",
   "tools.stub-match-unmatchable": "A purely reactive load cannot be matched with a lossless stub.",

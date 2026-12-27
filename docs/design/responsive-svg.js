@@ -1544,6 +1544,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-safe-map-svg', vw: 380, vh: 236, maxH: 225, draw: drawSafeMap },
     { sel: '.s9-so-pass-svg', vw: 320, vh: 164, maxH: 176, draw: withBase(320, drawSoPass) },
     { sel: '.s9-vna-bench-svg', vw: 320, vh: 156, maxH: 165, draw: withBase(320, drawVnaBench) },
+    { sel: '.s9-vna-screen-svg', vw: 440, vh: 250, maxH: 300, draw: scaleX(440, { keepArcs: true }) },
     { sel: '.s9-vnar-deck-svg', vw: 360, vh: 210, maxH: 198, draw: withBase(360, drawVnarDeck) },
     { sel: '.s9-amp-comp svg', vw: 200, vh: 92, maxH: 92, draw: drawAmpComp },
     { sel: '.s9-amp-imd svg', vw: 200, vh: 92, maxH: 92, draw: drawAmpImd },
