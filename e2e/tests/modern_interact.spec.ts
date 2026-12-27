@@ -113,9 +113,9 @@ test("目录面板：桌面四列只做纵向滚动，头尾固定", async ({ pa
   await page.goto("/");
   await page.locator('button.md-nav-link:has-text("更多")').click();
   await expect(page.locator(".md-menu-panel")).toBeVisible();
-  // 入口按帧补齐；等到 185 条全在，才量得到真正的内容高度。
-  // 直链是显式白名单（不含只能带 `?stage=` 进入的 `/battle`），比全量分组少 1 条。
-  await expect.poll(() => page.locator(".md-menu-panel .md-menu-item").count(), { timeout: 20_000 }).toBe(185);
+  // 入口按帧补齐；等到 184 条全在，才量得到真正的内容高度。
+  // 目录不列首页（顶栏站标返回首页）与只能带 `?stage=` 进入的 `/battle`，比注册表 186 条少 2 条。
+  await expect.poll(() => page.locator(".md-menu-panel .md-menu-item").count(), { timeout: 20_000 }).toBe(184);
 
   const metrics = await page.evaluate(() => {
     const body = document.querySelector(".md-menu-body") as HTMLElement;

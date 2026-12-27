@@ -439,7 +439,8 @@
 
   const renderMore = () => {
     if (!moreBody || !P.productRoutes) return;
-    const routes = P.productRoutes();
+    // 首页由顶栏站标直达（与产品现代风目录同一口径），目录不再重复列出 `/`。
+    const routes = P.productRoutes().filter((page) => page.path !== '/');
     const current = canonicalPath();
     let index = 0;
     const groups = P.routeGroups.map((group) => {
@@ -461,7 +462,7 @@
     moreBody.innerHTML = `<div class="pp-more-grid" id="pp-more-list" role="listbox" aria-label="全站路由">${groups}</div>
       <div class="pp-more-empty" hidden>NO SIGNAL · 没有匹配的路由</div>`;
     if (moreMeta) moreMeta.textContent = `${routes.length} 条路由 · ${P.routeGroups.length} 个分区`;
-    if (moreNote) moreNote.textContent = `全部 ${routes.length} 条路由逐条列出，按功能分组；点条目跳到对应页面，筛选框与全站搜索可跨组查找。`;
+    if (moreNote) moreNote.textContent = `全部 ${routes.length} 条路由逐条列出（首页由站标直达），按功能分组；点条目跳到对应页面，筛选框与全站搜索可跨组查找。`;
   };
 
   const setMoreActive = (index) => {

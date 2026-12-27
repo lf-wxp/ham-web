@@ -25,6 +25,14 @@ use crate::presence::use_presence;
 /// 现有用例与焦点管理的约定，所以没有做成常驻。
 const CHUNK: usize = 24;
 
+/// 「站点直链」段的显式白名单。
+///
+/// 不扫 `group.is_none()`：那里面还躺着 `/battle`，而抗干扰只能带 `?stage=` / `?mode=revenge`
+/// 进入（见 registry 里的注释），无参数点进去只会落在空状态。
+/// 也不列 `/`：顶栏站标与窄屏 dock 的「首页」已经承担返回首页的入口
+/// （与 `nav.rs` 链接行不列首页同一口径），目录里再列一次只是重复。
+const DIRECT_LINKS: [&str; 3] = ["/license.html", "/achievements", "/backup"];
+
 /// 全站目录（「更多」面板）。
 ///
 /// **不再兼职「跳转页面」**：面板自带的搜索框已经按页名 / 路由 / 译文过滤整份目录
@@ -72,10 +80,6 @@ pub fn ModernMenu(open: RwSignal<bool>, palette_open: RwSignal<bool>) -> impl In
         }
       }
     }
-    // 站点直链是显式白名单，不扫 `group.is_none()`：那里面还躺着 `/battle`，
-    // 而抗干扰只能带 `?stage=` / `?mode=revenge` 进入（见 registry 里的注释），
-    // 无参数点进去只会落在空状态。
-    const DIRECT_LINKS: [&str; 4] = ["/", "/license.html", "/achievements", "/backup"];
     let direct: Vec<&'static Module> = registry::MODULES
       .iter()
       .filter(|m| DIRECT_LINKS.contains(&m.path))
@@ -144,9 +148,14 @@ pub fn ModernMenu(open: RwSignal<bool>, palette_open: RwSignal<bool>) -> impl In
         <span class="md-menu-title">{move || t("shell.all-routes-title")}</span>
         <span class="md-menu-meta">
           {move || {
-            let total = registry::MODULES.len();
+            // 计数与目录实际列出的条目一致：`/` 与 `/battle` 不进目录，不算在内。
+            let hidden = registry::MODULES
+              .iter()
+              .filter(|m| m.group.is_none() && !DIRECT_LINKS.contains(&m.path))
+              .count();
+            let total = registry::MODULES.len() - hidden;
             let groups = EXAM_GROUPS.len() + KNOWLEDGE_GROUPS.len() + TOOL_GROUPS.len();
-            let direct = registry::MODULES.iter().filter(|m| m.group.is_none()).count();
+            let direct = DIRECT_LINKS.len();
             tf(
               "shell.routes-meta",
               &[&total.to_string(), &groups.to_string(), &direct.to_string()],

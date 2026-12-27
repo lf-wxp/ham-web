@@ -1,9 +1,9 @@
 # S9 · 天线调试页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-tuning`（页面标题「天线调试」，副标题「天线分析仪 · 修剪流程」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_antenna_tuning`（`docs/design/modern/s9/src/pages/pg_antenna_tuning.js` + `s9/style/page-specific.css` 的 `.s9-at-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_tuning.rs` 仍是「页头 + 4 步 + 4 条要点」；现代风 / 像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/antenna_tuning.rs`、`crates/core/src/antenna_tuning.rs::{TUNING_STEPS, TUNING_TIPS}`
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/antenna-tuning`（页面标题「天线调试」，副标题「天线分析仪 · 修剪流程」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_antenna_tuning`（`docs/design/modern/s9/src/pages/pg_antenna_tuning.js` + `s9/style/page-specific.css` 的 `.s9-at-*` 段）。
+> **产品落地**：现代风产品页已按 §10 落成 S9「调谐台」（`crates/app/src/pages/antenna_tuning/`；像素风保留旧版「页头 + 调试步骤 + 调试要点」），审核与验证见 §11，未提交变更审核与修复追踪见 [§11.1](#refactory-review)。
+> **功能基线**：`crates/app/src/pages/antenna_tuning/`、`crates/core/src/antenna_tuning.rs::{TUNING_STEPS, TUNING_TIPS}`
 > 与路由外壳的**现行全部功能**——
 > 4 步调试流程（步骤名 / 说明）、4 条调试要点；
 > 页尾「自测 3 题」（`/antenna-tuning → 天线`）与「相关主题」**3 条**（匹配与馈线 / 天线分析仪 / 测量仪表）。
@@ -13,8 +13,8 @@
 > **设计板位置**：`/antenna-tuning` 从 7 行的**路由骨架板**原位重画为页面级板 `pg_antenna_tuning`
 > （`key: 'antennas'`、签名 `tools`、数据契约 `OVR-/antenna-tuning`）。
 > 本次把 `pg_antenna_tuning` 加入 `PROMOTED_PAGE_BOARDS`；`S9.pages` 仍为 **198** 张：页面级 **186**、骨架 **0**、规格 / 组件板 **12**。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次只修改设计板（页面板 / constants / core 契约 / page-specific.css）与文档；没有修改 `crates/` 的任何产品代码与数据。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文原设计阶段只描述 S9 设计；
+> 产品落地方式与取舍见 §10（现代风按 §10 落地，像素风保留旧版两块）。
 
 ---
 
@@ -215,6 +215,7 @@
   - **目标频率**：橙色虚线 + 顶部标签；
   - **阈值线**：金色虚线 2.0 与 1.5，右侧标签；两条数值逐字来自第 04 步。
 - 底部方向：左侧「偏低 · 偏长」、右侧「偏高 · 偏短」，用短箭头指向两侧；方向逐字来自第 02 步。
+- 轴名：纵轴 `SWR` 在左上角（`y = 30`）；横轴「频率」贴横轴右端上方（`x = 332, y = 200`，右对齐），不与底部方向文字（`y = 232`）和箭头（`y = 214`）重叠。
 - 图例三项：扫频曲线 / 谐振点 / 目标频率 / SWR 1.5 · 2.0；图注明写「示意 · 非测量；不标频率与驻波读数」。
 - SVG 有 `role="img"` 与完整 `aria-label`；曲线、点、阈值线本身对读屏隐藏，文字说明承担等价信息。
 
@@ -237,8 +238,9 @@
   - 四张小图（168×88）：
     1. `SWEEP`：扫频曲线 + 最低点 + 虚线目标；标「找最低点 / 扫频」；
     2. `JUDGE`：中心「谐振」竖线，左侧「偏低 / 偏长」、右侧「偏高 / 偏短」；两条箭头；
-    3. `TRIM`：振子边、虚线「留余量」、虚线剪切区、剪刀与「少量」；底部「每次后复扫」；
+    3. `TRIM`：振子边（竖线 `y = 12–64`）、虚线「留余量」、虚线剪切区、剪刀与右上「少量」（`x = 154` 右对齐）；底部居中「每次后复扫」（`x = 84, y = 80`）；
     4. `VERIFY`：2.0 / 1.5 两条横线 + 绿色目标段 + 「带宽」括线。
+- 小图文字按三语排版：`TRIM` 的「少量」放右上、「每次后复扫」底部居中且振子竖线不穿字；四张小图在 zh / en / es 下都不出 168×88 画布、文字互不重叠、不压圆点（产品 e2e 用 `getBBox()` 断言，设计板同源）。
 - 小图只复述本步的关系，`aria-hidden="true"`；原文与读法在行内，是读屏与窄屏的主要信息。
 - 词名与说明逐字来自 core；序号由 core 词名前的 `1 `–`4 ` 提为 `01`–`04`，**不再重复显示两份数字**。
 
@@ -496,9 +498,8 @@ F.frame('工具')
 - [x] **可访问性**：语义 section / h3、扫频图 `role="img"`、小图 `aria-hidden`、相关主题真实链接、axe 0 违规。
 - [x] **设计板注册**：`pg_antenna_tuning` 已提升；`S9.pages.length = 198`；页面级 186 / 骨架 0 / 规格 12。
 - [x] **文档同步**：覆盖矩阵行、计数、`docs/README.md` 索引、本文均已更新。
-- [x] **产品代码未改**：`crates/` 零改动；现代风 / 像素风页面仍为旧版。
-- [ ] **产品落地**：未做（本文只交付设计板与方案）。
-- [ ] **产品 e2e / 构建**：未跑（本次不涉及产品代码）。
+- [x] **产品代码未改**（设计板交付轮）：`crates/` 零改动；现代风 / 像素风页面仍为旧版。
+- [x] **产品落地**：现代风已按 §10 落成 S9 调谐台（像素风保留旧版）；产品 e2e 与 `cargo make ci` 见 §11。
 
 ---
 
@@ -511,3 +512,79 @@ F.frame('工具')
 3. **图表边界**：扫频图必须继续保持「示意 · 非测量」标注；如果未来接入分析仪读数，那是新功能与新数据契约，不能在本页偷偷加。
 4. **像素风**：本次未改；若同步，应按 `docs/ui/pixel.md` 的卡片与步骤版式重画，不复用 `.s9-at-*` 或 S9 token。
 5. **维护**：改 `TUNING_STEPS` / `TUNING_TIPS` 时同步更新 12 条译文、搜索计数与本文的第 4 / 5 节；改路由时同步覆盖矩阵 §6。
+
+---
+
+## 10. 产品落地记录（2026-12-27）
+
+现代风 `/antenna-tuning` 已按本方案落成 S9「调谐台」（TUNING BENCH），像素风保留旧版「页头 + 调试步骤 + 调试要点」。维度保持与设计板一致（无搜索 / 筛选 / 排序 / 折叠 / 详情 / 收藏 / 导出 / 计算 / 存储），页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面；审核与验证见 §11。
+
+- **文件与划分**：`crates/app/src/pages/antenna_tuning/mod.rs` 按皮肤派发（只设标题 `shell.antenna-tuning`；知识库词典各挂一次：现代风在 `modern/page.rs` 调 `data::use_knowledge_i18n()`，像素风由 `KnowledgePage` 外壳代挂）；旧 `antenna_tuning.rs` 拆为 `pixel.rs`（`PixelAntennaTuningPage`，保留 `KnowledgePage` + `StepsSection` + `BulletSection`）。现代风拆为 `crates/app/src/pages/antenna_tuning/modern/` 的 13 个文件（10 个视图文件 + `labels.rs` + `tests.rs` + `mod.rs`）：`page.rs`（页头、读数与 01 调试流程同步挂载，02 调试要点包 `Deferred`，占位 `18rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + 四步读法索引 + 带 `SCOPE` 标签的范围说明）、`sweep.rs`（扫频卡片：图头 / `role="img"` SVG 区 / 三项图例 / 读图注）、`sweep_svg.rs`（按自身宽度重绘的扫频 SVG）、`readouts.rs`（共用 `ModernReadoutBand` 的 `Measured` 版式）、`loop_panel.rs`（01 面板：闭环条 + 回路说明 + 四步 `ol`）、`step_row.rs`（一步：序号 / 词名 / 动作标签 / 短句 / 原文 / 读法 / 小图）、`step_fig.rs`（168×88 四张步骤小图，文字随界面语言）、`tips_panel.rs`、`tip_card.rs`（T1–T4 一张卡）、`labels.rs`（计数、口径与词条键）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`ReadPath::FourStepsText`，标签直接用去掉序号的步骤词名）、`ModernReadoutBand`（`ReadoutLayout::Measured { compact: false }`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`、`core::topic_quiz::TOPIC_QUIZ_SIZE`；`ModernReadPath` 新增 `FourStepsText`，供步骤词名这类不走界面词典的四步标签复用。
+- **数据口径与 core 派生**（`crates/core/src/antenna_tuning.rs` 与 `page_head_svg.rs`，均有单测）：`TUNING_STEPS`（4 步 × 词名 / 说明）与 `TUNING_TIPS`（4 条）仍为唯一事实；新增 `TuningStepMeta` / `TUNING_STEP_META`（`no` 01–04、`key`、`tone`、`tag`）、`TuningTipMeta` / `TUNING_TIP_META`（`no` T1–T4、`key`、`tone`）、`strip_step_ordinal()`（去掉步骤名前的 `1 `–`4 `，zh / en / es 译文均适用）、`tuning_record_count()`（12）；`page_head_svg::at_scope_geometry()`（原稿 360 × 240、显示高度上限 228；按 `x' = a + b·x`（`b = (vw − 56)/304`、`a = vw/2 − 180b`）横向展开坐标轴 / 阈值线 / 曲线 / 箭头，圆点半径与字号不变；图内文字由调用方按界面语言传入并做 XML 转义）。
+- **i18n**：新增 52 条三语 `knowledge.at-*` 词条（`at-quiz-count` 在 en / es 带复数变体）；四步读法直接用去掉序号的步骤词名（en `Verify`、es `Verificar`），不另开 `at-readpath-*` 词条——「验证」已由 `knowledge.dvn-tip-tag-verify` 占用，中文释义必须唯一，且该词条 en / es 为 `Verification` / `Verificación`，与本页步骤名不一致。复用既有词条：`shell.antenna-tuning`、`knowledge.antenna-analysers-trimming-workflow`、`common.tuning-notes`（调试要点）、`knowledge.ai-readout-records`（原文条目）、`knowledge.ai-readout-records-sub`（`{} + {} · 全部列出`）、`knowledge.dcm-step-count`（`{} 步`）、`knowledge.cw-tip-count`（`{} 条要点`）、`knowledge.wspr-segment-count`（`{} 段文字`）、`exam.formula-item-count`（`{} 条` / `items` / `entradas`）、`common.questions`（`{} 题`）、`contest.freq`（频率 → Freq / Frec.）、`tools.nec-jump-sweep`（扫频）、`tools.bandwidth`（带宽）、`knowledge.aa-label-read`（读法）、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`。已执行 `cargo make i18n-pack`（en / es 各 9,185 条；`i18n-check` 通过）；知识库词典仍为原有 12 条正文（未新增原文）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/89-antenna-tuning.css`（60 个 `md-at-*` 类，其中 `md-at-title-en` / `md-at-count` / `md-at-scope` 走共享页头规则），在 `kit.css` 注册；`09-page-head.css`（19 处页面名单 + 后缀 / 计数 / 范围说明）与 `12-instrument.css`（6 处页面名单）加入 `.md-at-page` 与 `md-at-*`；`interaction.css` 不把 `.md-at-page` 加进 `read` 签名排除名单（本页产品签名是 `tools`，该规则不命中）；`instrument_head.rs` 仪器页清单计入本页（47 页）；同步[类名索引](../../ui/modern-classes.md)（5,264 → 5,324 个类，255 → 256 组）与[现代风规范](../../ui/modern.md)（网格页头名单、46 → 47 仪器页、`.md-at-*` 页面专属类行、已落地 SVG 表）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `NO INPUT · 只读` 签名徽标与导语尾句「12 段原文逐字照录，页尾自测与相关主题由路由外壳追加」；两块面板的来源 / 派生脚注（`ham_web_core::antenna_tuning::{TUNING_STEPS, TUNING_TIPS}`）与 meta 的「原文照录 / 测量条件 · 原文照录」尾巴不进产品；设计板专用的 03 页尾（自测 / 相关 / 无溯源）/ 状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板不进产品页；导语去掉「原文」措辞，01 / 02 说明保留读图提示（「小图只画本步的关系，整句说明在每一步里」「整句说明在卡内」）；扫频图 `示意 · 非测量` 与读图注、图例保留；页头计数与读数小注由数组长度、`TOPIC_QUIZ_SIZE` 与既有计数词条派生（`4 步 · 4 条要点 · 12 段文字 · 自测 3 题`）。页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **产品映射与取舍**：
+  - **读数带与量词**：4 项读数 `4 步 / 4 条 / 12 段文字 / 3 题` 走 `ModernReadoutBand` 的 `Measured` 版式（中性色 / 非等宽 / 26px，与设计板四色等宽 24px 的已登记取舍同前页）；第 3 格沿用 `knowledge.wspr-segment-count` 量词（`12 段文字` / `12 text blocks` / `12 bloques de texto`），第 2、3 格沿用 `exam.formula-item-count` 量词（`条` / `items` / `entradas`）；第 4 格小注改写为「从「天线」题库抽题 · 无题时不出现」。
+  - **标题层级与语义**：面板标题 `h2`；步骤词名与要点条件名 `h3`（设计板 `h4` 改一级，避免 h2→h4 跳级）；步骤序号 `aria-hidden`、词名 `h3` 的 `aria-label` 保留带序号的完整译文（「1 初测」/「1. Initial measurement」），视觉只在序号圆环显示一次；闭环条 `ol` 与步骤 `ol` 各带动态 `aria-label`；要点卡用 `li` 列表（`ul` 带 `aria-label`）。
+  - **步骤小图不重绘**：四张 168×88 小图按设计板等比缩放（`height: auto`，`<900` 落在主文下方 ≤300px），不走 `responsive-svg.js` / `fit` 重绘（设计板未登记，内容是关系示意而非图表）；`aria-hidden`，图内文字随界面语言（`SWR 2.0` / `SWR 1.5` 是固定符号）。
+  - **扫频图重绘与无障碍**：`role="img"` + 完整三语 `aria-label` 只挂在 `.md-at-sweep-body`，图头、三项图例与读图注在其外；内层 SVG `aria-hidden`；`≥1024` 右栏定宽 360px、图高 228px 恰为上限；`<1024` 右栏整宽、图例改 3 列等宽网格，排布顺序为导语 → 四步读法 → 范围说明 → 扫频图（栏距 24px）。
+  - **断点归一化**：设计板 `max-width: 1024 / 900 / 720 / 480` 对应产品 `(width < 1024 / 900 / 720 / 480)`；`<720` 读法索引沿用共享 `ModernReadPath` 的两列两行并隐藏标签（设计板保留 `READ PATH` 标签）；标题沿用共享仪器页 30 / 26 / 24px（设计板 24 / 22 / 20px）。
+  - **中文最小字号**：含汉字小字走 `--md-text-*`（zh 抬到 12px 起）；`SCOPE` 纯拉丁标签按设计板保持 10px；SVG 图内文字保持设计字号（8.5–9.5px）只作辅助，等价说明在 `aria-label`、图例与读图注里。
+  - **占位实测**：02 调试要点包 `Deferred`，占位 `18rem`（288px）；开发构建三语 × 14 档实测最低 298px（中文 1440–899），英 / 西语最低 356 / 334px（1440），占位低于实测下限（288 ≤ 298）。
+  - **图内文字三语排版**：四张步骤小图与扫频图的文字在 zh / en / es 下各自不越界、不互相压字：`TRIM` 小图把「少量」放右上、把「每次后复扫」改为底部居中并把振子竖线收到 `y = 64`；扫频图横轴名「频率」从右下（`y = 224`，与方向文字重叠）移到横轴右端上方（`y = 200`）。两处改动在 core `at_scope_geometry`、设计板 `pg_antenna_tuning.js`、press 快照与产品 `step_fig.rs` / `89-antenna-tuning.css` 同步；e2e 以 `getBBox()` 断言图内文字不出画布、互不重叠、不压圆点（三语）。
+
+<a id="review"></a>
+
+## 11. 产品审核与验证（2026-12-27）
+
+- **结构复核**：逐项比对设计板 `pg_antenna_tuning`（§1.1 / §3 / §4）：页头眉标 / 标题 / 后缀 / 4 组计数 / 副标题 / 导语 / 四步读法索引 / `SCOPE` 范围说明 + 360px 扫频示意（曲线、绿色谐振点、橙色目标频率虚线、金色 1.5 / 2.0 阈值虚线、左右方向箭头、三项图例、读图注）、4 项读数、01 调试流程（闭环条 01–04 + 回路说明 + 四步行走廊：序号 / 词名 / 动作标签 / 短句 / 原文整句 / 读法 / 168×88 小图）、02 调试要点（T1–T4 四张测量条件卡 + 短标签 + 条件名 + 原文整句）；12 段原文与词条逐字与 core 一致（序号提为 01–04）；无新增能力（无搜索 / 筛选 / 排序 / 折叠 / 详情 / 收藏 / 导出 / 计算 / 存储），页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+- **文案复核**：`modern/tests.rs` 的 `reader_copy_has_no_design_notes` 直读 zh / en / es 源词典，覆盖全部 52 条 `knowledge.at-*` 文案（含 en / es 复数形态），禁止串逐项命中「逐字照录 / 照录 / 原文 / 呈现派生 / 取自 core / crates/ / 路由外壳 / 页尾 / 版式状态 / 数据契约 / 族级参考 / STATIC / SIG · / NO INPUT / 不写 URL / 外壳追加 / 全量上页」及 en / es 同义串；e2e 在页面上再查一遍设计说明串与 `{}` / `undefined`。四步读法与步骤词名同词（en `Verify`、es `Verificar`）。
+- **核心与单测**：`cargo test -p ham-web-core --lib antenna_tuning` **3/3**（原 `antenna_tuning_data_populated` + 元数据对齐与计数 12 + `strip_step_ordinal` 去掉序号）；`cargo test -p ham-web-core --lib at_scope` **2/2**（原稿几何 + 宽幅重绘 / 高度封顶 / 标签转义）；`cargo test -p ham-web-app antenna_tuning` **3/3**（计数与口径、词条与图例解析、设计说明清理）。
+- **占位实测**：开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并进开发产物的知识库词典）实测 02 调试要点最低 298px（中文 1440–899），英 / 西语最低 356 / 334px（1440）；占位取 `18rem`（288px ≤ 298px），首帧不向上收缩。`antenna_tuning_modern.spec.ts` 用 `MutationObserver` 守卫页头 + 01 调试流程首帧同步、02 分批挂载、首帧占位不高于实高（并在 9 档宽度复核挂载后高度 ≥ 288px）；`performance.md` §2 已登记。
+- **版式与溢出**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测横向溢出 0；中文含汉字叶子标签最小字号 12px；纯编号 / 缩写 / 英文标签与 SVG 图内文字保持设计字号。`≥1024` 右栏 360px、扫频图 342 × 228px（`getScreenCTM()` 横纵缩放一致，无拉伸）且保持原稿 `0 0 360 240`；`<1024` 右栏与页头同宽、扫频图按自身宽度重绘且高度 ≤ 228px、位于导语 / 读法 / 范围说明之后，479–1023px 之间 `viewBox` 加宽且谐振点 `cx` 右移（390 / 360 / 320px 回到原稿 360 × 240 等比缩小）；读数 4 列 → `<1024` 2 列；闭环条 4 列 → `<720` 2 × 2 并隐藏顺序横线；要点卡 2 列 → `<720` 单列；步骤行 `38 / 1fr / 168` → `<1024` 小图 144px → `<900` 小图落到主文下方（≤300px）→ `<480` 序号 28px；面板四向内距 14px、`tools` 签名无面板章节编号。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_tuning_modern.spec.ts --workers=1` **11/11**（结构、三语 × 13 档版式、扫频图重绘与高度上限、`Deferred` 分批与占位、5 组 axe、像素风冒烟）。
+- **静态守卫与门禁**：`cargo make ci` 通过（fmt / clippy / 全量单测 / i18n 9,188 条三语一致 / `check-ui` / `check-structure` 5,324 个 `md-*` 类与索引一一对应 / 知识库译文 / 设计板 / press / 数据产物 / release 前端构建 / `size-check` 68 项均在预算内）；`e2e-check`（495 条 journey）通过。release 实测：主包 wasm raw 13,161,779 → **13,191,958 B**，br 3,283,737 → **3,288,985 B（+5,248 B ≈ +5.1 KiB）**；样式表 raw 1,779,764 → **1,792,470 B**，br 149,966 → **150,570 B（+604 B ≈ +0.6 KiB）**；JS 胶水 br **16,814 B（+8 B）**、`sw.js` br **5,245 B**、`decode-worker.js` br **2,896 B**。预算上限保持不变（wasm **3,300,000 B**，余量 11,015 B ≈ 0.33%；样式表 **152,000 B**，余量 1,430 B ≈ 0.94%），`perf-budget.json` 基线已同步；增量是静态派生、薄视图层与页面样式，无重计算可拆进 Worker。
+
+<a id="refactory-review"></a>
+
+## 11.1 未提交变更审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD `0aafd3b3` 的工作区变更（首轮审核时 33 个已暂存文件，+3344 / −53；AT-1…AT-3 修复后 35 个文件，+3436 / −77；AT-4…AT-9 修复后共 37 个文件，+3580 / −77，新增设计板 `pg_antenna_tuning.js` 与 `press/pages/antenna-tuning.js` 两处同步）。
+> 依据：refactory-review 两轮。主路径（页头扫频示意、4 项读数、01 四步闭环、02 四张测量条件卡、像素风旧页）已走通。首轮未发现 P1 / P2（AT-1…AT-3）；第二轮未发现 P1，发现 P2 × 1（AT-4）与 P3 × 5（AT-5…AT-9），全部关闭。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后本节只保留作为落地记录。
+> AT-1…AT-3 是首轮 refactory-review 项；AT-4…AT-9 是第二轮 refactory-review 项。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| AT-1 | 低 | 本文文首功能基线与「不适用范围」 | 文首仍写 `crates/app/src/pages/antenna_tuning.rs`，并保留「本次只修改设计板……没有修改 `crates/`」。§10–§11 已记录产品落地；实现已拆到 `antenna_tuning/{mod.rs,pixel.rs,modern/}` | 文首改为文件夹模块路径；「不适用范围」改成设计板交付轮口径，产品落地指向 §10；性质补「产品落地」，并链到本节 | 已修 |
+| AT-2 | 低 | `crates/app/src/pages/antenna_tuning/modern/head.rs` 读法索引第 04 步 | 复用 `knowledge.dvn-tip-tag-verify`。中文四处都是「验证」；英文读法为 `Verification`、步骤词名为 `Verify`；西语为 `Verificación` 与 `Verificar`。前三步已单开 `knowledge.at-readpath-*` 并与步骤词名对齐 | 不能新开 `knowledge.at-readpath-verify`（中文「验证」与既有词条重复，`i18n-check` 会红）。四步读法改为直接用去掉序号的步骤词名；`ModernReadPath` 新增 `FourStepsText`；删除不再使用的 `at-readpath-sweep` / `judge` / `trim`（`knowledge.at-*` 55 → 52）；e2e 同步 en / es 文案并断言读法与步骤词名同词 | 已修 |
+| AT-3 | 低 | `docs/README.md` 天线调试索引行 | 索引已指向 §10 落地与 §11 审核，没有未提交审核追踪小节 | 补本节，并把索引改成落地 / 审核 / 修复追踪三处链接 | 已修 |
+| AT-4 | 中（P2） | `crates/app/src/pages/antenna_tuning/modern/step_fig.rs`、`data/i18n/{en,es}/knowledge.json` | 第 03 步「修剪」小图按 168×88 固定坐标排字，en / es 译文变长后越界或被图形压住：en `Re-sweep each time` 右缘 191.7 > 168（裁掉约 14%）、`A little` 与剪刀斜线相交；es `Barrer cada vez` 右缘 174.4 > 168（裁掉 `z`）、剪刀压到 `Poco`。页面级横向溢出仍为 0，e2e 只比对文字内容、不量图内 bbox，属未登记偏离 | 重排 `TRIM` 小图：竖线 `M92 12V64`、虚线区 `22…64`、右上「少量」`x=154` 右对齐、底部「每次后复扫」`x=84 y=80` 居中；zh 版同步改设计板 `pg_antenna_tuning.js` 与 press 快照 `press/pages/antenna-tuning.js`（CSS 类不变，press-check 通过）；`antenna_tuning_modern.spec.ts` 三语循环加 `getBBox()` 断言：文字不出画布、互不重叠、不压圆点；§3.4 / §10 同步 | 已修 |
+| AT-5 | 低（P3） | `crates/app/style/modern/kit/89-antenna-tuning.css:502`、`:154` | `.md-at-fig-text` 写了不存在的 `var(--md-font-sans)`（现代风只有 `--md-font` / `-mono` / `-display`），属无效声明；`.md-at-sweep-body` 上内距 `--md-space-0-5`（2px）比设计板 `.s9-at-scope-body` 的 4px 少 2px，未登记 | 字体改 `var(--md-font)`（实测仍为 Geist，声明不再依赖继承兜底）；上内距改 `var(--md-space-1)` 与设计板一致（扫频 SVG 尺寸与 228 封顶不受影响） | 已修 |
+| AT-6 | 低（P3） | `crates/app/src/pages/antenna_tuning/modern/step_fig.rs`、`labels.rs`、`tests.rs` | 旧实现用位置数组 `keys[0]..keys[4]` 取小图文字，`_` 兜底分支照读 `keys[0]` 而未知步骤返回空切片 → 将来新增步骤键漏配小图时渲染期 wasm panic；单测只断言非空、不校验每步键数 | `StepFigKeys` 改为具名枚举（`Sweep` / `Judge` / `Trim` / `Verify` 各自字段）并由 `step_fig_keys` 返回 `Option`，未知步骤不画文字、不再索引；单测断言每步小图文字数量（2 / 5 / 3 / 1）与未知键返回 `None` | 已修 |
+| AT-7 | 低（P3） | `crates/app/src/kit_modern/instrument_parts/read_path.rs` | `ModernReadPath` 为 `TwoSteps`、`Steps|LongSteps`、`FourSteps|Questions` 三份完全相同的 `map + collect_view` 分支（约 45 行重复） | 引入私有 `ReadPathLabel { Key(&'static str), Text(fn() -> String) }`，四种切片先归一成 `(编号, 文案来源, 色相)`，列表项只渲染一次；DOM 与输出逐字不变（其它 `ModernReadPath` 页面不受影响） | 已修 |
+| AT-8 | 低（P3，与原型同源） | `crates/core/src/page_head_svg.rs`、设计板 `pg_antenna_tuning.js`、`press/pages/antenna-tuning.js` | 扫频图右下「频率」（`y = 224`，右对齐 `x = 332`）与「偏高 · 偏短」（`y = 232`，同右对齐）bbox 垂直重叠 3.6 单位，中文下两行字与右箭头挤在一起；设计板同坐标（非产品偏离） | 横轴名「频率」移到横轴右端上方（`x = 332, y = 200`，右对齐）；设计板 JS、press 快照、core `at_scope_geometry` 与单测、§3.2 同步；e2e 扫频图文字同样做 bbox 不出画布 / 不重叠断言（三语） | 已修 |
+| AT-9 | 低（P3，测试） | `e2e/tests/antenna_tuning_modern.spec.ts` 三语循环 | `.md-at-fig text` 断言用了全页 `page.locator` 而非当前步骤行 `row.locator`，会把四张小图的文字混在一起比较（本轮接入图内 bbox 断言时暴露） | 改为 `row.locator(".md-at-fig text")`，与中文结构用例的作用域一致 | 已修 |
+
+### 11.1.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测。AT-1…AT-3 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单）、`cargo make check-structure`（5,324 个 `md-*` 类与索引一一对应；文档内链与 `§N` 引用可解析）、`cargo make i18n-pack` / `i18n-check`（三语各 9,185 条，中文释义唯一，无死条目）、`cargo make e2e-check`（495 条 journey）均通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app antenna_tuning` **3/3**。本轮未改 `crates/core`。
+- **开发服 3000**：先把已有 `dist/data/knowledge-i18n/{en,es}.json` 拷进 `target/dev-dist`。随后 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_tuning_modern.spec.ts --workers=1` **11/11**（结构、三语 × 13 档版式、扫频图重绘与高度上限、Deferred 分批与占位、5 组 axe、像素风冒烟；新增读法与步骤词名同词断言）。
+- **实页**：现代风 1440 下 zh / en / es 读法索引分别为 `01初测`…`04验证`、`01Initial measurement`…`04Verify`、`01Medición inicial`…`04Verificar`，与步骤词名、闭环条同词；en 390 横向溢出 0。像素风仍是旧版「页头 + 调试步骤 + 调试要点」，无 `.md-at-page`。
+- **未跑**：全量 `cargo make check` / `cargo make ci` / `cargo make size-check` 与全量 e2e。本轮改了共享 `ModernReadPath`、三语词条与文档；收口以 `cargo make ci` 为准（由 §11.1.2 补齐，已通过）。
+
+### 11.1.2 第二轮修复后验证（AT-4…AT-9）
+
+> 2026-12-27，数字来自当前工作区实测；AT-4…AT-9 全部关闭。
+
+- **修复内容**：`TRIM` 小图重排（`step_fig.rs`、设计板 `pg_antenna_tuning.js`、press 快照 `press/pages/antenna-tuning.js`）；扫频图「频率」移到横轴右端上方 `(332, 200)`（`core/page_head_svg.rs`、设计板、press 快照、单测）；`89-antenna-tuning.css` 字体改 `var(--md-font)`、`.md-at-sweep-body` 上内距改 4px；`StepFigKeys` 具名枚举；`ModernReadPath` 合流为单份列表渲染；e2e 三语循环把 `.md-at-fig text` 收紧到当前步骤行（`row.locator`）并新增 `getBBox()` 断言（图内文字不出画布、互不重叠、不压圆点）。
+- **图内文字实测（三语，开发服 3000）**：`TRIM` 小图 zh `留余量 31–58 / 少量 135.3–154 / 每次后复扫 60.6–107.4`；en `Leave margin 3–58 / A little 107.9–154 / Re-sweep each time 32.2–135.8`；es `Dejar margen 2.6–58 / Poco 131–154 / Barrer cada vez 40.8–127.2`（x 区间，单位 = viewBox 坐标），全部落在 168×88 内、互不重叠、不压剪刀；扫频图「频率」bbox `y 191.6–202.1` 与底部方向文字（`y 222.5–235.2`）不再相交。
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（5,324 个 `md-*` 类与索引一一对应；文档内链与 `§N` 引用可解析）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 185 份页面样式一致）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib antenna_tuning` **3/3**、`at_scope` **2/2**；`cargo test -p ham-web-app antenna_tuning` **3/3**（小图文字改为 `StepFigKeys` 后新增键数与未知键断言）。
+- **行为验证（开发服 3000，知识库词典按 §11.1.1 拷入 `target/dev-dist`）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_tuning_modern.spec.ts --workers=1` **11/11**（三语 × 13 档版式、新增 `getBBox()` 图内文字断言、Deferred 分批与占位、5 组 axe、像素风冒烟）。
+- **全量门禁**：`cargo make ci` **通过**（fmt / clippy / 全量单测 / i18n 9,185 条三语一致 / `check-ui` / `check-structure` / press-check / release 前端构建 / `size-check` 68 项均在预算内）。release 实测：主包 wasm raw 13,191,958 → **13,192,962 B**，br 3,288,985 → **3,289,906 B（+921 B ≈ +0.9 KiB）**；样式表 raw 1,792,470 → **1,792,463 B（−7 B）**，br 150,570 → **150,739 B（+169 B ≈ +0.2 KiB）**；JS 胶水 br 16,814 → **16,809 B（−5 B）**；`sw.js` br 5,245 B、`decode-worker.js` 2,896 B 不变。预算上限不变（wasm **3,300,000 B**，余量 10,094 B ≈ 0.31%；样式表 **152,000 B**，余量 1,261 B ≈ 0.83%），`perf-budget.json` 基线（wasm 3,289,906 / JS 16,809 / 样式表 150,739）与 `performance.md` §5.1 / §5.2 已同步。

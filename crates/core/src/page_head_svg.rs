@@ -2455,6 +2455,115 @@ pub fn af_figure_geometry(display_width: f64) -> AfFigureGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 天线调试：页头扫频示意（横轴频率 / 纵轴驻波比，目标频率处谐振点最低）
+// ---------------------------------------------------------------------------
+
+/// 天线调试页头扫频示意原稿 viewBox 宽高与显示高度上限（与 `89-antenna-tuning.css` 一致）。
+pub const AT_SCOPE_VIEW_WIDTH: f64 = 360.0;
+/// 原稿 viewBox 高度。
+pub const AT_SCOPE_VIEW_HEIGHT: f64 = 240.0;
+/// 显示高度上限。
+pub const AT_SCOPE_MAX_HEIGHT: f64 = 228.0;
+
+/// 扫频示意里随界面语言变化的文字；`SWR`、`2.0`、`1.5` 是固定符号，不在此列。
+pub struct AtScopeLabels<'a> {
+  /// 横轴名（`频率`）。
+  pub frequency: &'a str,
+  /// 目标频率线的标签（`目标频率`）。
+  pub target: &'a str,
+  /// 谐振点圆点的标签（`谐振点`）。
+  pub resonance: &'a str,
+  /// 左侧方向（`偏低 · 偏长`）。
+  pub low: &'a str,
+  /// 右侧方向（`偏高 · 偏短`）。
+  pub high: &'a str,
+}
+
+/// 天线调试页头扫频示意的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct AtScopeGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 天线调试页头扫频示意：横轴频率、纵轴驻波比；曲线在目标频率处最低（绿色谐振点），
+/// 2.0 / 1.5 两条金色阈值线逐字来自第 04 步，底部左右箭头分别标「偏低 · 偏长」「偏高 · 偏短」。
+/// 横轴名贴横轴右端上方（`y = 200`），与底部方向文字（`y = 232`）留出行距，不再相互压字。
+///
+/// 宽度超过 360 时按 `x' = a + b·x`（`b = (vw − 56)/304`、`a = vw/2 − 180b`）横向展开：
+/// 坐标轴、阈值线、曲线与箭头随宽度拉伸，圆点半径、描边与字号保持原单位；
+/// 显示高度封顶 228px。图不标频率与驻波读数，也不是测量结果。
+#[must_use]
+pub fn at_scope_geometry(display_width: f64, labels: &AtScopeLabels<'_>) -> AtScopeGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    AT_SCOPE_VIEW_WIDTH,
+    AT_SCOPE_VIEW_HEIGHT,
+    AT_SCOPE_MAX_HEIGHT,
+  );
+  let b = (vw - 56.0) / 304.0;
+  let a = vw / 2.0 - 180.0 * b;
+  let x = |value: f64| a + b * value;
+  let left = x(28.0);
+  let right = x(332.0);
+  let center = x(180.0);
+  let grid_h = [48.0, 92.0, 136.0, 180.0]
+    .iter()
+    .map(|&y| format!("M{} {y}H{}", num(left), num(right)))
+    .collect::<String>();
+  let grid_v = [72.0, 116.0, 160.0, 204.0, 248.0, 292.0]
+    .iter()
+    .map(|&value| format!("M{} 40V204", num(x(value))))
+    .collect::<String>();
+  let mut markup = String::new();
+  let _ = write!(
+    markup,
+    concat!(
+      r#"<g class="md-at-sweep-grid" aria-hidden="true"><path d="{grid_h}"></path><path d="{grid_v}"></path></g>"#,
+      r#"<rect class="md-at-sweep-band" x="{band_x}" y="40" width="{band_w}" height="164" aria-hidden="true"></rect>"#,
+      r#"<path class="md-at-sweep-axis" d="M{left} 40V204H{right}" aria-hidden="true"></path>"#,
+      r#"<path class="md-at-sweep-threshold" d="M{left} 116H{right}" aria-hidden="true"></path>"#,
+      r#"<path class="md-at-sweep-threshold" d="M{left} 156H{right}" aria-hidden="true"></path>"#,
+      r#"<path class="md-at-sweep-target" d="M{center} 46V204" aria-hidden="true"></path>"#,
+      r#"<path class="md-at-sweep-curve" d="{curve}" aria-hidden="true"></path>"#,
+      r#"<circle class="md-at-sweep-dot" cx="{center}" cy="192" r="3.4" aria-hidden="true"></circle>"#,
+      r#"<circle class="md-at-sweep-ring" cx="{center}" cy="192" r="7.4" aria-hidden="true"></circle>"#,
+      r#"<text class="md-at-sweep-axis-label" x="{left}" y="30">SWR</text>"#,
+      r#"<text class="md-at-sweep-axis-label" x="{right}" y="200" text-anchor="end">{frequency}</text>"#,
+      r#"<text class="md-at-sweep-th-label" x="{th_x}" y="112">2.0</text>"#,
+      r#"<text class="md-at-sweep-th-label" x="{th_x}" y="152">1.5</text>"#,
+      r#"<text class="md-at-sweep-target-label" x="{center}" y="38" text-anchor="middle">{target}</text>"#,
+      r#"<text class="md-at-sweep-dot-label" x="{dot_label_x}" y="188">{resonance}</text>"#,
+      r#"<path class="md-at-sweep-arrow" d="{arrow_left}" aria-hidden="true"></path>"#,
+      r#"<path class="md-at-sweep-arrow" d="{arrow_right}" aria-hidden="true"></path>"#,
+      r#"<text class="md-at-sweep-dir" x="{left}" y="232">{low}</text>"#,
+      r#"<text class="md-at-sweep-dir" x="{right}" y="232" text-anchor="end">{high}</text>"#,
+    ),
+    grid_h = grid_h,
+    grid_v = grid_v,
+    band_x = num(x(152.0)),
+    band_w = num(b * 56.0),
+    left = num(left),
+    right = num(right),
+    center = num(center),
+    curve = affine_path_x("M32 66C86 74 128 136 180 192C232 136 274 74 328 66", a, b),
+    th_x = num(x(334.0)),
+    dot_label_x = num(x(194.0)),
+    arrow_left = affine_path_x("M96 214H40M48 210l-8 4 8 4", a, b),
+    arrow_right = affine_path_x("M264 214H320M312 210l8 4-8 4", a, b),
+    frequency = escape_xml_text(labels.frequency),
+    target = escape_xml_text(labels.target),
+    resonance = escape_xml_text(labels.resonance),
+    low = escape_xml_text(labels.low),
+    high = escape_xml_text(labels.high),
+  );
+  AtScopeGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(AT_SCOPE_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -3716,5 +3825,143 @@ mod tests {
       num(274.0 + extra)
     )));
     assert_ne!(wide.markup, base.markup);
+  }
+
+  fn at_labels() -> AtScopeLabels<'static> {
+    AtScopeLabels {
+      frequency: "频率",
+      target: "目标频率",
+      resonance: "谐振点",
+      low: "偏低 · 偏长",
+      high: "偏高 · 偏短",
+    }
+  }
+
+  #[test]
+  fn at_scope_geometry_keeps_base_layout_at_natural_width() {
+    // 360px 页头右栏里的 SVG 是 342px 宽，渲染高度 228px 正好等于上限，保持原稿几何。
+    let base = at_scope_geometry(342.0, &at_labels());
+    assert_eq!(base.view_box, "0 0 360 240");
+    assert!(!base.markup.contains("transform="));
+    assert!(
+      base.markup.contains(
+        r#"<path class="md-at-sweep-axis" d="M28 40V204H332" aria-hidden="true"></path>"#
+      )
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect class="md-at-sweep-band" x="152" y="40" width="56" height="164" aria-hidden="true"></rect>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-at-sweep-curve" d="M32 66C86 74 128 136 180 192C232 136 274 74 328 66" aria-hidden="true"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<circle class="md-at-sweep-dot" cx="180" cy="192" r="3.4" aria-hidden="true"></circle>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<path class="md-at-sweep-arrow" d="M96 214H40M48 210l-8 4 8 4" aria-hidden="true"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-at-sweep-axis-label" x="28" y="30">SWR</text>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-at-sweep-axis-label" x="332" y="200" text-anchor="end">频率</text>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<text class="md-at-sweep-target-label" x="180" y="38" text-anchor="middle">目标频率</text>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-at-sweep-dot-label" x="194" y="188">谐振点</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-at-sweep-dir" x="28" y="232">偏低 · 偏长</text>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-at-sweep-dir" x="332" y="232" text-anchor="end">偏高 · 偏短</text>"#
+    ));
+    // 窄于原稿与非法宽度保持原几何。
+    assert_eq!(at_scope_geometry(300.0, &at_labels()), base);
+    assert_eq!(at_scope_geometry(0.0, &at_labels()), base);
+    assert_eq!(at_scope_geometry(f64::NAN, &at_labels()), base);
+  }
+
+  #[test]
+  fn at_scope_geometry_stretches_plot_when_wide_and_escapes_labels() {
+    let base = at_scope_geometry(342.0, &at_labels());
+    let wide = at_scope_geometry(720.0, &at_labels());
+    let vw = redraw_view_width(720.0, 360.0, 240.0, 228.0);
+    assert_eq!(wide.view_box, format!("0 0 {} 240", num(vw)));
+    approx(720.0 * 240.0 / vw, 228.0);
+    let b = (vw - 56.0) / 304.0;
+    let a = vw / 2.0 - 180.0 * b;
+    let x = |value: f64| a + b * value;
+    // 坐标轴右端贴右边界，目标频率仍在画幅中线；曲线控制点按同一仿射展开。
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-at-sweep-axis" d="M28 40V204H{}" aria-hidden="true"></path>"#,
+      num(x(332.0))
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-at-sweep-target" d="M{} 46V204" aria-hidden="true"></path>"#,
+      num(x(180.0))
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-at-sweep-curve" d="M{} 66C{} 74 {} 136 {} 192C{} 136 {} 74 {} 66" aria-hidden="true"></path>"#,
+      num(x(32.0)),
+      num(x(86.0)),
+      num(x(128.0)),
+      num(x(180.0)),
+      num(x(232.0)),
+      num(x(274.0)),
+      num(x(328.0)),
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<rect class="md-at-sweep-band" x="{}" y="40" width="{}" height="164" aria-hidden="true"></rect>"#,
+      num(x(152.0)),
+      num(b * 56.0)
+    )));
+    // 圆点保持原半径，只移横坐标。
+    assert!(wide.markup.contains(&format!(
+      r#"<circle class="md-at-sweep-dot" cx="{}" cy="192" r="3.4" aria-hidden="true"></circle>"#,
+      num(x(180.0))
+    )));
+    // 方向箭头 dx 随 b 缩放，左端方向文字仍贴左边界。
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-at-sweep-arrow" d="M{} 214H{}M{} 210l{} 4 {} 4" aria-hidden="true"></path>"#,
+      num(x(96.0)),
+      num(x(40.0)),
+      num(x(48.0)),
+      num(-8.0 * b),
+      num(8.0 * b),
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text class="md-at-sweep-dir" x="{}" y="232">偏低 · 偏长</text>"#,
+      num(x(28.0))
+    )));
+    assert_ne!(wide.markup, base.markup);
+
+    let escaped = at_scope_geometry(
+      342.0,
+      &AtScopeLabels {
+        frequency: "A & B",
+        target: "<x>",
+        resonance: "R & D",
+        low: "low & long",
+        high: "high > short",
+      },
+    );
+    assert!(escaped.markup.contains(">A &amp; B</text>"));
+    assert!(escaped.markup.contains(">&lt;x&gt;</text>"));
+    assert!(escaped.markup.contains(">R &amp; D</text>"));
+    assert!(escaped.markup.contains(">low &amp; long</text>"));
+    assert!(escaped.markup.contains(">high &gt; short</text>"));
   }
 }

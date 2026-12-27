@@ -140,7 +140,7 @@ S9.atScopeSvg = () => {
     <circle class="s9-at-scope-dot" cx="180" cy="192" r="3.4" aria-hidden="true"></circle>
     <circle class="s9-at-scope-ring" cx="180" cy="192" r="7.4" aria-hidden="true"></circle>
     <text class="s9-at-scope-axis-label" x="28" y="30">SWR</text>
-    <text class="s9-at-scope-axis-label" x="332" y="224" text-anchor="end">频率</text>
+    <text class="s9-at-scope-axis-label" x="332" y="200" text-anchor="end">频率</text>
     <text class="s9-at-scope-th-label" x="334" y="112">2.0</text>
     <text class="s9-at-scope-th-label" x="334" y="152">1.5</text>
     <text class="s9-at-scope-target-label" x="180" y="38" text-anchor="middle">目标频率</text>
@@ -191,14 +191,14 @@ S9.atStepFig = (key) => {
   }
   if (key === 'trim') {
     return `<svg ${common} aria-hidden="true">
-      <path d="M92 12V78"></path>
-      <path class="s9-at-fig-dash" d="M92 22H122V68H92"></path>
-      <path class="s9-at-fig-dash" d="M60 22V68"></path>
+      <path d="M92 12V64"></path>
+      <path class="s9-at-fig-dash" d="M92 22H122V64H92"></path>
+      <path class="s9-at-fig-dash" d="M60 22V64"></path>
       <text class="s9-at-fig-text" x="58" y="18" text-anchor="end">留余量</text>
-      <text class="s9-at-fig-mono" x="104" y="48">少量</text>
+      <text class="s9-at-fig-mono" x="154" y="16" text-anchor="end">少量</text>
       <circle cx="134" cy="34" r="4"></circle>
       <path d="M138 38l8 10M130 38l-8 10"></path>
-      <text class="s9-at-fig-mono" x="88" y="78">每次后复扫</text>
+      <text class="s9-at-fig-mono" x="84" y="80" text-anchor="middle">每次后复扫</text>
     </svg>`;
   }
   return `<svg ${common} aria-hidden="true">
