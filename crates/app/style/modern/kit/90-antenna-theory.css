@@ -1,0 +1,789 @@
+/* ============================================================
+   天线理论 /antenna-theory（现代风 · THEORY BENCH 天线理论台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_antenna_theory.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ath-*` 段，
+   以及 `docs/design/modern/s9-antenna-theory-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 3 组派生计数 `4 小节 · 11 公式 ·
+   2 个实例` / 副标题 / 导语 + 四步读法索引 + 340px 理论台）→ 01–04 四节
+   「左仪器 300px + 右公式行」（F1–F11：编号 / 名称 + 类型徽标 / 17px 表达式 +
+   TeX 源 + 说明 / 实例两栏对照 / 读法键）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`。设计板专用的状态 / 版式 / 数据契约 /
+   族级参考面板与页头签名徽标（`STATIC · 编译期` / `SIG · READ` / `KATEX · 按需`）
+   不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px。
+   色相只走 token：`--ath-tone` 染线、描边与图形，`--ath-ink` 染文字（浅色下取各色
+   `-ink` 档）。中文含汉字的小字走 `--md-text-*`（zh 抬到 12px 起）；纯编号 / 缩写 /
+   英文小标与 SVG 图内文字保持设计字号（10–11px）。四台仪器是 300 × 132 固定比例
+   示意小图（盒宽锁 300px、等比缩放），不横向拉伸，也不表示读数。
+   ============================================================ */
+
+@layer components {
+  .md-ath-page {
+    --ath-tone: var(--md-border-strong);
+    --ath-ink: var(--md-fg-muted);
+  }
+
+  .md-ath-page [data-tone='accent'] {
+    --ath-tone: var(--md-accent);
+    --ath-ink: var(--md-accent-ink);
+  }
+
+  .md-ath-page [data-tone='blue'] {
+    --ath-tone: var(--md-blue);
+    --ath-ink: var(--md-blue-ink);
+  }
+
+  .md-ath-page [data-tone='green'] {
+    --ath-tone: var(--md-green);
+    --ath-ink: var(--md-green-ink);
+  }
+
+  .md-ath-page [data-tone='gold'] {
+    --ath-tone: var(--md-gold);
+    --ath-ink: var(--md-gold-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-ath-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-ath-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-ath-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-ath-page .md-ath-intro {
+    max-width: 92ch;
+    margin: var(--md-space-2) 0 var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 四步读法沿用设计板的整块底板：上分隔线 + 表面 2 档浅底；条目是纯文字，不带胶囊描边。 */
+  .md-ath-head-main .md-readpath {
+    margin-top: auto;
+    gap: var(--md-space-1) var(--md-space-4);
+    padding: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ath-head-main .md-readpath > [role='listitem'] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .md-ath-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-ath-count > span {
+    white-space: nowrap;
+  }
+
+  .md-ath-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 理论台 ---------- */
+  .md-ath-bench {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ath-bench-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ath-bench-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-ath-bench-row {
+    display: grid;
+    grid-template-columns: 40px 18px minmax(0, 1fr) auto;
+    gap: var(--md-space-2);
+    align-items: center;
+    padding: var(--md-space-1) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ath-bench-row:first-child {
+    border-top: 0;
+  }
+
+  .md-ath-bench-glyph {
+    display: flex;
+    color: var(--ath-tone);
+  }
+
+  .md-ath-bench-svg {
+    display: block;
+    width: 40px;
+    height: 24px;
+  }
+
+  .md-ath-bench-axis {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-bench-mark {
+    stroke: var(--ath-tone);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-bench-line {
+    stroke: var(--md-fg-muted);
+    stroke-opacity: .7;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-bench-peak {
+    fill: none;
+    stroke: var(--ath-tone);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-bench-no {
+    color: var(--ath-ink);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-ath-bench-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ath-bench-val {
+    color: var(--ath-ink);
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .md-ath-bench-note {
+    margin: 0;
+    padding: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* 窄屏把四行换成 2 × 2 读数，不压缩行内公式。 */
+  .md-ath-bench-lite {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) var(--md-space-2) 0;
+  }
+
+  .md-ath-bench-lite span {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-ath-bench-lite b {
+    color: var(--ath-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ath-bench-lite i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  /* ---------- 01–04 各节 ---------- */
+  .md-ath-sec {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* 面板正文贴边（`flush=true`）：`.md-ath-body` 只给上 / 左 14px，右 / 下交给分隔线与
+     末行自己的 14px 内距，让公式行的上下分隔线与实例底色贴到面板内沿。 */
+  .md-ath-body {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: var(--md-panel-pad);
+    row-gap: 0;
+    align-items: start;
+    padding: var(--md-panel-pad) 0 0 var(--md-panel-pad);
+  }
+
+  .md-ath-inst {
+    margin-bottom: var(--md-panel-pad);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ath-inst-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ath-inst-figure {
+    display: flex;
+    justify-content: center;
+    padding: var(--md-space-0-5) var(--md-space-2) 0;
+  }
+
+  .md-ath-inst-svg {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+
+  .md-ath-inst-read {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-1) var(--md-space-2) 0;
+  }
+
+  .md-ath-inst-read span {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-ath-inst-read i {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-ath-inst-read b {
+    color: var(--ath-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  .md-ath-inst-note {
+    margin: var(--md-space-1) 0 0;
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* 距离轴：两条边界 + 三段底色；间距不代表真实比例。 */
+  .md-ath-r-axis {
+    stroke: var(--md-border-strong);
+    stroke-linecap: round;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-r-head {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-linecap: round;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-r-band {
+    stroke: color-mix(in srgb, var(--md-fg-muted) 16%, transparent);
+    stroke-linecap: butt;
+    stroke-width: 8;
+  }
+
+  .md-ath-r-band-near {
+    stroke: color-mix(in srgb, var(--md-accent) 30%, transparent);
+  }
+
+  .md-ath-r-band-far {
+    stroke: color-mix(in srgb, var(--md-blue) 30%, transparent);
+  }
+
+  .md-ath-r-mark {
+    stroke: var(--md-accent);
+    stroke-dasharray: 3 3;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-r-dot {
+    fill: var(--md-accent);
+  }
+
+  .md-ath-r-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-ath-r-near {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+  }
+
+  .md-ath-r-ant {
+    fill: none;
+    stroke: var(--md-fg);
+    stroke-linecap: round;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* 谐振峰：同一个 f₀ 上的高 Q / 低 Q 两条曲线。 */
+  .md-ath-q-base {
+    stroke: var(--md-border-strong);
+    stroke-linecap: round;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-q-f0 {
+    stroke: var(--md-border-strong);
+    stroke-dasharray: 3 4;
+    stroke-opacity: .7;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-q-sharp {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-linecap: round;
+    stroke-width: 1.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-q-broad {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-q-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-ath-q-bw {
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-q-bw-sharp {
+    stroke: var(--md-accent);
+  }
+
+  .md-ath-q-bw-broad {
+    stroke: var(--md-blue);
+  }
+
+  /* 噪声温度：温标 + T 天线 / T 接收机 / T 系统 叠条。 */
+  .md-ath-n-scale {
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-tick {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-bar {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-bar-k {
+    fill: color-mix(in srgb, var(--md-green) 30%, transparent);
+    stroke: var(--md-green);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-bar-r {
+    fill: color-mix(in srgb, var(--md-blue) 26%, transparent);
+    stroke: var(--md-blue);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-bracket {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-linejoin: round;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-n-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  /* 互耦：两根天线 + 间距 d + 互耦弧。 */
+  .md-ath-c-ant {
+    stroke: var(--md-gold);
+    stroke-linecap: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-c-arm {
+    stroke: var(--md-gold);
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-c-arc {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-dasharray: 3 4;
+    stroke-opacity: .75;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-c-head {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-c-dim {
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-ath-c-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-ath-c-num {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+  }
+
+  /* ---------- 公式行 ---------- */
+  .md-ath-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 公式行列为面板右栏：右内距 14px 让分隔线贴到面板右内沿、文字仍离边 14px。 */
+  .md-ath-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 168px;
+    gap: var(--md-space-2);
+    align-items: start;
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2) 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  /* 实例行是有底色的背景块：左轨有自身 border 不贴左；右 / 下无 border，贴到面板内沿。 */
+  .md-ath-row[data-kind='example'] {
+    margin: 0 0 0 calc(-1 * var(--md-space-2));
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-2) var(--md-space-2);
+    border-left: 2px solid var(--ath-tone);
+    border-radius: 0;
+    background-color: color-mix(in srgb, var(--ath-tone) 5%, var(--md-surface-2));
+  }
+
+  /* 末行不与面板底边叠成双线：去掉底线，自身 14px 下内距贴到面板底内沿。 */
+  .md-ath-row:last-child {
+    padding-bottom: var(--md-panel-pad);
+    border-bottom: 0;
+  }
+
+  .md-ath-row-no {
+    color: var(--ath-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-ath-row-main {
+    min-width: 0;
+  }
+
+  .md-ath-row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-ath-row-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-ath-row-kind {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-ath-row[data-kind='example'] .md-ath-row-kind {
+    border-color: var(--ath-tone);
+    color: var(--ath-ink);
+  }
+
+  .md-ath-expr {
+    margin-top: var(--md-space-1);
+    color: var(--md-fg);
+    font-size: 17px;
+    line-height: 1.4;
+    letter-spacing: .01em;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ath-tex {
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ath-row p {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ath-cmp {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-ath-cmp-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-ath-cmp-item b {
+    color: var(--ath-ink);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ath-cmp-item i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-ath-cmp-item em {
+    margin-top: var(--md-space-0-5);
+    color: var(--md-fg);
+    font-size: 14px;
+    font-style: normal;
+  }
+
+  .md-ath-row-read {
+    align-self: center;
+    color: var(--ath-ink);
+    font-size: var(--md-text-xs);
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  /* ---------- 平板：页头纵排、理论台整宽；四节单列（仪器在上、公式行在下） ---------- */
+  @media (width < 1024px) {
+    .md-ath-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-ath-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-ath-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-ath-body {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-panel-pad) 0 0;
+    }
+
+    /* 单列：仪器卡仍带描边、左右各留 14px；公式行两侧贴到面板内沿。 */
+    .md-ath-inst {
+      margin: 0 var(--md-panel-pad) var(--md-panel-pad);
+    }
+
+    .md-ath-row {
+      padding-inline: var(--md-panel-pad);
+    }
+
+    /* 实例行左轨带自身 border：单列时左侧保持 14px 不贴边，右侧仍贴底。 */
+    .md-ath-row[data-kind='example'] {
+      margin-left: var(--md-panel-pad);
+      padding-left: 0;
+    }
+  }
+
+  /* ---------- 窄屏：理论台收成 2 × 2 读数 ---------- */
+  @media (width < 720px) {
+    .md-ath-bench-rows {
+      display: none;
+    }
+
+    .md-ath-bench-lite {
+      display: grid;
+    }
+  }
+
+  /* ---------- 640 以下：读法键落到正文下方；实例两栏改单列 ---------- */
+  @media (width < 640px) {
+    .md-ath-row {
+      grid-template-columns: 24px minmax(0, 1fr);
+      padding-inline: var(--md-panel-pad);
+    }
+
+    .md-ath-row-read {
+      grid-column: 2;
+      justify-self: start;
+      text-align: left;
+    }
+
+    .md-ath-cmp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-ath-expr {
+      font-size: 16px;
+    }
+  }
+}
+
+/* KaTeX 自带样式未分层（优先级高于 @layer components），长公式的换行覆盖只能写在层外，
+   并带现代风门禁避免影响像素风。与公式页 `.md-form-expr .katex` 同口径。 */
+html[data-ui-style="modern"] .md-ath-expr .katex {
+  font-size: 1.05em;
+  white-space: normal;
+}
+
+html[data-ui-style="modern"] .md-ath-expr .katex .base {
+  display: inline;
+  width: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

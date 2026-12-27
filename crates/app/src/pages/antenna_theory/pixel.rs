@@ -1,4 +1,4 @@
-//! 天线理论深化：近远场、Q 与带宽、G/T、互耦 —— 公式卡片。
+//! 像素风天线理论页：保留旧版「页头 + 4 段公式卡」。
 
 use ham_web_core::antenna_theory::THEORY_SECTIONS;
 use leptos::prelude::*;
@@ -6,11 +6,10 @@ use leptos::prelude::*;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
 use crate::i18n::t;
-use crate::util::set_title;
 
+/// 像素风天线理论页。
 #[component]
-pub fn AntennaTheoryPage() -> impl IntoView {
-  set_title("knowledge.antenna-theory");
+pub fn PixelAntennaTheoryPage() -> impl IntoView {
   // 本页自带页头、没套 KnowledgePage 外壳，正文译文得自己确保在拉。
   data::use_knowledge_i18n();
   view! {

@@ -1,8 +1,8 @@
 # S9 · 天线理论页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/antenna-theory`（标题「天线理论」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/antenna-theory`（标题「天线理论」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_antenna_theory`（`docs/design/modern/s9/src/pages/pg_antenna_theory.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ath-*` 段），
-> **产品页未改**（`crates/app/src/pages/antenna_theory.rs` 仍是页头 + 4 段公式卡；现代风 / 像素风同样未改）。
+> 现代风产品页已按 §11 落地（`crates/app/src/pages/antenna_theory/modern/`）；像素风保留旧版页头 + 4 段公式卡（`pixel.rs`）。
 > **功能基线**：`crates/app/src/pages/antenna_theory.rs` 的**现行全部功能**——页头标题「天线理论」/ 副标题
 > 「近远场边界 · Q 与带宽 · 噪声温度与 G/T · 互耦」；4 个 `(节标题, 公式列表)` 小节，共 **11 条**公式，
 > 每条含名称 / Unicode 表达式 / TeX 源 / 一句话说明（`crates/core/src/antenna_theory.rs::THEORY_SECTIONS`）；
@@ -444,7 +444,7 @@
 - 路由 `/antenna-theory`、`PageSignature::Read`、相关主题 4 条、站内搜索 12 条、33 组译文键不变；
 - KaTeX 的按需注入时机与回退策略不变；
 - 不写 URL、不落盘、不发请求；
-- 现代风 / 像素风产品页、`crates/core/src/antenna_theory.rs`、i18n 词典均未改。
+- 现代风 / 像素风产品页、`crates/core/src/antenna_theory.rs`、i18n 词典在设计板落板阶段均未改（后续产品落地见 §11）。
 
 **新增但不算能力的部分**：
 
@@ -516,7 +516,7 @@
 - [x] 读法键、四台仪器、四步读法均为可见标注的呈现派生，不改写任何读数；
 - [x] 页尾只标相关主题 4 条与「自测 0 题 · 不出现」，不复制题目、不画假按钮；
 - [x] 没有新增搜索 / 筛选 / 详情 / 输入 / 判分 / 收藏 / 存储 / 请求 / 外链；
-- [x] 产品页与 `crates/core/src/antenna_theory.rs` 未改。
+- [x] 设计板落板阶段产品页与 `crates/core/src/antenna_theory.rs` 未改（产品落地见 §11）。
 
 ### 8.2 版式与无障碍
 
@@ -588,3 +588,63 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 **类名前缀**：`.s9-ath-page` / `.s9-ath-head` / `.s9-ath-bench` / `.s9-ath-sec` / `.s9-ath-inst` /
 `.s9-ath-row` / `.s9-ath-expr` / `.s9-ath-tex` / `.s9-ath-cmp` / `.s9-ath-after` / `.s9-ath-layouts` /
 `.s9-ath-contract` / `.s9-ath-family`。所有类名只存在于设计板，不进入产品。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-27）
+
+现代风 `/antenna-theory` 已按本方案落成 S9「天线理论台」（THEORY BENCH），像素风保留旧版「页头 + 4 段公式卡」（`pixel.rs`）。维度保持与设计板一致（无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求），页尾「相关主题 4 条」由路由外壳追加；本路由不在 `topic_quiz::TOPIC_TOPS`，没有自测块、也不画假按钮。审核与验证见 §12，未提交变更审核与修复追踪见 [§12.1](#refactory-review)。
+
+- **文件与划分**：`crates/app/src/pages/antenna_theory/mod.rs` 按皮肤派发（只设标题 `knowledge.antenna-theory`；知识库词典各挂一次：现代风在 `modern/page.rs` 调 `data::use_knowledge_i18n()`，像素风在 `pixel.rs` 调一次）；旧 `antenna_theory.rs` 拆为 `pixel.rs`（`PixelAntennaTheoryPage`，保留原有页头 + 四节公式卡与 `data-tex`）。现代风拆为 `crates/app/src/pages/antenna_theory/modern/` 的 12 个文件（6 个视图文件 + `bench_glyph.rs` / `instrument_svg.rs` / `example_cmp.rs` 三个小组件 + `labels.rs` + `tests.rs` + `mod.rs`）：`page.rs`（页头与 01 同步挂载；02、03、04 各包 `Deferred`，占位 `29rem` / `23rem` / `20rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + 四步读法索引）、`bench.rs`（理论台：头行 / 四行结论 / 窄屏 2 × 2 读数 / 读图注）、`bench_glyph.rs`（40 × 24 四枚微字形）、`section_panel.rs`（四节面板：`ModernPanel` + H2 + 口径 + `.md-ath-body`）、`instrument.rs`（左仪器卡：头行 / 图 / 两条要点 / 读图注）、`instrument_svg.rs`（四台 300 × 132 仪器 SVG）、`formula_row.rs`（复用 `ModernKeyedTip`：F 编号 + 名称 + 类型徽标 + 表达式带 `data-tex` + TeX 源 + 说明 + 实例对照 + 读法键）、`example_cmp.rs`（按 core 稳定键取 F3 / F6 两栏对照）、`labels.rs`（计数、口径、词条键与读法键）、`tests.rs`（文案回归）、`mod.rs`（声明与重导出）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`ReadPath::FourStepsText`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id` + `flush=true`）、`ModernKeyedTip`（公式行复用，`boundary` 放类型徽标、`detail` 放表达式与 TeX 源、`after` 放实例对照；为其补可选的 `detail` / `after` 插槽与 `row_id` / `row_kind` 钩子，极化 / WSPR 既有调用 DOM 不变）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, core_text_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`；未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/antenna_theory.rs`，均有单测）：`THEORY_SECTIONS`（4 节 11 条公式）仍为唯一事实；每条公式带稳定 `key`（`far-field` / `example-2m-yagi` / `example-loop` 等 11 个唯一 slug）与 `TheoryFormulaKind::{Formula, Example}` 枚举（`as_str()` 输出 `formula` / `example`，供 `data-kind` 与样式）；新增 `TheorySectionMeta` / `THEORY_SECTION_META`（`no` 01–04、`key`、`tone`、英文小标 `en`、理论台符号 `bench`、仪器旗标 `flag`）、`theory_formula_count()`（11）、`theory_example_count()`（2，按 `TheoryFormulaKind::Example` 计数）、`theory_formula_kind()`（委托 `kind.as_str()`）、`theory_section_offset()`、`theory_formula_index()`、`theory_formula_id()`（`F1`–`F11`）。单测锁 4 节 meta 顺序与 [`THEORY_SECTIONS`] 一致、11 条扁平编号、稳定键唯一、实例只在 F3 / F6（`example-2m-yagi` / `example-loop`）、越界返回 `None`。
+- **i18n**：新增 60 条三语 `knowledge.ath-*` 词条（`ath-count-sections` / `ath-count-examples` 在 en / es 带复数变体）；读法键与实例对照按 core 稳定键命名（`ath-read-<slug>` / `ath-cmp-example-<slug>-{1,2}-{band,meta,val}`）；节标题不再单立词条（由 core 节标题 + `meta.no` / `meta.en` 组合，见 §12.1 ATH-2）；复用 `knowledge.antenna-theory`、`knowledge.antenna-theory-subtitle`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.dcm-formula-count`（`{} 公式`，替代重复的 `ath-count-formulas`）、`exam.formula-item-count`、`tools.bandwidth`（带宽）、`log.antenna`（天线，替代重复的 `ath-inst-noise-ant`）；知识库词典仍为原有 33 条正文（未新增原文）。已执行 `cargo make i18n-pack`（en / es 各 9,245 条）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/90-antenna-theory.css`（73 个 `md-ath-*` 类，其中 `md-ath-title-en` / `md-ath-count` 走共享页头规则），在 `kit.css` 注册；`09-page-head.css`（19 处页面名单 + 后缀 / 计数）与 `12-instrument.css`（6 处页面名单）加入 `.md-ath-page` 与 `md-ath-*`；`instrument_head.rs` 仪器页清单计入本页（48 页）；同步[类名索引](../../ui/modern-classes.md)（5,324 → 5,397 个类，256 → 257 组）与[现代风规范](../../ui/modern.md)（网格页头名单、47 → 48 仪器页、`.md-ath-*` 页面专属类行、固定比例小图表）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` / `KATEX · 按需` 签名徽标；四节面板 meta 的「原文照录 / 公式 · 原文照录」尾巴与设计脚注；导语里的「静态速查」与「页尾『相关主题』由路由外壳追加，本页没有自测块」；设计板专用的页尾位置 / 版式状态 / 数据契约 / 族级参考面板不进产品；理论台注与仪器读图注里的「原文」措辞改为「说明 / 公式 / 数值以公式为准」。保留读图提示（示意、不是计算器或读数、间距不代表真实比例、不是实测曲线或读数）、实例两栏对照、11 条读法键与 TeX 源。页尾相关主题 4 条仍由路由外壳追加、无自测块不画进页面。
+- **产品映射与取舍**：
+  - **标题与读法索引**：面板标题自带 `01`–`04` 序号，`interaction.css` 的 `read` 签名章节编号排除名单加入 `.md-ath-page`（否则 `h2::before` 的 `md-chapter` 计数器会再叠一层 `01`–`04`，标题前面出现重复数字）；面板标题走 `ModernPanel` 的 `H2`；公式名称与读法键分别走 `ModernKeyedTip` 的 tag / key（`span`，与设计板一致，保留读屏可读文本）；四步读法沿用共享 `ModernReadPath` 的 `FourStepsText`（读法名由 core 小节 meta 键取三语词条）；设计板的整块底板样式（上分隔线 + 表面 2 档浅底、条目不带胶囊描边）由本页 CSS 收紧；`<720` 两列两行并隐藏读法索引标签（共享规则）。
+  - **理论台**：桌面右栏 340px（设计值 340），`<1024` 落到导语 / 读法之后铺满整宽（共享网格页头规则，`grid-row: 5` + 24px 栏距）；四行微字形为 40 × 24 固定图标（不重绘），`<720` 收成 2 × 2 读数并隐藏四行。四枚微字形与四台仪器的 SVG 文本均为固定符号，不翻译。
+  - **四台仪器不重绘**：300 × 132 固定比例小图（`max-width: 300px; height: auto`，盒宽锁 viewBox 比例、`flex` 居中；`<1024` 卡片铺满整宽、图仍锁 300px 等比缩小，无横向拉伸）；去掉设计板 `<1024` 的 `.s9-ath-inst { max-width: 460px }` 居中限宽（按现代风规范「右栏卡片窄屏铺满」）；SVG `aria-hidden`，两条要点 `role="list"` + 读图注承担说明。
+  - **公式行与 KaTeX**：`F1`–`F11` 由 core 扁平序号派生；行复用共享 `ModernKeyedTip`（与极化 / WSPR 的要点台账同一套 DOM 与间距，`boundary` 放类型徽标、`detail` 放表达式与 TeX 源、`after` 放实例对照，`label_text=core_text_tracked` 同时解析知识库名称 / 说明与界面读法键），`FORMULA` / `EXAMPLE` 徽标固定 ASCII；表达式带 `data-tex`（`kt_tracked` 挂译文，KaTeX 可用时按需渲染、不可用保留 Unicode 回退）；TeX 源 10.5px 等宽小字 `aria-hidden`；层外补 `.md-ath-expr .katex` 换行规则（带 `html[data-ui-style="modern"]` 门禁，与公式页同口径）。实例行独立底色 + 左侧 2px 色轨 + 两栏对照（F3 2m / 20m 八木、F6 7 MHz / 小环天线，`<640` 单列）。
+  - **背景块贴边（14px 规则）**：面板正文贴边（`flush=true`），`.md-ath-body` 只留上 / 左 14px；公式行的上下分隔线贴到面板右内沿（`<1024` 单列两侧贴边，行内距 14px）；实例行底色方块右 / 下贴到面板内沿、左轨带自身 2px border 保持 14px；末行去掉底线并用自身 14px 下内距贴到面板底内沿；仪器卡（带描边）保持 14px。
+  - **断点归一化**：设计板 `max-width: 1024 / 720 / 640 / 480` 对应产品 `(width < 1024 / 720 / 640 / 480)`，`≥1024` 为桌面双栏页头 + 300px 仪器列（设计板 1024 单列并入产品 1024 桌面档）；标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 22）。
+  - **中文最小字号**：含汉字小字走 `--md-text-*`（zh 抬到 12px 起）；`F1`–`F11` 编号、徽标、TeX 源、英文小标与 SVG 图内文字保持设计字号（10–11px）。
+  - **占位实测**：02、03、04 各包 `Deferred`（`29rem` / `23rem` / `20rem`）；开发构建三语 × 14 档实测最低 481 / 387 / 327px（中文 1440），占位低于实测下限（464 ≤ 481、368 ≤ 387、320 ≤ 327）。
+- **页尾边界**：`RelatedTopics`（4 条）由路由外壳追加；`/antenna-theory` 不在 `topic_quiz::TOPIC_TOPS`，不出现自测块，不画假按钮。
+
+<a id="review"></a>
+
+## 12. 产品审核与验证（2026-12-27）
+
+- 静态守卫：`cargo make fmt-check check-ui check-structure i18n-pack i18n-check` 分项通过（`check-ui` 23 条规则 + 2 份封闭清单、现代风类名反向索引；`check-structure` 7 条逐行规则 + 结构检查 26 项全绿；类名索引 5,397 个；90 个 kit 分片与 `@import` 一一对应）。
+- 行为验证：`e2e/tests/antenna_theory_modern.spec.ts` 在 3000 端口热更新（现代风）上 **11 项通过** —— 页头 / 理论台 / 四节仪器 / F1–F11 公式行与两栏对照 / KaTeX 11 条、三语 × 13 档宽度（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320）零横向溢出与版式断言、Deferred 分批挂载与占位（464 / 368 / 320 ≤ 实测 481 / 387 / 327）、axe 暗 / 亮 × 1440 / 390 与 es 1440 无违规、像素风旧版冒烟（与 `p3.spec.ts` 公式 KaTeX 用例兼容）。
+- 审核整改（2026-12-27）：
+  - **公式行改用共享 `ModernKeyedTip`**：`knowledge_parts::ModernKeyedTip` 补可选 `detail` / `after` 插槽与 `row_id` / `row_kind` 钩子（极化 / WSPR 既有调用 DOM 不变），`formula_row.rs` 不再自建 `li` 行结构；类型徽标走 `boundary`、表达式 + TeX 源走 `detail`、实例对照走 `after`，`label_text=core_text_tracked` 解析知识库名称与界面读法键。
+  - **背景块贴边（14px 规则）**：四节面板正文贴边（`flush=true`），`.md-ath-body` 只留上 / 左 14px、右 / 下交给分隔线与末行 14px 内距；公式行右内距 14px 让上下分隔线贴到面板右内沿（`<1024` 单列两侧贴边）；实例行底色右 / 下贴到面板内沿、左轨带自身 border 在单列保持 14px；末行去掉底线并 14px 贴底；仪器卡（带描边）四向保持 14px。e2e 三语 × 13 档宽度逐档断言各边间距（几何实测：右 / 下贴边间隙 0、分隔线左 / 右贴边、实例底色右内距 14、末行 `border-bottom: 0` 且 `padding-bottom: 14px`、仪器卡左 / 右 14px）。
+  - **去掉重复序号**：`read` 签名会自动给 `h2` 加 `::before` 章节号（`md-chapter` 计数器）；本页面板标题已含 `01`–`04`，在 `interaction.css` 的两条 `read` 规则排除名单加入 `.md-ath-page`，并在 e2e 三语 × 13 档版式断言 `::before` 的 `content` 为 `none`。
+  - **复验**：`cargo make check-ui check-structure` 重跑通过；`antenna_theory_modern.spec.ts` 全套 11 项重跑通过（含新增贴边断言）；`cargo make ci` 终检通过（68 项资源均在预算内；体积增量与基线见 [performance.md](../../engineering/performance.md) §5.2：主包 wasm br 3,294,941 B / 样式表 br 151,596 B / JS 胶水 16,810 B / sw.js 5,247 B，预算上限不变）。
+- 三语：zh / en / es 60 条 `knowledge.ath-*` 由 `tests.rs` 校验 source 词典一致、无设计期说明、无残留中文；知识库词典沿用原有 33 条正文；节标题取 core 原文，见 §12.1 ATH-2。
+
+<a id="refactory-review"></a>
+
+## 12.1 未提交变更审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD `f46e42d9` 的工作区变更（审核时 33 个已暂存文件，+3419 / −56；本次修复在同一组文件内调整，`crates/core/src/antenna_theory.rs`、`crates/app/src/pages/antenna_theory/modern/{labels.rs,formula_row.rs,example_cmp.rs,tests.rs}`、`data/i18n/{zh,en,es}/knowledge.json`、`e2e/tests/antenna_theory_modern.spec.ts`、设计文档 / 性能文档 / 预算）。
+> 依据：refactory-review（只读审核 + 修复轮）。主路径（页头理论台、四步读法、01–04 四节仪器与 F1–F11 公式行、实例两栏对照、KaTeX、像素风旧页）已走通。未发现 P1 / P2；发现 P3 × 2（ATH-1、ATH-2），全部关闭。
+> 状态：`待修` → `已修` / `已登记`（不改，写明理由）。全部关闭后本节只保留作为落地记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| ATH-1 | 低（P3） | `crates/core/src/antenna_theory.rs`、`crates/app/src/pages/antenna_theory/modern/{labels.rs,formula_row.rs,example_cmp.rs,tests.rs}`、`data/i18n/{zh,en,es}/knowledge.json` | 读法键按 `F1`–`F11` 字符串、两栏对照按 `F3` / `F6` 字符串硬编码，实例类型靠名称中文前缀「实例」判定；任意重排 `THEORY_SECTIONS` 会让读法键 / 两栏对照静默挂到别的公式（只有 e2e 中文逐字断言能兜底）。`tests.rs` 的 `example_cmp_keys(id).is_some() == (id == "F3" \|\| id == "F6")` 是同义反复，未与 `kind` 绑定 | `TheoryFormula` 新增稳定 `key`（`far-field` / `example-2m-yagi` / `example-loop` 等 11 个唯一 slug）与 `TheoryFormulaKind::{Formula, Example}` 枚举（`as_str()` 输出 `formula` / `example` 供 `data-kind`），`theory_formula_kind` 改为委托 `kind.as_str()`；`labels.rs` 的 `formula_read_key` / `example_cmp_keys` 改按 `formula.key` 匹配，`formula_row.rs` / `example_cmp.rs` 传稳定键；23 条三语词条改为语义 slug（`ath-read-f*` → `ath-read-<slug>`、`ath-cmp-f3/f6-*` → `ath-cmp-example-*`）；`tests.rs` 逐条遍历 core 断言读法键存在且唯一、两栏对照与 `TheoryFormulaKind::Example` 一致、未知键返回 `None`、非实例键无对照 | 已修 |
+| ATH-2 | 低（P3） | `crates/app/src/pages/antenna_theory/modern/labels.rs`、`data/i18n/{zh,en,es}/knowledge.json`、`crates/core/src/antenna_theory.rs`、`e2e/tests/antenna_theory_modern.spec.ts` | 四节面板标题在界面词典里整句硬编码（`01 近场 / 远场边界 / NEAR–FAR` 等），未从 `THEORY_SECTIONS` 的节标题派生；`TheorySectionMeta.en` 重复存了英文小标但产品代码从未读取（只被 core 单测检查非空）；core 节标题改名时产品标题与 `tests.rs` 字面量断言都不会失败 | 节标题改为 `meta.no` + `kt_tracked(THEORY_SECTIONS[i].0)` + `meta.en` 组合（zh `01 近场 / 远场边界 / NEAR–FAR`；en `01 Near / far field boundary / NEAR–FAR`；es `01 Límite de campo cercano / lejano / NEAR–FAR`），删除 `ath-sec-*-title` 4 条三语词条（`knowledge.ath-*` 64 → 60，三语各 9,249 → 9,245 条），`TheorySectionMeta.en` 参与渲染；单测断言标题以 `meta.no` 开头、包含 core 节标题、以 `/ {meta.en}` 结尾；e2e en / es `secTitles` 同步为组合文案（zh 不变） | 已修 |
+
+### 12.1.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测。ATH-1、ATH-2 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风类名反向索引）、`cargo make check-structure`（7 条逐行规则 + 26 项结构检查、类名索引 5,397 个、90 个 kit 分片与 `@import` 一一对应、文档内链可解析）、`cargo make i18n-pack`（en / es 各 9,245 条）与 `i18n-check`（三语 7,035 key 覆盖率 100%，zh / en / es 各 9,245 条，中文释义唯一，无死条目、无编号 slug）、`cargo make e2e-check`（495 条 journey）均通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core` **2,434 + 3 / 4 / 6 项**通过（含 `formula_ids_and_kinds_follow_the_source_rows` 的稳定键唯一与 `example-2m-yagi` / `example-loop` 断言）；`cargo test -p ham-web-app antenna_theory` **3/3**（`section_and_formula_labels_resolve_for_every_row` 改为按 core 条目断言读法键唯一、两栏对照与 `TheoryFormulaKind::Example` 一致、节标题含 core 节标题与 `meta.en`）。
+- **行为验证（开发服 3000）**：按 `docs/engineering/testing.md` ① 与天线调试 §11.1.1 的口径，先把 `dist/data/knowledge-i18n/{en,es}.json` 拷入 `target/dev-dist/data/knowledge-i18n/`（`trunk serve` 不跑 `postbuild`，默认请求会拿到 `index.html`，属已知 dev 假红）；随后 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/antenna_theory_modern.spec.ts --workers=1` **11/11**（结构、三语 × 13 档版式与溢出、Deferred 分批与占位、5 组 axe、像素风旧页冒烟；en / es 节标题为组合文案，es 1440 axe 通过）。
+- **全量门禁与体积**：`cargo make build-web` + `cargo make size-check` 通过（68 项资源均在预算内）。release 实测：主包 wasm raw 13,216,599 → **13,216,822 B（+223 B）**，br 3,294,941 → **3,295,914 B（+973 B ≈ +1.0 KiB）**；样式表 raw / br 不变（**1,808,662 B / 151,596 B**）；JS 胶水 br **16,810 B** 不变；`sw.js` br 5,247 → **5,248 B（+1 B）**；`decode-worker.js` br 2,896 B 不变。预算上限保持 wasm **3,300,000 B**（余量 4,086 B ≈ 0.12%）/ 样式表 **152,000 B**（余量 404 B ≈ 0.27%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.3 已同步。未重跑全量 `cargo make ci` 与全量 e2e（本轮按受影响范围跑守卫与单 spec；收口以 `cargo make ci` 为准）。
