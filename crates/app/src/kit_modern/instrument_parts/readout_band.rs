@@ -60,8 +60,13 @@ pub enum ReadoutLayout {
 }
 
 /// 四项等权的规模读数；标签优先时同步调整朗读顺序，不能只用 CSS 换行序。
+/// `tones` 可换四格的色序（默认 `蓝 / 行动橙 / 金 / 绿`），不传时沿用共享色序。
 #[component]
-pub fn ModernReadoutBand(layout: ReadoutLayout, readings: [BandReading; 4]) -> impl IntoView {
+pub fn ModernReadoutBand(
+  layout: ReadoutLayout,
+  #[prop(optional_no_strip)] tones: Option<[&'static str; 4]>,
+  readings: [BandReading; 4],
+) -> impl IntoView {
   let variant = match layout {
     ReadoutLayout::Inline => "inline",
     ReadoutLayout::Stacked => "stacked",
@@ -69,6 +74,7 @@ pub fn ModernReadoutBand(layout: ReadoutLayout, readings: [BandReading; 4]) -> i
     ReadoutLayout::Measured { .. } => "measured",
     ReadoutLayout::LabelFirst => "label-first",
   };
+  let tone_list = tones.unwrap_or(["blue", "accent", "gold", "green"]);
   let list = matches!(layout, ReadoutLayout::Inline | ReadoutLayout::Stacked);
   let mono_value = !matches!(layout, ReadoutLayout::Measured { .. });
   let compact = matches!(layout, ReadoutLayout::Measured { compact: true });
@@ -86,7 +92,7 @@ pub fn ModernReadoutBand(layout: ReadoutLayout, readings: [BandReading; 4]) -> i
     >
       {readings
         .into_iter()
-        .zip(["blue", "accent", "gold", "green"])
+        .zip(tone_list)
         .map(|(reading, tone)| {
           let BandReading { value, unit, label, note } = reading;
           let number = view! { <b class=mono_value.then_some("md-mono")>{value}</b> };

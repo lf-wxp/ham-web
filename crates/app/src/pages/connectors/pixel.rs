@@ -1,15 +1,14 @@
-//! 线材与连接器速查。
+//! 像素风线材与连接器页：保留旧版「两张表 + 三段要点」。
 
 use ham_web_core::connectors::{CABLES, CONNECTORS, FAULTS, INSTALL_TIPS, SELECTION_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
+/// 像素风线材与连接器页。
 #[component]
-pub fn ConnectorsPage() -> impl IntoView {
-  set_title("knowledge.cables-and-connectors");
+pub fn PixelConnectorsPage() -> impl IntoView {
   view! {
     <KnowledgePage
       title=move || t("knowledge.cables-and-connectors")

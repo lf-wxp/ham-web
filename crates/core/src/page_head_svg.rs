@@ -2618,6 +2618,68 @@ pub fn nvis_disc_geometry(display_width: f64) -> NvisDiscGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 线材与连接器：接头剖面
+// ---------------------------------------------------------------------------
+
+/// 接头剖面原稿 viewBox 宽高（与 `93-connectors.css` / 设计板一致）。
+pub const CN_CROSS_VIEW_WIDTH: f64 = 340.0;
+/// 原稿 viewBox 高度。
+pub const CN_CROSS_VIEW_HEIGHT: f64 = 150.0;
+/// 显示高度上限。
+pub const CN_CROSS_MAX_HEIGHT: f64 = 150.0;
+
+/// 接头剖面的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct CnCrossGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 线材与连接器页头接头剖面：左侧外护套与编织屏蔽、中间介质与中心针、右侧接头外壳、
+/// 压接点与防水端面。
+///
+/// 宽度超过 340 时 viewBox 按 150px 高度上限横向展开：外护套、屏蔽、介质与中心针沿轴向
+/// 拉长，接头外壳 / 螺母 / 压接点 / 防水端面整体右移（右缘距右边界 38，中心针伸出 2），
+/// 压接点半径保持 4 不变。只画相对位置，不按实物比例，也不是任何具体型号的工程图。
+#[must_use]
+pub fn cn_cross_geometry(display_width: f64) -> CnCrossGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    CN_CROSS_VIEW_WIDTH,
+    CN_CROSS_VIEW_HEIGHT,
+    CN_CROSS_MAX_HEIGHT,
+  );
+  let delta = vw - CN_CROSS_VIEW_WIDTH;
+  let shell_x = 198.0 + delta;
+  let nut_x = 214.0 + delta;
+  let face_x = 302.0 + delta;
+  let markup = format!(
+    concat!(
+      r#"<rect class="md-cn-xs-jacket" x="10" y="46" width="{jacket_w}" height="58" rx="7"></rect>"#,
+      r#"<rect class="md-cn-xs-braid" x="18" y="52" width="{braid_w}" height="9" rx="2"></rect>"#,
+      r#"<rect class="md-cn-xs-braid" x="18" y="89" width="{braid_w}" height="9" rx="2"></rect>"#,
+      r#"<rect class="md-cn-xs-diel" x="18" y="64" width="{diel_w}" height="22"></rect>"#,
+      r#"<rect class="md-cn-xs-pin" x="18" y="71" width="{pin_w}" height="8" rx="4"></rect>"#,
+      r#"<rect class="md-cn-xs-shell" x="{shell_x}" y="38" width="104" height="74" rx="8"></rect>"#,
+      r#"<rect class="md-cn-xs-nut" x="{nut_x}" y="38" width="18" height="74"></rect>"#,
+      r#"<line class="md-cn-xs-face" x1="{face_x}" y1="30" x2="{face_x}" y2="120"></line>"#,
+      r#"<circle class="md-cn-xs-crimp" cx="{shell_x}" cy="84" r="4"></circle>"#,
+    ),
+    jacket_w = num(196.0 + delta),
+    braid_w = num(188.0 + delta),
+    diel_w = num(200.0 + delta),
+    pin_w = num(286.0 + delta),
+    shell_x = num(shell_x),
+    nut_x = num(nut_x),
+    face_x = num(face_x),
+  );
+  CnCrossGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(CN_CROSS_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -4066,6 +4128,75 @@ mod tests {
         .markup
         .contains(r#"<path class="md-nvis-beam-head" d="M145 18l5-9 5 9z"></path>"#)
     );
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn cn_cross_geometry_keeps_base_layout_at_natural_width() {
+    let base = cn_cross_geometry(200.0);
+    assert_eq!(base.view_box, "0 0 340 150");
+    assert!(base.markup.contains(
+      r#"<rect class="md-cn-xs-jacket" x="10" y="46" width="196" height="58" rx="7"></rect>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<rect class="md-cn-xs-pin" x="18" y="71" width="286" height="8" rx="4"></rect>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<rect class="md-cn-xs-shell" x="198" y="38" width="104" height="74" rx="8"></rect>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<line class="md-cn-xs-face" x1="302" y1="30" x2="302" y2="120"></line>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-cn-xs-crimp" cx="198" cy="84" r="4"></circle>"#)
+    );
+    assert_eq!(base.markup.matches("md-cn-xs-braid").count(), 2);
+    assert_eq!(cn_cross_geometry(0.0), base);
+    assert_eq!(cn_cross_geometry(f64::NAN), base);
+    assert_eq!(cn_cross_geometry(340.0).view_box, "0 0 340 150");
+  }
+
+  #[test]
+  fn cn_cross_geometry_extends_cable_and_shifts_the_connector_when_wide() {
+    let base = cn_cross_geometry(340.0);
+    let wide = cn_cross_geometry(600.0);
+    assert_eq!(wide.view_box, "0 0 600 150");
+    // 线缆沿轴向拉长（+260），高度不变。
+    assert!(wide.markup.contains(
+      r#"<rect class="md-cn-xs-jacket" x="10" y="46" width="456" height="58" rx="7"></rect>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<rect class="md-cn-xs-diel" x="18" y="64" width="460" height="22"></rect>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<rect class="md-cn-xs-pin" x="18" y="71" width="546" height="8" rx="4"></rect>"#
+    ));
+    // 接头外壳 / 螺母 / 防水端面整体右移，宽度不变；压接点半径保持 4。
+    assert!(wide.markup.contains(
+      r#"<rect class="md-cn-xs-shell" x="458" y="38" width="104" height="74" rx="8"></rect>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<rect class="md-cn-xs-nut" x="474" y="38" width="18" height="74"></rect>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<line class="md-cn-xs-face" x1="562" y1="30" x2="562" y2="120"></line>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-cn-xs-crimp" cx="458" cy="84" r="4"></circle>"#)
+    );
+    assert_eq!(wide.markup.matches("md-cn-xs-braid").count(), 2);
     assert_ne!(wide.markup, base.markup);
   }
 }

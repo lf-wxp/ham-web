@@ -1,8 +1,9 @@
 # S9 · 线材与连接器页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/connectors`（标题「线材与连接器」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_connectors`（`docs/design/modern/s9/src/pages/pg_connectors.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-cn-*` 段），
-> **产品页未改**（`crates/app/src/pages/connectors.rs` 仍是「两张表 + 三段要点」的无状态速查页；现代风 / 像素风同样未改）。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/connectors`（标题「线材与连接器」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_connectors`（`docs/design/modern/s9/src/pages/pg_connectors.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-cn-*` 段）；
+> 现代风产品页已按 §11 落成 S9「连接工作台」（`crates/app/src/pages/connectors/`），像素风保留旧版「两张表 + 三段要点」（`pixel.rs`）。
+> **产品审核与验证**：§11 是落地记录、§12 是审核与验证；产品规范以 [`docs/ui/modern.md`](../../ui/modern.md) 为准。
 > **功能基线**：`crates/app/src/pages/connectors.rs` 的**现行全部功能**——页头标题「线材与连接器」/ 副标题
 > 「电缆选型 · 射频连接器 · 安装与故障」；`CONNECTORS` 9 条（型号 / 阻抗与频率上限 / 特点与用途）；
 > `CABLES` 7 条（型号 / 结构与屏蔽 / 选型建议）；`SELECTION_TIPS` 6 条；`INSTALL_TIPS` 5 条；`FAULTS` 5 条；
@@ -727,3 +728,57 @@ node -e "const {chromium}=require('./e2e/node_modules/playwright');(async()=>{co
 `.s9-cn-conn` / `.s9-cn-cables` / `.s9-cn-cable` / `.s9-cn-work` / `.s9-cn-select` / `.s9-cn-step` /
 `.s9-cn-faults` / `.s9-cn-fault` / `.s9-cn-order` / `.s9-cn-after` / `.s9-cn-layout` / `.s9-cn-contract` /
 `.s9-cn-family`。所有类名只存在于设计板，不进入产品。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-27）
+
+现代风 `/connectors` 已按本方案落成 S9「连接工作台」（CONNECTOR BENCH）：页头（身份 + 接头剖面 + 安装五步速览）→ 4 项读数 → 01 接头册 → 02 电缆册 → 03 工艺台 → 04 故障台。像素风保留旧版「两张表 + 三段要点」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」由路由外壳追加，本页不画。审核与验证见 §12。
+
+- **文件与划分**：`crates/app/src/pages/connectors/mod.rs` 按皮肤派发（`set_title("knowledge.cables-and-connectors")`；现代风派发前调一次 `data::use_knowledge_i18n()`，两套皮肤共用同一组 core 常量）；旧 `crates/app/src/pages/connectors.rs` 拆为 `pixel.rs`（`PixelConnectorsPage`，旧 `KnowledgePage` + 两张表 + 三段要点不变）。现代风拆为 `crates/app/src/pages/connectors/modern/` 的 22 个文件（一文件一组件）：`page.rs`（页头、读数与 01 同步挂载；02 / 03 / 04 各包 `Deferred`，占位 `60rem` / `50rem` / `23rem`）、`head.rs`（`ModernInstrumentHead` + 范围说明 + `ModernReadPath::FourSteps`）、`head_side.rs`、`xsection.rs`（剖面卡片：头行 / SVG / 5 项图例 / 读图注）、`xsection_svg.rs`（`use_svg_width` + `cn_cross_geometry`）、`steps_mini.rs`、`readouts.rs`（`ModernReadoutBand` `Inline` + 自定义色序 `tones`）、`connectors_panel.rs` / `conn_group.rs` / `conn_row.rs`（01 接头册三组 9 行 + 上限条）、`cables_panel.rs` / `cable_group.rs` / `cable_row.rs`（02 电缆册三组 7 行 + 外径条 / 结构读数）、`work_panel.rs` / `select_card.rs` / `install_step.rs`（03 工艺台）、`faults_panel.rs` / `fault_card.rs` / `order_block.rs`（04 故障台）、`labels.rs`（摘词 → 词条键映射与本地化数字）、`tests.rs`、`mod.rs`。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`FourSteps`）、`ModernDomainTag`、`ModernReadoutBand`（`Inline`；新增可选 `tones` 参数，默认色序不变）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id` + `flush`）、`ModernPanelFoot`、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n, core_text_tracked}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`、`ham_web_core::feedline::feedline_number`（西语小数逗号）；未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/connectors.rs`，均有单测）：`CONNECTORS` / `CABLES` / `SELECTION_TIPS` / `INSTALL_TIPS` / `FAULTS` 仍是唯一事实；新增 `ConnectorGroup` / `CableGroup`、`CONNECTOR_META`（耦合方式摘词）、`ConnectorBenchRow` / `connector_bench_row`（按规格串摘出频率上限与 GHz、分组、耦合词）、`CONNECTOR_ORDER` / `connector_position_no`（50 Ω → 75 Ω → 非射频，组内上限升序，编号 01–09 为页面顺序）、`parse_limit_ghz`、`connector_limit_pct`（0.3–18 GHz 对数，0 / 29 / 63 / 79 / 88 / 100）、`CABLE_META`、`CableBenchRow` / `cable_bench_row`（分组 / 阻抗 / 外径 / 结构 / 柔性摘词）、`cable_outside_diameter`、`cable_od_pct`（0–10 mm 线性）、`CnTipMeta` 与 `SELECTION_META` / `INSTALL_META` / `FAULT_META`、`FaultOrderMeta` / `FAULT_ORDER`（四站）、`cn_tip_count()`（16）、`cn_segment_count()`（64）；`crates/core/src/page_head_svg.rs` 新增 `CN_CROSS_VIEW_WIDTH`（340）/ `CN_CROSS_VIEW_HEIGHT`（150）/ `CN_CROSS_MAX_HEIGHT`（150）、`CnCrossGeometry` 与 `cn_cross_geometry()`（宽度超过 340 时 viewBox 按 150px 高度上限展开，线缆沿轴向拉长、外壳 / 螺母 / 防水端面整体右移、压接点 `r=4` 与外壳宽 104 不变；单测锁自然宽度与 600px 重绘）。
+- **i18n**：新增 136 条三语 `knowledge.cn-*` 词条（`i18n-pack` 重跑，en / es 各 9,580 条），复用 19 条既有词条（`knowledge.wspr-segment-count`、`knowledge.dm-kind-count`、`knowledge.fl-readout-lines-sub`、`knowledge.fl-readout-related`、`knowledge.fl-readout-aria`、`knowledge.fl-readpath-aria`、`knowledge.pol-readpath-label`、`knowledge.fl-group-coax50` / `-coax50-en` / `-coax75-en` / `-balanced` / `-balanced-en`、`knowledge.fl-kind-very-thin-coax`、`contest.freq`、`tools.position`、`diy.instrument-multimeter`、`knowledge.amt-read-quarter`、`knowledge.cables-and-connectors` / `knowledge.cable-selection-rf-connectors`）；`knowledge.cn-count-*` 与 `dm-kind-count` 在 en / es 配 `one / other`；范围说明与读数说明里的数字与分组计数由 core 派生值填进模板，译文不写死数字；`CONNECTORS` / `CABLES` / 16 条要点仍走 `kt_tracked` 挂知识库词典。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/93-connectors.css`（84 个 `md-cn-*` 类，`md-cn-page` 40 处声明），在 `kit.css` 注册；`09-page-head.css` 的 19 处网格页头页面名单 + 后缀名单 + 2 处计数名单加入 `.md-cn-page` / `.md-cn-title-en` / `.md-cn-count`；`12-instrument.css` 6 处页面名单加入 `.md-cn-page`；`interaction.css` 的 `read` 签名章节编号排除名单 2 处加入 `.md-cn-page`；`instrument_head.rs` 仪器页清单 50 → 51（列表加「线材与连接器」）；同步 `docs/ui/modern-classes.md`（5,627 → 5,711 个类，259 → 260 组）、`docs/ui/modern.md`（网格页头名单、51 张仪器页、页头 SVG 表新增 `.md-cn-xs-svg` 行、`.md-cn-*` 页面专属类行）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`（设计板 1025 → 1024、360 并入 480）；标题沿用共享仪器页 30 / 26 / 24px；`<720` 读法索引沿用共享 `four-steps` 两列并收起 `READ PATH` 标签。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` 签名徽标、01–04 面板的来源 / 派生 / 逐字照录脚注与设计板专用面板（页尾位置 / 版式状态 / 数据契约 / 族级参考）；面板 meta 只留可读计数（`9 种 · 3 组`、`7 种 · 3 组`、`6 条选型 + 5 步安装`、`4 故障 + 1 排查顺序`）；范围说明改写为「只做速查…」并指向 `/feedline` 与 `/tools#feedline-loss`；读数第四条说明改写为实际相关主题名；组头小注与列头去「原文」措辞；面板脚注只留读图提示（对数上限条、外径条 0–10 mm 线性与 75 Ω / 平衡线不补数、360° 环接与自融胶带 + 热缩管两处工艺重点）；04 不设脚注；保留读图注（剖面示意不按实物比例）、上限条刻度与排查顺序。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 四组计数 `9 接头 · 7 电缆 · 16 条工艺 · 64 段文字` / 副标题；范围说明与四档读法索引放 `children` 的 `.md-cn-head-main`；右栏 340px 为领域标签 `50 Ω / 75 Ω` + 接头剖面卡片 + 安装五步速览（`<1024` 纵向依次为：读法索引与范围说明（`.md-cn-head-main` 第 4 行）→ 右栏（`.md-page-head-actions` 第 5 行，`margin-top` 24px / `<720` 14px）铺满整宽）。剖面 SVG 走 `use_svg_width` + `cn_cross_geometry`，`width: 100%; height: auto` 封顶 150px，与设计板 `responsive-svg.js` 的 `drawCnCross` 同口径；SVG `aria-hidden="true" focusable="false"`。
+  - **01 / 02 面板**：走 `ModernPanel`（`H2` + `flush`），组容器与行按设计板 `minmax(0,1fr) / 236px`（`<1024` 200px、`<720` 单列隐藏列头）；上限 / 外径条 6px、`aria-hidden="true"`，数值写在旁边的文本里；RCA 虚线空轨道 + 「不画上限条」。设计板原 `.s9-cn-groups` 整体内缩 16px，产品按共用面板的 14px 贴边规则改为列表型分隔线（组间隔线、列头线、行底线与 03 工序行上分隔线）贯通面板左右内沿，内容左右内距走 `--cn-pad`（14px、`<640` 12px）。
+  - **03 / 04 面板**：03 工艺台走 `ModernPanel`（`H2` + `flush`）：选型卡 2 列（`<900` 单列）、安装工序单 34px 编号列 + 正文与摘词 chips（工序行上分隔线贯通面板左右内沿）；04 故障台走 `ModernPanel` 默认四向 14px 正文内距（不 `flush`）：故障卡 2 列（`<640` 单列）、四站排查顺序桌面横排（1px 线 + 三角箭头）、`<720` 纵排（向下箭头），`role="list"` / `role="listitem"`；04 面板标题为 `H2`、故障卡标题为 `h3`。
+  - **读数带**：`ModernReadoutBand` 的 `Inline` 版式（26px 数字、`<1024` 2 × 2、`<480` 22px 与 8px 内距），新增可选 `tones` 参数指定蓝 / 金 / 绿 / 行动橙色序，未传时沿用共享默认色序。
+  - **中文小字号**：设计板 10px 的「选型」「不画上限条」等含汉字小字改走 `--md-text-3xs`（中文 12px 起、英西 10px）；纯编号 / 英文小标 / 刻度保持 10–11px。
+  - **占位实测**：02 电缆册 `60rem`（960 ≤ 995.6px）、03 工艺台 `50rem`（800 ≤ 831.0px）、04 故障台 `23rem`（368 ≤ 419.5px）；2026-12-27 开发构建三语 × 13 档实测记录于 [performance.md](../../engineering/performance.md) §2；`connectors_modern.spec.ts` 用 `MutationObserver` 守首帧挂页头 / 读数 / 01、02–04 晚于首帧与首帧占位 `[960, 800, 368]`。
+  - **页尾边界**：`TopicQuiz`（3 题）与 `RelatedTopics`（3 条）仍由路由外壳追加，不画进页面；本页无页面级动作 / 循环动画。
+  - **对齐与共享取舍**：列头 / 接头行 / 电缆行两列间距 18px 按设计板取值（无对应 token，用字面值）；上限 / 外径条圆角走共享 `--md-r-xs`（4px，设计板 3px，`check-ui` 圆角阶梯守卫禁止字面 px）；标题后缀 `md-cn-title-en` 沿用共享仪器页 11px（设计板 10.5px）；面板内容内距 14px（`<640` 12px）对设计板 16px 是共用面板的贴边规则取舍（见上 01 / 02 与 03 / 04 面板两条）。
+
+---
+
+<a id="review"></a>
+
+## 12. 产品审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD 的未提交变更（44 个文件，+5,347 / −57；线材与连接器现代风落地）。审核一轮（P1-1…P3-7）：产品文案、core 派生、i18n、无障碍、组件复用通过；两个 P1 与一处文档锚点关闭后，本节保留为落地记录。
+> 状态：`待办` → `已修` / `已登记`（不改，写明理由）。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| P1-1 | 高 | `crates/app/style/modern/kit/93-connectors.css` `<1024`；`e2e/tests/connectors_modern.spec.ts` | 窄屏页头顺序与原型相反：`.md-page-head-actions` 第 4 行、`.md-cn-head-main` 第 5 行，右栏（领域标签 + 剖面 + 五步速览）跑到范围说明与读法索引之上；§11 / `modern.md` 写「落到读法索引之后」却列相反行号；e2e 的 `headGap` 用 `head-main.top - actions.bottom` 把错序锁成断言。原型 `<1025` 纵排为 head-main 在前、head-side 在后（`pg_connectors.js:575-603`、`page-specific.css:51993-52005`），同类 `.md-pt-page` 即 main 第 4 行 / actions 第 5 行（`85-practical-antennas.css:971-988`） | CSS 改为 `.md-cn-head-main { grid-row: 4 }`、`.md-page-head-actions { grid-row: 5; margin-top: var(--md-space-6) }`（`<720` 用 `--md-space-3-5`）；e2e `headGap` 改测 `actions.top - main.bottom`；§11 改为「第 4 行 → 第 5 行」。实测（3000 端口）：修前 1023px side `top=202` / main `top=613`，修后 main `top=192` / side `top=290`（间距 24px，719 / 390 为 14px） | 已修 |
+| P1-2 | 高 | `perf-budget.json`、`docs/engineering/performance.md` §5.2、`dist/` | 终检体积未同步：样式表上限 155,000 B 仅余 287 B，新增分片单文件 br 3,415 B 必超；release 构建与 `size-check` 未跑，`perf-budget.json` 仍是上一版 nvis 实测 | 首次 `cargo make build-web` + `size-check` 实测样式表超原上限 821 B（155,821 / 155,000 B）；按 `performance.md` §5.2 口径把样式表预算 155,000 → **158,000 B**（余 2,179 B ≈ 1.4%），wasm 上限维持 3,340,000 B（实测 3,335,184 B，余 4,816 B ≈ 0.14%）；`perf-budget.json` baseline / max 与 `performance.md` §2 表、§5.2 已同步，复跑 `cargo make ci` 通过 | 已修 |
+| P2-3 | 中 | `docs/README.md:209`、本文 | README 与正文指向 `s9-connectors-page-redesign.md#review` / §12，文档原先没有该锚点与章节 | 补 `<a id="review"></a>` 与本节；README 链接可解析 | 已修 |
+| P3-4 | 低 | `93-connectors.css` | 列头 / 接头行 / 电缆行两列 gap 16px（设计板 18px）；上限 / 外径条圆角 4px（设计板 3px）；标题后缀 11px（设计板 10.5px） | gap 改 18px 按设计板取值（无对应 token）；圆角因 `check-ui` 现代风圆角阶梯守卫禁止字面 px 保持 `--md-r-xs` 4px；后缀沿用共享仪器页 11px。后两条登记进 §11「对齐与共享取舍」 | 已修 / 已登记 |
+| P3-5 | 低 | `docs/ui/modern.md`（`.md-cn-*` 行与 `instrument_parts` 句） | `.md-cn-*` 行开头写「四块面板走 `ModernPanel` 默认正文内距，四向 14px 一致」，实际 01 / 02 / 03 为 `flush` + `--cn-pad`、只有 04 走默认正文内距；共享读数带说明未记 `ModernReadoutBand` 新增的 `tones` 可选参数 | 行首改为「内容内距统一 14px：01 / 02 / 03 走 `flush` + `--cn-pad`，04 走 `ModernPanel` 默认正文内距；`<640` 内容内距 12px」；`instrument_parts` 句补 `tones`（`[&'static str; 4]`、默认色序与用途） | 已修 |
+| P3-6 | 低 | `crates/core/src/connectors.rs`、`modern/{labels,faults_panel}.rs` | `ConnectorGroup::key` / `CableGroup::key` 无调用点；`FAULT_META[4]`（`order`、`green`）与 `fault_word_key("order")` 从不渲染；`labels.rs` 工艺键 / 站名 `_ =>` 静默回退默认键，core 新增条目会错标而单测仍绿 | 删除两个未用 `key()`；`FAULT_META` 缩为 4 条（只覆盖故障卡）并去掉 `"order"` 分支；`faults_panel` 改 `0..FAULT_META.len()`；core 单测表改 `FAULTS.len() - 1`；新增 `distinct_core_keys_never_share_a_fallback_label`（6 组键一一对应，回退到默认键即撞车失败） | 已修 |
+| P3-7 | 低 | `modern/mod.rs`、`data/i18n/{zh,en,es}/knowledge.json`、`connectors_modern.spec.ts` | `knowledge.cn-fault-meta` 把「1 排查顺序」写死为 1；e2e 注释「电源条 / 读数条」笔误 | 词条改两个占位符（zh `{} 故障 + {} 排查顺序`、en `{} faults + {} order`、es `{} averías + {} orden`），`faults_meta_text` 按 `FAULTS` 派生故障卡数与排查条数；e2e 同步 `["4","1"]` 与注释 | 已修 |
+
+### 12.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测（审核项 P1-1…P3-7 与用户反馈修正均已入内）。
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风圆角阶梯、现代风类名反向索引）、`cargo make check-structure`（一文件一组件、共享视图、93 个 kit 分片与 `@import` 一一对应、5,711 个 `md-*` 类与索引一一对应、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 各 9,580 条）、`cargo make i18n-check`（三语 key 各 9,580 条、中文释义唯一、无死条目、无多计数文案、无编号 slug）、`cargo make e2e-check`（495 条 journey）均通过；`cargo make ci` 的 check 阶段全绿。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib connectors::` 8/8、`page_head_svg::tests::cn_cross_geometry_*` 2/2；`cargo test -p ham-web-app connectors::` 10/10（含新增 `distinct_core_keys_never_share_a_fallback_label`）。
+- **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 的口径把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/connectors_modern.spec.ts --workers=1` **13/13**（页头剖面与五步速览、4 项读数、01–04 面板结构与三语文案、剖面按宽度重绘、三语 × 13 档版式与零溢出、Deferred 占位 `[960, 800, 368]`、5 组 axe、原地切语言与像素风冒烟）；未合并词典的 dev 3000 上中文子集 9/9 通过，en / es 依 `testing.md` 已知失败处理。另按 `AGENTS.md` §2 跑 `mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts`（`MOBILE_ONLY=/connectors I18N_ONLY=/connectors`），现代风与像素风各 **6/6**，三语 320 / 390px 均无整页横向滚动、无文本裁剪。
+- **浏览器实测（3000 端口）**：1023 / 900px 页头 `grid-row` 为 main 4 → actions 5、间距 24px，719 / 390px 间距 14px；列头与接头 / 电缆行两列 gap 18px；上限条圆角 4px（`--md-r-xs`）；三块面板标题 `::before` 为 `none`（无重复章节号）；三语 × 320–1440 横向溢出 0。
+- **终检与体积**：`cargo make ci` **通过（`CI_EXIT=0`，432 秒）**，68 项资源均在预算内。清理 `FAULT_META` / 未用 `key()` 后复跑 `ci` 仍通过并出终检产物：主包 wasm raw 13,329,914 → **13,380,096 B**、br 3,323,715 → **3,335,184 B（+11,469 B ≈ +11.2 KiB）**；样式表 raw 1,857,488 → **1,875,710 B**、br 154,713 → **155,821 B（+1,108 B ≈ +1.1 KiB）**；JS 胶水 br 16,812 → **16,816 B**；`sw.js` br 5,251 → **5,256 B**；`decode-worker.js` br **2,896 B** 不变。
+- **用户反馈修正**：01 接头册、02 电缆册与 03 安装工序的列表型分隔线改为贯通面板左右内沿（内容左右内距走 `--cn-pad` 14 / `<640` 12px，符合共用面板 14px 贴边规则）；04 故障台改用 `ModernPanel` 默认四向 14px 正文内距（不 `flush`），恢复卡组上方与排查条下方的留白。
