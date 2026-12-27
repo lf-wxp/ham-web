@@ -141,6 +141,108 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     background-size: 64px 8px, 16px 4px;
   }
 
+  /* 阅读进度（`.md-nav-progress`）与换页读条（`.md-nav::after`）共用同一层点亮刻度：
+     已滚过的刻度按橙 → 紫 → 蓝渐变渐层点亮，没滚到的仍是底边的灰色刻度。遮罩的周期 /
+     高度必须与上面 `.md-nav` 的 `background-image` 逐项一致，只盖住刻度线本身，
+     不铺整条色带。 */
+  .md-nav::after,
+  .md-nav-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--md-orange), var(--md-violet), var(--md-blue));
+    -webkit-mask-image:
+      repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 16px);
+    -webkit-mask-position: left bottom, left bottom;
+    -webkit-mask-repeat: repeat-x, repeat-x;
+    -webkit-mask-size: 64px 8px, 16px 4px;
+    mask-image:
+      repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 16px);
+    mask-position: left bottom, left bottom;
+    mask-repeat: repeat-x, repeat-x;
+    mask-size: 64px 8px, 16px 4px;
+    pointer-events: none;
+  }
+
+  /* 阅读进度：一块与未点亮刻度同色的盖片（`--md-border-strong`）随滚动向右滑走，
+     露出下面固定的渐变刻度。只动 `transform`（合成器属性）—— 之前用 `clip-path` 逐帧
+     揭开会在每一帧滚动重绘整条顶栏遮罩，4 倍降速下多出近 3 ms/帧；换成盖片后滚动
+     主线程开销与没有这层进度时持平。渐变位置固定，不随进度压缩。 */
+  .md-nav-progress {
+    overflow: clip;
+  }
+
+  .md-nav-progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--md-border-strong);
+    transform: translateX(0);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .md-nav-progress::after {
+      animation: md-nav-tick-cover linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes md-nav-tick-cover {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* 首屏挂载与换页读条：沿同一排刻度从左往右点亮一次后淡出，时长与原先顶端的换台读条
+     一致（`--md-dur-slow`）；`ModernNav` 在首屏与每次路由切换时给顶栏加上 `data-sweep`
+     （摘掉 → 强制回流 → 加回），动画随之重播。一次性的时间动画不在滚动稳态里，
+     用 `clip-path` 即可；2026-12 实测滚动卡顿只来自滚动驱动那条 clip-path 动画。 */
+  .md-nav::after {
+    content: "";
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .md-nav[data-sweep="1"]::after {
+    animation:
+      md-nav-tick-fill var(--md-dur-slow) var(--md-ease-out) forwards,
+      md-nav-tick-sweep-fade var(--md-dur-slow) var(--md-ease-out) forwards;
+  }
+
+  @keyframes md-nav-tick-fill {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes md-nav-tick-sweep-fade {
+    0%,
+    75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-nav-progress::after,
+    .md-nav[data-sweep="1"]::after {
+      animation: none;
+    }
+  }
+
   .md-nav-inner {
     position: relative;
     z-index: 1;

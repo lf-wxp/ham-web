@@ -1951,3 +1951,149 @@ test("现代风：页内跳转走平滑滚动；像素风、减少动效与关�
   ).toBe("auto");
   await pixel.close();
 });
+
+test("现代风：阅读进度叠在顶栏底边刻度上，滚过的刻度按渐变点亮且只动 transform", async ({ page }) => {
+  await seed(page, "modern");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/glossary");
+  await expect(page.locator(".md-gloss-entry").first()).toBeVisible();
+  // 不再有单独放在页面最上面的一条进度条。
+  await expect(page.locator(".md-scroll-progress")).toHaveCount(0);
+
+  const readTickProgress = () =>
+    page.evaluate(() => {
+      const layer = document.querySelector(".md-nav-progress") as HTMLElement;
+      const cover = getComputedStyle(layer, "::after");
+      const tx = /matrix\([^)]*,\s*([-\d.]+),\s*[-\d.]+\)/.exec(cover.transform)?.[1];
+      return {
+        backgroundImage: getComputedStyle(layer).backgroundImage,
+        maskImage: getComputedStyle(layer).maskImage,
+        coverColor: cover.backgroundColor,
+        animationName: cover.animationName,
+        animationTimeline: cover.animationTimeline,
+        translateX: tx ? Number(tx) : 0,
+        navSweepTimeline: getComputedStyle(
+          document.querySelector(".md-nav") as HTMLElement,
+          "::after",
+        ).animationTimeline,
+      };
+    });
+
+  const start = await readTickProgress();
+  expect(start.backgroundImage, "点亮刻度保留橙 → 紫 → 蓝渐变").toContain("linear-gradient");
+  expect(start.maskImage, "底色只覆盖刻度线本身").toContain("repeating-linear-gradient");
+  expect(start.coverColor).toBe("rgb(58, 68, 96)");
+  expect(start.animationName, "滚动进度只做盖片的 transform 动画").toBe("md-nav-tick-cover");
+  expect(start.animationTimeline).toBe("scroll(root)");
+  expect(start.navSweepTimeline, "顶栏 ::after 只留给时间驱动的换页读条").toBe("auto");
+  expect(start.translateX, "页顶时盖片未移开，没有点亮的刻度").toBe(0);
+
+  await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
+  await page.waitForFunction(() => window.scrollY >= 700);
+  await settleFrames(page);
+  const mid = await readTickProgress();
+  const width = await page.evaluate(() => document.querySelector(".md-nav")!.getBoundingClientRect().width);
+  expect(mid.translateX, "滚动后盖片右移、露出左侧已读刻度").toBeGreaterThan(0);
+  expect(mid.translateX, "未滚到底时不全部点亮").toBeLessThan(width * 0.9);
+
+  const atBottom = await page.evaluate(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    return new Promise<number>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const cover = getComputedStyle(
+          document.querySelector(".md-nav-progress") as HTMLElement,
+          "::after",
+        );
+        const tx = /matrix\([^)]*,\s*([-\d.]+),\s*[-\d.]+\)/.exec(cover.transform)?.[1];
+        resolve(tx ? Number(tx) : 0);
+      }));
+    });
+  });
+  expect(atBottom, "滚到底时盖片完全移开").toBeGreaterThan(width * 0.95);
+
+  // 减少动效时不点亮（与原来顶栏进度条的降级口径一致）。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await settleFrames(page);
+  const reduced = await readTickProgress();
+  expect(reduced.animationName).toBe("none");
+  expect(reduced.translateX, "减少动效时保持全灰刻度").toBe(0);
+});
+
+test("现代风：首屏与换页读条并入顶栏刻度，不再有视口顶端的 route-sweep", async ({ page }) => {
+  await seed(page, "modern");
+  // 1024 是原先进度线仍会显示在视口顶端的宽度（≥1280 被像素风规则藏掉）：
+  // 并入刻度后不该再露出那条独立的固定进度条。
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/glossary");
+  await expect(page.locator(".md-gloss-entry").first()).toBeVisible();
+  expect(
+    await page.locator(".route-sweep").evaluate((el) => getComputedStyle(el).display),
+    "现代风不该再显示视口顶端的独立读条",
+  ).toBe("none");
+
+  const readSweep = () =>
+    page.evaluate(() => {
+      const nav = document.querySelector(".md-nav") as HTMLElement;
+      const cs = getComputedStyle(nav, "::after");
+      return {
+        sweep: nav.getAttribute("data-sweep"),
+        backgroundImage: cs.backgroundImage,
+        maskImage: cs.maskImage,
+        animationName: cs.animationName,
+        animationTimeline: cs.animationTimeline,
+        opacity: Number(cs.opacity),
+      };
+    });
+
+  const first = await readSweep();
+  expect(first.sweep).toBe("1");
+  expect(first.backgroundImage, "读条使用同一橙 → 紫 → 蓝渐变").toContain("linear-gradient");
+  expect(first.maskImage, "读条只点亮刻度线本身").toContain("repeating-linear-gradient");
+  expect(first.animationName, "首屏从左往右点亮一次").toContain("md-nav-tick-fill");
+  expect(first.animationTimeline, "读条是时间驱动，不是滚动进度").toBe("auto");
+  // 扫完后淡出，让位给滚动进度层。
+  await expect.poll(async () => (await readSweep()).opacity).toBe(0);
+
+  // 路由切换时重播：摘掉 data-sweep → 强制回流 → 加回后，刻度从左侧重新扫起。
+  type SweepState = { restarted: boolean; rightInset: number };
+  await page.evaluate(() => {
+    const nav = document.querySelector(".md-nav") as HTMLElement;
+    (window as unknown as { __sweep: SweepState }).__sweep = {
+      restarted: false,
+      rightInset: Number.NaN,
+    };
+    const observer = new MutationObserver(() => {
+      if (nav.getAttribute("data-sweep") !== "1") return;
+      const state = (window as unknown as { __sweep: SweepState }).__sweep;
+      state.restarted = true;
+      requestAnimationFrame(() => {
+        const clip = getComputedStyle(nav, "::after").clipPath;
+        state.rightInset = Number(/inset\([^ ]+ ([\d.]+)%/.exec(clip)?.[1] ?? NaN);
+      });
+    });
+    observer.observe(nav, { attributes: true, attributeFilter: ["data-sweep"] });
+  });
+  await page.locator('.md-nav a[href="/practice"]').first().click();
+  await expect(page).toHaveURL(/\/practice$/);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { __sweep?: SweepState }).__sweep?.rightInset ?? Number.NaN,
+      ),
+    )
+    .not.toBeNaN();
+  const restarted = await page.evaluate(
+    () => (window as unknown as { __sweep: SweepState }).__sweep,
+  );
+  expect(restarted.restarted, "换页后应重新挂上 data-sweep").toBe(true);
+  expect(restarted.rightInset, "重播时从左侧重新扫起，不直接停在满格").toBeGreaterThan(0);
+
+  // 减少动效时不扫亮（与像素风读条的降级口径一致）。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await settleFrames(page);
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector(".md-nav") as HTMLElement, "::after").animationName,
+    ),
+  ).toBe("none");
+});

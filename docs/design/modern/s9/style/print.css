@@ -43,6 +43,9 @@
   .s9-viewport-bar,
   .s9-mobile-shell,
   .s9-preview-shell { display: none; }
+  /* 阅读进度与首屏 / 切板读条是滚动态 / 过渡态，打印副本里只留底边灰色刻度 */
+  .s9-frame-progress,
+  .s9-frame::after { display: none; }
   .s9-seven,
   .s9-scope { background: var(--surface-2); }
   .s9-scope-no-signal { background: var(--surface); }

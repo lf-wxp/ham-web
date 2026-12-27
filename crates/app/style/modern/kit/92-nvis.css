@@ -1,0 +1,1014 @@
+/* ============================================================
+   NVIS 近垂直入射天波 /nvis（现代风 · ZENITH DECK 天顶台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_nvis.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-nvis-*` 段，
+   以及 `docs/design/modern/s9-nvis-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 3 组派生计数 `5 概念 · 4 要点 · 9 条` /
+   副标题 / 范围说明 + 三格速查读数 + 340px 天顶覆盖盘）→ 01 垂直路径（剖面 +
+   三项图例 + NVIS / 原理两张概念卡 + 三步读法）→ 02 频率窗口（`1.8–7.5 MHz` +
+   昼 / 夜波段窗 + 适用频率 / 典型波段两张概念卡）→ 03 低架天线（`1/10–1/4 λ` +
+   架高剖面 + 天线形态卡 + 偶极 / 倒 V / 环形三枚线形）→ 04 应用与要点（取舍轴 +
+   四条编号要点）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`。设计板专用的页尾位置 / 版式状态 /
+   数据契约 / 族级参考面板与页头签名徽标（`STATIC · 编译期` / `SIG · READ`）不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px。
+   色相只走 token：`--nvis-tone` 染线、描边与图形，`--nvis-ink` 染文字（浅色下取各色
+   `-ink` 档）。纯编号 / 缩写 / 英文小标与 SVG 图内文字保持设计字号（10–11px）；
+   含汉字的 11px 小字按设计板原值写，中文界面经 `html[lang^="zh"]` 抬到 12px（与
+   `58-aprs.css` / `61-packet.css` 同一做法），10px 档直接走 `--md-text-3xs`。天顶盘按自身宽度重绘（高度封顶
+   160px）；路径剖面 / 架高剖面 / 形态线形是固定比例示意图，按 `viewBox` 比例锁盒
+   等比缩放，不横向拉伸；所有示意图只表达形态，不是实测或链路预算。
+   ============================================================ */
+
+@layer components {
+  .md-nvis-page {
+    --nvis-tone: var(--md-border-strong);
+    --nvis-ink: var(--md-fg-muted);
+  }
+
+  .md-nvis-page [data-tone='accent'] {
+    --nvis-tone: var(--md-accent);
+    --nvis-ink: var(--md-accent-ink);
+  }
+
+  .md-nvis-page [data-tone='blue'] {
+    --nvis-tone: var(--md-blue);
+    --nvis-ink: var(--md-blue-ink);
+  }
+
+  .md-nvis-page [data-tone='gold'] {
+    --nvis-tone: var(--md-gold);
+    --nvis-ink: var(--md-gold-ink);
+  }
+
+  .md-nvis-page [data-tone='green'] {
+    --nvis-tone: var(--md-green);
+    --nvis-ink: var(--md-green-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-nvis-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+  }
+
+  @media (width >= 1024px) {
+    .md-nvis-head-side {
+      width: 340px;
+    }
+  }
+
+  .md-nvis-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-nvis-page .md-nvis-scope {
+    max-width: 92ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-nvis-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-nvis-count > span {
+    white-space: nowrap;
+  }
+
+  .md-nvis-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 页头三格读数：可用频率 / 架高 / 波段 ---------- */
+  .md-nvis-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--md-space-3-5);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-fact {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2);
+  }
+
+  .md-nvis-fact + .md-nvis-fact {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-nvis-fact span {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-nvis-fact b {
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .md-nvis-fact i {
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+    font-style: normal;
+  }
+
+  /* ---------- 页头天顶覆盖盘 ---------- */
+  .md-nvis-disc {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-disc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-nvis-disc-head .md-mono {
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-nvis-disc-body {
+    padding: var(--md-space-1) var(--md-space-3) 0;
+  }
+
+  .md-nvis-disc-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+  }
+
+  .md-nvis-disc-fill {
+    fill: color-mix(in srgb, var(--md-accent) 7%, transparent);
+  }
+
+  .md-nvis-ring {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-nvis-ring--outer {
+    stroke: var(--md-blue);
+    stroke-opacity: .6;
+    stroke-dasharray: 3 5;
+  }
+
+  .md-nvis-ring--inner {
+    stroke-opacity: .65;
+    stroke-dasharray: 3 5;
+  }
+
+  .md-nvis-station {
+    fill: var(--md-accent);
+  }
+
+  .md-nvis-station-ring {
+    fill: none;
+    stroke: var(--md-accent);
+    stroke-opacity: .4;
+  }
+
+  .md-nvis-beam {
+    stroke: var(--md-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .md-nvis-beam-head {
+    fill: var(--md-accent);
+  }
+
+  .md-nvis-disc-tick {
+    stroke: var(--md-fg-muted);
+    stroke-opacity: .4;
+  }
+
+  .md-nvis-disc-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin: 0 2px var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+  }
+
+  .md-nvis-disc-axis span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+  }
+
+  .md-nvis-disc-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--md-accent);
+  }
+
+  .md-nvis-disc-key {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: 50%;
+  }
+
+  .md-nvis-disc-key--outer {
+    border-color: var(--md-blue);
+    border-style: dashed;
+  }
+
+  .md-nvis-disc-read {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-nvis-disc-cell {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+  }
+
+  .md-nvis-disc-cell + .md-nvis-disc-cell {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-nvis-disc-cell span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-nvis-disc-cell b {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .md-nvis-disc-cell i {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .md-nvis-disc-note {
+    margin: 0;
+    padding: 0 var(--md-space-2) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 垂直路径 ---------- */
+  .md-nvis-path-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--md-space-4);
+  }
+
+  .md-nvis-path-figure {
+    min-width: 0;
+  }
+
+  .md-nvis-path-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-sky {
+    stroke: var(--md-blue);
+    stroke-opacity: .45;
+    stroke-dasharray: 5 5;
+  }
+
+  .md-nvis-ground {
+    stroke: var(--md-border-strong);
+    stroke-width: 1.2;
+  }
+
+  .md-nvis-hatch {
+    stroke: var(--md-border-strong);
+    stroke-opacity: .45;
+  }
+
+  .md-nvis-mast,
+  .md-nvis-feed {
+    stroke: var(--md-fg-muted);
+    stroke-width: 1.4;
+  }
+
+  .md-nvis-wire {
+    stroke: var(--md-green);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .md-nvis-beam--up {
+    stroke-width: 2;
+  }
+
+  .md-nvis-beam--down {
+    stroke-opacity: .7;
+    stroke-dasharray: 4 4;
+  }
+
+  .md-nvis-reflect {
+    stroke: var(--md-blue);
+    stroke-width: 1.5;
+  }
+
+  .md-nvis-cover {
+    stroke: var(--md-green);
+    stroke-width: 2;
+  }
+
+  .md-nvis-cover-tick,
+  .md-nvis-height,
+  .md-nvis-height-tick {
+    stroke: var(--md-green);
+    stroke-width: 1.4;
+  }
+
+  .md-nvis-height-guide {
+    stroke: var(--md-green);
+    stroke-opacity: .45;
+    stroke-dasharray: 3 3;
+  }
+
+  .md-nvis-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-3);
+    margin-top: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-nvis-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+  }
+
+  .md-nvis-legend i {
+    display: inline-block;
+    width: 16px;
+    height: 2px;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-nvis-legend i[data-key='sky'] {
+    background-color: var(--md-blue);
+    opacity: .6;
+  }
+
+  .md-nvis-legend i[data-key='beam'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-nvis-legend i[data-key='cover'] {
+    background-color: var(--md-green);
+  }
+
+  .md-nvis-figure-note {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .md-nvis-path-main,
+  .md-nvis-freq-main,
+  .md-nvis-low-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    min-width: 0;
+  }
+
+  .md-nvis-concept {
+    position: relative;
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-3) var(--md-space-4);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-concept:before {
+    content: '';
+    position: absolute;
+    inset: 10px auto 10px 0;
+    width: 3px;
+    border-radius: calc(var(--md-r-xs) / 2);
+    background-color: var(--nvis-tone);
+  }
+
+  .md-nvis-concept-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-nvis-concept-no {
+    color: var(--nvis-ink);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-nvis-concept-key {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .md-nvis-concept h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin: var(--md-space-1) 0 var(--md-space-1);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .md-nvis-concept-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-nvis-concept p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-nvis-flow {
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-nvis-flow-kicker {
+    display: block;
+    margin-bottom: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .1em;
+  }
+
+  .md-nvis-flow ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-nvis-flow li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--md-space-2);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .md-nvis-flow li span {
+    color: var(--md-accent-ink);
+    font-size: 10px;
+  }
+
+  .md-nvis-flow b {
+    font-weight: 500;
+  }
+
+  /* ---------- 02 频率窗口 ---------- */
+  .md-nvis-freq-body {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+    gap: var(--md-space-4);
+  }
+
+  .md-nvis-freq-figure {
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-freq-kicker {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+
+  .md-nvis-freq-read {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin: var(--md-space-1) 0 var(--md-space-0-5);
+    font-family: var(--md-font-display);
+    font-weight: 900;
+    letter-spacing: -.02em;
+  }
+
+  .md-nvis-freq-read span {
+    font-size: 38px;
+    line-height: 1;
+  }
+
+  .md-nvis-freq-read b {
+    color: var(--md-fg-muted);
+    font-size: 22px;
+  }
+
+  .md-nvis-freq-read i {
+    margin-left: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    letter-spacing: .02em;
+  }
+
+  .md-nvis-freq-caption {
+    margin: 0 0 var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .md-nvis-freq-window {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-nvis-freq-row {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-nvis-freq-row[data-tone='gold'] {
+    border-left: 3px solid var(--md-gold);
+  }
+
+  .md-nvis-freq-row[data-tone='blue'] {
+    border-left: 3px solid var(--md-blue);
+  }
+
+  .md-nvis-freq-day {
+    flex: 1 1 auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-nvis-freq-row b {
+    padding: 2px var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-2);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  /* ---------- 03 低架天线 ---------- */
+  .md-nvis-low-body {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: var(--md-space-4);
+  }
+
+  .md-nvis-low-figure {
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-low-kicker {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+
+  .md-nvis-low-read {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin: var(--md-space-1) 0;
+    font-family: var(--md-font-display);
+    font-weight: 900;
+    letter-spacing: -.02em;
+  }
+
+  .md-nvis-low-read span {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .md-nvis-low-read b {
+    color: var(--md-fg-muted);
+    font-size: 18px;
+  }
+
+  .md-nvis-low-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-nvis-height-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-nvis-forms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-nvis-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-form span {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-nvis-form-svg {
+    display: block;
+    width: 100%;
+    max-width: 88px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .md-nvis-form-ground {
+    stroke: var(--md-border-strong);
+    stroke-opacity: .55;
+  }
+
+  .md-nvis-form-wire {
+    stroke: var(--md-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .md-nvis-form-feed {
+    stroke: var(--md-accent);
+    stroke-opacity: .7;
+    stroke-width: 1.4;
+  }
+
+  .md-nvis-low-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 04 应用与要点 ---------- */
+  .md-nvis-notes-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--md-space-4);
+  }
+
+  .md-nvis-trade {
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-nvis-trade-kicker {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .1em;
+  }
+
+  .md-nvis-trade-read {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin: var(--md-space-1) 0 0;
+    font-family: var(--md-font-display);
+    font-weight: 900;
+    letter-spacing: -.02em;
+  }
+
+  .md-nvis-trade-read span {
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .md-nvis-trade-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-nvis-trade-caption {
+    margin: 2px 0 var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-nvis-trade-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-nvis-trade-rows div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-nvis-trade-up {
+    color: var(--md-accent-ink);
+    font-size: 15px;
+  }
+
+  .md-nvis-trade-down {
+    color: var(--md-fg-muted);
+    font-size: 15px;
+  }
+
+  .md-nvis-trade-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-nvis-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .md-nvis-note-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-nvis-note {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-nvis-note:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .md-nvis-note-no {
+    padding-top: 2px;
+    color: var(--nvis-ink);
+    font-size: 11px;
+  }
+
+  .md-nvis-note-main {
+    min-width: 0;
+  }
+
+  .md-nvis-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-nvis-note-tag {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--nvis-tone);
+    border-radius: var(--md-r-xs);
+    color: var(--nvis-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+  }
+
+  .md-nvis-note-key {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .02em;
+  }
+
+  .md-nvis-note p {
+    margin: var(--md-space-1) 0 0;
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 中文界面下按设计板 11px 写的含汉字小字抬到 12px（`docs/ui/modern.md` §2.6；
+     与 `58-aprs.css` / `61-packet.css` 同一做法，英 / 西语保持设计板 11px）。 */
+  html[lang^="zh"] .md-nvis-concept-key,
+  html[lang^="zh"] .md-nvis-disc-cell span,
+  html[lang^="zh"] .md-nvis-form span {
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 平板：页头纵排、天顶盘整宽；04 取舍卡收一档 ---------- */
+  @media (width < 1024px) {
+    .md-nvis-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-nvis-head-side {
+      flex: 0 1 auto;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .md-nvis-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-nvis-notes-body {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：全部单列 ---------- */
+  @media (width < 720px) {
+    .md-nvis-path-body,
+    .md-nvis-freq-body,
+    .md-nvis-low-body,
+    .md-nvis-notes-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-nvis-freq-read span {
+      font-size: 34px;
+    }
+
+    .md-nvis-low-read span {
+      font-size: 28px;
+    }
+
+    .md-nvis-trade-read span {
+      font-size: 30px;
+    }
+  }
+
+  /* ---------- 480 以下：三格读数改两列 + 整行；面板口径折到标题下一行 ---------- */
+  @media (width < 480px) {
+    /* 设计板 `.s9-nvis-page .s9-panel-head` / `.s9-panel-meta`：口径独占一行、左对齐
+       （共享 `12-instrument.css` 只保可见，不强制换行）。 */
+    .md-nvis-page.md-page .md-panel-head {
+      align-items: baseline;
+    }
+
+    .md-nvis-page.md-page .md-panel-head .md-panel-head-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-nvis-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-nvis-fact:nth-child(3) {
+      grid-column: 1 / -1;
+      border-left: 0;
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-nvis-disc-cell b {
+      font-size: 14px;
+    }
+
+    .md-nvis-concept {
+      padding: var(--md-space-3) var(--md-space-3) var(--md-space-3) var(--md-space-3-5);
+    }
+
+    .md-nvis-concept-top {
+      flex-wrap: wrap;
+    }
+
+    .md-nvis-concept-key {
+      text-align: left;
+    }
+
+    .md-nvis-forms {
+      gap: var(--md-space-1);
+    }
+
+    .md-nvis-freq-read span {
+      font-size: 30px;
+    }
+
+    .md-nvis-note {
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: var(--md-space-2);
+    }
+  }
+}

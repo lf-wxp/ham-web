@@ -78,12 +78,27 @@ pub fn ModernNav() -> impl IntoView {
   // 顶栏仪表条的示意波段（与两套设计板的 `site-nav.js` 同一映射）：
   // 纯展示，只跟当前路由切换；读数整组 `aria-hidden`，不参与无障碍树。
   let band = move || nav_band(&location.pathname.get());
+  // 首屏挂载与每次路由切换的读条（像素风顶端 `.route-sweep` 的现代风对应物）：
+  // 顶栏底边刻度 `::after` 扫亮一次。同一个节点重播动画要摘掉 `data-sweep` →
+  // 强制回流 → 加回（与 `RouteTransition` 重放 `#route-content` 入场同一种做法），
+  // 不能靠重挂节点：Leptos 会把同形节点就地更新，动画不会重新开始。
+  Effect::new(move |_| {
+    let _ = location.pathname.get();
+    let Ok(Some(nav)) = crate::util::document().query_selector(".md-nav") else {
+      return;
+    };
+    let _ = nav.remove_attribute("data-sweep");
+    let _ = nav.get_bounding_client_rect();
+    let _ = nav.set_attribute("data-sweep", "1");
+  });
 
   view! {
-    // 阅读进度条：scroll-driven animation，纯 CSS（不支持的浏览器只是不显示）。
-    <div class="md-scroll-progress print-hide" aria-hidden="true"></div>
     // `data-nav`：自绘窗口滚动条从这里下沿开始（`ui/scrollbar.rs`），与像素风顶栏同一契约。
+    // 阅读进度与换页读条都不再单独占视口顶端：它们叠在顶栏底边的调谐刻度上
+    // （`.md-nav-progress` / `.md-nav::after`）。
     <nav class="md-nav print-hide" data-nav aria-label=move || t("shell.main-navigation")>
+      // 阅读进度层：渐变刻度固定，灰色同色盖片随滚动右移露出左侧（只动 transform）。
+      <span class="md-nav-progress" aria-hidden="true"></span>
       <div class="md-nav-inner">
         // `aria-label`：窄屏（<360）会把品牌**文字**收掉、只留站标，而站标本身是 `aria-hidden` 的
         // 装饰图标 —— 没有这一条，链接就成了无名链接。标签与文字同源，切语言跟着变。

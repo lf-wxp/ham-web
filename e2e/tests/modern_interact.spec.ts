@@ -478,7 +478,7 @@ test.describe("现代风练习页（移动端密度）", () => {
 test.describe("现代风阅读页（流体正文）", () => {
   test("正文字号随视口放大，每行字数恒定", async ({ page }) => {
     await seed(page);
-    await page.goto("/nvis");
+    await page.goto("/remote");
     await expect(page.locator(".md-article .md-panel").first()).toBeVisible();
     await settleFrames(page);
 

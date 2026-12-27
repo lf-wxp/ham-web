@@ -25,9 +25,9 @@
 | 1 | **悬停**（hover） | 指针进入可点表面（`@media (hover:hover)` 才启用） | 按钮上抬 2px、卡片只加深描边 / 投影（不位移）、聚光跟手（`--mx/--my`）、索引条目右移 3px | 120–180ms | `kit.css` §动效层 + `interaction.css` §4 | 触屏无 hover；`prefers-reduced-motion` 去掉位移 |
 | 2 | **按压**（press） | `pointerdown`（全局一次事件委托） | 控件与整块可点表面：落点处一圈 1px **蓝环从 12px 扩到 120px**（挂在 `<body>`、固定定位，不被控件裁切） | 560ms（`--md-dur-scan`） | `kit_modern/interaction.rs` + `.md-ping`（类名必须全局唯一，曾因与首页旧 `.md-ring` 撞名让选项行按压时缩成圆） | 动效关闭时不注入任何节点 |
 | 3 | **点击 / 状态**（click / state） | 选中选项、判分、切题、跳目录、答题卡点亮 | 选项「掐一下」（1→0.988→1）、格子弹一下（0.9→1.04→1）、日志编辑面板闪一圈蓝环、数字滚动（expo-out 760ms / 16 步） | 240–900ms | `kit.css` 签名段 + `motion::use_count_up` | 直接落到终态 |
-| 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏阅读进度 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `interaction.css` §4 | 不支持 `animation-timeline` 时没有滚动进度，内容照常浮现 |
+| 4 | **滚动**（scroll） | IntersectionObserver 进入视口 / `animation-timeline: scroll()` | 折叠线以下的内容块滚到时浮现（30ms×≤4 档错峰）、顶栏底边刻度按阅读进度以橙 → 紫 → 蓝渐变点亮 | `--md-dur` / `--md-dur-slow` + 滚动进度 | `motion::reveal_modern_page` + `interaction.css` §4 + `01-base.css` `.md-nav-progress` | 不支持 `animation-timeline` 时底边刻度不点亮，内容照常浮现 |
 | 5 | **键盘**（keyboard） | Tab / `⌘K` / `←` `→` / `Esc` / `Home` `End` | 焦点环（`focus-visible`）、调谐台、侧边翻题、弹层关闭 | — | `shortcuts.rs`、`palette.rs`、`presence.rs` | 无 JS 时仍是普通链接与表单 |
-| 6 | **换页**（route） | 路径变化 | 见 §2 | `--md-dur` / `--md-dur-fast`（整页淡入） | `motion::RouteTransition` | 首屏与同页筛选不播 |
+| 6 | **换页**（route） | 路径变化 | 见 §2；首屏与每次路由切换时顶栏底边刻度从左往右点亮一次后淡出（换页读条，`.md-nav::after` + `data-sweep`） | `--md-dur` / `--md-dur-fast`（整页淡入）；读条 `--md-dur-slow` | `motion::RouteTransition` + `kit_modern/nav.rs` | 首屏与同页筛选不播整页入场；减少动效下读条不点亮 |
 
 **为什么按压要区分「涟漪」与「边缘环」**：形状规整的控件（按钮、胶囊、导航链接）可以在内部
 插一个节点；整块卡片内部常有绝对定位的装饰，插节点会把布局挤歪，所以改成描边外扩。

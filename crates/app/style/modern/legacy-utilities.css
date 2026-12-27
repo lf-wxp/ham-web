@@ -361,14 +361,11 @@ html[data-ui-style="modern"] .motion-toast {
 }
 
 /* 路由切换时顶栏那条 4px 读条：像素版是金色 / 主色交替的虚线段（逐帧扫过），
-   每次导航都会露一次脸。现代风换成橙→蓝的 2px 渐变细线。
-   时长用 `--md-dur-slow`：读条和新页面同一帧出现，页面已经显示了它还在走，
-   读起来就是「还在加载」。曾经是 520ms，比换页淡入本身还长。 */
+   每次导航都会露一次脸。现代风不再在视口顶端单独占一条固定进度线 —— 换页读条并入
+   顶栏底边的调谐刻度（`.md-nav::after` + `data-sweep`，见 `01-base.css`），
+   像素风的 `.route-sweep` 在现代风整条隐藏（含 <1280 时原本仍会露出的顶端细线）。 */
 html[data-ui-style="modern"] .route-sweep {
-  height: 2px;
-  background-image: linear-gradient(90deg, var(--md-orange), var(--md-violet), var(--md-blue));
-  animation-duration: var(--md-dur-slow);
-  animation-timing-function: var(--md-ease-out);
+  display: none;
 }
 
 /* ============================================================

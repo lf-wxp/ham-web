@@ -564,6 +564,82 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   background-repeat: repeat-x, repeat-x;
   background-size: 64px 8px, 16px 4px;
 }
+/* 阅读进度（`.s9-frame-progress`）与首屏 / 切板读条（`.s9-frame::after`）共用同一层
+   点亮刻度：已滚过的刻度按橙 → 紫 → 蓝渐变点亮，没滚到的仍是灰色刻度。遮罩的周期 /
+   高度与 `.s9-frame` 的 `background-image`（64×8 长刻度、16×4 短刻度）逐项一致，
+   只盖刻度线本身。滚动容器在桌面是 `.s9-canvas`、手机预览是 `.s9-mobile-screen`、
+   嵌入页是视口，`scroll(nearest block)` 跟着离顶栏最近的那一层走。 */
+.s9-frame::after,
+.s9-frame-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--accent), var(--violet), var(--blue));
+  -webkit-mask-image:
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 16px);
+  -webkit-mask-position: left bottom, left bottom;
+  -webkit-mask-repeat: repeat-x, repeat-x;
+  -webkit-mask-size: 64px 8px, 16px 4px;
+  mask-image:
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 16px);
+  mask-position: left bottom, left bottom;
+  mask-repeat: repeat-x, repeat-x;
+  mask-size: 64px 8px, 16px 4px;
+  pointer-events: none;
+}
+/* 阅读进度：与灰色刻度同色的盖片随滚动向右滑走，露出固定的渐变层；只动 transform
+   （合成器属性），避免 `clip-path` 滚动驱动逐帧重绘整条顶栏导致滚动卡顿。 */
+.s9-frame-progress {
+  overflow: clip;
+}
+.s9-frame-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--line-strong);
+  transform: translateX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .s9-frame-progress::after {
+    animation: s9-frame-tick-cover linear both;
+    animation-timeline: scroll(nearest block);
+  }
+}
+@keyframes s9-frame-tick-cover {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+/* 首屏 / 切板读条：进入一张板时沿同一排刻度从左往右点亮一次后淡出（对应产品的
+   `.md-nav::after` + `data-sweep`）；同板内的状态重渲染不重播（`data-enter='0'`）。 */
+.s9-frame::after {
+  content: '';
+  clip-path: inset(0 100% 0 0);
+}
+[data-enter='1'] .s9-frame::after {
+  animation:
+    s9-frame-tick-fill var(--dur-slow) var(--ease-out) forwards,
+    s9-frame-tick-sweep-fade var(--dur-slow) var(--ease-out) forwards;
+}
+@keyframes s9-frame-tick-fill {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes s9-frame-tick-sweep-fade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s9-frame-progress::after,
+  [data-enter='1'] .s9-frame::after { animation: none; }
+}
+html[data-reduce='1'] .s9-frame-progress::after,
+html[data-reduce='1'] [data-enter='1'] .s9-frame::after,
+html[data-anim='off'] .s9-frame-progress::after,
+html[data-anim='off'] [data-enter='1'] .s9-frame::after { animation: none; }
+
 /* 页头内容自成层叠上下文：内部定位元素（调谐指针 / 焦点环）不被外部图层压住 */
 .s9-frame-brand,
 .s9-frame-nav,

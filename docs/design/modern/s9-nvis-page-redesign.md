@@ -1,8 +1,9 @@
 # S9 · NVIS 近垂直入射天波页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/nvis` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_nvis`（`docs/design/modern/s9/src/pages/pg_nvis.js` + `s9/style/page-specific.css` 的 `.s9-nvis-*` 段），
-> **产品页未改**（`crates/app/src/pages/nvis.rs` 仍是「页头 + 核心概念 + 应用与要点」两张卡；像素风与现代风同样未改）。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地**。描述 `/nvis` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_nvis`（`docs/design/modern/s9/src/pages/pg_nvis.js` + `s9/style/page-specific.css` 的 `.s9-nvis-*` 段）；
+> 现代风产品页已按 §10 落成 S9「天顶台」（`crates/app/src/pages/nvis/`），像素风保留旧版「页头 + 核心概念 + 应用与要点」两张卡（`pixel.rs`）。
+> **产品审核与修复追踪**：§10 是落地记录、§11 是首轮验证；未提交变更的审核与修复追踪见 [§12](#refactory-review)。产品规范以 [`docs/ui/modern.md`](../../ui/modern.md) 为准。
 > **功能基线**：`crates/app/src/pages/nvis.rs` 的**现行全部功能**——页头标题「NVIS 近垂直入射天波」/ 副标题
 > 「近距离盲区通信的天线技术」；`crates/core/src/nvis.rs::NVIS_CONCEPTS` 的 5 条核心概念（术语 / 说明）、
 > `NVIS_TIPS` 的 4 条应用与要点；路由外壳追加的「自测 3 题」（`/nvis → 天线`）与「相关主题」3 条
@@ -429,7 +430,7 @@
 - `/nvis` 数据契约：`source = ham_web_core::nvis::{NVIS_CONCEPTS, NVIS_TIPS} · data/knowledge-i18n/{en,es}/nvis.json · topic_quiz::TOPIC_TOPS · related::RELATED`，
   `availability = 编译期静态数据 · 本地可得；页尾自测读本地题库`。
 
-### 7.3 若落地到产品（不在本轮）
+### 7.3 若落地到产品（现代风已于 §10 落地；像素风仍未改）
 
 - 现代风：按 `docs/ui/modern.md` 与 `docs/ui/pixel.md` 的 token 重写，页面结构可复用本文的
   「页头覆盖盘 / 01 路径 / 02 频率窗 / 03 低架 / 04 要点 / 页尾」顺序；`s9-nvis-*` 类名与 S9 token 不进产品。
@@ -534,3 +535,62 @@ python3 -m http.server 8100 --bind 127.0.0.1
 重新排成「页头覆盖盘 → 01 垂直路径 → 02 频率窗口 → 03 低架天线 → 04 应用与要点 → 页尾外壳」的阅读顺序。
 覆盖盘、剖面、昼夜窗、架高图、三形态与取舍轴都是呈现派生，原文整句仍在每一条里。
 能力与旧页完全一致：5 条概念、4 条要点、3 道自测、3 条相关主题；不新增输入、判分、筛选、详情、存储或请求。
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-27）
+
+现代风 `/nvis` 已按本方案落成 S9「天顶台」（ZENITH DECK）：页头（身份 + 三格速查读数 + 340px 天顶覆盖盘）→ 01 垂直路径 → 02 频率窗口 → 03 低架天线 → 04 应用与要点。像素风保留旧版「页头 + 核心概念 + 应用与要点」两张卡（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」由路由外壳追加，本页不画。审核与验证见 §11。
+
+- **文件与划分**：`crates/app/src/pages/nvis/mod.rs` 按皮肤派发（`set_title("shell.nvis")`；派发前调一次 `data::use_knowledge_i18n()`，两套皮肤共用）；旧 `crates/app/src/pages/nvis.rs` 拆为 `pixel.rs`（`PixelNvisPage`，原页头 + `ConceptsSection` + `BulletSection` 不变）。现代风拆为 `crates/app/src/pages/nvis/modern/` 的 20 个文件（17 个视图 / 组件文件 + `labels.rs` + `tests.rs` + `mod.rs`，一文件一组件）：`page.rs`（页头与 01 同步挂载；02、03、04 各包 `Deferred`，占位 `18rem` / `18rem` / `23rem`）、`head.rs`（`ModernInstrumentHead` + 范围说明 + `NvisFacts`）、`facts.rs`（三格读数：可用频率 / 架高 / 波段）、`disc.rs`（天顶盘卡片：头行 / 盘体 / 刻度 / 两格读数 / 读图注）、`disc_svg.rs`（`use_svg_width` + `nvis_disc_geometry`）、`path_panel.rs`（01 面板）、`path_svg.rs`（440×250 剖面 SVG）、`concept_card.rs`（5 条概念卡在 01 / 02 / 03 复用）、`flow_card.rs`（三步读法）、`freq_panel.rs`、`freq_figure.rs`（`1.8–7.5 MHz` + 昼 / 夜波段窗）、`low_panel.rs`、`low_figure.rs`（`1/10–1/4 λ` + 360×104 架高剖面）、`form_item.rs`（偶极 / 倒 V / 环形三枚 88×56 线形）、`notes_panel.rs`、`trade_card.rs`（取舍轴）、`tip_row.rs`（四条编号要点）、`labels.rs`（计数、口径、读法键、旗标与词条键）、`tests.rs`（文案回归）、`mod.rs`。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id` + 默认四向 14px 内距）、`ModernPanelFoot`（`PanelFootStyle::Divided`）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::set_title`、`kit::is_modern_at_mount()`、`kit_modern::use_svg_width`；未新增跨页通用组件（`concept_card.rs` / `form_item.rs` / `trade_card.rs` 只在本页内复用）。
+- **数据口径与 core 派生**（`crates/core/src/nvis.rs`，均有单测）：`NVIS_CONCEPTS`（5 条）与 `NVIS_TIPS`（4 条）仍是唯一事实；新增 `NvisConceptMeta` / `NVIS_CONCEPT_META`（`no` 01–05、稳定 `key`、英文小标 `en`、`tone`、`slot`；单测钉住与 `NVIS_CONCEPTS` 逐项对应、稳定键唯一、分区顺序 `path / path / freq / freq / antenna`）、`NvisTipMeta` / `NVIS_TIP_META`（`no` 01–04、稳定 `key`、`tone`）、`NVIS_FORMS`（`dipole / vee / loop`，与原文「偶极、倒 V 或环形天线」一致）、`NVIS_DISC_TICKS`（`0 / 250 / 500`，250 只是中间刻度）、`nvis_record_count()`（5 + 4 = 9）、`nvis_cover_range()`（`0–500`，截自原理原文「覆盖 0–500km 地波盲区」）、`nvis_freq_range()`（`1.8–7.5`，截自「通常 1.8–7.5 MHz」）、`nvis_height_range()`（`1/10–1/4`，截自「架高约 1/10–1/4 波长」）、`nvis_bands()`（昼 `40m / 60m`、夜 `80m / 160m`，拆自「白天 40m / 60m，夜间 80m / 160m」，解析不到给空串）；单测断言每个读数都能在原文中命中、形态词在原文中命中、计数与条目数同源。`crates/core/src/page_head_svg.rs` 新增 `NVIS_DISC_VIEW_WIDTH`（300）/ `NVIS_DISC_VIEW_HEIGHT`（176）/ `NVIS_DISC_MAX_HEIGHT`（160）、`NvisDiscGeometry` 与 `nvis_disc_geometry()`（`redraw_view_width` 按 160px 高度上限展开 viewBox，整盘以 `translate((vw − 300) / 2, 0)` 平移居中；单测锁：200px 仍原稿 `0 0 300 176` 无平移、300px 展到 `0 0 330 176` 平移 15、600px 展到 `0 0 660 176` 平移 180，非法宽度回原稿，圆环 / 刻度 / 射线 / 箭头保持原坐标）。
+- **i18n**：新增 55 条三语 `knowledge.nvis-*` 词条（`i18n-pack` 重跑，en / es 各 9,444 条）；`knowledge.nvis-form-count` 在 en / es 配 `one / other` 复数变体。复用既有词条：`shell.nvis`、`radio.antenna-techniques-for-close`、`knowledge.mdm-concept-count`（`{} 概念`）、`knowledge.lc-tip-count`（`{} 要点`）、`knowledge.cw-tip-count`（`{} 条要点`）、`exam.formula-item-count`（`{} 条`）、`knowledge.height`（架高）、`radio.band`（波段）、`knowledge.gnu-cover`（覆盖）、`knowledge.lc-band-rule-tag`（图例）、`knowledge.mdm-tag-emergency`（应急）、`knowledge.lora-tradeoff`（取舍）、`radio.city`（城市）、`tools.nec-inverted-v`（倒 V）。读法键、波段读数与图注里的数字全部由 core 派生值填进模板（`0–500 km 盲区补位` / `1.8–7.5 MHz` / `昼 40/60 · 夜 80/160` / `1/10–1/4 λ · 低架` / `昼 40m/60m · 夜 80m/160m` 等），译文不重复写死数字；`NVIS_CONCEPTS` / `NVIS_TIPS` 仍走 `kt_tracked` 挂知识库词典。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/92-nvis.css`（94 个 `md-nvis-*` 类，`md-nvis-title-en` / `md-nvis-count` 走共享页头规则，`md-nvis-page` 共 36 处声明），在 `kit.css` 注册；`09-page-head.css` 的 19 处网格页头页面名单 + 后缀名单 + 2 处计数名单加入 `.md-nvis-page` / `.md-nvis-title-en` / `.md-nvis-count`；`12-instrument.css` 6 处页面名单加入 `.md-nvis-page`（`<480` 面板口径保留可见、`<720` 换行左对齐）；`interaction.css` 的 `read` 签名章节编号排除名单 2 处加入 `.md-nvis-page`（面板标题自带 `01`–`04`）；`instrument_head.rs` 仪器页清单 49 → 50（列表加「NVIS 近垂直入射天波」）；同步 `docs/ui/modern-classes.md`（5,532 → 5,627 个类，258 → 259 组）、`docs/ui/modern.md`（网格页头名单、50 张仪器页、页头 SVG 表新增 `.md-nvis-disc-svg` 行、`.md-nvis-*` 页面专属类行）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`（设计板 1100 → 1024，360 设备档并入 <480），标题沿用共享仪器页 30 / 26 / 24px。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` 签名徽标、01–04 面板的来源 / 派生 / 逐字照录脚注与设计板专用面板（页尾位置 / 版式状态 / 数据契约 / 族级参考）；面板 meta 只留可读计数（`2 概念 · 01–02`、`2 概念 · 03–04`、`1 概念 · 3 种形态`、`4 条要点`）；范围说明合并为「只做速查…」并去掉静态与页尾外壳说明；读法卡注、波段窗注、形态注、取舍卡注改写成读者语言；04 面板脚注只留边界句「本页不提供场强预测、天线计算或频率协调」；保留读图提示（盘为平面示意、不代表方向图 / 场强 / 链路预算；剖面不按距离比例、不表示仰角 / 场强 / 频率 / 链路预算；架高按波长计、不标具体米数；三种形态不提供振子长度 / 馈电 / 匹配计算）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 三组计数 `5 概念 · 4 要点 · 9 条` / 副标题；范围说明与三格读数放 `children` 的 `.md-nvis-head-main`（与设计板一致，不带 `SCOPE` 标签；`<480` 两列 + 第三格整行）。右栏 340px 天顶盘，`<1024` 落到读数之后铺满整宽（设计板 1100 断点归一化到产品 1024）。盘 SVG 走 `use_svg_width` + `nvis_disc_geometry`，CSS `width: 100%; height: auto; max-height: 160px`，与设计板 `responsive-svg.js` 的 `stretch(300, …)` 同口径；`.md-nvis-disc-body` 为 `role="img"` 带完整读屏名，刻度行 `aria-hidden`。
+  - **01–04 面板**：走 `ModernPanel`（`H2`、默认四向内距 14px；`.md-nvis-*-body` 只管分栏与间距，不重复加内距）；概念卡为 `<article>` 带 `data-tone` 左轨色条；读法卡 `role="group"`；路径剖面用 `role="img"` 包 `aria-hidden` SVG，三项图例 `role="list"`，读图注在外层；04 面板脚注走 `ModernPanelFoot`（`Divided`），不手补底距。
+  - **固定比例示意图**：路径剖面 440×250、架高剖面 360×104 与三枚 88×56 形态线形都是固定 `viewBox` + `width: 100%; height: auto`（形态 `max-width: 88px` 居中），长宽比始终等于 `viewBox`、`getScreenCTM()` 横纵一致；不重绘、不拉伸（四个 SVG 均带 `aria-hidden="true"` + `focusable="false"`）。天顶盘是唯一的页头重绘 SVG。
+  - **窄屏与字号**：01–04 `<720` 单列；04 取舍列 220px，`<1024` 收 200px；三格读数 `<480` 两列 + 整行；标题 30 / 26 / 24px；纯编号 / 英文小标 / SVG 图内文字保持设计字号（10–11px）；含汉字的 11px 小字（概念卡读法键、天顶盘读数标签、形态名）按设计板原值写、中文界面经 `html[lang^="zh"]` 抬到 12px（同 `58-aprs.css` / `61-packet.css`）；取舍卡三枚 tag 走 `.md-nvis-tag`（12px 等宽、`uppercase`、24px 高）；`<480` 面板口径独占标题下一行。
+  - **占位实测**：02 频率窗口 `18rem`（288 ≤ 实测最低 297px）、03 低架天线 `18rem`（288 ≤ 301px）、04 应用与要点 `23rem`（368 ≤ 378px）。2026-12-27 开发构建三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px；en / es 用合并后的知识库词典）实测，记录于 [performance.md](../../engineering/performance.md) §2；`nvis_modern.spec.ts` 用 `MutationObserver` 守首帧挂页头 + 01、02–04 晚于首帧、首帧占位为 `[288, 288, 368]`。
+  - **页尾边界**：`TopicQuiz`（3 题）与 `RelatedTopics`（3 条）仍由路由外壳追加，不画进页面；本页无页面级动作 / 循环动画。
+
+<a id="review"></a>
+
+## 11. 产品审核与验证（2026-12-27）
+
+- 静态守卫：`cargo make fmt-check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风圆角阶梯、现代风类名反向索引）、`cargo make check-structure`（结构检查 26 项、现代风类名索引 5,627 个类与索引一一对应、92 个 kit 分片与 `@import` 一一对应、文档内链）、`cargo make i18n-pack`（en / es 各 9,444 条）、`cargo make i18n-check`（三语 key 各 9,444 条、中文释义唯一、无死条目、无编号 slug）、`cargo make e2e-check`（495 条 journey 全部唯一命中）均通过。
+- clippy 与单测：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core` 全量通过（含 `nvis::tests` 5 项与 `page_head_svg::tests::nvis_disc_geometry_keeps_rings_and_shifts_when_wide`）；`cargo test -p ham-web-app nvis` 3/3（`counts_and_meta_follow_the_source_rows`、`concept_tip_and_form_labels_resolve`、`reader_copy_has_no_design_notes`）。
+- 行为验证（开发服 3000）：按 `docs/engineering/testing.md` ① 的口径把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/`（dev 构建不跑 `postbuild`，默认请求会拿到 `index.html`，属已知 dev 假红）后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/nvis_modern.spec.ts --workers=1` **11/11** —— 结构（页头 / 盘 / 01–04 面板 / 5 张概念卡 / 4 条要点 / 设计期说明清理）、天顶盘重绘（viewBox 按 160px 上限展开、圆环居中、横纵缩放一致）、三语 × 13 档宽度零溢出与版式 / SVG 比例断言、Deferred 分批挂载与占位 `[288, 288, 368]`、5 组 axe（暗 / 亮 × 1440 / 390 与 es 1440）、像素风旧版冒烟。另：阅读页流体正文字例的样页 `/nvis` 已重建为非 `KnowledgePage`，该用例改指仍走 `KnowledgePage` 的 `/remote`，`modern_interact.spec.ts -g "正文字号随视口放大"` 1/1 通过。
+- 终检与体积（修复轮终检，含同期工作区的顶栏读条重做与审核修复）：`cargo make ci`（`check` + release 前端构建 + `size-check`）通过（`CI_EXIT=0`，12 分 07 秒），68 项资源均在预算内。release 实测：主包 wasm raw 13,290,051 → **13,329,914 B**、br 3,315,732 → **3,323,715 B（+7,983 B ≈ +7.8 KiB）**；样式表 raw 1,836,439 → **1,857,488 B**、br 153,295 → **154,713 B（+1,418 B ≈ +1.4 KiB）**；JS 胶水 br 16,810 → **16,812 B**；`sw.js` br 5,246 → **5,251 B**；`decode-worker.js` br 2,896 B 不变。预算上限不变（wasm 3,340,000 B，余量 16,285 B ≈ 0.49%；样式表 155,000 B，余量 287 B ≈ 0.19%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §2 / §5.1 / §5.2 已同步（该次 `ci` 产物包含同期工作区的顶栏读条重做）。
+
+---
+
+<a id="refactory-review"></a>
+
+## 12. 未提交变更审核与修复追踪（2026-12-27）
+
+> 对象：相对 `feat/s9` HEAD `e8e64fe5` 的工作区变更（首轮审核 54 个已暂存文件；审核期间同期「顶栏读条」重做落地为未暂存修订，修复轮再加本文更新与 `e2e/tests/nvis_modern.spec.ts` 断言，最终 55 个变更文件 + 本文）。
+> 依据：refactory-review（只读审核 + 全面修复轮）。首轮结论：NVIS 页面无 P1；P2 × 1（NVIS-1）、P3 × 5（NVIS-2…NVIS-6）。NVIS-1…NVIS-6 在修复轮全部关闭。
+> 状态：`已修`；全部关闭后本节只保留作为审核与修复记录。
+
+| ID | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| NVIS-1 | 中（P2） | `perf-budget.json`、`docs/engineering/performance.md` §5.1 / §5.2、本文 §11 | 同期的顶栏读条（`.md-nav-progress` 盖片 + `.md-nav::after` 读条）在记录的那次 `cargo make ci` 之后又重做了一轮；预算 baseline、`performance.md` / §11 的 release 体积数字与 `dist/` 均落后于当前工作树（样式表余量仅 391 B） | 对当前工作树重跑 `cargo make ci`（`CI_EXIT=0`，12 分 07 秒，68 项资源均在预算内）；`perf-budget.json` baseline 同步为 wasm br 3,323,715 B / JS 16,812 B / 样式表 154,713 B / `sw.js` 5,251 B；§5.1、§5.2 与本文 §11 数字同步 | 已修 |
+| NVIS-2 | 低（P3） | `crates/app/style/modern/kit/92-nvis.css`（`.md-nvis-tag`）、`e2e/tests/nvis_modern.spec.ts` | 取舍卡三枚 tag 取 `--md-text-3xs`（英西 10px）且无 `text-transform`；设计板 `.s9-tag`（`tokens.css:462-476`）为 12px + `uppercase`，英西下可见差异 | `.md-nvis-tag` 改 `font-size: var(--md-text-xs)`（12px）并补 `text-transform: uppercase`；e2e 三语 × 13 档断言 tag 12px 且 `uppercase` | 已修 |
+| NVIS-3 | 低（P3） | `crates/app/style/modern/kit/92-nvis.css`（`.md-nvis-concept-key` / `.md-nvis-disc-cell span` / `.md-nvis-form span`）、`docs/ui/modern.md`、`docs/ui/modern-classes.md`、`e2e/tests/nvis_modern.spec.ts` | 三处含汉字微标签取 `--md-text-3xs`（英西 10px）；设计板 `page-specific.css:50097 / 49911 / 50339` 为 11px | 按设计板原值写 `11px`，中文界面按 `58-aprs.css` / `61-packet.css` 先例经 `html[lang^="zh"]` 抬到 `--md-text-xs`（12px，保中文最小字号）；e2e 断言 zh 12px / en·es 11px；`modern.md` 说明与 `modern-classes.md` 规则数同步 | 已修 |
+| NVIS-4 | 低（P3） | `crates/app/style/modern/kit/92-nvis.css`（`<480`）、`e2e/tests/nvis_modern.spec.ts` | 设计板 `≤480` 让面板 meta 独占标题下一行（`page-specific.css:50770-50778`）；产品仅靠共享 `12-instrument.css` 保留可见，390px 实测 01 / 03 / 04 面板 meta 仍与标题同行 | `<480` 补 `.md-nvis-page.md-page .md-panel-head { align-items: baseline }` 与 `.md-nvis-page.md-page .md-panel-head .md-panel-head-meta { flex-basis: 100%; margin-left: 0 }`；e2e `<480` 各档断言 meta 位于标题下方 | 已修 |
+| NVIS-5 | 低（P3） | `crates/app/src/pages/nvis/modern/path_svg.rs`、`disc_svg.rs`、`e2e/tests/nvis_modern.spec.ts` | 路径剖面与天顶盘 SVG 缺 `focusable="false"`（设计板 4 个 SVG 都有，产品另两处也有） | 两个 SVG 补 `focusable="false"`；e2e 断言两处属性为 `false` | 已修 |
+| NVIS-6 | 低（P3） | 本文 §10「文件与划分」 | 写「20 个文件（18 个视图 / 组件文件 + `labels.rs` + `tests.rs`）」，实际为 17 个组件文件 + `labels.rs` + `tests.rs` + `mod.rs` | §10 改为「17 个视图 / 组件文件 + `labels.rs` + `tests.rs` + `mod.rs`」 | 已修 |
+
+### 12.1 修复后验证
+
+> 2026-12-27，数字来自当前工作区实测（修复轮终检）。NVIS-1…NVIS-6 全部关闭。
+
+- **静态守卫**：`cargo fmt --all --check`；`cargo clippy -p ham-web-core -- -D warnings`；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`；`cargo make check-ui`（23 条规则 + 2 份封闭清单、现代风类名反向索引）；`cargo make check-structure`（结构检查 26 项、现代风类名索引 5,627 个类与索引一一对应、92 个 kit 分片与 `@import` 一一对应、文档内链）；`cargo make i18n-check`；`cargo make e2e-check`（495 条 journey）；`cargo make press-check`（197 / 185 / 11 / 185）；`cargo make readme-check`；`cargo test -p ham-web-app nvis` 3/3 均通过。
+- **行为验证（开发服 3000）**：dev 构建 `target/dev-dist` 重建后按 [`testing.md`](../../engineering/testing.md) ① 合并 `data/knowledge-i18n/{en,es}/*.json`，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/nvis_modern.spec.ts --workers=1` **11/11**（含新增 tag 12px / 大写、微标签 zh 12px · en / es 11px、`<480` 面板口径独占一行、两处 `focusable="false"` 断言；三语 × 13 档零溢出、5 组 axe、像素风旧页冒烟）；同期 `modern_ui.spec.ts` 顶栏进度 / 读条 2 条用例 2/2、`modern_interact.spec.ts -g "正文字号随视口放大"` 1/1。
+- **占位复测**：三语 × 13 档（1440 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测 02 最低 297px、03 最低 301px、04 最低 378px（[performance.md](../../engineering/performance.md) §2 的 NVIS 行已同步为 301px），占位 `18rem / 18rem / 23rem` 仍低于实测下限；`nvis_modern.spec.ts` 首帧占位断言 `[288, 288, 368]` 通过。
+- **全量门禁与体积**：`cargo make ci` 终检通过（`CI_EXIT=0`，12 分 07 秒；全量 `check` + `trunk build --release` + `postbuild` + `size-check`），**68 项资源均在预算内**：主包 wasm raw **13,329,914 B** / br **3,323,715 B**（预算 3,340,000 B，余量 16,285 B ≈ 0.49%）；样式表 raw **1,857,488 B** / br **154,713 B**（预算 155,000 B，余量 287 B ≈ 0.19%）；JS 胶水 br **16,812 B**；`sw.js` br **5,251 B**；`decode-worker.js` br **2,896 B**。`perf-budget.json` baseline 与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步；预算定稿后只改文档，复跑 `cargo make check-structure` / `readme-check` / `size-check` 确认。

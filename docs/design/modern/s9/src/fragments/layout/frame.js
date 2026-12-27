@@ -10,6 +10,7 @@ F.frame = () => {
   const { active, freq, band, mode } = current(page.route);
   return `
   <div class="s9-frame">
+    <span class="s9-frame-progress" aria-hidden="true"></span>
     <button class="s9-frame-brand" data-act="go" data-board="home" aria-label="RX·9 / HAM 返回首页">
       ${F.brand()}
       <span class="s9-frame-brand-text">

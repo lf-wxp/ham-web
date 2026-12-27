@@ -339,7 +339,7 @@ docs/design/modern/
 | 板 | `.s9-board` | `max-width: calc(var(--page-max) + 40px)`，居中；1px `--line`、`--r4` |
 | 板头 | `F.head` | 板号 / 标题 / 说明 / meta Chip 与 Tag |
 | 页面 | `.s9-page` | `width: min(100%, var(--page-max))`，`padding:22px 0 8px`，flex 列 `gap:18px` |
-| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；底边调谐刻度；台标 + 六个一级入口 + 「更多」+ S 表 / VFO 读数条（`<1280` 收） |
+| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；底边调谐刻度（滚动时按阅读进度以橙 → 紫 → 蓝渐变点亮，首屏 / 切板时扫亮一次作读条）；台标 + 六个一级入口 + 「更多」+ S 表 / VFO 读数条（`<1280` 收） |
 | 栅格 | `.s9-cols` | 由 `--cols` 变量决定列；页面不写 `max-w-*` / 自造居中容器 |
 | 卡片 | `.s9-panel` / `.s9-card` | 1px `--line`、`--r4`、`--surface`、14px 内边距 |
 | 浮层 | 三类宿主 | Picker 挂 `body`（`--z-popover`）；桌面浮层 `#overlay` + `#palette/#drawer/#modal`；Toast 直挂 `body` |

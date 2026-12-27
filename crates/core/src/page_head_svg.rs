@@ -2564,6 +2564,60 @@ pub fn at_scope_geometry(display_width: f64, labels: &AtScopeLabels<'_>) -> AtSc
   }
 }
 
+// ---------------------------------------------------------------------------
+// NVIS 近垂直入射天波：页头天顶覆盖盘（平面视角，同心环 0 / 250 / 500 km + 近垂直射线）
+// ---------------------------------------------------------------------------
+
+/// NVIS 天顶覆盖盘原稿 viewBox 宽高与显示高度上限（与 `92-nvis.css` / 设计板一致）。
+pub const NVIS_DISC_VIEW_WIDTH: f64 = 300.0;
+/// 原稿 viewBox 高度。
+pub const NVIS_DISC_VIEW_HEIGHT: f64 = 176.0;
+/// 显示高度上限。
+pub const NVIS_DISC_MAX_HEIGHT: f64 = 160.0;
+
+/// 天顶覆盖盘的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct NvisDiscGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// NVIS 天顶覆盖盘：中心站点 + 三条同心环（24 / 48 / 72）+ 指向天顶的行动色射线。
+///
+/// 宽度超过 300 时 viewBox 按 160px 高度上限横向展开，圆环、刻度、站点与射线
+/// 保持原尺寸整体平移居中（`translate((vw − 300) / 2, 0)`）；收窄到原稿以下时
+/// 回到原稿坐标系等比缩小。盘只做平面示意，不代表方向图、场强或链路预算。
+#[must_use]
+pub fn nvis_disc_geometry(display_width: f64) -> NvisDiscGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    NVIS_DISC_VIEW_WIDTH,
+    NVIS_DISC_VIEW_HEIGHT,
+    NVIS_DISC_MAX_HEIGHT,
+  );
+  let shift = (vw - NVIS_DISC_VIEW_WIDTH) / 2.0;
+  let disc = concat!(
+    r#"<circle class="md-nvis-disc-fill" cx="150" cy="88" r="72"></circle>"#,
+    r#"<circle class="md-nvis-ring md-nvis-ring--outer" cx="150" cy="88" r="72"></circle>"#,
+    r#"<circle class="md-nvis-ring" cx="150" cy="88" r="48"></circle>"#,
+    r#"<circle class="md-nvis-ring md-nvis-ring--inner" cx="150" cy="88" r="24"></circle>"#,
+    r#"<circle class="md-nvis-station-ring" cx="150" cy="88" r="7"></circle>"#,
+    r#"<circle class="md-nvis-station" cx="150" cy="88" r="3.2"></circle>"#,
+    r#"<path class="md-nvis-beam" d="M150 82V18"></path>"#,
+    r#"<path class="md-nvis-beam-head" d="M145 18l5-9 5 9z"></path>"#,
+    r#"<path class="md-nvis-disc-tick" d="M150 10v6M78 88h-6M222 88h6M150 166v-6"></path>"#,
+  );
+  let markup = if shift.abs() < 0.005 {
+    disc.to_owned()
+  } else {
+    format!(r#"<g transform="translate({} 0)">{disc}</g>"#, num(shift))
+  };
+  NvisDiscGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(NVIS_DISC_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -3963,5 +4017,55 @@ mod tests {
     assert!(escaped.markup.contains(">R &amp; D</text>"));
     assert!(escaped.markup.contains(">low &amp; long</text>"));
     assert!(escaped.markup.contains(">high &gt; short</text>"));
+  }
+
+  #[test]
+  fn nvis_disc_geometry_keeps_rings_and_shifts_when_wide() {
+    // 窄于 160px 高度上限对应的宽度（272.7px）时保持原稿坐标系，等比缩小而不拉伸。
+    let base = nvis_disc_geometry(200.0);
+    assert_eq!(base.view_box, "0 0 300 176");
+    assert!(!base.markup.contains("transform="));
+    assert!(base.markup.contains(
+      r#"<circle class="md-nvis-ring md-nvis-ring--outer" cx="150" cy="88" r="72"></circle>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-nvis-beam" d="M150 82V18"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-nvis-disc-tick" d="M150 10v6M78 88h-6M222 88h6M150 166v-6"></path>"#
+    ));
+    assert_eq!(nvis_disc_geometry(0.0), base);
+    assert_eq!(nvis_disc_geometry(f64::NAN), base);
+
+    // 300px 宽起触发 160px 高度上限：viewBox 展到 330，整盘平移 15 居中。
+    let capped = nvis_disc_geometry(300.0);
+    assert_eq!(capped.view_box, "0 0 330 176");
+    assert!(
+      capped
+        .markup
+        .starts_with(r#"<g transform="translate(15 0)">"#)
+    );
+
+    // 宽到 600px：viewBox 宽 660，整盘平移 180 居中。
+    let wide = nvis_disc_geometry(600.0);
+    assert_eq!(wide.view_box, "0 0 660 176");
+    assert!(
+      wide
+        .markup
+        .starts_with(r#"<g transform="translate(180 0)">"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-nvis-ring" cx="150" cy="88" r="48"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-nvis-beam-head" d="M145 18l5-9 5 9z"></path>"#)
+    );
+    assert_ne!(wide.markup, base.markup);
   }
 }
