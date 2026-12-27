@@ -3939,5 +3939,133 @@
   "knowledge.vna-key-s21": "S21 · parámetro de transmisión",
   "knowledge.vna-key-read": "ROE / carta · lectura",
   "knowledge.vna-key-mode": "TDR · modo",
-  "knowledge.vna-key-balance": "equilibrio · indicador"
+  "knowledge.vna-key-balance": "equilibrio · indicador",
+  "knowledge.el-kicker": "EQUIPAMIENTO / ELECTRÓNICA",
+  "knowledge.el-title-en": "FUNDAMENTOS DE ELECTRÓNICA",
+  "knowledge.el-count-parts": {
+    "one": "{} componente",
+    "other": "{} componentes"
+  },
+  "knowledge.el-count-circuits": {
+    "one": "{} circuito",
+    "other": "{} circuitos"
+  },
+  "knowledge.el-intro": "Solo consulta rápida: reconoce el símbolo genérico, la unidad y la función de cada componente, practica con el banco de identificación de cuatro opciones, lee los carriles de circuitos y copia las fórmulas clave. Esta página no incluye calculadora; filtros y dúplex, medidores y alimentación están en /filters, /meters y /power.",
+  "knowledge.el-readpath-parts": "Componentes",
+  "knowledge.el-readpath-symbols": "Símbolos",
+  "knowledge.el-readpath-circuits": "Circuitos",
+  "knowledge.el-readpath-formulas": "Fórmulas",
+  "knowledge.el-wall-title": "MURO DE SÍMBOLOS",
+  "knowledge.el-wall-symbols": {
+    "one": "{} símbolo",
+    "other": "{} símbolos"
+  },
+  "knowledge.el-wall-note": "Símbolos genéricos\nsin modelos ni valores",
+  "knowledge.el-wall-aria": {
+    "one": "Símbolo genérico de {} componente: {}",
+    "other": "Símbolos genéricos de {} componentes: {}"
+  },
+  "knowledge.el-side-note": "Los diez son símbolos genéricos: solo muestran conexiones y polaridad, sin modelo, valor ni encapsulado.",
+  "knowledge.el-readout-parts": "componentes",
+  "knowledge.el-readout-circuits": "unidades de circuito",
+  "knowledge.el-readout-formulas": "fórmulas",
+  "knowledge.el-readout-quiz": "banco de identificación",
+  "knowledge.el-readout-parts-sub": {
+    "one": "{} pasivos · {} semiconductores · {} magnéticos y protección",
+    "other": "{} pasivos · {} semiconductores · {} magnéticos y protección"
+  },
+  "knowledge.el-readout-circuits-sub": {
+    "one": "{} grupo · Conexión / Selección / Rectificar / Amplificar",
+    "other": "{} grupos · Conexión / Selección / Rectificar / Amplificar"
+  },
+  "knowledge.el-readout-formulas-sub": "Ohm · potencia · resonancia · RC · λ · dB",
+  "knowledge.el-readout-quiz-sub": {
+    "one": "{} fuente · 4 opciones · conteo en memoria",
+    "other": "{} fuentes · 4 opciones · conteo en memoria"
+  },
+  "knowledge.el-parts-title": "01 CAJA DE COMPONENTES",
+  "knowledge.el-parts-meta": {
+    "one": "{} componente · {} grupo",
+    "other": "{} componentes · {} grupos"
+  },
+  "knowledge.el-group-passive": "Trío pasivo",
+  "knowledge.el-group-semi": "Cuarteto semiconductor",
+  "knowledge.el-group-mag": "Magnéticos, reloj y protección",
+  "knowledge.el-group-passive-hint": "Limita corriente · almacena energía · almacena energía",
+  "knowledge.el-group-semi-hint": "Unidireccional · luz · amplificación · conmutación",
+  "knowledge.el-group-mag-hint": "Inducción mutua · piezoeléctrico · fusible",
+  "knowledge.el-group-count": {
+    "one": "{} pieza",
+    "other": "{} piezas"
+  },
+  "knowledge.el-quiz-title": "02 BANCO DE IDENTIFICACIÓN",
+  "knowledge.el-quiz-meta": "4 opciones · corrección al instante · solo en memoria",
+  "knowledge.el-quiz-kicker": "IDENTIFICAR · 4 OPCIONES",
+  "knowledge.el-quiz-feedback-idle": "Elige un componente para corregir la respuesta.",
+  "knowledge.el-quiz-sources": {
+    "one": "{} fuente",
+    "other": "{} fuentes"
+  },
+  "knowledge.el-pool-title": "BANCO DE PREGUNTAS",
+  "knowledge.el-pool-count": {
+    "one": "{} componente",
+    "other": "{} componentes"
+  },
+  "knowledge.el-pool-note": {
+    "one": "El {} componente puede salir: el enunciado toma la columna símbolo / unidad y las opciones solo nombres de componente.",
+    "other": "Cualquiera de los {} componentes puede salir: el enunciado toma la columna símbolo / unidad y las opciones solo nombres de componente."
+  },
+  "knowledge.el-rules-head": "SORTEO Y CORRECCIÓN / REGLAS",
+  "knowledge.el-rule-pick-title": "Sorteo",
+  "knowledge.el-rule-pick-body": {
+    "one": "Se sortea uno de {} componente; el enunciado muestra su símbolo y unidad.",
+    "other": "Se sortea uno de {} componentes; el enunciado muestra su símbolo y unidad."
+  },
+  "knowledge.el-rule-options-title": "Opciones",
+  "knowledge.el-rule-options-body": "El nombre correcto más 3 distractores, en orden aleatorio.",
+  "knowledge.el-rule-judge-title": "Corrección",
+  "knowledge.el-rule-judge-body": "Un clic corrige y bloquea todas las opciones; si falla, se muestra la respuesta correcta.",
+  "knowledge.el-rule-count-title": "Conteo",
+  "knowledge.el-rule-count-body": "Los aciertos y fallos solo se acumulan en esta visita y se reinician al recargar.",
+  "knowledge.el-states-head": "ESTADOS",
+  "knowledge.el-states-key": "color + texto",
+  "knowledge.el-state-idle-title": "Sin responder",
+  "knowledge.el-state-idle-body": "Las cuatro opciones quedan neutras; el conteo no cambia.",
+  "knowledge.el-state-right-body": "La opción elegida se vuelve verde y muestra «Correcta»; aciertos +1 y opciones bloqueadas.",
+  "knowledge.el-state-wrong-body": "La opción elegida se vuelve roja y se indica la respuesta correcta («Respuesta correcta: Condensador»); fallos +1.",
+  "knowledge.el-circuits-title": "03 CARRILES DE CIRCUITOS",
+  "knowledge.el-circuits-meta": {
+    "one": "{} unidad · {} carril",
+    "other": "{} unidades · {} carriles"
+  },
+  "knowledge.el-lane-connect": "Conexión",
+  "knowledge.el-lane-select": "Selección",
+  "knowledge.el-lane-rect": "Rectificación y filtrado",
+  "knowledge.el-lane-amp": "Amplificación y oscilación",
+  "knowledge.el-lane-connect-hint": "Reparto y suma de corriente y tensión",
+  "knowledge.el-lane-select-hint": "LC fija la frecuencia de resonancia",
+  "knowledge.el-lane-rect-hint": "CA → CC pulsante → suavizada",
+  "knowledge.el-lane-amp-hint": "Ganancia y realimentación positiva",
+  "knowledge.el-lane-count": {
+    "one": "{} unidad",
+    "other": "{} unidades"
+  },
+  "knowledge.el-formulas-title": "04 MESA DE FÓRMULAS",
+  "knowledge.el-formulas-meta": {
+    "one": "{} fórmula · sin calculadora",
+    "other": "{} fórmulas · sin calculadora"
+  },
+  "knowledge.el-origin-label": "ORIGEN",
+  "knowledge.el-ftag-dc": "CC",
+  "knowledge.el-fnote-ohm": "tensión = corriente × resistencia",
+  "knowledge.el-fnote-power": "en vatios",
+  "knowledge.el-fnote-series": "sumar uno a uno",
+  "knowledge.el-fnote-parallel-1": "sumar los recíprocos",
+  "knowledge.el-fnote-parallel-2": "fórmula para dos resistencias",
+  "knowledge.el-fnote-resonance": "f: Hz · L: H · C: F",
+  "knowledge.el-fnote-rc": "segundos · marca la carga y descarga",
+  "knowledge.el-fnote-wavelength": "c = 3×10⁸ m/s",
+  "knowledge.el-fnote-db-1": "ganancia de potencia",
+  "knowledge.el-fnote-db-2": "ganancia de tensión",
+  "knowledge.el-quiz-feedback-unavailable": "El banco de preguntas no está disponible ahora; inténtalo de nuevo más tarde."
 }

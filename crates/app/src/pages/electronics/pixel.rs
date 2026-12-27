@@ -1,4 +1,4 @@
-//! 电子电路基础页面：常见元件、基本电路单元与关键公式。
+//! 像素风电子电路基础页：保留旧版「元件表 + 元件识别 + 电路与公式两段」。
 
 use ham_web_core::electronics::{CIRCUITS, COMPONENTS, FORMULAS};
 use leptos::prelude::*;
@@ -7,15 +7,12 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 use super::component_quiz::ComponentQuiz;
 
+/// 像素风电子电路基础页。
 #[component]
-pub fn ElectronicsPage() -> impl IntoView {
-  set_title("shell.electronics-basics");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub fn PixelElectronicsPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

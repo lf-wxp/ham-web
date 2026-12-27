@@ -3939,5 +3939,133 @@
   "knowledge.vna-key-s21": "S21 · transmission parameter",
   "knowledge.vna-key-read": "SWR / chart · reading",
   "knowledge.vna-key-mode": "TDR · mode",
-  "knowledge.vna-key-balance": "balance · metric"
+  "knowledge.vna-key-balance": "balance · metric",
+  "knowledge.el-kicker": "EQUIPMENT / ELECTRONICS",
+  "knowledge.el-title-en": "ELECTRONICS FUNDAMENTALS",
+  "knowledge.el-count-parts": {
+    "one": "{} component",
+    "other": "{} components"
+  },
+  "knowledge.el-count-circuits": {
+    "one": "{} circuit",
+    "other": "{} circuits"
+  },
+  "knowledge.el-intro": "Quick reference only: learn each component's generic symbol, unit and role, test yourself with the four-choice identify bench, then read the circuit lanes and copy down the key formulas. This page has no calculator; filters & duplexers, meters and power & batteries live on /filters, /meters and /power.",
+  "knowledge.el-readpath-parts": "Parts",
+  "knowledge.el-readpath-symbols": "Symbols",
+  "knowledge.el-readpath-circuits": "Circuits",
+  "knowledge.el-readpath-formulas": "Formulas",
+  "knowledge.el-wall-title": "SYMBOL WALL",
+  "knowledge.el-wall-symbols": {
+    "one": "{} symbol",
+    "other": "{} symbols"
+  },
+  "knowledge.el-wall-note": "Generic symbols\nno models or values",
+  "knowledge.el-wall-aria": {
+    "one": "Generic symbol for {} component: {}",
+    "other": "Generic symbols for {} components: {}"
+  },
+  "knowledge.el-side-note": "All ten are generic symbols: they show connections and polarity only, with no model, value or package.",
+  "knowledge.el-readout-parts": "components",
+  "knowledge.el-readout-circuits": "circuit units",
+  "knowledge.el-readout-formulas": "formulas",
+  "knowledge.el-readout-quiz": "identify bench",
+  "knowledge.el-readout-parts-sub": {
+    "one": "{} passive · {} semiconductor · {} magnetic & protection",
+    "other": "{} passive · {} semiconductors · {} magnetic & protection"
+  },
+  "knowledge.el-readout-circuits-sub": {
+    "one": "{} group · Connection / Selection / Rectify / Amplify",
+    "other": "{} groups · Connection / Selection / Rectify / Amplify"
+  },
+  "knowledge.el-readout-formulas-sub": "Ohm · power · resonance · RC · λ · dB",
+  "knowledge.el-readout-quiz-sub": {
+    "one": "{} question source · 4 choices · in-memory counts",
+    "other": "{} question sources · 4 choices · in-memory counts"
+  },
+  "knowledge.el-parts-title": "01 COMPONENT BOX",
+  "knowledge.el-parts-meta": {
+    "one": "{} part · {} group",
+    "other": "{} parts · {} groups"
+  },
+  "knowledge.el-group-passive": "Passive trio",
+  "knowledge.el-group-semi": "Semiconductor quartet",
+  "knowledge.el-group-mag": "Magnetics, timing & protection",
+  "knowledge.el-group-passive-hint": "Limits current · stores energy · stores energy",
+  "knowledge.el-group-semi-hint": "One-way · light · amplify · switch",
+  "knowledge.el-group-mag-hint": "Mutual inductance · piezoelectric · fuse",
+  "knowledge.el-group-count": {
+    "one": "{} part",
+    "other": "{} parts"
+  },
+  "knowledge.el-quiz-title": "02 IDENTIFY BENCH",
+  "knowledge.el-quiz-meta": "4 choices · instant judging · in-memory only",
+  "knowledge.el-quiz-kicker": "IDENTIFY · 4 CHOICES",
+  "knowledge.el-quiz-feedback-idle": "Pick a component name to check the answer.",
+  "knowledge.el-quiz-sources": {
+    "one": "{} source",
+    "other": "{} sources"
+  },
+  "knowledge.el-pool-title": "POOL",
+  "knowledge.el-pool-count": {
+    "one": "{} component",
+    "other": "{} components"
+  },
+  "knowledge.el-pool-note": {
+    "one": "The {} component can be asked: the prompt comes from the symbol / unit column and the options are component names only.",
+    "other": "Any of {} components can be asked: the prompt comes from the symbol / unit column and the options are component names only."
+  },
+  "knowledge.el-rules-head": "DRAW & JUDGE / RULES",
+  "knowledge.el-rule-pick-title": "Draw",
+  "knowledge.el-rule-pick-body": {
+    "one": "One of {} component is drawn at random; the prompt shows its symbol and unit.",
+    "other": "One of {} components is drawn at random; the prompt shows its symbol and unit."
+  },
+  "knowledge.el-rule-options-title": "Options",
+  "knowledge.el-rule-options-body": "The correct component name plus 3 distractors, shuffled.",
+  "knowledge.el-rule-judge-title": "Judging",
+  "knowledge.el-rule-judge-body": "A click judges the answer and locks all options; a wrong pick shows the correct answer.",
+  "knowledge.el-rule-count-title": "Tally",
+  "knowledge.el-rule-count-body": "Correct and wrong counts accumulate only for this visit and reset on refresh.",
+  "knowledge.el-states-head": "STATES",
+  "knowledge.el-states-key": "colour + text",
+  "knowledge.el-state-idle-title": "Unanswered",
+  "knowledge.el-state-idle-body": "All four options stay neutral; counts do not change.",
+  "knowledge.el-state-right-body": "The chosen option turns green and shows “Correct”; correct count +1, options locked.",
+  "knowledge.el-state-wrong-body": "The chosen option turns red and the correct answer is shown (“Correct answer: Capacitor”); wrong count +1.",
+  "knowledge.el-circuits-title": "03 CIRCUIT LANES",
+  "knowledge.el-circuits-meta": {
+    "one": "{} unit · {} lane",
+    "other": "{} units · {} lanes"
+  },
+  "knowledge.el-lane-connect": "Connection",
+  "knowledge.el-lane-select": "Selection",
+  "knowledge.el-lane-rect": "Rectify & filter",
+  "knowledge.el-lane-amp": "Amplify & oscillate",
+  "knowledge.el-lane-connect-hint": "Splitting and combining current and voltage",
+  "knowledge.el-lane-select-hint": "LC sets the resonant frequency",
+  "knowledge.el-lane-rect-hint": "AC → pulsating DC → smooth",
+  "knowledge.el-lane-amp-hint": "Gain and positive feedback",
+  "knowledge.el-lane-count": {
+    "one": "{} unit",
+    "other": "{} units"
+  },
+  "knowledge.el-formulas-title": "04 FORMULA DESK",
+  "knowledge.el-formulas-meta": {
+    "one": "{} formula · no calculator",
+    "other": "{} formulas · no calculator"
+  },
+  "knowledge.el-origin-label": "SOURCE",
+  "knowledge.el-ftag-dc": "DC",
+  "knowledge.el-fnote-ohm": "voltage = current × resistance",
+  "knowledge.el-fnote-power": "in watts",
+  "knowledge.el-fnote-series": "add each one",
+  "knowledge.el-fnote-parallel-1": "add reciprocals",
+  "knowledge.el-fnote-parallel-2": "two-resistor shortcut",
+  "knowledge.el-fnote-resonance": "f: Hz · L: H · C: F",
+  "knowledge.el-fnote-rc": "seconds · sets charge/discharge speed",
+  "knowledge.el-fnote-wavelength": "c = 3×10⁸ m/s",
+  "knowledge.el-fnote-db-1": "power gain",
+  "knowledge.el-fnote-db-2": "voltage gain",
+  "knowledge.el-quiz-feedback-unavailable": "The question pool is unavailable right now; try again later."
 }

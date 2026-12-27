@@ -57392,6 +57392,16 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
     font-size: 24px;
   }
 
+  /* 读法索引改两列并收起可见标签：与产品共享读法规则同口径（无障碍名仍由列表 aria-label 承载）。 */
+  .s9-el-readpath {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .s9-el-readpath-label {
+    display: none;
+  }
+
   .s9-el-parts,
   .s9-el-group[data-size='3'] .s9-el-parts {
     grid-template-columns: minmax(0, 1fr);
@@ -57555,6 +57565,15 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
 #board[data-view='mobile'] .s9-el-title {
   font-size: 22px;
+}
+
+#board[data-view='mobile'] .s9-el-readpath {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#board[data-view='mobile'] .s9-el-readpath-label {
+  display: none;
 }
 
 #board[data-view='mobile'] .s9-el-opts {

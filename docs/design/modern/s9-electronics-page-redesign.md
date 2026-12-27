@@ -1,9 +1,9 @@
 # S9 · 电子电路基础页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/electronics`（标题「电子电路基础」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/electronics`（标题「电子电路基础」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_electronics`（`docs/design/modern/s9/src/pages/pg_electronics.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-el-*` 段），
-> **产品页未改**（`crates/app/src/pages/electronics/electronics_page.rs` 与 `component_quiz.rs` 仍是「一张元件表 + 一个识别测验 + 两段要点」；
-> 现代风 / 像素风同样未改）。
+> 2026-12-27 已按 §11 落成现代风产品页（`crates/app/src/pages/electronics/modern/`），像素风保留旧版「元件表 + 元件识别 + 电路与公式两段」（`pages/electronics/pixel.rs`）；
+> 下面「产品页未改 / 一张元件表 + 一个识别测验 + 两段要点」是提案时的基线记录。
 > **功能基线**：`crates/app/src/pages/electronics/` 的**现行全部功能**——页头标题「电子电路基础」/ 副标题
 > 「常见元件 · 基本电路 · 关键公式」；`COMPONENTS` 10 条（名称 / 符号与单位 / 作用）；`ComponentQuiz` 元件识别测验
 > （随机抽 1 条，题干是该条的「符号 / 单位」串，四选一，答对 / 答错计数，可「下一题」，计数只在内存）；
@@ -586,7 +586,7 @@ S9.routeDataContract('/electronics', 'equipment');
 JS
 ```
 
-> 本板无产品 e2e（产品页未改）；设计板的 198 板渲染、0 溢出、axe 与 62 段原文比对已在本地验证。
+> （提案时基线）本板尚无产品 e2e（产品页未改，已由 [§11 产品落地记录](#landing) 取代）；设计板的 198 板渲染、0 溢出、axe 与 62 段原文比对已在本地验证。
 
 ---
 
@@ -625,3 +625,63 @@ lanes / circuit / formulas / formula / after / layouts / contract / family / wir
 
 > 本方案的类名与 token 只存在于设计板；产品落地时按 `docs/ui/modern.md` / `docs/ui/pixel.md` 的两套 token 重写，
 > 不直接复制 `.s9-el-*`。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-27）
+
+现代风 `/electronics` 已按本方案落成 S9「电路实验台」（CIRCUIT BENCH）：页头（十枚通用符号墙 + 四档读法索引）→ 4 项读数 → 01 元件册 → 02 识别台 → 03 电路册 → 04 公式台。像素风保留旧版「元件表 + 元件识别 + 电路与公式两段」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 计算 / 存储 / 请求；页尾「自测 3 题」与「相关主题」仍由路由外壳追加，设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板、页头签名徽标与页尾说明不进页面。
+
+- **文件与划分**：`crates/app/src/pages/electronics/mod.rs` 按皮肤派发（`set_title("shell.electronics-basics")`；现代风派发前调一次 `data::use_knowledge_i18n()`，两套皮肤共用同一组 core 常量）；旧 `crates/app/src/pages/electronics/electronics_page.rs` 拆为 `pixel.rs`（`PixelElectronicsPage`，旧版 `PageHeader` + `TableSection` + `ComponentQuiz` + 电路 / 公式两卡不变）。现代风拆为 `crates/app/src/pages/electronics/modern/` 的 15 个文件（11 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs` 与 `page.rs` 视图壳）：`page.rs`（页头、读数与 01 元件册同步挂载；02 / 03 / 04 各包 `Deferred`，占位 `36rem` / `33rem` / `37rem`）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::FourSteps`）、`head_side.rs`（符号墙 + 读图注）、`symbol_wall.rs`（4 × 3 格十枚符号 + 图例，`role="img"`）、`part_symbol.rs`（十枚通用符号的 SVG 路径，`viewBox` 64×40）、`readouts.rs`（`ModernReadoutBand` `Inline` + 自定义色序 `tones`）、`parts_panel.rs`（01 三组十卡）、`quiz_panel.rs` / `quiz_card.rs` / `quiz_side.rs`（02 识别台：题面 / 四选一 / 反馈 / 计数 / 下一题 / 题源 + 四条口径 + 三态）、`circuits_panel.rs`（03 四条泳道八卡）、`formulas_panel.rs`（04 八条表达式 + 原文）、`labels.rs`（core 摘词 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`、`ModernReadPath`（`FourSteps`）、`ModernReadoutBand`（`Inline` + `tones`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，四块面板均走默认 14px 正文内距）、`ModernDrillOption` + `DrillState` + `ChoiceDrill`（识别台选项三态 / 抽题判分 / 计数 / 答后焦点移到「下一题」）、`ModernIcon` / `MIcon::Check`、`ui::Button`（`Variant::Outline`，`node_ref` 接 `ChoiceDrill::next_ref`）、`Deferred`、`TextValue`、`i18n::{t, tp}`、`data::{kt_tracked, use_knowledge_i18n}`、`util::{set_title, random}`、`kit::is_modern_at_mount()`、`ham_web_core::text::format_ordinal`。识别台反馈行与选项样式复用 `14-qcode.css` 的 `.md-drill-feedback` / `.md-quiz-opt` 三态；未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/electronics.rs`，均有单测）：`COMPONENTS` / `CIRCUITS` / `FORMULAS` 仍是唯一事实（62 段原文，原文不变）；新增 `ELECTRONIC_PART_GROUPS`（3 组：`passive` / `semi` / `mag`，含 `tone` / `name` / `en` / `hint`）与 `ELECTRONIC_PART_META`（10 条：`group` + 通用符号键 `r` / `c` / `l` / `d` / `led` / `bjt` / `fet` / `tr` / `xtal` / `fuse`）、`ELECTRONIC_LANES`（4 条泳道：`connect` / `select` / `rect` / `amp`，含 `no` / `tone` / `name` / `en` / `hint`）与 `ELECTRONIC_CIRCUIT_META`（8 条 `lane`）、`ELECTRONIC_FORMULA_META` + `ElectronicFormulaLine`（每条公式的 `key` / `tag` / `tone` 与主行表达式 + 说明行；表达式都是原句子串，原句仍整句保留）、`ElectronicsQuizQuestion`（`answer` / `options: [usize; 4]` + `prompt` / `answer_name` / `option_name`）与 `electronics_quiz_question`（复用 `exam::pick_four_choices`），以及 `electronics_part_group_index` / `electronics_part_group_indices` / `electronics_part_group_count` / `electronics_lane_index` / `electronics_circuit_indices` / `electronics_segment_count`（10 × 3 + 8 × 2 + 8 × 2 = 62）。单测覆盖：元数据长度与源顺序、3 / 4 / 3 分组与 2 / 1 / 3 / 2 泳道划分、十个符号互不相同、公式主行都命中原句子串、200 次抽题四选项唯一且包含正确项并覆盖全部元件。
+- **i18n**：新增 80 条三语 `knowledge.el-*` 词条（`i18n-pack` 重跑，en / es 各 9,804 条；审核修复补 `knowledge.el-quiz-feedback-unavailable`，见 §12），复用 15 条既有词条（`shell.electronics-basics`、`knowledge.common-components-basic-circuits`、`knowledge.wspr-segment-count`、`knowledge.dcm-formula-count`、`knowledge.which-component-matches-this`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.qcode-alias-sep`、`learning.correct`、`learning.wrong`、`exam.correct-summary`、`exam.correct-answer-prefix`、`exam.next`、`exam.correct-label`、`exam.wrong-label`）；核心 62 段原文仍走 `kt_tracked` 挂知识库词典（`data/knowledge-i18n/{en,es}/electronics.json` 57 条不变）。计数（`10 元件` / `8 电路` / `8 公式` / `62 段文字`）、面板口径（`10 件 · 3 组`、`8 单元 · 4 条泳道`、`8 条 · 不含计算器`、`10 题源`、`10 种元件`）、题源提示与符号墙语义名都由 core 元数据 / 集合长度派生，`tp` 处理 en 复数；组名 / 提示 / 公式说明行映射到界面词条并在单测里核对中文与 core 摘词逐字一致。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/96-electronics.css`（84 个 `md-el-*` 类，`md-el-page` 39 处声明），在 `kit.css` 注册；`09-page-head.css` 的 19 处网格页头页面名单 + 后缀名单 + 2 处计数名单、`12-instrument.css` 的 6 处页面名单加入 `.md-el-page` / `.md-el-title-en` / `.md-el-count`；`interaction.css` 的 `read` 签名 h2 面板编号排除名单加入 `.md-el-page`（`/electronics` 签名是 `Read`）；`instrument_head.rs` 仪器页清单 53 → 54（列表加「电子电路基础」）；同步 `docs/ui/modern-classes.md`（5,914 → 5,998 个类，262 → 263 组）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px；`<720` 读法索引沿用共享 `four-steps` 两列并收起标签。符号是固定比例小图：`.md-el-sym` `viewBox` 64×40，`width: 100%; max-width: 44.8px`（元件册 57.6px）、`height: auto` 居中，不横向拉伸。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `10 符号` 签名徽标；导语去掉「页尾『自测 3 题』与『相关主题 3 条』由路由外壳追加」；删除 01–04 的来源 / 派生 / 逐字照录脚注与设计板专用面板（版式状态 / 数据契约 / 族级参考 / 页尾位置）；识别台主卡的「示例抽题 · 非真实抽题顺序」与 `COMPONENTS` 口径注不进产品，改为读者向的题源提示（「十种元件都可能出题…」）；面板 meta 只留可读计数（`10 件 · 3 组`、`四选一 · 作答即判分 · 只在本页内存`、`8 单元 · 4 条泳道`、`8 条 · 不含计算器`）；四条口径与三态改写为读者语言；保留读图提示（通用符号只表达接线与极性、不标型号 / 数值 / 封装；公式「原文」标签）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 4 组派生计数 `10 元件 · 8 电路 · 8 公式 · 62 段文字` / 副标题；导语与四步读法索引放 `children` 的 `.md-el-head-main`；右栏 340px 为符号墙卡片（`<1024` 依次为导语 / 读法（第 4 行）→ 符号墙（第 5 行，栏距 24px / `<720` 14px）铺满整宽）。符号墙 `role="img"` + 三语 `aria-label`，内层网格 `aria-hidden`；十枚符号 + 图例「通用画法 / 不标型号与数值」（`white-space: pre-line`）。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式（26px 数字、`<1024` 2 × 2、`<480` 22px 与 8px 内距），`tones` 指定 `蓝 → 绿 → 金 → 行动橙`；量词并进标签词条（`种元件` / `个电路单元` / `条公式` / `个识别台`）；小注依次为 `3 无源 · 4 半导体 · 3 磁与保护`、`4 组 · 连接 / 选频 / 整流 / 放大`、`欧姆 · 功率 · 谐振 · RC · λ · dB`、`10 题源 · 四选一 · 计数只在内存`。
+  - **01 / 02 / 03 / 04 面板**：四块都走 `ModernPanel` 默认四向 14px 正文内距（面板类分别是 `md-el-parts-panel` / `md-el-quiz-panel` / `md-el-circuits-panel` / `md-el-formulas-panel`，与 02 主卡 `md-el-quiz` 分开）；01 三组 3 / 4 / 3 张卡（`>=1024` 3 或 4 列、`<1024` 2 列、`<720` 单列），符号屏 48px（`<480` 44px）；02 左主卡（题面屏 + 2 × 2 选项、`<640` 单列；选项复用 `ModernDrillOption`，无 A–D 字母键，文本 `flex: 0 1 auto` 允许长译文折行；反馈行常驻 `role="status" aria-live="polite"`；「下一题」为真实按钮）+ 右 320px 口径与三态（`<1024` 2 列、`<900` 单列）；03 四条泳道（`<1024` 泳道 2 列且卡单列、`<720` 单列）；04 两列公式卡（`<720` 单列）。含汉字小字与符号墙名称走 `--md-text-xs`（12px）；纯编号 / 英文小标 / 等宽符号可按设计 10px 上下。
+  - **图元**：十枚通用符号只按 `viewBox` 比例锁盒居中（墙内 44.8×28px、元件册 57.6×36px；窄屏按容器等比缩小），无 `preserveAspectRatio="none"`，e2e 在三语 × 13 档断言 `viewBox` 比例跟随盒子且 `getScreenCTM()` 横纵缩放一致。
+  - **设计板同步**：设计板 `.s9-el-readpath` 在 `<721` 补两列 + 隐藏标签（与产品共享读法规则同口径，手机预览同步），`cargo make press-build` 重生成 `docs/design/pixel/press/s9-pages/electronics.css`；符号墙 4 列铺满与 `.s9-el-sym` 锁盒本已同源。产品标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20px）、面板正文 14px 对设计板 16px、读法 / 读数带列距沿用共享规则，属共享页头 / 面板取舍；识别台的产品反馈行是真实判分的状态输出，设计板仍以右侧三态说明。
+  - **占位实测**：02 识别台 `36rem`（576 ≤ 583.1px）、03 电路册 `33rem`（528 ≤ 540.3px）、04 公式台 `37rem`（592 ≤ 603.2px）；2026-12-27 开发构建三语 × 14 档（1440 / 1280 / 1024 / 1023 / 900 / 899 / 720 / 719 / 640 / 480 / 479 / 390 / 360 / 320px）实测记录于 [performance.md](../../engineering/performance.md) §2；`electronics_modern.spec.ts` 用 `MutationObserver` 守首帧挂页头 / 读数 / 01、02–04 晚于首帧与首帧占位 `[576, 528, 592]`。
+  - **页尾边界**：页尾自测 3 题（`/electronics → 基础`）与相关主题 3 条仍由路由外壳追加，页面在 04 公式台之后自然结束；无页面级动作 / 循环动画。
+  - **验证结果（2026-12-27）**：见 §11 下方初版记录；审核发现 1 项 P1（es 320px 选项溢出）与 P2 / P3 项，修复与最终验证（含新增三语 320px 确定性用例与 `cargo make ci` 复测）见 [§12 审核与修复追踪](#refactory-review)。
+
+---
+
+<a id="refactory-review"></a>
+
+## 12. 审核与修复追踪（2026-12-28）
+
+> 对象：相对 HEAD 的 `/electronics` 现代风落地变更（`crates/app/src/pages/electronics/modern/`、`96-electronics.css`、`crates/core/src/electronics.rs`、三语词条、设计板与文档）。独立审核一轮：结构 / 数据 / 清理 / 复用 / 安全通过；发现 1 项 P1、2 项 P2、6 项 P3，全部已修。状态：`已修` / `已登记`。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 判定依据 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| EL-R1 | 高 | 未登记偏离原型 / 样式溢出 | `crates/app/style/modern/kit/96-electronics.css` `.md-el-opts .md-quiz-text`；`e2e/tests/electronics_modern.spec.ts` | 选项文本 `flex: none` 不收缩换行：es 320px 未作答 `Transistor de efecto de campo (FET)` 宽 228.7px > 按钮内容 214px（溢出 7px）；答对判定态 en 溢出 15px、es 溢出 45px；首轮 e2e 13/14 失败，`--repeat-each=6` 2 失败（随机抽题下约 40% 暴露） | 设计板 `.s9-el-opt`（`page-specific.css:56763-56771`）允许折行；`electronics_modern.spec.ts:1198-1200` 溢出框断言；`s9-electronics-page-redesign.md:655` 的「14/14」记录不可复现 | `.md-el-opts .md-quiz-text` 改 `flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere`（短名仍按 max-content 居中）；**不改** `.md-quiz-opt` 共享样式，避免波及其它页 | 已修 |
+| EL-R2 | 中 | 测试 / 门禁 | `e2e/tests/electronics_modern.spec.ts` | 版式用例只测随机抽到的题（长选项只在抽到「场效应管」时出现），识别台交互用例固定在 1440；设计说明扫描只覆盖中文与部分词 | 写用例约定「别用空洞的断言」；EL-R1 的随机暴露现象 | 新增三语 × 10 元件确定性用例：初始化包装 `Math.random`，用 `scriptedDraw(index)` 队列一次抽 7 个随机数，逐一抽到每个元件作正确项，在 320px 断言未作答与答对判定态所有选项 `scrollWidth <= clientWidth`；`expectCopy` 的三语设计说明扫描抽成 `DESIGN_LEAKS`（增补 `STATIC ·` / `COMPONENTS`） | 已修 |
+| EL-R3 | 中 | 未登记偏离原型 | `crates/app/style/modern/kit/96-electronics.css` `.md-el-intro` | 页面 `.md-el-intro { margin: 0 }`，共享网格页头第 3 / 4 行无行距；1440px 实测 `.md-lede` bottom 与 `.md-el-intro` top 都是 192.14px（0 gap），原型 `.s9-el-intro` 上距 8px | 设计板 `page-specific.css:56381-56388`（`margin: 8px 0 0`） | 改 `margin: var(--md-space-2) 0 0;`（8px），与原型一致 | 已修 |
+| EL-R4 | 低 | 未登记偏离原型 | `96-electronics.css` `.md-el-wall-cell i`、本方案 §11 / `docs/ui/modern.md` | 符号墙名称用 `--md-text-3xs`（en / es 10px），原型 `.s9-el-wall-cell i` 为 12px；§11 只说明汉字小字抬到 12px | 设计板 `page-specific.css:56486-56492` | 改 `--md-text-xs`（三语均 12px，长译文在格内折行）；§11 与 `docs/ui/modern.md` `.md-el-*` 行同步口径 | 已修 |
+| EL-R5 | 低 | 逻辑 / 测试 | `pages/electronics/modern/part_symbol.rs:9-44`、`modern/tests.rs` | 未知符号键静默返回空 SVG，core 单测只校验十个键互不相同；新增符号键会渲染空图且无测试失败 | `modern/tests.rs` 补 `every_core_symbol_has_markup` | `symbol_markup` 提升为 `pub(super)`；单测遍历 `ELECTRONIC_PART_META` 断言每个键都有非空路径、未知键返回空串 | 已修 |
+| EL-R6 | 低 | 规范 / 一致性 | `modern/labels.rs`、`symbol_wall.rs`、`quiz_card.rs`、`data/i18n/{zh,en,es}/knowledge.json`、e2e | `knowledge.el-pool-note` 写死「十种 / ten / diez」、`knowledge.el-wall-aria` 写死十个元件名，与其余派生计数不一致，`COMPONENTS` 增删即漂移 | `docs/engineering/performance.md` 口径「计数由 core 长度派生」；本方案 §11 i18n 条 | 词条改带 `{}` 占位符（en / es 提供 one / other）；新增 `labels::count_body`、`pool_note_text()`（`tp` 派生）与 `wall_aria_text()`（`tp` + `kt_tracked` 元件名 + 复用 `knowledge.qcode-alias-sep` 连接）；`symbol_wall.rs` / `quiz_card.rs` 改调派生函数；三语单测与 e2e 断言同步 | 已修 |
+| EL-R7 | 低 | 规范 | `pages/electronics/modern/quiz_side.rs` | 以 `body_key == "knowledge.el-rule-pick-body"` 字符串比较决定是否走 `tp`，词条键改名会静默退化为硬编码占位符原文 | 代码可维护性 | 引入 `RuleBody::{Text, Count}` 枚举，`Count` 走 `labels::count_body`；删除 `quiz_side.rs` 里对 `rule_pick_body` 的特判 | 已修 |
+| EL-R8 | 低 | 逻辑（防御态 / 文案） | `pages/electronics/modern/quiz_card.rs` | 题池 `None` 分支仍显示「点选一个元件名即判分。」但页面上没有选项；当前 10 条常量恒可用，属防御态 | 读者文案一致 | 新增 `knowledge.el-quiz-feedback-unavailable`（三语），不可用分支改显该文案；`tests.rs` 与 e2e 词条解析覆盖 | 已修 |
+| EL-R9 | 低 | 文档 / 同步 | 本方案 §8.4 / §11 / §12、`docs/ui/modern.md`、`docs/README.md`、`perf-budget.json`、`performance.md` | §8.4 仍写「本板无产品 e2e（产品页未改）」；`modern.md:254` 的 `09-page-head.css` 类清单漏 `.md-el-page` 及其它已上线页；缺审核 / 修复追踪与复测后的体积基线 | 文档与实际 CSS / 产物一致性；AGENTS.md「一件事一个家」 | §8.4 标注提案时基线并指向 §11；`modern.md` 类清单同步为 `09-page-head.css` 实际 53 个页面类（含 `.md-el-page`）；`README` 链接新增 `#refactory-review`；`cargo make ci` 后更新 `perf-budget.json` 基线、`performance.md` §5 与 §12.1 数字 | 已修 |
+
+### 12.1 修复后验证（2026-12-28）
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（5,998 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 各 9,804 条）与 `cargo make i18n-check`（三语各 9,804 条、中文释义唯一、无死条目、占位符与复数合法、无复数变体闲置告警）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core --lib electronics::` 5/5；`cargo test -p ham-web-app electronics` **6/6**（新增 `every_core_symbol_has_markup`）。
+- **行为验证（开发服 3000）**：按 [`testing.md`](../../engineering/testing.md) ① 把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/electronics_modern.spec.ts --workers=1` **17/17**（原 14 条 + 新增三语「识别台 320px 十种题面与判定态选项不溢出」3 条）；此前随机失败的 `es 译文与各档版式` `--repeat-each=4` **4/4**、新确定性用例 `--repeat-each=2` **6/6**；`table_names.spec.ts -g "/electronics"` **1/1**（像素风宽表已移入 `pixelOnly`）。修复后实测 es 320px 未作答 / 答对判定态选项 `scrollWidth - clientWidth` 均为 0（修复前分别为 7px 与 en 15px / es 45px）。
+- **终检与体积**：`cargo make ci` **通过**（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。最终实测：主包 wasm raw 13,510,542 → **13,510,974 B（+432 B）**、br 3,362,557 → **3,361,651 B（−906 B）**；样式表 raw 1,933,482 → **1,933,534 B（+52 B）**、br 159,322 → **159,351 B（+29 B）**；JS 胶水 br 16,808 → **16,809 B（+1 B）**；`sw.js` br 5,255 → **5,257 B（+2 B）**；`decode-worker.js` br 2,896 B 不变。预算上限不变（wasm 3,380,000 B 余 18,349 B ≈ 0.54% / 样式表 161,000 B 余 1,649 B ≈ 1.02%）；`perf-budget.json` 基线、[performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步；占位仍满足 `[576, 528, 592]`（e2e 在 9 档宽度复测）。
+
+### 12.2 已核对通过项（无需修改）
+
+- **1:1 结构与数据**：十枚符号路径与 `S9.EL_SYMBOLS` 逐条一致、`viewBox` 64×40 锁盒；三组 3 / 4 / 3 与四泳道 2 / 1 / 3 / 2、组内源顺序；8 条公式 `expr` / `note` / `tag` / `tone` 与原型逐字一致；读法、读数、泳道色序一致；页头 340px 墙、4 组计数、四步读法、选项无 A–D 键、四块 `ModernPanel`。
+- **设计期说明清理**：三语可见正文无签名徽标 / 数据契约 / 版式状态 / 族级参考 / 页尾位置 / 逐字照录 / 呈现派生 / 路由外壳 / `COMPONENTS` / `TOPIC_TOPS` / `RELATED` 等；保留读图注与「原文」标签，符合 `s9-product-copy-cleanup.md`。
+- **复用与代码质量**：复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `ModernDrillOption` / `ChoiceDrill` / `ui::Button` / `Deferred`；一文件一组件；页面无硬编码中文；无存储 / URL / 请求，`inner_html` 仅静态符号串；core 元数据 + 派生函数 + 5 条单测；像素风仅改名 + 派发。
+- **共享规则**：`09-page-head.css` / `12-instrument.css` / `interaction.css`（`/electronics` 签名为 `Read`，排除名单有效）/ `instrument_head.rs` 名单与计数同步；`modern-classes.md` 5,998 类；`press-check` 与设计板 `<721` 读法同步一致。
+
+
