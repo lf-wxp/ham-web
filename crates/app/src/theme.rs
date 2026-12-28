@@ -8,12 +8,16 @@
 //! 配色方案与明暗是**正交**的两个选择：方案决定色相（经典 / 森林 / 海洋……），
 //! 明暗决定亮度，每个方案都有亮 / 暗两套（见 `ham_web_core::color_scheme`）。
 
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
 use ham_web_core::color_scheme;
 use ham_web_core::saved_state::keys;
 use ham_web_core::ui_style::UiStyle;
 use leptos::prelude::*;
 use send_wrapper::SendWrapper;
 use wasm_bindgen::JsCast;
+use wasm_bindgen::JsValue;
 use wasm_bindgen::closure::Closure;
 
 use crate::util::{document, storage, window};
@@ -48,6 +52,8 @@ impl Theme {
 pub struct ThemeCtx {
   theme: RwSignal<Theme>,
   dark: RwSignal<bool>,
+  /// 显示偏好上下文：主题揭示要读已加载的「像素动效」开关，不在点击回调里读 `localStorage`。
+  prefs: DisplayPrefs,
 }
 
 impl ThemeCtx {
@@ -62,10 +68,40 @@ impl ThemeCtx {
   }
 
   /// 设置并持久化主题。
+  ///
+  /// 现代风下实际明暗发生变化且动效开启时，通过 View Transitions 从触发点圆形揭示新主题
+  /// （见 [`start_theme_reveal`]）；其余情况（像素风、动效关闭、没有实际明暗变化）同步落地。
   pub fn set(self, theme: Theme) {
     storage::set(keys::THEME, theme.as_str());
-    self.theme.set(theme);
-    self.dark.set(apply(theme));
+    self.switch(theme);
+  }
+
+  /// 应用主题：实际明暗变了就按现代风动效揭示，否则直接换。
+  ///
+  /// 每次调用都会推进切换代次：上一次尚未兑现的 View Transition 回调随之作废，
+  /// 连续点选时只有最后一次落地，不会出现旧回调覆盖新状态。
+  fn switch(self, theme: Theme) {
+    let dark = resolve_dark(theme);
+    let Some(prev) = self.dark.try_get_untracked() else {
+      return;
+    };
+    let seq = SWITCH_SEQ.with(|cell| {
+      let next = cell.get().wrapping_add(1);
+      cell.set(next);
+      next
+    });
+    let update = move || {
+      apply_dark(dark);
+      self.theme.set(theme);
+      self.dark.set(dark);
+    };
+    if dark == prev || !theme_reveal_allowed(self.prefs) {
+      // 同步落地也要清掉上一轮可能残留的揭示变量：被代次作废的揭示不会自己清理。
+      clear_reveal_vars();
+      update();
+      return;
+    }
+    start_theme_reveal(seq, update);
   }
 }
 
@@ -77,12 +113,16 @@ fn system_dark() -> bool {
     .is_some_and(|m| m.matches())
 }
 
-fn apply(theme: Theme) -> bool {
-  let dark = match theme {
+fn resolve_dark(theme: Theme) -> bool {
+  match theme {
     Theme::Dark => true,
     Theme::Light => false,
     Theme::System => system_dark(),
-  };
+  }
+}
+
+/// 把明暗写到 `<html>`（class + `color-scheme`）并同步状态栏颜色。
+fn apply_dark(dark: bool) {
   if let Some(root) = document().document_element() {
     let _ = root.class_list().toggle_with_force("dark", dark);
     if let Some(el) = root.dyn_ref::<web_sys::HtmlElement>() {
@@ -92,7 +132,168 @@ fn apply(theme: Theme) -> bool {
     }
   }
   sync_theme_color();
+}
+
+fn apply(theme: Theme) -> bool {
+  let dark = resolve_dark(theme);
+  apply_dark(dark);
   dark
+}
+
+// 主题切换动效的代次：连续切换时旧回调作废，只让最后一次落地。
+thread_local! {
+  static SWITCH_SEQ: Cell<u64> = const { Cell::new(0) };
+  /// 最近一次 `pointerdown` 的视口坐标与时间戳（毫秒）：圆形揭示从点击处展开。
+  static POINTER_DOWN: Cell<(f64, f64, f64)> = const { Cell::new((0.0, 0.0, 0.0)) };
+  static POINTER_TRACKING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// 现代风主题切换动效的开关：现代风 + 动效未被系统偏好或设置关闭。
+///
+/// 读已加载的 `pixel_motion_now` 信号与系统媒体查询，不在点击回调里同步读 `localStorage`
+/// （见 `motion.rs` 的 `motion_allowed` 注释）。
+fn theme_reveal_allowed(prefs: DisplayPrefs) -> bool {
+  DisplayPrefs::style_is_modern_dom()
+    && prefs.pixel_motion_now()
+    && crate::motion::system_allows_motion()
+}
+
+/// 记录最近一次按下位置（现代风主题切换的圆形原点）。
+///
+/// 挂在 `document` 上、只装一次并活到页面卸载，与按压反馈的全局监听同一模式。
+fn install_pointer_tracking() {
+  if POINTER_TRACKING.with(|flag| flag.replace(true)) {
+    return;
+  }
+  let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
+    return;
+  };
+  let on_down = Closure::<dyn Fn(web_sys::PointerEvent)>::new(move |ev: web_sys::PointerEvent| {
+    POINTER_DOWN.with(|cell| {
+      cell.set((
+        f64::from(ev.client_x()),
+        f64::from(ev.client_y()),
+        js_sys::Date::now(),
+      ));
+    });
+  });
+  let _ = doc.add_event_listener_with_callback("pointerdown", on_down.as_ref().unchecked_ref());
+  on_down.forget();
+}
+
+/// 圆形揭示的原点：优先用刚刚按下的指针位置，其次当前焦点控件中心，最后视口中心。
+fn switch_origin() -> (f64, f64) {
+  const POINTER_FRESH_MS: f64 = 600.0;
+  let now = js_sys::Date::now();
+  if let Some((x, y)) = POINTER_DOWN.with(|cell| {
+    let (x, y, at) = cell.get();
+    (at > 0.0 && now - at <= POINTER_FRESH_MS).then_some((x, y))
+  }) {
+    return (x, y);
+  }
+  if let Some(rect) = document()
+    .active_element()
+    .map(|el| el.get_bounding_client_rect())
+    .filter(|r| r.width() > 0.0 && r.height() > 0.0)
+  {
+    return (
+      rect.left() + rect.width() / 2.0,
+      rect.top() + rect.height() / 2.0,
+    );
+  }
+  let (w, h) = viewport_size();
+  (w / 2.0, h / 2.0)
+}
+
+fn viewport_size() -> (f64, f64) {
+  let win = window();
+  let w = win
+    .inner_width()
+    .ok()
+    .and_then(|v| v.as_f64())
+    .unwrap_or(1280.0);
+  let h = win
+    .inner_height()
+    .ok()
+    .and_then(|v| v.as_f64())
+    .unwrap_or(800.0);
+  (w.max(1.0), h.max(1.0))
+}
+
+/// 把揭示原点与半径写到 `<html>` 的 `--md-theme-*`，供 `::view-transition-new(root)` 读取。
+fn set_reveal_vars() {
+  let (x, y) = switch_origin();
+  let (w, h) = viewport_size();
+  let radius = x.max(w - x).max(0.0).hypot(y.max(h - y).max(0.0)).ceil() + 2.0;
+  if let Some(root) = document().document_element()
+    && let Some(el) = root.dyn_ref::<web_sys::HtmlElement>()
+  {
+    let style = el.style();
+    let _ = style.set_property("--md-theme-x", &format!("{x:.0}px"));
+    let _ = style.set_property("--md-theme-y", &format!("{y:.0}px"));
+    let _ = style.set_property("--md-theme-r", &format!("{radius:.0}px"));
+  }
+}
+
+fn clear_reveal_vars() {
+  if let Some(root) = document().document_element()
+    && let Some(el) = root.dyn_ref::<web_sys::HtmlElement>()
+  {
+    let style = el.style();
+    let _ = style.remove_property("--md-theme-x");
+    let _ = style.remove_property("--md-theme-y");
+    let _ = style.remove_property("--md-theme-r");
+  }
+}
+
+/// 主题切换的落地回调槽：View Transition 回调与同步回退共用，保证只执行一次。
+type SwitchSlot = Rc<RefCell<Option<Box<dyn FnOnce()>>>>;
+
+/// 发起一次现代风的主题圆形揭示：旧主题快照保持，新主题从触发点向外扩散。
+///
+/// 浏览器不支持 View Transitions 或调用失败时直接执行 `update`，功能不受影响。
+/// `seq` 是本次切换的代次：连续切换时旧回调发现代次变化就直接放弃。
+fn start_theme_reveal(seq: u64, update: impl FnOnce() + 'static) {
+  let doc = document();
+  let start = js_sys::Reflect::get(&doc, &JsValue::from_str("startViewTransition"))
+    .ok()
+    .and_then(|v| v.dyn_into::<js_sys::Function>().ok());
+  let Some(start) = start else {
+    update();
+    return;
+  };
+  set_reveal_vars();
+  let slot: SwitchSlot = Rc::new(RefCell::new(Some(Box::new(update))));
+  let queued = Rc::clone(&slot);
+  let callback = Closure::once_into_js(move || {
+    if SWITCH_SEQ.with(Cell::get) != seq {
+      return;
+    }
+    if let Some(run) = queued.borrow_mut().take() {
+      run();
+    }
+  });
+  match start.call1(&doc, &callback) {
+    Ok(transition) => {
+      let finished = js_sys::Reflect::get(&transition, &JsValue::from_str("finished"))
+        .ok()
+        .and_then(|v| v.dyn_into::<js_sys::Promise>().ok());
+      if let Some(finished) = finished {
+        wasm_bindgen_futures::spawn_local(async move {
+          let _ = wasm_bindgen_futures::JsFuture::from(finished).await;
+          if SWITCH_SEQ.with(Cell::get) == seq {
+            clear_reveal_vars();
+          }
+        });
+      }
+    }
+    Err(_) => {
+      clear_reveal_vars();
+      if let Some(run) = slot.borrow_mut().take() {
+        run();
+      }
+    }
+  }
 }
 
 /// 把 `<meta name="theme-color">` 对齐到当前顶栏底色。
@@ -338,24 +539,28 @@ pub fn provide_theme() {
   apply_bg_grid(bg_grid);
   apply_scheme(scheme);
   apply_ui_style(ui_style);
-  provide_context(DisplayPrefs {
+  let prefs = DisplayPrefs {
     pixel_motion: RwSignal::new(pixel_motion),
     readable_font: RwSignal::new(readable_font),
     bg_grid: RwSignal::new(bg_grid),
     scheme: RwSignal::new(scheme),
     ui_style: RwSignal::new(ui_style),
-  });
+  };
+  provide_context(prefs);
 
   let stored = storage::get(keys::THEME).map_or(Theme::System, |s| Theme::parse(&s));
   let ctx = ThemeCtx {
     theme: RwSignal::new(stored),
     dark: RwSignal::new(apply(stored)),
+    prefs,
   };
+  install_pointer_tracking();
 
   if let Ok(Some(mql)) = window().match_media("(prefers-color-scheme: dark)") {
     let on_change = Closure::<dyn Fn()>::new(move || {
       if let Some(theme) = ctx.theme.try_get_untracked() {
-        ctx.dark.set(apply(theme));
+        // 跟随系统时系统明暗变化也走同一套切换（现代风圆形揭示、其余直接换）。
+        ctx.switch(theme);
       }
     });
     let _ = mql.add_event_listener_with_callback("change", on_change.as_ref().unchecked_ref());

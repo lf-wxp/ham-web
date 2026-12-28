@@ -4218,5 +4218,52 @@
   "knowledge.mlab-guide-why": "Por qué ocurre",
   "knowledge.mlab-traps-aria": "{} trampas de lectura",
   "knowledge.mlab-tag-directivity": "Directividad",
-  "knowledge.mlab-tag-field": "Intensidad de campo"
+  "knowledge.mlab-tag-field": "Intensidad de campo",
+  "knowledge.mtr-kicker": "EQUIPAMIENTO / INSTRUMENTOS DE PRUEBA",
+  "knowledge.mtr-title-en": "INSTRUMENTOS DE PRUEBA",
+  "knowledge.mtr-count-units": {
+    "one": "{} instrumento",
+    "other": "{} instrumentos"
+  },
+  "knowledge.mtr-count-quantities": {
+    "one": "{} magnitud medida",
+    "other": "{} magnitudes medidas"
+  },
+  "knowledge.mtr-readout-families-label": "Bahías del banco",
+  "knowledge.mtr-intro": "Solo consulta rápida: los nueve instrumentos se ordenan en un banco de tres grupos (eléctrico y campo, potencia y adaptación, onda y espectro), cada uno con lo que mide y para qué sirve; la segunda mitad invierte la búsqueda: qué mides → qué instrumento. Esta página no se conecta a ningún instrumento ni muestra lecturas; la demostración interactiva de error de lectura y calibración SOLT está en /measurement-lab.",
+  "knowledge.mtr-readpath-family": "Grupos",
+  "knowledge.mtr-readpath-find": "Buscar equipo",
+  "knowledge.mtr-readpath-select": "Búsqueda inversa",
+  "knowledge.mtr-scope": "Esta página es solo una consulta rápida de instrumentos; la demostración interactiva de error de lectura y calibración SOLT está en /measurement-lab, el ajuste de antenas en /antenna-tuning y la compra de equipos en /gear.",
+  "knowledge.mtr-rack-title": "BANCO DE INSTRUMENTOS",
+  "knowledge.mtr-rack-meta": "{} equipos · {} bahías",
+  "knowledge.mtr-rack-aria": "Disposición del banco: tres grupos, nueve instrumentos",
+  "knowledge.mtr-rack-note": "Solo la disposición de tres grupos y nueve equipos; no muestra modelos, rangos ni lecturas.",
+  "knowledge.mtr-family-electric": "Eléctrico y campo",
+  "knowledge.mtr-family-power": "Potencia y adaptación",
+  "knowledge.mtr-family-wave": "Onda y espectro",
+  "knowledge.mtr-bench-title": "01 BANCO DE INSTRUMENTOS",
+  "knowledge.mtr-bench-meta": {
+    "one": "{} equipo · {} familia · {}",
+    "other": "{} equipos · {} familias · {}"
+  },
+  "knowledge.mtr-bench-intro": "Tres grupos según lo que miden: eléctrico y campo reúne tensión, corriente, resistencia, continuidad e intensidad de campo eléctrico; potencia y adaptación reúne ROE, potencia directa y reflejada, potencia de emisión, impedancia, onda estacionaria, frecuencia de resonancia y potencia absorbida; onda y espectro reúne frecuencia, forma de onda, amplitud, período y espectro. Cada tarjeta solo dibuja la cara del instrumento, sin rangos ni lecturas.",
+  "knowledge.mtr-legend-aria": "Leyenda del banco",
+  "knowledge.mtr-legend-face": "Panel = disposición de controles (esquema)",
+  "knowledge.mtr-face-aria": "Esquema de la cara de {}: solo disposición de controles, sin rangos ni lecturas.",
+  "knowledge.mtr-select-title": "02 SELECTOR",
+  "knowledge.mtr-select-meta": {
+    "one": "{} elemento · magnitud → medidor",
+    "other": "{} elementos · magnitud → medidor"
+  },
+  "knowledge.mtr-select-intro": "Búsqueda inversa por qué mides → qué instrumento: cada entrada apunta al medidor que la mide; la relación de ondas estacionarias (medidor de ROE) y la onda estacionaria (analizador de antenas) van por separado.",
+  "knowledge.mtr-readout-units-sub": {
+    "one": "{} familia · {}",
+    "other": "{} familias · {}"
+  },
+  "knowledge.mtr-readout-quantities-sub": {
+    "one": "{} fila de «qué medir», separada por /",
+    "other": "{} filas de «qué medir», separadas por /"
+  },
+  "knowledge.mtr-readout-families-sub": "{} + {} + {} instrumentos"
 }

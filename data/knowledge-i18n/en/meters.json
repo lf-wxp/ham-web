@@ -40,7 +40,7 @@
   "观察信号的频谱分布，分析杂散与谐波。": "Observes the spectral distribution of a signal, analysing spurs and harmonics.",
   "负载 Load": "Load",
   "长馈线让表头读数「更好看」": "Long feedlines make the meter read \"better\"",
-  "阻抗 / 驻波 / 谐振频率": "Impedance / SWR / resonant frequency",
+  "阻抗 / 驻波 / 谐振频率": "Impedance / standing wave / resonant frequency",
   "频率": "Frequency",
   "频率计": "Frequency counter",
   "频谱": "Spectrum",

@@ -177,7 +177,7 @@
 | 缓动 | `--ease` | `cubic-bezier(.2,.7,.3,1)` |
 | 勾选微弹 | `--ease-pop` | `cubic-bezier(.34,1.56,.64,1)` |
 | 塔台扩散（唯一例外） | `--ease-out` | `cubic-bezier(.16,1,.3,1)`，对齐 `--md-ease-out`，仅用于环波 |
-| 主题切换 | `--tr-theme` | 只含 `background-color / border-color / color / box-shadow / fill / stroke`，各 180ms；**不含** `transform / opacity` |
+| 主题切换 | `--tr-theme` / `--dur-scan` | View Transition 从点击处圆形揭示（560ms，`--ease-out`）；不支持 / 降级时回退 `--tr-theme` 只含 `background-color / border-color / color / box-shadow / fill / stroke`，各 180ms；**不含** `transform / opacity` |
 
 派生关系用 `calc`，不复制数值：塔台电波相位 `calc(var(--dur-ring) / -3)`、`calc(var(--dur-ring) * -2 / 3)`（等效 modern UI 的 1.4s / 2.8s 错峰，负相位让首帧铺满）；传播模拟的塔顶环波同样用 `calc(var(--dur-lab-ring) / -3)`、`calc(var(--dur-lab-ring) * -2 / 3)`。
 
@@ -227,7 +227,7 @@ S9.motion = {
 
 ### 3.7 主题切换
 
-**【必须】** `case 'theme'` 只调 `S9.syncChrome()`，不调 `S9.render()`。整板重建会丢 DOM、打断颜色过渡与滚动位置。所有大色块（`body` / `.s9-bar` / `.s9-rail` / `.s9-panel` / `.s9-card` / `.s9-scope` / `.s9-seven`）走 `--tr-theme` 180ms；`color-scheme: dark|light` 同步原生控件；`html[data-reduce='1']` 把时长归 1ms。
+**【必须】** `case 'theme'` 只调 `S9.syncChrome()`，不调 `S9.render()`。整板重建会丢 DOM、打断颜色过渡与滚动位置。支持 View Transition 且未降级时，点主题按钮从触发点（指针坐标，键盘触发取按钮中心）圆形揭示新主题：`--s9-theme-x/y/r` 写到 `<html>`，`::view-transition-new(root)` 用 `clip-path: circle()` 按 `--dur-scan` / `--ease-out` 铺满；快照期间 `html[data-theme-vt='1']` 停掉 `--tr-theme`（否则新快照截到旧色），结束后清变量与标记。不支持 View Transition、`html[data-reduce='1']` 或系统减少动态时走回退：所有大色块（`body` / `.s9-bar` / `.s9-rail` / `.s9-panel` / `.s9-card` / `.s9-scope` / `.s9-seven`）走 `--tr-theme` 180ms；`color-scheme: dark|light` 同步原生控件；`html[data-reduce='1']` 把时长归 1ms。与产品现代风 `theme.rs` 的「电波扩散」同源（`docs/ui/motion.md` §4）。
 
 ### 3.8 页头右栏与响应式示意 SVG
 
@@ -775,7 +775,7 @@ ${F.field({
 ### 场景 9 · 主题换肤
 
 ❌ 组件里写死 `#020306`（示波屏）、`rgba(111,140,255,.12)`（柱底）、`#100604`（FAB 图标）、`#fff`（卡面）；切主题调 `S9.render()` 重建 DOM。
-✅ 全部取 `--screen-*` / `--bar-*` / `--on-accent` / `--surface`，亮色块覆盖；`case 'theme'` 只调 `S9.syncChrome()`，颜色走 `--tr-theme` 180ms。
+✅ 全部取 `--screen-*` / `--bar-*` / `--on-accent` / `--surface`，亮色块覆盖；`case 'theme'` 只调 `S9.syncChrome()`，颜色走 `--tr-theme` 180ms，默认档从点击处圆形揭示（降级时回退 180ms 颜色过渡）。
 
 ### 场景 10 · 开关
 
@@ -927,7 +927,7 @@ el.setAttribute('aria-pressed', 'true');   // 三通道里的 ARIA
 - [ ] `【必须】` 移动端顶栏搜索 icon（§4.7）：三档下 `.s9-frame-nav` 为 `display:none`、`.s9-frame-search` 可见且有 `aria-label`，点击打开的是屏内 `#mobile-search`（全站搜索：静态内容 + 页面）而不是路由目录；桌面该 icon 隐藏、`⌘K` 键帽保留。
 - [ ] `【必须】` 页头仪器条（§4.7）：≥1280px 桌面显示 S 表（9 格 + `S9`）与 VFO 读数屏（频率 / 波段 / 模式随一级入口切换，整组 `aria-hidden="true"` 不响应点击）；<1280px、`#board[data-view='mobile']` 手机壳与 `<768` 嵌入页只留品牌 + 导航 / 工具，无横向溢出；页头高度仍为 60px（手机壳 46px）；当前项下划线压在底边刻度上并带调谐指针，「更多」仅展开时只换下划线、不叠第二根指针；页头背景只有实心底色与底边刻度（不铺示波格栅与载波轨迹，导航焦点 / 悬停 / 文字不被遮挡，亮暗主题均可辨）。
 - [ ] `【必须】` 状态与表单：`Field` 的 `for`/`id` 全配对；错误态只由 `aria-invalid` 驱动；Select 选中后清除错误态与 `aria-invalid`；`aria-expanded` 随开合同步。
-- [ ] `【必须】` 双主题：亮色非纯白、暗色近黑；遮罩 / 阴影 / FAB / 数据柱随主题换肤；主题切换不重建 DOM（打标记验证）、过渡 180ms。
+- [ ] `【必须】` 双主题：亮色非纯白、暗色近黑；遮罩 / 阴影 / FAB / 数据柱随主题换肤；主题切换不重建 DOM（打标记验证）、从点击处圆形揭示（560ms，减少动效 / 不支持 View Transition 时回退 180ms 颜色过渡）。
 - [ ] `【必须】` 资源与标注：从仓库根起服务时 4 个字体文件（5 条 `@font-face`，Mono 分 400 / 600）全部 200、`document.fonts` 无 `error`；
   `:root` / 浅色主题块的每个文字色组合都有 `/* a11y: … */` 注释；交互控件里不再出现 `◎ ▦ ≋ ▣ ⚙ ✕ ▶ ● ★` 这类字符图标。
 - [ ] `【必须】` 可读性：中文文本无 <12px（看 `#board[data-small-cjk]` 与实测）；主要控件 ≥24px，控件高度全局统一（桌面 = 移动端，不增高）；

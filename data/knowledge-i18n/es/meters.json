@@ -40,7 +40,7 @@
   "观察信号的频谱分布，分析杂散与谐波。": "Observa la distribución espectral de la señal y analiza espurias y armónicos.",
   "负载 Load": "Carga (Load)",
   "长馈线让表头读数「更好看」": "Las líneas largas hacen que el medidor lea «mejor»",
-  "阻抗 / 驻波 / 谐振频率": "Impedancia / ROE / frecuencia de resonancia",
+  "阻抗 / 驻波 / 谐振频率": "Impedancia / onda estacionaria / frecuencia de resonancia",
   "频率": "Frecuencia",
   "频率计": "Frecuencímetro",
   "频谱": "Espectro",

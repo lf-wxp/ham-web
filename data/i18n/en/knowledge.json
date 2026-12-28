@@ -4218,5 +4218,52 @@
   "knowledge.mlab-guide-why": "Why it happens",
   "knowledge.mlab-traps-aria": "{} reading pitfalls",
   "knowledge.mlab-tag-directivity": "Directivity",
-  "knowledge.mlab-tag-field": "Field strength"
+  "knowledge.mlab-tag-field": "Field strength",
+  "knowledge.mtr-kicker": "EQUIPMENT / TEST INSTRUMENTS",
+  "knowledge.mtr-title-en": "TEST INSTRUMENTS",
+  "knowledge.mtr-count-units": {
+    "one": "{} instrument",
+    "other": "{} instruments"
+  },
+  "knowledge.mtr-count-quantities": {
+    "one": "{} measured quantity",
+    "other": "{} measured quantities"
+  },
+  "knowledge.mtr-readout-families-label": "Bench bays",
+  "knowledge.mtr-intro": "Quick reference only: the nine instruments are laid out as one bench in three groups — electric & field, power & match, wave & spectrum — each listing what to measure and what it is for; the second half reverses the lookup: what you measure → which instrument. This page connects to no instrument and shows no readings; the interactive reading-error and SOLT calibration demo lives on /measurement-lab.",
+  "knowledge.mtr-readpath-family": "Groups",
+  "knowledge.mtr-readpath-find": "Find unit",
+  "knowledge.mtr-readpath-select": "Reverse lookup",
+  "knowledge.mtr-scope": "This page is an instrument quick reference only; the interactive reading-error and SOLT calibration demo lives on /measurement-lab, antenna tuning on /antenna-tuning and instrument buying on /gear.",
+  "knowledge.mtr-rack-title": "INSTRUMENT BENCH",
+  "knowledge.mtr-rack-meta": "{} units · {} bays",
+  "knowledge.mtr-rack-aria": "Bench layout: three groups, nine instruments",
+  "knowledge.mtr-rack-note": "Layout of three groups and nine units only; no model, range or reading.",
+  "knowledge.mtr-family-electric": "Electric & field",
+  "knowledge.mtr-family-power": "Power & match",
+  "knowledge.mtr-family-wave": "Wave & spectrum",
+  "knowledge.mtr-bench-title": "01 INSTRUMENT BENCH",
+  "knowledge.mtr-bench-meta": {
+    "one": "{} unit · {} family · {}",
+    "other": "{} units · {} families · {}"
+  },
+  "knowledge.mtr-bench-intro": "Three groups by what they measure: electric & field covers voltage, current, resistance, continuity and electric field strength; power & match covers SWR, forward and reflected power, transmit power, impedance, standing wave, resonant frequency and absorbed power; wave & spectrum covers frequency, waveform, amplitude, period and spectrum. Each card sketches the instrument face only, without ranges or readings.",
+  "knowledge.mtr-legend-aria": "Bench legend",
+  "knowledge.mtr-legend-face": "Face = control layout (sketch)",
+  "knowledge.mtr-face-aria": "{} face sketch: control layout only, no ranges or readings.",
+  "knowledge.mtr-select-title": "02 SELECTOR",
+  "knowledge.mtr-select-meta": {
+    "one": "{} item · quantity → meter",
+    "other": "{} items · quantity → meter"
+  },
+  "knowledge.mtr-select-intro": "Reverse lookup by what you measure → which instrument: each entry points to the meter that measures it; standing-wave ratio (SWR meter) and standing wave (antenna analyser) stay separate.",
+  "knowledge.mtr-readout-units-sub": {
+    "one": "{} family · {}",
+    "other": "{} families · {}"
+  },
+  "knowledge.mtr-readout-quantities-sub": {
+    "one": "{} row of “what to measure”, split on /",
+    "other": "{} rows of “what to measure”, split on /"
+  },
+  "knowledge.mtr-readout-families-sub": "{} + {} + {} instruments"
 }

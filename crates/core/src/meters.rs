@@ -42,6 +42,126 @@ pub const METERS: &[(&str, &str, &str)] = &[
   ("频谱分析仪", "频谱", "观察信号的频谱分布，分析杂散与谐波。"),
 ];
 
+/// 仪表三族（按「测量对象」列归，组内照 [`METERS`] 行序）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MeterFamily {
+  /// 分组 key（`electric` / `power` / `wave`）。
+  pub key: &'static str,
+  /// 台面分区字母（A / B / C）。
+  pub letter: &'static str,
+  /// 分区色相（`blue` / `gold` / `green`）。
+  pub tone: &'static str,
+  pub name: &'static str,
+  /// 英文微标（设计板固定的分区副名，不随语言翻译）。
+  pub en: &'static str,
+}
+
+/// 三族的顺序：电与场 → 功率与匹配 → 波形与频谱。
+pub const METER_FAMILIES: [MeterFamily; 3] = [
+  MeterFamily {
+    key: "electric",
+    letter: "A",
+    tone: "blue",
+    name: "电与场",
+    en: "ELECTRIC & FIELD",
+  },
+  MeterFamily {
+    key: "power",
+    letter: "B",
+    tone: "gold",
+    name: "功率与匹配",
+    en: "POWER & MATCH",
+  },
+  MeterFamily {
+    key: "wave",
+    letter: "C",
+    tone: "green",
+    name: "波形与频谱",
+    en: "WAVE & SPECTRUM",
+  },
+];
+
+/// 一台仪表的呈现元数据（与 [`METERS`] 源顺序一一对应）。
+///
+/// `kind` 决定表面示意与仪表台小字形（`dmm` / `swr` / `power` / `analyzer` /
+/// `field` / `counter` / `scope` / `load` / `spectrum`），只是形态键；`tone` 只分区；
+/// `en` 是卡片右上角的英文微标，`face_en` 是表面示意左上角的小标，都是固定的仪器微标签。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MeterMeta {
+  pub kind: &'static str,
+  pub family: &'static str,
+  pub tone: &'static str,
+  pub en: &'static str,
+  pub face_en: &'static str,
+}
+
+/// 9 台仪表的呈现元数据（组内 / 卡序照 [`METERS`] 行序）。
+pub const METER_META: [MeterMeta; 9] = [
+  MeterMeta {
+    kind: "dmm",
+    family: "electric",
+    tone: "blue",
+    en: "DMM",
+    face_en: "DMM",
+  },
+  MeterMeta {
+    kind: "swr",
+    family: "power",
+    tone: "gold",
+    en: "SWR METER",
+    face_en: "SWR",
+  },
+  MeterMeta {
+    kind: "power",
+    family: "power",
+    tone: "accent",
+    en: "POWER METER",
+    face_en: "PWR",
+  },
+  MeterMeta {
+    kind: "analyzer",
+    family: "power",
+    tone: "green",
+    en: "ANTENNA ANALYZER",
+    face_en: "ANT",
+  },
+  MeterMeta {
+    kind: "field",
+    family: "electric",
+    tone: "violet",
+    en: "FIELD METER",
+    face_en: "FIELD",
+  },
+  MeterMeta {
+    kind: "counter",
+    family: "wave",
+    tone: "blue",
+    en: "FREQUENCY COUNTER",
+    face_en: "CNT",
+  },
+  MeterMeta {
+    kind: "scope",
+    family: "wave",
+    tone: "green",
+    en: "OSCILLOSCOPE",
+    face_en: "SCOPE",
+  },
+  MeterMeta {
+    kind: "load",
+    family: "power",
+    tone: "violet",
+    en: "DUMMY LOAD",
+    face_en: "LOAD",
+  },
+  MeterMeta {
+    kind: "spectrum",
+    family: "wave",
+    tone: "violet",
+    en: "SPECTRUM ANALYZER",
+    face_en: "SPEC",
+  },
+];
+
 /// 驻波比 → 反射系数（幅度）。
 ///
 /// SWR 1:1 → 0；无穷大 → 1。所有「读数误差」模型都从这里出发：
@@ -282,6 +402,96 @@ pub fn measurement_lab_floor_tick_pct(value: f64) -> f64 {
   }
 }
 
+/// 按分组 key 取三族下标。
+#[must_use]
+pub fn meter_family_index(key: &str) -> Option<usize> {
+  METER_FAMILIES.iter().position(|family| family.key == key)
+}
+
+/// 族内的仪表下标（保持 [`METERS`] 行序）。
+#[must_use]
+pub fn meter_family_indices(key: &str) -> Vec<usize> {
+  METER_META
+    .iter()
+    .enumerate()
+    .filter(|(_, meta)| meta.family == key)
+    .map(|(index, _)| index)
+    .collect()
+}
+
+/// 族内台数。
+#[must_use]
+pub fn meter_family_count(key: &str) -> usize {
+  METER_META.iter().filter(|meta| meta.family == key).count()
+}
+
+/// 仪表名去掉括注后的短名（`驻波表（SWR 表）` → `驻波表`）；没有括注的原样返回。
+#[must_use]
+pub fn meter_short_name(name: &str) -> &str {
+  match name.find(['（', '(']) {
+    Some(index) => name[..index].trim_end(),
+    None => name,
+  }
+}
+
+/// 一台仪表的「测量对象」按 ` / ` 拆分（逐字保留原词）。
+#[must_use]
+pub fn meter_targets(index: usize) -> Vec<&'static str> {
+  METERS
+    .get(index)
+    .map(|(_, target, _)| target.split(" / ").collect())
+    .unwrap_or_default()
+}
+
+/// 17 项「量 → 表」的一项。
+///
+/// `text` 是原文里的量词；`unit` 是 [`METERS`] 行下标；`target` 是该行「测量对象」
+/// 拆分后的第几项（与 [`meter_targets`] 同序）；`family` 是所属族 key。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MeterQuantity {
+  pub text: &'static str,
+  pub unit: usize,
+  pub target: usize,
+  pub family: &'static str,
+}
+
+/// 17 项「量 → 表」：按三族排，族内照 [`METERS`] 行序、行内照「测量对象」顺序。
+#[must_use]
+pub fn meter_quantities() -> Vec<MeterQuantity> {
+  let mut out = Vec::new();
+  for family in METER_FAMILIES {
+    for (unit, meta) in METER_META.iter().enumerate() {
+      if meta.family != family.key {
+        continue;
+      }
+      for (target, text) in meter_targets(unit).into_iter().enumerate() {
+        out.push(MeterQuantity {
+          text,
+          unit,
+          target,
+          family: family.key,
+        });
+      }
+    }
+  }
+  out
+}
+
+/// 族内的「测量对象」词（族内照 [`METERS`] 行序，跨行按原文顺序）。
+#[must_use]
+pub fn meter_family_quantities(key: &str) -> Vec<MeterQuantity> {
+  meter_quantities()
+    .into_iter()
+    .filter(|quantity| quantity.family == key)
+    .collect()
+}
+
+/// 正文段数：9 台 × 3 字段 = 27。
+#[must_use]
+pub fn meter_segment_count() -> usize {
+  METERS.len() * 3
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -467,5 +677,108 @@ mod tests {
     }
     assert!(close(measurement_lab_floor_tick_pct(0.5), 0.0));
     assert!(close(measurement_lab_floor_tick_pct(4.0), 100.0));
+  }
+
+  /// 三族与 9 台仪表的元数据必须与 [`METERS`] 同序：分组 2 / 4 / 3、组内照 core 行序。
+  #[test]
+  fn meter_meta_and_families_follow_the_source_order() {
+    assert_eq!(METER_META.len(), METERS.len());
+    let keys: Vec<&str> = METER_FAMILIES.iter().map(|f| f.key).collect();
+    assert_eq!(keys, ["electric", "power", "wave"]);
+    let letters: Vec<&str> = METER_FAMILIES.iter().map(|f| f.letter).collect();
+    assert_eq!(letters, ["A", "B", "C"]);
+    let tones: Vec<&str> = METER_FAMILIES.iter().map(|f| f.tone).collect();
+    assert_eq!(tones, ["blue", "gold", "green"]);
+    let names: Vec<&str> = METER_FAMILIES.iter().map(|f| f.name).collect();
+    assert_eq!(names, ["电与场", "功率与匹配", "波形与频谱"]);
+    for family in METER_FAMILIES {
+      assert!(!family.en.is_empty());
+    }
+    assert_eq!(meter_family_count("electric"), 2);
+    assert_eq!(meter_family_count("power"), 4);
+    assert_eq!(meter_family_count("wave"), 3);
+    assert_eq!(meter_family_indices("electric"), vec![0, 4]);
+    assert_eq!(meter_family_indices("power"), vec![1, 2, 3, 7]);
+    assert_eq!(meter_family_indices("wave"), vec![5, 6, 8]);
+    assert_eq!(meter_family_index("power"), Some(1));
+    assert_eq!(meter_family_index("missing"), None);
+
+    let mut kinds = std::collections::BTreeSet::new();
+    for meta in METER_META {
+      assert!(
+        meter_family_index(meta.family).is_some(),
+        "未知分组：{}",
+        meta.family
+      );
+      assert!(
+        matches!(meta.tone, "blue" | "gold" | "accent" | "green" | "violet"),
+        "未知色相：{}",
+        meta.tone
+      );
+      assert!(kinds.insert(meta.kind), "重复形态键：{}", meta.kind);
+      assert!(!meta.en.is_empty() && !meta.face_en.is_empty());
+    }
+    assert_eq!(kinds.len(), METERS.len(), "九张表面各不相同");
+    assert_eq!(meter_segment_count(), 27);
+  }
+
+  /// 17 项「量 → 表」= 9 行「测量对象」按 ` / ` 拆分，按三族排（A 5 / B 7 / C 5），
+  /// 每项逐字命中原词、组内照 core 行序。
+  #[test]
+  fn meter_quantities_split_the_targets_in_family_order() {
+    let mut total = 0;
+    for index in 0..METERS.len() {
+      total += meter_targets(index).len();
+    }
+    assert_eq!(total, 17);
+    let quantities = meter_quantities();
+    assert_eq!(quantities.len(), 17);
+    let unique: std::collections::BTreeSet<&str> = quantities.iter().map(|q| q.text).collect();
+    assert_eq!(unique.len(), 17, "17 项应互不重复");
+
+    for quantity in &quantities {
+      let (_, target, _) = METERS[quantity.unit];
+      assert_eq!(
+        meter_targets(quantity.unit)[quantity.target],
+        quantity.text,
+        "量词与拆分序不符"
+      );
+      assert!(target.contains(quantity.text), "量词应是原句片段");
+      assert_eq!(METER_META[quantity.unit].family, quantity.family);
+    }
+    // 族内照 core 行序：A 万用表 4 项 + 场强仪 1 项；B 驻波表 2 + 功率计 1 + 天线分析仪 3 + 假负载 1；
+    // C 频率计 1 + 示波器 3 + 频谱分析仪 1。
+    let electric = meter_family_quantities("electric");
+    let power = meter_family_quantities("power");
+    let wave = meter_family_quantities("wave");
+    assert_eq!(electric.len(), 5);
+    assert_eq!(power.len(), 7);
+    assert_eq!(wave.len(), 5);
+    let electric_units: Vec<usize> = electric.iter().map(|q| q.unit).collect();
+    assert_eq!(electric_units, [0, 0, 0, 0, 4]);
+    let power_units: Vec<usize> = power.iter().map(|q| q.unit).collect();
+    assert_eq!(power_units, [1, 1, 2, 3, 3, 3, 7]);
+    let wave_units: Vec<usize> = wave.iter().map(|q| q.unit).collect();
+    assert_eq!(wave_units, [5, 6, 6, 6, 8]);
+    // 驻波比（驻波表）与驻波（天线分析仪）按原文分列，不合并。
+    let power_texts: Vec<&str> = power.iter().map(|q| q.text).collect();
+    assert!(power_texts.contains(&"驻波比") && power_texts.contains(&"驻波"));
+    // 未知下标安全返回空。
+    assert!(meter_targets(99).is_empty());
+  }
+
+  /// 短名只去掉括注：9 台里只有「驻波表（SWR 表）」带括注；其它语言译文没有括注时原样返回。
+  #[test]
+  fn meter_short_name_strips_the_parenthetical() {
+    assert_eq!(meter_short_name("驻波表（SWR 表）"), "驻波表");
+    assert_eq!(meter_short_name("万用表"), "万用表");
+    assert_eq!(meter_short_name("SWR meter"), "SWR meter");
+    assert_eq!(meter_short_name("SWR (standing wave ratio) meter"), "SWR");
+    let stripped: Vec<&str> = METERS
+      .iter()
+      .map(|&(name, _, _)| name)
+      .filter(|name| meter_short_name(name) != *name)
+      .collect();
+    assert_eq!(stripped, ["驻波表（SWR 表）"]);
   }
 }

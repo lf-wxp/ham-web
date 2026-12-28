@@ -499,3 +499,36 @@ a { color: inherit; text-decoration: none; }
 .s9-h { margin: 0; font-family: var(--font-display); font-weight: 900; letter-spacing: -.02em; }
 .s9-p { margin: 0; color: var(--muted); }
 .s9-note { font-size: 12px; color: var(--muted); }
+
+/* 主题切换：电波扩散（与产品现代风同效）。
+   点击处半径按到最远角算好写入 --s9-theme-x/y/r，新主题快照以 clip-path 圆形铺满视口；
+   快照期间停掉 --tr-theme 颜色过渡，避免新快照截到过渡起点（旧色）。
+   降级（html[data-reduce='1'] 或系统减少动态）时 JS 不发起 View Transition，沿用 --tr-theme 180ms。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: s9-theme-reveal var(--dur-scan) var(--ease-out) both;
+}
+
+@keyframes s9-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--s9-theme-x, 50%) var(--s9-theme-y, 50%));
+  }
+
+  to {
+    clip-path: circle(
+      var(--s9-theme-r, 150vmax) at var(--s9-theme-x, 50%) var(--s9-theme-y, 50%)
+    );
+  }
+}
+
+html[data-theme-vt='1'],
+html[data-theme-vt='1'] *,
+html[data-theme-vt='1'] *::before,
+html[data-theme-vt='1'] *::after {
+  transition: none;
+}

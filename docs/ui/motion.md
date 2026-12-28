@@ -189,7 +189,7 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
 | `--md-dur-fast` | `120ms` | 控件的悬停 / 状态过渡（描边、底色、勾选）、悬停气泡、下拉面板 |
 | `--md-dur` | `180ms` | 对话框 / 抽屉 / Toast / 菜单的进出场、按钮的悬停 |
 | `--md-dur-slow` | `320ms` | 较大的位移 / 版式变化 |
-| `--md-dur-scan` | `560ms` | 一次性长动作：按压扩散环（播完自删） |
+| `--md-dur-scan` | `560ms` | 一次性长动作：按压扩散环（播完自删）、明暗主题切换的圆形揭示 |
 | `--md-ease` / `--md-ease-out` | `cubic-bezier(…)` | 过渡 / 入场用 ease-out，退场用 ease（**例外**：抽屉的退场用 `--md-ease-out`，见下一条） |
 
 - **抽屉退场用先快后慢的 `--md-ease-out`。** 在目录里点链接时，退场与新页面挂载同时进行，主线程会被新页面占住一两百毫秒，
@@ -205,12 +205,22 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   | 快档 | `--md-dur-fast` + `--md-ease-out` | 抽屉退场（`md-sheet-out`）、菜单与下拉弹层 / 悬停气泡的进出场（`md-float-in` / `md-float-out`） |
   命令面板的遮罩与面板必须同档：面板收完而遮罩还在淡，或反过来，都会在关闭瞬间闪一帧。
 
-- **进出场的时长一律走 token**，不写 `180ms` 这样的字面量。氛围循环这类常驻动画可以写字面量；一次性长动作（按压扩散环）取 `--md-dur-scan`，Rust 侧的清理定时器直接读它（`presence::scan_ms`）。
+- **进出场的时长一律走 token**，不写 `180ms` 这样的字面量。氛围循环这类常驻动画可以写字面量；一次性长动作（按压扩散环、主题切换揭示）取 `--md-dur-scan`，Rust 侧的清理定时器直接读它（`presence::scan_ms`）。
+- **明暗主题切换用「电波扩散」**：现代风下实际明暗变化（含「跟随系统」时系统明暗变化）且动效开启时，`theme.rs` 在支持
+  View Transitions 的浏览器里发起 `startViewTransition`：旧主题快照保持不动，新主题快照从触发点（最近一次
+  `pointerdown`；键盘 / 系统触发退到当前焦点控件中心，再退到视口中心）按 `clip-path: circle()` 在 `--md-dur-scan` 内
+  以 `--md-ease-out` 铺满视口，原点与半径写到 `<html>` 的 `--md-theme-x` / `--md-theme-y` / `--md-theme-r`。
+  没有实际明暗变化、像素风、不支持 View Transitions 或 API 调用失败时同步直接切换；动效被关（系统
+  `prefers-reduced-motion: reduce` 或 `data-pixel-motion="off"`）时 Rust 侧不发起过渡，CSS 另有
+  `@media (prefers-reduced-motion: reduce) { ::view-transition-* { animation: none } }` 兜底。
+  连续切换按代次（`SWITCH_SEQ`）作废旧回调，切完清掉 `--md-theme-*`。**这是全站唯一使用 View Transitions 的地方**：
+  高频的翻题 / 换页仍然禁用（原因见 `interaction.md` 硬约束 1）。
 - 现代风**不用 `steps()`**，像素风**不用平滑缓动**；两套皮肤的动画不要互相借用（现代风的单选框曾借用像素风的
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
 - 减少动态效果：`tokens.css` 的 `@media (prefers-reduced-motion: reduce)` 把 `.md-root` 与各个 Portal 出来的表面
   （对话框 / 抽屉 / 调谐台 / 气泡 / Toast / 提示气泡 / 页内菜单的悬浮按钮）的时长压到 1ms。
-  **新增一个 Portal 表面，要把它的根类加进这份名单。**
+  **新增一个 Portal 表面，要把它的根类加进这份名单。** 主题揭示的 `::view-transition-*` 伪元素不在 `.md-root`
+  子树里，由上面的 Rust 侧判断 + 同名媒体查询单独兜底。
 
 ## 五、弹层的进出场：一份「在场」实现，一个时长 token
 

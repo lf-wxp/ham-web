@@ -575,3 +575,37 @@ html[data-ui-style="modern"][data-pixel-motion="off"] *::after {
 html[data-ui-style="modern"][data-pixel-motion="off"] .md-root .animate-spin {
   animation: none !important; /* important-ok: 降级动画 */
 }
+
+/* ---- 主题切换：电波扩散（View Transitions） ----
+   现代风切换明暗时由 `theme.rs` 的 `start_theme_reveal` 发起：旧主题快照保持不动，
+   新主题快照从触发点（`--md-theme-x/y`，半径 `--md-theme-r` 由脚本按到最远角计算）
+   以圆形 clip-path 铺满视口。时长取 `--md-dur-scan`（一次性长动作），缓动用 `--md-ease-out`。
+   浏览器不支持 View Transitions、系统减少动态效果或设置里关了动效时，Rust 侧不发起过渡。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: md-theme-reveal var(--md-dur-scan) var(--md-ease-out) both;
+}
+
+@keyframes md-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--md-theme-x, 50%) var(--md-theme-y, 50%));
+  }
+
+  to {
+    clip-path: circle(
+      var(--md-theme-r, 150vmax) at var(--md-theme-x, 50%) var(--md-theme-y, 50%)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

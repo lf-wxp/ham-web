@@ -120,6 +120,57 @@ test("明暗主题：切换后写入本地偏好并作用于 <html>", async ({ p
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
+test("现代风明暗主题：从点击处圆形揭示新主题，减少动态效果时不发起过渡", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem("ui:uiStyle", "modern");
+    localStorage.setItem("theme", "dark");
+    type ThemeVT = { calls: number; x: string; y: string; r: string };
+    const state: ThemeVT = { calls: 0, x: "", y: "", r: "" };
+    (window as unknown as { __themeVT: ThemeVT }).__themeVT = state;
+    const orig = document.startViewTransition?.bind(document);
+    if (orig) {
+      document.startViewTransition = ((cb: () => void) => {
+        state.calls += 1;
+        state.x = document.documentElement.style.getPropertyValue("--md-theme-x");
+        state.y = document.documentElement.style.getPropertyValue("--md-theme-y");
+        state.r = document.documentElement.style.getPropertyValue("--md-theme-r");
+        return orig(cb);
+      }) as typeof document.startViewTransition;
+    }
+  });
+  await page.goto("/");
+  await expect(page.locator("#route-content[data-sig]")).toBeAttached({ timeout: 45_000 });
+
+  const gear = page.locator("[data-nav]").getByRole("button", { name: "通用设置" }).first();
+  const dialog = page.getByRole("dialog");
+  await gear.click();
+  await expect(dialog).toBeVisible();
+  const light = dialog.getByRole("radio", { name: "浅色", exact: true });
+  const dark = dialog.getByRole("radio", { name: "深色", exact: true });
+
+  await light.click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  const info = await page.evaluate(
+    () => (window as unknown as { __themeVT: { calls: number; x: string; y: string; r: string } }).__themeVT,
+  );
+  expect(info.calls).toBe(1);
+  expect(info.x).toMatch(/^\d+px$/);
+  expect(info.y).toMatch(/^\d+px$/);
+  expect(info.r).toMatch(/^\d+px$/);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--md-theme-x")))
+    .toBe("");
+
+  // 减少动态效果：直接切换，不再发起 View Transition。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await dark.click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __themeVT: { calls: number } }).__themeVT.calls))
+    .toBe(1);
+});
+
 test("界面语言：切换后同步 <html lang> 并持久化", async ({ page }) => {
   await page.goto("/");
   // 语言与明暗同样收在设置对话框里；选项文案（中文 / English / Español）本身不随界面语言变化。

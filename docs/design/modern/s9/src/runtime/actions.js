@@ -333,7 +333,47 @@ S9.onAction = (act, el, ev) => {
       if (s.drawerOpen) S9.openDrawer();
       S9.toast(s.reduce ? '动效降级 · 首页静止终态' : '动效恢复 · 120/180/320ms');
       break;
-    case 'theme': s.theme = s.theme === 'dark' ? 'light' : 'dark'; S9.syncChrome(); if (s.drawerOpen) S9.openDrawer(); break;
+    case 'theme': {
+      const next = s.theme === 'dark' ? 'light' : 'dark';
+      const root = document.documentElement;
+      const applyTheme = () => {
+        s.theme = next;
+        S9.syncChrome();
+        if (s.drawerOpen) S9.openDrawer();
+      };
+      // 降级（动效降级 / 系统减少动态）或不支持 View Transition：沿用 --tr-theme 颜色过渡。
+      if (S9.isReduced() || typeof document.startViewTransition !== 'function' || root.dataset.themeVt === '1') {
+        applyTheme();
+        break;
+      }
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rect = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const pointer = ev && ev.detail > 0 && Number.isFinite(ev.clientX) && Number.isFinite(ev.clientY);
+      const px = pointer ? ev.clientX : rect ? rect.left + rect.width / 2 : vw / 2;
+      const py = pointer ? ev.clientY : rect ? rect.top + rect.height / 2 : vh / 2;
+      const radius = Math.ceil(Math.hypot(Math.max(px, vw - px), Math.max(py, vh - py))) + 2;
+      root.style.setProperty('--s9-theme-x', `${px}px`);
+      root.style.setProperty('--s9-theme-y', `${py}px`);
+      root.style.setProperty('--s9-theme-r', `${radius}px`);
+      // 新快照必须在快照前停掉 --tr-theme 过渡，否则截到的是旧色（过渡起点）。
+      root.dataset.themeVt = '1';
+      const done = () => {
+        if (root.dataset.themeVt !== '1') return;
+        delete root.dataset.themeVt;
+        root.style.removeProperty('--s9-theme-x');
+        root.style.removeProperty('--s9-theme-y');
+        root.style.removeProperty('--s9-theme-r');
+      };
+      try {
+        const vt = document.startViewTransition(applyTheme);
+        vt.finished.finally(done);
+      } catch (err) {
+        done();
+        applyTheme();
+      }
+      break;
+    }
     case 'skin-pixel': {
       const p = S9.pages.find(x => x.id === s.board) || S9.pages[0];
       const PIXEL_META = {
