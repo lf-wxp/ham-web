@@ -61,6 +61,44 @@ test("专题自测：作答后才有答案解析", async ({ page }) => {
   await expect(explain).toHaveAttribute("aria-expanded", "true");
 });
 
+for (const style of ["pixel", "modern"] as const) {
+  test(`页面自测题开关（${style}）：关闭后各知识页不展示，刷新后保留`, async ({ page }) => {
+    await page.addInitScript((uiStyle) => localStorage.setItem("ui:uiStyle", uiStyle), style);
+    await page.goto("/regulations");
+    const quizHeading = page.getByRole("heading", { name: /自测 3 题/ });
+    await expect(quizHeading).toBeVisible();
+
+    await page.getByRole("button", { name: "通用设置" }).first().click();
+    const dialog = page.getByRole("dialog");
+    const toggle = dialog.getByRole("switch", { name: "页面自测题" });
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("ui:topicQuiz")))
+      .toBe("off");
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(quizHeading).toHaveCount(0);
+
+    // 开关是全局的：换一个专题页也不出现，刷新后保持关闭。
+    await page.goto("/ft8");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /自测 3 题/ })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /自测 3 题/ })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "通用设置" }).first().click();
+    await dialog.getByRole("switch", { name: "页面自测题" }).click();
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem("ui:topicQuiz")))
+      .toBe("on");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("heading", { name: /自测 3 题/ })).toBeVisible();
+  });
+}
+
 test("闪卡刷题：跳过不计分", async ({ page }) => {
   await page.goto("/flashcards");
   await expect(page.getByRole("heading", { level: 1, name: "闪卡刷题" })).toBeVisible();

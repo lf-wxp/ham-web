@@ -1610,6 +1610,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-anz-sweep-svg', vw: 360, vh: 220, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-flt-curve.s9-flt-curve--mini', vw: 220, vh: 96, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
     { sel: '.s9-mlab-chart-svg', vw: 560, vh: 312, fit: 'box', draw: scaleX(560, { keepArcs: true }) },
+    { sel: '.s9-pws-trace svg', vw: 116, vh: 26, fit: 'box', draw: scaleX(116) },
   ];
 
   const specOf = (el) => specs.find((spec) => el.matches(spec.sel));

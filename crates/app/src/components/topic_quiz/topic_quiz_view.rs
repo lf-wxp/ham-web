@@ -17,6 +17,7 @@ use leptos_router::hooks::use_location;
 use crate::components::common::{PageContainer, SectionCard};
 use crate::data;
 use crate::i18n::{t, tp};
+use crate::theme::use_display_prefs;
 use crate::util::random;
 
 use super::quiz_question::QuizQuestion;
@@ -24,6 +25,7 @@ use super::quiz_question::QuizQuestion;
 #[component]
 pub fn TopicQuiz() -> impl IntoView {
   let location = use_location();
+  let prefs = use_display_prefs();
   let questions = RwSignal::new(Vec::<QuestionItem>::new());
   // 抽中的全量候选：点「换一组」时从这里重新抽，不用再读一次题库。
   let pool = StoredValue::new(Vec::<QuestionItem>::new());
@@ -31,6 +33,13 @@ pub fn TopicQuiz() -> impl IntoView {
   let verdicts = RwSignal::new(Vec::<Option<bool>>::new());
 
   Effect::new(move |_| {
+    // 关闭后不加载题库并清掉已有题目：再次打开时按当前路由重新抽题。
+    if !prefs.topic_quiz() {
+      pool.set_value(Vec::new());
+      questions.set(Vec::new());
+      verdicts.set(Vec::new());
+      return;
+    }
     let route = location.pathname.get();
     let Some(top) = page_top(&route) else {
       questions.set(Vec::new());
@@ -43,7 +52,13 @@ pub fn TopicQuiz() -> impl IntoView {
     }
     let codes: Vec<&'static str> = codes;
     spawn_local(async move {
+      if !prefs.topic_quiz_now() {
+        return;
+      }
       if let Ok(qs) = data::load_bank(None, Bank::A, false).await {
+        if !prefs.topic_quiz_now() {
+          return;
+        }
         let mut matched: Vec<QuestionItem> = qs
           .iter()
           .filter(|q| q.p_code().is_some_and(|p| codes.contains(&p)))
@@ -75,6 +90,9 @@ pub fn TopicQuiz() -> impl IntoView {
 
   view! {
     {move || {
+      if !prefs.topic_quiz() {
+        return view! { <div></div> }.into_any();
+      }
       let qs = questions.get();
       if qs.is_empty() {
         return view! { <div></div> }.into_any();

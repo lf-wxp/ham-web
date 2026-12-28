@@ -1,9 +1,9 @@
 # S9 · 电源供应页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/power-supply`（标题「电源供应」）在 S9 CONSOLE 视觉语言下的重新设计；
-> 方案已落成页面级板 `pg_power_supply`（`docs/design/modern/s9/src/pages/pg_power_supply.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pws-*` 段），
-> **产品页未改**（`crates/app/src/pages/power_supply.rs` 仍是「页头 + 一张电源类型表 + 一张概念网格 + 一段要点清单」；
-> 现代风 / 像素风同样未改）。
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/power-supply`（标题「电源供应」）在 S9 CONSOLE 视觉语言下的重新设计；
+> 方案已落成页面级板 `pg_power_supply`（`docs/design/modern/s9/src/pages/pg_power_supply.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pws-*` 段）；
+> 2026-12-28 已按 §10 落成现代风产品页（`crates/app/src/pages/power_supply/modern/`），像素风保留旧版「电源类型表 + 概念网格 + 要点清单」（`pages/power_supply/pixel.rs`）；
+> 下面「产品页未改」是提案时的基线记录。
 > **功能基线**：`crates/app/src/pages/power_supply.rs` 的**现行全部功能**——页头标题「电源供应」/ 副标题
 > 「线性电源 · 开关电源 · 稳压供电」；三列表格「电源类型」3 行（类型 / 原理 / 特点）；概念网格「稳压与供电概念」4 条
 > （术语 / 说明）；要点列表「选用要点」4 条；路由外壳追加的「自测 3 题」（`/power-supply → 基础`）与
@@ -563,3 +563,106 @@
 - 译文：`data/knowledge-i18n/{en,es}/power_supply.json`；界面：`data/i18n/{zh,en,es}/{shell,tools,common}.json`
 - 设计板：`docs/design/modern/s9/src/pages/pg_power_supply.js`、`docs/design/modern/s9/style/page-specific.css`、`docs/design/modern/s9/src/core.js`、`docs/design/modern/s9/src/constants.js`
 - 覆盖：`docs/design/modern/s9-console-page-coverage.md` §6 / §4.1
+
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-28）
+
+现代风 `/power-supply` 已按本方案落成 S9「直流供电台」（DC POWER BENCH）：页头（眉标 / 30px 标题 + 等宽后缀 + 4 组派生计数 `3 类电源 · 4 个概念 · 4 条要点 · 21 段文字` / 副标题 / 导语 / 三档读法索引 / 范围说明 + 320px 13.8V 母线示意）→ 4 项读数 → 01 电源三型（3 张拓扑卡：符号 / 级联链 / 特点分色）→ 02 直流母线（母线脊 + S1–S4 四站 + 四张示意图形）→ 03 选用四查（C1–C4 检查卡）。像素风保留旧版「电源类型表 + 概念网格 + 要点清单」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板、页头签名徽标与页尾说明不进页面。
+
+- **文件与划分**：`crates/app/src/pages/power_supply.rs` 拆为文件夹模块 `crates/app/src/pages/power_supply/`：`mod.rs` 按皮肤派发（`set_title("shell.power-supplies")`；两套皮肤都渲染 core 中文原文，`data::use_knowledge_i18n()` 在派发前挂一次）；`pixel.rs`（`PixelPowerSupplyPage`，旧版 `KnowledgePage` + 三列表格 + 概念网格 + 要点清单不变）。现代风拆为 `crates/app/src/pages/power_supply/modern/` 的 16 个文件（13 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs`）：`page.rs`（`ModernPowerSupplyPage`：页头、读数与 01 同步挂载；02 / 03 各包 `Deferred`，占位 34rem / 21rem）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::Steps` 三步 + 范围说明）、`head_side.rs` / `net.rs`（320px 母线示意与读图注）、`glyph.rs`（正弦 / 方波 / 电芯三枚 56×40 符号）、`readouts.rs`（`ModernReadoutBand` `Inline` + 色序金 / 行动橙 / 蓝 / 绿）、`types_panel.rs` / `type_card.rs`（01 电源三型）、`rail_panel.rs` / `station.rs` / `fig.rs`（02 直流母线 + 四张图形）、`checks_panel.rs` / `check_card.rs`（03 选用四查）、`labels.rs`（core 元数据 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 4 组）、`ModernReadPath`（`Steps`）、`ModernReadoutBand`（`Inline` + `tones`；`BandReading::live` 沿用 `/power` 落地的共享能力，`13.8V` / `13.8 V` / `13,8 V` 随语言切换）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，三块面板走 `flush` 版式、正文内距由页面给出）、`ResponsiveGlyph`（纹波迹线按盒宽重绘，`ham_web_core::page_head_svg::fit_svg_geometry`）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::kt_tracked`、`util::set_title`、`kit::is_modern_at_mount()`。未新增页面级通用组件。
+- **数据口径与 core 派生**（`crates/core/src/power_supply.rs`，均有单测）：`SUPPLY_TYPES`（3 条 × 3 字段）、`SUPPLY_CONCEPTS`（4 条 × 2 字段）与 `SUPPLY_TIPS`（4 条）仍是唯一事实（21 段原文不变）；新增 `SUPPLY_TYPE_META`（编号 / 色相 / 符号键）、`SUPPLY_CONCEPT_META`（站号 S1–S4 / 色相 / 图形键）、`SUPPLY_CHECK_META`（编号 C1–C4 / 色相 / 查项 / 3 条摘词）、`supply_stage_parts` / `supply_stage_join`（按原文 ` + ` / ` / ` 拆段，对本地化整句同样成立）、`supply_feature_parts`（按「但 / 注意」与英 / 西语 `but` / `pero` / `mind` / `vigile` 分长处与代价，拼起来等于原句）与 `supply_segment_count`（3 × 3 + 4 × 2 + 4 = 21）。单测覆盖：元数据长度与编号、摘词逐条出现在对应原句且互不重复、三型原理拆段与连接符、中 / 英 / 西语特点分色拼回原句、段数 21。
+- **i18n**：新增 53 条三语 `knowledge.pws-*` 词条（`i18n-pack` 重跑，zh / en / es 各 3,695 条；运行时语言包 en / es 各 10,081 条）；复用既有词条（`shell.power-supplies`、`tools.linear-supplies-switch-mode`、`common.principle`、`exam.reference-phrases-col-scene`（场景）、`knowledge.anz-tag-noise`（干扰）、`tools.stub-match-short`（短路）、`knowledge.mdt-role-output`（输出）、`knowledge.dvn-hop-radio`（电台）、`knowledge.aa-aperture-flag`（示意 · 非实测）、`knowledge.pw-bus-reading`、`knowledge.pw-readout-bus-sub`、`knowledge.pt-chip-choke`、`knowledge.cn-word-shield`、`knowledge.wspr-segment-count`、`exam.confusables-concepts-count`（`{} 个概念`）、`knowledge.cw-tip-count`（`{} 条要点`）、`knowledge.rst-level-count`（`{} 级`）、`knowledge.exam-comparison-count-systems`（`{} 体系`）、`knowledge.anz-scope-label`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`）。3 类电源名称 / 原理 / 特点、4 条概念与 4 条要点仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/power_supply.json` 21 组键不变）；`pws-count-types` / `pws-types-meta` / `pws-rail-meta` 在 en / es 配了 `one` / `other` 复数变体。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/101-power-supply.css`（81 个 `md-pws-*` 类，`md-pws-page` 14 处声明），在 `kit.css` 注册；`09-page-head.css` 19 + 1 + 2 处、`12-instrument.css` 6 处名单加入 `.md-pws-page` / `.md-pws-title-en` / `.md-pws-count`；同步 `docs/ui/modern-classes.md`（6,319 → 6,400 个类，267 → 268 组）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20px）。色相只走 token（`--pws-tone` 染线 / 图形、`--pws-ink` 染文字，文字取 `-ink` 档；绿 / 暖分色底走 `color-mix(in srgb, var(--md-green) 12%, transparent)` 与 `--md-accent-wash`）；圆角走 `--md-r-*`（图例与分色底的小圆角用 `calc(var(--md-r-xs) / 2)`）。读数带在页面内覆盖为设计板取值（`--md-surface-2` 底、8 / 14 内距、24px / 600 数字、12px 标签、`<480` 8px 与 22px 数字）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `13.8V 母线` 签名徽标；01–03 面板的来源 / 派生 / 逐字照录脚注与「原文照录」meta 尾巴；设计板专用面板（版式状态 / 数据契约 / 族级参考 / 页尾位置）与页尾板注；导语去掉「静态」与页尾外壳说明并改写为「只做速查…」；面板 meta 只留可读计数（`3 类 · 3 × 3 字段`、`4 站 · 图形为示意`、`4 条`）；保留读图与扫读提示（示意不读实测纹波、电流或压降；站序只表示读法，不表示施工顺序；每站图形只画相对关系；`示意 · 非实测`）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 4 组派生计数 `3 类电源 · 4 个概念 · 4 条要点 · 21 段文字`（设计板写 `21 段原文`，按既有「段文字」先例） / 副标题；导语、三步读法索引与范围说明放 `children` 的 `.md-pws-head-main`；右栏 320px 为母线示意 + 读图注（`<1024` 落到读法与范围说明之后铺满整宽，栏距 24px / `<720` 14px）。母线示意 `role="img"` + 三语 `aria-label` 只包图形（读头 / 三路输入 / 母线 / 负载），注记留在外层卡片作普通文本；三枚符号按 56:40 锁盒（母线示意 30px 宽 / 卡片内 42 × 30）。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `金 → 行动橙 → 蓝 → 绿`；量词并进标签词条（`类电源` / `标称母线` / `个稳压概念` / `条选用要点`）；第 2 格值 `13.8V` 走 `BandReading::live`（es 显示 `13,8 V`）。
+  - **01 电源三型**：级联链与特点分色都在本地化整句上按 core 规则拆；卡片特点拆成 `[data-kind='gain']` / `[data-kind='cost']` 两个 `span`，整句连续（拼接后等于译文原句）。
+  - **02 直流母线**：四站挂在母线脊上（顶端 `13.8V`、底端 `0V`）；电压板 `flex-wrap: wrap` 让英 / 西语长标签折行不溢出；纹波两条迹线走 `ResponsiveGlyph`（`width: 100%`、高 26px、`viewBox` 宽按盒子宽高比重算），压降 / 断路器两张 `148 × 44` 固定比例小图按 `max-width: 220px` 锁盒、不拉伸。
+  - **面板底距**：设计板三块面板的脚注（`.s9-pws-foot`）按清理口径不进产品，但保留其留白（8 + 14 / 8 + 12），面板底距 22px（`<640` 20px），与设计板一致；e2e 版式用例的三语 × 13 档 `panelPadB` 断言钉住（见 §12 PWS-R7）。
+  - **占位实测**：`Deferred` 占位 34rem（544px）/ 21rem（336px），低于三语 × 13 档实测下限（02 直流母线最小 555.0px · zh 1440；03 选用四查最小 352.0px · zh 1440；en / es 更高）。记录见 [performance.md](../../engineering/performance.md) §2；`power_supply_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–03 分批挂载。
+  - **设计板同步**：`.s9-pws-trace svg` 高度改为固定 26px（与产品一致，纹波迹线不再随整卡拉高）并在 `docs/design/responsive-svg.js` 登记 `{ sel: '.s9-pws-trace svg', vw: 116, vh: 26, fit: 'box', draw: scaleX(116) }`，`press-build` 重生成 `docs/design/pixel/press/s9-pages/power-supply.css`（§8.3 的 390 / 360 高度为落板时按 `height: auto` 记录，现略低）。
+  - **页尾边界**：`/power-supply` 在 `topic_quiz::TOPIC_TOPS`（`基础`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 03 选用四查之后自然结束。无页面级循环动画。
+  - **验证结果（2026-12-28）**：见 §10.1。
+
+### 10.1 落地验证（2026-12-28）
+
+- **静态守卫**：`cargo fmt --all --check` 零差异；`cargo make check-ui`（现代风圆角只走 `--md-r-*`、反向类名索引）；`cargo make check-structure`（6,400 个 `md-*` 类与索引一致、101 个 kit 分片与 `@import` 一一对应、断点白名单、文档内链通过）；`cargo make i18n-pack`（en / es 各 10,081 条）；`cargo make i18n-check`（三语各 10,081 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案）；`cargo make e2e-check`（503 条 journey 唯一命中）；`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）。
+- **clippy 与单测**：`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib power_supply::` 6/6（`power_supply` 模块，含原有的 `supply_data_populated`）；`cargo test -p ham-web-app power_supply` 6/6（审核修复补 `every_core_check_key_and_tag_is_registered`）。
+- **行为验证（开发服 3000）**：把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/{en,es}.json` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/power_supply_modern.spec.ts --workers=1` **13/13**（结构 / 符号与迹线几何 / 原地切换语言 / Deferred 分批挂载与占位 / 三语 × 13 档版式 / 5 组 axe 0 违规 / 像素风旧版冒烟）；首轮 en / es 与语言切换用例因 dev 重建清掉合并词典而红（按 `docs/engineering/testing.md` ① 属环境问题），重新合并后 `--last-failed` 3/3 通过；另修了规格自身的 2 处（符号应 6 枚；`.md-pws-net-src` 的导线端点故意外探 5px 不算裁切）。
+- **终检与体积**：审核修复后 `cargo make ci` 通过（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。实测：主包 wasm raw 13,666,928 → **13,702,848 B（+35,920 B）**、br 3,401,839 → **3,408,845 B（+7,006 B ≈ +6.8 KiB）**；样式表 raw 2,007,278 → **2,033,161 B（+25,883 B）**、br 163,824 → **165,482 B（+1,658 B ≈ +1.6 KiB）**；JS 胶水 br 16,806 → **16,810 B（+4 B）**；`sw.js` br 5,332 → **5,323 B（−9 B）**；`decode-worker.js` br **2,896 B** 不变。预算上限上调为 wasm 3,430,000 B（余 21,155 B ≈ 0.62%）与样式表 167,000 B（余 1,518 B ≈ 0.91%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步。
+- **编写期发现并修复**：
+  - **PWS-R1 · P3** `md-pws-fig--ripple` / `md-pws-station-head` 两个类名在 Rust 标记里出现但 CSS 没有规则，`check-ui` 反向索引拦下。→ 去掉无样式的类名钩子（ripple 容器只留 `.md-pws-fig`，站名直接挂在 `.md-pws-station-body` 下），DOM 与视觉不变。
+  - **PWS-R2 · P3** 4 条计数词条（`{} 个概念` / `{} 条要点` / `{} 级` / `{} 体系`）与既有中文释义重复，`i18n-check` 的「中文释义唯一」规则会拦下。→ 复用 `exam.confusables-concepts-count` / `knowledge.cw-tip-count` / `knowledge.rst-level-count` / `knowledge.exam-comparison-count-systems`，不新增词条。
+  - **PWS-R3 · P3** e2e 首轮断言符号数 5，实际母线 3 + 三型卡 3 = 6；并误把 `.md-pws-net-src` 的导线圆点外探 5px 算作裁切。→ 调整期望（不改样式）。
+
+---
+
+<a id="review"></a>
+
+## 11. 落地自查与取舍（2026-12-28）
+
+> 对象：本次 `/power-supply` 现代风落地变更（`crates/app/src/pages/power_supply/`、`101-power-supply.css`、`crates/core/src/power_supply.rs`、三语词条、设计板与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `3 类电源 · 4 个概念 · 4 条要点 · 21 段文字`（设计板 `21 段原文`），复用既有计数词条 `wspr-segment-count` / `confusables-concepts-count` / `cw-tip-count` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · TOOLS` / `13.8V 母线` 整块不进产品（母线示意自带 `母线示意 / DC BUS` 与 `SCHEMATIC` 头） | 同上 §5 第 3 条 |
+| 导语与范围说明 | 导语改写为「只做速查…」并去掉「静态」「页尾外壳」措辞；`SCOPE` 段保留并指向 `/power`、`/electronics`、`/transceiver` | 保留范围说明 |
+| 面板 meta | 留 `3 类 · 3 × 3 字段`、`4 站 · 图形为示意`、`4 条`；去掉「原文照录」 | 同上 §5 第 5 条 |
+| 读数带量词与标签 | 复用 `ModernReadoutBand` 的 `Inline`，标签把量词并进文案（`类电源` / `个稳压概念` / `条选用要点`），与 `/power` 的 `种电池` / `件应急套` 同口径 | `docs/ui/modern.md` `.md-pw-*` 先例 |
+| 13.8V 读数本地化 | 沿用 `BandReading::live`，zh `13.8V` / en `13.8 V` / es `13,8 V` | 共享能力，不重复实现 |
+| 级联链 / 特点分色 | 拆段与分色规则放在 core 并对中 / 英 / 西语样本单测；页面只在 `kt_tracked` 的整句上调 core 函数 | AGENTS「不依赖浏览器的逻辑放 core」 |
+| 纹波迹线 | 改用 `ResponsiveGlyph`（高 26px、按盒子宽高比重绘），设计板同步并登记 `responsive-svg.js`；压降 / 断路器按 `148:44` 固定比例锁盒不重绘 | `docs/ui/modern.md` §3 第 2–4 条 |
+| 符号锁盒 | 56×40 的符号按 viewBox 比例锁盒（卡片内 42×30、母线示意 30×21.4），不铺满拉伸 | 固定比例小图规则 |
+| 电压板折行 | `.md-pws-fig--voltage` 允许 `flex-wrap: wrap`：英 / 西语长标签（如 `Flotación plomo-ácido`）在 232px 列宽下换行不溢出 | 三语零溢出 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20）；读数带 `<1024` 2 × 2、`<480` 8px 内距与 22px 数字；其余断点与设计板一致 | 共享仪器页 / 读数带规则 |
+| 面板底距 | 三块面板底距 22px（`<640` 20px），沿用设计板 `.s9-pws-foot` 的留白（脚注文字不进产品） | 设计板 `.s9-pws-foot`（8 + 14 / 8 + 12） |
+| 跨页通用组件 | 未新增页面级组件（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `ResponsiveGlyph` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 方案 §9 |
+
+### 11.1 已知差异（相对设计板）
+
+- 设计板页头签名徽标与页尾板注是设计期说明，按清理口径不进产品。
+- 产品标题 30 / 26 / 24px、设计板 30 / 24 / 20px；产品读数带 `<1024` 折 2 × 2，设计板 `≤1024` 同样 2 × 2。
+- 产品读数格把量词并进标签（`3类电源` / `4个稳压概念` / `4条选用要点`），设计板是「数字 + 量词」分列 + 标签 `电源类型` 等；`13.8V` 整串走本地化文本（设计板拆 `13.8` + `V`）。
+- 产品读数带边框圆角沿用共享 `ModernReadoutBand`（10px），设计板读数为 `--r3`（8px）。
+- 设计板 `.s9-pws-net-bus-v` 把 `13.8` 与 `V` 分两个字号；产品整串用本地化 `13.8 V`（西语 `13,8 V`），保持空格一致。
+- 设计板 `.s9-pws-station-head` 与 `.s9-pws-fig--ripple` 是无样式 DOM 钩子；产品去掉（站名直接挂在 body 下，ripple 容器只留 `.md-pws-fig`），视觉不变，满足 `check-ui` 反向索引。
+- 设计板 `.s9-pws-trace svg` 原为 `height: auto`；产品为固定 26px 高 + `ResponsiveGlyph` 横向重绘，设计板同步改为 26px 并登记 `responsive-svg.js`（§10）。
+- 设计板 `01` 说明与 `02` 说明提到「按 core 顺序」「按原文的 + / 拆」；产品改写成读者语言（按「原理」里的「+」「/」拆成、站序只表示读法）。
+- 页头纵排栏距：产品 `<1024` 24px、`<720` 14px（沿用共享仪器页惯例），设计板 `≤1024` 14px。
+- 母线示意列宽：产品 `≤480` 用 `48px / 66px`（含 360），设计板 360 手机预览是 `44px / 62px`。
+
+---
+
+<a id="refactory-review"></a>
+
+## 12. 产品审核与修复跟踪（2026-12-28）
+
+> 对象：相对 HEAD 的 `/power-supply` 现代风落地变更（暂存区）。对照设计板 `pg_power_supply` + `.s9-pws-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。结论：1:1 还原、文案清理、逻辑与无障碍通过；发现 P1 × 1、P2 × 1、P3 × 6，全部已修复。勾选表示已修复并通过对应验收。
+
+- [x] **PWS-R4 · P1** 终检与体积未闭环：§10.1 写「终检与体积：见下方「补记」」但全文没有「补记」小节；`perf-budget.json` 与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 仍停在 `/power`（样式表 br 163,824 B、预算 165,000 B，余量仅 1,176 B；新分片 `101-power-supply.css` 独立 br 3,739 B，预计越线）。→ 补跑 `cargo make ci`：实测主包 wasm br 3,411,375 B（+9,536 B）、样式表 br 165,689 B（+1,865 B）、JS 胶水 16,815 B、`sw.js` 5,324 B；预算上限上调为 wasm 3,430,000 B（余 18,625 B ≈ 0.54%）/ 样式表 167,000 B（余 1,311 B ≈ 0.78%），同步 `perf-budget.json` 基线与 §5.1 / §5.2；「终检与体积」填实测数字并删掉「补记」引用。PWS-R7–R10 修复后再跑一次 `cargo make ci` 复核实测（见下方验证）。
+- [x] **PWS-R5 · P2** [performance.md](../../engineering/performance.md) §2 的 `Deferred` 占位表缺 `/power-supply` 行，而 `ROADMAP.md`、本文档 §10.1、`modern/mod.rs` 与 `modern/page.rs` 四处都写「见 performance.md §2」。→ §2 补行（02 直流母线 `34rem`、03 选用四查 `21rem`，三语 × 13 档实测 555.0 / 352.0px 下限，`power_supply_modern.spec.ts` 的 `MutationObserver` 守卫说明）。
+- [x] **PWS-R6 · P3** `crates/app/src/kit_modern/instrument_head.rs` 顶部注释仍写「全站 58 张现代风仪器页（… 电源与电池）」，未计电源供应（[modern.md](../../ui/modern.md) 已改 59）。→ 改 59 并补「电源供应」。
+- [x] **PWS-R7 · P3** 未登记偏离原型：三块面板底距 14px（`<640` 12px），设计板为 `.s9-pws-foot` 的 8 + 14 = 22px（`<640` 8 + 12 = 20px）；[modern.md](../../ui/modern.md) `.md-pws-*` 行又写「末块底距同值（`>=640` 16、`<640` 12）」。→ `101-power-supply.css` 三块面板底距改 22px（`<640` 20px，注释写明沿用设计板脚注位留白），`modern.md` 文案改正；`power_supply_modern.spec.ts` 三语 × 13 档新增 `panelPadB` 断言（三块面板一致）。
+- [x] **PWS-R8 · P3** es `knowledge.pws-rail-title` = `02 Bus de continua / 13.8V RAIL`，同页其余西语（`pw-bus-reading` / `pws-intro`）用 `13,8 V`。→ 改 `02 Bus de continua / 13,8 V RAIL`，`i18n-pack` / `i18n-check` 重跑。
+- [x] **PWS-R9 · P3** 查项 / 摘词映射用 `_ =>` 静默兜底（`labels.rs` 的 `check_key_key` / `tag_key`），`fig.rs` 的 `SUPPLY_TYPES[0].0` 依赖源表顺序：core 新增查项 / 摘词或调顺序时页面会静默显示错词。→ `labels.rs` 改 `CHECK_KEY_ENTRIES` / `TAG_ENTRIES` 映射表；`modern/tests.rs` 新增 `every_core_check_key_and_tag_is_registered` 逐条核对 core 元数据已登记且映射一一对应；core 测试锁定 `SUPPLY_TYPE_META` / `SUPPLY_CONCEPT_META` 的 tone / glyph / fig 顺序与 `SUPPLY_TYPES` 行名。
+- [x] **PWS-R10 · P3** 导语写死「三型 / three / tres」，而页头计数、三张卡由 `SUPPLY_TYPES.len()` 派生。→ `knowledge.pws-intro` 三语改 `{}` 占位（`{} 类电源` / `{} supply types` / `{} tipos de fuente`），`labels::intro_text` 传 `SUPPLY_TYPES.len()`，`tests.rs` 与 e2e `introText` 同步。
+- [x] **PWS-R11 · P3** `e2e/tests/table_names.spec.ts` 的 `pixelOnly` 上一轮补了 `/power` 的「常见电池类型」，电源供应像素风仍有 `min-w-[640px]` 的「电源类型」表却不在清单。→ 补 `"/power-supply": ["电源类型"]`，`table_names.spec.ts -g "/power-supply"` 1/1。
+
+本轮改动文件：`crates/app/src/kit_modern/instrument_head.rs`、`crates/app/src/pages/power_supply/modern/{labels,tests}.rs`、`crates/app/style/modern/kit/101-power-supply.css`、`crates/core/src/power_supply.rs`、`data/i18n/{zh,en,es}/knowledge.json`、`e2e/tests/{power_supply_modern,table_names}.spec.ts`、`docs/engineering/performance.md`、`perf-budget.json`、`docs/ui/modern.md`、`docs/design/modern/s9-power-supply-page-redesign.md`、`docs/README.md`、`ROADMAP.md`。
+
+**复核验证（2026-12-28 第二轮，均为实跑）**
+
+- [x] `cargo fmt --all --check` 通过。
+- [x] `cargo make check-ui`（23 条规则 + 2 份清单、现代风圆角阶梯与反向类名索引）与 `cargo make check-structure`（6,400 个 `md-*` 类与索引一致、101 个分片、断点白名单、文档内链）通过。
+- [x] `cargo make i18n-pack`（en / es 各 10,081 条）→ `cargo make i18n-check`（三语各 10,081 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案、运行时语言包与 `data/i18n/` 一致）通过；`cargo make knowledge-i18n-check`、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`cargo make e2e-check`（503 条 journey 唯一命中）通过。
+- [x] `cargo clippy -p ham-web-core -- -D warnings` 零告警、`cargo test -p ham-web-core --lib power_supply::` 6/6；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警、`cargo test -p ham-web-app power_supply` 6/6。
+- [x] 开发服 3000（trunk 重建后按 `docs/engineering/testing.md` ① 重新合并 `data/knowledge-i18n/{en,es}/*.json` 进 `target/dev-dist`）：`power_supply_modern.spec.ts` **13/13**（含三语 × 13 档新增的面板底距断言与三占位导语）；`table_names.spec.ts -g "/power-supply"` **1/1**。
+- [x] 全量 `cargo make ci` 通过（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。最终实测：主包 wasm raw **13,702,848 B** / br **3,408,845 B**（预算 3,430,000 B，余 21,155 B ≈ 0.62%）；样式表 raw **2,033,161 B** / br **165,482 B**（预算 167,000 B，余 1,518 B ≈ 0.91%）；JS 胶水 br **16,810 B**；`sw.js` br **5,323 B**；`decode-worker.js` br **2,896 B** 不变；`perf-budget.json` 基线、[performance.md](../../engineering/performance.md) §5.1 / §5.2 与 §10.1 已同步到终检产物。

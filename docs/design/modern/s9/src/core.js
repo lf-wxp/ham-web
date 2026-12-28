@@ -58,6 +58,7 @@ S9.state = {
   scheme: 'classic',
   grid: 0,
   reduce: 0,
+  topicQuiz: 1,
   mobile: 0,
   mobileWidth: 390,
   // 小工具 / 计算台：当前工位、目录搜索、分组筛选、窄屏目录开关。

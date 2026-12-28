@@ -173,10 +173,11 @@ S9.drawerHtml = () => {
         ${S9.drawerModule('02', '语言 / LANGUAGE', langCode, `
           <div class="s9-row">${F.chips(['zh', 'en', 'es'].map(l => ({ text: l.toUpperCase(), data: { lang: l }, on: S9.state.lang === l })), { act: 'lang' })}</div>
         `)}
-        ${S9.drawerModule('03', '明暗 / 动效 / 背景', themeCode, `
+        ${S9.drawerModule('03', '明暗 / 动效 / 背景 / 自测', themeCode, `
           <div class="s9-drawer-row"><span>深色 RX / 浅色 TX</span>${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
           <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>
           <div class="s9-drawer-row"><span>24px 网格标注</span>${F.switch('grid', !!S9.state.grid, 'OFF', 'ON')}</div>
+          <div class="s9-drawer-row"><span>页面自测题</span>${F.switch('topic-quiz', !!S9.state.topicQuiz, 'OFF', 'ON')}</div>
         `)}
         ${S9.drawerModule('04', '配色方案 / COLOR SCHEME', String(S9.state.scheme || 'classic').toUpperCase(), `
           <div class="s9-row">

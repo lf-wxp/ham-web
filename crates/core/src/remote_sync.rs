@@ -1045,6 +1045,7 @@ mod tests {
       "ui:pixelMotion",
       "ui:readableFont",
       "ui:bgGrid",
+      "ui:topicQuiz",
       "ui:license-checklist",
       "qso-audio-index",
       "qso-audio",

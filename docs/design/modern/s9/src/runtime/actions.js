@@ -333,6 +333,11 @@ S9.onAction = (act, el, ev) => {
       if (s.drawerOpen) S9.openDrawer();
       S9.toast(s.reduce ? '动效降级 · 首页静止终态' : '动效恢复 · 120/180/320ms');
       break;
+    case 'topic-quiz':
+      s.topicQuiz = s.topicQuiz ? 0 : 1;
+      if (s.drawerOpen) S9.openDrawer();
+      S9.toast(s.topicQuiz ? '页面自测题 · 开启' : '页面自测题 · 关闭');
+      break;
     case 'theme': {
       const next = s.theme === 'dark' ? 'light' : 'dark';
       const root = document.documentElement;

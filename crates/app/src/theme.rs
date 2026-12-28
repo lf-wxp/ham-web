@@ -1,9 +1,10 @@
 //! 明暗主题：`light` / `dark` / `system`，持久化到 `localStorage["theme"]`；
-//! 以及五个显示偏好：「界面风格」（像素 / 现代）、「配色方案」「像素动效」「易读字体」
-//! 与「背景网格」。
+//! 以及显示偏好：「界面风格」（像素 / 现代）、「配色方案」「像素动效」「易读字体」
+//! 「背景网格」与「页面自测题」。
 //!
 //! 这些偏好都以 `<html>` 上的 `data-*` 属性落地（见 `style/pixel/`），CSS 一处响应，
-//! 不需要组件各自订阅信号。首屏前由 `index.html` 的内联脚本先写一遍，避免闪烁。
+//! 不需要组件各自订阅信号；「页面自测题」不挂 CSS，由 `TopicQuiz` 订阅信号决定是否渲染。
+//! 首屏前由 `index.html` 的内联脚本先写一遍，避免闪烁。
 //!
 //! 配色方案与明暗是**正交**的两个选择：方案决定色相（经典 / 森林 / 海洋……），
 //! 明暗决定亮度，每个方案都有亮 / 暗两套（见 `ham_web_core::color_scheme`）。
@@ -383,12 +384,13 @@ pub(crate) fn pixel_motion_enabled() -> bool {
   storage::get(keys::PIXEL_MOTION).as_deref() != Some("off")
 }
 
-/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格。
+/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格 / 页面自测题。
 #[derive(Clone, Copy)]
 pub struct DisplayPrefs {
   pixel_motion: RwSignal<bool>,
   readable_font: RwSignal<bool>,
   bg_grid: RwSignal<bool>,
+  topic_quiz: RwSignal<bool>,
   scheme: RwSignal<&'static str>,
   ui_style: RwSignal<UiStyle>,
 }
@@ -508,6 +510,22 @@ impl DisplayPrefs {
     apply_bg_grid(on);
     self.bg_grid.set(on);
   }
+
+  /// 页面自测题是否开启。
+  pub fn topic_quiz(self) -> bool {
+    self.topic_quiz.get()
+  }
+
+  /// 页面自测题偏好（**不订阅**）：给异步取题任务这类没有响应式上下文的地方现读。
+  pub fn topic_quiz_now(self) -> bool {
+    self.topic_quiz.get_untracked()
+  }
+
+  /// 设置并持久化「页面自测题」。
+  pub fn set_topic_quiz(self, on: bool) {
+    storage::set(keys::TOPIC_QUIZ, if on { "on" } else { "off" });
+    self.topic_quiz.set(on);
+  }
 }
 
 /// 切到现代风时应当顺带采用的明暗；没有默认建议时返回 `None`。
@@ -532,6 +550,7 @@ pub fn provide_theme() {
   let pixel_motion = pixel_motion_enabled();
   let readable_font = storage::get(keys::READABLE_FONT).as_deref() == Some("on");
   let bg_grid = storage::get(keys::BG_GRID).as_deref() == Some("on");
+  let topic_quiz = storage::get(keys::TOPIC_QUIZ).as_deref() != Some("off");
   let scheme = color_scheme::resolve(&storage::get(keys::COLOR_SCHEME).unwrap_or_default()).id;
   let ui_style = UiStyle::parse(&storage::get(keys::UI_STYLE).unwrap_or_default());
   apply_pixel_motion(pixel_motion);
@@ -543,6 +562,7 @@ pub fn provide_theme() {
     pixel_motion: RwSignal::new(pixel_motion),
     readable_font: RwSignal::new(readable_font),
     bg_grid: RwSignal::new(bg_grid),
+    topic_quiz: RwSignal::new(topic_quiz),
     scheme: RwSignal::new(scheme),
     ui_style: RwSignal::new(ui_style),
   };

@@ -1,15 +1,13 @@
-//! 电源供应速查：线性电源、开关电源与稳压供电。
+//! 电源供应（像素风）：保留旧版「电源类型表 + 概念网格 + 要点清单」。
 
 use ham_web_core::power_supply::{SUPPLY_CONCEPTS, SUPPLY_TIPS, SUPPLY_TYPES};
 use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn PowerSupplyPage() -> impl IntoView {
-  set_title("shell.power-supplies");
+pub(super) fn PixelPowerSupplyPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("shell.power-supplies") subtitle=move || t("tools.linear-supplies-switch-mode")>
       <TableSection title="电源类型" headers=&["类型", "原理", "特点"] rows=SUPPLY_TYPES class="min-w-[640px]" />

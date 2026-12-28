@@ -1,4 +1,4 @@
-//! 现代风设置面板：风格 / 语言 / 主题 / 动效 / 数据备份，右侧抽屉 + 行式设置。
+//! 现代风设置面板：风格 / 语言 / 主题 / 动效 / 页面自测题 / 数据备份，右侧抽屉 + 行式设置。
 //!
 //! 与像素风的 `SettingsDialog` 是两份实现（这是双设计系统的正常状态，不是重复代码）：
 //! 像素版是居中对话框 + 配色方案九宫格，现代版是右侧抽屉。两套共享同一份偏好存储
@@ -169,6 +169,17 @@ pub fn ModernSettings(open: RwSignal<bool>) -> impl IntoView {
                 </div>
                 <p class="md-muted md-sm md-settings-hint">
                   {move || t("shell.settings-bg-grid-hint")}
+                </p>
+                <div class="md-settings-row">
+                  <span>{move || t("shell.settings-topic-quiz")}</span>
+                  <Switch
+                    checked=Signal::derive(move || prefs.topic_quiz())
+                    on_change=Callback::new(move |on: bool| prefs.set_topic_quiz(on))
+                    aria_label=Signal::derive(move || t("shell.settings-topic-quiz"))
+                  />
+                </div>
+                <p class="md-muted md-sm md-settings-hint">
+                  {move || t("shell.settings-topic-quiz-hint")}
                 </p>
               </div>
             </div>

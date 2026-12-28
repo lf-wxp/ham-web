@@ -775,7 +775,7 @@
 .s9-pws-trace svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 26px;
 }
 
 .s9-pws-trace-axis {

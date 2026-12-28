@@ -285,9 +285,11 @@
   "shell.routes-meta": "{} 条路由 · {} 个功能分组 + {} 条直链",
   "shell.filter-routes": "按名称 / 路由过滤…",
   "shell.close-routes": "关闭全站路由",
-  "shell.settings-appearance": "明暗 / 动效 / 背景",
+  "shell.settings-appearance": "明暗 / 动效 / 背景 / 自测",
   "shell.settings-motion": "动效降级",
   "shell.settings-motion-hint": "关闭所有过渡与循环动画；系统开启「减少动态效果」时始终静态。",
   "shell.settings-bg-grid": "背景网格",
-  "shell.settings-bg-grid-hint": "页面底色铺上设计板的 24px 点阵与正交参考线；只在现代风生效。"
+  "shell.settings-bg-grid-hint": "页面底色铺上设计板的 24px 点阵与正交参考线；只在现代风生效。",
+  "shell.settings-topic-quiz": "页面自测题",
+  "shell.settings-topic-quiz-hint": "在知识页面底部显示「自测 3 题」；关闭后不再展示，也不再加载题库。"
 }

@@ -1,4 +1,4 @@
-//! 设置：界面风格 / 语言 / 明暗 / 配色方案 / 像素动效 / 易读字体 / 数据备份。
+//! 设置：界面风格 / 语言 / 明暗 / 配色方案 / 像素动效 / 易读字体 / 页面自测题 / 数据备份。
 //! 放在对话框里，由顶栏的齿轮按钮打开 —— 顶栏上只有这一个「配置」入口，
 //! 不再单独摆语言切换与明暗切换（那两个都属于这里，且明暗的「跟随系统」只有在三选一里才给得出来）。
 //!
@@ -170,6 +170,22 @@ pub fn SettingsDialog(open: RwSignal<bool>) -> impl IntoView {
             id="settings-readable-font"
             checked=Signal::derive(move || prefs.readable_font())
             on_change=Callback::new(move |on| prefs.set_readable_font(on))
+          />
+        </div>
+
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <label for="settings-topic-quiz" class="text-sm">
+              {move || t("shell.settings-topic-quiz")}
+            </label>
+            <p class="text-xs text-muted-foreground">
+              {move || t("shell.settings-topic-quiz-hint")}
+            </p>
+          </div>
+          <Switch
+            id="settings-topic-quiz"
+            checked=Signal::derive(move || prefs.topic_quiz())
+            on_change=Callback::new(move |on| prefs.set_topic_quiz(on))
           />
         </div>
 

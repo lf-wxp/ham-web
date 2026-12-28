@@ -19,6 +19,7 @@
 | `ui:pixelMotion` | 像素动效开关（`on` / `off`）；落在 `<html data-pixel-motion>`，不影响系统的「减少动态效果」 |
 | `ui:readableFont` | 易读字体开关（`on` / `off`）：正文切回抗锯齿字体，标题与数字仍是像素字体；落在 `<html data-readable-font>` |
 | `ui:bgGrid` | 背景网格开关（`on` / `off`，默认 `off`）：页面底色铺设计板的点阵与 24px 正交参考线；落在 `<html data-bg-grid>`，只在现代风生效 |
+| `ui:topicQuiz` | 页面自测题开关（`on` / `off`，默认 `on`）：各知识页底部是否展示「自测 3 题」；关闭后不加载题库 |
 | `ui:license-checklist` | `/license` 设台申请核对清单里已勾选的项（清单项 id 的 JSON 数组）；设备本地、不同步，清单改版后不存在的旧 id 读取时丢弃 |
 | `qso-audio-index` | 哪些通联挂了本机录音（通联 id 的 JSON 数组）；设备本地、**不同步**，只在备份里勾选「通联录音」时才带上 |
 | `qso-audio:{id}` | 一条通联的录音本体（`data:audio/…;base64,…`，只存 IndexedDB、不进 localStorage）；设备本地、**不同步、不上传**，默认不进备份 |
