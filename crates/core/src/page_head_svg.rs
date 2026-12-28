@@ -2869,6 +2869,100 @@ pub fn vna_screen_geometry(display_width: f64, markup: &str) -> SvgFitGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 测量实验室：页头实验台（TX → 驻波表 → 馈线 → 天线）
+// ---------------------------------------------------------------------------
+
+/// 页头实验台的原始 viewBox 宽高（与设计板 / `98-measurement-lab.css` 一致）。
+pub const MLAB_BENCH_VIEW_WIDTH: f64 = 360.0;
+/// 原稿 viewBox 高度。
+pub const MLAB_BENCH_VIEW_HEIGHT: f64 = 188.0;
+/// 显示高度上限（窄屏页头右栏铺满时按该高度封顶横向展开）。
+pub const MLAB_BENCH_MAX_HEIGHT: f64 = 187.0;
+
+/// 实验台（TX → 驻波表 → 馈线 → 天线）的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MlabBenchGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 实验台里随界面语言变化的读数；`TX`、`SWR`、`FWD`、`REF`、`ANT` 与单位 `dB` 是固定符号，不在此列。
+///
+/// 数值由调用方从 [`crate::meters`] 的常量格式化（西语用逗号小数），几何只负责摆放。
+pub struct MlabBenchLabels<'a> {
+  /// 表头驻波读数（`3.0` / `3,0`）。
+  pub meter: &'a str,
+  /// 默认单程损耗（`0.5` / `0,5`）。
+  pub loss: &'a str,
+}
+
+/// 测量实验室页头实验台（360×188）：TX 与驻波表锚左固定，天线锚右，表到天线之间
+/// 接线 / 线圈 / 标签随宽度展开；方框、表盘、天线杆、箭头与文字保持原尺寸。
+///
+/// 只画正向与反射两条路径及默认读数，不标功率、频率或电缆型号。
+#[must_use]
+pub fn mlab_bench_geometry(display_width: f64, labels: &MlabBenchLabels<'_>) -> MlabBenchGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    MLAB_BENCH_VIEW_WIDTH,
+    MLAB_BENCH_VIEW_HEIGHT,
+    MLAB_BENCH_MAX_HEIGHT,
+  );
+  let k = (vw - 146.0) / 214.0;
+  let ax = |x: f64| 146.0 + (x - 146.0) * k;
+  let ant_x = ax(322.0);
+  let feed_x = ax(290.0);
+  let lab_x = ax(196.0);
+  let coil_x = ax(184.0);
+  let coil = affine_path_x_with(
+    "M160 72c6-12 12 12 18 0s12 12 18 0 12 12 18 0",
+    146.0 * (1.0 - k),
+    k,
+    false,
+  );
+  let markup = format!(
+    concat!(
+      r#"<g class="md-mlab-bench-box" aria-hidden="true">"#,
+      r#"<rect x="10" y="50" width="56" height="46" rx="4"></rect>"#,
+      r#"<text x="38" y="78" text-anchor="middle">TX</text></g>"#,
+      r#"<g class="md-mlab-bench-dial" aria-hidden="true">"#,
+      r#"<circle cx="112" cy="72" r="31"></circle>"#,
+      r#"<path d="M87 79a26 26 0 0 1 50-15"></path>"#,
+      r#"<path d="M112 72l16-17"></path>"#,
+      r#"<circle cx="112" cy="72" r="3"></circle>"#,
+      r#"<text x="112" y="116" text-anchor="middle">SWR {meter}</text></g>"#,
+      r#"<g class="md-mlab-bench-line" aria-hidden="true">"#,
+      r#"<path class="md-mlab-bench-fwd" d="M66 64H78M146 64H{feed_x}"></path>"#,
+      r#"<path class="md-mlab-bench-fwd-head" d="M{feed_x} 64l-9 5v-10z"></path>"#,
+      r#"<path class="md-mlab-bench-ref" d="M{feed_x} 88H146M78 88H66"></path>"#,
+      r#"<path class="md-mlab-bench-ref-head" d="M74 83l-9 5 9 5z"></path></g>"#,
+      r#"<g class="md-mlab-bench-line-lab" aria-hidden="true">"#,
+      r#"<text x="{lab_x}" y="56" text-anchor="middle">FWD</text>"#,
+      r#"<text x="{lab_x}" y="104" text-anchor="middle">REF</text></g>"#,
+      r#"<g class="md-mlab-bench-coil" aria-hidden="true">"#,
+      r#"<path d="{coil}"></path>"#,
+      r#"<text x="{coil_x}" y="124" text-anchor="middle">L {loss} dB</text></g>"#,
+      r#"<g class="md-mlab-bench-ant" aria-hidden="true">"#,
+      r#"<path d="M{ant_x} 116V58M{ant_x} 74L{ant_left} 60M{ant_x} 74l20-14"#,
+      r#"M{ant_x} 92l-16 10M{ant_x} 92l16 10"></path>"#,
+      r#"<text x="{ant_x}" y="136" text-anchor="middle">ANT</text></g>"#,
+    ),
+    feed_x = num(feed_x),
+    lab_x = num(lab_x),
+    coil_x = num(coil_x),
+    ant_x = num(ant_x),
+    ant_left = num(ant_x - 20.0),
+    coil = coil,
+    meter = labels.meter,
+    loss = labels.loss,
+  );
+  MlabBenchGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(MLAB_BENCH_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -4583,5 +4677,127 @@ mod tests {
     assert_eq!(wider.view_box, "0 0 766.67 250");
     assert!((920.0 * 250.0 / 766.67 - VNA_SCREEN_MAX_HEIGHT).abs() < 0.01);
     assert_ne!(wider.markup, wide.markup);
+  }
+
+  /// 实验台的默认读数标签（与产品 app 侧 `dec()` 同口径：zh / en 用点号）。
+  fn mlab_labels() -> MlabBenchLabels<'static> {
+    MlabBenchLabels {
+      meter: "3.0",
+      loss: "0.5",
+    }
+  }
+
+  #[test]
+  fn mlab_bench_keeps_natural_geometry_until_height_cap() {
+    let base = mlab_bench_geometry(350.0, &mlab_labels());
+    assert_eq!(base.view_box, "0 0 360 188");
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mlab-bench-fwd" d="M66 64H78M146 64H290"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mlab-bench-ref" d="M290 88H146M78 88H66"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text x="196" y="56" text-anchor="middle">FWD</text>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M160 72c6 -12 12 12 18 0s12 12 18 0 12 12 18 0"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text x="184" y="124" text-anchor="middle">L 0.5 dB</text>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path d="M322 116V58M322 74L302 60M322 74l20-14M322 92l-16 10M322 92l16 10"></path>"#
+    ));
+    // 358.08px 显示宽以内仍是原 360 宽坐标系（高度随宽度自然增长，不超过 187）。
+    assert_eq!(base, mlab_bench_geometry(358.0, &mlab_labels()));
+    assert_eq!(base, mlab_bench_geometry(300.0, &mlab_labels()));
+    assert_eq!(base, mlab_bench_geometry(0.0, &mlab_labels()));
+    assert_eq!(base, mlab_bench_geometry(f64::NAN, &mlab_labels()));
+    // 360px 显示宽的自然高度 188 已超过 187 上限：viewBox 略展宽到 361.93。
+    assert_eq!(
+      mlab_bench_geometry(360.0, &mlab_labels()).view_box,
+      "0 0 361.93 188"
+    );
+  }
+
+  /// 实验台的两处读数由调用方传入（西语逗号小数），几何锚点不随文字长度移动。
+  #[test]
+  fn mlab_bench_takes_localized_readings_from_labels() {
+    let dot = mlab_bench_geometry(350.0, &mlab_labels());
+    assert!(
+      dot
+        .markup
+        .contains(r#"<text x="112" y="116" text-anchor="middle">SWR 3.0</text>"#)
+    );
+    let comma = mlab_bench_geometry(
+      350.0,
+      &MlabBenchLabels {
+        meter: "3,0",
+        loss: "0,5",
+      },
+    );
+    assert!(
+      comma
+        .markup
+        .contains(r#"<text x="112" y="116" text-anchor="middle">SWR 3,0</text>"#)
+    );
+    assert!(
+      comma
+        .markup
+        .contains(r#"<text x="184" y="124" text-anchor="middle">L 0,5 dB</text>"#)
+    );
+    assert_eq!(comma.view_box, dot.view_box);
+    assert_ne!(comma.markup, dot.markup);
+  }
+
+  #[test]
+  fn mlab_bench_redraw_stretches_feedline_when_wide() {
+    let wide = mlab_bench_geometry(720.0, &mlab_labels());
+    assert_eq!(wide.view_box, "0 0 723.85 188");
+    let vw = 188.0 * 720.0 / 187.0;
+    let k = (vw - 146.0) / 214.0;
+    let feed_x = num(146.0 + 144.0 * k);
+    let lab_x = num(146.0 + 50.0 * k);
+    let coil_x = num(146.0 + 38.0 * k);
+    let ant_x = num(146.0 + (322.0 - 146.0) * k);
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-mlab-bench-fwd" d="M66 64H78M146 64H{feed_x}"></path>"#
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<path class="md-mlab-bench-fwd-head" d="M{feed_x} 64l-9 5v-10z"></path>"#
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text x="{lab_x}" y="56" text-anchor="middle">FWD</text>"#
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text x="{coil_x}" y="124" text-anchor="middle">L 0.5 dB</text>"#
+    )));
+    assert!(wide.markup.contains(&format!(
+      r#"<text x="{ant_x}" y="136" text-anchor="middle">ANT</text>"#
+    )));
+    // 线圈按 x 展开：起点随锚点右移，相对 dx 同乘 k。
+    let coil_x0 = num(146.0 + (160.0 - 146.0) * k);
+    assert!(wide.markup.contains(&format!("M{coil_x0} 72c")));
+    // 箭头与天线杆保持原尺寸，不随宽度缩放。
+    assert!(wide.markup.contains("M74 83l-9 5 9 5z"));
+    assert!(wide.markup.contains("l20-14"));
+    assert!(wide.markup.matches(">TX</text>").count() == 1);
+    let height = 188.0 * 720.0 / 723.85;
+    assert!(height <= MLAB_BENCH_MAX_HEIGHT + 0.01, "{height}");
+    assert_ne!(
+      wide.markup,
+      mlab_bench_geometry(350.0, &mlab_labels()).markup
+    );
   }
 }

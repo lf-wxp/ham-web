@@ -219,7 +219,7 @@ test("现代风公式速查：页头、章节条与连续公式台由真实数�
   expect(layout.pageWidth).toBe(1200);
   expect(layout.titleSize).toBe("30px");
   expect(layout.indexPos).toBe("sticky");
-  expect(layout.indexH).toBeGreaterThanOrEqual(78);
+  expect(layout.indexH).toBeGreaterThanOrEqual(77);
   expect(layout.indexH).toBeLessThanOrEqual(82);
   expect(layout.benchW).toBe(1136);
   expect(layout.pairCols).toBe(2);

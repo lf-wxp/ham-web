@@ -131,7 +131,7 @@ for (const style of ["pixel", "modern"] as const) {
         const week = weeks.first();
         const cells = week.getByRole("img");
         await expect(cells).toHaveCount(7);
-        await expect(week).toHaveCSS("height", "95px");
+        await expect(week).toHaveCSS("height", "89px");
         expect(await cells.evaluateAll(items => items.map(el => el.getBoundingClientRect().height)))
           .toEqual(Array(7).fill(11));
         await scrollRight(page.getByRole("region", { name: "时段 × 波段热力图" }));

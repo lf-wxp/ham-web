@@ -1,7 +1,9 @@
 //! 像素图标：[`IconKind`] 的对外 API 保持不变，内部统一画成 24×24 网格的像素图。
 //!
 //! 图标来源与生成方式见 `pixel/`。`IconKind` 沿用 Lucide 的名字：`name()` / `icon_of()` 的
-//! 反向映射被注册表（`ham_web_core::registry`）依赖，所以枚举与名字都不动，只换了渲染。
+//! 反向映射被注册表（`ham_web_core::registry`）依赖。渲染按无线电主题重绘（像素手绘 + 现代线性两套）：
+//! 既有名字保留契约，另增 `Antenna` / `Ionosphere` / `Logbook` / `Mic` / `MorseKey` / `QslCard` / `Waterfall`
+//! 七个无线电语义；现代风映射见 `modern_map.rs`。
 
 mod badge;
 mod icon_kind;

@@ -26,7 +26,7 @@ pub(crate) fn ModernAuroraPage() -> impl IntoView {
         <Deferred min_height="26rem">
           <AuForecastPanel />
         </Deferred>
-        <Deferred min_height="17rem">
+        <Deferred min_height="16rem">
           <AuOpsPanel />
         </Deferred>
       </div>

@@ -155,6 +155,133 @@ pub const SOLT_STEPS: &[(&str, &str)] = &[
   ),
 ];
 
+/// SOLT 四步的呈现派生：字母 / 连接件字形键 / 英文微标 / 说明里的读法键。
+///
+/// 与 [`SOLT_STEPS`] 同序（S → O → L → T）；`key` 是说明句里的原词，不改写原文；
+/// 字形只作记忆锚点，不补标准件型号。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SoltStepMeta {
+  pub letter: &'static str,
+  pub glyph: &'static str,
+  pub en: &'static str,
+  pub key: &'static str,
+}
+
+/// 测量实验室 02 校准台的四件套呈现元数据（顺序同 [`SOLT_STEPS`]）。
+pub const SOLT_STEP_META: &[SoltStepMeta] = &[
+  SoltStepMeta {
+    letter: "S",
+    glyph: "short",
+    en: "SHORT",
+    key: "定标反射系数 -1 的参考点",
+  },
+  SoltStepMeta {
+    letter: "O",
+    glyph: "open",
+    en: "OPEN",
+    key: "定标 +1 的参考点",
+  },
+  SoltStepMeta {
+    letter: "L",
+    glyph: "load",
+    en: "LOAD",
+    key: "定标 0 反射的参考点",
+  },
+  SoltStepMeta {
+    letter: "T",
+    glyph: "thru",
+    en: "THRU",
+    key: "S21 增益 / 插损读数的基准",
+  },
+];
+
+/// 读数陷阱的领域词与分区色相；颜色只分区，不表示严重程度。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SwrPitfallMeta {
+  pub tag: &'static str,
+  pub tone: &'static str,
+}
+
+/// 测量实验室 03 陷阱手册的分类元数据（顺序同 [`SWR_PITFALLS`]）。
+pub const SWR_PITFALL_META: &[SwrPitfallMeta] = &[
+  SwrPitfallMeta {
+    tag: "匹配",
+    tone: "violet",
+  },
+  SwrPitfallMeta {
+    tag: "馈线",
+    tone: "blue",
+  },
+  SwrPitfallMeta {
+    tag: "方向性",
+    tone: "red",
+  },
+  SwrPitfallMeta {
+    tag: "功率",
+    tone: "gold",
+  },
+  SwrPitfallMeta {
+    tag: "场强",
+    tone: "accent",
+  },
+];
+
+/// 测量实验室的两段本地交互：损耗滑块与 SOLT 步进。
+pub const MEASUREMENT_LAB_DEMOS: usize = 2;
+/// 演示 A 的固定表头读数（驻波比）：表头读到 3.0 : 1。
+pub const MEASUREMENT_LAB_METER_SWR: f64 = 3.0;
+/// 演示 A 的馈线单程损耗范围、步进与默认值（dB）。
+pub const MEASUREMENT_LAB_LOSS_MIN_DB: f64 = 0.2;
+pub const MEASUREMENT_LAB_LOSS_MAX_DB: f64 = 3.0;
+pub const MEASUREMENT_LAB_LOSS_STEP_DB: f64 = 0.1;
+pub const MEASUREMENT_LAB_LOSS_DEFAULT_DB: f64 = 0.5;
+/// 三档损耗刻度注记（同一表头在三个损耗位上的反推值）。
+pub const MEASUREMENT_LAB_LOSS_NOTCHES_DB: [f64; 3] = [0.5, 1.0, 2.0];
+/// 损耗尺上的四枚固定刻度（dB）：两端是范围边界，中间两枚与三档注记里的 1.0 / 2.0 对齐。
+pub const MEASUREMENT_LAB_LOSS_MARKS_DB: [f64; 4] = [0.2, 1.0, 2.0, 3.0];
+/// 掩盖曲线纵轴截断：天线端真实驻波 12:1。
+pub const MEASUREMENT_LAB_CHART_CLAMP_SWR: f64 = 12.0;
+/// 掩盖曲线横轴上限（表头读数）：表头读数 1–6。
+pub const MEASUREMENT_LAB_CHART_MAX_METER_SWR: f64 = 6.0;
+/// 掩盖曲线纵轴刻度（天线端真实驻波，终点即截断值 12:1）。
+pub const MEASUREMENT_LAB_CHART_Y_GRID_SWR: [f64; 5] = [1.0, 3.0, 6.0, 9.0, 12.0];
+/// 掩盖曲线横轴刻度（表头读数，起点 1、终点 6）。
+pub const MEASUREMENT_LAB_CHART_X_GRID_SWR: [f64; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+/// 方向性下限：普通驻波表约 20 dB，约 1.2:1 以下的读数不可信；比例尺 1.0–3.0。
+pub const MEASUREMENT_LAB_DIRECTIVITY_DB: f64 = 20.0;
+pub const MEASUREMENT_LAB_DIRECTIVITY_FLOOR_SWR: f64 = 1.2;
+pub const MEASUREMENT_LAB_FLOOR_SCALE_SWR: [f64; 4] = [1.0, 1.2, 1.5, 3.0];
+
+/// 表头读到固定 3:1 时，损耗 `loss_db` 下的天线端真实驻波。
+///
+/// 与 [`swr_at_antenna`] 同式，只把演示 A 的表头读数固定下来，供页头实验台、
+/// 读数句与三档刻度注记共用。
+#[must_use]
+pub fn measurement_lab_true_swr(loss_db: f64) -> f64 {
+  swr_at_antenna(MEASUREMENT_LAB_METER_SWR, loss_db)
+}
+
+/// 18 段文字 = 4 步 × 2 + 5 条 × 2（SOLT 标题 / 说明与陷阱标题 / 说明）。
+#[must_use]
+pub fn measurement_lab_segment_count() -> usize {
+  SOLT_STEPS.len() * 2 + SWR_PITFALLS.len() * 2
+}
+
+/// 驻波值在方向性比例尺（[`MEASUREMENT_LAB_FLOOR_SCALE_SWR`] 的首尾之间）上的百分比位置（0–100）。
+///
+/// 方向性下限尺的刻度与不可信区宽度都由它换算，越界值夹紧到 0–100。
+#[must_use]
+pub fn measurement_lab_floor_tick_pct(value: f64) -> f64 {
+  let min = MEASUREMENT_LAB_FLOOR_SCALE_SWR[0];
+  let max = MEASUREMENT_LAB_FLOOR_SCALE_SWR[3];
+  let span = max - min;
+  if span <= 0.0 {
+    0.0
+  } else {
+    ((value - min) / span * 100.0).clamp(0.0, 100.0)
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -253,5 +380,92 @@ mod tests {
     for (title, word) in initials.iter().zip(["Short", "Open", "Load", "Thru"]) {
       assert!(title.contains(word), "{title} 与 SOLT 顺序不符");
     }
+  }
+
+  #[test]
+  fn measurement_lab_meta_follows_the_source_tables() {
+    assert_eq!(SOLT_STEP_META.len(), SOLT_STEPS.len());
+    let letters: Vec<&str> = SOLT_STEP_META.iter().map(|meta| meta.letter).collect();
+    assert_eq!(letters, ["S", "O", "L", "T"]);
+    let glyphs: Vec<&str> = SOLT_STEP_META.iter().map(|meta| meta.glyph).collect();
+    assert_eq!(glyphs, ["short", "open", "load", "thru"]);
+    let en: Vec<&str> = SOLT_STEP_META.iter().map(|meta| meta.en).collect();
+    assert_eq!(en, ["SHORT", "OPEN", "LOAD", "THRU"]);
+    for (meta, (_, desc)) in SOLT_STEP_META.iter().zip(SOLT_STEPS) {
+      assert!(!meta.key.is_empty(), "读法键不能为空");
+      assert!(desc.contains(meta.key), "{:?} 不是原文里的词", meta.key);
+    }
+    assert_eq!(SWR_PITFALL_META.len(), SWR_PITFALLS.len());
+    let tags: Vec<&str> = SWR_PITFALL_META.iter().map(|meta| meta.tag).collect();
+    assert_eq!(tags, ["匹配", "馈线", "方向性", "功率", "场强"]);
+    let tones: Vec<&str> = SWR_PITFALL_META.iter().map(|meta| meta.tone).collect();
+    assert_eq!(tones, ["violet", "blue", "red", "gold", "accent"]);
+  }
+
+  #[test]
+  fn measurement_lab_counts_and_readings_derive_from_constants() {
+    assert_eq!(MEASUREMENT_LAB_DEMOS, 2);
+    assert_eq!(measurement_lab_segment_count(), 18);
+    const {
+      assert!(MEASUREMENT_LAB_LOSS_MIN_DB < MEASUREMENT_LAB_LOSS_DEFAULT_DB);
+      assert!(MEASUREMENT_LAB_LOSS_DEFAULT_DB < MEASUREMENT_LAB_LOSS_MAX_DB);
+    }
+    assert!(close(MEASUREMENT_LAB_LOSS_STEP_DB, 0.1));
+    assert!(close(
+      measurement_lab_true_swr(MEASUREMENT_LAB_LOSS_DEFAULT_DB),
+      3.556
+    ));
+    // 三档注记：0.5 → 3.6、1.0 → 4.4、2.0 → 8.6；上限 3.0 dB → 843.3。
+    let notches: Vec<f64> = MEASUREMENT_LAB_LOSS_NOTCHES_DB
+      .iter()
+      .map(|&loss| measurement_lab_true_swr(loss))
+      .collect();
+    assert!(close(notches[0], 3.556), "{notches:?}");
+    assert!(close(notches[1], 4.398), "{notches:?}");
+    assert!(close(notches[2], 8.636), "{notches:?}");
+    assert!(close(
+      measurement_lab_true_swr(MEASUREMENT_LAB_LOSS_MAX_DB),
+      843.294
+    ));
+    // 方向性下限：比例尺单调、含不可信区起点 1.2，且 20 dB 漏泄对应 1.22:1。
+    let scale = MEASUREMENT_LAB_FLOOR_SCALE_SWR;
+    assert!(scale.windows(2).all(|w| w[0] < w[1]), "{scale:?}");
+    assert!(scale.contains(&MEASUREMENT_LAB_DIRECTIVITY_FLOOR_SWR));
+    let (lo, _) = swr_reading_bounds(1.05, MEASUREMENT_LAB_DIRECTIVITY_DB);
+    assert!(close(lo, 1.0), "{lo}");
+  }
+
+  /// 掩盖曲线与损耗尺的刻度都由常量派生：刻度两端钉住范围边界，改动常量时测试先红。
+  #[test]
+  fn measurement_lab_scale_marks_follow_the_range_constants() {
+    let marks = MEASUREMENT_LAB_LOSS_MARKS_DB;
+    assert_eq!(marks[0], MEASUREMENT_LAB_LOSS_MIN_DB);
+    assert_eq!(marks[3], MEASUREMENT_LAB_LOSS_MAX_DB);
+    assert_eq!(marks[1], MEASUREMENT_LAB_LOSS_NOTCHES_DB[1]);
+    assert_eq!(marks[2], MEASUREMENT_LAB_LOSS_NOTCHES_DB[2]);
+    assert!(marks.windows(2).all(|w| w[0] < w[1]), "{marks:?}");
+
+    let x = MEASUREMENT_LAB_CHART_X_GRID_SWR;
+    assert_eq!(x[0], 1.0);
+    assert_eq!(
+      *x.last().expect("x 刻度非空"),
+      MEASUREMENT_LAB_CHART_MAX_METER_SWR
+    );
+    assert!(x.windows(2).all(|w| close(w[1] - w[0], 1.0)), "{x:?}");
+
+    let y = MEASUREMENT_LAB_CHART_Y_GRID_SWR;
+    assert_eq!(y[0], 1.0);
+    assert_eq!(
+      *y.last().expect("y 刻度非空"),
+      MEASUREMENT_LAB_CHART_CLAMP_SWR
+    );
+    assert!(y.windows(2).all(|w| w[0] < w[1]), "{y:?}");
+
+    // 方向性尺百分比：1.0 → 0%、1.2 → 10%、1.5 → 25%、3.0 → 100%；越界夹紧。
+    for (value, pct) in [(1.0, 0.0), (1.2, 10.0), (1.5, 25.0), (3.0, 100.0)] {
+      assert!(close(measurement_lab_floor_tick_pct(value), pct), "{value}");
+    }
+    assert!(close(measurement_lab_floor_tick_pct(0.5), 0.0));
+    assert!(close(measurement_lab_floor_tick_pct(4.0), 100.0));
   }
 }

@@ -1182,7 +1182,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(layout.horizonHeight, `${tag} 时刻表不矮于占位`).toBeGreaterThanOrEqual(42 * layout.rem);
       expect(layout.windowsHeight, `${tag} 窗口不矮于占位`).toBeGreaterThanOrEqual(14 * layout.rem);
       expect(layout.conceptsHeight, `${tag} 概念不矮于占位`).toBeGreaterThanOrEqual(30 * layout.rem);
-      expect(layout.reqsHeight, `${tag} 要求不矮于占位`).toBeGreaterThanOrEqual(18 * layout.rem);
+      expect(layout.reqsHeight, `${tag} 要求不矮于占位`).toBeGreaterThanOrEqual(17 * layout.rem);
       expect(layout.opsHeight, `${tag} 要点不矮于占位`).toBeGreaterThanOrEqual(11 * layout.rem);
       if (locale === "zh") {
         expect(layout.panelTitleMin, `${tag} 面板标题字号`).toBeGreaterThanOrEqual(12);

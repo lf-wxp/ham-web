@@ -7,7 +7,7 @@ S9.B.uispec = () => {
   const chapters = [
     { no: '00', title: '总则', en: 'PRINCIPLES', count: '8 原则 · 10 行', purpose: '先定取值，再谈部件：八条原则与十行规格速查。' },
     { no: '01', title: '组件', en: 'COMPONENTS', count: '6 族 · 96 导出', purpose: '同一套控件，十种看法：索引、样张与分组台。' },
-    { no: '02', title: '图标', en: 'ICONS', count: '60 图标 · 10 徽记', purpose: '按形状命名的 24×24 网格，三档倍率与选中详情。' },
+    { no: '02', title: '图标', en: 'ICONS', count: '84 图标 · 10 徽记', purpose: '按形状命名的 24×24 网格，三档倍率与选中详情。' },
     { no: '03', title: '色彩', en: 'COLOR', count: '6 组 · 45 tokens', purpose: '五个角色，明暗两档；每个 token 都能被选中与复制。' },
     { no: '04', title: '排版', en: 'TYPE', count: '6 阶 · 4 字族', purpose: '三个声部，一条流体阶梯；示例文本即改即看。' },
     { no: '05', title: '动效', en: 'MOTION', count: '4 token · 5 段', purpose: '时长与缓动只走 token；五段动作可重播。' },
@@ -187,13 +187,15 @@ S9.B.uispec = () => {
   ];
 
   const iconSample = [
-    ['Antenna', 'satellite'], ['ArrowRight', 'arrow'], ['Chart', 'scan'], ['Clock', 'clock'],
-    ['Code', 'clipboard'], ['Gauge', 'record'], ['Loader', 'reduce'], ['Map', 'grid'],
-    ['Refresh', 'scan'], ['Signal', 'volume'], ['Star', 'star'], ['Trophy', 'star'],
-    ['Check', 'check'], ['ChevronDown', 'chevron'], ['Play', 'play'], ['Close', 'close'],
-    ['Book', 'book'], ['Calculator', 'grid'], ['Calendar', 'calendar'], ['Download', 'arrowUp'],
-    ['ExternalLink', 'external'], ['Minus', 'minus'], ['Plus', 'plus'], ['Grid', 'grid'],
+    ['Antenna', 'antenna'], ['Radio', 'radio'], ['Tower', 'tower'], ['Waves', 'waves'],
+    ['Ionosphere', 'ionosphere'], ['Waterfall', 'waterfall'], ['Activity', 'activity'], ['Binary', 'binary'],
+    ['Audio', 'audio'], ['Headphones', 'headphones'], ['Mic', 'mic'], ['MorseKey', 'morseKey'],
+    ['Qsl', 'qsl'], ['Logbook', 'logbook'], ['Globe', 'globe'], ['Compass', 'compass'],
+    ['Orbit', 'orbit'], ['Scale', 'scale'], ['Siren', 'siren'], ['Grid', 'grid'],
+    ['Play', 'play'], ['Book', 'book'], ['Search', 'search'], ['Settings', 'gear'],
   ];
+
+
 
   const emblems = [
     ['hero', 'satellite'], ['boss', 'star'], ['mon_static', 'record'], ['mon_swr', 'scan'],
@@ -332,7 +334,7 @@ S9.B.uispec = () => {
 
     <div class="s9-us-band" ${S9.attrI(2)}>
       ${[
-        ['08', '原则 / PRINCIPLES'], ['96', '导出 / EXPORTS'], ['60', '图标 / ICONS'],
+        ['08', '原则 / PRINCIPLES'], ['96', '导出 / EXPORTS'], ['84', '图标 / ICONS'],
         ['45', 'TOKENS'], ['06', '字阶 / STEPS'], ['08', '状态 / STATES'], ['05', '动效 / DEMOS'],
       ].map(([n, label]) => `<div class="s9-us-band-cell"><b>${n}</b><span>${label}</span></div>`).join('')}
     </div>
@@ -477,15 +479,15 @@ S9.B.uispec = () => {
 
         <section class="s9-us-chapter" id="us-ch-02" ${S9.attrI(5)}>
           ${chapterHead(chapters[2])}
-          ${block('QUERY / 查询条', '搜索 · 三档倍率 · 首批 24 / 60', `
+          ${block('QUERY / 查询条', '搜索 · 三档倍率 · 首批 24 / 84', `
             <div class="s9-us-icon-query">
               ${F.input({ id: 'us-icon-search', placeholder: '搜索图标', ariaLabel: '搜索图标' })}
               ${F.chips(['1x', '2x', '3x'], { sm: true, active: 0 })}
-              <span class="s9-us-icon-count s9-mono">60 个图标 · 10 个徽记</span>
+              <span class="s9-us-icon-count s9-mono">84 个图标 · 10 个徽记</span>
             </div>
           `)}
           <div class="s9-us-icon-bench">
-            ${well('ICON GRID / 图标格', '24 / 60 · 滚动分批补齐', `<div class="s9-us-icon-grid">${iconSample.map(iconCell).join('')}</div>`)}
+            ${well('ICON GRID / 图标格', '24 / 84 · 滚动分批补齐', `<div class="s9-us-icon-grid">${iconSample.map(iconCell).join('')}</div>`)}
             ${well('DETAIL / 选中详情', 'Grid', `
               <div class="s9-us-icon-detail">
                 ${F.iconSvg('grid', { className: 's9-us-icon-large' })}
@@ -496,7 +498,7 @@ S9.B.uispec = () => {
                 </div>
                 ${F.btn('复制代码', { variant: 'outline', small: true })}
               </div>
-              <p class="s9-us-block-note">${F.note('设计板字形仅示意排布，真实 60 个 MIcon 见产品页。产品页点击任意图标更新详情；复制按钮把代码片段写入剪贴板。')}</p>
+              <p class="s9-us-block-note">${F.note('设计板字形仅示意排布，真实 84 个 MIcon 见产品页。产品页点击任意图标更新详情；复制按钮把代码片段写入剪贴板。')}</p>
             `)}
           </div>
           ${block('EMBLEMS / 徽记', '10 个 · 与图标同一网格', `
@@ -634,7 +636,7 @@ S9.B.uispec = () => {
         <div class="s9-us-contract" tabindex="0" role="region" aria-label="数据契约表">
           ${F.table(['契约项', '内容', '来源 / 判定', '状态'], [
             [F.mono('页面元数据'), '路径 / 标题 / 分组 / 签名', 'crates/core/src/registry.rs · S9.ROUTES', F.badge('已登记', 'accent')],
-            [F.mono('规范数据'), `8 原则 · 10 行 · ${totalTokens} tokens · 6 字阶 · 5 动效 · 60 图标 · 10 徽记`, 'pages/ui_spec/modern/data.rs · style/modern/tokens.css · kit_modern/icons.rs', F.badge('静态数据', 'accent')],
+            [F.mono('规范数据'), `8 原则 · 10 行 · ${totalTokens} tokens · 6 字阶 · 5 动效 · 84 图标 · 10 徽记`, 'pages/ui_spec/modern/data.rs · style/modern/tokens.css · kit_modern/icons.rs', F.badge('静态数据', 'accent')],
             [F.mono('组件实样'), `6 族 · ${totalExports} 个导出 · 10 个样张组`, 'crates/app/src/ui/ + 共享 gallery', F.badge('共享控件', 'accent')],
             [F.mono('运行时读数'), '颜色 / 动效的计算样式；图标的当前倍率与选中项', 'getComputedStyle · 页面内状态', F.badge('只读')],
             [F.mono('空态策略'), '图标搜索无结果时显示空态；其余常量恒非空', '不补 0 / 不补哈希值', F.badge('按现有空态')],

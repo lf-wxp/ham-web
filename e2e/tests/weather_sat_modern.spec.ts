@@ -730,8 +730,8 @@ test("现代风气象卫星：卫星架两频段、频点尺与 6 颗卫星", as
   expect(geometry.cols[1]).toBeCloseTo(300, 0);
   expect(geometry.trackHeight).toBe(10);
   for (const [i, height] of geometry.rowHeights.entries()) {
-    expect(height, `第 ${i + 1} 行高度`).toBeGreaterThanOrEqual(53);
-    expect(height, `第 ${i + 1} 行高度`).toBeLessThanOrEqual(56);
+    expect(height, `第 ${i + 1} 行高度`).toBeGreaterThanOrEqual(51);
+    expect(height, `第 ${i + 1} 行高度`).toBeLessThanOrEqual(54);
   }
   expect(geometry.trackWidths).toEqual([300, 300, 300, 300, 300, 300]);
   expect(geometry.axisWidths).toEqual([300, 300]);

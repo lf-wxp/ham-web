@@ -119,9 +119,14 @@ fn cache_policy(path: &str) -> Option<&'static str> {
     p if p.starts_with("/questions/images/") || p.starts_with("/fonts/") => {
       Some("public, max-age=86400")
     }
-    // 站点图标（favicon / PWA / 通知 badge）也没有内容哈希：重新生成图标后，
-    // 用户下次打开就该拿到新版，因此走协商缓存而不是启发式缓存。
-    p if p.starts_with("/pwa-") || p.starts_with("/apple-touch-icon") || p == "/favicon.ico" => {
+    // 站点图标（favicon / PWA / 通知 badge / Safari 固定标签页 / Windows 图块）也没有内容
+    // 哈希：重新生成图标后，用户下次打开就该拿到新版，因此走协商缓存而不是启发式缓存。
+    p if p.starts_with("/pwa-")
+      || p.starts_with("/apple-touch-icon")
+      || p == "/favicon.ico"
+      || p == "/safari-pinned-tab.svg"
+      || p == "/mstile-150x150.png" =>
+    {
       Some("no-cache")
     }
     // 开放 API 自带 ETag 与 Cache-Control（见 `api_v1::send`），这里不能覆盖成 no-store。
@@ -657,8 +662,11 @@ mod tests {
       "/pwa-icon-512.png",
       "/pwa-maskable-512.png",
       "/pwa-badge-96.png",
+      "/pwa-monochrome-512.png",
       "/apple-touch-icon.png",
       "/favicon.ico",
+      "/safari-pinned-tab.svg",
+      "/mstile-150x150.png",
     ] {
       assert_eq!(cache_policy(p), Some("no-cache"), "{p}");
     }

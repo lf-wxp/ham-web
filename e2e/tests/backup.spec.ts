@@ -725,9 +725,12 @@ test.describe("自动同步", () => {
       if (route.request().method() === "PUT") puts.push(route.request());
       return route.fulfill({ status: 204 });
     });
+    // 启动时的自动同步提示可能在 `goto` 返回前就播完；与导航并发等待，
+    // 否则高负载下页面加载一慢，用例就会错过这条瞬时 Toast。
+    const firstPushToast = expect(toastText(page)).toContainText("请先手动点一次「写入远端」");
     await page.goto("/backup");
     // 404 可能只是获取地址写错了：没人确认过这组接口，不能替用户把本机推上去。
-    await expect(toastText(page)).toContainText("请先手动点一次「写入远端」");
+    await firstPushToast;
     await expect(remotePanel(page).getByRole("status")).toContainText("请先手动点一次「写入远端」");
     await page.waitForTimeout(7_000);
     expect(puts).toHaveLength(0);

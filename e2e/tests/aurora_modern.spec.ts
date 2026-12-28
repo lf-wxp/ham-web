@@ -872,7 +872,7 @@ for (const locale of ["zh", "en", "es"] as const) {
       expect(new Set(layout.opLeft).size, `${tag} 五行操作正文对齐`).toBe(1);
       expect(layout.bandsHeight, `${tag} 波段台不矮于占位`).toBeGreaterThanOrEqual(24 * layout.rem);
       expect(layout.forecastHeight, `${tag} 判据块不矮于占位`).toBeGreaterThanOrEqual(26 * layout.rem);
-      expect(layout.opsHeight, `${tag} 要点不矮于占位`).toBeGreaterThanOrEqual(17 * layout.rem);
+      expect(layout.opsHeight, `${tag} 要点不矮于占位`).toBeGreaterThanOrEqual(16 * layout.rem);
       expect(layout.cardOverhang, `${tag} 概念卡内容越界`).toBeLessThanOrEqual(1);
       expect(layout.bandOverhang, `${tag} 波段行内容越界`).toBeLessThanOrEqual(1);
       expect(layout.fcOverhang, `${tag} 判据卡内容越界`).toBeLessThanOrEqual(1);

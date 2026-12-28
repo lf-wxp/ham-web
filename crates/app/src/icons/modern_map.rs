@@ -5,8 +5,9 @@
 //! 的地方。
 //!
 //! **覆盖要求：`IconKind` 的每个变体都要有映射**（`tests::every_kind_is_mapped` 守着）。
-//! 语义相近的复用一个形状（`SunMedium → Sun`、`History → Clock`），但**不留回退**：
-//! 回退到像素精灵等于在现代风里留一个点阵图标。
+//! 语义相近的复用一个形状，但**不留回退**：回退到像素精灵等于在现代风里留一个点阵图标。
+//! 映射按「无线电主题」对齐：电波 → `Waves`、示波器 → `Activity`、频谱 → `Waterfall`、
+//! 电键 → `MorseKey`、QSL → `Qsl`、日志 → `Logbook`、铁塔 → `Tower`、台站 → `Radio`。
 
 use super::IconKind;
 use crate::kit_modern::MIcon;
@@ -17,7 +18,8 @@ pub(super) fn to_modern(kind: IconKind) -> Option<(MIcon, &'static str)> {
     // ── 导航与操作 ──────────────────────────────
     IconKind::Settings => (MIcon::Settings, ""),
     IconKind::Search => (MIcon::Search, ""),
-    IconKind::X | IconKind::XCircle | IconKind::ListX => (MIcon::Close, ""),
+    IconKind::X | IconKind::XCircle => (MIcon::Close, ""),
+    IconKind::ListX => (MIcon::List, ""),
     IconKind::ChevronDown => (MIcon::ChevronDown, ""),
     IconKind::ChevronLeft => (MIcon::ChevronDown, "rotate-90"),
     IconKind::ChevronRight => (MIcon::ChevronDown, "-rotate-90"),
@@ -30,16 +32,17 @@ pub(super) fn to_modern(kind: IconKind) -> Option<(MIcon, &'static str)> {
     IconKind::ExternalLink => (MIcon::ExternalLink, ""),
     IconKind::Download => (MIcon::Download, ""),
     IconKind::RefreshCw => (MIcon::Refresh, ""),
-    IconKind::SlidersHorizontal | IconKind::Filter => (MIcon::Sliders, ""),
+    IconKind::SlidersHorizontal => (MIcon::Sliders, ""),
+    IconKind::Filter => (MIcon::Filter, ""),
     IconKind::Wrench | IconKind::Hammer => (MIcon::Wrench, ""),
     IconKind::LayoutGrid => (MIcon::Grid, ""),
 
     // ── 状态与反馈 ──────────────────────────────
-    IconKind::Check | IconKind::CheckCircle | IconKind::CheckCircle2 | IconKind::BadgeCheck => {
-      (MIcon::Check, "")
-    }
+    IconKind::Check | IconKind::CheckCircle | IconKind::CheckCircle2 => (MIcon::Check, ""),
+    IconKind::BadgeCheck => (MIcon::Badge, ""),
     IconKind::AlertCircle => (MIcon::Alert, ""),
-    IconKind::ShieldAlert | IconKind::ShieldX | IconKind::Siren => (MIcon::Shield, ""),
+    IconKind::ShieldAlert | IconKind::ShieldX => (MIcon::Shield, ""),
+    IconKind::Siren => (MIcon::Siren, ""),
     // 旋转的转圈图标不复用 `Refresh`：那颗有箭头缺口，形状本身不对称，
     // 看起来就像「绕着一个偏掉的圆心转」。`Loader` 是一条以网格中心为圆心的弧。
     IconKind::Loader2 => (MIcon::Loader, ""),
@@ -55,22 +58,31 @@ pub(super) fn to_modern(kind: IconKind) -> Option<(MIcon, &'static str)> {
     // ── 内容与文档 ──────────────────────────────
     IconKind::BookOpen | IconKind::BookMarked | IconKind::GraduationCap => (MIcon::Book, ""),
     IconKind::Bookmark => (MIcon::Bookmark, ""),
-    IconKind::FileText | IconKind::Box | IconKind::Building2 => (MIcon::Doc, ""),
-    IconKind::ClipboardList => (MIcon::List, ""),
-    IconKind::CaseUpper | IconKind::Type => (MIcon::Doc, ""),
+    IconKind::FileText | IconKind::Box | IconKind::Type => (MIcon::Doc, ""),
+    IconKind::Building2 | IconKind::Landmark => (MIcon::Building, ""),
+    IconKind::ClipboardList => (MIcon::Clipboard, ""),
     IconKind::Mail => (MIcon::Mail, ""),
     IconKind::MessagesSquare => (MIcon::Message, ""),
-    IconKind::Binary | IconKind::Cpu => (MIcon::Cpu, ""),
+    IconKind::Binary => (MIcon::Binary, ""),
+    IconKind::Cpu => (MIcon::Cpu, ""),
     IconKind::Camera => (MIcon::Camera, ""),
     IconKind::Calendar => (MIcon::Calendar, ""),
+    IconKind::CaseUpper | IconKind::AudioLines => (MIcon::Audio, ""),
 
     // ── 无线与传播 ──────────────────────────────
-    IconKind::Satellite | IconKind::Orbit => (MIcon::Satellite, ""),
-    IconKind::RadioTower | IconKind::Radio => (MIcon::Antenna, ""),
-    IconKind::Signal | IconKind::Waves | IconKind::Activity | IconKind::TrendingUp => {
-      (MIcon::Signal, "")
-    }
-    IconKind::Gauge | IconKind::Scale => (MIcon::Gauge, ""),
+    IconKind::Satellite => (MIcon::Satellite, ""),
+    IconKind::Orbit => (MIcon::Orbit, ""),
+    IconKind::RadioTower => (MIcon::Tower, ""),
+    IconKind::Radio => (MIcon::Radio, ""),
+    IconKind::Antenna => (MIcon::Antenna, ""),
+    IconKind::Signal => (MIcon::Signal, ""),
+    IconKind::Waves => (MIcon::Waves, ""),
+    IconKind::Ionosphere => (MIcon::Ionosphere, ""),
+    IconKind::Activity => (MIcon::Activity, ""),
+    IconKind::TrendingUp => (MIcon::Chart, ""),
+    IconKind::Waterfall => (MIcon::Waterfall, ""),
+    IconKind::Gauge => (MIcon::Gauge, ""),
+    IconKind::Scale => (MIcon::Scale, ""),
     IconKind::Calculator => (MIcon::Calculator, ""),
     IconKind::Monitor | IconKind::Tv => (MIcon::Monitor, ""),
     IconKind::BatteryCharging | IconKind::BatteryLow => (MIcon::Battery, ""),
@@ -78,16 +90,23 @@ pub(super) fn to_modern(kind: IconKind) -> Option<(MIcon, &'static str)> {
     IconKind::Anchor => (MIcon::Anchor, ""),
     IconKind::Plane => (MIcon::Plane, ""),
     IconKind::Mountain => (MIcon::Mountain, ""),
-    IconKind::Map | IconKind::Compass | IconKind::Globe => (MIcon::Map, ""),
+    IconKind::Map => (MIcon::Map, ""),
+    IconKind::Compass => (MIcon::Compass, ""),
+    IconKind::Globe => (MIcon::Globe, ""),
 
-    // ── 成就与身份 ──────────────────────────────
+    // ── 通联物料与身份 ──────────────────────────
+    IconKind::Headphones => (MIcon::Headphones, ""),
+    IconKind::Mic => (MIcon::Mic, ""),
+    IconKind::MorseKey => (MIcon::MorseKey, ""),
+    IconKind::QslCard => (MIcon::Qsl, ""),
+    IconKind::Logbook => (MIcon::Logbook, ""),
     IconKind::Trophy | IconKind::Award => (MIcon::Trophy, ""),
     IconKind::Star | IconKind::Sparkles => (MIcon::Star, ""),
     IconKind::Flame => (MIcon::Flame, ""),
-    IconKind::User | IconKind::Landmark => (MIcon::User, ""),
+    IconKind::User => (MIcon::User, ""),
     IconKind::CreditCard => (MIcon::Card, ""),
     IconKind::Play => (MIcon::Play, ""),
-    IconKind::Volume2 | IconKind::AudioLines | IconKind::Headphones => (MIcon::Volume, ""),
+    IconKind::Volume2 => (MIcon::Volume, ""),
   })
 }
 

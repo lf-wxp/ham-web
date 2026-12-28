@@ -170,6 +170,20 @@ pub enum IconKind {
   Calendar,
   /// `Clock`（clock）：时间选择器触发按钮
   Clock,
+  /// `Antenna`（antenna）：天线与电波（无线电主题）
+  Antenna,
+  /// `Ionosphere`（ionosphere）：电离层 / 天波反射
+  Ionosphere,
+  /// `Logbook`（logbook）：通联日志
+  Logbook,
+  /// `Mic`（mic）：话筒 / 话务
+  Mic,
+  /// `MorseKey`（morse-key）：莫尔斯电键
+  MorseKey,
+  /// `QslCard`（qsl-card）：QSL 卡片
+  QslCard,
+  /// `Waterfall`（waterfall）：频谱瀑布
+  Waterfall,
 }
 
 impl IconKind {
@@ -268,6 +282,13 @@ impl IconKind {
     Self::ChevronRight,
     Self::Calendar,
     Self::Clock,
+    Self::Antenna,
+    Self::Ionosphere,
+    Self::Logbook,
+    Self::Mic,
+    Self::MorseKey,
+    Self::QslCard,
+    Self::Waterfall,
   ];
 
   pub(crate) const fn name(self) -> &'static str {
@@ -365,6 +386,13 @@ impl IconKind {
       Self::ChevronRight => "chevron-right",
       Self::Calendar => "calendar",
       Self::Clock => "clock",
+      Self::Antenna => "antenna",
+      Self::Ionosphere => "ionosphere",
+      Self::Logbook => "logbook",
+      Self::Mic => "mic",
+      Self::MorseKey => "morse-key",
+      Self::QslCard => "qsl-card",
+      Self::Waterfall => "waterfall",
     }
   }
 }

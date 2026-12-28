@@ -53,7 +53,7 @@ pub(crate) fn ModernEmePage() -> impl IntoView {
         <Deferred min_height="30rem">
           <ConceptsPanel />
         </Deferred>
-        <Deferred min_height="18rem">
+        <Deferred min_height="17rem">
           <RequirementsPanel />
         </Deferred>
         <Deferred min_height="11rem">

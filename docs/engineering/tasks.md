@@ -28,7 +28,7 @@
 | `cargo make data-staleness` | 人工转录的外部事实（法规 / 器材实测 / 磁环 / 成本档位）多久没复核（离线；超过 6 个月只告警，日期读不出来 / 在未来才失败；已在 `check` 里） |
 | `cargo make data-staleness-strict` | 同上，但超过 6 个月也判失败（CI 周检 `staleness` job 用） |
 | `cargo make data-stamp` | 给引入来源戳之前生成的旧产物补戳（内容不动，不联网） |
-| `cargo make icons` | 由 `public/pwa-icon.svg` 生成 PWA / Apple Touch 图标与 favicon.ico |
+| `cargo make icons` | 由 `public/` 下的设计源生成全部平台图标：PWA（any / maskable / monochrome）、Apple Touch、Windows 图块、通知 badge 与 favicon.ico |
 | **解析与术语** | — |
 | `cargo make explanations-missing` | 统计缺失解析并导出待填模板（`BANK` / `LIMIT` 可选） |
 | `BATCH=… cargo make explanations-add` | 按题目 ID 合并解析 |

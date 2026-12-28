@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>业余无线电</title>
+  <!--
+    单色矢量轮廓：与 pwa-icon.svg 同一座发射塔（信标 + 双侧两道电波 + 桁架塔身）。
+    只含 alpha 掩膜可用的实色图形、透明底，供两处取用：
+    - Android 13+ 主题图标（manifest 的 monochrome 档，产物 pwa-monochrome-512.png）；
+    - macOS Safari 固定标签页（见 safari-pinned-tab.svg，同一份路径改成黑色）。
+    改轮廓时两份文件与 favicon-16.svg 的像素稿一起看。
+  -->
+  <g transform="translate(4 3) scale(2)">
+    <path fill="#ffffff" fill-rule="nonzero" d="M 14 5.4 A 2.6 2.6 0 1 0 14 10.6 A 2.6 2.6 0 1 0 14 5.4 Z M 7.45 12.42 A 7.9 7.9 0 0 1 7.45 3.58 L 8.94 4.59 A 6.1 6.1 0 0 0 8.94 11.41 Z M 20.55 3.58 A 7.9 7.9 0 0 1 20.55 12.42 L 19.06 11.41 A 6.1 6.1 0 0 0 19.06 4.59 Z M 3.63 14.23 A 12.1 12.1 0 0 1 3.63 1.77 L 5.17 2.7 A 10.3 10.3 0 0 0 5.17 13.3 Z M 24.37 1.77 A 12.1 12.1 0 0 1 24.37 14.23 L 22.83 13.3 A 10.3 10.3 0 0 0 22.83 2.7 Z M 14 9.6 L 9.0 24.2 L 19.0 24.2 Z M 14 12.6 L 16.9 22.6 L 11.1 22.6 Z M 12.2 16.2 H 15.8 V 17.6 H 12.2 Z M 10.8 19.2 H 17.2 V 20.6 H 10.8 Z"/>
+  </g>
+</svg>

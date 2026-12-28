@@ -108,10 +108,10 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-/* 嵌入 iframe 外壳：总宽 = 所选视口宽 + 外框 24px，保证 iframe 视口恰好是 --mw */
+/* 嵌入 iframe 外壳：总宽 = 所选视口宽 + 外框 20px（左右各 1px 外框 + 8px 内距 + 1px 屏边），保证 iframe 视口恰好是 --mw */
 .s9-preview-shell {
   position: relative;
-  width: calc(var(--mw, 960px) + 24px);
+  width: calc(var(--mw, 960px) + 20px);
   margin: 20px auto 24px;
   padding: 8px;
   border: 1px solid var(--line-strong);

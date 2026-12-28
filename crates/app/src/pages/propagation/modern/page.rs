@@ -20,10 +20,10 @@ pub(crate) fn ModernPropagationPage() -> impl IntoView {
       <div class="md-page md-pr-page">
         <PrHead />
         <LayersPanel />
-        <Deferred min_height="34rem">
+        <Deferred min_height="33rem">
           <PathsPanel />
         </Deferred>
-        <Deferred min_height="38rem">
+        <Deferred min_height="36rem">
           <ConceptsPanel />
         </Deferred>
         <Deferred min_height="22rem">

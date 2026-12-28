@@ -706,7 +706,7 @@ for (const locale of ["zh", "en", "es"] as const) {
         expect(layout.svgScale, `${tag} 链路仪横纵缩放一致`).toBeCloseTo(1, 2);
       }
       expect(layout.conceptCols, tag).toBe(width >= 1024 ? 3 : 1);
-      expect(layout.pathCols, tag).toBe(width >= 1024 ? 4 : layout.pathWidth < 311 ? 1 : 2);
+      expect(layout.pathCols, tag).toBe(width >= 1024 ? 4 : layout.pathWidth < 310 ? 1 : 2);
       expect(layout.opCols, tag).toBe(width >= 900 ? 2 : 1);
       expect(layout.powerDisplay, tag).toBe(width >= 900 ? "flex" : "grid");
       expect(layout.noteCols, tag).toBe(width >= 900 ? 3 : 2);
@@ -730,8 +730,8 @@ test("现代风 WSPR：视口不变时报告链随面板宽度换列", async ({ 
   await openWspr(page);
   const path = page.locator(".md-wp-path");
   await expect(path.locator(".md-wp-step")).toHaveCount(4);
-  // 两站各 155px，中间 1px。用实际位置判定，避免把空轨道算成一列。
-  for (const [width, columns] of [[311, 2], [310, 1], [311, 2]]) {
+  // 两站各 155px，网格无间隙。用实际位置判定，避免把空轨道算成一列。
+  for (const [width, columns] of [[310, 2], [309, 1], [310, 2]]) {
     const actual = await path.evaluate((el, w) => {
       el.style.width = `${w}px`;
       return new Set(Array.from(el.children, (child) => child.getBoundingClientRect().left)).size;

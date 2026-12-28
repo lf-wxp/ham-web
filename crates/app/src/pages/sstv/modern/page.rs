@@ -19,14 +19,14 @@ pub(crate) fn ModernSstvPage() -> impl IntoView {
       <div class="md-page md-sv-page">
         <SstvHead />
         <ConceptsPanel />
-        <Deferred min_height="67rem">
+        <Deferred min_height="66rem">
           <ModesPanel />
         </Deferred>
         <div class="md-sv-deck">
-          <Deferred min_height="20rem">
+          <Deferred min_height="19rem">
             <BandsPanel />
           </Deferred>
-          <Deferred min_height="17rem">
+          <Deferred min_height="16rem">
             <NotesPanel />
           </Deferred>
         </div>

@@ -252,7 +252,15 @@
 **新增像素资源**（图标 / 精灵 / 字体都是「源数据 → 生成物」，产物已入库，日常 / CI 不重跑，**勿手改**）：
 
 - **图标 / 精灵**：源数据在 `crates/tools/src/pixel/sprite_art.rs`（`ICON_MAP` 把 `IconKind` 映射到
-  pixelarticons 文件名，`None` 的手绘稿在 `HAND_ICONS`，值机员 / 稀有 DX 台 / 怪物 / 徽章在 `SPRITES`）；
+  pixelarticons 文件名，`None` 的手绘稿在 `HAND_ICONS`，值机员 / 稀有 DX 台 / 怪物 / 徽章在 `SPRITES`）。
+  无线电主题的手绘图标（`HAND_ICONS`，12×12 字符画、2px 像素格）：台站小屋 `Home`、调谐旋钮 `Settings`、
+  方波 `Binary`、示波器 `Activity`、带通 `Filter`、真空管 `Flame`、秒表 `Timer`、日志页 `FileText`、
+  无线电报文气泡 `MessagesSquare`、频谱屏 `Monitor` / `Tv`、QSL 信封 `Mail`、叠卡 `CreditCard`、螺丝刀 `Wrench`、
+  路标 `Waypoints`，以及新增的 `Antenna`（八木天线）、`Ionosphere`（天波）、`Logbook`（通联日志）、
+  `Mic`（话筒）、`MorseKey`（电键）、`QslCard`（QSL 卡片）、`Waterfall`（频谱瀑布）；
+  其余语义图标（`Radio` / `RadioTower` / `Satellite` / `Orbit` / `Waves` / `AudioLines` / `Headphones` / `Gauge` /
+  `Compass` / `Scale` / `Siren` / `Trophy` 等）保留原有像素画。新增 `IconKind` 必须在 `ICON_MAP` 与 `HAND_ICONS`
+  登记，漏了 `cargo test` 会红；
   改完跑 `cargo make pixel-sprites` 重新生成 `crates/app/src/icons/pixel/` 下的文件：设了 `PIXELARTICONS_DIR`
   （pixelarticons 的 svg 目录）才连 `icon_paths.rs` 一起生成，不设只重写 `sprite_data.rs` —— 只改精灵不需要图标集。
   怪物精灵（`mon_*`）在像素风里已换成干扰频谱（§3.4），保留是因为现代风的插画按同一个名字取图。新增 `IconKind` 漏了映射会

@@ -208,7 +208,7 @@ docker run -d --name ham-web -p 3000:3000 -v ham-web-data:/app/data ham-web
 ## PWA 与离线
 
 `postbuild` 扫描 `dist/` 生成 `sw.js`（题库 NetworkFirst、题目图片 StaleWhileRevalidate、其余预缓存），
-部署后页面可见时每小时检查更新并提示；应用图标由 `cargo make icons` 从三份设计源渲染。缓存策略、
+部署后页面可见时每小时检查更新并提示；应用图标由 `cargo make icons` 从设计源渲染，覆盖浏览器 / PWA / iOS / Android / macOS Safari / Windows。缓存策略、
 更新流程与图标细节见 [`docs/domain/pwa.md`](docs/domain/pwa.md)。
 
 ## 本地存储与兼容性

@@ -813,8 +813,8 @@ for (const locale of LOCALES) {
       }
       expect(layout.chainRole === "none", `${tag} 协调链职责可见性`).toBe(width < 720);
       expect(layout.matrixDisplay, `${tag} 区际矩阵形态`).toBe(width < 480 ? "block" : "table");
-      expect(layout.matrixCellPadding, `${tag} 矩阵正文内距`).toBe(width < 480 ? "7px 0px 0px" : "11px 16px 12px");
-      expect(layout.matrixRowHeaderPadding, `${tag} 波段标签内距`).toBe(width < 480 ? "0px" : "11px 16px 12px");
+      expect(layout.matrixCellPadding, `${tag} 矩阵正文内距`).toBe(width < 480 ? "6px 0px 0px" : "10px 16px 12px");
+      expect(layout.matrixRowHeaderPadding, `${tag} 波段标签内距`).toBe(width < 480 ? "0px" : "10px 16px 12px 14px");
       await expect(page.locator(".md-co-matrix").getByRole("columnheader")).toHaveCount(3);
       if (width < 480) {
         expect(layout.theadPosition, `${tag} 表头视觉隐藏`).toBe("absolute");

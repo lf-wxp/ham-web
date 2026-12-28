@@ -1404,7 +1404,7 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders).toHaveLength(panels.length);
     expect(placeholders[0], "波段台首帧占位为 24rem").toBeCloseTo(24 * rem, 0);
     expect(placeholders[1], "判据首帧占位为 26rem").toBeCloseTo(26 * rem, 0);
-    expect(placeholders[2], "要点首帧占位为 17rem").toBeCloseTo(17 * rem, 0);
+    expect(placeholders[2], "要点首帧占位为 16rem").toBeCloseTo(16 * rem, 0);
     for (const [index, height] of heights.entries()) {
       expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);
     }
@@ -1498,7 +1498,7 @@ test.describe("响应：重活不挡首帧", () => {
     expect(placeholders[0], "时刻表按数据量占位").toBeCloseTo(tableRem * rem, 0);
     expect(placeholders[1], "窗口按有无计划与窗口占位").toBeCloseTo(windowsRem * rem, 0);
     expect(placeholders[2], "概念首帧占位为 30rem").toBeCloseTo(30 * rem, 0);
-    expect(placeholders[3], "要求首帧占位为 18rem").toBeCloseTo(18 * rem, 0);
+    expect(placeholders[3], "要求首帧占位为 17rem").toBeCloseTo(17 * rem, 0);
     expect(placeholders[4], "要点首帧占位为 11rem").toBeCloseTo(11 * rem, 0);
     for (const [index, height] of heights.entries()) {
       expect(placeholders[index], `${panels[index]} 挂载后不应收缩`).toBeLessThanOrEqual(height);

@@ -237,7 +237,7 @@ test("现代风呼号前缀：页头、索引、连续登记册与分区测验�
   expect(layout.zoneW).toBe(196);
   expect(layout.zoneNoSize).toBe("64px");
   expect(layout.optionCols).toBe(2);
-  expect(layout.optionH).toBe(34);
+  expect(layout.optionH).toBe(32);
   expect(layout.optionSize).toBe("13px");
   expect(layout.optionBorder).toBe(layout.nextBorder);
   expect(layout.optionBorder).not.toBe(layout.panelBorder);

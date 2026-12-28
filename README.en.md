@@ -196,7 +196,7 @@ Build arguments (`SITE_URL` / `REBUILD_DATASET` / toolchain versions), runtime a
 
 ## PWA and offline
 
-`postbuild` scans `dist/` and generates `sw.js` (question banks use NetworkFirst, question images use StaleWhileRevalidate, and the rest is precached). Deployed pages check for updates hourly when visible and prompt when a new version is found. App icons are rendered by `cargo make icons` from three design sources. Caching, update flow, and icon details are in [`docs/domain/pwa.md`](docs/domain/pwa.md).
+`postbuild` scans `dist/` and generates `sw.js` (question banks use NetworkFirst, question images use StaleWhileRevalidate, and the rest is precached). Deployed pages check for updates hourly when visible and prompt when a new version is found. App icons are rendered by `cargo make icons` from the design sources, covering browsers, PWA, iOS, Android, macOS Safari, and Windows. Caching, update flow, and icon details are in [`docs/domain/pwa.md`](docs/domain/pwa.md).
 
 ## Local storage and compatibility
 

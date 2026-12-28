@@ -1713,7 +1713,9 @@ for (const locale of ["zh", "en", "es"] as const) {
           ? ["region", "0", COPY[locale].build.mixAria]
           : [null, null, null],
       );
-      expect(layout.mixPads, `${tag} 材质表表头和正文紧凑内距`).toEqual(Array(8).fill("4px 10px"));
+      expect(layout.mixPads, `${tag} 材质表表头和正文紧凑内距（贴边首末列 14px）`).toEqual(
+        Array.from({ length: 4 }, () => ["4px 10px 4px 14px", "4px 14px 4px 10px"]).flat(),
+      );
       expect(layout.turnsBars, `${tag} 匝数尺两段`).toBe(2);
       expect(layout.panelPads, `${tag} 面板正文四向内距`).toEqual([
         "14px 14px 14px 14px",

@@ -1082,7 +1082,7 @@ test("带前缀图标的输入框让出左内边距（属性选择器，不依�
   await expect(wrap.locator(".md-adorn-left")).toBeVisible();
   await expect(wrap).not.toHaveAttribute("data-adorn-right", /.*/);
   const pad = await wrap.locator(".md-input").evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart));
-  expect(pad, "有前缀图标时输入框左内边距应为 30px").toBe(30);
+  expect(pad, "有前缀图标时输入框左内边距应为 32px").toBe(32);
 });
 
 // 单选题的整行都要能点：以前只有文字宽度的 `<label>` 可点，行右侧空白与内边距点了没反应，

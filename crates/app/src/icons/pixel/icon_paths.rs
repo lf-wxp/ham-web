@@ -9,7 +9,7 @@ use crate::icons::IconKind;
 pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
   match kind {
     IconKind::Settings => {
-      r#"M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"#
+      r#"M6 0h12v2h-12zM4 2h2v2h-2zM18 2h2v2h-2zM2 4h2v2h-2zM10 4h4v2h-4zM20 4h2v2h-2zM0 6h2v8h-2zM8 6h8v2h-8zM22 6h2v8h-2zM6 8h2v4h-2zM10 8h4v4h-4zM16 8h2v4h-2zM8 12h8v2h-8zM2 14h2v4h-2zM10 14h4v2h-4zM20 14h2v4h-2zM4 18h2v2h-2zM18 18h2v2h-2zM6 20h12v2h-12z"#
     }
     IconKind::Search => {
       r#"M22 22h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-6-2H6v-2h8v2Zm4 0h-2v-2h2v2ZM6 16H4v-2h2v2Zm10 0h-2v-2h2v2ZM4 14H2V6h2v8Zm14 0h-2V6h2v8ZM6 6H4V4h2v2Zm10 0h-2V4h2v2Zm-2-2H6V2h8v2Z"#
@@ -48,7 +48,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z"#
     }
     IconKind::Home => {
-      r#"M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z"#
+      r#"M20 0h2v10h-2zM10 4h4v2h-4zM8 6h2v2h-2zM14 6h2v2h-2zM6 8h2v2h-2zM16 8h2v2h-2zM4 10h2v2h-2zM18 10h4v2h-4zM2 12h20v2h-20zM2 14h2v8h-2zM20 14h2v8h-2zM8 16h4v6h-4zM2 22h20v2h-20z"#
     }
     IconKind::Moon => {
       r#"M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z"#
@@ -60,7 +60,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M6 2h12v2H6zm0 18h12v2H6zM2 6h2v12H2zm18 0h2v12h-2zm-2-2h2v2h-2zm0 14h2v2h-2zM4 4h2v2H4zm0 14h2v2H4z"#
     }
     IconKind::CreditCard => {
-      r#"M4 4h16v2H4zm0 14h16v2H4zM2 6h2v12H2zm18 0h2v12h-2zM4 8h16v4H4zm2 6h6v2H6z"#
+      r#"M4 2h16v2h-16zM4 4h2v4h-2zM18 4h2v4h-2zM2 8h20v2h-20zM2 10h2v8h-2zM20 10h2v8h-2zM6 14h8v2h-8zM2 18h20v2h-20z"#
     }
     IconKind::User => {
       r#"M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z"#
@@ -76,7 +76,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M20 12h2v8h-2zm-8-2h8v2h-8zm0 10h8v2h-8zm-2-8h2v8h-2zM6 2h8v2H6zm0 4h8v2H6zm0-2h2v2H6zm6 0h2v2h-2zm2 0h2v2h-2zM16 6h2v5h-2zM4 4h2v2H4zM2 6h2v12H2zm2 12h6v2H4zm2-8h4v2H6zm0 4h2v2H6zm11 2h5v2h-5zM16 16h2v6h-2z"#
     }
     IconKind::Timer => {
-      r#"M16 22H8v-2h8v2Zm-8-2H6v-4h2v4Zm10 0h-2v-4h2v4Zm-8-4H8v-2h2v2Zm6 0h-2v-2h2v2Zm-6-6h4v4h-4v-4Zm0 0H8V8h2v2Zm6 0h-2V8h2v2ZM8 8H6V4h2v4Zm10 0h-2V4h2v4Zm-2-4H8V2h8v2Z"#
+      r#"M6 0h12v2h-12zM4 2h2v2h-2zM10 2h4v4h-4zM18 2h2v2h-2zM2 4h2v2h-2zM20 4h2v2h-2zM0 6h2v8h-2zM8 6h8v2h-8zM22 6h2v8h-2zM6 8h2v4h-2zM12 8h4v4h-4zM8 12h8v2h-8zM2 14h2v2h-2zM10 14h4v2h-4zM20 14h2v2h-2zM4 16h2v2h-2zM18 16h2v2h-2zM6 18h12v2h-12z"#
     }
     IconKind::BookOpen => {
       r#"M2 3h9v2H2zM0 19h11v2H0zM13 3h9v2h-9zm0 16h11v2H13zM11 5h2v18h-2zM0 5h2v14H0zm22 0h2v14h-2zm-7 2h5v2h-5zm0 4h5v2h-5zm0 4h2v2h-2z"#
@@ -110,7 +110,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M17 18h5v2h-5v2h-2v-6h2v2Zm-4 2H2v-2h11v2Zm-4-5H7v-2H2v-2h5V9h2v6Zm13-2H11v-2h11v2Zm-7-9h7v2h-7v2h-2V2h2v2Zm-4 2H2V4h9v2Z"#
     }
     IconKind::Binary => {
-      r#"M7 3h2v2H7zm8 10h2v2h-2zM5 5h2v4H5zm8 10h2v4h-2zM9 5h2v4H9zm8 10h2v4h-2zM7 9h2v2H7zm8 10h2v2h-2zM13 3h4v2h-4zM5 13h4v2H5zm10-8h2v4h-2zM7 15h2v4H7zm6-6h6v2h-6zM5 19h6v2H5z"#
+      r#"M4 4h6v2h-6zM16 4h6v2h-6zM4 6h2v4h-2zM8 6h2v10h-2zM16 6h2v4h-2zM20 6h2v12h-2zM0 10h6v2h-6zM12 10h6v2h-6zM0 12h2v6h-2zM12 12h2v4h-2zM8 16h6v2h-6z"#
     }
     IconKind::Gauge => {
       r#"M5 19H3v-2h2v2Zm16 0h-2v-2h2v2ZM3 17H1v-6h2v6Zm11 0h-4v-4h4v4Zm9 0h-2v-6h2v6Zm-7-4h-2v-2h2v2ZM5 11H3V9h2v2Zm13 0h-2V9h2v2ZM9 9H5V7h4v2Zm11 0h-2V7h2v2Zm-5-2H9V5h6v2Z"#
@@ -119,7 +119,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M8 0h8v2h-8zM4 2h4v2h-4zM16 2h4v2h-4zM2 4h2v2h-2zM8 4h8v2h-8zM20 4h2v2h-2zM0 6h2v12h-2zM6 6h4v2h-4zM14 6h4v2h-4zM22 6h2v12h-2zM4 8h4v2h-4zM16 8h4v2h-4zM4 10h2v4h-2zM10 10h4v4h-4zM18 10h2v4h-2zM4 14h4v2h-4zM16 14h4v2h-4zM6 16h4v2h-4zM14 16h4v2h-4zM2 18h2v2h-2zM8 18h8v2h-8zM20 18h2v2h-2zM4 20h4v2h-4zM16 20h4v2h-4zM8 22h8v2h-8z"#
     }
     IconKind::MessagesSquare => {
-      r#"M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2zm0-6h4v2H6zm0-4h8v2H6z"#
+      r#"M2 2h20v2h-20zM0 4h2v12h-2zM22 4h2v12h-2zM4 6h4v2h-4zM12 6h4v2h-4zM4 8h2v2h-2zM8 8h4v2h-4zM14 8h2v2h-2zM4 10h4v2h-4zM12 10h4v2h-4zM2 16h20v2h-20zM2 18h6v2h-6zM2 20h4v2h-4z"#
     }
     IconKind::Signal => r#"M19 3h2v18h-2zm-4 4h2v14h-2zm-4 4h2v10h-2zm-4 4h2v6H7zm-4 4h2v2H3z"#,
     IconKind::Waves => {
@@ -156,7 +156,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M16 18h-3v4h-2v-4H8v-2h8v2Zm-8-2H6v-2h2v2Zm10 0h-2v-2h2v2Zm-8-9h4V2h2v5h5v2h-1v5h-2V9H6v5H4V9H3V7h5V2h2v5Z"#
     }
     IconKind::Activity => {
-      r#"M22 22H4v-2h18v2ZM4 20H2V2h2v18Zm4-6H6v-2h2v2Zm8 0h-2v-2h2v2Zm-6-2H8v-2h2v2Zm4 0h-2v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2h-2V8h2v2Zm8 0h-2V8h2v2Zm2-2h-2V6h2v2Z"#
+      r#"M12 4h4v2h-4zM10 6h2v2h-2zM16 6h2v2h-2zM0 8h6v2h-6zM8 8h2v2h-2zM18 8h2v2h-2zM6 10h2v2h-2zM20 10h4v2h-4zM4 12h2v2h-2zM22 12h2v2h-2z"#
     }
     IconKind::BatteryCharging => {
       r#"M4 5h14v2H4zm0 12h14v2H4zM2 7h2v10H2zm16-2h2v14h-2zm2 4h2v6h-2zM6 9h2v6H6zm4 0h2v6h-2zm4 0h2v6h-2z"#
@@ -168,7 +168,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M4 20h2v2H2V6h2v14Zm12 0h2v2h-4v-2h-2v-2h2V8h-2V6h4v14Zm-8 0H6v-2h2v2Zm12 0h-2v-2h2v2ZM10 4h2v2h-2v10h2v2H8V4H6V2h4v2Zm12 14h-2V4h-2V2h4v16ZM6 6H4V4h2v2Zm12 0h-2V4h2v2Z"#
     }
     IconKind::Monitor => {
-      r#"M4 2h16v2H4zm0 14h16v2H4zM2 4h2v12H2zm18 0h2v12h-2zm-9 14h2v2h-2zm-3 2h8v2H8z"#
+      r#"M0 0h24v2h-24zM0 2h2v12h-2zM22 2h2v12h-2zM10 4h4v2h-4zM8 6h2v2h-2zM14 6h2v2h-2zM4 8h4v2h-4zM10 8h2v2h-2zM16 8h4v2h-4zM4 10h2v2h-2zM16 10h2v2h-2zM0 14h24v2h-24zM10 16h4v4h-4zM8 20h8v2h-8z"#
     }
     IconKind::Siren => {
       r#"M6 11h2v5H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v5h-2zM6 16h12v2H6zm-2 4h16v2H4zm0-2h2v2H4zm14 0h2v2h-2zm-7-6h2v4h-2zm9-1h3v2h-3zM1 11h3v2H1zm5-6h2v2H6zm10 0h2v2h-2zm2-2h2v2h-2zM4 3h2v2H4zm7-1h2v3h-2z"#
@@ -186,7 +186,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4zm0-12h2v6h-2zM17 3h6v2h-6zM3 17h2v2H3zm-2 2h2v2H1zm2 2h2v2H3zm2-2h2v2H5z"#
     }
     IconKind::Wrench => {
-      r#"M9 22H7v-2h2v2Zm12-6h2v6h-6v-6h2v-6h2v6Zm-2 2v2h2v-2h-2ZM7 20H5v-8h2v8Zm4 0H9v-8h2v8Zm-6-8H3v-2h2v2Zm8 0h-2v-2h2v2ZM3 10H1V4h2v6Zm12 0h-2V4h2v6Zm4 0h-2V4h2v6Zm4 0h-2V4h2v6ZM7 6h2V2h4v2h-2v4H5V4H3V2h4v4Zm14-2h-2V2h2v2Z"#
+      r#"M16 2h8v2h-8zM14 4h2v4h-2zM22 4h2v2h-2zM18 6h4v2h-4zM12 8h4v2h-4zM18 8h2v2h-2zM12 10h8v2h-8zM10 12h4v2h-4zM8 14h4v2h-4zM6 16h4v2h-4zM4 18h4v2h-4zM2 20h4v2h-4z"#
     }
     IconKind::Send => {
       r#"M4 19h4v2H2v-8h2v6Zm8 0H8v-2h4v2Zm4-2h-4v-2h4v2Zm4-2h-4v-2h4v2Zm-10-2H4v-2h6v2Zm12 0h-2v-2h2v2ZM8 5H4v6H2V3h6v2Zm12 6h-4V9h4v2Zm-4-2h-4V7h4v2Zm-4-2H8V5h4v2Z"#
@@ -204,7 +204,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M2 11h20v2H2zm0 2h2v8H2zm2 8h16v2H4zm16-8h2v8h-2zM9 15h6v2H9zM4 8h2v3H4zm2-2h6v2H6zm6 2h2v3h-2zM8 4h2v2H8zm10 0h2v7h-2zm-8-2h8v2h-8z"#
     }
     IconKind::Mail => {
-      r#"M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z"#
+      r#"M0 2h24v2h-24zM0 4h4v2h-4zM20 4h4v2h-4zM0 6h2v14h-2zM4 6h2v2h-2zM18 6h2v2h-2zM22 6h2v14h-2zM6 8h2v2h-2zM16 8h2v2h-2zM8 10h2v2h-2zM14 10h2v2h-2zM10 12h4v2h-4zM0 20h24v2h-24z"#
     }
     IconKind::ShieldX => {
       r#"M4 2h16v2H4zM2 4h2v10H2zm18 0h2v10h-2zM4 14h2v2H4zm2 2h2v2H6zm4 4h4v2h-4zm10-6h-2v2h2zm-2 2h-2v2h2zm-2 2h-2v2h2zm-6 0H8v2h2z"#
@@ -217,7 +217,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M13 9h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v8h-2zM13 3h8v2h-8zm-2 12H9v-2h2zm-2 2H7v-2h2zm-2 2H5v-2h2zm-2 2H3v-8h2zM11 21H3v-2h8z"#
     }
     IconKind::Waypoints => {
-      r#"M4 14h4v2H4zm0 6h4v2H4zm-2-4h2v4H2zm6 0h2v4H8zm8-14h4v2h-4zm0 6h4v2h-4zm-2-4h2v4h-2zm6 0h2v4h-2zm-8 13h5v2h-5zm5-5h2v5h-2zM5 2h2v10H5z"#
+      r#"M2 2h6v2h-6zM0 4h2v6h-2zM8 4h2v6h-2zM4 6h2v2h-2zM18 8h4v2h-4zM2 10h6v2h-6zM16 10h2v6h-2zM22 10h2v4h-2zM20 14h2v2h-2zM16 16h6v2h-6z"#
     }
     IconKind::Cloud => {
       r#"M22 10h-4v2h4v-2Zm2 2h-2v6h2v-6Zm-2 6H2v2h20v-2ZM2 12H0v6h2v-6Zm2-2H2v2h2v-2Zm4-2H4v2h4V8Zm8-4h-6v2h6V4Zm-6 2H8v2h2V6Zm0 4H8v2h2v-2Zm8-4h-2v2h2V6ZM20 8h-2v4h2V8Zm-2 4h-2v2h2v-2Z"#
@@ -233,13 +233,13 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M14 13h7v2h-7zm2 6h3v2h-3zM14 13h2v8h-2zm5-6h2v12h-2zM3 13h7v2H3zm2 6h3v2H5zM3 7h2v12H3zm5 6h2v8H8zM7 3h10v2H7zM5 5h2v2H5zm12 0h2v2h-2z"#
     }
     IconKind::Flame => {
-      r#"M9 2h2v4H9zM7 6h2v2H7zM5 8h2v2H5zm8 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm2 2h2v6h-2zM3 10h2v8H3zm8-4h2v4h-2zm6 12h2v2h-2zM7 20h10v2H7zm-2-2h2v2H5zm4-2h6v4H9zM11 14h2v3h-2z"#
+      r#"M6 2h12v2h-12zM4 4h2v14h-2zM18 4h2v16h-2zM8 6h8v2h-8zM8 8h2v4h-2zM14 8h2v4h-2zM8 12h8v2h-8zM10 16h2v4h-2zM14 16h2v4h-2zM6 18h2v2h-2zM8 20h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2z"#
     }
     IconKind::Tv => {
-      r#"M4 3h16v2H4zM2 5h2v10H2zm2 10h16v2H4zM20 5h2v10h-2zM6 19h12v2H6zm3-2h2v2H9zm4 0h2v2h-2z"#
+      r#"M0 2h24v2h-24zM0 4h2v12h-2zM22 4h2v12h-2zM10 6h4v2h-4zM8 8h2v2h-2zM14 8h2v2h-2zM4 10h4v2h-4zM10 10h2v2h-2zM16 10h4v2h-4zM4 12h2v2h-2zM16 12h2v2h-2zM0 16h24v2h-24zM10 18h4v2h-4zM8 20h8v2h-8z"#
     }
     IconKind::Filter => {
-      r#"M11 20H13V22H9V12H11V20ZM15 20H13V12H15V20ZM9 12H7V10H9V12ZM17 12H15V10H17V12ZM7 10H5V8H7V10ZM19 10H17V8H19V10ZM21 8H19V4H5V8H3V2H21V8Z"#
+      r#"M6 6h12v2h-12zM4 8h2v2h-2zM18 8h2v2h-2zM2 10h2v2h-2zM20 10h2v2h-2zM0 12h2v2h-2zM22 12h2v2h-2zM0 20h24v2h-24z"#
     }
     IconKind::Box => {
       r#"M14 4h4v2h-4zm-4-2h4v2h-4zM6 8h4v2H6zm0 10h4v2H6zm4-8h4v2h-4zm0 10h4v2h-4zm4-12h4v2h-4zm0 10h4v2h-4zM6 4h4v2H6zM2 6h4v2H2zm0 10h4v2H2zM18 6h4v2h-4zm0 10h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zm-8 6h2v8h-2z"#
@@ -251,7 +251,7 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
       r#"M5 2h14v2H5zm0 18h14v2H5zM3 4h2v16H3zm16 0h2v16h-2zM7 6h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2zm-1 4h4v2h-4zm5-4h2v2h-2z"#
     }
     IconKind::FileText => {
-      r#"M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2zM12 8h6v2h-6zm-4 8h8v2H8zm0-4h8v2H8zm0-4h2v2H8z"#
+      r#"M4 0h14v2h-14zM4 2h2v18h-2zM16 2h4v2h-4zM18 4h4v2h-4zM8 6h8v2h-8zM20 6h2v2h-2zM18 8h2v12h-2zM8 10h8v2h-8zM8 14h8v2h-8zM8 18h8v2h-8zM4 20h16v2h-16z"#
     }
     IconKind::ArrowUpDown => {
       r#"M16 4h2v16h-2zm-2 10h2v4h-2zm-2 0h2v2h-2zm6 0h2v4h-2zm2 0h2v2h-2zM6 20h2V4H6zM4 10h2V6H4zm-2 0h2V8H2zm6 0h2V6H8zm2 0h2V8h-2z"#
@@ -272,6 +272,27 @@ pub(in crate::icons) const fn icon_path(kind: IconKind) -> &'static str {
     }
     IconKind::Clock => {
       r#"M6 2h12v2H6zM2 6h2v12H2zm18 0h2v12h-2zm-2-2h2v2h-2zM4 4h2v2H4zm2 18h12v-2H6zm12-2h2v-2h-2zM4 20h2v-2H4zm7-14h2v7h-2zm2 7h2v2h-2zm2 2h2v2h-2z"#
+    }
+    IconKind::Antenna => {
+      r#"M2 4h2v8h-2zM22 4h2v2h-2zM8 6h2v6h-2zM14 8h2v4h-2zM20 10h2v2h-2zM0 12h24v2h-24zM2 14h2v8h-2zM8 14h2v6h-2zM14 14h2v4h-2zM20 14h2v2h-2z"#
+    }
+    IconKind::Ionosphere => {
+      r#"M0 2h24v2h-24zM10 4h4v2h-4zM8 6h2v2h-2zM14 6h2v2h-2zM6 8h2v2h-2zM16 8h2v2h-2zM4 10h2v2h-2zM18 10h2v2h-2zM2 12h2v2h-2zM20 12h2v2h-2zM0 14h2v4h-2zM22 14h2v4h-2zM0 20h24v2h-24z"#
+    }
+    IconKind::Logbook => {
+      r#"M2 0h2v4h-2zM6 0h16v2h-16zM6 2h2v2h-2zM20 2h2v18h-2zM4 4h2v2h-2zM8 4h2v2h-2zM12 4h4v2h-4zM2 6h2v6h-2zM6 6h2v6h-2zM10 8h8v2h-8zM4 12h2v2h-2zM8 12h2v2h-2zM12 12h4v2h-4zM2 14h2v8h-2zM6 14h2v6h-2zM10 16h8v2h-8zM6 20h16v2h-16z"#
+    }
+    IconKind::Mic => {
+      r#"M8 0h8v2h-8zM6 2h2v8h-2zM16 2h2v8h-2zM6 10h12v2h-12zM2 12h4v2h-4zM10 12h4v2h-4zM18 12h4v2h-4zM2 14h2v2h-2zM8 14h8v2h-8zM20 14h2v2h-2zM4 16h2v2h-2zM10 16h4v2h-4zM18 16h2v2h-2zM6 18h12v2h-12zM10 20h4v2h-4zM6 22h12v2h-12z"#
+    }
+    IconKind::MorseKey => {
+      r#"M18 0h4v2h-4zM16 2h6v2h-6zM14 4h4v2h-4zM12 6h4v2h-4zM10 8h4v2h-4zM8 10h4v2h-4zM6 12h4v2h-4zM4 14h2v6h-2zM8 14h2v8h-2zM14 18h2v4h-2zM0 20h6v2h-6zM18 20h6v2h-6zM0 22h24v2h-24z"#
+    }
+    IconKind::QslCard => {
+      r#"M0 2h24v2h-24zM0 4h2v16h-2zM22 4h2v2h-2zM16 6h6v6h-6zM4 12h10v2h-10zM22 12h2v8h-2zM4 16h12v2h-12zM0 20h24v2h-24z"#
+    }
+    IconKind::Waterfall => {
+      r#"M0 0h24v2h-24zM0 2h2v20h-2zM22 2h2v20h-2zM6 4h2v2h-2zM12 4h2v2h-2zM18 4h2v2h-2zM4 6h4v2h-4zM10 6h4v2h-4zM16 6h4v2h-4zM6 8h2v2h-2zM12 8h2v2h-2zM18 8h2v2h-2zM6 12h2v6h-2zM12 12h2v6h-2zM18 12h2v6h-2zM4 20h2v2h-2zM10 20h2v2h-2zM16 20h2v2h-2zM0 22h24v2h-24z"#
     }
   }
 }

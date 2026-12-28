@@ -1,9 +1,9 @@
 # S9 · 测量实验室页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/measurement-lab` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/measurement-lab` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_measurement_lab`（`docs/design/modern/s9/src/pages/pg_measurement_lab.js` + `s9/style/page-specific.css` 的 `.s9-mlab-*` 段），
-> **产品页未改**（`crates/app/src/pages/measurement_lab.rs` 仍是「页头 + 馈线掩盖演示 + SOLT 分步 + 陷阱速查」三张卡；
-> 像素风与现代风同样未改）。
+> 现代风产品页已按 §10 落成 S9 误差实验台（`crates/app/src/pages/measurement_lab/modern/`）；像素风保留旧版
+> 「页头 + 馈线掩盖演示 + SOLT 分步 + 陷阱速查」三张卡（`crates/app/src/pages/measurement_lab/pixel.rs`）。
 > **功能基线**：`crates/app/src/pages/measurement_lab.rs` 的**现行全部功能**——页头标题「测量实验室」/ 副标题
 > 「驻波与功率读数的误差从哪来 —— 动手调一调」；演示 A 的馈线单程损耗滑块（0.2–3.0 dB、步进 0.1、默认 0.5）、
 > 固定读句（表头 3.0:1 → 天线端约 X:1）、方向性说明与掩盖曲线；演示 B 的 SOLT 四步（`SOLT_STEPS` 4 条）、
@@ -211,7 +211,7 @@
   `3.0 → 3.6`；底注说明纵轴 12:1 截断。
 - 屏下 **方向性下限尺**：`另一个方向的误差 / DIRECTIVITY FLOOR` + `20 dB`；尺 1.0 / 1.2 / 1.5 / 3.0；
   0–10% 红色不可信区 + 1.2 标记 + `不可信 < 1.2`；右侧整句原文。
-- ≤1024px 控制台与曲线纵排，曲线屏最大宽 640px；≤720px 整宽；≤900px 方向性尺纵排。
+- ≤1024px 控制台与曲线纵排，曲线屏铺满面板内容宽（不再保留 640px 居上限宽，见 §12 MLAB-R6）；≤720px 整宽；≤900px 方向性尺纵排。
 
 ### 3.3 02 校准台
 
@@ -506,7 +506,7 @@
 - **方向性尺**：只画 1.0–3.0 与 1.2 阈值，不引入第二个公式；红色的使用范围严格限制在这一块。
 - **页尾 0 块**：三格占 273px（桌面）/ 842px（390），但它把「没有自测 / 没有相关 / 没有溯源」说清楚；
   比留白更诚实。搜索 6 条是正向，不与 0 块混在一起。
-- **不动产品页**：本轮只改设计板；`crates/app/src/pages/measurement_lab.rs`、两套皮肤与 `crates/core` 均未改。
+- **不动产品页（提案轮）**：提案初始轮只改设计板；现代风产品页随后按 §10 落地，像素风保留旧版三块卡。
 
 ---
 
@@ -520,4 +520,152 @@
 6. **不补第二个题库**：不把五条陷阱做成选择题；本页没有自测块，也不新增判分。
 7. **不补页尾**：不造假自测、假相关主题或假溯源；0 块就是 0 块，搜索 6 条只标已收录。
 8. **不写存档**：滑块与 SOLT 步进只在本页内存；刷新回到默认，不写 URL / `localStorage` / IndexedDB。
-9. **不改产品页**：`crates/app` 的现代风 / 像素风与 `crates/core` 均未改；本文只是设计提案与设计板落地。
+9. **不改产品页（提案轮）**：提案初始轮只改设计板；现代风产品页随后按 §10 落地，`crates/core` 的 18 段原文数据表不变。
+
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-28）
+
+现代风 `/measurement-lab` 已按本方案落成 S9「误差实验台」（ERROR BENCH）：页头（实验台 + 三步读法索引 + 范围说明）→ 4 项读数 → 01 馈线台（损耗尺 + 读句 + 三档刻度注记 + 掩盖曲线 + 方向性下限尺）→ 02 校准台（S-O-L-T 轨道 + 标准件卡 + 分步说明 + 下一步）→ 03 陷阱手册（5 行）。像素风保留旧版「馈线掩盖演示 + SOLT 分步 + 陷阱速查」三张卡（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 存储 / 请求；页面仅 5 个按钮（4 枚 SOLT Chip + 下一步）；页尾「自测 / 相关主题」未登记、路由外壳不追加；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与 04 页尾缺席说明不进页面。
+
+- **文件与划分**：`crates/app/src/pages/measurement_lab.rs` 拆为文件夹模块 `crates/app/src/pages/measurement_lab/`：`mod.rs` 按皮肤派发（`set_title("measurement.lab-title")`；现代风派发前调一次 `data::use_knowledge_i18n()`）；`pixel.rs`（`PixelMeasurementLabPage`，旧版 `PageHeader` + 三张卡不变，自带 `data::use_knowledge_i18n()`）。现代风拆为 `crates/app/src/pages/measurement_lab/modern/` 的 18 个文件（14 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs` 与 `page.rs` 视图壳）：`page.rs`（页头、读数与 01 同步挂载；02 / 03 各包 `Deferred`，占位 20rem / 28rem）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::Steps` + `SCOPE` 范围说明）、`bench.rs` / `bench_svg.rs`（380px 实验台卡片与 `mlab_bench_geometry` 重绘 SVG）、`readouts.rs`（`ModernReadoutBand` `Measured` + 色序蓝 / 金 / 行动橙 / 紫）、`mask_panel.rs` / `mask_control.rs` / `mask_screen.rs` / `mask_chart.rs` / `floor_scale.rs`（01 馈线台：`ui::Slider` 损耗尺、读句、三档刻度注记、掩盖曲线、方向性下限尺）、`solt_panel.rs` / `solt_standard.rs` / `solt_glyph.rs`（02 校准台：`ChipGroup` 轨道、标准件卡、分步说明与下一步）、`traps_panel.rs` / `trap_row.rs`（03 陷阱手册）、`labels.rs`（core 元数据 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 4 组）、`ModernReadPath`（`Steps`）、`ModernReadoutBand`（`Measured` + `tones` + `list_label`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，三块面板都走默认 14px 正文内距）、`ui::Slider`、`ui::ChipGroup` / `ui::Chip`、`ui::Button`（`Outline` / `Sm`）、`kit_modern::{use_svg_width, use_svg_size}`、`Deferred`、`TextValue`、`i18n::{t, tf, tf_parts, tp, decimal_comma}`、`data::kt_tracked`、`util::set_title`、`kit::is_modern_at_mount()`、`ham_web_core::text::format_ordinal`、`ham_web_core::feedline::emphasis_parts`（`**匹配**` 粗体化）。未新增跨页通用组件。
+- **数据口径与 core 派生**（`crates/core/src/meters.rs` / `page_head_svg.rs`，均有单测）：`SOLT_STEPS`（4 条）与 `SWR_PITFALLS`（5 条）仍是唯一事实（18 段原文不变）；新增 `SOLT_STEP_META`（字母 S/O/L/T、连接件字形键、英文微标、说明里摘出的读法键）、`SWR_PITFALL_META`（分类词与分区色相）、`MEASUREMENT_LAB_DEMOS`、`MEASUREMENT_LAB_METER_SWR` / `LOSS_MIN_DB` / `LOSS_MAX_DB` / `LOSS_STEP_DB` / `LOSS_DEFAULT_DB` / `LOSS_NOTCHES_DB` / `CHART_CLAMP_SWR` / `DIRECTIVITY_DB` / `DIRECTIVITY_FLOOR_SWR` / `FLOOR_SCALE_SWR`、`measurement_lab_true_swr`、`measurement_lab_segment_count`（18）。`page_head_svg` 新增 `MLAB_BENCH_VIEW_WIDTH` / `VIEW_HEIGHT` / `MAX_HEIGHT`、`MlabBenchGeometry` 与 `mlab_bench_geometry`（与设计板 `drawMlabBench` 同口径：TX 与表固定、天线锚右、接线 / 线圈 / 标签随宽度展开，箭头与天线杆保持原尺寸）。单测覆盖：元数据与源表同序且读法键是说明原词、18 段计数、默认真值 3.556、三档 3.6 / 4.4 / 8.6、上限 843.3、方向性比例尺；实验台 360×188 原宽 / 358.08px 以内保持原坐标系 / 360px 起按 187px 高度封顶展宽 / 720px 展宽几何。
+- **i18n**：新增 61 条三语 `knowledge.mlab-*` 词条（`i18n-pack` 重跑，zh / en / es 各 9,931 条）；复用既有词条（`measurement.{lab-title, lab-subtitle, swr-demo-hint, line-loss, line-loss-name, directivity-note, solt-hint, solt-next}`、`knowledge.{wspr-segment-count, el-group-count, fl-readout-aria, fl-readpath-aria, pol-readpath-label, anz-scope-label, at-sweep-flag, fl-chain-feedline, vna-solt-load, vna-solt-thru}`、`exam.formula-item-count`、`tools.stub-match-short` / `-open`、`morse.match-label`、`contest.power`）；陷阱分类词与 SOLT 短名映射到既有词条以保证中文释义唯一；计数词条走 `tp`（`knowledge.mlab-count-demos` / `-standards` 复数变体；固定 5 条的陷阱计数与陷阱列表无障碍名用扁平词形 + `tf`，避免与 `knowledge.bn-ratios-meta` 的可数名词检测冲突）。18 段原文仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/meters.json` 不变）。西语动态读数（损耗值、读句、刻度注记、曲线标签、实验台读数与实验台图内 `SWR` / `L … dB`）统一用逗号小数（`decimal_comma()`）；Slider 四枚固定刻度也随语言切小数分隔符（§14 修复），SVG 坐标保持点号。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/98-measurement-lab.css`（87 个 `md-mlab-*` 类，`md-mlab-page` 34 处声明），在 `kit.css` 注册；`09-page-head.css` 19 处网格页头 / 后缀 / 计数名单、`12-instrument.css` 6 处页面名单加入 `.md-mlab-page` / `.md-mlab-title-en` / `.md-mlab-count`；`instrument_head.rs` 仪器页清单 55 → 56；同步 `docs/ui/modern-classes.md`（6,060 → 6,147 个类，264 → 265 组）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 22）。色相只走 token（`--mlab-tone` / `--mlab-ink`，红用 `--md-danger` / `--md-danger-ink`，SVG 文字取 `-ink` 档）。两项实验台图例与三项曲线图例改为等宽网格铺满内容宽（`<480` / `<640` 单列），设计板 `.s9-mlab-bench-legend` / `.s9-mlab-legend` 同步并重生成 Pixel Press 快照；`responsive-svg.js` 的 `fit:'box'` 表登记 `.s9-mlab-chart-svg`。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `INTERACTIVE · 本地计算` / `SIG · TOOLS` / `NO STORAGE · 不落盘` 签名徽标；01–03 面板的来源 / 派生 / 逐字照录脚注与「原文照录」meta 尾巴；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考）与 04 页尾 3 格缺席说明（含 `topic_quiz::TOPIC_TOPS` / `related::RELATED` / `ProvenanceNote` / `core::search`）整块不进产品页（与 VNA 05 页尾先例一致）；导语改写为「滑杆与『下一步』都在本机计算」；范围说明合并为「只解释读数误差与校准流程…」；面板 meta 只留可读计数与参数（`交互演示 A · 表头 3.0 : 1 · 损耗 0.2–3.0 dB`、`交互演示 B · 4 件套 · 当前 01 / 04`、`5 条`）；曲线读图注去掉 `swr_at_antenna(表头, 损耗)` 函数名、改写为读者语言；陷阱 intro 去「来自原文」；保留读图提示（`示意 · 非测量`、12:1 截断、只画形态不是测量结果、方向性下限、颜色只分区）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 4 组派生计数 / 副标题；导语、三步读法与范围说明放 `children` 的 `.md-mlab-head-main`；右栏 380px 为实验台（`<1024` 落到读法与范围说明之后铺满整宽；`<1024` 栏距 24px）。实验台底注、图例与两格读数按默认 0.5 dB 快照；图内读数与无障碍名随容器宽度与语言重绘。
+  - **01 馈线台**：左 350px 控制台 + 右曲线屏（`<1024` 纵排、单列时曲线屏铺满面板内容宽，`<720` 整宽）。损耗尺复用共享 `ui::Slider`（42px 高的共享现代风外观，0.2–3.0 dB、步进 0.1、默认 0.5；与设计板的 8px 静态轨道属于共享控件换装；`id="md-mlab-loss-slider"` 与可见 `<label for>` 关联）；「默认」标只在值等于默认损耗时显示；读句走 `tf_parts("knowledge.mlab-readline")` 让两个读数各自等宽加粗；三档刻度注记与方向性尺位置均由 core 常量派生。掩盖曲线 `viewBox` 560×312、`height: auto` 比例随盒子（`fit_svg_geometry` + `use_svg_size`，无 `preserveAspectRatio="none"`），按当前损耗逐点采样；图内 `METER` / `TRUE` / `CLAMP` 是设计板固定仪表微标（与 `TX` / `SWR` 同口径不随语言翻译），数值标签随语言切小数分隔符，读图语义由本地化 `aria-label` 承担。方向性下限尺的红色只用于不可信区与旗标，文字取 `--md-danger-ink`（≥ 4.5:1）。
+  - **02 校准台**：轨道复用共享 `ChipGroup` / `Chip`（`role="radiogroup"` + `aria-checked` 表达当前步；选中态沿用共享蓝色语义，与设计板金色选中态是产品 token 规则的取舍）；`<720` 轨道 2 × 2 网格（层外 `html[data-ui-style="modern"]` 门禁压过 ChipGroup 自带 `flex` 工具类）。标准件字形 52×52 固定比例锁盒居中；说明与按钮用逐项响应式闭包更新，点「下一步」不重建按钮、键盘焦点留在按钮上。
+  - **03 陷阱手册**：`<900` 隐藏列头、行改 44px / 1fr 两列（与设计板 CSS 一致）；`<720` 未再另改单列（以设计板 CSS 实测为准，文档 §3.4 的单列描述与源码不符时以源码为准）。
+  - **断点与共享读数带**：读数带走共享 `Measured`（`<720` 2 × 2、`<480` 22px；设计板为 ≤900 2 × 2，沿用共享规则）；`<1024` 页头纵排；页头标题 30 / 26 / 24px 沿用共享仪器页（设计板 30 / 24 / 22）。
+  - **占位实测**：02 校准台 `20rem`（320 ≤ 三语 14 档最低 332.6px）；03 陷阱手册 `28rem`（448 ≤ 最低 457.6px）；记录见 [performance.md](../../engineering/performance.md) §2。`measurement_lab_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂载页头 / 读数 / 01、02 与 03 晚于首帧与首帧占位 `[320, 448]`。
+  - **页尾边界**：`/measurement-lab` 未登记 `topic_quiz::TOPIC_TOPS` 与 `related::RELATED`，`MeasurementLabPage` 也未挂 `ProvenanceNote`，路由外壳不追加任何块；页面在 03 之后自然结束。无页面级循环动画。
+  - **验证结果（2026-12-28）**：见 §10.1（静态守卫 / clippy / 单测 / 开发服 e2e / `cargo make ci` 与体积）。
+
+### 10.1 落地验证（2026-12-28）
+
+- **静态守卫**：`cargo make fmt-check`、`cargo make check-ui`（23 条规则 + 2 份封闭清单，现代风圆角只走 `--md-r-*`、Rust 里的 `md-*` 类都在索引）、`cargo make check-structure`（98 个 kit 分片与 `@import` 一一对应、6,147 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-pack`（en / es 各 9,931 条）、`cargo make i18n-check`（三语各 9,931 条、覆盖 100%、中文释义唯一、无死条目）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`cargo make e2e-check`（495 条 journey）通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib meters::` 8/8、`cargo test -p ham-web-core --lib page_head_svg::` 52/52；`cargo test -p ham-web-app measurement_lab` 5/5。
+- **行为验证（开发服 3000）**：把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/measurement_lab_modern.spec.ts --workers=1` 首次 8/14 通过，修正 6 项用例断言（计数分隔点、图例 strict 定位、`<ol>` 隐式列表角色、曲线屏内容宽、曲线 viewBox 容差）后按失败项定向复跑 6 项 → 5 项通过、1 项（曲线容差）放宽后单项复跑通过，合计 14/14（结构 / 实验台与曲线重绘 / 滑块与 SOLT 联动 / 原地切换语言 / Deferred 分批挂载与占位 / 三语 × 14 档版式 / 5 组 axe / 像素风冒烟）。像素风旧用例 `measurement_lab.spec.ts` 见 §12.1。
+- **终检与体积**：`cargo make ci` **通过**（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。实测：主包 wasm raw 13,541,610 → **13,588,572 B（+46,962 B）**、br 3,369,998 → **3,379,961 B（+9,963 B ≈ +9.7 KiB）**；样式表 raw 1,949,869 → **1,972,278 B（+22,409 B）**、br 160,256 → **161,660 B（+1,404 B ≈ +1.4 KiB）**；JS 胶水 br **16,801 B** 不变；`sw.js` br 5,280 → **5,247 B（−33 B）**；`decode-worker.js` br **2,896 B** 不变；解码 Worker 基线不变。预算上限上调：wasm 3,380,000 → 3,400,000 B（余量 20,039 B ≈ 0.59%）、样式表 161,000 → 164,000 B（余量 2,340 B ≈ 1.43%）；`perf-budget.json` 基线、[performance.md](../../engineering/performance.md) §5.1 / §5.2 与 ROADMAP 已同步。
+
+---
+
+<a id="self-check"></a>
+
+## 11. 落地自查与取舍（2026-12-28）
+
+> 对象：相对 HEAD 的 `/measurement-lab` 现代风落地变更（`crates/app/src/pages/measurement_lab/`、`98-measurement-lab.css`、`crates/core/src/meters.rs` / `page_head_svg.rs`、三语词条、设计板与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `2 台演示 · 4 件校准 · 5 条陷阱 · 18 段文字`（设计板 `18 段原文`）：沿用既有「段文字」计数词条 | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 04 页尾 3 格 | 整块不画进产品页：内容全是 `TOPIC_TOPS` / `RELATED` / `ProvenanceNote` / `core::search` 的壳层口径；路由外壳也不追加自测与相关主题 | VNA 05 页尾、天线阵列 / 实用天线等先例 |
+| SOLT 当前项颜色 | 产品复用共享 `.md-chip` 选中态（实心蓝），设计板静态轨道用金色；蓝 = 选中是产品 token 硬规则 | `docs/ui/modern.md` §2.1 |
+| 损耗尺外观 | 复用共享 `ui::Slider`（42px 高、细轨与上方刻度），不另造页面私有滑杆；设计板的 8px 静态轨道仅是设计板示意 | `AGENTS.md` 控件只有一套来源 |
+| 读数带与断点 | `ModernReadoutBand` `Measured` 沿共享 `<720` 2 × 2、`<480` 22px；设计板 ≤900 2 × 2 / ≤480 22px；标题 30 / 26 / 24 沿共享仪器页 | `80-instrument-parts.css` / `09-page-head.css` |
+| 图例铺满 | 实验台两项图例与曲线三项图例改等宽网格（`<480` / `<640` 单列），产品与设计板同步，press 快照重生成 | `s9-console-design-spec.md` §3.8 |
+| 12:1 截断与 20 dB | 曲线读图注的 `12:1`、方向性 Head 的 `20 dB` 按整数展示；其余驻波 / 损耗读数保留一位小数并按语言切换小数分隔符（含实验台图内 `SWR` / `L … dB`，见 §13 MLAB-R10） | 设计板数值写法；`decimal_comma()` |
+| 读数带第 4 格小注 | 保留 `4 步 × 2 + 5 条 × 2`（`knowledge.mlab-readout-strings-sub`）：是 18 段文字的计数构成式，属统计口径而非实现说明，读者可据此对上原文段数；不改写成更抽象的文案 | 设计板读数格原样；`s9-product-copy-cleanup.md` §1「保留统计 / 字段口径」 |
+| `**匹配**` 粗体化 | `emphasis_parts` 拆分后渲染 `<strong>`，数据层保留两个星号；en / es 译文没有标记时整段普通文本 | 复用 `ham_web_core::feedline::emphasis_parts` |
+| 陷阱分类词 | 匹配 / 馈线 / 功率复用既有中文词条（`morse.match-label` / `knowledge.fl-chain-feedline` / `contest.power`），方向性 / 场强新增词条，保证中文释义唯一 | `i18n-check` 中文释义唯一 |
+| 列表 `role` | `<ol>` 用隐式列表角色（不写 `role="list"`），`aria-label` 保留可访问名；Chip 轨道为 `radiogroup` / `radio` + `aria-checked` | WAI-ARIA / 共享 ChipGroup 契约 |
+| 03 窄屏行 | `<900` 隐藏列头、行改 44px / 1fr 两列、说明跨第二列（与设计板 CSS 一致）；未另加 `<720` 单列覆盖 | 设计板 `page-specific.css` 实测为准 |
+| 页尾与存储 | 无存储 / URL / 请求；`inner_html` 仅静态实验台标记（由 core 几何生成）与静态字形 / 曲线标记 | 方案 §6.1 / §9 |
+
+---
+
+<a id="refactory-review"></a>
+
+## 12. 审核与修复追踪（2026-12-28）
+
+> 对象：相对 HEAD 的 `/measurement-lab` 现代风落地变更。逐项核对 1:1 结构 / 数据 / 清理 / 复用 / 安全，记录本轮发现并修复的问题。状态：`已修`。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 判定依据 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MLAB-R1 | 高 | 运行时 / 组件上下文 | `pages/measurement_lab/modern/solt_panel.rs` | `Chip` 在 `ChipGroup` 的 Provider 之外预先构造，触发 `expect_context::<ChipCtx>` panic，02 校准台整块不挂载 | 开发服浏览器控制台 `PAGEERROR`；`ui/chip/chip_item.rs` | 把四枚 `Chip` 的构造移进 `<ChipGroup>` 子节点表达式内（与 `eme` / `bestiary` / `flashcards` 同法） | 已修 |
+| MLAB-R2 | 中 | 占位 / 首帧 | `pages/measurement_lab/modern/page.rs` | 初版占位 24rem / 30rem 高于实测最低（02 332.6px、03 457.6px），挂载时下方内容会向上缩 | `docs/engineering/performance.md` §2 占位口径 | 按三语 × 14 档实测下限改为 20rem / 28rem（320 ≤ 332.6、448 ≤ 457.6），并写进 `measurement_lab_modern.spec.ts` 占位断言 | 已修 |
+| MLAB-R3 | 中 | i18n 复数规则 | `data/i18n/{en,es}/knowledge.json`、`labels.rs` | `mlab-readout-strings-sub` 一句两个可数名词触发 i18n-check；`mlab-unit-demos` 带复数变体却未直接走 `tp`；`mlab-count-pitfalls` / `mlab-traps-aria` 的英文复数 `pitfalls` 使既有 `knowledge.bn-ratios-meta` 被判两处可数名词 | `cargo make i18n-check` 输出 | `readout-strings-sub` 用 `{} × 2 + {} × 2` 符号表达式；`unit-demos` 改扁平 `{} demos`（固定 2 台）；固定 5 条的陷阱计数与列表名用扁平复数词形 + `tf` | 已修 |
+| MLAB-R4 | 低 | 无障碍 / 对比度 | `98-measurement-lab.css` | 实验台表盘 / 天线文字与曲线读数直接用图形色 `--md-blue` / `--md-green`；方向性尺旗标用 `--md-danger` 当文字色 | `docs/ui/modern.md` §2.1「文字用 `-ink` 档」 | 所有 SVG / HTML 文字改用 `--md-blue-ink` / `--md-green-ink` / `--md-danger-ink`；暗 / 亮 × 1440 / 390 + es 的 axe 5 组 0 违规 | 已修 |
+| MLAB-R5 | 低 | 测试 | `e2e/tests/measurement_lab_modern.spec.ts` | 首轮用例把计数 span 写成不含分隔点、`<ol>` 断言显式 `role`、图例 strict 定位与曲线屏宽度口径不准 | 开发服 e2e 失败输出 | 计数断言补「 ·」（`ModernCountSpans` 把分隔点放 span 内、`aria-hidden`）；`<ol>` 改 `toHaveRole("list")`；图例按 `nth(1)` 定位；曲线屏按内容宽扣 17px 内距；曲线 viewBox 容差放宽到 1 | 已修 |
+| MLAB-R6 | 中 | 用户反馈 / 布局 | `98-measurement-lab.css` `.md-mlab-screen`、`page-specific.css` `.s9-mlab-screen`、`measurement_lab_modern.spec.ts`、本方案 §3.2 / §3.6 / §10 | 900px 视口下 01 曲线屏保留设计板 `max-width: 640px`，屏体右侧空出 182px、掩盖曲线没有随容器宽度铺满重绘 | 用户反馈；`docs/ui/modern.md` §3「卡片 / 面板变宽后图内示意随容器重绘、不保留平板居上限宽」；VNA / 滤波器先例 | 删除产品与设计板 `<1024` 的 `max-width: 640px` 和 `<720` 的 `max-width: none`（含手机预览冗余规则），单列时曲线屏铺满面板内容宽：900px 实测屏 822px = 容器宽、SVG 804px（扣屏内距）且 `viewBox` 比例跟随盒子、无拉伸；重生成 Pixel Press 快照（`press-check` 通过）；同步本方案 §3.2 / §3.6 / §10 与 e2e 版式断言（`<1024` 屏宽 ≥ 容器宽 − 3，不再断言 640） | 已修 |
+
+### 12.1 修复后验证（2026-12-28）
+
+- **静态守卫**：`cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness + release 前端构建 + size-check 68 项均在预算内）；`check-structure` 6,147 个 `md-*` 类与索引一致、98 个 kit 分片与 `@import` 一一对应、断点白名单与文档内链通过；`press-check` 197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致。
+- **clippy 与单测**：`cargo clippy -p ham-web-core --all-targets -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib meters::` 8/8、`page_head_svg::` 52/52；`cargo test -p ham-web-app measurement_lab` 5/5。
+- **行为验证（开发服 3000）**：按用户反馈同步删除产品与设计板 `<1024` 曲线屏 `max-width: 640px` 并重生成 press 快照后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/measurement_lab_modern.spec.ts --workers=1` **14/14**（结构 / 实验台与掩盖曲线按容器重绘（含 900px 曲线屏铺满容器）/ 损耗滑块与 SOLT 步进联动 / 原地切换语言 / Deferred 分批挂载与占位 / 三语 × 14 档版式 / 5 组 axe 0 违规 / 像素风冒烟）；像素风旧用例 `tests/measurement_lab.spec.ts` **2/2**。900px 实测：曲线屏 822px = `.md-mlab-mask-body` 容器宽、SVG 804px（扣屏内距 16px + 边框）、`viewBox` 比例跟随盒子且横纵缩放一致、无拉伸。
+- **终检与体积**：`cargo make ci` 通过，实测与预算见 §10.1；`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2、`ROADMAP.md` 已同步。
+
+---
+
+<a id="refactory-review-2"></a>
+
+## 13. 复审核与修复追踪（2026-12-28 · 第二轮）
+
+> 对象：暂存区 90 个文件的整体 diff（`/measurement-lab` 现代风落地 + 同批混入的其它改动），对照 `pg_measurement_lab.js`、`page-specific.css`（`.s9-mlab-*`）、`s9-product-copy-cleanup.md`、`docs/ui/modern.md` 与 `docs/engineering/testing.md` 逐项复核。本轮只改与下列发现相关的行；工作区里并发进行的图标 / `/ui-spec` 重做不在本页范围内。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 判定依据 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MLAB-R7 | 高 | 门禁 / 规范 | `crates/tools/src/icons.rs`（`rustfmt` 4 处差异：长元组、长 `assert_eq!`） | `cargo fmt --all --check` 返回 1，`cargo make check` 的 `fmt-check` 直接红 | `cargo fmt --all --check` 输出 | `cargo fmt --all` 按 `rustfmt.toml`（2 空格 / 100 列）格式化；`cargo fmt --all --check` 通过 | 已修 |
+| MLAB-R8 | 中 | 文档 / 未登记偏离 | 本方案 §3.2 / §10、`docs/ui/modern.md` `.md-mlab-*` 行 | MLAB-R6 已删除曲线屏 `max-width: 640px`，三处文档仍写「曲线屏最大宽 640px，`<720` 整宽」 | `98-measurement-lab.css` / `page-specific.css` 已无该声明；§12 MLAB-R6 | 三处改为「单列时曲线屏铺满面板内容宽（不再保留 640px 居上限宽，见 §12 MLAB-R6）」 | 已修 |
+| MLAB-R9 | 中 | 文档 / 数字与引用 | 本方案 §10、`docs/engineering/performance.md` §5.2、`ROADMAP.md`、`docs/README.md` | 词条数写 63（实际新增 61 条）、现代风文件数写 17（实际 18 个）、README 把审核追踪写成 §11（实际 §12） | `data/i18n/*/knowledge.json` 计数（各 61 条 `knowledge.mlab-*`）；`pages/measurement_lab/modern/` 18 个文件；本文 §12 | 三处 63 → 61、两处 17 → 18；README 改「审核与修复追踪见 §12、复审核见 §13」 | 已修 |
+| MLAB-R10 | 低 | 一致性 / 本地化 | `crates/core/src/page_head_svg.rs` `mlab_bench_geometry`、`modern/bench_svg.rs`、`e2e/tests/measurement_lab_modern.spec.ts` | 实验台图内 `SWR 3.0` / `L 0.5 dB` 写死：西语界面仍是点号（同卡片 HTML 已是 `3,6 : 1` / `0,5 dB`），且与 `MEASUREMENT_LAB_METER_SWR` / `LOSS_DEFAULT_DB` 脱节 | 本方案 §10「西语动态读数用逗号小数」；`docs/ui/modern.md` §2.1 | 几何改收 `MlabBenchLabels { meter, loss }`（`SWR {meter}` / `L {loss} dB`，固定符号不译）；`bench_svg.rs` 在 `Memo` 内用 `dec(MEASUREMENT_LAB_METER_SWR)` / `dec(MEASUREMENT_LAB_LOSS_DEFAULT_DB)` 传入（随语言重算）；core 新增 `mlab_bench_takes_localized_readings_from_labels` 单测；e2e `expectHead` 增加三语图内读数断言（`SWR 3,0` / `L 0,5 dB`） | 已修 |
+| MLAB-R11 | 低 | 规范 / 常量派生 | `modern/mask_chart.rs`、`modern/mask_control.rs` | 曲线 x/y 刻度（`[1,3,6,9,12]` / `1..6`）、`CLAMP 12:1`、滑杆 `1.0` / `2.0` 写死，与 `MEASUREMENT_LAB_*` 常量脱节 | 本方案 §10「三档刻度注记与方向性尺位置均由 core 常量派生」 | core 新增 `MEASUREMENT_LAB_CHART_MAX_METER_SWR`、`MEASUREMENT_LAB_CHART_X_GRID_SWR`、`MEASUREMENT_LAB_CHART_Y_GRID_SWR`、`MEASUREMENT_LAB_LOSS_MARKS_DB` 与 `measurement_lab_scale_marks_follow_the_range_constants` 单测（端点钉住边界常量）；曲线刻度 / 采样跨度 / `CLAMP` 文案与滑杆四枚刻度改引用（刻度文案仍按设计保持点号） | 已修 |
+| MLAB-R12 | 低 | 规范 / 分层 | `modern/labels.rs` `floor_tick_pct` | 方向性比例尺的百分比换算无浏览器依赖，却留在 app | `AGENTS.md`「不依赖浏览器的逻辑放 `ham-web-core` 并带单测」 | 下沉为 `ham_web_core::meters::measurement_lab_floor_tick_pct`（单测覆盖 1.0 → 0% / 1.2 → 10% / 1.5 → 25% / 3.0 → 100% 与越界夹紧）；`floor_scale.rs` 直接引用，删除 app 侧实现 | 已修 |
+| MLAB-R13 | 中 | 流程 / 提交范围 | 暂存区 90 个文件 | 同批提交混入应用图标重设计、5 个现代风页 Deferred 占位重标定、9 个其它 spec 旧期望修正、设计板 iframe 外壳 24 → 20px：除 `performance.md` 一句「共享样式 token 化后复测」外无落地记录，图标重设计无 `ROADMAP` 条目 | `AGENTS.md`「一件事一个家」；本文只覆盖 `/measurement-lab` | 在 `ROADMAP.md` 新增「S9 控制台台标与全平台应用图标（2026-12-28）」条目；§13.1 登记同批改动的范围与依据；仍建议按主题拆分提交（本轮不自动拆） | 已记录 |
+
+### 13.1 同批提交里不属于本页的改动（范围登记）
+
+| 批次 | 文件 / 位置 | 说明 |
+| --- | --- | --- |
+| 应用图标重设计 | `public/*.svg`、`public/*.png`（新增 `pwa-monochrome.svg`、`safari-pinned-tab.svg`、`mstile-150x150.png`、`pwa-monochrome-512.png`）、`public/manifest.json`、`crates/app/index.html`、`crates/server/src/main.rs`、`crates/tools/src/{icons,main}.rs`、`Makefile.toml`、`README*.md`、`docs/domain/pwa.md`、`docs/engineering/tasks.md` | 与顶栏站标同源的「发射中的电台」图标；`og:image` / `twitter:image` 改用满幅 `pwa-maskable-512.png`；新增图标走 `no-cache`；`ROADMAP.md` 已补条目 |
+| 5 页 Deferred 占位重标定 | `pages/{aurora,eme,packet,propagation,sstv}/modern/page.rs` + `docs/engineering/performance.md` §2 对应行 + `responsiveness.spec.ts` 与四份页内 spec | 共享样式 token 化后复测，占位各降 1rem（如 Packet 速率台 31 → 30rem、极光要点 17 → 16rem）；§14 修复第二轮审核发现的零 / 极小余量：Packet 应用载荷 18 → 17rem、SSTV 模式尺 67 → 66rem、Propagation 概念 37 → 36rem |
+| 其它 spec 旧期望修正 | `modern_ui.spec.ts`（前缀内距 30 → 32px）、`table_names.spec.ts`（周列 95 → 89px）、`prefixes_modern.spec.ts`（选项 34 → 32px）、`balun_modern.spec.ts`、`coordination_modern.spec.ts`、`weather_sat_modern.spec.ts`、`wspr_modern.spec.ts`、`formulas_modern.spec.ts`、`backup.spec.ts` | 与既有 `tokens.css` / `06-polish.css` 取值对齐（`--md-space-8: 32px`、`--md-space-0-5: 2px` 等），修陈年漂移；`s9-component-audit.md` 同步 89px |
+| 设计板 iframe 外壳 | `docs/design/modern/s9/style/responsive.css`、`docs/design/pixel/press/s9-embed-tail.css`、`docs/design/modern/s9-console-design-structure.md` | `.s9-preview-shell` 外框 24 → 20px（左右各 1px 外框 + 8px 内距 + 1px 屏边），保证 iframe 视口恰为 `--mw` |
+
+### 13.2 第二轮验证（2026-12-28）
+
+- **静态守卫（修复后复跑）**：`cargo fmt --all --check` 零差异（MLAB-R7 已修）；`cargo make check-ui`、`cargo make check-structure`（98 个 kit 分片与 `@import` 一一对应、6,147 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-check`（三语各 9,931 条、中文释义唯一、无死条目）、`cargo make e2e-check`（495 条 journey）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`cargo make readme-check`、`cargo make knowledge-i18n-check` 通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-tools --all-targets -- -D warnings`、`cargo clippy -p ham-web-server --all-targets -- -D warnings` 零告警；`cargo test -p ham-web-core --lib meters::` **9/9**（新增 `measurement_lab_scale_marks_follow_the_range_constants`）、`page_head_svg::` **53/53**（新增 `mlab_bench_takes_localized_readings_from_labels`）、`cargo test -p ham-web-app measurement_lab` **5/5**、`cargo test -p ham-web-tools icons` **14/14**、`cargo test -p ham-web-server cache` **10/10**。
+- **行为验证（开发服 3000）**：把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/` 后跑 `tests/measurement_lab_modern.spec.ts --workers=1`：整轮 **11/14**（3 项 en / es 用例因 dev 产物重建后词典被清空，按 `docs/engineering/testing.md` ① 属环境问题），补回词典后 `--last-failed` **3/3** → 合计 **14/14**。单点核对三语实验台图内读数：zh / en 为 `SWR 3.0` / `L 0.5 dB`，es 为 `SWR 3,0` / `L 0,5 dB`；滑杆四枚刻度三语均为 `0.2 / 1.0 / 2.0 / 3.0`；曲线为 `CLAMP 12:1`。
+- **未运行**：`cargo make ci`（release 前端构建 + `size-check` 68 项预算）与全量 e2e 本轮未跑，收口时统一执行；工作区里同时有另一批在做的图标 / `/ui-spec` 改动（不在本页），建议收口时按主题拆分提交。
+
+---
+
+<a id="refactory-review-3"></a>
+
+## 14. 第三轮全面审核与修复追踪（2026-12-28）
+
+> 对象：对暂存区全部 109 个文件（+6,237 / -970）的逐项审核：`/measurement-lab` 现代风落地、图标 / PWA 重设计、5 页 `Deferred` 占位重标定、9 个既有 spec 期望修正、设计板外壳调整及文档。下表记录发现、修复与状态；`已修` 已在本轮工作区落地并通过 §14.2 复验，`待提交拆分` 属于提交动作而非代码缺陷。
+
+| ID | 级别 | 类别 | 位置 | 问题 | 修复 | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| AUD-R1 | 高 | 视觉 / 图标 | `crates/tools/src/pixel/sprite_art.rs`（`CreditCard` 372–386、`Home` 337–353）、`crates/app/src/icons/pixel/icon_paths.rs:50-64`、`crates/tools/src/pixel/sprites.rs` | `CreditCard` 字符画下半部相对上半部左移 2 格，生成的银行卡边框 / 磁条错位；`Home` 整体偏左、右侧空 2 格 | 修正两组 12×12 字符画并同步 `icon_paths.rs` 生成路径；在 `sprites.rs` 新增 `hand_icons_are_horizontally_balanced` 单测（左右留白相差 ≤1 格）防回归 | 已修 |
+| AUD-R2 | 中 | 性能 / 布局 | `crates/app/src/pages/{packet,sstv,propagation}/modern/page.rs`、`docs/engineering/performance.md` §2、`docs/design/modern/s9-propagation-page-redesign.md` | Packet 应用载荷 `18rem`（288px）与实测最低 288px 零余量；SSTV 模式尺 `67rem`（1072px）仅比实测 1073px 低 1px；Propagation 概念 `37rem`（592px）仅比实测 594px 低 2px；字体 / 子像素偏差可能让占位高于真身，触发内容回跳 | 占位分别下调为 `17rem` / `66rem` / `36rem`（272 / 1056 / 576px），同步 `performance.md` §2 与传播页设计记录的实测行（Packet 272 ≤ 288、SSTV 1056 ≤ 1073、Propagation 576 ≤ 594） | 已修 |
+| AUD-R3 | 中 | 流程 / 提交范围 | 暂存区 109 个文件 | 同批混入测量实验室、图标 / PWA 重设计、5 页占位重标定、既有 spec 旧期望修正、设计板外壳调整，难以单独回滚或 bisect | §13.1 与本表已登记范围；建议提交时按主题拆分（本轮不自动提交，留给提交动作执行） | 待提交拆分 |
+| AUD-R4 | 低 | 文档一致性 | `crates/tools/src/icons.rs:3-17,36`、`public/pwa-icon.svg:14`、`public/icon.svg:20`、`docs/design/modern/s9-modern-ui-spec-page-redesign.md:5` | `icons.rs` 仍把 `og:image` 归为 squircle 母版用途、把 `safari-pinned-tab.svg` 写成工具按原样拷贝；两份 SVG 注释仍写“三份设计源”；`/ui-spec` 设计文档仍写“产品页未改”，与同文件 84 图标及 `modern/data.rs` 矛盾 | 统一为当前事实：`og:image` / `twitter:image` 取 `pwa-maskable-512.png`；Safari mask 为手工同步黑色版、由 `art_sources_share_brand_palette` 校验路径；SVG 注释列全设计源；`/ui-spec` 文档区分“版式未改”与“图标集已同步 84 个” | 已修 |
+| AUD-R5 | 低 | 本地化 / 一致性 | `crates/app/src/pages/measurement_lab/modern/mask_control.rs:20-80`、`e2e/tests/measurement_lab_modern.spec.ts:394-414,895,929` | 滑块四枚刻度写死点号：西语界面与大字读数 / 读句 / `aria-valuetext` 的逗号小数不一致，原地切换语言也不会更新 | 滑块放入订阅 `locale()` 的闭包，刻度按 `dec(at)` 生成（语言切换时重建）；可见标签改 `<label for>` 并给 `Slider` 补 `id="md-mlab-loss-slider"`（同时解决 AUD-R7）；e2e 按 `dec(locale, value)` 断言刻度、校验 `for` / `id`，并把标签 / 头部纳入版式叶子与溢出检查；同步本方案 §10 与 `docs/ui/modern.md` | 已修 |
+| AUD-R6 | 低 | 设计口径 / i18n | `crates/app/src/pages/measurement_lab/modern/mask_chart.rs:97-113` | 曲线图内 `METER` / `TRUE` / `CLAMP` 为英文硬编码，未写明是否为固定微标 | 核实本方案 §5.2 / §5.3「中文不进入 SVG、保留原文 / 通用符号」的口径：明确为固定仪表微标（与 `TX` / `SWR` 同口径，不随语言翻译），数值标签仍随语言切小数分隔符；代码注释、本方案 §10 与 `docs/ui/modern.md` `.md-mlab-*` 行写明，读图语义由本地化 `aria-label` 承担 | 已修 |
+| AUD-R7 | 低 | 无障碍 | `crates/app/src/pages/measurement_lab/modern/mask_control.rs:20-80`、`e2e/tests/measurement_lab_modern.spec.ts` | `Slider` 未传 `id`，可见标签“馈线单程损耗”只是 `<span>`，点击标签不能聚焦滑块，语义关联不完整 | 与 AUD-R5 一并修复：`<label for="md-mlab-loss-slider">` + `Slider id`；e2e 校验关联与名称 | 已修 |
+| AUD-R8 | 低 | 健壮性 / 错误处理 | `crates/app/src/pages/measurement_lab/modern/labels.rs:97-102,162-202`、`modern/solt_standard.rs:19-52` | `solt_word_key` / `solt_step_key_key` / `pitfall_tag_key` 未知值静默回退为错误词条；`solt_standard` 以下标访问 `SOLT_STEP_META` 与 `SOLT_STEPS`（两表长度漂移会 panic）；`chart_aria_text` 未与可见读数一致做 `min(999.0)` 截断 | 映射补全显式分支并保留带 `debug_assert!` 的安全回退；步骤与元数据改 `.get(current()).copied().unwrap_or(...)`；`chart_aria_text` 补 `.min(999.0)` | 已修 |
+| AUD-R9 | 低 | 测试 / 覆盖 | `e2e/coverage-targets.json`、`e2e/tests/measurement_lab_modern.spec.ts` | 新增现代风测量实验室用例未登记到关键旅程清单（`docs/engineering/testing.md` 要求新增功能补旅程） | 新增两条现代风 `知识库` journey（“损耗滑块与 SOLT 步进联动”与“原地切换语言”）；`e2e-check` 由 495 → 497 条唯一命中 | 已修 |
+| AUD-R10 | 评估 | 安全 / 性能 / 错误处理 | 测量实验室页面与 core 改动 | 安全：三处 `inner_html` 的输入均来自静态常量 / 格式化数值，无用户输入注入路径；性能：SVG 重绘规模小、已有 `Memo` + `ResizeObserver`，首屏 `Deferred` 拆分合理；错误处理：无网络 / 存储 / I/O，滑块与 Chip 解析失败忽略，词条缺失回退中文 | 保持现状；`ham_web_core::page_head_svg::mlab_bench_geometry` 的 `MlabBenchLabels` 是公开 API，未来若传入可变文案需补 XML 转义，本轮在设计文档与本表标注约束 | 已评估 |
+
+### 14.1 审核结论与提交前检查
+
+- **建议**：完成本轮修复后，**`/measurement-lab` 现代风部分可作为独立提交合入**；但当前暂存区仍混装 109 个文件，提交前必须按主题拆分（AUD-R3），否则不建议整体提交。
+- **提交前必须确认**：像素图标修复与生成物一致（`crates/tools` 单测）；三页占位下降后 `responsiveness.spec.ts` 对应守卫通过；拆分提交清单与提交信息写明同批改动范围。
+- **后续可选改进**：`docs/ui/modern.md` 或本方案已记录固定微标与 `inner_html` 转义约束；`e2e/coverage-targets.json` 已补两条现代风测量实验室 journey。
+
+### 14.2 本轮修复验证（2026-12-28）
+
+- **静态守卫**：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（98 个 kit 分片与 `@import` 一一对应、6,147 个 `md-*` 类与索引一致、断点白名单、文档内链）、`cargo make i18n-check`（三语各 9,931 条、覆盖率 100%、中文释义唯一、无死条目）、`cargo make pixel-check`、`cargo make e2e-check`（**497 条 journey 全部唯一命中**）、`cargo make press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`cargo make readme-check` 通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -p ham-web-tools -p ham-web-server --all-targets -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app measurement_lab` **5/5**、`cargo test -p ham-web-app icons` **8/8**；`cargo test -p ham-web-tools pixel::sprites` **10/10**（含新增 `hand_icons_are_horizontally_balanced`）、`cargo test -p ham-web-tools icons` **15/15**。
+- **浏览器 e2e（本地 dev 构建 + Chromium，词典合并进 dev 产物）**：`measurement_lab_modern.spec.ts` **14/14** + `measurement_lab.spec.ts` **2/2** = **16/16**（含三语滑杆刻度 `0.2 / 1.0 / 2.0 / 3.0` 与 `0,2 / 1,0 / 2,0 / 3,0`、`label for` / `id` 关联、原地切语言、5 组 axe 0 违规、像素风冒烟）；`responsiveness.spec.ts` 三页占位守卫（Packet Radio / 传播与电离层 / SSTV 慢扫描电视）**3/3** 通过。
+- **未运行**：完整 `cargo make ci`（release 前端构建 + `size-check`）与全量 e2e 本轮未跑；提交前按 `docs/engineering/code-quality.md` §2 执行。AUD-R3 的提交拆分留待提交动作按主题执行。

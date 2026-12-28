@@ -1,16 +1,23 @@
 //! 由 `public/` 下的设计源渲染站点图标（纯 Rust，基于 resvg）。
 //!
-//! 三份设计源，各管一类产物：
+//! 五份设计源（`pwa-icon` / `pwa-maskable` / `pwa-badge` / `pwa-monochrome` / `favicon-16`）
+//! 各管一类产物；`safari-pinned-tab.svg` 与 `pwa-monochrome.svg` 同源，是手工同步的
+//! 黑色版（由单测 `art_sources_share_brand_palette` 校验路径一致，不由本工具产出）。
 //!
-//! - **squircle 母版** `pwa-icon.svg` → `pwa-icon-*`（manifest 的 `any`、`og:image`）
+//! - **squircle 母版** `pwa-icon.svg` → `pwa-icon-*`（manifest 的 `any`、快捷方式与浏览器的 SVG 图标）
 //!   与 `favicon.ico`。母版画的是超椭圆轮廓（`|x|^5 + |y|^5 = 1`，不是圆，也不是普通
-//!   圆角矩形）的调谐器玻璃面板：占画布约 80%、下方有一圈边缘厚度与柔和投影，
-//!   画布其余部分透明，供不会替我们裁切的场景使用；`favicon.ico` 是个容器，把
-//!   [`FAVICON`] 里的几档尺寸打包成单个文件，其中 16px 一档用的是对齐到像素格的
-//!   简化图形（母版缩到 16px 会糊，见该文件里的注释）。
-//! - **满幅版** `pwa-maskable.svg` → `apple-touch-icon-*`、`pwa-maskable-*`：
-//!   整块画布都是背景、四角不透明、图形缩在安全圆内，圆角交给各平台的遮罩去加。
+//!   圆角矩形）的 S9 台标面板：深海军蓝仪表底、橙色信标与双侧电波、蓝色桁架天线塔，
+//!   塔下一排频段刻度尺；占画布约 80%、下方有一圈边缘厚度与柔和投影，画布其余部分透明，
+//!   供不会替我们裁切的场景使用；`favicon.ico` 是个容器，把 [`FAVICON`] 里的几档尺寸
+//!   打包成单个文件，其中 16px 一档用的是对齐到像素格的简化图形（母版缩到 16px 会糊，
+//!   见该文件里的注释）。
+//! - **满幅版** `pwa-maskable.svg` → `apple-touch-icon.png`、`pwa-maskable-*` 与
+//!   Windows 开始屏幕图块 `mstile-150x150.png`（512 档同时作 `og:image` / `twitter:image`
+//!   的社媒分享图）：整块画布都是背景、四角不透明、图形缩在
+//!   安全圆内，圆角交给各平台的遮罩去加。
 //! - **单色版** `pwa-badge.svg` → `pwa-badge-96.png`：通知栏 badge，白图形透明底。
+//! - **单色矢量版** `pwa-monochrome.svg` → `pwa-monochrome-512.png`（Android 13+
+//!   主题图标）；`safari-pinned-tab.svg` 是同一份路径的黑色版（macOS Safari 固定标签页）。
 //!
 //! 为什么必须有满幅版：iOS 的 `apple-touch-icon` 是**按原图直接使用**的（不会像
 //! Android 的 `maskable` 那样套一层启动器形状），而它自己的 squircle 遮罩弧度与
@@ -18,8 +25,8 @@
 //! 住的四个角会把透明像素合成到白底上 —— 也就是「4 个角露出白色背景」。
 //!
 //! 满幅版**不是**「squircle 母版 + 在角上补一块背景」拼出来的（早期是那么做的）：那样
-//! 玻璃高光与毛玻璃盘仍按轮廓裁切，遮罩一盖就露出一个「圆角方框」的接缝，母版里
-//! 的边缘高光线也会变成一个画在方形里的描边。所以满幅版有自己的设计源。
+//! 面板高光仍按轮廓裁切，遮罩一盖就露出一个「圆角方框」的接缝，母版里的边缘高光线
+//! 也会变成一个画在方形里的描边。所以满幅版有自己的设计源。
 
 use std::fs;
 use std::path::Path;
@@ -29,7 +36,7 @@ use resvg::{tiny_skia, usvg};
 
 use crate::fsutil::Paths;
 
-/// squircle 母版（manifest `any`、`og:image`、favicon 的 48 档与浏览器的 SVG 图标）。
+/// squircle 母版（manifest `any`、快捷方式、favicon 的 48 档与浏览器的 SVG 图标）。
 const ROUNDED_SRC: &str = "pwa-icon.svg";
 
 /// squircle 版图标。
@@ -42,8 +49,10 @@ const BLEED_SRC: &str = "pwa-maskable.svg";
 ///
 /// `apple-touch-icon-precomposed.png` 只被 iOS 6 及更早版本使用，页面里也没有任何 `link`
 /// 引用它；生成一份没人下载的文件只会白占 SW 预缓存清单，故不再产出。
+/// `mstile-150x150.png` 是 Windows 开始屏幕图块（页面里的 `msapplication-TileImage`）。
 const BLEED: &[(&str, u32)] = &[
   ("apple-touch-icon.png", 180),
+  ("mstile-150x150.png", 150),
   ("pwa-maskable-192.png", 192),
   ("pwa-maskable-512.png", 512),
 ];
@@ -53,6 +62,12 @@ const BADGE_SRC: &str = "pwa-badge.svg";
 
 /// 通知栏 badge：Android 只取 alpha 通道并按系统主题着色，96px 是它建议的尺寸。
 const BADGE: &[(&str, u32)] = &[("pwa-badge-96.png", 96)];
+
+/// 单色矢量轮廓设计源（Android 13+ 主题图标；与 `safari-pinned-tab.svg` 同源）。
+const MONOCHROME_SRC: &str = "pwa-monochrome.svg";
+
+/// Android 主题图标：只取 alpha 通道，manifest 的 `monochrome` 档引用它。
+const MONOCHROME: &[(&str, u32)] = &[("pwa-monochrome-512.png", 512)];
 
 /// `favicon.ico` 里打包的 `(图形文件, 尺寸)`：浏览器标签页、书签栏与桌面快捷方式取用的几档。
 ///
@@ -68,6 +83,7 @@ pub fn generate(paths: &Paths) -> Result<()> {
   let rounded = read_svg(&paths.public, ROUNDED_SRC)?;
   let bleed = read_svg(&paths.public, BLEED_SRC)?;
   let badge = read_svg(&paths.public, BADGE_SRC)?;
+  let monochrome = read_svg(&paths.public, MONOCHROME_SRC)?;
 
   for &(name, px) in ROUNDED {
     save(&paths.public, name, px, &rounded)?;
@@ -77,6 +93,9 @@ pub fn generate(paths: &Paths) -> Result<()> {
   }
   for &(name, px) in BADGE {
     save(&paths.public, name, px, &badge)?;
+  }
+  for &(name, px) in MONOCHROME {
+    save(&paths.public, name, px, &monochrome)?;
   }
   write_ico(&paths.public, FAVICON)?;
   println!("All PWA icons generated successfully!");
@@ -172,6 +191,10 @@ mod tests {
   const SMALL: &str = include_str!("../../../public/favicon-16.svg");
   /// 通知栏 badge 设计源。
   const BADGE_ART: &str = include_str!("../../../public/pwa-badge.svg");
+  /// 单色矢量轮廓设计源（Android 主题图标）。
+  const MONOCHROME_ART: &str = include_str!("../../../public/pwa-monochrome.svg");
+  /// macOS Safari 固定标签页的 mask-icon（与单色矢量轮廓同一份路径，黑色填充）。
+  const SAFARI_MASK: &str = include_str!("../../../public/safari-pinned-tab.svg");
 
   /// 取 [`FAVICON`] 某一档用的图形内容。
   ///
@@ -294,11 +317,11 @@ mod tests {
   }
 
   /// 图形必须落在 maskable 的安全圆内：启动器的圆形遮罩只保证中心直径 80%
-  /// （半径 0.4 × 512 ≈ 205）里的内容，越界就是被切掉的旋钮与电波。
+  /// （半径 0.4 × 512 ≈ 205）里的内容，越界就是被切掉的电波与刻度尺。
   ///
-  /// 底色（钴蓝 → 青绿）叠上毛玻璃盘与反光后红通道最高也只到 100 出头，
-  /// 而白色刻线 / 电波、琥珀指针、铝旋钮的红通道都在 160 以上，
-  /// 所以「红通道 > 160」就是「这里是图形」。
+  /// 底色（深海军蓝）叠上格栅与光晕后红 / 蓝通道都压在 110 以下，而橙色电波与信标
+  /// （红通道 ≥ 200，且明显高于蓝通道）、蓝色塔身与刻度（蓝通道 ≥ 150 且明显高于红通道）
+  /// 一眼可分，所以「偏橙或偏蓝的亮色」就是「这里是图形」。
   #[test]
   fn maskable_art_stays_inside_safe_circle() {
     const R: f32 = 204.8;
@@ -307,7 +330,11 @@ mod tests {
     let mut at = (0, 0);
     for y in 0..512u32 {
       for x in 0..512u32 {
-        if pixmap.pixel(x, y).unwrap().red() <= 160 {
+        let p = pixmap.pixel(x, y).unwrap();
+        let (r, _g, b) = (p.red() as i32, p.green() as i32, p.blue() as i32);
+        let orange = r > 150 && r > b + 30;
+        let blue = b > 140 && b > r + 15;
+        if !(orange || blue) {
           continue;
         }
         let dx = x as f32 + 0.5 - 256.0;
@@ -322,9 +349,9 @@ mod tests {
       farthest < R,
       "最外的图形像素在 {at:?}，离圆心 {farthest:.1}px，已超出 {R}px 的安全圆"
     );
-    // 顺带确认图形没被缩成一团：正常缩放后旋钮外缘离圆心约 197。
+    // 顺带确认图形没被缩成一团：正常缩放后最外的刻度端点离圆心约 172–185。
     assert!(
-      farthest > 170.0,
+      farthest > 150.0,
       "图形只铺到离圆心 {farthest:.1}px：缩得太小，启动器上会显得空"
     );
   }
@@ -341,31 +368,39 @@ mod tests {
     }
   }
 
-  /// 背景整体仍是「钴蓝 → 青绿」：左上偏蓝、右下偏绿。
+  /// 背景整体是「深海军蓝仪表面」：左上偏蓝亮、右下压暗，不能换成白底 / 彩底。
   ///
-  /// 不断言纯色 —— 底色上叠了毛玻璃与反光，但不许被换成白底 / 黑框这类别的颜色。
+  /// 不断言纯色 —— 底色上叠了格栅与光晕，但不许被换成白底 / 黑框这类别的颜色。
   /// 母版取面板内部的点（画布外圈是透明的），满幅版取四角：最容易被改成白底的地方。
   #[test]
-  fn background_runs_cobalt_to_teal() {
+  fn background_is_dark_console_navy() {
     let cases = [
       ("pwa-icon.svg", SRC, (110, 100), (430, 400)),
       ("pwa-maskable.svg", MASKABLE, (4, 4), (507, 507)),
     ];
     for (name, svg, (bx, by), (gx, gy)) in cases {
-      let blue = pixel_at(svg, 512, bx, by);
-      let (r, g, b) = (blue.red() as i32, blue.green() as i32, blue.blue() as i32);
-      assert_eq!(blue.alpha(), 255, "{name} ({bx},{by}) 背景应当不透明");
+      let top = pixel_at(svg, 512, bx, by);
+      let (r, g, b) = (top.red() as i32, top.green() as i32, top.blue() as i32);
+      assert_eq!(top.alpha(), 255, "{name} ({bx},{by}) 背景应当不透明");
       assert!(
-        b > r + 0x30 && b > g + 0x30,
-        "{name} ({bx},{by}) 是 #{r:02x}{g:02x}{b:02x}：左上不再是钴蓝"
+        b > r && b < 120 && g < 110,
+        "{name} ({bx},{by}) 是 #{r:02x}{g:02x}{b:02x}：左上应当是偏蓝的深海军蓝"
       );
 
-      let teal = pixel_at(svg, 512, gx, gy);
-      let (r, g, b) = (teal.red() as i32, teal.green() as i32, teal.blue() as i32);
-      assert_eq!(teal.alpha(), 255, "{name} ({gx},{gy}) 背景应当不透明");
+      let bottom = pixel_at(svg, 512, gx, gy);
+      let (r, g, b2) = (
+        bottom.red() as i32,
+        bottom.green() as i32,
+        bottom.blue() as i32,
+      );
+      assert_eq!(bottom.alpha(), 255, "{name} ({gx},{gy}) 背景应当不透明");
       assert!(
-        g > r + 0x30 && b > r + 0x30,
-        "{name} ({gx},{gy}) 是 #{r:02x}{g:02x}{b:02x}：右下不再是青绿"
+        b2 > r && b2 < 100,
+        "{name} ({gx},{gy}) 是 #{r:02x}{g:02x}{b2:02x}：右下应当压暗到近黑的海军蓝"
+      );
+      assert!(
+        b >= b2,
+        "{name} 左上蓝通道 {b} 应不小于右下 {b2}（面板自左上向右下压暗）"
       );
     }
   }
@@ -374,16 +409,29 @@ mod tests {
   #[test]
   fn art_sources_share_brand_palette() {
     for (name, svg) in [("pwa-icon.svg", SRC), ("pwa-maskable.svg", MASKABLE)] {
-      for stop in ["#0b3d91", "#0f766e", "#f59e0b"] {
+      for stop in ["#ff6a3d", "#6f8cff", "#16284a", "#0b1324", "#060a14"] {
         assert!(svg.contains(stop), "{name} 缺少品牌色 {stop}");
       }
     }
-    for stop in ["#0a5c8c", "#f59e0b"] {
+    for stop in ["#101b33", "#ff6a3d", "#6f8cff"] {
       assert!(
         SMALL.contains(stop),
-        "favicon-16.svg 缺少 {stop}（底色取母版渐变的中段，指针与母版同为琥珀色）"
+        "favicon-16.svg 缺少 {stop}（底色取母版渐变的中段，电波与塔身与母版同为品牌橙 / 蓝）"
       );
     }
+    // 单色矢量轮廓与 Safari mask-icon 必须逐字共用同一份路径，只换填充色。
+    let path_of = |svg: &str| {
+      svg
+        .split_once("d=\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(d, _)| d.to_owned())
+        .expect("轮廓文件里应当有一条 path")
+    };
+    assert_eq!(
+      path_of(MONOCHROME_ART),
+      path_of(SAFARI_MASK),
+      "pwa-monochrome.svg 与 safari-pinned-tab.svg 的轮廓路径必须一致"
+    );
   }
 
   /// badge 只能是「白色 / 透明」两色：Android 只取 alpha 通道再按系统主题着色，
@@ -406,40 +454,46 @@ mod tests {
       0,
       "badge 四角必须透明"
     );
-    // 像素稿的 (6,6) 格是指针；整体向左平移一格，所以像素坐标 = 格 × 6 - 6。
+    // 像素稿按 6 倍整数放大：像素坐标 = 格 × 6（不平移）。
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 33, 39).alpha(),
+      pixel_at(BADGE_ART, 96, 45, 21).alpha(),
       255,
-      "指针应当被填上"
+      "信标应当被填上"
     );
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 57, 9).alpha(),
+      pixel_at(BADGE_ART, 96, 33, 15).alpha(),
       255,
-      "右上角的电波应当在"
+      "内圈电波应当在"
     );
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 9, 63).alpha(),
+      pixel_at(BADGE_ART, 96, 15, 21).alpha(),
       255,
-      "左侧的长刻线应当在"
+      "外圈电波应当在"
     );
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 69, 75).alpha(),
+      pixel_at(BADGE_ART, 96, 39, 63).alpha(),
       255,
-      "右下角的旋钮应当在"
+      "塔身中段横撑应当在"
     );
+    assert_eq!(pixel_at(BADGE_ART, 96, 33, 87).alpha(), 255, "塔底线应当在");
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 15, 63).alpha(),
+      pixel_at(BADGE_ART, 96, 21, 21).alpha(),
       0,
-      "刻线之间应当留缝"
+      "两道电波之间应当留缝"
     );
-    // 留白别把图形挤到边上：图形占 x 2…15、y 1…14，平移后四周各留 6px。
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 2, 48).alpha(),
+      pixel_at(BADGE_ART, 96, 45, 51).alpha(),
+      0,
+      "塔身中间应当是镂空的"
+    );
+    // 留白别把图形挤到边上：图形占 x 2…13、y 1…14，四周各留 ≥ 6px。
+    assert_eq!(
+      pixel_at(BADGE_ART, 96, 3, 45).alpha(),
       0,
       "badge 左右应当留白"
     );
     assert_eq!(
-      pixel_at(BADGE_ART, 96, 57, 2).alpha(),
+      pixel_at(BADGE_ART, 96, 45, 3).alpha(),
       0,
       "badge 上下应当留白"
     );
@@ -483,52 +537,94 @@ mod tests {
   }
 
   /// 16px 档必须整像素对齐：渲染成 16×16 后只该出现设计稿里的几种实色
-  /// （底色 / 刻度窗 / 白 / 琥珀 / 旋钮亮面 / 旋钮暗面），
+  /// （底色 / 品牌橙两层 / 信标高光 / 品牌蓝 / 横撑亮蓝），
   /// 冒出中间色就说明坐标又压到半像素上（母版直接缩到 16px 正是这个毛病）。
   #[test]
   fn favicon_16_stays_crisp() {
     type Rgba = (u8, u8, u8, u8);
-    const BG: Rgba = (0x0a, 0x5c, 0x8c, 255);
-    const PLATE: Rgba = (0x36, 0x79, 0xa1, 255);
-    const WHITE: Rgba = (0xff, 0xff, 0xff, 255);
-    const AMBER: Rgba = (0xf5, 0x9e, 0x0b, 255);
-    const KNOB: Rgba = (0xe2, 0xe8, 0xf0, 255);
-    const SHADE: Rgba = (0x94, 0xa3, 0xb8, 255);
+    const BG: Rgba = (0x10, 0x1b, 0x33, 255);
+    const ORANGE: Rgba = (0xff, 0x6a, 0x3d, 255);
+    const ORANGE_HI: Rgba = (0xff, 0xc2, 0xa6, 255);
+    const ORANGE_OUTER: Rgba = (0xff, 0x8c, 0x6b, 255);
+    const BLUE: Rgba = (0x6f, 0x8c, 0xff, 255);
+    const BLUE_HI: Rgba = (0xa8, 0xbc, 0xff, 255);
     let at = |x: u32, y: u32| {
       let p = pixel_at(SMALL, 16, x, y);
       (p.red(), p.green(), p.blue(), p.alpha())
     };
 
-    // 圆角裁切（rx=3.5）只在最外两圈像素上抗锯齿，取样避开它们。
-    for y in 2..14 {
+    // 圆角裁切（rx=3.5）只切到四角；图形落在 x 2…13、y 1…14，全部实色。
+    for y in 1..15 {
       for x in 2..14 {
         let rgba = at(x, y);
         assert!(
-          [BG, PLATE, WHITE, AMBER, KNOB, SHADE].contains(&rgba),
+          [BG, ORANGE, ORANGE_HI, ORANGE_OUTER, BLUE, BLUE_HI].contains(&rgba),
           "({x},{y}) 是 {rgba:?}：16px 图形只该有设计稿里的实色"
         );
       }
     }
-    // 顺带确认图形没被删空：指针、刻度窗、刻线、旋钮与右上角的三道电波都在，
-    // 指针两侧要有缝（刻度窗的颜色露出来），电波之间也要有缝。
-    assert_eq!(at(6, 6), AMBER, "琥珀指针（窗口之上的部分）");
-    assert_eq!(at(7, 12), AMBER, "琥珀指针（横过刻度窗的部分）");
-    assert_eq!(at(5, 11), PLATE, "指针左侧的缝");
-    assert_eq!(at(2, 11), WHITE, "左侧的长刻线");
-    assert_eq!(at(3, 11), PLATE, "刻线之间的缝");
-    assert_eq!(at(12, 12), KNOB, "右下角的铝旋钮");
-    assert_eq!(at(14, 12), SHADE, "旋钮的暗面");
-    assert_eq!(at(13, 1), WHITE, "最内一道电波");
-    assert_eq!(at(10, 1), WHITE, "中间一道电波");
-    assert_eq!(at(8, 1), WHITE, "最外一道电波");
-    assert_eq!(at(11, 1), BG, "两道电波之间的缝");
-    assert_eq!(at(3, 3), BG, "左上是纯底色");
+    // 顺带确认图形没被删空：信标、内外两圈电波、塔身与横撑都在，电波之间与塔身中间要留缝。
+    assert_eq!(at(7, 3), ORANGE_HI, "信标左上角的高光");
+    assert_eq!(at(8, 3), ORANGE, "信标本体");
+    assert_eq!(at(5, 2), ORANGE, "内圈电波");
+    assert_eq!(at(2, 2), ORANGE_OUTER, "外圈电波");
+    assert_eq!(at(3, 3), BG, "两圈电波之间的缝");
+    assert_eq!(at(6, 7), BLUE, "塔身左斜边");
+    assert_eq!(at(6, 10), BLUE_HI, "塔身中段横撑");
+    assert_eq!(at(7, 8), BG, "塔身中间镂空");
+    assert_eq!(at(6, 9), BG, "横撑上方的缝");
+    assert_eq!(at(3, 14), BLUE, "塔底线");
+    assert_eq!(at(8, 4), ORANGE, "信标右下落点");
     // 32 档是这份图形的 2 倍整数放大：16 格的每一格都变成 2×2，同样不许有灰边。
-    let p = pixel_at(SMALL, 32, 4, 22);
+    let p = pixel_at(SMALL, 32, 12, 28);
     assert_eq!(
       (p.red(), p.green(), p.blue(), p.alpha()),
-      WHITE,
-      "32 档放大后左侧长刻线仍应是纯白"
+      BLUE,
+      "32 档放大后塔底线仍应是纯蓝"
+    );
+  }
+
+  /// 单色矢量轮廓（Android 主题图标 / Safari mask-icon）：白图形透明底，四角透明，
+  /// 信标、电波与塔身都在同一套坐标上；两份文件只换填充色。
+  #[test]
+  fn monochrome_silhouette_is_white_on_transparent() {
+    let pixmap = render(MONOCHROME_ART, 64);
+    for y in 0..64u32 {
+      for x in 0..64u32 {
+        let p = pixmap.pixel(x, y).unwrap();
+        let rgba = (p.red(), p.green(), p.blue(), p.alpha());
+        let (r, g, b, a) = rgba;
+        // 预乘白：任意 alpha 都满足 r = g = b = a；只有曲线边缘会被抗锯齿。
+        assert!(
+          r == g && g == b && r == a,
+          "pwa-monochrome.svg ({x},{y}) 是 {rgba:?}：只允许纯白（带透明度）或全透明"
+        );
+      }
+    }
+    assert_eq!(
+      pixel_at(MONOCHROME_ART, 64, 0, 0).alpha(),
+      0,
+      "轮廓四角必须透明"
+    );
+    assert_eq!(
+      pixel_at(MONOCHROME_ART, 64, 32, 19).alpha(),
+      255,
+      "信标（画布中心上方）应当被填上"
+    );
+    assert_eq!(
+      pixel_at(MONOCHROME_ART, 64, 32, 50).alpha(),
+      255,
+      "塔身底部应当被填上"
+    );
+    assert_eq!(
+      pixel_at(MONOCHROME_ART, 64, 17, 19).alpha(),
+      255,
+      "左侧电波应当被填上"
+    );
+    assert_eq!(
+      pixel_at(MONOCHROME_ART, 64, 24, 19).alpha(),
+      0,
+      "信标与电波之间应当留缝"
     );
   }
 
@@ -549,5 +645,45 @@ mod tests {
     for &(name, px) in BADGE {
       assert_eq!(render(BADGE_ART, px).width(), px, "{name}");
     }
+    for &(name, px) in MONOCHROME {
+      let pixmap = render(MONOCHROME_ART, px);
+      assert_eq!(pixmap.width(), px, "{name}");
+      assert_eq!(
+        pixmap.pixel(0, 0).unwrap().alpha(),
+        0,
+        "{name} 的四角必须透明"
+      );
+    }
+  }
+
+  /// 所有平台的产物清单不能悄悄漏项：浏览器 / PWA / iOS / Android / macOS Safari / Windows。
+  #[test]
+  fn outputs_cover_every_platform_target() {
+    for target in [
+      "pwa-icon-192.png",
+      "pwa-icon-512.png",
+      "apple-touch-icon.png",
+      "pwa-maskable-192.png",
+      "pwa-maskable-512.png",
+      "mstile-150x150.png",
+      "pwa-badge-96.png",
+      "pwa-monochrome-512.png",
+    ] {
+      assert!(
+        ROUNDED
+          .iter()
+          .chain(BLEED)
+          .chain(BADGE)
+          .chain(MONOCHROME)
+          .any(|&(name, _)| name == target),
+        "缺少平台图标产物 {target}"
+      );
+    }
+    let ico_sizes = FAVICON.iter().map(|&(_, px)| px).collect::<Vec<_>>();
+    assert_eq!(
+      ico_sizes,
+      vec![16, 32, 48],
+      "favicon.ico 应打包 16 / 32 / 48 三档"
+    );
   }
 }

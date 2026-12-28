@@ -158,7 +158,7 @@ command = "cargo"
 args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "cn-map"]
 
 [tasks.icons]
-description = "由 public/ 下的设计源生成 PWA / Apple Touch / badge 图标与 favicon.ico"
+description = "由 public/ 下的设计源生成全部平台图标：PWA / Apple Touch / Windows 图块 / 通知 badge / 主题图标与 favicon.ico"
 command = "cargo"
 args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "icons"]
 

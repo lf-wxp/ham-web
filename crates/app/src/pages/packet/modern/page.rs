@@ -23,13 +23,13 @@ pub(crate) fn ModernPacketPage() -> impl IntoView {
         <Deferred min_height="17rem">
           <StationPanel />
         </Deferred>
-        <Deferred min_height="31rem">
+        <Deferred min_height="30rem">
           <RatePanel />
         </Deferred>
-        <Deferred min_height="18rem">
+        <Deferred min_height="17rem">
           <PayloadsPanel />
         </Deferred>
-        <Deferred min_height="19rem">
+        <Deferred min_height="18rem">
           <DisciplinePanel />
         </Deferred>
       </div>

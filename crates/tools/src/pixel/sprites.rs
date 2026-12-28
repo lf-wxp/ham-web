@@ -321,6 +321,29 @@ mod tests {
     }
   }
 
+  /// 手绘图标在 12×12 字符画里左右对称铺开：左右留白相差超过 1 格就是整体画偏了
+  /// （`Home` 曾右侧留 2 格、`CreditCard` 下半部曾左移 2 格）。
+  #[test]
+  fn hand_icons_are_horizontally_balanced() {
+    for &(name, rows) in HAND_ICONS {
+      let xs: Vec<usize> = rows
+        .iter()
+        .flat_map(|row| row.chars().enumerate())
+        .filter(|(_, ch)| *ch == '#')
+        .map(|(x, _)| x)
+        .collect();
+      let (Some(&min_x), Some(&max_x)) = (xs.iter().min(), xs.iter().max()) else {
+        panic!("{name} 的手绘稿里没有 '#' 像素");
+      };
+      let left = min_x;
+      let right = 11usize.saturating_sub(max_x);
+      assert!(
+        left.abs_diff(right) <= 1,
+        "{name} 左右留白不对称：左 {left} 格 / 右 {right} 格，请修正字符画"
+      );
+    }
+  }
+
   #[test]
   fn parses_all_path_d_in_order() {
     let svg = r#"<svg><path fill="none" d="M1 2h3z"/><path d="M9 9z"/></svg>"#;

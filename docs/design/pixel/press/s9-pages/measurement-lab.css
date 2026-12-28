@@ -196,8 +196,8 @@
 }
 
 .s9-mlab-bench-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 12px;
   padding: 0 8px 8px;
 }
@@ -206,8 +206,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .s9-mlab-bench-legend i {
@@ -726,8 +728,8 @@
 }
 
 .s9-mlab-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px 14px;
   padding: 8px 12px 0;
 }
@@ -736,8 +738,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .s9-mlab-legend i {
@@ -1159,10 +1163,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-.s9-mlab-screen {
-    max-width: 640px;
-  }
-
 .s9-mlab-solt-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1232,10 +1232,6 @@
 }
 
 @media (max-width: 720px) {
-.s9-mlab-screen {
-    max-width: none;
-  }
-
 .s9-mlab-mask-body {
     padding-bottom: 2px;
   }
@@ -1249,6 +1245,10 @@
 @media (max-width: 640px) {
 .s9-mlab-title {
     font-size: 24px;
+  }
+
+.s9-mlab-legend {
+    grid-template-columns: minmax(0, 1fr);
   }
 
 .s9-mlab-after-body {
@@ -1267,6 +1267,10 @@
 }
 
 @media (max-width: 480px) {
+.s9-mlab-bench-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
 .s9-mlab-title {
     font-size: 22px;
   }
@@ -1304,6 +1308,14 @@
   flex-direction: column;
 }
 
+#board[data-view='mobile'] .s9-mlab-bench-legend {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#board[data-view='mobile'] .s9-mlab-legend {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 #board[data-view='mobile'] .s9-mlab-head-side {
   width: 100%;
 }
@@ -1335,10 +1347,6 @@
 
 #board[data-view='mobile'] .s9-mlab-after-body {
   grid-template-columns: minmax(0, 1fr);
-}
-
-#board[data-view='mobile'] .s9-mlab-screen {
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-mlab-guide-head {

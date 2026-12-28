@@ -333,8 +333,9 @@ S9.motion = {
 | `.s9-eme-link-svg`、`.s9-eme-profile-svg` | `0 0 340 152` / `0 0 1000 132` | `eme` |
 | `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
 | `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
+| `.s9-mlab-chart-svg` | `0 0 560 312` | `pg_measurement_lab`（掩盖曲线，等比锁盒） |
 
-> 两表合计 38 个 `fit: 'box'` 选择器（上表 12 项、本表 26 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`、`.s9-anz-fig`、`.s9-anz-chart-svg`、`.s9-anz-sweep-svg`、`.s9-flt-curve--mini`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
+> 两表合计 39 个 `fit: 'box'` 选择器（上表 12 项、本表 27 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`、`.s9-anz-fig`、`.s9-anz-chart-svg`、`.s9-anz-sweep-svg`、`.s9-flt-curve--mini`、`.s9-mlab-chart-svg`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
 
 **固定比例小图（16 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
@@ -583,6 +584,8 @@ S9.motion = {
 ### 5.4 图标与文案
 
 **【必须】** 语义图标走 `ICON_PATHS` + `F.iconSvg(name)` / `F.icon(name, opt)`；装饰性 SVG 带 `aria-hidden="true"`。
+`ICON_PATHS` 与产品 `kit_modern/icons.rs` 的 84 个 `MIcon` 同源（2026-12 起为「S9 无线电」主题：台站 / 铁塔 / 天线 / 调谐旋钮 / S 表 / 电键 / QSL / 日志 / 电离层 / 瀑布屏等），
+改产品形状必须同步本表，反之亦然（§10.2）。
 
 **【推荐】** 设计板内文案用 `S9.t(key)` + `S9.dict`（zh / en / es 三语齐全）；面向用户的短标签、注释可直接写中文，但**同一概念只用一个词**。
 

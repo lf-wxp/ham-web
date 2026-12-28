@@ -249,7 +249,7 @@ enum Command {
     #[arg(long)]
     check: bool,
   },
-  /// 由 public/pwa-icon.svg、pwa-maskable.svg、pwa-badge.svg 生成站点图标与 favicon.ico
+  /// 由 public/ 下的图标设计源生成全平台站点图标（PWA / Apple Touch / Windows 图块 / badge / 主题图标）与 favicon.ico
   Icons,
   /// 生成合成 PSK31 测试样本 WAV（用于手动测试 /psk-decode）
   GenPsk31 {

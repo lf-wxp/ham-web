@@ -1,4 +1,4 @@
-//! 测量实验室：驻波读数误差的交互演示 + SOLT 校准分步演示 + 读数陷阱速查。
+//! 像素风测量实验室页：保留旧版「馈线掩盖演示 + SOLT 校准分步 + 读数陷阱速查」三张卡。
 //!
 //! 数学在 `ham_web_core::meters`（有单测），这里只负责交互与画图。
 
@@ -9,7 +9,7 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data;
 use crate::i18n::{t, tf};
 use crate::ui::{Button, Chip, ChipGroup, Field, Size, Slider, Variant};
-use crate::util::{set_title, unique_id};
+use crate::util::unique_id;
 
 /// 图表横轴：表头读数 1..6 → 40..305 px。
 fn chart_x(meter_swr: f64) -> f64 {
@@ -55,8 +55,7 @@ fn solt_step_text(step: usize) -> (String, String) {
 }
 
 #[component]
-pub fn MeasurementLabPage() -> impl IntoView {
-  set_title("measurement.lab-title");
+pub fn PixelMeasurementLabPage() -> impl IntoView {
   // 本页自带页头、没套 KnowledgePage 外壳，正文译文（SOLT / 读数陷阱）得自己确保在拉。
   data::use_knowledge_i18n();
   // 演示 A：馈线单程损耗（dB）。

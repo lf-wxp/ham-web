@@ -202,7 +202,7 @@ docs/design/modern/
 | `F.mobileDock` / `F.phoneDock` | 移动端底部 dock / 静态展示 | 5 项 grid，20px 图标 + 12px 文字；`bottom: calc(11px + var(--safe-bottom))` | `data-on='1'` + `aria-current` | `dock-nav` `palette` `go` | M01, M07, M14 |
 | `F.panelHead` / `F.sectionHead` | 面板 / 区块标题行 | 标题 + 等宽 meta / 说明 | 无 | 无 | M04 |
 | `.s9-mobile-shell` / `.s9-mobile-screen` | ≤480 视口预览手机壳（360 / 390 / 480 与任意 320–480） | `--mw` 宽、26px 圆角、720px 屏、四方向 `--safe-*` 内边距；顶部 `.s9-viewport-bar`，右侧 `.s9-vp-resize` 手柄 | `#board[data-view='mobile']` 真实重排（不是缩放） | `mobile-width`（`S9.setPreviewWidth` 统一切宽度与拖拽） | M01, M15 |
-| `.s9-preview-shell` / `.s9-preview-frame` / `html[data-embed='1']` | >480 视口预览嵌入 iframe（等宽真实视口，页面 `@media` 断点响应） | `--mw` 视口宽 + 24px 外框；`?embed=1` 隐藏设计板外壳，`<768` 复刻站点顶栏窄屏态 | 父板换板 / 主题 / 配色经 `postMessage` 同步，宽度只改外壳 CSS | `mobile-width` / `mobile-view` / `viewport-desktop` / `data-vw-range` / `data-vw-input` | M01, M15 |
+| `.s9-preview-shell` / `.s9-preview-frame` / `html[data-embed='1']` | >480 视口预览嵌入 iframe（等宽真实视口，页面 `@media` 断点响应） | `--mw` 视口宽 + 20px 外框；`?embed=1` 隐藏设计板外壳，`<768` 复刻站点顶栏窄屏态 | 父板换板 / 主题 / 配色经 `postMessage` 同步，宽度只改外壳 CSS | `mobile-width` / `mobile-view` / `viewport-desktop` / `data-vw-range` / `data-vw-input` | M01, M15 |
 
 ### 3.4 M04 版式容器与排版标签
 
