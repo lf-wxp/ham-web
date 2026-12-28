@@ -4,9 +4,15 @@ use leptos::prelude::*;
 use crate::i18n::{t, tp_around};
 use crate::ui::TextValue;
 
+/// 读数带一格的值：静态数字串，或随语言重算的文本（如含小数的标准电压）。
+enum ReadingValue {
+  Static(String),
+  Live(TextValue),
+}
+
 /// 读数保留增益等量值的符号和小数；单位、标签和小注独立响应语言与词典加载。
 pub struct BandReading {
-  value: String,
+  value: ReadingValue,
   unit: Option<TextValue>,
   label: TextValue,
   note: TextValue,
@@ -15,7 +21,17 @@ pub struct BandReading {
 impl BandReading {
   pub fn new(value: impl ToString, label: TextValue, note: impl Into<TextValue>) -> Self {
     Self {
-      value: value.to_string(),
+      value: ReadingValue::Static(value.to_string()),
+      unit: None,
+      label,
+      note: note.into(),
+    }
+  }
+
+  /// 读数本身就是本地化文本时用（如 `13.8V` 在 es 显示 `13,8 V`），切换语言同步更新。
+  pub fn live(value: impl Into<TextValue>, label: TextValue, note: impl Into<TextValue>) -> Self {
+    Self {
+      value: ReadingValue::Live(value.into()),
       unit: None,
       label,
       note: note.into(),
@@ -107,7 +123,14 @@ pub fn ModernReadoutBand(
         .zip(tone_list)
         .map(|(reading, tone)| {
           let BandReading { value, unit, label, note } = reading;
-          let number = view! { <b class=mono_value.then_some("md-mono")>{value}</b> };
+          let number = match value {
+            ReadingValue::Static(text) => {
+              view! { <b class=mono_value.then_some("md-mono")>{text}</b> }.into_any()
+            }
+            ReadingValue::Live(text) => {
+              view! { <b class=mono_value.then_some("md-mono")>{move || text.get()}</b> }.into_any()
+            }
+          };
           let label = view! { <span class=label_class>{move || label.get()}</span> };
           let main = match layout {
             ReadoutLayout::LabelFirst => EitherOf3::A((label, number)),
@@ -153,6 +176,15 @@ mod tests {
   #[test]
   fn values_keep_sign_and_fraction() {
     let reading = BandReading::new("+2.5", TextValue::default(), "").with_unit("dB");
-    assert_eq!(reading.value, "+2.5");
+    match &reading.value {
+      ReadingValue::Static(value) => assert_eq!(value, "+2.5"),
+      ReadingValue::Live(_) => panic!("new() 应保留静态读数"),
+    }
+    let live = BandReading::live(
+      TextValue::i18n("knowledge.el-origin-label"),
+      TextValue::default(),
+      "",
+    );
+    assert!(matches!(live.value, ReadingValue::Live(_)));
   }
 }

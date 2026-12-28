@@ -62909,6 +62909,17 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
     font-size: 24px;
   }
 
+  /* 读法索引：与产品共享读法同口径，窄屏两列并收起 READ PATH 标签。 */
+  .s9-pw-readpath {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .s9-pw-readpath-label {
+    display: none;
+  }
+
   .s9-pw-groups {
     padding: 12px;
   }
@@ -63048,6 +63059,16 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 
 #board[data-view='mobile'] .s9-pw-title {
   font-size: 22px;
+}
+
+#board[data-view='mobile'] .s9-pw-readpath {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+#board[data-view='mobile'] .s9-pw-readpath-label {
+  display: none;
 }
 
 #board[data-view='mobile'] .s9-pw-readout {

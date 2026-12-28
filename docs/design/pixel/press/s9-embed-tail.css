@@ -370,22 +370,167 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   color: var(--muted);
 }
 .s9-palette-empty { padding: 32px 16px; text-align: center; font-family: var(--font-mono); letter-spacing: .16em; color: var(--muted); }
+/* 设置抽屉 = 电台侧置控制面板：固定铭牌 + 读数屏 / 中段竖向调谐标尺与模块 / 固定端口。 */
 .s9-drawer {
   position: fixed;
   z-index: var(--z-panel);
   right: 0;
   top: 0;
   bottom: 0;
+  display: flex;
+  flex-direction: column;
   width: min(420px, 100vw);
   border-left: 1px solid var(--line-strong);
   background: var(--surface);
-  padding: 20px;
-  overflow: auto;
+  overflow: hidden;
   animation: s9-slide var(--dur) var(--ease) both;
 }
-.s9-drawer-group { margin-bottom: 20px; }
-.s9-drawer-group > .s9-label { display: block; margin-bottom: 8px; }
+.s9-dr-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  /* 底边调谐刻度（16/64px），与顶栏底边同源。 */
+  background-image:
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px);
+  background-position: left bottom, left bottom;
+  background-repeat: repeat-x, repeat-x;
+  background-size: 64px 8px, 16px 4px;
+}
+.s9-dr-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.s9-dr-title { margin: 0; font-size: 22px; line-height: 1.1; }
+.s9-dr-readout {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 20px 0;
+  padding: 8px 10px;
+  border-radius: var(--r2);
+  background: var(--screen-bg);
+  box-shadow: var(--screen-shadow);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .12em;
+  color: var(--accent-ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.s9-dr-lamp {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green-glow);
+}
+.s9-dr-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.s9-dr-track { position: relative; padding: 16px 0 20px; }
+/* 竖向调谐标尺：8px 短刻度 / 40px 长刻度，与顶栏底边刻度同源，只是转了九十度。 */
+.s9-dr-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 12px;
+  background-image:
+    repeating-linear-gradient(to bottom, var(--line-strong) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 8px);
+  background-position: left top, left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: 12px 100%, 6px 100%;
+  pointer-events: none;
+}
+.s9-dr-body { display: flex; flex-direction: column; gap: 16px; padding: 0 20px 0 32px; }
+.s9-drawer-group {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface);
+}
+/* 模块头在标尺上压一枚行动色游标，与顶栏当前项的调谐指针同一记号。 */
+.s9-drawer-group::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -32px;
+  inset-block-start: 14px;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: var(--glow);
+  pointer-events: none;
+}
+.s9-dr-module-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r3) var(--r3) 0 0;
+  background: var(--surface-2);
+}
+.s9-dr-idx {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.s9-dr-module-head .s9-label { flex: 1; min-width: 0; margin: 0; line-height: 1.2; }
+.s9-dr-tag {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--r1);
+  background: var(--screen-bg);
+  box-shadow: var(--screen-shadow);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: var(--accent-ink);
+}
+.s9-dr-module-body { padding: 10px 12px 12px; }
 .s9-drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.s9-dr-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.s9-dr-serial {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .s9-modal {
   position: fixed;
   z-index: var(--z-modal);

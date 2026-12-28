@@ -858,7 +858,10 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 .s9-frame-gear:hover { color: var(--accent-ink); transform: rotate(45deg); }
 .s9-key[data-act] { cursor: pointer; transition: var(--tr-base); }
 .s9-key[data-act]:hover { border-color: var(--accent); color: var(--accent-ink); }
-.s9-frame-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.s9-frame-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+/* 与产品 `.md-nav-actions` 同一条光学间距补偿：搜索 / 设置是 32px 盒里的 20px 图标（盒内与 SVG 路径都有留白），
+   ⌘K 键帽的边框就是外沿；基础间距取 4px，键帽补 8px，让键帽 → 搜索、搜索 → 设置两段可见间距等宽。 */
+.s9-frame-tools .s9-key { margin-right: 8px; }
 /* 接收机读数条：S 表（9 格全亮 = S9，站点代号的来处）+ VFO 读数屏（行动色荧光读数沿用 .s9-seven 的
    仪器屏口径 --screen-bg / --screen-shadow，频率取 --accent-ink 保证亮色 AA，绿灯为 --green）。
    纯展示：aria-hidden 在标记上，不响应点击；<1280 与手机壳内整条退场。 */
@@ -954,8 +957,8 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 .s9-frame-search {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: var(--r2);
@@ -969,8 +972,8 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
   color: var(--accent-ink);
 }
 .s9-frame-search .s9-ico {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 .s9-frame-search:focus-visible {
   outline: 2px dashed var(--blue);

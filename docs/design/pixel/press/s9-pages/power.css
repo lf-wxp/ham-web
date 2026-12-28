@@ -846,6 +846,16 @@
     font-size: 24px;
   }
 
+.s9-pw-readpath {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+.s9-pw-readpath-label {
+    display: none;
+  }
+
 .s9-pw-groups {
     padding: 12px;
   }
@@ -965,6 +975,16 @@
 
 #board[data-view='mobile'] .s9-pw-title {
   font-size: 22px;
+}
+
+#board[data-view='mobile'] .s9-pw-readpath {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+#board[data-view='mobile'] .s9-pw-readpath-label {
+  display: none;
 }
 
 #board[data-view='mobile'] .s9-pw-readout {

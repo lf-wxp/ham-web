@@ -391,9 +391,17 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   .md-nav-actions {
     display: flex;
     align-items: center;
-    /* 设计板 `s9-frame`：右端操作区 ⌘K / 搜索 / 设置，8px 间距。 */
-    gap: var(--md-space-2);
+    /* 基础档 4px：两枚图标按钮的 32px 盒里各含图标自身的留白（见下方键帽外距的说明），
+       盒间距取 4px 后，可见墨迹间距约为 21px。 */
+    gap: var(--md-space-1);
     margin-inline-start: auto;
+  }
+
+  /* 右端三件的可见间距取齐：搜索 / 设置是 32px 盒里的 20px 图标（盒内左右各 6px 透明内距，
+     SVG 路径自身还有 2–3px 留白），而 ⌘K 键帽的边框就是它的外沿。键帽补 8px 外距后，
+     键帽边框 → 放大镜、放大镜 → 齿轮两段可见间距都在 21px 上下（实测 20.6 / 21.3）。 */
+  .md-nav-actions .md-key {
+    margin-inline-end: var(--md-space-2);
   }
 
   /* 接收机读数条（设计板 `.s9-frame-rx`）：S 表（9 格全亮 = S9，站点代号的来处）
@@ -551,12 +559,12 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     color: var(--md-accent-ink);
   }
 
-  /* 搜索：28px 图标按钮，只留图形，文字标签交给 `aria-label`。 */
+  /* 搜索：32px 图标按钮（与设置齿轮同尺寸、同 20px 图标），只留图形，文字标签交给 `aria-label`。 */
   .md-frame-search {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
     border-radius: var(--md-r-sm);
@@ -574,11 +582,11 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
   }
 
   .md-frame-search svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
   }
 
-  /* 设置：32px 图标按钮。悬停转行动色并转 45°（齿轮语义，见 `docs/ui/modern.md` §4.5）。 */
+  /* 设置：32px 图标按钮（与搜索同尺寸）。悬停转行动色并转 45°（齿轮语义，见 `docs/ui/modern.md` §4.5）。 */
   .md-frame-gear {
     display: grid;
     place-items: center;
@@ -1337,20 +1345,190 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 }
 
 @layer components {
-  /* 设置抽屉：设计板 `.s9-drawer` 的分组 + 行式布局。 */
+  /* 设置抽屉：电台侧置控制面板（设计板 `.s9-drawer`）。
+     面板是三段式：顶部铭牌 + 读数屏、中段竖向标尺与模块、底部固定数据端口；
+     只有中段滚动，上下端盖不随内容滑走。 */
+  .md-sheet-panel.md-settings-panel {
+    overflow: hidden;
+  }
+
+  .md-sheet-head.md-settings-head {
+    flex: none;
+    align-items: flex-start;
+    /* 标题栏比通用抽屉多留一档底内距：底边刻度带（16/64px，与顶栏 `.md-nav`
+       同源）要贴着下沿画在 8px 以内，不压住标题。 */
+    padding: var(--md-space-4) var(--md-space-5) var(--md-space-4);
+    background-image:
+      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 16px);
+    background-position: left bottom, left bottom;
+    background-repeat: repeat-x, repeat-x;
+    background-size: 64px 8px, 16px 4px;
+  }
+
+  .md-settings-nameplate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-settings-kicker {
+    margin: 0;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--md-fg-muted);
+  }
+
+  .md-settings-head .md-h2 {
+    margin: 0;
+  }
+
+  /* 内凹读数屏（同顶栏 `.md-nav-vfo` / `.md-readout-chip`）：等宽读数 + 绿色状态灯。 */
+  .md-settings-readout {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    margin: var(--md-space-3) var(--md-space-5) 0;
+    padding: var(--md-space-2) var(--md-space-2-5);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-2xs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--md-accent-ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .md-settings-readout-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .md-settings-lamp {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--md-green);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--md-green) 35%, transparent);
+  }
+
+  .md-settings-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .md-settings-track {
+    position: relative;
+    padding-block: var(--md-space-4) var(--md-space-5);
+  }
+
+  /* 竖向调谐标尺：与顶栏底边的横向刻度（16/64px）同源，只是转了九十度。
+     只画刻度不接事件，随模块一起滚动。 */
+  .md-settings-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 12px;
+    background-image:
+      repeating-linear-gradient(to bottom, var(--md-border-strong) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(to bottom, var(--md-border) 0 1px, transparent 1px 8px);
+    background-position: left top, left top;
+    background-repeat: no-repeat, no-repeat;
+    background-size: 12px 100%, 6px 100%;
+    pointer-events: none;
+  }
+
+  /* 左侧给标尺让出 32px（20px 内距 + 12px 刻度）：模块卡片不贴刻度。 */
   .md-settings-body {
-    padding: var(--md-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-4);
+    padding: 0 var(--md-space-5) 0 var(--md-space-8);
   }
 
   .md-settings-group {
-    margin-bottom: var(--md-space-5);
+    position: relative;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
   }
 
-  .md-settings-group .md-group-title {
-    padding: 0 0 var(--md-space-2-5);
+  /* 模块头在标尺上压一枚行动色游标（横 12×2，对应顶栏当前导航项的竖 2×10 指针）。
+     负的 32px 与 `.md-settings-body` 的左内距同源，游标正好落在刻度末端。 */
+  .md-settings-group::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--md-space-8));
+    inset-block-start: var(--md-space-3-5);
+    width: 12px;
+    height: 2px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-accent);
+    box-shadow: var(--md-shadow-accent);
+    pointer-events: none;
   }
 
-  /* 分段 Chip 直接挂在分组标签下方（设计板 `.s9-drawer-group > .s9-row`）：
+  .md-settings-module-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl) var(--md-r-ctl) 0 0;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-settings-idx {
+    flex: none;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--md-fg-muted);
+  }
+
+  .md-settings-module-head .md-group-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+  }
+
+  .md-settings-tag {
+    flex: none;
+    padding: var(--md-space-0-5) var(--md-space-1-5);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--md-accent-ink);
+  }
+
+  .md-settings-module-body {
+    padding: var(--md-space-2-5) var(--md-space-3) var(--md-space-3);
+  }
+
+  /* 分段 Chip 直接挂在模块头下方（设计板 `.s9-drawer-group > .s9-row`）：
      不再套一行「标签 + 控件」，否则同一句话会在抽屉里出现两遍。 */
   .md-settings-chips {
     display: flex;
@@ -1358,6 +1536,10 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     flex-wrap: wrap;
     gap: var(--md-space-2);
     padding-block: var(--md-space-0-5) var(--md-space-1);
+  }
+
+  .md-settings-hint {
+    margin: var(--md-space-2) 0 0;
   }
 
   .md-settings-row {
@@ -1368,6 +1550,37 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     padding: var(--md-space-2) 0;
     border-bottom: 1px solid var(--md-border);
     font-size: var(--md-text-sm);
+  }
+
+  /* 底部固定端口：数据备份入口 + 机箱铭牌与状态灯。 */
+  .md-settings-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-5) calc(var(--md-space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--md-border);
+    background-color: var(--md-surface);
+  }
+
+  .md-settings-serial {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1-5);
+    min-width: 0;
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--md-fg-muted);
+    white-space: nowrap;
+  }
+
+  .md-settings-serial-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* 右下悬浮入口（设计板 `.s9-fab`）：40px 圆形行动色按钮；按钮基类的刻度条 / 箭头

@@ -135,49 +135,76 @@ S9.searchRows = (q = '', limit = 8, src = '全部') => S9.commandRows('content',
 S9.paletteHtml = () => F.commandDialog({ source: 'routes', query: S9.state.paletteQuery, state: S9.state.paletteQuery ? 'scanning' : 'idle' });
 S9.globalSearchHtml = () => F.commandDialog({ source: 'content', query: S9.state.globalQuery, state: S9.state.globalQuery ? 'scanning' : 'idle' });
 
-S9.drawerHtml = () => `
-  <div class="s9-spread"><h3 class="s9-h" style="font-size: 18px">设置 / DISPLAY PREFS</h3>${F.toolButton(F.iconSvg('close', { className: 's9-ico-inline' }) + 'ESC', { act: 'close' })}</div>
-  <div class="s9-drawer-group" style="margin-top: 22px">
-    ${F.label('界面风格 / UI STYLE')}
-    <div class="s9-row" style="margin-top: 8px">${F.chip('像素 PXL', { act: 'style', data: { style: 'pixel' }, on: false })}${F.chip('现代 MODERN', { act: 'style', data: { style: 'modern' }, on: true })}</div>
-    <div class="s9-note" style="margin-top: 6px">本设计板只演示现代风；像素风一行未改</div>
-  </div>
+/* 设置抽屉的模块壳：编号 + 标签 + 右端读数标签 + 正文（与产品 `.md-settings-group` 同构）。 */
+S9.drawerModule = (idx, label, tag, body) => `
   <div class="s9-drawer-group">
-    ${F.label('语言 / LANGUAGE')}
-    <div class="s9-row" style="margin-top: 8px">${F.chips(['zh', 'en', 'es'].map(l => ({ text: l.toUpperCase(), data: { lang: l }, on: S9.state.lang === l })), { act: 'lang' })}</div>
-  </div>
-  <div class="s9-drawer-group">
-    ${F.label('配色方案 / COLOR SCHEME')}
-    <div class="s9-row" style="margin-top: 8px">
-      <select class="s9-scheme-select" aria-label="配色方案" title="配色方案">${S9.SCHEMES.map(([id, label]) => `<option value="${id}"${id === S9.state.scheme ? ' selected' : ''}>${label}</option>`).join('')}</select>
+    <div class="s9-dr-module-head">
+      <span class="s9-dr-idx" aria-hidden="true">${idx}</span>
+      <span class="s9-label">${label}</span>
+      <span class="s9-dr-tag" aria-hidden="true">${tag}</span>
     </div>
-    <div class="s9-note" style="margin-top: 6px">11 套配色与产品同一来源；每套都有深 / 浅两套，与下方明暗主题可任意搭配。</div>
-  </div>
-  <div class="s9-drawer-group">
-    ${F.label('明暗 / 动效')}
-    <div class="s9-drawer-row"><span>深色 RX / 浅色 TX</span>${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
-    <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>
-    <div class="s9-drawer-row"><span>24px 网格标注</span>${F.switch('grid', !!S9.state.grid, 'OFF', 'ON')}</div>
-  </div>
-  ${S9.embed ? '' : `
-  <div class="s9-drawer-group">
-    ${F.label('视口宽度 / VIEWPORT')}
-    <div class="s9-row s9-vp-presets" style="margin-top: 8px; gap: 4px; flex-wrap: wrap">
-      ${S9.VIEWPORT.presets.map((w) => {
-        const on = S9.clampViewportWidth(S9.state.mobileWidth) === w && !!S9.state.mobile;
-        return F.chip(String(w), { sm: true, act: 'mobile-width', data: { w }, on, extra: `aria-label="${w} 像素" aria-pressed="${on}"` });
-      }).join('')}
-      ${F.chip('桌面', { sm: true, act: 'viewport-desktop', on: !S9.state.mobile, extra: `aria-pressed="${!S9.state.mobile}"` })}
+    <div class="s9-dr-module-body">${body}</div>
+  </div>`;
+
+S9.drawerHtml = () => {
+  const themeCode = S9.state.theme === 'light' ? 'LIGHT' : 'DARK';
+  const langCode = String(S9.state.lang || 'zh').toUpperCase();
+  const vpTag = S9.state.mobile ? `${S9.clampViewportWidth(S9.state.mobileWidth)}PX` : 'DESKTOP';
+  return `
+  <div class="s9-dr-head">
+    <div>
+      <p class="s9-dr-kicker">显示偏好 / DISPLAY PREFS</p>
+      <h3 class="s9-h s9-dr-title">设置 / SETTINGS</h3>
     </div>
-    <div class="s9-drawer-row">
-      <span>自定义宽度</span>
-      <span class="s9-vp-num">${F.input({ type: 'number', value: S9.clampViewportWidth(S9.state.mobileWidth), inputMode: 'numeric', ariaLabel: '自定义视口宽度（像素）', data: { vwInput: 1 }, extra: 'min="320" max="1600" step="1"' })}<span class="s9-label">PX</span></span>
-    </div>
-    <div class="s9-note" style="margin-top: 6px">点顶栏 VIEWPORT 或按 M 进入预览；工具栏滑杆、数值与右侧手柄可自由调节（320–1600px）。</div>
-  </div>`}
-  <div class="s9-drawer-group">
-    ${F.label('数据色阶 / 11 档（语义色不变）')}
-    ${F.scaleSwatches({ style: 'margin-top: 8px' })}
+    ${F.toolButton(F.iconSvg('close', { className: 's9-ico-inline' }) + 'ESC', { act: 'close' })}
   </div>
-  <div class="s9-drawer-group">${F.btn('数据备份 / 导出设计图', { act: 'print', small: true })}</div>
-  <div class="s9-note">焦点环画在元素外 2px，容器留 4px 余量；关闭 120ms 右移淡出、关闭态不拦截点击、卸载延迟只走 ${F.mono('presence')}；背景滚动锁只有一份。</div>`;
+  <div class="s9-dr-readout" aria-hidden="true">
+    <span class="s9-dr-lamp"></span>
+    <span>MODERN · ${themeCode} · ${langCode}</span>
+  </div>
+  <div class="s9-dr-scroll">
+    <div class="s9-dr-track">
+      <span class="s9-dr-rail" aria-hidden="true"></span>
+      <div class="s9-dr-body">
+        ${S9.drawerModule('01', '界面风格 / UI STYLE', 'MODERN', `
+          <div class="s9-row">${F.chip('像素 PXL', { act: 'style', data: { style: 'pixel' }, on: false })}${F.chip('现代 MODERN', { act: 'style', data: { style: 'modern' }, on: true })}</div>
+          <div class="s9-note" style="margin-top: 8px">本设计板只演示现代风；像素风一行未改</div>
+        `)}
+        ${S9.drawerModule('02', '语言 / LANGUAGE', langCode, `
+          <div class="s9-row">${F.chips(['zh', 'en', 'es'].map(l => ({ text: l.toUpperCase(), data: { lang: l }, on: S9.state.lang === l })), { act: 'lang' })}</div>
+        `)}
+        ${S9.drawerModule('03', '明暗 / 动效 / 背景', themeCode, `
+          <div class="s9-drawer-row"><span>深色 RX / 浅色 TX</span>${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
+          <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>
+          <div class="s9-drawer-row"><span>24px 网格标注</span>${F.switch('grid', !!S9.state.grid, 'OFF', 'ON')}</div>
+        `)}
+        ${S9.drawerModule('04', '配色方案 / COLOR SCHEME', String(S9.state.scheme || 'classic').toUpperCase(), `
+          <div class="s9-row">
+            <select class="s9-scheme-select" aria-label="配色方案" title="配色方案">${S9.SCHEMES.map(([id, label]) => `<option value="${id}"${id === S9.state.scheme ? ' selected' : ''}>${label}</option>`).join('')}</select>
+          </div>
+          <div class="s9-note" style="margin-top: 6px">11 套配色与产品同一来源；每套都有深 / 浅两套，与下方明暗主题可任意搭配。</div>
+        `)}
+        ${S9.embed ? '' : S9.drawerModule('05', '视口宽度 / VIEWPORT', vpTag, `
+          <div class="s9-row s9-vp-presets" style="gap: 4px; flex-wrap: wrap">
+            ${S9.VIEWPORT.presets.map((w) => {
+              const on = S9.clampViewportWidth(S9.state.mobileWidth) === w && !!S9.state.mobile;
+              return F.chip(String(w), { sm: true, act: 'mobile-width', data: { w }, on, extra: `aria-label="${w} 像素" aria-pressed="${on}"` });
+            }).join('')}
+            ${F.chip('桌面', { sm: true, act: 'viewport-desktop', on: !S9.state.mobile, extra: `aria-pressed="${!S9.state.mobile}"` })}
+          </div>
+          <div class="s9-drawer-row">
+            <span>自定义宽度</span>
+            <span class="s9-vp-num">${F.input({ type: 'number', value: S9.clampViewportWidth(S9.state.mobileWidth), inputMode: 'numeric', ariaLabel: '自定义视口宽度（像素）', data: { vwInput: 1 }, extra: 'min="320" max="1600" step="1"' })}<span class="s9-label">PX</span></span>
+          </div>
+          <div class="s9-note" style="margin-top: 6px">点顶栏 VIEWPORT 或按 M 进入预览；工具栏滑杆、数值与右侧手柄可自由调节（320–1600px）。</div>
+        `)}
+        ${S9.drawerModule('06', '数据色阶 / 11 档（语义色不变）', '11', F.scaleSwatches())}
+        <div class="s9-note">焦点环画在元素外 2px，容器留 4px 余量；关闭 120ms 右移淡出、关闭态不拦截点击、卸载延迟只走 ${F.mono('presence')}；背景滚动锁只有一份。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s9-dr-foot">
+    ${F.btn('数据备份 / 导出设计图', { act: 'print', small: true })}
+    <span class="s9-dr-serial" aria-hidden="true"><span class="s9-dr-lamp"></span>RX·9 / CONTROL</span>
+  </div>`;
+};

@@ -1,8 +1,9 @@
 # S9 · 电源与电池页重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/power`（标题「电源与电池」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/power`（标题「电源与电池」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_power`（`docs/design/modern/s9/src/pages/pg_power.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-pw-*` 段），
-> **产品页未改**（`crates/app/src/pages/power.rs` 仍是「一张电池表 + 一段要点清单」；现代风 / 像素风同样未改）。
+> 2026-12-28 已按 §11 落成现代风产品页（`crates/app/src/pages/power/modern/`），像素风保留旧版「一张电池表 + 一段要点清单」（`pages/power/pixel.rs`）；
+> 下面「产品页未改」是提案时的基线记录。
 > **功能基线**：`crates/app/src/pages/power.rs` 的**现行全部功能**——页头标题「电源与电池」/ 副标题
 > 「电池类型 · 直流供电 · 应急电源」；`BATTERIES` 5 条（名称 / 电压 / 备注）；`POWER_TIPS` 6 条；
 > 路由外壳追加的「自测 3 题」（`/power → 基础`）与「相关主题」3 条（电源供应 / 电子电路基础 / 车载 / 移动电台）。
@@ -577,3 +578,93 @@ node --check docs/design/modern/s9/src/core.js
 - 主要类名：`.s9-pw-page` / `-head` / `-busboard` / `-readout` / `-rack` / `-group` / `-cell` / `-gauge` /
   `-bus` / `-schematic` / `-snode` / `-wire` / `-rules` / `-safety` / `-lines` / `-kit` / `-store` /
   `-after` / `-layouts` / `-contract` / `-family`。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-28）
+
+现代风 `/power` 已按本方案落成 S9「直流供电台」（DC POWER BENCH）：页头（眉标 / 30px 标题 + 等宽后缀 + 3 组派生计数 / 副标题 / 导语 / 四档读法索引 + 340px 13.8V 母线屏）→ 4 项读数 → 01 电池柜（2 组 5 卡 + 0–4V 电压尺）→ 02 母线台（三节点单线图 + 2 条口径）→ 03 安全红线（2 条）→ 04 应急与存放（4 件套 + 3 条）。像素风保留旧版「常见电池类型表 + 供电与应急电源要点」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置面板、页头签名徽标与页尾说明不进页面。
+
+- **文件与划分**：`crates/app/src/pages/power.rs` 拆为文件夹模块 `crates/app/src/pages/power/`：`mod.rs` 按皮肤派发（`set_title("shell.power-batteries")`；两套皮肤都渲染 core 中文原文，`data::use_knowledge_i18n()` 在派发前挂一次）；`pixel.rs`（`PixelPowerPage`，旧版 `PageHeader` + 电池表 + 要点清单不变）。现代风拆为 `crates/app/src/pages/power/modern/` 的 20 个文件（17 个一文件一组件 + `mod.rs` / `labels.rs` / `tests.rs`）：`page.rs`（`ModernPowerPage`：页头、读数与 01 同步挂载；02 / 03 / 04 各包 `Deferred`，占位 14.5rem / 10.5rem / 14.5rem）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::FourSteps`）、`head_side.rs` / `busboard.rs`（340px 母线屏与读图注）、`readouts.rs`（`ModernReadoutBand` `Inline` + 色序蓝 / 橙 / 金 / 绿）、`rack_panel.rs` / `battery_group.rs` / `battery_card.rs` / `voltage_gauge.rs`（01 电池柜：2 组 5 卡 + 0–4V 电压尺）、`bus_panel.rs` / `bus_node.rs` / `bus_rule.rs`（02 母线台）、`safety_panel.rs` / `safety_line.rs`（03 安全红线）、`kit_panel.rs` / `kit_main.rs` / `store_box.rs`（04 应急与存放）、`labels.rs`（core 元数据 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 3 组）、`ModernReadPath`（`FourSteps`）、`ModernReadoutBand`（`Inline` + `tones`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，四块面板走 `flush` 版式、正文 14px 内距由页面给出）、`Deferred`、`TextValue`、`i18n::{t, tf, tp, decimal_comma}`、`data::kt_tracked`、`util::set_title`、`kit::is_modern_at_mount()`、`ham_web_core::text::format_ordinal`。为本地化读数（`13.8V` / `13.8 V` / `13,8 V`）给共享读数带补了可复用的 `BandReading::live`（读数本身是 `TextValue` 时随语言重算，静态写法不受影响），未新增页面级通用组件。
+- **数据口径与 core 派生**（`crates/core/src/power.rs`，均有单测）：`BATTERIES`（5 条 × 3 字段）与 `POWER_TIPS`（6 条）仍是唯一事实（21 段原文不变）；新增 `BATTERY_GROUPS`（2 组：pack / cell，含色相 / 中文组名 / 英文小标 / 提示）、`BATTERY_META`（5 条：分组 / 单格或单节标签 / 读数数字 / 十分之一伏的 `scale_tenths`）、`BATTERY_SCALE_MAX_TENTHS`（4.0V）、`POWER_BUS_NODES`（3 节点）、`POWER_BUS_RULES`（2 条口径，指向 tip 0 / 1）、`POWER_SAFETY`（2 条红线，指向 tip 2 / 3）、`POWER_KIT`（4 件套，tip 4 摘词）、`POWER_STORAGE`（3 条存放要求，tip 5 摘词），以及 `battery_group_index` / `battery_group_indices` / `battery_group_count`、`battery_scale_percent`（`20→50%`、`32→80%`、`37→92.5%`、`12→30%`，超量程夹到 `100%`）与 `power_segment_count`（5 × 3 + 6 = 21）。单测覆盖：分组划分与源顺序（`[0, 1]` / `[2, 3, 4]`）、元数据与电压串逐条一致、电压尺百分比、节点 / 口径 / 红线指向的 tip 文本、四件套与存放词都出现在 tip 5 / 6 且互不重复、段数 21。
+- **i18n**：新增 68 条三语 `knowledge.pw-*` 词条（`i18n-pack` 重跑，zh / en / es 各 3,642 条；运行时语言包 en / es 各 10,028 条）；复用既有词条（`shell.power-batteries`、`tools.battery-types-dc-power`、`tools.voltage`、`knowledge.wspr-segment-count`、`knowledge.lc-tip-count`、`knowledge.bn-readout-tips`、`knowledge.dvn-hop-radio`、`knowledge.dm-kind-count`、`knowledge.el-origin-label`、`exam.formula-item-count`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`）。电池名称 / 电压串 / 备注 / 6 条要点仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/power.json` 20 组唯一键不变）。`pw-count-batteries` / `pw-rack-meta` / `pw-bus-meta` / `pw-kit-meta` 在 en / es 配了 `one` / `other` 复数变体；`pw-intro` 的一句话通过括号计数避免「一句话多个可数名词」（P3-C5，原写法被 `i18n-check` 拦下后改写）；「短路」原拟作红线标题，因 `tools.stub-match-short` 已占中文释义 `短路`，标题改为 `电池短路`（`pw-safety-short-title`），其余 21 段原文不变。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/100-power.css`（74 个 `md-pw-*` 类，`md-pw-page` 14 处声明），在 `kit.css` 注册；`09-page-head.css` 19 + 1 + 2 处、`12-instrument.css` 6 处名单加入 `.md-pw-page` / `.md-pw-title-en` / `.md-pw-count`；`instrument_head.rs` 仪器页清单 57 → 58；同步 `docs/ui/modern-classes.md`（6,227 → 6,301 个类，266 → 267 组）。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20px）。色相只走 token（`--pw-tone` 染线 / 图形、`--pw-ink` 染文字，文字取 `-ink` 档；读法第 3 步「守红线」用 `--md-danger-ink`，由页面规则补色）；母线屏 22px 网格走 `--md-grid-line`，安全红线淡底为 `color-mix(in srgb, var(--md-danger) 7%, transparent)`，不写裸色值。读数带在页面内覆盖为设计板取值（上沿 2px 组色条、8 / 14 / 12 内距、12px 标签、`<640` 12px 横向内距、`<480` 22px 数字）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · TOOLS` / `13.8V 母线` 签名徽标；01–04 面板的来源 / 派生 / 逐字照录脚注与「原文照录」meta 尾巴；设计板专用面板（版式状态 / 数据契约 / 族级参考 / 页尾位置）与页尾板注；导语去掉外壳说明并改写为「只做速查…」（保留 /tools 计算器边界）；母线屏旁注改为读者向「母线屏只是读法示意，不读实时电压、电流或电池余量。」；面板 meta 只留可读计数（`5 种 · 2 组`、`三节点单线图 · 2 条口径`、`2 条`、`4 件套 · 3 条存放要求`）；保留读图提示（0–4V 电压尺只由原文单格 / 单节读数定位、单线图不画熔断 / 极性 / 线径）与「原文」「原文电压」来源标签。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 3 组派生计数 `5 电池 · 6 要点 · 21 段文字`（设计板写 `21 段原文`，按既有「段文字」先例） / 副标题；导语与四步读法索引放 `children` 的 `.md-pw-head-main`；右栏 340px 为母线屏 + 读图注（`<1024` 落到读法与导语之后铺满整宽，栏距 24px / `<720` 14px）。母线屏 `role="img"` + 三语 `aria-label`，内层轨道与标签 `aria-hidden`。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式（26px 数字、`<1024` 2 × 2、`<480` 22px 与 8px 内距），`tones` 指定 `蓝 → 橙 → 金 → 绿`；量词并进标签词条（`种电池` / `条要点` / `标准母线` / `件应急套`）；第 3 格值 `13.8V` 走 `BandReading::live`（es 显示 `13,8 V`）。
+  - **01 电池柜**：两组（pack 2 张 / cell 3 张），组头用 `<h3>`（页头 `h1` → 面板 `h2` → 组 `h3` 不跳级）；卡片大字 `2V` / `3.2V` / `3.7V` / `1.2V`（es 用逗号小数并留空格 `3,2 V`）；0–4V 电压尺 `role="img"` + 本地化语义名（`{电压串}，标在 0 到 4V 电压尺上`），填充与点 `--pw-v` 百分比由 core 换算，刻度 `0 / 1 / 2 / 3 / 4V`（es `4 V`）`aria-hidden`；两枚 1.2V 标记重叠是预期结果。
+  - **02 / 03 / 04**：三节点 178px 固定宽（`<720` 全宽纵排、母线箭头向下）；红线 `<900` 单列；应急与存放 `1.15fr / .85fr`（`<1024` 上下排），四槽 `>=640` 4 列、`<640` 2 × 2。
+  - **占位实测**：`Deferred` 占位 14.5rem（232px）/ 10.5rem（168px）/ 14.5rem（232px），低于三语 × 13 档实测下限（母线台最小 242.8px · zh 1440；安全红线最小 172.3px · zh 1440；应急与存放最小 238.0px · zh 1440）。记录见 [performance.md](../../engineering/performance.md) §2；`power_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–04 分批挂载。
+  - **设计板同步**：设计板 `.s9-pw-readpath` 在 `≤720` 与手机预览补两列网格并隐藏 `READ PATH` 标签（与产品共享 `four-steps` 同口径），`press-build` 重生成 `docs/design/pixel/press/s9-pages/power.css`。
+  - **页尾边界**：`/power` 在 `topic_quiz::TOPIC_TOPS`（`基础`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 04 应急与存放之后自然结束。无页面级循环动画。
+  - **验证结果（2026-12-28）**：见 §11.1。
+
+### 11.1 落地验证（2026-12-28）
+
+- **静态守卫**：`cargo fmt --all --check` 零差异；`cargo make check-ui`（现代风圆角只走 `--md-r-*`、反向类名索引）；`cargo make check-structure`（6,301 个 `md-*` 类与索引一致、100 个 kit 分片与 `@import` 一一对应、断点白名单、文档内链通过）；`cargo make i18n-pack`（en / es 各 10,028 条）；`cargo make i18n-check`（三语各 10,028 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案）；`cargo make press-build` 重生成 `s9-pages/power.css` 后 `press-check` 通过。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib power::` 6/6（`power` 模块，含原有的 `power_data_populated`）；`cargo test -p ham-web-app power` 6/6。
+- **行为验证（开发服 3000）**：把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/{en,es}.json` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/power_modern.spec.ts --workers=1` **13/13**（结构 / 电压尺 / 原地切换语言 / Deferred 分批挂载与占位 / 三语 × 13 档版式 / 5 组 axe 0 违规 / 像素风旧版冒烟）；首轮 3 条 en / es 用例因 dev 重建清掉合并词典而红（按 `docs/engineering/testing.md` ① 属环境问题），重新合并后 `--last-failed` 3/3 通过；`table_names.spec.ts -g "/power"` **1/1**（像素风宽表已移入 `pixelOnly`）。
+- **终检与体积**：`cargo make ci` **通过**（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。实测：主包 wasm raw 13,634,521 → **13,666,928 B（+32,407 B）**、br 3,392,711 → **3,401,839 B（+9,128 B ≈ +8.9 KiB）**；样式表 raw 1,989,353 → **2,007,278 B（+17,925 B）**、br 162,690 → **163,824 B（+1,134 B ≈ +1.1 KiB）**；JS 胶水 br 16,817 → **16,806 B（−11 B）**；`sw.js` br 5,312 → **5,332 B（+20 B）**；`decode-worker.js` br **2,896 B** 不变。预算上限上调为 wasm 3,420,000 B（余 18,161 B ≈ 0.53%）与样式表 165,000 B（余 1,176 B ≈ 0.71%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步。
+- **后续审核**：落地后产品审核提出的 1 项 P2 与 6 项 P3 均已修复或登记，见 §13；修复后的验证结果见 §13「本轮验证」。
+
+---
+
+<a id="review"></a>
+
+## 12. 落地自查与取舍（2026-12-28）
+
+> 对象：相对 HEAD 的 `/power` 现代风落地变更（`crates/app/src/pages/power/`、`100-power.css`、`crates/core/src/power.rs`、三语词条、设计板与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `5 电池 · 6 要点 · 21 段文字`（设计板 `21 段原文`）：沿用既有「段文字」计数词条并复用 `lc-tip-count` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 安全红线标题「短路」 | 改为 `电池短路`：中文释义唯一性检查拦下（`tools.stub-match-short` 已占 `短路`），且语气药丸 `严禁` 仍保留原意 | `i18n-check` 中文释义唯一；`s9-product-copy-cleanup.md` §5 |
+| 导语计数写法 | 计数放进括号（`认电池（5）`）：避免 en / es 一句话多个「数量 + 可数名词」（P3-C5） | `i18n-check` 多计数文案规则 |
+| 面板 meta | 留 `5 种 · 2 组`、`三节点单线图 · 2 条口径`、`2 条`、`4 件套 · 3 条存放要求`；去掉「原文照录」 | `s9-product-copy-cleanup.md` §5 第 5 条 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · TOOLS` / `13.8V 母线` 整块不进产品（母线屏自带 `DC BUS / DESIGN VALUE` 标题） | 同上 §5 第 3 条 |
+| 读数带数字与标签 | 复用 `ModernReadoutBand`，页面内把标签调到 12px、内距调到 8 / 14 / 12 并加上沿 2px 组色条 | 设计板 `.s9-pw-readout-cell` |
+| 13.8V 读数本地化 | 新增共享 `BandReading::live`，zh `13.8V` / en `13.8 V` / es `13,8 V` 随语言切换 | `s9-feedline` 西语小数先例；可复用能力 |
+| 电池大字本地化 | 由 core 的读数数字 + 页面 `decimal_comma()` 拼出（es `3,2 V`），不改写原文电压串 | 三语读数一致性 |
+| 组名标题层级 | 组名用 `<h3>`（设计板 `<span>`），视觉同 13px / 600 | 页头 `h1` → 面板 `h2` → 组 `h3` 不跳级 |
+| 标题与断点 | 标题沿用共享 30 / 26 / 24px（设计板 30 / 24 / 20）；读数带 `<1024` 2 × 2（共享断点；设计板 `≤1024`）；其余断点与设计板一致 | 共享仪器页 / 读数带规则 |
+| 电压尺 | 只读 0–4V 标尺，`role="img"` + 本地化语义名、刻度 `aria-hidden`，不由用户拖动、不给推荐 | 方案 §2.4、§5.4 |
+| 跨页通用组件 | 未新增页面级组件；给共享读数带补了 `BandReading::live` | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；`style` 只写由 core 百分比换算的 `--pw-v` | 方案 §7.4 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头签名徽标与页尾板注是设计期说明，按清理口径不进产品。
+- 产品标题 30 / 26 / 24px、设计板 30 / 24 / 20px；产品读数带在 `<1024` 折 2 × 2、设计板在 `≤1024` 折 2 × 2（共享断点）。
+- 产品导语 12.5px / 1.65（最大 64ch）、设计板 12px / 1.55；产品安全红线淡底与母线屏网格走产品 token（`--md-danger` 混色 / `--md-grid-line`），不写裸色值。
+- 设计板 `.s9-pw-readpath` 窄屏行为已与产品共享读法索引同步（两列网格 + 隐藏标签），Press 快照已重生成。
+- 页头纵排栏距：产品 `<1024` 24px、`<720` 14px（沿用 `99-meters.css` / `98-measurement-lab.css` 的共享仪器页页头间距），设计板 `≤1024` 14px。
+- 等宽后缀 `.md-pw-title-en` 已按设计板取 10.5px / .18em（`<480` 10px），覆盖共享仪器页后缀的 11px / .06em（§13 PW-R7）。
+- 读数格内距已按设计板：`>=640` 8 / 14 / 12、`<640` 8 / 12 / 8、`<480` 8px 全边（§13 PW-R7）。
+- 母线屏 DOM：产品把 `role="img"` + 语义名放在只包图形的内层元素，注记 `.md-pw-bb-note` 留在 `.md-pw-busboard` 内作为普通文本读出；设计板仍是整块 `role="img"`，视觉不变（§13 PW-R6）。
+
+---
+
+<a id="review-tracking"></a>
+
+## 13. 产品审核与修复跟踪（2026-12-28）
+
+> 对象：相对 HEAD 的 `/power` 现代风落地变更（暂存区 45 个文件；另含同工作区未暂存的顶栏搜索按钮 28 → 32 改动）。对照设计板 `pg_power`、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 审核；无 P1，P2 × 1、P3 × 6，全部已修复或登记。勾选表示已修复并通过对应验收。
+
+- [x] **PW-R1 · P2** `docs/design/modern/s9/style/layout.css` 顶栏搜索按钮 28 → 32（图标 18 → 20）后 press 生成物过期，`press.mjs check` 报 `s9-embed-base.css 不是最新生成物`。→ `node docs/design/pixel/press/tools/press.mjs build` 重生成（只更新 `s9-embed-base.css`），`check` 通过：197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致。
+- [x] **PW-R2 · P3** en `knowledge.pw-readout-kit` = `piece emergency kit`，与读数 `4` 拼成 “4 piece emergency kit”。→ 改为 `emergency kit pieces`；`i18n-pack` / `i18n-check` 重跑通过。
+- [x] **PW-R3 · P3** en 单位空格不一致：`pw-gauge-max` `4V`、`pw-bus-title` `02 13.8V BUS`、`pw-group-pack` `12V packs`、`pw-cell-pack-tag` `12V class` vs 同页 `4 V` / `13.8 V`。→ 统一为 `4 V` / `02 13.8 V BUS` / `12 V packs` / `12 V class`。
+- [x] **PW-R4 · P3** `labels::gauge_aria_text` 越界索引返回带前导逗号的退化串「，标在 0 到 4V 电压尺上」（`tests.rs` 固化了该值）。→ 越界返回空串，单测改为断言 `""`。
+- [x] **PW-R5 · P3** `power_data_populated` 只断言 `POWER_TIPS.len() >= 4`，而 `kit_main.rs` / `store_box.rs` 直接索引 `[4]` / `[5]`，编号 `05` / `06` 也写死在视图里。→ core 新增 `POWER_KIT_TIP` / `POWER_STORAGE_TIP`，单测断言长度覆盖最大下标并改用常量；页面用常量取整句、用 `format_ordinal` 派生编号。
+- [x] **PW-R6 · P3** 母线屏整块 `role="img"` 包住 `.md-pw-bb-note`，读屏只读语义名、注记被当装饰。→ `role="img"` 与 `aria-label` 移到只包图形（读头 / 读数 / 轨道 / 标签）的无类名内层 `<div>`，注记留在 `.md-pw-busboard` 内作普通文本；视觉不变；e2e 断言 `role="img"` 不含注记、卡片直属注记文本逐字一致。
+- [x] **PW-R7 · P3** 未登记样式小差：`.md-pw-title-en` 继承共享 11px / .06em（设计板 10.5px / .18em）、`<640` 读数格内距 `8px 12px`（设计板 `8px 12px 8px`）、`<480` 无 8px 全边内距（设计板手机预览）。→ `100-power.css` 对齐设计板（10.5px / .18em、`<640` 8 / 12 / 8、`<480` 8px 全边），e2e 补字号与内距断言；`<1024` 页头栏距 24px（设计板 14px）沿用共享仪器页惯例，连同其它差异登记进 §12.1。
+
+本轮验证：
+
+- [x] `cargo fmt --all --check`；`cargo clippy -p ham-web-core -- -D warnings`；`cargo test -p ham-web-core`；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`；`cargo test -p ham-web-app power`。
+- [x] `cargo make check-ui`、`cargo make check-structure`、`cargo make i18n-pack`、`cargo make i18n-check`、`cargo make e2e-check`、`node docs/design/pixel/press/tools/press.mjs check`。
+- [x] `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/power_modern.spec.ts --workers=1`（13/13）与 `tests/table_names.spec.ts -g "/power"`（1/1）；dev 产物按 `docs/engineering/testing.md` ① 先合并 `data/knowledge-i18n/{en,es}/*.json` 进 `target/dev-dist`。
+- [ ] 全量 `cargo make check` / `cargo make build-web` / `cargo make size-check` / `cargo make ci`：修复后未重跑，收口统一运行；上次 `ci` 的 release `dist/` 产物仍与 `perf-budget.json` 基线逐项一致（本次修复只增少量 CSS / 字符串常量，未动预算）。

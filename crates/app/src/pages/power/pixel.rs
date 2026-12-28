@@ -1,4 +1,4 @@
-//! 电源与电池速查。
+//! 电源与电池（像素风）：保留旧版「常见电池类型表 + 供电与应急电源要点」。
 
 use ham_web_core::power::{BATTERIES, POWER_TIPS};
 use leptos::prelude::*;
@@ -7,13 +7,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn PowerPage() -> impl IntoView {
-  set_title("shell.power-batteries");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelPowerPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
