@@ -1,19 +1,25 @@
-/* 仪器页只读部件。读法编号与规模数字都使用文字色，不依赖页面私有的色相变量。 */
+/* 仪器页只读部件。读法编号与规模数字都使用文字色，不依赖页面私有的色相变量。
+   读数带的色序只染「行内 / 堆叠」版式的直接数字；Measured / Large / LabelFirst 的
+   数字结构与语义不同，需要颜色的页面自己按 `[data-tone]` 追加（如 `97-filters.css`）。 */
 @layer components {
-  :is(.md-readpath, .md-readout-band) > [data-tone='blue'] > b {
+  :is(.md-readpath, .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])) > [data-tone='blue'] > b {
     color: var(--md-blue-ink);
   }
 
-  :is(.md-readpath, .md-readout-band) > [data-tone='accent'] > b {
+  :is(.md-readpath, .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])) > [data-tone='accent'] > b {
     color: var(--md-accent-ink);
   }
 
-  :is(.md-readpath, .md-readout-band) > [data-tone='gold'] > b {
+  :is(.md-readpath, .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])) > [data-tone='gold'] > b {
     color: var(--md-gold-ink);
   }
 
-  :is(.md-readpath, .md-readout-band) > [data-tone='green'] > b {
+  :is(.md-readpath, .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])) > [data-tone='green'] > b {
     color: var(--md-green-ink);
+  }
+
+  :is(.md-readpath, .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])) > [data-tone='violet'] > b {
+    color: var(--md-violet-ink);
   }
 
   /* 领域符号沿用中性 Badge；右栏铺满时只拉宽监看，标签贴左。 */
@@ -120,17 +126,19 @@
     line-height: 1.4;
   }
 
-  /* 彩色列表：行内与堆叠在平板上都要为小注留出足够的行宽。 */
-  .md-readout-band[role='list'] {
+  /* 彩色列表：行内与堆叠在平板上都要为小注留出足够的行宽。
+     版式规则按 `data-layout` 匹配，不用 `role="list"`：需要列表语义的其它版式
+     （如 Measured 传 `list_label`）不应跟着换列或改圆角。 */
+  .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) {
     overflow: hidden;
     border-radius: var(--md-r-md);
   }
 
-  .md-readout-band > [role='listitem'] {
+  .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) > [role='listitem'] {
     padding: var(--md-space-2-5) var(--md-space-3-5);
   }
 
-  .md-readout-band[role='list'] i {
+  .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) i {
     font-size: var(--md-text-xs);
     text-wrap: pretty;
   }
@@ -236,15 +244,16 @@
       align-self: flex-start;
     }
 
-    .md-readout-band[role='list'] {
+    .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-readout-band[role='list'] > div:nth-child(3) {
+    .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) > div:nth-child(3) {
       border-left: 0;
     }
 
-    .md-readout-band[role='list'] > div:nth-child(n + 3) {
+    .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])
+      > div:nth-child(n + 3) {
       border-top: 1px solid var(--md-border);
     }
   }

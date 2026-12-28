@@ -1,0 +1,788 @@
+/* ============================================================
+   滤波器与双工器 /filters（现代风 · FILTER BENCH 滤波台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_filters.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-flt-*` 段，
+   以及 `docs/design/modern/s9-filters-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 派生计数 `6 器件 · 4 条选型 ·
+   22 段文字` / 副标题 / 导语 / 三步读法索引 + 360px 六格响应矩阵）→ 4 项读数 →
+   01 器件类型（说明 + 图例 + A 频率门 3 / B 专用 3 六张曲线卡）→ 02 选用要点
+   （4 / 6 覆盖条 + 四张场景卡）。本文件只负责布局、字体与静态状态；页头网格、
+   面板头共享类走 `09-page-head.css` / `12-instrument.css`，读数带走
+   `80-instrument-parts.css`。设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾位置
+   面板、页头签名徽标与页尾说明不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；器件册在 720–1023
+   改单列横排卡（曲线左 220px）。色相只走 token：`--flt-tone` 染线 / 图形、
+   `--flt-ink` 染文字（各色 `-ink` 档）。六条曲线是 `viewBox` 220×96 的页内示意小图，
+   走 `ResponsiveGlyph`（`fit_svg_geometry`）按盒子宽高比横向重绘，不拉伸。
+   含汉字的小字走 `--md-text-3xs`（zh 抬到 12px 起）或 `--md-text-xs`；纯编号 /
+   缩写 / 微型等宽标签按设计字号。
+   ============================================================ */
+
+@layer components {
+  .md-flt-page {
+    --flt-tone: var(--md-border-strong);
+    --flt-ink: var(--md-fg-muted);
+  }
+
+  .md-flt-page [data-tone='accent'] {
+    --flt-tone: var(--md-accent);
+    --flt-ink: var(--md-accent-ink);
+  }
+
+  .md-flt-page [data-tone='blue'] {
+    --flt-tone: var(--md-blue);
+    --flt-ink: var(--md-blue-ink);
+  }
+
+  .md-flt-page [data-tone='green'] {
+    --flt-tone: var(--md-green);
+    --flt-ink: var(--md-green-ink);
+  }
+
+  .md-flt-page [data-tone='gold'] {
+    --flt-tone: var(--md-gold);
+    --flt-ink: var(--md-gold-ink);
+  }
+
+  .md-flt-page [data-tone='violet'] {
+    --flt-tone: var(--md-violet);
+    --flt-ink: var(--md-violet-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-flt-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-flt-head-side {
+      width: 360px;
+    }
+  }
+
+  .md-flt-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-flt-intro {
+    max-width: 92ch;
+    /* 设计板 `.s9-flt-intro` 在副标题下留 8px；共享网格页头的 `.md-lede` 与第 4 行之间没有行距。 */
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-flt-head-main .md-readpath {
+    margin-top: var(--md-space-3);
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行（与同族仪器页一致）。 */
+  .md-flt-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-flt-count > span {
+    white-space: nowrap;
+  }
+
+  .md-flt-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 六格响应矩阵 ---------- */
+  .md-flt-matrix {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flt-matrix-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-flt-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .md-flt-mx {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    border-left: 1px solid var(--md-border);
+    background-color: var(--md-screen-bg);
+  }
+
+  .md-flt-mx:nth-child(-n + 3) {
+    border-top: 0;
+  }
+
+  .md-flt-mx:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  .md-flt-mx-no {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+  }
+
+  .md-flt-mx-fig {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--flt-ink);
+  }
+
+  .md-flt-mx b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-flt-mx-en {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+
+  .md-flt-matrix-note {
+    margin: 0;
+    padding: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 响应曲线（viewBox 220×96，按盒子宽高比重绘） ---------- */
+  .md-flt-curve {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 矩阵迷你曲线锁在 44px 高：`ResponsiveGlyph` 按盒子宽高比算出 viewBox 宽度后重排路径，
+     缩窄容器时宽度变化会重新换算；若沿用 `max-height` + `height: auto`，宽屏下的 viewBox
+     会在缩窄后继续生效，曲线越缩越小。 */
+  .md-flt-curve--mini {
+    height: 44px;
+  }
+
+  .md-flt-curve-grid path {
+    stroke: var(--md-grid-line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-flt-curve-pass {
+    fill: var(--flt-tone);
+    fill-opacity: .14;
+  }
+
+  .md-flt-curve-axis {
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-flt-curve-line {
+    fill: none;
+    stroke: var(--flt-tone);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-flt-curve-mark {
+    stroke: var(--flt-tone);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .md-flt-curve-lab {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 4 项读数：Measured 版式，数字按色序取各色文字档 ---------- */
+  .md-flt-page .md-readout-band[data-layout='measured'] > [data-tone] > .md-readout-band-value b {
+    color: var(--flt-ink);
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-flt-atlas-panel,
+  .md-flt-select-panel {
+    min-width: 0;
+  }
+
+  .md-flt-panel-intro {
+    max-width: 96ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 图例铺满内容宽：3 项等宽列，窄屏改单列。 */
+  .md-flt-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-4);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-flt-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .md-flt-legend i {
+    flex: none;
+    width: 14px;
+    height: 8px;
+    border-radius: var(--md-r-xs);
+  }
+
+  .md-flt-legend span[data-kind='pass'] i {
+    background-color: var(--md-blue);
+    opacity: .35;
+  }
+
+  .md-flt-legend span[data-kind='line'] i {
+    height: 0;
+    border-top: 2px solid var(--md-fg-muted);
+    border-radius: 0;
+  }
+
+  .md-flt-legend span[data-kind='chip'] i {
+    height: 12px;
+    border: 1px solid var(--md-border-strong);
+    background-color: var(--md-surface-3);
+  }
+
+  /* ---------- 01 器件类型 ---------- */
+  .md-flt-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-flt-group {
+    min-width: 0;
+  }
+
+  .md-flt-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-bottom: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-flt-group-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+  }
+
+  .md-flt-group-en {
+    color: var(--flt-ink);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-flt-group-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-flt-group-hint {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-flt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin: var(--md-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-flt-type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flt-type-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-flt-type-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-flt-type-name {
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .md-flt-type-abbr {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .02em;
+    overflow-wrap: anywhere;
+  }
+
+  .md-flt-type-fig {
+    position: relative;
+    min-width: 0;
+    padding: var(--md-space-1) var(--md-space-1) var(--md-space-0-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-flt-type-key {
+    position: absolute;
+    top: var(--md-space-1-5);
+    right: var(--md-space-2);
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--flt-tone);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-screen-bg);
+    color: var(--flt-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-flt-type-desc {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-flt-type-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-top: var(--md-space-2);
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-flt-type-foot-label {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-flt-type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-flt-type-chips span {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 02 选用要点 ---------- */
+  .md-flt-cover {
+    margin-top: var(--md-space-3);
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flt-cover-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+  }
+
+  .md-flt-cover-title {
+    color: var(--md-fg-muted);
+    /* 设计板 11px；中文小字按全站规则抬到 12px（--md-text-3xs 在 zh 下为 12px）。 */
+    font-size: max(11px, var(--md-text-3xs));
+    letter-spacing: .06em;
+  }
+
+  .md-flt-cover-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-flt-cover-value b {
+    color: var(--md-accent-ink);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-flt-cover-value i {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  .md-flt-cover-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-flt-cover-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-flt-cover-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-0-5) var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* 未点亮项用虚线边框 + 灰点 + 文字说明，不靠降低不透明度（浅色下会跌到 4.5:1 以下）。 */
+  .md-flt-cover-chips span[data-lit='0'] {
+    border-style: dashed;
+  }
+
+  .md-flt-cover-chips span[data-lit='1'] {
+    border-color: var(--flt-tone);
+    color: var(--md-fg);
+  }
+
+  .md-flt-cover-chips i {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-border-strong);
+  }
+
+  .md-flt-cover-chips span[data-lit='1'] i {
+    background-color: var(--flt-tone);
+  }
+
+  .md-flt-cover-foot {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-flt-select-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-flt-sel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--flt-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-flt-sel-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-flt-sel-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-flt-sel-scene {
+    color: var(--md-fg);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-flt-sel-device {
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--flt-tone);
+    border-radius: var(--md-r-xs);
+    color: var(--flt-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-flt-sel-guard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-flt-sel-guard-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+  }
+
+  .md-flt-sel-guard b {
+    color: var(--flt-ink);
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .md-flt-sel-text {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-flt-sel-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    padding-top: var(--md-space-2);
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-flt-sel-keys span {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 平板：页头纵排（矩阵落到读法与导语之后铺满整宽） ---------- */
+  @media (width < 1024px) {
+    .md-flt-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-flt-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-flt-head-side {
+      width: 100%;
+    }
+
+    .md-flt-cover-chips {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- 720–1023：器件册改单列横排卡（曲线左 220px），不留半行空洞 ---------- */
+  @media (width >= 720px) and (width < 1024px) {
+    .md-flt-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-flt-type {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-areas:
+        "fig top"
+        "fig desc"
+        "fig foot";
+      align-items: start;
+      gap: var(--md-space-1) var(--md-space-3);
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-flt-type-top {
+      grid-area: top;
+    }
+
+    .md-flt-type-fig {
+      grid-area: fig;
+      align-self: center;
+    }
+
+    .md-flt-type-desc {
+      grid-area: desc;
+    }
+
+    .md-flt-type-foot {
+      grid-area: foot;
+      padding-top: var(--md-space-1);
+    }
+  }
+
+  /* ---------- 窄平板：场景卡单列 ---------- */
+  @media (width < 900px) {
+    .md-flt-select-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：器件卡回到纵排、曲线屏铺满卡片内容宽 ---------- */
+  @media (width < 720px) {
+    .md-flt-page .md-page-head-actions {
+      margin-top: var(--md-space-3-5);
+    }
+
+    .md-flt-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-flt-type {
+      display: flex;
+      flex-direction: column;
+      gap: var(--md-space-2);
+      padding: var(--md-space-3);
+    }
+
+    .md-flt-type-fig {
+      align-self: stretch;
+    }
+  }
+
+  /* ---------- 手机：图例单列、覆盖条 2 列 ---------- */
+  @media (width < 640px) {
+    .md-flt-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-flt-cover-chips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- 极窄屏：矩阵转 2 列 3 行 ---------- */
+  @media (width < 480px) {
+    .md-flt-matrix-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-flt-mx:nth-child(-n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-flt-mx:nth-child(3n + 1) {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-flt-mx:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .md-flt-mx:nth-child(2n + 1) {
+      border-left: 0;
+    }
+  }
+}

@@ -55428,7 +55428,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-flt-curve--mini {
-  max-height: 44px;
+  height: 44px;
 }
 
 .s9-flt-curve-grid path {
@@ -55541,8 +55541,8 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 .s9-flt-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px 16px;
   padding: 8px 16px 0;
 }
@@ -55551,8 +55551,10 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .s9-flt-legend i {
@@ -55678,6 +55680,7 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   border: 1px solid var(--line);
   border-radius: var(--r1);
   background: var(--screen-bg);
+  box-shadow: var(--screen-shadow);
 }
 
 .s9-flt-type-key {
@@ -55798,12 +55801,12 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   border-radius: var(--r1);
   color: var(--muted);
   font-size: 12px;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .s9-flt-cover-chips span[data-lit='0'] {
   border-style: dashed;
-  opacity: .55;
 }
 
 .s9-flt-cover-chips span[data-lit='1'] {
@@ -56087,6 +56090,10 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 }
 
 @media (max-width: 720px) {
+  .s9-flt-head {
+    gap: 14px;
+  }
+
   .s9-flt-readout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -56107,13 +56114,13 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
   .s9-flt-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .s9-flt-type-fig {
-    max-width: 420px;
-  }
 }
 
 @media (max-width: 640px) {
+  .s9-flt-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .s9-flt-title {
     font-size: 24px;
   }
@@ -56182,6 +56189,11 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 /* ---------- 手机预览：媒体查询认的是视口，预览要按容器再写一份 ---------- */
 #board[data-view='mobile'] .s9-flt-head {
   flex-direction: column;
+  gap: 14px;
+}
+
+#board[data-view='mobile'] .s9-flt-legend {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 #board[data-view='mobile'] .s9-flt-head-side {
@@ -56210,10 +56222,6 @@ html[data-theme='light'] .s9-muf-cell[data-level='l4'] {
 #board[data-view='mobile'] .s9-flt-after-body,
 #board[data-view='mobile'] .s9-flt-layouts {
   grid-template-columns: minmax(0, 1fr);
-}
-
-#board[data-view='mobile'] .s9-flt-type-fig {
-  max-width: none;
 }
 
 #board[data-view='mobile'] .s9-flt-after-cell + .s9-flt-after-cell {

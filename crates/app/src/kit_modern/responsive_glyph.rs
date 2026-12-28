@@ -39,6 +39,7 @@ pub fn ResponsiveGlyph(
       role=named.then_some("img")
       aria-hidden=(!named).then_some("true")
       aria-label=move || label.as_ref().map(TextValue::get)
+      focusable="false"
       node_ref=glyph
       inner_html=inner
     ></svg>

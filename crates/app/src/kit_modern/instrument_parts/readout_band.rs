@@ -61,10 +61,13 @@ pub enum ReadoutLayout {
 
 /// 四项等权的规模读数；标签优先时同步调整朗读顺序，不能只用 CSS 换行序。
 /// `tones` 可换四格的色序（默认 `蓝 / 行动橙 / 金 / 绿`），不传时沿用共享色序。
+/// 行内 / 堆叠默认带列表语义；其它版式要列表语义（`role="list"` + `aria-label` +
+/// 子项 `role="listitem"`）时传 `list_label`。
 #[component]
 pub fn ModernReadoutBand(
   layout: ReadoutLayout,
   #[prop(optional_no_strip)] tones: Option<[&'static str; 4]>,
+  #[prop(optional, into)] list_label: Option<TextValue>,
   readings: [BandReading; 4],
 ) -> impl IntoView {
   let variant = match layout {
@@ -75,7 +78,9 @@ pub fn ModernReadoutBand(
     ReadoutLayout::LabelFirst => "label-first",
   };
   let tone_list = tones.unwrap_or(["blue", "accent", "gold", "green"]);
-  let list = matches!(layout, ReadoutLayout::Inline | ReadoutLayout::Stacked);
+  let default_list = matches!(layout, ReadoutLayout::Inline | ReadoutLayout::Stacked);
+  let list = default_list || list_label.is_some();
+  let default_aria = default_list && list_label.is_none();
   let mono_value = !matches!(layout, ReadoutLayout::Measured { .. });
   let compact = matches!(layout, ReadoutLayout::Measured { compact: true });
   let label_class = match layout {
@@ -88,7 +93,14 @@ pub fn ModernReadoutBand(
       data-layout=variant
       data-compact=compact.then_some("")
       role=list.then_some("list")
-      aria-label=move || list.then(|| t("knowledge.fl-readout-aria"))
+      aria-label=move || {
+        if let Some(label) = list_label.as_ref() {
+          let text = label.get();
+          (!text.is_empty()).then_some(text)
+        } else {
+          default_aria.then(|| t("knowledge.fl-readout-aria"))
+        }
+      }
     >
       {readings
         .into_iter()
@@ -113,7 +125,7 @@ pub fn ModernReadoutBand(
             _ => EitherOf3::C((number, label)),
           };
           view! {
-            <div role=list.then_some("listitem") data-tone=list.then_some(tone)>
+            <div role=list.then_some("listitem") data-tone=tone>
               {main}
               <i>{move || note.get()}</i>
             </div>
