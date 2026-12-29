@@ -1,0 +1,208 @@
+/* ============================================================
+   站点动态背景：静默频段（Silent Band）
+   ------------------------------------------------------------
+   现代风全站共用的固定底纹层，由 `kit_modern::LiveBackground` 挂在 App 外壳、
+   `#route-content` 之外（不随换页重建、不跟路由入场动画）。
+
+   设计口径（改之前先读 `docs/ui/modern.md` §3「动态背景」）：
+   - 全屏极光（`body::before`）与噪点（`body::after`）保持静态：大面积逐帧合成最费电；
+   - 这里只动细线与小环：三条电离层反射弧线、一条 SDR 瀑布扫描线、一枚偶发信标脉冲；
+     只走 transform / opacity，不写 filter: blur、不写 backdrop-filter、不用图片资源；
+   - 颜色只用蓝 / 紫与中性墨（`--md-blue` / `--md-violet`），不用橙 —— 橙是行动色，
+     留给主 CTA 与「当前位置」；
+   - 档位由 `<html data-live-bg>` 决定（控制器按设备、电量、省流、动效偏好解析，
+     纯逻辑在 `ham_web_core::live_bg`）：`static` 整层不画、`lite` 只留前两条弧线、
+     `full` 全开；浅色只留一条极淡弧线；做题页（`body[data-page-mode]`）、打印、
+     系统减少动态效果一律不画；
+   - 页面不可见时控制器挂 `data-live-bg-paused`，循环动画统一暂停。
+   ============================================================ */
+
+html[data-ui-style="modern"] .md-live-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 频带迹线：宽而扁的椭圆上沿（1px 边框），像一条极平缓的电离层反射弧。
+   盒高只有 72–120px，栅格面积远小于一屏；只有很小的水平位移，几分钟一个来回。 */
+html[data-ui-style="modern"] .md-live-trace {
+  position: absolute;
+  top: 15vh;
+  left: -35%;
+  width: 170%;
+  height: 96px;
+  border-top: 1px solid color-mix(in srgb, var(--md-blue) 34%, transparent);
+  border-radius: 50%;
+  opacity: .72;
+  animation: md-live-drift 120s var(--md-ease) infinite alternate;
+}
+
+html[data-ui-style="modern"] .md-live-trace[data-trace="a"] {
+  top: 15vh;
+  left: -25%;
+  width: 150%;
+  height: 72px;
+  border-top-color: color-mix(in srgb, var(--md-blue) 38%, transparent);
+  animation-duration: 110s;
+  animation-delay: -30s;
+}
+
+html[data-ui-style="modern"] .md-live-trace[data-trace="b"] {
+  top: 54vh;
+  height: 120px;
+  border-top-color: color-mix(in srgb, var(--md-violet) 30%, transparent);
+  animation-duration: 150s;
+  animation-delay: -70s;
+  animation-direction: alternate-reverse;
+}
+
+html[data-ui-style="modern"] .md-live-trace[data-trace="c"] {
+  top: auto;
+  bottom: 7vh;
+  left: -25%;
+  width: 150%;
+  height: 88px;
+  border-top-color: color-mix(in srgb, var(--md-blue) 26%, transparent);
+  animation-duration: 92s;
+  animation-delay: -15s;
+}
+
+@keyframes md-live-drift {
+  from {
+    transform: translateX(-2.5%);
+  }
+
+  to {
+    transform: translateX(2.5%);
+  }
+}
+
+/* 瀑布扫描：1px 亮头 + 向右渐隐的尾迹，约两分钟从右向左扫过一次，像 SDR 瀑布的扫描指针。
+   头在左沿（border-left），尾迹在右；只跑完整档，浅色不画。 */
+html[data-ui-style="modern"] .md-live-sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 100%;
+  border-left: 1px solid color-mix(in srgb, var(--md-blue) 55%, transparent);
+  background: linear-gradient(
+    to left,
+    transparent 0%,
+    color-mix(in srgb, var(--md-blue) 8%, transparent) 50%,
+    color-mix(in srgb, var(--md-blue) 28%, transparent) 100%
+  );
+  opacity: .42;
+  animation: md-live-sweep 120s linear infinite;
+  animation-delay: -45s;
+}
+
+@keyframes md-live-sweep {
+  from {
+    transform: translateX(102vw);
+  }
+
+  to {
+    transform: translateX(-96px);
+  }
+}
+
+/* 信标脉冲：每 28s 从留白角落扩出一圈 1px 同心波，约 6.5s 淡出后长时间静止。
+   窄屏默认放在顶栏下的左上留白，桌面挪到右下角（避开正文与固定底栏）。 */
+html[data-ui-style="modern"] .md-live-ping {
+  position: absolute;
+  top: calc(var(--md-nav-h) + 12vh);
+  left: 8%;
+  width: 120px;
+  height: 120px;
+  border: 1px solid color-mix(in srgb, var(--md-blue) 58%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: md-live-ping 28s var(--md-ease-out) infinite;
+  animation-delay: -9s;
+}
+
+@keyframes md-live-ping {
+  0% {
+    transform: scale(.55);
+    opacity: 0;
+  }
+
+  3% {
+    opacity: .55;
+  }
+
+  24% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (width >= 1024px) {
+  html[data-ui-style="modern"] .md-live-ping {
+    top: auto;
+    left: auto;
+    right: 10%;
+    bottom: 16%;
+  }
+}
+
+/* 档位：静默整层不画；轻动只留两条弧线、放慢并压淡；浅色只留一条极淡弧线。 */
+html[data-ui-style="modern"][data-live-bg="static"] .md-live-bg {
+  display: none;
+}
+
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace {
+  opacity: .55;
+  animation-duration: 180s;
+}
+
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="c"],
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-sweep,
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-ping,
+html[data-ui-style="modern"]:not(.dark) .md-live-sweep,
+html[data-ui-style="modern"]:not(.dark) .md-live-ping,
+html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="b"],
+html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="c"] {
+  display: none;
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="a"] {
+  border-top-color: color-mix(in srgb, var(--md-blue) 20%, transparent);
+  opacity: .5;
+}
+
+/* 页面不可见（tab 切后台 / 最小化）：控制器挂上属性，全部循环停在当前帧。 */
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-sweep,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-ping {
+  animation-play-state: paused;
+}
+
+/* 做题页（练习 / 考试 / 对战 / 每日挑战）强制静默：不干扰读题，也不在答题时耗电。
+   `data-page-mode` 由 `kit_modern::page_mode::use_page_mode` 写在 `<body>` 上。 */
+html[data-ui-style="modern"] body[data-page-mode="practice"] .md-live-bg,
+html[data-ui-style="modern"] body[data-page-mode="exam"] .md-live-bg,
+html[data-ui-style="modern"] body[data-page-mode="quiz"] .md-live-bg {
+  display: none;
+}
+
+/* 系统「减少动态效果」：即使控制器还没落档位，也先不画这一层（静态底光仍在）。 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-style="modern"] .md-live-bg {
+    display: none;
+  }
+}
+
+@media print {
+  html[data-ui-style="modern"] .md-live-bg {
+    display: none;
+  }
+}

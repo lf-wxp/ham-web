@@ -58,6 +58,7 @@ S9.state = {
   scheme: 'classic',
   grid: 0,
   reduce: 0,
+  liveBg: 'auto',
   topicQuiz: 1,
   mobile: 0,
   mobileWidth: 390,
@@ -144,6 +145,20 @@ S9.renderedBoard = null;
 S9.homeRevealed = new Set();
 S9.isReduced = () => S9.state.reduce === 1
   || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 做题板对应产品 body[data-page-mode]：动态背景整层静默（不随偏好恢复）。 */
+S9.QUIZ_BOARDS = new Set(['practice', 'exam', 'pg_battle', 'pg_daily_challenge']);
+/* 生效档位（写 html[data-live-bg]）。偏好 auto 时桌面 / 宽视口预览为 full，窄视口（<768）与无悬停粗指针为 lite；
+   off、动效降级 / 系统减少动效、做题板为 static。 */
+S9.liveBgTier = () => {
+  const pref = S9.state.liveBg || 'auto';
+  if (pref === 'off' || S9.isReduced() || S9.QUIZ_BOARDS.has(S9.state.board)) return 'static';
+  if (pref === 'full') return 'full';
+  const width = S9.state.mobile
+    ? S9.clampViewportWidth(S9.state.mobileWidth)
+    : window.innerWidth;
+  const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  return width < 768 || (coarse && !S9.state.mobile) ? 'lite' : 'full';
+};
 
 S9.dict = {
   zh: { idle: 'IDLE', scanning: 'SCANNING', locked: 'LOCKED', nosignal: 'NO SIGNAL', start: '开始练习', submit: '提交答案', scan: '信号搜索 SCAN', tune: '调频 TUNE', run: 'RUN', stop: 'STOP' },

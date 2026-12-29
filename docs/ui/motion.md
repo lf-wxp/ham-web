@@ -217,9 +217,16 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   高频的翻题 / 换页仍然禁用（原因见 `interaction.md` 硬约束 1）。
 - 现代风**不用 `steps()`**，像素风**不用平滑缓动**；两套皮肤的动画不要互相借用（现代风的单选框曾借用像素风的
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
+- **全站动态背景（静默频段）**：现代风只跑「细线与小环」三个常驻循环（`.md-live-trace` 110–150s 往复、
+  `.md-live-sweep` 120s 扫过、`.md-live-ping` 28s 周期；常驻氛围循环可写字面量），全屏极光保持静态。
+  档位落 `<html data-live-bg>`（`full` / `lite` / `static`，规则见 [`modern.md`](modern.md) §3「动态背景（静默频段）」）：
+  静默档整层 `display: none`、轻动档去掉扫描与脉冲；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
+  页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环。层与控制器落点见 `kit_modern/live_bg.rs`、
+  `style/modern/kit/105-live-bg.css`。
 - 减少动态效果：`tokens.css` 的 `@media (prefers-reduced-motion: reduce)` 把 `.md-root` 与各个 Portal 出来的表面
   （对话框 / 抽屉 / 调谐台 / 气泡 / Toast / 提示气泡 / 页内菜单的悬浮按钮）的时长压到 1ms。
-  **新增一个 Portal 表面，要把它的根类加进这份名单。** 主题揭示的 `::view-transition-*` 伪元素不在 `.md-root`
+  **新增一个 Portal 表面，要把它的根类加进这份名单。** 全站动态背景 `.md-live-bg` 不在 `.md-root` 里，
+  也已列进这份名单（并另由 `data-live-bg="static"` 直接不画）。 主题揭示的 `::view-transition-*` 伪元素不在 `.md-root`
   子树里，由上面的 Rust 侧判断 + 同名媒体查询单独兜底。
 
 ## 五、弹层的进出场：一份「在场」实现，一个时长 token

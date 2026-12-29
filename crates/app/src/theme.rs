@@ -1,10 +1,12 @@
 //! 明暗主题：`light` / `dark` / `system`，持久化到 `localStorage["theme"]`；
 //! 以及显示偏好：「界面风格」（像素 / 现代）、「配色方案」「像素动效」「易读字体」
-//! 「背景网格」与「页面自测题」。
+//! 「背景网格」「动态背景」与「页面自测题」。
 //!
-//! 这些偏好都以 `<html>` 上的 `data-*` 属性落地（见 `style/pixel/`），CSS 一处响应，
-//! 不需要组件各自订阅信号；「页面自测题」不挂 CSS，由 `TopicQuiz` 订阅信号决定是否渲染。
-//! 首屏前由 `index.html` 的内联脚本先写一遍，避免闪烁。
+//! 界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格偏好以 `<html>` 上的 `data-*` 属性落地
+//! （见 `style/pixel/`），CSS 一处响应，不需要组件各自订阅信号；「动态背景」（`ui:liveBg`）
+//! 只存偏好信号，生效档位由 `kit_modern::LiveBackground` 结合环境写到 `<html data-live-bg>`；
+//! 「页面自测题」不挂 CSS，由 `TopicQuiz` 订阅信号决定是否渲染。
+//! 上面可由内联脚本判定的属性由 `index.html` 首屏前先写一遍，避免闪烁。
 //!
 //! 配色方案与明暗是**正交**的两个选择：方案决定色相（经典 / 森林 / 海洋……），
 //! 明暗决定亮度，每个方案都有亮 / 暗两套（见 `ham_web_core::color_scheme`）。
@@ -13,6 +15,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use ham_web_core::color_scheme;
+use ham_web_core::live_bg::LiveBgPref;
 use ham_web_core::saved_state::keys;
 use ham_web_core::ui_style::UiStyle;
 use leptos::prelude::*;
@@ -384,12 +387,13 @@ pub(crate) fn pixel_motion_enabled() -> bool {
   storage::get(keys::PIXEL_MOTION).as_deref() != Some("off")
 }
 
-/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格 / 页面自测题。
+/// 显示偏好上下文：界面风格 / 配色方案 / 像素动效 / 易读字体 / 背景网格 / 动态背景 / 页面自测题。
 #[derive(Clone, Copy)]
 pub struct DisplayPrefs {
   pixel_motion: RwSignal<bool>,
   readable_font: RwSignal<bool>,
   bg_grid: RwSignal<bool>,
+  live_bg: RwSignal<LiveBgPref>,
   topic_quiz: RwSignal<bool>,
   scheme: RwSignal<&'static str>,
   ui_style: RwSignal<UiStyle>,
@@ -511,6 +515,25 @@ impl DisplayPrefs {
     self.bg_grid.set(on);
   }
 
+  /// 动态背景偏好（**会订阅信号**）：只在 `view!` 属性闭包 / `move ||` 里调用。
+  pub fn live_bg(self) -> LiveBgPref {
+    self.live_bg.get()
+  }
+
+  /// 动态背景偏好（**不订阅**）：给事件回调等没有响应式上下文的地方现读。
+  pub fn live_bg_now(self) -> LiveBgPref {
+    self.live_bg.get_untracked()
+  }
+
+  /// 设置并持久化「动态背景」。
+  ///
+  /// 生效档位由 `kit_modern::LiveBackground` 结合设备、电量与环境写到 `<html data-live-bg>`；
+  /// 这里只存偏好与通知控制器重算。
+  pub fn set_live_bg(self, pref: LiveBgPref) {
+    storage::set(keys::LIVE_BG, pref.as_str());
+    self.live_bg.set(pref);
+  }
+
   /// 页面自测题是否开启。
   pub fn topic_quiz(self) -> bool {
     self.topic_quiz.get()
@@ -550,6 +573,7 @@ pub fn provide_theme() {
   let pixel_motion = pixel_motion_enabled();
   let readable_font = storage::get(keys::READABLE_FONT).as_deref() == Some("on");
   let bg_grid = storage::get(keys::BG_GRID).as_deref() == Some("on");
+  let live_bg = LiveBgPref::parse(&storage::get(keys::LIVE_BG).unwrap_or_default());
   let topic_quiz = storage::get(keys::TOPIC_QUIZ).as_deref() != Some("off");
   let scheme = color_scheme::resolve(&storage::get(keys::COLOR_SCHEME).unwrap_or_default()).id;
   let ui_style = UiStyle::parse(&storage::get(keys::UI_STYLE).unwrap_or_default());
@@ -562,6 +586,7 @@ pub fn provide_theme() {
     pixel_motion: RwSignal::new(pixel_motion),
     readable_font: RwSignal::new(readable_font),
     bg_grid: RwSignal::new(bg_grid),
+    live_bg: RwSignal::new(live_bg),
     topic_quiz: RwSignal::new(topic_quiz),
     scheme: RwSignal::new(scheme),
     ui_style: RwSignal::new(ui_style),

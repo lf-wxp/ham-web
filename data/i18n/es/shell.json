@@ -293,6 +293,11 @@
   "shell.settings-motion-hint": "Desactiva transiciones y animaciones en bucle; la preferencia del sistema siempre manda.",
   "shell.settings-bg-grid": "Cuadrícula de fondo",
   "shell.settings-bg-grid-hint": "Coloca la retícula de puntos de 24px y las líneas de guía del tablero de diseño bajo la página; solo en el estilo moderno.",
+  "shell.settings-live-bg": "Fondo dinámico",
+  "shell.settings-live-bg-auto": "Automático",
+  "shell.settings-live-bg-full": "Completo",
+  "shell.settings-live-bg-off": "Desactivado",
+  "shell.settings-live-bg-hint": "Movimiento de fondo con tema de radio. Automático alterna entre Completo, Ligero y quieto según el dispositivo y la batería, y se oculta en las páginas de práctica y examen; la preferencia del sistema de reducir movimiento, el interruptor Reducir movimiento, el ahorro de datos y las redes lentas lo dejan siempre quieto. Completo anula las reducciones de Automático por dispositivo y batería.",
   "shell.settings-topic-quiz": "Autotest de la página",
   "shell.settings-topic-quiz-hint": "Muestra «Autotest de 3 preguntas» al final de las páginas de conocimiento; desactívalo para ocultarlo y dejar de cargar el banco de preguntas."
 }

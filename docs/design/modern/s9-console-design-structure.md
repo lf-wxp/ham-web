@@ -26,7 +26,7 @@
 | 页面板 | 197 | `S9.pages` + `S9.B.<id>` = 186 张页面级板 + 11 张规格 / 组件板；15 个设计板签名（11 个与产品 `PageSignature` 同名 + 5 个板专用） |
 | 全站路由快照 | 186 | `S9.ROUTES`，与 `crates/core/src/registry.rs` 对账 |
 | 顶栏路由分组 | 18 | `MORE_GROUPS`（17 功能分组 + 1 直链） |
-| CSS 变量 | 138 | `:root` + `html[data-theme='light']` + `@media print` |
+| CSS 变量 | 144 | `:root` + `html[data-theme='light']` + `@media print` |
 | 语义图标路径 | 25 | `ICON_PATHS` |
 | 字体文件 | 5 | `@font-face`（4 个字族，Mono 分 400 / 600 两个字重） |
 | 交互动作 `data-act` | 93 | HTML / 工厂模板声明；`S9.onAction` 102 个 `case` 分支覆盖全部 93 个 |

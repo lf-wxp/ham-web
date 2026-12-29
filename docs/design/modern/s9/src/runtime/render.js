@@ -67,6 +67,12 @@ S9.setScheme = (id) => {
   S9.syncChrome();
 };
 
+S9.syncLiveBg = () => {
+  const root = document.documentElement;
+  root.dataset.liveBgPref = S9.state.liveBg || 'auto';
+  root.dataset.liveBg = S9.liveBgTier();
+};
+
 S9.syncChrome = () => {
   const s = S9.state;
   document.documentElement.dataset.theme = s.theme;
@@ -76,6 +82,7 @@ S9.syncChrome = () => {
   document.documentElement.dataset.reduce = String(s.reduce);
   document.documentElement.dataset.palette = s.palette;
   document.documentElement.dataset.anim = S9.isReduced() ? 'off' : 'on';
+  S9.syncLiveBg();
   $('[data-act="grid"]').dataset.on = String(s.grid);
   $('[data-act="reduce"]').dataset.on = String(s.reduce);
   S9.syncViewportButton();
@@ -201,6 +208,7 @@ S9.postPreviewSync = () => {
     board: s.board,
     theme: s.theme === 'light' ? 'light' : 'dark',
     scheme: s.scheme || 'classic',
+    liveBg: s.liveBg || 'auto',
   }, location.origin === 'null' ? '*' : location.origin);
 };
 
@@ -222,6 +230,7 @@ S9.setPreviewWidth = (next, opt = {}) => {
   if (opt.enter !== false) s.mobile = 1;
   S9.syncViewportControls();
   S9.syncViewportButton();
+  S9.syncLiveBg();
   if (opt.commit) S9.commitPreviewWidth();
 };
 

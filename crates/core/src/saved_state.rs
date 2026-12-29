@@ -187,6 +187,8 @@ pub mod keys {
   pub const UI_STYLE: &str = "ui:uiStyle";
   /// 背景网格偏好（`on` / `off`，缺省为 `off`）：页面底色铺设计板的点阵与 24px 正交网格。
   pub const BG_GRID: &str = "ui:bgGrid";
+  /// 现代风动态背景偏好（`auto` / `full` / `off`，缺省为 `auto`）：按设备、电量与做题页自动选档。
+  pub const LIVE_BG: &str = "ui:liveBg";
   /// 页面自测题偏好（`on` / `off`，缺省为 `on`）：各知识页底部是否展示「自测 3 题」。
   pub const TOPIC_QUIZ: &str = "ui:topicQuiz";
   /// 闯关星级（[`crate::rpg::StageStars`]）。

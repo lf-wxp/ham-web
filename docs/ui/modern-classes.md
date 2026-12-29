@@ -5,7 +5,7 @@
 > 这里登记了但 CSS 里已经没有（死条目），都会报错。条目写成 `` `md-xxx`(规则数) `` 的形态，
 > 总数按 CSS 类名去重校验；第一列的组名只是分组标签，组数和近似规则数不参与比对。
 
-共 **6616** 个类，分 271 组。
+共 **6620** 个类，分 272 组。
 
 | 组 | 类（括号内为该类在 CSS 里出现的规则数） |
 |---|---|
@@ -18,6 +18,7 @@
 | `md-area` | `md-area-cell`(2) · `md-area-digit`(1) · `md-area-dot`(1) · `md-area-grid`(1) · `md-area-name`(1) |
 | `md-article` | `md-article`(1) · `md-article-head`(5) · `md-article-page`(1) · `md-article-title`(4) |
 | `md-aurora` | `md-aurora`(4) |
+| `md-live-bg` | `md-live-bg`(8) · `md-live-trace`(10) · `md-live-sweep`(4) · `md-live-ping`(5) |
 | `md-award` | `md-award`(1) · `md-award-done`(1) · `md-award-head`(1) |
 | `md-atlas` | `md-atlas`(1) · `md-atlas-arrow`(1) · `md-atlas-domain`(2) · `md-atlas-domain-action`(1) · `md-atlas-domain-idx`(1) · `md-atlas-domain-link`(2) · `md-atlas-domain-meta`(1) · `md-atlas-domain-name`(1) · `md-atlas-domains`(1) · `md-atlas-empty-note`(1) · `md-atlas-grid`(2) · `md-atlas-head-side`(2) · `md-atlas-hottest`(1) · `md-atlas-hottest-meta`(1) · `md-atlas-share`(2) · `md-atlas-share-label`(1) · `md-atlas-share-track`(2) · `md-atlas-stat`(2) · `md-atlas-stat-line`(1) · `md-atlas-stat-note`(1) · `md-atlas-summary`(2) · `md-atlas-total`(2) · `md-atlas-wrong`(1) |
 | `md-badge` | `md-badge`(4) · `md-badge-dot`(1) · `md-badge-accent`(1) · `md-badge-blue`(1) · `md-badge-green`(1) · `md-badge-danger`(1) · `md-badge-warn`(1) |

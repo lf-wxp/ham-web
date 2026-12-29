@@ -289,6 +289,39 @@ ease    --md-ease（标准）· --md-ease-out（入场）
   不要把上方检索条的高度量进吸顶偏移。
 - 区块：`section` + `.md-panel`（自带 24px 内距）或 `.md-panel-flush`（内距交给页面，用于旧页面换装）。
 
+### 动态背景（静默频段）
+
+现代风全站共用的固定底纹层，挂在 App 外壳、`#route-content` 之外（不随换页重建，也不跟路由入场动画）。
+**全屏极光（`body::before`）与噪点保持静态**——大面积逐帧合成最费电；动态只做「细线与小环」：
+三条 1px 频带弧线（椭圆上沿，缓慢水平往复）、一条 SDR 瀑布扫描微光、一枚每约 28s 一圈的信标脉冲。
+只动 `transform` / `opacity`，不写 `filter: blur` / `backdrop-filter`、不用图片资源；颜色只取 `--md-blue` / `--md-violet`，
+**不用橙**（橙是行动色）；卡片保持不透明，动效只在页面留白、页头上下与章节缝隙里透出。
+首页首屏 `.md-hero-band.md-home-hero` 不铺实心底（`01-base.css`），站点级极光与动态背景在首屏同样透出。
+
+- **落点**：`kit_modern/live_bg.rs`（`LiveBackground`：渲染五元素装饰层 + 采集环境写属性）、
+  `style/modern/kit/105-live-bg.css`（层与档位样式）、`ham_web_core::live_bg`（档位解析纯逻辑 + 单测）、
+  `kit_modern/settings.rs`（设置抽屉「外观」模块的「动态背景」一行：自动 / 完整 / 静默）。
+- **属性**：实际档位写 `<html data-live-bg="full|lite|static">`，CSS 只认它；页面不可见时挂 `data-live-bg-paused` 暂停全部循环。
+  没有 rAF、没有定时器。做题页（`body[data-page-mode]` 为 practice / exam / quiz）与打印由 CSS 直接隐藏层（不改写档位属性），
+  系统减少动态效果同样不画。`navigator.connection` 的 `change` 会重算省流 / 慢网档位。
+- **档位**（`auto` 偏好，缺省）：
+
+| 档位 | 条件 | 画面 |
+|---|---|---|
+| 完整 `full` | 桌面且非手持、插电 / 无电池信息、未省流、非慢网 | 静层 + 3 条频带弧线 + 瀑布扫描 + 信标脉冲 |
+| 轻动 `lite` | 移动 / 平板（`(hover: none) and (pointer: coarse)` 或 `<768`），或电池供电但电量 >20% | 静层 + 2 条弧线（更慢、更淡），无扫描 / 脉冲 |
+| 静默 `static` | 偏好关闭、系统减少动效、站内动效降级、省流（`saveData`）、慢网（3g 及以下）、电池 ≤20% 且未充电 | 仅静层（与没有动态背景时一致） |
+
+- **优先级**：关闭 / 系统减弱动效 / 站内动效降级 / 省流 / 慢网始终静默，用户选「完整」也不能覆盖；
+  「完整」可覆盖自动档对移动端与电池供电（含低电量）的降档。电池状态用 `navigator.getBattery()` 渐进增强（Chromium 有；
+  Safari / Firefox 读不到就按设备默认档）。浅色模式只留一条极淡弧线，不跑扫描与脉冲。
+- **偏好**：`ui:liveBg`（`auto` / `full` / `off`，默认 `auto`；设置里显示「自动 / 完整 / 静默」），设备专属、不同步（见 `docs/reference/storage.md`）。
+- **设计板同步**：S9 画布用同一套层与三档（`.s9-live-bg`）：`html[data-live-bg="full|lite|static"]` 是生效档位，
+  `html[data-live-bg-pref="auto|full|off"]` 是设置抽屉偏好；`S9.liveBgTier()` 按视口预览宽度 `<768`（桌面/嵌入预览）、
+  做题板（`practice` / `exam` / `pg_battle` / `pg_daily_challenge` 静默）、`prefers-reduced-motion` 与动效降级解析。
+  `lite` 只留两条弧线（180s、更淡），`static` 整层不画；浅色只留一条极淡弧线；打印与减少动效静默。
+  设置抽屉「动态背景」仍是自动 / 完整 / 静默三档；动效时长两份同名 token（`tokens.css` 与生成的 `s9-embed-base.css`）取值一致。
+
 ### 页头右栏与窄屏示意
 
 页头右栏（`md-*-head-side` / `md-page-head-actions` 里的监看、图例、索引、读数卡）窄屏怎么排只有这一套规则，新增仪器页 / 重构设计板都按它做：

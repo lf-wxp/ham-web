@@ -1649,15 +1649,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
 
   /* ---------- 首屏 ---------- */
   /* 设计稿的首屏不是一整块「海报带」，而是页面顶部一组两栏 + 一条橙线。
-     去掉旧版首屏的渐变底与底边线，只留主视觉自己的极光。 */
-  /* 首屏底部有可展开的版本下拉：`.md-hero-band` 的 `overflow: hidden` / `isolation: isolate`
+     不铺实心底：站点级极光与动态背景（静默频段）要透上来，只留主视觉自己的极光。
+     首屏底部有可展开的版本下拉：`.md-hero-band` 的 `overflow: hidden` / `isolation: isolate`
      会裁掉并困住 BAND 行的绝对定位浮层（触发器已在首屏底边，面板必须能伸进下方内容区）。
      极光仍在 `.md-home-art` 内，首屏本身不需要裁切。 */
   .md-hero-band.md-home-hero {
     overflow: visible;
     isolation: auto;
     border-bottom: 0;
-    background: var(--md-bg);
+    background: transparent;
     line-height: 1.55;
   }
 

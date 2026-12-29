@@ -1,4 +1,4 @@
-//! 现代风设置面板：风格 / 语言 / 主题 / 动效 / 页面自测题 / 数据备份，右侧抽屉 + 行式设置。
+//! 现代风设置面板：风格 / 语言 / 主题 / 动效 / 背景 / 页面自测题 / 数据备份，右侧抽屉 + 行式设置。
 //!
 //! 与像素风的 `SettingsDialog` 是两份实现（这是双设计系统的正常状态，不是重复代码）：
 //! 像素版是居中对话框 + 配色方案九宫格，现代版是右侧抽屉。两套共享同一份偏好存储
@@ -10,6 +10,7 @@
 //! 底部固定数据端口，上下端盖不随内容滚动。样式落点在 `style/modern/kit/01-base.css`
 //! 的 `.md-settings-*`。
 
+use ham_web_core::live_bg::LiveBgPref;
 use ham_web_core::ui_style::UiStyle;
 use leptos::prelude::*;
 
@@ -169,6 +170,23 @@ pub fn ModernSettings(open: RwSignal<bool>) -> impl IntoView {
                 </div>
                 <p class="md-muted md-sm md-settings-hint">
                   {move || t("shell.settings-bg-grid-hint")}
+                </p>
+                <div class="md-settings-row">
+                  <span>{move || t("shell.settings-live-bg")}</span>
+                  <ChipGroup
+                    value=Signal::derive(move || prefs.live_bg().as_str().to_owned())
+                    on_change=Callback::new(move |v: String| {
+                      prefs.set_live_bg(LiveBgPref::parse(&v));
+                    })
+                    aria_label=Signal::derive(move || t("shell.settings-live-bg"))
+                  >
+                    <Chip value="auto">{move || t("shell.settings-live-bg-auto")}</Chip>
+                    <Chip value="full">{move || t("shell.settings-live-bg-full")}</Chip>
+                    <Chip value="off">{move || t("shell.settings-live-bg-off")}</Chip>
+                  </ChipGroup>
+                </div>
+                <p class="md-muted md-sm md-settings-hint">
+                  {move || t("shell.settings-live-bg-hint")}
                 </p>
                 <div class="md-settings-row">
                   <span>{move || t("shell.settings-topic-quiz")}</span>

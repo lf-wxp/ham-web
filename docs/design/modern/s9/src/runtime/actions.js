@@ -338,6 +338,14 @@ S9.onAction = (act, el, ev) => {
       if (s.drawerOpen) S9.openDrawer();
       S9.toast(s.topicQuiz ? '页面自测题 · 开启' : '页面自测题 · 关闭');
       break;
+    case 'live-bg': {
+      const next = el.dataset.live;
+      s.liveBg = next === 'full' || next === 'off' ? next : 'auto';
+      S9.syncChrome();
+      if (s.drawerOpen) S9.openDrawer();
+      S9.toast(next === 'off' ? '动态背景 · 静默' : next === 'full' ? '动态背景 · 完整' : '动态背景 · 自动');
+      break;
+    }
     case 'theme': {
       const next = s.theme === 'dark' ? 'light' : 'dark';
       const root = document.documentElement;

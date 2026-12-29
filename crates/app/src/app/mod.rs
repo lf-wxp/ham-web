@@ -67,6 +67,14 @@ pub fn App() -> impl IntoView {
       <UpdateNotices />
       // 真机测量面板：只在地址带 `?perf=1` 的会话里出现（见 `perf_hud.rs`）。
       <crate::perf_hud::PerfHud />
+      // 现代风全站动态背景（静默频段）：固定装饰层 + 档位控制器。挂在路由子树之外，
+      // 不随换页重建；只在现代风渲染（像素风下连 `.md-live-bg` 节点都不存在，守双皮肤隔离），
+      // 风格信号变化时随闭包重跑卸载 / 重挂，卸载会摘掉写在 `<html>` 上的档位与暂停属性。
+      {move || {
+        crate::kit::is_modern().then(|| {
+          view! { <crate::kit_modern::LiveBackground /> }
+        })
+      }}
       <Navigation />
       <MainContent />
       <RouteTransition />

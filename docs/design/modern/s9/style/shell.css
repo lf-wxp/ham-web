@@ -180,10 +180,9 @@
   --canvas-pad-x: 24px;
   --page-pad-x: 24px;
   padding: 0 var(--canvas-pad-x) 24px;
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0),
-    linear-gradient(var(--bg), var(--bg));
-  background-size: 24px 24px, 100% 100%;
+  /* 只铺 24px 点阵，不铺实心底：底色交给 body 的 --bg，固定在底层的动态背景（.s9-live-bg）才透得出来。 */
+  background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 .s9-board {
   position: relative;
@@ -251,4 +250,144 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 
 @media (max-width: 1350px) {
   .s9-bar-tools > .s9-tool:nth-child(-n+3) { display: none; }
+}
+
+/* ---------- 站点动态背景：静默频段（与产品 md-live-bg 同源） ----------
+   全屏极光保持静态，这里只动细线和小环；固定在画布底层（画布只铺点阵、底色让给 body 的 --bg）。
+   html[data-live-bg] 是生效档位（full / lite / static，由 S9.liveBgTier 解析），
+   html[data-live-bg-pref] 是设置抽屉偏好（auto / full / off）：full 全开；lite 只留前两条弧线、更慢更淡；
+   static 整层不画（偏好关闭、动效降级 / 系统减少动效、做题板）。浅色只留一条极淡弧线；打印隐藏。
+   时长取 tokens.css 的 --dur-live-*，与产品同名 token 取值一致。 */
+.s9-live-bg { display: none; }
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace {
+  position: absolute;
+  top: 15vh;
+  left: -25%;
+  width: 150%;
+  height: 72px;
+  border-top: 1px solid color-mix(in srgb, var(--blue) 38%, transparent);
+  border-radius: 50%;
+  opacity: .72;
+  animation: s9-live-drift var(--dur-live-trace-a) var(--ease) infinite alternate;
+  animation-delay: -30s;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b'] {
+  top: 54vh;
+  left: -35%;
+  width: 170%;
+  height: 120px;
+  border-top-color: color-mix(in srgb, var(--violet) 30%, transparent);
+  animation-duration: var(--dur-live-trace-b);
+  animation-delay: -70s;
+  animation-direction: alternate-reverse;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c'] {
+  top: auto;
+  bottom: 7vh;
+  height: 88px;
+  border-top-color: color-mix(in srgb, var(--blue) 26%, transparent);
+  animation-duration: var(--dur-live-trace-c);
+  animation-delay: -15s;
+}
+
+/* 轻动档：只留前两条弧线，放慢并压淡；去掉第三条、扫描与脉冲。 */
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='a'],
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b'] {
+  opacity: .55;
+  animation-duration: var(--dur-live-trace-lite);
+}
+
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='c'],
+html[data-anim='on'][data-live-bg='lite'] .s9-live-sweep,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-ping {
+  display: none;
+}
+
+@keyframes s9-live-drift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(2.5%); }
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 100%;
+  border-left: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  background: linear-gradient(
+    to left,
+    transparent 0%,
+    color-mix(in srgb, var(--blue) 8%, transparent) 50%,
+    color-mix(in srgb, var(--blue) 28%, transparent) 100%
+  );
+  opacity: .42;
+  animation: s9-live-sweep var(--dur-live-sweep) linear infinite;
+  animation-delay: -45s;
+}
+
+@keyframes s9-live-sweep {
+  from { transform: translateX(102vw); }
+  to { transform: translateX(-96px); }
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
+  position: absolute;
+  top: 18%;
+  left: 8%;
+  width: 120px;
+  height: 120px;
+  border: 1px solid color-mix(in srgb, var(--blue) 58%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: s9-live-ping var(--dur-live-ping) var(--ease-out) infinite;
+  animation-delay: -9s;
+}
+
+@keyframes s9-live-ping {
+  0% { transform: scale(.55); opacity: 0; }
+  3% { opacity: .55; }
+  24% { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (min-width: 1024px) {
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
+    top: auto;
+    left: auto;
+    right: 10%;
+    bottom: 16%;
+  }
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-sweep,
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-ping,
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b'],
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c'] {
+  display: none;
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a'] {
+  border-top-color: color-mix(in srgb, var(--blue) 20%, transparent);
+  opacity: .5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg { display: none; }
+}
+
+@media print {
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg { display: none; }
 }

@@ -177,6 +177,11 @@ S9.drawerHtml = () => {
           <div class="s9-drawer-row"><span>深色 RX / 浅色 TX</span>${F.switch('theme', S9.state.theme === 'light', 'DARK', 'LIGHT')}</div>
           <div class="s9-drawer-row"><span>动效降级 1ms</span>${F.switch('reduce', !!S9.state.reduce, 'OFF', 'ON')}</div>
           <div class="s9-drawer-row"><span>24px 网格标注</span>${F.switch('grid', !!S9.state.grid, 'OFF', 'ON')}</div>
+          <div class="s9-drawer-row"><span>动态背景</span>${F.chips([
+            { text: '自动', data: { live: 'auto' }, on: (S9.state.liveBg || 'auto') === 'auto' },
+            { text: '完整', data: { live: 'full' }, on: S9.state.liveBg === 'full' },
+            { text: '静默', data: { live: 'off' }, on: S9.state.liveBg === 'off' },
+          ], { act: 'live-bg' })}</div>
           <div class="s9-drawer-row"><span>页面自测题</span>${F.switch('topic-quiz', !!S9.state.topicQuiz, 'OFF', 'ON')}</div>
         `)}
         ${S9.drawerModule('04', '配色方案 / COLOR SCHEME', String(S9.state.scheme || 'classic').toUpperCase(), `

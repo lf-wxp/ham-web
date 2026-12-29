@@ -290,6 +290,11 @@
   "shell.settings-motion-hint": "关闭所有过渡与循环动画；系统开启「减少动态效果」时始终静态。",
   "shell.settings-bg-grid": "背景网格",
   "shell.settings-bg-grid-hint": "页面底色铺上设计板的 24px 点阵与正交参考线；只在现代风生效。",
+  "shell.settings-live-bg": "动态背景",
+  "shell.settings-live-bg-auto": "自动",
+  "shell.settings-live-bg-full": "完整",
+  "shell.settings-live-bg-off": "静默",
+  "shell.settings-live-bg-hint": "无线电主题的底纹动效。「自动」按设备与电量在完整 / 轻动 / 静止间切换，做题页不显示；系统减少动态效果、动效降级、省流或慢网时始终静止。「完整」可覆盖自动档对设备和电池的降档。",
   "shell.settings-topic-quiz": "页面自测题",
   "shell.settings-topic-quiz-hint": "在知识页面底部显示「自测 3 题」；关闭后不再展示，也不再加载题库。"
 }

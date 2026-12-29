@@ -132,7 +132,9 @@ html[data-ui-style="modern"]:not(.dark) body::after {
   opacity: 0.02;
 }
 
-html[data-ui-style="modern"]:not(.dark) .md-hero-band {
+/* 首页首屏不铺实心底（见 `01-base.css` 的 `.md-hero-band.md-home-hero`）：站点级极光与
+   动态背景（静默频段，`105-live-bg.css`）都要在首屏透出来，与其余现代页面同一套底子。 */
+html[data-ui-style="modern"]:not(.dark) .md-hero-band:not(.md-home-hero) {
   background: var(--md-bg);
 }
 
