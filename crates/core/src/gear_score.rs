@@ -1036,7 +1036,7 @@ mod tests {
       traces[1].values,
       radar_values(
         &axes,
-        &models[0],
+        models[0],
         &table("ft-710").with_user(ms.get("ft-710"))
       )
     );

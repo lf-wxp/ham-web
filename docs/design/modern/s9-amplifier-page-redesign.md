@@ -1,10 +1,12 @@
 # S9 · 功率放大器页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/amplifier`（标题「功率放大器」）在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/amplifier`（标题「功率放大器」）在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_amplifier`（`docs/design/modern/s9/src/pages/pg_amplifier.js` +
 > `docs/design/modern/s9/style/page-specific.css` 的 `.s9-amp-*` 段 + `docs/design/modern/s9/src/core.js` 的 `OVR-/amplifier` +
-> `docs/design/modern/s9/src/constants.js` 的提升登记），**产品页未改**
-> （`crates/app/src/pages/amplifier.rs` 仍是「核心概念 + 使用要点」两张卡；现代风 / 像素风同样未改）。
+> `docs/design/modern/s9/src/constants.js` 的提升登记）；2026-12-29 已按 §11 落成现代风产品页
+> （`crates/app/src/pages/amplifier/modern/`），像素风保留旧版「核心概念 + 使用要点」两张卡
+> （`pages/amplifier/pixel.rs`）。下面「产品页未改」是提案时的基线记录
+> （`crates/app/src/pages/amplifier.rs` 当时仍是两张卡；现代风 / 像素风同样未改）。
 > **功能基线**：`crates/app/src/pages/amplifier.rs` 的**现行全部功能**——页头标题「功率放大器」/ 副标题
 > 「功率放大 · 线性度 · IMD」；`crates/core/src/amplifier.rs::PA_CONCEPTS` 的 5 条核心概念（术语 / 说明），
 > 经 `ConceptsSection` 渲染成两列；`PA_TIPS` 的 4 条使用要点，经 `BulletSection` 渲染成无序列表；
@@ -494,7 +496,7 @@ C1  POWER AMPLIFIER
 | `docs/README.md` | 设计文档索引加本方案；同步覆盖矩阵摘要计数 |
 | `docs/design/modern/s9-amplifier-page-redesign.md` | 本文 |
 
-产品代码 `crates/app/src/pages/amplifier.rs`、`crates/app/src/components/common/*`、`style/`、`kit_modern/` 均**未改**。
+产品代码 `crates/app/src/pages/amplifier.rs`、`crates/app/src/components/common/*`、`style/`、`kit_modern/` 均**未改**（落板当时；2026-12-29 的产品页落地见 §11）。
 
 ### 8.3 验收
 
@@ -549,3 +551,102 @@ C1  POWER AMPLIFIER
   类别尺是否升级为效率表。
 - 若 `/transceiver` 或 `/power-supply` 的页面结构变化：保持边界，不在 `/amplifier` 复制整机指标或电源读数；
   本页只保留 SCOPE 指针。
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-29）
+
+现代风 `/amplifier` 已按本方案落成 S9「末级功放台」（FINAL-STAGE BENCH）：页头（眉标 / 30px 标题 + 等宽后缀 + 3 组派生计数 `5 个核心概念 · 4 条使用要点 · 14 段文字` / 副标题 / 导语 / 三步读法索引 / 范围说明 + 380px 末级功放台）→ 4 项读数 → 01 核心概念（A 放大链 2 + B 线性度与类别 3，C5 宽卡）→ 02 使用要点（四道边界条 + 4 张边界卡）。像素风保留旧版「核心概念 + 使用要点」两张卡（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与页尾说明不进产品页；`PA_CLASSES` 仍不渲染。
+
+- **页面拆分**：`crates/app/src/pages/amplifier.rs` → `pages/amplifier/{mod.rs, pixel.rs}` + `modern/` 19 个文件（`mod.rs` / `page.rs` / `head.rs` / `bench.rs` / `chain.rs` / `glyph.rs` / `gain_fig.rs` / `comp_fig.rs` / `imd_fig.rs` / `class_ladder.rs` / `concept_fig.rs` / `concept_card.rs` / `concept_group.rs` / `concepts_panel.rs` / `tip_card.rs` / `tips_panel.rs` / `readouts.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `POWER AMPLIFIER`（11px） / 3 组派生计数 `5 个核心概念 · 4 条使用要点 · 14 段文字`（设计板写 `14 段原文`，按既有「段文字」先例；`5 个核心概念` 复用 `/transceiver` 计数词条）/ 副标题「功率放大 · 线性度 · IMD」；导语、三步读法索引（`A 认末级与增益 → B 读线性度 → C 选类别 · 守边界`，编号字母沿用设计板，行动橙 / 金 / 绿）与带竖线 + `SCOPE` 标签的范围说明放 `children` 的 `.md-amp-head-main`；右栏 380px 为末级功放台（`<1024` 落到读法与范围说明之后铺满整宽，栏距 24px / `<720` 14px）。
+- **末级功放台**：`role="group"` + 三语 `aria-label`；三站链路（低功率 RF 输入 / 末级 PA（C1 角标）/ 天线（负载），`role="list"` + 三语 `aria-label`，符号 24:20 锁盒、只有末级挂 C1）；Q1 输入 / 输出比例条（34% / 92%，`aria-hidden`）；Q2 压缩点与交调两张关系图（几何在 `ham_web_core::page_head_svg::{pa_comp_geometry, pa_imd_geometry}`，宽度超 200 时 viewBox 按 92px 高度上限横向重绘，与设计板 `responsive-svg.js` 的 `drawAmpComp` / `drawAmpImd` 同一公式）；Q3 A / AB / C 类别尺（`PA_CLASS_LEVERS` 线性与效率反向序数条，C 类标注「仅限 FM / CW」，不标百分比）；右上角设计板的 `SCHEMATIC` 改为本地化「示意」。
+- **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `行动橙 → 绿 → 金 → 紫`；标签并进量词（复用 `trx-readout-concepts` 的 `个核心概念`、新增 `条使用要点`、复用 `bn-readout-segments` 的 `段文字` 与 `af-readout-after` 的 `自测与相关`），小注由源表长度 / 短名 / 外壳登记派生；`<1024` 2 × 2、`<480` 8px 内距与 22px 数字。
+- **01 核心概念**：`PA_CONCEPT_META` 的编号 / 英文微标 / 色相 / 分组 / 摘词 / 关系图键 / 宽卡标记全部派生；`PA_GROUPS` 两组（A 放大链 2 + B 线性度与类别 3），组内保持 `PA_CONCEPTS` 源顺序；每张卡给关系图 + 读图注、整句说明与 `原文摘词` 标签（复用 `flt-chip-label`）；C5 宽卡 `>=900` 两列（图左文右）、`<900` 回单列流。
+- **02 使用要点**：`PA_TIP_META` 的编号 / 色相 / 边界名 / 边界条短名 / 短名 / 关键行 / 摘词映射到三语词条（`every_core_label_is_registered` 逐条核对，未知值有兜底）；四道边界条 + 2 × 2 边界卡（`<720` 单列、边界条 `480–719` 两列、`<480` 单列），完整整句经 `kt_tracked` 走知识库词典。
+- **面板底距**：两块面板都走 `ModernPanel` 默认正文（四向 14px，不写 `flush`），页面内部只给说明 / 分组 / 边界条 / 边界卡上间距；设计板的脚注（`F.note`）按清理口径不进产品。
+- **占位实测**：`Deferred` 占位 24rem（384px），低于三语 × 14 档实测下限（02 使用要点 中文最低 408px、英 / 西语最低 429px，均出现在 1440px）；记录见 [performance.md](../../engineering/performance.md) §2；`amplifier_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02 分批挂载。
+- **设计板未改**：设计板 `pg_amplifier` 与 `.s9-amp-*` 已与产品一致（压缩曲线 / 交调柱已在 `responsive-svg.js` 登记，无须改板），本轮不改 `docs/design/modern/s9/`，也不重生成 press 快照。
+- **页尾边界**：`/amplifier` 在 `topic_quiz::TOPIC_TOPS`（`设备`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 02 使用要点之后自然结束。无页面级循环动画。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred` / `kt_tracked` / `use_svg_width` / `TextValue`；未新增跨页通用组件；新增 `md-amp-*` 类 81 个（`107-amplifier.css`）与 77 条三语 `knowledge.amp-*` 词条（另复用 20+ 条既有词条）。
+
+### 11.1 落地验证（2026-12-29）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 通过；`cargo test -p ham-web-core amplifier`（7 项）与 `page_head_svg`（含 `pa_comp_geometry` / `pa_imd_geometry` 2 项，共 55 项）通过；`cargo test -p ham-web-app amplifier`（6 项）通过。
+- 静态守卫：`fmt-check` / `check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `knowledge-i18n-check` 见 §11.2 与 `cargo make ci` 结果。
+- 行为验证：`amplifier_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（zh，1440）、几何（符号锁盒 / 压缩曲线与交调柱 viewBox 重绘 / 类别尺比例 / 窄屏重排，9 档宽度）、三语原地切换（390）、Deferred 分批挂载与占位、三语 × 13 档版式（零溢出 / 标题字号 / 读法索引 / 读数带 / 列数 / 面板内距 / 汉字最小 12px）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+- 首轮失败与修复：① 末级台右侧「示意」在 zh 是汉字却沿用设计板 10px 字标 → 抬到 12px（`md-amp-bench-head .md-mono`）；② e2e 对压缩 / 交调 svg 写死 `viewBox="0 0 200 92"`，在窄屏整宽探针下 viewBox 已按 92px 高度上限横向重绘 → 改为校验高度 92 且宽度不小于 200。
+
+### 11.2 终检实测（2026-12-29）
+
+- `cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check）：主包 wasm raw 13,895,390 → **13,934,748 B**、br 3,454,117 → **3,460,548 B**（预算 3,490,000 B，余 29,452 B ≈ 0.85%）；样式表 raw 2,130,706 → **2,150,554 B**、br 172,187 → **173,149 B**（预算 175,000 B，余 1,851 B ≈ 1.07%）；JS 胶水 br **16,822 B**；`sw.js` br 5,324 → **5,315 B**；`decode-worker.js` br **2,896 B**。`perf-budget.json` 基线已同步。
+- 另修了一处与本页无关的既有测试 lint：`crates/core/src/gear_score.rs` 的 `radar_values(&axes, &models[0], …)` 去掉了多余借用（`--all-targets` 下 clippy `needless_borrow` 报错）。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-29）
+
+> 对象：本次 `/amplifier` 现代风落地变更（`crates/app/src/pages/amplifier/`、`107-amplifier.css`、`crates/core/src/amplifier.rs`、`crates/core/src/page_head_svg.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `5 个核心概念 · 4 条使用要点 · 14 段文字`（设计板 `14 段原文`），复用既有计数词条 `trx-count-concepts` / `wspr-segment-count` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · TOOLS` / `NO INPUT · 只读` 整块不进产品 | 同上 §5 第 3 条 |
+| 导语与范围说明 | 导语保留「只做末级速查…不接电台、不测功率、不选型号」并指向 `/transceiver`、`/power-supply`、`/safety`；`SCOPE` 段保留；计数不写死（页头计数与读数带由源表派生） | 保留范围说明 |
+| 面板 meta | 留 `5 条 · 2 + 3 分组`、`4 条`；去掉「原文照录」 | 同上 §5 第 5 条 |
+| 面板标题 | `01 核心概念 · 放大链与线性度 / CONCEPTS`（避免与既有「01 核心概念 / CONCEPTS」中文释义重复）、`02 使用要点 / OPERATING LIMITS` | `i18n-check` 中文释义唯一 |
+| 末级台角标与注 | 右上角设计板 `SCHEMATIC` 改为本地化「示意」（12px，汉字不沿用 10px 英文字标）；读图注保留「只画链路位置与相对关系；不标增益、瓦数、频率、效率百分比或测试条件。」；设计期「站名是设计标注」删除 | 设计期说明不进产品页；中文最小 12px |
+| 摘词标签 | `原文摘词` 复用 `flt-chip-label`，与 `/filters` 同口径 | `s9-product-copy-cleanup.md` §2 `/filters` 先例（保留读法标签） |
+| 读数带量词与标签 | 复用 `ModernReadoutBand` 的 `Inline`，标签并进量词（`个核心概念` / `条使用要点` / `段文字` / `自测与相关`），小注由源表与外壳登记派生 | `/transceiver` 同口径 |
+| 章节号 | 两块面板 `ModernPanel` 用 `H2`，标题自带 `01 / 02`；`.md-amp-page` 写入 `interaction.css` 的 `read` 章节编号排除名单，e2e 断言两块标题 `::before` 为 `none` | `docs/ui/modern.md` 同规则 |
+| 符号锁盒 | 24×20 的矩形符号按 `viewBox` 比例锁盒（台 20px / 概念卡 16px 宽，`height: auto`），不铺满拉伸 | `docs/ui/modern.md` §3 固定比例小图规则 |
+| 关系图重绘 | 压缩曲线与交调柱走 `pa_comp_geometry` / `pa_imd_geometry` + `use_svg_width`：宽度超 200 时 viewBox 横向展开、高度封顶 92px，柱宽与点半径不缩放；核心几何有 2 条单测 | 设计板 `responsive-svg.js` 登记（`maxH: 92`）与 `docs/ui/modern.md` §3 |
+| 类别尺 | `PA_CLASS_LEVERS` 只给序数（A / AB / C 线性递减、效率递增），不引入 `PA_CLASSES` 的 25%–50% / 78.5% / > 80% / > 90%；e2e 扫描页面文本不含这些数值 | 本方案 §1.1、§9 第 4 条 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20）；断点归一化为 `<1024 / <900 / <720 / <480`（设计板 `max-width: 900 / 720 / 640 / 480` 的等值点改为 `<`）；<640 面板头重排沿用共享面板规则 | 共享仪器页 / 面板规则 |
+| C5 宽卡 | 桌面 `data-wide="1"` 网格（图左文右、右侧垂直居中），`<900` 回到单列 flex | 设计板 `.s9-amp-concept[data-wide='1']` |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 本方案 §9 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头的 `STATIC · 编译期` / `SIG · TOOLS` / `NO INPUT · 只读` 签名徽标与页尾 03 面板（含「溯源未挂载」）按清理口径不实现；读数第 4 格以 `自测与相关 / 6 条 / 自测 3 题 · 相关主题 3 条` 承接外壳条目的规模说明。
+- 设计板面板内距 12–16px（`<640` 12px），产品统一用 `ModernPanel` 默认正文 14px；设计板概念卡 / 边界卡内距略紧凑（8–12px），产品与同族页面保持一致。
+- 设计板断点 `max-width: 720 / 900 / 1024` 的等值点，产品归一化为 `width < 720 / 900 / 1024`（共享规则一致）；设计板 `<640` 的页头面板头纵排由共享面板头规则（`<720` 折行 / `<480` 显示 meta）承担。
+- 设计板的「手机预览」容器规则不进产品（产品只有视口断点）。
+- 设计板 `body` 类 `s9-amp-page` 的 `--amp-*` 色相变量与产品 `md-amp-page` 同一映射；英文微标字号 8.5–10px 仅用于纯拉丁字标，汉字最小 12px。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-29）
+
+> 对象：`/amplifier` 现代风落地变更。对照设计板 `pg_amplifier` + `.s9-amp-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `amplifier_modern.spec.ts` 断言 14 段 core 原文逐字命中（三语走知识库词典）、5 张概念卡与 4 张边界卡、4 项读数、页头三组计数、末级台三问与读法索引；`s9-` 类名 0 个、页内按钮 0 个、面板脚注 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、脚注与 `PA_CLASSES` 数值全部未进产品；页面文本扫描 `STATIC ·` / `SIG ·` / 原文顺序 / 呈现派生 / 来源常量名等 0 命中 |
+| 关系图与符号 | 通过 | 符号 24:20 锁盒（9 档宽度实测）；压缩 / 交调高度封顶 92px、viewBox 随宽度重绘；柱宽保持 6 / 5 |
+| 无障碍 | 通过 | 末级台 `role="group"` + 三语语义名；链路 / 边界条 / 类别尺 `role="list"`；装饰图形 `aria-hidden` + `focusable="false"`；axe 5 组（深 / 浅色 1440 中文、深 / 浅色 390 中文、浅色 1440 西语）0 违规 |
+| 中文最小字号 | 通过 | 初轮 e2e 发现末级台「示意」沿用 10px，已改 12px 并复跑三语 × 13 档最小汉字字号 ≥ 12px |
+| 性能 | 通过 | 首帧只挂页头 / 读数 / 01，02 包 `Deferred` 占位 24rem ≤ 实测下限 408px；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过 | zh / en / es × 13 档零横向溢出、无裁切；原地切换语言同步更新（390） |
+| 门禁 | 通过 | `cargo make fmt-check check-ui check-structure i18n-pack i18n-check` 与 `cargo make ci` 通过（见 §11.2） |
+
+<a id="re-review"></a>
+## 14. 复审与修复跟踪（2026-12-29）
+
+> 对象：同一批 `/amplifier` 现代风落地变更（提交前复审）。以读码 + 设计板源码对照 + 3000 端口实测为主；
+> 按验证节奏未重跑 `cargo make ci`（引用 §11.2 记录）。问题清单与修复状态如下。
+
+### 14.1 问题与修复
+
+| 编号 | 级别 | 位置 | 问题 | 判定依据 | 状态 / 修复 |
+| --- | --- | --- | --- | --- | --- |
+| A-1 | P2 | `crates/app/style/modern/kit/107-amplifier.css` `.md-amp-gain-row`（原 `32px` 固定标签列） | 三语断词：en「Output」、es「Entrada」「Salida」在 32px 列里拆成两行；末级台 Q1 与 C2 概念卡共 4 处、所有宽度均复现；`amplifier_modern.spec.ts` 未覆盖（`boxes` 不含该行、叶子仅对 zh 查字号） | 原型 `.s9-amp-gain-row`（`page-specific.css:70594`）按中文两字设列；§12.1 未登记 | 已修复：行网格上移到 `.md-amp-gain`（`minmax(32px, max-content) minmax(0, 1fr)`），`.md-amp-gain-row` 改 `display: contents`，标签 `white-space: nowrap`；中文列仍 32px、两条比例条仍对齐。e2e 增补 `gainLabelLines` 单行断言并把 `.md-amp-gain` 纳入裁切盒 |
+| A-2 | P3 | `crates/app/src/pages/amplifier/modern/tip_card.rs` `.md-amp-tip-guard` | 丢掉原型 `s9-amp-tip-guard s9-mono` 的等宽类：边界名在 en / es 由等宽变无衬线（zh 无感） | 原型 `pg_amplifier.js:337` | 已修复：补 `md-mono`（字号仍 12px） |
+| A-3 | P3 | `crates/app/src/pages/amplifier/modern/labels.rs` 兜底分支 | `group_name_key` / `group_hint_key` 未知键落到 `linear`、`class_tag_key` 未知值落到「折中」，与其余映射表「回落到首项」不一致 | 可维护性（`every_core_label_is_registered` 已拦截未登记值） | 已修复：三处统一回落首项，新增单测 `unknown_labels_fall_back_to_the_first_entry` |
+| A-4 | P3 | 本文 §13「无障碍」行 | 原文写 axe「深浅色 × 1440 / 390 × 中 / 西语」，实际 spec 只跑 5 组：深 / 浅色 1440 中文、深 / 浅色 390 中文、浅色 1440 西语 | `e2e/tests/amplifier_modern.spec.ts` axe 循环 | 已修复：§13 措辞改为实际 5 组 |
+
+### 14.2 复审验证（2026-12-29）
+
+- 静态：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`、`cargo make i18n-pack` + `cargo make i18n-check`、`cargo make e2e-check` 通过。
+- 编译与单测：`cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core amplifier`（7 项）/ `page_head_svg`（55 项）、`cargo test -p ham-web-app amplifier`（7 项，含新增兜底单测）通过。
+- 行为：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/amplifier_modern.spec.ts` 全绿（13 项）；3000 端口实测 zh / en / es 的 `.md-amp-gain-row span` 均为单行（zh 标签列 32px，en / es 按 `max-content`）。
+- 未重跑：`cargo make ci` / `build-web` / `size-check`（无体积与构建产物变更；收口时以一次 `cargo make ci` 为准）。

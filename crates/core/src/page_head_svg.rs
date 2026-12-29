@@ -2963,6 +2963,125 @@ pub fn mlab_bench_geometry(display_width: f64, labels: &MlabBenchLabels<'_>) -> 
   }
 }
 
+// ---------------------------------------------------------------------------
+// 功率放大器：1dB 压缩曲线与交调柱
+// ---------------------------------------------------------------------------
+
+/// 压缩曲线与交调柱原稿 viewBox 宽高（与设计板 `.s9-amp-comp` / `.s9-amp-imd` 一致）。
+pub const PA_FIG_VIEW_WIDTH: f64 = 200.0;
+/// 原稿 viewBox 高度。
+pub const PA_FIG_VIEW_HEIGHT: f64 = 92.0;
+/// 显示高度上限：宽容器下曲线高度不变，横轴向右延伸。
+pub const PA_FIG_MAX_HEIGHT: f64 = 92.0;
+
+/// 功放关系图（压缩曲线 / 交调柱）的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct PaFigGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 1dB 压缩曲线：虚线为线性延长、实线为实际增益，末端差 1 dB 即压缩点。
+///
+/// 宽度超过 200 时按 92px 高度上限横向展开：右端延伸到 `vw - 10`，曲线与 1 dB
+/// 差标记按同一横向比例缩放，线宽与点半径不变；只画方向，不标 dB 值或频率。
+#[must_use]
+pub fn pa_comp_geometry(display_width: f64) -> PaFigGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    PA_FIG_VIEW_WIDTH,
+    PA_FIG_VIEW_HEIGHT,
+    PA_FIG_MAX_HEIGHT,
+  );
+  let right = num(vw - 10.0);
+  let k = (vw - 10.0 - 12.0) / 178.0;
+  let x = |value: f64| num(12.0 + (value - 12.0) * k);
+  let markup = format!(
+    concat!(
+      r#"<path class="md-amp-comp-axis" d="M12 82H{right}M12 10V82"></path>"#,
+      r#"<path class="md-amp-comp-ideal" d="M12 74L{right} 22" stroke-dasharray="4 4"></path>"#,
+      r#"<path class="md-amp-comp-actual" d="M12 74L{x110} 45C{x140} 38 {x165} 35 {right} 38"></path>"#,
+      r#"<circle class="md-amp-comp-dot" cx="{right}" cy="38" r="2.8"></circle>"#,
+      r#"<path class="md-amp-comp-gap" d="M{x186} 24V37"></path>"#,
+    ),
+    right = right,
+    x110 = x(110.0),
+    x140 = x(140.0),
+    x165 = x(165.0),
+    x186 = x(186.0),
+  );
+  PaFigGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(PA_FIG_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+/// 交调柱：灰柱 = 多信号，紫柱 = 输出，金柱 = 交调产物；只画相对高度。
+///
+/// 宽度超过 200 时按 92px 高度上限横向展开：柱宽与高度不变，柱心按横向比例
+/// 铺开，箭头与柱头同比例移动；不标频率、幅度或测试条件。
+#[must_use]
+pub fn pa_imd_geometry(display_width: f64) -> PaFigGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    PA_FIG_VIEW_WIDTH,
+    PA_FIG_VIEW_HEIGHT,
+    PA_FIG_MAX_HEIGHT,
+  );
+  let right = num(vw - 10.0);
+  let k = (vw - 10.0 - 12.0) / 178.0;
+  let bar = |x0: f64, y: f64, w: f64, h: f64| {
+    let center = x0 + w / 2.0;
+    format!(
+      r#"<rect x="{}" y="{}" width="{}" height="{}" rx="1"></rect>"#,
+      num(12.0 + (center - 12.0) * k - w / 2.0),
+      num(y),
+      num(w),
+      num(h)
+    )
+  };
+  let x1 = num(12.0 + (52.0 - 12.0) * k);
+  let x2 = num(12.0 + (74.0 - 12.0) * k);
+  let x2_head = num(12.0 + (74.0 - 12.0) * k - 2.0);
+  let in_bars = format!(
+    "{}{}",
+    bar(22.0, 38.0, 6.0, 40.0),
+    bar(36.0, 46.0, 6.0, 32.0)
+  );
+  let out_bars = format!(
+    "{}{}",
+    bar(104.0, 30.0, 6.0, 48.0),
+    bar(132.0, 36.0, 6.0, 42.0)
+  );
+  let product_bars = format!(
+    "{}{}{}",
+    bar(90.0, 64.0, 5.0, 14.0),
+    bar(118.0, 60.0, 5.0, 18.0),
+    bar(152.0, 68.0, 5.0, 10.0)
+  );
+  let markup = format!(
+    concat!(
+      r#"<path class="md-amp-imd-axis" d="M12 78H{right}"></path>"#,
+      r#"<g class="md-amp-imd-in">{in_bars}</g>"#,
+      r#"<path class="md-amp-imd-arrow" d="M{x1} 58H{x2}" stroke-linecap="round"></path>"#,
+      r#"<path class="md-amp-imd-arrowhead" d="M{x2_head} 54l6 4-6 4" stroke-linecap="round" stroke-linejoin="round"></path>"#,
+      r#"<g class="md-amp-imd-out">{out_bars}</g>"#,
+      r#"<g class="md-amp-imd-products">{product_bars}</g>"#,
+    ),
+    right = right,
+    x1 = x1,
+    x2 = x2,
+    x2_head = x2_head,
+    in_bars = in_bars,
+    out_bars = out_bars,
+    product_bars = product_bars,
+  );
+  PaFigGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(PA_FIG_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -4799,5 +4918,89 @@ mod tests {
       wide.markup,
       mlab_bench_geometry(350.0, &mlab_labels()).markup
     );
+  }
+
+  #[test]
+  fn pa_comp_geometry_keeps_natural_layout_and_stretches_when_wide() {
+    // 窄于 200px 时保持原稿坐标系，等比缩小而不拉伸。
+    let base = pa_comp_geometry(160.0);
+    assert_eq!(base.view_box, "0 0 200 92");
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-amp-comp-axis" d="M12 82H190M12 10V82"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path class="md-amp-comp-ideal" d="M12 74L190 22" stroke-dasharray="4 4"></path>"#
+    ));
+    assert!(base.markup.contains(
+      r#"<path class="md-amp-comp-actual" d="M12 74L110 45C140 38 165 35 190 38"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-amp-comp-dot" cx="190" cy="38" r="2.8"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-amp-comp-gap" d="M186 24V37"></path>"#)
+    );
+    assert_eq!(pa_comp_geometry(0.0), base);
+    assert_eq!(pa_comp_geometry(f64::NAN), base);
+    assert_eq!(pa_comp_geometry(200.0).view_box, "0 0 200 92");
+
+    // 宽到 400px：高度封顶 92，viewBox 宽 400，右端与 1 dB 差标记按比例右移。
+    let wide = pa_comp_geometry(400.0);
+    assert_eq!(wide.view_box, "0 0 400 92");
+    assert!(wide.markup.contains(r#"d="M12 82H390M12 10V82""#));
+    assert!(wide.markup.contains(r#"d="M12 74L390 22""#));
+    assert!(wide.markup.contains(r#"cx="390" cy="38""#));
+    let k = (390.0 - 12.0) / 178.0;
+    let gap_x = num(12.0 + (186.0 - 12.0) * k);
+    assert!(wide.markup.contains(&format!(r#"d="M{gap_x} 24V37""#)));
+    assert!(wide.markup.contains(r#"r="2.8""#));
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn pa_imd_geometry_keeps_bar_sizes_and_spreads_them_when_wide() {
+    let base = pa_imd_geometry(200.0);
+    assert_eq!(base.view_box, "0 0 200 92");
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect x="22" y="38" width="6" height="40" rx="1"></rect>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect x="90" y="64" width="5" height="14" rx="1"></rect>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-amp-imd-axis" d="M12 78H190"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-amp-imd-arrow" d="M52 58H74" stroke-linecap="round"></path>"#)
+    );
+    assert_eq!(pa_imd_geometry(0.0), base);
+    assert_eq!(pa_imd_geometry(f64::NAN), base);
+
+    let wide = pa_imd_geometry(400.0);
+    assert_eq!(wide.view_box, "0 0 400 92");
+    let k = (390.0 - 12.0) / 178.0;
+    let first_x = num(12.0 + (25.0 - 12.0) * k - 3.0);
+    assert!(wide.markup.contains(&format!(
+      r#"<rect x="{first_x}" y="38" width="6" height="40" rx="1"></rect>"#
+    )));
+    // 七根柱（2 + 2 + 3）柱宽与高度都不随宽度缩放。
+    assert_eq!(wide.markup.matches("<rect ").count(), 7);
+    assert_eq!(wide.markup.matches(r#"width="6""#).count(), 4);
+    assert_eq!(wide.markup.matches(r#"width="5""#).count(), 3);
+    assert_ne!(wide.markup, base.markup);
   }
 }
