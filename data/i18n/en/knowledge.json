@@ -4407,5 +4407,99 @@
   "knowledge.pws-tag-headroom": "20% headroom",
   "knowledge.pws-tag-gauge": "Wire gauge",
   "knowledge.pws-tag-crimp": "Crimping",
-  "knowledge.pws-tag-drop-heat": "Drop and heating"
+  "knowledge.pws-tag-drop-heat": "Drop and heating",
+  "knowledge.trx-kicker": "EQUIPMENT / TRANSCEIVER",
+  "knowledge.trx-title-en": "TRANSCEIVER",
+  "knowledge.trx-count-metrics": {
+    "one": "{} receiver metric",
+    "other": "{} receiver metrics"
+  },
+  "knowledge.trx-count-concepts": {
+    "one": "{} key concept",
+    "other": "{} key concepts"
+  },
+  "knowledge.trx-count-tips": {
+    "one": "{} buying point",
+    "other": "{} buying points"
+  },
+  "knowledge.trx-intro": "Quick reference only: first read the {} receiver metrics by meaning and effect, then place the {} key concepts on the RX and TX chains (superheterodyne, image frequency, final amplifier, SWR protection), and finally pick a radio using the {} buying points. This page does not connect to a radio, measure power, or list models or prices; receiver-spec details belong to /receiver, power amplifiers to /amplifier, SDR to /sdr, and reviews and buying to /gear.",
+  "knowledge.trx-readpath-spec": "Read specs",
+  "knowledge.trx-readpath-chain": "Trace the chain",
+  "knowledge.trx-readpath-pick": "Pick by use",
+  "knowledge.trx-scope": "This page is a quick whole-radio reference only; receiver-spec details belong to /receiver, power amplifiers to /amplifier, SDR to /sdr, and reviews and buying to /gear.",
+  "knowledge.trx-rig-title": "DUAL CHAIN",
+  "knowledge.trx-rig-count": "RX {} · TX {}",
+  "knowledge.trx-rig-aria": "Dual-chain schematic: {} RX stations, {} TX stations and a shared antenna; C1 to C4 mark where the four key concepts sit",
+  "knowledge.trx-rig-shared": "Shared TX/RX",
+  "knowledge.trx-rig-note": "Shows chain positions only: no frequency, gain or power; C1–C4 match the four concepts below.",
+  "knowledge.trx-node-demod": "Demod",
+  "knowledge.trx-node-if": "IF",
+  "knowledge.trx-node-mixer": "Mixer",
+  "knowledge.trx-node-image": "Image",
+  "knowledge.trx-node-frontend": "Front end",
+  "knowledge.trx-node-mic": "Mic",
+  "knowledge.trx-node-driver": "Driver",
+  "knowledge.trx-node-pa": "PA",
+  "knowledge.trx-node-swr": "Protect",
+  "knowledge.trx-readout-metrics": "receiver metrics",
+  "knowledge.trx-readout-concepts": "key concepts",
+  "knowledge.trx-readout-tips": "buying points",
+  "knowledge.trx-readout-metrics-sub": "Metric / meaning / effect fields",
+  "knowledge.trx-readout-concepts-sub": "Superheterodyne / Image / Final PA / SWR protection",
+  "knowledge.trx-readout-strings-sub": "{} × 3 + {} × 2 + {}",
+  "knowledge.trx-spec-title": "01 Receiver specs / RX SPECS",
+  "knowledge.trx-spec-meta": {
+    "one": "{} metric · meaning / effect",
+    "other": "{} metrics · meaning / effect"
+  },
+  "knowledge.trx-spec-intro": {
+    "one": "{} metric is a quick reference for the receive side: each answers what to look at (meaning) and what sets it (effect). Dynamic range and third-order intercept each get a relation figure that shows direction and relative relation only, with no range, reading or test condition.",
+    "other": "{} metrics are a quick reference for the receive side: each answers what to look at (meaning) and what sets it (effect). Dynamic range and third-order intercept each get a relation figure that shows direction and relative relation only, with no range, reading or test condition."
+  },
+  "knowledge.trx-fig-range-low": "Lower end",
+  "knowledge.trx-fig-range-low-text": "Noise floor / MDS",
+  "knowledge.trx-fig-range-high": "Upper end",
+  "knowledge.trx-fig-range-high-text": "1 dB compression / third-order intercept",
+  "knowledge.trx-fig-range-note": "The span between the two ends is the dynamic range · relation only, no values",
+  "knowledge.trx-fig-slope-product": "3rd-order product",
+  "knowledge.trx-fig-slope-input-db": "+1 dB",
+  "knowledge.trx-fig-slope-product-db": "+3 dB",
+  "knowledge.trx-fig-slope-note": "Input up 1 dB raises the third-order product by 3 dB · shows only the 1 : 3 relation, no values",
+  "knowledge.trx-concepts-title": "02 Concept stations / CONCEPTS",
+  "knowledge.trx-concepts-meta": {
+    "one": "{} concept · RX C1–C2 / TX C3–C4",
+    "other": "{} concepts · RX C1–C2 / TX C3–C4"
+  },
+  "knowledge.trx-concepts-intro": {
+    "one": "{} concept sits on one of two chains: superheterodyne and image frequency near the mixer and IF on the receive side; final amplifier and SWR protection at the final stage and antenna port on the transmit side. C1–C4 match the markers on the dual-chain rig in the header; stations are for scanning only, and each card gives the term and description.",
+    "other": "{} concepts sit on two chains: superheterodyne and image frequency near the mixer and IF on the receive side; final amplifier and SWR protection at the final stage and antenna port on the transmit side. C1–C4 match the markers on the dual-chain rig in the header; stations are for scanning only, and each card gives the term and description."
+  },
+  "knowledge.trx-station-super": "Mixer → IF",
+  "knowledge.trx-station-mirror": "Symmetric frequency before the mixer",
+  "knowledge.trx-station-pa": "TX chain · final stage",
+  "knowledge.trx-station-swr": "Antenna port · mismatch detect",
+  "knowledge.trx-key-super": "Mixer → fixed IF",
+  "knowledge.trx-key-mirror": "One IF away",
+  "knowledge.trx-key-pa": "Sets output power",
+  "knowledge.trx-key-swr": "Cuts power on mismatch",
+  "knowledge.trx-buy-title": "03 Buying / BUYING",
+  "knowledge.trx-buy-intro": {
+    "one": "{} point is ordered as use first, then receive, then expansion, and finally the antenna. Short names, key lines and chips are for scanning only; the full meaning is in each card's sentence. This page lists no models, prices, power classes or dealers.",
+    "other": "{} points are ordered as use first, then receive, then expansion, and finally the antenna. Short names, key lines and chips are for scanning only; the full meaning is in each card's sentence. This page lists no models, prices, power classes or dealers."
+  },
+  "knowledge.trx-short-expand": "Expansion",
+  "knowledge.trx-short-budget": "Budget",
+  "knowledge.trx-buy-key-use": "Local VHF/UHF · long-distance DX HF",
+  "knowledge.trx-buy-key-specs": "Receiver specs > transmit power",
+  "knowledge.trx-buy-key-expand": "ATU · CAT/USB · SDR spectrum",
+  "knowledge.trx-buy-key-budget": "Antenna and feedline first",
+  "knowledge.trx-chip-local": "Local contacts",
+  "knowledge.trx-chip-hf": "HF",
+  "knowledge.trx-chip-sensitivity": "Sensitivity",
+  "knowledge.trx-chip-selectivity": "Selectivity",
+  "knowledge.trx-chip-dynamic-range": "Dynamic range",
+  "knowledge.trx-chip-atu": "Built-in ATU",
+  "knowledge.trx-chip-cat-usb": "CAT / USB",
+  "knowledge.trx-chip-sdr": "SDR spectrum display",
+  "knowledge.trx-chip-budget": "Matters more than the radio"
 }

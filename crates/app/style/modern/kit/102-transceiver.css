@@ -1,0 +1,874 @@
+/* ============================================================
+   收发信机 /transceiver（现代风 · DUAL-CHAIN RIG 收发双链台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_transceiver.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-trx-*` 段，
+   以及 `docs/design/modern/s9-transceiver-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 4 组派生计数 `6 项接收指标 · 4 个核心概念 ·
+   4 条选购要点 · 30 段文字` / 副标题 / 导语 / 三步读法索引 / 范围说明 + 380px 双链仪）→
+   4 项读数 → 01 接收指标（6 张行卡 + 动态范围 / IP3 两张关系图）→ 02 概念落点
+   （C1–C4 落点卡）→ 03 选购（4 张决策卡）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头共享规则走
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾面板、页头签名徽标与页尾说明不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 640px)` / `(width < 480px)`。色相只走 token：`--trx-tone` 染线 / 图形、
+   `--trx-ink` 染文字（各色 `-ink` 档）。含汉字的小字走 12px 起；纯编号 / 英文小标 /
+   等宽刻度按设计字号。符号按 24:20 的 `viewBox` 比例锁盒，不横向拉伸。
+   ============================================================ */
+
+@layer components {
+  .md-trx-page {
+    --trx-tone: var(--md-border-strong);
+    --trx-ink: var(--md-fg-muted);
+  }
+
+  .md-trx-page [data-tone='accent'] {
+    --trx-tone: var(--md-accent);
+    --trx-ink: var(--md-accent-ink);
+  }
+
+  .md-trx-page [data-tone='blue'] {
+    --trx-tone: var(--md-blue);
+    --trx-ink: var(--md-blue-ink);
+  }
+
+  .md-trx-page [data-tone='green'] {
+    --trx-tone: var(--md-green);
+    --trx-ink: var(--md-green-ink);
+  }
+
+  .md-trx-page [data-tone='gold'] {
+    --trx-tone: var(--md-gold);
+    --trx-ink: var(--md-gold-ink);
+  }
+
+  .md-trx-page [data-tone='violet'] {
+    --trx-tone: var(--md-violet);
+    --trx-ink: var(--md-violet-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-trx-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-trx-head-side {
+      width: 380px;
+    }
+  }
+
+  .md-trx-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-trx-intro {
+    max-width: 92ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-trx-head-main .md-readpath {
+    margin-top: var(--md-space-3);
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行（与同族仪器页一致）。 */
+  .md-trx-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-trx-count > span {
+    white-space: nowrap;
+  }
+
+  .md-trx-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  .md-trx-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    max-width: none;
+    margin: var(--md-space-2) 0 0;
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* 纯拉丁标签：按设计板保持 10px，不随中文小字抬档。 */
+  .md-trx-scope-label {
+    flex: none;
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-trx-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 双链仪：接收 5 站 + 发射 4 站 + 共用天线 ---------- */
+  .md-trx-rig {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trx-rig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .md-trx-rig-head .md-mono {
+    font-size: 10px;
+  }
+
+  .md-trx-rig-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2);
+    background-image: radial-gradient(var(--md-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .md-trx-rig-lane {
+    display: flex;
+    align-items: stretch;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-trx-rig-lane[data-lane='rx'] {
+    grid-column: 1;
+    grid-row: 1;
+    --lane-tone: var(--md-blue);
+    --lane-ink: var(--md-blue-ink);
+  }
+
+  .md-trx-rig-lane[data-lane='tx'] {
+    grid-column: 1;
+    grid-row: 2;
+    --lane-tone: var(--md-accent);
+    --lane-ink: var(--md-accent-ink);
+  }
+
+  .md-trx-rig-tag {
+    display: flex;
+    flex: none;
+    width: 34px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-trx-rig-tag b {
+    color: var(--lane-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-trx-rig-nodes {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-trx-node {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-1) var(--md-space-0-5);
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--lane-tone);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    text-align: center;
+  }
+
+  .md-trx-node[data-dashed='1'] {
+    border-style: dashed;
+    border-top-style: solid;
+  }
+
+  .md-trx-node em {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-trx-node b {
+    position: absolute;
+    top: -6px;
+    right: -3px;
+    padding: 0 2px;
+    border: 1px solid var(--trx-tone);
+    border-radius: calc(var(--md-r-xs) / 2);
+    background-color: var(--md-surface-2);
+    color: var(--trx-ink);
+    font-size: 9px;
+    line-height: 1.35;
+    letter-spacing: .02em;
+  }
+
+  .md-trx-node[data-concept='C1'] {
+    --trx-tone: var(--md-blue);
+    --trx-ink: var(--md-blue-ink);
+  }
+
+  .md-trx-node[data-concept='C2'] {
+    --trx-tone: var(--md-violet);
+    --trx-ink: var(--md-violet-ink);
+  }
+
+  .md-trx-node[data-concept='C3'] {
+    --trx-tone: var(--md-accent-ink);
+    --trx-ink: var(--md-accent-ink);
+  }
+
+  .md-trx-node[data-concept='C4'] {
+    --trx-tone: var(--md-green);
+    --trx-ink: var(--md-green-ink);
+  }
+
+  .md-trx-rig-nodes .md-trx-node + .md-trx-node::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - .5px);
+    left: -5px;
+    width: 4px;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  /* 符号按 viewBox（24 × 20）比例锁盒：宽 20 → 高 16.7，不随节点压扁。 */
+  .md-trx-glyph {
+    display: block;
+    width: 20px;
+    height: auto;
+    color: var(--lane-tone, var(--trx-tone));
+  }
+
+  .md-trx-rig-antenna {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    border-left: 1px dashed var(--md-border-strong);
+    color: var(--md-fg-muted);
+    text-align: center;
+  }
+
+  .md-trx-rig-antenna .md-trx-glyph {
+    width: 22px;
+    height: auto;
+    color: var(--md-fg);
+  }
+
+  .md-trx-rig-antenna em {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.2;
+  }
+
+  .md-trx-rig-antenna i {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-trx-rig-note {
+    margin: 0;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 4 项读数（共享 Inline 版式收紧到设计板） ---------- */
+  .md-trx-page .md-readout-band[data-layout='inline'] {
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trx-page .md-readout-band[data-layout='inline'] > [role='listitem'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--md-space-2) var(--md-space-3-5);
+  }
+
+  .md-trx-page .md-readout-band[data-layout='inline'] b {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-trx-page .md-readout-band[data-layout='inline'] .md-readout-band-label {
+    font-size: 12px;
+  }
+
+  .md-trx-page .md-readout-band[data-layout='inline'] i {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .md-trx-spec-panel,
+  .md-trx-concept-panel,
+  .md-trx-buy-panel {
+    min-width: 0;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-trx-intro-p {
+    max-width: 96ch;
+    margin: 0;
+    padding: var(--md-space-3) var(--md-space-4) 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 接收指标 ---------- */
+  /* 面板底距沿用设计板 `.s9-trx-foot` 的留白（8 + 14 = 22px，脚注文字不进产品）。 */
+  .md-trx-spec-list {
+    display: flex;
+    flex-direction: column;
+    padding: var(--md-space-3) var(--md-space-4) 22px;
+  }
+
+  .md-trx-spec-row {
+    display: grid;
+    grid-template-columns: 58px 128px minmax(0, .9fr) minmax(0, 1.25fr);
+    gap: var(--md-space-2) var(--md-space-3-5);
+    padding: var(--md-space-3) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-trx-spec-row:first-child {
+    padding-top: var(--md-space-1);
+    border-top: 0;
+  }
+
+  .md-trx-spec-id {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+  }
+
+  .md-trx-spec-no {
+    color: var(--trx-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  /* 纯英文微标：按设计板 8.5px，不随中文小字抬档。 */
+  .md-trx-spec-en {
+    color: var(--md-fg-muted);
+    font-size: 8.5px;
+    letter-spacing: .05em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .md-trx-spec-name {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .md-trx-spec-cell {
+    min-width: 0;
+  }
+
+  .md-trx-label {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .md-trx-spec-cell p {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-trx-spec-cell + .md-trx-spec-cell p {
+    color: var(--md-fg);
+  }
+
+  .md-trx-spec-figure {
+    grid-column: 3 / -1;
+    min-width: 0;
+  }
+
+  /* 两张关系图只画相对关系：不标数值、量程、频率或测试条件。 */
+  .md-trx-figure {
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trx-range {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-trx-range-end {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .md-trx-range-end:last-child {
+    text-align: right;
+  }
+
+  .md-trx-range-end b {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .md-trx-range-end em {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-trx-range-bar {
+    position: relative;
+    flex: 0 1 150px;
+    height: 12px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-blue-wash);
+  }
+
+  .md-trx-range-bar::before,
+  .md-trx-range-bar::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background-color: var(--trx-tone);
+  }
+
+  .md-trx-range-bar::before {
+    left: -1px;
+  }
+
+  .md-trx-range-bar::after {
+    right: -1px;
+  }
+
+  .md-trx-slope {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-trx-slope-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-trx-slope-row span {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-trx-slope-row em {
+    color: var(--trx-ink);
+    font-size: 11px;
+    font-style: normal;
+    text-align: right;
+  }
+
+  .md-trx-slope-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-0-5);
+  }
+
+  .md-trx-slope-bar b {
+    height: 10px;
+    border-radius: calc(var(--md-r-xs) / 4);
+    background-color: var(--trx-tone);
+  }
+
+  .md-trx-figure-note {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 概念落点 ---------- */
+  .md-trx-concepts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-4) 22px;
+  }
+
+  .md-trx-concept {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-left: 2px solid var(--trx-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trx-concept-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+  }
+
+  .md-trx-concept-no {
+    color: var(--trx-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-trx-concept-name {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* 纯英文微标：按设计板 8.5px。 */
+  .md-trx-concept-en {
+    flex-basis: 100%;
+    color: var(--md-fg-muted);
+    font-size: 8.5px;
+    letter-spacing: .05em;
+  }
+
+  .md-trx-concept-station {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin: 0;
+    color: var(--trx-ink);
+    font-size: 12px;
+  }
+
+  .md-trx-concept-station span {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--trx-tone);
+    border-radius: calc(var(--md-r-xs) / 2);
+    font-size: 9.5px;
+  }
+
+  .md-trx-concept-desc {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-trx-concept-key {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: var(--md-space-0-5) var(--md-space-1);
+    border-radius: calc(var(--md-r-xs) / 2);
+    background-color: var(--md-surface-3);
+    color: var(--trx-ink);
+    font-size: 12px;
+  }
+
+  /* ---------- 03 选购 ---------- */
+  .md-trx-buy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-4) 22px;
+  }
+
+  .md-trx-buy-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--trx-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-trx-buy-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-trx-buy-no {
+    color: var(--trx-ink);
+    font-size: 10px;
+  }
+
+  .md-trx-buy-short {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--trx-tone);
+    border-radius: calc(var(--md-r-xs) / 2);
+    color: var(--trx-ink);
+    font-size: 12px;
+  }
+
+  .md-trx-buy-key {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-trx-buy-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-trx-buy-chips span {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) / 2);
+    background-color: var(--md-surface);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-trx-buy-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：页头纵排（双链仪落到读法与范围说明之后铺满整宽） ---------- */
+  @media (width < 1024px) {
+    .md-trx-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-6);
+    }
+
+    .md-trx-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-trx-head-side {
+      width: 100%;
+    }
+
+    .md-trx-spec-row {
+      grid-template-columns: 54px minmax(0, 1fr);
+    }
+
+    .md-trx-spec-id {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-trx-spec-name {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .md-trx-spec-cell,
+    .md-trx-spec-figure {
+      grid-column: 2;
+    }
+  }
+
+  /* ---------- 窄屏：行卡、概念卡与决策卡全部单列 ---------- */
+  @media (width < 720px) {
+    .md-trx-page .md-page-head-actions {
+      margin-top: var(--md-space-3-5);
+    }
+
+    .md-trx-spec-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-trx-spec-id {
+      grid-row: 1;
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--md-space-2);
+    }
+
+    .md-trx-spec-name {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .md-trx-spec-cell,
+    .md-trx-spec-figure {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .md-trx-concepts,
+    .md-trx-buy-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 紧凑：面板内距收到 12 ---------- */
+  @media (width < 640px) {
+    .md-trx-intro-p {
+      padding-right: var(--md-space-3);
+      padding-left: var(--md-space-3);
+    }
+
+    .md-trx-spec-list,
+    .md-trx-concepts,
+    .md-trx-buy-grid {
+      padding-right: var(--md-space-3);
+      padding-left: var(--md-space-3);
+    }
+  }
+
+  /* ---------- 小屏：读数收一档、双链仪天线转横排、关系图两端上下排 ---------- */
+  @media (width < 480px) {
+    .md-trx-page .md-readout-band[data-layout='inline'] > [role='listitem'] {
+      padding: var(--md-space-2);
+    }
+
+    .md-trx-page .md-readout-band[data-layout='inline'] b {
+      font-size: 22px;
+    }
+
+    .md-trx-rig-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-trx-rig-lane[data-lane='rx'] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .md-trx-rig-lane[data-lane='tx'] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .md-trx-rig-antenna {
+      grid-column: 1;
+      grid-row: 3;
+      flex-direction: row;
+      gap: var(--md-space-1);
+      padding-top: var(--md-space-1);
+      border-top: 1px dashed var(--md-border-strong);
+      border-left: 0;
+    }
+
+    .md-trx-range {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .md-trx-range-end:last-child {
+      text-align: left;
+    }
+
+    .md-trx-range-bar {
+      flex: none;
+      width: 100%;
+    }
+  }
+}

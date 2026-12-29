@@ -19,6 +19,7 @@ const shared = {
 const pixelOnly = {
   "/power": ["常见电池类型"],
   "/power-supply": ["电源类型"],
+  "/transceiver": ["接收机关键指标"],
   "/electronics": ["常见电子元件"],
   "/filters": ["器件类型"],
   "/antenna-modeling": ["常用软件"],

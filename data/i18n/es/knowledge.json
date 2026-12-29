@@ -4407,5 +4407,99 @@
   "knowledge.pws-tag-headroom": "20 % de margen",
   "knowledge.pws-tag-gauge": "Sección del cable",
   "knowledge.pws-tag-crimp": "Prensado",
-  "knowledge.pws-tag-drop-heat": "Caída y calentamiento"
+  "knowledge.pws-tag-drop-heat": "Caída y calentamiento",
+  "knowledge.trx-kicker": "EQUIPAMIENTO / TRANSCEPTOR",
+  "knowledge.trx-title-en": "TRANSCEPTOR",
+  "knowledge.trx-count-metrics": {
+    "one": "{} especificación de receptor",
+    "other": "{} especificaciones de receptor"
+  },
+  "knowledge.trx-count-concepts": {
+    "one": "{} concepto clave",
+    "other": "{} conceptos clave"
+  },
+  "knowledge.trx-count-tips": {
+    "one": "{} consejo de compra",
+    "other": "{} consejos de compra"
+  },
+  "knowledge.trx-intro": "Solo consulta rápida: primero lea las {} especificaciones de receptor según «significado / efecto», después sitúe los conceptos clave en las cadenas de recepción y transmisión ({} en total: superheterodino, frecuencia imagen, amplificador final, protección de ROE) y, por último, elija el equipo con los consejos de compra ({} en total). Esta página no se conecta a un equipo, no mide potencia y no enumera modelos ni precios; los detalles de las especificaciones de receptor están en /receiver, los amplificadores de potencia en /amplifier, el SDR en /sdr y las reseñas y compras en /gear.",
+  "knowledge.trx-readpath-spec": "Leer especificaciones",
+  "knowledge.trx-readpath-chain": "Seguir la cadena",
+  "knowledge.trx-readpath-pick": "Elegir por uso",
+  "knowledge.trx-scope": "Esta página es solo una referencia rápida del equipo completo; los detalles de las especificaciones de receptor están en /receiver, la amplificación de potencia en /amplifier, el SDR en /sdr y las reseñas y compras en /gear.",
+  "knowledge.trx-rig-title": "CADENA DUAL",
+  "knowledge.trx-rig-count": "RX {} · TX {}",
+  "knowledge.trx-rig-aria": "Esquema de cadena dual: {} estaciones de recepción, {} estaciones de transmisión y antena compartida; C1 a C4 marcan dónde están los cuatro conceptos clave",
+  "knowledge.trx-rig-shared": "Compartida TX/RX",
+  "knowledge.trx-rig-note": "Solo muestra la posición en la cadena: sin frecuencia, ganancia ni potencia; C1–C4 corresponden a los cuatro conceptos de abajo.",
+  "knowledge.trx-node-demod": "Demodulación",
+  "knowledge.trx-node-if": "FI",
+  "knowledge.trx-node-mixer": "Mezclador",
+  "knowledge.trx-node-image": "Imagen",
+  "knowledge.trx-node-frontend": "Frontal",
+  "knowledge.trx-node-mic": "Micrófono",
+  "knowledge.trx-node-driver": "Excitador",
+  "knowledge.trx-node-pa": "PA",
+  "knowledge.trx-node-swr": "Protección",
+  "knowledge.trx-readout-metrics": "especificaciones de receptor",
+  "knowledge.trx-readout-concepts": "conceptos clave",
+  "knowledge.trx-readout-tips": "consejos de compra",
+  "knowledge.trx-readout-metrics-sub": "Campos: especificación / significado / efecto",
+  "knowledge.trx-readout-concepts-sub": "Superheterodino / Imagen / PA final / Protección ROE",
+  "knowledge.trx-readout-strings-sub": "{} × 3 + {} × 2 + {}",
+  "knowledge.trx-spec-title": "01 Especificaciones de receptor / RX SPECS",
+  "knowledge.trx-spec-meta": {
+    "one": "{} especificación · significado / efecto",
+    "other": "{} especificaciones · significado / efecto"
+  },
+  "knowledge.trx-spec-intro": {
+    "one": "{} especificación es una referencia rápida del lado receptor: cada una responde qué mirar (significado) y de qué depende (efecto). El rango dinámico y la intercepción de tercer orden llevan cada uno una figura de relación que muestra solo dirección y relación relativa, sin rangos, lecturas ni condiciones de prueba.",
+    "other": "{} especificaciones son una referencia rápida del lado receptor: cada una responde qué mirar (significado) y de qué depende (efecto). El rango dinámico y la intercepción de tercer orden llevan cada uno una figura de relación que muestra solo dirección y relación relativa, sin rangos, lecturas ni condiciones de prueba."
+  },
+  "knowledge.trx-fig-range-low": "Extremo inferior",
+  "knowledge.trx-fig-range-low-text": "Ruido de fondo / MDS",
+  "knowledge.trx-fig-range-high": "Extremo superior",
+  "knowledge.trx-fig-range-high-text": "Compresión de 1 dB / intercepción de tercer orden",
+  "knowledge.trx-fig-range-note": "La diferencia entre ambos extremos es el rango dinámico · solo la relación, sin valores",
+  "knowledge.trx-fig-slope-product": "Producto de 3.er orden",
+  "knowledge.trx-fig-slope-input-db": "+1 dB",
+  "knowledge.trx-fig-slope-product-db": "+3 dB",
+  "knowledge.trx-fig-slope-note": "Cada +1 dB de entrada sube el producto de tercer orden 3 dB · solo la relación 1 : 3, sin valores",
+  "knowledge.trx-concepts-title": "02 Ubicación de conceptos / CONCEPTS",
+  "knowledge.trx-concepts-meta": {
+    "one": "{} concepto · RX C1–C2 / TX C3–C4",
+    "other": "{} conceptos · RX C1–C2 / TX C3–C4"
+  },
+  "knowledge.trx-concepts-intro": {
+    "one": "{} concepto pertenece a una de las dos cadenas: en recepción, superheterodino y frecuencia imagen están cerca del mezclador y de la FI; en transmisión, amplificador final y protección de ROE están en la etapa final y en el conector de antena. C1–C4 corresponden a las marcas de la cadena dual de la cabecera; la ubicación solo sirve para el escaneo y cada tarjeta da el término y la descripción.",
+    "other": "{} conceptos pertenecen a dos cadenas: en recepción, superheterodino y frecuencia imagen están cerca del mezclador y de la FI; en transmisión, amplificador final y protección de ROE están en la etapa final y en el conector de antena. C1–C4 corresponden a las marcas de la cadena dual de la cabecera; la ubicación solo sirve para el escaneo y cada tarjeta da el término y la descripción."
+  },
+  "knowledge.trx-station-super": "Mezclador → FI",
+  "knowledge.trx-station-mirror": "Frecuencia simétrica antes del mezclador",
+  "knowledge.trx-station-pa": "Cadena TX · etapa final",
+  "knowledge.trx-station-swr": "Conector de antena · detección de desadaptación",
+  "knowledge.trx-key-super": "Mezclador → FI fija",
+  "knowledge.trx-key-mirror": "A una FI de distancia",
+  "knowledge.trx-key-pa": "Fija la potencia de salida",
+  "knowledge.trx-key-swr": "Baja potencia si hay desadaptación",
+  "knowledge.trx-buy-title": "03 Compra / BUYING",
+  "knowledge.trx-buy-intro": {
+    "one": "{} consejo sigue el orden: primero el uso, luego la recepción, después la ampliación y por último la antena. El nombre corto, la línea clave y las etiquetas solo ayudan a escanear; el significado completo es la frase de cada tarjeta. Esta página no enumera modelos, precios, potencias ni canales de venta.",
+    "other": "{} consejos siguen el orden: primero el uso, luego la recepción, después la ampliación y por último la antena. El nombre corto, la línea clave y las etiquetas solo ayudan a escanear; el significado completo es la frase de cada tarjeta. Esta página no enumera modelos, precios, potencias ni canales de venta."
+  },
+  "knowledge.trx-short-expand": "Ampliación",
+  "knowledge.trx-short-budget": "Presupuesto",
+  "knowledge.trx-buy-key-use": "VHF/UHF local · DX de larga distancia en HF",
+  "knowledge.trx-buy-key-specs": "Especificaciones de receptor > potencia de emisión",
+  "knowledge.trx-buy-key-expand": "ATU · CAT/USB · espectro SDR",
+  "knowledge.trx-buy-key-budget": "Antena y línea primero",
+  "knowledge.trx-chip-local": "Contactos locales",
+  "knowledge.trx-chip-hf": "HF",
+  "knowledge.trx-chip-sensitivity": "Sensibilidad",
+  "knowledge.trx-chip-selectivity": "Selectividad",
+  "knowledge.trx-chip-dynamic-range": "Rango dinámico",
+  "knowledge.trx-chip-atu": "ATU integrado",
+  "knowledge.trx-chip-cat-usb": "CAT / USB",
+  "knowledge.trx-chip-sdr": "Espectro SDR",
+  "knowledge.trx-chip-budget": "Importa más que el equipo"
 }
