@@ -3,9 +3,9 @@
 > **性质**：**设计提案 + 设计板落地**。描述 `/gear` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_gear`（`docs/design/modern/s9/src/pages/pg_gear.js` + `s9/style/page-specific.css` 的 `.s9-gear-*` 段 +
 > `s9/src/core.js` 的 `OVR-/gear` + `s9/src/constants.js` 的 `PG_SIG_OVERRIDES['/gear'] = 'read'`），
-> **产品页未改**（`crates/app/src/pages/gear/mod.rs` 仍是「页头 + 按用途推荐表 + 一张参数对比卡 + 选购要点」；
-> 像素风与现代风同样未改）。
-> **功能基线**：`crates/app/src/pages/gear/mod.rs` 的**现行全部功能**——页头标题「设备评测与选购」/ 副标题
+> **2026-12-29 已落成现代风产品页**（`crates/app/src/pages/gear/modern/`，像素风保留旧版
+> `crates/app/src/pages/gear/pixel.rs`）；落地记录与自查见 §11–§12，产品审核与修复跟踪见 §13。
+> **功能基线**：改版前 `crates/app/src/pages/gear/mod.rs`（现 `pixel.rs`）的**全部功能**——页头标题「设备评测与选购」/ 副标题
 > 「精选机型 · 参数对比 · 选购指南」；`TableSection` 按用途推荐 8 行 × 3 字段；参数对比卡（6 个类别、机型多选最多 4 台、
 > 4 个用途预设、六轴雷达图、加权得分、4 项本地实测值、12 行参数对比表、3 段表下注释）；`BulletSection` 选购要点 6 条；
 > 路由外壳追加的相关主题 4 条（收发信机 / 接收机指标 / 电源供应 / 新手入门）。
@@ -704,3 +704,85 @@ python3 -m http.server 8099
 > FT-891 `0.280 / 0.632 / 0.758 / 0.895 / 0.234 / 0.623`；
 > FT-710 `0.872 / 0.872 / 0.714 / 0.895 / 0.234 / 0.623`。
 > 雷达多边形按这组半径绘制；得分 71.5 / 52.6 / 74.2 由 `gear_score` 的 DX 权重（35 / 10 / 35 / 5 / 10 / 5）计算。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-29）
+
+现代风 `/gear` 已按本方案落成 S9「选机决策台」（RIG DECISION DESK）：页头（眉标 `EQUIPMENT / GEAR REVIEWS` / 30px 标题 + 等宽后缀 `GEAR REVIEWS & BUYING GUIDE` + 5 组派生计数 `23 台机型 · 6 个类别 · 8 条按用途推荐 · 8 台有接收机实测 · 4 台并排` / 副标题 / 三类数据口径导语 / 四步读法索引 `01 按用途找起点 → 02 选类别与机型 → 03 看雷达与得分 → 04 录自己的实测` / 范围说明 + 380px 机型矩阵）→ 4 项读数 → 01 按用途推荐（八张 `P1–P8` 用途卡）→ 02 选机台（A 六类类别卡 → B 机型瓦片 + 对比顺序托盘 → C 四个预设卡 + 六轴权重条）→ 03 对比台（六轴雷达 + 加权得分台账 + 三组 12 行参数对比表 + `BEST`）→ 04 实测台账（一行一台 × 四项 + 测量条件 + 三条行为说明）→ 05 选购要点。像素风保留旧版「页头 + 按用途推荐表 + 一张参数对比卡 + 选购要点」（`pixel.rs`）。功能一条不多：仍是 23 台 × 6 类、8 条推荐 × 3 字段、6 条要点、8 台 RX 实测、6 轴 × 4 预设、最多 4 台并排、4 项本地实测；无筛选 / 排序 / 收藏 / 详情 / 导出 / 公式；仍只写 `gear-measurements` 一个 localStorage key。设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标（`STATIC LIBRARY · 编译期` / `SIG · READ` / `LOCAL ONLY · 只存本机`）、错误态示意卡、依据不足状态示意卡与页尾说明不进产品页；相关主题仍由路由外壳 `RelatedTopics` 追加，无自测 / 溯源。
+
+- **文件与划分**：`crates/app/src/pages/gear/mod.rs` 按皮肤派发（`set_title("knowledge.gear-reviews-buying-guide")`；两套皮肤都渲染 core 中文原文，`data::use_knowledge_i18n()` 在派发前挂一次）；旧页整体移入 `pixel.rs`（`PixelGearPage`：页头、推荐表、参数对比卡与要点不变，`radar.rs` / `score_row.rs` 只由像素风使用；`comparison_rows` 的差异高亮改用 core 的 `axis_display` / `best_indices`，`axis_text` 把排版减号转回 ASCII，`radar_series` 与像素风共用 core 的 `radar_traces`）；`shared.rs` 收两套皮肤共用的文案映射（类别 / 类别短名 / 预设 / 预设短注 / 字段名 / 字段短名 / 实测条件 / 轴名 / 轴短名）与本地存储读写（`MEASURE_KEY` / `load_measurements` / `draft_key`）。现代风拆为 `crates/app/src/pages/gear/modern/` 的 29 个文件：`page.rs`（`ModernGearPage`：`GearState::provide()` + 页头 / 读数 / 01 同步挂载，02–05 各包 `Deferred`）、`state.rs`（类别 / 已选 / 预设 / 本地实测与草稿信号、派生 `models` / `preset` / `series`、落库 / 清空 / 上限 / 切类动作）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::FourSteps` + 范围说明）、`matrix.rs` / `matrix_row.rs`（380px 机型矩阵）、`readouts.rs`（`ModernReadoutBand` `Measured`）、`picks_panel.rs` / `pick_card.rs`、`select_panel.rs` / `category_card.rs` / `model_tile.rs` / `compare_tray.rs` / `preset_card.rs` / `weight_bars.rs`、`compare_panel.rs` / `radar_card.rs` / `radar_svg.rs` / `radar_legend.rs` / `score_card.rs` / `score_row.rs` / `compare_table.rs`、`measure_panel.rs` / `ledger_row.rs` / `ledger_field.rs` / `measure_conditions.rs`、`after_panel.rs`、`labels.rs`（派生计数 / 面板口径 / 雷达与表格无障碍名 / 字段徽标）、`tests.rs`（4 条单测）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 5 组）、`ModernReadPath`（`FourSteps`，四步编号统一行动色）、`ModernReadoutBand`（`Measured` + `tones` `行动橙 / 蓝 / 绿 / 金` + `list_label`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，五块面板全部用默认正文内距 14px，不写 `flush`，内部只给块间上 / 下间距）、`Deferred`、`ui::Table` + `TableHead` / `TableBody` / `TableRow` / `TableHeader` / `TableCell`（参数对比表走共享滚动容器与键盘可达）、`ui::Field` + `NumberField`（`NumberKind::Decimal` / `controls=false`：标签 `for` 配对、错误 `role="alert"` 与 `aria-describedby` 下发由 `Field` 负责，十进制文本框保住 `-` / `1.` 半截输入）、`ui::Button`（清空）、`TextValue`、`i18n::{t, tf, tp}`、`data::kt_tracked`、`kit::is_modern_at_mount()`、`util::unique_id`。未新增跨页通用组件（`GearState` 仅本页使用，留在页面目录）。
+- **数据口径与 core 派生**（`crates/core/src/gear.rs`、`gear_score.rs`，均有单测）：`GEAR` / `GEAR_CATEGORIES` / `GEAR_PICKS` / `GEAR_TIPS` / `gear_rx` / `gear_user` / `gear_score` 仍是唯一事实。新增 `MAX_COMPARE = 4`、`default_selection(category)`（类别前 3 台）、`GearCounts` + `gear_counts()`（机型 / 类别 / 推荐 / 要点 / RX 台数）、`category_counts()`（`5 / 4 / 5 / 3 / 3 / 3`）、`pick_models()`（只按「 / 」拆，`RTL-SDR Blog V3/V4` 不拆）；`Preset::weight` / `max_weight`（权重条与打分同源）、`axis_display()`（`107 dB（2 kHz）` / `−127 dBm`，用户实测覆盖后窄间隔固定 2 kHz、负号用排版减号）、`best_indices()`（至少两台有数据才判最好、并列全列）、`radar_values()`（缺轴画圆心）、`RadarTrace` + `radar_traces()`（雷达序列：每台一条实线，有基准的用户实测多一条同色虚线，两套皮肤共用）。core 新增 9 条单测（计数自洽与 RX 只在 HF / 便携、类别台数、默认三台与上限、机型拆分、预设权重查询、读数格式与用户覆盖、最好下标并列、雷达半径、雷达序列）。
+- **i18n**：新增 88 条三语 `knowledge.gear-*` 词条（`i18n-pack` 重跑，zh / en / es 各 10,368 条；运行时语言包 en / es 各 10,368 条），复用既有词条（`knowledge.gear-reviews-buying-guide`、`knowledge.featured-radios-spec-comparison`、`knowledge.gear-category-*`、`knowledge.recommendations-by-use`、`knowledge.preset-*`、`knowledge.measure-*`、`knowledge.rx-*`、`knowledge.axis-*`、`contest.power`、`radio.modes`、`knowledge.specs`、`knowledge.weighted-score`、`knowledge.why`、`knowledge.not-listed`、`knowledge.score-*`、`knowledge.radar-title`、`knowledge.this-table-compiles-objective`、`knowledge.rig-reviews*`、`knowledge.select-at-least-one`、`knowledge.you-can-compare-at`、`log.actions`、`exam.clear`、`exam.formula-item-count`、`knowledge.rvw-unit-rig`、`knowledge.anz-scope-label`、`knowledge.fl-readout-aria`、`knowledge.fl-readpath-aria`、`knowledge.pol-readpath-label`）。5 项永不为 1 的计数用 `tf`（不需要复数变体），可能为 1 的 `gear-count-models` / `gear-score-used` 在 en / es 配 `one` / `other` 复数变体；西语多计数文案改写为「名词在前 / 冒号」结构，通过 `i18n-check`。core 中文原文（用途 / 理由 / 要点 / 字段 / 表内字段值）仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/gear.json` 键不变）。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/106-gear.css`（112 个 `md-gear-*` 类，含通过共享列表声明的 `md-gear-title-en` / `md-gear-count`），在 `kit.css` 注册；`09-page-head.css` 19 处、`12-instrument.css` 6 处、`interaction.css` 2 处名单加入 `.md-gear-page`（以及 `md-gear-title-en` / `md-gear-count`）；同步 `docs/ui/modern-classes.md`（6,620 → 6,732 个类，272 → 273 组）。参数对比表走 `ui::Table`，`.md-table` 基线在 `11-tables.css` 是未分层规则，所以表的元素级覆盖写在 `106-gear.css` 末尾的未分层段（选择器都带 `.md-gear-table` 前缀，靠源顺序胜出）；`<720` 首列 sticky、`SWIPE` 提示只在窄屏出现。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 480px)`；色相只走 token（`--gear-tone` 染类别线 / 点，`--gear-series` 染对比顺序：雷达、得分条、表头点、托盘徽标、台账左线 5 处同色），圆角走 `--md-r-*`，含汉字的小字用 `--md-text-xs` / zh 会抬档的 `--md-text-3xs` / `--md-text-2xs`，不写低于 12px 的中文字号。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC LIBRARY · 编译期` / `SIG · READ` / `LOCAL ONLY · 只存本机` 签名徽标；五个面板与矩阵 / 表格 / 台账的设计脚注（`来自 gear::GEAR` / `按 core 行序` / `原文仍是唯一事实` / `呈现派生`）；设计板专用面板与页尾「自测未挂载 / 溯源页内脚注」缺席说明；错误态示意卡（`-200`）与「依据不足 · 状态示意」示例卡。面板 meta 只留可读计数（`8 条 · 用途 → 机型 → 理由` / `6 类 · 最多 4 台 · 4 个用途预设` / `3 台 · 追稀有台 · 实线 = 库 / 原表` / `4 项 × 3 台 · 只存本机` / `6 条`）；04 说明把 `localStorage 的 gear-measurements` 改写成「只存在本机浏览器，不进任何导出」，半截输入说明改写成读者语言（「输入到一半（如「-」或「1.」）时不会保存，也不会被改写」）；保留读者需要的读图与口径提示（六轴固定标尺由 `Axis::range()` 派生 / 越靠外越好 / 无数据画圆心 / 未收录如实留空 / `高亮 = 该行最好` 与 Sherwood 来源 / 依据不足只列依据不给分 / 矩阵只标覆盖不标读数）与范围说明（`SCOPE`）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 标题 / 等宽后缀 / 5 组派生计数 / 副标题；导语、四步读法索引、`SCOPE` 范围说明放 `.md-gear-head-main`；右栏 380px 机型矩阵（`<1024` 落到主列之后铺满整宽，`.md-page-head-actions` 覆盖为 `justify-self: stretch`）。
+  - **读法索引**：四步统一行动色（设计板 `.s9-gear-readpath b` 全为行动色）；`ModernReadPath::FourSteps`。
+  - **01 用途卡**：P1–P8 编号照 core 行序；机型 chip 由 `pick_models()` 拆分（只按「 / 」）；理由原句经 `kt_tracked` 不截断。
+  - **02 选机**：选中顺序 = 对比顺序（列序 / 系列色 / 托盘 / 表头一致；取消后序号前移）；类别切换重置前 3 台；上限 4 台由 core `MAX_COMPARE` 派生。
+  - **03 对比**：雷达沿用 `radar_viewbox` 按当前语言轴名实宽撑开（不写死 440×400）；实线 = 原表 / 库、虚线 = 我的实测（同色、屏幕像素虚线、`fill: none`）；得分台账含 `缺：…`、`N 轴计入`、依据不足 `—` + 提示句 + 「含你的实测值」；表分「器材库 / 接收机实测 / 结论与点评」三组，`BEST` 仅窄间隔 / 宽间隔 / 噪声底 / 得分四行；窄屏表格自身横滚、首列固定、表上方 `SWIPE` 提示；空态提示保留。
+  - **04 实测台账**：`role="table"` 语义网格（`role="row"` / `rowheader` / `cell`），每格包 `ui::Field` + `NumberField`；行不订阅 `measurements`（只有日期行与得分 / 雷达自己订阅），快速连打不丢字；越界 `aria-invalid` + 提示不保存；清空后四项、日期、存储一起清；`<1024` 表头隐藏、行变 2 × 2 卡。
+  - **05 页尾**：只保留 6 条选购要点（编号 01–06 + 原句）；「相关主题」由路由外壳 `RelatedTopics` 追加（`/gear` 在 `related::RELATED`），无自测（`TOPIC_TOPS` 无 `/gear`），未挂 `ProvenanceNote`（来源写在表下注释）。
+  - **占位**：`Deferred` 占位 32rem（512px）/ 78rem（1248px）/ 32rem（512px）/ 17rem（272px），低于三语 × 九档实测下限（528 / 1262 / 524 / 276px）；记录见 [performance.md](../../engineering/performance.md) §2；`gear_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–05 分批挂载。
+  - **设计板未改**：设计板 `pg_gear` 与 `.s9-gear-*` 保持原样（本轮产品落地的断点 / 占位 / 文案清理按 `docs/ui/*.md` 规则处理），不重生成 press 快照。
+
+### 11.1 落地验证（2026-12-29）
+
+- **静态守卫**：`cargo fmt --all --check` 零差异；`cargo make check-ui`（现代风圆角只走 `--md-r-*`、反向类名索引）；`cargo make check-structure`（6,732 个 `md-*` 类与索引一致、106 个 kit 分片与 `@import` 一一对应、断点白名单、文档内链通过）；`cargo make i18n-pack`（en / es 各 10,368 条）；`cargo make i18n-check`（三语各 10,368 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案）；`cargo make e2e-check`（512 条 journey 唯一命中）。
+- **clippy 与单测**：`cargo test -p ham-web-core gear` 36/36（含新增 9 条）；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app gear` 5/5。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/gear_modern.spec.ts` **13/13**（页头 / 矩阵 / 读数 / 五块面板、选机与本地实测交互、原地切换语言、`Deferred` 分批挂载与占位、三语 × 13 档版式、5 组 axe 0 违规、像素风旧版冒烟）；`tests/gear.spec.ts`（像素风旧版）**4/4**。
+- **终检与体积**：`cargo make ci` 的 check 全绿、release 前端构建完成后，`size-check` 因主包 wasm br 3,454,117 B 超出当时预算 3,450,000 B、样式表 br 172,187 B 超出当时预算 171,000 B 报红 2 项；按 [performance.md](../../engineering/performance.md) §5.2 的增量评估上调预算后复跑 `cargo make size-check` **全部通过**。实测较本轮前基线：主包 wasm raw 13,804,129 → **13,895,390 B（+91,261 B）**、br 3,430,060 → **3,454,117 B（+24,057 B ≈ +23.5 KiB）**；样式表 raw 2,093,490 → **2,130,706 B（+37,216 B）**、br 169,209 → **172,187 B（+2,978 B ≈ +2.9 KiB）**；JS 胶水 br 16,820 → **16,822 B（+2 B）**；`sw.js` br 5,317 → **5,324 B（+7 B）**；`decode-worker.js` br 2,896 B 不变。预算上限：wasm 3,450,000 → **3,475,000 B**（余 20,883 B ≈ 0.60%）、样式表 171,000 → **174,000 B**（余 1,813 B ≈ 1.05%）；`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步（2026-12-29）。
+
+---
+
+<a id="review"></a>
+
+## 12. 落地自查与取舍（2026-12-29）
+
+> 对象：本次 `/gear` 现代风落地变更（`crates/app/src/pages/gear/`、`106-gear.css`、`crates/core/src/gear*.rs`、三语词条、`gear_modern.spec.ts` 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | `23 台机型 · 6 个类别 · 8 条按用途推荐 · 8 台有接收机实测 · 4 台并排`，全部由 `gear_counts()` / `MAX_COMPARE` 派生 | 真实数据与派生口径 |
+| 页头徽标 | `STATIC LIBRARY · 编译期` / `SIG · READ` / `LOCAL ONLY · 只存本机` 整块不进产品；「只存本机」保留在导语与 04 实测台的读者语言里 | `s9-product-copy-cleanup.md` §5 第 3 条 |
+| 面板 meta | 留 `8 条 · 用途 → 机型 → 理由`、`6 类 · 最多 4 台 · 4 个用途预设`、`3 台 · 追稀有台 · 实线 = 库 / 原表`、`4 项 × 3 台 · 只存本机`、`6 条`；去掉来源 / 逐字照录尾巴 | 同上 §5 第 5 条 |
+| 面板正文内距 | 五块面板都用 `ModernPanel` 默认正文内距 14px，不写 `flush`；内部只给块间间距 | `docs/ui/modern.md` §4.3（14px 规则） |
+| 六轴标尺 | 03 面板说明里的标尺区间由 `Axis::range()` 用 `tf` 派生（`60–115 dB` / `−140…−100 dBm` / `5–150 W` / `28–2500 MHz` / `1–8`） | 真实数据与派生口径 |
+| 用途卡计数 | 卡片右上写 `N 台机型`（复用 `gear-count-models` 复数词条），单台时英语 / 西语不出 `1 rigs` | `i18n-check` 多计数与复数规则 |
+| 选机台文案 | 步骤 A 标题复用 `knowledge.equipment-type`（`设备类型`）：中文 `类别` 已被 `exam.class-column` 占用（反向索引唯一），不另造同义条目 | `i18n-check` 中文释义唯一 |
+| 表格与 `ui::Table` | 参数表走 `ui::Table`（结构守卫禁止现代风手写 `<table>`）；`.md-table` 基线未分层，元素级覆盖写在 `106-gear.css` 末尾未分层段（带 `.md-gear-table` 前缀） | `docs/ui/modern.md` §4.3 / `11-tables.css` 文件头 |
+| 表格无障碍名 | 首列列头复用 `knowledge.specs`（`参数` / `Specs`）；滚动容器由 `ui::Table` 的 `ScrollRegion` 在溢出时自动加 `tabindex="0"` / `role="region"` | `docs/ui/modern.md` §6 |
+| 实测台账语义 | `role="table"`；每个字段格外包 `role="cell"` 的 `.md-gear-field`，内部走 `ui::Field` + `NumberField`（错误 `role="alert"` + `aria-describedby`，标签 `for` 配对） | axe `aria-required-children` 零违规 |
+| 字段徽标 | 用 `Field` 的 `head_extra` 显示 `单位 · 叠加 / 仅记录`；有基准两项加 `.md-gear-field-baseline`，徽标走 `--md-green-ink`；不另写带 `title` 的自定义徽标（Field 只收文本） | 复用优先 + 对比度 token |
+| 设计状态示意 | 错误态 `-200` 示意卡与「依据不足 · 状态示意」示例卡不进产品；真实错误态在输入框内联出现，依据不足在得分行里按真实状态呈现 | 不写演示数据 / 静态示例 |
+| 字号 | 纯编号 / 英文小标 / 型号（`P1`、`BEST`、`COMPARE ORDER`、`S1`、`RX`）保持 9–11px；含汉字的说明与标签用 `--md-text-xs` 或 zh 会抬档的 `--md-text-3xs` / `--md-text-2xs`（中文最小 12px） | `docs/ui/modern.md` §2.3、§6 |
+| 断点 | 归一化为 1024 / 900 / 720 / 480；读数带 4 列 → `<720` 2 × 2；`<480` 读数数字 22px；标题字号沿用共享页头 `<720` 26px / `<480` 24px（原型 24 / 22px，登记为取舍） | 现代风断点白名单 / 共享页头规则 |
+| 长文案 | 三语 × 13 档（1440–320px）零横向溢出；西语标签长，权重条名称单行省略不撑破列宽 | `gear_modern.spec.ts` |
+| 逻辑分层 | 计数 / 类别台数 / 推荐拆分 / 读数格式 / 最好下标 / 雷达半径下沉 `ham-web-core` 并配单测；`crates/app` 只做 DOM 与视图 | `AGENTS.md` 分层规则 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred` / `ui::Table` / `ui::Field` / `NumberField` / `ui::Button`）；`GearState` 仅本页使用 | 复用优先 |
+| 页尾与存储 | 页尾只画 6 条选购要点；相关主题由路由外壳追加，无自测 / 溯源；只写 `gear-measurements` | 方案 §4.6 / §7.3 |
+| 像素风 | 旧版整页移入 `pixel.rs` 保留（推荐表 + 参数对比卡 + 要点），仅共享 `axis_display`（负号转 ASCII）/ `best_indices` / `radar_traces` 等 core 函数；`gear.spec.ts` 4/4 通过 | 方案 §10.1 |
+
+---
+
+<a id="refactory-review"></a>
+
+## 13. 产品审核与修复跟踪（2026-12-29）
+
+> 对象：本次 `/gear` 现代风落地变更（暂存区全部 53 个文件），对照设计板 `pg_gear` + `.s9-gear-*` 源码、`docs/ui/modern.md`（§2.3 / §3 / §4.3 / §5.3 / §6 / §8）与 `s9-product-copy-cleanup.md` 逐项审核，并在开发服 3000 实测（三语 × 13 档、深浅色 axe、像素风旧版）与复跑相关门禁。**结论：P1 × 0、P2 × 1、P3 × 8**；以下 9 项已全部处理（7 项修复、2 项登记为取舍）。
+
+- [x] **GEAR-R1 · P2｜未登记偏离原型 / 文案** `knowledge.gear-compare-intro` 三语的噪声底区间写成 `{}–{}`，两端都是负号时渲染成 `−140–−100 dBm`（原型 `pg_gear.js:747` 与 §12 均为 `−140…−100 dBm`）。修复：zh / en / es 模板改为「噪声底 {}…{} dBm」；`modern/tests.rs` 新增 `−140…−100` / `−140–−100` 双断言。实测渲染 `噪声底 −140…−100 dBm`。
+- [x] **GEAR-R2 · P3｜未登记偏离原型 / 文案** 三处中文对齐原型：`knowledge.gear-matrix-meta` zh 改 `{} UNITS · {} BAYS`（与 en 同形）；矩阵 SDR 短名删去自造 `knowledge.gear-short-sdr`，复用 `knowledge.ws-scope-sdr`（`SDR`，`shared.rs::category_short`）；`tests.rs` 与 `gear_modern.spec.ts` 同步。另两处**登记为取舍（不改）**：`gear-badge-record` 写「仅记录」（原型「记录」已被 `contest.log-it` 占用，`i18n-check` 中文释义唯一）；`gear-after-title` 写「05 选购要点 / BUYING TIPS」（产品面板只含 6 条要点，相关主题由路由外壳追加，「页尾」是设计板版式用语，§5.3 不进产品）。
+- [x] **GEAR-R3 · P3｜像素风回归** `axis_display` 的排版减号 U+2212 经共享函数进像素风对比表，点阵字体的 `unicode-range` 不含 U+2212，会回退系统字体混排。修复：`pixel.rs::axis_text` 把 `−` 转回 ASCII `-`（`noise_floor_uses_ascii_minus_for_pixel_fonts` 单测）；实测像素风表格回到 `-133 dBm / -129 dBm / -127 dBm`。
+- [x] **GEAR-R4 · P3｜规范** `106-gear.css` 9 处裸 `2px` 间距（`gap` / `padding`）违反 `docs/ui/modern.md` §2.4「间距一律走 token」。修复：全部改 `var(--md-space-0-5)`。
+- [x] **GEAR-R5 · P3｜文档** `docs/engineering/performance.md` §5.1 样式表行口径列仍写「样式表预算 171,000 B」。修复：同步为 174,000 B。
+- [x] **GEAR-R6 · P3｜测试** `modern/tests.rs::reader_copy_has_no_design_notes` 只覆盖部分读者文案函数。修复：补入 `matrix_slot_title` / `step_models_meta_text` / `step_presets_meta_text` / `preset_axes_text` / `model_state_text` / `weights_aria_text` / `compare_meta_text` / `radar_aria_text` / `score_used_text` / `measure_meta_text(0)` / `field_badge_text` / `field_aria_text` 与两条新词条。
+- [x] **GEAR-R7 · P3｜一致性（重复实现）** `radar_series` 在 `modern/mod.rs` 与 `pixel.rs` 各一份。修复：规则下沉 core —— 新增 `gear_score::RadarTrace` + `radar_traces()`（含单测：只有「有基准」的用户实测多一条同色虚线），两套皮肤只拼图例文字。
+- [x] **GEAR-R8 · P3｜逻辑 / 空态** 选中 0 台时 04 实测台只剩表头与 0 行、meta 显示「4 项 × 0 台 · 只存本机」。修复：`measure_panel.rs` 0 台时收起台账、显示空态（新词条 `knowledge.gear-measure-empty`）；`measure_meta_text(0)` 用新词条 `knowledge.gear-measure-meta-empty`（`4 项 · 只存本机`）；测量条件与三条行为说明保留；`gear_modern.spec.ts` 空态用例补断言（含重选后台账恢复）。
+- [x] **GEAR-R9 · P3｜设计期说明边缘** `knowledge.gear-picks-intro` 三语尾部的「机型按「/」拆开只为扫读」仍带呈现实现措辞。修复：三语删去该句。
+- [x] **复核验证（2026-12-29）**：`cargo fmt --all --check` 通过；`cargo make check-ui`、`check-structure`（6,732 个 `md-*` 类与索引一致、106 个 kit 分片、断点白名单、文档内链）通过；`cargo make i18n-pack`（en / es 各 10,368 条）、`i18n-check`（三语各 10,368 条、覆盖率 100%、无死条目、中文释义唯一）、`e2e-check`（512 条 journey）通过；`cargo clippy -p ham-web-core -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core gear` 36/36、`cargo test -p ham-web-app gear` 5/5；开发服 3000 跑 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/gear_modern.spec.ts tests/gear.spec.ts` **17/17**（现代风 13 + 像素旧版 4；三语 × 13 档、5 组 axe、`Deferred` 占位、0 台空态与台账恢复）。浏览器实测：`噪声底 −140…−100 dBm`、`23 UNITS · 6 BAYS`、矩阵 SDR 短名 `SDR`、0 台空态与 `4 项 · 只存本机`、像素风 `-127 dBm`。未运行 `cargo make ci`（`build-web` / `size-check` / 全量 check）：本轮只改文案、少量 CSS 与测试，预算与体积沿用 §11.1 记录，提交前按 `cargo make ci` 收口。
+- **提交前必须修复**：无（GEAR-R1–R9 已修 / 已登记）；**可选后续**：无。

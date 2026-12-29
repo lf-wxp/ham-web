@@ -14,7 +14,7 @@
 
 use crate::gear::Gear;
 use crate::gear_rx::GearRx;
-use crate::gear_user::UserMeasurement;
+use crate::gear_user::{UserMeasurement, UserMeasurements};
 
 /// 归一化后的最小值：0 值也要离圆心一点距离，否则多边形会塌成一条线。
 pub const MIN_RADIUS: f64 = 0.12;
@@ -358,6 +358,22 @@ impl Preset {
       .filter(|a| self.weights.iter().any(|(w, _)| w == a))
       .collect()
   }
+
+  /// 某条轴在该预设下的权重（没用到这条轴时 `None`）。
+  #[must_use]
+  pub fn weight(self, axis: Axis) -> Option<f64> {
+    self
+      .weights
+      .iter()
+      .find(|(a, _)| *a == axis)
+      .map(|(_, w)| *w)
+  }
+
+  /// 该预设里最大的权重（权重条按它归一化条长）。
+  #[must_use]
+  pub fn max_weight(self) -> f64 {
+    self.weights.iter().map(|(_, w)| *w).fold(0.0, f64::max)
+  }
 }
 
 /// 四个预设：DX / 竞赛 / 野外 / 卫星。
@@ -438,6 +454,104 @@ pub fn score(gear: &Gear, rx: &RxValues, preset: &Preset) -> Score {
     used,
     missing,
   }
+}
+
+/// 一条轴在某台机型上的显示读数（缺数据时 `None`）。
+///
+/// 有效值取原表 + 用户实测（同 [`rx_values`]）；噪声底的负号用排版减号 `−`。
+/// 窄间隔的间隔本身是数据的一部分：用户自己测的那条按字段定义固定是 2 kHz。
+#[must_use]
+pub fn axis_display(axis: Axis, gear: &Gear, user: Option<&UserMeasurement>) -> Option<String> {
+  let rx = rx_values(gear.id, user);
+  let raw = value(axis, gear, &rx)?;
+  Some(match axis {
+    Axis::ImdNarrow => {
+      let khz = if user.and_then(|m| m.rmdr_db).is_some() {
+        2.0
+      } else {
+        crate::gear_rx::for_gear(gear.id).map_or(0.0, |r| r.narrow_khz)
+      };
+      format!("{raw:.0} dB（{khz:.0} kHz）")
+    }
+    Axis::ImdWide => format!("{raw:.0} dB"),
+    Axis::NoiseFloor => format!("{} dBm", format!("{raw:.0}").replace('-', "−")),
+    Axis::Power => format!("{raw:.0} W"),
+    Axis::TopBand => format!("{raw:.0} MHz"),
+    Axis::Modes => format!("{raw:.0}"),
+  })
+}
+
+/// 一组待比较的数值里「最好」的下标：至少两个有值时取最大值，并列最好全列出；否则为空。
+///
+/// 调用方先按「越大越好」归一化（[`normalize`]）再传进来，方向判断只留在核心一处。
+#[must_use]
+pub fn best_indices(values: &[Option<f64>]) -> Vec<usize> {
+  let present: Vec<(usize, f64)> = values
+    .iter()
+    .enumerate()
+    .filter_map(|(i, v)| v.map(|x| (i, x)))
+    .collect();
+  if present.len() < 2 {
+    return Vec::new();
+  }
+  let best = present
+    .iter()
+    .map(|(_, v)| *v)
+    .fold(f64::NEG_INFINITY, f64::max);
+  present
+    .into_iter()
+    .filter(|(_, v)| *v == best)
+    .map(|(i, _)| i)
+    .collect()
+}
+
+/// 雷达图上一台机型的归一化半径：按传入的轴序，缺数据的轴画在圆心（`0.0`）。
+#[must_use]
+pub fn radar_values(axes: &[Axis], gear: &Gear, rx: &RxValues) -> Vec<f64> {
+  axes
+    .iter()
+    .map(|&axis| value(axis, gear, rx).map_or(0.0, |raw| normalize(axis, raw)))
+    .collect()
+}
+
+/// 雷达图上的一条序列：一台机型的一条线。
+///
+/// 标签（机型名 / 「我的实测」）与配色由界面按皮肤拼，核心只给几何要的值与归属，
+/// 两套皮肤不再各写一份「哪些机器画虚线」的规则。
+#[derive(Debug, Clone, PartialEq)]
+pub struct RadarTrace {
+  /// 所属机型在传入列表里的下标（也就是对比顺序 / 系列色下标）。
+  pub index: usize,
+  /// 虚线 = 用户自己测的值（同色实线是原表 / 库里的值）。
+  pub dashed: bool,
+  /// 各轴的归一化半径（顺序与传入的轴序一致；`0` = 该轴无数据，画在圆心）。
+  pub values: Vec<f64>,
+}
+
+/// 按传入机型顺序展开雷达序列：每台一条实线（原表 / 库里的值）；自己测过、且有可比
+/// 基准的机器（[`UserMeasurement::plottable_count`] > 0）再多一条同色虚线。
+///
+/// 工作电流与相位噪声在本库没有可比刻度，只作个人记录，不画虚线（见 `gear_user`）。
+#[must_use]
+pub fn radar_traces(models: &[&Gear], axes: &[Axis], ms: &UserMeasurements) -> Vec<RadarTrace> {
+  let mut out = Vec::new();
+  for (index, g) in models.iter().enumerate() {
+    let table = rx_values(g.id, None);
+    out.push(RadarTrace {
+      index,
+      dashed: false,
+      values: radar_values(axes, g, &table),
+    });
+    let user = ms.get(g.id);
+    if user.is_some_and(|m| m.plottable_count() > 0) {
+      out.push(RadarTrace {
+        index,
+        dashed: true,
+        values: radar_values(axes, g, &table.with_user(user)),
+      });
+    }
+  }
+  out
 }
 
 /// 雷达图顶点：单位圆坐标（y **向上**，第一条轴在正上方，顺时针），半径 = 归一化值。
@@ -783,5 +897,148 @@ mod tests {
     // 估宽：CJK 按 1em、ASCII 按 0.55em。
     assert!(label_width("窄间隔") > label_width("abcd"));
     assert!(label_width("") < f64::EPSILON);
+  }
+
+  #[test]
+  fn preset_weights_can_be_queried_per_axis() {
+    let dx = preset("dx").expect("追稀有台");
+    assert_eq!(dx.weight(Axis::ImdNarrow), Some(0.35));
+    assert_eq!(dx.weight(Axis::NoiseFloor), Some(0.35));
+    assert_eq!(dx.weight(Axis::ImdWide), Some(0.10));
+    assert!((dx.max_weight() - 0.35).abs() < 1e-9);
+    let contest = preset("contest").expect("竞赛强台");
+    assert_eq!(contest.weight(Axis::TopBand), None);
+    assert_eq!(contest.weight(Axis::Modes), None);
+    assert!((contest.max_weight() - 0.40).abs() < 1e-9);
+    for p in PRESETS {
+      let sum: f64 = Axis::ALL.into_iter().filter_map(|a| p.weight(a)).sum();
+      assert!((sum - 1.0).abs() < 1e-9);
+      assert!(p.max_weight() > 0.0 && p.max_weight() <= 1.0);
+    }
+  }
+
+  #[test]
+  fn axis_display_matches_the_library_and_user_values() {
+    let ft710 = by_id("ft-710").unwrap();
+    assert_eq!(
+      axis_display(Axis::ImdNarrow, ft710, None).as_deref(),
+      Some("107 dB（2 kHz）")
+    );
+    assert_eq!(
+      axis_display(Axis::ImdWide, ft710, None).as_deref(),
+      Some("107 dB")
+    );
+    assert_eq!(
+      axis_display(Axis::NoiseFloor, ft710, None).as_deref(),
+      Some("−127 dBm")
+    );
+    assert_eq!(axis_display(Axis::Modes, ft710, None).as_deref(), Some("5"));
+    // KX2 原表那次测量的窄间隔是 3 kHz：间隔本身是数据的一部分，不统一成 2 kHz。
+    let kx2 = by_id("kx2").unwrap();
+    assert_eq!(
+      axis_display(Axis::ImdNarrow, kx2, None).as_deref(),
+      Some("86 dB（3 kHz）")
+    );
+    // 手持台原表未收录：无读数，不补数字。
+    let uv5r = by_id("uv-5r").unwrap();
+    assert_eq!(axis_display(Axis::NoiseFloor, uv5r, None), None);
+    // 用户自己测的值盖过原表：窄间隔固定按 2 kHz 显示，负号用排版减号。
+    let user = UserMeasurement {
+      noise_floor_dbm: Some(-126.0),
+      rmdr_db: Some(62.0),
+      ..Default::default()
+    };
+    assert_eq!(
+      axis_display(Axis::ImdNarrow, ft710, Some(&user)).as_deref(),
+      Some("62 dB（2 kHz）")
+    );
+    assert_eq!(
+      axis_display(Axis::ImdWide, ft710, Some(&user)).as_deref(),
+      Some("107 dB")
+    );
+    assert_eq!(
+      axis_display(Axis::NoiseFloor, ft710, Some(&user)).as_deref(),
+      Some("−126 dBm")
+    );
+  }
+
+  #[test]
+  fn best_indices_marks_ties_and_needs_two_values() {
+    assert_eq!(best_indices(&[]), Vec::<usize>::new());
+    assert_eq!(best_indices(&[Some(0.5)]), Vec::<usize>::new());
+    assert_eq!(
+      best_indices(&[None, Some(0.4), None]),
+      Vec::<usize>::new(),
+      "只有一台有数据时不判「最好」"
+    );
+    assert_eq!(best_indices(&[Some(0.5), Some(0.8), None]), vec![1]);
+    assert_eq!(best_indices(&[Some(0.9), Some(0.2), Some(0.9)]), vec![0, 2]);
+    assert_eq!(best_indices(&[Some(0.4), Some(0.4)]), vec![0, 1]);
+  }
+
+  #[test]
+  fn radar_values_follow_axis_order_and_put_missing_axes_at_the_center() {
+    let contest = preset("contest").expect("竞赛强台");
+    let axes = contest.axes();
+    let ft710 = by_id("ft-710").unwrap();
+    let values = radar_values(&axes, ft710, &table("ft-710"));
+    assert_eq!(values.len(), axes.len());
+    for (axis, v) in axes.iter().zip(&values) {
+      let expected = normalize(*axis, value(*axis, ft710, &table("ft-710")).unwrap());
+      assert!((v - expected).abs() < 1e-9);
+    }
+    // UV-5R 在竞赛预设下只有功率一条轴有数据：其余三条画在圆心（0）。
+    let uv5r = by_id("uv-5r").unwrap();
+    let uv = radar_values(&axes, uv5r, &table("uv-5r"));
+    let power_at = axes.iter().position(|a| *a == Axis::Power).unwrap();
+    assert_eq!(uv.len(), 4);
+    for (i, v) in uv.iter().enumerate() {
+      if i == power_at {
+        assert!(*v > 0.0);
+      } else {
+        assert_eq!(*v, 0.0);
+      }
+    }
+  }
+
+  #[test]
+  fn radar_traces_add_a_dashed_line_only_for_plottable_user_values() {
+    use crate::gear_user::UserField;
+    let contest = preset("contest").expect("竞赛强台");
+    let axes = contest.axes();
+    let models = vec![by_id("ft-710").unwrap(), by_id("ft-891").unwrap()];
+    let mut ms = UserMeasurements::default();
+    let solid = radar_traces(&models, &axes, &ms);
+    assert_eq!(solid.len(), 2);
+    assert!(solid.iter().all(|t| !t.dashed));
+    for (trace, g) in solid.iter().zip(&models) {
+      assert_eq!(
+        trace.index,
+        models.iter().position(|m| m.id == g.id).unwrap()
+      );
+      assert_eq!(trace.values, radar_values(&axes, g, &table(g.id)));
+    }
+    // 只有「仅记录」的电流：不画虚线。
+    ms.set_field(
+      "ft-710",
+      UserField::from_key("current").unwrap(),
+      Some(20.0),
+    );
+    assert_eq!(radar_traces(&models, &axes, &ms).len(), 2);
+    // 录了有基准的 RMDR：在所属机型那条实线之后多一条同色虚线。
+    ms.set_field("ft-710", UserField::from_key("rmdr").unwrap(), Some(62.0));
+    let traces = radar_traces(&models, &axes, &ms);
+    assert_eq!(traces.len(), 3);
+    assert_eq!((traces[0].index, traces[0].dashed), (0, false));
+    assert_eq!((traces[1].index, traces[1].dashed), (0, true));
+    assert_eq!((traces[2].index, traces[2].dashed), (1, false));
+    assert_eq!(
+      traces[1].values,
+      radar_values(
+        &axes,
+        &models[0],
+        &table("ft-710").with_user(ms.get("ft-710"))
+      )
+    );
   }
 }

@@ -5,25 +5,25 @@
     {
       "name": "主包 wasm",
       "pattern": "ham-web-app-*_bg.wasm",
-      "baseline": 3430060,
-      "max": 3450000
+      "baseline": 3454117,
+      "max": 3475000
     },
     {
       "name": "主包 JS 胶水",
       "pattern": "ham-web-app-*.js",
-      "baseline": 16820,
+      "baseline": 16822,
       "max": 20000
     },
     {
       "name": "样式表",
       "pattern": "input-*.css",
-      "baseline": 169209,
-      "max": 171000
+      "baseline": 172187,
+      "max": 174000
     },
     {
       "name": "Service Worker",
       "pattern": "sw.js",
-      "baseline": 5317,
+      "baseline": 5324,
       "max": 8000
     },
     {

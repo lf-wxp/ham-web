@@ -1,0 +1,1519 @@
+/* ============================================================
+   设备评测与选购 /gear（现代风 · RIG DECISION DESK 选机决策台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_gear.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-gear-*` 段，
+   以及 `docs/design/modern/s9-gear-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 + 5 组派生计数 / 副标题 / 三类数据口径 /
+   四步读法 / 范围说明 + 380px 机型矩阵）→ 4 项读数 → 01 按用途推荐（八张用途卡）→
+   02 选机台（A 类别 → B 机型瓦片 + 对比顺序托盘 → C 用途权重条）→ 03 对比台
+   （六轴雷达 + 加权得分 + 三组参数对比表）→ 04 实测台（四项本地实测台账）→ 05 选购要点。
+   本文件只负责布局、字体与静态状态；页头网格、面板头共享规则走
+   `09-page-head.css` / `12-instrument.css`，读数带走 `80-instrument-parts.css`。
+   设计板专用的状态 / 版式 / 数据契约 / 改版 / 族级参考面板、页头签名徽标与页尾说明
+   不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`。色相只走 token：`--gear-tone` 染类别线 / 点，
+   `--gear-series` 染对比顺序（雷达多边形、得分条、表头点、托盘徽标、台账左线）；
+   两套变量分开，避免「选中第 2 台」被误读成「手持类」。含汉字的小字走 12px 起，
+   纯编号 / 英文小标 / 符号保持设计字号。
+   ============================================================ */
+
+@layer components {
+  .md-gear-page {
+    --gear-tone: var(--md-border-strong);
+    --gear-ink: var(--md-fg-muted);
+    --gear-wash: var(--md-surface-2);
+    --gear-series: var(--md-border-strong);
+    --gear-series-ink: var(--md-fg-muted);
+    --gear-series-wash: var(--md-surface-2);
+  }
+
+  .md-gear-page [data-tone='accent'] {
+    --gear-tone: var(--md-accent);
+    --gear-ink: var(--md-accent-ink);
+    --gear-wash: var(--md-accent-wash);
+  }
+
+  .md-gear-page [data-tone='blue'] {
+    --gear-tone: var(--md-blue);
+    --gear-ink: var(--md-blue-ink);
+    --gear-wash: var(--md-blue-wash);
+  }
+
+  .md-gear-page [data-tone='green'] {
+    --gear-tone: var(--md-green);
+    --gear-ink: var(--md-green-ink);
+    --gear-wash: color-mix(in srgb, var(--md-green) var(--md-tint-weak), transparent);
+  }
+
+  .md-gear-page [data-tone='gold'] {
+    --gear-tone: var(--md-gold);
+    --gear-ink: var(--md-gold-ink);
+    --gear-wash: color-mix(in srgb, var(--md-gold) var(--md-tint-weak), transparent);
+  }
+
+  .md-gear-page [data-tone='violet'] {
+    --gear-tone: var(--md-violet);
+    --gear-ink: var(--md-violet-ink);
+    --gear-wash: color-mix(in srgb, var(--md-violet) var(--md-tint-weak), transparent);
+  }
+
+  .md-gear-page [data-tone='steel'] {
+    --gear-tone: var(--md-border-strong);
+    --gear-ink: var(--md-fg-muted);
+    --gear-wash: var(--md-surface-2);
+  }
+
+  .md-gear-page [data-series='0'] {
+    --gear-series: var(--md-accent);
+    --gear-series-ink: var(--md-accent-ink);
+    --gear-series-wash: var(--md-accent-wash);
+  }
+
+  .md-gear-page [data-series='1'] {
+    --gear-series: var(--md-blue);
+    --gear-series-ink: var(--md-blue-ink);
+    --gear-series-wash: var(--md-blue-wash);
+  }
+
+  .md-gear-page [data-series='2'] {
+    --gear-series: var(--md-green);
+    --gear-series-ink: var(--md-green-ink);
+    --gear-series-wash: color-mix(in srgb, var(--md-green) var(--md-tint-weak), transparent);
+  }
+
+  .md-gear-page [data-series='3'] {
+    --gear-series: var(--md-violet);
+    --gear-series-ink: var(--md-violet-ink);
+    --gear-series-wash: color-mix(in srgb, var(--md-violet) var(--md-tint-weak), transparent);
+  }
+
+  .md-gear-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--gear-series);
+  }
+
+  .md-gear-tone-dot {
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--gear-tone);
+  }
+
+  .md-gear-legend-dash .md-gear-dash {
+    display: inline-block;
+    width: 18px;
+    border-top: 2px dashed var(--md-fg-muted);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-gear-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-gear-head-side {
+      width: 380px;
+    }
+  }
+
+  .md-gear-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-gear-intro {
+    max-width: 94ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-gear-head-main .md-readpath {
+    margin-top: var(--md-space-3);
+  }
+
+  .md-gear-scope {
+    max-width: none;
+    margin: var(--md-space-2) 0 0;
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border-strong);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 纯拉丁标签：按设计板保持 10px，不随中文小字抬档；与正文同一行内起头。 */
+  .md-gear-scope-label {
+    margin-right: var(--md-space-2);
+    color: var(--md-fg);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-gear-scope-text {
+    min-width: 0;
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行（与同族仪器页一致）。 */
+  .md-gear-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-gear-count > span {
+    white-space: nowrap;
+  }
+
+  .md-gear-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 机型矩阵（页头右栏 380px） ---------- */
+  .md-gear-matrix {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-matrix-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .md-gear-matrix-head .md-mono {
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-gear-matrix-body {
+    background-image: radial-gradient(var(--md-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .md-gear-matrix-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--md-space-1);
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gear-matrix-row:first-child {
+    border-top: 0;
+  }
+
+  .md-gear-matrix-cat {
+    display: flex;
+    flex-direction: column;
+    padding-left: var(--md-space-1);
+    border-left: 2px solid var(--gear-tone);
+  }
+
+  .md-gear-matrix-cat b {
+    color: var(--gear-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gear-matrix-cat span {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-gear-matrix-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+  }
+
+  .md-gear-matrix-slot {
+    position: relative;
+    padding: var(--md-space-0-5) var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: 10.5px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gear-matrix-slot[data-rx='1'] {
+    border-color: var(--md-green);
+  }
+
+  .md-gear-matrix-slot i {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-green);
+    box-shadow: 0 0 0 1px var(--md-surface-2);
+  }
+
+  .md-gear-matrix-note {
+    margin: 0;
+    padding: var(--md-space-1) var(--md-space-2) var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 4 项读数（共享 Measured 版式收紧到设计板） ---------- */
+  .md-gear-page .md-readout-band[data-layout='measured'] {
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-page .md-readout-band[data-layout='measured'] > div {
+    padding: var(--md-space-2) var(--md-space-3-5);
+  }
+
+  .md-gear-page .md-readout-band[data-layout='measured'] b {
+    color: var(--gear-ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+  }
+
+  .md-gear-page .md-readout-band[data-layout='measured'] .md-readout-band-value span {
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-gear-page .md-readout-band[data-layout='measured'] .md-readout-band-label {
+    margin-top: var(--md-space-0-5);
+    font-size: 12px;
+  }
+
+  .md-gear-page .md-readout-band[data-layout='measured'] i {
+    margin-top: var(--md-space-0-5);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-gear-picks-panel,
+  .md-gear-select-panel,
+  .md-gear-compare-panel,
+  .md-gear-measure-panel,
+  .md-gear-after-panel {
+    min-width: 0;
+  }
+
+  .md-gear-intro-p {
+    max-width: 100ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-gear-subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    margin-bottom: var(--md-space-1);
+  }
+
+  .md-gear-subhead b {
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .md-gear-subhead span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-gear-label {
+    display: inline-block;
+    margin-right: var(--md-space-1);
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 01 按用途推荐 ---------- */
+  .md-gear-picks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-gear-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-pick-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-gear-pick-no {
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .md-gear-pick-count {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-gear-pick-use {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-gear-pick-models {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-gear-pick-models span {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    color: var(--md-fg);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .md-gear-pick-why {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 选机台 ---------- */
+  .md-gear-step {
+    margin-top: var(--md-space-3);
+    padding-top: var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gear-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .md-gear-step-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-bottom: var(--md-space-2);
+  }
+
+  .md-gear-step-head b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .md-gear-step-head span {
+    color: var(--md-fg);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .md-gear-step-head i {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gear-cats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--md-space-1);
+  }
+
+  .md-gear-cat {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--md-dur) var(--md-ease), background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-gear-cat:hover {
+    border-color: var(--gear-tone);
+  }
+
+  .md-gear-cat[data-on='1'] {
+    border-color: var(--gear-tone);
+    background-color: var(--gear-wash);
+    color: var(--md-fg);
+  }
+
+  .md-gear-cat-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .md-gear-cat-count {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-gear-models {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-gear-model {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-left: 3px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--md-dur) var(--md-ease), background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-gear-model[data-selected='0']:hover {
+    border-color: var(--md-border-strong);
+  }
+
+  .md-gear-model[data-selected='1'] {
+    border-color: var(--gear-series);
+    background-color: var(--gear-series-wash);
+  }
+
+  .md-gear-model-order {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: 11px;
+  }
+
+  .md-gear-model[data-selected='1'] .md-gear-model-order {
+    border-color: var(--gear-series);
+    background-color: var(--md-surface);
+    color: var(--gear-series-ink);
+  }
+
+  .md-gear-model-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-gear-model-brand {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-gear-model-name {
+    overflow: hidden;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-gear-model-meta {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-gear-model-meta i {
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    font-style: normal;
+  }
+
+  .md-gear-model-meta i.md-gear-model-rx {
+    color: var(--md-green-ink);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .md-gear-tray {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+    padding-top: var(--md-space-2);
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-gear-tray-label {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-gear-tray-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-gear-tray-slot b {
+    color: var(--md-fg);
+    font-weight: 500;
+  }
+
+  .md-gear-tray-slot i {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  .md-gear-tray-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+  }
+
+  .md-gear-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-1);
+  }
+
+  .md-gear-preset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--md-space-1);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--md-dur) var(--md-ease), background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-gear-preset:hover {
+    border-color: var(--md-border-strong);
+  }
+
+  .md-gear-preset[data-on='1'] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-gear-preset-name {
+    color: var(--md-fg);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .md-gear-preset-hint {
+    grid-column: 1;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-gear-preset-axes {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-gear-weights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-4);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-gear-weight {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) 38px;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-gear-weight[data-on='0'] {
+    opacity: .45;
+  }
+
+  .md-gear-weight-name {
+    overflow: hidden;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-gear-weight-bar {
+    height: 5px;
+    overflow: hidden;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-gear-weight-bar i {
+    display: block;
+    height: 100%;
+    background-color: var(--md-accent);
+  }
+
+  .md-gear-weight-val {
+    color: var(--md-fg);
+    font-size: 10.5px;
+    text-align: right;
+  }
+
+  /* ---------- 03 对比台 ---------- */
+  .md-gear-compare-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: stretch;
+    gap: var(--md-space-3-5);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-gear-radar,
+  .md-gear-scores {
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-scores {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-gear-radar-svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: var(--md-space-1) auto 0;
+  }
+
+  .md-gear-radar-ring {
+    fill: none;
+    stroke: var(--md-border-strong);
+    opacity: .55;
+  }
+
+  .md-gear-radar-spoke {
+    stroke: var(--md-border-strong);
+    opacity: .4;
+  }
+
+  .md-gear-radar-label {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font);
+  }
+
+  .md-gear-radar-poly {
+    fill: var(--gear-series);
+    fill-opacity: .10;
+    stroke: var(--gear-series);
+    stroke-linejoin: round;
+  }
+
+  .md-gear-radar-dash {
+    fill: none;
+  }
+
+  .md-gear-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin: var(--md-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-gear-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-gear-legend li span {
+    color: var(--md-fg);
+  }
+
+  .md-gear-legend li i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-gear-score-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-gear-score {
+    padding: var(--md-space-2) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gear-score:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .md-gear-score-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-gear-score-name {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .md-gear-score-name b {
+    overflow: hidden;
+    color: var(--md-fg);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-gear-score-tag {
+    flex: none;
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .md-gear-score-val {
+    flex: none;
+    color: var(--gear-series-ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-gear-score-bar {
+    height: 6px;
+    margin: var(--md-space-1) 0;
+    overflow: hidden;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-gear-score-bar i {
+    display: block;
+    height: 100%;
+    background-color: var(--gear-series);
+  }
+
+  .md-gear-score-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+  }
+
+  .md-gear-score-meta .md-mono {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-gear-score-foot {
+    margin: var(--md-space-2) 0 0;
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-gear-score-user {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-accent-ink);
+    font-size: 12px;
+  }
+
+  .md-gear-score-hint {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-gear-empty {
+    margin: var(--md-space-3) 0 0;
+    padding: var(--md-space-3);
+    border: 1px dashed var(--md-border);
+    border-radius: var(--md-r-sm);
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  /* ---------- 参数对比表的提示与注释（表本体在文件末尾的未分层段） ---------- */
+  .md-gear-th {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+  }
+
+  .md-gear-th > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .md-gear-th b {
+    color: var(--md-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .md-gear-th i {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .md-gear-best-tag {
+    display: inline-block;
+    margin-right: var(--md-space-1);
+    padding: 0 var(--md-space-0-5);
+    border: 1px solid var(--md-accent);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: 9px;
+    font-style: normal;
+    letter-spacing: .04em;
+    vertical-align: 1px;
+  }
+
+  .md-gear-tablehint {
+    display: none;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .md-gear-tablehint .md-mono {
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-gear-tablenotes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3);
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gear-tablenotes p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-gear-tablenotes a {
+    color: var(--md-blue);
+    text-decoration: none;
+  }
+
+  .md-gear-tablenotes a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- 04 实测台账 ---------- */
+  .md-gear-ledger {
+    margin-top: var(--md-space-3);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+  }
+
+  .md-gear-ledger-head,
+  .md-gear-ledger-row {
+    display: grid;
+    grid-template-columns: 190px repeat(4, minmax(0, 1fr)) 64px;
+  }
+
+  .md-gear-ledger-head {
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-ledger-head span {
+    padding: var(--md-space-1) var(--md-space-2);
+    border-left: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+
+  .md-gear-ledger-head span:first-child {
+    border-left: 0;
+  }
+
+  .md-gear-ledger-row {
+    border-top: 1px solid var(--md-border);
+    box-shadow: inset 3px 0 0 var(--gear-series);
+  }
+
+  .md-gear-ledger-head + .md-gear-ledger-row {
+    border-top: 0;
+  }
+
+  .md-gear-ledger-model,
+  .md-gear-field,
+  .md-gear-ledger-act {
+    min-width: 0;
+    padding: var(--md-space-2);
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-gear-ledger-model {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    border-left: 0;
+  }
+
+  .md-gear-ledger-name {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .md-gear-ledger-name b {
+    color: var(--md-fg);
+    font-weight: 500;
+  }
+
+  .md-gear-ledger-name span {
+    overflow: hidden;
+    color: var(--md-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-gear-ledger-date {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-gear-field .md-field {
+    gap: var(--md-space-1);
+  }
+
+  .md-gear-field .md-field-head {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-1);
+  }
+
+  .md-gear-field .md-field-label {
+    color: var(--md-fg);
+    font-family: var(--md-font);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .md-gear-field .md-field-extra {
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .md-gear-field-baseline .md-field-extra {
+    color: var(--md-green-ink);
+  }
+
+  .md-gear-input {
+    height: var(--md-control-h-sm);
+    padding: 0 var(--md-space-2);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-screen-bg);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+  }
+
+  .md-gear-ledger-act {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .md-gear-clear {
+    padding-inline: var(--md-space-2);
+    white-space: nowrap;
+  }
+
+  .md-gear-conditions {
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-conditions-label {
+    display: block;
+    margin-bottom: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-gear-conditions ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-3-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-gear-conditions li {
+    display: flex;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .md-gear-conditions li b {
+    flex: none;
+    color: var(--md-fg);
+    font-weight: 500;
+  }
+
+  .md-gear-measure-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    margin: var(--md-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-gear-measure-notes li {
+    padding-left: var(--md-space-2);
+    border-left: 2px solid var(--md-border);
+  }
+
+  /* ---------- 05 选购要点 ---------- */
+  .md-gear-tips {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-gear-tip {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-gear-tip:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .md-gear-tip:last-child {
+    padding-bottom: 0;
+  }
+
+  .md-gear-tip-no {
+    color: var(--md-accent-ink);
+    font-size: 10.5px;
+  }
+
+  .md-gear-tip p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 响应式：平板 ---------- */
+  @media (width < 1024px) {
+    .md-gear-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-3-5);
+    }
+
+    .md-gear-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-gear-head-side {
+      width: 100%;
+    }
+
+    .md-gear-cats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-gear-models {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-gear-presets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-gear-weights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-compare-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-ledger-head {
+      display: none;
+    }
+
+    .md-gear-ledger-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--md-space-2) var(--md-space-3);
+      padding: var(--md-space-2);
+    }
+
+    .md-gear-ledger-model {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--md-space-2);
+      padding: 0 0 var(--md-space-2);
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-gear-field,
+    .md-gear-ledger-act {
+      padding: 0;
+      border-left: 0;
+    }
+
+    .md-gear-ledger-act {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+
+  @media (width < 900px) {
+    .md-gear-radar-svg {
+      max-width: 480px;
+    }
+  }
+
+  @media (width < 720px) {
+    .md-gear-picks-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-cats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-gear-models {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-presets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-gear-conditions ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-tablehint {
+      display: flex;
+    }
+  }
+
+  @media (width < 480px) {
+    .md-gear-page .md-readout-band[data-layout='measured'] > div {
+      padding: var(--md-space-2);
+    }
+
+    .md-gear-page .md-readout-band[data-layout='measured'] b {
+      font-size: 22px;
+    }
+
+    .md-gear-matrix-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--md-space-0-5);
+    }
+
+    .md-gear-matrix-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-1);
+    }
+
+    .md-gear-matrix-cat {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--md-space-1);
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-gear-cats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-gear-presets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* ============================================================
+   参数对比表（未分层：压过共享 `.md-table` 的基线规则）
+   ------------------------------------------------------------
+   `.md-table` 的基线在 `11-tables.css` 里刻意不进 `@layer`：分层规则会被它压住，
+   所以这一段的元素级覆盖同样写在层外，选择器都带 `.md-gear-table` 前缀；
+   106 分片在 11 之后导入，同优先级靠源顺序胜出。
+   ============================================================ */
+.md-gear-tablewrap {
+  margin-top: var(--md-space-3);
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-r-ctl);
+}
+
+.md-gear-table {
+  min-width: 760px;
+}
+
+.md-gear-table thead th {
+  padding: var(--md-space-2) var(--md-space-3);
+  color: var(--md-fg-muted);
+  font-family: var(--md-font);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: top;
+}
+
+.md-gear-table tbody td {
+  color: var(--md-fg-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.md-gear-table tbody th[scope='row'] {
+  color: var(--md-fg-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.md-gear-table tbody tr:hover {
+  background-color: transparent;
+}
+
+.md-gear-table .md-gear-group th {
+  padding: var(--md-space-1) var(--md-space-3);
+  background-color: var(--md-surface-2);
+  color: var(--md-fg-muted);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-text-3xs);
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-align: left;
+}
+
+.md-gear-table td.md-gear-best {
+  background-color: var(--md-surface-2);
+  box-shadow: inset 2px 0 0 var(--md-accent);
+  color: var(--md-fg);
+}
+
+@media (width < 720px) {
+  .md-gear-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 120px;
+    min-width: 120px;
+    background-color: var(--md-surface-2);
+  }
+
+  .md-gear-table tbody th[scope='row'] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--md-surface);
+    white-space: normal;
+  }
+
+  .md-gear-table tbody td {
+    min-width: 132px;
+  }
+}

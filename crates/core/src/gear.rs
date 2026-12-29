@@ -334,6 +334,58 @@ pub fn in_category(category: &str) -> Vec<&'static Gear> {
   GEAR.iter().filter(|g| g.category == category).collect()
 }
 
+/// 对比表最多同时对比的机型数（也是雷达图上色板的长度）。
+pub const MAX_COMPARE: usize = 4;
+
+/// 某类别默认选中的机型（前 3 台；不足 3 台时按实际条数）。
+#[must_use]
+pub fn default_selection(category: &str) -> Vec<&'static str> {
+  in_category(category)
+    .into_iter()
+    .take(3)
+    .map(|g| g.id)
+    .collect()
+}
+
+/// 各类别的台数（顺序同 [`GEAR_CATEGORIES`]）。
+#[must_use]
+pub fn category_counts() -> Vec<(&'static str, usize)> {
+  GEAR_CATEGORIES
+    .iter()
+    .map(|&key| (key, in_category(key).len()))
+    .collect()
+}
+
+/// 页面的规模读数（全部由源数据派生，不写死数字）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GearCounts {
+  /// 器材库机型数。
+  pub models: usize,
+  /// 类别数。
+  pub categories: usize,
+  /// 按用途推荐条数。
+  pub picks: usize,
+  /// 选购要点条数。
+  pub tips: usize,
+  /// 原表有接收机实测的机型数。
+  pub rx: usize,
+}
+
+/// 由器材库、推荐与要点派生规模读数。
+#[must_use]
+pub fn gear_counts() -> GearCounts {
+  GearCounts {
+    models: GEAR.len(),
+    categories: GEAR_CATEGORIES.len(),
+    picks: GEAR_PICKS.len(),
+    tips: GEAR_TIPS.len(),
+    rx: GEAR
+      .iter()
+      .filter(|g| crate::gear_rx::for_gear(g.id).is_some())
+      .count(),
+  }
+}
+
 /// 按用途推荐：`(用途, 推荐机型, 理由)`。
 pub const GEAR_PICKS: &[(&str, &str, &str)] = &[
   (
@@ -377,6 +429,18 @@ pub const GEAR_PICKS: &[(&str, &str, &str)] = &[
     "搭配 G90 等 QRP 电台提升到百瓦级，并自带天调。",
   ),
 ];
+
+/// 推荐条目里的机型串按 ` / ` 拆成机型标签（只服务扫读，原句仍完整保留在理由里）。
+///
+/// `RTL-SDR Blog V3/V4` 中间没有空格，不会被拆开。
+#[must_use]
+pub fn pick_models(models: &str) -> Vec<&str> {
+  models
+    .split(" / ")
+    .map(str::trim)
+    .filter(|s| !s.is_empty())
+    .collect()
+}
 
 /// 选购要点。
 pub const GEAR_TIPS: &[&str] = &[
@@ -434,5 +498,78 @@ mod tests {
   fn lookup_by_id_works() {
     assert_eq!(by_id("ic-7300").map(|g| g.model), Some("IC-7300"));
     assert_eq!(by_id("nope"), None);
+  }
+
+  #[test]
+  fn counts_are_derived_from_the_library() {
+    let counts = gear_counts();
+    assert_eq!(counts.models, GEAR.len());
+    assert_eq!(counts.categories, GEAR_CATEGORIES.len());
+    assert_eq!(counts.picks, GEAR_PICKS.len());
+    assert_eq!(counts.tips, GEAR_TIPS.len());
+    // 原表只测 HF / 便携级别的接收机：实测台数就是 gear_rx 能查到的台数。
+    assert_eq!(
+      counts.rx,
+      GEAR
+        .iter()
+        .filter(|g| crate::gear_rx::for_gear(g.id).is_some())
+        .count()
+    );
+    assert_eq!(counts.models, 23);
+    assert_eq!(counts.categories, 6);
+    assert_eq!(counts.picks, 8);
+    assert_eq!(counts.tips, 6);
+    assert_eq!(counts.rx, 8);
+  }
+
+  #[test]
+  fn category_counts_cover_every_rig_in_stock_order() {
+    let counts = category_counts();
+    assert_eq!(counts.len(), GEAR_CATEGORIES.len());
+    assert_eq!(
+      counts.iter().map(|(_, n)| *n).collect::<Vec<_>>(),
+      vec![5, 4, 5, 3, 3, 3]
+    );
+    assert_eq!(counts.iter().map(|(_, n)| *n).sum::<usize>(), GEAR.len());
+    assert_eq!(counts[0].0, "hf");
+    assert_eq!(counts[5].0, "accessory");
+    // 有接收机实测的机型只在 HF 与便携两类。
+    for g in GEAR {
+      if crate::gear_rx::for_gear(g.id).is_some() {
+        assert!(
+          matches!(g.category, "hf" | "portable"),
+          "{} 属于 {}，不该出现在实测名单里",
+          g.id,
+          g.category
+        );
+      }
+    }
+  }
+
+  #[test]
+  fn default_selection_takes_the_first_three_in_each_category() {
+    for &key in GEAR_CATEGORIES {
+      let expected: Vec<&str> = in_category(key).iter().take(3).map(|g| g.id).collect();
+      assert_eq!(default_selection(key), expected);
+      assert_eq!(default_selection(key).len(), 3);
+    }
+    assert!(default_selection("nope").is_empty());
+    assert_eq!(MAX_COMPARE, 4);
+  }
+
+  #[test]
+  fn pick_models_splits_only_on_spaced_slashes() {
+    assert_eq!(
+      pick_models("Icom IC-7300 / Yaesu FT-710"),
+      vec!["Icom IC-7300", "Yaesu FT-710"]
+    );
+    assert_eq!(
+      pick_models("RTL-SDR Blog V3/V4 / Airspy HF+ Discovery"),
+      vec!["RTL-SDR Blog V3/V4", "Airspy HF+ Discovery"]
+    );
+    assert_eq!(pick_models("Xiegu G90"), vec!["Xiegu G90"]);
+    for (_, models, _) in GEAR_PICKS {
+      assert!(!pick_models(models).is_empty());
+    }
   }
 }
