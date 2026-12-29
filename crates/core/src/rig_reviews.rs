@@ -194,6 +194,87 @@ pub fn metric_value(row: &ReviewMetricRow, rx: Option<&GearRx>) -> Option<f64> {
   }
 }
 
+/// 一格的读数文本：数值（显示层用排版减号 `−`）、单位、窄间隔的间隔。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MetricReading {
+  /// 数值文本（负数用 `−`，小数取整到 0 位）。
+  pub display: String,
+  /// 单位（`dB` / `dBm`）。
+  pub unit: &'static str,
+  /// 窄间隔的间隔括注（如 `（2 kHz）`）；其余指标为 `None`。
+  pub spacing: Option<String>,
+}
+
+/// 把「指标实测」一行拆成数值 / 单位 / 间隔三栏（未收录返回 `None`）。
+///
+/// 负号在显示层换成排版减号，数值仍是原表读数；窄间隔的间隔取原表该行
+/// （KX2 是 3 kHz，其余是 2 kHz），不统一成 2 kHz。
+#[must_use]
+pub fn metric_reading(row: &ReviewMetricRow, rx: Option<&GearRx>) -> Option<MetricReading> {
+  let value = metric_value(row, rx)?;
+  let rx = rx?;
+  let display = format!("{value:.0}").replace('-', "−");
+  match row.axis {
+    Axis::ImdNarrow => Some(MetricReading {
+      display,
+      unit: "dB",
+      spacing: Some(format!("（{:.0} kHz）", rx.narrow_khz)),
+    }),
+    Axis::ImdWide => Some(MetricReading {
+      display,
+      unit: "dB",
+      spacing: None,
+    }),
+    Axis::NoiseFloor => Some(MetricReading {
+      display,
+      unit: "dBm",
+      spacing: None,
+    }),
+    _ => None,
+  }
+}
+
+/// 评测页的派生计数：全部由集合长度与 `gear_rx` 覆盖推导，不写死读数。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReviewCounts {
+  /// 评测篇数。
+  pub reviews: usize,
+  /// 有第三方实测的台数。
+  pub measured: usize,
+  /// 未收录第三方实测的台数。
+  pub unmeasured: usize,
+  /// 指标行数。
+  pub metrics: usize,
+  /// 指标名词条数。
+  pub glossary: usize,
+  /// 主观评价总条数。
+  pub subjective: usize,
+}
+
+/// 汇总评测页的派生计数。
+#[must_use]
+pub fn review_counts() -> ReviewCounts {
+  let reviews = RIG_REVIEWS.len();
+  let measured = RIG_REVIEWS
+    .iter()
+    .filter(|r| crate::gear_rx::for_gear(r.rig_id).is_some())
+    .count();
+  ReviewCounts {
+    reviews,
+    measured,
+    unmeasured: reviews - measured,
+    metrics: REVIEW_METRICS.len(),
+    glossary: REVIEW_GLOSSARY.len(),
+    subjective: RIG_REVIEWS.iter().map(|r| r.subjective.len()).sum(),
+  }
+}
+
+/// 条件格里写的是「未收录」占位吗（按原文标记判断，不读译文）。
+#[must_use]
+pub fn condition_is_unlisted(value: &str) -> bool {
+  value.contains("未收录")
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -286,6 +367,63 @@ mod tests {
       None,
       "未收录就是未收录"
     );
+  }
+
+  #[test]
+  fn review_counts_are_derived_from_the_tables() {
+    let counts = review_counts();
+    assert_eq!(counts.reviews, RIG_REVIEWS.len());
+    assert_eq!(counts.metrics, REVIEW_METRICS.len());
+    assert_eq!(counts.glossary, REVIEW_GLOSSARY.len());
+    assert_eq!(
+      counts.measured + counts.unmeasured,
+      counts.reviews,
+      "覆盖盘总数必须等于评测篇数"
+    );
+    assert_eq!(counts.measured, 4);
+    assert_eq!(counts.unmeasured, 1);
+    assert_eq!(counts.subjective, 11);
+  }
+
+  #[test]
+  fn metric_reading_splits_value_unit_and_spacing() {
+    let narrow = metric_reading(&REVIEW_METRICS[0], crate::gear_rx::for_gear("ft-710"))
+      .expect("FT-710 有实测");
+    assert_eq!(narrow.display, "107");
+    assert_eq!(narrow.unit, "dB");
+    assert_eq!(narrow.spacing.as_deref(), Some("（2 kHz）"));
+
+    let kx2 =
+      metric_reading(&REVIEW_METRICS[0], crate::gear_rx::for_gear("kx2")).expect("KX2 有实测");
+    assert_eq!(
+      kx2.spacing.as_deref(),
+      Some("（3 kHz）"),
+      "不把 3 kHz 统一成 2 kHz"
+    );
+
+    let noise = metric_reading(&REVIEW_METRICS[2], crate::gear_rx::for_gear("ft-710"))
+      .expect("FT-710 有实测");
+    assert_eq!(noise.display, "−127", "显示层用排版减号");
+    assert_eq!(noise.unit, "dBm");
+    assert_eq!(noise.spacing, None);
+
+    assert_eq!(metric_reading(&REVIEW_METRICS[0], None), None);
+    assert_eq!(
+      metric_reading(&REVIEW_METRICS[0], crate::gear_rx::for_gear("uv-5r")),
+      None
+    );
+  }
+
+  #[test]
+  fn unlisted_conditions_match_the_source_markers() {
+    let uv5r = for_rig("uv-5r").expect("UV-5R 评测");
+    assert!(condition_is_unlisted(uv5r.conditions.antenna));
+    assert!(condition_is_unlisted(uv5r.conditions.environment));
+    assert!(condition_is_unlisted(uv5r.conditions.instruments));
+    assert!(!condition_is_unlisted(uv5r.conditions.when));
+    let ft710 = for_rig("ft-710").expect("FT-710 评测");
+    assert!(!condition_is_unlisted(ft710.conditions.antenna));
+    assert!(!condition_is_unlisted(ft710.conditions.environment));
   }
 
   /// 取出文本里「数字 + dB / dBm」的数值（`107 dB`、`−133 dBm`；前面带减号 / 负号的取负）。

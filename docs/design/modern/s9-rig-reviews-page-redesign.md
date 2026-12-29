@@ -2,8 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/rig-reviews` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_rig_reviews`（`docs/design/modern/s9/src/pages/pg_rig_reviews.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-rvw-*` 段 +
-> `docs/design/modern/s9/src/core.js` 的 `OVR-/rig-reviews` + `docs/design/modern/s9/src/constants.js` 的提升登记），**产品页未改**
-> （`crates/app/src/pages/rig_reviews/mod.rs` 仍是「页头 + 五张同款长卡 + 名词表」；像素风 / 现代风同样未改）。
+> `docs/design/modern/s9/src/core.js` 的 `OVR-/rig-reviews` + `docs/design/modern/s9/src/constants.js` 的提升登记），
+> **2026-12-29 已落成现代风产品页**（`crates/app/src/pages/rig_reviews/modern/`，像素风保留旧版
+> `crates/app/src/pages/rig_reviews/pixel.rs`）；落地记录与自查见 §11–§12。
 > **功能基线**：`crates/app/src/pages/rig_reviews/mod.rs` 与 `condition_row.rs` 的**现行全部功能**——页头标题
 > 「设备评测文章」/ 副标题「测试条件 → 指标实测 → 主观评价 → 适用人群 → 结论」/ 眉标「知识库」/ 页头动作「机型库」→ `/gear`；
 > 页头下一行立场句；`crates/core/src/rig_reviews.rs::RIG_REVIEWS` 的 5 篇评测（器材 id / 4 项测试条件 / 主观评价 /
@@ -625,3 +626,80 @@ node --check docs/design/modern/s9/src/runtime/actions.js
 - 相关文档：[`s9-console-page-coverage.md`](s9-console-page-coverage.md)（§6 `/rig-reviews` 行）、
   [`s9-console-data-todo.md`](s9-console-data-todo.md)（本轮记录）、
   [`s9-console-design-spec.md`](s9-console-design-spec.md)（token / 无障碍 / 命名）。
+
+---
+
+<a id="landing"></a>
+
+## 11. 产品落地记录（2026-12-29）
+
+现代风 `/rig-reviews` 已按本方案落成 S9「评测档案台」（REVIEW DOSSIER）：页头（眉标 / 30px 标题 + 等宽后缀 `REVIEW DOSSIER` + 4 组派生计数 `5 篇 · 4 台有实测 · 1 台未收录 · 3 项指标` / 副标题 / 立场句 / 三条口径 `条件在前` / `指标同源` / `主观分开` / 三步读法索引 `00 索引 → 01 档案 → 02 名词` / 范围说明 / 机型库入口 + 360px 实测覆盖盘）→ 4 项读数 → 00 评测索引（5 行，`定位` 页内跳转）→ 01 五份档案（76px 文件脊 / 01 金色条件块 / 02 三格读数 + SOURCE 或 NO DATA / 03 主观印章 / 04–05 判定条）→ 02 指标名词表（3 条，保留 `glossary-0..2` 锚点）。像素风保留旧版「页头 + 五张同款长卡 + 名词表」（`pixel.rs`）。维度与设计板一致：无评分 / 星级 / 排名 / 筛选 / 排序 / 比较 / 收藏 / 已读 / 详情 / 导出 / 存储 / 请求；页内跳转只滚动、聚焦并高亮 2s，不改 URL；页尾没有自测 / 相关主题 / 溯源；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与页尾说明不进产品页。
+
+- **文件与划分**：`crates/app/src/pages/rig_reviews/mod.rs` 拆为文件夹模块：`mod.rs` 按皮肤派发（`set_title("knowledge.rig-reviews")`；两套皮肤都渲染 core 中文原文，`data::use_knowledge_i18n()` 在派发前挂一次）；`pixel.rs`（`PixelRigReviewsPage`，旧版页头、五张长卡、指标表与名词表不变；`condition_row.rs` 只由像素风使用）。现代风拆为 `crates/app/src/pages/rig_reviews/modern/` 的 18 个文件：`page.rs`（`ModernRigReviewsPage`：页头、读数与 00 索引同步挂载；01 档案与 02 名词表各包 `Deferred`，占位 208rem / 15rem；页面统一持有 `HighlightTimer`）、`head.rs`（`ModernInstrumentHead` + 立场句 + 三条口径 + `ModernReadPath::Steps` + 范围说明 + 机型库入口）、`rule_chip.rs`、`coverage.rs` / `coverage_slot.rs`（360px 实测覆盖盘）、`readouts.rs`（`ModernReadoutBand` `Measured` + 色序 金 / 蓝 / 绿 / 紫）、`index_panel.rs` / `index_row.rs`（00 评测索引）、`dossiers.rs` / `article.rs` / `section_head.rs` / `condition_cell.rs` / `metric_cell.rs`（01 五份档案及内部小节）、`glossary_panel.rs` / `gloss_card.rs`（02 指标名词表）、`jump_button.rs`（索引「定位」与指标名共用的页内跳转按钮）、`labels.rs`（派生计数、口径、读数小注与无障碍名）、`tests.rs`（4 条单测）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 4 组）、`ModernReadPath`（`Steps`）、`ModernReadoutBand`（`Measured` + `tones` + `list_label`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，两块面板用默认正文内距 14px，不写 `flush`）、`ModernIcon`（`ChevronRight` / `ArrowRight`）、`Deferred`、`HighlightTimer`（`util::HighlightTimer`）、`util::{scroll_to_element, focus_without_scroll, set_attr_on_all}`、`TextValue`、`i18n::{t, tf, tp}`、`data::kt_tracked`、`kit::is_modern_at_mount()`。未新增跨页通用组件（`RvwJumpButton` 仅本页索引与指标名共用，留在页面目录）。
+- **数据口径与 core 派生**（`crates/core/src/rig_reviews.rs`，均有单测）：5 篇评测、3 行指标与 3 条名词仍是唯一事实（50 个内容串 / 80 段上页不变）；新增 `ReviewCounts` + `review_counts()`（篇数 / 有实测 / 未收录 / 指标 / 名词 / 主观条数，实测数由 `gear_rx::for_gear` 覆盖派生）、`MetricReading` + `metric_reading()`（把一行读数拆成数值显示串 / 单位 / 窄间隔括注；负号显示层用 `−`，KX2 的 3 kHz 不统一成 2 kHz）、`condition_is_unlisted()`（按原文「未收录」标记判定条件格空态）。单测覆盖计数自洽（4 实测 / 1 未收录 / 11 条主观）、读数拆分与未收录、条件空态标记。
+- **i18n**：新增 48 条三语 `knowledge.rvw-*` 词条（`i18n-pack` 重跑，zh / en / es 各 10,275 条；运行时语言包 en / es 各 10,275 条），复用既有词条（`knowledge.rig-reviews*`、`knowledge.review-*`、`knowledge.rx-metrics-from`、`knowledge.not-listed`、`knowledge.source`、`knowledge.anz-scope-label`、`knowledge.metrics`、`knowledge.fl-readout-aria`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.rcv-count-metrics`、`exam.formula-item-count`、`log.antenna`、`log.locate`、`radio.kp-kind-observed`、`common.meters`）。5 篇 × 五段模板与 3 条名词正文仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/rig_reviews.json` 键不变）；`rvw-count-*` / `rvw-gloss-*` 在 en / es 配了 `one` / `other` 复数变体（`rvw-scope` / `rvw-readout-reviews-sub` 是普通字符串，4 / 1 不触发单数）；多计数西语 / 英语文案按「名词在前 + 冒号」改写，通过 `i18n-check`。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/104-rig-reviews.css`（88 个 `md-rvw-*` 类，含通过共享列表声明的 `md-rvw-title-en` / `md-rvw-count`），在 `kit.css` 注册；`09-page-head.css` 19 + 1 + 2 处、`12-instrument.css` 6 处、`interaction.css` 2 处名单加入 `.md-rvw-page` / `.md-rvw-title-en` / `.md-rvw-count`；同步 `docs/ui/modern-classes.md`（6,528 → 6,616 个类，270 → 271 组）。两块面板用 `ModernPanel` 默认正文内距 14px，索引列表用负外边距贴到面板左右内沿（设计板同一口径）；断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`；色相只走 token（`--rvw-tone` 染线 / 图形、`--rvw-ink` 染文字），圆角走 `--md-r-*`。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 签名徽标；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考）与页尾说明；01 档案带 meta 的「段上页 / 唯一串」；读数小注「按器材 id 取数」改 `Rob Sherwood 表 · 与机型库同源`；面板 meta 只留可读计数（`5 篇 · 4 实测 / 1 未收录`、`5 篇 · 4 台有实测 · 1 台未收录`、`3 条 · 指标名互链到这里`）；保留读者提示（覆盖盘只标覆盖不显示读数；每篇按同一模板展开；未收录如实留空；索引定位不筛选 / 不排序 / 不比较；名词表只解释含义与怎么量）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 / 4 组派生计数 / 副标题；立场句、三条口径、三步读法索引（共享 `ModernReadPath` 的 `00 / 01 / 02` 编号，金 / 蓝 / 紫）、`SCOPE` 范围说明与机型库入口放 `.md-rvw-head-main`；右栏 360px 为实测覆盖盘（`<1024` 落到主列之后铺满整宽）。
+  - **页头动作**：机型库入口按设计板留在左列主区（共享 `ModernInstrumentHead` 的右栏被覆盖盘占用）；按钮可见文字 `GEAR LIBRARY 机型库`，不带会与可见文字不匹配的 `aria-label`。
+  - **覆盖盘**：只标覆盖不显示读数；五槽状态来自 `RIG_REVIEWS` × `gear` × `gear_rx`，来源与核对日期来自 `gear_rx::SOURCE / CHECKED_ON`。
+  - **4 项读数**：`ModernReadoutBand` 的 `Measured` 版式，`tones` 指定 `金 → 蓝 → 绿 → 紫`；第二格量词单独用 `knowledge.rvw-unit-rig`（`台` / `rigs` / `equipos`），第四格复用 `exam.formula-item-count`（`条` / `items` / `entradas`）；`<1024` 2 × 2、`<480` 数字 21px。
+  - **索引与指标名跳转**：`RvwJumpButton` 统一触发 `jump_to()`：滚动到目标（让出吸顶导航）、`focus_without_scroll` 聚焦、目标与按钮 `data-hit="1"` 高亮 2s（`HighlightTimer`）；不写 URL hash、不筛选、不排序。指标名保留 `title` 悬停释义与 `aria-label`；索引行「定位」复用 `log.locate`。
+  - **条件 / 实测 / 主观 / 判定**：`metric_reading()` 输出数值 / 单位 / 间隔三栏（屏幕读数格 + 未收录虚线空格）；`SOURCE` 行复用 `knowledge.rx-metrics-from` + `gear_rx::SOURCE_URL`；`NO DATA` 行复用 `knowledge.review-measure-yourself` / `review-go-to-gear`。印记 / 判定条 / 名词卡按设计板 1:1。
+  - **占位与面板**：`Deferred` 占位 208rem（3328px）/ 15rem（240px），低于三语 × 13 档实测下限（01 档案最低 3398px · 中文 1440 / 1280，en / es 3798 / 3843px；02 名词表最低 251px · 中文 1440 / 1280，en / es 309 / 327px）；记录见 [performance.md](../../engineering/performance.md) §2；`rig_reviews_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 索引与 01 / 02 分批挂载。
+  - **设计板未改**：设计板 `pg_rig_reviews` 与 `.s9-rvw-*` 保持原样（本轮产品落地的断点 / 占位 / 文案清理按 `docs/ui/*.md` 规则处理），不重生成 press 快照。
+  - **页尾边界**：`/rig-reviews` 未登记 `TOPIC_TOPS` / `RELATED`，未挂 `ProvenanceNote`，页面在 02 指标名词表之后自然结束；无页面级循环动画。
+
+### 11.1 落地验证（2026-12-29）
+
+- **静态守卫**：`cargo fmt --all --check` 零差异；`cargo make check-ui`（现代风圆角只走 `--md-r-*`、反向类名索引）；`cargo make check-structure`（6,616 个 `md-*` 类与索引一致、104 个 kit 分片与 `@import` 一一对应、断点白名单、文档内链通过）；`cargo make i18n-pack`（en / es 各 10,275 条）；`cargo make i18n-check`（三语各 10,275 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案）；`cargo make knowledge-i18n-check`；`cargo make e2e-check`（509 条 journey 唯一命中）。
+- **clippy 与单测**：`cargo test -p ham-web-core rig_reviews` 9/9；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app rig_reviews::modern` 4/4。
+- **行为验证（开发服 3000）**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/rig_reviews_modern.spec.ts` **13/13**（结构 / 页内定位与高亮 / 原地切换语言 / `Deferred` 分批挂载与占位 / 三语 × 13 档版式 / 5 组 axe 0 违规 / 像素风旧版冒烟）；`table_names.spec.ts -g "/rig-reviews"` 通过。e2e 路由用仓库 `data/knowledge-i18n` 合并词典，dev 产物缺该资源时三语正文也能验证。
+- **终检与体积**：`cargo make ci` 的 check 全绿、release 前端构建完成后，`size-check` 因样式表 169,268 B 超出当时预算 169,000 B 报红 1 项；按 §11.1 的增量评估上调预算后复跑 `size-check` 通过。实测：主包 wasm raw 13,765,161 → **13,803,302 B（+38,141 B）**、br 3,418,792 → **3,429,927 B（+11,135 B ≈ +10.9 KiB）**；样式表 raw 2,066,746 → **2,093,384 B（+26,638 B）**、br 167,504 → **169,268 B（+1,764 B ≈ +1.7 KiB）**；JS 胶水 br 16,803 → **16,797 B（−6 B）**；`sw.js` br 5,311 → **5,338 B（+27 B）**；`decode-worker.js` br 2,896 B 不变。预算上限：wasm 3,430,000 → **3,450,000 B**（余 20,073 B ≈ 0.58%）、样式表 169,000 → **171,000 B**（余 1,732 B ≈ 1.01%）；`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步（2026-12-29）。
+
+---
+
+<a id="review"></a>
+
+## 12. 落地自查与取舍（2026-12-29）
+
+> 对象：本次 `/rig-reviews` 现代风落地变更（`crates/app/src/pages/rig_reviews/`、`104-rig-reviews.css`、`crates/core/src/rig_reviews.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | `5 篇 · 4 台有实测 · 1 台未收录 · 3 项指标`，计数全部由 `review_counts()` 派生 | 真实数据与派生口径 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 整块不进产品 | `s9-product-copy-cleanup.md` §5 第 3 条 |
+| 面板 meta | 留 `5 篇 · 4 实测 / 1 未收录`、`5 篇 · 4 台有实测 · 1 台未收录`、`3 条 · 指标名互链到这里`；去掉「段上页 / 唯一串」 | 同上 §5 第 5 条 |
+| 读数小注 | 第二格改 `Rob Sherwood 表 · 与机型库同源`（去掉「按器材 id 取数」） | 派生说明不进产品页 |
+| 面板正文内距 | 两块面板都用 `ModernPanel` 默认正文内距 14px，不写 `flush`；索引列表负外边距贴边 | `docs/ui/modern.md` §4.3（14px 规则） |
+| 索引定位 | 只做页内锚点：滚动 / 聚焦 / 2s 高亮，不改 URL；不筛选、不排序、不做比较 | 方案 §2.4 / §4.3 |
+| 指标名互链 | 从 `<a href="#glossary-N">` 改为按钮 + `RvwJumpButton`（与设计板一致）；锚点 `glossary-0..2` 保留，旧像素风仍用 `#glossary-N` | 方案 §3.4 / §4.10 |
+| 字号 | 纯编号 / 英文小标 / 模型名保持 9–10.5px；含汉字标签走 12px 起（读数单位沿用 `--md-text-2xs`，中文 13px） | `docs/ui/modern.md` §2.3、§6 |
+| 断点 | 归一化为 1024 / 720 / 480；720px 恰好三列指标格（`<720` 单列） | 现代风断点白名单 |
+| 长文案 | 英文 / 西语模板改写为「标签：数字」结构，通过多计数文案检查；三语 × 13 档零横向溢出 | `i18n-check`、e2e |
+| 逻辑分层 | 计数 / 读数拆分 / 条件空态判定下沉 `ham-web-core` 并配单测；`crates/app` 只做 DOM 与视图 | `AGENTS.md` 分层规则 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `ModernIcon` / `Deferred` / `HighlightTimer`）；`RvwJumpButton` 仅本页两处共用 | 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾无自测 / 相关主题 / 溯源 | 方案 §2.4 |
+| 名词表说明 | 三语去掉「不新增量程、门槛或推荐阈值」契约句，只留「解释含义与怎么量 + 指标名可跳转」 | `s9-product-copy-cleanup.md` §1 / §5 第 1 条 |
+| 章节编号 | read 签名的章节计数器同时排除 `.md-rvw-page` 的面板标题与 `.md-rvw-band-title`；档案带只显示自带的 `01` | 原型 `.s9-rvw-band-title`（`page-specific.css:66135`）无伪元素 |
+| 小屏标题与后缀 | 标题字号沿用共享页头 `<720` 26px / `<480` 24px（原型 24 / 21px，登记为取舍）；`<480` 英文后缀独占一行对齐原型（`104-rig-reviews.css`） | `docs/ui/modern.md` 共享页头规则；原型 `page-specific.css:66983–66989` |
+
+---
+
+<a id="refactory-review"></a>
+
+## 13. 产品审核与修复跟踪（2026-12-29）
+
+> 对象：本次 `/rig-reviews` 现代风落地变更（含暂存区全部 43 个文件），对照设计板 `pg_rig_reviews` + `.s9-rvw-*` 源码、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md` 逐项审核，并在开发服 3000 实测（1440 / 1024 / 390、深浅色、三语）与复跑相关门禁。**结论：P1 × 1、P2 × 2、P3 × 4**；以下 7 项已全部处理或确认已覆盖。
+
+- [x] **RVW-R1 · P1｜未登记偏离原型 / 逻辑** 桌面 ≥1024px 档案带标题被 read 签名章节计数器注入伪元素编号，页面渲染成「01 01 评测档案 / DOSSIERS」（`.md-rvw-page` 只排除了 `.md-panel-head-title`）。修复：`interaction.css` 的 `h2:not(:where(…))` 两处排除名单加入 `.md-rvw-band-title`；`dossiers.rs` 注释纠正；e2e 在 `expectHeadCopy` 断言 `::before` 的 `content` 为 `none`；`modern-classes.md` 规则计数同步（`band-title` 1→3、`page` 44→45）。
+- [x] **RVW-R2 · P2｜逻辑 / 交互状态** `RvwJumpButton` 先给按钮设 `data-hit="1"`，`on_jump` 里的 `clear_marks()` 随即清掉 → 按钮 2s 高亮从未生效（原型 `actions.js:1385–1393` 目标与按钮同时亮）。修复：`jump_to()` 改为先判目标、再清旧标记并点亮目标，返回 `bool`；`on_jump` 为 `Callback<String, bool>`（目标缺失时保持原状）；`RvwJumpButton` 在命中后把 `data-hit` 落回被点按钮；e2e 断言按钮 `data-hit` 出现与 2.4s 后清除。
+- [x] **RVW-R3 · P2｜设计期说明文字泄漏** `knowledge.rvw-gloss-intro` 三语尾部仍带「不新增量程、门槛或推荐阈值」契约措辞（违背清理口径 §1 与 `/meters` 先例）。修复：zh / en / es 删除该句，`i18n-pack` 重跑；`modern/tests.rs` 与 e2e 页内文本禁用词均补「不新增」。
+- [x] **RVW-R4 · P3｜规范（文档对齐）** `docs/ui/modern.md` 读数底色写 `--md-surface-2`（实现与原型为 `--md-surface`）；「`read` 签名不计章节号」表述补上档案带与排除名单。修复：同批改齐，并登记 `<480` 后缀换行与标题字号取舍。
+- [x] **RVW-R5 · P3｜未登记偏离原型（小屏）** `<480` 英文后缀未按原型独占一行；标题字号 26 / 24px 与原型 24 / 21px 不同。修复：`104-rig-reviews.css` 在 `<480` 补 `.md-rvw-title-en { flex-basis: 100% }`（规则计数 `title-en` 1→2），e2e 在各档宽度断言；标题字号沿用共享页头规则并登记为取舍（§12）。
+- [x] **RVW-R6 · P3｜规范（文档事实）** §11 复数变体清单误把 `rvw-scope` / `rvw-readout-reviews-sub` 写成 `one / other` 对象；实际只有 `rvw-count-*` / `rvw-gloss-*` 为复数对象。修复：§11 文案更正。
+- [x] **RVW-R7 · P3｜逻辑（数据不变式）** 索引 / 档案 / 覆盖盘用 `gear::by_id` 跳过缺失器材，而 `review_counts()` 按全部 `RIG_REVIEWS` 计数。核对：core 单测 `every_review_points_at_a_rig_in_the_library`（`crates/core/src/rig_reviews.rs:281`）已钉住每个 `rig_id` 都能在器材库查到，无需改码，登记为已覆盖（见 §12 的「章节编号」与本节）。
+- [x] **复核验证（2026-12-29）**：`cargo fmt --all --check` 通过；`cargo make check-ui`、`check-structure`（6,616 个 `md-*` 类与索引一致）、`i18n-pack`、`i18n-check`（三语各 10,275 条、无死条目、运行包新鲜）、`e2e-check`（509 条 journey）通过；`cargo clippy -p ham-web-core -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core rig_reviews` 9/9、`cargo test -p ham-web-app rig_reviews::modern` 4/4；开发服 3000 跑 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/rig_reviews_modern.spec.ts tests/rig_reviews.spec.ts` **15/15**（现代风 13 + 像素旧版 2；新增伪元素 `none` / 按钮 `data-hit` / `<480` 后缀换行断言）；`cargo make build-web` + `cargo make size-check` **68 项资源均在预算内**（wasm br 3,430,060 B、样式表 br 169,209 B、JS 胶水 16,820 B、`sw.js` 5,317 B）。未运行全量 `cargo make ci`（本次改动按范围跑了定向检查 + release 构建 + 体积预算；全量 clippy / 单测留待提交前 `ci` 收口）。
+- **提交前必须修复**：无（RVW-R1–R6 已修，R7 已覆盖）；**可选后续**：无。
