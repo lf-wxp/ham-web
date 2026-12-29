@@ -1,4 +1,4 @@
-//! 接收机关键指标详解。
+//! 接收机关键指标（像素风）：保留旧版「6 行三列表 + 噪声定义 + 改善要点」。
 
 use ham_web_core::receiver::{NOISE_BASICS, RECEIVER_METRICS, RECEIVER_TIPS};
 use leptos::prelude::*;
@@ -7,13 +7,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn ReceiverPage() -> impl IntoView {
-  set_title("shell.receiver-specs");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelReceiverPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

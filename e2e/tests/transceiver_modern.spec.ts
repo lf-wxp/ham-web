@@ -261,7 +261,7 @@ const TX_NODES = [
 ] as const;
 
 const WIDTHS = [1440, 1024, 1023, 900, 899, 720, 719, 640, 480, 479, 390, 360, 320];
-const PLACEHOLDERS = [400, 376];
+const PLACEHOLDERS = [392, 368];
 
 /** 设计板专用的说明文字 / 签名徽标 / 面板表头：三语产品页正文都不应出现。 */
 const DESIGN_LEAKS = [
@@ -930,11 +930,15 @@ for (const locale of LOCALES) {
           specFigCol: cs(".md-trx-spec-figure").gridColumnStart,
           conceptCols: cols(".md-trx-concepts"),
           buyCols: cols(".md-trx-buy-grid"),
-          panelPadL: cs(".md-trx-spec-list").paddingLeft,
-          introPadL: cs(".md-trx-intro-p").paddingLeft,
-          panelPadB: [".md-trx-spec-list", ".md-trx-concepts", ".md-trx-buy-grid"].map(
-            (sel) => cs(sel).paddingBottom,
-          ),
+          bodyPad: [
+            "#md-trx-spec .md-panel-body",
+            "#md-trx-concepts .md-panel-body",
+            "#md-trx-buy .md-panel-body",
+          ].map((sel) => cs(sel).padding),
+          introPad: cs(".md-trx-intro-p").padding,
+          specPad: cs(".md-trx-spec-list").padding,
+          conceptsPad: cs(".md-trx-concepts").padding,
+          buyPad: cs(".md-trx-buy-grid").padding,
           hanLabelCount: hanLabels.length,
           minHanLabel: hanLabels.length
             ? Math.min(...hanLabels.map((el) => parseFloat(getComputedStyle(el).fontSize)))
@@ -1000,11 +1004,13 @@ for (const locale of LOCALES) {
       );
       expect(layout.conceptCols, `${tag} 概念卡列数`).toBe(width >= 720 ? 2 : 1);
       expect(layout.buyCols, `${tag} 决策卡列数`).toBe(width >= 720 ? 2 : 1);
-      expect(layout.panelPadL, `${tag} 面板内距`).toBe(width < 640 ? "12px" : "16px");
-      expect(layout.introPadL, `${tag} 说明内距`).toBe(width < 640 ? "12px" : "16px");
-      expect(layout.panelPadB, `${tag} 面板底距（设计板脚注位留白）`).toEqual(
-        Array.from({ length: 3 }, () => "22px"),
-      );
+      for (const pad of layout.bodyPad) {
+        expect(pad, `${tag} 面板正文默认内距 14px`).toBe("14px");
+      }
+      expect(layout.introPad, `${tag} 面板说明不再自带内距`).toBe("0px");
+      expect(layout.specPad, `${tag} 指标列表不再自带内距`).toBe("0px");
+      expect(layout.conceptsPad, `${tag} 概念卡不再自带内距`).toBe("0px");
+      expect(layout.buyPad, `${tag} 决策卡不再自带内距`).toBe("0px");
       if (locale === "zh") {
         expect(layout.hanLabelCount, `${tag} 应有含汉字的标签`).toBeGreaterThan(0);
         expect(layout.minHanLabel, `${tag} 汉字标签最小字号`).toBeGreaterThanOrEqual(12);

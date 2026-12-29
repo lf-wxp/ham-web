@@ -380,7 +380,7 @@
   .md-trx-intro-p {
     max-width: 96ch;
     margin: 0;
-    padding: var(--md-space-3) var(--md-space-4) 0;
+    padding: 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -393,7 +393,7 @@
   .md-trx-spec-list {
     display: flex;
     flex-direction: column;
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-trx-spec-row {
@@ -585,7 +585,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-trx-concept {
@@ -668,7 +668,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-trx-buy-card {
@@ -805,21 +805,6 @@
     .md-trx-concepts,
     .md-trx-buy-grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* ---------- 紧凑：面板内距收到 12 ---------- */
-  @media (width < 640px) {
-    .md-trx-intro-p {
-      padding-right: var(--md-space-3);
-      padding-left: var(--md-space-3);
-    }
-
-    .md-trx-spec-list,
-    .md-trx-concepts,
-    .md-trx-buy-grid {
-      padding-right: var(--md-space-3);
-      padding-left: var(--md-space-3);
     }
   }
 

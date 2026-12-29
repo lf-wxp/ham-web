@@ -21,7 +21,6 @@ pub(super) fn PwsRailPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-pws-rail-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-pws-rail-title"
       aria_labelledby="md-pws-rail-title"

@@ -21,7 +21,6 @@ pub(super) fn PwsChecksPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-pws-checks-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-pws-checks-title"
       aria_labelledby="md-pws-checks-title"

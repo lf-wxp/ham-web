@@ -666,3 +666,98 @@ python3 -m http.server 8123
 **后续**：若要把本方案落成产品页，建议先在现代风落地 `PageHeader` + 信号窗口 + 6 张牌 + 7 条链 + 4 张卡的五段结构，
 再评估像素风是否沿用同一信息架构；产品实现时应保留 `receiver.rs` 的三组常量与 `kt_tracked` 词典挂载方式，
 不要在设计板之外新增数据。
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2026-12-29）
+
+现代风 `/receiver` 已按本方案落成 S9「接收机指标台」（RX BENCH）：页头（眉标 / 30px 标题 + 等宽后缀 `RECEIVER METRICS` + 4 组派生计数 `6 项指标 · 7 条噪声基础 · 4 条改善要点 · 36 段文字` / 副标题 / 导语 / 三步读法索引 / 范围说明 + 380px 信号窗口）→ 4 项读数 → 01 指标牌（A 核心三项 3 + B 失真与假响应 3，六张关系小图）→ 02 噪声链（N1–N7）→ 03 接收调整（4 张场景卡）。像素风保留旧版「6 行三列表 + 噪声定义 + 改善要点」（`pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与 04 页尾板注不进页面。
+
+- **文件与划分**：`crates/app/src/pages/receiver.rs` 拆为文件夹模块 `crates/app/src/pages/receiver/`：`mod.rs` 按皮肤派发（`set_title("shell.receiver-specs")`；两套皮肤都渲染 core 中文原文，`data::use_knowledge_i18n()` 在派发前挂一次）；`pixel.rs`（`PixelReceiverPage`，旧版三列指标表 + 噪声定义 + 要点清单不变）。现代风拆为 `crates/app/src/pages/receiver/modern/` 的 15 个文件（12 个视图组件 + `mod.rs` / `labels.rs` / `tests.rs`）：`page.rs`（`ModernReceiverPage`：页头、读数与 01 同步挂载；02 / 03 各包 `Deferred`，占位 34rem / 24rem）、`head.rs`（`ModernInstrumentHead` + 导语 + `ModernReadPath::Steps` 三步 + 范围说明）、`window.rs`（380px 信号窗口：电平轴 / 上下端 chips / 动态范围 / 侧注 / 读图注，绘图区 `role="img"` + 三语 `aria-label`）、`readouts.rs`（`ModernReadoutBand` `Inline` + 色序 蓝 / 行动橙 / 绿 / 紫）、`spec_panel.rs` / `group.rs` / `metric_card.rs` / `figure.rs`（01 指标牌：说明 + 图例 + A / B 两组 + 6 张牌 + 6 张关系小图，`ResponsiveGlyph` 按盒重绘）、`noise_panel.rs` / `noise_row.rs`（02 噪声链）、`adjust_panel.rs` / `tip_card.rs`（03 接收调整）、`labels.rs`（core 元数据 → 词条键映射与派生文案）。
+- **组件 / 工具复用**：`ModernInstrumentHead`（`InstrumentCounts::Groups` 4 组）、`ModernReadPath`（`Steps`）、`ModernReadoutBand`（`Inline` + `tones`）、`ModernPanel`（`H2` + `title_id` / `aria_labelledby` / `id`，三块面板用默认正文内距（四向 14px，不写 `flush`））、`ResponsiveGlyph`（六张关系小图按元素盒子宽高比重绘）、`Deferred`、`TextValue`、`i18n::{t, tf, tp}`、`data::kt_tracked`、`util::set_title`、`kit::is_modern_at_mount()`。未新增页面级通用组件。
+- **数据口径与 core 派生**（`crates/core/src/receiver.rs`，均有单测）：`RECEIVER_METRICS`（6 条 × 3 字段）、`NOISE_BASICS`（7 条 × 2 字段）与 `RECEIVER_TIPS`（4 条）仍是唯一事实（36 段原文不变）；新增 `RCV_METRIC_META`（编号 / 英文微标 / 分组 / 色相 / 关系小图键）、`RCV_GROUPS`（A 核心三项 / B 失真与假响应：字母 / 组名 / 英文微标 / 色相 / 提示）、`RCV_NOISE_META`（N1–N7 / 色相 / 英文微标 / 读法标签 / `ƒ` 公式标记）、`RCV_TIP_META`（编号 / 色相 / 场景 / 英文微标 / 动作与代价摘词）、`receiver_group_count`（3 + 3）与 `receiver_segment_count`（6 × 3 + 7 × 2 + 4 = 36）。单测覆盖：元数据长度与编号 / 英文微标 / 分组 / 色相 / 图键顺序、元数据非空、分组覆盖全部指标、36 段互不相同。
+- **i18n**：新增 74 条三语 `knowledge.rcv-*` 词条（`i18n-pack` 重跑，zh / en / es 各 10,227 条；运行时语言包 en / es 各 10,227 条），复用既有词条（`shell.receiver-specs`、`knowledge.sensitivity-selectivity-dynamic-range`、`knowledge.meaning`、`knowledge.deciding-factors`、`knowledge.metrics`、`knowledge.bn-readout-segments`、`knowledge.wspr-segment-count`、`knowledge.trx-chip-dynamic-range`、`knowledge.trx-fig-range-low-text`、`knowledge.trx-fig-slope-product`、`knowledge.trx-node-image`、`knowledge.dsp-spec-suppress`、`knowledge.trx-readout-strings-sub`、`knowledge.trx-readpath-spec`、`knowledge.mdt-role-input`、`knowledge.mdt-role-action`、`knowledge.rt-family-weak`、`knowledge.pws-net-flag`、`knowledge.anz-scope-label`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`、`knowledge.fl-readout-aria`、`exam.formula-item-count`、`learning.exam-schedule-count-checks`、`morse.level`）。6 项指标 × 3 字段 + 7 条噪声 × 2 字段 + 4 条要点仍走 `kt_tracked`（`data/knowledge-i18n/{en,es}/receiver.json` 36 段键不变）；`rcv-count-*` / `rcv-spec-meta` / `rcv-spec-intro` / `rcv-noise-meta` / `rcv-noise-intro` / `rcv-adjust-intro` 在 en / es 配了 `one` / `other` 复数变体。
+- **样式与共享规则**：新增 `crates/app/style/modern/kit/103-receiver.css`（71 个 `md-rcv-*` 类，含共用 `md-rcv-title-en` / `md-rcv-count`），在 `kit.css` 注册；`09-page-head.css` 19 + 1 + 2 处、`12-instrument.css` 6 处、`interaction.css` 2 处名单加入 `.md-rcv-page` / `.md-rcv-title-en` / `.md-rcv-count`；同步 `docs/ui/modern-classes.md`（6,457 → 6,528 个类，269 → 270 组）。三块面板都用 `ModernPanel` 默认正文内距（四向 14px 一致，不写 `flush`），说明 / 图例 / 组 / 链 / 流程条 / 调整卡只留 8–12px 上间距，不再自带左右与底部内距。断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 640px)` / `(width < 480px)`；标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20px）。色相只走 token（`--rcv-tone` 染线 / 图形、`--rcv-ink` 染文字，`red` 映射 `--md-danger`）；圆角走 `--md-r-*`；图例色块圆角取 `--md-r-xs`（4px；设计板 `2px`，按圆角阶梯取最近档，见 §11.1 与 §12 RCV-R5）。
+- **设计期说明清理**（按[逐页清单](s9-product-copy-cleanup.md)）：删除页头 `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 签名徽标；01–03 面板的来源 / 派生 / 逐字照录脚注与「原文照录」meta 尾巴；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考）与 04 页尾板注；导语与范围说明改为读者向「只做指标速查…」；面板 meta 只留可读计数（`6 项 · 3 核心 + 3 失真与假响应` / `7 条 · 物理极限 → 可辨门限 → 级联` / `4 条`）；图例改 `小图 = 关系示意` / `文字 = 指标说明` / `A / B = 读法分组`；保留读图提示（窗口只画电平上下限与相对位置、不标 dBm 读数 / 量程 / 测试条件；六张关系小图只画关系，不标频率、电平与读数；不补操作步骤、旋钮位置或设备型号）。
+- **产品映射与取舍**：
+  - **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `RECEIVER METRICS`（11px） / 4 组派生计数 `6 项指标 · 7 条噪声基础 · 4 条改善要点 · 36 段文字`（设计板写 `36 段原文`，按既有「段文字」先例） / 副标题；导语、三步读法索引（`01 看窗口 → 02 读指标 → 03 调接收`，蓝 / 行动橙 / 绿，设计板 A / B / C 改用共享 `ModernReadPath` 的编号，`读指标` 复用 `trx-readpath-spec`）与范围说明放 `children` 的 `.md-rcv-head-main`；右栏 380px 为信号窗口 + 读图注（`<1024` 落到读法与范围说明之后铺满整宽，栏距 24px / `<720` 14px）。
+  - **信号窗口**：纯 HTML/CSS 绘制，不引入 SVG；电平轴列 `minmax(34px, auto)`（`<640` 28px）容下三语轴标，7 个刻度；上端区 2px `--md-danger` 顶边、下端区 2px `--md-blue` 底边、中间行动色描边 `动态范围 / 两端之差`；绘图区 `role="img"` + 三语 `aria-label`，轴、侧注与 note 在绘图区外可读；`SENS` / `SEL · IMG` 纯拉丁缩写保持 9.5px。
+  - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `蓝 → 行动橙 → 绿 → 紫`；量词并进标签（`项指标` / `条噪声基础` / `条改善要点` / 复用 `bn-readout-segments` 的 `段文字`）；`<1024` 2 × 2、`<480` 8px 内距与 22px 数字。
+  - **01 指标牌**：`RCV_GROUPS` 两组（组头 `<h3>` 字母 + 组名 / 英文微标 / 条数（复用 `learning.exam-schedule-count-checks` 的 `{} 项`）/ 提示；`>=1024` 3 列、`<1024` 2 列、`<720` 单列）；「含义 / 决定因素」复用 `knowledge.meaning` / `knowledge.deciding-factors`；牌名 `<h4>`，卡片说明文字经 `kt_tracked`；六张关系小图用 `ResponsiveGlyph`（`viewBox` 220×88，`max-height: 100px`，`<720` 外框限宽 420px，`aria-hidden`，图内文字随语言切换）。
+  - **02 噪声链**：`<ol>` 七行（`N1`–`N7` 节点压贯穿竖线，行间虚线），术语 `<h3>` 与说明经 `kt_tracked`；`ƒ` 标记 `aria-hidden`，共 3 处（N3 / N6 / N7）；`**噪声底**` 字面星号原样保留。
+  - **03 接收调整**：四段场景流程条 + 2 × 2 场景卡（`<900` 单列）；要点整句经 `kt_tracked`，场景 / 动作标签 / 动作 / 代价与目的经 `labels.rs` 映射表（单测逐条核对中文与 core 值一致、全部登记、未知值兜底）；场景第一张用 `常态接收`（避免与 `design.states-normal` 的「常态」中文释义重复）。
+  - **面板底距与占位**：三块面板用 `ModernPanel` 默认正文内距（14px 四向一致），内部只给上间距（图例 8 / 组与链 12 / 流程条 12 / 调整卡 8），不再自带左右与底部内距；`Deferred` 占位 34rem（544px）/ 24rem（384px），低于三语 × 13 档实测下限（02 噪声链最低 581.7px · 中文 1440 / 1024 / 1023 / 900 / 899，en / es 602.3px；03 接收调整最低 423.7px · 中文 1440 / 1024 / 1023 / 900，en / es 487.2 / 532.4px）；记录见 [performance.md](../../engineering/performance.md) §2；`receiver_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–03 分批挂载。
+  - **设计板未改**：设计板 `pg_receiver` 与 `.s9-rcv-*` 保持原样（面板内距差异按产品 14px 规则落地），本轮不改 `docs/design/modern/s9/`，也不重生成 press 快照。
+  - **页尾边界**：`/receiver` 在 `topic_quiz::TOPIC_TOPS`（`设备`）与 `core::related::RELATED`（3 条）有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 03 接收调整之后自然结束。无页面级循环动画。
+
+### 10.1 落地验证（2026-12-29）
+
+- **静态守卫**：`cargo fmt --all --check` 零差异；`cargo make check-ui`（现代风圆角只走 `--md-r-*`、反向类名索引）；`cargo make check-structure`（6,528 个 `md-*` 类与索引一致、103 个 kit 分片与 `@import` 一一对应、断点白名单、文档内链通过）；`cargo make i18n-pack`（en / es 各 10,227 条）；`cargo make i18n-check`（三语各 10,227 条、覆盖率 100%、中文释义唯一、无死条目、无多计数文案）；`cargo make e2e-check`（507 条 journey 唯一命中）。
+- **clippy 与单测**：`cargo clippy -p ham-web-core -- -D warnings` 零告警；`cargo test -p ham-web-core --lib receiver` 5/5（`receiver::` 下 5 条）；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-app receiver` 6/6。
+- **行为验证（开发服 3000）**：把 `data/knowledge-i18n/{en,es}/*.json` 合并进 `target/dev-dist/data/knowledge-i18n/{en,es}.json` 后，`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/receiver_modern.spec.ts --workers=1` **13/13**（结构 / 六张关系小图几何与按盒重绘 / 原地切换语言 / `Deferred` 分批挂载与占位 / 三语 × 13 档版式 / 5 组 axe 0 违规 / 像素风旧版冒烟）；`table_names.spec.ts -g "/receiver"` 1/1；`knowledge_concat.spec.ts -g "/receiver"` 2/2；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 以 `/receiver` 范围分别在 `E2E_UI_STYLE=modern` 与默认像素风运行通过。
+- **终检与体积**：`cargo make ci` 通过（check 全绿 + release 前端构建 + `size-check` 68 项均在预算内）。实测：主包 wasm raw 13,731,592 → **13,765,161 B（+33,569 B）**、br 3,414,243 → **3,418,792 B（+4,549 B ≈ +4.4 KiB）**；样式表 raw 2,050,382 → **2,066,746 B（+16,364 B）**、br 166,474 → **167,504 B（+1,030 B ≈ +1.0 KiB）**；JS 胶水 br 16,826 → **16,803 B（−23 B）**；`sw.js` br 5,314 → **5,311 B（−3 B）**；`decode-worker.js` br **2,896 B** 不变。预算上限：wasm 保持 3,430,000 B（余 11,208 B ≈ 0.33%）、样式表 167,000 → **169,000 B**（余 1,496 B ≈ 0.88%），`perf-budget.json` 基线与 [performance.md](../../engineering/performance.md) §5.1 / §5.2 已同步（2026-12-29）。
+- **编写期发现并修复**：
+  - 首轮 `i18n-check` 报西语 `knowledge.rcv-intro` 一处「一句话多个可数名词」（`métricas` / `consejos`）：把要点占位符移到括号里（`({} en total)`）后全绿。
+  - 首轮关系小图几何用例把父容器内容宽算成了 SVG 宽 + 内距（多算 10px），改量父容器 `getBoundingClientRect().width` 减 padding / border 后通过（样式不变）。
+  - 面板统一为 `ModernPanel` 默认正文内距后（原 `flush=true` + 页面自给 padding），复测三语 × 13 档占位与最高密度页（`/power-supply` es 320 电压板说明裁切 3–4px）并放行说明折行。
+
+---
+
+<a id="review"></a>
+
+## 11. 落地自查与取舍（2026-12-29）
+
+> 对象：本次 `/receiver` 现代风落地变更（`crates/app/src/pages/receiver/`、`103-receiver.css`、`crates/core/src/receiver.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `6 项指标 · 7 条噪声基础 · 4 条改善要点 · 36 段文字`（设计板 `36 段原文`），复用既有计数词条 `wspr-segment-count` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 整块不进产品 | 同上 §5 第 3 条 |
+| 导语与范围说明 | 导语用占位符由源表长度派生；`SCOPE` 段保留并指向 `/transceiver`、`/filters`、`/sdr` | 保留范围说明 |
+| 面板 meta | 留 `6 项 · 3 核心 + 3 失真与假响应`、`7 条 · 物理极限 → 可辨门限 → 级联`、`4 条`；去掉「原文照录」 | 同上 §5 第 5 条 |
+| 面板正文内距 | 三块面板都用 `ModernPanel` 默认正文内距（四向 14px，不写 `flush`），内部只留 8–12px 上间距，不叠第二份 padding | `docs/ui/modern.md` §4.3 仪器面板的边距（14px 规则） |
+| 图例 | `小图 = 关系示意` / `文字 = 指标说明` / `A / B = 读法分组`（去掉「原文 = 唯一事实」等设计措辞） | 读图提示保留、设计措辞删除 |
+| 关系小图 | 六张 `viewBox` 220×88 的示意走 `ResponsiveGlyph` + `fit_svg_geometry` 按盒重绘，高度封顶 100px，`<720` 外框限宽 420px；图内文字随界面语言切换 | `docs/ui/modern.md` §3 页内重绘小图规则 |
+| 图标 / 标注 | 编号 / 英文微标 / `ƒ` / `SENS` 等纯拉丁与符号保持 9.5–11px；含汉字标签走 12px 起；`ƒ` 与编号 `aria-hidden` | `docs/ui/modern.md` §2.3、§6 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20）；`<1024` 页头纵排且右栏铺满整宽；读数带 `<1024` 2 × 2 | 共享仪器页 / 读数带规则 |
+| 面板章节号 | 三块面板 `ModernPanel` 用 `H2`，标题自带 `01 / 02 / 03`；`.md-rcv-page` 写入 `interaction.css` 的 `read` 章节编号排除名单 | `docs/ui/modern.md` `.md-trx-*` 同规则 |
+| 中文释义唯一 | 复用 `trx-chip-*`（灵敏度 / 选择性 / 动态范围）、`trx-fig-*`、`morse.level`、`mdt-role-*` 等既有词条；场景第一张用 `常态接收`（不新建「常态」） | `i18n-check` 中文释义唯一 |
+| 跨页通用组件 | 未新增页面级组件（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `ResponsiveGlyph` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 方案 §9 |
+
+### 11.1 已知差异（相对设计板）
+
+- 设计板页头签名徽标、04 页尾、状态 / 版式 / 契约 / 改版 / 族级面板是设计期说明，按清理口径不进产品。
+- 产品标题 30 / 26 / 24px、设计板 30 / 24 / 20px；产品读数带 `<1024` 折 2 × 2（与共享 `Inline` 规则一致），设计板 `≤720` 才 2 × 2。
+- 产品读数格把量词并进标签（`6 项指标` / `7 条噪声基础` / `4 条改善要点` / `36 段文字`），设计板是「数字 + 量词」分列 + 标签 `指标` / `噪声基础` 等。
+- 产品读法索引写 `01 / 02 / 03`（共享 `ModernReadPath`），设计板写 `A / B / C`。
+- 产品面板用默认正文内距 14px（设计板 `flush` + 页面 16 / 22px 内距）；内部上间距取 8–12px。
+- 信号窗口轴标写作 `强端 / 弱端`（设计板 `强 / 弱`，中文释义唯一要求避开 `radio.kp-g3` 的「强」）；图内「差」写作 `两端之差`（与窗口副标同词条）。
+- 图内文字与标签在三语下随语言切换（设计板仅中文）；`**噪声底**` 仅中文原文带星号，译文按知识库译文显示。
+- 图例色块 `.md-rcv-legend i` 圆角取 `--md-r-xs`（4px），设计板 `.s9-rcv-legend i` 为 `2px`：产品圆角只走 `--md-r-*` 阶梯（`check-ui` 守卫），2px 无对应档，取最近档 4px（见 §12 RCV-R5）。
+
+---
+
+<a id="refactory-review"></a>
+
+## 12. 产品审核与修复跟踪（2026-12-29）
+
+> 对象：本次 `/receiver` 现代风落地变更 + 面板正文内距统一（同批 `/transceiver`、`/power`、`/power-supply`）。对照设计板 `pg_receiver` + `.s9-rcv-*` 源码、`docs/ui/modern.md` §4.3 / §5.3 与 `s9-product-copy-cleanup.md` 逐项核对。
+
+- [x] **RCV-R1 · P2｜面板一致性** 三块面板原走 `flush=true` + 页面自给 16 / 22px 内距；统一改回 `ModernPanel` 默认正文内距（14px 四向一致），内部只留上间距并去掉 `<640` 侧距覆盖；e2e 断言三块 `.md-panel-body` 内距 14px、内部块 padding 0；同批修复 `/transceiver`、`/power`、`/power-supply`（并在 `power_supply` 放行 320px 西语电压板说明折行）。
+- [x] **RCV-R2 · P3｜复用与中文唯一** 原计划新增「读指标」「动态范围」「电平」等词条；改为复用 `trx-readpath-spec`、`trx-chip-dynamic-range`、`morse.level` 等既有词条，西语导语多计数文案改为括号占位。
+- [x] **RCV-R3 · P3｜几何用例** e2e 关系小图内容宽改量父容器减 padding / border，补 6 张图 `viewBox` 比例、等比缩放、高度上限与 `<720` 限宽断言。
+- [x] **验证**：`cargo fmt --all --check`；`cargo make check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check`；`cargo clippy -p ham-web-core -- -D warnings` 与 `cargo test -p ham-web-core --lib receiver` 5/5；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 与 `cargo test -p ham-web-app receiver` 6/6；开发服 3000：`receiver_modern.spec.ts` 13/13、`transceiver_modern.spec.ts` 13/13、`power_modern.spec.ts` 13/13、`power_supply_modern.spec.ts` 13/13（含三语、多宽度、深浅色 axe）、`table_names.spec.ts -g "/receiver"` 1/1、`knowledge_concat.spec.ts -g "/receiver"` 2/2、`mobile_overflow.spec.ts` + `i18n_layout.spec.ts`（`/receiver` 范围，现代风与像素风）。
+
+### 复审（2026-12-29）
+
+> 同一批未提交变更（59 个文件）的独立复审：以读码与 diff 为主，对照设计板 `pg_receiver` + `.s9-rcv-*` 源码、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md`，并在开发服 3000 实测（三语 × 13 档、深浅色 axe、`Deferred` 挂载）与复跑相关门禁。**结论：无 P1 / P2，P3 × 3**（均为文档与判空写法，无功能 / 视觉回归）；三项已全部修复并复验，1:1 结构、设计期文案清理、三语、逻辑、复用、无障碍、安全、性能与预算均已核对通过。
+
+- [x] **RCV-R4 · P3｜规范（文档 / 落地跟踪）** `docs/ui/modern.md` §3「已落地的页内重绘示意小图（产品 + 设计板）」表缺本次新落地的 6 张 `.md-rcv-fig`（`viewBox` 220×88、`max-height: 100px`、`<720` 外框限宽 420px、`fit_svg_geometry` + `ResponsiveGlyph`、设计板 `.s9-rcv-fig`），且表下「产品页尚未重构」清单仍列 `.s9-rcv-fig`，与同文 `.md-rcv-*` 行及 `AGENTS.md`「已落地清单见 modern.md §3」矛盾。→ 表内补「接收机关键指标 / `.md-rcv-fig`」一行，并从待重构清单删去 `.s9-rcv-fig`。
+- [x] **RCV-R5 · P3｜未登记偏离原型** `.md-rcv-legend i` 圆角取 `--md-r-xs`（4px，`103-receiver.css`），设计板 `.s9-rcv-legend i` 为 `2px`（高 8px 的色块由此成胶囊端）；§10 原文「标签圆角 `2px` 统一取 `--md-r-xs`」与 token 实际值（`tokens.css` `--md-r-xs: 4px`）不符。→ 产品圆角只走 `--md-r-*` 阶梯（`check-ui` 守卫，2px 无对应档），取最近档 4px；§10 改为准确表述，§11.1 登记为已知差异。
+- [x] **RCV-R6 · P3｜规范 / 轻微性能** `crates/app/src/pages/receiver/modern/figure.rs` 的 `RcvFigure` 组件体先调一次 `figure_markup(kind)` 仅为判空（一次分配 + 一次 untracked `t()`），视图闭包内再重算一遍；6 个图键在组件白名单与 `figure_markup` 的 `match` 两处维护。→ 抽出 `FIGURE_KINDS` 常量白名单做 `contains` 判空，不再预生成标记（`figure_markup` 的 `_ => String::new()` 兜底保留）；`tests.rs` 新增 `figure_kind_whitelist_matches_the_core_meta` 断言白名单与 `RCV_METRIC_META.figure` 集合一致。
+- [x] **已核对通过（本轮复审）**：布局 / 间距 / 字号 / 圆角 / 色相 / 断点与 `.s9-rcv-*` 1:1（差异均已登记，见 §11.1 与 RCV-R5）；74 条 `knowledge.rcv-*` + 复用词条三语齐全、无孤儿键、无中文漏出、无设计期说明（「逐字照录 / 原文 / 呈现派生 / STATIC / SIG · / 契约 / 路由外壳 / core / crates/」全量扫描为空）；36 段原文原样来自 core，计数由 `receiver_segment_count` / `receiver_group_count` / 数组长度派生；`figure_markup` 对 i18n 文本转义、`inner_html` 仅喂受信任词条；`Deferred` 占位 544 / 384 ≤ 实测下限 581.7 / 423.7；`ResponsiveGlyph` 走 `use_svg_size` + `Memo`，无循环动画；同批 `/transceiver`、`/power`、`/power-supply` 面板正文内距统一与对应 e2e 一致。
+- [x] **复审验证（2026-12-29）**：`cargo fmt --all --check`；`cargo make check-ui`、`check-structure`、`readme-check`（文档内链与 § 引用通过）；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 零告警；`cargo test -p ham-web-core --lib receiver` 8 passed（`receiver::` 5 条）、`cargo test -p ham-web-app receiver` 7/7（含新增白名单用例）；开发服 3000（按 `docs/engineering/testing.md` ① 合并 `data/knowledge-i18n/{en,es}/*.json` 进 `target/dev-dist`，trunk 重建后重合并）：`receiver_modern.spec.ts` 13/13（修复后复跑）、`transceiver_modern.spec.ts` 13/13、`power_supply_modern.spec.ts` 13/13、`power_modern.spec.ts` 13/13、`table_names.spec.ts` + `knowledge_concat.spec.ts -g "/receiver"` 3/3。`cargo make ci` 未重跑：release `dist/`（11:21）与 `perf-budget.json` 基线逐项一致（wasm.br 3,418,792 / css.br 167,504 / js.br 16,803，与 §5.1 数字一致），本次复审修复只动文档与 `figure.rs` 判空写法，不增预算；全量门禁交收口统一运行。
+- **提交前必须修复**：无（RCV-R4–R6 已修）；**可选后续**：无。

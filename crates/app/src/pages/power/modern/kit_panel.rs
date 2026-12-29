@@ -16,7 +16,6 @@ pub(super) fn PwKitPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-pw-kit-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-pw-kit-title"
       aria_labelledby="md-pw-kit-title"

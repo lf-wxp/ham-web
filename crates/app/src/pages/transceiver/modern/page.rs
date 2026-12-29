@@ -23,10 +23,10 @@ pub(crate) fn ModernTransceiverPage() -> impl IntoView {
         <TrxHead />
         <TrxReadouts />
         <TrxSpecPanel />
-        <Deferred min_height="25rem">
+        <Deferred min_height="24.5rem">
           <TrxConceptPanel />
         </Deferred>
-        <Deferred min_height="23.5rem">
+        <Deferred min_height="23rem">
           <TrxBuyPanel />
         </Deferred>
       </div>

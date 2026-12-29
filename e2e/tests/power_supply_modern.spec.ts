@@ -886,11 +886,16 @@ for (const locale of LOCALES) {
           stationFigBorderLeft: cs(".md-pws-station-fig").borderLeftWidth,
           checkCols: cols(".md-pws-check-grid"),
           traceCols: cs(".md-pws-trace").gridTemplateColumns.split(" ")[0],
-          panelPadL: cs(".md-pws-type-grid").paddingLeft,
-          panelPadB: [".md-pws-type-grid", ".md-pws-rail-wrap", ".md-pws-check-grid"].map(
-            (sel) => cs(sel).paddingBottom,
-          ),
-          headerPadX: cs(".md-pws-intro-p").paddingLeft,
+          bodyPad: [
+            "#md-pws-types .md-panel-body",
+            "#md-pws-rail .md-panel-body",
+            "#md-pws-checks .md-panel-body",
+          ].map((sel) => cs(sel).padding),
+          introPad: cs(".md-pws-intro-p").padding,
+          legendPad: cs(".md-pws-legend").padding,
+          typeGridPad: cs(".md-pws-type-grid").padding,
+          railWrapPad: cs(".md-pws-rail-wrap").padding,
+          checkGridPad: cs(".md-pws-check-grid").padding,
           hanLabelCount: hanLabels.length,
           minHanLabel: hanLabels.length
             ? Math.min(...hanLabels.map((el) => parseFloat(getComputedStyle(el).fontSize)))
@@ -952,11 +957,14 @@ for (const locale of LOCALES) {
       }
       expect(layout.checkCols, `${tag} 四查列数`).toBe(width >= 720 ? 2 : 1);
       expect(layout.traceCols, `${tag} 纹波标签列宽`).toBe(width < 480 ? "72px" : "88px");
-      expect(layout.panelPadL, `${tag} 面板内距`).toBe(width < 640 ? "12px" : "16px");
-      expect(layout.panelPadB, `${tag} 面板底距（设计板脚注位留白）`).toEqual(
-        Array.from({ length: 3 }, () => (width < 640 ? "20px" : "22px")),
-      );
-      expect(layout.headerPadX, `${tag} 说明内距`).toBe(width < 640 ? "12px" : "16px");
+      for (const pad of layout.bodyPad) {
+        expect(pad, `${tag} 面板正文默认内距 14px`).toBe("14px");
+      }
+      expect(layout.introPad, `${tag} 面板说明不再自带内距`).toBe("0px");
+      expect(layout.legendPad, `${tag} 图例不再自带内距`).toBe("0px");
+      expect(layout.typeGridPad, `${tag} 电源三型不再自带内距`).toBe("0px");
+      expect(layout.railWrapPad, `${tag} 直流母线不再自带内距`).toBe("0px");
+      expect(layout.checkGridPad, `${tag} 选用四查不再自带内距`).toBe("0px");
       if (locale === "zh") {
         expect(layout.hanLabelCount, `${tag} 应有含汉字的标签`).toBeGreaterThan(0);
         expect(layout.minHanLabel, `${tag} 汉字标签最小字号`).toBeGreaterThanOrEqual(12);

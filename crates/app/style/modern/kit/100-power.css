@@ -239,7 +239,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--md-space-3);
-    padding: var(--md-space-3-5);
   }
 
   .md-pw-group {
@@ -433,7 +432,6 @@
     display: flex;
     align-items: stretch;
     gap: 0;
-    padding: var(--md-space-4) var(--md-space-3-5) var(--md-space-3-5);
   }
 
   .md-pw-snode {
@@ -511,8 +509,8 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
-    margin: 0;
-    padding: 0 var(--md-space-3-5) var(--md-space-3);
+    margin: var(--md-space-3-5) 0 0;
+    padding: 0;
     list-style: none;
   }
 
@@ -574,7 +572,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
     margin: 0;
-    padding: var(--md-space-3-5);
+    padding: 0;
     list-style: none;
   }
 
@@ -645,7 +643,6 @@
     grid-template-columns: 1.15fr .85fr;
     align-items: start;
     gap: var(--md-space-2);
-    padding: var(--md-space-3-5);
   }
 
   .md-pw-kit-main,
@@ -799,10 +796,6 @@
       margin-top: var(--md-space-3-5);
     }
 
-    .md-pw-groups {
-      padding: var(--md-space-3);
-    }
-
     .md-pw-cards,
     .md-pw-group[data-size='2'] .md-pw-cards {
       grid-template-columns: minmax(0, 1fr);
@@ -811,7 +804,6 @@
     .md-pw-schematic {
       flex-direction: column;
       gap: var(--md-space-2);
-      padding: var(--md-space-3);
     }
 
     .md-pw-snode {
@@ -840,17 +832,6 @@
       border-left: 4px solid transparent;
     }
 
-    .md-pw-rules {
-      padding: 0 var(--md-space-3) var(--md-space-3);
-    }
-
-    .md-pw-lines {
-      padding: var(--md-space-3);
-    }
-
-    .md-pw-kit-grid {
-      padding: var(--md-space-3);
-    }
   }
 
   /* ---------- 手机：四槽 2 × 2、母线读数收一档 ---------- */

@@ -23,7 +23,6 @@ pub(super) fn PwBusPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-pw-bus-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-pw-bus-title"
       aria_labelledby="md-pw-bus-title"

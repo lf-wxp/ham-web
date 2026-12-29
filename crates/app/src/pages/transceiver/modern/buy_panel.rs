@@ -20,7 +20,6 @@ pub(super) fn TrxBuyPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-trx-buy-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-trx-buy-title"
       aria_labelledby="md-trx-buy-title"

@@ -20,7 +20,6 @@ pub(super) fn TrxSpecPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-trx-spec-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-trx-spec-title"
       aria_labelledby="md-trx-spec-title"

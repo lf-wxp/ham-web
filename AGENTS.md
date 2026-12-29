@@ -25,6 +25,7 @@
 - **页面级动效只有一条来源**：逐页动作写在 `interaction.css` 的 `#route-content[data-sig="…"]` 分支；新增路由必须在
   `PageSignature::paths` 里挑一个签名（漏了 `cargo test` 会红）。→ [`docs/ui/interaction.md`](docs/ui/interaction.md) §6.1
 - **页内第二根吸顶栏只有一个来源**：`StickyPanel`；页面里不手写 `sticky top-[…px]`。→ [`docs/ui/pixel.md`](docs/ui/pixel.md) §4、§11
+- **仪器面板正文内距只有一份**：普通内容一律用 `ModernPanel` 默认正文（**不写 `flush=true`**），页面内部只给块间上 / 下间距，不写左右 / 底部 padding，也不照抄设计板 `F.panel` 的 `flush: true` + 页面内距；`flush=true` 只给全宽列表 / 表格 / 分隔线 / 画布。→ [`docs/ui/modern.md`](docs/ui/modern.md) §4.3、§8 第 40 条
 - **现代风 CSS**：视口断点只有五档（480 / 640 / 720 / 900 / 1024）外加外壳的两个 —— dock 与页内菜单按钮的 768、顶栏品牌文字折叠的 360，窄屏档写 640 不写 639；同一底边只允许一层固定层；
   状态色只走 token 不写字面色值；`:has()` 不能决定版式。→ [`docs/ui/modern.md`](docs/ui/modern.md) §2.1、§3、§6.5
 - **窄屏页头右栏与示意图**：`<1024` 页头右栏（监看 / 图例 / 索引卡）落到页头下方铺满整宽，不保留桌面定宽或居中限宽；固定 `viewBox` 的页头示意 / 监看 SVG（包括 `width: 100%` + 固定高度的监看小图）与卡片内示意小图（路径剖面、响应曲线、波形、统计卡火花线等）都按元素尺寸重绘（几何在 `ham-web-core::page_head_svg`、整幅示意图宽度观察走 `kit_modern::use_box_width`、固定高度小图走 `kit_modern::use_svg_width`、宽高随断点或容器变化的小图走 `kit_modern::use_svg_size`、设计板走 `docs/design/responsive-svg.js` 的 `specs`，页内小图用 `fit: 'box'`），页头高度不超过原紧凑上限，不许等比拉高、让图形缩在拉宽的盒子里或 `preserveAspectRatio="none"` 拉伸；月牙 / 卫星 / 圆点 / 条形等正形图元保持原尺寸与比例，不随宽度压扁；图标 / 符号 / 插图 / 地图等固定比例小图不强行横向重绘，按 `viewBox` 比例锁盒居中（`max-width` / `width: auto` + 高度 auto；地图保留 `meet` 等比留白），盒宽不得与 `viewBox` 比例脱节。已落地清单与参照见 [`docs/ui/modern.md`](docs/ui/modern.md) §3 · [`docs/design/modern/s9-console-design-spec.md`](docs/design/modern/s9-console-design-spec.md) §3.8

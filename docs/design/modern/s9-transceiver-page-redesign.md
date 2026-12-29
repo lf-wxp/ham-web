@@ -526,8 +526,8 @@
   - **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `蓝 → 行动橙 → 绿 → 紫`；量词并进标签词条（`项接收指标` / `个核心概念` / `条选购要点` / 复用 `bn-readout-segments` 的 `段文字`）；`<1024` 2 × 2、`<480` 8px 内距与 22px 数字。
   - **01 接收指标**：`TRX_METRIC_META` 的 `en` 固定英文微标（8.5px，不翻译）；含义 / 影响标签复用 `knowledge.meaning` / `common.impact`；`range` / `slope` 两张关系图纯 CSS 绘制（`aria-hidden` 图形 + 可见文字注记），`<480` 动态范围两端上下排、横条铺满，斜率条按 `repeat(3, minmax(0, 1fr))` 首行 1 格 / 第二行 3 格。
   - **02 / 03**：概念卡与决策卡按 `TRANSCEIVER_CONCEPTS` / `BUYING_TIPS` 源顺序排列；落点 / 关键行 / 短名 / 摘词通过 `labels.rs` 映射表到三语词条（`every_core_label_is_registered` 逐条核对，未知值有兜底）；`发射功率` 摘词复用 `home.prop-power`（英文侧取 `Power`，同卡片整句已写明 transmit power）。
-  - **面板底距**：设计板三块面板的脚注（`.s9-trx-foot`）按清理口径不进产品，但保留其留白（8 + 14），面板底距 22px（`<640` 水平内距收到 12、底距仍 22px），e2e 版式用例三语 × 13 档 `panelPadB` 断言钉住。
-  - **占位实测**：`Deferred` 占位 25rem（400px）/ 23.5rem（376px），低于三语 × 13 档实测下限（02 概念落点最低 406.4px · zh 1440，en / es 467.0px；03 选购最低 379.3px · zh 1440，en 419.3 / es 439.9px）；记录见 [performance.md](../../engineering/performance.md) §2；`transceiver_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–03 分批挂载。
+  - **面板正文内距**（2026-12-29 统一）：三块面板都用 `ModernPanel` 默认正文内距（四向 14px 一致，不写 `flush`），说明 / 指标列表 / 概念卡 / 决策卡只留上间距 12px，不再自带左右与底部内距；e2e 版式用例三语 × 13 档断言三块 `.md-panel-body` 内距 14px 与内块 padding 0。
+  - **占位实测**（2026-12-29 面板改默认正文内距后复测）：`Deferred` 占位 24.5rem（392px）/ 23rem（368px），低于三语 × 13 档实测下限（02 概念落点最低 400.4px · zh 1440，en / es 461.0px；03 选购最低 373.3px · zh 1440，en 413.3 / es 433.9px）；记录见 [performance.md](../../engineering/performance.md) §2；`transceiver_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02–03 分批挂载。
   - **设计板未改**：设计板 `pg_transceiver` 与 `.s9-trx-*` 已与产品一致（无 SVG 重绘或 CSS 尺寸变更），本轮不改 `docs/design/modern/s9/`，也不重生成 press 快照；双链仪符号按固定比例小图口径在两侧各自锁盒。
   - **页尾边界**：`/transceiver` 在 `topic_quiz::TOPIC_TOPS`（`设备`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 4 条；页面在 03 选购之后自然结束。无页面级循环动画。
   - **验证结果（2026-12-28）**：见 §11.1。
@@ -571,7 +571,7 @@
 | 关系图 | 纯 CSS 条形 / 端帽，`aria-hidden` 图形 + 可见文字注记；`<480` 两端上下排、横条铺满；斜率条按 3 列网格 1 格 : 3 格 | 方案 §4.3 / §5.2 |
 | C 角标外探 | 与设计板一致保留 `right: -3px` 外探；e2e 对节点 / 轨道允许 ≤3px 有意溢出 | 设计板 `.s9-trx-node b` |
 | 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 20）；`<1024` 页头纵排且右栏铺满整宽（设计板 ≤1024 同样纵排）；读数带 `<1024` 2 × 2 | 共享仪器页 / 读数带规则 |
-| 面板底距 | 三块面板底距 22px（`<640` 水平内距 12、底距仍 22px），沿用设计板 `.s9-trx-foot` 的留白（脚注文字不进产品） | 设计板 `.s9-trx-foot`（8 + 14） |
+| 面板正文内距 | 三块面板都用 `ModernPanel` 默认正文内距（四向 14px 一致，不写 `flush`）；页面内部只留上间距 12px（2026-12-29 统一） | `docs/ui/modern.md` §4.3 仪器面板的边距（14px 规则） |
 | 跨页通用组件 | 未新增页面级组件（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
 | 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 方案 §9 |
 

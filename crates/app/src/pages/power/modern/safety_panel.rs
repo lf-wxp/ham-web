@@ -17,7 +17,6 @@ pub(super) fn PwSafetyPanel() -> impl IntoView {
   view! {
     <ModernPanel
       class="md-pw-safety-panel"
-      flush=true
       title_tag=PanelTitleTag::H2
       title_id="md-pw-safety-title"
       aria_labelledby="md-pw-safety-title"

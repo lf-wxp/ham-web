@@ -341,7 +341,7 @@
   .md-pws-intro-p {
     max-width: 96ch;
     margin: 0;
-    padding: var(--md-space-3) var(--md-space-4) 0;
+    padding: 0;
     color: var(--md-fg-muted);
     font-size: 12.5px;
     line-height: 1.65;
@@ -354,7 +354,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--md-space-1) var(--md-space-4);
-    padding: var(--md-space-2) var(--md-space-4) 0;
+    margin-top: var(--md-space-2);
   }
 
   .md-pws-legend span {
@@ -388,13 +388,11 @@
     background: none;
   }
 
-  /* 面板底距沿用设计板 `.s9-pws-foot` 的留白（脚注文字不进产品，留白保留）：8 + 14 = 22px；
-     `<640` 为 8 + 12 = 20px。 */
   .md-pws-type-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--md-space-2);
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-pws-type {
@@ -547,7 +545,7 @@
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr);
     gap: 0 var(--md-space-3-5);
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-pws-rail-spine {
@@ -686,7 +684,7 @@
     color: var(--md-fg-muted);
     font-size: 12px;
     font-style: normal;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .md-pws-plate-cell[data-hi='1'] {
@@ -798,7 +796,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--md-space-2);
-    padding: var(--md-space-3) var(--md-space-4) 22px;
+    margin-top: var(--md-space-3);
   }
 
   .md-pws-check {
@@ -953,19 +951,8 @@
     }
   }
 
-  /* ---------- 紧凑：面板内距收到 12 ---------- */
+  /* ---------- 紧凑：卡内距收到 12、站行收紧 ---------- */
   @media (width < 640px) {
-    .md-pws-intro-p,
-    .md-pws-legend {
-      padding-inline: var(--md-space-3);
-      padding-top: var(--md-space-2);
-    }
-
-    .md-pws-type-grid,
-    .md-pws-check-grid {
-      padding: var(--md-space-2) var(--md-space-3) 20px;
-    }
-
     .md-pws-type,
     .md-pws-check {
       padding: var(--md-space-2) var(--md-space-3) var(--md-space-3);
@@ -974,7 +961,6 @@
     .md-pws-rail-wrap {
       grid-template-columns: 40px minmax(0, 1fr);
       gap: 0 var(--md-space-2);
-      padding: var(--md-space-2) var(--md-space-3) 20px;
     }
 
     .md-pws-station {
