@@ -1,0 +1,812 @@
+/* ============================================================
+   通联实务 /operating（现代风 · QSO RUN SHEET 通联工序台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_operating.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-op-*` 段，
+   以及 `docs/design/modern/s9-operating-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 QSO PRACTICE + 3 组派生计数
+   `23 条 · 38 段文字 · 5 道工序` / 副标题 / 导语 / 范围说明 + 348px 工序单）→
+   01 通联流程（四拍阶段卡，第 1 条用发信屏）→ 02 通联日志 + 03 QSL 卡片
+   （7fr + 5fr）→ 04 中继台 + 05 接地与防雷（7fr + 5fr）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的状态 / 版式 / 数据契约 /
+   改版 / 族级参考面板、页头签名徽标与脚注说明不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 480px)`（设计板 `max-width` 等值点归一到严格小于）。
+   色相只走 token：`--op-tone` 染 2px 色条 / 竖线；正文色走 `--md-fg` / `--md-fg-muted`，
+   红 / 金文字各取 `-ink` 档。含汉字的小字 12px 起，纯编号 / 英文小标按设计字号。
+   QSL 卡面与中继示意都铺满面板正文宽度；上下行示意按自身宽度横向重绘
+   （`op_duplex_geometry` + `use_svg_width`，原稿 320 × 190、高度封顶 203px，两端方框
+   保持 84 × 76 原尺寸，箭头与居中标签展开，不拉伸字形）。
+   ============================================================ */
+
+@layer components {
+  .md-op-page {
+    --op-tone: var(--md-border-strong);
+  }
+
+  .md-op-page [data-tone='accent'] {
+    --op-tone: var(--md-accent);
+  }
+
+  .md-op-page [data-tone='blue'] {
+    --op-tone: var(--md-blue);
+  }
+
+  .md-op-page [data-tone='green'] {
+    --op-tone: var(--md-green);
+  }
+
+  .md-op-page [data-tone='gold'] {
+    --op-tone: var(--md-gold);
+  }
+
+  .md-op-page [data-tone='red'] {
+    --op-tone: var(--md-danger);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-op-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-op-head-side {
+      width: 348px;
+    }
+  }
+
+  .md-op-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-op-intro {
+    max-width: 82ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-op-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--md-space-1);
+    max-width: 84ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* 纯拉丁标签：按设计板 10px，不随中文小字抬档。 */
+  .md-op-scope-label {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-op-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行（与同族仪器页一致）。 */
+  .md-op-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-op-count > span {
+    white-space: nowrap;
+  }
+
+  .md-op-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 页头工序单 ---------- */
+  .md-op-run {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-run-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+
+  .md-op-run-total {
+    color: var(--md-accent-ink);
+  }
+
+  .md-op-run-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-op-run-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-op-run-row:first-child {
+    border-top: 0;
+  }
+
+  .md-op-run-no {
+    grid-row: 1 / span 2;
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-op-run-name {
+    min-width: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .md-op-run-en {
+    grid-column: 2;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-op-run-count {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    color: var(--md-accent-ink);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .md-op-run-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .03em;
+  }
+
+  /* ---------- 面板公共（ModernPanel 默认正文 14px 内距，内部只给上间距） ---------- */
+  .md-op-seq-panel,
+  .md-op-log-panel,
+  .md-op-qsl-panel,
+  .md-op-rpt-panel,
+  .md-op-gnd-panel,
+  .md-op-pair {
+    min-width: 0;
+  }
+
+  .md-op-lead {
+    max-width: 92ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 通联流程：四拍 ---------- */
+  .md-op-seq-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin: var(--md-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-op-step {
+    position: relative;
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-step:before {
+    position: absolute;
+    top: 0;
+    right: var(--md-space-3);
+    left: var(--md-space-3);
+    height: 2px;
+    border-radius: 0 0 var(--md-r-xs) var(--md-r-xs);
+    background-color: var(--op-tone);
+    content: '';
+  }
+
+  .md-op-step-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-op-step-no {
+    color: var(--md-accent-ink);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-op-step-en {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-op-step-name {
+    display: block;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .md-op-step-text {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 第 1 条的英文 CQ 句：发信屏（等宽、内凹、左上角 TX 标签）。 */
+  .md-op-tx {
+    margin: var(--md-space-2) 0 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-op-tx-label {
+    display: inline-block;
+    margin-bottom: var(--md-space-1);
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+
+  .md-op-tx-text {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 11.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 双栏（7fr + 5fr）：02 / 03 与 04 / 05 ---------- */
+  .md-op-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+    gap: var(--md-space-3-5);
+  }
+
+  /* ---------- 02 通联日志：日志张 ---------- */
+  .md-op-sheet {
+    overflow: hidden;
+    margin: var(--md-space-3) 0 0;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-op-log-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-op-log-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-op-log-row:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .md-op-log-row:nth-child(even) {
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-op-log-row:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+
+  .md-op-log-no {
+    grid-row: 1 / span 2;
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-op-log-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .md-op-log-text {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 03 QSL 卡片：卡面 ---------- */
+  .md-op-qslcard {
+    margin: var(--md-space-3) 0 0;
+    padding: var(--md-space-3);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-qslcard-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-op-qslcard-kicker {
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .07em;
+    overflow-wrap: anywhere;
+  }
+
+  .md-op-qslcard-stamp {
+    display: grid;
+    width: 56px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border: 1px dashed var(--md-gold);
+    border-radius: var(--md-r-xs);
+    color: var(--md-gold-ink);
+    transform: rotate(-3deg);
+  }
+
+  .md-op-qslcard-stamp b {
+    font-size: 14px;
+    letter-spacing: .04em;
+  }
+
+  .md-op-qslcard-stamp i {
+    width: 22px;
+    margin-top: var(--md-space-0-5);
+    border-top: 1px solid var(--md-gold);
+  }
+
+  .md-op-qslcard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .md-op-qslcell {
+    min-width: 0;
+    padding: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-op-qslcell:nth-child(odd) {
+    border-right: 1px solid var(--md-border);
+  }
+
+  .md-op-qslcell:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .md-op-qslcell-mark {
+    display: inline-block;
+    color: var(--md-gold-ink);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+  }
+
+  .md-op-qslcell-name {
+    display: block;
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-op-qslcell-text {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-op-qslcard-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-op-qslcard-rule {
+    flex: 1;
+    border-top: 1px dashed var(--md-border-strong);
+  }
+
+  /* ---------- 04 中继台：上下行示意 + 4 条要点 ---------- */
+  .md-op-rpt-body {
+    margin-top: var(--md-space-3);
+  }
+
+  /* 上下行示意：铺满面板正文宽度，SVG 按自身宽度重绘（高度封顶 203px）。 */
+  .md-op-duplex {
+    padding: var(--md-space-2) var(--md-space-2) 0;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .md-op-svg-box {
+    fill: var(--md-surface);
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-op-svg-name {
+    fill: var(--md-fg);
+    font-family: var(--md-font);
+    font-size: 16px;
+  }
+
+  .md-op-svg-label {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 16px;
+    letter-spacing: .02em;
+  }
+
+  .md-op-svg-up {
+    fill: none;
+    stroke: var(--md-blue);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-op-svg-down {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .md-op-svg-offset {
+    fill: none;
+    stroke: var(--md-gold);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  .md-op-svg-offset-label {
+    fill: var(--md-gold-ink);
+    font-family: var(--md-font-mono);
+    font-size: 16px;
+  }
+
+  .md-op-svg-tone {
+    fill: var(--md-surface-2);
+    stroke: var(--md-border-strong);
+    stroke-width: 1;
+  }
+
+  .md-op-svg-tone-text {
+    fill: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 16px;
+    letter-spacing: .02em;
+  }
+
+  .md-op-duplex-cap {
+    margin: 0;
+    padding: var(--md-space-1) var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .md-op-rpt-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2);
+    margin: var(--md-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-op-rpt-item {
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-rpt-top {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+  }
+
+  .md-op-rpt-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-op-rpt-tag {
+    color: var(--md-accent-ink);
+    font-size: 12px;
+    letter-spacing: .03em;
+  }
+
+  .md-op-rpt-text {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 05 接地与防雷：四道检查 ---------- */
+  .md-op-gnd-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-space-2);
+    margin: var(--md-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-op-gnd-item {
+    position: relative;
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3) var(--md-space-2) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-op-gnd-item:before {
+    position: absolute;
+    top: var(--md-space-2-5);
+    bottom: var(--md-space-2-5);
+    left: 0;
+    width: 2px;
+    /* 设计板右缘 1px 圆角；圆角守卫禁止裸 px，取 xs 阶梯减 3px（同 40-cw.css 写法）。 */
+    border-radius: 0 calc(var(--md-r-xs) - 3px) calc(var(--md-r-xs) - 3px) 0;
+    background-color: var(--op-tone);
+    content: '';
+  }
+
+  .md-op-gnd-top {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-op-gnd-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+  }
+
+  .md-op-gnd-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .md-op-gnd-tag {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+
+  /* 雷电条是停机条件：红色竖条 + 红色 STORM 短标 + 正文色，颜色之外还有文字通道。 */
+  .md-op-gnd-item[data-tone='red'] .md-op-gnd-tag {
+    color: var(--md-danger-ink);
+  }
+
+  .md-op-gnd-text {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-op-gnd-item[data-tone='red'] .md-op-gnd-text {
+    color: var(--md-fg);
+  }
+
+  /* ---------- 平板：页头纵排（工序单落到导语与范围说明之后铺满整宽） ---------- */
+  @media (width < 1024px) {
+    .md-op-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-4);
+    }
+
+    .md-op-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-op-head-side {
+      width: 100%;
+    }
+
+    .md-op-seq-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-op-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：四拍 / 日志 / 中继要点单列，日志张恢复逐行分隔 ---------- */
+  @media (width < 720px) {
+    .md-op-seq-list,
+    .md-op-log-list,
+    .md-op-rpt-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-op-log-row:nth-child(-n + 2) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-op-log-row:first-child {
+      border-top: 0;
+    }
+
+    .md-op-log-row:nth-child(even) {
+      border-left: 0;
+    }
+
+    .md-op-log-row:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- 手机：面板 meta 独立一行，QSL 卡面四格收一列 ---------- */
+  @media (width < 480px) {
+    .md-op-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: var(--md-space-0-5);
+    }
+
+    /* 选择器带 `.md-page`（3 个类）压过共享的 `:is(…页) .md-page .md-panel-head-meta`，把 meta 折到独立一行。 */
+    .md-op-page.md-page .md-panel-head-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-op-qslcard {
+      padding: var(--md-space-2);
+    }
+
+    .md-op-qslcard-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-op-qslcell:nth-child(odd) {
+      border-right: 0;
+    }
+
+    .md-op-qslcell:nth-child(2) {
+      border-top: 1px solid var(--md-border);
+    }
+  }
+}

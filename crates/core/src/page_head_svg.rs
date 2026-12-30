@@ -1532,6 +1532,82 @@ pub fn muf_gate_geometry(display_width: f64) -> MufGateGeometry {
   }
 }
 
+/// 中继台上下行示意的原稿尺寸：`viewBox="0 0 320 190"`。
+pub const OP_DUPLEX_VIEW_WIDTH: f64 = 320.0;
+pub const OP_DUPLEX_VIEW_HEIGHT: f64 = 190.0;
+/// 显示高度上限：原稿 320 × 190 在 342px 内容宽（360px 宽容器减两侧内距）下的高度。
+pub const OP_DUPLEX_MAX_HEIGHT: f64 = 203.0;
+/// 亚音胶囊宽：按最长译文（es `Subtono (CTCSS)` 16px 等宽实测约 149 单位）加两侧留白取 176；
+/// 初版 120 只够中文与英文，西语会溢出胶囊。
+pub const OP_DUPLEX_TONE_WIDTH: f64 = 176.0;
+
+/// 中继台上下行示意图的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct OpDuplexGeometry {
+  pub view_box: String,
+  pub right_box_x: String,
+  pub repeater_x: String,
+  pub up_arrow: String,
+  pub down_arrow: String,
+  pub up_label_x: String,
+  pub down_label_x: String,
+  pub offset_line: String,
+  pub offset_label_x: String,
+  pub tone_x: String,
+  pub tone_width: String,
+  pub tone_text_x: String,
+}
+
+/// 上下行示意重绘几何：两端电台 / 中继台方框保持 84 × 76 原尺寸，左右箭头、频差括号与
+/// 亚音胶囊按容器宽度横向展开，文字标签随画幅居中；显示高度不超过 203px。
+#[must_use]
+pub fn op_duplex_geometry(display_width: f64) -> OpDuplexGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    OP_DUPLEX_VIEW_WIDTH,
+    OP_DUPLEX_VIEW_HEIGHT,
+    OP_DUPLEX_MAX_HEIGHT,
+  );
+  const BOX_LEFT: f64 = 8.0;
+  const BOX_W: f64 = 84.0;
+  let right_box = vw - BOX_LEFT - BOX_W;
+  let mid = vw / 2.0;
+  let up_start = BOX_LEFT + BOX_W + 4.0;
+  let up_end = right_box - 8.0;
+  let down_start = right_box - 4.0;
+  let down_end = BOX_LEFT + BOX_W + 8.0;
+  let offset_x = up_end - 6.0;
+  OpDuplexGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(OP_DUPLEX_VIEW_HEIGHT)),
+    right_box_x: num(right_box),
+    repeater_x: num(right_box + BOX_W / 2.0),
+    up_arrow: format!(
+      "M{} 76H{}M{} 70l8 6-8 6",
+      num(up_start),
+      num(up_end),
+      num(up_end - 8.0)
+    ),
+    down_arrow: format!(
+      "M{} 108H{}M{} 102l-8 6 8 6",
+      num(down_start),
+      num(down_end),
+      num(down_end + 8.0)
+    ),
+    up_label_x: num(mid),
+    down_label_x: num(mid),
+    offset_line: format!(
+      "M{} 76V108M{} 76h5M{} 108h5",
+      num(offset_x),
+      num(offset_x - 5.0),
+      num(offset_x - 5.0)
+    ),
+    offset_label_x: num(offset_x - 10.0),
+    tone_x: num(mid - OP_DUPLEX_TONE_WIDTH / 2.0),
+    tone_width: num(OP_DUPLEX_TONE_WIDTH),
+    tone_text_x: num(mid),
+  }
+}
+
 /// 逐时曲线的查看时刻不改变预测结果，单独更新标记即可。
 #[derive(Debug, Default, PartialEq)]
 pub struct MufCurveGeometry {
@@ -3375,6 +3451,48 @@ mod tests {
     assert!(wide.view_box.starts_with("0 0 "));
     assert_ne!(wide.los_x, g.los_x);
     assert_eq!(wide.tca_x, wide.pass_x);
+  }
+
+  #[test]
+  fn op_duplex_redraw_expands_the_middle_and_keeps_the_boxes() {
+    let g = op_duplex_geometry(320.0);
+    assert_eq!(g.view_box, "0 0 320 190");
+    assert_eq!(g.right_box_x, "228");
+    assert_eq!(g.repeater_x, "270");
+    assert_eq!(g.up_arrow, "M96 76H220M212 70l8 6-8 6");
+    assert_eq!(g.down_arrow, "M224 108H100M108 102l-8 6 8 6");
+    assert_eq!(g.up_label_x, "160");
+    assert_eq!(g.down_label_x, "160");
+    assert_eq!(g.offset_line, "M214 76V108M209 76h5M209 108h5");
+    assert_eq!(g.offset_label_x, "204");
+    assert_eq!(g.tone_x, "72");
+    assert_eq!(g.tone_width, "176");
+    assert_eq!(g.tone_text_x, "160");
+
+    // 宽容器：方框保持 84 × 76 贴住两端，箭头 / 括号 / 居中标签按 viewBox 宽度展开，
+    // 显示高度不超过 203px。
+    let g = op_duplex_geometry(582.0);
+    let vw: f64 = g
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽度")
+      .parse()
+      .expect("viewBox 宽度应为数字");
+    assert!(vw > 320.0);
+    assert!(582.0 * 190.0 / vw <= 203.0 + 0.01);
+    let right_x: f64 = g.right_box_x.parse().expect("右边框横坐标");
+    assert!((right_x - (vw - 92.0)).abs() < 0.02);
+    assert!(
+      (g.offset_label_x.parse::<f64>().expect("频差标签横坐标") - (right_x - 24.0)).abs() < 0.02
+    );
+    assert_eq!(g.up_label_x, g.down_label_x);
+    assert_eq!(g.tone_text_x, g.up_label_x);
+    // 胶囊始终以画幅中线居中，宽 176 装得下西语最长译文。
+    let mid: f64 = vw / 2.0;
+    assert!((g.tone_x.parse::<f64>().expect("胶囊左缘") - (mid - 88.0)).abs() < 0.02);
+    assert_eq!(g.tone_width, "176");
+    assert_ne!(g.up_arrow, "M96 76H220M212 70l8 6-8 6");
   }
 
   #[test]

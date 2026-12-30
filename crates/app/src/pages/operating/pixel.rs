@@ -1,20 +1,17 @@
+//! 像素风通联实务页：旧版五张卡片（三张字段表 + 两组圆点要点）。
+
 use ham_web_core::operating::{
   CONTACT_STEPS, GROUNDING_TIPS, LOG_FIELDS, QSL_FIELDS, REPEATER_TIPS,
 };
 use leptos::prelude::*;
 
-use crate::components::common::{PageContainer, PageHeader};
-use crate::util::set_title;
-
 use super::field_list::FieldList;
 use super::tip_list::TipList;
+use crate::components::common::{PageContainer, PageHeader};
 use crate::i18n::t;
 
 #[component]
-pub fn OperatingPage() -> impl IntoView {
-  set_title("shell.operating-practice");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelOperatingPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

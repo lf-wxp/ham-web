@@ -678,6 +678,35 @@ window.HAM_RESPONSIVE_SVG = (() => {
     });
   };
 
+  // 中继台上下行示意：两端方框保持 84 × 76 原尺寸贴住两端，箭头、频差括号与居中标签随宽度展开。
+  const drawOpDuplex = (vw, original) => {
+    const right = vw - 8 - 84;
+    const mid = vw / 2;
+    const upEnd = right - 8;
+    const downStart = right - 4;
+    const offX = upEnd - 6;
+    const pick = (sel, fallback) => (original.match(sel) || [])[1] || fallback;
+    const rig = pick(/s9-op-svg-name[^>]*>([^<]+)</, '你的电台');
+    const rep = pick(/s9-op-svg-name[^>]*x="270"[^>]*>([^<]+)</, '中继台');
+    const up = pick(/s9-op-svg-label[^>]*y="64"[^>]*>([^<]+)</, '上行 · 发射');
+    const down = pick(/s9-op-svg-label[^>]*y="126"[^>]*>([^<]+)</, '下行 · 收听');
+    const off = pick(/s9-op-svg-offset-label[^>]*>([^<]+)</, '频差');
+    const tone = pick(/s9-op-svg-tone-text[^>]*>([^<]+)</, '亚音（CTCSS）');
+    return `
+  <rect class="s9-op-svg-box" x="8" y="52" width="84" height="76" rx="6"></rect>
+  <rect class="s9-op-svg-box" x="${f(right)}" y="52" width="84" height="76" rx="6"></rect>
+  <text class="s9-op-svg-name" x="50" y="94" text-anchor="middle">${rig}</text>
+  <text class="s9-op-svg-name" x="${f(right + 42)}" y="94" text-anchor="middle">${rep}</text>
+  <path class="s9-op-svg-up" d="M96 76H${f(upEnd)}M${f(upEnd - 8)} 70l8 6-8 6" aria-hidden="true"></path>
+  <path class="s9-op-svg-down" d="M${f(downStart)} 108H100M108 102l-8 6 8 6" aria-hidden="true"></path>
+  <text class="s9-op-svg-label" x="${f(mid)}" y="64" text-anchor="middle">${up}</text>
+  <text class="s9-op-svg-label" x="${f(mid)}" y="126" text-anchor="middle">${down}</text>
+  <path class="s9-op-svg-offset" d="M${f(offX)} 76V108M${f(offX - 5)} 76h5M${f(offX - 5)} 108h5" aria-hidden="true"></path>
+  <text class="s9-op-svg-offset-label" x="${f(offX - 10)}" y="96" text-anchor="end">${off}</text>
+  <rect class="s9-op-svg-tone" x="${f(mid - 60)}" y="146" width="120" height="24" rx="12"></rect>
+  <text class="s9-op-svg-tone-text" x="${f(mid)}" y="162" text-anchor="middle">${tone}</text>`;
+  };
+
   // 野外设台图：山脊与地面按宽度展开，帐篷 / 电台 / 桅杆居中保持原尺寸，树 / 保护区 / 日落锚在右侧。
   const drawPorScene = (vw) => {
     const k = vw / 380;
@@ -1559,6 +1588,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-mw-link-svg', vw: 320, vh: 150, maxH: 159, draw: withBase(320, drawMwLink) },
     { sel: '.s9-mw-dish-svg', vw: 420, vh: 300, maxH: 300, draw: withBase(420, drawMwDish) },
     { sel: '.s9-mob-car', vw: 380, vh: 210, maxH: 201, draw: drawMobCar, afterDraw: afterMobPins },
+    { sel: '.s9-op-svg', vw: 320, vh: 190, maxH: 203, draw: withBase(320, drawOpDuplex) },
     {
       sel: '.s9-muf-gate-svg', vw: 340, vh: 150, maxH: 144,
       draw: stretch(340, (vw) => {

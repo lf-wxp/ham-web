@@ -226,7 +226,7 @@ S9.opDuplexSvg = () => {
     <text class="s9-op-svg-label" x="160" y="126" text-anchor="middle">下行 · 收听</text>
     <path class="s9-op-svg-offset" d="M214 76V108M209 76h5M209 108h5" aria-hidden="true"></path>
     <text class="s9-op-svg-offset-label" x="204" y="96" text-anchor="end">频差</text>
-    <rect class="s9-op-svg-tone" x="100" y="146" width="120" height="24" rx="12"></rect>
+    <rect class="s9-op-svg-tone" x="72" y="146" width="176" height="24" rx="12"></rect>
     <text class="s9-op-svg-tone-text" x="160" y="162" text-anchor="middle">亚音（CTCSS）</text>
   </svg>`;
 };

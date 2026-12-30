@@ -288,6 +288,7 @@ S9.motion = {
 | `.s9-sdr-iq-svg`（固定高度 26px） | 132 × 32 | 26 | SDR 软件定义无线电 |
 | `.s9-atp-trap-svg` | 320 × 150 | 150 | 天线补充专题（面板内谐振曲线，横向展开） |
 | `.s9-atp-wedge-svg` | 460 × 270 | 270 | 天线补充专题（面板内 LPDA 楔形，横向展开） |
+| `.s9-op-svg` | 320 × 190 | 203 | 通联实务（面板内中继上下行示意：两端方框保持 84 × 76 原尺寸，箭头 / 频差括号 / 居中标签与亚音胶囊按宽展开；产品 `.md-op-svg` / `op_duplex_geometry`） |
 
 > 标有「固定高度」的是**固定高度监看小图**：CSS 已是 `width: 100%` + 写死高度，`maxH` 就是该 CSS 高度，重绘只把横向几何按容器宽度展开。其余示意图按 `height: auto` 显示，高度由 `maxH` 封顶。产品侧对应几何在 `crates/core/src/page_head_svg.rs`（天线补充专题的面板内示意为 `atp_trap_geometry` / `atp_wedge_geometry`，走 `use_svg_width`），已落地的页面与几何函数清单见 `docs/ui/modern.md` §3「已落地的页头示意 / 监看 SVG」。
 

@@ -2,8 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/operating` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_operating`（`docs/design/modern/s9/src/pages/pg_operating.js` + `s9/style/page-specific.css` 的 `.s9-op-*` 段 +
-> `s9/src/core.js` 的 `OVR-/operating` + `s9/src/constants.js` 的提升登记与签名覆盖），**产品页未改**
-> （`crates/app/src/pages/operating/` 仍是「页头 + 五个卡片：三张字段表 + 两组圆点要点」；像素风与现代风同样未改）。
+> `s9/src/core.js` 的 `OVR-/operating` + `s9/src/constants.js` 的提升登记与签名覆盖）；**2026-12-30 已落成现代风
+> 产品页**（`crates/app/src/pages/operating/modern/`；像素风保留旧版 `pages/operating/pixel.rs` 的「页头 + 五个卡片：
+> 三张字段表 + 两组圆点要点」，见 §11 产品落地记录与 §12–§13 自查 / 审核）。
 >
 > **功能基线**：`crates/app/src/pages/operating/{operating_page,field_list,tip_list}.rs` 的**现行全部功能**——
 > 页头标题「通联实务」/ 副标题「通联流程 · 日志 · QSL · 中继台 · 接地防雷」；五张卡片依次为
@@ -158,7 +159,7 @@
 | 相关主题 | 149px | 149px |
 | 横向溢出 | 0 | 0 |
 
-像素风未在本轮实测与改动范围内；本设计板使用 S9 token，产品现代风 / 像素风均未改。
+本表是**落板阶段**对旧现代风页的基线实测；产品现代风已于 2026-12-30 按本方案落地（见 §11），像素风产品页保留旧版「五个卡片」不变。
 
 ### 1.3 诊断
 
@@ -303,16 +304,18 @@
   `A 双方呼号` / `B 确认内容` / `C 双方信息` / `D 签名`。
 - 卡面只写四个区块名与 core 说明；**不填**示例呼号、日期、频率、模式、信号报告或签名。
   邮票、分格线与底部 `4 BLOCKS` 都是呈现派生。
-- 桌面 5fr（1440 卡面约 **410px** 宽，两侧各留 14px）；≤1024 单栏时卡面最大 **560px** 居中；≤480 四格收一列。
+- 卡面随面板正文铺满整宽（桌面 5fr 与 ≤1024 单栏同宽，不再设 560px 上限）；≤480 四格收一列、卡面内距收到 8px。
 - 卡面是「QSL 应包含什么」的速查，不是卡片设计器；卡片设计归 `/qsl-card`，本页不链接、不嵌入。
 
 ### 4.5 04 中继台：上下行示意 + 4 条要点
 
-- **示意图**（SVG，`role="img"` + 完整 `aria-label`）：
+- **示意图**（SVG，`role="img"` + 完整 `aria-label`；按面板宽度横向重绘，原稿 320 × 190、显示高度封顶 203px，
+  两端方框保持 84 × 76 原尺寸，箭头 / 频差括号 / 居中标签与亚音胶囊按宽展开；设计板登记 `.s9-op-svg`，
+  产品走 `op_duplex_geometry` + `use_svg_width`）：
   - 左「你的电台」→ 上行箭头（蓝）→ 右「中继台」；
   - 中继台 → 下行箭头（绿）→ 你的收听；
   - 两条箭头之间用金色括号标「频差」；
-  - 底部金色胶囊「亚音（CTCSS）」。
+  - 底部金色胶囊「亚音（CTCSS）」（宽 176 居中，按最长西语译文 `Subtono (CTCSS)` 加留白；初版 120 会溢出，见 §14 R-2）。
   - 只标「上行 · 发射」「下行 · 收听」「频差」「亚音（CTCSS）」；**不标**具体频率、亚音频率或设备结构。
     完整句「上行是你的发射频率，下行是收听频率，二者之差为频差」仍在第 1 条要点里。
 - **4 条要点**：2 × 2 卡，序号 01–04 + 短标签（异频 / 亚音 / 先报呼号 / 频差）+ 原文整句。
@@ -370,8 +373,8 @@
 
 - **纸面**：日志张与 QSL 卡面用 `--surface-2` 内凹、1px 分格线、虚线卡边、等宽序号、A–D 标记；
   邮票形用虚线 + `--gold`。它们是**暗色控制台里的纸**，不做米色仿古纸，不写示例内容。
-- **现场**：中继用 320 × 190 的窄幅示意图；箭头上行蓝、下行绿、频差金、亚音金；图内文字在窄屏仍 ≥12px
-  （缩小 viewBox、放大字号，而不是让字随图缩到 9px）。
+- **现场**：中继用 320 × 190 的上下行示意图，按容器宽度横向重绘（高度封顶 203px，方框保持原尺寸）；
+  箭头上行蓝、下行绿、频差金、亚音金；图内文字按设计 16px 单位，窄屏缩放后仍 ≥12px（360 起；320px 视口下示意宽 224、缩放 0.70、图内文字约 11.2px，登记为 320 例外，见 §12.1 / §14 R-3）。
 - **安全**：接地的四条用左侧 2px 语气条；只有雷电条把正文提到 `--fg` 并用红条，颜色之外还有 `STORM` 文字与
   「雷电」标题，颜色不单独承载语义。
 
@@ -401,7 +404,7 @@
 | ≤ 480 | 纵排；面板题与 meta 分行 | 1 列 | 单栏；QSL 四格 1 列 | 单栏 | 1 列 |
 
 - 页头在 ≤1024 纵排，工序单整宽；页面宽度由 `--page-max` 与设计板侧栏共同决定，页面内不写 `max-w-*`。
-- QSL 卡面最大 560px 居中；≤480 四格收一列，避免 200px 左右的窄格把「日期、时间、频率、模式、信号报告」挤成多行。
+- QSL 卡面铺满面板正文宽度（不设 560px 上限）；≤480 四格收一列，避免 200px 左右的窄格把「日期、时间、频率、模式、信号报告」挤成多行。
 - 面板题 + meta 在 ≤480 改为两行（题在上、meta 在下），避免「01 通联流程 / QSO」在斜杠处断行、
   meta 被挤成两行。
 
@@ -428,6 +431,7 @@
 - 设计板总高 4,492 / 10,343 包含板专用的版式 / 状态 / 契约 / 改版 / 族级五块（合计约 2,334 / 5,120px），
   不与产品页总高直接比较。
 - 所有宽度 0 横向溢出；正文 38 段原文在任何一档都不截断。
+- 上表是**落板初测**（QSL 卡面 560px / 中继示意 360px 限宽、固定 `viewBox` 时）；2026-12-30 落地时去掉两处限宽并改为按宽重绘，卡面与示意铺满面板正文宽度，宽容器下 02 / 03 / 04 / 05 的版面高度略低于上表；以 §11–§14 的产品 e2e 实测为准。
 
 ---
 
@@ -518,7 +522,7 @@
 - [x] axe（WCAG 2.1 AA，`#board`）：暗 / 亮 × 1440 / 390 **0 违规**；1440 暗 12、亮 9 个
       `color-contrast` incomplete，390 两档 0；中文叶子 0 个 < 12px（280 个中文叶子）。
 - [x] 1440 / 1280 / 1024 / 900 / 721 / 720 / 640 / 480 / 390 / 360 与 360 / 390 / 480 手机预览：**0 横向溢出**。
-- [x] 产品页未改：`crates/app/src/pages/operating/`、`style/modern/`、`style/pixel/` 无 diff。
+- [x] 落板阶段产品页未改：`crates/app/src/pages/operating/`、`style/modern/`、`style/pixel/` 无 diff（产品落地见 §11）。
 - [x] 新增 CSS 无 `!important`、无裸 `z-index`、无裸毫秒、无写死色值；`.s9-op-*` 全部在页面专属段内。
 
 ---
@@ -551,3 +555,116 @@
   04 示意图文字 ≥12px、05 雷电红线。
 - **可选的下一步**：如果产品希望「照读 CQ 例句」，可在 TX 屏加一个复制按钮；那会新增交互与 i18n，
   需要单独评审，不在本设计内。
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-30）
+
+现代风 `/operating` 已按本方案落成 S9「通联工序台」（QSO RUN SHEET）：页头（眉标 `OPERATING / QSO RUN SHEET` / 30px 标题 + 等宽后缀 `QSO PRACTICE` + 3 组派生计数 `23 条 · 38 段文字 · 5 道工序` / 副标题「通联流程 · 日志 · QSL · 中继台 · 接地防雷」/ 导语 / `SCOPE` 范围说明 + 348px 工序单）→ 01 通联流程（四拍阶段卡，第 1 条 CQ 句发声屏 TX）→ 02 通联日志（日志张）+ 03 QSL 卡片（卡面）→ 04 中继台（上下行示意 + 4 条要点）+ 05 接地与防雷（四道检查线）。像素风保留旧版「五个卡片」（`pages/operating/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 详情 / 输入 / 复制 / 计算 / 存储 / 请求；页内没有按钮与链接；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考 / 页尾位置面板、页头签名徽标与脚注说明不进产品页；23 个条目 / 38 段原文逐字上页。
+
+- **页面拆分**：`crates/app/src/pages/operating/` 拆成 `mod.rs` / `pixel.rs`（原 `operating_page.rs`）/ `field_list.rs` / `tip_list.rs` + `modern/` 17 个文件（`mod.rs` / `page.rs` / `head.rs` / `run_sheet.rs` / `sequence_panel.rs` / `step_card.rs` / `log_panel.rs` / `log_row.rs` / `qsl_panel.rs` / `qsl_cell.rs` / `repeater_panel.rs` / `duplex_svg.rs` / `repeater_card.rs` / `grounding_panel.rs` / `ground_card.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **页头与工序单**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `QSO PRACTICE`（11px）/ 3 组派生计数（`23 条` 复用 `exam.formula-item-count`、`38 段文字` 复用 `wspr-segment-count`、`5 道工序` 新增 `op-count-processes`；设计板写 `38 段原文`，按既有「段文字」先例）；导语去掉设计板「38 段原文逐字照录，只重排版面」，`SCOPE` 段只留「只读速查 · 不含呼号查询、日志录入、QSL 寄送或中继参数计算。」；右栏 348px 工序单（`OP_RUN_META` 5 行 + 源表长度派生规模，日志 / QSL 名复用 `shell.logbook` / `shell.qsl-card`，中继名复用 `flt-scene-repeater`；表尾 `3 题自测` 取 `TOPIC_QUIZ_SIZE`、`3 条相关主题` 取 `RELATED` 条数，`37 个译键` 与设计签名徽标不进产品；`<1024` 落到导语与范围说明之后铺满整宽，栏距 16px）。
+- **01 通联流程**：`OP_STEP_META` 的编号 / 英文标签 / 色相 / tx 派生；4 张阶段卡（编号 / `CALL`–`CLOSE` / 步骤名 / 说明，前三条上沿蓝条、最后一条行动橙条），第 1 条把英文 CQ 句放进发信屏（`TX` 标签 + `--md-screen-bg` 内凹 + 等宽）；`>=1024` 4 列、`720–1023` 2 × 2、`<720` 单列；面板标题 `01 通联流程 / QSO SEQUENCE`，口径 `4 拍 · 一条完整通联`（去掉「原文照录」）。
+- **02 通联日志**：7 个字段照 `LOG_FIELDS`，01–07 序号由下标派生；日志张（`QSO LOG` / `7 FIELDS` 复用 `rg-ics-sheet-count`）2 列排布、第 7 项跨两列，`<720` 单列并恢复逐行分隔；面板口径 `7 个字段` 复用 `rg-index-fields`（走 `tf`）；无录入控件。
+- **03 QSL 卡片**：`OP_QSL_META` 的 A–D 标记派生；虚线卡边 + 右上角金色邮票形（`QSL`）+ 四格 2 × 2（`<480` 收一列）；卡面铺满面板正文宽度（去掉设计板初版的 560px 居中上限，与 02 同宽）；`4 BLOCKS` 复用 `gnu-canvas-blocks`；不填示例呼号、日期或信号报告。
+- **04 中继台**：上下行示意图按自身宽度横向重绘：`op_duplex_geometry` + `use_svg_width`（原稿 320 × 190、显示高度封顶 203px；两端方框保持 84 × 76 原尺寸贴住两端，箭头 / 频差括号 / 居中标签与亚音胶囊随宽度展开；`role="img"` + 三语 `aria-label`）；示意铺满面板正文宽度（去掉设计板初版 360px 上限）；读图注「示意 · 不标具体频率与亚音值」；4 条要点 2 × 2（`<720` 单列），短标签异频 / 亚音 / 先报呼号 / 频差从原文摘词（`亚音` 复用 `radio.ctcss`、`频差` 复用 `radio.offset`）。
+- **05 接地与防雷**：`OP_GROUND_META` 的编号 / 短名 / 英文短标 / 语气色派生；四条竖排检查线左侧 2px 语气条（绿 / 蓝 / 红 / 金），雷电条红条 + 红 `STORM` 短标 + 正文色；短名映射三语词条，`<480` 面板 meta 折成独立一行（`.md-op-page.md-page` 选择器压过共享 meta 规则）。
+- **面板与间距**：五块面板都走 `ModernPanel` 默认正文（四向 14px，不写 `flush`）；页面内部只给说明 / 四拍 / 日志张 / 卡面 / 中继要点 / 接地列表上距（8–12px），不写左右与底部内距；设计板 `F.note` 脚注按清理口径不进产品，读图与边界提示改写进导语与图注（四拍不标时长、日志按 UTC、示意不标具体频率、雷电是停机条件）。
+- **占位实测**：`Deferred` 占位 25rem（400px）/ 30.5rem（488px），低于三语 × 12 档实测下限（02 / 03 最低 413px 中文 1440 / 1280，英 / 西语最低 453 / 488px；04 / 05 最低 498px 中文 1440 / 1280，英 / 西语最低 576 / 595px）；记录见 [performance.md](../../engineering/performance.md) §2；`operating_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 + 01 与 02–05 分批挂载，并按每语种 9 档宽度复测挂载后高度不低于占位。
+- **设计与产品同步**：设计板 `.s9-op-qslcard` 去掉 560px 居中上限、`.s9-op-duplex` 去掉 360px 上限（同步 `page-specific.css` 与本文 §4.4 / §4.5 / §5.2 / §6.1）；`responsive-svg.js` 登记 `.s9-op-svg`（`maxH: 203`、`drawOpDuplex`），`press-build` 重建 `s9-pages/operating.css`；产品 `op_duplex_geometry` 与设计板 `drawOpDuplex` 同式（方框 84 × 76 贴两端，箭头与标签随 `vw` 展开）。
+- **页尾边界**：`/operating` 在 `topic_quiz::TOPIC_TOPS`（`操作`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 05 之后自然结束，无页面级循环动画。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `Deferred` / `kt_tracked` / `use_svg_width` / `TextValue` 与既有词条（`exam.formula-item-count` / `wspr-segment-count` / `ai-related-count` / `rg-index-fields` / `rg-ics-sheet-count` / `gnu-canvas-blocks` / `flt-scene-repeater` / `radio.ctcss` / `radio.offset` / `shell.logbook` / `shell.qsl-card` / `anz-scope-label` 等）；未新增跨页通用组件；新增 `md-op-*` 类 80 个（`111-operating.css` + 共享页头 / 面板 / 编号排除名单登记）与 41 条三语 `knowledge.op-*` 词条；core 新增 `OpStepMeta` / `OpQslMeta` / `OpRepeaterMeta` / `OpGroundMeta` / `OpRunMeta`、`op_group_len` / `op_item_count` / `op_segment_count` 与单测（`operating` 6 项），`page_head_svg` 新增 `op_duplex_geometry` 与 1 项单测。
+
+### 11.1 落地验证（2026-12-30）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core operating`（6 项）与 `cargo test -p ham-web-core op_duplex`（1 项）通过；`cargo test -p ham-web-app operating`（5 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 10,697 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、复数变体匹配）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（含类名索引 7,148 个 `md-*` 类）与 `e2e-check`、`press-check` 通过。
+- 行为验证：`operating_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（42.0s）：结构文案（zh，1440，23 个条目 / 38 段原文 / 无按钮无链接无 `s9-` 类名）、各档版式（12 档宽度：四拍 4 / 2 / 1 列、7fr + 5fr 双栏、日志 2 / 1 列、QSL 四格 2 / 1 列并铺满面板正文、中继要点 2 / 1 列、上下行示意 `viewBox` 宽随宽度重绘且高度 ≤ 203px、横纵等比、面板内距 14px、汉字最小 12px（360 起；320 视口示意内文字约 11.2px 登记例外，见 §12.1 / §14 R-3））、原地切换语言（390）、首帧分批挂载与占位（三语 × 9 档）、三语译文与各档版式（零溢出与无裁切）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+
+### 11.2 终检实测（2026-12-30）
+
+- `cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check）：主包 wasm raw 14,047,755 → **14,080,014 B**、br 3,484,502 → **3,491,737 B**（预算 3,498,000 B，余 6,263 B ≈ 0.18%）；样式表 raw 2,214,840 → **2,230,717 B**、br 176,921 → **177,979 B**（预算 180,000 B，余 2,021 B ≈ 1.12%）；JS 胶水 br 16,818 → **16,831 B**；`sw.js` br 5,343 → **5,327 B**；68 项资源均在预算内（预算上限不变，基线已同步）。记录见 [performance.md](../../engineering/performance.md) §5.1–§5.2。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-30）
+
+> 对象：本次 `/operating` 现代风落地变更（`crates/app/src/pages/operating/`、`111-operating.css`、`crates/core/src/operating.rs`、`crates/core/src/page_head_svg.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `23 条 · 38 段文字 · 5 道工序`（设计板 `38 段原文`），复用 `exam.formula-item-count` / `wspr-segment-count`、新增 `op-count-processes` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 整块不进产品；`SCOPE` 段只留读者范围说明 | 同上 §5 第 3 条 |
+| 工序单表尾 | 只留 `3 题自测` 与 `3 条相关主题`（分别取 `TOPIC_QUIZ_SIZE` 与 `RELATED` 条数）；`37 个译键` 删除 | 设计期数据契约不进产品页 |
+| 面板 meta | 留 `4 拍 · 一条完整通联`、`7 个字段`、`4 个区块 · 一张卡面`、`4 条 · 异频 · 亚音 · 秩序 · 频差`、`4 条 · 电台安全基线`；去掉「原文照录」「字段表」等尾巴 | 同上 §5 第 5 条 |
+| 面板标题 | 五块各自新增 `01 通联流程 / QSO SEQUENCE`…`05 接地与防雷 / GROUNDING`；`ModernPanel` 用 `H2`，`.md-op-page` 写入 `interaction.css` 的 `read` 章节编号排除名单 | `docs/ui/modern.md` 同规则 |
+| 卡面与示意铺满 | 03 QSL 卡面与 04 上下行示意都随面板正文铺满整宽（去掉设计板初版 560 / 360 上限），同步改设计板 CSS 与本文 | 用户反馈「不同宽度下没有占满容器宽度」 |
+| 上下行示意重绘 | `op_duplex_geometry` + `use_svg_width`：viewBox 宽随显示宽重算、高度封顶 203px，两端方框保持 84 × 76、箭头 / 频差括号 / 居中标签 / 亚音胶囊展开；设计板 `responsive-svg.js` 登记 `.s9-op-svg` | 用户反馈「svg 图例没有重绘」；`docs/ui/modern.md` §3 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 `.s9-op-title` 32 / 28px）；断点归一化为 `<1024 / <720 / <480`（设计板 `max-width` 等值点归一到严格小于）；设计板「手机预览」容器规则不进产品 | 共享仪器页规则；设计板 `page-specific.css` |
+| 短标签调字 | 中继短标签 `亚音` / `频差` 复用 `radio.ctcss` / `radio.offset`；接地短名新建词条；`中继台` 复用 `flt-scene-repeater`；`3 条相关主题` 复用 `ai-related-count` | `check-i18n` 中文释义唯一 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernPanel` / `Deferred` / `use_svg_width`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 本方案 §9 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头 `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 签名徽标、页尾位置面板与五块 `F.note` 脚注按清理口径不实现；页尾自测 / 相关主题仍由外壳追加。
+- 设计板面板内距 12–16px（`<640` 12px），产品统一用 `ModernPanel` 默认正文 14px；设计板四拍 / 日志 / 卡面 / 接地列表写在 `flush` 正文内的左右内距与底距，在产品里由正文内距承担，页面内部只给上距（8–12px）。
+- 设计板断点 `max-width: 1024 / 900 / 720 / 480` 的等值点，产品归一化为 `width < 1024 / 720 / 480`（整点留在宽档，e2e 用 719 / 1023 等守窄档）。
+- 标题：设计板 `.s9-op-title` 为 32px、`<=720` 28px；产品沿用共享仪器页 30 / 26 / 24px（与其它仪器页一致）。
+- 设计板 `OP_COUNT` 的 `38 段原文` 在产品写作 `38 段文字`；面板 meta 的「原文照录」尾巴删除。
+- 卡片圆角按产品半径阶梯映射：设计板 `--r2`（6px）→ `--md-r-sm`、`--r3`（8px）→ `--md-r-ctl`；小标签设计 2px → `--md-r-xs`（4px）；接地左竖条右缘 1px 圆角取 `calc(var(--md-r-xs) - 3px)`。
+- 320px 视口下中继示意 viewBox 以 320 保底、显示缩放 0.70，图内文字实际约 11.2px（低于 12px；设计板手机预览最低只验到 360，与站内其它页 SVG 小图同档），登记为 320 例外；e2e 按渲染字号断言 `≥12`（≥360）/ `≥11`（320）。
+- 工序单 en / es 行的「名称 + 英文小标」会同义重复（`Logbook / LOGBOOK`、`QSL Card / QSL CARD`、`Repeater / REPEATER`；es 同），沿用相邻仪器页（英文微标常显）先例，不单独隐藏。
+- 亚音胶囊宽 176（初版 120）：按最长西语译文 `Subtono (CTCSS)`（16px 等宽约 149 单位）加两侧留白；设计板 `pg_operating.js` 与 `responsive-svg.js` 同步加宽。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-30）
+
+> 对象：`/operating` 现代风落地变更。对照设计板 `pg_operating` + `.s9-op-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `operating_modern.spec.ts` 断言 23 个条目 / 38 段原文逐字命中（三语走知识库词典）、四拍 / 日志 / QSL / 中继 / 接地结构与顺序；`s9-` 类名 0 个、页内按钮 0 个、面板脚注 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、脚注与来源常量名全部未进产品；页面文本扫描 `STATIC ·` / `SIG ·` / 原文照录 / 呈现派生 / 来源常量名等 0 命中 |
+| 卡面与示意铺满 | 通过 | 03 QSL 卡面宽 = 面板正文宽 − 28px；04 上下行示意宽 = 面板正文宽 − 28px（12 档宽度逐档断言） |
+| 示意重绘 | 通过 | `op_duplex_geometry` 单测锁定基准与宽容器几何；e2e 12 档断言 viewBox 高 190、宽按 203px 高度上限换算、横纵缩放一致、高度 ≤ 210px（实测 203px） |
+| 无障碍 | 通过 | 工序单 `role="group"` + 三语 `aria-label`；上下行示意 `role="img"` + 三语 `aria-label`；装饰箭头 / 括号 / 邮票 / 分格线 `aria-hidden`；axe 5 组 0 违规 |
+| 中文最小字号 | 通过（§14 修正） | 汉字标签渲染字号 ≥ 12px（≥360，e2e 按 screen CTM 换算，SVG 文本不再是用户单位）；320 视口示意内文字约 11.2px 登记例外；纯编号 / 英文微标按设计字号 |
+| 性能 | 通过 | 首帧只挂页头与 01，02 / 03 与 04 / 05 各包 `Deferred`（占位 25rem / 30.5rem ≤ 三语实测下限 413 / 498px）；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过（§14 修正） | zh / en / es × 9–12 档零横向溢出、无裁切；原地切换语言同步更新（390）；示意内文字不溢出方框 / 标签带 / 胶囊（胶囊按最长西语译文定宽 176，e2e 用 bbox 断言） |
+| 门禁 | 通过 | `cargo make fmt-check check-ui check-structure i18n-pack i18n-check e2e-check press-check` 与 `cargo make ci` 结果见 §11.1–§11.2 |
+
+### 13.1 审核修复（2026-12-30）
+
+> 对象：`/operating` 现代风落地变更的未提交差异。对照设计板源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md` 与 `docs/engineering/testing.md` 逐项核对。
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| OP-1 | P2 · 未铺满容器 / 示意未重绘 | 03 QSL 卡面在单栏宽度下被 560px 上限居中、04 上下行示意被 360px 上限居中，且 SVG 用固定 `viewBox 0 0 320 190` 等比缩放、宽容器下图形缩在拉宽盒子里 | `111-operating.css`、`duplex_svg.rs`、`page-specific.css`、`responsive-svg.js` | **已修复**：卡面与示意都铺满面板正文（去掉 560 / 360 上限）；示意改走 `op_duplex_geometry` + `use_svg_width` 按自身宽度重绘（高度封顶 203px、方框保持 84 × 76、箭头与标签展开）；设计板登记 `.s9-op-svg` 并重建 press 快照；core 与 e2e 补几何与 12 档断言 |
+| OP-2 | P2 · i18n 守卫 | 复用 `rg-index-fields` 走 `tp` 但词典无复数变体；工序单规模三词条配了复数变体却用 `tf`、`fields` 名词触发存量 `gear-measure-meta` 多计数告警 | `labels.rs`、三语词条 | **已修复**：`rg-index-fields` 改 `tf`；`op-run-count-beats` / `-log` / `-qsl` 三语改扁平译文并改 `tf` 字面键；`cargo make i18n-check` 通过 |
+| OP-3 | P3 · 面板 meta 折行 | `<480` 面板 meta 想折到独立一行，但共享 `:is(…页) .md-page .md-panel-head-meta` 优先级更高 | `111-operating.css` | **已修复**：改 `.md-op-page.md-page .md-panel-head-meta`（3 个类）压过共享规则，e2e 12 档断言 `flex-basis` 为 `100%` / `auto` |
+
+---
+
+<a id="review-2"></a>
+## 14. 复审与修复跟踪（2026-12-30）
+
+> 对象：本轮对 `/operating` 现代风未提交差异（暂存区 + 未暂存区）的复审。对照设计板 `pg_operating` / `.s9-op-*` / `responsive-svg.js` 源码、[modern.md](../../ui/modern.md) §5.3、[s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 与 [testing.md](../../engineering/testing.md) 逐项核对；以下按 P1–P3 记录问题与修复。
+
+### 14.1 问题与修复
+
+| 编号 | 级别 | 问题 | 位置 | 判定依据 | 修复 / 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R-1 | P1 · 门禁 / 文档跟踪 | 暂存区与工作区不一致：暂存区 `perf-budget.json` 仍是 2026-12-29 旧值（wasm max 3,450,000 / 样式表 max 171,000，低于 HEAD 已测基线 3,484,502 / 176,921）；§11–§13 与 `#landing` / `#refactory-review` 锚点只在未暂存工作区里，`docs/ui/modern.md`、`ROADMAP.md`、`docs/README.md` 的引用会指向不存在的章节 | `perf-budget.json`、本文件、`docs/engineering/performance.md` | 性能预算说明；`git show HEAD:perf-budget.json`；设计文档落地/审核跟踪规则 | **已修复**：全量 `git add`，暂存区 = 工作区（预算恢复 3,498,000 / 180,000 上限与 2026-12-30 实测基线；§11–§13 与三个锚点入库）。注：R-2–R-6 的代码改动在 §11.2 终检 `cargo make ci` 之后，收口前需再跑一次 `cargo make ci` 刷新基线（预计增量几十字节；wasm 余 9,777 B / 样式表余 2,090 B） |
+| R-2 | P2 · 未登记偏离 / 三语溢出 | 西语「亚音」胶囊溢出：es `Subtono (CTCSS)` 16px 等宽实测宽 148.8 > 胶囊 120（左右各溢出约 14.4 viewBox 单位 ≈ 15px），en `Tone (CTCSS)` 119 贴边；e2e 的 clipped 盒不覆盖 SVG 文本，未抓到 | `crates/core/src/page_head_svg.rs`（`OP_DUPLEX_TONE_WIDTH` / `op_duplex_geometry`）、`crates/app/src/pages/operating/modern/duplex_svg.rs`、`docs/design/modern/s9/src/pages/pg_operating.js`、`docs/design/responsive-svg.js`、`e2e/tests/operating_modern.spec.ts` | 重设计方案 §4.5 / §5.2；三语不溢出 | **已修复**：胶囊宽 120 → 176（按最长西语译文加留白），几何新出 `tone_width` 字段并由 `duplex_svg` 使用；设计板静态 SVG 与 `drawOpDuplex` 同步加宽；e2e 在 `expectRepeaterPanel` 增加 bbox 断言（方框名在框内 / 上下行标签不压方框 / 亚音标签在胶囊内），zh / en / es 三语均执行 |
+| R-3 | P2 · 规范 / 测试 | 320px 视口下 SVG 图内文字实际渲染约 11.2px（<12px），且 e2e `minHan` 用 `getComputedStyle().fontSize`（SVG 文本返回用户单位 16px）永远假绿 | `crates/app/style/modern/kit/111-operating.css`、`crates/core/src/page_head_svg.rs`（`redraw_view_width`）、`e2e/tests/operating_modern.spec.ts`、本文件 §5.2 / §12.1 | 重设计方案 §5.2「窄屏缩放后仍 ≥12px」；设计板手机预览最低只验到 360 | **已修复**：e2e 的 `minHan` 改为渲染字号（SVG `<text>` 乘 `getScreenCTM().a`），≥360 断言 ≥12、320 断言 ≥11（实测 11.2px）；320 例外写入 §5.2 / §12.1；§11.1 / §13 口径同步 |
+| R-4 | P3 · i18n 重复 | 工序单 en / es 行「名称 + 英文小标」同义重复（`Logbook` + `LOGBOOK`、`QSL Card` + `QSL CARD`、`Repeater` + `REPEATER`） | `crates/app/src/pages/operating/modern/labels.rs`、`OP_RUN_META` | 相邻仪器页（英文微标常显）先例 | **登记**：沿用站内先例不单独隐藏；写入 §12.1 |
+| R-5 | P3 · 健壮性 | `labels.rs::run_count_text` 对越界索引会经 `op_group_len` 直接下标 panic（`run_name_key` 有回落） | `crates/app/src/pages/operating/modern/labels.rs`、`modern/tests.rs` | 同文件 `run_name_key` 回落约定 | **已修复**：越界与 `run_name_key` 同回落第一行；单测断言 `run_count_text(OP_RUN_META.len()) == run_count_text(0)` |
+| R-6 | P3 · 未登记偏离原型 | `.md-op-gnd-item:before` 竖条圆角 `0`，设计板为 `0 1px 1px 0` | `crates/app/style/modern/kit/111-operating.css` | 设计板 `.s9-op-gnd-item:before`；圆角守卫（`--md-r-xs - 3px` 先例见 40-cw.css） | **已修复**：`border-radius: 0 calc(var(--md-r-xs) - 3px) calc(var(--md-r-xs) - 3px) 0`；写入 §12.1 |
+| R-7 | P3 · 文档过期 | §1.2 仍写「产品现代风 / 像素风均未改」，§6.2 板测表未标注去限宽 / 示意重绘后的变化 | 本文件 §1.2 / §6.2 | 落地记录（§11） | **已修复**：§1.2 改为「落板阶段」口径；§6.2 增补初测口径与后续变化说明 |
+
+### 14.2 复审验证（2026-12-30）
+
+- `cargo fmt --all --check`；`cargo test -p ham-web-core --lib op_duplex`（1 项）、`--lib operating`（6 项）；`cargo test -p ham-web-app operating`（5 项）；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 均通过。
+- 静态守卫：`cargo make check-ui`、`check-structure`（含类名索引 7,148、文档内链、圆角阶梯）、`e2e-check`、`press-check`、`readme-check` 通过；设计板 `pg_operating.js` / `responsive-svg.js` 与产品几何同式（胶囊 176）。
+- 行为验证：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/operating_modern.spec.ts` **13 项全绿**（57.4s）：新增 SVG bbox 包含断言与渲染字号断言，zh / en / es 与 12 档宽度通过；axe 5 组 0 违规；像素风旧版冒烟通过。
+- 收口待办：R-2–R-6 的代码增量发生在 §11.2 终检 `cargo make ci` 之后，按仓库约定由收口统一重跑 `cargo make ci`（含 `build-web` / `size-check`）刷新 `perf-budget.json` 与 `performance.md` §5.1 的基线数字（上限不变）。

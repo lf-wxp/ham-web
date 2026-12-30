@@ -379,9 +379,7 @@
 }
 
 .s9-op-qslcard {
-  width: calc(100% - 28px);
-  max-width: 560px;
-  margin: 12px auto 0;
+  margin: 12px 14px 0;
   padding: 12px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--r3);
@@ -492,8 +490,6 @@
 }
 
 .s9-op-duplex {
-  max-width: 360px;
-  margin: 0 auto;
   padding: 8px 8px 0;
   border: 1px solid var(--line);
   border-radius: var(--r3);
