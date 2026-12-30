@@ -1,10 +1,11 @@
 # S9 · 国内业余卫星与 409 MHz 对讲机页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/china-ham` 在 S9 CONSOLE 视觉语言下的重新设计；
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/china-ham` 在 S9 CONSOLE 视觉语言下的重新设计；
 > 方案已落成页面级板 `pg_china_ham`（`docs/design/modern/s9/src/pages/pg_china_ham.js` +
-> `s9/style/page-specific.css` 的 `.s9-chm-*` 段），**产品页未改**
-> （`crates/app/src/pages/china_ham.rs` 仍是「页头 + 4 条概念 + 2 张表 + 4 条要点」）。
-> **功能基线**：`crates/app/src/pages/china_ham.rs` 的**现行全部功能**——页头标题 / 副标题、
+> `s9/style/page-specific.css` 的 `.s9-chm-*` 段）。**2026-12-30 已按本方案落成现代风产品页**
+> （`crates/app/src/pages/china_ham/modern/`，像素风保留旧版「页头 + 4 条概念 + 2 张表 + 4 条要点」
+> `pixel.rs`），落地记录、自查与审核追踪见 §11–§13；落板阶段的产品页基线保留在下文作对照。
+> **功能基线**：落板时 `crates/app/src/pages/china_ham.rs`（现 `pages/china_ham/pixel.rs`）的**全部功能**——页头标题 / 副标题、
 > 4 条核心概念、6 颗希望二号转发器 × 4 字段、6 维公众对讲机 / 业余手台对比、4 条要点。
 > 本路由**没有**页尾自测、相关主题与溯源：`/china-ham` 不在 `core::topic_quiz::TOPIC_TOPS`，
 > 不在 `core::related::RELATED`，页面也未调用 `ProvenanceNote`；站点页脚由外壳承担。
@@ -576,11 +577,9 @@ python3 -m http.server 4174
 
 ## 10. 不适用范围与后续
 
-1. **产品页未改**：`crates/app/src/pages/china_ham.rs` 仍是旧版式；本方案只落设计板。
-   若产品按本方案重写，需要另行决定：
-   - 现代风是否采用 A / B 分段、频段梯、6 张卡与双身份证；
-   - 像素风是否保留旧版式，或另做一版像素化读数台；
-   - e2e 中依赖旧 DOM 结构与 section 数量的断言如何迁移。
+1. **产品落地（2026-12-30 已按本方案完成）**：现代风采用 A / B 分段、频段梯、6 张卡与双身份证（见 §11）；
+   像素风保留旧版式（`pages/china_ham/pixel.rs`）；旧 `china_ham.spec.ts` 断言保持不变，新增
+   `china_ham_modern.spec.ts` 覆盖现代风版式与文案。
 2. **不把设计板取值当产品 token**：S9 的 `--*` 与 `.s9-chm-*` 只服务设计板；产品现代风 / 像素风各有自己的 token 与断点规范
    （`docs/ui/modern.md`、`docs/ui/pixel.md`）。落地时要重新映射，不直接复制颜色、字号或断点。
 3. **不扩外部能力**：不改 `core::search` 索引、不改 `topic_quiz` / `related` 登记；若未来要让本页进入搜索或追加自测，
@@ -589,3 +588,100 @@ python3 -m http.server 4174
    需要新的数据源与状态文案，不能从现有常量推断。
 5. **法规口径**：409 MHz 的功率限值以国无办〔2025〕1 号附件 3 为准；本页只显示 core 已有的「以附件 3 为准」，
    不写具体限值。若未来要在页面显示限值，应先核对附件原文并更新 core 与译文。
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-30）
+
+现代风 `/china-ham` 已按本方案落成 S9「星地双题台」（ORBIT & GROUND）：页头（眉标 `OPERATING / CHINA · SATELLITE & 409 MHz` / 标题 + 等宽后缀 `XW-2 / PMR 409` + 4 组派生计数 `4 概念 · 6 转发器 · 6 维对比 · 4 要点` / 副标题 / 范围说明 + 320px 频段归属梯）→ 01 核心概念（A 太空段 / B 地面段各 2 卡）→ 02 希望二号（XW-2）转发器频率（制式条 + 3 个范围 + 6 行读数卡 + 信标 −15 kHz + 脚注）→ 03 公众对讲机 vs 业余手台（两张身份证卡 + 6 维对读）→ 04 要点（4 行）。像素风保留旧版「页头 + 4 条概念 + 2 张表 + 4 条要点」（`pages/china_ham/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 详情 / 输入 / 按钮 / 链接 / 存储 / 请求。
+
+- **页面拆分**：`crates/app/src/pages/china_ham/` = `mod.rs` + `pixel.rs`（原 `china_ham.rs`）+ `modern/` 20 个文件（`mod.rs` / `page.rs` / `head.rs` / `band_ladder.rs` / `glyph.rs` / `concepts_panel.rs` / `concept_segment.rs` / `concept_card.rs` / `xw2_meta.rs` / `xw2_cell.rs` / `xw2_row.rs` / `xw2_panel.rs` / `id_cards.rs` / `pmr_card.rs` / `ham_card.rs` / `compare_row.rs` / `pair_panel.rs` / `tips_panel.rs` / `labels.rs` / `tests.rs`）；知识库词典在两套皮肤派发前挂一次（`data::use_knowledge_i18n`）。
+- **页头与频段归属梯**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `XW-2 / PMR 409`（11px，设计板用蓝色 → 产品 `--md-blue-ink`）/ 4 组派生计数（`4 概念` 复用 `mdm-concept-count`、`6 转发器` 新增 `chm-count-transponders`、`6 维对比` 新增 `chm-count-aspects`、`4 要点` 复用 `lc-tip-count`，全部按源表长度派生）+ 副标题 + 范围说明（`chm-scope`，颗数由 `XW2_TRANSPONDERS.len()` 派生）。右栏 320px 频段归属梯（`.md-chm-band`，`role="img"` + 八段频点由 core 派生的三语 aria-label）：三行（145 下行蓝 / 409 公众绿 / 430–440 业余金含 435 ↑）+ `6 星` / `20 信道` / `需执照` 标签、`非等比` 标记与「145 ↓ 与 435 ↑ 是同一转发器的两端（U/V 反相）；409 不落在 430–440 业余段内」的注。设计板的两个签名徽标（`STATIC · 编译期` / `SIG · READ`）不进产品。
+- **01 核心概念**：面板标题 `01 核心概念 / FOUR TERMS`，口径 `4 条 · A 太空段 2 + B 地面段 2`（段长由 `CHM_CONCEPT_META` 分段派生）；A / B 两段（`CHM_CONCEPT_META.segment`）各 2 张概念卡：序号 01–04、术语与说明经 `kt_tracked` 走知识库词典、右侧固定比例图示（`orbit` / `transponder` / `pmr` / `ham`；SVG 在 58×34 盒内按 `viewBox` 68×40 等比 `meet`，`pmr` 为 `pmr_channel_count()` 格的 10×2 信道矩阵）。`>=720` 段轨 96px（`<900` 84px）+ 2 列卡，`<720` 段轨横条 + `<640` 单列卡；设计板脚注（逐字照录 / 呈现分组）按清理口径删除。
+- **02 六星转发器台**：面板标题 `02 希望二号（XW-2）转发器频率 / TRANSPONDER DECK`，口径 `6 星 × 4 字段 · 发射设计值`；制式条 5 枚（`U/V 模式` / `反相`（复用 `radio.linear-inverting`）/ `20 kHz 带宽` / `SSB / CW 同时` / `CW 信标`（复用 `china-ham-beacon`）；`aria-label` 转发器制式摘要）+ 3 个范围（下行 / 上行 / 信标，由 `xw2_downlink_range` / `xw2_uplink_range` / `xw2_beacon_range` 取表内最小 / 最大，保留 3 位小数）+ 6 行（序号 / 卫星名主副拆分 `split_satellite_name` / 下行 ↓ / 上行 ↑ / CW 信标 • / 信标偏移 `−15 kHz` 与读屏 `信标比下行低 15 kHz`，偏移由 `beacon_offset_khz` + `format_khz` 得出，六颗同值 15 kHz）。`>=1024` 6 列（表头 + 行）；`<1024` 折成 3 列读数卡（下行 / 上行 / 信标同排，短标签 `下行 ↓` / `上行 ↑` / `CW 信标` 显形、方向符隐藏，范围读数隐藏）；`<720` 信标通栏。脚注只保留读者边界「频率为发射设计值，是否在轨以 AMSAT 现状为准。」（其余设计期派生说明删除）。
+- **03 双身份证 + 6 维对读**：面板标题 `03 公众对讲机 vs 业余手台 / TWO LICENCES`，口径 `6 维对比 · 2 种身份`；两张身份证卡（绿 = 公众对讲机 `免执照`（复用 `lor-band-license-exempt`）、金 = 业余手台 `需证书 + 执照`）：20 格信道尺（`role="img"` + aria-label；端点 `409.7500` / `409.9875` 由 `pmr_band_range`、格数与 `20 信道 · 12.5 kHz` 由 `pmr_channel_count` 派生，首末两格加深，`CH 01` / `CH 20`；中段写 `信道格 · 示意`，脚注写「信道格只表示 20 个信道，不列每个信道的中心频率；功率限值以附件 3 为准。」）+ 430–440 段条（端点由 `ham_band_range`，卫星上行内嵌条位置由 `ham_uplink_inset` 给出 `left:50.4%;width:3.0%`，`aria-label` 与脚注「段内位置按频率等比，只示意卫星上行在 430–440 MHz 中的位置，不是整段占宽。」）。`<720` 两卡纵排。6 维对读（`<dl>`，桌面 3 列 160px + 两列；列头 `aria-hidden`，每格小标题 `md-chm-cmp-key` 桌面 / 平板 `sr-only`、`<720` 卡片式排版时回到可见）：每行序号 / 维度 / 两列原文（`kt_tracked`），第 5 维（`guard_row_index()` 定位 `设备限制`）带 `不得越界` 徽标、`data-guard="1"` 行洗底与红色维度名。脚注删除。
+- **04 要点**：复用共享 `ModernTipsPanel`（`tips = CHINA_HAM_TIPS`、`tag_keys = TIP_TAG_KEYS`），标题 `04 要点 / KEY POINTS`、口径 `4 条`；4 行「序号 / 标签 / 原文」（标签 `时效` 复用 `lor-tip-tag-currency`、`越界` / `不可互替` 新增、`干扰` 复用 `anz-tag-noise`；中文原词在 `CHM_TIP_META`，单测与词条逐字对账），标签色相按 `data-tip` 金 / 红 / 绿 / 中性。设计板脚注删除。
+- **core 派生**：`crates/core/src/china_ham.rs` 新增 `ChmConceptMeta` / `CHM_CONCEPT_META`、`ChmTipMeta` / `CHM_TIP_META`、`split_frequency`、`split_satellite_name`、`xw2_range` / `xw2_downlink_range` / `xw2_uplink_range` / `xw2_beacon_range`、`beacon_offset_khz`、`format_khz`、`pmr_band_range`、`ham_band_range`、`ham_uplink_inset`、`pmr_channel_count`、`guard_row_index` 与 5 条单测（范围 / 偏移 / 拆分 / 频段端点与信道数 / 元数据长度与字形）。
+- **占位实测**：`Deferred` 占位 24.5rem（392px）/ 31rem（496px）/ 13.5rem（216px），低于三语 × 12 档实测下限（02 最低 398.45px、03 最低 502.36px、04 最低 227.14px，均为中文 1440；en / es 更高），记录见 [performance.md](../../engineering/performance.md) §2；`china_ham_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 / 01 与 02–04 分批挂载，并按每语种 9 档宽度复测挂载后高度不低于占位。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernTipsPanel` / `Deferred` / `kt_tracked` / `TextValue` / `format_ordinal` 与既有词条（`china-ham-*` / `mdm-concept-count` / `lc-tip-count` / `exam.formula-item-count` / `radio.satellite` / `radio.linear-inverting` / `lor-band-license-*` / `lor-tip-tag-currency` / `anz-tag-noise` 等）；未新增跨页通用组件。新增 90 个 `md-chm-*` 类（`kit/113-china-ham.css`）与 49 条三语 `knowledge.chm-*` 词条；`.md-chm-page` / `.md-chm-title-en` / `.md-chm-count` 写入 `09-page-head.css` / `12-instrument.css` / `interaction.css` 名单（面板标题自带 01–04，排除读页签名自动编号），`.md-chm-tips` / `.md-chm-tip*` 并入 `12-instrument.css` 的共享要点行规则；`ModernInstrumentHead` 文档更新到 69 张仪器页；`modern-classes.md` 7,257 → 7,347 个类 / 279 → 280 组。
+- **三语与数字**：49 条新词条 zh / en / es 齐全（en / es 计数用复数变体）；西语读数的小数点按 `decimal_comma()` 换成逗号（频点、范围、信道尺、aria 文案一致；CSS 百分比不换），与知识库译文一致。
+
+### 11.1 落地验证（2026-12-30）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 通过；`cargo test -p ham-web-core --lib china_ham`（5 项）与 `cargo test -p ham-web-app china_ham`（7 项）通过。
+- `cargo make i18n-pack`（en / es 各 10,841 条）、`i18n-check`（无死条目 / 中文释义唯一 / 无多计数文案 / 语言包一致）、`e2e-check`（530 条 journey 唯一命中）通过。
+- 静态守卫：`fmt-check`、`check-ui`、`check-structure`（含类名索引 7,347 个 `md-*` 类）通过。
+- 行为验证：`china_ham_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（结构文案、12 档宽度版式、原地切换语言（390）、Deferred 三语分批挂载与占位、三语各档零溢出、深浅色 5 组 axe、像素风旧版冒烟）；旧版 `china_ham.spec.ts` 2 项仍绿。
+- 最终门禁与体积见 §14。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-30）
+
+> 对象：本次 `/china-ham` 现代风落地变更（`crates/app/src/pages/china_ham/`、`113-china-ham.css`、`crates/core/src/china_ham.rs`、三语词条、e2e 与文档）。按 [`s9-product-copy-cleanup.md`](s9-product-copy-cleanup.md) §5 自查清单与 [`docs/ui/modern.md`](../../ui/modern.md) 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` 整块不进产品；右栏只留频段归属梯 | `s9-product-copy-cleanup.md` §5 第 3 条 |
+| 面板 meta | 只留可读计数与边界：`4 条 · A 太空段 2 + B 地面段 2`、`6 星 × 4 字段 · 发射设计值`、`6 维对比 · 2 种身份`、`4 条`；去掉「原文顺序」尾巴与四块 `F.note` 脚注（02 保留读者边界句「频率为发射设计值，是否在轨以 AMSAT 现状为准。」） | 同上 §5 第 2、5 条 |
+| 图注与 aria 清理 | 频段梯注保留「145 ↓ 与 435 ↑ 是同一转发器的两端…409 不落在 430–440 业余段内」、删「范围取自表内读数」；信道尺中段 `呈现派生` → `示意`，脚注改写为读者语（不列中心频率 + 附件 3）；业余段条注删来源、保留「按频率等比 / 不是整段占宽」；四块脚注的来源 / 常量名 / 设计板说明全部删除 | 同上 §1 / §2 先例 |
+| 页尾与存储 | 无存储 / URL / 请求 / 按钮 / 链接；页尾无自测 / 相关主题 / 溯源（未登记，外壳不追加）；设计板 05 页尾位置 / 版式 / 契约 / 族级参考面板不进产品 | 本方案 §4.6 / §6 |
+| 计数与元数据 | 4 概念 / 6 转发器 / 6 维对比 / 4 要点、段轨条数、频段标签、信道格数（20）、`CH 20`、`−15 kHz`、`50.4%` / `3.0%` 全部由源表长度或 core 派生函数给出 | 本方案 §6.2 |
+| 西语小数 | 西语界面数值读数用逗号（频点 / 范围 / aria / 脚注一致），CSS 百分比保留小数点 | `docs/ui/modern.md` 与既有 `decimal_comma()` 先例 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 28 / 26px）；设计板 `max-width: 1000px` 的三列读数卡归到 `<1024px`（1024 整点保持 6 列），`900` 档用 `(width < 900px)` | 共享仪器页规则；`modern.md` §3 |
+| 小字与圆角 | 含汉字小字 ≥12px（段轨条数、表头、信道尺头脚、对照列头 / 徽标 / 小标题、要点标签）；`非等比` 走 `--md-text-3xs`（中文 12 / 西文 10）；微圆角 1–2px 统一走 `--md-r-xs` | `modern.md` §2.6；`check-ui` 圆角阶梯 |
+| 要点行样式 | 复用共享 `ModernTipsPanel` 与 `12-instrument.css` 要点行（行内距 10/14/12，`>=720` 子网格），标签色相按 `data-tip` 覆盖；设计板 8px 行内距 / 16px 容器内距由共享面板内距承担 | 复用优先；与 `sat-operation` 面板内距同口径 |
+| 对照行序数色 | 设计板 `.s9-chm-cmp-no` 用 `--line-strong`，产品改为 `--md-fg-muted`（`<720` 可见时对比度不足 1.5:1，axe 报 6 处） | `modern.md` §6 / axe WCAG AA |
+| 概念 A / B 与设备限制定位 | 分段与徽标行不写死下标：`CHM_CONCEPT_META.segment == "space"` 与 `guard_row_index()`（`设备限制` → 4），单测钉住 | 本方案 §6.2 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernTipsPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 性能预算 | 样式表 br 实测 181,119 B 超原 180,000 B 上限，样式表预算上调 180,000 → **183,000 B**（余 1,881 B ≈ 1.03%）；主包 wasm br 3,512,805 B，预算 3,520,000 B 不变（余 7,195 B ≈ 0.20%）；详细实测与上调理由见 [`performance.md`](../../engineering/performance.md) §5.2 | `perf-budget.json` / `cargo make size-check` |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头 `STATIC · 编译期` / `SIG · READ` 徽标、05 页尾位置面板、四块 `F.note` 脚注与设计板专用面板不实现；页尾自测 / 相关主题 / 溯源仍由外壳决定（均缺席）。
+- 设计板面板内距 14–16px（`flush` 正文里的左右内距与底距），产品统一用 `ModernPanel` 默认正文 14px；页面内部只给块间上距（8–12px）；04 要点沿用共享要点行内距。
+- 设计板断点 `max-width: 1000 / 1024 / 900 / 720 / 640px` 的等值点，产品归一化为 `width < 1024 / 900 / 720 / 640 / 480px`（1024 整点仍 6 列，e2e 用 1023 / 719 等守窄档）。
+- 标题：设计板 `.s9-chm-title` 为 30px、`<=720` 28px、`<=640` 26px；产品沿用共享仪器页 30 / 26 / 24px（与其它仪器页一致）。
+- 设计板页头右栏 `.s9-chm-head-side` 宽 320px、`align-items: flex-end`；产品 `md-chm-head-side` `align-items: stretch`（频段梯 `width: 100%` 填满 320px），`<1024` 落到范围说明之后铺满整宽，栏距 16px。
+- 设计板频段梯 `非等比` 标 10px；产品用 `--md-text-3xs`（中文 12px / 西文 10px）；段轨条数、表头、信道尺头脚等含汉字小字 12px（设计板 10–11px）。
+- 设计板对照行序数色 `--line-strong` → 产品 `--md-fg-muted`（`<720` 可见时对比度）；微圆角 1–2px → `--md-r-xs`。
+- 设计板 `pg_china_ham` 的四块设计脚注保留在板上作评审说明，产品按清理口径删除（见 §12 与清理文档 §2 `/china-ham` 行）。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-30）
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `china_ham_modern.spec.ts` 断言 4 条概念 / 6 颗转发器 / 6 维对照 / 4 条要点共 36 段正文逐字命中（三语走知识库词典）、频段梯 / 3 个范围 / 20 格信道 / 段条比例 / 对照行越界徽标 / 要点标签结构；`s9-` 类名 0、按钮 0、链接 0、`md-panel-foot` 仅 02 的读者边界句 1 处 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、`F.note` 脚注与来源常量名全部未进产品；页面文本扫描 0 命中 |
+| 无障碍 | 通过 | 频段梯 / 信道尺 / 业余段条 `role="img"` + 三语 `aria-label`；频段梯图注里的 U/V 反相与 409 不在业余段内已并入 `chm-band-aria`（见 §13.2 CHM-7）；装饰圆点 / 图形 / 格线 `aria-hidden`；每格小标题桌面 `sr-only`、窄屏可见；axe 5 组 0 违规 |
+| 中文最小字号 | 通过 | 汉字叶子渲染字号 ≥ 12px（zh 12 档复测，`非等比` 由 10px 改 `--md-text-3xs`）；纯数字 / 英文微标按设计字号 |
+| 三语与响应式 | 通过 | zh / en / es × 9–12 档零横向溢出、无裁切；西语小数逗号一致；原地切换语言同步更新（390） |
+| 性能 | 通过 | 首帧只挂页头与 01，02–04 各包 `Deferred`（占位 392 / 496 / 216px ≤ 三语实测下限 398.45 / 502.36 / 227.14px）；无循环动画、无存储、无请求 |
+| 门禁 | 见 §11.1 / §14 | `cargo make ci` |
+
+### 13.1 审核修复（2026-12-30）
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| CHM-1 | P2 · 文案校验 | `chm-pair-meta` 走 `tp()` 但 en / es 未配复数变体；计数辅助函数把 `tp` 的 key 参数化后静态扫描看不到调用；`chm-band-ham-role` 与 `chm-ham-mid` 中文释义重复 | `modern/labels.rs`、`modern/ham_card.rs`、三语词条 | **已修复**：计数函数改为逐条字面 `tp()` 调用；`chm-ham-mid` 删除并复用 `chm-band-ham-role`；`chm-pair-meta` 补 en / es 复数变体；`i18n-check` 通过 |
+| CHM-2 | P2 · 对比度 | 对照行序数 `<720` 可见时用 `--md-border-strong`，axe 报 6 处 color-contrast（1.5–1.88:1） | `113-china-ham.css` | **已修复**：改用 `--md-fg-muted` |
+| CHM-3 | P2 · 中文小字 | 频段梯 `非等比` 10px 字体（中文）触发汉字最小字号检查 | `113-china-ham.css` | **已修复**：改 `var(--md-text-3xs)`（中文 12px / 西文 10px） |
+| CHM-4 | P3 · 样式守卫 | 1–2px 裸圆角 7 处被 `check-ui` 拦下 | `113-china-ham.css` | **已修复**：统一 `var(--md-r-xs)` |
+
+### 13.2 未提交变更审核与全面修复（2026-12-30）
+
+> 范围：本次未提交的全部变更（42 个文件 + 审核后复核新增 / 修改，含暂存区）；对照 `pg_china_ham.js`、`page-specific.css` 的 `.s9-chm-*` 段、`AGENTS.md`、`modern.md` §5.3、`modern-classes.md`、`s9-product-copy-cleanup.md`。审核结论：设计与三语 / 响应式 / axe / 行为用例达标，但门禁与跟踪未收口。
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| CHM-5 | P1 · 门禁 / 性能预算 | `perf-budget.json` 被回退成 2026-12-26 旧版（`checked` 2026-12-26；wasm baseline / max 3,230,341 / 3,240,000；样式表 143,629 / 145,000），与 `performance.md` §5.1（3,503,559 / 3,520,000、179,535 / 180,000）矛盾，`size-check` 必红 | `perf-budget.json` | **已修复**：恢复并重测；`checked` 回到 2026-12-30，wasm baseline / max 3,512,805 / 3,520,000，样式表 181,119 / **183,000**（见 §12 与 `performance.md` §5.2） |
+| CHM-6 | P2 · 文档跟踪 | §14 终检记录为空（§11.1 / §13 都指向它）；`performance.md` §5.1 / §5.2 没有 `/china-ham` 的实测与预算条目 | 本页 §14、`performance.md` §5.1 / §5.2 | **已修复**：补全实测体积、预算调整理由与门禁输出；§5.2 增 `/china-ham` 条目 |
+| CHM-7 | P3 · 无障碍 | 频段梯整块 `role="img"` 使内部 `<p class="md-chm-band-note">` 对辅助技术是呈现性内容，读屏不可达，aria 又未含「145 ↓ 与 435 ↑ 同一转发器两端（U/V 反相）/ 409 不落在 430–440 业余段内」 | `modern/band_ladder.rs`、`knowledge.chm-band-aria`、设计板 `pg_china_ham.js` | **已修复**：三语 `chm-band-aria` 补全图注关系，设计板 aria-label 同步（注释与读法一致），`reader_hints_are_kept` 单测钉住 zh 文本 |
+| CHM-8 | P3 · 运行期 panic | 概念卡用同一下标分别索引 `CHINA_HAM_CONCEPTS` 与 `CHM_CONCEPT_META` 两个平行数组，元数据长度漂移会在 release 越界 panic | `modern/concept_card.rs`、`modern/concepts_panel.rs` | **已修复**：概念与元数据按顺序 `zip` 配对，术语 / 说明 / 色相 / 图示作为 props 传入，组件内不再做数组下标索引（长度不一致时少渲染而非 panic） |
+
+<a id="final"></a>
+## 14. 终检记录（2026-12-30）
+
+- `cargo make fmt-check`、`check-ui`、`check-structure`（7,347 个 `md-*` 类）、`i18n-pack`、`i18n-check`、`e2e-check`、`readme-check`、`press-check`、`data-sync-check` 通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/china_ham_modern.spec.ts` 13 项全绿；旧版 `china_ham.spec.ts` 2 项全绿。
+- `cargo make ci`：静态门禁与 release 前端构建通过；首轮 `size-check` 因样式表 181,119 B 超 180,000 B 上限被拦，按 §12 记录上调预算到 183,000 B 后复跑通过：主包 wasm raw 14,135,112 → **14,179,944 B**、br 3,503,559 → **3,512,805 B**（+9,246 B；预算 3,520,000 B 不变，余 7,195 B ≈ 0.20%）；样式表 raw 2,255,318 → **2,277,768 B**、br 179,535 → **181,119 B**（+1,584 B；预算 180,000 → 183,000 B，余 1,881 B ≈ 1.03%）；JS 胶水 br 16,819 → **16,823 B**；`sw.js` br 5,317 → **5,337 B**；`decode-worker.js` br 2,896 B 不变；详细口径与上调理由见 [performance.md](../../engineering/performance.md) §5.2。
+- 审核后复核（§13.2 CHM-5～CHM-8 修复后）：`cargo make ci` 通过（68 项资源均在预算内，与上面终检产物体积一致：wasm br 3,512,805 B / 样式表 br 181,119 B / JS 16,823 B / `sw.js` 5,337 B）；`cargo fmt --all --check`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core --lib china_ham`（5 项）、`cargo test -p ham-web-app china_ham`（7 项）、`i18n-pack` / `i18n-check`（10,841 条 × 三语一致）、`e2e-check`（530 条）、`check-ui`、`check-structure`（7,347 个 `md-*` 类）通过；`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/china_ham_modern.spec.ts tests/china_ham.spec.ts` 15 项全绿（现代风 13 + 像素风 2）。

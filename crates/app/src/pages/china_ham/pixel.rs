@@ -1,4 +1,4 @@
-//! 国内特色专题：国内业余卫星转发器频率表 + 公众对讲机（409 MHz）与业余手台的合规区别。
+//! 国内业余卫星与 409 MHz 对讲机（像素风）：页头 + 4 条概念 + 2 张表 + 4 条要点（旧版保留）。
 
 use ham_web_core::china_ham::{CHINA_HAM_CONCEPTS, CHINA_HAM_TIPS, PMR_VS_HAM, XW2_TRANSPONDERS};
 use leptos::prelude::*;
@@ -7,11 +7,9 @@ use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, T
 use crate::data;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn ChinaHamPage() -> impl IntoView {
-  set_title("knowledge.china-ham");
+pub(super) fn PixelChinaHamPage() -> impl IntoView {
   view! {
     <KnowledgePage
       title=move || t("knowledge.china-ham")

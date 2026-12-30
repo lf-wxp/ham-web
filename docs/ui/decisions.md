@@ -274,7 +274,7 @@ node e2e/audit/surface_sweep.mjs modern && node e2e/audit/surface_sweep.mjs pixe
    主题体系，要么跟进 Leptos 版本滞后（`leptos` 0.8 的响应式 API 在 0.7 之后有破坏性变更）。
 2. **可定制性**。本项目的 `cn()`（`src/cn.rs`）已经实现了 tailwind-merge 的冲突组覆盖，
    组件类名可直接被 `class` 覆盖；引入外部库反而要跨过它的样式封装层去改。
-3. **体积与构建**。前端是 `wasm32` + `wasm-opt -z` 的体积优先构建，任何额外的
+3. **体积与构建**。前端是 `wasm32` + `wasm-opt` 的预算约束构建（2026-12-30 起因构建速度改为 `codegen-units=16` + `-O1`，见 `docs/engineering/performance.md` §5.2），任何额外的
    组件依赖都会直接体现在产物大小上；而当前每个组件只是几十行 `view!`，编译期即展开。
 4. **兼容性**。项目是纯 CSR（`leptos::mount::mount_to_body`），没有 SSR / hydration 约束，
    自维护组件的边界处理已经沉淀成共享实现：滚动锁在 `crate::overlay`，焦点与 Esc 在 `crate::focus`，

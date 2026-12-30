@@ -117,3 +117,315 @@ pub const CHINA_HAM_TIPS: &[&str] = &[
   "公众对讲机与业余手台的频段、功率、执照要求完全不同，两者不能互相替代。",
   "409 MHz 公众对讲机不享有干扰保护，遇到干扰自行换信道即可。",
 ];
+
+/// 一条核心概念的呈现元数据（与 [`CHINA_HAM_CONCEPTS`] 源顺序一一对应）。
+///
+/// `segment` 把 4 条概念分成 A 太空段（前两条）与 B 地面段（后两条）；
+/// `glyph` 是线条图示键（`orbit` / `transponder` / `pmr` / `ham`），只表示形态。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChmConceptMeta {
+  pub segment: &'static str,
+  pub tone: &'static str,
+  pub glyph: &'static str,
+}
+
+/// 4 条概念的分段、色相与图示（顺序同 [`CHINA_HAM_CONCEPTS`]）。
+pub const CHM_CONCEPT_META: [ChmConceptMeta; 4] = [
+  ChmConceptMeta {
+    segment: "space",
+    tone: "blue",
+    glyph: "orbit",
+  },
+  ChmConceptMeta {
+    segment: "space",
+    tone: "blue",
+    glyph: "transponder",
+  },
+  ChmConceptMeta {
+    segment: "ground",
+    tone: "green",
+    glyph: "pmr",
+  },
+  ChmConceptMeta {
+    segment: "ground",
+    tone: "gold",
+    glyph: "ham",
+  },
+];
+
+/// 一条要点的呈现元数据（与 [`CHINA_HAM_TIPS`] 源顺序一一对应）；`tag` 是扫读标签的中文原词。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChmTipMeta {
+  pub tag: &'static str,
+}
+
+/// 4 条要点的扫读标签（顺序同 [`CHINA_HAM_TIPS`]）。
+pub const CHM_TIP_META: [ChmTipMeta; 4] = [
+  ChmTipMeta { tag: "时效" },
+  ChmTipMeta { tag: "越界" },
+  ChmTipMeta {
+    tag: "不可互替"
+  },
+  ChmTipMeta { tag: "干扰" },
+];
+
+/// 把 `145.675 MHz` 拆成数值与单位（`("145.675", "MHz")`）；没有单位时第二段为空。
+pub fn split_frequency(text: &str) -> (&str, &str) {
+  match text.trim().strip_suffix(" MHz") {
+    Some(value) => (value, "MHz"),
+    None => (text, ""),
+  }
+}
+
+/// 把卫星名拆成主名与括号副名：`XW-2A（CAS-3A）` → (`XW-2A`, `（CAS-3A）`)；
+/// 本地化后的 `XW-2A (CAS-3A)` 同样成立（副名保留原分隔与空格）。
+pub fn split_satellite_name(text: &str) -> (&str, &str) {
+  match text.find(['(', '（']) {
+    Some(pos) => {
+      let main = text[..pos].trim_end();
+      (main, &text[main.len()..])
+    }
+    None => (text, ""),
+  }
+}
+
+fn parse_mhz(text: &str) -> Option<f64> {
+  split_frequency(text).0.parse().ok()
+}
+
+/// 取转发器表一行里的第 `column` 列（0 卫星 / 1 下行 / 2 上行 / 3 CW 信标）。
+fn row_cell(
+  row: &(&'static str, &'static str, &'static str, &'static str),
+  column: usize,
+) -> Option<&'static str> {
+  match column {
+    0 => Some(row.0),
+    1 => Some(row.1),
+    2 => Some(row.2),
+    3 => Some(row.3),
+    _ => None,
+  }
+}
+
+fn format_range(min: f64, max: f64) -> (String, String) {
+  (format!("{min:.3}"), format!("{max:.3}"))
+}
+
+/// 取 [`XW2_TRANSPONDERS`] 某一列（1 下行 / 2 上行 / 3 CW 信标）的表内最小 / 最大值，保留 3 位小数。
+pub fn xw2_range(column: usize) -> (String, String) {
+  let values: Vec<f64> = XW2_TRANSPONDERS
+    .iter()
+    .filter_map(|row| row_cell(row, column).and_then(parse_mhz))
+    .collect();
+  let Some(&first) = values.first() else {
+    return (String::new(), String::new());
+  };
+  let (mut min, mut max) = (first, first);
+  for &value in &values[1..] {
+    min = min.min(value);
+    max = max.max(value);
+  }
+  format_range(min, max)
+}
+
+/// XW-2 下行（接收）频率的表内范围（`145.675` / `145.990`）。
+pub fn xw2_downlink_range() -> (String, String) {
+  xw2_range(1)
+}
+
+/// XW-2 上行（发射）频率的表内范围（`435.040` / `435.340`）。
+pub fn xw2_uplink_range() -> (String, String) {
+  xw2_range(2)
+}
+
+/// XW-2 CW 信标的表内范围（`145.660` / `145.975`）。
+pub fn xw2_beacon_range() -> (String, String) {
+  xw2_range(3)
+}
+
+/// 第 `index` 颗卫星的 CW 信标比下行低多少 kHz（表内两列相减，保留 1 位小数）。
+pub fn beacon_offset_khz(index: usize) -> Option<f64> {
+  let row = XW2_TRANSPONDERS.get(index)?;
+  let down = parse_mhz(row_cell(row, 1)?)?;
+  let beacon = parse_mhz(row_cell(row, 3)?)?;
+  let khz = ((down - beacon) * 1000.0 * 10.0).round() / 10.0;
+  (khz > 0.0).then_some(khz)
+}
+
+/// kHz 读数排版：最多 1 位小数，去掉末尾的 `.0`（`15.0` → `15`）。
+pub fn format_khz(value: f64) -> String {
+  let rounded = (value * 10.0).round() / 10.0;
+  if rounded.fract().abs() < 1e-9 {
+    format!("{rounded:.0}")
+  } else {
+    format!("{rounded:.1}")
+  }
+}
+
+fn leading_range(text: &'static str) -> Option<(&'static str, &'static str)> {
+  let head = text.split(" MHz").next()?;
+  let (start, end) = head.split_once('–')?;
+  (!start.is_empty() && !end.is_empty()).then_some((start, end))
+}
+
+/// 从 [`PMR_VS_HAM`] 的「使用频段」原文里取 409 MHz 公众对讲机频段端点（`409.7500` / `409.9875`）。
+pub fn pmr_band_range() -> (&'static str, &'static str) {
+  PMR_VS_HAM
+    .first()
+    .and_then(|row| leading_range(row.1))
+    .unwrap_or(("", ""))
+}
+
+/// 从 [`PMR_VS_HAM`] 的「使用频段」原文里取业余 UHF 段端点（`430` / `440`）。
+pub fn ham_band_range() -> (&'static str, &'static str) {
+  PMR_VS_HAM
+    .first()
+    .and_then(|row| leading_range(row.2))
+    .unwrap_or(("", ""))
+}
+
+/// 卫星上行范围嵌在 430–440 MHz 业余段内的位置（按频率等比）：`(left, width)` 百分比，保留 1 位小数。
+pub fn ham_uplink_inset() -> (String, String) {
+  let (up_start, up_end) = xw2_uplink_range();
+  let (ham_start, ham_end) = ham_band_range();
+  let (Some(up_start), Some(up_end), Some(ham_start), Some(ham_end)) = (
+    up_start.parse::<f64>().ok(),
+    up_end.parse::<f64>().ok(),
+    ham_start.parse::<f64>().ok(),
+    ham_end.parse::<f64>().ok(),
+  ) else {
+    return (String::new(), String::new());
+  };
+  let span = ham_end - ham_start;
+  if span <= 0.0 {
+    return (String::new(), String::new());
+  }
+  let left = (up_start - ham_start) / span * 100.0;
+  let width = (up_end - up_start) / span * 100.0;
+  (format!("{left:.1}%"), format!("{width:.1}%"))
+}
+
+/// 从 [`PMR_VS_HAM`] 的「使用频段」原文里取信道数（`20`）。
+pub fn pmr_channel_count() -> usize {
+  PMR_VS_HAM
+    .first()
+    .and_then(|row| {
+      let before = row.1.split(" 个信道").next()?;
+      before.split_whitespace().last()?.parse().ok()
+    })
+    .unwrap_or(0)
+}
+
+/// 「设备限制」是两种设备互不替代的边界行在 [`PMR_VS_HAM`] 里的下标。
+pub fn guard_row_index() -> Option<usize> {
+  PMR_VS_HAM.iter().position(|row| row.0 == "设备限制")
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn transponder_ranges_match_the_source_table() {
+    assert_eq!(
+      xw2_downlink_range(),
+      ("145.675".to_owned(), "145.990".to_owned())
+    );
+    assert_eq!(
+      xw2_uplink_range(),
+      ("435.040".to_owned(), "435.340".to_owned())
+    );
+    assert_eq!(
+      xw2_beacon_range(),
+      ("145.660".to_owned(), "145.975".to_owned())
+    );
+    assert_eq!(xw2_range(0), (String::new(), String::new()));
+    assert_eq!(xw2_range(9), (String::new(), String::new()));
+  }
+
+  #[test]
+  fn beacon_offset_is_uniform_across_the_six_satellites() {
+    let offsets: Vec<f64> = (0..XW2_TRANSPONDERS.len())
+      .filter_map(beacon_offset_khz)
+      .collect();
+    assert_eq!(offsets.len(), XW2_TRANSPONDERS.len());
+    assert!(offsets.iter().all(|&khz| (khz - 15.0).abs() < f64::EPSILON));
+    assert_eq!(beacon_offset_khz(0), Some(15.0));
+    assert_eq!(beacon_offset_khz(XW2_TRANSPONDERS.len()), None);
+    assert_eq!(format_khz(15.0), "15");
+    assert_eq!(format_khz(15.5), "15.5");
+  }
+
+  #[test]
+  fn frequency_and_name_splits_keep_the_original_text() {
+    assert_eq!(split_frequency("145.675 MHz"), ("145.675", "MHz"));
+    assert_eq!(split_frequency("435.040 MHz"), ("435.040", "MHz"));
+    assert_eq!(split_frequency("裸值"), ("裸值", ""));
+
+    assert_eq!(
+      split_satellite_name("XW-2A（CAS-3A）"),
+      ("XW-2A", "（CAS-3A）")
+    );
+    assert_eq!(
+      split_satellite_name("XW-2A (CAS-3A)"),
+      ("XW-2A", " (CAS-3A)")
+    );
+    assert_eq!(split_satellite_name("XW-2F"), ("XW-2F", ""));
+    for row in XW2_TRANSPONDERS {
+      for (index, cell) in [row.1, row.2, row.3].into_iter().enumerate() {
+        let (value, unit) = split_frequency(cell);
+        assert_eq!(unit, "MHz", "第 {index} 列缺少单位：{cell}");
+        assert!(value.parse::<f64>().is_ok(), "{cell}");
+      }
+      let (main, sub) = split_satellite_name(row.0);
+      assert!(main.starts_with("XW-2"), "主名不是卫星代号：{}", row.0);
+      assert!(!sub.is_empty(), "{}", row.0);
+    }
+  }
+
+  #[test]
+  fn band_ranges_come_from_the_comparison_table() {
+    assert_eq!(pmr_band_range(), ("409.7500", "409.9875"));
+    assert_eq!(ham_band_range(), ("430", "440"));
+    assert_eq!(pmr_channel_count(), 20);
+    assert_eq!(ham_uplink_inset(), ("50.4%".to_owned(), "3.0%".to_owned()));
+    assert_eq!(guard_row_index(), Some(4));
+    assert_eq!(PMR_VS_HAM[4].0, "设备限制");
+  }
+
+  #[test]
+  fn concept_and_tip_meta_match_the_source_tables() {
+    assert_eq!(CHM_CONCEPT_META.len(), CHINA_HAM_CONCEPTS.len());
+    assert_eq!(CHM_TIP_META.len(), CHINA_HAM_TIPS.len());
+    assert_eq!(
+      CHM_CONCEPT_META
+        .iter()
+        .filter(|meta| meta.segment == "space")
+        .count(),
+      2
+    );
+    assert_eq!(
+      CHM_CONCEPT_META
+        .iter()
+        .filter(|meta| meta.segment == "ground")
+        .count(),
+      2
+    );
+    assert_eq!(
+      CHM_CONCEPT_META.map(|meta| meta.glyph),
+      ["orbit", "transponder", "pmr", "ham"]
+    );
+    assert_eq!(
+      CHM_CONCEPT_META.map(|meta| meta.tone),
+      ["blue", "blue", "green", "gold"]
+    );
+    assert_eq!(
+      CHM_TIP_META.map(|meta| meta.tag),
+      ["时效", "越界", "不可互替", "干扰"]
+    );
+    for meta in CHM_CONCEPT_META {
+      assert!(matches!(meta.segment, "space" | "ground"));
+      assert!(!meta.tone.is_empty() && !meta.glyph.is_empty());
+    }
+  }
+}

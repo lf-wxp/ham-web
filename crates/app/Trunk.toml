@@ -7,7 +7,7 @@ filehash = true
 [tools]
 # Trunk 会自动下载对应版本的 Tailwind CSS 独立可执行文件（无需 Node.js）
 tailwindcss = "4.1.14"
-# wasm-opt（binaryen），release 构建时用于体积优化
+# wasm-opt（binaryen），release 构建时用于优化 wasm 产物（index.html 当前用 -O1，构建速度优先）
 wasm_opt = "version_123"
 
 [watch]

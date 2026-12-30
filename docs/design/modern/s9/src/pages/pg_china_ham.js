@@ -167,7 +167,7 @@ S9.chmBandLadder = () => {
       meta: `含 ${up[0]}–${up[1]} 卫星上行`,
     },
   ];
-  return `<div class="s9-chm-band" role="img" aria-label="频段归属示意：145.675 到 145.990 MHz 为 XW-2 卫星下行接收，409.7500 到 409.9875 MHz 为免执照公众对讲机，430 到 440 MHz 为业余 UHF 次要业务，435.040 到 435.340 MHz 的卫星上行落在业余段内；非等比">
+  return `<div class="s9-chm-band" role="img" aria-label="频段归属示意：145.675 到 145.990 MHz 为 XW-2 卫星下行接收，409.7500 到 409.9875 MHz 为免执照公众对讲机，430 到 440 MHz 为业余 UHF 次要业务，435.040 到 435.340 MHz 的卫星上行落在业余段内；非等比；145 ↓ 与 435 ↑ 是同一转发器的两端（U/V 反相）；409 不落在 430–440 业余段内。">
     <div class="s9-chm-band-head"><span>频段归属 / BAND OWNERSHIP</span><span class="s9-mono">非等比</span></div>
     ${rows.map((r) => `<div class="s9-chm-band-row" data-tone="${r.tone}">
       <span class="s9-chm-band-dot" aria-hidden="true"></span>

@@ -103,17 +103,17 @@ arm64 / 4 vCPU / 16GiB 的 Docker 虚拟机下，一次 `docker build` 的耗时
 | 拉基础镜像 + 编译安装 `wasm-bindgen-cli` | ~1 min | 镜像层，命中即整层跳过 |
 | 下载 Trunk 预编译二进制 | ~5 s | 镜像层 |
 | 编译第三方依赖（原生 tools/server + wasm 前端与十四个 Worker） | ~1 min | `--mount=type=cache` |
-| 编译前端 `ham-web-app` | **~5 min** | 不可缓存（每次提交都在变） |
+| 编译前端 `ham-web-app` | **~5 min**（旧口径 `codegen-units=1` + `wasm-opt -Oz`；2026-12-30 起改为 `codegen-units=16` + `-O1`，本机 14 核冷构建 1m43s + wasm-opt ~10s，Docker 未复测） | 不可缓存（每次提交都在变） |
 | Trunk 下载 Tailwind / wasm-opt | ~1 min | `--mount=type=cache` |
 | 图标 / 语言包 / 十四个 Worker / postbuild + 产物断言 | < 1 min | — |
 
-**内存要求**：`wasm-release`（`opt-level = "z"` + `codegen-units = 1`）编译前端时，单个 `rustc` 进程峰值约 6–8GB。Docker 虚拟机只给 4GiB / 8GiB 时会在这一步被 OOM 杀掉，而报错只有 BuildKit 的 `cannot allocate memory`（要加 `--progress=plain` 才看得到 `rustc … SIGKILL: kill`，容易误判成 Dockerfile 有问题）。建议：
+**内存要求**：`wasm-release`（`opt-level = "z"` + `codegen-units = 16`）编译前端时代码生成多核并行，峰值内存未按新参数复测（旧 `codegen-units = 1` 口径单个 `rustc` 进程约 6–8GB）。Docker 虚拟机只给 4GiB / 8GiB 时仍可能在这一步被 OOM 杀掉，而报错只有 BuildKit 的 `cannot allocate memory`（要加 `--progress=plain` 才看得到 `rustc … SIGKILL: kill`，容易误判成 Dockerfile 有问题）。建议：
 
 ```bash
 colima start --memory 16 --cpu 4     # 或用 Docker Desktop 调大内存
 ```
 
-**缓存边界**：Dockerfile 里的 `--mount=type=cache` 只存在于当前 builder 的本地磁盘，**不会随 `cache-to` 导出**。所以本机重复构建能靠它跳过依赖编译，而 GitHub Actions（一次性 runner）每次都要重编依赖、重下 Trunk 工具；`type=gha` 实际只缓存镜像层（基础镜像、wasm-bindgen CLI、Trunk 那几个层）。这部分不可缓存的量只占 1–2 分钟，占大头的始终是那 ~5 分钟的前端编译，因此没有为 CI 改用 cargo-chef 式的依赖分层 —— 收益仅 1.5–2 分钟，代价是 gha 缓存（配额 10GB）多占 3–4GB。
+**缓存边界**：Dockerfile 里的 `--mount=type=cache` 只存在于当前 builder 的本地磁盘，**不会随 `cache-to` 导出**。所以本机重复构建能靠它跳过依赖编译，而 GitHub Actions（一次性 runner）每次都要重编依赖、重下 Trunk 工具；`type=gha` 实际只缓存镜像层（基础镜像、wasm-bindgen CLI、Trunk 那几个层）。这部分不可缓存的量只占 1–2 分钟，占大头的始终是前端编译（旧口径约 5 分钟；改为 `codegen-units=16` + `-O1` 后的 Docker 耗时未复测），因此没有为 CI 改用 cargo-chef 式的依赖分层 —— 收益仅 1.5–2 分钟，代价是 gha 缓存（配额 10GB）多占 3–4GB。
 
 ## Web Push 后台推送
 

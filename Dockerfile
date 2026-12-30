@@ -93,8 +93,9 @@ COPY . .
 # 直到运行时才暴露（页面缺资源 / 语言包里是旧译文）。断言让它在构建期就红，
 # 而不是等到部署后才发现——这是 `cargo make check` 的门禁在 docker build 里的补位。
 #
-# 内存：`wasm-release`（opt-level="z" + codegen-units=1）编译前端时单个 rustc 进程
-# 峰值 6–8GB，4GiB/8GiB 的 Docker 虚拟机会在这一步被 OOM 杀掉（报错只有 BuildKit 的
+# 内存：`wasm-release`（opt-level="z" + codegen-units=16）编译前端时代码生成多核并行，
+# 峰值内存未按 16 units 重新实测（旧 codegen-units=1 口径单个 rustc 进程约 6–8GB）；
+# 4GiB/8GiB 的 Docker 虚拟机仍可能在这一步被 OOM 杀掉（报错只有 BuildKit 的
 # "cannot allocate memory"）。本地建议 `colima start --memory 16 --cpu 4`。
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \

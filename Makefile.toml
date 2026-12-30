@@ -1002,17 +1002,23 @@ description = "Clippy（原生 crate + wasm 前端）"
 script_runner = "@shell"
 script = '''
 set -e
-cargo clippy --all-targets -p ham-web-core -p ham-web-nec -p ham-web-dsp -p ham-web-wav -p ham-web-tools -p ham-web-server -- -D warnings
 # 先赋值再循环：直接写 for codec in $(…)，清单脚本失败时 for 会静默跑 0 次
 codecs=$(sh scripts/decode-workers.sh)
+native_pkgs="-p ham-web-core -p ham-web-nec -p ham-web-dsp -p ham-web-wav -p ham-web-tools -p ham-web-server"
+wasm_pkgs="-p ham-web-app"
 for codec in $codecs; do
   # 解码实现不一定有独立 crate（afsk1200 的实现在 ham-web-core 里）：有目录才检查
   if [ -f "crates/$codec/Cargo.toml" ]; then
-    cargo clippy --all-targets -p "ham-web-$codec" -- -D warnings
+    native_pkgs="$native_pkgs -p ham-web-$codec"
   fi
-  cargo clippy -p "ham-web-$codec-worker" --target wasm32-unknown-unknown -- -D warnings
+  wasm_pkgs="$wasm_pkgs -p ham-web-$codec-worker"
 done
-cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings
+# 所有包一次传给同一条 cargo 调用：逐包循环会让二十多次 cargo 串行执行、
+# 每次重复解析 workspace 并独占构建目录锁；单次调用里 cargo 才能跨 crate 并行。
+# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
+cargo clippy --all-targets $native_pkgs -- -D warnings
+# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
+cargo clippy --target wasm32-unknown-unknown $wasm_pkgs -- -D warnings
 '''
 
 [tasks.test]
@@ -1020,15 +1026,103 @@ description = "运行全部原生库与解码器单元、互操作测试"
 script_runner = "@shell"
 script = '''
 set -e
-cargo test -p ham-web-core -p ham-web-nec -p ham-web-dsp -p ham-web-wav -p ham-web-tools -p ham-web-server -p ham-web-app
-# 各解码 crate 的 examples 同名，逐包执行避免 Cargo 输出文件互相覆盖。
+pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav ham-web-tools ham-web-server ham-web-app"
+# 只有库 crate 有 doctest（tools / server / app 是 bin）
+doc_pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav"
+# 先赋值再循环：直接写 for codec in $(…)，清单脚本失败时 for 会静默跑 0 次
 codecs=$(sh scripts/decode-workers.sh)
 for codec in $codecs; do
-  # 同上：没有独立解码 crate 的 codec（afsk1200）跳过，它的单测在 ham-web-core 里
+  # 没有独立解码 crate 的 codec（afsk1200）跳过，它的单测在 ham-web-core 里
   if [ -f "crates/$codec/Cargo.toml" ]; then
-    cargo test -p "ham-web-$codec"
+    pkgs="$pkgs ham-web-$codec"
+    doc_pkgs="$doc_pkgs ham-web-$codec"
   fi
 done
+
+# 一次性构建全部测试目标：单次 cargo 调用才能跨 crate 并行编译。
+# 显式 --tests 只选 lib / bin / 集成测试，避开各解码 crate 同名 examples
+# 输出文件互相覆盖（examples 的编译检查由 clippy --all-targets 覆盖）。
+pkg_args=""
+for pkg in $pkgs; do
+  pkg_args="$pkg_args -p $pkg"
+done
+# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
+cargo test --no-run $pkg_args --tests
+
+# 并发运行各包测试：cargo 只在构建阶段持有 target 锁，执行阶段互不阻塞。
+# 单包 libtest 默认还会开满线程，默认并发 4（可用 TEST_JOBS 覆盖）。
+jobs=${TEST_JOBS:-4}
+# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
+printf '%s\n' $pkgs | xargs -P "$jobs" -n 1 sh -c '
+  pkg=$1
+  log="${TMPDIR:-/tmp}/ham-web-test-$pkg.$$.log"
+  if cargo test -p "$pkg" --tests >"$log" 2>&1; then
+    rm -f "$log"
+    printf "✓ %s\n" "$pkg"
+  else
+    printf "✗ %s\n" "$pkg"
+    cat "$log"
+    rm -f "$log"
+    exit 1
+  fi
+' _
+
+# --tests 不含 doctest，单独补齐
+doc_args=""
+for pkg in $doc_pkgs; do
+  doc_args="$doc_args -p $pkg"
+done
+# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
+cargo test --doc $doc_args
+'''
+
+[tasks.static-checks]
+description = "并发执行全部只读静态守卫（i18n / 知识库译文 / 解析表 / e2e 清单 / 界面规范 / 结构 / README / 像素风 / 设计板 / 数据来源戳）"
+script_runner = "@shell"
+script = '''
+set -e
+# 各守卫只读、互不依赖，耗时主要在单线程文件扫描与规则遍历；cargo-make 的
+# dependencies 是串行的，所以在这里并发跑（写产物 i18n-pack 等由前置依赖完成）。
+# 先预热 tools 的 debug / release 二进制：并发 cargo run 会在构建目录锁上互相等。
+cargo build -q -p ham-web-tools
+cargo build -q --release -p ham-web-tools
+
+tasks="i18n-check knowledge-i18n-check explanations-check e2e-check check-ui check-structure readme-check pixel-check press-check data-sync-check data-staleness"
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT INT TERM
+
+pids=""
+for task in $tasks; do
+  (
+    if cargo make --quiet "$task" >"$tmp_dir/$task.log" 2>&1; then
+      echo 0 >"$tmp_dir/$task.status"
+    else
+      status=$?
+      echo "$status" >"$tmp_dir/$task.status"
+    fi
+  ) &
+  pids="$pids $!"
+done
+
+failed=0
+for pid in $pids; do
+  # 失败由各自的 status 文件记录；不让 wait 的非零退出码打断收集
+  wait "$pid" || true
+done
+
+# 按固定顺序输出完整结果，避免并行日志交错；失败项输出日志并让整任务失败
+for task in $tasks; do
+  status=$(cat "$tmp_dir/$task.status" 2>/dev/null || echo 1)
+  if [ "$status" = "0" ]; then
+    printf '✓ %s\n' "$task"
+  else
+    printf '✗ %s\n' "$task"
+    failed=1
+  fi
+  cat "$tmp_dir/$task.log"
+done
+
+[ "$failed" = "0" ]
 '''
 
 [tasks.check]
@@ -1039,20 +1133,8 @@ dependencies = [
   "test",
   # 先重新生成运行时语言包（public/data/i18n/ 已不入库），再校验新鲜度
   "i18n-pack",
-  "i18n-check",
-  "knowledge-i18n-check",
-  "explanations-check",
-  "e2e-check",
-  "check-ui",
-  "check-structure",
-  # 改了 Worker / 路由 / 任务名却没改 README 时在这里红，别等读者发现
-  "readme-check",
-  "pixel-check",
-  "press-check",
-  # 离线：产物有没有来源戳、依赖摘要是否与现状一致（不联网，可放心进 CI）
-  "data-sync-check",
-  # 离线：人工转录的外部事实多久没复核了（到期只告警；日期本身坏了才失败）
-  "data-staleness",
+  # 只读守卫（i18n / 译文 / 解析表 / e2e / 界面 / 结构 / README / 像素风 / 设计板 / 来源戳）并发执行
+  "static-checks",
 ]
 
 [tasks.size-check]
@@ -1086,17 +1168,9 @@ dependencies = [
   # 先重新生成运行时语言包（public/data/i18n/ 已不入库），再校验新鲜度；
   # 缺了它，干净 checkout 上 ci 会在 i18n-check 处必红（check 任务同样列了它）。
   "i18n-pack",
-  "i18n-check",
-  "knowledge-i18n-check",
-  "explanations-check",
-  "e2e-check",
-  "check-ui",
-  "check-structure",
-  "readme-check",
-  "pixel-check",
-  "press-check",
-  "data-sync-check",
-  "data-staleness",
+  # 与 check 同一套只读守卫（i18n / 译文 / 解析表 / e2e / 界面 / 结构 / README /
+  # 像素风 / 设计板 / 来源戳），并发执行
+  "static-checks",
   "build-web",
   # 体积只能在 release 产物上量，所以挂在 ci（有 build-web）而不是 check 上
   "size-check",
@@ -1122,3 +1196,8 @@ set -e
 cargo clean
 rm -rf dist tmp
 '''
+
+[tasks.clean-stale]
+description = "清理 target/ 中过期的构建产物（默认超过 CLEAN_STALE_DAYS=14 天未更新；DRY_RUN=1 只列不删）；闲时手动跑，不并入 check / ci（清理后下次构建会重编被回收的依赖）"
+script_runner = "@shell"
+script = "sh scripts/clean-stale-build.sh"

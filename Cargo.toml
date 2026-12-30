@@ -127,12 +127,67 @@ strip = true
 [profile.dev.package."*"]
 opt-level = 1
 
-# 前端 WASM 构建使用体积优先的配置（由 index.html 中的 data-cargo-profile-release 指定，仅 release 构建生效）
+# `cargo test` 走 test profile（继承 dev）；workspace 成员不受上面的 `"*"` 覆盖，
+# 解码 / DSP crate 默认以 opt-level=0 跑测试。滤波、解调、解码算法在未优化代码里
+# 慢得多（thor roundtrip 实测 57.7s → 18.7s，编译只多约 2s），这里只给大算力 crate 开 2。
+# 不碰 core / app / server / tools，避免拖慢常规构建与前端编译。
+[profile.test.package.ham-web-dsp]
+opt-level = 2
+
+[profile.test.package.ham-web-wav]
+opt-level = 2
+
+[profile.test.package.ham-web-nec]
+opt-level = 2
+
+[profile.test.package.ham-web-apt]
+opt-level = 2
+
+[profile.test.package.ham-web-sstv]
+opt-level = 2
+
+[profile.test.package.ham-web-wspr]
+opt-level = 2
+
+[profile.test.package.ham-web-ft8]
+opt-level = 2
+
+[profile.test.package.ham-web-rtty]
+opt-level = 2
+
+[profile.test.package.ham-web-navtex]
+opt-level = 2
+
+[profile.test.package.ham-web-olivia]
+opt-level = 2
+
+[profile.test.package.ham-web-dominoex]
+opt-level = 2
+
+[profile.test.package.ham-web-mfsk]
+opt-level = 2
+
+[profile.test.package.ham-web-thor]
+opt-level = 2
+
+[profile.test.package.ham-web-hell]
+opt-level = 2
+
+[profile.test.package.ham-web-wefax]
+opt-level = 2
+
+[profile.test.package.ham-web-lrpt]
+opt-level = 2
+
+# 前端 WASM 构建配置（由 index.html 中的 data-cargo-profile-release 指定，仅 release 构建生效）。
+# 当前以构建速度为先（体积预算见 perf-budget.json，已按新产物放宽）：
 [profile.wasm-release]
 inherits = "release"
 opt-level = "z"
-# 关闭 LTO：wasm 体积优化主要由 wasm-opt（data-wasm-opt="z"）完成，
-# LTO 收益有限却会显著增大 target 中间产物，拖累 Docker 构建缓存占用
+# 前端是单个大 crate，继承 release 的 codegen-units=1 会让代码生成退化成单核；
+# 拆成 16 个 codegen unit 让多核并行（本机冷编译 4m16s → 1m43s）。
+codegen-units = 16
+# 关闭 LTO：LTO 会显著拉长前端编译并增大 target 中间产物。
 lto = "off"
 panic = "abort"
 # 覆盖 release 的 strip = true：strip=symbols 会顺带删掉 wasm 的 target_features 自定义段，

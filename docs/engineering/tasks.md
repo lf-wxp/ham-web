@@ -87,6 +87,7 @@
 | **部署与清理** | — |
 | `cargo make docker-build` / `docker-run` | 构建 / 运行 Docker 镜像 |
 | `cargo make clean` | 清理构建产物（`cargo clean` + `dist` / `tmp`） |
+| `cargo make clean-stale` | 清理 `target/` 中过期的构建产物（默认超过 `CLEAN_STALE_DAYS=14` 天未更新：旧的 build hash 缓存目录、过期增量会话、历史自定义 target 目录与旧日志；`DRY_RUN=1` 只列不删）；不在 `check` / `ci` 里跑，磁盘吃紧或长期未清理时手动执行，清理后下次构建会重编被回收的依赖 |
 
 > 完整任务列表可用 `cargo make --list-all-steps` 查看；也可直接调用底层 CLI，如 `cargo run -p ham-web-tools -- <子命令> --help`。
 
