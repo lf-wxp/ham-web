@@ -28,7 +28,7 @@ use ham_web_core::rst::{READABILITY, RST_EXAMPLES, SIGNAL_STRENGTH, TONE, volume
 
 use crate::i18n::{pair, t, tf, tp};
 use crate::kit_modern::knowledge_parts;
-use crate::util::{self, document};
+use crate::util;
 
 pub(crate) use page::ModernRstPage;
 
@@ -173,31 +173,18 @@ pub(super) fn channel_max(channel: char) -> usize {
   }
 }
 
+/// 索引项与 4 个跳转目标段（高亮标记的 DOM 选择器，只在跳转时用）。
+const INDEX_ROW: &str = ".md-rst-index-row";
+const SECTION_MARKS: &str = ".md-rst-anatomy, .md-rst-r, .md-rst-channel, .md-rst-drills";
+const INDEX_BAR: &str = ".md-rst-index";
+
 /// 清除索引项与目标段上的跳转标记（2s 后或新跳转时）。
 pub(super) fn clear_jump_marks() {
-  util::set_attr_on_all(".md-rst-index-row[data-on]", "data-on", None);
-  util::set_attr_on_all(".md-rst-index-row[aria-current]", "aria-current", None);
-  util::set_attr_on_all(
-    ".md-rst-anatomy[data-on], .md-rst-r[data-on], .md-rst-channel[data-on], .md-rst-drills[data-on]",
-    "data-on",
-    None,
-  );
+  util::clear_section_jump_marks(INDEX_ROW, SECTION_MARKS);
 }
 
 /// 跳到页内区块：目标段与对应索引项亮 2s（`aria-current="location"` 只在这 2s 内存在），
 /// 焦点交给目标段并让出吸顶索引条；不写 URL hash。
 pub(super) fn jump_to_section(id: &str) -> bool {
-  let Some(target) = document().get_element_by_id(id) else {
-    return false;
-  };
-  clear_jump_marks();
-  let _ = target.set_attribute("data-on", "1");
-  if let Ok(Some(link)) =
-    document().query_selector(&format!(".md-rst-index-row[aria-controls=\"{id}\"]"))
-  {
-    let _ = link.set_attribute("data-on", "1");
-    let _ = link.set_attribute("aria-current", "location");
-  }
-  util::focus_and_scroll_below_sticky(&target, Some(".md-rst-index"));
-  true
+  util::jump_to_marked_section(id, INDEX_ROW, SECTION_MARKS, INDEX_BAR)
 }

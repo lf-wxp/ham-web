@@ -132,29 +132,20 @@ pub(super) fn padded_zone(digit: &str) -> String {
     .map_or_else(|_| digit.to_owned(), |n| format!("{n:02}"))
 }
 
+/// 索引项与大洲组（高亮标记的 DOM 选择器，只在跳转时用）。
+const INDEX_ROW: &str = ".md-pfx-index-row";
+const REGION_MARKS: &str = ".md-pfx-region";
+const INDEX_BAR: &str = ".md-pfx-index";
+
 /// 清除大洲组与索引项上的跳转标记（2s 后或新跳转时）。
 pub(super) fn clear_region_marks() {
-  util::set_attr_on_all(".md-pfx-region[data-on]", "data-on", None);
-  util::set_attr_on_all(".md-pfx-index-row[data-on]", "data-on", None);
-  util::set_attr_on_all(".md-pfx-index-row[aria-current]", "aria-current", None);
+  util::clear_section_jump_marks(INDEX_ROW, REGION_MARKS);
 }
 
 /// 跳到一个大洲组：焦点交给组头，索引项与该组亮 2s（`aria-current="location"` 只在这 2s 内存在）。
 pub(super) fn jump_to_region(index: usize) -> bool {
   let id = region_id(index);
-  let Some(target) = document().get_element_by_id(&id) else {
-    return false;
-  };
-  clear_region_marks();
-  let _ = target.set_attribute("data-on", "1");
-  if let Ok(Some(link)) =
-    document().query_selector(&format!(".md-pfx-index-row[aria-controls=\"{id}\"]"))
-  {
-    let _ = link.set_attribute("data-on", "1");
-    let _ = link.set_attribute("aria-current", "location");
-  }
-  util::focus_and_scroll_below_sticky(&target, Some(".md-pfx-index"));
-  true
+  util::jump_to_marked_section(&id, INDEX_ROW, REGION_MARKS, INDEX_BAR)
 }
 
 /// 跳到分区测验面板：只滚到索引条下方并把焦点交给面板，不产生索引高亮。

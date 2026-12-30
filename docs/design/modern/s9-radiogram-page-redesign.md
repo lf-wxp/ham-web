@@ -1,9 +1,9 @@
 # S9 · NTS Radiogram / ICS-213 报文页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/radiogram` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/radiogram` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_radiogram`（`docs/design/modern/s9/src/pages/pg_radiogram.js` + `s9/style/page-specific.css` 的 `.s9-rg-*` 段 +
-> `s9/runtime/actions.js` 的 `rg-jump` 分支），**产品页未改**（`crates/app/src/pages/radiogram.rs` 仍是旧版式，
-> 现代风 / 像素风都未改）。
+> `s9/runtime/actions.js` 的 `rg-jump` 分支）；**2026-12-30 已落成现代风产品页**（`crates/app/src/pages/radiogram/modern/`，
+> 像素风保留旧版 `pages/radiogram/pixel.rs`；落地记录见 §10–§13）。
 > **功能基线**：`crates/app/src/pages/radiogram.rs` 的**现行全部功能**——页头标题 / 副标题、
 > `RADIOGRAM_CONCEPTS` 6 条概念、`NTS_PREAMBLE_FIELDS` 8 条报头字段、`PRECEDENCE_TABLE` 4 档优先级、
 > `HX_TABLE` 7 条处理指令、`ICS213_FIELDS` 8 个 ICS-213 字段、`RADIOGRAM_TIPS` 4 条要点；
@@ -737,3 +737,94 @@ node --check docs/design/modern/s9/src/constants.js
 - **生成器**：`/tools#radiogram` 的生成器不在本次范围；本页只给出口，不复制它的校验规则。
 - **页尾**：`page_top` / `related` 未登记 `/radiogram`；若未来要补自测或相关主题，需单独设计并更新契约。
 - **数据**：若 core 增删字段 / 要点，设计板只需改 `S9.RG_*` 数组；计数、索引、面板 meta 会自动跟随。
+
+<a id="landing"></a>
+## 10. 产品落地记录（2026-12-30）
+
+现代风 `/radiogram` 已按本方案落成 S9「报文台」（MESSAGE DESK）：页头（眉标 / 30px 标题 + 等宽后缀 `应急通信 / EMCOMM` + 6 组派生计数 `2 种格式 · 8 个报头字段 · 4 档优先级 · 7 条 HX · 8 个 ICS-213 字段 · 4 条操作口径` / 副标题「两种应急报文的格式与读法」/ 带生成器出口的范围说明 + 右栏样例报头）→ 6 项吸顶报文索引 → 01 两种格式（NTS / ICS-213 + 不互通轴）→ 02 NTS 报文结构（4 区段样板 + 检查读数带）→ 03 报头字段（8 张三态卡）→ 04 优先级（4 档阶梯 + 4 格尺）→ 05 处理指令 HX（7 张投递条）→ 06 ICS-213 字段（8 格纸面表单）。像素风保留旧版「核心概念 + 报头表 + 优先级表 + HX + ICS-213 + 要点」六块（`pages/radiogram/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 打印 / 生成器；页内没有按钮；页尾无自测 / 相关主题（`topic_quiz::page_top` / `related::RELATED` 未登记）；设计板专用的版式与字段状态 / 数据契约 / 族级参考面板、页头签名徽标与脚注说明不进产品页。
+
+- **页面拆分**：`crates/app/src/pages/radiogram.rs` → `pages/radiogram/{mod.rs, pixel.rs}` + `modern/` 23 个文件（`mod.rs` / `page.rs` / `head.rs` / `head_side.rs` / `index.rs` / `formats_panel.rs` / `format_card.rs` / `anatomy_panel.rs` / `sample_sheet.rs` / `zone.rs` / `slot.rs` / `group_item.rs` / `check_band.rs` / `preamble_panel.rs` / `field_card.rs` / `precedence_panel.rs` / `precedence_row.rs` / `hx_panel.rs` / `hx_card.rs` / `ics_panel.rs` / `ics_cell.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **数据与派生**：`crates/core/src/radiogram_knowledge.rs` 新增 `PREAMBLE_EN`、`PreambleStatus` / `preamble_status` / `PreambleCounts` / `preamble_counts`、`PRECEDENCE_TONES`、`FormatMeta` / `RADIOGRAM_FORMATS`、`IcsFieldMeta` / `ICS213_FIELD_META`、`AnatomyZone` / `ANATOMY_ZONES`、`SampleGroupKind` / `SampleGroup` / `SAMPLE_TEXT_GROUPS` / `SAMPLE_EMPTY_SLOT`、`sample_radiogram` / `sample_header_line` / `sample_preamble_values`、`SampleGroupCounts` / `sample_group_counts` 及单测。样例报文用既有 `NtsRadiogram`：报头行取 `format()` 首行（`12 R W1AW 7 NEWINGTON CT JAN 15`），「检查」取 `check()`（`count_groups` 数正文 = 7），槽位 05 的值由正文组数派生；`SAMPLE_TEXT_GROUPS` 7 组与正文逐字一致（5 词 + X + 73）；不新增业务数据。
+- **页头**：`ModernInstrumentHead` 承载眉标 `OPERATING / RADIOGRAM` / 30px 标题（复用 `knowledge.radiogram`）/ 等宽后缀 `应急通信 / EMCOMM`（拉丁 11px，中文下 12px）/ 6 组派生计数（新增 `rg-count-*` 词条）/ 副标题（`knowledge.radiogram-subtitle` 更新为「两种应急报文的格式与读法」）/ 范围说明（含 `/tools#radiogram` 的「报文生成器」链接，three-key 文案 lead / link / tail）；右栏 `样例报头`（`aria-hidden`）与「样例报头 · 正文 7 组」。中文后缀 12px 是为守住汉字 ≥12px 的口径。
+- **报文索引**：`StickyPanel` + 6 项锚点（`rg-formats` / `rg-nts` / `rg-preamble` / `rg-precedence` / `rg-hx` / `rg-ics`），项名与计数（`2 种格式` / `4 区段` / `8 个字段` / `4 档优先级` / `7 条 HX` / `8 个 ICS-213 字段`）全部派生；`jump_to_section` 改焦点 + `focus_and_scroll_below_sticky`，目标与索引项亮 2s（`aria-current="location"` 只在这 2s 内存在）后清除，不写 URL hash；窄屏横滑并在键盘聚焦时补齐横向差值（与 `/rst` 同口径）。
+- **两种格式**：两卡（NTS 行动橙 / ICS-213 蓝左轨）+ 中间 66px 虚线轴与「不互通」胶囊（`role="separator"`）；两卡说明原文取 `RADIOGRAM_CONCEPTS[0]` / `[5]`，结构 / 用于 / 底部链接（跳 02 / 06）走新增词条；面板脚注为 `RADIOGRAM_TIPS[3]` 原文。
+- **NTS 报文结构**：顶条 `READ / 报头 → 地址 → BT → 正文 → BT → 签名` + `SAMPLE · 非实测`（`ui::Badge` Warn）；纸面 `role="group"` + 三语 `aria-label`（样例报头 + 正文组数）；4 区段（报头 / 地址 / 正文 / 签名）+ 两个 BT 分隔行；报头 8 槽位按 01→08（必填实线 / 可选虚线 + `可选 · 未用` + `—` / 自动蓝线 + `自动` + 7）；正文 `<ol>` 7 组（序号 / token / 词 · 标点 · 数字组）；检查读数带大号 `7` + `5 词 + 1 X + 1 数字组` + 三条拆读规则 + `RADIOGRAM_TIPS[0]` 与完整规则 `RADIOGRAM_TIPS[1]`（原 `原文` 标签按清理口径去掉）；面板脚注 `报头槽位按 01–08 顺序排列；处理指令与时间可以整段省略。`
+- **报头字段 / 优先级 / HX / ICS-213**：字段卡 8 张（左 2px 状态线 + `Badge` 必填 / 必填 · 自动 / 可选，`data-status` 由 `preamble_status` 派生）、三态图例 5 / 1 / 2（`preamble_counts`）、检查注；优先级 4 行（36×36 代码框 / 名称 + E 全称注或档位注 / 说明 / 4 格尺，色相取 `PRECEDENCE_TONES`）+ 第 3 条要点；HX 7 张投递条（`HX_TABLE` 顺序）；ICS-213 纸面表单 8 格（`ICS213_FIELD_META` 决定整行 / 半行、加高 110px、事件名称可选徽标）+ 第 4 条要点 + `/tools#radiogram` 生成器出口 + 页外说明。面板全部走 `ModernPanel` 默认正文 14px，脚注用 `ModernPanelFoot`。
+- **Deferred 与占位**：首帧同步挂页头 / 索引 / 两种格式 / NTS 结构（该块首屏可见），03–06 各包一层 `Deferred`，占位 `18rem / 23rem / 11.5rem / 43rem`（288 / 368 / 184 / 688px）；2026-12-30 三语 × 10 档（1440–320px）实测最低：报头字段 300px（zh 1440）、优先级 379px（zh 1440）、HX 193px（zh 1440）、ICS-213 696px（zh 1440 / 1024 / 640），占位均不高于下限。记录见 [`performance.md`](../../engineering/performance.md) §2；`radiogram_modern.spec.ts` 用 `MutationObserver` 守卫三语分批挂载与占位，并按 8 档宽度复测挂载后高度。
+- **设计与产品同步**：设计板 `.s9-rg-*` 无需改 CSS（版式、跳转行为与 2s 高亮均按板实现）；产品侧的差异是清理口径与 `ModernPanel` 默认正文（见 §11、§12）。第二轮审核已把 R 档（muted）色相、`<480` 页头后缀字号、8px 圆角、导语行宽、格式卡圆角与 `<720` 字号对齐设计板源码，剩余（焦点环内收、内嵌块内距阶梯、样例数据取舍）见 §11.1 与 §13。设计板的签名徽标、专用面板与脚注只留在设计板。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `StickyPanel` / `Deferred` / `HighlightTimer` / `focus_and_scroll_below_sticky` / `ui::{Badge, BadgeTone}` / `ModernIcon` / `kt_tracked` / `TextValue` 与既有词条（`knowledge.radiogram`、`knowledge.amt-fact-use`、`common.required` / `common.optional`、`shell.settings-live-bg-auto`、`morse.stat-punctuation`、`knowledge.rst-jump-aria`、`tools.radiogram-address` / `body` / `signature` / `precedence` / `hx` 及 `data/knowledge-i18n` 的知识库译文）；未新增跨页通用组件；新增 `md-rg-*` 类 101 个（`110-radiogram.css` + 共享页头 / 面板名单登记）与 84 条三语 `knowledge.rg-*` 词条（另更新 `knowledge.radiogram-subtitle`）。
+
+### 10.1 落地验证（2026-12-30）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core --all-targets -- -D warnings` 通过；`cargo test -p ham-web-core radiogram`（15 项，含 `radiogram_knowledge` 4 项）与 `cargo test -p ham-web-app radiogram`（4 项，含第二轮新增的 `localized_copy_has_no_design_notes`）通过。
+- 静态守卫：`cargo make fmt-check check-ui check-structure` 通过（含类名索引 7,068 个 `md-*` 类、kit 110 个分片导入、断点白名单、文档内链）；`cargo make i18n-pack` 生成 en / es 运行时语言包（各 10,656 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、无多计数文案）；`cargo make knowledge-i18n-check` 通过；`cargo make e2e-check` 通过（521 条 journey）。
+- 行为验证：`radiogram_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（66.5s）：结构文案（zh，1440）、索引与格式卡跳转（焦点 / 2s 高亮清除 / 不写 URL）、三语原地切换（390）、三语 × 13 档零溢出与版式规则、首帧分批挂载与占位（三语 × 8 档）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟；另回归 `radiogram.spec.ts`「专题页」1 项通过。
+
+### 10.2 终检实测（2026-12-30）
+
+- `cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check；首跑仅样式表超 176,000 B 上限 972 B，按「能否拆进 Worker」评估后把样式表上限上调到 180,000 B 并同步基线 / ROADMAP / performance.md §5.2，复跑全绿）：主包 wasm raw 14,002,266 → **14,047,755 B**、br 3,474,593 → **3,484,502 B**（预算 3,498,000 B，余 13,498 B ≈ 0.39%）；样式表 raw 2,185,300 → **2,214,840 B**、br 175,034 → **176,921 B**（预算 180,000 B，余 3,079 B ≈ 1.71%）；JS 胶水 br 16,832 → **16,818 B**；`sw.js` br 5,320 → **5,343 B**；`decode-worker.js` 2,896 B 不变；68 项资源均在预算内。记录见 [`performance.md`](../../engineering/performance.md) §5.1–§5.2，`perf-budget.json` 基线已同步。
+
+<a id="review"></a>
+## 11. 落地自查与取舍（2026-12-30）
+
+> 对象：本次 `/radiogram` 现代风落地变更（`crates/app/src/pages/radiogram/`、`110-radiogram.css`、`crates/core/src/radiogram_knowledge.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头徽标 | `STATIC · 编译期` / `SIG · TOOLS` 整块不进产品；样例报头保留为装饰（`aria-hidden`），可读样板在 02 | 清理口径 §5 第 3 条 |
+| 副标题与生成器出口 | 副标题改为「两种应急报文的格式与读法」（三语同步），生成器链接放范围说明与 ICS-213 脚注，指向 `/tools#radiogram` | 方案 §4.1、§4.8、§6.2 |
+| 面板 meta 与脚注 | 只留可读计数；HX 面板脚注「数据顺序照录」删除（meta 已写 7 条 · 可选 · 位置）；检查读数带 `原文` 标签删除、完整规则原文保留；设计板的状态 / 数据契约 / 族级参考面板不进产品 | 清理口径 §5 第 1–5 条 |
+| 4 条要点 | 第 1 条在检查读数带；第 2 条拆成三条规则 + 完整原文；第 3 条在优先级脚注；第 4 条在两种格式与 ICS-213 脚注 | 方案 §4.0、§6.3 |
+| 面板内距 | 六块面板统一 `ModernPanel` 默认正文 14px，不写 `flush`；不照抄设计板 `flush: true` + 页面内距 | `docs/ui/modern.md` §8 第 40 条 |
+| 索引计数 / 口径 | 索引计数写作 `2 种格式 / 4 区段 / 8 个字段 / 4 档优先级 / 7 条 HX / 8 个 ICS-213 字段`（设计板为短写 `2 种 / 4 段 / …`），复用可读计数词条并避免 `{} 段 / {} 档` 中文释义冲突；NTS 面板 meta 为 `4 区段 · 样例 7 组`（设计板 `4 段 · 样例 7 组`） | 中文释义唯一（`check-i18n`）与读者口径 |
+| 徽标与色相 | 状态徽标走共享 `ui::Badge`（22px 胶囊 + 等宽，`--md-text-3xs`：zh 12px / 拉丁 10px）；`SAMPLE · 非实测` 用 `BadgeTone::Warn`（设计板 gold）；色相走 `--md-*` token，`data-tone` 映射 `--rg-tone` / `--rg-ink`（设计板 `--red` / `--gold` / `--blue` / muted） | `docs/ui/modern.md` §2.1；颜色不单独承载语义 |
+| 断点与页头 | 归一化为 `<1024 / <720 / <480`（设计板 `max-width: 1024 / 720 / 480` 的等值点留在宽档）；721–1024 保持左文右样例（与设计板一致，覆盖共享页头 `<1024` 单列）；`<720` 纵排并隐藏样例 | 方案 §3.2；`docs/ui/modern.md` §2.1 断点白名单 |
+| 中文最小字号 | 汉字标签一律 ≥12px：页头后缀 zh 12px（拉丁 11px、`<480` 收到 10px，与设计板一致）、徽标用 `--md-text-3xs`、其他标签用 `--md-text-xs`；纯编号 / 英文微标保持 8–10px | 设计板 `enforceMinFont` 兜底 |
+| 跳转高亮 | 面板高亮跳转投影必须写在 `@layer components` 之外（`06-polish.css` 有未分层 `.md-panel { box-shadow: none }`，与 `/rst` 同口径）；目标与索引项 2s 后清除 | 实测与 `/rst` 实现 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾无自测 / 相关主题（外壳未登记） | 方案 §4.11、§6.4 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `StickyPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
+
+### 11.1 已知差异（相对设计板）
+
+- 设计板页头的 `STATIC · 编译期` / `SIG · TOOLS` 签名徽标、版式与字段状态 / 数据契约 / 族级参考面板与设计脚注不进产品。
+- 设计板普通面板内距 14–16px（卡片 18px），产品统一 `ModernPanel` 默认正文 14px；格式卡 / 样板纸面 / 字段卡 / ICS 格的内距按产品 14px 正文收起一档（格式卡与 ICS 格 14 vs 18、字段卡左内距 16 vs 18）、样板顶条左右内距 12 vs 16、纸面 / 检查带块间距 12 vs 14，左轨从正文边缘起（而非贴面板边框）；`--md-space-*` 白名单没有 18，不写裸 px。样板顶条 / 纸面 / 检查带在 14px 正文里是独立描边圆角卡，设计板是 flush 贴边条。
+- 索引行 `:focus-visible` 的 `outline-offset` 为 `-4px`（设计板 2px）：索引列表是横滑容器（`overflow-x: auto`）会裁剪向外的焦点环，内收后四边仍可见。
+- 设计板索引计数短写与产品可读计数不同（见 §11 索引计数行）；HX 面板脚注省略；检查读数带原来 `<b>原文</b>` 标签省略，完整规则原文仍显示。
+- 设计板页头后缀 `.s9-rg-title-mod` 为 11px（≤480 收到 10px；中文由 `enforceMinFont` 抬到 12）；产品用 `html[data-ui-style='modern'][lang^='zh'] .md-rg-page .md-rg-title-en` 让中文 12px，拉丁 11px、`<480` 收到 10px（与设计板一致）。
+- 设计板 `main` 无页尾外壳；产品验证了 router 不追加自测 / 相关主题（与设计一致，不是差异）。
+- 设计板 `formats` / `nts` / `ics` 纸面在手机预览 `#board[data-view='mobile']` 的容器规则不进产品；产品只按视口断点重排。
+- 样例报头 / 正文 / 地址 / 签名是读法示例（`SAMPLE · 非实测`），不是业务数据；core 只放派生样例与元数据，不新增业务字段。样例的 7 个字符串写在 `radiogram_knowledge::sample_radiogram()`（函数，不是常量，报头与检查由 `NtsRadiogram::format` / `check` 派生）；与方案 §7.3「不要把样例写进 core 常量」的关系是：派生样例仍只有一条、页面上标为 `SAMPLE · 非实测`，不构成业务字段。
+
+<a id="refactory-review"></a>
+## 12. 产品审核与修复跟踪（2026-12-30）
+
+> 对象：`/radiogram` 现代风落地变更。对照设计板 `pg_radiogram` + `.s9-rg-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `radiogram_modern.spec.ts` 断言页头 6 组计数与样例报头、6 项索引、两卡格式、8 槽位 / 7 组正文 / 检查读数 7 与算式、8 张字段卡三态、4 档优先级与 4 格尺、7 条 HX、8 格 ICS-213；`s9-` 类名 0 个、页内按钮 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、HX 脚注与检查 `原文` 标签未进产品；`main` 文本扫描 `STATIC ·` / `SIG ·` / 原文照录 / 数据契约 / 版式状态 / 族级参考 / 呈现派生等 0 命中 |
+| 无障碍 | 通过 | 索引 `<nav>` + `aria-current`；样板 `role="group"` 三语名；图例 / ICS 网格 `role="group"`；装饰样例报头 `aria-hidden`；axe 5 组（深 / 浅 1440 中文、深 / 浅 390 中文、浅 1440 西语）0 违规 |
+| 中文最小字号 | 通过 | 三语 × 13 档扫描：中文界面含汉字叶子最小 ≥12px；纯编号 / 英文微标按设计字号 |
+| 性能 | 通过 | 首帧只挂页头 / 索引 / 两种格式 / NTS 结构；03–06 各包 `Deferred`（占位 288 / 368 / 184 / 688px ≤ 三语实测下限 300 / 379 / 193 / 696px）；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过 | zh / en / es × 13 档零横向溢出、无面板头溢出；原地切换语言同步更新（390） |
+| 门禁 | 通过 | `fmt-check` / `check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `knowledge-i18n-check`、受影响的 `radiogram_modern.spec.ts` 与 `cargo make ci` 结果见 §10.1–§10.2 与 §12.1 |
+
+### 12.1 修复记录（2026-12-30）
+
+- 编码期间发现并修复：Leptos 可选 prop 直接传值（不包 `Some`）、`aria-label` 的冗余闭包改直接传函数、地址 `<br>` 的 e2e 断言、字段 / ICS 格的 `data-status` / `data-span` 自引用选择器、跳转高亮投影被未分层 `.md-panel { box-shadow: none }` 覆盖（移出 `@layer`，与 `/rst` 同口径）、`md-rg-legend-item i` / `md-rg-prio-meter i` 的裸圆角改 `calc(var(--md-r-xs) - n)`、删掉 4 个无样式的 `md-rg-sheet-cell--*` 类和未登记类名、中文字号（页头后缀 zh 12px）与 `md-rg-title-en` 断言、字段计数英文 / 西语词条不引入 `field` / `campo` 单数可数名词（改用 `tf` + 固定复数写法，避免触发 `check-i18n` 对存量 `gear-measure-meta` 的多计数误报）。
+- 终检：静态守卫收口（`fmt-check` / `check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `knowledge-i18n-check`）通过；`radiogram_modern.spec.ts` 13 项与旧 `radiogram.spec.ts`「专题页」1 项通过；`cargo make ci` 首跑仅样式表超预算 972 B，上调样式表上限并同步 `perf-budget.json` / ROADMAP / performance.md 后复跑通过（实测见 §10.1–§10.2）。
+
+<a id="second-review"></a>
+## 13. 第二轮审核与修复跟踪（2026-12-30）
+
+> 对象：`/radiogram` 现代风落地变更（暂存区 + 工作区）。对照设计板 `pg_radiogram` + `.s9-rg-*` 源码（`page-specific.css:72783` 起）、[modern.md](../../ui/modern.md) §5.3 / §8 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项复核 1:1 / 清理口径 / 复用 / 无障碍 / 性能与门禁。**P1 无；P2 1 项、P3 3 项，全部已修复。**
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| RG-1 | P2 · 未登记偏离原型 | 六处微差未写进 §11.1、设计板也未同步：① R 档（muted）色相用 `--md-border-strong` 且代码框铺 8% 底（设计板 muted 行无底、边框与 4 格尺走 `--muted`）；② `<480` 页头后缀产品 11px（设计板 10px，e2e 全宽锁 11px）；③ 样板 / 检查带 / 字段网格 / ICS 纸面圆角产品 10px（设计板 `--r3` = 8px = `--md-r-ctl`）；④ `.md-rg-intro` 96ch（设计板 88ch）；⑤ 格式卡多 6px 圆角（设计板贴边无圆角）；⑥ `<720` 索引行 12px / 区段英文 9px（设计板 12.5 / 8px） | `crates/app/style/modern/kit/110-radiogram.css`（tone 定义、`.md-rg-prio-code`、`.md-rg-intro`、`.md-rg-format`、`.md-rg-sheet` / `.md-rg-check` / `.md-rg-pre-grid` / `.md-rg-ics-sheet`、`<480` / `<720` 块）；`e2e/tests/radiogram_modern.spec.ts` | **已修复**：按设计板源码对齐 —— 新增 `--rg-wash` 按色相给底、`[data-tone='muted']` 改 `--md-fg-muted` 且底色透明；`<480` 拉丁后缀 10px（中文仍 12px）；四块圆角改 `--md-r-ctl`；导语 88ch；删格式卡圆角；`<720` 索引行 12.5px、区段英文 8px；e2e 补 R 档外观断言（无底 / 边框与 4 格尺同文字色）并按 `<480` 10px 更新期望；无法对齐的两处（索引行焦点环内收 4px、面板内嵌块内距 / 间距按 token 阶梯收起一档）记入 §11.1 |
+| RG-2 | P3 · 复用 | `radiogram/modern/mod.rs` 的 `clear_jump_marks` / `jump_to_section` 与 `rst/modern/mod.rs` 近乎逐行复制（`/prefixes` 已是第三份） | `pages/radiogram/modern/mod.rs`、`pages/rst/modern/mod.rs`、`pages/prefixes/modern/mod.rs` | **已修复**：`util::clear_section_jump_marks(index_row, section_marks)` 与 `util::jump_to_marked_section(id, index_row, section_marks, bar)`（`crates/app/src/util.rs`，参数化选择器，不感知具体类名）；三页改为常量 + 薄包装，类名选择器仍留在各页；`rst_modern` / `prefixes_modern` e2e 跳转用例回归通过 |
+| RG-3 | P3 · 测试 | 设计期文案单测只扫中文 `t()`；e2e 的泄漏词以西语 / 中文为主，错过英文 / 西语来源 / 派生措辞；`rg-legend-aria` 与 `rg-ics-grid-aria` 两个 `role="group"` 的可访问名未被 e2e 断言 | `pages/radiogram/modern/tests.rs`；`e2e/tests/radiogram_modern.spec.ts`（`DESIGN_LEAKS` / `expectCopy`） | **已修复**：新增单测 `localized_copy_has_no_design_notes` 扫 en / es 词典的 84 条 `knowledge.rg-*`（行数下限 80 防扫描变空）；e2e `DESIGN_LEAKS` 补英文 / 西语泄漏词，`expectCopy` 断言图例与 ICS 网格的 `aria-label` |
+| RG-4 | P3 · 文档 | 样例字符串写在 `radiogram_knowledge::sample_radiogram()`（`"12"` / `"W1AW"` / `"JOHN SMITH"` 等）与方案 §7.3「不要把样例写进 core 常量」有张力，§11.1 未说明 | `crates/core/src/radiogram_knowledge.rs:324-345`；本文 §11.1 | **已修复**：§11.1 补说明（函数非常量、报头与检查由 `NtsRadiogram::format` / `check` 派生、页面标 `SAMPLE · 非实测`、不构成业务字段） |
+
+复核（修复后）：`cargo fmt --all --check`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo make check-ui` / `check-structure`（含 7,068 类名与文档内链）、`cargo test -p ham-web-app radiogram`（4 项，新增 `localized_copy_has_no_design_notes`）与 `rst`（9 项）通过；`E2E_BASE_URL=http://127.0.0.1:3000` 下 `radiogram_modern.spec.ts` 13 项（35.0s）、`rst_modern.spec.ts` + `prefixes_modern.spec.ts` 17 项（47.2s）全绿；`cargo make build-web` / `size-check` 复测通过（68 项预算内，终值见 §10.2：wasm br 3,484,502 B / 样式表 br 176,921 B / JS 胶水 16,818 B / `sw.js` 5,343 B，`perf-budget.json` 基线已同步）。

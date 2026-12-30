@@ -361,6 +361,37 @@ pub fn focus_and_scroll_below_sticky(target: &web_sys::Element, bar_selector: Op
   }
 }
 
+/// 清除页内跳转写下的高亮标记（2s 后或新跳转前）。
+///
+/// `index_row` 是页内索引项的选择器（如 `.md-rg-index-row`）；`section_marks` 是目标面板 /
+/// 区段的选择器列表（各页自己的类名，不带 `[data-on]`）——面板与索引项都由
+/// [`jump_to_marked_section`] 加上 `data-on="1"`、索引项另加 `aria-current="location"`。
+pub fn clear_section_jump_marks(index_row: &str, section_marks: &str) {
+  set_attr_on_all(&format!("{index_row}[data-on]"), "data-on", None);
+  set_attr_on_all(&format!("{index_row}[aria-current]"), "aria-current", None);
+  set_attr_on_all(section_marks, "data-on", None);
+}
+
+/// 跳到页内区块：目标与对应索引项亮 `data-on="1"`（索引项同时标 `aria-current="location"`，
+/// 只在这 2s 内存在），焦点交给目标并让出吸顶索引条（`bar`）；不写 URL hash。
+///
+/// 找不到目标（如首帧后才挂载的块尚未出现）时不改任何标记、返回 `false`。到期清除由调用方
+/// 用 [`HighlightTimer`] + [`clear_section_jump_marks`] 负责。
+pub fn jump_to_marked_section(id: &str, index_row: &str, section_marks: &str, bar: &str) -> bool {
+  let Some(target) = document().get_element_by_id(id) else {
+    return false;
+  };
+  clear_section_jump_marks(index_row, section_marks);
+  let _ = target.set_attribute("data-on", "1");
+  if let Ok(Some(link)) = document().query_selector(&format!("{index_row}[aria-controls=\"{id}\"]"))
+  {
+    let _ = link.set_attribute("data-on", "1");
+    let _ = link.set_attribute("aria-current", "location");
+  }
+  focus_and_scroll_below_sticky(&target, Some(bar));
+  true
+}
+
 /// 聚焦并在吸顶导航与贴底栏之间居中。横屏或长译文让卡片放不下时，优先露出卡片开头。
 pub fn focus_and_scroll_centered(target: &web_sys::Element) {
   if let Some(el) = target.dyn_ref::<web_sys::HtmlElement>() {

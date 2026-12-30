@@ -1,4 +1,5 @@
-//! NTS Radiogram / ICS-213 专题：应急通信报文的格式速查。
+//! NTS Radiogram / ICS-213 报文（像素风）：保留旧版「核心概念 + 报头表 + 优先级表 +
+//! 处理指令 HX + ICS-213 字段 + 要点」六块速查。
 
 use ham_web_core::radiogram_knowledge::{
   HX_TABLE, ICS213_FIELDS, NTS_PREAMBLE_FIELDS, PRECEDENCE_TABLE, RADIOGRAM_CONCEPTS,
@@ -8,11 +9,9 @@ use leptos::prelude::*;
 
 use crate::components::common::{BulletSection, ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn RadiogramPage() -> impl IntoView {
-  set_title("knowledge.radiogram");
+pub(super) fn PixelRadiogramPage() -> impl IntoView {
   view! {
     <KnowledgePage
       title=move || t("knowledge.radiogram")
