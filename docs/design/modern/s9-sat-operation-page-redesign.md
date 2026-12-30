@@ -1,9 +1,10 @@
 # S9 · 卫星通联操作页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/sat-operation` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_sat_operation`（`docs/design/modern/s9/src/pages/pg_sat_operation.js` + `s9/style/page-specific.css` 的 `.s9-so-*` 段），
-> **产品页未改**（`crates/app/src/pages/sat_operation.rs` 仍是「页头 + 浅色说明卡 + 6 步清单 + 5 条倒置定义 + 4 条多普勒 + 4 条礼仪」，
-> 现代风 / 像素风都未改）。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/sat-operation` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_sat_operation`（`docs/design/modern/s9/src/pages/pg_sat_operation.js` + `s9/style/page-specific.css` 的 `.s9-so-*` 段）。
+> **2026-12-30 已按本方案落成现代风产品页**（`crates/app/src/pages/sat_operation/modern/`，像素风保留旧版
+> 「页头 + 浅色说明卡 + 6 步清单 + 5 条倒置定义 + 4 条多普勒 + 4 条礼仪」`pixel.rs`），落地记录、自查与审核追踪见 §11–§13；
+> 落板阶段的产品页基线保留在下文作对照。
 > **功能基线**：`crates/app/src/pages/sat_operation.rs` 的**现行全部功能**——页头标题 / 副标题、
 > 一张「先到『业余卫星』页查过境时间与各星上行 / 下行频率」的说明卡（内含 `/satellites` 链接）、
 > 6 步「FM 卫星通联步骤」、5 条「线性转发器 · 边带倒置」、4 条「多普勒补偿」、4 条「通联格式与礼仪」，
@@ -13,7 +14,7 @@
 > 四组常量，现行页面全部渲染；没有「core 有但页面没显示」的内容要补（§7.4）。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-so-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
-> **设计板位置**：`/sat-operation` 原先由 7 行路由骨架板承接；本次把骨架**原位替换**为页面级板，并登进
+> **设计板位置**：`/sat-operation` 原先由 7 行路由骨架板承接；落板时已把骨架**原位替换**为页面级板，并登进
 > `PROMOTED_PAGE_BOARDS`（`key: 'operating'`、设计板签名 `read`、数据契约 `OVR-/sat-operation`）。
 > `S9.pages` 仍为 **198** 张：本轮把 `/sat-operation` 从路由骨架提升为页面级（页面级 +1、骨架 −1），
 > 规格 / 组件板仍 12 张；其它页面有并发落板，**当前页面级 / 骨架张数以 `S9.PAGE_LEVEL_COUNT` / `S9.SKELETON_COUNT`
@@ -704,3 +705,123 @@
 > 数据源：`crates/core/src/sat_operation.rs`（四组常量）；界面词条：`data/i18n/{zh,en,es}/knowledge.json`；
 > 知识库译文：`data/knowledge-i18n/{en,es}/sat_operation.json`（各 30 条）；签名：`crates/core/src/interaction.rs`；
 > 页尾登记：`crates/core/src/topic_quiz.rs`、`crates/core/src/related.rs`；设计板：`docs/design/modern/s9/`。
+
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-30）
+
+现代风 `/sat-operation` 已按本方案落成 S9「过境通联台」（PASS QSO DECK）：页头（眉标 `SATELLITE QSO / PASS WINDOW` / 30px 标题 + 等宽后缀 `SAT OPERATION` + 5 组派生计数 `6 步 · 5 条 · 4 条 · 4 条 · 30 段文字` / 副标题「FM 中继与线性转发器的完整 QSO 流程」/ 导语 / 四拍读法索引 / `SCOPE` 范围说明 + 360px 过境窗）→ 航前条（唯一外链 `/satellites`）→ 5 项读数 → 01 FM 卫星通联步骤（相位条 + 6 张步骤卡）→ 02 线性转发器 · 边带倒置（镜像条 + 2 模式卡 + 3 规则卡）→ 03 多普勒补偿（方向屏 + 4 张要点卡）→ 04 通联格式与礼仪（2 × 2 纪律卡）。像素风保留旧版「浅色说明卡 + 四组清单」（`pages/sat_operation/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 详情 / 输入 / 复制 / 计算 / 存储 / 请求；唯一外链是航前条的 `/satellites`；页尾没有自测 / 相关主题 / 溯源（`/sat-operation` 未登记 `TOPIC_TOPS` / `RELATED`，未挂 `ProvenanceNote`）；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考 / 页尾面板、页头签名徽标（`STATIC · 编译期` / `SIG · READ` / `LINK · /satellites`）与脚注说明不进产品页；30 段正文逐字上页（6 步 × 2 + 5 倒置 × 2 + 4 多普勒 + 4 礼仪；步骤标题的 `1.–6.` 序号移到卡片编号位 `01–06`，标题正文只保留名称）。
+
+- **页面拆分**：`crates/app/src/pages/sat_operation/` 拆成 `mod.rs` / `pixel.rs`（原 `sat_operation.rs`，保留旧版四组清单）+ `modern/` 25 个文件（`mod.rs` / `page.rs` / `head.rs` / `pass_card.rs` / `pass_svg.rs` / `preflight.rs` / `readout.rs` / `steps_panel.rs` / `phase_bar.rs` / `step_card.rs` / `invert_panel.rs` / `mirror_figure.rs` / `mirror_svg.rs` / `mode_card.rs` / `rule_card.rs` / `doppler_panel.rs` / `doppler_scope.rs` / `doppler_svg.rs` / `doppler_card.rs` / `etiquette_panel.rs` / `etiquette_card.rs` / `chips.rs` / `glyph.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 的中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **页头与过境窗**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `SAT OPERATION`（11px）/ 5 组派生计数（`6 步` 复用 `dcm-step-count`、`5 条 / 4 条 / 4 条` 复用 `exam.formula-item-count`、`30 段文字` 复用 `wspr-segment-count`，全部按源表长度派生）+ 副标题 + 导语 + 四拍读法索引（复用 `ModernReadPath` 的 `FourSteps`，色序 金 / 蓝 / 行动橙 / 绿）。范围说明用 `.md-so-bound*`（左侧 2px 竖线与 `SCOPE` 标签），改写为读者向「只读速查 · 过境时间与各星上下行频率看 /satellites；不含过境预测、轨道计算或电台控制」；设计板的三个签名徽标不进产品。右栏 360px 过境窗：`过境窗 / PASS` + `示意`（复用 `dcm-fig-tag`）；`so_pass_geometry` + `use_svg_width` 按 SVG 自身宽度重绘（原稿 320 × 164、高度封顶 176px，弧线与网格随容器横向展开，卫星 / 地面站图标保持原尺寸；`role="img"` + 三语 `aria-label`）；4 段相位条 1 : 2 : 2 : 1（`<640` 2 × 2）；读图注保留「6 拍落位：1 进场 · 2–3 AOS · 4–5 TCA · 6 LOS。只画相位，不标时间、仰角或轨道。」`<1024` 过境窗落到导语 / 读法 / 范围说明之后铺满整宽（栏距 16px）。
+- **航前条**：三个既有界面词条（`first-go-to` / `amateur-satellites` / `to-look-up-pass`）逐字保留，`「业余卫星」` 是原生 `<a href="/satellites">`（页面唯一外链），右侧 `/satellites →` 为只读标记（`aria-hidden`）；`PRE-FLIGHT` 标签与设计一致。
+- **5 项读数**：5 格等宽读数带（`>=1024` 5 列、`720–1023` 3 列且第 5 格跨 2、`<720` 2 列且末格通栏）；数值 24 / 22px、量词由 `count_unit` 按计数词条派生、标签与副说明走词条，末格小注 `12 + 10 + 4 + 4 = 30` 由源表长度派生；第 5 格标签写作「文本条目」（`knowledge.ai-readout-records` 已占用「原文条目」中文释义）。
+- **01 FM 卫星通联步骤**：面板标题 `01 FM 卫星通联步骤 / QSO SIX BEATS`（四个面板标题整条进词条 `knowledge.so-steps-title` / `so-invert-title` / `so-doppler-title` / `so-etiquette-title`，三语各一条，取代旧页硬编码的区块名并修复本页 i18n 缺口），口径 `6 步 × 2 字段 · 进场 → AOS → 通联 → LOS`；说明 + 4 段相位条（`>=1024` 显示，与 6 张步骤卡 1 : 2 : 2 : 1 对齐，窄屏隐藏）+ 6 张步骤卡（编号 / 相位短标签（`<1024` 显示，`进场 · PRE` / `捕获 · AOS` / `通联 · PASS` / `收尾 · LOS`）/ 名称（去掉 core 标题 `1.` 前缀，三语同一裁剪）/ 说明 / 摘词 chips；`>=1024` 6 列、`720–1023` 3 列 × 2 行、`<720` 单列）。卡片标题用 `<b class="md-so-card-name">`（不用标题标签，同 `/operating` 先例）。相位名 `进场` / `捕获` 新建词条，`通联` / `收尾` 复用 `contest.analysis-qsos` / `cw-phase-close-title`（`contest.analysis-qsos` 英文为 `QSOs`；受中文释义唯一约束不另建同义 `通联` 词条，页内英文副本 `so-steps-meta` / `so-phasebar-aria` / `so-readout-steps-sub` 统一写作 `QSOs`）；相位短码与英文微标来自 core 元数据。
+- **02 线性转发器 · 边带倒置**：面板标题 `02 线性转发器 · 边带倒置 / INVERTING TRANSPONDER`，口径 `5 条 × 2 字段 · V/u · U/v · 边带 / 频率倒置`；说明 + 镜像条（`倒置关系 / MIRROR` + `UPLINK USB → DOWNLINK LSB`；`so_mirror_geometry` + `use_svg_size`，CSS 高度 210 / 190 / 170 / 140px，viewBox 高 210、宽按盒子比例重绘，网格 / 刻度 / 交叉线横向展开、卫星保持 16 × 14 居中、标签字号不变；三段图例 + 读图注；`<480` 隐藏图内文字、由三段图例承接语义）+ 2 张模式卡（V/u、U/v：模式标签 / 编号 / 术语 / 说明 / 一对频段块 `VHF/UHF` 与 `USB/LSB`（`radio.uplink` / `radio.downlink`）/ 摘词；`>=720` 2 列、`<720` 单列）+ 3 张规则卡（边带倒置 / 频率倒置 / 透明管道：编号 / 44 × 40 字形锁盒（规则 32 × 30，`stroke-width` 1.4）/ 术语 / 说明 / 摘词；`>=720` 3 列、`<720` 单列）。
+- **03 多普勒补偿**：面板标题 `03 多普勒补偿 / DOPPLER TRACK`，口径 `4 条 · AOS / TCA / LOS + 方向`；说明 + 方向屏（`方向屏 / SHIFT` + `DIRECTION ONLY`；`so_doppler_geometry` + `use_svg_size`，CSS 高度 220 / 200 / 190px，viewBox 高 228、宽按盒子比例重绘，网格 / 曲线 / 导引线横向展开、站标圆点与箭头保持原尺寸；三站读法 `偏高 · 向上微调` / `归零 · 标称` / `偏低 · 向下微调` 做成图下 HTML 注记行 `.md-so-dop-notes`（3 列等分，中文 12px 起，窄屏可折行）；读图注「曲线只画偏高 → 归零 → 偏低的方向；刻度不表示真实 Hz 值，FM 补偿范围 ±3～5 kHz。」）+ 4 张要点卡（站点标签 / 方向符号 / 编号 / 派生标题 / 说明 / 摘词；`>=1024` 左 420px 方向屏右列表、`720–1023` 方向屏在上 + 2 × 2（第 4 条跨两列）、`<720` 单列）。
+- **04 通联格式与礼仪**：面板标题 `04 通联格式与礼仪 / OPERATING DISCIPLINE`，口径 `4 条 · 只报三样 / 让弱台 / 全双工 / 指向极化`；说明 + 2 × 2 纪律卡（编号 / 英文微标 / 44 × 40 字形（34 × 31，`stroke-width` 1.5）/ 派生标题 / 说明 / 摘词；`<720` 单列）。
+- **摘词 chips**：39 条含汉字的摘词一一映射三语词条（`最大仰角` 复用 `radio.max-elevation`、`呼号` 复用 `log.callsign`），13 条纯数字 / 缩写 / 符号（`67.0 Hz`、`SO-50`、`BG1ABC`、`59 / 599`、`USB → LSB`、`+3～5 kHz` 等）按原样显示；单测钉住「含汉字的摘词都在表里、中文词条与 core 原值逐字一致、纯代码摘词不登记」。
+- **面板与间距**：四块面板都走 `ModernPanel` 默认正文（四向 14px，不写 `flush`）；页面内部只给说明 / 相位条 / 步骤 / 镜像条 / 模式与规则 / 方向屏 / 要点 / 礼仪上距（0–12px），不写左右与底部内距；设计板 `F.note` 脚注按清理口径不进产品，读图与边界提示改写进导语、图注与 aria。
+- **占位实测**：`Deferred` 占位 44.5rem（712px）/ 36.5rem（584px）/ 22rem（352px），低于三语 × 12 档实测下限（02 独立最低 721px 中文 1024 / 1023，英 / 西语更高；03 独立最低 595px 中文 1440 / 1280，英 / 西语 651px；04 独立最低 369px 中文 1440 / 1280 / 1024，英 / 西语 430 / 454px），记录见 [performance.md](../../engineering/performance.md) §2；`sat_operation_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 / 航前条 / 读数 / 01 与 02–04 分批挂载，并按每语种 9 档宽度复测挂载后高度不低于占位。
+- **设计与产品同步**：设计板 `.s9-so-mirror-svg` / `.s9-so-dop-svg` 改为与小图同口径的固定高度断点（镜像 210 / 190 / 170 / 140；方向屏 220 / 200 / 190），在 `responsive-svg.js` 的 `fit: 'box'` 表登记 `drawSoMirror` / `drawSoDoppler`（`draw(vw)` 只从缓动坐标系重画，卫星 / 圆点 / 箭头保持原尺寸）；`pg_sat_operation.js` 把方向屏三站注记从 SVG 图内移到图下 `.s9-so-dop-notes` 行（viewBox 420 × 228），同步改 `page-specific.css` 与本文 §3.5 / §5.7；`s9-console-design-spec.md` §3.8 登记两条新选择器；`press.mjs build` 重建 `press/s9-pages/sat-operation.css`。
+- **页尾边界**：`/sat-operation` 未登记 `topic_quiz::TOPIC_TOPS` / `core::related::RELATED` / `core::search`，`SatOperationPage` 未挂 `ProvenanceNote`，路由外壳不追加自测 / 相关主题 / 溯源；页面在 04 之后自然结束，无页面级循环动画。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernReadPath` / `Deferred` / `use_svg_width` / `use_svg_size` / `count_unit` / `kt_tracked` / `TextValue` 与既有词条（`dcm-step-count` / `exam.formula-item-count` / `wspr-segment-count` / `dcm-fig-tag` / `radio.uplink` / `radio.downlink` / `radio.max-elevation` / `log.callsign` / `contest.analysis-qsos` / `cw-phase-close-title` / `fl-readout-aria` / `fl-readpath-aria` / `pol-readpath-label` / `anz-scope-label` 等），面板标题走新增词条 `so-steps-title` / `so-invert-title` / `so-doppler-title` / `so-etiquette-title`；未新增跨页通用组件；新增 `md-so-*` 类 109 个（`112-sat-operation.css` + 共享页头 / 面板 / 编号排除名单登记）与 95 条三语 `knowledge.so-*` 词条（含 4 条整条面板标题）；core 新增 `SatPhaseMeta` / `SatStepMeta` / `SatInvertMeta` / `SatDopplerMeta` / `SatEtiquetteMeta`、`SAT_PHASES` / `SAT_STEP_META` / `SAT_INVERT_META` / `SAT_DOPPLER_META` / `SAT_ETIQUETTE_META`、`sat_step_name` / `sat_segment_count` 与 5 条新增单测（`sat_operation` 合计 6 项，含原 1 项）；`page_head_svg` 新增 `so_pass_geometry` / `so_mirror_geometry` / `so_doppler_geometry` 与 3 条单测。
+
+### 11.1 落地验证（2026-12-30）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core --lib sat_operation`（6 项）与 `so_pass` / `so_mirror` / `so_doppler`（各 1 项）通过；`cargo test -p ham-web-app sat_operation`（6 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 10,788 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、复数变体匹配）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（含类名索引 7,257 个 `md-*` 类）与 `e2e-check`、`press-check` 通过。
+- 行为验证：`sat_operation_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（zh，1440，6 步 / 5 倒置 / 4 多普勒 / 4 礼仪共 30 段原文、唯一外链 `/satellites`、无按钮无输入无 `s9-` 类名、面板不叠加章节自动编号）、各档宽度版式（12 档宽度：页头 2 / 1 列与过境窗 360 / 整宽、读数 5 / 3 / 2 列、相位条 6 / 隐藏、步骤卡 6 / 3 / 1 列、模式 2 / 1、规则 3 / 1、方向屏 2 / 1 列与要点 1 / 2 / 1 列、礼仪 2 / 1；过境窗 viewBox 高 164 / 宽按宽度重绘 / 高度 ≤ 176px；镜像条与方向屏按盒子比例重绘、横纵等比、`<480` 镜像图内文字隐藏；面板内距 14px、汉字最小 12px）、原地切换语言（390）、首帧分批挂载与占位（三语 × 9 档）、三语译文与各档版式（零溢出与无裁切）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+- 用户反馈修复（2026-12-30）：1020px 容器宽度下「03 多普勒补偿 / DOPPLER TRACK」方向屏未铺满、未重绘——根因是页头范围说明与方向屏共用 `.md-so-scope` 类名，页头 `max-width: 92ch` 与 flex 规则污染了方向屏盒；已把页头范围说明改为 `.md-so-bound*`，方向屏在单列时铺满面板正文、`so_doppler_geometry` 按实际盒子比例重绘（1020px 实测盒宽 942、SVG 宽 924、viewBox 960.7 × 228、注记行 940）。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-30）
+
+> 对象：本次 `/sat-operation` 现代风落地变更（`crates/app/src/pages/sat_operation/`、`112-sat-operation.css`、`crates/core/src/sat_operation.rs`、`crates/core/src/page_head_svg.rs`、三语词条、e2e 与文档）。按 [`s9-product-copy-cleanup.md`](s9-product-copy-cleanup.md) §5 自查清单与 [`docs/ui/modern.md`](../../ui/modern.md) 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `6 步 · 5 条 · 4 条 · 4 条 · 30 段文字`（设计板 `30 段原文`），复用 `dcm-step-count` / `exam.formula-item-count` / `wspr-segment-count` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `LINK · /satellites` 整块不进产品；`SCOPE` 段只留读者范围说明 | 同上 §5 第 3 条 |
+| 面板 meta | 留 `6 步 × 2 字段 · 进场 → AOS → 通联 → LOS`、`5 条 × 2 字段 · V/u · U/v · 边带 / 频率倒置`、`4 条 · AOS / TCA / LOS + 方向`、`4 条 · 只报三样 / 让弱台 / 全双工 / 指向极化`；去掉「原文照录」尾巴与四块 `F.note` 脚注 | 同上 §5 第 2、5 条 |
+| 区块标题 i18n 缺口 | 旧页硬编码的 4 个区块标题整条进词条（`knowledge.so-steps-title` 等，三语各一条），补齐 en / es（`01 FM Satellite QSO Steps / QSO SIX BEATS` 等） | 本方案 §6 建议；`docs/data/i18n.md` |
+| 页尾与存储 | 无存储 / URL / 请求；页尾无自测 / 相关主题 / 溯源；不复制题库、不画假按钮 | 本方案 §3.7 / §6 |
+| 摘词 chips | 39 条含汉字的摘词走三语词条（复用 `radio.max-elevation` / `log.callsign`），纯代码摘词原样显示；`文本条目` 避开 `ai-readout-records` 中文重复 | `check-i18n` 中文释义唯一 |
+| 镜像条重绘 | 设计板原为固定 `viewBox 760 × 210` + `height: auto` 等比放大；产品改为 CSS 高度 210 / 190 / 170 / 140 + `so_mirror_geometry` 按盒重绘，卫星保持 16 × 14；同步改设计板 CSS / `responsive-svg.js` | `docs/ui/modern.md` §3「页内示意小图」 |
+| 方向屏注记 | 设计板图内注记 8.5px；产品改为图下 HTML 注记行（12px 起、可折行），三站标签与 `+ / 0 / −` 留在 SVG；同步改设计板 | 汉字最小 12px；`docs/ui/modern.md` §2.6 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px；断点归一化为严格小于（1024 / 720 / 640 / 480）；设计板「手机预览」容器规则不进产品 | 共享仪器页规则；设计板 `page-specific.css` |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernPanel` / `ModernReadPath` / `Deferred` / `use_svg_width` / `use_svg_size`） | `AGENTS.md` 复用优先 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头 `STATIC · 编译期` / `SIG · READ` / `LINK · /satellites` 签名徽标、05 页尾位置面板、四块 `F.note` 脚注与设计板专用面板按清理口径不实现；页尾自测 / 相关主题 / 溯源仍由外壳决定（均缺席）。
+- 设计板面板内距 12–16px（`<640` 12px），产品统一用 `ModernPanel` 默认正文 14px；设计板 `flush` 正文里的左右内距与底距由产品正文内距承担，页面内部只给上距（0–12px）。
+- 设计板断点 `max-width: 1024 / 720 / 640 / 480` 的等值点，产品归一化为 `width < 1024 / 720 / 640 / 480`（整点留在宽档，e2e 用 719 / 1023 等守窄档）。
+- 标题：设计板 `.s9-so-title` 为 30px、`<=640` 24px、`<=480` 22px；产品沿用共享仪器页 30 / 26 / 24px（与其它仪器页一致）。
+- 设计板 `.s9-so-scope` 在 721–1024 的 `max-width: 520px` 上限未沿用：单列时方向屏铺满面板正文宽度（与 QSL 卡面 / 上下行示意的铺满先例一致），因此 1020px 等平板宽度下方向屏按整栏重绘。
+- 设计板镜像条 1440 下原为等比放大（约 309px 高）；产品改为固定 210px 高并横向展开，整体比板面紧凑（与 `modern.md` §3 高度上限口径一致），并已同步设计板。
+- 设计板方向屏 420 × 250 含图内 8.5px 三站注记；产品改 420 × 228 并把注记移到图下 HTML 行，保证 12px 可读（与板面同步）。
+- 设计板 `SO_COUNT` 的 `30 段原文` 在产品写作 `30 段文字`；面板 meta 的「原文照录」尾巴删除。
+- 320px 视口下过境窗 viewBox 以 320 保底、渲染高度约 164px；方向屏 viewBox 宽 259.2、高度 190px，字号按比例缩放但均为拉丁标签 / 数字（无汉字），中文注记在 HTML 行保持 12px。
+- 相位名「通联」复用 `contest.analysis-qsos`（中文释义唯一，不另建同义 `通联` 词条；英文按该词条取 `QSOs`，页内英文副本 `so-steps-meta` / `so-phasebar-aria` / `so-readout-steps-sub` 统一写作 `QSOs`）；`进场` / `捕获` 为新建词条。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-30）
+
+> 对象：`/sat-operation` 现代风落地变更。对照设计板 `pg_sat_operation` + `.s9-so-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `sat_operation_modern.spec.ts` 断言 30 段正文逐字命中（三语走知识库词典）、过境窗 / 航前条 / 读数 / 六拍 / 镜像台 / 方向屏 / 礼仪结构与顺序；`s9-` 类名 0 个、页内按钮 0 个、面板脚注 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、脚注与来源常量名全部未进产品；页面文本扫描 0 命中 |
+| 方向屏铺满与重绘 | 通过（§13.1）/ 用户反馈 | 1020px 下方向屏盒宽 942 == 面板正文宽、SVG 924 × 220、viewBox 960.7 × 228；e2e 12 档断言 viewBox 宽按盒子比例重绘、横纵等比、高度按断点封顶 |
+| 镜像条重绘 | 通过 | e2e 12 档断言 CSS 高度 210 / 190 / 170 / 140、viewBox 宽按盒子比例重绘、横纵等比、`<480` 8 个 text 全部隐藏且图例保留 |
+| 无障碍 | 通过 | 过境窗 / 镜像条 / 方向屏 `role="img"` + 三语 `aria-label`；装饰网格 / 箭头 / 字形 `aria-hidden`；读法 / 相位 / 读数带均有列表语义；axe 5 组 0 违规 |
+| 中文最小字号 | 通过 | 汉字叶子渲染字号 ≥ 12px（zh 七档复测 12px；en / es 无汉字残留）；纯编号 / 英文微标按设计字号 |
+| 性能 | 通过 | 首帧只挂页头 / 航前条 / 读数 / 01，02–04 各包 `Deferred`（占位 44.5 / 36.5 / 22rem ≤ 三语实测下限 721 / 595 / 369px）；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过 | zh / en / es × 9–12 档零横向溢出、无裁切；原地切换语言同步更新（390） |
+| 门禁 | 见 §11.1 / §14 | `cargo make fmt-check check-ui check-structure i18n-pack i18n-check e2e-check press-check` 与 `cargo make ci` |
+
+### 13.1 审核修复（2026-12-30）
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| SO-1 | P1 · 用户反馈 / 版式 | 1020px 容器宽度下「03 多普勒补偿 / DOPPLER TRACK」方向屏没有占满宽度、没有重绘：页头范围说明与方向屏盒共用 `.md-so-scope`，页头的 `max-width: 92ch` 与 flex 规则污染了方向屏盒 | `pages/sat_operation/modern/head.rs`、`112-sat-operation.css`、`e2e/tests/sat_operation_modern.spec.ts` | **已修复**：页头范围说明改为 `.md-so-bound` / `.md-so-bound-label` / `.md-so-bound-text`；方向屏在单列时铺满面板正文（1020px 盒宽 942、SVG 924、viewBox 960.7 × 228）；`modern-classes.md` 同步 109 个 `md-so-*` 类 |
+| SO-2 | P2 · 过境窗测量错位 | 页头过境窗按容器 `clientWidth`（含 8px 左右内距）重绘，viewBox 宽 333.59 与 SVG 实际宽 342 不一致 | `pages/sat_operation/modern/pass_svg.rs` | **已修复**：改 `use_svg_width` 观察 SVG 自身宽度，1440 下 viewBox 保持 320 × 164 |
+| SO-3 | P2 · 中文释义重复 | `so-readout-strings`「原文条目」与 `ai-readout-records` 冲突 | 三语词条 | **已修复**：改为「文本条目」；`i18n-check` 通过 |
+
+以上为设计自检记录与修复追踪；最终门禁见 §14。复审（第二轮）见 §15。
+
+<a id="review-2"></a>
+## 14. 终检记录（2026-12-30）
+
+- `cargo make fmt-check`、`check-ui`、`check-structure`（7,257 个 `md-*` 类）、`i18n-pack`、`i18n-check`、`e2e-check`、`press-check` 通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/sat_operation_modern.spec.ts` 13 项全绿（含 1020px 方向屏铺满与重绘、12 档版式、三语、Deferred 占位、axe、像素风冒烟）。
+- `cargo make ci`：静态门禁与 release 前端构建通过；主包 wasm raw 14,080,014 → **14,135,112 B**、br 3,491,737 → **3,503,559 B**（+11,822 B；预算 3,498,000 → 3,520,000 B，余 16,441 B ≈ 0.47%）；样式表 raw 2,230,717 → **2,255,318 B**、br 177,979 → **179,535 B**（+1,556 B；预算 180,000 B 不变，余 465 B ≈ 0.26%）；JS 胶水 br 16,831 → **16,819 B**；`sw.js` br 5,327 → **5,317 B**；`decode-worker.js` br 2,896 B 不变；详细口径与上调理由见 [performance.md](../../engineering/performance.md) §5.2。
+
+<a id="review-3"></a>
+## 15. 复审与修复记录（2026-12-30）
+
+> 对象：本轮 `/sat-operation` 未提交变更（53 个文件，含暂存区）。以源码对照设计板 `pg_sat_operation.js` / `.s9-so-*` / `responsive-svg.js` 与 [modern.md](../../ui/modern.md) §5.3、[s9-product-copy-cleanup.md](s9-product-copy-cleanup.md)；行为核实跑在 3000 端口开发服。
+
+**审核结论**：P1 0 项、P2 0 项、P3 6 项；6 项已在本轮全部修复并复跑门禁，无阻断项。
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| SO-4 | P3 · 未登记偏离 / 视觉 | `<720` 2 列读数带第 4 格缺左分隔线（`<1024` 的 `nth-child(4) { border-left: 0 }` 在 2 列未复位；设计板同源同缺陷） | `112-sat-operation.css`、`page-specific.css`（720 段与 mobile 预览）、press 快照、e2e | **已修复**：`<720` 补回 `nth-child(4)` 左边线，同步设计板并 `press.mjs build` 重建快照；e2e 12 档断言读数格竖分隔线 `<720` `0/1/0/1/0`、`720–1023` `0/1/1/0/1`、`≥1024` `0/1/1/1/1` |
+| SO-5 | P3 · 未登记偏离 | `.md-so-pass` / `.md-so-preflight` 圆角用 `--md-r-ctl` 8px，设计板为 `--r2` 6px（其它卡均 `--md-r-sm`） | `112-sat-operation.css` | **已修复**：改 `--md-r-sm`；e2e 断言过境窗 / 航前条圆角 6px |
+| SO-6 | P3 · i18n 一致性 | 相位名「通联」复用 `contest.analysis-qsos`（en 为分析表头 `QSOs`），同页英文 meta / aria / 副说明写 `QSO`；受中文释义唯一约束不能另建 zh 为「通联」的词条 | 三语 `knowledge.json`；口径登记见 §11 / §12.1 | **已修复**：英文副本 `so-steps-meta` / `so-phasebar-aria` / `so-readout-steps-sub` 统一写作 `QSOs` |
+| SO-7 | P3 · 规范 / i18n | 四个面板标题在 Rust 里拼 `"01 "` 与英文后缀，整条标题不可本地化（相邻页整条入词条） | `labels.rs`、三语 `knowledge.json`、`tests.rs`、e2e | **已修复**：新增 `knowledge.so-steps-title` / `so-invert-title` / `so-doppler-title` / `so-etiquette-title`（三语），`labels.rs` 改 `t(key)`；e2e 按整条词条断言 |
+| SO-8 | P3 · 文档 | CSS 头注释与 `performance.md` 把过境窗观察 hook 写成 `use_box_width`，实际 `pass_svg.rs` 用 `use_svg_width` | `112-sat-operation.css`、`performance.md` | **已修复**：两处改 `use_svg_width` |
+| SO-9 | P3 · 文档计数 | `modern.md` §3 仍写设计板 §3.8「共登记 27 项」（现 29）；§11 / `performance.md` 写「新增…6 条单测」（实为 5 条新增 / 合计 6 项）；`knowledge.so-*` 词条数 91 → 95 | `modern.md`、`performance.md`、`ROADMAP.md`、本文 §11–§12 | **已修复**：计数与措辞同步（29 项、5 条新增单测、95 条词条） |
+
+**已核对通过项（摘要）**：结构与文案 1:1（30 段正文、5 项派生读数、页头 5 组计数、相位条 1 : 2 : 2 : 1、6 步骤卡、镜像条 + 2 模式 + 3 规则、方向屏 + 三站注记 + 4 要点、2 × 2 礼仪、唯一外链 `/satellites`、无按钮 / 输入 / 脚注 / `s9-` 类名）；过境窗几何与 `drawSoPass` 逐点一致，镜像条 / 方向屏几何与 `drawSoMirror` / `drawSoDoppler` 一致（卫星 16 × 14、圆点 / 箭头不缩放、`<480` 隐藏镜像图内文字）；设计期说明文字零残留、读图提示全保留；纯代码摘词不走词条、含汉字摘词 39 条一一映射；无存储 / 请求，`inner_html` 只写数值几何；首帧只挂页头 / 航前条 / 读数 / 01，02–04 各包 `Deferred`（占位 712 / 584 / 352 ≤ 实测 721 / 595 / 369px）。
+
+**修复后验证（2026-12-30 复跑）**：
+
+- `cargo fmt --all --check` 通过；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- `cargo test -p ham-web-core --lib sat_operation` 6/6、`page_head_svg::tests::so_` 3/3 通过；`cargo test -p ham-web-app sat_operation` 6/6 通过。
+- `i18n-pack`（en / es 各 10,792 条）+ `check-i18n` 通过（key 集合一致、中文释义唯一、无死条目、运行时包一致）；`check-ui`、`check-structure`（7,257 个 `md-*` 类）、`check-e2e`（527 条）、`press.mjs check`（197 条清单 / 185 份页面样式）通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/sat_operation_modern.spec.ts` 13 项全绿（40.8s）；新增断言：读数格竖分隔线（12 档）、过境窗 / 航前条圆角 6px、面板标题整条词条（三语）。
+- 未复跑：`cargo make ci` / `build-web` / `size-check`（review 阶段不重复跑全量门禁）。本轮改动为 CSS 两处圆角数值 + `<720` 一条分隔线规则、4 条整条标题词条 + 3 条英文副本、文档与 e2e 断言；样式表 / wasm 体积基线需在收口 `cargo make ci` 后核对 `perf-budget.json` 与 `performance.md` §5.2。

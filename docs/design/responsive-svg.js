@@ -1171,6 +1171,80 @@ window.HAM_RESPONSIVE_SVG = (() => {
   <text class="s9-so-pass-lab s9-so-pass-lab--sat" x="${f(cx)}" y="28" text-anchor="middle">SAT</text>`;
   };
 
+  // 卫星通联操作 · 倒置镜像条：按元素盒子宽高比横向重绘（viewBox 高 210），卫星保持原尺寸居中。
+  const drawSoMirror = (vw) => {
+    const k = vw / 760;
+    const fx = (x) => f(x * k);
+    const left = fx(64);
+    const right = fx(696);
+    const cx = vw / 2;
+    const gridH = [42, 82, 122, 162].map((y) => `M${fx(40)} ${y}H${fx(720)}`).join('');
+    const gridV = [120, 260, 400, 540, 680].map((x) => `M${fx(x)} 26V184`).join('');
+    const ticksTop = [64, 222, 380, 538, 696].map((x) => `M${fx(x)} 56v6`).join('');
+    const ticksBottom = [64, 222, 380, 538, 696].map((x) => `M${fx(x)} 150v6`).join('');
+    const map = `M${fx(650)} 62L${fx(380)} 92L${fx(110)} 150M${fx(110)} 62L${fx(380)} 118L${fx(650)} 150`;
+    return `
+  <g class="s9-so-mirror-grid" aria-hidden="true">
+    <path d="${gridH}"></path>
+    <path d="${gridV}"></path>
+  </g>
+  <path class="s9-so-mirror-axis s9-so-mirror-axis--tx" d="M${left} 62H${right}M${f(right - 8)} 56l8 6-8 6" aria-hidden="true"></path>
+  <path class="s9-so-mirror-axis s9-so-mirror-axis--rx" d="M${right} 150H${left}M${f(left + 8)} 144l-8 6 8 6" aria-hidden="true"></path>
+  <g class="s9-so-mirror-ticks" aria-hidden="true">
+    <path d="${ticksTop}"></path>
+    <path d="${ticksBottom}"></path>
+  </g>
+  <path class="s9-so-mirror-map" d="${map}" aria-hidden="true"></path>
+  <g class="s9-so-mirror-sat" aria-hidden="true">
+    <rect x="${f(cx - 8)}" y="98" width="16" height="14" rx="1"></rect>
+    <rect x="${f(cx - 26)}" y="100" width="14" height="10" rx="1"></rect>
+    <rect x="${f(cx + 12)}" y="100" width="14" height="10" rx="1"></rect>
+  </g>
+  <text class="s9-so-mirror-lab s9-so-mirror-lab--tx" x="${left}" y="38" text-anchor="start">UPLINK · USB</text>
+  <text class="s9-so-mirror-lab s9-so-mirror-lab--rx" x="${right}" y="190" text-anchor="end">DOWNLINK · LSB</text>
+  <text class="s9-so-mirror-end" x="${left}" y="48" text-anchor="start">LOW</text>
+  <text class="s9-so-mirror-end" x="${right}" y="48" text-anchor="end">HIGH</text>
+  <text class="s9-so-mirror-end" x="${left}" y="178" text-anchor="start">LOW</text>
+  <text class="s9-so-mirror-end" x="${right}" y="178" text-anchor="end">HIGH</text>
+  <text class="s9-so-mirror-mid" x="${f(cx)}" y="82" text-anchor="middle">HIGH ↔ LOW</text>
+  <text class="s9-so-mirror-mid" x="${f(cx)}" y="146" text-anchor="middle">INVERT</text>`;
+  };
+
+  // 卫星通联操作 · 多普勒方向屏：按元素盒子宽高比横向重绘（viewBox 高 228），三站与注记在 HTML。
+  const drawSoDoppler = (vw) => {
+    const k = vw / 420;
+    const fx = (x) => f(x * k);
+    const x0 = fx(30);
+    const x1 = fx(400);
+    const mid = fx(215);
+    const gridH = [40, 80, 120, 160, 200].map((y) => `M${x0} ${y}H${x1}`).join('');
+    const gridV = [30, 92, 154, 216, 278, 340, 400].map((x) => `M${fx(x)} 40V200`).join('');
+    const curve = `M${fx(30)} 56C${fx(92)} 72 ${fx(130)} 94 ${fx(180)} 112C${fx(230)} 130 ${fx(292)} 150 ${fx(400)} 178`;
+    return `
+  <g class="s9-so-dop-grid" aria-hidden="true">
+    <path d="${gridH}"></path>
+    <path d="${gridV}"></path>
+  </g>
+  <path class="s9-so-dop-zero" d="M${x0} 120H${x1}" aria-hidden="true"></path>
+  <path class="s9-so-dop-axis" d="M${x0} 40V200M${x0} 200H${x1}" aria-hidden="true"></path>
+  <path class="s9-so-dop-curve" d="${curve}" aria-hidden="true"></path>
+  <g class="s9-so-dop-marks" aria-hidden="true">
+    <circle cx="${x0}" cy="56" r="3.5"></circle>
+    <circle cx="${mid}" cy="120" r="3.5"></circle>
+    <circle cx="${x1}" cy="178" r="3.5"></circle>
+  </g>
+  <g class="s9-so-dop-guides" aria-hidden="true">
+    <path d="M${x0} 56V200M${mid} 120V200M${x1} 178V200"></path>
+  </g>
+  <path class="s9-so-dop-arrow" d="M${f(x0 + 10)} 64l-4 10h8zM${f(x1 - 10)} 170l-4-10h8z" aria-hidden="true"></path>
+  <text class="s9-so-dop-lab" x="${x0}" y="34" text-anchor="start">+</text>
+  <text class="s9-so-dop-lab" x="${mid}" y="110" text-anchor="middle">0</text>
+  <text class="s9-so-dop-lab" x="${x1}" y="194" text-anchor="end">−</text>
+  <text class="s9-so-dop-station" x="${x0}" y="222" text-anchor="start">AOS</text>
+  <text class="s9-so-dop-station" x="${mid}" y="222" text-anchor="middle">TCA</text>
+  <text class="s9-so-dop-station" x="${x1}" y="222" text-anchor="end">LOS</text>`;
+  };
+
   // VNA 双端口台：P1 锚左、P2 锚右、DUT 居中，盒宽不变，只拉伸三条路径线。
   const drawVnaBench = (vw) => {
     const p2X = vw - 66;
@@ -1675,6 +1749,8 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-flt-curve.s9-flt-curve--mini', vw: 220, vh: 96, fit: 'box', draw: scaleX(220, { keepArcs: true }) },
     { sel: '.s9-mlab-chart-svg', vw: 560, vh: 312, fit: 'box', draw: scaleX(560, { keepArcs: true }) },
     { sel: '.s9-pws-trace svg', vw: 116, vh: 26, fit: 'box', draw: scaleX(116) },
+    { sel: '.s9-so-mirror-svg', vw: 760, vh: 210, fit: 'box', draw: drawSoMirror },
+    { sel: '.s9-so-dop-svg', vw: 420, vh: 228, fit: 'box', draw: drawSoDoppler },
   ];
 
   const specOf = (el) => specs.find((spec) => el.matches(spec.sel));

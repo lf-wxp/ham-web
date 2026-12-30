@@ -320,7 +320,7 @@ S9.soMirror = () => `<svg class="s9-so-mirror-svg" viewBox="0 0 760 210" role="i
 
 /* ---------- 03 多普勒方向屏：偏高 → 归零 → 偏低 ----------
    曲线只画方向；刻度不表示真实 Hz，±3～5 kHz 是原文给出的 FM 补偿范围。 */
-S9.soDoppler = () => `<svg class="s9-so-dop-svg" viewBox="0 0 420 250" role="img" aria-label="多普勒方向示意：AOS 偏高，TCA 归零，LOS 偏低。曲线只画方向，不表示真实 Hz 数值；FM 的 ±3～5 kHz 是原文给出的补偿范围。">
+S9.soDoppler = () => `<svg class="s9-so-dop-svg" viewBox="0 0 420 228" role="img" aria-label="多普勒方向示意：AOS 偏高，TCA 归零，LOS 偏低。曲线只画方向，不表示真实 Hz 数值；FM 的补偿范围 ±3～5 kHz。">
   <g class="s9-so-dop-grid" aria-hidden="true">
     <path d="M30 40H400M30 80H400M30 120H400M30 160H400M30 200H400"></path>
     <path d="M30 40V200M92 40V200M154 40V200M216 40V200M278 40V200M340 40V200M400 40V200"></path>
@@ -343,9 +343,6 @@ S9.soDoppler = () => `<svg class="s9-so-dop-svg" viewBox="0 0 420 250" role="img
   <text class="s9-so-dop-station" x="30" y="222" text-anchor="start">AOS</text>
   <text class="s9-so-dop-station" x="215" y="222" text-anchor="middle">TCA</text>
   <text class="s9-so-dop-station" x="400" y="222" text-anchor="end">LOS</text>
-  <text class="s9-so-dop-note" x="30" y="240" text-anchor="start">偏高 · 向上微调</text>
-  <text class="s9-so-dop-note" x="215" y="240" text-anchor="middle">归零 · 标称</text>
-  <text class="s9-so-dop-note" x="400" y="240" text-anchor="end">偏低 · 向下微调</text>
 </svg>`;
 
 /* ---------- 04 礼仪字形：三样 / 让台 / 双工 / 八木 ---------- */
@@ -538,7 +535,12 @@ S9.B.pg_sat_operation = () => {
       <div class="s9-so-scope">
         <div class="s9-so-scope-head"><span>方向屏 / SHIFT</span><span class="s9-mono">DIRECTION ONLY</span></div>
         <div class="s9-so-scope-body">${S9.soDoppler()}</div>
-        <p class="s9-so-figure-note">曲线只画偏高 → 归零 → 偏低的方向；刻度不表示真实 Hz 值，±3～5 kHz 是原文给出的 FM 补偿范围。</p>
+        <div class="s9-so-dop-notes" role="list" aria-label="多普勒三站读法：偏高 · 向上微调，归零 · 标称，偏低 · 向下微调">
+          <span role="listitem">偏高 · 向上微调</span>
+          <span role="listitem">归零 · 标称</span>
+          <span role="listitem">偏低 · 向下微调</span>
+        </div>
+        <p class="s9-so-figure-note">曲线只画偏高 → 归零 → 偏低的方向；刻度不表示真实 Hz 值；FM 补偿范围 ±3～5 kHz。</p>
       </div>
       <div class="s9-so-dop-list" role="list" aria-label="多普勒补偿四条">${S9.SO_DOPPLER.map(S9.soDop).join('')}</div>
     </div>

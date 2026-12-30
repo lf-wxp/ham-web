@@ -3419,6 +3419,302 @@ pub fn mob_pin_percent(x: f64, y: f64, view_width: f64) -> (f64, f64) {
   ((x + dx) / vw * 100.0, y / MOB_MAP_VIEW_HEIGHT * 100.0)
 }
 
+// ---------------------------------------------------------------------------
+// 卫星通联操作：页头过境窗 / 倒置镜像条 / 多普勒方向屏
+// ---------------------------------------------------------------------------
+
+/// 过境窗原稿 viewBox 宽高（与设计板 `.s9-so-pass-svg` 一致）。
+pub const SO_PASS_VIEW_WIDTH: f64 = 320.0;
+/// 过境窗原稿 viewBox 高度。
+pub const SO_PASS_VIEW_HEIGHT: f64 = 164.0;
+/// 过境窗显示高度上限（设计板 `responsive-svg.js` 同值）。
+pub const SO_PASS_MAX_HEIGHT: f64 = 176.0;
+
+/// 页头过境窗：AOS → TCA → LOS 弧线与地面站虚线。
+///
+/// 只画相位与指向关系：卫星从左侧 AOS 升起，经过最高点 TCA，在右侧 LOS 落下；
+/// 不标时间、仰角、轨道或频点。窄屏按容器宽度横向展开弧线与网格，卫星 / 地面站
+/// 图标与标签保持原尺寸。
+#[must_use]
+pub fn so_pass_geometry(display_width: f64) -> SvgFitGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    SO_PASS_VIEW_WIDTH,
+    SO_PASS_VIEW_HEIGHT,
+    SO_PASS_MAX_HEIGHT,
+  );
+  let k = (vw - 64.0) / 256.0;
+  let ax = |x: f64| 32.0 + (x - 32.0) * k;
+  let cx = vw / 2.0;
+  let right = vw - 16.0;
+  let x_l = ax(40.0);
+  let sat_dx = cx - 160.0;
+  let h_grid = [24.0, 52.0, 80.0, 108.0, 132.0]
+    .iter()
+    .map(|y| format!("M16 {y}H{}", num(right)))
+    .collect::<Vec<_>>()
+    .join("");
+  let v_grid = [40.0, 88.0, 136.0, 184.0, 232.0, 280.0]
+    .iter()
+    .map(|x| format!("M{} 16V148", num(ax(*x))))
+    .collect::<Vec<_>>()
+    .join("");
+  let aos_x = num(ax(32.0));
+  let los_x = num(vw - 32.0);
+  let markup = format!(
+    concat!(
+      r#"<path class="md-so-pass-grid" d="{h_grid}{v_grid}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-pass-horizon" d="M16 132H{right}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-pass-arc" d="M{aos_x} 132C{c1} 22 {c2} 22 {los_x} 132" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-pass-link" d="M{l1} 128L{cx} 44M{cx} 44L{l2} 128" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-pass-station" d="M{x_l} 132v-9M{x_l_left} 132h20M{x_l} 123l-7-7M{x_l} 123l7-7" aria-hidden="true"></path>"#,
+      r#"<rect class="md-so-pass-sat" x="{sat_main}" y="34" width="12" height="10" rx="1" aria-hidden="true"></rect>"#,
+      r#"<rect class="md-so-pass-sat-panel" x="{sat_left}" y="36" width="11" height="6" rx="1" aria-hidden="true"></rect>"#,
+      r#"<rect class="md-so-pass-sat-panel" x="{sat_right}" y="36" width="11" height="6" rx="1" aria-hidden="true"></rect>"#,
+      r#"<text class="md-so-pass-lab" x="{aos_x}" y="152" text-anchor="start">AOS</text>"#,
+      r#"<text class="md-so-pass-lab" x="{los_x}" y="152" text-anchor="end">LOS</text>"#,
+      r#"<text class="md-so-pass-lab md-so-pass-lab--mid" x="{cx}" y="66" text-anchor="middle">TCA</text>"#,
+      r#"<text class="md-so-pass-lab md-so-pass-lab--sat" x="{cx}" y="28" text-anchor="middle">SAT</text>"#,
+    ),
+    h_grid = h_grid,
+    v_grid = v_grid,
+    right = num(right),
+    aos_x = aos_x,
+    los_x = los_x,
+    c1 = num(ax(90.0)),
+    c2 = num(ax(230.0)),
+    l1 = num(ax(46.0)),
+    l2 = num(ax(274.0)),
+    cx = num(cx),
+    x_l = num(x_l),
+    x_l_left = num(x_l - 10.0),
+    sat_main = num(154.0 + sat_dx),
+    sat_left = num(140.0 + sat_dx),
+    sat_right = num(169.0 + sat_dx),
+  );
+  SvgFitGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(SO_PASS_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+/// 倒置镜像条原稿 viewBox 宽高（与设计板 `.s9-so-mirror-svg` 一致）。
+pub const SO_MIRROR_VIEW_WIDTH: f64 = 760.0;
+/// 倒置镜像条原稿 viewBox 高度。
+pub const SO_MIRROR_VIEW_HEIGHT: f64 = 210.0;
+
+/// 按元素盒子宽高比换算 viewBox 宽度（高度保持原稿高度）；尺寸无效时回落原宽。
+fn box_fit_width(
+  display_width: f64,
+  display_height: f64,
+  base_width: f64,
+  view_height: f64,
+) -> f64 {
+  if !display_width.is_finite()
+    || !display_height.is_finite()
+    || display_width <= 0.0
+    || display_height <= 0.0
+    || base_width <= 0.0
+    || view_height <= 0.0
+  {
+    return base_width;
+  }
+  let vw = view_height * display_width / display_height;
+  if vw.is_finite() && vw > 0.0 {
+    vw
+  } else {
+    base_width
+  }
+}
+
+/// 倒置镜像条：上行 USB / 下行 LSB 两条频率轴与交叉映射。
+///
+/// 两条轴都按 LOW → HIGH 画；交叉虚线经过中间的卫星，表示上行高的一端对应下行低的一端。
+/// 按元素实际宽高比横向展开：网格、刻度与交叉线拉宽，卫星图标保持原尺寸居中，
+/// 标签字号不变；不标具体频率、卫星编号或调谐读数。
+#[must_use]
+pub fn so_mirror_geometry(display_width: f64, display_height: f64) -> SvgFitGeometry {
+  let vw = box_fit_width(
+    display_width,
+    display_height,
+    SO_MIRROR_VIEW_WIDTH,
+    SO_MIRROR_VIEW_HEIGHT,
+  );
+  let k = vw / SO_MIRROR_VIEW_WIDTH;
+  let fx = |x: f64| x * k;
+  let left = fx(64.0);
+  let right = fx(696.0);
+  let cx = vw / 2.0;
+  let grid_h = [42.0, 82.0, 122.0, 162.0]
+    .iter()
+    .map(|y| format!("M{} {y}H{}", num(fx(40.0)), num(fx(720.0))))
+    .collect::<Vec<_>>()
+    .join("");
+  let grid_v = [120.0, 260.0, 400.0, 540.0, 680.0]
+    .iter()
+    .map(|x| format!("M{} 26V184", num(fx(*x))))
+    .collect::<Vec<_>>()
+    .join("");
+  let ticks_top = [64.0, 222.0, 380.0, 538.0, 696.0]
+    .iter()
+    .map(|x| format!("M{} 56v6", num(fx(*x))))
+    .collect::<Vec<_>>()
+    .join("");
+  let ticks_bottom = [64.0, 222.0, 380.0, 538.0, 696.0]
+    .iter()
+    .map(|x| format!("M{} 150v6", num(fx(*x))))
+    .collect::<Vec<_>>()
+    .join("");
+  let tx_axis = format!(
+    "M{} 62H{}M{} 56l8 6-8 6",
+    num(left),
+    num(right),
+    num(right - 8.0)
+  );
+  let rx_axis = format!(
+    "M{} 150H{}M{} 144l-8 6 8 6",
+    num(right),
+    num(left),
+    num(left + 8.0)
+  );
+  let map = format!(
+    "M{} 62L{} 92L{} 150M{} 62L{} 118L{} 150",
+    num(fx(650.0)),
+    num(fx(380.0)),
+    num(fx(110.0)),
+    num(fx(110.0)),
+    num(fx(380.0)),
+    num(fx(650.0))
+  );
+  let markup = format!(
+    concat!(
+      r#"<path class="md-so-mirror-grid" d="{grid_h}{grid_v}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-mirror-axis md-so-mirror-axis--tx" d="{tx_axis}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-mirror-axis md-so-mirror-axis--rx" d="{rx_axis}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-mirror-ticks" d="{ticks_top}{ticks_bottom}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-mirror-map" d="{map}" aria-hidden="true"></path>"#,
+      r#"<rect class="md-so-mirror-sat-main" x="{sat_main}" y="98" width="16" height="14" rx="1" aria-hidden="true"></rect>"#,
+      r#"<rect class="md-so-mirror-sat" x="{sat_left}" y="100" width="14" height="10" rx="1" aria-hidden="true"></rect>"#,
+      r#"<rect class="md-so-mirror-sat" x="{sat_right}" y="100" width="14" height="10" rx="1" aria-hidden="true"></rect>"#,
+      r#"<text class="md-so-mirror-lab md-so-mirror-lab--tx" x="{left}" y="38" text-anchor="start">UPLINK · USB</text>"#,
+      r#"<text class="md-so-mirror-lab md-so-mirror-lab--rx" x="{right}" y="190" text-anchor="end">DOWNLINK · LSB</text>"#,
+      r#"<text class="md-so-mirror-end" x="{left}" y="48" text-anchor="start">LOW</text>"#,
+      r#"<text class="md-so-mirror-end" x="{right}" y="48" text-anchor="end">HIGH</text>"#,
+      r#"<text class="md-so-mirror-end" x="{left}" y="178" text-anchor="start">LOW</text>"#,
+      r#"<text class="md-so-mirror-end" x="{right}" y="178" text-anchor="end">HIGH</text>"#,
+      r#"<text class="md-so-mirror-mid" x="{cx}" y="82" text-anchor="middle">HIGH ↔ LOW</text>"#,
+      r#"<text class="md-so-mirror-mid" x="{cx}" y="146" text-anchor="middle">INVERT</text>"#,
+    ),
+    grid_h = grid_h,
+    grid_v = grid_v,
+    tx_axis = tx_axis,
+    rx_axis = rx_axis,
+    ticks_top = ticks_top,
+    ticks_bottom = ticks_bottom,
+    map = map,
+    sat_main = num(cx - 8.0),
+    sat_left = num(cx - 26.0),
+    sat_right = num(cx + 12.0),
+    left = num(left),
+    right = num(right),
+    cx = num(cx),
+  );
+  SvgFitGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(SO_MIRROR_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+/// 多普勒方向屏原稿 viewBox 宽高（与设计板 `.s9-so-dop-svg` 一致，去掉图下注记行）。
+pub const SO_DOPPLER_VIEW_WIDTH: f64 = 420.0;
+/// 多普勒方向屏原稿 viewBox 高度。
+pub const SO_DOPPLER_VIEW_HEIGHT: f64 = 228.0;
+
+/// 多普勒方向屏：偏高 → 归零 → 偏低与 AOS / TCA / LOS 三站。
+///
+/// 曲线只画方向；刻度不表示真实 Hz 值。按元素宽高比横向展开：网格、曲线与导引线拉宽，
+/// 站标圆点与箭头保持原尺寸，标签字号不变。
+#[must_use]
+pub fn so_doppler_geometry(display_width: f64, display_height: f64) -> SvgFitGeometry {
+  let vw = box_fit_width(
+    display_width,
+    display_height,
+    SO_DOPPLER_VIEW_WIDTH,
+    SO_DOPPLER_VIEW_HEIGHT,
+  );
+  let k = vw / SO_DOPPLER_VIEW_WIDTH;
+  let fx = |x: f64| x * k;
+  let x0 = fx(30.0);
+  let x1 = fx(400.0);
+  let mid = fx(215.0);
+  let grid_h = [40.0, 80.0, 120.0, 160.0, 200.0]
+    .iter()
+    .map(|y| format!("M{} {y}H{}", num(x0), num(x1)))
+    .collect::<Vec<_>>()
+    .join("");
+  let grid_v = [30.0, 92.0, 154.0, 216.0, 278.0, 340.0, 400.0]
+    .iter()
+    .map(|x| format!("M{} 40V200", num(fx(*x))))
+    .collect::<Vec<_>>()
+    .join("");
+  let zero = format!("M{} 120H{}", num(x0), num(x1));
+  let axis = format!("M{} 40V200M{} 200H{}", num(x0), num(x0), num(x1));
+  let curve = format!(
+    "M{} 56C{} 72 {} 94 {} 112C{} 130 {} 150 {} 178",
+    num(fx(30.0)),
+    num(fx(92.0)),
+    num(fx(130.0)),
+    num(fx(180.0)),
+    num(fx(230.0)),
+    num(fx(292.0)),
+    num(fx(400.0))
+  );
+  let guides = format!(
+    "M{} 56V200M{} 120V200M{} 178V200",
+    num(x0),
+    num(mid),
+    num(x1)
+  );
+  let arrows = format!(
+    "M{} 64l-4 10h8zM{} 170l-4-10h8z",
+    num(x0 + 10.0),
+    num(x1 - 10.0)
+  );
+  let markup = format!(
+    concat!(
+      r#"<path class="md-so-dop-grid" d="{grid_h}{grid_v}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-dop-zero" d="{zero}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-dop-axis" d="{axis}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-dop-curve" d="{curve}" aria-hidden="true"></path>"#,
+      r#"<circle class="md-so-dop-mark md-so-dop-mark--aos" cx="{x0}" cy="56" r="3.5" aria-hidden="true"></circle>"#,
+      r#"<circle class="md-so-dop-mark md-so-dop-mark--tca" cx="{mid}" cy="120" r="3.5" aria-hidden="true"></circle>"#,
+      r#"<circle class="md-so-dop-mark md-so-dop-mark--los" cx="{x1}" cy="178" r="3.5" aria-hidden="true"></circle>"#,
+      r#"<path class="md-so-dop-guides" d="{guides}" aria-hidden="true"></path>"#,
+      r#"<path class="md-so-dop-arrow" d="{arrows}" aria-hidden="true"></path>"#,
+      r#"<text class="md-so-dop-lab" x="{x0}" y="34" text-anchor="start">+</text>"#,
+      r#"<text class="md-so-dop-lab" x="{mid}" y="110" text-anchor="middle">0</text>"#,
+      r#"<text class="md-so-dop-lab" x="{x1}" y="194" text-anchor="end">−</text>"#,
+      r#"<text class="md-so-dop-station" x="{x0}" y="222" text-anchor="start">AOS</text>"#,
+      r#"<text class="md-so-dop-station" x="{mid}" y="222" text-anchor="middle">TCA</text>"#,
+      r#"<text class="md-so-dop-station" x="{x1}" y="222" text-anchor="end">LOS</text>"#,
+    ),
+    grid_h = grid_h,
+    grid_v = grid_v,
+    zero = zero,
+    axis = axis,
+    curve = curve,
+    guides = guides,
+    arrows = arrows,
+    x0 = num(x0),
+    mid = num(mid),
+    x1 = num(x1),
+  );
+  SvgFitGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(SO_DOPPLER_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -5695,5 +5991,172 @@ mod tests {
     // 继续拉宽时标记向画面中央靠拢（比例趋近 50%）。
     let (wider_x, _) = mob_pin_percent(52.3, 128.4, 2000.0);
     assert!(wider_x > wide_x && wider_x < 50.0);
+  }
+
+  #[test]
+  fn so_pass_geometry_keeps_the_arc_and_caps_the_height() {
+    let base = so_pass_geometry(342.0);
+    assert_eq!(base.view_box, "0 0 320 164");
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-so-pass-arc" d="M32 132C90 22 230 22 288 132""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"M40 132v-9M30 132h20M40 123l-7-7M40 123l7-7"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<rect class="md-so-pass-sat" x="154" y="34" width="12" height="10" rx="1""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<text class="md-so-pass-lab" x="32" y="152" text-anchor="start">AOS</text>"#)
+    );
+    assert_eq!(so_pass_geometry(0.0), base);
+    assert_eq!(so_pass_geometry(f64::NAN), base);
+
+    // 宽到 700px：高度封顶 176，viewBox 宽 652.27，弧线两端与网格横向展开。
+    let wide = so_pass_geometry(700.0);
+    assert_eq!(wide.view_box, "0 0 652.27 164");
+    let vw: f64 = wide
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽")
+      .parse()
+      .expect("viewBox 宽是数字");
+    let height = 700.0 * SO_PASS_VIEW_HEIGHT / vw;
+    assert!((height - SO_PASS_MAX_HEIGHT).abs() < 0.01, "{height}");
+    assert!(wide.markup.contains(r#"H636.27"#));
+    assert!(wide.markup.contains(r#"text-anchor="end">LOS</text>"#));
+  }
+
+  #[test]
+  fn so_mirror_geometry_scales_horizontally_and_keeps_the_satellite() {
+    let base = so_mirror_geometry(SO_MIRROR_VIEW_WIDTH, SO_MIRROR_VIEW_HEIGHT);
+    assert_eq!(base.view_box, "0 0 760 210");
+    assert!(base.markup.contains(
+      r#"d="M40 42H720M40 82H720M40 122H720M40 162H720M120 26V184M260 26V184M400 26V184M540 26V184M680 26V184""#
+    ));
+    assert!(base.markup.contains(r#"d="M64 62H696M688 56l8 6-8 6""#));
+    assert!(base.markup.contains(r#"d="M696 150H64M72 144l-8 6 8 6""#));
+    assert!(
+      base
+        .markup
+        .contains(r#"d="M650 62L380 92L110 150M110 62L380 118L650 150""#)
+    );
+    assert!(base.markup.contains(
+      r#"<rect class="md-so-mirror-sat-main" x="372" y="98" width="16" height="14" rx="1""#
+    ));
+    assert!(
+      base.markup.contains(
+        r#"<rect class="md-so-mirror-sat" x="354" y="100" width="14" height="10" rx="1""#
+      )
+    );
+    assert_eq!(
+      so_mirror_geometry(0.0, 210.0),
+      so_mirror_geometry(760.0, 0.0)
+    );
+    assert_eq!(
+      so_mirror_geometry(f64::NAN, 210.0),
+      so_mirror_geometry(SO_MIRROR_VIEW_WIDTH, SO_MIRROR_VIEW_HEIGHT)
+    );
+
+    // 宽到 1100 × 210：viewBox 宽 1100，交叉线横向展开，卫星居中且尺寸不变。
+    let wide = so_mirror_geometry(1100.0, 210.0);
+    assert_eq!(wide.view_box, "0 0 1100 210");
+    assert!(wide.markup.contains(r#"d="M57.89 42H1042.11"#));
+    assert!(wide.markup.contains(
+      r#"<rect class="md-so-mirror-sat-main" x="542" y="98" width="16" height="14" rx="1""#
+    ));
+    assert!(
+      wide.markup.contains(
+        r#"<rect class="md-so-mirror-sat" x="524" y="100" width="14" height="10" rx="1""#
+      )
+    );
+    assert!(wide.markup.contains(
+      r#"<text class="md-so-mirror-mid" x="550" y="82" text-anchor="middle">HIGH ↔ LOW</text>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="92.63" y="38" text-anchor="start">UPLINK · USB</text>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="1007.37" y="190" text-anchor="end">DOWNLINK · LSB</text>"#)
+    );
+
+    // 窄屏（300 × 150）：viewBox 宽按盒子比例缩到 420，卫星保持 16 × 14。
+    let narrow = so_mirror_geometry(300.0, 150.0);
+    assert_eq!(narrow.view_box, "0 0 420 210");
+    assert!(narrow.markup.contains(
+      r#"<rect class="md-so-mirror-sat-main" x="202" y="98" width="16" height="14" rx="1""#
+    ));
+    assert_ne!(narrow.markup, base.markup);
+  }
+
+  #[test]
+  fn so_doppler_geometry_redraws_the_curve_and_keeps_round_marks() {
+    let base = so_doppler_geometry(SO_DOPPLER_VIEW_WIDTH, SO_DOPPLER_VIEW_HEIGHT);
+    assert_eq!(base.view_box, "0 0 420 228");
+    assert!(base.markup.contains(
+      r#"<path class="md-so-dop-curve" d="M30 56C92 72 130 94 180 112C230 130 292 150 400 178""#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-so-dop-mark md-so-dop-mark--aos" cx="30" cy="56" r="3.5""#)
+    );
+    assert!(
+      base.markup.contains(
+        r#"<circle class="md-so-dop-mark md-so-dop-mark--tca" cx="215" cy="120" r="3.5""#
+      )
+    );
+    assert!(
+      base.markup.contains(
+        r#"<circle class="md-so-dop-mark md-so-dop-mark--los" cx="400" cy="178" r="3.5""#
+      )
+    );
+    assert!(base.markup.contains(
+      r#"<text class="md-so-dop-station" x="30" y="222" text-anchor="start">AOS</text>"#
+    ));
+    assert!(!base.markup.contains("偏高"));
+    assert_eq!(
+      so_doppler_geometry(f64::NAN, 228.0),
+      so_doppler_geometry(SO_DOPPLER_VIEW_WIDTH, SO_DOPPLER_VIEW_HEIGHT)
+    );
+    assert_eq!(
+      so_doppler_geometry(420.0, 0.0),
+      so_doppler_geometry(SO_DOPPLER_VIEW_WIDTH, SO_DOPPLER_VIEW_HEIGHT)
+    );
+
+    // 宽到 900 × 228：viewBox 宽 900，曲线与三站按比例展开，圆半径与箭头不变。
+    let wide = so_doppler_geometry(900.0, 228.0);
+    assert_eq!(wide.view_box, "0 0 900 228");
+    assert!(wide.markup.contains(r#"cx="64.29" cy="56" r="3.5""#));
+    assert!(wide.markup.contains(r#"cx="460.71" cy="120" r="3.5""#));
+    assert!(wide.markup.contains(r#"cx="857.14" cy="178" r="3.5""#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"d="M64.29 56C197.14 72 278.57 94 385.71 112"#)
+    );
+    assert!(wide.markup.contains(r#"text-anchor="middle">TCA</text>"#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="857.14" y="222" text-anchor="end">LOS</text>"#)
+    );
+
+    // 盒子宽高比不同（300 × 200）：viewBox 宽按 228 × 300 / 200 = 342 换算。
+    let boxed = so_doppler_geometry(300.0, 200.0);
+    assert_eq!(boxed.view_box, "0 0 342 228");
   }
 }

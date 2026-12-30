@@ -309,7 +309,7 @@ S9.motion = {
 | `.s9-swl-scope-wave` | `0 0 240 48` | CSS 46px | 短波收听 |
 | `.s9-scope[data-scope] > svg` | `0 0 480 h` | 父级 `data-scope-h` | 示波波形卡（复习 / 组件板）；Pixel Press 同源重采样 |
 
-**页内重绘小图扩容（26 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。除远征的两条航线外，均用 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
+**页内重绘小图扩容（28 项）**：页内波形 / 曲线 / 图表 / 路径示意图原先 CSS 是 `width: 100%` / `max-width` + 固定高度，而 `viewBox` 保持设计比例、默认 `meet`，宽容器下会缩在盒子中间。除远征的两条航线外，均用 `{ sel, vw, vh, fit: 'box', draw: scaleX(vw, { keepArcs: true }) }`，`redraw` 按元素盒子宽高比换算 `viewBox` 宽度并沿 x 重排（圆弧半径、圆点、字号与描边不变）：
 
 | 选择器 | 原 `viewBox` | 所属页面板 |
 | --- | --- | --- |
@@ -336,8 +336,10 @@ S9.motion = {
 | `.s9-am-compare-glyph` | `0 0 96 44` | `pg_analog_modes` |
 | `.s9-flt-curve.s9-flt-curve--mini` | `0 0 220 96` | `pg_filters` |
 | `.s9-mlab-chart-svg` | `0 0 560 312` | `pg_measurement_lab`（掩盖曲线，等比锁盒） |
+| `.s9-so-mirror-svg` | `0 0 760 210` | `pg_sat_operation`（倒置镜像条：CSS 210 / 190 / 170 / 140px 四档；卫星保持 16 × 14 居中，标签 14 / 13 / 11px；`<480` 隐藏图内文字由三段图例承接） |
+| `.s9-so-dop-svg` | `0 0 420 228` | `pg_sat_operation`（多普勒方向屏：CSS 220 / 200 / 190px 三档；三站读法改为图下 HTML 注记行 `.s9-so-dop-notes`） |
 
-> 两表合计 39 个 `fit: 'box'` 选择器（上表 12 项、本表 27 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`、`.s9-anz-fig`、`.s9-anz-chart-svg`、`.s9-anz-sweep-svg`、`.s9-flt-curve--mini`、`.s9-mlab-chart-svg`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
+> 两表合计 41 个 `fit: 'box'` 选择器（上表 12 项、本表 29 项），S9 与 Pixel Press 共用；其中已随产品页落地的选择器（`.s9-mdt-wave`、`.s9-dcm-wave`、`.s9-dcm-const`、`.s9-dcm-fig`、`.s9-dsp-window-shape`、`.s9-prop-glyph`、`.s9-ms-trace-svg`、`.s9-pkt-glyph`、`.s9-eme-link-svg`、`.s9-eme-profile-svg`、`.s9-am-compare-glyph`、`.s9-anz-fig`、`.s9-anz-chart-svg`、`.s9-anz-sweep-svg`、`.s9-flt-curve--mini`、`.s9-mlab-chart-svg`、`.s9-so-mirror-svg`、`.s9-so-dop-svg`；`.s9-pkt-scope-wave` / `.s9-pkt-direct-wave` 见上表）以 `docs/ui/modern.md` §3「已落地的页内重绘示意小图」为准，不再计入待重构。
 
 **固定比例小图（16 项，`page-specific.css` 锁盒 + 居中）**：图标 / 符号 / 插图类直接铺满会拉变形，统一把 SVG 元素盒锁到 `viewBox` 自身比例（`width: 100%; max-width: 设计高度 × 宽高比; height: auto; margin-inline: auto`，或 `width: auto` + 固定高度 / 外层 flex 居中），几何不重绘、窄屏等比缩小；产品侧同步锁盒（见 `docs/ui/modern.md` §3「固定比例小图」）：
 
