@@ -3260,6 +3260,89 @@ pub fn mw_dish_geometry(display_width: f64) -> MwDishGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 车载 / 移动电台：页头整车安装图
+// ---------------------------------------------------------------------------
+
+/// 整车安装图原稿 viewBox 宽高（与设计板 `.s9-mob-car` 一致）。
+pub const MOB_MAP_VIEW_WIDTH: f64 = 380.0;
+/// 原稿 viewBox 高度。
+pub const MOB_MAP_VIEW_HEIGHT: f64 = 210.0;
+/// 显示高度上限：宽容器下车辆保持原尺寸居中，公路向两侧延长。
+pub const MOB_MAP_MAX_HEIGHT: f64 = 201.0;
+
+/// 整车安装图（车侧视 + 电源 / 射频 / 接地三条线 + 点火噪声波形）的重绘几何。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MobMapGeometry {
+  pub view_box: String,
+  pub markup: String,
+  /// 重绘后的 viewBox 宽度（标记的百分比位置按它换算）。
+  pub view_width: f64,
+}
+
+/// 整车安装图：车辆整体按原尺寸居中，公路随宽度延长。
+///
+/// 宽度未超过原稿比例（约 364px）时保持 380 × 210 原坐标系；更宽时按 201px 高度
+/// 上限重算 `viewBox` 宽度，车身与线路整体居中平移，公路从 6 延到右端；只画安装
+/// 位置与线路走向，不标线径、保险丝安培数、功率、频率或机型。
+#[must_use]
+pub fn mob_map_geometry(display_width: f64) -> MobMapGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    MOB_MAP_VIEW_WIDTH,
+    MOB_MAP_VIEW_HEIGHT,
+    MOB_MAP_MAX_HEIGHT,
+  );
+  let dx = (vw - MOB_MAP_VIEW_WIDTH) / 2.0;
+  let road_end = num(vw - 6.0);
+  let markup = format!(
+    concat!(
+      r#"<path class="md-mob-car-road" d="M6 196H{road_end}"></path>"#,
+      r#"<g transform="translate({dx} 0)">"#,
+      r#"<path class="md-mob-car-body" d="M24 178V142q0-12 14-14l50-8 44-34q8-7 20-7h84q13 0 22 8l46 33 40 8q14 2 14 14v36"></path>"#,
+      r#"<path class="md-mob-car-floor" d="M24 178h332"></path>"#,
+      r#"<path class="md-mob-car-window" d="M148 88h42v28h-78z"></path>"#,
+      r#"<path class="md-mob-car-window" d="M200 88h36l34 28h-70z"></path>"#,
+      r#"<circle class="md-mob-car-wheel" cx="94" cy="178" r="17"></circle>"#,
+      r#"<circle class="md-mob-car-wheel" cx="288" cy="178" r="17"></circle>"#,
+      r#"<path class="md-mob-car-antenna" d="M206 79V34"></path>"#,
+      r#"<circle class="md-mob-car-tip" cx="206" cy="31" r="3"></circle>"#,
+      r#"<path class="md-mob-car-plane" d="M176 79h60"></path>"#,
+      r#"<rect class="md-mob-car-rig" x="218" y="124" width="30" height="15" rx="2"></rect>"#,
+      r#"<path class="md-mob-car-feed" d="M218 131h-18v-52h6"></path>"#,
+      r#"<circle class="md-mob-car-choke" cx="200" cy="112" r="5"></circle>"#,
+      r#"<rect class="md-mob-car-battery" x="48" y="140" width="26" height="18" rx="2"></rect>"#,
+      r#"<path class="md-mob-car-fuse" d="M92 149h12"></path>"#,
+      r#"<path class="md-mob-car-power" d="M61 158v10h172v-29"></path>"#,
+      r#"<path class="md-mob-car-ground" d="M206 79q-18 17-38 33v38"></path>"#,
+      r#"<path class="md-mob-car-noise" d="M96 132l4-6 4 6 4-6 4 6"></path>"#,
+      r#"<path class="md-mob-car-earth" d="M160 150h16M163 154h10M166 158h4"></path>"#,
+      r#"</g>"#,
+    ),
+    road_end = road_end,
+    dx = num(dx),
+  );
+  MobMapGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(MOB_MAP_VIEW_HEIGHT)),
+    markup,
+    view_width: vw,
+  }
+}
+
+/// 标记在重绘后安装图上的百分比位置（`left` / `top`，0–100）。
+///
+/// 与车辆平移同一公式：`dx = (view_width - 380) / 2`；y 按原稿高度 210 换算。
+#[must_use]
+pub fn mob_pin_percent(x: f64, y: f64, view_width: f64) -> (f64, f64) {
+  let vw = if view_width.is_finite() && view_width >= MOB_MAP_VIEW_WIDTH {
+    view_width
+  } else {
+    MOB_MAP_VIEW_WIDTH
+  };
+  let dx = (vw - MOB_MAP_VIEW_WIDTH) / 2.0;
+  ((x + dx) / vw * 100.0, y / MOB_MAP_VIEW_HEIGHT * 100.0)
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -5403,5 +5486,96 @@ mod tests {
     let height = 1200.0 * MW_DISH_VIEW_HEIGHT / vw;
     assert!((height - 300.0).abs() < 0.01, "{height}");
     assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn mob_map_geometry_centres_the_car_and_extends_the_road_when_wide() {
+    // 窄于原稿比例：保持 380 × 210 原坐标系，车辆不平移。
+    let base = mob_map_geometry(360.0);
+    assert_eq!(base.view_box, "0 0 380 210");
+    assert_eq!(base.view_width, 380.0);
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mob-car-road" d="M6 196H374"></path>"#)
+    );
+    assert!(base.markup.contains(r#"<g transform="translate(0 0)">"#));
+    assert!(base.markup.contains(
+      r#"<rect class="md-mob-car-battery" x="48" y="140" width="26" height="18" rx="2"></rect>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mob-car-antenna" d="M206 79V34"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mob-car-ground" d="M206 79q-18 17-38 33v38"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mob-car-noise" d="M96 132l4-6 4 6 4-6 4 6"></path>"#)
+    );
+    assert_eq!(base.markup.matches("md-mob-car-window").count(), 2);
+    assert_eq!(base.markup.matches("md-mob-car-wheel").count(), 2);
+    assert_eq!(mob_map_geometry(0.0), base);
+    assert_eq!(mob_map_geometry(f64::NAN), base);
+    assert_eq!(mob_map_geometry(363.0).view_box, "0 0 380 210");
+
+    // 宽到 800px：高度封顶 201，viewBox 宽 835.82，车辆居中平移 227.91，公路延到右端。
+    let wide = mob_map_geometry(800.0);
+    assert_eq!(wide.view_box, "0 0 835.82 210");
+    assert!((wide.view_width - 835.82).abs() < 0.01);
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-mob-car-road" d="M6 196H829.82"></path>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<g transform="translate(227.91 0)">"#)
+    );
+    // 正形图元保持原尺寸：车轮半径、天线、电瓶矩形原样留在平移组内。
+    assert!(wide.markup.contains(r#"cx="94" cy="178" r="17""#));
+    assert!(wide.markup.contains(
+      r#"<rect class="md-mob-car-battery" x="48" y="140" width="26" height="18" rx="2"></rect>"#
+    ));
+    assert_ne!(wide.markup, base.markup);
+
+    // 高度封顶：显示宽度继续增大时渲染高度不超过 201px。
+    let wider = mob_map_geometry(1200.0);
+    let vw: f64 = wider
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽")
+      .parse()
+      .expect("viewBox 宽是数字");
+    let height = 1200.0 * MOB_MAP_VIEW_HEIGHT / vw;
+    assert!((height - MOB_MAP_MAX_HEIGHT).abs() < 0.01, "{height}");
+  }
+
+  #[test]
+  fn mob_pin_percent_follows_the_centred_translate() {
+    let (x, y) = mob_pin_percent(52.3, 128.4, 380.0);
+    approx(x, 52.3 / 380.0 * 100.0);
+    approx(y, 128.4 / 210.0 * 100.0);
+    // 视图宽度无效时回落到原稿 380 宽。
+    assert_eq!(mob_pin_percent(52.3, 128.4, 0.0), (x, y));
+    assert_eq!(mob_pin_percent(52.3, 128.4, f64::NAN), (x, y));
+
+    // 宽到 835.82：车辆平移 227.91，标记随车右移，纵向位置不变。
+    let width = 835.82_f64;
+    let (wide_x, wide_y) = mob_pin_percent(52.3, 128.4, width);
+    let dx = (width - MOB_MAP_VIEW_WIDTH) / 2.0;
+    approx(wide_x, (52.3 + dx) / width * 100.0);
+    approx(wide_y, y);
+    assert!(wide_x > x);
+    // 继续拉宽时标记向画面中央靠拢（比例趋近 50%）。
+    let (wider_x, _) = mob_pin_percent(52.3, 128.4, 2000.0);
+    assert!(wider_x > wide_x && wider_x < 50.0);
   }
 }

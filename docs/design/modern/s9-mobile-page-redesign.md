@@ -1,9 +1,10 @@
 # S9 · 车载 / 移动电台页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/mobile` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/mobile` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_mobile`（`docs/design/modern/s9/src/pages/pg_mobile.js` + `s9/style/page-specific.css` 的 `.s9-mob-*` 段 +
-> `s9/src/core.js` 的 `OVR-/mobile` + `s9/src/constants.js` 的提升登记），**产品页未改**
-> （`crates/app/src/pages/mobile.rs` 仍是「页头 + 核心概念 + 安装要点 + 操作要点」三块；像素风与现代风同样未改）。
+> `s9/src/core.js` 的 `OVR-/mobile` + `s9/src/constants.js` 的提升登记）；2026-12-30 已按 §11 落成现代风产品页
+> （`crates/app/src/pages/mobile/modern/`），像素风保留旧版「核心概念 + 安装要点 + 操作要点」三块（`pages/mobile/pixel.rs`）。
+> 下面「产品页未改」是提案时的基线记录（`crates/app/src/pages/mobile.rs` 当时仍是三块；现代风 / 像素风同样未改）。
 > **功能基线**：`crates/app/src/pages/mobile.rs` 的**现行全部功能**——页头标题「车载 / 移动电台」/ 副标题
 > 「车台安装 · 电源布线 · 噪声抑制」；`crates/core/src/mobile.rs::MOBILE_CONCEPTS` 的 4 条概念（术语 / 说明），
 > 经 `ConceptsSection` 渲染成两列；`MOBILE_INSTALL` 的 4 条安装要点（要点 / 说明），同样两列；
@@ -511,3 +512,97 @@
   `related`、`topic_quiz` 与本文的计数 / 工位口径。
 - 若 `/power`、`/antennas`、`/safety` 扩展：保持边界，不在 `/mobile` 复制电池化学、天线增益或射频安全读数；
   本页只保留 SCOPE 指针。
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-30）
+
+现代风 `/mobile` 已按本方案落成 S9「整车安装台」（MOBILE INSTALL BAY）：页头（眉标 / 30px 标题 + 等宽后缀 `MOBILE STATION` + 4 组派生计数 `4 个核心概念 · 4 条安装要点 · 4 条操作要点 · 20 段文字` / 副标题「车台安装 · 电源布线 · 噪声抑制」/ 导语 / 三步读法索引 `A 认四个词 → B 装四工位 → C 记四条操作` / 范围说明 + 380px 整车安装图）→ 4 项读数 → 01 核心概念（4 张落点卡）→ 02 安装要点（4 张工位卡）→ 03 操作要点（4 张规则卡）。像素风保留旧版「核心概念 + 安装要点 + 操作要点」三块（`pages/mobile/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与脚注说明不进产品页；20 段原文逐字上页。
+
+- **页面拆分**：`crates/app/src/pages/mobile.rs` → `pages/mobile/{mod.rs, pixel.rs}` + `modern/` 14 个文件（`mod.rs` / `page.rs` / `head.rs` / `install_map.rs` / `readouts.rs` / `concepts_panel.rs` / `concept_card.rs` / `install_panel.rs` / `bay_card.rs` / `bay_glyph.rs` / `tips_panel.rs` / `tip_card.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **页头**：`ModernInstrumentHead` 承载眉标 `EQUIPMENT / MOBILE` / 30px 标题 / 等宽后缀 `MOBILE STATION`（11px） / 4 组派生计数 `4 个核心概念 · 4 条安装要点 · 4 条操作要点 · 20 段文字`（设计板写 `4 个核心概念 · 4 条安装要点 · 4 条操作要点 · 20 段原文`，按既有「段文字」先例；`个核心概念` 复用 `trx-count-concepts`、`条安装要点` 新增 `mob-count-install`、`条操作要点` 复用 `atv-op-tip-count`、`段文字` 复用 `wspr-segment-count`）/ 副标题；导语（四个概念术语与四个工位名由 `MOBILE_CONCEPTS` / `MOBILE_INSTALL` 逐字派生并经知识库词典译出）、三步读法索引（编号 `A / B / C`，蓝 / 金 / 绿）与带竖线 + `SCOPE` 标签的范围说明放 `children` 的 `.md-mob-head-main`；右栏 380px 为整车安装图（`<1024` 落到读法与范围说明之后铺满整宽，栏距 16px）。
+- **整车安装图**：车侧视 + 电源金 / 射频蓝 / 接地绿三条线 + 点火噪声波形；几何在 `ham_web_core::page_head_svg::mob_map_geometry`（原稿 380 × 210、显示高度封顶 201px；宽度未超过原稿比例约 364px 时保持原坐标系，更宽时按 201px 高度上限重算 `viewBox` 宽度，车身与线路整体居中平移、公路从 6 延到右端，与设计板 `responsive-svg.js` 的 `drawMobCar` 同一公式），走 `use_svg_width`；5 枚 P/C 标记（`MOB_PINS`：P1·C2 / C1 / P2 / P3·C3 / P4·C4）的百分比位置由 `mob_pin_percent` 与车辆同一平移换算，舞台 `.md-mob-map-stage` 只包住 SVG 使百分比与 viewBox 一一对应；安装图容器 `role="group"` + 三语 `aria-label`（8 参数派生），SVG `aria-hidden` + `focusable="false"`、标记 `aria-hidden`；四格图例（P1–P4 与工位名）`role="list"` + 三语 `aria-label`，`<720` 2 × 2；读图注保留「只画安装位置与线路走向；P 标记对应 02 四条工位，C 标记对应 01 四条概念。不标线径、保险丝安培数、功率、频率或机型」。
+- **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `蓝 → 金 → 绿 → 紫`；标签并进量词（`个核心概念` 复用 `trx-readout-concepts`、`条安装要点` 新增、`条操作要点` 复用 `mw-readout-tips`、`段文字` 复用 `bn-readout-segments`），小注由概念术语 / 工位名 / 规则短名 / `4 × 2 + 4 × 2 + 4 = 20` 派生；`721–1024` 仍排 4 格（覆盖共享 Inline 的 `<1024` 2 × 2，对齐设计板），`<720` 2 × 2、`<480` 8px 内距与 22px 数字。
+- **01 核心概念**：`MOB_CONCEPT_META` 的 C 编号 / 色相 / 英文微标 / 落点（位置 + 部件）/ 关键行全部派生（未知值有兜底）；4 张落点卡（编号 / 英文微标 / 术语 / 车上落点 / 整句说明 / 关键行；左 2px 色条），`<720` 单列；面板标题复用 `ms-concepts-title`（`01 核心概念 / CONCEPTS`），口径 `4 个 · C1–C4 车上的位置`（去掉设计板的「原文照录」）。
+- **02 安装要点**：`MOB_INSTALL_META` 的 P 编号 / 色相 / 字形键 / 英文微标 / 位置 / 关键行 / 摘词全部派生；4 张工位卡（编号 / 字形 / 英文微标 / 工位名 / 位置 / 关键行 / 摘词 / 完整说明；上 2px 色条），`<720` 单列；字形 `viewBox 0 0 24 20`（电瓶 / 天线 / 磁环 / 接地），在 22 × 18 盒内按 24 × 20 viewBox meet 等比居中（scale 0.9）；面板标题新增 `mob-install-title`（`02 安装要点 / INSTALL`），口径 `4 条 · P1–P4 四工位`。
+- **03 操作要点**：`MOB_TIP_META` 的编号 / 色相 / 短名 / 英文微标 / 场合（时间 + 领域）/ 关键行全部派生；4 张规则卡（编号 / 短名 / 英文微标 / 场合 / 关键行 / 完整说明；左 2px 色条），`<720` 单列；面板标题复用 `ms-ops-title`（`03 操作要点 / OPERATING`），口径 `4 条 · 行车 / 传播 / 安全 / 呼号`；`后缀` 复用 `radio.suffix`、`呼号` 复用 `log.callsign`。
+- **面板底距**：三块面板都走 `ModernPanel` 默认正文（四向 14px，不写 `flush`），页面内部只给说明 / 概念卡 / 工位卡 / 规则卡上间距（12px）；设计板的脚注（`F.note`）按清理口径不进产品，读图提示与读者边界句改写进 01–03 导语（01「不展开电路图，也不给保险丝安培数」；02「不标线径、保险丝安培数、功率、频率或机型」；03「不提供法规条文、路线建议或通联计划」）与安装图注。
+- **占位实测**：`Deferred` 占位 25rem（400px）/ 24rem（384px），低于三语 × 10 档实测下限（02 安装要点最低 415px 中文 @ 1024+，英 / 西语最低 496 / 496px；03 操作要点最低 403px 中文 @ 1024+，英 / 西语最低 444 / 484px）；记录见 [performance.md](../../engineering/performance.md) §2；`mobile_modern.spec.ts` 用 `MutationObserver` 守卫三语（zh / en / es）首帧挂页头 / 读数 / 01 与 02 / 03 分批挂载，并按每语种 9 档宽度复测挂载后高度不低于占位。
+- **设计与产品同步**：设计板 `.s9-mob-*` 无需改 CSS（产品按同一布局与几何实现，零设计板改动、press 快照不变）；设计板 `responsive-svg.js` 已登记 `.s9-mob-car`（`maxH: 201`、`drawMobCar`、`afterMobPins`），产品 `mob_map_geometry` / `mob_pin_percent` 同式。
+- **页尾边界**：`/mobile` 在 `topic_quiz::TOPIC_TOPS`（`设备`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 03 操作要点之后自然结束。无页面级循环动画。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred` / `kt_tracked` / `use_svg_width` / `TextValue` 与既有词条（`ms-concepts-title` / `ms-ops-title` / `trx-count-concepts` / `atv-op-tip-count` / `wspr-segment-count` / `trx-readout-concepts` / `mw-readout-tips` / `bn-readout-segments` / `anz-scope-label` / `pol-readpath-label` / `fl-readpath-aria` / `fl-readout-aria` / `radio.suffix` / `log.callsign`，以及 20 条既有知识库正文译文）；未新增跨页通用组件；新增 `md-mob-*` 类 69 个（`109-mobile.css` + 共享页头 / 面板 / 编号排除名单登记）与 69 条三语 `knowledge.mob-*` 词条。
+
+### 11.1 落地验证（2026-12-30）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core --all-targets -- -D warnings` 通过；`cargo test -p ham-web-core mobile`（5 项）与 `cargo test -p ham-web-core mob_`（2 项：`mob_map_geometry…` / `mob_pin_percent…`）通过；`cargo test -p ham-web-app mobile`（8 项，含 01–03 读者边界句守卫 `panel_intros_keep_reader_boundaries`）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 10,572 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目）。
+- 静态守卫：`cargo make fmt-check check-ui check-structure`（含类名索引 6,967 个 `md-*` 类）与 `e2e-check` 见 §11.2 终检。
+- 行为验证：`mobile_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（36.6s，三轮审核后复测）：结构文案（zh，1440）、几何（安装图高度封顶 201px 与 viewBox 重绘 / 5 枚标记按 `mob_pin_percent` 与车辆同一平移并屏幕对准 / 4 枚字形 22 × 18 盒内按 24 × 20 viewBox 等比缩放 / 窄屏重排，9 档宽度）、三语原地切换（390）、首帧分批挂载与占位（zh / en / es 三语 × 9 档宽度）、三语 × 13 档版式（零溢出 / 标题字号 / 读数 4 格与 2 × 2 切换 / 面板内距 / 汉字最小 12px）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+
+### 11.2 终检实测（2026-12-30）
+
+- `cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check；三轮审核修复后复跑）：主包 wasm raw 13,971,890 → **14,002,266 B**、br 3,468,478 → **3,474,593 B**（预算 3,498,000 B，余 23,407 B ≈ 0.67%）；样式表 raw 2,170,260 → **2,185,300 B**、br 174,303 → **175,034 B**（预算 176,000 B，余 966 B ≈ 0.55%）；JS 胶水 br 16,826 → **16,832 B**；`sw.js` br 5,327 → **5,320 B**；68 项资源均在预算内（预算上限不变，基线已同步）。记录见 [performance.md](../../engineering/performance.md) §5.1–§5.2。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-30）
+
+> 对象：本次 `/mobile` 现代风落地变更（`crates/app/src/pages/mobile/`、`109-mobile.css`、`crates/core/src/mobile.rs`、`crates/core/src/page_head_svg.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `4 个核心概念 · 4 条安装要点 · 4 条操作要点 · 20 段文字`（设计板 `20 段原文`），复用既有计数词条、新增 `mob-count-install` | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 整块不进产品 | 同上 §5 第 3 条 |
+| 导语与范围说明 | 导语保留「只做速查…不接电台、不测电压，也不列线径与机型」；`SCOPE` 段保留并指向 `/power`、`/antennas`、`/safety`；概念术语与工位名由源表派生并经知识库词典译出 | 保留范围说明 |
+| 面板 meta | 留 `4 个 · C1–C4 车上的位置`、`4 条 · P1–P4 四工位`、`4 条 · 行车 / 传播 / 安全 / 呼号`；去掉「原文照录」 | 同上 §5 第 5 条 |
+| 面板标题 | 01 复用 `ms-concepts-title`（`01 核心概念 / CONCEPTS`）、03 复用 `ms-ops-title`（`03 操作要点 / OPERATING`）、02 新增 `02 安装要点 / INSTALL` | 中文释义唯一；复用既有词条 |
+| 安装图与注 | 保留「只画安装位置与线路走向；P 标记对应 02 四条工位，C 标记对应 01 四条概念。不标线径、保险丝安培数、功率、频率或机型」；设计期「站名是设计标注」等说明删除 | 设计期说明不进产品页 |
+| 读数带量词与标签 | 复用 `ModernReadoutBand` 的 `Inline`，标签并进量词；`721–1024` 仍 4 格（覆盖共享 `<1024` 2 × 2，对齐设计板），`<720` 2 × 2 | 设计板 §6.1 三档规则 |
+| 章节号 | 三块面板 `ModernPanel` 用 `H2`，标题自带 `01 / 02 / 03`；`.md-mob-page` 写入 `interaction.css` 的 `read` 章节编号排除名单，e2e 断言三块标题 `::before` 为 `none` | `docs/ui/modern.md` 同规则 |
+| 安装图重绘 | 走 `mob_map_geometry` + `use_svg_width`：原稿 380 × 210，宽度超过原稿比例（约 364px）时按 201px 高度上限横向展开，车辆整体居中平移、公路向两侧延长；`mob_pin_percent` 与车辆同一平移；核心几何有单测 | 设计板 `responsive-svg.js` 登记 `drawMobCar` / `afterMobPins`（`maxH: 201`）与 `docs/ui/modern.md` §3 |
+| 字形 | `viewBox 0 0 24 20`，22 × 18 盒内默认 `meet` 等比居中（scale 0.9）；纯装饰 `aria-hidden` + `focusable="false"` | `docs/ui/modern.md` §3；e2e 锁定 |
+| 摘词调字 | 为避开中文释义重复与更贴近原句，core 摘词取 `线径足够粗`（设计 `线径`）、`绕磁环`（设计 `磁环`）、`当地法规`（设计 `法规`）、`电波传播`（设计 `传播`）；`天线座` 与概念 C4 落点共用一条词条 | `check-i18n` 中文释义唯一；摘词取原句词 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 `.s9-mob-title` 30px、`<480` 24px，没有 26px 档）；等宽后缀设计板与产品同为 11px（`.s9-mob-title-en`）；断点归一化为 `<1024 / <900 / <720 / <640 / <480`（设计板 `max-width` 等值点归一到严格小于）；设计板「手机预览」容器规则不进产品 | 设计板 `page-specific.css`；共享仪器页规则；§12.1 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 本方案 §9 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头的 `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 签名徽标、04 页尾面板（含「溯源未挂载」）按清理口径不实现；页尾自测 / 相关主题仍由外壳追加。
+- 设计板面板内距 12–16px（`<640` 12px），产品统一用 `ModernPanel` 默认正文 14px；设计板概念 / 工位 / 规则卡网格带 `padding: 12px 16px 0`，产品只给 12px 上距、左右与底边随面板正文。
+- 设计板读数每格把量词单列为 `个` / `条` / `段`；产品沿用 `ModernReadoutBand` 的 `Inline` 口径，量词并进标签（`个核心概念` / `条安装要点` / `条操作要点` / `段文字`）。
+- 设计板断点 `max-width: 1024 / 900 / 720 / 640 / 480` 的等值点，产品归一化为 `width < 1024 / 900 / 720 / 640 / 480`（720 / 900 / 1024 整点仍留在宽档，e2e 用 719 / 899 / 1023 守窄档）。
+- 标题：设计板 `.s9-mob-title` 为 30px、`<480` 24px；产品沿用共享仪器页 30 / 26 / 24px，多出 `<720` 的 26px 档（`<480` 24px 与设计板一致）。设计板手机预览 360 档的 20px 标题与 22px 读数属容器规则，不进产品；产品 `<480` 的 22px 读数沿用共享 Inline 口径。
+- 等宽后缀：设计板 `.s9-mob-title-en` 与产品同为 11px（`09-page-head.css` 统一名单，e2e 锁定 11px），不是差异。
+- 读法索引沿用共享 `ModernReadPath`：`<720` 改 3 列网格并隐藏标签（设计板 `.s9-mob-readpath` 始终 flex 并显示 `READ PATH`）；与其他仪器页同一口径，e2e 锁定。
+- 设计板把 5 枚标记相对 `.s9-mob-map-body`（含内距）的百分比定位；产品加 `.md-mob-map-stage` 只包住 SVG，把 `mob_pin_percent` 换算成相对 `viewBox` 的百分比，视觉位置与设计板一致（同一平移与坐标）。
+- 设计板卡片里的 2px 圆角小标签（落点 / 短名 / 摘词 / 场合）在产品走 `--md-r-xs`（4px）；色相由 `--mob-tone` / `--mob-ink` 映射到 `--md-*` token。
+- 设计板面板头 `F.panelHead` 的 meta 尾巴「原文照录」按清理口径删除；设计板 01–03 脚注不进产品，读图提示与读者边界句并入导语与安装图注。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-30）
+
+> 对象：`/mobile` 现代风落地变更。对照设计板 `pg_mobile` + `.s9-mob-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `mobile_modern.spec.ts` 断言 20 段 core 原文逐字命中（三语走知识库词典）、4 张概念卡 / 4 张工位卡 / 4 张规则卡、5 枚标记、4 格图例、4 项读数、页头四组计数与读法索引；`s9-` 类名 0 个、页内按钮 0 个、面板脚注 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、脚注与来源常量名全部未进产品；页面文本扫描 `STATIC ·` / `SIG ·` / 原文照录 / 呈现派生 / 来源常量名等 0 命中 |
+| 示意图与标记 | 通过 | 安装图高度封顶 201px、宽容器 viewBox 横向重绘（≈ 显示宽 × 210 / 201）；5 枚标记百分比与 `mob_pin_percent` 一致、屏幕中心误差 < 1.5px；4 枚字形 22 × 18 盒内 meet 等比缩放（scale 0.9） |
+| 无障碍 | 通过 | 安装图 `role="group"` + 三语语义名；图例 `role="list"`；装饰 SVG / 标记 `aria-hidden` + `focusable="false"`；axe 5 组（深 / 浅色 1440 中文、深 / 浅色 390 中文、浅色 1440 西语）0 违规 |
+| 中文最小字号 | 通过 | 汉字标签最小 12px（e2e 逐档扫描）；纯编号 / 英文微标按设计字号 |
+| 性能 | 通过 | 首帧只挂页头 / 读数 / 01，02 与 03 各包 `Deferred`（占位 25rem / 24rem ≤ 三语实测下限 415px / 403px）；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过 | zh / en / es × 13 档零横向溢出、无裁切；原地切换语言同步更新（390） |
+| 门禁 | 通过 | `cargo make fmt-check check-ui check-structure i18n-pack i18n-check` 与 `cargo make ci` 结果见 §11.2 |
+
+### 13.1 第二轮审核（未提交差异 · 2026-12-30）
+
+> 对象：`/mobile` 现代风落地变更的未提交差异（暂存区 + 工作区）。对照设计板 `pg_mobile` + `.s9-mob-*` 源码、[modern.md](../../ui/modern.md) §5.3、[s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 与 [testing.md](../../engineering/testing.md) 逐项核对。P1 无；P2 2 项、P3 3 项，全部已修复。
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| MOB-1 | P2 · 未登记偏离原型 / 读者文案 | 01 / 03 面板脚注的读者边界句（不展开电路图 / 不给保险丝安培数、不提供法规条文 / 路线建议 / 通联计划）未并入产品文案，§12 却声称「读者提示并入 01–03 导语」；02 边界句只在安装图注 | `knowledge.mob-concepts-intro` / `mob-install-intro` / `mob-tips-intro`（zh / en / es）；`tests.rs` | **已修复**：三语导语各补一句读者边界（01「不展开电路图，也不给保险丝安培数」、02「不标线径、保险丝安培数、功率、频率或机型」、03「不提供法规条文、路线建议或通联计划」）；新增单测 `panel_intros_keep_reader_boundaries`；e2e 逐字断言随词条自动覆盖 |
+| MOB-2 | P2 · 提交完整性 | 终检回填的 `perf-budget.json`、`performance.md`、本文 §11.2 仅在工作区，按暂存区提交会漏掉基线同步与终检记录 | `perf-budget.json`、`docs/engineering/performance.md`、本文 §11.1–§11.2 | **已修复**：复跑 `cargo make ci` 后同步实测基线与 §11.1–§11.2、§5.1–§5.2，并随本次改动一并 `git add` |
+| MOB-3 | P3 · 规范 / 文档与源码不符 | §12 / §12.1 的「已知差异」与设计板源码不符：`.s9-mob-title-en` 设计板就是 11px（产品同为 11px，非差异）；`.s9-mob-title` 设计板 30px、`<480` 24px（产品 `<480` 同为 24px，非「不进产品」）；设计板无 22px 标题；真实差异是产品 `<720` 多出共享的 26px 档 | `s9-mobile-page-redesign.md` §12「标题与断点」、§12.1 | **已修复**：按 `page-specific.css:69252,69258,70122` 改正 §12 与 §12.1 |
+| MOB-4 | P3 · 未登记偏离原型 | 读法索引走共享 `ModernReadPath`，`<720` 变 3 列网格并隐藏 `READ PATH` 标签（设计板 `.s9-mob-readpath` 始终 flex 并显示标签），§12.1 未登记 | §12.1；`80-instrument-parts.css:268` | **已修复**：§12.1 补一条「读法索引沿用共享 `ModernReadPath`」差异（与其他仪器页同一口径，e2e 锁定） |
+| MOB-5 | P3 · 测试 | Deferred 占位守卫只开 zh；en / es 最低实高（496 / 444 / 484px）仅手工实测 | `e2e/tests/mobile_modern.spec.ts:786`、`docs/engineering/performance.md:176` | **已修复**：首帧用例改为 zh / en / es 三语循环，每语种用 MutationObserver 守卫分批挂载与首帧占位 `[400, 384]`，并按 9 档宽度复测挂载后高度不低于占位；performance.md §2 说明同步 |
+
+复核（修复后）：`cargo fmt --all --check`、`cargo make check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `e2e-check`、`cargo test -p ham-web-app mobile`（8 项）、`mobile_modern.spec.ts`（13 项，36.6s）与 `cargo make ci`（含 build-web / size-check，68 项预算内）全部通过；结果见 §11.1–§11.2。
