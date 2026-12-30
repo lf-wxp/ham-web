@@ -1042,6 +1042,39 @@ window.HAM_RESPONSIVE_SVG = (() => {
   <text class="s9-mw-link-lab s9-mw-link-lab--beam" x="${f(vw - 90)}" y="66" text-anchor="middle">BEAM</text>`;
   };
 
+  // 微波剖面：抛物面锚左，波导、网格与波束向右展开，对准十字随右端平移。
+  const drawMwDish = (vw) => {
+    const right = vw - 30;
+    const aimX = vw - 60;
+    const feedX = vw - 222;
+    const beamLab = vw - 128;
+    const gridH = [40, 90, 140, 190, 240].map((y) => `M30 ${y}H${f(right)}`).join('');
+    let gridV = '';
+    for (let x = 60; x <= vw - 50; x += 60) gridV += `M${f(x)} 20V280`;
+    let ribs = '';
+    for (let x = 50; x <= feedX - 4; x += 24) ribs += `M${f(x)} 138v24`;
+    return `
+  <g class="s9-mw-dish-grid" aria-hidden="true">
+    <path d="${gridH}"></path>
+    <path d="${gridV}"></path>
+  </g>
+  <path class="s9-mw-dish-beam" d="M168 70L${f(right)} 128V172L168 230Z" aria-hidden="true"></path>
+  <path class="s9-mw-dish-axis" d="M168 150H${f(right)}" aria-hidden="true"></path>
+  <g class="s9-mw-dish-waveguide" aria-hidden="true">
+    <path d="M32 138H${f(feedX + 8)}M32 162H${f(feedX + 8)}"></path>
+    <path d="${ribs}"></path>
+  </g>
+  <path class="s9-mw-dish-surface" d="M168 62C72 100 72 200 168 238" aria-hidden="true"></path>
+  <circle class="s9-mw-dish-flange" cx="168" cy="150" r="7" aria-hidden="true"></circle>
+  <rect class="s9-mw-dish-feed" x="${f(feedX)}" y="138" width="18" height="24" rx="2" aria-hidden="true"></rect>
+  <circle class="s9-mw-dish-aim" cx="${f(aimX)}" cy="150" r="12" aria-hidden="true"></circle>
+  <path class="s9-mw-dish-aim-cross" d="M${f(aimX)} 130v8M${f(aimX)} 162v8M${f(aimX - 20)} 150h8M${f(aimX + 12)} 150h8" aria-hidden="true"></path>
+  <text class="s9-mw-dish-lab" x="112" y="40" text-anchor="middle">DISH</text>
+  <text class="s9-mw-dish-lab" x="64" y="202" text-anchor="middle">WAVEGUIDE</text>
+  <text class="s9-mw-dish-lab" x="${f(aimX)}" y="202" text-anchor="middle">AIM</text>
+  <text class="s9-mw-dish-lab s9-mw-dish-lab--beam" x="${f(beamLab)}" y="124" text-anchor="middle">NARROW BEAM</text>`;
+  };
+
   // 回执路径：TX 锚左、LOG 锚右，轨道圆保持半径，弧线控制点按两端比例重算。
   const drawPskrPath = (vw) => {
     const k = (vw - 20) / 300;
@@ -1524,6 +1557,7 @@ window.HAM_RESPONSIVE_SVG = (() => {
     // 原稿箭尖比线尾多出 1 个单位，原宽也按同一锚点绘制。
     { sel: '.s9-mlab-bench-svg', vw: 360, vh: 188, maxH: 187, draw: drawMlabBench },
     { sel: '.s9-mw-link-svg', vw: 320, vh: 150, maxH: 159, draw: withBase(320, drawMwLink) },
+    { sel: '.s9-mw-dish-svg', vw: 420, vh: 300, maxH: 300, draw: withBase(420, drawMwDish) },
     { sel: '.s9-mob-car', vw: 380, vh: 210, maxH: 201, draw: drawMobCar, afterDraw: afterMobPins },
     {
       sel: '.s9-muf-gate-svg', vw: 340, vh: 150, maxH: 144,

@@ -1,4 +1,4 @@
-//! 微波通信速查。
+//! 微波通信（像素风）：保留旧版「微波频段表 + 核心概念 + 操作要点」三张卡。
 
 use ham_web_core::microwave::{MICROWAVE_BANDS, MICROWAVE_CONCEPTS, MICROWAVE_TIPS};
 use leptos::prelude::*;
@@ -7,13 +7,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn MicrowavePage() -> impl IntoView {
-  set_title("shell.microwave");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelMicrowavePage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

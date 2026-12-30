@@ -1,9 +1,10 @@
 # S9 · 微波通信页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/microwave` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品页落地**。描述 `/microwave` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_microwave`（`docs/design/modern/s9/src/pages/pg_microwave.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-mw-*` 段 +
-> `docs/design/modern/s9/src/core.js` 的 `OVR-/microwave` + `docs/design/modern/s9/src/constants.js` 的提升登记），**产品页未改**
-> （`crates/app/src/pages/microwave.rs` 仍是「页头 + 微波频段表 + 核心概念网格 + 操作要点列表」三张卡；像素风与现代风同样未改）。
+> `docs/design/modern/s9/src/core.js` 的 `OVR-/microwave` + `docs/design/modern/s9/src/constants.js` 的提升登记）；2026-12-29 已按 §11 落成现代风产品页
+> （`crates/app/src/pages/microwave/modern/`），像素风保留旧版「微波频段表 + 核心概念 + 操作要点」三张卡（`pages/microwave/pixel.rs`）。
+> 下面「产品页未改」是提案时的基线记录（`crates/app/src/pages/microwave.rs` 当时仍是三张卡；现代风 / 像素风同样未改）。
 > **功能基线**：`crates/app/src/pages/microwave.rs` 与 `crates/core/src/microwave.rs` 的**现行全部功能**——页头标题「微波通信」/
 > 副标题「10GHz+ · 抛物面天线 · 波导」；`MICROWAVE_BANDS` 的 3 条 × 3 字段（波段 / 频率 / 说明）、
 > `MICROWAVE_CONCEPTS` 的 3 条 × 2 字段（术语 / 说明）、`MICROWAVE_TIPS` 的 3 条要点；路由外壳追加的
@@ -525,7 +526,7 @@
 | `docs/design/modern/s9/src/core.js` | `ROUTE_DATA_OVERRIDES` 增加 `/microwave` 的数据契约 |
 | `docs/design/modern/s9-console-page-coverage.md` | `/microwave` 行改为页面级板 + `OVR-/microwave`；§4.1 增加契约行；计数与本文同步 |
 | `docs/README.md` | 设计文档索引加入本文 |
-| `crates/app/` / `crates/core/` | **未改** |
+| `crates/app/` / `crates/core/` | **未改**（落板当时；2026-12-29 的产品页落地见 §11） |
 
 ### 8.2 落板口径
 
@@ -560,7 +561,7 @@
    英文是否保留由产品决定。
 6. **产品落地时不要把 `s9-mw-*` 与 `--*` token 直接搬进 `crates/app/`**。按 `docs/ui/modern.md` / `docs/ui/pixel.md`
    的现行控件与 token 重写；本页只提供版式与信息层级。
-7. **不改真实页面**。本次只改设计板与设计文档；`crates/app/src/pages/microwave.rs` 仍是旧版三张卡。
+7. **不改真实页面**。本次只改设计板与设计文档；`crates/app/src/pages/microwave.rs` 仍是旧版三张卡（提案当时；2026-12-29 落地见 §11）。
 
 ---
 
@@ -608,3 +609,98 @@
 - 自测：`/microwave → 频率`，A 类题库 3 题（可为空）。
 - 相关主题：`波段表` / `业余卫星` / `天线阵列 / 相控阵`。
 - 溯源：无（`MicrowavePage` 未挂 `ProvenanceNote`）。
+
+<a id="landing"></a>
+## 11. 产品落地记录（2026-12-29）
+
+现代风 `/microwave` 已按本方案落成 S9「微波链路台」（MICROWAVE LINK BENCH）：页头（眉标 / 30px 标题 + 等宽后缀 + 4 组派生计数 `3 个波段 · 3 个核心概念 · 3 条操作要点 · 18 段文字` / 副标题「10GHz+ · 抛物面天线 · 波导」/ 导语 / 三步读法索引 / 范围说明 + 360px 点对点链路台）→ 4 项读数 → 01 波段梯（共用 8–52 GHz 频率尺 + 3 行）→ 02 抛物面链（链路剖面 + 3 条概念卡）→ 03 开台三则（3 张要点卡）。像素风保留旧版「微波频段表 + 核心概念 + 操作要点」三张卡（`pages/microwave/pixel.rs`）。维度与设计板一致：无搜索 / 筛选 / 排序 / 收藏 / 已读 / 详情 / 复制 / 导出 / 计算 / 存储 / 请求；页内没有按钮；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标与脚注说明不进产品页；18 段原文逐字上页。
+
+- **页面拆分**：`crates/app/src/pages/microwave.rs` → `pages/microwave/{mod.rs, pixel.rs}` + `modern/` 17 个文件（`mod.rs` / `page.rs` / `head.rs` / `link_bench.rs` / `link_fig.rs` / `readouts.rs` / `axis.rs` / `band_row.rs` / `bands_panel.rs` / `chain_panel.rs` / `dish_fig.rs` / `concept_card.rs` / `tip_card.rs` / `tip_glyph.rs` / `tips_panel.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 中文原文，`mod.rs` 在派发前挂一次 `data::use_knowledge_i18n`。
+- **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `MICROWAVE`（11px） / 4 组派生计数 `3 个波段 · 3 个核心概念 · 3 条操作要点 · 18 段文字`（设计板写 `3 波段 · 3 概念 · 3 要点 · 18 段原文`，按既有「段文字」先例；`个波段` 复用 `rt-band-count`、`个核心概念` 复用 `trx-count-concepts`、`条操作要点` 复用 `atv-op-tip-count`、`段文字` 复用 `wspr-segment-count`）/ 副标题；导语（括号里三段波长短名由 `MW_BAND_META` 派生）、三步读法索引（`01 选波段 → 02 认链路 → 03 先对准再发射`，行动橙 / 金 / 绿）与带竖线 + `SCOPE` 标签的范围说明放 `children` 的 `.md-mw-head-main`；右栏 360px 为点对点链路台（`<1024` 落到读法与范围说明之后铺满整宽，栏距 24px、各档一致）。
+- **点对点链路台**：A / B 两台抛物面 + 窄波束 + AIM 对准点，几何在 `ham_web_core::page_head_svg::mw_link_geometry`（原稿 320 × 150、显示高度封顶 159px；宽度未超过原稿比例保持原坐标系，更宽时 B 台随右端平移、波束与网格横向展开，与设计板 `responsive-svg.js` 的 `drawMwLink` 同一公式），走 `use_svg_width`；`role="img"` + 三语 `aria-label`；台下三格读数（`3cm / 波段 / 10.0–10.5 GHz` 取自 `MW_BAND_META[0]` 与 `MICROWAVE_BANDS[0]`，另两格 `A ⇄ B / 窄波束 / 两台抛物面`、`AIM / 先对准 / 再发射`）走 `role="list"` + 三语 `aria-label`，`<480` 纵排。
+- **4 项读数**：`ModernReadoutBand` 的 `Inline` 版式，`tones` 指定 `行动橙 → 金 → 绿 → 紫`；标签并进量词（`个波段` 复用 `bc-stat-bands`、`个核心概念` 复用 `trx-readout-concepts`、新增 `条操作要点`、`段文字` 复用 `bn-readout-segments`），小注由源表长度 / 波长短名 / 概念与要点短名 / `9 + 6 + 3 = 18` 派生；`721–1024` 仍排 4 格（覆盖共享 Inline 的 `<1024` 2 × 2，对齐设计板），`<720` 2 × 2、`<480` 8px 内距与 22px 数字。
+- **01 波段梯**：`MW_BAND_META` 的编号 / 色相 / 波长短名 / 英文微标签 / 起止频率 / 摘词全部派生；共用 8–52 GHz 线性频率尺（5 枚刻度 10–50、3 枚位置针按原文范围中心频率 10.25 / 24.125 / 47.1 GHz 落位，`mw_axis_pos` / `mw_band_pin_pos` / `mw_band_center_ghz` 在 core，只标先后、不按带宽画宽；`role="img"` + 三语 `aria-label`）；3 行波段（左 2px 色条、波长块 + 名称 / 频率 / 说明 / 摘词，`<720` 纵排、波长 23px）；`<480` 波长短名针帽 9.5px（与设计板一致，纯拉丁字标）。
+- **02 抛物面链**：左侧剖面屏（`链路剖面 / LINK SECTION` + 「示意」12px；剖面按自身宽度重绘：`mw_dish_geometry` + `use_svg_width`，原稿 420 × 300、显示高度封顶 300px，宽容器下 `viewBox` 横向展开、波导双线加长 / 肋线按 24 间距续排 / 网格与窄波束展开、对准十字与 AIM 标签锚右，抛物面弧、法兰、馈源与文字保持原尺寸，与设计板 `responsive-svg.js` 的 `drawMwDish` 同一公式；`role="img"` + 三语 `aria-label`；图例 `role="list"` + 三语 `aria-label`，三项等宽网格铺满卡片宽度、`<480` 单列；读图注）；右侧 3 条概念卡（编号 / 英文微标 / 术语 / 整句 / 摘词）；`>=1024` 左图右卡、`<1024` 纵排且剖面屏铺满面板内容宽（不保留 560px 限宽）。
+- **03 开台三则**：`MW_TIP_META` 的编号 / 色相 / 字形键 / 摘词标题 / 英文微标 / 摘词映射到三语词条（`every_core_label_is_registered` 逐条核对，未知值有兜底）；3 张要点卡（编号 / 英文微标 / 40 × 36 盒内按 44 × 40 viewBox 等比缩放的字形 / 摘词标题 / 整句 / 摘词），`>=900` 3 列、`<900` 单列。
+- **面板底距**：三块面板都走 `ModernPanel` 默认正文（四向 14px，不写 `flush`），页面内部只给说明 / 频率尺 / 波段列表 / 剖面链 / 要点卡上间距；设计板的脚注（`F.note`）按清理口径不进产品。
+- **占位实测**：`Deferred` 占位 34rem（544px）/ 14rem（224px），低于三语 × 14 档实测下限（02 抛物面链最低 548.8px 中文 @1024，英 / 西语最低 569.4 / 586.2px；03 开台三则最低 235px 中文 @1440，英 / 西语最低 295.9 / 299.6px）；记录见 [performance.md](../../engineering/performance.md) §2；`microwave_modern.spec.ts` 用 `MutationObserver` 守卫首帧挂页头 / 读数 / 01 与 02 / 03 分批挂载。
+- **设计与产品同步**：设计板 CSS `.s9-mw-screen-legend` 与产品 `.md-mw-screen-legend` 同步改为三项等宽网格铺满卡片；设计板 `.s9-mw-screen` 与产品 `.md-mw-screen` 同步去掉 `<1024` 的 `max-width: 560px` 限宽（剖面屏铺满面板内容宽）；设计板 `.s9-mw-dish-svg` 与产品 `.md-mw-dish-svg` 同步加 `max-height: 300px`，并在 `design/responsive-svg.js` 的 `specs` 登记 `drawMwDish`（`maxH: 300`）与产品 `mw_dish_geometry` 同式；同步 `press-build` 的 S9 快照（`docs/design/pixel/press/s9-pages/microwave.css`）。（「900px 下 02 图例未占满宽度」反馈的第二轮修复，见 §11.1。）
+- **页尾边界**：`/microwave` 在 `topic_quiz::TOPIC_TOPS`（`频率`）与 `core::related::RELATED` 有登记，路由外壳照常追加自测 3 题与相关主题 3 条；页面在 03 开台三则之后自然结束。无页面级循环动画。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred` / `kt_tracked` / `use_svg_width` / `left_style` / `TextValue`；未新增跨页通用组件；新增 `md-mw-*` 类 85 个（`108-microwave.css` + 共享页头登记）与 58 条三语 `knowledge.mw-*` 词条（另复用既有词条）。
+
+### 11.1 落地验证（2026-12-29）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core --all-targets -- -D warnings` 通过；`cargo test -p ham-web-core microwave`（5 项）与 `page_head_svg`（含 `mw_link_geometry` 与 `mw_dish_geometry` 2 项）通过；`cargo test -p ham-web-app microwave`（7 项）通过。
+- 静态守卫：`cargo make fmt-check check-ui check-structure i18n-pack i18n-check` 与 `press-build` / `press-check` / `e2e-check` 见 §11.2 与 `cargo make ci` 结果。
+- 行为验证：`microwave_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（zh，1440）、几何（链路台高度封顶与 viewBox 重绘 / 剖面按宽重绘、高度封顶 300px / 频率尺 3 枚针落位与等距刻度 / 字形 40 × 36 盒内等比缩放 / 窄屏重排，9 档宽度）、三语原地切换（390）、Deferred 分批挂载与占位、三语 × 13 档版式（零溢出 / 标题字号 / 读数 4 格与 2 × 2 切换 / 剖面屏与图例铺满面板内容宽 / 面板内距 / 汉字最小 12px）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。`table_names.spec.ts` 的 `/microwave` 表名用例移到像素风清单（现代风不再有表格）。
+- 失败与修复：① 剖面图例按内容宽度聚在左侧 → 改为三项等宽网格铺满卡片宽度（`<480` 单列），设计板同步；② 900px 反馈「图例仍没占满」——第一轮只让图例填满 560px 的剖面屏卡片，而 `<1024` 的 `.md-mw-screen { max-width: 560px }` 让整块剖面屏只占面板内容宽（822px）的 560px → 设计板与产品同步去掉 560px 限宽（剖面屏铺满面板内容宽），同时把剖面改为按宽重绘（`mw_dish_geometry` + `use_svg_width`，高度封顶 300px，登记设计板 `responsive-svg.js` 的 `drawMwDish` / `maxH: 300`），900px 实测剖面屏 822px、图例 804/804、剖面 SVG 804 × 300；e2e 增补「剖面屏 ≈ 面板内容宽」「图例已用宽 ≥ 面板内容宽 − 30px」「剖面 viewBox 随宽展开且高 ≤ 300px」断言；③ e2e 频率尺针位按元素中心测量，1px 针宽在窄屏导致 +0.17pp 偏移 → 改为按针的 `left` 位置对比，容差 0.06pp；④ 03 开台三则初始占位 16rem（256px）高于实测下限 235px → 降到 14rem（224px）。
+
+### 11.2 终检实测（2026-12-29）
+
+- `cargo make ci` 通过（fmt-check / clippy / 全量单测 / i18n-pack / i18n-check / knowledge-i18n-check / explanations-check / e2e-check / check-ui / check-structure / readme-check / pixel-check / press-check / data-sync-check / data-staleness / build-web / size-check）：主包 wasm raw 13,934,748 → **13,971,890 B**、br 3,460,548 → **3,468,478 B**（预算 3,498,000 B，余 29,522 B ≈ 0.85%）；样式表 raw 2,150,554 → **2,170,260 B**、br 173,149 → **174,303 B**（预算 176,000 B，余 1,697 B ≈ 0.96%）；JS 胶水 br 16,822 → **16,826 B**；`sw.js` br 5,315 → **5,327 B**；68 项资源均在预算内。记录见 [performance.md](../../engineering/performance.md) §5.1–§5.2。
+
+<a id="review"></a>
+## 12. 落地自查与取舍（2026-12-29）
+
+> 对象：本次 `/microwave` 现代风落地变更（`crates/app/src/pages/microwave/`、`108-microwave.css`、`crates/core/src/microwave.rs`、`crates/core/src/page_head_svg.rs`、三语词条、e2e 与文档）。按 `s9-product-copy-cleanup.md` §5 自查清单与 `docs/ui/modern.md` 逐项过一遍。
+
+| 项 | 取舍 / 结论 | 依据 |
+| --- | --- | --- |
+| 页头计数 | 写作 `3 个波段 · 3 个核心概念 · 3 条操作要点 · 18 段文字`（设计板 `3 波段 · 3 概念 · 3 要点 · 18 段原文`），复用既有计数词条 | `s9-product-copy-cleanup.md` §2 同类先例 |
+| 页头徽标 | `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 整块不进产品 | 同上 §5 第 3 条 |
+| 导语与范围说明 | 导语保留「只做速查…不接仪器、不算链路预算，也不给口径与增益读数」；`SCOPE` 段保留并指向 `/bandplan`、`/satellites`、`/antenna-array`；计数与波长短名由源表派生 | 保留范围说明 |
+| 面板 meta | 留 `微波频段 · 3 段 · 波长 → 频率 → 用法`、`核心概念 · 3 条 · 抛物面 → 波导 → 对准`、`操作要点 · 3 条 · 顺序 / 口径 / 边界`；去掉「原文照录」 | 同上 §5 第 5 条 |
+| 面板标题 | `01 波段梯 / BAND LADDER`、`02 抛物面链 / DISH CHAIN`、`03 开台三则 / OPERATING`（与设计板一致） | 设计板 `S9.MW_TEXT` |
+| 链路台角标与注 | 右上角设计板 `SCHEMATIC` 改为本地化「示意」（12px，汉字不沿用 10px 英文字标）；读图注保留「只画两台抛物面之间的窄波束与对准点；不标距离、增益、功率或频点读数」；设计期「路由外壳追加」说明删除 | 设计期说明不进产品页；中文最小 12px |
+| 读数带量词与标签 | 复用 `ModernReadoutBand` 的 `Inline`，标签并进量词；`721–1024` 仍 4 格（覆盖共享 `<1024` 2 × 2，对齐设计板），`<720` 2 × 2 | 设计板 §3.8 三档规则 |
+| 章节号 | 三块面板 `ModernPanel` 用 `H2`，标题自带 `01 / 02 / 03`；`.md-mw-page` 写入 `interaction.css` 的 `read` 章节编号排除名单，e2e 断言三块标题 `::before` 为 `none` | `docs/ui/modern.md` 同规则 |
+| 频率尺 | 8–52 GHz 线性刻度；3 枚针按原文范围中心频率落位（10.25 / 24.125 / 47.1 GHz），只标位置不按带宽画宽；刻度 / 针位置与说明句的「约 10 / 24 / 47 GHz」全部由 core 派生 | 本方案 §3.3、§4.3 |
+| 链路台重绘 | 走 `mw_link_geometry` + `use_svg_width`：原稿 320 × 150，宽度超过原稿比例时按 159px 高度上限横向展开，B 台 / 波束 / 网格 / AIM 平移或展开，A 台与文字保持原尺寸；核心几何有单测 | 设计板 `responsive-svg.js` 登记（`maxH: 159`）与 `docs/ui/modern.md` §3 |
+| 剖面重绘 | 走 `mw_dish_geometry` + `use_svg_width`：原稿 420 × 300，宽度超过 420px 后按 300px 高度上限横向展开（波导 / 网格 / 波束随宽展开，对准十字锚右，抛物面弧 / 馈源 / 文字保持原尺寸），核心几何有单测；设计板 `responsive-svg.js` 登记 `maxH: 300` | `docs/ui/modern.md` §3「页头右栏与窄屏示意」；设计板 `drawMwDish` |
+| 图例行铺满 | `<1024` 去掉剖面屏 560px 限宽（铺满面板内容宽，900px 实测 822px）；图例改 3 项等宽网格铺满卡片宽度（`<480` 单列），设计板 `.s9-mw-screen` / `.s9-mw-screen-legend` 同步 | `docs/ui/modern.md` §3「页头右栏与窄屏示意」；900px 反馈 |
+| 标题与断点 | 标题沿用共享仪器页 30 / 26 / 24px（设计板 30 / 24 / 22px）；等宽后缀沿用共享 11px（设计板 10.5px / `<480` 9.5px）；断点归一化为 `<1024 / <900 / <720 / <640 / <480`；设计板「手机预览」容器规则不进产品 | 共享仪器页规则；§12.1 |
+| 跨页通用组件 | 未新增（复用 `ModernInstrumentHead` / `ModernReadPath` / `ModernReadoutBand` / `ModernPanel` / `Deferred`） | `AGENTS.md` 复用优先 |
+| 页尾与存储 | 无存储 / URL / 请求；页尾自测与相关主题由外壳追加 | 本方案 §9 |
+
+### 12.1 已知差异（相对设计板）
+
+- 设计板页头的 `STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` 签名徽标、`READ PATH` 兼容标签与 04 页尾面板（含「溯源未挂载」）按清理口径不实现；页尾自测 / 相关主题仍由外壳追加。
+- 设计板面板内距 12–16px（`<640` 12px），产品统一用 `ModernPanel` 默认正文 14px；设计板波段行 / 概念卡 / 要点卡内距略紧凑（8–12px），产品与同族页面保持一致。
+- 设计板断点 `max-width: 720 / 900 / 1024` 的等值点，产品归一化为 `width < 720 / 900 / 1024`；读数带按设计板在 `721–1024` 保持 4 格（覆盖共享 Inline 的 `<1024` 2 × 2）。
+- 设计板 `<480` 的 `.s9-mw-title` 22px / 手机预览 360 档 21px 读数与 20px 标题不进产品；产品沿用共享仪器页标题 30 / 26 / 24px 与 `<480` 22px 读数。
+- 设计板等宽后缀 `.s9-mw-title-en` 10.5px（`<480` 9.5px），产品沿用共享仪器页 11px（`09-page-head.css` 统一名单，e2e 锁定 11px）。
+- 设计板波段行 / 概念卡的 `id="mw-band-01"` / `id="mw-concept-01"` 不落产品：页面没有页内定位入口或链接依赖，仅保留 `data-no` 与面板 `#md-mw-*`。
+- 设计板链路台在 ≤1024 的文字说明写「整宽且 ≤ 460px」，但设计板 CSS 只有 `width: 100%`（无 460 上限）；产品按设计板与 `docs/ui/modern.md` §3「页头右栏与窄屏示意」铺满整宽。
+- 设计板 `body` 类 `s9-mw-page` 的 `--mw-*` 色相变量与产品 `md-mw-page` 同一映射；英文微标字号 8.5–10px 仅用于纯拉丁字标，汉字最小 12px。
+
+<a id="refactory-review"></a>
+## 13. 产品审核与修复跟踪（2026-12-29）
+
+> 对象：`/microwave` 现代风落地变更。对照设计板 `pg_microwave` + `.s9-mw-*` 源码、[modern.md](../../ui/modern.md) §5.3 与 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) 逐项核对 1:1 结构 / 数据 / 设计期文案清理 / 复用 / 无障碍 / 性能与门禁。
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `microwave_modern.spec.ts` 断言 18 段 core 原文逐字命中（三语走知识库词典）、3 行波段 / 3 张概念卡 / 3 张要点卡、4 项读数、页头四组计数、链路台三格读数与读法索引；`s9-` 类名 0 个、页内按钮 0 个、面板脚注 0 个 |
+| 设计期文案清理 | 通过 | 页头签名徽标、设计板专用面板、脚注与来源常量名全部未进产品；页面文本扫描 `STATIC ·` / `SIG ·` / 原文照录 / 呈现派生 / 来源常量名等 0 命中 |
+| 示意图与频率尺 | 通过 | 链路台高度封顶 159px、宽容器 viewBox 横向重绘；剖面按宽重绘、高度封顶 300px（宽容器 viewBox 宽 ≈ 显示宽）；3 枚针落位误差 < 0.06pp、刻度等距；3 枚字形在 40 × 36 盒内按 44 × 40 viewBox meet 等比缩放（scale 0.9） |
+| 图例铺满（900px 反馈） | 通过 | 剖面屏铺满面板内容宽（900px 实测 822px = 面板内容宽），图例 3 项等宽网格铺满卡片（804/804，`<480` 单列）；e2e 在 9 档宽度断言图例已用宽 ≥ 内容宽 − 1px、`<1024` 图例内容宽 > 面板内容宽 − 30px；设计板 `.s9-mw-screen` / `.s9-mw-screen-legend` / `.s9-mw-dish-svg` 同步并重建 press 快照 |
+| 无障碍 | 通过 | 链路台 / 频率尺 / 剖面 `role="img"` + 三语语义名；链路读数与图例 `role="list"`；装饰图形 `aria-hidden` + `focusable="false"`；axe 5 组（深 / 浅色 1440 中文、深 / 浅色 390 中文、浅色 1440 西语）0 违规 |
+| 中文最小字号 | 通过 | 汉字标签最小 12px（e2e 逐档扫描）；纯编号 / 英文微标 / SVG 图内文字按设计字号 |
+| 性能 | 通过 | 首帧只挂页头 / 读数 / 01，02 与 03 各包 `Deferred`（占位 34rem / 14rem ≤ 三语实测下限 548.8px / 235px）；无循环动画、无存储、无请求 |
+| 三语与响应式 | 通过 | zh / en / es × 13 档零横向溢出、无裁切；原地切换语言同步更新（390） |
+| 门禁 | 通过 | `cargo make fmt-check check-ui check-structure i18n-pack i18n-check` 与 `cargo make ci` 通过（见 §11.2） |
+
+### 13.1 第二轮审核与修复（2026-12-29）
+
+> 对照设计板源码、`modern.md` §5.3 / §3、`s9-product-copy-cleanup.md` 与门禁记录复核首轮落地；本轮问题与处置如下。
+
+| 编号 | 级别 | 问题 | 处置 | 状态 |
+| --- | --- | --- | --- | --- |
+| R-1 | P1 | §11.2 终检写着「待 `cargo make ci` 完成后填写」，§13 门禁行却声称 `cargo make ci` 通过 | 实跑 `cargo make ci`（全量 check 任务 + release `build-web` + `size-check`，68 项资源均在预算内），实测写入 §11.2，§13 门禁行与之一致 | 已修复 |
+| R-2 | P2 | `perf-budget.json` 上调 max 但 `docs/engineering/performance.md` §5.1 / §5.2 未同步、baseline 仍为旧实测 | 以本次 `cargo make ci` 实测同步 `perf-budget.json` baseline（wasm 3,468,478 B / 样式表 174,303 B / JS 16,826 B / `sw.js` 5,327 B）与预算（3,498,000 B / 176,000 B）；§5.1 实测与预算、§5.2 本次预算变更记录已补 | 已修复 |
+| R-3 | P2 | `knowledge.mw-chain-intro` 残留「右侧三条逐条保留 / keep each full sentence / conservan cada frase completa」设计期派生说明 | 三语改写为「右侧三条逐一说明 / explain them one by one / las explican una por una」；`reader_copy_has_no_design_notes` 与三语 e2e 全绿 | 已修复 |
+| R-4 | P3 | `<720` 页头链路台栏距 14px 偏离设计板 `.s9-mw-head` 的 `gap: 24px` 且未登记 | 删除 `<720` 的 `margin-top: 14px` 覆盖，`<1024` 各档统一栏距 24px；e2e `headGap` 断言同步为 24 | 已修复 |
+| R-5 | P3 | `<480` 频率针波长短名设计 9.5px 产品仍 10px；等宽后缀 11px 与行 / 卡 `id` 未登记 | 补 `.md-mw-axis-pin b` 在 `<480` 的 9.5px（纯拉丁字标）；§12.1 登记等宽后缀沿用共享 11px、设计板 `mw-band-01` / `mw-concept-01` 不落产品（页面无定位入口） | 已修复 |
+| R-6 | P3 | `page_head_svg.rs` 测试注释「两台抛光面」错字；e2e 字形盒宽高比断言 `44/40` 对 40 × 36 盒不成立（空洞断言） | 注释改为「两台抛物面」；e2e 改断言盒 40 × 36、CTM scale ≈ 0.9 且 x ≈ y（默认 `meet` 等比居中）；`modern.md` / `ROADMAP` / 本文件 / `performance.md` 措辞同步为「40 × 36 盒内按 44 × 40 viewBox 等比缩放」 | 已修复 |
+
+复核验证：`cargo fmt --all --check`、`cargo make check` 与 `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/microwave_modern.spec.ts`（13 项）全绿。

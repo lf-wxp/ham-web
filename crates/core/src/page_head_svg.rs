@@ -3082,6 +3082,184 @@ pub fn pa_imd_geometry(display_width: f64) -> PaFigGeometry {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 微波通信：页头点对点链路台
+// ---------------------------------------------------------------------------
+
+/// 微波链路台原稿 viewBox 宽高（与设计板 `.s9-mw-link-svg` 一致）。
+pub const MW_LINK_VIEW_WIDTH: f64 = 320.0;
+/// 原稿 viewBox 高度。
+pub const MW_LINK_VIEW_HEIGHT: f64 = 150.0;
+/// 显示高度上限：宽容器下高度不变，两端台站与波束横向展开。
+pub const MW_LINK_MAX_HEIGHT: f64 = 159.0;
+
+/// 微波链路台（A 台 ⇄ B 台窄波束 + AIM 对准点）的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MwLinkGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 点对点链路台：A / B 两台镜像锚在两端，窄波束、对准点与网格随宽度展开。
+///
+/// 宽度未超过原稿比例（约 339px）时保持 320 × 150 原坐标系；更宽时按 159px 高度
+/// 上限重算 `viewBox` 宽度，A 台与左端标签留在原处、B 台随右端平移，波束与网格
+/// 横向展开；抛物面、桅杆、馈电点与文字保持原尺寸，不标距离、增益、功率或频点。
+#[must_use]
+pub fn mw_link_geometry(display_width: f64) -> MwLinkGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    MW_LINK_VIEW_WIDTH,
+    MW_LINK_VIEW_HEIGHT,
+    MW_LINK_MAX_HEIGHT,
+  );
+  let right = num(vw - 20.0);
+  let beam_end = num(vw - 62.0);
+  let dx = vw - MW_LINK_VIEW_WIDTH;
+  let cx = vw / 2.0;
+  let markup = format!(
+    concat!(
+      r#"<g class="md-mw-link-grid" aria-hidden="true">"#,
+      r#"<path d="M20 24H{right}M20 52H{right}M20 80H{right}M20 108H{right}M20 136H{right}"></path>"#,
+      r#"</g>"#,
+      r#"<path class="md-mw-link-beam" d="M62 58L{beam_end} 70L{beam_end} 90L62 102Z" aria-hidden="true"></path>"#,
+      r#"<path class="md-mw-link-axis" d="M62 80H{beam_end}" aria-hidden="true"></path>"#,
+      r#"<g class="md-mw-link-station" aria-hidden="true">"#,
+      r#"<path class="md-mw-link-dish" d="M62 42C32 56 32 104 62 118"></path>"#,
+      r#"<path class="md-mw-link-mast" d="M52 118v16M36 136h32"></path>"#,
+      r#"<circle class="md-mw-link-feed" cx="38" cy="80" r="3"></circle>"#,
+      r#"<text class="md-mw-link-lab" x="52" y="148" text-anchor="middle">A</text>"#,
+      r#"</g>"#,
+      r#"<g class="md-mw-link-station" aria-hidden="true">"#,
+      r#"<path class="md-mw-link-dish" d="M{bx} 42C{bxc} 56 {bxc} 104 {bx} 118"></path>"#,
+      r#"<path class="md-mw-link-mast" d="M{mx} 118v16M{ml} 136h32"></path>"#,
+      r#"<circle class="md-mw-link-feed" cx="{fx}" cy="80" r="3"></circle>"#,
+      r#"<text class="md-mw-link-lab" x="{tx}" y="148" text-anchor="middle">B</text>"#,
+      r#"</g>"#,
+      r#"<g class="md-mw-link-aim" aria-hidden="true">"#,
+      r#"<circle cx="{cx}" cy="30" r="8"></circle>"#,
+      r#"<path d="M{cx} 18v6M{cx} 36v6M{cxl} 30h6M{cxr} 30h6"></path>"#,
+      r#"</g>"#,
+      r#"<text class="md-mw-link-lab md-mw-link-lab--aim" x="{cx}" y="50" text-anchor="middle">AIM</text>"#,
+      r#"<text class="md-mw-link-lab md-mw-link-lab--beam" x="{beam}" y="66" text-anchor="middle">BEAM</text>"#,
+    ),
+    right = right,
+    beam_end = beam_end,
+    bx = num(258.0 + dx),
+    bxc = num(288.0 + dx),
+    mx = num(268.0 + dx),
+    ml = num(252.0 + dx),
+    fx = num(282.0 + dx),
+    tx = num(268.0 + dx),
+    cx = num(cx),
+    cxl = num(cx - 12.0),
+    cxr = num(cx + 6.0),
+    beam = num(vw - 90.0),
+  );
+  MwLinkGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(MW_LINK_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 微波通信：02 抛物面链剖面
+// ---------------------------------------------------------------------------
+
+/// 剖面插图原稿 viewBox 宽高（与设计板 `.s9-mw-dish-svg` 一致）。
+pub const MW_DISH_VIEW_WIDTH: f64 = 420.0;
+/// 原稿 viewBox 高度。
+pub const MW_DISH_VIEW_HEIGHT: f64 = 300.0;
+/// 显示高度上限：剖面屏铺满整宽时高度不变，波导、网格与波束向右展开。
+pub const MW_DISH_MAX_HEIGHT: f64 = 300.0;
+
+/// 链路剖面（抛物面 + 波导 + 馈源 + 窄波束 + 对准十字）的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MwDishGeometry {
+  pub view_box: String,
+  pub markup: String,
+}
+
+/// 链路剖面：抛物面锚左，波导、网格与窄波束向右展开，对准十字随右端平移。
+///
+/// 宽度未超过原稿（420px）时保持 420 × 300 原坐标系；更宽时按 300px 高度上限
+/// 重算 `viewBox` 宽度 —— 抛物面弧、法兰、馈源、标注字号与描边保持原尺寸，
+/// 波导双线加长、肋线按 24 间距续排，网格与波束横向展开，对准十字与 AIM 标签
+/// 锚在右端；只画关系，不标口径、增益、功率、距离或频点读数。
+#[must_use]
+pub fn mw_dish_geometry(display_width: f64) -> MwDishGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    MW_DISH_VIEW_WIDTH,
+    MW_DISH_VIEW_HEIGHT,
+    MW_DISH_MAX_HEIGHT,
+  );
+  let right = num(vw - 30.0);
+  let aim_x = vw - 60.0;
+  let feed_x = vw - 222.0;
+  let grid_h = [40.0, 90.0, 140.0, 190.0, 240.0]
+    .iter()
+    .map(|y| format!("M30 {y}H{right}"))
+    .collect::<String>();
+  let mut grid_v = String::new();
+  let mut step = 1.0;
+  loop {
+    let x = 60.0 * step;
+    if x > vw - 50.0 {
+      break;
+    }
+    grid_v.push_str(&format!("M{} 20V280", num(x)));
+    step += 1.0;
+  }
+  let mut ribs = String::new();
+  let mut step = 0.0;
+  loop {
+    let x = 50.0 + 24.0 * step;
+    if x > feed_x - 4.0 {
+      break;
+    }
+    ribs.push_str(&format!("M{} 138v24", num(x)));
+    step += 1.0;
+  }
+  let markup = format!(
+    concat!(
+      r#"<g class="md-mw-dish-grid" aria-hidden="true">"#,
+      r#"<path d="{grid_h}"></path>"#,
+      r#"<path d="{grid_v}"></path>"#,
+      r#"</g>"#,
+      r#"<path class="md-mw-dish-beam" d="M168 70L{right} 128V172L168 230Z" aria-hidden="true"></path>"#,
+      r#"<path class="md-mw-dish-axis" d="M168 150H{right}" aria-hidden="true"></path>"#,
+      r#"<g class="md-mw-dish-waveguide" aria-hidden="true">"#,
+      r#"<path d="M32 138H{wg_end}M32 162H{wg_end}"></path>"#,
+      r#"<path d="{ribs}"></path>"#,
+      r#"</g>"#,
+      r#"<path class="md-mw-dish-surface" d="M168 62C72 100 72 200 168 238" aria-hidden="true"></path>"#,
+      r#"<circle class="md-mw-dish-flange" cx="168" cy="150" r="7" aria-hidden="true"></circle>"#,
+      r#"<rect class="md-mw-dish-feed" x="{feed_x}" y="138" width="18" height="24" rx="2" aria-hidden="true"></rect>"#,
+      r#"<circle class="md-mw-dish-aim" cx="{aim_x}" cy="150" r="12" aria-hidden="true"></circle>"#,
+      r#"<path class="md-mw-dish-aim-cross" d="M{aim_x} 130v8M{aim_x} 162v8M{aim_l} 150h8M{aim_r} 150h8" aria-hidden="true"></path>"#,
+      r#"<text class="md-mw-dish-lab" x="112" y="40" text-anchor="middle">DISH</text>"#,
+      r#"<text class="md-mw-dish-lab" x="64" y="202" text-anchor="middle">WAVEGUIDE</text>"#,
+      r#"<text class="md-mw-dish-lab" x="{aim_x}" y="202" text-anchor="middle">AIM</text>"#,
+      r#"<text class="md-mw-dish-lab md-mw-dish-lab--beam" x="{beam_lab}" y="124" text-anchor="middle">NARROW BEAM</text>"#,
+    ),
+    grid_h = grid_h,
+    grid_v = grid_v,
+    right = right,
+    wg_end = num(feed_x + 8.0),
+    ribs = ribs,
+    feed_x = num(feed_x),
+    aim_x = num(aim_x),
+    aim_l = num(aim_x - 20.0),
+    aim_r = num(aim_x + 12.0),
+    beam_lab = num(vw - 128.0),
+  );
+  MwDishGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(MW_DISH_VIEW_HEIGHT)),
+    markup,
+  }
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -5001,6 +5179,229 @@ mod tests {
     assert_eq!(wide.markup.matches("<rect ").count(), 7);
     assert_eq!(wide.markup.matches(r#"width="6""#).count(), 4);
     assert_eq!(wide.markup.matches(r#"width="5""#).count(), 3);
+    assert_ne!(wide.markup, base.markup);
+  }
+
+  #[test]
+  fn mw_link_geometry_keeps_natural_layout_and_spreads_when_wide() {
+    // 窄于原稿比例：保持 320 × 150 原坐标系，两台抛物面等比例缩小。
+    let base = mw_link_geometry(300.0);
+    assert_eq!(base.view_box, "0 0 320 150");
+    assert!(base.markup.contains(
+      r#"<path class="md-mw-link-beam" d="M62 58L258 70L258 90L62 102Z" aria-hidden="true"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mw-link-axis" d="M62 80H258" aria-hidden="true"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mw-link-dish" d="M258 42C288 56 288 104 258 118"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mw-link-mast" d="M268 118v16M252 136h32"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-mw-link-feed" cx="282" cy="80" r="3"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle cx="160" cy="30" r="8"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M160 18v6M160 36v6M148 30h6M166 30h6"></path>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"x="230" y="66" text-anchor="middle">BEAM</text>"#)
+    );
+    assert_eq!(base.markup.matches("md-mw-link-station").count(), 2);
+    assert_eq!(mw_link_geometry(0.0), base);
+    assert_eq!(mw_link_geometry(f64::NAN), base);
+    assert_eq!(mw_link_geometry(320.0).view_box, "0 0 320 150");
+
+    // 宽到 600px：高度封顶 159，viewBox 宽 566.04，B 台随右端平移、波束与网格展开。
+    let wide = mw_link_geometry(600.0);
+    assert_eq!(wide.view_box, "0 0 566.04 150");
+    assert!(wide.markup.contains(r#"d="M20 24H546.04M20 52H546.04"#));
+    assert!(wide.markup.contains(
+      r#"<path class="md-mw-link-beam" d="M62 58L504.04 70L504.04 90L62 102Z" aria-hidden="true"></path>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-mw-link-axis" d="M62 80H504.04" aria-hidden="true"></path>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<path class="md-mw-link-dish" d="M504.04 42C534.04 56 534.04 104 504.04 118"></path>"#
+    ));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-mw-link-mast" d="M514.04 118v16M498.04 136h32"></path>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-mw-link-feed" cx="528.04" cy="80" r="3"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle cx="283.02" cy="30" r="8"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"d="M283.02 18v6M283.02 36v6M271.02 30h6M289.02 30h6""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="476.04" y="66" text-anchor="middle">BEAM</text>"#)
+    );
+    // 正形图元与字号保持原尺寸。
+    assert_eq!(wide.markup.matches(r#"r="3""#).count(), 2);
+    assert_eq!(wide.markup.matches(r#"r="8""#).count(), 1);
+    assert_ne!(wide.markup, base.markup);
+
+    // 高度封顶：显示宽度继续增大时渲染高度不超过 159px。
+    let wider = mw_link_geometry(900.0);
+    let vw: f64 = wider
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽")
+      .parse()
+      .expect("viewBox 宽是数字");
+    let height = 900.0 * MW_LINK_VIEW_HEIGHT / vw;
+    assert!(height <= MW_LINK_MAX_HEIGHT + 0.01, "{height}");
+  }
+
+  #[test]
+  fn mw_dish_geometry_keeps_natural_layout_and_extends_when_wide() {
+    // 原稿 420 × 300：网格、肋线与标签与设计板逐字一致。
+    let base = mw_dish_geometry(300.0);
+    assert_eq!(base.view_box, "0 0 420 300");
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M30 40H390M30 90H390M30 140H390M30 190H390M30 240H390"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path d="M60 20V280M120 20V280M180 20V280M240 20V280M300 20V280M360 20V280"></path>"#
+    ));
+    assert!(base.markup.contains(r#"d="M168 70L390 128V172L168 230Z""#));
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-mw-dish-axis" d="M168 150H390""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path d="M32 138H206M32 162H206"></path>"#)
+    );
+    assert!(base.markup.contains(
+      r#"<path d="M50 138v24M74 138v24M98 138v24M122 138v24M146 138v24M170 138v24M194 138v24"></path>"#
+    ));
+    assert!(
+      base
+        .markup
+        .contains(r#"class="md-mw-dish-feed" x="198" y="138" width="18" height="24" rx="2""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-mw-dish-aim" cx="360" cy="150" r="12""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"d="M360 130v8M360 162v8M340 150h8M372 150h8""#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"x="292" y="124" text-anchor="middle">NARROW BEAM</text>"#)
+    );
+    assert_eq!(mw_dish_geometry(0.0), base);
+    assert_eq!(mw_dish_geometry(f64::NAN), base);
+    assert_eq!(mw_dish_geometry(420.0), base);
+
+    // 宽到 800px：高度封顶 300，viewBox 宽 800；波导、网格与波束横向展开，对准十字锚右。
+    let wide = mw_dish_geometry(800.0);
+    assert_eq!(wide.view_box, "0 0 800 300");
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path d="M30 40H770M30 90H770M30 140H770M30 190H770M30 240H770"></path>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<path d="M60 20V280M120 20V280M180 20V280M240 20V280M300 20V280M360 20V280M420 20V280M480 20V280M540 20V280M600 20V280M660 20V280M720 20V280"></path>"#
+    ));
+    assert!(wide.markup.contains(r#"d="M168 70L770 128V172L168 230Z""#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path d="M32 138H586M32 162H586"></path>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"class="md-mw-dish-feed" x="578" y="138" width="18" height="24" rx="2""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-mw-dish-aim" cx="740" cy="150" r="12""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"d="M740 130v8M740 162v8M720 150h8M752 150h8""#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="672" y="124" text-anchor="middle">NARROW BEAM</text>"#)
+    );
+    // 抛物面弧与 DISH / WAVEGUIDE 标注保持原坐标与字号，肋线间距 24 续排。
+    assert!(wide.markup.contains(r#"d="M168 62C72 100 72 200 168 238""#));
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="112" y="40" text-anchor="middle">DISH</text>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"x="64" y="202" text-anchor="middle">WAVEGUIDE</text>"#)
+    );
+    assert_eq!(wide.markup.matches("138v24").count(), 22);
+    assert!(wide.markup.contains("M554 138v24"));
+    assert!(!wide.markup.contains("M578 138v24"));
+    // 高度封顶：显示宽度继续增大时渲染高度不超过 300px。
+    let wider = mw_dish_geometry(1200.0);
+    let vw: f64 = wider
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽")
+      .parse()
+      .expect("viewBox 宽是数字");
+    let height = 1200.0 * MW_DISH_VIEW_HEIGHT / vw;
+    assert!((height - 300.0).abs() < 0.01, "{height}");
     assert_ne!(wide.markup, base.markup);
   }
 }

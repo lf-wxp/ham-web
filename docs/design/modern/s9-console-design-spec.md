@@ -261,6 +261,7 @@ S9.motion = {
 | `.s9-gnd-map-svg` | 380 × 268 | 256 | 接地与防雷（电台、SPD、地网与图钉共用 `gndAnchors`） |
 | `.s9-mlab-bench-svg` | 360 × 188 | 187 | 测量实验室 |
 | `.s9-mw-link-svg` | 320 × 150 | 159 | 微波通信 |
+| `.s9-mw-dish-svg` | 420 × 300 | 300 | 微波通信（链路剖面，横向展开；产品 `.md-mw-dish-svg` / `mw_dish_geometry`） |
 | `.s9-mob-car` | 380 × 210 | 201 | 车载 / 移动电台 |
 | `.s9-muf-gate-svg` | 340 × 150 | 144 | 传播预测 |
 | `.s9-oli-comb:not(.s9-oli-comb--mini)` | 280 × 74 | 83 | Olivia 解码器 |
