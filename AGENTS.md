@@ -59,11 +59,20 @@ cargo make check   # 提交前门禁（组成与「失败意味着什么」见 d
 cargo make ci      # check + release 前端构建 + 体积预算（正式提交用这个）
 ```
 
+**在 CodeBuddy 的 agent 里跑 cargo / trunk**（原因与实测见 [`docs/engineering/deployment.md`](docs/engineering/deployment.md)「agent 里 cargo / trunk 卡住」）：
+
+- 直接调 `cargo` 一律在仓库根带上 `CARGO_TARGET_DIR=target/agent CARGO_INCREMENTAL=0`：前者避免和人抢构建锁，后者避免卡在编译前删旧缓存（看起来像死锁）。`cargo make …` 已自动带上。
+  编出来的程序也在 `target/agent/` 下：文档里写的 `target/release/ham-web-server` 之类要换成 `target/agent/release/…`，否则跑到的是人那边的旧版本。
+- 几个包的测试合成一条：`CARGO_TARGET_DIR=target/agent CARGO_INCREMENTAL=0 cargo test -p ham-web-app -p ham-web-core <过滤词>`，不要一个包一条、也不要再跑过滤词的子集。
+- 不要等 `trunk serve` 热更新：优先用人在自己终端里开着的开发服务器（3000）；非要自己起就用下面那条，改完代码重启。**不要动 `target/dev` 与 `target/dev-dist`**，那是人的开发服务器在用的。
+
 改了界面再验：
 
 ```bash
 cargo make i18n-pack   # 生成 public/data/i18n/{en,es}.json（生成物不入库；漏跑 en / es 界面会回退中文）
-cd crates/app && trunk serve --dist ../../target/dev-dist --port 3030 --no-autoreload
+# 编译目录与产物目录都用 agent 专用的；先删旧产物，否则 trunk 会卡在清空旧文件上
+rm -rf target/agent-dist
+(cd crates/app && CARGO_TARGET_DIR=../../target/agent CARGO_INCREMENTAL=0 trunk serve --dist ../../target/agent-dist --port 3030 --no-autoreload)
 cd e2e && E2E_BASE_URL=http://127.0.0.1:3030 npx playwright test tests/<相关 spec>.spec.ts
 ```
 

@@ -419,7 +419,10 @@ pub fn run(root: &Path, check: bool) -> Result<()> {
 
   let tuned = converge(&pal, &surfaces)?;
   let changed = diff(&pal, &tuned);
-  fs::write(&path, apply(&css, &changed)?)?;
+  // palette.css 在 trunk 监听目录（style/）里：内容没变时不落盘，
+  // 否则重跑一次也会触发整站 dev 重建并抢构建锁。
+  let next = apply(&css, &changed)?;
+  crate::fsutil::write_bytes_if_changed(&path, next.as_bytes())?;
   println!("校正 {} 个色阶", changed.len());
   for ((fam, step), rgb) in &changed {
     let before = pal[fam]

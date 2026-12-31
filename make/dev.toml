@@ -21,22 +21,30 @@ alias = "dev"
 description = "启动前端开发服务器（热重载）：http://127.0.0.1:3000"
 # 语言包必须先生成：`trunk serve` 会把 public/ 拷进产物目录，晚一步拷到的就是旧包
 # （改了 data/i18n/ 却不刷新，页面上仍是旧译文，且不会有任何报错）。
-dependencies = ["i18n-pack", "build-workers"]
-cwd = "${APP_DIR}"
-command = "trunk"
-# 开发产物放在 target/ 下，避免与 release 构建共用 dist/ 互相覆盖
-args = ["serve", "--dist", "../../target/dev-dist"]
-
-[tasks.dev-full]
-description = "同时启动后端 server（3001，仅 API）与前端 trunk dev（3000，代理 /api 到后端）"
-dependencies = ["i18n-pack", "build-workers"]
+dependencies = ["i18n-pack", "build-workers", "prune-cache-background"]
 script_runner = "@shell"
 script = '''
 set -e
+# dev、dev-full 和回收脚本均以仓库根为基准，进入前端目录前先固定路径。
+case "$DEV_TARGET_DIR" in /*) ;; *) DEV_TARGET_DIR="$PWD/$DEV_TARGET_DIR" ;; esac
+export CARGO_TARGET_DIR="$DEV_TARGET_DIR"
+cd "$APP_DIR"
+# 开发产物放在 target/ 下，避免与 release 构建共用 dist/ 互相覆盖
+exec trunk serve --dist ../../target/dev-dist
+'''
+
+[tasks.dev-full]
+description = "同时启动后端 server（3001，仅 API）与前端 trunk dev（3000，代理 /api 到后端）"
+dependencies = ["i18n-pack", "build-workers", "prune-cache-background"]
+script_runner = "@shell"
+script = '''
+set -e
+case "$DEV_TARGET_DIR" in /*) ;; *) DEV_TARGET_DIR="$PWD/$DEV_TARGET_DIR" ;; esac
+export CARGO_TARGET_DIR="$DEV_TARGET_DIR"
 cleanup() { kill "$SERVER_PID" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 # ACCOUNT_DB：本地联调也启用在线账号（库文件在 tmp/，随 `cargo make clean` 清掉）。
 ACCOUNT_DB=tmp/accounts.db PORT=3001 SKIP_DIST_CHECK=1 cargo run -p ham-web-server &
 SERVER_PID=$!
-(cd crates/app && trunk serve --dist ../../target/dev-dist)
+(cd "$APP_DIR" && trunk serve --dist ../../target/dev-dist)
 '''

@@ -3,6 +3,7 @@
 //! 记分按 DX 一方（中国台站）的视角简化实现，最终成绩以主办方核对为准。
 
 use std::collections::HashSet;
+use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 
@@ -475,25 +476,33 @@ impl Mult {
   }
 }
 
+/// 日志里日期和时间都是文本，先缓存排序键，避免在比较器里反复解析。
+fn sorted_qsos<'a>(entries: impl Iterator<Item = &'a LogEntry>) -> Vec<&'a LogEntry> {
+  let mut sorted: Vec<_> = entries.collect();
+  sorted.sort_by_cached_key(|e| (e.minutes_on().unwrap_or(i64::MAX), e.id));
+  sorted
+}
+
+/// 计分和赛后分析只认最早的一条，导出时仍要保留全部重复行。
+fn unique_qsos<'a>(
+  def: &ContestDef,
+  sorted: &[&'a LogEntry],
+) -> impl Iterator<Item = &'a LogEntry> {
+  let mut seen = HashSet::new();
+  sorted
+    .iter()
+    .copied()
+    .filter(move |e| seen.insert(dupe_key(def, e)))
+}
+
 /// 按时间排序并剔除重复通联：返回（有效通联，重复数）。
-///
-/// 记分与赛后分析共用，保证两边对「哪些算有效通联」的结论一致。
 pub(crate) fn valid_qsos<'a>(
   def: &ContestDef,
   entries: &'a [LogEntry],
 ) -> (Vec<&'a LogEntry>, u32) {
-  let mut sorted: Vec<&LogEntry> = entries.iter().collect();
-  sorted.sort_by_key(|e| (e.minutes_on().unwrap_or(i64::MAX), e.id));
-  let mut seen = HashSet::new();
-  let mut dupes = 0;
-  let mut valid = Vec::with_capacity(sorted.len());
-  for e in sorted {
-    if seen.insert(dupe_key(def, e)) {
-      valid.push(e);
-    } else {
-      dupes += 1;
-    }
-  }
+  let sorted = sorted_qsos(entries.iter());
+  let valid: Vec<_> = unique_qsos(def, &sorted).collect();
+  let dupes = (sorted.len() - valid.len()) as u32;
   (valid, dupes)
 }
 
@@ -586,19 +595,20 @@ pub(crate) fn qso_value(def: &ContestDef, me: Option<&Entity>, e: &LogEntry) -> 
 /// 计算自报分数（按时间顺序，重复通联不计分）。`my_call` 为本台呼号。
 #[must_use]
 pub fn score(def: &ContestDef, entries: &[LogEntry], my_call: &str) -> Score {
+  score_sorted(def, &sorted_qsos(entries.iter()), my_call)
+}
+
+fn score_sorted(def: &ContestDef, sorted: &[&LogEntry], my_call: &str) -> Score {
   let me = lookup(my_call);
-  let (valid, dupes) = valid_qsos(def, entries);
   let mut mults: HashSet<Mult> = HashSet::new();
-  let mut s = Score {
-    dupes,
-    ..Score::default()
-  };
-  for e in valid {
+  let mut s = Score::default();
+  for e in unique_qsos(def, sorted) {
     s.qsos += 1;
     let (points, ms) = qso_value(def, me, e);
     s.points += points;
     mults.extend(ms);
   }
+  s.dupes = sorted.len() as u32 - s.qsos;
   s.mults = mults.len() as u32;
   s.total = if def.scoring == Scoring::Simple {
     s.points
@@ -682,11 +692,87 @@ pub struct CabrilloHeader {
 /// 生成 Cabrillo 3.0 日志。
 #[must_use]
 pub fn cabrillo(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> String {
+  cabrillo_with_score(def, h, entries).0
+}
+
+/// 生成 Cabrillo 3.0 日志，并一并返回生成时算出的自报分数（`CLAIMED-SCORE` 即 `score.total`）。
+///
+/// 页面要同时给出文本与「自报分数」读数时用它，不必在 [`cabrillo`] 之后再调用一次 [`score`]
+/// 把整份通联重算一遍。
+#[must_use]
+pub fn cabrillo_with_score(
+  def: &ContestDef,
+  h: &CabrilloHeader,
+  entries: &[LogEntry],
+) -> (String, Score) {
+  render_cabrillo(def, h, &sorted_qsos(entries.iter()))
+}
+
+/// 从整本日志按竞赛标记生成的快照。只存一份下载原文，预览按换行符的字节位置借用各行。
+#[derive(Debug)]
+pub struct CabrilloOutput {
+  pub contest_id: &'static str,
+  /// 包括重复通联在内的写出条数，与计分时的有效通联数不同。
+  pub qsos: usize,
+  pub score: Score,
+  text: String,
+  line_ends: Vec<usize>,
+}
+
+impl CabrilloOutput {
+  /// 不按场次或台站缩小范围；场次导出仍由竞赛录入页筛选后调用 [`cabrillo`]。
+  #[must_use]
+  pub fn from_log(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> Self {
+    let sorted = sorted_qsos(entries.iter().filter(|e| e.contest_id == def.id));
+    let (text, score) = render_cabrillo(def, h, &sorted);
+    let line_ends = text.match_indices('\n').map(|(end, _)| end).collect();
+    Self {
+      contest_id: def.id,
+      qsos: sorted.len(),
+      score,
+      text,
+      line_ends,
+    }
+  }
+
+  /// 原样下载，包含最后一个换行符；不受预览渲染进度影响。
+  #[must_use]
+  pub fn text(&self) -> &str {
+    &self.text
+  }
+
+  #[must_use]
+  pub fn line_count(&self) -> usize {
+    self.line_ends.len()
+  }
+
+  /// 从零开始的预览行，不包含换行符。
+  #[must_use]
+  pub fn line(&self, index: usize) -> Option<&str> {
+    let end = *self.line_ends.get(index)?;
+    let start = if index == 0 {
+      0
+    } else {
+      self.line_ends[index - 1] + 1
+    };
+    self.text.get(start..end)
+  }
+}
+
+fn render_cabrillo(def: &ContestDef, h: &CabrilloHeader, sorted: &[&LogEntry]) -> (String, Score) {
   let call = h.callsign.trim().to_ascii_uppercase();
-  let score = score(def, entries, &call);
+  let score = score_sorted(def, sorted, &call);
   let mode = def.mode.unwrap_or("MIXED");
-  let mut s = String::new();
-  let mut line = |k: &str, v: &str| s.push_str(&format!("{k}: {v}\n").replace(": \n", ":\n"));
+  let mut s = String::with_capacity(384 + sorted.len() * 82);
+  let mut line = |k: &str, v: &str| {
+    s.push_str(k);
+    s.push(':');
+    if !v.is_empty() {
+      s.push(' ');
+      s.push_str(v);
+    }
+    s.push('\n');
+  };
   line("START-OF-LOG", "3.0");
   line("CREATED-BY", "HamExamWeb");
   line("CONTEST", def.id);
@@ -714,7 +800,7 @@ pub fn cabrillo(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> S
   );
   line("CATEGORY-TRANSMITTER", "ONE");
   line("CLAIMED-SCORE", &score.total.to_string());
-  line("GRID-LOCATOR", h.grid.trim());
+  line("GRID-LOCATOR", &h.grid.trim().to_ascii_uppercase());
   line("LOCATION", h.location.trim());
   line("NAME", h.name.trim());
   line(
@@ -726,8 +812,6 @@ pub fn cabrillo(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> S
     },
   );
   line("SOAPBOX", h.soapbox.trim());
-  let mut sorted: Vec<&LogEntry> = entries.iter().collect();
-  sorted.sort_by_key(|e| (e.minutes_on().unwrap_or(i64::MAX), e.id));
   for e in sorted {
     let rst_s = if e.rst_sent.trim().is_empty() {
       default_rst(&e.mode)
@@ -746,8 +830,9 @@ pub fn cabrillo(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> S
         v.trim().to_ascii_uppercase()
       }
     };
-    s.push_str(&format!(
-      "QSO: {:>5} {} {} {} {:<13} {:>3} {:<6} {:<13} {:>3} {:<6} 0\n",
+    let _ = writeln!(
+      s,
+      "QSO: {:>5} {} {} {} {:<13} {:>3} {:<6} {:<13} {:>3} {:<6} 0",
       cabrillo_freq(e),
       cabrillo_mode(&e.mode),
       cabrillo_date(&e.date),
@@ -758,10 +843,10 @@ pub fn cabrillo(def: &ContestDef, h: &CabrilloHeader, entries: &[LogEntry]) -> S
       e.callsign.trim().to_ascii_uppercase(),
       rst_r,
       x(&e.srx),
-    ));
+    );
   }
   s.push_str("END-OF-LOG:\n");
-  s
+  (s, score)
 }
 
 #[cfg(test)]
@@ -938,6 +1023,102 @@ mod tests {
       "{text}"
     );
     assert!(text.ends_with("END-OF-LOG:\n"));
+  }
+
+  #[test]
+  fn cabrillo_with_score_matches_text_and_plain_cabrillo() {
+    let def = contest("CQ-WW-CW").unwrap();
+    let h = CabrilloHeader {
+      callsign: "bg4abc".into(),
+      ..Default::default()
+    };
+    let entries = [
+      qso(1, "W1AW", "14.021", "5"),
+      qso(2, "JA1ABC", "14.020", "25"),
+    ];
+    let (text, scored) = cabrillo_with_score(def, &h, &entries);
+    assert_eq!(text, cabrillo(def, &h, &entries));
+    assert!(text.contains(&format!("CLAIMED-SCORE: {}\n", scored.total)));
+    assert_eq!(scored.total, 16);
+    assert_eq!(scored.total, score(def, &entries, "BG4ABC").total);
+  }
+
+  #[test]
+  fn cabrillo_preview_matches_download_and_counts_duplicates_only_once() {
+    let def = contest("CQ-WW-CW").unwrap();
+    let h = CabrilloHeader {
+      callsign: "bg4abc".into(),
+      grid: " pm01 ".into(),
+      operators: "测试台".into(),
+      ..Default::default()
+    };
+    let mut log = [
+      qso(3, "JA1ABC", "14.030", "26"),
+      qso(1, "JA1ABC", "14.020", "25"),
+      qso(2, "W1AW", "14.021", "5"),
+      qso(4, "W2AW", "14.023", "5"),
+    ];
+    for entry in &mut log[..3] {
+      entry.contest_id = def.id.into();
+    }
+    log[3].contest_id = "OTHER".into();
+    let out = CabrilloOutput::from_log(def, &h, &log);
+    assert_eq!(out.contest_id, def.id);
+    assert_eq!(
+      (out.qsos, out.score.qsos, out.score.dupes, out.score.total),
+      (3, 2, 1, 16)
+    );
+    assert_eq!(out.text(), cabrillo(def, &h, &log[..3]));
+    assert_eq!(out.line_count(), 20);
+    assert_eq!(out.line(11), Some("GRID-LOCATOR: PM01"));
+    assert!(out.line(16).unwrap().starts_with("QSO: 14020"));
+    assert!(out.line(18).unwrap().starts_with("QSO: 14030"));
+    for (index, line) in out.text().lines().enumerate() {
+      assert_eq!(out.line(index), Some(line));
+    }
+    assert_eq!(out.line(out.line_count()), None);
+    assert!(out.text().ends_with("END-OF-LOG:\n"));
+  }
+
+  #[test]
+  fn cabrillo_frequency_and_mode_match_the_field_guide() {
+    for (freq, band, expected) in [
+      ("14.0206", "", "14021"),
+      ("", "20m", "14000"),
+      ("50.1", "", "50"),
+      ("144.100", "", "144"),
+      ("", "70cm", "432"),
+      ("", "", "0"),
+    ] {
+      let mut entry = qso(1, "JA1ABC", freq, "25");
+      entry.band = band.into();
+      assert_eq!(cabrillo_freq(&entry), expected);
+    }
+    let note = crate::cabrillo::CABRILLO_QSO_COLUMNS[1].note;
+    for mode in ["CW", "SSB", "FM", "RTTY", "FT8"] {
+      assert!(note.split(" / ").any(|code| code == cabrillo_mode(mode)));
+    }
+  }
+
+  #[test]
+  fn cabrillo_large_log_keeps_every_row_in_chronological_order() {
+    let def = contest("OTHER").unwrap();
+    let entries: Vec<_> = (0..10_000)
+      .rev()
+      .map(|id| {
+        let mut entry = qso(id, &format!("JA{id}AB"), "14.020", "25");
+        entry.contest_id = def.id.into();
+        entry.time = format!("{:02}:{:02}", id / 60 % 24, id % 60);
+        entry
+      })
+      .collect();
+    let out = CabrilloOutput::from_log(def, &CabrilloHeader::default(), &entries);
+    assert_eq!((out.line_count(), out.score.total), (10_017, 10_000));
+    assert!(out.line(16).unwrap().contains("JA0AB "));
+    assert!(out.line(17).unwrap().contains("JA1440AB "));
+    assert!(out.line(10_015).unwrap().contains("JA8639AB "));
+    assert_eq!(out.line(10_016), Some("END-OF-LOG:"));
+    assert_eq!(out.text().lines().count(), out.line_count());
   }
 
   #[test]

@@ -257,7 +257,8 @@ fn encode_woff2(ttf: &[u8]) -> Result<Vec<u8>> {
 /// 子集化并写出一个 woff2，返回体积。
 fn write_subset(ttf: &[u8], codepoints: &[u32], dest: &Path) -> Result<usize> {
   let woff2 = subset_to_woff2(ttf, codepoints)?;
-  fs::write(dest, &woff2).with_context(|| dest.display().to_string())?;
+  crate::fsutil::write_bytes_if_changed(dest, &woff2)
+    .with_context(|| dest.display().to_string())?;
   Ok(woff2.len())
 }
 
@@ -356,7 +357,8 @@ pub fn generate(root: &Path, src: &Path) -> Result<()> {
 
   let mut text = css.join("\n");
   text.push('\n');
-  fs::write(&out_css, text)?;
+  // fonts-pixel.css 在 trunk 监听目录（style/）里：内容没变时不落盘。
+  crate::fsutil::write_bytes_if_changed(&out_css, text.as_bytes())?;
   let mut summary = String::new();
   let _ = write!(
     summary,

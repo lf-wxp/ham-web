@@ -1658,9 +1658,8 @@ html[data-ui-style="modern"] .md-q [data-slot="badge"] {
     gap: var(--md-space-1);
     padding: var(--md-space-1-5) var(--md-space-2) calc(var(--md-space-1-5) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--md-border);
-    background-color: color-mix(in srgb, var(--md-bg) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    /* 与设计板一致：滚动到主按钮上方时，底层行动色不能透过来降低导航文字对比度。 */
+    background-color: var(--md-surface);
   }
 
   .md-dock-item {

@@ -16,8 +16,9 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs;
+use std::io::Write as _;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use regex::Regex;
@@ -220,27 +221,46 @@ fn sprite_data_source() -> Result<String> {
   Ok(out)
 }
 
-/// 用项目的 `rustfmt.toml` 格式化生成物：否则 `cargo make fmt-check` 会因它们而红。
-pub(super) fn rustfmt(root: &Path, files: &[&Path]) -> Result<()> {
-  let status = Command::new("rustfmt")
+/// 用项目的 `rustfmt.toml` 格式化内存里的生成物：否则 `cargo make fmt-check` 会因它们而红。
+///
+/// 走 stdin/stdout（而不是先写文件再 `rustfmt` 文件）：生成物落在 trunk 监听的
+/// `crates/app/src` 里，先落盘会在内容没变时也更新 mtime、触发整站 dev 重建。
+fn rustfmt_source(root: &Path, source: &str) -> Result<String> {
+  let mut child = Command::new("rustfmt")
     .args(["--edition", "2024", "--config-path"])
     .arg(root.join("rustfmt.toml"))
-    .args(files)
-    .status()
+    .args(["--emit", "stdout"])
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()
     .context("运行 rustfmt 失败（需要 Rust 工具链里的 rustfmt）")?;
-  ensure!(status.success(), "rustfmt 返回 {status}");
-  Ok(())
+  child
+    .stdin
+    .take()
+    .context("rustfmt 标准输入不可用")?
+    .write_all(source.as_bytes())?;
+  let out = child.wait_with_output()?;
+  ensure!(
+    out.status.success(),
+    "rustfmt 返回 {}：{}",
+    out.status,
+    String::from_utf8_lossy(&out.stderr)
+  );
+  String::from_utf8(out.stdout).context("rustfmt 输出不是 UTF-8")
 }
 
 /// 生成 `sprite_data.rs`；给了 pixelarticons 目录时连 `icon_paths.rs` 一起生成。
 pub fn generate(root: &Path, pixelarticons: Option<&Path>) -> Result<()> {
   let out_dir = root.join("crates/app/src/icons/pixel");
   fs::create_dir_all(&out_dir)?;
-  let sprite_file = out_dir.join("sprite_data.rs");
-  fs::write(&sprite_file, sprite_data_source()?)?;
   let shown = out_dir.strip_prefix(root).unwrap_or(&out_dir).display();
+  let sprite_file = out_dir.join("sprite_data.rs");
+  // 生成物在 trunk 监听目录（crates/app/src）里：内容没变时不落盘，
+  // 否则重跑一次 pixel-sprites 也会触发整站 dev 重建并抢构建锁。
+  let sprite_src = rustfmt_source(root, &sprite_data_source()?)?;
+  crate::fsutil::write_bytes_if_changed(&sprite_file, sprite_src.as_bytes())?;
   let Some(icons_dir) = pixelarticons else {
-    rustfmt(root, &[&sprite_file])?;
     println!(
       "精灵 {} 张 → {shown}（未给 PIXELARTICONS_DIR，图标未动）",
       SPRITES.len()
@@ -248,8 +268,8 @@ pub fn generate(root: &Path, pixelarticons: Option<&Path>) -> Result<()> {
     return Ok(());
   };
   let icon_file = out_dir.join("icon_paths.rs");
-  fs::write(&icon_file, icon_paths_source(icons_dir)?)?;
-  rustfmt(root, &[&icon_file, &sprite_file])?;
+  let icon_src = rustfmt_source(root, &icon_paths_source(icons_dir)?)?;
+  crate::fsutil::write_bytes_if_changed(&icon_file, icon_src.as_bytes())?;
   println!(
     "图标 {} 个（手绘 {}），精灵 {} 张 → {shown}",
     ICON_MAP.len(),

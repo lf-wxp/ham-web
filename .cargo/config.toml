@@ -9,10 +9,12 @@
 #     #6 llvm::parallelFor(...)
 #
 # 自定义 section 的体积主要来自调试信息（dev profile 默认 debug = 2）。
-# 把 wasm 目标的调试信息降为「仅行号表」可稳定绕过崩溃，同时明显缩小 target/ 体积；
+# 把 wasm 目标的调试信息降到 1 可稳定绕过崩溃，同时明显缩小 target/ 体积；
 # release / wasm-release 本身已是 debug = false + strip = true，产物不受影响。
 #
-# 只作用于 wasm32 目标，宿主机（server / tools）的调试信息保持完整。
+# 只作用于 wasm32 目标，并且会盖过 Cargo.toml 里 [profile.dev] 的 debug；宿主机（server / tools /
+# 测试）用的是 profile 里的 line-tables-only。这里没有跟着改成 line-tables-only：实测前端重编
+# （约 66s）与 wasm-bindgen（约 3.8s）都不会更快，只是未处理的 wasm 从 509M 降到 275M。
 [target.wasm32-unknown-unknown]
 # Leptos 自带类型擦除降低 view! 闭包单态化体积；dev 与 release 同口径验收。
 rustflags = ["-C", "debuginfo=1", "--cfg", "erase_components"]

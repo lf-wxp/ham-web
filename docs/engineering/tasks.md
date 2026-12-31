@@ -77,7 +77,7 @@
 | **质量** | — |
 | `cargo make fmt` / `fmt-check` | 代码格式化 / 格式检查 |
 | `cargo make clippy` | Clippy（原生 crate + wasm 前端，`-D warnings`） |
-| `cargo make test` | 单元测试 |
+| `cargo make test` | 单元与互操作测试；另在临时工作区运行缓存回收隔离测试（可单跑 `sh scripts/test-build-cache.sh`） |
 | `cargo make check` | 格式检查 + clippy + 单元测试 + 语言包重生成与界面文案校验 + 知识库译文校验 + 解析表校验 + e2e 覆盖对账 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 数据来源戳与时效性核对日期（不构建前端） |
 | `cargo make readme-check` | README 对账：Worker 数量、`build-*-worker` 任务清单、路由数、计算器数量、`docs/` 链接、`README「章节」` 引用与 `docs/images/` 截图必须与代码一致 |
 | `cargo make e2e` | 构建 release 站点并运行 Playwright 端到端测试（见 [`docs/engineering/testing.md`](testing.md)） |
@@ -87,7 +87,8 @@
 | **部署与清理** | — |
 | `cargo make docker-build` / `docker-run` | 构建 / 运行 Docker 镜像 |
 | `cargo make clean` | 清理构建产物（`cargo clean` + `dist` / `tmp`） |
-| `cargo make clean-stale` | 清理 `target/` 中过期的构建产物（默认超过 `CLEAN_STALE_DAYS=14` 天未更新：旧的 build hash 缓存目录、过期增量会话、历史自定义 target 目录与旧日志；`DRY_RUN=1` 只列不删）；不在 `check` / `ci` 里跑，磁盘吃紧或长期未清理时手动执行，清理后下次构建会重编被回收的依赖 |
+| `cargo make prune-cache` | 按包、产物和构建类型保留最近 `KEEP_BUILDS=2` 份工作区缓存，清理能确认不再被引用的旧目标文件。开发启动时也会后台触发；目录、时序与日志见[开发运行与部署](deployment.md#构建缓存回收) |
+| `cargo make clean-stale` | 手动回收整个变体超过 `CLEAN_STALE_DAYS=14` 天未更新的工作区缓存，下次用到时重编。两项清理都支持 `DRY_RUN=1` 只预览，份数和天数须为正整数；`check` / `ci` 只跑隔离测试 |
 
 > 完整任务列表可用 `cargo make --list-all-steps` 查看；也可直接调用底层 CLI，如 `cargo run -p ham-web-tools -- <子命令> --help`。
 

@@ -460,6 +460,12 @@ export type SeedQso = {
   band?: string;
   mode?: string;
   gridsquare?: string;
+  /** 竞赛标记、发出 / 收到的交换与双向信号报告。 */
+  contest_id?: string;
+  stx?: string;
+  srx?: string;
+  rst_sent?: string;
+  rst_rcvd?: string;
   /** 本台所在的山峰 / 公园（`my_*`）与对方的（`contact_*`，S2S / P2P）。 */
   my_sota_ref?: string;
   my_pota_ref?: string;
@@ -485,6 +491,11 @@ export async function seedLog(page: Page, qsos: SeedQso[]) {
     mode: q.mode ?? "FT8",
     callsign: q.callsign,
     gridsquare: q.gridsquare ?? "",
+    contest_id: q.contest_id ?? "",
+    stx: q.stx ?? "",
+    srx: q.srx ?? "",
+    rst_sent: q.rst_sent ?? "",
+    rst_rcvd: q.rst_rcvd ?? "",
     my_sota_ref: q.my_sota_ref ?? "",
     my_pota_ref: q.my_pota_ref ?? "",
     contact_sota_ref: q.contact_sota_ref ?? "",

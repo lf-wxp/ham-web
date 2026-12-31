@@ -1,5 +1,5 @@
 /* S9 CONSOLE · s9/src/pages/pg_cabrillo.js · 竞赛 Cabrillo 日志（/cabrillo）页面级板
-   功能基线：crates/app/src/pages/cabrillo/{cabrillo_page.rs, cabrillo_generator.rs}
+   功能基线：crates/app/src/pages/cabrillo/modern/{page.rs, generator.rs}
    ——页头标题 / 副标题；CABRILLO_CONCEPTS 4 条；CABRILLO_TIPS 4 条；
    生成器 4 个输入（本台呼号 / 竞赛 / 操作员 / 本台网格）、15 个竞赛、生成 / 下载 .cbr、
    「标记为该竞赛的通联：N 条」、未生成时的来源说明与 /contest-log 出口；
@@ -8,7 +8,7 @@
    版面：页头 → 索引 → 生成器（表单 + 输出）→ 文件剖面（4 概念 / 16 行头信息 / 11 列 QSO / 记分）
         → 提交动线（4 条要点）→ 页尾外壳 → 版式状态 / 数据契约 / 族级参考。
    生成器先于格式读本：来提交的人先拿到文件，再按需读结构；概念与要点不另起同权卡片。
-   板内样例行、分数与输出是读法演示；产品读本机 logbook + contest::{cabrillo, score}，
+   板内样例行、分数与输出是读法演示；产品读本机 logbook + contest::CabrilloOutput，
    不写 URL、不发请求，下载的是 text/plain 的 {CONTEST}.cbr。 */
 
 /* crates/core/src/cabrillo.rs · CABRILLO_CONCEPTS（4 条，原文照录） */
@@ -70,7 +70,7 @@ S9.CB_EXCH = {
    tone 只决定分组的颜色，不改变数据；label 与 note 都是读法。 */
 S9.CB_COLS = [
   ['频率', '14020', 'kHz', 'blue'],
-  ['模式', 'CW', 'CW / PH / RY / DG', 'blue'],
+  ['模式', 'CW', 'CW / PH / FM / RY / DG', 'blue'],
   ['日期', '2026-10-31', 'UTC 日期', 'blue'],
   ['时间', '0010', 'UTC 时间', 'blue'],
   ['本台', 'BG4ABC', '呼号大写', 'accent'],
@@ -275,19 +275,19 @@ S9.cbResultOutput = (built) => {
 
 S9.cbOutputHtml = (output) => (output ? S9.cbResultOutput(output) : S9.cbEmptyOutput());
 
+S9.cbContestMeta = (def) => [
+  `<span class="s9-cb-metachip" data-tone="blue">${escText(def.mode)}</span>`,
+  `<span class="s9-cb-metachip">交换 ${escText(def.sent)} / ${escText(def.rcvd)}</span>`,
+  `<span class="s9-cb-metachip">记分 ${escText(def.scoring)}</span>`,
+].join('');
+
 /* ---------- 板内动作：生成 / 下载 / 换竞赛 / 索引跳转 ---------- */
 S9.cbSyncChrome = (def, output) => {
   const count = def.count;
   const countEl = document.getElementById('cb-count');
   if (countEl) countEl.textContent = `${count} 条`;
   const meta = document.getElementById('cb-contest-meta');
-  if (meta) {
-    meta.innerHTML = [
-      `<span class="s9-cb-metachip" data-tone="blue">${escText(def.mode)}</span>`,
-      `<span class="s9-cb-metachip">交换 ${escText(def.sent)} / ${escText(def.rcvd)}</span>`,
-      `<span class="s9-cb-metachip">系数 ${escText(def.scoring)}</span>`,
-    ].join('');
-  }
+  if (meta) meta.innerHTML = S9.cbContestMeta(def);
   const fileEl = document.getElementById('cb-file-name');
   if (fileEl) fileEl.textContent = `${def.id}.cbr`;
   const stateEl = document.getElementById('cb-state');
@@ -337,6 +337,8 @@ S9.cbDownload = () => {
 S9.cbPickByName = (name) => {
   const def = S9.CB_CONTESTS.find((c) => c.name === name);
   if (!def) return false;
+  // 重选当前竞赛不算换：选择器同值也回调，不拦会清掉刚生成的输出并误报「已切到」。
+  if (S9.cbState.contestId === def.id) return true;
   S9.cbState.contestId = def.id;
   // 与产品一致：换竞赛把已生成结果清空，下载随之禁用；输入值保留。
   S9.cbState.output = null;
@@ -398,8 +400,7 @@ S9.B.pg_cabrillo = () => {
         <span class="s9-cb-count s9-mono">${totalConcepts} 条格式概念 · ${totalTips} 条提交要点 · ${totalContests} 个竞赛 · 1 台生成器</span>
       </div>
       <p class="s9-cb-sub">标准格式 · 记分 · 提交</p>
-      <p class="s9-cb-scope">把通联日志里带对应 CONTEST_ID 的记录导出为可提交的 <b>.cbr</b>；比赛录入、实时查重与自动序号在
-        <a href="#/aux" data-act="go" data-board="aux">竞赛录入</a>，本页负责格式、生成与提交边界。</p>
+      <p class="s9-cb-scope">导出 <b>.cbr</b> 时只按 CONTEST_ID 汇总通联，不区分场次或台站。比赛时请用 <a href="#/aux" data-act="go" data-board="aux">竞赛录入</a>，可实时查重并自动编号。</p>
     </div>
     <div class="s9-cb-head-side">
       <div class="s9-row">${F.tag('STATIC · 编译期')}${F.tag('LOCAL · 本地日志', { tone: 'blue' })}</div>
@@ -482,11 +483,7 @@ S9.B.pg_cabrillo = () => {
           <span class="s9-cb-form-note">台站默认值取活动台站档案，可改</span>
         </div>
         ${fields}
-        <div class="s9-cb-contest-meta" id="cb-contest-meta">${[
-          `<span class="s9-cb-metachip" data-tone="blue">${escText(def.mode)}</span>`,
-          `<span class="s9-cb-metachip">交换 ${escText(def.sent)} / ${escText(def.rcvd)}</span>`,
-          `<span class="s9-cb-metachip">系数 ${escText(def.scoring)}</span>`,
-        ].join('')}</div>
+        <div class="s9-cb-contest-meta" id="cb-contest-meta">${S9.cbContestMeta(def)}</div>
         <div class="s9-cb-source">
           <div class="s9-cb-source-row">
             <span class="s9-cb-source-label s9-label">SOURCE</span>
@@ -501,25 +498,25 @@ S9.B.pg_cabrillo = () => {
             act: 'cb-download',
             noArrow: true,
             disabled: !output,
-            extra: `id="cb-download" aria-disabled="${output ? 'false' : 'true'}"`,
+            extra: `id="cb-download" aria-describedby="cb-action-note" aria-disabled="${output ? 'false' : 'true'}"`,
           })}
         </div>
         <p class="s9-cb-action-note" id="cb-action-note">${output ? `下载 ${def.id}.cbr · text/plain` : `生成后可下载 · 文件名 ${def.id}.cbr`}</p>
       </div>
 
-      <div class="s9-cb-output" aria-live="polite">
+      <div class="s9-cb-output">
         <div class="s9-cb-out-head">
           <span class="s9-cb-out-file">
             <i class="s9-cb-lamp" id="cb-lamp" data-on="${output ? '1' : '0'}" aria-hidden="true"></i>
             <code id="cb-file-name">${def.id}.cbr</code>
           </span>
-          <span class="s9-cb-out-state" id="cb-state" data-on="${output ? '1' : '0'}">${output ? `已生成 · ${output.lines.length} 行` : '未生成'}</span>
+          <span class="s9-cb-out-state" id="cb-state" aria-live="polite" aria-atomic="true" data-on="${output ? '1' : '0'}">${output ? `已生成 · ${output.lines.length} 行` : '未生成'}</span>
           <span class="s9-cb-out-tag s9-mono">OUTPUT / 02</span>
         </div>
         <div id="cb-output">${S9.cbOutputHtml(output)}</div>
       </div>
     </div>
-    <div class="s9-cb-gen-foot">${F.note('生成读取本机通联日志；不请求后端、不上传。文件名取 CONTEST 值，内容是 text/plain。')}</div>
+    <div class="s9-cb-gen-foot">${F.note('只读取本机通联日志，不上传。文件名取 CONTEST 值，内容为纯文本。导出文件尚未在真实提交平台实测，提交前请按赛事规则核对场次、台站和通联记录。')}</div>
   `, { className: 's9-cb-gen', attrs: `id="cb-generate" tabindex="-1"`, flush: true, tag: 'section', head: F.panelHead('生成器 / SUBMIT DESK', '读取本地日志 · 生成 .cbr · 不上传') })}`;
 
   /* ---------- 文件剖面：4 概念 + 头信息 + QSO 行 + 记分 ---------- */
@@ -556,7 +553,7 @@ S9.B.pg_cabrillo = () => {
       <div><span>系数</span><b>3</b></div>
       <div data-tone="accent"><span>自报分数</span><b>12</b></div>
     </div>
-    <p class="s9-cb-score-note">样例记分 · 重复通联不计入；最终成绩以主办方核对为准。CLAIMED-SCORE 写在第 11 行。</p>
+    <p class="s9-cb-score-note">样例分数仅作示意，未按 CQ WW 实际规则计算。重复通联不计分，最终成绩以主办方核对为准。CLAIMED-SCORE 写在第 11 行。</p>
   </div>`;
 
   const anatomy = `${F.panel('', '', `
@@ -591,7 +588,7 @@ S9.B.pg_cabrillo = () => {
             <code>QSO: 14020 CW 2026-10-31 0010 BG4ABC 599 24 JA1ABC 599 25 0</code>
           </div>
           ${qsoCols}
-          <p class="s9-cb-zone-note-line">频率有 MHz 值时 ×1000，缺频率取波段下沿；RST 为空时按模式补 599 / 59；行尾的 0 是发射机。</p>
+          <p class="s9-cb-zone-note-line">低于 30 MHz 的频率 ×1000 后取整为 kHz。缺频率时，160m 和支持的 HF 波段（80m、40m、20m、15m、10m）取波段下沿。6m / 2m / 70cm 分别写 50 / 144 / 432，未识别的波段写 0。RST 为空时按模式补 599 / 59；行尾的 0 是发射机编号。</p>
         </section>
 
         <div class="s9-cb-end" aria-label="文件结束">
@@ -682,10 +679,10 @@ S9.B.pg_cabrillo = () => {
           [F.mono('概念'), `${totalConcepts} 条：Cabrillo / 头信息 / QSO 行 / 记分`, 'cabrillo::CABRILLO_CONCEPTS', F.badge('静态数据', 'accent')],
           [F.mono('要点'), `${totalTips} 条：导出 / 核对 / 提交 / 留档`, 'cabrillo::CABRILLO_TIPS', F.badge('静态数据', 'accent')],
           [F.mono('竞赛'), `${totalContests} 个：id / 名称 / 模式 / 交换 / 记分`, 'contest::CONTESTS', F.badge('静态数据', 'accent')],
-          [F.mono('生成器输入'), '4 个：本台呼号 / 竞赛 / 操作员 / 本台网格；默认取活动台站档案', 'pages/cabrillo/cabrillo_generator.rs', F.badge('本地表单')],
-          [F.mono('输出'), `16 行头信息 + N 条 QSO 行 + END-OF-LOG；CLAIMED-SCORE 取 score().total`, 'contest::cabrillo', F.badge('派生')],
+          [F.mono('生成器输入'), '4 个：本台呼号 / 竞赛 / 操作员 / 本台网格；默认取活动台站档案', 'pages/cabrillo/modern/generator.rs', F.badge('本地表单')],
+          [F.mono('输出'), `16 行头信息 + N 条 QSO 行 + END-OF-LOG；CLAIMED-SCORE 取 score.total`, 'contest::CabrilloOutput', F.badge('派生')],
           [F.mono('记分'), 'qsos / dupes / points / mults / total；按 DX 一方视角简化', 'contest::score', F.badge('派生 · 待主办方核对')],
-          [F.mono('日志来源'), 'logbook（localStorage）中 CONTEST_ID 命中的记录；默认日志可为空', 'pages/log · logbook', F.badge('本地存档')],
+          [F.mono('日志来源'), '本机通联日志中 CONTEST_ID 命中的全部记录；不区分场次或台站', 'pages/log · logbook', F.badge('本地存档')],
           [F.mono('下载'), '{CONTEST}.cbr · text/plain；生成后才可用', 'util::download_text', F.badge('用户动作')],
           [F.mono('页尾自测'), '/cabrillo → 操作，A 类题库抽 3 题', 'topic_quiz::TOPIC_TOPS', F.badge('外壳')],
           [F.mono('相关主题'), '通联竞赛 / 日志与竞赛软件 / 通联日志', 'related::RELATED', F.badge('外壳')],

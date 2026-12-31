@@ -18,7 +18,7 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::fsutil::{Paths, read_json, write_json};
+use crate::fsutil::{Paths, read_json, write_json, write_json_if_changed};
 use crate::provenance;
 
 /// 读取解析表，兼容对象（`{指纹: 文本}`）与数组（`[{id, text}]`）两种格式；读取失败返回空表。
@@ -778,7 +778,9 @@ pub fn apply(paths: &Paths) -> Result<()> {
         updated += 1;
       }
     }
-    write_json(&file, &qs)?;
+    // 题库在 trunk 监听目录（public/questions）里：内容没变时不落盘，
+    // 否则重跑一次解析应用也会触发整站 dev 重建并抢构建锁。
+    write_json_if_changed(&file, &qs)?;
     let with = qs.iter().filter(|q| has_explanation(q)).count();
     println!(
       "{name}.json：更新 {updated} 条，含解析 {with} / {}",

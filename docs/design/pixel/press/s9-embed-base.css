@@ -7922,12 +7922,12 @@ html[data-palette='warm'] .s9-wf-cell[data-lv='3'] { background: var(--accent); 
 
 #board[data-view='mobile'][data-mw='390'] .s9-cb-page .s9-panel-head {
   flex-wrap: wrap;
-  row-gap: 2px;
+  row-gap: var(--sp-0-5);
 }
 
 #board[data-view='mobile'][data-mw='360'] .s9-cb-page .s9-panel-head {
   flex-wrap: wrap;
-  row-gap: 2px;
+  row-gap: var(--sp-0-5);
 }
 
 #board[data-view='mobile'][data-mw='390'] .s9-cb-page .s9-panel-meta {

@@ -482,12 +482,23 @@ pub fn run(root: &Path, check: bool) -> Result<()> {
     return Ok(());
   }
 
-  fs::write(&path, &css).with_context(|| path.display().to_string())?;
-  println!(
-    "配色方案：写入 {} 个方案（另有默认方案在 tokens.css）→ {}",
-    generated().count(),
-    super::SCHEMES_CSS
-  );
+  // schemes.css 在 trunk 监听目录（style/）里：内容没变时不落盘，
+  // 否则重跑一次也会触发整站 dev 重建并抢构建锁。
+  if crate::fsutil::write_bytes_if_changed(&path, css.as_bytes())
+    .with_context(|| path.display().to_string())?
+  {
+    println!(
+      "配色方案：写入 {} 个方案（另有默认方案在 tokens.css）→ {}",
+      generated().count(),
+      super::SCHEMES_CSS
+    );
+  } else {
+    println!(
+      "配色方案：{} 个方案全部达标，{} 已是最新",
+      generated().count(),
+      super::SCHEMES_CSS
+    );
+  }
   Ok(())
 }
 

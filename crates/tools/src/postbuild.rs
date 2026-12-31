@@ -367,7 +367,9 @@ pub(crate) fn write_question_search_index(dist: &Path) -> Result<()> {
     }
   }
   let json = serde_json::to_vec(&entries)?;
-  fs::write(dist.join("questions/search-index.json"), json)?;
+  // `public/questions/search-index.json` 在 trunk 监听目录里：内容没变就不要改 mtime，
+  // 否则每次刷新索引都会触发整站 dev 重建并抢构建锁。
+  crate::fsutil::write_bytes_if_changed(&dist.join("questions/search-index.json"), &json)?;
   println!(
     "Generated questions/search-index.json ({} entries)",
     entries.len()

@@ -171,6 +171,7 @@
   padding: 4px 4px 8px;
   border-top: 1px solid var(--line);
   border-radius: 0 0 14px 14px;
+  /* 与产品 .md-dock 一致：底层内容滚动时不改变常驻导航的文字对比度。 */
   background: var(--surface);
   box-shadow: 0 -8px 20px rgba(0, 0, 0, .35);
   color: var(--muted);

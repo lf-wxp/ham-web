@@ -77,7 +77,6 @@ args = ["run", "-q", "-p", "ham-web-tools", "--", "check-readme"]
 [tasks.i18n-check]
 description = "校验 data/i18n/ 词典（重复 key、占位符、死条目）与运行时语言包新鲜度，并统计文案覆盖率"
 # 不用 --release：这只是解析文本，debug 构建即可，省掉整条依赖链的 release 编译。
-# 注意：与 `dev-full` 同时跑会争用 target/ 构建锁，见 README「常见问题」。
 command = "cargo"
 args = ["run", "-q", "-p", "ham-web-tools", "--", "check-i18n"]
 

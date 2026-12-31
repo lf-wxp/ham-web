@@ -1,15 +1,18 @@
+//! 竞赛 Cabrillo 日志（像素风）：旧版「页头 + 格式结构 / 提交要点两张卡 + 生成器」。
+//!
+//! 现代风重设计见 `../modern/`；像素风保留旧版式，共用 `ham_web_core::cabrillo` 与
+//! `ham_web_core::contest` 的数据。
+
 use ham_web_core::cabrillo::{CABRILLO_CONCEPTS, CABRILLO_TIPS};
 use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
-use crate::util::set_title;
 
-use super::cabrillo_generator::CabrilloGenerator;
+use super::generator::CabrilloGenerator;
 use crate::i18n::t;
 
 #[component]
-pub fn CabrilloPage() -> impl IntoView {
-  set_title("shell.cabrillo-logs");
+pub(crate) fn PixelCabrilloPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

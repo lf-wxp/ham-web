@@ -68,7 +68,7 @@
 
 .s9-cb-title-mod {
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: .06em;
 }
 
@@ -168,10 +168,10 @@
   display: flex;
   flex: 1 1 auto;
   align-items: stretch;
-  gap: 2px;
+  gap: var(--sp-0-5);
   min-width: 0;
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding-bottom: var(--sp-0-5);
 }
 
 .s9-cb-index-row {
@@ -350,13 +350,13 @@
 }
 
 .s9-cb-metachip {
-  padding: 2px 8px;
+  padding: var(--sp-0-5) var(--sp-2);
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1.4;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .s9-cb-metachip[data-tone='blue'] {
@@ -432,6 +432,7 @@
 
 .s9-cb-out-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
@@ -467,8 +468,8 @@
 .s9-cb-out-state {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
-  white-space: nowrap;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
 
 .s9-cb-out-state[data-on='1'] {
@@ -499,8 +500,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 4px;
+  gap: var(--sp-0-5) var(--sp-1);
   padding: 8px 14px;
+  overflow-wrap: anywhere;
   border-left: 1px solid var(--line);
 }
 
@@ -785,7 +787,7 @@
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 4px;
-  padding: 2px 0;
+  padding: var(--sp-0-5) 0;
   border-top: 1px solid var(--rule);
 }
 
@@ -800,12 +802,11 @@
 
 .s9-cb-hcode {
   min-width: 0;
-  overflow: hidden;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
-  white-space: pre;
-  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .s9-cb-key {
@@ -869,7 +870,7 @@
 .s9-cb-col {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-0-5);
   min-width: 0;
   padding-top: 4px;
   border-top: 2px solid var(--cb-tone);
@@ -991,6 +992,7 @@
   align-self: start;
   gap: 0px;
   overflow: hidden;
+  overflow-wrap: anywhere;
   border: 1px solid var(--line);
   border-radius: var(--r2);
   background: var(--line);
@@ -1071,11 +1073,11 @@
 }
 
 .s9-cb-flow-who {
-  padding: 2px 4px;
+  padding: var(--sp-0-5) var(--sp-1);
   border: 1px solid var(--line);
   border-radius: var(--r1);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .s9-cb-flow-title {

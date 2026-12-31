@@ -36,10 +36,12 @@ cargo clippy --target wasm32-unknown-unknown $wasm_pkgs -- -D warnings
 '''
 
 [tasks.test]
-description = "运行全部原生库与解码器单元、互操作测试"
+description = "运行缓存回收隔离测试与全部原生库、解码器单元和互操作测试"
 script_runner = "@shell"
 script = '''
 set -e
+# 只在临时工作区验证两条清理路径，门禁不回收真实构建目录。
+sh scripts/test-build-cache.sh
 pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav ham-web-tools ham-web-server ham-web-app"
 # 只有库 crate 有 doctest（tools / server / app 是 bin）
 doc_pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav"

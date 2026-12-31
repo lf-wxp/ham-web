@@ -1745,11 +1745,14 @@ pub fn write_pack(root: &Path) -> Result<usize> {
   for lang in ["en", "es"] {
     let (flat, plural) = pack_parts(root, lang)?;
     let n = flat.len() + plural.len();
-    std::fs::write(
-      dir.join(format!("{lang}.json")),
-      pack_bytes(&flat, &plural)?,
-    )?;
-    println!("Generated public/data/i18n/{lang}.json ({n} entries)");
+    let bytes = pack_bytes(&flat, &plural)?;
+    let path = dir.join(format!("{lang}.json"));
+    // Trunk 监听并复制整个目录：相同内容不触发重建，变化时也不能让它读到半截语言包。
+    if crate::fsutil::write_bytes_if_changed(&path, &bytes)? {
+      println!("Generated public/data/i18n/{lang}.json ({n} entries)");
+    } else {
+      println!("Unchanged public/data/i18n/{lang}.json ({n} entries)");
+    }
     total += n;
   }
   Ok(total)

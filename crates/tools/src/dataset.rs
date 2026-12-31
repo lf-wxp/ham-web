@@ -21,7 +21,7 @@ use serde_json::{Map, Value, json};
 
 use crate::csv::Table;
 use crate::explanations::{self, load_explanations};
-use crate::fsutil::{Paths, read_json, write_json};
+use crate::fsutil::{Paths, read_json, write_bytes_if_changed, write_json, write_json_if_changed};
 use crate::provenance::{self, Stamp, digest_hex};
 
 const MAX_BODY: u64 = 64 * 1024 * 1024;
@@ -244,7 +244,8 @@ impl BuildCtx<'_> {
           .to_owned();
         // images.csv 中的 ImagePath（images/N.jpg）只是占位符，真实图片位于 images_2/{J}.jpg。
         let data = self.source.binary(&format!("images_2/{primary_j}.jpg"))?;
-        fs::write(self.img_dir.join(&base), data)?;
+        // 图片在 trunk 监听目录（public/questions/images）里：内容没变时不落盘。
+        write_bytes_if_changed(&self.img_dir.join(&base), &data)?;
         image_url = Some(format!("/questions/images/{base}"));
       }
 
@@ -307,7 +308,9 @@ pub fn build(paths: &Paths, local: Option<&Path>, remote: &str) -> Result<()> {
 
   for (bank_key, csv_name) in BANKS {
     let out = ctx.process_bank(bank_key, csv_name)?;
-    write_json(&paths.bank_json(bank_key), &out)?;
+    // 题库在 trunk 监听目录（public/questions）里：内容没变时不落盘，
+    // 否则重跑一次 dataset 也会触发整站 dev 重建并抢构建锁。
+    write_json_if_changed(&paths.bank_json(bank_key), &out)?;
     let with_expl = out.iter().filter(|q| q.explanation.is_some()).count();
     println!(
       "Wrote /questions/{bank_key}.json ({}, 含解析 {with_expl})",
@@ -429,14 +432,15 @@ pub fn normalize_committed(paths: &Paths, report: Option<&Path>) -> Result<()> {
       }
     }
     if changed {
-      write_json(&path, &map)?;
+      write_json_if_changed(&path, &map)?;
       glossary_files += 1;
     }
   }
 
-  write_json(&paths.explanations, &migrated)?;
+  write_json_if_changed(&paths.explanations, &migrated)?;
   for (name, questions) in &banks {
-    write_json(&paths.bank_json(name), questions)?;
+    // 题库在 trunk 监听目录（public/questions）里：内容没变时不落盘。
+    write_json_if_changed(&paths.bank_json(name), questions)?;
   }
   if let Some(path) = report {
     write_json(

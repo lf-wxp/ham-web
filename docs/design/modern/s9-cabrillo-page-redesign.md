@@ -1,10 +1,13 @@
 # S9 · 竞赛 Cabrillo 日志页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/cabrillo` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/cabrillo` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_cabrillo`（`docs/design/modern/s9/src/pages/pg_cabrillo.js` + `s9/style/page-specific.css` 的 `.s9-cb-*` 段 +
-> `s9/runtime/actions.js` 的 `cb-generate` / `cb-download` / `cb-jump` 分支与 `pk-opt` 钩子），
-> **产品页未改**（`crates/app/src/pages/cabrillo/` 仍是旧版式，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/cabrillo/cabrillo_page.rs` 与 `cabrillo_generator.rs` 的**现行全部功能**——
+> `s9/runtime/actions.js` 的 `cb-generate` / `cb-download` / `cb-jump` 分支与 `pk-opt` 钩子）。
+> **产品落地**：2026-12-31 已落成现代风产品页（`crates/app/src/pages/cabrillo/modern/`；像素风保留旧版
+> `crates/app/src/pages/cabrillo/pixel/`），数据扩到 `ham_web_core::cabrillo`（头信息模板 / QSO 列 / 样例读数与行类别）；
+> 落地记录见 §10。下文 §1–§9 保留落板期的产品基线描述（「产品页未改」等）作对照，落地后的现状以 §10 为准。
+>
+> **功能基线（落板期）**：`crates/app/src/pages/cabrillo/cabrillo_page.rs` 与 `cabrillo_generator.rs` 的**现行全部功能**——
 > 页头标题 / 副标题、`CABRILLO_CONCEPTS` 4 条格式结构、`CABRILLO_TIPS` 4 条提交要点、
 > 生成器 4 个输入（本台呼号 / 竞赛 / 操作员 / 本台网格）、15 个竞赛、生成 / 下载 `.cbr`、
 > 「日志中标记为该竞赛的通联：N 条」、未生成时的来源说明与 `/contest-log` 出口；
@@ -36,7 +39,7 @@
 4. **4 条提交要点变成一条动线**。`导出 → 核对 → 提交 → 留档` 四步，只有第 1 步标「本页」并在页内高亮；
    第 2–4 步分别标「手工 / 官网 / 本地」。旧页面是 4 个圆点，读者不知道哪一步能在页内完成。
 5. **15 个竞赛仍是同一个下拉，但竞赛参数可见**。选中竞赛后显示 `CW`、`交换 CQ 分区 / CQ 分区`、
-   `系数 分区 / 实体系数` 三枚只读 chip（来自 `ContestDef` 的 mode / sent / rcvd / scoring）；
+   `记分 分区 / 实体系数` 三枚只读 chip（来自 `ContestDef` 的 mode / sent / rcvd / scoring）；
    换竞赛会清空已生成输出并禁用下载，与产品 `generated.set(String::new())` 一致。
 6. **0 条 QSO 也有明确状态**。计数显示 `0 条`，仍生成 **16 行头信息 + END-OF-LOG = 17 行**，没有 QSO 行；
    输出读数 `通联 0 / 自报分数 0 / 文件行数 17`，页脚注明「0 条 QSO · 只生成头信息与 END-OF-LOG」。
@@ -79,7 +82,7 @@
 | 页面身份 | `PageHeader`：标题「竞赛 Cabrillo 日志」、副标题「标准格式 · 记分 · 提交」 | `shell.cabrillo-logs`、`log.standard-format-scoring-submission` |
 | 格式结构 | `CABRILLO_CONCEPTS` 4 条 `(名称, 说明)`，桌面两列 / 移动单列 | `crates/core/src/cabrillo.rs` |
 | 提交要点 | `CABRILLO_TIPS` 4 条 `•` 列表 | 同上 |
-| 生成器 · 输入 | 4 个：本台呼号（大写）、竞赛（15 选 1）、操作员、本台网格（大写）；默认取活动台站档案 | `cabrillo_generator.rs` · `active_station_untracked()` |
+| 生成器 · 输入 | 4 个：本台呼号（大写）、竞赛（15 选 1）、操作员、本台网格（大写）；默认取活动台站档案 | `pixel/generator.rs`（落板期的 `cabrillo_generator.rs`） · `active_station_untracked()` |
 | 生成器 · 竞赛 | `CONTESTS` 15 个；值为 `ContestDef.id`；换竞赛清空已生成文本 | `contest.rs` |
 | 生成器 · 动作 | 「生成 Cabrillo」（主按钮）、「下载 .cbr」（生成前禁用）；下载文件名 `{CONTEST}.cbr`，`text/plain` | `cabrillo()` · `download_text` |
 | 生成器 · 计数 | 「日志中标记为该竞赛的通联：N 条」 | `logbook.entries` 按 `contest_id` 过滤 |
@@ -306,13 +309,12 @@
 
 - **kicker**：`OPERATING / CABRILLO`（mono 11px，muted）。
 - **标题**：`竞赛 Cabrillo 日志`（30px，display；窄屏 26 / 24px）。
-- **修饰**：`竞赛提交 / CONTEST LOG`（mono 11px，accent-ink）。
+- **修饰**：`竞赛提交 / CONTEST LOG`（mono 12px，accent-ink）。
 - **计数**：`4 条格式概念 · 4 条提交要点 · 15 个竞赛 · 1 台生成器`（mono 12px，muted，`tabular-nums`；
   全部由 `S9.CB_*` 长度派生）。
 - **副标题**：`标准格式 · 记分 · 提交`（13px，muted，原文案）。
-- **边界句**：`把通联日志里带对应 CONTEST_ID 的记录导出为可提交的 .cbr；比赛录入、实时查重与自动序号在
-  竞赛录入，本页负责格式、生成与提交边界。`其中「竞赛录入」是跨页链接（设计板 `data-act="go"
-  data-board="aux"`；产品应落 `/contest-log`）。
+- **边界句**：说明只按 `CONTEST_ID` 汇总，不区分场次或台站；实时查重和自动编号指向「竞赛录入」
+  （设计板 `data-act="go" data-board="aux"`；产品 `/contest-log`）。
 - **右侧**：`STATIC · 编译期`（accent tag）、`LOCAL · 本地日志`（blue tag）；下方一条虚线框样例 QSO 行
   （mono 10.5px，单行省略，`aria-hidden`）与 `样例 QSO 行 · 11 列 · 最后一位是发射机`。
 - **为什么显示 `LOCAL`**：生成器读本地 logbook，不请求后端；这和 `STATIC` 的概念 / 要点是两类数据源。
@@ -335,7 +337,7 @@
 - 桌面单列（400px 栏内每行一个字段）；平板 2 列；窄屏单列。呼号与网格输入 `text-transform: uppercase`，
   生成时再 `toUpperCase()`（与产品一致）。
 - 字段标签与输入通过 `F.field` 的 `r#for` / `id` 配对；竞赛下拉的标签失焦于 `cb-contest` 触发器。
-- 竞赛参数：选中竞赛后显示三枚只读 chip：模式（CW / SSB / 混合）、交换（发送 / 接收）、系数规则。
+- 竞赛参数：选中竞赛后显示三枚可折行的只读 chip：模式（CW / SSB / 混合）、交换（发送 / 接收）、记分规则。
   这三项来自 `ContestDef` 的 `mode` / `sent` / `rcvd` / `scoring`，是生成器已经使用的数据。
 - 来源块：`SOURCE` 标签 + `日志中标记为该竞赛的通联：N 条` + `进竞赛录入核对 →`。
   它常驻显示，不会在生成后消失。
@@ -381,7 +383,7 @@
 
 - 纸面顶栏：`CQ-WW-CW.cbr`、`21 行 · 4 条 QSO`、`SAMPLE · 非实测`（gold tag）。
 - 01–16 行按 `cabrillo()` 的写出顺序排；桌面 2 列（01–10 / 11–16），窄屏单列。
-- 每行：行号（9.5px mono）+ `KEY: value`；空值只留键名，右侧加 `空值` 虚线小签。
+- 每行：行号（9.5px mono）+ `KEY: value`，宽度不足时折行，不截断字段；空值只留键名，右侧加 `空值` 虚线小签。
 - 行类型着色：file 键 accent、meta 键 blue、station 值 fg、score 值 gold；`LOCATION` / `NAME` /
   `SOAPBOX` 三行显示 `空值`。
 - 脚注：`LOCATION / NAME / SOAPBOX 本页不填，空值只留键名；OPERATORS 为空时回落本台呼号。`
@@ -392,14 +394,14 @@
 - 11 列令牌：频率 / 模式 / 日期 / 时间 / 本台 / RST 发 / 交换发 / 对方 / RST 收 / 交换收 / 发射机；
   每列显示标签、示例值、短注；桌面 11 列，平板 6 列，窄屏 3 列（≤480 2 列）。
 - 颜色分组：格式列 blue、本台列 accent、对方列 gold、发射机 muted；标签与短注同时可读。
-- 脚注：`频率有 MHz 值时 ×1000，缺频率取波段下沿；RST 为空时按模式补 599 / 59；行尾的 0 是发射机。`
+- 脚注：区分低于 30 MHz 和 VHF/UHF 的不同写法，并解释缺频率、缺 RST 和发射机编号，详见 §10.2。
 
 **END 与记分**
 
 - `21 END-OF-LOG:` 单独一行，虚线顶边，注 `文件结束 · 后面不再有 QSO 行`。
 - 记分带：`4 点数 × 3 系数 = 12 自报分数`（大号 mono；12 为 accent）+ 概念「记分」原文 +
   2×2 读数（通联 4 / 点数 4 / 系数 3 / 自报分数 12）。
-- 脚注：`样例记分 · 重复通联不计入；最终成绩以主办方核对为准。CLAIMED-SCORE 写在第 11 行。`
+- 脚注：标明 12 分是演示而非 CQ WW 实际规则，说明重复不计分和 `CLAIMED-SCORE` 所在行。
 - 数据口径：16 / 4 / 1 由样例行数派生；12 由样例 4 条 QSO 的 3 个分区乘 1 分示意，
   不是 logbook 实测；面板与契约都标「样例」。
 
@@ -447,7 +449,7 @@
 | 概念 | 4 条：Cabrillo / 头信息 / QSO 行 / 记分 | `cabrillo::CABRILLO_CONCEPTS` | 静态数据 |
 | 要点 | 4 条：导出 / 核对 / 提交 / 留档 | `cabrillo::CABRILLO_TIPS` | 静态数据 |
 | 竞赛 | 15 个：id / 名称 / 模式 / 发送交换 / 接收交换 / 记分规则 | `contest::CONTESTS` | 静态数据 |
-| 生成器输入 | 4 个：本台呼号 / 竞赛 / 操作员 / 本台网格；默认取活动台站档案 | `pages/cabrillo/cabrillo_generator.rs` | 本地表单 |
+| 生成器输入 | 4 个：本台呼号 / 竞赛 / 操作员 / 本台网格；默认取活动台站档案 | `pages/cabrillo/pixel/generator.rs`（落板期为 `cabrillo_generator.rs`） | 本地表单 |
 | 输出 | 16 行头信息 + N 条 QSO 行 + END-OF-LOG；`CLAIMED-SCORE` 取 `score().total` | `contest::cabrillo` | 派生 |
 | 记分 | qsos / dupes / points / mults / total；按 DX 一方视角简化 | `contest::score` | 派生 · 待主办方核对 |
 | 日志来源 | `logbook`（localStorage）中 `CONTEST_ID` 命中的记录；默认日志可为空 | `pages/log` · `logbook` | 本地存档 |
@@ -537,7 +539,7 @@
 - 4 个概念是 `<button>`（会跳转），有可读名（编号 + 名称 + 说明）；不是静态卡。
 - 头信息是 `<ol>` + `<li>`，QSO 列也是 `<ol>`；读屏能按顺序读到 01–16 与 11 列。
 - 代码区 `role="region"` + `tabindex="0"` + 可读 `aria-label`；QSO 原始行同理（含「可横向滚动」）。
-- 输出容器 `aria-live="polite"`，生成 / 清空时读屏能获得状态变化；状态灯是装饰（`aria-hidden`），状态由文字承担。
+- 仅状态摘要 `aria-live="polite"`，生成 / 清空时读屏能获得状态变化；状态灯是装饰（`aria-hidden`），代码区不动态播报。
 - 下载按钮禁用时用原生 `disabled` + `aria-disabled`；动作说明写明原因与文件名。
 - 所有装饰（样例 QSO 行、行号、状态灯、tone 条）都不承载唯一信息；去掉后仍能读懂。
 - 360 / 390 / 480 无横向溢出；索引与契约表可键盘聚焦滚动（契约表 `tabindex="0"` + `role="region"`）。
@@ -711,12 +713,143 @@ node --check docs/design/modern/s9/src/constants.js
 
 ## 9. 未做与后续
 
-- **产品落地**：本次只改设计板；`crates/app/src/pages/cabrillo/` 与现代 / 像素风均未改。若落地，需要把
-  `CabrilloPage` 的三块拆成「生成器 → 文件剖面 → 动线 → 页尾」，并把生成器的输出区换成带读音的文件屏；
-  这是独立的产品改造。
+- **产品落地**：落板期只改设计板；2026-12-31 已按本设计落地现代风产品页（`pages/cabrillo/modern/`），
+  像素风保留旧版（`pages/cabrillo/pixel/`），详见 §10。
 - **像素风**：本文只描述 S9；像素风是否同步、如何映射 `md-*` / `pxl-*`，由后续产品决策。
 - **生成器增强**：校验（空呼号 / 网格格式）、结果复制、上传或云端提交都不在本次范围；这些是新的产品能力，
   需要单独评估。
 - **页尾题库**：`page_top("/cabrillo")` 已登记，题库由外壳渲染；若未来要重设计题库，需单独设计并更新契约。
 - **数据**：若 core 增删概念 / 要点 / 竞赛 / 头信息字段，设计板只需改 `S9.CB_*` 数组；
   计数、索引、面板 meta 会自动跟随。
+
+---
+
+<a id="landing"></a>
+## 10. 产品落地（2026-12-31）
+
+> 现代风按本设计板落地；像素风保留旧版「页头 + 格式结构 / 提交要点两张卡 + 生成器」，两套共用同一份 core 数据。
+
+### 10.1 落地文件
+
+| 层 | 文件 | 内容 |
+| --- | --- | --- |
+| core | `crates/core/src/cabrillo.rs` | 既有 4 条 `CABRILLO_CONCEPTS` / 4 条 `CABRILLO_TIPS`；新增 16 行头信息 `CABRILLO_HEADER_LINES`（键 / 样例值 / 行类别 `CabrilloLineKind`）、11 列 `CABRILLO_QSO_COLUMNS`（标签 / 样例 / 短注 / 分组 `QsoColTone`）、4 条样例通联 `CABRILLO_SAMPLE_QSOS` + `sample_qso_line()`、派生 `sample_score()`（4 × 1 分 × 3 分区 = 12）、`sample_line_count()`（21）、`claimed_score_line_no()`（11）、`line_kind()`（按行首键名判定输出行类别）；单测 5 条（头信息与生成器同序同键、样例记分派生、样例原始行与 11 列一致、输出行类别） |
+| 导出 | `crates/core/src/contest.rs` | `CabrilloOutput::from_log` 按竞赛标记筛选；与场次导出共用排序、计分和原文写出，网格在写出时统一转大写 |
+| 现代风 | `crates/app/src/pages/cabrillo/modern/` | `page.rs` 组装页头 → 5 项吸顶索引 → 生成器 → 文件剖面 → 提交动线；`generator.rs` 管理表单与快照，`jump.rs` 在目标挂载后补做最后一次跳转；`labels.rs` 文案与派生；`tests.rs` 词条、计数与读数单测 |
+| 派发与像素风 | `crates/app/src/pages/cabrillo/page.rs`、`pixel/{mod,page,generator}.rs` | 旧版两张说明卡 + 生成器原样保留；外层 `page.rs` 按 `is_modern_at_mount()` 派发，`set_title` 与 `data::use_knowledge_i18n` 收在派发前 |
+| 样式 | `crates/app/style/modern/kit/115-cabrillo.css` + `kit.css` 导入 | `.md-cb-*` 页面专属类（103 个 + 并入共享名单的 `.md-cb-page`）；`09-page-head.css` / `12-instrument.css` / `interaction.css` 的共享页面名单追加 `.md-cb-page`，页头共享名单追加 `.md-cb-title-en` / `.md-cb-count` |
+| 文案 | `data/i18n/{zh,en,es}/knowledge.json` + `data/knowledge-i18n/{en,es}/cabrillo.json` | 74 条 `knowledge.cb-*`（en / es 走运行时语言包不进主包）；复用 `log.*` / `contest.*` / `learning.export` / `morse.check` / `learning.submit` / `knowledge.website` / `log.scoring` / `log.qso-lines` / `knowledge.aa-primer-meta` / `knowledge.dcm-step-count` / `exam.formula-item-count` / `common.lines` / `knowledge.rst-jump-aria`；`cabrillo.json` 补 14 条 QSO 列标签 / 短注译文 |
+| 门禁与验收 | `docs/ui/modern-classes.md`、`docs/ui/modern.md` §4.3 / §4.6、`docs/design/modern/s9-product-copy-cleanup.md` §2、`docs/engineering/performance.md` §2、`docs/README.md`、`e2e/tests/cabrillo_modern.spec.ts` | 类名索引 `md-cb` 组（104 类，总 7535）；页面条目、占位实测与设计文档索引同步 |
+
+### 10.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `STATIC · 编译期` / `LOCAL · 本地日志`；索引第 06 项「页尾 3 题 + 3 主题」；页尾外壳 / 版式状态 / 数据契约 / 族级参考面板；生成器脚注的「不请求后端」措辞；文件剖面 / 记分 / 提交动线的 `F.note` 来源与派生说明（照录 core、不是 logbook 实测的派生说明）；输出结果脚注的「样例台站 · 板内演示」。
+- **改写为读者语言**：明确同一 `CONTEST_ID` 跨场次、跨台站汇总，本机生成、不上传、尚未在真实提交平台实测；引导核对场次、台站和通联。面板 meta 只留可读计数，提交动线注明第 2–4 步在站外完成。
+- **保留**：空值与操作员回落、低于 30 MHz 换算 kHz、缺频率时的波段下沿、VHF/UHF 频段标识及未知波段回退、FM 独立模式码、RST 默认值与行尾发射机编号。样例的 12 分只演示读法，不代表 CQ WW 实际记分规则。
+
+### 10.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `≤1024 / ≤720 / ≤480` 归一到产品断点严格小于：`<1024` 页头右栏铺满整宽、生成器上下叠、QSO 6 列、概念 2 列、提交动线 2 列、记分带单列；`<720` 表单单列、QSO 3 列、头信息单列、动线单列（左 3px 语气轨）、面板 meta 折行；`<480` 概念单列、QSO 2 列、记分行 4 列、读数隐藏量词、代码区 340px。
+2. **索引 5 项**：设计板索引第 06 项「页尾 3 题 + 3 主题」指向页尾外壳（路由外壳追加的 `TopicQuiz` / `RelatedTopics`，没有页内锚点），产品索引只留 5 个页内锚点（生成器 / 文件剖面 / QSO 行 / 记分 / 提交动线）；页尾仍由外壳追加。
+3. **生成器默认台站与输出**：产品首帧是「未生成」态；台站默认值取活动台站档案（呼号 / 操作员 / 网格），呼号与网格输入转大写；换竞赛清空输出、下载禁用、四个输入值保留（并 toast 提示）；`generation` 的 QSO 行按 `entries` 全部写出（含重复），自报分数取 `score().total`（重复不计分），脚注「按时间排序 · 重复不计分」；0 条 QSO 仍写 16 行头信息 + END-OF-LOG（17 行）并注明。
+4. **中文唯一性带来的措辞 / 复用**：中文释义唯一约束下，量词与计数复用既有词条（读数量词用 `exam.formula-item-count` / `common.lines` 拆出「条 / 行 / items / lines」，索引 02 用 `knowledge.aa-primer-meta`、索引 05 用 `knowledge.dcm-step-count`，索引 03 用 `log.qso-lines`，索引 04 用 `log.scoring`，动线标题复用 `learning.export` / `morse.check` / `learning.submit`，归属标签复用 `knowledge.website`）。
+5. **中文小字 12px 起**：面板小字、元信息 chip、来源块、空态步骤 / 说明、概念卡说明、区段注、空值签、QSO 列标签 / 短注、记分带注、动线标签 / 说明与页脚抬到 `--md-text-xs`（12px）；纯编号 / 英文微标（序号、行号、`HEADER · 16 LINES`、`QSO LINE · 11 COLUMNS`、`OUTPUT / 02`、`INPUT / 01`、样例骨架、代码行）保留设计字号（9.5–11.5px）。
+6. **面板正文内距与分隔线**：生成器与提交动线走 `flush=true`（全宽分栏与轨道分隔线），文件剖面走 `ModernPanel` 默认正文（不写 `flush=true`、不自加内距，符合 `modern.md` §4.3 / §8 第 40 条）；三块脚注统一 `ModernPanelFoot`（`Divided`）；生成器两栏、读数 3 格、记分 4 格、提交动线的轨道间分隔线用 Gap Decorations（`column-rule` / `row-rule`），`@supports not (row-rule: …)` 降级块里记分 4 格保留 1px gap 透出容器底色、两栏 / 动线 gap 归 0 由边线接管。
+7. **无障碍**：装饰性样例行 / 状态灯 / 箭头图标 `aria-hidden`；索引 `<nav aria-label>` + 行 `aria-controls` / `aria-label`；概念卡是 `button` + `aria-controls`；读数、示例行区、代码区、头信息两列、QSO 列组、空态步骤组、纸面组、记分带都有可读名；`Field` 的 `r#for` 与控件 `id` 配对，下载按钮用 `aria-describedby` 指向常驻说明。仅状态摘要使用 `aria-live="polite"` 与 `aria-atomic="true"`，输出正文可聚焦、可滚动，不逐批播报。
+8. **性能**：页头、索引与生成器首帧同步挂载；文件剖面与提交动线各包一层 `Deferred`（占位见 `docs/engineering/performance.md` §2）。通联计数用 `Memo`；生成时借用匹配条目、缓存排序键，计分与写出复用同一次排序。预览与下载共享 `Arc<CabrilloOutput>` 中的原文与行尾索引；预览用 `grow_cap` 分批补齐（首帧 60 行、每帧 120 行），批次和行分别键控，未补齐时也能下载全文。
+9. **概念卡 hover 与板一致**：hover 用 `--md-accent-wash` + `--cb-tone` 边框（设计板 `.s9-cb-concept:hover` 的 `var(--wash)` + `var(--cb-tone)`）。
+10. **间距 / 焦点环取现代风 token 阶梯**：头信息两列与记分带列间距用 `--md-space-4`（16px，板 18px）；索引项 `:focus-visible` 用 `outline-offset: -4px`（板 2px；索引列表 `overflow-x: auto` 会裁掉外扩焦点环，与 `/rst`、`/radiogram` 同写法）。
+11. **360px 档不另降字号**：设计板的 360px 手机预览把读数降到 17px、记分式再降一档；产品 `<480` 档为 18px / 22px，320px 实测零溢出；360 断点按 `modern.md` §3 只留给顶栏品牌折叠，页面不再使用。
+12. **其余未照搬的板级细节**：`.md-cb-end` 不挂 `aria-label`（无 role 的普通 `div` 上 `aria-label` 不暴露给读屏，可见文字「文件结束 · 后面不再有 QSO 行」已承担）；下载按钮只用原生 `disabled`（共享 `ui::Button` 不输出 `aria-disabled`，原生 `disabled` 已向辅助技术暴露禁用态）；换竞赛清空输出仅在竞赛**真的变化**时触发（重选当前竞赛不清空、不弹 toast；设计板 `cbPickByName` 同步加守卫）。
+
+### 10.4 验证（初次落地，复审后的结果见 §12.3）
+
+- `cargo test -p ham-web-core cabrillo`：**29 passed**（含 `cabrillo.rs` 的 5 条单测：头信息模板与真实生成器同序同键、样例记分由样例通联派生、样例原始行与 11 列令牌逐列一致、输出行类别判定；以及 `cabrillo_with_score` 与 `cabrillo()` / `score()` 一致）。
+- `cargo test -p ham-web-app pages::cabrillo`：**7 passed**（词条齐全与无设计期说明、三语词典扫描、页头 / 索引 / 面板计数派生、样例读数与输出文案、竞赛参数与动线步骤、`GeneratedOutput::text()` 行数组往返）。
+- `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`（三语各 10,975 条、中文释义唯一、无多计数文案）、`knowledge-i18n-check`、`e2e-check`（530 条 journey 唯一命中）全部通过。
+- `e2e/tests/cabrillo_modern.spec.ts`（`E2E_BASE_URL=http://127.0.0.1:3000`，dev 热更新服务）：**18 passed**（审核修复后新增重选同竞赛 / 200 条长日志分批两条；页头 / 索引 / 生成器未生成态 / 文件剖面 / 提交动线逐字断言；预填台站档案与计数；生成（2 条通联 → 16 分 / 19 行）/ 下载 `.cbr` / 改输入不自动重生成；0 条 QSO 17 行与换竞赛清空、参数 chip 联动；索引与概念卡跳转焦点移交、2s 高亮清除、不写 URL；原地切换三语；三语 × 12 档（1440–320）零溢出 / 零裁切 / 列数与字号阶梯 / 汉字小字 ≥12px；首帧页头 + 索引 + 生成器与文件剖面 / 提交动线 `Deferred`（占位 960 / 240px 不高于实高）；深 / 浅色 × 桌面 / 手机 + 西语 axe 零违规；像素风旧版冒烟）。
+- `cargo make ci`（2026-12-31，审核修复前）：通过（fmt-check、全仓 clippy / test、i18n-pack、static-checks、release 前端构建、size-check）；审核修复后的 `ci` 待作者收口重跑（见 §11.2）。终检体积：主包 wasm raw 19,044,570 B / br **3,624,207 B**（上限 3,650,000，余 25,793 B ≈ 0.71%）、样式表 br **184,605 B**（上限 185,000，余 395 B ≈ 0.21%）、JS 胶水 br **16,852 B**、`sw.js` br **5,317 B**、`decode-worker.js` br 2,896 B；`perf-budget.json` baseline 与 `docs/engineering/performance.md` §2 / §5.1 已同步。
+
+
+---
+
+<a id="review"></a>
+## 11. 产品审核与修复跟踪（2026-12-31）
+
+> 以下为首次审核的历史记录。当时只验了默认竞赛下的窄屏布局，未覆盖长参数、头字段内层裁切和预填后直接下载。产品与构建变更的完整复审、修复和验收见[§12](#uncommitted-review)。
+
+### 11.1 问题与修复
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| CB-1 | P2 · 逻辑 | 下拉选项同值也回调：重选当前竞赛会把刚生成的输出清空，并弹出「已切到 … · 输出已清空」的假提示（旧像素页与设计板同源沿用） | `pages/cabrillo/modern/page.rs`、`docs/design/modern/s9/src/pages/pg_cabrillo.js` | **已修复**：`on_contest_change` 同值提前返回（不重置输出、不弹 toast）；设计板 `cbPickByName` 同步加守卫；`cabrillo_modern.spec.ts` 补「重选当前竞赛不清空输出，真正换竞赛才清空」 |
+| CB-2 | P3 · CSS 降级 | `@supports not (row-rule: …)` 降级块：记分 4 格把 gap 归 0 又靠容器底色画线 → 内部分隔线消失；生成器两栏 `<1024`、提交动线 `<720` 保留 `row-gap: 1px` 又与边线叠加成 2px | `crates/app/style/modern/kit/115-cabrillo.css` 降级块 | **已修复**：记分 4 格保留 1px gap 透出底色（去掉 gap 归 0）；两栏与动线降级 `row-gap: 0` |
+| CB-3 | P3 · 未登记偏离 | 概念卡 hover 用 tone 7% 混合（板为 `var(--wash)`）；索引 `:focus-visible` offset −4px（板 2px）；头信息 / 记分带列间距 16px（板 18px）；360 档未按板预览再降读数 / 记分字号；`.md-cb-end` 缺板上 `aria-label`；下载按钮缺 `aria-disabled` | `crates/app/style/modern/kit/115-cabrillo.css`、`modern/sheet.rs`、`modern/form.rs` | **已修复 / 已登记**：概念卡 hover 改 `--md-accent-wash`；其余取现代风 token 阶梯与共享组件口径的项记入 §10.3 第 10–12 条（`:focus-visible -4px` 防横滚容器裁切、列间距 16px、360 断点只给顶栏品牌折叠、普通 `div` 上 `aria-label` 不暴露、原生 `disabled` 已暴露禁用态） |
+| CB-4 | P3 · 性能 | `GeneratedOutput` 同时存 `text` 与 `lines` 两份；生成时 `cabrillo()` 内部已算一次 `score()`，页面又单独 `score()` 一次取 `total`；`CbOutputPanel` 用 `.get()` 克隆整份输出 | `modern/{mod,page,output_panel}.rs`、`crates/core/src/contest.rs` | **已修复**：core 新增 `cabrillo_with_score()`（`cabrillo()` 委托它，文本与 `Score` 一次算出）；`GeneratedOutput` 只存 `lines: Arc<Vec<String>>`，下载时 `text()` 拼回全文；`GeneratedOutput` 克隆变便宜；core 补 `cabrillo_with_score_matches_text_and_plain_cabrillo`、app 补 `generated_output_text_round_trips_lines` |
+| CB-5 | P3 · 规范 | 文件剖面用 `flush=true` + 正文自加 14px 内距（`modern.md` §8 第 40 条 / `AGENTS.md` 禁止「普通内容照抄板 `flush: true` + 页面内距」） | `modern/anatomy_panel.rs`、`crates/app/style/modern/kit/115-cabrillo.css` | **已修复**：去掉 `flush=true` 与 `.md-cb-anatomy-body` 的 `padding`，走 `ModernPanel` 默认正文 14px（保留块间 14px 间距）；只生成器、提交动线保留 `flush=true`（全宽分栏 / 轨道线）；`docs/ui/modern.md` 页面条目同步 |
+| CB-6 | P3 · 无障碍 | 提交动线 `<ol aria-label>` 与面板 `aria-labelledby` 同名（读屏播报两遍）；跳转目标 `#cb-score` 无角色 / 可读名 | `modern/flow_panel.rs`、`modern/score_band.rs` | **已修复**：去掉 `<ol>` 上重复 `aria-label`；记分带改 `role="group"` + `aria-labelledby="cb-score-kicker"`（指向「记分 / SCORE」微标） |
+| CB-7 | P3 · 测试 | e2e 只覆盖 19 / 17 行输出（`grow_cap` 首批 60 行 + 每帧 120 行未覆盖）；缺重选同竞赛回归 | `e2e/tests/cabrillo_modern.spec.ts` | **已修复**：补 200 条通联用例（点击后微任务即 60 行、补齐后 217 行、读数 200 / 800 / 217、`CLAIMED-SCORE: 800`）与重选同竞赛 / 真正切换两条路径（16 → 18 条） |
+| CB-8 | P3 · 文档 | 设计文档 §1.1 / §4.8 仍引用已移动的 `cabrillo_generator.rs` | 本文 §1.1、§4.8 | **已修复**：改为 `pixel/generator.rs` 并注明落板期旧路径 |
+| CB-9 | P3 · 流程 | 暂存区混入与页面无关的构建加速改动（`scripts/prune-build-cache.sh`、`make/*.toml`、`.cargo/config.toml`、`Cargo.toml`、`crates/tools/*`、`AGENTS.md` 等） | 暂存区 | **待拆分**：与 `/cabrillo` 无关、未在 §10.1 登记；建议提交时拆成独立 commit 单独评审（删缓存脚本会异步清理 `target/` 旧产物） |
+
+### 11.2 终检记录（2026-12-31，审核修复后）
+
+- `cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`（7535 类 / 115 分片 / 120 CSS / 断点白名单 / 文档内链）、`cargo make e2e-check` 通过；`node --check` 校验设计板 `pg_cabrillo.js` 通过。
+- `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 通过。
+- `cargo test -p ham-web-core cabrillo`：**29 passed**；`cargo test -p ham-web-app cabrillo`：**7 passed**。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/cabrillo_modern.spec.ts`：**18 passed**（含新增的重选同竞赛、200 条长日志分批、三语 × 12 档版式、Deferred 占位与 5 组 axe）。
+- 文件剖面改默认正文后三语 × 10 档（1440–320）复测：文件剖面最低 999.4px（中文 1440 / 1280 / 1024；en / es 最低 1018px，1024 为 1055.2px；320px 时 zh / en / es 2114.9 / 2391.8 / 2529px），提交动线最低 255.9px（en / es 293.3px）；占位 960 / 240px 仍低于实测下限，`docs/engineering/performance.md` §2 该行已同步。
+- **未在本次重跑**：`cargo make ci`（发布构建 + size-check；本次改了 core / app / CSS，wasm 与样式表字节数会轻微变化）。由作者收口时统一运行并据终检产物同步 `perf-budget.json` baseline 与 `performance.md` §5.1。
+
+<a id="uncommitted-review"></a>
+## 12. 未提交变更复审与修复 TODO（2026-12-31）
+
+基线 `819cc2ac`，复审时 71 个暂存文件（+5633 / −113）。本轮覆盖 §11 的页面改动及 CB-9 提到的构建改动。
+原结论为暂缓提交：5 项 P1、12 项 P2、3 项 P3。修复进度 **20 / 20**；序号沿用本轮报告，非 §11 的 CB 编号。
+按[代码质量规范](../../engineering/code-quality.md) §1 区分读码（E2）与复现（E3）；完成后勾选，验收范围见 §12.3。
+
+### 12.1 构建与开发工具
+
+- [x] 01 · P1 · B5.3 · E3 `prune_profile`：未知增量目录按零份回收。仅处理能确认归属的目录；共享缓存内其他项目保持不变。
+- [x] 02 · P1 · B5.3 · E2 `prune_build_dirs`：缺锁或指纹扫描不完整时仍可能清理。缺锁、锁忙、扫描失败均不得移动产物。
+- [x] 03 · P1 · B5.3 · E3 `KEEP_BUILDS=00` 被当作零份。全零、负数和非数字须在回收前退出；正整数保留最近 N 份。
+- [x] 04 · P2 · B5.3 · E2 `empty_trash`：并发启动可同时写入和清空名单。串行化整个回收过程，失败可排查，重入不干扰当前批次。
+- [x] 05 · P2 · B5.3 · E2 `clean-stale-build.sh`：模拟模式仍调用 `rmdir`。空目录与过期文件均须保留。
+- [x] 06 · P2 · B2.1 · E2 `write_pack`：原地截断可能暴露半截 JSON。复用按字节比较的原子写，未变不改时间戳，写失败保留原件。
+- [x] 17 · P2 · B5.3 · E2 `DEV_TARGET_DIR`：自定义目录遗漏、默认目录重复扫描。按实际路径去重，启动行为与[部署说明](../../engineering/deployment.md)一致。
+
+### 12.2 产品、设计板与回归
+
+- [x] 07 · P2 · C4.4 · E2 `output_panel.rs`：整块输出动态播报。只播报摘要，追加 QSO 不再触发播报。
+- [x] 08 · P2 · F3.2 / F3.7 · E2 `page.rs`、`result_output.rs`、`contest.rs`：克隆日志、重复排序和按帧重建索引。借用、共用排序、按批追加；核对万条日志的顺序、分数和全文。
+- [x] 09 · P2 · A1.2 / C3.2 · E2 `mod.rs`、`generator_panel.rs`：入口混合派发、序列化和跳转，重复透传九个参数。拆分职责，结果归 core，验证下载逐字节一致。
+- [x] 10 · P3 · C7.9 · E2 `115-cabrillo.css`：五处裸写 2px 间距改用 token，保留轨道线宽。
+- [x] 11 · P1 · F5.1 · E3 西语 ARRL DX CW 在 320px 整页溢出 32px。消除重复前缀，参数允许折行；轮换全部竞赛验证。
+- [x] 12 · P1 · D2-13 · E3 QSO 读法与导出不符：144.100 MHz 的 FM 实际写 `144 FM`。修正三语和设计板，覆盖 HF、VHF/UHF、回退和 FM。
+- [x] 13 · P1 · E3.6 · E2 生成器没有说明平台验证与日志范围。标明未在真实平台实测、同竞赛跨场次和台站汇总，示意记分与真实记分区分。
+- [x] 14 · P2 · E3.6 · E3 `pm01` 未编辑直接下载仍小写。导出统一规范化，预填和手输结果一致。
+- [x] 15 · P2 · F5.4 · E3 320px 头字段可用 182px，最长 205px。完整展示键值，检测 `.md-cb-hcode` 自身裁切。
+- [x] 16 · P2 · D2-10 · E3 索引先挂载，首帧跳转丢失。目标挂载后对最后一次请求移交焦点；不改 URL，卸载后不补跳。
+- [x] 18 · P3 · C5.4 · E3 西语链接前出现 `enRegistro`。补词间空格，三语校验整句。
+- [x] 19 · P3 · C7.9 · E3 含汉字的标题后缀为 11px。使用至少 12px 的字号并纳入浏览器断言。
+- [x] 20 · P2 · D2-14 · E2 `cabrillo_modern.spec.ts`：共用 `seedLog`、验证非空描述关联、观察首次非零行数和两次延后挂载、确认译文就绪，覆盖非默认竞赛与已生成态。
+
+### 12.3 验收记录
+
+- 负向验证：在修复前的发布包上运行新增的预填下载和首帧跳转用例，分别收到 `GRID-LOCATOR: pm01` 与 `#cb-submit` 未聚焦，均在目标断言失败。
+- `cargo test -p ham-web-core cabrillo` 32 项通过，包括一万条逆序日志、重复通联、逐行预览与下载原文一致、网格及频率模式。`cargo test -p ham-web-tools fsutil::tests` 通过：临时文件被占用时，未变化的包跳过写入，变化的包报告失败且不破坏旧文件。
+- `cargo make i18n-pack` 确认两份运行时语言包均不需重写；`node --check` 与 `press.mjs check` 通过。
+- `sh scripts/test-build-cache.sh` 在 macOS（`lockf`）和 Linux（Debian Bookworm 离线容器，`flock` 2.38.1）均通过。临时工作区覆盖锁竞争、扫描中断、非法参数、未知项目、并发、24 小时间隔、跨目录和空目录预览。对实际工作区只执行 `DRY_RUN=1`，未执行删除。
+- 现代风和像素风的 `mobile_overflow`、`i18n_layout` 均限定 `/cabrillo`，各 6 项通过。开发站明暗冒烟 2 项通过。
+- 回归追加 · F4.5：浅色 390px 时主按钮透过底栏，导致「练习」文字对比度仅 4.21:1。3 次复测均失败；底栏改为设计板已有的不透明表面色，保留原 axe 规则。共享导航的 767 / 768px 断点、三语地标、字号与考试底栏互斥共 6 项通过。
+- 开发构建 `cabrillo_modern.spec.ts` **25 项通过**：三语 × 12 档未生成与已生成布局、320px 三语逐一切换 15 个竞赛、下载与预览逐字节核对、首帧跳转和 5 组 axe。长日志、首帧跳转、独立延迟挂载、浅色手机 axe 开 6 个并发重复 3 轮，**18 / 18** 通过。
+- `cargo make ci` 通过（原生和 wasm Clippy、单测、静态守卫、发布构建与 68 项资源预算）。发布包 `cabrillo_modern.spec.ts` **25 / 25** 通过。按[实测体积](../../engineering/performance.md#51-实测)更新 `perf-budget.json` 后复验通过，未提高任何上限。
+- 构建期间新增 `target/agent` 第三个缓存根：用 `DEV_TARGET_DIR=target/agent` 复现非相邻别名重复扫描。改为与全部已处理的实际路径比较后，单独重跑 `sh scripts/test-build-cache.sh`、`dash scripts/test-build-cache.sh` 均通过。
+
+### 12.4 大日志对照
+
+两次发布构建使用同一台 Apple M4 Pro（Chromium / ANGLE Metal，390 × 844，4 倍 CPU 降速），本机发布服务器，1,000 条错题和 5,000 条同竞赛通联。从 `/contest` 站内进入，返回后再次进入再点生成；各 7 次取中位数。
+
+- 点击生成的同步处理耗时 **92 → 35 ms**；从点击到下一次动画帧回调 **130 → 99 ms**，首批均为 60 行。后者不是 INP，也不是整份预览完成时间。新版本最终展示 5,017 行，以 `END-OF-LOG:` 结尾。
+- 首次 / 再次进入时，从导航触发到首个能观察到表单的帧分别为 **63 → 70 ms / 51 → 50 ms**。新版本首次进入有 1 次出现 64 ms 长任务，其余 6 次及全部再次进入均未观察到超过 50 ms 的任务；未据此宣称首屏提速。

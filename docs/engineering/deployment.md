@@ -13,6 +13,30 @@ cargo make dev-full       # 后端 API（3001）+ 前端（3000，代理 /api �
 
 开发模式下不注册 Service Worker，并会自动注销同源下残留的旧 SW，避免缓存和“发现新版本”弹窗干扰调试。开发产物输出到 `target/dev-dist/`，不会覆盖 release 的 `dist/`。
 
+`dev` / `dev-full` 的前端和联调后端共用独立的编译目录 `DEV_TARGET_DIR`（默认 `target/dev/`），避免 Trunk 热重建与 `check` / `test` 互等 Cargo 锁。可设为仓库外的绝对路径；相对路径以仓库根为准，进入 `crates/app/` 前就会转成绝对路径。直接在 `crates/app/` 跑 `trunk serve` 时要自己带上 `CARGO_TARGET_DIR=../../target/dev`。
+
+### 构建缓存回收
+
+`dev` / `dev-full` 先在前台用常规目录 `CARGO_TARGET_DIR`（默认 `target/`）完成 `i18n-pack` 和 `build-workers`，再派发后台回收并启动开发服务，不等扫描或删除完成。后台依次看开发目录、常规目录和 agent 的 `target/agent`；同一实际目录只扫一次，成功后 24 小时内跳过。若 Cargo 先拿锁则跳过该 profile，下次启动可重试；若回收先拿锁，编译可能等到扫描和移出旧变体结束。后台日志追加到常规目录的 `.ham-web-prune.log`，常规目录不存在时放在开发目录。
+
+[`prune-cache` 与 `clean-stale`](tasks.md) 手动执行均走前台，不受 24 小时间隔限制；`DRY_RUN=1` 也一律在前台预览。两者共用工作区和目标目录互斥锁，只处理宿主与 `wasm32-unknown-unknown` 的 `debug`、`release`、`wasm-release`。缺少 Cargo 锁或锁忙就跳过；扫描报错不按残缺名单清理该 profile。只认工作区成员、指纹与 `.d` 源码路径相符的构建变体，不按名字猜测 `incremental/` 归属，也不清理第三方依赖、历史目录或旧日志。旧版 `.prune-trash/objects.list` 不会重放。
+
+### agent 里 cargo / trunk 卡住
+
+在 CodeBuddy 的 agent 里跑命令时，会停在 `Building … ham-web-app(bin)`，或 trunk 编完了页面却迟迟不更新。这不是死锁：沙箱会拦截程序内部的删除，
+每个旧文件要等 2.6～3 秒（`rm` 命令不受影响）；而 rustc 编译前要清旧的增量缓存，trunk 换上新产物前要清空旧产物，都是几百个文件。
+
+| 场景（agent 沙箱内） | 实测 |
+| --- | --- |
+| 三条 `cargo test … cabrillo`，增量开着 | 430s，其中第一条到 330s 仍没编完、被中止 |
+| 同样三条，`CARGO_INCREMENTAL=0` | 130s |
+| 合成一条（`-p ham-web-app -p ham-web-core`），`CARGO_INCREMENTAL=0` | 102s |
+| `trunk serve`，产物目录是空的 | 编译 81s，再过 6s 可访问 |
+| `trunk serve`，产物目录里有旧文件，或热更新 | 编完后等 200s 仍没换上新页面 |
+
+所以 `Makefile.toml` 在沙箱里自动设 `CARGO_INCREMENTAL=0`，并把编译目录换成 `target/agent`，不和人在终端里跑的任务抢构建锁（多个 agent 之间仍会排队）；直接调 `cargo` 要自己带上这两项。agent 里的 `cargo make clean` 因此只清 `target/agent`，不会动人的缓存。关掉增量后剩下的约 100s 主要是重编 `ham-web-app` 这个大 crate。
+人在自己终端里跑不经过沙箱，增量照常开着；两种模式的缓存分开存，互不覆盖。
+
 ## 生产构建与运行
 
 ```bash

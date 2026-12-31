@@ -21,7 +21,17 @@ cargo clean
 rm -rf dist tmp
 '''
 
+[tasks.prune-cache]
+description = "回收常规与开发目录中可确认归属的工作区构建缓存：每类保留 KEEP_BUILDS=2 份，清理已核对引用的旧目标文件（DRY_RUN=1 只预览）；dev / dev-full 每日后台触发"
+script_runner = "@shell"
+script = "sh scripts/prune-build-cache.sh"
+
+[tasks.prune-cache-background]
+private = true
+script_runner = "@shell"
+script = "sh scripts/prune-build-cache.sh --background"
+
 [tasks.clean-stale]
-description = "清理 target/ 中过期的构建产物（默认超过 CLEAN_STALE_DAYS=14 天未更新；DRY_RUN=1 只列不删）；闲时手动跑，不并入 check / ci（清理后下次构建会重编被回收的依赖）"
+description = "手动回收整个变体超过 CLEAN_STALE_DAYS=14 天未更新的工作区构建缓存（DRY_RUN=1 只预览；不并入 check / ci）"
 script_runner = "@shell"
 script = "sh scripts/clean-stale-build.sh"
