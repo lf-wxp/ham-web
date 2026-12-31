@@ -11,152 +11,109 @@ args = ["fmt", "--all"]
 command = "cargo"
 args = ["fmt", "--all", "--check"]
 
+[tasks.build-bench]
+description = "串行计时同一任务，报告总耗时和各阶段中位数（BENCH_TASK=ci，BENCH_RUNS=3）"
+command = "node"
+args = ["scripts/build-bench.mjs"]
+
+[tasks.verify-release-cache]
+description = "预热、复用、禁用缓存各构建一次，对比发布目录的文件集合与内容"
+command = "node"
+args = ["scripts/verify-release-cache.mjs"]
+
+[tasks.check-fast]
+description = "日常快速反馈：格式、界面、结构、语言包、知识库、README、像素风与设计板生成物、数据来源戳"
+# rustfmt 不依赖宿主工具和语言包，编译工具期间就可以开始。
+command = "node"
+args = ["scripts/parallel-tasks.mjs", "fast-fmt", "fast-guards"]
+
+[tasks.fast-fmt]
+private = true
+command = "sh"
+args = ["scripts/fast-fmt.sh"]
+
+[tasks.fast-guards]
+private = true
+command = "node"
+args = ["scripts/guards.mjs", "fast"]
+
+[tasks.check-app]
+description = "仅前端：wasm Clippy 与宿主机单元测试"
+script_runner = "@shell"
+script = '''
+set -e
+cargo clippy --target wasm32-unknown-unknown -p ham-web-app -- -D warnings
+cargo test --quiet -p ham-web-app --tests
+'''
+
+[tasks.check-core]
+description = "仅 core：原生 Clippy、单元、集成与文档测试"
+script_runner = "@shell"
+script = '''
+set -e
+cargo clippy --all-targets -p ham-web-core -- -D warnings
+cargo test --quiet -p ham-web-core
+'''
+
+[tasks.check-dependents]
+description = "只编译检查直接依赖 core 的包（App、服务器、工具与相关 Worker），不跑测试"
+command = "sh"
+args = ["scripts/quality-rust.sh", "dependents"]
+
+[tasks.check-changed]
+description = "按暂存、工作区及未跟踪路径选取本地检查；跨模块或无法判定时执行完整 check"
+command = "node"
+args = ["scripts/check-changed.mjs"]
+
 [tasks.clippy]
 description = "Clippy（原生 crate + wasm 前端）"
-script_runner = "@shell"
-script = '''
-set -e
-# 先赋值再循环：直接写 for codec in $(…)，清单脚本失败时 for 会静默跑 0 次
-codecs=$(sh scripts/decode-workers.sh)
-native_pkgs="-p ham-web-core -p ham-web-nec -p ham-web-dsp -p ham-web-wav -p ham-web-tools -p ham-web-server"
-wasm_pkgs="-p ham-web-app"
-for codec in $codecs; do
-  # 解码实现不一定有独立 crate（afsk1200 的实现在 ham-web-core 里）：有目录才检查
-  if [ -f "crates/$codec/Cargo.toml" ]; then
-    native_pkgs="$native_pkgs -p ham-web-$codec"
-  fi
-  wasm_pkgs="$wasm_pkgs -p ham-web-$codec-worker"
-done
-# 所有包一次传给同一条 cargo 调用：逐包循环会让二十多次 cargo 串行执行、
-# 每次重复解析 workspace 并独占构建目录锁；单次调用里 cargo 才能跨 crate 并行。
-# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
-cargo clippy --all-targets $native_pkgs -- -D warnings
-# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
-cargo clippy --target wasm32-unknown-unknown $wasm_pkgs -- -D warnings
-'''
+command = "sh"
+args = ["scripts/quality-rust.sh", "clippy"]
 
 [tasks.test]
-description = "运行缓存回收隔离测试与全部原生库、解码器单元和互操作测试"
-script_runner = "@shell"
-script = '''
-set -e
-# 只在临时工作区验证两条清理路径，门禁不回收真实构建目录。
-sh scripts/test-build-cache.sh
-pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav ham-web-tools ham-web-server ham-web-app"
-# 只有库 crate 有 doctest（tools / server / app 是 bin）
-doc_pkgs="ham-web-core ham-web-nec ham-web-dsp ham-web-wav"
-# 先赋值再循环：直接写 for codec in $(…)，清单脚本失败时 for 会静默跑 0 次
-codecs=$(sh scripts/decode-workers.sh)
-for codec in $codecs; do
-  # 没有独立解码 crate 的 codec（afsk1200）跳过，它的单测在 ham-web-core 里
-  if [ -f "crates/$codec/Cargo.toml" ]; then
-    pkgs="$pkgs ham-web-$codec"
-    doc_pkgs="$doc_pkgs ham-web-$codec"
-  fi
-done
+description = "运行构建流程隔离测试与全部原生库、解码器单元、互操作和文档测试"
+# 两套流程回归各自创建临时工作区，无需阻塞原生测试编译。
+command = "node"
+args = ["scripts/parallel-tasks.mjs", "test-rust", "test-cache", "test-flow"]
 
-# 一次性构建全部测试目标：单次 cargo 调用才能跨 crate 并行编译。
-# 显式 --tests 只选 lib / bin / 集成测试，避开各解码 crate 同名 examples
-# 输出文件互相覆盖（examples 的编译检查由 clippy --all-targets 覆盖）。
-pkg_args=""
-for pkg in $pkgs; do
-  pkg_args="$pkg_args -p $pkg"
-done
-# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
-cargo test --no-run $pkg_args --tests
+[tasks.test-rust]
+private = true
+command = "sh"
+args = ["scripts/quality-rust.sh", "test"]
 
-# 并发运行各包测试：cargo 只在构建阶段持有 target 锁，执行阶段互不阻塞。
-# 单包 libtest 默认还会开满线程，默认并发 4（可用 TEST_JOBS 覆盖）。
-jobs=${TEST_JOBS:-4}
-# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
-printf '%s\n' $pkgs | xargs -P "$jobs" -n 1 sh -c '
-  pkg=$1
-  log="${TMPDIR:-/tmp}/ham-web-test-$pkg.$$.log"
-  if cargo test -p "$pkg" --tests >"$log" 2>&1; then
-    rm -f "$log"
-    printf "✓ %s\n" "$pkg"
-  else
-    printf "✗ %s\n" "$pkg"
-    cat "$log"
-    rm -f "$log"
-    exit 1
-  fi
-' _
+[tasks.test-cache]
+private = true
+command = "sh"
+args = ["scripts/test-build-cache.sh"]
 
-# --tests 不含 doctest，单独补齐
-doc_args=""
-for pkg in $doc_pkgs; do
-  doc_args="$doc_args -p $pkg"
-done
-# shellcheck disable=SC2086 # 包清单按空白分词是预期行为
-cargo test --doc $doc_args
-'''
+[tasks.test-flow]
+private = true
+command = "node"
+args = ["--test", "scripts/build-flow.test.mjs"]
 
 [tasks.static-checks]
 description = "并发执行全部只读静态守卫（i18n / 知识库译文 / 解析表 / e2e 清单 / 界面规范 / 结构 / README / 像素风 / 设计板 / 数据来源戳）"
-script_runner = "@shell"
-script = '''
-set -e
-# 各守卫只读、互不依赖，耗时主要在单线程文件扫描与规则遍历；cargo-make 的
-# dependencies 是串行的，所以在这里并发跑（写产物 i18n-pack 等由前置依赖完成）。
-# 先预热 tools 的 debug / release 二进制：并发 cargo run 会在构建目录锁上互相等。
-cargo build -q -p ham-web-tools
-cargo build -q --release -p ham-web-tools
-
-tasks="i18n-check knowledge-i18n-check explanations-check e2e-check check-ui check-structure readme-check pixel-check press-check data-sync-check data-staleness"
-tmp_dir=$(mktemp -d)
-trap 'rm -rf "$tmp_dir"' EXIT INT TERM
-
-pids=""
-for task in $tasks; do
-  (
-    if cargo make --quiet "$task" >"$tmp_dir/$task.log" 2>&1; then
-      echo 0 >"$tmp_dir/$task.status"
-    else
-      status=$?
-      echo "$status" >"$tmp_dir/$task.status"
-    fi
-  ) &
-  pids="$pids $!"
-done
-
-failed=0
-for pid in $pids; do
-  # 失败由各自的 status 文件记录；不让 wait 的非零退出码打断收集
-  wait "$pid" || true
-done
-
-# 按固定顺序输出完整结果，避免并行日志交错；失败项输出日志并让整任务失败
-for task in $tasks; do
-  status=$(cat "$tmp_dir/$task.status" 2>/dev/null || echo 1)
-  if [ "$status" = "0" ]; then
-    printf '✓ %s\n' "$task"
-  else
-    printf '✗ %s\n' "$task"
-    failed=1
-  fi
-  cat "$tmp_dir/$task.log"
-done
-
-[ "$failed" = "0" ]
-'''
+command = "node"
+args = ["scripts/guards.mjs", "all"]
 
 [tasks.check]
 description = "代码检查：格式检查 + clippy + 单元测试 + 界面文案/知识库译文词典校验 + 解析表校验 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 设计板生成物校验 + 数据来源戳 / 时效性核对日期（不构建前端）"
-dependencies = [
-  "fmt-check",
-  "clippy",
-  "test",
-  # 先重新生成运行时语言包（public/data/i18n/ 已不入库），再校验新鲜度
-  "i18n-pack",
-  # 只读守卫（i18n / 译文 / 解析表 / e2e / 界面 / 结构 / README / 像素风 / 设计板 / 来源戳）并发执行
-  "static-checks",
-]
+# 两套隔离回归在测试编译阶段即可开始，避免把大量进程创建推到解码测试占满核心之后。
+dependencies = ["release-i18n"]
+command = "node"
+args = ["scripts/parallel-tasks.mjs", "check-rust", "fmt-check", "static-checks", "test-cache", "test-flow"]
+
+[tasks.check-rust]
+private = true
+# 测试程序编译完成后，在其运行期间串行跑 Clippy 和文档测试。
+command = "sh"
+args = ["scripts/quality-rust.sh", "check"]
 
 [tasks.size-check]
-description = "性能预算：按 perf-budget.json 校验 dist/ 的 br 压缩后体积（需先 build-web；ci 已挂上）"
-command = "cargo"
-args = ["run", "-q", "-p", "ham-web-tools", "--", "size-check", "--dist", "${DIST_DIR}"]
+description = "性能预算：按 perf-budget.json 校验当前模式发布目录的 br 压缩后体积（需先 build-web；ci 已挂上）"
+dependencies = ["release-tools"]
+command = "${HAM_RELEASE_TOOL}"
+args = ["size-check", "--dist", "${DIST_DIR}"]
 
 [tasks.e2e]
 description = "端到端测试：构建 release 站点后由 Playwright 启动服务器并运行 e2e/（首次：cd e2e && npm ci && npx playwright install chromium）"
@@ -173,21 +130,5 @@ args = ["scripts/coverage.mjs"]
 
 [tasks.ci]
 description = "CI：格式检查 + clippy + 测试 + 界面文案/知识库译文校验 + 解析表校验 + e2e 清单对账 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 设计板生成物校验 + 数据来源戳校验 + 前端构建"
-# 与 `check` 保持同一套校验：漏掉 knowledge-i18n-check 时，知识库译文 key 漂移
-# 会让页面上静默回退中文，而 CI 不会红；漏掉 e2e-check 时，e2e 清单与用例标题对不上
-# 也要等到 CI 的覆盖率步骤才红；漏掉 data-sync-check 时，「提交前跑 ci」的本地流程
-# 会放过过期的数据来源戳。
-dependencies = [
-  "fmt-check",
-  "clippy",
-  "test",
-  # 先重新生成运行时语言包（public/data/i18n/ 已不入库），再校验新鲜度；
-  # 缺了它，干净 checkout 上 ci 会在 i18n-check 处必红（check 任务同样列了它）。
-  "i18n-pack",
-  # 与 check 同一套只读守卫（i18n / 译文 / 解析表 / e2e / 界面 / 结构 / README /
-  # 像素风 / 设计板 / 来源戳），并发执行
-  "static-checks",
-  "build-web",
-  # 体积只能在 release 产物上量，所以挂在 ci（有 build-web）而不是 check 上
-  "size-check",
-]
+# 直接依赖正式门禁，避免维护两份检查清单。分级任务永远不参与 CI 选项裁剪。
+dependencies = ["check", "build-web", "size-check"]

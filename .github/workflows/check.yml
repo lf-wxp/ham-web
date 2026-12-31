@@ -97,6 +97,12 @@ jobs:
         with:
           tool: cargo-make
 
+      # 构建流程测试、并行守卫和设计板检查只使用 Node 内置模块。
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: cargo make check
         run: cargo make check
 

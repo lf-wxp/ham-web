@@ -7,6 +7,7 @@
 # 任务按领域拆在 make/ 下，由 cargo-make 的顶层 extend 合并（路径相对本文件）；
 # 新任务加到对应子文件，README 的任务表与 readme-check 会跟着 extend 读全部子文件。
 extend = [
+  { path = "make/environment.toml" },
   { path = "make/dev.toml" },
   { path = "make/build.toml" },
   { path = "make/codecs.toml" },
@@ -20,20 +21,15 @@ extend = [
 [config]
 default_to_workspace = false
 skip_core_tasks = true
+# 本仓库在根目录显式选包，不读取 cargo-make 推断的 crate、Git 或工具链元数据。
+skip_crate_env_info = true
+skip_git_env_info = true
+skip_rust_env_info = true
 
 [env]
 CARGO_MAKE_EXTEND_WORKSPACE_MAKEFILE = true
 APP_DIR = "crates/app"
-DIST_DIR = "${CARGO_MAKE_WORKING_DIRECTORY}/dist"
-# 开发服务器（dev / dev-full）单独用一个编译目录：cargo 的构建锁按目录加，和 check / test / i18n-pack
-# 共用 target/ 时，trunk 每次重建都会让它们干等。代价是多一份缓存，由 prune-cache 封顶。
-DEV_TARGET_DIR = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/target/dev", condition = { env_not_set = ["DEV_TARGET_DIR"] } }
-# 在 CodeBuddy 的 agent 沙箱里关掉增量编译：rustc 编译前会删旧的增量缓存，而沙箱里每删一个旧文件要等
-# 约 2.5 秒，几百个文件就是十几分钟，看起来像卡死。人在自己终端里跑时没有这个变量，增量照常开着。
-CARGO_INCREMENTAL = { value = "0", condition = { env_set = ["CODEBUDDY_SAFE_DELETE_SANDBOX"], env_not_set = ["CARGO_INCREMENTAL"] } }
-# agent 也单独用一个编译目录，不和人在终端里跑的 check / test 抢 target/ 的构建锁。必须是绝对路径：
-# 有的任务会先进 crates/app 或 e2e。目录名与 scripts/prune-build-cache.sh 里的一致，改名要同步。
-CARGO_TARGET_DIR = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/target/agent", condition = { env_set = ["CODEBUDDY_SAFE_DELETE_SANDBOX"], env_not_set = ["CARGO_TARGET_DIR"] } }
+# 模式、增量策略、各任务目录与端口统一在 make/environment.toml 派生。
 SITE_URL = { value = "https://ham.onlyxp.me", condition = { env_not_set = ["SITE_URL"] } }
 # 像素字体子集化的原始 TTF 目录。放 tmp/ 下：不入库，随 `cargo make clean` 一起清掉；
 # 有默认值才不会让未设置时把字面量 `${FONT_SRC}` 当路径传下去（报错会指向一个不存在的目录）。

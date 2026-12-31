@@ -59,20 +59,18 @@ cargo make check   # 提交前门禁（组成与「失败意味着什么」见 d
 cargo make ci      # check + release 前端构建 + 体积预算（正式提交用这个）
 ```
 
-**在 CodeBuddy 的 agent 里跑 cargo / trunk**（原因与实测见 [`docs/engineering/deployment.md`](docs/engineering/deployment.md)「agent 里 cargo / trunk 卡住」）：
+**Agent 构建**（[模式与目录](docs/engineering/deployment.md#构建模式) · [分级检查](docs/engineering/tasks.md)）：
 
-- 直接调 `cargo` 一律在仓库根带上 `CARGO_TARGET_DIR=target/agent CARGO_INCREMENTAL=0`：前者避免和人抢构建锁，后者避免卡在编译前删旧缓存（看起来像死锁）。`cargo make …` 已自动带上。
-  编出来的程序也在 `target/agent/` 下：文档里写的 `target/release/ham-web-server` 之类要换成 `target/agent/release/…`，否则跑到的是人那边的旧版本。
-- 几个包的测试合成一条：`CARGO_TARGET_DIR=target/agent CARGO_INCREMENTAL=0 cargo test -p ham-web-app -p ham-web-core <过滤词>`，不要一个包一条、也不要再跑过滤词的子集。
-- 不要等 `trunk serve` 热更新：优先用人在自己终端里开着的开发服务器（3000）；非要自己起就用下面那条，改完代码重启。**不要动 `target/dev` 与 `target/dev-dist`**，那是人的开发服务器在用的。
+- Grok Build / Cursor、CodeBuddy 的 `cargo make` 自动选 Agent 模式；无法识别的环境显式设 `HAM_BUILD_MODE=agent`。日常可先跑 `check-changed`，不能用它替代 `check` 或 `ci`。
+- 在仓库根直接调 `cargo` 仍要带 `CARGO_TARGET_DIR=target/agent`，仅 CodeBuddy 删除沙箱另加 `CARGO_INCREMENTAL=0`。几个包的测试合成一条，避免逐包重复编译。
+- **不要动 `target/dev` 与 `target/dev-dist`**，那是人工开发服务在用的。清理前先 `cargo make cache-preview` 或 `DRY_RUN=1 cargo make clean-agent`；没有明确授权不做实际清理。
+- CodeBuddy 沙箱里不要等 `trunk serve` 热更新，改完代码停掉重启 `cargo make dev`（原因见 [`deployment.md`](docs/engineering/deployment.md)「agent 里 cargo / trunk 卡住」）。
 
 改了界面再验：
 
 ```bash
-cargo make i18n-pack   # 生成 public/data/i18n/{en,es}.json（生成物不入库；漏跑 en / es 界面会回退中文）
-# 编译目录与产物目录都用 agent 专用的；先删旧产物，否则 trunk 会卡在清空旧文件上
-rm -rf target/agent-dist
-(cd crates/app && CARGO_TARGET_DIR=../../target/agent CARGO_INCREMENTAL=0 trunk serve --dist ../../target/agent-dist --port 3030 --no-autoreload)
+HAM_BUILD_MODE=agent cargo make dev  # 自动准备语言包和 Worker；需要 API 时换成 dev-full
+# 另开终端，在仓库根运行：
 cd e2e && E2E_BASE_URL=http://127.0.0.1:3030 npx playwright test tests/<相关 spec>.spec.ts
 ```
 

@@ -56,8 +56,8 @@ args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "normalize-questi
 
 [tasks.explanations-check]
 description = "校验解析表：答案一致性、重复/错位注入、裸释义、同题多版本分叉（分叉只告警）"
-command = "cargo"
-args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "check-explanations"]
+command = "node"
+args = ["scripts/guards.mjs", "explanations-check"]
 
 [tasks.explanations]
 description = "一键：合并 → 去重 → 术语增强 → 变体对齐 → 写入题库：BATCH=tmp/batch.json cargo make explanations"

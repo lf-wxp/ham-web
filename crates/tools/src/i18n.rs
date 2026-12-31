@@ -555,72 +555,77 @@ fn count_placeholders(s: &str) -> usize {
 ///
 /// 顺序是先注释后测试模块：注释涂白后不剩花括号，`mask_test_modules` 的配对因此更准。
 fn read_source(f: &Path) -> Result<String> {
-  Ok(mask_test_modules(&mask_comments(&std::fs::read_to_string(
-    f,
-  )?)))
+  Ok(mask_source(&std::fs::read_to_string(f)?))
 }
 
-/// 枚举源码里出现的所有 `t("…")` / `tf("…")` / `tp("…")` 的 key。
-///
-/// 写中文原文的调用（`tf("已合并 {} 条数据", …)`）会被 [`ZhIndex`] 解析回语义 key，
-/// 否则它们会以中文的身份出现在「词典里没有的 key」里，制造假的缺口。
-pub fn collect_call_sites(root: &Path) -> Result<HashSet<String>> {
-  let zh = ZhIndex::new(root)?;
-  let mut out = HashSet::new();
-  for entry in walk(&root.join("crates/app/src"))? {
-    let src = read_source(&entry)?;
-    for (_, _, key) in scan_calls(&src) {
-      out.insert(zh.resolve(&key));
+fn mask_source(raw: &str) -> String {
+  mask_test_modules(&mask_comments(raw))
+}
+
+// 只在一次检查内共享。测试模块声明须从原文识别，调用点和字面量则必须看涂白后的文本。
+#[derive(Default)]
+struct AppSources {
+  files: Vec<(PathBuf, String)>,
+  test_only: HashSet<String>,
+}
+
+impl AppSources {
+  fn read(root: &Path) -> Result<Self> {
+    let mut out = Self::default();
+    let paths = walk(&root.join("crates/app/src"))?;
+    let texts = crate::fsutil::read_sources(&paths)?;
+    for (path, raw) in paths.into_iter().zip(texts) {
+      out.test_only.extend(cfg_test_module_names(&raw));
+      out.files.push((path, mask_source(&raw)));
     }
+    anyhow::ensure!(!out.files.is_empty(), "未扫描到界面源码");
+    Ok(out)
   }
-  Ok(out)
 }
 
-/// 枚举源码里按 `tp("…", n, …)` 调用的 key —— 这些文案声明了「要按数量换词形」。
-///
-/// 同样经过 [`ZhIndex`] 解析：`tp("已恢复 {} 条数据", n, …)` 这类写法也算数，
-/// 不然「改成了 `tp` 却没配变体」的对账会把它们漏掉。
-pub fn collect_plural_call_sites(root: &Path) -> Result<HashSet<String>> {
-  let zh = ZhIndex::new(root)?;
-  let mut out = HashSet::new();
-  for entry in walk(&root.join("crates/app/src"))? {
-    let src = read_source(&entry)?;
-    for (_, kind, key) in scan_calls(&src) {
-      // `tp_around` 同样按数量取词形（只是把数字夹在前后缀之间排版），也是「要换词形」的证据。
-      if matches!(kind, "tp" | "tp_around") {
-        out.insert(zh.resolve(&key));
-      }
-    }
-  }
-  Ok(out)
+/// 覆盖率、死条目、复数对账和候选位置共用本次扫描，不为每个语种重新遍历源码。
+#[derive(Default)]
+struct CallSites {
+  used: HashSet<String>,
+  plural: HashSet<String>,
+  locations: HashMap<String, Vec<String>>,
 }
 
-/// `key → 调用点（相对路径:行号）`，只收 `tf(` / `tp(` —— 复数候选必须有占位符参数，
-/// 报告里也靠行号人工确认 `tp` 的 count 对应哪个占位符。
-///
-/// 中文原文作 key 的调用点会解析成语义 key 后合并进来（见 [`ZhIndex`]）：
-/// 不解析的话它们永远不在候选表上，成了纯静态扫描的盲区。
-fn call_locations(root: &Path) -> Result<HashMap<String, Vec<String>>> {
-  let zh = ZhIndex::new(root)?;
-  let mut out: HashMap<String, Vec<String>> = HashMap::new();
-  for f in walk(&root.join("crates/app/src"))? {
-    let src = read_source(&f)?;
-    let rel = f.strip_prefix(root).unwrap_or(&f).display().to_string();
-    for (offset, kind, key) in scan_calls(&src) {
-      // `t` / `set_title` 没有占位符实参，谈不上复数。
-      if !matches!(kind, "tf" | "tp") {
-        continue;
-      }
+/// 中文原文作 key 的调用也按 [`ZhIndex`] 解析回语义 key。
+fn collect_call_sites(root: &Path) -> Result<CallSites> {
+  Ok(calls_in(
+    root,
+    &AppSources::read(root)?,
+    &ZhIndex::new(root)?,
+  ))
+}
+
+fn calls_in(root: &Path, app: &AppSources, zh: &ZhIndex) -> CallSites {
+  let mut out = CallSites::default();
+  for (f, src) in &app.files {
+    let rel = f.strip_prefix(root).unwrap_or(f).display().to_string();
+    for (offset, kind, key) in scan_calls(src) {
       let key = zh.resolve(&key);
-      let line = src[..offset].matches('\n').count() + 1;
-      out.entry(key).or_default().push(format!("{rel}:{line}"));
+      // tp_around 也选择复数变体，但只有 tf 和 tp 有供候选表核对的占位符实参。
+      if matches!(kind, "tp" | "tp_around") {
+        out.plural.insert(key.clone());
+      }
+      if matches!(kind, "tf" | "tp") {
+        let line = src[..offset].matches('\n').count() + 1;
+        out
+          .locations
+          .entry(key.clone())
+          .or_default()
+          .push(format!("{rel}:{line}"));
+      }
+      out.used.insert(key);
     }
   }
-  for calls in out.values_mut() {
+  for calls in out.locations.values_mut() {
     calls.sort();
     calls.dedup();
   }
-  Ok(out)
+  out
 }
 
 /// 调用的实参区间：从 `(`（下标 `open`）到配对的 `)` 之后。
@@ -727,28 +732,27 @@ fn first_arg_end(src: &str, open: usize, end: usize) -> usize {
 /// 判定「是不是 key」用**实参位置**，不能数字面量序号：`tf(label, "中文")` 的首参不是
 /// 字面量，`literals_at` 返回的第一个字面量其实是那个中文实参，用 `n == 0` 跳过它，
 /// 正好把这条规则该报的情况漏掉（`unresolved_calls` 只提示「首参非字面量」，是另一份清单）。
-fn cjk_args(root: &Path) -> Result<Vec<String>> {
+fn cjk_args(root: &Path, app: &AppSources) -> Vec<String> {
   let mut out = Vec::new();
-  for f in walk(&root.join("crates/app/src"))? {
-    let src = read_source(&f)?;
-    let rel = f.strip_prefix(root).unwrap_or(&f).display().to_string();
-    let calls = scan_calls(&src);
+  for (f, src) in &app.files {
+    let rel = f.strip_prefix(root).unwrap_or(f).display().to_string();
+    let calls = scan_calls(src);
     // 每一处 `t(` / `tf(` / `tp(` 的实参区间：用来识别「裸写在实参里」与
     // 「套在内层 `t()` 里」两种写法。不能用 `scan_calls` 的结果来算 ——
     // `t(if passed { "合格" } …)` 的首个实参不是字面量，它压根不在 `scan_calls` 里。
-    let regions = call_regions(&src);
+    let regions = call_regions(src);
     for (offset, kind, _) in &calls {
       if *kind == "t" {
         continue;
       }
       // `scan_calls` 给的偏移是函数名起点，`(` 在 `offset + kind.len()` 处。
       let open = offset + kind.len();
-      let Some(end) = call_args_end(&src, open) else {
+      let Some(end) = call_args_end(src, open) else {
         continue;
       };
-      let key_end = first_arg_end(&src, open, end);
+      let key_end = first_arg_end(src, open, end);
       let line = src[..*offset].matches('\n').count() + 1;
-      for (lit, at) in literals_at(&src, open, end) {
+      for (lit, at) in literals_at(src, open, end) {
         if at < key_end || !lit.chars().any(is_cjk_letter) {
           continue;
         }
@@ -766,7 +770,7 @@ fn cjk_args(root: &Path) -> Result<Vec<String>> {
   }
   out.sort();
   out.dedup();
-  Ok(out)
+  out
 }
 
 /// 数据驱动的调用点（首个实参不是字面量，`t(变量)` / `tf(label, …)`），`文件:行号` 列表。
@@ -1004,7 +1008,7 @@ fn mask_test_modules(src: &str) -> String {
 /// 为什么必须做：[`scan_calls`] 是纯文本扫描，文档注释里举例写的
 /// `t("exam.search-questions")`（见 `crates/app/src/ui/control.rs`）会被当成真实调用点 ——
 /// 那个 key 于是永远查不出死条目；反过来注释里写个不存在的 key 会以「待补」污染覆盖率。
-/// [`unused`] 走的 `source_literals()` 本来就剥注释，两条路径必须同口径。
+/// [`unused`] 走的 [`source_literals_with_lines`] 本来就剥注释，两条路径必须同口径。
 fn mask_comments(src: &str) -> String {
   let bytes = src.as_bytes();
   let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
@@ -1222,15 +1226,32 @@ fn unescape(s: &str, i: usize) -> Option<(char, usize)> {
   }
 }
 
-/// 取源码里所有字符串字面量（跳过整行注释与行尾注释）。
-fn source_literals(src: &str) -> Vec<String> {
-  source_literals_with_lines(src)
-    .into_iter()
-    .map(|(_, s)| s)
-    .collect()
+struct FileLiterals {
+  path: PathBuf,
+  entries: Vec<(usize, String)>,
 }
 
-/// 同 [`source_literals`]，但带上行号（1 起）：缺译文的报告要靠它定位到具体那一行。
+// core 只参与字面量检查，不需要常驻其源码；界面源码则和调用点、实参检查共用。
+fn collect_literals(root: &Path, app: &AppSources) -> Result<Vec<FileLiterals>> {
+  let mut files = Vec::new();
+  for (path, src) in &app.files {
+    files.push(FileLiterals {
+      path: path.clone(),
+      entries: source_literals_with_lines(src),
+    });
+  }
+  let paths = walk(&root.join("crates/core/src"))?;
+  let texts = crate::fsutil::read_sources(&paths)?;
+  for (path, raw) in paths.into_iter().zip(texts) {
+    files.push(FileLiterals {
+      entries: source_literals_with_lines(&mask_source(&raw)),
+      path,
+    });
+  }
+  Ok(files)
+}
+
+/// 取字符串字面量和行号（1 起），跳过整行注释与行尾注释。
 fn source_literals_with_lines(src: &str) -> Vec<(usize, String)> {
   let mut out = Vec::new();
   for (no, line) in src.lines().enumerate() {
@@ -1284,6 +1305,7 @@ pub fn missing(root: &Path, lang: &str) -> Result<Vec<String>> {
     .map(|e| e.key)
     .collect();
   let mut used: Vec<String> = collect_call_sites(root)?
+    .used
     .into_iter()
     .filter(|k| !known.contains(k))
     .collect();
@@ -1299,39 +1321,27 @@ pub fn missing(root: &Path, lang: &str) -> Result<Vec<String>> {
 ///
 /// 匹配用「字面量包含该中文」而不是「字面量等于」：文案常被 `format!` 拼进更长的句子，
 /// 严格相等会大量误报。
-pub fn unused(root: &Path, lang: &str) -> Result<Vec<String>> {
-  let mut literals: HashSet<String> = HashSet::new();
-  for base in ["crates/app/src", "crates/core/src"] {
-    for f in walk(&root.join(base))? {
-      // 与 [`collect_call_sites`] 同口径（先涂白注释与测试模块）：注释里举例的中文
-      // 会把本该清理的死条目一直「救活」。
-      literals.extend(source_literals(&read_source(&f)?));
-    }
-  }
-  let used = collect_call_sites(root)?;
-  let zh = zh_map(root)?;
-
+fn unused(
+  files: &[FileLiterals],
+  zh: &HashMap<String, String>,
+  used: &HashSet<String>,
+) -> Vec<String> {
+  let literals: HashSet<&str> = files
+    .iter()
+    .flat_map(|file| file.entries.iter().map(|(_, s)| s.as_str()))
+    .collect();
   // 先用集合做 O(1) 精确筛选，只有没命中的候选才走 O(n) 的子串比对。
-  let mut dead: Vec<String> = load_entries(root, lang)?
-    .into_iter()
-    .map(|e| e.key)
-    .filter(|k| !used.contains(k))
-    .filter(|k| !literals.contains(zh.get(k).map_or("", |v| v.as_str())))
+  let mut dead: Vec<String> = zh
+    .iter()
+    .filter(|(k, text)| !used.contains(*k) && !literals.contains(text.as_str()))
     // 数据驱动的 key（`headers=&["knowledge.model", …]`）没有 `t("…")` 调用点，但 key 的
     // 字面量确实写在源码里 —— 那也是在用。不认这一条，这类表格页一加进来 `check-i18n` 就红。
-    .filter(|k| !literals.contains(k))
+    .filter(|(k, _)| !literals.contains(k.as_str()))
+    .filter(|(_, text)| !literals.iter().any(|lit| lit.contains(text.as_str())))
+    .map(|(key, _)| key.clone())
     .collect();
   dead.sort();
-  dead.dedup();
-  dead.retain(|k| {
-    // 中文词典里没有这个 key 时**不能**退化成空串：`l.contains("")` 恒真，会把死条目
-    // 静默吞掉。三语 key 集由 `check-i18n` 要求一致，这里保守地按「确实死了」处理。
-    let Some(text) = zh.get(k).map(String::as_str) else {
-      return true;
-    };
-    !literals.iter().any(|l| l.contains(text))
-  });
-  Ok(dead)
+  dead
 }
 
 /// 「不是界面文案」的中文字面量白名单 —— 开发者日志、调试断言、只用于中文界面的模板。
@@ -1354,27 +1364,32 @@ const CJK_LITERAL_ALLOW: &[&str] = &[
 ///
 /// 口径**只覆盖 `crates/app`**：`crates/core` 的知识正文走 `data::kt()` + `data/knowledge-i18n/`
 /// 那条线，按模块分批翻译（见 `knowledge-i18n-check`），不在这条要求里。
-pub fn untranslated_cjk(root: &Path) -> Result<Vec<String>> {
-  let zh = ZhIndex::new(root)?;
-  let test_only = test_only_modules(root)?;
+fn untranslated_cjk(
+  root: &Path,
+  app: &AppSources,
+  files: &[FileLiterals],
+  zh: &ZhIndex,
+) -> Vec<String> {
   let mut out = Vec::new();
-  for f in walk(&root.join("crates/app/src"))? {
+  let dir = root.join("crates/app/src");
+  for FileLiterals { path: f, entries } in files {
     // 查表实现自身（定义、转发、`apply_title`）、测试模块：里面的中文都不是界面文案。
-    if f.starts_with(root.join("crates/app/src/i18n")) || is_test_only(&f, root, &test_only) {
+    if !f.starts_with(&dir)
+      || f.starts_with(dir.join("i18n"))
+      || is_test_only(f, root, &app.test_only)
+    {
       continue;
     }
-    // 与 [`unused`] / [`collect_call_sites`] 同口径：涂白注释与文件内的 `#[cfg(test)] mod …`。
-    let src = read_source(&f)?;
-    let rel = f.strip_prefix(root).unwrap_or(&f).display().to_string();
-    for (line, lit) in source_literals_with_lines(&src) {
-      if has_han(&lit) && !zh.exact.contains_key(&lit) && !is_allowed_cjk(&lit) {
+    let rel = f.strip_prefix(root).unwrap_or(f).display();
+    for (line, lit) in entries {
+      if has_han(lit) && !zh.exact.contains_key(lit) && !is_allowed_cjk(lit) {
         out.push(format!("{rel}:{line}  {lit}"));
       }
     }
   }
   out.sort();
   out.dedup();
-  Ok(out)
+  out
 }
 
 /// 源码里出现的「像本仓库 key 的字面量」但词典里没有的那些（附 `文件:行号`，按字典序）。
@@ -1386,7 +1401,11 @@ pub fn untranslated_cjk(root: &Path) -> Result<Vec<String>> {
 ///
 /// 域前缀取自词典文件名，因此 `openapi.json` / `a.wav` 这类「长得像 key 但不是」的字面量
 /// 不会误报；`crates/app` 与 `crates/core` 都扫 —— 数据表在 core 里。
-pub fn key_literals_missing(root: &Path) -> Result<Vec<String>> {
+fn key_literals_missing(
+  root: &Path,
+  files: &[FileLiterals],
+  known: &HashMap<String, String>,
+) -> Result<Vec<String>> {
   let domains: HashSet<String> = std::fs::read_dir(lang_dir(root, "zh"))?
     .filter_map(|e| e.ok())
     .filter_map(|e| {
@@ -1395,22 +1414,15 @@ pub fn key_literals_missing(root: &Path) -> Result<Vec<String>> {
         .map(|s| s.to_string_lossy().into_owned())
     })
     .collect();
-  let known: HashSet<String> = load_entries(root, "zh")?
-    .into_iter()
-    .map(|e| e.key)
-    .collect();
   let mut out = Vec::new();
-  for base in ["crates/app/src", "crates/core/src"] {
-    for f in walk(&root.join(base))? {
-      let src = read_source(&f)?;
-      let rel = f.strip_prefix(root).unwrap_or(&f).display().to_string();
-      for (line, lit) in source_literals_with_lines(&src) {
-        let Some((domain, slug)) = lit.split_once('.') else {
-          continue;
-        };
-        if domains.contains(domain) && !slug.is_empty() && !known.contains(&lit) {
-          out.push(format!("{rel}:{line}  {lit}"));
-        }
+  for FileLiterals { path: f, entries } in files {
+    let rel = f.strip_prefix(root).unwrap_or(f).display();
+    for (line, lit) in entries {
+      let Some((domain, slug)) = lit.split_once('.') else {
+        continue;
+      };
+      if domains.contains(domain) && !slug.is_empty() && !known.contains_key(lit) {
+        out.push(format!("{rel}:{line}  {lit}"));
       }
     }
   }
@@ -1422,21 +1434,6 @@ pub fn key_literals_missing(root: &Path) -> Result<Vec<String>> {
 /// 白名单判定：显式清单，外加「`[` 开头的开发者日志前缀」（`[kv] …` / `[nec-sphere] …`）。
 fn is_allowed_cjk(lit: &str) -> bool {
   lit.starts_with('[') || CJK_LITERAL_ALLOW.contains(&lit)
-}
-
-/// `#[cfg(test)] mod NAME;` 声明的、只在测试里编译的模块名。
-///
-/// [`mask_test_modules`] 只涂白文件**内部**的 `#[cfg(test)] mod … { … }`；`registry_check`
-/// 这类模块是「文件本身由别的文件按 `cfg(test)` 挂进来」的（`main.rs` 里就两行），
-/// 里面的中文全是断言消息，不该按界面文案要求译文。
-fn test_only_modules(root: &Path) -> Result<HashSet<String>> {
-  let mut out = HashSet::new();
-  for f in walk(&root.join("crates/app/src"))? {
-    // 这里必须看原始文本：注释被涂白后 `#[cfg(test)]` 就没了。
-    let src = std::fs::read_to_string(&f).with_context(|| format!("读取 {} 失败", f.display()))?;
-    out.extend(cfg_test_module_names(&src));
-  }
-  Ok(out)
 }
 
 /// 从源码里取 `#[cfg(test)] mod NAME;` 的模块名（属性与 `mod` 同一行或分成两行都认）。
@@ -1463,7 +1460,7 @@ fn cfg_test_module_names(src: &str) -> Vec<String> {
   out
 }
 
-/// 文件是否属于 [`test_only_modules`] 里的测试模块（`NAME.rs` 或 `NAME/mod.rs`）。
+/// 文件是否属于 [`AppSources::test_only`] 里的测试模块（`NAME.rs` 或 `NAME/mod.rs`）。
 fn is_test_only(path: &Path, root: &Path, names: &HashSet<String>) -> bool {
   let Ok(rel) = path.strip_prefix(root.join("crates/app/src")) else {
     return false;
@@ -1503,11 +1500,12 @@ pub fn plural_candidates(root: &Path, lang: &str) -> Result<Vec<PluralCandidate>
   if lang == "zh" {
     bail!("中文不使用复数变体，无需扫描复数候选");
   }
+  let calls = collect_call_sites(root)?;
   Ok(candidates_of(
     &load_entries(root, lang)?,
     &zh_map(root)?,
-    &call_locations(root)?,
-    &collect_plural_call_sites(root)?,
+    &calls.locations,
+    &calls.plural,
   ))
 }
 
@@ -1576,7 +1574,7 @@ pub fn reconcile_plural(root: &Path, lang: &str) -> Result<PluralReconciliation>
   let lang = check_lang(lang)?;
   Ok(reconcile_of(
     &load_entries(root, lang)?,
-    &collect_plural_call_sites(root)?,
+    &collect_call_sites(root)?.plural,
   ))
 }
 
@@ -1867,67 +1865,58 @@ pub fn run(root: &Path) -> Result<bool> {
   }
 
   // 源码里用到的 key 是否都在词典里（写错 key 会在这里现形）
-  match collect_call_sites(root) {
-    Ok(used) => {
-      for lang in LANGS {
-        let known: HashSet<String> = load_entries(root, lang)?
-          .into_iter()
-          .map(|e| e.key)
-          .collect();
-        let miss: Vec<&String> = used.iter().filter(|k| !known.contains(*k)).collect();
-        let done = used.len() - miss.len();
-        let pct = if used.is_empty() {
-          100.0
-        } else {
-          done as f64 * 100.0 / used.len() as f64
-        };
-        println!(
-          "\n{lang} 覆盖率：{done} / {}（{pct:.1}%），缺 {} 条",
-          used.len(),
-          miss.len()
-        );
-        for k in miss.iter().take(5) {
-          println!("      待补：{k}");
-        }
-        if miss.len() > 5 {
-          println!("      … 另有 {} 条", miss.len() - 5);
-        }
-        // 硬失败：`t()` 查不到 key 时会**原样返回 key**（见 `i18n::zh_resolved`），
-        // 所以「漏一条」的线上表现是界面直接漏出 `shell.hme` —— 不能只提示。
-        if !miss.is_empty() {
-          ok = false;
-        }
-      }
+  let app = AppSources::read(root).context("读取界面源码失败")?;
+  let index = ZhIndex::new(root)?;
+  let calls = calls_in(root, &app, &index);
+  let files = collect_literals(root, &app).context("提取源码字面量失败")?;
+  let used = &calls.used;
+  for lang in LANGS {
+    let known: HashSet<String> = load_entries(root, lang)?
+      .into_iter()
+      .map(|e| e.key)
+      .collect();
+    let miss: Vec<&String> = used.iter().filter(|k| !known.contains(*k)).collect();
+    let done = used.len() - miss.len();
+    let pct = if used.is_empty() {
+      100.0
+    } else {
+      done as f64 * 100.0 / used.len() as f64
+    };
+    println!(
+      "\n{lang} 覆盖率：{done} / {}（{pct:.1}%），缺 {} 条",
+      used.len(),
+      miss.len()
+    );
+    for k in miss.iter().take(5) {
+      println!("      待补：{k}");
     }
-    Err(e) => {
-      // 统计不出来就不能声称「守住了」：宁可红一次，也别让漏 key 静默通过。
+    if miss.len() > 5 {
+      println!("      … 另有 {} 条", miss.len() - 5);
+    }
+    // 硬失败：`t()` 查不到 key 时会**原样返回 key**（见 `i18n::zh_resolved`），
+    // 所以「漏一条」的线上表现是界面直接漏出 `shell.hme` —— 不能只提示。
+    if !miss.is_empty() {
       ok = false;
-      println!("\n✗ 覆盖率统计失败：{e:#}");
     }
   }
-
   // 死条目：词典里有、但已经用不上了
-  match unused(root, "zh") {
-    Ok(dead) if !dead.is_empty() => {
-      ok = false;
-      println!("\n死条目 {} 条（源码里已用不上，请清理）：", dead.len());
-      for k in dead.iter().take(50) {
-        println!("      {k}");
-      }
-      if dead.len() > 50 {
-        println!("      … 另有 {} 条", dead.len() - 50);
-      }
+  let dead = unused(&files, &zh, used);
+  if dead.is_empty() {
+    println!("\n✓ 无死条目");
+  } else {
+    ok = false;
+    println!("\n死条目 {} 条（源码里已用不上，请清理）：", dead.len());
+    for k in dead.iter().take(50) {
+      println!("      {k}");
     }
-    Ok(_) => println!("\n✓ 无死条目"),
-    Err(e) => {
-      ok = false;
-      println!("\n✗ 死条目统计失败：{e:#}");
+    if dead.len() > 50 {
+      println!("      … 另有 {} 条", dead.len() - 50);
     }
   }
 
   // 当数据传的 key：`headers = &["knowledge.model", …]` 这类字面量写错一个字母，
   // 界面上原样漏出 key，而「源码用到的 key」那条只看得到 `t("…")` 的字面量。
-  match key_literals_missing(root) {
+  match key_literals_missing(root, &files, &zh) {
     Ok(v) if v.is_empty() => println!("\n✓ 源码里的 key 字面量都存在（含当数据传的）"),
     Ok(v) => {
       ok = false;
@@ -1949,33 +1938,27 @@ pub fn run(root: &Path) -> Result<bool> {
   }
 
   // 界面中文的译文覆盖：数据表 / 组件入参里的中文查不到词条时，en / es 界面会原样漏出中文。
-  match untranslated_cjk(root) {
-    Ok(v) if v.is_empty() => {
-      println!("\n✓ 界面中文都有译文（数据表 / 组件入参里的中文都能查到词条）")
+  let v = untranslated_cjk(root, &app, &files, &index);
+  if v.is_empty() {
+    println!("\n✓ 界面中文都有译文（数据表 / 组件入参里的中文都能查到词条）")
+  } else {
+    ok = false;
+    println!(
+      "\n✗ {} 条界面中文查不到词条（en / es 界面会原样漏出中文）：",
+      v.len()
+    );
+    for x in v.iter().take(20) {
+      println!("      {x}");
     }
-    Ok(v) => {
-      ok = false;
-      println!(
-        "\n✗ {} 条界面中文查不到词条（en / es 界面会原样漏出中文）：",
-        v.len()
-      );
-      for x in v.iter().take(20) {
-        println!("      {x}");
-      }
-      if v.len() > 20 {
-        println!("      … 另有 {} 条", v.len() - 20);
-      }
-    }
-    Err(e) => {
-      ok = false;
-      println!("\n✗ 界面中文译文统计失败：{e:#}");
+    if v.len() > 20 {
+      println!("      … 另有 {} 条", v.len() - 20);
     }
   }
 
   // `tp()` 调用 ↔ 词典复数变体对账（**判失败**：缺变体时英文 / 西语界面会恒定用复数，
   // 例如「1 QSOs」「faltan 1 QSO」，属用户可见的错误，不能只在日志里提示）
   for lang in ["en", "es"] {
-    match reconcile_plural(root, lang) {
+    match load_entries(root, lang).map(|entries| reconcile_of(&entries, &calls.plural)) {
       Ok(r) => {
         if !r.missing_variants.is_empty() {
           ok = false;
@@ -2006,7 +1989,9 @@ pub fn run(root: &Path) -> Result<bool> {
       Err(e) => println!("\n（跳过 {lang} 复数对账：{e:#}）"),
     }
   }
-  match plural_candidates(root, "en") {
+  match load_entries(root, "en")
+    .map(|entries| candidates_of(&entries, &zh, &calls.locations, &calls.plural))
+  {
     Ok(c) if !c.is_empty() => println!(
       "\n复数候选 {} 条（tf/tp 调用且中文带数量占位符）：\
        cargo make i18n-plural-candidates 导出骨架",
@@ -2091,21 +2076,17 @@ pub fn run(root: &Path) -> Result<bool> {
   }
 
   // `tf` / `tp` 的实参里写中文（`t()` 的入参走反向索引，受支持；实参不走，会直接漏出）
-  match cjk_args(root) {
-    Ok(hits) if hits.is_empty() => println!("\n✓ tf / tp 的实参里没有硬编码中文"),
-    Ok(hits) => {
-      ok = false;
-      println!(
-        "\n✗ tf / tp 的实参里出现中文 {} 处（en / es 界面会原样漏出）：",
-        hits.len()
-      );
-      for h in hits.iter().take(10) {
-        println!("      {h}");
-      }
-    }
-    Err(e) => {
-      ok = false;
-      println!("\n✗ 实参中文扫描失败：{e:#}");
+  let hits = cjk_args(root, &app);
+  if hits.is_empty() {
+    println!("\n✓ tf / tp 的实参里没有硬编码中文");
+  } else {
+    ok = false;
+    println!(
+      "\n✗ tf / tp 的实参里出现中文 {} 处（en / es 界面会原样漏出）：",
+      hits.len()
+    );
+    for h in hits.iter().take(10) {
+      println!("      {h}");
     }
   }
 
@@ -2141,6 +2122,57 @@ pub fn run(root: &Path) -> Result<bool> {
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn shared_scan_preserves_app_and_core_boundaries() -> Result<()> {
+    let root = crate::fsutil::TestDir::new()?;
+    let app = root.join("crates/app/src");
+    let core = root.join("crates/core/src");
+    let lang = root.join("data/i18n/zh");
+    for dir in [&app, &core, &lang] {
+      std::fs::create_dir_all(dir)?;
+    }
+    assert!(AppSources::read(&root).is_err());
+    std::fs::write(lang.join("demo.json"), "{}")?;
+    std::fs::write(
+      app.join("main.rs"),
+      concat!(
+        "#[cfg(test)] mod assertions;\n",
+        "tf(\"demo.count\", &[\"硬编码\"]);\n",
+        "// t(\"demo.dead\")\n",
+        "#[cfg(test)] mod tests { t(\"demo.dead\"); }\n",
+      ),
+    )?;
+    std::fs::write(app.join("assertions.rs"), "\"测试断言\"")?;
+    std::fs::write(
+      core.join("data.rs"),
+      "\"正文\"; \"demo.data\"; \"demo.typo\"",
+    )?;
+    let zh = zh_of(&[
+      ("demo.count", "计数"),
+      ("demo.data", "数据"),
+      ("demo.dead", "死条目"),
+    ]);
+    let index = ZhIndex::from_zh(zh.clone());
+    let sources = AppSources::read(&root)?;
+    std::fs::remove_dir_all(app)?;
+    let calls = calls_in(&root, &sources, &index);
+    let files = collect_literals(&root, &sources)?;
+    assert_eq!(unused(&files, &zh, &calls.used), ["demo.dead"]);
+    assert_eq!(
+      key_literals_missing(&root, &files, &zh)?,
+      ["crates/core/src/data.rs:1  demo.typo"]
+    );
+    assert_eq!(
+      untranslated_cjk(&root, &sources, &files, &index),
+      ["crates/app/src/main.rs:2  硬编码"]
+    );
+    assert_eq!(
+      cjk_args(&root, &sources),
+      ["crates/app/src/main.rs:2：硬编码"]
+    );
+    Ok(())
+  }
 
   fn entry(k: &str, v: &str, d: &str) -> Entry {
     Entry {

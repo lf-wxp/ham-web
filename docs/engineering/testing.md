@@ -26,7 +26,7 @@
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium   # 首次
-cargo make e2e                                         # 构建 dist/ 并由 Playwright 启动 release 服务器（4173 端口）
+cargo make e2e                                         # 构建本模式的发布目录并由 Playwright 启动服务器
 cd e2e && E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test   # 直接测正在运行的 trunk dev
 cargo make e2e-coverage                                # 只统计覆盖率，不跑用例
 ```
@@ -39,13 +39,15 @@ cargo make e2e-coverage                                # 只统计覆盖率，�
 | 变量 | 作用 |
 | --- | --- |
 | `E2E_BASE_URL` | 直接测已运行的站点（如 `trunk serve` 的 `http://127.0.0.1:3030`），不再自己起 release 服务器 |
-| `E2E_PORT` / `E2E_CHANNEL` | release 服务器端口 / 改用本机已安装的 Chrome（`chrome`） |
+| `E2E_PORT` / `E2E_DESIGN_PORT` / `DIST_DIR` | release 服务器端口、设计板端口和站点目录。直接运行默认 4173 / 4174 / `dist`，`cargo make e2e` 跟随[构建模式](deployment.md#构建模式) |
+| `E2E_CHANNEL` | 改用本机已安装的 Chrome（`chrome`） |
 | `E2E_WORKERS` | 并发数，默认 2。dev 构建没有 `wasm-opt`，CPU 密集用例并行时容易超时；机器好时可调大 |
 | `E2E_UI_STYLE=modern` | **`mobile_overflow` 与 `i18n_layout` 默认只扫像素风；设成 `modern` 再扫一遍现代风。** 两档是互补的，不是重复：现代风有自己的 dock / 768 与 900 断点与大量专属类，像素风档全绿不代表现代风没有溢出（这一档曾长期没人跑，一跑就是 4 条红） |
 | `E2E_CROSS=1` | 额外启用 firefox / webkit 两个 project，只跑 `cross_browser.spec.ts`（核心页面能开、无未捕获异常、三维图有 SVG 回退）；需先 `npx playwright install firefox webkit`，默认关 |
 | `MOBILE_ONLY` / `I18N_ONLY` / `MOBILE_MAX_FINDINGS` / `I18N_MAX_FINDINGS` | 缩小 / 放宽这两个全站审计的扫描范围与报告条数；`*_ONLY` 填逗号分隔的路由子串（如 `I18N_ONLY=/mfsk-decode,/thor-decode`），只扫命中的路由，逐页修复时用 |
 | `E2E_MIN_JOURNEY` / `E2E_MIN_ROUTE` | 覆盖率硬门禁阈值（CI 仓库变量，见下「集成到 CI」） |
 | `LRPT_REAL_IQ` | 本地真实 IQ 样本路径；未设置时相关用例自动跳过 |
+| `REAL_RECORDINGS_DIR` | `cargo make test` / `check` 中 MFSK 与 THOR 共用的录音目录，各自的 `MFSK_REAL_DIR` / `THOR_REAL_DIR` 非空时优先。并发执行和 `TEST_JOBS=1` 均先将录音及 `FLDIGI_SRC` 路径相对仓库根解析，再进入各包目录。 |
 | `FLDIGI_SRC` / `MFSK_REAL_DIR` / `THOR_REAL_DIR` | Rust 侧（非 Playwright）对拍与真实录音用例的外部输入：fldigi 源码根目录、录音目录。默认由 `.cargo/config.toml` 指向 `tmp/fldigi-src` 与 `tmp/real-recordings`，所以 `cargo test` 会直接用准备好的输入真跑；输入没准备好时对应用例打印原因后跳过（`-- --nocapture` 可见），不会显示 `ignored` 也不阻断测试 —— **所以普通 `cargo test` 全绿不代表这些用例跑过**（CI 机器没有 `tmp/` 输入时就是跳过）。要强制跑，设 `REQUIRE_REAL_INPUTS=1`：输入缺失直接 panic，不再「跳过也算通过」，下面四个 `cargo make` 任务都已设置。`cargo make mfsk-xcheck` / `thor-xcheck` 与 `thor-real-test` / `mfsk-real-test` 会先准备输入再跑（录音任务用 `REAL_RECORDINGS_DIR`，MFSK 另下载 G4WNC 样本；缺 gMFSK 官方样本时跳过那两条）；外部源码与生成器都按 `Makefile.toml` 的 `FLDIGI_REV` / `FLDIGI_WEB_REV` 固定到具体提交（不跟随上游 HEAD；已有目录版本不符会报错，自带副本时设 `FLDIGI_ALLOW_ANY_REV=1`）；来源与命令见 `crates/mfsk/reference/README.md` |
 
 **提交前两档都要看**：`cargo make e2e` 是 release 口径（与 CI 一致，含 `postbuild` 生成物）；`trunk serve` 方便逐页调试，
@@ -66,10 +68,10 @@ cd e2e && E2E_BASE_URL=http://127.0.0.1:3030 E2E_UI_STYLE=modern \
 
 ```bash
 curl -s http://127.0.0.1:3030/data/i18n/en.json | head -c 1   # 正常是 `{`，返回 `<` 就是缺资产
-ls target/dev-dist/                                          # 正常应有 data/ questions/ fonts/ 等
+ls target/agent-dist/                                        # 人工开发对应 target/dev-dist/
 ```
 
-缺了就重来一次（`rm -rf target/dev-dist && cd crates/app && cargo make dev`，或 `trunk serve --dist ../../target/dev-dist`）。
+缺了先停服务，按[构建模式](deployment.md#构建模式)核对目录，从仓库根重新执行 `cargo make dev`，不要跨模式清理他人的开发目录。
 
 **知识库译文词典同理，而且 dev 永远没有**：`/data/knowledge-i18n/{lang}.json` 由 `postbuild` 把 `data/knowledge-i18n/{lang}/*.json` 合并而成，
 `trunk serve` 不跑 `postbuild`，请求它拿到的也是 `index.html`。缺失时 `knowledge_i18n.spec.ts`、`callsign_insight.spec.ts`（en / es 档）与

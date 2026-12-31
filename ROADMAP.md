@@ -527,7 +527,7 @@ POTA、WWFF 有坐标的激活记录可上现有地图；DX Cluster 仍按[刻�
 - `bp_decode` 的软信息约定是 `log(P(1)/P(0))`（正 = 位 1），ft8_lib 注释写反了，照注释会译出垃圾；量级必须先归一化到方差 24（约 ±5），拿 ±50 去跑会因 `fast_tanh` 饱和而译不回来；
 - 乘法哈希 `47055833459 * n58` 在 C 里靠 u64 回绕，Rust 需 `wrapping_mul`；
 - `encode` 入口用 `split_whitespace` 会把 `CQ POTA` 这类 **CQ 修饰符**拆成两个字段、误判成 4-token 自由文本，要先 `parse_cq_modifier`；
-- Worker 导出名 `decode` 与 `ham_web_ft8::decode` 撞名；`index.html` 漏 `copy-dir` 时 trunk 不拷 worker 目录，`importScripts` 拿到 SPA 回退的 HTML（「curl 200 但加载失败」的典型）。
+- Worker 导出名 `decode` 与 `ham_web_ft8::decode` 撞名；Worker 文件未发布时 `importScripts` 可能拿到 SPA 回退的 HTML（「curl 200 但加载失败」的典型），按[胶水契约](docs/domain/decode-worker-protocol.md#wasm-胶水契约)核对发布钩子与文件对。
 
 **卫星联动与旋转器**
 

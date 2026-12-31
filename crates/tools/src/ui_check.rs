@@ -56,22 +56,7 @@ use std::path::Path;
 use anyhow::{Result, bail};
 use walkdir::WalkDir;
 
-/// 每条规则最多打印多少条命中，避免一次刷屏。
-const MAX_REPORT: usize = 10;
-
-/// 一条守卫规则。
-struct Rule {
-  /// 规则名（输出用）
-  name: &'static str,
-  /// 扫描根（相对项目根目录）
-  roots: &'static [&'static str],
-  /// 相对路径里含这些片段就跳过
-  skip: &'static [&'static str],
-  /// 命中即违规
-  hits: fn(&str) -> bool,
-  /// 整改提示
-  advice: &'static str,
-}
+use crate::line_rules::{self, MAX_REPORT, Rule, code_part};
 
 const RULES: &[Rule] = &[
   Rule {
@@ -821,23 +806,8 @@ fn has_button_factory(line: &str) -> bool {
   })
 }
 
-/// 剥掉行注释，得到「参与判定的代码部分」。
-///
-/// `/*` 与 `*` 开头的整行按块注释续行处理（`*slot = …` 这种解引用语句因此不参与扫描，
-/// 代价是漏报 —— 它本来也不该出现类名字符串）。
-fn code_part(line: &str) -> &str {
-  let trimmed = line.trim_start();
-  if trimmed.starts_with("/*") || trimmed.starts_with('*') {
-    return "";
-  }
-  match line.find("//") {
-    Some(i) => &line[..i],
-    None => line,
-  }
-}
-
 /// §11 ⑧ 的封闭清单：清单外的命中要修；清单内的计数漂移要人确认（同时改 §4 与本表）。
-fn check_width_containers(root: &Path) -> bool {
+fn check_width_containers(sources: &[(String, String)]) -> bool {
   let mut inside_hits = 0usize;
   let mut inside_files: BTreeSet<String> = BTreeSet::new();
   let mut outside_hits = 0usize;
@@ -848,23 +818,10 @@ fn check_width_containers(root: &Path) -> bool {
     "crates/app/src/components",
     "crates/app/src/app",
   ] {
-    for entry in WalkDir::new(root.join(dir))
-      .sort_by_file_name()
-      .into_iter()
-      .filter_map(Result::ok)
+    for (rel, text) in sources
+      .iter()
+      .filter(|(rel, _)| Path::new(rel).starts_with(dir))
     {
-      let path = entry.path();
-      if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-        continue;
-      }
-      let rel = path
-        .strip_prefix(root)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .replace('\\', "/");
-      let Ok(text) = std::fs::read_to_string(path) else {
-        continue;
-      };
       for (i, line) in text.lines().enumerate() {
         let code = code_part(line);
         if code.is_empty() || !has_page_width_container(code) {
@@ -1136,7 +1093,7 @@ fn md_class_tokens(line: &str) -> Vec<String> {
 
 /// 反向索引：Rust 源码里的 `md-*` 字面类必须在 `style/modern` 或 `docs/ui/modern-classes.md`
 /// 里登记（语义锚点见 [`ANCHOR_CLASSES`]）。规范页（`ui_spec`）是设计板样张，样张锚点不拦。
-fn check_modern_class_usage(root: &Path) -> bool {
+fn check_modern_class_usage(root: &Path, sources: &[(String, String)]) -> bool {
   let mut known: BTreeSet<String> = BTreeSet::new();
   if let Ok(text) = std::fs::read_to_string(root.join("docs/ui/modern-classes.md")) {
     known.extend(md_tokens_in(&text));
@@ -1155,27 +1112,11 @@ fn check_modern_class_usage(root: &Path) -> bool {
   }
   let mut found = 0usize;
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
+  for (rel, text) in sources {
     // 规范页是设计板样张；`cn.rs` 是类名合并器。
     if rel.contains("ui_spec") || rel.ends_with("cn.rs") {
       continue;
     }
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
     for (i, line) in text.lines().enumerate() {
       let code = code_part(line);
       if code.is_empty() {
@@ -1258,32 +1199,16 @@ fn native_control_drift<'a>(
 /// 整个 `kit_modern/` 都在规则外，于是 `custom_paper.rs` 的三个数字框既没走封装、
 /// 也没有可访问名称，门禁却一直是绿的。改成「扫全树、只放行封装与封闭清单」，
 /// 漏一个就红。
-fn check_native_controls(root: &Path) -> bool {
+fn check_native_controls(sources: &[(String, String)]) -> bool {
   let mut violations = 0usize;
   let mut report: Vec<String> = Vec::new();
   let mut allowed_hits: Vec<(&str, usize)> = Vec::new();
 
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
+  for (rel, text) in sources {
     // 像素 Kit 自己就是封装层；现代风三个封装文件同理。
     if rel.starts_with("crates/app/src/ui/") || MODERN_CONTROL_WRAPPERS.contains(&rel.as_str()) {
       continue;
     }
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
     let exception = NATIVE_CONTROL_ALLOWED
       .iter()
       .find(|(p, _, _)| *p == rel)
@@ -1349,83 +1274,14 @@ pub fn check(root: &Path) -> Result<()> {
     "界面规范守卫：{} 条规则 + 2 份封闭清单（对应 docs/ui/pixel.md §11）",
     RULES.len()
   );
-  let mut failed: Vec<String> = Vec::new();
+  let scan = line_rules::scan(root, RULES)?;
+  let mut failed = line_rules::check(&scan)?;
 
-  // fail-closed：扫描目录不存在 = 这条规则没生效，不能当成「没有违规」。
-  // 历史教训：`roots` 靠目录名列举，双设计系统新增目录时漏改，规则静默失效且照样打印 ✓。
-  let missing: BTreeSet<&str> = RULES
-    .iter()
-    .flat_map(|r| r.roots.iter())
-    .copied()
-    .filter(|d| !root.join(d).is_dir())
-    .collect();
-  if !missing.is_empty() {
-    println!(
-      "✗ 扫描目录不存在：{}",
-      missing.into_iter().collect::<Vec<_>>().join("、")
-    );
-    println!("    → 目录改名 / 挪位置要同步本工具的 roots，否则规则静默失效");
-    failed.push("扫描目录存在性".to_owned());
-  }
-
-  for rule in RULES {
-    let mut found = 0usize;
-    let mut report: Vec<String> = Vec::new();
-    for dir in rule.roots {
-      let base = root.join(dir);
-      for entry in WalkDir::new(&base)
-        .sort_by_file_name()
-        .into_iter()
-        .filter_map(Result::ok)
-      {
-        let path = entry.path();
-        if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-          continue;
-        }
-        let rel = path
-          .strip_prefix(root)
-          .unwrap_or(path)
-          .to_string_lossy()
-          .replace('\\', "/");
-        if rule.skip.iter().any(|s| rel.contains(s)) {
-          continue;
-        }
-        let Ok(text) = std::fs::read_to_string(path) else {
-          continue;
-        };
-        for (i, line) in text.lines().enumerate() {
-          let code = code_part(line);
-          if code.is_empty() || !(rule.hits)(code) {
-            continue;
-          }
-          found += 1;
-          if report.len() < MAX_REPORT {
-            report.push(format!("    {rel}:{}  {}", i + 1, code.trim()));
-          }
-        }
-      }
-    }
-
-    if found == 0 {
-      println!("✓ {}", rule.name);
-    } else {
-      println!("✗ {}：{found} 处", rule.name);
-      for line in &report {
-        println!("{line}");
-      }
-      if found > report.len() {
-        println!("    …（另有 {} 处，先修上面这些）", found - report.len());
-      }
-      println!("    → {}", rule.advice);
-      failed.push(format!("{}（{found} 处）", rule.name));
-    }
-  }
-
-  if !check_width_containers(root) {
+  if !check_width_containers(&scan.sources) {
     failed.push("页面级宽度容器（§11 ⑧）".to_owned());
   }
 
-  if !check_native_controls(root) {
+  if !check_native_controls(&scan.sources) {
     failed.push("原生表单控件（§11 ③）".to_owned());
   }
 
@@ -1433,7 +1289,7 @@ pub fn check(root: &Path) -> Result<()> {
     failed.push("现代风圆角阶梯（docs/ui/decisions.md §11.4）".to_owned());
   }
 
-  if !check_modern_class_usage(root) {
+  if !check_modern_class_usage(root, &scan.sources) {
     failed.push("现代风类名反向索引".to_owned());
   }
 

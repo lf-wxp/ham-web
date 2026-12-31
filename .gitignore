@@ -3,6 +3,8 @@
 /dist
 /tmp
 crates/app/dist
+# Agent 联调时与 Trunk.toml 同目录的临时代理配置，正常退出即删除
+/crates/app/.trunk-agent-*.toml
 
 # 由 `ham-web-tools postbuild` 生成，只存在于 dist/
 public/sw.js
@@ -12,10 +14,9 @@ public/sitemap.xml
 # 构建链会重新生成，不入库；`cargo make check` 先跑 i18n-pack 再校验。
 public/data/i18n/
 
-# Web Worker 构建产物：所有 `*-worker` 目录里**全部**是 wasm-bindgen 生成的
-# `*_worker.js` + `*_worker_bg.wasm`（`cargo make build-*-worker` 产出，无手写
-# 文件 —— 统一入口是手写的 `public/decode-worker.js`，要提交）。
+# Worker 缓存在 Cargo 目标目录；忽略旧工作区遗留的生成物，手写入口 decode-worker.js 入库。
 public/*-worker/
+public/.worker-build.*/
 # IDE and editor files
 .idea/
 .vscode/

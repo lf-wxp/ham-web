@@ -71,19 +71,14 @@ RUN set -eux; \
 
 COPY . .
 
-# 工具链 → 可选重建题库 → 图标 → 语言包 → 解码 Worker → 前端 → 构建后处理（sw.js / sitemap）
+# 工具链 → 可选重建题库 → 图标 → 语言包 → 前端（含解码 Worker）→ 构建后处理（sw.js / sitemap）
 #
 # 顺序与 `cargo make build-web` 保持一致（见 Makefile.toml 的依赖链）：
 #
 #   * 语言包必须在 trunk build 之前生成 —— index.html 把 public/data/i18n 拷进产物，
 #     晚一步拷到的就是旧包（`check-i18n` 会红，但镜像不经过那道门禁）；不生成则
 #     en / es 用户会在非内嵌域看到中文（构建期生成的静态表只含 zh 全量与 common / shell）。
-#   * 解码 Worker 同样必须在 trunk build 之前生成（清单来自 crates/*-worker，本文件不列名字）：
-#     index.html 用 <link data-trunk rel="copy-dir"> 引用 public/*-worker/，这些目录里的
-#     *_worker.js / *_bg.wasm 由 wasm-bindgen 生成、且被 .gitignore 排除，
-#     漏掉任何一个都会让对应页面在容器里缺资源（/apt-decode、/sstv-decode、
-#     /wspr-decode、/rtty-decode、/olivia-decode、/dominoex-decode、/navtex-decode、
-#     /lrpt-decode、/ft8-decode、/hell-decode、/wefax-decode、/tools#soft-tnc 的 afsk1200）。
+#   * Trunk 的 post_build 钩子在发布前生成解码 Worker，只将完整文件对放进本轮暂存区。
 #
 # 新增 / 删除一个解码 Worker 时本文件**不需要改**：codec 清单由脚本扫描 crates/*-worker
 # 得出（scripts/decode-workers.sh），构建与产物断言都用同一份清单。
@@ -108,7 +103,6 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     if [ "${REBUILD_DATASET}" = "1" ]; then ./target/release/ham-web-tools dataset; fi; \
     ./target/release/ham-web-tools icons; \
     ./target/release/ham-web-tools i18n-pack; \
-    sh scripts/build-decode-worker.sh; \
     (cd crates/app && trunk build --release); \
     ./target/release/ham-web-tools postbuild --dist dist --site-url "${SITE_URL}"; \
     for p in \

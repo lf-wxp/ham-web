@@ -83,13 +83,13 @@ AX.25 的 FCS 这类协议级缺陷，逐行读码（E2）没看出来，只有�
 
 ## 2. 门禁基线：已自动化的部分（先跑一遍，别人工重做）
 
-改动提交前先跑一遍下表；任何一项红，先当 P0 处理，再开始内容审核。
+改动提交前先跑一遍下表；任何一项红，先当 P0 处理，再开始内容审核。`check-fast`、`check-app`、`check-core`、`check-dependents`、`check-changed` 只用于开发反馈，范围见[任务清单](tasks.md)，不得替代 `check` 或 `ci`。
 
 | 门禁 | 覆盖什么 | 命令 | 失败意味着 |
 | --- | --- | --- | --- |
 | 格式 | rustfmt（2 空格 / 行宽 100） | `cargo make fmt-check` | 代码未格式化 |
-| 静态检查 | clippy `-D warnings`（原生 + wasm 前端，含 12 个 worker） | `cargo make clippy` | 有 lint 级缺陷 |
-| 单元测试 | core / app / 各解码 crate | `cargo make test` | 逻辑回归 |
+| 静态检查 | clippy `-D warnings`（原生 + wasm 前端，含 `scripts/decode-workers.sh` 的全部 Worker） | `cargo make clippy` | 有 lint 级缺陷 |
+| 单元测试 | 构建与缓存隔离回归、core / app / server / tools / 各解码 crate、互操作及文档测试 | `cargo make test` | 逻辑回归 |
 | 界面规范 | 机械守卫（圆角 / 原生控件 / 类名工厂 / CHIP_ON / 填充色当文字 / 模糊渐变 / 软阴影 / 宽度容器封闭清单 / 现代风圆角阶梯 …，条数以工具输出为准） | `cargo make check-ui` | UI 规范回潮 |
 | 结构守卫 | 一文件一组件 / 页面手写吸顶偏移 / 组件体里订阅风格信号 / 风格读取闭包被立即调用 / 散落 alert() / core 碰浏览器 API / crate 反向依赖 / panic 宏 / 知识库译文词典挂载 / 现代风隔离与样式门禁 / 视口断点白名单 / 类名索引 / 阅读正文流体字号 / 弹层三件套 / 贴底固定层标记 / 文档内链（逐项见下方「机械守卫」小节） | `cargo make check-structure` | 结构/架构规范回潮 |
 | 文案 | 重复 key、占位符数量、复数变体、死条目、语言包新鲜度、覆盖率 | `cargo make i18n-check` | 三语不齐或死词条 |
@@ -135,7 +135,7 @@ AX.25 的 FCS 这类协议级缺陷，逐行读码（E2）没看出来，只有�
 | A2.3 | 路由 / 标题 / 图标 / 分组 | `core/src/registry.rs` | `cargo test -p ham-web-app registry_check` | 注册表 ↔ 导航 ↔ 路由一致 |
 | A2.4 | 开放 API 契约 | `core/src/api_v1.rs` | 对照 `crates/server/src/api_v1/` 与 `/developers` 页 | 三者同源，无手抄字段 |
 | A2.5 | 配色方案 | `core/src/color_scheme.rs` → `schemes.css` | `cargo make pixel-check` | 生成物与方案表一致 |
-| A2.6 | 解码 Worker 协议 | `public/decode-worker.js` + `docs/domain/decode-worker-protocol.md` | 对照 12 个 codec 的路径 / 包名 / `index.html` copy-dir | 四处一致 |
+| A2.6 | 解码 Worker 协议 | `public/decode-worker.js` + `docs/domain/decode-worker-protocol.md` | 对照 `scripts/decode-workers.sh` 清单、包名与 Trunk 钩子发布的 JS / wasm 路径 | 每个 codec 的两份产物都可访问 |
 | A2.7 | 内容指纹 | `core/src/fingerprint.rs` | 读注释与 git 历史 | 未改动（动了会导致解析全量失配） |
 | A2.8 | 国际 / 地区口径 | 注释与数据一致 | 抽查 `bands.rs` 的「中国三区」注释与 `log_health` / `chirp_csv` | 注释不与数据自相矛盾 |
 
@@ -187,7 +187,7 @@ AX.25 的 FCS 这类协议级缺陷，逐行读码（E2）没看出来，只有�
 | B1.3 | 前端构建参数 | 读 `Trunk.toml` / `index.html` / `.cargo/config.toml` | `wasm-opt` 参数、`erase_components`、release profile 与文档一致 | 参数漂移 |
 | B1.4 | 干净环境构建 | 新目录 `git clone` → `cargo make setup` → `cargo make ci` | 一次通过，无手工步骤 | 缺失步骤 |
 | B1.5 | 构建耗时与内存 | 记录 `cargo make ci` 与 `docker build` 各阶段耗时、峰值内存 | 与 [`docs/engineering/deployment.md`](deployment.md) 的实测表同量级；OOM 有明确提示 | 实测表更新 |
-| B1.6 | 生成物入库边界 | 读 `.gitignore` 与 [`docs/engineering/architecture.md`](architecture.md) | `public/*-worker/`、`public/data/i18n/`、`dist/` 不入库；生成方式有文档 | 边界模糊项 |
+| B1.6 | 生成物入库边界 | 读 `.gitignore` 与 [`docs/engineering/architecture.md`](architecture.md) | Cargo 目录内的 Worker 缓存、`public/data/i18n/` 和各模式的发布目录不入库；生成方式有文档 | 边界模糊项 |
 | B1.7 | 依赖升级对生成物的影响 | 升级 `ttf2woff2` / `resvg` / `brotli` 这类**产出入库文件或预压缩产物**的依赖时，用同一份输入在新旧版本下各跑一遍（两个版本可在 `/tmp` 的临时工程里并存，同 major 的 brotli 要分成两个工程）逐字节比；不要只看 `cargo make check` 绿 | 字节一致，或差异已量化并裁定（图标最大差 3/255 属抗锯齿舍入）；**默认值变了要显式写回去**（`ttf2woff2` 0.14 把 `encode` 默认改成不做 glyf/loca 变换，同输入大 16–19%，`pixel/fonts.rs` 的 `encode_woff2` 显式开启并带会变红的单测）；依赖升级与功能改动分开提交 | 产物变化清单、被上游悄悄改掉的默认值 |
 
 ### B2 产物完整性与预算

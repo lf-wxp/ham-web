@@ -64,7 +64,7 @@ export default defineConfig({
           url: `${baseURL}/healthz`,
           reuseExistingServer: !process.env.CI,
           timeout: 600_000,
-          env: { DIST_DIR: "dist", HOST: "127.0.0.1", PORT: String(port) },
+          env: { DIST_DIR: process.env.DIST_DIR ?? "dist", HOST: "127.0.0.1", PORT: String(port) },
         },
         {
           // cwd 已指向仓库根：`--directory .` 直接托管仓库根，设计板在 /docs/design/ 下。

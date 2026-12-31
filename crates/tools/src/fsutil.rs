@@ -59,43 +59,96 @@ pub fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
   serde_json::from_str(&raw).with_context(|| format!("failed to parse {}", path.display()))
 }
 
+/// 并行读取大量小文件时按连续区间分工，按输入顺序合并。守卫的首个错误、行号与
+/// 截断后的证据列表不能随线程调度变化；小目录不值得单独开线程。
+pub fn read_sources(paths: &[PathBuf]) -> Result<Vec<String>> {
+  let read = |batch: &[PathBuf]| {
+    batch
+      .iter()
+      .map(|p| fs::read_to_string(p).with_context(|| format!("读取 {} 失败", p.display())))
+      .collect::<Result<Vec<_>>>()
+  };
+  let jobs = std::thread::available_parallelism()
+    .map_or(1, usize::from)
+    .min(4);
+  if jobs == 1 || paths.len() < 64 {
+    return read(paths);
+  }
+  std::thread::scope(|scope| {
+    let mut handles = Vec::new();
+    for batch in paths.chunks(paths.len().div_ceil(jobs)) {
+      handles.push(std::thread::Builder::new().spawn_scoped(scope, move || read(batch))?);
+    }
+    let mut texts = Vec::with_capacity(paths.len());
+    for handle in handles {
+      texts.extend(
+        handle
+          .join()
+          .map_err(|_| anyhow::anyhow!("读取源码的线程异常退出"))??,
+      );
+    }
+    Ok(texts)
+  })
+}
+
 /// 原子写：先写同目录下的临时文件，再 `rename` 覆盖目标。
 ///
-/// 这些 JSON 都是**手写入库**的词典（`data/i18n/{lang}/{domain}.json`、
-/// `data/knowledge-i18n/{lang}/*.json`）。直接 `fs::write` 是「先截断再写」：进程在
+/// 词典 JSON（`data/i18n/{lang}/{domain}.json`、`data/knowledge-i18n/{lang}/*.json`）
+/// 是手写入库的。直接 `fs::write` 是「先截断再写」：进程在
 /// 中间被 kill、磁盘满或 OOM 就会留下半截 JSON，下一次 `load_entries` 直接解析失败，
 /// 而那份手写内容不可自愈（也没有 `.bak` 可回滚）。`rename` 在同一文件系统上是原子的：
 /// 要么旧内容、要么新内容，读者永远看不到半个文件。
-fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
-  if let Some(dir) = path.parent() {
-    fs::create_dir_all(dir).with_context(|| format!("failed to create {}", dir.display()))?;
-  }
-  // 临时文件名带上进程号：并排跑两个 ham-web-tools 时不会互相覆盖。
-  // 后缀刻意不是 `.json`，否则会被词典目录的 `*.json` 扫描捞进去。
-  let name = path
-    .file_name()
-    .map_or_else(|| "out".to_owned(), |n| n.to_string_lossy().into_owned());
-  let tmp = path.with_file_name(format!("{name}.tmp{}", std::process::id()));
-  let mut file =
-    fs::File::create_new(&tmp).with_context(|| format!("无法创建临时文件 {}", tmp.display()))?;
-  let result = file.write_all(bytes);
-  drop(file);
-  result
-    .inspect_err(|_| {
-      let _ = fs::remove_file(&tmp);
-    })
-    .with_context(|| format!("无法写入 {}", tmp.display()))?;
-  fs::rename(&tmp, path)
-    .inspect_err(|_| {
-      // 覆盖失败（如跨设备）时留下临时文件比删掉更好排查，但这里清掉更干净：
-      // 真正要保护的是目标文件，它此刻仍然是**完整的旧内容**。
-      let _ = fs::remove_file(&tmp);
-    })
-    .with_context(|| format!("failed to replace {}", path.display()))
+pub struct AtomicFile {
+  pub file: fs::File,
+  tmp: PathBuf,
+  target: PathBuf,
+  committed: bool,
 }
 
-fn write_atomic(path: &Path, text: &str) -> Result<()> {
-  write_bytes_atomic(path, text.as_bytes())
+impl AtomicFile {
+  pub fn create(path: &Path) -> Result<Self> {
+    if let Some(dir) = path.parent() {
+      fs::create_dir_all(dir).with_context(|| format!("failed to create {}", dir.display()))?;
+    }
+    // 后缀刻意不是 `.json`，否则会被词典目录的 `*.json` 扫描捞进去。
+    let name = path
+      .file_name()
+      .context("缺少目标文件名")?
+      .to_string_lossy();
+    let tmp = path.with_file_name(format!("{name}.tmp{}", std::process::id()));
+    let file =
+      fs::File::create_new(&tmp).with_context(|| format!("无法创建临时文件 {}", tmp.display()))?;
+    Ok(Self {
+      file,
+      tmp,
+      target: path.to_path_buf(),
+      committed: false,
+    })
+  }
+
+  pub fn commit(mut self) -> Result<()> {
+    fs::rename(&self.tmp, &self.target)
+      .with_context(|| format!("无法替换 {}", self.target.display()))?;
+    self.committed = true;
+    Ok(())
+  }
+}
+
+impl Drop for AtomicFile {
+  fn drop(&mut self) {
+    if !self.committed {
+      let _ = fs::remove_file(&self.tmp);
+    }
+  }
+}
+
+fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
+  let mut out = AtomicFile::create(path)?;
+  out
+    .file
+    .write_all(bytes)
+    .with_context(|| format!("无法写入 {}", path.display()))?;
+  out.commit()
 }
 
 /// 以 2 空格缩进写 JSON（与 `JSON.stringify(v, null, 2)` 输出一致）。
@@ -105,7 +158,7 @@ fn write_atomic(path: &Path, text: &str) -> Result<()> {
 pub fn write_json<T: Serialize + ?Sized>(path: &Path, value: &T) -> Result<()> {
   let mut text = serde_json::to_string_pretty(value)?;
   text.push('\n');
-  write_atomic(path, &text)
+  write_bytes_atomic(path, text.as_bytes())
 }
 
 /// 与 [`write_json`] 相同，但内容未变时不落盘（返回是否写过）。
@@ -136,14 +189,92 @@ pub fn write_bytes_if_changed(path: &Path, bytes: &[u8]) -> Result<bool> {
 }
 
 #[cfg(test)]
+pub struct TestDir(PathBuf);
+
+#[cfg(test)]
+impl TestDir {
+  pub fn new() -> std::io::Result<Self> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let now = SystemTime::now()
+      .duration_since(UNIX_EPOCH)
+      .unwrap_or_default();
+    let prefix = format!("ham-web-tools-{}-{}", std::process::id(), now.as_nanos());
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    // 即便 PID 重用或系统时钟回拨，也只接管本次独占创建成功的目录。
+    loop {
+      let id = NEXT.fetch_add(1, Ordering::Relaxed);
+      let path = std::env::temp_dir().join(format!("{prefix}-{id}"));
+      match builder.create(&path) {
+        Ok(()) => return Ok(Self(path)),
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+        Err(e) => return Err(e),
+      }
+    }
+  }
+}
+
+#[cfg(test)]
+impl std::ops::Deref for TestDir {
+  type Target = Path;
+
+  fn deref(&self) -> &Path {
+    &self.0
+  }
+}
+
+#[cfg(test)]
+impl Drop for TestDir {
+  fn drop(&mut self) {
+    let _ = fs::remove_dir_all(&self.0);
+  }
+}
+
+#[cfg(test)]
 mod tests {
   use super::*;
 
   #[test]
+  fn test_dirs_are_exclusive_and_drop_only_their_own_files() -> Result<()> {
+    let first = TestDir::new()?;
+    let second = TestDir::new()?;
+    fs::write(first.join("keep"), b"1")?;
+    fs::write(second.join("remove"), b"2")?;
+    let path = second.to_path_buf();
+    drop(second);
+    assert!(!path.exists());
+    assert_eq!(fs::read(first.join("keep"))?, b"1");
+    Ok(())
+  }
+
+  #[test]
+  fn parallel_sources_keep_order_and_report_first_missing_file() -> Result<()> {
+    let dir = TestDir::new()?;
+    fs::write(dir.join("a"), "甲")?;
+    fs::write(dir.join("b"), "乙")?;
+    let mut paths: Vec<_> = (0..73)
+      .map(|i| dir.join(if i % 2 == 0 { "a" } else { "b" }))
+      .collect();
+    assert_eq!(read_sources(&paths)?.concat(), "甲乙".repeat(36) + "甲");
+    paths[17] = dir.join("first.rs");
+    paths[71] = dir.join("last.rs");
+    assert!(
+      read_sources(&paths)
+        .unwrap_err()
+        .to_string()
+        .contains("first.rs")
+    );
+    Ok(())
+  }
+
+  #[test]
   fn unchanged_bytes_skip_replacement_and_failed_write_preserves_previous_pack() -> Result<()> {
     let pid = std::process::id();
-    let dir = std::env::temp_dir().join(format!("ham-pack-{pid}"));
-    fs::create_dir(&dir)?;
+    let dir = TestDir::new()?;
     let path = dir.join("en.json");
     let tmp = dir.join(format!("en.json.tmp{pid}"));
     assert!(write_bytes_if_changed(&path, b"{}")?);
@@ -156,7 +287,6 @@ mod tests {
     fs::remove_file(tmp)?;
     assert!(write_bytes_if_changed(&path, b"[]")?);
     assert_eq!(fs::read(&path)?, b"[]");
-    fs::remove_dir_all(dir)?;
     Ok(())
   }
 }

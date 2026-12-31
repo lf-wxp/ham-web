@@ -5,26 +5,63 @@
 ## 本地开发
 
 ```bash
-cargo make dev            # 仅前端：http://127.0.0.1:3000 ，修改代码自动重新编译并刷新
-cargo make dev-full       # 后端 API（3001）+ 前端（3000，代理 /api 到后端）
+cargo make dev            # 仅前端，端口见下表
+cargo make dev-full       # 后端 API + 前端（代理 /api 到后端）
 ```
 
 只调样式与题库功能时 `cargo make dev` 即可；需要调试实时数据页（仪表盘、太阳活动、DX 热点、卫星、网格地图）时用 `cargo make dev-full`。
 
-开发模式下不注册 Service Worker，并会自动注销同源下残留的旧 SW，避免缓存和“发现新版本”弹窗干扰调试。开发产物输出到 `target/dev-dist/`，不会覆盖 release 的 `dist/`。
+开发模式下不注册 Service Worker，并会自动注销同源下残留的旧 SW，避免缓存和“发现新版本”弹窗干扰调试。
 
-`dev` / `dev-full` 的前端和联调后端共用独立的编译目录 `DEV_TARGET_DIR`（默认 `target/dev/`），避免 Trunk 热重建与 `check` / `test` 互等 Cargo 锁。可设为仓库外的绝对路径；相对路径以仓库根为准，进入 `crates/app/` 前就会转成绝对路径。直接在 `crates/app/` 跑 `trunk serve` 时要自己带上 `CARGO_TARGET_DIR=../../target/dev`。
+### 构建模式
+
+`cargo make` 从 `make/environment.toml` 选择模式。`HAM_BUILD_MODE=human|agent|ci` 显式指定，默认 `auto`：先认 `CI=true/1`，再认 Grok Build / Cursor 的 `CURSOR_AGENT=1` 或 CodeBuddy 的 `CODEBUDDY_SAFE_DELETE_SANDBOX`，其余按人工模式。可用 `cargo make cache-status` 确认实际选择。
+
+| 模式 | 常规 Cargo / 开发缓存 | 发布 / 开发产物 | 前端 / API |
+| --- | --- | --- | --- |
+| 人工、CI | `target/` / `target/dev/` | `dist/` / `target/dev-dist/` | 3000 / 3001 |
+| Agent | `target/agent/` / 同一目录 | `target/agent/release-dist/` / `target/agent-dist/` | 3030 / 3031 |
+
+显式的 `CARGO_TARGET_DIR`、`DEV_TARGET_DIR` 和 `CARGO_INCREMENTAL` 优先；开发目录可用相对仓库根的路径或外部绝对路径。Agent 的开发缓存默认跟随它的常规缓存，避免再引入一整套依赖；只有 CodeBuddy 沙箱自动禁用增量。CI 仍由工作流设置增量和缓存策略。多个任务用同一目录仍会争用构建锁，Cargo 包下载缓存也有独立的全局锁。
+
+`dev` / `dev-full` 的语言包、解码 Worker、后端和 Trunk 均使用开发缓存。先打语言包；联调时先编译后端，再启动前后端。Agent 的代理配置从 `crates/app/Trunk.toml` 派生，仅改后端地址，退出只删除本次独占创建的文件。联调账号库在人工和 CI 模式下为 `tmp/accounts.db`，Agent 为 `tmp/agent-accounts.db`。Agent 的 `cargo make e2e` 默认端口 4273 / 4274，避免复用人工服务。直接执行 `cargo`、`trunk` 或 `npx` 不经过模式选择。
+
+`public/data/i18n/` 仍在工作区共享。解码 Worker 则由 Trunk 的 `post_build` 钩子生成：当前 Cargo 目录下的 `ham-workers/` 持锁覆盖编译、校验、整对替换和拷贝到本轮暂存区。输入 wasm、生成脚本、CLI 版本、两个输出指纹全部匹配才复用；`HAM_WORKER_CACHE=0` 可强制重新生成。单跑 `build-workers` 只预热当前目录，不改正在服务的站点。详见[胶水契约](../domain/decode-worker-protocol.md#wasm-胶水契约)。
+
+`cargo make build-web` 和 `ci` 仍逐次运行 Trunk。主包仅在 Trunk 指定的 `wasm-opt` 已安装、参数属于已知的单输入单输出形式时尝试复用优化结果。`scripts/trunk-release.sh` 只为本次 Trunk 命令提供临时入口，真实工具的版本检查不变。输入、优化参数、工具二进制、脚本和已有输出均校验通过才命中，指纹保存在 Cargo 目录的 `wasm-opt/release/`，不进站点。首次下载、显式指定 Trunk 配置或工具版本、未知参数走原流程。用 `HAM_WASM_OPT_CACHE=0 cargo make build-web` 强制对照；直接执行 Trunk、开发服务及 Docker 构建不经过这个入口。
+
+`postbuild` 在当前 Cargo 目标目录的 `.ham-precompress` 保留上一轮的压缩副本，不把缓存写进发布目录。按最终文件内容的 SHA-256 去重，流式校验快照，按需取出文件对；参数、`Cargo.lock` 或校验不符时重新生成。大文件优先，默认按可用核心数最多四路，每路只处理一组内容，使用 Brotli 11（窗口 24）和 gzip 9。内存紧张时设 `HAM_PRECOMPRESS_JOBS=1`（可选 1–4）。`HAM_PRECOMPRESS_CACHE=0` 可绕过缓存读写。改动主包 wasm 仍需重新压缩该文件，热测数据不能代表这种情况。
 
 ### 构建缓存回收
 
-`dev` / `dev-full` 先在前台用常规目录 `CARGO_TARGET_DIR`（默认 `target/`）完成 `i18n-pack` 和 `build-workers`，再派发后台回收并启动开发服务，不等扫描或删除完成。后台依次看开发目录、常规目录和 agent 的 `target/agent`；同一实际目录只扫一次，成功后 24 小时内跳过。若 Cargo 先拿锁则跳过该 profile，下次启动可重试；若回收先拿锁，编译可能等到扫描和移出旧变体结束。后台日志追加到常规目录的 `.ham-web-prune.log`，常规目录不存在时放在开发目录。
+`dev` / `dev-full` 在语言包准备后派发后台回收，不等扫描或删除完成。后台依次看开发目录、常规目录和 `target/agent`；同一实际目录只扫一次，成功后 24 小时内跳过。若 Cargo 先拿锁则跳过该 profile（包括遗留批次），下次启动可重试；若回收先拿锁，编译可能等到扫描和移出旧变体结束。后台日志追加到常规目录的 `.ham-web-prune.log`，常规目录不存在时放在开发目录。
 
 [`prune-cache` 与 `clean-stale`](tasks.md) 手动执行均走前台，不受 24 小时间隔限制；`DRY_RUN=1` 也一律在前台预览。两者共用工作区和目标目录互斥锁，只处理宿主与 `wasm32-unknown-unknown` 的 `debug`、`release`、`wasm-release`。缺少 Cargo 锁或锁忙就跳过；扫描报错不按残缺名单清理该 profile。只认工作区成员、指纹与 `.d` 源码路径相符的构建变体，不按名字猜测 `incremental/` 归属，也不清理第三方依赖、历史目录或旧日志。旧版 `.prune-trash/objects.list` 不会重放。
+
+`cache-preview` 与 `prune-cache` 共用候选集，汇总估算占用，不删除。遗留批次只认绑定工作区与实际路径的归属标记和条目清单，未标记、结构异常或混入未知条目的目录保留。`clean-agent` / `clean-dev` 针对**固定的专用目录整体清理**，拒绝符号链接和占用中的锁，不会跟随自定义目录删除仓库外文件。Agent 模式的 `clean` 等价 `clean-agent`，不清共享 `dist/` 和 `tmp/`。人工、CI 的 `clean` 仍是完整清理，默认会连带删除嵌套的专用缓存和临时数据；操作前先停服务并用 `DRY_RUN=1` 确认。
+
+### 构建计时
+
+```bash
+cargo make build-bench                              # 默认三轮完整 ci
+BENCH_TASK=check-fast BENCH_RUNS=3 cargo make build-bench
+BENCH_TASK=check-core BENCH_CACHE=cold cargo make build-bench
+```
+
+每轮独立启动 `cargo make --time-summary`，总耗时按墙钟计，阶段耗时按 cargo-make 输出计；某轮失败即停止并输出日志。`build-bench` 还会打开子任务计时；**并发分支和父子阶段不能相加**。锁提示次数不是等待秒数。`BENCH_CACHE=warm`（默认）沿用现有缓存，不替你预热。`cold` 每轮给 Cargo 一个空临时目标目录，退出时仅清该临时目录，回收不计入耗时；包下载缓存、Trunk 工具和 `public/` 仍复用，发布任务仍写对应模式的发布目录。
+
+`check` 生成语言包后并发跑格式、只读守卫、Rust 检查和两套构建流程隔离回归。任一分支失败都会阻断 `ci` 后续发布构建。静态守卫只在单次执行内共享源码快照，不跨构建缓存检查或测试结果。`check-fast` 让格式检查与宿主工具准备并行；`ci` 由 `release-tools` 让 Cargo 核实一次 release 宿主工具，语言包、全量守卫、`postbuild`、预算检查使用同一可执行路径。单独打语言包及开发服务仍用 debug。只有宿主工具的 release 代码生成单元从 1 增至 16，不改变服务器或前端的编译参数。
+
+`check-rust` 按依赖特性分组编译原生测试：App、Server、Tools 各自独立，其余库合并，避免 `serde/rc`、`serde_json/float_roundtrip` 和 `preserve_order` 相互影响。`test` 同样运行原生程序和文档测试，不含 Clippy。`TEST_JOBS` 未设置或为空时按可用核心数的一半向下取整，限 1–6 路。同包程序串行，不同包共享核数预算；每路默认 1–4 个 libtest 线程，优先分给长录音。显式 `RUST_TEST_THREADS` 优先（不超过可用核心数），并发程序数相应缩减。长录音直接交给 libtest 分组，不再嵌套开线程。需要自定义 runner 或依赖 Cargo 的动态库环境时，显式设 `TEST_JOBS=1` 回退原生 Cargo 执行器。两种执行器的录音及上游源码路径见[测试说明](testing.md)。
+
+`check-fast` 的格式检查仍由 `cargo fmt --all --check` 选择入口。`scripts/fast-fmt.sh` 仅把已知的只读参数按 App、Core 与其余入口分组，子模块仍由 rustfmt 递归发现；显式设置 `RUSTFMT` 或参数形式不匹配时直接走原流程。`fmt-check`、`check`、`ci` 不启用此分组。源码守卫分批并行读取小文件，按输入顺序汇总结果，读取失败会中止检查。
+
+对照测量须固定工具链、构建模式、输入和增量策略，区分冷构建、无改动热构建与修改源码后的重编译。`cargo make verify-release-cache` 先预热，再记录第二次 `build-web` 的相对路径和逐文件摘要，最后用 `HAM_WORKER_CACHE=0 HAM_WASM_OPT_CACHE=0 HAM_PRECOMPRESS_CACHE=0` 重建。除 Trunk 的锁文件外，文件集合和内容都应一致。三轮均会替换当前模式的发布目录，期间不要修改输入或并发运行同目录的构建。
 
 ### agent 里 cargo / trunk 卡住
 
 在 CodeBuddy 的 agent 里跑命令时，会停在 `Building … ham-web-app(bin)`，或 trunk 编完了页面却迟迟不更新。这不是死锁：沙箱会拦截程序内部的删除，
-每个旧文件要等 2.6～3 秒（`rm` 命令不受影响）；而 rustc 编译前要清旧的增量缓存，trunk 换上新产物前要清空旧产物，都是几百个文件。
+每个旧文件要等 2.5～3 秒（`rm -rf` 整个目录不受影响，用 `rm` 逐个列出文件仍一样慢）；而 rustc 编译前要清旧的增量缓存，trunk 换上新产物前要清空旧产物，都是几百个文件。
 
 | 场景（agent 沙箱内） | 实测 |
 | --- | --- |
@@ -34,17 +71,20 @@ cargo make dev-full       # 后端 API（3001）+ 前端（3000，代理 /api �
 | `trunk serve`，产物目录是空的 | 编译 81s，再过 6s 可访问 |
 | `trunk serve`，产物目录里有旧文件，或热更新 | 编完后等 200s 仍没换上新页面 |
 
-所以 `Makefile.toml` 在沙箱里自动设 `CARGO_INCREMENTAL=0`，并把编译目录换成 `target/agent`，不和人在终端里跑的任务抢构建锁（多个 agent 之间仍会排队）；直接调 `cargo` 要自己带上这两项。agent 里的 `cargo make clean` 因此只清 `target/agent`，不会动人的缓存。关掉增量后剩下的约 100s 主要是重编 `ham-web-app` 这个大 crate。
-人在自己终端里跑不经过沙箱，增量照常开着；两种模式的缓存分开存，互不覆盖。
+`cargo make` 的开发与发布任务在这个沙箱里启动 Trunk 前，会先持锁把 Agent 专用的旧产物目录改名移走，再用 `rm` 删除（`scripts/cache-scope.sh fresh-dist`，472 个文件约 3 秒）；另一个 Trunk 正在用时直接报错，不排队。
+`trunk serve` 的**热更新仍由 Trunk 逐个删除旧产物**，会卡很久：改完代码停掉再重新执行 `cargo make dev`，不要等它换页面。直接执行 `trunk` 不经过这一步。
+后台缓存回收同理：持有 Cargo 锁时只把旧变体和目标文件移进批次目录，放锁后再整目录删除，下次回收会清掉中断遗留的批次。写新脚本时也不要在沙箱里逐个删文件。
+
+这些耗时只对应 CodeBuddy 沙箱，不能据此判断其他环境也应关闭增量。各模式默认值见[构建模式](#构建模式)。
 
 ## 生产构建与运行
 
 ```bash
 cargo make build          # 图标 + 前端（release）+ sw.js/sitemap + 服务器
-cargo make serve          # 用 release 服务器托管 dist/：http://127.0.0.1:8080
+cargo make serve          # 用 release 服务器托管当前模式的发布目录：http://127.0.0.1:8080
 ```
 
-构建产物位于 `dist/`；`dist/` 为纯静态文件，服务器仅额外提供 `/api/*` 代理与 `healthz`。若部署到纯静态托管（Nginx、CDN、GitHub Pages 等），只需把未命中的路径回退到 `index.html`，并为 `sw.js`、`manifest.json`、`changelog.json`、`index.html` 设置 `Cache-Control: no-cache`；此时依赖 `/api/*` 的实时数据页会显示最近一次成功的离线快照或分级提示（口径见 [`docs/reference/api.md`](../reference/api.md)），其余功能不受影响。
+[发布目录](#构建模式)中为纯静态文件，服务器仅额外提供 `/api/*` 代理与 `healthz`。若部署到纯静态托管（Nginx、CDN、GitHub Pages 等），只需把未命中的路径回退到 `index.html`，并为 `sw.js`、`manifest.json`、`changelog.json`、`index.html` 设置 `Cache-Control: no-cache`；此时依赖 `/api/*` 的实时数据页会显示最近一次成功的离线快照或分级提示（口径见 [`docs/reference/api.md`](../reference/api.md)），其余功能不受影响。
 
 ## Docker 部署
 
@@ -87,7 +127,7 @@ docker build --build-arg SITE_URL=https://exam.example.com -t ham-web .
 
 ### 在线账号与数据持久化
 
-站点内置在线账号（注册 / 登录 / 云端备份，与前端「自定义远端同步」并列，见 [`domain/account-sync.md`](../domain/account-sync.md)），数据存在 SQLite 文件里。Docker 镜像默认启用（`ACCOUNT_DB=/app/data/accounts.db`）；本地 `cargo run -p ham-web-server` 默认**不启用**（不设 `ACCOUNT_DB` 就不会多出数据库文件），联调时用 `cargo make dev-full`（已带 `ACCOUNT_DB=tmp/accounts.db`）。
+站点内置在线账号（注册 / 登录 / 云端备份，与前端「自定义远端同步」并列，见 [`domain/account-sync.md`](../domain/account-sync.md)），数据存在 SQLite 文件里。Docker 镜像默认启用（`ACCOUNT_DB=/app/data/accounts.db`）；本地 `cargo run -p ham-web-server` 默认**不启用**（不设 `ACCOUNT_DB` 就不会多出数据库文件），联调时用 `cargo make dev-full`（数据库路径见[构建模式](#构建模式)）。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |

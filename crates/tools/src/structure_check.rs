@@ -39,7 +39,7 @@
 //! - 文档内链：相对链接指向的文件与 `§N` 小节都必须真实存在。
 //!
 //! 判定口径：每行先剥掉 `//` 之后的内容，`/*` 与 `*` 开头的行整行跳过（历史说明不算违规），
-//! 与 `ui_check::code_part` 同语义 —— 这比手工 grep 更严格地「只看代码」，`qsl_image.rs` 里
+//! 与界面守卫共用 `line_rules::code_part` —— 这比手工 grep 更严格地「只看代码」，`qsl_image.rs` 里
 //! 注释提到的 `web_sys::File::size()` 因此不会误报。
 
 use std::path::{Component, Path, PathBuf};
@@ -51,22 +51,7 @@ use walkdir::WalkDir;
 
 mod shared_views;
 
-/// 每条规则最多打印多少条命中，避免一次刷屏。
-const MAX_REPORT: usize = 10;
-
-/// 一条逐行守卫规则。
-struct LineRule {
-  /// 规则名（输出用）
-  name: &'static str,
-  /// 扫描根（相对项目根目录）
-  roots: &'static [&'static str],
-  /// 相对路径里含这些片段就跳过
-  skip: &'static [&'static str],
-  /// 命中即违规
-  hits: fn(&str) -> bool,
-  /// 整改提示
-  advice: &'static str,
-}
+use crate::line_rules::{self, MAX_REPORT, Rule as LineRule, code_part};
 
 const RULES: &[LineRule] = &[
   LineRule {
@@ -420,67 +405,6 @@ fn has_panic_macro(line: &str) -> bool {
   line.contains("todo!(") || line.contains("unimplemented!(")
 }
 
-/// 剥掉行注释，得到「参与判定的代码部分」。与 `ui_check::code_part` 同语义。
-///
-/// `/*` 与 `*` 开头的整行按块注释续行处理（`*slot = …` 这种解引用语句因此不参与扫描，
-/// 代价是漏报 —— 它本来也不该出现被守卫的字符串）。字符串里含 `//`（URL）的行会被截断，
-/// 只可能漏报、不会误报。
-fn code_part(line: &str) -> &str {
-  let trimmed = line.trim_start();
-  if trimmed.starts_with("/*") || trimmed.starts_with('*') {
-    return "";
-  }
-  match line.find("//") {
-    Some(i) => &line[..i],
-    None => line,
-  }
-}
-
-/// 扫描若干目录下所有 `.rs`，对每行（剥注释后）跑 `hits`，返回 (命中总数, 前 MAX_REPORT 条证据)。
-fn scan(
-  roots: &[&str],
-  root: &Path,
-  skip: &[&str],
-  hits: fn(&str) -> bool,
-) -> (usize, Vec<String>) {
-  let mut total = 0usize;
-  let mut report: Vec<String> = Vec::new();
-  for dir in roots {
-    for entry in WalkDir::new(root.join(dir))
-      .sort_by_file_name()
-      .into_iter()
-      .filter_map(Result::ok)
-    {
-      let path = entry.path();
-      if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-        continue;
-      }
-      let rel = path
-        .strip_prefix(root)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .replace('\\', "/");
-      if skip.iter().any(|s| rel.contains(s)) {
-        continue;
-      }
-      let Ok(text) = std::fs::read_to_string(path) else {
-        continue;
-      };
-      for (i, line) in text.lines().enumerate() {
-        let code = code_part(line);
-        if code.is_empty() || !hits(code) {
-          continue;
-        }
-        total += 1;
-        if report.len() < MAX_REPORT {
-          report.push(format!("    {rel}:{}  {}", i + 1, code.trim()));
-        }
-      }
-    }
-  }
-  (total, report)
-}
-
 /// 扫描前的存在性断言：目录不在 = 这条规则没生效，不能当成「没有违规」。
 ///
 /// 规则全靠路径定位（`style/modern/`、`kit_modern/`、`docs/`…）。路径改名 / 挪位置之后
@@ -502,37 +426,6 @@ fn scanned_ok(files: usize, label: &str) -> bool {
   false
 }
 
-/// 跑全部逐行规则，返回未通过规则的名称列表。
-fn run_line_rules(root: &Path) -> Vec<String> {
-  let mut failed = Vec::new();
-  for rule in RULES {
-    // 扫描根不存在 = 这条规则没生效，不能当成「零违规」打印 ✓（目录改名后最常见）。
-    if let Some(missing) = rule.roots.iter().find(|dir| !root.join(dir).is_dir()) {
-      println!(
-        "✗ {}：扫描根 `{missing}` 不存在（改名 / 挪位置了？同步改这条规则的路径）",
-        rule.name
-      );
-      failed.push(rule.name.to_owned());
-      continue;
-    }
-    let (total, report) = scan(rule.roots, root, rule.skip, rule.hits);
-    if total == 0 {
-      println!("✓ {}", rule.name);
-    } else {
-      println!("✗ {}：{total} 处", rule.name);
-      for line in &report {
-        println!("{line}");
-      }
-      if total > report.len() {
-        println!("    …（另有 {} 处，先修上面这些）", total - report.len());
-      }
-      println!("    → {}", rule.advice);
-      failed.push(rule.name.to_owned());
-    }
-  }
-  failed
-}
-
 /// 「一个文件只放一个组件」的正则：`-> impl IntoView` / `-> AnyView` / `-> IntoView`。
 ///
 /// 与 `AGENTS.md` 的自检命令同口径（`impl` 后的可选路径 + 两个返回类型），逐行应用
@@ -542,30 +435,9 @@ static VIEW_FN_RE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// C3.1：每个 `.rs` 文件里「返回视图的函数」最多一个，多一个就该拆文件。
-fn check_one_component_per_file(root: &Path) -> bool {
-  if !require_dir(root, "crates/app/src", "一文件一组件") {
-    return false;
-  }
-  let mut files = 0usize;
+fn check_one_component_per_file(sources: &[(String, String)]) -> bool {
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
-    files += 1;
+  for (rel, text) in sources {
     let count: usize = text
       .lines()
       .map(|l| VIEW_FN_RE.find_iter(code_part(l)).count())
@@ -575,9 +447,6 @@ fn check_one_component_per_file(root: &Path) -> bool {
     }
   }
 
-  if !scanned_ok(files, "一文件一组件") {
-    return false;
-  }
   if report.is_empty() {
     println!("✓ 一文件一组件：每个文件最多一个返回视图的函数");
     return true;
@@ -596,30 +465,9 @@ fn check_one_component_per_file(root: &Path) -> bool {
 /// 构造期读一次信号 —— dev 构建刷「在跟踪上下文之外读信号」，那块内容也不会随风格切换重渲染。
 ///
 /// 与 C7.6 的逐行规则互补：那条只看「组件体顶层有没有读订阅版信号」，这条看**调用点**。
-fn check_eager_style_call(root: &Path) -> bool {
-  if !require_dir(root, "crates/app/src", "风格读取闭包被立即调用") {
-    return false;
-  }
-  let mut files = 0usize;
+fn check_eager_style_call(sources: &[(String, String)]) -> bool {
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
-    files += 1;
+  for (rel, text) in sources {
     // 拼接时保持行数不变，命中行号才和源码对得上。
     let code = text.lines().map(code_part).collect::<Vec<_>>().join("\n");
     for (line, name) in eager_style_calls(&code) {
@@ -627,9 +475,6 @@ fn check_eager_style_call(root: &Path) -> bool {
     }
   }
 
-  if !scanned_ok(files, "风格读取闭包被立即调用") {
-    return false;
-  }
   if report.is_empty() {
     println!("✓ 风格读取闭包被立即调用：无");
     return true;
@@ -850,41 +695,30 @@ fn loads_knowledge_dict(code: &str) -> bool {
 /// 以 `pages/` 下的一级条目为单位（单文件页面看这个文件；目录页面看整个目录——子组件的词典由
 /// 同目录的页面主体负责拉取）。`components/` 里的共享组件挂在各页面之下，没有「页面」这个边界可判，
 /// 不在这条规则里。
-fn check_knowledge_dict_is_loaded(root: &Path) -> bool {
-  let pages = root.join("crates/app/src/pages");
-  let Ok(entries) = std::fs::read_dir(&pages) else {
-    println!("✗ 知识库译文词典：目录 `crates/app/src/pages` 不存在（改名了？）");
-    return false;
-  };
-  let mut units: Vec<_> = entries.flatten().map(|e| e.path()).collect();
-  units.sort();
-
-  let mut report: Vec<String> = Vec::new();
-  for unit in units {
-    let (mut uses, mut loads) = (false, false);
-    for entry in WalkDir::new(&unit).into_iter().filter_map(Result::ok) {
-      let path = entry.path();
-      if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-        continue;
-      }
-      let Ok(text) = std::fs::read_to_string(path) else {
-        continue;
-      };
-      for line in text.lines() {
-        let code = code_part(line);
-        uses |= uses_knowledge_text(code);
-        loads |= loads_knowledge_dict(code);
-      }
-    }
-    if uses && !loads {
-      let rel = unit
-        .strip_prefix(root)
-        .unwrap_or(&unit)
-        .to_string_lossy()
-        .replace('\\', "/");
-      report.push(format!("    {rel}"));
+fn check_knowledge_dict_is_loaded(sources: &[(String, String)]) -> bool {
+  const PAGES: &str = "crates/app/src/pages/";
+  let mut units = std::collections::BTreeMap::new();
+  for (rel, text) in sources {
+    let Some(path) = rel.strip_prefix(PAGES) else {
+      continue;
+    };
+    // 词典可以由同一页的另一组件挂载。以 pages/ 下第一级文件或目录为边界。
+    let unit = path.split_once('/').map_or(path, |(dir, _)| dir);
+    let (uses, loads) = units.entry(unit).or_insert((false, false));
+    for line in text.lines() {
+      let code = code_part(line);
+      *uses |= uses_knowledge_text(code);
+      *loads |= loads_knowledge_dict(code);
     }
   }
+  if !scanned_ok(units.len(), "知识库译文词典") {
+    return false;
+  }
+  let report: Vec<_> = units
+    .into_iter()
+    .filter(|(_, (uses, loads))| *uses && !loads)
+    .map(|(unit, _)| format!("    {PAGES}{unit}"))
+    .collect();
 
   if report.is_empty() {
     println!("✓ 知识库译文词典：用了 `kt_tracked` / `core_text_tracked` 的页面都挂了词典拉取");
@@ -1091,39 +925,15 @@ fn unconditional_inset_blocks(code: &[&str]) -> Vec<(usize, String)> {
 /// （`class=if crate::kit::is_modern_at_mount() { "md-tile …" } else { "border bg-inset …" }`）
 /// 里右侧那串在 else 分支、不带 `class="` 前缀，不会被这条命中。像素专用文件（没有 `is_modern`
 /// 引用）同样豁免优先级 —— 它们根本不进现代风。
-fn check_pixel_inset_blocks(root: &Path) -> bool {
-  if !require_dir(root, "crates/app/src", "像素式内嵌块") {
-    return false;
-  }
-  let mut files = 0usize;
+fn check_pixel_inset_blocks(sources: &[(String, String)]) -> bool {
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
-    files += 1;
+  for (rel, text) in sources {
     let code: Vec<&str> = text.lines().map(code_part).collect();
     for (line, snippet) in unconditional_inset_blocks(&code) {
       report.push(format!("    {rel}:{line}  {snippet}"));
     }
   }
 
-  if !scanned_ok(files, "像素式内嵌块") {
-    return false;
-  }
   if report.is_empty() {
     println!("✓ 像素式内嵌块：共享页面都用 `.md-tile` 或按皮肤派发");
     return true;
@@ -1150,32 +960,13 @@ fn check_pixel_inset_blocks(root: &Path) -> bool {
 ///
 /// 注意**不能**再加「文件里没有 `md-`」这个前提：这条规则要找的正是 `md-`，把它写进
 /// 进入条件，含 `md-` 的文件就全被跳过、规则永远空转（曾经就是这样，始终打印 ✓）。
-fn check_pixel_isolation(root: &Path) -> bool {
-  if !require_dir(root, "crates/app/src", "反向隔离") {
-    return false;
-  }
+fn check_pixel_isolation(sources: &[(String, String)]) -> bool {
   let mut files = 0usize;
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
+  for (rel, text) in sources {
     if rel.contains("kit_modern") {
       continue;
     }
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
     files += 1;
     let code: Vec<&str> = text.lines().map(code_part).collect();
     for (i, line) in md_class_lines_in_pixel_only(&code) {
@@ -1666,40 +1457,16 @@ fn exit_ms_consts(text: &str) -> Vec<usize> {
 }
 
 /// `EXIT_MS` 一类的常量只能出现在 `presence.rs`。
-fn check_single_presence(root: &Path) -> bool {
+fn check_single_presence(sources: &[(String, String)]) -> bool {
   let label = "延迟卸载只有一份";
-  if !require_dir(root, "crates/app/src", label) {
-    return false;
-  }
-  let mut files = 0usize;
   let mut report = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
+  for (rel, text) in sources {
+    if rel.ends_with("/presence.rs") {
       continue;
     }
-    files += 1;
-    if path.file_name().is_some_and(|n| n == "presence.rs") {
-      continue;
-    }
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .display()
-      .to_string();
-    for line in exit_ms_consts(&text) {
+    for line in exit_ms_consts(text) {
       report.push(format!("    {rel}:{line}"));
     }
-  }
-  if !scanned_ok(files, label) {
-    return false;
   }
   if report.is_empty() {
     println!("✓ {label}：退场卸载延迟只有 `presence.rs` 一份");
@@ -2452,34 +2219,15 @@ fn check_modern_css_is_gated(root: &Path) -> bool {
 ///
 /// 判定用字面量 `data-modal-root=""`（属性写法）而不是常量名：`focus.rs` 里那个
 /// `pub const MODAL_ROOT` 也是同样的字符串，会把定义处误判成弹层。
-fn check_modal_parity(root: &Path) -> bool {
+fn check_modal_parity(sources: &[(String, String)]) -> bool {
   const NEEDED: [(&str, &str); 3] = [
     ("焦点（`focus::use_modal_focus`）", "use_modal_focus"),
     ("滚动锁（`overlay::use_scroll_lock`）", "use_scroll_lock"),
     ("Esc（`focus::use_escape_close`）", "use_escape_close"),
   ];
-  if !require_dir(root, "crates/app/src", "模态三件套") {
-    return false;
-  }
   let mut files = 0usize;
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
+  for (rel, text) in sources {
     let code = text.lines().map(code_part).collect::<Vec<_>>().join("\n");
     if !code.contains("data-modal-root=\"\"") {
       continue;
@@ -2530,32 +2278,11 @@ fn declares_fixed_bottom(line: &str) -> bool {
 ///
 /// 为什么按文件数而不是逐行配对：`class` 与属性通常写在不同行（rustfmt 会把长属性拆开），
 /// 一个文件里「声明了几处贴底层」与「标了几处」对得上就够了；漏标的那一处恰好让两个数不等。
-fn check_fixed_bottom_marker(root: &Path) -> bool {
+fn check_fixed_bottom_marker(sources: &[(String, String)]) -> bool {
   const MARKER: &str = "data-fixed-bottom";
-  if !require_dir(root, "crates/app/src", "贴底固定层标记") {
-    return false;
-  }
-  let mut files = 0usize;
   let mut layers = 0usize;
   let mut report: Vec<String> = Vec::new();
-  for entry in WalkDir::new(root.join("crates/app/src"))
-    .sort_by_file_name()
-    .into_iter()
-    .filter_map(Result::ok)
-  {
-    let path = entry.path();
-    if !entry.file_type().is_file() || path.extension().is_none_or(|e| e != "rs") {
-      continue;
-    }
-    let rel = path
-      .strip_prefix(root)
-      .unwrap_or(path)
-      .to_string_lossy()
-      .replace('\\', "/");
-    let Ok(text) = std::fs::read_to_string(path) else {
-      continue;
-    };
-    files += 1;
+  for (rel, text) in sources {
     let code: Vec<&str> = text.lines().map(code_part).collect();
     let declared = code.iter().filter(|l| declares_fixed_bottom(l)).count();
     if declared == 0 {
@@ -2573,9 +2300,6 @@ fn check_fixed_bottom_marker(root: &Path) -> bool {
     }
   }
 
-  if !scanned_ok(files, "贴底固定层标记") {
-    return false;
-  }
   if layers == 0 {
     // 一处都没认出来 = 识别规则失效（类名改了），不能当成「全部合规」。
     println!(
@@ -2614,30 +2338,35 @@ pub fn check(root: &Path) -> Result<()> {
   }
 
   println!("\n── 组件结构 ──");
-  if !check_one_component_per_file(root) {
+  let scan = line_rules::scan(root, RULES)?;
+  let sources = &scan.sources;
+  if sources.is_empty() {
+    bail!("crates/app/src 下未扫描到 Rust 文件");
+  }
+  if !check_one_component_per_file(sources) {
     failed.push("一文件一组件".to_owned());
   }
-  if !shared_views::check(root) {
+  if !shared_views::check(root, sources) {
     failed.push("现代风共享组件".to_owned());
   }
 
   println!("\n── 设计系统一致性 ──");
-  if !check_modal_parity(root) {
+  if !check_modal_parity(sources) {
     failed.push("模态三件套".to_owned());
   }
-  if !check_fixed_bottom_marker(root) {
+  if !check_fixed_bottom_marker(sources) {
     failed.push("贴底固定层标记".to_owned());
   }
   if !check_modern_isolation(root) {
     failed.push("双设计系统隔离".to_owned());
   }
-  if !check_pixel_isolation(root) {
+  if !check_pixel_isolation(sources) {
     failed.push("反向隔离（像素文件里的现代类名）".to_owned());
   }
-  if !check_pixel_inset_blocks(root) {
+  if !check_pixel_inset_blocks(sources) {
     failed.push("像素式内嵌块".to_owned());
   }
-  if !check_eager_style_call(root) {
+  if !check_eager_style_call(sources) {
     failed.push("风格读取闭包被立即调用".to_owned());
   }
   if !check_modern_css_is_gated(root) {
@@ -2658,7 +2387,7 @@ pub fn check(root: &Path) -> Result<()> {
   if !check_exit_durations(root) {
     failed.push("退场时长走 token".to_owned());
   }
-  if !check_single_presence(root) {
+  if !check_single_presence(sources) {
     failed.push("延迟卸载只有一份".to_owned());
   }
   if !check_modern_kit_imports(root) {
@@ -2675,7 +2404,7 @@ pub fn check(root: &Path) -> Result<()> {
   }
 
   println!("\n── 数据与文案 ──");
-  if !check_knowledge_dict_is_loaded(root) {
+  if !check_knowledge_dict_is_loaded(sources) {
     failed.push("知识库译文词典挂载".to_owned());
   }
   if !check_doc_links(root) {
@@ -2683,7 +2412,7 @@ pub fn check(root: &Path) -> Result<()> {
   }
 
   println!("\n── 逐行规则 ──");
-  failed.extend(run_line_rules(root));
+  failed.extend(line_rules::check(&scan)?);
 
   if !failed.is_empty() {
     bail!("结构与架构守卫未通过：{}", failed.join("、"));
@@ -3189,6 +2918,19 @@ impl Thing {
     assert_eq!(VIEW_FN_RE.find_iter("-> IntoView").count(), 1);
     // 没有箭头的普通类型不匹配
     assert_eq!(VIEW_FN_RE.find_iter("let x: IntoView = y;").count(), 0);
+  }
+
+  #[test]
+  fn knowledge_dictionary_is_shared_only_inside_one_page() {
+    let source = |name: &str, code: &str| (format!("crates/app/src/pages/{name}"), code.to_owned());
+    let mut sources = vec![
+      source("page/detail/view.rs", "kt_tracked(text)"),
+      source("page/mod.rs", "use_knowledge_i18n()"),
+    ];
+    assert!(check_knowledge_dict_is_loaded(&sources));
+    sources.push(source("page.rs", "kt_tracked(text) // KnowledgePage"));
+    assert!(!check_knowledge_dict_is_loaded(&sources));
+    assert!(!check_knowledge_dict_is_loaded(&[]));
   }
 
   #[test]

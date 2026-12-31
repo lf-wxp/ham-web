@@ -52,7 +52,7 @@
 
 - Rust ≥ 1.100.0（与 `.tool-versions`、`Cargo.toml` 的 `rust-version`、CI 与 Dockerfile 的工具链一致）
 - `wasm32-unknown-unknown` 目标、[Trunk](https://trunkrs.dev)、[cargo-make](https://github.com/sagiegurari/cargo-make)
-- Node.js ≥ 22（**仅跑端到端测试需要**；构建与开发不需要 Node）
+- Node.js ≥ 22（开发服务、质量检查与构建计时仅用内置模块；只有端到端测试需要安装 npm 依赖。单独的 `build-web` 和 Docker 构建不需要 Node）
 
 ```bash
 cargo install cargo-make
@@ -60,7 +60,8 @@ cargo make setup          # 安装 wasm32 目标、Trunk 与 wasm-bindgen CLI
 ```
 
 > Tailwind CSS、wasm-opt 由 Trunk 首次构建时自动下载到本机缓存；解码 Worker 需要 PATH 上的
-> `wasm-bindgen` CLI，版本由 `cargo make setup` 按 `Cargo.lock` 固定。
+> `wasm-bindgen` CLI（`cargo make setup` 按 `Cargo.lock` 固定）及 `lockf` 或 `flock`。
+> 下表端口为人工开发默认值；Agent 使用[独立的目录与端口](docs/engineering/deployment.md#构建模式)。
 
 | 想做什么 | 命令 |
 | --- | --- |
@@ -170,15 +171,20 @@ docs/                        专题规范（本 README 的细节都在这里）
 | 任务 | 说明 |
 | --- | --- |
 | `cargo make setup` | 安装 wasm32 目标、Trunk 与 wasm-bindgen CLI（版本按 `Cargo.lock` 固定） |
-| `cargo make dev` / `dev-full` | 前端 3000 / 再加后端 3001 与 `/api` 代理 |
-| `cargo make build` / `serve` | 生产构建（图标 + 前端 + 服务器）/ 托管 `dist/` 于 8080 |
+| `cargo make dev` / `dev-full` | 前端开发服务 / 再加后端与 `/api` 代理（[模式与端口](docs/engineering/deployment.md#构建模式)） |
+| `cargo make build` / `serve` | 生产构建（图标 + 前端 + 服务器）/ 托管当前模式的发布目录于 8080 |
+| `cargo make check-changed` / `check-fast` | 按本地变更选择检查 / 快速检查格式、界面、文案与文档 |
+| `cargo make check-app` / `check-core` | 只检查前端 / 核心库的 Clippy 和测试 |
 | `cargo make check` | 提交前门禁：格式 + clippy + 单测 + 文案/译文/解析/守卫/数据戳（不构建前端） |
 | `cargo make ci` | `check` + release 前端构建 + 体积预算（提交前用这个） |
 | `cargo make e2e` | 构建 release 站点并跑 Playwright |
 | `cargo make dataset` | 从 CSV 重建题库 JSON 与图片 |
 | `cargo make i18n-pack` | 生成运行时语言包（改了译文后跑） |
 | `cargo make readme-check` | README 数字与清单、`docs/` 链接、截图文件的对账 |
-| `cargo make clean` | 清理 `cargo clean` + `dist` / `tmp` |
+| `cargo make build-bench` | 对同一任务串行计时，默认三轮 `ci`，报告阶段与总耗时中位数 |
+| `cargo make cache-status` / `cache-preview` | 查看各目录占用 / 估算可回收空间（不删除） |
+| `cargo make clean-agent` / `clean-dev` | 仅清默认 Agent / 开发缓存与对应产物，支持 `DRY_RUN=1` |
+| `cargo make clean` | 人工和 CI 执行完整清理；Agent 仅清自身专用目录 |
 
 完整任务表（解码器样本、像素风资源、数据同步、解析维护等）见 [`docs/engineering/tasks.md`](docs/engineering/tasks.md)。
 
@@ -207,7 +213,7 @@ docker run -d --name ham-web -p 3000:3000 -v ham-web-data:/app/data ham-web
 
 ## PWA 与离线
 
-`postbuild` 扫描 `dist/` 生成 `sw.js`（题库 NetworkFirst、题目图片 StaleWhileRevalidate、其余预缓存），
+`postbuild` 扫描发布目录生成 `sw.js`（题库 NetworkFirst、题目图片 StaleWhileRevalidate、其余预缓存），
 部署后页面可见时每小时检查更新并提示；应用图标由 `cargo make icons` 从设计源渲染，覆盖浏览器 / PWA / iOS / Android / macOS Safari / Windows。缓存策略、
 更新流程与图标细节见 [`docs/domain/pwa.md`](docs/domain/pwa.md)。
 
@@ -246,8 +252,8 @@ docker run -d --name ham-web -p 3000:3000 -v ham-web-data:/app/data ham-web
 - **更新部署后页面没有变化？** Service Worker 需要一次刷新才能激活，页面右下角会出现「发现新版本」提示（每小时自动检查一次）；也可在浏览器 DevTools → Application → Service Workers 中手动更新。
 - **练习模式的搜索按钮不见了？** 题目搜索仅在练习模式的顺序模式下可用；跨全站的知识检索请用 `/` 唤起的搜索面板。
 - **朗读 / 摩尔斯试听没有声音？** 浏览器需要一次用户交互后才允许播放音频，请先点击页面；朗读依赖系统 TTS 语音包。
-- **`cargo make dev-full` 和 `cargo make i18n-check` / `check` 能同时跑吗？** 能：开发服务器单独用 `target/dev` 编译，与其它任务不共用构建锁（见 [`docs/engineering/deployment.md`](docs/engineering/deployment.md)）。
-- **改了解码 Worker 却不生效？** 十四个 Worker 的 wasm 由 `cargo make build-worker` / `build-sstv-worker` / `build-wspr-worker` / `build-rtty-worker` / `build-olivia-worker` / `build-dominoex-worker` / `build-mfsk-worker` / `build-thor-worker` / `build-navtex-worker` / `build-lrpt-worker` / `build-ft8-worker` / `build-hell-worker` / `build-wefax-worker` / `build-afsk1200-worker` 生成到 `public/*-worker/`（清单见 [`docs/engineering/tasks.md`](docs/engineering/tasks.md)，`cargo make readme-check` 会对账）；`cargo make dev` 与 `build-web` 会自动先构建，但单独改了 worker 代码后需重跑对应任务（首次还需 `cargo make setup` 提供版本匹配的 `wasm-bindgen`）。
+- **`cargo make dev-full` 和 `cargo make check` 能同时跑吗？** 人工开发的前置任务和服务使用 `target/dev`，与常规检查分开。Agent 自动使用独立目录和 3030 / 3031 端口；可用 `HAM_BUILD_MODE` 显式选择模式。详见[构建模式](docs/engineering/deployment.md#构建模式)。
+- **改了解码 Worker 却不生效？** 单独改 Worker 源码可能不会触发 Trunk 监听，重启 `cargo make dev` 或重新执行 `cargo make build-web`，发布钩子会自动更新。十四个 Worker 可分别用 `cargo make build-worker` / `build-sstv-worker` / `build-wspr-worker` / `build-rtty-worker` / `build-olivia-worker` / `build-dominoex-worker` / `build-mfsk-worker` / `build-thor-worker` / `build-navtex-worker` / `build-lrpt-worker` / `build-ft8-worker` / `build-hell-worker` / `build-wefax-worker` / `build-afsk1200-worker` 预热当前 Cargo 目录的缓存（[任务清单](docs/engineering/tasks.md)），这些任务不替换已发布的站点。
 - **端到端测试跑不起来？** 首次需在 `e2e/` 下执行 `npm ci && npx playwright install chromium`；`cargo make e2e` 会先构建 release 站点。
 - **通联日志很大还能用吗？** 可以：日志由 `IndexedDB` 承载，突破 localStorage 的 5MB 配额；清浏览器数据会同时清除两者，重要日志请定期用「数据备份」导出。双写与快照的细节见 [`docs/reference/storage.md`](docs/reference/storage.md)。
 

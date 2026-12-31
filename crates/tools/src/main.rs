@@ -19,6 +19,7 @@ mod geojson;
 mod i18n;
 mod icons;
 mod knowledge_i18n;
+mod line_rules;
 mod pixel;
 mod postbuild;
 mod provenance;
@@ -54,6 +55,9 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
+  /// 只供 cargo-make 在本次构建内复用 Cargo 选出的工具，不假设 target 布局。
+  #[command(hide = true)]
+  PrintExecutable,
   /// 从 CSV 数据源构建题库 JSON 与题目图片（public/questions）
   Dataset {
     /// 本地数据集目录（优先于远程）
@@ -322,6 +326,10 @@ fn main() -> Result<()> {
   let paths = fsutil::Paths::new(&root);
 
   match cli.command {
+    Command::PrintExecutable => {
+      println!("{}", std::env::current_exe()?.display());
+      Ok(())
+    }
     Command::Dataset {
       dataset_dir,
       remote,

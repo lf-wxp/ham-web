@@ -13,13 +13,16 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs;
-use std::path::Path;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use ham_web_core::{Bank, BankConfig, QuestionItem, QuestionSearchEntry, changelog};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
+
+mod cache;
 
 const SW_TEMPLATE: &str = include_str!("../templates/sw.js");
 
@@ -90,12 +93,15 @@ fn is_compressible(rel: &str) -> bool {
 
 /// 小于该大小的文件不压缩（收益不抵额外请求协商与磁盘占用）。
 const MIN_COMPRESS_BYTES: usize = 1024;
+const BR_QUALITY: i32 = 11;
+const BR_WINDOW: i32 = 24;
+const GZIP_LEVEL: u32 = 9;
 
 fn brotli_bytes(data: &[u8]) -> Result<Vec<u8>> {
   let mut out = Vec::new();
   let params = brotli::enc::BrotliEncoderParams {
-    quality: 11,
-    lgwin: 24,
+    quality: BR_QUALITY,
+    lgwin: BR_WINDOW,
     ..Default::default()
   };
   brotli::BrotliCompress(&mut std::io::Cursor::new(data), &mut out, &params)?;
@@ -104,13 +110,54 @@ fn brotli_bytes(data: &[u8]) -> Result<Vec<u8>> {
 
 fn gzip_bytes(data: &[u8]) -> Result<Vec<u8>> {
   use std::io::Write as _;
-  let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+  let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::new(GZIP_LEVEL));
   enc.write_all(data)?;
   Ok(enc.finish()?)
 }
 
-fn precompress(dist: &Path) -> Result<()> {
-  let (mut raw, mut br, mut gz) = (0usize, 0usize, 0usize);
+fn compression_jobs(value: Option<&std::ffi::OsStr>, cpus: usize) -> Result<usize> {
+  let Some(value) = value else {
+    return Ok(cpus.clamp(1, 4));
+  };
+  value
+    .to_str()
+    .and_then(|s| s.parse().ok())
+    .filter(|n| (1..=4).contains(n))
+    .context("HAM_PRECOMPRESS_JOBS 必须为 1 到 4 之间的整数")
+}
+
+fn fingerprint(path: &Path) -> Result<(cache::Key, usize)> {
+  let mut file = fs::File::open(path).with_context(|| format!("无法打开 {}", path.display()))?;
+  let mut hash = Sha256::new();
+  let mut buf = [0; 16 * 1024];
+  let mut size = 0;
+  loop {
+    let n = file
+      .read(&mut buf)
+      .with_context(|| format!("无法读取 {}", path.display()))?;
+    if n == 0 {
+      return Ok((hash.finalize().into(), size));
+    }
+    hash.update(&buf[..n]);
+    size += n;
+  }
+}
+
+fn remove_stale(target: &Path) -> Result<()> {
+  match fs::remove_file(target) {
+    Ok(()) => Ok(()),
+    Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+    Err(e) => Err(e).with_context(|| format!("无法移除旧压缩副本 {}", target.display())),
+  }
+}
+
+struct Sources {
+  size: usize,
+  paths: Vec<PathBuf>,
+}
+
+fn compression_sources(dist: &Path) -> Result<BTreeMap<cache::Key, Sources>> {
+  let mut groups = BTreeMap::new();
   for entry in WalkDir::new(dist) {
     let entry = entry?;
     if !entry.file_type().is_file() {
@@ -124,39 +171,142 @@ fn precompress(dist: &Path) -> Result<()> {
     if is_precompressed(&rel) || !is_compressible(&rel) {
       continue;
     }
-    let data = fs::read(path)?;
-    if data.len() < MIN_COMPRESS_BYTES {
+    let (key, size) = fingerprint(path)?;
+    if size < MIN_COMPRESS_BYTES {
       // 复用旧 dist 重跑时，文件缩到阈值以下也要清掉上次留下的压缩副本，否则
       // `ServeDir::precompressed_*` 会继续返回旧内容。
       for ext in ["br", "gz"] {
-        let _ = fs::remove_file(
-          path.with_file_name(format!("{}.{ext}", entry.file_name().to_string_lossy())),
-        );
+        remove_stale(&path.with_added_extension(ext))?;
       }
       continue;
     }
-    for (ext, bytes, total) in [
-      ("br", brotli_bytes(&data)?, &mut br),
-      ("gz", gzip_bytes(&data)?, &mut gz),
-    ] {
-      let target = path.with_file_name(format!("{}.{ext}", entry.file_name().to_string_lossy()));
-      if bytes.len() * 10 < data.len() * 9 {
+    // Trunk 的文件名可能改变；index.html 与 license.html 等相同内容也只需编码一次。
+    groups
+      .entry(key)
+      .or_insert_with(|| Sources {
+        size,
+        paths: Vec::new(),
+      })
+      .paths
+      .push(entry.into_path());
+  }
+  Ok(groups)
+}
+
+fn compress_file(path: &Path, key: &cache::Key) -> Result<cache::Pair> {
+  let data = fs::read(path).with_context(|| format!("无法读取 {}", path.display()))?;
+  ensure!(
+    Sha256::digest(&data)[..] == *key,
+    "压缩前原文已变化：{}",
+    path.display()
+  );
+  Ok([brotli_bytes(&data)?, gzip_bytes(&data)?])
+}
+
+fn publish(sources: &Sources, key: &cache::Key, pair: &cache::Pair) -> Result<[usize; 2]> {
+  let mut totals = [0; 2];
+  for path in &sources.paths {
+    // 编码可能耗时数十秒；缓存命中和同内容的其它路径也须核实，不能只检查代表文件。
+    ensure!(
+      fingerprint(path)?.0 == *key,
+      "预压缩期间原文已变化：{}",
+      path.display()
+    );
+    for ((ext, bytes), total) in ["br", "gz"].into_iter().zip(pair).zip(&mut totals) {
+      let target = path.with_added_extension(ext);
+      if bytes.len() * 10 < sources.size * 9 {
         *total += bytes.len();
-        fs::write(target, bytes)?;
+        crate::fsutil::write_bytes_if_changed(&target, bytes)?;
       } else {
-        *total += data.len();
-        let _ = fs::remove_file(target);
+        *total += sources.size;
+        remove_stale(&target)?;
       }
     }
-    raw += data.len();
   }
+  Ok(totals)
+}
+
+fn compress_groups(
+  groups: BTreeMap<cache::Key, Sources>,
+  cache_path: Option<&Path>,
+  jobs: usize,
+) -> Result<usize> {
+  use std::sync::Mutex;
+  use std::sync::atomic::{AtomicUsize, Ordering};
+
+  struct State {
+    cache: cache::Cache,
+    generated: usize,
+    br: usize,
+    gz: usize,
+  }
+  let state = Mutex::new(State {
+    cache: cache::Cache::open(cache_path, groups.keys()),
+    generated: 0,
+    br: 0,
+    gz: 0,
+  });
+  let lock = || {
+    state
+      .lock()
+      .map_err(|_| anyhow::anyhow!("预压缩缓存锁异常"))
+  };
+  let raw: usize = groups.values().map(|g| g.size * g.paths.len()).sum();
+  // 大文件先开工，避免最后只剩主包 wasm。每个线程最多持有一份原文和一对压缩结果。
+  let mut tasks: Vec<_> = groups.into_iter().collect();
+  tasks.sort_unstable_by_key(|(_, group)| std::cmp::Reverse(group.size));
+  let next = AtomicUsize::new(0);
+  let worker = || -> Result<()> {
+    while let Some((key, group)) = tasks.get(next.fetch_add(1, Ordering::Relaxed)) {
+      // 只在读写共享缓存时持锁，原文与发布目录的访问和编码均可并行。
+      let hit = lock()?.cache.get(key);
+      let (pair, generated) = match hit {
+        Some(pair) => (pair, 0),
+        None => (compress_file(&group.paths[0], key)?, 1),
+      };
+      let [br, gz] = publish(group, key, &pair)?;
+      let mut state = lock()?;
+      state.cache.append(key, &pair);
+      state.generated += generated;
+      state.br += br;
+      state.gz += gz;
+    }
+    Ok(())
+  };
+  std::thread::scope(|scope| -> Result<()> {
+    let mut handles = Vec::new();
+    for _ in 0..jobs.min(tasks.len()) {
+      handles.push(std::thread::Builder::new().spawn_scoped(scope, || {
+        worker().inspect_err(|_| next.store(tasks.len(), Ordering::Relaxed))
+      })?);
+    }
+    let mut result = Ok(());
+    for handle in handles {
+      result = result.and(
+        handle
+          .join()
+          .unwrap_or_else(|_| Err(anyhow::anyhow!("预压缩线程异常退出"))),
+      );
+    }
+    result
+  })?;
+  let State {
+    cache,
+    generated,
+    br,
+    gz,
+  } = state
+    .into_inner()
+    .map_err(|_| anyhow::anyhow!("预压缩缓存锁异常"))?;
+  cache.finish();
   println!(
-    "Precompressed assets: {} KiB → br {} KiB / gz {} KiB",
+    "预压缩：新压 {generated} 份，复用 {} 份；{} KiB → br {} KiB / gz {} KiB",
+    tasks.len() - generated,
     raw / 1024,
     br / 1024,
     gz / 1024
   );
-  Ok(())
+  Ok(generated)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -326,6 +476,10 @@ pub fn run(root: &Path, dist: &Path, site_url: &str) -> Result<()> {
     site_url.starts_with("http://") || site_url.starts_with("https://"),
     "--site-url 必须以 http:// 或 https:// 开头，得到 {site_url:?}"
   );
+  let jobs = compression_jobs(
+    std::env::var_os("HAM_PRECOMPRESS_JOBS").as_deref(),
+    std::thread::available_parallelism().map_or(1, usize::from),
+  )?;
   replace_site_url(dist, site_url)?;
   // .html 许可地址也使用应用壳，直接访问和刷新不能落回无主题的独立页面。
   fs::copy(dist.join("index.html"), dist.join("license.html"))?;
@@ -335,7 +489,11 @@ pub fn run(root: &Path, dist: &Path, site_url: &str) -> Result<()> {
   write_knowledge_i18n(root, dist)?;
   write_changelog(dist)?;
   write_service_worker(dist)?;
-  precompress(dist)?;
+  compress_groups(
+    compression_sources(dist)?,
+    cache::location(root, dist).as_deref(),
+    jobs,
+  )?;
   Ok(())
 }
 
@@ -436,6 +594,7 @@ fn write_knowledge_i18n(root: &Path, dist: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
   use super::*;
+  use crate::fsutil::TestDir;
 
   #[test]
   fn excludes_non_precache_files() {
@@ -485,9 +644,8 @@ mod tests {
   /// 若不额外带上内容哈希，运行时缓存不会换新，线上就会一直用旧译文。
   #[test]
   fn pack_fingerprint_tracks_content() {
-    let dist = std::env::temp_dir().join(format!("ham-postbuild-packs-{}", std::process::id()));
+    let dist = TestDir::new().unwrap();
     let dir = dist.join("data/i18n");
-    let _ = fs::remove_dir_all(&dist);
     // 目录不存在（未跑 `i18n-pack` 的极简构建）：指纹为空且不报错。
     assert_eq!(pack_fingerprint(&dist).unwrap(), "");
     fs::create_dir_all(&dir).unwrap();
@@ -505,12 +663,11 @@ mod tests {
       pack_fingerprint(&dist).unwrap(),
       "内容变了指纹必须变"
     );
-    let _ = fs::remove_dir_all(&dist);
   }
 
   #[test]
   fn stamps_bank_revisions() {
-    let dist = std::env::temp_dir().join(format!("ham-postbuild-{}", std::process::id()));
+    let dist = TestDir::new().unwrap();
     fs::create_dir_all(dist.join("questions")).unwrap();
     let info = r#"{"path":"/questions/A.json","description":""}"#;
     let cfg = format!(
@@ -530,12 +687,10 @@ mod tests {
     let releases: Vec<changelog::Release> =
       serde_json::from_str(&fs::read_to_string(dist.join("changelog.json")).unwrap()).unwrap();
     assert_eq!(releases[0].date, changelog::current());
-    let _ = fs::remove_dir_all(&dist);
   }
 
   #[test]
   fn compression_roundtrips_and_shrinks() {
-    use std::io::Read as _;
     let data = "业余无线电 CQ CQ DE BG4ABC ".repeat(200).into_bytes();
     let br = brotli_bytes(&data).unwrap();
     let gz = gzip_bytes(&data).unwrap();
@@ -551,17 +706,126 @@ mod tests {
     assert!(is_compressible("x_bg.wasm") && !is_compressible("a.png"));
   }
 
+  #[test]
+  fn compression_cache_tracks_content_and_repairs_damaged_outputs() -> Result<()> {
+    let dir = TestDir::new()?;
+    let dist = dir.join("dist");
+    fs::create_dir_all(&dist)?;
+    let cache = dir.join("cache");
+    let run = || compress_groups(compression_sources(&dist)?, Some(&cache), 2);
+    let data = "CQ DE BG4ABC ".repeat(200);
+    let source = dist.join("index.html");
+    let copy = dist.join("license.html");
+    fs::write(&source, &data)?;
+    fs::write(&copy, &data)?;
+    assert_eq!(run()?, 1, "两条路径只压一次");
+    let br = dist.join("index.html.br");
+    let gz = dist.join("index.html.gz");
+    fs::write(&br, "坏副本")?;
+    fs::remove_file(&gz)?;
+    assert_eq!(run()?, 0);
+    assert_eq!(fs::read(&br)?, brotli_bytes(data.as_bytes())?);
+    assert_eq!(fs::read(&gz)?, gzip_bytes(data.as_bytes())?);
+
+    let changed = data.replace("ABC", "XYZ");
+    fs::write(&source, &changed)?;
+    assert_eq!(run()?, 1, "等长改动也要失效");
+    assert_eq!(fs::read(&br)?, brotli_bytes(changed.as_bytes())?);
+    let mut damaged = fs::read(&cache)?;
+    damaged[80] ^= 1;
+    fs::write(&cache, damaged)?;
+    assert_eq!(run()?, 2, "损坏不能静默命中");
+    fs::write(&source, "小文件")?;
+    assert_eq!(run()?, 0);
+    assert!(!br.exists() && !gz.exists());
+    fs::write(&source, &changed)?;
+    assert_eq!(run()?, 1, "恢复的旧版本须重压，缓存只保留上一轮");
+    Ok(())
+  }
+
+  #[test]
+  fn compression_jobs_are_bounded_and_reject_invalid_overrides() -> Result<()> {
+    assert_eq!(compression_jobs(None, 2)?, 2);
+    assert_eq!(compression_jobs(None, 128)?, 4);
+    for n in 1..=4 {
+      assert_eq!(compression_jobs(Some(n.to_string().as_ref()), 8)?, n);
+    }
+    for invalid in ["", "-1", "0", "5", "auto"] {
+      assert!(compression_jobs(Some(invalid.as_ref()), 8).is_err());
+    }
+    Ok(())
+  }
+
+  #[test]
+  fn serial_parallel_and_cached_outputs_match_the_original_encoders() -> Result<()> {
+    let dir = TestDir::new()?;
+    let dist = dir.join("dist");
+    fs::create_dir(&dist)?;
+    let cache = dir.join("cache");
+    let mut expected = Vec::new();
+    for n in 0..5 {
+      let path = dist.join(format!("{n}.txt"));
+      let data = format!("CQ {n} ").repeat(3500).into_bytes();
+      fs::write(&path, &data)?;
+      expected.push((path.with_added_extension("br"), brotli_bytes(&data)?));
+      expected.push((path.with_added_extension("gz"), gzip_bytes(&data)?));
+    }
+    for (jobs, path, count) in [
+      (1, None, 5),
+      (4, Some(cache.as_path()), 5),
+      (2, Some(cache.as_path()), 0),
+    ] {
+      assert_eq!(
+        compress_groups(compression_sources(&dist)?, path, jobs)?,
+        count
+      );
+      for (path, bytes) in &expected {
+        assert_eq!(&fs::read(path)?, bytes);
+        fs::remove_file(path)?;
+      }
+    }
+    Ok(())
+  }
+
+  #[test]
+  fn equal_length_change_after_scan_never_poisons_the_cache() -> Result<()> {
+    let dir = TestDir::new()?;
+    let cache = dir.join("cache");
+    let path = dir.join("main.js");
+    fs::write(&path, [b'A'; 1024])?;
+    let pending = compression_sources(&dir)?;
+    fs::write(&path, [b'B'; 1024])?;
+    let err = compress_groups(pending, Some(&cache), 1).unwrap_err();
+    assert!(err.to_string().contains("main.js"));
+    assert!(!cache.exists() && !path.with_added_extension("br").exists());
+    assert_eq!(
+      compress_groups(compression_sources(&dir)?, Some(&cache), 1)?,
+      1
+    );
+    let other = dir.join("copy.js");
+    fs::copy(&path, &other)?;
+    let cached = compression_sources(&dir)?;
+    fs::write(&other, [b'C'; 1024])?;
+    let err = compress_groups(cached, Some(&cache), 1).unwrap_err();
+    assert!(err.to_string().contains("copy.js"));
+    assert!(!other.with_added_extension("br").exists());
+    assert_eq!(
+      compress_groups(compression_sources(&dir)?, Some(&cache), 1)?,
+      1
+    );
+    Ok(())
+  }
+
   /// `sitemap.xml` 必须**可复现**：`lastmod` 取已入库的版本日期，而不是构建时刻。
   ///
   /// 曾经用 `Utc::now()`：同一份源码两次构建产出不同字节，镜像层缓存与产物指纹比对
   /// 都会无谓失效（`sitemap` 本身不进预缓存，所以不影响 SW 版本号，但可复现性是硬要求）。
   #[test]
   fn sitemap_is_reproducible_and_uses_the_release_date() {
-    let dir = std::env::temp_dir().join(format!("ham-sitemap-{}", std::process::id()));
+    let dir = TestDir::new().unwrap();
     let mut seen: Vec<String> = Vec::new();
     for run in 0..2 {
       let dist = dir.join(format!("run{run}"));
-      let _ = fs::remove_dir_all(&dist);
       fs::create_dir_all(&dist).unwrap();
       write_sitemap(&dist, "https://example.test").unwrap();
       seen.push(fs::read_to_string(dist.join("sitemap.xml")).unwrap());
@@ -573,6 +837,5 @@ mod tests {
       seen[0].lines().take(6).collect::<Vec<_>>().join(" | ")
     );
     assert!(!seen[0].contains("T00:"), "lastmod 里不该出现构建时刻");
-    let _ = fs::remove_dir_all(&dir);
   }
 }

@@ -232,12 +232,29 @@ fn violations(path: &str, source: &str) -> Vec<(usize, &'static str)> {
     .collect()
 }
 
-pub(super) fn check(root: &Path) -> bool {
+pub(super) fn check(root: &Path, sources: &[(String, String)]) -> bool {
   let label = "现代风共享组件";
   let mut issues = Vec::new();
   for (dir, ext) in ROOTS {
     if !require_dir(root, dir, label) {
       return false;
+    }
+    // 产品源码已按文件名顺序读入，设计板的 JS 仍须单独遍历。每个根目录独立防空。
+    if ext == "rs" {
+      let mut files = 0;
+      for (rel, source) in sources
+        .iter()
+        .filter(|(rel, _)| Path::new(rel).starts_with(dir))
+      {
+        files += 1;
+        for (line, owner) in violations(rel, source) {
+          issues.push(format!("{rel}:{line} 请使用 {owner}"));
+        }
+      }
+      if !scanned_ok(files, label) {
+        return false;
+      }
+      continue;
     }
     let base = root.join(dir);
     let mut files = 0;

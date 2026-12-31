@@ -51,14 +51,14 @@
 ├── ROADMAP.md              # 路线图：未完成项、刻意不做的边界与工程门禁
 ├── Cargo.toml              # workspace（edition 2024、MSRV 1.100.0、统一依赖与 lint）
 ├── Makefile.toml           # cargo make 任务入口（顶层 extend 合并 make/*.toml）
-├── make/                   # cargo make 任务分文件（dev / build / codecs / data / explanations / checks / quality / deploy）
+├── make/                   # cargo make 构建模式（environment）及按领域拆分的任务
 ├── Dockerfile              # 多阶段构建（distroless 运行镜像）
 ├── rustfmt.toml            # 2 空格缩进、行宽 100
 ├── cspell.json             # 专有名词拼写白名单
 ├── perf-budget.json        # 性能预算（size-check 读它）
 ├── LICENSE / LICENSES/     # MIT 全文与第三方 / GPL 许可全文（随发布物分发）
 ├── docs/                   # 专题规范（UI / i18n / 数据源 / 解码器协议 / 代码质量）与 images/ 截图
-├── scripts/                # 构建脚本：解码 Worker 清单、Docker 镜像冒烟
+├── scripts/                # 构建与开发服务、Worker、守卫及测试调度、计时、缓存管理、镜像冒烟
 ├── .github/workflows/      # check.yml（检查 + e2e + 镜像冒烟）、build-docker.yml、data-sync.yml
 ├── crates/
 │   ├── core/               # 领域模型与纯计算：题目结构、内容指纹、考试规则/抽题/计分、分类体系、
@@ -88,6 +88,7 @@
 │   ├── apt/ · sstv/ · wspr/ · ft8/ · rtty/ · olivia/ · dominoex/ · mfsk/ · thor/ · navtex/ · lrpt/ · hell/ · wefax/
 │   │                       # 十三个解码核心（纯 Rust DSP + 单测 + 对拍；dominoex / mfsk / thor / navtex / lrpt 含 GPL 转写；mfsk 还放 MFSK / THOR / DominoEX FEC 共用的卷积码 · Viterbi · 交织器 · Varicode）
 │   ├── *-worker/           # 十四个 Worker 胶水（wasm-bindgen --target no-modules）；afsk1200 的解码实现在 core
+│   ├── test-support/       # 解码器共享的测试辅助模块，不参与产品编译
 │   ├── server/             # Axum 静态站点服务器 + /api 代理 + /api/v1 开放接口 + /api/account 在线账号（`account/`：SQLite 存取 / 会话 / Argon2 / 路由）
 │   └── tools/              # 构建/维护 CLI（数据集、解析、术语表、i18n、图标、sw.js、sitemap、各项守卫）
 │       └── templates/sw.js # Service Worker 模板
@@ -100,8 +101,7 @@
 └── public/
     ├── questions/          # 题库 JSON、config.json、题目图片（构建产物，已提交）
     ├── decode-worker.js    # 统一解码 Worker 入口（手写，入库；协议见 docs/domain/decode-worker-protocol.md）
-    ├── *-worker/           # 十四个 Worker 目录由 `cargo make build-*-worker` 生成（已被 .gitignore 忽略）
-    ├── data/               # 运行时语言包与合并后的知识库译文（生成物，不入库）
+    ├── data/               # 运行时语言包（生成物，不入库）；知识库译文只在发布目录生成
     ├── fonts/              # 像素字体分片、Geist、Bricolage、Plex Mono、思源黑 900 分片（本地托管，许可见 fonts/LICENSES）
     ├── vendor/             # 自托管第三方资源（KaTeX）
     ├── dxcc-entities.bin   # DXCC 实体边界（世界地图着色用）
@@ -109,4 +109,6 @@
     ├── manifest.json       # PWA manifest
     └── pwa-*.svg / *.png   # 图标设计源与生成物（见「PWA 与离线」）
 ```
+
+编译缓存、开发与发布目录随[构建模式](deployment.md#构建模式)选择。解码 Worker 的 JS 和 wasm 由 Trunk 发布钩子写入本轮暂存区，不属于 `public/` 源文件。
 

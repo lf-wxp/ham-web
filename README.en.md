@@ -55,14 +55,15 @@ It is built for candidates preparing for Class A/B/C operating certificates, new
 
 - Rust ≥ 1.100.0, matching `.tool-versions`, `Cargo.toml`, CI, and the Dockerfile
 - The `wasm32-unknown-unknown` target, [Trunk](https://trunkrs.dev), and [cargo-make](https://github.com/sagiegurari/cargo-make)
-- Node.js ≥ 22 (**only for end-to-end tests**; building and development do not need Node)
+- Node.js ≥ 22 for development servers, checks, and benchmarks (built-in modules only). Only end-to-end tests need npm dependencies. Standalone `build-web` and Docker builds do not require Node.
 
 ```bash
 cargo install cargo-make
 cargo make setup          # install the wasm target, Trunk, and wasm-bindgen CLI
 ```
 
-> Trunk downloads Tailwind CSS and wasm-opt on first build. Decoder Workers need the `wasm-bindgen` CLI on `PATH`; `cargo make setup` pins its version from `Cargo.lock`.
+> Trunk downloads Tailwind CSS and wasm-opt on first build. Decoder Workers need `lockf` or `flock` and the `wasm-bindgen` CLI on `PATH`; `cargo make setup` pins its version from `Cargo.lock`.
+> The ports below are for interactive development. Agents use [separate directories and ports](docs/engineering/deployment.md#构建模式).
 
 | Goal | Command |
 | --- | --- |
@@ -164,15 +165,20 @@ See [`docs/engineering/architecture.md`](docs/engineering/architecture.md) for p
 | Task | Description |
 | --- | --- |
 | `cargo make setup` | Install the wasm target, Trunk, and the `Cargo.lock`-pinned wasm-bindgen CLI |
-| `cargo make dev` / `dev-full` | Frontend on 3000 / plus backend 3001 and the `/api` proxy |
-| `cargo make build` / `serve` | Production build (icons + frontend + server) / serve `dist/` on 8080 |
+| `cargo make dev` / `dev-full` | Frontend dev server / plus backend and the `/api` proxy ([ports by mode](docs/engineering/deployment.md#构建模式)) |
+| `cargo make build` / `serve` | Production build (icons + frontend + server) / serve the current mode’s release directory on 8080 |
+| `cargo make check-changed` / `check-fast` | Select checks from local changes / quickly check formatting, UI, translations, and docs |
+| `cargo make check-app` / `check-core` | Run Clippy and tests for the frontend / core library only |
 | `cargo make check` | Pre-commit gate: format, clippy, unit tests, i18n, explanations, guards, and data stamps; does not build the frontend |
 | `cargo make ci` | `check` plus a release frontend build and size budget; use this before a formal commit |
 | `cargo make e2e` | Build the release site and run Playwright |
 | `cargo make dataset` | Rebuild question-bank JSON and images from CSV |
 | `cargo make i18n-pack` | Generate runtime language packs after editing translations |
 | `cargo make readme-check` | Reconcile Chinese README counts/lists, `docs/` links, and screenshot files |
-| `cargo make clean` | Run `cargo clean` and remove `dist/` and `tmp/` |
+| `cargo make build-bench` | Benchmark a task with per-stage medians (default: three `ci` runs) |
+| `cargo make cache-status` / `cache-preview` | Report disk usage / estimate reclaimable space without deleting files |
+| `cargo make clean-agent` / `clean-dev` | Clear only the default agent / development cache and outputs; supports `DRY_RUN=1` |
+| `cargo make clean` | Full cleanup in human and CI modes; only the dedicated agent directories in agent mode |
 
 For the complete task table, including decoder samples, Pixel UI assets, data sync, and explanation maintenance, see [`docs/engineering/tasks.md`](docs/engineering/tasks.md).
 
@@ -196,7 +202,7 @@ Build arguments (`SITE_URL` / `REBUILD_DATASET` / toolchain versions), runtime a
 
 ## PWA and offline
 
-`postbuild` scans `dist/` and generates `sw.js` (question banks use NetworkFirst, question images use StaleWhileRevalidate, and the rest is precached). Deployed pages check for updates hourly when visible and prompt when a new version is found. App icons are rendered by `cargo make icons` from the design sources, covering browsers, PWA, iOS, Android, macOS Safari, and Windows. Caching, update flow, and icon details are in [`docs/domain/pwa.md`](docs/domain/pwa.md).
+`postbuild` scans the release directory and generates `sw.js` (question banks use NetworkFirst, question images use StaleWhileRevalidate, and the rest is precached). Deployed pages check for updates hourly when visible and prompt when a new version is found. App icons are rendered by `cargo make icons` from the design sources, covering browsers, PWA, iOS, Android, macOS Safari, and Windows. Caching, update flow, and icon details are in [`docs/domain/pwa.md`](docs/domain/pwa.md).
 
 ## Local storage and compatibility
 
@@ -225,8 +231,8 @@ Pages are grouped into three modules. The route table lives in `crates/app/src/a
 - **The deployed page does not change after an update?** The Service Worker needs one refresh to activate. A “new version found” prompt appears hourly; you can also update manually in DevTools → Application → Service Workers.
 - **The search button disappeared in practice mode?** Question search is available only in sequential practice mode. Use `/` for site-wide knowledge search.
 - **No sound for read-aloud or Morse playback?** Browsers require a user interaction before playing audio; click the page first. Read-aloud also depends on the system TTS voice pack.
-- **Can `cargo make dev-full` and `cargo make i18n-check` / `check` run together?** Yes. The dev server compiles into its own `target/dev`, so it does not share a build lock with other tasks (see [`docs/engineering/deployment.md`](docs/engineering/deployment.md)).
-- **Decoder Worker changes are not taking effect?** Worker wasm files are generated into `public/*-worker/` by the corresponding `build-*-worker` tasks. See the full task list in [`docs/engineering/tasks.md`](docs/engineering/tasks.md) and the canonical Chinese README. `cargo make dev` and `build-web` build them automatically, but isolated Worker edits need the matching task rerun.
+- **Can `cargo make dev-full` and `cargo make check` run together?** In human mode the dev server and its prerequisites use `target/dev`, separate from regular checks. Agent mode uses separate directories and ports 3030 / 3031. Use `HAM_BUILD_MODE` to override detection (see [build modes](docs/engineering/deployment.md#构建模式)).
+- **Decoder Worker changes are not taking effect?** Worker-only edits may not trigger the Trunk watcher. Restart `cargo make dev` or rerun `cargo make build-web` to publish the new files. The standalone [`build-*-worker` tasks](docs/engineering/tasks.md) populate the current Cargo cache without replacing the served site.
 - **End-to-end tests do not start?** Run `npm ci && npx playwright install chromium` in `e2e/` first; `cargo make e2e` builds the release site first.
 - **Can the contact log grow large?** Yes. Logs live in `IndexedDB`, beyond localStorage’s 5 MB quota. Clearing browser data removes both, so export important logs regularly. Dual-write and snapshot details are in [`docs/reference/storage.md`](docs/reference/storage.md).
 

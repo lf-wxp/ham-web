@@ -3,6 +3,9 @@
 use ham_web_dsp::{stretch, synth_drifting, warp};
 use ham_web_mfsk::{MODES, decode_audio, encode_audio, encode_symbols, parse_mode};
 
+#[path = "../../test-support/modes.rs"]
+mod modes;
+
 const TEXT: &str = "the quick brown fox jumps over the lazy dog 1234567890";
 
 fn text_ok(got: &str) -> bool {
@@ -391,10 +394,11 @@ fn tracks_clock_error_that_changes_over_time() {
   }
 }
 
-#[test]
-fn clean_recordings_are_left_exactly_as_they_were() {
-  // 没有漂移时不应凭空修正：`track` 退回 `Drift::fixed`，报告的两个量都是精确的 0。
-  for mode in MODES {
+// 没有漂移时不应凭空修正：`track` 退回 `Drift::fixed`，报告的两个量都是精确的 0。
+modes::for_each!(
+  clean_recordings_are_left_exactly_as_they_were,
+  MODES,
+  |mode| {
     let mut text = long_text();
     while encode_symbols(&text, mode).len() < 700 {
       text.push_str(&long_text());
@@ -404,32 +408,29 @@ fn clean_recordings_are_left_exactly_as_they_were() {
     assert_eq!(d.clock_ppm, 0.0, "MFSK{}", mode.name);
     assert_eq!(d.drift_hz_per_s, 0.0, "MFSK{}", mode.name);
   }
-}
+);
 
-#[test]
-fn tracking_works_in_every_mode() {
-  // 1000 ppm 的时钟误差；每个子模式的文本长到至少有 700 个符号（够 14 块）。
-  for mode in MODES {
-    let mut text = long_text();
-    while encode_symbols(&text, mode).len() < 700 {
-      text.push_str(&long_text());
-    }
-    let repeats = text.matches(TEXT).count();
-    let clean = encode_audio(&text, mode, mode.rate, 1500.0).unwrap();
-    for ppm in [1000.0f64, -1000.0] {
-      let audio = stretch(&clean, 1.0 + ppm * 1e-6);
-      let d = decode_audio(&audio, mode.rate, mode, None, false)
-        .unwrap_or_else(|| panic!("MFSK{} {ppm} ppm 应解出信号", mode.name));
-      assert_eq!(
-        d.text.matches(TEXT).count(),
-        repeats,
-        "MFSK{} {ppm} ppm: {:?}",
-        mode.name,
-        d.text
-      );
-    }
+// 1000 ppm 的时钟误差；每个子模式的文本长到至少有 700 个符号（够 14 块）。
+modes::for_each!(tracking_works_in_every_mode, MODES, |mode| {
+  let mut text = long_text();
+  while encode_symbols(&text, mode).len() < 700 {
+    text.push_str(&long_text());
   }
-}
+  let repeats = text.matches(TEXT).count();
+  let clean = encode_audio(&text, mode, mode.rate, 1500.0).unwrap();
+  for ppm in [1000.0f64, -1000.0] {
+    let audio = stretch(&clean, 1.0 + ppm * 1e-6);
+    let d = decode_audio(&audio, mode.rate, mode, None, false)
+      .unwrap_or_else(|| panic!("MFSK{} {ppm} ppm 应解出信号", mode.name));
+    assert_eq!(
+      d.text.matches(TEXT).count(),
+      repeats,
+      "MFSK{} {ppm} ppm: {:?}",
+      mode.name,
+      d.text
+    );
+  }
+});
 
 #[test]
 fn tracking_holds_up_in_noise() {

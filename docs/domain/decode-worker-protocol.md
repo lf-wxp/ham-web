@@ -220,8 +220,10 @@ pub fn decode(bytes: &[u8], params: &JsValue) -> Result<JsValue, JsValue>
 ```
 
 - 构建方式：`sh scripts/build-decode-worker.sh <codec>`（`wasm-bindgen --target no-modules
-  --no-typescript --out-name <codec>_worker`），产出 `public/<codec>-worker/<codec>_worker.js`
-  + `_bg.wasm`；`[tasks.build-<codec>-worker]` 只是它的薄包装，供本地单独重建一个 codec。
+  --no-typescript --out-name <codec>_worker`），在 Cargo 目标目录的 `ham-workers/<codec>-worker/`
+  生成 `<codec>_worker.js` 与 `<codec>_worker_bg.wasm`。`[tasks.build-<codec>-worker]` 用于单独预热。
+  Trunk 的 `post_build` 钩子将文件对交给本轮暂存区，浏览器路径仍是 `/<codec>-worker/`。
+  缓存隔离与开关见[构建模式](../engineering/deployment.md#构建模式)。
 - **codec 清单只有一处来源：`crates/*-worker/` 目录本身。** `scripts/decode-workers.sh`
   扫描这些目录输出 codec 名（同时按目录名校验包名 `ham-web-<codec>-worker`，这条链断了
   wasm 产物名就对不上）；`build-decode-worker.sh` 无参时构建它列出的全部，
@@ -233,15 +235,8 @@ pub fn decode(bytes: &[u8], params: &JsValue) -> Result<JsValue, JsValue>
 ### Dockerfile 里的 worker 构建
 
 镜像里**不跑 `cargo make`**（builder 阶段不装 cargo-make，且要复用 BuildKit 的
-`--mount=type=cache`），worker 由同一条命令生成：
-
-```dockerfile
-sh scripts/build-decode-worker.sh
-```
-
-`public/*-worker/` 被 `.gitignore` 排除、`dist/` 又只由 `trunk build` 按
-`crates/app/index.html` 的 `copy-dir` 拷入，所以镜像里的 worker 只能由这一步生成；
-而 codec 名单是脚本扫 `crates/*-worker` 得来的，**Dockerfile 里没有硬编码的 codec 列表**。
+`--mount=type=cache`）。`trunk build` 与开发服务共用 `crates/app/Trunk.toml` 的发布钩子，
+调用 `sh ../../scripts/build-decode-worker.sh --trunk`，不读取工作区遗留的 `public/*-worker/`。
 前提与顺序：
 
 1. **wasm-bindgen CLI 的版本从 `Cargo.lock` 取，并且在同一条 `RUN` 里硬校验**：
@@ -258,16 +253,14 @@ sh scripts/build-decode-worker.sh
    `wasm-release` 而不是 `--release`（wasm 产物路径
    `target/wasm32-unknown-unknown/wasm-release/…` 与体积都按它定）。脚本开头会 `cd` 到仓库根，
    所以从镜像里的 `/src` 直接调即可。
-4. **必须排在 `trunk build` 之前**：`index.html` 的 `copy-dir` 在 `trunk build` 时把
-   `public/<codec>-worker/` 拷进 `dist/`，晚一步拷到的就是空目录（页面
-   `worker-load-failed`），而 `docker build` 不经过 `cargo make check` 的门禁。
+4. **钩子必须在 Trunk 切换产物之前完成**：`TRUNK_STAGING_DIR` 里每个 codec 只有 JS 和
+   wasm 两个文件。不拷贝指纹；生成或拷贝失败必须让这一轮构建失败。
 5. **末尾用 `test -s` 断言 `dist/<codec>-worker/<codec>_worker.js` 与 `_bg.wasm`**，
    断言也按同一份清单循环。记得**先校验清单非空**（`workers="$(sh scripts/decode-workers.sh)"`
    后 `test -n`）：脚本若因目录移位返回空清单，空的 for 循环会让断言静默通过，镜像构建成功
    但一个 worker 都没有。
 
-新增 / 删除 codec 时 **Dockerfile 不用改**；仍需手工加的是 `crates/app/index.html` 的
-`copy-dir` 与 `public/decode-worker.js` 的 `CODECS` —— 两处都是显式路径，脚本扫描替代不了。
+新增 / 删除 codec 时 **Dockerfile 和 `index.html` 不用改**；仍需同步 `public/decode-worker.js` 的 `CODECS`。
 
 ## 前端侧桥（`crates/app/src/decode_session.rs` + `decode_worker.rs`）
 
@@ -322,9 +315,9 @@ NAVTEX 的 `accepted` 是完整标准报头、CR/LF 与 NNNN 后的残余字符�
 3. **构建 / 检查链路（大部分自动）** —— codec 清单来自 `crates/*-worker` 目录本身，
    `scripts/decode-workers.sh` 是唯一的读取方，所以下列位置**都不必逐个加 codec**：
    - worker 构建：`[tasks.build-workers]` 无参调用 `scripts/build-decode-worker.sh`，
-     `dev` / `dev-full` / `build-web` 都只依赖它；`clippy` / `test` 的循环也走清单脚本
+     `dev` / `dev-full` / `build-web` 通过 Trunk 调同一脚本；`clippy` / `test` 的循环也走清单脚本
      （clippy 同时检查 `ham-web-<codec>` 与 wasm 目标下的 `ham-web-<codec>-worker`）；
-   - `Dockerfile`：同样调无参脚本，镜像里没有名单；
+   - `Dockerfile`：Trunk 生成，产物断言也按清单循环；
    - **仍需手工**：`[tasks.build-<codec>-worker]`（只有想本地单独重建某个 codec 时才加，
      `description` 写清 codec，`script = "sh scripts/build-decode-worker.sh <codec>"`；
      APT 的历史任务名是 `[tasks.build-worker]`，别照它起名）；
@@ -335,10 +328,9 @@ NAVTEX 的 `accepted` 是完整标准报头、CR/LF 与 NNNN 后的残余字符�
      引用时一并加）。
    验一遍：`sh scripts/decode-workers.sh` 能列出新 codec（列不出就是目录 / 包名不合约定，
    脚本会直接报错），`cargo make build-workers` 能过，
-   `ls public/<codec>-worker/` 有 `*.js` 与 `*_bg.wasm`。
-4. **`crates/app/index.html`**：加一行
-   `<link data-trunk rel="copy-dir" href="../../public/<codec>-worker" />`（漏了 → `trunk`
-   不把 wasm 拷进产物，页面 `worker-load-failed`）。
+   当前 Cargo 目录的 `ham-workers/<codec>-worker/` 有 `*.js` 与 `*_bg.wasm`。
+4. **发布验收**：执行 `cargo make build-web`，检查本模式发布目录的 `<codec>-worker/` 中
+   JS 和 wasm 均非空，不含 `.inputs` 等缓存文件。
 5. **`public/decode-worker.js`**：`CODECS` 表加一项（两文件路径），同时把文件头注释里的
    codec 清单补上。
 6. **页面** `crates/app/src/pages/<codec>_decoder/`：`mod.rs` + `_page.rs` +

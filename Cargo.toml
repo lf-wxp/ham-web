@@ -124,6 +124,11 @@ lto = "off"
 codegen-units = 1
 strip = true
 
+# 守卫、预压缩和体积检查共用的宿主工具不随站点发布。单个代码生成单元会让整条门禁
+# 在改过工具源码后等一个核心完成优化；仅对该工具并行生成，服务器和 wasm 参数不变。
+[profile.release.package.ham-web-tools]
+codegen-units = 16
+
 # 构建速度优先：调试信息只留行号表。panic 位置与 backtrace 的文件 / 行号不受影响，代价是断点调试
 # 看不到变量值；临时需要时用 `CARGO_PROFILE_DEV_DEBUG=2 cargo …`。test profile 继承这一项。
 # 实测（关闭增量）重编 ham-web-app 的测试 92s → 87s，编译目录 1421M → 973M。

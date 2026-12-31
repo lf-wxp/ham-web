@@ -20,6 +20,7 @@ Only section-level jumps are listed here. The target documents contain the detai
 | Native elements that bypass shared components | [`ui/pixel.md`](ui/pixel.md), section 10 |
 | Change interface copy or translations | [`data/i18n.md`](data/i18n.md) |
 | Validate UI changes or debug red e2e tests | [`engineering/testing.md`](engineering/testing.md) |
+| Choose local checks, measure builds, or isolate agent and developer caches | [Tasks](engineering/tasks.md) · [Build modes](engineering/deployment.md#构建模式) · [Benchmarking](engineering/deployment.md#构建计时) |
 | What to run before committing | [`engineering/code-quality.md`](engineering/code-quality.md), section 2 |
 | Add a decoder or Worker error code | [`domain/decode-worker-protocol.md`](domain/decode-worker-protocol.md) |
 | Add a local-storage key | [`reference/storage.md`](reference/storage.md), and classify it in `every_documented_key_is_classified` in `core/remote_sync.rs` |
@@ -61,6 +62,7 @@ Code-adjacent documentation: [`crates/app/src/ui/README.md`](../crates/app/src/u
 | [`engineering/testing.md`](engineering/testing.md) | Playwright: assertion rules, coverage, run modes, test conventions, coverage accounting, local troubleshooting | Writing, running, or debugging e2e tests |
 | [`engineering/tasks.md`](engineering/tasks.md) | Complete `cargo make` task list | Finding a task |
 | [`engineering/deployment.md`](engineering/deployment.md) | Local development, production builds, Docker, environment variables, Web Push | Building and deploying |
+| [`engineering/build-review.md`](engineering/build-review.md) | Build review checklist, regression criteria, and release verification | Tracking fixes or reviewing the build pipeline |
 | [`engineering/code-quality.md`](engineering/code-quality.md) | Code quality: layer boundaries, single source of truth, gate overview, issue severity, evidence rules, scoped checklists | Before commits or during review |
 | [`engineering/performance.md`](engineering/performance.md) | Performance: measurement method, thresholds, baselines, guarded rules, evaluated-and-rejected options, caches, bundle budget | Investigating slow pages or caching |
 | [`engineering/licensing.md`](engineering/licensing.md) | Licenses, third-party notices, GPL exceptions, distributor obligations | Adding dependencies, fonts, or distributing builds |

@@ -4,11 +4,9 @@
 
 [tasks.build-web]
 description = "构建前端（release）并生成 Service Worker / sitemap"
-dependencies = ["build-workers", "trunk-build", "postbuild"]
+dependencies = ["trunk-build", "postbuild"]
 
-# 全部 worker 一个任务：清单来自 crates/*-worker（scripts/decode-workers.sh），新增 codec
-# 不必再往 dev / dev-full / build-web 的依赖里各加一行
-
+# 独立检查或预热。开发、发布和 Docker 都由 Trunk 的 post_build 钩子生成并拷贝。
 [tasks.build-workers]
 description = "构建全部解码 Web Worker（codec 清单取自 crates/*-worker）"
 script_runner = "@shell"
@@ -17,15 +15,15 @@ script = "sh scripts/build-decode-worker.sh"
 [tasks.trunk-build]
 private = true
 # 语言包必须先生成：Trunk 会把 public/ 拷进产物目录，晚一步拷到的就是旧包
-dependencies = ["i18n-pack"]
-cwd = "${APP_DIR}"
-command = "trunk"
-args = ["build", "--release"]
+dependencies = ["release-i18n"]
+command = "sh"
+args = ["scripts/trunk-release.sh"]
 
 [tasks.postbuild]
 description = "构建后处理：sw.js、sitemap.xml、站点地址替换"
-command = "cargo"
-args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "postbuild", "--dist", "${DIST_DIR}", "--site-url", "${SITE_URL}"]
+dependencies = ["release-tools"]
+command = "${HAM_RELEASE_TOOL}"
+args = ["postbuild", "--dist", "${DIST_DIR}", "--site-url", "${SITE_URL}"]
 
 [tasks.build-server]
 description = "构建静态站点服务器（release）"
@@ -41,7 +39,7 @@ description = "完整构建并重新拉取题库数据（需联网或设置 DATA
 dependencies = ["dataset", "build"]
 
 [tasks.serve]
-description = "以 release 服务器托管 dist/：http://127.0.0.1:8080"
+description = "以 release 服务器托管本模式的发布目录：http://127.0.0.1:8080"
 dependencies = ["build-web"]
 command = "cargo"
 args = ["run", "-p", "ham-web-server", "--release"]

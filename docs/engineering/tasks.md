@@ -7,15 +7,15 @@
 | **环境** | — |
 | `cargo make setup` | 安装 wasm32 目标、Trunk 与 wasm-bindgen CLI（版本按 `Cargo.lock` 固定） |
 | **开发** | — |
-| `cargo make dev` | 前端开发服务器（默认任务，http://127.0.0.1:3000） |
-| `cargo make dev-full` | 后端 API（3001）+ 前端开发服务器（3000，代理 `/api`） |
+| `cargo make dev` | 前端开发服务器（默认任务，人工 3000 / Agent 3030）；[构建模式与目录](deployment.md#构建模式) |
+| `cargo make dev-full` | 同时启动本机 API 和前端，`/api` 代理到对应后端（人工 3001 / Agent 3031） |
 | **构建** | — |
 | `cargo make build-worker` / `build-sstv-worker` / `build-wspr-worker` / `build-rtty-worker` / `build-olivia-worker` / `build-dominoex-worker` / `build-mfsk-worker` / `build-thor-worker` / `build-navtex-worker` / `build-lrpt-worker` / `build-ft8-worker` / `build-hell-worker` / `build-wefax-worker` / `build-afsk1200-worker` | 构建单个解码 Web Worker（wasm-bindgen `--target no-modules`；APT 的任务名是 `build-worker`，其余带 codec 前缀）。全部一起构建用 `cargo make build-workers`，清单取自 `crates/*-worker`（十四个） |
-| `cargo make build-web` | 构建前端（release）并执行 `postbuild`（sw.js / sitemap / 预压缩） |
+| `cargo make build-web` | 构建前端（release），由 Trunk 钩子生成并发布 Worker，再执行 `postbuild`（sw.js / sitemap / 预压缩）；[Worker、主包与预压缩缓存控制](deployment.md#构建模式) |
 | `cargo make build-server` | 构建静态站点服务器（release） |
 | `cargo make build` | 图标 + 前端 + 服务器 |
 | `cargo make build-full` | 重新拉取题库数据后完整构建 |
-| `cargo make serve` | release 服务器托管 `dist/`（http://127.0.0.1:8080） |
+| `cargo make serve` | release 服务器托管当前模式的发布目录（http://127.0.0.1:8080） |
 | **数据与资源** | — |
 | `cargo make dataset` | 从 CSV 构建题库 JSON 与图片（`DATASET_DIR` / `DATASET_REMOTE` 可覆盖数据源），建库时统一题面排版 |
 | `cargo make questions-normalize` | 一次性迁移：把已提交题库按排版规则归一化（含解析表 key 迁移与搜索索引刷新），不重新下载 CSV |
@@ -75,18 +75,29 @@
 | `cargo make fonts-fetch` | 下载像素字体子集化所需的 5 个原始 TTF 到 `FONT_SRC`（默认 `tmp/fonts`，版本已钉住） |
 | `cargo make fonts-pixel` | 按仓库语料重新子集化像素字体（原始 TTF 取 `FONT_SRC`，缺文件会提示先跑 `fonts-fetch`；纯 Rust，不需要 Python） |
 | **质量** | — |
+| `cargo make check-fast` | 日常反馈：格式、界面、结构、三语与语言包、知识库译文、README、像素风与设计板生成物、数据来源戳。首次需构建 release 版工具，不编译前端 |
+| `cargo make check-app` | 前端 wasm Clippy 和宿主机 App 测试 |
+| `cargo make check-core` | Core 全目标 Clippy、单元、集成和文档测试 |
+| `cargo make check-dependents` | 编译检查直接依赖 Core 的包（App、server、tools 和相关 Worker，清单取自各包的依赖声明），不跑测试 |
+| `cargo make check-changed` | 合并暂存、未暂存和未跟踪路径，重命名看两端。都先跑 `check-fast`；App 源码、现代风样式、`data/i18n/` 加 `check-app`；Core 加 `check-core`，改源码或数据时再加 `check-dependents`；`docs/reference/storage.md` 被 Core 测试读取，也加 `check-core`。App 与 Core 一起改、未知范围或 Git 失败回退完整 `check`。只供本地开发，不替代提交门禁 |
+| `cargo make build-bench` | 顺序重复 `BENCH_TASK`（默认 `ci`）共 `BENCH_RUNS` 次（默认 3，范围 1–30），报告各轮总耗时、阶段耗时、中位数和锁等待提示次数；[测量约定](deployment.md#构建计时) |
+| `cargo make verify-release-cache` | 在本模式发布目录连续构建三次，对照预热后与禁用缓存的文件路径和摘要；[验证口径](deployment.md#构建计时) |
 | `cargo make fmt` / `fmt-check` | 代码格式化 / 格式检查 |
 | `cargo make clippy` | Clippy（原生 crate + wasm 前端，`-D warnings`） |
-| `cargo make test` | 单元与互操作测试；另在临时工作区运行缓存回收隔离测试（可单跑 `sh scripts/test-build-cache.sh`） |
+| `cargo make test` | 并行跑两套构建流程隔离测试（`node --test scripts/build-flow.test.mjs`、`sh scripts/test-build-cache.sh`）及 Rust 测试（原生单元、集成、互操作、库文档）；[并发策略与 `TEST_JOBS` 回退](deployment.md#构建计时) |
+| `cargo make static-checks` | 跑全量只读守卫，共用一个 release 版工具并行执行，逐项报告耗时和错误。独立跑之前应先 `i18n-pack`，否则会拦截过期语言包 |
 | `cargo make check` | 格式检查 + clippy + 单元测试 + 语言包重生成与界面文案校验 + 知识库译文校验 + 解析表校验 + e2e 覆盖对账 + 界面规范守卫 + 结构守卫 + README 对账 + 像素风生成物校验 + 数据来源戳与时效性核对日期（不构建前端） |
 | `cargo make readme-check` | README 对账：Worker 数量、`build-*-worker` 任务清单、路由数、计算器数量、`docs/` 链接、`README「章节」` 引用与 `docs/images/` 截图必须与代码一致 |
 | `cargo make e2e` | 构建 release 站点并运行 Playwright 端到端测试（见 [`docs/engineering/testing.md`](testing.md)） |
 | `cargo make e2e-coverage` | 统计 e2e 覆盖率（路由冒烟 / 交互 / 关键流程），报告写入 `e2e/test-results/coverage.{md,json}` |
-| `cargo make size-check` | 性能预算：按 `perf-budget.json` 校验 `dist/` 的 br 压缩后体积（需先 `build-web`） |
+| `cargo make size-check` | 性能预算：按 `perf-budget.json` 校验当前模式发布目录的 br 压缩后体积（需先 `build-web`） |
 | `cargo make ci` | 等价于 `check` + 前端构建（`build-web`）+ `size-check` |
 | **部署与清理** | — |
 | `cargo make docker-build` / `docker-run` | 构建 / 运行 Docker 镜像 |
-| `cargo make clean` | 清理构建产物（`cargo clean` + `dist` / `tmp`） |
+| `cargo make cache-status` | 查看当前模式、Cargo 与开发目录、增量开关和各目录磁盘占用；父目录包含子目录，不要相加 |
+| `cargo make cache-preview` | 只读预览 `prune-cache` 的旧变体、目标文件和可确认归属的遗留批次，估算空间，不移动或删除；硬链接、克隆和文件系统压缩会影响实际释放量 |
+| `cargo make clean-agent` / `clean-dev` | 分别清理仓库内 Agent 或开发的固定专用目录，不跟随外部目录设定；`DRY_RUN=1` 预览，先停对应服务 |
+| `cargo make clean` | Agent 模式等价 `clean-agent`；人工和 CI 执行原来的完整清理（`cargo clean` + `dist` / `tmp`，可能包含其他模式的缓存及本地联调数据），可先 `DRY_RUN=1` |
 | `cargo make prune-cache` | 按包、产物和构建类型保留最近 `KEEP_BUILDS=2` 份工作区缓存，清理能确认不再被引用的旧目标文件。开发启动时也会后台触发；目录、时序与日志见[开发运行与部署](deployment.md#构建缓存回收) |
 | `cargo make clean-stale` | 手动回收整个变体超过 `CLEAN_STALE_DAYS=14` 天未更新的工作区缓存，下次用到时重编。两项清理都支持 `DRY_RUN=1` 只预览，份数和天数须为正整数；`check` / `ci` 只跑隔离测试 |
 

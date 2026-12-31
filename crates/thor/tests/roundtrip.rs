@@ -3,6 +3,9 @@
 use ham_web_dsp::{stretch, synth_drifting};
 use ham_web_thor::{MODES, decode_audio, encode_audio, encode_symbols, parse_mode};
 
+#[path = "../../test-support/modes.rs"]
+mod modes;
+
 const TEXT: &str = "the quick brown fox jumps over the lazy dog 1234567890";
 
 /// 正文后面补的空格：把管线里压着的最后几个字符推出来（见 `Receiver::flush`；这里的发端冲刷
@@ -289,10 +292,11 @@ fn tracks_linear_frequency_drift() {
   }
 }
 
-#[test]
-fn clean_recordings_are_left_exactly_as_they_were() {
-  // 没有漂移时不应凭空修正：报告的两个量都是精确的 0。
-  for mode in MODES {
+// 没有漂移时不应凭空修正：报告的两个量都是精确的 0。
+modes::for_each!(
+  clean_recordings_are_left_exactly_as_they_were,
+  MODES,
+  |mode| {
     let mut text = long_text();
     while encode_symbols(&text, mode).len() < 700 {
       text.push_str(&long_text());
@@ -302,31 +306,28 @@ fn clean_recordings_are_left_exactly_as_they_were() {
     assert_eq!(d.clock_ppm, 0.0, "THOR {}", mode.name);
     assert_eq!(d.drift_hz_per_s, 0.0, "THOR {}", mode.name);
   }
-}
+);
 
-#[test]
-fn tracking_works_in_every_mode() {
-  for mode in MODES {
-    let mut text = long_text();
-    while encode_symbols(&text, mode).len() < 700 {
-      text.push_str(&long_text());
-    }
-    let repeats = text.matches(TEXT).count();
-    let clean = encode_audio(&text, mode, mode.rate, 2000.0).unwrap();
-    for ppm in [1000.0f64, -1000.0] {
-      let audio = stretch(&clean, 1.0 + ppm * 1e-6);
-      let d = decode_audio(&audio, mode.rate, mode, None, false)
-        .unwrap_or_else(|| panic!("THOR {} {ppm} ppm 应解出信号", mode.name));
-      assert_eq!(
-        d.text.matches(TEXT).count(),
-        repeats,
-        "THOR {} {ppm} ppm: {:?}",
-        mode.name,
-        d.text
-      );
-    }
+modes::for_each!(tracking_works_in_every_mode, MODES, |mode| {
+  let mut text = long_text();
+  while encode_symbols(&text, mode).len() < 700 {
+    text.push_str(&long_text());
   }
-}
+  let repeats = text.matches(TEXT).count();
+  let clean = encode_audio(&text, mode, mode.rate, 2000.0).unwrap();
+  for ppm in [1000.0f64, -1000.0] {
+    let audio = stretch(&clean, 1.0 + ppm * 1e-6);
+    let d = decode_audio(&audio, mode.rate, mode, None, false)
+      .unwrap_or_else(|| panic!("THOR {} {ppm} ppm 应解出信号", mode.name));
+    assert_eq!(
+      d.text.matches(TEXT).count(),
+      repeats,
+      "THOR {} {ppm} ppm: {:?}",
+      mode.name,
+      d.text
+    );
+  }
+});
 
 /// 恒定载波（窄带干扰）：载波不比信号强的在音调幅度里减掉，比信号强的把那个音调位抹掉。
 /// fldigi 4.2.13 自己的接收机在载波与信号等幅时一遍报文也解不出（差分对拍见 `crates/thor/examples/noise_sweep.rs` 与 `reference/fldigi_web/README.md`）。

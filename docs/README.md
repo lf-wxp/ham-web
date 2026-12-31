@@ -24,6 +24,7 @@
 | 重构现代风页面（别把设计板说明抄进产品页） | [`ui/modern.md`](ui/modern.md) §5.3（规则）· [`design/modern/s9-product-copy-cleanup.md`](design/modern/s9-product-copy-cleanup.md)（自查清单与逐页先例） |
 | 改设计板或产品页的 UI / 交互 | 两侧必须双向同步：[`design/modern/s9-console-design-spec.md`](design/modern/s9-console-design-spec.md) §10.2 |
 | 改完界面怎么验、e2e 红了怎么排障 | [`engineering/testing.md`](engineering/testing.md) |
+| 按改动选择检查、测构建耗时、隔离开发与 Agent 缓存 | [分级任务](engineering/tasks.md) · [构建模式](engineering/deployment.md#构建模式) · [构建计时](engineering/deployment.md#构建计时) |
 | 提交前要跑什么 | [`engineering/code-quality.md`](engineering/code-quality.md) §2 |
 | 新增解码器 / worker 错误码 | [`domain/decode-worker-protocol.md`](domain/decode-worker-protocol.md) |
 | 新增本地存储 key | [`reference/storage.md`](reference/storage.md)（并在 `core/remote_sync.rs` 的 `every_documented_key_is_classified` 里归类） |
@@ -65,6 +66,7 @@
 | [`engineering/testing.md`](engineering/testing.md) | Playwright：断言口径、覆盖范围、运行档位、写法约定、覆盖率口径、本地排障 | 写 / 跑 / 排查 e2e |
 | [`engineering/tasks.md`](engineering/tasks.md) | `cargo make` 任务全集 | 找某个任务 |
 | [`engineering/deployment.md`](engineering/deployment.md) | 本地开发细节、生产构建、Docker、环境变量、Web Push | 构建与部署 |
+| [`engineering/build-review.md`](engineering/build-review.md) | 构建流程审核整改清单：问题编号、回归条件和交付验收 | 追踪整改或复查构建链 |
 | [`engineering/code-quality.md`](engineering/code-quality.md) | **代码质量规范**：分层边界、单一来源、**门禁一览（§2）**、问题分级与证据口径、分范围检查清单 | 提交前 / 做审查 |
 | [`engineering/performance.md`](engineering/performance.md) | **性能**：测量口径（构建 / 降速 / 真 GPU / 数据量）与阈值、基线水位、规则与守卫它们的用例对照、已评估后决定不做的项、常驻缓存清单、主包体积预算与分包裁定 | 页面卡顿 / 要不要优化某处 / 加缓存 / 想拆包 |
 | [`engineering/licensing.md`](engineering/licensing.md) | 许可、第三方声明、GPL 例外与部署方义务 | 引入依赖 / 字体 / 分发 |

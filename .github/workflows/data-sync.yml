@@ -275,6 +275,12 @@ jobs:
       - name: Regenerate data
         run: cargo make data-sync
 
+      # `data-sync-check` 经 scripts/guards.mjs 启动，只用 Node 内置模块。
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Verify regenerated artifacts
         run: cargo make data-sync-check
 

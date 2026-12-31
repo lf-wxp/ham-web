@@ -13,13 +13,39 @@ command = "docker"
 args = ["run", "--rm", "-p", "3000:3000", "-v", "ham-web-data:/app/data", "ham-web:latest"]
 
 [tasks.clean]
-description = "清理构建产物"
+description = "Agent 仅清自身专用目录；人工和 CI 执行完整清理"
 script_runner = "@shell"
 script = '''
 set -e
+if [ "$HAM_MODE" = agent ]; then exec sh scripts/cache-scope.sh agent; fi
+case "${DRY_RUN:-0}" in
+  1) echo "仅预览：cargo clean、dist、tmp（不删除）"; exit 0 ;;
+  0) ;;
+  *) echo "DRY_RUN 只能是 0 或 1" >&2; exit 1 ;;
+esac
 cargo clean
 rm -rf dist tmp
 '''
+
+[tasks.cache-status]
+description = "显示构建模式和各编译、开发与发布目录的磁盘占用"
+command = "sh"
+args = ["scripts/cache-scope.sh", "status"]
+
+[tasks.cache-preview]
+description = "复用 prune-cache 实际判定，统计可回收的旧变体、目标文件与预计空间，不删除"
+command = "sh"
+args = ["scripts/prune-build-cache.sh", "--preview"]
+
+[tasks.clean-agent]
+description = "仅清仓库内 target/agent 与 target/agent-dist（支持 DRY_RUN=1）"
+command = "sh"
+args = ["scripts/cache-scope.sh", "agent"]
+
+[tasks.clean-dev]
+description = "仅清仓库内 target/dev 与 target/dev-dist（支持 DRY_RUN=1）"
+command = "sh"
+args = ["scripts/cache-scope.sh", "dev"]
 
 [tasks.prune-cache]
 description = "回收常规与开发目录中可确认归属的工作区构建缓存：每类保留 KEEP_BUILDS=2 份，清理已核对引用的旧目标文件（DRY_RUN=1 只预览）；dev / dev-full 每日后台触发"

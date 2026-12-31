@@ -17,12 +17,14 @@
 ## 提交前
 
 ```bash
-cargo make check   # 日常自检：不构建前端
+cargo make check-changed  # 日常按改动选检查，不替代提交前门禁
+cargo make check   # 完整自检：不构建前端
 cargo make ci      # 正式提交：check + release 前端构建 + 体积预算
 ```
 
 `check` 由哪些门禁组成、各自覆盖什么、红了意味着什么，**以 [`code-quality.md`](code-quality.md) §2 为准**（这里不再另列一份，
-否则每加一个门禁就要改多处）。仅前端样式改动时可先用 `check`；动了页面组件再跑相关 e2e，口径见 [`testing.md`](testing.md)。
+否则每加一个门禁就要改多处）。仅前端样式改动时可先用 `check-fast`；分级检查范围见[任务清单](tasks.md)。
+开发服务与质量检查使用 Node.js ≥ 22 内置模块；动了页面组件再跑相关 e2e，口径见 [`testing.md`](testing.md)。
 
 ## 快捷键
 
