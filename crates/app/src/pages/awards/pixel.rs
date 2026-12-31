@@ -1,4 +1,4 @@
-//! DX 奖状体系速查。
+//! 像素风 DX 奖状体系：保留旧版「页头 + 主要国际奖状表」。
 
 use ham_web_core::awards::AWARDS;
 use leptos::prelude::*;
@@ -7,13 +7,9 @@ use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn AwardsPage() -> impl IntoView {
-  set_title("shell.dx-awards-title");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelAwardsPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

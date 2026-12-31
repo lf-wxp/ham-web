@@ -1,0 +1,986 @@
+/* ============================================================
+   DX 奖状体系 /awards（现代风 · AWARD REGISTRY WALL 奖状认证墙）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_awards.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-aw-*` 段，
+   以及 `docs/design/modern/s9-awards-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 DX AWARDS + 4 组派生计数 /
+   副标题 / 导语 / 三步读法 / 范围说明 + 380px 证书样本）→ 4 项读数 →
+   01 奖状墙（7 张证书 + 1 张登记卡）→ 02 计数对象索引（7 格对象 × 门槛）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`。设计板专用的状态 / 版式 /
+   数据契约 / 改版 / 族级参考面板、页头签名徽标（`STATIC · 编译期` /
+   `SIG · LOG` / `NO INPUT · 只读`）与说明脚注不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`（设计板 `max-width` 等值点归一到
+   严格小于）。
+   色相只走 token：`--aw-tone` 染线 / 描边 / 钢印，`--aw-ink` 染文字（各色
+   `-ink` 档）；含汉字的 10–11px 小字写 `--md-text-3xs`（英文 10px / 中文
+   12px）或经 `html[lang^="zh"]` 抬到 `--md-text-xs`，纯拉丁微标按设计字号。
+   钢印与对象字形是固定方形小图（保持 viewBox 比例，不横向拉伸）。
+   ============================================================ */
+
+@layer components {
+  .md-aw-page {
+    --aw-tone: var(--md-border-strong);
+    --aw-ink: var(--md-fg-muted);
+  }
+
+  .md-aw-page [data-tone='accent'] {
+    --aw-tone: var(--md-accent);
+    --aw-ink: var(--md-accent-ink);
+  }
+
+  .md-aw-page [data-tone='blue'] {
+    --aw-tone: var(--md-blue);
+    --aw-ink: var(--md-blue-ink);
+  }
+
+  .md-aw-page [data-tone='gold'] {
+    --aw-tone: var(--md-gold);
+    --aw-ink: var(--md-gold-ink);
+  }
+
+  .md-aw-page [data-tone='green'] {
+    --aw-tone: var(--md-green);
+    --aw-ink: var(--md-green-ink);
+  }
+
+  .md-aw-page [data-tone='violet'] {
+    --aw-tone: var(--md-violet);
+    --aw-ink: var(--md-violet-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-aw-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-aw-head-side {
+      width: 380px;
+    }
+  }
+
+  .md-aw-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-aw-intro {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-aw-readpath {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .md-aw-readpath-label {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .1em;
+  }
+
+  .md-aw-readpath-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    color: var(--md-fg);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .md-aw-readpath-item b {
+    color: var(--aw-ink);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+
+  .md-aw-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--md-space-1);
+    margin: 8px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-aw-scope-label {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: 9.5px;
+    letter-spacing: .1em;
+  }
+
+  .md-aw-scope-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 计数词块：组内不断行，只在两组之间换行。 */
+  .md-aw-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+  }
+
+  .md-aw-count > span {
+    white-space: nowrap;
+  }
+
+  .md-aw-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  /* ---------- 页头证书样本 ---------- */
+  .md-aw-specimen {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid var(--md-border-strong);
+    border-top: 2px solid var(--md-gold);
+    border-radius: var(--md-r-ctl);
+    background:
+      radial-gradient(120% 120% at 84% 12%, var(--md-accent-wash), transparent 58%),
+      radial-gradient(120% 140% at 100% 100%, var(--md-grid), transparent 55%),
+      linear-gradient(180deg, var(--md-surface-2), var(--md-surface));
+  }
+
+  .md-aw-specimen:before {
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--md-rule);
+    border-radius: var(--md-r-sm);
+    content: '';
+    pointer-events: none;
+  }
+
+  .md-aw-specimen > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .md-aw-specimen-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--md-rule);
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-aw-specimen-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .md-aw-specimen-abbr {
+    color: var(--aw-ink);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .04em;
+  }
+
+  .md-aw-specimen-seal {
+    flex: none;
+    width: 72px;
+    height: 72px;
+  }
+
+  .md-aw-specimen-name {
+    margin: 4px 0 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-aw-specimen-rule {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-aw-specimen-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .md-aw-specimen-chips span {
+    padding: 2px 8px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    color: var(--aw-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-aw-specimen-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--md-rule);
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+  }
+
+  /* ---------- 4 项读数（Gap Decorations） ---------- */
+  .md-aw-readout {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-aw-readout-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3-5);
+  }
+
+  .md-aw-readout-value {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    color: var(--aw-ink);
+  }
+
+  .md-aw-readout-value b {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.05;
+  }
+
+  .md-aw-readout-value span {
+    font-size: 10px;
+  }
+
+  .md-aw-readout-label {
+    color: var(--md-fg);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .md-aw-readout-note {
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    font-style: normal;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 01 / 02 面板公共（ModernPanel 默认正文 14px 内距） ---------- */
+  .md-aw-wall-panel,
+  .md-aw-index-panel {
+    min-width: 0;
+  }
+
+  .md-aw-panel-intro {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 奖状墙 ---------- */
+  .md-aw-wall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: var(--md-space-3) 0 0;
+  }
+
+  @media (width >= 900px) {
+    .md-aw-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .md-aw-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border-strong);
+    border-left: 2px solid var(--aw-tone);
+    border-radius: var(--md-r-ctl);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--md-grid), transparent 55%),
+      var(--md-surface);
+  }
+
+  .md-aw-card:before {
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--md-rule);
+    border-radius: calc(var(--md-r-ctl) - 3px);
+    content: '';
+    pointer-events: none;
+  }
+
+  .md-aw-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .md-aw-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px dashed var(--md-rule);
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-aw-no {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+  }
+
+  .md-aw-issuer {
+    color: var(--aw-ink);
+    letter-spacing: .05em;
+    text-align: right;
+  }
+
+  .md-aw-card-main {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    padding: 8px 14px 14px;
+  }
+
+  .md-aw-card-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-aw-card-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .md-aw-abbr {
+    margin: 0;
+    color: var(--aw-ink);
+    font-family: var(--md-font-mono);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: .95;
+    letter-spacing: .04em;
+  }
+
+  .md-aw-sealwrap {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    margin: -2px 0 0 auto;
+    opacity: .92;
+  }
+
+  .md-aw-name {
+    margin: 4px 0 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-aw-rule {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-aw-threshold {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    width: 126px;
+    padding-left: 12px;
+    border-left: 1px dashed var(--md-rule);
+    text-align: right;
+  }
+
+  .md-aw-threshold-label {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+
+  .md-aw-threshold-value {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    color: var(--aw-ink);
+  }
+
+  .md-aw-threshold-value b {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-aw-threshold-value[data-quota='true'] b {
+    font-size: 21px;
+  }
+
+  .md-aw-threshold-unit {
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .md-aw-threshold-obj {
+    margin-top: 2px;
+    color: var(--md-fg);
+    font-size: 11.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .md-aw-threshold-sub {
+    margin-top: 2px;
+    color: var(--aw-ink);
+    font-size: 10.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* 钢印：颜色跟随机构，文字与刻度是装饰 */
+  .md-aw-seal {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--aw-ink);
+    opacity: .92;
+  }
+
+  .md-aw-seal-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    opacity: .9;
+  }
+
+  .md-aw-seal-ring2 {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: .8;
+    stroke-dasharray: 2 3;
+    opacity: .75;
+  }
+
+  .md-aw-seal-ticks {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: .8;
+    opacity: .7;
+  }
+
+  .md-aw-seal-ringtext {
+    fill: currentColor;
+    font-family: var(--md-font-mono);
+    font-size: 5.4px;
+    letter-spacing: .8px;
+  }
+
+  .md-aw-seal-mark {
+    fill: currentColor;
+    font-family: var(--md-font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  .md-aw-seal-sub {
+    fill: currentColor;
+    font-family: var(--md-font-mono);
+    font-size: 5px;
+    letter-spacing: 1px;
+    opacity: .8;
+  }
+
+  /* ---------- 登记卡 ---------- */
+  .md-aw-placard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-aw-placard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  .md-aw-placard h3 {
+    margin: 2px 0 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .md-aw-issuers {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  /* 宽屏登记卡：4 家机构排成 2×2，奖项列表仍能单行放下 */
+  @media (width >= 1024px) {
+    .md-aw-issuers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 14px;
+    }
+  }
+
+  .md-aw-issuer-row {
+    display: grid;
+    grid-template-columns: 58px auto 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .md-aw-issuer-name {
+    overflow: hidden;
+    color: var(--md-fg);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-aw-issuer-bar {
+    display: flex;
+    gap: 2px;
+  }
+
+  .md-aw-issuer-bar i {
+    width: 8px;
+    height: 13px;
+    border: 1px solid var(--aw-tone);
+    background-color: var(--aw-tone);
+    opacity: .55;
+  }
+
+  .md-aw-issuer-row > b {
+    color: var(--aw-ink);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .md-aw-issuer-list {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-aw-placard-note {
+    margin: 2px 0 0;
+    color: var(--md-fg-muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 02 计数对象索引 ---------- */
+  .md-aw-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: var(--md-space-3) 0 0;
+  }
+
+  @media (width >= 720px) {
+    .md-aw-index {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 900px) {
+    .md-aw-index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 1024px) {
+    .md-aw-index {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+
+  .md-aw-obj {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 8px 8px;
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--aw-tone);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-aw-obj-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .md-aw-obj-glyphwrap {
+    width: 24px;
+    height: 24px;
+    color: var(--aw-ink);
+  }
+
+  .md-aw-obj-glyph {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .md-aw-obj-no {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+  }
+
+  .md-aw-obj-name {
+    margin: 2px 0 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-aw-obj-award {
+    margin: 0;
+    overflow: hidden;
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .03em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-aw-obj-award b {
+    color: var(--aw-ink);
+    font-weight: 600;
+  }
+
+  .md-aw-obj-target {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 4px;
+    color: var(--aw-ink);
+  }
+
+  .md-aw-obj-target b {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-aw-obj-target span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-aw-obj-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 10.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* 中文界面下按设计板 9–11.5px 写的含汉字小字抬到 12px（`docs/ui/modern.md` §2.6；
+     与 `58-aprs.css` / `61-packet.css` / `92-nvis.css` 同一做法，英 / 西语保持设计字号）。 */
+  html[lang^="zh"] .md-aw-scope,
+  html[lang^="zh"] .md-aw-specimen-head,
+  html[lang^="zh"] .md-aw-specimen-foot,
+  html[lang^="zh"] .md-aw-readout-value span,
+  html[lang^="zh"] .md-aw-readout-note,
+  html[lang^="zh"] .md-aw-readpath-item,
+  html[lang^="zh"] .md-aw-card-top,
+  html[lang^="zh"] .md-aw-threshold-label,
+  html[lang^="zh"] .md-aw-threshold-unit,
+  html[lang^="zh"] .md-aw-threshold-obj,
+  html[lang^="zh"] .md-aw-threshold-sub,
+  html[lang^="zh"] .md-aw-placard-head,
+  html[lang^="zh"] .md-aw-issuer-name,
+  html[lang^="zh"] .md-aw-placard-note,
+  html[lang^="zh"] .md-aw-obj-award,
+  html[lang^="zh"] .md-aw-obj-note {
+    font-size: var(--md-text-xs);
+  }
+
+  /* ---------- 平板：页头纵排，样本落到导语与范围说明之后铺满整宽 ---------- */
+  @media (width < 1024px) {
+    .md-aw-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-4);
+    }
+
+    .md-aw-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-aw-head-side {
+      width: 100%;
+      max-width: none;
+    }
+
+    .md-aw-specimen {
+      max-width: none;
+    }
+
+    .md-aw-specimen-abbr {
+      font-size: 40px;
+    }
+
+    .md-aw-abbr {
+      font-size: 30px;
+    }
+
+    .md-aw-sealwrap {
+      width: 48px;
+      height: 48px;
+    }
+
+    .md-aw-threshold {
+      width: 112px;
+    }
+  }
+
+  /* ---------- 窄屏：证书读数移到规则下，面板内部只收上距 ---------- */
+  @media (width < 720px) {
+    .md-aw-specimen-abbr {
+      font-size: 38px;
+    }
+
+    .md-aw-specimen-seal {
+      width: 62px;
+      height: 62px;
+    }
+
+    .md-aw-wall,
+    .md-aw-index {
+      margin-top: var(--md-space-2);
+    }
+
+    .md-aw-card-main {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .md-aw-threshold {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 8px 0 0;
+      border-top: 1px dashed var(--md-rule);
+      border-left: 0;
+      text-align: left;
+    }
+
+    .md-aw-threshold-label {
+      flex-basis: 100%;
+    }
+
+    .md-aw-threshold-value b {
+      font-size: 24px;
+    }
+
+    .md-aw-threshold-value[data-quota='true'] b {
+      font-size: 18px;
+    }
+
+    .md-aw-threshold-obj {
+      margin-top: 0;
+    }
+
+    .md-aw-threshold-sub {
+      flex-basis: 100%;
+      margin-top: 0;
+    }
+
+    .md-aw-placard {
+      padding: 12px;
+    }
+
+    .md-aw-readout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- 480 以下：读数两列收紧一档 ---------- */
+  @media (width < 480px) {
+    .md-aw-readout-cell {
+      padding: var(--md-space-2);
+    }
+
+    .md-aw-readout-value b {
+      font-size: 21px;
+    }
+
+    .md-aw-card-top {
+      padding: 8px 12px;
+    }
+
+    .md-aw-card-main {
+      padding: 8px 12px 12px;
+    }
+
+    .md-aw-abbr {
+      font-size: 28px;
+    }
+
+    .md-aw-sealwrap {
+      width: 44px;
+      height: 44px;
+    }
+
+    .md-aw-obj {
+      padding: 8px;
+    }
+
+    .md-aw-obj-name {
+      font-size: 13px;
+    }
+
+    .md-aw-obj-target b {
+      font-size: 21px;
+    }
+
+    .md-aw-obj-note {
+      font-size: 10px;
+    }
+
+    /* 选择器带 `.md-page`（3 个类）压过共享的 `:is(…页) .md-page .md-panel-head-meta`，
+       把 meta 折到标题下一行（与 `/nvis` / `/operating` 同款）。 */
+    .md-aw-page.md-page .md-panel-head-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级：4 项读数回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-aw-readout {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-aw-readout-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-aw-readout-cell:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 720px) {
+      .md-aw-readout-cell:nth-child(3) {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-aw-readout-cell:nth-child(4) {
+        border-top: 1px solid var(--md-border);
+      }
+    }
+  }
+}

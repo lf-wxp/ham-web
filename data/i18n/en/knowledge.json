@@ -5327,5 +5327,70 @@
   "knowledge.cb-flow-note-keep": "Keep one copy of the original log and one of the exported .cbr.",
   "knowledge.cb-flow-foot": "Steps 2–4 happen off this page; this page only provides the .cbr and the checking list.",
   "knowledge.cb-toast-generated": "Generated · {} · {} lines",
-  "knowledge.cb-toast-switched": "Switched to {} · output cleared"
+  "knowledge.cb-toast-switched": "Switched to {} · output cleared",
+  "knowledge.aw-kicker": "DX AWARDS / REGISTRY",
+  "knowledge.aw-title-en": "DX AWARDS",
+  "knowledge.aw-sub": "DXCC · WAZ all CQ zones · WAS all US states · IOTA islands",
+  "knowledge.aw-count-awards": {
+    "one": "{} award",
+    "other": "{} awards"
+  },
+  "knowledge.aw-count-issuers": {
+    "one": "{} issuer",
+    "other": "{} issuers"
+  },
+  "knowledge.aw-count-objects": {
+    "one": "{} object",
+    "other": "{} objects"
+  },
+  "knowledge.aw-count-numeric": {
+    "one": "{} award states a number",
+    "other": "{} awards state a number"
+  },
+  "knowledge.aw-count-quota": {
+    "one": "{} award set by issuer",
+    "other": "{} awards set by issuer"
+  },
+  "knowledge.aw-intro": "Quick reference only: start with the four fields of one award (abbreviation, full name, issuing body, basic rule), then identify the issuer by the seal, and finally compare counting objects and thresholds side by side. This page does not read your log or track personal progress.",
+  "knowledge.aw-readpath-label": "READ PATH",
+  "knowledge.aw-readpath-1": "Read the award",
+  "knowledge.aw-readpath-2": "Know the issuer",
+  "knowledge.aw-readpath-3": "Count the objects",
+  "knowledge.aw-scope": "This page explains only the {} major international awards and their basic rules; personal DXCC / WAZ progress is on /log and /progress, rare entities on /most-wanted, and island contacts on /iota.",
+  "knowledge.aw-specimen-head": "CERTIFICATE · SAMPLE",
+  "knowledge.aw-specimen-aria": "Award specimen illustration: {}, issuing body {}; basic rule: {}",
+  "knowledge.aw-specimen-chip": "{} {} entities",
+  "knowledge.aw-specimen-schematic": "SCHEMATIC · ILLUSTRATION",
+  "knowledge.aw-issuer-line": "ISSUER · {}",
+  "knowledge.aw-readout-unit-awards": "awards",
+  "knowledge.aw-readout-unit-issuers": "issuers",
+  "knowledge.aw-readout-unit-objects": "kinds",
+  "knowledge.aw-readout-label-issuers": "Issuers",
+  "knowledge.aw-readout-label-objects": "Counting objects",
+  "knowledge.aw-readout-objects-note": "entities → prefixes",
+  "knowledge.aw-readout-segments-note": "{} × {} fields",
+  "knowledge.aw-wall-title": "01 Major international awards / AWARD WALL",
+  "knowledge.aw-wall-intro": "Each award is a certificate: the left side gives the abbreviation, full name and basic rule; the reading on the right gives the counting object and threshold. Colours and seals identify the issuing body only; they do not indicate difficulty or order.",
+  "knowledge.aw-wall-foot": "Where the rule says a required number, the issuer sets it and no figure is added here. Thresholds for different objects are not directly comparable.",
+  "knowledge.aw-card-no": "NO. {} / {}",
+  "knowledge.aw-count-label": "COUNT · THRESHOLD",
+  "knowledge.aw-object-was": "US states",
+  "knowledge.aw-object-iota": "Island groups",
+  "knowledge.aw-object-vucc": "Grid squares",
+  "knowledge.aw-note-split": "By band / mode",
+  "knowledge.aw-note-numeric": "Numeric threshold",
+  "knowledge.aw-note-quota": "Set by the issuer",
+  "knowledge.aw-value-quota": "Quota",
+  "knowledge.aw-unit-plus": "or more",
+  "knowledge.aw-threshold-aria": "Threshold: {} {}— {}",
+  "knowledge.aw-threshold-aria-note": "Threshold: {} {}— {} — {}",
+  "knowledge.aw-threshold-aria-nounit": "Threshold: {} {}",
+  "knowledge.aw-threshold-quota-aria": "Threshold: the required number of {} — {}",
+  "knowledge.aw-placard-kicker": "REGISTRY · ISSUERS",
+  "knowledge.aw-placard-title": "WHO ISSUES",
+  "knowledge.aw-placard-aria": "Registry card: issuers, colours and how to read thresholds",
+  "knowledge.aw-placard-note": "Colours identify the issuing body only; they do not indicate difficulty or order. Thresholds and objects are shown in each certificate's right column.",
+  "knowledge.aw-index-title": "02 Counting objects / COUNT INDEX",
+  "knowledge.aw-index-intro": "Each of the {} awards counts one kind of object: every cell gives the object, the abbreviation and issuer, and the threshold with its basis. Thresholds for different objects are not directly comparable; where the rule says a required number, the issuer sets it.",
+  "knowledge.aw-index-foot": "For IOTA and WPX the rule says a required number set by the issuer; no figure is added here. This page does not track progress and offers no filtering or favourites."
 }

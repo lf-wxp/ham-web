@@ -5327,5 +5327,70 @@
   "knowledge.cb-flow-note-keep": "Guarda una copia del registro original y otra del .cbr exportado.",
   "knowledge.cb-flow-foot": "Los pasos 2–4 se hacen fuera de esta página; aquí solo se ofrece el .cbr y la lista de comprobación.",
   "knowledge.cb-toast-generated": "Generado · {} · {} líneas",
-  "knowledge.cb-toast-switched": "Cambiado a {} · salida borrada"
+  "knowledge.cb-toast-switched": "Cambiado a {} · salida borrada",
+  "knowledge.aw-kicker": "DX AWARDS / REGISTRY",
+  "knowledge.aw-title-en": "DX AWARDS",
+  "knowledge.aw-sub": "DXCC · WAZ todas las zonas CQ · WAS todos los estados de EE. UU. · IOTA islas",
+  "knowledge.aw-count-awards": {
+    "one": "{} diploma",
+    "other": "{} diplomas"
+  },
+  "knowledge.aw-count-issuers": {
+    "one": "{} emisor",
+    "other": "{} emisores"
+  },
+  "knowledge.aw-count-objects": {
+    "one": "{} objeto",
+    "other": "{} objetos"
+  },
+  "knowledge.aw-count-numeric": {
+    "one": "{} diploma indica una cifra",
+    "other": "{} diplomas indican una cifra"
+  },
+  "knowledge.aw-count-quota": {
+    "one": "{} diploma según el emisor",
+    "other": "{} diplomas según el emisor"
+  },
+  "knowledge.aw-intro": "Solo consulta rápida: empieza por los cuatro campos de un diploma (sigla, nombre completo, emisor y regla básica), después identifica al emisor por el sello y, por último, compara objetos de conteo y umbrales. Esta página no lee tu libro de guardia ni calcula tu progreso personal.",
+  "knowledge.aw-readpath-label": "READ PATH",
+  "knowledge.aw-readpath-1": "Lee el diploma",
+  "knowledge.aw-readpath-2": "Identifica al emisor",
+  "knowledge.aw-readpath-3": "Cuenta los objetos",
+  "knowledge.aw-scope": "Esta página solo explica los {} principales diplomas internacionales y sus reglas básicas; tu progreso DXCC / WAZ está en /log y /progress, las entidades raras en /most-wanted y los contactos de islas en /iota.",
+  "knowledge.aw-specimen-head": "CERTIFICADO · MUESTRA",
+  "knowledge.aw-specimen-aria": "Muestra ilustrativa de diploma: {}, emisor {}; regla básica: {}",
+  "knowledge.aw-specimen-chip": "{} {} entidades",
+  "knowledge.aw-specimen-schematic": "ESQUEMA · MUESTRA",
+  "knowledge.aw-issuer-line": "EMISOR · {}",
+  "knowledge.aw-readout-unit-awards": "diplomas",
+  "knowledge.aw-readout-unit-issuers": "emisores",
+  "knowledge.aw-readout-unit-objects": "tipos",
+  "knowledge.aw-readout-label-issuers": "Emisores",
+  "knowledge.aw-readout-label-objects": "Objetos de conteo",
+  "knowledge.aw-readout-objects-note": "entidades → prefijos",
+  "knowledge.aw-readout-segments-note": "{} × {} campos",
+  "knowledge.aw-wall-title": "01 Principales diplomas internacionales / AWARD WALL",
+  "knowledge.aw-wall-intro": "Cada diploma es un certificado: a la izquierda están la sigla, el nombre completo y la regla básica; a la derecha, el objeto de conteo y el umbral. Los colores y sellos solo identifican al emisor; no indican dificultad ni orden.",
+  "knowledge.aw-wall-foot": "Cuando la regla dice «cantidad exigida», la fija el emisor y aquí no se añade cifra. Los umbrales de objetos distintos no son directamente comparables.",
+  "knowledge.aw-card-no": "N.º {} / {}",
+  "knowledge.aw-count-label": "CUENTA · UMBRAL",
+  "knowledge.aw-object-was": "estados de EE. UU.",
+  "knowledge.aw-object-iota": "grupos de islas",
+  "knowledge.aw-object-vucc": "cuadrículas Maidenhead",
+  "knowledge.aw-note-split": "Por banda / modo",
+  "knowledge.aw-note-numeric": "Umbral numérico",
+  "knowledge.aw-note-quota": "Según el emisor",
+  "knowledge.aw-value-quota": "Cupo",
+  "knowledge.aw-unit-plus": "o más",
+  "knowledge.aw-threshold-aria": "Umbral: {} {}— {}",
+  "knowledge.aw-threshold-aria-note": "Umbral: {} {}— {} — {}",
+  "knowledge.aw-threshold-aria-nounit": "Umbral: {} {}",
+  "knowledge.aw-threshold-quota-aria": "Umbral: el número exigido de {} — {}",
+  "knowledge.aw-placard-kicker": "REGISTRO · EMISORES",
+  "knowledge.aw-placard-title": "QUIÉN EMITE",
+  "knowledge.aw-placard-aria": "Tarjeta de registro: emisores, colores y lectura de umbrales",
+  "knowledge.aw-placard-note": "Los colores solo identifican al emisor; no indican dificultad ni orden. Los umbrales y objetos están en la columna derecha de cada certificado.",
+  "knowledge.aw-index-title": "02 Objetos de conteo / COUNT INDEX",
+  "knowledge.aw-index-intro": "Cada uno de los {} diplomas cuenta un tipo de objeto: cada casilla muestra el objeto, la sigla y el emisor, y el umbral con su criterio. Los umbrales de objetos distintos no son directamente comparables; cuando la regla dice «cantidad exigida», la fija el emisor.",
+  "knowledge.aw-index-foot": "En IOTA y WPX la regla pide una cantidad exigida fijada por el emisor; aquí no se añade cifra. Esta página no registra progreso ni permite filtrar o marcar favoritos."
 }

@@ -65,6 +65,7 @@ cargo make ci      # check + release 前端构建 + 体积预算（正式提交�
 - 在仓库根直接调 `cargo` 仍要带 `CARGO_TARGET_DIR=target/agent`，仅 CodeBuddy 删除沙箱另加 `CARGO_INCREMENTAL=0`。几个包的测试合成一条，避免逐包重复编译。
 - **不要动 `target/dev` 与 `target/dev-dist`**，那是人工开发服务在用的。清理前先 `cargo make cache-preview` 或 `DRY_RUN=1 cargo make clean-agent`；没有明确授权不做实际清理。
 - CodeBuddy 沙箱里不要等 `trunk serve` 热更新，改完代码停掉重启 `cargo make dev`（原因见 [`deployment.md`](docs/engineering/deployment.md)「agent 里 cargo / trunk 卡住」）。
+- `cargo make ci` 在 Agent 模式没有增量、首次要跑数分钟；别把输出接给 `tail` / `head` 等会缓冲整段输出的管道（会看起来卡死），改为写日志文件看进度（如 `cargo make ci > /tmp/ci.log 2>&1`），并避免与其它共享 `target/agent` 的 cargo 任务同时跑。详见 [`deployment.md`](docs/engineering/deployment.md)「agent 里 cargo / trunk 卡住」。
 
 改了界面再验：
 

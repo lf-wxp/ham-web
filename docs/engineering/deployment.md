@@ -75,6 +75,8 @@ BENCH_TASK=check-core BENCH_CACHE=cold cargo make build-bench
 `trunk serve` 的**热更新仍由 Trunk 逐个删除旧产物**，会卡很久：改完代码停掉再重新执行 `cargo make dev`，不要等它换页面。直接执行 `trunk` 不经过这一步。
 后台缓存回收同理：持有 Cargo 锁时只把旧变体和目标文件移进批次目录，放锁后再整目录删除，下次回收会清掉中断遗留的批次。写新脚本时也不要在沙箱里逐个删文件。
 
+**`cargo make ci` 看起来卡住（长时间零输出）**：不是死锁，也不是沙箱删除变慢。Agent 模式下 `HAM_MODE=agent`，CodeBuddy 沙箱强制 `CARGO_INCREMENTAL=0`（`cargo make cache-status` 可确认）；`ci` = `check`（全量 clippy、各包原生单测、文档测试、静态守卫）+ release 前端构建（Trunk + wasm-opt）+ `size-check`，首次完整实测约 4 分 46 秒，缓存命中后第二次约 1 分 42 秒。如果把输出接给 `| tail -120`、`| head` 这类会缓冲整段输出的管道（或后台任务只留最后几行），命令结束前不会吐任何字，看起来就像卡死。做法：把输出直接写日志文件再看进度（`cargo make ci > /tmp/ci.log 2>&1`，另开 `tail -f /tmp/ci.log`），不要把 `ci` 的输出接给 `tail` / `head`；同一时间只跑一个共享 `target/agent` 的 cargo 任务，避免与 `cargo test`、`i18n-pack` 争锁。`size-check` 单项超预算时按 `perf-budget.json` 的说明评估能否拆进 Worker，确需上调再改 baseline / max，并同步 `docs/engineering/performance.md` §5.2 与 `ROADMAP.md`；之后重跑一次 `ci` 确认全绿。
+
 这些耗时只对应 CodeBuddy 沙箱，不能据此判断其他环境也应关闭增量。各模式默认值见[构建模式](#构建模式)。
 
 ## 生产构建与运行

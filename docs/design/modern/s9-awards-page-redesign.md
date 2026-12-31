@@ -20,6 +20,8 @@
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
 > 像素风是否同步，由后续产品决策。**本次没有修改任何真实页面、脚本、数据或产品样式。**
 
+> **落地记录**：[§11](#landing)（2026-12-31 产品落地：现代风 `/awards` 按本板落成 `pages/awards/modern`，像素风保留旧版表格）。下文 §0–§10 保留落板期的产品基线描述（如「产品页未改」）作对照，落地后的现状以 §11 为准。
+
 ---
 
 ## 0. 结论速览
@@ -639,3 +641,83 @@ DXCC / WAS / VUCC 同属 ARRL，WAZ / WPX 同属 CQ 杂志。
 > 7 条 × 4 字段 = **28 段**；唯一字符串 **25 个**（ARRL ×3、CQ 杂志 ×2）。
 > 15 条知识库词典：7 个全称 + 7 条规则 + `CQ 杂志`；ARRL / IARU / RSGB 按原文。
 > 页面中的对象 / 门槛摘词与「数字门槛」「按机构规定」是呈现派生，不替代上表原文。
+
+<a id="landing"></a>
+
+## 11. 产品落地（2026-12-31）
+
+### 11.1 落地文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `crates/core/src/awards.rs` | 在 `AWARDS`（唯一事实来源）旁补呈现元数据 `AWARD_META`（编号 / 机构色相 / 计数对象 / 门槛摘词 / 对象字形）、`ISSUER_META` / `issuer_meta`、`IssuerGroup` / `issuer_groups()`（条数降序、同数按首次出现）与规模派生函数（奖状 / 原文段 / 唯一字符串 / 机构 / 对象 / 数字 / 规定）；补 4 条单测（元数据对齐源表、机构分组、计数派生） |
+| `crates/app/src/pages/awards/mod.rs` | 页面入口：两套皮肤派发（`is_modern_at_mount`）+ 知识库词典挂载；路由外壳不变 |
+| `crates/app/src/pages/awards/pixel.rs` | 像素风旧版「页头 + 主要国际奖状表」原样搬入（功能与 DOM 不变） |
+| `crates/app/src/pages/awards/modern/`（14 个文件） | `page.rs`（首帧页头 + 4 项读数，`Deferred` 包 01 奖状墙 / 02 计数索引）、`head.rs`、`specimen.rs`、`readout.rs`、`wall_panel.rs`、`award_card.rs`、`placard.rs`、`index_panel.rs`、`index_cell.rs`、`seal.rs`、`glyph.rs`、`labels.rs`、`tests.rs`（+ `mod.rs`） |
+| `crates/app/style/modern/kit/116-awards.css` | 新分片 `md-aw-*`（72 个类）：页头样本 / 4 项读数（Gap Decorations + 降级）/ 奖状墙卡片与门槛栏 / 登记卡 / 计数索引格 / 钢印 / 断点与 `html[lang^="zh"]` 最小字号抬档 |
+| `crates/app/style/modern/kit.css`、`kit/09-page-head.css`、`kit/12-instrument.css` | 导入 `116-awards.css`；`.md-aw-page` 并入共享仪器页名单（页面骨架 14px 节奏、网格页头、面板头与 meta 可见）；`.md-aw-title-en` / `.md-aw-count` 并入共享后缀 / 计数字段 |
+| `data/i18n/{zh,en,es}/knowledge.json` | 新增 50 条 `knowledge.aw-*` 三语词条；复用既有 `log.dxcc-entities` / `contest.cq-zone` / `radio.continent` / `shell.callsign-prefixes` / `log.col-award` / `knowledge.el-origin-label` / `rpg.dex-unit` / `tools.table-count` / `knowledge.bn-readout-segments` / `knowledge.wspr-segment-count` / `knowledge.fl-readpath-aria` / `knowledge.fl-readout-aria` / `knowledge.anz-scope-label` |
+| `e2e/tests/awards_modern.spec.ts` | 新增现代风 spec（12 条）：结构 / 四字段 / 门槛无障碍名 / 登记卡 / 索引 / Deferred 占位 / 三语 × 13 档版式 / 6 组 axe / 像素风冒烟；`table_names.spec.ts` 把 `/awards` 移入像素风清单（现代风已无表格） |
+| `docs/ui/modern.md`、`docs/ui/modern-classes.md`、`docs/design/modern/s9-product-copy-cleanup.md`、`docs/engineering/performance.md` | 现代风页面条目、`md-aw` 类名索引（总 7607 类）、清理清单逐页行、占位实测与体积基线 |
+
+### 11.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `STATIC · 编译期` / `SIG · LOG` / `NO INPUT · 只读`；01 / 02 面板 meta 的 `core 原序 · 原文照录` 尾巴与脚注里的来源 / 派生 / 逐字照录说明（`AWARDS`、钢印 / 机构色 / 对象与门槛摘词 / 计数索引「呈现派生」、不新增可追踪进度）；登记卡底部 `SOURCE · ham_web_core::awards::AWARDS · 7 × 4`；样本 aria 里的「取自第 01 张，不写呼号、日期、成绩或证书编号」；导语与范围说明里的「页尾自测 3 题与相关主题 3 条由路由外壳追加」「不写存储」；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考 / 03 页尾）。
+- **改写**：页头计数 `28 段原文` → `28 段文字`（复用 `knowledge.wspr-segment-count`）；读数第四格小注 `7 × 4 · 25 唯一` → `7 × 4 字段`；面板 meta 只留可读计数 `7 张奖状 · 4 家机构`、`7 类对象 · 5 张写明数字 · 2 张按机构规定`；导语改「只读速查…本页不读日志，也不算个人进度」；范围说明保留 `/log` `/progress` `/most-wanted` `/iota` 指向。
+- **保留**：证书样本 `role="img"` 的示意语义与三语 `aria-label`；`「规定数量」按机构规定，不补具体数字；不同对象的门槛不可直接比大小`；`颜色只标颁发机构，不表示难度或先后`；`本页不记录进度，也不能筛选或收藏`；`SCHEMATIC · 示意` 与 `REGISTRY · 登记卡` 等视觉语言标签。
+
+### 11.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板的 `max-width: 1200px` 与 `max-width: 1024px` 归一到现代风白名单 `(width >= 1024px)` / `(width < 1024px)`——`≥1024` 页头右栏 380px、索引 7 列、登记卡 2×2；`<1024` 页头纵排、样本铺满整宽、索引 4 列、登记卡单列；`<900` 奖状墙单列；`<720` 读数 2×2、证书门槛移到规则下、索引 2 列（`<900` 3 列）。1024–1200 区间索引取 7 列而非板上的 4 列（实测 1024px 每格约 126px，对象名与门槛读数不折字、无横向溢出）。
+2. **共享页头**：标题沿用共享仪器页 30 / 26 / 24px（板 32 / 26 / 24）；英文后缀 11px 走共享等宽后缀规则；眉标走共享 11px / .08em（板 10px / .12em）、副标题走共享 `.md-lede` 13px muted（板 13.5px `--fg`）、栏距走共享 `--md-page-head-gap` 20px（板 24px）——都是共享仪器页头的代际约定（12 页共用），不在本页单独覆盖。计数行由 `ModernCountSpans` 渲染（四组词块，窄屏只在分隔符处换行）。
+3. **03 页尾不画进产品页**：自测 3 题与相关主题 3 条由路由外壳追加；本页未挂溯源，不画缺席格。
+4. **只读面板走默认正文**：01 / 02 面板都用 `ModernPanel` 默认 14px 正文内距（不写 `flush`），页面内部只给说明与卡片上距；脚注用 `ModernPanelFoot`（普通档），不加分隔线。
+5. **读数**：4 项读数用 Gap Decorations（`column-gap` / `row-gap` 1px + `column-rule` / `row-rule`）并配 `@supports not (row-rule: …)` 恢复子项边线；第四格标签复用 `knowledge.el-origin-label`（中文「原文」），小注 `7 × 4 字段`。
+6. **中文本地化与最小字号**：微字号按设计板原值（读数小注 / 机构名 / 门槛单位与对象 / 登记卡注 / 索引对象行 11.5px、门槛口径与对象名注 10.5px、读数小注 11.5px、卡顶 / 索引对象行 / 登记卡头 9.5px、索引编号 9px、门槛标签 9px；`--md-text-3xs` 只用于样本摘词与索引读数单位槽），含汉字的元素在中文界面经 `html[lang^="zh"]` 抬到 12px，英 / 西语保持设计字号；读数单位与对象名在英 / 西语取三语词条（`{n} awards` / `Quota` + `Count` 等），不沿用中文量词。
+7. **登记卡**：2×2 从板上 `≥1201` 归一到 `≥1024`；机构行列表允许换行以防 1024 下截断；去掉 `SOURCE · …` 脚注。
+8. **钢印与字形**：钢印 `viewBox 0 0 72 72`、对象字形 `0 0 32 32` 都是固定方形小图，保持原尺寸档位（54 / 48 / 44 与 24 / 21px 读数），不横向重绘；钢印 `defs` id 全页唯一（`md-aw-seal-{no}` 与 `…-specimen`），`textPath href="#…"` 自测命中。
+9. **Deferred 占位**：首帧挂页头与 4 项读数；`01` 奖状墙占位 **49rem（784px）**、`02` 计数索引占位 **16.5rem（264px）**，取三语 × 9 档宽度实测下限（奖状墙最低 800px @1440 en/es，索引最低 275px @1440 en/es）；挂载后各档均高于占位，页面横向溢出恒为 0。
+10. **手机更长**：三语 390px 正文段仍约 5 千 px（7 张证书完整展开 + 索引 2 列），换来规则整句不再横向滚动；与板 §8.4 的取舍一致。
+11. **读数中文单位「张奖状」**：设计板读数第一格是「07 张 / 奖状」，但中文词条释义全局唯一（反向索引按中文原文命中），单字「张」已被 `log.labels`（QSL 标签张数）占用，不能新建同名释义；故第一格单位词条写作「张奖状」（整格读作「07 张奖状」+ 标签「奖状」），与英 / 西语单位直接写名词（`awards` / `diplomas`）的写法一致。`docs/ui/modern.md`、`ROADMAP.md` 按实际渲染写「07 张奖状」。
+12. **01 / 02 导语简化**：板上 01 导语的「DXCC、WAS、VUCC 同属 ARRL，WAZ、WPX 同属 CQ 杂志」与 02 导语逐奖列举的计数对象不复述——同样信息由第 8 格登记卡（机构 → 奖项列表）与 7 个索引格逐项给出，避免硬编码一份派生关系；其余句子（「给出计数对象与门槛」「不表示难度或先后」「不补具体数字」）保留。
+13. **无障碍名的量词排印**：门槛 `aria-label` 的中文模板把量词与对象直接相贴（`50 个美国州`、`100 个网格定位方块`），拉丁对象前留一格（`40 个 CQ 分区`、`100 个以上 DXCC 实体`）；英 / 西语模板用破折号列属性（`Threshold: 40 items — CQ zone` / `Umbral: 40 uds — Zona CQ`，按机构规定写 `— Set by the issuer`）。WAC 无单位，读作「门槛：6 大洲」（与可见门槛栏「6 / 大洲」一致，不补「个」）。
+14. **样本摘词派生**：样本第二枚摘词是模板 `{} {}实体` / `{} {} entities` / `{} {} entidades`，数值与单位取 `AWARD_META[0]`（`100` + `个以上`），与样本全称 / 规则 / aria 同源；core 第 01 条数值改动时摘词随之更新（单测钉住）。
+
+### 11.4 验证记录
+
+- `cargo test -p ham-web-core awards`：4 passed（元数据对齐、机构分组、计数派生、数据非空）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- `cargo make fmt-check check-ui check-structure` 通过（类名索引 7607 类 / 116 分片 / 文档内链 / 一文件一组件）；`cargo make i18n-pack i18n-check` 通过（新增 50 条三语 `knowledge.aw-*`，无重复中文释义、无死条目）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/awards_modern.spec.ts`：**12 passed**（结构、三语 × 13 档 1440–320px 零溢出与版式断言、Deferred 占位 49rem / 16.5rem 与实高下限、6 组 axe 0 违规、像素风旧版冒烟；非中文档按 `operating_modern.spec.ts` 先例在 dev 下用 `page.route` 注入合并知识库词典，规避 dev 无 `postbuild` 词典的环境问题）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/table_names.spec.ts -g awards`：**1 passed**（像素风 `/awards` 宽表与横滚区同名）。
+- `cargo make ci`：通过（68 项资源均在预算内）。实测 release：主包 wasm raw 19,075,187 B / br **3,640,191 B**（预算 3,650,000 B，余量 9,809 B ≈ 0.27%）、样式表 br **185,945 B**（预算 188,000 B，余量 2,055 B ≈ 1.09%）、JS 胶水 br **16,866 B**、`sw.js` br **5,327 B**、`decode-worker.js` br 2,896 B 不变、解码 Worker 最大值不变；`perf-budget.json` baseline 与 `docs/engineering/performance.md` §5.1 / §5.2 / §2 已同步。
+
+<a id="uncommitted-review"></a>
+
+## 12. 复审与修复（2026-12-31 · 未提交轮）
+
+> 审核范围：`feat/s9` 未提交的 `/awards` 现代风重构（33 个文件，含暂存区）；对照 `pg_awards.js`、`page-specific.css` 的 `.s9-aw-*` 段、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md`。结论：**无 P1；1 项 P2 与 7 项 P3 全部处置**，建议提交。
+
+### 12.1 问题与处置
+
+| 编号 | 级别 | 问题 | 处置 |
+|---|---|---|---|
+| R-01 | P2 | 读数第一格中文单位「张奖状」与设计板「张」不一致，`docs/ui/modern.md` / `ROADMAP.md` 又写「07 张」 | 中文释义唯一（单字「张」已被 `log.labels` 占用），保留「张奖状」并登记为取舍 §11.3 #11；两份文档同步成「07 张奖状 / 04 家 / 07 类 / 28 段文字」 |
+| R-02 | P3 | 微字号相对设计板被整体抬高 0.5–1px（英 / 西语同样被抬高）；共享页头眉标 / 副标题 / 栏距相对板面未登记 | `116-awards.css` 改回板上原值，仅 `html[lang^="zh"]` 把含汉字元素抬到 12px；共享代际差异并入 §11.3 #2；删掉板上没有的 `<720` 导语 12.5px |
+| R-03 | P3 | 01 / 02 导语相对设计板删改未登记 | 登记 §11.3 #12（同样信息由登记卡与索引格逐项给出，不硬编码派生关系） |
+| R-04 | P3 | 样本摘词「100 个以上实体」硬编码，与 `AWARD_META[0]` 脱节 | 词条改模板 `{} {}实体` / `{} {} entities` / `{} {} entidades`，由 `value_text` / `unit_text` 派生；新增单测 `specimen_chip_derives_number_and_unit_from_first_meta` |
+| R-05 | P3 | 门槛 `aria-label` 中文多空格（`50 个 美国州`）、WAC 与板不一致、英 / 西语 `items CQ zone` 生硬 | `labels.rs` 加 `unit_arg_text`（汉字对象贴量词、拉丁对象留一格）；三语模板重写（英 / 西 `Threshold: {} {}— {}`、`…— {} — {}`、quota 改破折号）；单测与 e2e `thresholdAria` 同步；WAC 保留「6 大洲」登记 §11.3 #13 |
+| R-06 | P3 | 未知对象 / 口径回落到表首条（会冒充「DXCC 实体」） | `lookup` 返回 `Option`，`object_text` / `note_text` 回落 core 原文；新增单测 `unknown_object_and_note_fall_back_to_core_wording` |
+| R-07 | P3 | 单测 `PAGE_KEYS` 漏 8 条页面实际使用的词条；e2e 未断言旧版表格已移除 | 清单补齐（读数单位 / 标签、`anz-scope-label`、`bn-readout-segments`、`wspr-segment-count` 等）；e2e 增加 `.md-aw-page table` 为 0 的断言 |
+| R-08 | P3 | `AGENTS.md` / `docs/engineering/deployment.md` 的 `cargo make ci` 缓冲说明与本页无关 | 确认为同分支顺手补充的构建指引（与 `/awards` 无耦合），保留并在本节登记 |
+
+### 12.2 复审验证
+
+- `cargo fmt --all --check`：通过。
+- `cargo make i18n-pack i18n-check`：通过（运行时语言包与 `data/i18n/` 同步；三语各 11025 条、中文释义唯一、占位符一致、无死条目）。
+- `cargo make check-ui check-structure e2e-check`：通过（类名索引 7607 类 / 116 分片 / 断点白名单 / 文档内链 / 530 条 e2e 覆盖唯一命中）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib awards`：4 passed；`cargo test -p ham-web-app awards`：6 passed（新增 `specimen_chip_derives_number_and_unit_from_first_meta`、`unknown_object_and_note_fall_back_to_core_wording`；门槛无障碍名断言同步去多余空格）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/awards_modern.spec.ts`：**12 passed**（含三语 × 13 档版式与新门槛 aria、样本摘词派生模板、`.md-aw-page table` 为 0、6 组 axe 0 违规、像素风冒烟）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/table_names.spec.ts -g awards`：1 passed。
+- **未重跑**：`cargo make ci`（release 前端构建 + `size-check`）。本轮改动集中在文案模板、CSS 微字号、Rust 文案辅助与单测；收口时按 §11.4 口径跑一次 `cargo make ci`，若基线变化同步 `perf-budget.json` 与 `docs/engineering/performance.md`。
