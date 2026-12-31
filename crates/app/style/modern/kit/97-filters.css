@@ -785,4 +785,42 @@
       border-left: 0;
     }
   }
+  /* ---------- Gap Decorations 降级：滤波器矩阵回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-flt-matrix-grid {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-flt-mx {
+      border-top: 1px solid var(--md-border);
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-flt-mx:nth-child(-n + 3) {
+      border-top: 0;
+    }
+
+    .md-flt-mx:nth-child(3n + 1) {
+      border-left: 0;
+    }
+
+    @media (width < 480px) {
+      .md-flt-mx:nth-child(-n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-flt-mx:nth-child(3n + 1) {
+        border-left: 1px solid var(--md-border);
+      }
+
+      .md-flt-mx:nth-child(-n + 2) {
+        border-top: 0;
+      }
+
+      .md-flt-mx:nth-child(2n + 1) {
+        border-left: 0;
+      }
+    }
+  }
 }

@@ -764,4 +764,14 @@
       text-align: left;
     }
   }
+  /* ---------- Gap Decorations 降级：扫描带三格回到左格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-sv-ribbon {
+      column-gap: 0;
+    }
+
+    .md-sv-ribbon-cell + .md-sv-ribbon-cell {
+      border-left: 1px solid var(--md-border);
+    }
+  }
 }

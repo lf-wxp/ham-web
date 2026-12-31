@@ -957,12 +957,14 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
-      border-left: 0;
-    }
+    @supports not (row-rule: 1px solid transparent) {
+  .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
+        border-left: 0;
+      }
 
-    .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
-      border-top: 1px solid var(--md-border);
+      .md-pt-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 

@@ -948,7 +948,6 @@
     justify-content: space-between;
     gap: var(--md-space-2);
     padding: 0 0 var(--md-space-2);
-    border-top: 1px solid var(--md-border);
   }
 
   .md-ft8-bands-title {
@@ -1357,6 +1356,32 @@
 
     .md-ft8-check-list {
       padding: 0 0 var(--md-space-2);
+    }
+  }
+  /* ---------- Gap Decorations 降级：三格场景回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-ft8-scenario {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-ft8-scenario-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-ft8-scenario-cell:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 720px) {
+      .md-ft8-scenario-cell {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-ft8-scenario-cell:first-child {
+        border-top: 0;
+      }
     }
   }
 }

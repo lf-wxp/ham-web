@@ -365,7 +365,7 @@ S9.B.pg_contest = () => {
           ${q.items.length ? q.items.map((c) => `<article class="s9-ct-card" data-next="${c.next ? '1' : '0'}">
             <div class="s9-ct-card-head">
               <span class="s9-ct-card-no s9-mono">${no(c.order)}</span>
-              <span class="s9-ct-card-month s9-mono">${no(c.nextMonth)} 月</span>
+              <span class="s9-ct-card-month s9-mono">${c.nextMonth} 月</span>
               <span class="s9-ct-card-wait">${c.wait === 0 ? '本月' : `约 ${c.wait} 个月后`}</span>
             </div>
             <h4 class="s9-ct-card-name">${escText(c.name)}</h4>

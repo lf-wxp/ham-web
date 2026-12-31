@@ -57,6 +57,10 @@
   .md-exs-scope {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
     border-top: 1px solid var(--md-border);
     border-bottom: 1px solid var(--md-border);
   }
@@ -67,7 +71,6 @@
     flex-direction: column;
     gap: var(--md-space-2);
     padding: var(--md-space-4) var(--md-space-6) var(--md-space-4) var(--md-space-3-5);
-    border-right: 1px solid var(--md-border);
   }
 
   .md-exs-scope-text {
@@ -392,8 +395,6 @@
 
     .md-exs-scope-main {
       padding: var(--md-space-3-5) var(--md-space-3-5) var(--md-space-3);
-      border-right: 0;
-      border-bottom: 1px solid var(--md-border);
     }
 
     .md-exs-route-step {
@@ -433,6 +434,36 @@
 
     .md-exs-rule {
       padding: var(--md-space-2-5);
+    }
+  }
+  /* ---------- Gap Decorations 降级：三步路线回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-exs-route {
+      column-gap: 0;
+    }
+
+    .md-exs-route-step {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-exs-route-step:first-child {
+      border-left: 0;
+    }
+
+    .md-exs-scope {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-exs-scope-main {
+      border-right: 1px solid var(--md-border);
+    }
+
+    @media (width < 720px) {
+      .md-exs-scope-main {
+        border-right: 0;
+        border-bottom: 1px solid var(--md-border);
+      }
     }
   }
 }

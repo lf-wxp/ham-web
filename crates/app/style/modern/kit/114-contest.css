@@ -1,0 +1,1181 @@
+/* ============================================================
+   通联竞赛 /contest（现代风 · CONTEST START DESK 竞赛发令台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_contest.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ct-*` 段，
+   以及 `docs/design/modern/s9-contest-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 CONTEST START DESK / 副标题 /
+   范围说明 + 348px 赛历结构牌）→ 01 下一个竞赛（左按月 + 右最近开赛日）→
+   02 赛季轨道（12 个月份格）→ 03 发令表（10 行）→ 04 全年竞赛（Q1–Q4 四列）→
+   05 参赛要点（2 列，第 5 条跨列）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的页尾 / 版式 / 数据契约 /
+   改版 / 族级参考面板、页头签名徽标与脚注说明不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`（设计板 `max-width` 等值点归一到严格小于）。
+   色相只走 token：accent 橙 = 下一场 / 最近开赛；blue = 赛季轨道 / 其余开赛月；
+   gold = 本月；muted = 空档与已开赛。含汉字的小字 12px 起，纯编号 / 英文微标按设计字号。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头 ---------- */
+  .md-ct-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-ct-head-side {
+      width: 348px;
+    }
+  }
+
+  .md-ct-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-ct-scope {
+    max-width: 84ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 页头赛历结构牌 ---------- */
+  .md-ct-struct {
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ct-struct-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ct-struct-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+  }
+
+  .md-ct-struct-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--md-space-2) var(--md-space-3);
+  }
+
+  .md-ct-struct-cell b {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-struct-cell span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-ct-next-panel,
+  .md-ct-rail-panel,
+  .md-ct-list-panel,
+  .md-ct-roster-panel,
+  .md-ct-notes-panel {
+    min-width: 0;
+  }
+
+  /* ---------- 01 下一个竞赛 / 最近开赛日 ---------- */
+  .md-ct-clock {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .md-ct-clock b {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-clock i {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-style: normal;
+  }
+
+  .md-ct-next-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--md-space-3-5);
+  }
+
+  .md-ct-next-main {
+    min-width: 0;
+  }
+
+  .md-ct-next-kicker {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ct-next-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 4px 0 2px;
+  }
+
+  .md-ct-next-name {
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .md-ct-next-month {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-next-copy {
+    margin: 4px 0 0;
+    color: var(--md-fg);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .md-ct-next-wait {
+    margin: 2px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-ct-next-desc {
+    max-width: 52ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .md-ct-next-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-ct-tag-gold {
+    border-color: var(--md-gold);
+    color: var(--md-gold-ink);
+  }
+
+  .md-ct-next-note {
+    max-width: 58ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* 最近开赛日卡片 */
+  .md-ct-gate {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ct-gate:before {
+    position: absolute;
+    top: 0;
+    right: var(--md-space-3);
+    left: var(--md-space-3);
+    height: 2px;
+    border-radius: 0 0 var(--md-r-xs) var(--md-r-xs);
+    background-color: var(--md-accent);
+    content: '';
+  }
+
+  .md-ct-gate-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ct-gate-name {
+    margin-top: var(--md-space-2);
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .md-ct-gate-date {
+    margin: 2px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-ct-gate-read {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: var(--md-space-2);
+    color: var(--md-accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-gate-read-vis {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .md-ct-gate-read b {
+    font-family: var(--md-font-mono);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-ct-gate-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-ct-gate-read .md-ct-gate-past {
+    color: var(--md-fg-muted);
+    font-size: 22px;
+  }
+
+  .md-ct-gate-track {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ct-gate-track span {
+    height: 4px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-border);
+  }
+
+  .md-ct-gate-track span[data-past='1'] {
+    background-color: var(--md-border-strong);
+  }
+
+  .md-ct-gate-track span[data-on='1'] {
+    background-color: var(--md-accent);
+    box-shadow: 0 0 6px var(--md-accent-line);
+  }
+
+  .md-ct-gate-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 02 赛季轨道 ---------- */
+  .md-ct-rail {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ct-month {
+    position: relative;
+    min-width: 0;
+    min-height: 138px;
+    padding: var(--md-space-3) var(--md-space-2) var(--md-space-2);
+    background-color: var(--md-surface);
+  }
+
+  .md-ct-month:before {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--md-border-strong);
+    content: '';
+    transform: translateX(-50%);
+  }
+
+  .md-ct-month[data-current='1'] {
+    background-color: color-mix(in srgb, var(--md-gold) 5%, transparent);
+  }
+
+  .md-ct-month[data-current='1']:before {
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--md-gold);
+    background-color: var(--md-surface);
+  }
+
+  .md-ct-month[data-next='1'] {
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-ct-month[data-next='1']:before {
+    top: -5px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--md-accent);
+    background-color: var(--md-accent);
+    box-shadow: 0 0 8px var(--md-accent-line);
+  }
+
+  .md-ct-month-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 4px;
+  }
+
+  .md-ct-month-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-month-name {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.3;
+  }
+
+  .md-ct-month-flag {
+    color: var(--md-gold-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-ct-month-flag-next {
+    color: var(--md-accent-ink);
+  }
+
+  .md-ct-month-events {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--md-space-2);
+  }
+
+  .md-ct-rail-chip {
+    display: inline-block;
+    padding: 2px 4px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ct-rail-chip[data-next='1'] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  .md-ct-month-empty {
+    color: var(--md-border-strong);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ct-rail-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--md-space-3-5);
+    padding: var(--md-space-2) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ct-rail-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .md-ct-rail-legend-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ct-legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-ct-legend-dot[data-kind='current'] {
+    border: 2px solid var(--md-gold);
+    background-color: transparent;
+  }
+
+  .md-ct-legend-dot[data-kind='next'] {
+    background-color: var(--md-accent);
+  }
+
+  /* ---------- 03 发令表 ---------- */
+  .md-ct-list-head,
+  .md-ct-start {
+    display: grid;
+    grid-template-columns: 36px 96px minmax(0, 1fr) 128px 84px;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-ct-list-head {
+    padding: var(--md-space-2) var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ct-start-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ct-start {
+    position: relative;
+    padding: var(--md-space-2) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ct-start:first-child {
+    border-top: 0;
+  }
+
+  .md-ct-start[data-first='1'] {
+    background-color: var(--md-accent-wash);
+    box-shadow: inset 3px 0 0 var(--md-accent);
+  }
+
+  .md-ct-start[data-past='1'] {
+    opacity: .62;
+  }
+
+  .md-ct-start-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-start-date {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-start-date b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-ct-start-date i {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .md-ct-start-date em {
+    margin-left: 2px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+
+  .md-ct-start-flag {
+    display: none;
+    margin-left: 4px;
+    padding: 0 2px;
+    border: 1px solid var(--md-accent);
+    border-radius: var(--md-r-xs);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-ct-start-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-ct-start-name {
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-ct-start-desc {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-ct-start-read {
+    display: flex;
+    justify-content: flex-end;
+    color: var(--md-accent-ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-start-read-vis {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .md-ct-start-read b {
+    font-family: var(--md-font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .md-ct-start-read i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+  }
+
+  .md-ct-start[data-past='1'] .md-ct-start-read {
+    color: var(--md-fg-muted);
+  }
+
+  .md-ct-start-mark {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ---------- 04 全年竞赛 ---------- */
+  /* 列间 1px 分隔线用 Gap Decorations 的 column-rule 画在列间隙里，不再靠单元格
+     border 或左右内距凑线；不支持该属性的旧浏览器只剩 16px 列间隙、不画线（渐进）。 */
+  .md-ct-quarters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    column-gap: var(--md-space-4);
+    column-rule: 1px solid var(--md-border);
+  }
+
+  .md-ct-quarter {
+    min-width: 0;
+  }
+
+  .md-ct-quarter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: var(--md-space-2);
+  }
+
+  .md-ct-quarter-q {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+
+  .md-ct-quarter-months {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .03em;
+  }
+
+  .md-ct-quarter-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ct-quarter-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+  }
+
+  .md-ct-card {
+    position: relative;
+    overflow: hidden;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-lg);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ct-card[data-next='1'] {
+    border-color: var(--md-accent);
+    background-color: color-mix(in srgb, var(--md-accent) 6%, var(--md-surface-2));
+  }
+
+  .md-ct-card[data-next='1']:before {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    left: 10px;
+    height: 2px;
+    border-radius: 0 0 var(--md-r-xs) var(--md-r-xs);
+    background-color: var(--md-accent);
+    content: '';
+  }
+
+  .md-ct-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 4px;
+  }
+
+  .md-ct-card-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-card-month {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-card[data-next='1'] .md-ct-card-month {
+    color: var(--md-accent-ink);
+  }
+
+  .md-ct-card-wait {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-ct-card-name {
+    margin: 4px 0 2px;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .md-ct-card-months {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-ct-card-desc {
+    margin: 4px 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ct-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: var(--md-space-2);
+  }
+
+  .md-ct-card-starts {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    min-width: 64px;
+    flex: 1 1 64px;
+  }
+
+  .md-ct-card-starts i {
+    height: 4px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-border);
+  }
+
+  .md-ct-card-starts i[data-on='1'] {
+    background-color: var(--md-blue);
+  }
+
+  .md-ct-card-starts i[data-next='1'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-ct-card-start-months {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-ct-card-flag {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  /* ---------- 05 参赛要点 ---------- */
+  .md-ct-note-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ct-note {
+    display: grid;
+    grid-template-columns: 28px 76px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-3-5);
+  }
+
+  .md-ct-note:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .md-ct-note-no {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ct-note-tag {
+    display: inline-block;
+    padding: 2px 4px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    line-height: 1.35;
+    letter-spacing: .02em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ct-note p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  /* ---------- 平板：页头纵排（结构牌落到范围说明之后铺满整宽），01 / 04 / 02 重排 ---------- */
+  @media (width < 1024px) {
+    .md-ct-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-4);
+    }
+
+    .md-ct-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-ct-head-side {
+      width: 100%;
+    }
+
+    .md-ct-next-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-ct-rail {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .md-ct-quarters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--md-space-3-5);
+    }
+  }
+
+  @media (width < 900px) {
+    .md-ct-list-head,
+    .md-ct-start {
+      grid-template-columns: 32px 84px minmax(0, 1fr) 112px 72px;
+      gap: var(--md-space-2);
+    }
+  }
+
+  /* ---------- 窄屏：02 三列、03 单行卡、04 / 05 单列 ---------- */
+  @media (width < 720px) {
+
+    /* 面板头：设计板 ≤720 折行，meta 占独立一行（带 `.md-page` 压过共享的隐藏与自动外边距规则）。 */
+    .md-ct-page .md-panel-head {
+      row-gap: var(--md-space-0-5);
+    }
+
+    .md-ct-page.md-page .md-panel-head-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+    .md-ct-next-name {
+      font-size: 26px;
+    }
+
+    .md-ct-rail {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .md-ct-month {
+      min-height: 118px;
+    }
+
+    .md-ct-rail-legend-note {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-ct-list-head {
+      display: none;
+    }
+
+    .md-ct-start {
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        'no date read'
+        'no main read';
+      align-items: center;
+      row-gap: 2px;
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-ct-start-no {
+      grid-area: no;
+    }
+
+    .md-ct-start-date {
+      grid-area: date;
+    }
+
+    .md-ct-start-main {
+      grid-area: main;
+    }
+
+    .md-ct-start-read {
+      grid-area: read;
+      align-self: center;
+    }
+
+    .md-ct-start-mark {
+      display: none;
+    }
+
+    .md-ct-start-flag {
+      display: inline-block;
+    }
+
+    .md-ct-quarters {
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+      column-rule: 0 none;
+      row-gap: var(--md-space-3);
+      row-rule: 1px solid var(--md-border);
+    }
+
+    .md-ct-note-list {
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+      column-rule: 0 none;
+    }
+
+    .md-ct-note {
+      grid-template-columns: 24px 68px minmax(0, 1fr);
+    }
+
+    .md-ct-note:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- 手机：站名 / 读数降档，要点编号 + 摘词一行、原文下一行 ---------- */
+  @media (width < 480px) {
+    .md-ct-next-name {
+      font-size: 24px;
+    }
+
+    .md-ct-gate-read b {
+      font-size: 30px;
+    }
+
+    .md-ct-start-date em {
+      display: none;
+    }
+
+    .md-ct-start-read b {
+      font-size: 14px;
+    }
+
+    .md-ct-note {
+      grid-template-columns: 22px minmax(0, 1fr);
+      grid-template-areas:
+        'no tag'
+        'text text';
+      grid-template-rows: auto auto;
+    }
+
+    .md-ct-note-no {
+      grid-area: no;
+    }
+
+    .md-ct-note-tag {
+      grid-area: tag;
+      justify-self: start;
+    }
+
+    .md-ct-note p {
+      grid-area: text;
+      margin-top: 2px;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级（不支持 column-rule / row-rule 的浏览器） ----------
+     `row-rule` 是 Gap Decorations 专有属性（支持多栏 `column-rule` 的老浏览器并不认它），
+     用它做特性探测；命中降级时回到「单元格内距 + 边线」画出同一组 1px 分隔线。 */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-ct-quarters {
+      column-gap: 0;
+    }
+
+    .md-ct-quarter {
+      padding: 0 var(--md-space-2);
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-ct-quarter:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .md-ct-quarter:last-child {
+      padding-right: 0;
+    }
+
+    @media (width < 1024px) {
+      .md-ct-quarter:nth-child(2n + 1) {
+        padding-left: 0;
+        border-left: 0;
+      }
+
+      .md-ct-quarter:nth-child(2n) {
+        padding-right: 0;
+      }
+    }
+
+    @media (width < 720px) {
+      .md-ct-quarter {
+        padding: var(--md-space-3) 0 0;
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-ct-quarter:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+    }
+
+    /* 赛历结构牌 2 × 2 */
+    .md-ct-struct-grid {
+      gap: 0;
+    }
+
+    .md-ct-struct-cell {
+      border-top: 1px solid var(--md-border);
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-ct-struct-cell:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .md-ct-struct-cell:nth-child(odd) {
+      border-left: 0;
+    }
+
+    /* 赛季轨道 12 / 6 / 3 列 */
+    .md-ct-rail {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-ct-month {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-ct-month:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 1024px) {
+      .md-ct-month {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-ct-month:nth-child(-n + 6) {
+        border-top: 0;
+      }
+
+      .md-ct-month:nth-child(6n + 1) {
+        border-left: 0;
+      }
+    }
+
+    @media (width < 720px) {
+      .md-ct-month {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-ct-month:nth-child(-n + 3) {
+        border-top: 0;
+      }
+
+      .md-ct-month:nth-child(3n + 1) {
+        border-left: 0;
+      }
+    }
+
+    /* 参赛要点 2 列 */
+    .md-ct-note-list {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-ct-note {
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-ct-note:nth-child(odd) {
+      border-right: 1px solid var(--md-border);
+    }
+
+    .md-ct-note:last-child:nth-child(odd) {
+      border-right: 0;
+    }
+
+    @media (width < 720px) {
+      .md-ct-note:nth-child(odd) {
+        border-right: 0;
+      }
+    }
+  }
+}

@@ -551,7 +551,7 @@ cargo make ci      # 同上 + release 前端构建
 2. `data_sync.rs` 的 `TARGETS` 加条目：`name` / `artifact` / `url` / `fix` / `relation`
    （`Verbatim` 还是 `Derived`；多文件来源用 `files`）。
 3. `data_sync::backfill` 的产物列表（要支持 `data-stamp` 时）。
-4. `Makefile.toml` 加 task，并挂进 `data-sync` 的依赖链（这样 `regenerate` 会自动带上它）。
+4. `make/` 对应子文件（数据生成放 `make/data.toml`，守卫放 `make/checks.toml`）加 task，并挂进 `data-sync` 的依赖链（这样 `regenerate` 会自动带上它）。
 5. `check.yml` 的 `scope` 白名单加它的产物路径，否则数据 PR 只是退回「全跑」——多等一轮，不会漏门禁。
 6. 本规范 §2.3 / §2.4 / §4 同步更新，并补一条判定单测。
 

@@ -1101,12 +1101,14 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-rvw-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
-      border-left: 0;
-    }
+    @supports not (row-rule: 1px solid transparent) {
+  .md-rvw-page .md-readout-band[data-layout='measured'] > div:nth-child(3) {
+        border-left: 0;
+      }
 
-    .md-rvw-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
-      border-top: 1px solid var(--md-border);
+      .md-rvw-page .md-readout-band[data-layout='measured'] > div:nth-child(n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
     }
 
     .md-rvw-idx-row {
@@ -1309,6 +1311,24 @@
 
     .md-rvw-slot b {
       font-size: 8px;
+    }
+  }
+  /* ---------- Gap Decorations 降级：结论双格回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-rvw-verdict {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-rvw-verdict-cell + .md-rvw-verdict-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    @media (width < 1024px) {
+      .md-rvw-verdict-cell + .md-rvw-verdict-cell {
+        border-left: 0;
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 }

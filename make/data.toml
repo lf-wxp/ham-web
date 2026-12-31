@@ -1,0 +1,100 @@
+# 数据与资源生成：题库 / 外部数据、图标、字体、像素资源与设计板构建（press-*）
+#
+# 由根 Makefile.toml 通过 extend 引入，不单独运行。
+
+[tasks.dataset]
+description = "从 CSV 构建题库 JSON 与图片（DATASET_DIR 优先本地，DATASET_REMOTE 可覆盖远程地址）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "dataset"]
+
+[tasks.dxcc]
+description = "从 country-files.com 下载 cty.csv，更新内置 DXCC 前缀表 crates/core/data/dxcc.txt"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "dxcc"]
+
+[tasks.dxcc-map]
+description = "从 Natural Earth 国界 GeoJSON 生成 DXCC 实体边界 public/dxcc-entities.bin（i16 定点 + delta 二进制）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "dxcc-map"]
+
+[tasks.cn-map]
+description = "从 Natural Earth 1:50m 州省 GeoJSON 生成中国省级边界 public/cn-provinces.bin（分区号地图用，i16 定点 + delta 二进制）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "cn-map"]
+
+[tasks.icons]
+description = "由 public/ 下的设计源生成全部平台图标：PWA / Apple Touch / Windows 图块 / 通知 badge / 主题图标与 favicon.ico"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "icons"]
+
+[tasks.fonts-fetch]
+description = "下载像素字体子集化所需的 5 个原始 TTF 到 FONT_SRC（默认 tmp/fonts）"
+# 版本钉在下面的 FUSION_VERSION 与 google/fonts 的 commit 上：子集化产物随字体版本变化，
+# 不钉的话「同一份语料跑两次」的结果也未必相同。
+script_runner = "@shell"
+script = '''
+set -eu
+FUSION_VERSION=2026.10.25
+GOOGLE_FONTS_COMMIT=5bb28733cec313b63fbd415b574b5ae35c8aa8b8
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$FONT_SRC"
+base="https://github.com/TakWolf/fusion-pixel-font/releases/download/$FUSION_VERSION"
+curl -fsSL -o "$tmp/prop.zip" "$base/fusion-pixel-font-12px-proportional-ttf-v$FUSION_VERSION.zip"
+curl -fsSL -o "$tmp/mono.zip" "$base/fusion-pixel-font-12px-monospaced-ttf-v$FUSION_VERSION.zip"
+unzip -oq -j "$tmp/prop.zip" fusion-pixel-12px-proportional-zh_hans.ttf fusion-pixel-12px-proportional-latin.ttf -d "$FONT_SRC"
+unzip -oq -j "$tmp/mono.zip" fusion-pixel-12px-monospaced-latin.ttf -d "$FONT_SRC"
+raw="https://raw.githubusercontent.com/google/fonts/$GOOGLE_FONTS_COMMIT"
+curl -fsSL -o "$FONT_SRC/PressStart2P-Regular.ttf" "$raw/ofl/pressstart2p/PressStart2P-Regular.ttf"
+curl -fsSL -o "$FONT_SRC/Silkscreen-Regular.ttf" "$raw/ofl/silkscreen/Silkscreen-Regular.ttf"
+echo "原始 TTF 已写入 $FONT_SRC"
+'''
+
+[tasks.fonts-pixel]
+description = "按仓库语料重新子集化像素字体 → public/fonts/pixel-*.woff2 + style/pixel/fonts-pixel.css（原始 TTF 取 FONT_SRC，默认 tmp/fonts）"
+# 产物已提交入库，日常开发与 CI 不需要跑它；只有新增大量中文文案或换字体版本时才重跑。
+# 先自己查一遍缺哪个文件：直接交给子集化工具的话，报错只说「缺少字体文件」，
+# 不告诉人该往哪放、怎么弄来。
+script_runner = "@shell"
+script = '''
+set -eu
+missing=""
+for f in fusion-pixel-12px-proportional-zh_hans.ttf fusion-pixel-12px-proportional-latin.ttf \
+         fusion-pixel-12px-monospaced-latin.ttf PressStart2P-Regular.ttf Silkscreen-Regular.ttf; do
+  [ -f "$FONT_SRC/$f" ] || missing="$missing $f"
+done
+if [ -n "$missing" ]; then
+  echo "FONT_SRC=$FONT_SRC 里缺少：$missing" >&2
+  echo "跑 cargo make fonts-fetch 自动下载，或把这些 TTF 放进该目录（来源与许可见 public/fonts/LICENSES）。" >&2
+  exit 1
+fi
+cargo run -q -p ham-web-tools --release -- pixel-fonts --src "$FONT_SRC"
+'''
+
+[tasks.pixel-sprites]
+description = "由字符画生成像素精灵的数据文件；设了 PIXELARTICONS_DIR（pixelarticons 的 svg 目录）时连图标一起生成"
+# 产物已提交入库；只有改了 crates/tools/src/pixel/sprite_art.rs 或换了图标集才需要重跑。
+# 目录交给 clap 从环境变量读（`env = "PIXELARTICONS_DIR"`）：不设就只重生成精灵，不会拿空串当路径。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "pixel-sprites"]
+
+[tasks.pixel-palette]
+description = "校正像素调色板里的文字色阶，使其在所有表面（含每个配色方案的亮 / 暗表面）上满足 WCAG AA"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "pixel-palette"]
+
+[tasks.pixel-schemes]
+description = "由配色方案表（crates/core/src/color_scheme.rs）生成 style/pixel/schemes.css，并审计每个方案亮 / 暗的对比度"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "pixel-schemes"]
+
+[tasks.press-parity]
+description = "设计板 PIXEL PRESS 逐页样式回归：同一页面在「整份 S9 样式」与「base → 逐页 → tail 拆分」下逐元素比较计算样式（需要 e2e 的 playwright；默认 185 页 × 夜间 / 经典；参数见 press/tools/parity.mjs 文件头）"
+# 不并入 check：要起浏览器、跑完约 1 分钟。改了 modern/s9/style/ 或 press.mjs 的拆分逻辑后手动跑。
+command = "node"
+args = ["docs/design/pixel/press/tools/parity.mjs"]
+
+[tasks.press-build]
+description = "重新生成设计板 PIXEL PRESS 的逐页样式（s9-embed-base / tail / s9-pages/*.css）：改了 docs/design/modern/s9/style/ 后跑一次"
+command = "node"
+args = ["docs/design/pixel/press/tools/press.mjs", "build"]

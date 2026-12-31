@@ -689,16 +689,18 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .md-mob-page
-      .md-readout-band[data-layout='inline']
-      > [role='listitem']:nth-child(3) {
-      border-left: 1px solid var(--md-border);
-    }
+    @supports not (row-rule: 1px solid transparent) {
+      .md-mob-page
+        .md-readout-band[data-layout='inline']
+        > [role='listitem']:nth-child(3) {
+        border-left: 1px solid var(--md-border);
+      }
 
-    .md-mob-page
-      .md-readout-band[data-layout='inline']
-      > [role='listitem']:nth-child(n + 3) {
-      border-top: 0;
+      .md-mob-page
+        .md-readout-band[data-layout='inline']
+        > [role='listitem']:nth-child(n + 3) {
+        border-top: 0;
+      }
     }
   }
 
@@ -708,17 +710,19 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-mob-page
-      .md-readout-band[data-layout='inline']
-      > [role='listitem']:nth-child(3) {
-      border-top: 1px solid var(--md-border);
-      border-left: 0;
-    }
+    @supports not (row-rule: 1px solid transparent) {
+      .md-mob-page
+        .md-readout-band[data-layout='inline']
+        > [role='listitem']:nth-child(3) {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
 
-    .md-mob-page
-      .md-readout-band[data-layout='inline']
-      > [role='listitem']:nth-child(4) {
-      border-top: 1px solid var(--md-border);
+      .md-mob-page
+        .md-readout-band[data-layout='inline']
+        > [role='listitem']:nth-child(4) {
+        border-top: 1px solid var(--md-border);
+      }
     }
 
     .md-mob-legend {
@@ -775,6 +779,31 @@
 
     .md-mob-pin i {
       font-size: 7.5px;
+    }
+  }
+  /* ---------- Gap Decorations 降级：图例格回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-mob-legend {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-mob-legend-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-mob-legend-cell:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 720px) {
+      .md-mob-legend-cell:nth-child(3) {
+        border-left: 0;
+      }
+
+      .md-mob-legend-cell:nth-child(n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 }

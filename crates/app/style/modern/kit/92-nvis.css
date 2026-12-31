@@ -1011,4 +1011,30 @@
       gap: var(--md-space-2);
     }
   }
+  /* ---------- Gap Decorations 降级：三格读数与圆盘读数格回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-nvis-facts {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-nvis-fact + .md-nvis-fact {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-nvis-disc-read {
+      column-gap: 0;
+    }
+
+    .md-nvis-disc-cell + .md-nvis-disc-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    @media (width < 480px) {
+      .md-nvis-fact:nth-child(3) {
+        border-left: 0;
+        border-top: 1px solid var(--md-border);
+      }
+    }
+  }
 }

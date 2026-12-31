@@ -360,6 +360,10 @@
   .md-op-log-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -372,20 +376,10 @@
     gap: var(--md-space-0-5) var(--md-space-2);
     min-width: 0;
     padding: var(--md-space-2) var(--md-space-3);
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-op-log-row:nth-child(-n + 2) {
-    border-top: 0;
-  }
-
-  .md-op-log-row:nth-child(even) {
-    border-left: 1px solid var(--md-border);
   }
 
   .md-op-log-row:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-    border-left: 0;
   }
 
   .md-op-log-no {
@@ -464,20 +458,15 @@
   .md-op-qslcard-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
   }
 
   .md-op-qslcell {
     min-width: 0;
     padding: var(--md-space-2);
-    border-top: 1px solid var(--md-border);
-  }
-
-  .md-op-qslcell:nth-child(odd) {
-    border-right: 1px solid var(--md-border);
-  }
-
-  .md-op-qslcell:nth-child(-n + 2) {
-    border-top: 0;
   }
 
   .md-op-qslcell-mark {
@@ -763,16 +752,9 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .md-op-log-row:nth-child(-n + 2) {
-      border-top: 1px solid var(--md-border);
-    }
-
-    .md-op-log-row:first-child {
-      border-top: 0;
-    }
-
-    .md-op-log-row:nth-child(even) {
-      border-left: 0;
+    .md-op-log-list {
+      column-gap: 0;
+      column-rule: 0 none;
     }
 
     .md-op-log-row:last-child:nth-child(odd) {
@@ -799,14 +781,69 @@
 
     .md-op-qslcard-grid {
       grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+      column-rule: 0 none;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级：日志张 / QSL 卡面回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-op-log-list,
+    .md-op-qslcard-grid {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-op-log-row {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-op-log-row:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    .md-op-log-row:nth-child(even) {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-op-log-row:last-child:nth-child(odd) {
+      border-left: 0;
+    }
+
+    .md-op-qslcell {
+      border-top: 1px solid var(--md-border);
     }
 
     .md-op-qslcell:nth-child(odd) {
-      border-right: 0;
+      border-right: 1px solid var(--md-border);
     }
 
-    .md-op-qslcell:nth-child(2) {
-      border-top: 1px solid var(--md-border);
+    .md-op-qslcell:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    @media (width < 720px) {
+      .md-op-log-row:nth-child(-n + 2) {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-op-log-row:first-child {
+        border-top: 0;
+      }
+
+      .md-op-log-row:nth-child(even) {
+        border-left: 0;
+      }
+    }
+
+    @media (width < 480px) {
+      .md-op-qslcell:nth-child(odd) {
+        border-right: 0;
+      }
+
+      .md-op-qslcell:nth-child(2) {
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 }

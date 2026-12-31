@@ -1,0 +1,27 @@
+# 部署与清理：Docker 镜像、构建产物清理
+#
+# 由根 Makefile.toml 通过 extend 引入，不单独运行。
+
+[tasks.docker-build]
+description = "构建 Docker 镜像：ham-web:latest"
+command = "docker"
+args = ["build", "--build-arg", "SITE_URL=${SITE_URL}", "-t", "ham-web:latest", "."]
+
+[tasks.docker-run]
+description = "运行 Docker 镜像：http://127.0.0.1:3000（/app/data 挂到命名卷，重建容器不丢推送订阅、VAPID 密钥与在线账号数据库）"
+command = "docker"
+args = ["run", "--rm", "-p", "3000:3000", "-v", "ham-web-data:/app/data", "ham-web:latest"]
+
+[tasks.clean]
+description = "清理构建产物"
+script_runner = "@shell"
+script = '''
+set -e
+cargo clean
+rm -rf dist tmp
+'''
+
+[tasks.clean-stale]
+description = "清理 target/ 中过期的构建产物（默认超过 CLEAN_STALE_DAYS=14 天未更新；DRY_RUN=1 只列不删）；闲时手动跑，不并入 check / ci（清理后下次构建会重编被回收的依赖）"
+script_runner = "@shell"
+script = "sh scripts/clean-stale-build.sh"

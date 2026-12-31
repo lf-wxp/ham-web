@@ -50,7 +50,8 @@
 ├── AGENTS.md               # 动代码前的入口：文档索引 + 硬规则
 ├── ROADMAP.md              # 路线图：未完成项、刻意不做的边界与工程门禁
 ├── Cargo.toml              # workspace（edition 2024、MSRV 1.100.0、统一依赖与 lint）
-├── Makefile.toml           # cargo make 任务
+├── Makefile.toml           # cargo make 任务入口（顶层 extend 合并 make/*.toml）
+├── make/                   # cargo make 任务分文件（dev / build / codecs / data / explanations / checks / quality / deploy）
 ├── Dockerfile              # 多阶段构建（distroless 运行镜像）
 ├── rustfmt.toml            # 2 空格缩进、行宽 100
 ├── cspell.json             # 专有名词拼写白名单

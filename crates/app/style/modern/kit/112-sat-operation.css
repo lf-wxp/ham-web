@@ -227,6 +227,10 @@
   .md-so-pass-phases {
     display: grid;
     grid-template-columns: 1fr 2fr 2fr 1fr;
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
     border-top: 1px solid var(--md-border);
   }
 
@@ -235,12 +239,7 @@
     flex-direction: column;
     min-width: 0;
     padding: var(--md-space-2);
-    border-left: 1px solid var(--md-border);
     box-shadow: inset 0 2px 0 var(--so-tone);
-  }
-
-  .md-so-pass-phases span:first-child {
-    border-left: 0;
   }
 
   .md-so-pass-phases b {
@@ -332,6 +331,10 @@
   .md-so-readout {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
     overflow: hidden;
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
@@ -343,11 +346,6 @@
     flex-direction: column;
     min-width: 0;
     padding: var(--md-space-2) var(--md-space-3-5);
-    border-left: 1px solid var(--md-border);
-  }
-
-  .md-so-readout-cell:first-child {
-    border-left: 0;
   }
 
   .md-so-readout-value {
@@ -1098,14 +1096,8 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .md-so-readout-cell:nth-child(4) {
-      border-top: 1px solid var(--md-border);
-      border-left: 0;
-    }
-
     .md-so-readout-cell:nth-child(5) {
       grid-column: span 2;
-      border-top: 1px solid var(--md-border);
     }
 
     .md-so-phasebar {
@@ -1144,27 +1136,8 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-so-readout-cell {
-      border-top: 1px solid var(--md-border);
-    }
-
-    .md-so-readout-cell:nth-child(1),
-    .md-so-readout-cell:nth-child(2) {
-      border-top: 0;
-    }
-
-    .md-so-readout-cell:nth-child(odd) {
-      border-left: 0;
-    }
-
-    /* `<1024` 3 列时第 4 格是行首（左边线为 0）；2 列时它落在第 2 列，补回左边线。 */
-    .md-so-readout-cell:nth-child(4) {
-      border-left: 1px solid var(--md-border);
-    }
-
     .md-so-readout-cell:last-child {
       grid-column: 1 / -1;
-      border-left: 0;
     }
 
     .md-so-step-rail {
@@ -1194,15 +1167,6 @@
   @media (width < 640px) {
     .md-so-pass-phases {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .md-so-pass-phases span:nth-child(3) {
-      border-top: 1px solid var(--md-border);
-      border-left: 0;
-    }
-
-    .md-so-pass-phases span:nth-child(4) {
-      border-top: 1px solid var(--md-border);
     }
   }
 
@@ -1250,6 +1214,76 @@
 
     .md-so-dop-svg {
       height: 190px;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级：五日读数 / 过境四相位回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-so-readout,
+    .md-so-pass-phases {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-so-readout-cell {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-so-readout-cell:first-child {
+      border-left: 0;
+    }
+
+    .md-so-pass-phases span {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-so-pass-phases span:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 1024px) {
+      .md-so-readout-cell:nth-child(4) {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-so-readout-cell:nth-child(5) {
+        border-top: 1px solid var(--md-border);
+      }
+    }
+
+    @media (width < 720px) {
+      .md-so-readout-cell {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-so-readout-cell:nth-child(1),
+      .md-so-readout-cell:nth-child(2) {
+        border-top: 0;
+      }
+
+      .md-so-readout-cell:nth-child(odd) {
+        border-left: 0;
+      }
+
+      .md-so-readout-cell:nth-child(4) {
+        border-left: 1px solid var(--md-border);
+      }
+
+      .md-so-readout-cell:last-child {
+        border-left: 0;
+      }
+    }
+
+    @media (width < 640px) {
+      .md-so-pass-phases span:nth-child(3) {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-so-pass-phases span:nth-child(4) {
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 }

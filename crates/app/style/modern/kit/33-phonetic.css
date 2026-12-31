@@ -828,4 +828,14 @@
   html[data-ui-style="modern"] .md-phon-side-sticky {
     position: static;
   }
+  /* ---------- Gap Decorations 降级：拼读册两列回到左栏边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-phon-manual-body {
+      column-gap: 0;
+    }
+
+    .md-phon-col + .md-phon-col {
+      border-left: 1px solid var(--md-border);
+    }
+  }
 }

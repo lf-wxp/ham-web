@@ -71,6 +71,7 @@ pub mod component_codes;
 pub mod confusables;
 pub mod connectors;
 pub mod contest;
+pub mod contest_almanac;
 pub mod contest_analysis;
 pub mod contest_calendar;
 pub mod contest_pace;

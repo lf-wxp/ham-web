@@ -336,4 +336,37 @@
       align-items: center;
     }
   }
+  /* ---------- Gap Decorations 降级：总览三格回到单元格边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-atlas-summary {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-atlas-stat {
+      border-left: 1px solid var(--md-border);
+    }
+
+    .md-atlas-stat:first-child {
+      border-left: 0;
+    }
+
+    @media (width < 900px) {
+      .md-atlas-stat:nth-child(3) {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+    }
+
+    @media (width < 640px) {
+      .md-atlas-stat {
+        border-top: 1px solid var(--md-border);
+        border-left: 0;
+      }
+
+      .md-atlas-stat:first-child {
+        border-top: 0;
+      }
+    }
+  }
 }

@@ -6,18 +6,18 @@
 //!
 //! 覆盖九条（任一不符就失败）：
 //! - README 里每处「N 个 Worker」都等于 `crates/*-worker` 的目录数；
-//! - `Makefile.toml` 里每个 `build*-worker` 任务都在 README 出现过（任务清单不漏项）；
+//! - `Makefile.toml`（含 `extend` 引入的 `make/*.toml`）里每个 `build*-worker` 任务都在 README 出现过（任务清单不漏项）；
 //! - README 里「共 N 个路径」等于 `crates/core/src/registry.rs` 的注册路径数；
 //! - README 里「N 项计算器」等于 `tools_page.rs` 里 `TOOL_NAV` 的条目数；
 //! - 设计板快照 `docs/design/modern/s9/src/pages/tools_data.js` 的工位 id 与 `TOOL_NAV` 逐个对上；
 //! - `docs/**/*.md`（递归）每个文件都在 `docs/README.md` 里有一行链接（文档不孤儿；`docs/README.md`
 //!   是**唯一索引**，README 与 `AGENTS.md` 只指向它，不各自再维护一份）；
 //! - README 与 `AGENTS.md` 都链接了 `docs/README.md`（入口不断）；
-//! - `docs/**/*.md`、`ROADMAP.md` 与 `Makefile.toml` 里写的 `README「章节名」` 在 README 仍找得到；
+//! - `docs/**/*.md`、`ROADMAP.md` 与 `Makefile.toml`（含其 `extend` 子文件）里写的 `README「章节名」` 在 README 仍找得到；
 //! - README 里引用的 `docs/images/*` 截图真实存在（重命名/删图后不会留破图）。
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use anyhow::{Context, Result, bail};
@@ -37,6 +37,18 @@ static WORKER_COUNT_RE: LazyLock<Regex> = LazyLock::new(|| {
 static BUILD_WORKER_TASK_RE: LazyLock<Regex> = LazyLock::new(|| {
   Regex::new(r"(?m)^\[tasks\.(build[-a-z0-9]*worker)\]").expect("Worker 任务正则应能编译")
 });
+
+/// 顶层 `extend =`（必须写在任何 `[table]` 之前；写进 `[config]` 会被 cargo-make 报未知键）。
+static EXTEND_KEY_RE: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r"(?m)^extend\s*=").expect("extend 字段正则应能编译"));
+
+/// 第一张 `[table]` 的表头行（行首的 `[`）—— `extend` 只允许出现在它之前。
+static FIRST_TABLE_RE: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r"(?m)^\[").expect("表头正则应能编译"));
+
+/// TOML 双引号字符串（`extend` 里只有路径是字符串，取出来就是子文件清单）。
+static QUOTED_RE: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r#""([^"]+)""#).expect("双引号字符串正则应能编译"));
 
 /// README 里的「共 180 个路径」。
 static ROUTE_COUNT_RE: LazyLock<Regex> =
@@ -72,21 +84,20 @@ pub fn check(root: &Path) -> Result<()> {
   let readme =
     std::fs::read_to_string(root.join("README.md")).context("failed to read README.md")?;
   let agents = std::fs::read_to_string(root.join("AGENTS.md")).unwrap_or_default();
-  let makefile =
-    std::fs::read_to_string(root.join("Makefile.toml")).context("failed to read Makefile.toml")?;
+  let makefiles = read_makefiles(root)?;
   let roadmap = std::fs::read_to_string(root.join("ROADMAP.md")).unwrap_or_default();
   let docs = read_docs(root)?;
   let infra = read_infra(root);
 
   let mut failures: Vec<String> = Vec::new();
   check_worker_count(&readme, root, &mut failures)?;
-  check_worker_tasks(&readme, &makefile, &mut failures);
+  check_worker_tasks(&readme, &makefiles, &mut failures);
   check_route_count(&readme, root, &mut failures)?;
   check_tool_count(&readme, root, &mut failures)?;
   check_tools_snapshot(root, &mut failures)?;
   check_docs_linked(&docs, &mut failures);
   check_entry_links(&readme, &agents, &mut failures);
-  check_section_refs(&docs, &readme, &makefile, &roadmap, &infra, &mut failures);
+  check_section_refs(&docs, &readme, &makefiles, &roadmap, &infra, &mut failures);
   check_images(&readme, root, &mut failures);
 
   if failures.is_empty() {
@@ -101,6 +112,74 @@ pub fn check(root: &Path) -> Result<()> {
   }
   println!("    → 改完代码顺手改 README；数字与清单以代码为准，别在文档里手数");
   bail!("README 对账未通过");
+}
+
+/// 读取根 `Makefile.toml` 与它 `extend` 的全部子文件（`make/*.toml`）。
+///
+/// 任务与 `README「章节」` 引用拆分后散在子文件里：只读根文件会让「`build*-worker` 任务都在
+/// README 出现」与「章节引用能解析」两条守卫静默漏掉子文件。子文件缺失直接报错（不静默跳过），
+/// 路径相对前一层文件所在目录，嵌套 `extend` 一并递归读取。
+fn read_makefiles(root: &Path) -> Result<Vec<(String, String)>> {
+  fn walk(
+    root: &Path,
+    path: &Path,
+    seen: &mut BTreeSet<PathBuf>,
+    out: &mut Vec<(String, String)>,
+  ) -> Result<()> {
+    if !seen.insert(path.to_path_buf()) {
+      return Ok(());
+    }
+    let text = std::fs::read_to_string(path)
+      .with_context(|| format!("failed to read {}", path.display()))?;
+    let name = path
+      .strip_prefix(root)
+      .unwrap_or(path)
+      .to_string_lossy()
+      .replace('\\', "/");
+    // 先记根再把子文件排后面：报错与来源清单的顺序稳定。
+    let children: Vec<PathBuf> = extend_paths(&text)
+      .into_iter()
+      .map(|rel| path.parent().unwrap_or(root).join(rel))
+      .collect();
+    out.push((name, text));
+    for child in children {
+      walk(root, &child, seen, out)?;
+    }
+    Ok(())
+  }
+  let mut out = Vec::new();
+  let mut seen = BTreeSet::new();
+  walk(root, &root.join("Makefile.toml"), &mut seen, &mut out)?;
+  Ok(out)
+}
+
+/// 从 Makefile 文本里取出顶层 `extend` 字段列出的子文件路径（纯函数，便于单测）。
+///
+/// cargo-make 的 `extend` 必须在任何 `[table]` 之前，所以只在前导段里找；写法支持
+/// `extend = ["a.toml"]`、`extend = "a.toml"` 与 `{ path = "a.toml" }` 对象数组 ——
+/// 这三种里路径都是引号内唯一字符串，取引号串即可，不必引入 TOML 解析依赖。
+fn extend_paths(text: &str) -> Vec<String> {
+  let head = FIRST_TABLE_RE
+    .find(text)
+    .map_or(text, |m| &text[..m.start()]);
+  let Some(start) = EXTEND_KEY_RE.find(head).map(|m| m.end()) else {
+    return Vec::new();
+  };
+  let rhs = head[start..].trim_start();
+  let body = if rhs.starts_with('"') {
+    rhs.split('\n').next().unwrap_or(rhs)
+  } else if rhs.starts_with('[') || rhs.starts_with('{') {
+    let close = if rhs.starts_with('[') { ']' } else { '}' };
+    let end = rhs.find(close).map_or(rhs.len(), |i| i + 1);
+    &rhs[..end]
+  } else {
+    return Vec::new();
+  };
+  QUOTED_RE
+    .captures_iter(body)
+    .filter_map(|c| c.get(1))
+    .map(|m| m.as_str().to_owned())
+    .collect()
 }
 
 /// `crates/` 下以 `-worker` 结尾的目录数（每个对应一个 wasm Worker 产物）。
@@ -175,13 +254,13 @@ fn check_worker_count(readme: &str, root: &Path, failures: &mut Vec<String>) -> 
   Ok(())
 }
 
-fn check_worker_tasks(readme: &str, makefile: &str, failures: &mut Vec<String>) {
-  for caps in BUILD_WORKER_TASK_RE.captures_iter(makefile) {
-    let task = caps.get(1).map(|m| m.as_str()).unwrap_or_default();
-    if !readme.contains(task) {
-      failures.push(format!(
-        "Makefile.toml 有任务 `{task}`，但 README 的任务表没列它"
-      ));
+fn check_worker_tasks(readme: &str, makefiles: &[(String, String)], failures: &mut Vec<String>) {
+  for (name, makefile) in makefiles {
+    for caps in BUILD_WORKER_TASK_RE.captures_iter(makefile) {
+      let task = caps.get(1).map(|m| m.as_str()).unwrap_or_default();
+      if !readme.contains(task) {
+        failures.push(format!("{name} 有任务 `{task}`，但 README 的任务表没列它"));
+      }
     }
   }
 }
@@ -312,14 +391,15 @@ fn check_entry_links(readme: &str, agents: &str, failures: &mut Vec<String>) {
   }
 }
 
-/// `docs/`、`ROADMAP.md` 与 `Makefile.toml` 里 `README「章节」` 的引用必须在 README 仍能找到这段文字。
+/// `docs/`、`ROADMAP.md` 与 `Makefile.toml`（含其 `extend` 子文件）里 `README「章节」` 的引用必须在
+/// README 仍能找到这段文字。
 ///
 /// 章节改名后引用会静默失效（读者翻过去找不到），所以要求文字原样还在 —— 允许它落在标题、
 /// 段落或清单图例里（`docs/engineering/code-quality.md` 就引用了「依赖 `/api/*` 的页面」这段清单说明）。
 fn check_section_refs(
   docs: &[(String, String)],
   readme: &str,
-  makefile: &str,
+  makefiles: &[(String, String)],
   roadmap: &str,
   infra: &[(String, String)],
   failures: &mut Vec<String>,
@@ -327,7 +407,11 @@ fn check_section_refs(
   let sources = docs
     .iter()
     .map(|(name, text)| (format!("docs/{name}"), text.as_str()))
-    .chain(std::iter::once(("Makefile.toml".to_owned(), makefile)))
+    .chain(
+      makefiles
+        .iter()
+        .map(|(name, text)| (name.clone(), text.as_str())),
+    )
     .chain(std::iter::once(("ROADMAP.md".to_owned(), roadmap)))
     .chain(
       infra
@@ -557,5 +641,40 @@ mod tests {
       failures,
       vec!["AGENTS.md 没有链接 docs/README.md（入口指不到唯一索引）".to_owned()]
     );
+  }
+
+  #[test]
+  fn extend_paths_reads_object_and_string_forms() {
+    let object_form = "extend = [\n  { path = \"make/dev.toml\" },\n  { path = \"make/build.toml\" },\n]\n\n[config]\n";
+    assert_eq!(
+      extend_paths(object_form),
+      vec!["make/dev.toml", "make/build.toml"]
+    );
+    let string_form = "extend = [\"a.toml\", \"b.toml\"]\n[config]\n";
+    assert_eq!(extend_paths(string_form), vec!["a.toml", "b.toml"]);
+    let single = "extend = \"a.toml\"\n";
+    assert_eq!(extend_paths(single), vec!["a.toml"]);
+  }
+
+  #[test]
+  fn extend_under_a_config_table_is_not_a_top_level_extend() {
+    // cargo-make 会把 `[config]` 之后的 extend 当作 config 的未知键：不能误把它当子文件清单。
+    let text = "[config]\nextend = [{ path = \"make/dev.toml\" }]\n";
+    assert!(extend_paths(text).is_empty());
+  }
+
+  #[test]
+  fn worker_tasks_in_extended_files_are_checked_too() {
+    let makefiles = vec![
+      ("Makefile.toml".to_owned(), String::new()),
+      (
+        "make/codecs.toml".to_owned(),
+        "[tasks.build-apt-worker]\ndescription = \"x\"\n".to_owned(),
+      ),
+    ];
+    let mut failures = Vec::new();
+    check_worker_tasks("README 里没有这个任务名", &makefiles, &mut failures);
+    assert_eq!(failures.len(), 1, "{failures:?}");
+    assert!(failures[0].contains("make/codecs.toml"), "{failures:?}");
   }
 }

@@ -88,6 +88,10 @@
   }
 
   .md-readout-band:not([data-layout='label-first']) {
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-ctl);
     background-color: var(--md-surface);
@@ -95,10 +99,6 @@
 
   .md-readout-band > div {
     min-width: 0;
-  }
-
-  .md-readout-band:not([data-layout='label-first']) > div + div {
-    border-left: 1px solid var(--md-border);
   }
 
   .md-readout-band:not([data-layout='inline']) > div {
@@ -247,15 +247,6 @@
     .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) > div:nth-child(3) {
-      border-left: 0;
-    }
-
-    .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])
-      > div:nth-child(n + 3) {
-      border-top: 1px solid var(--md-border);
-    }
   }
 
   @media (width < 900px) {
@@ -291,14 +282,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(3) {
-      border-left: 0;
-    }
-
-    .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(n + 3) {
-      border-top: 1px solid var(--md-border);
-    }
-
     .md-readout-band[data-layout='large'] b {
       font-size: 24px;
     }
@@ -327,6 +310,39 @@
 
     .md-readout-band[data-layout='label-first'] b {
       font-size: 20px;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级：读数带回到单元格按列 / 按行的边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-readout-band:not([data-layout='label-first']) {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-readout-band:not([data-layout='label-first']) > div + div {
+      border-left: 1px solid var(--md-border);
+    }
+
+    @media (width < 1024px) {
+      .md-readout-band:is([data-layout='inline'], [data-layout='stacked']) > div:nth-child(3) {
+        border-left: 0;
+      }
+
+      .md-readout-band:is([data-layout='inline'], [data-layout='stacked'])
+        > div:nth-child(n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
+    }
+
+    @media (width < 720px) {
+      .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(3) {
+        border-left: 0;
+      }
+
+      .md-readout-band:is([data-layout='large'], [data-layout='measured']) > div:nth-child(n + 3) {
+        border-top: 1px solid var(--md-border);
+      }
     }
   }
 }

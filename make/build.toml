@@ -1,0 +1,48 @@
+# 构建与托管：前端 / 服务器 / 站点构建、Trunk、postbuild 与 serve
+#
+# 由根 Makefile.toml 通过 extend 引入，不单独运行。
+
+[tasks.build-web]
+description = "构建前端（release）并生成 Service Worker / sitemap"
+dependencies = ["build-workers", "trunk-build", "postbuild"]
+
+# 全部 worker 一个任务：清单来自 crates/*-worker（scripts/decode-workers.sh），新增 codec
+# 不必再往 dev / dev-full / build-web 的依赖里各加一行
+
+[tasks.build-workers]
+description = "构建全部解码 Web Worker（codec 清单取自 crates/*-worker）"
+script_runner = "@shell"
+script = "sh scripts/build-decode-worker.sh"
+
+[tasks.trunk-build]
+private = true
+# 语言包必须先生成：Trunk 会把 public/ 拷进产物目录，晚一步拷到的就是旧包
+dependencies = ["i18n-pack"]
+cwd = "${APP_DIR}"
+command = "trunk"
+args = ["build", "--release"]
+
+[tasks.postbuild]
+description = "构建后处理：sw.js、sitemap.xml、站点地址替换"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "postbuild", "--dist", "${DIST_DIR}", "--site-url", "${SITE_URL}"]
+
+[tasks.build-server]
+description = "构建静态站点服务器（release）"
+command = "cargo"
+args = ["build", "-p", "ham-web-server", "--release"]
+
+[tasks.build]
+description = "完整构建：图标 + 前端 + 服务器"
+dependencies = ["icons", "build-web", "build-server"]
+
+[tasks.build-full]
+description = "完整构建并重新拉取题库数据（需联网或设置 DATASET_DIR）"
+dependencies = ["dataset", "build"]
+
+[tasks.serve]
+description = "以 release 服务器托管 dist/：http://127.0.0.1:8080"
+dependencies = ["build-web"]
+command = "cargo"
+args = ["run", "-p", "ham-web-server", "--release"]
+env = { DIST_DIR = "${DIST_DIR}", HOST = "127.0.0.1", PORT = "8080" }

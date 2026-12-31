@@ -935,8 +935,9 @@ for (const locale of LOCALES) {
           readoutCols: cols(".md-readout-band"),
           readoutSize: cs(".md-readout-band b").fontSize,
           readoutPad: cs(".md-readout-band > div").padding,
-          readoutBorder3: cs(".md-readout-band > div:nth-child(3)").borderLeftWidth,
-          readoutBorderTop3: cs(".md-readout-band > div:nth-child(3)").borderTopWidth,
+          readoutColRule: cs(".md-readout-band").columnRuleWidth,
+          readoutRowRule: cs(".md-readout-band").rowRuleWidth,
+          readoutCellBorder: cs(".md-readout-band > div:nth-child(3)").borderLeftWidth,
           linkReadCols: cols(".md-mw-link-read"),
           axisPad: cs(".md-mw-axis").padding,
           axisMargin: cs(".md-mw-axis").marginTop,
@@ -993,8 +994,9 @@ for (const locale of LOCALES) {
       expect(layout.readoutCols, `${tag} 读数带列数`).toBe(width >= 720 ? 4 : 2);
       expect(layout.readoutSize, `${tag} 读数带数字`).toBe(width < 480 ? "22px" : "24px");
       expect(layout.readoutPad, `${tag} 读数格内距`).toBe(width < 480 ? "8px" : "8px 14px");
-      expect(layout.readoutBorder3, `${tag} 第 3 格左边框`).toBe(width < 720 ? "0px" : "1px");
-      expect(layout.readoutBorderTop3, `${tag} 第 3 格上边框`).toBe(width < 720 ? "1px" : "0px");
+      expect(layout.readoutColRule, `${tag} 读数带列间线`).toBe("1px");
+      expect(layout.readoutRowRule, `${tag} 读数带行间线`).toBe("1px");
+      expect(layout.readoutCellBorder, `${tag} 第 3 格不再用左边框`).toBe("0px");
       expect(layout.linkReadCols, `${tag} 链路读数格列数`).toBe(width < 480 ? 1 : 3);
       expect(layout.axisPad, `${tag} 频率尺内距`).toBe(width < 640 ? "8px 8px 4px" : "8px 12px 4px");
       expect(layout.axisMargin, `${tag} 频率尺上距`).toBe(width < 640 ? "8px" : "12px");

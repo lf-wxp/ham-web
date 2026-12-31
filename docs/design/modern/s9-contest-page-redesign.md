@@ -1,15 +1,16 @@
 # S9 · 通联竞赛页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/contest` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/contest` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_contest`（`docs/design/modern/s9/src/pages/pg_contest.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ct-*` 段 +
-> `docs/design/modern/s9/src/core.js` 的 `OVR-/contest` + `docs/design/modern/s9/src/constants.js` 的 `PROMOTED_PAGE_BOARDS` 登记），
-> **产品页未改**（`crates/app/src/pages/contest/` 仍是「页头 + 四张卡片：下一个竞赛 / 未来赛事倒计时 / 全年竞赛日历 / 参赛要点」；
-> 像素风与现代风同样未改）。
+> `docs/design/modern/s9/src/core.js` 的 `OVR-/contest` + `docs/design/modern/s9/src/constants.js` 的 `PROMOTED_PAGE_BOARDS` 登记）。
+> **产品落地**：2026-12-30 已落成现代风产品页（`crates/app/src/pages/contest/modern/` 14 个文件；像素风保留旧版
+> `crates/app/src/pages/contest/pixel/`），数据移入 `ham_web_core::contest_almanac`；落地记录见 §11，产品审核与修复跟踪见 §12。
+> 下文 §1–§10 保留落板期的产品基线描述（「产品页未改」「常量不在 crates/core」等）作对照，落地后的现状以 §11–§12 为准。
 >
-> **功能基线**：`crates/app/src/pages/contest/{contest_page,countdown_section}.rs` 的**现行全部功能**——
+> **功能基线（落板期）**：`crates/app/src/pages/contest/{contest_page,countdown_section}.rs` 的**现行全部功能**——
 > 页头标题「通联竞赛」/ 副标题「CQ WW · WPX · IARU · ARRL」；「下一个竞赛」按本机月份给出下一站；
 > 「未来赛事倒计时（UTC）」10 个开赛日，每分钟刷新；「全年竞赛日历」7 站，按下一届时间排序；
-> 「参赛要点」5 条。页面常量在 `crates/app` 内（**不在** `crates/core`）；路由外壳在页尾追加
+> 「参赛要点」5 条。页面常量落板期在 `crates/app` 内（**不在** `crates/core`；§11 起已移入 `crates/core/src/contest_almanac.rs`）；路由外壳在页尾追加
 > 「自测 3 题」（`/contest → 操作`，A 类题库）与「相关主题」3 条（竞赛 Cabrillo / 日志与竞赛软件 / 通联实务）。
 > `/contest` 的 `PageSignature` 是 **`Log`**（`crates/core/src/interaction.rs`），注册表图标 `trophy`，分组 `GROUP_OPERATING`；
 > `core::search` 只收录路由入口 1 条，正文未单独入索引；**没有** `ProvenanceNote`、页内搜索、筛选、排序、收藏、详情、
@@ -479,10 +480,10 @@
 | 契约项 | 内容 | 来源 / 判定 | 状态 |
 | --- | --- | --- | --- |
 | 页面身份 | `/contest` · 通联竞赛 · 通联 · 活动 · 签名 `log` | `crates/core/src/registry.rs` / `interaction.rs` | 已登记 |
-| 下一站 | 7 站 × 3 字段 + `start[]` | `contest_page.rs::CONTESTS` | 静态数据 |
+| 下一站 | 7 站 × 3 字段 + `start[]` | `contest_almanac.rs::CONTESTS` | 静态数据 |
 | 按月判定 | 第一个 ≥ 本月的 `start` 月；跨年回到第一站 | `months_until()` | 本机月份 |
-| 最近开赛日 | 10 个开赛日：名称 / 月 / 日 / 说明 | `countdown_section.rs::UPCOMING` | 静态数据 |
-| 倒计时 | UTC 目标 − 此刻；≤ 0 → 已开赛 | `Date.UTC` + 60 秒刷新 | 实时派生 |
+| 最近开赛日 | 10 个开赛日：名称 / 月 / 日 / 说明 | `contest_almanac.rs::UPCOMING` | 静态数据 |
+| 倒计时 | UTC 目标 − 此刻；≤ 0 → 已开赛 | `utc_start_ms` + 60 秒刷新 | 实时派生 |
 | 全年竞赛 | 7 站；按 `(wait, month)` 稳定排序 | `CONTESTS` + `months_until()` | 静态数据 |
 | 季度分组 | Q1–Q4，只按下一届所在月 | 设计板派生 | 派生 |
 | 赛季轨道 | 12 个月 / 10 个开赛月 / 8 个有赛月份 | `CONTESTS.start` 并集 | 派生 |
@@ -495,7 +496,7 @@
 | 写入边界 | 不写 URL / 不落盘 / 不发请求 | 只读本机月份与 UTC 时钟 | 只读 |
 
 **不引用**：`crates/core/src/contest.rs` 的记分模板、乘数、场次存档与 Cabrillo 导入——那是 `/contest-log` 与
-`/cabrillo` 的能力，不属于本页。`crates/app` 的页面常量不在 `crates/core`，所以本页数据契约以 app 源码为准。
+`/cabrillo` 的能力，不属于本页。落板期页面常量在 `crates/app`；§11 落地时已移入 `crates/core/src/contest_almanac.rs`，本页数据契约以该 core 源表为准。
 
 ### 8.2 落板文件
 
@@ -556,10 +557,93 @@
 
 ---
 
+<a id="landing"></a>
+## 11. 产品落地（2026-12-30）
+
+> 现代风按本设计板落地；像素风保留旧版「页头 + 四张卡片」，两套共用同一份 core 数据与派生函数。
+
+### 11.1 落地文件
+
+| 层 | 文件 | 内容 |
+| --- | --- | --- |
+| core | `crates/core/src/contest_almanac.rs` | 7 站 `CONTESTS` / 10 个开赛日 `UPCOMING` / 5 条 `CONTEST_TIPS` + `CONTEST_RAIL`（轨道短名）/ `CONTEST_TIP_TAGS`（摘词）；`months_until` / `schedule` / `quarter_of` / `start_month_count` / `event_months` / `blank_months` / `days_from_civil` / `utc_start_ms` / `countdown` / `utc_hhmm` / `MONTH_ABBR` / `month_abbr`；11 条单测（计数、按月判定与跨年、稳定排序、四季度覆盖、UTC 日期与倒计时、`HH:MM`、缩写、日期有序） |
+| 现代风 | `crates/app/src/pages/contest/modern/{mod,page,head,structure,next_panel,gate,rail_panel,start_list_panel,start_row,roster_panel,roster_card,notes_panel,labels,tests}.rs`（14 个文件） | 页头（`ModernInstrumentHead` + 赛历结构牌）→ 01 下一个竞赛 + 最近开赛日 → 02 赛季轨道 → 03 发令表 → 04 全年竞赛 → 05 参赛要点；一文件一组件；`labels.rs` 文案与派生；`tests.rs` 词条、计数与读数单测 |
+| 像素风 | `crates/app/src/pages/contest/pixel/{mod,page,countdown_section}.rs` | 旧版四张卡片原样保留，数据改读 `ham_web_core::contest_almanac`；`mod.rs` 按 `is_modern_at_mount()` 派发 |
+| 样式 | `crates/app/style/modern/kit/114-contest.css` + `kit.css` 导入 | `.md-ct-*` 页面专属类（83 个 + 共享页头名单里的 `.md-ct-title-en`）；`09-page-head.css` / `12-instrument.css` / `interaction.css` 的共享页面名单追加 `.md-ct-page`（与 `.md-chm-page` 同列） |
+| 文案 | `data/i18n/{zh,en,es}/knowledge.json` | 60 条 `knowledge.ct-*`（含 9 条月份名与 `knowledge.ct-first-flag-short`；7 / 9 / 12 月复用 `contest.july` / `contest.september` / `contest.december`；`knowledge.ct-quarter-count` 英 / 西语带单复数）；其余复用 `contest.*` / `common` / `exam.formula-item-count` / `knowledge.qcode-alias-sep` / `knowledge.bn-readout-tips`；英 / 西语的 `contest.next` / `contest.this-month-with-name` 补「month / mes」 |
+| 门禁 | `docs/ui/modern-classes.md`、`docs/ui/modern.md` §4.3、`docs/engineering/performance.md` §2、`docs/README.md`、`e2e/tests/contest_modern.spec.ts` | 类名索引 `md-ct` 组（84 类，总 7431）；页面条目、占位实测与设计文档索引同步 |
+
+### 11.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `LOCAL MONTH · 本机月份` / `SIG · LOG`；结构牌头部「静态」与来源说明（`7 站取 CONTESTS；…`）；01 面板头「静态快照 · 2026-01-05 08:00 UTC」；五块面板的 `F.note` 数据来源 / 派生说明；改版对照、版式状态、数据契约、族级参考与页尾位置整块。
+- **改写为读者语言**：01 左卡口径说明「下一站只按月判定：取第一个不早于本月的开赛月，跨年回到第一站。」、01 脚注「下一站按本机月份判定，最近开赛日按 UTC 日期判定，两套读数不互相改写。」、闸门说明「按最近开赛日与此刻 UTC 计算，每分钟刷新；刻度条只表示月份位置。」、轨道脚注「轨道只表达「哪个月有赛」，不表达日期、时长、报名或成绩。」、季度脚注（季度分组 + 12 格读法「不表示持续时间」）、要点脚注「摘词只作索引，完整说明以正文为准。」。
+- **改写**：面板 meta 只留可读计数（02 `12 个月 · 8 个月有赛事 · 10 个开赛月`、03 `10 个开赛日 · 每分钟刷新`、04 `7 站 · 按下一届所在季度`、05 `5 条`）；04 的「稳定排序」不给读者看。
+
+### 11.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `≥1100 / 1025–1099 / 721–1024 / 641–720 / 481–640 / ≤480` 归一到产品五档 ：`≥1024`（页头左右、01 双栏、12 列轨道、4 列季度、2 列要点）/ `<1024`（页头纵排 + 结构牌铺满整宽、01 单列、轨道 6 列 × 2 行、季度 2 列）/ `<900`（发令表列宽收窄）/ `<720`（轨道 3 列 × 4 行、发令表单行卡、季度与要点单列）/ `<480`（标题 24px、站名 24px、读数 30 / 14px、要点编号 + 摘词一行）。
+2. **中文唯一性带来的措辞**：中文反向索引要求释义唯一，「下一站」已被 `rpg.next-quest` 占用 → 独立旗标 / 图例 / 卡片旗标用「下一场」；「时」/「{} 站」已被占用 → 倒计时单位用「个小时」、季度计数用「{} 场」（英 / 西语分别为 `d` / `h` 与单复数 `contest(s)` / `concurso(s)`）。
+3. **中文小字 12px 起**：轨道月份旗标、季度月份 / 计数、卡片等待 / 开赛月、发令表描述 / 单位 / 标记、要点 tag 与说明等含汉字的小字抬到 `--md-text-xs`（12px）；纯编号、英文微标（序号、`FEB`、轨道短名 chip）保持设计 9–10px。
+4. **面板正文内距**：01 / 04 走 `ModernPanel` 默认正文（14px 四向内距，不写 `flush=true`）；02 / 03 / 05 为全宽列表 / 分隔线走 `flush=true`，脚注统一 `ModernPanelFoot`（02 / 03 / 05 用 `Divided`）。设计板 `14px` 页面内距不再重复加。
+5. **无障碍**：无 role 的 `div` 不挂 `aria-label`（结构牌用 `role="group"`；最近开赛日与发令表读数的完整读屏句走 `sr-only`，可见读数 `aria-hidden`）；轨道 `<ol>` 带读屏名、月份格 `aria-label` 含月份 / 标记 / 开赛站全名；12 格刻度条、图例圆点 `aria-hidden`。
+6. **首屏与 `Deferred`**：页头、01、02 首帧同步挂载（02 在 1440×1000 下部分可见）；03 / 04 / 05 各包一层 `Deferred`，占位 `40rem` / `24rem` / `15rem` 取三语 × 10 档实测下限（654.2 / 391.7 / 250.2px），实测记录见 `docs/engineering/performance.md` §2。04 季度列间的 1px 分隔线改用 `column-rule`（列间隙 `--md-space-4`），`<720` 单列改用 `row-rule`（行间隙 `--md-space-3`），不再用单元格 border 凑线，季度列内距归零。
+7. **数据迁移**：7 站 / 10 个开赛日 / 5 条要点与按月判定、UTC 倒计时、季度分组从 `crates/app` 移入 `ham_web_core::contest_almanac`，像素风与现代风共用；`UPCOMING` 仍按当前 UTC 年推算、显示「已开赛」不改写为下一届。
+8. **月份名**：轨道月份格使用 12 个月完整名称（`knowledge.ct-month-*`，7 / 9 / 12 月复用 `contest.*`），发令表 `FEB` 等仪器字仍用 `MONTH_ABBR`。04 卡片顶部与底部的月份都不补零（`2 月`，英 / 西语 `Month 2`）；设计板 `pg_contest.js` 的卡片头同步去掉 `no()` 补零。
+
+### 11.4 验证
+
+- `cargo test -p ham-web-core contest_almanac`：11 passed。
+- `cargo test -p ham-web-app pages::contest`：8 passed（`modern::tests` 词条、计数、读数、月份名）。
+- `cargo clippy -p ham-web-core -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo make i18n-pack`：生成 `public/data/i18n/{en,es}.json` 含 `knowledge.ct-*`；`cargo make i18n-check` 与 `knowledge-i18n-check` 见最终门禁（`cargo make ci`）。
+- `cargo make check-ui` / `cargo make check-structure`：通过（类名索引 `md-ct` 84 类，总 7431；一文件一组件、断点白名单、圆角阶梯、文档内链）。
+- `e2e/tests/contest_modern.spec.ts`（`E2E_BASE_URL=http://127.0.0.1:3000`）：**13 passed**（44s）——快照时点（2026-01-05 08:00 UTC）页头 + 五块面板逐字断言、12 月本月态与 10 个开赛日全部已开赛、原地切换三语、三语 × 9 档宽度（1440–320）零溢出 / 零裁切 / 列数与字号阶梯 / 汉字小字 ≥12px、首帧页头 + 01 + 02 同步与 03–05 `Deferred` 分批挂载（占位 640 / 400 / 240px 不高于实高）、深 / 浅色 × 桌面 / 手机 + 西语 axe 零违规、像素风旧版冒烟、设计期说明泄漏检查。
+- `cargo make ci`（2026-12-30）：通过（fmt-check、clippy、全仓 test、i18n-pack、static-checks、release 前端构建、size-check）。体积：主包 wasm br 3,613,694 B（上限 3,650,000，余量 36,306 B）、样式表 br 182,584 B（上限 183,000，余量 416 B）、JS 胶水 br 16,841 B、`sw.js` br 5,317 B；`perf-budget.json` baseline 与 `docs/engineering/performance.md` §5.2 已同步。
+- 审核修复后复测（2026-12-31）：见 §12.2（`contest_modern.spec.ts` 13 passed、现代风定向 `mobile_overflow` / `i18n_layout` 各 3 passed、`cargo make ci` 通过并同步终检体积与基线）。
+
+<a id="refactory-review"></a>
+## 12. 产品审核与修复跟踪（2026-12-31）
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 结构与文案 | 通过 | `contest_modern.spec.ts` 三语逐字断言页头 + 五块面板、双口径下一站、12 月本月态与 10 个开赛日全部已开赛；`s9-` 类名 0、页内按钮 / 链接 0 |
+| 设计期文案清理 | 通过 | 页头签名徽标、结构牌「静态」与来源说明、01 快照标签、五块面板设计脚注与版式 / 契约 / 族级面板均未进产品；页面文本扫描 0 命中；中央清理清单已补 `/contest` 行（§12.1 CT-2） |
+| 无障碍 | 通过 | 面板 `aria-labelledby` 配对；读数 `sr-only` + 可见读数 `aria-hidden`；结构牌 `role="group"`；轨道 `<ol aria-label>` + 月份格 `aria-label`；axe 5 组 0 违规 |
+| 三语与响应式 | 通过 | zh / en / es × 9 档（1440–320）零溢出 / 零裁切；面板 meta `<720` 折行；汉字小字 ≥12px；`mobile_overflow` / `i18n_layout` 现代风定向 `/contest` 各 3 passed |
+| 性能 | 通过 | 首屏页头 + 01 + 02 同步，03–05 `Deferred`（占位 640 / 384 / 240px ≤ 三语 10 档实测下限 654.2 / 391.7 / 250.2px）；`CtGate` / `CtStartRow` 每卡 / 每行一个 `Memo` 倒计时读数，无循环动画 / 存储 / 请求 |
+| 安全 | 通过 | 纯只读视图；Leptos 转义输出、无 `inner_html`、无 URL / 存储写入、无运行期 panic 路径 |
+| 门禁 | 见 §12.2 | `cargo make ci` 与受影响 e2e |
+
+### 12.1 未提交变更审核与全面修复（2026-12-31）
+
+> 范围：未提交的全部变更（含暂存区）；对照 `pg_contest.js`、`page-specific.css` 的 `.s9-ct-*` 段、`AGENTS.md`、`modern.md` §5.3、`modern-classes.md`、`s9-product-copy-cleanup.md`。审核结论：设计还原、文案清理、三语 / 响应式 / axe / 性能与核心逻辑达标，无 P1；P2 全部是文档同步与跟踪项，P3 为未登记偏离、英西语文案与重复计算。
+
+| 编号 | 级别 | 问题 | 位置 | 修复 / 状态 |
+| --- | --- | --- | --- | --- |
+| CT-1 | P2 · 文档同步 | `performance.md` §5.1 实测表仍是上一页旧基线（3,605,964 / 181,119 / 16,823），与 `perf-budget.json` 及 §5.2 新记录矛盾；§5.2 记录写「16 个文件」 | `docs/engineering/performance.md` §5.1、§5.2 | **已修复**：§5.1 同步本次终检数字与余量（见 §12.2）；文件数改 14；§5.2 记录占位改 40rem / 24rem / 15rem |
+| CT-2 | P2 · 文档跟踪 | `s9-product-copy-cleanup.md` §2 逐页清单缺 `/contest` 行 | `docs/design/modern/s9-product-copy-cleanup.md` §2 | **已修复**：补通联竞赛行（删除项 / 改写项 / 保留读图提示） |
+| CT-3 | P2 · 文档跟踪 | 本页顶部「性质」块、§8.1、附录仍写「产品页未改」「常量不在 crates/core」并引用已删除的 `contest_page.rs` / `countdown_section.rs` | 本页顶部、§8.1、附录 | **已修复**：顶部标注产品落地并指向 §11–§12（§1–§10 保留落板期基线）；§8.1 来源改 `contest_almanac.rs`；附录改 `modern/` / `pixel/` / `contest_almanac.rs` |
+| CT-4 | P3 · 未登记偏离原型 | 面板头 meta 折行只在 `<480` 生效，设计板是 `≤720`（`page-specific.css` 的 `@media (max-width: 720px)`） | `114-contest.css`、`contest_modern.spec.ts` | **已修复**：规则移到 `<720`（设计板等值点归一），e2e `metaBasis` 断言改 `<720`；三语 9 档版式复测通过 |
+| CT-5 | P3 · 未登记偏离原型 | 移动端日期旁小标签与行尾标记同为「最近开赛」，设计板是「最近」 | `start_row.rs`、三语词条、`tests.rs` | **已修复**：新增 `knowledge.ct-first-flag-short`（zh「最近一场」/ en `Next` / es `Próximo`；中文唯一性约束下不复用 `progress.trend-recent`）；行尾标记保留「最近开赛」 |
+| CT-6 | P3 · i18n 文案 | 英西语卡片头 `Month 02` 与底部 `Month 2` 补零不一致；`contest.next` / `this-month-with-name` 英西语只有 `(2)` 缺月份词 | `labels.rs`、`roster_card.rs`、`pg_contest.js`、`data/i18n/{en,es}/contest.json` | **已修复**：卡片头与底部月份统一不补零（设计板 `pg_contest.js` 同步去 `no()`）；英 / 西语模板补 `month` / `mes`；单测与 e2e 同步 |
+| CT-7 | P3 · 性能 | `CtGate` 12 格刻度 × 2 闭包 + 读数 / 读屏句每跳调用 `countdown` 27 次；`CtStartRow` 每行 4–5 次 | `gate.rs`、`start_row.rs`、`labels.rs` | **已修复**：每卡 / 每行一个 `Memo` 倒计时读数，刻度 / 状态 / 标记 / 读屏 / 可见读数共享；`labels.rs` 读数辅助函数改收 `Countdown` |
+| CT-8 | P3 · 规范 | `Makefile.toml` → `make/*.toml` 拆分与 `readme_check.rs` 改造夹在页面重构同一变更里 | `Makefile.toml`、`make/*.toml`、`crates/tools/src/readme_check.rs` | **已核对并保留**：138 个任务名与任务体逐字一致（仅分节注释变化）；`cargo make --list-all-steps`、`readme-check` 与原 12 条单测通过；建议提交时拆成独立 commit |
+| CT-9 | P3 · 验证缺口 | 现代风全站审计（`mobile_overflow` / `i18n_layout`）现已覆盖新 `/contest`，初版仅为全量运行 | `e2e` | **已定向复测**：`E2E_UI_STYLE=modern MOBILE_ONLY=/contest` 3 passed、`I18N_ONLY=/contest` 3 passed |
+
+### 12.2 终检记录（2026-12-31）
+
+- 审核修复后复测：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`、`cargo make i18n-pack` / `i18n-check`（10,901 条 × 三语一致）、`cargo make readme-check`、`cargo make knowledge-i18n-check`、`cargo make e2e-check` 通过。
+- `cargo test -p ham-web-core --lib contest_almanac`：11 passed；`cargo test -p ham-web-app pages::contest`：8 passed；`cargo clippy -p ham-web-core -- -D warnings` 与 `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/contest_modern.spec.ts`：**13 passed**（50.1s，含三语 9 档版式、meta `<720` 折行、卡片月份不补零、「最近一场」短标签、占位 640 / 384 / 240px 与 axe 5 组）；`E2E_UI_STYLE=modern MOBILE_ONLY=/contest` 与 `I18N_ONLY=/contest` 各 3 passed。
+- 三语 × 10 档（1440 / 1280 / 1024 / 900 / 720 / 640 / 480 / 390 / 360 / 320px）复测面板最低高度：03 654.2px、04 391.7px、05 250.2px（均为中文 1440），占位 640 / 384 / 240px 仍低于实测下限。
+- `cargo make ci`（2026-12-31，958.4s）：通过（fmt-check、全仓 clippy / test、i18n-pack、static-checks、release 前端构建、size-check 68 项均在预算内）；终检体积：主包 wasm raw 18,966,949 B / br 3,611,189 B（上限 3,650,000，余 38,811 B ≈ 1.06%）、样式表 br 183,114 B（上限 185,000，余 1,886 B ≈ 1.02%）、JS 胶水 br 16,837 B、`sw.js` br 5,333 B；`perf-budget.json` baseline 与 `docs/engineering/performance.md` §5.1 / §5.2 已同步到该产物。
+
 ## 附：关键源码
 
-- `crates/app/src/pages/contest/contest_page.rs`（7 站 / 5 条要点 / 下一个竞赛）
-- `crates/app/src/pages/contest/countdown_section.rs`（10 个开赛日 / 60 秒刷新 / 已开赛）
+- `crates/core/src/contest_almanac.rs`（7 站 / 10 个开赛日 / 5 条要点与按月判定 / 倒计时 / 季度派生）
+- `crates/app/src/pages/contest/modern/`（现代风 14 个文件：页头 / 01–05 / 文案派生 / 单测）
+- `crates/app/src/pages/contest/pixel/`（像素风旧版四张卡片，共用 core 数据）
+- `crates/app/style/modern/kit/114-contest.css`（`.md-ct-*` 样式分片）
 - `docs/design/modern/s9/src/pages/pg_contest.js`（本设计板）
 - `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ct-*` 段
 - `docs/design/modern/s9/src/core.js` 的 `S9.ROUTE_DATA_OVERRIDES['/contest']`

@@ -2491,4 +2491,14 @@
       height: auto;
     }
   }
+  /* ---------- Gap Decorations 降级：码表两栏回到左栏边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-morse-letter-cols {
+      column-gap: 0;
+    }
+
+    .md-morse-letter-col + .md-morse-letter-col {
+      border-left: 1px solid var(--md-border);
+    }
+  }
 }

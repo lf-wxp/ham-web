@@ -1,0 +1,110 @@
+# 只读静态守卫、文案校验与数据来源戳核对（check / ci 的组成部分）
+#
+# 由根 Makefile.toml 通过 extend 引入，不单独运行。
+
+[tasks.check-ui]
+description = "界面规范守卫：已失效的圆角类、原生表单控件、类名工厂残留、模糊/渐变等「应为 0」的机械条目（只读，见 docs/ui/pixel.md §11）"
+# 与 i18n-check 同理不用 --release：只是扫源码文本。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-ui"]
+
+[tasks.check-structure]
+description = "结构与架构守卫：一文件一组件、页面手写吸顶偏移、组件体里订阅风格信号、散落 alert()、core 碰浏览器 API、crate 反向依赖、panic 宏、知识库译文词典挂载、现代风隔离 / 样式门禁 / 断点白名单 / 类名索引、弹层三件套、文档内链（只读，逐项见 docs/engineering/code-quality.md「机械守卫」）"
+# 与 i18n-check 同理不用 --release：只是扫源码文本。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-structure"]
+
+[tasks.pixel-check]
+description = "校验像素风生成物：调色板文字色阶与每个配色方案对比度达标，热力格子文字对比度与档位区分度达标，指示灯亮灭对比度达标，schemes.css 与方案表一致（只读）"
+# 与 i18n-check 同理不用 --release：只是算几个对比度，debug 构建即可。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "pixel-check"]
+
+[tasks.press-check]
+description = "校验设计板 PIXEL PRESS 生成物：逐页样式与 S9 源一致、清单 / 页面文件 / 逐页文档 / 配色清单互相对得上（只读；需要 node，不需要构建）"
+# 生成物不同步时在这里红；修法是 `cargo make press-build`（等同 node …/press.mjs build）。
+command = "node"
+args = ["docs/design/pixel/press/tools/press.mjs", "check"]
+
+[tasks.i18n-pack]
+description = "生成运行时语言包 public/data/i18n/{lang}.json（非内嵌域译文，前端启动时按语言拉取）"
+# 与 i18n-check 同理，刻意不用 --release：这只是读写 JSON，debug 构建就够；
+# 而它挂在 `dev` / `dev-full` / `trunk-build` 的依赖链上，用 release 会连带编译
+# 整条 release 依赖链（开发时白等几分钟）。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "i18n-pack"]
+
+[tasks.data-sync-check]
+description = "数据产物来源戳的离线一致性（产物有无戳、依赖摘要是否与现状一致；不联网）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-data-sync"]
+
+[tasks.data-stamp]
+description = "给已存在的旧产物补写来源戳（内容不动；之后由各生成任务写入真实戳）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "stamp-data"]
+
+[tasks.data-freshness]
+description = "比对数据产物与上游是否有更新（需联网；连不上只报告，退出码 0）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--release", "--", "check-data-freshness"]
+
+[tasks.data-staleness]
+description = "人工转录的外部事实（法规 / 器材实测 / 磁环 / 成本档位）多久没复核了（离线；超过 6 个月只告警，日期读不出来 / 在未来才失败）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-data-staleness", "--warn-only"]
+
+[tasks.data-staleness-strict]
+description = "同 data-staleness，但超过 6 个月也判失败（周检 / 人工复核用，不进 check）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-data-staleness"]
+
+[tasks.data-sync]
+description = "拉取上游并重新生成全部外部数据（dxcc + dxcc-map + cn-map + dataset，需联网）"
+dependencies = ["dxcc", "dxcc-map", "cn-map", "dataset"]
+
+[tasks.e2e-check]
+description = "e2e 覆盖对账：coverage-targets.json 的每条核心旅程必须在 e2e/tests 的 spec 里**唯一**命中（零命中 = 失去用例，多命中 = grep 有歧义）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-e2e"]
+
+[tasks.readme-check]
+description = "README 对账：Worker 数量、build-*-worker 任务清单、路由数、docs 链接与章节引用必须与代码一致"
+# 与 e2e-check 同理不用 --release：只读几个文本文件。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-readme"]
+
+[tasks.i18n-check]
+description = "校验 data/i18n/ 词典（重复 key、占位符、死条目）与运行时语言包新鲜度，并统计文案覆盖率"
+# 不用 --release：这只是解析文本，debug 构建即可，省掉整条依赖链的 release 编译。
+# 注意：与 `dev-full` 同时跑会争用 target/ 构建锁，见 README「常见问题」。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-i18n"]
+
+[tasks.i18n-dynamic-calls]
+description = "列出数据驱动的调用点（`t(变量)` / `tf(label, …)`：取值来自数据表，静态扫描看不到；译文覆盖已由 i18n-check 的「界面中文都有译文」守住）"
+# 与 i18n-check 同理不用 --release：只是扫源码文本。
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "check-i18n", "--dynamic-calls"]
+
+[tasks.i18n-plural-candidates]
+description = "导出复数候选骨架（tf/tp 调用且中文带数量占位符的文案）→ tmp/plural-candidates-en.json"
+# 换语言：`cargo make i18n-plural-candidates -- --lang es`（CLI 参数覆盖上面的默认）
+command = "cargo"
+args = [
+  "run",
+  "-q",
+  "-p",
+  "ham-web-tools",
+  "--",
+  "check-i18n",
+  "--plural-candidates",
+  "tmp/plural-candidates-en.json",
+  "--lang",
+  "en",
+]
+
+[tasks.knowledge-i18n-check]
+description = "校验知识库正文译文：中文原文作 key，源码改过句子后译文即失效（静默回退中文）"
+command = "cargo"
+args = ["run", "-q", "-p", "ham-web-tools", "--", "knowledge-i18n-check"]
