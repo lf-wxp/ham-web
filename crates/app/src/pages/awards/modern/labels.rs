@@ -11,7 +11,7 @@ use ham_web_core::awards::{
   issuer_groups, numeric_award_count, object_count, quota_award_count,
 };
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{excerpt_key, t, tf, tp};
 
 /// 两位编号（序号、段数等）。
 pub(super) fn pad2(n: usize) -> String {
@@ -113,20 +113,14 @@ pub(super) const NOTE_KEYS: [(&str, &str); 3] = [
   ("按机构规定", "knowledge.aw-note-quota"),
 ];
 
-fn lookup(entries: &'static [(&'static str, &'static str)], value: &str) -> Option<&'static str> {
-  entries
-    .iter()
-    .find_map(|&(name, key)| (name == value).then_some(key))
-}
-
 /// 计数对象词条键；未知取值返回 `None`（由调用方回落 core 原文，不冒充首条）。
 pub(super) fn object_key(object: &str) -> Option<&'static str> {
-  lookup(&OBJECT_KEYS, object)
+  excerpt_key(&OBJECT_KEYS, object)
 }
 
 /// 门槛口径词条键；未知取值返回 `None`。
 pub(super) fn note_key(note: &str) -> Option<&'static str> {
-  lookup(&NOTE_KEYS, note)
+  excerpt_key(&NOTE_KEYS, note)
 }
 
 /// 计数对象的本地化名称；映射未覆盖时回落 core 原文。

@@ -287,6 +287,19 @@ pub(crate) fn pair(left: &str, right: &str) -> String {
   tf("common.pair", &[left, right])
 }
 
+/// 摘词映射：把 `crates/core` 元数据里的中文摘词对到界面词条键。
+///
+/// 未登记返回 `None`，由调用方回落 core 原文；core 新增摘词时先落回原文，
+/// 各页单测再要求每个摘词都在映射表里登记。
+pub(crate) fn excerpt_key(
+  entries: &'static [(&'static str, &'static str)],
+  value: &str,
+) -> Option<&'static str> {
+  entries
+    .iter()
+    .find_map(|&(name, key)| (name == value).then_some(key))
+}
+
 /// 带数量的翻译：按 CLDR 复数类别选词形变体，再替换占位符。
 ///
 /// `count` **单独传、不占 `args`**：决定复数的量未必是第一个占位符

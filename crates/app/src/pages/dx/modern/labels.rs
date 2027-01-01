@@ -10,7 +10,7 @@ use ham_web_core::dx::{
 };
 use ham_web_core::text::format_two_digits;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{excerpt_key, t, tf, tp};
 
 /// 页头三读数中的一格。
 pub(super) struct HeadFact {
@@ -172,7 +172,7 @@ pub(super) const CONCEPT_KEY_KEYS: [(&str, &str); 2] = [
 
 /// 概念读法键译文；未登记时回落 core 原文。
 pub(super) fn concept_key_text(key: &str) -> String {
-  lookup(&CONCEPT_KEY_KEYS, key).map_or_else(|| key.to_owned(), t)
+  excerpt_key(&CONCEPT_KEY_KEYS, key).map_or_else(|| key.to_owned(), t)
 }
 
 /// 要点标签（core 原文中文）→ 三语词条键（能复用既有词条的复用）。
@@ -185,7 +185,7 @@ pub(super) const TIP_TAG_KEYS: [(&str, &str); 4] = [
 
 /// 要点标签译文；未登记时回落 core 原文。
 pub(super) fn tip_tag_text(tag: &str) -> String {
-  lookup(&TIP_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
+  excerpt_key(&TIP_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
 }
 
 /// 要点读法键（core 原文中文）→ 三语词条键。
@@ -198,7 +198,7 @@ pub(super) const TIP_KEY_KEYS: [(&str, &str); 4] = [
 
 /// 要点读法键译文；未登记时回落 core 原文。
 pub(super) fn tip_key_text(key: &str) -> String {
-  lookup(&TIP_KEY_KEYS, key).map_or_else(|| key.to_owned(), t)
+  excerpt_key(&TIP_KEY_KEYS, key).map_or_else(|| key.to_owned(), t)
 }
 
 /// 要点动作（core 原文摘录）→ 三语词条键。
@@ -214,7 +214,7 @@ pub(super) const TIP_ACTION_KEYS: [(&str, &str); 4] = [
 
 /// 要点动作译文；未登记时回落 core 原文。
 pub(super) fn tip_action_text(action: &str) -> String {
-  lookup(&TIP_ACTION_KEYS, action).map_or_else(|| action.to_owned(), t)
+  excerpt_key(&TIP_ACTION_KEYS, action).map_or_else(|| action.to_owned(), t)
 }
 
 /// 边界标签（core 原文「禁止 / 条件」）→ 三语词条键。
@@ -225,7 +225,7 @@ pub(super) const BOUNDARY_LABEL_KEYS: [(&str, &str); 2] = [
 
 /// 边界标签译文；未登记时回落 core 原文。
 pub(super) fn boundary_label_text(label: &str) -> String {
-  lookup(&BOUNDARY_LABEL_KEYS, label).map_or_else(|| label.to_owned(), t)
+  excerpt_key(&BOUNDARY_LABEL_KEYS, label).map_or_else(|| label.to_owned(), t)
 }
 
 /// 边界句（core 原文摘录）→ 三语词条键。
@@ -238,11 +238,5 @@ pub(super) const TIP_BOUNDARY_KEYS: [(&str, &str); 4] = [
 
 /// 边界句译文；未登记时回落 core 原文。
 pub(super) fn tip_boundary_text(boundary: &str) -> String {
-  lookup(&TIP_BOUNDARY_KEYS, boundary).map_or_else(|| boundary.to_owned(), t)
-}
-
-fn lookup(entries: &'static [(&'static str, &'static str)], value: &str) -> Option<&'static str> {
-  entries
-    .iter()
-    .find_map(|&(name, key)| (name == value).then_some(key))
+  excerpt_key(&TIP_BOUNDARY_KEYS, boundary).map_or_else(|| boundary.to_owned(), t)
 }

@@ -10,7 +10,7 @@ use ham_web_core::iota::{
 };
 use ham_web_core::text::format_two_digits;
 
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{excerpt_key, t, tf, tp};
 
 /// 一条概念的编号行：`01 / 05 · THE PROGRAM`。
 pub(super) fn concept_no_text(index: usize) -> String {
@@ -127,7 +127,7 @@ pub(super) const REGION_KEYS: [(&str, &str); 2] = [("亚洲", "log.asia"), ("大
 
 /// 洲名译文；未登记时回落 core 原文。
 pub(super) fn region_text(region: &str) -> String {
-  lookup(&REGION_KEYS, region).map_or_else(|| region.to_owned(), t)
+  excerpt_key(&REGION_KEYS, region).map_or_else(|| region.to_owned(), t)
 }
 
 /// 角色摘词（core 原文中文）→ 三语词条键。
@@ -140,7 +140,7 @@ pub(super) const ROLE_TAG_KEYS: [(&str, &str); 4] = [
 
 /// 角色摘词译文；未登记时回落 core 原文。
 pub(super) fn role_tag_text(tag: &str) -> String {
-  lookup(&ROLE_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
+  excerpt_key(&ROLE_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
 }
 
 /// 要点标签（core 原文中文）→ 三语词条键（能复用既有词条的复用）。
@@ -156,12 +156,12 @@ pub(super) const TIP_MARK_KEYS: [(&str, &str); 1] = [("日志", "radio.log")];
 
 /// 要点标签译文；未登记时回落 core 原文。
 pub(super) fn tip_tag_text(tag: &str) -> String {
-  lookup(&TIP_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
+  excerpt_key(&TIP_TAG_KEYS, tag).map_or_else(|| tag.to_owned(), t)
 }
 
 /// 要点标记译文；未登记时按原样显示。
 pub(super) fn tip_mark_text(mark: &str) -> String {
-  lookup(&TIP_MARK_KEYS, mark).map_or_else(|| mark.to_owned(), t)
+  excerpt_key(&TIP_MARK_KEYS, mark).map_or_else(|| mark.to_owned(), t)
 }
 
 /// 关系链四步（core 原文中文）→ 三语词条键（两枚角色摘词复用角色词条）。
@@ -174,7 +174,7 @@ pub(super) const FLOW_KEYS: [(&str, &str); 4] = [
 
 /// 关系链步骤译文；未登记时回落 core 原文。
 pub(super) fn flow_step_text(step: &str) -> String {
-  lookup(&FLOW_KEYS, step).map_or_else(|| step.to_owned(), t)
+  excerpt_key(&FLOW_KEYS, step).map_or_else(|| step.to_owned(), t)
 }
 
 /// 关系链的 aria-label（四步译文由 core 顺序生成）。
@@ -194,11 +194,5 @@ pub(super) const AWARD_READ_KEYS: [(&str, &str); 4] = [
 
 /// 奖状条读数译文；未登记时回落 core 原文。
 pub(super) fn award_read_text(word: &str) -> String {
-  lookup(&AWARD_READ_KEYS, word).map_or_else(|| word.to_owned(), t)
-}
-
-fn lookup(entries: &'static [(&'static str, &'static str)], value: &str) -> Option<&'static str> {
-  entries
-    .iter()
-    .find_map(|&(name, key)| (name == value).then_some(key))
+  excerpt_key(&AWARD_READ_KEYS, word).map_or_else(|| word.to_owned(), t)
 }

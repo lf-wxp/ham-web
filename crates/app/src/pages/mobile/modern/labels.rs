@@ -10,7 +10,7 @@ use ham_web_core::mobile::{
 };
 
 use crate::data::kt_tracked;
-use crate::i18n::{t, tf, tp};
+use crate::i18n::{excerpt_key, t, tf, tp};
 
 /// 页头计数 1：`4 个核心概念`（复用 `/transceiver` 的计数词条）。
 pub(super) fn concept_count_text() -> String {
@@ -229,64 +229,52 @@ pub(super) const TIP_KEY_ENTRIES: [(&str, &str); 4] = [
   ("/M 陆地 · /MM 海上", "knowledge.mob-tip-key-suffix"),
 ];
 
-/// 在映射表里找词条键；未知取值回落到第一项。
-fn lookup(
-  entries: &'static [(&'static str, &'static str)],
-  value: &str,
-  fallback: &'static str,
-) -> &'static str {
-  entries
-    .iter()
-    .find_map(|&(name, key)| (name == value).then_some(key))
-    .unwrap_or(fallback)
-}
-
 /// 概念落点前段词条键；未知位置回落到第一项。
 pub(super) fn station_where_key(value: &str) -> &'static str {
-  lookup(&STATION_WHERE_ENTRIES, value, STATION_WHERE_ENTRIES[0].1)
+  excerpt_key(&STATION_WHERE_ENTRIES, value).unwrap_or(STATION_WHERE_ENTRIES[0].1)
 }
 
 /// 概念落点后段词条键；未知部件回落到第一项。
 pub(super) fn station_at_key(value: &str) -> &'static str {
-  lookup(&STATION_AT_ENTRIES, value, STATION_AT_ENTRIES[0].1)
+  excerpt_key(&STATION_AT_ENTRIES, value).unwrap_or(STATION_AT_ENTRIES[0].1)
 }
 
 /// 概念卡摘词词条键；未知摘词回落到第一项。
 pub(super) fn concept_key_key(value: &str) -> &'static str {
-  lookup(&CONCEPT_KEY_ENTRIES, value, CONCEPT_KEY_ENTRIES[0].1)
+  excerpt_key(&CONCEPT_KEY_ENTRIES, value).unwrap_or(CONCEPT_KEY_ENTRIES[0].1)
 }
 
 /// 工位位置词条键；未知位置回落到第一项。
 pub(super) fn bay_where_key(value: &str) -> &'static str {
-  lookup(&BAY_WHERE_ENTRIES, value, BAY_WHERE_ENTRIES[0].1)
+  excerpt_key(&BAY_WHERE_ENTRIES, value).unwrap_or(BAY_WHERE_ENTRIES[0].1)
 }
 
 /// 工位关键行词条键；未知关键行回落到第一项。
 pub(super) fn bay_key_key(value: &str) -> &'static str {
-  lookup(&BAY_KEY_ENTRIES, value, BAY_KEY_ENTRIES[0].1)
+  excerpt_key(&BAY_KEY_ENTRIES, value).unwrap_or(BAY_KEY_ENTRIES[0].1)
 }
 
 /// 工位摘词词条键；未知摘词回落到第一项。
 pub(super) fn bay_chip_key(value: &str) -> &'static str {
-  lookup(&BAY_CHIP_ENTRIES, value, BAY_CHIP_ENTRIES[0].1)
+  excerpt_key(&BAY_CHIP_ENTRIES, value).unwrap_or(BAY_CHIP_ENTRIES[0].1)
 }
 
 /// 规则短名词条键；未知短名回落到第一项。
 pub(super) fn tip_short_key(value: &str) -> &'static str {
-  lookup(&TIP_SHORT_ENTRIES, value, TIP_SHORT_ENTRIES[0].1)
+  excerpt_key(&TIP_SHORT_ENTRIES, value).unwrap_or(TIP_SHORT_ENTRIES[0].1)
 }
 
 /// 规则场合前段词条键；未知取值回落到第一项。
 pub(super) fn tip_scene_when_key(value: &str) -> &'static str {
-  lookup(&TIP_WHEN_ENTRIES, value, TIP_WHEN_ENTRIES[0].1)
+  excerpt_key(&TIP_WHEN_ENTRIES, value).unwrap_or(TIP_WHEN_ENTRIES[0].1)
 }
 
 /// 规则场合后段词条键；未知取值回落到第一项。
 pub(super) fn tip_scene_at_key(value: &str) -> &'static str {
-  lookup(&TIP_AT_ENTRIES, value, TIP_AT_ENTRIES[0].1)
+  excerpt_key(&TIP_AT_ENTRIES, value).unwrap_or(TIP_AT_ENTRIES[0].1)
 }
 
 /// 规则关键行词条键；未知关键行回落到第一项。
 pub(super) fn tip_key_key(value: &str) -> &'static str {
-  lookup(&TIP_KEY_ENTRIES, value, TIP_KEY_ENTRIES[0].1)
+  excerpt_key(&TIP_KEY_ENTRIES, value).unwrap_or(TIP_KEY_ENTRIES[0].1)
 }

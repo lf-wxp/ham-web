@@ -11,7 +11,7 @@ use ham_web_core::operating::{
 use ham_web_core::related::RELATED;
 use ham_web_core::topic_quiz::TOPIC_QUIZ_SIZE;
 
-use crate::i18n::{tf, tp};
+use crate::i18n::{excerpt_key, tf, tp};
 
 /// 页头计数 1：`23 条`（复用公式页的通用「{} 条」词条）。
 pub(super) fn item_count_text() -> String {
@@ -153,24 +153,12 @@ pub(super) const GROUND_NAME_ENTRIES: [(&str, &str); 4] = [
   ("电力线", "knowledge.op-gnd-name-power-line"),
 ];
 
-/// 在映射表里找词条键；未知取值回落到第一项。
-fn lookup(
-  entries: &'static [(&'static str, &'static str)],
-  value: &str,
-  fallback: &'static str,
-) -> &'static str {
-  entries
-    .iter()
-    .find_map(|&(name, key)| (name == value).then_some(key))
-    .unwrap_or(fallback)
-}
-
 /// 中继要点短标签词条键；未知短标签回落到第一项。
 pub(super) fn repeater_short_key(value: &str) -> &'static str {
-  lookup(&REPEATER_SHORT_ENTRIES, value, REPEATER_SHORT_ENTRIES[0].1)
+  excerpt_key(&REPEATER_SHORT_ENTRIES, value).unwrap_or(REPEATER_SHORT_ENTRIES[0].1)
 }
 
 /// 接地检查项短名词条键；未知短名回落到第一项。
 pub(super) fn ground_name_key(value: &str) -> &'static str {
-  lookup(&GROUND_NAME_ENTRIES, value, GROUND_NAME_ENTRIES[0].1)
+  excerpt_key(&GROUND_NAME_ENTRIES, value).unwrap_or(GROUND_NAME_ENTRIES[0].1)
 }

@@ -3715,6 +3715,125 @@ pub fn so_doppler_geometry(display_width: f64, display_height: f64) -> SvgFitGeo
   }
 }
 
+// ---------------------------------------------------------------------------
+// DX 远征：页头远征条与 D1 路线图的航线（虚线航迹 + 小飞机 + 终点圆点）
+// ---------------------------------------------------------------------------
+
+/// 远征条航线原始 `viewBox` 宽高（与 `119-dxpedition.css` / 设计板一致）。
+pub const DXPED_STRIP_TRACK_VIEW_WIDTH: f64 = 140.0;
+pub const DXPED_STRIP_TRACK_VIEW_HEIGHT: f64 = 22.0;
+
+/// D1 路线图航线原始 `viewBox` 宽高。
+pub const DXPED_ROUTE_TRACK_VIEW_WIDTH: f64 = 220.0;
+pub const DXPED_ROUTE_TRACK_VIEW_HEIGHT: f64 = 28.0;
+
+/// 航线示意的重绘几何（`viewBox` 坐标系）。
+#[derive(Debug, PartialEq)]
+pub struct DxpedTrackGeometry {
+  pub view_box: String,
+  /// 两点之间的虚线航迹；两端贴住节点，控制点按宽度等比重排。
+  pub path: String,
+  /// 小飞机图元的 `transform`：位置随宽度移动，尺寸与比例不变。
+  pub plane: String,
+  /// 终点圆点的 `cx`（半径与 `cy` 不变）。
+  pub end_x: String,
+}
+
+/// 航线示意的原始几何参数（坐标都在原始 `viewBox` 坐标系里）。
+struct TrackSpec {
+  base_width: f64,
+  base_height: f64,
+  margin: f64,
+  y: f64,
+  ctrl_y: f64,
+  ctrl1: f64,
+  ctrl2: f64,
+  plane_x: f64,
+  plane_y: f64,
+  plane_scale: f64,
+}
+
+fn dxped_track_geometry(
+  display_width: f64,
+  display_height: f64,
+  spec: &TrackSpec,
+) -> DxpedTrackGeometry {
+  let vw = box_view_width(
+    display_width,
+    display_height,
+    spec.base_width,
+    spec.base_height,
+  );
+  let span = (spec.base_width - spec.margin * 2.0).max(1.0);
+  let k = ((vw - spec.margin * 2.0) / span).max(0.0);
+  let x = |base: f64| spec.margin + (base - spec.margin) * k;
+  let path = format!(
+    "M{} {}C{} {} {} {} {} {}",
+    num(spec.margin),
+    num(spec.y),
+    num(x(spec.ctrl1)),
+    num(spec.ctrl_y),
+    num(x(spec.ctrl2)),
+    num(spec.ctrl_y),
+    num(vw - spec.margin),
+    num(spec.y)
+  );
+  // 小飞机原点保持在中线左侧 12（与设计板 `drawDxpLine` 同一口径），只随宽度平移、不缩放。
+  let plane_x = vw / 2.0 - (spec.base_width / 2.0 - spec.plane_x);
+  let plane = format!(
+    "translate({} {}) scale({})",
+    num(plane_x),
+    num(spec.plane_y),
+    num(spec.plane_scale)
+  );
+  DxpedTrackGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(spec.base_height)),
+    path,
+    plane,
+    end_x: num(vw - spec.margin),
+  }
+}
+
+/// 远征条航线：原始 `140 × 22`，小飞机 0.8 倍（`translate(58 0)`）。
+pub fn dxped_strip_track_geometry(display_width: f64, display_height: f64) -> DxpedTrackGeometry {
+  dxped_track_geometry(
+    display_width,
+    display_height,
+    &TrackSpec {
+      base_width: DXPED_STRIP_TRACK_VIEW_WIDTH,
+      base_height: DXPED_STRIP_TRACK_VIEW_HEIGHT,
+      margin: 2.0,
+      y: 16.0,
+      ctrl_y: 4.0,
+      ctrl1: 38.0,
+      ctrl2: 102.0,
+      plane_x: 58.0,
+      plane_y: 0.0,
+      plane_scale: 0.8,
+    },
+  )
+}
+
+/// D1 路线图航线：原始 `220 × 28`，小飞机 0.9 倍（`translate(98 1)`）。
+pub fn dxped_route_track_geometry(display_width: f64, display_height: f64) -> DxpedTrackGeometry {
+  dxped_track_geometry(
+    display_width,
+    display_height,
+    &TrackSpec {
+      base_width: DXPED_ROUTE_TRACK_VIEW_WIDTH,
+      base_height: DXPED_ROUTE_TRACK_VIEW_HEIGHT,
+      margin: 4.0,
+      y: 20.0,
+      ctrl_y: 4.0,
+      ctrl1: 56.0,
+      ctrl2: 164.0,
+      plane_x: 98.0,
+      plane_y: 1.0,
+      plane_scale: 0.9,
+    },
+  )
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -6158,5 +6277,42 @@ mod tests {
     // 盒子宽高比不同（300 × 200）：viewBox 宽按 228 × 300 / 200 = 342 换算。
     let boxed = so_doppler_geometry(300.0, 200.0);
     assert_eq!(boxed.view_box, "0 0 342 228");
+  }
+
+  #[test]
+  fn dxped_tracks_stretch_the_path_and_keep_the_plane() {
+    let strip =
+      dxped_strip_track_geometry(DXPED_STRIP_TRACK_VIEW_WIDTH, DXPED_STRIP_TRACK_VIEW_HEIGHT);
+    assert_eq!(strip.view_box, "0 0 140 22");
+    assert_eq!(strip.path, "M2 16C38 4 102 4 138 16");
+    assert_eq!(strip.plane, "translate(58 0) scale(0.8)");
+    assert_eq!(strip.end_x, "138");
+    // 零宽 / 非数时退回原始几何，不产出 NaN。
+    assert_eq!(dxped_strip_track_geometry(0.0, 22.0), strip);
+    assert_eq!(
+      dxped_strip_track_geometry(f64::NAN, DXPED_STRIP_TRACK_VIEW_HEIGHT),
+      strip
+    );
+
+    // 宽到 300 × 22：航迹两端贴边、控制点按比例展开，小飞机随中线移动但尺寸不变。
+    let wide = dxped_strip_track_geometry(300.0, 22.0);
+    assert_eq!(wide.view_box, "0 0 300 22");
+    assert_eq!(wide.path, "M2 16C80.35 4 219.65 4 298 16");
+    assert_eq!(wide.plane, "translate(138 0) scale(0.8)");
+    assert_eq!(wide.end_x, "298");
+
+    let route =
+      dxped_route_track_geometry(DXPED_ROUTE_TRACK_VIEW_WIDTH, DXPED_ROUTE_TRACK_VIEW_HEIGHT);
+    assert_eq!(route.view_box, "0 0 220 28");
+    assert_eq!(route.path, "M4 20C56 4 164 4 216 20");
+    assert_eq!(route.plane, "translate(98 1) scale(0.9)");
+    assert_eq!(route.end_x, "216");
+    assert_eq!(dxped_route_track_geometry(220.0, 0.0), route);
+
+    // 窄到 150 × 28：viewBox 宽随盒子比例缩到 150，圆点与飞机仍按各自尺寸。
+    let narrow = dxped_route_track_geometry(150.0, 28.0);
+    assert_eq!(narrow.view_box, "0 0 150 28");
+    assert_eq!(narrow.plane, "translate(63 1) scale(0.9)");
+    assert_eq!(narrow.end_x, "146");
   }
 }

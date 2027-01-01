@@ -1,9 +1,12 @@
 # S9 · DX 远征页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/dxpedition` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/dxpedition` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_dxpedition`（`docs/design/modern/s9/src/pages/pg_dxpedition.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-dxp-*` 段 +
-> `docs/design/modern/s9/src/core.js` 的 `OVR-/dxpedition` + `docs/design/modern/s9/src/constants.js` 的提升登记），**产品页未改**
-> （`crates/app/src/pages/dxpedition.rs` 仍是「页头 + 核心概念 + 追远征台要点」两张卡；像素风与现代风同样未改）。
+> `docs/design/modern/s9/src/core.js` 的 `OVR-/dxpedition` + `docs/design/modern/s9/src/constants.js` 的提升登记）。
+> **2027-01-01 已按本方案落成现代风产品页**（`crates/app/src/pages/dxpedition/modern/`，像素风保留旧版
+> 「页头 + 核心概念 + 追远征台要点」两张卡 `pixel.rs`），落地记录、取舍与复核见 §10，审核修复见 §11 与 §12；
+> 落板阶段的产品页基线保留在下文作对照（旧版 `crates/app/src/pages/dxpedition.rs` 已改为 `pages/dxpedition/pixel.rs`，
+> 页尾仍由外壳追加「自测 3 题」与「相关主题」）。
 > **功能基线**：`crates/app/src/pages/dxpedition.rs` 与 `crates/core/src/dxpedition.rs` 的**现行全部功能**——页头标题
 > 「DX 远征（DXpedition）」/ 副标题「稀有 DXCC 实体的远征队与追台」；`DXPED_CONCEPTS` 的 **5 条 × 2 字段**
 > （术语 / 说明）；`DXPED_TIPS` 的 **5 条**要点；区块标题「核心概念」「追远征台要点」；路由外壳追加的「自测 3 题」
@@ -522,3 +525,94 @@ axe 复跑：按仓库既有 e2e 方式，在设计板注入 axe-core 后对 `#b
 | 数据契约 | `OVR-/dxpedition` |
 | 板 ID | `pg_dxpedition` |
 | 页面级板号 | 141 / 198（落板时） |
+
+<a id="landing"></a>
+
+## 10. 产品落地与审核（2027-01-01）
+
+### 10.1 落地文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `crates/core/src/dxpedition.rs` | 保留 `DXPED_CONCEPTS`（5 条 × 2 字段）与 `DXPED_TIPS`（5 条）原文；补呈现元数据 `DXPED_CONCEPT_META`（D1–D5 编号 / 英文代号 / 英文副名 / 摘词 / 色相 / 图型 / 宽卡标记）、`DXPED_TIP_META`（编号 / 代号 / 阶段 / 短名 / 色相 / 摘词标签）、`DXPED_STRIP_ROWS`（远征条 WHY / CREW / FUND / LOG 四行）；补规模派生函数（概念 5 / 要点 5 / 正文段 15 / 站内搜索 10）；补 4 条单测（模块合计 5 条） |
+| `crates/core/src/page_head_svg.rs` | 补两条航线示意的重绘几何 `dxped_strip_track_geometry` / `dxped_route_track_geometry`（航迹两端贴住节点、控制点按宽度等比重排；小飞机与终点圆点保持原尺寸与比例），配 1 条单测（3 档宽度 + 兜底） |
+| `crates/app/src/pages/dxpedition/mod.rs` | 页面入口：两套皮肤派发（`is_modern_at_mount`）+ 现代风分支挂知识库词典（像素风由 `KnowledgePage` 代挂）；路由外壳不变 |
+| `crates/app/src/pages/dxpedition/pixel.rs` | 像素风旧版「页头 + 核心概念 + 追远征台要点」两张卡原样搬入（功能与 DOM 不变） |
+| `crates/app/src/pages/dxpedition/modern/`（20 个文件） | `page.rs`（页头 + 读数 + 01 同步，02 包 `Deferred`）、`head.rs`、`head_main.rs`、`mission_strip.rs`、`route_line.rs`（远征条与 D1 共用的虚线航迹 SVG）、`readout.rs`、`dossier_panel.rs`、`concept_card.rs`、`route_figure.rs`、`rarity_figure.rs`、`crew_figure.rs`、`fund_figure.rs`、`log_figure.rs`、`glyph.rs`、`protocol_panel.rs`、`step_row.rs`、`split_figure.rs`、`labels.rs`、`tests.rs`（+ `mod.rs`） |
+| `crates/app/style/modern/kit/119-dxpedition.css` | 新分片 `md-dxp-*`（80 个类 + 共享分片里的 `md-dxp-title-en` / `md-dxp-count`，共 82 个类）：页头导语 / 三步读法 / `SCOPE` 范围说明、380px 远征条（虚线内框 + 航迹 + 四行 + 边界注）、4 项读数（Gap Decorations + 降级）、五张档案卡与五张关系图（D1 路线 / 稀有度尺 / 团队矩阵 / 经费来源 / 日志路径）、五步规程与 split 两车道、`<360` 收缩与中文含汉字小字 12px 覆盖 |
+| `crates/app/style/modern/kit.css`、`kit/09-page-head.css`、`kit/12-instrument.css`、`interaction.css` | 导入 `119-dxpedition.css`；`.md-dxp-page` 并入共享网格页头、仪器面板名单与 `read` 签名的面板标题排除名单；`.md-dxp-title-en` 并入共享后缀名单、`.md-dxp-count` 并入共享计数名单 |
+| `data/i18n/{zh,en,es}/knowledge.json` | 新增 76 条 `knowledge.dxp-*` 三语词条；复用 24 条既有词条（`radio.dxpeditions` / `radio.dxpeditions-and-chasing-rare` / `radio.key-concepts-heading` / `knowledge.aw-readpath-label` / `knowledge.af-readout-after` / `knowledge.fl-readpath-aria` / `knowledge.anz-scope-label` / `knowledge.fl-readout-aria` / `knowledge.bn-readout-segments` / `knowledge.mdm-concept-count` / `knowledge.lc-tip-count` / `knowledge.wspr-segment-count` / `knowledge.dcm-step-count` / `exam.formula-item-count` / `rpg.dex-unit` / `log.operator` / `log.rig` / `log.time` / `contest.freq` / `radio.zone-label` / `radio.prefix` / `radio.continent` / `knowledge.cw-phase-close-title` / `knowledge.anz-tag-noise`） |
+| `e2e/tests/dxpedition_modern.spec.ts` | 新增现代风 spec（12 条）：结构 / 远征条与四读数 / 五卡与五图 / 五步与 split / Deferred 占位（34rem）/ 三语 × 15 档版式（320–1440，含 1200 / 1100）/ 6 组 axe / 像素风冒烟 |
+
+### 10.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `STATIC · 编译期` / `SIG · LOG` / `NO INPUT · 只读`；导语里的「只读任务书」措辞；01 / 02 面板 meta 的「D1 宽卡 + D2–D5 2×2 · 原文照录 / 原文照录 · 阶段为摘词」尾巴与脚注里的来源 / 派生 / 逐字照录说明（`DXPED_CONCEPTS` / `DXPED_TIPS`、五图与 split 绘制）；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考）与 03 页尾位置块。
+- **改写**：导语 →「只做速查：…个人日志与进度在 /log。」；读法第三步 `03 页尾` → `03 自测与相关`（复用 `knowledge.af-readout-after`）；读数说明 → `D1–D5 · 五张档案卡 / 情报 → 纪律 → 轮候 → 确认 → 禁则 / 5 × 2 + 5 段 / 5 概念 + 5 要点`（去掉「原文」「唯一」）；面板 meta → `5 条` / `5 步`；「原文摘词」标签 →「摘词」；远征条底注 →「示意：不标呼号、日期与频率。」；split 注 →「只画「远征台发射」与「指定收听」两条车道；具体频率、偏移与模式以远征台公告为准。」；远征条抬头 `MISSION STRIP · 远征条` →「远征条 / MISSION STRIP」、`SCHEMATIC` 小标 →「示意图」（en / es 为 `SCHEMATIC` / `ESQUEMA`）。
+- **保留**：远征条、D1 路线、稀有度尺、团队矩阵、经费来源、日志路径与 split 的示意口径（不标呼号 / 日期 / 频率 / 金额 / 实体 / 数量，不标具体频率或偏移）；三步读法与 `SCOPE` 范围说明；五张关系图与 split 的三语 `aria-label`；页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+
+### 10.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `max-width: 1200px` 整档收进共享页头断点 `(width >= 1024px)`：页头右栏在 1025–1200 仍为 380px（设计板 340px）、D1 路线图宽 300px（设计板 260px）、规程分栏 1.35fr/.65fr（设计板 1.2fr/.8fr）；`max-width: 1024 / 900 / 720 / 480` 归一为严格小于（`<1024` 页头纵排、规程单列；`<900` 档案卡单列、D1 路线落到说明下方；`<720` 读数 2×2、经费单列；`<480` 团队矩阵单列；`<360` 卡片标题 15px、规程号列 38px）。标题字号走共享仪器页代际（30 / 26 / 24px，设计板 32 / 26 / 24px）。
+2. **01 / 02 面板走默认正文**：两个 `ModernPanel` 都用默认 14px 正文（不写 `flush`）；档案卡网格与五步 + split 分栏直接放在默认正文里，与设计板 `flush` + 14px 内距一致；设计板 `<=720` 把网格 / 正文内距收到 12px，产品按「面板正文内距只有一份」归一到共享 `--md-panel-pad` 14px。
+3. **轨道分隔用 Gap Decorations**：4 项读数的格间分隔走 `column-gap` / `row-gap` + `column-rule` / `row-rule`，并配 `@supports not (row-rule: …)` 恢复子项边线。
+4. **页头计数与右栏**：用 `ModernInstrumentHead` 的 `InstrumentCounts::Groups`（`5 概念 · 5 要点 · 15 段文字`），`md-dxp-count` 并入共享计数名单；远征条右栏 380px，`<1024` 落到范围说明之后铺满整宽（页头 `grid-row: 5`）；`SCOPE` 与 `READ PATH` 复用共享词条（`knowledge.anz-scope-label` / `knowledge.aw-readpath-label`）。
+5. **航线按盒子重绘**：远征条与 D1 路线图的虚线航迹是页内示意小图，几何放 `ham_web_core::page_head_svg::{dxped_strip_track_geometry, dxped_route_track_geometry}`，DOM 用 `use_svg_size` + `Memo` 按 SVG 自身宽高比重算 `viewBox` 宽度；航迹两端贴住节点、控制点按宽度展开，小飞机与终点圆点保持原尺寸与比例（不拉伸、不缩在盒子里）。四卡字形与路径标签是固定比例小图（24×24 锁 18 / 16 / 15px）。
+6. **标题层级**：页头 `h1` → 面板 `h2` → 五张档案卡 `h3` + 五步规程 `h3` + split `h3`（共 11 个）；`md-dxp-page` 已加入 `read` 签名排除名单，面板标题前不再叠自动章节编号。
+7. **微字号与汉字下限**：按设计板原值写基础字号（纯拉丁微标 8–10px；含汉字小字 9–11.5px），中文界面统一经 `html[lang^="zh"]` 段抬到 12px（`--md-text-xs`）；e2e 在 zh 逐档实测汉字最小 12px。
+8. **色相只走 token**：`--dxp-tone` 染线 / 描边，`--dxp-ink` 染文字（各色 `-ink` 档）；split 的「不能 / 只能」用 `--md-danger` / `--md-green` 与文字 `✕` / `✓` 双通道，文字取 `-ink` 档保证对比度；卡片内框与远征条虚线内框对应设计板的细线 / 虚线叠层。
+9. **Deferred 占位**：首帧挂页头、4 项读数与 01 远征任务书，02 追台规程包 `Deferred`（占位 **34rem = 544px**）；三语 × 9 档宽度实测最低 554.67px（en / es @1440，zh 最低 563.7px @1440 / 1024），挂载后各档均高于占位。
+10. **「页面没有的」**：没有输入、按钮、链接、表格、搜索框、筛选、收藏、进度或存储——页面只读；页尾自测与相关主题由外壳追加。
+
+### 10.4 验证记录
+
+- `cargo test -p ham-web-core --lib dxped`：6 passed（DX 模块 5 条：数据非空、元数据对齐、摘词、规模计数；航线几何 1 条）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过；`cargo test -p ham-web-app dxpedition`：4 passed。
+- `node scripts/guards.mjs check-ui` / `check-structure`：通过（23 条规则 + 2 份封闭清单；现代风圆角走 token；类名索引 7830 类 / 285 组 / 119 分片；断点白名单无越界、无上下界重叠；知识库词典挂载与文档内链通过）。
+- `cargo make i18n-pack` / `node scripts/guards.mjs i18n-check` / `e2e-check`：通过（三语各 11,175 条、无死条目、中文释义唯一；530 条 journey 唯一命中）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/dxpedition_modern.spec.ts`：**12 passed**（结构、远征条与四读数、五卡与五图、五步与 split、三语 × 15 档 320–1440px（含 1200 / 1100）零溢出与版式断言、航线 viewBox 跟随盒子比例与等比缩放、Deferred 占位 34rem、6 组 axe 0 违规、像素风旧版冒烟；非中文档按先例在 dev 下用 `page.route` 注入合并知识库词典）。
+- `cargo make ci`：通过（68 项资源均在预算内；wasm raw 19,223,230 B / br **3,663,247 B**，上限 3,675,000 B；样式表 br **190,351 B**，上限 193,000 B；JS 胶水 br 16,875 B；`sw.js` br 5,319 B）。`perf-budget.json` 基线与 `docs/engineering/performance.md` §2 / §5.1 / §5.2、`ROADMAP.md` 已同步。
+
+<a id="review"></a>
+
+## 11. 审核与修复（2027-01-01）
+
+首轮提交前审核（对照 `pg_dxpedition` 与 `.s9-dxp-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）P1 / P2 均为 0；P3 共 3 项，均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P3 | `crates/app/style/modern/kit/119-dxpedition.css` | 卡片角标 / 路径标签 / 稀有度尺 / 步骤摘词 / split 车道条 / 高亮段写了 1–3px 裸圆角，违反现代风圆角阶梯（`check-ui` 拦截） | 统一改为 `var(--md-r-xs)`，split 高亮段去掉 1px 圆角；`check-ui` 通过 |
+| R-02 | P3 | `crates/app/src/pages/dxpedition/modern/labels.rs`、`crates/core/src/dxpedition.rs` | `DXPED_TIP_META.key` 与 5 条 `knowledge.dxp-tip-key-*` 词条在页面上无落点（设计板不显示步骤摘词），属死元数据 | 删 `DxpeditionTipMeta.key`、`TIP_KEY_KEYS` 与 5 条词条（新词条 81 → 76） |
+| R-03 | P3 | `data/i18n/{en,es}/knowledge.json` | `knowledge.dxp-readout-search-note` 的 `{} concepts + {} notes` 触发「一句话多个可数名词」检查（`tp()` 只吃一个 count） | 改为 `Concepts {} · notes {}` / `Conceptos {} · notas {}`，zh 侧不变；`i18n-check` 通过 |
+
+### 11.1 修复后复核（2027-01-01）
+
+- `cargo fmt --all --check`：通过。
+- `node scripts/guards.mjs check-ui` / `check-structure`：通过（类名索引 **7830** 类 / 285 组 / 119 分片）。
+- `cargo make i18n-pack` / `i18n-check` / `e2e-check`：通过（三语各 11,175 条、无死条目、中文释义唯一；530 条 journey 唯一命中）。
+- `cargo test -p ham-web-core --lib dxped`：6 passed；`cargo test -p ham-web-app dxpedition`：4 passed。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/dxpedition_modern.spec.ts`：**12 passed**（三语 × 13 档、Deferred 占位 34rem、6 组 axe、像素风冒烟）。
+- 未重跑：全量 e2e、`pixel-check` / `press-check` / `explanations-check` / `data-sync-check`（与本次改动无关）；最终门禁由 `cargo make ci` 统一复核。
+
+<a id="review-2"></a>
+
+## 12. 第二轮审核与修复（2027-01-01）
+
+第二轮提交前审核（同样对照 `pg_dxpedition` 与 `.s9-dxp-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`，并在 3000 端口 dev 构建上核对无障碍树、三语 × 12 档文字裁剪与整页渲染）P1 / P2 仍为 0；P3 共 6 项，均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-04 | P3 | `crates/app/src/pages/dxpedition/modern/mission_strip.rs`、`split_figure.rs`、`e2e/tests/dxpedition_modern.spec.ts` | 远征条与 split 用无 `role` 的 `<aside aria-label>`，在无障碍树里成为两个带长名称的 `complementary` 地标；设计板两块都是 `role="group"`（`pg_dxpedition.js` 的 `dxpStrip` / `dxpSplit`） | 远征条改 `<div role="group">`、split 保留 `<aside>` 并补 `role="group"`；e2e 改为断言两块 `role="group"` 且页面只剩 1 个 `aside` |
+| R-05 | P3 | `docs/design/modern/s9-dxpedition-page-redesign.md` §10.3、`e2e/tests/dxpedition_modern.spec.ts` | 设计板 `max-width: 1200px` 整档关闭时只登记了页头右栏 380 vs 340，D1 路线图宽（300 vs 260）与规程分栏（1.35/.65 vs 1.2/.8）未登记；e2e 宽度档缺 1025–1200 | §10.3 第 1 条补齐三项；三语宽度档与首帧用例补 1200 / 1100（15 档）；e2e 在 1200 / 1100 上按 380 / 300 / 2 列守住 |
+| R-06 | P3 | `crates/app/style/modern/kit/119-dxpedition.css` | 稀有度尺底色写 `color-mix(gold 14%)`，与设计板 `var(--gold-wash, var(--wash))` 的回落（`--gold-wash` 未定义 → 行动橙 wash，`s9/style/tokens.css`）不同 | 改为 `linear-gradient(90deg, var(--md-surface-3), var(--md-accent-wash))`，并注明设计板回落口径 |
+| R-07 | P3 | `crates/core/src/dxpedition.rs`、`docs/design/modern/s9-dxpedition-page-redesign.md` §10.1 | `dxped_strip_row_count()` 只有自身单测调用，页面无落点（其余 4 个计数派生都有页面使用） | 删除函数与对应断言；§10.1 派生函数清单去掉「远征条行 4」 |
+| R-08 | P3 | `crates/app/src/i18n/mod.rs`、`pages/{awards,dx,iota,mobile,operating,dxpedition}/modern/labels.rs`、`pages/dxpedition/modern/step_row.rs` | 摘词映射 `lookup` 在 6 页各写一份（本次新增第 6 份）；`step_row` 生成的 `md-dxp-step-0N` id 无引用 | 抽出 `i18n::excerpt_key`（未登记返回 `None`，由调用方回落原文），6 页改调共享 helper 并删本地副本；`step_row` 去掉无落点 id |
+| R-09 | P3 | `docs/design/modern/s9-product-copy-cleanup.md`、`docs/design/modern/s9-dxpedition-page-redesign.md` §10.2 | 远征条抬头 `MISSION STRIP · 远征条` →「远征条 / MISSION STRIP」、`SCHEMATIC` →「示意图」（en / es 为 `SCHEMATIC` / `ESQUEMA`）未登记在改写清单 | 两条改写补登进 §10.2 与清理文档的 `/dxpedition` 行（不改词条） |
+
+### 12.1 修复后复核（2027-01-01）
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib dxped`：6 passed；`cargo test -p ham-web-app`：**481 passed**（含 6 页摘词单测）。
+- `node scripts/guards.mjs check-ui` / `check-structure` / `i18n-check` / `e2e-check`：通过（类名索引 7830 类 / 285 组 / 119 分片；三语各 11,175 条、无死条目；530 条 journey 唯一命中；文档内链与 §N 引用可解析）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/dxpedition_modern.spec.ts`：**12 passed**（三语 × 15 档 320–1440，含 1200 / 1100；远征条与 split 的 `role="group"` 断言；Deferred 占位 34rem；6 组 axe；像素风冒烟）。
+- 未重跑：`cargo make ci` / `build-web` / `size-check`（本轮只删一个未被引用的 core 公开函数、改一处 CSS 底色写法、补 `role` 与删一个 id；`perf-budget.json` 基线与 §10.4 的 release 产物一致，收口时由 `cargo make ci` 统一复核）；全量 e2e、`pixel-check` / `press-check` / `explanations-check` / `data-sync-check` 同 §11.1。
