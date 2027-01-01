@@ -90,9 +90,9 @@ test("知识库正文：英文词典失败后的退避不阻塞西语，切回�
   expect(attempts, "同一语言仍遵守失败退避").toBe(1);
 });
 
-// 已翻译模块（`data/knowledge-i18n/en/*.json`：wspr / antennas / bandplan / connectors）
-// 随界面语言切换；尚未翻译的模块（如 qrp）自动回退中文，
-// 不能因为词典加载失败而变成空白。
+// 已翻译模块（`data/knowledge-i18n/en/*.json`：wspr / antennas / bandplan / connectors 等）随界面语言切换；
+// 像素风卡片（`ConceptsSection` / `BulletSection` 直接渲染中文原文，不走 `kt_tracked`）不接词典，
+// 在英文界面下回退中文，不能因为词典缺失而变成空白。
 test("知识库正文：已翻译模块随界面语言切换", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("locale", "en"));
   await page.goto("/wspr");
@@ -105,8 +105,12 @@ test("知识库正文：已翻译模块随界面语言切换", async ({ page }) 
 });
 
 test("知识库正文：未翻译模块回退中文", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("locale", "en"));
-  // qrp 模块尚未翻译，页面应照常显示中文正文（而不是空白或报错）
+  await page.addInitScript(() => {
+    localStorage.setItem("locale", "en");
+    // 固定像素风：现代风 `/qrp` 已走 kt_tracked 字典翻译（见 qrp_modern.spec.ts），
+    // 这里的回退场景由像素风卡片（不接词典）代表。
+    localStorage.setItem("ui:uiStyle", "pixel");
+  });
   await page.goto("/qrp");
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

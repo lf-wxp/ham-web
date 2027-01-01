@@ -1,8 +1,8 @@
 # S9 · QRP 低功率操作页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/qrp` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_qrp`（`docs/design/modern/s9/src/pages/pg_qrp.js` + `style/page-specific.css` 的 `.s9-qrp-*` 段），
-> **产品页未改**（`crates/app/src/pages/qrp.rs` 仍是旧版式，现代风 / 像素风都未改）。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/qrp` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_qrp`（`docs/design/modern/s9/src/pages/pg_qrp.js` + `style/page-specific.css` 的 `.s9-qrp-*` 段）；
+> 2027-01-01 已落成现代风产品页（`crates/app/src/pages/qrp/modern/`），像素风保留旧版三卡片（`pages/qrp/pixel.rs`），见 §10–§11；第一轮审核与修复见 §12（`#review`）。
 > **功能基线**：`crates/app/src/pages/qrp.rs` 的**现行全部功能**——页头标题 / 副标题、5 条核心概念、
 > 4 条设备建议、4 条操作要点，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
@@ -673,7 +673,7 @@ grep -n "'/qrp'" docs/design/modern/s9/src/core.js docs/design/modern/s9/src/con
 
 ### 8.4 已知限制
 
-- 产品页未改：`crates/app/src/pages/qrp.rs` 仍是旧版式；现代风 / 像素风都未动，也没有新增 e2e。
+- ~~产品页未改：`crates/app/src/pages/qrp.rs` 仍是旧版式；现代风 / 像素风都未动，也没有新增 e2e。~~（2027-01-01 已落成现代风产品页，像素风保留旧版，见 §10–§11；`pages/qrp.rs` 已拆为 `pages/qrp/{mod.rs,pixel.rs,modern/}`。）
 - 设计板签名是 `read`，注册表族 `operating` 默认签名是 `log`；`constants.js` 用 `PG_SIG_OVERRIDES` 显式覆盖，
   这不是产品行为变化。
 - 四档功率、频点牌、装台摘词是呈现派生，不是 `crates/core` 字段；产品落地需要产品确认是否把分组 / 四档
@@ -689,11 +689,75 @@ grep -n "'/qrp'" docs/design/modern/s9/src/core.js docs/design/modern/s9/src/con
 
 ## 9. 未做与后续
 
-- **产品落地未做**：本次只改设计板与设计文档；`crates/app/`、`docs/ui/*.md`、e2e 均未改。
-- **像素风未做**：S9 是独立设计语言；产品若落地，需决定像素风是否同步重排（当前像素风三块与 S9 结构差异较大）。
+- ~~**产品落地未做**：本次只改设计板与设计文档；`crates/app/`、`docs/ui/*.md`、e2e 均未改。~~（2027-01-01 已落成现代风产品页，见 §10–§11。）
+- ~~**像素风未做**：S9 是独立设计语言；产品若落地，需决定像素风是否同步重排（当前像素风三块与 S9 结构差异较大）。~~（产品落地保留像素风旧版三卡片，见 §10。）
 - **不新增数据**：没有新接口、新存储 key、新题库字段。若要把 `group` / 四档写进 core，需单独评审数据契约。
 - **不新增交互**：没有音频 / 器材选择 / 频点查询 / 自测嵌页；这些已由 `/transceiver`、`/bandplan` 与外壳 `TopicQuiz` 承担。
 - **后续可评估**：给 `QRP_CONCEPTS` 增加可选 `group` 字段，或把 `QRP_TIERS` 放进 `crates/core`，
   让页面层不再维护映射；两者都不改变页面能力，只影响实现方式。
 - **后续可评估**：如果希望移动端更短，可把 03 清单的四段说明折叠成「原文摘录」一行，但会牺牲逐字可读性；
   本次不做。
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/qrp` 已按本方案落成 S9「低功率值机台」（LOW-POWER DESK）：页头（眉标 `REFERENCE / QRP OPERATING` / 30px 标题 + 等宽后缀 `低功率 / QRP` + 3 组派生计数 `5 个概念 · 4 件设备 · 4 条要点` / 副标题「≤5W 的低功率通联理念与技巧」/ 范围说明含三个站内链接：通联实务 / SOTA·POTA / 收发信机 + 300px 功率读数卡）→ 01 功率与姿态（四档限值条 `< 1 W` / `≤ 5 W` / `≤ 10 W` / `20 W` + QRP / QRPp / QRP 精神三行）→ 02 传播与频率（弱信号模式 tag + QRP 聚集频率频点牌）→ 03 装台四件（四行清单 + 四枚 30×24 线稿字形，天线行抬高）→ 04 上台四条（总则卡 + 三张平行卡）。像素风保留旧版「核心概念 / 设备建议 / 操作要点」三张卡片（`pages/qrp/pixel.rs`）。页面没有搜索 / 筛选 / 排序 / 详情 / 输入 / 复制 / 计算 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的版式状态 / 数据契约 / 族级参考面板、页头签名徽标与设计期脚注不进产品页；5 概念 + 4 设备 + 4 要点共 22 段原文逐字上页。
+
+- **页面拆分**：`crates/app/src/pages/qrp.rs` 拆成 `pages/qrp/mod.rs` / `pixel.rs` + `modern/` 17 个文件（`mod.rs` / `page.rs` / `head.rs` / `crest.rs` / `labels.rs` / `power_panel.rs` / `tier_strip.rs` / `concept_row.rs` / `prop_panel.rs` / `prop_card.rs` / `spot_plate.rs` / `kit_panel.rs` / `kit_row.rs` / `rig_glyph.rs` / `tips_panel.rs` / `rule_card.rs` / `tests.rs`）。现代风自带页头（不经 `KnowledgePage`），知识库词典在现代分支挂一次 `data::use_knowledge_i18n`；像素风走 `KnowledgePage`，由其代挂。
+- **页头与读数卡**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `低功率 / QRP`（12px，走 `--md-text-xs`）/ 3 组派生计数（`5 个概念` 复用 `exam.confusables-concepts-count`、`4 件设备` 新增 `qrp-count-rigs`、`4 条要点` 复用 `knowledge.cw-tip-count`）/ 副标题（沿用 `knowledge.the-qrp-mindset-operating`）；范围说明（78ch / 1.6）保留三个内链（`/operating`、`/portable`、`/transceiver`，显示名沿用 `shell.operating-practice` / `shell.sota-pota` / `shell.transceivers`）。右栏 300px 功率读数卡：`POWER / 功率口径` + `5 W` 主读数 + `CW 上限` + 10 / 1 / 20 W 三条 + 脚注「口径摘录 · 非实测 · 非线性」；数字按 key（`cw` / `ssb` / `qrpp` / `derate`）经 `qrp_tier_index` 定位后由 `qrp_tier_number` / `qrp_tier_amount` 取自 `QRP_TIER_META`。`<1024` 纵排并铺满整宽（落在范围说明之后，动作区上间距 12px），`<720` 读数卡连同空动作区一并隐藏（四档仍完整留在 01）。
+- **01 功率与姿态**：四档限值条由 `QRP_TIER_META` 派生（`limit` / `name` / `note` / `tone`，上沿 2px 色条 `--qrp-tone` 取 accent / blue / border-strong）；名称与注经 `TIER_NAME_ENTRIES` / `TIER_NOTE_ENTRIES` 映射三语词条；QRP / QRPp 两行的读数 chip 来自 `QrpConceptMeta.read`（`功率` 复用 `contest.power`，`CW` / `SSB` 原样），QRP 精神行 `data-creed="1"` 通栏 wash 底 + 2px 行动色左线。面板 `flush=true`（全宽限值条与分隔行贴边），meta 为 `4 档口径 · 3 条概念`（去掉「原文照录」）；`<1024` 概念行两列（160px + 1fr，读数落到原文下方），`<720` 四档 2 × 2、概念行单列。
+- **02 传播与频率**：导语改写去「原文」措辞（`两条都列在下面。`），`<720` 隐藏；两卡取 `QRP_CONCEPT_META` 的 `prop` 分组（弱信号模式三枚 `md-qrp-mode` tag 24px 等宽；QRP 聚集频率两张 `md-qrp-plate` 频点牌，频点 20px / `<480` 18px，标签「聚集频点」）；meta 为 `2 条概念 · 模式 / 频点`；脚注只留读者提示「频点牌只复述聚集频点，不是波段规划或实时传播预测；完整划分见 /bandplan。」
+- **03 装台四件**：四行清单取 `QRP_RIG_META`（编号 / 字形 / 英文小标 / 名称 / 原文 / 摘词），30×24 线稿字形 `md-qrp-glyph-svg` 走 `aria-hidden`（固定比例小图，不重绘）；天线行 `data-elevated="1"` wash 底 + 2px 行动色左线，摘词带行动色 `data-lead="1"`（`效率 > 功率`）；9 个摘词经 `RIG_KEY_ENTRIES` 映射（`谐振` 复用 `knowledge.at-fig-resonance`）。`>=1024` 五列（28 / 40 / 170 / 1fr / 200），`1024–720` 四列（摘词落到名称 / 原文下方），`<720` 三列（编号 / 字形 / 名称，原文与摘词缩进到第三列）。
+- **04 上台四条**：第 1 条按 `QRP_TIP_META.lead` 找总则（24px 编号 + 中文短标签 + 英文小标 + 15px 正文，wash 底 + 2px 行动色左线）；02–04 三张平行卡 3 列，`<1024` 单列、`<720` 收成连续清单（共享外框与首尾圆角、隐藏英文小标、正文 12.5px）；总则与平行卡共用单一组件 `QrpRuleCard(index, lead)`（按 `lead` 选根类名 `md-qrp-rule-lead` / `md-qrp-rule`）。短标签经 `TIP_TAG_ENTRIES` 映射（`传播` 复用 `rpg.station-propagation`、`模式` 复用 `log.mode`）。脚注「第 1 条是总则，02–04 平行，不表示先后步骤。」
+- **面板与脚注**：四块面板都走 `ModernPanel` 的 `flush` 正文（全宽列表 / 限值条 / 分隔线），块内左右内距取 `--md-space-3-5` / `--md-space-4`（同设计 14 / 16px，`<720` 12 / 14px）；四份读图提示走默认 `ModernPanelFoot`（8px 顶距 + 14px 左右 / 底部），与设计脚注的 `border-top` 等价地落在各面板最后一块的 `border-bottom` 上（01 概念行 / 02 卡片区 / 03 清单行 / 04 规则区各保留一条全宽分隔线，不在脚注上再叠第二条线）。设计板 `F.note` 里的来源与派生说明按清理口径删除，只保留读图与口径提示（四档不是线性刻度 / 不是实测功率、频点不是波段规划、摘词不是必买清单、要点不是步骤）。
+- **占位实测**：`Deferred` 占位 02 `21rem`（336px）/ 03 `20rem`（320px）/ 04 `20rem`（320px），低于三语 × 14 档实测下限（02 最低 349px 中文 1024–1440，03 最低 337px 中文 1280–1440，04 最低 338px 中文 / 英文 1280–1440）；记录见 [performance.md](../../engineering/performance.md) §2；`qrp_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 + 01 与 02–04 分批挂载，并按每语种 10 档宽度复测挂载后高度不低于占位。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `Deferred` / `kt_tracked` / `TextValue` / `tf_parts` 与既有词条（`exam.confusables-concepts-count` / `knowledge.cw-tip-count` / `knowledge.at-fig-resonance` / `rpg.station-propagation` / `log.mode` / `contest.power` / `shell.*` 等）；未新增跨页通用组件；新增 `md-qrp-*` 类 57 个（`kit/121-qrp.css` + `09-page-head.css` / `12-instrument.css` / `interaction.css` 的 `.md-qrp-page` 登记）与 46 条三语 `knowledge.qrp-*` 词条；core 新增 `QrpConceptMeta` / `QrpTierMeta`（含 `key`）/ `QrpRigMeta` / `QrpTipMeta`、`qrp_concept_count` / `qrp_power_concept_count` / `qrp_prop_concept_count` / `qrp_rig_count` / `qrp_tip_count` / `qrp_tier_count` / `qrp_tier_index` / `qrp_item_count` / `qrp_segment_count`、`qrp_tier_amount` / `qrp_tier_number` 与 9 项单测（元数据长度 / 分组 / 读数摘录 / 计数 / 22 段去重 / 档位 key 查找）。
+- **设计与产品同步**：本次未改设计板（`pg_qrp` 即目标版式），产品按设计板 1:1 落地；设计板页头签名徽标、契约面板与 `F.note` 派生说明按 `s9-product-copy-cleanup.md` §1 不搬进产品。
+
+### 10.1 落地验证（2027-01-01）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core qrp`（8 项；审核修复后 9 项，见 §12.1）与 `cargo test -p ham-web-app qrp`（6 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 11,276 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、复数变体匹配）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（含类名索引 7,969 个 `md-*` 类、121 个 kit 分片）与 `e2e-check`（534 条 journey）通过。
+- 行为验证：`qrp_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（44.4s）：结构文案（zh，1440，5 概念 + 4 设备 + 4 要点 = 22 段原文、无按钮无输入无 `s9-` 类名、read 签名不为面板标题补编号）、各档版式（11 档宽度：四档 4 / 2 列与 1 / 2 行、概念行 3 / 2 / 1 列、传播卡 2 / 1 列、清单 5 / 4 / 3 列、平行卡 3 列 / 单列 / 连续清单、读数卡 300px / 整宽 / 隐藏、面板 meta 全宽可见、汉字最小 12px）、原地切换语言（390，zh → en → es → zh）、首帧分批挂载与占位（三语 × 10 档）、三语译文与各档版式（零溢出与无裁切）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+
+## 11. 落地自查与取舍（2027-01-01）
+
+### 11.1 已知差异（相对设计板）
+
+- 脚注分隔线：设计板把 `border-top` 画在 `.s9-qrp-foot` 上，产品脚注统一走 `ModernPanelFoot`（默认档，不带分隔线），分隔线由各面板最后一块的 `border-bottom` 提供（行 / 卡片区 / 规则区各一条）；视觉位置一致，脚注内距按产品面板 token 取 14px（设计 16 / 12px）。
+- 面板 meta 窄屏：`ModernPanel` 在 `<480` 默认视觉收起 meta，本页按设计保留（`12-instrument.css` 的保留名单加入 `.md-qrp-page`，手机面板头口径折行或换行）。
+- 签名与契约面板：设计板页头三枚签名徽标（`STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读`）、版式状态 / 数据契约 / 族级参考面板与 `F.note` 派生说明不进产品页；读图与口径提示改写成读者语言保留在四块面板脚注里。
+- 字形：四枚 30×24 线稿字形是固定比例装饰图标（`aria-hidden`），不登记响应式重绘；`<720` 随 CSS 缩到 26×22。
+- 标题后缀与计数：按设计 12px 等宽（`--md-text-xs`，中文 12px），不随 `--md-text-2xs` 在英 / 西语降到 11px。
+- 断点与手机档归一化：设计板 `≤1023` 页头纵排列距 12px，产品 `<1024` 读数卡上间距取 `--md-space-3`（12px）；设计板 `≤720` 隐藏读数卡后不留尾部间距，产品 `<720` 连同空的 `.md-page-head-actions` 一并隐藏（页头底边与范围说明底边齐平）；设计板只在 360 预览块生效的收缩（标题 24px / 频点 18px / 总则正文 13px 与 12px 内距）与共享仪器页手机档统一到 `<480`（390–479 取手机档，不再用 26 / 20 / 14 / 14px）；`≤720` / `≥1024` 等值点按共享断点规范归一到严格 `<`（720 仍显示读数卡、1024 为桌面档）。
+- 语义与无障碍：设计板页头标题为 `h2`，产品沿用 `ModernPageHead` 的 `h1` + 四块面板 `H2`；面板标题自带 01–04 与 `read` 签名默认章节号冲突，`.md-qrp-page` 写入 `interaction.css` 的 `h2` 排除名单（与通联实务 / 卫星通联操作同处理）。页眉 `POWER` 读数卡 `role="group"` + 三语 `aria-label`；模式 tag 与频点牌挂 `role="list"` + `aria-label`；四个字形 `aria-hidden="true"`。
+- 页面无页面级循环动画；范围说明三条内链沿用 `read` 签名的悬停下划线擦出并保留显式 `:focus-visible` 蓝环。
+
+<a id="review"></a>
+## 12. 第一轮审核与修复（2027-01-01）
+
+第一轮提交前审核（对照 `pg_qrp` 与 `.s9-qrp-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 1、P3 = 9；均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | `style/modern/kit/121-qrp.css`（`<1024` 动作区 / `<720` 收起读数卡） | `<720` 只隐藏 `.md-qrp-head-side`，空的 `.md-page-head-actions` 带着 `margin-top:16px` 占第 5 行，页头底部多 16px 空白（设计板隐藏后无尾距；实测 640/480/390/360 页头底边比范围说明底边高 16px） | `<720` 同时隐藏 `.md-qrp-page .md-page-head-actions`；`121-qrp.css` 头注与 §11.1 登记断点归一化；e2e 各档宽度检查断言 `<720` 动作区 `display:none` 且页头底边与范围说明底边差 ≤1px |
+| R-02 | P3 | `121-qrp.css`（`<480` 段） | 设计板只在 360 预览块（`[data-mw='360']`）生效的标题 24px / 频点 18px / 总则 13px 与 12px 内距被外推到 390–479（设计视口与 390 预览为 26 / 20 / 14 / 14px），§11.1 未登记 | 保留 `<480` 归一化（与共享仪器页手机档一致），在 CSS 头注与 §11.1 明确登记；e2e 维持 24px 断言 |
+| R-03 | P3 | `121-qrp.css`（`<1024` 动作区） | 读数卡上间距取 `--md-space-4`（16px），设计板 `≤1023` 页头列间距 12px | 改 `--md-space-3`（12px）；e2e 在 720–1023 档断言读数卡顶边与范围说明底边相距 12px |
+| R-04 | P3 | `121-qrp.css`（`.md-qrp-scope`） | 范围说明 `max-width:84ch` / `line-height:1.65`，设计板与 §4.1 为 `78ch` / `1.6` | 改回 `78ch` / `1.6`（实测计算宽 620.568px / 行高 19.2px） |
+| R-05 | P3 | `121-qrp.css` | `.md-qrp-page .md-page-head-badge { display: contents }` 与共享 `09-page-head.css` 的仪器页名单重复 | 删除页面重复规则，沿用共享名单（实测 badge 仍为 `contents`） |
+| R-06 | P3 | `pages/qrp/mod.rs`、`e2e/tests/knowledge_i18n.spec.ts` | `use_knowledge_i18n()` 在派发前无条件挂（与 `dx` / `iota` 只在现代分支挂的约定不一致，像素风 `KnowledgePage` 已代挂）；`knowledge_i18n.spec.ts` 仍以「qrp 尚未翻译」为注释且依赖默认皮肤 | 挂载移入现代分支；该用例固定 `ui:uiStyle=pixel` 并改写注释（现代风 `/qrp` 已走 `kt_tracked`） |
+| R-07 | P3 | `pages/qrp/modern/{lead_rule.rs,rule_card.rs,tips_panel.rs}` | 总则卡与平行要点卡两份组件逐节点同构（只差根类名） | 合并为单一 `QrpRuleCard(index, lead)`（按 `lead` 选 `md-qrp-rule-lead` / `md-qrp-rule`），删除 `lead_rule.rs`（`modern/` 18 → 17 个文件） |
+| R-08 | P3 | `crates/core/src/qrp.rs`、`pages/qrp/modern/crest.rs` | 读数卡用硬编码下标 `CW_TIER=1` 等定位四档，依赖 `QRP_TIER_META` 顺序 | `QrpTierMeta` 增 `key`（`qrpp` / `cw` / `ssb` / `derate`）与 `qrp_tier_index(key)`（未知 key 回落第一档，不 panic）；`crest.rs` 改按 key 定位；core 增 `tier_keys_locate_their_tiers` 单测（8 → 9 项） |
+| R-09 | P3 | `docs/ui/modern.md`、`docs/engineering/performance.md`、`README`、`perf-budget.json` | `modern.md` 仍写「69 张仪器页共用」（实为 70）；`performance.md` 的类数句自相矛盾（「57 个 + …声明 `md-qrp-page`，共 57 个」）；审核发现未落档 | `modern.md` 改 70；`performance.md` 改「57 个含 `md-qrp-page`」并同步 17 文件 / 9 项单测 / 11 个派生函数；本文新增 §12 追踪表；README 行指向 §12 |
+| R-10 | P3 | `perf-budget.json`、`docs/engineering/performance.md` §5.2 | 修复后按 `-O1` 重新 release 构建，主包 wasm br 3,678,615 B 超原上限 3,675,000 B 3,615 B | 预算上限 3,675,000 → **3,685,000 B**（余 6,385 B ≈ 0.17%，增量对应 `/qrp` 静态元数据与 17 文件视图，拆不进 Worker），并在 §5.2 记一笔；基线同步（wasm 3,678,615 / JS 16,874 / 样式表 193,257 / `sw.js` 5,327） |
+
+### 12.1 第一轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core qrp`：**9 passed**（新增档位 key 查找）；`cargo test -p ham-web-app qrp`：**6 passed**。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 7,969 类 / 121 个 kit 分片 / 文档内链）、`i18n-check`（三语各 11,276 条、运行时语言包一致）、`e2e-check`（534 条 journey 唯一命中）通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/qrp_modern.spec.ts`：**13 passed**（新增 `<720` 页头不留空行、`<1024` 读数卡上间距 12px 断言；三语 × 11 档零溢出与 axe 0 违规维持通过）。`knowledge_i18n.spec.ts` 的「未翻译模块回退中文」通过；同文件其余 5 条在 dev 服因缺 `postbuild` 合并词典失败，属 `docs/engineering/testing.md`「已知的失败与本地排障」① 的 dev 环境假红，不是回归。
+- `HAM_BUILD_MODE=agent cargo make build-web` + `size-check`：通过（68 项资源均在预算内；主包 wasm raw 19,293,618 B / br **3,678,615 B**，上限 3,685,000 B，余 6,385 B ≈ 0.17%；样式表 br **193,257 B**，上限 195,000 B，余 1,743 B ≈ 0.89%；JS 胶水 br 16,874 B；`sw.js` br 5,327 B；`decode-worker.js` br 2,896 B 不变）。`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步。
+- 未重跑：全量 `cargo make ci`、全量 e2e、`mobile_overflow.spec.ts` / `i18n_layout.spec.ts`（与本轮修复无新增横向排版改动，交由收口门禁）；与本次改动无关的 `pixel-check` / `press-check` / `explanations-check` / `data-sync-check`。
