@@ -19,25 +19,8 @@ pub(super) fn LotwStationLocation() -> impl IntoView {
   let fields = Memo::new(move |_| lotw_station_fields(&store.active_station()));
 
   let copy = move |_| {
-    let f = fields.get_untracked();
-    let entity = match (f.dxcc_name, f.dxcc) {
-      (Some(name), Some(code)) => format!("{name} ({code})"),
-      _ => String::new(),
-    };
-    // 顺序照着 TQSL 对话框里的字段顺序排，省得来回对。
-    let text = format!(
-      "{}: {}\n{}: {}\n{}: {}\n{}: {}\n{}: {}\n",
-      t("log.station-callsign"),
-      f.callsign,
-      t("log.dxcc-entities"),
-      entity,
-      t("contest.cq-zone"),
-      f.cq_zone.map(|z| z.to_string()).unwrap_or_default(),
-      t("log.tqsl-itu-zone"),
-      f.itu_zone.map(|z| z.to_string()).unwrap_or_default(),
-      t("log.station-grid"),
-      f.gridsquare,
-    );
+    // 文本构造与现代风共用 `eqsl::station_copy_text`；像素风保留旧版「本台网格」标签词条。
+    let text = crate::pages::eqsl::station_copy_text(&fields.get_untracked(), "log.station-grid");
     copy_text(&text);
     crate::ui::push_success(t("learning.copied-to-clipboard"));
   };

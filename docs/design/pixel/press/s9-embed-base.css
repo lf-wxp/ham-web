@@ -8291,6 +8291,12 @@ html[data-palette='warm'] .s9-wf-cell[data-lv='3'] { background: var(--accent); 
 
 .s9-eqsl-readouts .s9-ds-readout > .s9-label:last-child { font-size: 10px; }
 
+.s9-eqsl-service-head .s9-tag { height: auto; min-height: 24px; max-width: 100%; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+
+.s9-eqsl-chain-key .s9-tag { height: auto; min-height: 24px; max-width: 100%; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+
+.s9-eqsl-service-head .s9-tag { align-self: center; }
+
 .s9-ew-after-cell .s9-note { margin: 0; }
 
 .s9-ew-contract .s9-tbl { table-layout: fixed; }

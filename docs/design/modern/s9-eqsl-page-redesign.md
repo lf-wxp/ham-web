@@ -1,9 +1,12 @@
 # S9 · 电子 QSL 页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/eqsl` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_eqsl`（`docs/design/modern/s9/src/pages/pg_eqsl.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-eqsl-*` 段）。
-> **产品页未改**：`crates/app/src/pages/eqsl/`（`eqsl_page` / `lotw_station_location` / `row`）仍是
-> 「一张服务表 + 一张步骤表 + 一张 Station Location 表 + 两张要点卡」的五块结构，页尾由路由外壳追加「自测 3 题」与「相关主题」。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/eqsl` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_eqsl`（`docs/design/modern/s9/src/pages/pg_eqsl.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-eqsl-*` 段）；
+> 2027-01-01 已落成现代风产品页（`crates/app/src/pages/eqsl/modern/`），像素风保留旧版五块结构（`pages/eqsl/pixel/`），
+> 见 §10–§11；第一、二轮审核与修复见 §12–§13（`#review` / `#review-2`）。
+> **产品旧版基线**：`crates/app/src/pages/eqsl/`（`eqsl_page` / `lotw_station_location` / `row`）是
+> 「一张服务表 + 一张步骤表 + 一张 Station Location 表 + 两张要点卡」的五块结构，页尾由路由外壳追加「自测 3 题」与「相关主题」；
+> 现代风落成后这套结构原样留在 `pages/eqsl/pixel/`。
 > **功能基线**：`crates/app/src/pages/eqsl/` 与 `crates/core/src/eqsl.rs` 的**现行全部功能**——
 > ① 4 家确认服务（`EQSL_SERVICES`：LoTW / eQSL / QRZ Logbook / Club Log，三列：服务 / 类型 / 说明）；
 > ② 6 步 LoTW 签名上传流程（`LOTW_UPLOAD_STEPS`：证书 → Station Location → 导出 ADIF → TQSL 签名 → 上传 .tq8 → 回写）；
@@ -454,7 +457,7 @@
 - [x] `OVR-/eqsl` 契约可得状态为「编译期静态数据 + 本机台站派生 · 本地可得」。
 - [x] 样本值明确标注「非本机读数」；产品页仍现算 `lotw_station_fields`。
 - [x] 没有新增请求、写盘、URL 参数、筛选、排序、弹层或第二个数据源。
-- [x] `node --check` 通过；`crates/app/src/pages/eqsl/` 与 `crates/core/src/eqsl.rs` 未改。
+- [x] `node --check` 通过；设计板阶段 `crates/app/src/pages/eqsl/` 与 `crates/core/src/eqsl.rs` 未改（产品落成见 §10）。
 
 ### 8.5 自检命令
 
@@ -497,3 +500,96 @@ docs/design/modern/s9-console-design.html#/pg_eqsl
 - 本板只受 S9 设计板规范约束，不约束 `crates/app/`；两套取值不互相套用。
 - 页面签名与数据契约对齐 `crates/core/src/registry.rs`、`interaction.rs`、`topic_quiz.rs`、`related.rs`，不凭空造数据。
 - 产品页若要落地，按 `docs/ui/modern.md`（现代风）或 `docs/ui/pixel.md`（像素风）另起实现，并走对应的 i18n / e2e 门禁。
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/eqsl` 已按本方案落成 S9「确认链路台」（CONFIRMATION DESK）：页头（眉标 `OPERATING / QSL CONFIRMATION` / 30px 标题「电子 QSL」/ 副标题 `CONFIRMATION DESK · …` / 范围说明 SCOPE + 四枚派生计数标签 `4 服务` · `6 步链路` · `5 字段` · `8 条说明`）→ 四格读数（`04 确认服务` / `06 LoTW 上传` / `05 Station Location` / `08 边界与说明`）→ 01 服务分诊（4 行：编号 / 服务名 + 类型 + 角色标签 / 原文说明，LoTW 首行洗底）→ 02 六拍链路（3×2 步骤卡：步骤号 + 归属标签 + 标题 + 原文 + `01 / 06` 与短行动条；两条边界标签）→ 03 Station Location 填单（7fr 栏：5 行填单 + 来源列 + 复制按钮 + `MY_*` 提示；未填全只给虚线空态与 `/log` 链接）→ 04 边界与说明账本（5fr 栏：A 5 条 + B 3 条，编号 01–08）。像素风保留旧版五块结构（`pages/eqsl/pixel/{mod,page,lotw_station_location,row}.rs`）。页面没有搜索 / 筛选 / 排序 / 请求；唯一交互是复制五项；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的状态矩阵 / 数据契约 / 版式与改版 / 05 页尾位置面板、页头签名徽标与设计期脚注不进产品页；4 服务 + 6 步 + 5 条边界 + 3 条要点共 18 段原文逐字上页。
+
+- **页面拆分**：`crates/app/src/pages/eqsl.rs` 拆成 `pages/eqsl/mod.rs` + `pixel/`（4 个文件，旧版原样保留）+ `modern/` 15 个文件（`mod.rs` / `page.rs` / `head.rs` / `readout.rs` / `services_panel.rs` / `service_row.rs` / `steps_panel.rs` / `step_card.rs` / `station_panel.rs` / `field_row.rs` / `ledger_panel.rs` / `ledger_col.rs` / `ledger_item.rs` / `labels.rs` / `tests.rs`）。现代风自带页头（不经 `KnowledgePage`），知识库词典在现代分支挂一次 `data::use_knowledge_i18n`；像素风走 `KnowledgePage`，由其代挂。
+- **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 副标题 / 范围说明（86ch / 1.6）；计数走 `InstrumentCounts::None`，四枚派生标签（`ui::Badge`：`Accent` / `Blue` / `Green` / `Warn`(金)）由 `side` 插槽落在 `md-eqsl-head-side`（`>=1024` 右对齐、`max-width: 260px`；`<1024` 落到范围说明之后第 5 行铺满整宽、左对齐）。计数用 `tp` 走三语复数：`4 服务` / `6 步链路` / `5 字段`（复用 `knowledge.op-run-count-log`）/ `8 条说明`，全部由 core 集合长度派生。
+- **四格读数**：沿用设计板 `F.readout` 形态（`md-eqsl-readout` 四列网格 gap 8px；每格标签 / 17px 数值 / 小注同一行 `space-between`、2px 行动色左轨 + `--md-surface-2` 底），数值 04 / 06 / 05 / 08 与两个加数（`5 + 3`）由 core 计数派生；服务小注由 `EQSL_SERVICES` 名字连接；4 → 2（`<1024`）→ 1（`<480`）格。
+- **01 服务分诊**：`ModernPanel` 的 `flush` 正文（全宽行与分隔线贴面板内沿；首行 `data-tone="accent"` 行动色 wash 铺满整行；行内距 12 / 14px，`<480` 26px 编号列 + 8px 内距）；角色标签由 `EQSL_SERVICE_META.tag` 映射 `knowledge.eqsl-tag-*`（LoTW 行动橙、其余蓝）；脚注只留读者提示（不排名、不比较确认速度）。
+- **02 六拍链路**：`ModernPanel` 默认正文；6 张步骤卡由 `LOTW_STEP_META` 派生编号与归属标签（`本站` 等经 `knowledge.eqsl-lane-*`），标题用 `h3`（面板 `h2` 之下，层级不跳）；卡片 3×2（`<900` 2 列、`<720` 单列）；底部 `no / 06` 与 24×3 短条 `aria-hidden`；两条边界标签走 `ui::Badge`（绿「本机签名 · 私钥不出本机」/ 橙「已上传 ≠ 已确认」），三语长句可折行；脚注保留「归属标签不是另外的流程」阅读提示。
+- **03 Station Location**：`ModernPanel` 默认正文；`Memo` 调 `lotw_station_fields(active_station())`（与像素版共用同一份派生，不预置示例值）；齐全时按 `LOTW_FIELD_META`（呼号 → DXCC → CQ → ITU → 网格）渲染 5 行（字段名走 `log.station-callsign` / `log.dxcc-entities` / `contest.cq-zone` / `log.tqsl-itu-zone` / `log.grid`，来源走 `log.station-info` / `log.tqsl-from-prefix` / `knowledge.eqsl-from-entity`），DXCC 实体名经 `kt_tracked` 随语言翻译；复制按钮用 `ui::Button` Outline Compact（剪贴板 → 对勾图标 + `data-state` 完成态 1.8s = 设计板 `S9.motion.toastDwell` 后回 idle，连续点击先清旧计时器再重计时；成功走全局 Toast，剪贴板写入失败给 `learning.copy-failed` 错误 Toast 且不切完成态）；复制文案由 `eqsl::station_copy_text` 统一构造（现代风标签「网格」对齐设计，像素风沿用「本台网格」，实体名经 `kt_tracked`），两套皮肤只差网格标签词条；`MY_*` 提示只留一个占位符，用 `tf_parts` 把 `MY_*` 排成行动色等宽粗体。未填全时只渲染虚线空态（一句提示 + `ui::ButtonLink` Outline Compact `/log`「本台信息」），不显示字段、不猜分区。
+- **04 边界与说明**：`ModernPanel` 默认正文；A / B 双栏（`<720` 单列）；栏计数 `05` / `03` 由两段原文长度派生；条目编号连续 01–08（B 栏从 `LOTW_UPLOAD_NOTES.len() + 1` 起），原文经 `kt_tracked` 走知识库词典；脚注保留「编号只表示阅读顺序」提示。
+- **占位实测**：`Deferred` 占位 02 `31rem`（496px）/ 03 `7rem`（112px）/ 04 `26.5rem`（424px），低于三语 × 11 档实测下限（02 最低 505px、03 空态最低 119px、04 最低 430px；03 按台站未填全的空态取占位，台站齐全时更高）；记录见 [performance.md](../../engineering/performance.md) §2；`eqsl_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 + 读数 + 01 与 02–04 分批挂载，并按每语种 10 档宽度复测挂载后高度不低于占位。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ui::Badge` / `ui::Button` / `ui::ButtonLink` / `ModernIcon` / `Deferred` / `kt_tracked` / `TextValue` / `tf_parts` 与既有词条（`knowledge.op-run-count-log` / `knowledge.fl-readout-aria` / `log.station-callsign` / `log.dxcc-entities` / `contest.cq-zone` / `log.tqsl-itu-zone` / `log.grid` / `log.station-info` / `log.tqsl-from-prefix` / `log.tqsl-copy` / `learning.copied-to-clipboard` / `learning.copy-failed` / `shell.eqsl`）；未新增跨页通用组件；新增 `md-eqsl-*` 类 48 个（`kit/122-eqsl.css` + `09-page-head.css` / `12-instrument.css` 的 `.md-eqsl-page` 登记；不写 `interaction.css` 排除名单）与 43 条三语 `knowledge.eqsl-*` 词条；core 新增 `EqslServiceMeta` / `LotwStepMeta` / `LotwFieldMeta` 三张呈现元数据表与 `eqsl_service_count` / `lotw_step_count` / `lotw_field_count` / `lotw_note_count` / `eqsl_note_count` / `eqsl_note_total` 六个计数派生与 4 项单测（元数据长度 / 标签摘词 / 字段顺序 / 计数）。
+- **设计与产品同步**：产品按设计板落地后，第二轮审核发现三处只改了产品侧（复制按钮 aria-label、`<1024` 页头纵排、长标签折行 / `<480` 服务行收缩），已同批同步回设计板 `pg_eqsl.js`、`copyButton.js` 与 `page-specific.css`，并重建 `docs/design/pixel/press/s9-{embed-base,pages/eqsl}.css`；设计板说明文字按 `s9-product-copy-cleanup.md` §1 不搬进产品。
+
+### 10.1 落地验证（2027-01-01）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core eqsl`（eqsl 模块 4 项新增 + 原 3 项）与 `cargo test -p ham-web-app eqsl`（8 项，含第二轮新增 `station_copy_text_keeps_the_tqsl_field_order`）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 11,319 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、复数变体匹配）；`knowledge-i18n-check` 通过（无 key 漂移 / 无跨模块取值冲突）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（含类名索引 8,017 个 `md-*` 类、122 个 kit 分片）与 `e2e-check`（538 条 journey）通过。
+- 行为验证：`eqsl_modern.spec.ts` 16 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿（第二轮新增剪贴板失败用例与复制文本断言）：结构文案（zh，1440，4 服务 × 3 + 6 步 × 2 = 18 段原文、无按钮无输入无 `s9-` 类名、log 签名不为面板标题补编号）、台站齐全（5 行 + 来源列 + 复制按钮完成态与 Toast + 剪贴板文本五行顺序 + 剪贴板失败不切完成态 + 1440 / 390 字段列版式）、各档版式（11 档宽度：读数 4 / 2 / 1 列、服务行 34 / 26px 编号列、六拍 3 / 2 / 1 列、03 / 04 7:5 与单列、账本 2 / 1 栏、页头右栏 2 / 1 列、面板正文内距 0 / 14px、汉字最小 12px）、原地切换语言（390，zh → en → es → zh）、首帧分批挂载与占位（三语 × 10 档）、三语译文与各档版式（零溢出与无裁切）、台站齐全三语 × 4 档、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟；`qsl_lotw.spec.ts` 旧版像素风用例保持通过。
+
+## 11. 落地自查与取舍（2027-01-01）
+
+### 11.1 已知差异（相对设计板）
+
+- 产品页头用共享仪器页页头：标题 32 → 共享 30px（`<720` 26px、`<480` 24px，设计板 `<480` 26px、360 预览 24px 归一共享手机档）；右栏四枚标签在 `<1024` 落到范围说明之后铺满整宽，符合「`<1024` 页头右栏落到页头下方铺满整宽」规则（设计板 `.s9-eqsl-head` 已同步为 `<1024` 纵排）；`<1024` 动作区占页头第 5 行（`grid-row: 5`）。
+- 小字与间距走共享 token：`md-label` 12px（设计板 10px，汉字 12px 起）、步骤归属标签用 `--md-text-3xs`（英文 10px / 中文 12px）、字段来源列 12px（设计板 11px）、读数小注 12px（设计板 10px，字距收一档 `.04em`）；页面块间距与 03 / 04 栏距取共享 `--md-space-3-5`（14px，设计板 18px）。
+- 字体与字号：步骤卡标题走 `--md-font-display` / 600（设计板 `h3` 继承正文 S9 Sans 与浏览器默认粗体）；副标题走共享 `.md-lede`（13px、次要色、70ch），设计 `.s9-eqsl-sub` 为 14px `--fg`；沿共享仪器页口径。
+- 设计板 03 Station 同时摆出示意样本与未填全样本（评审用）；产品按真实状态二选一：台站齐全时显示本机算出的 5 项 + 复制按钮，未填全只显示虚线空态 + `/log` 入口；设计板的「示意样本 · 来自 core 单测夹具，非本机读数」与「未填全态」状态标签不进产品。
+- 复制按钮不带不含可见文字的自定义 `aria-label`（原「复制 TQSL Station Location 五项」违反 WCAG 2.5.3）：无障碍名取可见文字「复制这几项」，设计板 `F.copyButton` 默认 aria-label 已同步改为可见文字并去掉本页 `ariaLabel` 传参；完成态用 `data-state="done"` 在 1.8s（= 设计板 `S9.motion.toastDwell`）后回到 `idle`，连续点击先清旧定时器；剪贴板写入失败给 `learning.copy-failed` Toast 且不切完成态。
+- 标签组件复用 `ui::Badge`（`md-badge`：24px 高、4px 圆角、等宽大写、透明底 token 描边），服务角色 / 步骤归属 / 页头四枚标签与两条边界标签都走它；三语长标签（`Signed locally · …` / 服务角色）允许折行，不靠 `nowrap` 顶出窄屏（设计板 `.s9-eqsl-service-head/.s9-eqsl-chain-key .s9-tag` 已同步）。
+- 设计板「05 页尾位置」「状态矩阵」「数据契约」「版式与改版」整块面板与页头签名徽标（`STATIC · 编译期` 等）不进产品页；页尾自测 3 题与相关主题 3 条仍由路由外壳追加。
+- 语义与无障碍：页头标题沿用 `ModernPageHead` 的 `h1` + 四块面板 `H2` + 六张步骤卡 `H3`（标题层级不跳，符合 `code-quality.md` F4.2）；`/eqsl` 为 `log` 签名，共享 h2 章节号计数只在 `read` 签名生效，面板标题自带 01–04 不重号，不向 `interaction.css` 的 `h2` 排除名单登记；四格读数 `role="list"` + `role="listitem"`（三语 `knowledge.fl-readout-aria`）；面板 `aria-labelledby` 指向标题 id；步骤短条与「本台信息 →」等装饰元素 `aria-hidden`。
+- 页面无页面级循环动画；唯一动效是复制按钮的图标 / 颜色切换（1.8s 回 idle）与聚焦 / 悬停描边。
+
+<a id="review"></a>
+## 12. 第一轮审核与修复（2027-01-01）
+
+第一轮提交前审核（对照 `pg_eqsl` 与 `.s9-eqsl-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 0、P3 = 9；均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P3 | `style/modern/kit/122-eqsl.css`（`<1024` 页头动作区） | 共享规则只把 `.md-page-head-actions` 排到第 1 列、未改 `grid-row`，右栏四枚标签停在第 1 行与标题重叠（实测 1023 侧栏顶 91px 早于范围说明底 216px） | `<1024` 补 `grid-row: 5; justify-self: stretch`（与 QRP 同型），e2e 断言 `<1024` 右栏顶边晚于范围说明底边、左沿与页头对齐 |
+| R-02 | P3 | `122-eqsl.css`（`md-eqsl-head-side` / 长标签） | 页头右栏 `flex: none` 在 360 / 320 不收缩，四枚标签整体宽 345px 溢出（es@320 137px）；`md-badge` 的 `nowrap` 让英文 / 西语「本机签名 · 私钥不出本机」长句顶出六拍面板（en@390 108px）；es@320 服务角色标签溢出 2px | `<1024` 右栏改 `flex: 0 1 auto; max-width: 100%`；服务角色与链路边界标签 `height: auto; min-height: 24px; max-width: 100%; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-align: start`，e2e 三语 × 9 档零溢出与裁切复测通过 |
+| R-03 | P3 | `pages/eqsl/modern/page.rs`（占位） | 初稿占位 33rem / 25rem / 40rem 均高于实测下限（03 空态最低仅 119px，25rem = 400px 会让挂载后内容上缩 280px） | 按三语 × 11 档实测下限改为 `31rem`（496 ≤ 505）/ `7rem`（112 ≤ 119）/ `26.5rem`（424 ≤ 430）；03 按空态取占位并登记；e2e 三语 × 10 档守卫挂载后不低于占位 |
+| R-04 | P3 | `pages/eqsl/modern/readout.rs` / `122-eqsl.css` | 小注 span 用了 `md-eqsl-readout-note` 但 CSS 未声明 → `check-ui` 类名反向索引 4 处未登记 | 补 `.md-eqsl-readout-note { letter-spacing: .04em; }`（长服务列表字距收一档），并登记 `docs/ui/modern-classes.md` |
+| R-05 | P3 | `pages/eqsl/modern/station_panel.rs` | DXCC 实体名取 `f.dxcc_name` 原始中文，英 / 西语界面显示「中国 · 318」；复制文案与显示不一致 | 实体名走 `kt_tracked`（知识库词典已有「中国」→ China），显示与复制同步随语言切换；e2e 三语断言 `China · 318` |
+| R-06 | P3 | `pages/eqsl/modern/station_panel.rs` | 空态链接沿用旧页纯 `<a>`，与设计板小号描边按钮外观不一致 | 改走 `ui::ButtonLink`（`Variant::Outline` + `Size::Compact`），仍保持链接语义与 `/log` 跳转，可见名「本台信息」+ `aria-hidden` 箭头 |
+| R-07 | P3 | `e2e/tests/eqsl_modern.spec.ts`（像素风冒烟） | 像素风分区标题 CSS 大写转换使 `innerText` 变成「LOTW 签名上传流程」，断言误红 | 改比对 `textContent`（与设计文字一致），不动像素风样式 |
+| R-08 | P3 | `pages/eqsl/modern/{mod.rs,head.rs}` | 文档初稿把四枚计数写进标题行并计划 `InstrumentCounts::Groups`；与设计板右栏标签不符 | 定稿改 `InstrumentCounts::None` + `side` 四枚 `ui::Badge`（`count` 传已登记的 `md-mono`），与 iota / beacons 同型；头注与设计文档同步 |
+| R-09 | P3 | `docs/ui/modern.md`、`modern-classes.md`、`docs/README.md`、`s9-product-copy-cleanup.md`、`instrument_head.rs` | 仪器页篇数 70 → 71、类名索引 7,969 → 8,017 / 287 → 288 组、设计文档 README 行仍写「产品页未改」、清理清单缺本页行 | 同步更新：`instrument_head.rs` 与 `modern.md` 改 71 张并加 `.md-eqsl-*` 行、`modern-classes.md` 登记 `md-eqsl` 组 48 类与总数、README 行改「2027-01-01 已落成现代风产品页」、清理清单补 `/eqsl` 行、本文补 §10–§12 |
+
+### 12.1 第一轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core eqsl`：**15 passed**（eqsl 模块新增 4 项：服务元数据 / 步骤元数据 / 字段顺序 / 计数派生）；`cargo test -p ham-web-app eqsl`：**7 passed**。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 8,017 类 / 122 个 kit 分片 / 文档内链）、`i18n-check`（三语各 11,319 条、运行时语言包一致）、`knowledge-i18n-check`、`e2e-check`（538 条 journey 唯一命中）通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/eqsl_modern.spec.ts`：**15 passed**（1.2m）；`tests/qsl_lotw.spec.ts` 旧版像素风指引用例通过。
+- 未重跑：全量 `cargo make ci`、全量 e2e、与本次改动无关的 `pixel-check` / `press-check` / `explanations-check` / `data-sync-check`；最终门禁与体积基线见 `performance.md` §5.1。
+
+
+<a id="review-2"></a>
+## 13. 第二轮审核与修复（2027-01-01）
+
+第二轮提交前审核（对照 `pg_eqsl.js` / `.s9-eqsl-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`、`s9-console-design-spec.md` §10.2、`docs/engineering/code-quality.md`）：P1 = 0、P2 = 1、P3 = 6；全部已在本批改动中修复（E-03 合并原 P3-2 与 P3-3）：
+
+| 编号 | 级别 | 位置 | 问题 | 处理与状态 |
+| --- | --- | --- | --- | --- |
+| E-01 | P2 | `docs/design/modern/s9/src/pages/pg_eqsl.js` · `fragments/feedback/copyButton.js` · `style/page-specific.css` · `press/s9-{embed-base,pages/eqsl}.css` | 设计板 ↔ 产品页未双向同步（`AGENTS.md`、`§10.2`【必须】）：设计板复制按钮带不含可见文字的 `ariaLabel`（WCAG 2.5.3）；`.s9-eqsl-head` 只在 `<720` 纵排（产品 `<1024`）；`.s9-tag` nowrap 与 `.s9-eqsl-head-side { flex: none }` 未同步三语长标签折行 / 收缩，`<480` 服务行收缩只在 360 预览块生效 | **已修复**：`copyButton.js` 默认 `aria-label` 取可见文字并去掉 `pg_eqsl` 的 `ariaLabel`；`.s9-eqsl-head` / `head-side` 移到 `<1024` 块（`flex: 0 1 auto; max-width: 100%`）；`.s9-eqsl-service-head/.s9-eqsl-chain-key .s9-tag` 允许折行；`<480` 与手机预览（`data-view='mobile':not([data-mw='480'])`）同步 26px / 8px 服务行收缩；`press-build` 重建快照，`press-check` 通过 |
+| E-02 | P3 | `pages/eqsl/modern/step_card.rs` · `pg_eqsl.js` | 步骤卡标题 `h4` 接在面板 `h2` 下，层级跳级（违反 `code-quality.md` F4.2「层级不跳」） | **已修复**：产品与设计板步骤标题都改 `h3`；e2e 断言 `h3.md-eqsl-step-title` 共 6 个、页面无 `h4` |
+| E-03 | P3 | `pages/eqsl/modern/station_panel.rs` · `pages/eqsl/mod.rs` | 复制走 `util::copy_text` 静默吞掉剪贴板失败却弹成功 Toast 并切完成态；完成态 1.4s 与注释（「与全局 Toast 一致」，实际成功 Toast 2.4s）和设计板 `S9.motion.toastDwell` 1.8s 都不一致；连续点击叠加定时器会提前复位 | **已修复**：新增 `eqsl::copy_to_clipboard`（Promise 失败返回错误），失败 `push_error(tf("learning.copy-failed", …))` 且不切完成态；`COPIED_DWELL = 1800ms` 对齐设计板；`StoredValue<Option<TimeoutHandle>>` 存句柄 + `on_cleanup` 清理，重复点击先清旧定时器；e2e 新增「剪贴板写入失败」用例与授权后读回剪贴板五行文本断言 |
+| E-04 | P3 | `pages/eqsl/modern/station_panel.rs` · `pages/eqsl/pixel/lotw_station_location.rs` | Station 五项复制文本两套皮肤各写一份，标签已漂移（`log.grid` / `log.station-grid`），文档「与像素版一致」自相矛盾 | **已修复**：抽 `eqsl::station_copy_text(fields, grid_key)` 共享构造（实体名走 `kt_tracked`），现代风传 `log.grid`、像素风传 `log.station-grid`；`modern/tests.rs` 增单测锁五行顺序 / 实体 / 空白回落；文档改「两套皮肤只差网格标签词条」 |
+| E-05 | P3 | `style/modern/interaction.css` · `docs/ui/modern-classes.md` · `docs/ui/modern.md` · `e2e/tests/eqsl_modern.spec.ts` | `/eqsl` 为 `log` 签名，h2 章节号计数只在 `read` 签名生效，为此登记的 `.md-eqsl-page` 排除项是空操作；§11.1 / `modern.md` 写「与 `log` 签名章节号冲突」口径不准；e2e 只查标题 `::before` 抓不出旧问题 | **已修复**：从 `interaction.css` 两处 `read` 名单移除 `.md-eqsl-page`（`md-eqsl-page` 规则 28 → 26，索引同步）；文档改为「`/eqsl` 为 `log` 签名，不写排除名单」；e2e 断言 `#route-content[data-sig="log"]`、四块 `section` 与标题 `::before` 均为 `none`、面板标题自带 01–04 |
+| E-06 | P3 | `122-eqsl.css` · 本文 §11.1 | 未登记的字号 / 字体偏差：步骤标题走 `--md-font-display` / 600（设计 `h3` 继承正文 S9 Sans 与浏览器默认粗体）；副标题走共享 `.md-lede`（13px muted / 70ch），设计 `.s9-eqsl-sub` 为 14px `--fg` | **已登记**：在 §11.1 记为共享仪器页口径（保留产品字体体系，不改共享 `.md-lede`） |
+
+### 13.1 第二轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过（新增异步剪贴板路径无告警）。
+- `cargo test -p ham-web-core eqsl`：**15 passed**；`cargo test -p ham-web-app eqsl`：**8 passed**（新增 `station_copy_text_keeps_the_tqsl_field_order`）。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 8,017 类 / `md-eqsl-page` 规则 26 / 122 个 kit 分片 / 文档内链）、`i18n-check`（三语各 11,319 条、运行时语言包一致）、`knowledge-i18n-check`、`e2e-check`（538 条 journey 唯一命中）、`press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`readme-check` 通过；`node --check` 通过修改后的 `pg_eqsl.js` / `copyButton.js`。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/eqsl_modern.spec.ts`：**16 passed**（58.6s，含新增剪贴板失败用例、剪贴板文本断言、标题 `h3` 与章节号断言）；`tests/qsl_lotw.spec.ts`：**3 passed**。
+
+### 13.2 第二轮构建与体积复测
+
+- `HAM_BUILD_MODE=agent cargo make build-web` + `cargo make size-check`（release，target/agent，不改 target/dev）：**68 项资源均在预算内**。
+- 主包 wasm raw **19,352,785 B** / br **3,675,995 B**（预算 3,685,000 B，余量 9,005 B ≈ 0.24%）；JS 胶水 br **16,852 B**；样式表 br **193,752 B**（预算 195,000 B，余量 1,248 B ≈ 0.64%）；`sw.js` br **5,313 B**；`decode-worker.js` br **2,896 B** 不变。
+- `perf-budget.json` 基线已同步（wasm 3,675,995 / JS 16,852 / 样式表 193,752 / sw 5,313 / decode-worker 2,896）；`docs/engineering/performance.md` §5.1 与 §5.2 记录同步。
+- 未重跑：全量 `cargo make ci`（等价命令 `check` 由本次实跑的各项守卫、clippy、单测覆盖，`build-web` / `size-check` 已实跑；仅未再跑一次整链）、全量 e2e、与本次改动无关的 `pixel-check` / `explanations-check` / `data-sync-check`。

@@ -86152,6 +86152,9 @@ html[data-theme='light'] .s9-rvw-stamp {
 .s9-eqsl-service-no { padding-top: 2px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
 .s9-eqsl-service-main { min-width: 0; }
 .s9-eqsl-service-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.s9-eqsl-service-head .s9-tag,
+.s9-eqsl-chain-key .s9-tag { height: auto; min-height: 24px; max-width: 100%; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.s9-eqsl-service-head .s9-tag { align-self: center; }
 .s9-eqsl-service-name { font-family: var(--font-display); font-size: 16px; letter-spacing: .01em; }
 .s9-eqsl-service-type { color: var(--muted); font-size: 12px; }
 .s9-eqsl-service-body { margin: 4px 0 0; color: var(--fg); font-size: 13px; line-height: 1.6; }
@@ -86214,6 +86217,8 @@ html[data-theme='light'] .s9-rvw-stamp {
 .s9-eqsl-delta b { font-size: 12px; font-weight: 500; }
 
 @media (width < 1024px) {
+  .s9-eqsl-head { flex-direction: column; }
+  .s9-eqsl-head-side { flex: 0 1 auto; max-width: 100%; justify-content: flex-start; }
   .s9-eqsl-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .s9-eqsl-mid { grid-template-columns: minmax(0, 1fr); }
   .s9-eqsl-states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -86226,8 +86231,6 @@ html[data-theme='light'] .s9-rvw-stamp {
 }
 
 @media (width < 720px) {
-  .s9-eqsl-head { flex-direction: column; }
-  .s9-eqsl-head-side { max-width: none; justify-content: flex-start; }
   .s9-eqsl-steps { grid-template-columns: minmax(0, 1fr); }
   .s9-eqsl-ledger { grid-template-columns: minmax(0, 1fr); }
   .s9-eqsl-layouts { grid-template-columns: minmax(0, 1fr); }
@@ -86235,6 +86238,7 @@ html[data-theme='light'] .s9-rvw-stamp {
 
 @media (width < 480px) {
   .s9-eqsl-title { font-size: 26px; }
+  .s9-eqsl-service { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 8px; }
   .s9-eqsl-readouts { grid-template-columns: minmax(0, 1fr); }
   .s9-eqsl-foot { grid-template-columns: minmax(0, 1fr); }
   .s9-eqsl-states { grid-template-columns: minmax(0, 1fr); }
@@ -86244,7 +86248,7 @@ html[data-theme='light'] .s9-rvw-stamp {
 
 #board[data-view='mobile'] .s9-eqsl-title { font-size: 26px; }
 #board[data-view='mobile'] .s9-eqsl-head { flex-direction: column; }
-#board[data-view='mobile'] .s9-eqsl-head-side { max-width: none; justify-content: flex-start; }
+#board[data-view='mobile'] .s9-eqsl-head-side { flex: 0 1 auto; max-width: 100%; justify-content: flex-start; }
 #board[data-view='mobile'] .s9-eqsl-readouts { grid-template-columns: minmax(0, 1fr); }
 #board[data-view='mobile'] .s9-eqsl-steps { grid-template-columns: minmax(0, 1fr); }
 #board[data-view='mobile'] .s9-eqsl-mid { grid-template-columns: minmax(0, 1fr); }
@@ -86255,7 +86259,7 @@ html[data-theme='light'] .s9-rvw-stamp {
 #board[data-view='mobile'] .s9-eqsl-field { grid-template-columns: 78px minmax(0, 1fr); }
 #board[data-view='mobile'] .s9-eqsl-field-source { grid-column: 2; text-align: left; }
 #board[data-view='mobile'][data-mw='360'] .s9-eqsl-title { font-size: 24px; }
-#board[data-view='mobile'][data-mw='360'] .s9-eqsl-service { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 8px; }
+#board[data-view='mobile']:not([data-mw='480']) .s9-eqsl-service { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 8px; }
 
 /* ============================================================
    应急通信 EmComm（/emcomm）：值班台与应急频率板

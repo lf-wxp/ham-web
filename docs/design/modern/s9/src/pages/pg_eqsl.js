@@ -61,7 +61,7 @@ S9.B.pg_eqsl = () => {
       <span class="s9-eqsl-step-no">${s.n}</span>
       <span class="s9-eqsl-step-lane">${s.lane}</span>
     </div>
-    <h4 class="s9-eqsl-step-title">${s.title}</h4>
+    <h3 class="s9-eqsl-step-title">${s.title}</h3>
     <p class="s9-eqsl-step-body">${s.body}</p>
     <div class="s9-eqsl-step-foot"><span class="s9-label">${s.n} / 06</span><i aria-hidden="true"></i></div>
   </article>`;
@@ -127,7 +127,7 @@ S9.B.pg_eqsl = () => {
       ${F.panel('03 Station Location / FILL-IN SLIP', 'TQSL 要填什么 · 算得准，但不代填', `
         <div class="s9-eqsl-field-head">
           <span class="s9-label">示意样本 · 来自 core 单测夹具，非本机读数</span>
-          ${F.copyButton('复制这几项', { value: copyValue, ariaLabel: '复制 TQSL Station Location 五项' })}
+          ${F.copyButton('复制这几项', { value: copyValue })}
         </div>
         <div class="s9-eqsl-fields">${station.map(fieldRow).join('')}</div>
         <p class="s9-eqsl-field-warn">${F.iconSvg('info', { className: 's9-ico-inline' })} 要与导出 ADIF 里的 <b>MY_*</b> 一致；TQSL 对话框不会交叉校验，填错只会到达 LoTW 端才被判「不匹配」。</p>

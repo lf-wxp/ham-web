@@ -1,0 +1,506 @@
+/* ============================================================
+   电子 QSL /eqsl（现代风 · CONFIRMATION DESK 确认链路台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_eqsl.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-eqsl-*` 段，
+   以及 `docs/design/modern/s9-eqsl-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 / 副标题 / 范围说明 + 四枚计数标签）→
+   四格读数 → 01 服务分诊（四行）→ 02 六拍链路（3×2 步骤卡 + 两条边界标签）→
+   03 Station 填单 + 04 边界账本（7:5 双栏）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的版式状态 / 数据契约 /
+   族级参考 / 页尾位置面板、页头签名徽标与设计期脚注不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` /
+   `(width < 480px)`；设计板只在 360 预览块生效的服务行收缩（26px 编号列 / 8px 内距）
+   按手机档统一到 `<480`。共享仪器页页头在 `<1024` 把右栏落到页头下方铺满整宽
+   （设计板 `s9-eqsl-head` 原在 720 才纵排）。
+   色相只走 token：首行洗底 `--md-accent-wash`，行动色文字 `--md-accent-ink`，
+   角色 / 归属 / 边界标签复用 `ui::Badge`，不另写颜色。
+   含汉字的小字 12px 起（`--md-text-xs`）；纯数字编号与英文微标可按设计字号。
+   `flush` 正文（01 服务分诊）的行内距由页面给唯一一份左右内距（14px），
+   末行不给底边线、脚注用默认 `ModernPanelFoot`（不带分隔线）。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头 ---------- */
+  .md-eqsl-head-side {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    justify-content: flex-end;
+    max-width: 260px;
+  }
+
+  .md-eqsl-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 86ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 四格读数（设计板 `F.readout`：标签 / 数值 / 小注同一行） ---------- */
+  .md-eqsl-readout {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-eqsl-readout-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border-left: 2px solid var(--md-accent);
+    background-color: var(--md-surface-2);
+    font-family: var(--md-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-eqsl-readout-cell > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-eqsl-readout-value {
+    flex: none;
+    color: var(--md-fg);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* 第三格小注是一串服务名 / 加数，字距比 `md-label` 的 .12em 收一档，长串少折一行。 */
+  .md-eqsl-readout-note {
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-eqsl-services-panel,
+  .md-eqsl-steps-panel,
+  .md-eqsl-station-panel,
+  .md-eqsl-ledger-panel {
+    min-width: 0;
+  }
+
+  /* ---------- 01 服务分诊（flush：行内距由页面给唯一一份） ---------- */
+  .md-eqsl-services {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-eqsl-service {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-eqsl-service:last-child {
+    border-bottom: 0;
+  }
+
+  .md-eqsl-service[data-tone='accent'] {
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-eqsl-service-no {
+    padding-top: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eqsl-service-main {
+    min-width: 0;
+  }
+
+  .md-eqsl-service-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-eqsl-service-name {
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: var(--md-text-base);
+    letter-spacing: .01em;
+  }
+
+  .md-eqsl-service-type {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eqsl-service-head .md-badge {
+    align-self: center;
+  }
+
+  /* 角色 / 归属标签是三语长句的载体：允许折行，不靠 nowrap 顶出窄屏。 */
+  .md-eqsl-service-head .md-badge,
+  .md-eqsl-chain-key .md-badge {
+    height: auto;
+    min-height: 24px;
+    max-width: 100%;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .md-eqsl-service-body {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-sm);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 02 六拍链路 ---------- */
+  .md-eqsl-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-eqsl-step {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eqsl-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-eqsl-step-no {
+    color: var(--md-accent-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-eqsl-step-lane {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+    text-align: end;
+  }
+
+  .md-eqsl-step-title {
+    margin: var(--md-space-2) 0 var(--md-space-1);
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-eqsl-step-body {
+    flex: 1;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .md-eqsl-step-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--md-space-2);
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-eqsl-step-bar {
+    width: 24px;
+    height: 3px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-accent);
+    opacity: .7;
+  }
+
+  .md-eqsl-chain-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding-top: var(--md-space-3);
+  }
+
+  /* ---------- 03 / 04 7:5 双栏 ---------- */
+  .md-eqsl-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--md-space-3-5);
+    align-items: start;
+  }
+
+  /* ---------- 03 Station Location 填单 ---------- */
+  .md-eqsl-field-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin-bottom: var(--md-space-2);
+  }
+
+  .md-eqsl-copy {
+    display: inline-flex;
+  }
+
+  /* 设计板 `.s9-copy`：30px 高、surface-2 底、强描边、无刻度条；完成态转绿。 */
+  .md-eqsl-copy .md-btn {
+    height: 30px;
+    padding-inline: var(--md-space-2);
+    gap: var(--md-space-1);
+    border-color: var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 500;
+  }
+
+  .md-eqsl-copy .md-btn::before {
+    content: none;
+  }
+
+  .md-eqsl-copy .md-btn:hover:not(:disabled) {
+    border-color: var(--md-accent);
+    background-color: var(--md-surface-2);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .md-eqsl-copy .md-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  .md-eqsl-copy[data-state='done'] .md-btn {
+    border-color: var(--md-green);
+    color: var(--md-green-ink);
+  }
+
+  .md-eqsl-copy-ico {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .md-eqsl-fields {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+  }
+
+  .md-eqsl-field {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 120px;
+    gap: var(--md-space-2);
+    align-items: baseline;
+    padding: var(--md-space-2) var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-eqsl-field:last-child {
+    border-bottom: 0;
+  }
+
+  .md-eqsl-field-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-eqsl-field-value {
+    color: var(--md-fg);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .md-eqsl-field-source {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-align: end;
+  }
+
+  .md-eqsl-field-warn {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-1);
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-eqsl-warn-ico {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+  }
+
+  .md-eqsl-warn-code {
+    color: var(--md-accent-ink);
+    font-weight: 600;
+  }
+
+  .md-eqsl-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface);
+  }
+
+  .md-eqsl-empty p {
+    flex: 1 1 320px;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 04 边界账本 ---------- */
+  .md-eqsl-ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3-5);
+  }
+
+  .md-eqsl-ledger-col {
+    min-width: 0;
+  }
+
+  .md-eqsl-ledger-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding-bottom: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-eqsl-ledger-count {
+    color: var(--md-accent-ink);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-eqsl-ledger-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) 0;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-eqsl-ledger-item:last-child {
+    border-bottom: 0;
+  }
+
+  .md-eqsl-ledger-no {
+    color: var(--md-fg-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-eqsl-ledger-item p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (width < 1024px) {
+    /* 右栏标签落在范围说明（第 4 行）之后，独占第 5 行并铺满整宽。 */
+    .md-eqsl-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+    }
+
+    .md-eqsl-head-side {
+      flex: 0 1 auto;
+      justify-content: flex-start;
+      max-width: 100%;
+    }
+
+    .md-eqsl-readout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-eqsl-mid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 900px) {
+    .md-eqsl-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 720px) {
+    .md-eqsl-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-eqsl-ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-eqsl-readout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-eqsl-service {
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: var(--md-space-2);
+      padding: var(--md-space-2);
+    }
+
+    .md-eqsl-field {
+      grid-template-columns: 78px minmax(0, 1fr);
+    }
+
+    .md-eqsl-field-source {
+      grid-column: 2;
+      text-align: start;
+    }
+  }
+}

@@ -23,6 +23,46 @@ pub const EQSL_SERVICES: &[(&str, &str, &str)] = &[
   ),
 ];
 
+/// 一家确认服务的呈现元数据（与 [`EQSL_SERVICES`] 源顺序一一对应）。
+///
+/// `key` 是稳定定位键；`no` 与 `tag` 只作版面标签 —— 角色短标签是从说明里摘出的身份词，
+/// 不新增服务、不改说明；`lead` 标出本页链路讲的那一家（首行洗底），不表示排名。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EqslServiceMeta {
+  pub key: &'static str,
+  pub no: &'static str,
+  pub tag: &'static str,
+  pub lead: bool,
+}
+
+/// 4 家确认服务的编号、角色短标签与首行标记（顺序同 [`EQSL_SERVICES`]）。
+pub const EQSL_SERVICE_META: [EqslServiceMeta; 4] = [
+  EqslServiceMeta {
+    key: "lotw",
+    no: "01",
+    tag: "奖状主通道",
+    lead: true,
+  },
+  EqslServiceMeta {
+    key: "eqsl",
+    no: "02",
+    tag: "卡片交换",
+    lead: false,
+  },
+  EqslServiceMeta {
+    key: "qrz",
+    no: "03",
+    tag: "在线日志",
+    lead: false,
+  },
+  EqslServiceMeta {
+    key: "clublog",
+    no: "04",
+    tag: "分析与 OQRS",
+    lead: false,
+  },
+];
+
 /// 说明要点。
 pub const EQSL_NOTES: &[&str] = &[
   "电子确认通常比纸质 QSL 更快捷，是现代奖状申请的主流方式。",
@@ -59,6 +99,51 @@ pub const LOTW_UPLOAD_STEPS: &[(&str, &str)] = &[
     "把状态回写进日志",
     "上传成功后回到本站，点「标记已上传 LoTW」把这一批标成已上传。等 LoTW 处理完（通常几分钟到一天），在 LoTW 网站下载确认报告（ADIF），回到通联日志页点「同步 QSL」：先看差异、逐条裁决，再应用。",
   ),
+];
+
+/// 一步 LoTW 上传流程的呈现元数据（与 [`LOTW_UPLOAD_STEPS`] 源顺序一一对应）。
+///
+/// `lane` 是把原文里已经出现的操作方（ARRL / TQSL / 本站 / LoTW）显性化的标签，
+/// 不是新流程；`no` 只表示阅读顺序。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LotwStepMeta {
+  pub key: &'static str,
+  pub no: &'static str,
+  pub lane: &'static str,
+}
+
+/// 6 步 LoTW 上传流程的编号与操作方标签（顺序同 [`LOTW_UPLOAD_STEPS`]）。
+pub const LOTW_STEP_META: [LotwStepMeta; 6] = [
+  LotwStepMeta {
+    key: "cert",
+    no: "01",
+    lane: "ARRL · TQSL",
+  },
+  LotwStepMeta {
+    key: "station",
+    no: "02",
+    lane: "TQSL",
+  },
+  LotwStepMeta {
+    key: "export",
+    no: "03",
+    lane: "本站 · 导出",
+  },
+  LotwStepMeta {
+    key: "sign",
+    no: "04",
+    lane: "TQSL · 本机",
+  },
+  LotwStepMeta {
+    key: "upload",
+    no: "05",
+    lane: "TQSL · LoTW",
+  },
+  LotwStepMeta {
+    key: "writeback",
+    no: "06",
+    lane: "本站 · 回写",
+  },
 ];
 
 /// TQSL 的 Station Location 要填的字段值。
@@ -110,6 +195,38 @@ pub fn lotw_station_fields(info: &StationInfo) -> LotwStationFields {
   }
 }
 
+/// Station Location 一项字段的呈现元数据（照 TQSL 对话框的字段顺序）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LotwFieldMeta {
+  pub key: &'static str,
+  /// 值从哪来：`本台信息` / `按呼号前缀推断` / `按实体推断`。
+  pub source: &'static str,
+}
+
+/// 5 项 Station Location 字段的定位键与值来源（呼号 → DXCC → CQ → ITU → 网格）。
+pub const LOTW_FIELD_META: [LotwFieldMeta; 5] = [
+  LotwFieldMeta {
+    key: "callsign",
+    source: "本台信息",
+  },
+  LotwFieldMeta {
+    key: "dxcc",
+    source: "按呼号前缀推断",
+  },
+  LotwFieldMeta {
+    key: "cq",
+    source: "按实体推断",
+  },
+  LotwFieldMeta {
+    key: "itu",
+    source: "按实体推断",
+  },
+  LotwFieldMeta {
+    key: "grid",
+    source: "本台信息",
+  },
+];
+
 /// LoTW 的边界与常见坑。
 pub const LOTW_UPLOAD_NOTES: &[&str] = &[
   "本站不做代签：证书与私钥只存在你自己的电脑上，签名与上传都由 TQSL 完成。本站只负责导出待签名的 ADIF，以及把你手动回写的状态（已上传 / 已确认）合并进日志。",
@@ -118,6 +235,42 @@ pub const LOTW_UPLOAD_NOTES: &[&str] = &[
   "证书有有效期，到期后上传会被拒；换呼号（例如从 B 类升到 C 类）要为新呼号单独申请证书并新建 Station Location。",
   "QSL 卡片与 LoTW 是两条独立的确认渠道：同一批通联可以既寄纸卡又走 LoTW，日志里的两位标志位互不影响。",
 ];
+
+/// 确认服务家数：4。
+#[must_use]
+pub fn eqsl_service_count() -> usize {
+  EQSL_SERVICES.len()
+}
+
+/// LoTW 上传流程步数：6。
+#[must_use]
+pub fn lotw_step_count() -> usize {
+  LOTW_UPLOAD_STEPS.len()
+}
+
+/// Station Location 字段数：5。
+#[must_use]
+pub fn lotw_field_count() -> usize {
+  LOTW_FIELD_META.len()
+}
+
+/// LoTW 边界条数：5。
+#[must_use]
+pub fn lotw_note_count() -> usize {
+  LOTW_UPLOAD_NOTES.len()
+}
+
+/// 说明要点条数：3。
+#[must_use]
+pub fn eqsl_note_count() -> usize {
+  EQSL_NOTES.len()
+}
+
+/// 边界与说明总条数：5 + 3 = 8。
+#[must_use]
+pub fn eqsl_note_total() -> usize {
+  lotw_note_count() + eqsl_note_count()
+}
 
 #[cfg(test)]
 mod tests {
@@ -251,5 +404,77 @@ mod tests {
     for note in LOTW_UPLOAD_NOTES {
       assert!(!note.trim().is_empty());
     }
+  }
+
+  #[test]
+  fn service_meta_covers_every_service() {
+    use std::collections::HashSet;
+
+    assert_eq!(EQSL_SERVICE_META.len(), EQSL_SERVICES.len());
+    let keys: HashSet<&str> = EQSL_SERVICE_META.iter().map(|meta| meta.key).collect();
+    assert_eq!(keys.len(), EQSL_SERVICE_META.len(), "定位键必须唯一");
+    let leads: Vec<bool> = EQSL_SERVICE_META.iter().map(|meta| meta.lead).collect();
+    assert_eq!(leads, [true, false, false, false], "只有 LoTW 一行洗底");
+    for (meta, &(name, kind, body)) in EQSL_SERVICE_META.iter().zip(EQSL_SERVICES) {
+      assert_eq!(meta.no.len(), 2);
+      assert!(!meta.tag.is_empty() && !name.is_empty());
+      assert!(!kind.is_empty() && !body.is_empty());
+      // 角色短标签是从说明里摘出的身份词，不新增服务、不改说明。
+      let first = meta.tag.chars().next().unwrap_or('\0');
+      assert!(
+        body.contains(first),
+        "短标签「{}」不在说明里：{body}",
+        meta.tag
+      );
+    }
+  }
+
+  #[test]
+  fn step_meta_lines_up_with_the_six_steps() {
+    use std::collections::HashSet;
+
+    assert_eq!(LOTW_STEP_META.len(), LOTW_UPLOAD_STEPS.len());
+    let keys: HashSet<&str> = LOTW_STEP_META.iter().map(|meta| meta.key).collect();
+    assert_eq!(keys.len(), LOTW_STEP_META.len(), "定位键必须唯一");
+    for (index, (meta, &(title, body))) in LOTW_STEP_META.iter().zip(LOTW_UPLOAD_STEPS).enumerate()
+    {
+      assert_eq!(meta.no, format!("{:02}", index + 1));
+      assert!(!meta.lane.is_empty() && !title.is_empty() && !body.is_empty());
+    }
+    // 归属标签只把原文里出现的操作方显性化，不是新流程。
+    let lanes: Vec<&str> = LOTW_STEP_META.iter().map(|meta| meta.lane).collect();
+    assert_eq!(lanes[0], "ARRL · TQSL");
+    assert_eq!(lanes[5], "本站 · 回写");
+  }
+
+  #[test]
+  fn field_meta_follows_the_tqsl_dialog_order() {
+    let keys: Vec<&str> = LOTW_FIELD_META.iter().map(|meta| meta.key).collect();
+    assert_eq!(keys, ["callsign", "dxcc", "cq", "itu", "grid"]);
+    let sources: Vec<&str> = LOTW_FIELD_META.iter().map(|meta| meta.source).collect();
+    assert_eq!(
+      sources,
+      [
+        "本台信息",
+        "按呼号前缀推断",
+        "按实体推断",
+        "按实体推断",
+        "本台信息"
+      ]
+    );
+  }
+
+  #[test]
+  fn counts_are_derived_from_the_source_tables() {
+    assert_eq!(eqsl_service_count(), 4);
+    assert_eq!(lotw_step_count(), 6);
+    assert_eq!(lotw_field_count(), 5);
+    assert_eq!(lotw_note_count(), 5);
+    assert_eq!(eqsl_note_count(), 3);
+    assert_eq!(eqsl_note_total(), 8);
+    assert_eq!(
+      eqsl_service_count() + lotw_step_count() + eqsl_note_total(),
+      18
+    );
   }
 }

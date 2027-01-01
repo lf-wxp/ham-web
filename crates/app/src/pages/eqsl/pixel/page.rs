@@ -8,7 +8,7 @@ use crate::util::set_title;
 use super::lotw_station_location::LotwStationLocation;
 
 #[component]
-pub fn EqslPage() -> impl IntoView {
+pub(crate) fn PixelEqslPage() -> impl IntoView {
   set_title("shell.eqsl");
   view! {
     <KnowledgePage title=move || t("shell.eqsl") subtitle=move || t("log.lotw-confirmations-eqsl-qrz")>
