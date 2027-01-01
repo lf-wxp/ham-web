@@ -90,6 +90,7 @@ pub mod decode_tracking;
 pub mod delta;
 pub mod delta_sync;
 pub mod df_fix;
+pub mod df_plot;
 pub mod diffraction;
 pub mod digital_comms;
 pub mod diy_projects;

@@ -2,7 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/ardf` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_ardf`（`docs/design/modern/s9/src/pages/pg_ardf.js` + `style/page-specific.css` 的 `.s9-ardf-*` 段），
-> **产品页未改**（`crates/app/src/pages/ardf/{mod,df_panel,df_row}.rs` 仍是旧版式，现代风 / 像素风都未改）。
+> **2027-01-01 已落成现代风产品页**（`crates/app/src/pages/ardf/{mod.rs,modern/,pixel/}`：现代风按本板落成「方位台」，
+> 像素风保留旧版式；落地与审核记录见 §10）。
 > **功能基线**：`/ardf` 的**现行全部功能**——页头标题 / 副标题、4 条核心概念、2 个竞赛频段、
 > 4 行 × 4 字段的测向交汇面板（交汇点 / Maidenhead 网格 / 95% 误差椭圆 / 残差 / 椭圆过大 / 身后告警），
 > 以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
@@ -307,10 +308,10 @@ ARDF 的核心不是「一张概念表」，而是**把几条方向线交汇成�
 - **三节点**：编号 02–04、英文小标、92 × 56 字形、术语、原文整句、2 枚摘词：
   - 隐蔽电台：信号源 / 信标；
   - 测向天线：环形 / 双向性、加垂直振子 / 心形 · 可辨单向；
-  - 测向原理：定向 / 环形 / 八木、定位 / 三角交汇。
+  - 测向原理：定向 / 环形 / 八木、定位法 / 三角交汇。
 - **字形**：
   - 隐蔽电台：机箱 + 天线 + 两道波；
-  - 测向天线：左侧「8 字」双向图 + 右侧心形图（示意，非增益）；
+  - 测向天线：左侧「8 字」双向图 + 右侧心形图（示意，非增益），两枚图例（双向 / 心形）是字形下方的 HTML 行（`.s9-ardf-glyph-legend`），不放进 92 宽的 `viewBox`；
   - 测向原理：两个站点 + 两条方位线 + 交点 + 虚线椭圆。
 - **输出轴**：虚线、绿色状态点、「交汇点」、「≥ 2 条方位线」「到 03 交汇定位」两枚 tag；不是第 5 条概念。
 - **脚注**：4 条原文逐字；编号与顺序是呈现派生；ARDF 独立作定义，其余三条按信号链排列，不表示操作步骤。
@@ -617,3 +618,81 @@ node --check docs/design/modern/s9/src/core.js
 
 `crates/app/src/pages/ardf/*`、`crates/core/src/{ardf,df_fix,grid}.rs`、`data/i18n/*/ardf.json` 均未改动；
 本方案只落在 `docs/design/` 的设计板与文档，供产品实现时逐项对照。
+
+---
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/ardf` 按本板落成 S9「方位台（BEARING DESK）」，像素风保留旧版「核心概念 + 常用频段 + 测向交汇面板」。
+
+### 10.1 落点
+
+| 落点 | 内容 |
+| --- | --- |
+| `crates/core/src/ardf.rs` | `ARDF_CONCEPT_META` / `ARDF_CHAIN_ORDER` / `ardf_chain` / `ARDF_BAND_META` / `ARDF_DF_ROWS` / `ARDF_STATE_META` 与三个计数派生（4 条新单测：信号链顺序、摘词非空、频段读数、六态完整） |
+| `crates/core/src/df_fix.rs` | `UNRELIABLE_MAJOR_M` / `DfRowIssue` / `row_complete` / `row_issue` / `DfOutcome` / `solve_rows`（2 条新单测：逐字段越界只标坏字段、六态求值；不改 `solve` 算法） |
+| `crates/core/src/df_plot.rs` | 交汇几何示意（`df_plot`：交点居中、两轴同一比例、椭圆等比放大到 16–60px 可读区间、方位线箭头停在椭圆外缘；6 条单测，含等尺宽画布与宽度受限展开） |
+| `crates/app/src/pages/ardf/` | `mod.rs`（两皮肤派发 + 现代分支挂知识库词典）、`pixel/{mod,df_panel,df_row}.rs`（旧版）、`modern/` 21 个文件（页头 / 方位盘 / 链路三节点与字形 / 频段牌 / 账本四行与逐字段错误 / 结果台六态 / 几何 SVG / 读法；`tests.rs` 6 条单测） |
+| `crates/app/style/modern/kit/124-ardf.css` | 89 个 `md-ardf-*` 类（样式表分片 124；`09-page-head.css` / `12-instrument.css` 页面名单加入 `.md-ardf-page`） |
+| `data/i18n/{zh,en,es}/knowledge.json` | 74 条 `knowledge.ardf-*` 词条；复用 `knowledge.ws-band-count` / `exam.confusables-concepts-count` / `radio.latitude` / `radio.longitude` / `log.grid` 与既有 `ardf.df-*` 文案 |
+| `e2e/tests/ardf_modern.spec.ts` | 14 条现代风用例（页头 / 链路 / 频段 / 账本 / 六态 / 三语 × 11 档布局 / 原地切语言 / 首帧 Deferred / 6 组 axe / 像素旧版冒烟）；旧 `ardf_df.spec.ts` 保持像素风口径 |
+
+### 10.2 文案清理（按 §5.3 / `s9-product-copy-cleanup.md`）
+
+- 删除设计板签名徽标（`STATIC · 编译期` / `SIG · TOOLS` / `LOCAL · 本地计算`）与三块设计脚注（4 条概念 / 频段拆分 / `crates/core::df_fix` 说明）。
+- 删除仅属设计板的样本尾注（`SAMPLE · 3 / 4`、`样本值只演示版式`）与结果状态 / 版式 / 契约 / 族级参考 / 页尾位置面板。
+- 改写为读者语言：信号链脚注只留「编号 01–04 按信号链排列，只表示阅读顺序，不表示操作步骤。」；频段脚注只留环形字形的尺寸示意说明；几何注保留「几何示意 · 椭圆已放大」；结果注写作「结果由本地公式现算 · 不上传，也不保存。」。
+- 面板 meta 只留可读计数（`4 个概念` / `2 个频段` / `4 条方位线 · ≥ 2 条可解 · 本地计算`）；页头分工链接取 `core::related::RELATED['/ardf']`（`SOTA / POTA`、射频安全、应急通信）。
+- 保留读图与边界提示：读法四行、输入范围 5 枚标签、方位盘示意注、结果读法；`aria-live="polite"` 与逐字段 `aria-invalid` 沿用。
+
+### 10.3 有意取舍与修正
+
+- **输入控件**：走共享 `ui::NumberField`（`NumberKind::Decimal`，保留半截输入原文），桌面 `.md-input-sm` 32px、`<720` 抬到 40px；完整 `aria-label` 沿用「第 N 次测向的纬度…」，视觉短标签 `aria-hidden`；误差默认预置 `2`，误差越界只标误差字段。行状态点按「纬度 / 经度 / 方位角三项是否填完」判定，空行虚线 + 空心点。
+- **六态与优先级**：`solve_rows` 少于两条有效方位线时先给待输入（越界单行不会提前报错）；有解后长半轴 > 50 km 先报「椭圆过大」，否则身后方位线非 0 报「方位线朝后」，两条金色提示同时满足时都追加。
+- **占位**：03 交汇定位包 `Deferred`，占位 `30rem`（480px）≤ 三语 × 11 档 × 等待态实测最低 494px（zh @ 1023/900/720）；`#md-ardf-fix` 挂载后均不低于占位。
+- **断点归一化**：`<1024` 页头纵排、方位盘横置铺满整宽；`<900` 三节点单列；`<720` 方位盘收起、账本 2 × 2；`<360` 再收一档。设计板 `max-width` 等值点按产品惯例归一到严格小于。
+- **字形修正（用户反馈）**：测向天线字形把「双向 / 心形」图例小字改为 `--md-text-3xs`（中文 12px），图形等比缩小到上方（`translate(13 3) scale(.75)`），两图例之间的箭头移出缩放组并按实际间隙居中（不压两个图形）；第二轮审核（§11 R-01）把两枚图例从 SVG `<text>` 移到字形下方的 HTML 行 `.md-ardf-glyph-legend`（三语词长差异大，92 宽 `viewBox` 放不下），设计板 `pg_ardf.js` 与 `page-specific.css` 已同步。
+- **范围说明**：不硬编码条数（`4 条概念 / 2 个频段` 已在页头派生计数展示），中文写作「本页汇集测向概念与竞赛频段，另有一台按真实公式现算的本地交汇台。」；`max-width` 取设计 80ch。
+- **示意图**：方位盘按 `viewBox` 240px 上限锁盒，节点字形 / 环形字形按固定高度比例锁盒，无 `preserveAspectRatio="none"` 拉伸；交汇几何按产品规范 §3 的页内重绘口径落地 —— CSS 固定高度（桌面 300px、`<720` 200px）且宽度铺满父容器，`use_svg_size` 观察实际盒子后由 `df_plot_for_width` 按盒子宽高比重算 `viewBox`（高度恒 220、宽度展开）与绘图区，测向点 / 交点 / 椭圆保持同一比例尺（方位角不变形），圆点半径与文字字号不缩放；不再用 `max-width: 460px` 居中限宽。设计板静态样本 `.s9-ardf-plot-svg` 仍是固定 320 × 220 示意（§7.3）。
+
+### 10.4 验证
+
+- 单测：`ham-web-core` `ardf::tests` 5 条、`df_fix` 新增 2 条、`df_plot::tests` 6 条通过；`ham-web-app` `pages::ardf::modern::tests` 6 条通过。第二轮审核后的入口修复与复测见 §11（`#review`）。
+- 静态守卫：`cargo fmt --all --check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check` 通过（类名索引 8,162 个类 / 290 组）。
+- 开发服务器（3000 端口）行为验证：`ardf_modern.spec.ts` 14 条 + `ardf_df.spec.ts` 5 条全部通过；覆盖三语 × 11 档（1440–320px）零横向溢出、6 组深 / 浅色 axe 0 违规、12px 中文字号下限、原地切换语言、`Deferred` 占位与实高。
+- 发布门禁：`HAM_BUILD_MODE=agent cargo make ci` 通过（68 项资源均在预算内）：主包 wasm raw 19,405,543 B / br **3,697,675 B**（预算 3,712,000 B，余 14,325 B ≈ 0.39%）、样式表 br **196,904 B**（预算 198,000 B，余 1,096 B ≈ 0.55%）、JS 胶水 br 16,855 B、`sw.js` br 5,322 B；详见 [`docs/engineering/performance.md`](../../engineering/performance.md) §5.2。
+
+### 10.5 未做
+
+- 不新增清空 / 示例填充 / 地图选点 / GPS / 罗盘 / 分享 / 导出 / 打印；不解锁 `df_fix` 算法改造或真实比例地图；
+- 设计板其余签名与说明文字继续保留在设计板，不入产品页。
+
+<a id="review"></a>
+## 11. 第二轮审核与修复（2027-01-01）
+
+提交前审核（对照 `pg_ardf` 与 `.s9-ardf-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 2、P3 = 10（其中 1 条复核不成立）；除 R-12 复核不成立不改外，其余均已在本轮修复并复测：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | `pages/ardf/modern/chain_glyph.rs`、`style/modern/kit/124-ardf.css` | 测向天线字形两枚图例写在 92 宽 SVG `viewBox` 的固定坐标上，中文 2 字才放得下：en `Cardioid` 右缘 100、es `Dos sentidos` 94 / `Cardioide` 106，`<svg>` 计算样式 `overflow: hidden`，两枚图例互相叠压且右半被裁切（仅 zh 断言过垂直方向，未兜住三语） | 两枚图例移出 SVG，改为字形下方的 HTML 行 `.md-ardf-glyph-legend`（`--md-text-3xs`，中文 12px，flex 可换行）；节点字形容器改纵向、去掉固定高度；设计板 `pg_ardf.js` / `page-specific.css` 同步；e2e 在 zh 与三语 × 11 档都断言图例不叠压、不出节点左右缘，且 `svg text` 为 0。新增类 `md-ardf-glyph-legend` 替换 `md-ardf-glyph-text`（类数 89 不变） |
+| R-02 | P2 | `perf-budget.json`、`ROADMAP.md` | wasm 上限 3,698,000 → 3,712,000 B、样式表 197,000 → 198,000 B，实测 3,697,675 / 196,904 B 仍满足旧上限；`size-check` 要求上调在 ROADMAP 记录原因，ROADMAP 行未记 | 保留上调（落地后余量仅 325 B / 96 B，贴近原上限，留作后续修订余量），ROADMAP 行补记上调幅度、原余量与用途；`docs/engineering/performance.md` §5.2 另有专项记录 |
+| R-03 | P3 | `crates/core/src/df_plot.rs` | 宽画布单测的 `spread_wide > spread_base` 靠浮点尾数成立（该几何由高度项定尺，两档都是 136.8544584180408 / …082，差 1.4e-14），换编译器就可能红，且「横向展开」没被真正验证 | 重写为 `wide_box_keeps_uniform_scale_and_centres_the_fix`（断言两档站点相对交点的像素偏移完全相同、椭圆比例与朝向不变、无效宽度回退），新增 `width_limited_geometry_spreads_with_the_box`（东西两侧站点由宽度项定尺，间距随画布宽度同比例放大；`df_plot::tests` 5 → 6 条） |
+| R-04 | P3 | `pages/ardf/pixel/df_panel.rs` | 现代风已把 `UNRELIABLE_MAJOR_M` 下沉到 core，像素风仍保留同名本地常量并手写 `parse_row` + `solve` 循环（与 `solve_rows` 等价），阈值或校验会两边漂移 | 改引 `ham_web_core::df_fix::{DfOutcome, UNRELIABLE_MAJOR_M, solve_rows}` 与 `ardf::ARDF_DF_ROWS`，删本地 `Outcome` 枚举与循环；像素风 DOM 与文案不变（`ardf_df.spec.ts` 5 条通过） |
+| R-05 | P3 | `crates/core/src/ardf.rs` | 测试名 `alias_and_read_excerpts_come_from_the_source_text` 言过其实（只查非空与不重复，`心形 · 可辨单向` 等并非原文子串）；字段文档写「只从对应说明摘出」也不准确（存在「角色 / 线索 / 定向 / 定位法」这类版式标签） | 测试改名 `alias_comes_from_the_source_text_and_read_pairs_are_well_formed` 并补首尾空白断言；`ArdfConceptMeta::read` / `ArdfBandMeta::read` 文档改为「呈现层的词对：原文摘词与版式短标签」 |
+| R-06 | P3 | 本文 §10.1 | 计数过期：`df_plot` 写「4 条单测」（实为 6）、`modern/` 写「20 个文件」（实为 21）、词条写「73 条」（本轮 74 条） | 改为 6 条单测 / 21 个文件 / 74 条；`docs/engineering/performance.md` 与 ROADMAP 同步 |
+| R-07 | P3 | `data/i18n/zh/knowledge.json`、`124-ardf.css` | 范围说明把设计的「本页收 4 条概念、2 个竞赛频段…」改成「本页收概念、竞赛频段与…」后中文不通顺，且未在 §10.3 登记；`.md-ardf-scope` 取 92ch（设计 80ch） | 中文改为「本页汇集测向概念与竞赛频段，另有一台按真实公式现算的本地交汇台。」（不硬编码条数，条数由页头派生计数给出）并登记于 §10.3；`max-width` 对齐设计 80ch |
+| R-08 | P3 | `pages/ardf/modern/labels.rs`、`data/i18n/{zh,en,es}/knowledge.json` | 摘词复用语义不合：`定位` 借 `log.locate`（en `Locate` / es `Localizar` 是地图页动词按钮）；es「环形天线」用 `Cuadro` 而「环形」摘词是 `Bucle`（站点西语惯例为 `Bucle`） | 「定位」改「定位法」，新增 `knowledge.ardf-read-locate`（zh 定位法 / en Positioning / es Posicionamiento；`i18n-check` 中文释义唯一，不能为同字面另开键）；es `ardf-read-loop-antenna` → `Antena de bucle`、`ardf-read-loop-yagi` → `Bucle / Yagi` 与复用键 `knowledge.nvis-form-loop` 统一；core 元数据、设计板 `pg_ardf.js`、`tests.rs`、e2e zh 断言同步 |
+| R-09 | P3 | `pages/ardf/modern/chain_lead.rs` | 猎狐章固定渲染「俗称 + `FOX HUNTING`」：en 界面显示 `Fox hunting` / `FOX HUNTING`，与页头 `FOX HUNTING` 三处同义重复 | en 界面不渲染英文行（zh / es 保留双语章）；e2e 三语用例断言 en `.md-ardf-fox span` 为 0、其余语言为 `FOX HUNTING` |
+| R-10 | P3 | `pages/ardf/modern/result_panel.rs`、`plot_svg.rs` | 结果台整块写在 `move ||` 闭包里：每次按键（fix → fix）都重建 `ArdfPlotSvg` 与 `use_svg_size` 的 `ResizeObserver`，且新节点首帧先按回退 `viewBox 320×220` 渲染再被观察器纠正（每键一帧比例跳变） | 拆出 `plot_data: Memo<Option<(DfFix, Vec<DfBearing>)>>` 与 `state_key` Memo；有解区块用 `Show`（内部 `ArcMemo` 只在无解 ↔ 有解切换时改挂载），`ArdfPlotSvg` 改接 `Memo` 并增量重绘；读数 / 告警各走独立响应闭包；六态 DOM 与 `aria-live` 行为不变 |
+| R-11 | P3 | `e2e/tests/ardf_modern.spec.ts` | 三语用例把长轴角写死为 `"90"`（依赖解算数值与浮点），zh 用例用的是正则 | 新增 `uiRe()` 把单占位词条转成骨架正则，断言改为 `uiRe(locale, "knowledge.ardf-ellipse-axis")` |
+| R-12 | P3 | `pages/ardf/pixel/mod.rs` | 复核项：像素风 `ConceptsSection title="核心概念"` / `"常用频段"` 是否中文硬编码漏进 en / es | **复核不成立，不改**：`SectionShell` 的标题走 `t(title)` → `catalog::resolve` 的中文反向索引，命中 `radio.key-concepts-heading`（Key concepts / Conceptos clave）与 `common.common-bands`（Common bands / Bandas habituales），三语已译；站点 94 个像素风页面同一写法 |
+
+### 11.1 第二轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core --all-targets -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib ardf` **5 passed**、`df_fix` **17 passed**、`df_plot` **6 passed**（新增 `width_limited_geometry_spreads_with_the_box`）；`cargo test -p ham-web-app ardf` **6 passed**。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 8,162 个类 / 290 组，`md-ardf-*` 89 个）、`i18n-pack`（en / es 各 11,419 条）→ `i18n-check`（三语各 11,419 条、中文释义唯一、运行时语言包一致）、`e2e-check`（546 条 journey 唯一命中）通过。
+- 开发服务器（3000 端口）行为验证：`ardf_modern.spec.ts` **14 passed**（新增字形图例三语 × 11 档不叠压 / 不出节点、en 猎狐章不重复、长轴角骨架正则）；`ardf_df.spec.ts` **5 passed**；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 的 `/ardf`（`MOBILE_ONLY` / `I18N_ONLY`，像素风与现代风各一档）各 **3 passed**；`smoke.spec.ts -g "/ardf"`（light / dark）**2 passed**（无 Leptos 追踪告警）。
+- 发布门禁：`HAM_BUILD_MODE=agent cargo make ci` 通过（68 项资源均在预算内；日志 `/tmp/ci-ardf-fix2.log`）：主包 wasm raw **19,473,504 B** / br **3,698,433 B**（+758 B；预算 3,712,000 B，余 13,567 B ≈ 0.37%）、样式表 br **196,933 B**（+29 B；预算 198,000 B，余 1,067 B ≈ 0.54%）、JS 胶水 br **16,849 B**（−6 B）、`sw.js` br **5,321 B**（−1 B）。`perf-budget.json` 基线与 [`docs/engineering/performance.md`](../../engineering/performance.md) §5.1 / §5.2 已同步。

@@ -9,7 +9,7 @@
 //! 再按初值迭代加权。
 
 /// 地球平均半径（米）。
-const EARTH_R: f64 = 6_371_008.8;
+pub(crate) const EARTH_R: f64 = 6_371_008.8;
 
 /// 2 自由度、95% 置信区间的卡方分位数，用来把协方差放大成误差椭圆。
 const CHI2_95_2DOF: f64 = 5.991_464_547;
@@ -267,6 +267,109 @@ pub fn parse_row(
     azimuth_deg: number(azimuth)?,
     sigma_deg,
   }))
+}
+
+/// 长半轴超过这个值（米）时，误差椭圆大到不宜再当作「一个点」使用，页面提示重测。
+pub const UNRELIABLE_MAJOR_M: f64 = 50_000.0;
+
+/// 一行输入里哪些字段不合法（用于把 `aria-invalid` 落到真正越界的格子）。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DfRowIssue {
+  pub lat: bool,
+  pub lon: bool,
+  pub azimuth: bool,
+  pub sigma: bool,
+}
+
+impl DfRowIssue {
+  /// 是否至少有一个字段不合法。
+  #[must_use]
+  pub fn any(self) -> bool {
+    self.lat || self.lon || self.azimuth || self.sigma
+  }
+
+  /// 是否四个字段都合法。
+  #[must_use]
+  pub fn is_clean(self) -> bool {
+    !self.any()
+  }
+}
+
+/// 一行是否已填完：纬度 / 经度 / 方位角都非空（误差留空按默认值，不影响是否填完）。
+#[must_use]
+pub fn row_complete(lat: &str, lon: &str, azimuth: &str) -> bool {
+  !lat.trim().is_empty() && !lon.trim().is_empty() && !azimuth.trim().is_empty()
+}
+
+fn parse_finite(text: &str) -> Option<f64> {
+  text
+    .trim()
+    .parse::<f64>()
+    .ok()
+    .filter(|value| value.is_finite())
+}
+
+/// 逐字段检查一行输入的范围与可解析性。
+///
+/// 未填完的行整体忽略（不报任何字段错误，与 [`parse_row`] 的「缺一项算还没填完」一致）；
+/// 填完的行里，越界或无法解析的字段各自标出。
+#[must_use]
+pub fn row_issue(lat: &str, lon: &str, azimuth: &str, sigma: &str) -> DfRowIssue {
+  if !row_complete(lat, lon, azimuth) {
+    return DfRowIssue::default();
+  }
+  let lat = parse_finite(lat);
+  let lon = parse_finite(lon);
+  let azimuth = parse_finite(azimuth);
+  let sigma_text = sigma.trim();
+  let sigma_ok = sigma_text.is_empty()
+    || parse_finite(sigma_text).is_some_and(|value| value > 0.0 && value <= 45.0);
+  DfRowIssue {
+    lat: !lat.is_some_and(|value| (-90.0..=90.0).contains(&value)),
+    lon: !lon.is_some_and(|value| (-180.0..=180.0).contains(&value)),
+    azimuth: azimuth.is_none(),
+    sigma: !sigma_ok,
+  }
+}
+
+/// 多行输入的求解结果（页面层按它选六态）。
+#[derive(Debug, Clone, PartialEq)]
+pub enum DfOutcome {
+  /// 有效方位线少于两条。
+  NeedMore,
+  /// 有完整行填了非数字或越界。
+  BadInput,
+  /// 方位线几乎平行（或相反）。
+  Parallel,
+  /// 有唯一交点；`bearings` 是参与解算的方位线（供几何示意复用）。
+  Fix {
+    fix: DfFix,
+    bearings: Vec<DfBearing>,
+  },
+}
+
+/// 把账本里的多行输入按 [`parse_row`] + [`solve`] 求值。
+///
+/// 每行是 `[纬度, 经度, 方位角, 误差]` 的原文；整行留空忽略，未填完的行忽略。
+#[must_use]
+pub fn solve_rows(rows: &[[&str; 4]]) -> DfOutcome {
+  let mut bearings = Vec::new();
+  for row in rows {
+    match parse_row(row[0], row[1], row[2], row[3]) {
+      Ok(Some(bearing)) => bearings.push(bearing),
+      Ok(None) => {}
+      Err(_) => return DfOutcome::BadInput,
+    }
+  }
+  if bearings.len() < 2 {
+    return DfOutcome::NeedMore;
+  }
+  match solve(&bearings) {
+    Ok(fix) => DfOutcome::Fix { fix, bearings },
+    Err(DfError::Parallel) => DfOutcome::Parallel,
+    Err(DfError::TooFewBearings) => DfOutcome::NeedMore,
+    Err(DfError::InvalidInput) => DfOutcome::BadInput,
+  }
 }
 
 #[cfg(test)]
@@ -556,5 +659,83 @@ mod tests {
       fix.lon
     );
     assert!(fix.lat > 5.0, "交点应在两测向点连线的北侧：{}", fix.lat);
+  }
+
+  #[test]
+  fn row_issue_flags_only_bad_fields_of_complete_rows() {
+    // 未填完的行整体忽略：哪怕纬度填了 100 也不报错（还不算这一行）。
+    assert_eq!(row_issue("100", "116.4", "", "2"), DfRowIssue::default());
+    assert!(!row_issue("100", "116.4", "", "2").any());
+    assert!(!row_complete("100", "116.4", ""));
+    assert!(row_complete("39.9", "116.4", "45"));
+
+    // 填完但越界 / 非数字：逐字段标出。
+    assert_eq!(
+      row_issue("100", "116.4", "180", "2"),
+      DfRowIssue {
+        lat: true,
+        lon: false,
+        azimuth: false,
+        sigma: false,
+      }
+    );
+    assert_eq!(
+      row_issue("39.9", "-181", "45", "0"),
+      DfRowIssue {
+        lat: false,
+        lon: true,
+        azimuth: false,
+        sigma: true,
+      }
+    );
+    assert_eq!(
+      row_issue("39.9", "116.4", "abc", "46"),
+      DfRowIssue {
+        lat: false,
+        lon: false,
+        azimuth: true,
+        sigma: true,
+      }
+    );
+    // 误差留空按默认 2° 算，合法；边界值 -90 / 180 / 45 都合法。
+    assert!(row_issue("39.9", "116.4", "45", "").is_clean());
+    assert!(row_issue("-90", "180", "-45", "45").is_clean());
+  }
+
+  #[test]
+  fn solve_rows_covers_all_six_states() {
+    assert_eq!(
+      solve_rows(&[["", "", "", "2"], ["", "", "", "2"]]),
+      DfOutcome::NeedMore
+    );
+    assert_eq!(
+      solve_rows(&[["39.9", "116.4", "", "2"], ["39.9", "116.4", "", "2"]]),
+      DfOutcome::NeedMore
+    );
+    assert_eq!(
+      solve_rows(&[["39.9", "116.4", "abc", "2"], ["", "", "", "2"]]),
+      DfOutcome::BadInput
+    );
+    assert_eq!(
+      solve_rows(&[["39.9", "116.4", "45", "2"], ["39.91", "116.4", "45", "2"]]),
+      DfOutcome::Parallel
+    );
+    // 未填完的行不顶掉已算出的结果。
+    let mut rows = [
+      ["39.944969", "116.400000", "180", "2"],
+      ["39.877520", "116.450750", "300", "2"],
+      ["39.877520", "116.349250", "60", "2"],
+      ["39.9", "", "", "2"],
+    ];
+    match solve_rows(&rows) {
+      DfOutcome::Fix { fix, bearings } => {
+        assert_eq!(fix.used, 3);
+        assert_eq!(bearings.len(), 3);
+      }
+      other => panic!("应解出交汇点，得到 {other:?}"),
+    }
+    // 第 4 行填完但纬度越界：变为输入不合法。
+    rows[3] = ["100", "116.4", "180", "2"];
+    assert_eq!(solve_rows(&rows), DfOutcome::BadInput);
   }
 }

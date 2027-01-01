@@ -1,28 +1,19 @@
 //! 测向交汇定位面板：几行「坐标 + 方位角」算出一个位置与 95% 误差椭圆。
 //!
 //! 固定 4 行而不是可增删的列表：交汇只需要 2–4 条方位线，动态列表在每次输入时
-//! 重建行节点会丢焦点，收益抵不上代价。
+//! 重建行节点会丢焦点，收益抵不上代价。求解与阈值走 `ham_web_core::df_fix` 的
+//! `solve_rows` / `UNRELIABLE_MAJOR_M`，与现代风共用同一份判据。
 
-use ham_web_core::df_fix::{self, DfBearing, DfError, DfFix};
+use ham_web_core::ardf::ARDF_DF_ROWS;
+use ham_web_core::df_fix::{DfOutcome, UNRELIABLE_MAJOR_M, solve_rows};
 use ham_web_core::grid::grid_from_lat_lon;
 use leptos::prelude::*;
 
 use super::df_row::DfRow;
 use crate::i18n::{t, tf, tp};
 
-/// 面板里的测向行数。
-const ROWS: usize = 4;
-
-/// 超过这个长半轴（米）就不值得按「一个点」用，页面提示重新测向。
-const UNRELIABLE_MAJOR_M: f64 = 50_000.0;
-
-#[derive(Clone, Copy, PartialEq)]
-enum Outcome {
-  NeedMore,
-  BadInput,
-  Parallel,
-  Fix(DfFix),
-}
+/// 面板里的测向行数（与 core 的 `ARDF_DF_ROWS` 同源）。
+const ROWS: usize = ARDF_DF_ROWS;
 
 #[component]
 pub(super) fn DfPanel() -> impl IntoView {
@@ -34,28 +25,17 @@ pub(super) fn DfPanel() -> impl IntoView {
   // `Memo` 而不是 `Signal::derive`：下面的结果区挂在 `aria-live` 上，每敲一个键都重算并重建
   // 的话，读屏会反复念同一段；`Memo` 在结果没变时不通知，DOM 就不动。
   let outcome = Memo::new(move |_| {
-    let mut list: Vec<DfBearing> = Vec::new();
-    for i in 0..ROWS {
-      match df_fix::parse_row(
-        &lat[i].get(),
-        &lon[i].get(),
-        &azimuth[i].get(),
-        &sigma[i].get(),
-      ) {
-        Ok(Some(bearing)) => list.push(bearing),
-        Ok(None) => {}
-        Err(_) => return Outcome::BadInput,
-      }
-    }
-    if list.len() < 2 {
-      return Outcome::NeedMore;
-    }
-    match df_fix::solve(&list) {
-      Ok(fix) => Outcome::Fix(fix),
-      Err(DfError::Parallel) => Outcome::Parallel,
-      Err(DfError::TooFewBearings) => Outcome::NeedMore,
-      Err(DfError::InvalidInput) => Outcome::BadInput,
-    }
+    let values: [[String; 4]; ROWS] =
+      std::array::from_fn(|i| [lat[i].get(), lon[i].get(), azimuth[i].get(), sigma[i].get()]);
+    let rows: [[&str; 4]; ROWS] = std::array::from_fn(|i| {
+      [
+        values[i][0].as_str(),
+        values[i][1].as_str(),
+        values[i][2].as_str(),
+        values[i][3].as_str(),
+      ]
+    });
+    solve_rows(&rows)
   });
 
   view! {
@@ -84,16 +64,16 @@ pub(super) fn DfPanel() -> impl IntoView {
       <div class="bg-inset px-3 py-2 text-sm text-muted-foreground" aria-live="polite">
         {move || {
           match outcome.get() {
-            Outcome::NeedMore => {
+            DfOutcome::NeedMore => {
               view! { <p>{move || t("ardf.df-need-more")}</p> }.into_any()
             }
-            Outcome::BadInput => {
+            DfOutcome::BadInput => {
               view! { <p>{move || t("ardf.df-bad-input")}</p> }.into_any()
             }
-            Outcome::Parallel => {
+            DfOutcome::Parallel => {
               view! { <p>{move || t("ardf.df-parallel")}</p> }.into_any()
             }
-            Outcome::Fix(fix) => {
+            DfOutcome::Fix { fix, .. } => {
               // 网格换算不出来时给破折号，而不是让「网格：」后面留空（`core::solve` 已经
               // 保证经纬度在范围内，这里只是兜底）。
               let grid = grid_from_lat_lon(fix.lat, fix.lon)

@@ -53,7 +53,7 @@ S9.ARDF_CONCEPTS = [
     term: '测向原理',
     role: 'method',
     text: '利用指向性天线（如环形天线、八木）判断信号来向，用三角定位确定位置。',
-    read: [['定向', '环形 / 八木'], ['定位', '三角交汇']],
+    read: [['定向', '环形 / 八木'], ['定位法', '三角交汇']],
   },
 ];
 
@@ -229,7 +229,8 @@ S9.ardfDial = () => {
 };
 
 /* 三个节点字形：只表达「信号源 / 双向与心形方向图 / 三角交汇」三种形态，
-   不表示增益、极化或频率。 */
+   不表示增益、极化或频率。测向天线两枚图例是字形下方的 HTML 行（`.s9-ardf-glyph-legend`），
+   不放进 92 宽的 `viewBox`（三语词长差异大，放进 SVG 会叠压并被裁切）。 */
 S9.ardfGlyph = (kind) => {
   if (kind === 'beacon') {
     return `<svg class="s9-ardf-glyph-svg" viewBox="0 0 92 56" fill="none" aria-hidden="true">
@@ -243,14 +244,14 @@ S9.ardfGlyph = (kind) => {
   }
   if (kind === 'antenna') {
     return `<svg class="s9-ardf-glyph-svg" viewBox="0 0 92 56" fill="none" aria-hidden="true">
-      <path d="M28 28C18 16 18 6 28 6s10 10 0 22zM28 28c-10 12-10 22 0 22s10-10 0-22z" stroke="currentColor" stroke-width="1.3"></path>
-      <path d="M28 28c-7 9-7 17 0 21 7-4 7-12 0-21z" fill="currentColor" fill-opacity=".08" stroke="none"></path>
-      <path d="M46 28h8M50 24l4 4-4 4" stroke="currentColor" stroke-opacity=".6"></path>
-      <path d="M66 42c-8-6-12-12-12-18 0-6 5-10 12-10 10 4 16 10 16 16s-6 12-16 16c-4 1-6 0-6-2 0-2 2-3 6-4 4-1 4-3 0-4-4-1-8-3-8-7" stroke="currentColor" stroke-width="1.3"></path>
-      <path d="M12 50h68" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 4"></path>
-      <text x="20" y="54" class="s9-ardf-glyph-text">双向</text>
-      <text x="62" y="54" class="s9-ardf-glyph-text">心形</text>
-    </svg>`;
+      <g transform="translate(13 3) scale(.75)">
+        <path d="M28 28C18 16 18 6 28 6s10 10 0 22zM28 28c-10 12-10 22 0 22s10-10 0-22z" stroke="currentColor" stroke-width="1.3"></path>
+        <path d="M28 28c-7 9-7 17 0 21 7-4 7-12 0-21z" fill="currentColor" fill-opacity=".08" stroke="none"></path>
+        <path d="M66 42c-8-6-12-12-12-18 0-6 5-10 12-10 10 4 16 10 16 16s-6 12-16 16c-4 1-6 0-6-2 0-2 2-3 6-4 4-1 4-3 0-4-4-1-8-3-8-7" stroke="currentColor" stroke-width="1.3"></path>
+      </g>
+      <path d="M42.5 24h5M46 20.5 50.5 24 46 27.5" stroke="currentColor" stroke-opacity=".6"></path>
+    </svg>
+    <div class="s9-ardf-glyph-legend" aria-hidden="true"><span>双向</span><span>心形</span></div>`;
   }
   return `<svg class="s9-ardf-glyph-svg" viewBox="0 0 92 56" fill="none" aria-hidden="true">
     <circle cx="18" cy="45" r="3" stroke="currentColor" stroke-width="1.4"></circle>
