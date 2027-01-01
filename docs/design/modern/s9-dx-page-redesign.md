@@ -1,8 +1,11 @@
 # S9 · DX 远距离通信技巧页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/dx` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_dx`（`docs/design/modern/s9/src/pages/pg_dx.js` + `s9/style/page-specific.css` 的 `.s9-dx-*` 段），
-> **产品页未改**（`crates/app/src/pages/dx.rs` 仍是旧版式，现代风 / 像素风都未改）。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/dx` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_dx`（`docs/design/modern/s9/src/pages/pg_dx.js` + `s9/style/page-specific.css` 的 `.s9-dx-*` 段）。
+> **2027-01-01 已按本方案落成现代风产品页**（`crates/app/src/pages/dx/modern/`，像素风保留旧版
+> 「页头 + 核心概念 + 追台要点」两段静态内容 `pixel.rs`），落地记录、取舍与复核见 §10；
+> 落板阶段的产品页基线保留在下文作对照（旧版 `crates/app/src/pages/dx.rs` 已改为 `pages/dx/pixel.rs`，
+> 页尾仍由外壳追加「自测 3 题」与「相关主题」）。
 > **功能基线**：`crates/app/src/pages/dx.rs` 的**现行全部功能**——页头标题 / 副标题、
 > `DX_CONCEPTS` 4 条核心概念、`DX_TIPS` 4 条追台要点，以及由路由外壳追加的「自测 3 题」与「相关主题」3 条。
 > 逐项对照见 §1.1 与 §4.0。
@@ -624,7 +627,7 @@ python3 -m http.server 8100
 
 ## 9. 未做与后续
 
-1. **产品页未改**：`crates/app/src/pages/dx.rs` 仍是旧版式，现代风 / 像素风都未动；本文只交付设计板。
+1. **产品页未改**：`crates/app/src/pages/dx.rs` 仍是旧版式，现代风 / 像素风都未动；本文只交付设计板（落板阶段的边界；2027-01-01 产品落地按 §10 扩展了 `core/src/dx.rs` 的呈现元数据并把 `pages/dx.rs` 移到 `pages/dx/pixel.rs`）。
 2. **不新增能力**：实时 spot、远征日历、DXCC 稀有度、传播预测、日志写入都不属于本页。
 3. **后续产品实现建议**：
    - 若产品采用分裂台，用 CSS 绘制双轨与窗口条，不引入图片或 canvas；
@@ -633,3 +636,72 @@ python3 -m http.server 8100
    - 页尾继续交给 `TopicQuiz` / `RelatedTopics`，不在页面内复制题库或相关主题内容。
 4. **可压缩项**：若窄屏长度不可接受，可只把呼叫堆改成横向 3+3 条，或把四拍改成两列；
    本轮不做折叠 / 展开，因为产品页没有这类交互，设计板不先造一个。
+
+<a id="landing"></a>
+
+## 10. 产品落地与审核（2027-01-01）
+
+### 10.1 落地文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `crates/core/src/dx.rs` | 保留 `DX_CONCEPTS`（4 条）与 `DX_TIPS`（4 条）原文；补呈现元数据 `DX_CONCEPT_META`（编号 / 英文通道 / 读法键 / 色相 / 字形 / 通道标签）、`DX_TIP_META`（标签 / 英文名 / 读法键 / 动作 / 边界标签 / 边界 / 条件标记 / 色相）、`DX_CALLERS`（6 条示意呼叫条，第 4 条被点到）；补 `dx_up_parts` / `dx_window_example` / `dx_window_edges`（从 `DX_CONCEPTS` 原文解析 `1–10` / `kHz`、`20m` / `14.190–14.200` 与端点）；补规模派生函数（概念 4 / 要点 4 / 段文字 12 / 呼叫条 6）；补 5 条单测（DX 模块合计 6 条） |
+| `crates/app/src/pages/dx/mod.rs` | 页面入口：两套皮肤派发（`is_modern_at_mount`）+ 现代风分支挂知识库词典（像素风由 `KnowledgePage` 代挂）；路由外壳不变 |
+| `crates/app/src/pages/dx/pixel.rs` | 像素风旧版「页头 + 核心概念 + 追台要点」原样搬入（功能与 DOM 不变） |
+| `crates/app/src/pages/dx/modern/`（13 个文件） | `page.rs`（页头 + 01 同步，02 包 `Deferred`）、`head.rs`、`head_main.rs`、`split_console.rs`、`concepts_panel.rs`、`concept_card.rs`、`concept_glyph.rs`、`sequence_panel.rs`、`caller_stack.rs`、`step_row.rs`、`labels.rs`、`tests.rs`（+ `mod.rs`） |
+| `crates/app/style/modern/kit/118-dx.css` | 新分片 `md-dx-*`（65 个类 + 共享分片里的 `md-dx-title-en` / `md-dx-count`，共 67 个类）：页头三读数（Gap Decorations + 降级）/ 分裂台（双轨、UP 连线、窗口条、三格读数）/ 概念 2×2 通道卡与迷你字形 / 四拍呼叫堆与动作 · 边界 / 断点与 `@supports` 降级 |
+| `crates/app/style/modern/kit.css`、`kit/09-page-head.css`、`kit/12-instrument.css`、`interaction.css` | 导入 `118-dx.css`；`.md-dx-page` 并入共享网格页头、仪器面板名单与 `read` 签名的面板标题排除名单；`.md-dx-title-en` 并入共享后缀名单、`.md-dx-count` 并入共享计数名单 |
+| `data/i18n/{zh,en,es}/knowledge.json` | 新增 39 条 `knowledge.dx-*` 三语词条；复用 11 条既有词条（`shell.dx-techniques` / `radio.split-operation-dx-window` / `knowledge.mdm-concept-count` / `knowledge.lc-tip-count` / `knowledge.wspr-segment-count` / `exam.formula-item-count` / `knowledge.ms-concepts-title` / `knowledge.so-k-listen` / `knowledge.cw-phase-call-title` / `rpg.attack` / `knowledge.dsp-role-condition`） |
+| `e2e/tests/dx_modern.spec.ts` | 新增现代风 spec（12 条）：结构 / 分裂台与三读数 / 四拍与呼叫堆 / Deferred 占位（30rem）/ 三语 × 13 档版式（320–1440）/ 6 组 axe / 像素风冒烟 |
+
+### 10.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `STATIC · 编译期` / `SIG · READ`；范围说明里的「只做静态速查」与「页尾『自测 3 题』与『相关主题』由路由外壳追加」；01 / 02 面板 meta 的「术语 + 说明 · 原文照录 / 原文照录 · 动作 + 边界」尾巴；01 / 02 与页尾脚注里的来源 / 派生 / 逐字照录说明；设计板专用面板（版式状态 / 数据契约 / 族级参考 / 页尾位置）与页尾自测 · 相关主题位置块（产品仍由外壳追加真实题库与相关主题）。
+- **改写**：范围说明 →「只做速查：…分别属于 /dx-spots、/dxpedition、/most-wanted。」；页头计数 → `4 概念 · 4 要点 · 12 段文字`（去掉「原文」）；面板 meta → `4 条`；分裂台注 →「示意：A/B 分工、up 幅度与窗口刻度只用于读图，不是电台实时频率。」；呼叫堆注保留「堆叠示意：条数、宽度与选中项不代表实时呼叫、概率或真实呼号。」；分裂台与呼叫堆各自给 `role="img"` + 三语 `aria-label`。
+- **保留**：读图提示（示意、不是电台实时频率、堆叠示意）、三读数（听 / 发、UP 1–10 kHz、20m 14.190–14.200）、四拍的「要做 / 禁止 / 条件」摘录标签；页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+
+### 10.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `max-width: 1100px` 归一到共享页头断点 `(width >= 1024px)` / `(width < 1024px)`；`max-width: 720 / 480 / 360` 归一为严格小于（720px 仍是双列，`<720` 概念单列；`<480` 三读数 2 + 1、轨道标签列 78px、分裂台读数 2 + 1、动作 / 边界上下排；`<360` 标题 22px、后缀 10px、三读数值 12px、字形 64px、呼叫条编号列 50px + 间距 4px、步骤读法键独占一行）。标题字号在 480–719px 走共享页头的 26px（设计板 `<=720` 为 24px），其余档与设计板一致。
+2. **01 / 02 面板走默认正文**：两个 `ModernPanel` 都用默认 14px 正文（不写 `flush`）；概念双列网格与呼叫堆 + 四条分栏（288px / 余宽）直接放在默认正文里，与设计板 `flush` + 14px 内距一致；设计板 `<=720` 把概念网格 / 四拍正文内距收到 12px，产品按「面板正文内距只有一份」归一到共享 `--md-panel-pad` 14px（e2e 逐档断言）。
+3. **轨道分隔用 Gap Decorations**：页头三读数与分裂台三格读数的格间分隔走 `column-gap` / `row-gap` + `column-rule` / `row-rule`，并配 `@supports not (row-rule: …)` 恢复子项边线。
+4. **页头计数与右栏**：用 `ModernInstrumentHead` 的 `InstrumentCounts::Groups`（`4 概念 · 4 要点 · 12 段文字`），`md-dx-count` 并入共享计数名单；分裂台右栏 360px，`<1024` 落到范围说明与三读数之后铺满整宽（页头 `grid-row: 5`）。
+5. **数字与摘词派生**：`1–10` / `kHz`、`20m` / `14.190–14.200` 与端点从 `DX_CONCEPTS` 原文解析（`dx_up_parts` / `dx_window_example` / `dx_window_edges`），解析失败时退回概念读法键拆分（`up_parts_from_key` / `window_example_from_key` / `window_edges_from_range`）；头计数、面板 meta 与呼叫堆条数由 core 计数派生；四拍动作 / 边界、概念读法键与呼叫条全部来自 core 元数据，中文摘词按映射表接三语词条，单测钉住覆盖。
+6. **标题层级**：页头 `h1` → 面板 `h2` → 概念卡 `h3`（4 个）；四拍条目按列表项输出、不另起 `h3`（设计板也只用标签与段落）。
+7. **微字号与汉字下限**：纯拉丁微标保留设计字号（概念编号 10px / 英文 9.5px / 通道标签 9px、步骤英文 9px / 编号 10px、`CALL` 9px、字形内字母 7px、三读数单位 `kHz` 10.5px）；四拍「要做 / 禁止 / 条件」标签跟随设计板不加粗；含汉字的小字统一抬到 12px（读法键、通道标签文本、四拍标签 / 读法键 / 动作 / 边界、堆叠注与示意注）；e2e 在 zh 逐档实测汉字最小 12px。
+8. **字形锁盒**：概念迷你字形是 96 × 48 固定比例小图，`md-dx-c-glyph` 78px 宽（`<360` 64px）+ `height: auto` 按 viewBox 比例锁盒，不拉伸、不重绘。
+9. **静态示意**：分裂台与呼叫堆用 CSS 绘制（屏幕底网格、双轨、窗口条、呼叫条），不引入图片或 canvas；没有输入、按钮、链接、表格、存储或请求；页尾自测与相关主题由外壳追加。
+10. **Deferred 占位**：首帧挂页头与 01 核心概念，02 追台四拍包 `Deferred`（占位 **30rem = 480px**）；三语 × 8 档宽度实测最低 482px（zh@1440），挂载后各档均高于占位。
+
+### 10.4 验证记录
+
+- `cargo test -p ham-web-core --lib dx::tests`：6 passed（数据非空、元数据对齐、摘词、原文解析、呼叫堆样例、规模计数）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过；`cargo test -p ham-web-app dx::`：4 passed。
+- `cargo make fmt-check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check`：通过（类名索引 7748 类 / 284 组；三语 `knowledge.dx-*` 一致、无死条目、中文释义唯一）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/dx_modern.spec.ts`：**12 passed**（结构、分裂台与三读数、四拍与呼叫堆、三语 × 13 档 320–1440px 零溢出与版式断言、Deferred 占位 30rem、6 组 axe 0 违规、像素风旧版冒烟；非中文档按先例在 dev 下用 `page.route` 注入合并知识库词典）。
+- `cargo make ci`：通过（68 项资源均在预算内；wasm br 3,656,995 B / 上限 3,665,000 B；样式表 br 188,685 B / 上限 190,000 B；JS 胶水 br 16,856 B；`sw.js` br 5,316 B；`check-ui` 23 条规则 + 2 份封闭清单、`check-structure` 类名索引 7748 类 / 284 组 / 118 分片、`i18n-check` 三语各 11,099 条且中文释义唯一、`e2e-check` 530 条 journey 唯一命中）。`perf-budget.json` 基线与 `docs/engineering/performance.md` §2 / §5.1 / §5.2、`ROADMAP.md` 已同步。（本轮为落地时实测；审核修复后的最终实测与基线同步见 §11.1。）
+
+<a id="review"></a>
+
+## 11. 审核与修复（2027-01-01）
+
+首轮提交前审核（对照 `pg_dx` 与 `.s9-dx-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）P1 / P2 均为 0；P3 共 5 项（R-01–R-05），均已在同一批改动中处理（4 项修复、1 项按「面板正文内距只有一份」登记取舍）：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P3 | `crates/app/style/modern/kit/118-dx.css`（审核时无 `<360` 规则） | 设计板 `max-width: 360px` 的收缩规则（标题 22px / 后缀 10px / 三读数值 12px / 字形 64px / 呼叫条 50px + 间距 4px / 步骤读法键独占一行）未落地也未登记 | 按先例归一为 `(width < 360px)` 补齐 6 条规则；e2e 在 360 / 320 两档新增标题、后缀、读数值、字形宽、呼叫条编号列宽与读法键 `flex-basis` 断言；§10.3 #1、#8 同步 |
+| R-02 | P3 | `crates/app/style/modern/kit/118-dx.css`、`12-instrument.css:117-124` | 设计板 `<=720` 把概念网格 / 四拍正文内距收到 12px，产品走共享 `--md-panel-pad` 14px 未登记 | 按「面板正文内距只有一份」（`docs/ui/modern.md` §4.3 / §8 第 40 条）不改共享值，在 §10.3 #2 登记为有意归一；e2e 保留逐档 14px 断言 |
+| R-03 | P3 | `118-dx.css` `.md-dx-fact-unit` / `.md-dx-step-do i` / `.md-dx-step-boundary i` | 三读数单位 `kHz` 走 `--md-text-2xs`（中文下抬到 13px，与 13px 读数同号，偏离设计 10.5px）；四拍「要做 / 禁止 / 条件」标签多加了 `font-weight: 600`（设计板无字重） | 单位改 10.5px 字面量（纯拉丁微标按设计字号）；删除标签 600 字重；§10.3 #7 同步 |
+| R-04 | P3 | `crates/app/src/pages/dx/modern/caller_stack.rs:15-19`、`data/i18n/{zh,en,es}/knowledge.json`、`docs/design/modern/s9/src/pages/pg_dx.js:252` | 呼叫堆 `role="img"` 会把内部 `.md-dx-stack-note` 从无障碍树屏蔽，而 `knowledge.dx-stack-aria` 未带「条数、宽度与选中项不代表实时呼叫、概率或真实呼号」口径 | 三语 `knowledge.dx-stack-aria` 追加免责句（与分裂台 `dx-console-aria` 同口径）；设计板 `pg_dx.js` 的 `aria-label` 与 e2e 中文硬编码断言同步 |
+| R-05 | P3 | `crates/app/src/pages/dx/modern/labels.rs:49-113` | `dx_up_parts` / `dx_window_example` / `dx_window_edges` 解析失败时回落 `("", "")`，页面会显示空读数 | 回落 `DX_CONCEPT_META` 读法键拆分（`up_parts_from_key` / `window_example_from_key` / `window_edges_from_range`），越界时返回空串不 panic；`tests.rs` 新增 `readouts_fall_back_to_meta_keys` 单测（`dx::` 单测 4 → 5 条） |
+
+### 11.1 修复后复核（2027-01-01）
+
+- `cargo fmt --all --check`：通过。
+- `node scripts/guards.mjs check-ui` / `check-structure`：通过（23 条规则 + 2 份封闭清单；类名索引 **7748** 类 / 284 组 / 118 分片；现代风断点白名单（含 360）无越界、无上下界重叠；文档内链 / 一文件一组件 / 知识库词典挂载均通过）。
+- `cargo make i18n-pack`（重生成 en / es 各 11,099 条，含新的 `knowledge.dx-stack-aria`）/ `i18n-check`：通过（三语 key 一致、无死条目、中文释义唯一）；`node scripts/guards.mjs e2e-check`：通过（530 条 journey 唯一命中）。
+- `cargo test -p ham-web-core --lib dx::tests`：6 passed；`cargo clippy -p ham-web-core -- -D warnings`：通过；`cargo test -p ham-web-app dx::`：**5 passed**（含新增兜底单测）；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/dx_modern.spec.ts`：**12 passed**（含新增 `<360` 字号 / 字形 / 呼叫条断言与更新后的呼叫堆 `aria-label`；三语 × 13 档 320–1440px 零溢出、Deferred 占位 30rem、6 组 axe 0 违规、像素风旧版冒烟）。
+- `HAM_BUILD_MODE=agent cargo make build-web` + `size-check`：通过（68 项资源均在预算内；主包 wasm raw 19,202,951 B / br **3,652,752 B**，上限 3,665,000 B、余 12,248 B ≈ 0.33%；样式表 br **188,753 B**，上限 190,000 B、余 1,247 B ≈ 0.66%；JS 胶水 br 16,849 B；`sw.js` br 5,323 B；`decode-worker.js` br 2,896 B 与解码 Worker / 字体最大值不变；`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步）。
+- 文字口径复测：`/dx` 四拍块实高最低仍为 zh@1440 482px（en 500 / es 520），es@320 约 1,455px，`Deferred` 占位 480px 仍低于实测下限；zh@320 因读法键换行升至约 1,153px（仍远高于占位）。
+- 未重跑：`cargo make check` / `cargo make ci` 与全量 e2e、pixel-check / press-check / explanations-check / data-sync-check（与本次修复无关；收口提交前由 `cargo make ci` 统一复核）。

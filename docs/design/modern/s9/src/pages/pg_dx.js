@@ -249,7 +249,7 @@ S9.B.pg_dx = () => {
   `, { className: 's9-dx-concepts', attrs: `aria-labelledby="dx-c-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 核心概念 / CONCEPTS', `${P.concepts} 条 · 术语 + 说明 · 原文照录`) })}`;
 
   /* ---------- 02 追台四拍 ---------- */
-  const callers = `<div class="s9-dx-stack" role="img" aria-label="Pileup 堆叠示意：多台同时呼叫，被点到的一台发射，其余守听">
+  const callers = `<div class="s9-dx-stack" role="img" aria-label="Pileup 堆叠示意：多台同时呼叫，被点到的一台发射，其余守听；条数、宽度与选中项不代表实时呼叫、概率或真实呼号。">
     <div class="s9-dx-stack-head"><span>呼叫堆 / PILEUP</span><span class="s9-mono">${P.callers} CALL</span></div>
     <div class="s9-dx-stack-dx"><span class="s9-mono">DX</span><b>A 听 · B 发</b></div>
     <ol class="s9-dx-callers">
