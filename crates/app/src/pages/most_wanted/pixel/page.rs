@@ -3,17 +3,13 @@ use leptos::prelude::*;
 
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
-use crate::util::set_title;
 
 use super::live_ranking::LiveRanking;
 use super::wanted_tracker::WantedTracker;
 use crate::i18n::t;
 
 #[component]
-pub fn MostWantedPage() -> impl IntoView {
-  set_title("shell.dxcc-most-wanted");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(crate) fn PixelMostWantedPage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader

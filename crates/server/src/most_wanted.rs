@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use axum::response::Response;
+use ham_web_core::most_wanted::MOST_WANTED_TOP_N;
 use serde::Serialize;
 
 use crate::cache::JsonCache;
@@ -18,8 +19,6 @@ const CLUBLOG_URL: &str = "https://clublog.org/mostwanted.php?api=1";
 const CACHE_TTL: Duration = Duration::from_secs(6 * 3600);
 /// 上游响应体上限。
 const MAX_BODY: u64 = 1 << 20;
-/// 返回的榜单条目数。
-const TOP_N: usize = 30;
 
 /// 一条榜单记录。
 #[derive(Serialize, Clone)]
@@ -58,7 +57,7 @@ fn fetch_and_parse() -> anyhow::Result<WantedPayload> {
   pairs.sort_by_key(|(rank, _)| *rank);
   let entries: Vec<WantedEntry> = pairs
     .into_iter()
-    .take(TOP_N)
+    .take(MOST_WANTED_TOP_N)
     .map(|(rank, adif)| WantedEntry { rank, adif })
     .collect();
 

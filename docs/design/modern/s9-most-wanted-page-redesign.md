@@ -1,9 +1,10 @@
 # S9 · DXCC 稀有度榜单页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/most-wanted` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/most-wanted` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_most_wanted`（`docs/design/modern/s9/src/pages/pg_most_wanted.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-rare-*` 段）。
-> **产品页未改**：`crates/app/src/pages/most_wanted/`（`most_wanted_page` / `live_ranking` / `wanted_tracker`）仍是「一份远端实时榜 + 一份本地清单 + 两段静态文字」的四块结构，
-> 页尾由路由外壳追加「自测 3 题」与「相关主题」。
+> **2027-01-01 已按本方案落成现代风产品页**（`crates/app/src/pages/most_wanted/modern/`，像素风保留旧版「实时榜 + 稀有度概念 + 进度追踪 + 追台策略」四块
+> `pixel/`）；落地文件、设计期说明清理、取舍与验证见 §10，审核与修复见 §11、第二轮审核与修复见 §12（`#review-2`）；页尾仍由路由外壳追加「自测 3 题」与「相关主题」。
+> **落板阶段产品页基线**：`crates/app/src/pages/most_wanted/`（`most_wanted_page` / `live_ranking` / `wanted_tracker`）仍是「一份远端实时榜 + 一份本地清单 + 两段静态文字」的四块结构。
 > **功能基线**：`crates/app/src/pages/most_wanted/` 与 `crates/core/src/most_wanted.rs` 的**现行全部功能**——
 > ① Club Log 实时最稀有榜（`GET /api/most-wanted`，名次 + ADIF 编号，加载 / 失败 / 空三态）；
 > ② 4 条稀有度概念（`WANTED_CONCEPTS`）；③ 20 条内置稀有实体清单（`WANTED_ENTITIES`：前缀 / 实体名 / 稀有度），含搜索、手动勾选（`localStorage dxcc_wanted_done`）、通联日志前缀自动识别、`已通联 = 手动 ∪ 日志` 的 0–20 进度；
@@ -18,8 +19,8 @@
 > 产品 `PageSignature` 是 `Browse`（`crates/core/src/interaction.rs` 的 `Self::Browse` 分支含 `/most-wanted`），
 > 而注册表族 `operating` 的默认签名是 `log`，板头按真实签名显示 `browse`，族名只留作版式参考。
 > `S9.pages` 仍为 **198** 张：收尾后页面级 / 骨架为 **186 / 0**（含同期其它页提升，以 `S9.PAGE_LEVEL_COUNT` / `S9.SKELETON_COUNT` 为准）；规格 / 组件板仍 12 张。落板方式见 §7.3，验收见 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。设计板不模拟 `KnowledgePage` 的粘性页头与滚动浮现，也不模拟站点页脚。
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品按 token 的实现见 §10，
+> 像素风保留旧版不随现代风重写。设计板不模拟 `KnowledgePage` 的粘性页头与滚动浮现，也不模拟站点页脚。
 
 ---
 
@@ -461,7 +462,7 @@
 - 不新增实体、排序按钮、详情、收藏、导出、打印、刷新按钮、第二个请求或 URL 参数。
 - 不把实时榜 ADIF 编号映射成实体名；不把两份名单按名次对齐。
 - 不画个人奖状进度、地图、远征计划、传播预测；不画图表坐标轴。
-- 不改产品页（现代风 / 像素风）；本设计只落 S9 设计板。
+- 落板阶段不改产品页（现代风 / 像素风）；2027-01-01 已按本方案落成现代风产品页（见 §10），像素风保留旧版。
 
 ---
 
@@ -516,4 +517,105 @@ node --check docs/design/modern/s9/src/core.js
 
 ## 9. 一句话总结
 
-**`/most-wanted` 从「两份名单相叠 + 两段文字」重画为「三档阶梯样本 → 01 远端实时榜（名次 + ADIF）→ 02 本地猎取清单（搜索 + 勾选 + 日志并集 + 20 格进度 + 三档分组）→ 03 读法与策略 → 04 页尾三格」的稀有度判读台；数据仍是 30 上限 + 20 + 4 + 4 + 页尾 3 + 3，两份名单分开读，实时榜只给名次与编号，已落成 S9 页面板 `pg_most_wanted`，产品页未改。**
+**`/most-wanted` 从「两份名单相叠 + 两段文字」重画为「三档阶梯样本 → 01 远端实时榜（名次 + ADIF）→ 02 本地猎取清单（搜索 + 勾选 + 日志并集 + 20 格进度 + 三档分组）→ 03 读法与策略 → 04 页尾三格」的稀有度判读台；数据仍是 30 上限 + 20 + 4 + 4 + 页尾 3 + 3，两份名单分开读，实时榜只给名次与编号，已落成 S9 页面板 `pg_most_wanted`；2027-01-01 已落成现代风产品页（`pages/most_wanted/modern/`，像素风保留旧版），见 §10。**
+
+<a id="landing"></a>
+
+## 10. 产品落地与审核（2027-01-01）
+
+### 10.1 落地文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `crates/core/src/most_wanted.rs` | 保留 `WANTED_CONCEPTS`（4 条 × 2 字段）、`WANTED_TIPS`（4 条）与 `WANTED_ENTITIES`（20 条 × 3 字段）原文；补呈现元数据 `WANTED_LEVELS`（三档：极稀有 gold / 稀有 violet / 较稀有 blue）与 `WantedLevel` / `wanted_level`；补服务器上限常量 `MOST_WANTED_TOP_N = 30`（服务端直接引用）、规模派生 `wanted_entity_count` / `wanted_concept_count` / `wanted_tip_count` / `wanted_level_total` / `wanted_level_count` / `wanted_level_counts`、名次条 `wanted_bar_width`、两列分栏 `live_column_split`、搜索匹配 `wanted_matches` / `wanted_matches_any` 与手动 ∪ 日志并集分计 `WantedTotals` / `wanted_totals`；补 6 条单测（模块合计 8 条） |
+| `crates/app/src/pages/most_wanted/mod.rs` | 页面入口：两套皮肤派发（`is_modern_at_mount`），派发前挂一次知识库词典（两套皮肤都渲染 `crates/core` 中文原文）；路由外壳不变 |
+| `crates/app/src/pages/most_wanted/pixel/`（4 个文件） | 像素风旧版原样搬入：`page.rs`（页头 + 实时榜 + 稀有度概念 + 进度追踪 + 追台策略）、`live_ranking.rs`、`wanted_tracker.rs`、`mod.rs`（功能与 DOM 不变） |
+| `crates/app/src/pages/most_wanted/modern/`（19 个文件，含 `mod.rs` 与 `tests.rs`） | `page.rs`（页头 + 读数 + 01 同步，02 / 03 各包 `Deferred`）、`head.rs`、`head_main.rs`、`specimen.rs`、`meter.rs`、`readout.rs`、`live_panel.rs`、`live_row.rs`、`watch_panel.rs`、`watch_group.rs`、`watch_row.rs`、`watch_state.rs`、`progress_cells.rs`、`notes_panel.rs`、`concept_row.rs`、`tip_row.rs`、`labels.rs`、`tests.rs`（+ `mod.rs`） |
+| `crates/app/style/modern/kit/120-most-wanted.css` | 新分片 `md-rare-*`（81 个类 + 共享分片里的 `md-rare-title-en` / `md-rare-count`，共 82 个类，其中 `md-rare-title-en` 与 `md-rare-count` 计入共享分片）：页头导语 / 三步读法 / 领域标签 / `SCOPE` 范围说明、360px 阶梯样本（三档横条 + 20 格刻度）、4 项读数（Gap Decorations + 降级）、01 实时榜（状态条 / 图例 / 两列名次台 / 加载骨架 / 失败与空态）、02 猎取清单（搜索、20 格进度复用 `.md-bar-cell`、三档分组、行、空态）、03 读法与策略双栏（Gap Decorations + 降级）、`<1024` 页头纵排与样本整宽、`<900 / 720 / 480` 重排、`html[lang^="zh"]` 小字抬到 12px |
+| `crates/app/style/modern/kit.css`、`kit/09-page-head.css`、`kit/12-instrument.css` | 导入 `120-most-wanted.css`；`.md-rare-page` 并入共享网格页头清单、仪器面板标题 / meta 名单；`.md-rare-title-en` 并入共享后缀名单、`.md-rare-count` 并入共享计数名单 |
+| `data/i18n/{zh,en,es}/knowledge.json` | 净增 55 条 `knowledge.rare-*` 三语词条（第二轮复用 `radio.log` / `log.worked` 并删去 2 条冗余词条）；复用 18 条既有词条（`shell.dxcc-most-wanted` / `log.dxcc-most-wanted-list` / `log.rarity-concepts` / `log.chasing-strategy` / `log.search-prefix-or-entity` / `log.worked` / `log.fetching-the-live-list` / `log.the-live-list-is` / `log.data-from-club-log` / `radio.rarity` / `radio.log` / `radio.not-worked-label` / `learning.unavailable` / `rpg.dex-unit` / `knowledge.fl-readpath-aria` / `knowledge.aw-readpath-label` / `knowledge.anz-scope-label` / `knowledge.fl-readout-aria`） |
+| `e2e/tests/most_wanted_modern.spec.ts` | 新增现代风 spec（15 条）：结构 / 逐项文案 / Deferred 占位（45rem / 21rem）/ 实时榜加载·失败·空三态 / 搜索·勾选·日志识别（含手动 + 日志重叠行）/ 原地切换语言 / 三语 × 15 档版式（320–1440，含 1200 / 1100）/ 6 组 axe / 像素风旧版冒烟 |
+
+### 10.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `SIG · BROWSE`；落板导语里的「页尾由路由外壳追加」；01 / 02 / 03 面板脚注里的来源 / 派生 / 逐字照录说明（`WANTED_CONCEPTS` / `WANTED_TIPS` / `WANTED_ENTITIES` / `WANTED_DXCC` / core 原序 / 三档合计 / `ham_web_core::most_wanted`）；设计板专用面板（状态与空态 / 版式状态 / 数据契约 / 改版对照 / 族级参考 / 04 页尾位置）与 `示意样本 · 非实时` 标记；样本页脚 `SOURCE · WANTED_ENTITIES`；组头 `示例 x / y` 与 `CORE ORDER`；进度头 `示例状态` 与「固定行动色 · 不因满格转绿」；`设计板用示意样本，真实页面以 /api/most-wanted 为准` 与 `不再写死「Top 15」`；`勾选写入 dxcc_wanted_done` 的存档键名；导语里的「板内 6 / 20 是示例状态」；读法脚注「编号只表示优先级」以外的来源句（保留「编号只表示阅读顺序，不表示优先级」）。
+- **改写**：页头领域标签 `LIVE · 远端只读` / `WATCHLIST · 本地可写` → `实时榜 · 只读` / `猎取清单 · 本地保存`；读数 1 小注 `core 原序 · 20 条` → `常追前缀 20 条`；读数 4 小注 `4 条概念 + 4 条策略` → `概念 4 · 策略 4`；读数 3 / 4 量词 `条` → `条目`（避免与既有词条中文释义重复，`i18n-check` 守卫）；样本底注「三档是 core 第三列，不是本页新增分类」→「三档合计 5 + 11 + 4：结构示意，不含个人进度。」；样本页脚 `SOURCE · WANTED_ENTITIES / 20 · 3 BANDS` → `内置稀有实体 / 20 · 3 档`；样本抬头 `RARITY LADDER · 结构样本 / NON-LIVE` → `稀有度阶梯 · 结构示意 / 非实时`；01 导语去 API 路径，改写为「整块是远端数据：进入页面时从 Club Log 获取一次…」；失败文案旁补真实锚点链接「猎取清单在下方 →」；02 导语去「core 已有」「不改勾选、不写入 URL」等设计措辞，改写为「勾选状态 = 手动勾选 ∪ 通联日志自动识别；分组按稀有度三档，组内保持原顺序；搜索只过滤列表，不改勾选。」；02 组头 `示例 x / y` → `已通联 x / y`；02 脚注改写为本地保存与日志口径的读者语言；03 面板口径 `4 条概念 · 4 条策略 · 原文照录` → `4 条概念 · 4 条策略`。
+- **保留**：三步读法（看实时榜 / 对猎取清单 / 读概念与策略）与 `SCOPE` 范围说明（两份名单不能按名次对齐、ADIF 不映射实体名、相邻页边界）；名次条「只按名次递减，不表示通联量」、ADIF 为实体编号、Club Log 来源（`SOURCE · CLUB LOG / api=1`）与「最多 30 条 · 服务端缓存 6 小时」口径；样本的三档计数与 20 格刻度；实时榜加载 / 失败 / 空态三份读者文案；清单的搜索、20 格进度、手动 / 日志分计、日志标记与无命中空态；概念与策略原文（经 `kt_tracked` 挂知识库词典）；页尾自测 3 题与相关主题 3 条仍由路由外壳追加、不画进页面。
+
+### 10.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `max-width: 1024 / 900 / 720 / 480` 归一为 `(width < 1024px)` / `(width < 900px)` / `(width < 720px)` / `(width < 480px)`；1024px 归入桌面档（页头右栏 360px、样本 max-width 360px），`<1024` 页头纵排、样本落到导语与范围说明之后铺满整宽（`grid-row: 5`）。标题字号走共享仪器页代际（30 / 26 / 24px，设计板 32 / 26 / 24px）。
+2. **面板走默认正文**：三个 `ModernPanel` 都用默认 14px 正文（不写 `flush`）；设计板把内距收到 12px 的窄屏档统一归到共享 `--md-panel-pad` 14px，内部元素只留上距，不手补左右 / 底部 padding。
+3. **读数格与 03 双栏用 Gap Decorations**：4 项读数与 03 读法与策略双栏的轨道间分隔都走 `column-gap` / `row-gap` + `column-rule` / `row-rule`，并配 `@supports not (row-rule: …)` 恢复子项边线；`<720` 读数折成 2×2，`<900` 双栏折成单列并保留分块上边线。
+4. **20 格进度复用共享格子**：清单进度按已通联条数画 20 格并点亮前 N 格（分段进度条，与设计板 `F.progress` 一致，不做实体逐格映射），格子本体复用共享 `.md-bar-cell` 外观，容器 `.md-rare-progress-cells` 只改列数为 20 并加高一档；整条 `aria-hidden`，语义由上方「已通联 x / 20」文字承担，状态不因满格转绿。
+5. **实时榜分栏按返回条数**：两列分界用 `live_column_split(len)`（`ceil(n / 2)`，30 条时 15 / 15）；失败 / 空态显示固定文案与锚点链接 `#md-rare-watch`，不补 0、不补假条目；接口带离线缓存，失败时可能回退上次快照（既有 `fetch_external_json` 行为，未改动）。
+6. **搜索与日志语义**：搜索框接 `use_debounced`（150ms）并同时匹配前缀、core 中文实体名与译文实体名（命中计数与行过滤共用 `watch_state::entity_matches` → core `wanted_matches_any`）；日志命中为进入页面时对 `logbook` 的空闲借用快照（`.with_untracked`，不克隆整本日志）；日志独占行勾选框置为 `disabled`（保持已勾选的普通观感，不写手动记录），手动 + 日志重叠行可取消、取消只清手动记录。
+7. **中文小字下限**：基础字号按设计板原值（8–11px 微标）；含汉字的小字经 `html[lang^="zh"]` 统一抬到 12px（`--md-text-xs`），纯拉丁微标保留原字号。
+8. **像素风保持旧版**：像素风保留「实时榜 + 稀有度概念 + 通联进度追踪 + 追台策略」四块与原有 localStorage / 日志识别行为（`pixel/`），不随现代风重写。
+9. **Deferred 占位**：首帧挂页头、4 项读数与 01 实时榜；02 猎取清单与 03 读法与策略各包一层 `Deferred`，占位 **45rem = 720px** / **21rem = 336px**（三语 × 10 档实测最低实高 742px / 354px，挂载后各档均高于占位）。
+10. **页面没有的**：不全量 DXCC 实体表、不把 ADIF 映射成实体名、不排序 / 收藏 / 导出 / 刷新按钮 / 第二个请求 / URL 参数；页尾自测与相关主题由外壳追加。
+
+### 10.4 验证记录
+
+- `cargo test -p ham-web-core --lib most_wanted`：8 passed（数据非空、前缀匹配、多候选名匹配、三档覆盖与计数、名次条宽度与饱和下限、两列分栏、并集分计）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过；`cargo test -p ham-web-app most_wanted`：3 passed。
+- `cargo make fmt-check check-ui check-structure i18n-pack i18n-check e2e-check`：通过（类名索引 7912 类 / 286 组 / 120 分片；三语各 11,230 条、无死条目、中文释义唯一；530 条 journey 唯一命中）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/most_wanted_modern.spec.ts`：**15 passed**（结构 / 文案、Deferred 占位 45rem·21rem、实时榜加载·失败·空三态、搜索·勾选·日志识别与重叠行、原地语言切换、三语 × 15 档 320–1440px（含 1200 / 1100）零溢出与版式断言、6 组 axe 0 违规、像素风旧版冒烟；非中文档按先例在 dev 下用 `page.route` 注入合并知识库词典）。
+- `HAM_BUILD_MODE=agent cargo make build-web` + `size-check`：通过（68 项资源均在预算内；wasm raw 19,280,075 B / br **3,667,275 B**，上限 3,675,000 B；样式表 br **191,777 B**，上限 193,000 B；JS 胶水 br 16,853 B；`sw.js` br 5,334 B）。`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步。
+
+<a id="review"></a>
+
+## 11. 第一轮审核与修复（2027-01-01；第二轮见 §12）
+
+第一轮提交前审核（对照 `pg_most_wanted` 与 `.s9-rare-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）P1 / P2 均为 0；P3 共 5 项，均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P3 | `crates/app/style/modern/kit/120-most-wanted.css` | 阶梯样本抬头 / 页脚不换行在英 / 西语长词（`RARITY LADDER · structure` + `NON-LIVE`）下把样本撑到 371px，≤390px 横向溢出 5 / 35 / 75px；`<1024` 页头右栏 `flex: none` 在 flex 行里按 max-content 撑宽 | 抬头 / 页脚改 `flex-wrap: wrap`；`<1024` 增加 `.md-page-head-actions { grid-row: 5; justify-self: stretch }`、`.md-rare-head-side { width: 100%; max-width: none }`，三语 × 10 档复测横向溢出 0 |
+| R-02 | P3 | `data/i18n/{zh,en,es}/knowledge.json`、`pages/most_wanted/modern/labels.rs`、`live_panel.rs` | 新词条中文释义与既有词条重复（`已通联` / `未通联` / `暂不可用` / `条`），`i18n-check` 拦截 | 复用 `log.worked` / `radio.not-worked-label` / `learning.unavailable`；读数 3 / 4 量词合并为 `knowledge.rare-readout-unit-count`（zh `条目`），删除 4 条重复词条 |
+| R-03 | P3 | `pages/most_wanted/modern/live_panel.rs` | 实时榜网格 `aria-label` 在数据闭包里算成静态字符串，切换语言后仍停在旧语言 | 改为 `aria-label=move || live_grid_aria_text(count)`，随语言重算 |
+| R-04 | P3 | `pages/most_wanted/modern/watch_row.rs` | 日志独占行（未手动勾选）点击复选框会把前缀写进 `dxcc_wanted_done`，手动分计凭空 +1（旧版遗留行为） | 日志独占行点击不写手动记录（保持勾选与来源不变）；手动 + 日志重叠行取消只清手动记录，日志标记仍在 |
+| R-05 | P3 | `pages/most_wanted/modern/watch_row.rs`、`watch_group.rs` | 越界下标分支返回空 `<div>`，同组件出现两套返回路径 | 改用 `WANTED_ENTITIES.get(index).copied().unwrap_or(WANTED_ENTITIES[0])` 与 `WANTED_LEVELS.get(level_index).copied().unwrap_or(WANTED_LEVELS[0])`，单一返回路径 |
+
+### 11.1 第一轮修复后复核（2027-01-01；当前状态见 §12.1）
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib most_wanted`：7 passed；`cargo test -p ham-web-app most_wanted`：3 passed。
+- `cargo make fmt-check` / `check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `e2e-check`：通过（类名索引 7912 类 / 286 组 / 120 分片；三语各 11,232 条、无死条目、中文释义唯一；530 条 journey 唯一命中）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/most_wanted_modern.spec.ts`：**14 passed**。
+- `cargo make ci`：通过（第一轮记录；第二轮复测的 build-web / size 见 §12.1 与 `docs/engineering/performance.md` §5.1）。
+- 未重跑：全量 e2e、`pixel-check` / `press-check` / `explanations-check` / `data-sync-check`（与本次改动无关）。
+
+<a id="review-2"></a>
+
+## 12. 第二轮审核与修复（2027-01-01）
+
+第二轮提交前审核（对照 `pg_most_wanted` 与 `.s9-rare-*` 源码、`docs/ui/modern.md` §4.6 / §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 1、P3 = 12；均已在本次改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R2-01 | P2 | `crates/app/style/modern/kit/120-most-wanted.css` | 03 读法与策略双栏用子项 `border-left` 作轨道分隔，`<900` 再改 `border-top`，不符合 §4.6 的 Gap Decorations 硬规则 | `.md-rare-notes-grid` 改 `column-gap` / `row-gap` 1px + `column-rule` / `row-rule`；`<900` 单列归零 gap / rule 并保留分块上边线；`@supports not (row-rule: …)` 降级恢复子项边线 |
+| R2-02 | P3 | `modern/watch_panel.rs`、`watch_group.rs`、`labels.rs`、`120-most-wanted.css`、`data/i18n/{zh,en,es}/knowledge.json` | 进度分计与组头已通联数丢了设计板的数值加粗（`b` 前景色 + 600） | 标签与数值分开渲染：数值用 `<b class="md-mono">` 并补 `.md-rare-progress-sub b` / `.md-rare-group-done b`；标签复用 `radio.log` / `log.worked`，`rare-progress-manual` 改为纯标签，删除冗余 `rare-progress-log` / `rare-group-done`（57 → 55 条 `rare-*`） |
+| R2-03 | P3 | `live_panel.rs`、`labels.rs`、三语 `knowledge.json` | 01 来源 / 缓存口径未登记偏离：`SOURCE · CLUB LOG` 丢了 `/ api=1`，meta 少了「服务端」，脚注写成「服务缓存」 | 恢复 `SOURCE · CLUB LOG / api=1`、`服务端缓存 6 小时`；单测与 e2e 断言同步 |
+| R2-04 | P3 | `120-most-wanted.css` | 阶梯样本 / 清单工具栏圆角用 `--md-r-md`（10px），原型为 6px / 8px | 分别改为 `--md-r-sm`（6px）与 `--md-r-ctl`（8px） |
+| R2-05 | P3 | `crates/core/src/most_wanted.rs` | `wanted_bar_width` 的 `(rank - 1) * 31` 在异常大 `rank` 下会溢出（debug panic / release 回绕） | 改饱和乘加；补 `wanted_bar_width(u32::MAX) == 8` 断言 |
+| R2-06 | P3 | `crates/core/src/most_wanted.rs`、`crates/server/src/most_wanted.rs` | 实时榜上限 30 在 core 与 server 各写一份常量，可漂移 | server 直接引用 `ham_web_core::most_wanted::MOST_WANTED_TOP_N`，删除本地 `TOP_N` |
+| R2-07 | P3 | `modern/watch_panel.rs`、`watch_group.rs`、`watch_state.rs`、`crates/core/src/most_wanted.rs` | 搜索条件在「命中计数 Memo」与「分组行过滤」各写一份 | core 新增 `wanted_matches_any`（`wanted_matches` 复用）；app 抽 `watch_state::entity_matches`，两处共用并补多候选名单测 |
+| R2-08 | P3 | `modern/progress_cells.rs`、`watch_panel.rs`、`s9-most-wanted-page-redesign.md` §10.3 #4 | 注释 / 文档写「每格对应一条实体」，实际按已通联条数点亮前 N 格；`aria-hidden` 嵌套重复 | 注释与 §10.3 #4 改为「按已通联条数点亮前 N 格（分段进度条）」；移除外层重复 `aria-hidden` 包裹 |
+| R2-09 | P3 | `modern/live_panel.rs` | 加载→就绪 / 失败的状态变化不在 live region，读屏不播报 | 状态条 `.md-rare-live-state` 挂 `role="status" aria-live="polite"`；加载骨架去掉重复 `role="status"`，保留 `aria-busy="true"` |
+| R2-10 | P3 | `modern/watch_row.rs`、`120-most-wanted.css`、e2e | 日志独占行的勾选框看似可用但点击无反应 | 日志独占行传 `Checkbox disabled=true`（`.md-rare-row[data-log='1'] .md-check:disabled { opacity: 1 }` 保持观感）；手动 + 日志重叠行仍可取消，e2e 覆盖重叠行取消与独占行 disabled |
+| R2-11 | P3 | `120-most-wanted.css` | `<480` 面板 meta 规则重复声明了共享 `12-instrument.css` 已为 `.md-rare-page` 提供的属性 | 页面规则只留 `flex-basis: 100%; margin: 0`，其余沿用共享规则 |
+| R2-12 | P3 | `modern/tests.rs`、`e2e/tests/most_wanted_modern.spec.ts` | `PAGE_KEYS` 重复 `log.worked`；locale 单测只在默认语言下调 `t()`；e2e 缺原地切换语言与重叠行用例 | 去重；locale 测试读源词典逐语校验 key / 非空 / en · es 无中文；e2e 补「原地切换语言」与重叠行 / 独占行断言（14 → 15 条） |
+| R2-13 | P3 | `s9-most-wanted-page-redesign.md`、`docs/engineering/performance.md`、`ROADMAP.md`、`docs/ui/modern.md`、`docs/README.md` | 落地记录文件数 17 → 实际 19；「两步读法」实为三步；「9 档」与 `performance.md` 的 10 档不一致；ROADMAP 路径 `{modern,pixel/}` 写法有误；词条 / 用例计数未同步 | 统一为 19 文件 / 三步读法 / 10 档 / `{modern,pixel}` / 55 条词条 / 11,230 条三语 / 15 条 e2e；本文新增 §12 追踪表 |
+
+### 12.1 第二轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-server -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib most_wanted`：8 passed；`cargo test -p ham-web-app most_wanted`：3 passed。
+- `cargo make i18n-pack i18n-check`：通过（三语各 11,230 条、无死条目、中文释义唯一、运行时语言包与源词典一致）。
+- `cargo make check-ui check-structure`、`cargo make e2e-check`：通过（类名索引 7912 类 / 286 组 / 120 分片；530 条 journey 唯一命中）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/most_wanted_modern.spec.ts`：**15 passed**（新增原地语言切换与重叠行 / 独占行用例；三语 × 15 档零溢出、6 组 axe 0 违规、像素风冒烟通过）。
+- `HAM_BUILD_MODE=agent cargo make build-web` + `size-check`：通过（68 项资源均在预算内；wasm raw 19,280,075 B / br **3,667,275 B**，上限 3,675,000 B，余 7,725 B ≈ 0.21%；样式表 br **191,777 B**，上限 193,000 B，余 1,223 B ≈ 0.63%；JS 胶水 br 16,853 B；`sw.js` br 5,334 B；`decode-worker.js` br 2,896 B 不变）。`perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已同步。
+- 未重跑：全量 `cargo make ci`（已分别跑受影响的守卫、单测、clippy、受影响的现代风 e2e 与 release 构建 / 体积预算）；与本次改动无关的全量 e2e 与 `pixel-check` 等守卫交由收口门禁。
