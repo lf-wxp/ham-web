@@ -199,6 +199,7 @@
   --dur-live-trace-b: 150s;
   --dur-live-trace-c: 92s;
   --dur-live-trace-lite: 180s;
+  --dur-live-orbit: 210s;
   --dur-live-sweep: 120s;
   --dur-live-ping: 28s;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
@@ -774,14 +775,19 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
   .s9-bar-tools > .s9-tool:nth-child(-n+3) { display: none; }
 }
 
-/* ---------- 站点动态背景：静默频段（与产品 md-live-bg 同源） ----------
+/* ---------- 站点动态背景：地球地平线 · 静默频段（与产品 md-live-bg 同源） ----------
    全屏极光保持静态，这里只动细线和小环；固定在画布底层（画布只铺点阵、底色让给 body 的 --bg）。
+   上方稀疏星点（静态）与绕地轨道卫星（210s 一圈）；底部是超大半径的地球地平线（静态，附两道内圈纬线）；
+   地平线上方是三条电离层弧线、瀑布扫描，以及从地平线某点向上扩散的两圈信标脉冲。
    html[data-live-bg] 是生效档位（full / lite / static，由 S9.liveBgTier 解析），
-   html[data-live-bg-pref] 是设置抽屉偏好（auto / full / off）：full 全开；lite 只留前两条弧线、更慢更淡；
-   static 整层不画（偏好关闭、动效降级 / 系统减少动效、做题板）。浅色只留一条极淡弧线；打印隐藏。
+   html[data-live-bg-pref] 是设置抽屉偏好（auto / full / off）：full 全开；lite 留静层与前两条弧线、更慢更淡；
+   static 整层不画（偏好关闭、动效降级 / 系统减少动效、做题板）。浅色只留一条极淡地球地平线；打印隐藏。
    时长取 tokens.css 的 --dur-live-*，与产品同名 token 取值一致。 */
 .s9-live-bg { display: none; }
+/* 构图单位：竖屏按 1vw 缩放（弧线不随长屏拉大），超宽 / 矮窗口用 1.6vh 封顶，
+   保证最高一条弧线（44u）仍落在视口内；地球圆、内圈、弧线与脉冲锚点都按它换算。 */
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg {
+  --live-u: min(1vw, 1.6vh);
   display: block;
   position: fixed;
   inset: 0;
@@ -790,24 +796,80 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg {
   pointer-events: none;
 }
 
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-stars {
+  position: absolute;
+  inset: 0;
+  opacity: .72;
+  background-image:
+    radial-gradient(circle 1.4px at 12% 14%, color-mix(in srgb, var(--blue) 70%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 24% 9%, color-mix(in srgb, var(--blue) 50%, transparent) 55%, transparent),
+    radial-gradient(circle 1.2px at 38% 21%, color-mix(in srgb, var(--violet) 55%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 55% 12%, color-mix(in srgb, var(--blue) 48%, transparent) 55%, transparent),
+    radial-gradient(circle 1.6px at 70% 18%, color-mix(in srgb, var(--blue) 62%, transparent) 40%, transparent),
+    radial-gradient(circle 1px at 86% 10%, color-mix(in srgb, var(--violet) 50%, transparent) 55%, transparent),
+    radial-gradient(circle 1px at 8% 36%, color-mix(in srgb, var(--blue) 42%, transparent) 55%, transparent),
+    radial-gradient(circle 1.3px at 31% 44%, color-mix(in srgb, var(--blue) 48%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 60% 38%, color-mix(in srgb, var(--blue) 40%, transparent) 55%, transparent),
+    radial-gradient(circle 1.2px at 81% 33%, color-mix(in srgb, var(--violet) 48%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 93% 50%, color-mix(in srgb, var(--blue) 42%, transparent) 55%, transparent),
+    radial-gradient(circle 1px at 17% 60%, color-mix(in srgb, var(--violet) 40%, transparent) 55%, transparent),
+    radial-gradient(circle 1.4px at 46% 56%, color-mix(in srgb, var(--blue) 46%, transparent) 40%, transparent),
+    radial-gradient(circle 1px at 74% 62%, color-mix(in srgb, var(--blue) 38%, transparent) 55%, transparent);
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth {
+  position: absolute;
+  bottom: calc(-188 * var(--live-u));
+  left: 50%;
+  width: calc(200 * var(--live-u));
+  height: calc(200 * var(--live-u));
+  margin-left: calc(-100 * var(--live-u));
+  border: 1px solid color-mix(in srgb, var(--blue) 32%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 32px color-mix(in srgb, var(--blue) 10%, transparent);
+  opacity: .82;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::before,
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::before {
+  inset: calc(4 * var(--live-u));
+  border: 1px solid color-mix(in srgb, var(--violet) 24%, transparent);
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::after {
+  inset: calc(8.5 * var(--live-u));
+  border: 1px solid color-mix(in srgb, var(--blue) 18%, transparent);
+}
+
+/* 电离层弧线：基类取第一条（a）的时长与延迟，三条变体各自声明高度、色值与垂直位置。 */
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace {
   position: absolute;
-  top: 15vh;
   left: -25%;
   width: 150%;
-  height: 72px;
-  border-top: 1px solid color-mix(in srgb, var(--blue) 38%, transparent);
+  border-top: 1px solid;
   border-radius: 50%;
-  opacity: .72;
+  opacity: .68;
   animation: s9-live-drift var(--dur-live-trace-a) var(--ease) infinite alternate;
   animation-delay: -30s;
 }
 
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a'] {
+  bottom: calc(16 * var(--live-u));
+  height: 72px;
+  border-top-color: color-mix(in srgb, var(--blue) 38%, transparent);
+}
+
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b'] {
-  top: 54vh;
+  bottom: calc(29 * var(--live-u));
   left: -35%;
   width: 170%;
-  height: 120px;
+  height: 112px;
   border-top-color: color-mix(in srgb, var(--violet) 30%, transparent);
   animation-duration: var(--dur-live-trace-b);
   animation-delay: -70s;
@@ -815,15 +877,14 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b']
 }
 
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c'] {
-  top: auto;
-  bottom: 7vh;
-  height: 88px;
-  border-top-color: color-mix(in srgb, var(--blue) 26%, transparent);
+  bottom: calc(44 * var(--live-u));
+  height: 92px;
+  border-top-color: color-mix(in srgb, var(--blue) 24%, transparent);
   animation-duration: var(--dur-live-trace-c);
   animation-delay: -15s;
 }
 
-/* 轻动档：只留前两条弧线，放慢并压淡；去掉第三条、扫描与脉冲。 */
+/* 轻动档：留静层与前两条弧线，放慢并压淡；去掉第三条、轨道、扫描与脉冲。 */
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='a'],
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b'] {
@@ -832,6 +893,7 @@ html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b'] {
 }
 
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='c'],
+html[data-anim='on'][data-live-bg='lite'] .s9-live-orbit,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-sweep,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-ping {
   display: none;
@@ -840,6 +902,35 @@ html[data-anim='on'][data-live-bg='lite'] .s9-live-ping {
 @keyframes s9-live-drift {
   from { transform: translateX(-2.5%); }
   to { transform: translateX(2.5%); }
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-orbit {
+  position: absolute;
+  top: 10vh;
+  right: 6vw;
+  width: clamp(180px, 24vw, 360px);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--violet) 28%, transparent);
+  border-radius: 50%;
+  animation: s9-live-orbit var(--dur-live-orbit) linear infinite;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue) 78%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 14%, transparent);
+}
+
+@keyframes s9-live-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-sweep {
@@ -865,17 +956,23 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-sweep {
   to { transform: translateX(-96px); }
 }
 
+/* 圆心落在地平线上，裁掉下半圈（缩放绕中心，底边始终贴地平线），只留向上的半圆波。 */
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
   position: absolute;
-  top: 18%;
-  left: 8%;
-  width: 120px;
-  height: 120px;
+  bottom: calc(12 * var(--live-u) - 40px);
+  left: 58%;
+  width: 80px;
+  height: 80px;
   border: 1px solid color-mix(in srgb, var(--blue) 58%, transparent);
   border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
   opacity: 0;
   animation: s9-live-ping var(--dur-live-ping) var(--ease-out) infinite;
   animation-delay: -9s;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping[data-ping='b'] {
+  animation-delay: -10.6s;
 }
 
 @keyframes s9-live-ping {
@@ -885,25 +982,23 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
   100% { transform: scale(2.6); opacity: 0; }
 }
 
-@media (min-width: 1024px) {
-  html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
-    top: auto;
-    left: auto;
-    right: 10%;
-    bottom: 16%;
-  }
-}
-
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-stars,
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace,
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-orbit,
 html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-sweep,
-html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-ping,
-html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b'],
-html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c'] {
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-ping {
   display: none;
 }
 
-html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a'] {
-  border-top-color: color-mix(in srgb, var(--blue) 20%, transparent);
-  opacity: .5;
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-earth {
+  border-color: color-mix(in srgb, var(--blue) 22%, transparent);
+  box-shadow: none;
+  opacity: .6;
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-earth::before,
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-earth::after {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,7 @@
 //! 现代风「静默频段」动态背景：固定装饰层 + 档位控制器。
 //!
-//! 画面在 `style/modern/kit/105-live-bg.css`（三条频带弧线、一条瀑布扫描、一枚信标脉冲），
+//! 画面在 `style/modern/kit/105-live-bg.css`（静态星空与地球地平线、绕地轨道卫星、
+//! 三条电离层弧线、瀑布扫描、地平线上方两圈信标脉冲），
 //! 档位规则在 `ham_web_core::live_bg`（纯逻辑 + 单测）。这里只做两件事：
 //! 1. 采集浏览器环境（系统减弱动效 / 站内动效降级 / 省流 / 电池 / 手持设备）与用户偏好，
 //!    把实际档位写到 `<html data-live-bg>`，CSS 一处响应；
@@ -315,11 +316,15 @@ pub fn LiveBackground() -> impl IntoView {
 
   view! {
     <div class="md-live-bg" aria-hidden="true">
+      <span class="md-live-stars"></span>
+      <span class="md-live-earth"></span>
       <span class="md-live-trace" data-trace="a"></span>
       <span class="md-live-trace" data-trace="b"></span>
       <span class="md-live-trace" data-trace="c"></span>
+      <span class="md-live-orbit"></span>
       <span class="md-live-sweep"></span>
       <span class="md-live-ping"></span>
+      <span class="md-live-ping" data-ping="b"></span>
     </div>
   }
 }

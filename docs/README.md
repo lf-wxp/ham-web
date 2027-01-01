@@ -115,6 +115,7 @@
 | [`design/modern/s9-console-design-spec.md`](design/modern/s9-console-design-spec.md) | **S9 CONSOLE 设计规范**：适用范围与冲突裁决、样式约定、组件工厂、命名、可访问性、验收清单与自检脚本 | 改设计板 / 把设计板落成界面代码 |
 | [`design/modern/s9-console-design-structure.md`](design/modern/s9-console-design-structure.md) | **组件模块与重构结构说明**：15 个模块的用途 / 外观 / 状态 / 交互 / 依赖、整体设计规范与落地边界 | 按设计板做模块化重构 / 查某个组件归谁 |
 | [`design/modern/s9-component-audit.md`](design/modern/s9-component-audit.md) | **跨页组件复用与设计一致性整改**：产品双皮肤、S9 与 PIXEL PRESS 的问题编号、路由范围与验收依据；未提交变更复审与修复追踪见文内 §5 | 追踪全仓审核整改与复验进度 |
+| [`design/modern/s9-live-bg-review.md`](design/modern/s9-live-bg-review.md) | **动态背景（地球地平线）审核与修复追踪**：未提交变更的逐项问题编号（文档口径、超宽屏构图单位、脉冲裁切、弧线基类、e2e 覆盖等）、落点与复核状态 | 复查动态背景改动 / 跟修复进度 |
 | [`design/modern/s9-console-kit-mapping.md`](design/modern/s9-console-kit-mapping.md) | **设计板 → 产品 Kit 映射**：`F.*` 与 197 张板的落点、状态 / ARIA 对齐、取值替换、不落地判定、已落地待补设计清单 | 把设计落成 `crates/app/` 界面代码 |
 | [`design/modern/s9-console-page-coverage.md`](design/modern/s9-console-page-coverage.md) | **页面覆盖矩阵 / 数据支持契约**：186 张页面级板逐项对照、精确落板、数据来源与空态契约（分组 / 路由 / 标题 / 板 ID / 签名 / 板文件 / 数据契约 / 可得状态）、参数态与 `S9.routeDataContract` 摘要 | 核对页面覆盖 / 查板 ID 与签名 / 查数据来源 |
 | [`design/modern/s9-console-data-readiness.md`](design/modern/s9-console-data-readiness.md) | **数据可落地性核对**：28 张主路径板逐页的模块 / 读数 / 交互与工程页面对照（一一对应 / 部分对应 / 内容错位），158 个 pg_* 文件（审计时 98 张模板 + 60 张已提升；当前覆盖见覆盖矩阵）的族级契约误差，以及「已有 / 需新增 / 暂无法支持」三类清单与要补的数据、接口 | 判断某个设计模块能不能落地 / 排数据与接口需求 |

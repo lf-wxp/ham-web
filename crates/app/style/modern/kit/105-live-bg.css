@@ -1,23 +1,30 @@
 /* ============================================================
-   站点动态背景：静默频段（Silent Band）
+   站点动态背景：地球地平线 · 静默频段（Silent Band · Orbit）
    ------------------------------------------------------------
    现代风全站共用的固定底纹层，由 `kit_modern::LiveBackground` 挂在 App 外壳、
    `#route-content` 之外（不随换页重建、不跟路由入场动画）。
 
+   画面：上方稀疏星点与一条绕地轨道上的卫星，底部一条超大半径的 1px 地球地平线
+   （附两道内圈纬线），地平线上方是三条电离层弧线、一条 SDR 瀑布扫描线，
+   以及从地平线上某点向上扩散的两圈信标脉冲 —— 表达「无线电从地面通到全球与太空」。
+
    设计口径（改之前先读 `docs/ui/modern.md` §3「动态背景」）：
-   - 全屏极光（`body::before`）与噪点（`body::after`）保持静态：大面积逐帧合成最费电；
-   - 这里只动细线与小环：三条电离层反射弧线、一条 SDR 瀑布扫描线、一枚偶发信标脉冲；
-     只走 transform / opacity，不写 filter: blur、不写 backdrop-filter、不用图片资源；
+   - 星空、地球地平线与内圈纬线全部静态：大面积逐帧合成最费电；
+   - 只有细线与小环在动：三条电离层弧线、绕地轨道卫星（旋转点）、瀑布扫描、两圈脉冲，
+     全部只走 transform / opacity，不写 filter: blur、不写 backdrop-filter、不用图片资源；
    - 颜色只用蓝 / 紫与中性墨（`--md-blue` / `--md-violet`），不用橙 —— 橙是行动色，
      留给主 CTA 与「当前位置」；
    - 档位由 `<html data-live-bg>` 决定（控制器按设备、电量、省流、动效偏好解析，
-     纯逻辑在 `ham_web_core::live_bg`）：`static` 整层不画、`lite` 只留前两条弧线、
-     `full` 全开；浅色只留一条极淡弧线；做题页（`body[data-page-mode]`）、打印、
+     纯逻辑在 `ham_web_core::live_bg`）：`static` 整层不画、`lite` 留静层与前两条弧线、
+     `full` 全开；浅色只留一条极淡地球地平线；做题页（`body[data-page-mode]`）、打印、
      系统减少动态效果一律不画；
    - 页面不可见时控制器挂 `data-live-bg-paused`，循环动画统一暂停。
    ============================================================ */
 
+/* 构图单位：竖屏按 1vw 缩放（弧线不随长屏拉大），超宽 / 矮窗口用 1.6vh 封顶，
+   保证最高一条弧线（44u）仍落在视口内；地球圆、内圈、弧线与脉冲锚点都按它换算。 */
 html[data-ui-style="modern"] .md-live-bg {
+  --md-live-u: min(1vw, 1.6vh);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -25,33 +32,86 @@ html[data-ui-style="modern"] .md-live-bg {
   pointer-events: none;
 }
 
-/* 频带迹线：宽而扁的椭圆上沿（1px 边框），像一条极平缓的电离层反射弧。
-   盒高只有 72–120px，栅格面积远小于一屏；只有很小的水平位移，几分钟一个来回。 */
-html[data-ui-style="modern"] .md-live-trace {
+/* 静态宇宙底：稀疏星点，纯 CSS 径向渐变，不闪、不用图片；浅色不画。 */
+html[data-ui-style="modern"] .md-live-stars {
   position: absolute;
-  top: 15vh;
-  left: -35%;
-  width: 170%;
-  height: 96px;
-  border-top: 1px solid color-mix(in srgb, var(--md-blue) 34%, transparent);
-  border-radius: 50%;
+  inset: 0;
   opacity: .72;
-  animation: md-live-drift 120s var(--md-ease) infinite alternate;
+  background-image:
+    radial-gradient(circle 1.4px at 12% 14%, color-mix(in srgb, var(--md-blue) 70%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 24% 9%, color-mix(in srgb, var(--md-blue) 50%, transparent) 55%, transparent),
+    radial-gradient(circle 1.2px at 38% 21%, color-mix(in srgb, var(--md-violet) 55%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 55% 12%, color-mix(in srgb, var(--md-blue) 48%, transparent) 55%, transparent),
+    radial-gradient(circle 1.6px at 70% 18%, color-mix(in srgb, var(--md-blue) 62%, transparent) 40%, transparent),
+    radial-gradient(circle 1px at 86% 10%, color-mix(in srgb, var(--md-violet) 50%, transparent) 55%, transparent),
+    radial-gradient(circle 1px at 8% 36%, color-mix(in srgb, var(--md-blue) 42%, transparent) 55%, transparent),
+    radial-gradient(circle 1.3px at 31% 44%, color-mix(in srgb, var(--md-blue) 48%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 60% 38%, color-mix(in srgb, var(--md-blue) 40%, transparent) 55%, transparent),
+    radial-gradient(circle 1.2px at 81% 33%, color-mix(in srgb, var(--md-violet) 48%, transparent) 45%, transparent),
+    radial-gradient(circle 1px at 93% 50%, color-mix(in srgb, var(--md-blue) 42%, transparent) 55%, transparent),
+    radial-gradient(circle 1px at 17% 60%, color-mix(in srgb, var(--md-violet) 40%, transparent) 55%, transparent),
+    radial-gradient(circle 1.4px at 46% 56%, color-mix(in srgb, var(--md-blue) 46%, transparent) 40%, transparent),
+    radial-gradient(circle 1px at 74% 62%, color-mix(in srgb, var(--md-blue) 38%, transparent) 55%, transparent);
 }
 
-html[data-ui-style="modern"] .md-live-trace[data-trace="a"] {
-  top: 15vh;
+/* 地球地平线：直径 200u 的大圆，圆心沉在视口下方 88u，只露出顶部约 12u 的弧。
+   静态；两道内圈（伪元素）是同一圆心的纬线，仅顶部一小段在视口内。
+   尺寸走构图单位 u（见 `.md-live-bg`），超宽屏不会把圆撑到过度栅格化。 */
+html[data-ui-style="modern"] .md-live-earth {
+  position: absolute;
+  bottom: calc(-188 * var(--md-live-u));
+  left: 50%;
+  width: calc(200 * var(--md-live-u));
+  height: calc(200 * var(--md-live-u));
+  margin-left: calc(-100 * var(--md-live-u));
+  border: 1px solid color-mix(in srgb, var(--md-blue) 32%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 32px color-mix(in srgb, var(--md-blue) 10%, transparent);
+  opacity: .82;
+}
+
+html[data-ui-style="modern"] .md-live-earth::before,
+html[data-ui-style="modern"] .md-live-earth::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+html[data-ui-style="modern"] .md-live-earth::before {
+  inset: calc(4 * var(--md-live-u));
+  border: 1px solid color-mix(in srgb, var(--md-violet) 24%, transparent);
+}
+
+html[data-ui-style="modern"] .md-live-earth::after {
+  inset: calc(8.5 * var(--md-live-u));
+  border: 1px solid color-mix(in srgb, var(--md-blue) 18%, transparent);
+}
+
+/* 电离层弧线：地平线上方的宽而扁的椭圆上沿（1px 边框），像被电离层反射回来的天波。
+   盒高只有 72–112px，栅格面积远小于一屏；只有很小的水平位移，几分钟一个来回。
+   基类取第一条（a）的时长与延迟，三条变体各自声明高度、色值与垂直位置。 */
+html[data-ui-style="modern"] .md-live-trace {
+  position: absolute;
   left: -25%;
   width: 150%;
-  height: 72px;
-  border-top-color: color-mix(in srgb, var(--md-blue) 38%, transparent);
-  animation-duration: 110s;
+  border-top: 1px solid;
+  border-radius: 50%;
+  opacity: .68;
+  animation: md-live-drift 110s var(--md-ease) infinite alternate;
   animation-delay: -30s;
 }
 
+html[data-ui-style="modern"] .md-live-trace[data-trace="a"] {
+  bottom: calc(16 * var(--md-live-u));
+  height: 72px;
+  border-top-color: color-mix(in srgb, var(--md-blue) 38%, transparent);
+}
+
 html[data-ui-style="modern"] .md-live-trace[data-trace="b"] {
-  top: 54vh;
-  height: 120px;
+  bottom: calc(29 * var(--md-live-u));
+  left: -35%;
+  width: 170%;
+  height: 112px;
   border-top-color: color-mix(in srgb, var(--md-violet) 30%, transparent);
   animation-duration: 150s;
   animation-delay: -70s;
@@ -59,12 +119,9 @@ html[data-ui-style="modern"] .md-live-trace[data-trace="b"] {
 }
 
 html[data-ui-style="modern"] .md-live-trace[data-trace="c"] {
-  top: auto;
-  bottom: 7vh;
-  left: -25%;
-  width: 150%;
-  height: 88px;
-  border-top-color: color-mix(in srgb, var(--md-blue) 26%, transparent);
+  bottom: calc(44 * var(--md-live-u));
+  height: 92px;
+  border-top-color: color-mix(in srgb, var(--md-blue) 24%, transparent);
   animation-duration: 92s;
   animation-delay: -15s;
 }
@@ -76,6 +133,42 @@ html[data-ui-style="modern"] .md-live-trace[data-trace="c"] {
 
   to {
     transform: translateX(2.5%);
+  }
+}
+
+/* 绕地轨道与卫星：细圆环与环顶的一颗小点，整环每 210s 匀速转一圈（只走 transform）。
+   环本身是对称圆，转起来只有小点沿轨道移动；右上角留白处，不进入正文。 */
+html[data-ui-style="modern"] .md-live-orbit {
+  position: absolute;
+  top: 10vh;
+  right: 6vw;
+  width: clamp(180px, 24vw, 360px);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--md-violet) 28%, transparent);
+  border-radius: 50%;
+  animation: md-live-orbit 210s linear infinite;
+}
+
+html[data-ui-style="modern"] .md-live-orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--md-blue) 78%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-blue) 14%, transparent);
+}
+
+@keyframes md-live-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -109,19 +202,25 @@ html[data-ui-style="modern"] .md-live-sweep {
   }
 }
 
-/* 信标脉冲：每 28s 从留白角落扩出一圈 1px 同心波，约 6.5s 淡出后长时间静止。
-   窄屏默认放在顶栏下的左上留白，桌面挪到右下角（避开正文与固定底栏）。 */
+/* 信标脉冲：两圈错相的 1px 同心波，从地球地平线上某点（略偏右）向上扩出，
+   28s 一轮、约 6.5s 淡出后长时间静止，像地面台站向全球与天空发信。
+   圆心落在地平线上，裁掉下半圈（缩放绕中心，底边始终贴地平线），只留向上的半圆波。 */
 html[data-ui-style="modern"] .md-live-ping {
   position: absolute;
-  top: calc(var(--md-nav-h) + 12vh);
-  left: 8%;
-  width: 120px;
-  height: 120px;
+  bottom: calc(12 * var(--md-live-u) - 40px);
+  left: 58%;
+  width: 80px;
+  height: 80px;
   border: 1px solid color-mix(in srgb, var(--md-blue) 58%, transparent);
   border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
   opacity: 0;
   animation: md-live-ping 28s var(--md-ease-out) infinite;
   animation-delay: -9s;
+}
+
+html[data-ui-style="modern"] .md-live-ping[data-ping="b"] {
+  animation-delay: -10.6s;
 }
 
 @keyframes md-live-ping {
@@ -145,16 +244,8 @@ html[data-ui-style="modern"] .md-live-ping {
   }
 }
 
-@media (width >= 1024px) {
-  html[data-ui-style="modern"] .md-live-ping {
-    top: auto;
-    left: auto;
-    right: 10%;
-    bottom: 16%;
-  }
-}
-
-/* 档位：静默整层不画；轻动只留两条弧线、放慢并压淡；浅色只留一条极淡弧线。 */
+/* 档位：静默整层不画；轻动留静层（星空与地球地平线）与前两条弧线、放慢压淡，
+   无轨道 / 扫描 / 脉冲；浅色只留一条极淡地球地平线。 */
 html[data-ui-style="modern"][data-live-bg="static"] .md-live-bg {
   display: none;
 }
@@ -165,22 +256,34 @@ html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace {
 }
 
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="c"],
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-orbit,
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-sweep,
-html[data-ui-style="modern"][data-live-bg="lite"] .md-live-ping,
-html[data-ui-style="modern"]:not(.dark) .md-live-sweep,
-html[data-ui-style="modern"]:not(.dark) .md-live-ping,
-html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="b"],
-html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="c"] {
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-ping {
   display: none;
 }
 
-html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="a"] {
-  border-top-color: color-mix(in srgb, var(--md-blue) 20%, transparent);
-  opacity: .5;
+html[data-ui-style="modern"]:not(.dark) .md-live-stars,
+html[data-ui-style="modern"]:not(.dark) .md-live-trace,
+html[data-ui-style="modern"]:not(.dark) .md-live-orbit,
+html[data-ui-style="modern"]:not(.dark) .md-live-sweep,
+html[data-ui-style="modern"]:not(.dark) .md-live-ping {
+  display: none;
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-earth {
+  border-color: color-mix(in srgb, var(--md-blue) 22%, transparent);
+  box-shadow: none;
+  opacity: .6;
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-earth::before,
+html[data-ui-style="modern"]:not(.dark) .md-live-earth::after {
+  display: none;
 }
 
 /* 页面不可见（tab 切后台 / 最小化）：控制器挂上属性，全部循环停在当前帧。 */
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-orbit,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-sweep,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-ping {
   animation-play-state: paused;

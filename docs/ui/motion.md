@@ -217,10 +217,11 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   高频的翻题 / 换页仍然禁用（原因见 `interaction.md` 硬约束 1）。
 - 现代风**不用 `steps()`**，像素风**不用平滑缓动**；两套皮肤的动画不要互相借用（现代风的单选框曾借用像素风的
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
-- **全站动态背景（静默频段）**：现代风只跑「细线与小环」三个常驻循环（`.md-live-trace` 110–150s 往复、
-  `.md-live-sweep` 120s 扫过、`.md-live-ping` 28s 周期；常驻氛围循环可写字面量），全屏极光保持静态。
+- **全站动态背景（静默频段）**：现代风只跑「细线与小环」四个常驻循环（`.md-live-trace` 92–150s 往复、
+  `.md-live-orbit` 210s 绕地一圈、`.md-live-sweep` 120s 扫过、`.md-live-ping` 两圈错相 28s 周期；常驻氛围循环可写字面量），
+  星空、地球地平线与全屏极光保持静态。
   档位落 `<html data-live-bg>`（`full` / `lite` / `static`，规则见 [`modern.md`](modern.md) §3「动态背景（静默频段）」）：
-  静默档整层 `display: none`、轻动档去掉扫描与脉冲；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
+  静默档整层 `display: none`、轻动档去掉轨道 / 扫描 / 脉冲；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
   页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环。层与控制器落点见 `kit_modern/live_bg.rs`、
   `style/modern/kit/105-live-bg.css`。
 - 减少动态效果：`tokens.css` 的 `@media (prefers-reduced-motion: reduce)` 把 `.md-root` 与各个 Portal 出来的表面

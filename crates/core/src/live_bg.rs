@@ -41,11 +41,11 @@ impl LiveBgPref {
 /// 实际生效的档位，写到 `<html data-live-bg>`，CSS 只认这个属性。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LiveBgTier {
-  /// 静层 + 3 条频带迹线 + 瀑布扫描 + 信标脉冲。
+  /// 静层（星空 + 地球地平线）+ 3 条电离层弧线 + 轨道卫星 + 瀑布扫描 + 两圈信标脉冲。
   Full,
-  /// 静层 + 2 条频带迹线（更慢、更淡），没有扫描与脉冲。
+  /// 静层 + 2 条电离层弧线（更慢、更淡），没有轨道、扫描与脉冲。
   Lite,
-  /// 仅静层：与没有动态背景时完全一致。
+  /// 整层不画（`display: none`）：与没有动态背景时完全一致。
   Static,
 }
 

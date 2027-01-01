@@ -220,6 +220,7 @@
   --dur-live-trace-b: 150s;
   --dur-live-trace-c: 92s;
   --dur-live-trace-lite: 180s;
+  --dur-live-orbit: 210s;
   --dur-live-sweep: 120s;
   --dur-live-ping: 28s;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
