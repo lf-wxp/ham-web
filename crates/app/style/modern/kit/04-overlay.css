@@ -33,7 +33,10 @@
     overflow: hidden;
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-xl);
-    background-color: var(--md-surface);
+    /* 调谐台是浮层：与抽屉 / 对话框共用 `--md-glass-panel-*` 毛玻璃材质。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     box-shadow: var(--md-shadow-2);
     animation: md-dialog-in var(--md-dur) var(--md-ease-out);
   }
@@ -430,7 +433,8 @@
     gap: var(--md-space-3);
     padding: var(--md-space-2-5) var(--md-space-4);
     border-top: 1px solid var(--md-border);
-    background-color: var(--md-surface-2);
+    /* 面板本体是毛玻璃：底栏不另铺实心灰，避免面板底部变成一块不透明的色带。 */
+    background-color: transparent;
     font-family: var(--md-font-mono);
     font-size: var(--md-text-2xs);
     color: var(--md-fg-muted);

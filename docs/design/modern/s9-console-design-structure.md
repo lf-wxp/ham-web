@@ -339,7 +339,7 @@ docs/design/modern/
 | 板 | `.s9-board` | `max-width: calc(var(--page-max) + 40px)`，居中；1px `--line`、`--r4` |
 | 板头 | `F.head` | 板号 / 标题 / 说明 / meta Chip 与 Tag |
 | 页面 | `.s9-page` | `width: min(100%, var(--page-max))`，`padding:22px 0 8px`，flex 列 `gap:18px` |
-| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；底边调谐刻度（滚动时按阅读进度以橙 → 紫 → 蓝渐变点亮，首屏 / 切板时扫亮一次作读条）；台标 + 六个一级入口 + 「更多」+ S 表 / VFO 读数条（`<1280` 收） |
+| 站点顶栏 | `.s9-frame` | 60px，与页面同版心；半透磨砂底色（`--surface` 92% + `backdrop-filter: blur(14px) saturate(1.4)`，与产品 `.md-nav` 同源，不支持时退回实心）；底边调谐刻度（滚动时按阅读进度以橙 → 紫 → 蓝渐变点亮，首屏 / 切板时扫亮一次作读条）；台标 + 六个一级入口 + 「更多」+ S 表 / VFO 读数条（`<1280` 收） |
 | 栅格 | `.s9-cols` | 由 `--cols` 变量决定列；页面不写 `max-w-*` / 自造居中容器 |
 | 卡片 | `.s9-panel` / `.s9-card` | 1px `--line`、`--r4`、`--surface`、14px 内边距 |
 | 浮层 | 三类宿主 | Picker 挂 `body`（`--z-popover`）；桌面浮层 `#overlay` + `#palette/#drawer/#modal`；Toast 直挂 `body` |
@@ -363,6 +363,7 @@ docs/design/modern/
 | 选中 / 焦点 | `--blue` / `--on-blue` | `#6f8cff` / `#0b0d13` | `#2f5bd8` / `#fff` |
 | 语义 | `--green` `--red` `--gold` | `#35e39f` `#ff5d5d` `#ffcf6b` | `#0f7a5a` `#c0362c` `#a8760a` |
 | 描边 | `--line` / `--line-strong` / `--line-control` | `#222839` / `#3a4460` / `#5b6680` | `#d5dce7` / `#bcc7d6` / `#7a86a8` |
+| 毛玻璃 | `--glass-chrome-*` / `--glass-panel-*` | 由 `--surface` 派生：外壳 92% + `blur(14px)` / 浮层 96% + `blur(18px)` | 同左（跟随 `--surface`） |
 
 规则：一屏只有一个实心行动色；状态色只走 token；11 档 `--scale-*` 供色板 / 热力 / 图表；光晕在亮色归零；紫 `--violet` 只作氛围（规范 `docs/design/modern/s9-console-design-spec.md §6.7`）。每个功能性文字色组合在 `:root` / 亮色块都有 `/* a11y: … */` 标注，正文 ≥4.5:1、图形 ≥3:1（规范 `docs/design/modern/s9-console-design-spec.md §6.5`）。
 

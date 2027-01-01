@@ -318,7 +318,10 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   flex-direction: column;
   border: 1px solid var(--line-strong);
   border-radius: var(--r5);
-  background: var(--surface);
+  /* 调谐台是浮层：与产品 `.md-palette` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
   animation: s9-pop var(--dur) var(--ease) both;
@@ -364,7 +367,8 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   align-items: center;
   padding: 8px 16px;
   border-top: 1px solid var(--line);
-  background: var(--surface-2);
+  /* 面板本体是毛玻璃：底栏不另铺实心灰。 */
+  background: transparent;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--muted);
@@ -381,7 +385,10 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   flex-direction: column;
   width: min(420px, 100vw);
   border-left: 1px solid var(--line-strong);
-  background: var(--surface);
+  /* 设置抽屉是浮层：与产品 `.md-sheet-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   overflow: hidden;
   animation: s9-slide var(--dur) var(--ease) both;
 }
@@ -517,7 +524,8 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   gap: 12px;
   padding: 12px 20px;
   border-top: 1px solid var(--line);
-  background: var(--surface);
+  /* 抽屉本体是毛玻璃：固定端盖不另铺实心底。 */
+  background: transparent;
 }
 .s9-dr-serial {
   display: inline-flex;
@@ -542,7 +550,10 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   overflow: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--r5);
-  background: var(--surface);
+  /* 模态对话框是浮层：与产品 `.md-dialog-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   padding: 20px;
   box-shadow: var(--shadow-pop);
   animation: s9-pop var(--dur) var(--ease) both;
@@ -556,7 +567,10 @@ button.s9-swatch, .s9-swatch[data-act] { cursor: pointer; }
   padding: 8px 16px;
   border: 1px solid var(--accent);
   border-radius: var(--r2);
-  background: var(--surface);
+  /* Toast 是浮层：与产品 `.md-toast` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1212,8 +1226,10 @@ button.s9-daily-vcell:not(:disabled):active,
   padding: 4px 4px 8px;
   border-top: 1px solid var(--line);
   border-radius: 0 0 14px 14px;
-  /* 与产品 .md-dock 一致：底层内容滚动时不改变常驻导航的文字对比度。 */
-  background: var(--surface);
+  /* 与产品 .md-dock 一致：毛玻璃外壳材质（`--glass-chrome-*`），底层内容滚过时被 blur 糊开。 */
+  background-color: var(--glass-chrome-bg);
+  -webkit-backdrop-filter: var(--glass-chrome-filter);
+  backdrop-filter: var(--glass-chrome-filter);
   box-shadow: 0 -8px 20px rgba(0, 0, 0, .35);
   color: var(--muted);
 }
@@ -1548,7 +1564,10 @@ html[data-embed='1'] .s9-page-foot { padding: 20px 24px 0; }
   padding: 4px 8px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
-  background: var(--surface-2);
+  /* 悬停气泡是浮层：与产品 `.md-tip-popup` / `.md-bubble` 同用 `--glass-panel-*` 毛玻璃。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   color: var(--fg);
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -1627,7 +1646,10 @@ html[data-embed='1'] .s9-page-foot { padding: 20px 24px 0; }
   padding: 4px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r3);
-  background: var(--surface-2);
+  /* 右键菜单是浮层：与产品下拉 / 菜单同用 `--glass-panel-*` 毛玻璃。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop-sm);
 }
 .s9-ctx[data-state='closed'] { opacity: 0; pointer-events: none; }

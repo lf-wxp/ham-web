@@ -178,7 +178,10 @@
     padding: var(--md-space-1) var(--md-space-2);
     border: 1px solid var(--md-border);
     border-radius: var(--md-r-xs);
-    background-color: var(--md-surface);
+    /* 游标气泡浮在绘图区柱体之上：走浮层毛玻璃（`--md-glass-panel-*`）。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     color: var(--md-fg);
     font-size: var(--md-text-xs);
     line-height: 1.4;

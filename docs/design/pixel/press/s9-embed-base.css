@@ -19,6 +19,14 @@
   --surface: #0b0d13;
   --surface-2: #12151e;
   --surface-3: #1a1f2b;
+  /* 毛玻璃材质（与产品 `--md-glass-*` 同源）：外壳 92%、浮层 96%，均按最坏背景
+     （纯黑 / 纯白）下文字对比度 ≥ 4.5:1 取值（见 docs/ui/modern.md §2.1）；
+     不支持 backdrop-filter 或 `prefers-reduced-transparency: reduce` 时由本文件末尾的
+     兜底把底色换回不透明 `--surface`、滤镜换回 `none`。 */
+  --glass-chrome-bg: color-mix(in srgb, var(--surface) 92%, transparent);
+  --glass-chrome-filter: blur(14px) saturate(1.4);
+  --glass-panel-bg: color-mix(in srgb, var(--surface) 96%, transparent);
+  --glass-panel-filter: blur(18px) saturate(1.4);
   --fg: #f2f4fa;
   --muted: #8a92a6;
   --line: #222839;
@@ -518,6 +526,26 @@ html[data-theme-vt='1'] *,
 html[data-theme-vt='1'] *::before,
 html[data-theme-vt='1'] *::after {
   transition: none;
+}
+
+/* ---- 毛玻璃降级（与产品 tokens.css 末尾同源）：不支持 backdrop-filter 或要求降低透明度时，
+   外壳与浮层退回不透明底色。放在文件末尾，同选择器靠源顺序压过上面的两档玻璃 token。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :scope {
+    --glass-chrome-bg: var(--surface);
+    --glass-chrome-filter: none;
+    --glass-panel-bg: var(--surface);
+    --glass-panel-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :scope {
+    --glass-chrome-bg: var(--surface);
+    --glass-chrome-filter: none;
+    --glass-panel-bg: var(--surface);
+    --glass-panel-filter: none;
+  }
 }
 
 /* shell.css */
@@ -1303,7 +1331,7 @@ html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-e
   overflow: hidden;
   border-color: var(--line-strong);
   border-radius: var(--r3);
-  background: var(--surface-2);
+  background: var(--glass-panel-bg);
   box-shadow: var(--shadow-pop-md);
   transform-origin: top center;
 }
@@ -1556,7 +1584,8 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
    桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。
    底边叠一条调谐刻度尺（每 16px 一根短刻度、每 64px 一根长刻度），只作电台面板的视觉语言；
    用 background-image 叠在底色上，不抢按钮自己的底边框（当前项下划线正好压在这排刻度上）。
-   背景只留实心底色与底边刻度，不铺示波格栅与载波轨迹。 */
+   底色半透明 + 毛玻璃（与产品 `.md-nav` 同一种材质，`--glass-chrome-*`）：
+   滚动时内容从磨砂层下经过，只留高光与色块，刻度与文字仍在最上层。 */
 .s9-frame {
   position: sticky;
   top: 0;
@@ -1571,7 +1600,9 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background-color: var(--surface);
+  background-color: var(--glass-chrome-bg);
+  -webkit-backdrop-filter: var(--glass-chrome-filter);
+  backdrop-filter: var(--glass-chrome-filter);
   background-image:
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px),
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px);
@@ -2048,7 +2079,10 @@ html[data-anim='off'] [data-enter='1'] .s9-frame::after { animation: none; }
   padding: 0px 4px;
   border: 1px solid var(--accent);
   border-radius: var(--r1);
-  background: var(--surface-2);
+  /* 与产品 `.md-slider-bubble` 一致：滑杆数值气泡走浮层毛玻璃（`--glass-panel-*`）。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--accent-ink);
@@ -2658,7 +2692,10 @@ ham-scroll-region { display: block; min-width: 0; overflow-x: auto; }
   padding: 4px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r3);
-  background: var(--surface-2);
+  /* 下拉 / 更多目录浮层与产品 `.md-popover` / `.md-menu-panel` 同用 `--glass-panel-*` 毛玻璃。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop-sm);
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
@@ -2958,7 +2995,10 @@ ham-scroll-region { display: block; min-width: 0; overflow-x: auto; }
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--r4);
-  background: var(--surface);
+  /* 对话框是浮层：与产品 `.md-dialog-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop-md);
   overflow: hidden;
   transition: var(--tr-base);
@@ -2987,7 +3027,15 @@ ham-scroll-region { display: block; min-width: 0; overflow-x: auto; }
 .s9-dlg-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--line); }
 .s9-dlg[data-variant='confirm'] { max-width: 420px; }
 .s9-dlg[data-variant='sheet'] { border-radius: var(--r4) var(--r4) 0 0; }
-.s9-dlg[data-variant='search'] { border: 0; border-radius: 0; box-shadow: none; }
+.s9-dlg[data-variant='search'] {
+  border: 0;
+  border-radius: 0;
+  /* 屏内搜索铺满整屏：整屏毛玻璃会把手机预览糊成一片，保持实心底、不走浮层玻璃。 */
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
 .s9-dlg[data-tone='danger'] .s9-dlg-head { border-bottom-color: var(--red); }
 .s9-dlg[data-state='disabled'] .s9-dlg-body { opacity: .45; }
 .s9-dlg-search { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }

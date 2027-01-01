@@ -62,5 +62,5 @@ S9.B.command = () => `
         ${F.table(['数据集', '条目数', '字段', '落点'], S9.searchGroups, { density: 'compact' })}
         <div class="s9-note">结果按数据集分组（组头 + 横线），每行显示高亮标题、命中片段、来源路由与分类标签；短对照表（摩尔斯 / RST / 频段 / 公式）点开就地展开详情卡以保留命中上下文，题目 / 术语 / 法条走带参深链 ${F.mono('/browse?bank=&amp;q=')}、${F.mono('/glossary?q=')}、${F.mono('/radio-law#锚点')}。${F.mono('/callsign?call=')} 是外部在线查询，不接搜索结果。真实实现：${F.mono('components/search_dialog.rs')} + ${F.mono('core/src/search.rs')}。</div>
       `, { attrs: `${S9.attrI(5)}`, bodyClassName: 's9-stack', head: F.panelHead('全站静态数据搜索 / 内容 + 页面', '/ 键 · SearchDialog · 与 ⌘K、目录面板分工') })}
-    <div class="s9-note" ${S9.attrI(6)}>两表面都用 2px 断开虚线蓝焦点环；无毛玻璃大模糊；关闭态不拦截点击；弹层焦点先给面板、关闭归还触发者、背景滚动锁只有一份实现。</div>
+    <div class="s9-note" ${S9.attrI(6)}>两表面都用 2px 断开虚线蓝焦点环；浮层底走毛玻璃 `--glass-panel-*`（不叠第二层模糊）；关闭态不拦截点击；弹层焦点先给面板、关闭归还触发者、背景滚动锁只有一份实现。</div>
   </div>`;

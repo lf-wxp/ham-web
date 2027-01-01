@@ -291,7 +291,7 @@
   overflow: hidden;
   border-color: var(--line-strong);
   border-radius: var(--r3);
-  background: var(--surface-2);
+  background: var(--glass-panel-bg);
   box-shadow: var(--shadow-pop-md);
   transform-origin: top center;
 }
@@ -544,7 +544,8 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
    桌面视图把 header 提到 #board 顶层，横向铺满主区，内容层与版心对齐；手机壳内仍留在正文流里。
    底边叠一条调谐刻度尺（每 16px 一根短刻度、每 64px 一根长刻度），只作电台面板的视觉语言；
    用 background-image 叠在底色上，不抢按钮自己的底边框（当前项下划线正好压在这排刻度上）。
-   背景只留实心底色与底边刻度，不铺示波格栅与载波轨迹。 */
+   底色半透明 + 毛玻璃（与产品 `.md-nav` 同一种材质，`--glass-chrome-*`）：
+   滚动时内容从磨砂层下经过，只留高光与色块，刻度与文字仍在最上层。 */
 .s9-frame {
   position: sticky;
   top: 0;
@@ -559,7 +560,9 @@ html[data-theme='light'] .s9-seven-value { text-shadow: none; }
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background-color: var(--surface);
+  background-color: var(--glass-chrome-bg);
+  -webkit-backdrop-filter: var(--glass-chrome-filter);
+  backdrop-filter: var(--glass-chrome-filter);
   background-image:
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px),
     repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px);

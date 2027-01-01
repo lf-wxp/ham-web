@@ -253,8 +253,10 @@
   .md-popover {
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-ctl);
-    /* 浮层坐在表面 2 档灰上：比页面底 / 卡面高一档，边缘才看得见（设计板 `s9-pk-panel`）。 */
-    background-color: var(--md-surface-2);
+    /* 下拉弹层是浮层：与抽屉 / 对话框共用 `--md-glass-panel-*` 毛玻璃材质（设计板 `s9-pk-panel`）。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     box-shadow: var(--md-shadow-2);
     --md-float-offset: -4px;
     animation: md-float-in var(--md-dur-fast) var(--md-ease-out) both;
@@ -413,7 +415,10 @@
     padding: var(--md-space-1-5) var(--md-space-2-5);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-sm);
-    background-color: color-mix(in srgb, var(--md-surface-2) 92%, var(--md-surface));
+    /* 悬停气泡是浮层：`--md-glass-panel-*` 毛玻璃，与下拉 / 对话框同一种材质。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     color: var(--md-fg);
     font-family: var(--md-font);
     font-size: var(--md-text-xs);
@@ -557,7 +562,10 @@
     padding: var(--md-space-4);
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-md);
-    background-color: var(--md-surface);
+    /* 模态对话框是浮层：`--md-glass-panel-*` 毛玻璃；遮罩仍只压暗、不加模糊。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     box-shadow: var(--md-shadow-2);
     overflow: hidden;
     animation: md-dialog-in var(--md-dur) var(--md-ease-out);

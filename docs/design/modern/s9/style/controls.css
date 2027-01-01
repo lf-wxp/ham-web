@@ -285,7 +285,10 @@
   padding: 0px 4px;
   border: 1px solid var(--accent);
   border-radius: var(--r1);
-  background: var(--surface-2);
+  /* 与产品 `.md-slider-bubble` 一致：滑杆数值气泡走浮层毛玻璃（`--glass-panel-*`）。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--accent-ink);

@@ -24,6 +24,19 @@ html[data-ui-style="modern"] {
   --md-surface: #f7f9fc;
   --md-surface-2: #edf1f7;
   --md-surface-3: #dfe6f0;
+  /* ---- 毛玻璃材质（外壳 + 浮层，见 docs/ui/modern.md §3） ----
+     两档共用 `--md-surface` 做底色，明暗主题随 `--md-surface` 自动切换：
+       chrome  常驻外壳（顶栏 / 移动 dock / 考试底栏）：92% + blur 14px；
+       panel   浮层（抽屉 / 对话框 / ⌘K / 目录 / 下拉 / 气泡 / Toast）：96% + blur 18px。
+     不透明度取到最坏背景（纯黑 / 纯白）下外壳文字 token 与浮层全部文字 token 仍 ≥ 4.5:1：
+     92% 外壳最低约 4.6:1（浅色 muted / blue-ink），96% 浮层全部文字 token 最低约 4.6:1
+     （浅色 green-ink）；`modern_a11y.spec.ts` 按黑白极端背景逐 token 守卫。
+     不支持 backdrop-filter 或 `prefers-reduced-transparency: reduce` 时由本文件末尾的
+     兜底把两档底色换回不透明 `--md-surface`、滤镜换回 `none`。 */
+  --md-glass-chrome-bg: color-mix(in srgb, var(--md-surface) 92%, transparent);
+  --md-glass-chrome-filter: blur(14px) saturate(1.4);
+  --md-glass-panel-bg: color-mix(in srgb, var(--md-surface) 96%, transparent);
+  --md-glass-panel-filter: blur(18px) saturate(1.4);
   /* 读数屏（设计板 `--screen-bg` / `--screen-shadow`）：等宽读数的内凹屏。
      比内凹层再深一档 —— 读数屏叠在内凹面板上时要能分出来（`--md-surface-2` 会糊在一起）。 */
   --md-screen-bg: #e7edf7;
@@ -630,5 +643,25 @@ html[data-ui-style="modern"][data-pixel-motion="off"] .md-root .animate-spin {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+/* ---- 毛玻璃降级：不支持 backdrop-filter 或要求降低透明度时，外壳与浮层一律退回不透明底色。
+   放在文件末尾，同选择器靠源顺序压过上面的两档玻璃 token；只在现代风根上生效。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui-style="modern"] {
+    --md-glass-chrome-bg: var(--md-surface);
+    --md-glass-chrome-filter: none;
+    --md-glass-panel-bg: var(--md-surface);
+    --md-glass-panel-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui-style="modern"] {
+    --md-glass-chrome-bg: var(--md-surface);
+    --md-glass-chrome-filter: none;
+    --md-glass-panel-bg: var(--md-surface);
+    --md-glass-panel-filter: none;
   }
 }

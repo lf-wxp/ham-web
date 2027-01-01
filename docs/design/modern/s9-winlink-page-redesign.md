@@ -18,6 +18,11 @@
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
 > 像素风是否同步，由后续产品决策。
 
+> **落地状态（2027-01-01）**：现代风 `/winlink` 已按本方案落成 S9「邮件中继台」
+> （`crates/app/src/pages/winlink/{modern/,pixel.rs}` + `crates/app/style/modern/kit/126-winlink.css` +
+> `ham_web_core::winlink` 元数据），像素风保留旧版三张卡片。落地记录与自查见 §10–§11
+> （[`#landing`](#landing)）；§1–§9 保留设计期记录（其中「产品页未改」描述的是设计期状态）。
+
 ---
 
 ## 0. 结论速览
@@ -684,8 +689,8 @@ node --check docs/design/modern/s9/src/main.js
 - `/winlink` 的 6 + 6 + 4 条知识条目未进 `core::search`（只有 registry 页面入口可搜）；属既有搜索缺口，本次不扩。
 - `/winlink` 未登记 `TOPIC_TOPS` / `RELATED`；因此页尾没有自测与相关主题。这是产品现状，不是 S9 设计缺口。
 - `WINLINK_FREQ_NOTES` 4 条在 core 与知识库词典里存在，但产品页未渲染；本次不扩页，S9 板不引入。
-- `crates/app/src/pages/winlink.rs` 的四个区块标题「核心概念 / 常用调制方式 / 应急用法与要点」是页面内硬编码中文
-  （与 i18n 文档的「文案必须走 t()」不一致）；本设计不修改产品页，只在 S9 板里用双语面板标题。
+- `crates/app/src/pages/winlink/pixel.rs`（落地前为 `winlink.rs`）的四个区块标题「核心概念 / 常用调制方式 / 应急用法与要点」曾是页面内硬编码中文；
+  落地时已改走 `t()` 的语义词条（`radio.key-concepts-heading` / `knowledge.common-modulation-modes` / `common.method` / `radio.type` / `radio.notes` / `knowledge.emergency-use-and-key`），见 §12 R-06。
 
 ---
 
@@ -695,3 +700,75 @@ node --check docs/design/modern/s9/src/main.js
 - 本文不新增任何数据、接口、存储或交互；不把 S9 的 `.s9-wlk-*` 类名、`data-*` 状态或 `--*` token 带进产品代码。
 - 本文不覆盖 Winlink Express 客户端操作、RMS 网关清单、频率规划、账户注册、邮件撰写、EmComm 组织流程或
   Packet / AX.25 协议细节；这些分别属于站外资料或 `/emcomm`、`/packet`、`/frequencies` 等专页。
+
+---
+
+<a id="landing"></a>
+
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/winlink` 已按本方案落成 S9「邮件中继台」（MAIL RELAY CONSOLE）：页头（眉标 `OPERATING / WINLINK` / 30px 标题 + 等宽后缀 `RADIO EMAIL VIA RMS GATEWAY` + 3 组派生计数 `6 概念 · 6 种调制 · 4 条要点` / 副标题「经业余无线电收发电子邮件」/ 范围说明 / 320px 邮件分发单）→ 01 系统与网关（四段链路条 + C1 / C2 概念卡）→ 02 调制方式（C3 / C4 路线卡 + 介质条 + A / B / C 三组六行调制架）→ 03 可靠性与速率（ARQ / FEC 两张卡与示意图）→ 04 应急用法与要点（金色主条 T1 + 三张操作卡）。像素风保留旧版「核心概念 / 常用调制方式 / 应急用法与要点」三张卡片（`pages/winlink/pixel.rs`）。页面没有搜索 / 筛选 / 排序 / 详情 / 输入 / 存储 / 请求；页尾自测与相关主题未登记、整块不出现；设计板专用的版式状态 / 数据契约 / 族级参考 / 页尾 0 块面板、页头签名徽标与设计期脚注不进产品页；6 概念 + 6 调制 × 3 字段 + 4 要点共 34 段原文上页（33 唯一，「声卡（付费注册，有试用版）」出现两次）。
+
+- **页面拆分**：`crates/app/src/pages/winlink.rs` 拆成 `pages/winlink/mod.rs` / `pixel.rs` + `modern/` 21 个文件（`mod.rs` / `page.rs` / `head.rs` / `slip.rs` / `stamp.rs` / `chain.rs` / `system_panel.rs` / `concept_card.rs` / `modes_panel.rs` / `transport.rs` / `mode_group.rs` / `mode_row.rs` / `reliability_panel.rs` / `rel_card.rs` / `arq_diagram.rs` / `fec_diagram.rs` / `notes_panel.rs` / `field_note.rs` / `keys.rs` / `labels.rs` / `tests.rs`）。现代风自带页头（不经 `KnowledgePage`），知识库词典在现代分支挂一次 `data::use_knowledge_i18n`；像素风走 `KnowledgePage`，由其代挂。
+- **面板内距**：四块面板都走 `ModernPanel` 默认正文内距（14px），不写 `flush`；01 的链路条是首块背景条，按 14px 规则用负外边距贴到面板内沿（左右与顶边）。链路段 / 概念网格 / 路线卡 / 介质条 / 调制组 / 可靠性卡 / 要点卡与脚注只给块间上 / 下间距：`md-wlk-sys-grid` / `md-wlk-rel-grid` `14px 0`、`md-wlk-mode-groups` `14px 0`、`md-wlk-transport` `margin-top: 12px`、`md-wlk-note-grid` `12px 0 14px`；四块面板脚注统一 `padding: 8px 0 0` + `border-top: 1px solid var(--md-border)`，03 导语 `padding: 0 0 12px` + `border-bottom`。`<720` 收为 `12px 0 0` / `12px 0` / `8px 0 12px` 等（见 `126-winlink.css`）。
+- **页头与分发单**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `RADIO EMAIL VIA RMS GATEWAY` / 3 组派生计数（`6 概念` 复用 `knowledge.mdm-concept-count`、`6 种调制` 新增 `knowledge.wlk-count-modes`、`4 条要点` 复用 `knowledge.cw-tip-count`）/ 副标题（沿用 `knowledge.send-and-receive-email`）；范围说明（78ch / 1.6）的「不展开」加粗，去掉设计板里的页尾说明。右栏 320px 分发单：抬头 `ROUTING SLIP / 分发单` + `WL·01`（装饰，`aria-hidden`）+ 56×64 信封邮票（`aria-hidden`）+ 5 字段 `<dl>`（`<1024` 三列、`<720` 两列、`<360` 隐藏邮票且单列）+ 脚注「分发单只是速览，不是配置单。」；`role="group"` 的读屏名由 5 个字段标签与值派生。`<1024` 纵排铺满整宽（动作区落在范围说明之后，上间距 12px）。
+- **01 系统与网关**：链路条取 `WINLINK_CHAIN_META`（客户端 / 电台 + 调制 / RMS 网关 / 互联网），节点名与摘词经 `CHAIN_NAME_ENTRIES` / `CHAIN_NOTE_ENTRIES` 映射；`role="list"` + 节点 `role="listitem"`，箭头 `aria-hidden`；`<900` 链路 2×2、箭头收起。C1 主卡（accent 洗底 + 左线）三个读数牌（传输介质 / 出口 / 去向），C2 蓝卡三枚摘词；面板 meta 为 `2 概念 · 4 个链路节点`；脚注只留读图提示（箭头只表示方向，Packet / Telnet 走本地 RMS）。
+- **02 调制方式**：C3 / C4 路线卡取 `WINLINK_CONCEPT_META[2..4]`；介质条取 `WINLINK_TRANSPORT_META`（HF / VHF-UHF / 网络）并挂 `aria-labelledby`，脚注写明 ARDOP 与 PACTOR 1–3 未注明介质、不强行归类；调制架按 `WINLINK_MODE_GROUP_META` 分 A / B / C 三组，六行取 `WINLINK_MODE_META`（编号 / 介质牌 / 摘词）与 `WINLINK_MODES`（方式 / 类型 / 说明；类型与说明经 `kt_tracked` 走知识库词典）；未注明介质的两行显示虚线「介质未注明」。调制行桌面四列 `150 / 178 / 1fr / 170px`，`<1024` 三列两行、`<900` 两列三行、`<720` 单列；面板 meta 为 `2 概念 · 6 种调制 · 3 组`；脚注只留「右侧摘词只用于扫读，不是参数表、速率表或选购建议」。
+- **03 可靠性与速率**：导语去掉设计期来源说明；C5 ARQ / C6 FEC 两张卡各配 `role="img"` 示意图（ARQ：DATA / DATA / ERR / DATA + 回环 + 双向速率尺；FEC：DATA / 冗余 / ERR / 纠错 + 直行回环 + 两个词标签），红 / 金 / 绿块都带文字标签；`<900` 单列、`<480` 速率尺换行、`<360` 四格 2×2；面板 meta 为 `2 概念 · ARQ / FEC`；脚注只留读图提示。
+- **04 应急用法与要点**：第 1 条金色主条（`data-lead="1"`，wash 底 + 3px 金左线，正文 15px），T2–T4 三张操作卡；短标签经 `TIP_TAG_ENTRIES` 映射（演练复用 `knowledge.emcomm-tag-drill`），摘词经 `TIP_KEY_ENTRIES` 映射；`<900` 单列；面板 meta 为 `4 条要点`；脚注只留「02–04 并列不表示先后步骤、页面不含网关清单 / 频点 / 时间表 / 账户数据」。
+- **占位实测**：`Deferred` 占位 02 `64rem`（1,024px）/ 03 `27rem`（432px）/ 04 `22rem`（352px），低于三语 × 9 档实测下限（02 最低 1,079px 中文 900、03 最低 456px 中文 1024 / 1440、04 最低 370px 中文 1024 / 1440；见 §10.1 与 [performance.md](../../engineering/performance.md) §2）。页头与 01 在首帧同步挂载，02 / 03 / 04 各自让出首帧。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `Deferred` / `kt_tracked` / `TextValue` / `tf_parts` / `tp` / `tf` / `excerpt_key` / `ModernCountSpans` 与既有词条（`knowledge.mdm-concept-count`、`knowledge.cw-tip-count`、`knowledge.emcomm-tag-drill`、`log.labels-qsos-pages`、`common.group-count`、`knowledge.dm-kind-count`、`knowledge.dsp-station-system`、`knowledge.dcm-family-correct`、`knowledge.dcm-tip-tag-redundancy`、`knowledge.dvn-hop-radio`、`knowledge.dvn-hop-internet`、`knowledge.dvn-tier-tag-t2`、`knowledge.mdm-license-open`、`knowledge.mdm-tag-emergency`、`diy.band-vhf-uhf`、`knowledge.trx-chip-hf`、`common.network`、`contest.freq` 等）；未新增跨页通用组件。core 新增 `WinlinkConceptMeta` / `WinlinkModeMeta` / `WinlinkModeGroupMeta` / `WinlinkTransportMeta` / `WinlinkChainMeta` / `WinlinkSlipMeta` / `WinlinkTipMeta` 与 7 个元数据表 / 10 个派生函数（`winlink_*_count` / `winlink_group_mode_count` / `winlink_segment_count` / `winlink_lead_tip_index`）与 10 项单测（第二轮审核新增 `derived_from_requires_source_order`，见 [`s9-winlink-glass-review.md`](s9-winlink-glass-review.md)）。新增 `md-wlk-*` 类 80 个（`kit/126-winlink.css`，类名索引总 8,317 / 292 组）与 102 条新 `knowledge.wlk-*` 三语词条（复用 20 条既有词条，避免重复中文释义）。**未新增 `WINLINK_FREQ_NOTES`、网关清单、频点、时间表或账户数据。**
+- **设计与产品同步**：本次未改设计板（`pg_winlink` 即目标版式），产品按设计板 1:1 落地；设计板页头签名徽标、契约 / 版式 / 族级 / 页尾 0 块面板与 `F.note` 派生说明按 `s9-product-copy-cleanup.md` §1 不搬进产品；文案取舍见 `s9-product-copy-cleanup.md` 的 `/winlink` 行。
+
+### 10.1 落地验证（2027-01-01）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core winlink`（9 项）与 `cargo test -p ham-web-app winlink`（6 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、无多计数文案）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（类名索引 8,317 个 `md-*` 类、126 个 kit 分片）、`i18n-pack`、`i18n-check`、`e2e-check` 见 §11.1。
+- 行为验证：`e2e/tests/winlink_modern.spec.ts` 在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（zh，1440，页头 / 分发单 / 四块面板 / 34 段原文 / 四份脚注 / 无按钮无输入无 `s9-` 类名 / `read` 签名不为面板标题补编号）；各档宽度版式（11 档宽度：分发单 320px / 整宽 / 字段 2 / 3 / 2 列、邮票列与隐藏、链路 flex / 2×2、概念 / 路线卡 / 可靠性卡 / 要点卡列数、调制行 4 / 3 / 2 / 1 列与 grid areas、四格图 / 速率尺、四块面板正文内距 14px 且无 flush、脚注与导语分隔线、汉字标签最小 12px）；原地切换语言（390，zh → en → es → zh）；首帧分批挂载与占位（三语 × 10 档）；三语译文与 9 档版式（零溢出与无裁切）；深浅色 + 西语 5 组 axe（0 违规）；像素风旧版冒烟。
+- 体积：`cargo make ci` release 实测（2027-01-01）：主包 wasm br 3,707,455 → **3,724,290 B**（+16.4 KiB）、样式表 br 198,159 → **200,003 B**（+1.8 KiB）、JS 胶水 16,843 B、`sw.js` 5,340 B；预算 wasm 3,729,000 B / 样式表 202,000 B，`perf-budget.json` 基线已同步；见 [performance.md](../../engineering/performance.md) §5.1–§5.2。
+
+## 11. 落地自查与取舍（2027-01-01）
+
+1. **设计期说明不进产品页**：删除页头四个签名徽标（`STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读` / `页尾 0 块`）、版式状态 / 数据契约 / 族级参考 / 页尾 0 块四块面板与全部 `F.note` 来源 / 派生脚注；面板 meta 只留可读计数（`2 概念 · 4 个链路节点` / `2 概念 · 6 种调制 · 3 组` / `2 概念 · ARQ / FEC` / `4 条要点`）。保留并改写为读者语言：箭头只表示方向（Packet / Telnet 走本地 RMS）、ARDOP 与 PACTOR 1–3 不强行归类、摘词只用于扫读、红块是校验失败示意不是实测误码、双向尺不标具体速率档位阈值、02–04 并列不表示步骤、页面不含网关清单 / 频点 / 时间表 / 账户数据、「分发单只是速览，不是配置单」。
+2. **文案去重与读者词**：`介质` 作读数标签改为 `传输介质`（与既有 `knowledge.cn-word-dielectric` 的「电介质」区分）；T3 短标签 `选频` 改为 `频率选择`（与 `knowledge.el-lane-select` 的「选择」区分）；`频率 / 网络 / 开源 / 应急 / 最常用 / 系统 / 纠错 / 冗余 / 电台 / 互联网 / HF / VHF / HF-UHF` 等复用既有词条，避免中文释义重复。
+3. **断点归一**：设计板 `max-width: 1024 / 900 / 720 / 480 / 360` 统一写成 `(width < N)`；`<720` 标题 26px / `<480` 24px 由共享 `09-page-head.css` 提供。含汉字小字（字段标签、摘词、类型、介质牌、图注等）提到 12px（`--md-text-xs`），纯编号 / 英文小标保持 10 / 9.5px；面板内距按 14px 规则从设计板 `flush` 归一为默认正文。
+4. **无障碍**：分发单 `role="group"` + 由字段派生的读屏名；链路 `role="list"` + 节点 `role="listitem"` + 箭头 `aria-hidden`；摘词容器 `role="list"` + `aria-label` 由术语派生；两张示意图 `role="img"` + 完整读屏名、色块同带文字；装饰（邮票 / `WL·01` / 编号 / 圆点 / 箭头）`aria-hidden`；面板区域名走 `aria-labelledby`。
+5. **页面宽度 / 结构**：页面只挂 `.md-wlk-page`，不写 `max-w-*`；`.md-wlk-page` 已加入共享页头 / 面板 / `read` 签名排除名单；一文件一组件，core 只放静态元数据与派生函数。
+
+### 11.1 静态守卫收口（2027-01-01）
+
+- `cargo make fmt-check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check` 全通过（`check-structure` 报类名索引 8,317 个 `md-*` 类、126 个 kit 分片；`i18n-check` 报三语各 11,580 条词条、中文释义唯一、无死条目）。
+- 现代风 `winlink_modern.spec.ts`（13 项）与 `i18n_plural.spec.ts`（含 `/winlink`）在 3000 端口开发服复跑通过。
+- `cargo make ci`（check + release 前端构建 + size-check）通过（68 项资源均在预算内，`CI_EXIT=0`）；体积基线与预算同步见 [performance.md](../../engineering/performance.md) §5.1–§5.2 与 `perf-budget.json`。
+
+---
+
+<a id="review"></a>
+
+## 12. 第一轮审核与修复（2027-01-01）
+
+第一轮提交前审核（对照 `pg_winlink.js` / `.s9-wlk-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`、`s9-console-design-spec.md` §10.2）：P1 = 0、P2 = 0（Winlink 范围内）、P3 = 8；全部已在同一批改动中修复：
+
+| 编号 | 级别 | 位置 | 问题 | 处理与状态 |
+| --- | --- | --- | --- | --- |
+| R-01 | P3 | `data/i18n/{zh,en,es}/knowledge.json`（`wlk-notes-foot` / `wlk-reads-aria`） | 同页术语不一致：T3 短标签已改「频率选择」，要点脚注仍写「选频」；C1 读屏名写「介质」而可见标签是「传输介质」 | **已修复**：三语同步为「装备、频率选择、演练」与「传输介质、出口、去向」（en `frequency choice` / `transmission medium`，es `elección de frecuencia` / `medio de transmisión`） |
+| R-02 | P3 | `data/i18n/{en,es}/knowledge.json`（`wlk-slip-head` / `wlk-slip-note` / `wlk-slip-aria-prefix` / `wlk-count-modes` / `wlk-rel-foot`） | es 把 routing slip 译作 `hoja de ruta`（西语常指「路线图」）；en `{} modems` / es `{} módems` 对应「{} 种调制」易读成设备数；可靠性脚注「不写具体速率…」是设计口吻 | **已修复**：es 改 `hoja de encaminamiento`；计数改 `{} modulation type(s)` / `{} tipo(s) de modulación`；三语脚注改「不标 / with no specific / sin … concretos」 |
+| R-03 | P3 | `pages/winlink/modern/labels.rs`、`modern/tests.rs` | 派生计数不统一：`group_count_text` 取 `WINLINK_MODE_GROUP_META.len()` 而非 core `winlink_group_count()`；测试另建 `transport_count()` 重复 core `winlink_transport_count()` | **已修复**：改用 core 派生函数并删除页面侧重复函数；单测同时核对 `winlink_group_count` / `winlink_transport_count` / `group_count_text` |
+| R-04 | P3 | `pages/winlink/modern/labels.rs`（`chain_aria_text`） | 硬编码取 0–3 号节点：core 链路长度变化会越界 panic 或静默丢节点 | **已修复**：按 `WINLINK_CHAIN_META` 动态拼装；占位符个数仍由 `reader_hints_are_kept`（4 个 `{}`）钉住 |
+| R-05 | P3 | `pages/winlink/modern/labels.rs`（`key_text`） | `_ => &TIP_KEY_ENTRIES` 把未知类别静默当要点表 | **已修复**：显式 `"note"` 分支，未知类别原样返回并补单测 |
+| R-06 | P3 | `pages/winlink/pixel.rs` | 像素风三个分区标题与表头用中文原文当查词入参（§8.4 原登记「本次不修」），依赖反向索引 | **已修复**：改用语义词条 `radio.key-concepts-heading` / `knowledge.common-modulation-modes` / `common.method` / `radio.type` / `radio.notes` / `knowledge.emergency-use-and-key`；像素风渲染结果不变，e2e 冒烟通过 |
+| R-07 | P3 | `data/i18n/{zh,en,es}/knowledge.json` | en / es 既有复数词条被改写为展开多行、zh 另有一处无关逗号改写（解析后零语义差异），与新增 102 条混在同一 diff | **已修复**：三份词典从 HEAD 版式重建，只追加 102 条 `knowledge.wlk-*`，diff 只剩纯新增 |
+| R-08 | P3 | 本文 §8.4、`s9-product-copy-cleanup.md` `/winlink` 行 | §8.4 仍写旧路径 `crates/app/src/pages/winlink.rs`；范围说明去掉与页头计数重复的「6 种」「4 条」未登记；清理清单未记脚注措辞与三语措辞 | **已修复**：§8.4 路径改 `pages/winlink/pixel.rs` 并注明 R-06；清理清单 `/winlink` 行补记范围说明去重、脚注措辞与 es / en 译名 |
+
+> 审核范围另含同一工作区里的毛玻璃材质改动（顶栏 / dock / 浮层 / S9 与 PIXEL PRESS 设计板同步）：它属独立工作流，与 Winlink 一起暂存但应拆提交；其对比度、验证、文档同步与待办统一在 [`s9-winlink-glass-review.md`](s9-winlink-glass-review.md) 追踪。
+
+### 12.1 第一轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过（core 本轮未改，首轮已跑 `clippy -p ham-web-core` 与 `cargo test -p ham-web-core winlink` 9 项）。
+- `cargo test -p ham-web-app winlink`：**6 passed**（覆盖 `chain_aria_text` 动态拼装、`key_text` 未知类别回落、core 派生计数）。
+- `cargo make i18n-pack` 重生成 en / es 运行时包；`i18n-check` 通过（三语各 11,580 条、key 集合一致、中文释义唯一、占位符与复数字形一致、zh / en / es 覆盖率 100%、运行时包与 `data/i18n` 一致）。
+- 静态守卫：`check-ui`、`check-structure`（8,317 个 `md-*` 类 / 126 个 kit 分片 / 文档内链含 `#review`）、`e2e-check`（554 条 journey 唯一命中）通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/winlink_modern.spec.ts tests/i18n_plural.spec.ts`：**15 passed**（Winlink 13 + 复数 2）；另在 3000 端口核对像素风三语分区标题 / 表头为译后文案（`Key concepts` / `Modos de modulación habituales` 等）。
+- 未重跑：全量 `cargo make ci`、`build-web`、`size-check` 与全量 e2e；本轮只改文案、派生调用与文档，未动 CSS / 资源体积，`perf-budget.json` 与 `performance.md` §5.1–§5.2 的基线不变；最终门禁仍以收口时 `cargo make ci` 为准。

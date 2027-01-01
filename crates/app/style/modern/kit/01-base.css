@@ -126,13 +126,15 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     /* 顶栏在 `.md-root` 之外（它是外壳），字体得自己声明一次，否则会继承像素风的点阵字体。 */
     font-family: var(--md-font);
     font-size: var(--md-text-base);
-    /* 实心 + 墨线：海报式版面靠明确的边界分栏，不靠半透明磨砂。
-       底色取 `--md-surface`（设计板 `.s9-frame` 的 `--surface`），比页底的 `--md-bg` 亮一档：
-       顶栏是一条常驻工具带，不是页面正文的一部分，滚动时文字从实心底上滑过。 */
+    /* 毛玻璃外壳材质（`--md-glass-chrome-*`）：顶栏是一条常驻工具带，不是页面正文的一部分，
+       滚动时文字从磨砂层下经过。底色取 `--md-surface`（设计板 `.s9-frame` 的 `--surface`），
+       比页底的 `--md-bg` 亮一档；不支持毛玻璃或要求降低透明度时由 token 退回不透明。 */
     border-bottom: 1px solid var(--md-border);
-    background-color: var(--md-surface);
+    background-color: var(--md-glass-chrome-bg);
+    -webkit-backdrop-filter: var(--md-glass-chrome-filter);
+    backdrop-filter: var(--md-glass-chrome-filter);
     /* 底边调谐刻度（16px 短刻度 / 64px 长刻度），与设计板 F.frame 同源。
-       背景只留实心底色与底边刻度，不铺示波格栅与载波轨迹。 */
+       背景只留磨砂底色与底边刻度，不铺示波格栅与载波轨迹。 */
     background-image:
       repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 64px),
       repeating-linear-gradient(90deg, var(--md-border-strong) 0 1px, transparent 1px 16px);
@@ -1250,7 +1252,10 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     overflow-y: auto;
     overscroll-behavior: contain;
     border-inline-start: 1px solid var(--md-border-strong);
-    background-color: var(--md-surface);
+    /* 浮层毛玻璃（`--md-glass-panel-*`）：抽屉与屏内 Sheet 同一种材质，标题 / 正文都压在磨砂面上。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     box-shadow: var(--md-shadow-3);
     --md-sheet-enter: 32px;
     animation: md-sheet-in var(--md-dur) var(--md-ease-out);
@@ -1561,7 +1566,8 @@ html[data-ui-style="modern"] *::-webkit-scrollbar-thumb:hover {
     gap: var(--md-space-3);
     padding: var(--md-space-3) var(--md-space-5) calc(var(--md-space-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--md-border);
-    background-color: var(--md-surface);
+    /* 抽屉本体是毛玻璃：固定端盖不另铺底，否则底部会露出一条实心带。 */
+    background-color: transparent;
   }
 
   .md-settings-serial {

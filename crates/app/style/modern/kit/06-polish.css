@@ -1011,7 +1011,10 @@ body[data-page-mode="exam"] .md-exam.md-exam-report {
     padding: 0;
     border: 1px solid var(--md-border-strong);
     border-radius: var(--md-r-pill);
-    background-color: var(--md-surface);
+    /* 返回顶部是浮在页面内容之上的中性按钮：走浮层毛玻璃（`--md-glass-panel-*`）。 */
+    background-color: var(--md-glass-panel-bg);
+    -webkit-backdrop-filter: var(--md-glass-panel-filter);
+    backdrop-filter: var(--md-glass-panel-filter);
     color: var(--md-fg);
     box-shadow: var(--md-shadow-2);
     cursor: pointer;

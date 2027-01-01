@@ -313,7 +313,10 @@ html[data-ui-style="modern"] .md-slider .md-slider-bubble {
   padding: 0 var(--md-space-1-5);
   border: 1px solid var(--md-accent);
   border-radius: var(--md-r-xs);
-  background-color: var(--md-surface-2);
+  /* 滑杆数值气泡是浮在导轨上的轻提示：走浮层毛玻璃（`--md-glass-panel-*`）。 */
+  background-color: var(--md-glass-panel-bg);
+  -webkit-backdrop-filter: var(--md-glass-panel-filter);
+  backdrop-filter: var(--md-glass-panel-filter);
   color: var(--md-accent-ink);
   font-family: var(--md-font-mono);
   font-size: var(--md-text-3xs);

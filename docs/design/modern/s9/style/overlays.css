@@ -41,7 +41,10 @@
   flex-direction: column;
   border: 1px solid var(--line-strong);
   border-radius: var(--r5);
-  background: var(--surface);
+  /* 调谐台是浮层：与产品 `.md-palette` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
   animation: s9-pop var(--dur) var(--ease) both;
@@ -87,7 +90,8 @@
   align-items: center;
   padding: 8px 16px;
   border-top: 1px solid var(--line);
-  background: var(--surface-2);
+  /* 面板本体是毛玻璃：底栏不另铺实心灰。 */
+  background: transparent;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--muted);
@@ -104,7 +108,10 @@
   flex-direction: column;
   width: min(420px, 100vw);
   border-left: 1px solid var(--line-strong);
-  background: var(--surface);
+  /* 设置抽屉是浮层：与产品 `.md-sheet-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   overflow: hidden;
   animation: s9-slide var(--dur) var(--ease) both;
 }
@@ -240,7 +247,8 @@
   gap: 12px;
   padding: 12px 20px;
   border-top: 1px solid var(--line);
-  background: var(--surface);
+  /* 抽屉本体是毛玻璃：固定端盖不另铺实心底。 */
+  background: transparent;
 }
 .s9-dr-serial {
   display: inline-flex;
@@ -265,7 +273,10 @@
   overflow: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--r5);
-  background: var(--surface);
+  /* 模态对话框是浮层：与产品 `.md-dialog-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   padding: 20px;
   box-shadow: var(--shadow-pop);
   animation: s9-pop var(--dur) var(--ease) both;
@@ -279,7 +290,10 @@
   padding: 8px 16px;
   border: 1px solid var(--accent);
   border-radius: var(--r2);
-  background: var(--surface);
+  /* Toast 是浮层：与产品 `.md-toast` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 11px;

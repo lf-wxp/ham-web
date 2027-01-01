@@ -107,7 +107,10 @@
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--r4);
-  background: var(--surface);
+  /* 对话框是浮层：与产品 `.md-dialog-panel` 共用 `--glass-panel-*` 毛玻璃材质。 */
+  background: var(--glass-panel-bg);
+  -webkit-backdrop-filter: var(--glass-panel-filter);
+  backdrop-filter: var(--glass-panel-filter);
   box-shadow: var(--shadow-pop-md);
   overflow: hidden;
   transition: var(--tr-base);
@@ -136,7 +139,15 @@
 .s9-dlg-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--line); }
 .s9-dlg[data-variant='confirm'] { max-width: 420px; }
 .s9-dlg[data-variant='sheet'] { border-radius: var(--r4) var(--r4) 0 0; }
-.s9-dlg[data-variant='search'] { border: 0; border-radius: 0; box-shadow: none; }
+.s9-dlg[data-variant='search'] {
+  border: 0;
+  border-radius: 0;
+  /* 屏内搜索铺满整屏：整屏毛玻璃会把手机预览糊成一片，保持实心底、不走浮层玻璃。 */
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
 .s9-dlg[data-tone='danger'] .s9-dlg-head { border-bottom-color: var(--red); }
 .s9-dlg[data-state='disabled'] .s9-dlg-body { opacity: .45; }
 .s9-dlg-search { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }

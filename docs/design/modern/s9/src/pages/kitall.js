@@ -108,6 +108,7 @@ S9.B.kitall = () => {
         ['卸载延迟', 'S9.presence + data-state=closed', '退场 120ms 后卸载，关闭态 pointer-events:none，降级立即隐藏'],
         ['层级', '--z-*', '局部层与全局浮层分开命名，新增浮层先取号不写裸数字'],
         ['遮罩 / 阴影', '--scrim* / --shadow-pop* / --fab-shadow', '同类效果一套值，亮色块覆盖为柔和冷灰'],
+        ['毛玻璃', '--glass-chrome-* / --glass-panel-*', '外壳 / 浮层两档，只用于浮在内容之上的表面；不支持 backdrop-filter 或 prefers-reduced-transparency: reduce 时退回不透明 --surface'],
         ['状态词表', 'S9.stateToken', 'DOM 状态一律小写 slug；面板显示文案沿用大写仪器字'],
         ['控件', 'F.* 公共组件工厂', '页面不写原生 input / select / textarea 与控件类'],
         ['版式容器', 'F.panel / card / section / row / stack / cols / spread', '结构与类名只定义一次，新增页面优先取工厂'],

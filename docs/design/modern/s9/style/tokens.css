@@ -40,6 +40,14 @@
   --surface: #0b0d13;
   --surface-2: #12151e;
   --surface-3: #1a1f2b;
+  /* 毛玻璃材质（与产品 `--md-glass-*` 同源）：外壳 92%、浮层 96%，均按最坏背景
+     （纯黑 / 纯白）下文字对比度 ≥ 4.5:1 取值（见 docs/ui/modern.md §2.1）；
+     不支持 backdrop-filter 或 `prefers-reduced-transparency: reduce` 时由本文件末尾的
+     兜底把底色换回不透明 `--surface`、滤镜换回 `none`。 */
+  --glass-chrome-bg: color-mix(in srgb, var(--surface) 92%, transparent);
+  --glass-chrome-filter: blur(14px) saturate(1.4);
+  --glass-panel-bg: color-mix(in srgb, var(--surface) 96%, transparent);
+  --glass-panel-filter: blur(18px) saturate(1.4);
   --fg: #f2f4fa;
   --muted: #8a92a6;
   --line: #222839;
@@ -539,4 +547,24 @@ html[data-theme-vt='1'] *,
 html[data-theme-vt='1'] *::before,
 html[data-theme-vt='1'] *::after {
   transition: none;
+}
+
+/* ---- 毛玻璃降级（与产品 tokens.css 末尾同源）：不支持 backdrop-filter 或要求降低透明度时，
+   外壳与浮层退回不透明底色。放在文件末尾，同选择器靠源顺序压过上面的两档玻璃 token。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-chrome-bg: var(--surface);
+    --glass-chrome-filter: none;
+    --glass-panel-bg: var(--surface);
+    --glass-panel-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-chrome-bg: var(--surface);
+    --glass-chrome-filter: none;
+    --glass-panel-bg: var(--surface);
+    --glass-panel-filter: none;
+  }
 }

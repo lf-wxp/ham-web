@@ -448,3 +448,96 @@ test("现代风 · 设计规范页：七个标签零 a11y 违规", async ({ page
     }
   }
 });
+
+// 毛玻璃底色的对比度（WCAG AA 4.5:1）。
+//
+// axe 与「按祖先背景合成」的检查都量不到它：外壳与浮层浮在滚动内容之上，最坏情况是下方
+// 整片纯黑或纯白。这里直接读 `--md-surface` 与两档毛玻璃 token 的合成结果，按黑白两个
+// 极端背景逐一核对实际会出现在外壳 / 浮层上的文字 token。
+test.describe("毛玻璃外壳与浮层的对比度", () => {
+  const chrome = ["--md-fg", "--md-fg-muted", "--md-accent-ink", "--md-blue-ink", "--md-danger-ink", "--md-gold-ink", "--md-violet-ink", "--md-warn-ink"];
+  const panel = [...chrome, "--md-green-ink"];
+  for (const theme of ["light", "dark"] as const) {
+    test(`${theme === "light" ? "浅色" : "深色"}：最坏背景下全部文字 token 达到 4.5:1`, async ({ page }) => {
+      await seed(page, theme);
+      await page.goto("/");
+      await expect(page.locator(".md-root").first()).toBeAttached();
+
+      const result = await page.evaluate(({ chrome, panel }) => {
+        const parse = (raw: string) => {
+          const srgb = raw.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+          if (srgb) {
+            return {
+              r: Number(srgb[1]) * 255,
+              g: Number(srgb[2]) * 255,
+              b: Number(srgb[3]) * 255,
+              a: srgb[4] === undefined ? 1 : Number(srgb[4]),
+            };
+          }
+          const rgb = raw.match(/rgba?\(([^)]+)\)/);
+          if (!rgb) return null;
+          const p = rgb[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+          return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+        };
+        const hex = (raw: string) => {
+          let s = raw.trim().replace("#", "");
+          if (s.length === 3) s = [...s].map((c) => c + c).join("");
+          return { r: parseInt(s.slice(0, 2), 16), g: parseInt(s.slice(2, 4), 16), b: parseInt(s.slice(4, 6), 16), a: 1 };
+        };
+        const lin = (v: number) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        };
+        const lum = (c: { r: number; g: number; b: number }) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+        const ratio = (a: { r: number; g: number; b: number }, b: { r: number; g: number; b: number }) => {
+          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+          return (hi + 0.05) / (lo + 0.05);
+        };
+        const host = document.querySelector(".md-root") ?? document.body;
+        const resolveBg = (token: string) => {
+          const el = document.createElement("div");
+          el.style.backgroundColor = `var(${token})`;
+          host.appendChild(el);
+          const raw = getComputedStyle(el).backgroundColor;
+          el.remove();
+          const color = parse(raw);
+          if (!color) throw new Error(`无法解析 ${token}: ${raw}`);
+          return color;
+        };
+        const cs = getComputedStyle(document.documentElement);
+        const surface = hex(cs.getPropertyValue("--md-surface"));
+        const measure = (tier: string, tokens: string[]) => {
+          const glass = resolveBg(tier);
+          const rows: { token: string; min: number }[] = [];
+          for (const token of tokens) {
+            const fg = hex(cs.getPropertyValue(token));
+            const ratios = [
+              { r: 0, g: 0, b: 0 },
+              { r: 255, g: 255, b: 255 },
+            ].map((backdrop) => {
+              const bg = {
+                r: glass.r * glass.a + backdrop.r * (1 - glass.a),
+                g: glass.g * glass.a + backdrop.g * (1 - glass.a),
+                b: glass.b * glass.a + backdrop.b * (1 - glass.a),
+              };
+              return ratio(fg, bg);
+            });
+            rows.push({ token, min: Math.min(...ratios) });
+          }
+          return { tier, alpha: glass.a, surface, rows };
+        };
+        return [measure("--md-glass-chrome-bg", chrome), measure("--md-glass-panel-bg", panel)];
+      }, { chrome, panel });
+
+      for (const tier of result) {
+        const expected = tier.tier === "--md-glass-chrome-bg" ? 0.92 : 0.96;
+        expect(tier.alpha, `${tier.tier} 不透明度`).toBeCloseTo(expected, 2);
+        const bad = tier.rows.filter((r) => !Number.isFinite(r.min) || r.min < 4.5);
+        expect(
+          bad.map((r) => `${tier.tier} ${r.token} 最坏对比度 ${r.min.toFixed(2)}:1 < 4.5`),
+          "毛玻璃表面文字对比度不足",
+        ).toEqual([]);
+      }
+    });
+  }
+});

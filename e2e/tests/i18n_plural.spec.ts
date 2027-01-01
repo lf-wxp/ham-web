@@ -74,6 +74,7 @@ const ROUTES = [
   "/radio-law",
   "/aprs",
   "/emcomm",
+  "/winlink",
 ];
 
 /** count = 1 的种子：日志 1 条通联、错题本 1 条已到期错题。 */
@@ -81,7 +82,7 @@ const SEED = (lang: string) => {
   const now = Date.now();
   localStorage.setItem("locale", lang);
   // 操作证类别与波段组、法规逐章引用数、APRS 每个频点的区域数都只在现代风展示。
-  if (["/license-classes", "/radio-law", "/aprs", "/emcomm"].includes(location.pathname)) {
+  if (["/license-classes", "/radio-law", "/aprs", "/emcomm", "/winlink"].includes(location.pathname)) {
     localStorage.setItem("ui:uiStyle", "modern");
   }
   // 关掉首次启动的历史回填，保证计数只来自下面的种子
@@ -200,6 +201,10 @@ async function assertSingularForOne(page: Page, lang: { code: string; name: stri
     if (route === "/emcomm") {
       // 02–04 在首帧后分批挂载，等最后一块（04 值班五律）出现再扫描。
       await expect(page.locator("#md-ew-rules")).toHaveCount(1, { timeout: 15_000 });
+    }
+    if (route === "/winlink") {
+      // 02–04 在首帧后分批挂载，等最后一块（04 应急用法与要点）出现再扫描。
+      await expect(page.locator("#md-wlk-notes")).toHaveCount(1, { timeout: 15_000 });
     }
     if (route === "/aprs") {
       // 频率台延迟挂载，等单区域和中日共用频点均已译出再扫描。
