@@ -1,0 +1,1070 @@
+/* ============================================================
+   应急通信 EmComm /emcomm（现代风 · EMCOMM WATCH DESK 应急通信值班台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_emcomm.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ew-*` 段，
+   以及 `docs/design/modern/s9-emcomm-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 等宽后缀 `应急 / EMCOMM` + 3 组派生计数
+   `6 个概念 · 4 条频率 · 5 条纪律` / 副标题 / 范围说明 + 300px 值班台卡）→
+   01 组织与概念（三张证章卡）→ 02 现场节点与报文（两张节点卡 + NTS 报文卡）→
+   03 应急频率（金色警示条 + 三个波段 + 四张频点牌）→
+   04 值班五律（总则卡 + 印章 + 四张平行卡）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的版式状态 / 数据契约 /
+   族级参考面板、页头签名徽标与设计期脚注不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 480px)`（设计板 `max-width` 等值点归一到严格小于；设计板只在 360 预览块
+   生效的标题 24px / 组织缩写 20px / 频率值 20px 与 17px / 总则标题 19px 按手机档
+   统一到 `<480`）。色相只走 token：组织证章顶条与节点字形取 accent / blue / gold 的
+   `-ink` 文字档，正文色走 `--md-fg` / `--md-fg-muted`，警示条底色混 `--md-gold` 6%。
+   含汉字的小字 12px 起，纯编号 / 英文小标按设计字号（10 / 9px）。
+   四块面板都走 `ModernPanel` 默认正文内距（14px），不写 `flush`：设计板有效样式
+   （`layout.css` 的 `.s9-panel-body` 14px + `page-specific.css` 末尾归一化规则）把
+   导语 / 网格 / 脚注的左右内距归零，分隔线是正文内缩进 14px 的线，不是贴面板边的通栏线。
+   导语 `.md-ew-lead`（`0 0 12px` + `border-bottom`）与四块面板的脚注 `.md-panel-foot`
+   （`8px 0 0` + `border-top`）都在正文内画分隔线；页面只给块间上 / 下间距与卡片内距。
+   ============================================================ */
+
+@layer components {
+  .md-ew-orgs-panel,
+  .md-ew-field-panel,
+  .md-ew-freq-panel,
+  .md-ew-rules-panel {
+    min-width: 0;
+  }
+
+  /* 四块面板的脚注上沿都是正文内的分隔线（设计板 `.s9-ew-foot`：`padding: 8px 0 0` + `border-top`）。 */
+  .md-ew-orgs-panel .md-panel-foot,
+  .md-ew-field-panel .md-panel-foot,
+  .md-ew-freq-panel .md-panel-foot,
+  .md-ew-rules-panel .md-panel-foot {
+    padding: var(--md-space-2) 0 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-ew-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-ew-head-side {
+      width: 300px;
+    }
+  }
+
+  /* 后缀与计数都是标题行的直接 flex 项（`.md-page-head-badge` 的 `display: contents`
+     由共享 `09-page-head.css` 的仪器页名单提供）；计数 `flex-basis: 100%` 独占下一行。 */
+
+  .md-ew-title-mod {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ew-count {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: var(--md-space-0-5) var(--md-space-1-5);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-count > span {
+    white-space: nowrap;
+  }
+
+  .md-ew-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  .md-ew-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 80ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-ew-scope a {
+    color: var(--md-accent-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .md-ew-scope a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .md-ew-scope a:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  /* ---------- 页头值班台卡（crest） ---------- */
+  .md-ew-crest {
+    overflow: hidden;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ew-crest-hazard {
+    height: 3px;
+    margin: calc(-1 * var(--md-space-3)) calc(-1 * var(--md-space-3-5)) var(--md-space-2);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--md-accent) 0 5px,
+      transparent 5px 10px
+    );
+    opacity: .7;
+  }
+
+  .md-ew-crest-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ew-crest-main {
+    margin: var(--md-space-2) 0;
+  }
+
+  .md-ew-crest-main b {
+    display: block;
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-display);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: .02em;
+  }
+
+  .md-ew-crest-main i {
+    display: block;
+    margin-top: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-style: normal;
+    letter-spacing: .12em;
+  }
+
+  .md-ew-crest-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    margin: 0;
+    padding: var(--md-space-2) 0 0;
+    border-top: 1px solid var(--md-border);
+    list-style: none;
+  }
+
+  .md-ew-crest-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-crest-list b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-crest-list span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-align: right;
+  }
+
+  .md-ew-crest-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 面板公共：导语与脚注 ---------- */
+  .md-ew-lead {
+    margin: 0;
+    padding: 0 0 var(--md-space-3);
+    border-bottom: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  /* ---------- 01 组织证章卡 ---------- */
+  .md-ew-org-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) 0;
+  }
+
+  .md-ew-org {
+    min-width: 0;
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 2px 0 var(--md-accent);
+  }
+
+  .md-ew-org[data-tone='blue'] {
+    box-shadow: inset 0 2px 0 var(--md-blue);
+  }
+
+  .md-ew-org[data-tone='gold'] {
+    box-shadow: inset 0 2px 0 var(--md-gold);
+  }
+
+  .md-ew-org-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-org-no {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-org-scope {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-ew-org-id {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ew-org-glyph {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 34px;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--md-accent-ink);
+  }
+
+  .md-ew-org[data-tone='blue'] .md-ew-org-glyph {
+    color: var(--md-blue-ink);
+  }
+
+  .md-ew-org[data-tone='gold'] .md-ew-org-glyph {
+    color: var(--md-gold-ink);
+  }
+
+  .md-ew-glyph-svg {
+    width: 30px;
+    height: 24px;
+  }
+
+  .md-ew-org-name {
+    min-width: 0;
+  }
+
+  .md-ew-org-en {
+    display: block;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ew-org-name h4 {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .md-ew-org p {
+    margin: var(--md-space-3) 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 02 现场节点与 NTS 报文 ---------- */
+  .md-ew-nodes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    padding: var(--md-space-3-5) 0 0;
+  }
+
+  .md-ew-node {
+    min-width: 0;
+    padding: var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ew-node-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-node-glyph {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 32px;
+    color: var(--md-accent-ink);
+  }
+
+  .md-ew-node[data-tone='blue'] .md-ew-node-glyph {
+    color: var(--md-blue-ink);
+  }
+
+  .md-ew-node-name {
+    min-width: 0;
+  }
+
+  .md-ew-node-en {
+    display: block;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-ew-node-name h4,
+  .md-ew-nts-name h4 {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .md-ew-node p {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ew-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ew-key {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-ew-nts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: var(--md-space-4);
+    align-items: center;
+    margin: var(--md-space-3) 0 var(--md-space-3-5);
+    padding: var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 2px 0 0 var(--md-gold);
+  }
+
+  .md-ew-nts-main {
+    min-width: 0;
+  }
+
+  .md-ew-nts-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-nts-main > p {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ew-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+  }
+
+  .md-ew-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  @media (hover: hover) {
+    .md-ew-link:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .md-ew-link:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-ew-nts-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3-5);
+    padding-top: var(--md-space-2);
+    border-top: 1px dashed var(--md-border);
+  }
+
+  .md-ew-nts-path b {
+    margin-right: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-weight: 400;
+    letter-spacing: .08em;
+  }
+
+  .md-ew-nts-path span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-ew-nts-path i {
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .md-ew-sheet {
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-ew-sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ew-sheet-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    margin: var(--md-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ew-sheet-fields li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding: var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: calc(var(--md-r-xs) - 2px);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+  }
+
+  .md-ew-sheet-fields span {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-sheet-tail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-1);
+  }
+
+  .md-ew-sheet-tail span {
+    padding: var(--md-space-1);
+    border: 1px dashed var(--md-border-strong);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-align: center;
+  }
+
+  .md-ew-sheet-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 03 应急频率 ---------- */
+  .md-ew-caveat {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+    margin: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: color-mix(in srgb, var(--md-gold) 6%, transparent);
+  }
+
+  .md-ew-caveat-ico {
+    display: flex;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--md-gold-ink);
+  }
+
+  .md-ew-caveat-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .md-ew-caveat-text {
+    min-width: 0;
+  }
+
+  .md-ew-caveat-text b {
+    display: block;
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-ew-caveat-text span {
+    display: block;
+    margin-top: var(--md-space-0-5);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-ew-caveat-link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--md-space-0-5);
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .md-ew-caveat-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  @media (hover: hover) {
+    .md-ew-caveat-link:hover {
+      color: var(--md-accent-ink);
+    }
+  }
+
+  .md-ew-caveat-link:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-ew-bands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) 0 var(--md-space-3-5);
+  }
+
+  .md-ew-band {
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ew-band[data-band='HF'] {
+    grid-column: 1 / -1;
+    box-shadow: inset 0 2px 0 var(--md-blue);
+  }
+
+  .md-ew-band[data-band='HF'] .md-ew-plates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .md-ew-band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-band-id {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.1;
+  }
+
+  .md-ew-band[data-band='UHF'] .md-ew-band-id {
+    color: var(--md-blue-ink);
+  }
+
+  .md-ew-band[data-band='HF'] .md-ew-band-id {
+    color: var(--md-gold-ink);
+  }
+
+  .md-ew-band-use {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ew-band-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-plates {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-ew-plate {
+    min-width: 0;
+    padding: var(--md-space-2) var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-ew-plate-use {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ew-plate-val {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-0-5);
+  }
+
+  .md-ew-plate-val b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-plate-val[data-long='1'] b {
+    font-size: 19px;
+    letter-spacing: -.02em;
+  }
+
+  .md-ew-plate-val i {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    font-style: normal;
+  }
+
+  .md-ew-plate-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-1);
+  }
+
+  .md-ew-plate-band {
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .md-ew-plate-mode {
+    color: var(--md-gold-ink);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  /* ---------- 04 值班五律 ---------- */
+  .md-ew-rule-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 158px;
+    gap: var(--md-space-4);
+    align-items: stretch;
+    margin: 0;
+    padding: var(--md-space-4);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 2px 0 0 var(--md-accent);
+  }
+
+  .md-ew-rule-lead-main {
+    min-width: 0;
+  }
+
+  .md-ew-rule-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-ew-rule-no {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ew-rule-tag {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border-radius: calc(var(--md-r-xs) - 1px);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  .md-ew-rule-en {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-ew-rule-title {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .md-ew-rule-lead p {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .md-ew-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    border: 1px dashed var(--md-accent);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  .md-ew-stamp b {
+    font-family: var(--md-font-display);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: .04em;
+  }
+
+  .md-ew-stamp i {
+    margin-top: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+    font-style: normal;
+    letter-spacing: .1em;
+  }
+
+  .md-ew-rule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) 0 var(--md-space-3-5);
+  }
+
+  .md-ew-rule {
+    min-width: 0;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ew-rule .md-ew-rule-no {
+    font-size: 18px;
+  }
+
+  .md-ew-rule .md-ew-rule-tag {
+    border: 1px solid var(--md-border-strong);
+    background-color: transparent;
+    color: var(--md-fg-muted);
+  }
+
+  .md-ew-rule .md-ew-rule-en {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .md-ew-rule p {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 平板：页头纵排（台卡铺满整宽）、01 两列 + 末张通栏、报头上下 ---------- */
+  @media (width < 1024px) {
+    .md-ew-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-3);
+    }
+
+    .md-ew-head-side {
+      width: 100%;
+    }
+
+    .md-ew-crest-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--md-space-1) 18px;
+    }
+
+    .md-ew-crest-list li {
+      flex: 1 1 150px;
+      justify-content: flex-start;
+      gap: var(--md-space-2);
+    }
+
+    .md-ew-crest-list span {
+      text-align: left;
+    }
+
+    .md-ew-org-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ew-org:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .md-ew-nts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 窄屏：台卡隐藏、单列、报头 2×4、印章横条 ---------- */
+  @media (width < 720px) {
+    /* 台卡隐藏后整行动作区为空：一并收起，否则它自带的 margin-top 会在页头
+       底部留下一段 12px 空白（设计板隐藏 `.s9-ew-head-side` 后不留间距）。 */
+    .md-ew-page .md-page-head-actions {
+      display: none;
+    }
+
+    .md-ew-head-side {
+      display: none;
+    }
+
+    .md-ew-org-list {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-space-3) 0;
+    }
+
+    .md-ew-org:last-child {
+      grid-column: auto;
+    }
+
+    .md-ew-nodes {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-space-3) 0 0;
+    }
+
+    .md-ew-nts {
+      grid-template-columns: minmax(0, 1fr);
+      margin: var(--md-space-3) 0;
+      padding: var(--md-space-3);
+    }
+
+    .md-ew-sheet-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ew-caveat {
+      flex-wrap: wrap;
+    }
+
+    .md-ew-caveat-link {
+      margin-left: 28px;
+    }
+
+    .md-ew-bands {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-space-3) 0;
+    }
+
+    .md-ew-band[data-band='HF'] {
+      grid-column: auto;
+    }
+
+    .md-ew-band[data-band='HF'] .md-ew-plates {
+      display: flex;
+    }
+
+    .md-ew-rule-lead {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-space-3-5);
+    }
+
+    .md-ew-stamp {
+      flex-direction: row;
+      gap: var(--md-space-2);
+      justify-content: flex-start;
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-ew-stamp b {
+      font-size: 18px;
+    }
+
+    .md-ew-stamp i {
+      margin: 0 0 0 auto;
+    }
+
+    .md-ew-rule-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--md-space-2) 0 var(--md-space-3-5);
+    }
+  }
+
+  /* ---------- 手机（<480）：组织缩写 / 频率值 / 总则标题收一档 ---------- */
+  @media (width < 480px) {
+    .md-ew-org-name h4 {
+      font-size: 20px;
+    }
+
+    .md-ew-org-scope {
+      white-space: normal;
+      text-align: right;
+    }
+
+    .md-ew-key {
+      white-space: normal;
+    }
+
+    .md-ew-plate-val b {
+      font-size: 20px;
+    }
+
+    .md-ew-plate-val[data-long='1'] b {
+      font-size: 17px;
+    }
+
+    .md-ew-rule-title {
+      font-size: 19px;
+    }
+  }
+}

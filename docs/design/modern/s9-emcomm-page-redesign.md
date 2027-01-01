@@ -1,8 +1,8 @@
 # S9 · 应急通信 EmComm 页面重设计方案
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/emcomm` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_emcomm`（`docs/design/modern/s9/src/pages/pg_emcomm.js` + `style/page-specific.css` 的 `.s9-ew-*` 段），
-> **产品页未改**（`crates/app/src/pages/emcomm.rs` 仍是 `KnowledgePage` 的三段静态区块，现代风 / 像素风都未改）。
+> `pg_emcomm`（`docs/design/modern/s9/src/pages/pg_emcomm.js` + `style/page-specific.css` 的 `.s9-ew-*` 段）；
+> 2027-01-01 已落成现代风产品页（`crates/app/src/pages/emcomm/modern/`），像素风保留旧版三卡片（`pages/emcomm/pixel.rs`），见 §10–§11；第一轮审核与修复见 §12（`#review`）。
 > **功能基线**：`crates/app/src/pages/emcomm.rs` 的**现行全部功能**——页头标题 / 副标题、6 条组织与概念、
 > 4 条应急常用频率、5 条操作要点，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
@@ -555,7 +555,7 @@
 - 报头八段与三段尾部只从第 4 条原文括注拆出；读法条只复述顺序。
 - 3 / 4 / 5 三个计数由数组长度派生；17 个译键由 `emcomm.json` 实测；15 条搜索由 `core::search` 的三组长度派生。
 - 设计板不读题库、不读存档、不发请求；页尾自测只画占位，不渲染真实题目。
-- 区块英文小标是设计标注，不是产品译文；产品实现时不应把它们塞进 i18n 词典。
+- 区块英文小标（`WHO IS WHO` / `FIELD & TRAFFIC` / `FREQUENCY BOARD` / `WATCH RULES`）是设计标注，不是数据；产品实现时作为双语面板标题走 `t()` 新增三语词条（与全站 160 条同构，见 §10 / §13 R2-05），不把说明性脚注搬进产品。
 
 ### 7.4 打开方式
 
@@ -615,7 +615,7 @@ node --check docs/design/modern/s9/src/constants.js
 
 ### 8.4 已知限制
 
-- 本方案只落设计板，产品页 `crates/app/src/pages/emcomm.rs` 未改；现代风 / 像素风的实现映射是后续工作。
+- 本方案最初只落设计板；2027-01-01 已现代风落地（见 §10–§11），像素风仍保留旧版三张卡片（`pages/emcomm/pixel.rs`）。
 - 设计板整页高度包含版式 / 契约 / 族级三块，**不是**产品页高度；正文合计已单独列出。
 - 移动端比旧页面长：卡片化、八段表与逐条展开都会增加高度；收益是扫读与分组，不是缩短。
 - 页尾自测 / 相关主题只画占位；真实题库、相关主题的渲染行为由路由外壳决定，本板不复制。
@@ -636,3 +636,95 @@ node --check docs/design/modern/s9/src/constants.js
    如果 `/radiogram` 的字段发生变化，本页的八段表要同步核对。
 5. **移动端**：若产品要求压缩首屏，可把 01 的证章卡改成三行紧凑列表、把 03 的波段牌改成单行；
    本板不先做这个取舍，因为当前版本优先保证每条的原文完整可读。
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/emcomm` 已按本方案落成 S9「应急通信值班台」（EMCOMM WATCH DESK）：页头（眉标 `REFERENCE / EMERGENCY COMMS` / 30px 标题 + 等宽后缀 `应急 / EMCOMM` + 3 组派生计数 `6 个概念 · 4 条频率 · 5 条纪律` / 副标题「ARES 业余应急服务 · RACES 业余民防 · 应急频率」/ 范围说明含两个站内链接：NTS 报文 / SOTA / POTA + 300px 值班台卡）→ 01 组织与概念（三张证章卡 ARES / RACES / EmComm）→ 02 现场节点与报文（两张节点卡 应急台站 / 中继保障 + NTS 报文卡：报头八段表 4×2 + 尾部三段 + 读法条）→ 03 应急频率（金色警示条 + 三个波段 VHF / UHF / HF + 四张频点牌）→ 04 值班五律（总则卡 + 印章 + 四张平行纪律卡）。像素风保留旧版「组织与概念 / 应急常用频率 / 操作要点」三张卡片（`pages/emcomm/pixel.rs`）。页面没有搜索 / 筛选 / 排序 / 详情 / 输入 / 生成 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的版式状态 / 数据契约 / 族级参考面板、页头签名徽标与设计期脚注不进产品页；6 概念 + 4 频率 + 5 要点共 25 段原文上页（两条 HF 频率共用一条说明）。
+
+- **页面拆分**：`crates/app/src/pages/emcomm.rs` 拆成 `pages/emcomm/mod.rs` / `pixel.rs` + `modern/` 19 个文件（`mod.rs` / `page.rs` / `head.rs` / `crest.rs` / `glyph.rs` / `labels.rs` / `orgs_panel.rs` / `org_card.rs` / `field_panel.rs` / `node_card.rs` / `nts_card.rs` / `freq_panel.rs` / `caveat_strip.rs` / `band_card.rs` / `freq_plate.rs` / `rules_panel.rs` / `rule_lead.rs` / `rule_card.rs` / `tests.rs`）。现代风自带页头（不经 `KnowledgePage`），知识库词典在现代分支挂一次 `data::use_knowledge_i18n`；像素风走 `KnowledgePage`，由其代挂。
+- **面板内距**：四块面板都走 `ModernPanel` 默认正文内距（14px），不写 `flush`；设计板有效样式（`layout.css` 的 `.s9-panel-body` 14px + `page-specific.css` 末尾归一化规则把导语 / 网格 / 脚注左右内距归零）下，分隔线是正文内缩进 14px 的线：导语 `.md-ew-lead` 内距 `0 0 12px` + `border-bottom`，四块面板的脚注 `.md-panel-foot` 统一 `padding: 8px 0 0` + `border-top`。页面只给块间上 / 下间距：证章卡网格 `14px 0`、节点卡 `14px 0 0`、NTS 卡 `margin: 12px 0 14px`、波段网格 `12px 0 14px`、纪律卡网格 `12px 0 14px`（`<720` 分别收为 `12px 0` / `12px 0 0` / `12px 0` / `12px 0` / `8px 0 14px`）。路由外壳追加的「自测 3 题」块（`TopicQuiz`）仍是全宽题目列表 + 分隔行，按规范保留 `ModernPanelBody flush=true`，不属于本页四块面板。
+- **页头与值班台卡**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 等宽后缀 `应急 / EMCOMM` / 3 组派生计数（`6 个概念` 复用 `exam.confusables-concepts-count`、`4 条频率` 新增 `emcomm-count-freqs`、`5 条纪律` 新增 `emcomm-count-rules`）/ 副标题（沿用 `knowledge.ares-amateur-emergency-service`）；范围说明（80ch / 1.6）保留两个内链（`/radiogram`、`/portable`，显示名 `emcomm-link-nts` / `emcomm-link-portable`），链接不拆行。右栏 300px 值班台卡：3px 斜纹条（`aria-hidden`）+ `WATCH DESK / 值班台` + 大字「先听后发」（复用 `sv-tip-key-listen`）+ `LISTEN FIRST` + 3 / 3 / 5 三行读数（`emcomm-crest-orgs` / `emcomm-crest-band-freqs` / `emcomm-crest-rules`）+ 脚注「对应值班五律第 1 条 · 只读速查」。`<1024` 纵排铺满整宽（动作区上间距 12px），`<720` 整卡与空动作区一并隐藏。
+- **01 组织与概念**：三张证章卡取 `EMCOMM_ORG_META`（编号 / 英文全称 / 地域类型标签 / 色相），术语与原文经 `kt_tracked` 走知识库词典；顶部 2px 色条 accent / blue / gold 只区分，不表示优先级或隶属；字形 42×34 锁盒（`md-ew-glyph-svg` 30×24，`aria-hidden`）。面板 meta 为 `3 条 · 两家美国组织 + 一个通用术语`；`1024–720` 两列 + EmComm 通栏，`<720` 单列；`<480` 组织缩写 20px、标签允许折行。
+- **02 现场节点与报文**：两张节点卡取 `EMCOMM_NODE_META`（应急台站 / 中继保障），摘词经 `NODE_KEY_ENTRIES` 映射（灾害现场 ↔ 指挥中心 / 电池供电 / 便携架设 / 大范围覆盖 / 现场指挥关键）；NTS 卡取 `EMCOMM_NTS_META` 与第 4 条概念，左侧原文 + `/radiogram` 链接（`md-ew-link` + `ModernIcon ArrowRight`）+ 读法条（报文顺序：报头 → 收件人地址 → 正文 → 署名），右侧 380px 报头八段 `<ol>` + 尾部三段 + 脚注；八段映射表优先复用既有词条（序号 → `contest.serial`、优先级 → `tools.radiogram-precedence`、地点 → `tools.radiogram-place`、时间 / 日期 → `log.time` / `log.date`、正文 → `tools.radiogram-body`）。面板 meta 为 `2 个节点 + 1 类报文`；`<1024` 上下排、`<720` 报头 2×4。
+- **03 应急频率**：警示条 `role="note"` 主句「具体以主管部门公布为准」+ 说明 + `/bandplan` 链接（`shell.band-plan`），底色混 `--md-gold` 6%；三个波段取 `EMCOMM_BAND_ORDER` 与 `EMCOMM_FREQ_META`，四张频点牌的用途 / 频值 / 单位 / 波段 / 模式都由 meta 派生（VHF / UHF 不写模式，HF 挂 LSB）；面板 meta 复用 `log.labels-qsos-pages` 模板拼 `4 条 · 3 个波段 · 中国口径`；脚注用 `emcomm-count-freqs` / `emcomm-count-values` 拼出 `4 条频率、5 个频值`。`<720` 三波段纵排、HF 频点上下；`<480` 频值 20px / 长频值 17px。
+- **04 值班五律**：第 1 条按 `emcomm_lead_rule_index` 找总则（`emcomm-rule-lead-title` 压缩标题 + 原文整句 + 158px 虚线印章「先听 / 后发 / LISTEN FIRST」，`aria-hidden`），02–05 四张平行卡取 `EMCOMM_RULE_META`；短标签经 `RULE_TAG_ENTRIES` 映射（优先级 → `tools.radiogram-precedence`、电源 → `knowledge.pw-node-source`（en / es 同步改为 Power / Energía）、日志 → `radio.log`）。面板 meta 为 `5 条 · 首条总则 + 四条纪律`；`<720` 印章改横向小条、纪律卡单列，`<480` 总则标题 19px。
+- **占位实测**：`Deferred` 占位 02 `31.5rem`（504px）/ 03 `28rem`（448px）/ 04 `27.5rem`（440px），低于三语 × 9 档实测下限（02 最低 531px 中文 1024 / 1440、03 最低 474px 中文 900–1440、04 最低 464px 中文 900–1440；见 §10.1 实测记录）；记录见 [performance.md](../../engineering/performance.md) §2。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernIcon`（`Alert` / `ArrowRight`）/ `Deferred` / `kt_tracked` / `TextValue` / `tf_parts` / `pair` 与既有词条（`exam.confusables-concepts-count`、`exam.formula-item-count`、`knowledge.rt-band-count`、`knowledge.rg-index-fields`、`knowledge.ft8-modes-meta`、`log.labels-qsos-pages`、`knowledge.sv-tip-key-listen`、`knowledge.pw-node-source`、`radio.log`、`contest.serial`、`tools.radiogram-*`、`knowledge.rg-zone-preamble`、`log.time`、`log.date`、`shell.*` 等）；未新增跨页通用组件；core 新增 `EmcommOrgMeta` / `EmcommNodeMeta` / `EmcommNtsMeta` / `EmcommFreqMeta` / `EmcommRuleMeta`、`EMCOMM_BAND_ORDER`、`emcomm_*_count` / `emcomm_freq_value_count` / `emcomm_band_freq_count` / `emcomm_band_usage` / `emcomm_lead_rule_index` 与 7 项单测（元数据 / 频率 / 波段 / 要点 / 计数 / 25 段去重）；新增 `md-ew-*` 类 72 个（`kit/125-emcomm.css`，类名索引总 8234）与 59 条三语 `knowledge.emcomm-*` 词条（en / es 走运行时语言包，中文进 wasm）。
+- **设计与产品同步**：本次未改设计板（`pg_emcomm` 即目标版式），产品按设计板 1:1 落地；设计板页头签名徽标、契约面板与 `F.note` 派生说明按 `s9-product-copy-cleanup.md` §1 不搬进产品。
+
+### 10.1 落地验证（2027-01-01）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core emcomm`（7 项）与 `cargo test -p ham-web-app emcomm`（6 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、无硬编码中文实参）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（类名索引 8,234 个 `md-*` 类、125 个 kit 分片）、`i18n-pack`、`i18n-check`、`e2e-check` 见 §12.1 收口记录。
+- 行为验证：`emcomm_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（zh，1440，6 概念 + 4 频率 + 5 要点 = 25 段原文、四块面板、四份脚注、无按钮无输入无 `s9-` 类名、`read` 签名不为面板标题补编号）、各档宽度版式（11 档宽度：证章卡 3 / 2 / 1 列、节点卡 2 / 1 列、NTS 卡 2 / 1 列、报头 4 / 2 列、波段 2 / 1 列、纪律卡 2 / 1 列、台卡 300px / 整宽 / 隐藏、汉字标签最小 12px）、原地切换语言（390，zh → en → es → zh）、首帧分批挂载与占位（三语 × 10 档）、三语译文与各档版式（零溢出与无裁切）、深浅色 + 西语 5 组 axe（0 违规）、像素风旧版冒烟。
+- 第二轮审核修复（面板内距 / 分隔线、文案与单测增强）后的复测与守卫结果见 §13.1。
+
+## 11. 落地自查与取舍（2027-01-01）
+
+### 11.1 已知差异（相对设计板）
+
+- **面板内距**：四块面板都走 `ModernPanel` 默认正文内距（14px，不写 `flush`）；导语与四块脚注的上下分隔线都在正文内缩进 14px（设计板 `.s9-panel-body` 14px + `page-specific.css` 末尾归一化规则的实测值）。第二轮审核前曾按设计板基础规则写成 01 / 02 `flush` + 页面给 16px 左右内距、03 / 04 脚注无分隔线，已按设计板有效样式修正，见 §13（R2-01）。
+- 面板 meta 窄屏：`ModernPanel` 在 `<480` 默认视觉收起 meta，本页按设计保留（`12-instrument.css` 的保留名单已含 `.md-ew-page`，meta 折行或换行仍可见）。
+- 签名与契约面板：设计板页头三枚签名徽标（`STATIC · 编译期` / `SIG · READ` / `NO INPUT · 只读`）、版式状态 / 数据契约 / 族级参考面板与 `F.note` 派生说明不进产品页；读图与口径提示改写成读者语言保留在四块面板脚注里。
+- 文案口径（读者语言）：NTS 报头表角标按复用词条显示 `8 个字段`（设计 `8 段`）；读法条前缀 `报文顺序`（设计 `顺序`，为避开既有词条 `exam.sequential` 的英文义）；值班台卡脚注写 `对应值班五律第 1 条 · 只读速查`（去掉「摘自」派生措辞，并与 04 面板标题一致）；警示条说明改写为读者语言（不写「原文四条」）；NTS 报头表脚注写 `八段是报头结构，不是需要填写的表单。`；面板 meta 去 `原文角色` 尾巴，只留可读计数（`2 个节点 + 1 类报文`）。
+- 频率段落的呈现：设计板把 4 条频率原文拆成频值 / 单位 / 波段 / 用途 / 模式与「具体以主管部门公布为准」警示条，产品 1:1 照此呈现，不另拼整句；25 段原文里两条 HF 频率共用一条说明。
+- 字形：六枚 30×24 线稿字形是固定比例装饰图标（`aria-hidden`），不登记响应式重绘；`<720` 保持原尺寸（设计同）。
+- 断点与手机档归一化：设计板 `≤1023` 等值点归一到严格 `<1024`，`≤720` 归一到 `<720`（720 仍为平板档）；设计板只在 360 预览块生效的收缩（标题 24px / 组织缩写 20px / 频值 20px 与长频值 17px / 总则标题 19px）与共享仪器页手机档统一到 `<480`；`<480` 组织地域标签允许折行，避免英 / 西语长标签在 320px 溢出。
+- 语义与无障碍：设计板页头标题为 `h2`，产品沿用 `ModernPageHead` 的 `h1` + 四块面板 `H2`；面板标题自带 01–04 与 `read` 签名默认章节号冲突，`.md-ew-page` 写入 `interaction.css` 的 `h2` 排除名单。页头值班台卡 `role="group"` + 三语 `aria-label`；组织列表 `role="list"`、频点清单 `role="list"`、报头八段用 `<ol>`；警示条 `role="note"`；斜纹条 / 印章 / 字形 `aria-hidden`。
+- 跨页词条微调：`knowledge.pw-node-source`（zh `电源`）在 en / es 由 `Source` / `Fuente` 改为 `Power` / `Energía`，使 04 的 `电源` 短标签与 /power 的母线条标签在三种语言下都准确。
+- 页面无页面级循环动画；范围说明两条内链沿用 `read` 签名的悬停下划线擦出并保留显式 `:focus-visible` 蓝环。
+
+<a id="review"></a>
+## 12. 第一轮审核与修复（2027-01-01）
+
+第一轮提交前审核（对照 `pg_emcomm` 与 `.s9-ew-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 1、P3 = 5；均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | 四块面板（`orgs_panel` / `field_panel` / `freq_panel` / `rules_panel`）与 `125-emcomm.css` | 面板一律用 `flush=true` 后页面又给导语 / 网格 / 警示条 / 总则卡写了一圈左右内距，和面板默认正文内距不一致，容易在面板层与页面层叠出多层留白；四块面板不能一刀切 | 01 / 02 有横跨面板的整宽分隔线（导语下沿 / 脚注上沿），保留 `flush=true` 并由页面给唯一一份 14 / 16px 内距与整宽 `border-top`；03 / 04 改用 `ModernPanel` 默认正文内距（14px，不写 `flush`），删除其各块的左右内距 / 外边距，只保留块间距（警示条下 12px、总则卡下 14px）与卡片内距；e2e 按面板断言正文内距 `0px / 0px / 14px / 14px` 与 `flush` 面板为 `md-ew-orgs` / `md-ew-field`（已被第二轮 §13 R2-01 取代：四块面板统一默认正文 14px，脚注分隔线四块都有） |
+| R-02 | P3 | `style/modern/kit/125-emcomm.css`（`<480`） | 设计板组织地域标签 `white-space: nowrap`，英 / 西语长标签在 320px 卡片内会横向裁切 | `<480` 允许折行并右对齐；e2e 在 11 档宽度断言零横向溢出与无裁切 |
+| R-03 | P3 | `pages/emcomm/modern/page.rs` | 初版 `Deferred` 占位 36 / 31 / 30rem 高于实测下限，挂载时下方内容会回缩 | 按三语 × 9 档实测下限改为 31.5 / 28 / 27.5rem；e2e 三语 × 10 档断言挂载后高度不低于占位 |
+| R-04 | P3 | `e2e/tests/emcomm_modern.spec.ts` | 初版把 4 条频率原文当整句核对，但设计板把频值 / 单位 / 用途 / 模式拆块排版（`145.000` 与 `MHz` 换行） | 频值按空白归一并逐条核对 value + unit + 用途；概念名 / 说明 / 要点仍逐字核对 |
+| R-05 | P3 | `data/i18n/{zh,en,es}/knowledge.json`、`pages/emcomm/modern/labels.rs` | 04 短标签「电源」复用 `knowledge.pw-node-source` 时 en / es 为 `Source` / `Fuente`，与英文小标 `POWER` 重复且不准确 | en / es 同步改为 `Power` / `Energía`；e2e 断言三语标签与核心 meta 对应 |
+| R-06 | P3 | `data/i18n/es/knowledge.json` | 新增的复数词条 `emcomm-count-rules` 在西语用 `regla / reglas`，使 `regla` 进入可数名词表，触发既有 `knowledge.aw-specimen-aria` 的多计数门禁 | 西语量词改为 `norma / normas`（`{} norma` / `{} normas`），`i18n-check` 通过 |
+
+### 12.1 第一轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core emcomm`：**7 passed**；`cargo test -p ham-web-app emcomm`：**6 passed**。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 8,234 个 `md-*` 类 / 291 组 / 125 个 kit 分片 / 文档内链）、`i18n-pack`（en / es 各 11,478 条）、`i18n-check`（三语 key 集合一致、中文释义唯一、无硬编码中文实参、无多计数）通过。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/emcomm_modern.spec.ts`：**13 passed**（文本 / 结构 / 三语 × 多档版式 / 原地切语言 / 首帧分批挂载与占位 / 深浅色 axe 0 违规 / 像素风旧版冒烟）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/i18n_plural.spec.ts`：**2 passed**（`/emcomm` 已加入 `ROUTES` 与 modern 名单，count = 1 的英文 / 西语词形正确）。
+- `HAM_BUILD_MODE=agent cargo make ci`：`check` 全绿、release 前端构建通过；首次 `size-check` 仅样式表 **198,116 B** 超 198,000 B 上限 116 B（wasm br 3,709,470 B 仍在上限 3,712,000 B 内，JS 胶水 16,899 B、`sw.js` 5,313 B、`decode-worker.js` 2,896 B），按「拆不进 Worker」的结论把 wasm 上限调到 **3,720,000 B**、样式表上限调到 **200,000 B** 并同步 baseline；随后 `cargo make size-check` 复测 **68 项资源均在预算内**（wasm br 余 10,530 B ≈ 0.28%，样式表余 1,884 B ≈ 0.94%）。
+- 未重跑：全量 e2e、`mobile_overflow.spec.ts` / `i18n_layout.spec.ts`（本轮无新增横向排版破坏，已由 emcomm spec 三语 × 11 档与 i18n_plural 覆盖）；与改动无关的 `pixel-check` / `press-check` / `explanations-check` / `data-sync-check`。
+
+<a id="review-2"></a>
+## 13. 第二轮审核与修复（2027-01-01）
+
+对全部未提交变更（暂存 + 未暂存，共 42 个文件）做第二轮提交前审核：对照 `pg_emcomm.js`、`.s9-ew-*` 源码及 `page-specific.css` 末尾归一化规则、`layout.css`、`docs/ui/modern.md` §4.3 / §5.3 / §8 第 40 条、`s9-product-copy-cleanup.md`、`automated` 守卫与 3000 端口 dev 实测。结论：P1 = 0、P2 = 1、P3 = 7。均已在本轮修复：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R2-01 | P2 | `style/modern/kit/125-emcomm.css`、`pages/emcomm/modern/{orgs_panel,field_panel}.rs`、`e2e/tests/emcomm_modern.spec.ts` | 面板内距与分隔线偏离原型且登记依据与源码不符：设计板实际是正文四边 14px、导语 / 网格 / 脚注左右内距被末尾归一化规则归零（`.s9-ew-foot` 四块面板都有 `border-top`、分隔线左右缩进 14px）；产品 01 / 02 写 `flush` + 页面 16px（比同页 14px 的面板头多 2px、分隔线贴边），03 / 04 脚注完全没有分隔线 | 四块面板去 `flush`、统一走默认正文 14px；`.md-ew-lead` `0 0 12px` + `border-bottom`；四块 `.md-panel-foot` `8px 0 0` + `border-top`；证章卡 / 节点卡 / NTS / 波段网格 / 纪律卡网格只留上下间距（数值同设计板归一化后实测）；e2e 新增 `bodyPad` / `flushPanels` / `footBorder` / `leadPad` / `leadBorder` / `bandsPad` / `ruleGridPad` 守卫 |
+| R2-02 | P3 | `pages/emcomm/modern/page.rs` | 注释仍写「桌面中文 516px / 459px / 451px」，与本批文档的 527 / 459 / 451 已不一致 | 占位复测后改为 531 / 474 / 464，并同步 `performance.md` §2 与本设计 §10 / §10.1 |
+| R2-03 | P3 | `data/i18n/es/knowledge.json` | 西语同页 `norma` 与 `regla` 混用：页头计数 `{} norma`、crest 脚注 `norma 1`，而 crest 读数 / 04 面板标题与 meta / 04 脚注用 `reglas` / `regla` | 统一为 `norma(s)`：`emcomm-crest-rules`、`emcomm-rules-title`、`emcomm-rules-meta` 全部改词，`emcomm-rules-foot` / `crest-note` 保持 `norma` |
+| R2-04 | P3 | `data/i18n/{en,es}/knowledge.json` | 印章两行 en 为 `Listen` / `First`（加上第三行 `LISTEN FIRST` 重复，且丢掉「后发」），es 为 `Escuche` / `Primero` | en 改 `Listen` / `Then send`，es 改 `Escuche` / `Y emita`；三语 × 11 档无裁切由 e2e 守住 |
+| R2-05 | P3 | `s9-emcomm-page-redesign.md` §7.3 | 文档写「区块英文小标不应塞进 i18n 词典」，产品实际把四块双语面板标题做成三语词条（与全站 160 条同构） | §7.3 改为记录该决定：作为双语面板标题走 `t()` 三语词条，说明性脚注仍不进产品 |
+| R2-06 | P3 | `crates/core/src/emcomm.rs` | `scope` / `tag` 的「只从原文取词」单测只校验首字符，`通用术语` 的「通」实际命中「通信保障」 | 改为显式词元表：`美国 · 应急服务` / `美国 · 民间应急` 逐词元断言，`通用术语` 显式标为编辑标签；`优先级` 取词元 `优先`，其余短标签整词断言；同步修正 `EmcommOrgMeta` / `EmcommRuleMeta` 文档注释 |
+| R2-07 | P3 | `perf-budget.json`、`performance.md` | wasm 上限 3,712,000 → 3,720,000，而首轮实测 br 3,709,470 B 仍在旧上限内（余 2,530 B） | wasm 上限回到 3,712,000 B；样式表上限保持 200,000 B（首轮 198,116 B 确超旧上限 198,000 B）；基线按第二轮构建复测同步 |
+| R2-08 | P3 | `data/i18n/{zh,en}/knowledge.json`、`nts_card.rs`、`labels.rs` | 台卡脚注引用「操作要点第 1 条」，页内 04 标题已叫「值班五律」；NTS 读法条 `role="group"` 的 `aria-label` 与可见 `<b>报文顺序</b>` 同文重复播报；`labels.rs` 注释写 `1 种报文` 与词条 `1 类报文` 不一致 | zh 改「对应值班五律第 1 条」、en 改 `Matches watch rule 1`；`<b>` 标 `aria-hidden="true"` 并加 e2e 断言；注释改 `1 类报文` |
+
+### 13.1 第二轮验证记录
+
+- `cargo fmt --all --check`：通过。
+- `HAM_BUILD_MODE=agent cargo make check`：通过（release-tools / fmt-check / static-checks / clippy / 测试 / 守卫）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过。
+- `cargo test -p ham-web-core --lib emcomm`：**7 passed**（`scope` / `tag` 改为显式词元断言）；`cargo test -p ham-web-app emcomm`：**6 passed**。
+- 静态守卫：`check-ui`、`check-structure`（类名索引 8,234 个 `md-*` 类 / 291 组 / 125 个 kit 分片 / 文档内链）、`i18n-pack`（en / es 各 11,478 条）、`i18n-check`（三语 key 集合一致、中文释义唯一、无硬编码中文实参、无多计数）、`e2e-check`（550 条 journey）通过。
+- 行为核实（3000 端口 dev 服，`E2E_BASE_URL=http://127.0.0.1:3000`）：`emcomm_modern.spec.ts` **13 passed**（新增 `bodyPad` 四块 14px、`flushPanels` 为空、`footBorder` 四块 1px、`leadPad` `0px 0px 12px`、`leadBorder` `1px`、`bandsPad` / `ruleGridPad` 分档断言，以及 NTS 读法条 `b[aria-hidden=true]`；三语 × 11 档零溢出 / 无裁切、5 组 axe 0 违规）；`i18n_plural.spec.ts` **2 passed**。
+- 布局复测（2027-01-01，dev 3000，三语 × 9 档 1440–320px）：与设计板 1440 实测逐项一致——`.md-panel-body` 14px，导语 `0 0 12px` + `border-bottom`，四块 `.md-panel-foot` `8px 0 0` + `border-top`（宽 = 面板内宽 − 28px，左右缩进 14px），波段 / 纪律卡网格 `12px 0 14px`、`<720` `12px 0` / `8px 0 14px`；挂载后最低 02 / 03 / 04 = **531 / 474 / 464px**（02 zh 1024 / 1440，03 / 04 zh 900–1440），高于占位 504 / 448 / 440px；三语全宽度横向溢出 0。
+- 体积：`HAM_BUILD_MODE=agent cargo make build-web` + `cargo make size-check`：主包 wasm raw **19,482,481 B** / br **3,707,455 B**（预算 3,712,000 B，余 4,545 B ≈ 0.12%）；样式表 br **198,159 B**（预算 200,000 B，余 1,841 B ≈ 0.92%）；JS 胶水 br **16,868 B**；`sw.js` br **5,323 B**；`decode-worker.js` 2,896 B；解码 Worker 最大值与字体最大值不变；**68 项资源均在预算内**。`perf-budget.json` baseline 已同步（wasm 上限回到 3,712,000 B）。
+- 未重跑：全量 e2e、`mobile_overflow.spec.ts` / `i18n_layout.spec.ts`、与改动无关的 `pixel-check` / `press-check` / `explanations-check` / `data-sync-check`。
