@@ -378,9 +378,43 @@ pub fn clear_section_jump_marks(index_row: &str, section_marks: &str) {
 /// 找不到目标（如首帧后才挂载的块尚未出现）时不改任何标记、返回 `false`。到期清除由调用方
 /// 用 [`HighlightTimer`] + [`clear_section_jump_marks`] 负责。
 pub fn jump_to_marked_section(id: &str, index_row: &str, section_marks: &str, bar: &str) -> bool {
-  let Some(target) = document().get_element_by_id(id) else {
+  let Some(target) = mark_section_jump(id, index_row, section_marks) else {
     return false;
   };
+  focus_and_scroll_below_sticky(&target, Some(bar));
+  true
+}
+
+/// 同 [`jump_to_marked_section`]，用于没有第二根吸顶栏（索引随页面滚走）的锚点目录：
+/// 目标只需让出顶栏高度，不按索引条高度加偏移。
+pub fn jump_to_marked_section_plain(id: &str, index_row: &str, section_marks: &str) -> bool {
+  let Some(target) = mark_section_jump(id, index_row, section_marks) else {
+    return false;
+  };
+  focus_and_scroll_below_sticky(&target, None);
+  true
+}
+
+/// 目标区块还没挂载时（如 `Deferred` 里的块），每帧重试一次，最多 `frames` 帧。
+///
+/// 只用一次 0ms 定时器可能先于 `Deferred` 的下一帧挂载触发，补跳会落空；这里按帧重试并有
+/// 固定上限，不会变成「等外部状态」的无终止循环。
+pub fn retry_on_frames(attempt: std::rc::Rc<dyn Fn() -> bool>, frames: u32) {
+  if frames == 0 {
+    return;
+  }
+  leptos::prelude::request_animation_frame(move || {
+    if !attempt() {
+      retry_on_frames(attempt, frames - 1);
+    }
+  });
+}
+
+/// 给目标面板与对应索引项写上跳转高亮标记（`data-on="1"` + `aria-current="location"`）。
+///
+/// 找不到目标（如首帧后才挂载的块尚未出现）时不改任何标记，返回 `None`。
+fn mark_section_jump(id: &str, index_row: &str, section_marks: &str) -> Option<web_sys::Element> {
+  let target = document().get_element_by_id(id)?;
   clear_section_jump_marks(index_row, section_marks);
   let _ = target.set_attribute("data-on", "1");
   if let Ok(Some(link)) = document().query_selector(&format!("{index_row}[aria-controls=\"{id}\"]"))
@@ -388,8 +422,7 @@ pub fn jump_to_marked_section(id: &str, index_row: &str, section_marks: &str, ba
     let _ = link.set_attribute("data-on", "1");
     let _ = link.set_attribute("aria-current", "location");
   }
-  focus_and_scroll_below_sticky(&target, Some(bar));
-  true
+  Some(target)
 }
 
 /// 聚焦并在吸顶导航与贴底栏之间居中。横屏或长译文让卡片放不下时，优先露出卡片开头。

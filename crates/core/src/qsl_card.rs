@@ -22,6 +22,120 @@ pub const QSL_DESIGN_TIPS: &[&str] = &[
   "批量打印或在线定制（如 Gennady/UX5UO 等专业打印服务）。",
 ];
 
+/// 卡面四区的呈现元数据（与 [`QSL_REQUIRED`] 源顺序一一对应）。
+///
+/// `key` 是稳定定位键；`en` / `place` 是卡面扫读用的英文微标签（固定英文，不随界面语言翻译）；
+/// `fields` 是从对应说明里摘出的填写位词，只用来画卡面示意，不新增字段。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QslZoneMeta {
+  pub key: &'static str,
+  pub en: &'static str,
+  pub place: &'static str,
+  pub fields: &'static [&'static str],
+}
+
+/// 4 个卡面区的定位键、英文微标签与填写位摘词（顺序同 [`QSL_REQUIRED`]）。
+pub const QSL_ZONE_META: [QslZoneMeta; 4] = [
+  QslZoneMeta {
+    key: "call",
+    en: "CALLSIGNS",
+    place: "TOP",
+    fields: &["本台", "对方"],
+  },
+  QslZoneMeta {
+    key: "qso",
+    en: "QSO",
+    place: "MID-L",
+    fields: &["日期", "时间", "频率", "模式", "信号报告"],
+  },
+  QslZoneMeta {
+    key: "operator",
+    en: "OPERATOR",
+    place: "MID-R",
+    fields: &["姓名", "QTH", "设备"],
+  },
+  QslZoneMeta {
+    key: "sign",
+    en: "SIGNATURE",
+    place: "BOTTOM",
+    fields: &["签名确认"],
+  },
+];
+
+/// 一条设计建议的呈现元数据（与 [`QSL_DESIGN_TIPS`] 源顺序一一对应）。
+///
+/// `label` 是从原句句意摘出的单字工序标签（读 / 画 / 写 / 印），只服务扫读，不是业务分类；
+/// `en` 是对应的英文微标签（固定英文）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QslPassMeta {
+  pub key: &'static str,
+  pub label: &'static str,
+  pub en: &'static str,
+}
+
+/// 4 条设计建议的工键与摘词标签（顺序同 [`QSL_DESIGN_TIPS`]）。
+pub const QSL_PASS_META: [QslPassMeta; 4] = [
+  QslPassMeta {
+    key: "read",
+    label: "读",
+    en: "READ",
+  },
+  QslPassMeta {
+    key: "art",
+    label: "画",
+    en: "ART",
+  },
+  QslPassMeta {
+    key: "fill",
+    label: "写",
+    en: "FILL",
+  },
+  QslPassMeta {
+    key: "print",
+    label: "印",
+    en: "PRINT",
+  },
+];
+
+/// 卡面背面留位对应第几条建议（0 起）：`QSL_DESIGN_TIPS[2]` 是「留出填写区域与贴邮票/回邮位置」。
+pub const QSL_BACK_TIP_INDEX: usize = 2;
+
+/// 必备信息条数。
+#[must_use]
+pub fn qsl_required_count() -> usize {
+  QSL_REQUIRED.len()
+}
+
+/// 设计建议条数。
+#[must_use]
+pub fn qsl_tip_count() -> usize {
+  QSL_DESIGN_TIPS.len()
+}
+
+/// 校样总条数（必备信息 + 设计建议）。
+#[must_use]
+pub fn qsl_total_count() -> usize {
+  QSL_REQUIRED.len() + QSL_DESIGN_TIPS.len()
+}
+
+/// 两位校样编号（`01`–`08`）。
+#[must_use]
+pub fn qsl_no(seq: usize) -> String {
+  format!("{seq:02}")
+}
+
+/// 卡面区编号（`01` 起，与 `QSL_REQUIRED` 同序）。
+#[must_use]
+pub fn qsl_zone_no(index: usize) -> String {
+  qsl_no(index + 1)
+}
+
+/// 设计关编号：接在必备信息之后（05–08，与 `QSL_DESIGN_TIPS` 同序）。
+#[must_use]
+pub fn qsl_pass_no(index: usize) -> String {
+  qsl_no(QSL_REQUIRED.len() + index + 1)
+}
+
 /// 标准 QSL 卡片物理尺寸（mm）：3.5 × 5.5 英寸。
 pub const CARD_MM: (f64, f64) = (140.0, 89.0);
 
@@ -537,6 +651,55 @@ mod tests {
     assert!(QSL_REQUIRED.len() >= 3);
     assert!(!QSL_DESIGN_TIPS.is_empty());
     assert_eq!(INFO_LABELS.len(), 5);
+  }
+
+  #[test]
+  fn qsl_meta_matches_source_lists() {
+    assert_eq!(QSL_ZONE_META.len(), QSL_REQUIRED.len());
+    assert_eq!(QSL_PASS_META.len(), QSL_DESIGN_TIPS.len());
+    for (zone, _) in QSL_ZONE_META.iter().zip(QSL_REQUIRED) {
+      assert!(!zone.key.is_empty() && !zone.en.is_empty() && !zone.place.is_empty());
+      assert!(!zone.fields.is_empty());
+    }
+    let places: Vec<&str> = QSL_ZONE_META.iter().map(|z| z.place).collect();
+    assert_eq!(places, ["TOP", "MID-L", "MID-R", "BOTTOM"]);
+    let ens: Vec<&str> = QSL_PASS_META.iter().map(|p| p.en).collect();
+    assert_eq!(ens, ["READ", "ART", "FILL", "PRINT"]);
+    for pass in QSL_PASS_META {
+      assert_eq!(pass.label.chars().count(), 1);
+    }
+  }
+
+  #[test]
+  fn qsl_zone_fields_are_excerpts_from_the_descriptions() {
+    for (zone, (_, desc)) in QSL_ZONE_META.iter().zip(QSL_REQUIRED) {
+      for field in zone.fields {
+        assert!(
+          desc.contains(field),
+          "卡面填写位「{field}」不是说明「{desc}」里的词"
+        );
+      }
+    }
+  }
+
+  #[test]
+  fn qsl_numbering_spans_required_and_tips() {
+    assert_eq!(qsl_required_count(), 4);
+    assert_eq!(qsl_tip_count(), 4);
+    assert_eq!(qsl_total_count(), 8);
+    let zones: Vec<String> = (0..QSL_REQUIRED.len()).map(qsl_zone_no).collect();
+    assert_eq!(zones, ["01", "02", "03", "04"]);
+    let passes: Vec<String> = (0..QSL_DESIGN_TIPS.len()).map(qsl_pass_no).collect();
+    assert_eq!(passes, ["05", "06", "07", "08"]);
+    assert_eq!(qsl_no(0), "00");
+    assert_eq!(qsl_no(100), "100");
+  }
+
+  #[test]
+  fn qsl_back_tip_points_at_the_postage_advice() {
+    let tip = QSL_DESIGN_TIPS[QSL_BACK_TIP_INDEX];
+    assert!(tip.contains("邮票") && tip.contains("回邮"));
+    assert_eq!(qsl_pass_no(QSL_BACK_TIP_INDEX), "07");
   }
 
   #[test]

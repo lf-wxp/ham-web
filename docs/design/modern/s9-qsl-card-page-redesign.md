@@ -1,10 +1,11 @@
 # S9 · QSL 卡片设计速查页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/qsl-card` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 现代风产品落地（2027-01-01）**。描述 `/qsl-card` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_qsl_card`（`docs/design/modern/s9/src/pages/pg_qsl_card.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-qslc-*` 段 +
 > `docs/design/modern/s9/style/tokens.css` 的 `--qslc-*` 纸色 token + `docs/design/modern/s9/src/runtime/actions.js` 的 `qslc-jump` +
-> `docs/design/modern/s9/src/core.js` 的 `OVR-/qsl-card` + `docs/design/modern/s9/src/constants.js` 的提升与签名登记），**产品页未改**
-> （`crates/app/src/pages/qsl_card.rs` 仍是「必备信息 + 设计建议」两个 `KnowledgePage` 区块；现代风 / 像素风同样未改）。
+> `docs/design/modern/s9/src/core.js` 的 `OVR-/qsl-card` + `docs/design/modern/s9/src/constants.js` 的提升与签名登记），**2027-01-01 已落成现代风产品页**
+> （`crates/app/src/pages/qsl_card/modern/`；像素风保留旧版 `crates/app/src/pages/qsl_card/pixel.rs` 的「必备信息 + 设计建议」两个 `KnowledgePage` 区块）。
+> 落地记录见 §10，自查与取舍见 §11，审核与修复见 §12。
 > **功能基线**：`crates/app/src/pages/qsl_card.rs` 与 `crates/core/src/qsl_card.rs` 的**现行全部功能**——页头标题
 > 「QSL 卡片设计速查」/ 副标题「必备信息与设计建议」；`QSL_REQUIRED` 的 **4 条 × 2 字段**（名称 / 说明）；
 > `QSL_DESIGN_TIPS` 的 **4 条**建议；区块标题「必备信息」「设计建议」；路由外壳追加的「自测 3 题」
@@ -19,8 +20,8 @@
 > 板号 **145 / 198**；页面级 / 骨架计数以 `S9.PAGE_LEVEL_COUNT` / `S9.SKELETON_COUNT` 为准
 > （本页落板时为 128 / 58，之后并行提升持续变化，撰写时已到 186 / 0）。
 > 落板方式见 §7，验收见 §7.4 与 §8。
-> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实页面、脚本、数据或产品样式。**
+> **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。§1–§9 是设计板落地时的提案与验收；
+> 现代风产品如何按 token 落地、哪些取舍与审核修复见 §10–§12。
 
 ---
 
@@ -281,7 +282,7 @@ FREQ / MODE / RST）与 `CardTemplate` 属于 `/qsl-designer` 的卡片版式，
 | 档位 | 页头 | 目录 | 卡面 | 必备 | 四关 | 页尾 |
 | --- | --- | --- | --- | --- | --- | --- |
 | ≥1025 | 左右分栏 + 印章 | 单行 4 项 | 7fr，559 × 355 | 5fr，4 行平分 | 双栏 | 两格 |
-| 721–1024 | 标题 34px | 2 × 2，标签在上 | 单栏，最大 760 宽 | 单栏 | 单栏 + 侧栏在下 | 两格 |
+| 721–1024 | 纵排，校样章落读法下方左对齐（产品同步；见 §10） | 2 × 2，标签在上 | 单栏，铺满整宽、按 140:89 等比变高（见 §10 R-01） | 单栏 | 单栏 + 侧栏在下 | 两格 |
 | ≤720 | 纵向，印章退场 | 4 列，计数隐藏 | 横版 140 : 89，只留区名 | 单栏，行紧凑 | 单栏，侧栏隐藏 | 单列 |
 | ≤480 | 标题 26px | 4 列，内边距 2px | 编号保留，左右区等宽 | 面板头两行 | 编号 28px | 单列 |
 
@@ -571,3 +572,92 @@ open 'http://127.0.0.1:8765/docs/design/modern/s9-console-design.html#/pg_qsl_ca
 | 空态 | 常量恒非空（`qsl_card_data_populated`）；本页无加载 / 错误 / 空态 |
 | 写入边界 | 不写 URL / 不落盘 / 不发请求；只挂知识库词典拉取 |
 | 页尾 | 自测 3 题 + 相关主题 3 条，由 `main_content.rs` 追加，不属于本页数据契约 |
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-01）
+
+现代风 `/qsl-card` 已按本方案落成 S9「卡面校样单」（CARD BRIEF）：页头（眉标 `REFERENCE / QSL CARD` / 30px 标题「QSL 卡片设计速查」+ 3 组派生计数 `4 必备 · 4 建议 · 8 项校样` / 副标题 / 读法与「看设计四关」跳转链接 / 118×128 校样章）→ 3 项校样目录（01 卡面剖面 `4 个区` / 02 必备信息 `4 项` / 03 设计四关 `4 条`）→ 01 卡面剖面（刻度 / 裁切线 / 140:89 纸面四区）+ 02 必备信息（7:5 双栏）→（首帧后）03 设计四关（05–08 竖轨 + 读法栏）。像素风保留旧版两个 `KnowledgePage` 区块（`pages/qsl_card/pixel.rs`）。页面没有输入 / 搜索 / 筛选 / 存储 / 请求；页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加；设计板专用的版式矩阵 / 数据契约 / 族级参考 / 04 页尾位置面板、页头签名徽标（`STATIC · 编译期` / `SIG · TOOLS`）与设计期脚注不进产品页。
+
+- **页面拆分**：`crates/app/src/pages/qsl_card.rs` 拆成 `pages/qsl_card/mod.rs` + `pixel.rs`（旧版两区块原样保留）+ `modern/` 14 个文件（`mod.rs` / `page.rs` / `head.rs` / `stamp.rs` / `index.rs` / `card_panel.rs` / `ruler.rs` / `zone.rs` / `required_panel.rs` / `req_row.rs` / `passes_panel.rs` / `pass_row.rs` / `passes_side.rs` / `labels.rs` + `tests.rs`）。现代风自带页头（不经 `KnowledgePage`），知识库词典在现代分支挂一次 `data::use_knowledge_i18n()`。
+- **页面文案清理**：删除设计板专用面板（版式矩阵 / 数据契约 / 族级参考 / 04 页尾位置）、页头签名徽标与两条设计期脚注（卡面脚注、四关的「标签只服务扫读，原句逐字照录」）；面板 meta 只留可读计数与用途（01 `横版示意 · 非实际尺寸`、02 `4 项`、03 `05–08 · 4 条建议`）；脚注只留读者提示（悬停行时卡面对应区描边、四条建议按读 → 画 → 写 → 印排列）；读法句、图注与侧栏读法句改写为读者语言（不写「逐字照录 / 呈现派生 / core」）；索引去掉设计板专用的 `04 页尾位置 · 2 块`，只留 3 项锚点。
+- **页头**：`ModernInstrumentHead` 承载眉标 / 30px 标题 / 副标题 / 读法与跳转链接；计数走 `InstrumentCounts::Groups`（`4 必备` / `4 建议` / `8 项校样`，由 core 集合长度派生），直接参与标题行弹性布局（不独占整行，窄屏折行）；右栏 `md-qslc-head-side` 只放装饰性校样章（118×128、虚线描边、`-2°`、底行 `04 + 04` 由 core 计数派生，`aria-hidden`）；校样章左右各留 4px 让旋转后的角落在页头内（不撑出横向溢出）；`<1024` 校样章落到读法之后左对齐（`grid-row: 5`），`<720` 与页头动作区一起收起。
+- **校样目录**：`<nav class="md-panel md-panel-flush md-qslc-index" aria-label>` + 3 项 `<a href="#…">`（`aria-controls` + 普通左键拦截）；点击调 `util::jump_to_marked_section_plain`（无吸顶索引条，目标只让出顶栏高度），目标面板与索引行 `data-on="1"`、索引行 `aria-current="location"`、焦点交给目标（`tabindex="-1"`），2 秒后由 `HighlightTimer` 清除；不写 URL hash。页头「看设计四关」走同一跳转并点亮索引第 3 行；若目标还在 `Deferred` 里（首帧点击），按帧补跳（最多 30 帧，约 0.5 秒）直到面板挂上。目录在所有宽度都是 3 列；`<1024` 名称即可折行（3 列比设计板 2×2 窄，en / es 长词不被省略号截断），`<720` 编号与计数隐藏。
+- **01 卡面剖面**：`ModernPanel` `flush` 正文；`<figure>` + `<figcaption>`，纸面 `role="group"` + `aria-label`（`knowledge.qslc-card-aria`），四区名是真实文本（`kt_tracked`），水印 / 刻度 / 裁切线 / 编号 `aria-hidden`；卡面四区（编号 / 英文微标签 / 位置 / 填写位摘词）由 core `QSL_ZONE_META` 派生，填写位词走映射表复用既有词条（`log.home` / `morse.their-call` / `log.date` / `log.time` / `contest.freq` / `log.mode` / `exam.signal-report` / `radio.name` / `radio.qth` / `log.rig`）与新增 `knowledge.qslc-field-sign`；卡面纸色走 `tokens.css` 新增 6 个 `--md-qslc-*`（亮 / 暗各一套）：暗色纸 `#f2ecdd`、墨 `#211b12`、淡墨 `#6b5e49`，亮色纸 `#fcf7ec`、墨 `#1c1812`、淡墨 `#5e5340`；刻度与纸面之间留 `8px` 上内距 / `2px` 下内距（裁切线落在纸面上沿之外）；`<720` 四个区都只留区名，签名区的签名线与「签名确认」一并隐藏。
+- **02 必备信息**：`ModernPanel` `flush` 正文；4 行（编号框 + 名称 / 英文微标签 + 说明 + 位置标签），行高平分（`flex: 1`）与左栏卡面底边对齐；行悬停底色 `--md-surface-2`，并触发 `:has()` 给卡面对应区虚线描边（只在 `(hover: hover)` 下，缺失只少一条描边）；脚注只留「悬停某一行，卡面对应区会描边呼应。」，`<720` 隐藏。
+- **03 设计四关**：`ModernPanel` `flush` 正文；`QSL_PASS_META` 派生 05–08 编号、读 / 画 / 写 / 印单字标签（新增 4 条词条）与英文微标签；右侧 240px 读法栏（读法短句 + 32px 行动色短线 + `READ → ART → FILL → PRINT` 由 core 英文微标签拼接）；正文左右内距与栏距 18px、脚注左右 18px（同设计板）；`<720` 隐藏读法栏与脚注、正文 13px，行网格改 `28px / minmax(46px, auto) / 1fr`（西语长词不撑破列宽）。
+- **占位实测**：`Deferred` 占位 03 设计四关 `16.5rem`（264px），低于三语 × 12 档实测下限（最低 273px，zh / en / es 均出现在 719–480px；320px es 537px）；记录见 [performance.md](../../engineering/performance.md) §2；`qsl_card_modern.spec.ts` 用 `MutationObserver` 守卫三语首帧挂页头 + 01 / 02 与 03 分批挂载，并按每语种 11 档宽度复测挂载后高度不低于占位。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernIcon`（`ChevronRight`）/ `Deferred` / `HighlightTimer` / `kt_tracked` / `TextValue` 与 15 条既有词条（标题 / 副标题 2 条 + 复用计数 / 摘词 13 条）；新增 26 条三语 `knowledge.qslc-*` 词条（en / es 走运行时语言包，不进主包）；core 新增 `QslZoneMeta` / `QslPassMeta` / `QSL_ZONE_META` / `QSL_PASS_META` / `QSL_BACK_TIP_INDEX` / `qsl_required_count` / `qsl_tip_count` / `qsl_total_count` / `qsl_no` / `qsl_zone_no` / `qsl_pass_no` 与 4 条单测；`util` 新增 `jump_to_marked_section_plain`（与 `jump_to_marked_section` 共用标记逻辑）与 `retry_on_frames`。
+- **设计与产品同步**：01 卡面在 `<1024` 单栏改为**铺满面板整宽、按 140:89 等比变高**（去掉设计板原来的 `max-width: 760px`：1200 版心下它会让纸面两侧留白而刻度仍是整宽，图例看起来没有占满父元素、未随父宽度重新铺开）；设计板 `page-specific.css` 的 `.s9-qslc-paper` / `.s9-qslc-caption` 已同批去掉限宽并重建 press 快照。另同步 `<1024` 页头纵排（校样章落到读法下方左对齐）。其余设计板说明文字按 `s9-product-copy-cleanup.md` §1 不搬进产品。
+
+### 10.1 落地验证（2027-01-01）
+
+- **编码阶段**：`cargo fmt --all`；`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core qsl_card` **13 passed**（9 项原有 + 4 项新增元数据 / 摘词 / 编号 / 背面留位）；`cargo test -p ham-web-app qsl_card` **6 passed**（5 项页面词条与派生 + 1 项 photo 同名用例）；`cargo make i18n-pack` 生成 en / es 运行时语言包（各 11,344 条）。
+- **静态守卫**：`cargo make fmt-check`、`check-ui`、`check-structure`（类名索引 **8,073** 个 `md-*` 类 / **123** 个 kit 分片 / 文档内链）、`i18n-check`（三语各 11,344 条、复数变体合法、中文释义唯一）、`knowledge-i18n-check`、`press-check`（197 条清单 / 185 份逐页文档 / 11 套配色 / 185 份页面样式一致）、`e2e-check`（**542** 条 journey 全部唯一命中）通过。
+- **行为验证**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/qsl_card_modern.spec.ts` **14 passed**（47.2s，末次全量）：结构与 12 段原文（zh，1440，含校样章 `04 + 04`、刻度 21 根 / 5 根加高、四角裁切线、四区标签与填写位、图注、锚点计数、无按钮 / 输入 / `s9-` 类名）、锚点跳转（3 个目录项 + 页头「看设计四关」：不写 URL hash、焦点进入目标面板、目标落在顶栏下方、2 秒后清除 `data-on` / `aria-current`）、12 档宽度版式（卡面横版 140:89 且铺满父元素宽度、7:5 → 单栏、目录 3 列、`<720` 校样章 / 填写位 / 脚注 / 读法栏收起、`<480` 面板头两行、汉字最小 12px、无横向溢出与裁切）、原地切换语言（390，zh → en → es → zh）、三语首帧分批与占位（`16.5rem` = 264px，三语 × 11 档挂载后不低于占位）、三语逐语种多档版式（10 档 × 3 语）、5 组深浅色 axe 零违规、像素风旧版冒烟。
+- **最终门禁**：`HAM_BUILD_MODE=agent cargo make ci` 通过（`exit=0`，68 项资源均在预算内）：主包 wasm raw **19,402,043 B** / br **3,688,088 B**（预算 3,698,000 B，余 9,912 B ≈ 0.27%）；样式表 br **195,369 B**（预算 197,000 B，余 1,631 B ≈ 0.83%）；JS 胶水 br **16,842 B**；`sw.js` br **5,323 B**；`decode-worker.js` br 2,896 B 不变。基线同步见 `perf-budget.json` 与 [performance.md](../../engineering/performance.md) §5.1 / §5.2。
+
+## 11. 落地自查与取舍（2027-01-01）
+
+### 11.1 已知差异（相对设计板）
+
+- 共享仪器页页头：标题 40 → 共享 30px（`<720` 26px、`<480` 24px，设计板 40 / 34 / 28 / 26）；副标题走共享 `.md-lede`（13px 次要色，设计 14px `--fg`）；校样章宽 118 保留。
+- 「看设计四关」链接放在读法句行内（设计板在副标题同行的 `sub-row`），沿用共享仪器页页头的单行读法行，不改共享页头结构。
+- 目录 3 项（去掉设计板专用的 04 页尾位置）；各宽度均为 3 列（设计板 4 项、平板 2×2 / 手机 4 列）；`<1024` 名称允许折行（3 列比 2×2 窄，en / es 长词不省略），`<720` 隐藏编号与计数。
+- 设计板 03 右侧的蓝 Tag `PASS 01` 不搬（装饰性编号徽标）；保留读法短句、32px 短线与英文工序序列。
+- 卡面填写位允许折行（设计板 `white-space: nowrap`）：`Signal report` / `Informe de señal` 等三语长词不顶出格；`<480` 纸面 `min-height` 160 → 168px（只影响 320–327px，兜住 es 长区名 3 行；360px 以上仍由 140:89 决定高度）。
+- 卡面 `<1024` 去掉设计板 `max-width: 760px`（已同步设计板）：纸面、刻度与图注随面板整宽铺开。
+- 设计板脚注与整块面板按 §5.3 清理口径不进产品；`<720` 隐藏脚注、读法栏与卡面四区内容（含签名区），与设计板一致。
+- 无障碍：校样章 `aria-hidden`；卡面 `role="group"` + 名称；索引 `aria-controls` + `aria-current="location"`；目标面板 `tabindex="-1"`；卡面编号、英文微标签、位置标签、刻度 / 裁切线 / 水印 `aria-hidden`。
+- 页面无循环动画；唯一动效是锚点跳转的平滑滚动与 2 秒描边（`prefers-reduced-motion` 下由全站规则压回 `auto`）。
+
+<a id="review"></a>
+## 12. 第一轮审核与修复（2027-01-01）
+
+第一轮提交前审核（对照 `pg_qsl_card` 与 `.s9-qslc-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`AGENTS.md`）：P1 = 0、P2 = 1、P3 = 4；均已在同一批改动中处理：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | `123-qsl-card.css`（`<1024` 卡面） · `docs/design/modern/s9/style/page-specific.css` | 图例在 721–1024 档受 `max-width: 760px` 限制：1200 版心下纸面居中留白、上方刻度却仍是整宽，图例没有占满父元素宽度、没有随父宽度重新铺开（用户反馈） | 产品与设计板同批去掉 `.md-qslc-paper` / `.md-qslc-caption` 的 760 限宽：纸面铺满卡面面板整宽并按 140:89 等比变高；e2e 12 档断言 `paperW / stageInnerW > 0.99` 与横版比例；同步设计板并重建 press 快照 |
+| R-02 | P3 | `123-qsl-card.css`（校样章旋转） | 校样章 `-2°` 旋转让页头 `scrollWidth` / `scrollHeight` 多出 2px（e2e 裁切断言误报，装饰角越出布局盒） | `.md-qslc-head-side` 加 `padding-inline: 4px` 收住旋转角；e2e 页头改只核对横向溢出（`headOverflowX ≤ 1`），纵向装饰越出不裁剪 |
+| R-03 | P3 | `pages/qsl_card/modern/page.rs`（占位） | 初稿占位 `21rem`（336px）高于实测下限 273px（zh / en / es @ 719–480px），挂载后下方内容会向上缩 | 按三语 × 12 档实测下限改为 `16.5rem`（264 ≤ 273）；e2e 三语 × 11 档守卫挂载后不低于占位；`performance.md` §2 登记 |
+| R-04 | P3 | `123-qsl-card.css`（320px es 卡面） | es 区名 `Información del operador` 在 320px 三行把区框内容挤出 4px | `<480` 纸面 `min-height: 168px`（只影响 320–327px；360px 以上由 140:89 决定）；三语 × 12 档复测零溢出 |
+| R-05 | P3 | `pages/qsl_card/modern/{mod.rs,head.rs,index.rs,page.rs}` · `util.rs` | 锚点目录不吸顶，沿用 `jump_to_marked_section` 会按吸顶条高度多减偏移 | 新增 `util::jump_to_marked_section_plain`（与 `jump_to_marked_section` 共用标记逻辑，`focus_and_scroll_below_sticky(_, None)`）；首帧点击页头链接时下一拍补跳；e2e 断言不写 URL hash、焦点进入目标、2 秒后清除 |
+
+### 12.1 第一轮验证记录
+
+- 详见 §10.1：`fmt-check` / `check-ui` / `check-structure` / `i18n-check` / `knowledge-i18n-check` / `press-check` / `e2e-check` 通过；`clippy`（core + app wasm）与 `cargo test`（core 13 / app 6）通过；`qsl_card_modern.spec.ts` **14 passed**；`HAM_BUILD_MODE=agent cargo make ci` 通过（68 项预算内）。
+- 未重跑：全量 e2e、与本次改动无关的 `pixel-check` / `explanations-check` / `data-sync-check`。
+
+<a id="review-2"></a>
+## 13. 第二轮审核与修复（2027-01-01）
+
+第二轮提交前审核（逐项对照设计板 `pg_qsl_card` / `.s9-qslc-*` 源码与运行时几何、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md` 自查清单、`AGENTS.md`）：P1 = 1、P2 = 3、P3 = 6；全部在本批改动内修复，设计板同批同步并重建 press 快照：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R2-01 | P1 | `123-qsl-card.css`（`<720` 卡面）· `docs/design/modern/s9/style/page-specific.css` | 窄屏卡面「签名」区内容没隐藏：`.md-qslc-zone-body { display: none }` 被更具体的基础规则 `.md-qslc-zone[data-zone='sign'] .md-qslc-zone-body { display: flex }` 压过，390px 下签名线与「签名确认」留在卡面上并压住水印；设计板 `@media (max-width: 720px)` 同样被压过（只有 `#board[data-view='mobile']` 因 ID 权重正常）。判定：§3.4 / §3.9「只留区名…签名线隐藏」 | 产品与设计板 `<720` 规则同时点名签名区；e2e 改按区断言 `zoneBodies`（`<720` 四区全 `none`，≥720 为 `block ×3 + flex`） |
+| R2-02 | P2 | `pages/qsl_card/modern/labels.rs`（`zone_count_text`）· `data/i18n/{zh,en,es}/knowledge.json` · `pg_qsl_card.js` | 校样目录 01 计数复用 `common.zone`（原义是「第 N 区」）：中文碰巧读成 `4 区`，en / es 却渲染为 `Zone 4` / `Zona 4`，与「四个区」语义不符且不走复数 | 新增 `knowledge.qslc-zone-count`（zh `{} 个区`；en `{} zone(s)`；es `{} zona(s)`），改走 `tp`；设计板同步 `4 个区`；单测与 e2e 改键；`modern.md` / §10 同步 |
+| R2-03 | P2 | `123-qsl-card.css`（目录名称） | 目录在 720–1024 档仍是 3 列（已登记），`nowrap + ellipsis` 让 en @720、es @720–800 的第二项名称被截断 9–36px；e2e 没查 `.md-qslc-index-name` | `<1024` 起允许名称折行（`<720` 仍隐藏编号与计数）；e2e 两处宽度循环都加 `indexNameOverflow ≤ 1` |
+| R2-04 | P2 | `123-qsl-card.css`（卡面 stage） | 卡面 stage 缺设计板的上 8px / 下 2px 内距（≥720 为 0）：四角裁切线压在纸面上沿的边框上（设计板实测 `stage` 上内距 8px，产品 0） | `.md-qslc-stage` 补 `padding-top: 8px` / `padding-bottom: 2px`（`<720` 仍 `8px 4px 0`）；e2e 断言 tl 裁切线顶边在纸面上沿之上 ≥ 6px |
+| R2-05 | P3 | `123-qsl-card.css`（`<720` 必备说明 / 四关原文） | 字号用了 `--md-text-xs`（12px），设计板是 13px，未登记 | 改回 13px |
+| R2-06 | P3 | `123-qsl-card.css`（03 四关正文 / 脚注） | 正文左右内距、栏距与脚注左右用了 `--md-space-4`（16px），设计板是 18px；`<720` 正文底距 0（设计板 8px） | 改回 18px（间距阶梯没有 18，按原型保留字面值）；`<720` 补底距 8px |
+| R2-07 | P3 | `123-qsl-card.css`（02 必备脚注顶距） | 顶距 8px，设计板是外框 2px + 脚注自身 8px = 10px | 改 `--md-space-2-5`（10px） |
+| R2-08 | P3 | `pages/qsl_card/modern/page.rs` · `util.rs` | 首帧点击页头跳转的补跳只排一次 0ms 定时器；`Deferred` 在下一帧 rAF + 0ms 才挂载，补跳很容易先触发而落空（R-05 的路径不可靠） | 新增 `util::retry_on_frames`（按帧重试、上限 30 帧，固定上限不成无限等待），`page.rs` 改用它 |
+| R2-09 | P3 | `e2e/tests/qsl_card_modern.spec.ts` | 「04 页尾位置不入产品」的断言 `not.toContainText(前缀 + "04")` 永远成立（空洞断言）；且漏查目录截断与签名区内容 | 删空洞断言（由 3 行 / 3 链接 + 逐条名称断言兜住）；补 `zoneBodies`、`indexNameOverflow`、`trimTopGap` 断言 |
+| R2-10 | P3 | 设计板 / 文档 / press 快照 | §10 写的 `4 区`、25 + 16 词条，`modern.md` 写的 `14 / 16px`，设计板 `4 区` 与窄屏签名区都与修复后的实现不一致 | 同步 `page-specific.css` / `pg_qsl_card.js` / press 快照 / §10 / §11.1 / `modern.md` / `s9-product-copy-cleanup.md` / `docs/README.md` / `performance.md` |
+
+### 13.1 待办（提交前收口）
+
+- [x] `HAM_BUILD_MODE=agent cargo make check`：通过（fmt-check、全仓 clippy、全量单测 **4,245 passed** / 61 组、i18n / 知识库译文、check-ui / check-structure、readme-check、pixel-check、explanations-check、data-sync-check、press-check）。
+- [x] `HAM_BUILD_MODE=agent cargo make build-web` + `cargo make size-check`：通过（68 项预算内）；与 `check` 合起来覆盖 `cargo make ci` 的三项组成，只是分两次运行。
+- [x] `perf-budget.json` 基线与 `docs/engineering/performance.md` §5.1 / §5.2 已按第二轮 `build-web` + `size-check` 实测同步。
+- [ ] 全量 e2e：未跑（只跑受影响的 `qsl_card_modern.spec.ts`）；需要时由最终 `cargo make e2e` / `cargo make ci` 覆盖。
+
+### 13.2 第二轮验证记录（2027-01-01）
+
+- **静态守卫**：`i18n-pack` 重建（en / es 各 11,345 条）；`i18n-check`（三语 11,345 条、中文释义唯一）、`check-ui`、`check-structure`、`e2e-check`（542 条 journey 唯一命中）、`press-check`（185 份页面样式一致）通过；`cargo fmt --all --check` 通过。
+- **全量 check**：`HAM_BUILD_MODE=agent cargo make check` 通过（4m13s，exit=0；含全仓 clippy、全量单测 4,245 条、全部静态守卫）。
+- **编译与单测（定向）**：`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core qsl_card` **13 passed**；`cargo test -p ham-web-app qsl_card` **6 passed**。
+- **行为验证**：`E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/qsl_card_modern.spec.ts` **14 passed**（46.4s，含新增的按区显隐、目录不截断、裁切线偏移断言；三语 × 多档、原地切换语言、首帧分批与占位、5 组 axe、像素风冒烟）。
+- **体积**：`HAM_BUILD_MODE=agent cargo make build-web` + `size-check` 通过（68 项预算内）：主包 wasm raw **19,402,000 B** / br **3,690,969 B**（预算 3,698,000 B，余 7,031 B ≈ 0.19%）；样式表 br **195,231 B**（预算 197,000 B，余 1,769 B ≈ 0.90%）；JS 胶水 br **16,853 B**；`sw.js` br **5,318 B**；`decode-worker.js` br 2,896 B 不变。
+- **未运行**：全量 e2e；`cargo make ci` 未作为单条命令执行，但其组成（`check` / `build-web` / `size-check`）已分别在同一棵树上通过。

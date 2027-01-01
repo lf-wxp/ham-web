@@ -1,0 +1,955 @@
+/* ============================================================
+   QSL 卡片设计速查 /qsl-card（现代风 · CARD BRIEF 卡面校样单）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_qsl_card.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-qslc-*` 段，
+   以及 `docs/design/modern/s9-qsl-card-page-redesign.md`。
+
+   版式：页头（眉标 / 30px 标题 + 3 组派生计数 / 副标题 + 读法与跳转链接 +
+   校样章）→ 3 项校样目录 → 01 卡面剖面 + 02 必备信息（7:5 双栏）→
+   （首帧后）03 设计四关（05–08 竖轨 + 右侧读法）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的版式矩阵 / 数据契约 /
+   族级参考 / 04 页尾位置面板、页头签名徽标与设计期脚注不进产品页。
+
+   纸色是唯一颜色例外：卡面走 `tokens.css` 的 `--md-qslc-*` 六个 token，
+   不跟界面主题反转；其余层级、状态与动效仍用通用 token（--md-border /
+   --md-surface-2 / --md-accent / --md-fg-muted 等）。
+   断点归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`；
+   `<1024` 页头右栏（校样章）落到范围说明下方左对齐（共享仪器页页头规则）。
+   悬停呼应只在 `(hover: hover)` 下生效，`:has()` 缺失只少一条描边。
+   含汉字的小字 12px 起（`--md-text-xs`）；纯编号与英文微标签按设计字号。
+   ============================================================ */
+
+@layer components {
+  /* ---------- 页头 ---------- */
+  .md-qslc-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+    /* 校样章轻转 -2°：左右各留 4px 让旋转后的角落在页头内，不撑出横向溢出。 */
+    padding-inline: 4px;
+  }
+
+  .md-qslc-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--md-space-1-5);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-qslc-count > span {
+    white-space: nowrap;
+  }
+
+  .md-qslc-count i {
+    font-style: normal;
+  }
+
+  .md-qslc-scope {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 86ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-qslc-jump-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-height: 24px;
+    margin-inline-start: var(--md-space-3);
+    border-bottom: 1px solid var(--md-border-strong);
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  .md-qslc-jump-link:hover {
+    border-color: var(--md-accent);
+    color: var(--md-fg);
+  }
+
+  .md-qslc-jump-link:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-qslc-jump-ico {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 校样章：装饰性示意，`aria-hidden`，不承担读数。 */
+  .md-qslc-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 118px;
+    min-height: 128px;
+    padding: var(--md-space-2);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    box-shadow: var(--md-shadow-2);
+    text-align: center;
+    transform: rotate(-2deg);
+  }
+
+  .md-qslc-stamp-top {
+    color: var(--md-accent-ink);
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-stamp-mid {
+    margin: var(--md-space-1) 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: .04em;
+  }
+
+  .md-qslc-stamp-bottom {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+
+  /* ---------- 校样目录（3 项锚点） ---------- */
+  .md-qslc-index {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3-5);
+    padding: var(--md-space-2) var(--md-space-3-5);
+  }
+
+  .md-qslc-index-label {
+    flex: none;
+    color: var(--md-fg-muted);
+  }
+
+  .md-qslc-index-list {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    min-width: 0;
+  }
+
+  .md-qslc-index-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--md-r-sm);
+    color: var(--md-fg-muted);
+    text-decoration: none;
+    transition:
+      background-color var(--md-dur) var(--md-ease),
+      border-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  @media (hover: hover) {
+    .md-qslc-index-row:hover {
+      background-color: var(--md-surface-2);
+      color: var(--md-fg);
+    }
+  }
+
+  .md-qslc-index-row[data-on='1'] {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-fg);
+  }
+
+  .md-qslc-index-row:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-qslc-index-no {
+    flex: none;
+    color: var(--md-accent-ink);
+    font-size: 10px;
+  }
+
+  .md-qslc-index-name {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-qslc-index-count {
+    flex: none;
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 01 卡面剖面 + 02 必备信息（7:5 双栏） ---------- */
+  .md-qslc-map {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--md-space-3-5);
+    align-items: stretch;
+  }
+
+  .md-qslc-card,
+  .md-qslc-required,
+  .md-qslc-passes {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-margin-top: calc(var(--md-nav-h) + var(--md-space-3));
+    transition: border-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-qslc-card[data-on='1'],
+  .md-qslc-required[data-on='1'],
+  .md-qslc-passes[data-on='1'] {
+    border-color: var(--md-accent);
+  }
+
+  .md-qslc-card:focus-visible,
+  .md-qslc-required:focus-visible,
+  .md-qslc-passes:focus-visible {
+    outline: 2px dashed var(--md-blue);
+    outline-offset: 2px;
+  }
+
+  .md-qslc-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-3-5) var(--md-space-1);
+  }
+
+  /* 卡面上方刻度：21 根短线、每 5 根加高，只作印前校样母题。 */
+  .md-qslc-ruler {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-qslc-ruler-label {
+    flex: none;
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-ruler-ticks {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 8px;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-qslc-ruler-ticks i {
+    width: 1px;
+    height: 4px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-qslc-ruler-ticks i[data-major='1'] {
+    height: 7px;
+    background-color: var(--md-fg-muted);
+  }
+
+  .md-qslc-stage {
+    position: relative;
+    /* 上 8px / 下 2px 与设计板一致：裁切线落在纸面上沿之外，不压在纸面边框上。 */
+    padding-top: var(--md-space-2);
+    padding-bottom: var(--md-space-0-5);
+  }
+
+  .md-qslc-trim-mark {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid var(--md-qslc-line);
+  }
+
+  .md-qslc-trim-mark[data-corner='tl'] {
+    top: 0;
+    left: 0;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .md-qslc-trim-mark[data-corner='tr'] {
+    top: 0;
+    right: 0;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .md-qslc-trim-mark[data-corner='bl'] {
+    bottom: 8px;
+    left: 0;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .md-qslc-trim-mark[data-corner='br'] {
+    right: 0;
+    bottom: 8px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .md-qslc-fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+  }
+
+  /* 卡面纸底：140 : 89 横版，12px 点阵 + 右下 QSL 水印；纸色不跟界面主题反转。 */
+  .md-qslc-paper {
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      'call call'
+      'qso operator'
+      'sign sign';
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--md-space-2) var(--md-space-3-5);
+    width: 100%;
+    aspect-ratio: 140 / 89;
+    padding: var(--md-space-4) 18px;
+    border: 1px solid var(--md-qslc-line);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-qslc-paper);
+    background-image: radial-gradient(var(--md-qslc-dot) 1px, transparent 1px);
+    background-size: 12px 12px;
+    box-shadow: var(--md-shadow-2);
+    color: var(--md-qslc-ink);
+    overflow: hidden;
+  }
+
+  .md-qslc-ghost {
+    position: absolute;
+    right: 10px;
+    bottom: -10px;
+    color: var(--md-qslc-ghost);
+    font-family: var(--md-font-display);
+    font-size: clamp(54px, 9vw, 96px);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .md-qslc-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-width: 0;
+    padding: var(--md-space-2);
+    border: 1px dashed var(--md-qslc-line);
+    border-radius: var(--md-r-xs);
+  }
+
+  .md-qslc-zone[data-zone='call'] {
+    grid-area: call;
+  }
+
+  .md-qslc-zone[data-zone='qso'] {
+    grid-area: qso;
+  }
+
+  .md-qslc-zone[data-zone='operator'] {
+    grid-area: operator;
+  }
+
+  .md-qslc-zone[data-zone='sign'] {
+    grid-area: sign;
+  }
+
+  .md-qslc-zone-no {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-accent);
+    color: var(--md-accent-fg);
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .md-qslc-zone-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--md-space-2);
+    padding-right: 24px;
+  }
+
+  .md-qslc-zone-name {
+    color: var(--md-qslc-ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .md-qslc-zone-en {
+    color: var(--md-qslc-ink-soft);
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-zone-body {
+    margin-top: auto;
+  }
+
+  .md-qslc-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-qslc-cell {
+    flex: 1 1 46px;
+    min-width: 0;
+    padding: 0 2px 2px;
+    border-bottom: 1px solid var(--md-qslc-line);
+    color: var(--md-qslc-ink-soft);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .md-qslc-zone[data-zone='call'] .md-qslc-cell {
+    flex-basis: 96px;
+  }
+
+  .md-qslc-zone[data-zone='qso'] .md-qslc-cell {
+    flex-basis: 36px;
+  }
+
+  .md-qslc-zone[data-zone='operator'] .md-qslc-cell {
+    flex-basis: 52px;
+  }
+
+  .md-qslc-sign-line {
+    flex: 1;
+    border-bottom: 1px solid var(--md-qslc-ink-soft);
+    transform: translateY(-4px);
+  }
+
+  .md-qslc-zone[data-zone='sign'] {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+  }
+
+  .md-qslc-zone[data-zone='sign'] .md-qslc-zone-head {
+    position: absolute;
+    top: var(--md-space-2);
+    left: 10px;
+    padding-right: 0;
+  }
+
+  .md-qslc-zone[data-zone='sign'] .md-qslc-zone-en {
+    display: none;
+  }
+
+  .md-qslc-zone[data-zone='sign'] .md-qslc-zone-body {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    gap: var(--md-space-2);
+    margin-top: 24px;
+  }
+
+  .md-qslc-sign-note {
+    flex: none;
+    color: var(--md-qslc-ink-soft);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-qslc-caption {
+    width: 100%;
+    margin-top: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 02 必备信息：4 行图例（与卡面四区对应） ---------- */
+  .md-qslc-required .md-panel-body,
+  .md-qslc-passes .md-panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-qslc-req-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .md-qslc-req {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+    transition: background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-qslc-req:first-child {
+    border-top: 0;
+  }
+
+  @media (hover: hover) {
+    .md-qslc-req:hover {
+      background-color: var(--md-surface-2);
+    }
+  }
+
+  .md-qslc-req-no {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .md-qslc-req-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .md-qslc-req-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--md-space-2);
+  }
+
+  .md-qslc-req-head h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .md-qslc-req-en {
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-req p {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .md-qslc-req-where {
+    flex: none;
+    margin-left: auto;
+    padding: 2px var(--md-space-1);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-required .md-panel-foot {
+    /* 顶距 10px = 设计板脚注外框 2px + 脚注自身 8px。 */
+    padding: var(--md-space-2-5) var(--md-space-3-5) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* 指针悬停的呼应：只描边，不改变四个区的位置或内容。
+     不支持 :has() 的浏览器只是没有这条描边，布局与信息完全不变。 */
+  @media (hover: hover) {
+    .md-qslc-map:has(.md-qslc-req[data-zone='call']:hover) .md-qslc-zone[data-zone='call'], /* has-ok: 纯装饰呼应，缺失只少一条描边 */
+    .md-qslc-map:has(.md-qslc-req[data-zone='qso']:hover) .md-qslc-zone[data-zone='qso'], /* has-ok: 纯装饰呼应，缺失只少一条描边 */
+    .md-qslc-map:has(.md-qslc-req[data-zone='operator']:hover) .md-qslc-zone[data-zone='operator'], /* has-ok: 纯装饰呼应，缺失只少一条描边 */
+    .md-qslc-map:has(.md-qslc-req[data-zone='sign']:hover) .md-qslc-zone[data-zone='sign'] { /* has-ok: 纯装饰呼应，缺失只少一条描边 */
+      outline: 2px dashed var(--md-accent);
+      outline-offset: 3px;
+    }
+  }
+
+  /* ---------- 03 设计四关（05–08 竖轨 + 右侧读法） ---------- */
+  .md-qslc-passes-body {
+    display: grid;
+    /* 左右内距 / 栏距沿用设计板的 18px（间距阶梯没有 18，不取整成 16）。 */
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 18px;
+    padding: var(--md-space-3-5) 18px var(--md-space-2);
+  }
+
+  .md-qslc-passes-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-left: 18px;
+  }
+
+  .md-qslc-passes-list::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 4px;
+    width: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-qslc-pass {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px minmax(58px, auto) minmax(0, 1fr);
+    gap: var(--md-space-2);
+    align-items: start;
+    padding: var(--md-space-3) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-qslc-pass:first-child {
+    border-top: 0;
+  }
+
+  .md-qslc-pass::before {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: -18px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--md-accent);
+    border-radius: 50%;
+    background-color: var(--md-surface);
+  }
+
+  .md-qslc-pass-no {
+    padding-top: 2px;
+    color: var(--md-accent-ink);
+    font-size: 11px;
+  }
+
+  .md-qslc-pass-label b {
+    display: block;
+    font-size: 18px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .md-qslc-pass-label span {
+    display: block;
+    margin-top: 2px;
+    color: var(--md-fg-muted);
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .md-qslc-pass p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .md-qslc-passes-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--md-space-2);
+    padding-left: var(--md-space-4);
+    border-left: 1px solid var(--md-border);
+  }
+
+  .md-qslc-side-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .md-qslc-side-rule {
+    width: 32px;
+    height: 1px;
+    background-color: var(--md-accent);
+  }
+
+  .md-qslc-passes .md-panel-foot {
+    padding: 0 18px var(--md-space-3);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (width < 1024px) {
+    /* 校样章落在读法（第 4 行）之后，占第 5 行左对齐。 */
+    .md-qslc-page .md-page-head-actions {
+      grid-row: 5;
+    }
+
+    .md-qslc-head-side {
+      flex: 0 1 auto;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+
+    .md-qslc-index {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--md-space-1);
+    }
+
+    /* 3 列目录比设计板的 2 × 2 窄：更早放开折行，en / es 的「Essential information」
+       「Información esencial」不再被省略号截断。 */
+    .md-qslc-index-name {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .md-qslc-map {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 卡面随面板铺满整宽：刻度、纸面与图注同宽，窄屏只按 140:89 等比变高、不居中留白
+       （设计板 721–1024 档的 max-width: 760px 在 1200 版心下会在纸面两侧留出空隙，
+       刻度却仍是整宽，图例看起来没有占满父元素）。 */
+
+    .md-qslc-passes-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-qslc-passes-side {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: var(--md-space-3) 0 0;
+      border-top: 1px solid var(--md-border);
+      border-left: 0;
+    }
+  }
+
+  @media (width < 720px) {
+    /* 校样章退场：页头动作区一并收起，避免留下空行与额外上间距。 */
+    .md-qslc-page .md-page-head-actions {
+      display: none;
+    }
+
+    .md-qslc-index {
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-qslc-index-row {
+      justify-content: center;
+      padding: var(--md-space-2) var(--md-space-1);
+      text-align: center;
+    }
+
+    .md-qslc-index-no,
+    .md-qslc-index-count {
+      display: none;
+    }
+
+    .md-qslc-index-name {
+      overflow: visible;
+      font-size: var(--md-text-xs);
+      line-height: 1.35;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .md-qslc-map {
+      gap: var(--md-space-2);
+    }
+
+    .md-qslc-card-body {
+      padding: var(--md-space-2) var(--md-space-2) 0;
+    }
+
+    .md-qslc-stage {
+      padding: var(--md-space-2) var(--md-space-1) 0;
+    }
+
+    .md-qslc-paper {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+      min-height: 160px;
+      padding: var(--md-space-2);
+      gap: var(--md-space-1);
+    }
+
+    .md-qslc-zone {
+      gap: 2px;
+      padding: var(--md-space-1) var(--md-space-2);
+    }
+
+    /* 只留四个区名；签名区的基础规则（`.md-qslc-zone[data-zone='sign'] .md-qslc-zone-body`）
+       权重更高，必须同时点名，否则签名线与「签名确认」会留在窄屏卡面上。 */
+    .md-qslc-zone-body,
+    .md-qslc-zone[data-zone='sign'] .md-qslc-zone-body {
+      display: none;
+    }
+
+    .md-qslc-zone[data-zone='sign'] {
+      min-height: 34px;
+      height: 34px;
+    }
+
+    .md-qslc-zone-head {
+      padding-right: 18px;
+    }
+
+    .md-qslc-zone-name {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-qslc-zone-en {
+      display: none;
+    }
+
+    .md-qslc-zone-no {
+      top: var(--md-space-1);
+      right: var(--md-space-1);
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+    }
+
+    .md-qslc-caption {
+      margin-top: var(--md-space-1);
+    }
+
+    .md-qslc-required .md-panel-foot,
+    .md-qslc-passes .md-panel-foot {
+      display: none;
+    }
+
+    .md-qslc-req {
+      flex: none;
+      padding: var(--md-space-2) var(--md-space-3);
+    }
+
+    .md-qslc-req-where {
+      display: none;
+    }
+
+    .md-qslc-req-head h3 {
+      font-size: 14px;
+    }
+
+    .md-qslc-req p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .md-qslc-passes-body {
+      padding: var(--md-space-2) var(--md-space-3-5) var(--md-space-2);
+    }
+
+    .md-qslc-pass {
+      grid-template-columns: 28px minmax(46px, auto) minmax(0, 1fr);
+      gap: var(--md-space-1) var(--md-space-2);
+      padding: var(--md-space-2) 0;
+    }
+
+    .md-qslc-pass p {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .md-qslc-passes-side {
+      display: none;
+    }
+  }
+
+  @media (width < 480px) {
+    /* 面板头两行：标题占满第一行，口径落到第二行左对齐。 */
+    .md-qslc-page .md-panel-head-title {
+      flex: 1 1 100%;
+      margin-right: 0;
+    }
+
+    .md-qslc-page .md-panel-head-meta {
+      margin: 0;
+    }
+
+    .md-qslc-count {
+      white-space: normal;
+    }
+
+    .md-qslc-scope {
+      line-height: 1.55;
+    }
+
+    .md-qslc-jump-link {
+      margin-inline-start: 0;
+    }
+
+    .md-qslc-index-row {
+      padding: var(--md-space-2) 2px;
+    }
+
+    .md-qslc-paper {
+      /* 320px 宽度下 140:89 折出的高度不足 160px，长译文（es / en 区名）会挤出区框；
+         抬到 168px 只影响 320–327px，360px 以上仍由 140:89 决定高度。 */
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 168px;
+    }
+
+    .md-qslc-zone-name {
+      font-size: 13px;
+    }
+
+    .md-qslc-pass-label b {
+      font-size: 17px;
+    }
+  }
+}

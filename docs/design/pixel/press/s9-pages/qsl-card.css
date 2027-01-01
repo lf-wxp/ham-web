@@ -831,7 +831,20 @@
 .s9-qslc-layouts-foot { padding: 0 14px 12px; }
 
 @media (max-width: 1024px) {
+.s9-qslc-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
 .s9-qslc-title { font-size: 34px; }
+
+.s9-qslc-head-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
 
 .s9-qslc-index {
     flex-direction: column;
@@ -842,10 +855,6 @@
 .s9-qslc-index-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .s9-qslc-map { grid-template-columns: minmax(0, 1fr); }
-
-.s9-qslc-paper { max-width: 760px; }
-
-.s9-qslc-caption { max-width: 760px; }
 
 .s9-qslc-passes-body { grid-template-columns: minmax(0, 1fr); }
 
@@ -920,6 +929,8 @@
 .s9-qslc-zone { gap: 2px; padding: 4px 8px; }
 
 .s9-qslc-zone-body { display: none; }
+
+.s9-qslc-zone[data-zone='sign'] .s9-qslc-zone-body { display: none; }
 
 .s9-qslc-zone[data-zone='sign'] {
     min-height: 34px;

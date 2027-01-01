@@ -129,7 +129,7 @@ S9.B.pg_qsl_card = () => {
   </div>`;
 
   const indexRows = [
-    ['qslc-card', '01', '卡面剖面', `${zones.length} 区`],
+    ['qslc-card', '01', '卡面剖面', `${zones.length} 个区`],
     ['qslc-required', '02', '必备信息', `${required.length} 项`],
     ['qslc-passes', '03', '设计四关', `${tips.length} 条`],
     ['qslc-after', '04', '页尾位置', '2 块'],

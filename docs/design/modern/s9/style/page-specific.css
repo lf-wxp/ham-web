@@ -87453,7 +87453,19 @@ html[data-theme='light'] .s9-rvw-stamp {
 .s9-qslc-family .s9-ds-badge { white-space: nowrap; }
 
 @media (max-width: 1024px) {
+  /* 页头与产品页共享仪器页规则同步：≤1024 纵排，校样章落到读法之后左对齐。 */
+  .s9-qslc-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
   .s9-qslc-title { font-size: 34px; }
+  .s9-qslc-head-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
   .s9-qslc-index {
     flex-direction: column;
     align-items: stretch;
@@ -87461,8 +87473,7 @@ html[data-theme='light'] .s9-rvw-stamp {
   }
   .s9-qslc-index-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .s9-qslc-map { grid-template-columns: minmax(0, 1fr); }
-  .s9-qslc-paper { max-width: 760px; }
-  .s9-qslc-caption { max-width: 760px; }
+  /* 卡面铺满面板整宽、按 140:89 等比变高（不再限宽 760，避免图例居中留白而刻度整宽）。 */
   .s9-qslc-passes-body { grid-template-columns: minmax(0, 1fr); }
   .s9-qslc-passes-side {
     flex-direction: column;
@@ -87517,7 +87528,10 @@ html[data-theme='light'] .s9-rvw-stamp {
     gap: 4px;
   }
   .s9-qslc-zone { gap: 2px; padding: 4px 8px; }
-  .s9-qslc-zone-body { display: none; }
+  /* 签名区基础规则（`.s9-qslc-zone[data-zone='sign'] .s9-qslc-zone-body`）权重更高，
+     必须同时点名，窄屏才真的只留区名。 */
+  .s9-qslc-zone-body,
+  .s9-qslc-zone[data-zone='sign'] .s9-qslc-zone-body { display: none; }
   .s9-qslc-zone[data-zone='sign'] {
     min-height: 34px;
     height: 34px;
