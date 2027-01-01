@@ -247,17 +247,25 @@ S9.EV_MONTHS = Array.from({ length: 12 }, (_, i) => {
   };
 });
 
-S9.EV_QUARTERS = [1, 2, 3, 4].map((q) => {
-  const items = S9.EV_SCHEDULE.filter(e => e.quarter === q);
-  return {
-    q,
-    label: `Q${q}`,
-    from: (q - 1) * 3 + 1,
-    to: q * 3,
-    items,
-    years: [...new Set(items.map(e => e.next.year))].join(' / '),
-  };
-});
+/* 按 S9.EV_SCHEDULE 的日期顺序切成连续季度段：季度只按下一届所在月份分组，
+   但季度段本身保持时间顺序；跨年时可能出现多个同名季度段（如 2027 Q3 与 2028 Q3）。
+   不能固定按 Q1–Q4 重排，否则下一届落到次年的 Q1 会排到本年 Q2–Q4 前面。 */
+S9.EV_QUARTERS = S9.EV_SCHEDULE.reduce((groups, e) => {
+  const last = groups[groups.length - 1];
+  if (last && last.q === e.quarter) {
+    last.items.push(e);
+  } else {
+    groups.push({ q: e.quarter, items: [e] });
+  }
+  return groups;
+}, []).map(({ q, items }) => ({
+  q,
+  label: `Q${q}`,
+  from: (q - 1) * 3 + 1,
+  to: q * 3,
+  items,
+  years: [...new Set(items.map(e => e.next.year))].join(' / '),
+}));
 
 S9.EV_COUNT = {
   events: S9.EV_EVENTS.length,
@@ -449,15 +457,18 @@ S9.B.pg_events = () => {
     </div>
     <div class="s9-ev-ledger-foot">
       ${F.note('日期为每年常见安排（多在周末，逐年浮动），以主办方公告为准；「加入提醒」会把开始时间写入倒计时，到期通过浏览器通知提醒。')}
-      ${F.note(`季度只按「下一届所在月」分组（Q1 1–3 / Q2 4–6 / Q3 7–9 / Q4 10–12）；组内仍按日期升序。十场在快照日全部落到 ${next.next.year} 年，是「下一届」口径，不是把 2026 年已过场次删掉。`)}
+      ${F.note(`季度按下一届所在月份分成 Q1–Q4，并按下一届开始时间依次排列（跨年时季度标可再次出现）；组内按日期升序。十场在快照日全部落到 ${next.next.year} 年，是「下一届」口径，不是把 2026 年已过场次删掉。`)}
     </div>
   `, { className: 's9-ev-ledger', attrs: `aria-labelledby="ev-ledger-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 活动账本 / EVENT LEDGER', `${C.events} 场 · 按下一届开始时间 · 官网 ${C.sources} · 加入提醒 ${C.events}`) })}`;
 
   /* ---------- 03 流星窗口 ---------- */
-  const skyMarkers = S9.EV_METEORS.filter(m => !m.passed)
+  /* 30 天标尺只标峰值未过且在 30 天内（非 passed）的场次；正在活动、峰值在窗口外的
+     场次只留在时刻表里，不钉到标尺 100%。 */
+  const skyDots = S9.EV_METEORS.filter(m => !m.passed && m.days <= 30);
+  const skyMarkers = skyDots
     .map((m) => `<i class="s9-ev-sky-dot" style="left:${(m.days / 30 * 100).toFixed(2)}%" title="${escText(m.name)}：${m.days} 天后"></i>`)
     .join('');
-  const skyLegend = S9.EV_METEORS.filter(m => !m.passed)
+  const skyLegend = skyDots
     .map(m => `<span><b class="s9-mono">${S9.evMonthDay(m.peak[0], m.peak[1])}</b>${escText(m.name)}<i class="s9-mono">${m.days} 天后</i></span>`)
     .join('');
   const passed = S9.EV_METEORS.filter(m => m.passed)

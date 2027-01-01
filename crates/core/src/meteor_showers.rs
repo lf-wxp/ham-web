@@ -649,6 +649,62 @@ pub fn timetable(today: (i32, u32, u32), within_days: i64) -> Vec<TimetableEntry
   out
 }
 
+/// 从 `today` 起 `days` 天后的 UTC 日期（「30 天窗口」的右端）。
+///
+/// `today` 不是真实日期或 `days <= 0` 时原样返回，不 panic。
+#[must_use]
+pub fn window_end(today: (i32, u32, u32), days: i64) -> (i32, u32, u32) {
+  if !is_valid_date(today) || days <= 0 {
+    return today;
+  }
+  let (mut y, mut m, mut d) = today;
+  let mut left = days;
+  while left > 0 {
+    let room = i64::from(days_in_month(y, m) - d);
+    if left <= room {
+      d += left as u32;
+      break;
+    }
+    left -= room + 1;
+    d = 1;
+    m += 1;
+    if m > 12 {
+      m = 1;
+      y += 1;
+    }
+  }
+  (y, m, d)
+}
+
+/// 窗口内 ZHR 条满格所按的最大 ZHR（只取有数值的场次；没有数值时为 0）。
+#[must_use]
+pub fn zhr_max(entries: &[TimetableEntry]) -> f64 {
+  entries
+    .iter()
+    .filter_map(|e| e.shower.zhr)
+    .filter(|z| z.is_finite() && *z > 0.0)
+    .fold(0.0_f64, f64::max)
+}
+
+/// 30 天标尺上要画的「即将到峰值」场次：峰值未过且在 `within_days` 天内。
+///
+/// 正在活动但峰值还在窗口外的场次（例如南金牛座 9 月活动、11 月峰值）仍留在时刻表里，
+/// 但不落到标尺与图例上，避免把窗口外的峰值钉在标尺末端。
+#[must_use]
+pub fn upcoming_in_window(entries: &[TimetableEntry], within_days: i64) -> Vec<TimetableEntry> {
+  entries
+    .iter()
+    .filter(|e| !e.peak_passed && (0..=within_days).contains(&e.days))
+    .copied()
+    .collect()
+}
+
+/// 峰值已过但仍在活动期的场次（保持 `timetable` 的顺序）。
+#[must_use]
+pub fn passed_peak(entries: &[TimetableEntry]) -> Vec<TimetableEntry> {
+  entries.iter().filter(|e| e.peak_passed).copied().collect()
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -845,5 +901,67 @@ mod tests {
     for bad in [(2026, 0, 12), (2026, 13, 1), (2026, 2, 30), (2026, 6, 0)] {
       assert!(timetable(bad, WINDOW_DAYS).is_empty(), "{bad:?}");
     }
+  }
+
+  #[test]
+  fn window_end_advances_across_months_and_leap_days() {
+    assert_eq!(window_end((2026, 12, 12), 30), (2027, 1, 11));
+    assert_eq!(window_end((2026, 12, 12), 0), (2026, 12, 12));
+    assert_eq!(window_end((2026, 12, 12), -5), (2026, 12, 12));
+    assert_eq!(window_end((2026, 12, 31), 1), (2027, 1, 1));
+    assert_eq!(window_end((2028, 2, 28), 1), (2028, 2, 29));
+    assert_eq!(window_end((2028, 2, 28), 2), (2028, 3, 1));
+    assert_eq!(window_end((2027, 2, 28), 1), (2027, 3, 1));
+    assert_eq!(
+      window_end((2026, 2, 30), 30),
+      (2026, 2, 30),
+      "非法日期原样返回"
+    );
+  }
+
+  #[test]
+  fn upcoming_in_window_excludes_active_showers_peaking_past_the_window() {
+    // 2026-09-20：南金牛座已进入活动期（到 11/20），但峰值 11/5 还在 46 天后；
+    // 30 天窗口到 10/20，标尺不能把它钉在 100%。
+    let rows = timetable((2026, 9, 20), WINDOW_DAYS);
+    let upcoming = upcoming_in_window(&rows, WINDOW_DAYS);
+    assert_eq!(upcoming.len(), 4);
+    assert!(
+      upcoming
+        .iter()
+        .all(|e| !e.peak_passed && e.days <= WINDOW_DAYS)
+    );
+    assert!(upcoming.iter().all(|e| e.shower.code != "STA"));
+    assert!(
+      rows
+        .iter()
+        .any(|e| e.shower.code == "STA" && !e.peak_passed && e.days == 46),
+      "南金牛座仍在时刻表里，只是不落到 30 天标尺"
+    );
+    let snapshot = timetable((2026, 12, 12), WINDOW_DAYS);
+    assert_eq!(upcoming_in_window(&snapshot, WINDOW_DAYS).len(), 4);
+    assert_eq!(passed_peak(&snapshot).len(), 3);
+    assert!(upcoming_in_window(&[], WINDOW_DAYS).is_empty());
+  }
+
+  #[test]
+  fn timetable_on_2026_03_01_is_empty() {
+    // 后发座活动期到 1/30，半人马座 α 到 2/20；四月天琴座 4/14 才开始、峰值 4/22。
+    // 3 月 1 日既无正在活动的场次，下一峰值也在 30 天窗口之外。
+    assert!(
+      timetable((2026, 3, 1), WINDOW_DAYS).is_empty(),
+      "2026-03-01 流星窗口应为空"
+    );
+  }
+
+  #[test]
+  fn zhr_max_takes_the_largest_value_in_the_window() {
+    let rows = timetable((2026, 12, 12), WINDOW_DAYS);
+    assert_eq!(rows.len(), 7);
+    assert_eq!(zhr_max(&rows), 150.0, "快照窗口满格是双子座的 150");
+    assert_eq!(zhr_max(&[]), 0.0);
+    // 8 月窗口的最大值是英仙座（PER）的 100。
+    let august = timetable((2026, 8, 10), WINDOW_DAYS);
+    assert_eq!(zhr_max(&august), 100.0);
   }
 }

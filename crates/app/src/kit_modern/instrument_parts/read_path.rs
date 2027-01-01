@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::TextValue;
 
 /// 编号、界面词条键、编号色相。只有文字随语言变化。
 pub type ReadPathItem = (&'static str, &'static str, &'static str);
@@ -30,8 +31,12 @@ pub enum ReadPath {
 }
 
 /// 只提示阅读顺序，不提供跳转；窄屏收起可见标签时保留列表的无障碍名。
+///
+/// 默认可见标签为 `knowledge.pol-readpath-label`；页面需要沿用其它读法标签时用 `label` 覆盖
+/// （仍走 `TextValue::i18n`，切语言同步）。
 #[component]
-pub fn ModernReadPath(path: ReadPath) -> impl IntoView {
+pub fn ModernReadPath(path: ReadPath, #[prop(optional)] label: Option<TextValue>) -> impl IntoView {
+  let label = label.unwrap_or_else(|| TextValue::i18n("knowledge.pol-readpath-label"));
   let aria = move || match path {
     ReadPath::TwoSteps(_)
     | ReadPath::Steps(_)
@@ -68,7 +73,7 @@ pub fn ModernReadPath(path: ReadPath) -> impl IntoView {
   view! {
     <div class="md-readpath" data-variant=variant role="list" aria-label=aria>
       <span class="md-readpath-label md-mono" aria-hidden="true">
-        {move || t("knowledge.pol-readpath-label")}
+        {move || label.get()}
       </span>
       {items
         .into_iter()

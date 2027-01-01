@@ -3,9 +3,11 @@
 > **性质**：**设计提案 + 设计板落地**。描述 `/events` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_events`（`docs/design/modern/s9/src/pages/pg_events.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ev-*` 段 +
 > `docs/design/modern/s9/src/core.js` 的 `OVR-/events` + `docs/design/modern/s9/src/constants.js` 的提升登记 +
-> `docs/design/modern/s9/src/runtime/actions.js` 的 `ev-remind` 动作），**产品页未改**
-> （`crates/app/src/pages/events.rs` 仍是「页头 + 全年活动 + 流星雨时刻表 + 追踪 DX 远征与竞赛」；像素风与现代风同样未改）。
-> **功能基线**：`crates/app/src/pages/events.rs` 与 `crates/core/src/events.rs` 的**现行全部功能**——页头标题
+> `docs/design/modern/s9/src/runtime/actions.js` 的 `ev-remind` 动作）；**2027-01-01 已现代风落地**
+> （`crates/app/src/pages/events/modern/` + `crates/app/style/modern/kit/127-events.css` +
+> `ham_web_core::events` / `meteor_showers` 派生；像素风保留旧版 `crates/app/src/pages/events/pixel.rs` 的
+> 「页头 + 全年活动 + 流星雨时刻表 + 追踪 DX 远征与竞赛」，见 §11）。
+> **功能基线**：像素风 `crates/app/src/pages/events/pixel.rs` 与 `crates/core/src/events.rs` 的**现行全部功能**——页头标题
 > 「活动日历」/ 副标题「展会 · 火腿节 · 年度通联活动」/ 两枚页头按钮「竞赛日历」「我的倒计时」；
 > `HAM_EVENTS` 的 **10 场 × 8 字段**（名称 / 类别 / 月 / 日 / 持续 / 地点 / 官网 / 简介）按 `next_start` 排序；
 > 区块标题「全年活动（按下一届开始时间排序）」与日期脚注；每场「官网」（3 场有）/「加入提醒」（10 场）；
@@ -19,7 +21,7 @@
 > `core.js` 的 `S9.ROUTE_DATA_OVERRIDES` 增加 `/events` 契约。落板时运行时 `S9.pages` 为 **198** 张，本板序号 **149 / 198**；页面级 / 骨架计数随并行落板变化，
 > 最终以 `S9.PAGE_LEVEL_COUNT` / `S9.SKELETON_COUNT` 为准。落板方式见 §8，验收见 §8.3 与 §9。
 > **不适用范围**：`crates/app/` 的现代风 / 像素风规范（`docs/ui/*.md`）。本文只描述 S9 设计；产品如何按 token 重写、
-> 像素风是否同步，由后续产品决策。**本次没有修改任何真实页面、脚本、数据或产品样式。**
+> 像素风是否同步，由后续产品决策。设计板落板当时没有修改真实页面、脚本、数据或产品样式；**2027-01-01 现代风已按 §11 落地**，像素风保留旧版。
 
 ---
 
@@ -188,7 +190,7 @@
 | 3 条相关主题 | **外壳原文** | `related::RELATED` |
 | 下一场闸门 / D-44 | **呈现派生** | 由排序第一条与快照日期差算；不新增日期字段 |
 | 12 个月轨道 / 空月 / 月份计数 | **呈现派生** | 由十场下一届月份落位；空月保留 |
-| 季度分组 | **呈现派生** | Q1–Q4 只按下一届所在月，组内仍按日期升序 |
+| 季度分组 | **呈现派生** | 按下一届所在月分成连续的 Q1–Q4 季度段，季度段按日期顺序排列（跨年可重复同名季度），组内按日期升序 |
 | 30 天标尺 / 峰值标记 | **呈现派生** | 由 7 行的峰值与天数落位 |
 | ZHR 条 | **呈现派生** | 只按本窗最大 150 线性缩放，不是概率或可见数量 |
 | 页头计数 / 类别计数 | **呈现派生** | 取真实集合长度与字段值 |
@@ -316,7 +318,7 @@
 ### 3.4 02 活动账本
 
 - 区块标题保留旧文案「全年活动（按下一届开始时间排序）」，放在账本头的 kicker；面板标题改成「02 活动账本」。
-- 季度头：`Q1` / `2027 · 1–3 月` / `1 场`；Q2 5、Q3 3、Q4 1。季度是呈现分组，不改变组内日期升序。
+- 季度头：`Q1` / `2027 · 1–3 月` / `1 场`；Q2 5、Q3 3、Q4 1。季度按排程日期顺序切成连续段（跨年时 Q1 会落到 Q4 之后，同名季度段可再次出现），组内按日期升序；快照日十场都在 2027 年故仍为 Q1–Q4。
 - 每行结构：
   - 左：日期章（年 / 月 / 日 / 英文月缩写；第一行加 `D-44`）。
   - 中：名称 + 类别标签 + 第一行「下一场」旗；`持续 N 天` / `地点 …`；简介。
@@ -325,7 +327,7 @@
 - 「加入提醒」的 `aria-label` 带活动名（`加入提醒：冬季野外设台日`），十个按钮可区分；可见文字仍是旧页的「加入提醒」。
 - 官网按钮只出现在 Dayton / HAM RADIO / 东京 Ham Fair；其余 7 场没有按钮，也不写「无官网」假状态。
 - 操作列在桌面宽 116px，按钮 30px 高；≤900 移到正文下，横向排列；≤720 单列全宽。
-- 脚注保留旧页日期原文；第二行解释季度分组与「快照日十场都落到 2027 年」的口径。
+- 脚注保留旧页日期原文；第二行解释季度分组按下一届日期顺序切段。
 - 点击「加入提醒」：设计板只弹 Toast「已把「…」加入倒计时提醒 · 板内演示」+ 1.8s 按钮描边反馈；
   产品写 `countdowns`（标题「活动：名称」，目标为下一届开始日 UTC 零点），Toast 原文
   「已把「…」加入倒计时提醒」。**产品没有去重**：重复点击会写两条，本设计不改变这个行为。
@@ -344,7 +346,7 @@
 | 峰值今天 | days = 0 → 「峰值今天（M/D）」 | `peak_text` |
 | ZHR 可变 | 无值 → 「ZHR 可变」；本窗 7 场都有值 | `peak_text` |
 
-- 夜窗标尺：0–30 天，四枚金色峰值针（2 / 10 / 11 / 22 天）；10 与 11 天相邻，针会靠得很近，图例逐条列出日期 / 名称 / 天数。
+- 夜窗标尺：0–30 天，四枚金色峰值针（2 / 10 / 11 / 22 天）；10 与 11 天相邻，针会靠得很近，图例逐条列出日期 / 名称 / 天数。标尺与图例只落峰值未过且在 30 天内的场次；正在活动但峰值在窗口外的场次（如 2026-09-20 的南金牛座 46 天后）只留在时刻表，不钉到 100% 或列入图例。
 - 已过峰值三场单列在虚线框里，标「已过峰值 · 仍在活动」；表格里仍写「峰值已过」（与旧页文案一致），不再与四场「N 天后」混排。
 - 七行字段：序号 / 中文名 + IMO 英文名 + 正在活动 / 峰值日期 + 状态 / ZHR 数值 + 条。
 - ZHR 条：满格 = 本窗最大 150；双子座满格、象限仪座约 53%、小熊座 / 船尾座 6.7%、长蛇座 4.7%、后发座 / 麒麟座 2%。
@@ -503,7 +505,7 @@
 | `--gold` / `--gold-ink` | 现在 / 下一场；`D-44`；峰值针；下一场旗 | 只编码时间标记 |
 | `--green` | 正在活动（5 场流星） | 只编码状态，不表示推荐 |
 | `--muted` | 次级说明、日期、单位 | 与背景保持 4.5:1；中文 ≥12px |
-| `--screen-bg` / `--screen-grid` | 流星夜窗 | 只服务 03；亮色主题也保持深色屏 |
+| `--screen-bg` / `--screen-grid` | 流星夜窗 | 只服务 03；跟仪器屏 token，浅色主题是冷灰屏 `#e7edf7`，深色主题是近黑屏 |
 | `--line` / `--line-strong` | 面板、表格、分隔 | 不承载语义 |
 
 没有字面色值；所有颜色取 `docs/design/modern/s9/style/tokens.css`。颜色从不单独承载语义：类别、时间、状态都有文字标签。
@@ -650,8 +652,8 @@
 | `docs/README.md` | 活动日历页重设计方案条目同步为「下一场闸门 + 类别计数 + 四步读法 / 30 天流星窗口 / 六个追踪入口 / 页尾 0 自测」 |
 | `docs/design/modern/s9-events-page-redesign.md` | 本文件 |
 
-**未改**：`crates/app/src/pages/events.rs`、`crates/core/src/events.rs`、`crates/core/src/meteor_showers.rs`、
-产品 CSS / i18n / 存储 / 搜索代码；没有新增依赖，没有改产品路由。
+**落板当时未改**：`crates/app/src/pages/events.rs`（其后已拆成 `pages/events/`）、`crates/core/src/events.rs`、`crates/core/src/meteor_showers.rs`、
+产品 CSS / i18n / 存储 / 搜索代码；没有新增依赖，没有改产品路由。产品落地见 §11。
 
 ### 8.2 落板口径
 
@@ -794,3 +796,56 @@
 | 流星脚注 | 峰值日只对 2026 年精确（峰值由太阳黄经决定，换年会差一天上下）；ZHR 是近年观测的典型值，「可变」表示历史上偶有爆发。数据来源：International Meteor Organization（IMO）– www.imo.net。 |
 | 追踪标题 | 追踪 DX 远征与竞赛 |
 | 相关主题 | 相关主题 |
+
+
+<a id="landing"></a>
+## 11. 产品落地记录（2027-01-01）
+
+现代风 `/events` 已按本方案落成 S9「年度活动年鉴」（ANNUAL ALMANAC）：页头（眉标 `OPERATING / ANNUAL ALMANAC` / 标题 + 等宽后缀 `EVENT CALENDAR` / 5 组派生计数 `10 场活动 · 2 类活动 · 7 个月有活动 · 7 场流星雨 · 6 个延伸入口` / 副标题 / 范围说明 / 读法四步 / 两枚站内动作 + 360px 下一场闸门）→ 01 年度轨道 → 02 活动账本（Q1–Q4 + 十行）→ 03 流星窗口（30 天夜窗 + 七行 ZHR 条）→ 04 追踪入口（六张编号卡）。像素风保留旧版三块卡片（`pages/events/pixel.rs`）。
+
+- **页面拆分**：`crates/app/src/pages/events.rs` 拆成 `pages/events/mod.rs` / `pixel.rs` + `modern/` 14 个文件（`mod.rs` / `page.rs` / `head.rs` / `gate.rs` / `rail_panel.rs` / `ledger_panel.rs` / `event_row.rs` / `meteor_panel.rs` / `sky_window.rs` / `meteor_row.rs` / `follow_panel.rs` / `follow_card.rs` / `labels.rs` / `tests.rs`；读法条改用共享 `ModernReadPath`）。`TRACKING_LINKS` 提到 `pages/events/mod.rs` 两套皮肤共用；两套都渲染 core 中文原文，`EventsPage` 挂一次 `use_knowledge_i18n()`。
+- **core 派生**：`ham_web_core::events` 增加 `EVENT_RAIL_SHORTS` / `MONTH_ABBRS` / `kind_tone` / `month_abbr` / `quarter_of` / `days_between` / `utc_day_start_ms` / `ScheduledEvent` / `schedule` / `QuarterGroup` / `quarter_groups` / `RailMonth` / `rail_months` / `month_offset` / `kind_counts` / `source_count` / `active_month_count`（按轨道 12 格计）与 9 条单测；`ham_web_core::meteor_showers` 增加 `window_end` / `zhr_max` / `upcoming_in_window` / `passed_peak` 与 3 条单测。排序、D-day、月度轨道、季度分组、窗口端点、标尺场次与 ZHR 满格全部由 core 纯函数派生。
+- **面板内距**：01 年度轨道与 04 追踪入口走 `ModernPanel` 默认正文内距（14px，不写 `flush`）；02 活动账本与 03 流星窗口用 `flush=true`（整宽账本行 / 季度头 / 列头与分隔线，行与脚注各自带 14px 内距）；脚注走 `ModernPanelFoot`（轨道用 `Divided`，账本 / 流星两段默认脚注放在自带的 8px 顶距 + 顶部分隔线容器里）。
+- **页头与闸门**：`ModernInstrumentHead` 承载眉标 / 标题 / 等宽后缀 `EVENT CALENDAR` / 5 组派生计数（`10 场活动`、`2 类活动`、`7 个月有活动`、`7 场流星雨`（复用 `knowledge.ms-shower-count`）、`6 个延伸入口`）/ 副标题（沿用 `knowledge.conventions-ham-fests-annual`）；范围说明改写为读者语言并写明分工路径（`/contest-calendar`、`/countdown`、`/dxpedition`、`/iota`、`/portable`、`/most-wanted`）；四步读法走共享 `ModernReadPath`（`ReadPath::FourSteps(READPATH)`，`role="list"` + `knowledge.fl-readpath-aria`；可见标签仍用 `knowledge.aa-label-read`「读法」，经共享组件新增的可选 `label` 传入；本页只覆盖胶囊圆角）；两枚站内动作（竞赛日历 / 我的倒计时）；右栏 360px 闸门取 `next_event(today)`：`D-44`（复用 `knowledge.ct-gate-d-minus`）、`2027 年 1 月`、`01 / 25`、活动名、类别 / 地点 / 持续、12 格月轨（现在金 / 下一场橙）、`2026-12 → 2027-01` / 按 UTC 日期差、读者向脚注；`role="group"` 的读屏名写全日期、活动名与天数（当天写「就是今天」）。`<1024` 纵排且闸门铺满整宽。
+- **01 年度轨道**：类别计数（`event_kind` 经知识库词典）+ `现在 … · 下一场 …` 读数 + 12 个月份格（12 / 6 / 4 / 2 列；空月保留 `—`；现在 / 下一场金边；chip 短名 + `NEXT`，短名经 `SHORT_ENTRIES` 映射三语词条，`东京` 复用 `common.tokyo`；每格 `aria-label` 写全年月 + 全部活动名 / 无活动 + 现在）+ 图例 + 脚注。月度格与季度头的条目数用新词条 `knowledge.ev-event-count`（zh `共 {} 场`，避免与 `knowledge.ct-quarter-count` 的 `{} 场` 中文释义冲突）。
+- **02 活动账本**：导语 + 按下一届日期连续的季度段（季度头 `Q1` / `2027 · 1–3 月` / `共 N 场`；跨年时下一场所在的 Q2/Q3 会排到 Q1 2028 之前，同名季度段可再次出现）+ 十行；日期章视觉拆年 / `MM / DD` / `JAN`、读屏 `common.entry` 写全日期，下一场（全局日期第一行）加 `D-N` 与「下一场」旗；名称 / 类别 / 持续 / 举办地 / 简介逐条列出；官网仅 3 场（`aria-label` 带活动名与「在新窗口打开」），加入提醒 10 场（`aria-label` 带活动名；点击写 `/countdown`，标题「活动：名称」，目标为下一届开始日 UTC 零点，成功 Toast，按钮描边转绿 1.8 秒后复位，不去重）；脚注保留日期原文并加季度分组口径（按下一届日期顺序分段、跨年可重复季度标）。`<900` 操作移到正文下、`<720` 单列、`<480` 内距 12px。
+- **03 流星窗口**：导语 + 30 天夜窗（`窗口 · 30 天`、`2026-12-12 → 2027-01-11`、`现在` / `+30`、四枚金色峰值针、即将到峰值图例 `role="list"`、已过峰值虚线框）+ 列头（`<900` 收起）+ 七行（序号、译名 + IMO 英文名（译名与英文名写法相同则不重复，与旧页同口径）+「正在活动」、峰值日期 + 状态与 `sr-only` 完整读屏句、`ZHR 数值` + 条；标尺与 `即将到峰值` 图例只取 `upcoming_in_window(rows, WINDOW_DAYS)`（峰值未过且 30 天内），正在活动但峰值在窗口外的场次只留表格；ZHR 满格按 `zhr_max(rows)`（快照为 150，随窗口变化），已过峰值条转灰；空窗口显示固定空句；脚注保留 IMO 署名 + 窗口 / ZHR 条口径；`<900` 两行、`<720` 三行。
+- **04 追踪入口**：六张编号卡（01–06，名称 / 说明经知识库词典），`aria-label="打开…"`，真实站内路径；面板默认正文内距（导语不再另写左右 padding）；3 / 2 / 1 列。
+- **页尾**：设计板的 05 页尾（自测 0 / 相关 3 / 溯源缺席）与版式 / 数据契约 / 改版 / 族级面板、页头签名徽标、脚注里的设计期说明都不进产品；页尾「相关主题 3 条」由路由外壳追加，`/events` 无自测块（与旧页一致）。范围说明、日期脚注与 IMO 署名保留。
+- **占位实测**：`Deferred` 占位 02 `76rem`（1,216px）/ 03 `47rem`（752px）/ 04 `14rem`（224px），低于三语 × 9 档（1440–1024–900–720–640–480–390–360–320px）实测下限 1,255 / 766 / 236px（en / es 用合并知识库词典）；记录见 [performance.md](../../engineering/performance.md#deferred-占位高度) §2。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernCountSpans`（经 `InstrumentCounts::Groups`）/ `Deferred` / `core_text_tracked` / `TextValue` 与既有词条（`knowledge.event-calendar`、`knowledge.conventions-ham-fests-annual`、`knowledge.events-all-year-sorted`、`knowledge.meteor-showers-title`、`knowledge.imo-source`、`knowledge.dates-follow-the-usual`、`knowledge.peak-dates-are-accurate-only`、`knowledge.no-meteor-showers-in-window`、`knowledge.active-now`、`knowledge.zhr-value`、`knowledge.zhr-variable`、`knowledge.peak-in-days`、`knowledge.peak-today`、`knowledge.peak-passed`、`knowledge.month-day`、`knowledge.1-day`、`knowledge.website`、`contest.add-reminder`、`knowledge.event`、`contest.added-to-countdown-reminders`、`contest.my-countdowns`、`shell.contest-calendar`、`common.days`、`common.entry`、`common.tokyo`、`radio.now`、`exam.in-days`、`knowledge.ct-gate-d-minus`、`knowledge.ct-next-flag`、`knowledge.qcode-alias-sep`、`knowledge.ms-shower-count`、`learning.exam-schedule-count-next`、`log.labels-qsos-pages`、`knowledge.pol-readpath-label`、`knowledge.fl-readpath-aria`）；新增 62 条三语 `knowledge.ev-*` 词条（原 63 条中删除了不再可达的 `knowledge.ev-quarter-empty`）与 `kit/127-events.css`（`md-ev-*` 类，含 `md-ev-page`；类名索引 8,421 / 293 组）；读法条复用 `kit_modern::ModernReadPath`（共享组件新增可选 `label`，本页传 `knowledge.aa-label-read`；其余页面用默认 `knowledge.pol-readpath-label`），未新增跨页通用组件（闸门只服务本页）。`md-ev-page` 写入 `09-page-head.css` / `12-instrument.css` 的共享页面名单（`/events` 是 `log` 签名，不进 `interaction.css` 的 `read` 排除名单）。
+- **与设计板差异（有意取舍）**：
+  - 设计板 `2 类` 因中文释义唯一限制写作 `2 类活动`；季度 / 月度条目数 `3 场` 写作 `共 3 场`（避免与 `knowledge.ct-quarter-count` 的 `{} 场` 冲突）。
+  - 面板 meta 只留可读计数与口径（`未来 12 个月 · 7 个月有活动 · 5 个空月`、`共 10 场 · 官网 3 · 加入提醒 10`、`7 场流星雨 · 30 天窗口 · 数据：IMO Meteor Shower Calendar 2026`、`6 个入口`），并去掉签名徽标、`READ PATH` / `SCOPE` 标签与设计脚注。
+  - 条目与流星行标题用 `h3`（面板 `H2` 之下保持 h1 → h2 → h3 层级，设计板写作 h4）；闸门名称用 `<p>`。
+  - 30 天窗口 / 12 格月轨按本机 UTC 日期滚动；若某活动的下一届落在 12 个月后的同月（如 2027-01-26 看冬季野外设台日 → 2028-01-25），它落在轨道 12 格之外，页头「有活动月份」按轨道格数派生（与轨道一致），账本仍列全部十行。
+  - 账本季度段保持全局日期顺序（如 2027-01-26 为 Q2 2027 → Q3 2027 → Q4 2027 → Q1 2028），首行始终是下一场；不再固定按 Q1–Q4 重排。
+  - ZHR 条满格取本窗最大值（`zhr_max`），列头与脚注同步显示该数值。
+  - 新增 key 统一以 `knowledge.ev-` 前缀；`持续` / `举办地` 两个 meta 标签分别用 `knowledge.ev-meta-duration` 与 `knowledge.ev-meta-location`（`地点` 已被 `tools.radiogram-place` 占用，释义不同不能复用），颜色用 `--md-fg-muted` 以满足对比度；小圆角（设计 2px）统一取 `--md-r-xs`。
+  - 断点归一化：设计板 1100 → 1024、1101 → ≥1024；其余 900 / 720 / 480 沿用；手机档不单列 360 收缩。
+  - 明暗主题与三语：所有色相只走 `--md-*` token（`accent` 展会 · 火腿节 / `blue` 通联活动 / `gold` 现在 · 下一场 · 峰值针 / `green` 正在活动）；「下一场」旗用 `--md-warn-fill` / `--md-warn-fill-fg` 保证深浅色下 ≥ 4.5:1。
+  - 流星夜窗跟仪器屏 token `--md-screen-bg`（与设计板 `--screen-bg` 同源）：浅色主题是冷灰屏 `#e7edf7`，深色主题是近黑屏。不另做「亮色也保持深色屏」，以免浅色文字 token 压在深底上失去对比度。
+
+### 11.1 落地验证（2027-01-01）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo test -p ham-web-core`（2,662 项）、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-app events`（11 项）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包（各 11,643 条）；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、无硬编码中文实参）。
+- 静态守卫：`cargo make fmt-check`、`check-ui`、`check-structure`（类名索引 8,421 个 `md-*` 类 / 293 组 / 127 个 kit 分片 / 文档内链）、`e2e-check` 通过。
+- `cargo make ci`（落地轮初测）：`check` 全绿、release 前端构建通过（第一轮审核修复后的复测见 §12 与[审核追踪](s9-events-modern-review.md)）；首次 `size-check` 因新页面超出原预算（wasm br 3,733,596 B 超原上限 3,729,000 B 4,596 B；样式表 br 202,093 B 超原上限 202,000 B 93 B），按「拆不进 Worker」的结论把 wasm 上限调到 **3,750,000 B**、样式表上限调到 **204,000 B** 并同步 baseline（JS 胶水 16,881 B、`sw.js` 5,349 → 5,330 B、`decode-worker.js` 2,896 B 不变），复跑 `size-check` 68 项资源均在预算内（wasm 余 16,404 B ≈ 0.44%、样式表余 1,907 B ≈ 0.93%）。
+- 行为验证：`events_modern.spec.ts`（16 项）在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：快照结构（页头 5 组计数、闸门 D-44 与读屏名、12 格轨道、Q1–Q4 与十行全字段、3 官网 + 10 提醒、30 天夜窗与七行 ZHR、6 入口、无设计期说明 / 无输入控件 / h1 + 4×h2 + 17×h3）、活动当天「就是今天」与次日滚到下一场（含 12 格边界）、加入提醒写入 `countdowns` 与 1.8s 描边反馈、原地三语切换、三语 × 9 档宽度零溢出与列数 / 字号断言、首帧挂页头与 01 且 02–04 `Deferred` 占位（三语 × 9 档不低于占位）、深浅色 + 三语 6 组 axe（0 违规）、像素风旧版冒烟。
+
+
+<a id="review"></a>
+## 12. 第一轮审核与修复（2027-01-01）
+
+现代风 `/events` 落地后做了一轮逐项审核，发现 1 个跨年排序 P1、3 个 P2（30 天窗口外的活动峰值被钉在 100%、
+读法条重复实现共享 `ModernReadPath`、峰值单元格缺少 `sr-only` 回退）与若干 P3（文案、悬停规则、字号 token、
+纯逻辑下沉 / 重复换算、动态日期测试缺口）。逐项问题编号、修复落点、待办与验证状态见
+[活动日历现代风落地与审核追踪](s9-events-modern-review.md)。修复后 `events_modern.spec.ts` 增至 16 项，
+补齐跨年账本顺序与 2026-09-20 窗外峰值回归；设计板 `pg_events` 的季度分组与 30 天标尺过滤同步修正。
+
+<a id="review-2"></a>
+## 13. 第二轮审核（2027-01-02）
+
+第一轮修复后的未提交变更又做了一轮审核：无 P1；1 个 P2（`<480` 给默认正文面板内的追踪导语加了左右内距）与若干 P3（设计文档过期基线、`performance.md` 落地计数、浅色夜窗登记、数量词写死、两套皮肤提醒标题语言、流星空态 / 峰值当天测试缺口）。逐项编号、修复落点与验证状态见
+[活动日历现代风落地与审核追踪](s9-events-modern-review.md) §4–§6。修复后 `events_modern.spec.ts` 增至 20 项，补齐空窗口、峰值当天与两套皮肤英文提醒译名。

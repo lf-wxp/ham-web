@@ -1,42 +1,20 @@
-//! 活动日历：展会 / 火腿节与年度通联活动，可按届加入倒计时提醒。
+//! 像素风活动日历：保留旧版三块卡片（全年活动 / 流星雨时刻表 / 追踪 DX 远征与竞赛）。
+//!
+//! 逐场列出 `HAM_EVENTS` 的八字段并按下一届开始时间排序；流星雨时刻表复用
+//! `MeteorShowerSection`；追踪入口取页面常量 [`super::TRACKING_LINKS`]。「加入提醒」把
+//! 下一届开始日 UTC 零点写入 `/countdown`，标题与 Toast 用当前语言的活动名。
 
-use ham_web_core::events::{HAM_EVENTS, HamEvent, next_start};
+use ham_web_core::events::{HAM_EVENTS, HamEvent, next_start, utc_day_start_ms};
 use leptos::prelude::*;
 
+use super::TRACKING_LINKS;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::components::meteor_shower_section::MeteorShowerSection;
 use crate::i18n::{t, tf, tp};
 use crate::ui::{Button, ButtonLink, Size, Variant};
-use crate::util::set_title;
-
-/// 追踪 DX 远征与竞赛的延伸入口：`(路由, 标题, 说明)`。
-const TRACKING_LINKS: &[(&str, &str, &str)] = &[
-  (
-    "/contest-calendar",
-    "竞赛日历",
-    "全球主要竞赛的开赛时间，可一键加入提醒。",
-  ),
-  ("/dxpedition", "DX 远征", "远征的玩法、波段与追逐技巧。"),
-  (
-    "/dx-spots",
-    "DX 实时热点",
-    "实时查看当前正在呼叫的远征电台。",
-  ),
-  ("/iota", "IOTA 海岛通联", "海岛编号与海岛通联活动。"),
-  ("/portable", "SOTA / POTA", "山顶与公园活动，含编号查询。"),
-  (
-    "/most-wanted",
-    "DXCC 稀有度榜单",
-    "最稀有的实体，远征多奔这些目标。",
-  ),
-];
 
 #[component]
-pub fn EventsPage() -> impl IntoView {
-  set_title("knowledge.event-calendar");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
-
+pub(super) fn PixelEventsPage() -> impl IntoView {
   let now = js_sys::Date::new_0();
   let now_t = (
     now.get_utc_full_year() as i32,
@@ -52,11 +30,11 @@ pub fn EventsPage() -> impl IntoView {
   scheduled.sort_by_key(|(_, (y, m, d))| (*y, *m, *d));
 
   let add_reminder = move |e: &'static HamEvent| {
-    let (y, m, d) = next_start(e, now_t);
-    let month_start = js_sys::Date::utc(y as f64, (m - 1) as f64);
-    let target = month_start + (d as f64 - 1.0) * 86_400_000.0;
-    super::countdown::add_countdown(&tf("knowledge.event", &[e.name]), target as i64);
-    crate::ui::push_success(tf("contest.added-to-countdown-reminders", &[e.name]));
+    // 与页面展示、现代风同一口径：倒计时标题和 Toast 用当前语言的活动名。
+    let name = crate::data::core_text_tracked(e.name);
+    let target = utc_day_start_ms(next_start(e, now_t));
+    crate::pages::countdown::add_countdown(&tf("knowledge.event", &[&name]), target);
+    crate::ui::push_success(tf("contest.added-to-countdown-reminders", &[&name]));
   };
 
   view! {

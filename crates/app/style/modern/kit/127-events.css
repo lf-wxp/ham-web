@@ -1,0 +1,1257 @@
+/* ============================================================
+   活动日历 /events（现代风 · ANNUAL ALMANAC 年度活动年鉴）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_events.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-ev-*` 段，
+   以及 `docs/design/modern/s9-events-page-redesign.md`。
+
+   版式：页头（眉标 / 标题 + 等宽后缀 EVENT CALENDAR / 5 组派生计数 / 副标题 /
+   范围说明 / 读法四步 / 两枚站内动作 + 360px 下一场闸门）→ 01 年度轨道（未来 12 个月）→
+   02 活动账本（Q1–Q4 季度分组 + 十行活动）→ 03 流星窗口（30 天标尺 + 已过峰值单列 +
+   七行 ZHR 条）→ 04 追踪入口（六张编号卡）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头与脚注共享规则走
+   `09-page-head.css` / `12-instrument.css`。设计板专用的页尾（自测 0 / 相关 3 / 溯源缺席）、
+   版式状态 / 数据契约 / 族级参考面板、页头签名徽标与设计期脚注不进产品页。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 900px)` /
+   `(width < 720px)` / `(width < 480px)`（设计板 `max-width` 等值点归一到严格小于）。
+   色相只走 token：accent = 展会 · 火腿节，blue = 通联活动，gold = 现在 / 下一场 / 峰值针，
+   green = 正在活动；类别与时间都有文字标签，颜色不单独承载语义。
+   含汉字的小字 12px 起（`--md-text-xs`），纯编号 / 英文小标按 `--md-text-3xs`（中文下抬到 12）。
+   ============================================================ */
+
+@layer components {
+  .md-ev-page {
+    --ev-tone: var(--md-border-strong);
+    --ev-ink: var(--md-fg-muted);
+  }
+
+  .md-ev-page [data-tone='accent'] {
+    --ev-tone: var(--md-accent);
+    --ev-ink: var(--md-accent-ink);
+  }
+
+  .md-ev-page [data-tone='blue'] {
+    --ev-tone: var(--md-blue);
+    --ev-ink: var(--md-blue-ink);
+  }
+
+  .md-ev-page [data-tone='gold'] {
+    --ev-tone: var(--md-gold);
+    --ev-ink: var(--md-gold-ink);
+  }
+
+  .md-ev-page [data-tone='green'] {
+    --ev-tone: var(--md-green);
+    --ev-ink: var(--md-green-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-ev-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-ev-head-side {
+      width: 360px;
+    }
+  }
+
+  .md-ev-head-main {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 4;
+    min-width: 0;
+  }
+
+  .md-ev-title-en {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ev-count {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+    letter-spacing: .03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-count > span {
+    white-space: nowrap;
+  }
+
+  .md-ev-count i {
+    color: var(--md-fg-muted);
+    font-style: normal;
+  }
+
+  .md-ev-scope {
+    max-width: 78ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 读法索引走共享 `.md-readpath`（见 80-instrument-parts.css）；本页沿用设计板的胶囊圆角。 */
+  .md-ev-page .md-readpath > [role='listitem'] {
+    border-radius: var(--md-r-pill);
+  }
+
+  .md-ev-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ev-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-height: 30px;
+    padding: 0 var(--md-space-3);
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+    transition:
+      background-color var(--md-dur) var(--md-ease),
+      border-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  .md-ev-btn:hover:not(:disabled) {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  /* ---------- 下一场闸门 ---------- */
+  .md-ev-gate {
+    position: relative;
+    width: 100%;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-top: 2px solid var(--md-accent);
+    border-radius: var(--md-r-md);
+    background: linear-gradient(180deg, var(--md-surface-2), var(--md-surface));
+    overflow: hidden;
+  }
+
+  .md-ev-gate::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle at 100% 0, var(--md-accent-wash), transparent 70%);
+    pointer-events: none;
+  }
+
+  .md-ev-gate-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-ev-gate-kicker {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+  }
+
+  .md-ev-gate-dday {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-gold);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-gate-year {
+    margin-top: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-ev-gate-date {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-0-5);
+    margin-top: -2px;
+    color: var(--md-fg);
+  }
+
+  .md-ev-gate-date b {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-gate-date i {
+    color: var(--md-accent-ink);
+    font-size: 24px;
+    font-style: normal;
+  }
+
+  .md-ev-gate-name {
+    margin: var(--md-space-0-5) 0 var(--md-space-1);
+    font-size: var(--md-text-md);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .md-ev-gate-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-gate-kind {
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--ev-tone);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    color: var(--ev-ink);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-gate-months {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--md-space-0-5);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-ev-gate-tick {
+    height: 5px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+  }
+
+  .md-ev-gate-tick[data-now='1'] {
+    background-color: var(--md-gold);
+  }
+
+  .md-ev-gate-tick[data-next='1'] {
+    background-color: var(--md-accent);
+  }
+
+  .md-ev-gate-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin-top: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-gate-note {
+    margin: var(--md-space-2) 0 0;
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-ev-rail-panel,
+  .md-ev-ledger-panel,
+  .md-ev-meteor-panel,
+  .md-ev-follow-panel {
+    min-width: 0;
+  }
+
+  /* ---------- 01 年度轨道 ---------- */
+  .md-ev-rail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    margin: 0 0 var(--md-space-2);
+  }
+
+  .md-ev-kindbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-3);
+  }
+
+  .md-ev-kindbar span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-kindbar i {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ev-tone);
+  }
+
+  .md-ev-kindbar b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-rail-now {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-rail {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--md-space-1);
+    margin: 0 0 var(--md-space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ev-month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    min-height: 108px;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ev-month[data-has='0'] {
+    background-color: transparent;
+  }
+
+  .md-ev-month[data-now='1'] {
+    border-color: var(--md-gold);
+  }
+
+  .md-ev-month[data-next='1'] {
+    border-color: var(--md-gold);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-gold) 55%, transparent);
+  }
+
+  .md-ev-month-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-ev-month-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-2xs);
+  }
+
+  .md-ev-month-year {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-month-flag {
+    flex: 1 0 100%;
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-month-chips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-height: 30px;
+  }
+
+  .md-ev-chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-0-5) var(--md-space-1);
+    border-left: 2px solid var(--ev-tone);
+    border-radius: var(--md-r-xs);
+    background-color: var(--md-surface-3);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .md-ev-chip i {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+
+  .md-ev-chip[data-next='1'] {
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-ev-month-empty {
+    color: var(--md-border-strong);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-month-count {
+    margin-top: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-rail-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-3-5);
+    margin: 0 0 var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-rail-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+  }
+
+  .md-ev-legend-swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--md-r-xs);
+    background-color: var(--ev-tone);
+  }
+
+  .md-ev-rail-legend-note {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 02 活动账本 ---------- */
+  .md-ev-ledger-head {
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-2);
+  }
+
+  .md-ev-ledger-kicker {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ev-ledger-intro {
+    max-width: 78ch;
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ev-quarter + .md-ev-quarter {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ev-quarter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-ev-quarter-q {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-2xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ev-quarter-range {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-quarter-count {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ev-entry {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 116px;
+    gap: var(--md-space-1) var(--md-space-3-5);
+    align-items: start;
+    padding: var(--md-space-3) var(--md-panel-pad);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ev-entry:first-child {
+    border-top: 0;
+  }
+
+  .md-ev-entry[data-next='1'] {
+    background: linear-gradient(90deg, var(--md-accent-wash), transparent 55%);
+  }
+
+  .md-ev-date {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-ev-date-year {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-date-main {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-0-5);
+    color: var(--md-fg);
+  }
+
+  .md-ev-date-main b {
+    font-size: var(--md-text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-date-main i {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-2xs);
+    font-style: normal;
+  }
+
+  .md-ev-date-main .md-ev-date-day {
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+
+  .md-ev-date-month {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .06em;
+  }
+
+  .md-ev-date-flag {
+    align-self: flex-start;
+    margin-top: var(--md-space-0-5);
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-gold);
+    border-radius: var(--md-r-pill);
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-ev-entry-main {
+    min-width: 0;
+  }
+
+  .md-ev-entry-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-ev-entry-title h3 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-ev-kind {
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--ev-tone);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface);
+    color: var(--ev-ink);
+    font-size: var(--md-text-xs);
+    white-space: nowrap;
+  }
+
+  .md-ev-nextflag {
+    padding: 0 var(--md-space-2);
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-warn-fill);
+    color: var(--md-warn-fill-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ev-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-3-5);
+    margin-top: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-entry-meta span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+  }
+
+  .md-ev-entry-meta b {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  .md-ev-entry-desc {
+    max-width: 76ch;
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .md-ev-entry-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    align-items: stretch;
+  }
+
+  .md-ev-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-1);
+    min-height: 30px;
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--md-border-control);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease),
+      color var(--md-dur) var(--md-ease);
+  }
+
+  .md-ev-act:hover:not(:disabled) {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+    color: var(--md-accent-ink);
+  }
+
+  .md-ev-act-link {
+    border-color: var(--md-border);
+  }
+
+  .md-ev-act-remind {
+    border-color: var(--md-accent);
+    color: var(--md-accent-ink);
+  }
+
+  .md-ev-act-remind[data-state='done'] {
+    border-color: var(--md-green);
+    color: var(--md-green-ink);
+  }
+
+  .md-ev-ledger-foot,
+  .md-ev-meteor-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+    padding: var(--md-space-2) var(--md-panel-pad) var(--md-space-3);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ev-ledger-foot .md-panel-foot,
+  .md-ev-meteor-foot .md-panel-foot {
+    padding: 0;
+  }
+
+  /* ---------- 03 流星窗口 ---------- */
+  .md-ev-meteor-head {
+    padding: var(--md-space-3) var(--md-panel-pad) var(--md-space-2);
+  }
+
+  .md-ev-meteor-kicker {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-ev-meteor-intro {
+    max-width: 82ch;
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ev-meteor-empty {
+    margin: 0;
+    padding: var(--md-space-3) var(--md-panel-pad);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-sm);
+  }
+
+  .md-ev-sky {
+    margin: 0 var(--md-panel-pad) var(--md-space-3);
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-grid-line);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-screen-bg);
+    box-shadow: var(--md-screen-shadow);
+  }
+
+  .md-ev-sky-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-2);
+    color: var(--md-blue-ink);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-ev-sky-track {
+    position: relative;
+    height: 38px;
+    margin-top: var(--md-space-1);
+  }
+
+  .md-ev-sky-line {
+    position: absolute;
+    inset: 18px 0 auto;
+    height: 1px;
+    background-color: var(--md-border-strong);
+  }
+
+  .md-ev-sky-now,
+  .md-ev-sky-end {
+    position: absolute;
+    top: 24px;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    transform: translateX(-50%);
+  }
+
+  .md-ev-sky-now {
+    transform: none;
+    color: var(--md-gold-ink);
+  }
+
+  .md-ev-sky-end {
+    transform: translateX(-100%);
+  }
+
+  .md-ev-sky-dot {
+    position: absolute;
+    top: 14px;
+    width: 2px;
+    height: 10px;
+    background-color: var(--md-gold);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-gold) 55%, transparent);
+    transform: translateX(-1px);
+  }
+
+  .md-ev-sky-dot::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -2px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--md-gold);
+    border-radius: 50%;
+    background-color: var(--md-screen-bg);
+  }
+
+  .md-ev-sky-legend {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--md-space-1) var(--md-space-2);
+    padding-top: var(--md-space-1);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-ev-sky-legend > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.45;
+  }
+
+  .md-ev-sky-legend b {
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-sky-legend i {
+    flex: 1 0 100%;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+  }
+
+  .md-ev-passed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin-top: var(--md-space-2);
+    padding: var(--md-space-2);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+  }
+
+  .md-ev-passed-title {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-ev-passed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1) var(--md-space-3);
+  }
+
+  .md-ev-passed-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-passed-item b {
+    color: var(--md-fg);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-meteor-cols {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 132px 150px;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-panel-pad);
+    border-top: 1px solid var(--md-border);
+    border-bottom: 1px solid var(--md-border);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .05em;
+  }
+
+  .md-ev-meteor-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-ev-meteor {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 132px 150px;
+    gap: var(--md-space-2);
+    align-items: center;
+    padding: var(--md-space-2) var(--md-panel-pad);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-ev-meteor:last-child {
+    border-bottom: 0;
+  }
+
+  .md-ev-meteor-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-meteor-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--md-space-0-5) var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-ev-meteor-name h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .md-ev-meteor-en {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-meteor-active {
+    padding: 0 var(--md-space-1);
+    border: 1px solid var(--md-green);
+    border-radius: var(--md-r-pill);
+    color: var(--md-green-ink);
+    font-size: var(--md-text-3xs);
+    white-space: nowrap;
+  }
+
+  .md-ev-meteor-peak {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-ev-meteor-peak b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-meteor-peak span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-meteor[data-state='passed'] .md-ev-meteor-peak b {
+    color: var(--md-fg-muted);
+  }
+
+  .md-ev-meteor-zhr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-1);
+  }
+
+  .md-ev-meteor-zhr-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--md-space-1);
+  }
+
+  .md-ev-meteor-zhr-head i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-3xs);
+    font-style: normal;
+    letter-spacing: .05em;
+  }
+
+  .md-ev-meteor-zhr-head b {
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-ev-meteor-zhr-bar {
+    display: block;
+    height: 4px;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-surface-3);
+    overflow: hidden;
+  }
+
+  .md-ev-meteor-zhr-bar i {
+    display: block;
+    height: 100%;
+    border-radius: var(--md-r-pill);
+    background-color: var(--md-blue);
+  }
+
+  .md-ev-meteor[data-state='passed'] .md-ev-meteor-zhr-bar i {
+    background-color: var(--md-border-strong);
+  }
+
+  /* ---------- 04 追踪入口 ---------- */
+  .md-ev-follow-intro {
+    max-width: 82ch;
+    margin: 0 0 var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.6;
+  }
+
+  .md-ev-follow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-space-2);
+  }
+
+  .md-ev-follow {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 16px;
+    gap: var(--md-space-2);
+    align-items: start;
+    padding: var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    color: var(--md-fg);
+    text-decoration: none;
+    transition:
+      border-color var(--md-dur) var(--md-ease),
+      background-color var(--md-dur) var(--md-ease);
+  }
+
+  .md-ev-follow:hover {
+    border-color: var(--md-accent);
+    background-color: var(--md-accent-wash);
+  }
+
+  .md-ev-follow-no {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-3xs);
+  }
+
+  .md-ev-follow-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+  }
+
+  .md-ev-follow-name {
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-ev-follow-desc {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.55;
+  }
+
+  .md-ev-follow-arrow {
+    color: var(--md-accent-ink);
+    font-size: var(--md-text-sm);
+    line-height: 1.4;
+  }
+
+  /* ---------- 档位重排 ---------- */
+  @media (width < 1024px) {
+    .md-ev-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-3);
+    }
+
+    .md-ev-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-ev-head-side {
+      width: 100%;
+    }
+
+    .md-ev-rail {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .md-ev-follow-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 900px) {
+    .md-ev-rail {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .md-ev-entry {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+
+    .md-ev-entry-actions {
+      grid-column: 2;
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .md-ev-entry-actions .md-ev-act {
+      flex: 0 0 auto;
+      min-width: 96px;
+    }
+
+    .md-ev-meteor-cols {
+      display: none;
+    }
+
+    .md-ev-meteor {
+      grid-template-columns: 30px minmax(0, 1fr) 120px;
+      grid-template-areas:
+        'no name peak'
+        'no zhr zhr';
+      gap: var(--md-space-0-5) var(--md-space-2);
+    }
+
+    .md-ev-meteor-no {
+      grid-area: no;
+    }
+
+    .md-ev-meteor-name {
+      grid-area: name;
+    }
+
+    .md-ev-meteor-peak {
+      grid-area: peak;
+    }
+
+    .md-ev-meteor-zhr {
+      grid-area: zhr;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--md-space-2);
+    }
+
+    .md-ev-meteor-zhr-bar {
+      flex: 1;
+    }
+
+    .md-ev-sky-legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 720px) {
+    .md-ev-gate-date b {
+      font-size: 36px;
+    }
+
+    .md-ev-rail-legend-note {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-ev-entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-1);
+    }
+
+    .md-ev-date {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--md-space-0-5) var(--md-space-1);
+    }
+
+    .md-ev-date-year {
+      flex-basis: 100%;
+    }
+
+    .md-ev-date-flag {
+      margin-top: 0;
+    }
+
+    .md-ev-entry-actions {
+      grid-column: auto;
+    }
+
+    .md-ev-entry-actions .md-ev-act {
+      flex: 1 1 120px;
+    }
+
+    .md-ev-meteor {
+      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-areas:
+        'no name'
+        'no peak'
+        'no zhr';
+    }
+
+    .md-ev-meteor-peak {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--md-space-1);
+    }
+
+    .md-ev-follow-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 480px) {
+    .md-ev-gate-date b {
+      font-size: 32px;
+    }
+
+    .md-ev-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .md-ev-month {
+      min-height: 96px;
+    }
+
+    .md-ev-sky {
+      margin-inline: var(--md-space-3);
+    }
+
+    .md-ev-ledger-head,
+    .md-ev-quarter-head,
+    .md-ev-entry,
+    .md-ev-meteor-head,
+    .md-ev-meteor {
+      padding-left: var(--md-space-3);
+      padding-right: var(--md-space-3);
+    }
+
+    .md-ev-sky-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
