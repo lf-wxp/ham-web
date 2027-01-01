@@ -1,9 +1,11 @@
 # S9 · IOTA 海岛通联页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/iota` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
-> `pg_iota`（`docs/design/modern/s9/src/pages/pg_iota.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-iota-*` 段），
-> **产品页未改**（`crates/app/src/pages/iota.rs` 仍是「页头 + 核心概念 + 参与要点」两段静态内容，
-> 页尾由外壳追加「自测 3 题」与「相关主题」）。
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/iota` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> `pg_iota`（`docs/design/modern/s9/src/pages/pg_iota.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-iota-*` 段）。
+> **2027-01-01 已按本方案落成现代风产品页**（`crates/app/src/pages/iota/modern/`，像素风保留旧版
+> 「页头 + 核心概念 + 参与要点」两段静态内容 `pixel.rs`），落地记录、取舍与复核见 §10，审核修复与进度见 §11；
+> 落板阶段的产品页基线保留在下文作对照（旧版 `crates/app/src/pages/iota.rs` 已改为 `pages/iota/pixel.rs`，
+> 页尾仍由外壳追加「自测 3 题」与「相关主题」）。
 > **功能基线**：`crates/app/src/pages/iota.rs` 的**现行全部功能**——页头标题「IOTA 海岛通联」/ 副标题
 > 「Islands On The Air · 岛组奖状」；`IOTA_CONCEPTS` 的 5 条核心概念（术语 / 说明）；`IOTA_TIPS` 的 4 条参与要点；
 > 路由外壳追加的「自测 3 题」（`/iota → 操作`，A 类题库）与「相关主题」3 条（DX 技巧 / DX 远征 / DX 奖状）。
@@ -620,7 +622,7 @@
 - 不新增 IOTA 专属题库；页尾仍是「操作」分类的通用 3 题。
 - 不新增岛组总数、岛屿名称、地图、在线状态、远征日历。
 - 不新增搜索、筛选、收藏、详情、复制、分享、导出、打印、页内锚点。
-- 不改 `crates/app/src/pages/iota.rs`、`crates/core/src/iota.rs`、`topic_quiz` 或 `related`。
+- 不改 `crates/app/src/pages/iota.rs`、`crates/core/src/iota.rs`、`topic_quiz` 或 `related`（落板阶段的边界；2027-01-01 产品落地按 §10 扩展了 `core/src/iota.rs` 的呈现元数据并把 `pages/iota.rs` 移到 `pages/iota/pixel.rs`，见 §10 / §11）。
 - 不把设计板的 `.s9-iota-*` 类名带进产品代码。
 
 ---
@@ -684,3 +686,76 @@ python3 -m http.server 3021 --bind 127.0.0.1
 
 **旧页把 IOTA 讲成「5 条定义 + 4 条要点」；新页把它做成一页岛组档案：封面有印记，编号有解剖，两端有角色，
 出口有奖状，页边有批注——5 + 4 条原文一条不少，页尾仍归外壳，产品页未动。**
+
+<a id="landing"></a>
+
+## 10. 产品落地与审核（2027-01-01）
+
+### 10.1 落地文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `crates/core/src/iota.rs` | 保留 `IOTA_CONCEPTS`（5 条）与 `IOTA_TIPS`（4 条）原文；补呈现元数据 `IOTA_CONCEPT_META`（编号 / 英文微标）、`IOTA_TIP_META`（标签 / 标记）、`IOTA_ROLE_META`（色相 / 摘词）、`IOTA_AWARD_READS`（门槛 / 结果）、`IOTA_FLOW`（关系链四步）、`IOTA_ISSUER`；补 `group_code_examples` / `group_code_parts`（从 `IOTA_CONCEPTS[1]` 原文摘出 `AS-xxx` / `OC-xxx` 与 `AS` / `xxx`）和规模派生函数（计划 / 概念 / 角色 / 要点）；补 6 条新增单测（IOTA 模块合计 7 条） |
+| `crates/app/src/pages/iota/mod.rs` | 页面入口：两套皮肤派发（`is_modern_at_mount`）+ 现代风分支挂知识库词典（像素风由 `KnowledgePage` 代挂）；路由外壳不变 |
+| `crates/app/src/pages/iota/pixel.rs` | 像素风旧版「页头 + 核心概念 + 参与要点」原样搬入（功能与 DOM 不变） |
+| `crates/app/src/pages/iota/modern/`（16 个文件） | `page.rs`（页头 + 01 同步，02 包 `Deferred`）、`head.rs`、`dossier.rs`、`stamp.rs`、`concepts_panel.rs`、`program_block.rs`、`code_block.rs`、`role_card.rs`、`role_glyph.rs`、`award_strip.rs`、`flow_chain.rs`、`notes_panel.rs`、`note_row.rs`、`labels.rs`、`tests.rs`（+ `mod.rs`） |
+| `crates/app/style/modern/kit/117-iota.css` | 新分片 `md-iota-*`（73 个类 + 共享分片里的 `md-iota-title-en`，共 74 类）：页头档案卡与示意印记 / 2×2 读数（Gap Decorations + 降级）/ 概念双列与编号解剖 / 角色卡与线稿 / 金边奖状条 / 关系链 / 要点批注列表 / 贴边背景块与脚注 / 断点与 `@supports` 降级 |
+| `crates/app/style/modern/kit.css`、`kit/09-page-head.css`、`kit/12-instrument.css`、`interaction.css` | 导入 `117-iota.css`；`.md-iota-page` 并入共享网格页头、仪器面板名单与 `read` 签名的面板标题排除名单；`.md-iota-title-en` 并入共享后缀名单（`.md-iota-count` 不登记：计数行由档案卡承接，`InstrumentCounts::None` 不渲染计数节点） |
+| `data/i18n/{zh,en,es}/knowledge.json` | 新增 35 条 `knowledge.iota-*` 三语词条；复用 14 条既有词条（页面标题 `shell.iota` / 副标题 `radio.islands-on-the-air` 与 `radio.key-concepts-heading` / `common.taking-part` / `exam.formula-item-count` / `rpg.rule-result` / `log.callsign` / `radio.reference-label` / `knowledge.dvn-tip-tag-etiquette` / `contest.log-it` / `radio.log` / `log.asia` / `log.oceania` / `knowledge.fl-readout-aria`） |
+| `e2e/tests/iota_modern.spec.ts` | 新增现代风 spec（12 条）：结构 / 编号解剖与 2 示例 / 关系链 / Deferred 占位（22rem）/ 三语 × 13 档版式（320–1440）/ 6 组 axe / 像素风冒烟 |
+
+### 10.2 设计期说明文字清理（`docs/ui/modern.md` §5.3）
+
+- **删除**：页头签名徽标 `SIG · READ`；范围说明里的「页尾自测与相关主题由路由外壳追加」与「只做静态速查」；档案卡底注「读数取 core 集合长度与条目数」；01 / 02 面板 meta 的「01–05 · 原文照录 / 原文顺序 · 原文照录」尾巴；01 / 02 脚注里的来源 / 派生 / 逐字照录说明；编号底注「照录 core 给出的」；设计板专用面板（版式状态 / 数据契约 / 改版对照 / 族级参考 / 页尾位置）。
+- **改写**：范围说明 →「只做奖状速查：…参与时的 4 条要点」（要点数由 `iota_tip_count()` 派生），边界指向 `/dx` `/dxpedition` `/awards`；档案卡底注 →「本页不显示个人奖状进度，也不读取日志。」；面板 meta → `5 条` / `4 条`；编号底注 →「示例只列 AS / OC 两个前缀与对应大洲；其它大洲前缀与具体岛组不在本页展开。」；01 脚注 →「不给出具体门槛数字或积分规则；关系链只表示阅读顺序，不是官方流程。」；02 脚注 →「标签与标记只从正文摘词，用于扫读；顺序与正文一致。」
+- **保留**：「示意印记 · 非凭证」与印记三语 `aria-label`；`门槛 / 规定数量`、`结果 / 奖状 + 奖牌`（不补具体数量）；`非官方流程`；编号解剖与示例的读图语义；相关主题 3 条与自测 3 题仍由路由外壳追加、不画进页面。
+
+### 10.3 相对设计板的有意取舍
+
+1. **断点归一化**：设计板 `max-width: 1100px` 归一到共享页头断点 `(width >= 1024px)` / `(width < 1024px)`；`max-width: 720 / 480 / 360` 归一为严格小于（`720px` 仍是平板双列，`<720` 纵排；`<480` 角色 / 示例 / 奖状纵排；`<360` 印记 84px、字标 48px）。标题字号走共享仪器页代际（30 / 26 / 24px，设计板 32 / 26 / 23px）。
+2. **01 / 02 面板走默认正文**：两个 `ModernPanel` 都用默认 14px 正文（不写 `flush`）；概念双列贴顶 / 左右贴边、角色区与关系链横向贴边、脚注贴边，均用负外边距 / `ModernPanelFoot` 实现；带左侧金轨的奖状条保持 14px 横向内缩；奖状条与关系链按设计板以 1px 边线紧贴，不另加纵向留白。
+3. **轨道分隔用 Gap Decorations**：概念双列、角色双列、编号示例与档案 2×2 读数的轨道分隔都走 `column-gap` / `row-gap` + `column-rule` / `row-rule`，并配 `@supports not (row-rule: …)` 恢复子项边线；概念区 / 角色区上沿分隔用 `inset` 阴影。
+4. **页头计数只在档案卡**：用 `ModernInstrumentHead` 的 `InstrumentCounts::None`（计数由右栏 2×2 读数承接），不另起一行计数；档案卡 `<1024` 落到范围说明之后铺满整宽。
+5. **品牌与数字派生**：档案读数 `1 / 5 / 2 / 4` 由 core 的 `iota_program_count` / `iota_concept_count` / `iota_role_count` / `iota_tip_count` 派生；编号示例与解剖从 `IOTA_CONCEPTS[1]` 原文解析（`group_code_examples` / `group_code_parts`），印记中心编号取第一个示例；关系链步骤、奖状读数与摘词全部来自 core 元数据，中文摘词按映射表接三语词条，单测钉住覆盖。
+6. **面板 meta 换行**：沿用现代风仪器页惯例在 `<480` 把 meta 折到标题下一行（设计板 `<=720`）；`<480` 之外保持标题同行，避免 480–720 区间多出空行。
+7. **标题层级**：设计板页头是 `h2`、面板 `h3`、块 `h4`；产品沿用共享 `ModernPageHead` 的 `h1` → 面板 `h2` → 块 `h3`（字标 / 编号 / 两张角色 / 奖状共 5 个 `h3`）；`md-iota-page` 已加入 `read` 签名排除名单，面板标题前不再叠自动章节编号。
+8. **Deferred 占位**：首帧挂页头与 01 核心概念，02 参与要点包 `Deferred`（占位 **22rem = 352px**）；三语 × 8 档宽度实测最低 373px（zh@1440），挂载后各档均高于占位。
+9. **微字号**：按设计板原值（编号解剖 44 / 38px、档案读数 22 / 19 / 18px、印记 112 / 96 / 84px、角色线稿 54px、要点号列 40 / 28px）；含汉字的最小字号不小于 12px（E2E 逐档实测）；纯拉丁微标保留 8–10px。
+10. **「页面没有的」**：没有个人进度、岛组总数、地图、搜索、筛选、收藏、详情、分享、导出、打印、锚点或存储——页面内无输入 / 按钮 / 链接 / 表格；自测与相关主题由外壳追加。
+
+### 10.4 验证记录
+
+- `cargo test -p ham-web-core iota`：8 passed（含 `iota::tests` 7 条与 `award_progress` 1 条；IOTA 单测：元数据对齐、标签摘词、角色元数据、编号示例解析、奖状读数与关系链、规模计数、数据非空）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过；`cargo test -p ham-web-app iota`：4 passed。
+- `cargo make ci`：通过（68 项资源均在预算内；wasm br 3,643,670 B / 上限 3,650,000 B；样式表 br 187,455 B / 上限 188,000 B；`perf-budget.json` 基线与 `performance.md` §5.1 / §5.2 已同步）。
+- `cargo make fmt-check`、`check-ui`、`check-structure`、`i18n-pack`、`i18n-check`、`e2e-check`：通过（类名索引 7682 类（审核修复后为 7681 类，见 §11） / 283 组 / 117 分片 / 文档内链 / 一文件一组件；三语 `knowledge.iota-*` 无重复中文释义、无死条目）。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/iota_modern.spec.ts`：**12 passed**（结构、三语 × 13 档 320–1440px 零溢出与版式断言、Deferred 占位 22rem、6 组 axe 0 违规、像素风旧版冒烟；非中文档按先例在 dev 下用 `page.route` 注入合并知识库词典）。
+
+
+<a id="review"></a>
+
+## 11. 审核与修复（2027-01-01）
+
+首轮提交前审核（对照 `pg_iota` 与 `.s9-iota-*` 源码、`docs/ui/modern.md` §5.3、`s9-product-copy-cleanup.md`、`s9-console-design-spec.md` §10.2）共 8 项，均已在同一批改动中修复：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | `ROADMAP.md` 原 596 行 | 已落成条目追加在「验证方式」代码块之后，脱离「已完成」表格 | 移回「已完成」表格（DX 奖状体系条目之后），同步类数 74 / 7681 与本文 §11 链接 |
+| R-02 | P3 | `crates/app/src/pages/iota/modern/head.rs:26`、`kit/09-page-head.css`、`modern-classes.md` | `md-iota-count` 搭配 `InstrumentCounts::None` 永不渲染（死类名），却并入共享计数名单与类名索引 | `head.rs` 改 `count: "md-mono"`（同 beacons / contest）；删共享名单里的 `.md-iota-count`；类名索引 7682 → 7681 |
+| R-03 | P3 | `crates/app/style/modern/kit/117-iota.css:25-42` | `--iota-tone` 四处赋值但零消费；`[data-tone='gold']` 无视觉效果 | 删 `--iota-tone` 与 gold 规则，只留 `--iota-ink`（accent / blue），注释改为实际用法 |
+| R-04 | P3 | `crates/app/style/modern/kit/117-iota.css:582,677` | 奖状条与关系链各带 14px 上边距，设计板 `s9-iota-award` / `s9-iota-chain` 与上方紧贴（仅 1px 边线） | 去掉两处 `margin-top`；奖状条保留横向 14px 内缩，关系链回到 `margin: 0 calc(-1 * var(--md-panel-pad))`（实测两处间隙均为 0） |
+| R-05 | P3 | `labels.rs` / `code_block.rs` / `note_row.rs` / `stamp.rs` | `code_parts()` 与 core `group_code_parts()`、`pad2()` 与 `format_ordinal()` 各两份实现；印记 aria 重新计算示例编号 | 两位补零下沉 `ham_web_core::text::format_two_digits`（`format_ordinal` 复用它）；`code_block` 复用 `labels::code_parts`；`stamp` 一次算出编号供文案与 aria 共用 |
+| R-06 | P3 | `crates/app/src/pages/iota/mod.rs:22` | 像素风下 `KnowledgePage` 与页面入口各挂一次 `use_knowledge_i18n()`（`Inflight` 去重但多一个 Effect） | 只在现代风分支挂载，像素风由 `KnowledgePage` 代挂 |
+| R-07 | P3 | `data/i18n/es/knowledge.json:5410` | `knowledge.iota-code-aria` 西语缺「marcador」（占位），与可见标签和 en 不一致 | 改为 `…guion, marcador del número de grupo {}` |
+| R-08 | P3 | 本文 §1.1 / §7.4 / §10.1 | 旧路径与「不改 core/iota.rs」的落板基线未标注已被 §10 取代；「复用 12 条」实为 14 条 | 补历史口径标注；词条计数改为 14 条并列出标题 / 副标题词条 |
+
+### 11.1 修复后复核（2027-01-01）
+
+- `cargo fmt --all --check`：通过。
+- `node scripts/guards.mjs check-ui` / `check-structure`：通过（类名索引 **7681** 类 / 283 组 / 117 分片 / 文档内链 / 一文件一组件）。
+- `node scripts/guards.mjs i18n-check` / `e2e-check`：通过（三语 key 一致、无死条目、无重复中文释义；e2e 覆盖清单唯一命中）；改 es 词条后已重跑 `i18n-pack`。
+- `cargo test -p ham-web-core --lib iota`：8 passed；`cargo test -p ham-web-core --lib text::`：10 passed（含 `format_two_digits` 断言）。
+- `cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`：通过；`cargo test -p ham-web-app iota`：4 passed。
+- `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/iota_modern.spec.ts`：**12 passed**（修复后重跑；三语 × 13 档、Deferred 占位、6 组 axe、像素风冒烟）。
+- `HAM_BUILD_MODE=agent cargo make build-web` + `size-check`：通过（68 项资源均在预算内；wasm raw 19,122,226 B / br 3,642,903 B，上限 3,650,000 B、余 7,097 B ≈ 0.19%；样式表 br 187,518 B，上限 188,000 B、余 482 B ≈ 0.26%；JS 胶水 br 16,881 B；`sw.js` br 5,317 B；`decode-worker.js` br 2,896 B；`perf-budget.json` 与 `performance.md` §5.1 已同步）。
+- 未重跑：`cargo make check` / `cargo make ci` 与全量 e2e（本轮按受影响范围执行 fmt / `check-ui` / `check-structure` / `i18n-pack` / `i18n-check` / `e2e-check` / core 与 app 单测 / 双端 clippy / 受影响 spec / `build-web` + `size-check`；收口时如需再以 `cargo make ci` 复核）。

@@ -15,7 +15,7 @@ cargo make dev-full       # 后端 API + 前端（代理 /api 到后端）
 
 ### 构建模式
 
-`cargo make` 从 `make/environment.toml` 选择模式。`HAM_BUILD_MODE=human|agent|ci` 显式指定，默认 `auto`：先认 `CI=true/1`，再认 Grok Build / Cursor 的 `CURSOR_AGENT=1` 或 CodeBuddy 的 `CODEBUDDY_SAFE_DELETE_SANDBOX`，其余按人工模式。可用 `cargo make cache-status` 确认实际选择。
+`cargo make` 从 `make/environment.toml` 选择模式。`HAM_BUILD_MODE=human|agent|ci` 显式指定，默认 `auto`：先认 `CI=true/1`，再认 Grok Build / Cursor 的 `CURSOR_AGENT=1` 或 CodeBuddy 的 `CODEBUDDY_SAFE_DELETE_SANDBOX`（老沙箱）/ `CODEBUDDY_SAFE_DELETE_ENABLED=1`（新沙箱）/ `CODEBUDDY_SESSION_ID`（Agent 会话），其余按人工模式。可用 `cargo make cache-status` 确认实际选择。
 
 | 模式 | 常规 Cargo / 开发缓存 | 发布 / 开发产物 | 前端 / API |
 | --- | --- | --- | --- |

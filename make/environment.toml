@@ -6,7 +6,9 @@ HAM_MODE = { script = [
     human|agent|ci) echo "$HAM_BUILD_MODE" ;;
     auto)
       if [ "${CI:-}" = true ] || [ "${CI:-}" = 1 ]; then echo ci
-      elif [ "${CURSOR_AGENT:-}" = 1 ] || [ -n "${CODEBUDDY_SAFE_DELETE_SANDBOX+x}" ]; then echo agent
+      elif [ "${CURSOR_AGENT:-}" = 1 ] || [ -n "${CODEBUDDY_SAFE_DELETE_SANDBOX+x}" ] ||
+        [ "${CODEBUDDY_SAFE_DELETE_ENABLED:-}" = 1 ] || [ -n "${CODEBUDDY_SESSION_ID:-}" ]; then
+        echo agent
       else echo human; fi ;;
     *) echo "HAM_BUILD_MODE 只支持 auto / human / agent / ci" >&2; exit 1 ;;
   esac
@@ -14,7 +16,9 @@ HAM_MODE = { script = [
 ] }
 
 # 只有 CodeBuddy 的删除拦截实测会拖慢增量编译；其他环境仍由 Cargo 或调用者决定。
-CARGO_INCREMENTAL = { value = "0", condition = { env = { HAM_MODE = "agent" }, env_set = ["CODEBUDDY_SAFE_DELETE_SANDBOX"], env_not_set = ["CARGO_INCREMENTAL"] } }
+# 老版沙箱只带 *_SANDBOX，新版带 *_SAFE_DELETE_ENABLED=1；统一折成 0 / 1 标记再判条件。
+HAM_CODEBUDDY_DELETE_GUARD = { script = ['if [ -n "${CODEBUDDY_SAFE_DELETE_SANDBOX+x}" ] || [ "${CODEBUDDY_SAFE_DELETE_ENABLED:-}" = 1 ]; then echo 1; else echo 0; fi'], condition = { env_not_set = ["HAM_CODEBUDDY_DELETE_GUARD"] } }
+CARGO_INCREMENTAL = { value = "0", condition = { env = { HAM_MODE = "agent", HAM_CODEBUDDY_DELETE_GUARD = "1" }, env_not_set = ["CARGO_INCREMENTAL"] } }
 CARGO_TARGET_DIR = { value = "${CARGO_MAKE_WORKING_DIRECTORY}/target/agent", condition = { env = { HAM_MODE = "agent" }, env_not_set = ["CARGO_TARGET_DIR"] } }
 DEV_TARGET_DIR = { script = ['if [ "$HAM_MODE" = agent ]; then echo "$CARGO_TARGET_DIR"; else echo "$PWD/target/dev"; fi'], condition = { env_not_set = ["DEV_TARGET_DIR"] } }
 DEV_DIST_DIR = { script = ['if [ "$HAM_MODE" = agent ]; then echo "$PWD/target/agent-dist"; else echo "$PWD/target/dev-dist"; fi'] }

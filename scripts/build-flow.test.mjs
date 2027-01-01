@@ -405,6 +405,12 @@ args = ["-c", 'echo "$HAM_MODE|$CARGO_TARGET_DIR|$CARGO_INCREMENTAL|$DEV_TARGET_
   assert.equal(probe({ CI: "true", CURSOR_AGENT: "1" }), "ci" + normal);
   assert.equal(probe({ CURSOR_AGENT: "1" }), `agent|${agent}||${agent}|${outputs}|4273`);
   assert.equal(probe({ CODEBUDDY_SAFE_DELETE_SANDBOX: "1" }), `agent|${agent}|0|${agent}|${outputs}|4273`);
+  assert.equal(probe({ CODEBUDDY_SAFE_DELETE_ENABLED: "1" }), `agent|${agent}|0|${agent}|${outputs}|4273`);
+  assert.equal(probe({ CODEBUDDY_SESSION_ID: "session-1" }), `agent|${agent}||${agent}|${outputs}|4273`);
+  assert.equal(
+    probe({ CODEBUDDY_SESSION_ID: "session-1", CODEBUDDY_SAFE_DELETE_ENABLED: "1" }),
+    `agent|${agent}|0|${agent}|${outputs}|4273`,
+  );
   assert.equal(probe({ CURSOR_AGENT: "1", HAM_BUILD_MODE: "human" }), "human" + normal);
   assert.equal(probe({
     HAM_BUILD_MODE: "agent", CARGO_TARGET_DIR: "build", CARGO_INCREMENTAL: "1",

@@ -1,0 +1,982 @@
+/* ============================================================
+   IOTA 海岛通联 /iota（现代风 · ISLAND DOSSIER 岛组档案台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_iota.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-iota-*` 段，
+   以及 `docs/design/modern/s9-iota-page-redesign.md`。
+
+   版式：页头（眉标 / 标题 + 等宽后缀 ISLANDS ON THE AIR / 副标题 / 两段范围说明 /
+   主办标签 + 380px 岛组档案卡：112px 示意印记 + 1 / 5 / 2 / 4 四格读数）→
+   01 核心概念（IOTA 字标 / AS–xxx 编号解剖 + 2 示例 / 两张角色卡 / 金边奖状条 /
+   关系链）→ 02 参与要点（4 行编号批注）。
+   本文件只负责布局、字体与静态状态；页头网格与面板头 / 正文规则共享
+   `09-page-head.css` / `12-instrument.css`。设计板专用面板（版式状态 / 数据契约 /
+   改版对照 / 族级参考 / 页尾）与页头签名徽标（`SIG · READ`）不进产品页；
+   概念区与要点区的背景块按 14px 规则横向贴到面板内沿，带边线的奖状条保持横向内缩，
+   奖状条与关系链按设计板以边线紧贴、不另加纵向空隙。
+
+   断点归一化为 `(width >= 1024px)` / `(width < 1024px)` / `(width < 720px)` /
+   `(width < 480px)` / `(width < 360px)`（设计板 `max-width` 等值点归一到严格小于）。
+   色相只走 token：`--iota-ink` 染文字（各色 `-ink` 档），其余描边 / 边线直接用共享色 token。
+   印记（112 / 96 / 84px）与角色线稿（54px）是固定方形小图，按 viewBox 比例锁盒。
+   ============================================================ */
+
+@layer components {
+  .md-iota-page {
+    --iota-ink: var(--md-fg-muted);
+  }
+
+  .md-iota-page [data-tone='accent'] {
+    --iota-ink: var(--md-accent-ink);
+  }
+
+  .md-iota-page [data-tone='blue'] {
+    --iota-ink: var(--md-blue-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-iota-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-iota-head-side {
+      width: 380px;
+    }
+  }
+
+  .md-iota-head-main {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .md-iota-scope {
+    max-width: 70ch;
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-iota-bound {
+    margin-top: var(--md-space-1);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .md-iota-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-iota-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    min-height: 24px;
+    padding: 0 var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .08em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .md-iota-tag[data-tone='blue'] {
+    border-color: var(--md-blue);
+    color: var(--md-blue-ink);
+  }
+
+  /* ---------- 页头岛组档案卡 ---------- */
+  .md-iota-dossier {
+    position: relative;
+    width: 100%;
+    padding: var(--md-space-3-5);
+    overflow: hidden;
+    border: 1px solid var(--md-border-strong);
+    border-top: 2px solid var(--md-accent);
+    border-radius: var(--md-r-md);
+    background:
+      repeating-linear-gradient(135deg, transparent 0 9px, var(--md-grid) 9px 10px),
+      radial-gradient(120% 120% at 84% 12%, var(--md-accent-wash), transparent 58%),
+      linear-gradient(180deg, var(--md-surface-2), var(--md-surface));
+  }
+
+  .md-iota-dossier:before {
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--md-rule);
+    border-radius: var(--md-r-sm);
+    content: '';
+    pointer-events: none;
+  }
+
+  .md-iota-dossier > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .md-iota-contour {
+    position: absolute;
+    top: -26px;
+    right: -30px;
+    z-index: 0;
+    width: 220px;
+    height: 220px;
+    color: var(--md-blue);
+    opacity: .16;
+    pointer-events: none;
+  }
+
+  .md-iota-contour path {
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+
+  .md-iota-dossier-top {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3-5);
+  }
+
+  .md-iota-stamp-wrap {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--md-space-1);
+    width: 112px;
+  }
+
+  .md-iota-stamp {
+    width: 112px;
+    height: 112px;
+    color: var(--md-gold-ink);
+    transform: rotate(-6deg);
+  }
+
+  .md-iota-stamp svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .md-iota-stamp-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-dasharray: 2 3;
+    opacity: .8;
+  }
+
+  .md-iota-stamp-ring2 {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: .8;
+    opacity: .5;
+  }
+
+  .md-iota-stamp-tick {
+    stroke: currentColor;
+    stroke-width: .8;
+    opacity: .55;
+  }
+
+  .md-iota-stamp-text,
+  .md-iota-stamp-text--mark {
+    fill: currentColor;
+    font-family: var(--md-font-mono);
+    font-weight: 400;
+  }
+
+  .md-iota-stamp-text--small {
+    font-size: 8px;
+    letter-spacing: .16em;
+  }
+
+  .md-iota-stamp-text--mark {
+    font-family: var(--md-font-display);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: .04em;
+  }
+
+  .md-iota-stamp-text--code {
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-iota-stamp-text--tiny {
+    font-size: 7px;
+    letter-spacing: .22em;
+  }
+
+  .md-iota-stamp-note {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* 2×2 四格读数：Gap Decorations 分隔，窄屏不折列。 */
+  .md-iota-readout {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+  }
+
+  .md-iota-readout-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-2);
+  }
+
+  .md-iota-readout-value {
+    color: var(--md-fg);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .md-iota-readout-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.3;
+  }
+
+  .md-iota-dossier-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 核心概念 ---------- */
+  .md-iota-concepts-body {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    /* 首块无自身 border：顶 / 左 / 右贴到面板内沿（面板正文默认 14px）。 */
+    margin: calc(-1 * var(--md-panel-pad)) calc(-1 * var(--md-panel-pad)) 0;
+  }
+
+  .md-iota-concept-no {
+    color: var(--md-fg-muted);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+
+  .md-iota-program {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3-5);
+    background: linear-gradient(150deg, var(--md-accent-wash), transparent 62%);
+  }
+
+  .md-iota-wordmark {
+    margin: var(--md-space-0-5) 0 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 56px;
+    font-weight: 900;
+    line-height: .92;
+    letter-spacing: .06em;
+  }
+
+  .md-iota-wordmark-en {
+    color: var(--md-accent-ink);
+    font-size: 10px;
+    letter-spacing: .16em;
+  }
+
+  .md-iota-def {
+    max-width: 34ch;
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-iota-issuer {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    margin-top: auto;
+    padding-top: var(--md-space-3);
+    border-top: 1px dashed var(--md-rule);
+  }
+
+  .md-iota-issuer-seal {
+    display: inline-grid;
+    place-items: center;
+    min-width: 52px;
+    padding: var(--md-space-1) var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-space-0-5);
+    color: var(--md-gold-ink);
+    font-size: var(--md-text-xs);
+    letter-spacing: .08em;
+  }
+
+  .md-iota-issuer-label {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-iota-code {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3-5);
+    background: linear-gradient(180deg, transparent, var(--md-surface-2) 78%);
+  }
+
+  .md-iota-code-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-2);
+  }
+
+  .md-iota-code-flag {
+    color: var(--md-fg-muted);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+  }
+
+  .md-iota-code-title {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 19px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-iota-code-anatomy {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--md-space-1);
+    margin-top: var(--md-space-0-5);
+  }
+
+  .md-iota-code-part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+  }
+
+  .md-iota-code-part b {
+    color: var(--md-accent-ink);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+
+  .md-iota-code-part[data-part='group'] b {
+    color: var(--md-fg);
+  }
+
+  .md-iota-code-part i {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-style: normal;
+    line-height: 1.3;
+  }
+
+  .md-iota-code-sep {
+    padding-bottom: var(--md-space-4);
+    color: var(--md-fg-muted);
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .md-iota-code-desc {
+    margin: var(--md-space-1) 0 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-iota-code-examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    margin: var(--md-space-0-5) 0 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-sm);
+    list-style: none;
+  }
+
+  .md-iota-code-example {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    min-width: 0;
+    padding: var(--md-space-2);
+  }
+
+  .md-iota-code-example-no {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-iota-code-example-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-iota-code-example-row b {
+    color: var(--md-fg);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .md-iota-code-example-row span {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-iota-code-note {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* 两种角色：并排两张卡，窄屏纵排；内部竖线走轨道分隔。 */
+  .md-iota-roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1px;
+    row-gap: 1px;
+    column-rule: 1px solid var(--md-border);
+    row-rule: 1px solid var(--md-border);
+    margin-inline: calc(-1 * var(--md-panel-pad));
+    box-shadow: inset 0 1px 0 var(--md-border);
+  }
+
+  .md-iota-role {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-2);
+    min-width: 0;
+    padding: var(--md-space-3-5);
+    overflow: hidden;
+  }
+
+  .md-iota-role[data-tone='accent'] {
+    background: linear-gradient(180deg, var(--md-accent-wash), transparent 66%);
+  }
+
+  .md-iota-role[data-tone='blue'] {
+    background: linear-gradient(180deg, var(--md-blue-wash), transparent 66%);
+  }
+
+  .md-iota-role-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+  }
+
+  .md-iota-role-glyph {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    margin-top: calc(-1 * var(--md-space-1));
+    color: var(--iota-ink);
+    opacity: .78;
+  }
+
+  .md-iota-role-title {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 20px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .md-iota-role-desc {
+    max-width: 42ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-iota-role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+    margin-top: auto;
+    padding-top: var(--md-space-0-5);
+  }
+
+  /* 奖状：通栏金边条（带左侧金轨 border，按 14px 规则保持横向内缩；上沿与角色区紧贴）。 */
+  .md-iota-award {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--md-space-4);
+    padding: var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+    border-left: 2px solid var(--md-gold);
+    background: linear-gradient(90deg, var(--md-accent-wash), transparent 58%);
+  }
+
+  .md-iota-award-seal {
+    position: relative;
+    display: grid;
+    place-content: center;
+    width: 68px;
+    height: 68px;
+    border: 1px solid var(--md-gold);
+    border-radius: 50%;
+    color: var(--md-gold-ink);
+    font-family: var(--md-font-mono);
+    text-align: center;
+  }
+
+  .md-iota-award-seal:before {
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed var(--md-gold);
+    border-radius: 50%;
+    content: '';
+    opacity: .6;
+  }
+
+  .md-iota-award-seal b {
+    font-size: 14px;
+    letter-spacing: .06em;
+    line-height: 1.2;
+  }
+
+  .md-iota-award-seal i {
+    font-size: 8px;
+    font-style: normal;
+    letter-spacing: .14em;
+    line-height: 1.2;
+  }
+
+  .md-iota-award-main {
+    min-width: 0;
+  }
+
+  .md-iota-award-main h3 {
+    margin: var(--md-space-0-5) 0;
+    color: var(--md-fg);
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .md-iota-award-main p {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-iota-award-read {
+    display: flex;
+    gap: var(--md-space-4);
+    margin: 0;
+  }
+
+  .md-iota-award-read div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-space-0-5);
+    padding-left: var(--md-space-3);
+    border-left: 1px solid var(--md-rule);
+  }
+
+  .md-iota-award-read dt {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-iota-award-read dd {
+    margin: 0;
+    color: var(--md-gold-ink);
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* 关系链：只把原文动作按顺序摆开；横向贴边，虚线跨满面板，上沿紧贴奖状条。 */
+  .md-iota-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--md-space-1) var(--md-space-2);
+    margin: 0 calc(-1 * var(--md-panel-pad));
+    padding: var(--md-space-2) var(--md-panel-pad);
+    border-top: 1px dashed var(--md-rule);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-iota-chain-label {
+    margin-right: var(--md-space-1);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  .md-iota-chain-step {
+    padding: var(--md-space-0-5) var(--md-space-2);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-pill);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-iota-chain i {
+    color: var(--md-accent-ink);
+    font-style: normal;
+  }
+
+  .md-iota-chain-flag {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  /* 面板脚注：与上方分隔线一起贴到面板内沿，内容保留 14px。 */
+  .md-iota-page .md-iota-concepts > .md-panel-body > .md-panel-foot,
+  .md-iota-page .md-iota-notes > .md-panel-body > .md-panel-foot {
+    margin: 0 calc(-1 * var(--md-panel-pad));
+    padding: var(--md-space-2) var(--md-panel-pad) 0;
+    border-top: 1px solid var(--md-border);
+  }
+
+  /* ---------- 02 参与要点 ---------- */
+  .md-iota-note-list {
+    margin: 0 calc(-1 * var(--md-panel-pad));
+    padding: 0;
+    list-style: none;
+  }
+
+  .md-iota-note {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-panel-pad);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-iota-note:last-child {
+    border-bottom: 0;
+  }
+
+  .md-iota-note-no {
+    padding-top: 0;
+    color: var(--md-accent-ink);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+
+  .md-iota-note-main {
+    min-width: 0;
+  }
+
+  .md-iota-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-3);
+    margin-bottom: var(--md-space-0-5);
+  }
+
+  .md-iota-note-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-1);
+    color: var(--md-fg);
+    font-size: var(--md-text-xs);
+    font-weight: 600;
+  }
+
+  .md-iota-note-tag:before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--md-accent);
+    content: '';
+  }
+
+  .md-iota-note-mark {
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+  }
+
+  .md-iota-note-text {
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 平板：页头纵排，档案卡落到范围说明之后铺满整宽 ---------- */
+  @media (width < 1024px) {
+    .md-iota-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-4);
+    }
+
+    .md-iota-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-iota-head-side {
+      width: 100%;
+    }
+  }
+
+  /* ---------- 窄屏：概念区纵排、奖状读数折到条下 ---------- */
+  @media (width < 720px) {
+    .md-iota-concepts-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-iota-award {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .md-iota-award-read {
+      grid-column: 1 / -1;
+      padding-top: var(--md-space-2);
+      border-top: 1px dashed var(--md-rule);
+    }
+  }
+
+  /* ---------- 480 以下：角色 / 示例 / 奖状纵排，要点号列收窄 ---------- */
+  @media (width < 480px) {
+    .md-iota-head-main {
+      min-width: 0;
+    }
+
+    .md-iota-dossier-top {
+      align-items: flex-start;
+      gap: var(--md-space-2);
+    }
+
+    .md-iota-stamp-wrap {
+      width: 96px;
+    }
+
+    .md-iota-stamp {
+      width: 96px;
+      height: 96px;
+    }
+
+    .md-iota-stamp-note {
+      white-space: normal;
+    }
+
+    .md-iota-readout-cell {
+      padding: var(--md-space-2);
+    }
+
+    .md-iota-readout-value {
+      font-size: 19px;
+    }
+
+    .md-iota-code-part b {
+      font-size: 38px;
+    }
+
+    .md-iota-code-examples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-iota-roles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-iota-award {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--md-space-2);
+    }
+
+    .md-iota-award-seal {
+      width: 58px;
+      height: 58px;
+    }
+
+    .md-iota-award-read {
+      grid-column: auto;
+      flex-wrap: wrap;
+      gap: var(--md-space-2) var(--md-space-3-5);
+    }
+
+    .md-iota-chain-flag {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+
+    .md-iota-note {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    .md-iota-page .md-panel-head {
+      flex-wrap: wrap;
+      row-gap: var(--md-space-0-5);
+    }
+
+    /* 选择器带 `.md-page`（3 个类）压过共享的 `:is(…页) .md-page .md-panel-head-meta`，把 meta 折到独立一行。 */
+    .md-iota-page.md-page .md-panel-head-meta {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+
+  /* ---------- 360 以下：印记与字标再收一档 ---------- */
+  @media (width < 360px) {
+    .md-iota-dossier {
+      padding: var(--md-space-3);
+    }
+
+    .md-iota-stamp-wrap {
+      width: 84px;
+    }
+
+    .md-iota-stamp {
+      width: 84px;
+      height: 84px;
+    }
+
+    .md-iota-readout-value {
+      font-size: 18px;
+    }
+
+    .md-iota-readout-label {
+      font-size: var(--md-text-xs);
+    }
+
+    .md-iota-wordmark {
+      font-size: 48px;
+    }
+  }
+
+  /* ---------- Gap Decorations 降级：回到子项边线 ---------- */
+  @supports not (row-rule: 1px solid transparent) {
+    .md-iota-readout,
+    .md-iota-code-examples {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-iota-readout-cell:nth-child(odd),
+    .md-iota-code-example:nth-child(odd) {
+      border-right: 1px solid var(--md-border);
+    }
+
+    .md-iota-readout-cell:nth-child(n + 3),
+    .md-iota-code-example:nth-child(n + 3) {
+      border-top: 1px solid var(--md-border);
+    }
+
+    .md-iota-concepts-body,
+    .md-iota-roles {
+      column-gap: 0;
+      row-gap: 0;
+    }
+
+    .md-iota-program {
+      box-shadow: inset -1px 0 0 var(--md-border);
+    }
+
+    .md-iota-role + .md-iota-role {
+      box-shadow: inset 1px 0 0 var(--md-border);
+    }
+
+    @media (width < 720px) {
+      .md-iota-program {
+        box-shadow: inset 0 -1px 0 var(--md-border);
+      }
+    }
+
+    @media (width < 480px) {
+      .md-iota-code-example:nth-child(odd) {
+        border-right: 0;
+      }
+
+      .md-iota-code-example + .md-iota-code-example {
+        border-top: 1px solid var(--md-border);
+      }
+
+      .md-iota-code-example:nth-child(n + 3) {
+        border-top: 0;
+      }
+
+      .md-iota-role + .md-iota-role {
+        box-shadow: inset 0 1px 0 var(--md-border);
+      }
+    }
+  }
+}
